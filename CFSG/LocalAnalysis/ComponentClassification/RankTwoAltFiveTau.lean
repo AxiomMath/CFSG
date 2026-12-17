@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveConn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -186,7 +193,7 @@ theorem sq_mem_centralizer_of_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : Is
       apply heP
       have := (mem_normalizer_iff.mp (hSN (inv_mem hs)) _).mp h1
       rwa [show s⁻¹ * (s * e * s⁻¹) * s⁻¹⁻¹ = e by group] at this
-    have hc : e⁻¹ * (s * e * s⁻¹) ∈ P := CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hrelPS
+    have hc : e⁻¹ * (s * e * s⁻¹) ∈ P := inv_mul_mem_of_not_mem hrelPS
       (hES he) (hES hse) heP hseP
     have hc0 : e⁻¹ * (s * e * s⁻¹) ∈ V₀ := hEP (mem_inf.mpr ⟨mul_mem (inv_mem he) hse, hc⟩)
     obtain ⟨c, hcdef⟩ : ∃ c : G, e⁻¹ * (s * e * s⁻¹) = c := ⟨_, rfl⟩
@@ -215,7 +222,7 @@ theorem false_of_tauType (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
   have hNA := h.normalizer_le_sup_of_eps_one hP hε
   have hV₀2 : ∀ w ∈ V₀, w * w = 1 := fun w hw => h.mul_self (h.V₀_le hw)
   obtain ⟨z, hz, hz1, -⟩ := exists_ne_one_ne h.card_V₀ hV₀2 (one_mem V₀)
-  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (mem_sup_left hy)
+  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (Subgroup.mem_sup_left hy)
   obtain ⟨r₀, hr₀, hr₀1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
   have hcls : ∀ y : G, y ^ 2 = 1 → y ≠ 1 → IsConj z y ∨ IsConj r₀ y := fun y hy2 hy1 =>
     h.isConj_or_isConj hIIa hP hPC hGold hGs hP64 hVP hε hV'P hV'e hV'16 hinf hsup hV'inv hz hz1
@@ -247,7 +254,7 @@ theorem false_of_tauType (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
       simpa [MulAut.conj_apply] using hno y hy
     have heq := eq_of_le_of_card_ge hle (by
       rw [card_map_of_injective (MulAut.conj k⁻¹).injective])
-    have hkN : k⁻¹ ∈ normalizer (V₀ : Set G) := mem_normalizer_of_map_conj_eq heq
+    have hkN : k⁻¹ ∈ normalizer (V₀ : Set G) := mem_normalizer_of_map_conj_eq_self heq
     have : x ∈ V₀ := by
       have h1 := (mem_normalizer_iff.mp (inv_mem hkN) z).mp hz
       rwa [inv_inv, hxk] at h1
@@ -270,7 +277,7 @@ theorem false_of_tauType (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
     rw [hEdef, coe_mul_of_left_le_normalizer_right _ _ hV₀Nx] at he'
     obtain ⟨a, ha, y, hy, hay⟩ := he'
     have hay' : a * y = e := hay
-    rcases eq_one_or_eq_of_mem_zpowers hxo hy with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hxo hy with h1 | h1
     · left
       rw [← hay', h1, mul_one]
       exact ha
@@ -361,13 +368,13 @@ theorem false_of_tauType (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
       _ = w * (x * (x * v) * 1) := by rw [← hxv, hvv]
       _ = w * ((x * x) * v) := by group
       _ = w * v := by rw [hx2, one_mul]
-  have hvE : v ∈ E := mem_sup_left hvV₀
-  have hwE : w ∈ E := mem_sup_left hw
-  have hxE : x ∈ E := mem_sup_right (mem_zpowers x)
+  have hvE : v ∈ E := Subgroup.mem_sup_left hvV₀
+  have hwE : w ∈ E := Subgroup.mem_sup_left hw
+  have hxE : x ∈ E := Subgroup.mem_sup_right (mem_zpowers x)
   have hV₀4 : ∀ a ∈ V₀, a = 1 ∨ a = v ∨ a = w ∨ a = v * w := fun a ha =>
     mem_four h.card_V₀ hV₀2 hvV₀ hw hv1 hw1 hvw ha
   have hgN : g' ∈ normalizer (E : Set G) := by
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hEdef, Subgroup.map_sup, MonoidHom.map_zpowers]
     refine sup_le ?_ (zpowers_le.mpr ?_)
     · rintro _ ⟨a, ha, rfl⟩
@@ -433,7 +440,7 @@ theorem false_of_tauType (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
   have hHp : IsPGroup 2 (zpowers g₂ ⊔ E : Subgroup G) := by
     obtain ⟨n₁, hn₁⟩ := hZp.exists_card_eq
     obtain ⟨n₂', hn₂'⟩ := hEp.exists_card_eq
-    have h1 := card_sup_mul_card_inf_of_le hZN
+    have h1 := nfCard_sup_mul_card_inf hZN
     rw [hn₁, hn₂', ← pow_add] at h1
     have h2 : Nat.card (zpowers g₂ ⊔ E : Subgroup G) ∣ 2 ^ (n₁ + n₂') := Dvd.intro _ h1
     obtain ⟨t, -, ht⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
@@ -445,11 +452,11 @@ theorem false_of_tauType (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
     rw [← hj, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hy
     simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hy
   have hES'' : E ≤ (S'' : Subgroup G) := le_sup_right.trans hS''
-  have hg₂S'' : g₂ ∈ (S'' : Subgroup G) := hS'' (mem_sup_left (mem_zpowers g₂))
+  have hg₂S'' : g₂ ∈ (S'' : Subgroup G) := hS'' (Subgroup.mem_sup_left (mem_zpowers g₂))
   set E' := E.map (MulAut.conj j⁻¹).toMonoidHom with hE'def
   have hmemE' : ∀ y, y ∈ E' ↔ j * y * j⁻¹ ∈ E := by
     intro y
-    rw [hE'def, mem_map_conj_iff, inv_inv]
+    rw [hE'def, mem_conj_map, inv_inv]
   have hE'S : E' ≤ (S : Subgroup G) := by
     intro y hy
     rw [hmemE'] at hy

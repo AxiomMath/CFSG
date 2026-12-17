@@ -138,22 +138,11 @@ private theorem yP_injective {F : Type} [Field F] :
   intro b b' h
   exact (yP_wP_inj (b := b) (c := 0) (b' := b') (c' := 0) (by simpa using h)).1
 
-private theorem fieldAut_dMat {F : Type} [Field F] (ρ : F ≃+* F) (t1 t2 : Fˣ) :
-    LinearFlag.fieldAut 3 F ρ (proj 3 F (dMat t1 t2)) =
-      proj 3 F (dMat (Units.map ρ.toMonoidHom t1) (Units.map ρ.toMonoidHom t2)) := by
-  rw [fieldAut_proj]
-  congr 1
-  apply Subtype.ext
-  ext i j
-  rw [coe_sl_map_apply, coe_dMat, coe_dMat]
-  fin_cases i <;> fin_cases j <;>
-    simp [Units.coe_map, map_mul]
-
 private theorem conjAut_fieldAut_mem_torus {F : Type} [Field F] (s t : Fˣ) (ρ : F ≃+* F)
     {g : projectiveSL 3 F} (hg : g ∈ torus3 F) :
     (LinearFlag.conjAut 3 F (nuDiagGL s t) * LinearFlag.fieldAut 3 F ρ) g ∈ torus3 F := by
   obtain ⟨t1, t2, rfl⟩ := mem_torus3.mp hg
-  rw [MulAut.mul_apply, fieldAut_dMat, conjAut_nuDiag_dMat]
+  rw [MulAut.mul_apply, ASVolI.burnsideF447_fieldAut_dMat, conjAut_nuDiag_dMat]
   exact mem_torus3.mpr ⟨Units.map ρ.toMonoidHom t1, Units.map ρ.toMonoidHom t2, rfl⟩
 
 private theorem conjAut_fieldAut_exists_mem_U {F : Type} [Field F] [CharP F 2] (s t : Fˣ)

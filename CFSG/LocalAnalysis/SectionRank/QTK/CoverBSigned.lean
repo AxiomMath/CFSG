@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.SectionLiftB
 public import CFSG.LocalAnalysis.SectionRank.SignLines
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -62,8 +64,8 @@ theorem commute_of_sign {r : ℕ} (hr : r % 2 = 1) {x y d : Y} (hc : ⁅x, y⁆ 
       rw [hcdef]; simp only [commutatorElement_def]; group
     have hdx' : d * x * d⁻¹ = x⁻¹ * (x * (d * x * d⁻¹)) := by group
     have hdy' : d * y * d⁻¹ = y * (y⁻¹ * (d * y * d⁻¹)) := by group
-    rw [h5, hdx', hdy', commutatorElement_mul_central_left hdx,
-      commutatorElement_mul_central_right hdy, hinv]
+    rw [h5, hdx', hdy', commutatorElement_mul_center_left hdx,
+      commutator_mul_central_right hdy, hinv]
   have hfix : d * c * d⁻¹ = c := by rw [mem_center_iff.mp hc d, mul_inv_cancel_right]
   have hc2 : c * c = 1 := by
     calc c * c = c * (d * c * d⁻¹)⁻¹ := by rw [hconj, inv_inv]
@@ -198,7 +200,7 @@ theorem not_dvd_card_center_of_signed (he : CFSG.Open.evenRank G ≤ 2) {Y : Sub
     rw [Subgroup.card_map_of_injective Y.subtype_injective, hEcard]
   have hR₂' : R₂.map Y.subtype ≠ ⊥ := fun h =>
     hR₂ ((Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective).mp h)
-  have := le_two_of_evenRank_le_two he hR₂' (hR₂2.map _) hr hr2 (isElemAbelian_map _ hEel)
+  have := le_two_of_evenRank_le_two he hR₂' (hR₂2.map _) hr hr2 (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hEel)
     hE'N hE'card
   omega
 

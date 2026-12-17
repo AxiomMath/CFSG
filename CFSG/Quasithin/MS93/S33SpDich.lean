@@ -104,7 +104,7 @@ theorem relIndex_qv_zm_eq (h : PUHyp M T L) {γ : Vtx (puAmalgam h.le)}
   ext x
   constructor
   · rintro ⟨hxQ, hxE⟩
-    refine ⟨⟨pCoreOf_le' M hxQ, fun u hu => ?_⟩, hxE⟩
+    refine ⟨⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hxQ, fun u hu => ?_⟩, hxE⟩
     have hc := Subgroup.mem_centralizer_iff.mp (h.pCoreOf_le_centralizer_Z0q hxQ) u
       (Uq_le_Z0q h.L_le hu)
     rw [commutatorElement_eq_one_iff_mul_comm.2 hc]

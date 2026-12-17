@@ -9,6 +9,14 @@ import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res7ProofDescFix
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
 import CFSG.RankThree.PartTwo.Sec14.Item148HJProofA6
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -44,12 +52,12 @@ theorem Base.exists_zpow_of_trivial (hC : Base A a X) {D : Subgroup G} (hDA : D 
     congrArg Subtype.val (hC.isE27.1.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (D : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine mem_normalizer_of_conj' (fun y hy => ?_) (fun y hy => ?_)
     · rw [hcomm x hxA y (hDA hy), mul_inv_cancel_right]
       exact hy
     · rw [hcomm x⁻¹ (inv_mem hxA) y (hDA hy), inv_mul_cancel_right]
       exact hy
-  obtain ⟨δ, hδ, z, hz, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hxN (hAD hα)
+  obtain ⟨δ, hδ, z, hz, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hxN (hAD hα)
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   have hδN := hC.A_le_normalizer (hDA hδ)
   have hxN' := hC.A_le_normalizer hxA
@@ -77,28 +85,6 @@ theorem cyc_pow_ne_one {s : ℕ} (hs : ¬ 3 ∣ s) : cyc ^ s ≠ 1 := by
   intro h
   exact hs (ho ▸ orderOf_dvd_of_pow_eq_one h)
 
-theorem zpow_apply_eq_of_apply_eq {M : Type*} [Group M] {σ : MulAut M} {y : M} (h : σ y = y)
-    (i : ℤ) : (σ ^ i) y = y := by
-  have h1 : σ ∈ MulAction.stabilizer (MulAut M) y := h
-  exact (MulAction.stabilizer (MulAut M) y).zpow_mem h1 i
-
-theorem commutatorElement_mul_of_commute {M : Type*} [Group M] {a b z w : M}
-    (hzb : z * b = b * z) (hwa : w * a = a * w) (hzw : z * w = w * z) :
-    ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hwa' : w * a⁻¹ = a⁻¹ * w := by
-    calc w * a⁻¹ = a⁻¹ * (a * w) * a⁻¹ := by group
-      _ = a⁻¹ * (w * a) * a⁻¹ := by rw [hwa]
-      _ = a⁻¹ * w := by group
-  simp only [commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzb]
-    _ = a * b * (z * w) * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (w * z) * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzw]
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [hwa']
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem Base.sig_fixed_img (hC : Base A a X) {H : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.centralizer ({a} : Set G))
     (hHO : H ≤ Subgroup.normalizer (pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) : Set G))
@@ -106,7 +92,7 @@ theorem Base.sig_fixed_img (hC : Base A a X) {H : Subgroup G} {g : G}
     ∀ l ∈ img a X H, sig X g l = l := by
   rintro _ ⟨w, hw, rfl⟩
   have hw' := Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hw)
-  obtain ⟨o, ho, h, hh, hoh⟩ := Item148PtRes.exists_mul_of_mem_sup hHO hw'.1
+  obtain ⟨o, ho, h, hh, hoh⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hHO hw'.1
   have hgN := hC.le_normalizer hg
   have h1 : sig X g (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X) w) =
       QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)
@@ -202,7 +188,7 @@ theorem Base.false_of_trivial (hC : Base A a X)
     intro α hα
     obtain ⟨i, hi⟩ := hC.exists_zpow_of_trivial hDA hxA hAD hD1 hα
     rw [hi]
-    exact zpow_apply_eq_of_apply_eq hσx i
+    exact zpow_apply_eq_self hσx i
   obtain ⟨⟨y₀, hy₀⟩, hy₀y⟩ := QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 ↥X) y
   have hAp : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hC.isE27.2]; norm_num)
   have hfix' : ∀ α ∈ A, y₀⁻¹ * (α * y₀ * α⁻¹) ∈ inSubgroup (aschbacherSolvableCore 3) X := by
@@ -312,11 +298,11 @@ theorem Base.exists_nontrivial (hC : Base A a X)
     apply hα B' hB' haB' hB'D
     rw [Subgroup.commutator_le]
     intro m hm β hβ
-    obtain ⟨o, ho, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O hm
+    obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O hm
     obtain ⟨i, hi⟩ := hC.exists_zpow_of_trivial hD.1 hxA hAD hall (hB'.1 hβ)
     refine hC.commutator_mem_O (hC.le_centralizer (hB'.1 hβ)) ho hy ?_
     rw [hi]
-    exact zpow_apply_eq_of_apply_eq (hx _) i
+    exact zpow_apply_eq_self (hx _) i
 
 theorem Base.le_sup_lB_of_nontrivial (hC : Base A a X)
     (hT : Sec4.IsTripleCover (↥X ⧸ aschbacherSolvableCore 3 ↥X)
@@ -347,14 +333,14 @@ theorem Base.le_sup_lB_of_nontrivial (hC : Base A a X)
         Nat.card (Subgroup.center (↥X ⧸ aschbacherSolvableCore 3 ↥X)) :=
       Nat.card_congr ⟨fun k => ⟨(k : ↥K), (hker _).mp k.2⟩,
         fun z => ⟨⟨z, hZK z.2⟩, (hker _).mpr z.2⟩, fun k => rfl, fun z => rfl⟩
-    rw [h2, hT.1, hρ, Item148HJ.card_alternatingGroup_six] at h1
+    rw [h2, hT.1, hρ, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
     omega
   have hKC : K ≤ C := hCK ▸ le_sup_right
   have hmcomm : ∀ k ∈ K, m * k = k * m := fun k hk =>
     Subgroup.mem_centralizer_iff.mp (hKC hk) m (Set.mem_singleton m)
   have hmN : Subgroup.zpowers m ≤ Subgroup.normalizer (K : Set _) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem (fun k hk => ?_) (fun k hk => ?_)
+    refine mem_normalizer_of_conj' (fun k hk => ?_) (fun k hk => ?_)
     · rw [hmcomm k hk, mul_inv_cancel_right]
       exact hk
     · have h1 : m⁻¹ * k = k * m⁻¹ := by
@@ -368,7 +354,7 @@ theorem Base.le_sup_lB_of_nontrivial (hC : Base A a X)
   have hdecomp : ∀ g ∈ C, ∃ i : ℤ, ∃ k ∈ K, g = k * m ^ i := by
     intro g hg
     rw [hCK, sup_comm] at hg
-    obtain ⟨k, hk, z, hz, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hmN hg
+    obtain ⟨k, hk, z, hz, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hmN hg
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     exact ⟨i, k, hk, rfl⟩
   have hCC : ⁅C, C⁆ ≤ K := by
@@ -376,7 +362,7 @@ theorem Base.le_sup_lB_of_nontrivial (hC : Base A a X)
     intro g₁ hg₁ g₂ hg₂
     obtain ⟨i, k₁, hk₁, rfl⟩ := hdecomp g₁ hg₁
     obtain ⟨j, k₂, hk₂, rfl⟩ := hdecomp g₂ hg₂
-    rw [commutatorElement_mul_of_commute (hzcomm i k₂ hk₂) (hzcomm j k₁ hk₁)
+    rw [comm_mul_comm (hzcomm i k₂ hk₂) (hzcomm j k₁ hk₁)
       (by rw [← zpow_add, ← zpow_add, add_comm])]
     exact Subgroup.commutator_le_self K (Subgroup.commutator_mem_commutator hk₁ hk₂)
   have hLDO : lB A D ≤ Subgroup.normalizer
@@ -399,7 +385,7 @@ theorem Base.le_sup_lB_of_nontrivial (hC : Base A a X)
     have := Subgroup.eq_of_le_of_card_ge hΛK (by rw [hK]; exact hcard)
     rw [this]
   intro r hr
-  obtain ⟨o, ho, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O (hRN hr)
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O (hRN hr)
   have hδr : δ * (o * y) = o * y * δ :=
     (Subgroup.mem_centralizer_iff.mp (hRD hr) δ hδD)
   have hfix := hC.sig_fixed (hC.le_centralizer hδA) ho hy hδr

@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOffenderOthers
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148Sec
 import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall_2
 
 public section
 
@@ -20,15 +22,6 @@ open scoped MatrixGroups LinearAlgebra.Projectivization
 
 variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 variable {ρ : Representation (ZMod 2) G V}
-
-theorem exists_mulEquiv_sl2_of_isL2 {X : Type} [Group X] {n : ℕ} (h : IsL2 X n) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ^ n ∧ Nonempty (X ≃* SL(2, F)) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-  exact ⟨K, inferInstance, inferInstance, hK,
-    ⟨e.trans (CFSG.QuasithinUnique.Setup.Family.statedProjSL_two_equiv K)⟩⟩
 
 theorem apply_mem_fixSub_of_mem_normalizer {L : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (L : Set G)) {z : V} (hz : z ∈ fixSub ρ L) : ρ g z ∈ fixSub ρ L := by

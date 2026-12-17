@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Group.Subgroup.Actions
 
 import Mathlib.Tactic.Group
 public import Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -224,10 +225,6 @@ theorem conj_mem_of_mem_normalizer (hg : g ∈ Subgroup.normalizer (X : Set G)) 
     (hx : x ∈ X) : g * x * g⁻¹ ∈ X :=
   (Subgroup.mem_normalizer_iff.1 hg x).1 hx
 
-theorem inv_conj_mem_of_mem_normalizer (hg : g ∈ Subgroup.normalizer (X : Set G)) {x : G}
-    (hx : x ∈ X) : g⁻¹ * x * g ∈ X :=
-  (Subgroup.mem_normalizer_iff''.1 hg x).1 hx
-
 theorem smul_smul_conj (g x : G) (q : V) : x • g • q = g • (g⁻¹ * x * g) • q := by
   rw [smul_smul, smul_smul]
   congr 1
@@ -242,7 +239,7 @@ theorem fixes_iff_of_mem_normalizer (hg : g ∈ Subgroup.normalizer (X : Set G))
     (∀ x : X, x • g⁻¹ • q = g⁻¹ • q) ↔ ∀ x : X, x • q = q := by
   constructor
   · intro h x
-    have h1 := h ⟨g⁻¹ * x * g, inv_conj_mem_of_mem_normalizer hg x.2⟩
+    have h1 := h ⟨g⁻¹ * x * g, Asc94.conj_mem_of_normalizer hg x.2⟩
     have h2 : (g⁻¹ * (x : G) * g) • g⁻¹ • q = g⁻¹ • q := h1
     show (x : G) • q = q
     have h3 := smul_smul_conj g (x : G) (g⁻¹ • q)
@@ -268,7 +265,7 @@ theorem isModInv_smul (hg : g ∈ Subgroup.normalizer (X : Set G)) {W : Subgroup
   rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hq ⊢
   change g⁻¹ • (x : G) • q ∈ W
   rw [inv_smul_smul_conj]
-  exact hW ⟨_, inv_conj_mem_of_mem_normalizer hg x.2⟩ _ hq
+  exact hW ⟨_, Asc94.conj_mem_of_normalizer hg x.2⟩ _ hq
 
 theorem smul_modComm (hg : g ∈ Subgroup.normalizer (X : Set G)) (W : Subgroup V) :
     g • modComm X W = modComm X (g • W) := by
@@ -296,7 +293,7 @@ theorem smul_modComm (hg : g ∈ Subgroup.normalizer (X : Set G)) (W : Subgroup 
     rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hl
     rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
     have h1 : g⁻¹ • ((x • l) * l⁻¹) =
-        ((⟨g⁻¹ * x * g, inv_conj_mem_of_mem_normalizer hg x.2⟩ : X) • (g⁻¹ • l)) *
+        ((⟨g⁻¹ * x * g, Asc94.conj_mem_of_normalizer hg x.2⟩ : X) • (g⁻¹ • l)) *
           (g⁻¹ • l)⁻¹ := by
       change g⁻¹ • ((x : G) • l * l⁻¹) = ((g⁻¹ * x * g : G) • g⁻¹ • l) * (g⁻¹ • l)⁻¹
       rw [smul_mul', smul_inv', smul_smul, smul_smul]
@@ -308,3 +305,37 @@ theorem smul_modComm (hg : g ∈ Subgroup.normalizer (X : Set G)) (W : Subgroup 
 end Twist
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.G64
+open CFSG.Quasithin
+variable {V : Type} [CommGroup V]
+
+public theorem modComm_le_of_inv {Gi : Subgroup (MulAut V)} {Wi : Subgroup V}
+    (hinv : ∀ g ∈ Gi, ∀ w ∈ Wi, g w ∈ Wi) : modComm Gi Wi ≤ Wi :=
+  XMod.commOf_le_of_isInv (A := ↥Gi) fun g w hw => hinv g g.2 w hw
+
+end CFSG.Quasithin.G64
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem yd_exists_moved {Mp : Subgroup (MulAut W)} {V : Subgroup W}
+    (h : V ∈ IrrPlus Mp (⊤ : Subgroup W)) : ∃ v ∈ V, ∃ g ∈ Mp, g v ≠ v := by
+  by_contra hcon
+  push Not at hcon
+  refine h.2.2.2.1.not_ge fun v hv => ?_
+  exact ⟨hv, fun a => hcon v hv a a.2⟩
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.SzTorus
+open scoped Pointwise
+variable {Y : Type} [CommGroup Y]
+
+public theorem isInv_iff {Λ : Subgroup (MulAut Y)} {U : Subgroup Y} :
+    XMod.IsInv ↥Λ U ↔ ∀ l ∈ Λ, ∀ u ∈ U, l u ∈ U :=
+  ⟨fun h l hl u hu => h ⟨l, hl⟩ u hu, fun h a u hu => h a a.2 u hu⟩
+
+end CFSG.Quasithin.SzTorus

@@ -55,12 +55,6 @@ section Transport
 variable {M B : Subgroup G}
 
 omit [Finite G] in
-theorem mem_conjSubgroup_subgroupOf {g x : ↥M} :
-    x ∈ conjSubgroup g (B.subgroupOf M) ↔ (x : G) ∈ conjSubgroup (g : G) B := by
-  rw [mem_conjSubgroup, mem_conjSubgroup, Subgroup.mem_subgroupOf]
-  rfl
-
-omit [Finite G] in
 theorem omegaOneSub_subgroupOf (hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) :
     PartTwo.omegaOneSub (B.subgroupOf M) = (PartTwo.omegaOneSub B).subgroupOf M := by
   have hBc' : ∀ x ∈ B.subgroupOf M, ∀ y ∈ B.subgroupOf M, x * y = y * x := fun x hx y hy =>
@@ -116,7 +110,7 @@ theorem tim78_2_15 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) {
   have hNB : ∀ y ∈ M, ∀ c ∈ B, c ≠ 1 → y * c = c * y →
       y ∈ Subgroup.normalizer (B : Set G) := by
     intro y hy c hc hc1 hyc
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     rcases hTI y hy with h | h
     · exfalso
       apply hc1
@@ -127,7 +121,7 @@ theorem tim78_2_15 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) {
         Subgroup.mem_inf.mpr ⟨hc, by rw [mem_conjSubgroup, hcy]; exact hc⟩
       rwa [h, Subgroup.mem_bot] at this
     · exact (Subgroup.eq_of_le_of_card_ge (h.symm.le.trans inf_le_right)
-        (card_conjSubgroup y B).le).symm
+        (Stroth80.natCard_conjSubgroup y B).le).symm
   have hBQ : B ⊓ Q ≠ ⊥ := by
     intro hBQ
     obtain ⟨k, hk⟩ := hB2 ⟨x, hxB⟩
@@ -261,7 +255,7 @@ theorem tim78_2_15 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) {
           group] at this
       exact Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_right h2)
     have h4' : 4 ≤ Nat.card ↥(PartTwo.omegaOneSub (conjSubgroup g' B') ⊓ S') := by
-      rw [inf_of_le_left hle, hconj, card_conjSubgroup, hL',
+      rw [inf_of_le_left hle, hconj, Stroth80.natCard_conjSubgroup, hL',
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe
           ((PartTwo.omegaOneSub_le B).trans hBM)).toEquiv]
       exact h4

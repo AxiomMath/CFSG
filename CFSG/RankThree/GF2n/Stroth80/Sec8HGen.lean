@@ -18,13 +18,13 @@ omit [Finite G] in
 theorem sec8_gen_points_card (hc : Ctx M Q Z B) (m : G) :
     Nat.card (conjSubgroup m B) = Nat.card Z := by
   obtain ⟨g, hg⟩ := hc.conj
-  rw [card_conjSubgroup, hg, card_conjSubgroup]
+  rw [natCard_conjSubgroup, hg, natCard_conjSubgroup]
 
 theorem sec8_gen_points_exists_out (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) :
     ∃ c ∈ conjSubgroup m B, c ∉ Z := by
   have hnle : ¬ conjSubgroup m B ≤ Z := fun hle =>
     (hc.conj_of_mem hm).ne (Subgroup.eq_of_le_of_card_ge hle (sec8_gen_points_card hc m).ge)
-  exact IsConcreteLE.not_le_iff_exists.mp hnle
+  exact not_le_iff_exists_mem_notMem.mp hnle
 
 theorem sec8_gen_points (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     (h51 : Stroth51Statement) {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec8Hyp hc n t)
@@ -65,14 +65,14 @@ theorem sec8_gen_points (h34 : Stroth34Statement) (hRoot : Stroth310RootStatemen
   have hgen : Rt M (LB M Q B) t = LB M Q B ⊔ LB M Q (conjSubgroup (h⁻¹ * h') B) :=
     (sec7A_of_hypPlane h34 hRoot h51 hs hrR hplane).gen
   have hfix : conjSubgroup h (Rt M (LB M Q B) t) = Rt M (LB M Q B) t :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hhR)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hhR)
   have hconjR : Rt M (LB M Q B) t =
       conjSubgroup h (LB M Q B) ⊔ conjSubgroup h (LB M Q (conjSubgroup (h⁻¹ * h') B)) := by
     calc Rt M (LB M Q B) t = conjSubgroup h (Rt M (LB M Q B) t) := hfix.symm
       _ = conjSubgroup h (LB M Q B ⊔ LB M Q (conjSubgroup (h⁻¹ * h') B)) :=
         congrArg (conjSubgroup h) hgen
       _ = conjSubgroup h (LB M Q B) ⊔ conjSubgroup h (LB M Q (conjSubgroup (h⁻¹ * h') B)) :=
-        conjSubgroup_sup' h _ _
+        Tim77.conjSubgroup_sup_t77 h _ _
   have hr_M : h⁻¹ * h' ∈ M := hc.Rt_le_M t hrR
   have hLBh : conjSubgroup h (LB M Q B) = LB M Q (conjSubgroup h B) :=
     (hc.LB_conj hhM).symm
@@ -118,11 +118,6 @@ theorem sec8_exists_pair_conj_le {h : G} {X Y : Subgroup G} :
     rw [mem_conjSubgroup] at hy ⊢
     exact hXY hy
 
-omit [Finite G] in
-theorem sec8_exists_pair_conj_sup (g : G) (A C : Subgroup G) :
-    conjSubgroup g (A ⊔ C) = conjSubgroup g A ⊔ conjSubgroup g C :=
-  Subgroup.map_sup _ _ _
-
 theorem sec8_exists_pair_vec {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec8Hyp hc n t) {m : ℕ}
     {K : Type} [Field K] {φ : ↥(Rt M (LB M Q B) t) →* GL (Fin m ⊕ Fin m) K}
     {u : Fin m ⊕ Fin m → K} [hn : (Z.subgroupOf (Vt M (LB M Q B) B Z t)).Normal]
@@ -142,7 +137,7 @@ theorem sec8_exists_pair_vec {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec8Hyp 
   have hhM : h ∈ M := hc.Rt_le_M t hh
   have hc' : Ctx M Q Z (conjSubgroup h B) := hc.conj_of_mem hhM
   obtain ⟨b, hb, z, hz, hxbz⟩ :=
-    sec8PointTI_mul_of_mem_sup (B := conjSubgroup h B) (Z := Z)
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := conjSubgroup h B) (C := Z)
       (fun b' hb' z' hz' => sec8PointTI_central hc' hb' hz') hxh
   have hbV' : conjSubgroup h B ≤ Vt M (LB M Q B) B Z t :=
     (le_sup_left : conjSubgroup h B ≤ conjSubgroup h B ⊔ Z).trans
@@ -159,7 +154,7 @@ theorem sec8_exists_pair_vec {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec8Hyp 
   have hbvec : secVec ψ ⟨b, hbV⟩ =
       c • ((φ ⟨h, hh⟩ : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *ᵥ u) := by
     rw [hpsi, hcu, Matrix.mulVec_smul]
-  have hzV : z ∈ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt hz
+  have hzV : z ∈ Vt M (LB M Q B) B Z t := aux_Z_le_Vt hz
   have hzero : secVec ψ ⟨z, hzV⟩ = 0 := (secVec_eq_zero_iff ψ ⟨z, hzV⟩).mpr hz
   have hxeq : x = (⟨b, hbV⟩ : ↥(Vt M (LB M Q B) B Z t)) * (⟨z, hzV⟩ : ↥(Vt M (LB M Q B) B Z t)) :=
     Subtype.ext hxbz
@@ -191,7 +186,7 @@ theorem sec8_exists_pair_point {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec8Hy
     (le_sup_left : conjSubgroup h₂ B ≤ conjSubgroup h₂ B ⊔ Z).trans
       (hc.conj_Rt_le_Vt hs.toSec5.mem hh₂)
   have e : conjSubgroup (g⁻¹ * h₂) B ⊔ Z = conjSubgroup g⁻¹ (conjSubgroup h₂ B ⊔ Z) := by
-    rw [sec8_exists_pair_conj_sup, conjSubgroup_mul, hc.conj_Z_eq hgi]
+    rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_mul, hc.conj_Z_eq hgi]
   have hxg₂ : x ∈ conjSubgroup (g⁻¹ * h₂) B ⊔ Z := by
     rw [e, mem_conjSubgroup, inv_inv]
     exact hx'h₂
@@ -204,7 +199,7 @@ theorem sec8_exists_pair_point {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec8Hy
       have hz' : z ∈ conjSubgroup g⁻¹ Z := by
         rw [hc.conj_Z_eq hgi]
         exact hz
-      exact mem_conjSubgroup.mpr (sec39_Z_le_Vt (mem_conjSubgroup.mp hz'))
+      exact mem_conjSubgroup.mpr (aux_Z_le_Vt (mem_conjSubgroup.mp hz'))
   intro y hy
   have hy' : y ∈ conjSubgroup h B ⊔ Z := Subgroup.mem_sup_left hy
   rw [heq] at hy'
@@ -237,16 +232,16 @@ theorem sec8_exists_pair (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
   have := hchar
   let := hpts.vecAct
   have hκ := sec8_isSecMod_psi hpts ψ hψ
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hSV : Vt M (LB M Q B) B Z t ⊓ conjSubgroup g⁻¹ (Vt M (LB M Q B) B Z t) ≤
       Vt M (LB M Q B) B Z t := inf_le_left
   have hZS : Z ≤ Vt M (LB M Q B) B Z t ⊓ conjSubgroup g⁻¹ (Vt M (LB M Q B) B Z t) := by
     intro z hz
-    refine Subgroup.mem_inf.mpr ⟨sec39_Z_le_Vt hz, ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨aux_Z_le_Vt hz, ?_⟩
     have hz' : z ∈ conjSubgroup g⁻¹ Z := by
       rw [hc.conj_Z_eq (M.inv_mem hg)]
       exact hz
-    exact mem_conjSubgroup.mpr (sec39_Z_le_Vt (mem_conjSubgroup.mp hz'))
+    exact mem_conjSubgroup.mpr (aux_Z_le_Vt (mem_conjSubgroup.mp hz'))
   obtain ⟨x, y, hxS, hyS, hxy⟩ : ∃ x y : ↥(Vt M (LB M Q B) B Z t),
       (x : G) ∈ Vt M (LB M Q B) B Z t ⊓ conjSubgroup g⁻¹ (Vt M (LB M Q B) B Z t) ∧
       (y : G) ∈ Vt M (LB M Q B) B Z t ⊓ conjSubgroup g⁻¹ (Vt M (LB M Q B) B Z t) ∧
@@ -453,7 +448,7 @@ theorem card_inf_conjSubgroup_inv (g : G) (U : Subgroup G) :
     Nat.card ↥(U ⊓ conjSubgroup g⁻¹ U) = Nat.card ↥(U ⊓ conjSubgroup g U) := by
   have e1 : conjSubgroup g (U ⊓ conjSubgroup g⁻¹ U) = conjSubgroup g U ⊓ U := by
     rw [conjSubgroup_inf, ← conjSubgroup_mul, mul_inv_cancel, conjSubgroup_one]
-  rw [← card_conjSubgroup g, e1, inf_comm]
+  rw [← natCard_conjSubgroup g, e1, inf_comm]
 
 theorem sec8_normR_of_pair (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     (h51 : Stroth51Statement) {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec8Hyp hc n t)
@@ -494,9 +489,9 @@ theorem sec8_normR_of_pair (h34 : Stroth34Statement) (hRoot : Stroth310RootState
   have hfix : conjSubgroup g (Rt M (LB M Q B) t) = Rt M (LB M Q B) t := by
     calc conjSubgroup g (Rt M (LB M Q B) t)
         = conjSubgroup g (LB M Q C ⊔ LB M Q D) := congrArg (conjSubgroup g) hgen
-      _ = conjSubgroup g (LB M Q C) ⊔ conjSubgroup g (LB M Q D) := conjSubgroup_sup' g _ _
+      _ = conjSubgroup g (LB M Q C) ⊔ conjSubgroup g (LB M Q D) := Tim77.conjSubgroup_sup_t77 g _ _
       _ = Rt M (LB M Q B) t := hgen'.symm
-  exact conjSubgroup_eq_self_iff.mp hfix
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hfix
 
 end
 

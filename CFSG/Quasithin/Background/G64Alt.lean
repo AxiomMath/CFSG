@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.G64C512Ext
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -23,9 +26,9 @@ theorem pow_twelve_of_transvections (hV2 : ∀ v : V, v ^ 2 = 1) {x y : MulAut V
   have hzv : ∀ v : V, z v * v⁻¹ ∈ W := by
     intro v
     have h1 : x (y v) * (y v)⁻¹ ∈ W :=
-      Subgroup.mem_sup_left (G6.mem_commV_of_mem (Subgroup.mem_zpowers x) (y v))
+      Subgroup.mem_sup_left (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers x) (y v))
     have h2 : y v * v⁻¹ ∈ W :=
-      Subgroup.mem_sup_right (G6.mem_commV_of_mem (Subgroup.mem_zpowers y) v)
+      Subgroup.mem_sup_right (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers y) v)
     have : z v * v⁻¹ = (x (y v) * (y v)⁻¹) * (y v * v⁻¹) := by
       rw [hz, MulAut.mul_apply]
       group
@@ -120,46 +123,6 @@ theorem pow_twelve_of_transvections (hV2 : ∀ v : V, v ^ 2 = 1) {x y : MulAut V
   rw [MulAut.one_apply, show (12 : ℕ) = 6 + 6 from rfl, pow_add, MulAut.mul_apply, hv, map_mul,
     hW6 w₁ h6, hv, ← mul_assoc, ← sq, hV2, one_mul]
 
-theorem cycleType_of_even_involution {n : ℕ} (hn : n ≤ 7) {σ : Perm (Fin n)} (hσ2 : σ ^ 2 = 1)
-    (hσ1 : σ ≠ 1) (hsign : sign σ = 1) : σ.cycleType = {2, 2} := by
-  have hord : orderOf σ = 2 := orderOf_eq_prime hσ2 hσ1
-  have hmem : ∀ m ∈ σ.cycleType, m = 2 := by
-    intro m hm
-    have h2 := two_le_of_mem_cycleType hm
-    have hd : m ∣ 2 := hord ▸ dvd_of_mem_cycleType hm
-    have := Nat.le_of_dvd (by norm_num) hd
-    omega
-  have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 :=
-    Multiset.eq_replicate.2 ⟨rfl, hmem⟩
-  set c := Multiset.card σ.cycleType with hc
-  have hsum : σ.cycleType.sum = 2 * c := by
-    rw [hrep, Multiset.sum_replicate, smul_eq_mul, mul_comm]
-  have hle : 2 * c ≤ 7 := by
-    rw [← hsum, sum_cycleType]
-    exact (Finset.card_le_univ _).trans (by simpa using hn)
-  have hne : c ≠ 0 := by
-    intro h0
-    apply hσ1
-    rw [← cycleType_eq_zero, hrep, h0]
-    rfl
-  have heven : Even (σ.cycleType.sum + c) := by
-    have := sign_of_cycleType σ
-    rw [hsign] at this
-    by_contra hodd
-    rw [Nat.not_even_iff_odd] at hodd
-    rw [hodd.neg_one_pow] at this
-    exact absurd this (by decide)
-  rw [hsum] at heven
-  have hc2 : c = 2 := by
-    rcases Nat.even_or_odd c with ⟨k, hk⟩ | ⟨k, hk⟩
-    · omega
-    · exfalso
-      rw [hk] at heven
-      obtain ⟨m, hm⟩ := heven
-      omega
-  rw [hrep, hc2]
-  rfl
-
 theorem exists_conj_pow_twelve_ne_one {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7) {σ : Perm (Fin n)}
     (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1) (hsign : sign σ = 1) :
     ∃ τ : Perm (Fin n), sign τ = 1 ∧ (σ * (τ * σ * τ⁻¹)) ^ 12 ≠ 1 := by
@@ -175,7 +138,7 @@ theorem exists_conj_pow_twelve_ne_one {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7)
   have hnd : [i0, i1, i2, i3].Nodup := by
     simp [i0, i1, i2, i3, Fin.ext_iff]
   have hct : σ.cycleType = σ₀.cycleType := by
-    rw [cycleType_of_even_involution hn7 hσ2 hσ1 hsign, cycleType_swap_mul_swap_of_nodup hnd]
+    rw [cycleType_eq_of_sq_eq_one hn7 hσ2 hσ1 hsign, cycleType_swap_mul_swap_of_nodup hnd]
   obtain ⟨ρ, hρ⟩ := (isConj_iff.1 (isConj_iff_cycleType_eq.2 hct.symm))
   refine ⟨ρ * g₀ * ρ⁻¹, ?_, ?_⟩
   · rw [sign.map_mul, sign.map_mul, sign.map_inv, hg₀, sign.map_mul,

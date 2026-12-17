@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanDn.StdFamilyDisj
 public import CFSG.LocalAnalysis.StandardType.PhanETorusInf
 public import CFSG.LocalAnalysis.StandardType.PhanEMap
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -511,12 +512,6 @@ private theorem exists_forkTheta_nodeTor_mul (E : QuadExt F K (unitaryInvolution
   rw [map_mul, hidx, hfix1, hfix2, stdConj_diagHom_update] at hc
   exact hc
 
-private theorem ggCoxeterMatrixD_simplyLaced {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
-    CFSG.StandardType.ggCoxeterMatrixD n i j = 2 ∨
-      CFSG.StandardType.ggCoxeterMatrixD n i j = 3 := by
-  rw [CFSG.StandardType.ggCoxeterMatrixD_apply, ite_eq_right hij]
-  split_ifs <;> simp
-
 private theorem sq_eq_sq_normOne (hK : Nat.card K = (2 ^ f) ^ 2)
     {x y : normOne (unitaryInvolution K 2 f)}
     (h : x * x = y * y) : x = y := by
@@ -853,7 +848,7 @@ private theorem pair_adjacent_inf_torus_le (m : ℕ) (hm : 3 ≤ m)
   have hE : edgeD (m + 1) i j := by
     rcases (ggCoxeterMatrixD_eq_three_iff (by omega : 4 ≤ m + 1) i j).1 hM with h | h
     · exact h
-    · exact absurd (edgeD_lt_of (by omega) h) (not_lt.mpr (le_of_lt hlt))
+    · exact absurd (CFSG.ClassicalInvolution.PhanDn.edgeD_lt (by omega) h) (not_lt.mpr (le_of_lt hlt))
   have hle : ((stdFamilyV E m hm).ι i).range ⊔ ((stdFamilyV E m hm).ι j).range ≤
       ((stdFamilyV E m hm).θ i j).range := by
     refine sup_le ?_ ?_

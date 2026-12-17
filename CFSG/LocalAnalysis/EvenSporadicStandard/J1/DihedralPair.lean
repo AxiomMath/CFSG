@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Field.ZMod
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -269,9 +270,6 @@ theorem nonempty_mulAut_equiv_GL {E : Type*} [Group E] [Finite E] (hE : Nat.card
     rw [Nat.card_zmod, show Nat.card (Additive E) = 8 from hE] at h
     exact Nat.pow_right_injective (le_refl 2) (h.symm.trans (by norm_num))
   exact ⟨mulAutEquivGL E (Module.finBasisOfFinrankEq (ZMod 2) (Additive E) hfin)⟩
-
-private theorem card_GL_three_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
 
 private def glA : GL (Fin 3) (ZMod 2) :=
   ⟨!![1, 1, 0; 0, 1, 0; 0, 0, 1], !![1, 1, 0; 0, 1, 0; 0, 0, 1], by decide, by decide⟩

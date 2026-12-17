@@ -192,9 +192,50 @@ theorem ggOrthRegularCoreInput_holds : GGOrthRegularCoreInput := by
           ((L i).equivMapOfInjective _ O.subtype_injective) (hL i).1
       · rw [LayerFacts.ggDer_succ, LayerFacts.ggDer_zero, hcomm_eq]
       · rw [hcomm_eq] at hz hzc
-        exact eq_one_of_commute_orthDerived hQ h3 hsmall (LayerFacts.ggCommutator_self_le O hz)
+        exact eq_one_of_commute_orthDerived hQ h3 hsmall (Subgroup.commutator_le_self O hz)
           hzc
   · exact ⟨Empty, _, isSubCoreFamily_of_isSolvable
       (isSolvable_orthogonalGroup_of_finrank_le_two hQ (by omega))⟩
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Open
+open Subgroup
+open CFSG.LieType.BorelTits (orthGroup statedOmega_le_orthGroup)
+open CFSG.ClassicalGroups.Orthogonal (toLinEquiv closure_isometries_eq_comap)
+
+public theorem s16low_isSolvable_statedProj_statedOmega_le_two
+    {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [CharP K 2]
+    (Q₀ : (ι → K) → K) (Q : QuadraticForm K (ι → K)) (hQ : ⇑Q = Q₀)
+    (hnd : (QuadraticMap.polarBilin Q).Nondegenerate)
+    (hdim : Module.finrank K (ι → K) ≤ 2) :
+    Group.IsSolvable (StatedProj (StatedOmega Q₀)) := by
+  have : Group.IsSolvable (TauCeti.QuadraticMap.orthogonalGroup Q) :=
+    CFSG.StandardType.LayerCores.OrthRegular.isSolvable_orthogonalGroup_of_finrank_le_two
+      hnd hdim
+  have hEq : orthGroup Q₀ =
+      (TauCeti.QuadraticMap.orthogonalGroup Q).comap (toLinEquiv ι K).toMonoidHom :=
+    closure_isometries_eq_comap (Q := Q) (Q₀ := Q₀) hQ
+  have hOrth : Group.IsSolvable ↥(orthGroup Q₀) := by
+    have hmap : (orthGroup Q₀).map (toLinEquiv ι K).toMonoidHom =
+        TauCeti.QuadraticMap.orthogonalGroup Q := by
+      rw [hEq]
+      exact Subgroup.map_comap_eq_self_of_surjective
+        (toLinEquiv ι K).surjective _
+    let e := ((orthGroup Q₀).equivMapOfInjective
+      (toLinEquiv ι K).toMonoidHom (toLinEquiv ι K).injective).trans
+        (MulEquiv.subgroupCongr hmap)
+    exact Group.isSolvable_of_isSolvable_injective
+      (f := e.toMonoidHom) e.injective
+  have := hOrth
+  have : Group.IsSolvable ↥(StatedOmega Q₀) :=
+    Group.isSolvable_of_isSolvable_injective
+      (f := Subgroup.inclusion (statedOmega_le_orthGroup Q₀))
+      (Subgroup.inclusion_injective _)
+  exact Group.isSolvable_of_surjective
+    (QuotientGroup.mk'_surjective ((StatedScalars ι K).subgroupOf (StatedOmega Q₀)))
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

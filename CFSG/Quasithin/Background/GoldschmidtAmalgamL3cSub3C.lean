@@ -31,13 +31,7 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TSpecial
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cSub2
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5Sub
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSplit
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.J4Words
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -53,6 +47,12 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+public import Certificates.Certificate7014
+public import CFSG.Walter.J1Props.W67
+public import CFSG.Walter.PSL2Facts.FieldAut
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -351,7 +351,7 @@ theorem Gen3.NB_conj_T {t n : D} (ht : t ∈ A ⊓ B) (hn : n ∈ g.NB hsq) :
 theorem Gen3.B_le_normalizer_NB :
     B ≤ Subgroup.normalizer ((g.NB hsq : Subgroup D) : Set D) :=
   GoldAmN.le_normalizer_of_mem_vTriple g.hyp.gold.amalgam.toIsGoldschmidtVTriple g.x_mem g.orderOf_x
-    (le_normalizer_of_conj_mem fun _ ht _ hn => g.NB_conj_T hsq ht hn)
+    (le_normalizer_of_forall_conj fun _ ht _ hn => g.NB_conj_T hsq ht hn)
     (g.x_mem_normalizer_NB hsq)
 
 theorem Gen3.psi_norm (hU : Nat.card (conjClosure V B) = 8) (b : ↥(pCoreOf 2 B)) :
@@ -389,7 +389,7 @@ theorem Gen3.index_ker_nu (hU : Nat.card 𝐔 = 8) (hK : Nat.card ↥𝐊 = 16) 
     (nuHom V hsq g.x_mem).ker.index = 2 := by
   have hKQ : 𝐊 ≤ pCoreOf 2 B := (coreIn_le_right _ _).trans inf_le_right
   have h2 : 𝐔.relIndex 𝐊 = 2 := by
-    have h1 := card_eq_relIndex_mul g.hyp.conjClosure_le_coreIn
+    have h1 := card_eq_relIndex_mul_card g.hyp.conjClosure_le_coreIn
     rw [hK, hU] at h1
     omega
   have hKsq : ∀ k ∈ 𝐊, k * k ∈ 𝐔 := fun k hk =>
@@ -408,7 +408,7 @@ theorem Gen3.index_ker_nu (hU : Nat.card 𝐔 = 8) (hK : Nat.card ↥𝐊 = 16) 
     have hxkU : x * k * x⁻¹ ∉ 𝐔 := fun h =>
       hkU ((Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V B g.x_mem) k).mpr h)
     refine ⟨hxk, hxkU, ?_⟩
-    have := mul_inv_mem_of_relIndex_two h2 (𝐊.inv_mem hxk) (𝐊.inv_mem hk) (hinvU _ hxkU)
+    have := mul_inv_mem_of_relIndex_eq_two h2 (𝐊.inv_mem hxk) (𝐊.inv_mem hk) (hinvU _ hxkU)
       (hinvU _ hkU)
     rwa [inv_inv] at this
   have hmk : ∀ (k : D) (hkK : k ∈ 𝐊), k ∉ 𝐔 →
@@ -441,7 +441,7 @@ theorem Gen3.index_ker_nu (hU : Nat.card 𝐔 = 8) (hK : Nat.card ↥𝐊 = 16) 
       exact mkQ_eq_one_iff.mpr hbU
     · right
       rw [mkQ_eq_iff]
-      have := mul_inv_mem_of_relIndex_two h2 (𝐊.inv_mem hbK) (𝐊.inv_mem hk₀K) (hinvU _ hbU)
+      have := mul_inv_mem_of_relIndex_eq_two h2 (𝐊.inv_mem hbK) (𝐊.inv_mem hk₀K) (hinvU _ hbU)
         (hinvU _ hk₀U)
       rwa [inv_inv] at this
   rw [Subgroup.index_eq_two_iff]

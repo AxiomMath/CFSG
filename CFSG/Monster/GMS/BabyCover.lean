@@ -4,6 +4,14 @@ import CFSG.Monster.GMS.FinalStep
 public import CFSG.Monster.GMS.Graph
 public import CFSG.Monster.GMS.S31Three
 public import CFSG.Monster.GMS.Facts.BabyTables
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,8 +22,6 @@ open CFSG.Blueprint.NativeSporadic
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem isConj_conj_self (c x : G) : IsConj x (c * x * c⁻¹) := isConj_iff.mpr ⟨c, rfl⟩
 
 theorem isConj_conj_conj {x y : G} (c : G) (h : IsConj x y) :
     IsConj (c * x * c⁻¹) (c * y * c⁻¹) := by
@@ -87,16 +93,13 @@ theorem coverMap_pow {x : G} (hx : x ∈ Subgroup.centralizer ({b} : Set G)) (n 
   | succ n ih =>
     rw [pow_succ, coverMap_mul (Subgroup.pow_mem _ hx n) hx, ih, pow_succ]
 
-theorem mem_centralizer_self (b : G) : b ∈ Subgroup.centralizer ({b} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr rfl
-
 variable (h : IsBabyCover b φ)
 
 include h
 
-theorem IsBabyCover.mul_self_b : b * b = 1 := mul_self_eq_one_of_orderOf h.orderOf_eq
+theorem IsBabyCover.mul_self_b : b * b = 1 := mul_self_of_orderOf_eq_two h.orderOf_eq
 
-theorem IsBabyCover.b_ne_one : b ≠ 1 := ne_one_of_orderOf h.orderOf_eq
+theorem IsBabyCover.b_ne_one : b ≠ 1 := fendel_ne_one h.orderOf_eq
 
 theorem IsBabyCover.mem_zpowers_iff {y : G} :
     y ∈ Subgroup.zpowers b ↔ y = 1 ∨ y = b :=
@@ -114,11 +117,11 @@ theorem IsBabyCover.coverMap_eq_one_iff {y : G} (hy : y ∈ Subgroup.centralizer
     exact hk
 
 theorem IsBabyCover.coverMap_b : coverMap φ b = 1 :=
-  (h.coverMap_eq_one_iff (mem_centralizer_self b)).mpr (Or.inr rfl)
+  (h.coverMap_eq_one_iff (self_mem_centralizer b)).mpr (Or.inr rfl)
 
 theorem IsBabyCover.coverMap_mul_b {y : G} (hy : y ∈ Subgroup.centralizer ({b} : Set G)) :
     coverMap φ (b * y) = coverMap φ y := by
-  rw [coverMap_mul (mem_centralizer_self b) hy, h.coverMap_b, one_mul]
+  rw [coverMap_mul (self_mem_centralizer b) hy, h.coverMap_b, one_mul]
 
 theorem IsBabyCover.coverMap_eq_iff {x y : G} (hx : x ∈ Subgroup.centralizer ({b} : Set G))
     (hy : y ∈ Subgroup.centralizer ({b} : Set G)) :
@@ -460,16 +463,6 @@ theorem patternBit_eq_zero_iff {x g : G} : patternBit x g = 0 ↔ g * x * g⁻¹
   · simp [hg]
   · simp [hg]
 
-theorem mem_centralizer_singleton_iff_conj {x g : G} :
-    g ∈ Subgroup.centralizer ({x} : Set G) ↔ g * x * g⁻¹ = x := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro e
-    rw [e, mul_inv_cancel_right]
-  · intro e
-    calc g * x = g * x * g⁻¹ * g := by group
-      _ = x * g := by rw [e]
-
 theorem mem_ker_patternMap (h : IsBabyCover b φ) {x y : G}
     (hx : x ∈ Subgroup.centralizer ({b} : Set G)) (hy : y ∈ Subgroup.centralizer ({b} : Set G))
     (g : coverPre φ (Subgroup.centralizer ({coverMap φ x} : Set B) ⊓
@@ -482,8 +475,8 @@ theorem mem_ker_patternMap (h : IsBabyCover b φ) {x y : G}
   have : patternMap h hx hy g = Multiplicative.ofAdd (patternBit x g, patternBit y g) := rfl
   rw [this, ← ofAdd_zero, Equiv.apply_eq_iff_eq, Prod.mk_eq_zero, patternBit_eq_zero_iff,
     patternBit_eq_zero_iff]
-  have hgb' := mem_centralizer_singleton_iff_conj.mp hgb
-  simp only [Subgroup.mem_inf, mem_centralizer_singleton_iff_conj]
+  have hgb' := B.CTIB.conj_mem_centralizer_iff.mp hgb
+  simp only [Subgroup.mem_inf, B.CTIB.conj_mem_centralizer_iff]
   tauto
 
 theorem map_ker_patternMap (h : IsBabyCover b φ) {x y : G}
@@ -500,8 +493,8 @@ theorem map_ker_patternMap (h : IsBabyCover b φ) {x y : G}
     have hgP : g ∈ coverPre φ (Subgroup.centralizer ({coverMap φ x} : Set B) ⊓
         Subgroup.centralizer ({coverMap φ y} : Set B)) := by
       refine (mem_coverPre_inf_centralizer_iff h hx hy).mpr ⟨hg.1.1, Or.inl ?_, Or.inl ?_⟩
-      · exact mem_centralizer_singleton_iff_conj.mp hg.1.2
-      · exact mem_centralizer_singleton_iff_conj.mp hg.2
+      · exact B.CTIB.conj_mem_centralizer_iff.mp hg.1.2
+      · exact B.CTIB.conj_mem_centralizer_iff.mp hg.2
     exact ⟨⟨g, hgP⟩, (mem_ker_patternMap h hx hy ⟨g, hgP⟩).mpr hg, rfl⟩
 
 theorem card_inf_inf_mul_card_range [Finite G] (h : IsBabyCover b φ) {x y : G}
@@ -569,7 +562,7 @@ section Baby
 
 theorem BabyInv.of_isConj {k : Fin 4} {s t : B} (h : BabyInv k s) (hst : IsConj s t) :
     BabyInv k t :=
-  ⟨(orderOf_eq_of_isConj hst).symm.trans h.1, (card_centralizer_eq_of_isConj hst).symm.trans h.2⟩
+  ⟨(EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hst).symm.trans h.1, (natCard_centralizer_eq_of_isConj hst).symm.trans h.2⟩
 
 theorem babyCentOrder_injective : Function.Injective babyCentOrder := by
   intro i j h
@@ -612,11 +605,11 @@ private theorem TableV.b_ne {a b z u : G} (h : TableV a b z u) : b ≠ a := h.2.
 theorem IsBabyCover.orderOf_coverMap (h : IsBabyCover b φ) {t : G}
     (ht : t ∈ Subgroup.centralizer ({b} : Set G)) (ht2 : orderOf t = 2) (htb : t ≠ b) :
     orderOf (coverMap φ t) = 2 := by
-  apply orderOf_eq_two_of_mul_self
-  · rw [← coverMap_mul ht ht, mul_self_eq_one_of_orderOf ht2, coverMap_one]
+  apply orderOf_eq_two'
+  · rw [← coverMap_mul ht ht, mul_self_of_orderOf_eq_two ht2, coverMap_one]
   · intro h1
     rcases (h.coverMap_eq_one_iff ht).mp h1 with h2 | h2
-    · exact ne_one_of_orderOf ht2 h2
+    · exact fendel_ne_one ht2 h2
     · exact htb h2
 
 theorem IsBabyCover.exists_babyInv_cases [Finite G] (h : IsBabyCover b φ) (hT3 : BabyTableIII)
@@ -700,7 +693,7 @@ theorem IsBabyCover.mul_self_eq_of_babyInv_three [Finite G] (h : IsBabyCover b �
     x * x = b := by
   have hsq : coverMap φ (x * x) = 1 := by
     rw [coverMap_mul hx hx]
-    exact mul_self_eq_one_of_orderOf (G := B) h3.1
+    exact mul_self_of_orderOf_eq_two (G := B) h3.1
   rcases (h.coverMap_eq_one_iff (Subgroup.mul_mem _ hx hx)).mp hsq with h1 | h1
   · exfalso
     have hx1 : x ≠ 1 := by
@@ -711,7 +704,7 @@ theorem IsBabyCover.mul_self_eq_of_babyInv_three [Finite G] (h : IsBabyCover b �
       rintro rfl
       rw [h.coverMap_b] at h3
       exact absurd h3.1 (by simp)
-    have hx2 : orderOf x = 2 := orderOf_eq_two_of_mul_self h1 hx1
+    have hx2 : orderOf x = 2 := orderOf_eq_two' h1 hx1
     rcases h.babyInv_of_involution hT3 hV hx hx2 hxb with h0 | h0 | h0
     · exact absurd (h0.unique h3) (by decide)
     · exact absurd (h0.unique h3) (by decide)
@@ -728,7 +721,7 @@ theorem BabyOrbit.conj {k : Fin 4} {r q : B} (hk : BabyOrbit k r q) {g : B}
   have hgr : g * r * g⁻¹ = r := by rw [hgr', mul_inv_cancel_right]
   have hrq : r * (g * q * g⁻¹) = g * (r * q) * g⁻¹ := by
     calc r * (g * q * g⁻¹) = (g * r * g⁻¹) * (g * q * g⁻¹) := by rw [hgr]
-      _ = g * (r * q) * g⁻¹ := (conj_mul_conj g r q).symm
+      _ = g * (r * q) * g⁻¹ := (aux_conj_mul g r q).symm
   have hpow : ∀ n : ℕ, (r * (g * q * g⁻¹)) ^ n = g * (r * q) ^ n * g⁻¹ := by
     intro n
     rw [hrq, conj_pow]
@@ -740,17 +733,17 @@ theorem BabyOrbit.conj {k : Fin 4} {r q : B} (hk : BabyOrbit k r q) {g : B}
     rw [hrq]
     exact BabyInv.of_isConj hk (isConj_conj_self (G := B) g _)
   · change orderOf (r * (g * q * g⁻¹)) = 3
-    rw [hrq, orderOf_conj_eq]
+    rw [hrq, orderOf_conj_aux]
     exact hk
   · obtain ⟨h1, h2⟩ := hk
     refine ⟨?_, ?_⟩
-    · rw [hrq, orderOf_conj_eq]
+    · rw [hrq, orderOf_conj_aux]
       exact h1
     · rw [hpow]
       exact BabyInv.of_isConj h2 (isConj_conj_self (G := B) g _)
 
 theorem not_babyOrbit_self {k : Fin 4} {r : B} (hr : BabyInv 0 r) : ¬ BabyOrbit k r r := by
-  have h1 : r * r = 1 := mul_self_eq_one_of_orderOf (G := B) hr.1
+  have h1 : r * r = 1 := mul_self_of_orderOf_eq_two (G := B) hr.1
   fin_cases k
   · change ¬ BabyInv 1 (r * r)
     rw [h1]
@@ -788,7 +781,7 @@ variable {G : Type} [Group G]
 theorem TwoClasses.conj {a z₀ b z u : G} (h : TwoClasses a z₀ b z u) (c : G) :
     TwoClasses (c * a * c⁻¹) z₀ (c * b * c⁻¹) (c * z * c⁻¹) (c * u * c⁻¹) where
   tableV := h.tableV.conj c
-  orderOf_a := by rw [orderOf_conj_eq]; exact h.orderOf_a
+  orderOf_a := by rw [orderOf_conj_aux]; exact h.orderOf_a
   orderOf_z₀ := h.orderOf_z₀
   not_isConj := fun hc => h.not_isConj ((isConj_conj_self c a).trans hc)
   isConj_b := isConj_conj_conj c h.isConj_b
@@ -829,19 +822,19 @@ theorem TwoClasses.exists_conj_of_mem_twoANbr_self {z₀ b b' z' u' : G}
       ∃ g ∈ Subgroup.centralizer ({b} : Set G), g * y * g⁻¹ = b' := by
   obtain ⟨hc, hbc⟩ := hy
   have hb2 := hB.orderOf_a
-  have hbb : b * b = 1 := mul_self_eq_one_of_orderOf hb2
-  have hc2 : orderOf y = 2 := (orderOf_eq_of_isConj hc).symm.trans hb2
-  have hbc2 : orderOf (b * y) = 2 := (orderOf_eq_of_isConj hbc).symm.trans hb2
+  have hbb : b * b = 1 := mul_self_of_orderOf_eq_two hb2
+  have hc2 : orderOf y = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans hb2
+  have hbc2 : orderOf (b * y) = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hbc).symm.trans hb2
   have hcomm : b * y = y * b :=
-    mul_comm_of_mul_self_eq_one hbb (mul_self_eq_one_of_orderOf hc2)
-      (mul_self_eq_one_of_orderOf hbc2)
+    mul_comm_of_mul_self_eq_one hbb (mul_self_of_orderOf_eq_two hc2)
+      (mul_self_of_orderOf_eq_two hbc2)
   have hyC : y ∈ Subgroup.centralizer ({b} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm
   refine ⟨hyC, ?_⟩
   have hyb : y ≠ b := by
     rintro rfl
     have : orderOf (y * y) = 2 := hbc2
-    rw [mul_self_eq_one_of_orderOf hc2, orderOf_one] at this
+    rw [mul_self_of_orderOf_eq_two hc2, orderOf_one] at this
     omega
   obtain ⟨g, hg, hcase⟩ := hB.tableV.cover y hyC hc2 hyb
   rcases hcase with e | e | e | e
@@ -871,7 +864,7 @@ theorem TwoClasses.card_centralizer_inf_of_mem_twoANbr {a z₀ b₀ z u x y : G}
   obtain ⟨b', z', u', hB⟩ := h.exists_of_isConj hx
   rw [twoANbr_congr hx] at hy
   obtain ⟨-, g, hg, e⟩ := hB.exists_conj_of_mem_twoANbr_self hy
-  rw [← card_inf_centralizer_conj hg y, e]
+  rw [← ru_card_inf_centralizer_conj hg y, e]
   exact hB.tableV.card_b
 
 section Cover
@@ -961,9 +954,9 @@ theorem TwoClasses.babyInv_one_cases_self (hB : TwoClasses b z₀ b' z' u') (hT3
     (h1 : BabyInv 1 (coverMap φ x)) :
     x * x = 1 ∧ ((IsConj z₀ x ∧ IsConj b (b * x)) ∨ (IsConj b x ∧ IsConj z₀ (b * x))) := by
   obtain ⟨g, hg, hcase⟩ := hB.exists_conj_of_babyInv_one hT3 hφ hx h1
-  have hzz : z' * z' = 1 := mul_self_eq_one_of_orderOf hB.tableV.orderOf_z
+  have hzz : z' * z' = 1 := mul_self_of_orderOf_eq_two hB.tableV.orderOf_z
   have hbzz : (b * z') * (b * z') = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hB.isConj_az).symm.trans hB.orderOf_a)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hB.isConj_az).symm.trans hB.orderOf_a)
   rcases hcase with e | e
   · refine ⟨?_, Or.inl ⟨hB.isConj_z.trans (isConj_iff.mpr ⟨g, e⟩).symm, ?_⟩⟩
     · calc x * x = g⁻¹ * ((g * x * g⁻¹) * (g * x * g⁻¹)) * g := by group

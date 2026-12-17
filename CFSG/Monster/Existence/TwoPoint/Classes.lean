@@ -4,6 +4,7 @@ public import CFSG.Monster.GMS.S342
 public import CFSG.Monster.GMS.S347
 public import CFSG.Monster.GMS.Facts.Interfaces
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,14 +25,10 @@ theorem isConj_pow_of_isConj {u v : G} (h : IsConj u v) (n : ℕ) : IsConj (u ^ 
   obtain ⟨c, hc⟩ := isConj_iff.1 h
   exact isConj_iff.2 ⟨c, by rw [← hc, conj_pow]⟩
 
-theorem orderOf_eq_of_isConj {u v : G} (h : IsConj u v) : orderOf u = orderOf v := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact SemiconjBy.orderOf_eq c (show c * u = v * c by rw [← hc]; group)
-
 theorem mem_tableVIISet_iff_of_isConj {a z₀ x y y' : G} (hy : IsConj a y) (hy' : IsConj a y')
     (h : IsConj (x * y) (x * y')) (K : TableVIIClass) :
     y ∈ tableVIISet a z₀ x K ↔ y' ∈ tableVIISet a z₀ x K := by
-  have ho := orderOf_eq_of_isConj h
+  have ho := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class h
   cases K with
   | two_A =>
     simp only [tableVIISet, twoANbr, Set.mem_ofPred_eq]
@@ -86,7 +83,7 @@ theorem three_i_oddNbr
   obtain ⟨k', hk', -⟩ := s348_type I.sls I.tableV I.leech I.leechOddPair I.tableIV hG hx hy'
   have ho : oddTypeOrder k = oddTypeOrder k' := by
     rw [← orderOf_mul_of_oddNbrType hy hk, ← orderOf_mul_of_oddNbrType hy' hk']
-    exact orderOf_eq_of_isConj h
+    exact EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class h
   have hkk : k = k' := by
     by_contra hne
     have h01 : (k = 0 ∧ k' = 1) ∨ (k = 1 ∧ k' = 0) := by
@@ -110,7 +107,7 @@ theorem three_i
     · rw [hxy, hx2] at h
       have h1 : x * y' = 1 := isConj_one_right.1 h
       exact ⟨1, one_mem _, by rw [eq_of_mul_eq_one_of_mul_self hx2 h1, hxy]; group⟩
-    · have hodd' : Odd (orderOf (x * y')) := orderOf_eq_of_isConj h ▸ hodd
+    · have hodd' : Odd (orderOf (x * y')) := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class h ▸ hodd
       have hxy' : y' ≠ x := by
         intro he
         rw [he, hx2] at h

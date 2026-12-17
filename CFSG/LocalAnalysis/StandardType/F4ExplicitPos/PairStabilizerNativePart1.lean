@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.AlgebraicGroups.ConvolutionPoints
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart25
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.PairNormalizerNo117
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 @[expose] public section
 
@@ -57,46 +59,11 @@ theorem f4_parabolicSubgroup_le_normalizer_parabolicRadical
   sup_le (f4_borelGroup_le_normalizer_parabolicRadical J) ((Subgroup.closure_le _).2
     fun _ ⟨_, hj, he⟩ => he ▸ weylElt_mem_normalizer_parabolicRadical hj)
 
-theorem exists_mem_parabolicWeylGroup_smul_w
-    {τ : Tag} {J : Set (Fin τ.rank)} :
-    ∀ (n : ℕ) (α : Fin τ.rank → ℤ), (height α).toNat = n → α ∈ parabolicPosRoots τ J →
-      ∃ w ∈ parabolicWeylGroup τ J, ∃ j ∈ J,
-        w • (Pi.single j 1 : Fin τ.rank → ℤ) = α := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro α hn hα
-    obtain ⟨⟨hroot, hzero⟩, -, hpos⟩ := hα
-    have hnn := (IsRoot.height_pos_iff hroot).1 hpos
-    obtain ⟨i, hαi, hci⟩ := exists_cartan_pos_w (IsRoot.ne_zero hroot) hnn
-    have hiJ : i ∈ J := by
-      by_contra hi
-      rw [hzero i hi] at hαi
-      exact lt_irrefl 0 hαi
-    by_cases hsimple : α = Pi.single i 1
-    · exact ⟨1, one_mem _, i, hiJ, by rw [one_smul, hsimple]⟩
-    · have hβ : reflect τ i α ∈ {β | IsRoot τ β ∧ 0 < height β ∧ β ≠ Pi.single i 1} :=
-        (bijOn_reflect i).mapsTo ⟨hroot, hpos, hsimple⟩
-      have hht : height (reflect τ i α) = height α - ∑ j, τ.cartan i j * α j := by
-        simp [reflect, height, Finset.sum_sub_distrib, Pi.single_apply]
-      have hβJ : reflect τ i α ∈ parabolicPosRoots τ J := by
-        refine ⟨⟨hβ.1, fun k hk => ?_⟩, hβ.1, hβ.2.1⟩
-        rw [reflect, Pi.sub_apply, Pi.smul_apply,
-          Pi.single_eq_of_ne (fun h => hk (by rw [h]; exact hiJ)), smul_zero, sub_zero,
-          hzero k hk]
-      have hlt : (height (reflect τ i α)).toNat < n := by
-        rw [← hn, hht]
-        have := hβ.2.1
-        omega
-      obtain ⟨w, hw, j, hj, hwj⟩ := ih _ hlt _ rfl hβJ
-      refine ⟨simple τ i * w, mul_mem (Subgroup.subset_closure ⟨i, hiJ, rfl⟩) hw, j, hj, ?_⟩
-      rw [mul_smul, hwj, simple_smul, reflect_reflect]
-
 theorem f4_parabolicLeviUnipotent_le_parabolicLevi
     (J : Set (Fin Tag.F4.rank)) :
     parabolicLeviUnipotent Tag.F4 K J ≤ parabolicLevi Tag.F4 K J := by
   refine iSup₂_le fun α hα => ?_
-  obtain ⟨w, hw, j, hj, rfl⟩ := exists_mem_parabolicWeylGroup_smul_w _ α rfl hα
+  obtain ⟨w, hw, j, hj, rfl⟩ := CFSG.LieType.Chevalley.exists_mem_parabolicWeylGroup_smul _ α rfl hα
   rw [← (canonical_weyl_root_transport Tag.F4 K).2.1 w _ (isRoot_single Tag.F4 j)]
   rintro _ ⟨u, hu, rfl⟩
   have huM : u ∈ parabolicLevi Tag.F4 K J := by
@@ -253,7 +220,7 @@ theorem f4_commute_pinnedX_of_not_isRoot
     Commute (pinnedX Tag.F4 K α c) (pinnedX Tag.F4 K β d) := by
   rw [f4_pinnedX_eq_coe_xPar hα c, f4_pinnedX_eq_coe_xPar hβ d]
   exact (commute_xPar_without117 (rootOperatorFamily Tag.F4)
-    CFSG.StandardType.F4ExplicitPos.DataValid.f4Data_valid_without117 noG2_F4 hα hβ hne h
+    CFSG.LieType.Steinberg.Adjoint.f4Data_valid noG2_F4 hα hβ hne h
       (((rootOperatorFamily Tag.F4).pinnedFamilySign α : K) * c)
       (((rootOperatorFamily Tag.F4).pinnedFamilySign β : K) * d)).map
     (adjointGroup Tag.F4 K).subtype
@@ -291,7 +258,7 @@ theorem f4_Lθ_le_normalizer_Uneg :
       rw [Set.mem_singleton_iff.1 hα]
       exact f4_isRoot_neg_highRoot)
   rintro _ ⟨j, hj, c, rfl | rfl⟩
-  · refine mem_normalizer_of_forall_mul_eq fun x hx => ?_
+  · refine mem_normalizer_of_commutes fun x hx => ?_
     obtain ⟨d, rfl⟩ := mem_rootSubgroup.1 hx
     rw [← pinnedX_single]
     refine (f4_commute_pinnedX_of_not_isRoot (isRoot_single Tag.F4 j)
@@ -302,7 +269,7 @@ theorem f4_Lθ_le_normalizer_Uneg :
       exact (f4_single_ne_highRoot j).1 h'
     · intro h
       exact (f4_not_isRoot_single_neg_highRoot j hj).1 (mem_rootFinset.2 h)
-  · refine mem_normalizer_of_forall_mul_eq fun x hx => ?_
+  · refine mem_normalizer_of_commutes fun x hx => ?_
     obtain ⟨d, rfl⟩ := mem_rootSubgroup.1 hx
     rw [← pinnedX_neg_single]
     refine (f4_commute_pinnedX_of_not_isRoot (isRoot_neg_single Tag.F4 j)

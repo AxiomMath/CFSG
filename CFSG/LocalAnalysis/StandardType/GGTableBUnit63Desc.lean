@@ -575,3 +575,29 @@ end ModDescent
 end CFSG.StandardType.U63TB
 
 end
+
+namespace CFSG.StandardType.E6ThreeModel
+open CFSG
+open CFSG.StandardType.U63TB
+
+public lemma twoSub_eq_one_of_odd {G : Type} [Group G] [Finite G]
+    {N : Subgroup G} (hN : N ≤ Subgroup.center G) {z : G}
+    (hz : z ∈ twoSub N hN) (hodd : Odd (orderOf z)) : z = 1 := by
+  rw [mem_twoSub] at hz
+  have hdvd : orderOf z ∣ 2 ^ Nat.card G := orderOf_dvd_of_pow_eq_one hz.2
+  have hcop : Nat.Coprime (orderOf z) (2 ^ Nat.card G) :=
+    (hodd.coprime_two_right).pow_right (Nat.card G)
+  exact orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd hdvd)
+
+end CFSG.StandardType.E6ThreeModel
+
+namespace CFSG.StandardType.E6ThreeModel
+open CFSG
+open CFSG.StandardType.U63TB
+
+public lemma twoSub_eq_one_of_odd_pow {G : Type} [Group G] [Finite G]
+    {N : Subgroup G} (hN : N ≤ Subgroup.center G) {z : G} {m : ℕ}
+    (hz : z ∈ twoSub N hN) (hm : Odd m) (hzm : z ^ m = 1) : z = 1 :=
+  twoSub_eq_one_of_odd hN hz (hm.of_dvd_nat (orderOf_dvd_of_pow_eq_one hzm))
+
+end CFSG.StandardType.E6ThreeModel

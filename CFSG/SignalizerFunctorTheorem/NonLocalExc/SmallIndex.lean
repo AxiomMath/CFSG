@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -74,19 +75,6 @@ theorem commutator_mem_of_card_eq_nine {P S : Subgroup Γ} (hSP : S ≤ P) (hP :
     rw [hcomm]
     group
   exact Subgroup.mem_subgroupOf.1 hmem
-
-theorem eq_one_or_eq_or_eq_inv_of_mem_zpowers {a b : Γ} (ha3 : a ^ 3 = 1)
-    (hb : b ∈ Subgroup.zpowers a) : b = 1 ∨ b = a ∨ b = a⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  have h3 : a ^ (3 : ℤ) = 1 := by rw [zpow_ofNat]; exact ha3
-  rw [zpow_eq_zpow_emod k h3]
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with h | h | h
-  · left; rw [h]; simp
-  · right; left; rw [h]; simp
-  · right; right
-    rw [h, zpow_two]
-    exact eq_inv_of_mul_eq_one_left (show a * a * a = 1 by rw [mul_assoc, ← pow_three]; exact ha3)
 
 theorem card_le_fourteen_of_not_mem (B P : Subgroup Γ) [Finite B] (hPB : P ≤ B)
     (hnorm : ∀ x ∈ B, ∀ p ∈ P, x * p * x⁻¹ ∈ P) (hP : Nat.card P = 27) (hB : Nat.card B = 216)

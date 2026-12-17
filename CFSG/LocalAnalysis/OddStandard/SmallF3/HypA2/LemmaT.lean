@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.LemmaTStep1
 public import CFSG.GH74.Generic.BProg.B1.Stage3aSD2
 public import CFSG.Holt.General.Simple
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -58,7 +59,7 @@ theorem isTerminalPair_of_isTwoTerminal {G : Type} [Group G] [Finite G]
     have hsimple : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2.1
     obtain ⟨a, b, hab⟩ := hq.2.2
     have hev : Even (Nat.card (↥K ⧸ Subgroup.center ↥K)) :=
-      CFSG.Holt.General.even_card_of_isSimpleGroup ⟨a, b, hab⟩
+      Walter.even_card_of_isSimpleGroup ⟨a, b, hab⟩
     exact (even_iff_two_dvd.1 hev).trans (Subgroup.card_quotient_dvd_card _)
   refine ⟨hx2, isCompIn_of_isILo hbal h.1, h2dvd, ?_⟩
   have hxH : x ∈ CxK x K := CFSG.GH74.Generic.BProg.mem_CxK_self hKle

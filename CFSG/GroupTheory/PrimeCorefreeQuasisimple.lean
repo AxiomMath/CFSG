@@ -12,30 +12,6 @@ open CFSG.ComponentClassification.CatalogueBPrimeJoin
 
 variable {Q : Type*} [Group Q]
 
-theorem le_pPrimeCore_of_normal {p : ℕ} {N : Subgroup Q} (hN : N.Normal)
-    (hcop : Nat.Coprime p (Nat.card N)) : N ≤ CFSG.pPrimeCore p Q :=
-  le_sSup ⟨hN, hcop⟩
-
-theorem normal_of_le_center {N : Subgroup Q} (hN : N ≤ Subgroup.center Q) : N.Normal :=
-  ⟨fun n hn g => by
-    have := Subgroup.mem_center_iff.1 (hN hn) g
-    rw [this, mul_inv_cancel_right]
-    exact hn⟩
-
-theorem commutator_mul_central_left {x y z : Q} (hz : z ∈ Subgroup.center Q) :
-    x * z * y * (x * z)⁻¹ * y⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  have h : z * y * z⁻¹ = y := by
-    rw [← Subgroup.mem_center_iff.1 hz y, mul_inv_cancel_right]
-  calc x * z * y * (x * z)⁻¹ * y⁻¹ = x * (z * y * z⁻¹) * x⁻¹ * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h]
-
-theorem commutator_mul_central_right {x y z : Q} (hz : z ∈ Subgroup.center Q) :
-    x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  have h : z * x⁻¹ * z⁻¹ = x⁻¹ := by
-    rw [← Subgroup.mem_center_iff.1 hz x⁻¹, mul_inv_cancel_right]
-  calc x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * (z * x⁻¹ * z⁻¹) * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h]
-
 theorem prime_corefree_quasisimple_prime_generation [Finite Q] (hQ : IsQuasisimple Q) {p : ℕ}
     (hp : p.Prime) (hcore : CFSG.pPrimeCore p Q = ⊥) :
     p ∣ Nat.card (Q ⧸ Subgroup.center Q) ∧
@@ -53,7 +29,7 @@ theorem prime_corefree_quasisimple_prime_generation [Finite Q] (hQ : IsQuasisimp
     have hcop : Nat.Coprime p (Nat.card (Subgroup.zpowers (z : Q))) := by
       rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz]
       exact (Nat.coprime_primes hp hq).2 fun h => hqp h.symm
-    have hle := le_pPrimeCore_of_normal (normal_of_le_center hzle) hcop
+    have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore (Subgroup.normal_of_le_center hzle) hcop
     rw [hcore, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
     have h1 : orderOf z = 1 := by
       rw [orderOf_eq_one_iff]
@@ -71,7 +47,7 @@ theorem prime_corefree_quasisimple_prime_generation [Finite Q] (hQ : IsQuasisimp
     have hKn : K.Normal := by
       have := hKchar
       infer_instance
-    have hKle := le_pPrimeCore_of_normal (p := p) hKn (by
+    have hKle := LocalAnalysis.ComponentInitial.le_pPrimeCore (p := p) hKn (by
       rw [hKcard]
       exact (Nat.Prime.coprime_iff_not_dvd hp).2 hndvd)
     rw [hcore, le_bot_iff] at hKle
@@ -112,7 +88,7 @@ theorem prime_corefree_quasisimple_prime_generation [Finite Q] (hQ : IsQuasisimp
     intro x y
     obtain ⟨r, hr, z, hz, rfl⟩ := hcover x
     obtain ⟨r', hr', z', hz', rfl⟩ := hcover y
-    rw [commutator_mul_central_left hz, commutator_mul_central_right hz']
+    rw [LocalAnalysis.GLTheoremA.H248L227.commutatorElement_mul_central' hz, LocalAnalysis.GLTheoremA.H248L227.commutatorElement_mul_central_right' hz']
     exact mul_mem (mul_mem (mul_mem hr hr') (inv_mem hr)) (inv_mem hr')
   rw [eq_top_iff, ← hperf.commutator_eq_top, commutator_def, Subgroup.commutator_def,
     Subgroup.closure_le]

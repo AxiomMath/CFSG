@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95B0U1
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95B0U3
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddModel
 import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -39,7 +40,7 @@ theorem r95_u3_main_SU {F : Type} [Field F] [Finite F] {p f : ℕ}
     (hND : Subgroup.normalizer (D : Set (SU (unitaryInvolution F p f) 3)) ≤ W) (hW : W ≠ ⊤) :
     p = 7 ∧ IsSL2Cover ↥(Opp 3 W) 7 f ∧ ¬ 2 ∣ W.index := by
   classical
-  have hq2 : 2 ≤ p ^ f := two_le_prime_pow_of_card hF
+  have hq2 : 2 ≤ p ^ f := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   obtain ⟨ω, hω⟩ := exists_unit_orderOf_three hF hq2 hq3
   have hA0 : Nat.card (Subgroup.zpowers (tSU hF ω)) = 3 := by
     rw [Nat.card_zpowers, orderOf_injective _ (tSU_injective hF) ω, hω]
@@ -133,7 +134,7 @@ theorem r95_gB_U3 {Q : Type} [Group Q] [Finite Q] {p f : ℕ}
     obtain ⟨F, _, _, _, _, hF, ⟨e⟩⟩ :=
       CFSG.AGLEmbeddingD2.McLaughlin.OddIndex.exists_mulEquiv_SU3 hst hpf
     have hstG := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e hst
-    have := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hstG
+    have := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hstG
     have hcycG : ∀ P : Subgroup (SU (unitaryInvolution F p f) 3), IsPGroup 3 P → IsCyclic P := by
       intro P hP
       have h2 := hcyc _ (hP.map e.symm.toMonoidHom)

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c3Base
 public import CFSG.Quasithin.EmptyFaithful.R3c3Lie
 public import CFSG.Quasithin.EmptyFaithful.R3c3Rank
 public import CFSG.Quasithin.EmptyFaithful.R3c3Spor
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -77,7 +78,7 @@ theorem fourSelfCentTwo_of_family
     obtain ⟨m, hm⟩ := hn
     omega
   · exact fourSelfCentTwo_of_isPSL_two Nat.prime_seven (by decide)
-      (CFSG.QuasithinUnique.Vol2Native.statedClassicalModel_psl_two_seven_of_three_two h)
+      (StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h)
 
 theorem mem_of_odd_of_index_two_pow {G : Type} [Group G] {N X : Subgroup G}
     [(N.subgroupOf X).Normal] {c : ℕ} (hidx : (N.subgroupOf X).index = 2 ^ c) {x : G} (hx : x ∈ X)

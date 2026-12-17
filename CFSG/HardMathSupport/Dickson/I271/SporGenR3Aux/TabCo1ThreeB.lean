@@ -7,7 +7,12 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeBound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1PowBound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeU43
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeQuasi
-public import Certificates.Certificate17330
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Co1B.C17330
+public import Certificates.Data.TabCo1ThreeB
+public meta import Certificates.Data.TabCo1ThreeB
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -83,46 +88,6 @@ theorem conj_mem_of_card_le_two_mul {G : Type} [Group G] [Finite G] {C J : Subgr
   have := hn.conj_mem ⟨l, hJC hl⟩ (Subgroup.mem_subgroupOf.2 hl) ⟨g, hg⟩
   exact Subgroup.mem_subgroupOf.1 this
 
-theorem pow_three_of_mem_closure_pair {G : Type} [Group G] {x z : G} (hx : x ^ 3 = 1)
-    (hz : z ^ 3 = 1) (hxz : x * z = z * x) {c : G} (hc : c ∈ Subgroup.closure ({x, z} : Set G)) :
-    c ^ 3 = 1 := by
-  set A : Subgroup G := Subgroup.closure ({x, z} : Set G) with hA
-  have hcx : A ≤ Subgroup.centralizer ({x} : Set G) := by
-    refine (Subgroup.closure_le _).2 ?_
-    intro y hy
-    rcases hy with rfl | hy
-    · exact Subgroup.mem_centralizer_singleton_iff.2 rfl
-    · rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact Subgroup.mem_centralizer_singleton_iff.2 hxz.symm
-  have hcz : A ≤ Subgroup.centralizer ({z} : Set G) := by
-    refine (Subgroup.closure_le _).2 ?_
-    intro y hy
-    rcases hy with rfl | hy
-    · exact Subgroup.mem_centralizer_singleton_iff.2 hxz
-    · rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have key : ∀ c ∈ A, c ^ 3 = 1 ∧ ∀ e ∈ A, c * e = e * c := by
-    intro c hc
-    induction hc using Subgroup.closure_induction with
-    | mem y hy =>
-      rcases hy with rfl | hy
-      · exact ⟨hx, fun e he => (Subgroup.mem_centralizer_singleton_iff.1 (hcx he)).symm⟩
-      · rw [Set.mem_singleton_iff] at hy
-        subst hy
-        exact ⟨hz, fun e he => (Subgroup.mem_centralizer_singleton_iff.1 (hcz he)).symm⟩
-    | one => exact ⟨one_pow 3, fun e _ => by simp⟩
-    | mul c d hc hd ihc ihd =>
-      refine ⟨?_, fun e he => ?_⟩
-      · have hcd : Commute c d := ihc.2 d hd
-        rw [hcd.mul_pow, ihc.1, ihd.1, one_mul]
-      · rw [mul_assoc, ihd.2 e he, ← mul_assoc, ihc.2 e he, mul_assoc]
-    | inv c hc ihc =>
-      refine ⟨by rw [inv_pow, ihc.1, inv_one], fun e he => ?_⟩
-      exact (Commute.inv_left (ihc.2 e he : Commute c e))
-  exact (key c hc).1
-
 end Group
 
 end CFSG.HardMathSupport.Dickson.I271
@@ -142,14 +107,14 @@ section Cent
 
 theorem card_cent_threeB_le (x : ↥GA) (hx : MRep (rootRows3B ()) (x : GL24)) :
     Nat.card ↥(Subgroup.centralizer ({x} : Set ↥GA)) ≤ 58786560 := by
-  have h := (Certificates.certificate17330 : threeBCheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17330.c17330 : threeBCheck () = true)
   simp only [threeBCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
     and_assoc, List.all_eq_true] at h
   obtain ⟨hD, hwx, hw1, hxr, hx1, hx3, hz3, hxa, hxb, hza, hzb, hxz, hwab, hwba, hab, hZok, hZsz,
     hrels, hiu1, hiv1, hiu2, hiv2, hcm1, hcm2, hb1, hcnt1, hb2, hcnt2⟩ := h
   have rx := rep_nd (ext := TabCo1ThreeB.ext) hD 90
   have hxe : (x : GL24) = kG TabCo1ThreeB.ext 90 := hx.eq (by rw [← hxr]; exact rx)
-  rw [card_centralizer_GA_eq_inf, hxe]
+  rw [card_centralizer_sub, hxe]
   exact (card_cent_le_of_powBoundN rx 3 hb1).trans hcnt1
 
 end Cent
@@ -163,7 +128,7 @@ theorem threeB_data {x : GL24} (hx : MRep (rootRows3B ()) x) :
       CFSG.Open.IsQuasisimple ↥J ∧ 3 ∣ Nat.card ↥J ∧ IsPGroup 3 ↥(Subgroup.center ↥J) ∧
       (∀ c ∈ Subgroup.centralizer ({x} : Set GL24) ⊓ GA, (∀ l ∈ J, l * c = c * l) → c ^ 3 = 1) ∧
       Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃* X₀) := by
-  have h := (Certificates.certificate17330 : threeBCheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17330.c17330 : threeBCheck () = true)
   simp only [threeBCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
     and_assoc, List.all_eq_true] at h
   obtain ⟨hD, hwx, hw1, hxr, hx1, hx3, hz3, hxa, hxb, hza, hzb, hxz, hwab, hwba, hab, hZok, hZsz,
@@ -422,7 +387,7 @@ theorem threeB_data {x : GL24} (hx : MRep (rootRows3B ()) x) :
     have hcZ : c ∈ Subgroup.centralizer (J : Set GL24) ⊓ GA :=
       ⟨Subgroup.mem_centralizer_iff.2 hcl, (Subgroup.mem_inf.1 hc).2⟩
     rw [← hZseq] at hcZ
-    exact pow_three_of_mem_closure_pair hx3' hz3' cxz hcZ
+    exact B_pow_three_gen hx3' hz3' cxz hcZ
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact ⟨J, hJC, conj_mem_of_card_le_two_mul hJC hCcard, hq, by rw [cardJ]; norm_num,
     IsPGroup.of_card (n := 2) (by rw [hcard3]; norm_num), hcentJ, ⟨eT⟩⟩
@@ -436,7 +401,7 @@ theorem tabCo1_threeB
     (hb : Nonempty (CFSG.Blueprint.NativeSporadic.Suz ≃* (TauCeti.CFSGIndex.sporadic .Suz).Group))
     (x : ↥GA) (hx : MRep (rootRows3B ()) (x : GL24)) :
     ShapeRkAt 3 (GoodSpor 3 [.Suz]) (RkSpor 3 [.Suz]) x := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   obtain ⟨J, hJC, hJn, hq, hp3, hZ3, hcent, ⟨eJ⟩⟩ := threeB_data hx
   exact shapeRkAt_of_subgroup_data_quasi Nat.prime_three
     (fun _ _ _ _ e h => GoodSpor.of_equiv e h) (fun _ _ _ _ e h => RkSpor.of_equiv e h) GA x J hJC

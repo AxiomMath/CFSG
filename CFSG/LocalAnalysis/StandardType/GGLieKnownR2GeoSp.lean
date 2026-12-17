@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionSp
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -12,35 +13,6 @@ open Matrix CFSG.Assembly.LowTwoRank CFSG.LieType.Universal CFSG.LieType.RootSys
   CFSG.LieType.Steinberg CFSG.LieType.Universal.Symplectic
   CFSG.LieType.Universal.Symplectic.SpExtras CFSG.StandardType CFSG.StandardType.ClassicalPosition
   TauCeti.GLSymplecticFin
-
-private theorem J_transpose {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)ᵀ =
-      fromBlocks 0 1 (-1) 0 := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-
-private theorem J_mul_self {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      fromBlocks 0 1 (-1) 0 = 1 := by
-  rw [fromBlocks_multiply]
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.one_apply, CharTwo.neg_eq]
-
-private theorem J_mulVec_single {n : ℕ} {F : Type} [Field F] [CharP F 2] (b : Fin n ⊕ Fin n) :
-    (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ Pi.single b 1 =
-      Pi.single b.swap 1 := by
-  ext k
-  rcases b with i | i <;> rcases k with k | k <;>
-    simp [Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.fromBlocks, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-
-private theorem vecMul_J {n : ℕ} {F : Type} [Field F] [CharP F 2] (v : Fin n ⊕ Fin n → F) :
-    v ᵥ* (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ v := by
-  have h := Matrix.vecMul_transpose
-    (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) v
-  rwa [J_transpose] at h
 
 private theorem mat_isSp {n : ℕ} {F : Type} [Field F] (u : StatedSp n F) :
     (mat n F u)ᵀ * (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
@@ -54,7 +26,7 @@ private theorem mat_inv_eq {n : ℕ} {F : Type} [Field F] [CharP F 2] (u : State
   have h2 : ((fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
       (mat n F u)ᵀ * fromBlocks 0 1 (-1) 0) * mat n F u = 1 := by
     rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc _ (fromBlocks 0 1 (-1) 0),
-      mat_isSp, J_mul_self]
+      mat_isSp, jMat_mul_self]
   exact (left_inv_eq_right_inv h2 h1).symm
 
 private theorem conj_single {n : ℕ} {F : Type} [Field F] [CharP F 2] (u : StatedSp n F)
@@ -116,19 +88,13 @@ private theorem map_conj_rootGroup {n : ℕ} {F : Type} [Field F] {γ : Fin n �
     exact ⟨u * elt r c * u⁻¹, ⟨elt r c, (mem_rootGroup_iff hr).2 ⟨c, rfl⟩, rfl⟩,
       Units.ext ((key c).trans hc.symm)⟩
 
-private theorem allEven_stdVec_positiveLong {n : ℕ} (i : Fin n) :
-    GGRootSp.AllEven (stdVec (.positiveLong i)) := by
-  intro a
-  simp only [stdVec, Pi.smul_apply, Pi.single_apply]
-  split_ifs <;> simp
-
-private theorem allEven_stdVec_negativeLong {n : ℕ} (i : Fin n) :
+public theorem allEven_stdVec_negativeLong {n : ℕ} (i : Fin n) :
     GGRootSp.AllEven (stdVec (.negativeLong i)) := by
   intro a
   simp only [stdVec, Pi.neg_apply, Pi.smul_apply, Pi.single_apply]
   split_ifs <;> simp
 
-private theorem allEven_of_ggLongRoot {n : ℕ} {F : Type} [Field F]
+public theorem allEven_of_ggLongRoot {n : ℕ} {F : Type} [Field F]
     {β : Fin (rootDatum n F).rank → ℤ} (hl : GGLongRoot (rootDatum n F) β) :
     GGRootSp.AllEven (toStd n β) := by
   obtain ⟨w, γ₀, hγ₀, hmax, rfl⟩ := hl
@@ -157,7 +123,7 @@ private theorem allEven_of_ggLongRoot {n : ℕ} {F : Type} [Field F]
     all_goals
       exact absurd (Fin.lt_def.1 hij) (by have := i.isLt; have := j.isLt; omega)
 
-private theorem exists_long_index {n : ℕ} {F : Type} [Field F]
+public theorem exists_long_index {n : ℕ} {F : Type} [Field F]
     {β : Fin (rootDatum n F).rank → ℤ} (hβ : β ∈ (rootDatum n F).roots)
     (hl : GGLongRoot (rootDatum n F) β) :
     ∃ i : Fin n, stdVec (.positiveLong i) = toStd n β ∨ stdVec (.negativeLong i) = toStd n β := by
@@ -377,3 +343,12 @@ theorem exists_altSiegelGroup_eq_conj_rootGroup_Sp (n : ℕ) (F : Type) [Field F
       rfl
 
 end CFSG.StandardType.LieKnownR2.Geo
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open Matrix
+open CFSG.LieType.Universal
+open CFSG.StandardType
+
+end CFSG.StandardType.ClassicalPosition

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Background.E3Lower
 public import CFSG.Quasithin.Background.E3OffenderB
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -38,7 +39,7 @@ theorem eq_inf_normalizer_of_mem_gammaSet (hV : IsElemAbelian 2 V) (hT : HypE322
   have hBk : mQuot (conjSubgroup V h) (conjSubgroup V h ⊓ Subgroup.normalizer (V : Set G)) ≤ k :=
     hAk ▸ mQuot_mono hAB
   have hVh2 : IsPGroup 2 (conjSubgroup V h) :=
-    isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) h
+    isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) h
   have hBk' :
       mQuot (conjSubgroup V h) (conjSubgroup V h ⊓ Subgroup.normalizer (V : Set G)) = k := by
     by_contra hne
@@ -73,7 +74,7 @@ theorem eq_inf_normalizer_of_mem_gammaSet (hV : IsElemAbelian 2 V) (hT : HypE322
     rw [hAk, hBk'] at hadd
     have h0 : mQuot (conjSubgroup V h ⊓ Subgroup.normalizer (V : Set G)) A = 0 := by omega
     exact (mQuot_eq_zero_iff (hVh2.to_le inf_le_left) hAB).1 h0
-  · exact le_centralizer_iff_comm.mp (commutator_eq_bot_iff_le_centralizer'.mp hbot)
+  · exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot)
 
 theorem exists_isWOffenderAt_le (hV : IsElemAbelian 2 V) (hT : HypE322 T V) {k : ℕ}
     (hk : wParam T V = k) :
@@ -91,7 +92,7 @@ theorem mem_aSet_autOn [IsMulCommutative ↥V] (hV : IsElemAbelian 2 V) (hT : Hy
   set A := conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G) with hAdef
   have hAN : A ≤ Subgroup.normalizer (V : Set G) := inf_le_right
   have hAel : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono inf_le_left (isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono inf_le_left (isElemAbelian_conjSubgroup hV g)
   refine ⟨A4.autOn_mono hAT, ?_, isElemAbelian2_autOn hV hAel hAN, ?_⟩
   · intro hbot
     have h28 := e3_28_three hV hT (Or.inl hw) hg

@@ -13,11 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.GorensteinWalter CFSG.Walter CFSG.Walter.J1Props CFSG.Open CFSG.ASVolI
 open scoped Pointwise
 
-private theorem orderOf_conj_eq_of_center_eq_bot {Y : Type*} [Group Y]
-    (hZ : Subgroup.center Y = ⊥) (y : Y) :
-    orderOf (MulAut.conj y) = orderOf y :=
-  orderOf_injective _ (CFSG.mulAutConj_injective_of_center_eq_bot hZ) y
-
 private theorem mem_sylow_of_isPGroup_zpowers {Y : Type*} [Group Y] (S : Sylow 2 Y) {y : Y}
     (hy : y ∈ Subgroup.normalizer ((S : Subgroup Y) : Set Y))
     (h2 : IsPGroup 2 (Subgroup.zpowers y)) : y ∈ (S : Subgroup Y) := by
@@ -111,7 +106,7 @@ private theorem exists_not_inner_of_map {X Y : Type*} [Group X] [Group Y]
     rw [← hθeq]
     exact map_pow (MulAut.congr e).toMonoidHom θ (k / 2)
   have hconj : MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) :=
-    CFSG.mulAut_congr_conj e x
+    congr_conj_eq e x
   rw [← hpow, hx, hconj]
 
 private theorem maps_sylow_of_map {X Y : Type*} [Group X] [Group Y]

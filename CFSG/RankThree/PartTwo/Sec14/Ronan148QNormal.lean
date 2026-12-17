@@ -18,6 +18,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item148RankProofField
 import CFSG.RankThree.PartTwo.Sec14.Item148Res9Proof
 public import CFSG.RankThree.PartTwo.Sec14.Item148ProofNHJ
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148ANormalLeaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -101,7 +104,7 @@ theorem normal_of_pglQ (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.Item4_
   have hAJconj : ∀ x : ↥(Y ⊔ A) ⧸ ker148 A Y, img148 A Y A ≤
       Subgroup.normalizer (((img148 A Y J).map (MulAut.conj x).toMonoidHom :
         Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y)) : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := fun x a ha =>
-    Item148Res5.mem_normalizer_map_conj_iff.mpr
+    Quasithin.Vol2.Ch11.SecA.mem_normalizer_map_conj.mpr
       (Item148Res6.conj_mem_normalizer_of_component_inf hJc hZJ hE9 h3J hA3' hAc' h27 hAN hF3
         (alpha148_mem_img148 he) hAJc.le hbA hbJ hb1 x ha)
   have he3 : alpha148 A Y e he ^ 3 = 1 := alpha148_pow_three hA3 he
@@ -111,13 +114,13 @@ theorem normal_of_pglQ (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.Item4_
       D ≤ Subgroup.centralizer (img148 A Y J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) →
       img148 A Y A ≤ Subgroup.normalizer (D : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) →
       3 ∣ Nat.card D → alpha148 A Y e he ∈ D := fun D hDC hAD h3D =>
-    mem_of_three_dvd_of_le_centralizer hDC (isPGroup_three_of_pow148 hA3') hAD h3D hF3 hAJc.le
+    mem_of_three_dvd_of_le_centralizer hDC (isPGroup_three_of_pow_three hA3') hAD h3D hF3 hAJc.le
       he3
   have hpass :=
     img148_deltaZero_le_sup_pgl h134 h48 h415 h hY hP hkt he hJ hAJ hEq hf hpgl heΩ hLeA
   have hJX : img148 A Y J ≤ img148 A Y (deltaZero A (lB A) Y) := by
     rw [← hJeq]
-    exact img148_mono (hKΔ.le.trans (deltaZero_mono148 hKY))
+    exact img148_mono (hKΔ.le.trans (deltaZero_mono hKY))
   have hXY : deltaZero A (lB A) Y ≤ Y := sSup_le fun _ hQ => hQ.2
   have hY₁le := Ronan148M.img148_deltaZero_centPre148_le (A := A) (Y := Y) (J := J)
     (LB := lB A)
@@ -132,7 +135,7 @@ theorem normal_of_pglQ (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.Item4_
     have hDne : (img148 A Y J).map (MulAut.conj (QuotientGroup.mk' (ker148 A Y)
         (⟨y, Subgroup.mem_sup_left hy⟩ : ↥(Y ⊔ A)))).toMonoidHom ≠ img148 A Y J := fun h' =>
       hny (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h')
-    have hDc := Res2LBal.isComponent_conj hJc (QuotientGroup.mk' (ker148 A Y)
+    have hDc := Sec4.dmr_conj_isComponent hJc (QuotientGroup.mk' (ker148 A Y)
       (⟨y, Subgroup.mem_sup_left hy⟩ : ↥(Y ⊔ A)))
     have hDC : (img148 A Y J).map (MulAut.conj (QuotientGroup.mk' (ker148 A Y)
         (⟨y, Subgroup.mem_sup_left hy⟩ : ↥(Y ⊔ A)))).toMonoidHom ≤
@@ -142,7 +145,7 @@ theorem normal_of_pglQ (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.Item4_
       ↥(Y ⊔ A)))
     have h3D : 3 ∣ Nat.card ((img148 A Y J).map (MulAut.conj (QuotientGroup.mk' (ker148 A Y)
         (⟨y, Subgroup.mem_sup_left hy⟩ : ↥(Y ⊔ A)))).toMonoidHom) := by
-      rw [Item148Res5.card_map_conj]
+      rw [card_map_mulAutConj]
       exact h3J
     have heD := hFP _ hDC hAD h3D
     have hDX1 := hConj G A c L h Y hY hs ih hYB B Q e K Le hP hkt he J hJ hKJ hAJ hEq
@@ -219,7 +222,7 @@ theorem normal_of_pglQ (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.Item4_
   have hAK'conj : IsComponent (img148 A Y K') → ∀ x : ↥(Y ⊔ A) ⧸ ker148 A Y,
       img148 A Y A ≤ Subgroup.normalizer (((img148 A Y K').map (MulAut.conj x).toMonoidHom :
         Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y)) : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := fun hc x a ha =>
-    Item148Res5.mem_normalizer_map_conj_iff.mpr
+    Quasithin.Vol2.Ch11.SecA.mem_normalizer_map_conj.mpr
       (Item148Res6.conj_mem_normalizer_of_component_inf hc hZK' hE9' h3K' hA3' hAc' h27 hAN'
         hF3 (alpha148_mem_img148 he'A) hAK'c.le hb'A hb'K hb'1 x ha)
   have hJne : img148 A Y J ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot _).mp hJnt
@@ -318,7 +321,7 @@ theorem step148PGLCentIndQ_of (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4
     refine le_antisymm ?_ (sup_le ?_ ?_)
     · rw [hJeq, ← hX1eq]
       exact hpass
-    · exact img148_mono (hKΔ.le.trans (deltaZero_mono148 hKY))
+    · exact img148_mono (hKΔ.le.trans (deltaZero_mono hKY))
     · rw [← hX1eq]
       exact hY₁le.trans inf_le_left
   have hpgl₁ : IsZ3PGLThreeAt ↥(img148 A Y (K ⊔ A)) p f := by

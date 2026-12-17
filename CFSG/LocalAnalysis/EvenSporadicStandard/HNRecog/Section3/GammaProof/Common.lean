@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -80,7 +81,7 @@ theorem gamma_common (H : GammaHyps a z) {x c : G} (hx : IsConj a x) (hc : IsCon
     simp only [tab5Set] at hi
     have hcA : c ∈ orb2A a x := by
       have h := hi
-      rw [gamma_orb2A_eq hx x] at h
+      rw [AutGamma.orb2A_rep hx x] at h
       exact h
     exact ⟨x * c, H.mul_mem_orb2A hx hcA⟩
   ·
@@ -91,7 +92,7 @@ theorem gamma_common (H : GammaHyps a z) {x c : G} (hx : IsConj a x) (hc : IsCon
     obtain ⟨b', hb'0⟩ := hb'0ne
     have hb'a : b' ∈ orb2A a x := by
       have h := hb'0
-      rw [gamma_orb2A_eq hx x] at h
+      rw [AutGamma.orb2A_rep hx x] at h
       exact h
     have hd0ne : (sSet x z b' 1).Nonempty := ((T4.partition b' hb'0).orbit 1).nonempty
     obtain ⟨d, hd0⟩ := hd0ne
@@ -110,7 +111,7 @@ theorem gamma_common (H : GammaHyps a z) {x c : G} (hx : IsConj a x) (hc : IsCon
     obtain ⟨b', hb'0⟩ := hb'0ne
     have hb'a : b' ∈ orb2A a x := by
       have h := hb'0
-      rw [gamma_orb2A_eq hx x] at h
+      rw [AutGamma.orb2A_rep hx x] at h
       exact h
     have hd0ne : (sSet x z b' 3).Nonempty := ((T4.partition b' hb'0).orbit 3).nonempty
     obtain ⟨d, hd0⟩ := hd0ne

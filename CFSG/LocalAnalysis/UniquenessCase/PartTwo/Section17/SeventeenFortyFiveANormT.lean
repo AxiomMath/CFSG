@@ -47,7 +47,7 @@ theorem s17_45_le_zpowers_sup_normalizer {D : Data G} {X A : Subgroup G} {p r : 
   set K : Subgroup G := X ⊓ Subgroup.normalizer (Q : Set G) with hK
   have hTM : D.T ≤ D.M := D.sylowM.le
   have hT2 : IsPGroup 2 ↥D.T := D.sylowM.isPGroup
-  have hCM : C ≤ D.M := fun x hx => (mem_centOverO2_iff.mp hx).1
+  have hCM : C ≤ D.M := fun x hx => (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1
   have hCN : C ≤ Subgroup.normalizer (X : Set G) := hCM.trans hMX
   have hNM : N ≤ D.M := sup_le hXM hCM
   have hAK' : CFSG.ABGLocalTools.IsSylowOf r A K := by
@@ -142,7 +142,7 @@ theorem s17_45_le_zpowers_sup_normalizer {D : Data G} {X A : Subgroup G} {p r : 
     obtain ⟨x, hxX, c, hcC, hxc⟩ := (hNmem s).mp hsN
     have hc_comm : ∀ l ∈ X, ⁅c, l⁆ ∈ CFSG.Open.pCoreOf 2 X := by
       intro l hl
-      simpa [commutatorElement_def] using (mem_centOverO2_iff.mp hcC).2 l hl
+      simpa [commutatorElement_def] using (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hcC).2 l hl
     have hcQ : c ∈ Subgroup.normalizer (Q : Set G) := by
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       have hmap : Q.map (MulAut.conj c).toMonoidHom ≤ Q := by

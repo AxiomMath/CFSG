@@ -25,7 +25,7 @@ theorem not_commutator_thompsonJ_le {G : Type} [Group G] [Finite G] {p : ℕ} {M
     exact sup_le (CFSG.Quasithin.B6.thompsonJ_le _) h.twoCore_M_le
   have hJeq : CFSG.Quasithin.thompsonJ T =
       CFSG.Quasithin.thompsonJ (CFSG.Open.pCoreOf 2 H) :=
-    CFSG.Quasithin.B6.thompsonJ_eq_of_le hJT hTS
+    QuasithinUnique.GammaExtra.thompsonJ_eq_of_le hJT hTS
   have hconj : ∀ g ∈ L, ∀ t ∈ T, g * t * g⁻¹ ∈ T := by
     intro g hg
     have hJc : CFSG.Quasithin.thompsonJ (CFSG.Open.pCoreOf 2 H) ≤

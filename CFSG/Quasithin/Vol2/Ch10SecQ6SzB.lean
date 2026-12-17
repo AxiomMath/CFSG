@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ6SzA
 public import CFSG.LieType.Suzuki.SuzukiOuterCyclic
 public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.Quasithin.Vol2.Ch10SecQ6Rk
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -32,9 +34,9 @@ theorem eq_one_of_centralizes_sz [CharP K 2] [Finite K]
   obtain ⟨w₄, hw₄⟩ := honto (Pi.single 3 1)
   have hfix : (suzukiS a 1 0).mulVec (Ψ (e w₄)) = Ψ (e w₄) := by
     have h1 : (π (suzukiSElt a K 1 0) : MulAut W) w₄ = w₄ :=
-      hinj (by rw [heq, coe_suzukiSElt, hw₄, suzukiS_e4])
+      hinj (by rw [heq, coe_suzukiSElt, hw₄, H13.KGSz.suzukiS_e4])
     rw [← coe_suzukiSElt a K 1 0, ← heq, ← hcomm, h1]
-  have hμ := suzukiS_one_zero_fix hfix
+  have hμ := H13.KGSz.suzukiS_one_zero_fix hfix
   set μ := Ψ (e w₄) 3 with hμdef
   have hμ0 : μ ≠ 0 := by
     intro h0
@@ -43,9 +45,9 @@ theorem eq_one_of_centralizes_sz [CharP K 2] [Finite K]
     have h3 := congrFun hw₄ 3
     rw [h2, hΨ1] at h3
     simp at h3
-  obtain ⟨l, hl⟩ := exists_zpow_eq hK (Units.mk0 μ hμ0)
+  obtain ⟨l, hl⟩ := H13.KGSz.exists_zpow_eq hK (Units.mk0 μ hμ0)
   have hew : e w₄ = (π (suzukiDElt a K l) : MulAut W) w₄ := hinj (by
-    rw [heq, coe_suzukiDElt, hw₄, suzukiD_e4, hl, Units.val_mk0, mul_one]
+    rw [heq, coe_suzukiDElt, hw₄, H13.KGSz.suzukiD_e4, hl, Units.val_mk0, mul_one]
     exact hμ)
   have h2 : Ψ w₄ = Pi.single 3 (μ * μ) :=
     calc Ψ w₄ = Ψ (e (e w₄)) := by rw [hee]
@@ -53,19 +55,19 @@ theorem eq_one_of_centralizes_sz [CharP K 2] [Finite K]
       _ = Ψ ((π (suzukiDElt a K l) : MulAut W) (e w₄)) := by rw [hcomm]
       _ = (suzukiD a l).mulVec (Ψ (e w₄)) := by rw [heq, coe_suzukiDElt]
       _ = (suzukiD a l).mulVec (Pi.single 3 μ) := by rw [hμ]
-      _ = Pi.single 3 (μ * μ) := by rw [suzukiD_e4, hl, Units.val_mk0]
+      _ = Pi.single 3 (μ * μ) := by rw [H13.KGSz.suzukiD_e4, hl, Units.val_mk0]
   have hμ1 : μ = 1 := by
     have h3 := congrFun (hw₄.symm.trans h2) 3
     simp only [Pi.single_eq_same] at h3
-    exact eq_one_of_sq_eq_one_char_two (by rw [sq]; exact h3.symm)
+    exact eq_one_of_sq_eq_one (by rw [sq]; exact h3.symm)
   have hew1 : e w₄ = w₄ := hinj (by rw [hμ, hμ1, hw₄])
   have hfixc : ∀ c : K, ∃ w, Ψ w = Pi.single 3 c ∧ e w = w := by
     intro c
     by_cases hc0 : c = 0
     · exact ⟨1, by rw [hΨ1, hc0, Pi.single_zero], map_one e⟩
-    · obtain ⟨l', hl'⟩ := exists_zpow_eq hK (Units.mk0 c hc0)
+    · obtain ⟨l', hl'⟩ := H13.KGSz.exists_zpow_eq hK (Units.mk0 c hc0)
       exact ⟨(π (suzukiDElt a K l') : MulAut W) w₄, by
-        rw [heq, coe_suzukiDElt, hw₄, suzukiD_e4, hl', Units.val_mk0, mul_one], by
+        rw [heq, coe_suzukiDElt, hw₄, H13.KGSz.suzukiD_e4, hl', Units.val_mk0, mul_one], by
         rw [hcomm, hew1]⟩
   have hall : ∀ x, ∃ w, Ψ w = x ∧ e w = w := fun x =>
     sz_induction (P := fun x => ∃ w, Ψ w = x ∧ e w = w)
@@ -78,15 +80,6 @@ theorem eq_one_of_centralizes_sz [CharP K 2] [Finite K]
   obtain ⟨w', hw', hew'⟩ := hall (Ψ w)
   rw [← hinj hw']
   exact hew'
-
-theorem center_suzuki_eq_bot [Finite K] (ha : 1 ≤ a)
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) : Subgroup.center (suzukiGroup a K) = ⊥ := by
-  obtain ⟨-, -, hsimple⟩ := suzuki_simple ha hK
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (suzukiGroup a K)) with h | h
-  · exact h
-  · have h1 := (suzuki_perfect ha hK).1
-    rw [(commutator_eq_bot_iff_center_eq_top _).2 h] at h1
-    exact absurd h1 bot_ne_top
 
 theorem card_le_of_elem_aut_sz [Finite K] (ha : 1 ≤ a)
     (hK : Nat.card K = 2 ^ (2 * a + 1)) {A : Subgroup (MulAut (suzukiGroup a K))}

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10F107Frame2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10FrameB0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10AutAbP
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -67,10 +68,10 @@ omit [Finite G] in
 theorem isElemAbelian_secA : CFSG.Open.IsElemAbelian 2 (secA t S L) := by
   rw [Setup107.secA_eq_pre hFP]
   refine CFSG.Open.IsElemAbelian.sup_of_commute F.isElemAbelian_pre_B0
-    (CFSG.Open.isElemAbelian_zpowers (by rw [pow_two]; exact h.t_sq)) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact h.t_sq)) ?_
   intro a ha b hb
   have hL : a ∈ L := F.pre_le B0 ha
-  rcases (mem_zpowers_of_sq h.t_sq).1 hb with hb1 | hb1
+  rcases (mem_zpowers_iff_of_sq h.t_sq).1 hb with hb1 | hb1
   · rw [hb1, mul_one, one_mul]
   · rw [hb1]
     exact Subgroup.mem_centralizer_iff.1 h.t_cent a hL

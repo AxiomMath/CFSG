@@ -248,3 +248,75 @@ theorem isTI_iff_centralizer_le_normalizer {p : ℕ} [Fact p.Prime] [Finite X] (
 end Closure
 
 end CFSG.Goldschmidt
+
+end
+
+namespace CFSG.Goldschmidt.G310
+variable {X : Type*} [Group X]
+
+public theorem conjSub_mono {g : X} {Q R : Subgroup X} (h : Q ≤ R) : conjSub g Q ≤ conjSub g R :=
+  Subgroup.map_mono h
+
+end CFSG.Goldschmidt.G310
+
+namespace CFSG.Goldschmidt75
+open CFSG.Goldschmidt
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem conjSub_inf (s : G) (A B : Subgroup G) :
+    conjSub s (A ⊓ B) = conjSub s A ⊓ conjSub s B :=
+  Subgroup.map_inf_eq _ _ _ (MulAut.conj s⁻¹).injective
+
+end CFSG.Goldschmidt75
+
+namespace CFSG.Goldschmidt.G2
+open scoped Pointwise commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem conjSub_eq_of_mem_normalizer {g : G} {H : Subgroup G}
+    (hg : g ∈ Subgroup.normalizer (H : Set G)) : conjSub g H = H := by
+  ext x
+  rw [mem_conjSub]
+  exact ((Subgroup.mem_normalizer_iff.mp hg) x).symm
+
+end CFSG.Goldschmidt.G2
+
+namespace CFSG.ComponentClassification.Asc75Lemma31
+open Subgroup
+open CFSG.Goldschmidt
+open scoped Pointwise commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem conjSub_bot (g : G) : conjSub g (⊥ : Subgroup G) = ⊥ :=
+  Subgroup.map_bot _
+
+end CFSG.ComponentClassification.Asc75Lemma31
+
+namespace CFSG.ComponentClassification.Asc75Lemma31
+open Subgroup
+open CFSG.Goldschmidt
+open scoped Pointwise commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem mem_normalizer_of_conjSub_eq {g : G} {H : Subgroup G} (hg : conjSub g H = H) :
+    g ∈ normalizer (H : Set G) := by
+  rw [mem_normalizer_iff]
+  intro x
+  have h1 := mem_conjSub (g := g) (A := H) (x := x)
+  rw [hg] at h1
+  exact h1
+
+end CFSG.ComponentClassification.Asc75Lemma31
+
+namespace CFSG.Goldschmidt.G75
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
+
+omit [Finite G] in
+public theorem conjSub_eq_of_mem_normalizer {x : G} (hx : x ∈ Subgroup.normalizer (A : Set G)) :
+    conjSub x A = A := by
+  ext z
+  rw [mem_conjSub]
+  exact ((Subgroup.mem_normalizer_iff.1 hx z).symm)
+
+end CFSG.Goldschmidt.G75

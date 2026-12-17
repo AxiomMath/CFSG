@@ -168,3 +168,21 @@ theorem stmt12_7_1_iff : Stmt12_7_1 ↔
             (LieModel G .PSL 5 2 1 ∨ Nonempty (G ≃* NativeSporadic.M24)))
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.Lem1227Lt
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Y : Subgroup G} {V : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.H13.not_le_centralizer_of_hyp1223 (h : Hyp1223 G T Y V) :
+    ¬ Y ≤ Subgroup.centralizer (V : Set G) := by
+  intro hne
+  have hVbot : V = ⊥ := by
+    have h1 : ⁅V, Y⁆ = ⊥ :=
+      Subgroup.commutator_eq_bot_iff_le_centralizer.2 (Subgroup.le_centralizer_iff.2 hne)
+    rw [← h.irrPlus.2.2.2.1, h1]
+  exact h.irrPlus.2.1 hVbot
+
+end CFSG.Quasithin.H13.Lem1227Lt

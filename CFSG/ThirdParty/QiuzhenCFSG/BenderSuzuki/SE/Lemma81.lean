@@ -23,16 +23,6 @@ open PFAppendixIII PFchapter1section1
 
 universe u
 
-private theorem isInvolution_subtype_of_mem
-    {X : Type u} [Group X] {F : Subgroup X} {x : X}
-    (hxF : x ∈ F) (hx : IsInvolution x) :
-    IsInvolution (⟨x, hxF⟩ : F) := by
-  constructor
-  · intro h
-    exact hx.ne_one (congrArg Subtype.val h)
-  · apply Subtype.ext
-    exact hx.sq_eq_one
-
 /-- Involutions fixing distinct points have a product of odd order. -/
 private theorem orderOf_mul_odd_of_distinct_fixedPoints
     {X : Type u} [Group X] [Finite X] {M : Subgroup X}
@@ -73,30 +63,6 @@ private theorem orderOf_mul_odd_of_distinct_fixedPoints
     exact (MulEquiv.orderOf_eq (MulAut.conj g).symm (s * t))
   rw [hmul, horder] at hoddConj
   exact hoddConj
-
-/-- The odd-product conjugator can be chosen inside any subgroup containing
-the two involutions. -/
-private theorem exists_involution_conjugator_mem
-    {X : Type u} [Group X] [Finite X] (F : Subgroup X) {s t : X}
-    (hsF : s ∈ F) (htF : t ∈ F)
-    (hs : IsInvolution s) (ht : IsInvolution t)
-    (hst : s ≠ t) (hodd : Odd (orderOf (s * t))) :
-    ∃ r : F, IsInvolution (r : X) ∧ rightConjugateElem s (r : X) = t := by
-  let sF : F := ⟨s, hsF⟩
-  let tF : F := ⟨t, htF⟩
-  have hsFI : IsInvolution sF := isInvolution_subtype_of_mem hsF hs
-  have htFI : IsInvolution tF := isInvolution_subtype_of_mem htF ht
-  have hstF : sF ≠ tF := by
-    intro h
-    exact hst (congrArg Subtype.val h)
-  have hoddF : Odd (orderOf (sF * tF)) := by
-    rw [← Subgroup.orderOf_coe]
-    exact hodd
-  obtain ⟨r, hr, hconj⟩ :=
-    exists_involution_conjugator_of_odd_product hsFI htFI hstF hoddF
-  refine ⟨r, ?_, ?_⟩
-  · exact ⟨fun h => hr.ne_one (Subtype.ext h), congrArg Subtype.val hr.sq_eq_one⟩
-  · exact congrArg Subtype.val hconj
 
 private theorem pointStabilizerIn_eq_stabilizer
     {X Omega : Type*} [Group X] [MulAction X Omega]

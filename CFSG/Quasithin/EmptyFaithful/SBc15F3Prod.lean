@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,47 +16,11 @@ section Helpers
 
 variable {L : Type*} [Group L]
 
-theorem le_normalizer_of_forall_conj {K V : Subgroup L}
-    (h : ∀ k ∈ K, ∀ v ∈ V, k * v * k⁻¹ ∈ V) : K ≤ Subgroup.normalizer (V : Set L) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨fun hv => h k hk v hv, fun hv => ?_⟩
-  have h' := h k⁻¹ (K.inv_mem hk) _ hv
-  have e : k⁻¹ * (k * v * k⁻¹) * k⁻¹⁻¹ = v := by group
-  rwa [e] at h'
-
-theorem map_normalizer_le {G H : Type*} [Group G] [Group H] (f : G →* H) (X : Subgroup G) :
-    (Subgroup.normalizer (X : Set G)).map f ≤
-      Subgroup.normalizer ((X.map f : Subgroup H) : Set H) := by
-  rintro _ ⟨g, hg, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨g * x * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg x).mp hx, by simp⟩
-  · rintro ⟨x, hx, hxe⟩
-    refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * x * g)).mpr ?_, ?_⟩
-    · have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-      rwa [e]
-    · have e : f (g⁻¹ * x * g) = (f g)⁻¹ * f x * f g := by simp
-      rw [e, hxe]
-      group
-
-theorem map_le_normalizer_map {G H : Type*} [Group G] [Group H] (f : G →* H) {T X : Subgroup G}
-    (h : T ≤ Subgroup.normalizer (X : Set G)) :
-    T.map f ≤ Subgroup.normalizer ((X.map f : Subgroup H) : Set H) :=
-  (Subgroup.map_mono h).trans (map_normalizer_le f X)
-
-theorem card_prod_subgroup {M N : Type*} [Group M] [Group N] (A : Subgroup M) (B : Subgroup N) :
-    Nat.card (A.prod B) = Nat.card A * Nat.card B :=
-  (Nat.card_congr (Subgroup.prodEquiv A B).toEquiv).trans (Nat.card_prod _ _)
-
 theorem isPGroup_prod [Finite L] {V₀ V₁ : Subgroup L} (h₀ : IsPGroup 2 V₀) (h₁ : IsPGroup 2 V₁) :
     IsPGroup 2 (V₀.prod V₁) := by
   obtain ⟨m, hm⟩ := h₀.exists_card_eq
   obtain ⟨n, hn⟩ := h₁.exists_card_eq
-  exact IsPGroup.of_card (n := m + n) (by rw [card_prod_subgroup, hm, hn, pow_add])
+  exact IsPGroup.of_card (n := m + n) (by rw [card_subgroup_prod, hm, hn, pow_add])
 
 theorem prod_le_normalizer {A₀ A₁ V₀ V₁ : Subgroup L}
     (h₀ : A₀ ≤ Subgroup.normalizer (V₀ : Set L)) (h₁ : A₁ ≤ Subgroup.normalizer (V₁ : Set L)) :
@@ -120,8 +86,8 @@ theorem LocalData.map {L' : Type*} [Group L'] (e : L ≃* L') {R Y V : Subgroup 
     (h : LocalData R Y V) :
     LocalData (R.map e.toMonoidHom) (Y.map e.toMonoidHom) (V.map e.toMonoidHom) where
   le_R := Subgroup.map_mono h.le_R
-  R_le := map_le_normalizer_map _ h.R_le
-  Y_le := map_le_normalizer_map _ h.Y_le
+  R_le := transfer_normalizer _ h.R_le
+  Y_le := transfer_normalizer _ h.Y_le
   card_V := (Subgroup.card_map_of_injective e.injective).trans h.card_V
   card_Y := (Subgroup.card_map_of_injective e.injective).trans h.card_Y
   comm := by
@@ -191,13 +157,13 @@ theorem weak_prod [Finite L] (h9 : ¬ 9 ∣ Nat.card L)
       exact fun x hx => ⟨hx.1, hle hx.2⟩
     intro p hp
     exact ((hTmem _).mp (hle' (⟨R₀.one_mem, hp⟩ : ((1, p) : L × L) ∈ R₀.prod P'))).2
-  have hR₀N : R₀ ≤ Subgroup.normalizer (Y₀ : Set L) := map_le_normalizer_map _ hTX
-  have hR₁N : R₁ ≤ Subgroup.normalizer (Y₁ : Set L) := map_le_normalizer_map _ hTX
+  have hR₀N : R₀ ≤ Subgroup.normalizer (Y₀ : Set L) := transfer_normalizer _ hTX
+  have hR₁N : R₁ ≤ Subgroup.normalizer (Y₁ : Set L) := transfer_normalizer _ hTX
   have hOY₀ : oTwoUpper Y₀ = Y₀ := by rw [hY₀, oTwoUpper_map, hO]
   have hOY₁ : oTwoUpper Y₁ = Y₁ := by rw [hY₁, oTwoUpper_map, hO]
   have hXY : X ≤ Y₀.prod Y₁ := Subgroup.le_prod_iff.mpr ⟨le_rfl, le_rfl⟩
   have hdvdX : Nat.card X ∣ Nat.card Y₀ * Nat.card Y₁ := by
-    rw [← card_prod_subgroup]
+    rw [← card_subgroup_prod]
     exact Subgroup.card_dvd_of_le hXY
   have h9X : 9 ∣ Nat.card X := ⟨2 ^ a, ha⟩
   have hY₀ne : Y₀ ≠ ⊥ := by
@@ -237,9 +203,9 @@ theorem weak_prod [Finite L] (h9 : ¬ 9 ∣ Nat.card L)
     have := X.mul_mem (hV₀X w.1 hw.1) (hV₁X w.2 hw.2)
     simpa using this
   have hcardV : Nat.card (V₀.prod V₁) = 16 := by
-    rw [card_prod_subgroup, hV₀.card_V, hV₁.card_V]
+    rw [card_subgroup_prod, hV₀.card_V, hV₁.card_V]
   have hcardY : Nat.card (Y₀.prod Y₁) = 144 := by
-    rw [card_prod_subgroup, hV₀.card_Y, hV₁.card_Y]
+    rw [card_subgroup_prod, hV₀.card_Y, hV₁.card_Y]
   have h16 : 16 ∣ Nat.card X := hcardV ▸ Subgroup.card_dvd_of_le hVX
   have h144 : Nat.card X ∣ 144 := hcardY ▸ Subgroup.card_dvd_of_le hXY
   have ha4 : a = 4 := by

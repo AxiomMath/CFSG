@@ -11,6 +11,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.RingTheory.IntegralDomain
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 namespace CFSG
 end CFSG
@@ -135,31 +136,6 @@ private theorem psl28_binary3_card :
   exact hmul.symm
 
 
-private theorem psl28_prime_dvd_504_ne_two {r : ℕ}
-    (hr : Nat.Prime r) (hr_dvd : r ∣ 504) (hr_ne_two : r ≠ 2) :
-    r = 3 ∨ r = 7 := by
-  have hfac : 504 = 8 * 9 * 7 := by norm_num
-  rw [hfac] at hr_dvd
-  have hcases1 : r ∣ 8 * 9 ∨ r ∣ 7 := (Nat.Prime.dvd_mul hr).mp hr_dvd
-  rcases hcases1 with h89 | h7
-  · have hcases2 : r ∣ 8 ∨ r ∣ 9 := (Nat.Prime.dvd_mul hr).mp h89
-    rcases hcases2 with h8 | h9
-    · have h2 : r = 2 := by
-        have h8' : r ∣ 2 ^ 3 := by simpa using h8
-        have hp2 : Nat.Prime 2 := by decide
-        exact Nat.prime_eq_prime_of_dvd_pow hr hp2 h8'
-      exact (hr_ne_two h2).elim
-    · have h3 : r = 3 := by
-        have h9' : r ∣ 3 ^ 2 := by simpa using h9
-        have hp3 : Nat.Prime 3 := by decide
-        exact Nat.prime_eq_prime_of_dvd_pow hr hp3 h9'
-      exact Or.inl h3
-  · have h7eq : r = 7 := by
-      have h7' : r ∣ 7 ^ 1 := by simpa using h7
-      have hp7 : Nat.Prime 7 := by decide
-      exact Nat.prime_eq_prime_of_dvd_pow hr hp7 h7'
-    exact Or.inr h7eq
-
 private instance psl28SLDistribMulAction (F : Type*) [Field F] :
     DistribMulAction (Matrix.SpecialLinearGroup (Fin 2) F) (Fin 2 → F) :=
   DistribMulAction.compHom (Fin 2 → F) (Matrix.SpecialLinearGroup.toLin' :
@@ -205,7 +181,7 @@ private theorem psl28_sl_center_mem_projective_perm_ker (F : Type*) [Field F]
       rw [Matrix.SpecialLinearGroup.toLin'_apply]
       funext i
       rw [← hscalar]
-      simp [Matrix.toLin'_apply]
+      simp
 
 private theorem psl28_sl_mem_center_of_projective_trivial (F : Type*) [Field F]
     (A : Matrix.SpecialLinearGroup (Fin 2) F)
@@ -218,7 +194,7 @@ private theorem psl28_sl_mem_center_of_projective_trivial (F : Type*) [Field F]
     have h := congrFun hc0 1
     change (c0 • (![1, 0] : Fin 2 → F)) 1 =
       ((Matrix.SpecialLinearGroup.toLin' A) ((![1, 0] : Fin 2 → F))) 1 at h
-    simpa [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+    simpa [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
       Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h.symm
   have hline1 := hfix (Projectivization.mk F ((![0, 1] : Fin 2 → F)) (psl28Line1_ne_zero F))
   rw [Projectivization.smul_mk, Projectivization.mk_eq_mk_iff'] at hline1
@@ -227,7 +203,7 @@ private theorem psl28_sl_mem_center_of_projective_trivial (F : Type*) [Field F]
     have h := congrFun hc1 0
     change (c1 • (![0, 1] : Fin 2 → F)) 0 =
       ((Matrix.SpecialLinearGroup.toLin' A) ((![0, 1] : Fin 2 → F))) 0 at h
-    simpa [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+    simpa [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
       Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h.symm
   have hline01 := hfix (Projectivization.mk F ((![1, 1] : Fin 2 → F)) (psl28Line01_ne_zero F))
   rw [Projectivization.smul_mk, Projectivization.mk_eq_mk_iff'] at hline01
@@ -237,13 +213,13 @@ private theorem psl28_sl_mem_center_of_projective_trivial (F : Type*) [Field F]
     change (c01 • (![1, 1] : Fin 2 → F)) 0 =
       ((Matrix.SpecialLinearGroup.toLin' A) ((![1, 1] : Fin 2 → F))) 0 at h
     simpa [h10, h01, Matrix.SpecialLinearGroup.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h
   have hc01_1 : c01 = A 1 1 := by
     have h := congrFun hc01 1
     change (c01 • (![1, 1] : Fin 2 → F)) 1 =
       ((Matrix.SpecialLinearGroup.toLin' A) ((![1, 1] : Fin 2 → F))) 1 at h
     simpa [h10, h01, Matrix.SpecialLinearGroup.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h
   have hdiag : A 0 0 = A 1 1 := hc01_0.symm.trans hc01_1
   have hscalar : Matrix.scalar (Fin 2) (A 0 0) =
       (A : Matrix (Fin 2) (Fin 2) F) := by

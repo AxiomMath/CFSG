@@ -17,24 +17,9 @@ theorem not_twentySeven_dvd_M11 :
   rw [CFSG.Sporadic.Mathieu.card_M11]
   norm_num
 
-theorem not_twentySeven_dvd_M22 :
-    ¬ 27 ∣ Nat.card NativeSporadic.M22 := by
-  rw [CFSG.Sporadic.Mathieu.card_M22]
-  norm_num
-
-theorem not_twentySeven_dvd_M23 :
-    ¬ 27 ∣ Nat.card NativeSporadic.M23 := by
-  rw [CFSG.Sporadic.Schreier.m23_card]
-  norm_num
-
 theorem not_twentySeven_dvd_J1 :
     ¬ 27 ∣ Nat.card NativeSporadic.J1 := by
   rw [CFSG.Sporadic.J1.card_J1]
-  norm_num
-
-theorem not_twentySeven_dvd_HS :
-    ¬ 27 ∣ Nat.card NativeSporadic.HS := by
-  rw [CFSG.Sporadic.HS.card_HS]
   norm_num
 
 theorem kFCensus46Five_order :
@@ -48,7 +33,7 @@ theorem kFCensus46Five_order :
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl | rfl | rfl | rfl
   · exact not_twentySeven_dvd_M11
-  · exact not_twentySeven_dvd_M22
+  · exact LocalAnalysis.RankThreeTheoremC.CentralOmega.not_dvd_card_m22
   · exact not_twentySeven_dvd_M23
   · exact not_twentySeven_dvd_J1
   · exact not_twentySeven_dvd_HS
@@ -60,7 +45,7 @@ theorem kFCensus46Five_cover_M22 :
   exfalso
   obtain ⟨s, J, g, hg⟩ := ppair_of_census_ext hD hQ
   have := finite_of_isExtOf hQ
-  exact hg.false_of_not_dvd not_twentySeven_dvd_M22
+  exact hg.false_of_not_dvd LocalAnalysis.RankThreeTheoremC.CentralOmega.not_dvd_card_m22
 
 theorem kFCensus46Five_cover_ON :
     KFCensusOn (fun Q _ => Sec4.IsExtOf Q (NativeSporadic.Carrier .ONan)

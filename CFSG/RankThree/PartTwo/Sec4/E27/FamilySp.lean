@@ -24,7 +24,7 @@ theorem hinner_sp4 {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 4 ≤ f)
       HyperGen 3 (⊤ : Subgroup (StatedProj (StatedSp 2 K))) E := by
   intro E hE hc
   exfalso
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hinj : Function.Injective (proj 2 K) := proj_injective_sp hK (by omega) (by omega)
   have hker : ¬ 3 ∣ Nat.card (proj 2 K).ker := by
@@ -44,7 +44,7 @@ theorem hinner_sp4 {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 4 ≤ f)
 
 theorem seitz27_sp4 {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 4 ≤ f)
     (hK : Nat.card K = 2 ^ f) : Seitz27 (StatedProj (StatedSp 2 K)) := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hZ : Subgroup.center (StatedProj (StatedSp 2 K)) = ⊥ :=
     center_statedProj_statedSp_eq_bot (by omega)
   have hF : FieldAutData (StatedProj (StatedSp 2 K)) 3 := by

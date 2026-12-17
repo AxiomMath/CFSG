@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddGap7FLCode
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -70,13 +71,6 @@ theorem xorSel_map_eq_zero (φ : ℕ → ℕ) (hφ : ∀ a b, φ (a ^^^ b) = φ 
   | [], _, _ => by simp [xorSel, h0]
   | _ :: _, [], _ => by simp [xorSel, h0]
 
-theorem xor_eq_zero_iff {x y : ℕ} : x ^^^ y = 0 ↔ x = y := by
-  constructor
-  · intro h
-    calc x = (x ^^^ y) ^^^ y := by rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-      _ = y := by rw [h, Nat.zero_xor]
-  · rintro rfl; exact Nat.xor_self x
-
 theorem fld_xor (a b p w : ℕ) : fld (a ^^^ b) p w = fld a p w ^^^ fld b p w := by
   simp only [fld, Nat.shiftRight_xor_distrib, Nat.xor_mod_two_pow]
 
@@ -112,11 +106,6 @@ theorem fld_of_shiftRight_eq_zero {x : ℕ} (h : x >>> OC = 0) (p w : ℕ) : fld
 theorem goodN_iff : ∀ a < 4, ∀ b < 4, goodN (a + 4 * b) = true ↔ a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b := by
   decide
 
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 theorem fnz_spec (x : ℕ) : ∀ n ≤ 30,
     (fnz x n = 0 ∧ ∀ i, 30 - n ≤ i → i < 30 → nb x i = 0) ∨
       (∃ i, 30 - n ≤ i ∧ i < 30 ∧ fnz x n = nb x i ∧ nb x i ≠ 0)
@@ -133,14 +122,14 @@ theorem fnz_spec (x : ℕ) : ∀ n ≤ 30,
           · exact hz i h h2
       · right
         refine ⟨29 - n, by omega, by omega, ?_, hb⟩
-        simp [fnz, beq_false hb]
+        simp [fnz, nbeqF hb]
     · by_cases hb : nb x (29 - n) = 0
       · right
         refine ⟨i, by omega, hi2, ?_, hi4⟩
         simp [fnz, hb, hi3]
       · right
         refine ⟨29 - n, by omega, by omega, ?_, hb⟩
-        simp [fnz, beq_false hb]
+        simp [fnz, nbeqF hb]
 
 theorem allIn_of (x v : ℕ) : ∀ n, (∀ i < n, nb x i = 0 ∨ nb x i = v) → allIn x v n = true
   | 0, _ => rfl

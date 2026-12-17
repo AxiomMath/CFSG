@@ -36,12 +36,8 @@ public import CFSG.GroupTheory.CoprimeActionSupport.AbelianEquivalence
 public import CFSG.GroupTheory.CoprimeActionSupport.Geometry
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Main8
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -100,7 +96,6 @@ public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
@@ -114,6 +109,11 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -156,11 +156,6 @@ private noncomputable def r891lG : SUg CFSG.F4 := r891suMkL r891lmG (by decide +
 private noncomputable def r891lZ : SUg CFSG.F4 := r891suMkL r891lmZ (by decide +kernel) (by
   decide +kernel)
 
-private theorem r891inv_eq_cube {G : Type} [Group G] {x : G} (h : x ^ 4 = 1) : x⁻¹ = x ^ 3 := by
-  calc x⁻¹ = x⁻¹ * 1 := by rw [mul_one]
-    _ = x⁻¹ * x ^ 4 := by rw [h, mul_one]
-    _ = x ^ 3 := by group
-
 private theorem r891natCard_F4 : Nat.card CFSG.F4 = 4 := by
   rw [Nat.card_eq_fintype_card]
   exact CFSG.F4.card
@@ -170,7 +165,7 @@ private theorem r891lG4 : r891lG ^ 4 = 1 := by decide +kernel
 private theorem r891lFF : r891lF * r891lF = r891lP := by decide +kernel
 private theorem r891lGG : r891lG * r891lG = r891lP := by decide +kernel
 private theorem r891lGF : r891lG * r891lF * r891lG⁻¹ = r891lF⁻¹ := by
-  rw [r891inv_eq_cube r891lG4, r891inv_eq_cube r891lF4]
+  rw [fzb_q_inv r891lG4, fzb_q_inv r891lF4]
   decide +kernel
 
 private noncomputable def r891qLift : QuaternionGroup 2 →* SUg CFSG.F4 :=
@@ -248,10 +243,6 @@ end R891T
 namespace R891Card
 open CFSG.Open Subgroup CFSG.GH74.QTGen4.Leaves.F112
 
-private theorem r891card_units_three {F : Type} [Field F] (hF : Nat.card F = 4) :
-    Nat.card Fˣ = 3 := by
-  rw [Nat.card_units, hF]
-
 private theorem r891statedScalars_le_statedSU {F : Type} [Field F] [Finite F] (hF : Nat.card F
   = 4) :
     StatedScalars (Fin 3) F ≤ StatedSU 3 2 F := by
@@ -261,7 +252,7 @@ private theorem r891statedScalars_le_statedSU {F : Type} [Field F] [Finite F] (h
   have hu3 : u ^ 3 = 1 := by
     have h := pow_card_eq_one (x := u)
     rwa [show Fintype.card Fˣ = 3 by
-      rw [← Nat.card_eq_fintype_card, r891card_units_three hF]] at h
+      rw [← Nat.card_eq_fintype_card, card_units_four hF]] at h
   have hu : (u : F) ^ 3 = 1 := by simpa using congrArg Units.val hu3
   apply Subgroup.subset_closure
   constructor
@@ -278,7 +269,7 @@ private theorem r891card_statedScalars {F : Type} [Field F] [Finite F] (hF : Nat
     Fˣ → GL (Fin 3) F)) = 3
   rw [Nat.card_range_of_injective (f := (Matrix.GeneralLinearGroup.scalar (Fin 3) :
     Fˣ → GL (Fin 3) F)) ?_,
-    r891card_units_three hF]
+    card_units_four hF]
   intro u v huv
   apply Units.ext
   have h := congrArg (fun A : GL (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F) 0 0) huv
@@ -437,30 +428,13 @@ end R891T
 namespace R891T
 open CFSG.Open Subgroup CFSG.GH74.QTGen4.Leaves.F112
 
-private theorem r891orderOf_eq_four_of_pow {G : Type} [Group G] {x : G} (h4 : x ^ 4 = 1)
-    (h2 : x ^ 2 ≠ 1) : orderOf x = 4 := by
-  have hdvd : orderOf x ∣ 4 := orderOf_dvd_of_pow_eq_one h4
-  rw [show (4:ℕ) = 2 ^ 2 by norm_num] at hdvd
-  obtain ⟨k, _, hkx⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hk2 : k ≤ 2 := by
-    have hle : 2 ^ k ≤ 2 ^ 2 := by rw [← hkx]; exact Nat.le_of_dvd (by norm_num) hdvd
-    exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hle
-  interval_cases k
-  · rw [pow_zero] at hkx
-    have hx1 : x = 1 := orderOf_eq_one_iff.mp hkx
-    exact absurd (by rw [hx1]; simp) h2
-  · rw [pow_one] at hkx
-    exact absurd (by rw [← hkx]; exact pow_orderOf_eq_one x) h2
-  · rw [show (2:ℕ)^2 = 4 by norm_num] at hkx
-    exact hkx
-
 private theorem r891orderOf_lF : orderOf r891lF = 4 :=
-  r891orderOf_eq_four_of_pow r891lF4 (by
+  orderOf_eq_four_of_pow_four_eq_one_of_sq_ne_one r891lF4 (by
     intro h
     exact (by decide +kernel : r891lP ≠ 1) (by simpa [pow_two, r891lFF] using h))
 
 private theorem r891orderOf_lG : orderOf r891lG = 4 :=
-  r891orderOf_eq_four_of_pow r891lG4 (by
+  orderOf_eq_four_of_pow_four_eq_one_of_sq_ne_one r891lG4 (by
     intro h
     exact (by decide +kernel : r891lP ≠ 1) (by simpa [pow_two, r891lGG] using h))
 
@@ -491,12 +465,6 @@ private theorem r891Esub_le {N : Subgroup (SUg CFSG.F4)} (hS : r891lS ∈ N) (hD
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.pow_mem _ hZ a) (Subgroup.pow_mem _ hD b))
     (Subgroup.pow_mem _ hS c)
 
-private theorem r891inv_eq_sq_of_cube {G : Type} [Group G] {x : G} (h : x ^ 3 = 1) :
-    x⁻¹ = x * x := by
-  calc x⁻¹ = x⁻¹ * 1 := by rw [mul_one]
-    _ = x⁻¹ * x ^ 3 := by rw [h, mul_one]
-    _ = x * x := by rw [← pow_two]; group
-
 private theorem r891lZ_mem_closure : r891lZ ∈ Subgroup.closure ({r891lS, r891lD} : Set (SUg
   CFSG.F4)) := by
   have hS : r891lS ∈ Subgroup.closure ({r891lS, r891lD} : Set (SUg CFSG.F4)) :=
@@ -504,8 +472,8 @@ private theorem r891lZ_mem_closure : r891lZ ∈ Subgroup.closure ({r891lS, r891l
   have hD : r891lD ∈ Subgroup.closure ({r891lS, r891lD} : Set (SUg CFSG.F4)) :=
     Subgroup.subset_closure (by simp)
   have hcomm : r891lS * r891lD * r891lS⁻¹ * r891lD⁻¹ = r891lZ ^ 2 := by
-    rw [r891inv_eq_sq_of_cube (r891eList_cube r891lS r891mem_eList_S),
-      r891inv_eq_sq_of_cube (r891eList_cube r891lD r891mem_eList_D)]
+    rw [GH74.QTGen4.Recog.G23.P7.VL.inv_eq_mul_self (r891eList_cube r891lS r891mem_eList_S),
+      GH74.QTGen4.Recog.G23.P7.VL.inv_eq_mul_self (r891eList_cube r891lD r891mem_eList_D)]
     decide +kernel
   have hz2 : r891lZ ^ 2 ∈ Subgroup.closure ({r891lS, r891lD} : Set (SUg CFSG.F4)) := by
     rw [← hcomm]
@@ -582,8 +550,8 @@ private theorem r891opp_top_eq_top : Opp 2 (⊤ : Subgroup (SUg CFSG.F4)) = ⊤ 
     rwa [show r891lS * (r891lS⁻¹ * r891lD) = r891lD by group] at h
   have hZ : r891lZ ∈ N := by
     have hcomm : r891lS * r891lD * r891lS⁻¹ * r891lD⁻¹ = r891lZ ^ 2 := by
-      rw [r891inv_eq_sq_of_cube (r891eList_cube r891lS r891mem_eList_S),
-        r891inv_eq_sq_of_cube (r891eList_cube r891lD r891mem_eList_D)]
+      rw [GH74.QTGen4.Recog.G23.P7.VL.inv_eq_mul_self (r891eList_cube r891lS r891mem_eList_S),
+        GH74.QTGen4.Recog.G23.P7.VL.inv_eq_mul_self (r891eList_cube r891lD r891mem_eList_D)]
       decide +kernel
     have hz2 : r891lZ ^ 2 ∈ N := by
       rw [← hcomm]
@@ -613,14 +581,6 @@ end R891T
 namespace R891T
 open CFSG.Open Subgroup CFSG.GH74.QTGen4.Leaves.F112 CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem r891odd_dvd_eight_eq_one {n : ℕ} (ho : Odd n) (h : n ∣ 8) : n = 1 := by
-  have h2 : Nat.Coprime n 2 := ho.coprime_two_right
-  have hcop : Nat.Coprime n 8 := by
-    have := h2.pow_right 3
-    simpa using this
-  have h1 : n ∣ 1 := hcop.dvd_of_dvd_mul_left (by simpa using h)
-  exact Nat.dvd_one.mp h1
-
 private theorem r891odd_mem_Esub {r : SUg CFSG.F4} (hr : Odd (orderOf r)) : r ∈ r891Esub := by
   have : r891Esub.Normal := r891Esub_normal
   have hquot : Nat.card (SUg CFSG.F4 ⧸ r891Esub) = 8 := by
@@ -634,7 +594,7 @@ private theorem r891odd_mem_Esub {r : SUg CFSG.F4} (hr : Odd (orderOf r)) : r �
     have := Subgroup.orderOf_dvd_natCard (⊤ : Subgroup (SUg CFSG.F4 ⧸ r891Esub))
       (Subgroup.mem_top (q r))
     simpa [Subgroup.card_top, hquot] using this
-  have hone : orderOf (q r) = 1 := r891odd_dvd_eight_eq_one hodd h8
+  have hone : orderOf (q r) = 1 := u43_eq_one_of_odd_dvd_eight hodd h8
   have hq1 : q r = 1 := orderOf_eq_one_iff.mp hone
   exact (QuotientGroup.eq_one_iff (N := r891Esub) r).mp hq1
 
@@ -1014,7 +974,7 @@ private theorem r891_index_three (W : Subgroup (SUg CFSG.F4)) (hW : W ≤ r891Es
       rw [List.mem_toFinset] at ha ⊢
       have hae : a ∈ r891eList := hsub a ha
       have h3 : a ^ 3 = 1 := r891eList_cube a hae
-      rw [r891inv_eq_sq_of_cube h3]
+      rw [GH74.QTGen4.Recog.G23.P7.VL.inv_eq_mul_self h3]
       exact hsq a ha }
   have hTcard : Nat.card T = 9 := by
     have h1 : Nat.card T = (r891Tw w).toFinset.card := by

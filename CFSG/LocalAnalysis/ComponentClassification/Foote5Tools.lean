@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P4Ft
 public import CFSG.GroupTheory.ABGDGroups.LinearSemidihedral
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Statement
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.QuaternionCentralizers
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,7 +23,7 @@ theorem mem_of_mem_normalizer_of_isSylowOf {S : Subgroup G} (hS : IsSylowOf 2 S 
   have hp : IsPGroup 2 ↥(S ⊔ zpowers y) :=
     hS.isPGroup.to_sup_of_normal_left' hy2 (zpowers_le.mpr hy)
   rw [← hS.eq_of_le le_sup_left le_top hp]
-  exact mem_sup_right (mem_zpowers y)
+  exact Subgroup.mem_sup_right (mem_zpowers y)
 
 theorem exists_odd_mul_of_mem_normalizer {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) {n : G}
     (hn : n ∈ normalizer (S : Set G)) :
@@ -69,7 +73,7 @@ theorem exists_conj_of_involutions {A W : Subgroup G} [IsSimpleGroup (A ⧸ pPri
     · rw [QuotientGroup.eq_one_iff, mem_pPrimeCore_iff_mem_oddCoreIn] at h1
       have hup : IsPGroup 2 (zpowers u) :=
         IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu, pow_one])
-      have h3 := eq_one_of_mem_of_odd hup (odd_card_oddCoreIn A) (mem_zpowers u) h1
+      have h3 := eq_one_of_pgroup_of_odd hup (odd_card_oddCoreIn A) (mem_zpowers u) h1
       rw [h3, orderOf_one] at hu
       omega
   obtain ⟨ybar, hy⟩ :=
@@ -111,7 +115,7 @@ theorem exists_conj_of_involutions {A W : Subgroup G} [IsSimpleGroup (A ⧸ pPri
       _ = 1 := by rw [ht2, mul_one, mul_inv_cancel]
   have hodd : Odd (orderOf (r * b)) := by
     rw [← hri]
-    exact odd_orderOf_of_mem_of_odd (odd_card_oddCoreIn A) hrb
+    exact ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd (odd_card_oddCoreIn A) hrb
   obtain ⟨u, hu, hbu⟩ := Foote47.exists_conj_of_odd_orderOf_mul hr2 hb2 hodd
   have hbW : b ∈ centralizer (W : Set G) := mul_mem (mul_mem hy₁ htW) (inv_mem hy₁)
   have huW : u ∈ centralizer (W : Set G) := by
@@ -125,19 +129,6 @@ theorem exists_conj_of_involutions {A W : Subgroup G} [IsSimpleGroup (A ⧸ pPri
   refine ⟨u * y₁, mul_mem huA hy₁A, mul_mem huW hy₁, ?_⟩
   rw [show (u * y₁)⁻¹ * r * (u * y₁) = y₁⁻¹ * (u⁻¹ * r * u) * y₁ by group, ← hbu, hb]
   group
-
-theorem exists_mul_of_dihedral {X : Type*} [Group X] {P : Subgroup X} {n : ℕ}
-    (e : P ≃* DihedralGroup n) {p : X} (hp : p ∈ P) :
-    ∃ a ∈ P, ∃ b ∈ P, a * a = 1 ∧ b * b = 1 ∧ p = a * b := by
-  have hd : e.symm (e ⟨p, hp⟩) = ⟨p, hp⟩ := e.symm_apply_apply _
-  have hsr : ∀ i : ZMod n, (e.symm (DihedralGroup.sr i) : X) * e.symm (DihedralGroup.sr i) = 1 :=
-    fun i => by rw [← coe_mul, ← map_mul, DihedralGroup.sr_mul_self, map_one, coe_one]
-  rcases hde : e ⟨p, hp⟩ with i | i
-  · refine ⟨e.symm (DihedralGroup.sr 0), (e.symm _).2, e.symm (DihedralGroup.sr i), (e.symm _).2,
-      hsr 0, hsr i, ?_⟩
-    rw [← coe_mul, ← map_mul, DihedralGroup.sr_mul_sr, sub_zero, ← hde, hd]
-  · refine ⟨e.symm (DihedralGroup.sr i), (e.symm _).2, 1, one_mem _, hsr i, mul_one 1, ?_⟩
-    rw [mul_one, ← hde, hd]
 
 theorem exists_center_of_dihedral {X : Type*} [Group X] {P : Subgroup X} {m : ℕ}
     (e : P ≃* DihedralGroup (2 ^ m)) (hna : ∃ a ∈ P, ∃ b ∈ P, a * b ≠ b * a) :
@@ -207,7 +198,7 @@ theorem card_le_four_of_dihedral_or_semidihedral {X : Type} [Group X] {P E : Sub
     rw [h2] at e
     have : NeZero (2 ^ k) := ⟨pow_ne_zero k two_ne_zero⟩
     rw [← hcard e]
-    exact SmallLocal.dihedral_card_le_four_of_mul_self_eq_one _ (hsq e)
+    exact Quasithin.card_le_four_of_dihedral_sq _ (hsq e)
   · rw [← hcard e]
     exact ABGDGroups.semidihedral_card_le_four hn _ fun x hx => by rw [sq]; exact hsq e x hx
 

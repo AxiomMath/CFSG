@@ -25,11 +25,6 @@ theorem ggTBJ_e6_corootPair_le_fin
   revert k l
   decide +kernel
 
-private theorem ggTBJTwE6RootsAux_e6_rootCertificate_length :
-    Tag.E6.rootCertificate.roots.length = 72 := by
-  rw [Tag.rootCertificate_length]
-  rfl
-
 theorem isRoot_e6_iff_cert {v : Fin Tag.E6.rank → ℤ} :
     IsRoot .E6 v ↔ ∃ k : Fin 72, Tag.E6.rootCertificate.root k = v := by
   rw [RootCertificate.isRoot_iff (Tag.rootCertificate_check .E6),

@@ -43,7 +43,7 @@ theorem fixDim_conj (h g : Sporadic.J4.J) : fixDim (h * g * h⁻¹) = fixDim g :
     intro B
     have h := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
     rw [Module.finrank_fin_fun] at h
-    unfold Matrix.rank
+    rw [Matrix.finrank_range_mulVecLin] at h
     omega
   unfold fixDim
   rw [key, key, hr]

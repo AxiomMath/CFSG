@@ -2,16 +2,13 @@ module
 
 public import CFSG.Quasithin.H13.VolII16Restrict
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123CentralZeroAbs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Quasithin.H13.VolI
 
 open CFSG.Quasithin Subgroup
-
-theorem card_f2_four : Nat.card (Multiplicative (Fin 4 → ZMod 2)) = 16 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
 
 theorem a7Four_cover
     {α : ↥(alternatingGroup (Fin 8)) ≃* Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)}
@@ -37,7 +34,7 @@ theorem a7Four_cover
       show Nat.card (↥(⊤ : Subgroup (Multiplicative (Fin 4 → ZMod 2))) ⧸
         (⊥ : Subgroup (Multiplicative (Fin 4 → ZMod 2))).subgroupOf ⊤) = 16
       rw [bot_subgroupOf, Nat.card_congr (QuotientGroup.quotientBot).toEquiv, card_top,
-        card_f2_four]
+        card_multiplicative_fin_four]
     rw [hQ] at h1
     rw [← h1, mul_comm]
   ·

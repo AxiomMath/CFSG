@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Moufang.Reduction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_orderOf_mul_eq_four (h : Hyp G D) {d : G} (hd : d ∈ D) :
   obtain ⟨g, hg⟩ := isConj_iff.mp (h.isConj hd₀ hd)
   refine ⟨g * e₀ * g⁻¹, h.conj_mem g he₀, ?_⟩
   rw [← hg, show g * d₀ * g⁻¹ * (g * e₀ * g⁻¹) = g * (d₀ * e₀) * g⁻¹ by group,
-    orderOf_conj_eq, h4₀]
+    Monster.GMS.orderOf_conj_aux, h4₀]
 
 theorem eq_of_collinear_of_odd_of_mem (hD : IsRootInvolutionSet D) {u v f : G} (hu : u ∈ D)
     (hv : v ∈ D) (huv : Commute u v) (huvD : u * v ∈ D) (hf : f ∈ D) (hfv : Commute f v)
@@ -91,7 +93,7 @@ theorem opposite_of_collinear_of_five (h : Hyp G D) (hsing : ∀ x ∈ D, rootSe
   have hD := h.root
   have hdc : ¬ Commute d c := by
     intro hdc
-    have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hd)
+    have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one hd)
       (hD.mul_self_eq_one hc)).1 hdc)
     rw [h5] at this
     exact absurd this (by norm_num)
@@ -135,7 +137,7 @@ theorem special_of_ne_line (h : Hyp G D) (hsing : ∀ x ∈ D, rootSet D x = {x}
     have o3 := opposite_of_collinear_of_five h hsing hQ hd hc h5 h12D hd12 hd12D
     have o3' := opposite_of_collinear_of_five h hsing hQ hd hc h5 hd12D hdd12 hd12D'
     have hdc : ¬ Commute d c := fun hdc => by
-      have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one hd2
+      have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one hd2
         (hD.mul_self_eq_one hc)).1 hdc)
       rw [h5] at this
       exact absurd this (by norm_num)
@@ -165,7 +167,7 @@ theorem special_of_ne_line (h : Hyp G D) (hsing : ∀ x ∈ D, rootSet D x = {x}
     omega
   have h4 : orderOf (x₁ * x₂) = 4 := by
     rcases hD.orderOf_mul hx₁ hx₂ with h2 | h4 | hodd
-    · exact absurd ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hx₁)
+    · exact absurd ((commute_iff_sq_eq_one (hD.mul_self_eq_one hx₁)
         (hD.mul_self_eq_one hx₂)).2 (by rw [← h2]; exact pow_orderOf_eq_one _)) hnc
     · exact h4
     · have hodd' : Odd (orderOf (x₂ * x₁)) := by rwa [orderOf_mul_comm_eq]

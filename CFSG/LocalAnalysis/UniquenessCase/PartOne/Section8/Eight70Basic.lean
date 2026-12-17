@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6R869NS
 import CFSG.LocalAnalysis.UniquenessCase.UC7P3Good
 import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22uc
 
 public section
 
@@ -43,7 +45,7 @@ theorem eight70_config {D : Data G} {L X H : Subgroup G} (hc : MinCex869 D L X H
   have hHM : ¬ H ≤ D.M := by
     intro hle
     rcases (hc.mem.1.le_iff).mp hle with htop | heq
-    · exact CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20a_M_ne_top D htop
+    · exact UC22.uc22br4_M_ne_top D htop
     · exact hc.ne heq.symm
   have hXD : X ≤ D.M := by
     rcases hcase with hLC | ⟨hLM, -, -⟩
@@ -157,7 +159,7 @@ theorem eight70_solvable_or_altTen (k : Section7.Sec7Core4 G) (h5 : 5 ≤ k.p)
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper hH.ne_top
   exact hS k.p hp h5 _
-    (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH (CFSG.pPrimeCore k.p ↥H))
+    (Open.IsKGroup.quotient hKH (CFSG.pPrimeCore k.p ↥H))
     (CFSG.pPrimeCore_quotient_eq_bot hp) (k.two_le_pRank_quotient_pPrimeCore hH) _
     (k.isStronglyPEmbedded_map_quotient_pPrimeCore hH) (hno H hH h75)
 

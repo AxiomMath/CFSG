@@ -3,6 +3,9 @@ module
 public import CFSG.Foundations.Basic
 import CFSG.ClassicalInvolution.LBalance.Main
 import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,13 +16,6 @@ open Subgroup
 namespace CentralizerComponents
 
 variable {X : Type*} [Group X]
-
-theorem conj_conj_of_sq_eq_one {t : X} (ht : t ^ 2 = 1) (x : X) :
-    MulAut.conj t (MulAut.conj t x) = x := by
-  have htt : t * t = 1 := by rw [← sq]; exact ht
-  simp only [MulAut.conj_apply]
-  calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t * t)⁻¹ := by group
-    _ = x := by rw [htt]; group
 
 theorem map_conj_map_conj {t : X} (ht : t ^ 2 = 1) (H : Subgroup X) :
     (H.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = H := by
@@ -37,23 +33,6 @@ theorem map_conj_sSup_eq {t : X} (ht : t ^ 2 = 1) {S : Set (Subgroup X)}
   calc sSup S = ((sSup S).map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom :=
         (map_conj_map_conj ht _).symm
     _ ≤ (sSup S).map (MulAut.conj t).toMonoidHom := map_mono hle
-
-theorem conj_eq_of_mem_centralizer {t d : X} (hd : d ∈ centralizer ({t} : Set X)) :
-    MulAut.conj t d = d := by
-  rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
-  exact (mem_centralizer_singleton_iff.mp hd).symm
-
-theorem map_conj_eq_of_le_centralizer {t : X} {D : Subgroup X}
-    (hDt : D ≤ centralizer ({t} : Set X)) : D.map (MulAut.conj t).toMonoidHom = D := by
-  have hfix : ∀ d ∈ D, MulAut.conj t d = d := fun d hd => conj_eq_of_mem_centralizer (hDt hd)
-  ext x
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    change MulAut.conj t d ∈ D
-    rw [hfix d hd]
-    exact hd
-  · intro hx
-    exact ⟨x, hx, hfix x hx⟩
 
 theorem commutator_eq_self_of_isComponent_subgroupOf {D H : Subgroup X} (hDH : D ≤ H)
     (hD : IsComponent (D.subgroupOf H)) : ⁅D, D⁆ = D := by
@@ -149,7 +128,7 @@ theorem inf_le_center_of_map_conj_ne {t : X} {D K : Subgroup X}
   refine ⟨hcomm, ?_⟩
   rintro d ⟨hdD, hdK⟩
   have hdK' : d ∈ K.map (MulAut.conj t).toMonoidHom :=
-    ⟨d, hdK, conj_eq_of_mem_centralizer (hDt hdD)⟩
+    ⟨d, hdK, conj_eq_self_of_mem_centralizer (hDt hdD)⟩
   have hKc : K ≤ centralizer ((K.map (MulAut.conj t).toMonoidHom : Subgroup X) : Set X) :=
     commutator_eq_bot_iff_le_centralizer.mp hcomm
   refine ⟨⟨d, hdK⟩, mem_center_iff.mpr fun g => Subtype.ext ?_, rfl⟩
@@ -175,7 +154,7 @@ theorem coe_eq_diagonal_of_commutator_eq_bot {t : X} (ht : t ^ 2 = 1) {D K : Sub
   have ht1 : t ≠ 1 := by
     rintro rfl
     have hK1 : K.map (MulAut.conj (1 : X)).toMonoidHom = K :=
-      map_conj_eq_of_le_centralizer fun k _ => mem_centralizer_singleton_iff.mpr (by simp)
+      swapMap_conj_eq_of_le_centralizer fun k _ => mem_centralizer_singleton_iff.mpr (by simp)
     rw [hK1, isPerfect_iff.mp hK.1] at hcomm
     have hne := CFSG.LocalCores.isQuasisimple_nontrivial hK
     rw [nontrivial_iff_ne_bot] at hne
@@ -310,7 +289,7 @@ theorem exists_isComponent_orbit_of_le_layer {X : Type*} [Group X] [Finite X] {t
     intro h
     apply hDK
     rw [← map_eq_bot_iff_of_injective _ (f := (MulAut.conj t).toMonoidHom)
-      (MulAut.conj t).injective, map_commutator, map_conj_eq_of_le_centralizer hDt]
+      (MulAut.conj t).injective, map_commutator, swapMap_conj_eq_of_le_centralizer hDt]
     exact h
   refine ⟨K, hK, hDK, hle, isComponent_subgroupOf_inf_centralizer hDt hD hle, ?_, ?_,
     fun hne => ?_⟩

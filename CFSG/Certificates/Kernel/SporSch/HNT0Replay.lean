@@ -1,6 +1,15 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.HNT0Inv
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -9,30 +18,6 @@ namespace CFSG.KS.HNT0
 open CFSG.KC.Enum CFSG.KS CFSG.KS.EnumBase CFSG.KS.PEnum CFSG.KS.BaseEq CFSG.KC.LL
   CFSG.KC.LL.HNX CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2D5
   CFSG.Sporadic.Co2Rank
-
-theorem strictN_eq₀ (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Enum.strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq₀ (y : ℕ) (k : ℕ → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : ℕ) : nIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem tb_land (a b i : ℕ) : (Nat.land a b).testBit i = (a.testBit i && b.testBit i) :=
-  Nat.testBit_and a b i
-
-theorem tb_lor (a b i : ℕ) : (Nat.lor a b).testBit i = (a.testBit i || b.testBit i) :=
-  Nat.testBit_or a b i
-
-theorem tb_shr (a b i : ℕ) : (Nat.shiftRight a b).testBit i = a.testBit (b + i) :=
-  Nat.testBit_shiftRight a
-
-theorem tb_one_shl (c i : ℕ) : (Nat.shiftLeft 1 c).testBit i = decide (c = i) := by
-  rw [PF.shl_eq, Nat.one_mul, Nat.testBit_two_pow]
-
-theorem tb_low (n i : ℕ) : (Nat.sub (Nat.shiftLeft 1 n) 1).testBit i = decide (i < n) := by
-  rw [PF.shl_eq, Nat.one_mul]
-  exact Nat.testBit_two_pow_sub_one n i
 
 theorem tb_clr (X lo c : ℕ) :
     (Nat.sub X (Nat.land X (Nat.sub (Nat.shiftLeft 1 lo) 1))).testBit c =
@@ -87,18 +72,6 @@ theorem tb_sub_pow {K c : ℕ} (hK : K.testBit c = true) (j : ℕ) :
     rw [ej, Nat.testBit_add, Nat.testBit_add, hdiv]
     simp [show j - (c + 1) + (c + 1) ≠ c by omega]
 
-theorem testBit_of_land_pos {K c : ℕ} (h : 0 < Nat.land K (Nat.shiftLeft 1 c)) :
-    K.testBit c = true := by
-  by_contra hc
-  have e : Nat.land K (Nat.shiftLeft 1 c) = 0 := by
-    refine Nat.eq_of_testBit_eq fun i => ?_
-    rw [tb_land, tb_one_shl, Nat.zero_testBit]
-    by_cases hi : c = i
-    · subst hi
-      simpa using hc
-    · simp [hi]
-  omega
-
 theorem mask10 : mask 10 = 1023 := by decide
 
 theorem fld10_of {X i : ℕ} {g : ℕ → ℕ} (hX : PF.Fld 10 X g) (hg : g i < 2 ^ 10) :
@@ -106,18 +79,6 @@ theorem fld10_of {X i : ℕ} {g : ℕ → ℕ} (hX : PF.Fld 10 X g) (hg : g i < 
   have h := PF.pg_of_fld hX hg
   rw [mask10] at h
   exact h
-
-theorem getD_lt {l : List ℕ} {b : ℕ} (hl : ∀ s ∈ l, s < b) (hb : 0 < b) (i : ℕ) :
-    l.getD i 0 < b := by
-  rw [List.getD_eq_getElem?_getD]
-  by_cases hi : i < l.length
-  · rw [List.getElem?_eq_getElem hi, Option.getD_some]
-    exact hl _ (List.getElem_mem hi)
-  · rw [List.getElem?_eq_none (by omega), Option.getD_none]
-    exact hb
-
-theorem getD_ge {l : List ℕ} {i : ℕ} (h : l.length ≤ i) : l.getD i 0 = 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none h, Option.getD_none]
 
 theorem getD_append_lt {l l' : List ℕ} {i : ℕ} (h : i < l.length) :
     (l ++ l').getD i 0 = l.getD i 0 := by
@@ -135,15 +96,6 @@ theorem getD_map0 {f : ℕ → ℕ} {l : List ℕ} {i : ℕ} :
   · have e : l[i]? = none := List.getElem?_eq_none (by omega)
     simp only [List.getD_eq_getElem?_getD, List.getElem?_map, e, Option.map_none,
       Option.getD_none, h, ↓reduceIte]
-
-theorem getD_mem {l : List ℕ} {i : ℕ} (hi : i < l.length) : l.getD i 0 ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
-  exact List.getElem_mem hi
-
-theorem exists_getD {l : List ℕ} {x : ℕ} (hx : x ∈ l) : ∃ i < l.length, l.getD i 0 = x := by
-  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
-  refine ⟨i, hi, ?_⟩
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
 
 theorem extK_fld (Pc S : ℕ) : ∀ k, PF.Fld 10 (extK Pc S k)
     (fun j => if j < k then fld(Pc, Nat.mul 10 fld(S, Nat.mul 10 j, 1023), 1023) else 0)
@@ -189,7 +141,7 @@ theorem pack_fld {Sl : List ℕ} {S k c Pc : ℕ} (hS : PF.Fld 10 S (fun i => Sl
       simp only [a1, a2, a3, e1, e2, hSl0, ↓reduceIte, Nat.zero_or]
       by_cases ht : t < k
       · simp only [ht, ↓reduceIte]
-        rw [fld10_of hS (getD_lt hSl (by norm_num) t)]
+        rw [fld10_of hS (getD_lt_of hSl (by norm_num) t)]
       · simp only [ht, ↓reduceIte]
 
 variable {AL PR DF DFO : ℕ → ℕ} {m : ℕ}
@@ -205,7 +157,7 @@ structure GraphFacts (AL PR : ℕ → ℕ) (m : ℕ) : Prop where
 theorem adjT_iff {i j : ℕ} :
     adjT AL m i j = true ↔ i < m ∧ j < m ∧ (AL i).testBit j = true := by
   unfold adjT
-  rw [bit_eq]
+  rw [ExcExtK.land_one_bit]
   by_cases h : (AL i).testBit j = true <;> simp [h, beq_eq]
 
 theorem adjK_low {na : ℕ} {ps : List ℕ} {IL : ℕ → ℕ} {KB a : ℕ}
@@ -213,10 +165,10 @@ theorem adjK_low {na : ℕ} {ps : List ℕ} {IL : ℕ → ℕ} {KB a : ℕ}
     ∀ b, na ≤ b → b < 1024 → (AL a).testBit b = false := by
   intro b hb hb'
   unfold adjK at h
-  simp only [strictB_eq₀, bAnd_eq, Bool.and_eq_true, beq_eq, decide_eq_true_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, Bool.and_eq_true, beq_eq, decide_eq_true_eq] at h
   obtain ⟨-, h2, -⟩ := h
   have e : AL a / 2 ^ na % 2 ^ (1024 - na) = 0 := by
-    rw [← fldW_eq']
+    rw [← SporSch.HNXP.fldW_eq]
     exact h2
   have h3 := Nat.testBit_add (AL a) (b - na) na
   rw [Nat.sub_add_cancel hb] at h3
@@ -247,7 +199,7 @@ structure NodeInv (AL : ℕ → ℕ) (m : ℕ) (Sl : List ℕ) (S k M : ℕ) (ca
 theorem kidsK_testBit (M lo c : ℕ) : (kidsK M lo).testBit c =
     (M.testBit c && decide (c < 1024) && M.testBit (1024 + c) && decide (lo ≤ c)) := by
   unfold kidsK
-  rw [strictN_eq₀, tb_clr, tb_land, tb_land, tb_low, tb_shr]
+  rw [CFSG.KS.PF.strictN_eqP, tb_clr, tb_land, tb_land, testBit_onesY, CertificateChecks.KernelCo2Smith.tb_shr]
 
 theorem kids_bit (hG : GraphFacts AL PR m) {Sl cand : List ℕ} {S k M lo : ℕ}
     (hI : NodeInv AL m Sl S k M cand) {c : ℕ} (hc : c ∈ kids (prT PR) Sl cand lo) :
@@ -259,7 +211,7 @@ theorem kids_bit (hG : GraphFacts AL PR m) {Sl cand : List ℕ} {S k M lo : ℕ}
   have h2 : M.testBit (1024 + c) = true := hI.mand _ fun s hs => by
     have hsc := hadj s hs
     have e := hG.high s (hI.lt s hs) c hcm
-    rw [(hG.pr s c hsc).2, ite_eq_left ⟨hsc, hpr s hs⟩, bit_eq] at e
+    rw [(hG.pr s c hsc).2, ite_eq_left ⟨hsc, hpr s hs⟩, ExcExtK.land_one_bit] at e
     split_ifs at e with hb
     exact hb
   have h3 : c < 1024 := by
@@ -273,7 +225,7 @@ theorem childK_eq (S k M c : ℕ) (f : ℕ → ℕ → ℕ → ℕ) :
       (Nat.shiftLeft (extK (PR c) S k) (10 * (k + 1))))) (2 * k + 1)
       (andK AL (extK (PR c) S k) k (Nat.land M (AL c))) := by
   unfold childK
-  simp only [strictN_eq₀]
+  simp only [CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem andK_testBit (X : ℕ) : ∀ (k M0 i : ℕ), (andK AL X k M0).testBit i = true ↔
@@ -348,7 +300,7 @@ theorem child_inv (hG : GraphFacts AL PR m) {Sl cand : List ℕ} {S k M lo : ℕ
       rw [ite_eq_left hj]
       exact Nat.and_lt_two_pow _ (by norm_num)
     have e := fld10_of hX hg
-    rw [ite_eq_left hj, fld10_of hI.pack (getD_lt (fun s hs => by
+    rw [ite_eq_left hj, fld10_of hI.pack (getD_lt_of (fun s hs => by
       have := hI.lt s hs; have := hG.le; omega) (by norm_num) j)] at e
     rw [e]
     exact hi _ (mem_childS.2 (Or.inr (Or.inr ⟨_, getD_mem hj', rfl⟩)))
@@ -376,7 +328,7 @@ theorem walkK_succ (d S k M lo p : ℕ) : walkK AL PR DF (d + 1) S k M lo p =
       strictN (Nat.mul (nat_lit 1024) (Nat.sub (nat_lit 5) d)) fun base =>
       loopW DF base (fun c p => childK AL PR S k M c fun S' k' M' =>
         walkK AL PR DF d S' k' M' (Nat.succ c) (Nat.succ p)) (nat_lit 1024) (kidsK M lo) p := rfl
-  rw [e, strictN_eq₀]
+  rw [e, CFSG.KS.PF.strictN_eqP]
 
 theorem loopW_zero {base : ℕ} {ch : ℕ → ℕ → ℕ} (K p : ℕ) :
     loopW DF base ch 0 K p = nIf(Nat.beq K 0, p, failK) := rfl
@@ -397,7 +349,7 @@ theorem loopW_succ {base : ℕ} {ch : ℕ → ℕ → ℕ} (n K p : ℕ) : loopW
         strictN (ch c p) fun p' => loopW DF base ch n (Nat.sub K b) p',
         failK)) := rfl
   rw [e]
-  simp only [strictN_eq₀, nIf_eq, beq_eq, decide_eq_true_eq]
+  simp only [CFSG.KS.PF.strictN_eqP, KC.SlpM.chk_nIf, beq_eq, decide_eq_true_eq]
 
 theorem loopW_sound {base : ℕ} {ch : ℕ → ℕ → ℕ} {G : ℕ → Prop}
     (hch : ∀ c p, ch c p < failK → p + 1 ≤ ch c p ∧ G c) :
@@ -407,7 +359,7 @@ theorem loopW_sound {base : ℕ} {ch : ℕ → ℕ → ℕ} {G : ℕ → Prop}
   induction n with
   | zero =>
     intro K p h
-    rw [loopW_zero, nIf_eq] at h ⊢
+    rw [loopW_zero, KC.SlpM.chk_nIf] at h ⊢
     split_ifs at h ⊢ with hK
     · rw [beq_eq, decide_eq_true_eq] at hK
       subst hK
@@ -421,8 +373,8 @@ theorem loopW_sound {base : ℕ} {ch : ℕ → ℕ → ℕ} {G : ℕ → Prop}
       exact ⟨le_refl _, fun c hc => by simp at hc⟩
     · obtain ⟨h1, h2⟩ := ih _ _ h
       have h3 := hch _ _ (lt_of_le_of_lt h1 h)
-      simp only [bAnd_eq, Bool.and_eq_true, blt_eq, decide_eq_true_eq] at hc
-      have hb := testBit_of_land_pos hc.2.1
+      simp only [KC.C690.gcBA, Bool.and_eq_true, blt_eq_decide, decide_eq_true_eq] at hc
+      have hb := testBit_of_land hc.2.1
       refine ⟨by omega, fun c' hc' => ?_⟩
       by_cases e : c' = Nat.sub (dfE DF p) base
       · rw [e]
@@ -438,7 +390,7 @@ theorem walk_mono : ∀ d S k M lo p, walkK AL PR DF d S k M lo p < failK →
   induction d with
   | zero =>
     intro S k M lo p h
-    rw [walkK_zero, nIf_eq] at h ⊢
+    rw [walkK_zero, KC.SlpM.chk_nIf] at h ⊢
     split_ifs at h ⊢
     · exact le_refl _
     · exact absurd h (lt_irrefl _)
@@ -463,7 +415,7 @@ theorem walk_sound (hG : GraphFacts AL PR m) : ∀ d (Sl : List ℕ) (S k M lo :
   induction d with
   | zero =>
     intro Sl S k M lo cand p hI h
-    rw [walkK_zero, nIf_eq] at h
+    rw [walkK_zero, KC.SlpM.chk_nIf] at h
     split_ifs at h with hK
     · rw [beq_eq, decide_eq_true_eq] at hK
       simp only [dfs, List.isEmpty_iff, List.eq_nil_iff_forall_not_mem]
@@ -503,25 +455,25 @@ theorem rootR_bit {c : ℕ} (hc : c < 1024) : ∀ n, (rootR DF DFO n).testBit c 
     have e : rootR DF DFO (n + 1) = strictN (dfE DF (DFO n)) fun e =>
         Nat.lor (rootR DF DFO n) (nIf(bAnd(Nat.ble 1024 e, Nat.blt e 2048),
           Nat.shiftLeft 1 (Nat.sub e 1024), Nat.shiftLeft 1 2048)) := rfl
-    rw [e, strictN_eq₀, tb_lor, Bool.or_eq_true] at h
+    rw [e, CFSG.KS.PF.strictN_eqP, tb_lor, Bool.or_eq_true] at h
     rcases h with h | h
     · obtain ⟨j, hj, hje⟩ := rootR_bit hc n h
       exact ⟨j, Nat.lt_succ_of_lt hj, hje⟩
-    · rw [nIf_eq] at h
+    · rw [KC.SlpM.chk_nIf] at h
       split_ifs at h with hb
-      · rw [tb_one_shl, decide_eq_true_eq] at h
-        simp only [bAnd_eq, Bool.and_eq_true, ble_eq, blt_eq, decide_eq_true_eq] at hb
+      · rw [testBit_one_shiftLeft, decide_eq_true_eq] at h
+        simp only [KC.C690.gcBA, Bool.and_eq_true, ble_dec, blt_eq_decide, decide_eq_true_eq] at hb
         refine ⟨n, Nat.lt_succ_self n, ?_⟩
         change dfE DF (DFO n) - 1024 = c at h
         omega
-      · rw [tb_one_shl, decide_eq_true_eq] at h
+      · rw [testBit_one_shiftLeft, decide_eq_true_eq] at h
         omega
 
 theorem subK_lt {z j : ℕ} (h : subK AL PR DF DFO z j = true) :
     childK AL PR z 1 (AL z) (dfE DF (DFO j) - 1024) (fun S k M =>
       walkK AL PR DF 4 S k M (dfE DF (DFO j) - 1024 + 1) (DFO j + 1)) < failK := by
   unfold subK at h
-  simp only [strictB_eq₀, bAnd_eq, Bool.and_eq_true, blt_eq, beq_eq, decide_eq_true_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, Bool.and_eq_true, blt_eq_decide, beq_eq, decide_eq_true_eq] at h
   obtain ⟨hq, he⟩ := h
   rw [← he] at hq
   exact hq
@@ -580,12 +532,12 @@ theorem bitsK_testBit (S : ℕ) : ∀ (k x : ℕ), (∃ i < k, fld(S, Nat.mul 10
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact Or.inl (bitsK_testBit S k x ⟨i, hi, hix⟩)
     · right
-      rw [tb_one_shl, decide_eq_true_eq]
+      rw [testBit_one_shiftLeft, decide_eq_true_eq]
       exact hix
 
 theorem fld_span {Sl : List ℕ} {S : ℕ} (hm : m ≤ 1024) (hS : PF.Fld 10 S (fun i => Sl.getD i 0))
     (hSl : ∀ s ∈ Sl, s < m) (i : ℕ) : fld(S, Nat.mul 10 i, 1023) = Sl.getD i 0 :=
-  fld10_of hS (getD_lt (fun s hs => by have := hSl s hs; omega) (by norm_num) i)
+  fld10_of hS (getD_lt_of (fun s hs => by have := hSl s hs; omega) (by norm_num) i)
 
 theorem basisK_sound (hG : GraphFacts AL PR m) : ∀ (bs Sl : List ℕ) (S k SB AA : ℕ)
     (f : ℕ → ℕ → Bool), BInv AL m Sl S k SB AA → basisK AL PR bs S k SB AA f = true →
@@ -605,13 +557,13 @@ theorem basisK_sound (hG : GraphFacts AL PR m) : ∀ (bs Sl : List ℕ) (S k SB 
         strictB (andK AL S' k' (Nat.sub (Nat.shiftLeft 1 1024) 1))
           fun AA' => basisK AL PR bs S' k' SB' AA' f)) := rfl
     rw [e] at h
-    simp only [strictB_eq₀, bAnd_eq, Bool.and_eq_true, beq_eq, decide_eq_true_eq] at h
+    simp only [CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, Bool.and_eq_true, beq_eq, decide_eq_true_eq] at h
     obtain ⟨hsb, haa, hrest⟩ := h
     have hcS : c ∉ Sl := fun hc => by
-      rw [bit_eq, ite_eq_left (hI.sb c hc)] at hsb
+      rw [ExcExtK.land_one_bit, ite_eq_left (hI.sb c hc)] at hsb
       exact absurd hsb (by decide)
     have hAA : AA.testBit c = true := by
-      rw [bit_eq] at haa
+      rw [ExcExtK.land_one_bit] at haa
       by_contra hne
       rw [ite_eq_right hne] at haa
       exact absurd haa (by decide)
@@ -633,11 +585,11 @@ theorem basisK_sound (hG : GraphFacts AL PR m) : ∀ (bs Sl : List ℕ) (S k SB 
     have hI' : BInv AL m (childS (prT PR) Sl c) S' (2 * k + 1) (bitsK S' (2 * k + 1))
         (andK AL S' (2 * k + 1) (Nat.sub (Nat.shiftLeft 1 1024) 1)) := by
       refine ⟨hpack, hlen, hlt', by simp [childS], fun x hx => ?_, fun c' hc' => ?_⟩
-      · obtain ⟨i, hi, rfl⟩ := exists_getD hx
+      · obtain ⟨i, hi, rfl⟩ := mem_reps hx
         exact bitsK_testBit S' _ _ ⟨i, by omega, fld_span hG.le hpack hlt' i⟩
-      · rw [andK_testBit, tb_low, decide_eq_true_eq] at hc'
+      · rw [andK_testBit, testBit_onesY, decide_eq_true_eq] at hc'
         refine ⟨hc'.1, fun s hs => ?_⟩
-        obtain ⟨i, hi, rfl⟩ := exists_getD hs
+        obtain ⟨i, hi, rfl⟩ := mem_reps hs
         have := hc'.2 i (by omega)
         rwa [fld_span hG.le hpack hlt' i] at this
     obtain ⟨h1, h2⟩ := basisK_sound hG bs _ S' (2 * k + 1) _ _ f hI' hrest
@@ -652,8 +604,8 @@ theorem wmK_testBit (S W w : ℕ) : ∀ k, W.testBit w = true →
         (Nat.lor (AL fld(S, Nat.mul 10 k, 1023)) (Nat.shiftLeft 1 fld(S, Nat.mul 10 k, 1023))) := by
       have e' : wmK AL S (k + 1) W = strictN fld(S, Nat.mul 10 k, 1023) fun s =>
           Nat.land (wmK AL S k W) (Nat.lor (AL s) (Nat.shiftLeft 1 s)) := rfl
-      rw [e', strictN_eq₀]
-    rw [e, tb_land, tb_lor, tb_one_shl, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
+      rw [e', CFSG.KS.PF.strictN_eqP]
+    rw [e, tb_land, tb_lor, testBit_one_shiftLeft, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
     exact ⟨wmK_testBit S W w k hW fun i hi => h i (Nat.lt_succ_of_lt hi), h k (Nat.lt_succ_self k)⟩
 
 @[expose] noncomputable def ebR (AL PR : ℕ → ℕ) (z zm : ℕ) : List (List ℕ) → ℕ → Bool :=
@@ -679,8 +631,8 @@ theorem root_binv (hG : GraphFacts AL PR m) {z : ℕ} (hz : z < m) :
   · rcases i with _ | i <;> simp
   · rw [List.mem_singleton] at hx
     subst hx
-    rw [tb_one_shl, decide_eq_true_eq]
-  · rw [tb_land, tb_low, Bool.and_eq_true, decide_eq_true_eq] at hc
+    rw [testBit_one_shiftLeft, decide_eq_true_eq]
+  · rw [tb_land, testBit_onesY, Bool.and_eq_true, decide_eq_true_eq] at hc
     refine ⟨hc.2, fun s hs => ?_⟩
     rw [List.mem_singleton] at hs
     subst hs
@@ -702,10 +654,10 @@ theorem ebR_sound (hG : GraphFacts AL PR m) {z zm : ℕ} (hz : z < m) :
         basisK AL PR bs z 1 (Nat.shiftLeft 1 z)
           (Nat.land (AL z) (Nat.sub (Nat.shiftLeft 1 1024) 1))
           fun S k => strictB (wmK AL S k W) (ebR AL PR z zm EB)) := rfl
-    rw [e, bAnd_eq, Bool.and_eq_true, beq_eq, decide_eq_true_eq, lenK_eq] at h
+    rw [e, KC.C690.gcBA, Bool.and_eq_true, beq_eq, decide_eq_true_eq, lenK_eq] at h
     obtain ⟨hlen, hb⟩ := h
     obtain ⟨hext, S2, k2, hpack, hk2, hlt, hf⟩ := basisK_sound hG bs [z] z 1 _ _ _ (root_binv hG hz) hb
-    rw [strictB_eq₀] at hf
+    rw [CFSG.KS.PF.strictB_eqP] at hf
     obtain ⟨ih1, ih2⟩ := ebR_sound hG hz EB _ hf
     refine ⟨fun bs' hbs' => ?_, fun w hw hall => ?_⟩
     · rcases List.mem_cons.1 hbs' with rfl | hbs'
@@ -725,11 +677,11 @@ theorem ebK_sound (hG : GraphFacts AL PR m) {z : ℕ} (hz : z < m) {EB : List (L
       (∀ bs ∈ EB, bs.length = 5 ∧ ExtOK (adjT AL m) (prT PR) [z] bs) ∧
       ∀ w < m, (∀ bs ∈ EB, ∀ s ∈ bs.foldl (childS (prT PR)) [z],
         adjT AL m w s = true ∨ w = s) → w ∈ ZW := by
-  rw [ebK_eq, bAnd_eq, bAnd_eq, strictB_eq₀] at h
+  rw [ebK_eq, KC.C690.gcBA, KC.C690.gcBA, CFSG.KS.PF.strictB_eqP] at h
   simp only [Bool.and_eq_true, beq_eq, decide_eq_true_eq, lenK_eq] at h
   obtain ⟨h1, h2⟩ := ebR_sound hG hz EB _ h.2.2
   refine ⟨h.1, h.2.1, h1, fun w hw hall => ?_⟩
-  have := h2 w (by rw [tb_low, decide_eq_true_eq]; exact hw) hall
+  have := h2 w (by rw [testBit_onesY, decide_eq_true_eq]; exact hw) hall
   rw [maskL_testBit, decide_eq_true_eq] at this
   exact this
 

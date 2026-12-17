@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81Sec32
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -52,7 +53,7 @@ theorem fix_tau'_le_of_conj
     simpa using h
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
   obtain ⟨l, hl⟩ := Subgroup.mem_zpowers_iff.mp hzmem
-  rcases eq_or_eq_inv_of_mem_zpowers (b := bB) hord hzmem hz_ne with hz | hz
+  rcases eq_or_eq_inv_of_orderOf_three (y := bB) hord hzmem hz_ne with hz | hz
   ·
     have hσb' : σ bB = bB := by
       have h := congrArg σ hz

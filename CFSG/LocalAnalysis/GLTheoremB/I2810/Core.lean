@@ -35,10 +35,6 @@ theorem trans_sectionM_of_lattice (h : Setup28 W K S) (hR : Red28 W K S) {a : X}
     (hl : TLattice K (vOf W K S) a u U₁ U₂) : TransSectionM K (vOf W K S) U₁ U₂ a :=
   trans_sectionM_of_lattice_proof h hR haS ha2 hl (K_eq_comm h hR haS hna)
 
-theorem kirred_of_irredM {a : X} {K V U₁ U₂ : Subgroup X} (hKa : ∀ x ∈ K, a * x * a⁻¹ ∈ K)
-    (hV : IsElemAbelian 2 V) (hts : TransSectionM K V U₁ U₂ a) :
-    SingleFactor K V U₁ U₂ := kirred_of_irredM_proof hKa hV hts
-
 theorem secRep_exists (K : Subgroup X) (a : X) (_ha2 : a ^ 2 = 1) (_hKa : ∀ x ∈ K, a * x * a⁻¹ ∈ K)
     (U₁ U₂ : Subgroup X) (hel : IsElemAbelian 2 U₁) (hle : U₂ ≤ U₁)
     (hK₁ : ∀ k ∈ K, ∀ x ∈ U₁, k * x * k⁻¹ ∈ U₁) (hK₂ : ∀ k ∈ K, ∀ x ∈ U₂, k * x * k⁻¹ ∈ U₂)
@@ -77,66 +73,6 @@ theorem shape_hyps (h : Setup28 W K S) (hR : Red28 W K S) {a : X} (haS : a ∈ S
         (((K.subgroupOf (Mof K a)).map ρ : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) P)) :
           Set (LinearMap.GeneralLinearGroup (ZMod 2) P)) :=
   shape_hyps_proof h hR haS ha2 hts ρ φ hd hρ (K_eq_comm h hR haS hna)
-
-theorem orth_coords {P : Type} [AddCommGroup P] [Module (ZMod 2) P] [Finite P]
-    (Q : QuadraticForm (ZMod 2) P) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hperf : ⁅⁅orthGL Q, orthGL Q⁆, ⁅orthGL Q, orthGL Q⁆⁆ = ⁅orthGL Q, orthGL Q⁆)
-    (hnt : ⁅orthGL Q, orthGL Q⁆ ≠ ⊥) :
-    ∃ n : ℕ, 1 ≤ n ∧
-      ((∃ φ : P ≃ₗ[ZMod 2] (Fin (n + 1) ⊕ Fin (n + 1) → ZMod 2),
-          ∀ v, StatedQuadPlus (n + 1) (ZMod 2) (φ v) = Q v) ∨
-        (∃ φ : P ≃ₗ[ZMod 2] (Fin (n + 1 - 1) ⊕ Fin (n + 1 - 1) ⊕ Fin 2 → ZMod 2),
-          ∀ v, StatedQuadMinus (n + 1) (ZMod 2) 1 1 (φ v) = Q v)) :=
-  orth_coords_of_perfect Q hQ hperf hnt
-
-omit [Finite X] [W.Normal] in
-theorem omega_model_of_coords {ι : Type} [Fintype ι] [DecidableEq ι] (Q₀ : (ι → ZMod 2) → ZMod 2)
-    {a : X} {U₁ U₂ : Subgroup X} {P : Type} [AddCommGroup P] [Module (ZMod 2) P] [Finite P]
-    {ρ : ↥(Mof K a) →* LinearMap.GeneralLinearGroup (ZMod 2) P} {φ : ↥U₁ →* Multiplicative P}
-    (hd : SecRepData (Mof K a) U₁ U₂ ρ φ)
-    (htriv : ∀ k : ↥K, (k : X) ∈ W → ρ ⟨k, Subgroup.mem_sup_left k.2⟩ = 1)
-    (htr : IsF2Transvection (ρ (aM K a))) {Q : QuadraticForm (ZMod 2) P}
-    (φc : P ≃ₗ[ZMod 2] (ι → ZMod 2)) (hφc : ∀ v, Q₀ (φc v) = Q v)
-    (hH : ρ.range = orthGL Q)
-    (hL : (K.subgroupOf (Mof K a)).map ρ = ⁅orthGL Q, orthGL Q⁆) :
-    OmegaModelWith Q₀ W K a U₁ U₂ :=
-  omega_model_of_coords_proof Q₀ hd htriv htr φc hφc hH hL
-
-theorem sym_isAlt {P : Type} [AddCommGroup P] [Module (ZMod 2) P] [Finite P]
-    {H L : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) P)} (hsym : SymSpShape H)
-    (hL : L = ⁅H, H⁆) (hperf : ⁅L, L⁆ = L) (hL1 : L ≠ ⊥) : ∃ m : ℕ, 5 ≤ m ∧ IsAltModel L m :=
-  sym_isAlt_of_perfect hsym hL hperf hL1
-
-theorem isAlt_transv_swap_ne6 {P : Type} [AddCommGroup P] [Module (ZMod 2) P] [Finite P]
-    {L : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) P)} {m : ℕ} (hm : 5 ≤ m) (hm6 : m ≠ 6)
-    (hA : IsAltModel L m) {τ : LinearMap.GeneralLinearGroup (ZMod 2) P} (hτ : IsF2Transvection τ)
-    (hτn : τ ∈ Subgroup.normalizer (L : Set (LinearMap.GeneralLinearGroup (ZMod 2) P))) :
-    AltSwapConcl L m τ := isAlt_transv_swap_ne6_proof hm hm6 hA hτ hτn
-
-theorem isAlt_transv_swap_six {P : Type} [AddCommGroup P] [Module (ZMod 2) P] [Finite P]
-    {L : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) P)}
-    (hA : IsAltModel L 6) {τ : LinearMap.GeneralLinearGroup (ZMod 2) P} (hτ : IsF2Transvection τ)
-    (hτn : τ ∈ Subgroup.normalizer (L : Set (LinearMap.GeneralLinearGroup (ZMod 2) P))) :
-    AltSwapConcl L 6 τ := isAlt_transv_swap_six_proof hA hτ hτn
-
-omit [Finite X] [W.Normal] in
-theorem altModel_of_isAlt {a : X} {U₁ U₂ : Subgroup X} {P : Type} [AddCommGroup P]
-    [Module (ZMod 2) P] [Finite P]
-    {ρ : ↥(Mof K a) →* LinearMap.GeneralLinearGroup (ZMod 2) P} {φs : ↥U₁ →* Multiplicative P}
-    (hd : SecRepData (Mof K a) U₁ U₂ ρ φs)
-    (htriv : ∀ k : ↥K, (k : X) ∈ W → ρ ⟨k, Subgroup.mem_sup_left k.2⟩ = 1) {m : ℕ} (hm : 5 ≤ m)
-    (σ : Equiv.Perm (Fin m)) (φ : P ≃+ CFSG.RankThree.PartTwo.altHeart m)
-    (θ : ↥((K.subgroupOf (Mof K a)).map ρ) ≃* ↥(alternatingGroup (Fin m))) (hσ : σ.IsSwap)
-    (hφ : ∀ (g : ↥((K.subgroupOf (Mof K a)).map ρ)) (w : P)
-      (x : CFSG.QuasithinUnique.evenWeight m), φ w = (x : CFSG.RankThree.PartTwo.altHeart m) →
-        φ (((g : LinearMap.GeneralLinearGroup (ZMod 2) P) : P →ₗ[ZMod 2] P) w) =
-          (CFSG.RankThree.PartTwo.evenWeightPerm (θ g : Equiv.Perm (Fin m)) x :
-            CFSG.RankThree.PartTwo.altHeart m))
-    (hσθ : ∀ g g' : ↥((K.subgroupOf (Mof K a)).map ρ),
-      (g' : LinearMap.GeneralLinearGroup (ZMod 2) P) = ρ (aM K a) * g * (ρ (aM K a))⁻¹ →
-        (θ g' : Equiv.Perm (Fin m)) = σ * (θ g : Equiv.Perm (Fin m)) * σ⁻¹) :
-    AltModel W K a U₁ U₂ :=
-  altModel_of_isAlt_proof hd htriv hm σ φ θ hσ hφ hσθ
 
 end Core
 

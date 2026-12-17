@@ -372,3 +372,25 @@ theorem miyamotoIHom_conj (p : Kˣ × Kˣ) (a b c d : K) :
 end Torus
 
 end CFSG.LocalAnalysis.EvenBN.U4
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U4
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+
+public theorem miyamotoN2_mul_comm_Z {n z : GL (Fin 4) K} (hn : n ∈ miyamotoN2 h)
+    (hz : z ∈ miyamotoZ h) : n * z = z * n := by
+  obtain ⟨m, rfl⟩ := hn
+  obtain ⟨e, -, rfl⟩ := (mem_Z h).mp hz
+  apply Units.ext
+  rw [Units.val_mul, Units.val_mul, coe_miyamotoXGL]
+  change miyamotoN2Mat K _ * _ = _ * miyamotoN2Mat K _
+  ext k l
+  fin_cases k <;> fin_cases l <;> simp [Matrix.mul_apply, Fin.sum_univ_four, miyamotoX,
+    miyamotoN2Mat]
+
+end CFSG.LocalAnalysis.EvenBN.U4

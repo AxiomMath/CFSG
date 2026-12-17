@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoSpFour
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HKFacts
 public import CFSG.RankThree.PartTwo.Sec12.KS128BCensus
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -101,7 +102,7 @@ theorem exists_sl2_quotient_of_fix (hTL : KS129ThreeLocalFix) (hCen : Gap127TwoC
       · exact le_inf cfg.hIK (((Subgroup.map_subtype_le _ :
           inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) ≤ _)).trans
             (inf_le_left.trans hLc))
-      · exact Sec6.isPerfect_inSubgroup_perfectResidual _
+      · exact PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     exact hle haI
   have hat_mem : π at' ∈ resCent (⊤ : Subgroup (K ⧸ N)) (π ct) := by
     rw [resCent_eq_map K hcK] at haRes
@@ -242,7 +243,7 @@ theorem gap129KFKStrong_of_fix (hTL : KS129ThreeLocalFix) (hCen : Gap127TwoCfgPl
     have h4 : 4 ≤ Nat.card F := by
       rw [Nat.card_eq_fintype_card, hFcard]
       exact hq4.trans (Nat.le_self_pow (by omega) _)
-    exact CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo.SpFour.isQuasisimple_sl2 h4
+    exact LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4
   have hQ2 : ∀ z ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F), z ^ 2 = 1 := by
     intro z hz
     obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.SectionIH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,20 +15,6 @@ variable {A B : Type} [Group A] [Group B]
 
 @[expose] def mapFam (e : A ≃* B) (Ω : Set (Subgroup A)) : Set (Subgroup B) :=
   (Subgroup.map e.toMonoidHom) '' Ω
-
-theorem map_map_symm (e : A ≃* B) (L : Subgroup A) :
-    (L.map e.toMonoidHom).map e.symm.toMonoidHom = L := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id A :=
-    MonoidHom.ext fun x => e.symm_apply_apply x
-  rw [this, Subgroup.map_id]
-
-theorem map_symm_map (e : A ≃* B) (L : Subgroup B) :
-    (L.map e.symm.toMonoidHom).map e.toMonoidHom = L := by
-  rw [Subgroup.map_map]
-  have : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id B :=
-    MonoidHom.ext fun x => e.apply_symm_apply x
-  rw [this, Subgroup.map_id]
 
 theorem injOn_map (e : A ≃* B) (F : Subgroup A) : ∀ x ∈ F, e.toMonoidHom x = 1 → x = 1 :=
   fun _ _ h => e.injective (h.trans e.map_one.symm)
@@ -73,11 +60,11 @@ theorem aEmpty_of_mapFam_sub (e : A ≃* B) {Ω : Set (Subgroup A)} {Δ : Set (S
       Sec6Gen.isSylow2In_of_mem_RSet_of_le hΔ hJ'Δ hR' hR'J
     have hS' : IsSylow2In (R'.map e.symm.toMonoidHom) J := by
       have := isSylow2In_map_of_injOn e.symm.toMonoidHom (injOn_map e.symm _) hS
-      rwa [map_map_symm] at this
+      rwa [map_symm_map_equiv] at this
     apply hJn
     refine ⟨hJΩ, hJK, R'.map e.symm.toMonoidHom, mem_RSet_of_isSylow2In hJΩ hS', hS'.1, ?_⟩
     have h1 := (Subgroup.map_mono hR'N).trans (Subgroup.le_normalizer_map e.symm.toMonoidHom)
-    rwa [map_map_symm] at h1
+    rwa [map_symm_map_equiv] at h1
   obtain ⟨g', hg', hconj⟩ := hA _ hstar hnbr (e zK) (e zJ)
     (isUniqueInvolution_map_of_injOn e.toMonoidHom (injOn_map e K) hzK)
     (isUniqueInvolution_map_of_injOn e.toMonoidHom (injOn_map e J) hzJ)

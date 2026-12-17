@@ -5,6 +5,8 @@ public import Certificates.Kernel.Tower.L3TGlue
 public import Certificates.Kernel.Tower.L3OChecks
 import CFSG.Certificates.Kernel.Common.ForallTree
 public import Certificates.Data.CFSGNative.SCATWreath
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -128,7 +130,7 @@ theorem l3_bc (hf : f < 28)
         (l3M f (l16 (wrL3 (Nat.add (Nat.mul 34 f) 1)) (Nat.shiftRight k 1)) (l16 (l3P f) 2))
         (Nat.beq (Nat.land k 1) 1)) := by
     intro k hk
-    have e1 : Nat.shiftRight k 1 = k / 2 := shr1 k
+    have e1 : Nat.shiftRight k 1 = k / 2 := CFSG.KC.SlpM.chk_shr k
     have e3 : Nat.land k 1 = k % 2 := Nat.and_one_is_mod k
     rw [e1, e3]
     obtain ⟨hF, hTk⟩ := hT (k / 2) (by omega)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFCCBase
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5L2Field
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public section
 
@@ -137,7 +138,7 @@ theorem fcc_l2
     have : 2 ^ 2 ≤ 2 ^ (m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
   obtain ⟨hxo, hσ, -⟩ := Aut5L2.field_involution_facts hp hF hx2 hxr
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hodd _ hxo hxr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd _ hxo hxr
   obtain ⟨K₀, hK₀, hcard, h90⟩ := exists_fixed_subfield _ hσ
   have hσσ : ∀ z, (autEquiv e β).right ((autEquiv e β).right z) = z := fun z => by
     have h1 : (autEquiv e β).right * (autEquiv e β).right = 1 := by
@@ -146,7 +147,7 @@ theorem fcc_l2
     have := congrArg (fun τ : F ≃+* F => τ z) h1
     simpa using this
   have hK₀odd : IsOddPrimePower (Nat.card K₀) := by
-    apply isOddPrimePower_of_odd_card
+    apply GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd
     have hFodd : Odd (Nat.card F) := by
       obtain ⟨p', n, -, hpodd, -, hc⟩ := hodd
       rw [hc]

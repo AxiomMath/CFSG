@@ -25,7 +25,7 @@ theorem trf_apply (f : K ≃+* L) (v : LargeEvenChevModule A K) :
 theorem trf_smul (f : K ≃+* L) (c : K) (v : LargeEvenChevModule A K) :
     trf A f (c • v) = f c • trf A f v := by
   ext x
-  simp [trf_apply, Finsupp.mapRange_apply, Finsupp.smul_apply, smul_eq_mul, map_mul]
+  simp [trf_apply, Finsupp.mapRange_apply, smul_eq_mul, map_mul]
 
 theorem trf_single (f : K ≃+* L) (b : LargeEvenRootIndex A) (c : K) :
     trf A f (Finsupp.single b c) = Finsupp.single b (f c) := by

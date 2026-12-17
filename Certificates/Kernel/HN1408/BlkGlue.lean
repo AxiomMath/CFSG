@@ -20,21 +20,18 @@ open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
 open CFSG.KLie.CT (andB orB notB anyN)
 
 theorem bget {B p : Nat} (hp : p < 1408) : (unpack 1408 4 B)[p]! = pg 4 (mask 4) B p :=
-  CFSG.KC.Misc.PairCount.unpack_get hp
+  SporSch.unpack_getT hp
 
 theorem tap {T p : Nat} (hT : Cn T) (hp : p < 1408) :
     ap (tabT (unpack 1408 11 T)) p = pg 11 (mask 11) T p := by
-  rw [ap_tabT _ (unpack_lt hT), CFSG.KC.Misc.PairCount.unpack_get hp]
+  rw [ap_tabT _ (unpack_lt hT), SporSch.unpack_getT hp]
 
 theorem tlt {T p : Nat} (hT : Cn T) (hp : p < 1408) : pg 11 (mask 11) T p < 1408 :=
   CFSG.KC.L34KSnd.canon_lt hT hp
 
 theorem lap {k L b : Nat} (hL : canonK k 4 (mask 4) (k * 4) L = true) (hb : b < k) :
     ap (tabT (unpack k 4 L)) b = pg 4 (mask 4) L b := by
-  rw [ap_tabT _ (unpack_lt hL), CFSG.KC.Misc.PairCount.unpack_get hb]
-
-theorem allN_iff' {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  CFSG.KS.Raw.Orb.allN_iff
+  rw [ap_tabT _ (unpack_lt hL), SporSch.unpack_getT hb]
 
 theorem blkMapOK_of {k B T L : Nat} (hT : Cn T) (hL : canonK k 4 (mask 4) (k * 4) L = true)
     (h : blkMapK 1408 11 4 B k T L = true) :
@@ -42,8 +39,8 @@ theorem blkMapOK_of {k B T L : Nat} (hT : Cn T) (hL : canonK k 4 (mask 4) (k * 4
   unfold blkMapOK
   rw [CFSG.KS.TW.allIn_iff]
   intro p hp
-  have h1 := allN_iff'.1 h p hp
-  rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h1
+  have h1 := Orb.allN_iff.1 h p hp
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h1
   rw [bget hp, tap hT hp, bget (tlt hT hp)]
   by_cases hb : pg 4 (mask 4) B p < k
   · rw [ite_eq_left hb, lap hL hb]
@@ -59,7 +56,7 @@ theorem blkTrivOK_eq {B T : Nat} (hT : Cn T) :
     blkTrivOK (unpack 1408 4 B) (tabT (unpack 1408 11 T)) = blkTrivK 1408 11 4 B T := by
   rw [Bool.eq_iff_iff]
   unfold blkTrivOK blkTrivK
-  rw [CFSG.KS.TW.allIn_iff, allN_iff']
+  rw [CFSG.KS.TW.allIn_iff, Orb.allN_iff]
   refine forall_congr' fun p => imp_congr_right fun hp => ?_
   rw [bget hp, tap hT hp, bget (tlt hT hp), beq_iff_eq, Nat.beq_eq]
 
@@ -72,7 +69,7 @@ theorem blkLe_of {k B : Nat} (h : blkLeK 1408 4 B k = true) :
   intro p hp
   have hp' : p < 1408 := by rwa [hsz] at hp
   rw [← getElem!_pos _ p hp, hg p hp']
-  have := allN_iff'.1 h p hp'
+  have := Orb.allN_iff.1 h p hp'
   simpa using Nat.le_of_ble_eq_true this
 
 theorem blkSurjOK_of {k B : Nat} (h : blkSurjK 1408 4 B k = true) :
@@ -84,7 +81,7 @@ theorem blkSurjOK_of {k B : Nat} (h : blkSurjK 1408 4 B k = true) :
   rw [List.all_eq_true]
   intro j hj
   have hj' := List.mem_range.1 hj
-  obtain ⟨p, hp, e⟩ := CFSG.KC.L34Inv.anyN_iff.1 (allN_iff'.1 h j hj')
+  obtain ⟨p, hp, e⟩ := KC.O8.PA.ctAnyN_iff.1 (Orb.allN_iff.1 h j hj')
   rw [Array.any_eq_true]
   have hp' : p < A.size := by rw [hsz]; exact hp
   refine ⟨p, hp', ?_⟩

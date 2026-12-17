@@ -48,14 +48,6 @@ theorem rhoEquiv_mul_cosetRep_comm
   rw [coe_cosetRep]
   exact (mul_inv_eq_iff_eq_mul.1 h1).symm
 
-theorem alphaN_one_63 :
-    alphaN 1 (false, 63, 0) = (false, 63, 0) :=
-  Certificates.certificate16019.1
-
-theorem alphaN_one_60_48 :
-    alphaN 1 (false, 60, 48) = (false, 60, 48) :=
-  Certificates.certificate16019.2
-
 theorem eb_classRep_four :
     classRep 4 = cosetRep 1 * rhoGvis (qP 0 63 0) := by
   rw [classRep, cosetElt, classEnc_four, qOfEnc_eq_qP (s := 0) (A := 63) (D := 0)
@@ -71,7 +63,7 @@ theorem exists_Gmat_conj_classRep_four
       (tauB ^ 2)⁻¹ = rhoEquiv (qP 1 60 60)) :
     ∃ g ∈ Gmat, g * xmat * g⁻¹ = (classRep 4 : SpaceB ≃ₗ[ℚ] SpaceB) := by
   have hc : conjQ (cosetPair 1) (qP 0 63 0) = qP 0 63 0 :=
-    conjQ_cosetPair_fix (y := (false, 63, 0)) alphaN_one_63
+    conjQ_cosetPair_fix (y := (false, 63, 0)) CertificateChecks.Batch16019.alphaN_one_63_0
   have e : (classRep 4 : SpaceB ≃ₗ[ℚ] SpaceB) =
       rhoEquiv (qP 0 63 0) * (cosetRep 1 : SpaceB ≃ₗ[ℚ] SpaceB) := by
     rw [eb_classRep_four, rhoEquiv_mul_cosetRep_comm hc]
@@ -85,7 +77,7 @@ theorem exists_Gmat_conj_cosetElt_one_196668
       rhoEquiv (qP 1 3 48)) :
     ∃ g ∈ Gmat, g * xmat * g⁻¹ = (cosetElt 1 196668 : SpaceB ≃ₗ[ℚ] SpaceB) := by
   have hc : conjQ (cosetPair 1) (qP 0 60 48) = qP 0 60 48 :=
-    conjQ_cosetPair_fix (y := (false, 60, 48)) alphaN_one_60_48
+    conjQ_cosetPair_fix (y := (false, 60, 48)) CertificateChecks.Batch16019.alphaN_one_60_48_1
   have e : (cosetElt 1 196668 : SpaceB ≃ₗ[ℚ] SpaceB) =
       rhoEquiv (qP 0 60 48) * (cosetRep 1 : SpaceB ≃ₗ[ℚ] SpaceB) := by
     rw [cosetElt_one_196668, rhoEquiv_mul_cosetRep_comm hc]

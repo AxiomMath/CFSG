@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalQPlusOneBasic
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarDefs
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -99,7 +100,7 @@ theorem qplus_data [Nontrivial V] (Q : QuadraticForm K V) (hQ : (polarBilin Q).N
     exact congrArg Subtype.val (e.injective (h2.trans (map_one e).symm))
   ·
     have hrestr := hnd (some ⟨M, hM⟩)
-    refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => ?_
+    refine nondegenerate_polarBilin fun v hv => ?_
     refine hrestr.1 v fun w => ?_
     have h1 : polar Q (v : V) (w : V) = 0 := by
       rw [← polar_comp_subtype_eq (Q := Q) (lineSpace M) v w]

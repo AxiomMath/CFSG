@@ -397,3 +397,35 @@ theorem v2Block_natAdd_natAdd (U : Matrix (Fin 2) (Fin 2) (ZMod 2))
   simp
 
 end CFSG.Quasithin.F112R.St84
+
+end
+
+namespace CFSG.Quasithin.F112R.St84.G24M
+
+public theorem v2Block_mul (U1 : Matrix (Fin 2) (Fin 2) (ZMod 2))
+    (X1 : Matrix (Fin 2) (Fin 4) (ZMod 2)) (N1 : Matrix (Fin 4) (Fin 4) (ZMod 2))
+    (U2 : Matrix (Fin 2) (Fin 2) (ZMod 2)) (X2 : Matrix (Fin 2) (Fin 4) (ZMod 2))
+    (N2 : Matrix (Fin 4) (Fin 4) (ZMod 2)) :
+    v2Block U1 X1 N1 * v2Block U2 X2 N2 =
+      v2Block (U1 * U2) (U1 * X2 + X1 * N2) (N1 * N2) := by
+  ext i j
+  refine Fin.addCases (m := 2) (n := 4) (fun a => ?_) (fun c => ?_) i
+  · refine Fin.addCases (m := 2) (n := 4) (fun b => ?_) (fun d => ?_) j
+    · rw [v2Block_castAdd_castAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4),
+        Matrix.mul_apply]
+      simp only [v2Block_castAdd_castAdd, v2Block_castAdd_natAdd, v2Block_natAdd_castAdd,
+        mul_zero, Finset.sum_const_zero, add_zero]
+    · rw [v2Block_castAdd_natAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4),
+        Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply]
+      simp only [v2Block_castAdd_castAdd, v2Block_castAdd_natAdd, v2Block_natAdd_natAdd]
+  · refine Fin.addCases (m := 2) (n := 4) (fun b => ?_) (fun d => ?_) j
+    · rw [v2Block_natAdd_castAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4)]
+      simp only [v2Block_castAdd_castAdd, v2Block_natAdd_castAdd,
+        v2Block_natAdd_natAdd, mul_zero, zero_mul, Finset.sum_const_zero, add_zero]
+    · rw [v2Block_natAdd_natAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4),
+        Matrix.mul_apply]
+      simp only [v2Block_castAdd_natAdd, v2Block_natAdd_castAdd,
+        v2Block_natAdd_natAdd, zero_mul, Finset.sum_const_zero]
+      ring
+
+end CFSG.Quasithin.F112R.St84.G24M

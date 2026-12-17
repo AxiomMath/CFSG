@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CAJ
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -11,35 +12,6 @@ open scoped commutatorElement
 
 variable {Γ M : Type} [Group Γ] [Finite Γ] [Group M] [Finite M] {ρ : Γ →* MulAut M}
   {t : Γ} {J Q P M6 M7 K : Subgroup Γ}
-
-omit [Finite Γ] in
-private lemma mem_sup_of_commute {H L : Subgroup Γ}
-    (hcomm : ∀ a ∈ H, ∀ b ∈ L, a * b = b * a) {x : Γ} :
-    x ∈ H ⊔ L ↔ ∃ a ∈ H, ∃ b ∈ L, a * b = x := by
-  let S : Subgroup Γ :=
-    { carrier := {y | ∃ a ∈ H, ∃ b ∈ L, a * b = y}
-      one_mem' := ⟨1, H.one_mem, 1, L.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-        refine ⟨a * c, H.mul_mem ha hc, b * d, L.mul_mem hb hd, ?_⟩
-        calc a * c * (b * d) = a * (c * b) * d := by group
-          _ = a * (b * c) * d := by rw [hcomm c hc b hb]
-          _ = a * b * (c * d) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, H.inv_mem ha, b⁻¹, L.inv_mem hb, ?_⟩
-        calc a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := by
-              rw [← mul_inv_rev a b, ← mul_inv_rev b a, hcomm a ha b hb]
-          _ = (a * b)⁻¹ := (mul_inv_rev a b).symm }
-  have hS : ∀ y, y ∈ S ↔ ∃ a ∈ H, ∃ b ∈ L, a * b = y := fun _ => Iff.rfl
-  have hEq : H ⊔ L = S := by
-    refine le_antisymm (sup_le ?_ ?_) ?_
-    · intro a ha; exact ⟨a, ha, 1, L.one_mem, mul_one a⟩
-    · intro b hb; exact ⟨1, H.one_mem, b, hb, one_mul b⟩
-    · rintro y ⟨a, ha, b, hb, rfl⟩
-      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
-  rw [hEq]
-  exact hS x
 
 omit [Finite Γ] in
 private lemma conjSub_central {g z : Γ} {H : Subgroup Γ}
@@ -73,9 +45,9 @@ theorem y7c_exists_y7 (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K)
       simp [hx7]
   · have hKt : CFSG.IsComponent (conjSub t K) := y7c_isComponent_conjSub hK t
     have hcommKL : ∀ a ∈ K, ∀ b ∈ conjSub t K, a * b = b * a :=
-      y7c_comm_of_components hK hKt (fun h => hfix h.symm)
+      RankThree.GF2n.Stroth80.comm_of_ne_component hK hKt (fun h => hfix h.symm)
     obtain ⟨a, haK, b, hbL, hab⟩ :=
-      (mem_sup_of_commute (H := K) (L := conjSub t K) hcommKL).mp (hJK hxJ)
+      (mem_sup_of_forall_commute (A := K) (C := conjSub t K) hcommKL).mp (hJK hxJ)
     have hxab : x = a * b := hab.symm
     have hab_comm : a * b = b * a := hcommKL a haK b hbL
     have hpow : (a * b) ^ 7 = a ^ 7 * b ^ 7 :=
@@ -114,7 +86,7 @@ theorem y7c_exists_y7 (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K)
       have hxJcomm : ∀ j ∈ J, x * j = j * x := by
         intro j hj
         obtain ⟨m, hm, n, hn, hmn⟩ :=
-          (mem_sup_of_commute (H := K) (L := conjSub t K) hcommKL).mp (hJK hj)
+          (mem_sup_of_forall_commute (A := K) (C := conjSub t K) hcommKL).mp (hJK hj)
         rw [← hmn]
         calc x * (m * n) = (x * m) * n := by group
           _ = (m * x) * n := by rw [hxK m hm]
@@ -129,10 +101,10 @@ theorem y7c_exists_y7 (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K)
       obtain ⟨l, hlL, hbl⟩ := hbc
       refine ⟨t * b * t⁻¹, ?_, ?_, ?_⟩
       · have hmem : t * b * t⁻¹ ∈ conjSub t (conjSub t K) := y7c_mul_mem_conjSub hbL
-        simpa [y7c_conjSub_conjSub_of_sq c.t_sq K] using hmem
+        simpa [conjSub_self_conjSub_of_sq_one c.t_sq K] using hmem
       · refine ⟨t * l * t⁻¹, ?_, ?_⟩
         · have hmem : t * l * t⁻¹ ∈ conjSub t (conjSub t K) := y7c_mul_mem_conjSub hlL
-          simpa [y7c_conjSub_conjSub_of_sq c.t_sq K] using hmem
+          simpa [conjSub_self_conjSub_of_sq_one c.t_sq K] using hmem
         · intro heq
           apply hbl
           have h := congrArg (fun z => t⁻¹ * z * t) heq
@@ -142,7 +114,7 @@ theorem y7c_exists_y7 (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K)
         rw [hy7]
         have hcentral :=
           conjSub_central (g := t) (z := b ^ 7) (H := conjSub t K) hb7_cent
-        rw [y7c_conjSub_conjSub_of_sq c.t_sq K] at hcentral
+        rw [conjSub_self_conjSub_of_sq_one c.t_sq K] at hcentral
         exact hcentral m hm
     · push Not at hac
       obtain ⟨k, hkK, hak⟩ := hac

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.A5WrTwoInvolutions
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -12,27 +17,10 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 
 open Subgroup CFSG.Open
 
-private theorem coord_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd (1 : ZMod 2) := by
-  rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (Multiplicative.toAdd q) with h | h
-  · left
-    rw [← ofAdd_toAdd q, h]
-    rfl
-  · right
-    rw [← ofAdd_toAdd q, h]
-
-private theorem sigmaC2_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd (1 : ZMod 2) = 1 := by
-  decide
-
-private theorem natCard_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
 private theorem natCard_base : Nat.card (commutator A5WrTwo) = 3600 := by
   rw [← A5WrTwo.range_baseEmb, MonoidHom.range_eq_map,
     Subgroup.card_map_of_injective (K := ⊤) A5WrTwo.baseEmb_injective,
-    Subgroup.card_top, Nat.card_prod, natCard_alt5]
+    Subgroup.card_top, Nat.card_prod, card_alternatingGroup_fin_five]
 
 private abbrev sW : A5WrTwo :=
   ⟨(1 : Multiplicative (ZMod 2) → alternatingGroup (Fin 5)),
@@ -41,21 +29,12 @@ private abbrev sW : A5WrTwo :=
 private theorem sW_sq : sW ^ 2 = 1 := by
   apply RegularWreathProduct.ext
   · funext x
-    simp [sW, pow_two, RegularWreathProduct.mul_def, sigmaC2_mul_self]
-  · simp [sW, pow_two, RegularWreathProduct.mul_def, sigmaC2_mul_self]
+    simp [sW, pow_two, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
+  · simp [sW, pow_two, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
 
 private theorem sW_not_mem_base : sW ∉ commutator A5WrTwo := by
   rw [A5WrTwo.commutator_eq_ker, MonoidHom.mem_ker]
   decide
-
-private theorem natCard_subgroupOf_of_le {G : Type*} [Group G] {H K : Subgroup G}
-    (h : H ≤ K) : Nat.card (H.subgroupOf K) = Nat.card H := by
-  rw [← Subgroup.card_subtype K (H.subgroupOf K), Subgroup.map_subgroupOf_eq_of_le h]
-
-private theorem card_dvd_card_of_le {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card H ∣ Nat.card K := by
-  rw [← natCard_subgroupOf_of_le h]
-  exact Subgroup.card_subgroup_dvd_card (H.subgroupOf K)
 
 private theorem isPGroup_two_of_sq_eq_one {E : Subgroup A5WrTwo}
     (h : ∀ x ∈ E, x ^ 2 = 1) : IsPGroup 2 E := by
@@ -64,22 +43,6 @@ private theorem isPGroup_two_of_sq_eq_one {E : Subgroup A5WrTwo}
   refine ⟨1, ?_⟩
   rw [pow_one, orderOf_dvd_iff_pow_eq_one]
   exact Subtype.ext (by simpa using h (g : A5WrTwo) g.2)
-
-private theorem le_four_of_two_pow_dvd_3600 {n : ℕ} (h : 2 ^ n ∣ 3600) : n ≤ 4 := by
-  by_contra hn
-  have hn5 : 5 ≤ n := by omega
-  have h32 : (32 : ℕ) ∣ 2 ^ n := by
-    have : 2 ^ n = 2 ^ 5 * 2 ^ (n - 5) := by rw [← pow_add]; congr 1; omega
-    rw [this]; exact dvd_mul_right _ _
-  exact (by norm_num : ¬ (32 : ℕ) ∣ 3600) (h32.trans h)
-
-private theorem le_two_of_two_pow_dvd_sixty {m : ℕ} (h : 2 ^ m ∣ 60) : m ≤ 2 := by
-  by_contra hm
-  have hm3 : 3 ≤ m := by omega
-  have h8 : (8 : ℕ) ∣ 2 ^ m := by
-    have : 2 ^ m = 2 ^ 3 * 2 ^ (m - 3) := by rw [← pow_add]; congr 1; omega
-    rw [this]; exact dvd_mul_right _ _
-  exact (by norm_num : ¬ (8 : ℕ) ∣ 60) (h8.trans h)
 
 private def diagHom : alternatingGroup (Fin 5) →*
     alternatingGroup (Fin 5) × alternatingGroup (Fin 5) :=
@@ -95,7 +58,7 @@ private theorem diagHom_injective : Function.Injective diagHom := by
 private theorem natCard_diagSub : Nat.card diagSub = 60 := by
   rw [diagSub, MonoidHom.range_eq_map,
     Subgroup.card_map_of_injective (K := ⊤) diagHom_injective,
-    Subgroup.card_top, natCard_alt5]
+    Subgroup.card_top, card_alternatingGroup_fin_five]
 
 private theorem centralizer_sW_inf_base :
     centralizer ({sW} : Set A5WrTwo) ⊓ commutator A5WrTwo =
@@ -184,10 +147,10 @@ private theorem card_le_eight_of_not_le_base {D : Subgroup A5WrTwo}
   have hrange : f.range = ⊤ := by
     rw [Subgroup.eq_top_iff']
     intro x
-    rcases coord_cases x with rfl | rfl
+    rcases zmodTwo_cases x with rfl | rfl
     · exact f.range.one_mem
     · have hfu' : f ⟨u, huD⟩ = Multiplicative.ofAdd 1 := by
-        rcases coord_cases (f ⟨u, huD⟩) with h | h
+        rcases zmodTwo_cases (f ⟨u, huD⟩) with h | h
         · exact absurd h hfu
         · exact h
       rw [← hfu']
@@ -208,7 +171,7 @@ private theorem card_le_eight_of_not_le_base {D : Subgroup A5WrTwo}
       simpa [f] using hx
   have hcardD : Nat.card D = 2 * Nat.card ↥(D ⊓ commutator A5WrTwo) := by
     have hcard_ker : Nat.card f.ker = Nat.card ↥(D ⊓ commutator A5WrTwo) := by
-      rw [hker_eq, natCard_subgroupOf_of_le (inf_le_left : D ⊓ commutator A5WrTwo ≤ D)]
+      rw [hker_eq, GH74.GLS.TwoThin.card_subgroupOf_eq (inf_le_left : D ⊓ commutator A5WrTwo ≤ D)]
     have h := Subgroup.card_mul_index (H := f.ker)
     rw [hindex, hcard_ker, mul_comm] at h
     exact h.symm
@@ -238,7 +201,7 @@ private theorem card_le_eight_of_not_le_base {D : Subgroup A5WrTwo}
     exact Subgroup.card_map_of_injective (MulAut.conj b).injective
   have hdvd : Nat.card ↥(D ⊓ commutator A5WrTwo) ∣
       Nat.card ↥(centralizer ({u} : Set A5WrTwo) ⊓ commutator A5WrTwo) :=
-    card_dvd_card_of_le hle_Zu
+    Subgroup.card_dvd_of_le hle_Zu
   rw [hcard_conj, natCard_centralizer_sW] at hdvd
   have h2g : IsPGroup 2 ↥(D ⊓ commutator A5WrTwo) :=
     isPGroup_two_of_sq_eq_one fun x hx => hD.2 x (Subgroup.mem_inf.mp hx).1
@@ -260,9 +223,9 @@ theorem L210_card_le_sixteen_of_isElemAbelian {D : Subgroup A5WrTwo} (hD : IsEle
     obtain ⟨n, hn⟩ := h2g.exists_card_eq
     have hdvd : Nat.card D ∣ 3600 := by
       rw [← natCard_base]
-      exact card_dvd_card_of_le hbase
+      exact Subgroup.card_dvd_of_le hbase
     have hnle : n ≤ 4 := by
-      apply le_four_of_two_pow_dvd_3600
+      apply sec12J_two_pow_dvd
       rwa [← hn]
     rw [hn]
     calc 2 ^ n ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) hnle

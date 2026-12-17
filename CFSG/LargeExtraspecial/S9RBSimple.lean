@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.S45QPhi
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.S4SevenCases
 public import CFSG.LargeExtraspecial.S6Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,7 +28,7 @@ theorem nonempty_RmodN_equiv_a6 (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     Nonempty (RmodN S g t ≃* alternatingGroup (Fin 6)) := by
   obtain ⟨e⟩ := S45Q.nonempty_isometryGroup_equiv_perm (beta_isAlt H C ht ht1 hVQ)
     (beta_nondegenerate H C ht ht1 hVQ) hA6.finrank_eq
-  set Sp := LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) with hSp
+  set Sp := LinearMap.isometryGroup (beta H C ht ht1 hVQ) with hSp
   have h1 : RmodN S g t = (commutator Sp).map Sp.subtype := by
     rw [hA6.eq_commutator, ← hSp, Subgroup.map_subtype_commutator]
   have h2 : (commutator Sp).map (e : Sp →* Perm (Fin 6)) = alternatingGroup (Fin 6) := by
@@ -47,10 +50,10 @@ theorem mem_of_index_lt_a6 (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (C : Cons3
   have e' : (resV haQ t).range ≃* alternatingGroup (Fin 6) :=
     (MulEquiv.subgroupCongr (range_resV haQ t)).trans e
   have hsimp : IsSimpleGroup (resV haQ t).range := by
-    have := S45Q.isSimpleGroup_alternatingGroup_six
+    have := isSimpleGroup_alt6
     exact e'.isSimpleGroup
   have hcard : Nat.card (resV haQ t).range = 360 := by
-    rw [Nat.card_congr e'.toEquiv, S45Q.card_alternatingGroup_six]
+    rw [Nat.card_congr e'.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hker : f.ker = (Nbar S g t).subgroupOf (Rbar S g t) := by
     ext y
     rw [MonoidHom.ker_rangeRestrict, MonoidHom.mem_ker, mem_subgroupOf]

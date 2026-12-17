@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1ClsLinBound
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1OutLinCat
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamBCDSp
 public import CFSG.LocalAnalysis.SectionRank.PRankIndex
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -135,7 +136,7 @@ theorem projectiveSL_pRank_ge_four_of_two [Finite K] (hω : ∀ c : K, c ^ 2 + c
 theorem projectiveSL_pRank_ge_four_of_five [Finite K] (h : 3 ∣ Nat.card K - 1) :
     4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (projectiveSL 5 K)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ζ, hζ⟩ := kdY1Out_exists_isPrimitiveRoot_three K h
+  obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_three_of_dvd K h
   have hmu : Nat.card (kdY1Mu3 K) = 3 := hζ.card_rootsOfUnity
   let ψ : (Fin 4 → kdY1Mu3 K) →* projectiveSL 5 K :=
     (proj 5 K).comp ((kdY1Hom K (le_refl 5)).comp (kdY1Coord K))
@@ -190,7 +191,7 @@ theorem projectiveSL_pRank_ge_four_of_five [Finite K] (h : 3 ∣ Nat.card K - 1)
     rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hψ, Subgroup.card_top,
       Nat.card_fun, hmu]
     simp
-  exact le_pRank_of_elemAbelian_card (k := 4) (by norm_num) le_top hE hcard
+  exact HardMathSupport.Malle.OvergroupTransport.le_pRank_of_elemAbelian (k := 4) (by norm_num) le_top hE hcard
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie
 

@@ -36,14 +36,14 @@ theorem CJ_conj_eq_of_mem_normalizer {g σ : G} (hg : g ∈ H z)
       · calc g⁻¹ * a * g * σ = g⁻¹ * (a * (g * σ * g⁻¹)) * g := by group
           _ = g⁻¹ * ((g * σ * g⁻¹) * a) * g := by rw [h1]
           _ = σ * (g⁻¹ * a * g) := by group
-      · have := conj_mem_J ((H z).inv_mem hg) h2
+      · have := conj_mem_J_of_mem_H ((H z).inv_mem hg) h2
         simpa using this
     · rintro ⟨h1, h2⟩
       refine ⟨?_, ?_⟩
       · calc a * (g * σ * g⁻¹) = g * ((g⁻¹ * a * g) * σ) * g⁻¹ := by group
           _ = g * (σ * (g⁻¹ * a * g)) * g⁻¹ := by rw [h1]
           _ = g * σ * g⁻¹ * a := by group
-      · have := conj_mem_J hg h2
+      · have := conj_mem_J_of_mem_H hg h2
         have e : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
         rwa [e] at this
   rw [key, Subgroup.mem_normalizer_iff.mp hn (g⁻¹ * a * g)]
@@ -115,7 +115,7 @@ theorem exists_two_subgroup_H (hA1 : Tim79a.ParrottHypA1 z) :
     rw [hSP, Subgroup.card_map_of_injective Ct.subtype_injective, Sylow.card_eq_multiplicity,
       hCt576]
     have h : (576 : ℕ) = 2 ^ 6 * 9 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 9)]
   set TH : Subgroup ↥(H z) := SP.comap (qHP D) with hTH
@@ -178,7 +178,7 @@ theorem lemma14_core
     rw [e]
     have h1 : ((tHP D : ↥(H z)) : G)⁻¹ * ((((uHP D : ↥(H z)) : G))⁻¹ * u₁) *
         ((tHP D : ↥(H z)) : G) ∈ J z := by
-      have := conj_mem_J ((H z).inv_mem (tHP D).2) hu₁J
+      have := conj_mem_J_of_mem_H ((H z).inv_mem (tHP D).2) hu₁J
       simpa using this
     exact (J z).mul_mem ((J z).mul_mem h1 ht₁J) hc₁J
   intro x hx hx2 g hg
@@ -240,7 +240,7 @@ theorem lemma14_core
   have hTmx : Tm ≤ Subgroup.centralizer ({x'} : Set G) := by
     rintro _ ⟨y, hyT, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hyz : y * z = z * y := commute_z_of_mem_H (hTH hyT)
+    have hyz : y * z = z * y := H_commute_w (hTH hyT)
     change m * y * m⁻¹ * x' = x' * (m * y * m⁻¹)
     rw [← hmz]
     calc m * y * m⁻¹ * (m * z * m⁻¹) = m * (y * z) * m⁻¹ := by group
@@ -306,7 +306,7 @@ theorem lemma14_core
       change y * κ * y⁻¹ ∈ J z at hkJ
       have hκ'H : y * κ' * y⁻¹ ∈ H z := hKyH ⟨κ', hκ'K, rfl⟩
       have h1 : (y * κ' * y⁻¹) * (y * κ * y⁻¹)⁻¹ * (y * κ' * y⁻¹)⁻¹ ∈ J z :=
-        conj_mem_J hκ'H ((J z).inv_mem hkJ)
+        conj_mem_J_of_mem_H hκ'H ((J z).inv_mem hkJ)
       have h2 := (J z).mul_mem hkJ h1
       have e2 : y * κ * y⁻¹ * ((y * κ' * y⁻¹) * (y * κ * y⁻¹)⁻¹ * (y * κ' * y⁻¹)⁻¹) =
           y * (κ * κ' * κ⁻¹ * κ'⁻¹) * y⁻¹ := by group

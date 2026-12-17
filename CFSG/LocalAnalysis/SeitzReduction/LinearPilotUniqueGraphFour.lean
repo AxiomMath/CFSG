@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGraph
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

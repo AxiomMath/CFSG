@@ -1,6 +1,5 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public import CFSG.Monster.B.Co2.PermArr
 public import CFSG.Certificates.SchreierChainOrderGenerators
 public import Batteries.Data.Vector.Lemmas
@@ -41,6 +40,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import Certificates.Kernel.Sporadic.OddCore.Suz2289
+public import Certificates.Certificate2289
 
 public noncomputable section
 
@@ -161,7 +162,7 @@ theorem certChain_baseCount : certChain.baseCount = 6 := by
 
 theorem rep_certArr
     {k : ℕ} (hk : k < 12) : Rep 22880 (certArr k) (permC 22880 (certArr k)) :=
-  (rep_permC (Bool.and_eq_true_iff.1 (arrays_check.1 k hk)).2).1
+  (rep_permC (Bool.and_eq_true_iff.1 (CertificateChecks.KernelSpor.OddCore.arrays.1 k hk)).2).1
 
 theorem rep_suzA0 :
     Rep 22880 (certArr 0) suzA0 := rep_certArr (by norm_num)
@@ -176,9 +177,6 @@ theorem rep_suzS
 theorem certGenArrs_get_zero : certGenArrs[0]! = certArr 0 := by simp [certGenArrs]
 
 theorem certGenArrs_get_one : certGenArrs[1]! = certArr 1 := by simp [certGenArrs]
-
-theorem certStrongArrs_get {j : ℕ} (hj : j < 10) : certStrongArrs[j]! = certArr (j + 2) := by
-  interval_cases j <;> simp [certStrongArrs]
 
 theorem certChain_original_get (i : Fin certChain.originalCount) :
     certChain.original.get i = permC 22880 certGenArrs[(i : ℕ)]! :=
@@ -200,7 +198,7 @@ theorem certChain_strong_get (j : Fin certChain.strongCount) :
     certChain.strong.get j = suzS j := by
   have hj : (j : ℕ) < 10 := j.2
   rw [show certChain.strong.get j = permC 22880 certStrongArrs[(j : ℕ)]! from
-    rawOfArrays_strong_get j, certStrongArrs_get hj]
+    rawOfArrays_strong_get j, CertificateChecks.KernelSpor.OddCore.strong_get hj]
   rfl
 
 theorem certChain_base_toList : certChain.base.toList = [0, 1, 2, 3, 4, 5] :=
@@ -245,17 +243,17 @@ theorem certChain_originalSubgroup : certChain.originalSubgroup = suzP := by
   Subgroup.closure (insert suzV (suzM : Set (Equiv.Perm (Fin 1782))))
 
 theorem rep_b0 : Rep 1782 b0Arr suzB0 :=
-  (rep_permC (Bool.and_eq_true_iff.1 arrays_check.2.2.2.2.2.2.2.2.1).2).1
+  (rep_permC (Bool.and_eq_true_iff.1 CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.1).2).1
 
 theorem rep_b1 : Rep 1782 b1Arr suzB1 :=
-  (rep_permC (Bool.and_eq_true_iff.1 arrays_check.2.2.2.2.2.2.2.2.2.1).2).1
+  (rep_permC (Bool.and_eq_true_iff.1 CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.2.1).2).1
 
 theorem rep_v : Rep 1782 vArr suzV :=
-  (rep_permC (Bool.and_eq_true_iff.1 arrays_check.2.2.2.2.2.2.2.2.2.2.1).2).1
+  (rep_permC (Bool.and_eq_true_iff.1 CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.2.2.1).2).1
 
 theorem rep_smallArr
     {k : ℕ} (hk : k < 14) : Rep 1782 (smallArr k) (permC 1782 (smallArr k)) :=
-  (rep_permC (Bool.and_eq_true_iff.1 (arrays_check.2.1 k hk)).2).1
+  (rep_permC (Bool.and_eq_true_iff.1 (CertificateChecks.KernelSpor.OddCore.arrays.2.1 k hk)).2).1
 
 @[expose] def smallBase : List (Fin 1782) := smallBaseNat.map (pt 1782)
 
@@ -307,7 +305,7 @@ theorem smallChain_original_eq (i : Fin smallChain.originalCount) :
     smallChain.original.get i = ![suzB0, suzB1] (Fin.cast smallChain_originalCount i) := by
   rw [smallChain_original_get]
   have hi : (i : ℕ) < 2 := i.2
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h0, h1⟩ := arrays_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h0, h1⟩ := CertificateChecks.KernelSpor.OddCore.arrays
   interval_cases h : (i : ℕ)
   · rw [show Fin.cast smallChain_originalCount i = 0 from Fin.ext h, smallGenArrs_get_zero, h0,
       Matrix.cons_val_zero]

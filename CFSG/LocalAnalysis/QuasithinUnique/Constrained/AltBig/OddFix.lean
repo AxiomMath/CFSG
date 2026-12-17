@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Overgroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverSmall
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -99,29 +100,11 @@ theorem stab_alt_equiv (ω : α) :
      right_inv := ao10_right
      map_mul' := ao10_mul }⟩
 
-private theorem ao10_card {m : ℕ} (ω : Fin m) :
-    Fintype.card {x : Fin m // x ≠ ω} = m - 1 := by
-  have h1 : Fintype.card {x : Fin m // x ≠ ω} =
-      Fintype.card (Fin m) - Fintype.card {x : Fin m // x = ω} :=
-    Fintype.card_subtype_compl (fun x : Fin m => x = ω)
-  rw [Fintype.card_subtype_eq ω, Fintype.card_fin] at h1
-  exact h1
-
 theorem stab_alt_equiv_fin {m : ℕ} (ω : Fin m) :
     Nonempty (↥(MulAction.stabilizer (↥(alternatingGroup (Fin m))) ω) ≃*
       alternatingGroup (Fin (m - 1))) := by
   obtain ⟨φ⟩ := stab_alt_equiv ω
-  exact ⟨φ.trans (Equiv.altCongrHom (Fintype.equivFinOfCardEq (ao10_card ω)))⟩
-
-theorem isSylowTwoOf_of_top {G : Type} [Group G] [Finite G] {T L : Subgroup G}
-    (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤) (hTL : T ≤ L) :
-    CFSG.QuasithinUnique.IsSylowTwoOf T L := by
-  obtain ⟨-, hp, hodd⟩ := hT
-  have h1 : (T.subgroupOf ⊤).index = T.index := Subgroup.relIndex_top_right T
-  have h2 : T.relIndex L * L.index = T.index := Subgroup.relIndex_mul_index hTL
-  refine ⟨hTL, hp, fun h => hodd ?_⟩
-  rw [h1, ← h2]
-  exact Dvd.dvd.mul_right h L.index
+  exact ⟨φ.trans (Equiv.altCongrHom (Fintype.equivFinOfCardEq (frameSN_fintypeCard_ne ω)))⟩
 
 private theorem ao11_even {Γ : Type} [Group Γ] [Finite Γ] {k : ℕ} (hk : 10 ≤ k) (hkev : Even k)
     (L T X K : Subgroup Γ) (eL : ↥L ≃* alternatingGroup (Fin k))

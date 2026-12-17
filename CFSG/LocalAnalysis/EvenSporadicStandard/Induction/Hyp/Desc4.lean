@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Desc3
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -73,7 +77,7 @@ theorem isK_of_lt_step (c : DescCtx H N IsK S Up Lo R) {B A : Subgroup H} (hBK :
           refine Or.inr ⟨by omega, ?_⟩
           obtain ⟨ρ, hρ, hρk⟩ := chain_cover_of_eq hch (i - 1) (by omega) h1
           have hσρ : Function.Surjective (σ.comp ρ) := hσ.comp hρ
-          exact isK_quot_of_cover c.hKiso c.rc.K_quot c.rc.K_iso π hπ hK (σ.comp ρ) hσρ hY
+          exact Fi.Eng.isK_quot_of_cover c.hKiso c.rc.K_quot c.rc.K_iso π hπ hK (σ.comp ρ) hσρ hY
         · exfalso
           have h1 := chain_link5b_lt hch hi him h5b
           have h2 := hmono (i - 1) (by omega)
@@ -110,7 +114,7 @@ theorem isK_of_reach (c : DescCtx H N IsK S Up Lo R) {L₀ : Subgroup H} (hL₀ 
       have hBK : KLike IsK B :=
         ⟨Y, inferInstance, σ.comp π, hσ.comp hπ, cover_comp π σ hk hσk, hY⟩
       have hBisK := isK_of_lt_step c hBK hRB.1 hBA (by omega) hA
-      exact isK_quot_of_cover c.hKiso c.rc.K_quot c.rc.K_iso π hπ hBisK σ hσ hY
+      exact Fi.Eng.isK_quot_of_cover c.hKiso c.rc.K_quot c.rc.K_iso π hπ hBisK σ hσ hY
 
 theorem desc_of_reach (c : DescCtx H N IsK S Up Lo R) {L₀ : Subgroup H} (hL₀ : InL L₀)
     (hL₀t : ∃ s ∈ S, OddCover s L₀) {K₁ L₁ : Subgroup H} (hK₁L : InL K₁) (hK₁ : KLike IsK K₁)
@@ -139,7 +143,7 @@ theorem known_of_maximal {Y : Type} [Group Y] [Finite Y] (thm22 : Sol78Thm22At Y
   have hPq : CFSG.IsQuasisimple ↥P := hmax.1.isQuasisimple
   have hstd : StdBare P :=
     stdBare_of_maximal thm22 hkp hFS hidx hmax (rc.rank _ hPq hR fun _ => hns)
-  exact rc.closure Y hUY N' hFS hidx hkp P (solStd_of_inL_of_stdBare hmax.1 hstd) hPq hR hns hlow
+  exact rc.closure Y hUY N' hFS hidx hkp P (InL.solStd hmax.1 hstd) hPq hR hns hlow
     hev hscope
 
 theorem klike_hlow (rc : ReachFacts IsK S Up Lo R) {P : Subgroup H} (hPq : CFSG.IsQuasisimple ↥P)

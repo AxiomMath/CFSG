@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.TwE6Group
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.TwF4Data
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcCentLocal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -281,13 +283,13 @@ theorem twBd_of_QF4 {x : WeylGroup Tag.F4} (hx : x ∈ QF4) (hx1 : x ≠ 1) :
   · exact absurd (by simp) hx1
   · simpa using twBd_b K σ hq hσ hK h3
   · have := (twBd_b K σ hq hσ hK h3).inv
-    rwa [inv_eq_sq_of_cube wb_cube, ← one_mul (wb ^ 2), ← pow_zero wa] at this
+    rwa [inv_eq_sq wb_cube, ← one_mul (wb ^ 2), ← pow_zero wa] at this
   · simpa using twBd_a K σ hq hσ hK h3
   · simpa using twBd_ab K σ hq hσ hK h3
   · have := twBd_ab2 K σ hq hσ hK h3
     simpa [pow_two, mul_assoc] using this
   · have := (twBd_a K σ hq hσ hK h3).inv
-    rwa [inv_eq_sq_of_cube wa_cube, ← mul_one (wa ^ 2), ← pow_zero wb] at this
+    rwa [inv_eq_sq wa_cube, ← mul_one (wa ^ 2), ← pow_zero wb] at this
   · have := (twBd_ab2 K σ hq hσ hK h3).inv
     rwa [inv_wa_wb_wb] at this
   · have := (twBd_ab K σ hq hσ hK h3).inv
@@ -329,7 +331,7 @@ theorem eightyOne_dvd_centralizer_G (s : ↥(N1 K σ)) (hs : s ∈ torusT K σ h
       exact mul_left_cancel (h'.trans (mul_one w).symm)
     have hQ := twBd_of_QF4 K σ hq hσ hK h3 hw hne (g * s * g⁻¹)
       (mul_mem (mul_mem hgG hs) (inv_mem hgG)) hconj (by rw [conj_pow, hs3]; simp)
-    rwa [card_centralizer_conj] at hQ
+    rwa [natCard_centralizer_conj] at hQ
 
 end Final
 

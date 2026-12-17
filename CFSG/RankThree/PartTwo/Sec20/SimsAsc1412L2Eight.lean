@@ -12,6 +12,8 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 public import CFSG.RankThree.PartTwo.Sec20.Alt20
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Orthogonality
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,30 +23,6 @@ open Subgroup CFSG.PSL2Table
 open scoped MatrixGroups
 
 variable {X : Type} [Group X] [Finite X] {L S : Subgroup X}
-
-omit [Finite X] in
-private theorem relIndex_centralizer_conj_eight {I : Subgroup X} (hI : I.Normal) (g x : X) :
-    (centralizer ({g * x * g⁻¹} : Set X)).relIndex I =
-      (centralizer ({x} : Set X)).relIndex I := by
-  have hcomap : (centralizer ({g * x * g⁻¹} : Set X)).comap
-      (MulAut.conj g).toMonoidHom = centralizer ({x} : Set X) := by
-    ext y
-    simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hy
-      have h1 : g * (x * y) * g⁻¹ = g * (y * x) * g⁻¹ := by
-        calc g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-          _ = g * y * g⁻¹ * (g * x * g⁻¹) := hy.symm
-          _ = g * (y * x) * g⁻¹ := by group
-      exact (mul_left_cancel (mul_right_cancel h1)).symm
-    · intro hy
-      calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
-        _ = g * (x * y) * g⁻¹ := by rw [hy]
-        _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-  rw [← hcomap, Subgroup.relIndex_comap]
-  congr 1
-  exact (Subgroup.normal_iff_map_conj_eq.mp hI g).symm
 
 theorem noSmallEight1412_of_dvd_orderOf (h : Hyp1411 X L S)
     (hsimp : IsSimpleGroup ↥(L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X))))
@@ -89,28 +67,6 @@ theorem noSmallEight1412_of_dvd_orderOf (h : Hyp1411 X L S)
     omega
   exact h6 e he1 he6 hediv
 
-private theorem eq_of_orderOf_eq_two_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  by_contra hab
-  have hle := IsCyclic.card_pow_eq_one_le (α := G) (n := 2) (by norm_num)
-  have ha1 : a ≠ 1 := by rintro rfl; rw [orderOf_one] at ha; norm_num at ha
-  have hb1 : b ≠ 1 := by rintro rfl; rw [orderOf_one] at hb; norm_num at hb
-  have hsub : ({1, a, b} : Finset G) ⊆ Finset.univ.filter (fun x : G => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with rfl | rfl | rfl
-    · exact one_pow 2
-    · rw [← ha]; exact pow_orderOf_eq_one x
-    · rw [← hb]; exact pow_orderOf_eq_one x
-  have h3 : ({1, a, b} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [ha1.symm, hb1.symm]),
-      Finset.card_pair hab]
-  have := Finset.card_le_card hsub
-  omega
-
 theorem exists_orderOf_mul_conj_eq_of_orderOf_eq_two {F : Type} [Field F] [Fintype F]
     [DecidableEq F] (hF : ringChar F ≠ 2) (hq : 5 ≤ Fintype.card F) (h1 : IsSquare (-1 : F))
     {z : PSL(2, F)} (hz : orderOf z = 2) :
@@ -132,7 +88,7 @@ theorem exists_orderOf_mul_conj_eq_of_orderOf_eq_two {F : Type} [Field F] [Finty
     exact hw2
   have := splitTorus_isCyclic (F := F)
   have hab : (⟨a, haT⟩ : splitTorus F) = ⟨b, hbT⟩ :=
-    eq_of_orderOf_eq_two_of_isCyclic (by rw [Subgroup.orderOf_mk]; exact hao)
+    eq_of_orderOf_two_of_isCyclic (by rw [Subgroup.orderOf_mk]; exact hao)
       (by rw [Subgroup.orderOf_mk]; exact hbo)
   have hab' : a = b := congrArg Subtype.val hab
   have hzw : IsConj w z := hwb.trans (by rw [← hab']; exact hza.symm)

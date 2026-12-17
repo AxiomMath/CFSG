@@ -109,11 +109,11 @@ section Basic
 variable (hc : Ctx4Q t L S x₁ x₂ lam rho tau)
 include hc
 
-private theorem lam_mem_L : lam ∈ L := by
+public theorem lam_mem_L : lam ∈ L := by
   have h : lam ∈ S ⊓ L := by rw [hc.inf_eq]; exact subset_closure (by simp)
   exact h.2
 
-private theorem fourGrp_le_L : fourGrp x₁ x₂ ≤ L := by
+public theorem fourGrp_le_L : fourGrp x₁ x₂ ≤ L := by
   have hV : fourGrp x₁ x₂ ≤ wreathGrp x₁ x₂ lam := by
     rw [fourGrp, wreathGrp, closure_le]
     rintro _ (rfl | rfl)

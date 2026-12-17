@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,33 +16,17 @@ namespace B5a
 
 variable (h : Hyp52 H)
 
-theorem isPGroup_S : IsPGroup 2 h.S := by
-  obtain ⟨R, hR⟩ := h.S_sylow
-  have h1 : IsPGroup 2 (h.S.subgroupOf (centralizer ({h.a} : Set H) ⊓
-      normalizer (h.J : Set H))) := hR ▸ R.isPGroup
-  have h2 := h1.map (centralizer ({h.a} : Set H) ⊓ normalizer (h.J : Set H)).subtype
-  rwa [map_subgroupOf_eq_of_le h.S_le] at h2
-
 theorem isPGroup_B : IsPGroup 2 h.B :=
-  (isPGroup_S h).to_le (h.B_le.trans inf_le_left)
-
-theorem B_le_T : h.B ≤ h.T :=
-  le_inf (le_inf (h.B_le.trans inf_le_left) le_normalizer) h.B_le
+  (Hyp52.isPGroup_S_aux h).to_le (h.B_le.trans inf_le_left)
 
 instance normal_B_subgroupOf_T : (h.B.subgroupOf h.T).Normal :=
-  (normal_subgroupOf_iff_le_normalizer (B_le_T h)).mpr (inf_le_left.trans inf_le_right)
+  (normal_subgroupOf_iff_le_normalizer (Hyp52.B_le_T' h)).mpr (inf_le_left.trans inf_le_right)
 
 end B5a
 
 namespace Hyp52
 
 variable (h : Hyp52 H)
-
-omit [Finite H] in
-private theorem card_subgroupOf_eq (A C : Subgroup H) :
-    Nat.card (A.subgroupOf C) = Nat.card ↥(A ⊓ C) := by
-  rw [← inf_subgroupOf_right]
-  exact Nat.card_congr (subgroupOfEquivOfLe inf_le_right).toEquiv
 
 theorem sylow_kernel : h.B ≤ coreActionKernel h.V ∧
     ∃ R : Sylow 2 ↥(coreActionKernel h.V),
@@ -54,10 +39,10 @@ theorem sylow_kernel : h.B ≤ coreActionKernel h.V ∧
   refine ⟨hBC, ?_⟩
   obtain ⟨n, hn⟩ := (B5a.isPGroup_B h).exists_card_eq
   have hcardB : Nat.card (h.B.subgroupOf C) = 2 ^ n := by
-    rw [card_subgroupOf_eq, inf_of_le_left hBC, hn]
+    rw [natCard_subgroupOf_eq_inf, inf_of_le_left hBC, hn]
   obtain ⟨R₀, hR₀⟩ := h.B_sylow_kernel
   have hR₀card : Nat.card R₀ = 2 ^ n := by
-    rw [show Nat.card R₀ = Nat.card (R₀ : Subgroup D) from rfl, hR₀, card_subgroupOf_eq,
+    rw [show Nat.card R₀ = Nat.card (R₀ : Subgroup D) from rfl, hR₀, natCard_subgroupOf_eq_inf,
       inf_of_le_left hBD, hn]
   have hDfac : (Nat.card D).factorization 2 = n := by
     have h1 := R₀.card_eq_multiplicity
@@ -70,7 +55,7 @@ theorem sylow_kernel : h.B ≤ coreActionKernel h.V ∧
   have hnC : ¬ 2 ^ (n + 1) ∣ Nat.card C := by
     intro hdvd
     have h1 := Sylow.prime_pow_dvd_card_normalizer hdvd hcardB
-    rw [← subgroupOf_normalizer_eq hBC, card_subgroupOf_eq] at h1
+    rw [← subgroupOf_normalizer_eq hBC, natCard_subgroupOf_eq_inf] at h1
     exact hnD h1
   have hC0 : Nat.card C ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card C).factorization 2 = n := by
@@ -100,7 +85,7 @@ theorem conj_x_mem {b : H} (hb : b ∈ h.B) :
       conj_mem_coreActionKernel hxJ hyC⟩, mem_inf.mpr ⟨mul_mem (mul_mem hxS hyS) (inv_mem hxS), ?_⟩⟩
     have h1 := conj_mem_coreActionKernel (inv_mem hxJ) hyC
     rwa [inv_inv] at h1
-  have hbQ : b ∈ h.toHyp52.Q := (B_le_T h.toHyp52 hb).1
+  have hbQ : b ∈ h.toHyp52.Q := (Hyp52.B_le_T' h.toHyp52 hb).1
   have hQ : h.x⁻¹ * b * h.x ∈ h.toHyp52.Q ∧ h.x * b * h.x⁻¹ ∈ h.toHyp52.Q := by
     rcases h.x_cond with hx | ⟨hPQ, -⟩
     · have hxN := (mem_inf.mp hx).2
@@ -112,7 +97,7 @@ theorem conj_x_mem {b : H} (hb : b ∈ h.B) :
 
 theorem conjugate_B_x_le_T : conjugate h.B h.x ≤ h.toHyp52.T := by
   intro y hy
-  rw [mem_conjugate_iff] at hy
+  rw [SolAltLit.mem_conjugate_iff_conj] at hy
   have h1 := (conj_x_mem h hy).1
   rwa [show h.x⁻¹ * (h.x * y * h.x⁻¹) * h.x = y by group] at h1
 
@@ -136,7 +121,7 @@ theorem prod_conj :
       (mem_inf.mp (B5a.conj_x_mem h hb).2).2
     rw [mem_normalizer_iff]
     intro y
-    rw [mem_conjugate_iff, mem_conjugate_iff,
+    rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
       show h.x * (b * y * b⁻¹) * h.x⁻¹ =
         (h.x * b * h.x⁻¹) * (h.x * y * h.x⁻¹) * (h.x * b * h.x⁻¹)⁻¹ by group]
     exact mem_normalizer_iff.mp hxb _
@@ -191,7 +176,7 @@ theorem embeds_T_quot :
     have h1 : ((g b : h.toHyp52.T) : H) = h.x⁻¹ * b * h.x⁻¹⁻¹ := rfl
     rwa [h1, inv_inv] at hb
   have h2 : h.x⁻¹ * b * h.x ∈ h.B ⊓ conjugate h.B h.x :=
-    mem_inf.mpr ⟨hb', conj_mem_conjugate b.2 h.x⟩
+    mem_inf.mpr ⟨hb', LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc b.2 h.x⟩
   rw [h.inf_conjugate_x, mem_bot] at h2
   apply Subtype.ext
   show (b : H) = 1

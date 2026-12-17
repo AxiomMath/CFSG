@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AMLY4A
 public import CFSG.ClassicalInvolution.Q3.Q3AM289Lay
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -15,7 +17,7 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77.Thompson CFSG.ClassicalInvolution.Asc77.AscP1Nine3
   CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen CFSG.ClassicalInvolution.Q3.Q3NL
 open CFSG.ClassicalInvolution.Q3.Q3AM (nbrLayer exactCore3_le_nbrLayer nbrLayer_le_centralizer
-  conj_mem_nbrLayer conj_mem_oddCoreOf_of_mem_self)
+  conj_mem_nbrLayer)
 open scoped commutatorElement
 
 section Frame
@@ -32,8 +34,8 @@ theorem eq_or_eq_of_mem_RSet_of_le (hs : Std8 Ω K J S R T W z t)
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   by_contra hcon
   push Not at hcon
   obtain ⟨M, hM, hPM⟩ := exists_isSylow2In_of_mem_RSet hP
@@ -98,8 +100,8 @@ theorem conj_zt_of_mem_sylow (hs : Std8 Ω K J S R T W z t)
   have hzt : z * t = t * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hs.hz hs.hJ hs.ht
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hTΩ
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   rcases fix_or_swap hs hY hsS with ⟨hR', hT'⟩ | ⟨hR', hT'⟩
   · have hK' : conjSub s K = K := Q3CL.T8.conjSub_eq_of_conjSub_eq hΩ hK hRΩ hRK hR'
     have hJ' : conjSub s J = J := Q3CL.T8.conjSub_eq_of_conjSub_eq hΩ hJΩ hTΩ hTJ hT'
@@ -134,7 +136,7 @@ theorem mul_inv_mem_oddCoreOf_nbr (hs : Std8 Ω K J S R T W z t)
     rw [sup_comm, ← hY]
     exact hxY
   obtain ⟨o, ho, j, hj, rfl⟩ :=
-    Disconnected.AschTight.Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hN hxX'
+    Quasithin.SBd8.mem_sup_of_le_normalizer hN hxX'
   have hjt : j * t * j⁻¹ = t := hs.ht.conj_eq (conjSub_eq_self_of_mem hj.1)
   have htn := hN htc
   have h1 : t * o⁻¹ * t⁻¹ ∈ oddCoreOf (nbrLayer Ω K z) :=
@@ -152,7 +154,7 @@ theorem conj_zt_mul_inv_mem_oddCoreOf (hs : Std8 Ω K J S R T W z t)
     y * (z * t) * y⁻¹ * (z * t)⁻¹ ∈ oddCoreOf (nbrLayer Ω K z) := by
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   have hK : K ∈ Ω := hs.stand.mem
-  have hyK : conjSub y K = K := centralizer_conjSub_eq hs hK hs.hz y hy
+  have hyK : conjSub y K = K := Q3AM.layerCentralizer_conjSub_eq hs hK hs.hz y hy
   have hJy : conjSub y J ∈ omegaNbr Ω K := hyK ▸ omegaNbr_conj hΩ.conjInvariant hs.hJ y
   have h1 := mul_inv_mem_oddCoreOf_nbr hs hY hJy (hs.ht.conj y)
   have hyz : y * z * y⁻¹ = z := by
@@ -178,7 +180,7 @@ theorem thin_conj (hΩ : HypOmegaMod Ω) {K J : Subgroup G} {z : G}
         oddCoreOf (nbrLayer Ω (conjSub n K) (n * z * n⁻¹)) := by
   rw [Q3AM.nbrLayer_conj hΩ.conjInvariant n K z, exactCore3_conjSub n z J, oddCoreOf_conjSub_eq]
   conv_lhs => rw [hY]
-  exact Asc77.conjSub_sup n _ _
+  exact AschTight.Sec7.conjSub_sup_eq n _ _
 
 theorem thin_swap (hs : Std8 Ω K J S R T W z t)
     (hY : nbrLayer Ω K z = exactCore3 z J ⊔ oddCoreOf (nbrLayer Ω K z)) :
@@ -206,7 +208,7 @@ theorem thin_swap (hs : Std8 Ω K J S R T W z t)
   calc nbrLayer Ω J t = conjSub y (nbrLayer Ω J t) := hYn.symm
     _ = conjSub y (exactCore3 t (conjSub g J) ⊔ oddCoreOf (nbrLayer Ω J t)) := by rw [← h1]
     _ = exactCore3 t K ⊔ oddCoreOf (nbrLayer Ω J t) := by
-      rw [Asc77.conjSub_sup, hOn, hcore]
+      rw [AschTight.Sec7.conjSub_sup_eq, hOn, hcore]
 
 theorem not_mem_omegaNbr_of_four_le (hs : Std8 Ω K J S R T W z t)
     (hY : nbrLayer Ω K z = exactCore3 z J ⊔ oddCoreOf (nbrLayer Ω K z)) {M : Subgroup G}

@@ -100,16 +100,6 @@ theorem upaired_pow_card_sub_one (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) {m : ℕ} 
       Units.val_one]
   rw [← map_pow, hDk, map_one]
 
-include h in
-theorem two_ne_zero_of_unitary (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have := h.charP
-  intro e
-  have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-  rw [CharP.cast_eq_zero_iff K p] at e'
-  have := Nat.le_of_dvd (by norm_num) e'
-  have := h.prime.two_le
-  exact hp2 (by omega)
-
 theorem innerSplit_pow_eq_one (hp2 : p ≠ 2) (hn : 3 ≤ n)
     (hinj : Function.Injective (MulAut.conj : StatedProj (StatedSU n (p ^ f) K) →*
       MulAut (StatedProj (StatedSU n (p ^ f) K))))
@@ -126,7 +116,7 @@ theorem innerSplit_pow_eq_one (hp2 : p ≠ 2) (hn : 3 ≤ n)
   have := h.finite
   have : Fact p.Prime := ⟨h.prime⟩
   have := h.charP
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_unitary h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set M := ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hM
   have hU : (M.map h.bar)ᵀ * M = 1 := (mem_uU h).1 A.2
   have hNi : h.bar l⁻¹ * l⁻¹ = 1 := by
@@ -196,7 +186,7 @@ theorem innerPaired_pow_eq_one (hp2 : p ≠ 2) (hn : 3 ≤ n)
   have := h.finite
   have : Fact p.Prime := ⟨h.prime⟩
   have := h.charP
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_unitary h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set M := ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hM
   have hU : (M.map h.bar)ᵀ * M = 1 := (mem_uU h).1 A.2
   have hNi : h.bar l⁻¹ * l⁻¹ = -1 := by

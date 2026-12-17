@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithD39TwoBender
 public import CFSG.Quasithin.Background.SmithD39TwoSz
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,20 +13,13 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.SmithD39Two CFSG.LieType.BorelTits
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-theorem mp_le_of_d3Std {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
-    (hD : D3Std M Mp T L V) : Mp ≤ M := by
-  rw [hD.hyp.Mp_eq]
-  exact conjClosure_le fun s hs l hl =>
-    M.mul_mem (M.mul_mem (hD.hyp.sylow.1 hs) (le_of_mem_cComp hD.hyp.comp hl))
-      (M.inv_mem (hD.hyp.sylow.1 hs))
-
 theorem mp_perfect_of_d3Std {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
     (hD : D3Std M Mp T L V) : ⁅Mp, Mp⁆ = Mp := by
   have hL : ⁅L, L⁆ = L := by
     have : Group.IsPerfect ↥L := hD.hyp.quasi.1
     exact Subgroup.commutator_eq_self
   rw [hD.hyp.Mp_eq]
-  exact perfect_conjClosure hL
+  exact A3.conjClosure_perfect hL
 
 theorem commV_mp_eq_top {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
     (hD : D3Std M Mp T L V) : commV Mp = ⊤ := by
@@ -39,7 +33,7 @@ theorem pCoreOf_two_cent_eq_bot {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W
     pCoreOf 2 (M ⊓ Subgroup.centralizer (Mp : Set (MulAut W))) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := pCoreOf_le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (le_normalizer_inf_centralizer hD.hyp.Mp_normal)
+    (normalizer_inf_centralizer hD.hyp.Mp_normal)
   rw [hD.hyp.pCoreOf_eq_bot] at h
   exact le_bot_iff.1 h
 
@@ -102,7 +96,7 @@ theorem inf_cent_eq_bot (h38 : D38Top) (hA23 : A23SQTKListFact)
       rw [Subgroup.mem_centralizer_iff]
       intro b hb
       have hgM := pCoreOf_le_pCoreOf_of_le_normalizer p (inf_le_left : C ≤ M)
-        (le_normalizer_inf_centralizer hNM) hg
+        (normalizer_inf_centralizer hNM) hg
       exact (Subgroup.mem_centralizer_iff.1 (h1 hgM)) b hb.1
   ·
     have h3K : ¬ 3 ∣ Nat.card ↥K :=
@@ -110,7 +104,7 @@ theorem inf_cent_eq_bot (h38 : D38Top) (hA23 : A23SQTKListFact)
     have hSz := suzukiModel_of_le_of_not_dvd hA23 hSzF hMq (hKC.trans inf_le_left) hKq h3K
     apply hKB
     exact (inf_le_left : B ≤ A).trans (sz_comp_le_centralizer h38 hD.hyp.exp hMq hNM
-      (mp_le_of_d3Std hD) (mp_perfect_of_d3Std hD) (commV_mp_eq_top hD) hr hr2 hA hK hKq
+      (RonanD35.d3Std_Mp_le hD) (mp_perfect_of_d3Std hD) (commV_mp_eq_top hD) hr hr2 hA hK hKq
       (hKC.trans inf_le_right) hSz)
 
 end CFSG.Quasithin.SmithD321

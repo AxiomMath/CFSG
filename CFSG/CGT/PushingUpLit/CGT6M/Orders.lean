@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,7 +18,7 @@ theorem card_mulAut_dvd_cardGL8 {W : Type} [CommGroup W] [Finite W] (hW : ∀ w 
     by_contra h
     have : 2 ^ 9 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm a b) (fun a => hW a) hn
   have hGL : Nat.card (MulAut W) = Nat.card (Matrix.GeneralLinearGroup (Fin n) (ZMod 2)) :=
     Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toEquiv

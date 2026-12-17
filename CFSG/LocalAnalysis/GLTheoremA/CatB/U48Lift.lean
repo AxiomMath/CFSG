@@ -25,7 +25,7 @@ theorem exists_cent_lift_outer {L : Subgroup G} {b : G}
   have hNnorm : H ≤ Subgroup.normalizer (N : Set G) := by
     refine sup_le (le_normalizer_glaPPrimeCoreOf 3 L) ?_
     rw [Subgroup.zpowers_le]
-    exact normalizer_le_normalizer_primeCoreOf 3 L hb
+    exact normalizer_le_normalizer_glaPPrimeCoreOf 3 L hb
   have hNormal : (N.subgroupOf H).Normal := by
     refine ⟨fun n hn g => ?_⟩
     have h1 := (Subgroup.mem_normalizer_iff.1 (hNnorm g.2) (n : G)).1 hn
@@ -42,7 +42,7 @@ theorem exists_cent_lift_outer {L : Subgroup G} {b : G}
     show (QuotientGroup.mk (xH * z) : ↥H ⧸ N.subgroupOf H) = QuotientGroup.mk (z * xH)
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
     have h1 := (QuotientGroup.eq (s := GLAPPrimeCore 3 ↥L)).1 hx
-    have h2 := (mem_primeCoreOf_iff _).2 h1
+    have h2 := (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff _).2 h1
     convert h2 using 1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, conjL_apply, mul_inv_rev, inv_inv]
     have hzb : (z : G) = b := rfl
@@ -61,7 +61,7 @@ theorem exists_cent_lift_outer {L : Subgroup G} {b : G}
   refine ⟨⟨h', h5⟩, ?_, ?_⟩
   · have := congrArg Subtype.val hh'z
     simpa using this
-  · rw [QuotientGroup.eq, ← mem_primeCoreOf_iff]
+  · rw [QuotientGroup.eq, ← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff]
     have : (((⟨h', h5⟩⁻¹ * x : ↥L)) : G) = ((x : G)⁻¹ * h')⁻¹ := by simp
     rw [this]
     exact N.inv_mem h4

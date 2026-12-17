@@ -10,10 +10,6 @@ namespace CFSG.RankThree.GF2n.Smith81.S81V
 open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.RankThree.GF2n.Smith81.U6Cube
   CFSG.RankThree.GF2n.Smith81.A5Cube Module Matrix
 
-private theorem pl1_swapM_apply {F : Type} [Field F] (p q : Fin 3 ⊕ Fin 3) :
-    swapM F p q = if q = Equiv.swap (Sum.inl (0 : Fin 3)) (Sum.inr (0 : Fin 3)) p then 1 else 0 := by
-  simp only [swapM, Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_apply, Pi.single_apply]
-
 private theorem pl1_alt3_columns {R : Type*} [CommRing R] {V W : Type*} [AddCommGroup V] [Module R V]
     [AddCommGroup W] [Module R W] (ω : V [⋀^Fin 3]→ₗ[R] W) (a : Fin 3 → V)
     (A : Matrix (Fin 3) (Fin 3) R) :
@@ -55,13 +51,13 @@ private theorem pl1_sU_smul_fam (p : Fin 3 ⊕ Fin 3) :
       fam e3uT0Vec b (Equiv.swap (Sum.inl (0 : Fin 3)) (Sum.inr (0 : Fin 3)) p) := by
   rw [smul_fam hσ hf, gm_sU hσ hf,
     Fintype.sum_eq_single (Equiv.swap (Sum.inl (0 : Fin 3)) (Sum.inr (0 : Fin 3)) p)]
-  · rw [pl1_swapM_apply, Equiv.swap_apply_self, ite_eq_left rfl, one_smul]
+  · rw [swapM_apply, Equiv.swap_apply_self, ite_eq_left rfl, one_smul]
   · intro q hq
     have hne : p ≠ Equiv.swap (Sum.inl (0 : Fin 3)) (Sum.inr (0 : Fin 3)) q := by
       intro h
       apply hq
       rw [h, Equiv.swap_apply_self]
-    rw [pl1_swapM_apply, ite_eq_right hne, zero_smul]
+    rw [swapM_apply, ite_eq_right hne, zero_smul]
 
 private theorem pl1_uK_inl (H : HermK σ e₀) (j : Fin 3) :
     uK hσ hf H • fam e3uT0Vec b (Sum.inl j) = fam e3uT0Vec b (Sum.inl j) := by

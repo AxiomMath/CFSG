@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2PslRep
 import CFSG.LocalAnalysis.RankThreeUC.GN15FFOPSL.Bridge
 import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSLCore
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -52,7 +53,7 @@ theorem w135c2_psl_cover
   have hker_center : φ'.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin n) K) :=
     hker.trans (le_of_eq (LinearFlag.scalars_eq_center n K))
   have hoddker : Odd (Nat.card φ'.ker) :=
-    Odd.of_dvd_nat CFSG.StandardType.AutPSL.odd_card_scalars
+    Odd.of_dvd_nat SeitzReduction.LinearPilot.odd_card_scalars
       (Subgroup.card_dvd_of_le hker)
   exact ⟨hm2, K, hKfield, fK, hKchar, hKcardF, φ', hφ', hker_center, hoddker⟩
 

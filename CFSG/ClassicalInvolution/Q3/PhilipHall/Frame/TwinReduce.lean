@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge.FStarBar
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge.HasLiftTwin
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge.CentQuotAEmpty
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -69,7 +72,7 @@ theorem q8TwinDatum_map (hd : Q8TwinDatum R S t) (hRN : R ⊓ N = ⊥) (htN : t 
     · rw [← map_pow, ← hd.order, pow_orderOf_eq_one, map_one]
     · rw [QuotientGroup.mk'_apply, Ne, QuotientGroup.eq_one_iff]
       exact htN
-  · have he := CFSG.ABGLocalTools.oddCore_map_mulEquiv (TwistQ.mapEquiv (N := N) hRN)
+  · have he := ABGTheoremB.Setting.oddCore_map_mulEquiv_aux (TwistQ.mapEquiv (N := N) hRN)
     exact hd.twoGroup.of_equiv (QuotientGroup.congr _ _ (TwistQ.mapEquiv hRN) he)
 
 theorem q8_map (hRN : R ⊓ N = ⊥)
@@ -209,7 +212,7 @@ theorem fstar_simple_of_fitting_eq_bot [Finite Y] (hQ : TightFStarQuasisimple Y)
     IsSimpleGroup ↥(genFittingFStar Y) ∧ ∃ a b : ↥(genFittingFStar Y), a * b ≠ b * a := by
   obtain ⟨hperf, hsimple⟩ := hQ
   have hZ : Subgroup.center ↥(genFittingFStar Y) = ⊥ := by
-    have h1 := center_map_le_fitting (genFittingFStar_normal Y)
+    have h1 := center_map_le_fitting (Quasithin.G11.SzG11S.B5b.fstar_normal Y)
     rw [hF, le_bot_iff] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ (genFittingFStar Y).subtype_injective).mp h1
   have e : ↥(genFittingFStar Y) ⧸ Subgroup.center ↥(genFittingFStar Y) ≃* ↥(genFittingFStar Y) :=
@@ -219,7 +222,7 @@ theorem fstar_simple_of_fitting_eq_bot [Finite Y] (hQ : TightFStarQuasisimple Y)
     exact e.symm.isSimpleGroup
   refine ⟨hs, ?_⟩
   have := hs
-  exact TA3.exists_ne_comm_of_commutator_eq_top hperf
+  exact exists_mul_ne_of_perfect hperf
 
 theorem odd1 {G : Type} [Group G] [Finite G] (K Z : Subgroup G) [K.Normal]
     (hZc : Z ≤ Subgroup.center G) (hZ2 : IsPGroup 2 ↥Z) (hKZ : K ⊓ Z = ⊥) {d : ℕ}
@@ -302,7 +305,7 @@ theorem two_elt_mem_of_subnormal {G : Type} [Group G] [Finite G] {H K : Subgroup
   | @step H M K hHM hn hMK ih =>
     intro x hxK hx2
     have hHMd : Nat.card ↥H ∣ Nat.card ↥M := Subgroup.card_dvd_of_le hHM
-    have hMKd : Nat.card ↥M ∣ Nat.card ↥K := Subgroup.card_dvd_of_le (isSubnormal_le hMK)
+    have hMKd : Nat.card ↥M ∣ Nat.card ↥K := Subgroup.card_dvd_of_le (IsSubnormal.le hMK)
     have hle1 : (Nat.card ↥H).factorization 2 ≤ (Nat.card ↥M).factorization 2 :=
       (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').mpr hHMd 2
     have hle2 : (Nat.card ↥M).factorization 2 ≤ (Nat.card ↥K).factorization 2 :=
@@ -350,7 +353,7 @@ theorem conjSub_eq_of_subnormal_odd {G : Type} [Group G] [Finite G] {H M C : Sub
     (hgen : H ≤ Subgroup.closure {x : G | x ∈ M ∧ IsPGroup 2 ↥(Subgroup.zpowers x)}) :
     ∀ m ∈ M, conjSub m H = H := by
   have hHM' : IsSubnormal H M := by
-    have := isSubnormal_inf hHC M
+    have := IsSubnormal.inf hHC M
     rwa [inf_eq_left.mpr hHM, inf_eq_right.mpr hMC] at this
   have h2 := two_elt_mem_of_subnormal hHM' hv
   have hHeq : H = Subgroup.closure {x : G | x ∈ M ∧ IsPGroup 2 ↥(Subgroup.zpowers x)} :=
@@ -442,8 +445,8 @@ theorem conjSub_eq_of_classical {Z : Type} [Group Z] [Finite Z] {Ω : Set (Subgr
   have hle : (Nat.card ↥K).factorization 2 ≤ (Nat.card ↥M).factorization 2 :=
     (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').mpr
       (Subgroup.card_dvd_of_le hKM) 2
-  refine conjSub_eq_of_subnormal_odd (CentQ.isSubnormal_centralizer_gen hΩ hK hz) hKM
-    (isSubnormal_le hM.subnormal) (by omega) ?_
+  refine conjSub_eq_of_subnormal_odd (isSubnormal_of_hypOmegaGen hΩ hK hz) hKM
+    (IsSubnormal.le hM.subnormal) (by omega) ?_
   exact hgen.trans (Subgroup.closure_mono fun x hx => ⟨hKM hx.1, hx.2⟩)
 
 omit [Finite Y] [N.Normal] in
@@ -465,7 +468,7 @@ theorem conjSub_closure_odd {P : Subgroup Y} {g : Y} (hg : g ∈ P) :
     refine Subgroup.subset_closure ⟨?_, ?_⟩
     · exact P.mul_mem (P.mul_mem hg hxP) (P.inv_mem hg)
     · show Odd (orderOf ((MulAut.conj g) x))
-      rw [MulAut.conj_apply, orderOf_conj_eq]
+      rw [MulAut.conj_apply, Monster.GMS.orderOf_conj_aux]
       exact hxo
   refine le_antisymm (key g hg) ?_
   have h2 := conjSub_mono (n := g) (key g⁻¹ (P.inv_mem hg))
@@ -635,7 +638,7 @@ theorem lift_member (hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)))
     refine (Subgroup.closure_le _).mpr ?_
     rintro x ⟨hxMb, hxo⟩
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-    have hxC := (isSubnormal_le hMb.subnormal) hxMb
+    have hxC := (IsSubnormal.le hMb.subnormal) hxMb
     obtain ⟨g, hgC, hgm, hgx⟩ :=
       exists_lift_centralizer (t := t) hNc hN2 hxo hxC (pow_orderOf_eq_one _)
     have hgodd : Odd (orderOf g) := hxo.of_dvd_nat (orderOf_dvd_of_pow_eq_one hgm)
@@ -668,7 +671,7 @@ theorem lift_member (hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)))
   have hClass : IsClassicalMember3 M t := by
     refine ⟨ht2, hKM' hz.mem, ?_, ?_⟩
     · have hsub1 : IsSubnormal Mb (C.map π) := by
-        have h := isSubnormal_inf hMb.subnormal (C.map π)
+        have h := IsSubnormal.inf hMb.subnormal (C.map π)
         rwa [inf_eq_left.mpr hMbC, inf_eq_right.mpr hCb] at h
       have hsub2 := isSubnormal_comap' π hsub1
       have hcm : (C.map π).comap π = C := by
@@ -684,7 +687,7 @@ theorem lift_member (hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)))
         rw [hπM]
         exact hMb
       obtain ⟨e⟩ := hMb'.nonempty_equiv
-      have he := CFSG.ABGLocalTools.oddCore_map_mulEquiv (TwistQ.mapEquiv (N := N) hMN)
+      have he := ABGTheoremB.Setting.oddCore_map_mulEquiv_aux (TwistQ.mapEquiv (N := N) hMN)
       exact ⟨(QuotientGroup.congr _ _ (TwistQ.mapEquiv hMN) he).trans e⟩
   exact ⟨M, rfl, hπM, hKM', hMC, hClass⟩
 

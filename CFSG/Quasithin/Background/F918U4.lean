@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.F918U1
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Quasithin.Background.F918U1
 
 public section
 
@@ -42,15 +45,6 @@ private theorem par_false (n : ℕ) : par (fun _ => false) n = false := by
   induction n with
   | zero => rfl
   | succ n ih => rw [par_succ, ih, Bool.false_xor]
-
-private theorem testBit_one' (i : ℕ) : (1 : ℕ).testBit i = decide (i = 0) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Nat.testBit_one_eq_true_iff_self_eq_zero]
-
-private theorem testBit_bit (a k i : ℕ) : (bit a k).testBit i = (decide (i = 0) && a.testBit k) := by
-  simp only [bit, Nat.land_eq, Nat.shiftRight_eq', Nat.testBit_and, Nat.testBit_shiftRight, testBit_one']
-  by_cases h : i = 0
-  · subst h; simp
-  · simp [h]
 
 private theorem bit_eq (a k : ℕ) : bit a k = (a.testBit k).toNat := by
   apply Nat.eq_of_testBit_eq; intro i
@@ -103,11 +97,6 @@ private theorem length_bitMasks : bitMasks.length = 10 := by
 private theorem getD_bitMasks {k : ℕ} (hk : k < 10) : bitMasks.getD k 0 = bmk k := by
   rw [bitMasks_eq, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hk, Option.map_some,
     Option.getD_some]
-
-private theorem testBit_full (c : ℕ) : full.testBit c = decide (c < 1024) := by
-  unfold full
-  rw [Nat.sub_eq, Nat.pow_eq]
-  exact Nat.testBit_two_pow_sub_one 1024 c
 
 private theorem full_lt : full < 2 ^ 1024 := by
   unfold full

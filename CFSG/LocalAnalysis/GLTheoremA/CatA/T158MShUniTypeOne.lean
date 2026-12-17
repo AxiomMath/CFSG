@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBoundNonCommUni
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBoundGenBaseW
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBoundGenTypeOneW
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MShCompDefs
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -103,7 +104,7 @@ theorem uniTypeOneW_nonComm
         show x * d⁻¹ = d⁻¹ * x
         simpa [mul_assoc] using this.symm
     rw [hfix]
-    exact CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop126b.glaPComponent_subgroupOf hp
+    exact GLTheoremB.MovingAround.Lemma1315b.glaPComponent_subgroupOf hp
       inf_le_left hsetup.pcomp
   have hcompat : ∀ x : ↥L, π (α x) = TableB.projConj (unitarySU 2 n K N) ⟨D, hDnorm⟩ (π x) := by
     intro x

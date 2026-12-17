@@ -8,26 +8,16 @@ public import CFSG.LieType.Steinberg.CentralExt.MultiplierCongr
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.ParabolicOvergroup
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 
 open CFSG.Open CFSG.AGLEmbedding CFSG.Blueprint.Multiplier
-
-theorem card_multiplier_eq (hG : GriessAllModelsStatement) {Y : Type} [Group Y]
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
-    (hY : CFSG.Models.LieModel Y t n p f) :
-    Nat.card (griessHopfMultiplier Y) =
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  obtain ⟨-, ⟨e⟩⟩ := hG Y t n p f hY
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod]
-  have h1 : Nat.card (generic t n p f) =
-      (genericOrders t n p f).1 * (genericOrders t n p f).2 := card_multPair _ _
-  have h2 : Nat.card (exceptional t n p f) =
-      (exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2 := card_multPair _ _
-  rw [h1, h2]
 
 theorem genericOrders_two_one_dvd_four {t : CFSG.Assembly.LowTwoRank.StatedLieTag} (n : ℕ)
     (ht : t = .PSL ∨ t = .PSp ∨ t = .POmegaPlus ∨ t = .POmegaMinus) :
@@ -63,15 +53,15 @@ theorem three_dvd_multiplier_classicalIndexTwo (hG : GriessAllModelsStatement) {
   | A r q =>
     exfalso
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hp, hqe] at h
     have := card_multiplier_dvd_sixteen hG (t := .PSL) (n := r + 1) (Or.inl rfl) ⟨h.1, Or.inl h⟩
     have := h3.trans this
     omega
   | twistedA r q =>
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
     rw [hp, hqe] at h
     have hM := card_multiplier_eq hG (t := .PSU) (n := r + 1) (p := 2) (f := 1) ⟨h.1, Or.inl h⟩
@@ -87,7 +77,7 @@ theorem three_dvd_multiplier_classicalIndexTwo (hG : GriessAllModelsStatement) {
   | B r q =>
     exfalso
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have hr3 : 3 ≤ r := by
       have h2 := hrange.1
       have h3' : r ≠ 2 := fun h => hrange.2 ⟨h, hd⟩
@@ -101,7 +91,7 @@ theorem three_dvd_multiplier_classicalIndexTwo (hG : GriessAllModelsStatement) {
   | D r q =>
     exfalso
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hp e
     rw [hp, hqe] at h
     have := card_multiplier_dvd_sixteen hG (t := .POmegaPlus) (n := r)
@@ -111,7 +101,7 @@ theorem three_dvd_multiplier_classicalIndexTwo (hG : GriessAllModelsStatement) {
   | twistedD r q =>
     exfalso
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even r q hv hp e
     rw [hp, hqe] at h
     have := card_multiplier_dvd_sixteen hG (t := .POmegaMinus) (n := r)
@@ -124,11 +114,6 @@ theorem three_dvd_multiplier_classicalIndexTwo (hG : GriessAllModelsStatement) {
     have := hrange
     omega
   | _ => exact hd.elim
-
-theorem primePower_card_prime {q : TauCeti.PrimePower} {ℓ : ℕ} (hℓ : ℓ.Prime) (h : q.card = ℓ) :
-    q.p = ℓ ∧ q.exponent = 1 := by
-  have hq : q.p ^ q.exponent = ℓ := by rw [← TauCeti.PrimePower.card_def]; exact h
-  exact (Nat.Prime.pow_eq_iff hℓ).mp hq
 
 section Rows
 
@@ -172,8 +157,8 @@ theorem rows_of_three_dvd_center (hG : GriessAllModelsStatement) {X : Type} [Gro
     obtain ⟨d1, hv⟩ := d
     simp only at hd
     subst hd
-    obtain ⟨hp, hqe⟩ := primePower_card_prime (by norm_num) hq
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    obtain ⟨hp, hqe⟩ := primePower_eq_of_card (by norm_num) hq
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hp, hqe] at h
     have hM := card_multiplier_eq hG (t := .PSL) (n := 1 + 1) (p := 7) (f := 1) ⟨h.1, Or.inl h⟩
     rw [hM] at hM3
@@ -182,7 +167,7 @@ theorem rows_of_three_dvd_center (hG : GriessAllModelsStatement) {X : Type} [Gro
     obtain ⟨d1, hv⟩ := d
     simp only at hd
     subst hd
-    obtain ⟨hp, hqe⟩ := primePower_card_prime (by norm_num) hq
+    obtain ⟨hp, hqe⟩ := primePower_eq_of_card (by norm_num) hq
     have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
     rw [hp, hqe] at h
     have hM := card_multiplier_eq hG (t := .PSU) (n := 2 + 1) (p := 3) (f := 1) ⟨h.1, Or.inl h⟩

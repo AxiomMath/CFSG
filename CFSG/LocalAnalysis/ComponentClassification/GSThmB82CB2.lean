@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB1
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4h
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -36,7 +42,7 @@ theorem card_le_8_of_le_P' {A : Subgroup X} (hA : A ≤ c.P') (hA2 : ∀ x ∈ A
 
 theorem card_inf_P_le {E : Subgroup X} (hE2 : ∀ x ∈ E, x * x = 1) :
     Nat.card ↥(E ⊓ c.h.P) ≤ 8 := by
-  rw [← card_conjugate (E ⊓ c.h.P) c.u]
+  rw [← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card (E ⊓ c.h.P) c.u]
   exact c.card_le_8_of_le_P' (map_mono inf_le_right)
     (conjugate_sq_eq_one (fun x hx => hE2 x (mem_inf.mp hx).1) c.u)
 
@@ -64,10 +70,10 @@ theorem card_inf_P'_of_64 {E : Subgroup X} (hES : E ≤ c.h.S) (hE2 : ∀ x ∈ 
   have hE'S : conjugate E c.u⁻¹ ≤ c.h.S :=
     (map_mono hES).trans (conjugate_le_of_mem_normalizer' (inv_mem c.hu))
   have h3 := c.card_inf_P_of_64 hE'S (conjugate_sq_eq_one hE2 c.u⁻¹)
-    ((card_conjugate _ _).trans h64)
+    ((GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ _).trans h64)
   have h4 : conjugate E c.u⁻¹ ⊓ c.h.P = conjugate (E ⊓ c.P') c.u⁻¹ := by
-    rw [conjugate_inf, conjugate_conjugate_mul, mul_inv_cancel, conjugate_one']
-  rwa [h4, card_conjugate] at h3
+    rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
+  rwa [h4, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at h3
 
 theorem eq_sup_of_64 {E : Subgroup X} (hES : E ≤ c.h.S) (hE2 : ∀ x ∈ E, x * x = 1)
     (h64 : Nat.card E = 64) : E = (E ⊓ c.h.P) ⊔ (E ⊓ c.P') := by
@@ -76,7 +82,7 @@ theorem eq_sup_of_64 {E : Subgroup X} (hES : E ≤ c.h.S) (hE2 : ∀ x ∈ E, x 
   have hdisj : (E ⊓ c.h.P) ⊓ (E ⊓ c.P') = ⊥ := by
     rw [eq_bot_iff, ← c.P_inf_P']
     exact inf_le_inf inf_le_right inf_le_right
-  rw [card_sup_of_commute (fun x hx y hy => c.comm_P_P' (mem_inf.mp hx).2 (mem_inf.mp hy).2)
+  rw [card_sup_eq_mul (fun x hx y hy => c.comm_P_P' (mem_inf.mp hx).2 (mem_inf.mp hy).2)
     hdisj, c.card_inf_P_of_64 hES hE2 h64, c.card_inf_P'_of_64 hES hE2 h64, h64]
 
 theorem le_S_of_64 {E : Subgroup X} (hES1 : E ≤ S1 c.h.S c.u) (hE2 : ∀ x ∈ E, x * x = 1)
@@ -120,7 +126,7 @@ theorem le_S_of_64 {E : Subgroup X} (hES1 : E ≤ S1 c.h.S c.u) (hE2 : ∀ x ∈
       refine mem_inf.mpr ⟨mul_mem (inv_mem hvE) x.2, ?_⟩
       have hxu : (x : X) * c.u⁻¹ ∈ c.h.S :=
         ((mem_S1 c.hu c.huu).mp (hES1 x.2)).resolve_left hx
-      have h1 := inv_conj_mem c.hu (mul_mem (inv_mem hvu) hxu)
+      have h1 := inv_conj_mem_of_mem_normalizer c.hu (mul_mem (inv_mem hvu) hxu)
       rwa [show c.u⁻¹ * ((v * c.u⁻¹)⁻¹ * ((x : X) * c.u⁻¹)) * c.u = v⁻¹ * x by group] at h1
     let f : ↥E → ↥(E ⊓ c.h.S) ⊕ ↥(E ⊓ c.h.S) := fun x =>
       if hx : (x : X) ∈ c.h.S then Sum.inl ⟨x, mem_inf.mpr ⟨x.2, hx⟩⟩
@@ -161,7 +167,7 @@ theorem F_le_sup : c.F ≤ (c.F ⊓ c.h.P) ⊔ (c.F ⊓ c.PW) := by
 
 theorem mem_F {f : X} (hf : f ∈ c.F) :
     ∃ f₁ ∈ c.F ⊓ c.h.P, ∃ f₂ ∈ c.F ⊓ c.PW, f = f₁ * f₂ :=
-  exists_mul_of_mem_sup (fun _ hx _ hy => c.comm_P_P' (mem_inf.mp hx).2
+  exists_mul_of_mem_sup_of_comm (fun _ hx _ hy => c.comm_P_P' (mem_inf.mp hx).2
     (c.PW_le_P' (mem_inf.mp hy).2)) (c.F_le_sup hf)
 
 theorem mem_PW_of_mem_F {g : X} (hgF : g ∈ c.F) (hgP' : g ∈ c.P') : g ∈ c.PW := by
@@ -180,7 +186,7 @@ theorem F_comm_b {f : X} (hf : f ∈ c.F) : f * c.b = c.b * f := by
   have hf₂P' := c.PW_le_P' (mem_inf.mp hf₂).2
   have h2 : f₂ * c.b = c.b * f₂ := (c.comm_P_P' c.b_mem_P hf₂P').symm
   have hg : c.u⁻¹ * f₁ * c.u ∈ c.PW :=
-    c.mem_PW_of_mem_F (inv_conj_mem c.u_mem_N (mem_inf.mp hf₁).1)
+    c.mem_PW_of_mem_F (inv_conj_mem_of_mem_normalizer c.u_mem_N (mem_inf.mp hf₁).1)
       (c.mem_P'_of_mem_P (mem_inf.mp hf₁).2)
   have h1 := c.PW_comm_b' hg
   have h1' : f₁ * c.b = c.b * f₁ := by
@@ -206,23 +212,23 @@ theorem K_le_P' : c.K ≤ c.P' :=
   sup_le (zpowers_le.mpr c.z_mem_P') (zpowers_le.mpr c.b'_mem_P')
 
 theorem card_K : Nat.card c.K = 4 := by
-  rw [card_sup_of_commute (zpowers_comm c.z_comm_b')
+  rw [card_sup_eq_mul (zpowers_commute c.z_comm_b')
     (zpowers_inf_eq_bot c.hzz c.hz1 c.b'_mul_b' c.b'_ne_one c.z_ne_b'), Nat.card_zpowers,
-    Nat.card_zpowers, orderOf_eq_two_of c.hzz c.hz1, orderOf_eq_two_of c.b'_mul_b' c.b'_ne_one]
+    Nat.card_zpowers, OddStandard.Solomon75.sca_orderOf_two c.hzz c.hz1, OddStandard.Solomon75.sca_orderOf_two c.b'_mul_b' c.b'_ne_one]
 
 theorem K_sq : ∀ x ∈ c.K, x * x = 1 :=
   sup_sq_eq_one (zpowers_sq_eq_one c.hzz) (zpowers_sq_eq_one c.b'_mul_b')
-    (zpowers_comm c.z_comm_b')
+    (zpowers_commute c.z_comm_b')
 
 theorem rho_mem_K {x : X} (hx : x ∈ c.K) :
     rhoE c.h.J x = 1 ∨ rhoE c.h.J x = rhoE c.h.J c.z ∨ rhoE c.h.J x = c.e ∨
       rhoE c.h.J x = rhoE c.h.J c.z * c.e := by
-  obtain ⟨v, hv, w, hw, rfl⟩ := exists_mul_of_mem_sup (zpowers_comm c.z_comm_b') hx
+  obtain ⟨v, hv, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm (zpowers_commute c.z_comm_b') hx
   have hvN := c.P'_le_N (zpowers_le.mpr c.z_mem_P' hv)
   have hwN := c.P'_le_N (zpowers_le.mpr c.b'_mem_P' hw)
   rw [rhoE_mul hvN hwN]
-  rcases eq_one_or_of_mem_zpowers (orderOf_eq_two_of c.hzz c.hz1) hv with rfl | rfl <;>
-    rcases eq_one_or_of_mem_zpowers (orderOf_eq_two_of c.b'_mul_b' c.b'_ne_one) hw with
+  rcases eq_one_or_eq_of_mem_zpowers_two (OddStandard.Solomon75.sca_orderOf_two c.hzz c.hz1) hv with rfl | rfl <;>
+    rcases eq_one_or_eq_of_mem_zpowers_two (OddStandard.Solomon75.sca_orderOf_two c.b'_mul_b' c.b'_ne_one) hw with
       rfl | rfl <;> simp [rhoE_one]
 
 theorem exists_F_of_inv {σ : MulAut (Jbar c.h)} (hσ : σ ∈ innOf (Dbar c.h))
@@ -255,7 +261,7 @@ theorem exists_F_of_inv {σ : MulAut (Jbar c.h)} (hσ : σ ∈ innOf (Dbar c.h))
       · exact hyz.symm
       · exact hyb'.symm
     rw [mem_centralizer_singleton_iff] at hwC
-    exact zpowers_comm hwC.symm v hv w (mem_zpowers w)
+    exact zpowers_commute hwC.symm v hv w (mem_zpowers w)
   set E8 := zpowers y ⊔ c.K with hE8
   have hE8P' : E8 ≤ c.P' := sup_le (zpowers_le.mpr hyP') c.K_le_P'
   have hE8sq : ∀ x ∈ E8, x * x = 1 := sup_sq_eq_one (zpowers_sq_eq_one hyy) c.K_sq hyKc
@@ -263,16 +269,16 @@ theorem exists_F_of_inv {σ : MulAut (Jbar c.h)} (hσ : σ ∈ innOf (Dbar c.h))
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hx1, hx2⟩ := mem_inf.mp hx
-    rcases eq_one_or_of_mem_zpowers (orderOf_eq_two_of hyy hy1) hx1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two (OddStandard.Solomon75.sca_orderOf_two hyy hy1) hx1 with h | h
     · exact h ▸ one_mem _
     · exact absurd (h ▸ hx2) hyK
   have hE8card : Nat.card E8 = 8 := by
-    rw [hE8, card_sup_of_commute hyKc hdisj, c.card_K, Nat.card_zpowers,
-      orderOf_eq_two_of hyy hy1]
+    rw [hE8, card_sup_eq_mul hyKc hdisj, c.card_K, Nat.card_zpowers,
+      OddStandard.Solomon75.sca_orderOf_two hyy hy1]
   set E8' := conjugate E8 c.u⁻¹ with hE8'
   have hE8'P : E8' ≤ c.h.P := by
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
     have := c.mem_P_of_mem_P' (hE8P' hx)
     rwa [show c.u * (c.u⁻¹ * x * c.u) * c.u⁻¹ = x by group] at this
   have hcomm : ∀ x ∈ E8, ∀ w ∈ E8', x * w = w * x := fun x hx w hw =>
@@ -283,11 +289,11 @@ theorem exists_F_of_inv {σ : MulAut (Jbar c.h)} (hσ : σ ∈ innOf (Dbar c.h))
     exact mem_inf.mpr ⟨hE8'P (mem_inf.mp hx).2, hE8P' (mem_inf.mp hx).1⟩
   have hEsq := sup_sq_eq_one hE8sq (conjugate_sq_eq_one hE8sq _) hcomm
   have hEcard : Nat.card ↥(E8 ⊔ E8') = 64 := by
-    rw [card_sup_of_commute hcomm hdisj', hE8card, hE8', card_conjugate, hE8card]
+    rw [card_sup_eq_mul hcomm hdisj', hE8card, hE8', GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hE8card]
   have hES : E8 ⊔ E8' ≤ c.h.S := sup_le (hE8P'.trans c.P'_le_S) (hE8'P.trans inf_le_left)
   have hEF := c.le_F hES hEsq hEcard
-  exact ⟨y, hEF (mem_sup_left (mem_sup_left (mem_zpowers y))), hyP', rfl,
-    hEF (mem_sup_left (mem_sup_right (mem_sup_left (mem_zpowers c.z))))⟩
+  exact ⟨y, hEF (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers y))), hyP', rfl,
+    hEF (Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers c.z))))⟩
 
 theorem z_mem_F : c.z ∈ c.F := by
   obtain ⟨t, ht, htt1, httC⟩ := c.hsq
@@ -377,7 +383,7 @@ theorem CSq_cases {w : X} (hw : w ∈ CSq c.F) :
       _ = (f₁ * f₁) * (f₂ * f₂) * y * (f₂ * f₂)⁻¹ := by rw [hw]
       _ = (f₁ * f₁) * (y * (f₂ * f₂)) * (f₂ * f₂)⁻¹ := by rw [hf2c]; group
       _ = (f₁ * f₁) * y := by group
-  have hgF : c.u⁻¹ * f₁ * c.u ∈ c.F := inv_conj_mem c.u_mem_N (mem_inf.mp hf₁).1
+  have hgF : c.u⁻¹ * f₁ * c.u ∈ c.F := inv_conj_mem_of_mem_normalizer c.u_mem_N (mem_inf.mp hf₁).1
   have hgP' : c.u⁻¹ * f₁ * c.u ∈ c.P' := c.mem_P'_of_mem_P hf₁P
   have h1 : f₁ * f₁ = 1 ∨ f₁ * f₁ = c.h.a := by
     have hg2 : (c.u⁻¹ * f₁ * c.u) * (c.u⁻¹ * f₁ * c.u) = c.u⁻¹ * (f₁ * f₁) * c.u := by group
@@ -490,7 +496,7 @@ theorem S1_sylow : ∃ R : Sylow 2 X, (R : Subgroup X) = S1 c.h.S c.u := by
       htop ▸ mem_top _
     exact mem_subgroupOf.mp this
   have : Group.IsNilpotent ↥(V : Subgroup X) := V.isPGroup.isNilpotent
-  obtain ⟨g, hgN, hgS⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨g, hgN, hgS⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hgN' : (g : X) ∈ normalizer (S1 c.h.S c.u : Set X) := by
     rw [mem_normalizer_iff]
     intro x
@@ -509,7 +515,7 @@ theorem S1_sylow : ∃ R : Sylow 2 X, (R : Subgroup X) = S1 c.h.S c.u := by
   have hWN : S1 c.h.S c.u ⊔ zpowers (g : X) ≤ normalizer (c.F : Set X) :=
     sup_le c.S1_le_N (zpowers_le.mpr (normalizer_le_normalizer_Je _ hgN'))
   have h1 := c.le_S1_of_isPGroup (V.isPGroup.to_le hWV) le_sup_left hWN
-    (mem_sup_right (mem_zpowers _))
+    (Subgroup.mem_sup_right (mem_zpowers _))
   exact hgS (mem_subgroupOf.mpr h1)
 
 theorem conj_mem_kernel {n k : X} (hn : n ∈ normalizer (c.h.J : Set X))
@@ -574,7 +580,7 @@ theorem elim (c : CtxB X) : False := by
       rw [show (n * c.u⁻¹)⁻¹ * c.b * (n * c.u⁻¹) = c.u * (n⁻¹ * c.b * n) * c.u⁻¹ by group,
         hbn'] at h1
       have hubS : c.u * c.b * c.u⁻¹ ∈ c.h.S := by
-        have := inv_conj_mem (inv_mem c.hu) c.b_mem_S
+        have := inv_conj_mem_of_mem_normalizer (inv_mem c.hu) c.b_mem_S
         rwa [inv_inv] at this
       have h2 : c.u * c.b * c.u⁻¹ ∈ c.h.P ⊓ c.P' :=
         mem_inf.mpr ⟨mem_inf.mpr ⟨hubS, h1⟩, c.conj_mem_P' c.b_mem_P⟩

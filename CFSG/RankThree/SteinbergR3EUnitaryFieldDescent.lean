@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 public import CFSG.GroupTheory.SteinbergBKSemilinearFixedBasis
 public import CFSG.RankThree.Classical.SemilinearFixedBasis
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutSemilinear
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -246,11 +248,6 @@ theorem glAut_scalar (σ : K ≃+* K) (c : Kˣ) :
     scalar_apply, scalar_apply, diagonal_apply, diagonal_apply]
   split_ifs <;> simp
 
-theorem scalar_mul_comm (c : Kˣ) (g : GL (Fin n) K) :
-    GeneralLinearGroup.scalar (Fin n) c * g = g * GeneralLinearGroup.scalar (Fin n) c := by
-  ext i j
-  simp [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, mul_comm]
-
 theorem twistedNorm_scalar_mul (σ : K ≃+* K) (b : Kˣ) (A : GL (Fin n) K) (k : ℕ) :
     twistedNorm σ (GeneralLinearGroup.scalar (Fin n) b * A) k =
       GeneralLinearGroup.scalar (Fin n)
@@ -302,10 +299,6 @@ theorem semilin_smul (σ : K ≃+* K) (B : GL (Fin n) K) (c : K) (v : Fin n → 
   congr 1
   funext i
   simp
-
-theorem map_mulVec_ringEquiv (σ : K ≃+* K) (M : Matrix (Fin n) (Fin n) K) (w : Fin n → K) :
-    (fun i => σ ((M *ᵥ w) i)) = M.map σ *ᵥ fun i => σ (w i) :=
-  funext fun i => RingHom.map_mulVec (σ : K →+* K) M w i
 
 theorem iterate_semilin (σ : K ≃+* K) (B : GL (Fin n) K) (k : ℕ) (v : Fin n → K) :
     (⇑(semilin σ B))^[k] v =
@@ -362,7 +355,7 @@ open CFSG.LieType.Steinberg (exists_conjTr_mul_mul_eq_one)
 open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_apply)
 open CFSG.LieType.Universal.Unitary (conjTr)
 
-private theorem unitary_prime_semilinear_field_descent_core (h : UnitaryFieldData ℓ f K) {n : ℕ}
+public theorem unitary_prime_semilinear_field_descent_core (h : UnitaryFieldData ℓ f K) {n : ℕ}
     (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f = 2)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (a : MulAut (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)))
     (ha : orderOf a = p) (σ : K ≃+* K)

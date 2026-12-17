@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRestL7Weyl
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRestL7F3
 public import CFSG.RankThree.PartOne.KLR.TorusGeneric
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -53,7 +54,7 @@ private theorem weylTuple_twEps_l7t {L : Type} [Field L]
     {eps : ℤ} (heps : eps = 1 ∨ eps = -1) (c : Fin TwistTag.D4.tag.rank → Lˣ)
     (i : Fin TwistTag.D4.tag.rank) :
     weylTuple (twEps eps) c i = c i ^ eps := by
-  rw [weylTuple, twEps_inv_smul_eq_l7t heps, rootChar_zsmul, CTTorus.rootChar_single]
+  rw [weylTuple, twEps_inv_smul_eq_l7t heps, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, CTTorus.rootChar_single]
 
 end TorusBasics
 
@@ -111,14 +112,14 @@ private theorem fixedCharTuples_iff_basis_l7t2 {L : Type} [Field L] (ε : ℤ) {
   constructor
   · intro hb j
     have h := mem_fixedCharTuples_iff.1 hb (Pi.single j (1 : ℤ))
-    rw [Matrix.smul_mulVec, trialityM_mulVec_single_l7t2, rootChar_zsmul,
+    rw [Matrix.smul_mulVec, trialityM_mulVec_single_l7t2, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
       CTTorus.rootChar_single, CTTorus.rootChar_single] at h
     exact h
   · intro hb u
     have h' : ∀ j, rootChar b ((ε • trialityM) *ᵥ (Pi.single j (1 : ℤ))) =
         Units.map Fr.toMonoidHom (rootChar b (Pi.single j (1 : ℤ))) := by
       intro j
-      rw [Matrix.smul_mulVec, trialityM_mulVec_single_l7t2, rootChar_zsmul,
+      rw [Matrix.smul_mulVec, trialityM_mulVec_single_l7t2, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
         CTTorus.rootChar_single, CTTorus.rootChar_single]
       exact hb j
     have hu : u = ∑ j, u j • (Pi.single j (1 : ℤ) : Fin TwistTag.D4.tag.rank → ℤ) := by
@@ -138,7 +139,7 @@ private theorem fixedCharTuples_iff_basis_l7t2 {L : Type} [Field L] (ε : ℤ) {
       _ = ∏ j, (rootChar b ((ε • trialityM) *ᵥ (Pi.single j (1 : ℤ)))) ^ u j := by
               apply Finset.prod_congr rfl
               intro j _
-              rw [rootChar_zsmul]
+              rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
       _ = ∏ j, (Units.map Fr.toMonoidHom (rootChar b (Pi.single j (1 : ℤ)))) ^ u j := by
               apply Finset.prod_congr rfl
               intro j _
@@ -214,7 +215,7 @@ private theorem psiTuple_mem_l7t2 {L : Type} [Field L] {p f : ℕ}
     ring
   · change (f2 x.2) ^ eps = Units.map Fr.toMonoidHom (f2 x.2)
     rw [CTTorus.map_units_eq_pow hFr]
-    exact CFSG.RankThree.PartOne.KLR.zpow_eq_zpow_of_modEq (hf2_pow x.2)
+    exact zpow_eq_zpow_of_modEq (hf2_pow x.2)
       (Int.modEq_iff_dvd.mpr (three_pow_a_dvd_q_sub_eps_l7t2 hp hf heps ha))
   · change (f1 x.1) ^ eps =
       Units.map Fr.toMonoidHom ((f1 x.1) ^ (((p : ℤ) ^ f) ^ 2))
@@ -228,7 +229,7 @@ private theorem psiTuple_mem_l7t2 {L : Type} [Field L] {p f : ℕ}
       rw [show eps - (((p : ℤ) ^ f) ^ 2 * (p : ℤ) ^ f) =
         -((p : ℤ) ^ (3 * f) - eps) by rw [hq3]; ring]
       exact dvd_neg.mpr hdvd
-    exact CFSG.RankThree.PartOne.KLR.zpow_eq_zpow_of_modEq (hf1_pow x.1)
+    exact zpow_eq_zpow_of_modEq (hf1_pow x.1)
       (Int.modEq_iff_dvd.mpr hdvd').symm
 
 private theorem surj_of_zmodEquivZPowers_l7t2 {L : Type} [Field L] {n : ℕ} (hn : n ≠ 0) {ζ : Lˣ}
@@ -420,7 +421,7 @@ private theorem psiTuple_pow_l7t2 {L : Type} [Field L] {p f a : ℕ} {eps : ℤ}
     have hdvd : ((3 ^ (a + 1) : ℕ) : ℤ) ∣
         (eps * (p : ℤ) ^ f) * ((3 ^ (a + 1) : ℕ) : ℤ) - 0 := by
       simp
-    have h := CFSG.RankThree.PartOne.KLR.zpow_eq_zpow_of_modEq (hf1_pow x.1)
+    have h := zpow_eq_zpow_of_modEq (hf1_pow x.1)
       (Int.modEq_iff_dvd.mpr hdvd).symm
     simpa using h
   · change f2 x.2 ^ (3 ^ (a + 1)) = 1
@@ -431,7 +432,7 @@ private theorem psiTuple_pow_l7t2 {L : Type} [Field L] {p f a : ℕ} {eps : ℤ}
     have hdvd : ((3 ^ (a + 1) : ℕ) : ℤ) ∣
         (((p : ℤ) ^ f) ^ 2) * ((3 ^ (a + 1) : ℕ) : ℤ) - 0 := by
       simp
-    have h := CFSG.RankThree.PartOne.KLR.zpow_eq_zpow_of_modEq (hf1_pow x.1)
+    have h := zpow_eq_zpow_of_modEq (hf1_pow x.1)
       (Int.modEq_iff_dvd.mpr hdvd).symm
     simpa using h
 
@@ -609,18 +610,6 @@ private theorem coord_perm_l7t {L : Type} [Field L] {p f : ℕ}
   congr 1
   push_cast
   ring
-
-private theorem diagramMap_conj_rootDiagUnit_l7t {L : Type} [Field L]
-    (b : Fin TwistTag.D4.tag.rank → Lˣ) :
-    (diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag b * diagramMap TwistTag.D4 L =
-      rootDiagUnit TwistTag.D4.tag (fun i => b (TwistTag.D4.perm i)) := by
-  have h := diagramMap_mul_rootDiagUnit (t := TwistTag.D4) (K := L)
-    (b := fun i => b (TwistTag.D4.perm i))
-  have h' : diagramMap TwistTag.D4 L *
-      rootDiagUnit TwistTag.D4.tag (fun i => b (TwistTag.D4.perm i)) =
-      rootDiagUnit TwistTag.D4.tag b * diagramMap TwistTag.D4 L := by
-    simpa using h
-  rw [mul_assoc, ← h', ← mul_assoc, inv_mul_cancel, one_mul]
 
 theorem diagramMap_conj_of_mem_twistedTorus {L : Type} [Field L]
     {p f : ℕ} {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ (p ^ f)) {eps : ℤ} (heps : eps = 1 ∨ eps = -1)

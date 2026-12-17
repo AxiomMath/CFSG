@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -270,17 +272,6 @@ theorem Q16Q16.mem_group_right {x y x' y' : G} {g : G}
     (hg : g ∈ Subgroup.closure ({x', y'} : Set G)) : g ∈ Q16Q16.group x y x' y' :=
   Subgroup.mem_sup_right hg
 
-theorem card_le_two_of_cyclic_exponent_two {P : Type*} [Group P] [Finite P] [IsCyclic P]
-    (h : ∀ p : P, p ^ 2 = 1) : Nat.card P ≤ 2 := by
-  classical
-  have := Fintype.ofFinite P
-  have h1 := IsCyclic.card_pow_eq_one_le (α := P) (n := 2) (by norm_num)
-  have h2 : (Finset.univ.filter fun a : P => a ^ 2 = 1) = Finset.univ := by
-    ext a
-    simp [h a]
-  rw [h2, Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  exact h1
-
 theorem Q16Q16.image_sq_eq_one {x y x' y' : G} (h : Q16Q16 x y x' y') (N : Subgroup G) [N.Normal]
     (hcyc : IsCyclic ↥((Q16Q16.group x y x' y').map (QuotientGroup.mk' N))) :
     ∀ g ∈ Q16Q16.group x y x' y', (QuotientGroup.mk' N g) ^ 2 = 1 := by
@@ -345,7 +336,7 @@ theorem Q16Q16.card_image_le_two [Finite G] {x y x' y' : G} (h : Q16Q16 x y x' y
     Nat.card ↥((Q16Q16.group x y x' y').map (QuotientGroup.mk' N)) ≤ 2 := by
   have := hcyc
   have : Finite ↥((Q16Q16.group x y x' y').map (QuotientGroup.mk' N)) := inferInstance
-  refine card_le_two_of_cyclic_exponent_two fun p => ?_
+  refine card_le_two_of_isCyclic fun p => ?_
   obtain ⟨p, g, hg, rfl⟩ := p
   exact Subtype.ext (by simpa using h.image_sq_eq_one N hcyc g hg)
 
@@ -402,11 +393,6 @@ theorem Q16Q16.card_inf_ge [Finite G] {x y x' y' : G} (h : Q16Q16 x y x' y')
       Nat.card ↥(N.subgroupOf Q) * 2 := Nat.mul_le_mul_left _ h2
   omega
 
-theorem orderOf_eq_eight_of_pow {g : G} (h4 : g ^ 4 ≠ 1) (h8 : g ^ 8 = 1) : orderOf g = 8 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := orderOf_eq_prime_pow (p := 2) (n := 2) (x := g) (by simpa using h4) (by simpa using h8)
-  simpa using this
-
 theorem Q16Q16.exists_orderOf_eight {x y x' y' : G} (h : Q16Q16 x y x' y') (N : Subgroup G)
     (hmul : ∀ a ∈ Q16Q16.group x y x' y', ∀ b ∈ Q16Q16.group x y x' y', a ∉ N → b ∉ N →
       a * b ∈ N) :
@@ -422,10 +408,10 @@ theorem Q16Q16.exists_orderOf_eight {x y x' y' : G} (h : Q16Q16 x y x' y') (N : 
     Q16Q16.mem_group_right (Subgroup.subset_closure
       (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
   by_cases hxN : x ∈ N
-  · exact ⟨x, hxN, orderOf_eq_eight_of_pow hx4 hx8⟩
+  · exact ⟨x, hxN, orderOf_eq_eight_of hx4 hx8⟩
   by_cases hy'N : y' ∈ N
   · by_cases hx'N : x' ∈ N
-    · exact ⟨x', hx'N, orderOf_eq_eight_of_pow (by rw [← h44]; exact hx4) (by
+    · exact ⟨x', hx'N, orderOf_eq_eight_of (by rw [← h44]; exact hx4) (by
         rw [show (8 : ℕ) = 4 * 2 by norm_num, pow_mul, ← h44, ← pow_mul]; exact hx8)⟩
     ·
       have hwN : y' * x' ∉ N := fun hw => hx'N (by
@@ -448,7 +434,7 @@ theorem Q16Q16.exists_orderOf_eight {x y x' y' : G} (h : Q16Q16 x y x' y') (N : 
         norm_num
         exact hx'8
       have hcomm : Commute x (y' * x') := (show Commute x y' from hxy').mul_right hxx'
-      refine ⟨x * (y' * x'), hg, orderOf_eq_eight_of_pow ?_ ?_⟩
+      refine ⟨x * (y' * x'), hg, orderOf_eq_eight_of ?_ ?_⟩
       · rw [hcomm.mul_pow, hw4, mul_one]
         exact hx4
       · rw [hcomm.mul_pow, show (8 : ℕ) = 4 * 2 by norm_num, pow_mul (y' * x'), hw4, one_pow,
@@ -461,7 +447,7 @@ theorem Q16Q16.exists_orderOf_eight {x y x' y' : G} (h : Q16Q16 x y x' y') (N : 
       rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, hy'2, ← pow_mul]
       exact hx'8
     have hcomm : Commute x y' := hxy'
-    refine ⟨x * y', hg, orderOf_eq_eight_of_pow ?_ ?_⟩
+    refine ⟨x * y', hg, orderOf_eq_eight_of ?_ ?_⟩
     · rw [hcomm.mul_pow, hy'4, mul_one]
       exact hx4
     · rw [hcomm.mul_pow, show (8 : ℕ) = 4 * 2 by norm_num, pow_mul y', hy'4, one_pow, mul_one]

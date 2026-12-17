@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622KDDefs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKDOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -67,7 +68,7 @@ theorem p622_le_of_orbit_length_one [Finite G] (z : G) (p : ℕ) (hp : p.Prime) 
         have h2 : z * (u : G) * z⁻¹ = (u : G) := congrArg Subtype.val h1
         exact mul_inv_eq_iff_eq_mul.mp h2
       exact hN3 (U₀.map L.subtype) hle hU₀'2 hne hcent
-        (Subgroup.mem_inf.mpr ⟨normalizer_map_mem hxN, x.2⟩)
+        (Subgroup.mem_inf.mpr ⟨Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hxN, x.2⟩)
     ·
       have hT' : CFSG.ABGLocalTools.IsSylowOf 2 (T.subgroupOf L) ⊤ := by
         apply (CFSG.ABGLocalTools.isSylowOf_map_subtype_iff L).mp

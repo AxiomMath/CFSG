@@ -21,7 +21,7 @@ theorem rootIrrModel_sp {n : ℕ} {F : Type} [Field F] [CharP F 2] (hcore : SpCo
   by_cases hRT : R ≤ T
   · exact Or.inl (le_antisymm hRT hTR)
   right
-  obtain ⟨x, hxR, hxT⟩ := IsConcreteLE.not_le_iff_exists.1 hRT
+  obtain ⟨x, hxR, hxT⟩ := not_le_iff_exists_mem_notMem.1 hRT
   obtain ⟨w, l, haw, hxw⟩ := exists_param_of_mem_spRad ha (hRP hxR)
   have hw : ∀ c : F, w ≠ c • a := fun c hc =>
     hxT ((hT.1 x).2 ⟨l, mat_eq_spTrans_of_param hxw hc⟩)

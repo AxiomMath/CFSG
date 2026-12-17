@@ -42,7 +42,7 @@ theorem hxcent (hc : Ctx B x L) : x ∈ Subgroup.centralizer (L : Set G) :=
   Subgroup.mem_centralizer_iff.2 fun _l hl => Subgroup.mem_centralizer_singleton_iff.1 (hc.hLX hl)
 
 theorem hxker (hc : Ctx B x L) : x ∈ centModSubgroup 3 L :=
-  centMod_iff.1 (centMod_of_mem_centralizer hc.hxcent)
+  centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hc.hxcent)
 
 theorem simple (hc : Ctx B x L) : IsSimpleGroup (PQuot 3 L) := by
   have hq := (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hc.hL).2

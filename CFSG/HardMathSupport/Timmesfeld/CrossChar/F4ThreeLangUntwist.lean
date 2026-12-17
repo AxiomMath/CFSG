@@ -82,7 +82,7 @@ theorem f4Three_exists_untwist_neg {w₀ : WeylGroup τ} (hw₀ : ∀ u : Fin τ
       have hneg : -γ ∈ kernelRoots χ := by
         rw [kernelRoots_rootCharHom] at hγ ⊢
         refine ⟨IsRoot.neg hγ.1, ?_⟩
-        rw [show -γ = (-1 : ℤ) • γ by rw [neg_one_smul], rootChar_zsmul, hγ.2, one_zpow]
+        rw [show -γ = (-1 : ℤ) • γ by rw [neg_one_smul], Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hγ.2, one_zpow]
       exact pinnedX_mem_rootSpan hneg _
     exact fun g hg => hmap ⟨g, hg, rfl⟩
   have hn₀Z : n₀ * y₁ * n₀⁻¹ ∈ Z := by

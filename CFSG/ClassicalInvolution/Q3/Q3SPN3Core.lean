@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscSPN12
 public import CFSG.ClassicalInvolution.Asc77.AscT7PF
 public import CFSG.ClassicalInvolution.Q3.Q3PBranch
 public import CFSG.ClassicalInvolution.Q3.Q3WStd
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -50,7 +51,7 @@ theorem spinGroup_eq_fixed_sup_centralizer3 (hodd : Odd (Nat.card F)) (hF3 : Nat
   have h₂ : elemOn Q fr.perp ≤
       (Subgroup.centralizer ({x} : Set (spinGroup Q))).map (spinAction Q) :=
     elemOn_le_map_centralizer3 hF3 hrange hZ3 hθxO
-      (fun y hy => by rw [hx]; exact La_neg_one_of_mem_perp fr hy)
+      (fun y hy => by rw [hx]; exact Bootstrap.La_neg_one_of_mem_perp fr hy)
   have hHO : (fixedGroup α ⊔ Subgroup.centralizer ({x} : Set (spinGroup Q))).map
       (spinAction Q) ≤ TauCeti.QuadraticMap.orthogonalGroup Q := by
     rintro _ ⟨y, -, rfl⟩
@@ -88,7 +89,7 @@ theorem spinGen_core3 (hodd : Odd (Nat.card F)) (hF3 : Nat.card F = 3)
         {q | q ∈ ψ.range ∧ ψ x * q = q * ψ x})) := by
   classical
   set v : ↥(inducedAutOn ψ.range) := toInducedAutOn ψ.range ⟨s, hs⟩ with hvdef
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h3 : 3 ≤ Module.finrank F (ι → F) := by omega
   obtain ⟨e, he, hker, hnorm, hcent⟩ := exists_hom_spin hodd hQ h3 hrange ψ hψ
   have hσ : ∀ g : spinGroup Q, spinAction Q g ∈ fr.La.range ⊔ fr.swap.La.range →

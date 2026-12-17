@@ -14,24 +14,12 @@ open CFSG.Blueprint (LieModel)
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private lemma r95_opp_le_self (p : ℕ) (Y : Subgroup G) : Opp p Y ≤ Y := by
-  unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
-  exact (Subgroup.closure_le Y).2 fun _ hx => hx.1
-
-omit [Finite G] in
-private lemma r95_opp_le_L9 (Y W : Subgroup G) : Opp 3 Y ≤ L9 Y W := by
-  intro x hx
-  have h : (Opp 3 Y).map (MulAut.conj ((1 : ↥W) : G)).toMonoidHom ≤ L9 Y W :=
-    le_iSup (fun w : ↥W => (Opp 3 Y).map (MulAut.conj (w : G)).toMonoidHom) 1
-  simpa using h ⟨x, hx, rfl⟩
-
 theorem r95_prod_of_lbar_le {D : Data G} {Y H D₃ : Subgroup G} (hyp : Hyp91 D Y H D₃)
     (hH : H ≠ ⊤) (h92 : R92 D) (hLM : img9 H (L9 Y H) ≤ img9 H (H ⊓ D.M)) :
     H = (H ⊓ D.M) ⊔ I9 H := by
   have hHL : H = L9 Y H ⊔ (H ⊓ D.M) := (h92 Y H D₃ hyp hH).1
   have hYH : Y ≤ H := hyp.2.1.1
-  have hXH : Opp 3 Y ≤ H := (r95_opp_le_self 3 Y).trans hYH
+  have hXH : Opp 3 Y ≤ H := (opp_le_self 3 Y).trans hYH
   have hLH : L9 Y H ≤ H := iSup_le fun h => by
     rintro _ ⟨x, hx, rfl⟩
     exact H.mul_mem (H.mul_mem h.2 (hXH hx)) (H.inv_mem h.2)
@@ -75,8 +63,8 @@ theorem r95_section_lbar {D : Data G} {Y H D₃ : Subgroup G} (hyp : Hyp91 D Y H
     ∃ (E : Subgroup (Lbar9 Y H)) (π : E →* BarO3 (Opp 3 Y)), Function.Surjective π := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hYH : Y ≤ H := hyp.2.1.1
-  have hXH : Opp 3 Y ≤ H := (r95_opp_le_self 3 Y).trans hYH
-  have hXL : Opp 3 Y ≤ L9 Y H := r95_opp_le_L9 Y H
+  have hXH : Opp 3 Y ≤ H := (opp_le_self 3 Y).trans hYH
+  have hXL : Opp 3 Y ≤ L9 Y H := opp_le_L9 Y H
   let φ : ↥H →* Hbar9 H := QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥H)
   let ι : ↥(Opp 3 Y) →* Lbar9 Y H :=
     (φ.comp (Subgroup.inclusion hXH)).codRestrict (img9 H (L9 Y H)) fun x =>

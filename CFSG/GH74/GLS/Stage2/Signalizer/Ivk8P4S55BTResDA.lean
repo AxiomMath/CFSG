@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14Diag
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpComp
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoI1Basic
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14Pair
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,14 +20,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type*} [Group G]
-
-theorem mem_zpowers_mul_self_of_odd {x : G} (hx : Odd (orderOf x)) : x ∈ zpowers (x * x) := by
-  obtain ⟨m, hm⟩ := hx
-  refine Subgroup.mem_zpowers_iff.mpr ⟨((m + 1 : ℕ) : ℤ), ?_⟩
-  rw [zpow_natCast, ← sq, ← pow_mul]
-  calc x ^ (2 * (m + 1)) = x ^ (2 * m + 1) * x := by
-        rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, pow_succ]
-    _ = x := by rw [← hm, pow_orderOf_eq_one, one_mul]
 
 variable {L₁ L₂ : Subgroup G}
 
@@ -111,7 +107,7 @@ theorem le_right_of_odd (h : PairShape L₁ L₂) (hs₁ : ∀ a ∈ L₁, s * a
       (fun x hx => (mem_projOne.mp hx).1) (projOne_normal h hs₁ hΔN) with hc | heq
   · intro n hn
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute h.comm (hNK hn)
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm (hNK hn)
     have haA : a ∈ projOne h.comm N := ⟨ha, b, hb, hn⟩
     have hac := (hc haA).2
     have ha2 : a * a = 1 :=
@@ -192,7 +188,7 @@ theorem eq_bot_of_odd (h : PairShape L₁ L₂) (hs2 : s * s = 1) (hs₁ : ∀ a
     intro b hb n hn
     have ha : s * b * s⁻¹ ∈ L₁ := hs₂ b hb
     have e : (s * b * s⁻¹) * (s * (s * b * s⁻¹) * s⁻¹) = b * (s * b * s⁻¹) := by
-      rw [CFSG.GH74.GLS.Stage2.Final.Thm6.L20.swap_swap hs2]
+      rw [conj_conj_eq_of_mul_self hs2]
       exact h.comm _ ha b hb
     rw [← e]
     exact hΔN _ ha n hn

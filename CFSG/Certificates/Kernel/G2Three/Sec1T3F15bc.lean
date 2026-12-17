@@ -5,6 +5,12 @@ public import CFSG.Certificates.Kernel.G2Three.Sec1T3F13
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabRank
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3CSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -16,26 +22,16 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {elt : ℕ → Γ} {P C V Q : ℕ}
 
-theorem f15bc_hasB_one (i : ℕ) : hasB 1 i = true ↔ i = 0 := by
-  rw [hasB_eq, Nat.testBit_one_eq_true_iff_self_eq_zero]
-
 omit [Finite Γ] in
 theorem f15bc_card (hR : RealT elt P C V Q) {m : ℕ} {K : Subgroup Γ}
     (hK : RepM elt m (K : Set Γ)) : Nat.card K = pop m := by
   rw [← pop_sound hR.inj hK]
   exact Nat.card_coe_set_eq (K : Set Γ)
 
-omit [Finite Γ] in
-theorem f15bc_comm_of_sq {x y : Γ} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y * (x * y) = 1) :
-    x * y = y * x := by
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_left hxy).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [inv_eq_of_mul_eq_one_left hy, inv_eq_of_mul_eq_one_left hx]
-
 theorem f15bc_card_closure_le {Y : Type} [Group Y] [Finite Y] (hsq : ∀ y : Y, y * y = 1) :
     ∀ s : Finset Y, Nat.card (closure (s : Set Y)) ≤ 2 ^ s.card := by
   classical
-  have hcomm : ∀ x y : Y, x * y = y * x := fun x y => f15bc_comm_of_sq (hsq x) (hsq y) (hsq _)
+  have hcomm : ∀ x y : Y, x * y = y * x := fun x y => comm_of_mul_self_eq_one (hsq x) (hsq y) (hsq _)
   intro s
   induction s using Finset.induction_on with
   | empty => simp
@@ -115,7 +111,7 @@ theorem f15bc_imgR_one {m : ℕ} {E : Subgroup Γ} (hE : RepM elt m (E : Set Γ)
   · intro h x hx
     obtain ⟨i, hi, rfl⟩ := hE.2 x hx
     have hb : hasB (imgR Q m) (atR Q i) = true := (imgR_bit _ _ _).2 ⟨i, hi, (hE.1 i hi).2 hx, rfl⟩
-    rw [h, f15bc_hasB_one] at hb
+    rw [h, f14fg_hasB_one] at hb
     rw [← hR.sq hi, hb, hR.one]
   · intro h
     apply Nat.eq_of_testBit_eq
@@ -137,7 +133,7 @@ theorem f15bc_imgR_one {m : ℕ} {E : Subgroup Γ} (hE : RepM elt m (E : Set Γ)
 omit [Finite Γ] in
 theorem f15bc_commE_one {x y : ℕ} (hx : x < 128) (hy : y < 128) :
     hasB 1 (commE P C V x y) = true ↔ elt x * elt y = elt y * elt x := by
-  rw [f15bc_hasB_one, ← f15bc_elt_eq_one hR (i := commE P C V x y) (atR_lt _ _), commE_elt hR hx hy,
+  rw [f14fg_hasB_one, ← f15bc_elt_eq_one hR (i := commE P C V x y) (atR_lt _ _), commE_elt hR hx hy,
     commutatorElement_eq_one_iff_mul_comm]
 
 end Tables
@@ -215,11 +211,11 @@ theorem f15bc_five_six (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = s
   classical
   have hinj := hR.inj
   unfold f15cK at hc
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hc
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hc
   obtain ⟨c6, -, -, hab, hpr, -⟩ := hc
   have hSs := f11_Ss hR hg c6
   unfold f15bK at hb
-  simp only [bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at hb
+  simp only [C690.gcBA, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at hb
   obtain ⟨-, -, -, -, -, -, cFs, -, -, -, -, -, hFsab, hFs16, -⟩ := hb
   have h5 : ∀ U : Subgroup Γ, U ≤ fr.Sσ → IsMulCommutative U → Nat.card U ≤ 16 := by
     intro U hU hUc
@@ -229,7 +225,7 @@ theorem f15bc_five_six (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = s
     have habR : abR P C V (rgAt RG k) 1 = true := by
       have hmem := (f15bc_gens_mem hN hrg hk).2
       unfold abR
-      refine (recAnd_iff _ _).2 fun t ht => (recAnd_iff _ _).2 fun u hu => ?_
+      refine (allRec_iff _ _).2 fun t ht => (allRec_iff _ _).2 fun u hu => ?_
       rw [f15bc_commE_one hR (x := genAt (rgAt RG k) t) (y := genAt (rgAt RG k) u)
         (fld127_lt _ _) (fld127_lt _ _)]
       have ht' := (hrep'.1 _ (fld127_lt _ _)).1 (hmem t ht)
@@ -241,7 +237,7 @@ theorem f15bc_five_six (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = s
     exact Nat.le_of_ble_eq_true h2
   refine ⟨h5, ?_, ?_⟩
   · unfold pRankK at hpr
-    rw [strictN_eq] at hpr
+    rw [KS.Ord.strictN_eqO] at hpr
     set F : ℕ → ℕ := fun k => strictN (entL L k) fun K =>
       nIf(bAnd(subM K (closK C [1, 2, 3, 4, 5, 6] R), Nat.beq (imgR Q K) 1), pop K, 0) with hF
     have hval : ∀ k < N, ∀ E : Subgroup Γ, E ≤ fr.Sσ → RepM elt (entL L k) (E : Set Γ) →
@@ -256,7 +252,7 @@ theorem f15bc_five_six (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = s
         exact (f15bc_imgR_one hR hrep).2 hsq
       rw [hF]
       dsimp only
-      rw [strictN_eq, hs, hi, f15bc_card hR hrep]
+      rw [KS.Ord.strictN_eqO, hs, hi, f15bc_card hR hrep]
     rw [f15bc_pRank_eq]
     unfold Open.pRank
     have hub : ∀ j ∈ {j | ∃ E : Subgroup Γ, E ≤ fr.Sσ ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ j},
@@ -278,14 +274,14 @@ theorem f15bc_five_six (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = s
         have hrep' : RepM elt (entL L k) (E : Set Γ) := hrep
         rw [hF] at hk16
         dsimp only at hk16
-        rw [strictN_eq] at hk16
+        rw [KS.Ord.strictN_eqO] at hk16
         cases hcond : bAnd(subM (entL L k) (closK C [1, 2, 3, 4, 5, 6] R),
             Nat.beq (imgR Q (entL L k)) 1)
         · rw [hcond] at hk16
           change 16 = 0 at hk16
           exact absurd hk16 (by norm_num)
         · rw [hcond] at hk16
-          rw [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hcond
+          rw [C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hcond
           refine ⟨E, hE, isElemAbelian_iff_sq.2 ((f15bc_imgR_one hR hrep').1 hcond.2), ?_⟩
           rw [f15bc_card hR hrep']
           exact hk16.symm
@@ -320,35 +316,6 @@ theorem f15bc_five_six (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = s
     omega
 
 end Five
-
-theorem f15bc_testBit_sub_pow {G g : ℕ} (h : G.testBit g = true) (j : ℕ) :
-    (G - 2 ^ g).testBit j = (G.testBit j && !decide (j = g)) := by
-  have hq : (G / 2 ^ g) % 2 = 1 := by
-    have := Nat.testBit_div_two_pow (n := g) G 0
-    rw [Nat.zero_add, h, Nat.testBit_zero] at this
-    simpa using this
-  have hr : G % 2 ^ g < 2 ^ g := Nat.mod_lt _ (by positivity)
-  have e1 : G = 2 ^ g * (G / 2 ^ g) + G % 2 ^ g := (Nat.div_add_mod G _).symm
-  have hx : 1 ≤ G / 2 ^ g := Nat.pos_of_ne_zero fun h0 => by rw [h0] at hq; simp at hq
-  have e2 : G - 2 ^ g = 2 ^ g * (G / 2 ^ g - 1) + G % 2 ^ g := by
-    rw [Nat.mul_sub_one]
-    have : 2 ^ g ≤ 2 ^ g * (G / 2 ^ g) := Nat.le_mul_of_pos_right _ hx
-    omega
-  rw [e2, Nat.testBit_two_pow_mul_add _ hr]
-  conv_rhs => rw [e1, Nat.testBit_two_pow_mul_add _ hr]
-  by_cases hj : j < g
-  · simp [hj, show j ≠ g by omega]
-  · simp only [hj, ite_false]
-    by_cases hjg : j = g
-    · subst hjg
-      simp only [Nat.sub_self, Nat.testBit_zero, decide_true, Bool.not_true, Bool.and_false]
-      have : (G / 2 ^ j - 1) % 2 = 0 := by omega
-      simp [this]
-    · simp only [hjg, decide_false, Bool.not_false, Bool.and_true]
-      obtain ⟨k, hk⟩ : ∃ k, j - g = k + 1 := ⟨j - g - 1, by omega⟩
-      rw [hk, ← Nat.testBit_div_two, ← Nat.testBit_div_two]
-      congr 1
-      omega
 
 omit [Finite Γ] in
 theorem f15bc_repBot (hR : RealT elt P C V Q) : RepM elt 1 ((⊥ : Subgroup Γ) : Set Γ) := by
@@ -478,7 +445,7 @@ theorem f15bc_four (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = sGen 
       K = closure (rgSet elt RG k) := fun k hk K hK =>
     (f15bc_gen hR hlat hN ho hp hrg hall hk (hL.le hk hK) hK).symm
   unfold f15bK at hb
-  simp only [bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at hb
+  simp only [C690.gcBA, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at hb
   obtain ⟨c5, c6, -, -, cF, -, cFs, -, -, -, -, hjFs, hel, h16, hkF, hkFs, hne, hMxF, hMx⟩ := hb
   have hS := f11_S hR (fun s hs => hg s (by omega)) c5
   have hSs := f11_Ss hR hg c6
@@ -512,7 +479,7 @@ theorem f15bc_four (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = sGen 
     rw [hasB_eq] at hMxF
     change ((maxIdx L (secC Q L N (closK C [1, 2, 3, 4, 5] R) 1) N - 2 ^ kF) ||| 2 ^ kFs).testBit
       k = true ↔ _
-    rw [Nat.testBit_or, f15bc_testBit_sub_pow hMxF, Nat.testBit_two_pow]
+    rw [Nat.testBit_or, testBit_sub_pow hMxF, Nat.testBit_two_pow]
     simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
       decide_eq_true_eq, eq_comm (a := kFs)]
   have hkFN : kF < N := by
@@ -588,7 +555,7 @@ theorem f15bc_conjM_mset (hR : RealT elt P C V Q) {s : ℕ} (hs : s < 128) (X : 
   have e : conjM P C V s X = Nat.rec (motive := fun _ => Nat) 0 (fun i acc =>
       nIf(hasB X i, Nat.lor acc (Nat.shiftLeft 1 (conjR (rowT P s) (rowT C (atR V s)) i)), acc))
         128 := by
-    simp only [conjM, strictN_eq]
+    simp only [conjM, KS.Ord.strictN_eqO]
   rw [e, mset_recMask (hasB X) (fun i => conjR (rowT P s) (rowT C (atR V s)) i)
     (fun i _ => atR_lt _ _)]
   ext x
@@ -764,7 +731,7 @@ theorem f15bc_three {fr : Frame Γ} (hR : RealT elt P C V Q) (hg : ∀ s < 6, el
       K = closure (rgSet elt RG k) := fun k hk K hK =>
     (f15bc_gen hR hlat hN ho hp hrg hall hk (hL.le hk hK) hK).symm
   unfold f15bK at hb
-  simp only [bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at hb
+  simp only [C690.gcBA, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at hb
   obtain ⟨-, c6, cz, cA, -, -, -, hnorm, hjA, -⟩ := hb
   obtain ⟨e1, e2, e3, e4, -, -⟩ := f13_gens hg
   obtain ⟨hz, -, -, -, -, -, -⟩ := f13_prods hR hg

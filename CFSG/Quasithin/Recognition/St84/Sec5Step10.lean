@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.Frattini.MapSubtypeLe
 import CFSG.Quasithin.Background.GoldschmidtAmalgamNBasic
 import CFSG.Quasithin.Recognition.St84.Gen.MixedCentralZData
 import CFSG.Monster.AxisCount.Abstract
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -789,7 +791,7 @@ private theorem Q_one_le_normalizer_Q_two (Y : Setup Γ G) :
 
 private theorem Q_one_le_normalizer_inf_two (Y : Setup Γ G) :
     Y.Q 1 ≤ Subgroup.normalizer ((Y.Q 2 ⊓ Y.Q 1 : Subgroup G) : Set G) :=
-  CFSG.Quasithin.F7.le_normalizer_inf (Q_one_le_normalizer_Q_two Y)
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Q_one_le_normalizer_Q_two Y)
     Subgroup.le_normalizer
 
 private theorem Q_two_inf_Q_one_subgroupOf_normal (Y : Setup Γ G) :
@@ -804,9 +806,6 @@ private theorem Q_one_eq_sup (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) :
   simpa [inf_comm, sup_comm] using h
 
 private def cOf (Y : Setup Γ G) (d : G) : V := d • Y.vert 2
-
-private theorem d_pow_three {d : G} (hd3 : orderOf d = 3) : d ^ 3 = 1 :=
-  hd3 ▸ pow_orderOf_eq_one d
 
 private theorem d_fixes_one (Y : Setup Γ G) {d : G} (hd : d ∈ Y.L 1) :
     d • Y.vert 1 = Y.vert 1 :=
@@ -825,7 +824,7 @@ private theorem cOf_ne_zero (Y : Setup Γ G) {d : G} (hd3 : orderOf d = 3)
     rw [cOf, ← hd0, ← mul_smul, pow_two]
   rw [hc] at h
   have h1 : d • (d ^ 2 • Y.vert 0) = d • Y.vert 0 := by rw [h]
-  rw [← mul_smul, show d * d ^ 2 = d ^ 3 by group, d_pow_three hd3, one_smul] at h1
+  rw [← mul_smul, show d * d ^ 2 = d ^ 3 by group, pow_three_of_orderOf hd3, one_smul] at h1
   exact vert_zero_ne_vert_two Y (h1.trans hd0)
 
 private theorem cOf_ne_two (Y : Setup Γ G) {d : G}
@@ -838,7 +837,7 @@ private theorem cOf_ne_two (Y : Setup Γ G) {d : G}
 private theorem d_smul_cOf (Y : Setup Γ G) {d : G} (hd3 : orderOf d = 3)
     (hd0 : d • Y.vert 0 = Y.vert 2) : d • cOf Y d = Y.vert 0 := by
   have hd1 : d * d * d = 1 := by
-    simpa [pow_succ, pow_two, mul_assoc] using d_pow_three hd3
+    simpa [pow_succ, pow_two, mul_assoc] using pow_three_of_orderOf hd3
   rw [cOf, ← hd0, ← mul_smul, ← mul_smul, hd1, one_smul]
 
 private theorem d_smul_vert_two (Y : Setup Γ G) (d : G) : d • Y.vert 2 = cOf Y d := rfl
@@ -917,9 +916,6 @@ private theorem AOf_le_DOf_sup_VNbr0 (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ
     AOf Y ≤ DOf Y d ⊔ Y.VNbr0 := by
   rw [AOf_eq_DOf_sup_Z_one Y H hZ hd hd3]
   exact sup_le le_sup_left ((Z_one_le_VNbr0 Y H hZ).trans le_sup_right)
-
-private theorem Q_one_le_S (Y : Setup Γ G) : Y.Q 1 ≤ Y.S := by
-  simpa [Setup.S] using Y.Q_le_edgeSylow_right 1
 
 private theorem sq_mem_AOf (Y : Setup Γ G) {x : G} (hx : x ∈ Y.Q 1) : x ^ 2 ∈ AOf Y := by
   have hS : (Y.mirror1).S = Y.edgeSylow 1 := by
@@ -1521,7 +1517,7 @@ private theorem NOf_eq_bot (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ : Y.Zt 0 
     finite_of_le_stabilizer Y.hyp (H := Y.S)
       ((Y.isSylowTwoOf_edgeSylow 0).1.trans inf_le_left)
   have hSp : IsPGroup 2 Y.S :=
-    pCoreOf_isPGroup' (Y.Gi 0 ⊓ Y.Gi 1)
+    ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0 ⊓ Y.Gi 1)
   have hNleD : NOf Y ≤ DOf Y d := NOf_le_DOf Y H hZ hd hd3
   have hNleS : NOf Y ≤ Y.S := by
     refine hNleD.trans ?_
@@ -1768,7 +1764,7 @@ private theorem VNbr2_le_centralizer_of_mem_DOf (Y : Setup Γ G) (H : Y.Sec5Hyp 
   intro g hg
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hgV2p : IsPGroup 2 (Subgroup.zpowers g) :=
-    ((pCoreOf_isPGroup' ((Y.shift 2).Gi 0)).to_le
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup ((Y.shift 2).Gi 0)).to_le
       (VNbr2_le_Q_two Y H hZ)).to_le (Subgroup.zpowers_le.mpr hg)
   have hgG1 : g ∈ Y.Gi 1 := VNbr2_le_Gi_one Y H hZ hg
   have hZ2V2 : ⁅(Y.Q 2 : Subgroup G), (Y.VNbr2 : Subgroup G)⁆ ≤ Y.Z 2 := by
@@ -2001,9 +1997,9 @@ private theorem dsFrattini_Q_zero_eq_Z_zero_of_orderOf_eq_three (Y : Setup Γ G)
     exact (Y.Z 0).mul_mem (hsqV v hv) hcommδv
   have hle : dsFrattini (Y.Q 0) ≤ Y.Z 0 :=
     CFSG.GroupTheory.frattini_map_subtype_le_of_commutator_le_of_pow_mem (p := 2)
-      (pCoreOf_isPGroup' (Y.Gi 0)) hcomm.le hsqQ
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)) hcomm.le hsqQ
   have hge : Y.Z 0 ≤ dsFrattini (Y.Q 0) := by
-    have : Fact (IsPGroup 2 ↥(Y.Q 0)) := ⟨pCoreOf_isPGroup' (Y.Gi 0)⟩
+    have : Fact (IsPGroup 2 ↥(Y.Q 0)) := ⟨ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)⟩
     have hfr := Subgroup.map_mono (f := (Y.Q 0).subtype)
       (CFSG.commutator_le_frattini_of_isPGroup (p := 2) (R := ↥(Y.Q 0)))
     rw [Subgroup.map_subtype_commutator, hcomm] at hfr
@@ -2011,58 +2007,13 @@ private theorem dsFrattini_Q_zero_eq_Z_zero_of_orderOf_eq_three (Y : Setup Γ G)
   exact le_antisymm hle hge
 
 
-private theorem d_smul_zero_ne_zero (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
-    {d : G} (hd : d ∈ Y.L 1) (hd3 : orderOf d = 3) : d • Y.vert 0 ≠ Y.vert 0 := by
-  intro hd0
-  obtain ⟨c, hcadj, hc0, hc2⟩ := Y.exists_third_nbr
-  have hdG1 : d ∈ Y.Gi 1 := Y.L_le_Gi 1 hd
-  have hd1 : d • Y.vert 1 = Y.vert 1 := MulAction.mem_stabilizer_iff.mp hdG1
-  have hd3pow : d ^ 3 = 1 := d_pow_three hd3
-  have h3d : d * d ^ 2 = d ^ 3 := (pow_succ' d 2).symm
-  have hd2 : d • Y.vert 2 = Y.vert 2 := by
-    by_contra hne
-    have hdadj : Γ.Adj (Y.vert 1) (d • Y.vert 2) := by
-      have h := (Y.hyp.adj_smul d (Y.vert 1) (Y.vert 2)).mpr (by simpa using Y.adj 1)
-      rwa [hd1] at h
-    have hne0 : d • Y.vert 2 ≠ Y.vert 0 := by
-      intro h
-      have h' : d • Y.vert 2 = d • Y.vert 0 := h.trans hd0.symm
-      exact (vert_zero_ne_vert_two Y).symm (MulAction.injective d h')
-    have hdc2 : d • Y.vert 2 = c :=
-      eq_of_adj_one_of_ne Y H hdadj hcadj hne0 hne hc0 hc2
-    have hdc : d • c = Y.vert 2 :=
-      (smul_third_of_smul_two Y H hdG1 hcadj hc0 hc2 hd0).2 hdc2
-    have h2 : d ^ 2 • Y.vert 2 = Y.vert 2 := by
-      rw [pow_two, mul_smul, hdc2, hdc]
-    have hcontra : Y.vert 2 = c := by
-      calc Y.vert 2 = d ^ 3 • Y.vert 2 := by rw [hd3pow, one_smul]
-        _ = d • (d ^ 2 • Y.vert 2) := by rw [← h3d, mul_smul]
-        _ = d • Y.vert 2 := by rw [h2]
-        _ = c := hdc2
-    exact hc2 hcontra.symm
-  have hdc : d • c = c :=
-    (smul_third_of_smul_two Y H hdG1 hcadj hc0 hc2 hd0).1 hd2
-  have hfix : ∀ v : V, Γ.Adj (Y.vert 1) v → d • v = v := by
-    intro v hv
-    by_cases hv0 : v = Y.vert 0
-    · rw [hv0]; exact hd0
-    by_cases hv2 : v = Y.vert 2
-    · rw [hv2]; exact hd2
-    have hvc : v = c := eq_of_adj_one_of_ne Y H hv hcadj hv0 hv2 hc0 hc2
-    rw [hvc]; exact hdc
-  exact (CFSG.Quasithin.F6.GoldAmN.not_mem_of_isPGroup_two
-    (pCoreOf_isPGroup' (Y.Gi 1)) hd3)
-    ((Y.hyp.isLocL2_oTwoPrime (Y.vert 1)).N_fixes_neighbors_mem_Q Y.hyp.adj_smul
-      (Y.hyp.finite_stab (Y.vert 1)) (Y.hyp.valency (Y.vert 1)).2
-      (Y.hyp.valency (Y.vert 1)).1 (x := ⟨d, hd⟩) hfix)
-
 private theorem d_sq_smul_zero_eq_two (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     {d : G} (hd : d ∈ Y.L 1) (hd3 : orderOf d = 3) (hd0 : d • Y.vert 0 ≠ Y.vert 0)
     (hd02 : d • Y.vert 0 ≠ Y.vert 2) : d⁻¹ • Y.vert 0 = Y.vert 2 := by
   obtain ⟨c, hcadj, hc0, hc2⟩ := Y.exists_third_nbr
   have hdG1 : d ∈ Y.Gi 1 := Y.L_le_Gi 1 hd
   have hd1 : d • Y.vert 1 = Y.vert 1 := MulAction.mem_stabilizer_iff.mp hdG1
-  have hd3pow : d ^ 3 = 1 := d_pow_three hd3
+  have hd3pow : d ^ 3 = 1 := pow_three_of_orderOf hd3
   have h3d : d * d ^ 2 = d ^ 3 := (pow_succ' d 2).symm
   have hd2inv : d ^ 2 = d⁻¹ :=
     eq_inv_of_mul_eq_one_right (by rw [← pow_succ']; exact hd3pow)
@@ -2102,7 +2053,7 @@ private theorem d_smul_zero_eq_two_or_inv (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀
     {d : G} (hd : d ∈ Y.L 1) (hd3 : orderOf d = 3) :
     d • Y.vert 0 = Y.vert 2 ∨ d⁻¹ • Y.vert 0 = Y.vert 2 := by
   by_cases hd0 : d • Y.vert 0 = Y.vert 0
-  · exact absurd hd0 (d_smul_zero_ne_zero Y H hd hd3)
+  · exact absurd hd0 (smul_vert_zero_ne_of_orderOf_three Y H hd hd3)
   · by_cases hd02 : d • Y.vert 0 = Y.vert 2
     · exact Or.inl hd02
     · exact Or.inr (d_sq_smul_zero_eq_two Y H hd hd3 hd0 hd02)
@@ -2174,7 +2125,7 @@ theorem isElemSec_Z_zero_Q_zero (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfinQ : Finite ↥(Y.Q 0) :=
     finite_of_le_stabilizer Y.hyp (H := Y.Q 0) (Y.Q_le_Gi 0)
-  have hQ2 : Fact (IsPGroup 2 ↥(Y.Q 0)) := ⟨pCoreOf_isPGroup' (Y.Gi 0)⟩
+  have hQ2 : Fact (IsPGroup 2 ↥(Y.Q 0)) := ⟨ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)⟩
   obtain ⟨d, hdJ, hd3⟩ := Y.exists_J_three H
   obtain ⟨-, -, -, -, -, hcomm, hfratt⟩ :=
     Y.s52_step10 H hZ (Y.J_le_L 1 hdJ) hd3

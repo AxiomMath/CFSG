@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LagAdapted
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaLagrangian
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -75,7 +79,7 @@ theorem eichler_mul_eichler_mem_omegaO2Cent [Finite K] [CharP K 2] [FiniteDimens
     (hxx : polar Q (omegaInvNil s x₁) x₂ = 0) :
     eichler Q (omegaInvNil s x₁) (omegaInvNil s y₁) *
       eichler Q (omegaInvNil s x₂) (omegaInvNil s y₂) ∈ omegaO2Cent Q s := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   set W := omegaInvSpace s with hWdef
   have hWiso : ∀ v ∈ W, ∀ w ∈ W, polar Q v w = 0 := fun v hv w hw =>
     polar_of_mem_omegaInvSpace hs hss hv hw
@@ -148,7 +152,7 @@ theorem lagAdapted_eichler_typeA [CharP K 2] [FiniteDimensional K V] {s : V ≃�
       omegaInvSpace (eichler Q (omegaInvNil s x) (omegaInvNil s y)) =
         Submodule.span K {omegaInvNil s x, omegaInvNil s y} ∧
       finrank K (omegaInvSpace (eichler Q (omegaInvNil s x) (omegaInvNil s y))) = 2 := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   set a := omegaInvNil s x with ha
   set b := omegaInvNil s y with hb
   have haW : a ∈ omegaInvSpace s := omegaInvNil_mem_omegaInvSpace s x
@@ -164,7 +168,7 @@ theorem lagAdapted_eichler_typeA [CharP K 2] [FiniteDimensional K V] {s : V ≃�
   have hEz : ∀ z, E z = z + polar Q z a • b - polar Q z b • a := fun z =>
     eichler_apply_of_singular hQa hQb hab z
   have hNE : ∀ z, omegaInvNil E z = polar Q z a • b + polar Q z b • a := fun z => by
-    rw [omegaInvNil_apply, hEz, omegaInv_sub_eq_add K (z + polar Q z a • b)]
+    rw [omegaInvNil_apply, hEz, OrthogonalLagrangian.vec_sub_eq_add K (z + polar Q z a • b)]
     abel
   have hEE : E * E = 1 := by
     rw [hE, eichler_mul hab hab, omegaInv_add_self K, eichler_zero_right]

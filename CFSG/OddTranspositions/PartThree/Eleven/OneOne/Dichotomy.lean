@@ -9,6 +9,8 @@ import CFSG.GroupTheory.CardSupInf
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.OddTranspositions.CommutatorSize
 import CFSG.OddTranspositions.WidthOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -426,31 +428,6 @@ private theorem s11y_sigma_mem_alt_iff (h : ElevenOneHyp hC) {S : Subgroup G} {v
       rw [s11y_sigma_apply]
       exact s11y_sigmaEquiv_spec h hv n i)
 
-omit [Finite G] in
-private theorem s11y_mem_normalizer_map {C : Subgroup G} {Q : Subgroup C} {a : C}
-    (ha : a ∈ Subgroup.normalizer Q) :
-    (a : G) ∈ Subgroup.normalizer (Q.map (Subgroup.subtype C)) := by
-  rw [Subgroup.mem_normalizer_iff_conj_image_eq] at ha ⊢
-  have h := congrArg (fun S : Set C => (Subgroup.subtype C : C → G) '' S) ha
-  rw [Set.image_image] at h
-  have h2 : (fun q : C => (Subgroup.subtype C) ((MulAut.conj a) q)) =
-      (fun q : C => (MulAut.conj (a : G)) ((Subgroup.subtype C) q)) := by
-    funext q; rfl
-  rw [h2] at h
-  have h3 : (Subgroup.subtype C : C → G) '' (Q : Set C) =
-      (Q.map (Subgroup.subtype C) : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨q, hq, rfl⟩
-      exact Subgroup.mem_map.mpr ⟨q, hq, rfl⟩
-    · intro hx
-      change x ∈ (Q.map (Subgroup.subtype C) : Subgroup G) at hx
-      rw [Subgroup.mem_map] at hx
-      obtain ⟨q, hq, rfl⟩ := hx
-      exact ⟨q, hq, rfl⟩
-  rw [← Set.image_image, h3] at h
-  exact h
-
 private theorem s11y_conj_mem_Delta (h : ElevenOneHyp hC) {S : Sylow 2 G} {v : Fin 4 → G}
     {T : Sylow 2 (Halpha D hC.alpha)} (hv : ElevenFrame hC (S : Subgroup G) v)
     (hTS : (T : Subgroup (Halpha D hC.alpha)).map (Halpha D hC.alpha).subtype ≤ S)
@@ -544,7 +521,7 @@ private theorem s11y_frattini (h : ElevenOneHyp hC) {S : Sylow 2 G} {v : Fin 4 �
       _ = (T : Subgroup H).map H.subtype := by rw [hcomp]
   have haT : (a : G) ∈ Subgroup.normalizer
       ((T : Subgroup H).map H.subtype) := by
-    have := s11y_mem_normalizer_map ha
+    have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map ha
     rwa [hPmap] at this
   have haNu : (a : G) ∈ s11y_Nu hC ((S : Set G) ∩ D) :=
     s11y_mem_Nu_of_normalizes_T h hv hTS a.2 haT
@@ -749,18 +726,6 @@ private theorem s11y_exists_y (h : ElevenOneHyp hC) {S : Sylow 2 G} {v : Fin 4 �
       _ = n₀ * v (τ 3) * n₀⁻¹ := by rw [h1]
       _ = n₀ * (n₀⁻¹ * w 3 * n₀) * n₀⁻¹ := by rw [← hτ_spec 3]
       _ = hC.d := by rw [hw3]; group
-
-private theorem s11y_card_closure_le_comm {X : Type*} [CommGroup X] {ι : Type*}
-    (s : Finset ι) (f : ι → X) (hsq : ∀ i ∈ s, f i ^ 2 = 1) :
-    Nat.card (Subgroup.closure (f '' (↑s : Set ι))) ≤ 2 ^ s.card := by
-  have hset := Finset.closure_image_eq_image_powerset s f hsq
-  have hmain : ((fun S : Finset ι => ∏ i ∈ S, f i) '' (↑s.powerset : Set (Finset ι))).ncard
-      ≤ 2 ^ s.card := by
-    calc ((fun S : Finset ι => ∏ i ∈ S, f i) '' (↑s.powerset : Set (Finset ι))).ncard
-        ≤ ((↑s.powerset : Set (Finset ι))).ncard := Set.ncard_image_le s.powerset.finite_toSet
-      _ = 2 ^ s.card := by rw [Set.ncard_coe_finset, Finset.card_powerset]
-  rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, hset]
-  exact hmain
 
 private theorem s11y_v_mem_D {S : Subgroup G} {v : Fin 4 → G}
     (hv : ElevenFrame hC S v) (i : Fin 4) : v i ∈ D :=

@@ -4,6 +4,12 @@ public import CFSG.RankThree.PartTwo.KFacts.KP4Gen
 public import CFSG.RankThree.PartTwo.KFacts.KP4Aut
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import Certificates.Certificate13951
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,7 +19,7 @@ open Equiv Subgroup CFSG CFSG.Blueprint CFSG.ComponentClassification.WittDesign
 open CFSG.RankThree.Asc83Table (Automizer automizerCongr automizerOfEq)
 open CFSG.RankThree.Asc83Table.M22 (x y X Y E GI)
 open CFSG.RankThree.PartTwo (invariantPiSubgroups maxInvariantPiSubgroups piCompl piOf)
-open CFSG.RankThree.PartTwo.Sec4.Sporadic (map_symm_map map_map_symm image_maxInvariantPiSubgroups
+open CFSG.RankThree.PartTwo.Sec4.Sporadic (image_maxInvariantPiSubgroups
   map_mem_invariantPiSubgroups_iff)
 open CFSG.RankThree.LocalRank (aschbacherSolvableCore)
 
@@ -21,41 +27,16 @@ section Transport
 
 variable {G G' : Type*} [Group G] [Group G'] (ψ : G ≃* G')
 
-theorem map_centralizer_singleton (a : G) :
-    (centralizer ({a} : Set G)).map ψ.toMonoidHom = centralizer ({ψ a} : Set G') := by
-  ext g
-  rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact ⟨fun h => by simpa using h.map ψ.toMonoidHom,
-    fun h => by simpa using h.map ψ.symm.toMonoidHom⟩
-
 theorem map_theta [Finite G] (X : Subgroup G) :
     (inSubgroup (aschbacherSolvableCore 3) X).map ψ.toMonoidHom =
       inSubgroup (aschbacherSolvableCore 3) (X.map ψ.toMonoidHom) :=
   CFSG.RankThree.GroupTheory.SteinbergBY.map_inSubgroup_aschbacherSolvableCore_mulEquiv
     Nat.prime_three ψ X
 
-theorem map_pCore_two (X : Subgroup G) :
-    (inSubgroup (CFSG.pCore 2) X).map ψ.toMonoidHom =
-      inSubgroup (CFSG.pCore 2) (X.map ψ.toMonoidHom) :=
-  CFSG.RankThree.GroupTheory.SteinbergBY.map_inSubgroup_pCore 2 ψ X
-
 theorem map_pPrimeCoreOf (X : Subgroup G) :
     (CFSG.GH74.GLS.pPrimeCoreOf 3 X).map ψ.toMonoidHom =
       CFSG.GH74.GLS.pPrimeCoreOf 3 (X.map ψ.toMonoidHom) :=
   CFSG.RankThree.PartTwo.Sec14.map_pPrimeCoreOf 3 ψ X
-
-theorem map_top_equiv : (⊤ : Subgroup G).map ψ.toMonoidHom = ⊤ :=
-  Subgroup.map_top_of_surjective _ ψ.surjective
-
-theorem map_sSup_equiv (F : Set (Subgroup G)) :
-    (sSup F).map ψ.toMonoidHom = sSup ((fun Q : Subgroup G => Q.map ψ.toMonoidHom) '' F) := by
-  refine le_antisymm ?_ (sSup_le ?_)
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun Q hQ => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup ⟨Q, hQ, rfl⟩
-  · rintro _ ⟨Q, hQ, rfl⟩
-    exact Subgroup.map_mono (le_sSup hQ)
 
 end Transport
 
@@ -78,14 +59,14 @@ theorem exists_equiv_P0 (hL : Nonempty (L ≃* NativeSporadic.M22)) {B : Subgrou
   obtain ⟨g, hg⟩ := CFSG.RankThree.Asc83Table.exists_map_conj_le hP hp
   have heq : B'.map (MulAut.conj g).toMonoidHom = P0 :=
     Subgroup.eq_of_le_of_card_ge hg
-      (by rw [card_P0, CFSG.RankThree.Asc83Table.card_map_conj, hB'])
+      (by rw [card_P0, LocalAnalysis.GLTheoremA.H1017.card_map_conj, hB'])
   set φ : L ≃* G22 := e.trans (MulAut.conj g)
   have hBφ : B.map φ.toMonoidHom = P0 := by
     rw [← heq, Subgroup.map_map]
     rfl
   refine ⟨φ.symm, ?_⟩
   rw [← hBφ]
-  exact map_symm_map φ B
+  exact map_symm_map_mulEquiv φ B
 
 theorem mem_map_P0 {ψ : G22 ≃* L} {B : Subgroup L} (hψ : P0.map ψ.toMonoidHom = B) {a : L}
     (ha : a ∈ B) : ∃ a' ∈ P0, ψ a' = a := by
@@ -108,7 +89,7 @@ theorem m22_nonempty_automizer_equiv (hL : Nonempty (L ≃* NativeSporadic.M22))
 theorem m22_centralizer_eq (hL : Nonempty (L ≃* NativeSporadic.M22)) {B : Subgroup L}
     (hB : Nat.card B = 9) : centralizer (B : Set L) = B := by
   obtain ⟨ψ, hψ⟩ := exists_equiv_P0 hL hB
-  rw [← hψ, ← CFSG.RankThree.Asc83Table.map_equiv_centralizer_eq, centralizer_P0]
+  rw [← hψ, ← map_centralizer_tri, centralizer_P0]
 
 theorem m22_card_normalizer (hL : Nonempty (L ≃* NativeSporadic.M22)) {B : Subgroup L}
     (hB : Nat.card B = 9) : Nat.card (normalizer (B : Set L)) = 72 := by
@@ -145,8 +126,8 @@ theorem m22_centralizer_facts (hL : Nonempty (L ≃* NativeSporadic.M22)) {B : S
   obtain ⟨i, hi⟩ := exists_centralizer_eq ha' ha1'
   have hC : centralizer ({ψ a'} : Set L) =
       (centralizer ({lineE i} : Set G22)).map ψ.toMonoidHom := by
-    rw [← hi, map_centralizer_singleton]
-  rw [hC, ← map_theta, ← map_pCore_two, ← map_pPrimeCoreOf, theta_centralizer_line,
+    rw [← hi, map_centralizer_singleton_eq]
+  rw [hC, ← map_theta, ← GF2n.Stroth80.map_inSubgroup_pCore_two_equiv, ← map_pPrimeCoreOf, theta_centralizer_line,
     pCore_centralizer_line, pPrimeCoreOf_centralizer_line]
   refine ⟨?_, rfl, rfl, ?_, CFSG.RankThree.Asc83Table.IsElementaryAbelian.map_hom _
     (isElementaryAbelian_V i)⟩
@@ -174,14 +155,6 @@ theorem m22_centralizer_facts_of_orderOf (hL : Nonempty (L ≃* NativeSporadic.M
   have ha1 : a ≠ 1 := fun h => by rw [h, orderOf_one] at ha; norm_num at ha
   exact m22_centralizer_facts ⟨e⟩ hcard (hP (mem_zpowers a)) ha1
 
-theorem conj_x_facts : ∀ a b : Fin 3, (a, b) ≠ (0, 0) → ∃ k l : Fin 4,
-    (GI : Perm (Fin 22)) ^ (k : ℕ) * (CFSG.RankThree.Asc83Table.M22.GJ : Perm (Fin 22)) ^ (l : ℕ) *
-        (X : Perm (Fin 22)) *
-      ((GI : Perm (Fin 22)) ^ (k : ℕ) *
-        (CFSG.RankThree.Asc83Table.M22.GJ : Perm (Fin 22)) ^ (l : ℕ))⁻¹ =
-      (X : Perm (Fin 22)) ^ (a : ℕ) * (Y : Perm (Fin 22)) ^ (b : ℕ) :=
-  Certificates.certificate13951.2
-
 theorem isConj_X_of_mem_P0 {c : G22} (hc : c ∈ P0) (hc1 : c ≠ 1) : IsConj X c := by
   obtain ⟨a, b, ha, hb, rfl⟩ := E.exists_pow_mul_pow hc
   have hab : ((⟨a, ha⟩ : Fin 3), (⟨b, hb⟩ : Fin 3)) ≠ (0, 0) := by
@@ -189,7 +162,7 @@ theorem isConj_X_of_mem_P0 {c : G22} (hc : c ∈ P0) (hc1 : c ≠ 1) : IsConj X 
     simp only [Prod.mk.injEq, Fin.ext_iff, Fin.val_zero] at h
     obtain ⟨rfl, rfl⟩ := h
     exact hc1 (by simp)
-  obtain ⟨k, l, hkl⟩ := conj_x_facts ⟨a, ha⟩ ⟨b, hb⟩ hab
+  obtain ⟨k, l, hkl⟩ := cert13951_1 ⟨a, ha⟩ ⟨b, hb⟩ hab
   refine isConj_iff.2 ⟨GI ^ (k : ℕ) * CFSG.RankThree.Asc83Table.M22.GJ ^ (l : ℕ), ?_⟩
   apply Subtype.ext
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow]
@@ -247,7 +220,7 @@ theorem m22_isPGroup_of_mem_invariant (hL : Nonempty (L ≃* NativeSporadic.M22)
   have hQ' : Q.map ψ.symm.toMonoidHom ∈ invariantPiSubgroups ⊤ P0 (piCompl 3) := by
     have := (map_mem_invariantPiSubgroups_iff ψ.symm (H := ⊤) (A := P0.map ψ.toMonoidHom)
       (X := Q) (π := piCompl 3)).2 hQ
-    rwa [map_top_equiv, map_symm_map] at this
+    rwa [map_top_equiv, map_symm_map_mulEquiv] at this
   exact (isPGroup_of_mem_invariant hQ').of_equiv (ψ.symm.subgroupMap Q).symm
 
 theorem m22_maxInvariant_structure (hL : Nonempty (L ≃* NativeSporadic.M22)) {B : Subgroup L}
@@ -285,16 +258,16 @@ theorem m22_maxInvariant_structure (hL : Nonempty (L ≃* NativeSporadic.M22)) {
     rintro j rfl
     have hθa : inSubgroup (aschbacherSolvableCore 3) (centralizer ({ψ (lineE (hexFst j))} :
         Set L)) = (V (hexFst j)).map ψ.toMonoidHom := by
-      rw [← map_centralizer_singleton, ← map_theta, theta_centralizer_line]
+      rw [← map_centralizer_singleton_eq, ← map_theta, theta_centralizer_line]
     have hθb : inSubgroup (aschbacherSolvableCore 3) (centralizer ({ψ (lineE (hexSnd j))} :
         Set L)) = (V (hexSnd j)).map ψ.toMonoidHom := by
-      rw [← map_centralizer_singleton, ← map_theta, theta_centralizer_line]
+      rw [← map_centralizer_singleton_eq, ← map_theta, theta_centralizer_line]
     have hOa : inSubgroup (CFSG.pCore 2) (centralizer ({ψ (lineE (hexFst j))} : Set L)) =
         (V (hexFst j)).map ψ.toMonoidHom := by
-      rw [← map_centralizer_singleton, ← map_pCore_two, pCore_centralizer_line]
+      rw [← map_centralizer_singleton_eq, ← GF2n.Stroth80.map_inSubgroup_pCore_two_equiv, pCore_centralizer_line]
     have hOb : inSubgroup (CFSG.pCore 2) (centralizer ({ψ (lineE (hexSnd j))} : Set L)) =
         (V (hexSnd j)).map ψ.toMonoidHom := by
-      rw [← map_centralizer_singleton, ← map_pCore_two, pCore_centralizer_line]
+      rw [← map_centralizer_singleton_eq, ← GF2n.Stroth80.map_inSubgroup_pCore_two_equiv, pCore_centralizer_line]
     refine ⟨CFSG.RankThree.Asc83Table.IsElementaryAbelian.map_hom _ (isElementaryAbelian_R j),
       by rw [Subgroup.card_map_of_injective ψ.injective, card_R],
       ψ (lineE (hexFst j)), ψ (lineE (hexSnd j)), hψ ▸ mem_map_of_mem _ (lineE_mem_P0 _),
@@ -302,9 +275,9 @@ theorem m22_maxInvariant_structure (hL : Nonempty (L ≃* NativeSporadic.M22)) {
       by rw [hθb, hOb]⟩
     · rw [← hψ, ← closure_hex_eq j, MonoidHom.map_closure, Set.image_pair]
       rfl
-    · rw [hθa, ← map_centralizer_singleton, ← Subgroup.map_inf _ _ _ ψ.injective,
+    · rw [hθa, ← map_centralizer_singleton_eq, ← Subgroup.map_inf _ _ _ ψ.injective,
         R_inf_centralizer_fst]
-    · rw [hθb, ← map_centralizer_singleton, ← Subgroup.map_inf _ _ _ ψ.injective,
+    · rw [hθb, ← map_centralizer_singleton_eq, ← Subgroup.map_inf _ _ _ ψ.injective,
         R_inf_centralizer_snd]
     · rw [hθa, hθb, ← Subgroup.map_inf _ _ _ ψ.injective, V_inf_V, Subgroup.map_bot]
     · rw [hθa, hθb, ← Subgroup.map_sup]
@@ -327,7 +300,7 @@ theorem m22_maxInvariant_eq_pair (hL : Nonempty (L ≃* NativeSporadic.M22)) {B 
   obtain ⟨ψ, hψ⟩ := exists_equiv_P0 hL hB
   have hθ : ∀ i : Fin 4, inSubgroup (aschbacherSolvableCore 3) (centralizer
       ({ψ (lineE i)} : Set L)) = (V i).map ψ.toMonoidHom := fun i => by
-    rw [← map_centralizer_singleton, ← map_theta, theta_centralizer_line]
+    rw [← map_centralizer_singleton_eq, ← map_theta, theta_centralizer_line]
   have h0 : ψ X = ψ (lineE 0) := by rw [lineE_eq]; simp [lineA, lineB]
   have h1 : ψ Y = ψ (lineE 1) := by rw [lineE_eq]; simp [lineA, lineB]
   have h2 : ψ X * ψ Y = ψ (lineE 2) := by rw [lineE_eq, ← map_mul]; simp [lineA, lineB]
@@ -397,9 +370,9 @@ theorem m22_sup_eq_top_of_seven (hL : Nonempty (L ≃* NativeSporadic.M22)) {B :
   set X := X'.map ψ.symm.toMonoidHom
   have hXP : P0 ≤ normalizer (X : Set G22) := by
     have := Subgroup.map_mono (f := ψ.symm.toMonoidHom) hX
-    rwa [← hψ, map_symm_map, Subgroup.map_equiv_normalizer_eq] at this
+    rwa [← hψ, map_symm_map_mulEquiv, Subgroup.map_equiv_normalizer_eq] at this
   have hX7 : 7 ∣ Nat.card X := by rwa [Subgroup.card_map_of_injective ψ.symm.injective]
-  have hXX : X' = X.map ψ.toMonoidHom := (map_map_symm ψ X').symm
+  have hXX : X' = X.map ψ.toMonoidHom := (LargeEvenClassification.Helpers.subgroup_map_forward_inverse_mulEquiv ψ X').symm
   have key : ∀ j : Fin 2, R' = (R j).map ψ.toMonoidHom → R' ⊔ X' = ⊤ := by
     rintro j rfl
     rw [hXX, ← Subgroup.map_sup, sup_eq_top_of_seven j hXP hX7, map_top_equiv]
@@ -419,10 +392,10 @@ theorem m22_sSup_cases (hL : Nonempty (L ≃* NativeSporadic.M22)) {B : Subgroup
     rintro _ ⟨Q, hQ, rfl⟩
     have := (map_mem_invariantPiSubgroups_iff ψ.symm (H := ⊤) (A := P0.map ψ.toMonoidHom)
       (X := Q) (π := piCompl 3)).2 (hF hQ)
-    rwa [map_top_equiv, map_symm_map] at this
+    rwa [map_top_equiv, map_symm_map_mulEquiv] at this
   have hsup : sSup F' = (sSup F).map ψ.symm.toMonoidHom := (map_sSup_equiv ψ.symm F).symm
   have hback : sSup F = (sSup F').map ψ.toMonoidHom := by
-    rw [hsup, map_map_symm]
+    rw [hsup, LargeEvenClassification.Helpers.subgroup_map_forward_inverse_mulEquiv]
   rcases sSup_cases F' hF' with h | ⟨hP, ⟨q⟩⟩ | h
   · left
     rw [hsup] at h
@@ -453,7 +426,7 @@ theorem m22_aut_pow_eight (hL : Nonempty (L ≃* NativeSporadic.M22)) {B : Subgr
   obtain ⟨ψ, hψ⟩ := exists_equiv_P0 hL hB
   set β := (MulAut.congr ψ).symm α
   have hβ : P0.map β.toMonoidHom = P0 := by
-    have : P0 = B.map ψ.symm.toMonoidHom := by rw [← hψ, map_symm_map]
+    have : P0 = B.map ψ.symm.toMonoidHom := by rw [← hψ, map_symm_map_mulEquiv]
     rw [this, map_congr_symm, hα]
   obtain ⟨b', hb', rfl⟩ := mem_map_P0 hψ hb
   have h := aut_pow_eight hβ hb'
@@ -489,9 +462,9 @@ theorem m22_aut_threePrime_le_range (hL : Nonempty (L ≃* NativeSporadic.M22)) 
         B.map (MulAut.conj : L →* MulAut L) := by
       rw [← hψ, CFSG.RankThree.PartTwo.Sec4.Sporadic.map_map_conj]
     have := Subgroup.map_mono (f := c.symm.toMonoidHom) hQ
-    rwa [← h1, map_symm_map, Subgroup.map_equiv_normalizer_eq] at this
+    rwa [← h1, map_symm_map_mulEquiv, Subgroup.map_equiv_normalizer_eq] at this
   have hle := aut_threePrime_le_inner hP hQ3
-  have hQQ : Q = Q'.map c.toMonoidHom := (map_map_symm c Q).symm
+  have hQQ : Q = Q'.map c.toMonoidHom := (LargeEvenClassification.Helpers.subgroup_map_forward_inverse_mulEquiv c Q).symm
   rw [hQQ]
   have := Subgroup.map_mono (f := c.toMonoidHom) hle
   rwa [show (MulAut.conj : G22 →* MulAut G22).range.map c.toMonoidHom =

@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.Sec20.Item20ResProofLCentral
 import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res3ProofCaseOneCoords
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res3ProofSchur
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -18,38 +24,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_sylow_normalized {K : Type*} [Group K] [Finite K] {p : ℕ} (r : ℕ) [Fact p.Prime]
-    [Fact r.Prime] {W E : Subgroup K} (hE : IsPGroup p E)
-    (hEW : E ≤ Subgroup.normalizer (W : Set K)) (hW : ¬ p ∣ Nat.card W) :
-    ∃ T : Sylow r W, ∀ g ∈ E, ∀ y ∈ (T : Subgroup W).map W.subtype,
-      g * y * g⁻¹ ∈ (T : Subgroup W).map W.subtype := by
-  classical
-  let φ : E →* MulAut W := (Subgroup.normalizerMonoidHom W).comp (Subgroup.inclusion hEW)
-  let _inst : MulDistribMulAction E W := MulDistribMulAction.compHom W φ
-  have hcard : ¬ p ∣ Nat.card (Sylow r W) := by
-    intro h
-    apply hW
-    obtain P : Sylow r W := default
-    exact h.trans ((Sylow.card_dvd_index P).trans (Subgroup.index_dvd_card _))
-  obtain ⟨P, hP⟩ := hE.nonempty_fixed_point_of_prime_not_dvd_card (Sylow r W) hcard
-  refine ⟨P, fun g hg y hy => ?_⟩
-  obtain ⟨x, hxP, rfl⟩ := Subgroup.mem_map.mp hy
-  have h1 : (⟨g, hg⟩ : E) • P = P := hP ⟨g, hg⟩
-  have h2 : ((⟨g, hg⟩ : E) • x : W) ∈ ((⟨g, hg⟩ : E) • (P : Subgroup W)) :=
-    Subgroup.smul_mem_pointwise_smul x _ _ hxP
-  have h3 : ((⟨g, hg⟩ : E) • (P : Subgroup W)) = (P : Subgroup W) := by
-    rw [← Sylow.pointwise_smul_def, h1]
-  rw [h3] at h2
-  exact ⟨_, h2, rfl⟩
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_prime {p : ℕ} [hp : Fact p.Prime] {y : G} (h : y ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers y) := by
-  have hd : orderOf y ∣ p := orderOf_dvd_of_pow_eq_one h
-  rcases (Nat.dvd_prime hp.out).mp hd with h1 | h1
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h1, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h1, pow_one])
 
 omit [Finite G] in
 theorem card_sup_zpowers_le {Y : Subgroup G} {c : G}
@@ -199,7 +173,7 @@ theorem le_centralizer_of_pow_seven_core {A M L N : Subgroup G} {c : G} {T : Sub
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hKTK)
   have hKQ : kTwenty M c ≤ Subgroup.normalizer
       ((CFSG.Quasithin.c134Q (kTwenty M c ⊔ T) (kTwenty M c) : Subgroup G) : Set G) :=
-    le_normalizer_commutator_right _ _
+    le_normalizer_commutator_right' _ _
   have hQO : CFSG.Quasithin.c134Q (kTwenty M c ⊔ T) (kTwenty M c) ≤
       CFSG.Open.pCoreOf 2 (kTwenty M c) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQK hKQ
@@ -214,7 +188,7 @@ theorem le_centralizer_of_pow_seven_core {A M L N : Subgroup G} {c : G} {T : Sub
     Subgroup.commutator_mono hOO le_rfl
   have hTM : T ≤ M := hT.sylow.le
   have hQT : CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) ≤ T :=
-    pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
+    CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
   have hQN : CFSG.Quasithin.c134Q (kTwenty M c ⊔ T) (kTwenty M c) ≤ N :=
     c134Q_le.trans (hQT.trans hTN)
   have : Group.IsPerfect ↥(kTwenty M c) := isPerfect_of_sl3 hshort.1 α hαs hαk
@@ -279,10 +253,10 @@ theorem le_centralizer_of_pow_seven_core {A M L N : Subgroup G} {c : G} {T : Sub
     (Subgroup.zpowers_le.mpr hcX)
   have hyW : Subgroup.zpowers y ≤ Subgroup.normalizer (W : Set G) := by
     rw [Subgroup.zpowers_le]
-    apply mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rw [hW, Subgroup.map_sup, MonoidHom.map_zpowers]
     refine sup_le ?_ ?_
-    · rw [map_conj_eq_of_mem_normalizer hyY]
+    · rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hyY]
       exact le_sup_left
     · rw [Subgroup.zpowers_le]
       have h1 := hyc c hcX
@@ -317,8 +291,8 @@ theorem le_centralizer_of_pow_seven_core {A M L N : Subgroup G} {c : G} {T : Sub
   have hW3 : 3 ∣ Nat.card W := by
     have h := orderOf_dvd_natCard (⟨c, Subgroup.mem_sup_right (Subgroup.mem_zpowers c)⟩ : W)
     rwa [Subgroup.orderOf_mk, hc_ord] at h
-  have hPy : IsPGroup 7 (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_prime hy7
-  obtain ⟨P3, hP3⟩ := exists_sylow_normalized 3 hPy hyW hW7
+  have hPy : IsPGroup 7 (Subgroup.zpowers y) := l114f_isPGroup_zpowers hy7
+  obtain ⟨P3, hP3⟩ := exists_sylow_fixed 3 hPy hyW hW7
   obtain ⟨d₀, hd₀⟩ := exists_prime_orderOf_dvd_card' (G := ↥(P3 : Subgroup W)) 3
     (P3.dvd_card_of_dvd_card hW3)
   set d : G := ((d₀ : W) : G) with hd
@@ -371,7 +345,7 @@ theorem le_centralizer_of_pow_seven_core {A M L N : Subgroup G} {c : G} {T : Sub
     intro w hw
     have hwd : d * w * d⁻¹ = w := by
       have := congrArg Subtype.val hw
-      rw [hτ, Sec4.normalizerMonoidHom_apply_coe] at this
+      rw [hτ, StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
       exact this
     have hwK : (w : G) ∈ kTwenty M c := (CFSG.LieType.BorelTits.pCoreOf_le 2 X).trans hXK w.2
     have hwu : α ⟨w, hwK⟩ ∈ urad F :=
@@ -418,7 +392,7 @@ theorem le_centralizer_of_pow_seven_core {A M L N : Subgroup G} {c : G} {T : Sub
     have hq : (⟨_, hdq⟩ : ↥(CFSG.Quasithin.c134Q (kTwenty M c ⊔ T) (kTwenty M c))) = q₀ :=
       hβinj (Multiplicative.toAdd.injective hβd)
     apply Subtype.ext
-    rw [hτ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [hτ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact congrArg Subtype.val hq
   have hσ1 := eq_one_of_commute_seven_three (hY2 : IsPGroup 2 ↥Y) hYcard hσ7 hτ3 hστ hfix4
     hq₀1 hτq₀
@@ -427,7 +401,7 @@ theorem le_centralizer_of_pow_seven_core {A M L N : Subgroup G} {c : G} {T : Sub
   intro g hg
   rw [Set.mem_singleton_iff.mp hg]
   have h := congrArg (fun φ : MulAut ↥Y => ((φ ⟨q, hQY hq⟩ : ↥Y) : G)) hσ1
-  simp only [hσ, Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply] at h
+  simp only [hσ, StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply] at h
   calc y * q = (y * q * y⁻¹) * y := by group
     _ = q * y := by rw [h]
 
@@ -481,10 +455,10 @@ theorem false_of_caseOne_L32_core {A M L N : Subgroup G} {c : G}
     intro t ht
     have h1 : (CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T)).map (MulAut.conj t).toMonoidHom =
         CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) :=
-      map_conj_eq_of_mem_normalizer
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_right ht))
     have h2 : (kTwenty M c).map (MulAut.conj t).toMonoidHom = kTwenty M c :=
-      map_conj_eq_of_mem_normalizer (hMK (hT.sylow.le ht))
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hMK (hT.sylow.le ht))
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, hQdef, CFSG.Quasithin.c134Q,
       Subgroup.map_commutator]
     exact congrArg₂ (fun A B : Subgroup G => ⁅A, B⁆) h1 h2

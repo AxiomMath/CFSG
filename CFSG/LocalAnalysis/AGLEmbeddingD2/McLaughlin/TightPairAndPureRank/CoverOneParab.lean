@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieOneNodeLie
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverOneCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -56,7 +58,7 @@ theorem card_borel_sup_rankOne_of_torus (h : BorelQuotient D n H π M) (i : Fin 
       ((le_inf hLN Subgroup.le_normalizer).trans Subgroup.inf_normalizer_le_normalizer_inf)
       (hU2'.to_le inf_le_left)
   have hTc : ∀ t ∈ T₀, ∀ g ∈ L, t * g = g * t := iSup_torus_le_centralizer h h6
-  have hLT : L ≤ Subgroup.normalizer (T₀ : Set K) := le_normalizer_of_commute (A := T₀) (B := L) hTc
+  have hLT : L ≤ Subgroup.normalizer (T₀ : Set K) := le_normalizer_of_commute' (A := T₀) (B := L) hTc
   have hTB : T₀ ≤ borel D H := iSup_le_borel
   have hTU : T₀ ≤ Subgroup.normalizer (U : Set K) := hTB.trans hBN
   set Ũ : Subgroup K := T₀ ⊔ U with hŨ
@@ -136,11 +138,11 @@ theorem card_borel_sup_rankOne_of_torus (h : BorelQuotient D n H π M) (i : Fin 
   have hP : borel D H ⊔ L = Ũ ⊔ L :=
     le_antisymm (sup_le (hB.trans (sup_le (inf_le_right.trans le_sup_right) le_sup_left))
       le_sup_right) (sup_le (hŨB.trans le_sup_left) le_sup_right)
-  have hcL := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hLŨ
+  have hcL := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hLŨ
   rw [hŨL, Subgroup.card_bot, mul_one, h6] at hcL
   have hBeq : borel D H = Ũ ⊔ (borel D H ⊓ L) :=
     le_antisymm (hB.trans (le_of_eq (sup_comm _ _))) (sup_le hŨB inf_le_left)
-  have hcB := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hcB := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     ((inf_le_right : borel D H ⊓ L ≤ L).trans hLŨ)
   have hUBL : Ũ ⊓ (borel D H ⊓ L) = ⊥ :=
     eq_bot_iff.2 ((inf_le_inf_left Ũ inf_le_right).trans hŨL.le)
@@ -168,7 +170,7 @@ theorem not_nine_dvd_card_rankOne_sup_torus (h : BorelQuotient D n H π M) {i j 
     hTB.trans (borel_le_normalizer_posUnipotent h.ct)
   have hbor : borel D H = T₀ ⊔ U := rfl
   have hBcard : Nat.card (borel D H) = Nat.card U * Nat.card T₀ := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := U) (B := T₀) hTN
     have hinf : U ⊓ T₀ = ⊥ := by rw [inf_comm]; exact h.extras.torus_inf_posPart
     rw [hinf, Subgroup.card_bot, mul_one] at h1
@@ -226,8 +228,8 @@ theorem not_nine_dvd_card_rankOne_sup_torus (h : BorelQuotient D n H π M) {i j 
         exact fun t ht => iSup_torus_le_centralizer h h6j.1 t ht g hg
     exact fun t ht g hg => Subgroup.mem_centralizer_iff.1 (hle hg) t ht
   have hVN : V ≤ Subgroup.normalizer (T₀ : Set K) :=
-    le_normalizer_of_commute (A := T₀) (B := V) hVc
-  have hcTV := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    le_normalizer_of_commute' (A := T₀) (B := V) hVc
+  have hcTV := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := T₀) (B := V) hVN
   have hTV : T₀ ⊓ V = ⊥ := by rw [inf_comm]; exact hVT
   rw [hTV, Subgroup.card_bot, mul_one] at hcTV

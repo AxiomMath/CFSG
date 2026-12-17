@@ -17,16 +17,13 @@ public meta import CFSG.Sporadic.Schreier.TitsBasic
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
 public meta import CFSG.Sporadic.Schreier.TitsEnum
 public import CFSG.Sporadic.Schreier.TitsCertCheckInputs
 public import CFSG.Sporadic.Schreier.TitsLocalCheckInputs
 public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
 public meta import CFSG.Sporadic.Schreier.TitsLocal
-public meta import CFSG.Sporadic.Schreier.TitsActionCheck
 public meta import CFSG.Sporadic.Schreier.TitsOrbit
-public meta import CFSG.Sporadic.Schreier.TitsStabCheck
 public meta import CFSG.Certificates.NativeInvariantMerge
 public meta import Certificates.Data.CFSGNative.Schreier.Merge
 public import CFSG.Sporadic.Schreier.TitsStabCheckInputs
@@ -46,19 +43,19 @@ public import CFSG.Quasithin.Recognition.CertTits
 public import CFSG.Blueprint.Catalog
 public import CFSG.Quasithin.Recognition.CertPermOuter
 public import CFSG.Quasithin.Recognition.CertTitsOuterInputs
-public import CFSG.Sporadic.Schreier.TitsStabCheck
 public import CFSG.Sporadic.Schreier.TitsOrbit
 public import CFSG.Quasithin.Recognition.CertMergeTargets
 public import CFSG.Quasithin.Recognition.CertDataTitsOvergroup
 public import CFSG.Quasithin.Recognition.CertTitsOvergroupCheckInputs
 public import Std.Data.HashMap
-public import CFSG.Sporadic.Schreier.TitsCentralCheck
-public import CFSG.Quasithin.Recognition.CertTitsJCheck
 public import CFSG.Quasithin.Recognition.CertVertexTable2
 public import CFSG.Quasithin.Recognition.CertTwoF4CheckInputs
 public import Certificates.Certificate7092
 public import Certificates.Certificate4180Base
 public import Certificates.Certificate7050Base
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Shared.Sporadic.Schreier.TitsAction
 
 set_option maxRecDepth 400000
 
@@ -87,7 +84,7 @@ theorem hF : ∀ h < 4, PR (F h) (titsGen h) := fun h hh => prep_of_rep (by
 
 theorem hFI : ∀ h < 4, PR (TGI h) (titsGen h)⁻¹ := fun h hh => by
   obtain ⟨g, hg, hgi⟩ := CFSG.KC.EnumSound.permOK_perm (allN_spec invG h hh)
-  rwa [CFSG.KC.EnumSound.prep_unique hg (hF h hh)] at hgi
+  rwa [Suz27216.suzPrep_eq hg (hF h hh)] at hgi
 
 theorem codes_mem {wd : List ℕ} (hw : CodesOK wd) : wordP titsGen wd ∈ titsA := by
   unfold wordP
@@ -100,9 +97,6 @@ theorem codes_mem {wd : List ℕ} (hw : CodesOK wd) : wordP titsGen wd ∈ titsA
   · exact titsGen_mem_titsA h4
   · exact titsA.inv_mem (titsGen_mem_titsA h4)
 
-theorem lpK_eq (v : Fin 2925) {k : ℕ} (hk : k < 3) : lpK (3 * v + k) = titsLinePt v k := by
-  rw [titsLinePt_val v hk, lp_get (by omega)]
-
 theorem hline (v : Fin 2925) (p : Fin 1755) : p ∈ titsLine v ↔ ∃ k < 3, lpK (3 * v + k) = p := by
   constructor
   · intro h
@@ -113,14 +107,11 @@ theorem hline (v : Fin 2925) (p : Fin 1755) : p ∈ titsLine v ↔ ∃ k < 3, lp
     rw [← e']
     exact linePt_mem v hk
 
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = (c && t || !c && e) := by
-  cases c <;> simp
-
 theorem onL0_iff (p : Fin 1755) : onL0 lpK p = true ↔ p ∈ titsLine 0 := by
   rw [hline 0 p]
   unfold onL0
-  simp only [bIf_eq, Bool.and_true, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true',
-    CFSG.KC.EnumSound.beq_iff]
+  simp only [CFSG.boolRec_eqS, Bool.and_true, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true',
+    CFSG.nat_beq_iff]
   constructor
   · rintro (h | ⟨-, h | ⟨-, h⟩⟩)
     · exact ⟨0, by norm_num, by simpa using h.symm⟩
@@ -153,7 +144,7 @@ theorem lpK_lt8775 {i : ℕ} (hi : i < 8775) : lpK i < 1755 := by
 theorem stabS_sound {P : ℕ} {x : Pm} (hP : PR P x) (h : stabS lpK (gp P) = true) :
     x 0 = 0 ∧ x • titsLine 0 = titsLine 0 := by
   unfold stabS at h
-  simp only [bAnd_eq', Bool.and_eq_true, CFSG.KC.EnumSound.beq_iff] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true, CFSG.nat_beq_iff] at h
   obtain ⟨h0, h1, h2, h3⟩ := h
   refine ⟨Fin.ext (by rw [← gp_eq hP 0]; exact h0), smul_eq_of_maps fun p hp => ?_⟩
   obtain ⟨k, hk, e⟩ := (hline 0 p).1 hp
@@ -201,7 +192,7 @@ theorem sEl : ∀ j < 4, ∃ x ∈ twoF4S, PR (TS j) x := by
   intro j hj
   have hj' : j < sW.length := by rw [dSW.1]; exact hj
   have h := (allL_iff sW 0).1 sGen j hj'
-  rw [Nat.zero_add, bAnd_eq', Bool.and_eq_true] at h
+  rw [Nat.zero_add, Orb.bAnd_eq, Bool.and_eq_true] at h
   have hc : CodesOK sW[j] := dSW.2 _ (List.getElem_mem hj')
   have hP : PR (TS j) (wordP titsGen sW[j]) := by
     rw [Nat.eq_of_beq_eq_true h.1]
@@ -268,21 +259,21 @@ theorem faithful (hS : Nat.card twoF4S = 4096) {x y : Pm} (hx : x ∈ twoF4S) (h
 
 theorem prep_t : PR (TTC 0) tK := by
   have h := tc
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   rw [Nat.eq_of_beq_eq_true h.1]
   have e : wordP titsGen tW = tK := by
     rw [dTC.2.2.1]
-    simp [wordP, letP, Certificates.c4180T, mul_assoc]
+    simp -implicitDefEqProofs [wordP, letP, Certificates.c4180T, mul_assoc]
   rw [← e]
   exact wN_prep hF hFI _ dTC.1
 
 theorem prep_c : PR (TTC 1) cK := by
   have h := tc
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   rw [Nat.eq_of_beq_eq_true h.2]
   have e : wordP titsGen cW = cK := by
     rw [dTC.2.2.2]
-    simp [wordP, letP, Certificates.c4180C, mul_assoc]
+    simp -implicitDefEqProofs [wordP, letP, Certificates.c4180C, mul_assoc]
   rw [← e]
   exact wN_prep hF hFI _ dTC.2.1
 
@@ -291,22 +282,22 @@ theorem prep_z : PR TitsZ titsZ :=
 
 theorem t_mem : tK ∈ twoF4S := by
   have h := roots
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   have hP := prep_mul (aE_spec dR.2.2.1).2 (bE_spec dR.2.2.2).2
   rw [Nat.eq_of_beq_eq_true h.2] at hP
-  rw [CFSG.KC.EnumSound.prep_unique prep_t hP]
+  rw [Suz27216.suzPrep_eq prep_t hP]
   exact twoF4S.mul_mem (aE_spec dR.2.2.1).1 (bE_spec dR.2.2.2).1
 
 theorem tFacts' : tK * tK = 1 ∧
     (Finset.univ.filter fun p : Fin 1755 => tK p = p).card = 27 ∧
     (Finset.univ.filter fun p : Fin 1755 => titsZ p = p).card = 91 := by
   have h := tFacts
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, -, h3, h4⟩ := h
   refine ⟨?_, ?_, ?_⟩
   · have hP := prep_mul prep_t prep_t
     rw [Nat.eq_of_beq_eq_true h1] at hP
-    exact CFSG.KC.EnumSound.prep_unique hP prep_idP
+    exact Suz27216.suzPrep_eq hP prep_idP
   · rw [fixCnt_sound prep_t]
     exact Nat.eq_of_beq_eq_true h3
   · rw [fixCnt_sound prep_z]
@@ -315,12 +306,12 @@ theorem tFacts' : tK * tK = 1 ∧
 theorem cFacts' : cK ^ 3 = 1 ∧ cK ≠ 1 ∧
     cK * tK = tK * cK := by
   have h := cFacts
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨?_, fun hc => ?_, ?_⟩
   · have hP := prep_mul prep_c (prep_mul prep_c prep_c)
     rw [Nat.eq_of_beq_eq_true h1] at hP
-    have := CFSG.KC.EnumSound.prep_unique hP prep_idP
+    have := Suz27216.suzPrep_eq hP prep_idP
     rw [pow_succ, pow_two, mul_assoc]
     exact this
   · have hne : Nat.beq (TTC 1) idP = false := by
@@ -330,10 +321,10 @@ theorem cFacts' : cK ^ 3 = 1 ∧ cK ≠ 1 ∧
         exact absurd h2 (by decide)
     have hshr : TTC 1 >>> (1755 * 11) = 0 := by
       have ht := tc
-      rw [bAnd_eq', Bool.and_eq_true] at ht
+      rw [Orb.bAnd_eq, Bool.and_eq_true] at ht
       have e : wN F TGI [4, 6, 5, 6, 4, 6, 4, 6, 6, 2] =
           mul (lett F TGI 4) (wN F TGI [6, 5, 6, 4, 6, 4, 6, 6, 2]) :=
-        strictN_eq' (wN F TGI [6, 5, 6, 4, 6, 4, 6, 6, 2]) (fun T => mul (lett F TGI 4) T)
+        CFSG.KS.PF.strictN_eqP (wN F TGI [6, 5, 6, 4, 6, 4, 6, 6, 2]) (fun T => mul (lett F TGI 4) T)
       rw [Nat.eq_of_beq_eq_true ht.2, dTC.2.2.2, e]
       exact PF.pcomp_shr _ _ (by norm_num) (by norm_num)
     have heq : TTC 1 = idP := PF.eq_of_fields (by norm_num) hshr
@@ -344,7 +335,7 @@ theorem cFacts' : cK ^ 3 = 1 ∧ cK ≠ 1 ∧
     exact absurd hne (by decide)
   · have hP := prep_mul prep_c prep_t
     rw [Nat.eq_of_beq_eq_true h3] at hP
-    exact CFSG.KC.EnumSound.prep_unique hP (prep_mul prep_t prep_c)
+    exact Suz27216.suzPrep_eq hP (prep_mul prep_t prep_c)
 
 theorem pflFacts : (∀ p ∈ titsLine 0, tK p = p) ∧
     (∀ p ∈ titsLine 0, ∃ w : Fin 2925, (∀ q ∈ titsLine w, tK q = q) ∧ w ≠ 0 ∧
@@ -360,36 +351,34 @@ def Reach (k : ℕ) : Prop := ∀ i < 64, ∀ j < 64, 64 * i + j = k →
   Relation.ReflTransGen (StepR twoF4S titsA QS) titsZ (aE i * bE j) ∨
     Relation.ReflTransGen (StepR twoF4S titsA QS) tK (aE i * bE j)
 
-theorem headD_eq (r : List ℕ) : r.headD 0 = r.getD 0 0 := by cases r <;> rfl
-
 theorem tail_headD_eq (r : List ℕ) : r.tail.headD 0 = r.getD 1 0 := by
   rcases r with _ | ⟨x, _ | ⟨y, t⟩⟩ <;> rfl
 
 theorem root0_eq : aE (r0.headD 0) * bE (r0.tail.headD 0) = titsZ := by
   have h := roots
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   have hP := prep_mul (aE_spec dR.1).2 (bE_spec dR.2.1).2
   rw [Nat.eq_of_beq_eq_true h.1] at hP
-  exact CFSG.KC.EnumSound.prep_unique hP prep_z
+  exact Suz27216.suzPrep_eq hP prep_z
 
 theorem root1_eq : aE (r1.headD 0) * bE (r1.tail.headD 0) = tK := by
   have h := roots
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   have hP := prep_mul (aE_spec dR.2.2.1).2 (bE_spec dR.2.2.2).2
   rw [Nat.eq_of_beq_eq_true h.2] at hP
-  exact CFSG.KC.EnumSound.prep_unique hP prep_t
+  exact Suz27216.suzPrep_eq hP prep_t
 
 theorem aE_zero : aE 0 = 1 := by
   have := treeK_zero treeA (by rw [dA.1]; norm_num)
   have hP := (aE_spec (by norm_num : 0 < 64)).2
   rw [this] at hP
-  exact CFSG.KC.EnumSound.prep_unique hP prep_idP
+  exact Suz27216.suzPrep_eq hP prep_idP
 
 theorem bE_zero : bE 0 = 1 := by
   have := treeK_zero treeB (by rw [dB.1]; norm_num)
   have hP := (bE_spec (by norm_num : 0 < 64)).2
   rw [this] at hP
-  exact CFSG.KC.EnumSound.prep_unique hP prep_idP
+  exact Suz27216.suzPrep_eq hP prep_idP
 
 theorem reach_root0 : Reach (nodeOf r0) := by
   intro i hi j hj e
@@ -398,10 +387,10 @@ theorem reach_root0 : Reach (nodeOf r0) := by
   have hj' : j = r0.tail.headD 0 := by unfold nodeOf at e; simp only [Nat.add_eq, Nat.mul_eq] at e; omega
   subst hi' hj'
   have h := roots
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   have hP := prep_mul (aE_spec hi).2 (bE_spec hj).2
   rw [Nat.eq_of_beq_eq_true h.1] at hP
-  rw [CFSG.KC.EnumSound.prep_unique hP prep_z]
+  rw [Suz27216.suzPrep_eq hP prep_z]
   exact Or.inl Relation.ReflTransGen.refl
 
 theorem reach_root1 : Reach (nodeOf r1) := by
@@ -411,10 +400,10 @@ theorem reach_root1 : Reach (nodeOf r1) := by
   have hj' : j = r1.tail.headD 0 := by unfold nodeOf at e; simp only [Nat.add_eq, Nat.mul_eq] at e; omega
   subst hi' hj'
   have h := roots
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   have hP := prep_mul (aE_spec hi).2 (bE_spec hj).2
   rw [Nat.eq_of_beq_eq_true h.2] at hP
-  rw [CFSG.KC.EnumSound.prep_unique hP prep_t]
+  rw [Suz27216.suzPrep_eq hP prep_t]
   exact Or.inr Relation.ReflTransGen.refl
 
 def RowOK (r : List ℕ) : Prop := r.getD 0 0 < 64 ∧ r.getD 1 0 < 64 ∧ r.getD 2 0 < 64 ∧
@@ -425,10 +414,10 @@ theorem reach_step (hS : Nat.card twoF4S = 4096) (r : List ℕ) (hr : RowOK r) (
   obtain ⟨h0, h1, h2, h3, hc⟩ := hr
   intro i hi j hj e
   have hi' : i = r.getD 0 0 := by
-    unfold nodeOf at e; rw [headD_eq, tail_headD_eq] at e; simp only [Nat.add_eq, Nat.mul_eq] at e
+    unfold nodeOf at e; rw [SporSch.Orb.headD_eq_getD, tail_headD_eq] at e; simp only [Nat.add_eq, Nat.mul_eq] at e
     omega
   have hj' : j = r.getD 1 0 := by
-    unfold nodeOf at e; rw [headD_eq, tail_headD_eq] at e; simp only [Nat.add_eq, Nat.mul_eq] at e
+    unfold nodeOf at e; rw [SporSch.Orb.headD_eq_getD, tail_headD_eq] at e; simp only [Nat.add_eq, Nat.mul_eq] at e
     omega
   subst hi' hj'
   obtain ⟨hy0, hyL, hyb, hW⟩ := rowF_sound hF hFI hc (aE_spec hi).2 (bE_spec hj).2

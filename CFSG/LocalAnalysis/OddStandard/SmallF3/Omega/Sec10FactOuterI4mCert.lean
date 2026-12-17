@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10FactOuterI4m
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10FrameInv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10FrameB0
-public import Certificates.Certificate442016
+import Certificates.Kernel.A45Cls.Glue442016
+public import Certificates.Data.OmegaOuter
 
 public section
 
@@ -24,7 +25,7 @@ theorem check_sound
     {a : P45} (ha : a ∈ QA45.originalSubgroup) (hsq : a * a = 1)
     (haP : a ∉ QP45.originalSubgroup) (hB : ∀ b ∈ B0, a * b * a⁻¹ ∈ B0) :
     ∃ β ∈ B0, a * β = β * a ∧ Certificates.OmegaInv.fixCnt (a * β) = 15 := by
-  have h := Certificates.certificate442016
+  have h := CertificateChecks.KernelA45.check442016
   simp only [check, outerChk, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not, decide_eq_true_eq, List.any_eq_true, Bool.and_eq_true,
     mem_elemsT QA45 QA45_ok, mem_elemsT QP45 QP45_ok, mem_b0Elems] at h

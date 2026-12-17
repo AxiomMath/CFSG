@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3A6Orbits
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPS
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WS6
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXMutualFourRoots
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -130,7 +131,7 @@ theorem orbit_ncard_eq_one_or_six_le_of_tripleCover
       have h360 : 360 ≤ Nat.card (P ⧸ K) := by
         have hle := Nat.card_le_card_of_surjective hfac hfac_surj
         have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 :=
-          CFSG.QuasithinUnique.Setup.X3.card_of_equiv_alt6 (MulEquiv.refl _)
+          card_six (MulEquiv.refl _)
         rwa [hA6] at hle
       have hcard : Nat.card Q = Nat.card (P ⧸ K) :=
         (Nat.card_congr (QuotientGroup.quotientKerEquivRange ρ).toEquiv).symm
@@ -241,7 +242,7 @@ theorem perfectCoreL_le_normalizer_iff_orbit_ncard_eq_one
     ext K
     constructor
     · rintro ⟨i, hi, rfl⟩
-      exact (CFSG.LocalAnalysis.GorensteinLyons.conjugate_eq_self_iff).mpr (h hi)
+      exact (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff).mpr (h hi)
     · intro hK
       rw [hK]
       exact hmem
@@ -254,7 +255,7 @@ theorem perfectCoreL_le_normalizer_iff_orbit_ncard_eq_one
     have hKiK : CFSG.conjugate J i = K := by
       rw [hK] at hKi
       exact Set.mem_singleton_iff.mp hKi
-    exact (CFSG.LocalAnalysis.GorensteinLyons.conjugate_eq_self_iff).mp (hKiK.trans hJK.symm)
+    exact (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff).mp (hKiK.trans hJK.symm)
 
 theorem perfectCoreL_orbit_card
     (c : Ctx82E3 D) {a : G}

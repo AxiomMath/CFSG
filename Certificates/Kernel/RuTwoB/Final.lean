@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.RuTwoB.Checks
 public import Certificates.Kernel.RuSz.Final
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Certificates.Kernel.Spor.TabWords
 
 public section
 
@@ -26,7 +27,7 @@ theorem apPowW_eq {n : Nat} {T : Table} {f : Nat → Nat} (hT : TR n T f) (hf : 
 theorem powFixW_iff {n : Nat} {T : Table} {f : Nat → Nat} (hT : TR n T f)
     (hf : ∀ x < n, f x < n) (e : Nat) : powFixW n [T] e = true ↔ ∀ i < n, f^[e] i = i := by
   unfold powFixW
-  rw [allIn_iff]
+  rw [TW.allIn_iff]
   refine forall_congr' fun i => forall_congr' fun hi => ?_
   rw [(apPowW_eq hT hf e i hi).1, beq_iff_eq]
 
@@ -41,10 +42,6 @@ theorem ordTest_of {n m : Nat} {T : Table} {f : Nat → Nat} (hT : TR n T f)
   obtain ⟨i, hi, hne⟩ := hne
   exact fun h => hne (h i hi)
 
-theorem divParts_five : divParts 5 = [1] := by decide
-
-theorem divParts_two : divParts 2 = [1] := by decide
-
 theorem trG : TR 4060 (twoBTab twoBWordG) (apP GP) ∧ ∀ x < 4060, apP GP x < 4060 :=
   tr_word RuPair.lgens twoBWordG (by rw [RuPair.lsz]; decide)
 
@@ -56,12 +53,12 @@ theorem trU : TR 4060 (twoBTab twoBWordU) (apP UP) ∧ ∀ x < 4060, apP UP x < 
 
 theorem pkG : RuG.pk GP (invP GP) = true := by
   have h := ch24942_inv
-  rw [invOK24942.eq_1, band_eq, Bool.and_eq_true] at h
+  rw [invOK24942.eq_1, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact h.1
 
 theorem pkH : RuG.pk HP (invP HP) = true := by
   have h := ch24942_inv
-  rw [invOK24942.eq_1, band_eq, Bool.and_eq_true] at h
+  rw [invOK24942.eq_1, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact h.2
 
 theorem bG : Bij 4060 (apP GP) (apP (invP GP)) := RuPair.bij_of_pk pkG
@@ -84,7 +81,7 @@ theorem trC : TR 4060 twoBComm (apP CP) ∧ ∀ x < 4060, apP CP x < 4060 := by
 
 theorem comm_part : ordTest 4060 5 twoBComm = true := by
   have h := ch24942_comm
-  rw [commOK24942.eq_1, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, band_eq, Bool.and_eq_true] at h
+  rw [commOK24942.eq_1, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h5, hd⟩ := h
   have e5 := Nat.eq_of_beq_eq_true h5
   refine ordTest_of trC.1 trC.2 (fun i hi => ?_) (difK_spec hd) divParts_five
@@ -98,14 +95,14 @@ theorem u_facts : Nat.beq (mulP UP UP) idP = true ∧ difK (apP UP) (fun i => i)
     Nat.beq (mulP UP (RuW.LG 1)) (mulP (RuW.LG 1) UP) = true ∧
     Nat.beq (mulP UP (RuW.LG 2)) (mulP (RuW.LG 2) UP) = true := by
   have h := ch24942_u
-  rw [uOK24942.eq_1, Raw.Orb.strictB_eq, band_eq, band_eq, band_eq, band_eq, band_eq,
+  rw [uOK24942.eq_1, Raw.Orb.strictB_eq, Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq,
     Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at h
   exact h
 
 theorem u_part : ordTest 4060 2 (twoBTab twoBWordU) = true := by
   have e2 := Nat.eq_of_beq_eq_true u_facts.1
-  refine ordTest_of trU.1 trU.2 (fun i hi => ?_) (difK_spec u_facts.2.1) divParts_two
+  refine ordTest_of trU.1 trU.2 (fun i hi => ?_) (difK_spec u_facts.2.1) CFSG.KC.Child3.divParts_two
   have := congrArg (fun p => apP p i) e2
   rw [apP_idP hi, apP_mulP hi] at this
   simpa only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id] using this

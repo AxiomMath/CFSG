@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31M22Data
 public import CFSG.Quasithin.Vol2.KGFactC31Hex
 public import CFSG.Quasithin.Vol2.KGFactC31Duad
 public import CFSG.Sporadic.Schreier.M22Check
+import CFSG.Mathlib.Data.List.Basic
 
 @[expose] public section
 
@@ -51,12 +52,6 @@ theorem forall₂_basisOf (ws : List (List ℤ)) :
   simp only [List.get_eq_getElem, List.getElem_map, List.getElem_ofFn, basisOf]
   exact rep_elt _
 
-theorem EBasis.of_map {Γ B : Type*} [Group Γ] [Group B] {n : ℕ} {v : Fin n → Γ} {f : Γ →* B}
-    (hf : Function.Injective f) (h : EBasis fun i => f (v i)) : EBasis v where
-  sq i := hf (by rw [map_mul, h.sq i, map_one])
-  comm i j := hf (by rw [map_mul, map_mul]; exact (h.comm i j).eq)
-  ne_one c hc := h.ne_one c (by rw [← map_eElt, hc, map_one])
-
 def vHex : Fin 4 → G₀ := basisOf hexW
 def vDuad : Fin 4 → G₀ := basisOf duadW
 def vE8 : Fin 3 → G₀ := basisOf e8W
@@ -81,17 +76,6 @@ theorem all_iff_of_forall₂ {k : ℕ} {v : Fin k → Equiv.Perm (Fin 22)} {bs :
     obtain ⟨g, hg, hbg⟩ := exists_rep_of_mem h hb
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hg
     exact (hfQ b _ hbg).mpr (hall i)
-
-theorem mem_eNorm_iff {Γ : Type*} [Group Γ] [Finite Γ] {n : ℕ} {v : Fin n → Γ} (hv : EBasis v)
-    (x : Γ) : x ∈ eNorm hv ↔ ∀ i, ∃ c, x * v i * x⁻¹ = eElt v c := by
-  constructor
-  · intro hx i
-    obtain ⟨c, hc⟩ := (mem_eSub_iff hv _).mp
-      ((Subgroup.mem_normalizer_iff.mp hx _).mp (mem_eSub hv i))
-    exact ⟨c, hc.symm⟩
-  · intro h
-    choose cs hcs using h
-    exact mem_eNorm hv (Matrix.of fun r i => cs i r) fun i => by rw [hcs i]; rfl
 
 theorem validM22 : ValidSchreier m22Certificate := m22Certificate_check
 
@@ -122,7 +106,7 @@ theorem card_centralizer_eq {k : ℕ} {v : Fin k → G₀} (hv : EBasis v)
       exact this.eq.symm
   · intro T g hT
     unfold commAll
-    exact all_iff_of_forall₂ hbs fun b x hb => (tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hb hT))
+    exact all_iff_of_forall₂ hbs fun b x hb => (KS.Tbl.tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hb hT))
 
 theorem card_normalizer_eq {k : ℕ} {v : Fin k → G₀} (hv : EBasis v)
     {bs : List Table} (hbs : List.Forall₂ (Rep 22) bs (List.ofFn fun i => ((v i : G₀) :
@@ -199,39 +183,10 @@ theorem conj_gen {ws : List (List ℤ)} {masks : List (List ℕ)} {v : Fin 4 →
   funext r
   simp [matOf, List.getElem?_eq_getElem hjm]
 
-theorem centralizer_le_of_card {Γ : Type*} [Group Γ] [Finite Γ] {n : ℕ} {v : Fin n → Γ}
-    (hv : EBasis v) (h : Nat.card (Subgroup.centralizer (eSub hv : Set Γ)) = 2 ^ n) :
-    Subgroup.centralizer (eSub hv : Set Γ) ≤ eSub hv := by
-  have hle : eSub hv ≤ Subgroup.centralizer (eSub hv : Set Γ) := fun x hx =>
-    Subgroup.mem_centralizer_iff.mpr fun y hy => eSub_comm hv _ _ hy hx
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [h, card_eSub])).symm.le
-
-theorem simple_of_surj {Γ : Type} [Group Γ] {U L : Subgroup Γ} {H : Type*} [Group H]
-    [IsSimpleGroup H] (φ : ↥L →* H) (hφ : Function.Surjective φ) (hker : φ.ker = U.subgroupOf L) :
-    ∀ K : Subgroup Γ, U ≤ K → K ≤ L → L ≤ Subgroup.normalizer (K : Set Γ) → K = U ∨ K = L := by
-  have hn : (U.subgroupOf L).Normal := hker ▸ φ.normal_ker
-  have hs : IsSimpleGroup (↥L ⧸ U.subgroupOf L) :=
-    ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-      (QuotientGroup.quotientKerEquivOfSurjective φ hφ)).isSimpleGroup
-  exact forall_eq_of_simple hs
-
-theorem card_range_eq {Γ : Type*} [Group Γ] {U L : Subgroup Γ} (hUL : U ≤ L) {H : Type*} [Group H]
-    (φ : ↥L →* H) (hker : φ.ker = U.subgroupOf L) :
-    Nat.card φ.range * Nat.card U = Nat.card L := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv, hker,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUL).toEquiv] at h1
-  exact h1.symm
-
 theorem hexGenW_length : hexGenW.length = 2 := rfl
 theorem hexMasks_length : hexMasks.length = 2 := rfl
 theorem duadGenW_length : duadGenW.length = 2 := rfl
 theorem duadMasks_length : duadMasks.length = 2 := rfl
-
-theorem exists_index_of_mem {ws : List (List ℤ)} (hl : ws.length = 2) {w : List ℤ}
-    (hw : w ∈ ws) : ∃ j < 2, ws.getD j [] = w := by
-  obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hw
-  exact ⟨j, hl ▸ hj, List.getD_eq_getElem _ _ hj⟩
 
 theorem genOf_le {ws : List (List ℤ)} (hl : ws.length = 2) {K : Subgroup G₀}
     (h : ∀ j < 2, elt (ws.getD j []) ∈ K) : genOf ws ≤ K := by

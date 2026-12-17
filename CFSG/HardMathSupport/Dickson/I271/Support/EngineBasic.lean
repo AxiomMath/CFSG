@@ -10,40 +10,6 @@ open CFSG.Open
 
 open scoped commutatorElement
 
-theorem isSubnormal_trans {G : Type*} [Group G] {A B C : Subgroup G} (h1 : IsSubnormal A B)
-    (h2 : IsSubnormal B C) : IsSubnormal A C := by
-  induction h1 with
-  | refl => exact h2
-  | step hle hn _ ih => exact IsSubnormal.step hle hn (ih h2)
-
-theorem isSubnormal_of_normal {G : Type*} [Group G] {A B : Subgroup G} (hle : A ≤ B)
-    (hn : (A.subgroupOf B).Normal) : IsSubnormal A B :=
-  IsSubnormal.step hle hn (IsSubnormal.refl B)
-
-theorem mem_normalizer_sup {G : Type*} [Group G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have key : ∀ {g : G}, g ∈ Subgroup.normalizer (H : Set G) →
-      g ∈ Subgroup.normalizer (K : Set G) → ∀ t ∈ H ⊔ K, g * t * g⁻¹ ∈ H ⊔ K := by
-    intro g hH hK t ht
-    have : H ⊔ K ≤ (H ⊔ K).comap (MulAut.conj g).toMonoidHom := by
-      refine sup_le (fun s hs => ?_) (fun l hl => ?_)
-      · exact (le_sup_left : H ≤ H ⊔ K) ((Subgroup.mem_normalizer_iff.1 hH s).1 hs)
-      · exact (le_sup_right : K ≤ H ⊔ K) ((Subgroup.mem_normalizer_iff.1 hK l).1 hl)
-    exact this ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key hH hK x, fun hx => ?_⟩
-  have h1 := key (inv_mem hH) (inv_mem hK) _ hx
-  simpa [mul_assoc] using h1
-
-theorem mem_normalizer_inf {G : Type*} [Group G] {K S : Subgroup G} {a : G}
-    (hK : a ∈ Subgroup.normalizer (K : Set G)) (hS : a ∈ Subgroup.normalizer (S : Set G)) :
-    a ∈ Subgroup.normalizer ((K ⊓ S : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hK hS ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hK y, hS y]
-
 theorem commutator_mem_of_sup_eq_top {G : Type*} [Group G] {M T : Subgroup G} [M.Normal]
     (hMT : M ⊔ T = ⊤) (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) (x y : G) : ⁅x, y⁆ ∈ M := by
   have hdec : ∀ g : G, ∃ t ∈ T, g * t⁻¹ ∈ M := by

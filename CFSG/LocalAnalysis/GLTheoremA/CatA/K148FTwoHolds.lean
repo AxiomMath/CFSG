@@ -108,6 +108,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
 
 public section
 
@@ -122,32 +125,10 @@ open CFSG.HardMathSupport.Timmesfeld.CrossChar (derived_range_adjointG2_two
   simple_card_commutator_adjointG2_two centralizer_eq_bot_of_index_two commutator_self_le_and_normalized)
 open CFSG.RankThree.PartTwo (Sec4.autFix)
 
-private theorem k2h_congr_apply {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (φ : MulAut X) (x : X) :
-    MulAut.congr e φ (e x) = e (φ x) := by
-  simp [MulAut.congr_apply]
-
-private theorem k2h_autFix_conj {X : Type} [Group X] (g α : MulAut X) :
-    Nonempty (↥(Sec4.autFix (g * α * g⁻¹)) ≃* ↥(Sec4.autFix α)) := by
-  rw [← CFSG.RankThree.PartTwo.Sec4.mulAut_congr_eq_conj]
-  exact ⟨CFSG.RankThree.PartTwo.Sec4.autFixCongrEquiv g α⟩
-
-private theorem k2h_autFix_inv {X : Type} [Group X] (α : MulAut X) :
-    Sec4.autFix α⁻¹ = Sec4.autFix α := by
-  ext x
-  rw [CFSG.RankThree.PartTwo.Sec4.mem_autFix, CFSG.RankThree.PartTwo.Sec4.mem_autFix]
-  constructor
-  · intro h
-    have := congrArg α h
-    rw [MulAut.inv_apply, MulEquiv.apply_symm_apply] at this
-    exact this.symm
-  · intro h
-    rw [MulAut.inv_apply, MulEquiv.symm_apply_eq]
-    exact h.symm
-
 private theorem k2h_not_inner {P C : Type} [Group P] [Group C] (eS : P ≃* C) {τ : MulAut P}
     (hτi : ¬ CFSG.RankThree.PartTwo.KFacts.IsInnerAut τ) :
     ¬ CFSG.RankThree.PartTwo.KFacts.IsInnerAut (MulAut.congr eS τ) := by
-  have hβx : ∀ x : P, MulAut.congr eS τ (eS x) = eS (τ x) := fun x => k2h_congr_apply eS τ x
+  have hβx : ∀ x : P, MulAut.congr eS τ (eS x) = eS (τ x) := fun x => congr_apply_mk eS τ x
   rintro ⟨g, hg⟩
   apply hτi
   refine ⟨eS.symm g, MulEquiv.ext fun y => ?_⟩
@@ -157,20 +138,10 @@ private theorem k2h_not_inner {P C : Type} [Group P] [Group C] (eS : P ≃* C) {
   rw [MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, ← hβx]
   exact key
 
-private theorem k2h_6048_ne : (6048 : ℕ) ≠ 60 ∧ ∀ n : ℕ, 1 ≤ n → (6048 : ℕ) ≠ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  refine ⟨by norm_num, fun n hn h => ?_⟩
-  have hodd' : Odd ((2 ^ n) ^ 2 - 1) :=
-    CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one hn (by norm_num)
-  have h6048 : (6048 : ℕ) = 2 ^ 5 * 189 := by norm_num
-  rw [h6048] at h
-  obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.CatDistinct.two_pow_mul_odd_inj (by decide) hodd' h
-  subst h1
-  norm_num at h2
-
 private theorem k2h_catalog_u33 {Y : Type} [Group Y] (h : CFSG.Blueprint.LieModel Y .PSU 3 3 1) :
     catalogIs Y S10.isU33 := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ :=
-    CFSG.Quasithin.H13.U3.GC137.SQ.statedClassicalModel_of_lieModel_psu (by norm_num) h
+    CGT.PushingUpLit.CGT6.stated_psu_of_lieModel (by norm_num) h
   let q : TauCeti.PrimePower := ⟨3, 1, Nat.prime_three, by norm_num⟩
   have hv : (TauCeti.LieTypeIndex.twistedA 2 q).Valid := by
     rw [TauCeti.LieTypeIndex.valid_iff]
@@ -222,34 +193,6 @@ private theorem k2h_model {P : Type} [Group P] {q : TauCeti.PrimePower} (hq : q.
     rw [hp2, hn] at hK hσ
     exact ⟨K, inferInstance, inferInstance, σ, hK, hσ, ⟨eS.trans eC⟩⟩
   | _ => exact hP.elim
-
-private theorem k2h_card_l2n {S : Type} [Group S] [Finite S] {n : ℕ} (h : catalogIs S (isL2n n)) :
-    (n = 2 ∧ Nat.card S = 60) ∨ (1 ≤ n ∧ Nat.card S = 2 ^ n * ((2 ^ n) ^ 2 - 1)) := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | cyclic _ _ => exact (show False from hi).elim
-  | sporadic _ => exact (show False from hi).elim
-  | alternating m hm =>
-    obtain ⟨hn, rfl⟩ : n = 2 ∧ m = 5 := hi
-    left
-    refine ⟨hn, ?_⟩
-    rw [CFSG.LocalAnalysis.GLTheoremA.CatDistinct.card_alternating_of_iso hm e]
-    decide
-  | lie idx =>
-    obtain ⟨d, hv⟩ := idx
-    cases d with
-    | A r q =>
-      rcases r with _ | _ | r
-      · exact (show False from hi).elim
-      · obtain ⟨hp, hn⟩ : q.p = 2 ∧ q.exponent = n := hi
-        right
-        refine ⟨hn ▸ q.exponent_pos, ?_⟩
-        rw [CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds ⟨.A 1 q, hv⟩ S ⟨e⟩]
-        show CFSG.Open.orderA 1 q.card = _
-        rw [TauCeti.PrimePower.card_def, hp, hn]
-        exact CFSG.LocalAnalysis.GLTheoremA.CatDistinct.orderA_one_eq (hn ▸ q.exponent_pos)
-      · exact (show False from hi).elim
-    | _ => exact (show False from hi).elim
 
 private theorem k2h_g2_facts {P : Type} [Group P] (k : Type) [Field k] [Finite k] (hk : Nat.card k = 2)
     (ψ : ↥(adjointGroup Tag.G2 k) →* P) (hψ : Function.Injective ψ) :
@@ -413,7 +356,7 @@ theorem k148FTwoFact_holds : K148FTwoFact := by
       · obtain ⟨e1⟩ := k2h_autFix_conj γ (fieldActor (t := TwistTag.D4) σ σ)⁻¹
         rw [← hγ] at e1
         exact ⟨(eF.trans e1).trans
-          (MulEquiv.subgroupCongr (k2h_autFix_inv _))⟩
+          (MulEquiv.subgroupCongr (autFix_inv' _))⟩
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨hG2⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_fixSubgroup_fieldActor_equiv_G2
       (ℓ := 2) (f := 1) (by norm_num) le_rfl (Or.inl rfl) hK σ hσ

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2K.FourFourC
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,39 +15,14 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem card_map_conj (X : Subgroup G) (g : G) :
-    Nat.card ↥(X.map (MulAut.conj g).toMonoidHom) = Nat.card ↥X :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective X _ (MulAut.conj g).injective).toEquiv).symm
-
-omit [Finite G] in
-theorem isElemAbelian_map_conj {X : Subgroup G} (hX : IsElemAbelian 2 X) (g : G) :
-    IsElemAbelian 2 (X.map (MulAut.conj g).toMonoidHom) := CFSG.Open.IsElemAbelian.map hX _
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {X : Subgroup G} {g : G}
-    (hg : X.map (MulAut.conj g).toMonoidHom = X) : g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← hg]
-    exact ⟨y, hy, by simp [MulAut.conj_apply]⟩
-  · intro hy
-    rw [← hg] at hy
-    obtain ⟨x, hx, hxy⟩ := hy
-    have h1 : g * x * g⁻¹ = g * y * g⁻¹ := by simpa [MulAut.conj_apply] using hxy
-    have : x = y := mul_left_cancel (mul_right_cancel h1)
-    rwa [← this]
-
-omit [Finite G] in
 theorem isMaxElemAbelian_map_conj {Q A : Subgroup G} (hA : IsMaxElemAbelian Q A) {g : G}
     (hg : g ∈ Subgroup.normalizer (Q : Set G)) :
     IsMaxElemAbelian Q (A.map (MulAut.conj g).toMonoidHom) := by
-  have hQ : Q.map (MulAut.conj g).toMonoidHom = Q := map_conj_eq_of_mem_normalizer hg
-  refine ⟨?_, isElemAbelian_map_conj hA.2.1 g, fun B hB hBe => ?_⟩
+  have hQ : Q.map (MulAut.conj g).toMonoidHom = Q := map_conj_eq_self hg
+  refine ⟨?_, ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hA.2.1 g, fun B hB hBe => ?_⟩
   · rw [← hQ]
     exact Subgroup.map_mono hA.1
-  · rw [card_map_conj]
+  · rw [card_map_mulAutConj]
     exact hA.2.2 B hB hBe
 
 theorem normalizer_le_normalizer_thompsonJ (Q : Subgroup G) :
@@ -59,29 +36,8 @@ theorem normalizer_le_normalizer_thompsonJ (Q : Subgroup G) :
     refine iSup_le fun hA => ?_
     exact le_iSup₂_of_le _ (isMaxElemAbelian_map_conj hA hg) le_rfl
   have h2 : (thompsonJ Q).map (MulAut.conj g).toMonoidHom = thompsonJ Q :=
-    Subgroup.eq_of_le_of_card_ge h1 (by rw [card_map_conj])
-  exact mem_normalizer_of_map_conj_eq h2
-
-omit [Finite G] in
-theorem le_thompsonJ' {Q A : Subgroup G} (hA : IsMaxElemAbelian Q A) : A ≤ thompsonJ Q :=
-  le_iSup₂_of_le A hA le_rfl
-
-omit [Finite G] in
-theorem thompsonJ_le {Q : Subgroup G} : thompsonJ Q ≤ Q :=
-  iSup_le fun _ => iSup_le fun hA => hA.1
-
-theorem mem_normalizer_thompsonJ_of_forall {Q : Subgroup G} {g : G}
-    (hg : ∀ D, IsMaxElemAbelian Q D → IsMaxElemAbelian Q (D.map (MulAut.conj g).toMonoidHom)) :
-    g ∈ Subgroup.normalizer (thompsonJ Q : Set G) := by
-  have h1 : (thompsonJ Q).map (MulAut.conj g).toMonoidHom ≤ thompsonJ Q := by
-    unfold thompsonJ
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun A => ?_
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun hA => ?_
-    exact le_iSup₂_of_le _ (hg A hA) le_rfl
-  exact mem_normalizer_of_map_conj_eq
-    (Subgroup.eq_of_le_of_card_ge h1 (by rw [card_map_conj]))
+    Subgroup.eq_of_le_of_card_ge h1 (by rw [card_map_mulAutConj])
+  exact mem_normalizer_of_map_conj_eq_self h2
 
 namespace T2Hyp
 
@@ -178,15 +134,15 @@ theorem isMaxElemAbelian_T_map_conj {g : G} (hgJ : g ∈ Subgroup.normalizer (th
     {D : Subgroup G} (hD : IsMaxElemAbelian (T ⊓ Subgroup.centralizer (blockU L : Set G)) D) :
     IsMaxElemAbelian T (D.map (MulAut.conj g).toMonoidHom) := by
   have hJ : (thompsonJ T).map (MulAut.conj g).toMonoidHom = thompsonJ T :=
-    map_conj_eq_of_mem_normalizer hgJ
+    map_conj_eq_self hgJ
   have hDT := h.isMaxElemAbelian_T_of_P hE1 hT hD
   have hle : D.map (MulAut.conj g).toMonoidHom ≤ T := by
     calc D.map (MulAut.conj g).toMonoidHom ≤ (thompsonJ T).map (MulAut.conj g).toMonoidHom :=
           Subgroup.map_mono (le_thompsonJ' hDT)
       _ = thompsonJ T := hJ
       _ ≤ T := thompsonJ_le
-  refine ⟨hle, isElemAbelian_map_conj hDT.2.1 g, fun B hB hBe => ?_⟩
-  rw [card_map_conj]
+  refine ⟨hle, ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hDT.2.1 g, fun B hB hBe => ?_⟩
+  rw [card_map_mulAutConj]
   exact hDT.2.2 B hB hBe
 
 theorem exists_member_conj_not_le {g : G} (hgJ : g ∈ Subgroup.normalizer (thompsonJ T : Set G))

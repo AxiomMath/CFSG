@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.WreathBound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -24,7 +26,7 @@ theorem pow_four_eq_one_of_wreath {K : Type*} [Group K] [Finite K] {z : K} (hz :
     (hDN : ∀ d ∈ D, (QuotientGroup.mk d : K ⧸ fusionOddCore K) ∈ N₁ ⊔ N₂)
     {u : K} (hu : ∃ k : ℕ, orderOf u = 2 ^ k) (huD : ∀ d ∈ D, u * d = d * u) : u ^ 4 = 1 := by
   set O := fusionOddCore K with hO
-  have hOodd : Odd (Nat.card O) := odd_natCard_fusionOddCore K
+  have hOodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_fusionOddCore K
   have key : ∀ g : K, g ∈ O → (∃ k : ℕ, orderOf g = 2 ^ k) → g = 1 := by
     intro g hg hk
     obtain ⟨k, hk⟩ := hk
@@ -99,21 +101,16 @@ theorem perm_six_pow_sixty (σ : Equiv.Perm (Fin 6)) : σ ^ 60 = 1 := by
   rw [Multiset.lcm_dvd]
   intro p hp
   have h1 := Equiv.Perm.two_le_of_mem_cycleType hp
-  have h2 := Equiv.Perm.le_card_support_of_mem_cycleType hp
-  have h3 : σ.support.card ≤ 6 := by simpa using Finset.card_le_univ σ.support
+  have h2 := Equiv.Perm.le_card_supportFinset_of_mem_cycleType hp
+  have h3 : σ.supportFinset.card ≤ 6 := by simpa using Finset.card_le_univ σ.supportFinset
   have h4 : p ≤ 6 := by omega
   interval_cases p <;> norm_num
-
-theorem a6_pow_four_of_pow_eight (a : alternatingGroup (Fin 6)) (h : a ^ 8 = 1) : a ^ 4 = 1 := by
-  have h60 : a ^ 60 = 1 := Subtype.ext (by simpa using perm_six_pow_sixty (a : Equiv.Perm (Fin 6)))
-  have := (pow_gcd_eq_one (a := a) (m := 8) (n := 60)).2 ⟨h, h60⟩
-  simpa using this
 
 theorem eq_one_of_mem_fusionOddCore {K : Type*} [Group K] [Finite K] {g : K}
     (hg : g ∈ fusionOddCore K) (hk : ∃ k : ℕ, orderOf g = 2 ^ k) : g = 1 := by
   obtain ⟨k, hk⟩ := hk
   have h1 : orderOf g ∣ Nat.card (fusionOddCore K) := Subgroup.orderOf_dvd_natCard _ hg
-  have hodd : Odd (orderOf g) := Odd.of_dvd_nat (odd_natCard_fusionOddCore K) h1
+  have hodd : Odd (orderOf g) := Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore K) h1
   rw [hk] at hodd
   have hk0 : k = 0 := by
     by_contra hk0
@@ -151,7 +148,7 @@ theorem no_element_of_order_eight {K : Type*} [Group K] [Finite K] {z : K} (hz2 
       have h8' : w.2 ^ 8 = 1 := by
         have := congrArg Prod.snd h8
         simpa using this
-      have h4' : w.2 ^ 4 = 1 := a6_pow_four_of_pow_eight _ h8'
+      have h4' : w.2 ^ 4 = 1 := a6aut_pow_four _ h8'
       have h1 : w.1 ^ 4 = 1 := by
         have : ∀ x : Multiplicative (ZMod 2), x ^ 4 = 1 := by decide
         exact this _

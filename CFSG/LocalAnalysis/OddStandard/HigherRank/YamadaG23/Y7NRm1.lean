@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem simpleSec_of_gl3 {A M : Subgroup G} (hMA : M ≤ A)
   let Q : Type := ↥A ⧸ M.subgroupOf A
   let π : ↥A →* Q := QuotientGroup.mk' (M.subgroupOf A)
   have hGL : IsSimpleGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have := hGL
   have : IsSimpleGroup Q := e.isSimpleGroup
   have hcardQ : Nat.card Q = 168 := by

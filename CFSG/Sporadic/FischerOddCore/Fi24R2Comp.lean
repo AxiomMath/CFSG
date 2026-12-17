@@ -4,7 +4,6 @@ module
 public import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
 
 public import CFSG.Sporadic.FischerOddCore.Fi24R2Order
-public import CFSG.Sporadic.FischerOddCore.Fi24R2Check
 public import CFSG.Sporadic.FischerOddCore.Fi23T2Card
 public import CFSG.Sporadic.FischerOddCore.Fi24Cent
 public import CFSG.Sporadic.FischerOddCore.NoCompLemmas
@@ -24,28 +23,19 @@ public import CFSG.Sporadic.Fi24.ExtCertInputs
 public import CFSG.Sporadic.Fi24.Simple
 public import CFSG.Sporadic.FischerOddCore.Fi22CentCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22CentData
-public meta import CFSG.Monster.B.Fischer.Fi22OuterCheck
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Sporadic.FischerOddCore.Fi22CentOrderCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22Cent
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheck
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtData
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverCheckInputs
 public meta import Certificates.Data.CFSGNative.FischerOddCore.Checks
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtCheck
-public meta import CFSG.Monster.B.Fischer.Fi22CoverCheck
 public meta import CFSG.Monster.B.Fischer.Fi22OrderCheck
-public meta import CFSG.Monster.B.Fischer.Fi22GraphCheck
 public import CFSG.Sporadic.FischerOddCore.Fi22RelBoundCheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22CentCheck
-public meta import CFSG.Monster.B.Fischer.Fi22GraphBoundCheck
 public import CFSG.Sporadic.FischerOddCore.Fi22SearchCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22RelBoundCheck
 public meta import CFSG.Sporadic.FischerOddCore.Fi22CentOrderCheck
-public import CFSG.Sporadic.FischerOddCore.Fi22ExtCheck
-public import CFSG.Monster.B.Fischer.Fi22OuterCheck
 public import CFSG.Sporadic.FischerOddCore.Fi23UniqCheckInputs
 public import CFSG.Sporadic.FischerOddCore.Fi23WitCheckInputs
 public import CFSG.Sporadic.FischerOddCore.Fi24G2dFacts
@@ -61,11 +51,10 @@ public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22FaithfulCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
 public import Certificates.Data.CFSGNative.FischerOddCore.Checks
-public import CFSG.Monster.B.Fischer.Fi22GraphCheck
 public import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
 public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
-public import Certificates.Certificate2076Base
+public import Certificates.Certificate2076
 
 public noncomputable section
 
@@ -86,11 +75,7 @@ end Generic
 
 theorem fi24R2_facts :
     (∀ j < 503, fi24FPts[j]! < fi24FPts[j + 1]!) ∧ fi24FPts[503]! < 306936 :=
-  fi24R2_certificate.1
-
-theorem fi24R2_facts₂ :
-    R2Facts :=
-  fi24R2_certificate.2
+  Certificates.certificate2076.1
 
 theorem fi24FPts_mono
     {i j : ℕ} (hij : i < j) (hj : j < 504) : fi24FPts[i]! < fi24FPts[j]! := by
@@ -122,11 +107,11 @@ theorem fi24FPt_injective :
 
 theorem fi24R2_smul_fi24FPt
     (j : Fin 504) : fi24R2 • fi24FPt j = fi24FPt j :=
-  (fi24R2_facts₂.1 (fi24FPt j)).2 ⟨j.1, j.2, rfl⟩
+  (CertificateChecks.KernelSpor.Fi24R2W.r2_facts.1 (fi24FPt j)).2 ⟨j.1, j.2, rfl⟩
 
 theorem exists_fi24FPt
     {k : Fin 306936} (hk : fi24R2 • k = k) : ∃ j, fi24FPt j = k := by
-  obtain ⟨j, hj, e⟩ := (fi24R2_facts₂.1 k).1 hk
+  obtain ⟨j, hj, e⟩ := (CertificateChecks.KernelSpor.Fi24R2W.r2_facts.1 k).1 hk
   exact ⟨⟨j, hj⟩, Fin.ext e⟩
 
 theorem fi24C_inv
@@ -136,16 +121,16 @@ theorem fi24C_inv
 
 theorem fi24Ca_mem :
     fi24Ca ∈ fi24C :=
-  (Subgroup.mem_centralizer_singleton_iff (G := J)).2 fi24R2_facts₂.2.1
+  (Subgroup.mem_centralizer_singleton_iff (G := J)).2 CertificateChecks.KernelSpor.Fi24R2W.r2_facts.2.1
 
 theorem fi24Cb_mem :
     fi24Cb ∈ fi24C :=
-  (Subgroup.mem_centralizer_singleton_iff (G := J)).2 fi24R2_facts₂.2.2.1
+  (Subgroup.mem_centralizer_singleton_iff (G := J)).2 CertificateChecks.KernelSpor.Fi24R2W.r2_facts.2.2.1
 
 theorem fi24Ca_smul
     (j : Fin 504) : fi24Ca • fi24FPt j = fi24FPt (fi24Sa j) := by
   apply Fin.ext
-  have h := (fi24R2_facts₂.2.2.2 j j.2).2.2.1
+  have h := (CertificateChecks.KernelSpor.Fi24R2W.r2_facts.2.2.2 j j.2).2.2.1
   rw [rep_fi24Sa.apply j.2] at h
   rw [idx_of_lt fi24Ca (fi24FPts_lt j.2)] at h
   exact h
@@ -153,7 +138,7 @@ theorem fi24Ca_smul
 theorem fi24Cb_smul
     (j : Fin 504) : fi24Cb • fi24FPt j = fi24FPt (fi24Sb j) := by
   apply Fin.ext
-  have h := (fi24R2_facts₂.2.2.2 j j.2).2.2.2
+  have h := (CertificateChecks.KernelSpor.Fi24R2W.r2_facts.2.2.2 j j.2).2.2.2
   rw [rep_fi24Sb.apply j.2] at h
   rw [idx_of_lt fi24Cb (fi24FPts_lt j.2)] at h
   exact h
@@ -263,7 +248,7 @@ theorem fi24R2_centralizer_structure :
 theorem fi24_no_component_r2
     (B : Subgroup fi24C) : ¬ IsComponent B := by
   obtain ⟨-, Q, hQn, hQcard, hQc⟩ := fi24R2_centralizer_structure
-  exact not_isComponent_of_selfCentralizing hQn
+  exact no_component_of_selfCentralizing hQn
     (IsPGroup.of_card (n := 13) (by rw [hQcard]; norm_num)) hQc B
 
 end CFSG.Sporadic.FischerOddCore

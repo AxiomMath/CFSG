@@ -10,6 +10,7 @@ public import CFSG.RankThree.Chevalley.G2SplitPrimeToralCentralizers
 public import CFSG.RankThree.PartOne.K133H.G2Plane
 public import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicModelCoroot
 public import CFSG.RankThree.PartOne.KF.F128Cyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -54,18 +55,6 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley LayerExc Laye
 
 namespace LayerCycModel
 
-theorem ggFix_conj_eq {R : Type*} [Group R] (t : R) :
-    ggFix (MulAut.conj t) = Subgroup.centralizer ({t} : Set R) := by
-  ext x
-  rw [mem_ggFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * t = t * x * t⁻¹ * t := by rw [h]
-      _ = t * x := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem ne_one_of_conj_ne_one {R : Type*} [Group R] {h : R} (hα : MulAut.conj h ≠ 1) : h ≠ 1 := by
   rintro rfl
   exact hα (map_one MulAut.conj)
@@ -90,12 +79,6 @@ theorem sq_ne_one_of_ne_one {K : Type*} [Field K] [CharP K 2] {a : Kˣ} (ha : a 
   have h3 : ((a : K) - 1) ^ 2 = 0 := by linear_combination h + (1 - (a : K)) * h2
   exact ha (Units.ext (by simpa [sub_eq_zero] using h3))
 
-theorem pow_eq_one_of_mem_zpowers {R : Type*} [Group R] {h : R} {p : ℕ} (hh : h ^ p = 1)
-    {x : R} (hx : x ∈ Subgroup.zpowers h) : x ^ p = 1 := by
-  obtain ⟨k, rfl⟩ := hx
-  change (h ^ k) ^ p = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hh, one_zpow]
-
 theorem isCyclic_of_le_center_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     {p : ℕ} (h : ∀ T : Subgroup A, T ≤ Subgroup.center A → IsPGroup p T → IsCyclic T)
     {T : Subgroup B} (hT : T ≤ Subgroup.center B) (hTp : IsPGroup p T) : IsCyclic T := by
@@ -118,9 +101,9 @@ theorem isCyclic_of_subCoreFamily_pCenter {G : Type*} [Group G] {p : ℕ} {C : S
     IsCyclic T := by
   obtain ⟨hle, hsn, hq, ⟨k, hk⟩, -⟩ := hS
   set E := LargeEvenLayer C with hEdef
-  have hEq : CFSG.IsQuasisimple E := (TableBSymp.isQuasisimple_iff _).mp hcomp.2.2
+  have hEq : CFSG.IsQuasisimple E := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hSE : ∀ c, S c ≤ E := fun c =>
-    le_sSup ⟨hle c, hsn c, (TableBSymp.isQuasisimple_iff _).mpr (hq c)⟩
+    le_sSup ⟨hle c, hsn c, (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr (hq c)⟩
   have hEle : E ≤ ⨆ c, S c := by
     have hEp : ⁅E, E⁆ = E := LayerCC.commutator_largeEvenLayer C
     calc E = LayerFacts.ggDer E k := (LayerFacts.ggDer_of_perfect hEp k).symm
@@ -130,7 +113,7 @@ theorem isCyclic_of_subCoreFamily_pCenter {G : Type*} [Group G] {p : ℕ} {C : S
     by_contra hemp
     rw [not_nonempty_iff] at hemp
     have hbot : (⨆ c, S c) = ⊥ := iSup_of_empty _
-    obtain ⟨x, hx1⟩ := LayerCC.exists_ne_one_of_isQuasisimple hEq
+    obtain ⟨x, hx1⟩ := GH74.E2.Box.exists_ne_one_of_quasisimple hEq
     apply hx1
     have hx : (x : G) ∈ (⊥ : Subgroup G) := by
       rw [← hbot]
@@ -138,10 +121,10 @@ theorem isCyclic_of_subCoreFamily_pCenter {G : Type*} [Group G] {p : ℕ} {C : S
     exact Subtype.ext (Subgroup.mem_bot.mp hx)
   have hES : E ≤ S c := by
     rcases LayerCyc.le_or_commute_of_isSubnormal
-        (LayerCores.ggSubnormal_mono (hsn c) (hSE c) (LayerCC.largeEvenLayer_le C)) hEq with h | h
+        (ggIsSubnormal_of_le_of_le (hsn c) (hSE c) (LayerCC.largeEvenLayer_le C)) hEq with h | h
     · exact h
     · exfalso
-      obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple (hq c)
+      obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (hq c)
       exact hab (Subtype.ext (h a ha b (hSE c hb)))
   have hTS : T ≤ S c := hTE.trans hES
   have hT₀ : T.subgroupOf (S c) ≤ Subgroup.center (S c) := by
@@ -214,7 +197,7 @@ theorem ggModelLayerCyclic_conj_of_toral [Finite K] [CharP K 2]
     (hT : GGExcToral τ K (Subgroup.zpowers h)) : GGModelLayerCyclic p (MulAut.conj h) := by
   refine ggModelLayerCyclic_of_subCoreFamily_pCenter fun hα1 hαp => ?_
   have hh1 := ne_one_of_conj_ne_one hα1
-  have hhp := pow_eq_one_of_conj_pow center_adjointGroup_eq_bot hαp
+  have hhp := CFSG.StandardType.LayerCycModel.pow_eq_one_of_conj_pow center_adjointGroup_eq_bot hαp
   obtain ⟨g, hg⟩ := hT
   obtain ⟨l, hl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (hg h (Subgroup.mem_zpowers h))
   have hlp : l ^ p = 1 := pow_eq_one_of_coe_eq_rootDiagUnit hl
@@ -239,8 +222,8 @@ theorem ggModelLayerCyclic_conj_of_toral [Finite K] [CharP K 2]
   have hfam := LayerPDivExc.isSubCoreFamily_famCentralizer (K := K) {l} (sq_ne_one_of_ne_one hj) hW
   have hC : (famCentralizer ({l} : Set (Fin τ.rank → Kˣ))).comap (MulAut.conj g).toMonoidHom =
       ggFix (MulAut.conj h) := by
-    rw [ggFix_conj_eq, ← LayerPDivExc.centralizer_singleton_eq_famCentralizer hl,
-      ← MulAut.conj_apply, ← LayerPDivExc.map_centralizer_singleton,
+    rw [ggFix_conj_eq_centralizer_aux, ← LayerPDivExc.centralizer_singleton_eq_famCentralizer hl,
+      ← MulAut.conj_apply, ← map_centralizer_singleton_eq,
       Subgroup.comap_map_eq_self_of_injective (MulAut.conj g).injective]
   have hrange : ∀ {L : Subgroup (adjointGroup τ K)}, L ≤ (MulAut.conj g).toMonoidHom.range :=
     fun {L} x _ => ⟨(MulAut.conj g).symm x, (MulAut.conj g).apply_symm_apply x⟩
@@ -274,7 +257,7 @@ theorem ggExcToral_zpowers_of_not_dvd_index [Finite K] {p : ℕ} (hp : p.Prime)
     (hidx : ¬ p ∣ ((torusGroup τ K).subgroupOf (adjointGroup τ K)).index)
     {h : adjointGroup τ K} (hh : h ^ p = 1) : GGExcToral τ K (Subgroup.zpowers h) := by
   obtain ⟨g, hg⟩ := TableBExc.exists_conj_le_torusPow hp hidx (E := Subgroup.zpowers h)
-    ⟨inferInstance, fun x hx => pow_eq_one_of_mem_zpowers hh hx⟩
+    ⟨inferInstance, fun x hx => pow_eq_one_of_mem_zpowers' hh hx⟩
   exact ⟨g, fun x hx => (hg (Subgroup.mem_map_of_mem _ hx)).1⟩
 
 end Sylow
@@ -321,7 +304,7 @@ theorem ggExcAdjLayerCycInput_of_nonToral {τ : Tag} {n₀ b : ℕ} (hb : 3 < b)
       p ∣ Nat.card K - 1 → ¬ p ∣ ((torusGroup τ K).subgroupOf (adjointGroup τ K)).index)
     (hnt : GGExcAdjLayerCycNonToralInput τ n₀ b) : GGExcAdjLayerCycInput τ n₀ := by
   intro K _ _ n hn hK p hp hp2 hsplit h
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   by_cases hT : GGExcToral τ K (Subgroup.zpowers h)
   · exact LayerCycModel.ggModelLayerCyclic_conj_of_toral hcyc hWq hp hp2 hT
   · intro hα1 hαp
@@ -362,7 +345,7 @@ theorem ggE6AdjLayerCycInput_of_nonToral (hcyc : GGRootCompCenterCycInput .E6)
     (hWq : GGWeylFamQuotSolvInput .E6) (hnt : GGE6AdjLayerCycNonToralInput) :
     GGE6AdjLayerCycInput := by
   intro K _ _ n hn hK p hp hp2 hsplit hp3 h
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   by_cases hT : GGExcToral .E6 K (Subgroup.zpowers h)
   · exact LayerCycModel.ggModelLayerCyclic_conj_of_toral hcyc hWq hp hp2 hT
   · intro hα1 hαp

@@ -1,39 +1,13 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.PaperSteps
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
 namespace CFSG.HardMathSupport.RichardWeiss.Proving
 
 open CFSG.CGT.Timmesfeld75
-
-theorem centralizer_le_normalizer_of_isWC {G : Type*} [Group G] {T : Subgroup G}
-    (hT : IsWC T) {z : G} (hzT : z ∈ T) (hz1 : z ≠ 1) :
-    Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (T : Set G) := by
-  intro g hg
-  have hcomm : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a := by
-    intro a ha b hb
-    have := hT.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
-    exact congrArg Subtype.val this
-  have hgz : g * z * g⁻¹ = z := by
-    have := Subgroup.mem_centralizer_iff.1 hg z (Set.mem_singleton z)
-    rw [← this]
-    group
-  have hle : conjSubgroup g T ≤ Subgroup.centralizer ({z} : Set G) := by
-    intro y hy
-    rw [mem_conjSubgroup] at hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff.1 hw]
-    have hx := hcomm _ hy z hzT
-    calc z * y = (g * z * g⁻¹) * y := by rw [hgz]
-      _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by rw [hx]
-      _ = y * (g * z * g⁻¹) := by group
-      _ = y * z := by rw [hgz]
-  have heq := (hT.2 z hzT hz1).2 g hle
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.2 heq
 
 theorem exists_normal_complement_of_le_center {C : Type*} [Group C] [Finite C] {p : ℕ}
     [Fact p.Prime] (P : Sylow p C) (hP : (P : Subgroup C) ≤ Subgroup.center C) :
@@ -45,21 +19,6 @@ theorem exists_normal_complement_of_le_center {C : Type*} [Group C] [Finite C] {
     exact ((Subgroup.mem_center_iff.1 (hP hh)) g).symm
   exact ⟨(MonoidHom.transferSylow P hN).ker, inferInstance,
     (MonoidHom.ker_transferSylow_isComplement' P hN).symm⟩
-
-theorem galoisField_two_one_eq_zero_or_one (c : GaloisField 2 1) : c = 0 ∨ c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (GaloisField 2 1) = 2 := by
-    rw [GaloisField.card 2 1 one_ne_zero]
-    norm_num
-  by_contra h
-  push Not at h
-  classical
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have h3 : ({0, 1, c} : Finset (GaloisField 2 1)).card = 3 :=
-    Finset.card_eq_three.2 ⟨0, 1, c, zero_ne_one, fun h0 => h.1 h0.symm, fun h1 => h.2 h1.symm, rfl⟩
-  have hle := Finset.card_le_univ ({0, 1, c} : Finset (GaloisField 2 1))
-  rw [h3, ← Nat.card_eq_fintype_card, hcard] at hle
-  omega
 
 open scoped MatrixGroups in
 theorem normalizer_eq_sup_centralizer_of_naturalSL {G : Type} [Group G] [Finite G]
@@ -79,7 +38,7 @@ theorem normalizer_eq_sup_centralizer_of_naturalSL {G : Type} [Group G] [Finite 
       simp only [f, ofAdd_add, map_mul, toAdd_mul]
     have hsmul : ∀ (c : F) (v : Fin n → F), f (c • v) = c • f v := by
       intro c v
-      rcases galoisField_two_one_eq_zero_or_one c with rfl | rfl
+      rcases gf2_eq_zero_or_one c with rfl | rfl
       · simp only [zero_smul, f, ofAdd_zero, map_one, toAdd_one]
       · simp only [one_smul]
     let fl : (Fin n → F) →ₗ[F] (Fin n → F) :=
@@ -102,7 +61,7 @@ theorem normalizer_eq_sup_centralizer_of_naturalSL {G : Type} [Group G] [Finite 
         LinearEquiv.isUnit_det' fe
       have hfe : (fe : (Fin n → F) →ₗ[F] (Fin n → F)) = fl := rfl
       rw [hfe, ← LinearMap.det_toMatrix'] at hu
-      rcases galoisField_two_one_eq_zero_or_one M.det with h0 | h1
+      rcases gf2_eq_zero_or_one M.det with h0 | h1
       · rw [← hM, h0] at hu
         exact absurd hu not_isUnit_zero
       · exact h1

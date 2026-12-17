@@ -62,7 +62,7 @@ theorem wGroup_eq_wGroup_zGammaThree (hB : GWTwoBalanced G) {t : G} (ht : orderO
     rw [sup_comm]
     exact hX.to_sup_of_normal_right' hD hXD
   have hFS : F ≤ D ⊔ X := sup_le ((zGammaThree_le D).trans le_sup_left)
-    (zpowers_le.mpr (mem_sup_right htX))
+    (zpowers_le.mpr (Subgroup.mem_sup_right htX))
   have hNF : ∀ g : G, g ∈ normalizer (D : Set G) → g ∈ centralizer ({t} : Set G) →
       g ∈ normalizer (F : Set G) := by
     intro g hgD hgt
@@ -79,6 +79,6 @@ theorem wGroup_eq_wGroup_zGammaThree (hB : GWTwoBalanced G) {t : G} (ht : orderO
   have hconn := abelianConnectedIn_of_normal_elementary hS hFS hSF hF h32 hBT hB3
   rw [wGroup_eq_of_abelianConnected hB hconn.abelianConnected]
   exact wGroup_eq_of_commute hB (hF.isAbelianTwoOfRank (by omega)) (hA.isAbelianTwoOfRank hA8)
-    fun x hx y hy => hF.1 x hx y (mem_sup_left hy)
+    fun x hx y hy => hF.1 x hx y (Subgroup.mem_sup_left hy)
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S

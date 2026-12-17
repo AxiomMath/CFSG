@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.QuatSporadic
 public import CFSG.ClassicalInvolution.Q3.M11Kernel
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieRanges
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieTable3
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -72,13 +73,13 @@ theorem large_of_component {G : Type} [Group G] [Finite G] {K : Subgroup G} (hK 
     have hZ := center_eq_map_center_of_central_kernel ψ hsurj hker hperf
     let e := CFSG.LieType.CurtisTits.centerQuotientEquivOfSurjective ψ hsurj hker hZ
     have hmodelG : CFSG.Blueprint.LieModel (G ⧸ Subgroup.center G) τ n 3 1 :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmodel
+      Blueprint.LieModel.of_mulEquiv e hmodel
     have hZG : Subgroup.center G = ⊥ :=
       CFSG.ComponentClassification.Helpers.center_eq_bot G hK.nonab
     let e₂ : G ⧸ Subgroup.center G ≃* G :=
       (QuotientGroup.quotientMulEquivOfEq hZG).trans QuotientGroup.quotientBot
     have hLie : CFSG.Blueprint.LieModel G τ n 3 1 :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e₂ hmodelG
+      Blueprint.LieModel.of_mulEquiv e₂ hmodelG
     rcases hsv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | rfl
     · have hQ8 := hP G .PSL 3 (Or.inl ⟨rfl, rfl⟩) hLie (sylowImg R₀) hq
       exact Or.inr (Or.inr (Or.inl ⟨hQ8, Or.inl
@@ -96,7 +97,7 @@ theorem large_of_component {G : Type} [Group G] [Finite G] {K : Subgroup G} (hK 
     have h60 := CFSG.GroupTheory.nonabelian_simple_order_at_least_sixty ‹IsSimpleGroup G›
       hK.nonab
     omega
-  · have hM := m11Facts
+  · have hM := MilestoneAssembly.m11Facts
     have hsimpleM : IsSimpleGroup ↥CFSG.Blueprint.NativeSporadic.M11 := hM.1
     have hnab : ∃ a b : ↥CFSG.Blueprint.NativeSporadic.M11, a * b ≠ b * a := by
       by_contra hcon
@@ -153,7 +154,7 @@ theorem qlLarge_of_lift (hCIT : CIT3Inductive) (hLift : TightLiftSimple) (hT : L
   have hLrange : L ≤ (D.hom i).range := hLR.le.trans (Subgroup.map_le_range _ _)
   have := D.range_normal i
   have hsub : CFSG.Open.IsSubnormal (D.hom i).range ⊤ :=
-    isSubnormal_of_normal_subgroupOf le_top inferInstance
+    Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hsurj : Function.Surjective (D.hom i) := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← hcl]
     exact subnormalClosure_le hLrange hsub

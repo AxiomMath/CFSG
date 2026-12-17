@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3L34Odd
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,12 +17,10 @@ section Cent
 
 variable {Γ : Type*} [Group Γ] {w t : Γ} {A : Subgroup Γ}
 
-theorem s3l_zmod2_cases (i : ZMod 2) : i = 0 ∨ i = 1 := by revert i; decide
-
 theorem s3l_tp_add (ht2 : t * t = 1) (i j : ZMod 2) : s3l_tp t (i + j) = s3l_tp t i * s3l_tp t j := by
   have h11 : (1 : ZMod 2) + 1 = 0 := by decide
   have h10 : (1 : ZMod 2) ≠ 0 := by decide
-  rcases s3l_zmod2_cases i with rfl | rfl <;> rcases s3l_zmod2_cases j with rfl | rfl <;>
+  rcases zmod2_cases i with rfl | rfl <;> rcases zmod2_cases j with rfl | rfl <;>
     simp [s3l_tp, ht2, h11, h10]
 
 theorem s3l_tp_comm (i : ZMod 2) (g : Γ) (h : g * t = t * g) : g * s3l_tp t i = s3l_tp t i * g := by
@@ -80,8 +81,8 @@ theorem s3l_cent_equiv (hw2 : w * w = 1) [(zpowers w).Normal]
     have h1 : f (i, b) = 1 := congrArg Subtype.val h
     rw [hf_apply, QuotientGroup.eq_one_iff] at h1
     simp only at h1
-    have hi : i.toAdd = 0 ∨ i.toAdd = 1 := s3l_zmod2_cases _
-    rcases s3l_mem_zpowers_two hw2 h1 with h2 | h2 <;> rcases hi with hi | hi
+    have hi : i.toAdd = 0 ∨ i.toAdd = 1 := zmod2_cases _
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hw2 h1 with h2 | h2 <;> rcases hi with hi | hi
     · rw [hi, s3l_tp_zero, one_mul] at h2
       have : i = 1 := by
         apply Multiplicative.toAdd.injective; simpa using hi
@@ -114,7 +115,7 @@ theorem s3l_cent_equiv (hw2 : w * w = 1) [(zpowers w).Normal]
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul]; exact hx
     rw [QuotientGroup.eq] at hx'
     have hgt : g * t = t * g := by
-      rcases s3l_mem_zpowers_two hw2 hx' with h1 | h1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hw2 hx' with h1 | h1
       · exact inv_mul_eq_one.1 h1
       · exfalso
         have h3 : t * g = g * t * w := by

@@ -5,8 +5,6 @@ public import CFSG.LocalAnalysis.StandardType.FF81.CentAModelDefs
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesEmbed
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.LieType.CurtisTits.SpecialLinear
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFactPiece
 public import CFSG.Open.QuasithinDefs
 

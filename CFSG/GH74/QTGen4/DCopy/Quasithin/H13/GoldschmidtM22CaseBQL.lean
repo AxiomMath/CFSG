@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.GoldschmidtM22CaseBY
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.GoldschmidtM22CaseBTriv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem sq_mem_V {s : G} (hs : s ∈ T ⊓ L) : s ^ 2 ∈ V := by
   · obtain ⟨k, hk⟩ := c.h.sylow.1 ⟨s, hsT⟩
     have hk' : s ^ 2 ^ k = 1 := congrArg Subtype.val hk
     have h8 : c.ρ s ^ 8 = 1 :=
-      perm5_pow_eight_of_two_power (k := k)
+      CFSG.Quasithin.H13.A5.pow_eight_of_pow_two_pow (k := k)
         (by rw [← PermRho.apply_pow hsN, hk', PermRho.apply_one])
     have hsq : c.ρ s * c.ρ s = 1 := perm5_sq_eq_one_of_sign_one (c.sign_rho_L s hsL) h8
     obtain ⟨y, hyL, -, hy2, hyρ2, hyρ1, hys⟩ := c.exists_y
@@ -82,7 +83,7 @@ theorem commutator_inf_L_le : ⁅T ⊓ L, T ⊓ L⁆ ≤ V := by
   have h3 := V.inv_mem (c.sq_mem_V hs')
   have hs'N : s' ∈ Subgroup.normalizer (V : Set G) := c.T_le_N (Subgroup.mem_inf.mp hs').1
   have h4 : s'⁻¹ * (s ^ 2)⁻¹ * s' ∈ V := by
-    have := conj_mem ((Subgroup.normalizer (V : Set G)).inv_mem hs'N) h2
+    have := conj_mem_of_mem_normalizer' ((Subgroup.normalizer (V : Set G)).inv_mem hs'N) h2
     simpa using this
   have : ⁅s, s'⁆ = (s * s') ^ 2 * (s'⁻¹ * (s ^ 2)⁻¹ * s') * (s' ^ 2)⁻¹ := by
     simp only [commutatorElement_def, pow_two]
@@ -102,11 +103,11 @@ theorem inf_Q_L_le_V {q : G} (hqQ : q ∈ Subgroup.centralizer (V : Set G)) (hqL
   refine generalized_thompson_transfer_two_subgroup (X := L) (H := T ⊓ L) (K := V)
     inf_le_right ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr c.relIndex_inf_L_odd)
     (le_inf c.h.toHyp611.le_T c.V_le_L)
-    (fun h hh k hk => conj_mem (c.T_le_N (Subgroup.mem_inf.mp hh).1) hk)
+    (fun h hh k hk => conj_mem_of_mem_normalizer' (c.T_le_N (Subgroup.mem_inf.mp hh).1) hk)
     c.commutator_inf_L_le (g := q) ⟨hqT, hqL⟩ hqV (orderOf_eq_prime hq2 hq1) ?_ ?_
   · intro a ha _
     have h1 := c.L_comm_Q a⁻¹ (L.inv_mem ha) q hqQ
-    have h2 := conj_mem ((Subgroup.normalizer (V : Set G)).inv_mem hqN) h1
+    have h2 := conj_mem_of_mem_normalizer' ((Subgroup.normalizer (V : Set G)).inv_mem hqN) h1
     simpa [mul_assoc] using h2
   · rw [c.h.faithful.1.2.1.2.1]
     exact hqL

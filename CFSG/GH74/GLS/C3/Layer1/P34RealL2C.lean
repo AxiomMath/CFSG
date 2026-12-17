@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.C3.Layer1.P34RealAut
 public import CFSG.GH74.GLS.C3.Layer1.P34RealL2A
 public import CFSG.GH74.GLS.IVK.L2.KI2Aux
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,32 +53,6 @@ theorem exists_sigma_of_outer (hF : L2Field F) {e' : K ≃* L2 F} (N : L2Notatio
   · exact absurd h.2 hyD
   · exact ⟨σ₀, hσ₀R, hσ₀ord, p, hpP, hyp⟩
 
-theorem exists_two_ne_one_of_four {M : Type} [Group M] {V : Subgroup M} (hV : Nat.card V = 4) :
-    ∃ a ∈ V, ∃ b ∈ V, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  have h1 : 1 < Nat.card V := by omega
-  obtain ⟨a, haV, ha1⟩ : ∃ a ∈ V, a ≠ 1 := by
-    by_contra hcon
-    push Not at hcon
-    have : V = ⊥ := (Subgroup.eq_bot_iff_forall V).2 hcon
-    rw [this, Subgroup.card_bot] at hV
-    omega
-  obtain ⟨b, hbV, hb1, hba⟩ : ∃ b ∈ V, b ≠ 1 ∧ b ≠ a := by
-    by_contra hcon
-    push Not at hcon
-    have hsub : (V : Set M) ⊆ {1, a} := by
-      intro x hx
-      by_cases hx1 : x = 1
-      · simp [hx1]
-      · simp [hcon x hx hx1]
-    have h2 := Set.ncard_le_ncard hsub (Set.toFinite _)
-    have h3 : ({1, a} : Set M).ncard ≤ 2 := by
-      calc ({1, a} : Set M).ncard ≤ ({a} : Set M).ncard + 1 := Set.ncard_insert_le 1 {a}
-        _ = 2 := by rw [Set.ncard_singleton]
-    have h4 : Nat.card V = (V : Set M).ncard := (Nat.card_coe_set_eq (V : Set M)).symm ▸ rfl
-    omega
-  exact ⟨a, haV, b, hbV, ha1, hb1, hba.symm⟩
-
 theorem exists_shear_elements (hF : L2Field F) {e' : K ≃* L2 F} (N : L2Notation e')
     {B : Subgroup (MulAut K)} (hPeq : N.P = B ⊓ innAut K)
     (hSyl : IsSylowOf 2 (B ⊓ innAut K) (innAut K)) {σ : MulAut K} (hσR : σ ∈ N.R)
@@ -98,7 +75,7 @@ theorem exists_shear_elements (hF : L2Field F) {e' : K ≃* L2 F} (N : L2Notatio
   have hPkY : Pk ≤ Y := by
     intro k hk
     have hc : MulAut.conj k ∈ N.P := hk
-    have h1 := Proofs2.Lemma12hb.mul_conj_mul_inv σ k
+    have h1 := mul_conj_mul_inv σ k
     have h2 : σ * MulAut.conj k * σ⁻¹ = MulAut.conj k := by
       rw [hPσ _ hc]
       group
@@ -233,7 +210,7 @@ theorem autP34_of_L2
       ∃ ε ∈ E, ζ * ε = ε * ζ ∧ w = ζ * ε := by
     intro w hw
     rw [hcent] at hw
-    obtain ⟨ζ, hζ, ε, hε, rfl⟩ := Back.exists_mul_of_mem_sup_of_commute hZE hw
+    obtain ⟨ζ, hζ, ε, hε, rfl⟩ := exists_mul_of_mem_sup_of_comm hZE hw
     have hcomm := hZE ζ hζ ε hε
     obtain ⟨ζ', hζ', rfl⟩ := hζ
     refine ⟨ζ', ζ'.2, hzu ζ' ζ'.2 (fun q hq => ?_), ε, hε, hcomm, rfl⟩
@@ -352,7 +329,7 @@ theorem autP34_of_L2
     ·
       rw [h]
       obtain ⟨V, hVP, hVI, hVc, hVsq⟩ := hE2
-      obtain ⟨a, haV, b, hbV, ha1, hb1', hab⟩ := exists_two_ne_one_of_four hVc
+      obtain ⟨a, haV, b, hbV, ha1, hb1', hab⟩ := exists_two_of_card_four hVc
       obtain ⟨x, hxV, hx1, hxz⟩ : ∃ x ∈ V, x ≠ 1 ∧ x ≠ z := by
         by_cases haz : a = z
         · refine ⟨b, hbV, hb1', fun hbz => hab (haz.trans hbz.symm)⟩

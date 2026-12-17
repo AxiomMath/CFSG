@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.BlockBasics.Defects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DefectPrimaryVanishing
 public import CFSG.CharacterTheory.Wreathed.CoprimeClassUnitRatio
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -89,14 +91,14 @@ theorem unit_class_scalar_force_exact_block_defect_shared (p : ℕ) (hp : p.Prim
       CFSG.BrauerThirdMainTheorem.Helpers.blockDefect p m ψ (Subgroup.zpowers u) := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)
-  obtain ⟨l, rfl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basis hχ
+  obtain ⟨l, rfl⟩ := Walter.WardLocal.mem_range_basis basis hχ
   obtain ⟨y, hy⟩ := hunit
   have hle : CFSG.BrauerThirdMainTheorem.Helpers.localCoefficientSubring m hm ≤
       localizedComplexIntegerRing m :=
     (CFSG.BlockBasics.localCoefficientSubring_eq_localized m).le
   have hmain := unit_class_scalar_force_exact_block_defect basis m p l g u v hg huv hu hv hsylow
     ⟨Units.map (Subring.inclusion hle).toMonoidHom y, hy⟩
-  have hirr := CFSG.BlockBasics.basis_character_mem_irr basis l
+  have hirr := GL2Columns.label_mem_blocksIrr basis l
   exact (CFSG.BlockBasics.forall_blockDefect_iff p m hm ⟨_, hirr, rfl⟩
     (CFSG.BrauerThirdMainTheorem.Helpers.mem_blockOf_self m hirr) _).mpr
     ((CFSG.BlockBasics.coefficientBlockDefect_iff basis m p l _).mp hmain)

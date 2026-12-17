@@ -40,12 +40,10 @@ private def xOut : Fin Tag.E6.rank → ZMod 3 := ![1, 1, 1, 0, 1, 1]
 private def dot (α : Fin Tag.E6.rank → ℤ) (x : Fin Tag.E6.rank → ZMod 3) : ZMod 3 :=
   ∑ i, (α i : ZMod 3) * x i
 
-private theorem e6_check : e6Certificate.check = true := by decide +kernel
-
 private theorem mem_rootFinset_E6 {v : Fin Tag.E6.rank → ℤ} :
     v ∈ rootFinset .E6 ↔ IsRoot .E6 v := by
   rw [rootFinset, List.mem_toFinset, List.mem_map,
-    RootCertificate.isRoot_iff e6_check]
+    RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check]
   simp only [List.mem_range, Tag.rootCertificate]
 
 private theorem modelHom_cM : modelHomE6 cM =

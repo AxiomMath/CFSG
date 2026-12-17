@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.L34Four
 public import CFSG.Certificates.Kernel.J3FourSound
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -9,8 +10,7 @@ namespace CFSG.KD.L34Four
 
 open CFSG.KC.Enum CFSG.KS CFSG.KC.YoshQ CFSG.KS.PF Subgroup
 open CFSG.KD.J3Four (PRep getN lenN letOK conjOK lenR prep_pmN prep_pidn prep_eq lenN_eq lenR_eq
-  letOK_iff conjOK_sound strictN_eq' strictB_eq' bAnd_eq bIf_eq card_cent_le eq_of_card_le
-  pgroup23_of_sylow)
+  letOK_iff conjOK_sound eq_of_card_le pgroup23_of_sylow)
 
 @[expose] noncomputable def wv (σ : ℕ → Equiv.Perm (Fin 42)) (w : List ℕ) : Equiv.Perm (Fin 42) :=
   (w.map σ).prod
@@ -101,7 +101,7 @@ theorem powSq_rep {B A : Equiv.Perm (Fin 42)} :
   | f + 1, b, e, acc, hB, hA => by
     change PRep 42 (strictN (nIf(Nat.beq (Nat.land e 1) 1, pm b acc, acc)) fun acc' =>
       strictN (pm b b) fun b' => powSq f b' (e >>> 1) acc') _
-    rw [strictN_eq', strictN_eq']
+    rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
     have hBB := prep_pm hB hB
     have key : e % 2 ^ (f + 1) = 2 * ((e >>> 1) % 2 ^ f) + e % 2 := by
       rw [Nat.shiftRight_eq_div_pow, pow_one, pow_succ, mul_comm (2 ^ f) 2, Nat.mod_mul]
@@ -124,7 +124,7 @@ theorem ordOK_sound {x p : ℕ} {X : Equiv.Perm (Fin 42)} (hx : PRep 42 x X)
     (h : ordOK x p = true) : X ^ p = 1 ∧ X ≠ 1 := by
   have e : ordOK x p = (Nat.blt p 32 && (eq (powSq 5 x p one) one && !eq x one)) := by
     unfold ordOK
-    rw [bIf_eq, bAnd_eq, bAnd_eq]
+    rw [KC.TitsDSound.bNotD, KC.C690.gcBA, KC.C690.gcBA]
   rw [e] at h
   simp only [Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true'] at h
   obtain ⟨hp, hpow, hne⟩ := h
@@ -143,12 +143,12 @@ theorem cgOK_sound {G Gc Gci : List ℕ} {W : List (List ℕ)} {r : ℕ} {Rr : E
       PRep 42 (getN Gc j) (cgv σ W j) ∧ PRep 42 (getN Gci j) (cgv σ W j)⁻¹ ∧
       cgv σ W j * Rr = Rr * cgv σ W j := by
   unfold cgOK at h
-  rw [bAnd_eq, bAnd_eq] at h
+  rw [KC.C690.gcBA, KC.C690.gcBA] at h
   simp only [Bool.and_eq_true, Nat.beq_eq, lenW_eq, lenN_eq] at h
   obtain ⟨-, h2, h3⟩ := h
   refine ⟨h2, fun j hj => ?_⟩
   have h4 := CFSG.KS.allN_spec h3 j hj
-  rw [strictB_eq', bAnd_eq, bAnd_eq, bAnd_eq] at h4
+  rw [CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA] at h4
   simp only [Bool.and_eq_true] at h4
   obtain ⟨l, e1, e2, e3⟩ := h4
   rw [getW_eq, letOK_iff] at l
@@ -169,7 +169,7 @@ theorem rowL_sound {G : List ℕ} {i : ℕ} {W : List (List ℕ)} {Gc Gci wx : L
       c ≤ Nat.card {y | ∃ k ∈ closure (cgv σ W '' {j | j < Gc.length}),
         y = k⁻¹ * wv (cgv σ W) wx * k} := by
   unfold rowL at h
-  rw [bAnd_eq, strictB_eq', bAnd_eq, bAnd_eq, bAnd_eq, strictB_eq', bAnd_eq] at h
+  rw [KC.C690.gcBA, CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, CFSG.KS.PF.strictB_eqP, KC.C690.gcBA] at h
   simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, lenN_eq, lenR_eq] at h
   obtain ⟨hi, hcg, hc, hwx, ho, hconj⟩ := h
   have hr := hG i hi

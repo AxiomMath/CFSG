@@ -19,9 +19,9 @@ theorem cotangent_injective_of_compCounit_surjective
     (hf : (_root_.Bialgebra.counitAlgHom k A).comp f =
       _root_.Bialgebra.counitAlgHom k H)
     (hsurj : Function.Surjective (Derivation.compCounit f hf)) :
-    ∀ a ∈ RingHom.ker ((_root_.Bialgebra.counitAlgHom k A).comp f),
-      f a ∈ RingHom.ker (_root_.Bialgebra.counitAlgHom k A) ^ 2 →
-        a ∈ RingHom.ker ((_root_.Bialgebra.counitAlgHom k A).comp f) ^ 2 := by
+    ∀ a ∈ RingHom.ker ((_root_.Bialgebra.counitAlgHom k A).comp f).toRingHom,
+      f a ∈ RingHom.ker (_root_.Bialgebra.counitAlgHom k A).toRingHom ^ 2 →
+        a ∈ RingHom.ker ((_root_.Bialgebra.counitAlgHom k A).comp f).toRingHom ^ 2 := by
   apply CFSG.cotangent_injective_of_forall_pointDerivation f
     (_root_.Bialgebra.counitAlgHom k A)
   intro D hD

@@ -12,6 +12,7 @@ public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -50,7 +51,7 @@ theorem no5_spor {Y : Type} [Group Y] [Finite Y] (s : TauCeti.SporadicName)
     rw [MulEquiv.orderOf_eq]
     exact hord
   rcases spor_of_co1_dvd s (hYs ▸ hdvdY) with rfl | rfl | rfl
-  · exact I1420.noOrderSixtyFiveAt_Co1 (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Co1)
+  · exact I1420.noOrderSixtyFiveAt_Co1 (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Co1)
       (e (y * (z : Y))) h65
   · exact hBM .B (Or.inl rfl) (e (y * (z : Y))) h65
   · exact hBM .M (Or.inr rfl) (e (y * (z : Y))) h65

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3WThree
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3EModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -24,7 +27,7 @@ theorem Hyp.t_comm_A₂ (hd : d.Hyp) {a : G} (ha : a ∈ d.A₂) : d.t * a = a *
   (hd.comm_t (d.A₂_le_L ha)).symm
 
 theorem Hyp.V_inf_A₂ (hd : d.Hyp) : d.V ⊓ d.A₂ = d.Zp :=
-  le_antisymm (fun x hx => by rw [← hd.V_inf_B₂]; exact ⟨hx.1, mem_sup_right hx.2⟩)
+  le_antisymm (fun x hx => by rw [← hd.V_inf_B₂]; exact ⟨hx.1, Subgroup.mem_sup_right hx.2⟩)
     (le_inf hd.Zp_le_V d.Zp_le_A₂)
 
 theorem Hyp.V_le_B₄ (hd : d.Hyp) : d.V ≤ d.B₄ := hd.V_le_CB₄I₃.trans d.CB₄I₃_le
@@ -33,7 +36,7 @@ theorem Hyp.B₂_le_B₄ (hd : d.Hyp) : d.B₂ ≤ d.B₄ := hd.B₄_eq_V_sup_B�
 
 theorem Hyp.A₂_le_B₄ (hd : d.Hyp) : d.A₂ ≤ d.B₄ := (le_sup_right : d.A₂ ≤ d.B₂).trans hd.B₂_le_B₄
 
-theorem Hyp.t_mem_B₄ (hd : d.Hyp) : d.t ∈ d.B₄ := hd.B₂_le_B₄ (mem_sup_left (mem_zpowers _))
+theorem Hyp.t_mem_B₄ (hd : d.Hyp) : d.t ∈ d.B₄ := hd.B₂_le_B₄ (Subgroup.mem_sup_left (mem_zpowers _))
 
 theorem Hyp.VA_le_B₄ (hd : d.Hyp) : d.V ⊔ d.A₂ ≤ d.B₄ := sup_le hd.V_le_B₄ hd.A₂_le_B₄
 
@@ -43,7 +46,7 @@ theorem Hyp.t_conj_mem_V (hd : d.Hyp) {v : G} (hv : v ∈ d.V) : d.t * v * d.t �
 
 theorem Hyp.exists_mul_of_mem_VA (hd : d.Hyp) {x : G} (hx : x ∈ d.V ⊔ d.A₂) :
     ∃ v ∈ d.V, ∃ a ∈ d.A₂, x = v * a :=
-  exists_mul_of_mem_sup_of_le_normalizer (fun _ ha => Subgroup.centralizer_le_normalizer _
+  ABGTheoremB.exists_mul_of_mem_sup (fun _ ha => Subgroup.centralizer_le_normalizer _
     (mem_centralizer_iff.2 fun _ hv => hd.V_comm_A₂ hv ha)) hx
 
 theorem Hyp.comm_V_of_mem_VA (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
@@ -60,7 +63,7 @@ theorem Hyp.exists_of_mem_B₄ (hd : d.Hyp) {x : G} (hx : x ∈ d.B₄) :
         (mem_centralizer_iff.2 fun _ hv => hd.V_comm_A₂ hv ha)
     rw [show d.t * v * d.t⁻¹ = d.t * v * d.t by rw [inv_eq_of_mul_eq_one_right hd.t_mul_t]]
     exact hd.t_conj_mem_V hv
-  obtain ⟨v, hv, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hBV hx
+  obtain ⟨v, hv, b, hb, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hBV hx
   obtain ⟨a, ha, e | e⟩ := hd.exists_of_mem_zpowers_sup d.A₂_le_L hb <;> subst b
   · exact ⟨v, hv, a, ha, Or.inl rfl⟩
   · refine ⟨d.t * v * d.t, hd.t_conj_mem_V hv, a, ha, Or.inr ?_⟩
@@ -130,7 +133,7 @@ theorem Hyp.exists_conj_ne_of_not_mem_V (hGMS : GMSK.GMSUnitarySharpKRankOneStat
     obtain ⟨z₂, hz₂, hz₂1, hz₂₁⟩ := hd.exists_Zp_ne_ne 1 z₁
     obtain ⟨w₁, hw₁, hw₁z⟩ := hd.exists_V_cr_eq hz₁
     obtain ⟨w₂, hw₂, hw₂z⟩ := hd.exists_V_cr_eq hz₂
-    have hva : v * a ∈ d.V ⊔ d.A₂ := mul_mem (mem_sup_left hv) (mem_sup_right ha)
+    have hva : v * a ∈ d.V ⊔ d.A₂ := mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right ha)
     have key : ∀ w ∈ d.V, w⁻¹ * (d.t * (v * a)) * w⁻¹⁻¹ =
         (w⁻¹ * d.t * w * d.t) * (d.t * (v * a)) := by
       intro w hw
@@ -151,12 +154,12 @@ theorem Hyp.conj_V_eq_or (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.
     m * v * m⁻¹ = v ∨ m * v * m⁻¹ = d.t * v * d.t⁻¹ := by
   obtain ⟨w, hw, a, ha, rfl | rfl⟩ := hd.exists_of_mem_B₄ hm
   · left
-    rw [hd.comm_V_of_mem_VA hGMS (mul_mem (mem_sup_left hw) (mem_sup_right ha)) hv,
+    rw [hd.comm_V_of_mem_VA hGMS (mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right ha)) hv,
       mul_inv_cancel_right]
   · right
     rw [show d.t * (w * a) * v * (d.t * (w * a))⁻¹ =
         d.t * ((w * a) * v * (w * a)⁻¹) * d.t⁻¹ by group,
-      hd.comm_V_of_mem_VA hGMS (mul_mem (mem_sup_left hw) (mem_sup_right ha)) hv,
+      hd.comm_V_of_mem_VA hGMS (mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right ha)) hv,
       mul_inv_cancel_right]
 
 theorem Hyp.mem_V_iff (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) {x : G}
@@ -200,10 +203,10 @@ theorem Hyp.normalizer_B₄_le_normalizer_V (hGMS : GMSK.GMSUnitarySharpKRankOne
 theorem Hyp.mem_VA_of_comm (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     {x : G} (hx : x ∈ d.B₄) (hxV : ∀ v ∈ d.V, x * v = v * x) : x ∈ d.V ⊔ d.A₂ := by
   obtain ⟨w, hw, a, ha, rfl | rfl⟩ := hd.exists_of_mem_B₄ hx
-  · exact mul_mem (mem_sup_left hw) (mem_sup_right ha)
+  · exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right ha)
   · exfalso
     obtain ⟨u, hu, hut⟩ := hd.exists_V_not_comm_t
-    have hwa := hd.comm_V_of_mem_VA hGMS (mul_mem (mem_sup_left hw) (mem_sup_right ha)) hu
+    have hwa := hd.comm_V_of_mem_VA hGMS (mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right ha)) hu
     have h3 := hxV u hu
     apply hut
     have e : d.t * u * (w * a) = u * d.t * (w * a) := by
@@ -230,7 +233,7 @@ theorem Hyp.normalizer_B₄_le_normalizer_VA (hGMS : GMSK.GMSUnitarySharpKRankOn
 omit [Finite G] in
 theorem mem_normalizer_centerIn {X : Subgroup G} {g : G} (hg : g ∈ normalizer (X : Set G)) :
     g ∈ normalizer (CFSG.centerIn X : Set G) :=
-  Common.mem_normalizer_inf hg (Prelim.normalizer_le_normalizer_centralizer X hg)
+  mem_normalizer_inf_of_mem hg (normalizer_le_centralizer_normalizer X hg)
 
 theorem Hyp.centerIn_B₂ (hd : d.Hyp) : CFSG.centerIn d.B₂ = d.ZtP := by
   have hZA : CFSG.centerIn d.A₂ = d.Zp := d.sec2_2_three.2.2.2.1
@@ -241,13 +244,13 @@ theorem Hyp.centerIn_B₂ (hd : d.Hyp) : CFSG.centerIn d.B₂ = d.ZtP := by
     · have haZ : a ∈ d.Zp := by
         rw [← hZA]
         exact ⟨ha, mem_centralizer_iff.2 fun y hy =>
-          mem_centralizer_iff.1 hxc y (mem_sup_right hy)⟩
+          mem_centralizer_iff.1 hxc y (Subgroup.mem_sup_right hy)⟩
       rw [hd.ZtP_eq]
-      exact mem_sup_right haZ
+      exact Subgroup.mem_sup_right haZ
     · have haZ : a ∈ d.Zp := by
         rw [← hZA]
         refine ⟨ha, mem_centralizer_iff.2 fun y hy => ?_⟩
-        have e := mem_centralizer_iff.1 hxc y (mem_sup_right hy)
+        have e := mem_centralizer_iff.1 hxc y (Subgroup.mem_sup_right hy)
         have e1 : d.t * (y * a) = d.t * (a * y) := by
           calc d.t * (y * a) = (d.t * y) * a := by group
             _ = (y * d.t) * a := by rw [hta hy]
@@ -256,7 +259,7 @@ theorem Hyp.centerIn_B₂ (hd : d.Hyp) : CFSG.centerIn d.B₂ = d.ZtP := by
             _ = d.t * (a * y) := by group
         exact mul_left_cancel e1
       rw [hd.ZtP_eq]
-      exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right haZ)
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right haZ)
   · intro z hz
     refine ⟨hd.B₂_spec.1 hz, mem_centralizer_iff.2 fun y hy => ?_⟩
     rw [hd.ZtP_eq] at hz
@@ -290,7 +293,7 @@ theorem Hyp.normalizer_B₄_inf_C (hd : d.Hyp) :
   · intro c hc
     refine ⟨?_, hc.2⟩
     rw [← hB₂]
-    exact Common.mem_normalizer_inf hc.1 (le_normalizer hc.2)
+    exact mem_normalizer_inf_of_mem hc.1 (le_normalizer hc.2)
   · intro c hc
     refine ⟨d.le_normalizer_B₄ ?_, hc.2⟩
     rw [← hd.centerIn_B₂]
@@ -322,7 +325,7 @@ theorem commutator_mem_V_of_mem_C₀ (d : Data G h) {g y : G} (hg : g ∈ d.C₀
 
 theorem Hyp.normalizer_B₄_le_normalizer_C₀ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     (hd : d.Hyp) : normalizer (d.B₄ : Set G) ≤ normalizer (d.C₀ : Set G) := fun _ hn =>
-  mem_normalizer_of_conj_le fun _ hg => conj_mem_centralizerMod
+  mem_normalizer_of_forall fun _ hg => conj_mem_centralizerMod
     ⟨⟨hn, hd.normalizer_B₄_le_normalizer_V hGMS hn⟩, hd.normalizer_B₄_le_normalizer_VA hGMS hn⟩ hg
 
 theorem Hyp.B₄_le_C₀ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
@@ -342,8 +345,8 @@ theorem Hyp.B₄_le_C₀ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.
     exact mul_mem (hd.t_conj_mem_V hv) (inv_mem hv)
   intro x hx
   obtain ⟨v, hv, a, ha, rfl | rfl⟩ := hd.exists_of_mem_B₄ hx
-  · exact hVA (mul_mem (mem_sup_left hv) (mem_sup_right ha))
-  · exact mul_mem ht (hVA (mul_mem (mem_sup_left hv) (mem_sup_right ha)))
+  · exact hVA (mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right ha))
+  · exact mul_mem ht (hVA (mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right ha)))
 
 theorem Hyp.cr_mem_VA (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) {g : G}
     (hg : g ∈ normalizer (d.B₄ : Set G)) : g⁻¹ * d.t * g * d.t ∈ d.V ⊔ d.A₂ := by
@@ -354,15 +357,15 @@ theorem Hyp.cr_mem_VA (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp
   · exfalso
     apply hd.t_not_mem_VA hGMS
     have h2 : g * (g⁻¹ * d.t * g) * g⁻¹ ∈ d.V ⊔ d.A₂ := (mem_normalizer_iff.1
-      (hd.normalizer_B₄_le_normalizer_VA hGMS hg) _).1 (e ▸ mul_mem (mem_sup_left hv)
-        (mem_sup_right ha))
+      (hd.normalizer_B₄_le_normalizer_VA hGMS hg) _).1 (e ▸ mul_mem (Subgroup.mem_sup_left hv)
+        (Subgroup.mem_sup_right ha))
     rwa [show g * (g⁻¹ * d.t * g) * g⁻¹ = d.t by group] at h2
   · have e2 : d.t * (v * a) * d.t = (d.t * v * d.t) * a := by
       calc d.t * (v * a) * d.t = d.t * v * (a * d.t) := by group
         _ = d.t * v * (d.t * a) := by rw [← hd.t_comm_A₂ ha]
         _ = (d.t * v * d.t) * a := by group
     rw [e, e2]
-    exact mul_mem (mem_sup_left (hd.t_conj_mem_V hv)) (mem_sup_right ha)
+    exact mul_mem (Subgroup.mem_sup_left (hd.t_conj_mem_V hv)) (Subgroup.mem_sup_right ha)
 
 theorem Hyp.cr_mul_mod (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) {x y : G}
     (hx : x ∈ d.C₀) (hy : y ∈ d.C₀) :
@@ -421,7 +424,7 @@ theorem Hyp.C₀_inf_C_le_B₂ (hd : d.Hyp) :
       rw [← hd.V_inf_A₂]
       have hA2 : c * d.η g * c⁻¹ * (d.η g)⁻¹ ∈ d.A₂ :=
         mul_mem (hd.conj_mem_A₂ hcZ hct hga) (inv_mem hga)
-      exact Subgroup.mem_inf.2 ⟨d.commutator_mem_V_of_mem_C₀ hc0 (mem_sup_right hga), hA2⟩
+      exact Subgroup.mem_inf.2 ⟨d.commutator_mem_V_of_mem_C₀ hc0 (Subgroup.mem_sup_right hga), hA2⟩
     rw [d.conj_η_eq hcL hy] at h1
     obtain ⟨z, hz, hze⟩ := h1
     refine ⟨z, hz, ?_⟩
@@ -447,7 +450,7 @@ theorem Hyp.C₀_inf_C_le_B₂ (hd : d.Hyp) :
       mul_mem (inv_mem (hd.L_le_centralizer (d.η_mem u))) hct
     exact Subgroup.mem_inf.2 ⟨huc, hηC⟩
   rw [show c = d.η u * ((d.η u)⁻¹ * c) by group]
-  exact mul_mem (mem_sup_right ⟨u, hu, rfl⟩) (mem_sup_left hut)
+  exact mul_mem (Subgroup.mem_sup_right ⟨u, hu, rfl⟩) (Subgroup.mem_sup_left hut)
 
 theorem Hyp.mem_B₄_of_mem_C₀ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) {g : G}
     (hg : g ∈ d.C₀) (hgV : g⁻¹ * d.t * g * d.t ∈ d.V) : g ∈ d.B₄ := by

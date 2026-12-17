@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Pump
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldLinear
 public import CFSG.LocalAnalysis.GLTheoremA.S3.KD76cHolds
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Shapes
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -14,7 +15,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coor
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCLinearSubfield
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv)
 
 theorem fixSubgroup_fieldAut_eq_range {n : ℕ} (hn : 0 < n) {K : Type} [Field K] [Finite K]
     {p : ℕ} (hp : p.Prime) {τ : K ≃+* K} (hτp : τ ^ p = 1) (hpK : ¬ p ∣ Nat.card Kˣ) :
@@ -92,10 +92,10 @@ theorem outerCentData_fieldAut_of_three_le {n p f : ℕ} (hn : 3 ≤ n) (hp : p.
   have hchev : IsChevSimple p ↥(fixSubgroup (fieldAut n K τ)) := by
     rw [hC]
     obtain ⟨r, rfl⟩ : ∃ r, n = r + 1 := ⟨n - 1, by omega⟩
-    exact isChevSimple_of_mulEquiv (MonoidHom.ofInjective hinj)
+    exact LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' (MonoidHom.ofInjective hinj)
       (isChevSimple_projectiveSL hp hp2 hf' (by omega) hkcard)
   have hZ : Subgroup.center (projectiveSL n K) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn
   have hord : orderOf (fieldAut n K τ) = p := by
     rw [orderOf_fieldAut hn, hτ]
   refine OuterCentData.ofSimpleNormal hp (SimpleNormalData.ofSimple hs hnc hchev hdvd) ?_ ?_

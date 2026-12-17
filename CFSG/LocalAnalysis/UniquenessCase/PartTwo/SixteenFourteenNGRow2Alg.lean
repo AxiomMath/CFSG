@@ -5,23 +5,14 @@ public import CFSG.Quasithin.Background.D2Basic
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin
-
-private lemma s1614_ra_sq_eq_one_or_eq {M : Type*} [Group M] {a x : M} (ha : a * a = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  obtain ⟨q, r, hr, hk⟩ : ∃ q r : ℤ, (r = 0 ∨ r = 1) ∧ k = 2 * q + r :=
-    ⟨k / 2, k % 2, by omega, by omega⟩
-  have h2 : a ^ (2 : ℤ) = 1 := by simpa [zpow_two, pow_two] using ha
-  rw [hk, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rcases hr with rfl | rfl
-  · left; simp
-  · right; simp
 
 private lemma s1614_ra_fix_eq_one {Ω : Type*} [CommGroup Ω] (hΩ : ∀ x : Ω, x * x = 1)
     {g : MulAut Ω} (hg3' : ∀ v : Ω, g (g (g v)) = v) {X : Subgroup Ω}
@@ -40,7 +31,7 @@ private lemma s1614_ra_fix_eq_one {Ω : Type*} [CommGroup Ω] (hΩ : ∀ x : Ω,
     exact hgx₀ (by rw [h, hgx])
   have hx₀z : x₀ ∉ Subgroup.zpowers x := by
     intro h
-    rcases s1614_ra_sq_eq_one_or_eq hx2 h with h1 | h1
+    rcases mem_zpowers_involution hx2 h with h1 | h1
     · exact hx₀1 h1
     · exact hx₀x h1
   have hzX : Subgroup.zpowers x ≤ X := Subgroup.zpowers_le.2 hx
@@ -54,7 +45,7 @@ private lemma s1614_ra_fix_eq_one {Ω : Type*} [CommGroup Ω] (hΩ : ∀ x : Ω,
   have hnotA : (⟨g x₀, hgX x₀ hx₀⟩ : ↥X) ∉ (Subgroup.zpowers x).subgroupOf X := by
     intro h
     have hmem : g x₀ ∈ Subgroup.zpowers x := Subgroup.mem_subgroupOf.1 h
-    rcases s1614_ra_sq_eq_one_or_eq hx2 hmem with h1 | h1
+    rcases mem_zpowers_involution hx2 hmem with h1 | h1
     · exact hx₀1 (g.injective (h1.trans (map_one g).symm))
     · exact hx₀x (g.injective (h1.trans hgx.symm))
   have hnotB : (⟨x₀, hx₀⟩ : ↥X)⁻¹ ∉ (Subgroup.zpowers x).subgroupOf X := by
@@ -68,7 +59,7 @@ private lemma s1614_ra_fix_eq_one {Ω : Type*} [CommGroup Ω] (hΩ : ∀ x : Ω,
   have hmem' : g x₀ * x₀⁻¹ ∈ Subgroup.zpowers x := by
     simpa using (Subgroup.mem_subgroupOf.1 hmem)
   have hx_eq : g x₀ * x₀⁻¹ = x := by
-    rcases s1614_ra_sq_eq_one_or_eq hx2 hmem' with h | h
+    rcases mem_zpowers_involution hx2 hmem' with h | h
     · exact absurd (mul_inv_eq_one.1 h) hgx₀
     · exact h
   have hgx₀_eq : g x₀ = x * x₀ := by

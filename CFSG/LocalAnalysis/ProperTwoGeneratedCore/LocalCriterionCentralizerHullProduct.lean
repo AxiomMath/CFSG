@@ -68,7 +68,7 @@ theorem central_root_internal_factors
   have horder : orderOf u = 2 := orderOf_eq_prime_iff.mpr ⟨hu.sq_eq_one, hu.ne_one⟩
   refine ⟨Subgroup.disjoint_def.mpr ?_, ?_⟩
   · intro x hxE hxU
-    rcases (mem_zpowers_involution_iff horder).mp hxE with hx | rfl
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two horder).mp hxE with hx | rfl
     · exact hx
     · exact (huU hxU).elim
   · intro e he k _

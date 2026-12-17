@@ -94,7 +94,7 @@ theorem excOth_conj_simple {a b : Fin τ.rank} {n : ModGL τ L}
     (hy : ∀ c, n * yUnit τ L a c * n⁻¹ = yUnit τ L b c) (A : SL2 L) :
     n * simpleRootSL2 τ L a A * n⁻¹ = simpleRootSL2 τ L b A := by
   have h : (MulAut.conj n).toMonoidHom.comp (simpleRootSL2 τ L a) = simpleRootSL2 τ L b := by
-    apply excOth_SL2_hom_ext
+    apply RankThree.Chevalley.sixTorus_hom_ext
     · intro t
       simp [simpleRootSL2_uSL, hx]
     · intro t
@@ -106,11 +106,6 @@ theorem excOth_entrywise_simple (σ : L →+* L) (i : Fin τ.rank) (A : SL2 L) :
       simpleRootSL2 τ L i (Matrix.SpecialLinearGroup.map σ A) := by
   rw [← rootSL2_single_apply, ← rootSL2_single_apply]
   exact entrywise_rootSL2_of_field σ _ A
-
-theorem excOth_simple_injective (i : Fin τ.rank) : Function.Injective (simpleRootSL2 τ L i) := by
-  intro A B h
-  rw [← rootSL2_single_apply, ← rootSL2_single_apply] at h
-  exact rootSL2_injective_of_field _ h
 
 theorem excOth_simple_mem_sub {J : Set (Fin τ.rank)} {i : Fin τ.rank} (hi : i ∈ J) (A : SL2 L) :
     simpleRootSL2 τ L i A ∈ subsystemGroup τ L J := by
@@ -141,7 +136,7 @@ theorem excOth_not_commute_xy (d : Fin τ.rank) :
   intro h
   rw [← simpleRootSL2_uSL, ← simpleRootSL2_vSL] at h
   have h1 : uSL (1 : L) * vSL 1 = vSL 1 * uSL 1 := by
-    apply excOth_simple_injective d
+    apply LocalAnalysis.UniquenessCase.PartOne.Section8.g2f_simpleRootSL2_injective d
     rw [map_mul, map_mul]
     exact h.eq
   have h2 := congrArg (fun M : SL2 L => (M : Matrix (Fin 2) (Fin 2) L) 0 0) h1
@@ -224,7 +219,7 @@ theorem excOth_noL2_std_swap (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = 
       exact ((excOth_commute_simple hτ hcab _ _).symm).inv_left
     have h1 : Matrix.SpecialLinearGroup.map K.subtype B * uSL 1 =
         uSL 1 * Matrix.SpecialLinearGroup.map K.subtype B := by
-      apply excOth_simple_injective a
+      apply LocalAnalysis.UniquenessCase.PartOne.Section8.g2f_simpleRootSL2_injective a
       rw [map_mul, map_mul]
       exact hc1.eq
     have h2 := congrArg (fun M : SL2 L => (M : Matrix (Fin 2) (Fin 2) L) 0 0) h1
@@ -247,19 +242,6 @@ end Std
 
 section Star
 
-theorem excOth_iform_single (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (p q : Fin τ.rank) :
-    iform (Pi.single p 1 : Fin τ.rank → ℤ) (Pi.single q 1) = τ.cartan p q := by
-  have hs : τ.symmetrizer p p = 1 := by
-    rcases hτ with rfl | rfl | rfl | rfl <;> simp [Tag.symmetrizer]
-  rw [iform_single_left, hs, one_mul]
-  rw [Finset.sum_eq_single q (fun l _ hl => by rw [Pi.single_eq_of_ne hl, mul_zero])
-    (fun h => absurd (Finset.mem_univ q) h), Pi.single_eq_same, mul_one]
-
-theorem excOth_iform_self (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) : iform α α = 2 := by
-  rw [← dotProduct_mulVec_eq_iform]
-  exact rootForm_self hτ hα
-
 theorem excOth_not_isRoot_add_sub (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hγ : IsRoot τ γ) (h0 : iform β γ = 0) :
     ¬IsRoot τ (β + γ) ∧ ¬IsRoot τ (β - γ) := by
@@ -271,8 +253,8 @@ theorem excOth_not_isRoot_add_sub (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ 
     rw [iform_add_left, iform_add_right, iform_add_right, hβ2, hγ2, h0, h0'] at e
     omega
   · have e := excOth_iform_self hτ h
-    rw [sub_eq_add_neg, iform_add_left, iform_add_right, iform_add_right, iform_neg_right,
-      iform_neg_left, iform_neg_left, iform_neg_right, hβ2, hγ2, h0, h0'] at e
+    rw [sub_eq_add_neg, iform_add_left, iform_add_right, iform_add_right, Timmesfeld.CrossChar.iform_neg_snd,
+      Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, hβ2, hγ2, h0, h0'] at e
     omega
 
 end Star
@@ -286,14 +268,6 @@ section Triple
 
 theorem excOth_mulHom_apply {G H : Type*} [Group G] [Group H] (f g : G →* H)
     (h : ∀ x y, Commute (f x) (g y)) (x : G) : excOth_mulHom f g h x = f x * g x := rfl
-
-theorem excOth_reflect (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {β : Fin τ.rank → ℤ}
-    (hβ : IsRoot τ β) (v : Fin τ.rank → ℤ) : rootReflection β • v = v - iform β v • β := by
-  rw [rootReflection_smul hβ]
-  have h2 := corootPair_mul hβ v
-  rw [excOth_iform_self hτ hβ] at h2
-  have : corootPair β v = iform β v := by linarith
-  rw [this]
 
 @[expose] noncomputable def excOthW (τ : Tag) (a b c m : Fin τ.rank) : WeylGroup τ :=
   rootReflection (Pi.single m 1 : Fin τ.rank → ℤ) * rootReflection (Pi.single a 1) *
@@ -353,13 +327,6 @@ theorem excOthW_smul (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {a 
 end Triple
 
 section TripleStd
-
-theorem excOth_map_WSL (σ : L →+* L) :
-    Matrix.SpecialLinearGroup.map σ (WSL : SL2 L) = WSL := by
-  apply Subtype.ext
-  ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
-  fin_cases i <;> fin_cases j <;> simp [WSL]
 
 theorem excOth_theta_orth (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {a b c m : Fin τ.rank}
     (hab : τ.cartan a b = 0) (hac : τ.cartan a c = 0) (hbc : τ.cartan b c = 0)
@@ -582,7 +549,7 @@ theorem excOth_noL2_std_triple (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ 
         (excOth_commute_simple hτ hcac _ _).symm).inv_left
     have h1 : Matrix.SpecialLinearGroup.map K.subtype B * uSL 1 =
         uSL 1 * Matrix.SpecialLinearGroup.map K.subtype B := by
-      apply excOth_simple_injective a
+      apply LocalAnalysis.UniquenessCase.PartOne.Section8.g2f_simpleRootSL2_injective a
       rw [map_mul, map_mul]
       exact hc1.eq
     have h2 := congrArg (fun M : SL2 L => (M : Matrix (Fin 2) (Fin 2) L) 0 0) h1
@@ -606,3 +573,43 @@ end TripleMain
 end Rk1
 
 end CFSG.HardMathSupport.Dickson.Sec6.I1431
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+
+public theorem commute_subsystemGroup_of_cartan_zero {K : Type} [Field K]
+    {A B : Set (Fin Tag.E8.rank)}
+    (h : ∀ a ∈ A, ∀ b ∈ B, Tag.cartan .E8 a b = 0) :
+    ∀ x ∈ subsystemGroup Tag.E8 K A, ∀ y ∈ subsystemGroup Tag.E8 K B, Commute x y := by
+  have hgen : ∀ x ∈ {g | ∃ i ∈ A, ∃ c : K,
+      g = xUnit Tag.E8 K i c ∨ g = yUnit Tag.E8 K i c},
+      ∀ y ∈ {g | ∃ i ∈ B, ∃ c : K,
+        g = xUnit Tag.E8 K i c ∨ g = yUnit Tag.E8 K i c}, Commute x y := by
+    rintro _ ⟨a, ha, c, rfl | rfl⟩ _ ⟨b, hb, d, rfl | rfl⟩
+    · exact (CFSG.HardMathSupport.Dickson.Sec6.I1431.excOth_commute_gen
+        (Or.inr (Or.inr (Or.inr rfl))) (h a ha b hb) c d).1
+    · exact (CFSG.HardMathSupport.Dickson.Sec6.I1431.excOth_commute_gen
+        (Or.inr (Or.inr (Or.inr rfl))) (h a ha b hb) c d).2.1
+    · exact (CFSG.HardMathSupport.Dickson.Sec6.I1431.excOth_commute_gen
+        (Or.inr (Or.inr (Or.inr rfl))) (h a ha b hb) c d).2.2.1
+    · exact (CFSG.HardMathSupport.Dickson.Sec6.I1431.excOth_commute_gen
+        (Or.inr (Or.inr (Or.inr rfl))) (h a ha b hb) c d).2.2.2
+  intro x hx y hy
+  have hle : subsystemGroup Tag.E8 K B ≤
+      Subgroup.centralizer (subsystemGroup Tag.E8 K A : Set (ModGL Tag.E8 K)) := by
+    refine (Subgroup.closure_le _).2 fun y hy => ?_
+    have hle' : subsystemGroup Tag.E8 K A ≤
+        Subgroup.centralizer ({y} : Set (ModGL Tag.E8 K)) :=
+      (Subgroup.closure_le _).2 fun x hx =>
+        Subgroup.mem_centralizer_singleton_iff.2 (hgen x hx y hy).eq
+    exact Subgroup.mem_centralizer_iff.2 fun x hx =>
+      Subgroup.mem_centralizer_singleton_iff.1 (hle' hx)
+  exact Subgroup.mem_centralizer_iff.1 (hle hy) x hx
+
+end CFSG.LocalAnalysis.GLTheoremA

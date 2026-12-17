@@ -35,13 +35,13 @@ theorem exists_famData {H T M V : Subgroup G} (hV : IsElemAbelian 2 V)
     simpa using this
   have hTs : IsSylowTwoOf (autI hV T) (autI hV H) := B2F.isSylowTwoOf_autI hV hHN hmin.isSylow
   have hNH : autI hV (thompsonJ H) ≤ autI hV H := autI_mono hV (thompsonJ_le_self H)
-  have hHsN := autI_le_normalizer_autI hV (B6.le_normalizer_thompsonJ H)
+  have hHsN := C124.L2.autI_le_normalizer_of_le_normalizer hV (B6.le_normalizer_thompsonJ H)
   have hSylN : IsSylowTwoOf (autI hV T ⊓ autI hV (thompsonJ H)) (autI hV (thompsonJ H)) :=
     B6.isSylowTwoOf_inf_normal hTs hNH hHsN
   have hSylL : IsSylowTwoOf (autI hV T ⊓ L) L := by
     have := B6.isSylowTwoOf_inf_normal hSylN hLN hNL
     rwa [inf_assoc, inf_eq_right.2 hLN] at this
-  have hD8 := card_eq_eight_of_isSylowTwoOf hSylL (card_of_isA5Module ⟨θ, β, hβ⟩)
+  have hD8 := card_eq_eight_of_isSylowTwoOf hSylL (GE23.card_isA5Module ⟨θ, β, hβ⟩)
   set Wst : Subgroup (MulAut (IntMod V hV)) := L ⊓ autI hV (thompsonJ T) with hWst
   set Wθ : Subgroup (Perm (Fin 5)) := (Wst.subgroupOf L).map θ.toMonoidHom with hWθ
   have hmemW : ∀ x (hx : x ∈ L), θ ⟨x, hx⟩ ∈ Wθ ↔ x ∈ Wst := by

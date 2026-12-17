@@ -13,6 +13,7 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Prelude
 
 public section
 
@@ -49,20 +50,20 @@ theorem keyfacts (hEq : ∀ p < 8192, ∀ q < 8192, m p q = Gen.mul17G gA dA dct
       kZ1 k = Gen.zx17G gA dA dct ε (Gen.cent17G gA dA dct ε u) u ∧
       kZ2 k = Gen.zx17G gA dA dct ε (Gen.cent17G gA dA dct ε u) 256) := by
   unfold kKey17 at hK
-  rw [P117.andB_iff] at hK
+  rw [SortTree.andB_true_iff] at hK
   obtain ⟨hK1, hK2⟩ := hK
   have hK1' : sKey m 8192 u = kKeyPart k := Nat.eq_of_beq_eq_true hK1
   obtain ⟨h1, h2, h3⟩ := key_read hEq hu hK1'
   refine ⟨h1, h2, h3, kNeedZ_eq hEq hu hK1', fun hz => ?_⟩
   rw [sFilter_cent hEq hu] at hK2
   unfold kClo17 at hC
-  rw [sFilter_cent hEq hu, P117.orB_eq, P117.notB_eq, hz] at hC
+  rw [sFilter_cent hEq hu, HeAutK.oB_eq, O8.PA.ctNotB_eq, hz] at hC
   have hC' : sClosed m (Gen.cent17G gA dA dct ε u) = true := by simpa using hC
   have hK2' : (neLen (Gen.cent17G gA dA dct ε u) == 256 &&
       sZx m (Gen.cent17G gA dA dct ε u) u == Nat.shiftRight k 42) = true := by
     have := hK2
     rw [hz] at this
-    simpa [P117.andB_eq, P117.beq_eq] using this
+    simpa [CertificateChecks.KernelCo1B.andB_eq_and, P117.beq_eq] using this
   rw [Bool.and_eq_true, beq_iff_eq, beq_iff_eq, neLen_eq] at hK2'
   obtain ⟨hlen, hz2⟩ := hK2'
   have hnd := nodup_cent (gA := gA) (dA := dA) (dct := dct) (ε := ε) u

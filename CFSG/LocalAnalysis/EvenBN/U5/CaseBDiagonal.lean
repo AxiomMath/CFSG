@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBFactors
 public import CFSG.LocalAnalysis.EvenBN.Common.Diagonal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -100,7 +104,7 @@ theorem range_δ : (c.δ hB).range = d.L₁ ⊓ centralizer ({d.t} : Set G) := b
   · intro x hx
     obtain ⟨hxL, hxt⟩ := Subgroup.mem_inf.1 hx
     rw [← c.Kc_sup_Kt hB] at hxL
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨a, ha, b, hb, rfl⟩ := y_mem_sup_of_commute
       (fun a ha b hb => c.commute_of_mem_Kc_of_mem_Kt hB ha hb) hxL
     have hxt0 : a * b * d.t = d.t * (a * b) := mem_centralizer_singleton_iff.1 hxt
     have hxt' : d.t⁻¹ * (a * b) * d.t = a * b := by
@@ -112,7 +116,7 @@ theorem range_δ : (c.δ hB).range = d.L₁ ⊓ centralizer ({d.t} : Set G) := b
             c.commute_of_mem_Kc_of_mem_Kt hB (c.conj_mem_Kc hb) (c.conj_mem_Kt hB ha)
         _ = d.t⁻¹ * (a * b) * d.t := by group
         _ = a * b := hxt'
-    obtain ⟨-, hbt⟩ := eq_of_mul_eq_mul_of_inf_eq_bot (c.Kc_inf_Kt hB) (c.conj_mem_Kc hb) ha
+    obtain ⟨-, hbt⟩ := eq_of_mul_eq_mul (c.Kc_inf_Kt hB) (c.conj_mem_Kc hb) ha
       (c.conj_mem_Kt hB ha) hb e
     exact ⟨⟨a, ha⟩, by rw [δ_apply, hbt]⟩
 
@@ -136,7 +140,7 @@ theorem card_D_inf_Kc : Nat.card (d.D ⊓ c.Kc : Subgroup G) = (2 ^ f) ^ 8 := by
   have h1 := hN.card_eq (le_inf le_sup_left hB.F_le_D)
   change Nat.card ((d.F ⊔ c.Kc) ⊓ d.D : Subgroup G) = _ at h1
   rw [hFK] at h1
-  have h2 := Common.card_sup_mul_card_inf_eq (A := d.F) (B := c.Kc ⊓ d.D)
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.F) (B := c.Kc ⊓ d.D)
     ((inf_le_left.trans c.Kc_le_L₁).trans hB.L₁_le_normalizer_F)
   have h3 : d.F ⊓ (c.Kc ⊓ d.D) = c.F₂ := by
     rw [← inf_assoc, c.F_inf_Kc hB]
@@ -151,8 +155,8 @@ theorem card_D_inf_Kc : Nat.card (d.D ⊓ c.Kc : Subgroup G) = (2 ^ f) ^ 8 := by
 
 theorem card_Kc :
     Nat.card c.Kc = (2 ^ f) ^ 8 * ((2 ^ f) ^ 2 * ((2 ^ f) ^ 4 - 1)) := by
-  have h2 := Common.card_sup_mul_card_inf_eq (A := d.D ⊓ c.Kc) (B := c.X)
-    fun x hx => Common.mem_normalizer_inf (c.X_le_normalizer_D hB hx)
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.D ⊓ c.Kc) (B := c.X)
+    fun x hx => mem_normalizer_inf_of_mem (c.X_le_normalizer_D hB hx)
       (c.L₁_le_normalizer_Kc (c.X_le_L₁ hB hx))
   have hinf : (d.D ⊓ c.Kc) ⊓ c.X = ⊥ := by
     rw [eq_bot_iff, ← c.D_inf_X hB]
@@ -192,7 +196,7 @@ theorem L₁_inf_centralizer_t : d.L₁ ⊓ centralizer ({d.t} : Set G) = d.A₃
     rw [eq_bot_iff, ← h]
     exact le_inf inf_le_left (le_inf (inf_le_left.trans d.A₃_le_P)
       (inf_le_right.trans d.N₁_le_centralizer_I₁))
-  have hcard := Common.card_sup_mul_card_inf_eq (A := d.A₃) (B := d.N₁) d.N₁_le_normalizer_A₃
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.A₃) (B := d.N₁) d.N₁_le_normalizer_A₃
   rw [hA₃N₁, card_bot, mul_one, d.card_A₃, d.card_N₁] at hcard
   exact (eq_of_le_of_card_ge hle (by
     rw [c.card_L₁_inf_centralizer_t hB, c.card_Kc hB, hcard])).symm

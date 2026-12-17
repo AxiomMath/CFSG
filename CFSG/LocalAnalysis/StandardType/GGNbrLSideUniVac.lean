@@ -55,6 +55,9 @@ import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.RankThree.S4Free.SuzukiEight
 import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.Polynomial.Splits
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.AlgebraicIndependent.Basic
 
 public section
 
@@ -76,76 +79,6 @@ theorem hfm_finrank_le_two_four {L : Type} [Field L] [Finite L] {j : ℕ} (hj : 
   have h0 := hX x hx y hy
   simpa [CFSG.LinearGroups.stdHermForm_apply, CFSG.LieType.SemisimpleCentralizers.HeldUCD.hfm,
     CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData.bar_apply, hτQ] using h0
-
-private lemma pairMod3_three_dvd_four_pow_sub_one (m : ℕ) : 3 ∣ 4 ^ m - 1 := by
-  have h4mod : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-  have hpow : (4 : ℕ) ^ m ≡ 1 [MOD 3] := by simpa using h4mod.pow m
-  exact hpow.symm.dvd'
-
-private lemma pairMod3_three_dvd_sq_two_pow_sub_one (j : ℕ) : 3 ∣ (2 ^ j) ^ 2 - 1 := by
-  have h : (2 ^ j) ^ 2 = 4 ^ j := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, ← pow_mul, Nat.mul_comm]
-  rw [h]
-  exact pairMod3_three_dvd_four_pow_sub_one j
-
-private lemma pairMod3_exists_cube_root_unity_of_three_dvd {L : Type} [Field L] [Finite L]
-    (h : 3 ∣ Nat.card L - 1) : ∃ w : L, w ^ 3 = 1 ∧ w ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have h3u : 3 ∣ Nat.card Lˣ := by rwa [Nat.card_units]
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' (G := Lˣ) 3 h3u
-  have hω3 : ω ^ 3 = 1 := by simpa [hω] using pow_orderOf_eq_one ω
-  have hωne : ω ≠ 1 := by
-    intro h1
-    rw [h1, orderOf_one] at hω
-    omega
-  exact ⟨(ω : L), by simpa using congrArg (fun u : Lˣ => (u : L)) hω3,
-    fun h1 => hωne (Units.ext h1)⟩
-
-private lemma pairMod3_dvd_X_pow_three_sub_C_of_aeval_mulVec_eq_zero {L : Type} [Field L]
-    {n : ℕ} (A : Matrix (Fin n) (Fin n) L) {P : Polynomial L} (hirr : Irreducible P)
-    {x : Fin n → L} (hx : x ≠ 0) {c : L} (hP : Polynomial.aeval A P *ᵥ x = 0)
-    (hA3 : A ^ 3 = c • (1 : Matrix (Fin n) (Fin n) L)) :
-    P ∣ Polynomial.X ^ 3 - Polynomial.C c := by
-  have hCc : Polynomial.aeval A (Polynomial.X ^ 3 - Polynomial.C c) = 0 := by
-    rw [Polynomial.aeval_sub, Polynomial.aeval_X_pow, Polynomial.aeval_C, hA3,
-      Algebra.algebraMap_eq_smul_one, sub_self]
-  by_contra hndvd
-  have hcop : IsCoprime P (Polynomial.X ^ 3 - Polynomial.C c) :=
-    hirr.coprime_iff_not_dvd.mpr hndvd
-  obtain ⟨u, v, huv⟩ := hcop
-  have key : Polynomial.aeval A (u * P + v * (Polynomial.X ^ 3 - Polynomial.C c)) *ᵥ x = 0 := by
-    rw [Polynomial.aeval_add, Polynomial.aeval_mul, Polynomial.aeval_mul, Matrix.add_mulVec,
-      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hP, hCc]
-    simp
-  rw [huv, Polynomial.aeval_one, Matrix.one_mulVec] at key
-  exact hx key
-
-private lemma pairMod3_pow_three_eq_of_eigenvalue {L : Type} [Field L] {n : ℕ}
-    {A : Matrix (Fin n) (Fin n) L} {c p : L}
-    (hA3 : A ^ 3 = c • (1 : Matrix (Fin n) (Fin n) L)) {x : Fin n → L} (hx : x ≠ 0)
-    (hpx : A *ᵥ x = p • x) : p ^ 3 = c := by
-  have hk : ∀ k : ℕ, A ^ k *ᵥ x = p ^ k • x := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, ← Matrix.mulVec_mulVec, hpx, Matrix.mulVec_smul, ih, smul_smul,
-        pow_succ']
-  have h : A ^ 3 *ᵥ x = c • x := by rw [hA3, Matrix.smul_mulVec, Matrix.one_mulVec]
-  have h2 : (p ^ 3 - c) • x = 0 := by
-    rw [sub_smul, ← hk 3, h, sub_self]
-  exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hx)
-
-private lemma pairMod3_splits_X_pow_three_sub_C {L : Type} [Field L] {c p w : L}
-    (hw3 : w ^ 3 = 1) (hwne : w ≠ 1) (hp3 : p ^ 3 = c) :
-    (Polynomial.X ^ 3 - Polynomial.C c : Polynomial L).Splits := by
-  have hζ : IsPrimitiveRoot w 3 := by
-    rw [IsPrimitiveRoot.iff_orderOf]
-    have h : orderOf w ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hw3
-    rcases Nat.prime_three.eq_one_or_self_of_dvd (orderOf w) h with h1 | h3
-    · exact absurd (orderOf_eq_one_iff.mp h1) hwne
-    · exact h3
-  exact X_pow_sub_C_splits_of_isPrimitiveRoot hζ hp3
 
 private lemma pairMod3_eigenvalue_of_eq_X_add_C {L : Type} [Field L] {n : ℕ}
     {A : Matrix (Fin n) (Fin n) L} {P : Polynomial L} {b : L}
@@ -187,10 +120,10 @@ theorem ggNbrLSideUni_pairedModThree {L : Type} [Field L] [Finite L] {n Q : ℕ}
     rw [← Units.val_pow_eq_pow_val]
     exact hA3
   have hdvdP : P ∣ Polynomial.X ^ 3 - Polynomial.C c :=
-    pairMod3_dvd_X_pow_three_sub_C_of_aeval_mulVec_eq_zero
+    dvd_X_pow_three_sub_C_of_aeval_mulVec_eq_zero
       (A : Matrix (Fin n) (Fin n) L) hirr hx0 (hPk x hxX) hA3mat
   have hdvdP' : P' ∣ Polynomial.X ^ 3 - Polynomial.C c :=
-    pairMod3_dvd_X_pow_three_sub_C_of_aeval_mulVec_eq_zero
+    dvd_X_pow_three_sub_C_of_aeval_mulVec_eq_zero
       (A : Matrix (Fin n) (Fin n) L) hirr' hy0 (hPk' y hyY) hA3mat
   have hndvd : ¬ P ∣ P' := by
     intro hdvd
@@ -211,8 +144,8 @@ theorem ggNbrLSideUni_pairedModThree {L : Type} [Field L] [Finite L] {n Q : ℕ}
   have h3L : 3 ∣ Nat.card L - 1 := by
     obtain ⟨j, rfl⟩ := hQ
     rw [hL]
-    exact pairMod3_three_dvd_sq_two_pow_sub_one j
-  obtain ⟨w, hw3, hwne⟩ := pairMod3_exists_cube_root_unity_of_three_dvd h3L
+    exact three_dvd_sq_sub_one j
+  obtain ⟨w, hw3, hwne⟩ := rcfa_cube_root h3L
   by_cases hP1 : P.natDegree = 1
   ·
     set p : L := -(P.coeff 0) with hpdef
@@ -224,9 +157,9 @@ theorem ggNbrLSideUni_pairedModThree {L : Type} [Field L] [Finite L] {n Q : ℕ}
       rw [hpdef]
       exact h
     have hp3 : p ^ 3 = c :=
-      pairMod3_pow_three_eq_of_eigenvalue hA3mat hx0 (hp x hxX)
+      pow_three_eq_of_eigenvalue hA3mat hx0 (hp x hxX)
     have hsplit : (Polynomial.X ^ 3 - Polynomial.C c : Polynomial L).Splits :=
-      pairMod3_splits_X_pow_three_sub_C hw3 hwne hp3
+      splits_X_pow_three_sub_C hw3 hwne hp3
     have hsplitP' : P'.Splits := hsplit.of_dvd htarget_ne hdvdP'
     have hP'1 : P'.natDegree = 1 := hsplitP'.natDegree_eq_one_of_irreducible hirr'
     set q : L := -(P'.coeff 0) with hqdef
@@ -262,9 +195,9 @@ theorem ggNbrLSideUni_pairedModThree {L : Type} [Field L] [Finite L] {n Q : ℕ}
       rw [hqdef]
       exact h
     have hq3 : q ^ 3 = c :=
-      pairMod3_pow_three_eq_of_eigenvalue hA3mat hy0 (hq y hyY)
+      pow_three_eq_of_eigenvalue hA3mat hy0 (hq y hyY)
     have hsplit : (Polynomial.X ^ 3 - Polynomial.C c : Polynomial L).Splits :=
-      pairMod3_splits_X_pow_three_sub_C hw3 hwne hq3
+      splits_X_pow_three_sub_C hw3 hwne hq3
     have hsplitP : P.Splits := hsplit.of_dvd htarget_ne hdvdP
     have hP1' : P.natDegree = 1 := hsplitP.natDegree_eq_one_of_irreducible hirr
     set p : L := -(P.coeff 0) with hpdef

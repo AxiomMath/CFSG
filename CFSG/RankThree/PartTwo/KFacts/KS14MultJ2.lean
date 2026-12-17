@@ -7,8 +7,6 @@ public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheck
 public meta import CFSG.RankThree.Native.PermEnumeration
 public import CFSG.RankThree.PartTwo.KFacts.KS14MultJ2Inputs
 public import Certificates.Certificate8166
-public import Certificates.Certificate3139
-public import Certificates.Certificate10019
 
 public section
 
@@ -20,16 +18,13 @@ open CFSG.ComponentClassification.J2Cover CFSG.Certificates.Native CFSG.Monster.
 open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2 (GJ okA keyPts eltOf rep_eltOf eq_of_rep rep_mul
   rep_pow rep_conj commute_of_commA subOf gElt subOf_eq_closure_gElt card_subOf okA_spec card_GJ)
 
-theorem j2_mult5_check : chkMult5 = true :=
-  Certificates.certificate8166
-
 theorem chkMult5_parts :
     okA j2x5Arr = true ∧ okA j2y5Arr = true ∧ okA j2g5Arr = true ∧
     eqA 315 (powArr 315 j2x5Arr 5) (idA 315) = true ∧ commA j2x5Arr j2y5Arr = true ∧
     eqA 315 (conjA 315 j2g5Arr j2x5Arr) (powArr 315 j2x5Arr 4) = true ∧
     eqA 315 (conjA 315 j2g5Arr j2y5Arr) (compA 315 (powArr 315 j2x5Arr 3) j2y5Arr) = true ∧
     enumOK 315 gensE25 keyPts cE25 = true ∧ cE25.pts.size = 25 := by
-  have h := j2_mult5_check
+  have h := Certificates.certificate8166
   simp only [chkMult5, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
@@ -91,7 +86,7 @@ theorem factorization_card_GJ :
     (Nat.card GJ).factorization 5 = 2 := by
   rw [card_GJ, show (604800 : ℕ) = 5 ^ 2 * 24192 by norm_num,
     Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow (by norm_num),
-    Finsupp.add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num),
+    add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num),
     add_zero]
 
 theorem ks18Mult_j2

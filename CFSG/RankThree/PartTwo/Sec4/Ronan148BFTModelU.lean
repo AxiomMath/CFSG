@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148BFTTorusU
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -126,10 +128,10 @@ theorem exists_eq_scalar_mul_cycThree_pow_diagTau {τ : F} (hτ : τ ^ 3 = 1) (h
   have hτu : Units.mk0 τ hτ0 ^ 3 = 1 := Units.ext (by
     rw [Units.val_pow_eq_pow_val, Units.val_mk0, hτ, Units.val_one])
   obtain ⟨j, hj⟩ : ∃ j : ℕ, diagUnits ζ₂ (ζ₂ ^ 2) 1 = diagTau hτ ^ j := by
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hζ3 with h | h | h
+    rcases cube_root_cases hτ hτ1 hζ3 with h | h | h
     · refine ⟨0, ?_⟩
       have hζ : ζ₂ = 1 := Units.ext h
-      rw [hζ, one_pow, pow_zero, diagUnits_one]
+      rw [hζ, one_pow, pow_zero, Sec12.KS128Move.diagUnits_one]
     · refine ⟨1, ?_⟩
       have hζ : ζ₂ = Units.mk0 τ hτ0 := Units.ext h
       rw [hζ, pow_one, diagTau_eq_diagUnits hτ hτ0]
@@ -190,11 +192,6 @@ theorem swap12_mem_unitarySU (hU : UnitaryFieldData 2 f F) :
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
-theorem two_pow_mod_three_of_odd_ftU {m : ℕ} (hm : Odd m) : 2 ^ m % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem exists_frame_of_odd (hf : Odd f) {z : unitaryPSU hU 3} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
     (hodd : ¬ 2 ∣ Nat.card (Subgroup.centralizer ({z} : Set (unitaryPSU hU 3)))) :
     ∃ (τ : F) (hτ : τ ^ 3 = 1) (_hτ1 : τ ≠ 1) (zh : unitarySU 2 f F 3) (g : GL (Fin 3) F),
@@ -203,7 +200,7 @@ theorem exists_frame_of_odd (hf : Odd f) {z : unitaryPSU hU 3} (hz3 : z ^ 3 = 1)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hU.finite
   have hK : PiField false 2 f F := ⟨Nat.prime_two, hU.one_le, hU.card_eq_sq⟩
-  have hq : ModThree false (2 ^ f) := two_pow_mod_three_of_odd_ftU hf
+  have hq : ModThree false (2 ^ f) := two_pow_mod_three_odd hf
   obtain ⟨τ₀, hτ₀, hτ₀1⟩ := exists_tau hK hq
   obtain ⟨zh₀, rfl⟩ := unitaryProj_surjective hU 3 z
   have hZH : (zh₀ : GL (Fin 3) F) ∈ glPi false 3 (2 ^ f) F :=
@@ -232,7 +229,7 @@ theorem exists_frame_of_odd (hf : Odd f) {z : unitaryPSU hU 3} (hz3 : z ^ 3 = 1)
       exact h
     have hξ3 : ξ ^ 3 = 1 := by
       have hd := congrArg (fun A : GL (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F).det) hD
-      simp only [Units.val_mul, Matrix.det_mul, det_scalar_three] at hd
+      simp only [Units.val_mul, Matrix.det_mul, det_scalar_val] at hd
       have hdz := ((mem_unitarySU_iff hU).mp zh₀.2).1
       have hgg : ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det *
           (g : Matrix (Fin 3) (Fin 3) F).det = 1 := by

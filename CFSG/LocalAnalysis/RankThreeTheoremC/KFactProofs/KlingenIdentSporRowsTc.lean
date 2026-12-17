@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TcGenSound
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
-public import Certificates.Certificate9417
 public import Certificates.Certificate9418
 public import Certificates.Certificate9419
 public import Certificates.Certificate9500
@@ -20,6 +19,10 @@ public import Certificates.Certificate9505
 public import Certificates.Certificate9506
 public import Certificates.Certificate9507
 public import CFSG.Foundations.FactPrime
+import Certificates.Kernel.Sporadic.Fi24Cp.Glue
+import Certificates.Kernel.TcGen.F3Glue
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLThreeData
+public import Certificates.Data.CFSGNative.CTP.StrongP
 
 public section
 
@@ -76,9 +79,9 @@ theorem genData_McL_three :
     GenData (NativeSporadic.Carrier .McL) 3 :=
   genData_of_tc_cp (X := NativeSporadic.McL) (by norm_num)
     (tcGenDatum_of_check (spec3 21) (D := tcSpec) Nat.prime_three
-      Certificates.certificate9417.1)
+      CertificateChecks.KernelTc.cert9417.1)
     (coverPointDatum_of_check (spec3 21) (D := cpSpec) Nat.prime_three
-      Certificates.certificate9417.2.1 Certificates.certificate9417.2.2)
+      CertificateChecks.KernelTc.cert9417.2.1 CertificateChecks.KernelTc.cert9417.2.2)
 
 end McL3
 
@@ -243,7 +246,7 @@ theorem genData_Fi24_three :
     (tcGenDatum_of_check (CFSG.RankThree.Asc83Table.matOpsSpec 3 781) (D := tcSpec)
       Nat.prime_three tcCheck_Fi24)
     (coverPointDatum_of_check (CFSG.RankThree.Asc83Table.matOpsSpec 3 781) (D := cpSpec)
-      Nat.prime_three cpCheck_Fi24 noFun_Fi24)
+      Nat.prime_three cpCheck_Fi24 KD.Fi24Cp.nofun_ok)
 
 end Fi243
 

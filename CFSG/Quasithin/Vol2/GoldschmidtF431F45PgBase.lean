@@ -1,10 +1,11 @@
 module
 
-public import CFSG.Quasithin.Vol2.GoldschmidtF431F45Sl2
 public import CFSG.Quasithin.Vol2.GoldschmidtF431F45Transfer
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinL3
 public import CFSG.Quasithin.Vol2.GoldschmidtF431F45PgDef
 public import CFSG.Quasithin.Vol2.GoldschmidtF431F45Plane
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 section
 
@@ -195,7 +196,7 @@ theorem exists_second_line (p : Pt F) : ∃ L₁ L₂ : Ln F, inc p L₁ ∧ inc
     have := Submodule.finrank_mono hle
     rw [finrank_top, finrank_v3, p.2] at this
     omega
-  obtain ⟨u, -, hu⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨u, -, hu⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hu0 : u ≠ 0 := fun h => hu (h ▸ p.1.zero_mem)
   have hpu : p ≠ mkPt u hu0 := fun h => hu (h ▸ mem_mkPt hu0)
   let L₁ : Ln F := mkLine p (mkPt u hu0) hpu
@@ -204,7 +205,7 @@ theorem exists_second_line (p : Pt F) : ∃ L₁ L₂ : Ln F, inc p L₁ ∧ inc
     have := Submodule.finrank_mono hle
     rw [finrank_top, finrank_v3, L₁.2] at this
     omega
-  obtain ⟨w, -, hw⟩ := IsConcreteLE.not_le_iff_exists.mp hnle2
+  obtain ⟨w, -, hw⟩ := not_le_iff_exists_mem_notMem.mp hnle2
   have hw0 : w ≠ 0 := fun h => hw (h ▸ L₁.1.zero_mem)
   have hpw : p ≠ mkPt w hw0 := by
     intro h
@@ -238,7 +239,7 @@ theorem thickB (L : Ln F) : 2 ≤ {p : Pt F | inc p L}.encard := by
     have := Submodule.finrank_mono hle
     rw [L.2, p₁.2] at this
     exact absurd this (by norm_num)
-  obtain ⟨v₂, hv₂L, hv₂p⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨v₂, hv₂L, hv₂p⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hv₂0 : v₂ ≠ 0 := fun h => hv₂p (h ▸ p₁.1.zero_mem)
   have hne : p₁ ≠ mkPt v₂ hv₂0 := fun h => hv₂p (h ▸ mem_mkPt hv₂0)
   have hinc2 : inc (mkPt v₂ hv₂0) L := inc_mkPt_iff.mpr hv₂L
@@ -610,7 +611,7 @@ theorem exists_dir_line {L : Ln F} (hL : inc (p0 : Pt F) L) :
     have := Submodule.finrank_mono hle
     rw [L.2, (p0 : Pt F).2] at this
     exact absurd this (by norm_num)
-  obtain ⟨v, hvL, hvp⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨v, hvL, hvp⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hw : vec (v 1) (v 2) = v - v 0 • ev 0 := by
     ext i
     fin_cases i <;> simp [vec, ev_apply]
@@ -644,7 +645,7 @@ theorem det_ne_p0 {L L' : Ln F} (hL : inc (p0 : Pt F) L) (hL' : inc (p0 : Pt F) 
     (hne : L ≠ L') : s * t' - t * s' ≠ 0 := by
   intro h0
   apply hne
-  obtain ⟨l, hl0, hs, ht⟩ := Sl2.exists_scalar hd hd' h0
+  obtain ⟨l, hl0, hs, ht⟩ := exists_scalar hd hd' h0
   have hmem : vec s t ∈ L'.1 := by
     have : vec s t = l • vec s' t' := by
       ext i
@@ -666,7 +667,7 @@ theorem two_trans_p0 {L L' M M' : Ln F} (hL : inc (p0 : Pt F) L) (hL' : inc (p0 
   obtain ⟨u', v', he', hu'⟩ := exists_dir_line hM'
   have hΔ := det_ne_p0 hL hL' hd hd' hv hv' hne
   have hΔz := det_ne_p0 hM hM' he he' hu hu' hne'
-  obtain ⟨N, κ, hκ, e1, e2, e3, e4⟩ := Sl2.sl2_two_trans s t s' t' u v u' v' hΔ hΔz
+  obtain ⟨N, κ, hκ, e1, e2, e3, e4⟩ := sl2_two_trans s t s' t' u v u' v' hΔ hΔz
   have hfix : (dSL N : Matrix (Fin 3) (Fin 3) F) *ᵥ (ev 0 : V3 F) = ev 0 := by
     rw [mulVec_dSL]
     ext i
@@ -811,7 +812,7 @@ theorem det_ne_pt {p p' : Pt F} {s t s' t' : F} (hd : s ≠ 0 ∨ t ≠ 0) (hd' 
     (hp' : p'.1 = Submodule.span F {(vec' s' t' : V3 F)}) (hne : p ≠ p') : s * t' - t * s' ≠ 0 := by
   intro h0
   apply hne
-  obtain ⟨l, hl0, hs, ht⟩ := Sl2.exists_scalar hd hd' h0
+  obtain ⟨l, hl0, hs, ht⟩ := exists_scalar hd hd' h0
   have hle : p.1 ≤ p'.1 := by
     rw [hp, Submodule.span_le]
     simp only [Set.singleton_subset_iff, SetLike.mem_coe]
@@ -831,7 +832,7 @@ theorem two_trans_l0 {p p' q q' : Pt F} (hp : inc p (l0 : Ln F)) (hp' : inc p' (
   obtain ⟨u', v', he', hqg'⟩ := exists_dir_pt hq'
   have hΔ := det_ne_pt hd hd' hpg hpg' hne
   have hΔz := det_ne_pt he he' hqg hqg' hne'
-  obtain ⟨N, κ, hκ, e1, e2, e3, e4⟩ := Sl2.sl2_two_trans s t s' t' u v u' v' hΔ hΔz
+  obtain ⟨N, κ, hκ, e1, e2, e3, e4⟩ := sl2_two_trans s t s' t' u v u' v' hΔ hΔz
   have hvec : ∀ s t : F, (s ≠ 0 ∨ t ≠ 0) → (vec' s t : V3 F) ≠ 0 := by
     intro s t hd h
     rcases hd with hd | hd

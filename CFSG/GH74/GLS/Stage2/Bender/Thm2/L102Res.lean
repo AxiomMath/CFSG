@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -19,7 +21,7 @@ variable {G : Type*} [Group G]
 theorem dres_le (B : Subgroup G) : dres B ≤ B := Subgroup.map_subtype_le _
 
 theorem le_dres_of_perfect {P B : Subgroup G} (hP : ⁅P, P⁆ = P) (hPB : P ≤ B) : P ≤ dres B :=
-  CFSG.SignalizerFunctorTheorem.Nonsolvable.le_perfectResidual_map_of_isPerfect
+  RankThree.Classical2.le_map_perfectResidual
     (Subgroup.isPerfect_iff.mpr hP) hPB
 
 theorem normalizer_le_normalizer_dres (B : Subgroup G) :
@@ -181,12 +183,6 @@ theorem dres_perfect (B : Subgroup G) : ⁅dres B, dres B⁆ = dres B :=
 theorem perfect_le_of_le_sup_odd {P N Y : Subgroup G} (hP : ⁅P, P⁆ = P)
     (hY : Odd (Nat.card Y)) (hYN : Y ≤ normalizer (N : Set G)) (hPNY : P ≤ N ⊔ Y) : P ≤ N :=
   perfect_le_of_le_sup_solvable hP (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hY) hYN hPNY
-
-theorem map_perfectResidual_of_surjective {A B : Type*} [Group A] [Group B] [Finite A]
-    (f : A →* B) (hf : Function.Surjective f) :
-    (CFSG.perfectResidual A).map f = CFSG.perfectResidual B := by
-  have := Finite.of_surjective f hf
-  exact CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_map_eq f hf
 
 theorem dres_le_sup_of_covering {W K Z : Subgroup G} (hZW : Z ≤ W) (_hKW : K ≤ W)
     (hW : W ≤ normalizer (K : Set G)) (hWKZ : W ≤ K ⊔ Z) : dres W ≤ dres Z ⊔ K := by

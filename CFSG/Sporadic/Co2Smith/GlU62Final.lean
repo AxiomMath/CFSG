@@ -120,7 +120,7 @@ theorem u62C1Frame_lt : ∀ j < 6, Native.u62C1Frame.getD j 0 < 6 := by decide
 theorem u62C1K_frame {j : ℕ} (hj : j < 6) :
     u62C1K j = xLongK (Native.u62C1Frame.getD j 0) := by
   have hl : j < Native.u62C1Words.length := by rw [u62C1_spec.2.2.2.1]; omega
-  refine eq_of_val_rows (X := Native.glR (Native.u62C1Words.getD j [])) ?_ (xLongK_val _)
+  refine eq_of_rows (R := Native.glR (Native.u62C1Words.getD j [])) ?_ (xLongK_val _)
     (u62C1_spec.2.2.2.2.2.2 j hj)
   rw [u62C1K, List.getD_eq_getElem _ _ hl]
   exact glE_val (u62C1Words_lt _ (List.getElem_mem hl))

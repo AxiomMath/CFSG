@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153D53
+import CFSG.Shared.Quasithin.Background.A4Four_3
 
 public section
 
@@ -109,7 +110,7 @@ theorem mem_Y153_of_threePower (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
     rw [this, QuotientGroup.mk_one]
   have hρ : starAct M (VZ T M) hMV hOC xs ∈ autOn (Y153 Mc M) (VZ T M) := by
     rw [h.autOn_Y153 h113]
-    refine mem_oTwoUpper_of_odd (mem_autOn_iff_exists.mpr ⟨x, hMV hxM, hxM, rfl⟩) ?_
+    refine mem_oTwoUpper_of_odd (FLc.mem_autOn_iff.mpr ⟨x, hMV hxM, hxM, rfl⟩) ?_
     have hodd3k : Odd (3 ^ k) := Odd.pow (by decide)
     refine Odd.of_dvd_nat hodd3k (orderOf_dvd_of_pow_eq_one ?_)
     rw [← map_pow, hxsk, map_one]
@@ -195,11 +196,6 @@ theorem mem_centralizer_of_starAct_eq_one (h : Hyp153 G T Mc M) {m : G} (hmM : m
   rw [e]
   exact Subgroup.mul_mem _ hcC.2 h3
 
-theorem pCoreOf_Y153_le_pCoreOf_M (Mc M : Subgroup G) : pCoreOf 2 (Y153 Mc M) ≤ pCoreOf 2 M :=
-  le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans (Y153_le Mc M))
-    (fun _ hm => normalizer_le_normalizer_pCoreOf 2 _ (le_normalizer_Y153 Mc M hm))
-    (pCoreOf_isPGroup 2 _)
-
 end ClaimA
 
 end S153D
@@ -235,7 +231,7 @@ theorem Ystar_ker_eq_bot (h113 : StageLemma14113) (h : Hyp15310 G T Mc M V₁ V�
     have hbot : imageOTwoQuot M (pCoreOf 2 (Y153 Mc M)) = ⊥ := by
       refine eq_bot_iff.mpr fun u hu => ?_
       obtain ⟨o, hoM, hoO, rfl⟩ := mem_imageOTwoQuot_iff.mp hu
-      exact (mk_eq_one_iff_mem_pCoreOf ⟨o, hoM⟩).mpr (pCoreOf_Y153_le_pCoreOf_M Mc M hoO)
+      exact (mk_eq_one_iff_mem_pCoreOf ⟨o, hoM⟩).mpr (S153D.pCoreOf_Y153_le Mc M hoO)
     rw [hbot, sup_bot_eq] at hmem
     exact hmem
   obtain ⟨φ, -⟩ := h.hyp.exists_mulEquiv_imageOTwoQuot_of_le_Y153 h113 hYpY

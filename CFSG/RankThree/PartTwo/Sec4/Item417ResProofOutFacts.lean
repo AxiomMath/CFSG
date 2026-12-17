@@ -89,7 +89,7 @@ theorem center_thetaQuot_eq_bot {L A : Subgroup G} {c : G} (hL : IsComponent L)
     (hAL : A ≤ Subgroup.normalizer (L : Set G)) (hout : ∀ a ∈ A, ¬ InducesOuterTheta a L)
     (hcL : c ∉ L) : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hθZ := aschbacherSolvableCore_le_center hL.1
+  have hθZ := Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1
   obtain ⟨-, hcomap, -⟩ := CFSG.LocalCores.quasisimple_central_quotient hL.1
     (aschbacherSolvableCore 3 L) hθZ
   by_contra hne
@@ -127,7 +127,7 @@ theorem center_thetaQuot_eq_bot {L A : Subgroup G} {c : G} (hL : IsComponent L)
     have h2 := eq_of_lift_pow_three hθZ h1 hc' hz3
     have h3 : a * (z : G) * a⁻¹ = z := by
       have := congrArg Subtype.val h2
-      rw [normalizerMonoidHom_apply_coe] at this
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
       exact this
     calc a * (z : G) = a * (z : G) * a⁻¹ * a := by group
       _ = z * a := by rw [h3]
@@ -163,7 +163,7 @@ theorem eq_sup_of_inner {L A : Subgroup G} {c : G} (hL : IsComponent L)
     (hAc : A ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers c)
     (hAL : A ≤ Subgroup.normalizer (L : Set G)) (hout : ∀ a ∈ A, ¬ InducesOuterTheta a L)
     (hcL : c ∉ L) : A = Subgroup.zpowers c ⊔ (A ⊓ L) := by
-  have hθZ := aschbacherSolvableCore_le_center hL.1
+  have hθZ := Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1
   have hZ := center_thetaQuot_eq_bot hL hAmax hAc hAL hout hcL
   have hcA : c ∈ A := (hAc ▸ Subgroup.mem_zpowers c : c ∈ A ⊓ _).1
   have hAe := hAmax.prop
@@ -233,7 +233,7 @@ theorem eq_sup_of_inner {L A : Subgroup G} {c : G} (hL : IsComponent L)
     have h2 := eq_of_lift_pow_three hθZ h1 hc' hx3
     have h3 : b * (x : G) * b⁻¹ = x := by
       have := congrArg Subtype.val h2
-      rw [normalizerMonoidHom_apply_coe] at this
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
       exact this
     calc b * (x : G) = b * (x : G) * b⁻¹ * b := by group
       _ = x * b := by rw [h3]

@@ -100,7 +100,7 @@ theorem Representation.character_eq_sum_of_eigenbasis {ι : Type*} [Fintype ι]
     ext i j
     rw [LinearMap.toMatrix_apply, h j, map_smul, Basis.repr_self, Finsupp.smul_single,
       smul_eq_mul, mul_one, Finsupp.single_apply, Matrix.diagonal_apply]
-    by_cases hij : i = j <;> simp [hij, eq_comm]
+    by_cases hij : i = j <;> simp [hij]
   rw [Representation.character, LinearMap.trace_eq_matrix_trace ℂ b, hm, Matrix.trace_diagonal]
 
 theorem Representation.norm_character_le_finrank (hg : IsOfFinOrder g) :

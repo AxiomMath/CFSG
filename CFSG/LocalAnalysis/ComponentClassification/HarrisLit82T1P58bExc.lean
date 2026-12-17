@@ -14,20 +14,11 @@ open CFSG Subgroup Assembly.LowTwoRank Blueprint
 
 namespace P58b
 
-theorem exc_model_of_lieModel {G : Type} [Group G] {τ : StatedLieTag} {n p f : ℕ}
-    (hτ : τ ∈ chevalleyExceptionalTags) (h : LieModel G τ n p f) :
-    n = 0 ∧ ChevalleyExceptionalModel G τ p f :=
-  (CFSG.Blueprint.LieModel.chevalleyExceptional_iff hτ).1 h
-
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem center_quotient_eq_bot (hX : IsQuasisimple X) : center (X ⧸ center X) = ⊥ :=
-  LieType.CurtisTits.center_quotient_center_eq_bot_of_isQuasisimple hX
 
 @[expose] def quotientCenterEquiv (hX : IsQuasisimple X) :
     (X ⧸ center X) ⧸ center (X ⧸ center X) ≃* X ⧸ center X :=
-  (QuotientGroup.quotientMulEquivOfEq (center_quotient_eq_bot hX)).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq (EvenSporadicStandard.Induction.fi24out_center_bot hX)).trans QuotientGroup.quotientBot
 
 omit [Finite X] in
 theorem odd_card_center_of_odd_multiplier (hX : IsQuasisimple X)
@@ -62,13 +53,13 @@ theorem noConfig_exc_of
   intro X _ _ hX _ p f hp hp2 hm k c t Q hcfg
   have : Fact p.Prime := ⟨hp⟩
   have h5 : 5 ≤ p ^ k := hcfg.2.2.2.2.2.2.1
-  have hZS := center_quotient_eq_bot hX
+  have hZS := EvenSporadicStandard.Induction.fi24out_center_bot hX
   obtain ⟨hxx, hx1, J, hJ, hJm⟩ := exists_psl2_lieModel_component hX
     (QuotientGroup.mk' (center X)) (QuotientGroup.mk'_surjective _) (QuotientGroup.ker_mk' _)
     hp2 hcfg
   obtain ⟨rfl, hce⟩ := exc_model_of_lieModel hτ hm
   have hmS : LieModel ((X ⧸ center X) ⧸ center (X ⧸ center X)) τ 0 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (quotientCenterEquiv hX).symm hm
+    LieModel.of_mulEquiv (quotientCenterEquiv hX).symm hm
   have hZ2 : IsPGroup 2 (center (X ⧸ center X)) := by
     rw [hZS]
     exact IsPGroup.of_bot

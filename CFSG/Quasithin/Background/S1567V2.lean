@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.S1567V1
 public import CFSG.Quasithin.Background.S1567W4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,15 +27,6 @@ section Loc
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ E : Subgroup G} {t s : G}
 
-omit [Finite G] in
-theorem mem_normalizer_inf67 {H K : Subgroup G} {g : G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  have h1 := conjSubgroup_eq_iff_mem_normalizer.mpr hH
-  have h2 := conjSubgroup_eq_iff_mem_normalizer.mpr hK
-  exact conjSubgroup_eq_iff_mem_normalizer.mp
-    (by rw [CFSG.QuasithinUnique.C5.conjSubgroup_inf, h1, h2])
-
 theorem centralizer_V0_inf_G0_le_pCore (k : Ctx67 G T Mc M V₁ V₂ E t)
     (r67 : Res15367 T Mc M V₁ V₂ E) :
     G0_153 T Mc M E s ⊓ Subgroup.centralizer (V0_153 T Mc M E s : Set G) ≤
@@ -48,7 +41,7 @@ theorem centralizer_V0_inf_G0_le_pCore (k : Ctx67 G T Mc M V₁ V₂ E t)
     k.c.hyp.qtfe.sylow.1.to_le hCT
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ hCp
   intro g hg
-  exact mem_normalizer_inf67 (Subgroup.le_normalizer hg)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg)
     (normalizer_le_normalizer_CE _ (V0_normal hg))
 
 theorem VE67_le_V0 (k : Ctx67 G T Mc M V₁ V₂ E t) (r67 : Res15367 T Mc M V₁ V₂ E) :
@@ -79,12 +72,6 @@ theorem VE67_le_V0 (k : Ctx67 G T Mc M V₁ V₂ E t) (r67 : Res15367 T Mc M V�
   exact (Subgroup.mem_normalizer_iff.mp (V0_normal (hG2 hg₂)) _).mp hyV
 
 omit [Finite G] in
-theorem oTwoUpper_le_oTwoUpper_of_le {X H : Subgroup G} (h : oTwoUpper X ≤ H) :
-    oTwoUpper X ≤ oTwoUpper H :=
-  (Subgroup.closure_le (oTwoUpper H)).mpr fun _ hx =>
-    mem_oTwoUpper_of_odd (h (mem_oTwoUpper_of_odd hx.1 hx.2)) hx.2
-
-omit [Finite G] in
 theorem XE_le_oTwoUpper_G0 : XE153 E ≤ oTwoUpper (G0_153 T Mc M E s) :=
   oTwoUpper_le_oTwoUpper_of_le ((le_sup_left : XE153 E ≤ G2_153 T E).trans le_sup_right)
 
@@ -102,7 +89,7 @@ theorem comm_V_YF (k : Ctx67 G T Mc M V₁ V₂ E t) (gl : GoldLine153 T V₁ E 
   have hsM : s ∈ M := k.c.hyp.T_le (s_mem_T67 gl)
   have hV : conjSubgroup (VZ T M) s = VZ T M :=
     conjSubgroup_eq_iff_mem_normalizer.mpr (k.c.hyp.le_normalizer hsM)
-  have h := CFSG.QuasithinUnique.C5.conjSubgroup_commutator (VZ T M) (YE153 Mc M E) s
+  have h := E3.conjSubgroup_commutator (VZ T M) (YE153 Mc M E) s
   rw [k.r66.V_comm, hV] at h
   exact h.symm
 
@@ -124,7 +111,7 @@ theorem V0_le_Q (k : Ctx67 G T Mc M V₁ V₂ E t) (gl : GoldLine153 T V₁ E s)
     have h2 : g ∈ Subgroup.normalizer (oTwoUpper (G0_153 T Mc M E s) : Set G) :=
       le_normalizer_oTwoUpper _ hg
     refine conjSubgroup_eq_iff_mem_normalizer.mp ?_
-    rw [CFSG.QuasithinUnique.C5.conjSubgroup_commutator,
+    rw [E3.conjSubgroup_commutator,
       conjSubgroup_eq_iff_mem_normalizer.mpr h1, conjSubgroup_eq_iff_mem_normalizer.mpr h2]
   refine conjClosure_le fun g hg v hv => ?_
   exact (Subgroup.mem_normalizer_iff.mp (hQN hg) v).mp (V_le_Q k gl r68 hv)

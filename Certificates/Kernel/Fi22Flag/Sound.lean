@@ -7,6 +7,7 @@ import Certificates.Kernel.Fi22Flag.Checks
 import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib
+import CFSG.Shared.Sporadic.Fi22.Setup
 
 public section
 
@@ -136,7 +137,7 @@ theorem leaf_idx {k j : ℕ} (hk : k < 1024) (hj : j < 128) : ∀ y < 3510,
   rw [tabS_eq] at r0
   rw [idx_mul, ← r1, t1.1, ← r0, t0.1]
   unfold gK
-  rw [Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
 
 theorem conj_elt {w : ℕ} (hw : w < 2) :
     ∃ c : J, ∀ y < 3510, wF w y = idx 3510 c y ∧ wI w y = idx 3510 c⁻¹ y := by
@@ -166,7 +167,7 @@ theorem flag_of_mem_D {k j : ℕ} (hk : k < 1024) (hj : j < 128) {x : J}
   have hsq : ∀ q ∈ QL, KernelFi22S.sq (gK k j) q = q := fun q hq => by
     have hq' := QL_lt q hq
     unfold KernelFi22S.sq
-    rw [Raw.Orb.strictN_eq, hG q hq', hG _ (idx_lt x hq'), ← idx_mul, hx2, idx_one]
+    rw [QMdlK.strictN_q, hG q hq', hG _ (idx_lt x hq'), ← idx_mul, hx2, idx_one]
   have hmv : ∃ q ∈ QL, gK k j q ≠ q := by
     by_contra hc
     refine hx1 (one_of_QL fun q hq => ?_)
@@ -182,7 +183,7 @@ theorem flag_of_mem_D {k j : ℕ} (hk : k < 1024) (hj : j < 128) {x : J}
       have l2 := idx_lt x l1
       have l3 := idx_lt c l2
       unfold rK
-      simp only [Raw.Orb.strictN_eq]
+      simp only [QMdlK.strictN_q]
       rw [(hc y hy).2, hG _ l1, (hc _ l2).1, hG _ l3]
       simp only [idx_mul]
     have hrD : c * x * c⁻¹ ∈ D := (hxD : IsConj a x).trans (isConj_iff.2 ⟨c, rfl⟩)
@@ -200,14 +201,14 @@ theorem flag_of_mem_D {k j : ℕ} (hk : k < 1024) (hj : j < 128) {x : J}
       have hf : anyMv (KernelFi22S.sq (rK (gK k j) w)) = false := anyMv_false fun q hq => by
         have hq' := QL_lt q hq
         unfold KernelFi22S.sq
-        rw [Raw.Orb.strictN_eq, hr q hq', hr _ (idx_lt _ hq'), ← idx_mul, e, idx_one]
+        rw [QMdlK.strictN_q, hr q hq', hr _ (idx_lt _ hq'), ← idx_mul, e, idx_one]
       rw [hf, Bool.false_and, Bool.and_false]
     · have e := pow_orderOf_eq_one (x * (c * x * c⁻¹))
       rw [h3, pow_three'] at e
       have hf : anyMv (cb (rK (gK k j) w)) = false := anyMv_false fun q hq => by
         have hq' := QL_lt q hq
         unfold cb
-        simp only [Raw.Orb.strictN_eq]
+        simp only [QMdlK.strictN_q]
         rw [hr q hq', hr _ (idx_lt _ hq'), hr _ (idx_lt _ (idx_lt _ hq')), ← idx_mul, ← idx_mul,
           e, idx_one]
       rw [hf, Bool.and_false, Bool.and_false]

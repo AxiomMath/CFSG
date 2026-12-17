@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingModel
 public import CFSG.CharacterTheory.Semidihedral.CentralizerAlternatives
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -34,21 +36,12 @@ theorem symmetric_seven_sylow_card (S : Sylow 2 (Equiv.Perm (Fin 7))) :
   rw [factorization_5040_two]
   norm_num
 
-theorem symmetric_seven_card : Nat.card (Equiv.Perm (Fin 7)) = 5040 := by
-  rw [Nat.card_perm]
-  norm_num [Nat.card_eq_fintype_card, Fintype.card_fin, Nat.factorial]
-
-theorem alternating_seven_card : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have hcard := (alternatingGroup (Fin 7)).card_mul_index
-  rw [alternatingGroup.index_eq_two, symmetric_seven_card] at hcard
-  omega
-
 theorem dihedral_sylow_not_symmetric_seven {G : Type*} [Group G] [Finite G]
     (S : Sylow 2 G) (m : ℕ) (hm : 2 ≤ m)
     (eS : (S : Subgroup G) ≃* DihedralGroup (2 ^ (m - 1)))
     (e : G ≃* Equiv.Perm (Fin 7)) : False := by
   have hGcard : Nat.card G = 5040 :=
-    (Nat.card_congr e.toEquiv).trans symmetric_seven_card
+    (Nat.card_congr e.toEquiv).trans card_perm_seven
   have hScard : Nat.card S = 16 := by
     rw [S.card_eq_multiplicity, hGcard, factorization_5040_two]
     norm_num
@@ -90,13 +83,13 @@ theorem native_dihedral_index_two_excludes_alternating_seven_layer
       Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
     exact Nat.le_antisymm hindex (Nat.le_of_dvd hpos hdivides)
   have hFcard : Nat.card (CFSG.ComponentClassification.GeneralizedFitting.subgroup G) = 2520 :=
-    (Nat.card_congr θ.toEquiv).trans alternating_seven_card
+    (Nat.card_congr θ.toEquiv).trans card_alt7
   have hGcard : Nat.card G = 5040 := by
     rw [← (CFSG.ComponentClassification.GeneralizedFitting.subgroup G).card_mul_index,
       hFcard, hFindex]
   have hbijective : Function.Bijective ρ :=
     (Nat.bijective_iff_injective_and_card ρ).mpr
-      ⟨hρ, hGcard.trans symmetric_seven_card.symm⟩
+      ⟨hρ, hGcard.trans card_perm_seven.symm⟩
   exact dihedral_sylow_not_symmetric_seven S m hm eS (MulEquiv.ofBijective ρ hbijective)
 
 theorem dihedral_index_two_excludes_alternating_seven_layer

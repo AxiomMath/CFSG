@@ -76,7 +76,7 @@ theorem le_centralizer_of_alpha (hd : TightDatum R S t) {J : Subgroup Y}
   obtain ⟨-, hu2, hut, -, huK, -⟩ := hd.edge_involution hJ hu
   have hcomm : ∀ r ∈ R, ⁅u, r⁆ ∈ oddCoreImg R := (hd.act_eq_one_iff hut).mp huK
   have huT : u ∈ Bootstrap.trivialOnQuot R := ⟨hd.le_normalizer hut, hcomm⟩
-  have hA : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_zpowers_of_mul_self_eq_one hu2
+  have hA : IsPGroup 2 (Subgroup.zpowers u) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hu2
   have hAT : Subgroup.zpowers u ≤ Bootstrap.trivialOnQuot R := Subgroup.zpowers_le.mpr huT
   have ht1 : t ≠ 1 := ne_one_of_datum hd
   have htA : t ∈ Subgroup.closure ({t, u} : Set Y) := Subgroup.subset_closure (by simp)
@@ -146,32 +146,7 @@ open CFSG.ClassicalInvolution.Asc77.Lemma52Proof
     Prop :=
   ∀ y : ↥L, ((σ y : ↥L) : Q) = x * y * x⁻¹
 
-theorem autOddFreeOn_of_mulEquiv' {X X' : Type} [Group X] [Finite X] [Group X'] [Finite X']
-    (e : X ≃* X') (P : MulAut X → Prop) (h : Q3NM.AutOddFreeOn X P) :
-    Q3NM.AutOddFreeOn X' (fun f' => P ((MulAut.congr e).symm f')) := by
-  intro 𝒳' hinn' f' hP' hf'
-  set φ : MulAut X ≃* MulAut X' := MulAut.congr e with hφ
-  set 𝒳 : Subgroup (MulAut X) := 𝒳'.map φ.symm.toMonoidHom with h𝒳
-  have hinn : Q3NM.innSubgroup X ≤ 𝒳 := by
-    rintro _ ⟨x, rfl⟩
-    refine ⟨φ (MulAut.conj x), hinn' ⟨e x, ?_⟩, by simp⟩
-    ext y
-    simp [hφ, MulAut.congr_apply, MulAut.conj_apply]
-  let ε : ↥𝒳' ≃* ↥𝒳 := φ.symm.subgroupMap 𝒳'
-  have hf : orderOf (ε f') = 2 := by rw [MulEquiv.orderOf_eq]; exact hf'
-  exact oddCoreIn_centralizer_eq_bot_of_mulEquiv ε f' (h 𝒳 hinn (ε f') hP' hf)
-
 variable {Q : Type} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-theorem innSubgroup_le_inducedAutOn (L : Subgroup Q) :
-    Q3NM.innSubgroup ↥L ≤ inducedAutOn L := by
-  rintro _ ⟨l, rfl⟩
-  refine ⟨⟨(l : Q), Subgroup.le_normalizer l.2⟩, ?_⟩
-  apply MulEquiv.ext
-  intro y
-  apply Subtype.ext
-  rfl
 
 theorem oddCent_eq_bot_of_components (hO : CFSG.pPrimeCore 2 Q = ⊥) {t : Q} (ht2 : t * t = 1)
     (ht1 : t ≠ 1)
@@ -200,7 +175,7 @@ theorem oddCent_eq_bot_of_components (hO : CFSG.pPrimeCore 2 Q = ⊥) {t : Q} (h
     rw [e, map_one]
   have hord : orderOf (toInducedAutOn L ⟨t, htN⟩) = 2 :=
     orderOf_eq_prime (by rw [sq]; exact hff) hf1
-  have hbot := hL L hLc htN hmv (inducedAutOn L) (innSubgroup_le_inducedAutOn L) _
+  have hbot := hL L hLc htN hmv (inducedAutOn L) (Q3NM.innSubgroup_le_inducedAutOn L) _
     (fun y => rfl) hord
   have hmem := toInducedAutOn_mem_involutionOddCore L ht2 htN hxN hx
   rw [hbot, Subgroup.mem_bot] at hmem

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -177,7 +179,7 @@ theorem orderOf_negAut_mul_swapAut (hp : p.Prime) (hp2 : p ≠ 2) {i j : Fin k} 
       simp [Ne.symm hij, Function.update_of_ne, Function.update_self,
         Pi.single_eq_same] at h
       linear_combination -h
-    exact (SpCoord.coord_two_ne_zero hp hp2) h2
+    exact (two_ne_zero_zmod hp hp2) h2
   have hdiv : orderOf w ∣ 4 := orderOf_dvd_iff_pow_eq_one.mpr hw4
   have hndiv2 : ¬ orderOf w ∣ 2 := by
     rw [orderOf_dvd_iff_pow_eq_one]

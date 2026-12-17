@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.ExclAll
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -75,7 +76,7 @@ theorem false_of_card_inf_eq_three (c : Cfg145 M X₁ X₂ P) (hKB : KThreeInner
   have hJnorm : normalizer (J : Set K) = ⊤ := by
     rw [Subgroup.normalizer_eq_top_iff, Subgroup.normal_iff_map_conj_eq]
     intro k
-    exact hJu _ (isComponentOf_map_conj hJ k)
+    exact hJu _ (RankThreeUC.S15.isComponentOf_conj_aux hJ k)
   have hisSylow : CFSG.ABGLocalTools.IsSylowOf 3 ((X₁ ⊔ X₂) ⊓ J) J :=
     c.isSylowOf_inf_of_isComponentOf hJ
   have hfac : (Nat.card J).factorization 3 = 1 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S14C13B2Data
 public import CFSG.LargeExtraspecial.S14C13B2Flag
 public import CFSG.LargeExtraspecial.S14C13B2Rank
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 

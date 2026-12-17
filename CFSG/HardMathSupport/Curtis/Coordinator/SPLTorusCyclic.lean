@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.SPLTorusAut
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicProof
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointAutRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -19,7 +20,7 @@ theorem false_of_cyclic_sylow (hOut : KFactOutCyclic) {p r : ℕ} {S : Type} [Gr
   have : Fact p.Prime := ⟨hp⟩
   have hout : CFSG.Open.pRank p (⊤ : Subgroup (Outer S)) ≤ 1 :=
     hOut S hs hnab hcat p hp h.ne_two P hP
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_nonabelian hnab
   have hmul := CFSG.LocalAnalysis.RankFourTheoremC.pRank_mulAut_le_add_pRank_outer hp hZ
   have hS : CFSG.Open.pRank p (⊤ : Subgroup S) ≤ 1 :=
     CFSG.SectionRank.pRank_le hp.one_lt fun A _ hA => by

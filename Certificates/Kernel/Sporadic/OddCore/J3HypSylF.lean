@@ -8,6 +8,9 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import Certificates.Kernel.Sporadic.OddCore.J3FourGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.J3Check
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
 
 public section
 
@@ -42,7 +45,7 @@ theorem gen {j : Nat} (hj : j < 3) : cK (J3HS.GI j) = true ∧ J3HS.GI j = J3Hyp
   exact ⟨h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem hyp_tab {k : Nat} (hk : k < 12) : hypTbl k = tabT (unpack 6156 13 (J3HypP k)) := by
-  have h := hexT_join_sound (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 12) J3HypT.all hyp_join
+  have h := CFSG.KS.Join.hexT_join_core (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 12) J3HypT.all hyp_join
     (by norm_num) k hk
   rw [← J3HypT.eq] at h
   rw [← tabT_natArr (hypTbl k)]
@@ -106,7 +109,7 @@ theorem ntJ3_spec : ∀ r < 7, ∀ i < 2 ^ r, pcTK 6156 13 (mask 13) J3HS.T J3Pc
   intro r hr i hi
   have key : ∀ k, ntJ3 r k = true → 32 * k ≤ i → i < 32 * k + 32 →
       pcTK 6156 13 (mask 13) J3HS.T J3PcP r i = true := fun k h h1 h2 =>
-    slK_spec h i h1 h2 (by rw [shl_one]; exact hi)
+    slK_spec h i h1 h2 (by rw [CFSG.shlOne]; exact hi)
   by_cases h5 : r < 5
   · have h16 : 2 ^ r ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) (by omega)
     exact key 0 (CFSG.KS.Raw.Orb.allN_iff.1 ntJ3_lo r h5) (by omega) (by omega)
@@ -184,21 +187,7 @@ theorem syl_eq : sylList = ((List.range 128).map fE).toArray := by
 theorem hT {i : Nat} (hi : i < 128) : canonK 6156 13 (mask 13) (6156 * 13) (J3HS.T i) = true :=
   penumPt_canon (s_pe i (by rw [hcnt]; exact hi))
 
-theorem t0_eq : t0 = tabT (unpack 6156 13 (J3CentP 9)) := tbl_unpack (by norm_num)
-
-theorem any_mem {l : List Nat} {p q : Nat → Bool} (h : ∀ a ∈ l, p a = q a) : l.any p = l.any q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      ih fun b hb => h b (List.mem_cons_of_mem a hb)]
-
-theorem all_mem {l : List Nat} {p q : Nat → Bool} (h : ∀ a ∈ l, p a = q a) : l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun b hb => h b (List.mem_cons_of_mem a hb)]
+theorem t0_eq : t0 = tabT (unpack 6156 13 (J3CentP 9)) := Batch12625.tbl_eq (by norm_num)
 
 theorem facts24591 : j3CenterCheck = true := by
   have h := center_ok
@@ -208,18 +197,18 @@ theorem facts24591 : j3CenterCheck = true := by
   simp only [List.any_toArray, List.all_toArray, List.any_map, List.all_map]
   have h9 := base.2.2.2.1
   refine (congrArg₂ (· && ·) (congrArg₂ (· && ·) ?_ ?_) ?_).trans h
-  · refine any_mem fun i hi => ?_
+  · refine CFSG.any_mem fun i hi => ?_
     rw [Function.comp_apply]
     rw [fE, tblEq_unpack (hT (List.mem_range.1 hi)) h9]
-  · refine all_mem fun i hi => ?_
+  · refine CFSG.all_congr_mem fun i hi => ?_
     have hi' := List.mem_range.1 hi
     rw [Function.comp_apply]
     rw [fE, tblEq_unpack (hT hi') h9, hid, tblEq_unpack (hT hi') hidc]
     refine congrArg (fun b => !b || Nat.beq (J3HS.T i) (pidn 6156 13) || Nat.beq (J3HS.T i) (J3CentP 9))
-      (all_mem fun j hj => ?_)
+      (CFSG.all_congr_mem fun j hj => ?_)
     rw [Function.comp_apply]
     rw [commTT_unpack (hT hi') (gen (List.mem_range.1 hj)).1, pc, pc]
-  · refine any_mem fun i hi => ?_
+  · refine CFSG.any_mem fun i hi => ?_
     have hi' := List.mem_range.1 hi
     rw [Function.comp_apply]
     rw [fE, compT_unpack (hT hi') (hT hi'), tblEq_unpack (canonK_pcomp (hT hi') (hT hi')) h9, pc]

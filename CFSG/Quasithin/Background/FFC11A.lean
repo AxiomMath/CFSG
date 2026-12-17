@@ -10,22 +10,13 @@ namespace CFSG.Quasithin
 namespace B69
 
 open CFSG.Assembly.LowTwoRank in
-theorem nontrivial_statedSL_two {K : Type} [Field K] : Nontrivial ↥(StatedSL 2 K) := by
-  have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    refine ⟨⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩, 1, fun h => ?_⟩⟩
-    have := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) K =>
-      (g : Matrix (Fin 2) (Fin 2) K) 0 1) h
-    simp at this
-  exact (specialLinearGroupEquivStatedSL 2 K).injective.nontrivial
-
-open CFSG.Assembly.LowTwoRank in
 theorem noOddCoverSL2 (L H : Type) [Group L] [Group H] [Finite L] (hL : CFSG.Open.IsQuasisimple L)
     (f : L →* H) (hf : Function.Surjective f) (hodd : ∀ x ∈ f.ker, Odd (orderOf x))
     (hH : ∃ (n : ℕ) (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ n ∧
       Nonempty (H ≃* ↥(StatedSL 2 K))) : Function.Injective f := by
   classical
   obtain ⟨n, K, hKf, hKfin, hK, ⟨e⟩⟩ := hH
-  have : CharP K 2 := FFC.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hperf : commutator L = ⊤ := hL.1
   have : Nontrivial ↥(StatedSL 2 K) := nontrivial_statedSL_two
   have hHnt : Nontrivial H := e.symm.injective.nontrivial

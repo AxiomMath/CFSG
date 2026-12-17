@@ -4,7 +4,7 @@ public import CFSG.LinearAlgebra.RootGroupSL.ModelBasic
 public import CFSG.LinearAlgebra.RootGroupSL.TransvecSL
 public import CFSG.LinearAlgebra.RootGroupSL.SLTransitive
 import CFSG.RankThree.Classical.SteinbergBJBlockMixingGeneration
-import TauCeti.RingTheory.Trace.Dual
+import CFSG.ThirdParty.TauCeti.TraceCompEquiv
 
 public section
 
@@ -113,12 +113,12 @@ private lemma transvec_mem_all (hm : 3 ≤ Module.finrank E VJ)
   · subst hw
     rw [transvecSL_zero_vec, map_one]
     exact H.one_mem
-  · let l : VJ →ₗ[E] E := (Module.Dual.traceCompEquiv k E VJ).symm f
-    have hlf : (Module.Dual.traceCompEquiv k E VJ) l = f :=
+  · let l : VJ →ₗ[E] E := (CFSG.ThirdParty.TauCeti.Module.Dual.traceCompEquiv k E VJ).symm f
+    have hlf : (CFSG.ThirdParty.TauCeti.Module.Dual.traceCompEquiv k E VJ) l = f :=
       LinearEquiv.apply_symm_apply _ f
     have hfl (v : VJ) : f v = Algebra.trace k E (l v) := by
       rw [← congrArg (fun g : Module.Dual k VJ => g v) hlf]
-      exact Module.Dual.traceCompEquiv_apply l v
+      exact CFSG.ThirdParty.TauCeti.Module.Dual.traceCompEquiv_apply l v
     have hl : l ≠ 0 := by
       intro h0l
       apply hf
@@ -138,7 +138,7 @@ private lemma transvec_mem_all (hm : 3 ≤ Module.finrank E VJ)
         rw [hrange] at hsum
         omega
       omega
-    obtain ⟨v, hvker, hvnotmem⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+    obtain ⟨v, hvker, hvnotmem⟩ := not_le_iff_exists_mem_notMem.mp hnotle
     have hlv : l v = 0 := LinearMap.mem_ker.mp hvker
     obtain ⟨f₀, hf₀v, hf₀w⟩ :=
       (Submodule.span E ({w} : Set VJ)).exists_dual_map_eq_bot_of_notMem hvnotmem
@@ -180,22 +180,6 @@ private lemma transvec_mem_all (hm : 3 ≤ Module.finrank E VJ)
       exact H.mul_mem (H.mul_mem (H.mul_mem hA' hA) (H.inv_mem hA')) (H.inv_mem hA)
     rw [hcomm] at hmem
     exact hmem
-
-omit [Finite k] [CharP k 2] in
-private lemma modelA1Elt_zero : modelA1Elt (0 : V₀ →ₗ[k] VJ) = 1 := by
-  apply SpecialLinearGroup.ext
-  intro p
-  obtain ⟨v, w⟩ := p
-  rw [modelA1Elt_apply]
-  simp
-
-omit [Finite k] [CharP k 2] in
-private lemma modelA2Elt_zero : modelA2Elt (0 : VJ →ₗ[k] V₀) = 1 := by
-  apply SpecialLinearGroup.ext
-  intro p
-  obtain ⟨v, w⟩ := p
-  rw [modelA2Elt_apply]
-  simp
 
 omit [Finite k] [CharP k 2] in
 private lemma modelA1Elt_finset_sum_mem (H : Subgroup (SpecialLinearGroup k (VJ × V₀)))
@@ -255,12 +239,12 @@ private lemma modelA2_smulRight_mem (hm : 2 ≤ Module.finrank E VJ)
     (hbase : ∀ w : V₀,
       modelA2Elt (((Algebra.trace k E).comp (l₀.restrictScalars k)).smulRight w) ∈ H)
     (w : V₀) (f : VJ →ₗ[k] k) : modelA2Elt (f.smulRight w) ∈ H := by
-  let l : VJ →ₗ[E] E := (Module.Dual.traceCompEquiv k E VJ).symm f
-  have hlf : (Module.Dual.traceCompEquiv k E VJ) l = f :=
+  let l : VJ →ₗ[E] E := (CFSG.ThirdParty.TauCeti.Module.Dual.traceCompEquiv k E VJ).symm f
+  have hlf : (CFSG.ThirdParty.TauCeti.Module.Dual.traceCompEquiv k E VJ) l = f :=
     LinearEquiv.apply_symm_apply _ f
   have hfl (v : VJ) : f v = Algebra.trace k E (l v) := by
     rw [← congrArg (fun g : Module.Dual k VJ => g v) hlf]
-    exact Module.Dual.traceCompEquiv_apply l v
+    exact CFSG.ThirdParty.TauCeti.Module.Dual.traceCompEquiv_apply l v
   have hl_eq : (Algebra.trace k E).comp (l.restrictScalars k) = f := by
     ext x
     exact (hfl x).symm
@@ -377,7 +361,7 @@ theorem eq_top_of_blockSLk_and_restrictSL (hE : 2 ≤ Module.finrank k E)
       apply Units.ext
       rw [LinearEquiv.coe_det, hg, Units.val_one]⟩
     refine Subgroup.mem_map.mpr ⟨blockSLk (VJ := E) k E g', hLeft ⟨g', rfl⟩, ?_⟩
-    ext p <;> obtain ⟨v, w⟩ := p <;> simp [g', blockSLk_apply]
+    ext p <;> obtain ⟨v, w⟩ := p <;> simp [g', blockSLk_apply_aux]
   have hSLV : ∀ g : E ≃ₗ[k] E, LinearMap.det (g : E →ₗ[k] E) = 1 →
       (LinearEquiv.refl k E).prodCongr g ∈ H' := by
     intro g hg
@@ -391,7 +375,7 @@ theorem eq_top_of_blockSLk_and_restrictSL (hE : 2 ≤ Module.finrank k E)
     · exact hRight ⟨blockSLk (VJ := E) k E g', ⟨g', rfl⟩, rfl⟩
     · ext x <;> obtain ⟨v, w⟩ := x <;>
         simp [B, τ, g', SpecialLinearGroup.congr_linearEquiv_coe_apply,
-          LinearEquiv.prodComm_apply, blockSLk_apply]
+          LinearEquiv.prodComm_apply, blockSLk_apply_aux]
   have hA1 : modelA1Elt (LinearMap.id : E →ₗ[k] E) ∈ H := by
     have h := hExtension ⟨modelA1Elt (LinearMap.id : E →ₗ[E] E), rfl⟩
     have hrestrict : restrictSL (E := E) (VJ := E × E) k

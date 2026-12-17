@@ -23,7 +23,7 @@ theorem entrywise_baseChangeGL_comm (ι : K →+* L) (F : L →+* L) (σ : K →
     Units.map (entrywiseHom F) (baseChangeGL ι g) =
       baseChangeGL ι (Units.map (entrywiseHom σ) g) := by
   have e : F.comp ι = ι.comp σ := RingHom.ext fun b => h b
-  rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, e]
 
 omit [CharP L 2] [IsAlgClosed L] [IsAlgClosure K L] in

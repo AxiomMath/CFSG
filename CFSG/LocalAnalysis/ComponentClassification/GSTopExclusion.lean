@@ -121,8 +121,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76RankOneClassPoint
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolType
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma313Star
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma412Pair
-import Certificates.Certificate1
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate5
@@ -189,7 +187,6 @@ import CFSG.GroupTheory.CoprimeCentralizerCover
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 import CFSG.ClassicalInvolution.Asc77.AscT8RZ
 import CFSG.LocalAnalysis.ComponentClassification.TBLitLift
-import CFSG.LocalAnalysis.ComponentClassification.GSThmB58NFc
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bInputsB
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
@@ -247,7 +244,11 @@ import Mathlib.GroupTheory.GroupAction.Jordan
 import Mathlib.GroupTheory.GroupAction.Pointwise
 import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination
 import Mathlib.GroupTheory.Perm.Cycle.Type
-import Mathlib.GroupTheory.Perm.Support
+import Mathlib.GroupTheory.Perm.Support.Basic
+import Mathlib.GroupTheory.Perm.Support.Disjoint
+import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+import Mathlib.GroupTheory.Perm.Support.Finset.Card
+import Mathlib.GroupTheory.Perm.Support.NoncommProd
 import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.Tactic.IntervalCases
 import CFSG.Permutation.FiveTransitive.LargePrimeCyclePrimitive
@@ -335,12 +336,9 @@ public import CFSG.Certificates.CentralKernel
 public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
-public import CFSG.ClassicalGroups
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Cover
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.J3CheckInputs
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Ly
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
@@ -370,7 +368,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMaxWeak
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34RMain
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitSporadic
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -391,11 +388,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.Sporadic.Co2Schreier.ModelSimple
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -412,11 +405,7 @@ import CFSG.ClassicalInvolution.Asc77.HypOmegaBasic
 import CFSG.ClassicalInvolution.Asc77.Lemma310
 import CFSG.ClassicalInvolution.Asc77.ThmEStatement
 import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.SymplecticPairs
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
 import CFSG.ClassicalInvolution.Q3.ModelCenter
 import CFSG.ClassicalInvolution.RouteD.LocalLift
@@ -438,7 +427,6 @@ import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQO
 import CFSG.LocalAnalysis.ComponentClassification.AS81Step18He
 import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
-import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
 import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallA10Out
@@ -466,7 +454,6 @@ import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
 import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
-import CFSG.LocalAnalysis.OddStandard.Seitz77Weights16
 import CFSG.LocalAnalysis.OddStandard.Seitz77Weights16Fix
 import CFSG.LocalAnalysis.OddStandard.Seitz77Weights16Table
 import CFSG.LocalAnalysis.OddStandard.Solomon75Inputs
@@ -492,8 +479,6 @@ import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C2A3Orbits
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.E3Uniq
@@ -502,7 +487,6 @@ import CFSG.Quasithin.Background.F9G2
 import CFSG.Quasithin.Background.F9Sixteen
 import CFSG.Quasithin.Background.InternalSecFF
 import CFSG.Quasithin.EmptyFaithful.S14110
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S151cA2
 import CFSG.Quasithin.EmptyFaithful.S151cCases
@@ -543,11 +527,23 @@ import CFSG.RankThree.PartOne.KS.PKitLines
 import CFSG.RankThree.PartOne.S8.Statements
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Timmesfeld.Moufang.Three
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Special.TwoCore
-import Certificates.Certificate7233Base
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -637,7 +633,7 @@ private theorem gsWeakCorr_reverse_of_vertical {a b : G} {Y X D : Subgroup G}
   have hFix : gsFixedLayer X a = D :=
     gsFixedLayer_eq_of_common_component ha hX hab hXa haK hD hDX
   have haN : a ∈ Subgroup.normalizer (X : Set G) :=
-    UnbalancedLayer.mem_normalizer_of_conjugate_eq hXa
+    LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hXa
   exact ⟨hb, ha, hab.symm, hXb, hXp, hYa, hYp, haN,
     (mem_coreActionKernel.mp haK).2, by rw [hFix]; exact hDY⟩
 

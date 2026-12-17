@@ -32,15 +32,11 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaRankSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeGen
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -89,8 +85,9 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec6.Statements
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -211,22 +208,12 @@ theorem GLBCore_mono' {G : Type*} [Group G] [Finite G] {p k : ℕ} {P P' : Subgr
   rintro N ⟨Q, hQP, hk, hN⟩
   exact ⟨Q, hQP.trans h, hk, hN⟩
 
-theorem isCoatom_map_equiv {G : Type*} [Group G] (φ : G ≃* G) {K : Subgroup G}
-    (hK : IsCoatom K) : IsCoatom (K.map φ.toMonoidHom) := by
-  rw [Subgroup.map_equiv_eq_comap_symm', MulEquiv.toMonoidHom_eq_coe, Subgroup.isCoatom_comap]
-  exact hK
-
-theorem map_map_equiv {G : Type*} [Group G] (H : Subgroup G) (φ ψ : G ≃* G) :
-    (H.map φ.toMonoidHom).map ψ.toMonoidHom = H.map (φ.trans ψ).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 section Main
 
 theorem G2_eq_map :
     G2 = M1.map ((MulAut.conj (pvEval u2Word)).trans alphaP.symm).toMonoidHom := by
   rw [G2, Subgroup.comap_equiv_eq_map_symm, lineTwo, lineStab_smul, ← M1]
-  exact map_map_equiv M1 (MulAut.conj (pvEval u2Word)) alphaP.symm
+  exact map_map_mulEquiv M1 (MulAut.conj (pvEval u2Word)) alphaP.symm
 
 theorem exists_eq_map_Q0 (hK : OnanNQOvergroups) {E W J : Subgroup Pv} (hEF : E ≤ on7F 0)
     (hE : Nat.card E = 49) (hcore : GLBCore 7 1 E ≤ W) (hW : W ≠ ⊤) (hJW : J ≤ W)
@@ -267,7 +254,7 @@ theorem exists_eq_map_Q0 (hK : OnanNQOvergroups) {E W J : Subgroup Pv} (hEF : E 
     have h1 := (le_GLBCore_planeY hi).trans (GLBCore_mono' hsub')
     rw [GLBCore_map_equiv] at h1
     have h2 := Subgroup.map_mono (f := alphaP.symm.toMonoidHom) h1
-    rw [map_map_equiv, map_map_equiv, MulEquiv.self_trans_symm] at h2
+    rw [map_map_mulEquiv, map_map_mulEquiv, MulEquiv.self_trans_symm] at h2
     rw [show (GLBCore 7 1 E).map (MulEquiv.refl Pv).toMonoidHom = GLBCore 7 1 E from
       Subgroup.map_id _] at h2
     exact hmax _ (h2.trans hcore)
@@ -296,18 +283,6 @@ theorem exists_eq_map_Q0 (hK : OnanNQOvergroups) {E W J : Subgroup Pv} (hEF : E 
 end Main
 
 section PvFacts
-
-theorem isSimpleGroup_Pv : IsSimpleGroup Pv :=
-  @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.ON.isSimpleGroup_ON onEquivPv.symm
-
-theorem exists_noncomm_Pv : ∃ a b : Pv, a * b ≠ b * a := by
-  refine Classical.byContradiction fun h => ?_
-  have h' : ∀ a b : Pv, a * b = b * a := fun a b =>
-    Classical.byContradiction fun hab => h ⟨a, b, hab⟩
-  have : IsMulCommutative Pv := ⟨⟨h'⟩⟩
-  have hp := Group.is_simple_iff_prime_card.1 isSimpleGroup_Pv
-  rw [CFSG.ONSchreier.card_Pv] at hp
-  rcases hp.eq_one_or_self_of_dvd 2 (by norm_num) with h2 | h2 <;> omega
 
 end PvFacts
 
@@ -461,7 +436,7 @@ theorem card_zmod_seven_q7 : Nat.card (ZMod 7) = q7.card := by
 section Final
 
 theorem threeFourTwoAt_Pv (hK : OnanNQOvergroups) : TenThirteen.ThreeFourTwoAt 7 Pv := by
-  refine TenThirteen.threeFourTwoAt_of_planeCore isSimpleGroup_Pv exists_noncomm_Pv
+  refine TenThirteen.threeFourTwoAt_of_planeCore isSimpleGroup_Pv Sporadic.ONOddCore.pv_not_comm
     CFSG.ONSchreier.onP_outer_solvable mem_inner_of_pow_seven card_elemAbelian_le_Pv
     exists_plane_Pv glbCore_Pv ?_
   intro E W J hE hEc hcore hW hJW hJ1 hJp hJs _
@@ -488,7 +463,7 @@ theorem threeFourTwoAt_Pv (hK : OnanNQOvergroups) : TenThirteen.ThreeFourTwoAt 7
     intro h
     apply hW
     have h2 := congrArg (Subgroup.map ψ.symm.toMonoidHom) h
-    rw [map_map_equiv, MulEquiv.self_trans_symm,
+    rw [map_map_mulEquiv, MulEquiv.self_trans_symm,
       Subgroup.map_top_of_surjective _ ψ.symm.surjective] at h2
     rwa [show W.map (MulEquiv.refl Pv).toMonoidHom = W from Subgroup.map_id _] at h2
   have hJ1' : J.map ψ.toMonoidHom ≠ ⊥ := by

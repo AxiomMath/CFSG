@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S4SevenC
 public import CFSG.LargeExtraspecial.S6OneB
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,7 +50,7 @@ theorem Rbar_le_sup_of_le_closure (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O}
     rw [← resV_eq_one_iff haQ, map_mul, map_inv, hsr, inv_mul_cancel]
   have e : r = (s : S.O) * ((s⁻¹ * ⟨r, hr⟩ : Rbar S g t) : S.O) := by simp
   rw [e]
-  exact mul_mem (mem_sup_left hsK) (mem_sup_right hN)
+  exact mul_mem (Subgroup.mem_sup_left hsK) (Subgroup.mem_sup_right hN)
 
 section Gen
 
@@ -61,7 +63,7 @@ include H C ht ht1 hVQ hk hk' hkk'
 theorem beta_bV_bV :
     beta H C ht ht1 hVQ (bV (mem_Lbar_mul_of_mem_Rbar H ht hk))
       (bV (mem_Lbar_mul_of_mem_Rbar H ht hk')) = 1 := by
-  rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ (bV (mem_Lbar_mul_of_mem_Rbar H ht hk))
+  rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ (bV (mem_Lbar_mul_of_mem_Rbar H ht hk))
     (bV (mem_Lbar_mul_of_mem_Rbar H ht hk'))) with h0 | h1
   · exfalso
     rw [beta_bV_eq_zero_iff H C ht ht1 hVQ hk, coe_bV] at h0
@@ -107,7 +109,7 @@ theorem Rbar_le_sup_of_spCase (hSp : SpCase H C ht ht1 hVQ) :
     set e := resV H.conj_mem t ⟨S.ρ j, hj⟩ with he
     have heR : e ∈ RmodN S g t := by rw [← range_resV H.conj_mem t]; exact ⟨_, rfl⟩
     have hea := resV_aV H.conj_mem ht hj htj
-    have heI : e ∈ LinearMap.BilinForm.isometryGroup β := hSp.eq_sp ▸ heR
+    have heI : e ∈ LinearMap.isometryGroup β := hSp.eq_sp ▸ heR
     rw [LhmodN_eq_map_conj H ht htj heR hea, hSp.LmodN_eq]
     apply le_antisymm
     · rintro _ ⟨w, hw, rfl⟩
@@ -149,7 +151,7 @@ theorem conj_mem_sup_of_mem (H : Hyp4 S g) {t : S.O} {X Y : Subgroup S.O}
     x * y * x⁻¹ ∈ (X ⊓ Nbar S g t) ⊔ (Y ⊓ Nbar S g t) := by
   have h1 := comm_mem_Lbar_inf_Nbar H hX hx hy.2
   rw [show x * y * x⁻¹ = (x * y * x⁻¹ * y⁻¹) * y by group]
-  exact mul_mem (mem_sup_left h1) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right hy)
 
 theorem conj_mem_of_mem_Nbar (H : Hyp4 S g) {t : S.O} {X : Subgroup S.O}
     (hX : X ∈ Dset S g t) {x y : S.O} (hx : x ∈ Nbar S g t) (hy : y ∈ X ⊓ Nbar S g t) :
@@ -182,24 +184,24 @@ theorem timmesfeld_6_5_N :
     have key : ∀ x : S.O, (∀ y ∈ A, x * y * x⁻¹ ∈ P) → (∀ y ∈ B, x * y * x⁻¹ ∈ P) →
         x ∈ normalizer (P : Set S.O) := by
       intro x hxA hxB
-      refine mem_normalizer_of_conj_le fun p hp => ?_
+      refine mem_normalizer_of_forall fun p hp => ?_
       have hle : P ≤ P.comap (MulAut.conj x).toMonoidHom :=
         sup_le (fun y hy => hxA y hy) (fun y hy => hxB y hy)
       exact hle hp
     refine sup_le (sup_le (fun x hx => key x (fun y hy => ?_) (fun y hy => ?_))
       (fun x hx => key x (fun y hy => ?_) (fun y hy => ?_)))
       (fun x hx => key x (fun y hy => ?_) (fun y hy => ?_))
-    · refine mem_sup_left ?_
+    · refine Subgroup.mem_sup_left ?_
       rw [show x * y * x⁻¹ = (x * y * x⁻¹ * y⁻¹) * y by group]
       exact mul_mem (comm_mem_Lbar_inf_Nbar H hDa hx hy.2) hy
     · exact conj_mem_sup_of_mem H hDa hx hy
     · rw [hP, sup_comm]
       exact conj_mem_sup_of_mem H hDb hx hy
-    · refine mem_sup_right ?_
+    · refine Subgroup.mem_sup_right ?_
       rw [show x * y * x⁻¹ = (x * y * x⁻¹ * y⁻¹) * y by group]
       exact mul_mem (comm_mem_Lbar_inf_Nbar H hDb hx hy.2) hy
-    · exact mem_sup_left (conj_mem_of_mem_Nbar H hDa hx hy)
-    · exact mem_sup_right (conj_mem_of_mem_Nbar H hDb hx hy)
+    · exact Subgroup.mem_sup_left (conj_mem_of_mem_Nbar H hDa hx hy)
+    · exact Subgroup.mem_sup_right (conj_mem_of_mem_Nbar H hDb hx hy)
   have hN0P : N0bar S g t ≤ P := by
     refine iSup₂_le fun j hj => ?_
     have hjk : S.ρ (j * k⁻¹) ∈ Rbar S g t := by
@@ -225,7 +227,7 @@ theorem timmesfeld_6_5_N :
     rw [e]
     have hjP := hnorm (hgen hjk)
     rintro _ ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hjP y).mp (mem_sup_left hy)
+    exact (mem_normalizer_iff.mp hjP y).mp (Subgroup.mem_sup_left hy)
   have hNP : Nbar S g t = P := le_antisymm (hN0 ▸ hN0P) hPN
   refine ⟨hNP, le_antisymm ?_ (sup_le (Lbar_mul_le_Rbar htk) (Lbar_mul_le_Rbar htk'))⟩
   refine hgen.trans (sup_le le_rfl ?_)
@@ -248,8 +250,8 @@ theorem timmesfeld_6_5_inf (C : Cons311 S g) (ht1 : t ≠ 1) (hVQ : ¬ V S g t �
   rw [SetLike.mem_coe, hR] at hy
   have hle : S.Lbar ((k : G) * g) ⊔ S.Lbar ((k' : G) * g) ≤ centralizer ({x} : Set S.O) := by
     refine sup_le (fun z hz => ?_) (fun z hz => ?_)
-    · exact mem_centralizer_singleton_iff.mpr (Lbar_comm S (H.mul k).conj_mem hz hx.1)
-    · exact mem_centralizer_singleton_iff.mpr (Lbar_comm S (H.mul k').conj_mem hz hx.2)
+    · exact mem_centralizer_singleton_iff.mpr (Setting.Lbar_comm S (H.mul k).conj_mem hz hx.1)
+    · exact mem_centralizer_singleton_iff.mpr (Setting.Lbar_comm S (H.mul k').conj_mem hz hx.2)
   exact mem_centralizer_singleton_iff.mp (hle hy)
 
 end Group

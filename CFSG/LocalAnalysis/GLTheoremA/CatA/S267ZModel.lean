@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Facts
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 import CFSG.GroupTheory.PLayer.CenterQuotientAction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -79,52 +83,6 @@ section Helpers
 
 variable {Ω : Type} [Group Ω]
 
-private theorem mem_ker_conjNormal {S : Subgroup Ω} [S.Normal] {x : Ω} :
-    x ∈ (MulAut.conjNormal : Ω →* MulAut ↥S).ker ↔ x ∈ Subgroup.centralizer (S : Set Ω) := by
-  rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h s hs
-    have h1 := congrArg Subtype.val (DFunLike.congr_fun h ⟨s, hs⟩)
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    calc s * x = x * s * x⁻¹ * x := by rw [h1]
-      _ = x * s := by group
-  · intro h
-    ext ⟨s, hs⟩
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    rw [← h s hs]
-    group
-
-private theorem conjNormal_coe {S : Subgroup Ω} [S.Normal] (s : ↥S) :
-    MulAut.conjNormal (s : Ω) = MulAut.conj s := by
-  ext x
-  simp [MulAut.conjNormal_apply, MulAut.conj_apply]
-
-private theorem card_eq_card_map_mul {G H : Type*} [Group G] [Group H] (f : G →* H) (A : Subgroup G) :
-    Nat.card A = Nat.card (A.map f) * Nat.card ↥(A ⊓ f.ker) := by
-  have h1 := Subgroup.card_ker_mul_card_range (f.comp A.subtype)
-  have hr : (f.comp A.subtype).range = A.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hk : (f.comp A.subtype).ker = f.ker.subgroupOf A := by
-    ext x
-    simp [Subgroup.mem_subgroupOf]
-  have hk2 : Nat.card (f.ker.subgroupOf A) = Nat.card ↥(A ⊓ f.ker) := by
-    rw [← Subgroup.card_map_of_injective (f := A.subtype) A.subtype_injective,
-      Subgroup.subgroupOf_map_subtype, inf_comm]
-  rw [hr, hk, hk2] at h1
-  rw [← h1, mul_comm]
-
-private theorem map_subtype_centralizer (S : Subgroup Ω) (x : ↥S) :
-    (Subgroup.centralizer ({x} : Set ↥S)).map S.subtype =
-      S ⊓ Subgroup.centralizer ({(x : Ω)} : Set Ω) := by
-  ext g
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, congrArg Subtype.val hy⟩
-  · rintro ⟨hgS, hg⟩
-    exact ⟨⟨g, hgS⟩, Subtype.ext hg, rfl⟩
-
 private theorem map_subtype_inf_fixSubgroup (S : Subgroup Ω) [S.Normal] (X : Subgroup ↥S) (a : Ω) :
     (X ⊓ fixSubgroup (MulAut.conjNormal a)).map S.subtype =
       X.map S.subtype ⊓ Subgroup.centralizer ({a} : Set Ω) := by
@@ -150,68 +108,6 @@ private theorem map_subtype_fixSubgroup (S : Subgroup Ω) [S.Normal] (a : Ω) :
   have h := map_subtype_inf_fixSubgroup S ⊤ a
   rwa [top_inf_eq, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
 
-private theorem mem_normalizer_map_subtype {S : Subgroup Ω} [S.Normal] {X : Subgroup ↥S} {a : Ω}
-    (h : X.map (MulAut.conjNormal a : MulAut ↥S).toMonoidHom = X) :
-    a ∈ Subgroup.normalizer ((X.map S.subtype : Subgroup Ω) : Set Ω) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : (MulAut.conjNormal a : MulAut ↥S) x ∈ X := by
-      rw [← h]
-      exact ⟨x, hx, rfl⟩
-    refine ⟨_, hx', ?_⟩
-    simp [MulAut.conjNormal_apply]
-  · rintro ⟨y, hy, hyg⟩
-    have hgS : g ∈ S := by
-      have hy' : a⁻¹ * (y : Ω) * a ∈ S := by
-        have := (inferInstance : S.Normal).conj_mem (y : Ω) y.2 a⁻¹
-        simpa using this
-      rw [Subgroup.coe_subtype] at hyg
-      rw [hyg] at hy'
-      simpa [mul_assoc] using hy'
-    have hy2 : y ∈ X.map (MulAut.conjNormal a : MulAut ↥S).toMonoidHom := by rw [h]; exact hy
-    obtain ⟨x, hx, hxy⟩ := hy2
-    have hxg : x = ⟨g, hgS⟩ := by
-      apply (MulAut.conjNormal a : MulAut ↥S).injective
-      apply Subtype.ext
-      have : ((MulAut.conjNormal a : MulAut ↥S) x : Ω) = (y : Ω) := congrArg Subtype.val hxy
-      rw [this, MulAut.conjNormal_apply]
-      simpa using hyg
-    exact ⟨x, hx, by rw [hxg]; rfl⟩
-
-private theorem map_centralizer_singleton {M M' : Type} [Group M] [Group M'] (e : M ≃* M') (r : M) :
-    (Subgroup.centralizer ({r} : Set M)).map (e : M →* M') =
-      Subgroup.centralizer ({e r} : Set M') := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, _root_.MonoidHom.coe_ofClass]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact hx.map (e : M →* M')
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-
-private theorem fixSubgroup_congr' {M M' : Type} [Group M] [Group M'] (e : M ≃* M') (α : MulAut M) :
-    fixSubgroup (MulAut.congr e α) = (fixSubgroup α).map (e : M →* M') := by
-  ext y
-  simp only [Subgroup.mem_map, mem_fixSubgroup, MulAut.congr_apply, MonoidHom.coe_ofClass]
-  constructor
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    apply e.injective
-    rw [MulEquiv.apply_symm_apply]
-    exact hy
-  · rintro ⟨x, hx, rfl⟩
-    simp [hx]
-
-private theorem congr_conj {M M' : Type} [Group M] [Group M'] (e : M ≃* M') (m : M) :
-    MulAut.congr e (MulAut.conj m) = MulAut.conj (e m) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 private theorem map_glaPLayer_eq {M : Type} [Group M] [Finite M] {p : ℕ} (hp : p.Prime) (γ : MulAut M)
     {X : Subgroup M} (h : X.map γ.toMonoidHom = X) :
     (GLAPLayer p X).map γ.toMonoidHom = GLAPLayer p X := by
@@ -219,49 +115,9 @@ private theorem map_glaPLayer_eq {M : Type} [Group M] [Finite M] {p : ℕ} (hp :
 
 private theorem map_centralizer_eq_of_fix {M : Type} [Group M] (γ : MulAut M) {r : M} (h : γ r = r) :
     (Subgroup.centralizer ({r} : Set M)).map γ.toMonoidHom = Subgroup.centralizer ({r} : Set M) := by
-  have := map_centralizer_singleton γ r
+  have := t1428_map_centralizer γ r
   rw [h] at this
   exact this
-
-private theorem map_conj_eq_of_mem_normalizer {M : Type} [Group M] {T : Subgroup M} {s : M}
-    (hs : s ∈ Subgroup.normalizer (T : Set M)) : T.map (MulAut.conj s).toMonoidHom = T := by
-  ext y
-  rw [Subgroup.mem_normalizer_iff] at hs
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (hs x).1 hx
-  · intro hy
-    refine ⟨s⁻¹ * y * s, (hs _).2 (by simpa [mul_assoc] using hy), ?_⟩
-    group
-
-private theorem exists_of_mem_zpowers_sup {G : Type*} [Group G] {a : G} {R : Subgroup G}
-    (hR : ∀ s ∈ R, a * s = s * a) {b : G} (hb : b ∈ Subgroup.zpowers a ⊔ R) :
-    ∃ k : ℤ, ∃ s ∈ R, b = a ^ k * s := by
-  let H : Subgroup G :=
-    { carrier := {x | ∃ k : ℤ, ∃ s ∈ R, x = a ^ k * s}
-      mul_mem' := by
-        rintro x y ⟨k, s, hs, rfl⟩ ⟨l, t, ht, rfl⟩
-        have hc : Commute (a ^ l) s := (Commute.zpow_left (hR s hs) l)
-        refine ⟨k + l, s * t, R.mul_mem hs ht, ?_⟩
-        rw [zpow_add]
-        calc a ^ k * s * (a ^ l * t) = a ^ k * (s * a ^ l) * t := by group
-          _ = a ^ k * (a ^ l * s) * t := by rw [hc.eq]
-          _ = a ^ k * a ^ l * (s * t) := by group
-      one_mem' := ⟨0, 1, R.one_mem, by simp⟩
-      inv_mem' := by
-        rintro x ⟨k, s, hs, rfl⟩
-        have hc : Commute (a ^ (-k)) s⁻¹ := (Commute.zpow_left (hR s hs) (-k)).inv_right
-        refine ⟨-k, s⁻¹, R.inv_mem hs, ?_⟩
-        rw [mul_inv_rev, ← zpow_neg]
-        exact hc.eq.symm }
-  have hle : Subgroup.zpowers a ⊔ R ≤ H := by
-    refine sup_le ?_ ?_
-    · rw [Subgroup.zpowers_le]
-      exact ⟨1, 1, R.one_mem, by simp⟩
-    · intro s hs
-      exact ⟨0, s, hs, by simp⟩
-  exact hle hb
 
 private theorem centMod_pointwise {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} {S : Subgroup Ω} [S.Normal]
     {J : Subgroup ↥S} {b : Ω} (h : CentMod p (J.map S.subtype) b) :
@@ -337,7 +193,7 @@ private theorem card_inf_centralizer {p : ℕ} (hp : p.Prime) [Finite Ω] {S A :
     congr 1
     ext x
     exact mem_ker_conjNormal
-  have hcard := card_eq_card_map_mul (MulAut.conjNormal : Ω →* MulAut ↥S) A
+  have hcard := UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (MulAut.conjNormal : Ω →* MulAut ↥S) A
   rw [hker, hA4] at hcard
   have hE := hb _ (hA.map (MulAut.conjNormal : Ω →* MulAut ↥S))
   have hp1 := hp.one_lt
@@ -371,22 +227,13 @@ private theorem map_fixSubgroup_of_commute {M : Type} [Group M] {γ β : MulAut 
     simp only [MulAut.mul_apply] at this
     rw [← this, hy]
 
-private theorem isMulCommutative_map {G H : Type*} [Group G] [Group H] (f : G →* H) {K : Subgroup G}
-    (hK : IsMulCommutative K) : IsMulCommutative (K.map f) := by
-  refine ⟨⟨fun a b => ?_⟩⟩
-  obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-  obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-  apply Subtype.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb, ← map_mul, ← map_mul]
-  exact congrArg f (congrArg Subtype.val (hK.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-
 theorem z1AutData_congr {p : ℕ} (hp : p.Prime) {M M' : Type} [Group M] [Group M'] [Finite M] [Finite M']
     (e : M ≃* M') {α : MulAut M} (h : Z1AutData p M α) : Z1AutData p M' (MulAut.congr e α) := by
   obtain ⟨R, hRel, hRcard, hRfix, r, hrR, hr1, hcomp, hcm, hlay, ⟨T, hT1, hT2, hTα, hRT⟩, u, hu1, hu2,
     hur, huJ⟩ := h
   have hfi : Function.Injective (e : M →* M') := e.injective
   set X := Subgroup.centralizer ({r} : Set M) with hX
-  have hX' : X.map (e : M →* M') = Subgroup.centralizer ({e r} : Set M') := map_centralizer_singleton e r
+  have hX' : X.map (e : M →* M') = Subgroup.centralizer ({e r} : Set M') := t1428_map_centralizer e r
   have hJ' : GLAPLayer p (Subgroup.centralizer ({e r} : Set M')) = (GLAPLayer p X).map (e : M →* M') := by
     rw [← hX', CFSG.glaPLayer_map_eq_of_injective hp (e : M →* M') hfi]
   refine ⟨R.map (e : M →* M'), hRel.map _, by rw [Subgroup.card_map_of_injective hfi]; exact hRcard, ?_,
@@ -414,7 +261,7 @@ theorem z1AutData_congr {p : ℕ} (hp : p.Prime) {M M' : Type} [Group M] [Group 
     refine ⟨by rw [← map_zpow, hk1, map_one], ?_⟩
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk2
     exact ⟨m, by simp⟩
-  · rw [hJ', fixSubgroup_congr' e α, ← Subgroup.map_inf_eq _ _ _ hfi,
+  · rw [hJ', HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr e α, ← Subgroup.map_inf_eq _ _ _ hfi,
       ← CFSG.glaPLayer_map_eq_of_injective hp (e : M →* M') hfi]
     intro h1
     exact hlay ((Subgroup.map_eq_bot_iff_of_injective _ hfi).1 h1)
@@ -459,7 +306,7 @@ theorem z1Model_congr {p : ℕ} (hp : p.Prime) {M M' : Type} [Group M] [Group M'
     · rintro ⟨m', hm'⟩
       apply hαn
       refine ⟨e.symm m', ?_⟩
-      rw [← congr_conj, hm']
+      rw [← congr_conj', hm']
       rfl
     · have := z1AutData_congr hp e hαd
       rwa [h2] at this
@@ -469,7 +316,7 @@ theorem z3Data_congr {p : ℕ} (hp : p.Prime) {M M' : Type} [Group M] [Group M']
     Z3Data p M' (E.map (MulAut.congr e).toMonoidHom) := by
   obtain ⟨β, hβE, hβ1, hcomp, hcm, ⟨α, hαE, hαβ, hlay⟩, ⟨T, hT1, hT2, hTE⟩, u, hu1, hu2, huβ, huJ⟩ := h
   have hfi : Function.Injective (e : M →* M') := e.injective
-  have hF : fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : M →* M') := fixSubgroup_congr' e β
+  have hF : fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : M →* M') := HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr e β
   have hJ : GLAPLayer p (fixSubgroup (MulAut.congr e β)) =
       (GLAPLayer p (fixSubgroup β)).map (e : M →* M') := by
     rw [hF, CFSG.glaPLayer_map_eq_of_injective hp (e : M →* M') hfi]
@@ -503,7 +350,7 @@ theorem z3Data_congr {p : ℕ} (hp : p.Prime) {M M' : Type} [Group M] [Group M']
     refine ⟨m, (MulAut.congr e).injective ?_⟩
     rw [map_zpow]
     exact hm
-  · rw [hJ, fixSubgroup_congr' e α, ← Subgroup.map_inf_eq _ _ _ hfi,
+  · rw [hJ, HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr e α, ← Subgroup.map_inf_eq _ _ _ hfi,
       ← CFSG.glaPLayer_map_eq_of_injective hp (e : M →* M') hfi]
     intro h1
     exact hlay ((Subgroup.map_eq_bot_iff_of_injective _ hfi).1 h1)
@@ -530,7 +377,7 @@ theorem z3Model_congr {p : ℕ} (hp : p.Prime) {M M' : Type} [Group M] [Group M'
     rwa [Subgroup.card_map_of_injective φ.injective] at this
   · have hc' : Nat.card (E'.map φ.toMonoidHom) = p ^ 3 := by
       rw [Subgroup.card_map_of_injective φ.injective]; exact hc
-    have hAM : IsMulCommutative (AM'.map (e.symm : M' →* M)) := isMulCommutative_map _ hAM'
+    have hAM : IsMulCommutative (AM'.map (e.symm : M' →* M)) := isMulCommutative_map_of_hom _ hAM'
     have hZ : Subgroup.center M ≤ AM'.map (e.symm : M' →* M) := by
       intro z hz
       refine ⟨e z, hZ' ?_, by simp⟩
@@ -595,7 +442,7 @@ theorem z1_of_model {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Finite Ω] 
   set X : Subgroup ↥S := Subgroup.centralizer ({r} : Set ↥S) with hXdef
   set J : Subgroup ↥S := GLAPLayer p X with hJdef
   have hXΩ : S ⊓ Subgroup.centralizer ({(r : Ω)} : Set Ω) = X.map S.subtype :=
-    (map_subtype_centralizer S r).symm
+    (fi24OutR_map_centralizer S r).symm
   have hJΩ : GLAPLayer p (S ⊓ Subgroup.centralizer ({(r : Ω)} : Set Ω)) = J.map S.subtype := by
     rw [hXΩ, ← CFSG.glaPLayer_map_eq_of_injective hp S.subtype hsi]
   have hJα : J.map (MulAut.conjNormal a : MulAut ↥S).toMonoidHom = J :=
@@ -626,17 +473,17 @@ theorem z1_of_model {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Finite Ω] 
     apply hαn
     refine ⟨⟨s, hs⟩, ?_⟩
     rw [← hsc, map_mul, MonoidHom.mem_ker.1 (mem_ker_conjNormal.2 hc), mul_one]
-    exact (conjNormal_coe (S := S) ⟨s, hs⟩).symm
+    exact (conjNormal_coe (Y := S) ⟨s, hs⟩).symm
   · rw [hJΩ, hXΩ]
     exact (CFSG.LocalAnalysis.GLTheoremA.T123C.glaPComponent_map_iff hsi p X J).2 hcomp
   · rw [hJΩ]
-    refine sup_le (Subgroup.zpowers_le.2 (mem_normalizer_map_subtype hJα)) ?_
+    refine sup_le (Subgroup.zpowers_le.2 (mem_normalizer_of_map_conjNormal hJα)) ?_
     rintro _ ⟨s, hs, rfl⟩
-    apply mem_normalizer_map_subtype
+    apply mem_normalizer_of_map_conjNormal
     rw [show (MulAut.conjNormal (S.subtype s) : MulAut ↥S) = MulAut.conj s from conjNormal_coe s]
     exact hJs s hs
   · intro b hb hbc
-    obtain ⟨k, s', hs', rfl⟩ := exists_of_mem_zpowers_sup hcomm hb
+    obtain ⟨k, s', hs', rfl⟩ := gfr1_mem_sup hcomm hb
     obtain ⟨s, hs, rfl⟩ := hs'
     rw [hJΩ] at hbc
     have hpt := centMod_pointwise hbc
@@ -662,11 +509,11 @@ theorem z1_of_model {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Finite Ω] 
     exact hlay ((Subgroup.map_eq_bot_iff_of_injective _ hsi).1 h)
   · refine ⟨T.map S.subtype, Subgroup.map_subtype_le T,
       fun h => hT1 ((Subgroup.map_eq_bot_iff_of_injective _ hsi).1 h), hT2.map _, ?_⟩
-    refine sup_le (Subgroup.zpowers_le.2 (mem_normalizer_map_subtype hTα)) ?_
+    refine sup_le (Subgroup.zpowers_le.2 (mem_normalizer_of_map_conjNormal hTα)) ?_
     rintro _ ⟨s, hs, rfl⟩
-    apply mem_normalizer_map_subtype
+    apply mem_normalizer_of_map_conjNormal
     rw [show (MulAut.conjNormal (S.subtype s) : MulAut ↥S) = MulAut.conj s from conjNormal_coe s]
-    exact map_conj_eq_of_mem_normalizer (hRT hs)
+    exact map_conj_eq_self (hRT hs)
   · refine ⟨(u : Ω), u.2, fun h => hu1 (Subtype.ext h), ?_, congrArg Subtype.val hur, ?_⟩
     · rw [← Subgroup.coe_pow, hu2, Subgroup.coe_one]
     · rw [hJΩ]
@@ -824,7 +671,7 @@ theorem z3_of_model {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Finite Ω] 
     exact (CFSG.LocalAnalysis.GLTheoremA.T123C.glaPComponent_map_iff hsi p F J).2 hcomp
   · intro x hx
     rw [hJΩ]
-    exact mem_normalizer_map_subtype (hJE x hx)
+    exact mem_normalizer_of_map_conjNormal (hJE x hx)
   · intro x hx hxc
     rw [hJΩ] at hxc
     have hγ := hcm _ ⟨x, hx, rfl⟩ (centMod_pointwise hxc)
@@ -856,7 +703,7 @@ theorem z3_of_model {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Finite Ω] 
   · refine ⟨T.map S.subtype, Subgroup.map_subtype_le T,
       fun h => hT1 ((Subgroup.map_eq_bot_iff_of_injective _ hsi).1 h), hT2.map _, ?_⟩
     intro x hx
-    exact mem_normalizer_map_subtype (hTE _ ⟨x, hx, rfl⟩)
+    exact mem_normalizer_of_map_conjNormal (hTE _ ⟨x, hx, rfl⟩)
   · refine ⟨(u : Ω), u.2, fun h => hu1 (Subtype.ext h), ?_, ?_, ?_⟩
     · rw [← Subgroup.coe_pow, hu2, Subgroup.coe_one]
     · have h1 := congrArg Subtype.val huβ

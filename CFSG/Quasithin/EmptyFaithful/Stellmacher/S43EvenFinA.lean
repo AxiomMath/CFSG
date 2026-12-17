@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,20 +10,6 @@ namespace CFSG.Quasithin.F53.Stellmacher.S43.Even
 namespace EvenFin
 
 variable {G : Type} [Group G]
-
-theorem comm_mul_right_of_commute {w u c : G} (h : u * c = c * u) :
-    (w * u) * c * (w * u)⁻¹ * c⁻¹ = w * c * w⁻¹ * c⁻¹ := by
-  have e : u * c * u⁻¹ = c := by rw [h]; group
-  calc (w * u) * c * (w * u)⁻¹ * c⁻¹ = w * (u * c * u⁻¹) * w⁻¹ * c⁻¹ := by group
-    _ = w * c * w⁻¹ * c⁻¹ := by rw [e]
-
-theorem comm_mul_left_of_commute {w y₁ y₂ : G}
-    (h : y₁ * (w * y₂ * w⁻¹ * y₂⁻¹) = (w * y₂ * w⁻¹ * y₂⁻¹) * y₁) :
-    w * (y₁ * y₂) * w⁻¹ * (y₁ * y₂)⁻¹ = (w * y₁ * w⁻¹ * y₁⁻¹) * (w * y₂ * w⁻¹ * y₂⁻¹) := by
-  calc w * (y₁ * y₂) * w⁻¹ * (y₁ * y₂)⁻¹
-      = w * y₁ * w⁻¹ * y₁⁻¹ * (y₁ * (w * y₂ * w⁻¹ * y₂⁻¹)) * y₁⁻¹ := by group
-    _ = w * y₁ * w⁻¹ * y₁⁻¹ * ((w * y₂ * w⁻¹ * y₂⁻¹) * y₁) * y₁⁻¹ := by rw [h]
-    _ = (w * y₁ * w⁻¹ * y₁⁻¹) * (w * y₂ * w⁻¹ * y₂⁻¹) := by group
 
 theorem conj_comm (g w y : G) :
     g * (w * y * w⁻¹ * y⁻¹) * g⁻¹ =
@@ -53,21 +40,6 @@ theorem comm_conj_right (u x y : G) :
       x * ((x⁻¹ * u * x) * y * (x⁻¹ * u * x)⁻¹ * y⁻¹) * x⁻¹ := by
   group
 
-theorem conj_mem_centralizer {W : Subgroup G} {g n : G}
-    (hg : g ∈ Subgroup.normalizer (W : Set G)) (hn : n ∈ Subgroup.centralizer (W : Set G)) :
-    g * n * g⁻¹ ∈ Subgroup.centralizer (W : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hn ⊢
-  intro w hw
-  have hw' : g⁻¹ * w * g ∈ W := by
-    refine (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * w * g)).mpr ?_
-    have e : g * (g⁻¹ * w * g) * g⁻¹ = w := by group
-    rw [e]
-    exact hw
-  have := hn _ hw'
-  calc w * (g * n * g⁻¹) = g * ((g⁻¹ * w * g) * n) * g⁻¹ := by group
-    _ = g * (n * (g⁻¹ * w * g)) * g⁻¹ := by rw [this]
-    _ = g * n * g⁻¹ * w := by group
-
 theorem conj_mem_inf_centralizer_iff {W C : Subgroup G} {g : G}
     (hW : g ∈ Subgroup.normalizer (W : Set G)) (hC : g ∈ Subgroup.normalizer (C : Set G))
     (u : G) :
@@ -77,20 +49,11 @@ theorem conj_mem_inf_centralizer_iff {W C : Subgroup G} {g : G}
   · rintro ⟨hW', hC'⟩
     refine ⟨(Subgroup.mem_normalizer_iff.mp hW u).mpr hW', ?_⟩
     have hg' : g⁻¹ ∈ Subgroup.normalizer (C : Set G) := inv_mem hC
-    have := conj_mem_centralizer hg' hC'
+    have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hg' hC'
     have e : g⁻¹ * (g * u * g⁻¹) * g⁻¹⁻¹ = u := by group
     rwa [e] at this
   · rintro ⟨hW', hC'⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hW u).mp hW', conj_mem_centralizer hC hC'⟩
-
-theorem mem_normalizer_of_conj_le [Finite G] {U : Subgroup G} {x : G}
-    (h : ∀ u ∈ U, x * u * x⁻¹ ∈ U) : x ∈ Subgroup.normalizer (U : Set G) := by
-  have hle : Subgroup.map (MulAut.conj x : G →* G) U ≤ U := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact h u hu
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective])
+    exact ⟨(Subgroup.mem_normalizer_iff.mp hW u).mp hW', EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hC hC'⟩
 
 theorem exists_fixed_of_le_normalizer [Finite G] {P I : Subgroup G} (hP : IsPGroup 2 P)
     (hI : IsPGroup 2 I) (hn : P ≤ Subgroup.normalizer (I : Set G)) (hne : I ≠ ⊥) :

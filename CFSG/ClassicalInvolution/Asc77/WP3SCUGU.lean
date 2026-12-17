@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.StrongPowDiagUnitary
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -69,7 +70,7 @@ theorem strongConclusion_su_gf {e : ℕ} (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ e) (hn 
     {F : Subgroup X} (hcard : Nat.card F = 4) (hF2 : ∀ f' ∈ F, f' * f' = 1)
     (htoral : ToralDiagGU 2 ψ F) : StrongConclusion ψ.range F :=
   strongConclusion_gu
-    (CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq h5) hp2 h5 hn ψ
+    (card_K h5) hp2 h5 hn ψ
     hker hnorm hcard hF2 htoral
 
 end CFSG.ClassicalInvolution.Asc77

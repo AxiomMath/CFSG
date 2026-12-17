@@ -28,7 +28,7 @@ theorem szN6_RL_sylow_of_quotient (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hLI : L ∈ cComp I := S153D.mem_cComp_of_mem_cComp_thompsonJ ctx.conc.1
   have hLle : L ≤ I := le_of_mem_cComp hLI
   have hS₀ : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-    S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hLI) hF.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLI) hF.sylow
   have hYN : Yp ≤ Subgroup.normalizer (L : Set G) := S153D.Yp_le_normalizer h37 h38 hh hI hLI
   have hYI : Yp ≤ I := le_sup_left.trans hI.1.1
   have hYM : Yp ≤ M := by

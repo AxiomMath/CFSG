@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergBXGMSNormalRootDichotomy
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,27 +39,11 @@ theorem ncard_mul_eq_ncard_mul {A B : Type*} [Finite A] [Finite B] (S : Set A) (
     ext a
     simp [Finset.mem_bipartiteBelow]
 
-theorem sq_sub_one_eq (s : ℕ) : s ^ 2 - 1 = (s + 1) * (s - 1) := by
-  rcases s with _ | s
-  · rfl
-  · have h : (s + 1) ^ 2 = (s + 1 + 1) * s + 1 := by ring
-    rw [h, Nat.add_sub_cancel, Nat.add_sub_cancel]
-
 theorem sq_sub_self_eq (s : ℕ) : s ^ 2 - s = (s - 1) * s := by
   rcases s with _ | s
   · rfl
   · have h : (s + 1) ^ 2 = s * (s + 1) + (s + 1) := by ring
     rw [h, Nat.add_sub_cancel, Nat.add_sub_cancel]
-
-theorem perm_apply_inv {Ω : Type*} (f : Equiv.Perm Ω) (x : Ω) : f (f⁻¹ x) = x :=
-  f.apply_symm_apply x
-
-theorem perm_inv_apply {Ω : Type*} (f : Equiv.Perm Ω) (x : Ω) : f⁻¹ (f x) = x :=
-  f.symm_apply_apply x
-
-theorem orderOf_conj_eq {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  simpa [MulAut.conj_apply] using
-    orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
 
 end Counting
 
@@ -68,14 +56,14 @@ theorem fixedPoints_conj (g τ : Equiv.Perm Ω) :
   ext x
   constructor
   · intro hx
-    refine ⟨g⁻¹ x, ?_, perm_apply_inv g x⟩
+    refine ⟨g⁻¹ x, ?_, perm_apply_inv_self g x⟩
     have h1 : g (τ (g⁻¹ x)) = x := hx
     have h2 := congrArg (⇑g⁻¹) h1
-    rwa [perm_inv_apply] at h2
+    rwa [pinv_apply_self] at h2
   · rintro ⟨y, hy, rfl⟩
     have hy' : τ y = y := hy
     show g (τ (g⁻¹ (g y))) = g y
-    rw [perm_inv_apply, hy']
+    rw [pinv_apply_self, hy']
 
 theorem image_mem_permTranslates {F : Set Ω} {g : Equiv.Perm Ω} (hg : g ∈ N) {ℓ : Set Ω}
     (hℓ : ℓ ∈ permTranslates N F) : ⇑g '' ℓ ∈ permTranslates N F := by
@@ -92,25 +80,21 @@ theorem apply_apply_of_orderOf_eq_two {v : Equiv.Perm Ω} (hv2 : orderOf v = 2) 
     v (v x) = x := by
   rw [← Equiv.Perm.mul_apply, ← pow_two, ← hv2, pow_orderOf_eq_one, Equiv.Perm.one_apply]
 
-theorem mul_self_of_orderOf_eq_two {G : Type*} [Group G] {v : G} (hv2 : orderOf v = 2) :
-    v * v = 1 := by
-  rw [← pow_two, ← hv2, pow_orderOf_eq_one]
-
 theorem conj_mem_nonregInvolutions {v h : Equiv.Perm Ω} (hv : v ∈ nonregInvolutions N)
     (hh : h ∈ N) : h * v * h⁻¹ ∈ nonregInvolutions N := by
   obtain ⟨hvN, hv2, x, hx⟩ := hv
-  refine ⟨mul_mem (mul_mem hh hvN) (inv_mem hh), by rw [orderOf_conj_eq, hv2], h x, ?_⟩
+  refine ⟨mul_mem (mul_mem hh hvN) (inv_mem hh), by rw [Monster.GMS.orderOf_conj_aux, hv2], h x, ?_⟩
   show h (v (h⁻¹ (h x))) = h x
-  rw [perm_inv_apply, hx]
+  rw [pinv_apply_self, hx]
 
 theorem conj_mem_regInvolutions {v h : Equiv.Perm Ω} (hv : v ∈ regInvolutions N) (hh : h ∈ N) :
     h * v * h⁻¹ ∈ regInvolutions N := by
   obtain ⟨hvN, hv2, hfree⟩ := hv
-  refine ⟨mul_mem (mul_mem hh hvN) (inv_mem hh), by rw [orderOf_conj_eq, hv2], fun x hx => ?_⟩
+  refine ⟨mul_mem (mul_mem hh hvN) (inv_mem hh), by rw [Monster.GMS.orderOf_conj_aux, hv2], fun x hx => ?_⟩
   apply hfree (h⁻¹ x)
   have h1 : h (v (h⁻¹ x)) = x := hx
   have h2 := congrArg (⇑h⁻¹) h1
-  rwa [perm_inv_apply] at h2
+  rwa [pinv_apply_self] at h2
 
 theorem inv_apply_eq_of_apply_eq {h : Equiv.Perm Ω} {x : Ω} (hx : h x = x) : h⁻¹ x = x := by
   rw [Equiv.Perm.inv_eq_iff_eq, hx]
@@ -137,7 +121,7 @@ theorem exists_mul_of_singer (hne : α ≠ β)
   · show t⁻¹ (h α) = α
     rw [hhα, inv_apply_eq_of_apply_eq (hTα t ht)]
   · show t⁻¹ (h β) = β
-    rw [← htβ, perm_inv_apply]
+    rw [← htβ, pinv_apply_self]
 
 structure InvolutionGeometry (N : Subgroup (Equiv.Perm Ω)) (τ : Equiv.Perm Ω) (α β : Ω)
     (s : ℕ) : Prop where
@@ -161,7 +145,7 @@ theorem conj_mem (hG : InvolutionGeometry N τ α β s) {g : Equiv.Perm Ω} (hg 
 
 theorem orderOf_conj (hG : InvolutionGeometry N τ α β s) (g : Equiv.Perm Ω) :
     orderOf (g * τ * g⁻¹) = 2 := by
-  rw [orderOf_conj_eq, hG.orderOf_eq]
+  rw [Monster.GMS.orderOf_conj_aux, hG.orderOf_eq]
 
 theorem tau_sq (hG : InvolutionGeometry N τ α β s) : τ * τ = 1 := by
   rw [← pow_two, ← hG.orderOf_eq, pow_orderOf_eq_one]
@@ -185,10 +169,10 @@ theorem eq_conj_of_fix (hG : InvolutionGeometry N τ α β s) {v g : Equiv.Perm 
   have h1 : g⁻¹ * v * g = τ := by
     apply hG.unique _ (mul_mem (mul_mem (inv_mem hg) hv) hg)
     · show g⁻¹ (v (g α)) = α
-      rw [hgx, hvx, ← hgx, perm_inv_apply]
+      rw [hgx, hvx, ← hgx, pinv_apply_self]
     · show g⁻¹ (v (g β)) = β
-      rw [hgy, hvy, ← hgy, perm_inv_apply]
-    · have := orderOf_conj_eq g⁻¹ v
+      rw [hgy, hvy, ← hgy, pinv_apply_self]
+    · have := Monster.GMS.orderOf_conj_aux g⁻¹ v
       rwa [inv_inv, hv2] at this
   rw [← h1]
   group
@@ -239,7 +223,7 @@ theorem ncard_lines_through [Finite Ω] (hG : InvolutionGeometry N τ α β s) (
   · have hS : {y : Ω | y ≠ x}.ncard = s ^ 2 - 1 := by
       rw [show {y : Ω | y ≠ x} = Set.univ \ {x} by ext; simp,
         Set.ncard_sdiff_singleton_of_mem (Set.mem_univ x), Set.ncard_univ, hG.card]
-    rw [hS, mul_one, sq_sub_one_eq] at h
+    rw [hS, mul_one, lv_sq_sub_one] at h
     have := hG.two_le
     exact (Nat.eq_of_mul_eq_mul_right (by omega) h).symm
   · intro y hy
@@ -399,7 +383,7 @@ theorem nonreg_iff [Finite Ω] (hG : InvolutionGeometry N τ α β s) {v : Equiv
   · rintro ⟨g, hg, rfl⟩
     refine ⟨hG.conj_mem hg, hG.orderOf_conj g, g α, ?_⟩
     show g (τ (g⁻¹ (g α))) = g α
-    rw [perm_inv_apply, hG.fix_left]
+    rw [pinv_apply_self, hG.fix_left]
 
 theorem bijOn_fixedPoints [Finite Ω] (hG : InvolutionGeometry N τ α β s) :
     Set.BijOn (fun v : Equiv.Perm Ω => Function.fixedPoints ⇑v)
@@ -447,7 +431,7 @@ theorem ncard_nonreg_apply_eq [Finite Ω] (hG : InvolutionGeometry N τ α β s)
       · have := conj_mem_nonregInvolutions hw (inv_mem hh)
         rwa [inv_inv] at this
       · show h⁻¹ (w (h α)) = y'
-        rw [hhα, hwα, ← hhy, perm_inv_apply]
+        rw [hhα, hwα, ← hhy, pinv_apply_self]
   set M := {v | v ∈ nonregInvolutions N ∧ v α ≠ α} with hMdef
   have hM : M.ncard = s ^ 2 - 1 := by
     have h1 : (fun v : Equiv.Perm Ω => Function.fixedPoints ⇑v) '' M =
@@ -607,7 +591,7 @@ theorem switching [Finite Ω] (hG : InvolutionGeometry N τ α β s) {x y : Ω} 
     hG.ncard_fixedPoints_of_mem hu1, hu2, fun v hv hv2 hvx hvy => ?_⟩
   have hv' : g⁻¹ * v * g ∈ N := mul_mem (mul_mem (inv_mem hg) hv) hg
   have hv2' : orderOf (g⁻¹ * v * g) = 2 := by
-    have := orderOf_conj_eq g⁻¹ v
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ v
     rwa [inv_inv, hv2] at this
   have hvα : (g⁻¹ * v * g) α = β := by
     show g⁻¹ (v (g α)) = β
@@ -715,9 +699,9 @@ theorem two_trans_fix (hG : InvolutionGeometry N τ α β s) {x y x' y' : Ω} (h
       _ = (τ * g₂) * g₁⁻¹ := by rw [hc₂]
       _ = τ * (g₂ * g₁⁻¹) := by group
   · show g₂ (g₁⁻¹ x) = x'
-    rw [← h₁x, perm_inv_apply, h₂x]
+    rw [← h₁x, pinv_apply_self, h₂x]
   · show g₂ (g₁⁻¹ y) = y'
-    rw [← h₁y, perm_inv_apply, h₂y]
+    rw [← h₁y, pinv_apply_self, h₂y]
 
 theorem exists_comm_apply_left (hG : InvolutionGeometry N τ α β s) {x : Ω} (hx : τ x = x) :
     ∃ g ∈ N, g * τ = τ * g ∧ g α = x := by
@@ -736,9 +720,9 @@ theorem eq_tau_of_comm (hG : InvolutionGeometry N τ α β s)
   have h1 : e⁻¹ * w * e = τ := by
     apply hCH _ (mul_mem (mul_mem (inv_mem he) hw) he)
     · show e⁻¹ (w (e α)) = α
-      rw [heα, hwx, ← heα, perm_inv_apply]
+      rw [heα, hwx, ← heα, pinv_apply_self]
     · exact ((hec'.inv_left.mul_left hwc').mul_left hec').eq
-    · have := orderOf_conj_eq e⁻¹ w
+    · have := Monster.GMS.orderOf_conj_aux e⁻¹ w
       rwa [inv_inv, hw2] at this
   calc w = e * (e⁻¹ * w * e) * e⁻¹ := by group
     _ = e * τ * e⁻¹ := by rw [h1]
@@ -958,7 +942,7 @@ theorem ker_fixRestrict_eq_normalCore (hG : InvolutionGeometry N τ α β s) :
       (mem_fixedPoints_apply_iff (comm_of_mem_centralizer (b⁻¹).2) α).2 hG.fix_left
     have h1 := congrArg Subtype.val (Equiv.ext_iff.1 he ⟨_, hb⟩)
     change (e : Equiv.Perm Ω) ((b : Equiv.Perm Ω)⁻¹ α) = (b : Equiv.Perm Ω)⁻¹ α at h1
-    rw [h1, perm_apply_inv]
+    rw [h1, perm_apply_inv_self]
   · intro he
     refine Equiv.ext fun x => Subtype.ext ?_
     obtain ⟨g, hg, hgc, hgα⟩ := hG.exists_comm_apply_left x.2
@@ -969,7 +953,7 @@ theorem ker_fixRestrict_eq_normalCore (hG : InvolutionGeometry N τ α β s) :
     show (e : Equiv.Perm Ω) x = x
     rw [← hgα]
     calc (e : Equiv.Perm Ω) (g α) = g (g⁻¹ ((e : Equiv.Perm Ω) (g α))) :=
-          (perm_apply_inv g _).symm
+          (perm_apply_inv_self g _).symm
       _ = g α := by rw [h2]
 
 theorem card_centralizer [Finite Ω] (hG : InvolutionGeometry N τ α β s)
@@ -1114,7 +1098,7 @@ theorem existsUnique_centralizer_singer [Finite Ω] (hG : InvolutionGeometry N �
     have h2 : (c' : Equiv.Perm Ω)⁻¹ * c = 1 := by
       apply hTfree _ (mul_mem (inv_mem (mem_inf.1 c'.2).1) (mem_inf.1 c.2).1) x hxα
       show (c' : Equiv.Perm Ω)⁻¹ ((c : Equiv.Perm Ω) x) = x
-      rw [h1, perm_inv_apply]
+      rw [h1, pinv_apply_self]
     apply Subtype.ext
     rw [← mul_inv_cancel_left (c' : Equiv.Perm Ω) c, h2, mul_one]
   have hcard : Nat.card ↥{z : Ω | τ z = z ∧ z ≠ α} ≤ Nat.card ↥C := by
@@ -1211,27 +1195,6 @@ end Restriction
 
 section FieldFacts
 
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {ψ σ : G} (hψ : orderOf ψ = 2)
-    (hσ : σ ∈ zpowers ψ) : σ = 1 ∨ σ = ψ := by
-  obtain ⟨k, rfl⟩ := hσ
-  show ψ ^ k = 1 ∨ ψ ^ k = ψ
-  rw [← zpow_mod_orderOf, hψ, Nat.cast_ofNat]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
-theorem eq_of_orderOf_eq_two_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G] {a b : G}
-    (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  have h : zpowers a = zpowers b := by
-    rw [IsCyclic.subgroup_eq_iff_card_eq, Nat.card_zpowers, Nat.card_zpowers, ha, hb]
-  have hab : a ∈ zpowers b := h ▸ mem_zpowers a
-  rcases eq_one_or_eq_of_mem_zpowers hb hab with h1 | h1
-  · rw [h1, orderOf_one] at ha
-    omega
-  · exact h1
-
 variable {K : Type*} [Field K] [Fintype K] [Algebra (ZMod 2) K] {n : ℕ}
 
 theorem finrank_eq_of_card (hK : Fintype.card K = 2 ^ n) : Module.finrank (ZMod 2) K = n := by
@@ -1259,7 +1222,7 @@ theorem orderOf_frob_half (hK : Fintype.card K = 2 ^ n) (hn : Even n) (hn0 : n �
 theorem eq_frob_half (hK : Fintype.card K = 2 ^ n) (hn : Even n) (hn0 : n ≠ 0)
     {σ : K ≃ₐ[ZMod 2] K} (hσ : orderOf σ = 2) :
     σ = FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) K ^ (n / 2) :=
-  eq_of_orderOf_eq_two_of_isCyclic hσ (orderOf_frob_half hK hn hn0)
+  Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic hσ (orderOf_frob_half hK hn hn0)
 
 theorem card_fixed_frob_half (hK : Fintype.card K = 2 ^ n) (hn : Even n) (hn0 : n ≠ 0) :
     Nat.card {k : K // k ^ 2 ^ (n / 2) = k} = 2 ^ (n / 2) := by
@@ -1276,7 +1239,7 @@ theorem card_fixed_frob_half (hK : Fintype.card K = 2 ^ n) (hn : Even n) (hn0 : 
     have hσk : σ k = k ^ 2 ^ (n / 2) := frob_pow_apply (n / 2) k
     constructor
     · intro hk f hf
-      rcases eq_one_or_eq_of_mem_zpowers hσ2 hf with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hσ2 hf with rfl | rfl
       · rfl
       · rw [hσk, hk]
     · intro hk
@@ -1544,7 +1507,7 @@ theorem gms_galois [Finite D] (h : GMSNormalRootData J R X U P n)
       obtain ⟨x, rfl⟩ := z.surjective k
       rw [← hγ]
       exact congrArg z (hgF x ((hfixτ x).2 hk'))
-    rcases eq_one_or_eq_of_mem_zpowers (orderOf_frob_half hK hneven hn0) hmem with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_frob_half hK hneven hn0) hmem with h1 | h1
     · left
       exact congrArg Subtype.val (hγinj (h1.trans (map_one γ).symm))
     · right
@@ -1845,7 +1808,7 @@ theorem gms_normal_root_even_pair_involution_affine_plane [Finite D]
       (even_iff_two_dvd.1 hd)
     refine ⟨b, ⟨b.2, by rw [Subgroup.orderOf_coe, hb]⟩, ?_⟩
     rintro τ ⟨hτ, hτ2⟩
-    exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic (a := ⟨τ, hτ⟩) (b := b)
+    exact congrArg Subtype.val (Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic (u := ⟨τ, hτ⟩) (v := b)
       (by rw [Subgroup.orderOf_mk, hτ2]) hb)
   have hdecomp : ∀ x ∈ gmsPermStabilizer U R, ∃ t ∈ gmsSingerPermImage X U R,
       ∃ b ∈ gmsPairStabilizer U R β, x = t * b := by
@@ -1858,7 +1821,7 @@ theorem gms_normal_root_even_pair_involution_affine_plane [Finite D]
   have hsup : gmsSingerPermImage X U R ⊔ gmsPairStabilizer U R β = gmsPermStabilizer U R := by
     refine le_antisymm (sup_le hTH inf_le_left) fun x hx => ?_
     obtain ⟨t, ht, b, hb, rfl⟩ := hdecomp x hx
-    exact mul_mem (mem_sup_left ht) (mem_sup_right hb)
+    exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right hb)
   have hinf : gmsSingerPermImage X U R ⊓ gmsPairStabilizer U R β = ⊥ := by
     rw [eq_bot_iff]
     intro t ht
@@ -1882,8 +1845,8 @@ theorem gms_normal_root_even_pair_involution_affine_plane [Finite D]
   have hBuniq : ∀ b ∈ (gmsRootConjugateAction (U ⊔ R) R).range, b ⟨R, gms_R_mem⟩ =
       ⟨R, gms_R_mem⟩ → b β = β → orderOf b = 2 → b = τ := by
     intro b hb hbR hbβ hb2
-    exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic
-      (a := (⟨b, hmemB b hb hbR hbβ⟩ : gmsPairStabilizer U R β)) (b := ⟨τ, hτ⟩)
+    exact congrArg Subtype.val (Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic
+      (u := (⟨b, hmemB b hb hbR hbβ⟩ : gmsPairStabilizer U R β)) (v := ⟨τ, hτ⟩)
       (by rw [Subgroup.orderOf_mk, hb2]) (by rw [Subgroup.orderOf_mk, hτ2]))
   have hG : InvolutionGeometry (gmsRootConjugateAction (U ⊔ R) R).range τ ⟨R, gms_R_mem⟩ β
       (2 ^ (n / 2)) :=

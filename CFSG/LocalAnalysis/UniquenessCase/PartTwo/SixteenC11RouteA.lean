@@ -66,7 +66,7 @@ theorem s16c11_barSub_wClos_le_centralizer {M V₀ V T : Subgroup G} (hV : IsEle
     {Y : Subgroup (MulAut (Vtil V₀ V hV))} (hY : ¬ 2 ∣ Nat.card Y)
     (hWY : barSub V₀ V hV (E3.wClos V 0 T) ≤ normalizer (Y : Set (MulAut (Vtil V₀ V hV)))) :
     barSub V₀ V hV (E3.wClos V 0 T) ≤ centralizer (Y : Set (MulAut (Vtil V₀ V hV))) := by
-  have hsq := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hsq := s15_LP_vtil_sq_eq_one V₀ V hV
   have hinner : ∀ A, (⨆ (_ : A ∈ E3.gammaSet V 0 T), A) ≤ stabTil V₀ V := fun A =>
     iSup_le fun hA' => hA'.1.trans hT
   have h1 := barSub_iSup_of_le (V₀ := V₀) hV (K := fun A => ⨆ (_ : A ∈ E3.gammaSet V 0 T), A)

@@ -17,12 +17,6 @@ section PartMatrix
 
 variable {n : ℕ} {F : Type} [Field F] {κ : Type}
 
-theorem spinMatrix_apply (g : spinGroup (quadPlus n F)) (i j : Fin n ⊕ Fin n) :
-    (spinMatrix (quadPlus n F) g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) i j =
-      spinAction (quadPlus n F) g (Pi.single j 1) i := by
-  rw [← spinMatrix_mulVec, Matrix.mulVec_single_one]
-  rfl
-
 @[expose] def Compat (s : Fin n ⊕ Fin n → κ) (k : Fin n) : Prop :=
   s (nodeX k) = s (nodeY k).swap ∧ s (nodeY k) = s (nodeX k).swap
 
@@ -99,7 +93,7 @@ theorem mem_partSub {s : Fin n ⊕ Fin n → κ} {g : spinGroup (quadPlus n F)} 
       ∀ i j, s i ≠ s j → spinAction (quadPlus n F) g (Pi.single j 1) i = 0 := by
   rw [partSub, Subgroup.mem_comap, mem_partStab]
   unfold IsPartDiag
-  simp only [spinMatrix_apply]
+  simp only [LocalAnalysis.WeakClosure81.c2slomqpw_spinMatrix_apply]
 
 theorem rootD_mem_partSub {s : Fin n ⊕ Fin n → κ} {k : Fin n} (hk : Compat s k) (hn : 3 ≤ n)
     (c : Multiplicative F) : rootD F hn k c ∈ partSub (F := F) s :=
@@ -193,7 +187,7 @@ theorem spinAction_blockExt {s : Fin n ⊕ Fin n → κ} {g : spinGroup (quadPlu
     refine Finset.sum_eq_zero fun j _ => ?_
     by_cases hj : s j = κ₀
     · have : (spinMatrix (quadPlus n F) g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) z j = 0 := by
-        rw [spinMatrix_apply]
+        rw [LocalAnalysis.WeakClosure81.c2slomqpw_spinMatrix_apply]
         exact hg' z j (by rw [hj]; exact hz)
       rw [this, zero_mul]
     · rw [blockExt_of_ne v hj, mul_zero]

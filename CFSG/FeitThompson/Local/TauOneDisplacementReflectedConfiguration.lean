@@ -20,6 +20,10 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 import CFSG.FeitThompson.Local.CoprimeSolvableCommutatorDecomposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -43,7 +47,7 @@ theorem inf_centralizer_commutator_eq_bot_of_coprime [Finite G] {V R : Subgroup 
   have hRW : R ≤ W := le_sup_right
   have hWnorm : W ≤ normalizer (V : Set G) := sup_le le_normalizer hR
   have : (V.subgroupOf W).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hWnorm
-  have hcomm : (⁅V, R⁆ : Subgroup G) ≤ V := commutator_le_left_of_le_normalizer hR
+  have hcomm : (⁅V, R⁆ : Subgroup G) ≤ V := comm_le_of_le_normalizer hR
   have key := inf_centralizer_inf_commutator_eq_bot (L := ↥W) (V.subgroupOf W) (R.subgroupOf W)
     (isMulCommutative_subgroupOf_of_isMulCommutative hV)
     (by rwa [natCard_subgroupOf hRW, natCard_subgroupOf hVW])
@@ -52,7 +56,7 @@ theorem inf_centralizer_commutator_eq_bot_of_coprime [Finite G] {V R : Subgroup 
   have hsub : X.subgroupOf W ≤
       V.subgroupOf W ⊓ centralizer ((R.subgroupOf W : Subgroup ↥W) : Set ↥W)
       ⊓ ⁅V.subgroupOf W, R.subgroupOf W⁆ := by
-    rw [commutator_subgroupOf hVW hRW, centralizer_subgroupOf hRW]
+    rw [rcs_commutator_subgroupOf hVW hRW, CGT.Foote82.SetupLayerAux.centralizer_subgroupOf_eq hRW]
     exact le_inf (le_inf (Subgroup.subgroupOf_mono W (inf_le_left.trans hcomm))
       (Subgroup.subgroupOf_mono W (le_inf hXW inf_le_right)))
       (Subgroup.subgroupOf_mono W inf_le_left)
@@ -111,7 +115,7 @@ theorem FTS_tau_one_displacement_reflected_configuration
   have hRcP : R ≤ centralizer (P : Set G) := hRCE.trans inf_le_right
   have hRT : R ≤ T := (hRcP.trans (centralizer_le_normalizer _)).trans hNT
   have hPT : P ≤ T := le_normalizer.trans hNT
-  have hQV : (⁅V, R⁆ : Subgroup G) ≤ V := commutator_le_left_of_le_normalizer hRnormV
+  have hQV : (⁅V, R⁆ : Subgroup G) ≤ V := comm_le_of_le_normalizer hRnormV
   have hQST : (⁅V, R⁆ : Subgroup G) ≤ ⁅sigmaCore M ⊓ T, M ⊓ T⁆ :=
     Subgroup.commutator_mono (le_inf hVS hVT) (le_inf (hRE.trans hEM) hRT)
   have hcommne : (⁅sigmaCore M ⊓ T, M ⊓ T⁆ : Subgroup G) ≠ ⊥ := fun h =>
@@ -175,7 +179,7 @@ theorem FTS_tau_one_displacement_reflected_configuration
     rw [h, Subgroup.card_bot] at hPcard
     exact hp.one_lt.ne hPcard
   exact ⟨hnonconj, hpσT, hpβT, hrτT, hqσM, hqαT, hVab,
-    le_normalizer_commutator_of_le_normalizer hRnormV,
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hRnormV,
     inf_centralizer_commutator_eq_bot_of_coprime hRnormV hVab hcop, hPfix,
     fun h => hPne (le_bot_iff.1 (h ▸ hPfix))⟩
 

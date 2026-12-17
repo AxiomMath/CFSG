@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -23,14 +26,10 @@ theorem mk_mem_hatIn {β : X} {L : Subgroup X} {l : X} (hl : l ∈ L)
     (QuotientGroup.mk ⟨l, hlβ⟩ : MBar β) ∈ hatIn β L :=
   ⟨⟨l, hlβ⟩, hl, rfl⟩
 
-theorem pPrimeCore_mbar_eq_bot (β : X) : pPrimeCore 2 (MBar β) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact pPrimeCore_quotient_pPrimeCore_eq_bot 2
-
 theorem not_two_dvd_card_ker_mk (β : X) :
     ¬ 2 ∣ Nat.card (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({β} : Set X)))).ker := by
   rw [QuotientGroup.ker_mk']
-  exact fun h => (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two _)) (even_iff_two_dvd.mpr h)
+  exact fun h => (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card _)) (even_iff_two_dvd.mpr h)
 
 theorem hatIn_spec {β : X} {L : Subgroup X} (hL : IsTwoComponentIn L (centralizer {β})) :
     IsTwoComponent (hatIn β L) ∧ pPrimeCore 2 ↥(hatIn β L) = ⊥ ∧
@@ -43,7 +42,7 @@ theorem hatIn_spec {β : X} {L : Subgroup X} (hL : IsTwoComponentIn L (centraliz
   have hcomp : IsTwoComponent (hatIn β L) :=
     (isTwoComponent_iff_isPComponent _).mpr (hbij.mapsTo hLp)
   have hO : pPrimeCore 2 ↥(hatIn β L) = ⊥ :=
-    pPrimeCore_eq_bot_of_isSubnormal (pPrimeCore_mbar_eq_bot β) hcomp.1
+    pPrimeCore_eq_bot_of_isSubnormal (Setting46e.pPrimeCore_MBar_eq_bot β) hcomp.1
   obtain ⟨e, -⟩ := hiso _ hLp
   let e₁ : ↥(L.subgroupOf (centralizer {β})) ≃* ↥L := subgroupOfEquivOfLe hL.1
   exact ⟨hcomp, hO,
@@ -95,9 +94,9 @@ theorem mem_of_mk_mem_hatIn {β : X} {L : Subgroup X} (hL : IsTwoComponentIn L (
   have hmem : (⟨w, hw⟩ : ↥H) ∈ L.subgroupOf H ⊔ pPrimeCore 2 ↥H := by
     have h1 : (⟨w, hw⟩ : ↥H) = l * (l⁻¹ * ⟨w, hw⟩) := by group
     rw [h1]
-    exact mul_mem (mem_sup_left hlL) (mem_sup_right hlw)
+    exact mul_mem (Subgroup.mem_sup_left hlL) (Subgroup.mem_sup_right hlw)
   have hwn' : (⟨w, hw⟩ : ↥H) ^ 2 ^ n = 1 := Subtype.ext (by simpa using hwn)
-  exact T23.mem_of_mem_sup_of_pow_two_pow hNA (odd_card_pPrimeCore_two ↥H) hmem hwn'
+  exact T23.mem_of_mem_sup_of_pow_two_pow hNA (OddStandard.ThmC.O2.A8.oc_odd_card ↥H) hmem hwn'
 
 theorem lift_twoComponent {β u : X} (huβ : u ∈ centralizer ({β} : Set X)) (hu : orderOf u = 2)
     {Y : Subgroup (MBar β)}
@@ -154,15 +153,15 @@ theorem spinSeven_three_in {Γ : Type} [Group Γ] [Finite Γ] {M : Subgroup Γ} 
   have hιi : Function.Injective ι := M.subtype_injective.comp e.symm.injective
   have hCmap : (centralizer ({x'} : Set (spinGroup (quadOdd 3 K)))).map ι =
       M ⊓ centralizer {x} := by
-    rw [hι, ← map_map, map_centralizer_singleton_mulEquiv e.symm, hx',
-      MulEquiv.symm_apply_apply, map_subtype_centralizer_mem]
+    rw [hι, ← map_map, lmap_centralizer e.symm, hx',
+      MulEquiv.symm_apply_apply, LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer]
   have key : ∀ {J : Subgroup (spinGroup (quadOdd 3 K))}, IsTwoComponentIn J (centralizer {x'}) →
       (J.subgroupOf (centralizer {x'})).Normal → IsSLTwoOver (p ^ f) ↥J →
       IsTwoComponentIn (J.map ι) (M ⊓ centralizer {x}) ∧
         ((J.map ι).subgroupOf (M ⊓ centralizer {x})).Normal ∧ IsSLTwoOver (p ^ f) ↥(J.map ι) :=
     fun hJ hn hs => ⟨hCmap ▸ L35.isTwoComponentIn_map_of_injective ι hιi hJ,
       hCmap ▸ normal_subgroupOf_map ι hJ.1 hn,
-      isSLTwoOver_of_mulEquiv' (Subgroup.equivMapOfInjective _ ι hιi) hs⟩
+      OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso (Subgroup.equivMapOfInjective _ ι hιi) hs⟩
   have hιν : ι (spinGroup.negOne (quadOdd 3 K) (nondegenerate_quadOdd 3 K).ne_zero) = w := by
     rw [hι, MonoidHom.comp_apply, ← hw']
     simp

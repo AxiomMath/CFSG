@@ -203,17 +203,6 @@ theorem exists_isom_conj (hD : GlobalModelData M Q Z γ M₀) {u : G} (hu : u �
   obtain ⟨T, hT, -, hB⟩ := hD.linear_of_centralizes huM hc
   exact ⟨T, hT, hB⟩
 
-omit [Finite G] [CharP K 2] in
-private theorem pi_conj_mem_Q_T8 {c y : G} (hc : c ∈ Q) (hy : y ∈ Q) :
-    M₀.π (c * y * c⁻¹) = M₀.π y := by
-  have hcy : ⁅c, y⁆ ∈ Q := by
-    rw [commutatorElement_def]
-    exact Q.mul_mem (Q.mul_mem (Q.mul_mem hc hy) (Q.inv_mem hc)) (Q.inv_mem hy)
-  have e : c * y * c⁻¹ = ⁅c, y⁆ * y := by
-    rw [commutatorElement_def]
-    group
-  rw [e, M₀.π_mul _ hcy _ hy, (M₀.π_ker _ hcy).mpr (M₀.comm_mem c hc y hy), zero_add]
-
 omit [CharP K 2] [Finite G] in
 theorem conj_T_comm (hs : Sit M Q Z X x) (Tx : XAct M₀ x) {u : G} (hu : u ∈ M)
     (hux : ⁅u, x⁆ ∈ Q) {T' : M₀.E ≃ₗ[K] M₀.E}
@@ -231,7 +220,7 @@ theorem conj_T_comm (hs : Sit M Q Z X x) (Tx : XAct M₀ x) {u : G} (hu : u ∈ 
     simp only [commutatorElement_def]
     group
   rw [hL, hR, key]
-  exact (pi_conj_mem_Q_T8 (M₀ := M₀) hux hxuw).symm
+  exact (Tim79.QuadModel.pi_conj_self (M₀ := M₀) hux hxuw).symm
 
 omit [CharP K 2] in
 theorem Phi_add (hs : Sit M Q Z X x) (Tx : XAct M₀ x) (e f : M₀.E) :
@@ -264,35 +253,6 @@ theorem qf_zero_of_coinv (hD : GlobalModelData M Q Z γ M₀) (hs : Sit M Q Z X 
   rw [Qf_sub hs Tx e, ← hΦ]
   exact hker (hcov e)
 
-omit [Finite G] in
-private theorem conj_H0_fix' {c : G} (hc : c ∈ H0 M Z) {w : G} (hw : w ∈ Z) :
-    c * w * c⁻¹ = w := by
-  have h1 : w * c = c * w := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc).2 w hw
-  rw [← h1, mul_inv_cancel_right]
-
-omit [CharP K 2] [Finite G] in
-private theorem pi_conj_H0_eq' (hs : Sit M Q Z X x) {c : G} (hc : c ∈ H0 M Z) {d y : G}
-    (hdQ : d ∈ Q) (hyQ : y ∈ Q) (h : M₀.π d = M₀.π y) :
-    M₀.π (c * d * c⁻¹) = M₀.π (c * y * c⁻¹) := by
-  have hcM : c ∈ M := (Subgroup.mem_inf.mp hc).1
-  have hcd : c * d * c⁻¹ ∈ Q := conj_mem_Q hs.hyp hcM hdQ
-  have hcy : c * y * c⁻¹ ∈ Q := conj_mem_Q hs.hyp hcM hyQ
-  have hw : d⁻¹ * y ∈ Z := (Tim79.QuadModel.pi_eq_iff M₀ hdQ hyQ).mp h
-  refine (Tim79.QuadModel.pi_eq_iff M₀ hcd hcy).mpr ?_
-  have e : (c * d * c⁻¹)⁻¹ * (c * y * c⁻¹) = c * (d⁻¹ * y) * c⁻¹ := by group
-  rw [e, conj_H0_fix' hc hw]
-  exact hw
-
-private theorem hfus_of_caseI' (hs : Sit M Q Z X x) (hI : CaseI Q Z x) :
-    ∀ z ∈ Z, IsConj x (x * z) := by
-  intro z hz
-  obtain ⟨q, -, hqz⟩ := hI z hz
-  have hxz : x * z = z * x := mul_inv_eq_iff_eq_mul.mp (hs.x_cent (smith_1_12 hs) z hz)
-  refine isConj_iff.mpr ⟨q, ?_⟩
-  calc q * x * q⁻¹ = ⁅q, x⁆ * x := by rw [commutatorElement_def]; group
-    _ = z * x := by rw [hqz]
-    _ = x * z := hxz.symm
-
 theorem e3l28_root_of_coinv (hs : Sit M Q Z X x) (hD : GlobalModelData M Q Z γ M₀)
     (Tx : XAct M₀ x) (hQf : ∀ r ∈ Rs Tx, M₀.Qf r = 0)
     (Vfam : Set G) (hV0 : ∀ u ∈ Vfam, u ∈ H0 M Z) (hVx : ∀ u ∈ Vfam, ⁅u, x⁆ ∈ Q)
@@ -310,7 +270,7 @@ theorem e3l28_root_of_coinv (hs : Sit M Q Z X x) (hD : GlobalModelData M Q Z γ 
   rcases theta_dichotomy_of_coinv hD hs Tx hQf Vfam hV0 hVx hcov with hI | hII
   · by_cases hJ : Jx Q X x = ⊥
     · exact absurd (caseI_D_bot hD hs Tx hI hJ hQf Ufam hU0 hUx hUC hUfix) hne
-    · exact smith28_of_fused hs hJ (hfus_of_caseI' hs hI)
+    · exact smith28_of_fused hs hJ (hfus_of_caseI hs hI)
   · obtain ⟨⟨d, hd⟩, hd1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
     have hd1' : d ≠ 1 := fun h => hd1 (Subtype.ext h)
     have hd0 : M₀.π d ≠ 0 := fun h0 => hd1' (D_eq_one_of_pi_eq_zero hs hd h0)
@@ -335,7 +295,7 @@ theorem e3l28_root_of_coinv (hs : Sit M Q Z X x) (hD : GlobalModelData M Q Z γ 
         exact mul_mem (mul_mem (mul_mem ha0 hb0) (inv_mem ha0)) (inv_mem hb0)
       refine mem_piSub.mpr ⟨d', hd', ?_⟩
       rw [hπ']
-      exact pi_conj_H0_eq' hs hcH (Subgroup.mem_inf.mp hd₀).1 hyQ hπy
+      exact pi_conj_H0_eq hs hcH (Subgroup.mem_inf.mp hd₀).1 hyQ hπy
     obtain ⟨e, heS, he0, hroot⟩ := hP2 _ hS0 hSR hstab
     obtain ⟨d', hd', rfl⟩ := mem_piSub.mp heS
     exact ⟨d', isConj_of_rootPt hD hs (Subgroup.mem_inf.mp hd').1 he0 hroot,

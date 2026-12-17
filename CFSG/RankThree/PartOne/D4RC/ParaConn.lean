@@ -24,13 +24,6 @@ variable {τ : Tag} {K : Type} [Field K]
 @[expose] def rcpParabolicRoots (τ : Tag) (J : Set (Fin τ.rank)) : Set (Fin τ.rank → ℤ) :=
   {γ | IsRoot τ γ ∧ (0 < height γ ∨ ∀ i, i ∉ J → γ i = 0)}
 
-theorem rcp_rootSubgroup_smul_le {M : Subgroup (ModGL τ K)} {w : WeylGroup τ}
-    (hw : canonicalRep (coxeterSystem τ) K w ∈ M) {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ)
-    (hδM : rootSubgroup τ K δ ≤ M) : rootSubgroup τ K (w • δ) ≤ M := by
-  rw [← (canonical_weyl_root_transport τ K).2.1 w δ hδ]
-  rintro _ ⟨x, hx, rfl⟩
-  exact mul_mem (mul_mem hw (hδM hx)) (inv_mem hw)
-
 theorem rcp_rootSubgroup_le_parabolicLevi {J : Set (Fin τ.rank)} {γ : Fin τ.rank → ℤ}
     (hγ : γ ∈ parabolicRoots τ J) : rootSubgroup τ K γ ≤ parabolicLevi τ K J := by
   have hsingle : ∀ j ∈ J, rootSubgroup τ K (Pi.single j 1) ≤ parabolicLevi τ K J := fun j hj =>
@@ -46,7 +39,7 @@ theorem rcp_rootSubgroup_le_parabolicLevi {J : Set (Fin τ.rank)} {γ : Fin τ.r
   rcases IsRoot.height_pos_or_neg hγ.1 with hpos | hneg
   · obtain ⟨w, hw, j, hj, hwj⟩ := exists_mem_parabolicWeylGroup_smul _ γ rfl ⟨hγ, hγ.1, hpos⟩
     rw [← hwj]
-    exact rcp_rootSubgroup_smul_le (canonicalRep_mem_parabolicLevi hw) (isRoot_single τ j)
+    exact SeitzReduction.F4Pilot.rootSubgroup_smul_le_of_canonicalRep_mem (canonicalRep_mem_parabolicLevi hw) (isRoot_single τ j)
       (hsingle j hj)
   · have hneg' : -γ ∈ parabolicPosRoots τ J :=
       ⟨⟨IsRoot.neg hγ.1, fun i hi => by rw [Pi.neg_apply, hγ.2 i hi, neg_zero]⟩,
@@ -54,23 +47,8 @@ theorem rcp_rootSubgroup_le_parabolicLevi {J : Set (Fin τ.rank)} {γ : Fin τ.r
     obtain ⟨w, hw, j, hj, hwj⟩ := exists_mem_parabolicWeylGroup_smul _ (-γ) rfl hneg'
     have e : γ = w • (-Pi.single j 1 : Fin τ.rank → ℤ) := by rw [smul_neg, hwj, neg_neg]
     rw [e]
-    exact rcp_rootSubgroup_smul_le (canonicalRep_mem_parabolicLevi hw) (isRoot_neg_single τ j)
+    exact SeitzReduction.F4Pilot.rootSubgroup_smul_le_of_canonicalRep_mem (canonicalRep_mem_parabolicLevi hw) (isRoot_neg_single τ j)
       (hnegsingle j hj)
-
-theorem rcp_parabolicLevi_le (J : Set (Fin τ.rank)) :
-    parabolicLevi τ K J ≤ torusGroup τ K ⊔ rootSpan τ K (parabolicRoots τ J) := by
-  refine sup_le le_sup_left (le_sup_of_le_right ((Subgroup.closure_le _).2 ?_))
-  rintro _ ⟨j, hj, c, rfl | rfl⟩
-  · have hmem : (Pi.single j 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ J :=
-      ⟨isRoot_single τ j, fun i hi =>
-        Pi.single_eq_of_ne (show i ≠ j from fun h => hi (h ▸ hj)) _⟩
-    exact le_iSup₂_of_le (f := fun δ (_ : δ ∈ parabolicRoots τ J) => rootSubgroup τ K δ) _ hmem
-      le_rfl (xUnit_mem_rootSubgroup j c)
-  · have hmem : (-Pi.single j 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ J :=
-      ⟨isRoot_neg_single τ j, fun i hi => by
-        rw [Pi.neg_apply, Pi.single_eq_of_ne (show i ≠ j from fun h => hi (h ▸ hj)), neg_zero]⟩
-    exact le_iSup₂_of_le (f := fun δ (_ : δ ∈ parabolicRoots τ J) => rootSubgroup τ K δ) _ hmem
-      le_rfl (yUnit_mem_rootSubgroup j c)
 
 theorem rcp_parabolicSubgroup_eq (J : Set (Fin τ.rank)) :
     parabolicSubgroup τ K J = torusGroup τ K ⊔ rootSpan τ K (rcpParabolicRoots τ J) := by
@@ -82,7 +60,7 @@ theorem rcp_parabolicSubgroup_eq (J : Set (Fin τ.rank)) :
     · exact le_sup_of_le_right (iSup₂_le fun γ hγ =>
         le_iSup₂_of_le γ ⟨hγ.1, Or.inl hγ.2⟩ le_rfl)
     · rintro _ ⟨j, hj, rfl⟩
-      have := rcp_parabolicLevi_le (K := K) J (weylElt_mem_parabolicLevi (K := K) hj)
+      have := SeitzReduction.F4Pilot.parabolicLevi_le_torusGroup_sup (K := K) J (weylElt_mem_parabolicLevi (K := K) hj)
       exact (sup_le_sup_left hrs _) this
   · refine sup_le (torusGroup_le_parabolicSubgroup J) (iSup₂_le fun γ hγ => ?_)
     rcases hγ.2 with hpos | hJ

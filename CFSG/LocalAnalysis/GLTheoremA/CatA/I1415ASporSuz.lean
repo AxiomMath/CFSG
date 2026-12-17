@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1415ASporRows
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -25,7 +27,7 @@ theorem acompOK_of_centralizer_equiv {k : Q} {T : Type} [Group T]
     (hZ : IsPGroup 3 ↥(Subgroup.center T)) (hp : 3 ∣ Nat.card T)
     (hT : ATypeOK 3 (T ⧸ Subgroup.center T)) : ACompOK 3 k := by
   set C := Subgroup.centralizer ({k} : Set Q) with hC
-  have hq' : CFSG.Open.IsQuasisimple ↥C := isQuasisimple_of_mulEquiv' e.symm hq
+  have hq' : CFSG.Open.IsQuasisimple ↥C := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   have ec : ↥(Subgroup.center ↥C) ≃* ↥(Subgroup.center T) :=
     ((Subgroup.center ↥C).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr (Subgroup.map_center_eq e))
@@ -98,7 +100,7 @@ theorem acompOK_y (hb : LieOrderBridge) : ACompOK 3 (⟨yPerm, yPerm_mem⟩ : �
     @MulEquiv.isSimpleGroup _ _ _ _ (alternatingGroup.isSimpleGroup (by simp)) eE
   have : Finite ↥Esub := Nat.finite_of_card_ne_zero (by rw [hEcard]; norm_num)
   have hnab : ∃ a b : ↥Esub, a * b ≠ b * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hEcard]; norm_num)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hEcard]; norm_num)
   have hsh : ShapeRkAt 3 ATypeThree (fun _ _ => True) (⟨yPerm, yPerm_mem⟩ : ↥suzM) := by
     refine shapeRkAt_of_subgroup_data Nat.prime_three atypeThree_of_equiv
       (fun _ _ _ _ _ h => h) suzM ⟨yPerm, yPerm_mem⟩ Esub Esub_le_C ?_ hs hnab
@@ -131,7 +133,7 @@ theorem acompOK_suzM (hb : LieOrderBridge) (k : ↥suzM) (hk : orderOf k = 3) : 
   obtain ⟨c', hc'val, hc'3, hok⟩ := hrep
   have hok' : ACompOK 3 (c' ^ e) := by
     intro I hI
-    rw [CFSG.Quasithin.Kleidman.centralizer_pow_eq hc'3 he] at hI
+    rw [centralizer_pow_eq_of_pow_three hc'3 he] at hI
     exact hok I hI
   have hconj := ACompOK.of_mulEquiv Nat.prime_three (MulAut.conj (⟨h, hh⟩ : ↥suzM)) hok'
   have hk' : (MulAut.conj (⟨h, hh⟩ : ↥suzM)) (c' ^ e) = k := by
@@ -154,7 +156,7 @@ theorem arow_Suz_three (hOut : SporadicOuterLeTwo)
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Suz.card_Suz
   have hpr : ¬ (Nat.card ↥suzM).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥suzM, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥suzM _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥suzM _ hfin hs hpr
   have b : ↥suzM ≃* (TauCeti.CFSGIndex.sporadic .Suz).Group := e.symm.trans (hbr .Suz).some
   exact @arow_of_model .Suz 3 ↥suzM _ hfin hs hOut b hnc (acompOK_suzM hb)
 

@@ -26,7 +26,7 @@ theorem kf123ClassifyTag_G2 (hG2 : KF123ExcG2NoRankTwo) : KF123ClassifyTag .G2 :
   have hn0 : n = 0 := (show n = 0 ∧ 3 ≤ 2 ^ f from hadm.2.2).1
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   by_cases hdvd : p ∣ 2 ^ f - 1
   · exact ⟨2, by norm_num, by norm_num, by norm_num, f, hf1, hdvd, hmodel⟩
   · exfalso
@@ -41,7 +41,7 @@ theorem kf123ClassifyTag_trialityD4 (hD4 : KF123ExcD4NoRankTwo) :
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   by_cases hdvd : p ∣ 2 ^ f - 1
   · exact ⟨3, by norm_num, by norm_num, by norm_num, f, hf1, hdvd, hmodel⟩
   · exfalso

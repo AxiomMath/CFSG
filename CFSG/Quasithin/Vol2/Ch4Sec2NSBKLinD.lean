@@ -1,23 +1,16 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBOddLA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.H13.Ch4.NSB
 
-private theorem zmod2_add_self_nsbkl : ∀ x : ZMod 2, x + x = 0 := by decide
-
-private theorem zmod2_ne_zero_nsbkl : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
-
-private theorem vec_add_self_nsbkl {n : ℕ} (v : Fin n → ZMod 2) : v + v = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  exact zmod2_add_self_nsbkl (v i)
-
 private theorem char_two_shift_nsbkl {n : ℕ} (P Q Y E : Fin n → ZMod 2) (h : P + Q = Y + E) :
     P = Y + (Q + E) := by
-  calc P = P + (Q + Q) := by rw [vec_add_self_nsbkl Q, add_zero]
+  calc P = P + (Q + Q) := by rw [inv_add_self_fin Q, add_zero]
     _ = (P + Q) + Q := by rw [add_assoc]
     _ = (Y + E) + Q := by rw [h]
     _ = Y + (Q + E) := by abel
@@ -54,7 +47,7 @@ private theorem last_diag_eq_one_nsbkl {n m : ℕ} (hn : n = m + 1) {e : Fin n} 
         ((M : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec w) = w := by
     intro w
     rw [Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec]
-  apply zmod2_ne_zero_nsbkl
+  apply zmod2_eq_one
   intro hx
   have hfix := fixes_of_last_zero_nsbkl hn he (M : Matrix (Fin n) (Fin n) (ZMod 2)) hM
     ((M : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec (Pi.single e 1)) hx
@@ -73,11 +66,11 @@ private theorem fixes_shape_nsbkl {n m : ℕ} (hn : n = m + 1) {e : Fin n} (he :
   have hMe := last_diag_eq_one_nsbkl hn he M hM
   refine ⟨(M : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec (Pi.single e 1) + Pi.single e 1, ?_, ?_⟩
   · rw [Pi.add_apply, hMe, Pi.single_eq_same]
-    exact zmod2_add_self_nsbkl 1
+    exact two_add_self 1
   · intro y
     have hy' : (y + y e • (Pi.single e (1 : ZMod 2) : Fin n → ZMod 2)) e = 0 := by
       rw [Pi.add_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one]
-      exact zmod2_add_self_nsbkl (y e)
+      exact two_add_self (y e)
     have h1 := fixes_of_last_zero_nsbkl hn he (M : Matrix (Fin n) (Fin n) (ZMod 2)) hM
       (y + y e • (Pi.single e (1 : ZMod 2) : Fin n → ZMod 2)) hy'
     rw [Matrix.mulVec_add, Matrix.mulVec_smul] at h1

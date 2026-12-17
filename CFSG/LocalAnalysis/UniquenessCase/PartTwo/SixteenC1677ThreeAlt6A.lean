@@ -166,26 +166,6 @@ theorem s168e3_alt6_irr_eq_pair [Finite W] {X H : Subgroup (MulAut W)} {J₀ J�
     · exact F.irr₁
 
 
-private lemma s168e3_alt6_isIrrOn_iff {W : Type} [CommGroup W] (A : Subgroup (MulAut W))
-    (J : Subgroup W) : IsIrrOn A J ⊥ ↔ XMod.IsIrr ↥A J := by
-  unfold IsIrrOn XMod.IsIrr XMod.IsIrrSec XMod.IsInv StableUnder
-  constructor
-  · rintro ⟨hlt, hstab, -, hmin⟩
-    exact ⟨fun a j hj => hstab a a.2 j hj, hlt,
-      fun J' hJ' _ hJ'J => hmin J' (fun a ha u hu => hJ' ⟨a, ha⟩ u hu) bot_le hJ'J⟩
-  · rintro ⟨hinv, hlt, hmin⟩
-    exact ⟨hlt, (fun a ha u hu => hinv ⟨a, ha⟩ u hu),
-      (fun a _ u hu => by rw [Subgroup.mem_bot] at hu ⊢; rw [hu, map_one]),
-      fun J' hJ' _ hJ'J => hmin J' (fun a u hu => hJ' (a : MulAut W) a.2 u hu) bot_le hJ'J⟩
-
-private lemma s168e3_alt6_isIrr_of_iso {B : Type*} [Group B] {Q : Type*} [CommGroup Q]
-    [MulDistribMulAction B Q] {L L' : Subgroup Q} (hL' : XMod.IsInv B L')
-    (hL : XMod.IsIrr B L) (h : XMod.Iso B L' L) : XMod.IsIrr B L' := by
-  rw [XMod.isIrr_iff hL']
-  have := (XMod.isIrr_iff hL.1).1 hL
-  obtain ⟨e⟩ := XMod.nonempty_linearEquiv_of_iso hL' hL.1 h
-  exact IsSimpleModule.congr e
-
 private theorem s168e3_alt6_stable_commSub {U : Type*} [CommGroup U]
     {L : Subgroup (MulAut U)} {J : Subgroup U} (_hJ : StableUnder L J) :
     StableUnder L (commSub J L) := by
@@ -311,7 +291,7 @@ private lemma s168e3_alt6_graph_mem_irrSet (F : Cfg2Setting X H J₀ J₁) {ψ :
   have hIrr : XMod.IsIrr ↥H (s168e3_alt6_graph ψ J₀) :=
     s168e3_alt6_isIrr_of_iso hInv hIrr0 (XMod.Iso.symm hIrr0.1 hiso)
   have hOn : IsIrrOn H (s168e3_alt6_graph ψ J₀) ⊥ :=
-    (s168e3_alt6_isIrrOn_iff H _).2 hIrr
+    (s16e_two_isIrr_iff H _).2 hIrr
   have hJ0ne : J₀ ≠ ⊥ :=
     (s16e_two_isIrrOn_of_mem F F.irr₀).1.ne'
   have hcommle : commSub (s168e3_alt6_graph ψ J₀) H ≤ s168e3_alt6_graph ψ J₀ :=

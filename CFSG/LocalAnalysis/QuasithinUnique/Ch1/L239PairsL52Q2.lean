@@ -262,7 +262,7 @@ theorem q2_nonabelian : ∃ x ∈ R2 K, ∃ y ∈ R2 K, x * y ≠ y * x := by
     (1 : K) 1
   rw [commutatorElement_eq_one_iff_mul_comm.2 h, mul_one] at h1
   have h2 := congrArg (fun z : SpecialLinearGroup (Fin 5) K => (z : Matrix (Fin 5) (Fin 5) K) 0 3) h1
-  simp [SpecialLinearGroup.transvection_coe] at h2
+  simp at h2
 
 theorem q2_perfectCore [CharP K 2] (hK : Nat.card K = 2) :
     CFSG.Quasithin.perfectCore (flagStabilizer 5 K {2, 3}) = ⊥ :=

@@ -5,6 +5,8 @@ public import CFSG.LieType.Simplicity.Classical
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisModule
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeRankOne
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -86,30 +88,6 @@ theorem center_sl4_bot [CharP k 2] : Subgroup.center (SL4 k) = ⊥ := by
   ext1
   rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
 
-theorem card_sl2_B [Finite k] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) k) = Nat.card k * (Nat.card k ^ 2 - 1) :=
-  CFSG.AGLEmbedding.ParabPrime.card_sl2
-
-theorem mul_sq_sub_one_lt {a b : ℕ} (ha : 1 ≤ a) (hab : a < b) :
-    a * (a ^ 2 - 1) < b * (b ^ 2 - 1) := by
-  have h1 : a ^ 2 < b ^ 2 := Nat.pow_lt_pow_left hab (by norm_num)
-  have h2 : a ^ 2 - 1 < b ^ 2 - 1 := by
-    have : 1 ≤ a ^ 2 := Nat.one_le_pow _ _ ha
-    omega
-  calc a * (a ^ 2 - 1) ≤ b * (a ^ 2 - 1) := Nat.mul_le_mul_right _ hab.le
-    _ < b * (b ^ 2 - 1) := Nat.mul_lt_mul_of_pos_left h2 (by omega)
-
-theorem eq_of_mul_sq_sub_one_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (mul_sq_sub_one_lt ha hab).ne
-  · exact hab
-  · exact absurd h.symm (mul_sq_sub_one_lt hb hab).ne
-
-theorem card_psl2_B {Y : Type} [Group Y] {f : ℕ} (hmod : StatedClassicalModel Y .PSL 2 2 f) :
-    Nat.card Y = 2 ^ f * ((2 ^ f) ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_two hmod
-
 theorem card_autFixedInG {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {F : Subgroup G}
     (hF : IsElementaryAbelian p F) (hFcard : Nat.card F = p ^ 3) {t : MulAut ↥F}
     (ht : IsAutReflection p F t) : Nat.card (autFixedInG F t) = p ^ 2 := by
@@ -151,7 +129,7 @@ theorem false_of_l4_split {G : Type} [Group G] [Finite G] {p : ℕ} {X A₀ F : 
   have hp := h.prime
   have hp5 := h.five_le
   have hZ : NoZ p X := h.center_pPrime
-  have hchar : CharP k 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hk
+  have hchar : CharP k 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hk
   have hrk : p ∣ Nat.card kˣ := by
     rw [Nat.card_units, hk]
     exact hpg
@@ -218,8 +196,8 @@ theorem false_of_l4_split {G : Type} [Group G] [Finite G] {p : ℕ} {X A₀ F : 
     KCRootAxis.sl2_isSimpleGroup h4
   have hcard := l4_cell_card hp hp5 hZ hrk hsimple2 ρ hρsurj hρker h.F_le hFexp hFix hFixcard hdiag
     hKtheta.1 hKsimple hKtheta.2.1
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKC).toEquiv, card_psl2_B hmodel,
-    card_sl2_B, hk] at hcard
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKC).toEquiv, Open.StatedAPI.card_of_statedClassicalModel_psl_two_two hmodel,
+    card_specialLinearGroup_two, hk] at hcard
   have hgf : g = f := by
     have h2f : 1 ≤ 2 ^ f := Nat.one_le_two_pow
     have := eq_of_mul_sq_sub_one_eq h2f (by omega) hcard

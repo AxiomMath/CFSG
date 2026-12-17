@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre46a
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreSec45
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreThetaModel
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -433,7 +434,7 @@ theorem two_elt_zpowers (h : FF84Sec4 b L B K b₁ b₂) {w : G} (hw : w ∈ Sub
   have h3 : (b ^ i) ^ 3 = 1 := by
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow3_of_mem h (mem_b h),
       one_zpow]
-  exact eq_one_of_two_three hk h3
+  exact cube_two_pow_eq_one hk h3
 
 theorem Qθ (h : FF84Sec4 b L B K b₁ b₂) (hZ : Subgroup.center L = ⊥) (hX : Opp 3 (Cen b) = ⊥)
     (hθ : ThM L b₁ b₂ θ) {g : G} (hgN : g ∈ Nor L) (hgb : g ∈ Cen b) (hg1 : thG L θ g = 1) :

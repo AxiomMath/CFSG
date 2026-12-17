@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.RonanE628ROver
 public import CFSG.Quasithin.Background.E6SevenTwoA5
 public import CFSG.Quasithin.Background.GoldschmidtTDC111Main
 public import CFSG.Quasithin.H13.VolIC113c
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -48,7 +50,7 @@ theorem false_of_alt5Block {H T M V L : Subgroup G}
   have hTL : IsSylowTwoOf (T ⊓ L) L := E6.isSylowTwoOf_inf_of_isBlock2 hTH hL
   have hT'syl : IsSylowTwoOf T' (L ⊔ T') := isSylowTwoOf_normalizer_sup hTH hL
   have hVN : V ≤ Subgroup.normalizer (L : Set G) := fun v hv =>
-    TDC111.mem_normalizer_of_mem_pCoreOf hL (hVO hv)
+    E6.A3Push.mem_normalizer_of_mem_pCoreOf hL (hVO hv)
   have hVT' : V ≤ T' := le_inf hVT hVN
   have hLT'H : L ⊔ T' ≤ H := sup_le hL.2.1 (hT'T.trans hTH.1)
   obtain ⟨hQ, hUC, -, -, -, -⟩ :=
@@ -61,14 +63,14 @@ theorem false_of_alt5Block {H T M V L : Subgroup G}
       refine Subgroup.inf_normalizer_le_normalizer_inf ⟨?_, Subgroup.le_normalizer hy⟩
       exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hLT'H hy)
     exact fun v hv => hW ⟨hVO hv, (le_sup_right : T' ≤ L ⊔ T') (hVT' hv)⟩
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLsh).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLsh).trans (Setup.Campbell.blockQ_le_self L)
   have hcomm : ∀ a ∈ blockU L, ∀ b ∈ T' ⊓ Subgroup.centralizer (L : Set G), a * b = b * a :=
     fun a ha b hb => Subgroup.mem_centralizer_iff.1 hb.2 a (hUL ha)
   have hdecomp : ∀ v ∈ V, ∃ u ∈ blockU L, ∃ c ∈ T' ⊓ Subgroup.centralizer (L : Set G),
       v = u * c := by
     intro v hv
     have : v ∈ blockU L ⊔ (T' ⊓ Subgroup.centralizer (L : Set G)) := hQ ▸ hVQ hv
-    exact TDC111.mem_sup_of_commute' hcomm this
+    exact exists_mul_of_mem_sup_of_comm hcomm this
   obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ : ∃ a ∈ V, ∃ b ∈ V, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
     have h3 : 2 < (V : Set G).ncard := by
       have := Nat.card_coe_set_eq (V : Set G)
@@ -148,7 +150,7 @@ theorem false_of_alt5Block {H T M V L : Subgroup G}
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans le_sup_left) hnorm
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-    exact h1.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT'syl)
+    exact h1.trans (pCoreOf_le_of_isSylowTwoOf hT'syl)
   have hker : ∀ x : ↥L, α x = 1 → (x : G) ∈ T := fun x hx => by
     have hxk : x ∈ CFSG.pCore 2 ↥L := by
       rw [← hαk]

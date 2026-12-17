@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2
 import CFSG.GroupTheory.ConjTransport
 import CFSG.GroupTheory.SylowIntersectionControl.GomiGstar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,17 +19,13 @@ section Module
 
 variable {W : Type} [CommGroup W] {Y A : Subgroup (MulAut W)} {y : MulAut W}
 
-private theorem map_conj_eq_self_of_mem {H : Subgroup (MulAut W)} {g : MulAut W} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)
-
 theorem le_of_mem_gomiNSet {N : Subgroup (MulAut W)} (hN : N ∈ gomiNSet Y) : N ≤ Y := by
   obtain ⟨B, hB, rfl⟩ := hN
   have hBY : B ≤ Y := hB.1.1.1
   refine iSup₂_le fun g hg => ?_
   calc B.map (MulAut.conj g).toMonoidHom ≤ Y.map (MulAut.conj g).toMonoidHom :=
         Subgroup.map_mono hBY
-    _ = Y := map_conj_eq_self_of_mem (gomiGstar0_le Y hg)
+    _ = Y := s16n9b_map_conj_of_mem (gomiGstar0_le Y hg)
 
 theorem map_conj_mem_gomiNSet {N : Subgroup (MulAut W)} (hN : N ∈ gomiNSet Y) (hy : y ∈ Y) :
     N.map (MulAut.conj y).toMonoidHom ∈ gomiNSet Y := by
@@ -43,10 +42,10 @@ theorem map_conj_mem_gomiNSet {N : Subgroup (MulAut W)} (hN : N ∈ gomiNSet Y) 
   simp only [Subgroup.map_iSup]
   refine le_antisymm (iSup₂_le fun g hg => ?_) (iSup₂_le fun g hg => ?_)
   · refine le_iSup₂_of_le (y * g * y⁻¹) (hconj g hg) ?_
-    rw [map_conj_map_conj y g B, map_conj_map_conj (y * g * y⁻¹) y B]
+    rw [ct2_map_map y g B, ct2_map_map (y * g * y⁻¹) y B]
     rw [show y * g * y⁻¹ * y = y * g by group]
   · refine le_iSup₂_of_le (y⁻¹ * g * y) (hconj' g hg) ?_
-    rw [map_conj_map_conj g y B, map_conj_map_conj y (y⁻¹ * g * y) B]
+    rw [ct2_map_map g y B, ct2_map_map y (y⁻¹ * g * y) B]
     rw [show y * (y⁻¹ * g * y) = g * y by group]
 
 theorem exists_mem_pstarSet_le [Finite W] (hA : A ∈ Pset Y) : ∃ B ∈ PstarSet Y, B ≤ A := by
@@ -102,13 +101,13 @@ theorem le_normalizer_iSup_map_conj (Y L : Subgroup Γ) :
     refine iSup_le fun y => iSup_le fun hy => ?_
     rw [← Subgroup.map_le_iff_le_comap]
     change (L.map (MulAut.conj y).toMonoidHom).map (MulAut.conj z).toMonoidHom ≤ _
-    rw [map_conj_map_conj z y L]
+    rw [ct2_map_map z y L]
     exact le_iSup₂_of_le (z * y) (Y.mul_mem hz hy) le_rfl
   · refine iSup_le fun y => iSup_le fun hy => ?_
     calc L.map (MulAut.conj y).toMonoidHom
         = (L.map (MulAut.conj (z⁻¹ * y)).toMonoidHom).map
             (MulAut.conj z).toMonoidHom := by
-          rw [map_conj_map_conj z (z⁻¹ * y) L]
+          rw [ct2_map_map z (z⁻¹ * y) L]
           rw [show z * (z⁻¹ * y) = y by group]
       _ ≤ (⨆ y ∈ Y, L.map (MulAut.conj y).toMonoidHom).map
             (MulAut.conj z).toMonoidHom :=
@@ -128,15 +127,6 @@ theorem iSup_map_conj_le_normalizer
       mul_one]
     exact ha
 
-private theorem mem_sup_of_le_normalizer {A B : Subgroup Γ}
-    (h : A ≤ Subgroup.normalizer (B : Set Γ)) {x : Γ} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B h
-  have hx' : x ∈ (↑(A ⊔ B) : Set Γ) := hx
-  rw [hset] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem exists_mem_map_conj_eq (hSY : S ≤ Y)
     (hN : (⨆ y ∈ Y, L.map (MulAut.conj y).toMonoidHom) ≤ Subgroup.normalizer (L : Set Γ))
     (hsup : (⨆ y ∈ Y, L.map (MulAut.conj y).toMonoidHom) ⊔ S = Y) {y : Γ} (hy : y ∈ Y) :
@@ -144,22 +134,11 @@ theorem exists_mem_map_conj_eq (hSY : S ≤ Y)
   have hSN : S ≤ Subgroup.normalizer
       ((⨆ y ∈ Y, L.map (MulAut.conj y).toMonoidHom : Subgroup Γ) : Set Γ) :=
     hSY.trans (le_normalizer_iSup_map_conj Y L)
-  obtain ⟨s, hs, n, hn, rfl⟩ := mem_sup_of_le_normalizer hSN (by rw [sup_comm, hsup]; exact hy)
+  obtain ⟨s, hs, n, hn, rfl⟩ := mem_sup_of_normalizer hSN (by rw [sup_comm, hsup]; exact hy)
   refine ⟨s, hs, ?_⟩
   have hnL : L.map (MulAut.conj n).toMonoidHom = L :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hN hn)
-  rw [← map_conj_map_conj s n L, hnL]
-
-private theorem subgroupOfEquiv_map {H K : Subgroup Γ} (hHK : H ≤ K) (B : Subgroup Γ) :
-    (B.subgroupOf H).map (Subgroup.subgroupOfEquivOfLe hHK).symm.toMonoidHom =
-      (B.subgroupOf K).subgroupOf (H.subgroupOf K) := by
-  ext x
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    exact hb
-  · intro hx
-    exact ⟨Subgroup.subgroupOfEquivOfLe hHK x, hx,
-      (Subgroup.subgroupOfEquivOfLe hHK).symm_apply_apply x⟩
+  rw [← ct2_map_map s n L, hnL]
 
 theorem isComponent_subgroupOf_of_normal (hKX : K ≤ X) (hXY : X ≤ Y)
     (hX : (X.subgroupOf Y).Normal) (hK : CFSG.IsComponent (K.subgroupOf X)) :

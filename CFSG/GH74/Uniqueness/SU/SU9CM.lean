@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU9Cfg
 public import CFSG.GH74.Uniqueness.SU.SU7Gen6
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -142,7 +148,7 @@ theorem class_eq (hc : Ctx19 S U M V x z A B R) (h194M : pPrimeCore 2 ↥M = ⊥
       simpa [mul_assoc] using this
     have ha1 : a ≠ 1 := fun h => haU (h ▸ U.one_mem)
     have h2 : orderOf (m * a * m⁻¹) = 2 := by
-      rw [Cfg.orderOf_conj']
+      rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact orderOf_eq_prime (by rw [pow_two]; exact Cfg.A_sq hc a ha) ha1
     exact ⟨hc.c19.invol _ hT h2, hnU⟩
   · rintro ⟨hAB, hU⟩
@@ -168,7 +174,7 @@ theorem conjSub_A_of_cent (hc : Ctx19 S U M V x z A B R)
     (hTM' : ∀ m ∈ M, ∀ t ∈ Tsub S U, m * t * m⁻¹ ∈ Tsub S U) {a w : G} (ha : a ∈ A)
     (haU : a ∉ U) (hwM : w ∈ M) (hwa : w * a = a * w) : conjSub w A = A := by
   have hwN : w ∈ normalizer ((Tsub S U : Subgroup G) : Set G) :=
-    Gen.mem_normalizer_of_conj_le (hTM' w hwM)
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (hTM' w hwM)
   have hle : conjSub w A ≤ Tsub S U := by
     intro y hy
     rw [mem_conjSub] at hy
@@ -200,7 +206,7 @@ theorem conjSub_B_of_cent (hc : Ctx19 S U M V x z A B R)
     (haU : a ∉ U) (hwM : w ∈ M) (hwa : w * a = a * w) : conjSub w B = B := by
   have hwA := conjSub_A_of_cent hc hTM' ha haU hwM hwa
   have hwN : w ∈ normalizer ((Tsub S U : Subgroup G) : Set G) :=
-    Gen.mem_normalizer_of_conj_le (hTM' w hwM)
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (hTM' w hwM)
   have hle : conjSub w B ≤ Tsub S U := by
     intro y hy
     rw [mem_conjSub] at hy
@@ -330,7 +336,7 @@ theorem w_fpf_U (hc : Ctx19 S U M V x z A B R)
     ∀ u ∈ U, u ≠ 1 → w * u * w⁻¹ ≠ u := by
   have hw3 : w ^ 3 = 1 := by rw [← hw]; exact pow_orderOf_eq_one w
   have hwU : w ∈ normalizer (U : Set G) :=
-    Gen.mem_normalizer_of_conj_le (Cfg.U_normal_M hc hTM' w hwM)
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (Cfg.U_normal_M hc hTM' w hwM)
   have hmod := modEq_three hwU hw3
   have hm1 : Nat.card ↥(U ⊓ centralizer ({w} : Set G)) % 3 = 1 := by
     have := hmod
@@ -395,18 +401,6 @@ theorem card_A1 (hc : Ctx19 S U M V x z A B R)
     exact (mem_centralizer_singleton_iff.1 this.2).symm
 
 omit [Finite G] in
-theorem eq_one_of_sq_of_mem_zpowers {w p : G} (hw3 : w ^ 3 = 1) (hp : p ∈ zpowers w)
-    (hp2 : p * p = 1) : p = 1 := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp
-  have h3 : (w ^ j) ^ 3 = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw3, one_zpow]
-  have : (w ^ j) ^ 3 = w ^ j * (w ^ j * w ^ j) := by
-    rw [pow_succ, pow_two]; group
-  rw [hp2, mul_one] at this
-  calc w ^ j = (w ^ j) ^ 3 := this.symm
-    _ = 1 := h3
-
-omit [Finite G] in
 theorem inf_zpowers_eq_bot {K : Subgroup G} {w : G} (hw3 : w ^ 3 = 1) (hK2 : ∀ k ∈ K, k * k = 1) :
     K ⊓ zpowers w = ⊥ := by
   rw [eq_bot_iff]
@@ -417,7 +411,7 @@ theorem inf_zpowers_eq_bot {K : Subgroup G} {w : G} (hw3 : w ^ 3 = 1) (hK2 : ∀
 theorem zpowers_le_normalizer_U (hc : Ctx19 S U M V x z A B R)
     (hTM' : ∀ m ∈ M, ∀ t ∈ Tsub S U, m * t * m⁻¹ ∈ Tsub S U) {w : G} (hwM : w ∈ M) :
     zpowers w ≤ normalizer (U : Set G) :=
-  Subgroup.zpowers_le.2 (Gen.mem_normalizer_of_conj_le (Cfg.U_normal_M hc hTM' w hwM))
+  Subgroup.zpowers_le.2 (StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (Cfg.U_normal_M hc hTM' w hwM))
 
 theorem mem_W_iff (hc : Ctx19 S U M V x z A B R)
     (hTM' : ∀ m ∈ M, ∀ t ∈ Tsub S U, m * t * m⁻¹ ∈ Tsub S U) {w : G} (hwM : w ∈ M) {g : G} :
@@ -482,7 +476,7 @@ theorem card_A1_sup_W (hc : Ctx19 S U M V x z A B R)
     (hCT : ∀ m ∈ M, (∀ t ∈ Tsub S U, m * t = t * m) → m ∈ Tsub S U) {a w : G} (ha : a ∈ A)
     (haU : a ∉ U) (hwM : w ∈ M) (hwa : w * a = a * w) (hw : orderOf w = 3) :
     Nat.card ↥((A ⊓ centralizer ({w} : Set G)) ⊔ (zpowers w ⊔ U)) = 48 := by
-  have h := card_sup_mul_card_inf_of_commute (A ⊓ centralizer ({w} : Set G)) (zpowers w ⊔ U)
+  have h := k3_card_sup_mul_card_inf (A ⊓ centralizer ({w} : Set G)) (zpowers w ⊔ U)
     (A1_comm_W hc)
   rw [A1_inf_W hc hTM' hCT ha haU hwM hwa hw, card_A1 hc hTM' hCT ha haU hwM hwa hw,
     card_W hc hTM' hwM hw, Subgroup.card_bot] at h

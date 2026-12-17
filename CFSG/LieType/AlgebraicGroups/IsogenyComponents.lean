@@ -4,7 +4,7 @@ public import CFSG.LieType.AlgebraicGroups.CentralProductMorphism
 public import TauCeti.Algebra.AlgebraicGroup.CommHopfAlgCat.Flat
 public import TauCeti.Algebra.AlgebraicGroup.Isogeny.Basic
 public import TauCeti.Algebra.HopfAlgebra.HopfIdeal.Reduction
-public import TauCeti.Algebra.AlgebraicGroup.Smooth.AlgebraicallyClosed
+public import TauCeti.Algebra.AlgebraicGroup.Smooth.PerfectField
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Normal.Image
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Image.Smooth
 public import TauCeti.Algebra.AlgebraicGroup.Solvable.Reduced
@@ -138,7 +138,7 @@ theorem smooth_quotient_reduction
     Algebra.Smooth k (TauCeti.FiniteTypeCommHopfAlgCat.quotient X
       (TauCeti.HopfIdeal.reduction k X)) :=
   (TauCeti.smoothCommHopfAlgProperty_iff _).mp
-    (TauCeti.smoothCommHopfAlgProperty_of_isAlgClosed_of_isReduced k
+    (TauCeti.smoothCommHopfAlgProperty_of_perfectField_of_isReduced k
       (TauCeti.FiniteTypeCommHopfAlgCat.quotient X (TauCeti.HopfIdeal.reduction k X)).obj)
 
 theorem isIsogeny_comp_reduction
@@ -218,7 +218,7 @@ theorem semisimple_of_finite_of_injective
   let Q := TauCeti.FiniteTypeCommHopfAlgCat.quotient Xbar I
   let g : Hbar.obj ⟶ Q.obj := fb ≫ CommHopfAlgCat.mkQuotient Xbar.obj I
   let : Module.Flat (AlgebraicClosure k)
-      (Hbar ⧸ RingHom.ker g.hom.toAlgHom) := Module.Flat.of_free
+      (Hbar ⧸ RingHom.ker g.hom.toAlgHom.toRingHom) := Module.Flat.of_free
   have hJker : J = TauCeti.HopfIdeal.ker g.hom := by
     ext a
     rw [TauCeti.HopfIdeal.mem_comap, TauCeti.HopfIdeal.mem_ker]

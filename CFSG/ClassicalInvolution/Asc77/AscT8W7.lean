@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8W6
 public import CFSG.ClassicalInvolution.Asc77.AscT8W4
 public import CFSG.ClassicalInvolution.Asc77.AscT8W5
 public import CFSG.ClassicalInvolution.Asc77.AscT8Y1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,7 +69,7 @@ theorem exists_good_involution_E4 [IsSimpleGroup G] (hs : Std8 p f Ω K J S R T 
     have := congrArg (fun y => g * y * g⁻¹) h
     simpa [mul_assoc] using this
   have hgN : g ∈ sigmaNorm Ω K := s26_omegaNbrGen_le_sigmaNorm hΩ.conjInvariant hK hgX
-  have hJmem : J ∈ dComp Ω K := T8.mem_dComp_of_mem_omegaNbr hs.hJ
+  have hJmem : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hs.hJ
   have hJ1mem : conjSub g⁻¹ J ∈ dComp Ω K := ((sigmaNorm Ω K).inv_mem hgN J).mp hJmem
   have hb : IsUniqueInvolution (conjSub g⁻¹ J) (g⁻¹ * t * g) := by
     have := hs.ht.conj g⁻¹
@@ -83,7 +84,7 @@ theorem exists_good_involution_E4 [IsSimpleGroup G] (hs : Std8 p f Ω K J S R T 
   obtain ⟨y, hyX, hy⟩ := exists_conj_mul_E4 hs hdisc hE hgX hgne htt1
   have hyN : y ∈ sigmaNorm Ω K := s26_omegaNbrGen_le_sigmaNorm hΩ.conjInvariant hK hyX
   have hC2 : Subgroup.centralizer ({t * (g⁻¹ * t * g)} : Set G) ≤ sigmaNorm Ω K := by
-    refine T8.centralizer_le_of_conj hyN ?_
+    refine centralizer_le_of_conj hyN ?_
     have : y⁻¹ * (t * (g⁻¹ * t * g)) * y = t := by rw [← hy]; group
     rw [this]
     exact hCt
@@ -108,7 +109,7 @@ theorem oddCoreOf_layerJoin_le_E4 [IsSimpleGroup G] (hs : Std8 p f Ω K J S R T 
   have hK : K ∈ Ω := hs.stand.mem
   obtain ⟨t₁, ht1sq, ht1ne, hne, htt1, hzt1, -, -, -, hC1, hC2, -⟩ :=
     exists_good_involution_E4 hs hdisc hE
-  have hJmem : J ∈ dComp Ω K := T8.mem_dComp_of_mem_omegaNbr hs.hJ
+  have hJmem : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hs.hJ
   have hCt : Subgroup.centralizer ({t} : Set G) ≤ sigmaNorm Ω K :=
     (T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hJΩ (hnt _ hJΩ) hs.ht).trans
       (T8.normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK hJmem)

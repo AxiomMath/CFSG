@@ -64,7 +64,7 @@ theorem le_oddCoreOf_sup_zpowers {E : Subgroup G} {z : G} (hzE : z ∈ E) (hz2 :
     exact Nat.odd_iff.mpr (by omega)
   have hK₀norm : E ≤ Subgroup.normalizer (K₀ : Set G) := by
     intro e he
-    refine mem_normalizer_of_conjSub_le ?_
+    refine Thompson.mem_normalizer_of_conjSub_le ?_
     rintro _ ⟨y, ⟨y', hy', rfl⟩, rfl⟩
     refine ⟨⟨e, he⟩ * y' * ⟨e, he⟩⁻¹, ?_, rfl⟩
     exact (inferInstance : Kr.Normal).conj_mem y' hy' ⟨e, he⟩

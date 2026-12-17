@@ -44,7 +44,7 @@ theorem linJNoTriD4_holds :
   have : Finite J :=
     CFSG.RankThree.PerfectCover.finite_of_quasisimple_finite_central_quotient
       (X := R) ⟨⟨hmark.1⟩, hsimple, hnaJ⟩ θ
-  obtain ⟨k, -, hk⟩ := CFSG.StandardType.LayerExcThree.exists_card_eq_two_pow (D := E)
+  obtain ⟨k, -, hk⟩ := spHomTriv_card (F := E)
   have hiso : Nonempty (J ⧸ Subgroup.center J ≃* StatedProj (StatedSL m E)) := by
     obtain ⟨e⟩ := hJ.2.2
     obtain ⟨φ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.largeEvenProj_equiv_statedProj

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3QuotientCent
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -30,15 +31,12 @@ theorem card_map_mul_two (hc : PartC T Q P₁ e u) (hZ : ∀ x, x ∈ Z ↔ x = 
   have := Subgroup.relIndex_mul_card Z K
   rwa [inf_eq_left.mpr hZK] at this
 
-theorem card_quaternionGroup_two : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 theorem card_map_right (hc : PartC T Q P₁ e u) (φ : P₁ ≃* QuaternionGroup 2)
     (hZ : ∀ x, x ∈ Z ↔ x = 1 ∨ x = e) : Nat.card (P₁.map (QuotientGroup.mk' Z)) = 4 := by
   have h := hc.card_map_mul_two Z hZ (K := P₁) fun x hx => by
     rcases (hZ x).mp hx with rfl | rfl
     exacts [P₁.one_mem, hc.mem_right]
-  rw [Nat.card_congr φ.toEquiv, card_quaternionGroup_two] at h
+  rw [Nat.card_congr φ.toEquiv, card_quaternion_two] at h
   omega
 
 theorem dihedralTwo_prod_mul_comm :

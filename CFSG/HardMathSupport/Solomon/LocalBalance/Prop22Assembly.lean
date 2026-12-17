@@ -5,14 +5,13 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I19_1Lemma25
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma26
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I253Consumers
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28b
+import CFSG.Shared.FeitThompson.OddOrderTheorem_6
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.LocalBalance
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
-
-theorem inputFeitThompson' : InputFeitThompson := fun _ _ _ h => CFSG.FeitThompson.isSolvable_of_odd_natCard _ h
 
 structure Sec2Inputs (i183 : CFSG.HardMathSupport.Solomon.UniquenessMaximal.Input18_3_4) (i112F : Input11_2Full) : Prop where
   i19_10 : Input19_10
@@ -57,6 +56,6 @@ theorem lemma29 {i183 : CFSG.HardMathSupport.Solomon.UniquenessMaximal.Input18_3
 end Sec2Inputs
 
 theorem prop22_of_inputs {i183 : CFSG.HardMathSupport.Solomon.UniquenessMaximal.Input18_3_4} {i112F : Input11_2Full} (I : Sec2Inputs i183 i112F) : Prop22 :=
-  prop22_of_lemmas inputFeitThompson' I.lemma24 I.lemma26 I.lemma27 I.lemma28 I.lemma29
+  prop22_of_lemmas UniquenessMaximal.inputFT I.lemma24 I.lemma26 I.lemma27 I.lemma28 I.lemma29
 
 end CFSG.HardMathSupport.Solomon.LocalBalance

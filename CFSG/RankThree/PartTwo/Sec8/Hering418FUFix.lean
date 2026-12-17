@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FLinFix
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,7 +52,7 @@ theorem commutator_mem_fixedCoreU {y z : unitaryPSU h 3} (hy : psuField h σ y =
   obtain ⟨t, ht, hBt⟩ := exists_scalar_of_psuField_fixed hz
   have hcomm : suField h σ ⁅A, B⁆ = ⁅A, B⁆ := by
     rw [map_commutatorElement, hAs, hBt]
-    exact commutatorElement_mul_central (unitaryScalars_le_center h 3 hs)
+    exact commutator_mul_central_gc (unitaryScalars_le_center h 3 hs)
       (unitaryScalars_le_center h 3 ht) A B
   obtain ⟨C, hC⟩ := (mem_range_suIncl_iff h h₀ hbar _).mpr hcomm
   refine ⟨C, ?_⟩

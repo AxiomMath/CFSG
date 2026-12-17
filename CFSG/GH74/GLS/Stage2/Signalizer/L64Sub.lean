@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt43E
 public import CFSG.GH74.GLS.Stage2.Signalizer.Bridge
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.GH74.GLS.Stage2.Local.Basic
+import CFSG.Shared.GroupTheory.LocalCores.Layer
 
 public section
 
@@ -36,17 +37,6 @@ theorem commutator_layer_eq_bot_of_le {Y : Type*} [Group Y] [Finite Y] {D : Subg
       _ ≤ ⊥ := le_rfl
   exact CFSG.LocalCores.perfect_double_commutator
     (CFSG.LocalCores.layer_isPerfect (G := Y)) hdbl
-
-theorem layer_quot_le {Y Q : Type*} [Group Y] [Group Q] (π : Y →* Q)
-    (hπ : Function.Surjective π) : (layer Y).map π ≤ layer Q := by
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun K hK => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  by_cases hKf : K ≤ π.ker
-  · rw [(Subgroup.map_eq_bot_iff K).mpr hKf]
-    exact bot_le
-  · exact CFSG.LocalCores.component_le_layer
-      ⟨CFSG.LocalCores.isQuasisimple_map hK.1 π hKf, hK.2.map hπ⟩
 
 theorem commutator_layer_quot_ne_bot {Y : Type*} [Group Y] [Finite Y] {O : Subgroup Y}
     [O.Normal] (hO : Group.IsSolvable ↥O) {Z : Subgroup Y} (hZ : ⁅layer Y, Z⁆ ≠ ⊥) :

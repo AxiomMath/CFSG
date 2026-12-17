@@ -271,15 +271,6 @@ theorem centralizer_le_labelStabilizer (V E : Subgroup H) [E.Normal]
   rw [hx']
   exact Representation.char_conj (eb.representation μ).representation x ⟨y, hy⟩
 
-theorem coefficientBlockDefect_of_subgroupsConjugate (basis : FiniteIrreducibleCharacterBasis H)
-    (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal] {p : ℕ} [Fact p.Prime]
-    {χ : basis.index} {D D' : Subgroup H} (hD : coefficientBlockDefect basis ideal p χ D)
-    (hDD' : subgroupsConjugate D D') : coefficientBlockDefect basis ideal p χ D' := by
-  obtain ⟨X, hX, hXval⟩ := hD.1
-  refine ⟨⟨X, classDefect_of_subgroupsConjugate p hX hDD', hXval⟩, fun Y other hY hYval => ?_⟩
-  exact subgroupSubconjugate_trans
-    (subgroupsConjugate_subconjugate (subgroupsConjugate_symm hDD')) (hD.2 Y other hY hYval)
-
 omit [Fintype H] in
 theorem natCast_eq_one_of_odd {k : Type*} [CommRing k] [CharP k 2] {n : ℕ} (hn : Odd n) :
     (n : k) = 1 := by
@@ -319,7 +310,7 @@ theorem orbitSum_coeff (E : Subgroup H) (eb : FiniteIrreducibleCharacterBasis E)
         (complexCharacterIdempotent (eb.representation μ').character)).coeff (x : H) =
       ∑ μ' ∈ Ω, (eb.representation μ').character 1 / (Nat.card E : ℂ) *
         (eb.representation μ').character x⁻¹ := by
-  rw [MonoidAlgebra.coeff_sum, Finset.sum_apply' (s := Ω)]
+  rw [MonoidAlgebra.coeff_sum, sum_apply (s := Ω)]
   refine Finset.sum_congr rfl fun μ' _ => ?_
   rw [show (x : H) = E.subtype x from rfl, embedded_coeff _ (Subgroup.subtype_injective E),
     complexCharacterIdempotent_coeff]
@@ -328,7 +319,7 @@ theorem orbitSum_coeff_zero (E : Subgroup H) (eb : FiniteIrreducibleCharacterBas
     (Ω : Finset eb.index) (y : H) (hy : y ∉ E) :
     (∑ μ' ∈ Ω, MonoidAlgebra.mapDomainRingHom ℂ E.subtype
         (complexCharacterIdempotent (eb.representation μ').character)).coeff y = 0 := by
-  rw [MonoidAlgebra.coeff_sum, Finset.sum_apply' (s := Ω)]
+  rw [MonoidAlgebra.coeff_sum, sum_apply (s := Ω)]
   refine Finset.sum_eq_zero fun μ' _ => ?_
   apply embedded_coeff_zero
   rintro ⟨x, rfl⟩
@@ -563,7 +554,7 @@ theorem order_eight_normal_four_group_orbit_defect_parity {H : Type*} [Group H] 
       change (reducedBrauerProjectionHom ideal 2 (Q : Subgroup H) Q.isPGroup _ le_rfl
         (Subgroup.centralizer_le_normalizer _) eB).coeff c = _
       rw [reducedBrauerProjectionHom_coeff, ite_eq_left c.property]
-      simp only [MonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
+      simp only [MonoidAlgebra.coeff_zero, FunLike.coe_zero, Pi.zero_apply]
       by_cases hcE : (c : H) ∈ E
       · apply even_orbit_residue_eq_zero ideal E eb hEodd Q μ heven ⟨c, hcE⟩
           (fun q hq => Subgroup.mem_centralizer_iff.mp c.property q hq)
@@ -579,7 +570,7 @@ theorem order_eight_normal_four_group_orbit_defect_parity {H : Type*} [Group H] 
       (Q : Subgroup H) _ le_rfl (Subgroup.centralizer_le_normalizer _) eB) =
         centralCharacterResidueHom hb ideal χ eB at h1
     rw [heBχ, centralCharacterResidueHom_zero_of_coefficient_reduction_zero lb ideal _ hred γ] at h1
-    exact zero_ne_one h1
+    exact Ideal.Quotient.zero_ne_one_iff.mpr (Ideal.IsMaximal.ne_top inferInstance) h1
   have hVD : V ≤ D := normal_p_le_coefficientBlockDefect hb ideal 2 V hVp hD
   have hDp : IsPGroup 2 D := coefficientBlockDefect_isPGroup hb ideal hD
   have hDQ : subgroupSubconjugate D (Q : Subgroup H) :=
@@ -592,7 +583,7 @@ theorem order_eight_normal_four_group_orbit_defect_parity {H : Type*} [Group H] 
     have hle := subgroupSubconjugate_card_le hsub
     have hconj : subgroupsConjugate (Q : Subgroup H) D :=
       subgroupsConjugate_of_subconjugate_card_ge hsub (by omega)
-    exact coefficientBlockDefect_of_subgroupsConjugate hb ideal hD (subgroupsConjugate_symm hconj)
+    exact DihedralAssociates.coefficientBlockDefect_of_conj hb ideal hD (subgroupsConjugate_symm hconj)
   have hVdef : Even Ω.card → coefficientBlockDefect hb ideal 2 χ V := fun heven => by
     have hnot := hevensub heven
     have hD4 : Nat.card D = 4 := by

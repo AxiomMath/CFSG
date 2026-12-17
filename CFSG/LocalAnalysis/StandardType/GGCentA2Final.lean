@@ -27,24 +27,6 @@ open scoped MatrixGroups
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation)
 open CFSG.ComponentClassification.CatalogueBGraphForm (slGraphAut)
 
-private theorem a2f_normal_eq_top_or_le_center {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) {N : Subgroup Q} (hN : N.Normal) :
-    N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hcomm : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center Q) hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
 private theorem a2f_frame_ker_le_center
     {L : Type} [Field L] {φ : SL(3, L) →* ModGL .E6 L}
     {σφ : Fin 3 → Fin 3 → Fin Tag.E6.rank → ℤ} (hφ : IsSLFrame φ σφ) :
@@ -52,7 +34,7 @@ private theorem a2f_frame_ker_le_center
   have hq : CFSG.Open.IsQuasisimple SL(3, L) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2
       (CFSG.LieType.Universal.SpecialLinear.isQuasisimple (m := 2) (F := L) le_rfl)
-  rcases a2f_normal_eq_top_or_le_center hq φ.normal_ker with h | h
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hq φ.normal_ker with h | h
   · exfalso
     have h01 : (0 : Fin 3) ≠ 1 := by decide
     obtain ⟨ε, hε⟩ := hφ.transv 0 1 h01
@@ -93,38 +75,6 @@ private theorem a2f_diag_shift {G : Type*} [Group G] (n : G) (hn3 : n ^ 3 = 1) (
     group
   rw [h1]
   exact mul_inv_eq_iff_eq_mul.2 ((hc.pow_left j).eq)
-
-private lemma a2f_eq_of_isComponentOf_le_of_quasisimple {G : Type*} [Group G]
-    {K Δ C : Subgroup G} (hKC : CFSG.Assembly.IsComponentOf K C)
-    (hKΔ : K ≤ Δ) (hΔC : Δ ≤ C) (hΔq : CFSG.Open.IsQuasisimple ↥Δ)
-    (hKq : CFSG.IsQuasisimple ↥K) :
-    K = Δ := by
-  have hKsub : CFSG.Assembly.IsSubnormal K Δ := by
-    have h := hKC.2.1.inf_of_le hΔC
-    rwa [inf_eq_left.mpr hKΔ] at h
-  have hsubM : (K.subgroupOf Δ).IsSubnormal :=
-    (CFSG.Assembly.IsSubnormal.iff_subgroupOf hKΔ).mp hKsub
-  have hsub : CFSG.Open.IsSubnormal (K.subgroupOf Δ) ⊤ :=
-    (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open _ _).mp
-      ((CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_top_iff_mathlib
-        (K.subgroupOf Δ)).mpr hsubM)
-  rcases CFSG.ComponentClassification.Quasisimple.subnormal_le_center_or_eq_top hΔq
-    (K.subgroupOf Δ) hsub with hc | htop
-  · exfalso
-    have hab2 : ∀ a b : ↥K, a * b = b * a := by
-      intro a b
-      let aΔ : ↥Δ := ⟨(a : G), hKΔ a.2⟩
-      let bΔ : ↥Δ := ⟨(b : G), hKΔ b.2⟩
-      have haΔ : aΔ ∈ K.subgroupOf Δ := by rw [Subgroup.mem_subgroupOf]; exact a.2
-      have ha : aΔ ∈ Subgroup.center ↥Δ := hc haΔ
-      have h := Subgroup.mem_center_iff.mp ha bΔ
-      exact Subtype.ext (Subtype.ext_iff.mp h).symm
-    obtain ⟨x, y, hxy⟩ := hKq.2.2
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥K) x
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥K) y
-    refine hxy ?_
-    simp only [← map_mul, hab2 a b]
-  · exact le_antisymm hKΔ (Subgroup.subgroupOf_eq_top.mp htop)
 
 
 theorem langNontoralA2Descent_holds
@@ -231,7 +181,7 @@ theorem langNontoralA2Descent_holds
         Set (ModGL .E6 L)) :=
     fun x hx => Subgroup.mem_inf.2 ⟨hQΓ hx, (Subgroup.mem_inf.1 (hQadj hx)).2⟩
   have hKQeq : K = Q :=
-    a2f_eq_of_isComponentOf_le_of_quasisimple (CFSG.Assembly.isComponentOf_iff_open.mpr hK) hKQ
+    a2s_eq_of_isComponentOf_le_of_quasisimple (CFSG.Assembly.isComponentOf_iff_open.mpr hK) hKQ
       hQX hQq hKnat
   have hfield : GGCompFieldAt (2 ^ f) K := by
     rcases hQlie with ⟨-, hLie⟩ | ⟨-, hLie⟩

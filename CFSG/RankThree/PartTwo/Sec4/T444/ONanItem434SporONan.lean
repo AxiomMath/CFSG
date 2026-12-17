@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestON
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item416
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.Native.ONTripleUnique
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -64,12 +67,12 @@ theorem item434Spor_ONan_9Cover :
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
   have b' : NativeSporadic.Carrier .ONan ≃* Spor .ONan := b
   have hcard : Nat.card (Spor .ONan) = 460815505920 := by
-    rw [← Nat.card_congr b.toEquiv, CFSG.Sporadic.ON.card_ON]
+    rw [← Nat.card_congr b.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
   have : Finite (Spor .ONan) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have : IsSimpleGroup (layer G ⧸ Subgroup.center (layer G)) := hc.isQuasisimple.2.1
   have : IsSimpleGroup (Spor .ONan) := e₀.symm.isSimpleGroup
   have hcen : Subgroup.center (Spor .ONan) = ⊥ :=
-    Item434Spor.center_eq_bot_of_simple (by rw [hcard]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [hcard]; norm_num)
   have hout : ¬ 3 ∣ Nat.card (Outer (Spor .ONan)) := by
     rw [← Nat.card_congr (equivalence b').toEquiv]
     exact inputs47Core_outON
@@ -88,17 +91,17 @@ theorem item434Spor_ONan_9Cover :
     rw [h9'] at h1
     omega
   have h9' : Nat.card (A.map (quotConj e₀)) = 9 := by
-    rw [Item434Spor.card_map_quotConj hc e₀]
+    rw [Item434Cover.card_map_quotConj_eq hc e₀]
     exact h9
   set P := (A.map (quotConj e₀)).comap (MulAut.conj : Spor .ONan →* MulAut (Spor .ONan))
     with hP
   have hPmap : P.map MulAut.conj = A.map (quotConj e₀) :=
     Item434Kit.map_comap_conj_eq hc e₀ hout
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hP9 : Nat.card P = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hPmap, h9']
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    Item434Kit.isElemAbelian_of_map_injective hinj
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj
       (hPmap ▸ Item434Kit.isElemAbelian_map_quotConj hc e₀)
   have : Group.IsPerfect (layer G) := hc.isQuasisimple.1
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -128,7 +131,7 @@ theorem item434Spor_ONan_9Cover :
         intro hcent
         have hmem : Sporadic.ONTriple416.ι ψ a' ∈
             layer G ⊓ Subgroup.centralizer (layer G : Set G) := ⟨(ψ.symm a').2, hcent⟩
-        rw [CFSG.GroupTheory.inf_centralizer_eq_map_center] at hmem
+        rw [inf_centralizer_self_eq] at hmem
         obtain ⟨z, hz, hzeq⟩ := hmem
         have hza : ψ.symm a' = z := Subtype.ext hzeq.symm
         apply hna'
@@ -199,7 +202,7 @@ theorem item434Spor_ONan_9Cover :
     obtain ⟨l₁, c₁, hc₁, hac₁, hl₁P⟩ := hlift a₁ ha₁A
     obtain ⟨l₂, c₂, hc₂, hac₂, hl₂P⟩ := hlift a₂ ha₂A
     have hT3 : IsPGroup 3 (P.comap (layerQuot e₀)) :=
-      (Sec5.isPGroup_of_isElemAbelian hPe).comap_of_ker_isPGroup (layerQuot e₀) (by
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPe).comap_of_ker_isPGroup (layerQuot e₀) (by
         rw [ker_layerQuot]
         exact hc.isPGroup_center_layer)
     have hT3' : IsPGroup 3 ((P.comap (layerQuot e₀)).map ψ.toMonoidHom) := hT3.map _

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42A0Set
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AgMem
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Equiv
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Inv2
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,19 +39,19 @@ theorem f431Lie_u42 :
   t_mem := Subgroup.mem_map_of_mem _ tY_mem_T
   hz := (MulEquiv.orderOf_eq eG xY).trans orderOf_xY
   ht := (MulEquiv.orderOf_eq eG tY).trans orderOf_tY
-  not_conj := fun h => not_isConj_x_t ((isConj_map_iff eG).1 h)
+  not_conj := fun h => not_isConj_x_t ((CFSG.isConj_map_iff eG).1 h)
   classes := by
     intro x hx
     have hy : orderOf (eG.symm x) = 2 := (MulEquiv.orderOf_eq eG.symm x).trans hx
     rcases classes hy with h | h
     · left
-      simpa using (isConj_map_iff eG).2 h
+      simpa using (CFSG.isConj_map_iff eG).2 h
     · right
-      simpa using (isConj_map_iff eG).2 h
+      simpa using (CFSG.isConj_map_iff eG).2 h
   cent_z := by
-    rw [centralizer_map, centralizer_x, Mb1_eq]
+    rw [centralizer_singleton_mulEquiv, centralizer_x, Mb1_eq]
   cent_t := by
-    rw [centralizer_map, Mb2_eq]
+    rw [centralizer_singleton_mulEquiv, Mb2_eq]
     exact Subgroup.map_mono centralizer_t_le
   center_T := by
     intro w hw hc hw1

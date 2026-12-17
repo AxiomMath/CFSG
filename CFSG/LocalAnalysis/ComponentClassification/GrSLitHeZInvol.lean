@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZFacts
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZKey
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,7 +49,7 @@ theorem heldInvolAutFact :
           _ = y * y := by group
       rw [← h1]
       exact mul_mem hnn (inv_mem (mul_mem hyc hyc))
-    rw [HeZ.inf_centralizer_eq_bot (HeZ.center_eq_bot_of_held e), mem_bot] at hyy
+    rw [inf_centralizer_eq_bot_of_center (HeZ.center_eq_bot_of_held e), mem_bot] at hyy
     exact orderOf_eq_prime (by rw [sq]; exact hyy) hy1
   ·
     right

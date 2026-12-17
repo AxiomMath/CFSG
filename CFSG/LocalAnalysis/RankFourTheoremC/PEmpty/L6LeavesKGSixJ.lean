@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -63,7 +64,7 @@ variable [Finite G]
 theorem exists_isEmax (T : Subgroup G) : ∃ E, IsEmax T E := by
   obtain ⟨E, ⟨hET, hEe⟩, hmax⟩ :=
     Set.exists_max_image {E : Subgroup G | E ≤ T ∧ IsElemAbelian 2 E} (fun E => Nat.card E)
-      (Set.toFinite _) ⟨⊥, bot_le, isElemAbelian_bot 2⟩
+      (Set.toFinite _) ⟨⊥, bot_le, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 2⟩
   exact ⟨E, hET, hEe, fun E' h1 h2 => hmax E' ⟨h1, h2⟩⟩
 
 omit [Finite G] in
@@ -124,26 +125,6 @@ theorem thompson_eq_of_forall {S D : Subgroup G} (hDS : D ≤ S)
   ext g
   simp only [Set.mem_ofPred_eq, hiff]
 
-theorem exists_sq_eq_one_ne_one {S : Subgroup G} (hS : IsPGroup 2 S) (hS1 : S ≠ ⊥) :
-    ∃ s ∈ S, s ^ 2 = 1 ∧ s ≠ 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hS
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hS1 (Subgroup.card_eq_one.mp (by simpa using hk))
-  have h2 : 2 ∣ Nat.card ↥S := by
-    rw [hk]
-    exact dvd_pow_self 2 hk0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥S) 2 h2
-  refine ⟨x, x.2, ?_, ?_⟩
-  · have := pow_orderOf_eq_one x
-    rw [hx] at this
-    exact congrArg Subtype.val this
-  · intro h
-    have : x = 1 := Subtype.ext h
-    rw [this, orderOf_one] at hx
-    omega
-
 theorem exists_isEmax_not_le {S D H L M : Subgroup G} (hDS : D ≤ S)
     (hHD : H ≤ normalizer (D : Set G)) (hLH : L ≤ H) (hS2 : IsPGroup 2 S) (hS1 : S ≠ ⊥)
     (hchar : ∀ S₀ : Subgroup G, S₀ ≤ S → S₀ ≠ ⊥ → (S₀.subgroupOf S).Characteristic →
@@ -157,7 +138,7 @@ theorem exists_isEmax_not_le {S D H L M : Subgroup G} (hDS : D ≤ S)
     obtain ⟨s, hsS, hs2, hs1⟩ := exists_sq_eq_one_ne_one hS2 hS1
     obtain ⟨E, hE⟩ := exists_isEmax S
     have hzs : Nat.card ↥(zpowers s) ≤ Nat.card E :=
-      hE.2.2 _ (zpowers_le.mpr hsS) (isElemAbelian_zpowers hs2)
+      hE.2.2 _ (zpowers_le.mpr hsS) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hs2)
     rw [Nat.card_zpowers, orderOf_eq_prime hs2 hs1] at hzs
     intro h
     have hEbot : E = ⊥ := le_bot_iff.mp (h ▸ le_thompson hE)

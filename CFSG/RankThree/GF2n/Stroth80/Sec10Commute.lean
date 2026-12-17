@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec10Partner
 public import CFSG.RankThree.GF2n.Stroth80.Sec10Center
 public import CFSG.RankThree.GF2n.Stroth80.Sec10CQt
 public import CFSG.RankThree.GF2n.Stroth80.Sec10CardU
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -120,7 +121,7 @@ theorem Good103.card_QB_inf_le_of_fuse (h34 : Stroth34Statement) (h311a : Stroth
     H'.n_gt H'.noA2 hsz.memM ((Ctx.Z_le_QB hc).1 hz₀) hcomm).2.1
   have hYcard : Nat.card Y = Nat.card Z := by
     obtain ⟨k, hk⟩ := hs.conj
-    rw [hk, CFSG.RankThree.GF2n.card_conjSubgroup]
+    rw [hk, natCard_conjSubgroup]
   rw [hQY, ← hinfC, hinfC', hYcard, inf_comm (QB Y) (QB B)] at hC
   exact hC
 
@@ -156,9 +157,9 @@ theorem Good103.card_CN_le_of_fuse (h34 : Stroth34Statement) (h311a : Stroth311a
   have hPN : P ≤ Subgroup.normalizer (Q : Set G) := inf_le_right.trans hc.hyp.Q_normal.2
   have hP0N : P₀ ≤ Subgroup.normalizer (Q : Set G) := inf_le_right.trans hc.hyp.Q_normal.2
   have hcardP : Nat.card ↥(Q ⊔ P) * Nat.card ↥(Q ⊓ QB Y) = Nat.card Q * Nat.card ↥P := by
-    simpa only [hQP] using card_sup_mul_card_inf_of_normalizer (A := Q) (C := P) hPN
+    simpa only [hQP] using GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Q) (B := P) hPN
   have hcardP0 : Nat.card ↥(Q ⊔ P₀) * Nat.card ↥(Q ⊓ QB Y) = Nat.card Q * Nat.card ↥P₀ := by
-    simpa only [hQP0] using card_sup_mul_card_inf_of_normalizer (A := Q) (C := P₀) hP0N
+    simpa only [hQP0] using GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Q) (B := P₀) hP0N
   have hPleP0 : Nat.card ↥P ≤ Nat.card Z * Nat.card ↥P₀ :=
     Good103.card_QB_inf_le_of_fuse h34 h311a hspread H ht hz₀ hz₀1 hfuse hs
   have hQPle : Nat.card ↥(Q ⊔ P) ≤ Nat.card Z * Nat.card ↥(Q ⊔ P₀) := by

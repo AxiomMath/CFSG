@@ -89,7 +89,7 @@ theorem cartanPower_g2 [Finite G] [IsMulCommutative ↥V] [Finite K] {n : ℕ} (
     (ht : t ∈ T) (htD : t ∈ Subgroup.normalizer (D : Set G)) :
     ∃ r : ℕ, ∀ d ∈ D, t * d * t⁻¹ * (d ^ r)⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
   have hW : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hV.2 w w.2)
-  obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   have hTL' : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     B6.isSylowTwoOf_inf_normal hTS le_sup_left (sup_le Subgroup.le_normalizer hTL)
   obtain ⟨g, hg⟩ := G2Q8.exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1

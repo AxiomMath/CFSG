@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofCharThree
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res4ProofE81McL
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res4ProofE81U43
 import CFSG.RankThree.PartTwo.Sec4.Item420
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.U43.Final
+import Certificates.Kernel.U43C.Glue
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
 
 public section
 
@@ -36,7 +41,7 @@ theorem isElemAbelian_comap_closure (ρ : Y →* H) (hker : ρ.ker ≤ Subgroup.
       rintro a (⟨i, rfl⟩ | ha)
       · exact hx3 i
       · exact hZ3 a ha)
-  refine Sec6.Res611Res4.isElemAbelian_of_le hS ?_
+  refine Sec5.isElemAbelian_of_le hS ?_
   intro y hy
   rw [Subgroup.mem_comap] at hy
   have hrange : Set.range (fun i => ρ (x i)) = ρ '' Set.range x := by
@@ -54,8 +59,8 @@ theorem isElemAbelian_comap_map_conj (ρ : Y →* H) (hρ : Function.Surjective 
     {B : Subgroup H} (hB : CFSG.Assembly.IsElemAbelian 3 (B.comap ρ)) (g : H) :
     CFSG.Assembly.IsElemAbelian 3 ((B.map (MulAut.conj g).toMonoidHom).comap ρ) := by
   obtain ⟨g', rfl⟩ := hρ g
-  refine Sec6.Res611Res4.isElemAbelian_of_le
-    (Sec6.Res611Res4.isElemAbelian_map (MulAut.conj g').toMonoidHom hB) ?_
+  refine Sec5.isElemAbelian_of_le
+    (StandardType.ExcFrames.isElemAbelian_map_frame (MulAut.conj g').toMonoidHom hB) ?_
   intro y hy
   rw [Subgroup.mem_comap] at hy
   obtain ⟨b, hb, hbe⟩ := hy
@@ -86,7 +91,7 @@ theorem isElemAbelian_comap_mcl {Y : Type} [Group Y] (ρ : Y →* mclP)
     Item434SporMcL9.exists_klein_basis
   set D := Subgroup.closure (Set.range e) with hD
   have hDe : CFSG.Assembly.IsElemAbelian 3 D :=
-    Sec6.Res611Res4.isElemAbelian_of_le isElemAbelian_mclD
+    Sec5.isElemAbelian_of_le isElemAbelian_mclD
       ((Subgroup.closure_le _).mpr (Set.range_subset_iff.mpr heD))
   have heD' : ∀ i, e i ∈ D := fun i => Subgroup.subset_closure ⟨i, rfl⟩
   set x : Fin 4 → Y := fun i => Function.surjInv hρ (e i) with hx
@@ -112,10 +117,10 @@ theorem isElemAbelian_comap_mcl {Y : Type} [Group Y] (ρ : Y →* mclP)
     simpa only [hxe] using this
   obtain ⟨x₀, R₀, T, A, -, -, -, -, hL⟩ :=
     CFSG.Sporadic.Recognition.McLAS.threeLocal_of_embedding mclP.subtype mclP.subtype_injective
-      (Subgroup.range_subtype mclP) CFSG.Sporadic.Recognition.McLAS.threeFacts_cert'
+      (Subgroup.range_subtype mclP) CertificateChecks.KernelMcLAS.threeFacts
       CFSG.Sporadic.Recognition.McLAS.threeLocalCheck_eq_true
   have hT : Nat.card T = 3 ^ (Nat.card mclP).factorization 3 := by
-    rw [hL.card_T, CFSG.Sporadic.Schreier.card_mclP, Sec6.Res611Res4.factorization_three_mcl]
+    rw [hL.card_T, CFSG.Sporadic.Schreier.card_mclP, factorization_three_mcl]
     norm_num
   have hA : ∀ C : Subgroup mclP, C ≤ T → IsMulCommutative C → 81 ≤ Nat.card C → C = A :=
     fun C hCT hCc h81 =>
@@ -140,11 +145,11 @@ theorem isElemAbelian_comap_u43 {Y : Type} [Group Y] (ρ : Y →* UX)
     (hρ : Function.Surjective ρ) (hker : ρ.ker ≤ Subgroup.center Y)
     (hZ3 : ∀ z ∈ ρ.ker, z ^ 3 = 1) {B : Subgroup UX} (hB : CFSG.Assembly.IsElemAbelian 3 B)
     (h81 : 81 ≤ Nat.card B) : CFSG.Assembly.IsElemAbelian 3 (B.comap ρ) := by
-  have hsyl := uSylCheck_true
-  have hrt := (uClassCheck_parts uClassCheck_true).1
+  have hsyl := KC.U43.uSylCheck_kc
+  have hrt := (uClassCheck_parts KC.U43C.uClassCheck_kc).1
   obtain ⟨d₀, -⟩ : ∃ d₀ : Sec6.Res611Res4.U43.Data, True :=
     ⟨Sec6.Res611Res4.U43.data hsyl hrt, trivial⟩
-  obtain ⟨d, -, hdcl⟩ := exists_liftData_rt hsyl uClassCheck_true uCoverAll_true
+  obtain ⟨d, -, hdcl⟩ := exists_liftData_rt hsyl KC.U43C.uClassCheck_kc Certificates.certificate9577
   obtain ⟨y, hyπ, hy3, hyc⟩ := Item434Cover.exists_lift hρ hker d.x d.hx3 d.hxc d.g d.M d.hrel
     d.k₀ d.l₀ d.cs d.hlin d.cs' d.hlin'
   have hRc : CFSG.Assembly.IsElemAbelian 3 ((rtS.map piU).comap ρ) := by
@@ -168,23 +173,6 @@ theorem isElemAbelian_comap_u43 {Y : Type} [Group Y] (ρ : Y →* UX)
 
 end U43
 
-theorem card_comap_of_surjective {X H : Type} [Group X] [Group H] [Finite X] (ρ : X →* H)
-    (hρ : Function.Surjective ρ) (K : Subgroup H) :
-    Nat.card (K.comap ρ) = Nat.card K * Nat.card ρ.ker := by
-  have : Finite H := Finite.of_surjective ρ hρ
-  have h1 := Subgroup.card_mul_index (K.comap ρ)
-  have h2 := Subgroup.card_mul_index K
-  rw [Subgroup.index_comap_of_surjective K hρ] at h1
-  have h3 : Nat.card X = Nat.card H * Nat.card ρ.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ρ.ker]
-    congr 1
-    exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ρ hρ).toEquiv
-  have hidx : K.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h4 : Nat.card (K.comap ρ) * K.index = Nat.card K * Nat.card ρ.ker * K.index := by
-    rw [h1, h3, ← h2]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hidx) h4
-
 theorem exists_cover_data {X H : Type} [Group X] [Finite X] [Group H] (ρ : X →* H)
     (hρ : Function.Surjective ρ) (hker : ρ.ker = Subgroup.center X)
     (hZ : Nat.card (Subgroup.center X) = 3) {Pq Eq₀ Tq : Subgroup H}
@@ -201,7 +189,7 @@ theorem exists_cover_data {X H : Type} [Group X] [Finite X] [Group H] (ρ : X �
   have hkc : Nat.card ρ.ker = 3 := by rw [hker, hZ]
   set P := Pq.comap ρ with hPdef
   have hP243 : Nat.card P = 3 ^ 5 := by
-    rw [hPdef, card_comap_of_surjective ρ hρ, hP81, hkc]
+    rw [hPdef, sdwU_card_comap ρ hρ, hP81, hkc]
     norm_num
   have hZ3 : ∀ z ∈ ρ.ker, z ^ 3 = 1 := fun z hz => by
     have h := pow_card_eq_one' (G := ρ.ker) (x := ⟨z, hz⟩)
@@ -210,9 +198,9 @@ theorem exists_cover_data {X H : Type} [Group X] [Finite X] [Group H] (ρ : X �
   have hPcomm : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hPe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hPqe : CFSG.Assembly.IsElemAbelian 3 Pq := by
-    have := Sec6.Res611Res4.isElemAbelian_map ρ hPe
+    have := StandardType.ExcFrames.isElemAbelian_map_frame ρ hPe
     rwa [Subgroup.map_comap_eq_self_of_surjective hρ] at this
-  have hEqe : CFSG.Assembly.IsElemAbelian 3 Eq₀ := Sec6.Res611Res4.isElemAbelian_of_le hPqe hEP
+  have hEqe : CFSG.Assembly.IsElemAbelian 3 Eq₀ := Sec5.isElemAbelian_of_le hPqe hEP
   obtain ⟨eq₁, heq₁, heq₁1⟩ : ∃ x ∈ Eq₀, x ≠ 1 := by
     by_contra hall
     push Not at hall
@@ -348,18 +336,6 @@ theorem exists_cover_data {X H : Type} [Group X] [Finite X] [Group H] (ρ : X �
   obtain ⟨e, he, rfl⟩ := heq
   rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp (hRC hr) e he]
 
-theorem surjective_ker_of_mulEquiv {X H : Type} [Group X] [Group H]
-    (e : X ⧸ Subgroup.center X ≃* H) :
-    Function.Surjective (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))) ∧
-      (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))).ker = Subgroup.center X := by
-  refine ⟨fun y => ?_, ?_⟩
-  · obtain ⟨q, hq⟩ := e.surjective y
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center X) q
-    exact ⟨x, hq⟩
-  · ext x
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-      map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
 theorem e81_data_map {H₁ H₂ : Type} [Group H₁] [Group H₂] (ψ : H₁ →* H₂)
     (hψ : Function.Injective ψ) {P E₀ T₀ : Subgroup H₁} (hP : CFSG.Assembly.IsElemAbelian 3 P)
     (hP81 : Nat.card P = 3 ^ 4) (hEP : E₀ ≤ P) (hE9 : Nat.card E₀ = 9) (hT₀ : IsPGroup 2 T₀)
@@ -369,7 +345,7 @@ theorem e81_data_map {H₁ H₂ : Type} [Group H₁] [Group H₂] (ψ : H₁ →
       E₀.map ψ ≤ P.map ψ ∧ Nat.card (E₀.map ψ) = 9 ∧ IsPGroup 2 (T₀.map ψ) ∧
       E₀.map ψ ≤ Subgroup.normalizer ((T₀.map ψ : Subgroup H₂) : Set H₂) ∧
       ¬ T₀.map ψ ≤ Subgroup.centralizer ((E₀.map ψ : Subgroup H₂) : Set H₂) := by
-  refine ⟨Sec6.Res611Res4.isElemAbelian_map ψ hP, by rw [Subgroup.card_map_of_injective hψ, hP81],
+  refine ⟨StandardType.ExcFrames.isElemAbelian_map_frame ψ hP, by rw [Subgroup.card_map_of_injective hψ, hP81],
     Subgroup.map_mono hEP, by rw [Subgroup.card_map_of_injective hψ, hE9], hT₀.map ψ,
     (Subgroup.map_mono hET).trans (Subgroup.le_normalizer_map ψ), fun hle => hTE ?_⟩
   intro t ht

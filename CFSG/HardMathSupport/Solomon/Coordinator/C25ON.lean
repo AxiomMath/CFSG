@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.C25Small
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25Group
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510ii
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25Bar2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -21,29 +23,6 @@ structure Input23_25_2Facts : Prop where
 section Group
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-private theorem c25_normal_inner : (MulAut.conj : Y →* MulAut Y).range.Normal where
-  conj_mem := by
-    rintro _ ⟨y, rfl⟩ φ
-    refine ⟨φ y, ?_⟩
-    ext z
-    simp [MulAut.conj_apply]
-
-omit [Finite Y] in
-private theorem c25_conj_eq_one_iff {g : Y} : MulAut.conj g = 1 ↔ g ∈ Subgroup.center Y := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have := congrArg (fun φ : MulAut Y => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    rw [mul_inv_eq_iff_eq_mul] at this
-    exact this.symm
-  · intro h
-    ext x
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (h x).symm
 
 theorem c25_gammaL_to_Y {A : Subgroup (MulAut Y)}
     (hA9 : Nat.card A = 9) (hZ : Nat.card (Subgroup.center Y) = 3)
@@ -73,7 +52,7 @@ theorem c25_gammaL_to_Y {A : Subgroup (MulAut Y)}
       simp only [MulAut.conj_apply] at this
       rw [mul_inv_eq_iff_eq_mul] at this
       exact this
-  have hEel : IsElemAbelian 3 E := c25_isElemAbelian_mono hEB hB₀
+  have hEel : IsElemAbelian 3 E := Lang.E6Descent.isElemAbelian_mono hEB hB₀
   obtain ⟨r, hr⟩ := (c25_isPGroup_of_elemAbelian hEel).exists_card_eq
   have hB3 : CFSG.pRank 3 ↥B₀ = 3 := c25_pRank_eq hB₀ (by rw [hB27]; norm_num)
   have hr2 : 2 ≤ r := by
@@ -90,7 +69,7 @@ theorem c25_gammaL_to_Y {A : Subgroup (MulAut Y)}
   have hker : Nat.card f.ker ≤ 3 := by
     rw [← hZ]
     refine Nat.card_le_card_of_injective (fun x => ⟨x.1.1, ?_⟩) ?_
-    · exact c25_conj_eq_one_iff.1 (MonoidHom.mem_ker.1 x.2)
+    · exact ii4_conj_eq_one_iff_mem_center.1 (MonoidHom.mem_ker.1 x.2)
     · intro x x' h
       have h' : (x.1.1 : Y) = x'.1.1 := congrArg (fun z : ↥(Subgroup.center Y) => (z : Y)) h
       exact Subtype.ext (Subtype.ext h')
@@ -237,7 +216,7 @@ theorem input23_25_2_of_facts (hOut : InputOutON) (hSyl : InputSylowON) (F : Inp
     have hA9 : Nat.card A = 9 := by rw [hk, hk2']; norm_num
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hinnN : (MulAut.conj : barOf 3 K →* MulAut (barOf 3 K)).range.Normal :=
-      c25_normal_inner
+      conj_range_normal
     have hAinn : A ≤ (MulAut.conj : barOf 3 K →* MulAut (barOf 3 K)).range := fun α hα =>
       c25_mem_of_pow_three_of_index _ (hOut _ hON) (hAel.2 α hα)
     have hZ : Nat.card (Subgroup.center (barOf 3 K)) = 3 := hON.2.1

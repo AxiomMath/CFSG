@@ -7,12 +7,10 @@ public import CFSG.Sporadic.Co2Schreier.ThirdCheck
 public import CFSG.Sporadic.Co2Schreier.Chains
 public import CFSG.Sporadic.Co2Cert.Order
 public import CFSG.Sporadic.Co2Schreier.ThirdCheckInputs
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
-public meta import CFSG.Sporadic.Co2Schreier.SylowCheck
 public meta import CFSG.Sporadic.Co2Schreier.CoreCheck
-public meta import CFSG.Sporadic.Co2Cert.FaithfulCheck
 public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Cert.OrderCheckInputs
+import Certificates.Kernel.SporSch.Co2M.ThirdGlueBase
 
 public noncomputable section
 
@@ -30,23 +28,15 @@ theorem thirdFacts : ThirdFacts := by
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
 
-theorem thB_size : thB.size = 13 := beq_iff_eq.1 thirdFacts.base_size
-
-theorem thB_lt {j : ℕ} (hj : j < 13) : thB[j]! < 2300 := by
-  have := allLt_iff.1 thirdFacts.base_lt j hj
-  simpa using this
-
-theorem thL_size : thL.size = 13 := beq_iff_eq.1 thirdFacts.L_size
-
 theorem tsz_list :
     (List.range 13).map tsz = [2300, 891, 896, 96, 30, 1, 4, 1, 1, 1, 1, 1, 2] := by
   have h := beq_iff_eq.1 thirdFacts.sizes
   rw [← h]
   apply List.ext_getElem
-  · simp [thL_size]
+  · simp [CertificateChecks.KernelSporSch.Co2M.thL_size']
   · intro i h1 h2
     simp only [List.getElem_map, List.getElem_range, Array.getElem_toList, tsz]
-    rw [getElem!_pos thL i (by rw [thL_size]; simpa using h1)]
+    rw [getElem!_pos thL i (by rw [CertificateChecks.KernelSporSch.Co2M.thL_size']; simpa using h1)]
 
 theorem tsz_eq {j : ℕ} (hj : j < 13) :
     tsz j = [2300, 891, 896, 96, 30, 1, 4, 1, 1, 1, 1, 1, 2].getD j 0 := by
@@ -88,7 +78,7 @@ theorem thFacts_zero
   exact h.1
 
 theorem bpt_val
-    {j : ℕ} (hj : j < 13) : (bpt j : ℕ) = thB[j]! := Nat.mod_eq_of_lt (thB_lt hj)
+    {j : ℕ} (hj : j < 13) : (bpt j : ℕ) = thB[j]! := Nat.mod_eq_of_lt (CertificateChecks.KernelSporSch.Co2M.thB_lt' hj)
 
 theorem rep_thT
     {j k : ℕ} (hj : j < 13) (hk : k < tsz j) : Rep 2300 thL[j]!.tr[k]! (thT j k) :=
@@ -135,6 +125,7 @@ theorem thT_mem_stabB
     (j : ℕ) (hj : j < 13) : Fin (tsz j) × stabB (j + 1) → stabB j :=
   fun x => ⟨thT j x.1 * x.2, (stabB j).mul_mem (thT_mem_stabB hj x.1.2) (stabB_succ_le j x.2.2)⟩
 
+set_option maxRecDepth 100000 in
 theorem phiB_injective
     {j : ℕ} (hj : j < 13) : Function.Injective (phiB j hj) := by
   rintro ⟨k, s⟩ ⟨k', s'⟩ h
@@ -215,6 +206,7 @@ theorem exists_prodFrom :
     · rw [prodFrom, Function.update_self, prodFrom_congr f (j + 1) (k' := k')
         fun i hi => Function.update_of_ne (by omega) _ _, ← he, mul_inv_cancel_left]
 
+set_option maxRecDepth 100000 in
 theorem prodFrom_inj :
     ∀ (f j : ℕ), j + f = 13 → ∀ (k k' : ℕ → ℕ),
     (∀ i, j ≤ i → i < 13 → k i < tsz i) → (∀ i, j ≤ i → i < 13 → k' i < tsz i) →

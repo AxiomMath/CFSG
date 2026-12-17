@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourLiftSquare
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourSubgroup
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -48,7 +49,7 @@ theorem commuting_involution_lift_equations {S : Type*} [Group S]
       MulAut.conjNormal (H := A) s a = a * MulAut.conjNormal (H := A) t c * c ∧
       c * MulAut.conjNormal (H := A) s c = MulAut.conjNormal (H := A) t w * w⁻¹ := by
   let action : S →* MulAut A := MulAut.conjNormal
-  have hkernel : action.ker = A := (conjNormal_ker_eq_centralizer A).trans hselfCentralizing
+  have hkernel : action.ker = A := (ker_conjNormal A).trans hselfCentralizing
   have hcommutator : t⁻¹ * s * t * s⁻¹ ∈ A := by
     apply hkernel.le
     change action (t⁻¹ * s * t * s⁻¹) = 1

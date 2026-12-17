@@ -77,7 +77,7 @@ theorem Irr8.card_stable (h : Irr8 X) {O : Finset (Fin 8)}
   have heven_false : Even O.card → False := by
     intro hev
     have hO0 : vS O ≠ 0 :=
-      hvS_ne_zero O hev (Finset.nonempty_iff_ne_empty.mp hne) hproper
+      hvS_ne_zero O hev (Finset.ne_empty_iff_nonempty.mpr hne) hproper
     refine h.false_of_orth (A := {vS O}) (a := vS O) (w := vS O) ?_
       (Set.mem_singleton (vS O)) hO0 hO0 ?_
     · intro σ hσ a ha

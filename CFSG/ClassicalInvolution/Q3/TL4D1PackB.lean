@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4D1Pack
 public import CFSG.ClassicalInvolution.Q3.TL3T14
 public import CFSG.ClassicalInvolution.Q3.TL4D1Thin
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,22 +15,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {Δ : Set (Subgroup G)}
-
-omit [Finite G] in
-theorem mem_of_pow_two_mem {H : Subgroup G} {g : G} (ho : Odd (orderOf g)) {j : ℕ}
-    (hg : g ^ 2 ^ j ∈ H) : g ∈ H := by
-  rcases Nat.lt_or_ge 1 (orderOf g) with h1 | h1
-  · have hcop : Nat.Coprime (2 ^ j) (orderOf g) :=
-      Nat.Coprime.pow_left j (Nat.coprime_two_left.mpr ho)
-    obtain ⟨t, -, ht⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop h1
-    have : g = (g ^ 2 ^ j) ^ t := by rw [← pow_mul, ← pow_mod_orderOf, ht, pow_one]
-    rw [this]
-    exact H.pow_mem hg t
-  · have : g = 1 := by
-      obtain ⟨t, ht⟩ := ho
-      exact orderOf_eq_one_iff.mp (by omega)
-    rw [this]
-    exact H.one_mem
 
 section Ident
 
@@ -131,7 +116,7 @@ theorem eq_of_map_eq_of_ident (hodd : pSpan P ≤ oddGen (pSpan P)) {N : Subgrou
     simp only [Subgroup.coe_pow] at this
     rw [this]
     exact N.pow_mem (Subgroup.mem_subgroupOf.mp hm) _
-  exact mem_of_pow_two_mem hgo hgN
+  exact mem_of_odd_of_two_pow_mem hgo hgN
 
 include hΩ h2 h8 hPΔ hinv hn hk in
 theorem D1Pack.of_ident (hMn : ModelNormal M) (hMp : ModelPerfect M) (hM3 : ModelThree 𝒜 M)
@@ -174,7 +159,7 @@ theorem D1Pack.of_ident (hMn : ModelNormal M) (hMp : ModelPerfect M) (hM3 : Mode
       have hj' : g ^ 2 ^ j = 1 := by
         have := congrArg Subtype.val hj
         simpa using this
-      exact eq_one_of_odd_of_pow_two hgo hj'
+      exact Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow hgo hj'
     exact hu.ne_one (Subgroup.mem_bot.mp (hbot (hodd (le_pSpan hL hu.mem))))
 
 end Ident

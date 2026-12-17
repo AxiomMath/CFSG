@@ -6,11 +6,11 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2GeoSU
 public import CFSG.Timmesfeld.Transvection.ModelSUCore
 public import CFSG.Timmesfeld.Transvection.ModelSUTheta
 public import CFSG.Timmesfeld.Transvection.ModelSUPerp
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -22,22 +22,6 @@ open CFSG.LieType.Universal.Unitary.SUExtras CFSG.LieType.Steinberg
 open CFSG.LieType.BorelTits (unitaryInvolution)
 open Matrix CFSG.Timmesfeld.LieEmbed CFSG.Timmesfeld.Transvection
 open CFSG.Timmesfeld.Transvection.ModelRank
-
-private theorem l10su4_toStd_weylAction_long {n : ℕ}
-    (w : (coxeterMatrix (isFiniteType_cartan n)).Group)
-    {γ : Fin (n / 2) → ℤ} {i : Fin n} (hi : i ≠ Fin.rev i) (h : toStd n γ = 2 • weight n i) :
-    ∃ j : Fin n, j ≠ Fin.rev j ∧
-      toStd n (weylAction (isFiniteType_cartan n) w γ) = 2 • weight n j := by
-  induction w using (coxeterMatrix (isFiniteType_cartan n)).toCoxeterSystem.simple_induction_left
-    with
-  | one =>
-    rw [map_one, one_apply_eq_self]
-    exact ⟨i, hi, h⟩
-  | mul_simple_left w k ih =>
-    obtain ⟨j, hj, hj'⟩ := ih
-    refine ⟨levelPerm k j, levelPerm_ne_rev k hj, ?_⟩
-    rw [weylAction_mul_apply, weylAction_simple, toStd_reflection, hj', stdRefl_nsmul,
-      weight_levelPerm]
 
 private theorem l10su4_exists_highest {n : ℕ} (hn : 2 ≤ n) :
     ∃ θ : Fin (n / 2) → ℤ,
@@ -67,43 +51,6 @@ private theorem l10su4_exists_highest {n : ℕ} (hn : 2 ≤ n) :
     · have h1 : 0 < a.val := Nat.pos_of_ne_zero h0
       have hne : ¬ (a = ⟨0, hm⟩) := fun e => h0 (by rw [e])
       simp [h1, hne]
-
-private theorem l10su4_exists_weight_of_ggLongRoot {F : Type} [Field F] [Finite F] {f : ℕ}
-    [CharP F 2] (hc : Nat.card F = (2 ^ f) ^ 2) {n : ℕ}
-    {β : Fin (rootDatum hc n).rank → ℤ} (hβ : β ∈ (rootDatum hc n).roots)
-    (hl : GGLongRoot (rootDatum hc n) β) :
-    ∃ i : Fin n, i ≠ Fin.rev i ∧ toStd n β = 2 • weight n i := by
-  have hn : 2 ≤ n := by
-    have hβ' : β ∈ roots (isFiniteType_cartan n) (divisible n) := hβ
-    rcases hβ' with ⟨_, l, _⟩ | ⟨_, l, _, _⟩ <;> have := l.isLt <;> omega
-  obtain ⟨w, γ₀, hγ₀, hmax, rfl⟩ := hl
-  have hγ' : γ₀ ∈ roots (isFiniteType_cartan n) (divisible n) := hγ₀
-  have hm : 0 < n / 2 := by omega
-  obtain ⟨θ, hθ⟩ := l10su4_exists_highest hn
-  have hθr : θ ∈ roots (isFiniteType_cartan n) (divisible n) := by
-    rw [roots_eq]
-    exact Or.inr (Or.inl ⟨lowIdx ⟨0, hm⟩, lowIdx_ne_rev _ _, hθ⟩)
-  have hle : ht (ι := Fin (n / 2)) θ ≤ ht (ι := Fin (n / 2)) γ₀ := hmax θ hθr
-  have hθ2 : ht (ι := Fin (n / 2)) θ = (n : ℤ) - 1 := by
-    have h := two_mul_ht θ
-    have h0 : (lowIdx (⟨0, hm⟩ : Fin (n / 2))).val = 0 := rfl
-    rw [hθ, map_nsmul, lv_weight, h0] at h
-    simp only [nsmul_eq_mul, Nat.cast_ofNat, Nat.cast_zero, mul_zero, sub_zero] at h
-    omega
-  have h2 := two_mul_ht γ₀
-  have hγ'' := hγ'
-  rw [roots_eq] at hγ''
-  rcases hγ'' with ⟨i, j, hij, hi, hj, hji, h⟩ | ⟨i, hi, h⟩ | ⟨he, i, hi, h⟩
-  · exfalso
-    rw [h, map_sub, lv_weight, lv_weight] at h2
-    have hi' := i.isLt
-    have hj' := j.isLt
-    exact hji (Fin.ext (by rw [Fin.val_rev]; omega))
-  · exact l10su4_toStd_weylAction_long w hi h
-  · exfalso
-    rw [h, lv_weight] at h2
-    have hi' := i.isLt
-    omega
 
 private theorem l10su4_prod_single {n : ℕ} {F : Type} [Field F] {a : Fin n} {c : F} :
     ∏ j, (if j = a then c else 1) = c := by
@@ -580,8 +527,8 @@ private theorem l10su4_pCore_le_uRad_three {F : Type} [Field F] [CharP F 2]
   intro x hx
   have hxline : x ∈ uLine σ (Pi.single i 1) := by
     rw [← normalizer_eq_uLine hσ ha hT]
-    exact CFSG.StandardType.GGRootNorm.pCoreOf_le _ hx
-  obtain ⟨k, hk⟩ := (CFSG.StandardType.GGRootNorm.isPGroup_pCoreOf _) ⟨x, hx⟩
+    exact RCKC1.rckGL1_pCoreOf_le _ hx
+  obtain ⟨k, hk⟩ := (ASVolI.burnsideI23x_pCoreOf_isPGroup _) ⟨x, hx⟩
   have hk' : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have hxa : suMat σ 3 x *ᵥ Pi.single i 1 = Pi.single i 1 :=
     suMat_mulVec_eq_of_pow_two_pow ha hxline hk'
@@ -648,7 +595,7 @@ private theorem l10su4_fpf_three {F : Type} [Field F] [Finite F] [CharP F 2] {f 
   have htr : ∀ x, unitaryInvolution F 2 f x = x →
       ∃ c, c + unitaryInvolution F 2 f c = x :=
     fun _ hx => CFSG.LieType.BorelTits.exists_add_unitaryInvolution_eq hF hx
-  obtain ⟨i, hi, hβi⟩ := l10su4_exists_weight_of_ggLongRoot hF hβ hl
+  obtain ⟨i, hi, hβi⟩ := Geo.exists_weight_of_ggLongRoot hF hβ hl
   let v : Fin 3 → F := Pi.single i 1
   let w : Fin 3 → F := Pi.single (Fin.rev i) 1
   have hT : IsUTransGroup (unitaryInvolution F 2 f) v
@@ -759,7 +706,7 @@ private theorem l10su4_fpf {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     have hnorm : ∀ x, unitaryInvolution F 2 f x = x →
         ∃ a, unitaryInvolution F 2 f a * a = x :=
       fun _ hx => exists_norm_eq hF hx
-    obtain ⟨i, hi, hβi⟩ := l10su4_exists_weight_of_ggLongRoot hF hβ hl
+    obtain ⟨i, hi, hβi⟩ := Geo.exists_weight_of_ggLongRoot hF hβ hl
     let v : Fin n → F := Pi.single i 1
     let w : Fin n → F := Pi.single (Fin.rev i) 1
     have hT : IsUTransGroup (unitaryInvolution F 2 f) v
@@ -852,23 +799,6 @@ private theorem l10su4_fpf {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     have hzero : radVec (unitaryInvolution F 2 f) v w y = 0 :=
       l10su4_radVec_zero hh hdfix (Θ.mem_perp y) hrad
     exact (Θ.eq_zero_iff hy).mp hzero
-private theorem l10su4_fpf_map {K : Type*} [Group K] (e : K ≃* K) {X : Subgroup K} {h : K}
-    (hhN : h ∈ Subgroup.normalizer (X : Set K))
-    (hfix : ∀ y ∈ pCoreOf 2 (Subgroup.normalizer (X : Set K)), h * y = y * h → y ∈ X) :
-    e h ∈ Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup K) : Set K) ∧
-      ∀ y ∈ pCoreOf 2 (Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup K) : Set K)),
-        e h * y = y * e h → y ∈ X.map e.toMonoidHom := by
-  constructor
-  · rw [GGRootNorm.normalizer_map_mulEquiv e X]
-    exact ⟨h, hhN, rfl⟩
-  · intro y hy hcomm
-    rw [GGRootNorm.normalizer_map_mulEquiv e X,
-      GGRootNorm.pCoreOf_map_mulEquiv e (Subgroup.normalizer (X : Set K))] at hy
-    obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy
-    exact Subgroup.mem_map.mpr ⟨y', hfix y' hy' (by
-      apply e.injective
-      rw [map_mul, map_mul]
-      exact hcomm), rfl⟩
 
 theorem ggRootNoCentral_su_long {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hn : 3 ≤ n) (hnf : ¬ (n = 3 ∧ f = 1))

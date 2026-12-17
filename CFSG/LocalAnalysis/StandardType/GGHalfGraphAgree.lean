@@ -32,14 +32,6 @@ private theorem ggHalfGraphAgree_slUpper2Hom_transvection {u v : Fin 4} (huv : u
   rw [slUpper2Hom, MonoidHom.comp_apply, slUpperBlockHom_transvection,
     slUpperBlockHom_transvection]
 
-private theorem ggHalfGraphAgree_slPerm_conj_transvection {n : ℕ} (π : Equiv.Perm (Fin (n + 1)))
-    {i j : Fin (n + 1)} (hij : i ≠ j) (c : F2) :
-    slPerm gf2_two π * SpecialLinearGroup.transvection hij c * (slPerm gf2_two π)⁻¹ =
-      SpecialLinearGroup.transvection (π.injective.ne hij) c := by
-  have h := conj_transvection_of_coe_eq_signedPerm (g := slPerm gf2_two π)
-    (coe_slPerm gf2_two π) (fun s => by simp) hij c
-  simpa using h
-
 private theorem ggHalfGraphAgree_slPerm_conj_slE (π : Equiv.Perm (Fin 6)) (i j : Fin 6) :
     slPerm gf2_two π * slE i j * (slPerm gf2_two π)⁻¹ = slE (π i) (π j) := by
   by_cases hij : i = j
@@ -224,17 +216,12 @@ private theorem ggHalfGraphAgree_lab_inj {b : GGHalfBlk} {c c' : Fin 6}
   have hv := congrArg Fin.val h
   cases b <;> simp only [GGHalfBlk.lab, GGHalfBlk.off] at hv <;> omega
 
-private theorem ggHalfGraphAgree_lab_mem (b : GGHalfBlk) (c : Fin 6) : b.Lab (b.lab c) := by
-  cases b <;>
-    simp only [GGHalfBlk.lab, GGHalfBlk.off, GGHalfBlk.Lab, Fin.val_mk] <;>
-    (have := c.isLt; omega)
-
 private theorem ggHalfGraphAgree_lab_ne {b : GGHalfBlk} {c d : Fin 6} (h : c ≠ d) :
     b.lab c ≠ b.lab d := fun hh => h (ggHalfGraphAgree_lab_inj hh)
 
 private theorem ggHalfGraphAgree_mem_Y {m : GGHalfE6Model} {b : GGHalfBlk} {c d : Fin 6}
     (hcd : c ≠ d) : m.frame b (b.lab c) (b.lab d) ∈ m.Y b :=
-  ⟨b.lab c, b.lab d, ggHalfGraphAgree_lab_mem b c, ggHalfGraphAgree_lab_mem b d,
+  ⟨b.lab c, b.lab d, ggHalfGraphTheta_lab_mem b c, ggHalfGraphTheta_lab_mem b d,
     ggHalfGraphAgree_lab_ne hcd, rfl⟩
 
 private theorem ggHalfGraphAgree_lab_L (c : Fin 6) :
@@ -258,18 +245,18 @@ private theorem ggHalfGraphAgree_overlap_LK {m : GGHalfE6Model} (hmL : m.FrameOK
   rw [hO.2.2.2.1] at hrY
   obtain ⟨γ, δ, hγ2, hγ6, hδ2, hδ6, hγδ, hγδr⟩ := hrY
   have hLc : (GGHalfBlk.lab .L c) = γ := (ggHalfGraphAgree_frame_inj hmL
-    (ggHalfGraphAgree_lab_mem .L c) (ggHalfGraphAgree_lab_mem .L d)
+    (ggHalfGraphTheta_lab_mem .L c) (ggHalfGraphTheta_lab_mem .L d)
     hγ6 hδ6 (ggHalfGraphAgree_lab_ne hcd) hγδ hγδr.symm).1
   have hLd : (GGHalfBlk.lab .L d) = δ := (ggHalfGraphAgree_frame_inj hmL
-    (ggHalfGraphAgree_lab_mem .L c) (ggHalfGraphAgree_lab_mem .L d)
+    (ggHalfGraphTheta_lab_mem .L c) (ggHalfGraphTheta_lab_mem .L d)
     hγ6 hδ6 (ggHalfGraphAgree_lab_ne hcd) hγδ hγδr.symm).2
   have heqK : m.frame .K (GGHalfBlk.lab .K c') (GGHalfBlk.lab .K d') = m.frame .K γ δ := by
     rw [← hfr, ← hγδr, hO.1 γ δ hγ2 hγ6 hδ2 hδ6 hγδ]
   have hKc' : (GGHalfBlk.lab .K c') = γ := (ggHalfGraphAgree_frame_inj hmK
-    (ggHalfGraphAgree_lab_mem .K c') (ggHalfGraphAgree_lab_mem .K d')
+    (ggHalfGraphTheta_lab_mem .K c') (ggHalfGraphTheta_lab_mem .K d')
     hγ2 hδ2 (ggHalfGraphAgree_lab_ne hcd') hγδ heqK).1
   have hKd' : (GGHalfBlk.lab .K d') = δ := (ggHalfGraphAgree_frame_inj hmK
-    (ggHalfGraphAgree_lab_mem .K c') (ggHalfGraphAgree_lab_mem .K d')
+    (ggHalfGraphTheta_lab_mem .K c') (ggHalfGraphTheta_lab_mem .K d')
     hγ2 hδ2 (ggHalfGraphAgree_lab_ne hcd') hγδ heqK).2
   constructor
   · have h1 := congrArg Fin.val hLc
@@ -294,19 +281,19 @@ private theorem ggHalfGraphAgree_overlap_LM {m : GGHalfE6Model} (hmL : m.FrameOK
   rw [hO.2.2.2.2.1] at hrY
   obtain ⟨γ, δ, hγ2, hγ6, hδ2, hδ6, hγδ, hγδr⟩ := hrY
   have hMc' : (GGHalfBlk.lab .M c') = γ := (ggHalfGraphAgree_frame_inj hmM
-    (ggHalfGraphAgree_lab_mem .M c') (ggHalfGraphAgree_lab_mem .M d')
+    (ggHalfGraphTheta_lab_mem .M c') (ggHalfGraphTheta_lab_mem .M d')
     hγ2 hδ2 (ggHalfGraphAgree_lab_ne hcd') hγδ (by rw [← hfr, ← hγδr])).1
   have hMd' : (GGHalfBlk.lab .M d') = δ := (ggHalfGraphAgree_frame_inj hmM
-    (ggHalfGraphAgree_lab_mem .M c') (ggHalfGraphAgree_lab_mem .M d')
+    (ggHalfGraphTheta_lab_mem .M c') (ggHalfGraphTheta_lab_mem .M d')
     hγ2 hδ2 (ggHalfGraphAgree_lab_ne hcd') hγδ (by rw [← hfr, ← hγδr])).2
   have hLc : (GGHalfBlk.lab .L c) = ggHalfSigma γ := (ggHalfGraphAgree_frame_inj hmL
-    (ggHalfGraphAgree_lab_mem .L c) (ggHalfGraphAgree_lab_mem .L d)
+    (ggHalfGraphTheta_lab_mem .L c) (ggHalfGraphTheta_lab_mem .L d)
     (ggHalfGraphAgree_ggHalfSigma_lt γ hγ6) (ggHalfGraphAgree_ggHalfSigma_lt δ hδ6)
     (ggHalfGraphAgree_lab_ne hcd)
     (fun hh => hγδ (ggHalfGraphAgree_ggHalfSigma_injective hh))
     (by rw [← hγδr, hO.2.1 γ δ hγ2 hγ6 hδ2 hδ6 hγδ])).1
   have hLd : (GGHalfBlk.lab .L d) = ggHalfSigma δ := (ggHalfGraphAgree_frame_inj hmL
-    (ggHalfGraphAgree_lab_mem .L c) (ggHalfGraphAgree_lab_mem .L d)
+    (ggHalfGraphTheta_lab_mem .L c) (ggHalfGraphTheta_lab_mem .L d)
     (ggHalfGraphAgree_ggHalfSigma_lt γ hγ6) (ggHalfGraphAgree_ggHalfSigma_lt δ hδ6)
     (ggHalfGraphAgree_lab_ne hcd)
     (fun hh => hγδ (ggHalfGraphAgree_ggHalfSigma_injective hh))
@@ -346,20 +333,20 @@ private theorem ggHalfGraphAgree_overlap_MK {m : GGHalfE6Model} (hmK : m.FrameOK
   have hγ2 : GGHalfBlk.Lab .M γ := by show 2 ≤ γ.val; omega
   have hδ2 : GGHalfBlk.Lab .M δ := by show 2 ≤ δ.val; omega
   have hMc : (GGHalfBlk.lab .M c) = γ := (ggHalfGraphAgree_frame_inj (k := γ) (l := δ) hmM
-    (ggHalfGraphAgree_lab_mem .M c) (ggHalfGraphAgree_lab_mem .M d)
+    (ggHalfGraphTheta_lab_mem .M c) (ggHalfGraphTheta_lab_mem .M d)
     hγ2 hδ2 (ggHalfGraphAgree_lab_ne hcd) hγδ hγδr.symm).1
   have hMd : (GGHalfBlk.lab .M d) = δ := (ggHalfGraphAgree_frame_inj (k := γ) (l := δ) hmM
-    (ggHalfGraphAgree_lab_mem .M c) (ggHalfGraphAgree_lab_mem .M d)
+    (ggHalfGraphTheta_lab_mem .M c) (ggHalfGraphTheta_lab_mem .M d)
     hγ2 hδ2 (ggHalfGraphAgree_lab_ne hcd) hγδ hγδr.symm).2
   have heqK : m.frame .K (GGHalfBlk.lab .K c') (GGHalfBlk.lab .K d') = m.frame .K (ggHalfPi δ) (ggHalfPi γ) := by
     rw [← hfr, ← hγδr, hO.2.2.1 γ δ hγ4 hδ4 hγδ]
   have hKc' : (GGHalfBlk.lab .K c') = ggHalfPi δ := (ggHalfGraphAgree_frame_inj hmK
-    (ggHalfGraphAgree_lab_mem .K c') (ggHalfGraphAgree_lab_mem .K d')
+    (ggHalfGraphTheta_lab_mem .K c') (ggHalfGraphTheta_lab_mem .K d')
     (ggHalfGraphAgree_ggHalfPi_ge δ hδ4) (ggHalfGraphAgree_ggHalfPi_ge γ hγ4)
     (ggHalfGraphAgree_lab_ne hcd')
     (fun hh => hγδ (ggHalfGraphAgree_ggHalfPi_injective hh).symm) heqK).1
   have hKd' : (GGHalfBlk.lab .K d') = ggHalfPi γ := (ggHalfGraphAgree_frame_inj hmK
-    (ggHalfGraphAgree_lab_mem .K c') (ggHalfGraphAgree_lab_mem .K d')
+    (ggHalfGraphTheta_lab_mem .K c') (ggHalfGraphTheta_lab_mem .K d')
     (ggHalfGraphAgree_ggHalfPi_ge δ hδ4) (ggHalfGraphAgree_ggHalfPi_ge γ hγ4)
     (ggHalfGraphAgree_lab_ne hcd')
     (fun hh => hγδ (ggHalfGraphAgree_ggHalfPi_injective hh).symm) heqK).2
@@ -400,8 +387,8 @@ theorem frames_agree {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup 
   obtain ⟨hmL, hmK, hmM, -, -, -, hO, -, -, -⟩ := hm
   cases b <;> cases b'
   · obtain ⟨h1, h2⟩ := ggHalfGraphAgree_frame_inj hmL
-      (ggHalfGraphAgree_lab_mem .L c) (ggHalfGraphAgree_lab_mem .L d)
-      (ggHalfGraphAgree_lab_mem .L c') (ggHalfGraphAgree_lab_mem .L d')
+      (ggHalfGraphTheta_lab_mem .L c) (ggHalfGraphTheta_lab_mem .L d)
+      (ggHalfGraphTheta_lab_mem .L c') (ggHalfGraphTheta_lab_mem .L d')
       (ggHalfGraphAgree_lab_ne hcd) (ggHalfGraphAgree_lab_ne hcd') hfr
     rw [ggHalfGraphAgree_lab_inj h1, ggHalfGraphAgree_lab_inj h2]
   · obtain ⟨hc, hd⟩ := ggHalfGraphAgree_overlap_LK hmL hmK hO hcd hcd' hfr
@@ -412,8 +399,8 @@ theorem frames_agree {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup 
   · obtain ⟨hc, hd⟩ := ggHalfGraphAgree_overlap_LK hmL hmK hO hcd' hcd hfr.symm
     exact (ggHalfGraphAgree_LK h.coords.agree c' d' c d hc hd).symm
   · obtain ⟨h1, h2⟩ := ggHalfGraphAgree_frame_inj hmK
-      (ggHalfGraphAgree_lab_mem .K c) (ggHalfGraphAgree_lab_mem .K d)
-      (ggHalfGraphAgree_lab_mem .K c') (ggHalfGraphAgree_lab_mem .K d')
+      (ggHalfGraphTheta_lab_mem .K c) (ggHalfGraphTheta_lab_mem .K d)
+      (ggHalfGraphTheta_lab_mem .K c') (ggHalfGraphTheta_lab_mem .K d')
       (ggHalfGraphAgree_lab_ne hcd) (ggHalfGraphAgree_lab_ne hcd') hfr
     rw [ggHalfGraphAgree_lab_inj h1, ggHalfGraphAgree_lab_inj h2]
   · obtain ⟨hc, hd, hc2, hd2⟩ := ggHalfGraphAgree_overlap_MK hmK hmM hO hcd' hcd hfr.symm
@@ -426,8 +413,8 @@ theorem frames_agree {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup 
     rw [hc', hd']
     exact ggHalfGraphAgree_MK h.coords.agree (graph_I1 h hg) c d hc2 hd2 hcd
   · obtain ⟨h1, h2⟩ := ggHalfGraphAgree_frame_inj hmM
-      (ggHalfGraphAgree_lab_mem .M c) (ggHalfGraphAgree_lab_mem .M d)
-      (ggHalfGraphAgree_lab_mem .M c') (ggHalfGraphAgree_lab_mem .M d')
+      (ggHalfGraphTheta_lab_mem .M c) (ggHalfGraphTheta_lab_mem .M d)
+      (ggHalfGraphTheta_lab_mem .M c') (ggHalfGraphTheta_lab_mem .M d')
       (ggHalfGraphAgree_lab_ne hcd) (ggHalfGraphAgree_lab_ne hcd') hfr
     rw [ggHalfGraphAgree_lab_inj h1, ggHalfGraphAgree_lab_inj h2]
 

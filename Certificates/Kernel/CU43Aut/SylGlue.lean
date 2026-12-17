@@ -8,6 +8,9 @@ public import CFSG.Certificates.Kernel.Spor.RecGroup
 public import CFSG.Certificates.Kernel.Spor.PEnumRSound
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Sylow
+import Certificates.Kernel.CU43Aut.ModelFacts
 
 public section
 
@@ -25,7 +28,7 @@ theorem pr_pidn : PR (pidn 820 10) 1 := Raw.Orb.prep_pidn (by norm_num) (by norm
 
 theorem canon_eq {p q : Nat} {g : Equiv.Perm (Fin 820)} (hp : cK p = true) (hq : cK q = true)
     (h1 : PR p g) (h2 : PR q g) : p = q := by
-  refine unpack_injH hp hq ?_
+  refine CFSG.KC.L34KSnd.unpack_inj' hp hq ?_
   unfold unpack
   congr 1
   funext i
@@ -67,7 +70,7 @@ theorem tab_facts {i : Nat} (hi : i < 11) : cK (CU43T i) = true ∧ cK (CU43TI i
 
 section Gen
 
-theorem pr_fP : PR (CU43T 1) fP := pr_of_bind kBind.2.1 rep_fP
+theorem pr_fP : PR (CU43T 1) fP := pr_of_bind kBind.2.1 rep_fA
 
 theorem gen_exists (j : Nat) : ∃ τ : Equiv.Perm (Fin 820), j < 7 →
     PR (TS.GI j) τ ∧ τ ∈ R ∧ (j = 5 → τ * dP⁻¹ ∈ P) ∧ (j = 6 → τ * fP⁻¹ ∈ P) := by
@@ -144,7 +147,7 @@ theorem rec_exists : ∀ i < 1024, ∃ σ : Equiv.Perm (Fin 820), PR (TS.T i) σ
     intro hi
     rcases Nat.eq_zero_or_pos i with rfl | hpos
     · exact ⟨1, by rw [T0]; exact pr_pidn⟩
-    · obtain ⟨h1, h2, h3, -⟩ := (penumPt_specH (pe i (by rw [hcnt]; exact hi))).2.1 (by omega)
+    · obtain ⟨h1, h2, h3, -⟩ := (PEnum.penumPt_spec (pe i (by rw [hcnt]; exact hi))).2.1 (by omega)
       obtain ⟨σ, hσ⟩ := ih _ h1 (by omega)
       exact ⟨σ * tau (labOf TS.PL i), by rw [h3]; exact pr_step h2 hσ⟩
 
@@ -157,21 +160,21 @@ theorem pr_xT {i : Nat} (hi : i < 1024) : PR (TS.T i) (xT i) := by
   exact (rec_exists i hi).choose_spec
 
 theorem canon_T {i : Nat} (hi : i < 1024) : cK (TS.T i) = true :=
-  (penumPt_specH (pe i (by rw [hcnt]; exact hi))).1
+  (PEnum.penumPt_spec (pe i (by rw [hcnt]; exact hi))).1
 
 theorem xT_zero : xT 0 = 1 :=
   pr_eq (pr_xT (by norm_num)) (by rw [T0]; exact pr_pidn) rfl
 
 theorem tree : ∀ i, 0 < i → i < 1024 → ∃ p < i, ∃ j < 7, xT i = xT p * tau j := by
   intro i hpos hi
-  obtain ⟨h1, h2, h3, -⟩ := (penumPt_specH (pe i (by rw [hcnt]; exact hi))).2.1 (by omega)
+  obtain ⟨h1, h2, h3, -⟩ := (PEnum.penumPt_spec (pe i (by rw [hcnt]; exact hi))).2.1 (by omega)
   refine ⟨_, h1, _, h2, pr_eq (pr_xT hi) ?_ rfl⟩
   rw [h3]
   exact pr_step h2 (pr_xT (by omega))
 
 theorem closed : ∀ i < 1024, ∀ j < 7, ∃ q < 1024, xT q = xT i * tau j := by
   intro i hi j hj
-  obtain ⟨h1, h2, -⟩ := (penumPt_specH (pe i (by rw [hcnt]; exact hi))).2.2.1 j hj
+  obtain ⟨h1, h2, -⟩ := (PEnum.penumPt_spec (pe i (by rw [hcnt]; exact hi))).2.2.1 j hj
   rw [hcnt] at h1
   refine ⟨_, h1, pr_eq (pr_xT h1) ?_ rfl⟩
   rw [h2]
@@ -180,8 +183,8 @@ theorem closed : ∀ i < 1024, ∀ j < 7, ∃ q < 1024, xT q = xT i * tau j := b
 theorem xT_inj : ∀ a < 1024, ∀ b < 1024, xT a = xT b → a = b := by
   have hS : ∀ i < TS.cnt, r32 TS.SRT i < TS.cnt ∧ r32 TS.SRI (r32 TS.SRT i) = i ∧
       (i + 1 < TS.cnt → TS.T (r32 TS.SRT i) < TS.T (r32 TS.SRT (i + 1))) :=
-    fun i hi => (penumPt_specH (pe i hi)).2.2.2
-  have hinjT := inj_of_sortH hS
+    fun i hi => (PEnum.penumPt_spec (pe i hi)).2.2.2
+  have hinjT := CFSG.inj_of_sort hS
   intro a ha b hb e
   refine hinjT a (by rw [hcnt]; exact ha) b (by rw [hcnt]; exact hb)
     (canon_eq (canon_T ha) (canon_T hb) (pr_xT ha) ?_)
@@ -199,18 +202,10 @@ theorem card_R' : Nat.card R = 2 ^ 10 * 25515 := by
   norm_num
 
 theorem fact2 : (2 ^ 10 * 25515 : ℕ).factorization 2 = 10 := by
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.prime_two.factorization_self,
+  rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.prime_two.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd (n := 25515) (by norm_num)]
   rfl
-
-theorem exists_conj_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (S S₁ : Sylow p G) :
-    ∃ g : G, ∀ y : G, y ∈ (S₁ : Subgroup G) ↔ g⁻¹ * y * g ∈ (S : Subgroup G) := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S S₁
-  refine ⟨g, fun y => ?_⟩
-  rw [← hg, Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
 
 theorem conj_into_T {x : Equiv.Perm (Fin 820)} (hx : x ∈ R) (hx2 : x * x = 1) :
     ∃ y ∈ R, y⁻¹ * x * y ∈ Tg := by
@@ -226,7 +221,7 @@ theorem conj_into_T {x : Equiv.Perm (Fin 820)} (hx : x ∈ R) (hx2 : x * x = 1) 
     · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
   obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hZ
-  obtain ⟨g, hg⟩ := exists_conj_sylow S Q
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_sylow S Q
   have hXQ : X ∈ (Q : Subgroup R) := hQ (mem_zpowers X)
   have hm := (hg X).1 hXQ
   have hS : ((S : Subgroup R)) = Tg.subgroupOf R := rfl
@@ -513,7 +508,7 @@ theorem cosetCounts_true : cosetCounts = true := by
     simp only [cosetCount, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hkN
     omega
   rw [← card_eq_countW_P (f := sqW (tArr k)) (Pr := fun g => g * tP k * (g * tP k) = 1)
-    (fun w g hw _ => allLt_sq_iff (RepW.cons (rep_tArr k) hw)), card_sq_eq k]
+    (fun w g hw _ => allLt_sq_iff (RepW.cons (rep_tA k) hw)), card_sq_eq k]
   exact ncard_InvCoset' hkN
 
 end Gen

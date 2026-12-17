@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528SKG
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
 public import CFSG.LieType.Chevalley.G2FieldFourCoverRoots
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -221,7 +223,7 @@ theorem noSq_g2_max
       (unique_Chevalley_positive_Sylow (τ := Tag.G2) (K := K) 2).1)
   refine ordCond_of_map_equiv e ?_
   refine ordCond_of_parabolic hU₀ G2_residualOvergroupsAt noSq_one (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   exact ordCond_subgroupOf_of (parabolicSubgroup_le_adjointGroup _ _ _) (noSq_g2 hK hf _)
 
 theorem card_le_card_mul_orbitField
@@ -345,7 +347,7 @@ theorem noSq_d4_max
   refine ordCond_of_map_equiv e ?_
   refine ordCond_of_parabolic (isSylowTwoOf_subgroupOf_top hUsyl)
     (triality_residualOvergroupsAt σ) noSq_one (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   exact ordCond_subgroupOf_of (graphFixedParabolic_le _ _ _ _) (noSq_d4 σ hf hK hσ _)
 
 open CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag CFSG.LieType.Ree.LargeReeInvolution in
@@ -400,7 +402,7 @@ theorem noSq_f4_max
   refine ordCond_of_map_equiv e ?_
   refine ordCond_of_parabolic (isSylowTwoOf_subgroupOf_top hUsyl)
     (large_Ree_residualOvergroupsAt hK) noSq_one (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   refine ordCond_subgroupOf_of (reeParabolic_le F4 K a _) ?_
   rw [reeParabolic_singleton (t := F4) (K := K) (a := a)]
   exact noSq_f4 ha hK _
@@ -410,7 +412,7 @@ theorem card_psl2 {Y : Type} [Group Y] {m : ℕ} (h : IsPSL 2 2 m Y) :
   have hf : 1 ≤ m := h.1.2.1
   have h1 := (CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl
   have hodd : Odd (2 ^ m - 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hf (n := 1) le_rfl
+    simpa using odd_pow_sub_one_two_pow hf (j := 1) le_rfl
   have hgcd : Nat.gcd 2 (2 ^ m - 1) = 1 := Nat.coprime_two_left.mpr hodd
   rw [h1]
   unfold CFSG.Open.ordA

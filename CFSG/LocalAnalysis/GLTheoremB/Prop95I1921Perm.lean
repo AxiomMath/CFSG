@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Factors
 
 public section
 
@@ -21,10 +22,10 @@ theorem card_modEq_fixF {p : ℕ} (hp : p.Prime) {σ : Perm Ω} (h : σ ^ p = 1)
     Fintype.card Ω ≡ (fixF σ).card [MOD p] := by
   have : Fact p.Prime := ⟨hp⟩
   have h1 : σ ^ p ^ 1 = 1 := by simpa using h
-  have h2 := Equiv.Perm.card_compl_support_modEq h1
-  have hset : fixF σ = σ.supportᶜ := by
+  have h2 := Equiv.Perm.card_compl_supportFinset_modEq h1
+  have hset : fixF σ = σ.supportFinsetᶜ := by
     ext x
-    simp [fixF, Equiv.Perm.mem_support]
+    simp [fixF, Equiv.Perm.mem_supportFinset_iff]
   rw [hset]
   exact h2.symm
 
@@ -72,16 +73,6 @@ theorem commute_cycleOf (σ : Perm Ω) (y : Ω) : Commute (σ.cycleOf y) σ := b
   ext z
   simp only [Perm.mul_apply, Perm.cycleOf_apply, Perm.sameCycle_apply_right]
   split_ifs <;> rfl
-
-theorem orderOf_cycleOf_eq {p : ℕ} (hp : p.Prime) {σ : Perm Ω} (hσ : σ ^ p = 1) {y : Ω}
-    (hy : σ y ≠ y) : orderOf (σ.cycleOf y) = p := by
-  have h1 : orderOf (σ.cycleOf y) ∣ orderOf σ := Perm.orderOf_cycleOf_dvd_orderOf σ y
-  have h2 : orderOf σ ∣ p := orderOf_dvd_of_pow_eq_one hσ
-  rcases (Nat.dvd_prime hp).1 (h1.trans h2) with h | h
-  · exfalso
-    have : σ.cycleOf y = 1 := orderOf_eq_one_iff.1 h
-    exact hy ((Perm.cycleOf_eq_one_iff σ).1 this)
-  · exact h
 
 theorem sign_cycleOf_eq_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ : Perm Ω} (hσ : σ ^ p = 1)
     (y : Ω) : sign (σ.cycleOf y) = 1 := by
@@ -144,10 +135,10 @@ theorem trivial_on_moved {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ g : Perm �
     have hord : orderOf c = p := orderOf_cycleOf_eq hp hσ hx
     set c₂ := g * c * g⁻¹ with hc₂
     have hdisj : Perm.Disjoint c₂ c := by
-      rw [Perm.disjoint_iff_disjoint_support, Finset.disjoint_left]
+      rw [Perm.disjoint_iff_disjoint_supportFinset, Finset.disjoint_left]
       intro y hy2 hy1
-      rw [hc₂, Perm.support_conj, Finset.mem_map_equiv] at hy2
-      rw [hc, Perm.mem_support_cycleOf_iff] at hy1 hy2
+      rw [hc₂, Perm.supportFinset_conj, Finset.mem_map_equiv] at hy2
+      rw [hc, Perm.mem_supportFinset_cycleOf_iff] at hy1 hy2
       obtain ⟨i, hi⟩ := hy2.1.exists_nat_pow_eq
       have h1 : (σ ^ i) (g x) = y := by
         have := congrArg (fun f : Perm Ω => f x) (hgσ.pow_right i).eq
@@ -167,11 +158,11 @@ theorem trivial_on_moved {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ g : Perm �
     have h3 : c ^ (2 ^ k) = 1 := by
       ext y
       by_contra hne
-      have hy : y ∈ (c ^ (2 ^ k)).support := by simpa [Perm.mem_support] using hne
-      have hyc : y ∈ c.support := Perm.support_pow_le c _ hy
-      have hy' : y ∈ (c₂ ^ (2 ^ k)).support := by rw [h2]; exact hy
-      have hyc2 : y ∈ c₂.support := Perm.support_pow_le c₂ _ hy'
-      exact Finset.disjoint_left.1 (Perm.disjoint_iff_disjoint_support.1 hdisj) hyc2 hyc
+      have hy : y ∈ (c ^ (2 ^ k)).supportFinset := by simpa [Perm.mem_supportFinset_iff] using hne
+      have hyc : y ∈ c.supportFinset := Perm.supportFinset_pow_subset c _ hy
+      have hy' : y ∈ (c₂ ^ (2 ^ k)).supportFinset := by rw [h2]; exact hy
+      have hyc2 : y ∈ c₂.supportFinset := Perm.supportFinset_pow_subset c₂ _ hy'
+      exact Finset.disjoint_left.1 (Perm.disjoint_iff_disjoint_supportFinset.1 hdisj) hyc2 hyc
     have hdvd : p ∣ 2 ^ k := by rw [← hord]; exact orderOf_dvd_of_pow_eq_one h3
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd))
 

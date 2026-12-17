@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU5J2Emb2
 public import CFSG.GH74.Uniqueness.SU.SU5J2U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -59,7 +60,7 @@ theorem facts_R (h : J2Emb S T x) {z : G} (hz : IsZGen S z) :
     rw [pow_two, ← map_mul, ← map_one f, hf.eq_iff]
   refine ⟨J2Syl.R.map f, J2Syl.V.map f, Subgroup.map_le_range f _, Subgroup.map_le_range f _,
     ?_, (isQ8D8_map_iff hf).2 J2Syl.isQ8D8_R, ?_, ?_, ?_, (isE_map hf).2 J2Syl.isE_V, ?_,
-    Subgroup.mem_map_of_mem f J2Syl.z0_mem_R, ?_, ?_, ?_, ?_⟩
+    Subgroup.mem_map_of_mem f EvenSporadicStandard.HNRecog.GH73.z0_mem_R, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨m, rfl⟩ _ ⟨r, hr, rfl⟩
     exact ⟨m * r * m⁻¹, J2Syl.R_normal m r hr, by simp⟩
   · intro N hNS hNn hNQ

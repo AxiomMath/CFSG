@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Section47ExtremalH9
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -26,7 +27,7 @@ omit [Finite G] in
 theorem t200inv_e_conj_c₂ {p : ℕ}
     (hrel : Rel34inv dD e (2 ^ (m + 1)) ((dD.c : G) ^ 2 ^ (m - 1)) p) :
     e⁻¹ * (dD.c : G) ^ 2 ^ (m - 2) * e = ((dD.c : G) ^ 2 ^ (m - 2))⁻¹ := by
-  rw [← Stroth43Sc.conj_pow_eq, hrel.c_conj, inv_pow]
+  rw [← conj_pow_inv, hrel.c_conj, inv_pow]
 
 omit [Finite G] in
 theorem t200inv_c₂_ne_inv (hm : 2 ≤ m) :
@@ -209,7 +210,7 @@ theorem t200inv_u_b₁ :
     _ = (dD.a : G) ^ 2 ^ (m + 1) * dD.u := by
         rw [show dD.u * (dD.b : G) ^ 2 ^ (m + 1) * dD.u =
           dD.u⁻¹ * (dD.b : G) ^ 2 ^ (m + 1) * dD.u from by rw [dD.u_inv],
-          ← Stroth43Sc.conj_pow_eq, Stroth47Fus.t200_u_conj_b]
+          ← conj_pow_inv, Stroth47Fus.t200_u_conj_b]
 
 omit [Finite G] in
 theorem t200inv_u_w₀ :
@@ -342,9 +343,9 @@ theorem t200inv_conj_sq (hm : 2 ≤ m)
     rw [hd₂, ha₁, hb₁, t200inv_d₂_sq dD]
   have hud₂ : dD.u⁻¹ * d₂ * dD.u = d₂ := by
     have hua : dD.u⁻¹ * (dD.a : G) ^ 2 ^ m * dD.u = (dD.b : G) ^ 2 ^ m := by
-      rw [← Stroth43Sc.conj_pow_eq, Stroth47Fus.t200_u_conj_a]
+      rw [← conj_pow_inv, Stroth47Fus.t200_u_conj_a]
     have hub : dD.u⁻¹ * (dD.b : G) ^ 2 ^ m * dD.u = (dD.a : G) ^ 2 ^ m := by
-      rw [← Stroth43Sc.conj_pow_eq, Stroth47Fus.t200_u_conj_b]
+      rw [← conj_pow_inv, Stroth47Fus.t200_u_conj_b]
     rw [hd₂]
     calc dD.u⁻¹ * ((dD.a : G) ^ 2 ^ m * (dD.b : G) ^ 2 ^ m) * dD.u
         = (dD.u⁻¹ * (dD.a : G) ^ 2 ^ m * dD.u) *

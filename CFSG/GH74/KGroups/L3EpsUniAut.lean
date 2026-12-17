@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.KGroups.L3EpsUniBlock
 public import CFSG.GH74.Generic.S45.LUniFix
 public import CFSG.GH74.KGroups.L3EpsBlockAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,7 +15,7 @@ open Matrix Subgroup CFSG CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Co
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.RankThree.SubgroupLists
   CFSG.ClassicalInvolution.ModelFacts.UnitaryAut
 open CFSG.GH74.Generic.S45.Uni (class2_transpose scalar_of_comp det_unitary_norm ne_zero_of_unitary
-  two_ne_zero_of_ne mkSU coe_mkSU)
+  mkSU coe_mkSU)
 open scoped MatrixGroups commutatorElement
 
 variable {p f : ℕ} {F : Type} [Field F]
@@ -51,7 +54,7 @@ theorem involution_type (h : UnitaryFieldData p f F) (hp : p ≠ 2) (h5 : 5 ≤ 
   obtain ⟨hφ, hcomp⟩ := hinv (fun x => by
     have := congrArg (fun φ : MulAut K => φ x) hσ
     simpa using this)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_ne h hp
+  have h2 : (2 : F) ≠ 0 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hφφ : φ * φ = 1 := by
     rcases hφ with rfl | hb
     · ext c
@@ -121,10 +124,6 @@ theorem commute_levi_of_central (h : UnitaryFieldData p f F) (h5 : 5 ≤ p ^ f) 
     isPerfect_statedSU_two h.card_eq_sq (by omega)
   exact perfect_commute_of_central_commutator hperf
     (blockGL3.comp (unitarySU p f F 2).subtype) X hX B
-
-theorem scalar_mem_center (c : Fˣ) :
-    (GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) F) ∈ Subgroup.center (GL (Fin 3) F) :=
-  Subgroup.mem_center_iff.2 fun y => (commute_scalar c y).eq
 
 theorem conj_scalar_mul (c : Fˣ) (E g : GL (Fin 3) F) :
     (GeneralLinearGroup.scalar (Fin 3) c * E) * g * (GeneralLinearGroup.scalar (Fin 3) c * E)⁻¹ =
@@ -199,7 +198,7 @@ theorem aut_fixing_typeI (h : UnitaryFieldData p f F) (h5 : 5 ≤ p ^ f) (hq : O
       exact hc
     have h1 : A * blockGL3 (B : GL (Fin 2) F) * A⁻¹ = g' := hg'GL.symm
     rw [h1, hform, mul_inv_eq_iff_eq_mul.2 (commute_scalar c _).eq]
-    exact scalar_mem_center c
+    exact Quasithin.R3c.scalar_mem_center c
   have hM : ∀ B : ↥(unitarySU p f F 2),
       (A : Matrix (Fin 3) (Fin 3) F) * leviMat (matU B) = leviMat (matU B) * (A : Matrix (Fin 3) (Fin 3) F) := by
     intro B
@@ -290,7 +289,7 @@ theorem false_of_fixing_typeII (h : UnitaryFieldData p f F) (h5 : 5 ≤ p ^ f) (
       rw [← h1]
       group
     rw [h2, hform, mul_inv_eq_iff_eq_mul.2 (commute_scalar c _).eq]
-    exact scalar_mem_center c
+    exact Quasithin.R3c.scalar_mem_center c
   have hM : ∀ B : ↥(unitarySU p f F 2),
       ((A : Matrix (Fin 3) (Fin 3) F) * leviMat !![0, 1; -1, 0]) * leviMat (matU B) =
         leviMat (matU B) * ((A : Matrix (Fin 3) (Fin 3) F) * leviMat !![0, 1; -1, 0]) := by
@@ -400,13 +399,6 @@ theorem glAut_dU (hq : Odd (p ^ f)) (φ : F ≃+* F) :
   rw [coe_glAut, coe_dU]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [diagonal]
-
-theorem gl_ne_zero (X : GL (Fin 3) F) : (X : Matrix (Fin 3) (Fin 3) F) ≠ 0 := by
-  intro h0
-  have hdet := ((Matrix.isUnit_iff_isUnit_det _).1 (Units.isUnit X)).ne_zero
-  apply hdet
-  rw [h0]
-  simp
 
 theorem levi_twist (β : F →+* F) {A : Matrix (Fin 3) (Fin 3) F} (hA : IsLevi A) (hm : A 2 2 ≠ 0)
     {B B' : Matrix (Fin 2) (Fin 2) F} {G : Matrix (Fin 3) (Fin 3) F} {c : F}

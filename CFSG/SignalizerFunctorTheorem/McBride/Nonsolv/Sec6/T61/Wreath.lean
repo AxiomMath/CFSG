@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L69.Conj
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L511.KRadical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,18 +14,11 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T61
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_of_mem_sup {H A : Subgroup G} (hAH : A ≤ Subgroup.normalizer (H : Set G))
-    {x : G} (hx : x ∈ H ⊔ A) : ∃ h ∈ H, ∃ a ∈ A, x = h * a := by
-  have hx' : x ∈ ((H ⊔ A : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left H A hAH] at hx'
-  obtain ⟨h, hh, a, ha, rfl⟩ := hx'
-  exact ⟨h, hh, a, ha, rfl⟩
-
 theorem commutator_mem_of_mem_sup {H A : Subgroup G} (hA : IsMulCommutative A)
     (hAH : A ≤ Subgroup.normalizer (H : Set G)) {x y : G} (hx : x ∈ H ⊔ A) (hy : y ∈ H ⊔ A) :
     x * y * x⁻¹ * y⁻¹ ∈ H := by
-  obtain ⟨h, hh, a, ha, rfl⟩ := exists_mul_of_mem_sup hAH hx
-  obtain ⟨h', hh', a', ha', rfl⟩ := exists_mul_of_mem_sup hAH hy
+  obtain ⟨h, hh, a, ha, rfl⟩ := exists_mul_of_sup hAH hx
+  obtain ⟨h', hh', a', ha', rfl⟩ := exists_mul_of_sup hAH hy
   have hc : Commute a a' := by
     have := hA
     exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : A) ⟨a', ha'⟩)
@@ -78,12 +74,12 @@ theorem mem_lcal_of_isWreath {H A L N C : Subgroup G}
   have hWN : H ⊔ A ≤ Subgroup.normalizer ((orbitClosure L (H ⊔ A) : Subgroup G) : Set G) :=
     fun g hg => L514.mem_normalizer_orbitClosure hg
   have hLmem : L ∈ {K | ∃ g ∈ H ⊔ A, K = L.map (MulAut.conj g).toMonoidHom} :=
-    ⟨1, one_mem _, (L69.map_conj_one L).symm⟩
+    ⟨1, one_mem _, (map_conj_one' L).symm⟩
   have hNL : orbitClosure L (H ⊔ A) ≤ Subgroup.normalizer (L : Set G) :=
     hW.isDirectProduct.le_normalizer hLmem
   have hLN : L ≤ orbitClosure L (H ⊔ A) := le_orbitClosure L (H ⊔ A)
   refine mem_lcal_iff.mpr ⟨hLH, ?_, hLs, hnc⟩
-  refine L511.isSubnormal_subgroupOf_of_normal_chain hLN hNH ?_ ?_
+  refine isSubnormal_subgroupOf_of_normal_chain hLN hNH ?_ ?_
   · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hLN).mpr hNL
   · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr (le_sup_left.trans hWN)
 

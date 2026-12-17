@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyLink
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem SecData.exists_central_lift (hs : SecData p f a Φ) (D : LocalLieSystemA
     refine commutatorElement_eq_one_iff_mul_comm.mpr ?_
     rw [← map_mul, ← map_mul]
     exact congrArg (oddQuotMk a) (Subtype.ext (ht.central _ hk))
-  exact centralizes_of_commutator_mem_center_of_perfect hRp hcen
+  exact GH74.Generic.S1.kl5_commute_of_perfect_of_commutator_mem_center hRp hcen
 
 theorem SecData.mem_trivialOnQuot_iff_commutes_lift (hs : SecData p f a Φ)
     (D : LocalLieSystemAt p f Φ a) (j : Fin D.card) {M : Subgroup G}
@@ -56,7 +57,7 @@ theorem SecData.mem_trivialOnQuot_iff_commutes_lift (hs : SecData p f a Φ)
       have h1 : secComponentHom hs.normalizes D j q ∈ modOdd a M :=
         hR ▸ Subgroup.mem_map_of_mem _ hq'
       exact commutatorElement_eq_one_iff_mul_comm.mpr (h _ h1)
-    exact centralizes_of_commutator_mem_center_of_perfect hRp hcen r hr
+    exact GH74.Generic.S1.kl5_commute_of_perfect_of_commutator_mem_center hRp hcen r hr
   · intro h y hy
     rw [← hR] at hy
     obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp hy

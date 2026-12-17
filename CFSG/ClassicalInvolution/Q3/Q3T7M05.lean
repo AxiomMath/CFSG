@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7M04
 public import CFSG.ClassicalInvolution.Q3.Q3T7E9Bar
 public import CFSG.ClassicalInvolution.Asc77.AscE186Close
 public import CFSG.ClassicalInvolution.Q3.Q3T7FUE5
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -121,7 +124,7 @@ theorem e189_lift_a (hΛ : Q3T7M.HM Λ) (hN : Odd (Nat.card N)) {K : Subgroup Y}
   have hw2 : (x₀ * u * x₀⁻¹) * (x₀ * u * x₀⁻¹) = 1 := by
     calc (x₀ * u * x₀⁻¹) * (x₀ * u * x₀⁻¹) = x₀ * (u * u) * x₀⁻¹ := by group
       _ = 1 := by rw [hu2']; group
-  have hzt2 : (z * t) * (z * t) = 1 := mul_involution_of_commute hz.sq ht2 hzt
+  have hzt2 : (z * t) * (z * t) = 1 := mul_self_of_commute hz.sq ht2 hzt
   have hmkw : mk (z * t) = mk (x₀ * u * x₀⁻¹) := by
     rw [map_mul, map_mul, map_mul, map_inv, hmku, hx₀, ← hux]
   obtain ⟨m', hm', hmw⟩ := exists_conj_eq_of_map_eq hN hzt2 hw2 hmkw
@@ -143,7 +146,7 @@ theorem e189_lift_b (hΛ : Q3T7M.HM Λ) (hN : Odd (Nat.card N)) {K : Subgroup Y}
         ∀ w ∈ R₁ ⊔ R₂, w * (z * t) = (z * t) * w := by
   set mk := QuotientGroup.mk' N with hmk
   set a := z * t with ha
-  have ha2 : a * a = 1 := mul_involution_of_commute hz.sq ht2 hzt
+  have ha2 : a * a = 1 := mul_self_of_commute hz.sq ht2 hzt
   have hmka : mk a = mk z * mk t := map_mul _ _ _
   obtain ⟨x₀, hx₀⟩ := QuotientGroup.mk'_surjective N xb
   set K₁ := conjSub x₀ K with hK₁
@@ -162,7 +165,7 @@ theorem e189_lift_b (hΛ : Q3T7M.HM Λ) (hN : Odd (Nat.card N)) {K : Subgroup Y}
       Subgroup.normalizer ((K₁.map mk : Subgroup (Y ⧸ N)) : Set (Y ⧸ N)) := by
     intro u hu
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    refine mem_normalizer_of_forall_commute fun w hw => ?_
+    refine sixH_mem_normalizer_of_comm fun w hw => ?_
     rw [map_zpow]
     exact ((show Commute w (mk a) from hcomm1 w hw).zpow_right k).eq
   obtain ⟨n, hn, hUn⟩ := exists_conj_normalizer hΛ hN hK₁Λ hU2 hUN
@@ -337,7 +340,7 @@ theorem MinCex.eq_bot_of_odd (c : MinCex Ω K S R W H) (hcent : E186Cent2 Ω K H
   have hΩ : Q3T7M.HM Ω := c.stand.hyp
   have hΩ' : Q3T7M.HM (quotFamily Ω N) := oddQuotHyp G Ω hΩ N hN
   obtain ⟨Sb, Rb, Wb, hst⟩ := c.odd_quot_stand hΩ' hN
-  have h1 := hmin (G ⧸ N) (natCard_quotient_lt hne) (quotFamily Ω N) (K.map (QuotientGroup.mk' N))
+  have h1 := hmin (G ⧸ N) (card_quotient_lt hne) (quotFamily Ω N) (K.map (QuotientGroup.mk' N))
     Sb Rb Wb (H.map (QuotientGroup.mk' N)) hst (c.odd_quot_trans hΩ' hN)
     (E186Cent2.quot_odd hΩ hΩ' hN c.stand.mem hcent)
   exact c.proper (eq_top_of_map_eq_top hNH h1)
@@ -350,7 +353,7 @@ theorem MinCex.eq_bot_of_central (c : MinCex Ω K S R W H) (hcent : E186Cent2 Ω
   have hc : CentQuot Ω N :=
     CentQuot.of_isPGroup c.stand.hyp hNc hN2 hmeet
   obtain ⟨Sb, Rb, Wb, hst⟩ := MinCex.cent_quot_stand c hc
-  have h1 := hmin (G ⧸ N) (natCard_quotient_lt hne) (quotFamily Ω N) (K.map (QuotientGroup.mk' N))
+  have h1 := hmin (G ⧸ N) (card_quotient_lt hne) (quotFamily Ω N) (K.map (QuotientGroup.mk' N))
     Sb Rb Wb (H.map (QuotientGroup.mk' N)) hst (MinCex.cent_quot_trans c hc)
     (E186Cent2.quot_cent c.proper hN2 hc c.stand.mem hcent
       (fun M hM u hu hu4 g hg => MinCex.mem_of_conj_mem c h182 hM hu hu4 hg))

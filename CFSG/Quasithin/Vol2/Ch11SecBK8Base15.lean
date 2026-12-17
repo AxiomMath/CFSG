@@ -22,20 +22,6 @@ theorem le_dgSub_of_card_fixV [Finite K] {A : Subgroup (MulAut (W6 K))} (hA : A 
   obtain ⟨A₀, rfl⟩ := exists_dg_of_lt_card_fix (hA hy) h1
   exact matAut_dgHom_mem_dgSub A₀
 
-theorem exists_ne_zero_ne_one [Finite K] (h : 2 < Nat.card K) : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  by_contra hc
-  push Not at hc
-  have hsub : (Set.univ : Set K) ⊆ {0, 1} := by
-    intro c _
-    by_cases h0 : c = 0
-    · exact Or.inl h0
-    · exact Or.inr (hc c h0)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_univ] at h1
-  have h2 := Set.ncard_insert_le (0 : K) {1}
-  rw [Set.ncard_singleton] at h2
-  omega
-
 theorem exists_mem_ker_ne_zero [Finite K] (f : (Fin 3 → K) →ₗ[K] K) :
     ∃ w, f w = 0 ∧ w ≠ 0 := by
   have h1 := LinearMap.finrank_range_add_finrank_ker f

@@ -4,6 +4,7 @@ public import CFSG.Goldschmidt75.TheoremBa
 public import CFSG.Goldschmidt75.Local
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 public import CFSG.Goldschmidt75.TheoremBcBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -25,7 +26,7 @@ theorem mem_rcSet_subgroupOf (P : Sylow p G) {S M : Subgroup G}
   have h1 := mem_commutator_subgroupOf hCM hy.1 (hCM (rcSet_le_centralizer S P hy))
   have h2 : (centralizer (S : Set G)).subgroupOf M ≤
       centralizer (((S ⊓ M).subgroupOf M : Subgroup M) : Set M) := fun z hz =>
-    (mem_centralizer_subgroupOf_iff (inf_le_right : S ⊓ M ≤ M)).2
+    (OddStandard.AltStdCycTwo.YOne.mem_centralizer_subgroupOf_iff (inf_le_right : S ⊓ M ≤ M)).2
       (Subgroup.centralizer_le (inf_le_left : (S ⊓ M : Subgroup G) ≤ S) hz)
   exact Subgroup.commutator_mono h2 h2 h1
 
@@ -56,7 +57,7 @@ theorem rcSet_stronglyClosed_of_normalizer (P : Sylow p G) {S S₀ : Subgroup G}
   set K := centralizer (S₀ : Set G)
   set M := normalizer ((S ⊓ K : Subgroup G) : Set G)
   have hKn : K.Normal := inferInstance
-  have hPM : (P : Subgroup G) ≤ M := fun q hq => mem_normalizer_inf
+  have hPM : (P : Subgroup G) ≤ M := fun q hq => mem_normalizer_inf_of_mem
     (sylow_le_normalizer P hSP hS hq)
     (by rw [normalizer_eq_top_iff.mpr hKn]; exact mem_top q)
   have hSM : S ≤ M := hSP.trans hPM

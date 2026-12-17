@@ -38,7 +38,7 @@ theorem permG_ext {g h : V7 ≃ₗ[ZMod 3] V7} {σ : Equiv.Perm (Fin 6)} {ε : (
   have hub : ∀ j : Fin 7, g (ub j) = h (ub j) := by
     intro j
     induction j using Fin.cases with
-    | zero => rw [ub_zero, hg0, hh0]
+    | zero => rw [CFSG.StandardType.QTwoD6.K.CovS.ub_zero', hg0, hh0]
     | succ j => rw [hg, hh]
   rw [eq_sum_us_ub v, map_sum, map_sum]
   refine Finset.sum_congr rfl fun j _ => ?_

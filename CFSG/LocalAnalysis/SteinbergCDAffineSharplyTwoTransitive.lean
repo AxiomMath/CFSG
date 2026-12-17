@@ -3,13 +3,12 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.LocalAnalysis.SteinbergCD
-
-theorem perm_apply_inv_self {α : Type*} (f : Equiv.Perm α) (x : α) : f (f⁻¹ x) = x :=
-  f.apply_symm_apply x
 
 section Defs
 
@@ -256,9 +255,6 @@ theorem le_translPerm_of_normal {H Q : Subgroup (Equiv.Perm K)} (hH : H ≤ affP
 
 end Linear
 
-theorem perm_inv_apply_self {α : Type*} (f : Equiv.Perm α) (x : α) : f⁻¹ (f x) = x :=
-  f.symm_apply_apply x
-
 section Counting
 
 variable {K : Type*} [Field K] {F : Subgroup (Equiv.Perm K)}
@@ -273,7 +269,7 @@ theorem eq_of_fixed {f : Equiv.Perm K} (hf : f ∈ F) (hf1 : f ≠ 1) {x y : K} 
   have hF' : h⁻¹ * f * h ∈ F := mul_mem (mul_mem (inv_mem hh) hf) hh
   have h0 : (h⁻¹ * f * h) 0 = 0 := by
     simp only [Equiv.Perm.mul_apply, hh0, hx]
-    rw [← hh0, perm_inv_apply_self]
+    rw [← hh0, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
   have hS' := (hF0 _).1 ⟨hF', h0⟩
   have h1 : h⁻¹ * f * h ≠ 1 := fun h1 => hf1 (by
     have : f = h * (h⁻¹ * f * h) * h⁻¹ := by group
@@ -302,7 +298,7 @@ theorem card_F : Nat.card F = Nat.card K * (Nat.card K - 1) := by
     · intro f hf
       simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hf ⊢
       refine ⟨mul_mem (inv_mem hh) hf.1, ?_⟩
-      rw [Equiv.Perm.mul_apply, hf.2, ← hh0, perm_inv_apply_self]
+      rw [Equiv.Perm.mul_apply, hf.2, ← hh0, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     · intro g hg
       simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hg ⊢
       exact ⟨mul_mem hh hg.1, by rw [Equiv.Perm.mul_apply, hg.2, hh0]⟩
@@ -346,12 +342,12 @@ theorem mem_sylow_iff {P : Subgroup (Equiv.Perm K)} (hPF : P ≤ F) (hP2 : IsPGr
       simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hf ⊢
       refine ⟨mul_mem (mul_mem (inv_mem hh) hf.1) hh, ?_⟩
       simp only [Equiv.Perm.mul_apply, hh0, hf.2]
-      rw [← hh0, perm_inv_apply_self]
+      rw [← hh0, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     · intro g hg
       simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hg ⊢
       refine ⟨mul_mem (mul_mem hh hg.1) (inv_mem hh), ?_⟩
       simp only [Equiv.Perm.mul_apply]
-      rw [← hh0, perm_inv_apply_self, hg.2]
+      rw [← hh0, ComponentClassification.SolMax.NFOrb.perm_inv_apply, hg.2]
     · intro f _
       simp only
       group
@@ -472,7 +468,7 @@ theorem affine_scalar_sharply_two_transitive_normal_translations (K : Type*) [Fi
     rw [Nat.factorization_mul (by positivity) (by
         have : 1 < 2 ^ (n : ℕ) := Nat.one_lt_two_pow n.ne_zero
         omega),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd hodd, Finsupp.single_eq_same, add_zero]
   have hPchar := mem_sylow_iff htrans hF0 hPF hP2 hPcard
   have hPn : (P.subgroupOf H).Normal := by

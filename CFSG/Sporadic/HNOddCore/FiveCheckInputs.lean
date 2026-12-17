@@ -1,13 +1,11 @@
 module
 
-public import CFSG.Sporadic.HNOddCore.XCheck
-public import CFSG.Sporadic.HNOddCore.SCheck
 public import CFSG.Sporadic.HNOddCore.FiveData
-public import CFSG.Sporadic.HNSchreier.FALocalCheck
-public meta import CFSG.Sporadic.HNOddCore.XCheck
-public meta import CFSG.Sporadic.HNOddCore.SCheck
 public meta import CFSG.Sporadic.HNOddCore.FiveData
-public meta import CFSG.Sporadic.HNSchreier.FALocalCheck
+public import CFSG.Sporadic.HNOddCore.SCheckInputs
+public meta import CFSG.Sporadic.HNOddCore.SCheckInputs
+public import Certificates.Kernel.SporSch.HN.Pt2094
+public meta import Certificates.Kernel.SporSch.HN.Pt2094
 
 public section
 

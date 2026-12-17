@@ -33,7 +33,7 @@ theorem s1347_V0_le_T (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   have hred := s1347_reduced S hH₀
   have hsyl₀ : IsSylowTwoOf T (H₁ ⊔ H₂) := A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1
   refine (le_pCoreOf_of_le_normalizer hred.1 hred.2.1 ?_).trans
-    (pCoreOf_two_le_of_isSylowTwoOf hsyl₀)
+    (F53Push.pCoreOf_le_of_sylow hsyl₀)
   rintro ⟨w, hw⟩
   exact ⟨1, Subtype.ext (by simpa using hred.2.2.1.2 w hw)⟩
 
@@ -244,7 +244,7 @@ theorem s1347_module_core (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
         mem_map_of_mem _ (mem_subgroupOf.2 ha)
       rw [hb, mem_bot] at this
       exact this
-    have := (map_eq_one_iff_of_ker hker _).1 h1
+    have := (SBc17.map_eq_one_iff_mem_pCoreOf hker _).1 h1
     rw [← hcent] at this
     exact this.2
   have hA'2 : ∀ a ∈ (A.subgroupOf (H₁ ⊔ H₂)).map ψ, a * a = 1 := by
@@ -256,7 +256,7 @@ theorem s1347_module_core (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     rw [show a * a = 1 from Subtype.ext this, map_one]
   have hcardA : Nat.card ↥((A.subgroupOf (H₁ ⊔ H₂)).map ψ) =
       (A ⊓ centralizer (v0Of T H₁ H₂ : Set G)).relIndex A := by
-    rw [← relIndex_ker, hker, ← pCoreOf_subgroupOf_eq_pCore,
+    rw [← relIndex_ker, hker, ← subgroupOf_pCoreOf_eq,
       relIndex_subgroupOf hAH, ← hcent, inf_comm A, ← inf_relIndex_right]
     congr 1
     rw [inf_comm (H₁ ⊔ H₂), inf_assoc, inf_eq_right.2 hAH]

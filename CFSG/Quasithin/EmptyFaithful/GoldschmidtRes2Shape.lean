@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2Concl
 public import CFSG.Quasithin.EmptyFaithful.E23JShape
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellElem
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem NonBorelK.setting_of_quadratic (hD125 : D125NonsolvableSQTK)
   have hmp : MinParabolic K T N := hK.minParabolic
   have hUe := D15Proof.isElemAbelian_conjClosure hD hnff hVK
   have hD125' := d125_of_input hD125 hD hsq hq1 hVK hUe
-  have hUT := conjClosure_le_T hD hVK
+  have hUT := MS09.conjClosure_le_T hD hVK
   have hTH : T ≤ K := hK.T_le_K
   have hDnc := not_le_centralizer_conjClosure hD hnff hDT.1 hDn
   obtain ⟨-, -, -, -, hst, -⟩ := Ch3y.chain_two hD hnff hVK hD125' hq2 le_rfl hser
@@ -90,9 +91,9 @@ theorem NonBorelK.chiefFactorShape (hB69 : B69Struct) (hB1 : B69One) (hD125 : D1
   have hmp : MinParabolic K T N := hK.minParabolic
   have hUe : IsElemAbelian 2 (conjClosure V K) := hmain.elemAbelian
   have hD125' := d125_of_input hD125 hD hsq hq1 hVK hUe
-  have hUT : conjClosure V K ≤ T := conjClosure_le_T hD hVK
+  have hUT : conjClosure V K ≤ T := MS09.conjClosure_le_T hD hVK
   have hTH : T ≤ K := hK.T_le_K
-  have hRT : pCoreOf 2 K ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow
+  have hRT : pCoreOf 2 K ≤ T := pCoreOf_le_of_isSylowTwoOf hmp.isSylow
   have hser2 : IsChiefSeriesFrom K (conjClosure V K) (conjClosure V K) 2 := hmain.chief
   obtain ⟨A, hA⟩ := hmain.exists_A
   have hset : Ch3z.Setting K T N (conjClosure V K) A :=
@@ -111,7 +112,7 @@ theorem NonBorelK.chiefFactorShape (hB69 : B69Struct) (hB1 : B69One) (hD125 : D1
   have hUWU : UW ≤ conjClosure V K := conjClosure_le fun g hg w hw =>
     Subgroup.subset_closure ⟨g, hg, w, hWV hw, rfl⟩
   have hUWT : UW ≤ T := hUWU.trans hUT
-  have hUWe : IsElemAbelian 2 UW := Setup.Campbell.isElemAbelian_mono hUe hUWU
+  have hUWe : IsElemAbelian 2 UW := RankThree.S4Free.isElemAbelian_of_le hUe hUWU
   have hUWn : IsNormalIn K UW UW :=
     ⟨le_rfl, fun g hg x hx =>
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure W K hg) x).mp hx⟩

@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartOne.N143.Weyl613Small
 public import CFSG.RankThree.PartOne.N143.Item613IdxDefs
 import CFSG.RankThree.PartOne.N143.CaseB1Theta
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,14 +61,14 @@ theorem item613With_listEven (hSLB : SectionListBound) (hI : Item613ListIdx) :
     Item613With ListEvenQ := by
   intro _hSchreier H _ _ hK he p hp hp7 L hL E hE hcard hEL hex
   obtain ⟨S, hS1, hS2, hSL, hSθ, hEN, hSE⟩ := hex
-  have hLK : CFSG.IsKGroup ↥L := isKGroup_subgroup hK L
+  have hLK : CFSG.IsKGroup ↥L := IsKGroup.subgroup hK L
   have hLe : CFSG.Assembly.evenRank ↥L ≤ 3 :=
     (CFSG.RankThree.PartOne.Sec9A.evenRank_subgroup_le L).trans he
   have hq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore p ↥L) := hL.2.2
   obtain ⟨hZ, hlist⟩ := thetaQuotient_center_bot_and_list hSLB hLK hLe p hp hp7 hq
   obtain ⟨⟨eZ⟩, hsimple, hnonab⟩ := simple_of_quasisimple_center_bot hq hZ
   have hQK : CFSG.IsKGroup (↥L ⧸ aschbacherSolvableCore p ↥L) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hLK _
+    IsKGroup.quotient hLK _
   have : Fact p.Prime := ⟨hp⟩
   have hEL' : IsElementaryAbelian p (E.subgroupOf L) := by
     have := hE
@@ -74,8 +77,8 @@ theorem item613With_listEven (hSLB : SectionListBound) (hI : Item613ListIdx) :
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv
   obtain ⟨hEa, hEc, hS2q, hSbot, hNq, hCq⟩ := section_data
     (QuotientGroup.mk' (aschbacherSolvableCore p ↥L)) hp (not_dvd_card_ker_theta hp)
-    hEL' (isPGroup_subgroupOf hSL hS2) (normalizer_subgroupOf_of_le hEN)
-    ((commutator_subgroupOf hSL hEL).trans (by rw [hSE]))
+    hEL' (LieType.Ree.isPGroup_subgroupOf hSL hS2) (normalizer_subgroupOf_of_le hEN)
+    ((rcs_commutator_subgroupOf hSL hEL).trans (by rw [hSE]))
     (by rw [QuotientGroup.ker_mk']; exact hSθ)
   have hEcard : p ^ 2 ≤ Nat.card ((E.subgroupOf L).map
       (QuotientGroup.mk' (aschbacherSolvableCore p ↥L))) := by
@@ -90,7 +93,7 @@ theorem kf64wWith_listEven (hSLB : SectionListBound) (hS : KF64WSimpleList) :
   obtain ⟨hZ, -⟩ := thetaQuotient_center_bot_and_list hSLB hK he p hp hp7 hq
   obtain ⟨⟨eZ⟩, hsimple, hnonab⟩ := simple_of_quasisimple_center_bot hq hZ
   have hQK : CFSG.IsKGroup (H ⧸ aschbacherSolvableCore p H) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hK _
+    IsKGroup.quotient hK _
   have : Fact p.Prime := ⟨hp⟩
   have hEp : IsPGroup p E := by
     have := hE

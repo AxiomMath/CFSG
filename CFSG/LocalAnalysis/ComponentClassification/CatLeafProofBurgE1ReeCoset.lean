@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1G2Three
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1ReeTrace
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1D4Galois
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -24,7 +25,7 @@ theorem pow_natCard_pow_eq_self {K : Type} [Field K] [Finite K] (c : K) (m : ℕ
     c ^ Nat.card K ^ m = c := by
   induction m with
   | zero => rw [pow_zero, pow_one]
-  | succ m ih => rw [pow_succ, pow_mul, ih, pow_natCard_eq_self]
+  | succ m ih => rw [pow_succ, pow_mul, ih, pow_natCard]
 
 theorem exists_eq_conj_of_fixes_reeTorus
     {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.prime] (a : ℕ)

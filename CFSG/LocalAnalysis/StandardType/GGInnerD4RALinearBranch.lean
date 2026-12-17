@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGInnerD4RABranchDefs
 public import CFSG.LocalAnalysis.StandardType.GGInnerD4RALabels
 public import CFSG.LocalAnalysis.StandardType.GGTCJDivLin
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.StandardType.GGInnerD4RAParts
 
 open CFSG CFSG.Assembly CFSG.StandardType
 open CFSG.LocalAnalysis.GLTheoremA
-
-private theorem ltrra3a_char_two {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hcard : Nat.card K = 2 ^ n) : (2 : K) = 0 := by
-  have := Fintype.ofFinite K
-  obtain ⟨q, hq, r, hqp, hqcard⟩ := FiniteField.card' K
-  rw [Nat.card_eq_fintype_card, hqcard] at hcard
-  have hdvd : q ∣ 2 ^ n := by
-    rw [← hcard]
-    exact dvd_pow_self q (PNat.ne_zero r)
-  have hq2 : q = 2 := (Nat.prime_dvd_prime_iff_eq hqp Nat.prime_two).mp (hqp.dvd_of_dvd_pow hdvd)
-  subst hq2
-  exact_mod_cast CharP.cast_eq_zero K 2
 
 private theorem ltrra3a_matrix_data
     {R : Type} [Group R] [Finite R] {lab : LargeEvenLabel} {β : MulAut R}
@@ -93,7 +82,7 @@ theorem exists_linear_component_label
       GGHasLabel labC (↥Jb ⧸ Subgroup.center ↥Jb) := by
   obtain ⟨K, hKf, hKfin, d, hd, hcard, A, u, e, -, hgraph, hMEq, hpow⟩ :=
     ltrra3a_matrix_data hcen htag hβ3 hin
-  have h2 : (2 : K) = 0 := ltrra3a_char_two hcard
+  have h2 : (2 : K) = 0 := two_eq_zero_of_natCard_pow hcard
   obtain ⟨a, E, hEf, hEfin, m, ha, hEcard, hnm, ⟨φ⟩⟩ :=
     ltrra3a_psl_iso hd h2 hcard A u e hgraph hMEq hpow hJb
   have : IsSimpleGroup (↥Jb ⧸ Subgroup.center ↥Jb) := hJb.2.2.2

@@ -40,7 +40,7 @@ theorem layer_shape [IsSimpleGroup G] {K K' : Subgroup G} {z : G}
     obtain ⟨z₀, hz₀⟩ := hΩ.classical K hst.mem
     obtain ⟨x, -, y, -, hxy⟩ := ih8_exists_noncomm hz₀
     have hcen : D.eEl c ∈ Subgroup.center G := hsub (Set.mem_singleton _)
-    exact he1 (T7B.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hcen g'))
+    exact he1 (T7A.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hcen g'))
   have hzW : D.F.z ∈ W := D.z₁ ▸ W.pow_mem D.x₁_mem _
   have hjW : D.F.j ∈ W := D.z₃ ▸ W.pow_mem D.x₃_mem _
   have hne : D.F.z ≠ D.F.j := by

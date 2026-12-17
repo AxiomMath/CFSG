@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -139,25 +142,11 @@ private theorem commutator_eq_center_of_card_cube {p : ℕ} [Fact p.Prime] [Fini
     exact hne (congrArg Subtype.val h3)
   · exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq (by rw [hZ, h1]))
 
-private theorem mulAut_apply_apply {G : Type*} [Group G] {β : MulAut G} (hβ : β ^ 2 = 1)
-    (z : G) : β (β z) = z := by
-  have h := congrArg (fun f : MulAut G => f z) hβ
-  simpa [pow_two, MulAut.mul_apply] using h
-
 end QuotientFacts
 
 section Main
 
 variable [Finite H] {p : ℕ} [Fact p.Prime] {N : Subgroup H} [N.Normal]
-
-omit [Finite H] in
-private theorem commute_mk_of_comm_mem {x y : H} (h : ⁅x, y⁆ ∈ N) :
-    (x : H ⧸ N) * (y : H ⧸ N) = (y : H ⧸ N) * (x : H ⧸ N) := by
-  have e : ((⁅x, y⁆ : H) : H ⧸ N) = ⁅(x : H ⧸ N), (y : H ⧸ N)⁆ :=
-    map_commutatorElement (QuotientGroup.mk' N) x y
-  have h1 : ((⁅x, y⁆ : H) : H ⧸ N) = 1 := (QuotientGroup.eq_one_iff _).mpr h
-  rw [e, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1
 
 omit [Finite H] in
 private theorem comm_mem_of_commute_mk {x y : H}
@@ -167,10 +156,6 @@ private theorem comm_mem_of_commute_mk {x y : H}
     map_commutatorElement (QuotientGroup.mk' N) x y
   rw [e, commutatorElement_eq_one_iff_mul_comm]
   exact h
-
-omit [Finite H] in
-private theorem conj_mem_normal {n : H} (hn : n ∈ N) (g : H) : g * n * g⁻¹ ∈ N :=
-  Subgroup.Normal.conj_mem n hn g
 
 omit [Finite H] [N.Normal] in
 private theorem le_Yof' : N ≤ Yof N := by
@@ -371,7 +356,7 @@ theorem pow_fix_mod (hS : IsXiShape p N) {α : MulAut H} (hαN : ∀ x, α x ∈
 
 theorem invol_fix_mod (hS : IsXiShape p N) (hp2 : p ≠ 2) {α : MulAut H} (hα2 : α ^ 2 = 1)
     (hαN : ∀ x, α x ∈ N ↔ x ∈ N) (hα : ∀ x, α x * x⁻¹ ∈ Yof N) (x : H) : α x * x⁻¹ ∈ N := by
-  have h2 := mulAut_apply_apply hα2
+  have h2 := invol_apply hα2
   obtain ⟨c, hc, hcY⟩ : ∃ c : H, α x = c * x ∧ c ∈ Yof N := ⟨α x * x⁻¹, by group, hα x⟩
   have hαc : α c = c⁻¹ := by
     have e : α c * c * x = 1 * x := by
@@ -403,7 +388,7 @@ theorem invol_fix_mod (hS : IsXiShape p N) (hp2 : p ≠ 2) {α : MulAut H} (hα2
 omit [Finite H] [N.Normal] in
 theorem exists_inv_not_mem_Yof {α : MulAut H} (hα2 : α ^ 2 = 1) {x : H}
     (hx : α x * x⁻¹ ∉ Yof N) : ∃ y : H, y ∉ Yof N ∧ α y = y⁻¹ := by
-  have h2 := mulAut_apply_apply hα2
+  have h2 := invol_apply hα2
   refine ⟨x * (α x)⁻¹, ?_, ?_⟩
   · intro hy
     apply hx

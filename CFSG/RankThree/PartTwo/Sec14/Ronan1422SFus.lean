@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422STransfer
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -26,31 +28,6 @@ theorem fus_mem_zpowers_eq_or_inv {G : Type} [Group G] {d x : G} (hd : d ^ 3 = 1
     have h2 : d ^ (2 : ℤ) = d ^ (2 : ℕ) := by norm_cast
     rw [h2]
     exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hd)
-
-theorem fus_conj_pow_three_eq_one {G : Type} [Group G] {c a : G} (hc : c ^ 3 = 1) :
-    (a * c * a⁻¹) ^ 3 = 1 := by
-  rw [conj_pow, hc, mul_one, mul_inv_cancel]
-
-theorem fus_conj_ne_one {G : Type} [Group G] {c g : G} (hc : c ≠ 1) : g⁻¹ * c * g ≠ 1 :=
-  fun h => hc ((conj_eq_one_iff (a := g⁻¹) (b := c)).mp (by rwa [inv_inv]))
-
-theorem fus_inv_mul_eq_of_comm {G : Type} [Group G] {c y : G} (hy : y * c = c * y) :
-    y⁻¹ * c * y = c := by
-  rw [mul_assoc, ← hy, inv_mul_cancel_left]
-
-theorem fus_mem_normalizer_of_conj_mem {G : Type} [Group G] [Finite G] {c y : G}
-    (h : y⁻¹ * c * y ∈ Subgroup.zpowers c) :
-    y ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  rw [← Subgroup.inv_mem_iff]
-  apply Subgroup.mem_normalizer_fintype
-  intro n hn
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-  have e : y⁻¹ * c ^ k * y⁻¹⁻¹ = (y⁻¹ * c * y⁻¹⁻¹) ^ k := conj_zpow.symm
-  have h' : y⁻¹ * c * y⁻¹⁻¹ ∈ Subgroup.zpowers c := by
-    rw [inv_inv]
-    exact h
-  rw [e]
-  exact (Subgroup.zpowers c).zpow_mem h' k
 
 theorem fus_card_le_of_not_dvd_index {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
     {A Q : Subgroup K} (hQ : IsPGroup p Q) (hA : ¬ p ∣ A.index) :
@@ -235,7 +212,7 @@ theorem exists_inverting_of_fusion {G : Type} [Group G] [Finite G] (hG : IsSimpl
       ∃ p ∈ N, Subgroup.zpowers (p * c * p⁻¹) = Subgroup.zpowers (g⁻¹ * c * g) := by
     intro g hg
     have hx3 : (g⁻¹ * c * g) ^ 3 = 1 := by
-      have e := fus_conj_pow_three_eq_one (a := g⁻¹) hc3
+      have e := conj_pow_three (a := g⁻¹) hc3
       rwa [inv_inv] at e
     have hxA : g⁻¹ * c * g ∈ A := hΩ _ hg hx3
     have hxB : g⁻¹ * c * g ∉ B := fun hB => hno_b _ hB (fus_conj_ne_one hc1) g rfl
@@ -259,7 +236,7 @@ theorem exists_inverting_of_fusion {G : Type} [Group G] [Finite G] (hG : IsSimpl
         exact Subgroup.mem_top _
       exact Subgroup.mem_subgroupOf.mp hmem
     have : Group.IsNilpotent (T : Subgroup G) := T.isPGroup.isNilpotent
-    obtain ⟨x, hxN, hxH⟩ := _root_.IsConcreteLE.exists_of_lt
+    obtain ⟨x, hxN, hxH⟩ := _root_.exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hxP : (x : G) ∉ P := fun h => hxH (Subgroup.mem_subgroupOf.mpr h)
     have hcT : c ∈ (T : Subgroup G) := hPT hcP
@@ -272,7 +249,7 @@ theorem exists_inverting_of_fusion {G : Type} [Group G] [Finite G] (hG : IsSimpl
       simpa using h2
     obtain ⟨p, hpN, hp⟩ := hfuse (x : G) hconjP
     have hpP : p ∈ P := hNP hpN
-    have hd3 : (p * c * p⁻¹) ^ 3 = 1 := fus_conj_pow_three_eq_one hc3
+    have hd3 : (p * c * p⁻¹) ^ 3 = 1 := conj_pow_three hc3
     have hxd : (x : G)⁻¹ * c * (x : G) ∈ Subgroup.zpowers (p * c * p⁻¹) := by
       rw [hp]
       exact Subgroup.mem_zpowers _
@@ -318,7 +295,7 @@ theorem exists_inverting_of_fusion {G : Type} [Group G] [Finite G] (hG : IsSimpl
     intro g hg
     obtain ⟨p, hpN, hp⟩ := hfuse g hg
     have hpP : p ∈ P := hNP hpN
-    have hd3 : (p * c * p⁻¹) ^ 3 = 1 := fus_conj_pow_three_eq_one hc3
+    have hd3 : (p * c * p⁻¹) ^ 3 = 1 := conj_pow_three hc3
     have hxd : g⁻¹ * c * g ∈ Subgroup.zpowers (p * c * p⁻¹) := by
       rw [hp]
       exact Subgroup.mem_zpowers _

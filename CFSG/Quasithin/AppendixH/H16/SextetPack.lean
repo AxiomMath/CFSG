@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.HLUCode24Gen
 public import CFSG.Quasithin.Background.HZCoc24Pack
 public import CFSG.Quasithin.AppendixH.H16.MaskChief
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -313,10 +315,6 @@ theorem allK_eq (l : List ℕ) (f : ℕ → Bool) : allK l f = l.all f := by
     rw [h, ih, List.all_cons]
     cases f a <;> rfl
 
-theorem beq_nat (a b : ℕ) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff]
-  simp [Nat.beq_eq]
-
 @[expose] def chiefK (cs : List (List ℕ)) (bx by_ : List ℕ) (words : List (List ℕ)) : Bool :=
   allK (combos by_) fun m =>
     Bool.rec (allK by_ fun b => Nat.beq (redK (echK (bx ++ words.map fun u => wActK cs u m) []) b) 0)
@@ -327,13 +325,10 @@ theorem redK_apply (bs : List ℕ) (v : ℕ) : redK bs v = reduceBy bs v := by r
 theorem wActK_apply (cs : List (List ℕ)) (u : List ℕ) (m : ℕ) :
     wActK cs u m = CFSG.Quasithin.H.Coc.wAct cs u m := by rw [wActK_eq]
 
-theorem rec_or (b y : Bool) : Bool.rec (motive := fun _ => Bool) y true b = (b || y) := by
-  cases b <;> rfl
-
 theorem chiefCheck_eq (cs : List (List ℕ)) (bx by_ : List ℕ) (words : List (List ℕ)) :
     chiefCheck cs bx by_ words = chiefK cs bx by_ words := by
   unfold chiefCheck chiefK echelon
-  simp only [allK_eq, redK_apply, wActK_apply, echK_eq, rec_or, ← beq_nat]
+  simp only [allK_eq, redK_apply, wActK_apply, echK_eq, rec_or, ← KC.NatBuckets.beqN]
 
 theorem redB_spec {E : List ℕ} {m : ℕ} (h : redB E m = true) (hq : parK 11 (m &&& 1192) = false) :
     reduceBy E m = 0 := by

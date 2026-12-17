@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
 public import CFSG.Walter.W67.Section5.P56AbAut
 import CFSG.GroupTheory.CoprimeCosetFixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -227,29 +228,6 @@ section Decomposition
 variable {D S : Subgroup G}
 
 omit [Finite G] in
-theorem le_normalizer_centralizer :
-    Subgroup.normalizer (D : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff'']
-  intro k
-  have key : ∀ g ∈ Subgroup.normalizer (D : Set G), ∀ k ∈ Subgroup.centralizer (D : Set G),
-      g⁻¹ * k * g ∈ Subgroup.centralizer (D : Set G) := by
-    intro g hg k hk
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have hy' : g * y * g⁻¹ ∈ D := by
-      have := (Subgroup.mem_normalizer_iff''.mp (inv_mem hg) y).mp hy
-      simpa using this
-    have hc := Subgroup.mem_centralizer_iff.mp hk _ hy'
-    calc y * (g⁻¹ * k * g) = g⁻¹ * ((g * y * g⁻¹) * k) * g := by group
-      _ = g⁻¹ * (k * (g * y * g⁻¹)) * g := by rw [hc]
-      _ = g⁻¹ * k * g * y := by group
-  refine ⟨key g hg k, fun hk => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hk
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem le_normalizer_Q :
     Subgroup.normalizer (D : Set G) ≤ Subgroup.normalizer ((Subgroup.normalizer (D : Set G) ⊓
       Subgroup.centralizer ((omegaIn 1 D : Subgroup G) : Set G) : Subgroup G) : Set G) := by
@@ -287,7 +265,7 @@ theorem isSylowIn_centralizer
   have h := CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer (p := 2)
     (P := S ⊓ Subgroup.normalizer (D : Set G)) (K := Subgroup.normalizer (D : Set G))
     (N := Subgroup.centralizer (D : Set G)) hns' (Subgroup.centralizer_le_normalizer _)
-    le_normalizer_centralizer
+    normalizer_le_normalizer_centralizer_self
   have e : S ⊓ Subgroup.normalizer (D : Set G) ⊓ Subgroup.centralizer (D : Set G) = D := by
     rw [inf_assoc, inf_eq_right.mpr (Subgroup.centralizer_le_normalizer _), hcent]
   rw [e] at h
@@ -340,7 +318,7 @@ theorem exists_mul_of_mem_Q (_hS : IsPGroup 2 S) (hDS : D ≤ S) (hcomm : IsMulC
   have hKpow : ∃ n : ℕ, K.relIndex Q = 2 ^ n := by
     have hnorm : (K.subgroupOf Q).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hKQ).mpr
-        ((inf_le_left : Q ≤ N).trans le_normalizer_centralizer)
+        ((inf_le_left : Q ≤ N).trans normalizer_le_normalizer_centralizer_self)
     have hp : IsPGroup 2 (Q ⧸ K.subgroupOf Q) := by
       intro x
       induction x using QuotientGroup.induction_on with

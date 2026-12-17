@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.Defs
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.NatAPI
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3EStep
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S34Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -147,25 +150,6 @@ theorem mem_of_odd_two_step {A J B : Subgroup G} {z : G} {m : ℕ} (hm : Odd m) 
   rw [e]
   exact A.mul_mem hcm (A.inv_mem hc2r)
 
-open scoped Pointwise in
-theorem relIndex_sup_of_le_normalizer' {H K : Subgroup G}
-    (hH : H ≤ Subgroup.normalizer (K : Set G)) : K.relIndex (H ⊔ K) = K.relIndex H := by
-  unfold Subgroup.relIndex Subgroup.index
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE K
-    (le_sup_left : H ≤ H ⊔ K)) ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE K
-    (le_sup_left : H ≤ H ⊔ K)).injective, ?_⟩
-  intro q
-  obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective q
-  have hy' : y ∈ (H : Set G) * (K : Set G) :=
-    (Subgroup.coe_mul_of_left_le_normalizer_right H K hH) ▸ hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-  refine ⟨QuotientGroup.mk ⟨a, ha⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simpa using hb
-
 end Sections
 
 namespace Ctx
@@ -231,14 +215,14 @@ theorem tv_induction {δ : Geo H M} (hδ : vtype δ = false) {y : G} (hy : y ∈
       have h1 : (J ⊔ A).relIndex J = 1 := by
         rw [sup_eq_left.mpr hAJ.le, Subgroup.relIndex_self]
       have h2 : A.relIndex (D ⊓ J) ≤ A.relIndex D :=
-        Subgroup.relIndex_le_of_le_right inf_le_left (relIndex_ne_zero_of_finite _ _)
+        Subgroup.relIndex_le_of_le_right inf_le_left (relIndex_ne_zero_of_finite' _ _)
       rw [h1, one_mul] at hle
       omega
     · have hle := relIndex_fixSecIn_zpowers_le (U := U ⊓ J) (D := A) le_rfl hAJ.le
         inf_le_right (hXJ hy) (hXA hy) (hJX.trans hXA) hcomm (fun u hu => hU u hu.1)
       have h1 : (U ⊓ J ⊔ A).relIndex J ≤ 2 := by
         rw [sup_eq_left.mpr (le_inf hAU hAJ.le), Subgroup.inf_relIndex_right]
-        exact (Subgroup.relIndex_le_of_le_right hJB (relIndex_ne_zero_of_finite _ _)).trans hU2
+        exact (Subgroup.relIndex_le_of_le_right hJB (relIndex_ne_zero_of_finite' _ _)).trans hU2
       rw [Subgroup.relIndex_self, mul_one] at hle
       omega
   set Mo := secModule hsec θ hθs hk with hMo
@@ -271,18 +255,18 @@ theorem tv_induction {δ : Geo H M} (hδ : vtype δ = false) {y : G} (hy : y ∈
     have hlt : J.relIndex B < n := by
       rw [← hn, ← Subgroup.relIndex_mul_relIndex A J B hAJ.le hJB]
       have h1 : A.relIndex J ≠ 1 := fun h => hAJ.2 (Subgroup.relIndex_eq_one.mp h)
-      have h0 : A.relIndex J ≠ 0 := relIndex_ne_zero_of_finite _ _
-      have h0' : J.relIndex B ≠ 0 := relIndex_ne_zero_of_finite _ _
+      have h0 : A.relIndex J ≠ 0 := relIndex_ne_zero_of_finite' _ _
+      have h0' : J.relIndex B ≠ 0 := relIndex_ne_zero_of_finite' _ _
       have : 2 ≤ A.relIndex J := by omega
       nlinarith [Nat.pos_of_ne_zero h0']
     refine ih _ hlt J B rfl hJ.1 hB hJB ?_
     rcases hsm with ⟨D, hAD, hDB, hD2, hD⟩ | ⟨U, hAU, hUB, hU2, hU⟩
     · refine Or.inl ⟨D ⊔ J, le_sup_right, sup_le hDB hJB, ?_, fun x hx => Subgroup.mem_sup_left (hD x hx)⟩
       rw [relIndex_sup_of_le_normalizer' ((hDB.trans hBX).trans hXJ)]
-      exact (Subgroup.relIndex_le_of_le_left hAJ.le (relIndex_ne_zero_of_finite _ _)).trans hD2
+      exact (Subgroup.relIndex_le_of_le_left hAJ.le (relIndex_ne_zero_of_finite' _ _)).trans hD2
     · refine Or.inr ⟨U ⊔ J, le_sup_right, sup_le hUB hJB, ?_, ?_⟩
       · exact (Subgroup.relIndex_le_of_le_left le_sup_left
-          (relIndex_ne_zero_of_finite _ _)).trans hU2
+          (relIndex_ne_zero_of_finite' _ _)).trans hU2
       · have hBJ : B ≤ Subgroup.normalizer (J : Set G) := hBX.trans hXJ
         have hle : U ⊔ J ≤ fixSecIn (Subgroup.zpowers y) J B := by
           refine sup_le (fun u hu => ?_) (fun x hx => ?_)
@@ -323,8 +307,8 @@ theorem false_of_small_action {δ : Geo H M} (hδ : vtype δ = false)
         ∀ x ∈ Wnn δ, x * y * x⁻¹ * y⁻¹ ∈ D') ∨
       (∃ U' : Subgroup G, Vn δ ≤ U' ∧ U' ≤ Wnn δ ∧ U'.relIndex (Wnn δ) ≤ 2 ∧
         ∀ u ∈ U', u * y * u⁻¹ * y⁻¹ ∈ Vn δ) := by
-    have h1 : (U ⊔ Vn δ).relIndex (Wnn δ) ≠ 0 := relIndex_ne_zero_of_finite _ _
-    have h2 : (Vn δ).relIndex D ≠ 0 := relIndex_ne_zero_of_finite _ _
+    have h1 : (U ⊔ Vn δ).relIndex (Wnn δ) ≠ 0 := relIndex_ne_zero_of_finite' _ _
+    have h2 : (Vn δ).relIndex D ≠ 0 := relIndex_ne_zero_of_finite' _ _
     by_cases hD1 : (Vn δ).relIndex D = 1
     ·
       have hDV : D ≤ Vn δ := Subgroup.relIndex_eq_one.mp hD1
@@ -370,13 +354,13 @@ theorem false_of_small_action {δ : Geo H M} (hδ : vtype δ = false)
   have hL := C.tv_induction hδ hy hyQ hyL _ (Vn δ) (Wnn δ) rfl hV hW (Vn_le_Wnn_self δ) hsm
   obtain ⟨ν, hν⟩ := exists_adj δ
   have hνn : ν ∈ nbrs δ := hν
-  have hvν : vtype ν = true := vtype_true_of_mem_nbrs_false hνn hδ
-  have hδν : δ ∈ nbrs ν := mem_nbrs_comm hνn
+  have hvν : vtype ν = true := Stellmacher.tabE_vtype_of_adj_false hνn hδ
+  have hδν : δ ∈ nbrs ν := S42B1.nbrs_symm hνn
   have hKle : Wn ν ≤ stab δ ⊓ stab ν :=
     le_inf ((C.Wn_le_Qv hvν).trans (Qv_le_stab_of_mem_nbrs C.hA hδν))
       ((C.Wn_le_Qv hvν).trans (pCoreOf_le 2 _))
   have hLK : oTwoRes (stab δ) ≤ Subgroup.normalizer (Wn ν : Set G) :=
-    X1512.le_normalizer_of_forall fun l hl w hw => by
+    CFSG.le_normalizer_of_conj fun l hl w hw => by
       have hwW : w ∈ Wnn δ := Wn_le_Wnn hνn hw
       have h1 := ((mem_cSecIn_iff hXV).mp (hL hl)).2 w hwW
       have e : l * w * l⁻¹ = (l * w * l⁻¹ * w⁻¹) * w := by group

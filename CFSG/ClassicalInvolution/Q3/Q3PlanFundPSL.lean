@@ -3,6 +3,11 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3PlanSplit
 public import CFSG.ClassicalInvolution.Q3.Q3PlanTags
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalPSL
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -86,22 +91,11 @@ section Member
 
 variable {F : Type} [Field F] [Finite F] {n : ℕ}
 
-theorem eq_one_of_pow_three_eq_one_of_natCard_three (hF : Nat.card F = 3) {d : F}
-    (hd : d ^ 3 = 1) : d = 1 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h1 := FiniteField.pow_card d
-  rwa [Fintype.card_eq_nat_card, hF, hd, eq_comm] at h1
-
 end Member
 
 section Main
 
 variable {n : ℕ}
-
-private theorem natCard_galoisField_three : Nat.card (GaloisField 3 1) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [GaloisField.card 3 1 (by norm_num)]
-  norm_num
 
 theorem isLongRootSL2_of_isClassicalMember3 (hn : 2 ≤ n)
     {L : Subgroup SL(n, GaloisField 3 1)} {z : SL(n, GaloisField 3 1)}
@@ -109,7 +103,7 @@ theorem isLongRootSL2_of_isClassicalMember3 (hn : 2 ≤ n)
     IsLongRootSL2 hn L z := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set F := GaloisField 3 1 with hFdef
-  have hF3 : Nat.card F = 3 := natCard_galoisField_three
+  have hF3 : Nat.card F = 3 := Q3Z.natCard_galoisField_three
   have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_natCard (by rw [hF3]; decide)
   obtain ⟨eL⟩ := h.nonempty_equiv_sl2 hO
   let e : SL(2, ZMod 3) ≃* L := eL.symm
@@ -121,7 +115,7 @@ theorem isLongRootSL2_of_isClassicalMember3 (hn : 2 ≤ n)
     rw [hDdef, ← Matrix.SpecialLinearGroup.coe_mul, hzz, Matrix.SpecialLinearGroup.coe_one]
   have hD' : (-D) * (-D) = 1 := by rw [Matrix.neg_mul, Matrix.mul_neg, neg_neg, hD]
   have hLC : ∀ x ∈ L, (x : Matrix (Fin n) (Fin n) F) * D = D * x := fun x hx => by
-    have h1 := Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hx)
+    have h1 := Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hx)
     have h2' := congrArg Subtype.val h1
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at h2'
     exact h2'
@@ -151,7 +145,7 @@ theorem isLongRootSL2_of_isClassicalMember3 (hn : 2 ≤ n)
   have hLsup : L ≤ longRootGroup D ⊔ longRootGroup (-D) := by
     intro x hx
     obtain ⟨g, hg⟩ := e.surjective ⟨x, hx⟩
-    obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := sl2Three_exists_cubes g
+    obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := sl3_three_factors g
     have hcub : ∀ y : SL(2, ZMod 3), y ^ 3 = 1 →
         ((e y : L) : SL(n, F)) ∈ longRootGroup D ⊔ longRootGroup (-D) := fun y hy =>
       hcube _ (e y).2 (by rw [← Subgroup.coe_pow, ← map_pow, hy, map_one]; rfl)
@@ -177,7 +171,7 @@ theorem isLongRootSL2_of_isClassicalMember3 (hn : 2 ≤ n)
     rw [Matrix.mul_neg, Matrix.neg_mul] at this
     exact neg_injective this
   have hsub : IsSubnormal L (longRootGroup D ⊔ longRootGroup (-D)) := by
-    have := isSubnormal_inf h.subnormal (longRootGroup D ⊔ longRootGroup (-D))
+    have := IsSubnormal.inf h.subnormal (longRootGroup D ⊔ longRootGroup (-D))
     rwa [inf_eq_left.mpr hLsup, inf_eq_right.mpr (sup_le hAC hBC)] at this
   have hzA : z ∈ longRootGroup D := by
     refine ⟨rfl, ?_⟩
@@ -205,14 +199,14 @@ theorem isLongRootSL2_of_isClassicalMember3 (hn : 2 ≤ n)
       left
       obtain ⟨m, rfl⟩ : ∃ m, b = m + 1 := ⟨b - 1, by omega⟩
       have hq : CFSG.Open.IsQuasisimple SL(m + 1, F) :=
-        open_isQuasisimple (CFSG.LieType.Universal.SpecialLinear.isQuasisimple m F (by omega))
-      refine ⟨CFSG.ComponentClassification.Components.quasisimple_of_equiv eB.symm hq, ?_⟩
+        LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LieType.Universal.SpecialLinear.isQuasisimple m F (by omega))
+      refine ⟨Open.IsQuasisimple.of_mulEquiv eB.symm hq, ?_⟩
       exact (CenterExp.of_mulEquiv eB.symm
         (centerExp_specialLinear m 1 F (by rw [hF3]; norm_num))).isPGroup
   have hLA : L ≤ longRootGroup D :=
     le_of_isSubnormal_of_commute hcomm hinf e hLsup hsub hB h.mem h.ne_one hzA
   have hLA' : IsSubnormal L (longRootGroup D) := by
-    have := isSubnormal_inf h.subnormal (longRootGroup D)
+    have := IsSubnormal.inf h.subnormal (longRootGroup D)
     rwa [inf_eq_left.mpr hLA, inf_eq_right.mpr hAC] at this
   have ha2 : a = 2 := by
     by_contra hne
@@ -222,9 +216,9 @@ theorem isLongRootSL2_of_isClassicalMember3 (hn : 2 ≤ n)
       exact h.ne_one (congrArg Subtype.val (Subsingleton.elim (⟨z, hzA⟩ : longRootGroup D) 1))
     · obtain ⟨m, rfl⟩ : ∃ m, a = m + 1 := ⟨a - 1, by omega⟩
       have hq : CFSG.Open.IsQuasisimple SL(m + 1, F) :=
-        open_isQuasisimple (CFSG.LieType.Universal.SpecialLinear.isQuasisimple m F (by omega))
+        LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LieType.Universal.SpecialLinear.isQuasisimple m F (by omega))
       exact not_isQuasisimple_of_member3 e hLA hLA'
-        (CFSG.ComponentClassification.Components.quasisimple_of_equiv eA.symm hq)
+        (Open.IsQuasisimple.of_mulEquiv eA.symm hq)
   subst ha2
   have hcard : Nat.card (longRootGroup D) ≤ 24 := by
     rw [← Nat.card_congr eA.toEquiv, Nat.card_congr e3.toEquiv, natCard_sl2Three]
@@ -239,7 +233,7 @@ theorem isLongRootSL2_of_isClassicalMember3 (hn : 2 ≤ n)
       funext j
       simp
     have hPP : (P : Matrix (Fin n) (Fin n) F) * ((P⁻¹ : SL(n, F)) : Matrix (Fin n) (Fin n) F) =
-        1 := coe_mul_coe_inv P
+        1 := sl_coe_mul_inv P
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_rootInv, hdiag,
       ← hP, Matrix.mul_assoc, hPP, Matrix.mul_one]

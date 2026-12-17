@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.AxisCount.HSIdentAxis
 public import CFSG.Monster.AxisCount.BabyData
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -12,7 +14,7 @@ namespace CFSG.Monster.AxisCount.Baby
 
 open CFSG.Monster CFSG.Monster.Griess CFSG.Monster.B CFSG.Monster.B.Short
 open CFSG.Monster.AxisCount.HS (axisP axisM hsCtx eqCheck eqCheck_sound interp_axisP interp_axisM
-  isTauB mem_bool)
+  isTauB)
 
 @[expose] def bo : Nat → BabyOrbit
   | 0 => babyOrbit0
@@ -56,10 +58,6 @@ open CFSG.Monster.AxisCount.HS (axisP axisM hsCtx eqCheck eqCheck_sound interp_a
 
 @[expose] def vtabOK : Bool := (List.range 10).all fun j => (gW j).all Native.Gen.validB
 
-theorem getElem!_range_map {β : Type*} [Inhabited β] (f : ℕ → β) {n i : ℕ} (hi : i < n) :
-    ((List.range n).map f).toArray[i]! = f i := by
-  simp [hi]
-
 theorem vtab_spec
     (h : vtabOK = true) {j : Nat} (hj : j < 10) : interp vtab[j]! = vv j := by
   have hv : ∀ g ∈ gW j, g.validB = true := fun g hg =>
@@ -98,7 +96,7 @@ theorem transOK_sound {j : Nat} (h : transOK j = true) :
   obtain ⟨⟨h0, h1⟩, h2⟩ := h
   have hj : j < 10 := of_decide_eq_true h0
   refine ⟨hj, fun r hr ε => ?_⟩
-  have h3 := List.all_eq_true.1 (List.all_eq_true.1 h2 r (List.mem_range.2 hr)) ε (mem_bool ε)
+  have h3 := List.all_eq_true.1 (List.all_eq_true.1 h2 r (List.mem_range.2 hr)) ε (mem_tf ε)
   rw [Bool.and_eq_true] at h3
   have ht : tgt j r ε < 10 := of_decide_eq_true h3.1
   refine ⟨ht, ?_⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracPiece
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Cor43Perm
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneSmall
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -17,7 +18,7 @@ variable {n : ℕ} {K : Type} [Group K]
 
 theorem CoverSetup.mem_fixedCompOf_of_mem_center (C : CoverSetup n K) (hn : 8 ≤ n)
     {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hm : 5 ≤ n - 2 * k) {x : K} (hx : x ∈ center K)
+    (hk : σ.supportFinset.card = 2 * k) (hm : 5 ≤ n - 2 * k) {x : K} (hx : x ∈ center K)
     (hx1 : x ≠ 1) : x ∈ C.fixedCompOf σ := by
   obtain ⟨-, hdc, hmap⟩ := h.fixedCompOf_isDoubleCover C hn hσ hk hm
   set L : Subgroup K := C.fixedCompOf σ with hL
@@ -34,7 +35,7 @@ theorem CoverSetup.mem_fixedCompOf_of_mem_center (C : CoverSetup n K) (hn : 8 �
     have := Subgroup.mem_center_iff.1 z.2 ⟨l, hl⟩
     have h2 := congrArg (fun y : ↥L => C.ρ (y : K)) this
     simpa [map_mul] using h2
-  have hm4 : 4 ≤ (σ.support)ᶜ.card := by
+  have hm4 : 4 ≤ (σ.supportFinset)ᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin, hk]
     omega
   have hρ1 : C.ρ c = 1 := eq_one_of_forall_comm_altFixOf hm4 hρc hcomm
@@ -50,7 +51,7 @@ theorem CoverSetup.mem_fixedCompOf_of_mem_center (C : CoverSetup n K) (hn : 8 �
 
 theorem CoverSetup.mem_normalizer_fixedCompOf [Finite K] (C : CoverSetup n K) (hn : 8 ≤ n)
     {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hm : 5 ≤ n - 2 * k) {y : K} (hy : y ∈ fixSub α) :
+    (hk : σ.supportFinset.card = 2 * k) (hm : 5 ≤ n - 2 * k) {y : K} (hy : y ∈ fixSub α) :
     y ∈ normalizer (C.fixedCompOf σ : Set K) := by
   have hlay := h.layer_fixSub_map_eq_of C hn hσ hk hm
   have hle : C.fixedCompOf σ ≤ fixSub α := (h.fixedCompOf_isDoubleCover C hn hσ hk hm).1
@@ -88,9 +89,9 @@ theorem exists_piece_of_model {Lu : Subgroup X} (M : AhatModel X n Lu) (hn : 8 �
       exact M.perm_one hn
     rw [hσdef, ← M.perm_mul hn hs hs]
     exact key _ _ hs2
-  obtain ⟨k, hk⟩ := exists_support_card_of_mul_self hσ2
+  obtain ⟨k, hk⟩ := involution_support_even hσ2
   have hm : 5 ≤ n - 2 * k := by
-    have := fixCount_add_support σ
+    have := KC.Sol5Q.fix_add_supp σ
     omega
   have hind : M.C.Induces (M.autOf s hs) σ := M.induces_perm hn s hs
   let θ : ↥Lc →* M.K :=

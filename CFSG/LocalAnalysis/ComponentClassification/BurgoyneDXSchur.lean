@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.PCore.PrimeCoreImages
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LieType.Steinberg.CentralExt.Families
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -13,21 +14,6 @@ open CFSG Subgroup
 open scoped commutatorElement MatrixGroups
 
 variable {G L : Type} [Group G] [Group L] [Finite G] [Finite L]
-
-omit [Finite G] in
-theorem commutatorElement_mul_mul_center {a b z z' : G} (hz : z ∈ center G)
-    (hz' : z' ∈ center G) : ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  have hzc : ∀ w : G, w * z = z * w := Subgroup.mem_center_iff.mp hz
-  have hz'c : ∀ w : G, w * z' = z' * w := Subgroup.mem_center_iff.mp hz'
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * z') * (a * z)⁻¹ * (b * z')⁻¹
-      = a * (z * b) * z' * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z' * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by rw [← hzc b]
-    _ = a * b * (z * z') * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by group
-    _ = a * b * (z' * z) * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by rw [← hzc z']
-    _ = a * b * (z' * a⁻¹) * z'⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z') * z'⁻¹ * b⁻¹ := by rw [← hz'c a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem perfectLift_spec (α : G →* L) (hα : Function.Surjective α) (hker : α.ker ≤ center G)
     (hker2 : IsPGroup 2 α.ker) {Q : Subgroup L} (hQ : ⁅Q, Q⁆ = Q) {F : Type} [Field F] [Finite F]
@@ -55,7 +41,7 @@ theorem perfectLift_spec (α : G →* L) (hα : Function.Surjective α) (hker : 
     intro x hx y hy
     obtain ⟨t, ht, z, hz, rfl⟩ := hdec x hx
     obtain ⟨t', ht', z', hz', rfl⟩ := hdec y hy
-    rw [commutatorElement_mul_mul_center hz hz']
+    rw [sd_commutator_mul_central hz hz']
     exact commutator_mem_commutator ht ht'
   refine ⟨hTQ, hTT, ?_⟩
   have hTp : Group.IsPerfect T := Subgroup.isPerfect_iff.mpr hTT

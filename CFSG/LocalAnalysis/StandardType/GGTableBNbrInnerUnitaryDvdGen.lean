@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryDvdAct
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBTypeAIrred
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -73,7 +75,7 @@ theorem mem_of_actsDiagU_pairVec (hK : UnitaryFieldData 2 n K) (hφs : Function.
   have hc'A' : MulAut.conj (φ (permSU hK σ⁻¹)) * b ^ m *
       (MulAut.conj (φ (permSU hK σ⁻¹)))⁻¹ ∈ A' :=
     hA'inv σ⁻¹ _ (A'.pow_mem hbA' m)
-  exact (ActsDiagU.unique hφs hc hconj) ▸ hc'A'
+  exact (UnitTB.actsDiagU_unique hφs hc hconj) ▸ hc'A'
 
 theorem exists_actsDiagU_of_gen {A : Subgroup (MulAut L')}
     (hfull : ∀ t : Fin d → K, (∀ i, t i ^ p = 1) → ∏ i, t i = 1 →
@@ -159,12 +161,12 @@ theorem conj_mem_of_invariant_U (hK : UnitaryFieldData 2 n K) (hp : p.Prime) (hd
       ∃ a ∈ A, ActsDiagU φ a v := by
     intro v hv hvp
     obtain ⟨E, hE⟩ := exists_diagSU hK (u := v) (fun x => hnorm _ (hv x)) hvp
-    exact ⟨_, conj_mem_of_selfCent_U hsc hdiag hE hv, actsDiagU_conj hE⟩
+    exact ⟨_, UnitTB.conj_mem_of_selfCent hsc hdiag hE hv, actsDiagU_conj hE⟩
   obtain ⟨c', -, hc'A', hc'⟩ := exists_actsDiagU_of_gen hfull hlam hp (by omega)
     (fun c => c ∈ A') A'.one_mem (fun a _ b _ ha hb => A'.mul_mem ha hb)
     (fun k l hkl m c _ hcact => mem_of_actsDiagU_pairVec hK hφs hA'inv hij hbA' hb hkl m hcact)
     hu hDprod
-  rw [ActsDiagU.unique hφs (actsDiagU_conj hD) hc']
+  rw [UnitTB.actsDiagU_unique hφs (actsDiagU_conj hD) hc']
   exact hc'A'
 
 end CFSG.StandardType.LineU

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -14,15 +15,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 namespace CFSG.HardMathSupport.Lang.UnitaryAutomorphisms
 
 variable {F : Type} [Field F] [Finite F]
-
-private theorem cast_prod_sub_one (q a b s : ℕ) (hq : 1 ≤ q) :
-    ((∏ i ∈ Finset.Icc a b, (q ^ (s * i) - 1) : ℕ) : ℤ) =
-      ∏ i ∈ Finset.Icc a b, ((q : ℤ) ^ (s * i) - 1) := by
-  push_cast
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq)]
-  push_cast
-  rfl
 
 theorem card_matrixIsometries_coordinateQuadOdd (h2 : (2 : F) ≠ 0) (n : ℕ) :
     Nat.card (matrixIsometries (coordinateQuadOdd n F)) =

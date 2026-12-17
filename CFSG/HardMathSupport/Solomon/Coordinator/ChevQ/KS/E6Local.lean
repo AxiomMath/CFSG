@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6LocalFix
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -72,7 +73,7 @@ theorem e6Local_of_innerBalance {X : Type} [Group X] [Finite X] {K A : Subgroup 
     Bal209TwoInAux.pPrimeCore_le_center_of_quasisimple hq Nat.prime_three h3
   have hψ := barToS_injective hperf hNZ
   have hinn := innerAut_le_map_barToS hperf hNZ
-  have hcenS : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := center_quot_eq_bot hq
+  have hcenS : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   have hinj : Function.Injective (MulAut.conj : (↥K ⧸ Subgroup.center ↥K) →*
       MulAut (↥K ⧸ Subgroup.center ↥K)) := conj_inj_of_center_bot hcenS
   intro D hD H hH hDH
@@ -135,7 +136,7 @@ theorem e6_localBalance_at_threeCentral_of_core (h1 : E6ThreeCentralCore) {X : T
   have hperf : commutator ↥K = ⊤ := hq.1
   have hS : ∃ d : TauCeti.ValidLieTypeIndex, IsTwE6EightIndex d.1 ∧
       Nonempty ((↥K ⧸ Subgroup.center ↥K) ≃* (TauCeti.CFSGIndex.lie d).Group) := hLie
-  have hcenS : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := center_quot_eq_bot hq
+  have hcenS : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   have hinj : Function.Injective (MulAut.conj : (↥K ⧸ Subgroup.center ↥K) →*
       MulAut (↥K ⧸ Subgroup.center ↥K)) := conj_inj_of_center_bot hcenS
   have hApair := sup_zpowers_eq_pairSub hxy

@@ -77,14 +77,8 @@ omit [Finite G] [CharP K 2] in
 theorem mem_piSub {D : Subgroup G} {hDQ : D ≤ Q} {e : M₀.E} :
     e ∈ piSub M₀ D hDQ ↔ ∃ d ∈ D, M₀.π d = e := Iff.rfl
 
-omit [Finite G] in
-private theorem conj_H0_fix {c : G} (hc : c ∈ H0 M Z) {w : G} (hw : w ∈ Z) :
-    c * w * c⁻¹ = w := by
-  have h1 : w * c = c * w := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc).2 w hw
-  rw [← h1, mul_inv_cancel_right]
-
 omit [CharP K 2] [Finite G] in
-private theorem pi_conj_H0_eq (hs : Sit M Q Z X x) {c : G} (hc : c ∈ H0 M Z) {d y : G}
+public theorem pi_conj_H0_eq (hs : Sit M Q Z X x) {c : G} (hc : c ∈ H0 M Z) {d y : G}
     (hdQ : d ∈ Q) (hyQ : y ∈ Q) (h : M₀.π d = M₀.π y) :
     M₀.π (c * d * c⁻¹) = M₀.π (c * y * c⁻¹) := by
   have hcM : c ∈ M := (Subgroup.mem_inf.mp hc).1
@@ -93,10 +87,10 @@ private theorem pi_conj_H0_eq (hs : Sit M Q Z X x) {c : G} (hc : c ∈ H0 M Z) {
   have hw : d⁻¹ * y ∈ Z := (Tim79.QuadModel.pi_eq_iff M₀ hdQ hyQ).mp h
   refine (Tim79.QuadModel.pi_eq_iff M₀ hcd hcy).mpr ?_
   have e : (c * d * c⁻¹)⁻¹ * (c * y * c⁻¹) = c * (d⁻¹ * y) * c⁻¹ := by group
-  rw [e, conj_H0_fix hc hw]
+  rw [e, Stroth80.n12l3_conj_eq_of_H0 hc hw]
   exact hw
 
-private theorem hfus_of_caseI (hs : Sit M Q Z X x) (hI : CaseI Q Z x) :
+public theorem hfus_of_caseI (hs : Sit M Q Z X x) (hI : CaseI Q Z x) :
     ∀ z ∈ Z, IsConj x (x * z) := by
   intro z hz
   obtain ⟨q, -, hqz⟩ := hI z hz

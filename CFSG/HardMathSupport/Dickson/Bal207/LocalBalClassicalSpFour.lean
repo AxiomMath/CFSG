@@ -5,6 +5,9 @@ import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.OrthOuterThree
 import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.OrthOuterThreeAux.SympPrimeSubfieldOdd
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassical
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -119,7 +122,7 @@ theorem outer_involution_moves_order_three (hK : Nat.card K = 8)
       (fun x => exceptionalAut_proj x)
   set η : MulAut (StatedProj (StatedSp 2 K)) := exceptionalAut K ^ (2 * 1 + 1) with hη
   have hcs : σ * MulAut.conj s = MulAut.conj s * σ := by
-    have h := SpChain.mulAut_mul_conj_mul_inv σ s
+    have h := Fischer.mul_conj_mul_inv σ s
     rw [hfix] at h
     calc σ * MulAut.conj s = (σ * MulAut.conj s * σ⁻¹) * σ := by group
       _ = MulAut.conj s * σ := by rw [h]
@@ -211,7 +214,7 @@ theorem isLocallyBalancedAbs_one_psp_three_eight_two
     exact orderOf_dvd_iff_pow_eq_one.1 (Nat.Coprime.dvd_of_dvd_mul_right hy.symm h1)
   · intro s hs3 hs1
     refine ⟨?_, fun σ hσ2 hσ => ⟨s, rfl, outer_involution_moves_order_three hK hσ2 hσ hs3 hs1⟩⟩
-    exact W2.core_eq_bot_of_noNormalPPrime Nat.prime_three
+    exact AQ2.core_eq_bot_of_noNormalPPrime Nat.prime_three
       (noNormalPPrime_three_centralizer_statedProj_eight hK (by omega)
         (orderOf_eq_prime hs3 hs1))
   · intro x hx hxin
@@ -225,7 +228,7 @@ theorem isLocallyBalancedAbs_three_one_B_two_eight
   have hq8 : q.card = 8 := by
     rw [TauCeti.PrimePower.card_def, hq.1, hq.2]
     norm_num
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B 2 q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.B 2 q, hv⟩ : TauCeti.ValidLieTypeIndex)) = 8 := by

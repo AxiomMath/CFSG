@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GL83PartI.I_6_10
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.Uniqueness.Bender.Models
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -12,28 +14,12 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KBlk
 open Subgroup
 open scoped commutatorElement
 
-theorem center_specialLinearGroup_eq_bot {F : Type*} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Subgroup.mem_bot]
-  have h2 : (2 : F) = 0 := by
-    have := CharP.cast_eq_zero F 2
-    simpa using this
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp h0)
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
-
 noncomputable def specialLinearEquivProjective {F : Type*} [Field F] [CharP F 2] :
     Matrix.SpecialLinearGroup (Fin 2) F ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
   MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)))
     ⟨(MonoidHom.ker_eq_bot_iff _).mp (by
         rw [QuotientGroup.ker_mk']
-        exact center_specialLinearGroup_eq_bot),
+        exact ShultStronglyClosedTI.linearCover_sl_center_eq_bot),
       QuotientGroup.mk'_surjective _⟩
 
 theorem benderType_of_sl {K : Type} [Group K] {n : ℕ} (hn : 2 ≤ n)

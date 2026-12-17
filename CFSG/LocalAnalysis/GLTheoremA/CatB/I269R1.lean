@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I269Red
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.UniquenessCase.UCKP3Y
 public import CFSG.RankThree.PartOne.S12.ModelTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,24 +19,6 @@ namespace I269R
 
 set_option linter.unusedSectionVars false
 
-theorem isSolvable_of_card_dvd {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G ∣ 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  apply CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
-  have hsub : (Nat.card G).primeFactors ⊆ ({2, 3} : Finset ℕ) := by
-    intro p hp
-    rw [Nat.mem_primeFactors] at hp
-    obtain ⟨hpp, hdvd, -⟩ := hp
-    have h2 : p ∣ 2 ^ a * 3 ^ b := hdvd.trans h
-    rcases (Nat.Prime.dvd_mul hpp).1 h2 with h3 | h3
-    · have := hpp.dvd_of_dvd_pow h3
-      rw [(Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 this]
-      simp
-    · have := hpp.dvd_of_dvd_pow h3
-      rw [(Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).1 this]
-      simp
-  calc (Nat.card G).primeFactors.card ≤ ({2, 3} : Finset ℕ).card := Finset.card_le_card hsub
-    _ = 2 := by decide
-
 section U38
 
 
@@ -45,7 +30,7 @@ theorem no_E9_centralizes_nineteen (E : Subgroup U38G) (_hE : IsElemAbelian 3 E)
   have h19 : orderOf (⟨X19, X19_mem⟩ : U38G) = 19 := by
     rw [← Subgroup.orderOf_coe]; exact X19_order
   obtain ⟨g, hg⟩ := exists_conj_mem_zpowers hG hz h19
-  have hgo : orderOf (g * z * g⁻¹) = 19 := (orderOf_conj_group g z).trans hz
+  have hgo : orderOf (g * z * g⁻¹) = 19 := (Monster.GMS.orderOf_conj_aux g z).trans hz
   have hle : Subgroup.zpowers (g * z * g⁻¹) ≤ Subgroup.zpowers (⟨X19, X19_mem⟩ : U38G) :=
     Subgroup.zpowers_le.2 hg
   have heq : Subgroup.zpowers (g * z * g⁻¹) = Subgroup.zpowers (⟨X19, X19_mem⟩ : U38G) :=
@@ -68,7 +53,7 @@ theorem no_E9_centralizes_nineteen (E : Subgroup U38G) (_hE : IsElemAbelian 3 E)
     simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, Commute, SemiconjBy] using this
   have hdvd := Subgroup.card_dvd_of_le hsub
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hcard,
-    card_centralizer_subtype U38G ⟨X19, X19_mem⟩, X19_centralizer_card] at hdvd
+    card_centralizer_subgroup_eq U38G ⟨X19, X19_mem⟩, X19_centralizer_card] at hdvd
   omega
 
 theorem X7_mem_X' : X7 ∈ X' := (fixCheck_spec checks_of_certificate419001.1).1
@@ -91,7 +76,7 @@ theorem fixes_pair_of_commute {β : Equiv.Perm (Fin 513)} (hβ3 : β ^ 3 = 1) (h
 
 theorem conj_injective_X' : Function.Injective (MulAut.conj : ↥X' →* MulAut ↥X') := by
   intro t t' h
-  have h1 : ∀ s : ↥X', rhoU38 (⟨s, X'_le_U38G s.2⟩ : U38G) = MulAut.conj s := fun s =>
+  have h1 : ∀ s : ↥X', rhoU38 (⟨s, RankThree.PartTwo.Sec18.Item185Proof.X'_le_U38G s.2⟩ : U38G) = MulAut.conj s := fun s =>
     MulEquiv.ext fun x => Subtype.ext (by rw [rhoU38_apply, MulAut.conj_apply]; rfl)
   have h2 := rhoU38_injective ((h1 t).trans (h.trans (h1 t').symm))
   have h3 : (t : Equiv.Perm (Fin 513)) = t' := Subtype.mk.inj h2
@@ -167,7 +152,7 @@ theorem e9Solv_X' : E9Solv ↥X' := by
     obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥(i269Fix E)) 19 h
     have hz' : orderOf (z : ↥X') = 19 := by rw [Subgroup.orderOf_coe]; exact hz
     have hzf : ∀ α ∈ E, α (z : ↥X') = z := mem_i269Fix.1 z.2
-    set zΓ : U38G := ⟨((z : ↥X') : Equiv.Perm (Fin 513)), X'_le_U38G (z : ↥X').2⟩ with hzΓ
+    set zΓ : U38G := ⟨((z : ↥X') : Equiv.Perm (Fin 513)), RankThree.PartTwo.Sec18.Item185Proof.X'_le_U38G (z : ↥X').2⟩ with hzΓ
     have hzΓo : orderOf zΓ = 19 := by
       rw [← Subgroup.orderOf_coe]
       show orderOf (((z : ↥X') : Equiv.Perm (Fin 513))) = 19
@@ -208,7 +193,7 @@ theorem e9Solv_X' : E9Solv ↥X' := by
     have h2 : Nat.card (i269Fix E) ∣ 2 ^ 9 * 3 ^ 4 * 7 * 19 := by
       rw [show 2 ^ 9 * 3 ^ 4 * 7 * 19 = 5515776 by norm_num]; exact h1
     exact hc19.dvd_of_dvd_mul_right (hc7.dvd_of_dvd_mul_right h2)
-  exact isSolvable_of_card_dvd hdvd
+  exact HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three hdvd
 
 end U38
 

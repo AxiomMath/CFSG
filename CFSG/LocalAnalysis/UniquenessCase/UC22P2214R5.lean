@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Adapters.LieModelSimple
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
 
 public section
 
@@ -70,12 +73,12 @@ theorem card_sq_dvd_card_bar2 {M V K : Subgroup G} (hVM : M ≤ normalizer (V : 
     apply Subgroup.index_dvd_of_le
     intro x hx
     rw [Subgroup.mem_subgroupOf]
-    exact hO (uc22p21c_pCoreOf_le_of_subnormal (CFSG.Quasithin.A3.subnormal_of_normal hXM
+    exact hO (PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal (CFSG.Quasithin.A3.subnormal_of_normal hXM
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hXM).2 hMX)) ⟨x, hx, rfl⟩)
   have hsup : mbarImage M V K ⊔ mbarImage M V K' ≤ mbarImage M V (conjClosure M K) :=
     sup_le (uc22p2214_mbarImage_mono (hle K ⟨1, M.one_mem, by ext; simp⟩))
       (uc22p2214_mbarImage_mono (hle K' hK'))
-  have h1 := CFSG.LocalAnalysis.UniquenessCase.UC6.card_sup_of_commute_of_disjoint hcomm hinf
+  have h1 := card_sup_of_comm hcomm hinf
   rw [hcard'] at h1
   calc Nat.card ↥(mbarImage M V K) ^ 2 = Nat.card ↥(mbarImage M V K ⊔ mbarImage M V K') := by
         rw [h1, sq]
@@ -91,7 +94,7 @@ theorem two_pow_twelve_dvd_pair (D : Data G) {Ch : Choice2011 G}
     2 ^ 12 ∣ Nat.card (Bar2 (conjClosure D.M K)) := by
   have h6 : 2 ^ 6 ∣ Nat.card ↥(mbarImage D.M c.V K) := by
     rcases hK with ⟨hn2, hL, h5⟩ | hSz
-    · have h4 := CFSG.RankThree.PartTwo.Census.mod_four_of_five_dvd_two_pow_add_one h5
+    · have h4 := mod_four_of_dvd_five h5
       rw [CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_two
         (CFSG.Blueprint.LieModel.statedClassicalModel hL (by decide))]
       exact (Nat.pow_dvd_pow 2 (by omega)).mul_right _
@@ -103,7 +106,7 @@ theorem two_pow_twelve_dvd_pair (D : Data G) {Ch : Choice2011 G}
     · exact CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL
     · exact CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hSz
   have hsq := card_sq_dvd_card_bar2 c.hVM (uc22p22f_pCoreOf_le_cent hV h1930 c) hKC hc2
-    (uc22p21k_center_eq_bot hq)
+    (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq)
   calc 2 ^ 12 = (2 ^ 6) ^ 2 := by norm_num
     _ ∣ Nat.card ↥(mbarImage D.M c.V K) ^ 2 := pow_dvd_pow_of_dvd h6 2
     _ ∣ Nat.card (Bar2 (conjClosure D.M K)) := hsq

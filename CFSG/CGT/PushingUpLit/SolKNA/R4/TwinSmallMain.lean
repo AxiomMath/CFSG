@@ -7,6 +7,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.SmallQ3M12
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.SmallQ3L33
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.SmallQ3U33
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.SmallQ3PSp43
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -29,11 +30,11 @@ theorem twinLeafR_of_noQ16 {r n : ℕ} (hr : 4 ≤ r) {P : ∀ (F : Type) [Group
     TwinLeafR r n P := by
   intro Y _ _ R S t hP _ hPF
   exfalso
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have := hP.core.simple
   obtain ⟨A, _, hE, hA⟩ := h _ hPF
   obtain ⟨f, hf⟩ := hE Y (genFittingFStar Y) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hP.core.nonab)
+    (ClassicalInvolution.centralizer_genFittingFStar_eq_bot hP.core.nonab)
   obtain ⟨e⟩ := hP.core.quat
   let ι : QuaternionGroup (2 ^ (r - 2)) →* Y :=
     R.subtype.comp ((S : Subgroup R).subtype.comp e.symm.toMonoidHom)

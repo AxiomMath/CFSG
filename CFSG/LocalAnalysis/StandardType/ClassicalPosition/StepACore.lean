@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.ComponentNormal
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NLift
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,29 +38,6 @@ theorem IsGLLift.pow {U X ι F : Type} [Group U] [Group X] [Fintype ι] [Decidab
   | succ k ih =>
       have h := ih.mul hs
       rwa [← pow_succ', ← pow_succ] at h
-
-private lemma sAc_commutator_central {G : Type*} [Group G] {c d x y : G}
-    (hcx : Commute c x) (hcy : Commute c y) (hdx : Commute d x) (hdy : Commute d y)
-    (hcd : Commute c d) :
-    (c * x) * (d * y) * (c * x)⁻¹ * (d * y)⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  have hcxy : Commute c (x * y * x⁻¹) := (hcx.mul_right hcy).mul_right hcx.inv_right
-  have hc_conj : (x * y * x⁻¹) * c⁻¹ = c⁻¹ * (x * y * x⁻¹) := hcxy.symm.inv_right.eq
-  have hcd_c : c * d * c⁻¹ = d := by rw [hcd.eq]; group
-  have hdxy : Commute d (x * y * x⁻¹ * y⁻¹) :=
-    ((hdx.mul_right hdy).mul_right hdx.inv_right).mul_right hdy.inv_right
-  calc
-    (c * x) * (d * y) * (c * x)⁻¹ * (d * y)⁻¹
-        = c * x * d * y * x⁻¹ * c⁻¹ * y⁻¹ * d⁻¹ := by group
-    _ = c * (x * d) * y * x⁻¹ * c⁻¹ * y⁻¹ * d⁻¹ := by group
-    _ = c * (d * x) * y * x⁻¹ * c⁻¹ * y⁻¹ * d⁻¹ := by rw [hdx.eq.symm]
-    _ = c * d * x * y * x⁻¹ * c⁻¹ * y⁻¹ * d⁻¹ := by group
-    _ = c * d * (x * y * x⁻¹ * c⁻¹) * y⁻¹ * d⁻¹ := by group
-    _ = c * d * (c⁻¹ * (x * y * x⁻¹)) * y⁻¹ * d⁻¹ := by rw [hc_conj]
-    _ = c * d * c⁻¹ * (x * y * x⁻¹) * y⁻¹ * d⁻¹ := by group
-    _ = d * (x * y * x⁻¹) * y⁻¹ * d⁻¹ := by rw [hcd_c]
-    _ = d * (x * y * x⁻¹ * y⁻¹) * d⁻¹ := by group
-    _ = (x * y * x⁻¹ * y⁻¹) * d * d⁻¹ := by rw [hdxy.eq]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 namespace StepA
 
@@ -171,7 +149,7 @@ theorem exists_isComponentOf_comap_lift_of_isGLLift
         _ = (j (a' * a⁻¹) * j a) * (j (b' * b⁻¹) * j b) *
               (j (a' * a⁻¹) * j a)⁻¹ * (j (b' * b⁻¹) * j b)⁻¹ := by rw [hja, hjb]
         _ = j a * j b * (j a)⁻¹ * (j b)⁻¹ :=
-              sAc_commutator_central hc_a hc_b hd_a hd_b hcd
+              commutator_eq_of_commute hc_a hc_b hd_a hd_b hcd
     have hfin : s * j (a * b * a⁻¹ * b⁻¹) = j (a * b * a⁻¹ * b⁻¹) * s := by
       have h := congrArg (fun z => z * s) hcomm_w
       simpa [mul_assoc] using h
@@ -181,5 +159,31 @@ theorem exists_isComponentOf_comap_lift_of_isGLLift
   exact (isComponentOf_iff_of_normal_of_commutator_le hNC hab).mp hcomp
 
 end StepA
+
+end CFSG.StandardType.ClassicalPosition
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma nbrpomx_mul_e_eq_smul {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+    {A : Subalgebra F (Matrix ι ι F)} {e : Matrix ι ι F} (he : IsPrimIdemIn A e)
+    (hdeg : blockDegree A e < 2) : ∀ a ∈ A, ∃ c : F, a * e = c • e := by
+  let M : Submodule F (Matrix ι ι F) := (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e)
+  have heM : e ∈ M := ⟨1, by simp, by rw [LinearMap.mulRight_apply, one_mul]⟩
+  have hne : (⟨e, heM⟩ : M) ≠ 0 := by
+    intro h
+    exact he.2.2.1 (by simpa using congrArg Subtype.val h)
+  have : Nontrivial M := ⟨⟨⟨e, heM⟩, 0, hne⟩⟩
+  have hpos : 0 < Module.finrank F M := Module.finrank_pos_iff.mpr inferInstance
+  have hlt : Module.finrank F M < 2 := hdeg
+  have hfin : Module.finrank F M = 1 := by omega
+  have hspan : M = Submodule.span F {e} :=
+    eq_span_singleton_of_mem_of_finrank_eq_one hfin heM he.2.2.1
+  intro a ha
+  have hae : a * e ∈ M := ⟨a, ha, by rw [LinearMap.mulRight_apply]⟩
+  rw [hspan] at hae
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hae
+  exact ⟨c, hc.symm⟩
 
 end CFSG.StandardType.ClassicalPosition

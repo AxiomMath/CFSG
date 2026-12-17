@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6ClassListChains
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
 
 public section
 
@@ -348,7 +351,7 @@ theorem exists_conj_twistedE6D4Frame_eq_twistedE6ClassV [CharP K 2] {σ : K →+
       (pinnedX TwistTag.E6.tag K e6RootA45 1 * pinnedX TwistTag.E6.tag K e6RootA34 1 *
         pinnedX TwistTag.E6.tag K e6RootA24 1 *
           pinnedX TwistTag.E6.tag K e6CascC 1), mul_mem (twistedE6RelWeyl_mem σ _) hg, ?_⟩
-  rw [← MulAut.conj_apply, twistedE6_mulAutConj_mul, MulAut.conj_apply (_ * _ * _ * _),
+  rw [← MulAut.conj_apply, conjugation_product, MulAut.conj_apply (_ * _ * _ * _),
     twistedE6_d4Frame_conj, hw]
 
 theorem twistedE6FrameReps_commute {k : ℕ} {γ δ : Fin TwistTag.E6.tag.rank → ℤ}
@@ -504,11 +507,6 @@ theorem list_prod_twistedE6RelX_one (σ : K →+* K) (R : List (Fin TwistTag.E6.
     rw [List.map_cons, List.prod_cons, ih, List.flatMap_cons, List.map_append, List.prod_append,
       twistedE6RelX_one]
 
-theorem twistedE6_cartanChar_mul {τ : Tag} (c c' : Fin τ.rank → Kˣ) :
-    cartanChar (c * c') = cartanChar c * cartanChar c' := by
-  funext l
-  simp only [cartanChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
 theorem frameTorusElt_E6_eq_rootDiagUnit (γ : Fin TwistTag.E6.tag.rank → ℤ) (a : Kˣ) :
     frameTorusElt TwistTag.E6.tag K γ a =
       CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit TwistTag.E6.tag
@@ -526,7 +524,7 @@ theorem frameTorusElt_pair_mem_graphFixedRootGroup {σ : K →+* K} (hσσ : ∀
     Units.ext (hσσ (a : K))
   have hγi : ∀ i : Fin TwistTag.E6.tag.rank,
       permLattice TwistTag.E6.perm γ i = γ (TwistTag.E6.perm i) := fun i => by
-    simp only [permLattice, Function.comp_apply, twistedE6_perm_symm_apply]
+    simp only [permLattice, Function.comp_apply, RankThree.PartOne.KE.e6_perm_symm_apply]
   set c : Fin TwistTag.E6.tag.rank → Kˣ := fun i =>
     a ^ γ i * Units.map σ.toMonoidHom a ^ permLattice TwistTag.E6.perm γ i with hcdef
   have hc : ∀ i : Fin TwistTag.E6.tag.rank,
@@ -555,7 +553,7 @@ theorem exists_twistedE6_unit_torus [Finite K] [CharP K 2] {σ : K →+* K}
       (∀ δ, IsRoot TwistTag.E6.tag δ → (∀ γ' ∈ twistedE6Unit γ, iform γ' δ = 0) → ∀ e : K,
         A * pinnedX TwistTag.E6.tag K δ e * A⁻¹ = pinnedX TwistTag.E6.tag K δ e) ∧
       A * twistedE6RelX K σ γ c * A⁻¹ = twistedE6RelX K σ γ 1 := by
-  have hγγ : iform γ γ = 2 := classD4_iform_self (Or.inr (Or.inl rfl)) hγ
+  have hγγ : iform γ γ = 2 := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hγ
   have hcoef : ∀ {a : Kˣ}, a ^ 2 = (Units.mk0 c hc)⁻¹ → ((a ^ (2 : ℤ) : Kˣ) : K) * c = 1 := by
     intro a ha
     rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, ha, Units.val_inv_eq_inv_val,
@@ -577,8 +575,8 @@ theorem exists_twistedE6_unit_torus [Finite K] [CharP K 2] {σ : K →+* K}
     have h0 := hpair hρ
     have h0' : iform (permLattice TwistTag.E6.perm γ) γ = 0 := by rw [iform_comm]; exact h0
     have hρρ : iform (permLattice TwistTag.E6.perm γ) (permLattice TwistTag.E6.perm γ) = 2 :=
-      classD4_iform_self (Or.inr (Or.inl rfl)) hρr
-    obtain ⟨a, ha⟩ := frameTorus_exists_sq_eq (Units.mk0 c hc)⁻¹
+      HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hρr
+    obtain ⟨a, ha⟩ := exists_sq_unit (Units.mk0 c hc)⁻¹
     set A₁ := frameTorusElt TwistTag.E6.tag K γ a
     set A₂ := frameTorusElt TwistTag.E6.tag K (permLattice TwistTag.E6.perm γ)
       (Units.map σ.toMonoidHom a)

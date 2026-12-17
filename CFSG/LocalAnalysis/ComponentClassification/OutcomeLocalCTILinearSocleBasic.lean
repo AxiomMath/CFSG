@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitaryS
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityCommon
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -11,27 +13,6 @@ namespace CFSG.ComponentClassification.OutcomeLocal
 
 open Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem map_conj_centralizer_singleton' {G : Type*} [Group G] (χ β : G) :
-    (centralizer {β}).map (MulAut.conj χ).toMonoidHom = centralizer {χ * β * χ⁻¹} := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hy
-    rw [mem_centralizer_singleton_iff]
-    change χ * y * χ⁻¹ * (χ * β * χ⁻¹) = χ * β * χ⁻¹ * (χ * y * χ⁻¹)
-    calc χ * y * χ⁻¹ * (χ * β * χ⁻¹) = χ * (y * β) * χ⁻¹ := by group
-      _ = χ * (β * y) * χ⁻¹ := by rw [hy]
-      _ = χ * β * χ⁻¹ * (χ * y * χ⁻¹) := by group
-  · intro hx
-    rw [mem_centralizer_singleton_iff] at hx
-    refine ⟨χ⁻¹ * x * χ, ?_, ?_⟩
-    · rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-      calc χ⁻¹ * x * χ * β = χ⁻¹ * (x * (χ * β * χ⁻¹)) * χ := by group
-        _ = χ⁻¹ * ((χ * β * χ⁻¹) * x) * χ := by rw [hx]
-        _ = β * (χ⁻¹ * x * χ) := by group
-    · change χ * (χ⁻¹ * x * χ) * χ⁻¹ = x
-      group
 
 theorem map_conj_inner {P : Type*} [Group P] (χ : MulAut P) :
     (inner P).map (MulAut.conj χ).toMonoidHom = inner P := by
@@ -50,23 +31,7 @@ theorem map_conj_inner_inf_centralizer {P : Type*} [Group P] (χ β : MulAut P) 
     (inner P ⊓ centralizer {β}).map (MulAut.conj χ).toMonoidHom =
       inner P ⊓ centralizer {χ * β * χ⁻¹} := by
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj χ).injective, map_conj_inner,
-    map_conj_centralizer_singleton']
-
-theorem mem_normalizer_of_normal_subgroupOf {G : Type*} [Group G] {N M : Subgroup G}
-    (hNM : N ≤ M) (hn : (N.subgroupOf M).Normal) {y : G} (hy : y ∈ M) :
-    y ∈ normalizer (N : Set G) := by
-  rw [mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have h := hn.conj_mem ⟨g, hNM hg⟩ (mem_subgroupOf.mpr hg) ⟨y, hy⟩
-    exact mem_subgroupOf.mp h
-  · intro hg
-    have hgM : y * g * y⁻¹ ∈ M := hNM hg
-    have h := hn.conj_mem ⟨_, hgM⟩ (mem_subgroupOf.mpr hg) ⟨y⁻¹, inv_mem hy⟩
-    have h' := mem_subgroupOf.mp h
-    simpa only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv,
-      show y⁻¹ * (y * g * y⁻¹) * y = g by group] using h'
+    map_conj_cen]
 
 section Components
 
@@ -83,7 +48,7 @@ theorem isComponentOf_of_normal_of_comm [Finite G] {Y N X : Subgroup G} (hNY : N
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact (mem_normalizer_iff.mp (hnorm y y.2) r).mp hr⟩
   rcases CFSG.LocalCores.component_normal_subgroup hX' hNn with hle | hcom
-  · refine isComponentOf_of_le hX (fun x hx => ?_) hNY
+  · refine Assembly.IsComponentOf.of_le_of_le hX (fun x hx => ?_) hNY
     have := hle (show (⟨x, hX.1 hx⟩ : Y) ∈ X.subgroupOf Y from hx)
     exact this
   · exfalso
@@ -101,15 +66,6 @@ theorem isComponentOf_of_normal_of_comm [Finite G] {Y N X : Subgroup G} (hNY : N
     exact Group.IsPerfect.not_isMulCommutative X (isMulCommutative_iff.mpr fun x y =>
       Subtype.ext (hcomm x (hX.1 x.2) (hcent x x.2) y (hX.1 y.2) (hcent y y.2)))
 
-theorem exists_ne_commute_of_isQuasisimple {L : Subgroup G} (hL : CFSG.Assembly.IsQuasisimple L) :
-    ∃ x y : L, x * y ≠ y * x := by
-  have : Group.IsPerfect L := ⟨hL.1⟩
-  have : IsSimpleGroup (L ⧸ center L) := hL.2
-  have : Nontrivial L := (QuotientGroup.mk'_surjective (center L)).nontrivial
-  by_contra hc
-  push Not at hc
-  exact Group.IsPerfect.not_isMulCommutative L (isMulCommutative_iff.mpr hc)
-
 theorem eq_of_isComponentOf_simple {N X : Subgroup G} (hN : IsSimpleGroup N)
     (hX : CFSG.Assembly.IsComponentOf X N) : X = N := by
   have hX' := (isComponentOf_iff_isComponent_subgroupOf hX.1).mp hX
@@ -123,12 +79,6 @@ end Components
 section Inner
 
 variable {K : Type} [Field K] {n : ℕ}
-
-theorem eq_one_of_sq_eq_one_charTwo [CharP K 2] {x : K} (h : x ^ 2 = 1) : x = 1 := by
-  have h22 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : (x + 1) ^ 2 = 0 := by linear_combination h + (x + 1) * h22
-  have h2 : x + 1 = 0 := pow_eq_zero_iff two_ne_zero |>.mp h1
-  rwa [CharTwo.add_eq_zero] at h2
 
 theorem exists_involution_eq_conjAut [Finite K] [CharP K 2] (hn : 3 ≤ n) (A : GL (Fin n) K)
     (h2 : conjAut n K A ^ 2 = 1) (h1 : conjAut n K A ≠ 1) :
@@ -158,7 +108,7 @@ theorem exists_involution_eq_conjAut [Finite K] [CharP K 2] (hn : 3 ≤ n) (A : 
             hb]
           field_simp
   have hdet : (B : Matrix (Fin n) (Fin n) K).det = 1 := by
-    refine eq_one_of_sq_eq_one_charTwo ?_
+    refine eq_one_of_sq_eq_one ?_
     rw [sq, ← det_mul, ← Units.val_mul, hBB, Units.val_one, det_one]
   set g : SpecialLinearGroup (Fin n) K := ⟨B, hdet⟩ with hg
   have hcA : conjAut n K A = MulAut.conj (proj n K g) := by

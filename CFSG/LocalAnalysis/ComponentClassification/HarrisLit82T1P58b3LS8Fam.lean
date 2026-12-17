@@ -106,14 +106,14 @@ theorem map_glFieldAut_eq {W : Submodule K (Fin 4 ⊕ Fin 4 → K)} (σ : K ≃+
     have h2 := hW _ h1
     convert h2 using 1
     funext i
-    simp only [LinearEquiv.coe_coe, toLinEquiv_apply, mulVec, dotProduct, map_sum, map_mul,
+    simp only [LinearEquiv.coe_toLinearMap, toLinEquiv_apply, mulVec, dotProduct, map_sum, map_mul,
       RingEquiv.apply_symm_apply]
     rfl
   exact Submodule.eq_of_le_of_finrank_eq hle (LinearEquiv.finrank_map_eq _ _)
 
 theorem fun_mem_flag (τ : K ≃+* K) {v : Fin 4 ⊕ Fin 4 → K} (hv : v ∈ flag 4 K 4) :
     (fun i => τ (v i)) ∈ flag 4 K 4 := by
-  rw [mem_flag_iff_coord] at hv ⊢
+  rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.mem_flag] at hv ⊢
   exact ⟨fun k => by rw [hv.1 k, map_zero], fun k hk => by rw [hv.2 k hk, map_zero]⟩
 
 theorem fun_mem_Xstar (τ : K ≃+* K) {v : Fin 4 ⊕ Fin 4 → K} (hv : v ∈ Xstar 4 K (by norm_num)) :

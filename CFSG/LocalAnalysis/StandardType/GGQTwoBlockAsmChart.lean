@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBlockHubDefs
 import CFSG.LocalAnalysis.StandardType.GGQTwoSU34
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ConcSU
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoSU34Aux7
 
 public section
 
@@ -161,7 +162,7 @@ theorem sup_eq_of_card_three (hK : Nat.card K = 4) (B : QTwoCanonBlocks K m N H)
     rw [hcard (I ∪ J) (Finset.Subset.refl _), hIJ]
   have hcU : (c I ∪ c J).card = 4 := by rw [← hun, hcIJ]
   have hsup : coordBlockSU K 2 1 (c I) ⊔ coordBlockSU K 2 1 (c J) =
-      coordBlockSU K 2 1 (c I ∪ c J) := coordBlockSU_sup_three hK hcI hcJ hcU
+      coordBlockSU K 2 1 (c I ∪ c J) := qTwoS34_sup_eq hK hcI hcJ hcU
   calc
     B.blk I ⊔ B.blk J =
         (coordBlockSU K 2 1 (c I)).map φ ⊔ (coordBlockSU K 2 1 (c J)).map φ := by

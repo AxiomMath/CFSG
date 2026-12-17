@@ -9,17 +9,13 @@ public import CFSG.Quasithin.Background.F1Hyp
 public import CFSG.Quasithin.Vol2.Ch3Basic
 public import CFSG.Quasithin.EmptyFaithful.S1421QShapeDefs
 public import Certificates.Kernel.SporSch.J4S.NoCP
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E2Hyp
@@ -30,6 +26,9 @@ public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import CFSG.Foundations.Catalog
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -110,3 +109,39 @@ structure Setting1427 (T M H K1 : Subgroup G) : Prop where
 end Facts
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G}
+
+omit [Finite G] in
+public theorem S146T.comm_Z {y x : G} (hy : y ∈ mcOf T) (hx : x ∈ quasithinOmegaOneCenter T) :
+    y * x = x * y :=
+  (Subgroup.mem_centralizer_iff.mp hy x hx).symm
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.S1421
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {H : Subgroup G} {K1 : Subgroup G}
+
+public theorem K1_le_mcOf (st : Setting1427 T M H K1) : K1 ≤ mcOf T :=
+  st.notation_.le_K.trans ((oTwoUpper_le H).trans
+    (st.hyp.isUniqueM_centralizer st.hStar.1 st.hStar.2.1).1.2)
+
+end CFSG.Quasithin.S1421
+
+namespace CFSG.Quasithin.S1421QA18
+open CFSG.Open
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G}
+
+public theorem charTwo_mcOf (h : Hyp1421 G T M) : CharTwo (mcOf T) := by
+  obtain ⟨S, hS⟩ := h.toQTFE14.exists_sylow
+  have hSM : (S : Subgroup G) ≤ mcOf T := hS ▸ h.toQTFE14.t_le_mc
+  exact h.toQTFE14.qtke.2.1 (mcOf T) h.mc_max.1 ⟨S, hSM⟩
+
+end CFSG.Quasithin.S1421QA18

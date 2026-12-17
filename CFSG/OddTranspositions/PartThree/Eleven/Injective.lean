@@ -5,11 +5,10 @@ public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Bridge.Asc72Lift
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,12 +17,6 @@ namespace CFSG.OddTranspositions.PartThree
 open CFSG.Timmesfeld.Bridge.Asc72 CFSG.Timmesfeld.Connectivity
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
-
-private theorem s11i_commute_of_orderOf_mul_dvd_two {M : Type*} [Group M] {x y : M}
-    (hx : x * x = 1) (hy : y * y = 1) (h : orderOf (x * y) ∣ 2) : x * y = y * x := by
-  rw [orderOf_dvd_iff_pow_eq_one, pow_two] at h
-  have h1 := eq_inv_of_mul_eq_one_left h
-  rwa [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy] at h1
 
 theorem injOn_mk_DstarH (hC : HypothesisC D)
     (hZ : CFSG.solvableRadical (Halpha D hC.alpha) = Subgroup.center (Halpha D hC.alpha))
@@ -78,7 +71,7 @@ theorem injOn_mk_DstarH (hC : HypothesisC D)
     simpa [pow_two] using h
   have hnotdvd : ¬ orderOf (x * w) ∣ 2 := by
     intro hd
-    exact hncxw (s11i_commute_of_orderOf_mul_dvd_two hx2 hw2 hd)
+    exact hncxw (commute_of_orderOf_dvd_two hx2 hw2 hd)
   have hodd : Odd (orderOf (x * w)) := by
     rcases (DstarH_isOddTransp hC).2 x hx w hw with h | h
     · exact absurd h hnotdvd

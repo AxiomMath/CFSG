@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutJ
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -24,7 +25,7 @@ theorem isSolvable_of_eq_sup_theta {X : Type*} [Group X] [Finite X] {J P : Subgr
   have hJnT : J ≤ normalizer (T : Set X) := fun x hx =>
     Sec6.normalizer_le_normalizer_theta J (Subgroup.le_normalizer hx)
   have hNn : (T.subgroupOf J).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hTJ).2 hJnT
-  have hTs : Group.IsSolvable ↥T := isSolvable_inSubgroup_theta J
+  have hTs : Group.IsSolvable ↥T := Sec4.Res423Two.isSolvable_inSubgroup_theta J
   have hNs : Group.IsSolvable ↥(T.subgroupOf J) :=
     Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe hTJ).toMonoidHom)
       (MulEquiv.injective _)
@@ -103,8 +104,8 @@ theorem CoverOut.mem_lZeroStarAt_component (h45 : Sec4.Item4_5) (h : CoverOut A 
     set T : Subgroup G := inSubgroup (aschbacherSolvableCore 3) J with hT
     set P : Subgroup G := inSubgroup perfectResidual (J ⊓ K) with hP
     have hJeq : J = P ⊔ T := hJK
-    have hPK : P ≤ K := (Sec6.inSubgroup_perfectResidual_le (J ⊓ K)).trans inf_le_right
-    have hPJ : P ≤ J := (Sec6.inSubgroup_perfectResidual_le (J ⊓ K)).trans inf_le_left
+    have hPK : P ≤ K := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self (J ⊓ K)).trans inf_le_right
+    have hPJ : P ≤ J := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self (J ⊓ K)).trans inf_le_left
     have hxJ : x ∈ Subgroup.normalizer (J : Set G) := hAJ hxA
     have hxT : x ∈ Subgroup.normalizer (T : Set G) := Sec6.normalizer_le_normalizer_theta J hxJ
     have hJnT : J ≤ normalizer (T : Set G) := fun y hy =>

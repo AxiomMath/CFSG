@@ -175,7 +175,7 @@ theorem recognition_plus_six (c : TCtx p f .POmegaPlus 6 Ω K z) {β : Subgroup 
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by d6_idx)) (by d6_idx)
   have hmemz : ∀ a (h : a < 6), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < 6), 2 ≤ a →
       ∃ b, ∃ hb : b < 6, 2 ≤ b ∧ DNodes.Adj (⟨a, h⟩ : Fin 6) ⟨b, hb⟩ := by
     intro a h ha
@@ -249,7 +249,7 @@ theorem recognition_plus_six (c : TCtx p f .POmegaPlus 6 Ω K z) {β : Subgroup 
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by d6_idx)) (by d6_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map
       (locAut hΩ.conjInvariant htz).toMonoidHom = locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]
@@ -353,7 +353,7 @@ theorem recognition_plus_six (c : TCtx p f .POmegaPlus 6 Ω K z) {β : Subgroup 
         (hRz 2 (by omega) (by omega)).2).mp (hNc ⟨2, by omega⟩ (by norm_num)))
     have hN2ne : N ≠ nd.J ⟨2, by omega⟩ := fun h => not_commutes_self_of_mem hΩ hNΩ
       (h ▸ hNc ⟨2, by omega⟩ (by norm_num))
-    have hN5ne : N ≠ nd.J ⟨5, by omega⟩ := fun h => hN4 (h ▸ commutes_symm hn45)
+    have hN5ne : N ≠ nd.J ⟨5, by omega⟩ := fun h => hN4 (h ▸ Commutes.symm hn45)
     refine ⟨i₁, i₂, i₃, hi₁, hi₂, hi₃, ?_⟩
     exact star_twin_of_distinguish' hodd hdimV hic hi₁ hi₂ hi₃ hiS
       (ad 3 (by omega) 2 (by omega) (by omega) (by omega) (by d6_idx))

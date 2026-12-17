@@ -29,7 +29,7 @@ theorem sectionalTwoRankLE_rootSpan
   classical
   obtain ⟨α, β, h, hS⟩ := CFSG.RankThree.PartOne.exists_g2_pair hK ha ha1
   have h2 : (2 : K) ≠ 0 :=
-    Ring.two_ne_zero (CFSG.RankThree.PartOne.ringChar_ne_two_of_odd_card hK)
+    Ring.two_ne_zero (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK)
   have hSL : SectionalTwoRankLE (SL2 K × SL2 K) 4 := by
     have h := SectionalTwoRankLE.prod (SectionalTwoRankLE.specialLinearGroup K h2)
       (SectionalTwoRankLE.specialLinearGroup K h2)
@@ -72,7 +72,7 @@ theorem sectionalTwoRankLE_toralCentralizer
     have hEq : X = T ⊔ S := by
       rw [hX, hT, hS]
       exact le_antisymm (fun g hg => CFSG.RankThree.PartOne.toralCentralizer_G2_le
-        (CFSG.RankThree.PartOne.ringChar_ne_two_of_odd_card hK) ha hg) (toralRootGroup_le a)
+        (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK) ha hg) (toralRootGroup_le a)
     rw [← Subgroup.subgroupOf_sup hTle hSle, ← hEq, Subgroup.subgroupOf_self]
   exact SectionalTwoRankLE.of_normal (S.subgroupOf X) hN4 hQ2
 

@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeSc
 public import CFSG.LieType.Steinberg.Isogeny.TwistedE6
 public import CFSG.LieType.Steinberg.CentralExt.MinusculeCenter
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public noncomputable section
 
@@ -184,27 +186,6 @@ theorem e6Isogeny_minBC {k k' : Type} [Field k] [Finite k] [Field k'] [Finite k'
 
 variable {k : Type} [Field k] [Finite k]
 
-theorem e6Isogeny_nt_eq (a : Fin Tag.E6.rank) (s : kˣ) :
-    ((e6Isogeny k (e6Data_valid.nt k a s) : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) =
-      weylElt Tag.E6 k a s := by
-  rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
-  change ((e6Isogeny k (e6Data_valid.xm k (Pi.single a 1) s *
-    e6Data_valid.xm k (-Pi.single a 1) (-((s⁻¹ : kˣ) : k)) *
-      e6Data_valid.xm k (Pi.single a 1) s) : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) = _
-  rw [map_mul, map_mul, e6Isogeny_xm_single, e6Isogeny_xm_neg_single, eltElement_simpleRoot_E6,
-    eltElement_neg_simpleRoot_E6]
-  rfl
-
-theorem e6Isogeny_hm_eq (a : Fin Tag.E6.rank) (s : kˣ) :
-    ((e6Isogeny k (e6Data_valid.hm k a s) : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) =
-      rootDiagUnit Tag.E6 (fun j => s ^ Tag.cartan Tag.E6 a j) := by
-  rw [← torusElt_eq_rootDiagUnit]
-  change ((e6Isogeny k (e6Data_valid.nt k a s * (e6Data_valid.nt k a 1)⁻¹) :
-    adjointGroup Tag.E6 k) : ModGL Tag.E6 k) = _
-  rw [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, e6Isogeny_nt_eq, e6Isogeny_nt_eq,
-    CFSG.Blueprint.Chevalley.weylElt_inv]
-  rfl
-
 @[expose] def e6RootParams {K : Type} [Field K] (u : Fin Tag.E6.rank → Kˣ) :
     Fin Tag.E6.rank → Kˣ :=
   fun j => ∏ l, u l ^ Tag.cartan Tag.E6 l j
@@ -225,7 +206,7 @@ theorem e6Isogeny_minTorus (u : Fin Tag.E6.rank → kˣ) :
     funext j
     simp only [e6RootParams, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
   | hsingle a s =>
-    rw [minTorus_mulSingle, e6Isogeny_hm_eq]
+    rw [minTorus_mulSingle, StandardType.InnerDiagTwE6.e6Isogeny_hm]
     congr 1
     funext j
     simp only [e6RootParams]
@@ -248,7 +229,7 @@ theorem e6Isogeny_nWord (ω : List (Fin Tag.E6.rank)) :
   | cons j ω ih =>
     rw [e6NWord_cons, map_mul, Subgroup.coe_mul, ih, List.map_cons, List.prod_cons]
     congr 1
-    exact e6Isogeny_nt_eq j 1
+    exact Cooperstein.Coordinator.CurtisTw.e6Isogeny_nt j 1
 
 theorem e6Isogeny_nWord_eq_canonicalRep {ω : List (Fin Tag.E6.rank)}
     (hω : (coxeterSystem Tag.E6).IsReduced ω) :
@@ -331,7 +312,7 @@ theorem e6WtEval_foldr {K : Type} [Field K] (ω : List (Fin Tag.E6.rank))
 theorem e6WtEval_toWeight {K : Type} [Field K] (u : Fin Tag.E6.rank → Kˣ)
     (β : Fin Tag.E6.rank → ℤ) : e6WtEval u (toWeight β) = rootChar (e6RootParams u) β := by
   simp only [e6WtEval, rootChar, e6RootParams, toWeight]
-  simp_rw [CFSG.LieType.Steinberg.CentralExt.AdjointClosed.zpow_sum_eq_prod, ← Finset.prod_zpow,
+  simp_rw [zpow_finset_sum, ← Finset.prod_zpow,
     ← zpow_mul]
   rw [Finset.prod_comm]
 
@@ -359,15 +340,6 @@ theorem foldl_reflectWeight_smul (ω : List (Fin Tag.E6.rank)) (c : ℤ)
 theorem toWeight_e6Omega3 :
     toWeight (τ := Tag.E6) e6Omega3 = (3 : ℤ) • (Pi.single 0 1 : Fin Tag.E6.rank → ℤ) := by
   decide +kernel
-
-theorem wordProd_inv_smul_E6 (ω : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    ((coxeterSystem Tag.E6).wordProd ω)⁻¹ • v = ω.foldl (fun x j => reflect Tag.E6 j x) v := by
-  rw [← CoxeterSystem.wordProd_reverse]
-  induction ω generalizing v with
-  | nil => simp
-  | cons j ω ih =>
-    rw [List.reverse_cons, CoxeterSystem.wordProd_append, mul_smul, List.foldl_cons, ← ih,
-      CoxeterSystem.wordProd_singleton, simple_smul]
 
 theorem toWeight_e6Shift_inv (ω : List (Fin Tag.E6.rank)) :
     toWeight (e6Shift ((coxeterSystem Tag.E6).wordProd ω)⁻¹) =
@@ -468,3 +440,106 @@ theorem rootChar_e6Shift_of_commute {x y : e6Data_valid.minGroup k} (hxy : x * y
 end E6
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree.E6DiagRegular
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+set_option linter.unusedSectionVars false
+
+public theorem e6RootParams_mul {K : Type} [Field K] (u u' : Fin Tag.E6.rank → Kˣ) :
+    e6RootParams (u * u') = e6RootParams u * e6RootParams u' := by
+  funext j
+  simp only [e6RootParams, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree.E6DiagRegular
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+variable {k : Type} {k' : Type} [Field k] [Field k'] (ι : k →+* k')
+
+public theorem q2nPE_mapRange_digVec (d c : ℕ) :
+    Finsupp.mapRange ι ι.map_zero (digVec k d c) = digVec k' d c := by
+  unfold digVec
+  split_ifs with h
+  · rw [mapRange_smul_ringHom]
+    simp only [Finsupp.mapRange_single, map_one, map_pow, map_neg]
+  · exact Finsupp.mapRange_zero
+
+end CFSG.ClassicalInvolution.Phan.PhanE
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.LieType.Steinberg.Isogeny
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Heis.PairAux
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+set_option linter.unusedSectionVars false
+
+public theorem minEndBC_injective {d : ℕ} {k k' : Type*} [Field k] [Field k'] (ι : k →+* k') :
+    Function.Injective (minEndBC (d := d) ι) := by
+  intro A B h
+  refine minEnd_ext fun b => Finsupp.ext fun c => ?_
+  have h1 := congrArg (fun f : Module.End k' (Fin d →₀ k') => f (Finsupp.single b 1) c) h
+  simp only [minEndBC_single, Finsupp.mapRange_apply] at h1
+  exact ι.injective h1
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Heis.PairAux
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+set_option linter.unusedSectionVars false
+
+public theorem twl_e6StarS_map {k k' : Type} [Field k] [Field k'] (ψ : k →+* k')
+    (j : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → kˣ) :
+    e6StarS j (fun l => Units.map ψ.toMonoidHom (v l)) =
+      fun l => Units.map ψ.toMonoidHom (e6StarS j v l) := by
+  funext l
+  simp only [e6StarS, Pi.mul_apply, map_mul]
+  congr 1
+  by_cases hl : l = j
+  · subst hl
+    simp
+  · simp [Pi.mulSingle_eq_of_ne hl]
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Heis.PairAux
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+set_option linter.unusedSectionVars false
+
+public theorem minBC_injective {τ : Tag} {D : MinData τ} (hV : D.Valid) {k k' : Type*} [Field k]
+    [Field k'] (ι : k →+* k') : Function.Injective (minBC hV ι) := by
+  intro g h e
+  apply Subtype.ext
+  apply Units.ext
+  apply minEndBC_injective ι
+  exact congrArg (fun x : hV.minGroup k' => ((x : (Module.End k' (Fin D.d →₀ k'))ˣ) :
+    Module.End k' (Fin D.d →₀ k'))) e
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Heis.PairAux

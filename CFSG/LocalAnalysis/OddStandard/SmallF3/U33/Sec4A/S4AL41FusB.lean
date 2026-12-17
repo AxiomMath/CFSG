@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL41FusA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL43A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGenB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC0C
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,26 +14,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
-
-omit [Finite G] in
-theorem mem_zpowers_cases_of_mul_self {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  let H : Subgroup G :=
-    { carrier := {g : G | g = 1 ∨ g = z}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        intro a b ha hb
-        rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl (by rw [hz])
-      inv_mem' := by
-        intro a ha
-        rcases ha with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by rw [inv_eq_of_mul_eq_one_right hz]) }
-  exact (Subgroup.zpowers_le.mpr (show z ∈ H from Or.inr rfl)) hg
 
 theorem l41_orbit_NS (h : L41GPh1 t L S x₁ x₂ lam rho) (h2 : 2 ∣ S.index) :
     conjIn (normalizer (S : Set G)) t = t • (zpowers ((x₁ * x₂) ^ 2) : Set G) := by
@@ -48,7 +29,7 @@ theorem l41_orbit_NS (h : L41GPh1 t L S x₁ x₂ lam rho) (h2 : 2 ∣ S.index) 
   · intro hu
     obtain ⟨w, hw, hwu⟩ := Set.mem_smul_set.mp hu
     rw [← hwu]
-    rcases mem_zpowers_cases_of_mul_self (z_mul_self_ne_one h.toCtx0).1 hw with hw1 | hwz
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (z_mul_self_ne_one h.toCtx0).1 hw with hw1 | hwz
     · rw [hw1]
       exact ⟨1, Subgroup.one_mem _, by simp⟩
     · rw [hwz]
@@ -167,30 +148,26 @@ theorem pow_four_mem_twoCore_of_mem_ctxW_ctx0 (h : Ctx0 t L S x₁ x₂ lam rho)
   rw [hwb, hc.mul_pow 4, hbase_pow b hb, mul_one]
   exact Subgroup.pow_mem (twoCore t) hq 4
 
-theorem wreathGrp_le_L (h : Ctx0 t L S x₁ x₂ lam rho) : wreathGrp x₁ x₂ lam ≤ L := by
-  rw [← h.inf_eq]
-  exact inf_le_right
-
 theorem l41_not_conj_T (h : L41GPh1 t L S x₁ x₂ lam rho) :
     ∀ u ∈ wreathGrp x₁ x₂ lam, ∀ g : G, g * t * g⁻¹ ≠ u := by
   intro u hu g hgu
   have hu2 : u * u = 1 := by
     rw [← hgu]
     calc g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
-      _ = 1 := by rw [t_mul_self h.hyp]; group
+      _ = 1 := by rw [S4B.p12a_hyp_t_sq h.hyp]; group
   have hu1 : u ≠ 1 := by
     intro h1
     rw [h1] at hgu
     exact t_ne_one h.hyp (by
       calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
         _ = 1 := by rw [hgu]; group)
-  obtain ⟨c, hcL, hcz⟩ := h.invol_L u (wreathGrp_le_L h.toCtx0 hu) hu2 hu1
+  obtain ⟨c, hcL, hcz⟩ := h.invol_L u (pt_wreath_le_L h.toCtx0 hu) hu2 hu1
   exact l41_false_of_conj_eq_of_conj_z h hcL hcz hgu
 
 theorem l41_conj_tu (h : L41GPh2 t L S x₁ x₂ lam rho) :
     ∀ u ∈ wreathGrp x₁ x₂ lam, u * u = 1 → u ≠ 1 → ∃ g : G, g * t * g⁻¹ = t * u := by
   intro u hu hu2 hu1
-  obtain ⟨c, hcL, hcz⟩ := h.invol_L u (wreathGrp_le_L h.toCtx0 hu) hu2 hu1
+  obtain ⟨c, hcL, hcz⟩ := h.invol_L u (pt_wreath_le_L h.toCtx0 hu) hu2 hu1
   exact l41_conj_t_mul h hcL hcz
 
 theorem l41_card_P_le (h : L41GPh2 t L S x₁ x₂ lam rho) : Nat.card (twoCore t) ≤ 4 := by
@@ -219,7 +196,7 @@ theorem l41_card_P_le (h : L41GPh2 t L S x₁ x₂ lam rho) : Nat.card (twoCore 
 
 theorem mem_ctxE_cases (h : Ctx0 t L S x₁ x₂ lam rho) {a : G} (ha : a ∈ ctxE t x₁ x₂) :
     ∃ f ∈ fourGrp x₁ x₂, a = f ∨ a = t * f := by
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have hFL : fourGrp x₁ x₂ ≤ L := by
     refine (Subgroup.closure_le (K := L)).mpr ?_
     intro g hg

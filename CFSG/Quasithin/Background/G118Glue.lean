@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.G118NT
 public import CFSG.Quasithin.Background.G93ApplyRestrict
 public import CFSG.Quasithin.Background.G9StmtsModels
+import CFSG.Shared.Quasithin.Background.G93ApplyRestrict
 
 public section
 
@@ -20,23 +21,11 @@ section Glue
 
 variable {H : Subgroup (GLV V)} {I : Submodule (ZMod 2) V}
 
-theorem endOn_eq_endCommutant (hHI : Invariant H I) :
-    endOn H I = endCommutant (restrictRange H I hHI) := by
-  unfold endOn endCommutant
-  congr 1
-  ext f
-  constructor
-  · rintro ⟨h, hh, hH, rfl⟩
-    exact ⟨_, restrictEquiv_mem_restrictRange hHI hH, rfl⟩
-  · rintro ⟨h', hh', rfl⟩
-    obtain ⟨h, hH, hk⟩ := (mem_restrictRange_iff' hHI).1 hh'
-    exact ⟨h, hHI.conjSub_eq hH, hH, by rw [hk]⟩
-
 theorem natCard_F_of_endIsField (D : E11Data H I) (hHI : Invariant H I) {e : ℕ} (he : e ≠ 0)
     (h : EndIsField (restrictRange H I hHI) e) : Nat.card D.F = 2 ^ e := by
   obtain ⟨ψ⟩ := h
   have hcard : Nat.card ↥(endOn H I) = Nat.card ↥(endCommutant (restrictRange H I hHI)) := by
-    rw [endOn_eq_endCommutant hHI]
+    rw [G117.endOn_eq_endCommutant hHI]
   rw [← Nat.card_congr D.endEquiv.toEquiv, hcard, Nat.card_congr ψ.toEquiv,
     GaloisField.card 2 e he]
 

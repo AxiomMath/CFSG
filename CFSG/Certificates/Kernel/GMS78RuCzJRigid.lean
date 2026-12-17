@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.GMS78RuCzJEval
 public import CFSG.Certificates.Kernel.GMS78RuGenCzJ
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -14,34 +18,6 @@ open CFSG.EvenSporadicStandard.Fin76b.AutETable (mt ix tab ev)
 variable {M : Array (Array Nat)} {inv : Array Nat} {c : ArrCert} {RW : Nat → Nat}
   {PAR LAB INV : Nat}
 
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-private theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-private theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-private theorem div_eq' (a b : Nat) : Nat.div a b = a / b := rfl
-private theorem mod_eq' (a b : Nat) : Nat.mod a b = a % b := rfl
-private theorem add_eq' (a b : Nat) : Nat.add a b = a + b := rfl
-private theorem mul_eq' (a b : Nat) : Nat.mul a b = a * b := rfl
-
-private theorem beq_iff {a b : Nat} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-private theorem beq_eq (a b : Nat) : Nat.beq a b = (a == b) :=
-  Bool.eq_iff_iff.2 (beq_iff.trans beq_iff_eq.symm)
-
-private theorem listRec_map {α β : Type} (f : α → β) (l : List α) :
-    List.rec (motive := fun _ => List β) [] (fun x _ ih => List.cons (f x) ih) l = l.map f := by
-  induction l with
-  | nil => rfl
-  | cons x l ih => exact congrArg (List.cons (f x)) ih
-
-private theorem getD_of_lt {l : List Nat} {i : Nat} (hi : i < l.length) : l.getD i 0 = l[i] := by
-  simp [List.getD_eq_getElem?_getD, hi]
-
-private theorem getD_lt {l : List Nat} (h : ∀ x ∈ l, x < 2048) (i : Nat) : l.getD i 0 < 2048 := by
-  by_cases hi : i < l.length
-  · rw [getD_of_lt hi]; exact h _ (List.getElem_mem hi)
-  · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)]; decide
-
 private theorem mem6_lt {a b c d e f : Nat} (ha : a < 2048) (hb : b < 2048) (hc : c < 2048)
     (hd : d < 2048) (he : e < 2048) (hf : f < 2048) : ∀ x ∈ [a, b, c, d, e, f], x < 2048 := by
   intro x hx
@@ -51,18 +27,12 @@ private theorem mem6_lt {a b c d e f : Nat} (ha : a < 2048) (hb : b < 2048) (hc 
 private theorem filter_lt {p : Nat → Bool} : ∀ x ∈ (List.range 2048).filter p, x < 2048 :=
   fun _ hx => List.mem_range.1 (List.mem_filter.1 hx).1
 
-private theorem evs_lt (I : TabI M inv c RW PAR LAB INV) (gi : List Nat) (W : List (List Nat)) :
-    ∀ x ∈ W.map (evW M inv gi), x < 2048 := by
-  intro x hx
-  obtain ⟨w, -, rfl⟩ := List.mem_map.1 hx
-  exact evW_lt I gi w
-
 private theorem hom_fget (I : TabI M inv c RW PAR LAB INV) {gi : List Nat}
     (hgi : ∀ x ∈ gi, x < 2048) (W : List (List Nat)) {K : Nat}
     (hK : Nat.beq K (czHom RW PAR LAB (czEvs RW INV (czPack gi) W)) = true) :
     ∀ a < 2048, fget K a 11 = ix (homTab 2048 M c (W.map (evW M inv gi))) a := by
   intro a ha
-  rw [beq_iff.1 hK, czEvs_evW I hgi, ix_homTab I (evs_lt I gi W) ha]
+  rw [beq_eq_true.1 hK, czEvs_evW I hgi, ix_homTab I (evs_lt I gi W) ha]
 
 private theorem fix_eq {KQ : Nat} {kq : Array Nat} (hKQ : ∀ a < 2048, fget KQ a 11 = ix kq a)
     {FIX : List Nat} (h : czListEq FIX (czFilter fun a => Nat.beq (fget KQ a 11) a) = true) :
@@ -70,7 +40,7 @@ private theorem fix_eq {KQ : Nat} {kq : Array Nat} (hKQ : ∀ a < 2048, fget KQ 
   rw [czListEq_iff.1 h, czFilter_eq]
   apply List.filter_congr
   intro a ha
-  rw [hKQ a (List.mem_range.1 ha), beq_eq]
+  rw [hKQ a (List.mem_range.1 ha), nbeq_eq]
 
 private theorem d_eq (I : TabI M inv c RW PAR LAB INV) {KQ : Nat} {kq : Array Nat}
     (hKQ : ∀ a < 2048, fget KQ a 11 = ix kq a) (hkq : ∀ a, ix kq a < 2048)
@@ -83,7 +53,7 @@ private theorem d_eq (I : TabI M inv c RW PAR LAB INV) {KQ : Nat} {kq : Array Na
   apply List.filter_congr
   intro a ha
   have ha' := List.mem_range.1 ha
-  rw [hKQ a ha', hKQ _ (hkq a), neGet_eq, ← evW_eq I (hT _ _ ha' (hkq a)), beq_eq]
+  rw [hKQ a ha', hKQ _ (hkq a), neGet_eq, ← evW_eq I (hT _ _ ha' (hkq a)), nbeq_eq]
 
 private theorem ct_eq (I : TabI M inv c RW PAR LAB INV) {gi : List Nat} (hgi : ∀ x ∈ gi, x < 2048)
     {CT : List Nat} (h : czListEq CT (czConjTs RW INV gi) = true) :
@@ -119,7 +89,7 @@ private theorem mem_eq (I : TabI M inv c RW PAR LAB INV) {gi : List Nat}
   constructor
   · rintro ⟨_, hx, h⟩
     obtain ⟨s, hs, rfl⟩ := List.mem_map.1 hx
-    refine List.mem_map.2 ⟨s, hs, (czPack_inj (evs_lt I gi s) ht ?_ (beq_iff.1 h).symm)⟩
+    refine List.mem_map.2 ⟨s, hs, (czPack_inj (evs_lt I gi s) ht ?_ (beq_eq_true.1 h).symm)⟩
     rw [List.length_map, hsl s hs, hlen]
   · intro hx
     obtain ⟨s, hs, rfl⟩ := List.mem_map.1 hx
@@ -154,10 +124,10 @@ private theorem cube_eq (I : TabI M inv c RW PAR LAB INV) {gi : List Nat}
   constructor
   · rintro ⟨_, hx, h⟩
     obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hx
-    exact List.mem_map.2 ⟨d, hd, (czPack_inj hL (hC d) (by simp) (beq_iff.1 h)).symm⟩
+    exact List.mem_map.2 ⟨d, hd, (czPack_inj hL (hC d) (by simp) (beq_eq_true.1 h)).symm⟩
   · intro hx
     obtain ⟨d, hd, e⟩ := List.mem_map.1 hx
-    exact ⟨_, List.mem_map.2 ⟨d, hd, rfl⟩, beq_iff.2 (by rw [e])⟩
+    exact ⟨_, List.mem_map.2 ⟨d, hd, rfl⟩, beq_eq_true.2 (by rw [e])⟩
 
 private theorem block (I : TabI M inv c RW PAR LAB INV) {gi : List Nat} {KQ KW : Nat}
     {FIX D3 D5 CT SOLS : List Nat} {rels1 rels3 rels5 : List (List Nat)} {kq : Array Nat}
@@ -183,19 +153,19 @@ private theorem block (I : TabI M inv c RW PAR LAB INV) {gi : List Nat} {KQ KW :
   have l4 : a4 < 2048 := hD5 a4 ha4
   have z : (0 : Nat) < 2048 := by decide
   unfold kSearch at h
-  simp only [neGet_eq, div_eq', mod_eq', add_eq', mul_eq'] at h
-  rw [← e0, ← e1, orB_iff, notB_iff] at h
+  simp only [neGet_eq, CFSG.ndiv_eq, CFSG.nmod_eq, CFSG.r_add, CFSG.r_mul] at h
+  rw [← e0, ← e1, Sporadic.Co1.Module.Odd.orB73, U45.notB45] at h
   rw [relsHold_eq I (mem6_lt l0 l1 z z z z)] at h1
   rcases h with h | h
   · rw [h1] at h; cases h
-  have h := allN_iff'.1 h t ht
-  rw [← e2, hKQ a2 l2, orB_iff, notB_iff] at h
+  have h := FixBoundK.Pair.fbkP_allN.1 h t ht
+  rw [← e2, hKQ a2 l2, Sporadic.Co1.Module.Odd.orB73, U45.notB45] at h
   rw [relsHold_eq I (mem6_lt l0 l1 l2 (hkq a2) z z)] at h3
   rcases h with h | h
   · rw [h3] at h; cases h
   have h := neAllL_iff.1 h a4 ha4
   have l6 := mem6_lt l0 l1 l2 (hkq a2) l4 (hkq a4)
-  rw [hKQ a4 l4, ← relsHold_eq I l6, hcube _ rfl l6, hmem _ rfl l6, orB_eq, notB_eq, andB_eq] at h
+  rw [hKQ a4 l4, ← relsHold_eq I l6, hcube _ rfl l6, hmem _ rfl l6, HeAutK.oB_eq, O8.PA.ctNotB_eq, CertificateChecks.KernelCo1B.andB_eq_and] at h
   exact h
 
 private theorem search_core {FIX D3 D5 : List Nat} {R1 : Nat → Nat → Bool}
@@ -222,8 +192,8 @@ private theorem search_core {FIX D3 D5 : List Nat} {R1 : Nat → Nat → Bool}
     have e2 : (64 * p + 8 * q + r / 8) / 8 % 8 = q := by omega
     have e3 : 8 * ((64 * p + 8 * q + r / 8) % 8) + r % 8 = r := by omega
     have hb := h (64 * p + 8 * q + r / 8) (by omega) FIX[p] FIX[q]
-      (by rw [e1, getD_of_lt hp]) (by rw [e2, getD_of_lt hq]) h1 (r % 8) (by omega) D3[r]
-      (by rw [e3, getD_of_lt hr])
+      (by rw [e1, getD0_of_lt hp]) (by rw [e2, getD0_of_lt hq]) h1 (r % 8) (by omega) D3[r]
+      (by rw [e3, getD0_of_lt hr])
     rw [Bool.or_eq_true]
     by_cases h3 : R3 FIX[p] FIX[q] D3[r] = true
     · right
@@ -254,7 +224,7 @@ theorem czJ_rigid (I : TabI M inv c RW PAR LAB INV) {LK : Nat → Nat} {gi : Lis
     obtain ⟨k, -, rfl⟩ := List.mem_map.1 hx
     exact fget11_lt _ _
   unfold kPrep at hPrep
-  simp only [andB_iff] at hPrep
+  simp only [SortTree.andB_true_iff] at hPrep
   obtain ⟨hKQ, hKW, hFIX, hD3, hD5, hCT, hSOLS, hk0, hk1, hk2, hk4, hsl, -, hF8, hD64⟩ := hPrep
   simp only [Gen.rigidSearchG, Bool.and_eq_true, beq_iff_eq]
   set kq := homTab 2048 M c (Wq.map (evW M inv gi)) with hkq_def
@@ -276,13 +246,13 @@ theorem czJ_rigid (I : TabI M inv c RW PAR LAB INV) {LK : Nat → Nat} {gi : Lis
   have hSOLS' := sols_eq I hgi' hSOLS
   have hsl' : ∀ s ∈ sols, s.length = 6 := fun s hs => by
     have := neAllL_iff.1 hsl s hs
-    rwa [beq_iff, neLen_eq] at this
+    rwa [beq_eq_true, S17.neLen_eq] at this
   have hKQg : ∀ i, fget KQ (gi.getD i 0) 11 = ix kq (gi.getD i 0) :=
     fun i => hKQ' _ (getD_lt hgi' i)
-  simp only [czPack_fget hgi', hKQg, beq_iff] at hk0 hk1 hk2 hk4
+  simp only [czPack_fget hgi', hKQg, beq_eq_true] at hk0 hk1 hk2 hk4
   refine ⟨⟨⟨⟨hk0, hk1⟩, hk2⟩, hk4⟩, ?_⟩
   rw [← hFIX', ← hD3', ← hD5']
-  rw [beq_iff, neLen_eq] at hF8 hD64
+  rw [beq_eq_true, S17.neLen_eq] at hF8 hD64
   have hFl : ∀ x ∈ FIX, x < 2048 := hFIX' ▸ filter_lt
   have hD3l : ∀ x ∈ D3, x < 2048 := hD3' ▸ filter_lt
   have hD5l : ∀ x ∈ D5, x < 2048 := hD5' ▸ filter_lt

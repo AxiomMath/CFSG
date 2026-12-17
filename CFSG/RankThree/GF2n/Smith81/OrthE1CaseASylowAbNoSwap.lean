@@ -12,67 +12,36 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213We
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicProof
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
 public import CFSG.Sporadic.Bridge.Catalogue
 public import Certificates.Certificate1000
-public import Certificates.Certificate1001
-public import Certificates.Certificate1001Base
 public import Certificates.Certificate10027
 public import Certificates.Certificate1004
 public import Certificates.Certificate1006
 public import Certificates.Certificate1007
-public import Certificates.Certificate1007Base
-public import Certificates.Certificate1008
 public import Certificates.Certificate1010
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
 public import Certificates.Certificate1011
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
-public import Certificates.Certificate1013
-public import Certificates.Certificate1014
-public import Certificates.Certificate1014Base
-public import Certificates.Certificate1015
-public import Certificates.Certificate1017
-public import Certificates.Certificate1018
-public import Certificates.Certificate1018Base
-public import Certificates.Certificate1019
 public import Certificates.Certificate16018
-public import Certificates.Certificate2160
-public import Certificates.Certificate2207
-public import Certificates.Certificate2246
 public import Certificates.Certificate2293
-public import Certificates.Certificate2294
-public import Certificates.Certificate2304
-public import Certificates.Certificate2305
-public import Certificates.Certificate2308
-public import Certificates.Certificate3037
-public import Certificates.Certificate3037Base
-public import Certificates.Certificate3038
-public import Certificates.Certificate3038Base
-public import Certificates.Certificate3148
-public import Certificates.Certificate3148Base
-public import Certificates.Certificate3150
-public import Certificates.Certificate3150Base
-public import Certificates.Certificate3151
-public import Certificates.Certificate3151Base
-public import Certificates.Certificate3152
-public import Certificates.Certificate3152Base
-public import Certificates.Certificate3153
-public import Certificates.Certificate3153Base
-public import Certificates.Certificate3154
-public import Certificates.Certificate3154Base
 public import Certificates.Certificate6006
 public import Certificates.Certificate9124
+public import CFSG.Sporadic.SuzOddCore.GammaStab
+public import CFSG.Sporadic.SuzOddCore.RelabelCheckInputs
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Data.CFSGNative.Fi22.LH
+public import Certificates.Data.CFSGNative.Fi23.Tr
+public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22FaithfulCheckInputs
+public import CFSG.Sporadic.Fi23.InvCertInputs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Derivs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Inputs
+public import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
+public import CFSG.Sporadic.SuzOddCore.OuterCheckInputs
+public import CFSG.Sporadic.SuzOddCore.ThreeLocalCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22CentralizerCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
@@ -84,20 +53,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Stroth80
 
 section Rank
-
-theorem rank_vecMulVec_eq_one_KF {ι κ K : Type} [Field K] [Fintype ι] [Fintype κ]
-    (w : ι → K) (v : κ → K) (i : ι) (j : κ) (hij : w i * v j ≠ 0) :
-    (Matrix.vecMulVec w v).rank = 1 := by
-  refine le_antisymm (Matrix.rank_vecMulVec_le w v) ?_
-  have hdet : ((Matrix.vecMulVec w v).submatrix (fun _ : Fin 1 => i)
-      (fun _ : Fin 1 => j)).det ≠ 0 := by
-    rw [Matrix.det_unique]
-    simpa [Matrix.vecMulVec_apply] using hij
-  have h := Matrix.rank_submatrix_le (Matrix.vecMulVec w v) (fun _ : Fin 1 => i)
-    (fun _ : Fin 1 => j)
-  rw [Matrix.rank_of_isUnit _ (Matrix.isUnit_iff_isUnit_det _ |>.mpr
-    (isUnit_iff_ne_zero.mpr hdet))] at h
-  simpa using h
 
 theorem one_add_vecMulVec_sq_KF {ι K : Type} [Field K] [Fintype ι] [DecidableEq ι] (w φ : ι → K)
     (h2 : (2 : K) = 0) (h : φ ⬝ᵥ w = 0) :
@@ -184,11 +139,6 @@ lemma plusVecKF_inl1 : plusVecKF K (Sum.inl 1) = 0 := by
 lemma plusVecKF_inr1 : plusVecKF K (Sum.inr 1) = 0 := by
   simp [plusVecKF]
 
-lemma plus_quad_eq (z : Fin 2 ⊕ Fin 2 → K) :
-    StatedQuadPlus 2 K z = z (Sum.inl 0) * z (Sum.inr 0) + z (Sum.inl 1) * z (Sum.inr 1) := by
-  unfold StatedQuadPlus
-  simp [Fin.sum_univ_two]
-
 theorem plus_transv_isometry [CharP K 2] (v : Fin 2 ⊕ Fin 2 → K) :
     StatedQuadPlus 2 K ((1 + Matrix.vecMulVec (plusVecKF K) (plusVecKF K)) *ᵥ v) =
       StatedQuadPlus 2 K v := by
@@ -250,10 +200,10 @@ lemma GL_eq_of_mulVec_KF {g h : GL (Fin 2 ⊕ Fin 2) K}
       (g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ v =
         (h : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ v) : g = h := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact H v
 
 omit [Finite K] [CharP K 2] in
@@ -359,7 +309,7 @@ theorem factorOne_isSimple (h4 : 4 ≤ Nat.card K) :
     (MonoidHom.ofInjective rhoLKF3p_injective).symm.trans
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K)
   exact (MulEquiv.isSimpleGroup_congr e).mpr
-    (CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4)
+    (Quasithin.H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4)
 
 theorem factorTwo_isSimple (h4 : 4 ≤ Nat.card K) :
     IsSimpleGroup ↥(factorTwoKF3p (K := K)) := by
@@ -367,7 +317,7 @@ theorem factorTwo_isSimple (h4 : 4 ≤ Nat.card K) :
     (MonoidHom.ofInjective rhoRKF3p_injective).symm.trans
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K)
   exact (MulEquiv.isSimpleGroup_congr e).mpr
-    (CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4)
+    (Quasithin.H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4)
 
 theorem noSwap_plus_classify (h4 : 4 ≤ Nat.card K) (A : Subgroup (GL (Fin 2 ⊕ Fin 2) K))
     (hA : A ≤ StatedOmega (StatedQuadPlus 2 K)) (hA0 : A ≠ ⊥)

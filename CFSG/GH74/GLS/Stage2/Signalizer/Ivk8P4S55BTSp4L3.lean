@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4L2
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4L
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 

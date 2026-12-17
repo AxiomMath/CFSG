@@ -114,12 +114,6 @@ private theorem bar_eq_one_iff {x : Y} (hx : x ∈ normalizer (U : Set Y)) :
 private theorem bar_of_mem_U {u : Y} (hu : u ∈ U) : bar U u = 1 :=
   (bar_eq_one_iff (le_normalizer hu)).2 hu
 
-private theorem stab_iff {α : MulAut Y} (hα : U.map α.toMonoidHom = U) (x : Y) :
-    α x ∈ U ↔ x ∈ U := by
-  have : α x ∈ U ↔ α x ∈ U.map α.toMonoidHom := by rw [hα]
-  rw [this]
-  exact CFSG.Quasithin.H13.Sec53F.BA.mem_map_equiv_iff' α U x
-
 private theorem pow_action_aux (D : FieldBorelDiagData n E U H F Eg) {α : MulAut Y}
     (hα : U.map α.toMonoidHom = U) :
     ∃ j : ℕ, ∀ b ∈ normalizer (U : Set Y), α b * (b ^ 2 ^ j)⁻¹ ∈ U := by
@@ -167,7 +161,7 @@ theorem FieldBorelDiagData.exists_mem_centMod (D : FieldBorelDiagData n E U H F 
   obtain ⟨j, hj⟩ := pow_action_aux D hα
   have hstep : ∀ b ∈ normalizer (U : Set Y), α b ∈ normalizer (U : Set Y) ∧
       bar U (α b) = bar U b ^ 2 ^ j := fun b hb => by
-    have hαN := CFSG.Quasithin.H13.L32A.C.SkPf.map_mem_normalizer hα hb
+    have hαN := map_mem_normalizer_of_map_eq hα hb
     refine ⟨hαN, ?_⟩
     rw [← bar_pow hb]
     exact (bar_eq_iff hαN (pow_mem hb _)).2 (hj b hb)

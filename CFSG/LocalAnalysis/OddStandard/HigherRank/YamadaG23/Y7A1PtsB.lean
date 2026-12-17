@@ -21,10 +21,6 @@ private lemma y7a_z_comm_A (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
 private lemma y7a_z_inv (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : z⁻¹ = z :=
   inv_eq_of_mul_eq_one_right (y7a_z_sq h)
 
-private lemma y7a_t_mem_normalizer_V (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
-    t ∈ normalizer (V : Set G) :=
-  y7a_C1_le_N_V h (Subgroup.mem_sup_right (y7a_t_mem_C0 h))
-
 private lemma y7a_sq_mul_z (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {a b : G}
     (ha : a ∈ A) (hb : b ∈ A) (ha2 : a ^ 2 = z) (hb2 : b ^ 2 = z) (hab : ⁅a, b⁆ = z) :
     (a * b) ^ 2 = z := by
@@ -79,11 +75,11 @@ private lemma y7a_card_coset [Finite G] (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z
       constructor
       · rintro ⟨a, haA, ha2, v, hvV, rfl⟩
         refine ⟨a * (t * v * t⁻¹), ⟨a, ⟨haA, ha2⟩, t * v * t⁻¹, ?_, rfl⟩, ?_⟩
-        · exact (Subgroup.mem_normalizer_iff.mp (y7a_t_mem_normalizer_V h) v).mp hvV
+        · exact (Subgroup.mem_normalizer_iff.mp (y7a_t_mem_normalizer h) v).mp hvV
         · group
       · rintro ⟨y, ⟨s, ⟨hsA, hs2⟩, v, hvV, rfl⟩, rfl⟩
         refine ⟨s, hsA, hs2, t⁻¹ * v * t, ?_, ?_⟩
-        · exact (Subgroup.mem_normalizer_iff''.mp (y7a_t_mem_normalizer_V h) v).mp hvV
+        · exact (Subgroup.mem_normalizer_iff''.mp (y7a_t_mem_normalizer h) v).mp hvV
         · group
     rw [hset, Nat.card_image_of_injective (mul_left_injective t) SV]
   have hS : Nat.card ↥S = n := hcount

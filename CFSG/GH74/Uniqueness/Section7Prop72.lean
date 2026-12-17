@@ -23,10 +23,10 @@ theorem IsProductDisconnected.lemma77 (hZ : IsInvariantInvolutionSet Z)
   have hβ₁M : conjugate β g ≠ M := by
     intro heq
     exact h.conjugate_ne_of_ne_self hZ hz hzM hβ hβM
-      (conjugate_injective g (heq.trans hg.symm)).symm
+      (OddStandard.SmallF3.Omega.s888_conjugate_injective g (heq.trans hg.symm)).symm
   have h1 := hmin _ hβ₁ hβ₁M
   have h2 : conjugate (β ⊓ conjugate β z) g = M ⊓ conjugate β g := by
-    rw [conjugate_inf, hg, inf_comm]
+    rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hg, inf_comm]
   rw [← card_oPrimePrime_conjugate p (β ⊓ conjugate β z) g, h2]
   exact h1
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.Sp6Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -182,24 +183,6 @@ theorem exists_cover_hom
   rw [PresentedGroup.toGroup.of]
   exact hπe i
 
-theorem commutator_mul_central {G : Type*} [Group G] {a b k k' : G}
-    (hk : k ∈ Subgroup.center G) (hk' : k' ∈ Subgroup.center G) :
-    ⁅a * k, b * k'⁆ = ⁅a, b⁆ := by
-  have c1 := Subgroup.mem_center_iff.mp hk
-  have c2 := Subgroup.mem_center_iff.mp hk'
-  have e1 : ⁅a * k, b * k'⁆ = ⁅a, b * k'⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc a * k * (b * k') * (a * k)⁻¹ * (b * k')⁻¹
-        = a * (k * (b * k')) * k⁻¹ * a⁻¹ * (b * k')⁻¹ := by group
-      _ = a * ((b * k') * k) * k⁻¹ * a⁻¹ * (b * k')⁻¹ := by rw [← c1 (b * k')]
-      _ = a * (b * k') * a⁻¹ * (b * k')⁻¹ := by group
-  have e2 : ⁅a, b * k'⁆ = ⁅a, b⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc a * (b * k') * a⁻¹ * (b * k')⁻¹ = a * b * (k' * a⁻¹) * k'⁻¹ * b⁻¹ := by group
-      _ = a * b * (a⁻¹ * k') * k'⁻¹ * b⁻¹ := by rw [← c2 a⁻¹]
-      _ = a * b * a⁻¹ * b⁻¹ := by group
-  rw [e1, e2]
-
 theorem cover_hom_surjective
     {T : Type*} [Group T] (π : T →* S0) (hc : π.ker ≤ Subgroup.center T)
     (hT : commutator T = ⊤) (φ : PGcov →* T) (hφ : ∀ i, π (φ (PresentedGroup.of i)) = sp6Gen i) :
@@ -217,7 +200,7 @@ theorem cover_hom_surjective
   intro a _ b _
   obtain ⟨r, hr, k, hk, rfl⟩ := hdec a
   obtain ⟨r', hr', k', hk', rfl⟩ := hdec b
-  rw [commutator_mul_central hk hk', commutatorElement_def]
+  rw [commutatorElement_mul_center hk hk', commutatorElement_def]
   exact φ.range.mul_mem (φ.range.mul_mem (φ.range.mul_mem hr hr') (φ.range.inv_mem hr))
     (φ.range.inv_mem hr')
 

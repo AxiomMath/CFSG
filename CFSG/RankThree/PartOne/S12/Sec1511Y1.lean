@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.S12.Sec12FusSyl
 public import CFSG.RankThree.PartOne.S12.Sec12FusChoice
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,9 +19,6 @@ open CFSG CFSG.ABGLocalTools StrongP
 namespace Sec1511
 
 variable {G : Type} [Group G]
-
-theorem elemAbelian_of_le {p : ℕ} {A K : Subgroup G} (hA : IsElementaryAbelian p ↥A) (hKA : K ≤ A) :
-    IsElementaryAbelian p ↥K := CFSG.IsElementaryAbelian.of_le hA hKA
 
 theorem omegaOne_ne_bot [Finite G] {q : ℕ} [Fact q.Prime] {R : Subgroup G} (hR : IsPGroup q ↥R) (hR1 : R ≠ ⊥) :
     omegaOne q R ≠ ⊥ := by
@@ -37,21 +37,6 @@ theorem omegaOne_ne_bot [Finite G] {q : ℕ} [Fact q.Prime] {R : Subgroup G} (hR
   have : x = 1 := Subtype.ext hxmem
   rw [this, orderOf_one] at hx
   exact (Fact.out : q.Prime).one_lt.ne hx
-
-theorem sq_dvd_card_of_not_isCyclic [Finite G] {p : ℕ} (hp : p.Prime) {B : Subgroup G}
-    (hB : IsElementaryAbelian p ↥B) (hnc : ¬ IsCyclic ↥B) : p ^ 2 ∣ Nat.card ↥B := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (IsElementaryAbelian.isPGroup p ↥B).exists_card_eq
-  rcases Nat.lt_or_ge k 2 with hk2 | hk2
-  · exfalso
-    apply hnc
-    interval_cases k
-    · have : Nat.card ↥B = 1 := by simpa using hk
-      have : Subsingleton ↥B := (Nat.card_eq_one_iff_unique.1 this).1
-      exact isCyclic_of_subsingleton
-    · exact isCyclic_of_prime_card (by simpa using hk)
-  · rw [hk]
-    exact pow_dvd_pow p hk2
 
 theorem le_normalizer_of_le_comm {E B : Subgroup G} [IsMulCommutative ↥E] (hBE : B ≤ E) :
     E ≤ Subgroup.normalizer (B : Set G) := by
@@ -100,23 +85,6 @@ theorem isSylowOf_conjSub {p : ℕ} {P Y : Subgroup G} (h : IsSylowOf p P Y) (g 
   rw [Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
   exact h.2.2
 
-theorem mem_normalizer_map_subtype {Y' : Subgroup G} {R : Subgroup ↥Y'} {g : ↥Y'}
-    (hg : g ∈ Subgroup.normalizer (R : Set ↥Y')) :
-    (g : G) ∈ Subgroup.normalizer ((R.map Y'.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨g * r * g⁻¹, (hg r).1 hr, rfl⟩
-  · intro hx
-    obtain ⟨r, hr, hrx⟩ := (Subgroup.mem_map).1 hx
-    have hr' : g * (g⁻¹ * r * g) * g⁻¹ ∈ R := by simpa [mul_assoc] using hr
-    have h1 : g⁻¹ * r * g ∈ R := (hg (g⁻¹ * r * g)).2 hr'
-    refine ⟨g⁻¹ * r * g, h1, ?_⟩
-    have : (g : G) * x * (g : G)⁻¹ = (r : G) := hrx.symm
-    show (g : G)⁻¹ * (r : G) * (g : G) = x
-    rw [← this]; group
-
 structure Setting (p : ℕ) (E N : Subgroup G) : Prop where
   prime : p.Prime
   Eel : IsElementaryAbelian p ↥E
@@ -156,7 +124,7 @@ theorem y1Out_of_omega [Finite G] {p : ℕ} {E N Y' P : Subgroup G} (hS : Settin
   set B : Subgroup G := P ⊓ E with hB
   have hBE : B ≤ E := inf_le_right
   have hBP : B ≤ P := inf_le_left
-  have hBel : IsElementaryAbelian p ↥B := elemAbelian_of_le hS.Eel hBE
+  have hBel : IsElementaryAbelian p ↥B := AlphaTheory.isElementaryAbelian_of_le_alpha hS.Eel hBE
   have hB1 : B ≠ ⊥ := by
     intro h
     apply hnc
@@ -179,7 +147,7 @@ theorem y1Out_of_omega [Finite G] {p : ℕ} {E N Y' P : Subgroup G} (hS : Settin
     calc omegaOne p P = omegaOne p T := by rw [hTP]
       _ = B := hT
   have hPN : P ≤ N := hPnorm.trans hNB
-  have hdvd := sq_dvd_card_of_not_isCyclic hp hBel hnc
+  have hdvd := K1510R.sq_dvd_card_of_noncyclic hp hBel hnc
   have hcard : Nat.card ↥B = p ^ 2 ∨ Nat.card ↥B = p ^ 3 := by
     have hle : Nat.card ↥B ≤ p ^ 3 := by
       obtain ⟨S, hS1, hS2, hS3⟩ := hY2
@@ -234,7 +202,7 @@ theorem y1Out_of_omega [Finite G] {p : ℕ} {E N Y' P : Subgroup G} (hS : Settin
         have : x ∈ omegaOne p P := Subgroup.subset_closure ⟨hRP hxR, hxp⟩
         rw [hΩ] at this
         exact hBE this
-      have hgn := Sec12Fus.mem_normalizer_omegaOne (p := p) (mem_normalizer_map_subtype hg)
+      have hgn := Sec12Fus.mem_normalizer_omegaOne (p := p) (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hg)
       exact Subgroup.mem_subgroupOf.2 ⟨hS.hN _ hΩE hΩ1 hgn, g.2⟩
   have hcop : ∀ V : Subgroup G, V ≤ Y' → (∀ y ∈ Y', ∀ v ∈ V, y * v * y⁻¹ ∈ V) →
       ¬ p ∣ Nat.card ↥V → V ≤ N := by
@@ -264,7 +232,7 @@ theorem y1Out_of_omega [Finite G] {p : ℕ} {E N Y' P : Subgroup G} (hS : Settin
     have hzE : Subgroup.zpowers (m : G) ≤ E := Subgroup.zpowers_le.2 (hBE (hB₂B m.2))
     have hz1 : Subgroup.zpowers (m : G) ≠ ⊥ := by
       rw [Ne, Subgroup.zpowers_eq_bot]; exact hm1
-    exact (centralizer_singleton_le_normalizer_zpowers (m : G)).trans (hS.hN _ hzE hz1)
+    exact (ggSix_centralizer_le_normalizer_zpowers (m : G)).trans (hS.hN _ hzE hz1)
   exact ⟨hP, hnc, hΩ, hPnorm, hcard, hPN, hspe, hcop⟩
 
 theorem conjSub_le_normalizer {Y S : Subgroup G} (h : Y ≤ Subgroup.normalizer (S : Set G)) (n : G) :
@@ -300,12 +268,12 @@ theorem lemmaY1_II [Finite G] {p : ℕ} {E N Y B₀ : Subgroup G} (hS : Setting 
   classical
   have hp : p.Prime := hS.prime
   have : Fact p.Prime := ⟨hp⟩
-  have hB₀el : IsElementaryAbelian p ↥B₀ := elemAbelian_of_le hS.Eel hB₀E
+  have hB₀el : IsElementaryAbelian p ↥B₀ := AlphaTheory.isElementaryAbelian_of_le_alpha hS.Eel hB₀E
   obtain ⟨P, hP, hB₀P⟩ :=
     Sec12Fus.exists_isSylowOf_ge (p := p) hB₀Y (IsElementaryAbelian.isPGroup p ↥B₀)
   obtain ⟨S, hS1, hS2, hS3⟩ := hY2
   have hBcard : Nat.card ↥(P ⊓ E) ≤ p ^ 3 :=
-    hS.rank (P ⊓ E) (elemAbelian_of_le hS.Eel inf_le_right)
+    hS.rank (P ⊓ E) (AlphaTheory.isElementaryAbelian_of_le_alpha hS.Eel inf_le_right)
       ⟨S, hS1, hS2, (inf_le_left.trans hP.1).trans hS3⟩
   have hBeq : B₀ = P ⊓ E :=
     Subgroup.eq_of_le_of_card_ge (le_inf hB₀P hB₀E) (by rw [hcard]; exact hBcard)
@@ -359,7 +327,7 @@ theorem exists_conj_omega_le [Finite G] {p : ℕ} {E P' : Subgroup G} (hp : p.Pr
       Subgroup.normalizer ((P' ⊓ E : Subgroup G) : Set G) := inf_le_right
   have hTp : IsPGroup p ↥(P' ⊓ Subgroup.normalizer ((P' ⊓ E : Subgroup G) : Set G)) :=
     hP'p.to_le inf_le_left
-  obtain ⟨k, hkH, hk⟩ := CFSG.ComponentClassification.FooteLit.exists_conj_le_of_isSylowOf
+  obtain ⟨k, hkH, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4
     (p := p) (CFSG.ABGLocalTools.isSylowOf_iff.2 hQH) hTH hTp
   have hΩQ : omegaOne p Q = E := hΩ Q hEQ (hQ.1.trans inf_le_right) hQ.2.1
   refine ⟨k, hkH, fun x hx => ?_⟩
@@ -414,14 +382,14 @@ theorem lemmaY1_I [Finite G] {p : ℕ} {E N Y B₀ : Subgroup G} (hS : Setting p
   classical
   have hp : p.Prime := hS.prime
   have : Fact p.Prime := ⟨hp⟩
-  have hB₀el : IsElementaryAbelian p ↥B₀ := elemAbelian_of_le hS.Eel hB₀E
+  have hB₀el : IsElementaryAbelian p ↥B₀ := AlphaTheory.isElementaryAbelian_of_le_alpha hS.Eel hB₀E
   obtain ⟨n, P', hnN, hP', hnc', hmax, hB₀le⟩ :=
     exists_pair_max (N := N) hp hB₀ hB₀Y hB₀E (IsElementaryAbelian.isPGroup p ↥B₀)
   have hY2' := two_local_conj hY2 n
   have hYN' : ¬ conjSub n Y ≤ N := fun h => hYN (le_of_conjSub_le hnN h)
   have hBE : P' ⊓ E ≤ E := inf_le_right
   have hBP : P' ⊓ E ≤ P' := inf_le_left
-  have hBel : IsElementaryAbelian p ↥(P' ⊓ E) := elemAbelian_of_le hS.Eel hBE
+  have hBel : IsElementaryAbelian p ↥(P' ⊓ E) := AlphaTheory.isElementaryAbelian_of_le_alpha hS.Eel hBE
   have hB1 : P' ⊓ E ≠ ⊥ := fun h => hnc' (by rw [h]; infer_instance)
   have hNB : Subgroup.normalizer ((P' ⊓ E : Subgroup G) : Set G) ≤ N := hS.hN _ hBE hB1
   obtain ⟨k, hkH, hFE⟩ := exists_conj_omega_le hp hS.Eel hJ hΩ hP'.2.1

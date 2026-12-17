@@ -41,7 +41,7 @@ theorem weylFivePower_of_model_PSU {X : Type} [Group X] {n p f : ℕ}
     rw [hringChar]
     exact hp31
   have hC : IsPrimeFormGram (1 : GL (Fin n) K) :=
-    CFSG.RankThree.PartOne.KCUnitaryDefining.isPrimeFormGram_one
+    QuasithinUnique.Setup.X5.isPrimeFormGram_one'
   have hnpos : 1 ≤ n := by omega
   have hq : ¬(n = 3 ∧ p ^ f = 2) := fun ⟨h1, h2⟩ => hne (by rw [h1, h2])
   have hZ : ∀ c : Kˣ, GeneralLinearGroup.scalar (Fin n) c ∈ StatedSU n (p ^ f) K →

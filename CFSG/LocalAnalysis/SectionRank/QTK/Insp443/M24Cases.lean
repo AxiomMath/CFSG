@@ -3,19 +3,14 @@ module
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.M24Ident
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.M24IdentTrio
 public import CFSG.Quasithin.Vol2.KGFactC31M24
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.SectionRank.QTK.Insp443
 
 open CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.M24 CFSG.SectionRank.QTK.Insp443.M24
-
-private theorem conj_comp (a b : G₀) :
-    (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom =
-      (MulAut.conj (a * b)).toMonoidHom := by
-  refine MonoidHom.ext fun x => ?_
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
 
 private theorem m24_frame
     {L V MK : Subgroup G₀} (h : KConfig G₀ L V MK)
@@ -127,7 +122,7 @@ theorem KConfig.m24_cases
   have hpd : p ∣ 244823040 := by
     by_contra hpd
     have h1 : y = 1 := eq_one_of_pow_of_not_dvd hp
-      (by rwa [CFSG.Sporadic.Schreier.m24_card]) ⟨k, hyk⟩
+      (by rwa [CFSG.Sporadic.Mathieu.card_M24]) ⟨k, hyk⟩
     exact hy1 h1
   have key : ∀ (x : G₀), orderOf x = p → ¬ p ∣ 244823040 / p → ∃ (g y₁ t₁ : G₀),
       y₁ ∈ Subgroup.zpowers x ∧ MulAut.conj g x ∈ Subgroup.zpowers y ∧
@@ -149,7 +144,7 @@ theorem KConfig.m24_cases
     generalize g⁻¹ * y * g = y₁ at hg hfy
     generalize g⁻¹ * t * g = t₁ at hft
     have hy₁1 : y₁ ≠ 1 := fun h1 => hy1 (by rw [← hfy, h1, map_one])
-    have hxy : x ∈ Subgroup.zpowers y₁ := mem_zpowers_of_prime hp hx hg hy₁1
+    have hxy : x ∈ Subgroup.zpowers y₁ := mem_zpowers_of_ne_one' hp hx hg hy₁1
     have hxg : MulAut.conj g x ∈ Subgroup.zpowers y := by
       have h1 : (MulAut.conj g).toMonoidHom x ∈
           (Subgroup.zpowers y₁).map (MulAut.conj g).toMonoidHom :=
@@ -162,11 +157,11 @@ theorem KConfig.m24_cases
     · simp only [map_mul, map_pow, map_inv, hfy, hft]
       exact hcommA j
     · rw [← orbSub_eq_of_zpowers hg hxy, orbSub_map, hfy, hft]
-  rcases prime_dvd_m24 hp hp5 hpd with rfl | rfl | rfl | rfl
+  rcases primes_M24 hp hp5 hpd with rfl | rfl | rfl | rfl
   ·
     obtain ⟨g, y₁, t₁, hg, -, hmv, hord, hcm, hU⟩ := key x5 orderOf_x5 (by norm_num)
     have hy₁1 : y₁ ≠ 1 := fun h1 => hmv (by rw [h1, one_mul, inv_one, mul_one])
-    have hxy : x5 ∈ Subgroup.zpowers y₁ := mem_zpowers_of_prime hp orderOf_x5 hg hy₁1
+    have hxy : x5 ∈ Subgroup.zpowers y₁ := mem_zpowers_of_ne_one' hp orderOf_x5 hg hy₁1
     obtain ⟨hmv5, hcm5⟩ := bad_of_zpowers hg hxy hmv hcm
     rcases orbSub_cases5 hord hmv5 (fun j _ => hcm5 j) with ⟨c, hc⟩ | ⟨c, hc⟩ | ⟨c, hc⟩
     · have hle : (eSub basis_s32).map (MulAut.conj (g * c)).toMonoidHom ≤ V := by
@@ -184,7 +179,7 @@ theorem KConfig.m24_cases
   ·
     obtain ⟨g, y₁, t₁, hg, hxg, hmv, hord, hcm, hU⟩ := key x7 orderOf_x7 (by norm_num)
     have hy₁1 : y₁ ≠ 1 := fun h1 => hmv (by rw [h1, one_mul, inv_one, mul_one])
-    have hxy : x7 ∈ Subgroup.zpowers y₁ := mem_zpowers_of_prime hp orderOf_x7 hg hy₁1
+    have hxy : x7 ∈ Subgroup.zpowers y₁ := mem_zpowers_of_ne_one' hp orderOf_x7 hg hy₁1
     obtain ⟨hmv7, hcm7⟩ := bad_of_zpowers hg hxy hmv hcm
     rcases orbSub_cases7 hord hmv7 (fun j _ => hcm7 j) with
       ⟨c, hc⟩ | ⟨c, hc⟩ | ⟨c, hc⟩ | ⟨c, hc⟩ | hc | hc | hc
@@ -235,13 +230,13 @@ theorem KConfig.m24_cases
   ·
     obtain ⟨g, y₁, t₁, hg, -, hmv, hord, hcm, -⟩ := key x11 orderOf_x11 (by norm_num)
     have hy₁1 : y₁ ≠ 1 := fun h1 => hmv (by rw [h1, one_mul, inv_one, mul_one])
-    have hxy : x11 ∈ Subgroup.zpowers y₁ := mem_zpowers_of_prime hp orderOf_x11 hg hy₁1
+    have hxy : x11 ∈ Subgroup.zpowers y₁ := mem_zpowers_of_ne_one' hp orderOf_x11 hg hy₁1
     obtain ⟨hmv11, hcm11⟩ := bad_of_zpowers hg hxy hmv hcm
     exact (not_bad11 hord hmv11 (fun j _ => hcm11 j)).elim
   ·
     obtain ⟨g, y₁, t₁, hg, -, hmv, hord, hcm, -⟩ := key x23 orderOf_x23 (by norm_num)
     have hy₁1 : y₁ ≠ 1 := fun h1 => hmv (by rw [h1, one_mul, inv_one, mul_one])
-    have hxy : x23 ∈ Subgroup.zpowers y₁ := mem_zpowers_of_prime hp orderOf_x23 hg hy₁1
+    have hxy : x23 ∈ Subgroup.zpowers y₁ := mem_zpowers_of_ne_one' hp orderOf_x23 hg hy₁1
     obtain ⟨hmv23, hcm23⟩ := bad_of_zpowers hg hxy hmv hcm
     exact (not_bad23 hord hmv23 (fun j _ => hcm23 j)).elim
 

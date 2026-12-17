@@ -9,6 +9,8 @@ import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.MinPar
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralComponentLifts
 
 public section
 
@@ -24,10 +26,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.AGLEmbeddingD2.GN
         Open.IsQuasisimple (↥(pElementSubgroup 2 P) ⧸ CFSG.pCore 2 ↥(pElementSubgroup 2 P))
 
 section Transport
-
-theorem isQuasisimple_of_mulEquiv_open {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Open.IsQuasisimple A) : Open.IsQuasisimple B :=
-  h.of_mulEquiv e.symm
 
 variable {Q : Type} [Group Q]
 
@@ -53,7 +51,7 @@ theorem isQuasisimple_map_quot {Y W : Subgroup Q} (hWY : W ≤ Y)
     exact Subgroup.mem_map_iff_mem W.subtype_injective
   have e1 : ↥W ⧸ CFSG.pCore 2 ↥W ≃* ↥φ0.range :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans (QuotientGroup.quotientKerEquivRange φ0)
-  have h1 : Open.IsQuasisimple ↥φ0.range := isQuasisimple_of_mulEquiv_open e1 hq
+  have h1 : Open.IsQuasisimple ↥φ0.range := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e1 hq
   rw [hrange] at h1
   exact h1
 
@@ -177,7 +175,7 @@ theorem card_lt_two_of_levi {K S M : Subgroup G} (hmin : MinParabolic K S M) (hF
       exact this
     have hRbN : Rb ≤ Subgroup.normalizer (Wb : Set (↥Y ⧸ (pCoreOf 2 W : Subgroup Q).subgroupOf Y)) := by
       rintro _ ⟨r, hr, rfl⟩
-      exact mem_normalizer_map_of_mem mk (hRN' hr)
+      exact map_mem_normalizer mk (hRN' hr)
     have hfK' : f'.range = Wb ⊔ Rb := by rw [hf'range, hWbR]
     have hL : Open.IsQuasisimple ↥Wb := isQuasisimple_map_quot hWY hq
     exact card_lt_two_of_quasisimple_image hmin hF f' hL

@@ -56,27 +56,27 @@ theorem b17_15BoundK2_holds (h410 : W4Lem4_10) (h43c : W3Lem45_2Chief)
     have : IsSimpleGroup (UC22.Bar2 L) :=
       LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide)
         (isL2Odd_seven_of_isL2Over17_seven h7)
-    exact uc22p21k_center_eq_bot hC.memL.2.2
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hC.memL.2.2
   have hbar0 : InFSq 1 (barSub V₀ V hV.isElemAbelian (L ⊔ D.T)) :=
     inFSq_barSub_of_le_sup_T hV hC.memL hZ hLb (le_refl _) hIn
-  rw [s16c7_barSub_sup V₀ V hV.isElemAbelian hLS hTS] at hbar0
+  rw [s16h_uelem_barSub_sup V₀ V hV.isElemAbelian hLS hTS] at hbar0
   have hInY : InFSq 1 (barSub V₀ V hV.isElemAbelian L ⊔
       barSub V₀ V hV.isElemAbelian D.T) := by
     simpa using hbar0
   have hcomp : IsComponentOf (barSub V₀ V hV.isElemAbelian L)
       (barSub V₀ V hV.isElemAbelian L ⊔ barSub V₀ V hV.isElemAbelian D.T) := by
-    refine CFSG.Quasithin.B15P4.isComponentOf_of_le
-      (X := Mbar D.M V₀ V hV.isElemAbelian) ?_ le_sup_left ?_
+    refine CGT.Foote82.isComponentOf_of_le_of_le
+      (K := Mbar D.M V₀ V hV.isElemAbelian) ?_ le_sup_left ?_
     · simpa [compBar] using barSub_mem_compBar_of_ne_bot hV hC.memL hLb
     · exact sup_le (barSub_mono V₀ V hV.isElemAbelian hLM)
         (barSub_mono V₀ V hV.isElemAbelian D.sylowM.le)
   have hsyl : IsSylowIn 2 (barSub V₀ V hV.isElemAbelian D.T)
       (barSub V₀ V hV.isElemAbelian L ⊔ barSub V₀ V hV.isElemAbelian D.T) := by
     have h := isSylowIn_barSub_T_sup hV hLM
-    rwa [s16c7_barSub_sup V₀ V hV.isElemAbelian hLS hTS] at h
+    rwa [s16h_uelem_barSub_sup V₀ V hV.isElemAbelian hLS hTS] at h
   have hLX : barSub V₀ V hV.isElemAbelian L ≤
       barSub V₀ V hV.isElemAbelian (UC22.conjClosure D.M L) :=
-    barSub_mono V₀ V hV.isElemAbelian (TwelveTwentyThree.le_conjClosure D.M L)
+    barSub_mono V₀ V hV.isElemAbelian (InS3.Campbell340.le_conjClosure_self D.M L)
   have hXne : barSub V₀ V hV.isElemAbelian (UC22.conjClosure D.M L) ≠ ⊥ := by
     intro hbot
     exact hLb (le_bot_iff.1 (hLX.trans (le_of_eq hbot)))
@@ -91,7 +91,7 @@ theorem b17_15BoundK2_holds (h410 : W4Lem4_10) (h43c : W3Lem45_2Chief)
       fixV (barSub V₀ V hV.isElemAbelian L ⊔
         barSub V₀ V hV.isElemAbelian D.T) := by
     have hne := fixV_ne_fixV_sup (W := Vtil V₀ V hV.isElemAbelian)
-      (s15_Infra_vtil_sq_eq_one V₀ V hV.isElemAbelian) hXne hfix hsyl.isPGroup
+      (s15_LP_vtil_sq_eq_one V₀ V hV.isElemAbelian) hXne hfix hsyl.isPGroup
     rwa [hsupX] at hne
   have hsum : fIndexSum ({(barSub V₀ V hV.isElemAbelian L ⊔
       barSub V₀ V hV.isElemAbelian D.T)} :
@@ -100,7 +100,7 @@ theorem b17_15BoundK2_holds (h410 : W4Lem4_10) (h43c : W3Lem45_2Chief)
     exact fIndex_le_iff.mpr hInY
   have hbound : bParam (barSub V₀ V hV.isElemAbelian L)
       (barSub V₀ V hV.isElemAbelian L ⊔ barSub V₀ V hV.isElemAbelian D.T) ≤ 1 :=
-    hW4 (Vtil V₀ V hV.isElemAbelian) (s15_Infra_vtil_sq_eq_one V₀ V hV.isElemAbelian)
+    hW4 (Vtil V₀ V hV.isElemAbelian) (s15_LP_vtil_sq_eq_one V₀ V hV.isElemAbelian)
       (barSub V₀ V hV.isElemAbelian L ⊔ barSub V₀ V hV.isElemAbelian D.T)
       (barSub V₀ V hV.isElemAbelian L) (barSub V₀ V hV.isElemAbelian D.T)
       {(barSub V₀ V hV.isElemAbelian L ⊔ barSub V₀ V hV.isElemAbelian D.T)} 1

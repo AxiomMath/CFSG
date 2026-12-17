@@ -67,7 +67,7 @@ theorem mem_map_centralizer_of_odd {M G : Type*} [Group M] [Group G] [Finite M] 
   have hc'ord : orderOf c' = 3 := by rw [← hord]; exact (Subgroup.orderOf_coe c').symm
   have hfac : (Nat.card φ.ker).factorization 3 = 1 := by
     rw [hcard, Nat.factorization_mul (by omega) (by rintro rfl; simp at hm),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+      add_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd hm]
   have hH : Nat.card (Subgroup.zpowers c') = 3 ^ (Nat.card φ.ker).factorization 3 := by
     rw [Nat.card_zpowers, hc'ord, hfac]

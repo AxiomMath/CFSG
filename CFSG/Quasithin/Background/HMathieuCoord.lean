@@ -355,8 +355,6 @@ end Conj
 
 section CocodeSec
 
-theorem mem_golayC_iff (m : G6.PermMod 24) : m ∈ golayC ↔ Multiplicative.toAdd m ∈ C := Iff.rfl
-
 theorem mem_coreMod_iff (m : G6.PermMod 24) :
     m ∈ G6.coreMod 24 ↔ ∑ k, Multiplicative.toAdd m k = 0 := Iff.rfl
 
@@ -374,7 +372,7 @@ theorem toAdd_permAct (σ : Equiv.Perm (Fin 24)) (m : G6.PermMod 24) :
     rfl
   ker_iff m hm := by
     change Multiplicative.ofAdd (ccE (Multiplicative.toAdd m)) = 1 ↔ _
-    rw [mem_golayC_iff, ← ccE_eq_zero_iff hm]
+    rw [H158N.mem_golay_iff', ← ccE_eq_zero_iff hm]
     exact ⟨fun h => congrArg Multiplicative.toAdd h, fun h => congrArg Multiplicative.ofAdd h⟩
 
 theorem sum_permWord (σ : Equiv.Perm (Fin 24)) (x : Fin 24 → ZMod 2) :
@@ -386,9 +384,28 @@ theorem preserves_cocode {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ AutPerm) :
   refine ⟨fun m hm => ?_, fun m hm => ?_⟩
   · rw [mem_coreMod_iff, toAdd_permAct, sum_permWord]
     exact hm
-  · rw [mem_golayC_iff, toAdd_permAct]
+  · rw [H158N.mem_golay_iff', toAdd_permAct]
     exact permWord_mem_of_mem_AutPerm hσ hm
 
 end CocodeSec
 
 end CFSG.Quasithin.H.Mathieu
+
+end
+
+namespace CFSG.Quasithin.RonanH143
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Monster.Code
+open CFSG.Quasithin.H.Mathieu
+
+public theorem permAct_mem_golay_iff {g : Equiv.Perm (Fin 24)} (hg : g ∈ CFSG.Monster.Code.AutPerm)
+    (c : G6.PermMod 24) : G6.permAct 24 g c ∈ golayC ↔ c ∈ golayC := by
+  have hinv := (mem_AutPerm_iff.1 (inv_mem hg) (Multiplicative.toAdd c))
+  have e : Multiplicative.toAdd (G6.permAct 24 g c) = Multiplicative.toAdd c ∘ ⇑g⁻¹ := by
+    funext i
+    rfl
+  rw [H158N.mem_golay_iff', H158N.mem_golay_iff', e]
+  exact hinv.symm
+
+end CFSG.Quasithin.RonanH143

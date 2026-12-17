@@ -236,7 +236,7 @@ theorem exists_gl3_model (S : Type) [Group S] [Finite S] (hcomm : ∀ s t : S, s
     have hzρ : ((ρ₀ ⟨z, hzY⟩ : Additive S ≃ₗ[F4] Additive S) : Additive S →ₗ[F4] Additive S) =
         F4.ω • LinearMap.id := by
       ext v
-      rw [LinearMap.smul_apply, LinearMap.id_apply, LinearEquiv.coe_coe, hω v]
+      rw [LinearMap.smul_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, hω v]
       exact (hρapp ⟨z, hzY⟩ v).trans (hZapp v).symm
     show ((ψ (ρ₀ ⟨z, hzY⟩) : Matrix.GeneralLinearGroup (Fin 3) F4) : Matrix (Fin 3) (Fin 3) F4) = Zs
     rw [hψ, hzρ, map_smul, LinearMap.toMatrix_id]

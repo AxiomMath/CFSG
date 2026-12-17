@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.MonsterB.Rep4371XKeys
+import CFSG.Init.Data.Bool
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -12,27 +15,7 @@ theorem lIf_true (t e : Terms) : lIf true t e = t := rfl
 
 theorem lIf_false (t e : Terms) : lIf false t e = e := rfl
 
-theorem nbeq_bool (a b : Bool) : Nat.beq a.toNat b.toNat = (a == b) := by
-  cases a <;> cases b <;> rfl
-
-theorem nbeq (x y : Nat) : Nat.beq x y = (x == y) := by
-  cases h : Nat.beq x y
-  · have hne : x ≠ y := fun e => by
-      rw [e, Nat.beq_refl] at h
-      exact Bool.noConfusion h
-    exact (beq_eq_false_iff_ne.mpr hne).symm
-  · exact (beq_iff_eq.mpr (Nat.eq_of_beq_eq_true h)).symm
-
-theorem and3 (x : Nat) : x &&& 3 = x % 4 := Nat.and_two_pow_sub_one_eq_mod x 2
-
 theorem oddT_lt (i : Nat) : oddT i < 4096 := KeysOKAux.f12_lt _ _
-
-theorem ble_true {a b : Nat} (h : a ≤ b) : Nat.ble a b = true := Nat.ble_eq_true_of_le h
-
-theorem ble_false {a b : Nat} (h : ¬ a ≤ b) : Nat.ble a b = false := by
-  rw [Bool.eq_false_iff]
-  intro h'
-  exact h (Nat.le_of_ble_eq_true h')
 
 theorem pairwise_inj {l : List Nat} {f : Nat → Nat} (h : l.Pairwise (fun a b => f a < f b)) :
     ∀ a ∈ l, ∀ b ∈ l, f a = f b → a = b := by
@@ -65,7 +48,7 @@ theorem oddCodes_get {i : Nat} (hi : i < 1024) : Model.oddCodes[i]! = oddT i := 
 theorem octP_eq (a : Nat) :
     octP a = (Model.popcN 24 (Model.wordN a) == 8 && Model.wordN a % 4 == 3) := by
   unfold octP
-  rw [nbeq, nbeq, KeysOKAux.popc24_eq, Rep4371.native_popcN, wordT_eq, Nat.land_eq, and3]
+  rw [nbeq_eq, nbeq_eq, KeysOKAux.popc24_eq, Rep4371.native_popcN, wordT_eq, Nat.land_eq, GMS.Snd.land3]
 
 theorem octT_mem {b : Nat} (hb : b < 77) : octT b ∈ (List.range 4096).filter octP :=
   oct_perm.symm.subset (List.mem_map_of_mem (List.mem_range.mpr hb))
@@ -113,7 +96,7 @@ theorem octCoeffs_get {b : Nat} (hb : b < 77) : Model.octCoeffs[b]! = octT b := 
 theorem oddKT_eq {TH : Nat} (hTH : thOK TH = true) {c : Nat} (hc : c < 4096) (i : Nat) :
     kd (oddKT TH c i) = Model.oddKey c i := by
   unfold oddKT
-  simp only [strictN_eq, thH_eq hTH]
+  simp only [KS.Ord.strictN_eqO, thH_eq hTH]
   rw [KeysOKAux.oddCodeT_eq, Rep4371.native_oddCode, thetaT_eq, dualT_eq, Nat.shiftLeft_eq',
     Nat.one_shiftLeft]
   have hb : Model.oddCode c i < 4096 := by
@@ -167,7 +150,7 @@ theorem octKT_eq {TH : Nat} (hTH : thOK TH = true) {b : Nat} (hb : b < 77) (m : 
     rw [spreadN_eq h0 h1, Rep4371.native_popcN]
     rfl
   unfold octKT
-  simp only [strictN_eq, thH_eq hTH]
+  simp only [KS.Ord.strictN_eqO, thH_eq hTH]
   rw [KeysOKAux.octCodeT_eq hw, thetaT_eq, dualT_eq, wordT_eq, KDense.TabAux.spreadT_eq hl, ← hc,
     ← spreadN_eq h0 h1]
   have hb' : Model.octCode (octT b) m < 4096 := by
@@ -210,7 +193,7 @@ theorem rawModel_eq {TH : Nat} (hTH : thOK TH = true) (k : Nat) :
       omega
     rw [kd_kc (by decide) hk1]
     rfl
-  rw [ble_false h22, lIf_false, ite_eq_right h22]
+  rw [ble_ne h22, lIf_false, ite_eq_right h22]
   by_cases h66 : k ≤ 66
   · rw [ble_true h66, lIf_true, ite_eq_left h66]
     unfold rawPair
@@ -229,13 +212,13 @@ theorem rawModel_eq {TH : Nat} (hTH : thOK TH = true) (k : Nat) :
     · rw [ite_eq_right (by omega), h]
       rw [kd_kc (by decide) (by decide), kd_kc (by decide) (by decide)]
       rfl
-  rw [ble_false h66, lIf_false, ite_eq_right h66]
+  rw [ble_ne h66, lIf_false, ite_eq_right h66]
   by_cases h1090 : k ≤ 1090
   · rw [ble_true h1090, lIf_true, ite_eq_left h1090]
     simp only [strictL_eq, List.map_cons, List.map_nil, td]
     rw [oddCodes_get (by omega), oddKT_eq hTH (oddT_lt _), oddKT_eq hTH (oddT_lt _)]
     rfl
-  rw [ble_false h1090, lIf_false, ite_eq_right h1090]
+  rw [ble_ne h1090, lIf_false, ite_eq_right h1090]
   by_cases h2322 : k ≤ 2322
   · rw [ble_true h2322, lIf_true, ite_eq_left h2322]
     unfold octPair
@@ -249,16 +232,16 @@ theorem rawModel_eq {TH : Nat} (hTH : thOK TH = true) (k : Nat) :
     have hr16 : (k - 1091) % 16 < 16 := Nat.mod_lt _ (by decide)
     rw [hq, hr, octKT_eq hTH hq77, octKT_eq hTH hq77, octCoeffs_get hq77,
       (localPairs_tab _ hr16).1, (localPairs_tab _ hr16).2]
-  rw [ble_false h2322, lIf_false, ite_eq_right h2322]
+  rw [ble_ne h2322, lIf_false, ite_eq_right h2322]
   simp only [List.map_cons, List.map_nil, td]
   have hm : Nat.mod (Nat.sub k (nat_lit 2323)) (nat_lit 1024) = (k - 2323) % 1024 := rfl
   have hη : nIf(Nat.ble (nat_lit 3347) k, nat_lit 1, nat_lit 0) = (decide (3347 ≤ k)).toNat := by
     by_cases h : 3347 ≤ k
     · rw [ble_true h, decide_eq_true h]
       rfl
-    · rw [ble_false h, decide_eq_false h]
+    · rw [ble_ne h, decide_eq_false h]
       rfl
-  rw [hm, hη, kd_kc (by decide) (Nat.lt_of_lt_of_le (toNat_lt _) (by decide)), ← keyW_eq,
+  rw [hm, hη, kd_kc (by decide) (Nat.lt_of_lt_of_le (Bool.toNat_lt _) (by decide)), ← keyW_eq,
     oddCodes_get (Nat.mod_lt _ (by decide))]
 
 theorem appT_eq (L M : Terms) : appT L M = L ++ M := by
@@ -323,7 +306,7 @@ theorem tauRow_eq {k : Nat} (hk : k < 4371) : Model.tauRow k = (tauT k).toArray 
   by_cases h22 : k ≤ 22
   · rw [ble_true h22, lIf_true, ite_eq_left h22]
     rfl
-  rw [ble_false h22, lIf_false, ite_eq_right h22]
+  rw [ble_ne h22, lIf_false, ite_eq_right h22]
   by_cases h66 : k ≤ 66
   · rw [ble_true h66, lIf_true, ite_eq_left h66]
     have hpar : Nat.land (Nat.sub k (nat_lit 23)) (nat_lit 1) = (k - 23) % 2 := Nat.and_one_is_mod _
@@ -336,12 +319,12 @@ theorem tauRow_eq {k : Nat} (hk : k < 4371) : Model.tauRow k = (tauT k).toArray 
       rfl
     · rw [ite_eq_right (by omega), h]
       rfl
-  rw [ble_false h66, lIf_false, ite_eq_right h66]
+  rw [ble_ne h66, lIf_false, ite_eq_right h66]
   by_cases h1090 : k ≤ 1090
   · rw [ble_true h1090, lIf_true, ite_eq_left h1090, oddCodes_get (by omega), bitN_eq, wordT_eq,
       sgI_toNat]
     rfl
-  rw [ble_false h1090, lIf_false, ite_eq_right h1090]
+  rw [ble_ne h1090, lIf_false, ite_eq_right h1090]
   by_cases h2322 : k ≤ 2322
   · rw [ble_true h2322, lIf_true, ite_eq_left h2322]
     unfold tauOct
@@ -360,12 +343,12 @@ theorem tauRow_eq {k : Nat} (hk : k < 4371) : Model.tauRow k = (tauT k).toArray 
     have hj16 : j < 16 := List.mem_range.mp hj
     rw [mentry_tab _ (Nat.mod_lt _ (by decide)) _ hj16, sgI_two]
     rfl
-  rw [ble_false h2322, lIf_false, ite_eq_right h2322]
+  rw [ble_ne h2322, lIf_false, ite_eq_right h2322]
   by_cases h3346 : k ≤ 3346
   · rw [ble_true h3346, lIf_true, ite_eq_left h3346, oddCodes_get (by omega), pT_model, sgI_toNat]
     rfl
-  rw [ble_false h3346, lIf_false, ite_eq_right h3346, oddCodes_get (by omega), bitN_eq, wordT_eq, pT_model,
-    toNat_xor_eq, sgI_toNat]
+  rw [ble_ne h3346, lIf_false, ite_eq_right h3346, oddCodes_get (by omega), bitN_eq, wordT_eq, pT_model,
+    xor_toNat, sgI_toNat]
   rfl
 
 end CFSG.KC.Rep4371X

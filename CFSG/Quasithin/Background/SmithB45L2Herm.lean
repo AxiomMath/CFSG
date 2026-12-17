@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45L2Inner
 public import CFSG.Quasithin.Background.JonesParshallHermitian
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFlip
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

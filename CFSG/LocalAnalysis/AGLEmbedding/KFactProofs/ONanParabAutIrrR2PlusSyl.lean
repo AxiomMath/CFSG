@@ -98,10 +98,6 @@ section Field
 
 variable {K : Type} [Field K] [Finite K] (n : ℕ)
 
-omit [Finite K] in
-theorem glFieldAut_val {ι : Type} [Fintype ι] [DecidableEq ι] (σ : K ≃+* K) (B : GL ι K) :
-    ((glFieldAut ι K σ B : GL ι K) : Matrix ι ι K) = (B : Matrix ι ι K).map σ := rfl
-
 theorem plusDerivedBorel_entrywise (hn : 3 ≤ n) (σ : K ≃+* K)
     {g g' : StatedOmega (StatedQuadPlus n K)}
     (h : (g'.val : GL (Fin n ⊕ Fin n) K) = glFieldAut (Fin n ⊕ Fin n) K σ g.val)

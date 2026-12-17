@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153MAR
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Adapters.LieModelSimple
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -20,9 +22,6 @@ variable {L : Type} [Group L]
 
 theorem card_of_lieModel (h : LieModel L .PSL 3 2 2) : Nat.card L = 20160 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four (h.statedClassicalModel (by decide))
-
-theorem isSimpleGroup_of_lieModel (h : LieModel L .PSL 3 2 2) : IsSimpleGroup L :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
 
 theorem injective_of_isSimpleGroup {Γ : Type} [Group Γ] (h : LieModel L .PSL 3 2 2)
     (hΓ : IsSimpleGroup Γ) (π : Γ →* L) (hπ : Function.Surjective π) : Function.Injective π := by
@@ -60,7 +59,7 @@ theorem false_of_surjective_sl5 (h : LieModel L .PSL 3 2 2) (π : ↥(StatedSL 5
   have hs : IsSimpleGroup ↥(StatedSL 5 (ZMod 2)) :=
     CFSG.Quasithin.B69.isSimpleGroup_statedSL_two (by simp) (by norm_num)
   have h1 := Nat.card_congr (Equiv.ofBijective π ⟨injective_of_isSimpleGroup h hs π hπ, hπ⟩)
-  rw [card_statedSL_five_zmod1527d, card_of_lieModel h] at h1
+  rw [Open.StatedAPI.card_statedSL_five_zmod_two, card_of_lieModel h] at h1
   omega
 
 theorem false_of_surjective_sl_zmod (h : LieModel L .PSL 3 2 2) {n : ℕ} (hn : n = 4 ∨ n = 5)
@@ -133,7 +132,7 @@ theorem not_isFFModule (h51 : AsB51) {Hg : Type} [Group Hg] [Finite Hg] (hS : SQ
     (hnt : ¬ Kg ≤ ρ.ker) : ¬ IsFFModule ρ.range := by
   intro hFF
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hs : IsSimpleGroup (↥Kg ⧸ CFSG.pCore 2 ↥Kg) := isSimpleGroup_of_lieModel hK
+  have hs : IsSimpleGroup (↥Kg ⧸ CFSG.pCore 2 ↥Kg) := OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four hK
   have hnc : ∃ a b : ↥Kg ⧸ CFSG.pCore 2 ↥Kg, a * b ≠ b * a := by
     by_contra hc
     push Not at hc
@@ -201,7 +200,7 @@ theorem not_isFFModule (h51 : AsB51) {Hg : Type} [Group Hg] [Finite Hg] (hS : SQ
       rw [hker]
       exact (hfk ⟨k, hk⟩).mp h2
   have hLie : LieModel ↥(Kg.map ρ) .PSL 3 2 2 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (MulEquiv.ofBijective θ ⟨hθi, hθs⟩) hK
+    LieModel.of_mulEquiv (MulEquiv.ofBijective θ ⟨hθi, hθs⟩) hK
   obtain ⟨-, hB51⟩ := S153M.le_ffJ_of_ffModule hV hLX hn h2' hqL hSL hO2 hFF
   exact false_of_b51Part1 hLie (h51 V hV _ _ hB51).1
 

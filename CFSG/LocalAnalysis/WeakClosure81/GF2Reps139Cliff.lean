@@ -20,20 +20,6 @@ private def w1369_Complemented (P : Subgroup (MulAut W)) : Prop :=
     ∃ C : Subgroup W, StableUnder P C ∧ B ⊔ C = ⊤ ∧ B ⊓ C = ⊥
 
 omit [Finite W] in
-private theorem w1369_stableUnder_sup {P : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder P A) (hB : StableUnder P B) : StableUnder P (A ⊔ B) := by
-  intro x hx w hw
-  obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.mp hw
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup (hA x hx y hy) (hB x hx z hz)
-
-omit [Finite W] in
-private theorem w1369_stableUnder_inf {P : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder P A) (hB : StableUnder P B) : StableUnder P (A ⊓ B) := by
-  intro x hx w hw
-  exact ⟨hA x hx w hw.1, hB x hx w hw.2⟩
-
-omit [Finite W] in
 private theorem w1369_stableUnder_iSup {ι : Sort*} {P : Subgroup (MulAut W)}
     {U : ι → Subgroup W} (hU : ∀ i, StableUnder P (U i)) : StableUnder P (⨆ i, U i) := by
   intro x hx w hw
@@ -125,11 +111,11 @@ private theorem w1369_complemented_of_minStableJoin_eq_top {P : Subgroup (MulAut
     obtain ⟨S, hS⟩ := not_forall.mp hnotall
     obtain ⟨hSm, hSnotle⟩ := not_imp.mp hS
     have hBSinf : S ⊓ (B ⊔ C) = ⊥ := by
-      have hstab := w1369_stableUnder_inf hSm.1 (w1369_stableUnder_sup hB hCstab)
+      have hstab := GF2Reps136.w1369_stableUnder_inf hSm.1 (GF2Reps136.w1369_stableUnder_sup hB hCstab)
       rcases hSm.2.2 _ hstab inf_le_left with h | h
       · exact h
       · exact absurd (h ▸ inf_le_right) hSnotle
-    have hC'stab : StableUnder P (C ⊔ S) := w1369_stableUnder_sup hCstab hSm.1
+    have hC'stab : StableUnder P (C ⊔ S) := GF2Reps136.w1369_stableUnder_sup hCstab hSm.1
     have hC'inf : B ⊓ (C ⊔ S) = ⊥ := by
       rw [eq_bot_iff]
       intro b hb

@@ -15,7 +15,7 @@ import CFSG.ClassicalInvolution.Asc77.AscE187Basic
 import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51Cases
 import CFSG.ClassicalInvolution.Asc77.AscThmABasic
-import CFSG.ClassicalInvolution.Balance.WeakFrame
+import CFSG.ClassicalInvolution.Balance.WeakFrame.Exact
 
 public section
 

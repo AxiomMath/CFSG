@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.KFacts.K72OutL3
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiCTorus
 import CFSG.RankThree.PartTwo.Sec11.SimsR1OddAutL2Mat
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.RankThree.PartTwo.KFacts.AutKinds
 
 public section
 
@@ -15,30 +17,6 @@ open CFSG.RankThree.PartTwo.KFacts CFSG.RankThree.PartTwo.Sec4
 open CFSG.RankThree.PartTwo.Sec11.SimsR1.OddAut (isSolvable_of_commutator_le_comm)
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open Matrix
-
-private theorem isSolvable_of_centralizer_comm {Y : Type} [Group Y] {y : Y}
-    (hC : ∀ a b : Y, a * y = y * a → b * y = y * b → a * b = b * a)
-    (hI : ∀ σ τ : MulAut Y, IsInnerAut (σ * τ * σ⁻¹ * τ⁻¹)) (V : Subgroup (MulAut Y))
-    (hV : ∀ α ∈ V, α y = y) : Group.IsSolvable V := by
-  refine isSolvable_of_commutator_le_comm V ((Subgroup.centralizer {y}).map MulAut.conj) ?_ ?_
-  · rintro _ ⟨g₁, hg₁, rfl⟩ _ ⟨g₂, hg₂, rfl⟩
-    have h₁ := Subgroup.mem_centralizer_iff.mp hg₁ y rfl
-    have h₂ := Subgroup.mem_centralizer_iff.mp hg₂ y rfl
-    rw [← map_mul, ← map_mul, hC g₁ g₂ h₁.symm h₂.symm]
-  · intro σ hσ τ hτ
-    obtain ⟨g, hg⟩ := hI σ τ
-    have hc : σ * τ * σ⁻¹ * τ⁻¹ ∈ V :=
-      mul_mem (mul_mem (mul_mem hσ hτ) (inv_mem hσ)) (inv_mem hτ)
-    have hgy : g * y * g⁻¹ = y := by
-      have := hV _ hc
-      rw [← hg] at this
-      simpa using this
-    refine ⟨g, Subgroup.mem_centralizer_iff.mpr ?_, hg⟩
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    rw [hh]
-    calc y * g = (g * y * g⁻¹) * g := by rw [hgy]
-      _ = g * y := by group
 
 private theorem commute_of_commute_matrix_of_not_scalar {K : Type} [Field K] (h3 : (3 : K) ≠ 0)
     {W A B : Matrix (Fin 3) (Fin 3) K} (hW3 : W ^ 3 = 1) (hWdet : W.det = 1)
@@ -182,7 +160,7 @@ private theorem commute_of_commute_psu {p f : ℕ} {K : Type} [Field K] (h : Uni
 
 theorem res1AutSolv_projSU_three {n : ℕ} (hn : Even n) (hn0 : 0 < n) :
     Res1AutSolv ↥(CFSG.PGLModel.projSU 3 2 n) := by
-  have hq : 2 ^ n % 3 = 1 := CFSG.two_pow_mod_three_of_even hn
+  have hq : 2 ^ n % 3 = 1 := two_pow_mod_three_even hn
   have hn2 : 2 ≤ n := by
     obtain ⟨m, hm⟩ := hn
     omega

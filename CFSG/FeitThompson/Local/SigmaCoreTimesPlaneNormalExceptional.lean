@@ -38,6 +38,8 @@ public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -112,7 +114,7 @@ theorem normal_subgroupOf_sigmaCore_sup [Finite G] {M A E : Subgroup G}
   have hS : sigmaCore M ≤ normalizer ((sigmaCore M ⊔ A : Subgroup G) : Set G) :=
     le_sup_left.trans Subgroup.le_normalizer
   have hE : E ≤ normalizer ((sigmaCore M ⊔ A : Subgroup G) : Set G) :=
-    le_normalizer_sup (hEM.trans (le_normalizer_sigmaCore M)) hEA
+    le_normalizer_sup' (hEM.trans (le_normalizer_sigmaCore M)) hEA
   have h := sup_le hS hE
   rwa [hsd.sup_eq] at h
 
@@ -185,7 +187,7 @@ theorem FTS_exceptional_normal_plane_product
   have hScoe : (S : Subgroup ↥E) = P.subgroupOf E := Sylow.coe_ofCard _ _
   have hSab : IsMulCommutative ↥(S : Subgroup ↥E) := by
     rw [hScoe]
-    exact isMulCommutative_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hPE)
+    exact isMulComm_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hPE)
   set K : Subgroup ↥E := piCore (primesGT p) ↥E with hKdef
   have hKnormal : K.Normal := Subgroup.normal_of_characteristic K
   have hKgt : ∀ q : ℕ, q.Prime → q ∣ Nat.card ↥K → p < q := fun q hq hqK =>
@@ -225,7 +227,7 @@ theorem FTS_exceptional_normal_plane_product
         refine ⟨hQ'M, ?_⟩
         rw [hQ'card, hQcard, hfacKE, ← hfacME q hq hqσ]
       have hAQ' : A ≤ normalizer ((Q' : Subgroup G) : Set G) := by
-        have h := le_normalizer_map_subtype (E := E) hAQ
+        have h := w6L_map_subtype_le_normalizer (H := E) hAQ
         rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hAE] at h
       exact FTS_exceptional_plane_centralizes_outside_sylow h₁ h₂ h₃ h₄ G hG p M A₀ A P hc q hq hqp
         hqσ Q' hQ'sylow hAQ'

@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -20,7 +23,7 @@ section Orders
 
 theorem card_projSL_two_eight : Nat.card (projSL 2 (GaloisField 2 3)) = 504 := by
   rw [Nat.card_congr (Sec4.projSLEquivPSL (GaloisField 2 3)).toEquiv,
-    CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_even (p := 3) (by norm_num)]
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 3) (by norm_num)]
   norm_num
 
 theorem false_of_card_projSL_three {K : Type} [Field K] [Finite K]
@@ -109,11 +112,11 @@ theorem notEight_of_type
     · have := hp
       exact false_of_card_isoLThreePi hQ hiso
     · have h1 := Hering129KOrders.card_of_isoD4 (r := q₀) (hr := hq) ⟨f⟩
-      have h2 := Hering129KOrders.le_ordTrialityD4 (Hering129KOrders.two_le_card q₀)
-      rw [Hering129KOrders.ordTrialityD4_two] at h2
+      have h2 := Hering129KOrders.le_ordTrialityD4 (card_ge_two q₀)
+      rw [LargeExtraspecial.A2Mod.Ord.ordTrialityD4_two] at h2
       omega
   · intro hSL
-    have h3 := card_center_eq_three_of_isSLThreePi ⟨8, hSL⟩
+    have h3 := Sec13.card_center_of_isSLThreePi ⟨8, hSL⟩
     have hZ' : Subgroup.center (Y ⧸ aschbacherSolvableCore 3 Y) = ⊥ := by
       rw [← Subgroup.map_center_eq ePC.symm, hZ, Subgroup.map_bot]
     rw [hZ'] at h3

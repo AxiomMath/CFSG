@@ -26,12 +26,6 @@ theorem thetaQ_conj_mem {θ : ModGL Tag.E6 Ω →* ModGL Tag.E6 Ω} {S : Set (Fi
   change θ (y * u * y⁻¹) = y * u * y⁻¹
   rw [map_mul, map_mul, map_inv, hy', hu']
 
-theorem torusGroup_sup_rootSpan_le_normalizer' {S : Set (Fin Tag.E6.rank → ℤ)}
-    (hS : ∀ α ∈ S, IsRoot Tag.E6 α) :
-    torusGroup Tag.E6 Ω ⊔ rootSpan Tag.E6 Ω S ≤
-      Subgroup.normalizer (rootSpan Tag.E6 Ω S : Set (ModGL Tag.E6 Ω)) :=
-  sup_le (torusGroup_le_normalizer_rootSpan hS) Subgroup.le_normalizer
-
 theorem hPcent_of_std {w : WeylGroup Tag.E6} {S : Set (Fin Tag.E6.rank → ℤ)}
     {J : Set (Fin Tag.E6.rank)} (hS : ∀ α ∈ S, IsRoot Tag.E6 α)
     (hQ : (rootSpan Tag.E6 Ω S).map

@@ -26,7 +26,7 @@ theorem isFiveComponent_map {X X' : Type} [Group X] [Group X'] (e : X ≃* X') {
       ∃ f : ↥(C.map e.toMonoidHom) →* alternatingGroup (Fin 5), Function.Surjective f := by
   obtain ⟨⟨-, hs, hq⟩, f, hf⟩ := hC
   let eC := C.equivMapOfInjective e.toMonoidHom e.injective
-  refine ⟨⟨le_top, ?_, LeviBlock.isQuasisimple_of_mulEquiv eC hq⟩, f.comp eC.symm.toMonoidHom,
+  refine ⟨⟨le_top, ?_, GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eC hq⟩, f.comp eC.symm.toMonoidHom,
     hf.comp eC.symm.surjective⟩
   have := hs.map e.toMonoidHom
   rwa [Subgroup.map_top_of_surjective _ e.surjective] at this
@@ -62,7 +62,7 @@ theorem exists_hatOf_map_conj {A : Type} [Group A] {P J : Subgroup A} (hJP : J �
 theorem eq_top_of_isComponentOf {X : Type} [Group X] [Finite X] (hX : CFSG.Open.IsQuasisimple X)
     {C : Subgroup X} (hC : IsComponentOf C ⊤) : C = ⊤ := by
   have hX' : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup X) :=
-    LeviBlock.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hX
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv Subgroup.topEquiv.symm hX
   rcases CFSG.Fischer.Classification.Recognition.IsSubnormal.eq_or_le_center hC.2.1 hX' with h | h
   · exact h
   · exfalso
@@ -81,7 +81,7 @@ theorem ne_of_two_components {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y}
   rintro rfl
   let e : (↥P ⧸ CFSG.pCore 2 ↥P) ≃* ↥P :=
     (QuotientGroup.quotientMulEquivOfEq hO2).trans QuotientGroup.quotientBot
-  have hX := LeviBlock.isQuasisimple_of_mulEquiv e.symm hLq
+  have hX := GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e.symm hLq
   exact hne ((eq_top_of_isComponentOf hX h₁).trans (eq_top_of_isComponentOf hX h₂).symm)
 
 theorem ne_borel_of_alt5 {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y} (hPL : P ≤ L)
@@ -111,32 +111,6 @@ theorem ne_borel_of_alt5 {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y} (hPL
     _ ∣ (T.subgroupOf P).index := Subgroup.index_dvd_of_le hle
     _ ∣ (T.subgroupOf L).index := Dvd.intro _ (Subgroup.relIndex_mul_relIndex T P L hTP hPL)
 
-theorem odd_card_center_of_pCore_eq_bot {Y : Type} [Group Y] [Finite Y]
-    (h : CFSG.pCore 2 Y = ⊥) : Odd (Nat.card (Subgroup.center Y)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hzc : (z : Y) ∈ Subgroup.center Y := z.2
-  have hz2 : orderOf (z : Y) = 2 := by rw [Subgroup.orderOf_coe, hz]
-  have hNc : Subgroup.zpowers (z : Y) ≤ Subgroup.center Y :=
-    (Subgroup.zpowers_le).mpr hzc
-  have hN : (Subgroup.zpowers (z : Y)).Normal := ⟨fun n hn g => by
-    have := Subgroup.mem_center_iff.mp (hNc hn) g
-    rw [this, mul_inv_cancel_right]
-    exact hn⟩
-  have hN2 : IsPGroup 2 (Subgroup.zpowers (z : Y)) := by
-    rintro ⟨_, k, rfl⟩
-    refine ⟨1, Subtype.ext ?_⟩
-    simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hz2, pow_orderOf_eq_one,
-      one_zpow]
-  have hle : Subgroup.zpowers (z : Y) ≤ CFSG.pCore 2 Y := le_sSup ⟨hN, hN2⟩
-  rw [h] at hle
-  have h1 : (z : Y) = 1 := Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers _))
-  rw [h1, orderOf_one] at hz2
-  omega
-
 theorem compParab_top_subgroupOf {A : Type} [Group A] [Finite A] {Y P : Subgroup A}
     (hYq : CFSG.Open.IsQuasisimple ↥Y) (hO2 : pCoreOf 2 Y = ⊥)
     (htype : IsClassicalTwoOrG2 (↥Y ⧸ Subgroup.center ↥Y)) (hpar : IsParabolicTwo Y P)
@@ -145,7 +119,7 @@ theorem compParab_top_subgroupOf {A : Type} [Group A] [Finite A] {Y P : Subgroup
     (hne : C₁ ≠ C₂) : CompParab (⊤ : Subgroup ↥Y) (P.subgroupOf Y) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup ↥Y) :=
-    LeviBlock.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hYq
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv Subgroup.topEquiv.symm hYq
   have hO2Y : CFSG.pCore 2 ↥Y = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective).mp hO2
   have hO2top : CFSG.pCore 2 ↥(⊤ : Subgroup ↥Y) = ⊥ := by
@@ -153,7 +127,7 @@ theorem compParab_top_subgroupOf {A : Type} [Group A] [Finite A] {Y P : Subgroup
     rw [hO2Y] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ Subgroup.topEquiv.injective).mp h
   obtain ⟨hPY, T, ⟨hTY, hT2, hTi⟩, hNP⟩ := hpar
-  refine ⟨⟨le_rfl, IsSubnormal.refl _, hq⟩, ?_, odd_card_center_of_pCore_eq_bot hO2top, ?_,
+  refine ⟨⟨le_rfl, IsSubnormal.refl _, hq⟩, ?_, GroupTheory.odd_card_center_of_pCore hO2top, ?_,
     ne_of_two_components hq hO2top h₁.1 h₂.1 hne, ne_borel_of_alt5 le_top h₁.2⟩
   ·
     let e : ↥Y ⧸ Subgroup.center ↥Y ≃* ↥(⊤ : Subgroup ↥Y) ⧸ Subgroup.center ↥(⊤ : Subgroup ↥Y) :=
@@ -303,7 +277,7 @@ theorem kFactFourSixTwo_of (hTF : KFactCompParabTwoFives) : KFactFourSixTwo := b
         simpa [mul_assoc] using h2
       rw [← hy x hxY] at hx
       exact (Subgroup.mem_normalizer_iff.mp ht2P x).mpr hx
-  have hyP := mem_of_mem_normalizer_of_isParabolicTwo hpar hyY hyN
+  have hyP := HardMathSupport.Curtis.UnitaryLevi.mem_of_mem_normalizer_of_isParabolicTwo_d hpar hyY hyN
   obtain ⟨-, hinn⟩ := hinner _ hC₁
   obtain ⟨c, ⟨⟨j₀, hj₀P⟩, hj₀J, rfl⟩, hcu⟩ := hinn (QuotientGroup.mk ⟨y, hyP⟩)
   rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hj₀J

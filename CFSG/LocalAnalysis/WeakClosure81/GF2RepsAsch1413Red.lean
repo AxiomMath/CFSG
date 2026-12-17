@@ -9,6 +9,8 @@ import CFSG.ClassicalInvolution.SubnormalClosure
 import CFSG.GH74.Generic.Context
 import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TypeOne
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -52,12 +54,12 @@ theorem shape1413Prime_simple_nonab {L : Type} [Group L] (h : Shape1413Prime L) 
       rw [hcardF]
       exact hp.odd_of_ne_two hp2
     have h2 : (2 : F) ≠ 0 :=
-      Ring.two_ne_zero (CFSG.GH74.Generic.ringChar_ne_two_of_card_eq hp hp2 hFcard)
+      Ring.two_ne_zero (ringChar_ne_two_of_card hp hp2 hFcard)
     have h4 : 4 ≤ Nat.card F := by rw [hcardF]; omega
     have hq : CFSG.IsQuasisimple (CFSG.ComponentClassification.CatFactsSp4.E1 F) :=
       CFSG.ComponentClassification.CatFactsSp4.isQuasisimple_E1 h2 h4
     have hns : ¬ Group.IsSolvable (CFSG.ComponentClassification.CatFactsSp4.E1 F) :=
-      CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq
+      RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
     obtain ⟨x, y, hxy⟩ := a1413Red_exists_mul_ne_of_not_solvable hns
     refine ⟨e.symm (x : StatedProj (StatedSp 2 F)),
       e.symm (y : StatedProj (StatedSp 2 F)), fun hc => hxy ?_⟩
@@ -70,7 +72,7 @@ theorem asch1413For_of_red {S : ∀ (L : Type) [Group L], Prop}
   subst hL
   obtain ⟨hs, hnab⟩ := hS ↥(genFittingFStar Q) hSL
   have : IsSimpleGroup ↥(genFittingFStar Q) := hs
-  have hLn : (genFittingFStar Q).Normal := CFSG.ClassicalInvolution.genFittingFStar_normal Q
+  have hLn : (genFittingFStar Q).Normal := G11.SzG11S.B5b.fstar_normal Q
   have hcent : Subgroup.centralizer (genFittingFStar Q : Set Q) = ⊥ :=
     CFSG.ClassicalInvolution.centralizer_genFittingFStar_eq_bot hnab
   have hperfect : Group.IsPerfect ↥(genFittingFStar Q) :=

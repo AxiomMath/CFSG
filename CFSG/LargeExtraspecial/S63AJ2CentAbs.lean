@@ -43,6 +43,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -173,12 +174,6 @@ theorem card_eq_one_of_perfect_of_squarefree {X : Type*} [Group X] [Finite X]
     Finite.one_lt_card_iff_nontrivial.mp (by have := Nat.card_pos (α := X); omega)
   exact Group.IsPerfect.not_isSolvable X inferInstance
 
-omit [Finite G] in
-theorem isPerfect_of_commutator_eq {C : Subgroup G} (hperf : ⁅C, C⁆ = C) : Group.IsPerfect C := by
-  rw [Group.isPerfect_def]
-  apply Subgroup.map_injective C.subtype_injective
-  rw [map_subtype_commutator, hperf, ← MonoidHom.range_eq_map, range_subtype]
-
 theorem le_of_perfect {C Q N : Subgroup G} (hC : Nat.card C = 1920) (hQC : Q ≤ C)
     (hCQ : C ≤ normalizer (Q : Set G)) (hQ : Nat.card Q = 32) (hQ2 : IsPGroup 2 Q)
     (hperf : ⁅C, C⁆ = C) (hNC : N ≤ C) (hNn : ∀ c ∈ C, ∀ n ∈ N, c * n * c⁻¹ ∈ N)
@@ -200,7 +195,7 @@ theorem le_of_perfect {C Q N : Subgroup G} (hC : Nat.card C = 1920) (hQC : Q ≤
   have hK'n : (K.subgroupOf C).Normal := ⟨fun x hx c => by
     rw [mem_subgroupOf] at hx ⊢
     simpa using hKn c c.2 x hx⟩
-  have : Group.IsPerfect C := isPerfect_of_commutator_eq hperf
+  have : Group.IsPerfect C := isPerfect_of_comm_eq hperf
   have hcardK' : Nat.card (K.subgroupOf C) = Nat.card K :=
     Nat.card_congr (subgroupOfEquivOfLe hKC).toEquiv
   have hprod := card_eq_card_quotient_mul_card_subgroup (K.subgroupOf C)
@@ -292,7 +287,7 @@ theorem le_zpowers_sup_commutator {C Q : Subgroup G} {t : G} (htQ : t ∈ Q) (hQ
     · obtain ⟨c, hc⟩ := isConj_iff.mp y.2
       have hy : (y.1 : G) = c * q * c⁻¹ := by rw [← hc]; rfl
       rw [hy]
-      refine mem_sup_right ?_
+      refine Subgroup.mem_sup_right ?_
       rw [commutator_comm]
       exact commutator_mem_commutator c.2 hqQ
     · intro y₁ y₂ h

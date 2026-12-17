@@ -2,20 +2,15 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.KFacts.KS14
 
 open CFSG CFSG.Blueprint
-
-theorem isTripleCover_congr {X X' Y : Type*} [Group X] [Group X'] [Group Y] (e : X ≃* X')
-    (h : Sec4.IsTripleCover X Y) : Sec4.IsTripleCover X' Y := by
-  obtain ⟨hcard, ⟨φ⟩⟩ := h
-  have hc : (Subgroup.center X).map e.toMonoidHom = Subgroup.center X' :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ⟨(QuotientGroup.congr _ _ e hc).symm.trans φ⟩⟩
-  rw [← hc, Subgroup.card_map_of_injective e.injective, hcard]
 
 section Centralizer
 
@@ -97,7 +92,7 @@ theorem j2_centralizer_isPerfect (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* N
   have hzc : (⟨z, hzP'⟩ : ↥(P' : Subgroup X)) ∈ Subgroup.center ↥(P' : Subgroup X) := by
     have hz' : z ∈ (P' : Subgroup X) ⊓ Subgroup.centralizer ((P' : Subgroup X) : Set X) :=
       hZ ▸ Subgroup.mem_zpowers z
-    rw [← Sec14.map_subtype_center_eq] at hz'
+    rw [← map_center] at hz'
     obtain ⟨w, hw, hwz⟩ := hz'
     have : w = ⟨z, hzP'⟩ := Subtype.ext hwz
     rw [← this]
@@ -116,7 +111,7 @@ theorem j2_centralizer_isPerfect (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* N
     have : x = (⟨z, hP'z hzP'⟩ : ↥C) ^ k := Subtype.ext (by rw [Subgroup.coe_zpow, ← hk])
     rw [this]
     exact zpow_mem hzC k
-  have hA6 := Sec14.alternatingGroup_six_isPerfect
+  have hA6 := alternatingGroup_six_isPerfect
   have hQperf : Group.IsPerfect (↥C ⧸ N) :=
     Group.IsPerfect.ofSurjective (f := eQ.symm.toMonoidHom) eQ.symm.surjective
   have hmapc : (commutator ↥C).map (QuotientGroup.mk' N) = ⊤ := by

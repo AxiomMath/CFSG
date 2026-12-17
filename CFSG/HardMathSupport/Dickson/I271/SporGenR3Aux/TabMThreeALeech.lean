@@ -3,7 +3,9 @@ module
 public import CFSG.Monster.GMS.LeechOddSetup
 public import CFSG.Sporadic.Co1Block.Co1Equiv
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeFinal
-public import Certificates.Certificate17597
+import Certificates.Kernel.Co1B.C17597
+public import Certificates.Data.TabMThreeALeech
+public meta import Certificates.Data.TabMThreeALeech
 
 public section
 
@@ -27,7 +29,7 @@ theorem fix_counts :
       fixCount [transposeRows 24 (rootRows 0)] = 64 ∧
       fixCount [transposeRows 24 (rootRows 2)] = 256 ∧
       fixCount [transposeRows 24 (threeARows ())] = 1 := by
-  have h := (Certificates.certificate17597 : threeAFix () = [4096, 64, 256, 1])
+  have h := (CertificateChecks.KernelCo1B.Fix17597.c17597 : threeAFix () = [4096, 64, 256, 1])
   simpa only [threeAFix, List.cons.injEq, and_true] using h
 
 end Counts

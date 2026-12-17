@@ -4,7 +4,7 @@ public import CFSG.CGT.Stroth77.Extension25Common
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CGT.Stroth77.Extension22FourC4
 public import CFSG.CGT.Stroth77.TorusCard
-public import CFSG.Foundations
+public import CFSG.Foundations.Catalog
 
 local notation "𝔤" m:max j:max => CFSG.CGT.Stroth77.gen (CFSG.CGT.Stroth77.Type130.k m) j
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalOmegaMinusGen
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -126,15 +127,15 @@ theorem ggOppRadGood_minus (hn : 4 ≤ n) {R : Subgroup (spinGroup (quadMinus n 
       (minusP (b := b) (c := c) ℓ).map (MulAut.conj g).toMonoidHom := by
     rw [minusP, ← flagStab_flagMap, ← hF, ← hRN, top_inf_eq]
   have hR0 : minusU (b := b) (c := c) ℓ = R.map (MulAut.conj g⁻¹).toMonoidHom := by
-    rw [hRU, ← GGTwoSig.map_conj_mul, inv_mul_cancel, GGTwoSig.map_conj_one]
+    rw [hRU, ← map_conj_mul_eq, inv_mul_cancel, map_conj_one']
   have hrad0 : GGRadicalTwo ⊤ (minusU (b := b) (c := c) ℓ) := by
     rw [hR0]
     exact hR.map_conj (mem_normalizer_top _)
   have hN0 : (⊤ : Subgroup (spinGroup (quadMinus n K b c))) ⊓
       Subgroup.normalizer (minusU (b := b) (c := c) ℓ : Set (spinGroup (quadMinus n K b c))) =
         minusP ℓ := by
-    rw [hR0, top_inf_eq, ← GGTwoSig.map_conj_normalizer, hRP, ← GGTwoSig.map_conj_mul,
-      inv_mul_cancel, GGTwoSig.map_conj_one]
+    rw [hR0, top_inf_eq, ← GGTwoSig.map_conj_normalizer, hRP, ← map_conj_mul_eq,
+      inv_mul_cancel, map_conj_one']
   have hne0 : minusU (b := b) (c := c) ℓ ≠ ⊥ := fun h => hRne (by rw [hRU, h, Subgroup.map_bot])
   rw [hRU]
   exact (ggOppRadGood_minusU hirr hn hℓ hrad0 hN0 hne0).map_conj (mem_normalizer_top g)

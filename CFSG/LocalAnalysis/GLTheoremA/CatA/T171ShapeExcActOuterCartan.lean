@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
 public import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicRootCenter
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,20 +17,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {K : Type*} [Field K] [CharP K 2]
-
-private theorem pow_four_eq_one_of_char_two {c : K} (h : c ^ 4 = 1) : c = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hone : (-1 : K) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two]
-    exact h2
-  have hsq : c ^ 2 = 1 := by
-    have h' : (c ^ 2) ^ 2 = 1 := by rw [← pow_mul]; norm_num at h ⊢; exact h
-    rcases sq_eq_one_iff.mp h' with h1 | h1
-    · exact h1
-    · rwa [hone] at h1
-  rcases sq_eq_one_iff.mp hsq with h1 | h1
-  · exact h1
-  · rwa [hone] at h1
 
 private theorem eq_one_of_cartan_eq_one {A : Matrix ι ι ℤ} (hdet : A.det = 4)
     {x : ι → Kˣ} (hx : ∀ j, ∏ i, x i ^ A i j = 1) : x = 1 := by
@@ -66,7 +53,7 @@ private theorem eq_one_of_cartan_eq_one {A : Matrix ι ι ℤ} (hdet : A.det = 4
     have := hmain j
     rw [hdet] at this
     exact congrArg Units.val this
-  exact pow_four_eq_one_of_char_two h4
+  exact eq_one_of_pow_four h4
 
 section Center
 
@@ -134,7 +121,7 @@ theorem exists_cartanD_of_nonInner
   have hcardΔ : (simpleRoots Ψ).card = t.rank := by
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank : compRank Ψ = t.rank := by rw [compRank_eq_card hΨ, hcardΔ]
-  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank ▸ (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ).trans (rank_le_eight τ)
   set π : simpleRoots Ψ → simpleRoots Ψ := fun β =>
     ⟨σ (w • (β : Fin τ.rank → ℤ)), hf'.apply_mem_simpleRoots hΨ hpos β.2⟩ with hπ
   have hπinj : Function.Injective π := by
@@ -214,9 +201,10 @@ theorem exists_cartanD_of_nonInner
         · simp only [TauCeti.DynkinType.rank_G2, TauCeti.DynkinType.numRoots_G2] at hcard'
           norm_num at hcard'
       subst htD
-      refine ⟨compRank Ψ, h4, e, fun β γ => ?_⟩
-      rw [he', TauCeti.DynkinType.cartanMatrix_D, ← CFSG.LieType.Universal.Spin.cartanD_eq]
-      rfl
+      refine ⟨compRank Ψ, h4, e.trans Fin.revPerm, fun β γ => ?_⟩
+      rw [he', TauCeti.DynkinType.cartanMatrix_D, CFSG.LieType.Universal.Spin.cartanD_eq]
+      exact congr_arg₂ (CartanMatrix.D (compRank Ψ)) (Fin.rev_rev (e β)).symm
+        (Fin.rev_rev (e γ)).symm
     · have hrank6 : t.rank = 6 := h.1
       have hnum : t.numRoots = 72 := h.2
       rw [hnum, hrank6] at hcard

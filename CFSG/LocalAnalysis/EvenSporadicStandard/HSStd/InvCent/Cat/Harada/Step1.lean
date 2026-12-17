@@ -5,6 +5,11 @@ import CFSG.GH74.GLS.Stage2.Local.P27.P1Abs
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Perm5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.LemmaR.Hyp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Props
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,56 +30,9 @@ theorem fusionOddCore_eq_bot_of_simple {H : Type*} [Group H] [Finite H] [IsSimpl
     rw [ht, Subgroup.card_top] at hodd
     exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h2)
 
-theorem pPrimeCore_eq_bot_of_simple {H : Type*} [Group H] [Finite H] [IsSimpleGroup H]
-    (h2 : 2 ∣ Nat.card H) : pPrimeCore 2 H = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (pPrimeCore 2 H) with hb | ht
-  · exact hb
-  · exfalso
-    have hc : Nat.Coprime 2 (Nat.card ↥(pPrimeCore 2 H)) := pPrimeCore_coprime_card
-    rw [ht, Subgroup.card_top] at hc
-    exact absurd (Nat.Coprime.eq_one_of_dvd hc h2) (by norm_num)
-
-theorem fusionZStar_eq_bot_of_simple {H : Type*} [Group H] [Finite H] [IsSimpleGroup H]
-    (hna : ∃ a b : H, a * b ≠ b * a) (h2 : 2 ∣ Nat.card H) : Open.fusionZStar H = ⊥ := by
-  have hO := fusionOddCore_eq_bot_of_simple (H := H) h2
-  have hinj : Function.Injective (QuotientGroup.mk' (Open.fusionOddCore H)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hO]
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : QuotientGroup.mk' (Open.fusionOddCore H) x ∈ Subgroup.center _ := hx
-  rw [Subgroup.mem_center_iff] at hx'
-  have hcen : x ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply hinj
-    rw [map_mul, map_mul]
-    exact hx' _
-  rw [center_eq_bot_of_simple hna] at hcen
-  exact hcen
-
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem mul_self_eq_one_of_orderOf_eq_two {t : G} (ht : orderOf t = 2) : t * t = 1 := by
-  have h := pow_orderOf_eq_one t
-  rw [ht, sq] at h
-  exact h
-
-theorem ne_one_of_orderOf_eq_two {t : G} (ht : orderOf t = 2) : t ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at ht
-  omega
-
-theorem conjNormal_involutive {S : Subgroup G} [S.Normal] {t : G} (ht2 : t * t = 1) (y : ↥S) :
-    MulAut.conjNormal (H := S) t (MulAut.conjNormal (H := S) t y) = y := by
-  apply Subtype.ext
-  simp only [MulAut.conjNormal_apply]
-  have h1 : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  rw [h1]
-  calc t * (t * (y : G) * t) * t = (t * t) * (y : G) * (t * t) := by group
-    _ = y := by rw [ht2]; group
 
 theorem mem_fixedSubgroup_conjNormal {S : Subgroup G} [S.Normal] {t : G} (ht2 : t * t = 1)
     (x : ↥S) : x ∈ fixedSubgroup (MulAut.conjNormal (H := S) t) ↔ (x : G) * t = t * (x : G) := by
@@ -113,15 +71,6 @@ theorem le_centralizerDerived_of_perfect {t : G} {B : Subgroup G}
 
 end Conj
 
-theorem nonab_alternatingGroup_five :
-    ∃ a b : ↥(alternatingGroup (Fin 5)), a * b ≠ b * a := by
-  obtain ⟨a, ha, b, hb, hab⟩ := rhyp_perm5.nonab
-  exact ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩
-
-theorem natCard_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 section Main
 
 variable {G : Type} [Group G] [Finite G]
@@ -136,11 +85,11 @@ theorem fivePumpOutcome_of_derived (hleaf : FivePumpLeaf)
   classical
   obtain ⟨e5⟩ := hP5
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := rhyp_perm5.simple
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two ht
   set P : Subgroup G := centralizerDerived t with hPdef
   have hPC : P ≤ centralizer ({t} : Set G) := centralizerDerived_le t
   set σ : MulAut ↥S := MulAut.conjNormal t with hσdef
-  have hσ : ∀ y, σ (σ y) = y := conjNormal_involutive ht2
+  have hσ : ∀ y, σ (σ y) = y := conjNormal_conjNormal ht2
   set D : Subgroup ↥S := fixedSubgroup σ with hD
   have hmemD : ∀ x : ↥S, x ∈ D ↔ (x : G) * t = t * (x : G) := mem_fixedSubgroup_conjNormal ht2
   set PS : Subgroup ↥S := P.subgroupOf S with hPSdef
@@ -151,14 +100,14 @@ theorem fivePumpOutcome_of_derived (hleaf : FivePumpLeaf)
   let eA : ↥PS ≃* alternatingGroup (Fin 5) := (Subgroup.subgroupOfEquivOfLe hPS).trans e5
   have hPSsimple : IsSimpleGroup ↥PS := eA.isSimpleGroup
   have hcard : Nat.card ↥PS = 60 := by
-    rw [Nat.card_congr eA.toEquiv, natCard_alternatingGroup_five]
+    rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_fin_five]
   have h2 : 2 ∣ Nat.card ↥PS := by rw [hcard]; norm_num
   have hZ : Open.fusionZStar ↥PS = ⊥ :=
-    fusionZStar_eq_bot_of_simple (by
-      obtain ⟨a, b, hab⟩ := nonab_alternatingGroup_five
+    ComponentClassification.GrSLit.L34PF.fusionZStar_eq_bot_of_simple (by
+      obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
       exact ⟨eA.symm a, eA.symm b, fun h => hab (eA.symm.injective (by
         rw [map_mul, map_mul]; exact h))⟩) h2
-  have hO : pPrimeCore 2 ↥PS = ⊥ := pPrimeCore_eq_bot_of_simple h2
+  have hO : pPrimeCore 2 ↥PS = ⊥ := GorensteinWalter.pPrimeCore_eq_bot_of_simple_of_even h2
   have hnormA : (PS.subgroupOf D).Normal := by
     refine ⟨fun n hn g => ?_⟩
     have hn' : ((n : ↥S) : G) ∈ P := hn
@@ -178,7 +127,7 @@ theorem fivePumpOutcome_of_derived (hleaf : FivePumpLeaf)
   have hAs : IsSimpleGroup ↥(PS.subgroupOf D) :=
     (Subgroup.subgroupOfEquivOfLe hPSD).isSimpleGroup
   have hAn : ∃ a b : ↥(PS.subgroupOf D), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := nonab_alternatingGroup_five
+    obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     let e : ↥(PS.subgroupOf D) ≃* alternatingGroup (Fin 5) :=
       (Subgroup.subgroupOfEquivOfLe hPSD).trans eA
     exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul]; exact h))⟩
@@ -195,7 +144,7 @@ theorem fivePumpOutcome_of_derived (hleaf : FivePumpLeaf)
   have hcomp : IsPComponent 2 (PS.subgroupOf D) := (hP₀ _).2 hmap.symm
   have hPStop : PS ≠ ⊤ := by
     intro htop
-    apply ne_one_of_orderOf_eq_two ht
+    apply fendel_ne_one ht
     have : t ∈ centralizer (S : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro x hx

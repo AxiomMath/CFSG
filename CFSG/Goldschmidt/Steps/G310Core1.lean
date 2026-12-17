@@ -3,6 +3,9 @@ module
 public import CFSG.Goldschmidt.Steps.G310TypeID
 public import CFSG.Goldschmidt.Steps.G3b35
 public import CFSG.Goldschmidt.Steps.G74Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -51,7 +54,7 @@ theorem oddCent_le (A : Subgroup M) : oddCent A ≤ Subgroup.centralizer (A : Se
 omit [Finite M] in
 theorem centralizer_le_normalizer_oddCent (A : Subgroup M) :
     Subgroup.centralizer (A : Set M) ≤ Subgroup.normalizer (oddCent A : Set M) := fun c hc =>
-  le_normalizer_oddCoreOf (⊤ ⊓ Subgroup.centralizer (A : Set M)) ⟨Subgroup.mem_top c, hc⟩
+  Completion.le_normalizer_oddCoreOf (⊤ ⊓ Subgroup.centralizer (A : Set M)) ⟨Subgroup.mem_top c, hc⟩
 
 theorem odd_card_oddCent (A : Subgroup M) : Odd (Nat.card (oddCent A)) :=
   Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (not_two_dvd_card_oddCoreOf _))
@@ -62,15 +65,15 @@ theorem normalizer_le_normalizer_oddCent (A : Subgroup M) :
   have hnC : n ∈ Subgroup.normalizer
       ((⊤ ⊓ Subgroup.centralizer (A : Set M) : Subgroup M) : Set M) := by
     rw [top_inf_eq]
-    exact normalizer_le_normalizer_centralizer' A hn
-  apply mem_normalizer_of_map_le
+    exact normalizer_le_centralizer_normalizer A hn
+  apply mem_normalizer_of_map_conj_le
   rintro _ ⟨d, hd, rfl⟩
   have hd' : d ∈ (pPrimeCore 2 (⊤ ⊓ Subgroup.centralizer (A : Set M) : Subgroup M)).map
       (⊤ ⊓ Subgroup.centralizer (A : Set M)).subtype := by
-    rw [← goldschmidtOddCore_eq_pPrimeCore]
+    rw [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     exact hd
-  have := CFSG.Walter.conj_mem_map_of_characteristic hnC hd'
-  rw [← goldschmidtOddCore_eq_pPrimeCore] at this
+  have := conj_mem_map_of_characteristic' hnC hd'
+  rw [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local] at this
   exact this
 
 end OddCent
@@ -100,17 +103,17 @@ theorem h0_normal
   obtain ⟨Z₂, hZA, -, hgen⟩ := exists_gen hO hS
   have hK : normalClosureIn ⊤ A ≤ Subgroup.normalizer (h0 A : Set M) := by
     refine hgen _ ?_ fun L hL => ?_
-    · refine le_normalizer_sup (le_top.trans hLN) ?_
+    · refine le_normalizer_sup' (le_top.trans hLN) ?_
       exact (hZA.trans (Subgroup.le_centralizer_iff.mp (oddCent_le A))).trans
         (Subgroup.centralizer_le_normalizer _)
     · rcases (compFacts hO hS hL).types with hI | hII
-      · refine le_normalizer_sup (le_top.trans hLN) ?_
+      · refine le_normalizer_sup' (le_top.trans hLN) ?_
         have hR := le_centralizer_typeI hO hS hL hI (oddCent_le A)
           (centralizer_le_normalizer_oddCent A) (odd_card_oddCent A)
         exact (Subgroup.le_centralizer_iff.mp hR).trans (Subgroup.centralizer_le_normalizer _)
       · exact (le_layerII ⟨hL, hII⟩).trans (le_sup_left.trans Subgroup.le_normalizer)
   have hN : Subgroup.normalizer (A : Set M) ≤ Subgroup.normalizer (h0 A : Set M) :=
-    le_normalizer_sup (le_top.trans hLN) (normalizer_le_normalizer_oddCent A)
+    le_normalizer_sup' (le_top.trans hLN) (normalizer_le_normalizer_oddCent A)
   have htop := (top_le_sup_normalizer hS).trans (sup_le hK hN)
   exact Subgroup.normalizer_eq_top_iff.mp (top_unique htop)
 
@@ -131,7 +134,7 @@ theorem commutator_oddCent_le_sup_centralizer
   have hDN : D ≤ N := fun d hd => mem_normalizer_of_mem_centralizer hO hS hL.1 (oddCent_le A hd)
   have hLn : (L.subgroupOf N).Normal := Subgroup.normal_in_normalizer
   have hq : CFSG.Open.IsQuasisimple (L.subgroupOf N) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hLN) hL.1.2.2
   have hII : IsGoldTypeII (L.subgroupOf N) :=
     SStarTransport.isGoldTypeII_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN).symm hL.2
@@ -287,7 +290,7 @@ theorem isPGroup_center_normalClosureIn (hO : goldschmidtOddCore M = ⊥) (A : S
   have hKn := normalClosureIn_top_normal A
   have : (Subgroup.centralizer (normalClosureIn ⊤ A : Set M)).Normal := Subgroup.normal_centralizer
   refine CFSG.isPGroup_of_nilpotent_normal _ (Subgroup.normal_inf_normal _ _) ?_ (by
-    rw [← goldschmidtOddCore_eq_pPrimeCore]
+    rw [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     exact hO)
   have : IsMulCommutative ↥(normalClosureIn ⊤ A ⊓
       Subgroup.centralizer (normalClosureIn ⊤ A : Set M)) :=

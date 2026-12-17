@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3NoncycFinal
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3RankTwo
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFH0Consumer
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.FFH0Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem ffGroupStep3 : FFGroupStep3 G := by
   have hVM : conjClosure (quasithinOmegaOneCenter T) M ≤ M :=
     hle.trans (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 M))
   have hVT : conjClosure (quasithinOmegaOneCenter T) M ≤ T :=
-    hle.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT))
+    hle.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT))
   have hBJ : autI hU (baum T) ≤ autI hU (thompsonJ M) :=
     autI_baum_le_autI_thompsonJ hMN hT hVT hfam hJM (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT)
       hperm

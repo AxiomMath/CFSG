@@ -177,7 +177,7 @@ theorem card_conjClosure_core (S : Setting146 G T M) (hH : IsHTM T M H)
   have hVN : VZ T M ≤ Subgroup.normalizer
       ((uHi T M H (HLb (resBeta (rhoH h)) Q₂) : Subgroup G) : Set G) := fun w hw =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun x hx =>
-      isElemAbelian_comm hUab (uHi_le_conjClosure (HLb_le _) hx) (le_conjClosure _ _ hw))
+      StandardType.a8nr_comm_of_mem hUab (uHi_le_conjClosure (HLb_le _) hx) (le_conjClosure _ _ hw))
   have hcard := card_sup_of_card_four_eight S.hyp.rank_two hA8 S.card_Z hZV (Z_le_uHi _ _ _ _) hVN
     hvV hvA
   rw [hYeq, hcard]

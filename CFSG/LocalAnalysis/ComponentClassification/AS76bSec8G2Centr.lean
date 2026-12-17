@@ -33,13 +33,6 @@ section C
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] in
-theorem g2N_v_split'
-    (D E F : K) :
-    g2N 0 0 0 D E F = pinnedX .G2 K g2v D * g2N 0 0 0 0 E F := by
-  rw [pinnedX_v_eq_g2N, g2N_zero_mul_g2N_zero]
-  exact g2N_eq_g2N rfl (by ring) (by ring) (by ring) (by ring) (by ring)
-
 theorem bcLevi_le_shortCent :
     g2BCGroup K ⊔ g2RankOne K g2ia ≤ g2ShortCent K :=
   sup_le (fun _ hw => g2ShortRadical_le_shortCent (g2BCGroup_le hw)) g2RankOne_le_shortCent
@@ -54,8 +47,8 @@ theorem commutator_shortCent_le :
         Subgroup (ModGL .G2 K)) : Set (ModGL .G2 K)) := hs
     rw [hset] at hs'
     obtain ⟨q, ⟨D, E, F, rfl⟩, l, hl, rfl⟩ := hs'
-    refine ⟨D, g2N 0 0 0 0 E F * l, mul_mem (mem_sup_left ⟨E, F, rfl⟩) (mem_sup_right hl), ?_⟩
-    rw [← mul_assoc, ← g2N_v_split']
+    refine ⟨D, g2N 0 0 0 0 E F * l, mul_mem (Subgroup.mem_sup_left ⟨E, F, rfl⟩) (Subgroup.mem_sup_right hl), ?_⟩
+    rw [← mul_assoc, ← g2N_v_split]
   have hz : ∀ s ∈ g2ShortCent K, ∀ x : K, Commute (pinnedX .G2 K g2v x) s :=
     fun s hs x => (g2_commute_v_of_mem hs x).symm
   rw [commutator_le]
@@ -203,17 +196,17 @@ theorem mem_rootSubgroup_v_of_centralizes
     x ∈ rootSubgroup .G2 K g2v := by
   obtain ⟨-, -, -, -, hset, hLN, hQL, -⟩ := even_G2_highest_long_root_centralizer K
   have hXa : pinnedX .G2 K g2a 1 ∈ g2BCGroup K ⊔ g2RankOne K g2ia := by
-    refine mem_sup_right ?_
+    refine Subgroup.mem_sup_right ?_
     rw [g2RankOne_a_eq]
     exact subset_closure (Or.inl ⟨1, rfl⟩)
   have hXna : pinnedX .G2 K g2na 1 ∈ g2BCGroup K ⊔ g2RankOne K g2ia := by
-    refine mem_sup_right ?_
+    refine Subgroup.mem_sup_right ?_
     rw [g2RankOne_a_eq]
     exact subset_closure (Or.inr ⟨1, rfl⟩)
   have hXb : pinnedX .G2 K g2b 1 ∈ g2BCGroup K ⊔ g2RankOne K g2ia :=
-    mem_sup_left ⟨1, 0, by rw [pinnedX_b_eq_g2N]⟩
+    Subgroup.mem_sup_left ⟨1, 0, by rw [pinnedX_b_eq_g2N]⟩
   have hXc : pinnedX .G2 K g2c 1 ∈ g2BCGroup K ⊔ g2RankOne K g2ia :=
-    mem_sup_left ⟨0, 1, by rw [pinnedX_c_eq_g2N]⟩
+    Subgroup.mem_sup_left ⟨0, 1, by rw [pinnedX_c_eq_g2N]⟩
   have hxL : x ∈ ((adjointGroup .G2 K ⊓ Subgroup.centralizer {pinnedX .G2 K g2c 1} :
       Subgroup (ModGL .G2 K)) : Set (ModGL .G2 K)) :=
     mem_inf.2 ⟨hxC, mem_centralizer_singleton_iff.2 (hx _ hXc)⟩

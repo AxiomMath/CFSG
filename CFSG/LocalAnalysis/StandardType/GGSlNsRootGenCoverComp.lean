@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenTwist
 public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenComp
 public import CFSG.LocalAnalysis.StandardType.GGSuSplitRootGenDefs
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -22,7 +23,7 @@ theorem isComponentOf_pairBlock_centralizer (hp2 : p ≠ 2) (hgd : g ∣ cycloto
   classical
   have hp : p.Prime := Fact.out
   have : Fact (1 < p) := ⟨hp.one_lt⟩
-  have : Finite (AdjoinRoot g) := finite_adjoinRoot
+  have : Finite (AdjoinRoot g) := AGLEmbedding.ToralCensus.finite_adjoinRoot
   have hpK' : (p : K) ≠ 0 := OrdPNS.natCast_ne_zero_of_charTwo hp hp2
   have hprim : IsPrimitiveRoot (AdjoinRoot.root g) p := root_isPrimitiveRoot hp hpK' hgd
   have hal : Aligned hprim.pow_eq_one (pairVec (p := p) i j) := aligned_pairVec i j

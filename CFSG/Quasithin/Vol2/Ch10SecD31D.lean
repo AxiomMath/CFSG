@@ -197,7 +197,7 @@ theorem eq_one_of_normalizes [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       rw [hk, hrk]
       norm_num
     · have hfix2 := L3.fixS_card_le_two γ hγ1 hinv
-      have h1 := B1More.card_map_mul_card_inf_ker S (bhom D)
+      have h1 := S143.card_map_mul_card_inf_ker_of_hom S (bhom D)
       have hmap : Nat.card ↥(S.map (bhom D)) ≤ 2 := by
         have hmem : ∀ m ∈ S.map (bhom D), Multiplicative.toAdd m ∈ L3.fixS γ := by
           rintro _ ⟨s, hs, rfl⟩

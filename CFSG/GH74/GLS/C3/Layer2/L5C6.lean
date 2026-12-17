@@ -9,25 +9,6 @@ namespace CFSG.GH74.GLS.C3.Layer2.L5
 open CFSG.Open
 open scoped commutatorElement
 
-theorem quasisimple_of_simple_nonabelian {L : Type*} [Group L] [IsSimpleGroup L]
-    (hL : ∃ a b : L, a * b ≠ b * a) : CFSG.Open.IsQuasisimple L := by
-  have hZ : Subgroup.center L = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hL
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hL
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-
 theorem goldschmidtLayer_top_of_simple_nonabelian {Q : Type*} [Group Q] [IsSimpleGroup Q]
     (hQ : ∃ a b : Q, a * b ≠ b * a) : goldschmidtLayer Q = ⊤ := by
   have hsimple : IsSimpleGroup ↥(⊤ : Subgroup Q) := Subgroup.topEquiv.isSimpleGroup
@@ -35,7 +16,7 @@ theorem goldschmidtLayer_top_of_simple_nonabelian {Q : Type*} [Group Q] [IsSimpl
     obtain ⟨a, b, hab⟩ := hQ
     exact ⟨⟨a, trivial⟩, ⟨b, trivial⟩, fun h => hab (congrArg Subtype.val h)⟩
   exact eq_top_iff.2
-    (le_sSup ⟨le_rfl, IsSubnormal.refl _, quasisimple_of_simple_nonabelian hnab⟩)
+    (le_sSup ⟨le_rfl, IsSubnormal.refl _, HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab⟩)
 
 theorem goldschmidtOddCore_bot_of_simple_even {Q : Type*} [Group Q] [IsSimpleGroup Q]
     (h2 : 2 ∣ Nat.card Q) : goldschmidtOddCore Q = ⊥ := by

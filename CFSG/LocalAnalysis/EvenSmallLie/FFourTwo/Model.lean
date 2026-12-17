@@ -7,6 +7,7 @@ public import CFSG.Blueprint.ChevalleyRootsInputs
 public import CFSG.LocalAnalysis.ComponentInitial.F4FieldTwoCoverRoots
 import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.TwoToOne
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -333,7 +334,7 @@ omit C in
 theorem card_UX
     (hK : Nat.card K = 2) : Nat.card (UX K) = 2 ^ 24 := by
   obtain ⟨-, -, -, -, -, -, hn, -⟩ := f4_field_two_root_pair_relations hK
-  rw [card_subgroupOf_of_le (posUnipotent_le_adjointGroup (K := K)), card_posUnipotent, hK, hn]
+  rw [natCard_subgroupOf_eq_natCard_of_le (posUnipotent_le_adjointGroup (K := K)), card_posUnipotent, hK, hn]
 
 theorem card_Uhat
     [Finite M] : Nat.card C.Uhat = 2 ^ 25 := by

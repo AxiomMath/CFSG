@@ -17,6 +17,8 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitCoordA
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitCoordStdA
 import CFSG.LocalAnalysis.StandardType.GGQTwoDSlConj
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -236,7 +238,7 @@ theorem ggQTwoDNbrSix_signedFrame_of_cent
         MulAut ↥(NsQuot.img (Subgroup.normalizer (X : Set G)) f Bs)) =
         MulAut.congr τ ((φ₀ σ : ↥(ggAutomizer X Bs)) : MulAut ↥Bs) := by
       rw [hφ₀, MulEquiv.apply_symm_apply]
-    rw [hεσ, congr_apply_tau, hβQ, hβQ]
+    rw [hεσ, CFSG.mulAut_congr_apply_apply, hβQ, hβQ]
     exact hPz σ s
   have hmodel : QTwoOrdModel (NsQuot.img (Subgroup.normalizer (X : Set G)) f Bs) ψ.range ψ :=
     ⟨rfl, hhyp.ker, fun b => by
@@ -259,7 +261,7 @@ theorem ggQTwoDNbrSix_signedFrame_of_cent
         MulAut.congr τ ((φ₀ σ : ↥(ggAutomizer X Bs)) : MulAut ↥Bs) := by
       rw [hφ₀, MulEquiv.apply_symm_apply]
     have h := hε σ (τ s)
-    rw [hεσ, congr_apply_tau] at h
+    rw [hεσ, CFSG.mulAut_congr_apply_apply] at h
     exact h
   refine ⟨rfl, ⟨⟨K, hK4, Q, f, ψ, φ₀, P, πP, t, ω, hperfX, hcentBs', hD, hrange, hhyp, hdiag,
     hφ₀inj, hrefl₀, hperm₀, ht, hP, hPz, hω, fun s hs => ?_⟩⟩⟩

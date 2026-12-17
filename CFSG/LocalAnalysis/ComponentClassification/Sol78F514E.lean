@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Pgl
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -23,16 +26,6 @@ theorem isElemAbelian_zpowers_two {z : G} (hz : orderOf z = 2) :
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hz, pow_orderOf_eq_one,
       one_zpow]
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers_two {z w : G} (hz : z * z = 1) (hw : w ∈ zpowers z) :
-    w = 1 ∨ w = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, hz, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hz, one_zpow, one_mul, zpow_one]
-
 namespace Hyp
 
 variable {L₀ L Q S T : Subgroup G} {z t s : G} {𝕊 : Type} [Group 𝕊] [Finite 𝕊]
@@ -54,15 +47,15 @@ theorem false_of_three_Q {v w : G} (hvQ : v ∈ Q) (hv2 : v * v = 1)
     refine succ_le_open_pRank_of_commute Nat.prime_two hzE hzcard (b := w) ?_
       (by rw [sq]; exact hw2) ?_ ?_ ?_
     · intro e he
-      rcases eq_one_or_eq_of_mem_zpowers_two H.mul_self_z he with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self H.mul_self_z he with rfl | rfl
       · exact Commute.one_left w
       · exact hwz'.symm
     · intro hw
-      rcases eq_one_or_eq_of_mem_zpowers_two H.mul_self_z hw with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self H.mul_self_z hw with h | h
       · exact hw1 h
       · exact hwz h
     · intro e he
-      rcases eq_one_or_eq_of_mem_zpowers_two H.mul_self_z he with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self H.mul_self_z he with rfl | rfl
       · exact one_mem _
       · exact mem_inf.mpr ⟨H.z_mem_Rs, mem_centralizer_singleton_iff.mpr hvz.symm⟩
     · exact mem_inf.mpr ⟨hwRs, mem_centralizer_singleton_iff.mpr hvw.symm⟩
@@ -84,7 +77,7 @@ theorem false_of_commutator_le_t {y' : G}
     have h1 : y' * r * y'⁻¹ = r := by
       calc y' * r * y'⁻¹ = y' * r * y'⁻¹ * r⁻¹ * r := by group
         _ = r := by rw [hr, one_mul]
-    exact commute_of_conj_eq h1
+    exact ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq h1
   have hρne : ρ ≠ 1 ∧ ρ ≠ t := by
     refine ⟨fun e => hD.ρ_sq_ne_one (by rw [e, one_mul]), fun e => hD.ρ_sq_ne_one ?_⟩
     rw [e]; exact H.mul_self_t
@@ -110,7 +103,7 @@ theorem false_of_commutator_le_t {y' : G}
       _ = b * ρ := by
           rw [htc b hbR, show b * t * (t * ρ) = b * (t * t) * ρ by group, H.mul_self_t,
             mul_one]
-  rcases hfix _ (mul_mem hbR hρR) (commute_of_conj_eq h3) with e | e
+  rcases hfix _ (mul_mem hbR hρR) (ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq h3) with e | e
   · exact refl_ne_zpow hD 1 0 (by rw [zpow_one, zpow_zero]; exact e)
   · exact refl_ne_zpow hD 1 (DihData.zc j) (by rw [zpow_one, hc]; exact e)
 
@@ -121,14 +114,14 @@ theorem exists_refl_commute {y' r₀ : G} (hr₀ : r₀ ∈ S ⊓ L) (hr₀2 : r
   by_cases hr₀c : r₀ = 1 ∨ r₀ = t
   ·
     have hbc : b * y' = y' * b := by
-      apply commute_of_conj_eq
+      apply ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq
       rw [hact b hD.s_mem]
       rcases hr₀c with rfl | rfl
       · group
       · rw [(H.sec5.tZ b (mem_inf.mp hD.s_mem).1).symm]; group
     exact ⟨b, hD.s_mem, hD.s_sq, hD.s_ne_one, by rw [← hc]; exact hD.s_ne_z0, hbc⟩
   · push Not at hr₀c
-    refine ⟨r₀, hr₀, hr₀2, hr₀c.1, hr₀c.2, commute_of_conj_eq ?_⟩
+    refine ⟨r₀, hr₀, hr₀2, hr₀c.1, hr₀c.2, ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq ?_⟩
     rw [hact r₀ hr₀]; group
 
 variable {y : G} (hyS : y ∈ S) (hy2 : y * y = 1)
@@ -163,7 +156,7 @@ theorem mem_E_inf_Q {v : G} (hvE : v ∈ E) (hvQ : v ∈ Q) : v = 1 ∨ v = z :=
     exact H.mem_E_inf_Rs hyS hy2 hfixs hTE hE2 h1 h2
   set v' := s * v * s⁻¹ with hv'
   have hv'S : v' ∈ S := by
-    have := conj_mem_of_mem_normalizer (inv_mem H.s_mem_normalizer) (H.sec5.QS hvQ)
+    have := conj_inv_mem_of_mem_normalizer (inv_mem H.s_mem_normalizer) (H.sec5.QS hvQ)
     rwa [inv_inv] at this
   have hv'2 : v' * v' = 1 := by
     rw [hv', show s * v * s⁻¹ * (s * v * s⁻¹) = s * (v * v) * s⁻¹ by group, hv2]; group
@@ -325,15 +318,15 @@ theorem exists_field_centralizing (htE : t ∈ E) (hE8 : Nat.card E = 8) :
     rw [hr₀', show s⁻¹ * r₁ * s * (s⁻¹ * r₁ * s) = s⁻¹ * (r₁ * r₁) * s by group, hr₁2]; group
   have hact₀' : ∀ w ∈ conjugate (S ⊓ L) s, f * w * f⁻¹ = r₀' * w * r₀'⁻¹ := by
     intro w hw
-    have h1 := hact₁ (s * w * s⁻¹) (mem_conjugate_iff.mp hw)
+    have h1 := hact₁ (s * w * s⁻¹) (SolAltLit.mem_conjugate_iff_conj.mp hw)
     calc f * w * f⁻¹ = s⁻¹ * (f₁ * (s * w * s⁻¹) * f₁⁻¹) * s := by rw [hf₁]; group
       _ = s⁻¹ * (r₁ * (s * w * s⁻¹) * r₁⁻¹) * s := by rw [h1]
       _ = r₀' * w * r₀'⁻¹ := by rw [hr₀']; group
   have hfS : f ∈ S := hES hfE
   have hr₀S : r₀ ∈ S := (mem_inf.mp hr₀).1
   have hr₀'S : r₀' ∈ S := H.Rs_le_S hr₀'Rs
-  have hr₀f : r₀ * f = f * r₀ := commute_of_conj_eq (by rw [hact₀ r₀ hr₀]; group)
-  have hr₀'f : r₀' * f = f * r₀' := commute_of_conj_eq (by rw [hact₀' r₀' hr₀'Rs]; group)
+  have hr₀f : r₀ * f = f * r₀ := ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq (by rw [hact₀ r₀ hr₀]; group)
+  have hr₀'f : r₀' * f = f * r₀' := ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq (by rw [hact₀' r₀' hr₀'Rs]; group)
   have hr₀r₀' : r₀ * r₀' = r₀' * r₀ := H.commute_R_Rs hr₀ hr₀'Rs
   refine ⟨f * r₀ * r₀', mul_mem (mul_mem hfS hr₀S) hr₀'S, ?_, ?_, ?_, ?_⟩
   · calc f * r₀ * r₀' * (f * r₀ * r₀') = f * (r₀ * (r₀' * f)) * r₀ * r₀' := by group
@@ -360,7 +353,7 @@ theorem exists_field_centralizing (htE : t ∈ E) (hE8 : Nat.card E = 8) :
   · intro r hr
     have hrr₀ : r₀ * r * r₀⁻¹ ∈ S ⊓ L := H.sec5.conj_mem_R hr₀S hr
     have hr₀'r : r₀' * r = r * r₀' := (H.commute_R_Rs hr hr₀'Rs).symm
-    refine (commute_of_conj_eq ?_).symm
+    refine (ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq ?_).symm
     calc f * r₀ * r₀' * r * (f * r₀ * r₀')⁻¹ = f * (r₀ * (r₀' * r * r₀'⁻¹) * r₀⁻¹) * f⁻¹ := by
           group
       _ = f * (r₀ * r * r₀⁻¹) * f⁻¹ := by rw [hr₀'r]; group
@@ -371,7 +364,7 @@ theorem exists_field_centralizing (htE : t ∈ E) (hE8 : Nat.card E = 8) :
     have hww : r₀' * w * r₀'⁻¹ ∈ conjugate (S ⊓ L) s :=
       (H.mem_Rs_iff_conj hr₀'S w).mp hw
     have hr₀w : r₀ * (r₀' * w * r₀'⁻¹) = (r₀' * w * r₀'⁻¹) * r₀ := H.commute_R_Rs hr₀ hww
-    refine (commute_of_conj_eq ?_).symm
+    refine (ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq ?_).symm
     calc f * r₀ * r₀' * w * (f * r₀ * r₀')⁻¹ =
         f * (r₀ * (r₀' * w * r₀'⁻¹) * r₀⁻¹) * f⁻¹ := by group
       _ = f * (r₀' * w * r₀'⁻¹) * f⁻¹ := by rw [hr₀w]; group

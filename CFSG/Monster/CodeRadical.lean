@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Monster.Code.Weights
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Monster.Code
 
 open Finset
-
-private theorem zmod2_cases' (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  fin_cases c
-  · exact .inl rfl
-  · exact .inr rfl
 
 private theorem hammingNorm_eq_card (x : Fin 24 → ZMod 2) :
     hammingNorm x = #(univ.filter fun i => x i ≠ 0) := rfl
@@ -32,7 +28,7 @@ private theorem hammingNorm_add_of_subset {d e : Fin 24 → ZMod 2}
   simp only [mem_filter, mem_univ, true_and, mem_sdiff, Pi.add_apply]
   have hi : e i ≠ 0 → d i ≠ 0 := fun h' => (mem_filter.1 (h (mem_filter.2 ⟨mem_univ i, h'⟩))).2
   revert hi
-  rcases zmod2_cases' (d i) with hd | hd <;> rcases zmod2_cases' (e i) with he | he <;>
+  rcases CFSG.zmod2_cases (d i) with hd | hd <;> rcases CFSG.zmod2_cases (e i) with he | he <;>
     rw [hd, he] <;> decide
 
 private theorem eq_of_subset_of_hammingNorm_eq {d e : Fin 24 → ZMod 2}
@@ -43,7 +39,7 @@ private theorem eq_of_subset_of_hammingNorm_eq {d e : Fin 24 → ZMod 2}
   have := congrArg (i ∈ ·) heq
   simp only [mem_filter, mem_univ, true_and, eq_iff_iff] at this
   revert this
-  rcases zmod2_cases' (d i) with hd | hd <;> rcases zmod2_cases' (e i) with he | he <;>
+  rcases CFSG.zmod2_cases (d i) with hd | hd <;> rcases CFSG.zmod2_cases (e i) with he | he <;>
     rw [hd, he] <;> decide
 
 private theorem hammingNorm_add_Ω (d : Fin 24 → ZMod 2) :
@@ -51,7 +47,7 @@ private theorem hammingNorm_add_Ω (d : Fin 24 → ZMod 2) :
   have hpt : ∀ i, (d + Ω) i ≠ 0 ↔ ¬ d i ≠ 0 := by
     intro i
     simp only [Pi.add_apply, Ω]
-    rcases zmod2_cases' (d i) with hd | hd <;> rw [hd] <;> decide
+    rcases CFSG.zmod2_cases (d i) with hd | hd <;> rw [hd] <;> decide
   have h : (univ.filter fun i => (d + Ω) i ≠ 0) = univ \ univ.filter fun i => d i ≠ 0 := by
     ext i
     rw [mem_filter, mem_sdiff, mem_filter, hpt i]
@@ -66,7 +62,7 @@ private theorem const_on_supp {d : Fin 24 → ZMod 2} (hd : d ∈ C)
   have hsub := filter_mul_subset a d
   have hle : hammingNorm (a * d) ≤ hammingNorm d := card_le_card hsub
   have hmem := wt_mem had
-  have hd1 : ∀ k, d k ≠ 0 → d k = 1 := fun k hk => (zmod2_cases' (d k)).resolve_left hk
+  have hd1 : ∀ k, d k ≠ 0 → d k = 1 := fun k hk => (CFSG.zmod2_cases (d k)).resolve_left hk
   have hcases : a * d = 0 ∨ a * d = d := by
     simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
     rcases hmem with h0 | h8 | h12 | h16 | h24
@@ -132,7 +128,7 @@ theorem mul_mem_C_iff {d : Fin 24 → ZMod 2} (hd : d ∈ C) :
         funext i
         have := congrFun h0 i
         simp only [Pi.add_apply, Pi.zero_apply, Ω] at this ⊢
-        rcases zmod2_cases' (d i) with hdi | hdi
+        rcases CFSG.zmod2_cases (d i) with hdi | hdi
         · rw [hdi] at this; exact absurd this (by decide)
         · exact hdi
     obtain ⟨i, hi, j, hj, hij⟩ : ∃ i, d' i ≠ 0 ∧ ∃ j, d' j ≠ 0 ∧ i ≠ j := by
@@ -146,7 +142,7 @@ theorem mul_mem_C_iff {d : Fin 24 → ZMod 2} (hd : d ∈ C) :
       intro a ha
       rw [dotProduct_comm, he, dotProduct_add, dotProduct_single, dotProduct_single, mul_one,
         mul_one, const_on_supp hd' hP' hw' ha hi hj]
-      rcases zmod2_cases' (a j) with h | h <;> rw [h] <;> decide
+      rcases CFSG.zmod2_cases (a j) with h | h <;> rw [h] <;> decide
     have hwe : hammingNorm e = 2 := by
       have : (univ.filter fun k => e k ≠ 0) = {i, j} := by
         ext k

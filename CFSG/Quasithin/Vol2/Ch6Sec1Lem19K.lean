@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19E
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -97,7 +98,7 @@ theorem inf_K2_le_pCoreOf_of (h432 : Stmt4_3_2) {z : G} (hz : Z619 T L V H y z) 
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (Subgroup.map_subtype_le R) ?_ (hR2.map _)
       intro g hg
-      refine mem_normalizer_of_forall_conj_mem_of_le fun u hu => ?_
+      refine od_mem_normalizer_of_conj_subset fun u hu => ?_
       obtain ⟨r, hr, rfl⟩ := hu
       exact ⟨⟨g, hg⟩ * r * ⟨g, hg⟩⁻¹, hRn.conj_mem r hr ⟨g, hg⟩, rfl⟩
     have hxR : x ∈ R := by

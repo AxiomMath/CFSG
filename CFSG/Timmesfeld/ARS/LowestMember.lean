@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import CFSG.Timmesfeld.RankOne
 public import Certificates.Certificate43
 public import Mathlib
 
@@ -18,10 +17,6 @@ namespace CFSG.Timmesfeld.ARS
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-private theorem conjSub_conjSub_inv_self (H : Subgroup G) (g : G) :
-    conjSub (conjSub H g) g⁻¹ = H := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
 
 section Abstract
 
@@ -38,7 +33,7 @@ theorem exists_mem_conjSub_eq_of_descent (hQ : ∀ j, Q j ≤ U)
     · exact ⟨x k, hkT, rfl⟩
     · have hEP : Commuting E (P j) := by
         have h1 := (hEk.mono le_rfl hPU).conjSub (x k)⁻¹
-        rwa [conjSub_conjSub_inv_self, conjSub_conjSub_inv_self] at h1
+        rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h1
       have hEm : conjSub E m = E := conjSub_of_forall_commute fun e he =>
         ((hEP.sup_right (hE.mono le_rfl (hQ j))) e he m hm).symm
       have hk' : conjSub E (x k) = conjSub E (x k') := by
@@ -76,11 +71,11 @@ theorem exists_mem_conjSub_eq_of_bruhat (hTU : T ≤ Subgroup.normalizer (U : Se
   have hFU : Commuting (conjSub (conjSub E (x k)) u₄) U := by
     have hU : conjSub U t₄⁻¹ = U := (RankOne.map_conj_eq_self_iff).2 (hTU (inv_mem ht₄))
     have h1 := (hconj ▸ hEv).conjSub t₄⁻¹
-    rwa [conjSub_conjSub_inv_self, hU] at h1
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', hU] at h1
   have hFeq : conjSub (conjSub E (x k)) u₄ = conjSub E (x k) := by
     have h2 : conjSub (conjSub (conjSub E (x k)) u₄) u₄⁻¹ = conjSub (conjSub E (x k)) u₄ :=
       conjSub_of_forall_commute fun y hy => (hFU y hy u₄⁻¹ (inv_mem hu₄)).symm
-    rw [conjSub_conjSub_inv_self] at h2
+    rw [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h2
     exact h2.symm
   obtain ⟨t, ht, hte⟩ := exists_mem_conjSub_eq_of_descent hQ hD hE k (hFeq ▸ hFU)
   refine ⟨t₄ * t, mul_mem ht₄ ht, ?_⟩

@@ -49,9 +49,6 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Kernel.J4Count.Prim
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
@@ -64,32 +61,6 @@ namespace CFSG.Quasithin.ModH.M24a
 
 open CFSG.Blueprint CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1.SporLat
 open CFSG.QuasithinUnique.Ch1.SporLat.M24 (m24_overgroups m24Mems)
-
-theorem exists_hall_two_p {K : Type} [Group K] [Finite K] (hK : Group.IsSolvable K) (U : Subgroup K)
-    (hU : IsPGroup 2 ↥U) (p : ℕ) (hp : p.Prime) :
-    ∃ H : Subgroup K, U ≤ H ∧ (∀ q : ℕ, q.Prime → q ∣ Nat.card ↥H → q = 2 ∨ q = p) ∧
-      ¬ 2 ∣ H.index ∧ ¬ p ∣ H.index := by
-  classical
-  let π : Set Nat.Primes := {⟨2, Nat.prime_two⟩, ⟨p, hp⟩}
-  have hU' : CFSG.IsPiSubgroup π U := by
-    intro q hq
-    obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hU
-    have h2 : q.val ∣ 2 ^ n := hn ▸ hq
-    have : q.val = 2 :=
-      (Nat.prime_dvd_prime_iff_eq q.prop Nat.prime_two).1 (q.prop.dvd_of_dvd_pow h2)
-    left
-    exact Subtype.ext this
-  obtain ⟨H, hH, hUH⟩ := CFSG.SolvableHall.solvable_hall_containment hK π U hU'
-  refine ⟨H, hUH, fun q hq hqd => ?_, ?_, ?_⟩
-  · rcases hH.p_in_pi_of_p_dvd_card ⟨q, hq⟩ hqd with h | h
-    · left
-      exact congrArg Subtype.val h
-    · right
-      exact congrArg Subtype.val h
-  · intro h2
-    exact hH.p_in_pi_of_p_dvd_index ⟨2, Nat.prime_two⟩ h2 (Or.inl rfl)
-  · intro hpd
-    exact hH.p_in_pi_of_p_dvd_index ⟨p, hp⟩ hpd (Or.inr rfl)
 
 theorem hall_5120_of_322560 {h k : ℕ} (hr : h * k = 322560)
     (hh : ∀ q : ℕ, q.Prime → q ∣ h → q = 2 ∨ q = 5) (hk2 : ¬ 2 ∣ k) (hk5 : ¬ 5 ∣ k) :
@@ -167,7 +138,7 @@ theorem hall_overgroup_card (hns : ¬ Group.IsSolvable G24) {Sb Zb : Subgroup G2
   have : Finite G24 := (CFSG.Sporadic.Mathieu.fam_m24_simplicity).1
   have hU : IsPGroup 2 ↥(Sb.subgroupOf Zb) :=
     hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSZ).symm
-  obtain ⟨H, hUH, hHq, hk2, hkp⟩ := exists_hall_two_p hZs (Sb.subgroupOf Zb) hU p hp
+  obtain ⟨H, hUH, hHq, hk2, hkp⟩ := M23Excl.exists_hall_two_p' hZs (Sb.subgroupOf Zb) hU p hp
   have hHZ : H.map Zb.subtype ≤ Zb := Subgroup.map_subtype_le H
   have hSH : Sb ≤ H.map Zb.subtype := by
     rw [← Subgroup.map_subgroupOf_eq_of_le hSZ]

@@ -101,11 +101,11 @@ private theorem card_center_dvd_two_of_psl2_odd {L : Type} [Group L] [Finite L]
     Nat.card (Subgroup.center L) ∣ 2 := by
   have hdvd : Nat.card (Subgroup.center L) ∣
       Nat.card (CFSG.Open.griessHopfMultiplier (L ⧸ Subgroup.center L)) :=
-    CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess
+    AGLEmbedding.KlingenSpFour.card_center_dvd_griess
       (S := L ⧸ Subgroup.center L) hL.1 (MulEquiv.refl _)
   have hGA := CFSG.ComponentClassification.TBLit.griessMultipliersOdd_holds
   have hcard := CFSG.ComponentClassification.HarrisLit.card_griessHopfMultiplier_eq_odd hGA
-    (CFSG.ComponentClassification.HarrisLit.models_lieModel_of_lieModel_of_ne_zero
+    (Models.LieModel.of_blueprint_of_ne_zero
       (by norm_num : (2 : ℕ) ≠ 0) hm) hp2 (Or.inl rfl)
   have hgcd : Nat.gcd 2 (p ^ e - 1) = 2 := by
     have hoddq : Odd (p ^ e) := (hp.odd_of_ne_two hp2).pow
@@ -144,7 +144,7 @@ theorem w4Lem10_5_psl2 (h74 : W4Lem7_4) {W : Type} [CommGroup W] [Finite W]
           LieModel (↥L ⧸ Subgroup.center ↥L) .PSL 2 3 2) := by
   set q := p ^ e with hq
   have hqne3 : p ^ e ≠ 3 := by
-    have hAdm := (CFSG.GH74.Generic.stated_of_lieModel_PSL hmodel).1
+    have hAdm := (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hmodel).1
     simp only [CFSG.Open.StatedLieAdmissible] at hAdm
     obtain ⟨-, -, -, -, hne3⟩ := hAdm
     intro h
@@ -185,7 +185,7 @@ theorem w4Lem10_5_psl2 (h74 : W4Lem7_4) {W : Type} [CommGroup W] [Finite W]
     have hZ : Subgroup.center ↥L = ⊥ :=
       center_eq_bot_of_dvd_two_of_o2Trivial hO2
         (card_center_dvd_two_of_psl2_odd hLq hp hp2 (by omega) hmodel)
-    have hmodelL : LieModel ↥L .PSL 2 p e := CFSG.Timmesfeld.lieModel_of_center_eq_bot hZ hmodel
+    have hmodelL : LieModel ↥L .PSL 2 p e := ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZ hmodel
     have h74r := h74 W hW Y L p e q hLY hLn hF hp hp2 he hq hq9 hmodelL
     by_cases he1 : e = 1
     · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Or.inr ?_,
@@ -217,7 +217,7 @@ theorem w4Lem10_5_of_residual (h74 : W4Lem7_4) (h : W4Lem10_5Residual) : W4Lem10
   · subst hq3
     have hZ : Subgroup.center ↥L = ⊥ :=
       CFSG.GH74.GLS.Stage2.Signalizer.Odd87.center_eq_bot_psl2_even hLq (Or.inl rfl) hmodel
-    have hmodelL : LieModel ↥L .PSL 2 2 3 := CFSG.Timmesfeld.lieModel_of_center_eq_bot hZ hmodel
+    have hmodelL : LieModel ↥L .PSL 2 2 3 := ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZ hmodel
     exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inr (Or.inr (Or.inl hmodelL))))))
 
 end TenFive

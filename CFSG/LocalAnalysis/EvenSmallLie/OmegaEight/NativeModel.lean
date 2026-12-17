@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModelBase
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.OmegaEight.Bridge3009
 
 public noncomputable section
 
@@ -28,7 +30,7 @@ theorem omegaChain_ok :
     rawChainOK 360 (omegaS.extract 0 8) omegaS (omegaBase.map Fin.val).toArray
         (wordsOf 8 omegaWords) 4 = true ∧
       rawOrbitSizes 360 omegaS (omegaBase.map Fin.val).toArray = [120, 63, 30, 12, 8, 4, 2] := by
-  have h := omegaChain_check
+  have h := CertificateChecks.KernelO8.omegaChain_k
   simp only [omegaChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -36,7 +38,7 @@ theorem autChain_ok :
     rawChainOK 360 (autS.extract 0 10) autS (autBase.map Fin.val).toArray
         (wordsOf 10 autWords) 4 = true ∧
       rawOrbitSizes 360 autS (autBase.map Fin.val).toArray = [360, 63, 30, 12, 8, 4, 4] := by
-  have h := autChain_check
+  have h := CertificateChecks.KernelO8.autChain_k
   simp only [autChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -45,7 +47,7 @@ theorem omega1Chain_ok :
         (wordsOf 8 omegaWords) 4 = true ∧
       rawOrbitSizes 120 omega1S (omega1Base.map Fin.val).toArray =
         [120, 63, 30, 12, 8, 4, 2] := by
-  have h := omega1Chain_check
+  have h := CertificateChecks.KernelO8.omega1Chain_k
   simp only [omega1ChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -53,7 +55,7 @@ theorem sylowChain_ok :
     rawChainOK 360 (sylowS.extract 0 5) sylowS (sylowBase.map Fin.val).toArray
         (wordsOf 5 sylowWords) 4 = true ∧
       rawOrbitSizes 360 sylowS (sylowBase.map Fin.val).toArray = [64, 2, 8, 4, 2] := by
-  have h := sylowChain_check
+  have h := CertificateChecks.KernelO8.sylowChain_k
   simp only [sylowChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -83,14 +85,14 @@ theorem rep_gen_inv
     {i : ℕ} (hi : i < 10) : Rep 360 (invCand 360 genArrs[i]!) (gen i)⁻¹ := by
   have h := (chain_strong_spec (hn := by norm_num) (hk := by rw [autS_size]; norm_num)
     (hb := by decide) autChain_ok.1 i (by rw [autS_size]; omega)).2.1
-  rwa [getElem!_rawInvs' (by rw [autS_size]; omega), autS_getElem! hi] at h
+  rwa [KS.Raw.Orb.rawInvs_get (by rw [autS_size]; omega), autS_getElem! hi] at h
 
 theorem structure_ok : (∀ i < 8,
     (eqA 360 (conjArr genArrs[8]! genArrs[i]!) genArrs[rhoPerm.getD i 0]! = true ∧
       eqA 360 (conjArr genArrs[9]! genArrs[i]!) genArrs[tauPerm.getD i 0]! = true ∧
       ∀ p < 360, (p < 120 ↔ (genArrs[i]!)[p]! < 120))) ∧
     ∀ p < 360, (genArrs[8]!)[p]! = (p + 120) % 360 := by
-  have h := structure_check
+  have h := CertificateChecks.KernelO8.structure_k
   simp only [structureCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     decide_eq_decide] at h
   exact ⟨fun i hi => ⟨(h.1 i hi).1.1, (h.1 i hi).1.2, (h.1 i hi).2⟩, h.2⟩
@@ -128,7 +130,7 @@ theorem autT_le_normalizer
   rintro _ ⟨i, hi, rfl⟩
   by_cases h8 : i < 8
   · exact Subgroup.le_normalizer (gen_mem_omegaT h8)
-  · refine mem_normalizer_of_conj_mem fun g hg => conj_mem_omegaT_of_gen ?_ hg
+  · refine mem_normalizer_of_forall fun g hg => conj_mem_omegaT_of_gen ?_ hg
     by_cases h9 : i = 8
     · exact Or.inl (by rw [h9])
     · exact Or.inr (by rw [show i = 9 by omega])
@@ -165,7 +167,7 @@ theorem sgen_spec {j : ℕ} (hj : j < 17) :
 theorem stab_ok
     : (∀ j ∈ stabIdx, j < omegaS.size ∧ (omegaS[j]!)[0]! = 0) ∧
     ∀ p < 359, ∃ j ∈ stabIdx, (omegaS[j]!)[p + 1]! ≠ p + 1 := by
-  have h := stab_check
+  have h := CertificateChecks.KernelO8.stab_k
   simp only [stabCheck, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq,
     beq_iff_eq, bne_iff_ne, List.mem_range] at h
   exact h
@@ -212,7 +214,7 @@ theorem tree_ok : treeLit.2.2[0]! = 0 ∧ ∀ i < 119,
     treeLit.1[i + 1]! < 120 ∧ treeLit.2.1[i + 1]! < 8 ∧
       treeLit.2.2[treeLit.1[i + 1]!]! < treeLit.2.2[i + 1]! ∧
       (genArrs[treeLit.2.1[i + 1]!]!)[treeLit.1[i + 1]!]! = i + 1 := by
-  have h := tree_check
+  have h := CertificateChecks.KernelO8.tree_k
   simp only [treeLitCheck, treeOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     decide_eq_true_eq] at h
   exact ⟨h.1, fun i hi => ⟨(h.2 i hi).1.1.1, (h.2 i hi).1.1.2, (h.2 i hi).1.2, (h.2 i hi).2⟩⟩
@@ -353,3 +355,22 @@ theorem card_autT_eq : Nat.card autT = 6 * Nat.card omegaT := by
   rw [card_autT, card_omegaT]
 
 end CFSG.EvenSmallLie.OmegaEight
+
+end
+
+namespace CFSG.EvenSmallLie.OmegaEight.Cover
+open Subgroup
+
+public theorem _root_.CFSG.EvenSmallLie.OmegaEight.center_omegaT :
+    center omegaT = ⊥ := by
+  rw [eq_bot_iff]
+  intro g hg
+  have hc : (g : Equiv.Perm (Fin 360)) ∈
+      Subgroup.centralizer (omegaT : Set (Equiv.Perm (Fin 360))) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro h hh
+    exact congrArg Subtype.val (mem_center_iff.1 hg ⟨h, hh⟩)
+  rw [centralizer_omegaT, mem_bot] at hc
+  exact mem_bot.2 (Subtype.ext hc)
+
+end CFSG.EvenSmallLie.OmegaEight.Cover

@@ -6,7 +6,6 @@ meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKTitsInp
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.RootCommutator
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoKernel
@@ -34,7 +33,6 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
@@ -45,10 +43,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
 meta import CFSG.Assembly.OrderReductions.InvertedSubgroup
 meta import CFSG.Assembly.OrderReductions.OddInversion
-meta import CFSG.Foundations
 meta import CFSG.GroupTheory.PerfectResidualNodes
 meta import CFSG.LieType.Chevalley.RootCommutator
 meta import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoKernel
@@ -76,7 +72,6 @@ meta import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 meta import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 meta import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 meta import CFSG.Quasithin.Background.A1cModuleCoprime
-meta import CFSG.Quasithin.Background.A3Components
 meta import CFSG.Quasithin.Background.A3Structure312
 meta import CFSG.Quasithin.Background.OrderingMax
 meta import CFSG.Quasithin.Vol2.Ch1Local
@@ -87,7 +82,6 @@ meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposit
 meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 meta import CFSG.Walter.Defs
-meta import Certificates.Certificate8026Base
 
 public section
 
@@ -149,13 +143,13 @@ theorem facts : isInvA 1755 conjFArr conjFInvArr = true ∧
   refine ⟨?_, siftK_sound bindsS permS TitsS.hl w_eq (range_of_canonK cw) sw, ?_, ?_, ?_, ?_⟩
   · rw [fi_eq, f_eq]
     exact (invEqK_sound fI).2
-  · rw [w_eq, x_eq, cu cw cx, unpack_get (by norm_num)]
+  · rw [w_eq, x_eq, cu cw cx, SporSch.unpack_getT (by norm_num)]
     exact Nat.eq_of_beq_eq_true pwx
-  · rw [w_eq, x_eq, cu cx cw, unpack_get (by norm_num)]
+  · rw [w_eq, x_eq, cu cx cw, SporSch.unpack_getT (by norm_num)]
     exact Nat.eq_of_beq_eq_true pxw
-  · rw [w_eq, y_eq, cu cw cy, unpack_get (by norm_num)]
+  · rw [w_eq, y_eq, cu cw cy, SporSch.unpack_getT (by norm_num)]
     exact Nat.eq_of_beq_eq_true pwy
-  · rw [w_eq, y_eq, cu cy cw, unpack_get (by norm_num)]
+  · rw [w_eq, y_eq, cu cy cw, SporSch.unpack_getT (by norm_num)]
     exact Nat.eq_of_beq_eq_true pyw
 
 end CertificateChecks.KernelSporSch.TitsExam

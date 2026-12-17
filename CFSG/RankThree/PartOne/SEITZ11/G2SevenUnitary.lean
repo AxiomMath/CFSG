@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.Standard
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryVectorCount
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Shared.LieType.BorelTits.UnitaryForm
 
 public section
 
@@ -25,9 +26,6 @@ theorem unitaryData (hL : Nat.card L = (p ^ f) ^ 2) : UnitaryFieldData p f L := 
       omega
     · exact hf
   exact ⟨Fact.out, hf, by rw [hL, ← pow_mul, mul_comm]⟩
-
-theorem bar_eq (h : UnitaryFieldData p f L) (c : L) : h.bar c = unitaryInvolution L p f c := by
-  rw [UnitaryFieldData.bar_apply, unitaryInvolution_apply]
 
 theorem su3_card (hL : Nat.card L = (p ^ f) ^ 2) :
     Nat.card (SUid (unitaryInvolution L p f) 3) =

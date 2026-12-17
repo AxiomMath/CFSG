@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14Sz
 public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,14 +16,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem map_subtype_map_normalizerMonoidHom {X : Subgroup G} (a : normalizer (X : Set G))
-    (K : Subgroup X) :
-    (K.map (X.normalizerMonoidHom a).toMonoidHom).map X.subtype =
-      (K.map X.subtype).map (MulAut.conj (a : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem conj_eq_or_commutator_eq_bot {X : Subgroup G} {K : Subgroup X}
     (hK : CFSG.IsComponent K) (a a' : normalizer (X : Set G)) :
     (K.map X.subtype).map (MulAut.conj (a : G)).toMonoidHom =
@@ -30,30 +24,12 @@ theorem conj_eq_or_commutator_eq_bot {X : Subgroup G} {K : Subgroup X}
         (K.map X.subtype).map (MulAut.conj (a' : G)).toMonoidHom⁆ = ⊥ := by
   have hKa := CFSG.LocalCores.isComponent_map_mulEquiv (X.normalizerMonoidHom a) hK
   have hKa' := CFSG.LocalCores.isComponent_map_mulEquiv (X.normalizerMonoidHom a') hK
-  rw [← map_subtype_map_normalizerMonoidHom, ← map_subtype_map_normalizerMonoidHom]
+  rw [← tmOver_map_normalizerMonoidHom, ← tmOver_map_normalizerMonoidHom]
   rcases CFSG.LocalCores.distinct_components_commute hKa hKa' with h | h
   · left
     rw [h]
   · right
     rw [← Subgroup.map_commutator, h, Subgroup.map_bot]
-
-omit [Finite G] in
-theorem inv_mul_mem_normalizer_of_map_eq {H : Subgroup G} {a a' : G}
-    (h : H.map (MulAut.conj a).toMonoidHom = H.map (MulAut.conj a').toMonoidHom) :
-    a'⁻¹ * a ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  have h1 := congrArg (fun K : Subgroup G => K.map (MulAut.conj a'⁻¹).toMonoidHom) h
-  simp only [Subgroup.map_map] at h1
-  have e1 : ((MulAut.conj a'⁻¹).toMonoidHom.comp (MulAut.conj a).toMonoidHom) =
-      (MulAut.conj (a'⁻¹ * a)).toMonoidHom := by
-    ext x
-    simp [mul_assoc]
-  have e2 : ((MulAut.conj a'⁻¹).toMonoidHom.comp (MulAut.conj a').toMonoidHom) =
-      MonoidHom.id G := by
-    ext x
-    simp [mul_assoc]
-  rw [e1, e2, Subgroup.map_id] at h1
-  exact h1
 
 section Certified
 
@@ -121,7 +97,7 @@ theorem not_odd_card_inf_centralizer_of_isComponent {X A : Subgroup G}
     intro a a'
     rcases hdich a a' with h | h
     · have hn : (a' : G)⁻¹ * a ∈ B :=
-        ⟨A.mul_mem (A.inv_mem a'.2) a.2, inv_mul_mem_normalizer_of_map_eq h⟩
+        ⟨A.mul_mem (A.inv_mem a'.2) a.2, Quasithin.H13.L1233.mem_normalizer_inv_mul_of_map_eq h⟩
       have hga : g a = g a' := by
         have h1 := hsB _ hn
         simp only [hg]
@@ -186,7 +162,7 @@ theorem not_odd_card_inf_centralizer_of_isComponent {X A : Subgroup G}
     · exfalso
       apply ha.2
       rw [Subgroup.mem_subgroupOf]
-      have h1 := inv_mul_mem_normalizer_of_map_eq h
+      have h1 := Quasithin.H13.L1233.mem_normalizer_inv_mul_of_map_eq h
       simpa using h1
     · have hone : KG.map (MulAut.conj ((1 : A) : G)).toMonoidHom = KG := by
         ext x

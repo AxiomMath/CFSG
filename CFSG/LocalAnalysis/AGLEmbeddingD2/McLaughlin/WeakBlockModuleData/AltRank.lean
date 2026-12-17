@@ -2,19 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.AltModel
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.RankBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 
 open Equiv Equiv.Perm CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
-
-theorem isElemAbelian_mono {G : Type*} [Group G] {p : ℕ} {E E' : Subgroup G} (h : E' ≤ E)
-    (hE : IsElemAbelian p E) : IsElemAbelian p E' := by
-  refine ⟨isMulCommutative_iff.mpr fun a b => ?_, fun x hx => hE.2 x (h hx)⟩
-  have := isMulCommutative_iff.mp hE.1 ⟨a, h a.2⟩ ⟨b, h b.2⟩
-  have h2 : ((a : G) * b : G) = (b : G) * a := congrArg Subtype.val this
-  exact Subtype.ext h2
 
 section Bound
 
@@ -56,7 +50,7 @@ theorem card_le_three_pow_of_fixes (s : Finset α) :
   have hE'le : E' ≤ E := by
     rintro _ ⟨h, -, rfl⟩
     exact h.2
-  have hE'ab := isElemAbelian_mono hE'le hE
+  have hE'ab := LocalAnalysis.GorensteinLyons.isElemAbelian_of_le_elem hE'le hE
   have hE'fix : ∀ g ∈ E', ∀ y ∈ O, g y = y := by
     rintro _ ⟨k, hk, rfl⟩ y ⟨h, rfl⟩
     have hk' : (k : Perm α) x = x := MulAction.mem_stabilizer_iff.mp hk
@@ -149,15 +143,6 @@ theorem rowShift_injective (ι : Type*) : Function.Injective (rowShift ι) := by
   have := congrArg (fun σ : Perm (ι × ZMod 3) => (σ (i, 0)).2) h
   simpa [rowShift_apply] using this
 
-theorem rowShift_cube {ι : Type*} (v : Multiplicative (ι → ZMod 3)) : v ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_pow, Pi.smul_apply, toAdd_one, Pi.zero_apply]
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 3)]
-  simp only [Nat.cast_ofNat]
-  have : (3 : ZMod 3) = 0 := by decide
-  rw [this, zero_smul]
-
 variable {α : Type*}
 
 open scoped Classical in
@@ -185,7 +170,7 @@ theorem embedShift_injective {ι : Type*} (j : ι × ZMod 3 → α) (hj : Functi
 
 theorem embedShift_cube {ι : Type*} (j : ι × ZMod 3 → α) (hj : Function.Injective j)
     (v : Multiplicative (ι → ZMod 3)) : embedShift j hj v ^ 3 = 1 := by
-  rw [← map_pow, rowShift_cube, map_one]
+  rw [← map_pow, pow_three_mult, map_one]
 
 theorem embedShift_mem_alternatingGroup [Fintype α] [DecidableEq α] {ι : Type*} (j : ι × ZMod 3 → α)
     (hj : Function.Injective j) (v : Multiplicative (ι → ZMod 3)) :
@@ -223,7 +208,7 @@ theorem exists_elemAbelian_fixing {N : ℕ} (f : Fin N → ZMod 2) {ι : Type*} 
     rintro ⟨_, v, rfl⟩ ⟨_, w, rfl⟩
     exact Subtype.ext (by simp [← map_mul, mul_comm])
   · rintro _ ⟨v, rfl⟩
-    rw [← map_pow, rowShift_cube, map_one]
+    rw [← map_pow, pow_three_mult, map_one]
   · rw [Nat.card_congr (MonoidHom.ofInjective hΨinj).toEquiv.symm]
     simp [Nat.card_eq_fintype_card, Fintype.card_pi, ZMod.card]
   · rintro _ ⟨v, rfl⟩

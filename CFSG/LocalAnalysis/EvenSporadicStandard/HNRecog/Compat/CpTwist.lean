@@ -21,10 +21,6 @@ theorem cp_conj_pair {p q w g : G} (hg : g ∈ Gx a) (h1 : IsConj p w) (h2 : IsC
   rw [e]
   exact h2.trans (isConj_iff.2 ⟨g, rfl⟩)
 
-theorem cp_orb2B_conj {g t : G} (hg : g ∈ Gx a) (ht : t ∈ orb2B a z a) :
-    g * t * g⁻¹ ∈ orb2B a z a :=
-  cp_conj_pair hg ht.1 ht.2
-
 theorem cp_orb2AB_conj {g t : G} (hg : g ∈ Gx a) (ht : t ∈ orb2AB a z a) :
     g * t * g⁻¹ ∈ orb2AB a z a :=
   cp_conj_pair hg ht.1 ht.2

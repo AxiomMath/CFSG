@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Irr
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,7 +33,7 @@ theorem mem_of_mk_mem_image {C : Subgroup G} (hOC : pCoreOf 2 (oTwoUpper H) ≤ 
     rw [this, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hcx, inv_mul_cancel]
   have h2 : c⁻¹ * x ∈ pCoreOf 2 H := (mk_eq_one_iff_mem_pCoreOf _).1 h1
   have h3 : c⁻¹ * x ∈ pCoreOf 2 (oTwoUpper H) := by
-    rw [S15223.pCoreOf_oTwoUpper_eq H]
+    rw [ASVolI.burnsideC56_pCoreOf_oTwoUpper H]
     exact ⟨(oTwoUpper H).mul_mem ((oTwoUpper H).inv_mem (hCK hcC)) hxK, h2⟩
   have := C.mul_mem hcC (hOC h3)
   rwa [mul_inv_cancel_left] at this
@@ -74,10 +76,10 @@ theorem exists_oTwoUpper_le (c : P4Ctx T Mc M H B₀ I X) {H₁ H₂ : Subgroup 
     have h1 := S143.card_imageOTwoQuot_mul hCH
     have hinf : C ⊓ pCoreOf 2 H = pCoreOf 2 (oTwoUpper H) := by
       apply le_antisymm
-      · rw [S15223.pCoreOf_oTwoUpper_eq H]
+      · rw [ASVolI.burnsideC56_pCoreOf_oTwoUpper H]
         exact fun x hx => ⟨hCK hx.1, hx.2⟩
-      · rw [S15223.pCoreOf_oTwoUpper_eq H]
-        exact le_inf (by rw [← S15223.pCoreOf_oTwoUpper_eq H]; exact hOC) inf_le_right
+      · rw [ASVolI.burnsideC56_pCoreOf_oTwoUpper H]
+        exact le_inf (by rw [← ASVolI.burnsideC56_pCoreOf_oTwoUpper H]; exact hOC) inf_le_right
     have h2 := Subgroup.relIndex_mul_card (pCoreOf 2 (oTwoUpper H)) C
     rw [inf_eq_left.2 hOC, hC3] at h2
     rw [hinf] at h1
@@ -89,7 +91,7 @@ theorem exists_oTwoUpper_le (c : P4Ctx T Mc M H B₀ I X) {H₁ H₂ : Subgroup 
   have hnorm : imageOTwoQuot H H₁ ≤ Subgroup.normalizer (imageOTwoQuot H C : Set (OTwoQuot H)) := by
     have hle : imageOTwoQuot H (oTwoUpper H) ⊔ imageOTwoQuot H (sOf152 T Mc M B₀) ≤
         Subgroup.normalizer (imageOTwoQuot H C : Set (OTwoQuot H)) :=
-      sup_le (le_normalizer_of_commute fun a ha b hb => hNcomm a ha b (hCN hb))
+      sup_le (shift_le_normalizer_of_comm fun a ha b hb => hNcomm a ha b (hCN hb))
         (S152Y.imageOTwoQuot_le_normalizer hSC)
     exact (le_sup_left.trans hPP.le).trans hle
   have key := eq_oTwoUpper_of_card_three e₁ (S15223.card_image_pair hP).2

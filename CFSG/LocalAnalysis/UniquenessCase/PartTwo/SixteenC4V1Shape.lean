@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4V1Cex
+import CFSG.Shared.Mathlib.GroupTheory.Index_5
 
 public section
 
@@ -30,21 +31,7 @@ theorem s16c4v1_card_comm_inv (V : Subgroup G) (g : G) :
       conjSubgroup (⁅V, conjSubgroup V g⁆ : Subgroup G) g⁻¹ := by
     rw [E3.conjSubgroup_commutator, E3.conjSubgroup_conj_inv]
     exact Subgroup.commutator_comm V (conjSubgroup V g⁻¹)
-  rw [h, E3.card_conjSubgroup]
-
-private theorem s16c4v1_shp_inv_mul_mem_of_relIndex_le_two {H K : Subgroup G}
-    (hle : H.relIndex K ≤ 2) {x y : G} (hx : x ∈ K) (hy : y ∈ K)
-    (hxH : x ∉ H) (hyH : y ∉ H) : x⁻¹ * y ∈ H := by
-  have h0 : H.relIndex K ≠ 0 := E3.relIndex_ne_zero' K H
-  have hne : H.relIndex K ≠ 1 := fun h1 => hxH (Subgroup.relIndex_eq_one.1 h1 hx)
-  have h2 : H.relIndex K = 2 := by omega
-  obtain ⟨a, haK, haH, ha⟩ := Subgroup.relIndex_eq_two_iff_exists_notMem_and'.1 h2
-  rcases ha x hx with h | h
-  · rcases ha y hy with h' | h'
-    · have hmem : (a * x)⁻¹ * (a * y) ∈ H := H.mul_mem (H.inv_mem h) h'
-      simpa [mul_assoc] using hmem
-    · exact absurd h' hyH
-  · exact absurd h hxH
+  rw [h, S153E.card_conjSubgroup153]
 
 private theorem s16c4v1_shp_comm_eq_of_relIndex {V A : Subgroup G}
     (hV : IsElemAbelian 2 V) (hA : IsElemAbelian 2 A)
@@ -103,9 +90,9 @@ private theorem s16c4v1_shp_comm_eq_of_relIndex {V A : Subgroup G}
       rw [commutatorElement_eq_one_iff_mul_comm]
       exact Subgroup.mem_centralizer_iff.1 hcent v₀ hv₀)
   have hcV : v⁻¹ * v₀ ∈ CV :=
-    s16c4v1_shp_inv_mul_mem_of_relIndex_le_two hCVrel hv hv₀ hvCV hv₀CV
+    OddStandard.SmallF3.Omega.inv_mul_mem_of_relIndex_le_two hCVrel hv hv₀ hvCV hv₀CV
   have hcA : a⁻¹ * a₀ ∈ CA :=
-    s16c4v1_shp_inv_mul_mem_of_relIndex_le_two hCArel ha ha₀ haCA ha₀CA
+    OddStandard.SmallF3.Omega.inv_mul_mem_of_relIndex_le_two hCArel ha ha₀ haCA ha₀CA
   obtain ⟨-, hcVcent⟩ := Subgroup.mem_inf.1 hcV
   obtain ⟨hcAc, hcAcent⟩ := Subgroup.mem_inf.1 hcA
   have hccomm : ⁅v⁻¹ * v₀, a * (a⁻¹ * a₀)⁆ = 1 := by
@@ -170,12 +157,6 @@ theorem s16c4v1_pairing_le {V A : Subgroup G} (hV : IsElemAbelian 2 V) (hA : IsE
     _ ≤ 2 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_iff_pow_eq_one.mpr he2)
 
 
-private theorem s16c4v1_shp_vec_inv (S : s16c4v1_Sit D V L hV) {v : G} (hv : v ∈ V) :
-    s16c4v1_vec S v⁻¹ = - s16c4v1_vec S v := by
-  have h := s16c4v1_vec_mul S hv (V.inv_mem hv)
-  rw [mul_inv_cancel, s16c4v1_vec_one] at h
-  exact eq_neg_of_add_eq_zero_right h.symm
-
 private theorem s16c4v1_shp_vec_comm (S : s16c4v1_Sit D V L hV) {g : G}
     (hg : s16c4v1_Cex D V g) (φ : ↥(conjSubgroup V g) →* ↥(SUid S.F.σ 4))
     (hφ : ∀ a : ↥(conjSubgroup V g), s16c4v1_Induces S (a : G) (φ a))
@@ -185,7 +166,7 @@ private theorem s16c4v1_shp_vec_comm (S : s16c4v1_Sit D V L hV) {g : G}
   have haM : (a : G) ∈ D.M := hg.1 a.2
   have hav : (a : G) * v * (a : G)⁻¹ ∈ V := s16c4v1_conj_mem S haM hv
   rw [s16c4v1_vec_mul S hav (V.inv_mem hv), hφ a v hv,
-    s16c4v1_shp_vec_inv S hv, sub_eq_add_neg]
+    s16c4v1_cov_vec_inv S hv, sub_eq_add_neg]
 
 private theorem s16c4v1_shp_sub_mem (S : s16c4v1_Sit D V L hV) {g : G}
     (hg : s16c4v1_Cex D V g) (P : Submodule S.F.K (Fin 4 → S.F.K))
@@ -290,7 +271,7 @@ private theorem s16c4v1_shp_mem_P_of_cent (S : s16c4v1_Sit D V L hV) {g : G}
         intro x hx
         show herm S.F.σ (s16c4v1_vec S ((x⁻¹ : ↥V) : G)) (s16c4v1_vec S v) = 0
         rw [show ((x⁻¹ : ↥V) : G) = (x : G)⁻¹ from rfl,
-          s16c4v1_shp_vec_inv S x.2, herm_neg_left, hx, neg_zero] }
+          s16c4v1_cov_vec_inv S x.2, herm_neg_left, hx, neg_zero] }
   have hZA : ⁅conjSubgroup V g, V⁆ ≤ Z.map V.subtype := by
     refine Subgroup.commutator_le.mpr ?_
     intro a ha w hw
@@ -323,16 +304,6 @@ private theorem s16c4v1_shp_mem_P_of_cent (S : s16c4v1_Sit D V L hV) {g : G}
     exact h1
   exact s16c4v1_perp_self S.F.σ S.F.card_K S.F.isUnitary P hPtot hP2
     (s16c4v1_vec S v) horth
-
-omit [Finite G] in
-private theorem s16c4v1_shp_card_subgroupOf {H K : Subgroup G} (hHK : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H := by
-  refine Nat.card_congr ?_
-  refine
-    { toFun := fun x => ⟨(x : K), x.2⟩
-      invFun := fun y => ⟨⟨(y : G), hHK y.2⟩, y.2⟩
-      left_inv := fun x => by ext; rfl
-      right_inv := fun y => by ext; rfl }
 
 
 theorem s16c4v1_shape_two (S : s16c4v1_Sit D V L hV) (hstd : s16c4v1_Std D) {z : G}

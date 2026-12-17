@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsSteps
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_5
 
 public section
 
@@ -24,7 +26,7 @@ theorem gms_card_T_le (h : U3Start G L f t T)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨φ, hφ, -⟩ := h.exists_outHom_of_card_sylow hS2
   obtain ⟨e, Q, hB, -, -⟩ := h.exists_bender_of_card_sylow hS2
-  have : Finite (MulAut L) := finite_mulAut L
+  have : Finite (MulAut L) := QuasithinUnique.Out21.finite_mulAut L
   obtain ⟨Dd, hDn, -, hDcard, -, hQcard⟩ := hB.outer_unitary
   have hout : Nat.card (Outer L) = Nat.gcd 3 (2 ^ f + 1) * (2 * f) := by
     rw [← hDcard, ← hQcard, mul_comm]
@@ -73,7 +75,7 @@ theorem gms_mem_szA₁_iff
   have htt : t * t = 1 := by rw [← sq, h.sq_eq_one]
   constructor
   · intro hz
-    refine ⟨mem_sup_left (hL.U₁_le (hT₁U₁ (szA₁_le _ hz))), hA₁2 z hz, fun x hx hx2 => ?_⟩
+    refine ⟨Subgroup.mem_sup_left (hL.U₁_le (hT₁U₁ (szA₁_le _ hz))), hA₁2 z hz, fun x hx hx2 => ?_⟩
     have hxx : x * x = 1 := by rw [← sq]; exact hx2
     have hU : ∀ u ∈ U₁, z * u = u * z := fun u hu => by
       have h1 := hL.conj_szA₁ u (hL.U₁_le hu) z hz
@@ -98,14 +100,14 @@ theorem gms_mem_szA₁_iff
         _ = (x * w'⁻¹) * (w' * z) := by rw [hw'z]
         _ = (x * w'⁻¹) * w' * z := by group
   · rintro ⟨hzS, hz2, hzc⟩
-    have hzt : z * t = t * z := hzc t (mem_sup_right htT) h.sq_eq_one
+    have hzt : z * t = t * z := hzc t (Subgroup.mem_sup_right htT) h.sq_eq_one
     have hzT : z ∈ T := U3C1OuterLevelData.norm_mem_T_of_commute hS hL.isSylowOf.isPGroup
       le_sup_right hzS hzt
     have hzA : z ∈ szA L T t := (h.mem_szA_iff_of_card_sylow hS2).mpr
-      ⟨hzT, hz2, fun y hy hy2 => hzc y (mem_sup_right hy) hy2⟩
+      ⟨hzT, hz2, fun y hy hy2 => hzc y (Subgroup.mem_sup_right hy) hy2⟩
     obtain ⟨a, ha, e, he, hae⟩ := exists_mul_eq_of_mem_sup_zpowers
       (centralizer_le (szA₁_le _) h.mem_centralizer_szT₁) hzA
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one he with he1 | he1
+    rcases mem_zpowers_of_sq h.sq_eq_one he with he1 | he1
     · rw [← hae, he1, mul_one]
       exact ha
     · exfalso
@@ -117,7 +119,7 @@ theorem gms_mem_szA₁_iff
         calc (r * t) ^ 2 = r * (t * r * t⁻¹) * (t * t) := by rw [sq]; group
           _ = 1 := by rw [hrt, htt]; group
       have hrtS : r * t ∈ U ⊔ T :=
-        mul_mem (mem_sup_left (hL.U₁_le (hVU₁ hrV))) (mem_sup_right htT)
+        mul_mem (Subgroup.mem_sup_left (hL.U₁_le (hVU₁ hrV))) (Subgroup.mem_sup_right htT)
       have hc := hzc (r * t) hrtS hrt2
       rw [← hae] at hc
       have har : a * r = r * a :=
@@ -175,7 +177,7 @@ theorem tw_sq : (t * w) ^ 2 = 1 := by
 
 theorem tw_not_mem : t * w ∉ szT₁ L T ⊔ zpowers t := fun hm => hW.w_not_mem (by
   rw [show w = t⁻¹ * (t * w) by group]
-  exact mul_mem (inv_mem (mem_sup_right (mem_zpowers t))) hm)
+  exact mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers t))) hm)
 
 theorem conj_tw : s * (t * w) * s⁻¹ = t * w := by
   rw [show s * (t * w) * s⁻¹ = (s * t * s⁻¹) * (s * w * s⁻¹) by group, hW.conj_t, hW.conj_w,
@@ -205,15 +207,15 @@ theorem exists_sq_eq_tw : ∃ g : G, g ^ 2 = t * w := by
   obtain ⟨b, hbT, hbS, hb2⟩ := hW.exists_outer_sq_not_mem
   obtain ⟨j, hcS, hc2⟩ := StrongClosureMod.exists_pow_not_mem h.isPGroup hbT hbS
   have hcT : b ^ 2 ^ j ∈ T := pow_mem hbT _
-  have hcb : b ^ 2 ^ j ∈ szT₁ L T ⊔ zpowers b := mem_sup_right (pow_mem (mem_zpowers b) _)
+  have hcb : b ^ 2 ^ j ∈ szT₁ L T ⊔ zpowers b := Subgroup.mem_sup_right (pow_mem (mem_zpowers b) _)
   have hM := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hW.tw_mem hcT
     (by rw [hW.tw_sq]; exact one_mem _) hc2 hW.tw_not_mem hcS
   obtain ⟨y, hy, e, he, hye⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hM
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one he with he1 | he1
+  rcases mem_zpowers_of_sq h.sq_eq_one he with he1 | he1
   · rw [he1, mul_one] at hye
     refine h.muOneCent_exists_sq_of_mem hS2 hbT hb2 ?_ hW.tw_sq hW.tw_not_mem
     rw [show t * w = y * b ^ 2 ^ j by rw [hye]; group]
-    exact mul_mem (mem_sup_left hy) hcb
+    exact mul_mem (Subgroup.mem_sup_left hy) hcb
   · exfalso
     rw [he1] at hye
     have hyt : y * t = t * y := mem_centralizer_iff.mp h.mem_centralizer_szT₁ y hy
@@ -223,7 +225,7 @@ theorem exists_sq_eq_tw : ∃ g : G, g ^ 2 = t * w := by
         _ = t⁻¹ * (t * y) * b ^ 2 ^ j := by rw [hyt]
         _ = y * b ^ 2 ^ j := by group
     obtain ⟨g, hg⟩ := h.muOneCent_exists_sq_of_mem hS2 hbT hb2
-      (by rw [e]; exact mul_mem (mem_sup_left hy) hcb) hW.w_sq hW.w_not_mem
+      (by rw [e]; exact mul_mem (Subgroup.mem_sup_left hy) hcb) hW.w_sq hW.w_not_mem
     exact hW.w_not_sq g hg
 
 end U3C1OuterSwapHigh

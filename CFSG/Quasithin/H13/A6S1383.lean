@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S1373
 public import CFSG.Quasithin.H13.A6S1512
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -93,7 +94,7 @@ theorem comm_V_centralizer_V3 (hNS : ¬ LieModel G .PSp 3 2 1)
     ⁅V, H ⊓ Subgroup.centralizer (S.V3 : Set G)⁆ ≤ fsuV1 T V := by
   have hF := S.hypF91 hNS h13315 h1356two hH
   have hN : H ⊓ Subgroup.centralizer (S.V3 : Set G) ≤ Subgroup.normalizer (S.V3 : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun x hx y hy => ?_
+    refine CFSG.le_normalizer_of_conj fun x hx y hy => ?_
     have h := Subgroup.mem_centralizer_iff.mp hx.2 y hy
     have e : x * y * x⁻¹ = y := by rw [← h]; group
     rw [e]

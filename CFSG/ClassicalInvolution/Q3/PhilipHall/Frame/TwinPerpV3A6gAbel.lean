@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6eVec
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6gCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6e (aeBar8)
 open CFSG.ClassicalInvolution.Asc77 (IsElemAbelian2)
 open scoped Matrix
-
-theorem pi_add_cancel (f g : Fin 8 → ZMod 2) : f + g + g = f := by
-  funext i
-  simp only [Pi.add_apply]
-  generalize f i = x
-  generalize g i = y
-  revert x y
-  decide
 
 theorem aff_sq_aux : ∀ (a : Fin 3 → ZMod 2) (c : ZMod 2) (b : Fin 3 → ZMod 2),
     ModPi (aff a c + sh b (aff a c)) 0 := by decide +kernel
@@ -78,7 +71,7 @@ theorem planes_of_actV {σ : Equiv.Perm (Fin 8)} (h : ∀ f, AffP f → AffP (ac
     unfold ind
     simp [Finset.mem_map_equiv]
   have h3 : AffP (ind (δ.map σ.toEmbedding)) := h2 ▸ h _ (affP_ind δ hδ)
-  exact plane_of_affP_ind _ h3 (by rw [Finset.card_map]; exact affinePlanes_card δ hδ)
+  exact plane_of_affP_ind _ h3 (by rw [Finset.card_map]; exact Sec13.dewh_card_affinePlane δ hδ)
 
 theorem mem_e29Sub_of_normalizes {S : Subgroup (AEQ 8)} (hS : E3p ≤ S)
     (hv : ∀ h, vbar 8 h ∈ S → AffP h) {g : AEQ 8} (hg : g ∈ aeBar8)
@@ -128,7 +121,7 @@ theorem x_class {x : AEQ 8} (hx : x ∈ aeBar8) (hp : permQ 8 x = σ₀) (hsq : 
   have hx' : mkQ 8 w = E8 w.vec b₁ := by
     unfold E8 vbar tl
     rw [← map_mul, ← hperm]
-    exact congrArg (mkQ 8) (eq_ofVec_mul_ofPerm w)
+    exact congrArg (mkQ 8) (A6S.CertB.eq_ofVec_mul_ofPerm w)
   have hEv : EvF w.vec := hw.1
   rw [hx'] at hsq ⊢
   rcases inv_class _ hEv b₁ ((E8_sq_iff _ _).mp hsq) with h0 | h1 | h2

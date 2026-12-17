@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.E2SevenKG1
 public import CFSG.Quasithin.Vol2.E2SevenBender
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -407,31 +410,6 @@ end Borel
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem mem_normalizer_inf_of_mem'' {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro z
-  exact and_congr (hA z) (hB z)
-
-omit [Finite G] in
-private theorem mem_normalizer_of_mem_normalizer_subgroupOf {K S : Subgroup G} (hSK : S ≤ K)
-    {k : ↥K} (hk : k ∈ Subgroup.normalizer ((S.subgroupOf K : Subgroup ↥K) : Set ↥K)) :
-    (k : G) ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    have h1 := (Subgroup.mem_normalizer_iff.mp hk ⟨z, hSK hz⟩).mp (Subgroup.mem_subgroupOf.mpr hz)
-    exact Subgroup.mem_subgroupOf.mp h1
-  · intro hz
-    have hzK : z ∈ K := by
-      have := K.mul_mem (K.mul_mem (K.inv_mem k.2) (hSK hz)) k.2
-      simpa [mul_assoc] using this
-    have h1 := (Subgroup.mem_normalizer_iff.mp hk ⟨z, hzK⟩).mpr (Subgroup.mem_subgroupOf.mpr hz)
-    exact Subgroup.mem_subgroupOf.mp h1
-
 theorem comm_of_isPSL_two {K S : Subgroup G} {n : ℕ} (hn : 2 ≤ n) (hK : IsPSL 2 2 n ↥K)
     (hS : IsSylowTwoOf S K) : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -484,7 +462,7 @@ theorem not_isPGroup_normalizer_of_isPSL_two {K S : Subgroup G} {n : ℕ} (hn : 
     rw [hPc, ← Subgroup.map_equiv_normalizer_eq] at hd
     obtain ⟨k, hk, hke⟩ := hd
     rw [hP'c] at hk
-    have hkN := mem_normalizer_of_mem_normalizer_subgroupOf hS.1 hk
+    have hkN := OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hS.1 hk
     obtain ⟨j, hj⟩ := hp ⟨(k : G), k.2, hkN⟩
     refine ⟨j, Subtype.ext ?_⟩
     have hj' : (k : G) ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
@@ -544,7 +522,7 @@ theorem exists_mul_ne_mul_of_isPSL_two {K : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     have := hab (e.symm y) (e.symm t)
     apply e.symm.injective
     rw [map_mul, map_mul, this]
-  have hcard := CFSG.Walter.psl2_even_card hn0
+  have hcard := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hn0
   rw [← Subgroup.card_top, ← htop, hPcard] at hcard
   have h4n : 4 ≤ 2 ^ n :=
     calc 4 = 2 ^ 2 := by norm_num
@@ -650,7 +628,7 @@ theorem exists_conj_agree_of_isPSL_two {K S : Subgroup G} {n : ℕ} (hn : 2 ≤ 
     rw [hPc, ← Subgroup.map_equiv_normalizer_eq] at hb
     obtain ⟨k, hk, rfl⟩ := hb
     rw [hP'c] at hk
-    have hkN := mem_normalizer_of_mem_normalizer_subgroupOf hS.1 hk
+    have hkN := OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hS.1 hk
     have hc := hcomm k ⟨k.2, hkN⟩
     rw [MulEquiv.coe_toMonoidHom, hα, MulEquiv.symm_apply_apply, ← map_inv, ← map_mul]
     apply (hmemP _).mpr
@@ -694,7 +672,7 @@ theorem kgBenderInnerL2_holds : KGBenderInnerL2 := by
   have huT : u ∈ T := hO2T hu
   have huNK : u ∈ Subgroup.normalizer (K : Set G) := hXN (hMX huM)
   have huNTK : u ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) :=
-    mem_normalizer_inf_of_mem'' (Subgroup.le_normalizer huT) huNK
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer huT) huNK
   obtain ⟨m, hm⟩ := hO2 ⟨u, hu⟩
   have hum : u ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
   have hcomm : ∀ b ∈ K ⊓ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G),

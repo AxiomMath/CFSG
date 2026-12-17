@@ -148,7 +148,7 @@ theorem core [CharP K 2] (hq4 : 4 ≤ Nat.card K) (h34 : Stroth34Statement) {n :
         rw [hrp, map_smul, hcp]
         ext i j
         fin_cases i <;> fin_cases j <;>
-          simp [mat_entry, hg10, h0]
+          simp [hg10, h0]
       have hmem : actM φ r p - (g 0 0 * h 0 0) • p ∈ M₀.img (Vt M (LB M Q B) B Z t) :=
         (M₀.img (Vt M (LB M Q B) B Z t)).sub_mem (S.actM_mem_V hrR hpV) (hmem_cV _)
       exact sub_eq_zero.mp (S.desc.cV_inj _ hmem (by rw [map_sub, hcvE, sub_self]))

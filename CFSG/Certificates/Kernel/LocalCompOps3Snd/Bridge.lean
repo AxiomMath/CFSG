@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTSecLemmas
+import CFSG.Shared.Certificates.Kernel.Spor.OrdSound
 
 public section
 
@@ -42,7 +43,7 @@ theorem mat3_decode (c : Lay) (hc : c.ok = true) (hp : c.p = 3) {M : ℕ} {l : L
   rw [hp] at h1 h2 ⊢
   exact ⟨h1, h2⟩
 
-private theorem lane_pow_two (w t j : ℕ) (hw : 0 < w) :
+public theorem lane_pow_two (w t j : ℕ) (hw : 0 < w) :
     CFSG.KS.Ord.lane w (2 ^ (w * t)) j = if j = t then 1 else 0 := by
   have hw2 : 1 < 2 ^ w := Nat.one_lt_two_pow (by omega)
   unfold CFSG.KS.Ord.lane

@@ -20,6 +20,8 @@ import CFSG.Sporadic.J2
 public import CFSG.Sporadic.J3
 public import CFSG.Sporadic.Mathieu.M22
 public import CFSG.Sporadic.McL.Simple
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Models.PGL
 
 public section
 
@@ -47,7 +49,7 @@ theorem le_pow_of_one_le {p e : ℕ} (he : 1 ≤ e) : p ≤ p ^ e := by
 
 theorem center_eq_bot_of_projSL {n p e : ℕ} [Fact p.Prime] (h : StatedLieAdmissible .PSL n p e)
     (hq : IsQuasisimple X) (φ : X ≃* projSL n (GaloisField p e)) : Subgroup.center X = ⊥ := by
-  obtain ⟨-, hc | ⟨hn, -⟩⟩ := KFacts.KS21Mult.lieModel_projSL h
+  obtain ⟨-, hc | ⟨hn, -⟩⟩ := PGLModel.lieModel_projSL h
   · have := (LieType.Simplicity.fam_PSL_simplicity _ n p e hc).2
     exact Sec4.center_eq_bot_of_mulEquiv_isSimpleGroup hq φ
   · have h2 : 2 ≤ n := h.2.2.1
@@ -55,7 +57,7 @@ theorem center_eq_bot_of_projSL {n p e : ℕ} [Fact p.Prime] (h : StatedLieAdmis
 
 theorem center_eq_bot_of_projSU {n p e : ℕ} [Fact p.Prime] (h : StatedLieAdmissible .PSU n p e)
     (hq : IsQuasisimple X) (φ : X ≃* projSU n p e) : Subgroup.center X = ⊥ := by
-  obtain ⟨-, hc | ⟨hn, -⟩⟩ := KFacts.KS21Mult.lieModel_projSU h
+  obtain ⟨-, hc | ⟨hn, -⟩⟩ := PGLModel.lieModel_projSU h
   · have := (ClassicalGroups.Unitary.fam_PSU_simplicity _ n p e hc).2
     exact Sec4.center_eq_bot_of_mulEquiv_isSimpleGroup hq φ
   · have h3 : 3 ≤ n := h.2.2.1
@@ -63,7 +65,7 @@ theorem center_eq_bot_of_projSU {n p e : ℕ} [Fact p.Prime] (h : StatedLieAdmis
 
 theorem center_eq_bot_of_projSp {n p e : ℕ} [Fact p.Prime] (h : StatedLieAdmissible .PSp n p e)
     (hq : IsQuasisimple X) (φ : X ≃* projSp n (GaloisField p e)) : Subgroup.center X = ⊥ := by
-  obtain ⟨-, hc | ⟨hn, -⟩⟩ := KFacts.KS21Mult.lieModel_projSp h
+  obtain ⟨-, hc | ⟨hn, -⟩⟩ := PGLModel.lieModel_projSp h
   · have := ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ n p e hc
     exact Sec4.center_eq_bot_of_mulEquiv_isSimpleGroup hq φ
   · have h2 : 2 ≤ n := h.2.2.1
@@ -76,7 +78,7 @@ theorem false_of_projSL_two_small {K : Type} [Field K] [Finite K]
     K hK
   have hs : Group.IsSolvable (projSL 2 K) :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.subtype_injective _)
-  exact Sec4.false_of_isQuasisimple_of_isSolvable hq
+  exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
     (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)
 
 theorem false_of_projSp_two_two (hq : IsQuasisimple X)
@@ -91,7 +93,7 @@ theorem false_of_projSp_two_two (hq : IsQuasisimple X)
     (by rw [← Nat.card_eq_fintype_card, GaloisField.card 2 1 one_ne_zero, pow_one])
   let θ := ((φ.trans (Sec4.projSpEquivStatedProj 2 (GaloisField 2 1))).trans ψ).trans ω
   have := hq.1
-  exact Sec4.Item434SmallTwoOther.not_isPerfect_perm_six
+  exact not_isPerfect_perm_six
     (Group.IsPerfect.ofSurjective (f := θ.toMonoidHom) θ.surjective)
 
 theorem center_eq_bot_of_sporadic
@@ -163,11 +165,6 @@ theorem not_three_dvd_of_card_le_two {Y : Type*} [Group Y] [Finite (Outer Y)]
   obtain ⟨k, hk⟩ := h3
   omega
 
-theorem finite_outer (Y : Type*) [Group Y] [Finite Y] : Finite (Outer Y) := by
-  have : Finite (MulAut Y) := Finite.of_injective (fun α : MulAut Y => (α : Y → Y))
-    fun _ _ h => MulEquiv.ext (congrFun h)
-  infer_instance
-
 theorem cover_facts_sporadic
     (hq : IsQuasisimple X) {s : TauCeti.SporadicName}
     (hs : s ∈ Sec4.sporadicCovers46)
@@ -183,25 +180,15 @@ theorem cover_facts_sporadic
   · exact Sec12.KS128NotHJTC.mem_range_conj_of_isTripleCover hq.1
       (Or.inr (Or.inr ⟨hc3, ⟨e⟩⟩)) hσ
   · have : Finite Blueprint.NativeSporadic.J3 := CFSG.Sporadic.J3.fam_j3_simplicity.1
-    have : Finite (Outer Blueprint.NativeSporadic.J3) := finite_outer _
+    have : Finite (Outer Blueprint.NativeSporadic.J3) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer _
     exact mem_range_conj_of_not_three_dvd_outer (Y := Blueprint.NativeSporadic.J3) hq.1 e
       (not_three_dvd_of_card_le_two Sec4.card_outer_J3) hσ
   · have : Finite Blueprint.NativeSporadic.McL :=
       Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.McL.card_McL]; norm_num)
-    have : Finite (Outer Blueprint.NativeSporadic.McL) := finite_outer _
+    have : Finite (Outer Blueprint.NativeSporadic.McL) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer _
     exact mem_range_conj_of_not_three_dvd_outer (Y := Blueprint.NativeSporadic.McL) hq.1 e
       (not_three_dvd_of_card_le_two Sec4.card_outer_McL) hσ
   · exact mem_range_conj_of_not_three_dvd_outer hq.1 e Sec4.inputs47Core_outON hσ
-
-theorem card_center_of_isSLThreePiAt {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e)
-    (hX : Sec4.IsSLThreePiAt X (p ^ e)) : Nat.card (Subgroup.center X) = 3 := by
-  obtain ⟨K, _, _, ⟨hK, hq, ⟨φ⟩⟩ | ⟨hK, hq, ⟨φ⟩⟩⟩ := hX
-  · have hK' : Sec4.PiField true p e K := ⟨hp, he, hK⟩
-    rw [Nat.card_congr (Subgroup.centerCongr φ).toEquiv]
-    exact KFacts.card_center_slPi (π := true) hK' hq
-  · have hK' : Sec4.PiField false p e K := ⟨hp, he, hK⟩
-    rw [Nat.card_congr (Subgroup.centerCongr φ).toEquiv]
-    exact KFacts.card_center_slPi (π := false) hK' hq
 
 theorem card_center_of_isSLThreeEpsAt {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hp3 : p ≠ 3)
     (hX : Sec4.IsSLThreeEpsAt X (p ^ e)) (h3 : 3 ∣ Nat.card (Subgroup.center X)) :
@@ -276,7 +263,7 @@ theorem center_cases
     left
     by_cases h4 : n ≤ 4
     · have hs := alternatingGroup.isSolvable (α := Fin n) (by rwa [Nat.card_fin])
-      exact (Sec4.false_of_isQuasisimple_of_isSolvable hq
+      exact (Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)).elim
     · have : IsSimpleGroup (alternatingGroup (Fin n)) :=
         alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; omega)

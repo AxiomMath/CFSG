@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -53,20 +54,6 @@ lemma card_unitriangular : Nat.card (unitriangular (F := F)) = Nat.card F := by
     Nat.card_congr (MonoidHom.ofInjective (upperHom_injective (F := F))).toEquiv.symm]
   exact Nat.card_congr Multiplicative.toAdd
 
-lemma card_SL2 [Finite F] :
-    Nat.card (SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite F
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, Fin.prod_univ_two]
-  have hq : 1 < Nat.card F := Finite.one_lt_card
-  generalize Nat.card F = q at hq ⊢
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  apply Nat.div_eq_of_eq_mul_left (by omega)
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h2 : q ≤ q ^ 2 := by nlinarith
-  zify [h1, h2, (by omega : 1 ≤ q)]
-  ring
-
 lemma factorization_card_SL2 [Finite F] {p n : ℕ} (hp : p.Prime) (hq : Nat.card F = p ^ n) :
     (Nat.card (SpecialLinearGroup (Fin 2) F)).factorization p = n := by
   have hn : n ≠ 0 := by
@@ -86,7 +73,7 @@ lemma factorization_card_SL2 [Finite F] {p n : ℕ} (hp : p.Prime) (hq : Nat.car
     have : 1 < Nat.card F := Finite.one_lt_card
     have : 1 < Nat.card F ^ 2 := Nat.one_lt_pow two_ne_zero this
     omega
-  rw [card_SL2, Nat.factorization_mul hq0 hne, Finsupp.add_apply,
+  rw [card_specialLinear_two, Nat.factorization_mul hq0 hne, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, add_zero, hq, hp.factorization_pow,
     Finsupp.single_eq_same]
 

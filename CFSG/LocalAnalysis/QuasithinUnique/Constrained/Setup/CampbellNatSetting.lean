@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellOffen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellUtil
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedCore
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,10 +28,10 @@ theorem elemThompson_map_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X] [
   · rw [Subgroup.map_le_iff_le_comap]
     refine sSup_le fun A hA => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    exact le_elemThompson (mem_elemThompsonFamily_map e p hA)
+    exact le_elemThompson (mem_elemThompsonFamily_map_mulEquiv e p hA)
   · refine sSup_le fun B hB => ?_
     have hB' : B.map e.symm.toMonoidHom ∈ elemThompsonFamily X p :=
-      mem_elemThompsonFamily_map e.symm p hB
+      mem_elemThompsonFamily_map_mulEquiv e.symm p hB
     intro y hy
     have : e.symm y ∈ elemThompson X p := le_elemThompson hB' ⟨y, hy, rfl⟩
     exact ⟨e.symm y, this, e.apply_symm_apply y⟩
@@ -43,7 +47,7 @@ theorem elemThompsonIn_map_of_injective {G G' : Type*} [Group G] [Group G'] [Fin
 
 theorem pRank_map_of_injective {G G' : Type*} [Group G] [Group G'] (p : ℕ) (f : G →* G')
     (hf : Function.Injective f) (A : Subgroup G) : pRank p (A.map f) = pRank p A :=
-  (pRank_eq_of_mulEquiv (A.equivMapOfInjective f hf) p).symm
+  (pRank_congr_of_mulEquiv (A.equivMapOfInjective f hf) p).symm
 
 variable {G : Type*} [Group G] [Finite G]
 
@@ -169,7 +173,7 @@ theorem ker_le_kerIn (h : IsNatQuotSetting R M V ρ φ) : ρ.ker ≤ kerIn M ⊤
     omega
   exact le_kerIn_of_le_normalizer hNM (by
     intro g _
-    exact mem_normalizer_of_normal _ g)
+    exact A10.mem_normalizer_of_normal _ g)
 
 omit [Finite k] in
 theorem inf_ker_eq (h : IsNatQuotSetting R M V ρ φ)
@@ -178,7 +182,7 @@ theorem inf_ker_eq (h : IsNatQuotSetting R M V ρ φ)
   obtain ⟨-, hCR, -, -, -, -, -⟩ := minimal_parabolic_reduced_module_Frattini_kernel_production
     h.sylow h.nonnormal h.le_M h.M_lt h.M_max h.reduced hVH
   have hQ : CFSG.pCore 2 H = CFSG.Open.pCore 2 H :=
-    CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 H
+    GH74.QTGen4.Recog.G23.open_pCore_eq 2 H
   have hodd := (qt_A7_unique_Sylow_overgroup_core_and_simple_section h.sylow h.nonnormal h.le_M
     h.M_lt h.M_max).2.1.2.1
   apply le_antisymm
@@ -225,10 +229,10 @@ theorem not_two_dvd_relIndex_ker (h : IsNatQuotSetting R M V ρ φ)
   have hmul := Subgroup.relIndex_mul_card (Subgroup.centralizer (V : Set H)) ρ.ker
   rw [inf_of_le_left hle] at hmul
   intro hdvd
-  have hr0 : (Subgroup.centralizer (V : Set H)).relIndex ρ.ker ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hr0 : (Subgroup.centralizer (V : Set H)).relIndex ρ.ker ≠ 0 := relIndex_ne_zero_of_finite' _ _
   have hc0 : Nat.card (Subgroup.centralizer (V : Set H)) ≠ 0 := Nat.card_pos.ne'
   have hfac := congrArg (fun n => n.factorization 2) hmul
-  simp only [Nat.factorization_mul hr0 hc0, Finsupp.add_apply] at hfac
+  simp only [Nat.factorization_mul hr0 hc0, add_apply] at hfac
   have : 1 ≤ ((Subgroup.centralizer (V : Set H)).relIndex ρ.ker).factorization 2 :=
     (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two hr0).mp hdvd
   omega

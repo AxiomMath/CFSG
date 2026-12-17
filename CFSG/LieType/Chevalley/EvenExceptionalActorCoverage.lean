@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.EvenE7E8AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -107,7 +108,7 @@ theorem exists_pow_two_pow_apply {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K]
   have hδ : δ ∈ Subgroup.zpowers fr := by rw [hzp]; exact Subgroup.mem_top δ
   have hfin : IsOfFinOrder fr := orderOf_pos_iff.mp (by rw [hord]; omega)
   obtain ⟨j, hj⟩ := (hfin.mem_powers_iff_mem_zpowers).mpr hδ
-  exact ⟨j, fun c => by rw [← hj, ringAut_pow_apply_of_frobenius hfr j]⟩
+  exact ⟨j, fun c => by rw [← hj, pow_apply_eq_pow_of_frobenius hfr j]⟩
 
 theorem diagonalFieldActors_G2_eq_top
     {f : ℕ} (hf : 2 ≤ f) {K : Type} [Field K]
@@ -228,7 +229,7 @@ theorem diagonalFieldActors_F4_index_eq_two
         exact (ZMod.natCast_eq_zero_iff _ _).mp h0
       obtain ⟨fr, hfr, -⟩ := finite_field_automorphism_fixed_field_cardinality Nat.prime_two hf hK
       have hk2 : (k : ℕ) = 2 * ((k : ℕ) / 2) := by omega
-      have hδ := ringAut_pow_apply_of_frobenius hfr ((k : ℕ) / 2)
+      have hδ := pow_apply_eq_pow_of_frobenius hfr ((k : ℕ) / 2)
       have hα' : α = MulAut.conj g * exactNormalAut ReeTag.F4.tag K 1 (fr ^ ((k : ℕ) / 2)) 0 := by
         rw [hgk, hfield _ _ hδ, ← hk2]
       refine mem_diagonalFieldActors_of_inner_field g (fr ^ ((k : ℕ) / 2)) fun x => ?_

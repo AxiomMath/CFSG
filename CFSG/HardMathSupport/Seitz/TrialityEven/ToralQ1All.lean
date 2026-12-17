@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4Q1Main
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeCharFree
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 set_option linter.unusedSectionVars false
 
@@ -31,7 +32,7 @@ theorem d4_exists_aut_mono_plane_all {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcen : Subgroup.center 𝒞[K, σ] = ⊥ := center_graphFixedRootGroup_eq_bot σ.surjective
   have hinj : Function.Injective (MulAut.conj : 𝒞[K, σ] →* MulAut 𝒞[K, σ]) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   set V : Subgroup (MulAut 𝒞[K, σ]) := E.map (MulAut.conj : 𝒞[K, σ] →* MulAut 𝒞[K, σ]) with hV
   have hVp : IsPGroup 3 V := by
     refine IsPGroup.of_card (n := 2) ?_

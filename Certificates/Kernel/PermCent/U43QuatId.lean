@@ -42,13 +42,6 @@ theorem beq_uvu (u v : Nat) (hv : v >>> (820 * 10) = 0) :
     rw [e]
     exact Nat.beq_refl _
 
-theorem all_congr_mem {α : Type} (L : List α) (f g : α → Bool) (h : ∀ x ∈ L, f x = g x) :
-    L.all f = L.all g := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    rw [List.all_cons, List.all_cons, h a (by simp), ih fun x hx => h x (by simp [hx])]
-
 @[expose] noncomputable def identSqK' (e r : Nat) (S : List Nat) (W : List (Nat × Nat))
     (Ls : List (List Nat)) : Bool :=
   S.all fun u => W.any (badWitK 820 10 u) || S.all fun v =>

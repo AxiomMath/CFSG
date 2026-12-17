@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.AlternatingFourSylowT
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThree
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 import Mathlib.Tactic
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 namespace CFSG
 end CFSG

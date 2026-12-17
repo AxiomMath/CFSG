@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Prop121.Interfaces
 public import CFSG.GH74.GLS.C3.Layer3.PatternClasses
 public import CFSG.GH74.GLS.C3.Layer3.AltInvolutions
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -66,13 +68,13 @@ theorem patternFacts_of_approx {G : Type} [Group G] [Finite G] {n : ℕ}
     · exact h
     · exfalso
       apply hne
-      rw [← hcw, ← Layer3.card_centralizer_eq_of_isConj h, hcy, hY]
+      rw [← hcw, ← natCard_centralizer_eq_of_isConj h, hcy, hY]
   refine ⟨fun w hw => ?_, fun w w' hw hw' hcw hcw' => ?_⟩
   · rcases hclG w hw with h | h
     · left
-      rw [← Layer3.card_centralizer_eq_of_isConj h, hcx, hX]
+      rw [← natCard_centralizer_eq_of_isConj h, hcx, hX]
     · right
-      rw [← Layer3.card_centralizer_eq_of_isConj h, hcy, hY]
+      rw [← natCard_centralizer_eq_of_isConj h, hcy, hY]
   · exact (key w hw hcw).symm.trans (key w' hw' hcw')
 
 end CFSG.GH74.GLS.C3.Prop121

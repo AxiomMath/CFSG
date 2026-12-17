@@ -80,7 +80,7 @@ theorem R0_eq : d.R0 = (d.RM ⊓ centralizer ({d.z} : Set X)) ⊔ h.B := by
     obtain ⟨m, hm, hrm⟩ := Eight.mem_sup_zpowers_cases hbN d.b_mul_self hrR
     rcases hrm with hrm | hrm
     · rw [hrm] at hrz ⊢
-      exact mem_sup_left ⟨hm, hrz⟩
+      exact Subgroup.mem_sup_left ⟨hm, hrz⟩
     · have hmz : m ∈ centralizer ({d.z} : Set X) := by
         have := mul_mem hrz (inv_mem hbz)
         rwa [hrm, mul_inv_cancel_right] at this
@@ -132,30 +132,30 @@ theorem a_not_conj_bz (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (w :
   have hbound : ∀ P' : Subgroup X, P' ≤ centralizer ({d.b * d.z} : Set X) → IsPGroup 2 P' →
       Nat.card P' ≤ Nat.card d.R0 := by
     intro P' hP' hP'2
-    rw [d.card_R0 hCF1 hCF2, ← Eight.card_conjugate_eq P' w⁻¹]
+    rw [d.card_R0 hCF1 hCF2, ← LocalAnalysis.GorensteinLyons.card_conjugate_wc P' w⁻¹]
     rw [← hw] at hP'
     exact d.card_le_of_le_centralizer_a hCF1 hCF2 (hP'2.map _) (conjugate_le_centralizer hP')
   obtain ⟨T, hT⟩ := sylow_of_card_ge d.R0_le_centralizer_bz (d.isPGroup_R0 hCF1 hCF2) hbound
   have hSw : conjugate h.S w ≤ centralizer ({d.b * d.z} : Set X) := by
     intro y hy
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have hc := Six.comm_a H.C_eq hy
     rw [mem_centralizer_singleton_iff, ← hw]
     calc y * (w⁻¹ * h.a * w) = w⁻¹ * ((w * y * w⁻¹) * h.a) * w := by group
       _ = w⁻¹ * (h.a * (w * y * w⁻¹)) * w := by rw [hc]
       _ = w⁻¹ * h.a * w * y := by group
   obtain ⟨c, hc, hcle⟩ := exists_conjugate_le_of_sylow ⟨T, hT⟩ hSw
-    ((Six.isPGroup_S h).map _)
+    ((isPGroup_S_aux h).map _)
   have hceq : conjugate (conjugate h.S w) c = d.R0 := by
     refine eq_of_le_of_card_ge hcle ?_
-    rw [d.card_R0 hCF1 hCF2, Eight.card_conjugate_eq, Eight.card_conjugate_eq, d.card_S hCF1 hCF2]
+    rw [d.card_R0 hCF1 hCF2, LocalAnalysis.GorensteinLyons.card_conjugate_wc, LocalAnalysis.GorensteinLyons.card_conjugate_wc, d.card_S hCF1 hCF2]
   have h1 : h.a ∈ ⁅h.S, h.S⁆ := d.a_mem_commutator_S
   have h2 : (w * c)⁻¹ * h.a * (w * c) ∈ ⁅d.R0, d.R0⁆ := by
-    rw [← hceq, conjugate_conjugate]
+    rw [← hceq, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have : ⁅conjugate h.S (w * c), conjugate h.S (w * c)⁆ = conjugate ⁅h.S, h.S⁆ (w * c) := by
       unfold conjugate
       rw [map_commutator]
-    rw [this, mem_conjugate_iff, show w * c * ((w * c)⁻¹ * h.a * (w * c)) * (w * c)⁻¹ = h.a by
+    rw [this, SolAltLit.mem_conjugate_iff_conj, show w * c * ((w * c)⁻¹ * h.a * (w * c)) * (w * c)⁻¹ = h.a by
       group]
     exact h1
   have hcbz : c⁻¹ * (d.b * d.z) * c = d.b * d.z := by

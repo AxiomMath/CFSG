@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEnding
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingNormalizer
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingNormalizerBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_5
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -18,17 +24,6 @@ section ModCenter
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem_center_of_mem_normalizer {U : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (U : Set G)) {z : G} (hz : z ∈ U ⊓ centralizer (U : Set G)) :
-    x * z * x⁻¹ ∈ U ⊓ centralizer (U : Set G) := by
-  obtain ⟨hzU, hzC⟩ := mem_inf.mp hz
-  refine mem_inf.mpr ⟨(mem_normalizer_iff.mp hx z).mp hzU, mem_centralizer_iff.mpr fun w hw => ?_⟩
-  have hw' : x⁻¹ * w * x ∈ U := (mem_normalizer_iff''.mp hx w).mp hw
-  have h1 : (x⁻¹ * w * x) * z = z * (x⁻¹ * w * x) := mem_centralizer_iff.mp hzC _ hw'
-  calc w * (x * z * x⁻¹) = x * ((x⁻¹ * w * x) * z) * x⁻¹ := by group
-    _ = x * (z * (x⁻¹ * w * x)) * x⁻¹ := by rw [h1]
-    _ = x * z * x⁻¹ * w := by group
-
 @[expose] def centralizerModCenter (U : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ normalizer (U : Set G) ∧
     ∀ w ∈ U, x * w * x⁻¹ * w⁻¹ ∈ U ⊓ centralizer (U : Set G)}
@@ -38,7 +33,7 @@ theorem conj_mem_center_of_mem_normalizer {U : Subgroup G} {x : G}
     have e : x * y * w * (x * y)⁻¹ * w⁻¹ =
         (x * (y * w * y⁻¹ * w⁻¹) * x⁻¹) * (x * w * x⁻¹ * w⁻¹) := by group
     rw [e]
-    exact mul_mem (conj_mem_center_of_mem_normalizer hxN (hy w hw)) (hx w hw)
+    exact mul_mem (conj_mem_inf_centralizer_of_mem_normalizer hxN (hy w hw)) (hx w hw)
   one_mem' := ⟨one_mem _, fun w _ => by
     rw [one_mul, inv_one, mul_one, mul_inv_cancel]
     exact one_mem _⟩
@@ -65,7 +60,7 @@ theorem conj_mem_centralizerModCenter {U : Subgroup G} {g : G}
   have e : g * x * g⁻¹ * w * (g * x * g⁻¹)⁻¹ * w⁻¹ =
       g * (x * (g⁻¹ * w * g) * x⁻¹ * (g⁻¹ * w * g)⁻¹) * g⁻¹ := by group
   rw [e]
-  exact conj_mem_center_of_mem_normalizer hg (hx _ hw')
+  exact conj_mem_inf_centralizer_of_mem_normalizer hg (hx _ hw')
 
 end ModCenter
 
@@ -87,8 +82,8 @@ theorem t_not_mem_centralizerModCenter
   rintro ⟨-, ht⟩
   obtain ⟨-, -, ⟨c, hc, c', hc', hcc'⟩, -⟩ :=
     hD.u1.product_facts_of_card_sylow hD.start hD.card_sylow hD.r2 hY hinf hcomm ht₁ ht₂
-  have hcU : c ∈ U₁ := hY ▸ mem_sup_left hc
-  have hc'U : c' ∈ U₁ := hY ▸ mem_sup_left hc'
+  have hcU : c ∈ U₁ := hY ▸ Subgroup.mem_sup_left hc
+  have hc'U : c' ∈ U₁ := hY ▸ Subgroup.mem_sup_left hc'
   obtain ⟨-, hzC⟩ := mem_inf.mp (ht c hcU)
   have e : t * c * t⁻¹ = (t * c * t⁻¹ * c⁻¹) * c := by group
   have h1 : (t * c * t⁻¹) * c' = c' * (t * c * t⁻¹) := (hcomm c' hc' _ (ht₁ c hc)).symm
@@ -146,7 +141,7 @@ theorem mem_szT₁_of_mem_centralizerModCenter
         exact one_mem _
   by_cases hx1 : x ∈ szT₁ L T ⊔ zpowers t
   · obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hx1
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
     · rw [mul_one]
       exact hw
     · exfalso
@@ -155,7 +150,7 @@ theorem mem_szT₁_of_mem_centralizerModCenter
       rwa [inv_mul_cancel_left] at this
   · exfalso
     obtain ⟨φ, hφ, hcyc⟩ := h.exists_outHom_of_card_sylow hS2
-    have : Finite (MulAut L) := U3Start.finite_mulAut L
+    have : Finite (MulAut L) := QuasithinUnique.Out21.finite_mulAut L
     have hp : IsPGroup 2 φ.range :=
       h.isPGroup.of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
     have hx1' : φ ⟨x, hxT⟩ ≠ 1 := fun e => hx1 ((hφ _).mp e)
@@ -226,10 +221,10 @@ theorem mem_of_mem_centralizerModCenter
   by_contra hyU
   have hlt : U₁ ⊔ zpowers t < K ⊔ zpowers t := by
     refine lt_of_le_of_ne (sup_le_sup_right (le_inf hUK hUP) _) fun heq => hyU ?_
-    have hy' : y ∈ U₁ ⊔ zpowers t := heq ▸ mem_sup_left (mem_inf.mpr ⟨hy, hyP⟩)
+    have hy' : y ∈ U₁ ⊔ zpowers t := heq ▸ Subgroup.mem_sup_left (mem_inf.mpr ⟨hy, hyP⟩)
     obtain ⟨u, hu, z, hz, rfl⟩ :=
-      exists_mul_eq_of_mem_sup_of_le_normalizer ((zpowers_le (G := G)).mpr htU) hy'
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+      linodd_mem_sup_decomp ((zpowers_le (G := G)).mpr htU) hy'
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
     · rw [mul_one]
       exact hu
     · exfalso
@@ -238,15 +233,15 @@ theorem mem_of_mem_centralizerModCenter
       rwa [inv_mul_cancel_left] at this
   have hQ2 : IsPGroup 2 (K ⊔ zpowers t : Subgroup G) :=
     hP2.to_le (sup_le inf_le_right ((zpowers_le (G := G)).mpr htP))
-  obtain ⟨z, hzQ, hzH, hzN⟩ := exists_mem_normalizer_not_mem_of_lt_pGroup hQ2 hlt
-  obtain ⟨k, hk, e, he, rfl⟩ := exists_mul_eq_of_mem_sup_of_le_normalizer htK hzQ
-  have heH : e ∈ U₁ ⊔ zpowers t := mem_sup_right he
+  obtain ⟨z, hzQ, hzH, hzN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hQ2 hlt
+  obtain ⟨k, hk, e, he, rfl⟩ := linodd_mem_sup_decomp htK hzQ
+  have heH : e ∈ U₁ ⊔ zpowers t := Subgroup.mem_sup_right he
   have hkH : k ∉ U₁ ⊔ zpowers t := fun hm => hzH (mul_mem hm heH)
   have hkN : k ∈ normalizer ((U₁ ⊔ zpowers t : Subgroup G) : Set G) := by
     have := mul_mem hzN (inv_mem (le_normalizer heH))
     rwa [mul_inv_cancel_right] at this
   have hkt : k * t * k⁻¹ ∈ U₁ ⊔ zpowers t :=
-    (mem_normalizer_iff.mp hkN t).mp (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.mp hkN t).mp (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨w, hw, hwe⟩ := hU.conj_of_mem k hkt
   have hxC : w⁻¹ * k ∈ centralizer ({t} : Set G) := by
     rw [mem_centralizer_singleton_iff]
@@ -263,7 +258,7 @@ theorem mem_of_mem_centralizerModCenter
   apply hkH
   have ek : k = w * (w⁻¹ * k) := by group
   rw [ek]
-  exact mem_sup_left (mul_mem hw (hU.le (mem_sup_left hxT₁)))
+  exact Subgroup.mem_sup_left (mul_mem hw (hU.le (Subgroup.mem_sup_left hxT₁)))
 
 end U3EndingData
 

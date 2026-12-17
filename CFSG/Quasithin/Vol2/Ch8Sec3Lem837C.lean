@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem837A
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem837KG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,11 +16,6 @@ namespace Ch837
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isSylowTwoOf_of_le {T H : Subgroup G} (hT : quasithinIsSylowTwo T) (hTH : T ≤ H) :
-    IsSylowTwoOf T H :=
-  ⟨hTH, hT.1, fun h => hT.2 (h.trans (Subgroup.relIndex_dvd_index_of_le hTH))⟩
-
-omit [Finite G] in
 theorem zpowers_le_pCoreOf {H : Subgroup G} {z : G} (hz2 : orderOf z = 2) (hzH : z ∈ H)
     (hH : H ≤ Subgroup.centralizer ({z} : Set G)) : Subgroup.zpowers z ≤ pCoreOf 2 H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -28,7 +24,7 @@ theorem zpowers_le_pCoreOf {H : Subgroup G} {z : G} (hz2 : orderOf z = 2) (hzH :
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((Subgroup.zpowers_le).mpr hzH) (fun c hc => ?_) hz2grp
   have hcz : Commute c z := (Subgroup.mem_centralizer_iff.mp (hH hc) z rfl).symm
-  refine B6.mem_normalizer_of_forall_mem (fun y hy => ?_) (fun y hy => ?_)
+  refine r5e_mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
   · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [(hcz.zpow_right k).eq, mul_inv_cancel_right]
     exact hy
@@ -44,7 +40,7 @@ theorem pCoreOf_sup_eq_inf_centralizerSection {H X T : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Y := centralizerSection H X (pCoreOf 2 X) with hYdef
   have hTsyl : IsSylowTwoOf T (H ⊓ Subgroup.normalizer (X : Set G)) :=
-    isSylowTwoOf_of_le hT (le_inf hTH hTX)
+    isSylowTwoOf_of_isSylowTwo hT (le_inf hTH hTX)
   have hS : IsSylowTwoOf (T ⊓ Y) Y := isSylowTwoOf_inf_centralizerSection hTsyl
   have hsig := isSignalizer_of_isSylowTwoOf_centralizerSection hXH hS
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
@@ -55,7 +51,7 @@ theorem pCoreOf_sup_eq_inf_centralizerSection {H X T : Subgroup G}
       (sup_le hsig.2.2 fun t ht => ?_) hS.2.1
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hTY ht⟩
   have hTXT : IsSylowIn 2 T (X ⊔ T) :=
-    isSylowTwoOf_of_le hT le_sup_right
+    isSylowTwoOf_of_isSylowTwo hT le_sup_right
   have hOT : pCoreOf 2 (X ⊔ T) ≤ T := pCoreOf_le_of_isSylowIn hTXT
   have hOXT : pCoreOf 2 (X ⊔ T) ≤ X ⊔ T := CFSG.LieType.BorelTits.pCoreOf_le 2 _
   have hOY : pCoreOf 2 (X ⊔ T) ≤ Y := by
@@ -123,7 +119,7 @@ theorem normalizer_ch83S_le
     · exact Or.inr ⟨hc, rfl⟩
   have hT2 : IsPGroup 2 T := hyp.fsu.sylow.1
   have hTsyl : ∀ K : Subgroup G, T ≤ K → IsSylowIn 2 T K := fun K hTK =>
-    isSylowTwoOf_of_le hyp.fsu.sylow hTK
+    isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hTK
   have hST : ch83S T L z ≤ T := pCoreOf_le_of_isSylowIn (hTsyl _ le_sup_right)
   have hXL : ch83X T L z ≤ fsuL0 T L := (twoResidual_le _).trans inf_le_left
   have hQ : T ⊓ Subgroup.centralizer (fsuV T I : Set G) ≤ pCoreOf 2 (fsuL0 T L ⊔ T) := by
@@ -169,7 +165,7 @@ theorem ch83Yz_le_fsuM (h836 : Stmt8_3_6) (hYns : Claim837YNonsolv) {T L I : Sub
   have hTX : T ≤ Subgroup.normalizer (ch83X T L z : Set G) := fun t ht => by
     have h1 : t ∈ Subgroup.normalizer
         ((fsuL0 T L ⊓ Subgroup.centralizer ({z} : Set G) : Subgroup G) : Set G) :=
-      E1.mem_normalizer_inf (hTM ht) (Subgroup.le_normalizer (hTz ht))
+      mem_normalizer_inf_of_mem (hTM ht) (Subgroup.le_normalizer (hTz ht))
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 ⊢
     rw [ch83X, E1.map_twoResidual, h1]
   obtain ⟨-, hS⟩ := pCoreOf_sup_eq_inf_centralizerSection hyp.fsu.sylow hTz hXGz hTX
@@ -218,7 +214,7 @@ theorem inf_normalizer_ch83X_le
   have hTX : T ≤ Subgroup.normalizer (ch83X T L z : Set G) := fun t ht => by
     have h1 : t ∈ Subgroup.normalizer
         ((fsuL0 T L ⊓ Subgroup.centralizer ({z} : Set G) : Subgroup G) : Set G) :=
-      E1.mem_normalizer_inf (hTM ht) (Subgroup.le_normalizer (hTz ht))
+      mem_normalizer_inf_of_mem (hTM ht) (Subgroup.le_normalizer (hTz ht))
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 ⊢
     rw [ch83X, E1.map_twoResidual, h1]
   obtain ⟨-, hS⟩ := pCoreOf_sup_eq_inf_centralizerSection hyp.fsu.sylow hTz hXGz hTX

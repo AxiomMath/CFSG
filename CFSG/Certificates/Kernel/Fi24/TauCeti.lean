@@ -26,3 +26,14 @@ theorem top_eq :
 end CFSG.KC.Fi24Top
 
 end
+
+namespace CFSG.StandardType.D4Rank
+open Module
+open scoped Matrix
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem two_smul_vec (w : Fin (2 * 4) → K) : w + w = 0 := by
+  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
+  rw [← two_smul K w, h2, zero_smul]
+
+end CFSG.StandardType.D4Rank

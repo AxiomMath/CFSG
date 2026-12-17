@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918D0
 public import CFSG.Quasithin.Background.E3Defs
 public import CFSG.Quasithin.Background.B1MoreIrr
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBQSL2RootCommutator
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

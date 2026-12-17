@@ -74,10 +74,6 @@ theorem ZDSetup.card_eq_ncard_omega_sub_one_mul
   rw [← hcard, mul_comm]
 
 omit [Finite X] in
-theorem isPGroup_oTwoIn (H : Subgroup X) : IsPGroup 2 (oTwoIn H) :=
-  CFSG.pCore_isPGroup.map H.subtype
-
-omit [Finite X] in
 theorem eq_one_of_mem_oTwoIn_of_odd {H : Subgroup X} {x : X} (hx : x ∈ oTwoIn H)
     (hodd : Odd (orderOf x)) : x = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -103,26 +99,6 @@ theorem exists_pow_orderOf_eq_two_of_mem_oTwoIn {H : Subgroup X} {v : X} (hv : v
     rw [hj]
     exact dvd_pow_self 2 hj0
   exact ⟨orderOf v / 2, orderOf_pow_orderOf_div (orderOf_pos v).ne' hdvd⟩
-
-theorem card_mul_card_le_card_sup {V D : Subgroup X} (h : V ⊓ D = ⊥) :
-    Nat.card V * Nat.card D ≤ Nat.card ↥(V ⊔ D) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective (fun p : ↥V × ↥D => (⟨(p.1 : X) * p.2,
-    mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ : ↥(V ⊔ D))) ?_
-  rintro ⟨v, d⟩ ⟨v', d'⟩ hvd
-  have h1 : (v : X) * d = v' * d' := congrArg Subtype.val hvd
-  have h2 : (v' : X)⁻¹ * v = d' * (d : X)⁻¹ := by
-    calc (v' : X)⁻¹ * v = (v' : X)⁻¹ * (v * d) * (d : X)⁻¹ := by group
-      _ = (v' : X)⁻¹ * (v' * d') * (d : X)⁻¹ := by rw [h1]
-      _ = d' * (d : X)⁻¹ := by group
-  have h3 : (v' : X)⁻¹ * v ∈ V ⊓ D :=
-    Subgroup.mem_inf.mpr ⟨V.mul_mem (V.inv_mem v'.2) v.2, h2 ▸ D.mul_mem d'.2 (D.inv_mem d.2)⟩
-  rw [h, mem_bot] at h3
-  have hv : (v : X) = v' := (inv_mul_eq_one.mp h3).symm
-  have hd : (d : X) = d' := by
-    rw [hv] at h1
-    exact (mul_left_cancel h1)
-  exact Prod.ext (Subtype.ext hv) (Subtype.ext hd)
 
 theorem card_dvd_card_sub_one_of_semiregular {A V : Subgroup X}
     (hAV : ∀ a ∈ A, ∀ v ∈ V, a * v * a⁻¹ ∈ V)

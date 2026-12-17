@@ -135,17 +135,6 @@ private noncomputable def i1912_quotCenter_SU {Q F : Type} [Group Q] [Field F] [
     (QuotientGroup.quotientMulEquivOfEq
       (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 2) (f := f) hF hd hdq).2)
 
-private theorem i1912_fullLinear_false_iff (d q : ℕ) (Q : Type) [Group Q] :
-    FullLinearCover false d q Q ↔
-      ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q ∧ Nonempty (Q ≃* StatedSL d F) :=
-  Iff.rfl
-
-private theorem i1912_fullLinear_true_iff (d q : ℕ) (Q : Type) [Group Q] :
-    FullLinearCover true d q Q ↔
-      ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q ^ 2 ∧
-        Nonempty (Q ≃* StatedSU d q F) :=
-  Iff.rfl
-
 private def i1912_galois_transport {G : Type} [Group G] (r : ℕ) {c c' fe fe' : ℕ}
     [Fact c.Prime] [Fact c'.Prime] (hc : c = c') (hf : fe = fe')
     (e : G ≃* StatedProj (StatedSU r (c ^ fe) (GaloisField c (2 * fe)))) :

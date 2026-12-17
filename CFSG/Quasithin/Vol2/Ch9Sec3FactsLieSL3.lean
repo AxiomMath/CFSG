@@ -195,10 +195,6 @@ theorem mem_center_of_commute' {K : Type} [Field K] [Finite K] (hK : Nat.card K 
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_pCoreOf_iff {L : Subgroup G} (x : ↥L) :
-    (x : G) ∈ pCoreOf 2 L ↔ x ∈ CFSG.pCore 2 ↥L := CFSG.mem_openPCoreOf_iff x
-
-omit [Finite G] in
 theorem not_mem_of_orderOf_five {P : Subgroup G} (hP : IsPGroup 2 P) {y : G} (hy : orderOf y = 5)
     (hyP : y ∈ P) : False := by
   obtain ⟨k, hk⟩ := hP ⟨y, hyP⟩
@@ -225,9 +221,9 @@ theorem exists_pow_five_mem {L : Subgroup G} (hA5 : Nonempty (O2Q L ≃* alterna
     exact (by decide : finRotate 5 ≠ 1) this
   obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (ψ.symm σ)
   refine ⟨x, x.2, ?_, ?_⟩
-  · rw [← Subgroup.coe_pow, mem_pCoreOf_iff (x ^ 5), ← QuotientGroup.eq_one_iff,
+  · rw [← Subgroup.coe_pow, RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (x ^ 5), ← QuotientGroup.eq_one_iff,
       QuotientGroup.mk_pow, hx, ← map_pow, hσ5, map_one]
-  · rw [mem_pCoreOf_iff x, ← QuotientGroup.eq_one_iff, hx]
+  · rw [RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x, ← QuotientGroup.eq_one_iff, hx]
     intro h
     apply hσ1
     rw [← ψ.apply_symm_apply σ, h, map_one]
@@ -402,7 +398,7 @@ theorem sl3FourTorusFact_holds : SL3FourTorusFact := by
       group
     have h3 : k' * d' ^ i * k'⁻¹ * (d' ^ i)⁻¹ ∈ CFSG.pCore 2 ↥X :=
       (QuotientGroup.eq_one_iff _).mp h1
-    have h4 := (SL3Four.mem_pCoreOf_iff (k' * d' ^ i * k'⁻¹ * (d' ^ i)⁻¹)).mpr h3
+    have h4 := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (k' * d' ^ i * k'⁻¹ * (d' ^ i)⁻¹)).mpr h3
     simpa [commutatorElement_def, hk', hd'] using h4
 
 end CFSG.Quasithin.H13.Ch9

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input1919
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +59,7 @@ theorem layer_le119 {p : ℕ} (hp : p.Prime) {m : ℕ} {B M E A : Subgroup G} {a
         ((↥P ⧸ GLAPPrimeCore p ↥P) ⧸ Subgroup.center (↥P ⧸ GLAPPrimeCore p ↥P))) := by
     rcases hTK with ⟨h5, h⟩ | ⟨h3, h⟩
     · exact Or.inl ⟨h5, l119_isSporType_congr _ eP.symm h⟩
-    · exact Or.inr ⟨h3, l119_isLThreeFour_congr eP.symm h⟩
+    · exact Or.inr ⟨h3, HardMathSupport.Solomon.UniquenessMaximal.ia_isLThreeFour_of_mulEquiv eP.symm h⟩
   have h1 : ¬ IsLocallyOTwoBalancedWrtP p 1 (barOf p P) :=
     hNB _ p hPq (glaPPrimeCore_quotient_eq_bot hp) (by
       rcases hTP with ⟨h5, h⟩ | ⟨h3, h⟩
@@ -145,7 +147,7 @@ theorem no_bad119 {p : ℕ} {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgro
   have hKbT : (p = 5 ∧ IsSporType .Fi22 ↥Kb) ∨ (p = 3 ∧ IsLThreeFour (↥Kb ⧸ Subgroup.center ↥Kb)) := by
     rcases hK18 with ⟨h5, h⟩ | ⟨h3, h⟩
     · exact Or.inl ⟨h5, l119_isSporType_congr _ hKbe h⟩
-    · exact Or.inr ⟨h3, l119_isLThreeFour_congr (l119_centerQuot_equiv hKbe) h⟩
+    · exact Or.inr ⟨h3, HardMathSupport.Solomon.UniquenessMaximal.ia_isLThreeFour_of_mulEquiv (l119_centerQuot_equiv hKbe) h⟩
   have hKbT' : (p = 5 ∧ IsSporType .Fi22 (↥Kb ⧸ Subgroup.center ↥Kb)) ∨
       (p = 3 ∧ IsLThreeFour (↥Kb ⧸ Subgroup.center ↥Kb)) := by
     rcases hKbT with ⟨h5, h⟩ | ⟨h3, h⟩
@@ -204,7 +206,7 @@ theorem no_bad119 {p : ℕ} {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgro
       rw [hzeq, map_one]
     have hzpow : (z : G) ^ p = 1 := hApow _ hzA.2
     have hzC : (z : G) ∈ Cg a := z.2
-    have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := l119_isPGroup_zpowers hzpow
+    have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := ggIsPGroup_zpowers hzpow
     have hzpow' : z ^ p = 1 := by
       apply Subtype.ext
       simpa using hzpow
@@ -294,7 +296,7 @@ theorem inner_typec119 (hI23 : Input23_20_W) (h112 : Prop112Statement) (h111 : P
     refine sup_le ?_ ?_
     ·
       have hsub : IsSubnormal (K ⊓ Subgroup.centralizer ({x} : Set G)) (Cg a ⊓ Subgroup.centralizer ({x} : Set G)) :=
-        isSubnormal_inf hsnKC _
+        IsSubnormal.inf hsnKC _
       have hcore : GLAPPrimeCoreOf 3 (K ⊓ Subgroup.centralizer ({x} : Set G)) ≤
           GLAPPrimeCoreOf 3 (Cg a ⊓ Subgroup.centralizer ({x} : Set G)) :=
         glaPPrimeCoreOf_le_of_isSubnormal (by norm_num) hsub
@@ -308,7 +310,7 @@ theorem inner_typec119 (hI23 : Input23_20_W) (h112 : Prop112Statement) (h111 : P
       unfold GLAPLayer
       refine sSup_le fun Q hQ => ?_
       have hsubQ : IsSubnormal (K ⊓ Subgroup.centralizer ({x} : Set G)) (Cg a ⊓ Subgroup.centralizer ({x} : Set G)) :=
-        isSubnormal_inf hsnKC _
+        IsSubnormal.inf hsnKC _
       have hQ' : GLAPComponent 3 (Cg a ⊓ Subgroup.centralizer ({x} : Set G)) Q :=
         l119_glaPComponent_of_isSubnormal (by norm_num) hsubQ hQ
       have hJ : GLAPComponent 3 (Cg2 x a) Q := by
@@ -406,7 +408,7 @@ theorem lemma119_of_notBalanced (h118 : Lemma118Statement) (h111 : Prop111Statem
             apply Subtype.ext
             simpa using hAel.2 x hx.2
           rw [this, map_one]
-        exact l119_inducesInner_of_inner hxN ((hI7F _ hF).1 _ (l119_isPGroup_zpowers hpow))
+        exact l119_inducesInner_of_inner hxN ((hI7F _ hF).1 _ (ggIsPGroup_zpowers hpow))
     · subst h3
       exact inner_typec119 hI23 h112 h111 h115 hNB hnot hSec ha ha1 hnotD hK hKM hL hA0el hA0C
         hA0N hrank
@@ -610,7 +612,7 @@ theorem an_final126 (sib : Prop126b.Sib126) (inp : Inp126') {L : Subgroup G} (hL
     have := c.hz3
     rw [h1, orderOf_one] at this
     omega
-  have hd : IsPGroup 3 (Subgroup.zpowers z) := l119_isPGroup_zpowers (by
+  have hd : IsPGroup 3 (Subgroup.zpowers z) := ggIsPGroup_zpowers (by
     rw [← c.hz3]
     exact pow_orderOf_eq_one z)
   have hJb := Prop126b.glaPComponent_barX_inf_centralizer (p := 3) Nat.prime_three (M := Cg a) hzC hLC hzL hd hJ₀L
@@ -619,7 +621,7 @@ theorem an_final126 (sib : Prop126b.Sib126) (inp : Inp126') {L : Subgroup G} (hL
     refine Prop126b.isAltType_seven_quot_center ?_
     rcases c.ty3 with h | h
     · exact Or.inl (l119_isAltType_congr 7 e h)
-    · exact Or.inr (sec9_isHatSeven_of_mulEquiv e h)
+    · exact Or.inr (IsHatSeven.of_mulEquiv e h)
   have hzB : Prop126b.bar3 a z hzC ∈ barX 3 (Cg a) (E ⊓ A) :=
     ⟨⟨z, hzC⟩, (Subgroup.mem_subgroupOf).2 c.hz, rfl⟩
   have hzb1 : Prop126b.bar3 a z hzC ≠ 1 := by
@@ -661,7 +663,7 @@ theorem core_single126 (sib : Prop126b.Sib126) (inp : Inp126') {L : Subgroup G} 
           fun hL => (inp.notL227 X hL).1 (7 + 3 * k) (by omega) h⟩
     have hpK : 3 ∣ Nat.card ↥(barX 3 (Cg a) L) :=
       (Prop126b.three_dvd_card_barX c.hJ₀C c.three_dvd_J₀).trans
-        (Subgroup.card_dvd_of_le (barX_mono hJ₀L'))
+        (Subgroup.card_dvd_of_le (Lemma129.barX_mono129 hJ₀L'))
     have hKTy : Ty ((↥L ⧸ GLAPPrimeCore 3 ↥L) ⧸ Subgroup.center (↥L ⧸ GLAPPrimeCore 3 ↥L)) :=
       hTyiso _ _ (l119_centerQuot_equiv (quotEquivBarX Nat.prime_three hLC hL.2.1).symm) hty
     have hnobad := Prop126b.no_bad_gen (p := 3) Nat.prime_three Ty hTyiso hnb c.sec c.ha c.ha1 hL hLM hpK
@@ -716,7 +718,7 @@ theorem core_cycled126 (sib : Prop126b.Sib126) (inp : Inp126') {L : ZMod 3 → S
       · exact iSup_le fun i => le_iSup₂_of_le (L i) ⟨i, rfl⟩ le_rfl
     exact c.key (Set.range L) (by rintro _ ⟨j, rfl⟩; exact hL j) (by rintro _ ⟨j, rfl⟩; exact hall j)
       (by rw [hrange]; exact hJ₀S)
-  have hd : IsPGroup 3 (Subgroup.zpowers z) := l119_isPGroup_zpowers c.hz3'
+  have hd : IsPGroup 3 (Subgroup.zpowers z) := ggIsPGroup_zpowers c.hz3'
   have hzJ : z ∈ Subgroup.normalizer ((⨆ i, L i : Subgroup G) : Set G) := by
     rw [mem_normalizer_iff_gLBConj_eq]
     unfold GLBConj
@@ -733,7 +735,7 @@ theorem core_cycled126 (sib : Prop126b.Sib126) (inp : Inp126') {L : ZMod 3 → S
   have hcomm : ∀ X ∈ Set.range Kbs, ∀ X' ∈ Set.range Kbs, X ≠ X' → ∀ x ∈ X, ∀ y ∈ X',
       x * y = y * x := by
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ hne x hx y hy
-    exact comp_comm (h𝓛c _ ⟨i, rfl⟩) (h𝓛c _ ⟨j, rfl⟩) hne hx hy
+    exact RankFourTheoremC.PEmpty.P64Asm.component_commute (h𝓛c _ ⟨i, rfl⟩) (h𝓛c _ ⟨j, rfl⟩) hne hx hy
   have hsSup : sSup (Set.range Kbs) = barX 3 (Cg a) (⨆ i, L i) := by
     rw [Prop126b.barX_iSup_eq 3 L hLC, sSup_range]
   have hQ' : GLAPComponent 3 (sSup (Set.range Kbs) ⊓ Subgroup.centralizer
@@ -751,7 +753,7 @@ theorem core_cycled126 (sib : Prop126b.Sib126) (inp : Inp126') {L : ZMod 3 → S
     have h2 : (i : ZMod 3) + 1 ≠ i := by
       intro h
       have h3 := add_eq_left.1 h
-      exact Prop126b.zmod3_one_ne_zero h3
+      exact zmod3_one_ne_zero h3
     exact h2 this.symm
   have hzbord : orderOf (Prop126b.bar3 a z c.zC) = 3 := by
     refine orderOf_eq_prime (c.bar_pow c.hz c.zC) ?_
@@ -774,7 +776,7 @@ theorem core_cycled126 (sib : Prop126b.Sib126) (inp : Inp126') {L : ZMod 3 → S
     refine Prop126b.isAltType_seven_quot_center ?_
     rcases c.ty3 with h | h
     · exact Or.inl (l119_isAltType_congr 7 e' h)
-    · exact Or.inr (sec9_isHatSeven_of_mulEquiv e' h)
+    · exact Or.inr (IsHatSeven.of_mulEquiv e' h)
   have hX7 : IsAltType 7 (↥(Kbs i₀) ⧸ Subgroup.center ↥(Kbs i₀)) :=
     l119_isAltType_congr 7 e hJbty
   have hKTy : IsAltType 7 ((↥(L i₀) ⧸ GLAPPrimeCore 3 ↥(L i₀)) ⧸

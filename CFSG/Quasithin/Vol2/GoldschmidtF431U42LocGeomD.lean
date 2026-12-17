@@ -9,23 +9,6 @@ public section
 
 namespace CFSG.Quasithin.H13.F431.U42
 
-theorem mem_map_conj {G : Type*} [Group G] {W : Subgroup G} {c x : G} :
-    x ∈ W.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ W := by
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    simpa [mul_assoc] using hw
-  · intro h
-    exact ⟨_, h, by simp [mul_assoc]⟩
-
-theorem map_conj_map_conj {G : Type*} [Group G] (W : Subgroup G) (g k : G) :
-    (W.map (MulAut.conj k).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      W.map (MulAut.conj (g * k)).toMonoidHom := by
-  ext x
-  rw [mem_map_conj, mem_map_conj, mem_map_conj]
-  have : (g * k)⁻¹ * x * (g * k) = k⁻¹ * (g⁻¹ * x * g) * k := by group
-  rw [this]
-
 structure GeomData (G : Type) [Group G] where
   V2 : Subgroup G
   t : G

@@ -61,7 +61,7 @@ private theorem proposition_4_a_rightConjugateElem_mem_of_mem_rightConjugate
   rw [hmapped]
   simpa [rightConjugateElem_rightConjugateElem (a := h) htinv] using hh
 
-private theorem proposition_4_a_rightConjugateElem_mem_D
+public theorem proposition_4_a_rightConjugateElem_mem_D
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q : Subgroup G) (t : G)
     (hA1 : HypothesisA1 G Ω H D Q t) {d : G} (hd : d ∈ D) :
@@ -225,3 +225,37 @@ public theorem proposition_4_a
 
 end PFchapter1section1
 end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki.PFchapter1section1
+open CFSG
+open PFAppendixIII
+
+/-- The distinguished involution normalizes the two-point stabilizer `D`. -/
+public theorem proposition_5_involution_t_mem_normalizer_D
+    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
+    (H D Q : Subgroup G) (t : G)
+    (hA1 : HypothesisA1 G Ω H D Q t) :
+    t ∈ Subgroup.normalizer (D : Set G) := by
+  have htinv : t⁻¹ = t := hA1.involution_t.inv_eq_self
+  have htt : t * t = 1 := by
+    simpa [pow_two] using hA1.involution_t.sq_eq_one
+  rw [Subgroup.mem_normalizer_iff'']
+  intro d
+  constructor
+  · intro hd
+    simpa [rightConjugateElem, htinv] using
+      (proposition_4_a_rightConjugateElem_mem_D H D Q t hA1 (d := d) hd)
+  · intro hd
+    have hmem :=
+      proposition_4_a_rightConjugateElem_mem_D H D Q t hA1
+        (d := t⁻¹ * d * t) hd
+    have htd : t * (t * d) = d := by
+      calc
+        t * (t * d) = (t * t) * d := by simp [mul_assoc]
+        _ = 1 * d := by rw [htt]
+        _ = d := by simp
+    have hmem' : t * (t * d) ∈ D := by
+      simpa [rightConjugateElem, htinv, htt, mul_assoc] using hmem
+    simpa [htd] using hmem'
+
+end CFSG.BenderSuzuki.PFchapter1section1

@@ -50,7 +50,7 @@ public import CFSG.RankThree.PartOne.N143X.KF64WSimple
 public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public section
 
@@ -169,7 +169,7 @@ theorem mem_map_baseChange_of_frobenius_fixed_E7_of_bijective
   set σ : L ≃+* L := RingEquiv.ofBijective Fr hbij
   have hσ : σ.toRingHom = Fr := RingHom.ext fun _ => rfl
   have hσfix : ∀ c, σ c = c → c ∈ Set.range (algebraMap K L) := fun c hc =>
-    CFSG.RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq (by rw [← hFr]; exact hc)
+    LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq (by rw [← hFr]; exact hc)
   have hg' : g ∈ entrywiseFixedGroup Tag.E7 σ := ⟨hg, by
     change Units.map (entrywiseHom σ.toRingHom) g = g
     rw [hσ]
@@ -179,7 +179,7 @@ theorem mem_map_baseChange_of_frobenius_fixed_E7_of_bijective
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hhT
   have hbσ : (fun i => Units.map σ.toRingHom.toMonoidHom (b i)) = b := by
     apply rootDiagUnit_injective (τ := Tag.E7) (K := L)
-    rw [← baseChangeGL_rootDiagUnit, ← units_map_entrywiseHom_eq_baseChangeGL]
+    rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact hhF
   have hbK : ∀ i, ∃ c : Kˣ, Units.map (algebraMap K L).toMonoidHom c = b i := by
     intro i
@@ -202,7 +202,7 @@ theorem mem_map_baseChange_of_frobenius_fixed_E7_of_bijective
       exact ⟨yUnit Tag.E7 K i c', yUnit_mem_adjointGroup i c', baseChangeGL_yUnit _ i c'⟩
   obtain ⟨jK, hjKC, rfl⟩ := hjK
   have hb : rootDiagUnit Tag.E7 b = baseChangeGL (algebraMap K L) (rootDiagUnit Tag.E7 bK) := by
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext i
     exact (hbK i).symm
@@ -282,17 +282,6 @@ section Bridge
 
 open CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-theorem frob_pow_apply
-
-     {K : Type} [Field K] (σ₀ : K ≃+* K) (h : ∀ c, σ₀ c = c ^ 2) (a : ℕ)
-    (c : K) : (σ₀ ^ a) c = c ^ 2 ^ a := by
-  induction a generalizing c with
-  | zero => rw [pow_zero, pow_zero, pow_one]; rfl
-  | succ a ih =>
-    rw [pow_succ]
-    change (σ₀ ^ a) (σ₀ c) = _
-    rw [ih, h, ← pow_mul, pow_succ']
-
 theorem exists_e_j
 
      {n a p : ℕ} (hp : p.Prime) (hn : 0 < n) (h1 : n ∣ a * p) (h2 : ¬ n ∣ a) :
@@ -332,7 +321,7 @@ theorem fieldImage_frob
     have : σ ∈ Subgroup.zpowers σ₀ := hzp ▸ Subgroup.mem_top σ
     rw [← hfin₀.mem_powers_iff_mem_zpowers] at this
     exact this
-  have hσa : ∀ c, σ c = c ^ 2 ^ a := fun c => by rw [← ha, frob_pow_apply σ₀ hσ₀]
+  have hσa : ∀ c, σ c = c ^ 2 ^ a := fun c => by rw [← ha, l937z_sua_frob_pow σ₀ hσ₀]
   have hfk : ∀ (k : ℕ) (r : TableBExc.RecipeGroup τ K),
       (eR τ K ((f ^ k) r) : ModGL τ K) =
         baseChangeGL (iterateFrobenius K 2 (a * k)) (eR τ K r) := by
@@ -365,7 +354,7 @@ theorem fieldImage_frob
       have := xOp_injective _ (congrArg Units.val this)
       rwa [iterateFrobenius_def] at this
     have : σ₀ ^ (a * m) = 1 := RingEquiv.ext fun c => by
-      rw [frob_pow_apply σ₀ hσ₀, hc]; rfl
+      rw [l937z_sua_frob_pow σ₀ hσ₀, hc]; rfl
     rw [← hord]
     exact orderOf_dvd_of_pow_eq_one this
   have h1 : n ∣ a * p := hfix p fun r => by
@@ -374,7 +363,7 @@ theorem fieldImage_frob
     intro hna
     have hσ1 : σ₀ ^ a = 1 := orderOf_dvd_iff_pow_eq_one.1 (hord ▸ hna)
     have hid : iterateFrobenius K 2 (a * 1) = RingHom.id K := RingHom.ext fun c => by
-      rw [iterateFrobenius_def, mul_one, ← frob_pow_apply σ₀ hσ₀, hσ1]; rfl
+      rw [iterateFrobenius_def, mul_one, ← l937z_sua_frob_pow σ₀ hσ₀, hσ1]; rfl
     have hf1 : f = 1 := by
       ext r
       apply (eR τ K).injective

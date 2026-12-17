@@ -28,9 +28,9 @@ theorem sporL3DownInner_McL
 theorem sporL3DownInner_ONan
     (hbr : SporadicBridges) : SporL3DownInner .ONan := by
   have : Finite NativeSporadic.ON := Nat.finite_of_card_ne_zero (by
-    rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+    rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   refine sporL3DownInner_of_comp NativeSporadic.ON (hbr .ONan)
-    (by rw [CFSG.Sporadic.ON.card_ON]; exact noL3Eq_460815505920) ?_
+    (by rw [CFSG.Sporadic.ON.card_ON_eq]; exact noL3Eq_460815505920) ?_
   intro x hx
   refine noL3Comp_of_noDvd ?_
   rw [CFSG.RankThree.PartTwo.KFacts.K426Rest.onThreeCentralizer x hx]

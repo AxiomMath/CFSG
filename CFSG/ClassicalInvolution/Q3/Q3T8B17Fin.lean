@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T8B17S
 public import CFSG.ClassicalInvolution.Q3.Q3T8B17M
 public import CFSG.ClassicalInvolution.Q3.Q3PPFundPSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -70,13 +72,13 @@ theorem linkModelFacts_of_psl (D : LieSystemDataU 3 1 (Fin 1) Y Φ)
     exact hsurj
   have hker := castHom_ker_le_center hc' _ (D.ker_le_center 0)
   have hZ : Subgroup.center SL(3, GaloisField 3 1) = ⊥ :=
-    Q3PP.center_sl3_eq_bot Q3PP.natCard_gf3
+    center_sl3_eq_bot Q3Z.natCard_galoisField_three
   have hinj : Function.Injective (castHom hc' (D.hom 0)) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     exact hker.trans hZ.le
   exact LinkModelFacts.of_mulEquiv
     (MulEquiv.ofBijective (castHom hc' (D.hom 0)) ⟨hinj, hsurj'⟩).symm
-    (linkModelFacts_sl3 Q3PP.natCard_gf3)
+    (linkModelFacts_sl3 Q3Z.natCard_galoisField_three)
 
 theorem linkModelFacts_of_m11 (D : LieSystemDataU 3 1 (Fin 1) Y Φ)
     (hc : D.kind 0 = Q3.CompData.m11) : LinkModelFacts Y := by
@@ -85,7 +87,7 @@ theorem linkModelFacts_of_m11 (D : LieSystemDataU 3 1 (Fin 1) Y Φ)
     rw [← MonoidHom.range_eq_top, range_castHom, MonoidHom.range_eq_top]
     exact hsurj
   have hker := castHom_ker_le_center hc _ (D.ker_le_center 0)
-  have hZ : Subgroup.center ↥NativeSporadic.M11 = ⊥ := Q3.center_m11_eq_bot Q3.m11Facts
+  have hZ : Subgroup.center ↥NativeSporadic.M11 = ⊥ := Q3.center_m11_eq_bot MilestoneAssembly.m11Facts
   have hinj : Function.Injective (castHom hc (D.hom 0)) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     exact hker.trans hZ.le

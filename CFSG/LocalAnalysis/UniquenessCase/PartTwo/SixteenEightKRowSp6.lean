@@ -17,11 +17,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
   {hV : IsElemAbelian 2 V}
 
-private theorem s16k_isSpn_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsSpn X n a) : IsSpn Y n a := by
-  obtain ⟨hev, K, hK, hKf, hcard, ⟨eS⟩⟩ := h
-  exact ⟨hev, K, hK, hKf, hcard, ⟨e.symm.trans eS⟩⟩
-
 theorem s16k_false_of_sp6 (h : S16gRowCtx D V₀ V L hV)
     (hGA : CFSG.Open.GriessAllModelsStatement) (hSpC : RSp6SpinCent) (hSpF : RSp6SpinForm)
     (hSpSt : RSp6SpinStab)
@@ -53,7 +48,7 @@ theorem s16k_false_of_sp6 (h : S16gRowCtx D V₀ V L hV)
       exact Subgroup.mem_bot.2 (by rw [Subgroup.mem_bot.1 hu, map_one])
     · intro J hJ _ _
       exact hirrImp hirr J (fun l hl b hb => hJ l hl b hb)
-  have hLsp : IsSpn ↥L' 6 1 := s16k_isSpn_of_mulEquiv eL hS
+  have hLsp : IsSpn ↥L' 6 1 := UC22.isSpn_of_mulEquiv eL hS
   have hcent : Subgroup.centralizer (L' : Set (MulAut Q)) = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro c hc
@@ -82,7 +77,7 @@ theorem s16k_false_of_sp6 (h : S16gRowCtx D V₀ V L hV)
   let := hQ2c
   let := hQ2f
   have hcard2_8 : Nat.card Q₂ = 2 ^ 8 := by rw [hcard2, hm]
-  have hρ_sp : IsSpn ↥ρ.range 6 1 := s16k_isSpn_of_mulEquiv (MonoidHom.ofInjective hρ) hS
+  have hρ_sp : IsSpn ↥ρ.range 6 1 := UC22.isSpn_of_mulEquiv (MonoidHom.ofInjective hρ) hS
   have hρ_rk : rk ↥(⊤ : Subgroup Q₂) = 8 := by
     unfold rk
     rw [Subgroup.card_top, hcard2_8]

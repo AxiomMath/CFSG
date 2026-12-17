@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmNonsing
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmIso
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmVec
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2OmegaPts
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -50,8 +51,8 @@ theorem rrOm_smul {a b : F6} (ha : qMinus a = 1) (hb : qMinus b = 1) (x : F6) :
     rrOm ha hb • x = transv a (transv b x) := by
   show (reflect qMinusForm a * reflect qMinusForm b) x = _
   rw [mul_apply_eq_comp,
-    reflect_apply_of_map_eq_one (Q := qMinusForm) (v := b) (by rwa [qMinusForm_apply]),
-    reflect_apply_of_map_eq_one (Q := qMinusForm) (v := a) (by rwa [qMinusForm_apply]),
+    LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one (Q := qMinusForm) (b := b) (by rwa [qMinusForm_apply]),
+    LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one (Q := qMinusForm) (b := a) (by rwa [qMinusForm_apply]),
     polar_qMinusForm, polar_qMinusForm]
   rfl
 
@@ -105,3 +106,54 @@ theorem om_pair_trans {s t : F6} (hs : qMinus s = 1) (ht : qMinus t = 0)
 end CFSG.RankThree.PartTwo.Sec21.FF84.S4
 
 end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+open CFSG.ComponentClassification.AS81
+open CFSG.ComponentClassification.AS81.Sec2Omega
+
+public theorem pm_add_left (x y z : F6) :
+    polarMinus (x + y) z = polarMinus x z + polarMinus y z := by
+  simp only [polarMinus, Pi.add_apply]
+  ring
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+open CFSG.ComponentClassification.AS81
+open CFSG.ComponentClassification.AS81.Sec2Omega
+
+public theorem pm_smul_left (c : ZMod 2) (x z : F6) : polarMinus (c • x) z = c * polarMinus x z := by
+  simp only [polarMinus, Pi.smul_apply, smul_eq_mul]
+  ring
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+open CFSG.RankThree.PartTwo.Sec21.FF84
+open CFSG.ComponentClassification.AS81
+open CFSG.ComponentClassification.AS81.Sec2Omega
+open scoped commutatorElement
+
+public theorem polarMinus_smul (g : OmG) (x y : F6) : polarMinus (g • x) (g • y) = polarMinus x y := by
+  have h1 := qMinus_add (g • x) (g • y)
+  have h2 := qMinus_add x y
+  have h3 : g • x + g • y = g • (x + y) := (smul_add g x y).symm
+  rw [h3] at h1
+  have e1 : ∀ v : F6, qMinus (g • v) = qMinus v := fun v => qMinus_apply_of_mem g.2 v
+  rw [e1, e1, e1, h2] at h1
+  exact (add_left_cancel h1).symm
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+open CFSG.ComponentClassification.AS81
+open CFSG.ComponentClassification.AS81.Sec2Omega
+
+public theorem pm_add_right (x y z : F6) :
+    polarMinus x (y + z) = polarMinus x y + polarMinus x z := by
+  simp only [polarMinus, Pi.add_apply]
+  ring
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4

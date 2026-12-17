@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979W3.Cert690.Statements
 public import CFSG.LargeExtraspecial.S9FiveB
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseExtraspecial
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -131,7 +133,7 @@ theorem isPGroup_Q0 : IsPGroup 2 Q0 :=
   IsPGroup.of_card (n := 7) (by rw [card_Q0]; norm_num)
 
 theorem isExtraspecialPGroup_Q0 : IsExtraspecialPGroup 2 Q0 :=
-  CFSG.LargeExtraspecial.S9.isExtraspecialPGroup_of_center isPGroup_Q0 card_Q0Z Q0Z_le_center
+  Quasithin.RonanF95.isExtraspecial_of_pairing isPGroup_Q0 card_Q0Z Q0Z_le_center
     commutator_mem_Q0Z sq_mem_Q0Z (fun _ hx => mem_Q0Z_of_forall_mul_comm hx)
     exists_not_mem_Q0Z
 
@@ -185,7 +187,7 @@ theorem qPlus_q0Equiv (u : Additive (Group.Abelianization Q0)) :
       apply h
       rw [hsq, hb0]
       rfl
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (beta0 x.v x.v) with h0 | h1
+    rcases zmod2_cases (beta0 x.v x.v) with h0 | h1
     · exact absurd h0 hb
     · rw [← beta0_self, h1]
 

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.Digits
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Wts
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -20,18 +21,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {V : Type} [AddCommGroup V] [Module k V]
-
-theorem exists_sq_unit (u : Kˣ) : ∃ z : Kˣ, z ^ 2 = u := by
-  have hinj : Function.Injective (fun z : Kˣ => z ^ 2) := by
-    intro a b h
-    have h1 : (a : K) ^ 2 = (b : K) ^ 2 := by
-      have := congrArg Units.val h
-      simpa using this
-    have h2 : frobenius K 2 (a : K) = frobenius K 2 (b : K) := by
-      simpa [frobenius_def] using h1
-    exact Units.ext ((frobenius_inj K 2) h2)
-  obtain ⟨z, hz⟩ := Finite.injective_iff_surjective.1 hinj u
-  exact ⟨z, hz⟩
 
 theorem hm_conj_xr (i s : N6) (t : Kˣ) (c : K) :
     e6Data_valid.hm K i t * e6Data_valid.xm K (Pi.single s 1) c * (e6Data_valid.hm K i t)⁻¹ =

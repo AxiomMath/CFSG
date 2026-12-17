@@ -25,14 +25,9 @@ theorem diag_mul {x y : MulAut U} (hx : x ∈ L₁) (hy : y ∈ L₁) :
     _ = x * ((t * x * t⁻¹) * y) * (t * y * t⁻¹) := by rw [h]
     _ = x * (t * x * t⁻¹) * (y * (t * y * t⁻¹)) := by group
 
-omit hcomm hsw in
-theorem inv_eq_self : t⁻¹ = t := by
-  rw [inv_eq_iff_mul_eq_one]
-  exact ht
-
 theorem diag_comm_t {l : MulAut U} (hl : l ∈ L₁) : t * diag t l = diag t l * t := by
   have h := hcomm l hl _ (hsw l hl)
-  have hti : t⁻¹ = t := inv_eq_self ht
+  have hti : t⁻¹ = t := LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K64.inv_eq_of_mul_self ht
   simp only [diag]
   calc t * (l * (t * l * t⁻¹)) = (t * l * t⁻¹) * l * t := by rw [hti]; group
     _ = l * (t * l * t⁻¹) * t := by rw [← h]

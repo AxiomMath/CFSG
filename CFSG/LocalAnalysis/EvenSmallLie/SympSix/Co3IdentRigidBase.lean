@@ -2,6 +2,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentRigidCheckInputs
+import Certificates.Kernel.LocalComp.Co3IdentModel
 
 @[expose] public section
 
@@ -141,8 +142,6 @@ theorem expProf_eq
   rw [expProf]
   exact List.map_congr_left fun m _ => by rw [zcA_eq (rep_powA ht (m + 1))]
 
-theorem gArrs_size : gArrs.size = 3 := by simp [gArrs]
-
 theorem perm_list_prod
     (l : List edgeGroup) : perm l.prod = (l.map perm).prod := by
   rw [← permHom_apply, map_list_prod]
@@ -153,7 +152,7 @@ theorem rep_prodA_gH
     Rep 276 (prodA 276 gArrs w) (perm (w.map gH).prod) := by
   rw [perm_list_prod, List.map_map]
   exact rep_prodA (x := fun i => perm (gH i)) (fun i hi => rep_gArrs i hi) w
-    (fun i hi => by rw [gArrs_size]; exact hw i hi)
+    (fun i hi => by rw [CertificateChecks.KernelLC.Co3Id.gsize]; exact hw i hi)
 
 theorem testsOK_of
     (σ : MulAut edgeGroup) (he : σ eH = aH) (ha : σ aH = eH)
@@ -246,13 +245,13 @@ theorem eq_of_gH
 
 theorem psiGArrs_getElem {m : ℕ} (hm : m < 3) :
     psiGArrs[m]! = compA 276 (genArr 3) (compA 276 gArrs[m]! (genArr 3)) := by
-  rw [psiGArrs, getElem!_pos _ m (by simp [gArrs_size, hm]), Array.getElem_map,
-    ← getElem!_pos gArrs m (by rw [gArrs_size]; exact hm)]
+  rw [psiGArrs, getElem!_pos _ m (by simp [CertificateChecks.KernelLC.Co3Id.gsize, hm]), Array.getElem_map,
+    ← getElem!_pos gArrs m (by rw [CertificateChecks.KernelLC.Co3Id.gsize]; exact hm)]
 
 theorem rep_psiG
     {m : ℕ} (hm : m < 3) : Rep 276 psiGArrs[m]! (perm (psi (gH m))) := by
   rw [psiGArrs_getElem hm, perm_psi, sP_inv, mul_assoc]
-  exact rep_compA rep_g3 (rep_compA (rep_gArrs m (by rw [gArrs_size]; exact hm)) rep_g3)
+  exact rep_compA rep_g3 (rep_compA (rep_gArrs m (by rw [CertificateChecks.KernelLC.Co3Id.gsize]; exact hm)) rep_g3)
 
 theorem psiForm_spec
     {σ : MulAut edgeGroup} {Y : Array (Array ℕ)}

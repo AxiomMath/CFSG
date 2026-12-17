@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Local
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Layer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -43,12 +45,6 @@ end Solvable
 section Transfer
 
 variable {G : Type*} [Group G]
-
-theorem charTwo_subgroupOf {X L : Subgroup G} (hXL : X ≤ L) (h : CharTwo X) :
-    CharTwo (X.subgroupOf L) := by
-  rw [CFSG.QuasithinUnique.charTwo_iff_internal] at h ⊢
-  exact CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
-    (Subgroup.subgroupOfEquivOfLe hXL).symm h
 
 theorem mem_oTwoUpper_subgroupOf [Finite G] {I K L : Subgroup G} (hKI : K ≤ I) (hLK : L ≤ K)
     (hL : L = oTwoUpper L) {v : G} (hv : v ∈ L) (hvI : v ∈ I) :
@@ -103,7 +99,7 @@ theorem isSylowIn (h : Hyp15422 s) :
 
 theorem not_centralizer_le (h : Hyp15422 s) :
     ¬ Subgroup.centralizer (Open.pCore 2 ↥s.I : Set ↥s.I) ≤ Open.pCore 2 ↥s.I :=
-  fun hc => h.hI (CFSG.QuasithinUnique.charTwo_iff_internal.mpr hc)
+  fun hc => h.hI (F6.charTwo_iff_centralizer_le.mpr hc)
 
 theorem oddCore (h : Hyp15422 s) :
     ∀ B : Subgroup ↥s.I, B.Normal → Odd (Nat.card B) → B = ⊥ := by
@@ -136,7 +132,7 @@ theorem inf_pPrimeCore_eq_bot (h : Hyp15422 s) :
   intro x hx
   have hx2 : (x : G) ^ 2 = 1 := (mem_quasithinOmegaOneCenter_iff.mp hx.1).2.2
   have hxQ : x ∈ Open.pCore 2 ↥s.I := mem_of_isPGroup_zpowers h.isSylowIn hx.2
-    (isPGroup_zpowers_of_sq (Subtype.ext (by simpa using hx2)))
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one (Subtype.ext (by simpa using hx2)))
   have hxZ : (x : G) ∈ quasithinOmegaOneCenter T ⊓ pCoreOf 2 s.I :=
     ⟨hx.1, mem_pCore_iff.mp hxQ⟩
   rw [omegaOneCenter_inf_pCoreOf_eq_bot s h.hyp h.h17 h.h19 h.h20 h.hI, Subgroup.mem_bot] at hxZ
@@ -209,7 +205,7 @@ theorem config (h : Hyp15422 s) :
       rw [← G₁_inf_G₂ s h.hyp h.h12 h.h19]
       exact ⟨ht.1, ht.2⟩
     have hc : t * x = x * t := Subtype.ext ((Subgroup.mem_centralizer_iff.mp
-      (mem_quasithinOmegaOneCenter_iff.mp hx).2.1) t (T₀_le s htT₀))
+      (mem_quasithinOmegaOneCenter_iff.mp hx).2.1) t (Setting15419.T₀_le s htT₀))
     rw [← map_mul, ← map_mul, hc]
   · obtain ⟨z, hz, hz1, hzc⟩ := exists_mem_centralizer_G₁ s h.hnot h.h14
     have hzI : z ∈ s.I := hZI hz
@@ -231,7 +227,7 @@ theorem config (h : Hyp15422 s) :
     refine ⟨π ⟨z, hzI⟩, ⟨⟨z, hzI⟩, hz, rfl⟩, h.mk_ne_one hz hz1, ?_⟩
     rw [hzv, oTwoUpper_map]
     exact Subgroup.mem_map_of_mem π (mem_oTwoUpper_subgroupOf le_sup_left le_sup_left
-      (factor_L₁ s).eq_oTwoUpper hv hvI)
+      (L15421.factor_L₁ s).eq_oTwoUpper hv hvI)
   · obtain ⟨z, hz, hz1, hzI', v, hvI', hv, hzv⟩ := h.swap.exists_mk_eq
     have hzI : z ∈ s.I := by rw [← swapSetting_I s]; exact hzI'
     have hvI : v ∈ s.I := by rw [← swapSetting_I s]; exact hvI'
@@ -246,7 +242,7 @@ theorem config (h : Hyp15422 s) :
     refine ⟨π ⟨z, hzI⟩, ⟨⟨z, hzI⟩, hz, rfl⟩, h.mk_ne_one hz hz1, ?_⟩
     rw [hzv', oTwoUpper_map]
     exact Subgroup.mem_map_of_mem π (mem_oTwoUpper_subgroupOf le_sup_right le_sup_left
-      (factor_L₂ s).eq_oTwoUpper hv hvI)
+      (L15421.factor_L₂ s).eq_oTwoUpper hv hvI)
   · intro hsolv
     have hNsolv : Group.IsSolvable ↥N := htr.isSolvable_pPrimeCore
     have : Group.IsSolvable ↥s.I := Group.isSolvable_of_ker_le_range N.subtype π
@@ -263,10 +259,10 @@ theorem exists_u (h : Hyp15422 s) :
   obtain ⟨hzT, hzC, hz2⟩ := mem_quasithinOmegaOneCenter_iff.mp hz
   refine ⟨⟨z, hzI⟩, omegaOneCenter_le_T₀ s hz, fun t ht => ?_, Subtype.ext (by simpa using hz2),
     h.mk_ne_one hz hz1, ?_, ?_⟩
-  · exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hzC) t (T₀_le s ht))
+  · exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hzC) t (Setting15419.T₀_le s ht))
   · rw [hzv]
     have hv' := mem_oTwoUpper_subgroupOf (le_sup_left : s.G₁ ≤ s.I) le_sup_left
-      (factor_L₁ s).eq_oTwoUpper hv hvI
+      (L15421.factor_L₁ s).eq_oTwoUpper hv hvI
     have hv'' : (⟨v, hvI⟩ : ↥s.I) ∈ oTwoUpper (⊤ : Subgroup ↥s.I) := oTwoUpper_mono le_top hv'
     have hmap := oTwoUpper_map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥s.I)) (⊤ : Subgroup ↥s.I)
     rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at hmap
@@ -289,9 +285,9 @@ theorem oTwoUpper_le_closure (h : Hyp15422 s) :
     oTwoUpper (⊤ : Subgroup ↥s.I) ≤ Subgroup.closure {y : ↥s.I | y ^ 3 = 1} := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have htr := h.triple.subgroupOf
-  rw [← F6.twoResidual_eq_oTwoUpper, F6.twoResidual_top_eq htr, F6.twoResidual_eq_oTwoUpper,
-    F6.twoResidual_eq_oTwoUpper]
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (isPGroup_T₀ s h.hyp)
+  rw [← H13.twoResidual_eq_oTwoUpper_bridge, F6.twoResidual_top_eq htr, H13.twoResidual_eq_oTwoUpper_bridge,
+    H13.twoResidual_eq_oTwoUpper_bridge]
+  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (L15421.isPGroup_T₀ s h.hyp)
   have hcard : ∀ (s' : Setting15419 G T), s'.T₀ = s.T₀ → s'.I = s.I →
       Nat.card ↥(s'.G₁.subgroupOf s.I) = 2 ^ a * 3 := by
     intro s' hT hI
@@ -331,7 +327,7 @@ theorem stmt15422_of_caseEight
   obtain ⟨u, huT, huc, hu2, hu1, huO, huC⟩ := h.exists_u
   have hT₀I := T₀_le_I s
   have hT₀2 : IsPGroup 2 (s.T₀.subgroupOf s.I) :=
-    (isPGroup_T₀ s hyp).of_equiv (Subgroup.subgroupOfEquivOfLe hT₀I).symm
+    (L15421.isPGroup_T₀ s hyp).of_equiv (Subgroup.subgroupOfEquivOfLe hT₀I).symm
   obtain ⟨K, hKO, hKT, ⟨eK⟩, φ, hφs, hφk, hφT⟩ := exists_alternatingGroup h.isSylowIn
     (CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥s.I)).symm h.oddCore h.not_centralizer_le
     hc.amalgam.pCore_eq_bot hT₀2 (isSylowTwoOf_T₀ s h19 h20).2.2 huT huc hu2 hu1 huO huC
@@ -347,7 +343,7 @@ theorem stmt15422_of_caseEight
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
     constructor
     · intro hx
-      refine ⟨T₀_le s (hφT hx), ?_⟩
+      refine ⟨Setting15419.T₀_le s (hφT hx), ?_⟩
       rw [hφk] at hx
       rw [Subgroup.mem_centralizer_iff]
       rintro _ ⟨k, hk, rfl⟩

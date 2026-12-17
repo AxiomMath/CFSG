@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -121,12 +123,6 @@ theorem commutator_apply_mul_inv_mem_of_cyclic {M N : Subgroup A}
     fun _ hw => apply_mul_inv_mem_of_subquotMap hM hN (apply_commutator_eq_of_isCyclic
       (subquotMap M N hM hN) (subquotMap_one hM hN) (subquotMap_mul hM hN) τ₁ τ₂) hw⟩
 
-theorem mul_eq_mul_inv_mul {p q a b u : A} :
-    p * a * (q * b)⁻¹ = (p * (b * u⁻¹)⁻¹) * (q * (a * u⁻¹)⁻¹)⁻¹ := by
-  apply Additive.ofMul.injective
-  simp only [ofMul_mul, ofMul_inv]
-  abel
-
 theorem commutator_apply_mul_inv_mem_of_unipotent {M N : Subgroup A} {τ₁ τ₂ : MulAut A}
     (h₁M : ∀ x, τ₁ x * x⁻¹ ∈ M) (h₂M : ∀ x, τ₂ x * x⁻¹ ∈ M)
     (h₁N : ∀ w ∈ M, τ₁ w * w⁻¹ ∈ N) (h₂N : ∀ w ∈ M, τ₂ w * w⁻¹ ∈ N) (x : A) :
@@ -196,10 +192,6 @@ section Structure
 
 variable {p : ℕ} [hp : Fact p.Prime] {A : Type*} [CommGroup A]
 
-theorem ofAdd_eq_pow_val {n : ℕ} [NeZero n] (x : ZMod n) :
-    Multiplicative.ofAdd x = Multiplicative.ofAdd (1 : ZMod n) ^ x.val := by
-  rw [← ofAdd_nsmul, nsmul_one, ZMod.natCast_zmod_val]
-
 theorem ofAdd_pow_card {n : ℕ} (x : ZMod n) : Multiplicative.ofAdd x ^ n = 1 := by
   rw [← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul, ofAdd_zero]
 
@@ -240,9 +232,9 @@ theorem eq_mul_of_mulEquiv_prod (a : A) :
   rw [map_mul, map_pow, map_pow, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]
   refine Prod.ext ?_ ?_
   · simp only [Prod.fst_mul, Prod.pow_fst, one_pow, mul_one]
-    rw [← ofAdd_eq_pow_val, ofAdd_toAdd]
+    rw [← ofAdd_eq_pow, ofAdd_toAdd]
   · simp only [Prod.snd_mul, Prod.pow_snd, one_pow, one_mul]
-    rw [← ofAdd_eq_pow_val, ofAdd_toAdd]
+    rw [← ofAdd_eq_pow, ofAdd_toAdd]
 
 theorem pow_mul_self_eq_one_of_mulEquiv_prod (x : A) : x ^ (p * p) = 1 := by
   apply e.injective

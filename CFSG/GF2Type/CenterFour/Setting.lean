@@ -19,25 +19,6 @@ variable {G : Type} [Group G] [Finite G]
   (center (coreAt u)).map (coreAt u).subtype
 
 omit [Finite G] in
-private lemma centralizer_singleton_conj (u g : G) :
-    (centralizer ({u} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom =
-      centralizer ({g⁻¹ * u * g} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    calc g⁻¹ * y * g * (g⁻¹ * u * g) = g⁻¹ * (y * u) * g := by group
-      _ = g⁻¹ * (u * y) * g := by rw [hy]
-      _ = g⁻¹ * u * g * (g⁻¹ * y * g) := by group
-  · intro hx
-    refine ⟨g * x * g⁻¹, ?_, ?_⟩
-    · calc g * x * g⁻¹ * u = g * (x * (g⁻¹ * u * g)) * g⁻¹ := by group
-        _ = g * ((g⁻¹ * u * g) * x) * g⁻¹ := by rw [hx]
-        _ = u * (g * x * g⁻¹) := by group
-    · group
-
-omit [Finite G] in
 private def restrictIso (φ : G ≃* G) (H H' : Subgroup G) (h : H.map φ.toMonoidHom = H') :
     H ≃* H' :=
   (MulEquiv.subgroupMap φ H).trans (MulEquiv.subgroupCongr h)
@@ -61,7 +42,7 @@ private lemma center_map_restrictIso (φ : G ≃* G) (H H' : Subgroup G)
 omit [Finite G] in
 theorem coreAt_conj (u g : G) : coreAt (g⁻¹ * u * g) = CFSG.conjugate (coreAt u) g := by
   unfold coreAt CFSG.conjugate
-  exact inSubgroup_pCore_map (MulAut.conj g⁻¹) _ _ (centralizer_singleton_conj u g)
+  exact inSubgroup_pCore_map (MulAut.conj g⁻¹) _ _ (OddStandard.SmallF3.Omega.sec5b517_centralizer_singleton_conj u g)
 
 omit [Finite G] in
 theorem centerAt_conj (u g : G) : centerAt (g⁻¹ * u * g) = CFSG.conjugate (centerAt u) g := by

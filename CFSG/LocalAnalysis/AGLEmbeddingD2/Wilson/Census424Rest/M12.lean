@@ -22,7 +22,7 @@ theorem isSolvable_centralizer_of_mem_nine
     (hv1 : v ≠ 1) : Group.IsSolvable (Subgroup.centralizer ({v} : Set G12)) := by
   have h54 : ∀ u : G12, Nat.card (Subgroup.centralizer ({u} : Set G12)) = 54 →
       Group.IsSolvable (Subgroup.centralizer ({u} : Set G12)) := fun u h =>
-    isSolvable_of_card_dvd_two_three (a := 1) (b := 3) (by rw [h]; norm_num)
+    HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 1) (b := 3) (by rw [h]; norm_num)
   have hN : ∀ u : G12, Nonempty (Subgroup.normalizer ((Subgroup.zpowers u : Subgroup G12) : Set G12) ≃*
       Equiv.Perm (Fin 3) × alternatingGroup (Fin 4)) →
       Group.IsSolvable (Subgroup.centralizer ({u} : Set G12)) := fun u ⟨e⟩ =>

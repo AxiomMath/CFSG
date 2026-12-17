@@ -117,7 +117,7 @@ theorem finrank_fix_le_of_flag (hQ : IsQuadSpace B Qf) {n : ℕ} (hE : finrank K
     rw [he] at h1
     show B ((T : E →ₗ[K] E) v - v) e = 0
     rw [map_sub, LinearMap.sub_apply]
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [h1, sub_self]
   have hWle : Ws ≤ B.orthogonal Y := by
     intro e he
@@ -125,7 +125,7 @@ theorem finrank_fix_le_of_flag (hQ : IsQuadSpace B Qf) {n : ℕ} (hE : finrank K
     rintro y ⟨v, hv, rfl⟩
     show B ((T : E →ₗ[K] E) v - v) e = 0
     rw [map_sub, LinearMap.sub_apply]
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [(hWmem e).mp he _ (hTV v hv), (hWmem e).mp he v hv, sub_self]
   have hFWle : finrank K ↥(F ⊔ Ws) ≤ finrank K ↥(B.orthogonal Y) :=
     Submodule.finrank_mono (sup_le hFle hWle)

@@ -93,7 +93,7 @@ theorem relIndex_normalizer_le_two (hC : Counterexample G D r Abar) (hr : r = 2)
   by_cases htop : K = ⊤
   · rw [htop, Subgroup.index_top]
     norm_num
-  · obtain ⟨a, -, ha⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr htop)
+  · obtain ⟨a, -, ha⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr htop)
     have h2 : K.index = 2 := by
       rw [Subgroup.index_eq_two_iff]
       refine ⟨a, fun b => ?_⟩

@@ -25,7 +25,7 @@ theorem noL2Layer_entrywiseAdjointAut_D4 (hO : LieOrderFormulasInput) {ℓ d : �
   classical
   have := finite_adjointD4 K
   set β := entrywiseAdjointAut Tag.D4 σ with hβ
-  obtain ⟨hs, hnc⟩ := isSimple_adjointD4 (fixSubfield σ)
+  obtain ⟨hs, hnc⟩ := LocalAnalysis.GLTheoremB.MovingAround.Inputs141d.isSimpleGroup_adjointGroup_D4' (fixSubfield σ)
   obtain ⟨-, -, -, hJΓ, -, hnormal, hcomm⟩ :=
     Chevalley_coordinate_field_fixed_normal_subgroup Tag.D4 K σ
   have hJA : fixedFieldImage Tag.D4 σ ≤ adjointGroup Tag.D4 K := hJΓ.trans inf_le_left

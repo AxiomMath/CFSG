@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A7Struct
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A7Class
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -215,18 +217,11 @@ theorem normalizer_le_normalizer_blockU :
 theorem actN_coe (g : ↥(Subgroup.normalizer (L : Set G))) (u : ↥(blockU L)) :
     ((actN L g u : ↥(blockU L)) : G) = (g : G) * (u : G) * (g : G)⁻¹ := rfl
 
-theorem isMulCommutative_blockU (hL : IsShort2 L) : IsMulCommutative ↥(blockU L) :=
-  IsMulCommutative.of_comm fun a b => Subtype.ext
-    (C1.blockU_comm hL a.1 a.2 b.1 (C1.blockU_le_blockQ hL b.2))
-
-theorem blockU_le_L (hL : IsShort2 L) : blockU L ≤ L :=
-  (C1.blockU_le_blockQ hL).trans (C1.blockQ_le L)
-
 theorem actN_eq_one_of_mem (hL : IsShort2 L) {p : G} (hp : p ∈ blockU L)
     (hpN : p ∈ Subgroup.normalizer (L : Set G)) : actN L ⟨p, hpN⟩ = 1 := by
   ext u
   show (p : G) * (u : G) * (p : G)⁻¹ = (u : G)
-  have h := C1.blockU_comm hL (u : G) u.2 p (C1.blockU_le_blockQ hL hp)
+  have h := C1.blockU_comm hL (u : G) u.2 p (Quasithin.H13.Ch4.G2Ru.blockU_le_blockQ hL hp)
   rw [← h]
   group
 
@@ -235,7 +230,7 @@ theorem actN_eq_one_of_mem (hL : IsShort2 L) {p : G} (hp : p ∈ blockU L)
 
 theorem normFn_mul (hL : IsShort2 L) (φ : MulAut ↥(blockU L)) (a b : ↥(blockU L)) :
     normFn φ (a * b) = normFn φ a * normFn φ b := by
-  have := isMulCommutative_blockU hL
+  have := Quasithin.ModC.isMulCommutative_blockU hL
   simp only [normFn, map_mul]
   ac_rfl
 
@@ -248,7 +243,7 @@ theorem normHom_apply (hL : IsShort2 L) (φ : MulAut ↥(blockU L)) (u : ↥(blo
 theorem normHom_conj (hL : IsShort2 L) {φ : MulAut ↥(blockU L)} (hφ3 : φ ^ 3 = 1)
     {τ : MulAut ↥(blockU L)} (hτ : τ * φ * τ⁻¹ = φ ∨ τ * φ * τ⁻¹ = φ⁻¹) (u : ↥(blockU L)) :
     normHom hL φ (τ u) = τ (normHom hL φ u) := by
-  have := isMulCommutative_blockU hL
+  have := Quasithin.ModC.isMulCommutative_blockU hL
   have h3 : φ * φ * φ = 1 := by
     have h := hφ3
     rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ, pow_two] at h
@@ -290,7 +285,7 @@ theorem Vsub_le_U (hL : IsShort2 L) (φ : MulAut ↥(blockU L)) : Vsub hL φ ≤
 
 theorem Vsub_comm (hL : IsShort2 L) (φ : MulAut ↥(blockU L)) :
     ∀ a ∈ Vsub hL φ, ∀ b ∈ Vsub hL φ, a * b = b * a := fun a ha b hb =>
-  C1.blockU_comm hL a (Vsub_le_U hL φ ha) b (C1.blockU_le_blockQ hL (Vsub_le_U hL φ hb))
+  C1.blockU_comm hL a (Vsub_le_U hL φ ha) b (Quasithin.H13.Ch4.G2Ru.blockU_le_blockQ hL (Vsub_le_U hL φ hb))
 
 theorem mem_Vsub_of_conj (hL : IsShort2 L) {φ : MulAut ↥(blockU L)} (hφ3 : φ ^ 3 = 1)
     {τ : MulAut ↥(blockU L)} (hτ : τ * φ * τ⁻¹ = φ ∨ τ * φ * τ⁻¹ = φ⁻¹) {u : ↥(blockU L)}
@@ -404,7 +399,7 @@ theorem exists_p_V (C : Cfg7 D T) {y : G} (hyL : y ∈ L) (hy3 : y ^ 3 = 1) (hρ
   have htN : t ∈ Subgroup.normalizer (L : Set G) := C.hTN htT
   have hyN : y ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer hyL
   have hpN : p ∈ Subgroup.normalizer (L : Set G) :=
-    Subgroup.le_normalizer (blockU_le_L C.hshort hpU)
+    Subgroup.le_normalizer (Quasithin.s151v_blockU_le_L C.hshort hpU)
   set φ : MulAut ↥(blockU L) := actN L ⟨y, hyN⟩ with hφ
   set τ : MulAut ↥(blockU L) := actN L ⟨t, htN⟩ with hτ
   have hp1 : actN L ⟨p, hpN⟩ = 1 := actN_eq_one_of_mem C.hshort hpU hpN
@@ -484,15 +479,11 @@ theorem a4Act (C : Cfg7 D T) {y : G} (hyL : y ∈ L) (hy3 : y ^ 3 = 1) (hρy : r
       rw [h]
       group
 
-theorem zmod2_neg (x : ZMod 2) : -x = x := by
-  revert x
-  decide
-
 omit [Finite G] in
 theorem Alt7Data.vec_inv (D : Alt7Data L) (u : ↥(blockU L)) : D.vec u⁻¹ = D.vec u := by
   funext i
   simp only [Alt7Data.vec, map_inv, toAdd_inv, AddSubgroup.coe_neg, Pi.neg_apply]
-  exact zmod2_neg _
+  exact neg_zmod2 _
 
 theorem exists_commutator_vec (D : Alt7Data L) {a : G} (haL : a ∈ L) (u : ↥(blockU L)) :
     ∃ u' : ↥(blockU L), (u' : G) = ⁅(u : G), a⁆ ∧
@@ -511,7 +502,7 @@ theorem commutator_ne_bot (C : Cfg7 D T) (hQT : blockQ L ≤ T) : ⁅⁅T, T⁆,
   have hvw : D.vec w = w0 := by
     have : Multiplicative.toAdd (D.β w) = (⟨w0, w0_mem⟩ : evenWeight 7) := by rw [hw]; rfl
     exact congrArg Subtype.val this
-  have hwT : (w : G) ∈ T := hQT (C1.blockU_le_blockQ C.hshort w.2)
+  have hwT : (w : G) ∈ T := hQT (Quasithin.H13.Ch4.G2Ru.blockU_le_blockQ C.hshort w.2)
   obtain ⟨c₁, hc₁, hv₁⟩ := exists_commutator_vec D ha.2 w
   obtain ⟨c₂, hc₂, hv₂⟩ := exists_commutator_vec D ha.2 c₁
   have hne : (c₂ : G) ≠ 1 := by

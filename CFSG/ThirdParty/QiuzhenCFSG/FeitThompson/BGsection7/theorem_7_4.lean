@@ -176,7 +176,7 @@ private theorem CFSG.hypothesis7_1_of_le_isPiSubgroup
         simpa [hπeq] using this
 
 
-private lemma CFSG.isSubnormalIn_of_normal_subgroupOf
+public lemma CFSG.isSubnormalIn_of_normal_subgroupOf
     {G : Type*} [Group G] {A P : Subgroup G} (hAP : A ≤ P)
     [hAPnorm : (A.subgroupOf P).Normal] :
     IsSubnormalIn A P := by
@@ -350,7 +350,7 @@ private theorem CFSG.mem_subgroupCentralizerIn_of_mem_section7K_of_mem_normalize
     simpa [hPK_bot] using hcommInf
   simpa [commutatorElement_def] using hcommBot
 
-private theorem CFSG.ne_top_of_isPiSubgroup_singleton_ne_bot
+public theorem CFSG.ne_top_of_isPiSubgroup_singleton_ne_bot
     {G : Type*} [Group G] [Finite G] [IsMinCE G]
     {Q : Subgroup G} {q : Nat.Primes}
     (hQπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) Q) (hQ_ne_bot : Q ≠ ⊥) :
@@ -435,49 +435,6 @@ private theorem CFSG.IsSubnormalIn.normal_or_exists_intermediate
   exact
     normal_or_exists_intermediate_of_chain (A := A) (B := P)
       n chain h0 hlast hstep hnorm
-
-public theorem CFSG.le_normalizer_piCoreIn_of_le_normalizer
-    {G : Type*} [Group G] [Finite G] {π : Set Nat.Primes} {H P : Subgroup G}
-    (hPH : P ≤ Subgroup.normalizer (H : Set G)) :
-    P ≤ Subgroup.normalizer (piCoreIn π H : Set G) := by
-  have hpi_le_H : piCoreIn π H ≤ H := piCoreIn_le (G := G) π H
-  have hsub_eq : (piCoreIn π H).subgroupOf H = piCore π ↥H := by
-    simpa using piCore_map_subtype_subgroupOf (G := G) π H
-  have hsub_char : ((piCoreIn π H).subgroupOf H).Characteristic := by
-    rw [hsub_eq]
-    exact piCore_characteristic (G := ↥H) π
-  refine subgroup_le_normalizer_of_conj_mem (piCoreIn π H) P ?_
-  intro p x hx
-  let pH : Subgroup.normalizer (H : Set G) := ⟨p, hPH p.property⟩
-  let xH : H := ⟨x, hpi_le_H hx⟩
-  have hxH : xH ∈ (piCoreIn π H).subgroupOf H := by
-    change x ∈ piCoreIn π H
-    exact hx
-  have hfix :
-      Subgroup.comap (Subgroup.normalizerMonoidHom H pH).toMonoidHom ((piCoreIn π H).subgroupOf H) =
-        (piCoreIn π H).subgroupOf H :=
-    hsub_char.fixed (Subgroup.normalizerMonoidHom H pH)
-  have hxComap :
-      xH ∈
-        Subgroup.comap (Subgroup.normalizerMonoidHom H pH).toMonoidHom
-          ((piCoreIn π H).subgroupOf H) := by
-    rw [hfix]
-    exact hxH
-  have hxImage :
-      (Subgroup.normalizerMonoidHom H pH) xH ∈ (piCoreIn π H).subgroupOf H := hxComap
-  change (p : G) * x * (p : G)⁻¹ ∈ piCoreIn π H at hxImage
-  simpa [pH, xH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe] using hxImage
-
-private theorem CFSG.normalizer_ne_top_of_ne_bot_ne_top
-    {G : Type*} [Group G] [Finite G] [IsMinCE G] {Q : Subgroup G}
-    (hQ_ne_bot : Q ≠ ⊥) (hQ_ne_top : Q ≠ ⊤) :
-    Subgroup.normalizer (Q : Set G) ≠ ⊤ := by
-  intro hNtop
-  have hQnormal : Q.Normal := Subgroup.normalizer_eq_top_iff.mp hNtop
-  let : IsSimpleGroup G := IsMinCE.simple
-  rcases hQnormal.eq_bot_or_eq_top with hQbot | hQtop
-  · exact hQ_ne_bot hQbot
-  · exact hQ_ne_top hQtop
 
 
 private theorem CFSG.quotient_card_prime_of_normal_no_intermediate
@@ -737,7 +694,7 @@ private theorem CFSG.mem_section7HStarFamily_A_of_mem_section7HStarFamily_P_of_n
     have hQ_ne_top : Q ≠ ⊤ :=
       ne_top_of_isPiSubgroup_singleton_ne_bot hQfamP.2.1 hQbot
     have hNproper : N ≠ ⊤ :=
-      normalizer_ne_top_of_ne_bot_ne_top hQbot hQ_ne_top
+      CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10 hQbot hQ_ne_top
     have hA_le_N : A ≤ N := hAP.trans hPnormQ
     have hNQ₁_le_H : N ⊓ Q₁ ≤ H := by
       simpa [H, N] using
@@ -776,7 +733,7 @@ private theorem CFSG.mem_section7HStarFamily_A_of_mem_section7HStarFamily_P_of_n
         (isInvariant_subgroupOf_of_le_normalizer
           (A := P) (H := H) (K := Q) hPnormH hPnormQ hQ_le_H)
     obtain ⟨Q₂sub, hQ₂Hall, hQ₂inv, hQsub_le_Q₂sub⟩ :=
-      proposition_1_5_b (G := ↥H) (A := ↥P) (hsolv := inferInstance) hcopPH
+      CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := ↥H) (A := ↥P) (hsolv := inferInstance) hcopPH
         ({q} : Set Nat.Primes) (Q.subgroupOf H) hQsub_pi hQsub_inv
     let Q₂ : Subgroup G := Q₂sub.map H.subtype
     have hQ₂_le_H : Q₂ ≤ H := by
@@ -889,26 +846,6 @@ private theorem CFSG.mem_section7HStarFamily_A_of_mem_section7HStarFamily_P_of_n
       exact hlt_norm.ne hnorm_eq.symm
     simpa [hQ_eq_Q₁] using hQ₁
 
-private theorem CFSG.mem_normalizer_of_conjBy_eq_self
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hconj : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have hy' : g * y * g⁻¹ ∈ H.conjBy g :=
-      Subgroup.mem_map.mpr ⟨y, hy, rfl⟩
-    simpa [hconj] using hy'
-  · intro hy
-    have hy' : g * y * g⁻¹ ∈ H.conjBy g := by
-      simpa [hconj] using hy
-    rcases Subgroup.mem_map.mp hy' with ⟨z, hz, hzEq⟩
-    have hzy : z = y := by
-      exact (MulAut.conj g).injective <| by
-        simpa [MulAut.conj_apply, mul_assoc] using hzEq
-    simpa [hzy] using hz
-
 private theorem CFSG.theorem_7_4_normal_case
     {G : Type*} [Group G] [Finite G] [IsMinCE G]
     {A P : Subgroup G} (hA : Hypothesis7_1 A) (hAP : A ≤ P)
@@ -966,7 +903,7 @@ private theorem CFSG.theorem_7_4_normal_case
     · have hQ₂_ne_top : Q₂ ≠ ⊤ :=
         ne_top_of_isPiSubgroup_singleton_ne_bot hQ₂famP.2.1 hQ₂bot
       have hNQ₂proper : Subgroup.normalizer (Q₂ : Set G) ≠ ⊤ :=
-        normalizer_ne_top_of_ne_bot_ne_top hQ₂bot hQ₂_ne_top
+        CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10 hQ₂bot hQ₂_ne_top
       have hPnormA : P ≤ Subgroup.normalizer (A : Set G) :=
         Subgroup.le_normalizer_of_normal_subgroupOf hAP
       obtain ⟨k, hk⟩ := htrans Q₁ hQ₁A Q₂ hQ₂A
@@ -1062,7 +999,7 @@ private theorem CFSG.theorem_7_4_normal_case
         intro _ y
         simp
       obtain ⟨x, _hxfix, hxconj⟩ :=
-        proposition_1_5_c (G := ↥Nsub) (A := Unit) hsolvNsub hcopUnitNsub
+        CFSG.exists_mem_fixedPointSubgroup_eq_map_conj_of_isHallSubgroup_of_isInvariant (G := ↥Nsub) (A := Unit) hsolvNsub hcopUnitNsub
           (subgroupPrimeSet A) P0 Pk0 hP0_hall hPk0_hall hP0inv hPk0inv
       let φ : Nsub →* G := KP.subtype.comp Nsub.subtype
       have hφP0 : P0.map φ = P := by
@@ -1241,7 +1178,7 @@ private theorem CFSG.theorem_7_4_normal_case
                 simp
             _ = Q := by rw [Subgroup.conjBy_one]
         have hlNq : l ∈ Nq :=
-          mem_normalizer_of_conjBy_eq_self hlNq_eq
+          CFSG.mem_normalizer_of_conjBy_eq_local hlNq_eq
         have hlNp : l ∈ Np := by
           have hcNp : (c : G) ∈ Np := hCK_le_Np hc
           have hcInvNp : (c : G)⁻¹ ∈ Np := Np.inv_mem hcNp
@@ -1263,7 +1200,7 @@ private theorem CFSG.theorem_7_4_normal_case
             (L : Set G)
         exact hfactor_pi
     · have hNp_proper : Np ≠ ⊤ :=
-        normalizer_ne_top_of_ne_bot_ne_top hPbot hPproper
+        CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10 hPbot hPproper
       have : Group.IsSolvable Np := solvable_of_proper_subgroup hNp_proper
       have hNp_le_normPiCore :
           Np ≤
@@ -1338,8 +1275,8 @@ private theorem CFSG.theorem_7_4_normal_case
           have hp_notin : p' ∉ subgroupPrimeSet A := by
             simpa using hCK_pi' p' hpCKcard
           exact hp_notin hp_in
-        simpa [natCard_subgroupOf_eq P Np Subgroup.le_normalizer,
-          natCard_subgroupOf_eq CK Np hCK_le_Np] using hcop
+        simpa [CFSG.rankThree_card_subgroupOf_eq P Np Subgroup.le_normalizer,
+          CFSG.rankThree_card_subgroupOf_eq CK Np hCK_le_Np] using hcop
       have h65a :
           P.subgroupOf Np ⊓ derivedSubgroup Np =
             P.subgroupOf Np ⊓ ⁅L.subgroupOf Np, L.subgroupOf Np⁆ := by
@@ -1558,28 +1495,15 @@ section
 
 variable {G : Type*} [Group G] [Finite G]
 
-public theorem CFSG.theorem_7_4
-    {G : Type*} [Group G] [Finite G] [IsMinCE G]
-    {A P : Subgroup G} (hA : Hypothesis7_1 A)
-    {q : Nat.Primes} (hq : q ∉ subgroupPrimeSet A)
-    (hPproper : P ≠ ⊤) (hAsubnormal : IsSubnormalIn A P)
-    (hPπ : IsPiSubgroup (subgroupPrimeSet A) P)
-    (htrans : ConjugationActionTransitiveOn (section7K A)
-      (section7HStarFamily (⊤ : Subgroup G) A ({q} : Set Nat.Primes))) :
-    subgroupCentralizerIn (section7K A) P =
-        piCoreIn (subgroupPrimeSet A)ᶜ (Subgroup.centralizer (P : Set G)) ∧
-      ConjugationActionTransitiveOn
-        (piCoreIn (subgroupPrimeSet A)ᶜ (Subgroup.centralizer (P : Set G)))
-        (section7HStarFamily (⊤ : Subgroup G) P ({q} : Set Nat.Primes)) ∧
-      section7HStarFamily (⊤ : Subgroup G) P ({q} : Set Nat.Primes) ⊆
-        section7HStarFamily (⊤ : Subgroup G) A ({q} : Set Nat.Primes) ∧
-      ∀ Q ∈ section7HStarFamily (⊤ : Subgroup G) P ({q} : Set Nat.Primes),
-        P ⊓ ambientDerivedSubgroup (Subgroup.normalizer (P : Set G)) ≤
-          ambientDerivedSubgroup (Subgroup.normalizer (Q : Set G)) ∧
-        ((Subgroup.normalizer (P : Set G) : Subgroup G) : Set G) =
-          piCoreIn (subgroupPrimeSet A)ᶜ (Subgroup.centralizer (P : Set G)) *
-            ((Subgroup.normalizer (P : Set G)) ⊓ Subgroup.normalizer (Q : Set G)) := by
-  simpa using
-    (theorem_7_4_core (G := G) (A := A) (P := P) hA hq hPproper hAsubnormal hPπ htrans)
+end
+
+section
+
+public theorem CFSG.piCoreIn_mem_section7HFamily_of_le_normalizer
+    {G : Type*} [Group G] [Finite G] {π : Set Nat.Primes} {H P : Subgroup G}
+    (hPH : P ≤ Subgroup.normalizer (H : Set G)) :
+    piCoreIn π H ∈ section7HFamily H P π := by
+  refine ⟨piCoreIn_le _ _, piCoreIn_isPiSubgroup _ _, ?_⟩
+  exact le_normalizer_piCoreIn_of_le_normalizer (G := G) (π := π) (H := H) (P := P) hPH
 
 end

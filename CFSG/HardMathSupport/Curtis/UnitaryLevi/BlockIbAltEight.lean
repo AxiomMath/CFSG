@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbParabCent
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbGeneric
 public import CFSG.HardMathSupport.Curtis.Proving.A8FixThree
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -174,11 +175,11 @@ theorem blockIb_altEight_cases (hP : BlockIbParab Lb Pb)
   have hOut := card_outer_dvd_two_of_altEight ε
   rcases card_parab_altEight hCP ε with h | h | h | h
   · exact (blockIb_false_of_isSolvable hP hD
-      (isSolvable_of_card_two_pow_mul_three_pow (a := 6) (b := 0) (by rw [h]; norm_num))).elim
+      (Vol2Native.A312L.isSolvable_of_card_two_three (a := 6) (b := 0) (by rw [h]; norm_num))).elim
   · exact (blockIb_false_of_isSolvable hP hD
-      (isSolvable_of_card_two_pow_mul_three_pow (a := 6) (b := 1) (by rw [h]; norm_num))).elim
+      (Vol2Native.A312L.isSolvable_of_card_two_three (a := 6) (b := 1) (by rw [h]; norm_num))).elim
   · exact (blockIb_false_of_isSolvable hP hD
-      (isSolvable_of_card_two_pow_mul_three_pow (a := 6) (b := 2) (by rw [h]; norm_num))).elim
+      (Vol2Native.A312L.isSolvable_of_card_two_three (a := 6) (b := 2) (by rw [h]; norm_num))).elim
   · exact ⟨h, hOut⟩
 
 theorem blockIb_altEight_rank (hP : BlockIbParab Lb Pb)

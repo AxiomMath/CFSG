@@ -27,12 +27,6 @@ private theorem card_eq_two_iff_exponent {q : PrimePower} (hp : q.p = 2) :
   exact ⟨fun h => Nat.pow_right_injective le_rfl (h.trans (pow_one 2).symm),
     fun h => by rw [h, pow_one]⟩
 
-private theorem two_le_exponent_of_card_ne {q : PrimePower} (hp : q.p = 2) (hq : q.card ≠ 2) :
-    2 ≤ q.exponent := by
-  have h1 := q.exponent_pos
-  have h2 := mt (card_eq_two_iff_exponent hp).2 hq
-  omega
-
 theorem k331At_of_statedClassicalModel {L : Type} [Group L] [Finite L] {t : StatedLieTag}
     {m f : ℕ} (hf : 2 ≤ f) (ht : t = .PSL ∨ t = .PSp ∨ t = .PSU ∨ t = .POmegaMinus)
     (h : StatedClassicalModel L t m 2 f) : K331At L := by
@@ -92,7 +86,7 @@ theorem k331Idx_G2_even {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid) (hp : 
     · rw [hK, PrimePower.card_def]
   rw [hp] at h
   exact k331At_of_solvBorel fun T hT => CFSG.ASVolI.burnsideAut_solvBorel_G2 L q.exponent
-    (two_le_exponent_of_card_ne hp (by omega)) h T (isSylowTwoOf_iff_isSylowOf.2 hT)
+    (RankThreeUC.S15.K21dTitsProof.two_le_exponent_of_p_two hp (by omega)) h T (isSylowTwoOf_iff_isSylowOf.2 hT)
 
 section Ree
 
@@ -117,7 +111,7 @@ theorem k331Idx_trialityD4_even {q : PrimePower} (hv : (LieTypeIndex.trialityD4 
       CFSG.Timmesfeld.card_chevalleyExceptionalModel_two h
     exact k331At_of_card (Or.inl (by rw [hL]; decide))
   · exact k331At_of_solvBorel fun T hT => CFSG.ASVolI.burnsideAut_solvBorel_3D4 L q.exponent
-      (two_le_exponent_of_card_ne hp hq) h T (isSylowTwoOf_iff_isSylowOf.2 hT)
+      (RankThreeUC.S15.K21dTitsProof.two_le_exponent_of_p_two hp hq) h T (isSylowTwoOf_iff_isSylowOf.2 hT)
 
 
 theorem k331_chev2 : K331Fam K331Chev2 := by
@@ -128,17 +122,17 @@ theorem k331_chev2 : K331Fam K331Chev2 := by
   · cases d with
     | A r q =>
       obtain ⟨hp, hr, -, hc⟩ := hi
-      refine k331Idx_A_even hv hp (two_le_exponent_of_card_ne hp fun h2 => ?_)
+      refine k331Idx_A_even hv hp (RankThreeUC.S15.K21dTitsProof.two_le_exponent_of_p_two hp fun h2 => ?_)
       rcases hr with rfl | rfl
       · exact ((LieTypeIndex.valid_iff _).1 hv).2
           ((LieTypeIndex.isDuplicateRepresentative_iff _).2 (Or.inr (Or.inr ⟨rfl, h2⟩)))
       · exact hc ⟨rfl, h2⟩
     | twistedA r q =>
       obtain ⟨hp, -, hc⟩ := hi
-      exact k331Idx_twistedA_even hv hp (two_le_exponent_of_card_ne hp fun h2 => by omega)
+      exact k331Idx_twistedA_even hv hp (RankThreeUC.S15.K21dTitsProof.two_le_exponent_of_p_two hp fun h2 => by omega)
     | B r q =>
       obtain ⟨rfl, hp⟩ := hi
-      exact k331Idx_B_even hv hp (two_le_exponent_of_card_ne hp fun h2 =>
+      exact k331Idx_B_even hv hp (RankThreeUC.S15.K21dTitsProof.two_le_exponent_of_p_two hp fun h2 =>
         ((LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1).2 ⟨rfl, h2⟩)
     | G2 q => exact k331Idx_G2_even hv hi
     | trialityD4 q => exact k331Idx_trialityD4_even hv hi

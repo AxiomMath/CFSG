@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L67Red
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L66In
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +35,7 @@ theorem sec67_fstar_of_layer [Finite G] (h36 : Asc82Lemma36) {t : G} {L : Subgro
   have hXL : IsComponentIn X (L ⊓ centralizer ({y} : Set G)) :=
     isComponentIn_layerCent hsh
   have hXc : IsComponentIn X (centralizer ({t, y} : Set G)) := by
-    rw [centralizer_pair_eq_inf t y]
+    rw [l5_centralizer_pair t y]
     exact IsComponentIn.of_normal_inf_centralizer hS.component.le hnorm hXL
   have hcomm : t * y = y * t := (Subgroup.mem_centralizer_singleton_iff.mp hyt).symm
   have hXstar : InFStar X := by
@@ -66,7 +67,7 @@ theorem sec67_outer_case [Finite G] (h36 : Asc82Lemma36) (hM : Asc82Tab6M) {t : 
   have hLM : IsOm6M L := ⟨hS.component.isQuasisimple, hL6⟩
   have hnorm : ∀ c ∈ centralizer ({t} : Set G), CFSG.conjugate L c = L :=
     conjugate_eq_self_of_lemma36 h36 hS
-  have hyN : y ∈ normalizer (L : Set G) := mem_normalizer_of_conjugate_eq (hnorm y hyt)
+  have hyN : y ∈ normalizer (L : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (hnorm y hyt)
   by_cases hlay : layerCent L y = ⊥
   · rcases (hM.layer_trivial G L hLM y hy2 hyN).mp hlay with h4 | ⟨α, hα⟩
     · exact absurd ((hM.inner_iff G L hLM y hy2 hyN).mpr h4).1 hout
@@ -116,7 +117,7 @@ theorem sec67_exists_fstar [Finite G] (h36 : Asc82Lemma36) (h66 : Asc82Lemma66)
     exact hyz h⁻¹ (L.inv_mem hh) (by rw [inv_inv]; exact hyh.symm)
   have hS₁ : Sec3SettingLB G (v * t * v⁻¹) L := by
     have h := hS.conjugate v⁻¹
-    rw [inv_inv, sec67_conjugate_eq_of_centralizer
+    rw [inv_inv, RankThree.GF2n.Parrott.conjugate_eq_self_of_mem_centralizer_derivedJ
       ((centralizer (L : Set G)).inv_mem hvC)] at h
     exact h
   have ht1conj : IsConj t (v * t * v⁻¹) := isConj_iff.mpr ⟨v, rfl⟩

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ClassCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.FactsModel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.FeitThompson.Representations.ColumnOrthogonalityCentralizerOrders
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,26 +18,6 @@ open Subgroup CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier CFSG.Blueprint
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem card_centralizer_eq_of_isConj [Finite G] {a y : G} (h : IsConj a y) :
-    Nat.card (centralizer ({a} : Set G)) = Nat.card (centralizer ({y} : Set G)) := by
-  have hset : {x : G | IsConj a x} = {x : G | IsConj y x} := by
-    ext x
-    exact ⟨fun hx => h.symm.trans hx, fun hx => h.trans hx⟩
-  have ha := ncard_isConj_mul_card_centralizer a
-  have hy := ncard_isConj_mul_card_centralizer y
-  rw [← hset] at hy
-  have hG : 0 < Nat.card G := Nat.card_pos
-  have hN : 0 < {x : G | IsConj a x}.ncard := by
-    rcases Nat.eq_zero_or_pos {x : G | IsConj a x}.ncard with h0 | h0
-    · rw [h0, zero_mul] at ha
-      omega
-    · exact h0
-  exact Nat.eq_of_mul_eq_mul_left hN (ha.trans hy.symm)
-
-theorem orderOf_eq_of_isConj' {a y : G} (h : IsConj a y) : orderOf a = orderOf y := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  exact ((MulAut.conj c).orderOf_eq a).symm
 
 structure HSInvolutionData (G : Type*) [Group G] : Prop where
   card_eq : Nat.card G = 44352000
@@ -46,8 +31,8 @@ theorem HSInvolutionData.card_centralizer (D : HSInvolutionData G) {y : G} (hy :
     Nat.card (centralizer ({y} : Set G)) = 7680 ∨ Nat.card (centralizer ({y} : Set G)) = 2880 := by
   obtain ⟨a, b, -, -, ha, hb, hcov⟩ := D.exists_reps
   rcases hcov y hy with h | h
-  · exact Or.inl ((card_centralizer_eq_of_isConj h).symm.trans ha)
-  · exact Or.inr ((card_centralizer_eq_of_isConj h).symm.trans hb)
+  · exact Or.inl ((FeitThompson.natCard_centralizer_eq_of_isConj h).symm.trans ha)
+  · exact Or.inr ((FeitThompson.natCard_centralizer_eq_of_isConj h).symm.trans hb)
 
 theorem HSInvolutionData.isConj_of_card_eq (D : HSInvolutionData G) {y y' : G}
     (hy : orderOf y = 2) (hy' : orderOf y' = 2)
@@ -55,9 +40,9 @@ theorem HSInvolutionData.isConj_of_card_eq (D : HSInvolutionData G) {y y' : G}
     IsConj y y' := by
   obtain ⟨a, b, -, -, ha, hb, hcov⟩ := D.exists_reps
   have key : ∀ x, IsConj a x → Nat.card (centralizer ({x} : Set G)) = 7680 := fun x hx =>
-    (card_centralizer_eq_of_isConj hx).symm.trans ha
+    (FeitThompson.natCard_centralizer_eq_of_isConj hx).symm.trans ha
   have key' : ∀ x, IsConj b x → Nat.card (centralizer ({x} : Set G)) = 2880 := fun x hx =>
-    (card_centralizer_eq_of_isConj hx).symm.trans hb
+    (FeitThompson.natCard_centralizer_eq_of_isConj hx).symm.trans hb
   rcases hcov y hy with h1 | h1 <;> rcases hcov y' hy' with h2 | h2
   · exact h1.symm.trans h2
   · have := key y h1
@@ -84,13 +69,13 @@ theorem HSInvolutionData.ncard_involutions (D : HSInvolutionData G) :
     · intro hy
       exact hcov y hy
     · rintro (hy | hy)
-      · exact (orderOf_eq_of_isConj' hy).symm.trans ha2
-      · exact (orderOf_eq_of_isConj' hy).symm.trans hb2
+      · exact (HNRecog.Section3.orderOf_eq_of_isConj_five hy).symm.trans ha2
+      · exact (HNRecog.Section3.orderOf_eq_of_isConj_five hy).symm.trans hb2
   have hD : Disjoint {x : G | IsConj a x} {x : G | IsConj b x} := by
     rw [Set.disjoint_left]
     intro x hxa hxb
-    have h1 := (card_centralizer_eq_of_isConj hxa).symm.trans ha
-    have h2 := (card_centralizer_eq_of_isConj hxb).symm.trans hb
+    have h1 := (FeitThompson.natCard_centralizer_eq_of_isConj hxa).symm.trans ha
+    have h2 := (FeitThompson.natCard_centralizer_eq_of_isConj hxb).symm.trans hb
     omega
   rw [hU, Set.ncard_union_eq hD (Set.toFinite _) (Set.toFinite _), hA', hB']
 
@@ -99,13 +84,6 @@ end Abstract
 section Transport
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem card_centralizer_equiv (e : G ≃* H) (y : G) :
-    Nat.card (centralizer ({e y} : Set H)) = Nat.card (centralizer ({y} : Set G)) :=
-  (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => by
-    simp only [mem_centralizer_singleton_iff]
-    show x * y = y * x ↔ e x * e y = e y * e x
-    rw [← map_mul, ← map_mul, e.injective.eq_iff])).symm
 
 theorem HSInvolutionData.of_equiv (e : G ≃* H) (D : HSInvolutionData G) : HSInvolutionData H := by
   refine ⟨(Nat.card_congr e.toEquiv).symm.trans D.card_eq, ?_⟩
@@ -172,10 +150,6 @@ theorem hsInvolutionData_of_isSporadic {Y : Type} [Group Y] (hY : IsSporadic Y .
   obtain ⟨e₀⟩ := hY
   have e : Y ≃* NativeSporadic.HS := e₀
   exact hsInvolutionData_hsP.of_equiv (e.trans hsPermEquiv).symm
-
-theorem card_eq_of_isSporadic_hs {Y : Type} [Group Y] (hY : IsSporadic Y .HS) :
-    Nat.card Y = 44352000 :=
-  (hsInvolutionData_of_isSporadic hY).card_eq
 
 theorem card_centralizer_of_involution_hs {Y : Type} [Group Y] (hY : IsSporadic Y .HS) (y : Y)
     (hy : orderOf y = 2) :

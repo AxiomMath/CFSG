@@ -74,9 +74,9 @@ theorem s1611e3_nine_center_comm {D : Data G} (h : S1611e3Std D) {V₀ V L : Sub
       z ∈ Subgroup.center ↥(Fstar (Mbar D.M V₀ V hV)) → x * (z : _) = (z : _) * x := by
   obtain ⟨⟨e⟩, hL3, hs15, hsum, -⟩ := h9
   obtain ⟨hFX, hFn, hselfF⟩ := s16c167_cfg10_fstar_facts (Mbar D.M V₀ V hV)
-  have hLPSL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_case9_isPSL_of_isL3 hL3
+  have hLPSL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_isPSL_of_isL3 hL3
   have hSC := s16c167_isPSL_simpleCentreless hLPSL
-  have hperf := s16c167_isPSL_isPerfect hLPSL
+  have hperf := s16h_e3_l3_isPerfect_of_isPSL hLPSL
   have hout := s16c167_isPSL_outer_solvable hLPSL
   have hOutF : Group.IsSolvable (Outer ↥(Fstar (Mbar D.M V₀ V hV))) :=
     s16c167_frame_outer_cyclic_square_solvable hSC hperf hout e
@@ -150,7 +150,7 @@ theorem s1611e3_nine_center_comm {D : Data G} (h : S1611e3Std D) {V₀ V L : Sub
       s1611e3_mem_stabSub_commSub_top (L := lBar V₀ V hV L) hwL
     have hxJ : x ∈ stabSub (wTil V₀ V hV L) :=
       s1611e3_mem_stabSub_commSub_top (L := lBar V₀ V hV L) hxL
-    have hJsq : ∀ v : ↥J, v ^ 2 = 1 := fun v => Subtype.ext (s15_Infra_vtil_sq_eq_one V₀ V hV v)
+    have hJsq : ∀ v : ↥J, v ^ 2 = 1 := fun v => Subtype.ext (s15_LP_vtil_sq_eq_one V₀ V hV v)
     have hJodd : Odd (rk ↥J) := by
       have hrk : rk ↥J = 9 := s16c167_rk_natSum3 (s16c167_natSum3_of_sumOfNat hsum)
       rw [hrk]; norm_num
@@ -271,12 +271,12 @@ theorem s1611e3_nine_faith_of_comm {D : Data G} (_h : S1611e3Std D) {V₀ V L : 
       z ∈ Subgroup.center ↥(Fstar (Mbar D.M V₀ V hV)) → x * (z : _) = (z : _) * x) :
     x = 1 := by
   obtain ⟨⟨e⟩, hL3, -, -, -⟩ := h9
-  have hLPSL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_case9_isPSL_of_isL3 hL3
+  have hLPSL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_isPSL_of_isL3 hL3
   have hL'3 : IsL3 ↥((lBar V₀ V hV L).map (MulAut.conj g).toMonoidHom) 1 :=
     s1611e3_isL3_of_isPSL (isPSL_conjAutSub g hLPSL)
   obtain ⟨hFX, hFn, hselfF⟩ := s16c167_cfg10_fstar_facts (Mbar D.M V₀ V hV)
   have hSC := s16c167_isPSL_simpleCentreless hLPSL
-  have hperf := s16c167_isPSL_isPerfect hLPSL
+  have hperf := s16h_e3_l3_isPerfect_of_isPSL hLPSL
   have hout := s16c167_isPSL_outer_solvable hLPSL
   have hOutF : Group.IsSolvable (Outer ↥(Fstar (Mbar D.M V₀ V hV))) :=
     s16c167_frame_outer_cyclic_square_solvable hSC hperf hout e
@@ -320,7 +320,7 @@ theorem s1611e3_nine_card_le_four_of_acttriv {D : Data G} (h : S1611e3Std D)
     (hcentL : ∀ x ∈ E, ∀ a ∈ lBar V₀ V hV L, x * a = a * x) :
     Nat.card ↥E ≤ 4 := by
   have hL3 : IsL3 ↥(lBar V₀ V hV L) 1 := h9.2.1
-  have hLPSL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_case9_isPSL_of_isL3 hL3
+  have hLPSL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_isPSL_of_isL3 hL3
   set B : Subgroup (MulAut (Vtil V₀ V hV)) :=
     (lBar V₀ V hV L).map (MulAut.conj g).toMonoidHom with hBdef
   have hENB' : E ≤ Subgroup.normalizer (B : Set (MulAut (Vtil V₀ V hV))) := hENB
@@ -384,7 +384,7 @@ theorem s1611e3_nine_card_le_four_of_acttriv_sym {D : Data G} (h : S1611e3Std D)
       x * a = a * x) :
     Nat.card ↥E ≤ 4 := by
   have hL3 : IsL3 ↥(lBar V₀ V hV L) 1 := h9.2.1
-  have hLPSL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_case9_isPSL_of_isL3 hL3
+  have hLPSL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_isPSL_of_isL3 hL3
   set B : Subgroup (MulAut (Vtil V₀ V hV)) :=
     (lBar V₀ V hV L).map (MulAut.conj g).toMonoidHom with hBdef
   let ψ : E →* MulAut ↥(lBar V₀ V hV L) :=

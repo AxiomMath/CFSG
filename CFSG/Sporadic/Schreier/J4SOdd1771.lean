@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import CFSG.Sporadic.Schreier.J4SOdd276Base1
 public import CFSG.Sporadic.Schreier.J4SOddLocal
+import Certificates.Kernel.J4Count.HOrder
+import Certificates.Kernel.SporSch.J4S.Odd
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -20,13 +23,6 @@ theorem rowsMatrix_xorRows (X Y : Array ℕ) :
   simp only [Array.getElem?_ofFn, i.isLt, ↓reduceDIte, Option.getD_some]
   rw [toVecD_xor, Pi.add_apply]
 
-theorem add_self_vec (w : Fin 112 → ZMod 2) : w + w = 0 := by
-  funext i
-  rw [Pi.add_apply, Pi.zero_apply]
-  generalize w i = c
-  revert c
-  decide
-
 theorem vecMul_certSum {x : Fin 112 → ZMod 2} :
     ∀ L : List (Array ℕ × Array ℕ), (∀ MU ∈ L, x ᵥ* rowsMatrix 112 MU.1 = x) →
       x ᵥ* rowsMatrix 112 (certSum L) = x ᵥ* rowsMatrix 112 eRows
@@ -36,10 +32,6 @@ theorem vecMul_certSum {x : Fin 112 → ZMod 2} :
       Matrix.vecMul_add,
       Matrix.vecMul_add, ← Matrix.vecMul_vecMul, h (M, U) List.mem_cons_self,
       vecMul_certSum L fun MU hMU => h MU (List.mem_cons_of_mem _ hMU), add_self_vec, zero_add]
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 theorem fixed_cert
     {x : Fin 112 → ZMod 2} (hx : ∀ MU ∈ certList, x ᵥ* rowsMatrix 112 MU.1 = x) :
@@ -151,7 +143,7 @@ theorem mem_H_of_commute_commEl
     · exact H_le_stabilizer_v (N_le_H (η_mem_N _))
   have h := smul_eq_of_ncard_le_three hq hr hTf hT3 hrT hvT
   have hs : r ∈ MulAction.stabilizer J v := MulAction.mem_stabilizer_iff.2 h
-  rw [stabilizer_v_eq_Hj, ← H_eq_Hj] at hs
+  rw [CertificateChecks.KernelJ4Count.stabilizer_v_eq_Hj', ← CertificateChecks.KernelJ4Count.H_eq_Hj'] at hs
   exact hs
 
 theorem kgen_mem_centralizer_one
@@ -201,10 +193,10 @@ theorem spanOK_spec {vs : List ℕ} (h : spanOK vs = true) :
   one_mem' := ⟨0, List.mem_cons_self, η_zero⟩
   mul_mem' := by
     rintro _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    exact ⟨a ^^^ b, wSet_check.2.2.2 a ha b hb, η_xor a b⟩
+    exact ⟨a ^^^ b, CertificateChecks.KernelSporSch.J4Odd.wset.2.2.2 a ha b hb, η_xor a b⟩
   inv_mem' := by
     rintro _ ⟨a, ha, rfl⟩
-    exact ⟨a, ha, (η_inv a).symm⟩
+    exact ⟨a, ha, (KC.J4FixC.η_inv_self a).symm⟩
 
 theorem Wsub_le_N : Wsub ≤ N := by
   rintro _ ⟨a, -, rfl⟩
@@ -225,9 +217,9 @@ theorem card_le_of_list
 
 theorem card_Wsub :
     16 ≤ Nat.card Wsub := by
-  have h := card_le_of_list (B := Wsub) wSet wSet_check.2.1 wSet_check.2.2.1
+  have h := card_le_of_list (B := Wsub) wSet CertificateChecks.KernelSporSch.J4Odd.wset.2.1 CertificateChecks.KernelSporSch.J4Odd.wset.2.2.1
     fun a ha => ⟨a, ha, rfl⟩
-  rwa [wSet_check.1] at h
+  rwa [CertificateChecks.KernelSporSch.J4Odd.wset.1] at h
 
 theorem oddCore_centralizer_η1 :
     CFSG.oddCore (Subgroup.centralizer ({η 1} : Set J)) = ⊥ := by
@@ -239,8 +231,8 @@ theorem oddCore_centralizer_η1 :
   have hHt : Nat.card (H ⊓ C : Subgroup J) * 1771 = Nat.card H :=
     card_H_inf_centralizer ht QT_unique_J4_local_normal_module_irreducible.2.2.2.1
   have hdvd := card_oddCoreImage_mul_dvd ht
-  have hHt' : Nat.card (H ⊓ C : Subgroup J) = 283115520 := by rw [card_H] at hHt; omega
-  rw [hHt', card_J j4Facts, mul_comm] at hdvd
+  have hHt' : Nat.card (H ⊓ C : Subgroup J) = 283115520 := by rw [CertificateChecks.KernelJ4Count.card_H'] at hHt; omega
+  rw [hHt', J4Facts.cardJ j4Facts, mul_comm] at hdvd
   have hRM : Nat.card R ∣ [7, 11, 11, 11, 23, 29, 31, 37, 43].prod := by
     have h5 := Nat.dvd_div_of_mul_dvd hdvd
     have e : 86775571046077562880 / 283115520 = [7, 11, 11, 11, 23, 29, 31, 37, 43].prod := by
@@ -248,7 +240,7 @@ theorem oddCore_centralizer_η1 :
     rwa [e] at h5
   have hN2 : ∀ a ∈ N, a * a = 1 := fun a ha => by
     obtain ⟨i, -, rfl⟩ := exists_η_eq ha
-    exact η_mul_self i
+    exact Quasithin.H13.J4Classes.η_mul_self i
   have hS0R : ∀ s ∈ S0, ∀ r ∈ R, s * r * s⁻¹ ∈ R := fun s hs r hr =>
     oddCoreImage_conj C (S0_le_centralizer_one hs) hr
   have hS02 : IsPGroup 2 S0 := IsPGroup.of_card card_S0

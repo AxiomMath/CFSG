@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch9KGFFSpNat
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Rank2Glue
 public import CFSG.Quasithin.Vol2.Ch9KGFFC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -84,7 +87,7 @@ theorem exists_parab_of_sp44
   have hπ's : Function.Surjective π' := hπ.comp e.symm.surjective
   have hne : π'.ker ≠ ⊤ := by
     intro htop
-    obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hqA
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hqA
     obtain ⟨x, rfl⟩ := hπ's a
     obtain ⟨y, rfl⟩ := hπ's b
     have hx : x ∈ π'.ker := by rw [htop]; exact Subgroup.mem_top x
@@ -107,7 +110,7 @@ theorem exists_parab_of_sp44
   have hX : ¬ IsAlt 7 ↥(autOn KY U) := by
     rintro ⟨e7⟩
     have h7 := Nat.card_congr e7.toEquiv
-    rw [hcard, card_alternatingGroup1527d 7 (by norm_num)] at h7
+    rw [hcard, Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h7
     exact absurd h7 (by decide)
   exact cmp_parab h314 hc h314bar hlt' hX
 
@@ -116,12 +119,6 @@ end Parab
 section Transport
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem perfectCore_subgroupOf_of_le {H M : Subgroup G} (hHM : H ≤ M) :
-    perfectCore (H.subgroupOf M) = (perfectCore H).subgroupOf M := by
-  apply Subgroup.map_injective M.subtype_injective
-  rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hHM,
-    Subgroup.map_subgroupOf_eq_of_le ((perfectCore_le H).trans hHM)]
 
 omit [Finite G] in
 theorem map_psi_modO2Image {Y K KY U : Subgroup G} (hKYY : KY ≤ Y) (hKKY : K ≤ KY)
@@ -138,9 +135,9 @@ theorem map_psi_modO2Image {Y K KY U : Subgroup G} (hKYY : KY ≤ Y) (hKKY : K �
     replace hk : k ∈ K := hk
     have hyb : y = barMap hKYY ⟨k, hKKY hk⟩ := Subtype.ext hky.symm
     rw [hyb, psi_barMap]
-    exact Setup.mem_autOn_iff.mpr ⟨⟨k, hKYN (hKKY hk)⟩, hk, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨k, hKYN (hKKY hk)⟩, hk, rfl⟩
   · intro hx
-    obtain ⟨g, hgK, hgx⟩ := Setup.mem_autOn_iff.mp hx
+    obtain ⟨g, hgK, hgx⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hx
     refine ⟨barMap hKYY ⟨g, hKKY hgK⟩, ?_, ?_⟩
     · rw [Subgroup.mem_subgroupOf]
       exact ⟨⟨g, hKYY (hKKY hgK)⟩, hgK, rfl⟩
@@ -194,13 +191,13 @@ theorem exists_conj_of_parab {Y K KY U : Subgroup G} (hSQ : SQTKGroup ↥Y) (hKY
   have hparPa : IsParabolic2 (⊤ : Subgroup ↥(StatedSp 2 F)) Pa :=
     isParabolic2_top_map_equiv θ.symm (isParabolic2_top_map_equiv ψe hpar')
   have hnePa : Pa ≠ ⊤ :=
-    A5.G3.map_ne_top_of_equiv θ.symm (A5.G3.map_ne_top_of_equiv ψe hne')
+    map_ne_top_equiv θ.symm (map_ne_top_equiv ψe hne')
   have hcore : (perfectCore Pa).map θ.toMonoidHom = (autOn K U).subgroupOf (autOn KY U) := by
     rw [hPa, ← map_perfectCore, ← map_perfectCore, Subgroup.map_map]
     have hid : θ.toMonoidHom.comp θ.symm.toMonoidHom = MonoidHom.id _ := by
       ext x
       simp
-    rw [hid, Subgroup.map_id, hP', perfectCore_subgroupOf_of_le hPL, ← hKP]
+    rw [hid, Subgroup.map_id, hP', C124.perfectCore_subgroupOf' hPL, ← hKP]
     exact map_psi_modO2Image hKYY hlt.le hred
   rcases sp4_perfectCore_parabolic_conj hF hparPa hnePa with hbot | ⟨g, j, hgj⟩
   · exfalso
@@ -209,7 +206,7 @@ theorem exists_conj_of_parab {Y K KY U : Subgroup G} (hSQ : SQTKGroup ↥Y) (hKY
     have h1 : (InternalSec.autOnHom hKYN ⟨k, hlt.le hk⟩ : ↥(autOn KY U)) ∈
         (autOn K U).subgroupOf (autOn KY U) := by
       rw [Subgroup.mem_subgroupOf]
-      exact Setup.mem_autOn_iff.mpr ⟨⟨k, hKYN (hlt.le hk)⟩, hk, rfl⟩
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨k, hKYN (hlt.le hk)⟩, hk, rfl⟩
     rw [← hcore, hbot, Subgroup.map_bot, Subgroup.mem_bot] at h1
     exact (InternalSec.mem_ker_autOnHom hKYN ⟨k, hlt.le hk⟩).1 h1
   · exact ⟨g, j, by rw [← hcore, hgj]⟩

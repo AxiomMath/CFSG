@@ -15,13 +15,6 @@ open CFSG CFSG.Quasithin CFSG.Open Subgroup CFSG.Quasithin.JonesParshall Matrix
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_e3_l3_rk_le_of_card_le {Z : Subgroup W} {m : ℕ}
-    (h : Nat.card ↥Z ≤ 2 ^ m) : rk ↥Z ≤ m := by
-  rw [rk, Nat.padicValNat_def]
-  calc multiplicity 2 (Nat.card ↥Z) ≤ Nat.log 2 (Nat.card ↥Z) := multiplicity_le_nat_log _
-    _ ≤ Nat.log 2 (2 ^ m) := Nat.log_mono_right h
-    _ = m := Nat.log_pow (by norm_num) m
-
 theorem s16h_e3_l3_sumOfNat_fix_le [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1)
     {L : Subgroup (MulAut W)} {k : ℕ}
     (hL3 : s16h_H5L3Sum L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) k) :
@@ -48,6 +41,6 @@ theorem s16h_e3_l3_sumOfNat_fix_le [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1)
         let := hK'fin
         exact ⟨FFModel.nat (StatedSL 3 K'), s16fh_cover_sl_three (by simpa using hK'card),
           hreal, s16fh_commSub_sup_nat (by norm_num) hreal⟩) hsum
-  exact s16h_e3_l3_rk_le_of_card_le (by simpa using hcard)
+  exact s16nt_rk_le_of_card_le (by simpa using hcard)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

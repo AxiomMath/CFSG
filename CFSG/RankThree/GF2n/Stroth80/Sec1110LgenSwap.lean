@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec1110LgenCount
 import CFSG.RankThree.GF2n.Stroth80.Sec12TorusFpf
 import CFSG.RankThree.GF2n.Stroth80.Sec123Torus
 import CFSG.RankThree.GF2n.Stroth80.Sec34TI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -58,7 +59,7 @@ private theorem Ctx.torus_comm_mem_inf (hc : Ctx M Q Z B) {y : G} (hyM : y ∈ M
   have hsQB : s ∈ QB B := (Subgroup.mem_inf.mp hs).1
   have hyQB : y * s * y⁻¹ ∈ QB B := by
     have h1 : QB B = conjSubgroup y (QB B) := by
-      rw [← QB_conj, conjSubgroup_eq_self_iff.mpr hyB]
+      rw [← QB_conj, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hyB]
     rw [h1]
     exact mem_conjSubgroup.mpr (by
       have e : y⁻¹ * (y * s * y⁻¹) * y = s := by group
@@ -113,25 +114,6 @@ theorem Ctx.comm_mem_Z_of_torus_comm_mem (hc : Ctx M Q Z B) {y : G} (hyX : y ∈
   exact hxd
 
 omit [Finite G] in
-private theorem mul_pow_mem_of_normalizer {L : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) {l : G} (hl : l ∈ L) {m : ℕ} (hm : t ^ m = 1) :
-    (l * t) ^ m ∈ L := by
-  have key : ∀ m : ℕ, ∃ l' ∈ L, (l * t) ^ m = l' * t ^ m := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, L.one_mem, by simp⟩
-    | succ m ih =>
-      obtain ⟨l', hl', he⟩ := ih
-      have hc : t ^ m * l * (t ^ m)⁻¹ ∈ L :=
-        (Subgroup.mem_normalizer_iff.1 (Subgroup.pow_mem _ ht m) l).1 hl
-      refine ⟨l' * (t ^ m * l * (t ^ m)⁻¹), L.mul_mem hl' hc, ?_⟩
-      rw [pow_succ, he, pow_succ]
-      group
-  obtain ⟨l', hl', he⟩ := key m
-  rw [he, hm, mul_one]
-  exact hl'
-
-omit [Finite G] in
 private theorem mul_pow_conj_eq (t l : G) (k : ℕ) :
     t * (l * t) ^ k * t⁻¹ = l⁻¹ * (l * t) ^ k * l := by
   have h1 : t * (l * t) ^ k * t⁻¹ = (t * (l * t) * t⁻¹) ^ k := conj_pow.symm
@@ -170,15 +152,15 @@ theorem XbarCore.exists_swap_comm_mem_Z (hc : Ctx M Q Z B) (hn : 3 ≤ n)
     exact pow_orderOf_eq_one τ
   have hτV := S.conj_eq_of_pow_eq_one hc hn hτM hodd hτk
   have hτL : τ ∈ Subgroup.normalizer (LB M Q B : Set G) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact hc.conj_LB_eq_of_le_sup_Z hτM (by
-      rw [conjSubgroup_eq_self_iff.mpr hτB]
+      rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hτB]
       exact le_sup_left)
   have hreg : ∀ v ∈ Z, τ * v = v * τ → v = 1 := fun v hv h =>
     hτreg 1 one_pos (by have := hc.hyp.q4; omega) v hv (by rwa [pow_one])
   have h₁ : conjSubgroup (l * τ) S.V₁ = S.V₂ := by rw [conjSubgroup_mul, hτV.1, hsw.1]
   have h₂ : conjSubgroup (l * τ) S.V₂ = S.V₁ := by rw [conjSubgroup_mul, hτV.2, hsw.2]
-  have hfL : (l * τ) ^ (Nat.card Z - 1) ∈ LB M Q B := mul_pow_mem_of_normalizer hτL hl hτk
+  have hfL : (l * τ) ^ (Nat.card Z - 1) ∈ LB M Q B := mul_pow_mem_of_pow_eq_one hτL hl hτk
   refine ⟨_, hfL, ⟨conjSubgroup_pow_of_odd h₁ h₂ hodd, conjSubgroup_pow_of_odd h₂ h₁ hodd⟩, ?_⟩
   refine hc.comm_mem_Z_of_torus_comm_mem hτX hτM hτZ hτB hreg hfL ?_
   rw [mul_pow_conj_eq]

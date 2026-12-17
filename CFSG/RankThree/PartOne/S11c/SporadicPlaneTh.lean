@@ -241,7 +241,7 @@ theorem sporadicPlanesCentralize_Th :
       have := hs
       let e0 : T ≃* CFSG.Blueprint.NativeSporadic.Th := eT
       obtain ⟨-, hsub⟩ := ctuc_Th_full_automorphism_group.2 T ⟨e0⟩
-      have hc : Subgroup.center T = ⊥ := center_eq_bot_of_simple hnab
+      have hc : Subgroup.center T = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
       rw [card_mulAut_eq_mul_card_outer hc]
       have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer T) = 1 :=
         Nat.card_of_subsingleton 1

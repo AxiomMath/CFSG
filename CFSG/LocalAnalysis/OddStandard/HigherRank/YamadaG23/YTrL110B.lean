@@ -116,7 +116,7 @@ private theorem lf110_forward (hS : HRSetting G L) (_hZ : Odd (Nat.card ↥(cent
     rw [hy]
     exact hgn
   have hjcl : jSub L (closure ({g} : Set G)) = closure {s.fr'.σ} := by
-    rw [jSub_closure_of_actsAs (L := L) ({g} : Set G)
+    rw [jSub_closure_of_actsAs' (L := L) ({g} : Set G)
       (fun y hy => by rw [Set.mem_singleton_iff] at hy; rw [hy]; exact hgn) (fun _ => s.fr'.σ)
       (fun y hy => by rw [Set.mem_singleton_iff] at hy; rw [hy]; exact hg)]
     simp

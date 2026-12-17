@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5F
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Shared.Quasithin.Background.F7Basic
 
 public section
 
@@ -15,7 +20,7 @@ theorem eq_top_of_two_three_ch625 {U : Subgroup G} (hU4 : Nat.card U = 4)
     (hsq : ∀ u ∈ U, u ^ 2 = 1) {A : Subgroup (MulAut ↥U)} (h2 : 2 ∣ Nat.card A)
     (h3 : 3 ∣ Nat.card A) : A = ⊤ := by
   have hK4 := isKleinFour_of_card_four_ch62 hU4 hsq
-  have h6 : Nat.card (MulAut ↥U) = 6 := CFSG.GorensteinWalter.kleinFourAut_card ↥U
+  have h6 : Nat.card (MulAut ↥U) = 6 := kleinFourAut_card ↥U
   have hdvd : Nat.card A ∣ 6 := h6 ▸ Subgroup.card_subgroup_dvd_card A
   have h6' : 6 ∣ Nat.card A := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h2 h3
   have hA : Nat.card A = 6 := Nat.dvd_antisymm hdvd h6'
@@ -27,21 +32,6 @@ theorem dvd_card_of_orderOf_ch625 {X : Type} [Group X] [Finite X] {A : Subgroup 
     (hφ : φ ∈ A) {p : ℕ} (hp : orderOf φ = p) : p ∣ Nat.card A := by
   rw [← hp, ← Subgroup.orderOf_mk φ hφ]
   exact orderOf_dvd_natCard _
-
-omit [Finite G] in
-theorem mem_normalizer_of_conjSub_eq_ch625 {H : Subgroup G} {g : G} (hg : conjSub g H = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : g * x * g⁻¹ ∈ conjSub g H := by
-      rw [mem_conjSub]
-      simpa [mul_assoc] using hx
-    rwa [hg] at this
-  · intro hx
-    rw [← hg, mem_conjSub] at hx
-    simpa [mul_assoc] using hx
 
 omit [Finite G] in
 theorem card_eq_index_of_fibers_ch625 {X Y : Type} [Group X] {H : Subgroup X} (f : X → Y)
@@ -75,7 +65,7 @@ theorem conjAct_eq_one_of_fix {U : Subgroup G} (hUV : U ≤ V)
     conjAct U ⟨n, hnU⟩ = 1 := by
   ext u
   obtain ⟨w, hw⟩ := h.exists_vec625_eq (hUV u.2)
-  rw [conjAct_apply_coe, MulAut.one_apply, ← hw]
+  rw [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply, ← hw]
   have h1 := h.conj_vec625 n w
   rw [hfix w (hw ▸ u.2)] at h1
   exact h1
@@ -100,21 +90,21 @@ theorem orderOf_conjAct_eq_prime {U : Subgroup G} (hUV : U ≤ V) {p : ℕ} [hp 
     rw [← h.conj_vec625]
     have := congrArg (fun φ : MulAut ↥U => ((φ ⟨h.vec625 w₀, hw₀⟩ : ↥U) : G)) h1
     simp only [MulAut.one_apply] at this
-    rw [conjAct_apply_coe] at this
+    rw [Ch4.G2Ru.conjAct_apply_coe] at this
     exact this
 
 omit [Finite G] h in
 theorem conjAct_mem_autOn_inf {U : Subgroup G} {n : G} (hnM : n ∈ ch6MV M V)
     (hnU : n ∈ Subgroup.normalizer (U : Set G)) :
     conjAct U ⟨n, hnU⟩ ∈ autOn (ch6MV M V ⊓ Subgroup.normalizer (U : Set G)) U :=
-  mem_autOn_iff.mpr ⟨⟨n, hnU⟩, ⟨hnM, hnU⟩, rfl⟩
+  Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨n, hnU⟩, ⟨hnM, hnU⟩, rfl⟩
 
 theorem autOn_eq_top_of_isPlane625 {F : Subgroup G} (hFV : F ≤ V) (hF4 : Nat.card F = 4)
     {x y : Fin 2 → h.data.K} (hP : h.IsPlane625 F x y) :
     autOn (ch6MV M V ⊓ Subgroup.normalizer (F : Set G)) F = ⊤ := by
   have hK := h.card_K_ch625
   have hvv : ∀ w : Fin 2 → h.data.K, w + w = 0 := fun w => by
-    rw [← two_smul h.data.K w, two_eq_zero_ch625 hK, zero_smul]
+    rw [← two_smul h.data.K w, two_eq_zero_of_natCard hK, zero_smul]
   have hx0 : x ≠ 0 := by rintro rfl; apply hP.1; simp [det2]
   have hxy : x ≠ y := by rintro rfl; exact hP.1 (det2_self_ch625 x)
   have hdet2 : det2 y x = det2 x y := by rw [det2_comm_ch625, neg_eq_ch625 hK]
@@ -169,7 +159,7 @@ theorem autOn_eq_top_of_isLine625 (h331 : Stmt3_3_1) (h615 : Stmt6_1_5) {F : Sub
     (hFV : F ≤ V) (hF4 : Nat.card F = 4) {v : Fin 2 → h.data.K} (hL : h.IsLine625 F v) :
     autOn (ch6MV M V ⊓ Subgroup.normalizer (F : Set G)) F = ⊤ := by
   have hK := h.card_K_ch625
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one_ch625 hK
+  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four hK
   obtain ⟨u, hu⟩ : ∃ u : Fin 2 → h.data.K, det2 v u ≠ 0 := by
     by_cases h0 : v 0 = 0
     · have h1 : v 1 ≠ 0 := by
@@ -200,7 +190,7 @@ theorem autOn_eq_top_of_isLine625 (h331 : Stmt3_3_1) (h615 : Stmt6_1_5) {F : Sub
     · rintro ⟨c, rfl⟩
       exact ⟨c * ω, by rw [smul_smul, mul_assoc, mul_inv_cancel₀ hω0, mul_one]⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hω3 := pow_three_ch625 hK hω0
+  have hω3 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hω0
   have hord₃ := h.orderOf_conjAct_eq_prime hFV (p := 3) l hlN (fun w hw => by
       obtain ⟨c, rfl⟩ := (hL.2 w).mp hw
       rw [pow_succ, pow_two, h.data.conj_mul, h.data.conj_mul, hlc, hlc, hlc]
@@ -238,7 +228,7 @@ theorem autOn_eq_top_of_isLine625 (h331 : Stmt3_3_1) (h615 : Stmt6_1_5) {F : Sub
       simpa [mul_assoc] using hz
     have := congrArg (fun φ : MulAut ↥F => ((φ ⟨l'⁻¹ * z * l', hf⟩ : ↥F) : G)) h1
     simp only [MulAut.one_apply] at this
-    rw [conjAct_apply_coe] at this
+    rw [Ch4.G2Ru.conjAct_apply_coe] at this
     apply hzt
     have e : k * (l'⁻¹ * z * l') * k⁻¹ = l'⁻¹ * (t₀ * z * t₀⁻¹) * l' := by rw [hk]; group
     rw [e] at this
@@ -283,7 +273,7 @@ theorem type3_conjSubgroup {F : Subgroup G} {g : G} (hg : g ∈ ch6MV M V) (hFV 
       ¬ IsCentralType L V (conjSubgroup F g) 1 ∧ ¬ IsFieldType M L V (conjSubgroup F g) 1 := by
   have hgi : g⁻¹ ∈ ch6MV M V := (ch6MV M V).inv_mem hg
   have hVg : conjSubgroup V g = V := conjSubgroup_eq_iff_mem_normalizer.mpr hg.2
-  refine ⟨by rw [← hVg]; exact conjSubgroup_mono_left g hFV, by rw [card_conjSubgroup, hF4],
+  refine ⟨by rw [← hVg]; exact conjSubgroup_mono_left g hFV, by rw [S153E.card_conjSubgroup153, hF4],
     fun hc => hFc ?_, fun hf => hFf ?_⟩
   · have := h.isCentralType_conjSubgroup hgi hc
     rwa [conjSubgroup_conj_inv] at this
@@ -298,9 +288,9 @@ theorem card_type3 (h331 : Stmt3_3_1) (h615 : Stmt6_1_5)
   set N := ch6MV M V ⊓ Subgroup.normalizer (F₀ : Set G) with hN
   have hK4 := isKleinFour_of_card_four_ch62 hF₀4 (fun u hu => h.sq_eq_one_of_mem_V (hF₀V hu))
   have hN6 : (N ⊓ Subgroup.centralizer (F₀ : Set G)).relIndex N = 6 := by
-    rw [← card_autOn_eq_relIndex (inf_le_right : N ≤ Subgroup.normalizer (F₀ : Set G)),
+    rw [← AutOn.card_autOn_eq_relIndex (inf_le_right : N ≤ Subgroup.normalizer (F₀ : Set G)),
       h.autOn_eq_top_ch625 h331 h615 hF₀V hF₀4, Subgroup.card_top,
-      CFSG.GorensteinWalter.kleinFourAut_card]
+      kleinFourAut_card]
   obtain ⟨x, y, hP⟩ := h.isPlane625_of_not_central hF₀V hF₀4 hF₀c
   have hNC : N ⊓ Subgroup.centralizer (F₀ : Set G) =
       ch6MV M V ⊓ Subgroup.centralizer (V : Set G) := by
@@ -319,7 +309,7 @@ theorem card_type3 (h331 : Stmt3_3_1) (h615 : Stmt6_1_5)
       have hmC' : m ∈ Subgroup.centralizer (F₀ : Set G) := Subgroup.centralizer_le hF₀V hmC
       exact ⟨⟨hmM, Subgroup.centralizer_le_normalizer _ hmC'⟩, hmC'⟩
   have h120 : (ch6MV M V ⊓ Subgroup.centralizer (V : Set G)).relIndex (ch6MV M V) = 120 := by
-    rw [← card_autOn_eq_relIndex (inf_le_right : ch6MV M V ≤ Subgroup.normalizer (V : Set G))]
+    rw [← AutOn.card_autOn_eq_relIndex (inf_le_right : ch6MV M V ≤ Subgroup.normalizer (V : Set G))]
     have h1 := Subgroup.relIndex_mul_card (H := autOn L V) (K := autOn (ch6MV M V) V)
     rw [inf_of_le_left (A4.autOn_mono h.L_le_MV_ch625), hidx,
       h.toHyp611Nat.card_autOn_L_ch6] at h1
@@ -331,24 +321,24 @@ theorem card_type3 (h331 : Stmt3_3_1) (h615 : Stmt6_1_5)
     omega
   have hfib : ∀ a b : ↥(ch6MV M V),
       (⟨conjSub (a : G) F₀, by
-          rw [conjSub_eq_conjSubgroup_ch62]
+          rw [Vol2.Ch11.SecG.conjSub_eq_conjSubgroup]
           exact h.type3_conjSubgroup ((ch6MV M V).inv_mem a.2) hF₀V hF₀4 hF₀c hF₀f⟩ :
         {F : Subgroup G // F ≤ V ∧ Nat.card F = 4 ∧ ¬ IsCentralType L V F 1 ∧
           ¬ IsFieldType M L V F 1}) =
         ⟨conjSub (b : G) F₀, by
-          rw [conjSub_eq_conjSubgroup_ch62]
+          rw [Vol2.Ch11.SecG.conjSub_eq_conjSubgroup]
           exact h.type3_conjSubgroup ((ch6MV M V).inv_mem b.2) hF₀V hF₀4 hF₀c hF₀f⟩ ↔
         a⁻¹ * b ∈ N.subgroupOf (ch6MV M V) := by
     intro a b
     rw [Subtype.mk.injEq, Subgroup.mem_subgroupOf]
     constructor
     · intro hab
-      refine ⟨(a⁻¹ * b).2, mem_normalizer_of_conjSub_eq_ch625 ?_⟩
+      refine ⟨(a⁻¹ * b).2, zl_mem_normalizer ?_⟩
       have e : ((a⁻¹ * b : ↥(ch6MV M V)) : G) = (a : G)⁻¹ * b := by simp
       rw [e, conjSub_mul, ← hab, conjSub_conjSub_inv]
     · intro hab
       have e : (b : G) = a * ((a⁻¹ * b : ↥(ch6MV M V)) : G) := by simp
-      rw [e, conjSub_mul, conjSub_eq_of_mem_normalizer' hab.2]
+      rw [e, conjSub_mul, zl_conjSub_eq hab.2]
   rw [card_eq_index_of_fibers_ch625 (H := N.subgroupOf (ch6MV M V)) _ ?_ hfib]
   · exact h20
   · rintro ⟨F, hFV, hF4, hFc, hFf⟩
@@ -357,7 +347,7 @@ theorem card_type3 (h331 : Stmt3_3_1) (h615 : Stmt6_1_5)
     refine ⟨⟨m⁻¹, (ch6MV M V).inv_mem hmM⟩, ?_⟩
     apply Subtype.ext
     simp only
-    rw [conjSub_eq_conjSubgroup_ch62, inv_inv]
+    rw [Vol2.Ch11.SecG.conjSub_eq_conjSubgroup, inv_inv]
 
 end Hyp6Sec2
 

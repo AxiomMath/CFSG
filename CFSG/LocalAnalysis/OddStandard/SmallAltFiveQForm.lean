@@ -132,8 +132,8 @@ theorem conj_mem_PS (h : QData P S s x a) {b : G} (hb : b ∈ P ⊔ S) : x * b *
   obtain ⟨p, hp, j, rfl⟩ := (h.mem_PS_iff b).1 hb
   rw [show x * (p * s ^ j) * x⁻¹ = (x * p * x⁻¹) * (x * s * x⁻¹) ^ j by
     rw [conj_pow]; group]
-  exact mul_mem (mem_sup_left (h.x_normalizes_P p hp))
-    (mem_sup_right (pow_mem h.x_normalizes_S j))
+  exact mul_mem (Subgroup.mem_sup_left (h.x_normalizes_P p hp))
+    (Subgroup.mem_sup_right (pow_mem h.x_normalizes_S j))
 
 theorem x_mem_normalizer_PS (h : QData P S s x a) :
     x ∈ normalizer ((P ⊔ S : Subgroup G) : Set G) := by

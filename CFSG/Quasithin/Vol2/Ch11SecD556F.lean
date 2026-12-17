@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecD551B
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,7 +35,7 @@ theorem commutator_ROf_lOf_le (h : Hyp11 G T L I n) {V₁ : Subgroup G}
     exact R₁.mul_mem hr hl'
   refine hle.trans (CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_right ?_ (hR₁2.to_le inf_le_left))
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun l hl =>
-    mem_normalizer_inf (hXR (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXR (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
 
 theorem commutator_ROf_kOf_le_of_case_two (hSig : L2pSignalizerFact) (h1110 : Stmt11_1_0)
     (h : Hyp11 G T L I n) {V₁ : Subgroup G} (hV₁ : IsVi T L I n 1 V₁)
@@ -68,18 +70,18 @@ theorem inf_sectionCentralizer_le_pCoreOf (h : Hyp11 G T L I n) {V₁ H₁ : Sub
   have hH₁Q : H₁ ≤ Subgroup.normalizer (Q : Set G) :=
     (hH₁N.trans hNK).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)
   have hDnorm : H₁ ≤ Subgroup.normalizer (D : Set G) := fun g hg =>
-    mem_normalizer_inf (hH₁Q hg) (Subgroup.le_normalizer hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hH₁Q hg) (Subgroup.le_normalizer hg)
   have hDO : D ≤ pCoreOf 2 H₁ := CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_right
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr hDnorm)
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le inf_le_left)
-  have hO2T : pCoreOf 2 H₁ ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsylH
+  have hO2T : pCoreOf 2 H₁ ≤ T := F53Push.pCoreOf_le_of_sylow hsylH
   have hCT : C ≤ T := inf_le_left.trans hR₁T
   have hNT : C ⊔ D ≤ T := sup_le hCT (hDO.trans hO2T)
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := fun t ht =>
-    mem_normalizer_inf ((le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)) ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ((le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)) ht)
       (mem_normalizer_sectionCentralizer (hH₁N.trans hNK (hTH ht)) (hH₁Q (hTH ht)))
   have hTN : T ≤ Subgroup.normalizer ((C ⊔ D : Subgroup G) : Set G) :=
-    le_normalizer_sup hTC (hTH.trans hDnorm)
+    Ch4.CentK.le_normalizer_sup_centKU5 hTC (hTH.trans hDnorm)
   have hON : oTwoUpper H₁ ≤ Subgroup.normalizer ((C ⊔ D : Subgroup G) : Set G) := by
     intro g hg
     have hgK : g ∈ K := hOK hg
@@ -103,7 +105,7 @@ theorem inf_sectionCentralizer_le_pCoreOf (h : Hyp11 G T L I n) {V₁ H₁ : Sub
         exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hDnorm hgH) d).mp hd)
     exact fun x hx => hle hx
   have hNn : H₁ ≤ Subgroup.normalizer ((C ⊔ D : Subgroup G) : Set G) := by
-    rw [← oTwoUpper_sup_eq_of_sylow' hsylH]
+    rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow hsylH]
     exact sup_le hON hTN
   have hNO : C ⊔ D ≤ pCoreOf 2 H₁ := CFSG.LieType.BorelTits.le_pCoreOf 2 (hNT.trans hTH)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer (hNT.trans hTH)).mpr hNn) (hT2.to_le hNT)

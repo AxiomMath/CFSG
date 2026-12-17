@@ -78,7 +78,7 @@ private theorem natCard_quotient_rowLattice {M : Matrix (Fin r) (Fin r) ℤ} (hM
         (Fin r → ℤ) →+ rowLattice M)) = Matrix.toLin' Mᵀ := by
     ext x : 1
     rfl
-  rw [this, LinearMap.det_toLin', Matrix.det_transpose]
+  rw [this, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.det_transpose]
 
 private theorem natCard_powMat_ker (L : Type*) [Field L] [IsAlgClosed L] [CharP L 2]
     (M : Matrix (Fin r) (Fin r) ℤ) (hM : Odd M.det) :

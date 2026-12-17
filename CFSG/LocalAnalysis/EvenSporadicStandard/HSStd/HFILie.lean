@@ -17,7 +17,7 @@ theorem false_of_good_triple_psl_three_five {D : Type} [Group D] [Finite D]
     (eb : Nonempty (↥(centralizer ({b} : Set D)) ≃* Multiplicative (ZMod 2) × Perm (Fin 5)))
     (eab : Nonempty (↥(centralizer ({a * b} : Set D)) ≃* Multiplicative (ZMod 2) × Perm (Fin 5)))
     (hL : CFSG.Blueprint.LieModel ↥(commutator D) .PSL 3 5 1) : False := by
-  have hM := statedClassicalModel_of_lieModel (by norm_num) hL
+  have hM := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   obtain ⟨hcard, -, -, -, hout⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound ↥(commutator D) 3 5 1 hM
   have hcard' : Nat.card ↥(commutator D) = 372000 := by rw [hcard]; decide
@@ -38,8 +38,8 @@ theorem false_of_good_triple_psu_three_five {D : Type} [Group D] [Finite D]
     (hL : CFSG.Blueprint.LieModel ↥(commutator ↥(commutator D)) .PSU 3 5 1) : False := by
   obtain ⟨H, hHn, ⟨eH⟩⟩ := exists_normal_commutator_commutator D
   have hLH : CFSG.Blueprint.LieModel ↥H .PSU 3 5 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eH hL
-  have hM := statedClassicalModel_of_lieModel (by norm_num) hLH
+    Blueprint.LieModel.of_mulEquiv eH hL
+  have hM := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLH
   have hcard := (CFSG.RankThree.Classical.unitary_three_five_model ↥H hM).1
   have hout := (CFSG.LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound ↥H 3 5 1
     hM).2.2.1

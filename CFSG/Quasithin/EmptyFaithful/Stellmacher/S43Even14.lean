@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even14Fin
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseB2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseC
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -19,22 +21,12 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 namespace C14
 
 omit [Finite G] in
-theorem commutator_le_of_le_normalizer {Z K : Subgroup G}
-    (h : K ≤ Subgroup.normalizer (Z : Set G)) : ⁅Z, K⁆ ≤ Z := by
-  rw [Subgroup.commutator_le]
-  intro z hz k hk
-  have h1 : k * z⁻¹ * k⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp (h hk) z⁻¹).mp (Z.inv_mem hz)
-  have e : ⁅z, k⁆ = z * (k * z⁻¹ * k⁻¹) := by simp [commutatorElement_def, mul_assoc]
-  rw [e]
-  exact Z.mul_mem hz h1
-
-omit [Finite G] in
 theorem relIndex_le_two_of {K W : Subgroup G}
     (h : ∀ a ∈ W, a ∉ K → ∀ b ∈ W, b ∉ K → a⁻¹ * b ∈ K) : K.relIndex W ≤ 2 := by
   by_cases hW : W ≤ K
   · rw [Subgroup.relIndex_eq_one.mpr hW]
     omega
-  · obtain ⟨a, haW, haK⟩ := IsConcreteLE.not_le_iff_exists.mp hW
+  · obtain ⟨a, haW, haK⟩ := not_le_iff_exists_mem_notMem.mp hW
     let f : Bool → ↥W ⧸ K.subgroupOf W := fun i =>
       if i then QuotientGroup.mk ⟨a, haW⟩ else QuotientGroup.mk 1
     have hf : Function.Surjective f := by
@@ -59,14 +51,14 @@ variable {α : Geo H M}
 
 theorem comm_Zv_crit_le (hA : F53Amalgam H M S) (hs : Sit43 α) (he : Even (bMin H M))
     {α' : Geo H M} (hc : IsCritPair₁ α α') : ⁅Zv α, Zv α'⁆ ≤ Zv α :=
-  commutator_le_of_le_normalizer ((hs.Zv_le_stab_crit' hA he hc).trans
+  commutator_le_left_of_le_normalizer ((hs.Zv_le_stab_crit' hA he hc).trans
     (stab_le_normalizer_Zv hA α))
 
 theorem stab_inf_centralizer_Yv_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     {μ l : Geo H M} (hμ : vtype μ = true) (hl : l ∈ nbrs μ) :
     stab l ⊓ Subgroup.centralizer (Yv μ : Set G) ≤ stab μ := by
   have hlv : vtype l = false := Sit43.vtype_false_of_adj hμ hl
-  have hN := normalizer_Y (quot_stab_five hA hlv) (sylow_stab_inf_left hA (nbrs_symm hl))
+  have hN := normalizer_Y (quot_stab_five hA hlv) (sylow_stab_inf_left hA (S42B1.nbrs_symm hl))
     (hs.of_vtype_false hlv).orth
   rw [← hs.Yv_eq_comm_comm hA h26 hμ hl] at hN
   intro x hx
@@ -80,7 +72,7 @@ theorem Mab_le_centralizer_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs :
     Mab l μ ≤ Subgroup.centralizer (Zv μ : Set G) := by
   obtain ⟨D⟩ := (hs.of_vtype_false hl).exists_dict hA hμ
   have hμv : vtype μ = true := Sit43.vtype_true_of_adj hl hμ
-  rw [← hs.Zv_inf_centralizer hA h26 hμv (nbrs_symm hμ)]
+  rw [← hs.Zv_inf_centralizer hA h26 hμv (S42B1.nbrs_symm hμ)]
   intro x hx
   have hxl : x ∈ stab l := Mab_le_stab l μ hx
   exact mem_centralizer_fix D ⟨x, hxl⟩ ((Sit43.mem_Mab_iff D ⟨x, hxl⟩).mp hx)
@@ -110,8 +102,8 @@ theorem relIndex_Wn_of_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Si
     exact le_sup_left
   have hnle : ¬ ⁅Zv α, Zv α'⁆ ≤ Zv ν := fun h =>
     hne (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, hs.card_Zv_true hA h26 hνv]))
-  obtain ⟨y, hyR, hyZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
-  obtain ⟨D⟩ := (hs.of_vtype_false hρv).exists_dict hA (nbrs_symm hρ)
+  obtain ⟨y, hyR, hyZ⟩ := not_le_iff_exists_mem_notMem.mp hnle
+  obtain ⟨D⟩ := (hs.of_vtype_false hρv).exists_dict hA (S42B1.nbrs_symm hρ)
   have hyY : y ∈ ⁅⁅Zv ρ, stab ρ ⊓ stab ν⁆, stab ρ ⊓ stab ν⁆ := by
     rw [← hs.Yv_eq_comm_comm hA h26 hνv hρ]
     exact hR₁Y hyR
@@ -149,7 +141,7 @@ theorem claim14 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α : Geo H M}
     rcases hs.relIndex_Zv_two_or_four hA h26 he hc hν hd with h2 | h4
     · obtain ⟨-, -, hsup⟩ := hs.comm_of_two hA h26 he hc hν hd h2
       have hM : Wn α ⊓ Mab ρ ν ≤ Subgroup.centralizer (Zv ν : Set G) :=
-        inf_le_right.trans (Mab_le_centralizer_Zv hA h26 hs hρv (nbrs_symm hρ))
+        inf_le_right.trans (Mab_le_centralizer_Zv hA h26 hs hρv (S42B1.nbrs_symm hρ))
       rw [← hsup, Subgroup.le_centralizer_iff]
       exact sup_le (Subgroup.le_centralizer_iff.mp (inf_le_left.trans hWR))
         (Subgroup.le_centralizer_iff.mp hM)
@@ -210,7 +202,7 @@ theorem le_sup_of_four (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
   have hhY : h ∈ Subgroup.centralizer (Yv ν : Set G) := by
     rw [← hs.comm_eq_Yv_of_four hA h26 he hc hν hd h4]
     exact hWR hh.1
-  exact ⟨⟨hh.2, stab_inf_centralizer_Yv_le hA h26 hs hνv (nbrs_symm hν) ⟨hh.2, hhY⟩⟩, hhY⟩
+  exact ⟨⟨hh.2, stab_inf_centralizer_Yv_le hA h26 hs hνv (S42B1.nbrs_symm hν) ⟨hh.2, hhY⟩⟩, hhY⟩
 
 theorem exists_of_not_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (he : Even (bMin H M)) (hb : 4 ≤ bMin H M) {α' : Geo H M} (hc : IsCritPair₁ α α')
@@ -221,7 +213,7 @@ theorem exists_of_not_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit4
   have h2 : (Zv α ⊓ Qv α').relIndex (Zv α) = 2 :=
     (hs.relIndex_Zv_two_or_four hA h26 he hc hν hd).resolve_right fun h4 =>
       hH (le_sup_of_four hA h26 hs he hb hc hν hd h4)
-  obtain ⟨y, hyH, hyZQ⟩ := IsConcreteLE.not_le_iff_exists.mp hH
+  obtain ⟨y, hyH, hyZQ⟩ := not_le_iff_exists_mem_notMem.mp hH
   obtain ⟨z, hz, hzQ, hzidx, -⟩ := hs.exists_transposition_of_two hA h26 he hc hν hd h2
   obtain ⟨D⟩ := (hs.sit_crit hA he hc).exists_dict hA hν
   have hzS : z ∈ stab α' ⊓ stab ν :=
@@ -256,7 +248,7 @@ theorem claim15 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α : Geo H M}
     (hs : Sit43 α) (he : Even (bMin H M)) (hb : 4 ≤ bMin H M) : Claim15 α := by
   intro α' hc
   by_cases hH : Wn α ⊓ stab α' ≤ Zv α ⊔ Qv α'
-  · obtain ⟨x, hx, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp (hs.not_Zv_le_Qv_crit hA he hc)
+  · obtain ⟨x, hx, hxQ⟩ := not_le_iff_exists_mem_notMem.mp (hs.not_Zv_le_Qv_crit hA he hc)
     exact ⟨x, hx, hxQ, comm_mem_Zv_of_le hA hs he hc hH hx⟩
   · exact exists_of_not_le hA h26 hs he hb hc hH
 

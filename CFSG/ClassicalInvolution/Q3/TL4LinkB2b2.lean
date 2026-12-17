@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4LinkB2b1
 public import CFSG.ClassicalInvolution.Q3.Q3CHS2Tri
 public import CFSG.ClassicalInvolution.AschTight.S1916Help
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -255,7 +256,7 @@ theorem exists_commuting_sylows (h : Tri r Ω K J M t u) :
       _ = t * u * x := by group
   have hXtu : P ⊔ T ≤ Subgroup.centralizer ({t * u} : Set G) :=
     sup_le (fun x hx => key x (hPt hx) (hPu hx)) (fun x hx => key x (hTt hx) (hTu hx))
-  have hX2 : IsPGroup 2 ↥(P ⊔ T) := Q3CH.isPGroup_sup_of_commute hP.2.1 hT.2.1 hPT
+  have hX2 : IsPGroup 2 ↥(P ⊔ T) := l31_isPGroup_two_sup hP.2.1 hT.2.1 hPT
   obtain ⟨T', hT', hT'fix⟩ := AscL62.exists_sylow_normalized hX2
     (hXtu.trans (h.fam.tight M hMΩ (t * u) h.inv_M))
   have hY2 : IsPGroup 2 ↥((P ⊔ T) ⊔ T') := hX2.to_sup_of_normal_right' hT'.2.1
@@ -336,12 +337,12 @@ theorem exists_std_sylowTri (h : Tri r Ω K J M t u) :
   have htP : t ∈ P := T3.mem_of_isPGroup h.inv_K hP.1 hP.2.1 (by
     have := Sec6Gen.eight_le_of_mem_RSet hΩ (mem_RSet_of_isSylow2In h.mem hP)
     omega)
-  have hTT'2 : IsPGroup 2 ↥(T ⊔ T') := Q3CH.isPGroup_sup_of_commute hT.2.1 hT'.2.1 hTT'
+  have hTT'2 : IsPGroup 2 ↥(T ⊔ T') := l31_isPGroup_two_sup hT.2.1 hT'.2.1 hTT'
   have hPc : T ⊔ T' ≤ Subgroup.centralizer (P : Set G) :=
     sup_le (fun x hx => Subgroup.mem_centralizer_iff.mpr fun p hp => hPT p hp x hx)
       (fun x hx => Subgroup.mem_centralizer_iff.mpr fun p hp => hPT' p hp x hx)
   have hP2 : IsPGroup 2 ↥(P ⊔ (T ⊔ T')) :=
-    Q3CH.isPGroup_sup_of_commute hP.2.1 hTT'2 fun a ha b hb =>
+    l31_isPGroup_two_sup hP.2.1 hTT'2 fun a ha b hb =>
       Subgroup.mem_centralizer_iff.mp (hPc hb) a ha
   obtain ⟨S₀, hS₀⟩ := IsPGroup.exists_le_sylow hP2
   have hct : P ⊔ (T ⊔ T') ≤

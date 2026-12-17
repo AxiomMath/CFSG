@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UqGeo
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Core
 import CFSG.GH74.GLS.Stage2.OddAut.LinNAut
 import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -115,7 +116,7 @@ theorem uq_exists_plane_fix (hn : 3 ≤ n) {r : ℕ} (hr : r.Prime) (V : Subgrou
         ((F : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * diagonal (d ^ r) := mul_pow_diag_n hxd r
     have hzm : ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ^ r =
         (z : K) • (1 : Matrix (Fin n) (Fin n) K) := by
-      rw [← Units.val_pow_eq_pow_val, ← Subgroup.coe_pow, hz, coe_scalar_smul_n]
+      rw [← Units.val_pow_eq_pow_val, ← Subgroup.coe_pow, hz, coe_scalarGL]
     have h1 : (z : K) • ((F : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
         ((F : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * diagonal (d ^ r) := by
       rw [← hxr', hzm, Matrix.smul_mul, Matrix.one_mul]

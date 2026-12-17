@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.HSTypeK
 public import Certificates.Data.A5
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -305,7 +307,7 @@ theorem card_fixQ_le [Finite G] (h : HSSetting z V) {t : G} (htH : t ∈ hsH z)
     exact (Subgroup.mem_normalizer_iff.mp hyQ d).mp hd.1
   have hD'N : D' ≤ Subgroup.normalizer (D : Set G) :=
     hD'Q.trans (h.Q_le_normalizer_fixQ htH)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hD'N
+  have hprod := card_sup_mul_card_inf_of_normalizes hD'N
   have hcardD' : Nat.card D' = Nat.card D :=
     Subgroup.card_map_of_injective (MulAut.conj y).injective
   have hsup : Nat.card ↥(D' ⊔ D) ≤ 64 :=

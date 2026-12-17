@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128SplA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128CentPsi
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12InputsS8
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -128,7 +129,7 @@ variable {M : Type} [Group M] {ρ : Sec128A5 × Sec128A5 →* MulAut M} {V1 V2 :
   {φ1 φ2 : (Fin 5 → ZMod 2) → M}
 
 theorem decomp (h : Sec128Spl ρ V1 V2 φ1 φ2) (u : M) : ∃ x ∈ V1, ∃ y ∈ V2, u = x * y :=
-  sec128_mem_sup (fun a _ b _ => h.comm a b) (h.sup ▸ Subgroup.mem_top u)
+  exists_mul_of_mem_sup_of_comm (fun a _ b _ => h.comm a b) (h.sup ▸ Subgroup.mem_top u)
 
 theorem fix1 (h : Sec128Spl ρ V1 V2 φ1 φ2) {u : M} (hu : ∀ a : Sec128A5, ρ (a, 1) u = u) :
     u ∈ V2 := by
@@ -143,7 +144,7 @@ theorem fix1 (h : Sec128Spl ρ V1 V2 φ1 φ2) {u : M} (hu : ∀ a : Sec128A5, ρ
       have h3 : permVec ((1 : Sec128A5) : Equiv.Perm (Fin 5)) w = w := rfl
       rw [h3] at h1
       exact mul_right_cancel h1
-    exact (h.c1.eq_iff (sec128_isEven_permVec _ hv) hv).mp h2
+    exact (h.c1.eq_iff (kl_even_perm _ hv) hv).mp h2
   rw [hv0, h.c1.map_zero, one_mul]
   exact h.c2.mem w hw
 
@@ -160,7 +161,7 @@ theorem fix2 (h : Sec128Spl ρ V1 V2 φ1 φ2) {u : M} (hu : ∀ b : Sec128A5, ρ
       have h3 : permVec ((1 : Sec128A5) : Equiv.Perm (Fin 5)) v = v := rfl
       rw [h3] at h1
       exact mul_left_cancel h1
-    exact (h.c2.eq_iff (sec128_isEven_permVec _ hw) hw).mp h2
+    exact (h.c2.eq_iff (kl_even_perm _ hw) hw).mp h2
   rw [hw0, h.c2.map_zero, mul_one]
   exact h.c1.mem v hv
 

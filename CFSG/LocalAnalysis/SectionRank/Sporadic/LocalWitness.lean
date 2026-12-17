@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
 public import Certificates.Data.CFSGNative.SectionRank.Local
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -136,11 +137,6 @@ theorem card_closure_eq_sq {x y : G} {r : ℕ} (hr : 0 < r) (hx : x ^ r = 1) (hy
   rw [← Nat.card_eq_of_bijective F hF, Nat.card_prod, Nat.card_fin]
   ring
 
-theorem add_mul_lt {r i m n : ℕ} (hi : i < r) (hm : m < n) : i + r * m < r * n :=
-  calc i + r * m < r + r * m := by omega
-    _ = r * (m + 1) := by ring
-    _ ≤ r * n := Nat.mul_le_mul_left _ hm
-
 variable {M : Type*} [Monoid M] (S : Submonoid M)
 
 noncomputable abbrev valHom : Sˣ →* M := S.subtype.comp (Units.coeHom S)
@@ -173,13 +169,6 @@ namespace OpsSpec
 
 variable {M V : Type} {O : Ops M V} {p d : ℕ} (Sp : OpsSpec O p d)
 include Sp
-
-omit Sp in
-private theorem getElem!_setIfInBounds_of_lt' [Inhabited M] {R : Array M} {k r : ℕ}
-    (hr : r < R.size) (x : M) :
-    (R.setIfInBounds k x)[r]! = if k = r then x else R[r]! := by
-  rw [getElem!_pos _ r (by simpa using hr), Array.getElem_setIfInBounds,
-    getElem!_pos R r hr]
 
 theorem regsOf_ok [Inhabited M] {seedA seedB : String} {nregs : ℕ} {prog : List Op}
     (hprog : prog.all (Op.lt nregs) = true) {r : ℕ} (hr : r < nregs) :
@@ -464,7 +453,7 @@ theorem cubic_of_check [Inhabited M] [Inhabited V] (D : CubData) (h : O.cubicChe
         rw [Nat.add_mul_div_left _ _ hr, Nat.div_eq_of_lt hj, zero_add]
       refine ⟨by
         rw [show D.r ^ 3 = D.r * (D.r * D.r) by ring]
-        exact add_mul_lt hi (add_mul_lt hj hk), by
+        exact addMul_lt hi (addMul_lt hj hk), by
         simp [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi], ?_, ?_⟩
       · rw [e1]; simp [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hj]
       · rw [e1, e2, Nat.mod_eq_of_lt hk]

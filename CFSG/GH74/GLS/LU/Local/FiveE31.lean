@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -30,11 +31,6 @@ private theorem eq_zpowers_of_card_five [Finite G] {E A : Subgroup G}
   symm
   apply eq_of_le_of_card_ge (zpowers_le.mpr hy)
   rw [Nat.card_zpowers, hord, hA]
-
-private theorem mem_map_conj_iff {g x : G} {X : Subgroup G} :
-    x ∈ X.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ X := by
-  rw [Subgroup.mem_map_equiv]
-  rfl
 
 end E31Aux
 
@@ -96,7 +92,7 @@ theorem card_le_mul_normalizer_of_five {G : Type} [Group G] [Finite G] (N E X : 
   have : Finite {A : Subgroup G // A ≤ E ∧ Nat.card ↥A = 5} := finite_subgroup_subtype _
   have hconj_le : ∀ n : ↥N, X.map (MulAut.conj (n : G)).toMonoidHom ≤ E := by
     intro n x hx
-    rw [mem_map_conj_iff] at hx
+    rw [burnsideJ27_mem_map_conj] at hx
     have h1 := (Subgroup.mem_normalizer_iff.mp (hNE n.2) ((n : G)⁻¹ * x * (n : G))).mp (hXE hx)
     have e : (n : G) * ((n : G)⁻¹ * x * (n : G)) * (n : G)⁻¹ = x := by group
     rwa [e] at h1
@@ -115,7 +111,7 @@ theorem card_le_mul_normalizer_of_five {G : Type} [Group G] [Finite G] (N E X : 
       apply Subtype.ext
       ext x
       show x ∈ X.map (MulAut.conj (a : G)).toMonoidHom ↔ x ∈ X.map (MulAut.conj (b : G)).toMonoidHom
-      rw [mem_map_conj_iff, mem_map_conj_iff]
+      rw [burnsideJ27_mem_map_conj, burnsideJ27_mem_map_conj]
       have h1 := Subgroup.mem_normalizer_iff.mp (inv_mem hm) ((a : G)⁻¹ * x * (a : G))
       have e : ((a : G)⁻¹ * (b : G))⁻¹ * ((a : G)⁻¹ * x * (a : G)) * (((a : G)⁻¹ * (b : G))⁻¹)⁻¹
           = (b : G)⁻¹ * x * (b : G) := by group
@@ -126,7 +122,7 @@ theorem card_le_mul_normalizer_of_five {G : Type} [Group G] [Finite G] (N E X : 
       have hmap : ∀ x : G, (a : G)⁻¹ * x * (a : G) ∈ X ↔ (b : G)⁻¹ * x * (b : G) ∈ X := by
         intro x
         have := SetLike.ext_iff.mp (congrArg Subtype.val h) x
-        rwa [mem_map_conj_iff, mem_map_conj_iff] at this
+        rwa [burnsideJ27_mem_map_conj, burnsideJ27_mem_map_conj] at this
       refine Subgroup.mem_normalizer_iff.mpr (fun h' => ?_)
       have h1 := hmap ((b : G) * h' * (b : G)⁻¹)
       have e1 : (a : G)⁻¹ * ((b : G) * h' * (b : G)⁻¹) * (a : G)

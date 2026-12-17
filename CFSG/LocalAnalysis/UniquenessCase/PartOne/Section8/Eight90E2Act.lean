@@ -10,6 +10,8 @@ import CFSG.Blueprint.LieModelAPI
 import CFSG.Fischer.Aut.Complete
 import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.SylowAutomorphism
 import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -76,7 +78,7 @@ theorem le_centralizer_of_noSzSection {K C : Subgroup H} {n : ℕ} (hK : ⁅K, K
       have h := hconj k⁻¹ (K.inv_mem hk) (k * x * k⁻¹) hx
       rwa [show k⁻¹ * (k * x * k⁻¹) * (k⁻¹)⁻¹ = x from by group] at h⟩
   have hXN : K ≤ normalizer ((K ⊓ centralizer (C : Set H) : Subgroup H) : Set H) :=
-    CFSG.Quasithin.Vol2.Ch10.SecC.le_normalizer_inf' Subgroup.le_normalizer hKcent
+    le_normalizer_inf_of_le Subgroup.le_normalizer hKcent
   have hNle : K ⊓ centralizer (C : Set H) ≤ pCoreOf 2 K := by
     rcases CFSG.Quasithin.Vol2.Ch10.SecC.le_pCoreOf_or_eq_of_normal (X := K)
       (N := K ⊓ centralizer (C : Set H)) hK hsimp inf_le_left hXN with h | h
@@ -99,7 +101,7 @@ theorem le_centralizer_of_noSzSection {K C : Subgroup H} {n : ℕ} (hK : ⁅K, K
   have e : (↥K ⧸ P) ≃* (φ.range ⧸ M) :=
     quotientRangeMulEquivOfKerLe φ hker_le M rfl
   exact hNo φ.range M 2 n
-    (CFSG.RankThree.PartTwo.Sec16.suzukiModel_of_mulEquiv e.symm hszModel)
+    (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e.symm hszModel)
 
 theorem range_le_conj_range_of_isKGroup (hKSch : UCK.KSch) {K C : Subgroup H}
     (hK : ⁅K, K⁆ = K) (hC : CFSG.IsQuasisimple ↥C)
@@ -107,7 +109,7 @@ theorem range_le_conj_range_of_isKGroup (hKSch : UCK.KSch) {K C : Subgroup H}
     (φ : ↥K →* MulAut (↥C ⧸ center ↥C)) :
     φ.range ≤ (MulAut.conj : (↥C ⧸ center ↥C) →* MulAut (↥C ⧸ center ↥C)).range := by
   have hKperf : Group.IsPerfect ↥K :=
-    CFSG.Quasithin.Vol2.Ch10.SecC.isPerfect_of_commutator_eq hK
+    isPerfect_of_comm_eq hK
   have hrangeperf : Group.IsPerfect ↥φ.range := Group.IsPerfect.range (f := φ)
   have hOutSolv : Group.IsSolvable
       (MulAut (↥C ⧸ center ↥C) ⧸
@@ -125,7 +127,7 @@ theorem range_eq_bot_or_isSimpleGroup_of_isSz
     (hInn : φ.range ≤ (MulAut.conj : (↥C ⧸ center ↥C) →* MulAut (↥C ⧸ center ↥C)).range) :
     φ.range = ⊥ ∨ IsSimpleGroup ↥φ.range := by
   have hKperf : Group.IsPerfect ↥K :=
-    CFSG.Quasithin.Vol2.Ch10.SecC.isPerfect_of_commutator_eq hK
+    isPerfect_of_comm_eq hK
   have hrangeperf : Group.IsPerfect ↥φ.range := Group.IsPerfect.range (f := φ)
   let J : Type := ↥C ⧸ center ↥C
   have hJsimple : IsSimpleGroup J := hC.2.1
@@ -161,7 +163,7 @@ theorem pCore_le_ker_of_isSz
     (hInn : φ.range ≤ (MulAut.conj : (↥C ⧸ center ↥C) →* MulAut (↥C ⧸ center ↥C)).range) :
     CFSG.pCore 2 ↥K ≤ φ.ker := by
   have hKperf : Group.IsPerfect ↥K :=
-    CFSG.Quasithin.Vol2.Ch10.SecC.isPerfect_of_commutator_eq hK
+    isPerfect_of_comm_eq hK
   have hrangeperf : Group.IsPerfect ↥φ.range := Group.IsPerfect.range (f := φ)
   let P : Subgroup ↥K := CFSG.pCore 2 ↥K
   have hPnormal : P.Normal := CFSG.pCore_normal

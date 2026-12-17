@@ -26,7 +26,7 @@ theorem borelCentralizerTrivial_of_core {Y : Type} [Group Y] [Finite Y] {S₀ : 
     BorelCentralizerTrivial Y := by
   intro U hUp hUidx x hx
   have hS : IsSylowTwoOf U ⊤ := K1.isSylowTwoOf_top_iff.mpr ⟨hUp, hUidx⟩
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top h₀ hS
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq h₀ hS
   have hN : Subgroup.normalizer (U : Set Y) =
       (Subgroup.normalizer (S₀ : Set Y)).map (MulAut.conj g).toMonoidHom := by
     rw [Subgroup.map_equiv_normalizer_eq, hg]
@@ -48,7 +48,7 @@ theorem borelCentralizerTrivial_of_benderBorelFacts {Y : Type} [Group Y] [Finite
     (h : ∀ Q : Sylow 2 Y, BenderBorelFacts Y (Q : Subgroup Y)) : BorelCentralizerTrivial Y := by
   intro U hUp hUidx x hx
   have hS : IsSylowTwoOf U ⊤ := K1.isSylowTwoOf_top_iff.mpr ⟨hUp, hUidx⟩
-  obtain ⟨Q, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hS
+  obtain ⟨Q, rfl⟩ := QA24.exists_sylow_two_of_top hS
   have facts := h Q
   have hxN : ∀ b ∈ Subgroup.normalizer ((Q : Subgroup Y) : Set Y), (MulAut.conj x) b = b := by
     intro b hb

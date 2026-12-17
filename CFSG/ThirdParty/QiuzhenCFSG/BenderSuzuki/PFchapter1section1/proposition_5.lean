@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.lemma_a
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -40,81 +41,6 @@ private theorem rightConjugateElem_eq_self_iff_mem_centralizer_singleton
       _ = (v⁻¹ * v) * s := by
             simp [← hcomm, mul_assoc]
       _ = s := by group
-
-private theorem eq_one_of_sq_eq_one_mem_odd_subgroup
-    {G : Type*} [Group G] [Finite G] (D : Subgroup G)
-    (hDodd : Odd (Nat.card D)) {x : G} (hxD : x ∈ D) (hx2 : x ^ 2 = 1) :
-    x = 1 := by
-  by_contra hxne
-  let xD : D := ⟨x, hxD⟩
-  have hxD_sq : xD ^ 2 = 1 := by
-    ext
-    simpa [xD] using hx2
-  have hxD_ne : xD ≠ 1 := by
-    intro h
-    exact hxne (Subtype.ext_iff.mp h)
-  have htwo_dvd : 2 ∣ orderOf xD := by
-    rw [orderOf_eq_prime hxD_sq hxD_ne]
-  have horder_dvd : orderOf xD ∣ Nat.card D :=
-    orderOf_dvd_natCard xD
-  have horder_odd : Odd (orderOf xD) :=
-    Odd.of_dvd_nat hDodd horder_dvd
-  exact horder_odd.not_two_dvd_nat htwo_dvd
-
-private theorem rightConjugateElem_mem_D_of_mem_D
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t) {d : G} (hd : d ∈ D) :
-    rightConjugateElem d t ∈ D := by
-  classical
-  have htinv : t⁻¹ = t := hA1.involution_t.inv_eq_self
-  have htt : t * t = 1 := by
-    simpa [pow_two] using hA1.involution_t.sq_eq_one
-  have hd' : d ∈ H ⊓ rightConjugate H t := by
-    simpa [hA1.D_eq] using hd
-  rw [hA1.D_eq]
-  refine ⟨?_, ?_⟩
-  · rcases hd'.2 with ⟨h, hhH, hhd⟩
-    have tht : t * h * t = d := by
-      simpa [MulAut.conj, htinv, mul_assoc] using hhd
-    have hconj_eq : rightConjugateElem d t = h := by
-      calc
-        rightConjugateElem d t = t * d * t := by simp [rightConjugateElem, htinv]
-        _ = t * (t * h * t) * t := by rw [← tht]
-        _ = (t * t) * h * (t * t) := by simp [mul_assoc]
-        _ = h := by simp [htt]
-    rw [hconj_eq]
-    exact hhH
-  · refine ⟨d, hd'.1, ?_⟩
-    simp [rightConjugateElem]
-
-/-- The distinguished involution normalizes the two-point stabilizer `D`. -/
-public theorem proposition_5_involution_t_mem_normalizer_D
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t) :
-    t ∈ Subgroup.normalizer (D : Set G) := by
-  have htinv : t⁻¹ = t := hA1.involution_t.inv_eq_self
-  have htt : t * t = 1 := by
-    simpa [pow_two] using hA1.involution_t.sq_eq_one
-  rw [Subgroup.mem_normalizer_iff'']
-  intro d
-  constructor
-  · intro hd
-    simpa [rightConjugateElem, htinv] using
-      (rightConjugateElem_mem_D_of_mem_D H D Q t hA1 (d := d) hd)
-  · intro hd
-    have hmem :=
-      rightConjugateElem_mem_D_of_mem_D H D Q t hA1
-        (d := t⁻¹ * d * t) hd
-    have htd : t * (t * d) = d := by
-      calc
-        t * (t * d) = (t * t) * d := by simp [mul_assoc]
-        _ = 1 * d := by rw [htt]
-        _ = d := by simp
-    have hmem' : t * (t * d) ∈ D := by
-      simpa [rightConjugateElem, htinv, htt, mul_assoc] using hmem
-    simpa [htd] using hmem'
 
 private theorem peterfalviV_le_centralizer_distinguished
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -653,7 +579,7 @@ private theorem proposition_5_fixed_point_triple
       rw [hA1.D_eq]
       exact ⟨hsH, hs_right⟩
     exact hsI.ne_one
-      (eq_one_of_sq_eq_one_mem_odd_subgroup D hA1.D_odd hsD hsI.sq_eq_one)
+      (square_one_eq_one_of_mem_odd_subgroup D hA1.D_odd hsD hsI.sq_eq_one)
   exact ⟨base, hHbase, hfix_base, hfix_t, hfix_ts,
     hbase_ne_t, hbase_ne_ts, ht_ne_ts⟩
 /--

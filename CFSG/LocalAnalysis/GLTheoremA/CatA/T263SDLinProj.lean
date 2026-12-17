@@ -34,6 +34,7 @@ public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -124,7 +125,7 @@ theorem isComponentOf_map_specialFactor {A : GL (Fin n) K}
     (hh : h ∈ primaryFactors (glA A : Module.End K (Fin n → K))) (hgood : IsGoodFactor A h) :
     CFSG.Open.IsComponentOf ((specialFactor A h).map (proj n K)) (fixSubgroup (conjAut n K A)) := by
   refine ⟨map_specialFactor_le_fix A h, ?_,
-    open_of_native_dx (isQuasisimple_map_specialFactor hsq hh hgood)⟩
+    DX.open_of_native (isQuasisimple_map_specialFactor hsq hh hgood)⟩
   have hJC : (specialFactor A h).map (proj n K) ≤ (fixSubgroup (σ A)).map (proj n K) :=
     Subgroup.map_mono (specialFactor_le_fixSubgroup A h)
   have hJn : (((specialFactor A h).map (proj n K)).subgroupOf
@@ -144,7 +145,7 @@ theorem dvd_card_centerQuot_map_of_dvd {A : GL (Fin n) K}
     p ∣ Nat.card (↥((specialFactor A h).map (proj n K)) ⧸
       Subgroup.center ↥((specialFactor A h).map (proj n K))) := by
   have hFq := isQuasisimple_specialFactor hsq hh hgood
-  have hperf : commutator (specialFactor A h) = ⊤ := (open_of_native_dx hFq).1
+  have hperf : commutator (specialFactor A h) = ⊤ := (DX.open_of_native hFq).1
   obtain ⟨e⟩ := LieComp.nonempty_centralQuotient_mulEquiv hperf ((proj n K).subgroupMap (specialFactor A h))
     ((proj n K).subgroupMap_surjective _) (by
       intro g hg

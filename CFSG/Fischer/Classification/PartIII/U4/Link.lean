@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.PartIII.U4.Classify
 public import CFSG.Fischer.Classification.PartIII.R3.Admissible
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
 
 public section
 

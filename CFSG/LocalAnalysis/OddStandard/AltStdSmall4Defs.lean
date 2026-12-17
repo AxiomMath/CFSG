@@ -13,11 +13,6 @@ section Perm
 
 variable {n : ℕ}
 
-theorem sign_swap_mul_swap {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
-    Perm.sign (swap a b * swap c d) = 1 := by
-  rw [Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  decide
-
 abbrev pt (hn : 8 ≤ n) (i : ℕ) (hi : i < 8 := by omega) : Fin n := ⟨i, by omega⟩
 
 @[expose] def quad (hn : 8 ≤ n) (a b c d e f g h : ℕ) (ha : a < 8 := by omega)
@@ -173,5 +168,31 @@ section Steps
       HData θ c.hn8 z T → Nat.card (Hbar T) = 56448 → WreathStruct z T
 
 end Steps
+
+end CFSG.OddStandard.AltStdSmall4
+
+end
+
+namespace CFSG.OddStandard.AltStdSmall4.Prop1
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {θ : L ≃* alternatingGroup (Fin n)}
+
+omit [Finite G] in
+public theorem _root_.CFSG.OddStandard.AltStdSmall4.E_le_L (hn : 8 ≤ n) : E θ hn ≤ L := by
+  unfold E
+  exact map_subtype_le _
+
+end CFSG.OddStandard.AltStdSmall4.Prop1
+
+namespace CFSG.OddStandard.AltStdSmall4
+open Subgroup
+open Equiv
+open AltStdBal
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {Q : Subgroup G} {n : ℕ} {θ : L ≃* alternatingGroup (Fin n)} {z : G}
+
+public theorem _root_.CFSG.OddStandard.AltStdSmall4.Fus.Main.z_mem_centralizer_L (c : Config G L Q n θ z) : z ∈ centralizer (L : Set G) :=
+  c.ot.cyc.le c.ot.cyc.mem
 
 end CFSG.OddStandard.AltStdSmall4

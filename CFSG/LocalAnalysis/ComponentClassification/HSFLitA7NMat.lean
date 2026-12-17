@@ -41,10 +41,10 @@ theorem mem_sup_zpowers_iff {G : Type*} [Group G] {M : Subgroup G} {g : G}
     have hle : M ⊔ zpowers g ≤ K := sup_le (fun m hm => Or.inl hm) (zpowers_le.mpr hgK)
     exact hle hx
   · rintro (hx | hx)
-    · exact mem_sup_left hx
+    · exact Subgroup.mem_sup_left hx
     · have e : x = g * (g⁻¹ * x) := by group
       rw [e]
-      exact mul_mem (mem_sup_right (mem_zpowers g)) (mem_sup_left hx)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers g)) (Subgroup.mem_sup_left hx)
 
 namespace A7Base
 
@@ -187,3 +187,24 @@ end Inst
 end A7Base
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.A7Base.Inst
+open CFSG
+variable {X : Type} [Group X] [Finite X] {S : A7Base X} (I : S.Inst)
+
+variable {I} in
+public theorem Mat.pow_three_mul_add_one {n : X} {c : Fin 4 → V4} (h : I.Mat n c)
+    (hc : ∀ i, comp c (comp c c) i = bas i) (k : ℕ) : I.Mat (n ^ (3 * k + 1)) c := by
+  induction k with
+  | zero => simpa using h
+  | succ k ih =>
+    have h3 : I.Mat (n ^ 3) bas := by
+      have := h.mul (h.mul h)
+      rwa [show comp c (comp c c) = bas from funext hc, ← pow_three] at this
+    have := ih.mul h3
+    rw [show comp c bas = c from funext fun i => lin_bas c i, ← pow_add] at this
+    rwa [show 3 * (k + 1) + 1 = 3 * k + 1 + 3 by ring]
+
+end CFSG.ComponentClassification.HSFLit.A7Base.Inst

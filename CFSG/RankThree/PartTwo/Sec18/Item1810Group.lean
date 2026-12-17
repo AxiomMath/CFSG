@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec18.Notation
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec18.SylowFiveOmega
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,7 +38,7 @@ theorem card_and_pow_three_of_isZ3TimesHeis [Finite G] {X : Subgroup G}
     exact congrArg Subtype.val h
   subst hUV
   have hcard : Nat.card (U ⊔ V : Subgroup G) = 81 := by
-    have h1 := Sec6.card_sup_mul_card_inf hUN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hUN
     rw [hinf, Subgroup.card_bot, mul_one, hU3, hV27] at h1
     omega
   refine ⟨hcard, fun x hx => ?_⟩
@@ -88,7 +89,7 @@ theorem le_normalizer_and_card_inf [Finite G] {X Y Z : Subgroup G} (hX : Nat.car
       have hZS : Z = Y ⊔ Z := Subgroup.eq_of_le_of_card_ge le_sup_right (by omega)
       exact hYZ (hYS.trans hZS.symm)
     · exact h81
-  have hprod := Sec6.card_sup_mul_card_inf hYN
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hYN
   rw [hS81, hY, hZ] at hprod
   omega
 
@@ -108,11 +109,11 @@ theorem sup_zpowers_isElemAbelian [Finite G] {E : Subgroup G} {d : G}
       Subgroup.mem_centralizer_singleton_iff.mp (hEd he)
   have hzE : Subgroup.zpowers d ≤ Subgroup.normalizer (E : Set G) :=
     Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ hdC)
-  refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hE (CFSG.Open.isElemAbelian_zpowers hd3) hcomm,
+  refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hE (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hd3) hcomm,
     ?_⟩
   have hz3 : Nat.card (Subgroup.zpowers d) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hd3 hd1]
-  have h1 := Sec6.card_sup_mul_card_inf hzE
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hzE
   rw [SylowFive.zpowers_inf_eq_bot hd3 hdE, Subgroup.card_bot, mul_one, hz3] at h1
   rw [sup_comm]
   exact h1

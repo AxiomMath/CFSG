@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiMain
 public import CFSG.RankThree.Classical.SemilinearFixedBasis
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -18,17 +22,6 @@ variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
 theorem mem_fixedIn {X : Subgroup (GL (Fin 3) K)} {σ : GL (Fin 3) K →* GL (Fin 3) K}
     {A : GL (Fin 3) K} : A ∈ fixedIn X σ ↔ A ∈ X ∧ σ A = A :=
   Iff.rfl
-
-theorem ringAut_pow_apply {F : Type*} [Field F] {φ : F ≃+* F} {r : ℕ} (hφ : ∀ a, φ a = a ^ r)
-    (k : ℕ) (a : F) : (φ ^ k) a = a ^ r ^ k := by
-  induction k generalizing a with
-  | zero => simp
-  | succ k ih => rw [pow_succ, RingAut.mul_apply, ih, hφ, ← pow_mul, ← pow_succ']
-
-theorem ringAut_apply_three {φ : K ≃+* K} (hφ3 : orderOf φ = 3) (c : K) : φ (φ (φ c)) = c := by
-  have h := congrArg (fun e : K ≃+* K => e c) (pow_orderOf_eq_one φ)
-  simp only [hφ3, RingAut.coe_pow, RingAut.one_apply] at h
-  exact h
 
 theorem exists_frob (hK : PiField π p f K) {f₀ : ℕ} (hf : f = 3 * f₀) :
     ∃ φ : K ≃+* K, (∀ c, φ c = c ^ piCard π (p ^ f₀)) ∧ orderOf φ = 3 := by
@@ -47,7 +40,7 @@ theorem exists_frob (hK : PiField π p f K) {f₀ : ℕ} (hf : f = 3 * f₀) :
       rfl
   obtain ⟨σ, hσ, hord, -⟩ :=
     finite_field_automorphism_fixed_field_cardinality hK.prime (by omega) hKn
-  refine ⟨σ ^ k, fun c => by rw [hr, ringAut_pow_apply hσ], ?_⟩
+  refine ⟨σ ^ k, fun c => by rw [hr, Quasithin.SteinbergCB.GDescent.pow_apply_eq hσ], ?_⟩
   rw [orderOf_pow_of_dvd hk0.ne' (by rw [hord]; exact dvd_mul_left k 3), hord,
     Nat.mul_div_cancel _ hk0]
 
@@ -141,12 +134,6 @@ theorem exists_tau (hK : PiField π p f K) (hq : ModThree π (p ^ f)) :
   refine ⟨((t : Kˣ) : K), ?_, fun h => ht (Subtype.ext (Units.ext h))⟩
   have := congrArg Units.val ((mem_rootsOfUnity _ _).mp t.2)
   rwa [Units.val_pow_eq_pow_val, Units.val_one] at this
-
-theorem pow_three_mod_three (n : ℕ) : n ^ 3 % 3 = n % 3 := by
-  rw [Nat.pow_mod]
-  have h : n % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  generalize n % 3 = m at h ⊢
-  interval_cases m <;> rfl
 
 theorem modThree_of_cube {q₀ : ℕ} (h : ModThree π (q₀ ^ 3)) : ModThree π q₀ := by
   have h3 := pow_three_mod_three q₀
@@ -772,10 +759,100 @@ theorem rank3II_4_10_four (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {f�
       GeneralLinearGroup.scalar (Fin 3) (ξ : Kˣ), hξZ, by group⟩
     rw [mem_slPi_iff hπ]
     refine ⟨mul_mem hAH (inv_mem hξH), ?_⟩
-    rw [Units.val_mul, det_mul, ← map_inv, det_scalar, Units.val_inv_eq_inv_val, inv_pow, hξ3,
+    rw [Units.val_mul, det_mul, ← map_inv, det_scalar_val, Units.val_inv_eq_inv_val, inv_pow, hξ3,
       mul_inv_cancel₀ hdet0]
   · rw [hFL, ← hιL]
     exact ⟨(Subgroup.equivMapOfInjective _ _ (MulAut.conj h).injective).symm.trans
       (Subgroup.equivMapOfInjective _ _ hιinj).symm⟩
+
+end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.Quasithin.A318P
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.SL3E27.frobGL_diagTau_eq {ψ : K ≃+* K} {τ : K} (hτ : τ ^ 3 = 1) (hψτ : ψ τ = τ) :
+    frobGL ψ (diagTau hτ) = diagTau hτ := by
+  apply Units.ext
+  rw [coe_frobGL]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [coe_diagTau, hψτ]
+
+end CFSG.Quasithin.A318P
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K]
+
+public theorem frobGL_cycThree (σ : K ≃+* K) : frobGL σ cycThree = cycThree := by
+  apply Units.ext
+  rw [coe_frobGL, coe_cycThree]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec15.F153L3K.FusTor.frobGL_diagUnits_fus (σ : K ≃+* K) (a b c : Kˣ) :
+    frobGL σ (diagUnits a b c) = diagUnits (Units.map (σ : K →* K) a)
+      (Units.map (σ : K →* K) b) (Units.map (σ : K →* K) c) := by
+  apply Units.ext
+  rw [coe_frobGL, coe_diagUnits, coe_diagUnits, Matrix.diagonal_map (map_zero σ)]
+  congr 1
+  funext i
+  fin_cases i <;> rfl
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+
+namespace CFSG.RankThree.PartTwo.KFacts
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem trace_frobGL (σ : K ≃+* K) (A : GL (Fin 3) K) :
+    ((frobGL σ A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
+      σ ((A : Matrix (Fin 3) (Fin 3) K).trace) := by
+  rw [coe_frobGL, AddMonoidHom.map_trace σ]
+
+end CFSG.RankThree.PartTwo.KFacts
+
+namespace CFSG.RankThree.PartTwo.Sec11.KS11LieProof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec15.Sylow155R3.frobGL_diagTau_of_fix {τ : K} (hτ : τ ^ 3 = 1) {σ : K ≃+* K} (hστ : σ τ = τ) :
+    frobGL σ (diagTau hτ) = diagTau hτ := by
+  apply Units.ext
+  rw [coe_frobGL, coe_diagTau]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [hστ]
+
+end CFSG.RankThree.PartTwo.Sec11.KS11LieProof
+
+namespace CFSG.RankThree.PartTwo.Sec4
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem frobGL_comp_eq {ψ ψ' : K ≃+* K} (h : ∀ c, ψ' (ψ c) = c) (A : GL (Fin 3) K) :
+    frobGL ψ' (frobGL ψ A) = A := by
+  apply Units.ext
+  rw [coe_frobGL, coe_frobGL]
+  ext i k
+  simp only [Matrix.map_apply, h]
 
 end CFSG.RankThree.PartTwo.Sec4

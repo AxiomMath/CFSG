@@ -12,6 +12,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.MinimalNormal
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.NormalSubgroups
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ElementaryAbelianAction
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 namespace CFSG
 end CFSG
@@ -146,25 +150,11 @@ public theorem CFSG.theorem_3_7_map_mk'_eq_top_of_not_le_kernel
     exact False.elim (hN_not_le_K hleK)
   · simpa [q] using htop
 
-public theorem CFSG.theorem_3_7_sup_eq_top_of_map_mk'_eq_top
-    {G : Type*} [Group G] (K N : Subgroup G) [K.Normal]
-    (hmap : N.map (QuotientGroup.mk' K) = ⊤) :
-    N ⊔ K = ⊤ := by
-  let q : G →* G ⧸ K := QuotientGroup.mk' K
-  have hmap' : N.map q = ⊤ := by
-    simpa [q] using hmap
-  have hcomap : Subgroup.comap q (N.map q) = K ⊔ N := by
-    simp [q, QuotientGroup.comap_map_mk']
-  have hKN : K ⊔ N = ⊤ := by
-    rw [← hcomap, hmap']
-    simp
-  simpa [sup_comm] using hKN
-
 public theorem CFSG.theorem_3_7_sup_eq_top_of_not_le_kernel
     {G : Type*} [Group G] [Finite G] (K N : Subgroup G) [K.Normal]
     (hquot_prime : Nat.Prime (Nat.card (G ⧸ K))) (hN_not_le_K : ¬ N ≤ K) :
     N ⊔ K = ⊤ :=
-  theorem_3_7_sup_eq_top_of_map_mk'_eq_top K N
+  CFSG.sup_normal_eq_top_of_quotient_map_eq_top K N
     (theorem_3_7_map_mk'_eq_top_of_not_le_kernel K N hquot_prime hN_not_le_K)
 
 public theorem CFSG.theorem_3_7_normal_eq_top_of_not_le_kernel
@@ -388,8 +378,8 @@ public theorem CFSG.theorem_3_7_subambient_card_lt_of_lt
   have hcompS : (L.subgroupOf S).IsComplement' (R.subgroupOf S) :=
     isComplement'_subgroupOf_sup_of_disjoint L R hdisj
   have hcardS_eq : Nat.card ↥L * Nat.card ↥R = Nat.card ↥S := by
-    simpa [S, natCard_subgroupOf_eq L S le_sup_left,
-      natCard_subgroupOf_eq R S le_sup_right] using hcompS.card_mul_card
+    simpa [S, CFSG.rankThree_card_subgroupOf_eq L S le_sup_left,
+      CFSG.rankThree_card_subgroupOf_eq R S le_sup_right] using hcompS.card_mul_card
   have hcardG_eq : Nat.card ↥K * Nat.card ↥R = Nat.card G := by
     simpa using hKR.card_mul_card
   have hL_lt_K : Nat.card ↥L < Nat.card ↥K := natCard_lt_of_subgroup_lt hLK
@@ -406,7 +396,7 @@ public theorem CFSG.theorem_3_7_quotient_odd_of_normal
     {G : Type*} [Group G] [Finite G] (L : Subgroup G) [L.Normal]
     (hodd : Odd (Nat.card G)) :
     Odd (Nat.card (G ⧸ L)) := by
-  exact odd_of_card_dvd hodd (Subgroup.card_quotient_dvd_card (s := L))
+  exact Odd.of_dvd_nat hodd (Subgroup.card_quotient_dvd_card (s := L))
 
 
 public theorem CFSG.theorem_3_7_le_fitting_of_nilpotent_normal
@@ -438,7 +428,7 @@ public theorem CFSG.theorem_3_7_le_centralizerOfChiefFactor_of_le_fitting
   have hfit_normal : (fittingSubgroupOf (G := G) K).Normal :=
     fittingSubgroupOf_normal (G := G) K hK_normal
   have hfit_nil : Group.IsNilpotent (fittingSubgroupOf (G := G) K) :=
-    fittingSubgroupOf_isNilpotent (G := G) K
+    OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := G) K
   have hfit_le_top :
       fittingSubgroupOf (G := G) K ≤ centralizerOfChiefFactor (G := G) (⊤ : Subgroup G) cf :=
     normal_nilpotent_le_centralizerOfChiefFactor_top (G := G) hsolvG
@@ -467,13 +457,13 @@ public theorem CFSG.theorem_3_7_nilpotent_of_lt_of_induction
   have hsolvS : Group.IsSolvable S := by
     let : Group.IsSolvable G := hsolvG
     infer_instance
-  have hoddS : Odd (Nat.card S) := odd_of_card_dvd hodd hcardS_dvd
+  have hoddS : Odd (Nat.card S) := Odd.of_dvd_nat hodd hcardS_dvd
   have hLsub_normal : (L.subgroupOf S).Normal :=
     Subgroup.Normal.subgroupOf (G := G) (hH := hL_normal) S
   have hcompS : (L.subgroupOf S).IsComplement' (R.subgroupOf S) :=
     isComplement'_subgroupOf_sup_of_disjoint L R hdisj
   have hRsub_prime : Nat.Prime (Nat.card (R.subgroupOf S)) := by
-    rw [natCard_subgroupOf_eq R S le_sup_right]
+    rw [CFSG.rankThree_card_subgroupOf_eq R S le_sup_right]
     exact hR_prime
   have hfixL : subgroupCentralizerIn L R = ⊥ :=
     theorem_3_7_subgroupCentralizerIn_eq_bot_of_le K R L hLK.1 hfix
@@ -536,7 +526,7 @@ private theorem CFSG.theorem_3_7_le_centralizerOfChiefFactor_of_sup_eq_lower
     have hmulV : l * ⁅v, u⁆ * l⁻¹ ∈ cf.V :=
       cf.isChief.normal_K.conj_mem _ hvcomm l
     have hxu : ⁅x, u⁆ = l * ⁅v, u⁆ * l⁻¹ * ⁅l, u⁆ := by
-      simpa [hmul] using (commutator_mul_left l v u)
+      simpa [hmul] using (commutatorElement_mul_left_eq_conj_mul l v u)
     rw [hxu]
     exact cf.V.mul_mem hmulV hlcomm
 
@@ -763,123 +753,6 @@ private theorem CFSG.theorem_3_7_chief_quotient_map_le_ker_of_le_centralizer
     _ = Additive.toMul u := hyu
 
 
-private theorem CFSG.theorem_3_7_chief_conj_range_pCore_eq_bot
-    {G : Type*} [Group G] [Finite G] (cf : ChiefFactor G) [cf.V.Normal]
-    {q : ℕ} [Fact q.Prime]
-    (hUq_elem :
-      let π : G →* G ⧸ cf.V := QuotientGroup.mk' cf.V
-      let Uq : Subgroup (G ⧸ cf.V) := cf.U.map π
-      letI : Uq.Normal := cf.isChief.normal_H.map π (QuotientGroup.mk'_surjective cf.V)
-      IsElementaryAbelian q (↥Uq)) :
-    let π : G →* G ⧸ cf.V := QuotientGroup.mk' cf.V
-    let Uq : Subgroup (G ⧸ cf.V) := cf.U.map π
-    letI : Uq.Normal := cf.isChief.normal_H.map π (QuotientGroup.mk'_surjective cf.V)
-    let φ : (G ⧸ cf.V) →* MulAut Uq := MulAut.conjNormal (H := Uq)
-    pCore q φ.range = ⊥ := by
-  classical
-  let π : G →* G ⧸ cf.V := QuotientGroup.mk' cf.V
-  let Uq : Subgroup (G ⧸ cf.V) := cf.U.map π
-  have hmin :
-      Uq.Normal ∧ Uq ≠ ⊥ ∧
-        (∀ K : Subgroup (G ⧸ cf.V), K.Normal → K ≤ Uq → K ≠ ⊥ → K = Uq) := by
-    simpa [π, Uq] using chiefFactor_quotient_minimal (G := G) cf
-  let : Uq.Normal := hmin.1
-  let : IsElementaryAbelian q (↥Uq) := by simpa using hUq_elem
-  let φ : (G ⧸ cf.V) →* MulAut Uq := MulAut.conjNormal (H := Uq)
-  let A : Subgroup (MulAut Uq) := φ.range
-  have hUq_p : IsPGroup q Uq := IsElementaryAbelian.isPGroup q Uq
-  let P : Subgroup A := pCore q A
-  have hP_p : IsPGroup q P := by
-    dsimp [P]
-    exact pCore_isPGroup (G := A) (p := q)
-  have hUq_dvd : q ∣ Nat.card Uq := by
-    have hUq_nontrivial : Nontrivial Uq := (Subgroup.nontrivial_iff_ne_bot Uq).2 hmin.2.1
-    rcases (IsPGroup.nontrivial_iff_card (p := q) (G := Uq) (hG := hUq_p)).1 hUq_nontrivial with
-      ⟨n, hn, hcard⟩
-    rw [hcard]
-    exact dvd_pow_self q (Nat.pos_iff_ne_zero.mp hn)
-  let F : Subgroup Uq := fixedPointSubgroup P Uq
-  have hF_ne_bot : F ≠ ⊥ := by
-    have hone_fix : (1 : Uq) ∈ MulAction.fixedPoints P Uq := by
-      simp [MulAction.mem_fixedPoints]
-    obtain ⟨u, hu_fix, hu_ne_one'⟩ :=
-      hP_p.exists_fixed_point_of_prime_dvd_card_of_fixed_point
-        (α := Uq) hUq_dvd hone_fix
-    have hu_ne_one : u ≠ 1 := by
-      intro hu
-      exact hu_ne_one' hu.symm
-    intro hbot
-    have hu_mem : u ∈ F := by
-      change u ∈ fixedPointSubgroup P Uq
-      rw [FixedPoints.mem_subgroup]
-      exact MulAction.mem_fixedPoints.mp hu_fix
-    have hu_bot : u ∈ (⊥ : Subgroup Uq) := by
-      simpa [hbot] using hu_mem
-    exact hu_ne_one (Subgroup.mem_bot.mp hu_bot)
-  have : P.Normal := by
-    dsimp [P]
-    infer_instance
-  have hF_inv : IsInvariant A Uq F := by
-    refine ⟨?_⟩
-    intro a u
-    constructor
-    · intro hu
-      change u ∈ fixedPointSubgroup P Uq at hu
-      change a • u ∈ fixedPointSubgroup P Uq
-      rw [FixedPoints.mem_subgroup] at hu ⊢
-      exact smul_mem_fixedPoints_of_normal (H := P) a hu
-    · intro hu
-      change a • u ∈ fixedPointSubgroup P Uq at hu
-      change u ∈ fixedPointSubgroup P Uq
-      rw [FixedPoints.mem_subgroup] at hu ⊢
-      have hsmul := smul_mem_fixedPoints_of_normal (H := P) a⁻¹ hu
-      intro p
-      simpa [mul_smul] using hsmul p
-  let Fmap : Subgroup (G ⧸ cf.V) := F.map Uq.subtype
-  have hFmap_normal : Fmap.Normal := by
-    refine ⟨?_⟩
-    intro x hx g
-    rcases Subgroup.mem_map.mp hx with ⟨u, huF, rfl⟩
-    let ag : A := ⟨φ g, ⟨g, rfl⟩⟩
-    refine Subgroup.mem_map.mpr ?_
-    refine ⟨ag • u, (hF_inv.invariant ag u).1 huF, ?_⟩
-    change (((φ g) u : Uq) : G ⧸ cf.V) = g * (u : G ⧸ cf.V) * g⁻¹
-    simp [φ, MulAut.conjNormal_apply]
-  have hFmap_le_Uq : Fmap ≤ Uq := by
-    exact Subgroup.map_subtype_le F
-  have hFmap_ne_bot : Fmap ≠ ⊥ := by
-    intro hbot
-    have : F = ⊥ := by
-      exact
-        (Subgroup.map_eq_bot_iff_of_injective (H := F) (f := Uq.subtype)
-          Uq.subtype_injective).1 (by simpa [Fmap] using hbot)
-    exact hF_ne_bot this
-  have hFmap_eq_Uq : Fmap = Uq :=
-    hmin.2.2 Fmap hFmap_normal hFmap_le_Uq hFmap_ne_bot
-  have htop_map_Uq : (⊤ : Subgroup Uq).map Uq.subtype = Uq := by
-    simpa [MonoidHom.range_eq_map] using
-      (Uq.range_subtype : Uq.subtype.range = Uq)
-  have hF_top : F = ⊤ := by
-    have hinj : Function.Injective (Subgroup.map Uq.subtype) :=
-      Subgroup.map_injective (f := Uq.subtype) Uq.subtype_injective
-    apply hinj
-    simpa [Fmap, htop_map_Uq] using hFmap_eq_Uq
-  have htriv : ActsTrivially (A := P) (G := Uq) := by
-    intro a u
-    have huF : u ∈ F := by
-      simp [F, hF_top]
-    exact (FixedPoints.mem_subgroup (M := P) (a := u)).mp huF a
-  have hsub : Subsingleton P := by
-    refine ⟨?_⟩
-    intro a b
-    apply Subtype.ext
-    ext u
-    exact congrArg (fun z : Uq => (z : G ⧸ cf.V))
-      ((htriv a u).trans (htriv b u).symm)
-  have hcard_one : Nat.card P = 1 := Nat.card_eq_one_iff_unique.mpr ⟨hsub, ⟨1⟩⟩
-  change P = ⊥
-  exact (Subgroup.card_eq_one (H := P)).1 hcard_one
-
 public theorem CFSG.theorem_3_7_chief_factor_bridge {G : Type u37} [Group G] [Finite G]
     (K R : Subgroup G) (hsolvG : Group.IsSolvable G) (hodd : Odd (Nat.card G))
     (hK_normal : K.Normal) (hKR : K.IsComplement' R)
@@ -1040,7 +913,7 @@ public theorem CFSG.theorem_3_7_chief_factor_bridge {G : Type u37} [Group G] [Fi
         by_cases hpq : p = q
         · have hKbar_q : IsPGroup q Kbar := by simpa [hpq] using hKbar_p'
           have hpcore_bot : pCore q φ.range = ⊥ := by
-            simpa [π, Uq, φ] using theorem_3_7_chief_conj_range_pCore_eq_bot (cf := cf) hUq_elem
+            simpa [π, Uq, φ] using CFSG.theorem_3_7_chief_conj_range_pCore_eq_bot (cf := cf) hUq_elem
           let φK : Kq →* φ.range := φ.rangeRestrict.comp Kq.subtype
           have hLqsub_kerφK : Lq.subgroupOf Kq ≤ φK.ker := by
             intro x hx
@@ -1184,79 +1057,6 @@ public theorem CFSG.theorem_3_7 {G : Type u37} [Group G] [Finite G] (K R : Subgr
     isNilpotent_of_le_centralizerOfChiefFactor (G := G) hsolvG K hK_normal
       (theorem_3_7_chief_factor_bridge K R hsolvG hodd hK_normal hKR hR_prime hfix)
 
-/-- Helper lemma extracted from `faithful_on_fitting_of_coprime`:
-If a group element `a` acts trivially on the Fitting subgroup of `G`,
-and its order is coprime to `|G|`, then it acts trivially on all of `G`. -/
-private theorem CFSG.element_actsTrivially_of_centralizes_fitting_of_coprime
-    {G A : Type*} [Group G] [Finite G] [Group A] [MulDistribMulAction A G]
-    (hsolv : Group.IsSolvable G) (hcoprime : Nat.Coprime (Nat.card A) (Nat.card G))
-    (a : A) (ha_fitting : ∀ f : fittingSubgroup G, a • (f : G) = (f : G)) :
-    ∀ g : G, a • g = g := by
-  classical
-  have hcop_a : Nat.Coprime (orderOf a) (Nat.card G) :=
-    Nat.Coprime.of_dvd_left (orderOf_dvd_natCard a) hcoprime
-  intro g
-  set x : G := g⁻¹ * (a • g) with hx_def
-  have hx_centralizer :
-      x ∈ Subgroup.centralizer (fittingSubgroup G : Set G) := by
-    refine (Subgroup.mem_centralizer_iff (g := x) (s := (fittingSubgroup G : Set G))).2 ?_
-    intro f hf
-    have hf_fix : a • (f : G) = f := ha_fitting ⟨f, hf⟩
-    have hconj : g * f * g⁻¹ ∈ fittingSubgroup G :=
-      (inferInstance : (fittingSubgroup G).Normal).conj_mem f hf g
-    have hconj_fix : a • (g * f * g⁻¹) = g * f * g⁻¹ :=
-      ha_fitting ⟨g * f * g⁻¹, hconj⟩
-    have hconj_eq : g * f * g⁻¹ = (a • g) * f * (a • g)⁻¹ := by
-      have : (a • g) * f * (a • g)⁻¹ = g * f * g⁻¹ := by
-        simpa [smul_mul', smul_inv', hf_fix, mul_assoc] using hconj_fix
-      simpa using this.symm
-    have h1 : g * f * g⁻¹ * (a • g) = (a • g) * f := by
-      calc
-        g * f * g⁻¹ * (a • g) = ((a • g) * f * (a • g)⁻¹) * (a • g) := by
-          simpa [mul_assoc] using congrArg (fun t => t * (a • g)) hconj_eq
-        _ = (a • g) * f := by simp [mul_assoc]
-    have h2 : f * g⁻¹ * (a • g) = g⁻¹ * (a • g) * f := by
-      have := congrArg (fun t : G => g⁻¹ * t) h1
-      simpa [mul_assoc] using this
-    simpa [hx_def, mul_assoc] using h2
-  have hx_mem_F : x ∈ fittingSubgroup G :=
-    (centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable (G := G) hsolv) hx_centralizer
-  have hx_fix : a • x = x := by
-    have := ha_fitting ⟨x, hx_mem_F⟩
-    simpa using this
-  have hx_fix_pow : ∀ n : ℕ, (a ^ n) • x = x := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => simp [pow_succ, mul_smul, hx_fix, ih]
-  have ha_g : a • g = g * x := by simp [hx_def]
-  have hpow : ∀ n : ℕ, (a ^ n) • g = g * x ^ n := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      calc
-        (a ^ (n + 1)) • g = (a ^ n) • (a • g) := by simp [pow_succ, mul_smul]
-        _ = (a ^ n) • (g * x) := by simp [ha_g]
-        _ = ((a ^ n) • g) * ((a ^ n) • x) := by simp [smul_mul']
-        _ = (g * x ^ n) * x := by simp [ih, hx_fix_pow n]
-        _ = g * x ^ (n + 1) := by simp [pow_succ, mul_assoc]
-  have hx_pow_order : x ^ orderOf a = 1 := by
-    have ha_pow : a ^ orderOf a = (1 : A) := pow_orderOf_eq_one a
-    have : g = g * x ^ orderOf a := by
-      calc
-        g = (1 : A) • g := by simp
-        _ = (a ^ orderOf a) • g := by simp [ha_pow]
-        _ = g * x ^ orderOf a := hpow (orderOf a)
-    have := congrArg (fun t : G => g⁻¹ * t) this
-    simpa [mul_assoc] using this.symm
-  have h_order_dvd : orderOf x ∣ orderOf a :=
-    (orderOf_dvd_iff_pow_eq_one).2 hx_pow_order
-  have h_order_one : orderOf x = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop_a h_order_dvd (orderOf_dvd_natCard x)
-  have hx_one : x = 1 := (orderOf_eq_one_iff).1 h_order_one
-  simp [hx_one, ha_g]
-
 /-- If an element `r` centralizes the Fitting subgroup of `K` via conjugation,
 and `orderOf r` is coprime to `|K|`, then `r` centralizes all of `K`. -/
 private theorem CFSG.conjugatesTrivially_of_conjugatesTriviallyFitting_of_coprime
@@ -1291,7 +1091,7 @@ private theorem CFSG.conjugatesTrivially_of_conjugatesTriviallyFitting_of_coprim
   -- Apply the general lemma
   intro k
   have h_act :=
-    element_actsTrivially_of_centralizes_fitting_of_coprime
+    CFSG.element_actsTrivially_of_centralizes_fitting_of_coprime
       (G := ↥K) (A := ↥(Subgroup.zpowers r)) hsolvK' hcop' r' ha_fitting k
   -- Translate back to G
   simpa [r'] using congrArg Subtype.val h_act
@@ -1321,37 +1121,7 @@ private theorem CFSG.theorem_3_8_elementCentralizerIn_eq_subgroupCentralizerIn_o
     have hz_eq : z = (x : G) := by simpa using hz
     simpa [hz_eq] using hycentR (x : G) x.property
 
-private theorem CFSG.theorem_3_8_elementCentralizerIn_eq_subgroupCentralizerIn_of_zpowers_eq_top
-    {G : Type*} [Group G] (K R₀ : Subgroup G) (v : R₀)
-    (hvgen : Subgroup.zpowers v = ⊤) :
-    elementCentralizerIn K (v : G) = subgroupCentralizerIn K R₀ := by
-  ext x
-  constructor
-  · intro hx
-    refine ⟨hx.1, ?_⟩
-    change x ∈ Subgroup.centralizer (R₀ : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro r hrR₀
-    have hrmem : (⟨r, hrR₀⟩ : R₀) ∈ Subgroup.zpowers v := by
-      simp [hvgen]
-    rcases Subgroup.mem_zpowers_iff.mp hrmem with ⟨m, hm⟩
-    have hv_comm : (v : G) * x = x * (v : G) := by
-      exact (Subgroup.mem_centralizer_singleton_iff.mp hx.2).symm
-    have hcomm : Commute (v : G) x := by
-      exact commutatorElement_eq_one_iff_commute.mp
-        (commutatorElement_eq_one_iff_mul_comm.mpr hv_comm)
-    have hr_comm : ((v : G) ^ m) * x = x * ((v : G) ^ m) := by
-      exact (Commute.zpow_left hcomm m).eq
-    have hrv : r = (v : G) ^ m := by
-      simpa using congrArg Subtype.val hm.symm
-    simpa [hrv] using hr_comm
-  · intro hx
-    refine ⟨hx.1, ?_⟩
-    change x ∈ Subgroup.centralizer ({(v : G)} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact ((Subgroup.mem_centralizer_iff.mp hx.2) (v : G) v.2).symm
-
-private theorem CFSG.theorem_3_8_elementCentralizerIn_subgroupOf_eq
+public theorem CFSG.theorem_3_8_elementCentralizerIn_subgroupOf_eq
     {G : Type*} [Group G] (S H : Subgroup G) (x : G) (hx : x ∈ S) :
     elementCentralizerIn (H.subgroupOf S) (⟨x, hx⟩ : S) =
       (elementCentralizerIn H x).subgroupOf S := by
@@ -1406,8 +1176,8 @@ private theorem CFSG.theorem_3_8_subambient_card_lt_of_right_lt
   have hcompS : (K.subgroupOf S).IsComplement' (R₀.subgroupOf S) :=
     isComplement'_subgroupOf_sup_of_disjoint K R₀ hdisj0
   have hcardS_eq : Nat.card ↥K * Nat.card ↥R₀ = Nat.card ↥S := by
-    simpa [S, natCard_subgroupOf_eq K S le_sup_left,
-      natCard_subgroupOf_eq R₀ S le_sup_right] using hcompS.card_mul_card
+    simpa [S, CFSG.rankThree_card_subgroupOf_eq K S le_sup_left,
+      CFSG.rankThree_card_subgroupOf_eq R₀ S le_sup_right] using hcompS.card_mul_card
   have hcardG_eq : Nat.card ↥K * Nat.card ↥R = Nat.card G := by
     simpa using hKR.card_mul_card
   have hR₀_lt_R : Nat.card ↥R₀ < Nat.card ↥R := natCard_lt_of_subgroup_lt hR₀R
@@ -1584,7 +1354,7 @@ public theorem CFSG.theorem_3_8 {G : Type u38} [Group G] [Finite G] (K R : Subgr
           have : Group.IsSolvable G' := hsolvG'
           infer_instance
         have hF'_normal : F'.Normal := fittingSubgroupOf_normal (G := G') K' hK'_normal
-        have hF'_nil : Group.IsNilpotent F' := fittingSubgroupOf_isNilpotent (G := G') K'
+        have hF'_nil : Group.IsNilpotent F' := OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := G') K'
         let : F'.Normal := hF'_normal
         let qF : G' →* G' ⧸ F' := QuotientGroup.mk' F'
         let Kbar : Subgroup (G' ⧸ F') := K'.map qF
@@ -1703,7 +1473,7 @@ public theorem CFSG.theorem_3_8 {G : Type u38} [Group G] [Finite G] (K R : Subgr
                 theorem_3_7_le_fitting_of_nilpotent_normal K' (fittingSubgroupOf (G := G') P)
                   ((fittingSubgroupOf_le (G := G') P).trans hP_le_K')
                   (fittingSubgroupOf_normal (G := G') P hP_normal)
-                  (fittingSubgroupOf_isNilpotent (G := G') P)
+                  (OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := G') P)
             · exact
                 theorem_3_7_le_fitting_of_nilpotent_normal P F' hF'_le_P hF'_normal hF'_nil
           obtain ⟨pKbar, hpKbar, hKbar_pgroup⟩ :
@@ -1727,7 +1497,7 @@ public theorem CFSG.theorem_3_8 {G : Type u38} [Group G] [Finite G] (K R : Subgr
                 let : Group.IsSolvable G' := hsolvG'
                 infer_instance
               have hoddS : Odd (Nat.card S) :=
-                odd_of_card_dvd hodd' (Subgroup.card_subgroup_dvd_card S)
+                Odd.of_dvd_nat hodd' (Subgroup.card_subgroup_dvd_card S)
               have hPsub_normal : (P.subgroupOf S).Normal :=
                 Subgroup.Normal.subgroupOf (G := G') (hH := hP_normal) S
               have hdisjPS : Disjoint P R' := h_KR_complement.disjoint.mono_left hP_lt_K'.1
@@ -1992,7 +1762,7 @@ public theorem CFSG.theorem_3_8 {G : Type u38} [Group G] [Finite G] (K R : Subgr
               · have hKq_ker : Kq ≤ ρ.ker := by
                   have hKbarcf_q : IsPGroup q Kbarcf := by simpa [hpq] using hKbarcf_p
                   have hpcore_bot : pCore q φ.range = ⊥ := by
-                    simpa [π, Uq, φ] using theorem_3_7_chief_conj_range_pCore_eq_bot (cf := cf) hUq_elem
+                    simpa [π, Uq, φ] using CFSG.theorem_3_7_chief_conj_range_pCore_eq_bot (cf := cf) hUq_elem
                   let φK : Kq →* φ.range := φ.rangeRestrict.comp Kq.subtype
                   let φKquot : Kq ⧸ Fq.subgroupOf Kq →* φ.range :=
                     QuotientGroup.lift (Fq.subgroupOf Kq) φK (by
@@ -2103,7 +1873,7 @@ public theorem CFSG.theorem_3_8 {G : Type u38} [Group G] [Finite G] (K R : Subgr
                     Subgroup.card_quotient_dvd_card (s := cf.V)
                   have hdvd2 : Nat.card (((G' ⧸ cf.V) ⧸ Fq)) ∣ Nat.card (G' ⧸ cf.V) :=
                     Subgroup.card_quotient_dvd_card (s := Fq)
-                  exact odd_of_card_dvd hodd' (dvd_trans hdvd2 hdvd1)
+                  exact Odd.of_dvd_nat hodd' (dvd_trans hdvd2 hdvd1)
                 have hcopKbarcfRbarcf :
                     Nat.Coprime (Nat.card Kbarcf) (Nat.card Rbarcf) := by
                   simpa [Kbarcf, Rbarcf, qFq] using
@@ -2206,7 +1976,7 @@ public theorem CFSG.theorem_3_8 {G : Type u38} [Group G] [Finite G] (K R : Subgr
               let : Group.IsSolvable G' := hsolvG'
               infer_instance
             have hoddS : Odd (Nat.card S) :=
-              odd_of_card_dvd hodd' (Subgroup.card_subgroup_dvd_card S)
+              Odd.of_dvd_nat hodd' (Subgroup.card_subgroup_dvd_card S)
             have hKsub_normal : (K'.subgroupOf S).Normal :=
               Subgroup.Normal.subgroupOf (G := G') (hH := hK'_normal) S
             have hdisj0 : Disjoint K' R₀ := h_KR_complement.disjoint.mono_right hR₀_lt_R'.1
@@ -2218,8 +1988,8 @@ public theorem CFSG.theorem_3_8 {G : Type u38} [Group G] [Finite G] (K R : Subgr
                 Nat.Coprime (Nat.card (R₀.subgroupOf S)) (Nat.card (K'.subgroupOf S)) := by
               have hcopR0K : Nat.Coprime (Nat.card R₀) (Nat.card K') :=
                 Nat.Coprime.of_dvd_left (Subgroup.card_dvd_of_le hR₀_le_R') hcop'
-              simpa [S, natCard_subgroupOf_eq K' S le_sup_left,
-                natCard_subgroupOf_eq R₀ S le_sup_right] using hcopR0K
+              simpa [S, CFSG.rankThree_card_subgroupOf_eq K' S le_sup_left,
+                CFSG.rankThree_card_subgroupOf_eq R₀ S le_sup_right] using hcopR0K
             let x0 : R₀ := ⟨(y0 : G'), Subgroup.mem_zpowers (y0 : G')⟩
             have hx0_ne : x0 ≠ 1 := by
               intro hx1
@@ -2247,7 +2017,7 @@ public theorem CFSG.theorem_3_8 {G : Type u38} [Group G] [Finite G] (K R : Subgr
                     = (elementCentralizerIn K' (x : G')).subgroupOf S := by
                         simpa using theorem_3_8_elementCentralizerIn_subgroupOf_eq S K' (x : G') hxS
                 _ = (subgroupCentralizerIn K' R₀).subgroupOf S := by
-                      rw [theorem_3_8_elementCentralizerIn_eq_subgroupCentralizerIn_of_zpowers_eq_top
+                      rw [CFSG.elementCentralizerIn_eq_subgroupCentralizerIn_of_zpowers_eq_top
                         K' R₀ ⟨(x : G'), x.2⟩
                           (zpowers_eq_top_of_prime_card_of_ne_one hR₀_prime hx_ne')]
                 _ = subgroupCentralizerIn (K'.subgroupOf S) (R₀.subgroupOf S) := by
@@ -2351,7 +2121,7 @@ public theorem CFSG.theorem_3_8 {G : Type u38} [Group G] [Finite G] (K R : Subgr
                   K' R₀ F' hR₀normK' hsolvK' hcopR0K.symm hFinv₀
             have hcentR0_eq_R :
                 subgroupCentralizerIn K' R₀ = subgroupCentralizerIn K' R' := by
-              rw [← theorem_3_8_elementCentralizerIn_eq_subgroupCentralizerIn_of_zpowers_eq_top
+              rw [← CFSG.elementCentralizerIn_eq_subgroupCentralizerIn_of_zpowers_eq_top
                 K' R₀ x0 hx0_gen]
               exact hcent' ⟨(x0 : G'), hR₀_le_R' x0.property⟩ (by simpa using hx0_ne)
             have hRbar_cent : subgroupCentralizerIn Kbar Rbar = Kbar := by
@@ -2373,72 +2143,11 @@ public theorem CFSG.theorem_3_8 {G : Type u38} [Group G] [Finite G] (K R : Subgr
   -- Apply the induction to our original group
   exact hP (Nat.card G) G K R rfl hsolvG hodd hK_normal hgen hcop hcentralizer hfit_fix
 
-private theorem CFSG.proposition_3_9_pow_mul_swap_of_relation
-    {M : Type*} [Group M] (x y c : M)
-    (hrel : y * x = c * x * y)
-    (hc_y : Commute c y) :
-    ∀ n : ℕ, y ^ n * x = c ^ n * x * y ^ n
-  | 0 => by simp
-  | n + 1 => by
-      calc
-        y ^ (n + 1) * x = y * (y ^ n * x) := by simp [pow_succ', mul_assoc]
-        _ = y * (c ^ n * x * y ^ n) := by
-              rw [proposition_3_9_pow_mul_swap_of_relation x y c hrel hc_y n]
-        _ = y * c ^ n * x * y ^ n := by simp [mul_assoc]
-        _ = c ^ n * y * x * y ^ n := by
-              have hycn : Commute (c ^ n) y := hc_y.pow_left n
-              rw [hycn.eq]
-        _ = c ^ n * (y * x) * y ^ n := by simp [mul_assoc]
-        _ = c ^ n * (c * x * y) * y ^ n := by rw [hrel]
-        _ = (c ^ n * c) * x * (y * y ^ n) := by simp [mul_assoc]
-        _ = (c ^ n * c) * x * (y ^ n * y) := by
-              have hy_pow_comm : y * y ^ n = y ^ n * y := by
-                calc
-                  y * y ^ n = y ^ (n + 1) := (pow_succ' y n).symm
-                  _ = y ^ n * y := pow_succ y n
-              rw [hy_pow_comm]
-        _ = c ^ (n + 1) * x * y ^ (n + 1) := by
-              simp [pow_succ, mul_assoc]
-
-private theorem CFSG.proposition_3_9_pow_mul_eq_cpow_mul_pow_mul_pow
-    {M : Type*} [Group M] (x y c : M)
-    (hrel : y * x = c * x * y)
-    (hc_x : Commute c x)
-    (hc_y : Commute c y) :
-    ∀ n : ℕ, (x * y) ^ n = c ^ (Nat.choose n 2) * x ^ n * y ^ n
-  | 0 => by simp
-  | n + 1 => by
-      calc
-        (x * y) ^ (n + 1) = (x * y) ^ n * (x * y) := by simp [pow_succ]
-        _ = (c ^ (Nat.choose n 2) * x ^ n * y ^ n) * (x * y) := by
-              rw [proposition_3_9_pow_mul_eq_cpow_mul_pow_mul_pow x y c hrel hc_x hc_y n]
-        _ = c ^ (Nat.choose n 2) * x ^ n * (y ^ n * x) * y := by simp [mul_assoc]
-        _ = c ^ (Nat.choose n 2) * x ^ n * (c ^ n * x * y ^ n) * y := by
-              rw [proposition_3_9_pow_mul_swap_of_relation x y c hrel hc_y n]
-        _ = c ^ (Nat.choose n 2) * (x ^ n * c ^ n) * x * y ^ n * y := by
-              simp [mul_assoc]
-        _ = c ^ (Nat.choose n 2) * (c ^ n * x ^ n) * x * y ^ n * y := by
-              have hcxnn : Commute (c ^ n) (x ^ n) := (hc_x.pow_left n).pow_right n
-              rw [hcxnn.symm.eq]
-        _ = (c ^ (Nat.choose n 2) * c ^ n) * (x ^ n * x) * (y ^ n * y) := by
-              simp [mul_assoc]
-        _ = c ^ (Nat.choose (n + 1) 2) * x ^ (n + 1) * y ^ (n + 1) := by
-              have hchoose : Nat.choose (n + 1) 2 = Nat.choose n 2 + n := by
-                simpa [Nat.choose_one_right, Nat.add_comm] using
-                  (Nat.choose_succ_right (n := n + 1) (k := 1) (Nat.succ_pos n))
-              rw [hchoose, pow_add, pow_succ, pow_succ]
-
-private theorem CFSG.proposition_3_9_prime_dvd_choose_two {p : ℕ} [Fact (Nat.Prime p)]
-    (hpodd : p ≠ 2) :
-    p ∣ Nat.choose p 2 := by
-  have hlt : 2 < p := lt_of_le_of_ne (Fact.out : Nat.Prime p).two_le (Ne.symm hpodd)
-  exact Nat.Prime.dvd_choose_self (Fact.out : Nat.Prime p) (k := 2) (by decide) hlt
-
 private theorem CFSG.proposition_3_9_choose_two_pow_eq_one
     {p : ℕ} [Fact (Nat.Prime p)] {M : Type*} [Group M] {c : M}
     (hpodd : p ≠ 2) (hc : c ^ p = 1) :
     c ^ Nat.choose p 2 = 1 := by
-  rcases proposition_3_9_prime_dvd_choose_two (p := p) hpodd with ⟨k, hk⟩
+  rcases CFSG.proposition_3_9_prime_dvd_choose_two (p := p) hpodd with ⟨k, hk⟩
   calc
     c ^ Nat.choose p 2 = c ^ (p * k) := by simp [hk]
     _ = (c ^ p) ^ k := by rw [pow_mul]
@@ -2463,7 +2172,7 @@ private theorem CFSG.proposition_3_9_pth_mul_eq_mul_pows_of_class2
   calc
     (u * v) ^ p = ⁅v, u⁆ ^ Nat.choose p 2 * u ^ p * v ^ p := by
       simpa using
-        proposition_3_9_pow_mul_eq_cpow_mul_pow_mul_pow u v ⁅v, u⁆
+        CFSG.pow_mul_eq_cpow_mul_pow_mul_pow u v ⁅v, u⁆
           (by simp [commutatorElement_def, mul_assoc])
           (by
             show Commute ⁅v, u⁆ u
@@ -2680,151 +2389,6 @@ private theorem CFSG.proposition_3_9_exists_elementaryAbelian_p2_preimage_case
   }
   exact Monoid.exponent_dvd_iff_forall_pow_eq_one.2 hKpow
 
-private theorem CFSG.proposition_3_9_exists_elementaryAbelian_p2_cyclic_case
-    {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact (Nat.Prime p)]
-    [Fact (IsPGroup p R)] (Z : Subgroup R) [Z.Normal] (hZ_le_center : Z ≤ Subgroup.center R)
-    (hZcard : Nat.card Z = p ^ 1) (hQcyc : IsCyclic (R ⧸ Z)) (hncyc : ¬ IsCyclic R) :
-    ∃ S : Subgroup R, S.Normal ∧ Nat.card S = p ^ 2 ∧ IsElementaryAbelian p S := by
-  obtain ⟨q0, hq0⟩ := (isCyclic_iff_exists_zpowers_eq_top).1 hQcyc
-  obtain ⟨x, hxq0⟩ := Quotient.exists_rep q0
-  let q : R →* R ⧸ Z := QuotientGroup.mk' Z
-  let C : Subgroup R := Subgroup.zpowers x
-  have hxq0' : q x = q0 := by simpa [q] using hxq0
-  have hq0x : Subgroup.zpowers (q x) = ⊤ := by
-    rw [hxq0']
-    exact hq0
-  have hCmap_top : C.map q = ⊤ := by
-    calc
-      C.map q = Subgroup.zpowers (q x) := by
-        simp [C, q]
-      _ = ⊤ := hq0x
-  have hCZ_top : C ⊔ Z = ⊤ := by
-    apply (Subgroup.eq_top_iff' (H := C ⊔ Z)).2
-    intro r
-    have hqr : q r ∈ C.map q := by simp [hCmap_top]
-    rcases Subgroup.mem_map.mp hqr with ⟨c, hcC, hqc⟩
-    have hker : c⁻¹ * r ∈ Z := by
-      apply (QuotientGroup.eq_one_iff (N := Z) (x := c⁻¹ * r)).1
-      have : (q c)⁻¹ * q r = 1 := by
-        simpa using congrArg (fun t => t⁻¹ * q r) hqc
-      simpa [q, MonoidHom.map_mul] using this
-    exact (Subgroup.mem_sup_of_normal_right).2 ⟨c, hcC, c⁻¹ * r, hker, by simp⟩
-  have hZ_not_le_C : ¬ Z ≤ C := by
-    intro hZleC
-    have hC_top : C = ⊤ := by
-      simpa [sup_eq_left.mpr hZleC] using hCZ_top
-    exact hncyc <|
-      (isCyclic_iff_exists_zpowers_eq_top).2 ⟨x, by simpa [C] using hC_top⟩
-  let π : R ⧸ Z →* R ⧸ Subgroup.center R :=
-    QuotientGroup.map Z (Subgroup.center R) (MonoidHom.id R) hZ_le_center
-  have hπ_surj : Function.Surjective π := by
-    intro y
-    refine Quotient.inductionOn y ?_
-    intro r
-    exact ⟨QuotientGroup.mk' Z r, rfl⟩
-  have hQcenter_cyc : IsCyclic (R ⧸ Subgroup.center R) :=
-    isCyclic_of_surjective π hπ_surj
-  let : IsCyclic (R ⧸ Subgroup.center R) := hQcenter_cyc
-  let : CommGroup R :=
-    commGroupOfCyclicCenterQuotient (QuotientGroup.mk' (Subgroup.center R))
-      (QuotientGroup.ker_mk' (Subgroup.center R)).le
-  let C' : Subgroup R := C
-  let : C'.Normal := Subgroup.normal_of_isMulCommutative C'
-  have hx_ne : x ≠ 1 := by
-    intro hx1
-    have hCbot : C' = ⊥ := by simp [C', C, hx1]
-    have hZ_top : Z = ⊤ := by
-      have hCbot' : C = ⊥ := by simpa [C'] using hCbot
-      simpa [hCbot'] using hCZ_top
-    have hR_card : Nat.card R = p := by simpa [hZ_top] using hZcard
-    exact hncyc (isCyclic_of_prime_card (α := R) hR_card)
-  have hC_nontriv : Nontrivial C' := by
-    have hxC : x ∈ C := Subgroup.mem_zpowers x
-    refine ⟨⟨1, ⟨⟨x, by simpa [C'] using hxC⟩, ?_⟩⟩⟩
-    intro hEq
-    exact hx_ne (Subtype.ext_iff.mp hEq).symm
-  have hCp : IsPGroup p C' := (Fact.out : IsPGroup p R).to_subgroup C'
-  obtain ⟨mC, hmC⟩ := IsPGroup.iff_card.mp hCp
-  have hmC_pos : 0 < mC := by
-    by_contra hmC0
-    have hmC_eq_zero : mC = 0 := Nat.eq_zero_of_not_pos hmC0
-    have hC_card_one : Nat.card C' = 1 := by simpa [hmC_eq_zero] using hmC
-    have hC_sub : Subsingleton C' := (Nat.card_eq_one_iff_unique.mp hC_card_one).1
-    exact (not_subsingleton_iff_nontrivial.mpr hC_nontriv) hC_sub
-  obtain ⟨U, hU_normal, hU_le_C, hUcard⟩ :=
-    exists_normal_subgroup_card_pow_of_normal (G := R) (p := p)
-      (N := C') inferInstance hmC 1 (Nat.succ_le_of_lt hmC_pos)
-  let : U.Normal := hU_normal
-  have hU_ne_Z : U ≠ Z := by
-    intro hUZ
-    exact hZ_not_le_C (hUZ ▸ hU_le_C)
-  let Ω : Subgroup R := U ⊔ Z
-  let : Ω.Normal := Subgroup.normal_of_isMulCommutative Ω
-  have hOmega_pow : ∀ y : Ω, y ^ p = 1 := by
-    intro y
-    rcases (Subgroup.mem_sup_of_normal_right).1 y.2 with ⟨u, huU, z, hzZ, huz⟩
-    have hu_pow : u ^ p = 1 := by
-      have : (⟨u, huU⟩ : U) ^ Nat.card U = 1 := by
-        simp
-      simpa [hUcard] using congrArg Subtype.val this
-    have hz_pow : z ^ p = 1 := by
-      have : (⟨z, hzZ⟩ : Z) ^ Nat.card Z = 1 := by
-        simp
-      simpa [hZcard] using congrArg Subtype.val this
-    apply Subtype.ext
-    change ((y : R) ^ p = 1)
-    rw [← huz]
-    simp [mul_pow, hu_pow, hz_pow]
-  have hU_le_Ω : U ≤ Ω := le_sup_left
-  have hZ_le_Ω : Z ≤ Ω := le_sup_right
-  have hΩ_p : IsPGroup p Ω := (Fact.out : IsPGroup p R).to_subgroup Ω
-  obtain ⟨m, hmΩ⟩ := IsPGroup.iff_card.mp hΩ_p
-  have hΩ_card_ne_p : Nat.card Ω ≠ p := by
-    intro hΩp
-    have hU_eq_Ω : U = Ω :=
-      Subgroup.eq_of_le_of_card_ge hU_le_Ω (by simp [hUcard, hΩp])
-    have hZ_eq_Ω : Z = Ω :=
-      Subgroup.eq_of_le_of_card_ge hZ_le_Ω (by simp [hZcard, hΩp])
-    exact hU_ne_Z (hU_eq_Ω.trans hZ_eq_Ω.symm)
-  have hm_ge_two : 2 ≤ m := by
-    have hp_one_lt : 1 < p := (Fact.out : Nat.Prime p).one_lt
-    by_contra hm_lt
-    have hm_lt_two : m < 2 := lt_of_not_ge hm_lt
-    cases m with
-    | zero =>
-        have hΩ_card_one : Nat.card Ω = 1 := by simpa using hmΩ
-        have hp_le_one : p ≤ 1 := by
-          have := Subgroup.card_le_of_le hZ_le_Ω
-          simpa [hZcard, hΩ_card_one] using this
-        exact (not_le_of_gt hp_one_lt) hp_le_one
-    | succ m' =>
-        cases m' with
-        | zero =>
-            exact hΩ_card_ne_p (by simpa using hmΩ)
-        | succ m'' =>
-            exact False.elim (by omega)
-  obtain ⟨K, hK_normal, hK_le_Ω, hKcard⟩ :=
-    exists_normal_subgroup_card_pow_of_normal (G := R) (p := p) Ω inferInstance hmΩ 2 hm_ge_two
-  let : K.Normal := hK_normal
-  have hKpow : ∀ y : K, y ^ p = 1 := by
-    intro y
-    apply Subtype.ext
-    simpa using hOmega_pow ⟨(y : R), hK_le_Ω y.2⟩
-  have hKcyc : IsCyclic (K ⧸ Subgroup.center K) :=
-    IsPGroup.cyclic_center_quotient_of_card_eq_prime_sq (p := p) (G := K) hKcard
-  let : IsCyclic (↥K ⧸ Subgroup.center ↥K) := hKcyc
-  let : CommGroup ↥K :=
-    commGroupOfCyclicCenterQuotient (QuotientGroup.mk' (Subgroup.center ↥K))
-      (QuotientGroup.ker_mk' (Subgroup.center ↥K)).le
-  let : IsMulCommutative ↥K :=
-    { is_comm := by infer_instance }
-  refine ⟨K, hK_normal, hKcard, ?_⟩
-  refine {
-    toIsMulCommutative := by infer_instance
-    exponent_dvd_p := ?_
-  }
-  exact Monoid.exponent_dvd_iff_forall_pow_eq_one.2 hKpow
-
 universe u
 
 private theorem CFSG.proposition_3_9_exists_elementaryAbelian_p2
@@ -2851,7 +2415,7 @@ private theorem CFSG.proposition_3_9_exists_elementaryAbelian_p2
     let : Z.Normal := hZ_normal
     by_cases hQcyc : IsCyclic (S ⧸ Z)
     · exact
-        proposition_3_9_exists_elementaryAbelian_p2_cyclic_case
+        CFSG.proposition_3_9_exists_elementaryAbelian_p2_cyclic_case
           (R := S) (p := p) Z hZ_le_center hZcard hQcyc hSncyc
     · have hQp : IsPGroup p (S ⧸ Z) := (Fact.out : IsPGroup p S).to_quotient Z
       have hQ_card : Nat.card S = Nat.card (S ⧸ Z) * p := by
@@ -2924,7 +2488,7 @@ public theorem CFSG.proposition_3_9 {p : ℕ} {H R : Type*} [Group H] [Finite H]
     let : MulDistribMulAction S Q := MulDistribMulAction.compHom Q S.subtype
     have hfix_top :
         (⨆ (a : S) (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) Q) = ⊤ := by
-      simpa using proposition_1_16_a (G := Q) (A := S) p hQ_coprime hS_noncyc
+      simpa using CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := Q) (A := S) p hQ_coprime hS_noncyc
     have hall_bot : ∀ a : S, ∀ ha : a ≠ 1, fixedPointSubgroup (↥(Subgroup.zpowers a)) Q = ⊥ := by
       intro a ha
       rw [Subgroup.eq_bot_iff_forall]
@@ -3006,46 +2570,6 @@ private theorem CFSG.theorem_3_10_fixedPointSubgroup_eq_of_nontrivial_le
     exact hy ⟨(z : G), hzpow_le z.2⟩
   exact le_antisymm (le_trans hfixR₀_le hx_fix.le) hfixR_le
 
-private theorem CFSG.theorem_3_10_regular_conj_action
-    (hfrob : IsFrobeniusGroupWithKernelComplement K R) :
-    letI : K.Normal := hfrob.normal
-    letI : MulDistribMulAction (↥R) (↥K) :=
-      Subgroup.conjMulDistribMulActionOfLeNormalizer (G := G) R K
-        (Subgroup.le_normalizer_of_normal (H := K))
-    ActsRegularly (↥R) (↥K) := by
-  let : K.Normal := hfrob.normal
-  let hRnormK : R ≤ Subgroup.normalizer K := Subgroup.le_normalizer_of_normal (H := K)
-  let : MulDistribMulAction (↥R) (↥K) :=
-    Subgroup.conjMulDistribMulActionOfLeNormalizer (G := G) R K hRnormK
-  intro x hx
-  have hcentx_bot :
-      elementCentralizerIn K (x : G) = ⊥ :=
-    (lemma_3_1 (K := K) (R := R) hfrob.kernel_ne_bot hfrob.complement_ne_bot
-      hfrob.normal hfrob.isComplement').1 hfrob x hx
-  rw [Subgroup.eq_bot_iff_forall]
-  intro y hy
-  have hyx : x • y = y := hy ⟨x, Subgroup.mem_zpowers x⟩
-  have hycomm : (y : G) * (x : G) = (x : G) * (y : G) := by
-    have hyconj : (x : G) * (y : G) * (x : G)⁻¹ = (y : G) := by
-      simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, hRnormK] using
-        congrArg Subtype.val hyx
-    have := congrArg (fun t : G => t * (x : G)) hyconj
-    simpa [mul_assoc] using this.symm
-  have hycent : (y : G) ∈ elementCentralizerIn K (x : G) := by
-    exact ⟨y.2, Subgroup.mem_centralizer_singleton_iff.mpr hycomm⟩
-  have hybot : (y : G) ∈ (⊥ : Subgroup G) := by
-    simpa [hcentx_bot] using hycent
-  simpa using hybot
-
-public theorem CFSG.IsFrobeniusGroupWithKernelComplement.regular_conj_action
-    (hfrob : IsFrobeniusGroupWithKernelComplement K R) :
-    letI : K.Normal := hfrob.normal
-    letI : MulDistribMulAction (↥R) (↥K) :=
-      Subgroup.conjMulDistribMulActionOfLeNormalizer (G := G) R K
-        (Subgroup.le_normalizer_of_normal (H := K))
-    ActsRegularly (↥R) (↥K) :=
-  theorem_3_10_regular_conj_action (K := K) (R := R) hfrob
-
 public theorem CFSG.ActsRegularly.subgroup {H R : Type*} [Group H] [Group R]
     [MulDistribMulAction R H] (hregular : ActsRegularly R H) (S : Subgroup R) :
     letI : MulDistribMulAction S H := MulDistribMulAction.compHom H S.subtype
@@ -3112,7 +2636,7 @@ public theorem CFSG.isCyclic_of_odd_regular_pSubgroup {p : ℕ} {H R : Type*}
         rw [hP_card]
         exact dvd_pow_self p hn_ne_zero
       exact hp_dvd_P.trans (Subgroup.card_subgroup_dvd_card P)
-    have hp_odd : Odd p := odd_of_card_dvd hoddR hp_dvd_R
+    have hp_odd : Odd p := Odd.of_dvd_nat hoddR hp_dvd_R
     have hregularP : ActsRegularly P H := by
       intro a ha
       rw [Subgroup.eq_bot_iff_forall]
@@ -3192,14 +2716,6 @@ public theorem CFSG.natCard_omega₁_cyclic_pGroup_eq_prime
       rw [hcardH]
       exact Nat.gcd_eq_right_iff_dvd.mpr
         (dvd_pow_self p (Nat.pos_iff_ne_zero.mp hn_pos))
-
-public theorem CFSG.omega₁_map_subtype_normal_of_normal
-    {R : Type*} [Group R] {p : ℕ} {A : Subgroup R} [A.Normal] :
-    ((omega₁ (G := A) (p := p)).map A.subtype).Normal := by
-  let Ωsub : Subgroup A := omega₁ (G := A) (p := p)
-  have : Ωsub.Characteristic := by
-    simpa [Ωsub] using (omega₁_characteristic (G := A) (p := p))
-  simpa [Ωsub] using (inferInstance : (Ωsub.map A.subtype).Normal)
 
 
 public theorem CFSG.minimalInvariantNormal_solvable_exists_isElementaryAbelian
@@ -3346,58 +2862,12 @@ public theorem CFSG.exists_regular_elementaryAbelian_invariant_subgroup_of_invar
   exact ActsRegularly.invariantSubgroup hregular E
 
 
-/-- Prime-power operator nonabelian `H¹` base: a `1`-cocycle for a coprime finite
-`r`-group action is principal.  The proof uses the standard twisted action on the
-underlying finite set and the fixed-point theorem for `p`-groups. -/
-private theorem CFSG.exists_principal_cocycle_of_pgroup_operator_coprime_bg3
-    {G A : Type*} [Group G] [Finite G] [Group A] [Finite A]
-    [MulDistribMulAction A G] {r : ℕ} [Fact r.Prime] [Fact (IsPGroup r A)]
-    (hcoprime : Nat.Coprime r (Nat.card G))
-    (c : A → G) (hc : ∀ a b : A, c (a * b) = c a * (a • c b)) :
-    ∃ x : G, ∀ a : A, c a = x * (a • x)⁻¹ := by
-  classical
-  let smul0 : A → G → G := fun a x => a • x
-  have hc_one : c 1 = 1 := by
-    have h' : c 1 = c 1 * c 1 := by simpa using hc 1 1
-    calc
-      c 1 = (c 1)⁻¹ * (c 1 * c 1) := by simp
-      _ = (c 1)⁻¹ * c 1 := by rw [← h']
-      _ = 1 := by simp
-  let : MulAction A G :=
-    { smul := fun a x => c a * smul0 a x
-      one_smul := by
-        intro x
-        change c 1 * smul0 1 x = x
-        dsimp [smul0]
-        simp [hc_one]
-      mul_smul := by
-        intro a b x
-        change c (a * b) * smul0 (a * b) x = c a * smul0 a (c b * smul0 b x)
-        dsimp [smul0]
-        rw [hc a b]
-        simp [smul_mul', smul_smul, mul_assoc] }
-  have hr_not_dvd : ¬ r ∣ Nat.card G :=
-    ((Fact.out : Nat.Prime r).coprime_iff_not_dvd).1 hcoprime
-  rcases (Fact.out : IsPGroup r A).nonempty_fixed_point_of_prime_not_dvd_card
-      G hr_not_dvd with
-    ⟨x, hxfix⟩
-  refine ⟨x, ?_⟩
-  intro a
-  have hx : c a * smul0 a x = x := by
-    have := (MulAction.mem_fixedPoints.mp hxfix) a
-    change c a * smul0 a x = x at this
-    exact this
-  show c a = x * (smul0 a x)⁻¹
-  calc
-    c a = (c a * smul0 a x) * (smul0 a x)⁻¹ := by simp
-    _ = x * (smul0 a x)⁻¹ := by rw [hx]
-
 universe u_h1 v_h1
 
 /-- Nonabelian `H¹` vanishing in the form needed for the solvable operator
 Schur-Zassenhaus step: a `1`-cocycle for a finite solvable coprime operator
 group is principal. -/
-private theorem CFSG.exists_principal_cocycle_of_solvable_operator_coprime_bg3
+public theorem CFSG.exists_principal_cocycle_of_solvable_operator_coprime_bg3
     {G : Type u_h1} {A : Type v_h1}
     [Group G] [Finite G] [Group A] [Finite A] [Group.IsSolvable A]
     [MulDistribMulAction A G] (hcoprime : Nat.Coprime (Nat.card A) (Nat.card G))
@@ -3472,8 +2942,8 @@ private theorem CFSG.exists_principal_cocycle_of_solvable_operator_coprime_bg3
         change c' ((a : A') * (b : A')) = c' a * ((a : A') • c' b)
         exact hc' (a : A') (b : A')
       obtain ⟨x0, hx0⟩ :=
-        exists_principal_cocycle_of_pgroup_operator_coprime_bg3
-          (G := G') (A := B) hcop_r_G cB hcB
+        CFSG.huppert_I_18_2_b_principal_cocycle_of_pgroup_operator
+          (X := G') (A := B) hcop_r_G cB hcB
       let c1 : A' → G' := fun a => x0⁻¹ * c' a * (a • x0)
       have hc1_def : ∀ a : A', c1 a = x0⁻¹ * c' a * (a • x0) := fun _ => rfl
       have hc1 : ∀ a b : A', c1 (a * b) = c1 a * (a • c1 b) := by
@@ -3536,7 +3006,7 @@ private theorem CFSG.exists_principal_cocycle_of_solvable_operator_coprime_bg3
           (by exact Quotient.out_eq (s := QuotientGroup.leftRel B) (a : A' ⧸ B))
       have hcQ : ∀ q s : A' ⧸ B, cQ (q * s) = cQ q * (q • cQ s) := by
         intro q s
-        refine Quotient.inductionOn₂' q s ?_
+        refine Quotient.inductionOn₂ q s ?_
         intro a b
         ext
         rw [← QuotientGroup.mk_mul (N := B) a b]
@@ -4028,7 +3498,7 @@ private theorem CFSG.isCyclic_of_prime_order_subgroups_centralize_of_card_mul
       hx_order_R, hy_order_R]
   exact isCyclic_of_orderOf_eq_card ((x : R) * (y : R)) (by rw [hxy_order, hcardR])
 
-private theorem CFSG.fixedPointSubgroup_subgroup_eq_bot_of_regular_of_prime_card
+public theorem CFSG.fixedPointSubgroup_subgroup_eq_bot_of_regular_of_prime_card
     {H R : Type*} [Group H] [Finite H] [Group R] [Finite R]
     [MulDistribMulAction R H] (hregular : ActsRegularly R H)
     {P : Subgroup R} (hPprime : Nat.Prime (Nat.card P)) :
@@ -4057,7 +3527,7 @@ private theorem CFSG.fixedPointSubgroup_subgroup_eq_bot_of_regular_of_prime_card
     simpa [hregular (x : R) hxR_ne] using hy_z
   · exact bot_le
 
-private theorem CFSG.coprime_card_of_regular_action
+public theorem CFSG.coprime_card_of_regular_action
     {H R : Type*} [Group H] [Finite H] [Group R] [Finite R]
     [MulDistribMulAction R H] (hregular : ActsRegularly R H) :
     Nat.Coprime (Nat.card H) (Nat.card R) := by
@@ -4156,7 +3626,7 @@ private theorem CFSG.subgroupCentralizerIn_eq_bot_of_not_le_centralizer_of_prime
   rcases Subgroup.eq_bot_or_eq_top_of_prime_card C with hCbot | hCtop
   · apply (Subgroup.eq_bot_iff_card (H := subgroupCentralizerIn Q P)).2
     have hcardC : Nat.card C = 1 := by simp [C, hCbot]
-    simpa [C, natCard_subgroupOf_eq (subgroupCentralizerIn Q P) Q inf_le_left] using hcardC
+    simpa [C, CFSG.rankThree_card_subgroupOf_eq (subgroupCentralizerIn Q P) Q inf_le_left] using hcardC
   · exfalso
     apply hnot
     intro x hxP
@@ -4386,7 +3856,7 @@ public theorem CFSG.prime_order_subgroup_le_centralizer_pCore_of_omega₁_join_c
       exact dvd_pow_self q hn_ne_zero
     have hq_dvd_R : q ∣ Nat.card R :=
       hq_dvd_Q.trans (Subgroup.card_subgroup_dvd_card Q)
-    have hq_odd : Odd q := odd_of_card_dvd hoddR hq_dvd_R
+    have hq_odd : Odd q := Odd.of_dvd_nat hoddR hq_dvd_R
     have hq_ne_two : q ≠ 2 := by
       intro hq_eq
       rcases hq_odd with ⟨k, hk⟩
@@ -4425,7 +3895,7 @@ public theorem CFSG.prime_order_subgroup_le_centralizer_pCore_of_omega₁_join_c
           _ = (x : R) := by simp [mul_assoc]
       simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, hPnormQ] using hconj
     have htrivQ : ActsTrivially (A := P) (G := Q) :=
-      theorem_1_11 (G := Q) (A := P) (p := q) hq_ne_two hcop_PQ hΩ_trivial
+      CFSG.theorem_1_11_direct (G := Q) (A := P) (p := q) hq_ne_two hcop_PQ hΩ_trivial
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
@@ -4545,8 +4015,8 @@ public theorem CFSG.prime_order_subgroup_omega₁_pCore_join_commutative_of_odd_
               Nat.card (P.subgroupOf (ΩQ ⊔ P)) := by
             exact hcomp.card_mul_card.symm
       _ = Nat.card ΩQ * Nat.card P := by
-        rw [natCard_subgroupOf_eq ΩQ (ΩQ ⊔ P) le_sup_left,
-          natCard_subgroupOf_eq P (ΩQ ⊔ P) le_sup_right]
+        rw [CFSG.rankThree_card_subgroupOf_eq ΩQ (ΩQ ⊔ P) le_sup_left,
+          CFSG.rankThree_card_subgroupOf_eq P (ΩQ ⊔ P) le_sup_right]
       _ = q * Nat.card P := by rw [hΩQ_card]
   have hcardS : Nat.card S = Nat.card P * q := by
     change Nat.card ↥(P ⊔ ΩQ : Subgroup R) = Nat.card P * q
@@ -4559,7 +4029,7 @@ public theorem CFSG.prime_order_subgroup_omega₁_pCore_join_commutative_of_odd_
   have hregularS : ActsRegularly S H :=
     ActsRegularly.subgroup (H := H) (R := R) hregular S
   have hoddS : Odd (Nat.card S) :=
-    odd_of_card_dvd hoddR (Subgroup.card_subgroup_dvd_card S)
+    Odd.of_dvd_nat hoddR (Subgroup.card_subgroup_dvd_card S)
   have hcycS : IsCyclic S :=
     regular_pq_group_cyclic_of_odd_regular_action (H := H) (R := S)
       (p := Nat.card P) (q := q) hPprime (Fact.out : Nat.Prime q) hp_ne_q hcardS
@@ -4639,7 +4109,7 @@ private theorem CFSG.theorem_3_10_subambient_frobenius
       calc
         Nat.card K = Nat.card (K.subgroupOf S) := by
           symm
-          exact natCard_subgroupOf_eq K S le_sup_left
+          exact CFSG.rankThree_card_subgroupOf_eq K S le_sup_left
         _ = 1 := by simp [hbot]
     exact hfrob.kernel_ne_bot ((Subgroup.eq_bot_iff_card (H := K)).2 hcard)
   have hR₀sub_ne_bot : R₀.subgroupOf S ≠ ⊥ := by
@@ -4648,7 +4118,7 @@ private theorem CFSG.theorem_3_10_subambient_frobenius
       calc
         Nat.card R₀ = Nat.card (R₀.subgroupOf S) := by
           symm
-          exact natCard_subgroupOf_eq R₀ S le_sup_right
+          exact CFSG.rankThree_card_subgroupOf_eq R₀ S le_sup_right
         _ = 1 := by simp [hbot]
     exact hR₀_ne_bot ((Subgroup.eq_bot_iff_card (H := R₀)).2 hcard)
   have hcompS : (K.subgroupOf S).IsComplement' (R₀.subgroupOf S) := by
@@ -4689,8 +4159,8 @@ private theorem CFSG.theorem_3_10_subambient_card_lt_of_right_lt
   have hcompS : (K.subgroupOf S).IsComplement' (R₀.subgroupOf S) :=
     isComplement'_subgroupOf_sup_of_disjoint K R₀ hdisj0
   have hcardS_eq : Nat.card ↥K * Nat.card ↥R₀ = Nat.card ↥S := by
-    simpa [S, natCard_subgroupOf_eq K S le_sup_left,
-      natCard_subgroupOf_eq R₀ S le_sup_right] using hcompS.card_mul_card
+    simpa [S, CFSG.rankThree_card_subgroupOf_eq K S le_sup_left,
+      CFSG.rankThree_card_subgroupOf_eq R₀ S le_sup_right] using hcompS.card_mul_card
   have hcardG_eq : Nat.card ↥K * Nat.card ↥R = Nat.card G := by
     simpa using hfrob.isComplement'.card_mul_card
   have hcardR₀_lt_R : Nat.card ↥R₀ < Nat.card ↥R := natCard_lt_of_subgroup_lt hR₀_lt_R
@@ -4731,7 +4201,7 @@ private theorem CFSG.theorem_3_10_fixedPointSubgroup_subgroupOf_eq
     exact hx'
 
 omit [Finite G] in
-private theorem CFSG.theorem_3_10_zpowers_subgroupOf_eq
+public theorem CFSG.theorem_3_10_zpowers_subgroupOf_eq
     {S : Subgroup G} (x : S) :
     (Subgroup.zpowers (x : G)).subgroupOf S = Subgroup.zpowers x := by
   ext y
@@ -5020,7 +4490,7 @@ private noncomputable def CFSG.theorem_3_10_ofElementaryAbelianActionFixedSubspa
         ext
         rfl }
 
-private theorem CFSG.theorem_3_10_natCard_eq_prime_of_cyclic_elementaryAbelian
+public theorem CFSG.theorem_3_10_natCard_eq_prime_of_cyclic_elementaryAbelian
     {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [Finite G] [Nontrivial G]
     [IsElementaryAbelian p G] (hcyc : IsCyclic G) :
     Nat.card G = p := by
@@ -5107,7 +4577,7 @@ private theorem CFSG.theorem_3_10_fixedPointSubgroup_eq_of_quotient
         exact hNinv.invariant (a : G) g }
   intro x hx
   have hz_dvd : Nat.card (Subgroup.zpowers (x : G)) ∣ Nat.card R := by
-    rw [← natCard_subgroupOf_eq (Subgroup.zpowers (x : G)) R (Subgroup.zpowers_le.2 x.2)]
+    rw [← CFSG.rankThree_card_subgroupOf_eq (Subgroup.zpowers (x : G)) R (Subgroup.zpowers_le.2 x.2)]
     exact Subgroup.card_subgroup_dvd_card ((Subgroup.zpowers (x : G)).subgroupOf R)
   have hz_cop : Nat.Coprime (Nat.card (Subgroup.zpowers (x : G))) (Nat.card M) := by
     exact Nat.Coprime.of_dvd_left hz_dvd hcopR
@@ -5127,7 +4597,7 @@ private theorem CFSG.theorem_3_10_fixedPointSubgroup_eq_of_quotient
             (G := M) (A := ↥R) hsolvM hcopR (π := ∅) (H := N) inferInstance]
 
 omit [Nontrivial M] in
-private theorem CFSG.theorem_3_10_fixedPointSubgroup_card_factor
+public theorem CFSG.theorem_3_10_fixedPointSubgroup_card_factor
     {N : Subgroup M} [N.Normal] (hNinv : IsInvariant G M N)
     (hsolvM : Group.IsSolvable M) (hcopR : Nat.Coprime (Nat.card R) (Nat.card M)) :
     letI : MulDistribMulAction G (M ⧸ N) :=
@@ -5157,8 +4627,8 @@ private theorem CFSG.theorem_3_10_fixedPointSubgroup_card_factor
     simp [Subgroup.mem_subgroupOf]
   have hNC_card : Nat.card (N.subgroupOf C) = Nat.card (C.subgroupOf N) := by
     rw [hNC_eq, hCN_eq,
-      natCard_subgroupOf_eq (N ⊓ C) C inf_le_right,
-      natCard_subgroupOf_eq (C ⊓ N) N inf_le_right,
+      CFSG.rankThree_card_subgroupOf_eq (N ⊓ C) C inf_le_right,
+      CFSG.rankThree_card_subgroupOf_eq (C ⊓ N) N inf_le_right,
       inf_comm]
   have hCQ_card : Nat.card (fixedPointSubgroup (↥R) (M ⧸ N)) = Nat.card (C.map q) := by
     change Nat.card (fixedPointSubgroup (↥R) (M ⧸ N)) =
@@ -5180,18 +4650,6 @@ private theorem CFSG.theorem_3_10_fixedPointSubgroup_card_factor
     _ = Nat.card (fixedPointSubgroup (↥R) N) *
         Nat.card (fixedPointSubgroup (↥R) (M ⧸ N)) := by
           rw [Nat.mul_comm]
-
-omit [Nontrivial M] in
-public theorem CFSG.fixedPointSubgroup_card_eq_mul_quotient_of_solvable_coprime
-    {N : Subgroup M} [N.Normal] (hNinv : IsInvariant G M N)
-    (hsolvM : Group.IsSolvable M) (hcopR : Nat.Coprime (Nat.card R) (Nat.card M)) :
-    letI : MulDistribMulAction G (M ⧸ N) :=
-      quotientMulDistribMulAction (A := G) (G := M) N hNinv
-    Nat.card (fixedPointSubgroup (↥R) M) =
-      Nat.card (fixedPointSubgroup (↥R) N) *
-        Nat.card (fixedPointSubgroup (↥R) (M ⧸ N)) :=
-  theorem_3_10_fixedPointSubgroup_card_factor
-    (G := G) (M := M) (R := R) (N := N) hNinv hsolvM hcopR
 
 omit [Finite G] [Finite M] [Nontrivial M] in
 private theorem CFSG.theorem_3_10_fixedPointSubgroup_invariant_of_normal
@@ -5589,7 +5047,7 @@ private theorem CFSG.theorem_3_10_conj_commutator_surjective
     ⟨x * (a : G) * x⁻¹ * (a : G)⁻¹,
       theorem_3_10_conj_commutator_mem (K := K) x a⟩
   have hreg : ActsRegularly (↥R) (↥K) :=
-    theorem_3_10_regular_conj_action (G := G) (K := K) (R := R) hfrob
+    IsFrobeniusGroupWithKernelComplement.regular_conj_action (G := G) (K := K) (R := R) hfrob
   have hx_mem_top : x ∈ (⊤ : Subgroup G) := by simp
   rcases (Subgroup.mem_sup_of_normal_left (x := x) (s := K) (t := R)).1
       (by simp [hfrob.isComplement'.sup_eq_top]) with
@@ -5731,25 +5189,6 @@ private theorem CFSG.theorem_3_10_le_ker_of_normal_fixedSubspace_ne_bot
   have hv : v ∈ ρ.fixedSubspace H := by simp [htop_sub]
   exact hv ⟨h, hh⟩
 
-private theorem CFSG.theorem_3_10_le_ker_of_extendScalars
-    {G : Type*} [Group G] {F : Type*} [Field F] {F' : Type*} [Field F']
-    [Algebra F F'] {V : Type*} [AddCommGroup V] [Module F V]
-    (ρ : Representation F G V) {H : Subgroup G}
-    (hH : H ≤ (Theory.Representation.extendScalars F' ρ).ker) :
-    H ≤ ρ.ker := by
-  intro h hh
-  rw [MonoidHom.mem_ker]
-  ext v
-  have hh' : h ∈ (Theory.Representation.extendScalars F' ρ).ker := hH hh
-  have hfix :
-      Theory.Representation.extendScalars F' ρ h (1 ⊗ₜ[F] v) = (1 : F') ⊗ₜ[F] v := by
-    simpa using
-      DFunLike.congr_fun (show Theory.Representation.extendScalars F' ρ h = 1 by simpa using hh')
-        ((1 : F') ⊗ₜ[F] v)
-  have hfix' : (1 : F') ⊗ₜ[F] (ρ h v) = (1 : F') ⊗ₜ[F] v := by
-    simpa [Theory.Representation.extendScalars_apply] using hfix
-  exact (Module.FaithfullyFlat.tensorProduct_mk_injective (A := F) (B := F') V) hfix'
-
 private noncomputable def CFSG.theorem_3_10_fixedSubspace_equiv_of_equiv
     {G : Type*} [Group G] {F : Type*} [Field F] {V W : Type*}
     [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
@@ -5782,98 +5221,6 @@ private noncomputable def CFSG.theorem_3_10_fixedSubspace_equiv_of_equiv
     ext1
     simp
 
-
-private theorem CFSG.theorem_3_10_invariants_extendScalars_eq_baseChange
-    {G : Type*} [Group G] [Finite G] {F : Type*} [Field F]
-    {L : Type*} [Field L] [Algebra F L] {V : Type*}
-    [AddCommGroup V] [Module F V] (ρ : Representation F G V)
-    (hF : (Nat.card G : F) ≠ 0) (hL : (Nat.card G : L) ≠ 0) :
-    Representation.invariants (Theory.Representation.extendScalars L ρ) =
-      (Representation.invariants ρ).baseChange L := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let : Invertible (Fintype.card G : F) := by
-    simpa [Nat.card_eq_fintype_card] using invertibleOfNonzero hF
-  let : Invertible (Fintype.card G : L) := by
-    simpa [Nat.card_eq_fintype_card] using invertibleOfNonzero hL
-  let S : Submodule F V := Representation.invariants ρ
-  let Sext : Submodule L (L ⊗[F] V) :=
-    Representation.invariants (Theory.Representation.extendScalars L ρ)
-  let avg : V →ₗ[F] V := Representation.averageMap ρ
-  let avgS : V →ₗ[F] ↥S :=
-    avg.codRestrict S (Representation.averageMap_invariant (ρ := ρ))
-  let avgExt : L ⊗[F] V →ₗ[L] L ⊗[F] V :=
-    Representation.averageMap (Theory.Representation.extendScalars L ρ)
-  let avgSext : L ⊗[F] V →ₗ[L] ↥Sext :=
-    avgExt.codRestrict Sext
-      (Representation.averageMap_invariant (ρ := Theory.Representation.extendScalars L ρ))
-  have havg_eq : avgExt = LinearMap.baseChange L avg := by
-    ext a
-    simp [avgExt, avg, Representation.averageMap, GroupAlgebra.average,
-      Theory.Representation.extendScalars_apply, map_sum, TensorProduct.AlgebraTensorModule.curry_apply]
-    rw [Finset.smul_sum]
-    simp_rw [TensorProduct.smul_tmul']
-    rw [TensorProduct.tmul_sum]
-    simp [Algebra.smul_def]
-  have havgS_subtype : S.subtype.comp avgS = avg := by
-    ext v
-    rfl
-  have havgS_proj_apply (v : S) : avgS (S.subtype v) = v := by
-    apply Subtype.ext
-    change avg (S.subtype v) = S.subtype v
-    exact Representation.averageMap_id (ρ := ρ) v v.2
-  have havgSext_subtype : Sext.subtype.comp avgSext = avgExt := by
-    ext v
-    rfl
-  have havgSext_proj_apply (v : Sext) : avgSext (Sext.subtype v) = v := by
-    apply Subtype.ext
-    change avgExt (Sext.subtype v) = Sext.subtype v
-    exact Representation.averageMap_id (ρ := Theory.Representation.extendScalars L ρ) v v.2
-  have hrange_avg : LinearMap.range avg = S := by
-    rw [← havgS_subtype, LinearMap.range_comp]
-    rw [LinearMap.range_eq_of_proj havgS_proj_apply, Submodule.map_top, Submodule.range_subtype]
-  have hrange_avgExt : LinearMap.range avgExt = Sext := by
-    rw [← havgSext_subtype, LinearMap.range_comp]
-    rw [LinearMap.range_eq_of_proj havgSext_proj_apply, Submodule.map_top,
-      Submodule.range_subtype]
-  have hbc_comp :
-      (LinearMap.baseChange L S.subtype).comp (LinearMap.baseChange L avgS) =
-        LinearMap.baseChange L avg := by
-    rw [← LinearMap.baseChange_comp, havgS_subtype]
-  have hbc_proj_eq :
-      (LinearMap.baseChange L avgS).comp (LinearMap.baseChange L S.subtype) =
-        LinearMap.id := by
-    ext c
-    exact congrArg (fun x => (1 : L) ⊗ₜ[F] x) (havgS_proj_apply c)
-  have hbc_surj : Function.Surjective (LinearMap.baseChange L avgS) := by
-    intro a
-    refine ⟨(LinearMap.baseChange L S.subtype) a, ?_⟩
-    simpa using DFunLike.congr_fun hbc_proj_eq a
-  have hrange_avg_bc :
-      LinearMap.range (LinearMap.baseChange L avg) = S.baseChange L := by
-    rw [← hbc_comp, LinearMap.range_comp]
-    rw [LinearMap.range_eq_top.2 hbc_surj, Submodule.map_top, Submodule.baseChange]
-  calc
-    Sext = LinearMap.range avgExt := hrange_avgExt.symm
-    _ = LinearMap.range (LinearMap.baseChange L avg) := by rw [havg_eq]
-    _ = S.baseChange L := hrange_avg_bc
-
-private theorem CFSG.theorem_3_10_fixedSubspace_extendScalars_eq_baseChange
-    {G : Type*} [Group G] [Finite G] {F : Type*} [Field F]
-    {L : Type*} [Field L] [Algebra F L] {V : Type*}
-    [AddCommGroup V] [Module F V] (ρ : Representation F G V) (H : Subgroup G)
-    (hF : (Nat.card H : F) ≠ 0) (hL : (Nat.card H : L) ≠ 0) :
-    (Theory.Representation.extendScalars L ρ).fixedSubspace H =
-      (ρ.fixedSubspace H).baseChange L := by
-  dsimp [Representation.fixedSubspace]
-  have hrep :
-      (Theory.Representation.extendScalars L ρ).comp H.subtype =
-        Theory.Representation.extendScalars L (ρ.comp H.subtype) := by
-    ext h
-    rfl
-  rw [hrep]
-  exact theorem_3_10_invariants_extendScalars_eq_baseChange
-    (ρ := ρ.comp H.subtype) hF hL
 
 private theorem CFSG.theorem_3_10_noNontrivialConj_of_faithful
     {F : Type*} [Field F] [IsAlgClosed F]
@@ -6058,57 +5405,6 @@ private theorem CFSG.theorem_3_10_coindMapOfSubrep_eval_one
   unfold theorem_3_10_coindMapOfSubrep theorem_3_10_coindMap coindEval
   simp
 
-private theorem CFSG.theorem_3_10_coind_apply_baseFunctionAt
-    {F : Type*} [Field F] {G : Type*} [Group G] {H : Subgroup G} [H.Normal]
-    {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F H V)
-    (g x : G) (v : V) :
-    coindRep (ρ := ρ) x (coindBaseFunctionAt (ρ := ρ) g v) =
-      coindBaseFunctionAt (ρ := ρ) (g * x⁻¹) v := by
-  classical
-  ext y
-  change (coindBaseFunctionAt (ρ := ρ) g v).1 (y * x) =
-    (coindBaseFunctionAt (ρ := ρ) (g * x⁻¹) v).1 y
-  unfold coindBaseFunctionAt
-  change (if hx : y * x * g⁻¹ ∈ H then ρ ⟨y * x * g⁻¹, hx⟩ v else 0) =
-    (if hx : y * (g * x⁻¹)⁻¹ ∈ H then ρ ⟨y * (g * x⁻¹)⁻¹, hx⟩ v else 0)
-  by_cases h1 : y * x * g⁻¹ ∈ H
-  · by_cases h2 : y * (g * x⁻¹)⁻¹ ∈ H
-    · simp [mul_assoc, mul_inv_rev]
-    · exfalso
-      exact h2 (by simpa [mul_assoc, mul_inv_rev] using h1)
-  · by_cases h2 : y * (g * x⁻¹)⁻¹ ∈ H
-    · exfalso
-      exact h1 (by simpa [mul_assoc, mul_inv_rev] using h2)
-    · simp [mul_assoc, mul_inv_rev]
-
-private theorem CFSG.theorem_3_10_coind_sumBase_mem_fixedSubspace
-    {F : Type*} [Field F] {G : Type*} [Group G] [Finite G] {H R : Subgroup G}
-    [H.Normal] [Fintype R] {V : Type*} [AddCommGroup V] [Module F V]
-    (ρ : Representation F H V) (v : V) :
-    (∑ r : R, coindBaseFunctionAt (ρ := ρ) (r : G) v) ∈
-      (coindRep (ρ := ρ)).fixedSubspace R := by
-  classical
-  change ∀ r : R,
-      coindRep (ρ := ρ) r (∑ s : R, coindBaseFunctionAt (ρ := ρ) (s : G) v) =
-        ∑ s : R, coindBaseFunctionAt (ρ := ρ) (s : G) v
-  intro r
-  rw [map_sum]
-  calc
-    ∑ s : R, coindRep (ρ := ρ) r (coindBaseFunctionAt (ρ := ρ) (s : G) v) =
-        ∑ s : R, coindBaseFunctionAt (ρ := ρ) ((s : G) * (r : G)⁻¹) v := by
-          apply Fintype.sum_congr
-          intro s
-          simpa using
-            theorem_3_10_coind_apply_baseFunctionAt (ρ := ρ) (g := (s : G)) (x := (r : G)) v
-    _ = ∑ s : R, coindBaseFunctionAt (ρ := ρ) (s : G) v := by
-          let e : R → R := fun s => s * r⁻¹
-          have he : Function.Bijective e := Group.mulRight_bijective r⁻¹
-          simpa [e] using
-            (Fintype.sum_bijective e he
-              (fun s : R => coindBaseFunctionAt (ρ := ρ) ((s : G) * (r : G)⁻¹) v)
-              (fun s : R => coindBaseFunctionAt (ρ := ρ) (s : G) v)
-              (fun s => rfl))
-
 private theorem CFSG.theorem_3_10_coindEval_surjective_fixedSubspace
     {F : Type*} [Field F] {G : Type*} [Group G] [Finite G] {H R : Subgroup G}
     [H.Normal] {V : Type*} [AddCommGroup V] [Module F V]
@@ -6120,7 +5416,7 @@ private theorem CFSG.theorem_3_10_coindEval_surjective_fixedSubspace
   let : Fintype R := Fintype.ofFinite R
   intro v
   refine ⟨⟨∑ r : R, coindBaseFunctionAt (ρ := ρ) (r : G) v, ?_⟩, ?_⟩
-  · exact theorem_3_10_coind_sumBase_mem_fixedSubspace (ρ := ρ) v
+  · exact CFSG.theorem_3_5_coind_sumBase_mem_fixedSubspace (ρ := ρ) v
   · change (coindEval (ρ := ρ) (1 : G)).toLinearMap
       (∑ r : R, coindBaseFunctionAt (ρ := ρ) (r : G) v) = v
     rw [map_sum]
@@ -6153,202 +5449,6 @@ private noncomputable def CFSG.theorem_3_10_conj_diff_equiv
     ρ ≃ₗ Theory.Representation.conjugateRep ρ (x * g⁻¹) := by
   exact conj_diff_equiv (ρ := ρ) e
 
-private theorem CFSG.theorem_3_10_coindRep_irreducible_of_noNontrivialConj
-    {F : Type*} [Field F]
-    {G : Type*} [Group G] [Finite G] {H : Subgroup G} [H.Normal]
-    {V : Type*} [AddCommGroup V] [Module F V]
-    (ρ : Representation F H V) [FiniteDimensional F V] [Representation.IsIrreducible ρ]
-    (hnconj :
-      ∀ x : G, (x : G ⧸ H) ≠ 1 →
-        ¬ Nonempty (ρ ≃ₗ Theory.Representation.conjugateRep ρ x)) :
-    IsSimpleOrder (Subrepresentation (coindRep (ρ := ρ))) := by
-  classical
-  let : Fintype (G ⧸ H) := Fintype.ofFinite (G ⧸ H)
-  let : Nontrivial V := Subrepresentation.irreducible_module_nontrivial ρ
-  let v0 : V := Classical.choose (exists_ne (0 : V))
-  have hv0_ne : v0 ≠ 0 := Classical.choose_spec (exists_ne (0 : V))
-  let f0 := coindBaseFunctionAt (ρ := ρ) (1 : G) v0
-  have hf0_ne : f0 ≠ 0 := by
-    intro hf0
-    apply hv0_ne
-    have h0 := congrArg (coindEval (ρ := ρ) (1 : G)) hf0
-    simpa [f0] using h0
-  let : Nontrivial (Representation.coindV H.subtype ρ) := ⟨f0, 0, hf0_ne⟩
-  refine { toNontrivial := inferInstance, eq_bot_or_eq_top := ?_ }
-  intro S
-  by_cases hS : S = ⊥
-  · exact Or.inl hS
-  · right
-    have hSsub_ne : S.toSubmodule ≠ ⊥ := by
-      intro hbot
-      apply hS
-      exact Subrepresentation.toSubmodule_injective hbot
-    let SH : Subrepresentation ((coindRep (ρ := ρ)).comp H.subtype) := {
-      toSubmodule := S.toSubmodule
-      apply_mem_toSubmodule := by
-        intro h f hf
-        exact S.apply_mem_toSubmodule h.1 hf
-    }
-    obtain ⟨fS, hfS, hfS_ne⟩ := SH.toSubmodule.ne_bot_iff.mp hSsub_ne
-    let : Nontrivial SH.toSubmodule := ⟨⟨fS, hfS⟩, 0, by simpa using hfS_ne⟩
-    let iS : SH.toRepresentation →ₗ ((coindRep (ρ := ρ)).comp H.subtype) := subrepInclusion SH
-    obtain ⟨N, hNirr⟩ :=
-      @Subrepresentation.irreducible_subrepresentation_of_finite_dimensional
-        F ↥H ↥SH.toSubmodule inferInstance inferInstance inferInstance inferInstance inferInstance
-        SH.toRepresentation inferInstance
-    let : Representation.IsIrreducible N.toRepresentation := hNirr
-    let iNS : N.toRepresentation →ₗ SH.toRepresentation := subrepInclusion N
-    let iN : N.toRepresentation →ₗ ((coindRep (ρ := ρ)).comp H.subtype) := iS.comp iNS
-    have hiN_injective : Function.Injective iN := by
-      intro a b hab
-      simpa [iN, iS, iNS, subrepInclusion] using hab
-    let : Nontrivial N.toSubmodule := Subrepresentation.irreducible_module_nontrivial N.toRepresentation
-    let n0 : N.toSubmodule := Classical.choose (exists_ne (0 : N.toSubmodule))
-    have hn0_ne : n0 ≠ 0 := Classical.choose_spec (exists_ne (0 : N.toSubmodule))
-    have hiNn0_ne : iN n0 ≠ 0 := by
-      intro h0
-      apply hn0_ne
-      exact hiN_injective (by simpa using h0)
-    obtain ⟨g, hg_ne⟩ : ∃ g : G, (iN n0).1 g ≠ 0 := by
-      by_contra hnone
-      apply hiNn0_ne
-      ext x
-      by_cases hx : (iN n0).1 x = 0
-      · exact hx
-      · exact False.elim (hnone ⟨x, hx⟩)
-    let q : G ⧸ H := g
-    let P (q' : G ⧸ H) :
-        N.toRepresentation →ₗ (coindCosetSubrep (ρ := ρ) q').toRepresentation :=
-      (coindProjToCoset (ρ := ρ) q').comp iN
-    have hPq_ne : P q ≠ 0 := by
-      intro hP0
-      apply hg_ne
-      have h0 := congrArg
-        (fun f => (((f n0).1 : Representation.coindV H.subtype ρ).1 g)) hP0
-      simpa [P, q, coindProjToCoset, coindProj_apply] using h0
-    have hP_unique (q' : G ⧸ H) (hq' : q' ≠ q) : P q' = 0 := by
-      by_contra hPq'_ne
-      let x : G := Classical.choose (QuotientGroup.mk_surjective q')
-      have hx : (x : G ⧸ H) = q' := Classical.choose_spec (QuotientGroup.mk_surjective q')
-      have :
-          IsSimpleOrder
-            (Subrepresentation ((coindCosetSubrep (ρ := ρ) ((g : G ⧸ H))).toRepresentation)) :=
-        coindCosetSubrep_irreducible (ρ := ρ) (g : G ⧸ H)
-      have : IsSimpleOrder (Subrepresentation ((coindCosetSubrep (ρ := ρ) q).toRepresentation)) := by
-        simpa [q] using
-          (coindCosetSubrep_irreducible (ρ := ρ) (g : G ⧸ H) :
-            IsSimpleOrder (Subrepresentation ((coindCosetSubrep (ρ := ρ) ((g : G ⧸ H))).toRepresentation)))
-      have : IsSimpleOrder (Subrepresentation ((coindCosetSubrep (ρ := ρ) q').toRepresentation)) :=
-        coindCosetSubrep_irreducible (ρ := ρ) q'
-      let eNq :
-          N.toRepresentation ≃ₗ
-            (coindCosetSubrep (ρ := ρ) q).toRepresentation := by
-          let fq : N.toRepresentation →ₗ (coindCosetSubrep (ρ := ρ) q).toRepresentation := P q
-          have hfq_ne : fq ≠ 0 := by simpa [fq] using hPq_ne
-          exact
-            (show N.toRepresentation ≃ₗ (coindCosetSubrep (ρ := ρ) q).toRepresentation from
-              repEquivOfNeZeroOfSimple
-                (V₁ := N.toSubmodule)
-                (V₂ := (coindCosetSubrep (ρ := ρ) q).toSubmodule)
-                (ρ₁ := N.toRepresentation)
-                (ρ₂ := (coindCosetSubrep (ρ := ρ) q).toRepresentation)
-                (hρ₂ := coindCosetSubrep_irreducible (ρ := ρ) q)
-                (f := fq)
-                hfq_ne)
-      let eNq' :
-          N.toRepresentation ≃ₗ
-            (coindCosetSubrep (ρ := ρ) q').toRepresentation := by
-          let fq' : N.toRepresentation →ₗ (coindCosetSubrep (ρ := ρ) q').toRepresentation := P q'
-          have hfq'_ne : fq' ≠ 0 := by simpa [fq'] using hPq'_ne
-          exact
-            (show N.toRepresentation ≃ₗ (coindCosetSubrep (ρ := ρ) q').toRepresentation from
-              repEquivOfNeZeroOfSimple
-                (V₁ := N.toSubmodule)
-                (V₂ := (coindCosetSubrep (ρ := ρ) q').toSubmodule)
-                (ρ₁ := N.toRepresentation)
-                (ρ₂ := (coindCosetSubrep (ρ := ρ) q').toRepresentation)
-                (hρ₂ := coindCosetSubrep_irreducible (ρ := ρ) q')
-                (f := fq')
-                hfq'_ne)
-      let eCg :
-          (coindCosetSubrep (ρ := ρ) q).toRepresentation ≃ₗ
-            Theory.Representation.conjugateRep ρ g := by
-        simpa [q] using (coindCosetEquiv (ρ := ρ) g)
-      let eCx :
-          (coindCosetSubrep (ρ := ρ) q').toRepresentation ≃ₗ
-            Theory.Representation.conjugateRep ρ x := by
-        rw [← hx]
-        exact coindCosetEquiv (ρ := ρ) x
-      let eNg : N.toRepresentation ≃ₗ Theory.Representation.conjugateRep ρ g := eNq.trans eCg
-      let eNx : N.toRepresentation ≃ₗ Theory.Representation.conjugateRep ρ x := eNq'.trans eCx
-      have hneqone : ((x * g⁻¹ : G) : G ⧸ H) ≠ 1 := by
-        intro h1
-        apply hq'
-        calc
-          q' = (x : G ⧸ H) := hx.symm
-          _ = (g : G ⧸ H) := by
-                have hxg' : (x : G ⧸ H) * (g : G ⧸ H)⁻¹ = 1 := by
-                  simpa [div_eq_mul_inv] using h1
-                calc
-                  (x : G ⧸ H) = ((x : G ⧸ H) * (g : G ⧸ H)⁻¹) * (g : G ⧸ H) := by
-                    simp [mul_assoc]
-                  _ = (g : G ⧸ H) := by simp [hxg']
-          _ = q := by rfl
-      exact False.elim <|
-        hnconj (x * g⁻¹) hneqone
-          ⟨theorem_3_10_conj_diff_equiv (ρ := ρ) (e := eNg.symm.trans eNx)⟩
-    have hmem_q (n : N.toSubmodule) : iN n ∈ (coindCosetSubrep (ρ := ρ) q).toSubmodule := by
-      have hzero_proj (q' : G ⧸ H) (hq' : q' ≠ q) : coindProj (ρ := ρ) q' (iN n) = 0 := by
-        have h0 := congrArg (fun f => ((f n).1 : Representation.coindV H.subtype ρ))
-          (hP_unique q' hq')
-        simpa [P, coindProjToCoset] using h0
-      have h_eq : iN n = coindProj (ρ := ρ) q (iN n) := by
-        ext x
-        by_cases hx : (x : G ⧸ H) = q
-        · simp [coindProj_apply, hx]
-        · have hxproj : coindProj (ρ := ρ) (x : G ⧸ H) (iN n) = 0 := hzero_proj (x : G ⧸ H) hx
-          have hxzero : (iN n).1 x = 0 := by
-            have h0 := congrArg (fun f : Representation.coindV H.subtype ρ => f.1 x) hxproj
-            simpa [coindProj_apply] using h0
-          simp [coindProj_apply, hx, hxzero]
-      rw [h_eq]
-      exact coindProj_mem_coset (ρ := ρ) q (iN n)
-    have hw0_q : iN n0 ∈ (coindCosetSubrep (ρ := ρ) q).toSubmodule := hmem_q n0
-    have hw0_SH : iN n0 ∈ SH.toSubmodule := by
-      change (((iS (iNS n0)) : Representation.coindV H.subtype ρ)) ∈ SH.toSubmodule
-      exact (iNS n0).2
-    have : IsSimpleOrder (Subrepresentation ((coindCosetSubrep (ρ := ρ) q).toRepresentation)) :=
-      coindCosetSubrep_irreducible (ρ := ρ) q
-    have hCq_le : (coindCosetSubrep (ρ := ρ) q).toSubmodule ≤ SH.toSubmodule := by
-      exact subrep_le_of_nonzero_mem
-        (ρ' := ((coindRep (ρ := ρ)).comp H.subtype))
-        (S := coindCosetSubrep (ρ := ρ) q) (T := SH) hw0_q hw0_SH hiNn0_ne
-    have hCr_le (r : G ⧸ H) : (coindCosetSubrep (ρ := ρ) r).toSubmodule ≤ SH.toSubmodule := by
-      let y : G := Classical.choose (QuotientGroup.mk_surjective (r⁻¹ * q))
-      have hy : (y : G ⧸ H) = r⁻¹ * q := Classical.choose_spec (QuotientGroup.mk_surjective (r⁻¹ * q))
-      have hy_mem : coindRep (ρ := ρ) y (iN n0) ∈ (coindCosetSubrep (ρ := ρ) r).toSubmodule := by
-        have hy_mem' := coind_apply_mem_coset_shift (ρ := ρ) y (iN n0) hw0_q
-        simpa [hy, div_eq_mul_inv, mul_assoc] using hy_mem'
-      have hy_SH : coindRep (ρ := ρ) y (iN n0) ∈ SH.toSubmodule := by
-        exact S.apply_mem_toSubmodule y hw0_SH
-      have hy_ne : coindRep (ρ := ρ) y (iN n0) ≠ 0 := by
-        intro h0
-        apply hiNn0_ne
-        exact (Representation.apply_bijective (coindRep (ρ := ρ)) y).1 h0
-      have : IsSimpleOrder (Subrepresentation ((coindCosetSubrep (ρ := ρ) r).toRepresentation)) :=
-        coindCosetSubrep_irreducible (ρ := ρ) r
-      exact subrep_le_of_nonzero_mem
-        (ρ' := ((coindRep (ρ := ρ)).comp H.subtype))
-        (S := coindCosetSubrep (ρ := ρ) r) (T := SH) hy_mem hy_SH hy_ne
-    have hsup_le : (⨆ r : G ⧸ H, (coindCosetSubrep (ρ := ρ) r).toSubmodule) ≤ S.toSubmodule := by
-      refine iSup_le ?_
-      intro r
-      exact hCr_le r
-    have htop_le : (⊤ : Submodule F (Representation.coindV H.subtype ρ)) ≤ S.toSubmodule := by
-      simpa [iSup_coindCosetSubrep_eq_top (ρ := ρ)] using hsup_le
-    apply Subrepresentation.toSubmodule_injective
-    exact le_antisymm le_top htop_le
-
 set_option backward.isDefEq.respectTransparency false in
 private noncomputable def CFSG.theorem_3_10_coindEquivOfNoNontrivialConj
     {G : Type*} [Group G] [Finite G] {H : Subgroup G} [H.Normal]
@@ -6378,7 +5478,7 @@ private noncomputable def CFSG.theorem_3_10_coindEquivOfNoNontrivialConj
     exact hm0_ne (h_eval.symm.trans h_zero)
   have hsimple_coind :
       IsSimpleOrder (Subrepresentation (coindRep (ρ := M.toRepresentation))) :=
-    theorem_3_10_coindRep_irreducible_of_noNontrivialConj (ρ := M.toRepresentation) hnconj
+    CFSG.coindRep_irreducible_of_noNontrivialConj (ρ := M.toRepresentation) hnconj
   let : Representation.IsIrreducible (coindRep (ρ := M.toRepresentation)) := hsimple_coind
   have hfinj : Function.Injective f := by
     rcases (Representation.IsIrreducible.injective_or_eq_zero
@@ -6865,7 +5965,7 @@ private theorem CFSG.theorem_3_10_case2_card_formula_rep_theory
   have hK_not_le_κ'_ker : ¬ K ≤ κ'.ker := by
     intro hKker'
     have hKkerκ : K ≤ κ.ker :=
-      @theorem_3_10_le_ker_of_extendScalars
+      @CFSG.theorem_3_5_le_ker_of_extendScalars
         G inferInstance E (endField_field ρ) Falg instFieldFalg instAlgebraEFalg
         ρ.asModule ρ.instAddCommGroupAsModule instModuleE κ K
         (by simpa [κ'] using hKker')
@@ -6950,7 +6050,7 @@ private theorem CFSG.theorem_3_10_case2_card_formula_rep_theory
   have hκfix_base :
       κ'.fixedSubspace R = κfix.baseChange Falg := by
     simpa [κ', κfix] using
-      (@theorem_3_10_fixedSubspace_extendScalars_eq_baseChange
+      (@CFSG.theorem_3_5_fixedSubspace_extendScalars_eq_baseChange
         G inferInstance inferInstance E (endField_field ρ) Falg instFieldFalg
         instAlgebraEFalg ρ.asModule ρ.instAddCommGroupAsModule instModuleE κ R
         hcardR_E_ne hcardR_Falg_ne)
@@ -7084,7 +6184,7 @@ public theorem CFSG.theorem_3_10
           Subgroup.conjMulDistribMulActionOfLeNormalizer (G := G') R' K'
             (Subgroup.le_normalizer_of_normal (H := K'))
         ActsRegularly (↥R') (↥K') :=
-      theorem_3_10_regular_conj_action (K := K') (R := R') hfrob'
+      IsFrobeniusGroupWithKernelComplement.regular_conj_action (K := K') (R := R') hfrob'
     have hind :
         ∀ (G'' : Type u310G) [Group G''] [Finite G''] (K'' R'' : Subgroup G'')
           (M'' : Type u310M) [Group M''] [Finite M''] [MulDistribMulAction G'' M'']
@@ -7159,7 +6259,7 @@ public theorem CFSG.theorem_3_10
           (by infer_instance) hnilM' hcopS hfixKsub hfixRsub
       refine ⟨?_, ?_, ?_⟩
       · exact (Subgroup.subgroupOfEquivOfLe (H := R₀) (K := S) le_sup_right).isCyclic.1 hmainS.1
-      · simpa [natCard_subgroupOf_eq R₀ S le_sup_right] using hmainS.2.1
+      · simpa [CFSG.rankThree_card_subgroupOf_eq R₀ S le_sup_right] using hmainS.2.1
       · calc
           Nat.card M' =
               Nat.card (fixedPointSubgroup (↥(R₀.subgroupOf S)) M') ^ Nat.card (R₀.subgroupOf S) :=
@@ -7167,7 +6267,7 @@ public theorem CFSG.theorem_3_10
           _ = Nat.card (fixedPointSubgroup (↥R') M') ^ Nat.card (R₀.subgroupOf S) := by
                 rw [hfixRsub_eq]
           _ = Nat.card (fixedPointSubgroup (↥R') M') ^ Nat.card R₀ := by
-                rw [natCard_subgroupOf_eq R₀ S le_sup_right]
+                rw [CFSG.rankThree_card_subgroupOf_eq R₀ S le_sup_right]
     have hsame_prime :
         ∀ {p q : ℕ}, p.Prime → q.Prime → p ∣ Nat.card R' → q ∣ Nat.card R' → p = q := by
       intro p q hp hq hpdvd hqdvd
@@ -7270,7 +6370,7 @@ public theorem CFSG.theorem_3_10
           simpa [hx_eq] using hx_fix_bot
         have hcard_sub : Nat.card ((elementCentralizerIn K' (x : G')).subgroupOf K') = 1 := by
           simp [hx_sub_bot]
-        rw [← natCard_subgroupOf_eq (elementCentralizerIn K' (x : G')) K' inf_le_left]
+        rw [← CFSG.rankThree_card_subgroupOf_eq (elementCentralizerIn K' (x : G')) K' inf_le_left]
         exact hcard_sub
       have hcent_bot : subgroupCentralizerIn K' R' = ⊥ := by
         apply le_antisymm
@@ -7367,7 +6467,7 @@ public theorem CFSG.theorem_3_10
       let : Fact (IsPGroup p ↥R') := ⟨hR_pgroup⟩
       have hfix_top :
           (⨆ (a : R') (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) (↥K')) = ⊤ := by
-        simpa using proposition_1_16_a (G := ↥K') (A := R') p hp_cop_K hcyc
+        simpa using CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := ↥K') (A := R') p hp_cop_K hcyc
       have hfix_bot :
           (⨆ (a : R') (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) (↥K')) = ⊥ := by
         apply le_antisymm
@@ -7427,8 +6527,8 @@ public theorem CFSG.theorem_3_10
                 Nat.card S = Nat.card K₀ * Nat.card R' := by
                   have hcardS_mul : Nat.card (K₀.subgroupOf S) * Nat.card (R'.subgroupOf S) = Nat.card S :=
                     hcompS.card_mul_card
-                  simpa [natCard_subgroupOf_eq K₀ S le_sup_left,
-                    natCard_subgroupOf_eq R' S le_sup_right] using hcardS_mul.symm
+                  simpa [CFSG.rankThree_card_subgroupOf_eq K₀ S le_sup_left,
+                    CFSG.rankThree_card_subgroupOf_eq R' S le_sup_right] using hcardS_mul.symm
                 _ < Nat.card K' * Nat.card R' :=
                   Nat.mul_lt_mul_of_pos_right hcardK₀_lt_cardK' hR'_pos
                 _ = Nat.card G' := hcard_mul_G'
@@ -7488,7 +6588,7 @@ public theorem CFSG.theorem_3_10
               have hcard_one : Nat.card K₀ = 1 := by
                 calc
                   Nat.card K₀ = Nat.card (K₀.subgroupOf S) :=
-                    (natCard_subgroupOf_eq K₀ S le_sup_left).symm
+                    (CFSG.rankThree_card_subgroupOf_eq K₀ S le_sup_left).symm
                   _ = 1 := by simp [hbot]
               refine (Subgroup.eq_bot_iff_card (H := K₀)).mpr ?_
               simpa [Nat.card_eq_fintype_card] using hcard_one
@@ -7498,7 +6598,7 @@ public theorem CFSG.theorem_3_10
               have hcard_one : Nat.card R' = 1 := by
                 calc
                   Nat.card R' = Nat.card (R'.subgroupOf S) :=
-                    (natCard_subgroupOf_eq R' S le_sup_right).symm
+                    (CFSG.rankThree_card_subgroupOf_eq R' S le_sup_right).symm
                   _ = 1 := by simp [hbot]
               refine (Subgroup.eq_bot_iff_card (H := R')).mpr ?_
               simpa [Nat.card_eq_fintype_card] using hcard_one
@@ -7516,7 +6616,7 @@ public theorem CFSG.theorem_3_10
                 hcard_eq
               _ = Nat.card (fixedPointSubgroup (↥R') M') ^ Nat.card (R'.subgroupOf S) := by rw [hfixRsub_eq]
               _ = Nat.card (fixedPointSubgroup (↥R') M') ^ Nat.card R' := by
-                rw [natCard_subgroupOf_eq R' S le_sup_right]
+                rw [CFSG.rankThree_card_subgroupOf_eq R' S le_sup_right]
         · have hfixK₀_top : fixedPointSubgroup (↥K₀) M' = ⊤ := by
             exact hminv (fixedPointSubgroup (↥K₀) M') hfixK₀_normal hfixK₀_inv hfixK₀_bot
           have hK₀_ne_K' : K₀ ≠ K' := by
@@ -7548,7 +6648,7 @@ public theorem CFSG.theorem_3_10
             exact lemma_3_2_b (K := K') (R := R') (N := K₀) hfrob' (by infer_instance)
               (by exact fun hle => hK₀_lt_K'.not_ge hle)
           have hltQG : Nat.card (G' ⧸ K₀) + Nat.card M' < Nat.card G' + Nat.card M' := by
-            exact Nat.add_lt_add_right (natCard_quotient_lt_natCard_of_ne_bot K₀ hK₀_ne_bot) _
+            exact Nat.add_lt_add_right (CFSG.normal_quotient_card_strict K₀ hK₀_ne_bot) _
           have hcopQG : Nat.Coprime (Nat.card (G' ⧸ K₀)) (Nat.card M') := by
             exact Nat.Coprime.of_dvd_left (Subgroup.card_quotient_dvd_card (s := K₀)) hcop'
           have hfixKQ : fixedPointSubgroup (↥(K'.map qG)) M' = ⊥ := by
@@ -7779,7 +6879,7 @@ public theorem CFSG.theorem_3_10
         (QuotientGroup.nontrivial_iff (G := M') (N := N)).2 hN_ne_top
       let : Nontrivial (M' ⧸ N) := hQ_nontrivial
       have hltQ : Nat.card G' + Nat.card (M' ⧸ N) < Nat.card G' + Nat.card M' := by
-        exact Nat.add_lt_add_left (natCard_quotient_lt_natCard_of_ne_bot N hN_ne_bot) _
+        exact Nat.add_lt_add_left (CFSG.normal_quotient_card_strict N hN_ne_bot) _
       have hcopQ : Nat.Coprime (Nat.card G') (Nat.card (M' ⧸ N)) := by
         exact Nat.Coprime.of_dvd_right (Subgroup.card_quotient_dvd_card (s := N)) hcop'
       have hfixKQ : fixedPointSubgroup (↥K') (M' ⧸ N) = ⊥ :=
@@ -7946,7 +7046,7 @@ public theorem CFSG.theorem_3_10
           exact hq
         have hquot_pi :
             IsPiGroup π (A ⧸ fixingSubgroupOf (↥A) M' (Set.univ : Set M')) :=
-          lemma_1_9 (G := M') (A := A) π hsolvM' hpi (by
+          CFSG.isPiGroup_quotient_fixingSubgroup_of_stabilizesNormalSeries (G := M') (A := A) π hsolvM' hpi (by
             exact ⟨(Fin 3 : Type), Gi, next, hseries⟩) hker_normal
         have hquot_card_one :
             Nat.card (A ⧸ fixingSubgroupOf (↥A) M' (Set.univ : Set M')) = 1 := by
@@ -8016,3 +7116,51 @@ public theorem CFSG.theorem_3_10_c
   exact (theorem_3_10 (K := K) (R := R) (M := M) hfrob hsolvG hnilM hcop hfixK hfixR).2.2.2
 
 end Theorem310
+
+namespace CFSG.Quasithin.H13
+open scoped commutatorElement Pointwise
+variable {A : Type} [Group A]
+
+public theorem le_of_odd_of_le_sup [Finite A] {D S N : Subgroup A} (hDo : Odd (Nat.card D))
+    (hS : IsPGroup 2 ↥S) (hperm : (D : Set A) * (S : Set A) = (S : Set A) * (D : Set A))
+    (hNY : N ≤ D ⊔ S)
+    (hDN : D ≤ Subgroup.normalizer (N : Set A)) (hNo : Odd (Nat.card N)) : N ≤ D := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hS
+  have hcop : Nat.Coprime (Nat.card D) (Nat.card S) := by
+    rw [hk]
+    exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hDo)
+  have hle : Nat.card ↥(D ⊔ S) ≤ Nat.card D * Nat.card S := by
+    have hc := congrArg (fun s : Set A => Nat.card s)
+      (coe_sup_eq_mul D S hperm)
+    calc Nat.card ↥(D ⊔ S) = Nat.card ((D : Set A) * (S : Set A) : Set A) := hc
+      _ ≤ Nat.card (D : Set A) * Nat.card (S : Set A) := Set.natCard_mul_le
+      _ = Nat.card D * Nat.card S := rfl
+  have hdvd : Nat.card D * Nat.card S ∣ Nat.card ↥(D ⊔ S) :=
+    Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop (Subgroup.card_dvd_of_le le_sup_left)
+      (Subgroup.card_dvd_of_le le_sup_right)
+  have hY : Nat.card ↥(D ⊔ S) = Nat.card D * Nat.card S :=
+    le_antisymm hle (Nat.le_of_dvd Nat.card_pos hdvd)
+  have hM : Odd (Nat.card ↥(D ⊔ N)) := by
+    have := Subgroup.normal_subgroupOf_of_le_normalizer hDN
+    have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hDN
+    have e := (QuotientGroup.quotientInfEquivProdNormalizerQuotient D N hDN).toEquiv
+    have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (D ⊔ N))
+    have h2 : Nat.card (N.subgroupOf (D ⊔ N)) = Nat.card N :=
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
+    have h3 : Nat.card (↥D ⧸ N.subgroupOf D) ∣ Nat.card D := Subgroup.card_quotient_dvd_card _
+    rw [h1, h2, ← Nat.card_congr e]
+    exact (hDo.of_dvd_nat h3).mul hNo
+  have hMD : Nat.card ↥(D ⊔ N) ∣ Nat.card D := by
+    have h1 : Nat.card ↥(D ⊔ N) ∣ Nat.card D * Nat.card S := by
+      rw [← hY]
+      exact Subgroup.card_dvd_of_le (sup_le le_sup_left hNY)
+    have hc2 : Nat.Coprime (Nat.card ↥(D ⊔ N)) (Nat.card S) := by
+      rw [hk]
+      exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hM)
+    exact hc2.dvd_of_dvd_mul_right h1
+  have heq : D = D ⊔ N :=
+    Subgroup.eq_of_le_of_card_ge le_sup_left (Nat.le_of_dvd Nat.card_pos hMD)
+  exact le_sup_right.trans heq.ge
+
+end CFSG.Quasithin.H13

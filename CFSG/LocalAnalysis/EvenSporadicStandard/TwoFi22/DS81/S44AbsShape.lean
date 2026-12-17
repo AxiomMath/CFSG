@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44AbsOrbit
 public import Mathlib.Algebra.BigOperators.Fin
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.RootAutomorphismLayerKern
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiLayerKernelBasic
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelInterface
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructureTransport
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -65,7 +66,7 @@ theorem suzuki_rank_one_Sylow_layer_kernel
     (suzukiU_isPGroup_index hK).1.toSylow (suzukiU_isPGroup_index hK).2 with hP
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq (suzukiGroup a K) P Q
   have hQ : ((g • P : Sylow 2 (suzukiGroup a K)) : Subgroup (suzukiGroup a K)) =
-      (suzukiU a K).map (MulAut.conj g).toMonoidHom := coe_smul_sylow' g P
+      (suzukiU a K).map (MulAut.conj g).toMonoidHom := Glauberman.sylow_smul_subgroup_eq_map_conj g P
   have hVZ : V = (suzukiZ0 a K).map (MulAut.conj g).toMonoidHom := by
     rw [hV, map_omega₁_subtype, ← map_omega₁_suzukiU hK, map_omega₁_subtype,
       MonoidHom.map_closure]

@@ -18,13 +18,13 @@ theorem catalog_of_c23List {G : Type} [Group G] (h : GLS.C23List G) : Catalog G 
   · exact Or.inr (Or.inl ⟨9, by norm_num, h⟩)
   · exact Or.inr (Or.inl ⟨10, by norm_num, h⟩)
   · exact Or.inr (Or.inl ⟨11, by norm_num, h⟩)
-  · exact catalog_of_isSporadic h
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
   · exact catalog_of_lieModel h
-  · exact catalog_of_isSporadic h
-  · exact catalog_of_isSporadic h
-  · exact catalog_of_isSporadic h
-  · exact catalog_of_isSporadic h
-  · exact catalog_of_isSporadic h
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
 
 @[expose] def S_specialOdd : Prop :=
   ∀ (G : Type) [Group G] [Finite G], IsSimpleGroup G → (∃ a b : G, a * b ≠ b * a) →

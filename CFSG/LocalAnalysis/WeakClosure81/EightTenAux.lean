@@ -16,20 +16,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F12 (HasCompFactor)
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem subsingleton_of_isPerfect_of_isSolvable {X : Type*} [Group X]
-    (hperf : Group.IsPerfect X) (hsol : Group.IsSolvable X) : Subsingleton X := by
-  obtain ⟨n, hn⟩ := hsol.solvable
-  have : Group.IsPerfect X := hperf
-  have htop : Subgroup.derivedSeries X n = ⊤ := Group.IsPerfect.derivedSeries_eq_top X n
-  rw [htop] at hn
-  refine ⟨fun a b => ?_⟩
-  have ha : a ∈ (⊤ : Subgroup X) := Subgroup.mem_top a
-  rw [hn] at ha
-  have hb : b ∈ (⊤ : Subgroup X) := Subgroup.mem_top b
-  rw [hn] at hb
-  rw [Subgroup.mem_bot] at ha hb
-  rw [ha, hb]
-
 private theorem isPerfect_le_of_normal_isSolvable_quotient {X : Type*} [Group X] {H K : Subgroup X}
     (hK : K.Normal) (hperf : Group.IsPerfect H) (hsol : Group.IsSolvable (X ⧸ K)) : H ≤ K := by
   have : Group.IsSolvable (X ⧸ K) := hsol
@@ -38,7 +24,7 @@ private theorem isPerfect_le_of_normal_isSolvable_quotient {X : Type*} [Group X]
     Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.subtype (H.map (QuotientGroup.mk' K))) (Subgroup.subtype_injective _)
   have : Subsingleton (H.map (QuotientGroup.mk' K)) :=
-    subsingleton_of_isPerfect_of_isSolvable hperf' hsol'
+    ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hperf' hsol'
   have hbot : H.map (QuotientGroup.mk' K) = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro x hx
@@ -46,17 +32,6 @@ private theorem isPerfect_le_of_normal_isSolvable_quotient {X : Type*} [Group X]
     simpa using congrArg Subtype.val h1
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
   exact hbot
-
-private theorem not_isSolvable_of_isQuasisimple {X : Type*} [Group X]
-    (h : CFSG.IsQuasisimple X) : ¬ Group.IsSolvable X := by
-  intro hs
-  obtain ⟨hperf, hsimple, -⟩ := h
-  have : Group.IsPerfect X := hperf
-  have : Nontrivial (X ⧸ Subgroup.center X) := hsimple.toNontrivial
-  have hsub : Subsingleton X := subsingleton_of_isPerfect_of_isSolvable inferInstance hs
-  have : Subsingleton X := hsub
-  exact not_subsingleton (X ⧸ Subgroup.center X)
-    (Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center X)))
 
 private theorem isQuasisimple_map_of_ker {A B X : Type*} [Group A] [Group B] [Group X]
     {K : Subgroup A} (π : A →* B) (ψ : ↥K →* X) (hψ : Function.Surjective ψ)
@@ -88,7 +63,7 @@ private theorem exists_isComponent_le_of_normal {X : Type*} [Group X] [Finite X]
   have hcent : Subgroup.centralizer (CFSG.layer X : Set X) = ⊥ := by
     have hle : Subgroup.centralizer (CFSG.layer X : Set X) ≤ CFSG.fittingSubgroup X := by
       rw [← hgen]
-      exact CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup X
+      exact G8.centralizer_generalizedFitting_le_fitting X
     exact le_bot_iff.mp (hle.trans (le_of_eq hfit))
   have : (CFSG.layer X).Characteristic := CFSG.LocalCores.layer_characteristic (G := X)
   have hlayerN : (CFSG.layer X).Normal := inferInstance
@@ -239,7 +214,7 @@ theorem oInf_eq_kerMV {V H T : Subgroup G} (hT : IsSylowIn 2 T H)
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hLH)
         (Subgroup.inclusion_injective hLH)
     have : Group.IsSolvable X := Group.isSolvable_of_surjective hφsurj
-    exact not_isSolvable_of_isQuasisimple hXq inferInstance
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hXq inferInstance
   have hPM : OInf H ≤ normalizer (V : Set G) := by
     obtain ⟨Y, hY, hle⟩ :=
       exists_mem_calNIn_of_lt (H := H) (T := T) (Y := OInf H ⊔ T) le_sup_right hPT_lt

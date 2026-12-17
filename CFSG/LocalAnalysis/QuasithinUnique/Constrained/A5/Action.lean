@@ -112,7 +112,7 @@ section Glue
 variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G}
 
 theorem blockU_le_L (hcs : ConstrainedSetting G T M H S L) : blockU L ≤ L :=
-  (C1.blockU_le_blockQ (C56.isShort hcs)).trans (C1.blockQ_le L)
+  (H13.Ch4.G2Ru.blockU_le_blockQ (C56.isShort hcs)).trans (Setup.Campbell.blockQ_le_self L)
 
 theorem exists_modData (hcs : ConstrainedSetting G T M H S L) (hj : conjJoin S L = L)
     (hQ : blockQ L = blockU L) (hZ : blockZ L = ⊥) (h5 : IsAltType L 5) :

@@ -28,7 +28,7 @@ theorem exists_torus_conj_of_mem_borel
   refine ⟨t, ht, fun z hz => ?_⟩
   have hyz : y * z * y⁻¹ = z := by rw [hcomm y hy z hz]; group
   have htN : t ∈ Subgroup.normalizer (D.rootGroup (Pi.single i 1) : Set K) :=
-    iSup_le_normalizer_rootGroup hct (single_mem_roots i) ht
+    iSup_le_normalizer_rootGroup hct (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) ht
   have hsplit : t * u * y * z * (t * u * y)⁻¹ = t * (u * z * u⁻¹) * t⁻¹ := by
     rw [show t * u * y * z * (t * u * y)⁻¹ = t * (u * (y * z * y⁻¹) * u⁻¹) * t⁻¹ by group, hyz]
   have h1 : u * z * u⁻¹ ∈ D.rootGroup (Pi.single i 1) := by
@@ -57,7 +57,7 @@ theorem exists_torus_conj_of_mem_ggTorus
     ∃ t ∈ ⨆ j, H j, ∀ z ∈ D.rootGroup (Pi.single i 1), h * z * h⁻¹ = t * z * t⁻¹ := by
   refine exists_torus_conj_of_mem_borel hct hext i hcomm (mem_borel_of_mem_ggTorus hct hext hh) ?_
   simp only [ggTorus, Subgroup.mem_iInf] at hh
-  exact hh _ (single_mem_roots i)
+  exact hh _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
 
 theorem mul_comm_of_mem_range {A : Type*} [CommGroup A] (f : A →* K) {y z : K}
     (hy : y ∈ f.range) (hz : z ∈ f.range) : y * z = z * y := by
@@ -173,7 +173,7 @@ theorem mem_centralizer_of_fix_simple
     exact hR i (hct.n_mem i)
   have hall : ∀ γ ∈ D.roots, D.rootGroup γ ≤ S := by
     rintro γ (⟨w, j, rfl⟩ | ⟨w, j, hj, -⟩)
-    · rw [← actsAs_nrep hct w _ (single_mem_roots j)]
+    · rw [← actsAs_nrep hct w _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j)]
       rintro _ ⟨z, hz, rfl⟩
       exact mul_mem (mul_mem (hnrep w) ((mem_fix_iff ψ).mpr (hpos j z hz))) (inv_mem (hnrep w))
     · rw [hdiv] at hj

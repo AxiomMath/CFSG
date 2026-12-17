@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.Front.DataSp
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoTypePreservation
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoGeneration
 public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -55,8 +56,8 @@ theorem descentAut_proj (α : MulAut ↥(StatedSp 2 F)) (g : ↥(StatedSp 2 F)) 
 theorem exists_conjAut_fieldAut [Finite F] (hF : Odd (Nat.card F))
     (β : MulAut (StatedProj (StatedSp 2 F))) :
     ∃ (A : gsp 2 F) (σ : F ≃+* F), β = conjAut 2 F A * fieldAut 2 F σ := by
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hF
-  have hodd : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hF
+  have hodd : ringChar F ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   obtain ⟨-, htop, -⟩ :=
     CFSG.ComponentClassification.CatalogueBSymplecticTwo.odd_symplectic_two_type_preservation
       (K := F) hodd

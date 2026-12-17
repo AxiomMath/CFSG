@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.Lemma5Kernel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -167,7 +168,7 @@ theorem exists_odd_mem_fixingSubgroup_of_secondKernel_ne_bot [Finite H] {e : ℕ
   have hφa₀Odd : Odd (orderOf (φ ⟨a₀, ha₀Stab⟩)) := by
     rw [hφa₀]
     exact hφtOdd
-  obtain ⟨m, hmodd, hmφ⟩ := exists_odd_pow_map_eq φ ⟨a₀, ha₀Stab⟩ hφa₀Odd
+  obtain ⟨m, hmodd, hmφ⟩ := exists_pow_odd_order φ ⟨a₀, ha₀Stab⟩ hφa₀Odd
   let a : H := ((⟨a₀, ha₀Stab⟩ ^ m : ↥(MulAction.stabilizer H x₀)) : H)
   have haStab₀ : a ∈ MulAction.stabilizer H x₀ :=
     ((⟨a₀, ha₀Stab⟩ : ↥(MulAction.stabilizer H x₀)) ^ m).2

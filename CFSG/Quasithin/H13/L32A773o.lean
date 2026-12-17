@@ -27,7 +27,7 @@ theorem IsL24Section.eq_or_eq {K X Y : Subgroup G} (h : IsL24Section K X Y) {D :
   refine le_antisymm hDX fun x hx => ?_
   by_cases hβx : Multiplicative.toAdd (β ⟨x, hx⟩) = 0
   · exact hYD ((hβ1 _).mp (by rw [← ofAdd_toAdd (β ⟨x, hx⟩), hβx]; rfl))
-  obtain ⟨A, hA⟩ := sl24_transitive _ _ hβw hβx
+  obtain ⟨A, hA⟩ := L14333.sl2_exists_mulVec_eq _ _ hβw hβx
   obtain ⟨k, rfl⟩ := hπs A
   have hkw : (k : G) * w * (k : G)⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (hKX k.2) w).mp hwX
   have h1 := hβe k ⟨w, hwX⟩ ⟨_, hkw⟩ rfl
@@ -40,13 +40,6 @@ theorem IsL24Section.eq_or_eq {K X Y : Subgroup G} (h : IsL24Section K X Y) {D :
   have h3' : x * ((k : G) * w * (k : G)⁻¹)⁻¹ ∈ Y := by simpa using h3
   rw [show x = (x * ((k : G) * w * (k : G)⁻¹)⁻¹) * ((k : G) * w * (k : G)⁻¹) by group]
   exact mul_mem (hYD h3') hkwD
-
-omit [Finite G] in
-theorem le_normalizer_sup_of {K A B : Subgroup G} (hA : K ≤ Subgroup.normalizer (A : Set G))
-    (hB : K ≤ Subgroup.normalizer (B : Set G)) :
-    K ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := fun g hg => by
-  rw [← conjSub_eq_self_iff, conjSub, Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) (conjSub_eq_self_iff.mpr (hA hg)) (conjSub_eq_self_iff.mpr (hB hg))
 
 namespace Ctx73
 
@@ -108,7 +101,7 @@ theorem inf_le_of_comm {Y : Subgroup G} (hUY : fsuU T V ≤ Y)
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
   rw [e]
-  exact mul_mem (mul_mem (hcomm _ hb₁ _ s₁.2) (hcomm _ hb₂ _ s₂.2)) (hUY (v_le_fsuU hv))
+  exact mul_mem (mul_mem (hcomm _ hb₁ _ s₁.2) (hcomm _ hb₂ _ s₂.2)) (hUY (L1447.V_le_U hv))
 
 theorem isIndec_kz : IsIndecOnSection (kz T V) (pCoreOf 2 (kz T V)) (fsuU T V) := by
   have hO := C.pCoreOf_hz_eq
@@ -166,10 +159,10 @@ theorem isIndec_kz : IsIndecOnSection (kz T V) (pCoreOf 2 (kz T V)) (fsuU T V) :
     exact le_antisymm (le_inf le_rfl (hXC.trans (hCcS.trans hSY))) inf_le_left
   intro X Y hUX hUY hXO hYO hXK hYK hXY hXYs
   rcases hL24.eq_or_eq (D := X ⊔ Cc) le_sup_right (sup_le hXO inf_le_left)
-    (le_normalizer_sup_of hXK hKCc) with hX | hX
+    (Ch4.CentK.le_normalizer_sup_centKU5 hXK hKCc) with hX | hX
   · exact Or.inl (key X Y hUX hUY hXO hYO hXK hYK hXY hXYs (hX ▸ le_sup_left))
   rcases hL24.eq_or_eq (D := Y ⊔ Cc) le_sup_right (sup_le hYO inf_le_left)
-    (le_normalizer_sup_of hYK hKCc) with hY | hY
+    (Ch4.CentK.le_normalizer_sup_centKU5 hYK hKCc) with hY | hY
   · exact Or.inr (key Y X hUY hUX hYO hXO hYK hXK (by rw [inf_comm]; exact hXY)
       (by rw [sup_comm]; exact hXYs) (hY ▸ le_sup_left))
   exfalso

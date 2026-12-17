@@ -34,7 +34,7 @@ theorem modular_exact_of_nontrivial_eigenvalue
   have hdiff :
       (Matrix.toLin' (Q - 1)) x = (zeta - 1) • x := by
     subst x
-    rw [map_sub, Matrix.toLin'_one]
+    rw [map_sub, Matrix.toLin'_apply' (1 : Matrix n n k), Matrix.mulVecLin_one]
     change (Matrix.toLin' Q) ((Matrix.toLin' E) y) -
       (Matrix.toLin' E) y = _
     rw [heigen]

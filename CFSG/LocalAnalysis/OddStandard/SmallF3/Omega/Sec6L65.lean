@@ -17,12 +17,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem sec65_quasisimple {X : Subgroup G} (hXF : InFStar X) : IsQuasisimple ↥X := by
-  unfold InFStar IsFStarGroup IsFGroup at hXF
-  rcases hXF with ⟨hq, _⟩ | ⟨hq, _⟩
-  · exact hq
-  · exact hq
-
 theorem sec65_shape [Finite G] (hsh : Asc82Shapes) {t : G} {L X : Subgroup G}
     (hS : Sec3SettingLB G t L) (hXC : InC X) (hXF : InFStar X) :
     IsL29 X ∨ IsL281 X ∨ IsL3Eps3 X ∨ IsOmega5 X ∨ IsOmega6Plus X ∨ IsOmega6Minus X := by
@@ -91,7 +85,7 @@ theorem sec65_core [Finite G] (hsh : Asc82Shapes) (hF : Asc82AutFacts) (h64 : As
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨T, hT⟩ : ∃ T : Subgroup G, IsSylow2Of T (centralizer (X : Set G)) :=
     ⟨_, isSylow2Of_map_sylow (Classical.arbitrary (Sylow 2 ↥(centralizer (X : Set G))))⟩
-  have hq : IsQuasisimple ↥X := sec65_quasisimple hXF
+  have hq : IsQuasisimple ↥X := inFStar_isQuasisimple hXF
   have hra := hF.rank_aut G X E hq hEN hE
   have hE2 : IsPGroup 2 ↥E := fun g => ⟨1, Subtype.ext (by simpa using hE.2 (g : G) g.2)⟩
   have hE2' : IsPGroup 2 ↥(E ⊓ centralizer (X : Set G)) := hE2.to_le inf_le_left

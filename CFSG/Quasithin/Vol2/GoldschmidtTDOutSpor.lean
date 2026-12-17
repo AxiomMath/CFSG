@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatSporadic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J4OutFinal
 public import CFSG.Quasithin.Vol2.GoldschmidtTDOutAbs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,7 +20,7 @@ theorem twoNilpotent_outer_of_sporadic_ne_J4
   have hle : Nat.card (Outer S) ≤ 4 := by
     rw [Nat.card_congr (equivalence e).toEquiv]
     exact NQCat.card_outer_sqtkSporadic_le_four hs hJ4
-  have hc := NQCat.isMulCommutative_of_card_le_four hle
+  have hc := commutative_of_card_le_four hle
   exact twoNilpotent_of_comm fun a b => hc.is_comm.comm a b
 
 theorem twoNilpotent_outer_of_J4

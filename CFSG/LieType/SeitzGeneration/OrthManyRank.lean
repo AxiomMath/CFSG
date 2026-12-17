@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.OrthFamily
 public import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
 public import CFSG.LieType.SeitzGeneration.OrthNonsplitTools
 public import CFSG.RankThree.PartOne.CTP.SpGeom
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.LieType.SeitzGeneration
 open Module QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.RankThree.PartOne.CTP
   CFSG.RankThree.PartOne.KCOrthogonal CFSG.RankThree.Classical CFSG.Open OrthNS OrthBlk
 open CFSG.RankThree.Classical2 (orthDerived)
-
-theorem manyRank_one_apply {K V : Type} [Field K] [AddCommGroup V] [Module K V] (v : V) :
-    (1 : V ≃ₗ[K] V) v = v :=
-  rfl
 
 theorem manyRank_natCast_ne_zero {K : Type} [Field K] {p : ℕ} (hp : p.Prime)
     (hpl : p ≠ ringChar K) : (p : K) ≠ 0 := by

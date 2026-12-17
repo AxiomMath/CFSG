@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KF4.LongA2Frame
 public import CFSG.RankThree.PartOne.KLR.TwistPerm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -33,7 +35,7 @@ theorem f4Long_Mat_chain_charTwo [CharP L 2] (i j : Fin 3) (hij : i ≠ j) (t : 
   | 0, 2, _ =>
     obtain ⟨ε, hεε, h⟩ := weylElt_mul_pinnedX_mul_inv L (f4Index 0)
       (isRoot_single Tag.F4 (f4Index 1))
-    have hε : ε = 1 := eq_one_of_mul_self_eq_one_charTwo hεε
+    have hε : ε = 1 := PartTwo.Census.eq_one_of_mul_self_eq_one hεε
     have hr : reflect Tag.F4 (f4Index 0) (Pi.single (f4Index 1) 1) =
         chainRoot f4chainLong 0 2 := by
       decide +kernel
@@ -52,7 +54,7 @@ theorem f4Long_Mat_chain_charTwo [CharP L 2] (i j : Fin 3) (hij : i ≠ j) (t : 
   | 2, 0, _ =>
     obtain ⟨ε, hεε, h⟩ := weylElt_mul_pinnedX_mul_inv L (f4Index 0)
       (isRoot_neg_single Tag.F4 (f4Index 1))
-    have hε : ε = 1 := eq_one_of_mul_self_eq_one_charTwo hεε
+    have hε : ε = 1 := PartTwo.Census.eq_one_of_mul_self_eq_one hεε
     have hr : reflect Tag.F4 (f4Index 0) (-Pi.single (f4Index 1) 1) =
         chainRoot f4chainLong 2 0 := by
       decide +kernel

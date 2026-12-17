@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3Basic
 public import CFSG.ClassicalInvolution.Asc77.WP2Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -110,22 +113,6 @@ theorem aStar_subset_dstarComp [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMod p f 
   | tail _ hbc ih =>
     exact ⟨hbc.1, ih.2.tail (dstarAdj_of_aGraphAdj hp hΩ ih.1 hbc)⟩
 
-theorem le_normalizer_of_commutator_le {M L : Subgroup G} (h : ⁅M, L⁆ ≤ L) :
-    M ≤ Subgroup.normalizer (L : Set G) := by
-  have key : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L := by
-    intro m hm l hl
-    have h1 : ⁅m, l⁆ ∈ L := h (Subgroup.commutator_mem_commutator hm hl)
-    have e : m * l * m⁻¹ = ⁅m, l⁆ * l := by rw [commutatorElement_def]; group
-    rw [e]
-    exact L.mul_mem h1 hl
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro l
-  refine ⟨fun hl => key m hm l hl, fun hl => ?_⟩
-  have := key m⁻¹ (M.inv_mem hm) _ hl
-  have e : m⁻¹ * (m * l * m⁻¹) * m⁻¹⁻¹ = l := by group
-  rwa [e] at this
-
 theorem thm3ConnBelow_of_comm {n : ℕ} (h : Thm3CommBelow p f n) : Thm3ConnBelow p f n := by
   intro hp hq G _ _ hn Ω hΩ ⟨L, hL, hnA⟩
   obtain ⟨hA, hcomm⟩ := h hp hq G hn Ω hΩ L hL hnA
@@ -137,8 +124,8 @@ theorem thm3ConnBelow_of_comm {n : ℕ} (h : Thm3CommBelow p f n) : Thm3ConnBelo
   · have hML : M ≠ L := fun he => hMv (he ▸ hLv)
     have hc : ⁅M, L⁆ ≤ oddCoreOf M ⊓ oddCoreOf L := hcomm M hM hMv L hLv
     have hMN : M ≤ Subgroup.normalizer (L : Set G) :=
-      le_normalizer_of_commutator_le (hc.trans (inf_le_right.trans (oddCoreOf_le_self L)))
-    obtain ⟨R, hR, hRM, -⟩ := exists_mem_RSet_ge hM (isPGroup_two_bot' (G := G)) bot_le
+      late_le_normalizer_of_comm_le (hc.trans (inf_le_right.trans (oddCoreOf_le_self L)))
+    obtain ⟨R, hR, hRM, -⟩ := exists_mem_RSet_ge hM (isPGroup_two_bot (G := G)) bot_le
     have hnb : M ∈ omegaNbr Ω L := ⟨hM, hML, R, hR, hRM.1, hRM.1.trans hMN⟩
     exact Relation.ReflTransGen.single ⟨hM, Or.inl (omegaNbr_subset_omegaStarNbr hp hΩ L hnb)⟩
 
@@ -192,7 +179,7 @@ theorem isSylow2In_map_quot {R J : Subgroup Y} (h : IsSylow2In R J) :
       (J.map (oddQuot Y)) := by
   set π := oddQuot Y with hπ
   obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge
-    (isPGroup_two_bot' (G := Y ⧸ classicalInvolutionOddCore Y))
+    (isPGroup_two_bot (G := Y ⧸ classicalInvolutionOddCore Y))
     (bot_le : (⊥ : Subgroup (Y ⧸ classicalInvolutionOddCore Y)) ≤ J.map π)
   have hRcard : Nat.card R = 2 ^ (Nat.card J).factorization 2 := natCard_isSylow2In_eq_pow h
   have hVcard : Nat.card V = 2 ^ (Nat.card (J.map π)).factorization 2 :=
@@ -210,7 +197,7 @@ theorem isSylow2In_map_quot {R J : Subgroup Y} (h : IsSylow2In R J) :
         (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
     have hmul := Nat.factorization_mul (Nat.card_pos (α := ↥(J.map π))).ne'
       (Nat.card_pos (α := ↥(π.ker ⊓ J))).ne'
-    rw [← hJ, hmul, Finsupp.add_apply, hzero, add_zero]
+    rw [← hJ, hmul, add_apply, hzero, add_zero]
   have hRbar : Nat.card (R.map π) = Nat.card R := natCard_map_quot_of_isPGroup h.2.1
   exact hV.of_natCard_le (h.2.1.map π) (Subgroup.map_mono h.1)
     (by rw [hRbar, hRcard, hVcard, hfac])
@@ -247,21 +234,6 @@ theorem mem_USet_map_quot {U : Subgroup Y} (hU : U ∈ USet Λ) :
     have hU0 : 0 < Nat.card U := Nat.card_pos
     rw [Nat.eq_of_mul_eq_mul_right hU0 h2, hidx]
 
-private theorem map_mem_normalizer' {M G' : Type*} [Group M] [Group G'] (ψ : M →* G')
-    {R : Subgroup M} {x : M} (hx : x ∈ Subgroup.normalizer (R : Set M)) :
-    ψ x ∈ Subgroup.normalizer ((R.map ψ : Subgroup G') : Set G') := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨x * r * x⁻¹, (hx r).mp hr, by simp⟩
-  · rintro ⟨r, hr, hrh⟩
-    refine ⟨x⁻¹ * r * x, ?_, ?_⟩
-    · exact (hx (x⁻¹ * r * x)).mpr (by simpa [mul_assoc] using hr)
-    · simp only [map_mul, map_inv]
-      rw [hrh]
-      group
-
 theorem omegaStarNbr_map_quot {K J : Subgroup Y} (h : J ∈ omegaStarNbr Λ K)
     (hne : J.map (oddQuot Y) ≠
       K.map (oddQuot Y)) :
@@ -270,7 +242,7 @@ theorem omegaStarNbr_map_quot {K J : Subgroup Y} (h : J ∈ omegaStarNbr Λ K)
   obtain ⟨hJ, -, U, hU, hUJ, hUN⟩ := h
   refine ⟨mem_oddQuotientFamily hJ, hne, _, mem_USet_map_quot hU, Subgroup.map_mono hUJ, ?_⟩
   rintro _ ⟨u, hu, rfl⟩
-  exact map_mem_normalizer' _ (hUN hu)
+  exact map_mem_normalizer _ (hUN hu)
 
 theorem dstarAdj_map_quot {K J : Subgroup Y} (h : dstarAdj Λ K J) :
     J.map (oddQuot Y) =

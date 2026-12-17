@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35IAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -108,7 +109,7 @@ theorem commutator_mem_kerV [Finite G] {q q' : G} (hq : q ∈ U ⊔ P) (hq' : q'
       _ = p * p' * p⁻¹ * (p'⁻¹ * u') * u'⁻¹ := by rw [h.Ucen u' hu' _ (N.inv_mem hp'N)]
       _ = p * p' * p⁻¹ * p'⁻¹ := by group
   rw [h1]
-  have hc := CFSG.RankThree.Literature.FSmith.commutatorElement_mem_center h.ext
+  have hc := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center h.ext
     (⟨p, hp⟩ : P) ⟨p', hp'⟩
   have hmem : p * p' * p⁻¹ * p'⁻¹ ∈ P :=
     P.mul_mem (P.mul_mem (P.mul_mem hp hp') (P.inv_mem hp)) (P.inv_mem hp')
@@ -241,8 +242,8 @@ theorem gen_bar [Finite G] {g : Gbar N z} (hg : g ∉ barOf N z (cenM N z)) :
   intro q hq
   have hmem : piK N z (g' * ⟨q, h.sup_le_N hq⟩ * g'⁻¹) ∈ barOf N z (cenM N z) := by
     apply hle
-    apply mem_sup_right
-    rw [mem_map_conj]
+    apply Subgroup.mem_sup_right
+    rw [mem_conj_map]
     simpa [mul_assoc] using piK_mem_barOf (N := N) (z := z) (n := ⟨q, h.sup_le_N hq⟩) hq
   simpa using mem_Mb.1 hmem
 

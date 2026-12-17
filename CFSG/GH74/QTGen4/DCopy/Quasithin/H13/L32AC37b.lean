@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32AC37b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A770n
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC37a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -59,7 +62,7 @@ theorem inf_g1_le_l1_sup_T_F4 [IsMulCommutative ↥V] (S : Setting147 G T L V H)
     Subgroup.inf_normalizer_le_normalizer_inf ⟨S14.TL_F4 ht, Subgroup.le_normalizer (S14.T_V1_F4 ht)⟩
   have hsyl : IsSylowTwoOf (T ⊓ (L ⊓ A6.g1 T V)) (L ⊓ A6.g1 T V) :=
     A4.isSylowTwoOf_inf_normal
-      (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow
+      (isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow
         (le_sup_right : T ≤ (L ⊓ A6.g1 T V) ⊔ T))
       le_sup_left (sup_le Subgroup.le_normalizer hTX)
   exact (oTwoUpper_sup_of_sylow hsyl).ge.trans (sup_le_sup le_rfl inf_le_left)
@@ -94,7 +97,7 @@ theorem conj_mem_of_L2_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334
       rw [e]
       exact mul_mem hl this
     · have h1 : l * x * l⁻¹ ∈ Subgroup.centralizer (V₂ : Set G) :=
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer' hlN) x).mp hxC
+        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer hlN) x).mp hxC
       exact mul_mem h1 (inv_mem hxC)
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
   have hcx : l * x * l⁻¹ * x⁻¹ * x ∈ H := mul_mem (hTH hc) hxH

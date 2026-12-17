@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma39Bar
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -98,7 +99,7 @@ theorem commute_T_R {t r : G} (ht : t ∈ T) (hr : r ∈ R) : t * r = r * t :=
   (mem_centralizer_iff.mp (hc.le_centralizer ht) r hr).symm
 
 theorem inf_centralizer_eq_bot : T ⊓ centralizer (A : Set G) = ⊥ := by
-  have hKte := tightlyEmbedded_centralizer hc.hyp.standard
+  have hKte := Open.standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [normalizer_centralizer_eq hc.hyp.standard]
     exact hc.not_mem
@@ -190,7 +191,7 @@ theorem conj_mem_of_mem_center {z : G} (hzA : z ∈ A) (hzK : z ∈ centralizer 
     IsPGroup.to_sup_of_normal_right' hwp hc.sylowT.isPGroup hle
   have heq := hc.sylowT.eq_of_le le_sup_right
     (sup_le (zpowers_le.mpr hwK) hc.sylowT.le) hsup
-  exact heq ▸ mem_sup_left (mem_zpowers w)
+  exact heq ▸ Subgroup.mem_sup_left (mem_zpowers w)
 
 end Sec3
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ7.D4Rel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,21 +12,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Steinberg.TwistedD4
   CFSG.RankThree.PartOne.SEITZ3
 open scoped commutatorElement
-
-theorem le_normalizer_of_commute' {G : Type*} [Group G] {H N : Subgroup G}
-    (h : ∀ x ∈ H, ∀ y ∈ N, x * y = y * x) : H ≤ Subgroup.normalizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [h x hx y hy]
-    simpa using hy
-  · intro hy
-    have h1 := h x⁻¹ (H.inv_mem hx) _ hy
-    have : y = x⁻¹ * (x * y * x⁻¹) * x := by group
-    rw [this, h1]
-    simpa using hy
 
 theorem trace_form_eq_zero {L : Type} [Field L] (τ : L →+* L) (hτ : ∀ c, τ (τ (τ c)) = c)
     (hne : ∃ a, τ a ≠ a) {t : L}
@@ -83,7 +70,7 @@ theorem mem_Upt_iff [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {g : adjointGr
   have hle : twistedRootSubgroupD4 σ (rt 7) ≤
       Subgroup.normalizer ((twistedRootSubgroupD4 σ (rt 1) : Subgroup (adjointGroup d4 K)) :
         Set _) := by
-    refine le_normalizer_of_commute' fun x hx y hy => ?_
+    refine shift_le_normalizer_of_comm fun x hx y hy => ?_
     obtain ⟨a, -, rfl⟩ := (mem_XH hσ x).1 hx
     obtain ⟨b, rfl⟩ := (mem_XA hσ y).1 hy
     exact commute_xH_xA σ a b

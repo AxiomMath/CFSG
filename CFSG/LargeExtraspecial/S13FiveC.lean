@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S13FiveB
 public import CFSG.LargeExtraspecial.S13Dich
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -67,8 +68,8 @@ theorem dich_of_row (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K) {τ t : S.O}
     obtain ⟨m, rfl⟩ := MonoidHom.mem_range.mp (S.Lbar_le_Mbar _ hy)
     have h2 : ∀ v : S.Qt, v + v = 0 := fun v => by
       rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-    rcases mem_span_cl_iff.mp (S.sub_mem_span_of_mem_clSub hy hax) with ha0 | ha0 <;>
-      rcases mem_span_cl_iff.mp (S.sub_mem_span_of_mem_clSub hy hex) with he0 | he0
+    rcases mem_span_singleton_iff.mp (S.sub_mem_span_of_mem_clSub hy hax) with ha0 | ha0 <;>
+      rcases mem_span_singleton_iff.mp (S.sub_mem_span_of_mem_clSub hy hex) with he0 | he0
     ·
       have hfa := sub_eq_zero.mp ha0
       have hfe := sub_eq_zero.mp he0

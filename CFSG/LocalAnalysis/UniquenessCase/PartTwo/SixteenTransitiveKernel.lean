@@ -20,9 +20,9 @@ theorem s168e3_kernel_of_transitive
   have : Fact p.Prime := ⟨hp⟩
   refine ⟨hrank, ?_⟩
   intro x hx1 E hEA hEel
-  have hEcomm : ∀ a b : ↥E, a * b = b * a := s16h_dc_comm_of_elem hEel
+  have hEcomm : ∀ a b : ↥E, a * b = b * a := s16e_comm_of_elem hEel
   have hEpow : ∀ a : ↥E, a ^ p = 1 := s16h_dc_pow_eq_one_of_elem hEel
-  have hEcard : Nat.card ↥E = p ^ 2 := s16h_dc_card_of_elem hEel
+  have hEcard : Nat.card ↥E = p ^ 2 := Quasithin.He16.card_isElemAbelianOfRank hEel
   let : CFSG.IsElementaryAbelian p ↥E :=
     { toIsMulCommutative := IsMulCommutative.of_comm hEcomm
       exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr hEpow }

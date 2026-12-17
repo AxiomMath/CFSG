@@ -51,8 +51,8 @@ theorem exists_nPrime_eq_of_mat (φ : D.Gam →* ↥Γ) (hφi : Function.Injecti
     have h1 : φ γ = 1 := by
       apply Subtype.ext
       apply Units.ext
-      refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← hlin, hγ, OneMemClass.coe_one,
+      refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← hlin, hγ, OneMemClass.coe_one,
         Units.val_one, Matrix.one_mulVec]
     rw [show γ = 1 from hφi (h1.trans (map_one φ).symm), map_one]
   have hL := map_autOn_eq_natImage φ hφs hlin hf

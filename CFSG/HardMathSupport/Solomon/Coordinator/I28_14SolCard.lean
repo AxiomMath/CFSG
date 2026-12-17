@@ -3,6 +3,11 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFactsOrth
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFactsSL
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFactsSp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -46,13 +51,6 @@ theorem mcl_not_solvable_of_derived {W : Type} [Group W] (L : Subgroup W) (k : �
   have hb : (b : W) = 1 := Subgroup.mem_bot.mp (hle ▸ b.2)
   exact Subtype.ext (by simp [ha, hb])
 
-theorem mcl_not_solvable_of_simple {W : Type} [Group W] [IsSimpleGroup W]
-    (hna : ∃ a b : W, a * b ≠ b * a) : ¬ Group.IsSolvable W := by
-  refine mcl_not_solvable_of_derived ⊤ 0 (Subgroup.derivedSeries_zero W) (Subgroup.topEquiv.isSimpleGroup) ?_
-  obtain ⟨a, b, hab⟩ := hna
-  exact ⟨⟨a, Subgroup.mem_top a⟩, ⟨b, Subgroup.mem_top b⟩, fun h => hab (by
-    simpa using congrArg Subtype.val h)⟩
-
 theorem mcl_good_perm {n : ℕ} (hn : 5 ≤ n) : mcl_Good (Equiv.Perm (Fin n)) := by
   refine mcl_good_of_not_solvable ?_
   have h5 : 5 ≤ Nat.card (Fin n) := by rwa [Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -61,17 +59,17 @@ theorem mcl_good_perm {n : ℕ} (hn : 5 ≤ n) : mcl_Good (Equiv.Perm (Fin n)) :
   refine mcl_not_solvable_of_derived (alternatingGroup (Fin n)) 1 ?_ hs ?_
   · rw [Subgroup.derivedSeries_one]
     exact alternatingGroup.commutator_perm_eq h5
-  · exact mcltf_exists_ne_of_perfect (commutator_alternatingGroup_eq_top h5)
+  · exact exists_mul_ne_of_perfect (commutator_alternatingGroup_eq_top h5)
 
 theorem mcl_good_SL {n : ℕ} (hn : 2 ≤ n) :
     mcl_Good (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) := by
   rcases Nat.lt_or_ge n 3 with h | h
   · obtain rfl : n = 2 := by omega
     intro _
-    exact Or.inl mcltf_card_SL22
+    exact Or.inl Quasithin.FFC.card_sl2_two
   · have := mcltf_isSimpleGroup_SL h
-    exact mcl_good_of_not_solvable (mcl_not_solvable_of_simple (mcltf_exists_ne_of_perfect
-      (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect h).commutator_eq_top))
+    exact mcl_good_of_not_solvable (mcl_not_solvable_of_simple (exists_mul_ne_of_perfect
+      (ClassicalModels.specialLinear_isPerfect_of_three_le h).commutator_eq_top))
 
 theorem mcl_good_Sp {n : ℕ} (hn : 2 ≤ n) : mcl_Good ↥(StatedSp n (ZMod 2)) := by
   rcases Nat.lt_or_ge n 3 with h | h
@@ -83,7 +81,7 @@ theorem mcl_good_Sp {n : ℕ} (hn : 2 ≤ n) : mcl_Good ↥(StatedSp n (ZMod 2))
     have hs := CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) n
       (by omega) (Or.inr (Or.inr ⟨hK, h⟩))
     have : IsSimpleGroup ↥(StatedSp n (ZMod 2)) := (mcltf_spProjEquiv n).isSimpleGroup
-    exact mcl_good_of_not_solvable (mcl_not_solvable_of_simple (mcltf_exists_ne_of_perfect
+    exact mcl_good_of_not_solvable (mcl_not_solvable_of_simple (exists_mul_ne_of_perfect
       (CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp n (ZMod 2)
         (Or.inr (Or.inr ⟨hK, h⟩))).commutator_eq_top))
 
@@ -101,7 +99,7 @@ theorem mcl_not_solvable_orth [Finite V] (Q : QuadraticForm (ZMod 2) V)
   have hle : ⁅O, O⁆ ≤ O := Subgroup.commutator_le_self O
   let e : ↥(⁅O, O⁆.subgroupOf O) ≃* ↥⁅O, O⁆ := Subgroup.subgroupOfEquivOfLe hle
   refine mcl_not_solvable_of_derived (⁅O, O⁆.subgroupOf O) 1 ?_ e.isSimpleGroup ?_
-  · rw [Subgroup.derivedSeries_one, mcltf_commutator_subgroupOf_self]
+  · rw [Subgroup.derivedSeries_one, CFSG.subgroupOf_commutator_self]
   · obtain ⟨a, b, hab⟩ := hna
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
@@ -118,7 +116,7 @@ theorem mcl_not_solvable_orth_of_elementary [FiniteDimensional (ZMod 2) V]
       QuotientGroup.quotientBot).symm.isSimpleGroup
   refine mcl_not_solvable_orth Q (by rw [hE]; exact hsE) ?_
   rw [hE]
-  exact mcltf_exists_ne_of_perfect hperf
+  exact exists_mul_ne_of_perfect hperf
 
 theorem mcl_good_orth_quadPlus {n : ℕ} (hn : 2 ≤ n) :
     mcl_Good ↥(TauCeti.QuadraticMap.orthogonalGroup (quadPlus n (ZMod 2))) := by
@@ -144,14 +142,14 @@ theorem mcl_good_orth_quadMinus {m : ℕ} (hm : 2 ≤ m) :
   have hm1 : 1 ≤ m := by omega
   have hdim := mcltf_finrank_quadMinus hm1
   rcases Nat.lt_or_ge m 4 with h | h
-  · have hQ := nondegenerate_polarBilin_quadMinus_of_finite m (ZMod 2) mcltf_irr
+  · have hQ := nondegenerate_polarBilin_quadMinus_of_finite m (ZMod 2) omHirrZ
     have hts : ∀ U : Submodule (ZMod 2) (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → ZMod 2),
         finrank (ZMod 2) U = finrank (ZMod 2) (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → ZMod 2) / 2 →
           ∃ u ∈ U, quadMinus m (ZMod 2) 1 1 u ≠ 0 := by
       intro U hU
       by_contra h
       push Not at h
-      exact CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus hm1 mcltf_irr
+      exact CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus hm1 omHirrZ
         ⟨U, by rw [hU, hdim]; omega, h⟩
     obtain ⟨hs, -, hna, -, -⟩ :=
       CFSG.RankThree.PartOne.even_minus_four_six_actual_derived_extraction
@@ -160,12 +158,12 @@ theorem mcl_good_orth_quadMinus {m : ℕ} (hm : 2 ≤ m) :
     refine mcl_not_solvable_orth _ hs ?_
     push Not at hna
     exact hna
-  · obtain ⟨hQ, T, hT, hTQ⟩ := regular_quadMinus (K := ZMod 2) h mcltf_irr
+  · obtain ⟨hQ, T, hT, hTQ⟩ := regular_quadMinus (K := ZMod 2) h omHirrZ
     have : Nontrivial (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → ZMod 2) := by
       have : Nonempty (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) := ⟨Sum.inr (Sum.inr 0)⟩
       infer_instance
-    exact mcl_not_solvable_orth_of_elementary _ (commutator_orthogonalGroup_quadMinus h mcltf_irr)
-      this (isSimpleGroup_projElementary_quadMinus h mcltf_irr)
+    exact mcl_not_solvable_orth_of_elementary _ (commutator_orthogonalGroup_quadMinus h omHirrZ)
+      this (isSimpleGroup_projElementary_quadMinus h omHirrZ)
       (commutator_elementaryGroup_eq_top' hQ hT.ge hTQ)
 
 theorem mcl_good_glaPlus {n : ℕ} (hn : 2 ≤ n) :

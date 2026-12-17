@@ -5,11 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedConjugacy
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotTools
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Cover
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.J3CheckInputs
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Ly
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 public import CFSG.GH74.E2.CaseIINoComp
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
@@ -25,8 +23,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Prop27.FromSUKInputs
 public import CFSG.GH74.KGroups.KI5b
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34ParabA
@@ -40,7 +36,6 @@ public import CFSG.LieType.Chevalley.C2E6StandardFixedData
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.CLSEvenE6AllInvolutionFourGroup
 public import CFSG.LieType.Chevalley.CLSEvenTrialityFourGroup
-public import CFSG.LieType.Chevalley.CLSOddTwistedE6AllInvolutionFourGroup
 public import CFSG.LieType.Chevalley.EvenF4OuterInvolutionsCanonical
 public import CFSG.LieType.Chevalley.EvenTrialityOuterInvolutions
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
@@ -89,7 +84,6 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.McL
 public import CFSG.Sporadic.ONOddCore.FixedRankOne
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -100,17 +94,20 @@ public import CFSG.Sporadic.SmallOddCore.Co3Aut
 public import CFSG.Sporadic.ThSchreier.Max3Aut
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Timmesfeld.Opposite.Moufang
-public import CFSG.Timmesfeld.RankOne
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate2117
 public import Certificates.Certificate2329
-public import Certificates.Certificate2329Base
 public import Certificates.Certificate3953
-public import Certificates.Certificate5022
-public import Certificates.Certificate7233Base
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import Certificates.Certificate9310
+public import CFSG.LieType.Chevalley.CLSOddE6AllInvolutionFourGroup
+public import Certificates.Data.CFSGNative.Filter.TitsElem
 
 public section
 
@@ -395,7 +392,7 @@ theorem balanced_of_oddCore_covers [IsSimpleGroup T] {N H : Subgroup G}
     intro h
     exact hπb (zpowers_eq_bot.mp h))
   have hBQ : Bbar ≤ coreActionKernel D :=
-    (zpowers_le.mpr hbcentral).trans (centralizer_le_coreActionKernel D)
+    (zpowers_le.mpr hbcentral).trans (GSThmB.B5a.centralizer_le_coreActionKernel D)
   obtain ⟨M, P, hMP, hset⟩ := Set.ncard_eq_two.mp (show (markedComponents S T H).ncard = 2 from hHtwo)
   have hM : M ∈ markedComponents S T H := by rw [hset]; simp
   have hP : P ∈ markedComponents S T H := by rw [hset]; simp

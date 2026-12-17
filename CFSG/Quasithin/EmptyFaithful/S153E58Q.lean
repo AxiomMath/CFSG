@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153E58E
 public import CFSG.Quasithin.EmptyFaithful.S153E58G
 public import CFSG.Quasithin.EmptyFaithful.S153E58J
 public import CFSG.Quasithin.EmptyFaithful.S153E58K
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -73,7 +74,7 @@ theorem core58 (h09 : Input15309Two) (iTwo : Input15358Two) (iG93 : Input15358G9
   obtain ⟨a, haV, ha1, ha2, hV⟩ := exists_a c56
   have haH := a_mem_HStar cx haV
   have hV2 : ∀ w ∈ XStar153 T M V₁ Mc (VZ T M), w = 1 ∨ w = a := fun w hw =>
-    zpowers_involution_cases ha2 (hV ▸ hw)
+    eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 (hV ▸ hw)
   have hW : ∀ w : ↥(tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)), w ^ 2 = 1 := by
     intro w
     have := cx.hF.isElemAbelian_tilde.2 w w.2
@@ -139,7 +140,7 @@ theorem core58 (h09 : Input15309Two) (iTwo : Input15358Two) (iG93 : Input15358G9
     refine (Subgroup.closure_le _).2 ?_
     rintro x ⟨b, hb, w, hw, rfl⟩
     have hbw : b w ∈ W₁ := by
-      rcases zpowers_involution_cases ha2 hb with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hb with rfl | rfl
       · simpa using hw
       · exact ha₁ w hw
     exact W₁.mul_mem hbw (W₁.inv_mem hw)

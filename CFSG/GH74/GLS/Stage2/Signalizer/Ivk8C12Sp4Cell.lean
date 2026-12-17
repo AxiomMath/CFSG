@@ -27,7 +27,7 @@ theorem cellAbs_Sp4 : CellAbs FSp4 := by
   by_cases hq : p = 3 ∧ f = 1
   · obtain ⟨rfl, rfl⟩ := hq
     obtain ⟨hs, hcfg⟩ := hfr.sylCfg hJ hnc
-    exact not_sylCfgOf_Sp43 hs (not_isSolvable_quot_of_quasisimple hJ.1) hM hcfg
+    exact not_sylCfgOf_Sp43 hs (EvenSporadicStandard.Induction.Hyp.not_isSolvable_cq_of_isQuasisimple hJ.1) hM hcfg
   · obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := CFSG.GH74.GLS.Stage2.Final.lieModel_psp_unpack hM
     have hnk : ¬ KindFactorAll Kind.ly (↥J ⧸ center ↥J) := not_kfa_psp4 hp hp2 hf hM hq
     obtain ⟨hZ, -, -⟩ := hfr.reduce hJ hnk

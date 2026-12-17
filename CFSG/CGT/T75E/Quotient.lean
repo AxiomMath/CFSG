@@ -75,7 +75,7 @@ theorem eq_of_map_eq_center_quot [Finite G] (h : Lemma26Hyp G T) {x y : G}
   have hUwc : IsWC (conjSubgroup x T) := h.1.conj x
   have hUbot : conjSubgroup x T ≠ ⊥ := by
     intro hb
-    have := card_conjSubgroup x T
+    have := RankThree.GF2n.Stroth80.natCard_conjSubgroup x T
     rw [hb, Subgroup.card_bot] at this
     have := h.2.1
     omega

@@ -4380,3 +4380,169 @@ set_option maxRecDepth 100000 in
 end CFSG.Blueprint.NativeSporadic
 
 end
+
+namespace CFSG.KC.N0K
+
+public theorem iteL (f : Int → Nat) (c z : Int) (r : Nat) :
+    (if z = c then f c else r) = if z = c then f z else r := by
+  by_cases h : z = c
+  · rw [ite_eq_left h, ite_eq_left h, h]
+  · rw [ite_eq_right h, ite_eq_right h]
+
+end CFSG.KC.N0K
+
+namespace CFSG.Quasithin.ModA7
+
+end CFSG.Quasithin.ModA7
+
+namespace CFSG.KS.PK
+
+public theorem push_getElem!_eq {α : Type _} [Inhabited α] (xs : Array α) (x : α) :
+    (xs.push x)[xs.size]! = x := by
+  rw [getElem!_pos (xs.push x) xs.size (by rw [Array.size_push]; omega), Array.getElem_push_eq]
+
+end CFSG.KS.PK
+
+namespace CertificateChecks.KernelSporSch.LySvD
+
+public theorem getD_of {A : Array (Array Nat)} {j : Nat} (h : j < A.size) (d : Array Nat) :
+    A.getD j d = A[j]! := by
+  rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h, Option.getD_some,
+    getElem!_pos A j h]
+
+end CertificateChecks.KernelSporSch.LySvD
+
+namespace CFSG.KS.SporSch.Lift
+
+public theorem nIf_dec_l (c : Prop) [Decidable c] (t e : Nat) :
+    Bool.rec (motive := fun _ => Nat) e t (decide c) = if c then t else e := by
+  by_cases h : c <;> simp [h]
+
+end CFSG.KS.SporSch.Lift
+
+namespace CFSG.KS.HNLocal.CenPf
+
+public theorem shr_split (e n : Nat) : e >>> n = 2 * (e >>> (n + 1)) + (e >>> n) % 2 := by
+  have h : e >>> (n + 1) = (e >>> n) / 2 := by
+    rw [Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, Nat.pow_succ, Nat.div_div_eq_div_mul]
+  rw [h]
+  exact (Nat.div_add_mod _ 2).symm
+
+end CFSG.KS.HNLocal.CenPf
+
+namespace CFSG.KC.N0K
+
+public theorem iteN (f : Nat → Nat) (c i : Nat) (r : Nat) :
+    (if i = c then f c else r) = if i = c then f i else r := by
+  by_cases h : i = c
+  · rw [ite_eq_left h, ite_eq_left h, h]
+  · rw [ite_eq_right h, ite_eq_right h]
+
+end CFSG.KC.N0K
+
+namespace CFSG.KS.SporSch.J4B
+
+public theorem get!_eq (X : Array Nat) (i : Nat) : X[i]! = X[i]?.getD 0 := by
+  by_cases h : i < X.size
+  · rw [getElem!_pos X i h, getElem?_pos X i h, Option.getD_some]
+  · rw [getElem!_neg X i h, getElem?_neg X i h, Option.getD_none]
+    rfl
+
+end CFSG.KS.SporSch.J4B
+
+namespace CFSG
+
+public theorem zsna_two_ne_one : (2 : Fin 4) ≠ 1 := by decide
+
+end CFSG
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
+
+public theorem l62_ne45 : (4 : Fin 6) ≠ 5 := by decide
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK432
+
+namespace CFSG
+
+end CFSG
+
+namespace CFSG.KC.GMS.CzJ
+
+public theorem getD0 (a : Array Nat) (i : Nat) : a.getD i 0 = a[i]! := by
+  rw [Array.getElem!_eq_getD]
+  rfl
+
+end CFSG.KC.GMS.CzJ
+
+namespace CFSG.KS.SporSch.LyM
+
+end CFSG.KS.SporSch.LyM
+
+namespace CFSG.KS.SporSch.LyLoop
+
+public theorem ofFn_getP {α : Type} [Inhabited α] (P : Nat → α) {n i : Nat} (h : i < n) :
+    (Array.ofFn (n := n) fun j => P j.val)[i]! = P i := by
+  rw [getElem!_pos (Array.ofFn (n := n) fun j => P j.val) i (by simpa using h), Array.getElem_ofFn]
+
+end CFSG.KS.SporSch.LyLoop
+
+namespace CFSG.KD.S5Ext
+
+public theorem and31 (x : Nat) : x &&& 31 = x % 32 := Nat.and_two_pow_sub_one_eq_mod x 5
+
+end CFSG.KD.S5Ext
+
+namespace CFSG.KS.SporSch.Orb
+
+public theorem headD_eq_getD (l : List Nat) : l.headD 0 = l.getD 0 0 := by
+  cases l <;> rfl
+
+end CFSG.KS.SporSch.Orb
+
+namespace CFSG.KS.ON
+
+public theorem getElem!_ofFn' {α : Type} [Inhabited α] {n : Nat} {f : Fin n → α} {j : Nat} (h : j < n) :
+    (Array.ofFn f)[j]! = f ⟨j, h⟩ := by
+  rw [getElem!_pos _ j (by rw [Array.size_ofFn]; exact h), Array.getElem_ofFn]
+
+end CFSG.KS.ON
+
+namespace CFSG.KC.OpsHom
+
+public theorem all_map_congr {α β : Type} (xs : List α) (f : α → β) (p : β → Bool) (q : α → Bool)
+    (h : ∀ x ∈ xs, p (f x) = q x) : (xs.map f).all p = xs.all q := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [List.map_cons, List.all_cons, List.all_cons, h x List.mem_cons_self,
+      ih fun y hy => h y (List.mem_cons_of_mem x hy)]
+
+end CFSG.KC.OpsHom
+
+namespace CertificateChecks.KernelPermCent.U43Quat
+
+public theorem all_congr_mem {α : Type} (L : List α) (f g : α → Bool) (h : ∀ x ∈ L, f x = g x) :
+    L.all f = L.all g := by
+  induction L with
+  | nil => rfl
+  | cons a L ih =>
+    rw [List.all_cons, List.all_cons, h a (by simp), ih fun x hx => h x (by simp [hx])]
+
+end CertificateChecks.KernelPermCent.U43Quat
+
+namespace CFSG.KC.J4Fam
+
+public theorem getD_drop {α : Type} (l : List α) (n r : Nat) (d : α) :
+    (l.drop n).getD r d = l.getD (n + r) d := by
+  simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
+
+end CFSG.KC.J4Fam
+
+namespace CFSG.KD.TwoHS
+
+public theorem ofFn_get {α : Type} [Inhabited α] {n : Nat} (f : Fin n → α) (j : Fin n) :
+    (Array.ofFn f)[j.val]! = f j := by
+  rw [getElem!_pos (Array.ofFn f) j.val (by simp)]
+  simp
+
+end CFSG.KD.TwoHS

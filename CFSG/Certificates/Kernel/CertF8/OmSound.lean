@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.CertF8.PackSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28OmAlg
 public import Certificates.Data.ONanG28OmFacts
 public import Certificates.Data.ONanG28Om
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -52,7 +53,7 @@ theorem all_of_chunks {c m N : ℕ} {f : ℕ → Bool} (hc : 0 < c) (hN : N ≤ 
 
 theorem valid_unpk (k : ℕ) : Valid (unpk k) := by
   refine ⟨by simp [unpk], fun i hi => ?_⟩
-  rw [unpk, getElem!_ofFn_nat' _ hi]
+  rw [unpk, getElem!_ofFn_lt _ hi]
   simpa using fld_lt k (3 * i) 3
 
 theorem codeP_unpk {k : ℕ} (hk : k < 2 ^ 108) : codeP (unpk k) = k := by
@@ -61,7 +62,7 @@ theorem codeP_unpk {k : ℕ} (hk : k < 2 ^ 108) : codeP (unpk k) = k := by
   have hq : q = 3 * (q / 3) + q % 3 := (Nat.div_add_mod q 3).symm
   have hs : q % 3 < 3 := Nat.mod_lt _ (by norm_num)
   by_cases ht : q / 3 < 36
-  · rw [hq, codeP_bit (valid_unpk k) _ _ hs, unpk, getElem!_ofFn_nat' _ ht, fld_testBit _ _ _ _ hs]
+  · rw [hq, codeP_bit (valid_unpk k) _ _ hs, unpk, getElem!_ofFn_lt _ ht, fld_testBit _ _ _ _ hs]
   · have h108 : 108 ≤ q := by omega
     rw [testBit_of_lt (codeP_lt (valid_unpk k)) h108, testBit_of_lt hk h108]
 

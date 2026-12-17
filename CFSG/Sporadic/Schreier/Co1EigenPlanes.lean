@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Schreier.Co1ElemThreeGroup
+import Certificates.Kernel.SporSch.Co1.Elem
+import CFSG.Shared.Sporadic.HS.SmallF2Spec
 
 public section
 
@@ -13,21 +15,13 @@ open ElemThree Matrix
 noncomputable abbrev zM : Matrix (Fin 24) (Fin 24) (ZMod 2) :=
   (ThreeLocal.z : Matrix (Fin 24) (Fin 24) (ZMod 2))
 
-theorem rowsMatrix_add (X Y : Native.Rows) :
-    rowsMatrix 24 (Native.add X Y) = rowsMatrix 24 X + rowsMatrix 24 Y := by
-  ext i j
-  rw [Matrix.add_apply, rowsMatrix_apply, rowsMatrix_apply, rowsMatrix_apply]
-  unfold Native.add
-  simp only [Array.getElem?_ofFn, i.isLt, ↓reduceDIte, Option.getD_some]
-  rw [toVecD_xor, Pi.add_apply]
-
 theorem zM_sq :
     zM * zM = zM + 1 := by
-  have h := eigen_check
+  have h := CertificateChecks.KernelSporSch.Co1Elem.eigen
   simp only [Native.eigenCheck, Bool.and_eq_true, beq_iff_eq] at h
   have h1 : rowsMatrix 24 (Native.mul Native.zR Native.zR) = zM * zM := by
     rw [rep_z.mul rep_z, Units.val_mul]
-  rw [h.1.1.1.2, rowsMatrix_add, rep_z, MRep.one, Units.val_one] at h1
+  rw [h.1.1.1.2, Co1Patterson.rowsMatrix_add, rep_z, MRep.one, Units.val_one] at h1
   exact h1.symm
 
 theorem zM_mulVec_ne_self
@@ -114,7 +108,7 @@ theorem q_eq
 
 theorem a_zero :
     a 0 = ThreeLocal.z := by
-  have h := eigen_check
+  have h := CertificateChecks.KernelSporSch.Co1Elem.eigen
   simp only [Native.eigenCheck, Bool.and_eq_true, beq_iff_eq] at h
   have h1 := a_rep 0
   rw [show (0 : Fin 6).val = 0 from rfl, h.1.2] at h1
@@ -130,7 +124,7 @@ theorem toVecD_zPow
 
 theorem gam_lt
     (j : Fin 12) (i : Fin 6) : Native.gam j.val i.val < 3 := by
-  have h := eigen_check
+  have h := CertificateChecks.KernelSporSch.Co1Elem.eigen
   simp only [Native.eigenCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     decide_eq_true_eq] at h
   exact (h.1.1.1.1 i.val i.isLt j.val j.isLt).2
@@ -145,7 +139,7 @@ theorem γ_val
 theorem a_mulVec_q
     (i : Fin 6) (j : Fin 12) :
     ((a i : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ q j = (zM ^ (γ j i).val) *ᵥ q j := by
-  have h := eigen_check
+  have h := CertificateChecks.KernelSporSch.Co1Elem.eigen
   simp only [Native.eigenCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     decide_eq_true_eq] at h
   have h1 := (h.1.1.1.1 i.val i.isLt j.val j.isLt).1
@@ -154,7 +148,7 @@ theorem a_mulVec_q
 theorem qMat_inv :
     rowsMatrix 24 (Native.inv Native.qMat) * rowsMatrix 24 Native.qMat = 1 ∧
     rowsMatrix 24 Native.qMat * rowsMatrix 24 (Native.inv Native.qMat) = 1 := by
-  have h := eigen_check
+  have h := CertificateChecks.KernelSporSch.Co1Elem.eigen
   simp only [Native.eigenCheck, Bool.and_eq_true, beq_iff_eq] at h
   have h1 : rowsMatrix 24 (Native.mul (Native.inv Native.qMat) Native.qMat) =
       rowsMatrix 24 (Native.inv Native.qMat) * rowsMatrix 24 Native.qMat :=

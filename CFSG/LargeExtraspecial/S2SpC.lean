@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S2SpOne
 public import CFSG.LargeExtraspecial.S2OrthC
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -21,9 +23,9 @@ theorem spSiegel_mul_spSiegel_pow_three (hf : f.IsAlt) {p p₁ c : V} (hpp₁ : 
     (hpc : f p c = 0) (hp₁c : f p₁ c = 0) :
     (spSiegel f hf p c 1 * spSiegel f hf p₁ c 1) p = p₁ ∧
       (spSiegel f hf p c 1 * spSiegel f hf p₁ c 1) ^ 3 = 1 := by
-  have hp₁p : f p₁ p = 1 := by rw [isAlt_symm hf, hpp₁]
-  have hcp : f c p = 0 := by rw [isAlt_symm hf, hpc]
-  have hcp₁ : f c p₁ = 0 := by rw [isAlt_symm hf, hp₁c]
+  have hp₁p : f p₁ p = 1 := by rw [alt_comm hf, hpp₁]
+  have hcp : f c p = 0 := by rw [alt_comm hf, hpc]
+  have hcp₁ : f c p₁ = 0 := by rw [alt_comm hf, hp₁c]
   have hpp : f p p = 0 := hf.self_eq_zero p
   have hp₁p₁ : f p₁ p₁ = 0 := hf.self_eq_zero p₁
   have hcc : f c c = 0 := hf.self_eq_zero c
@@ -61,7 +63,7 @@ theorem sp_exists_partner_left (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submo
   set c := u + f u p • p₁ with hcdef
   have hcF : c ∈ spPerp f F := Submodule.add_mem _ huF (Submodule.smul_mem _ _ hp₁F)
   have hpc : f p c = 0 := by
-    rw [hcdef, map_add, map_smul, hpp₁, smul_eq_mul, mul_one, isAlt_symm hf, zmod2_add_self]
+    rw [hcdef, map_add, map_smul, hpp₁, smul_eq_mul, mul_one, alt_comm hf, Quasithin.G11.g12_add_self]
   have hp₁c : f p₁ c = 0 := by
     rw [hcdef, map_add, map_smul, hf.self_eq_zero, smul_zero, add_zero, hp₁u]
   have hzc : spSiegel f hf p₁ u 1 = spSiegel f hf p₁ c 1 := by
@@ -84,8 +86,8 @@ theorem sp_exists_partner_right (hf : f.IsAlt) (hnd : f.Nondegenerate)
   have hpc : f p c = 0 := by
     rw [hcdef, map_add, map_smul, hf.self_eq_zero, smul_zero, add_zero, hpu]
   have hp₁c : f p₁ c = 0 := by
-    have hp₁p : f p₁ p = 1 := by rw [isAlt_symm hf, hpp₁]
-    rw [hcdef, map_add, map_smul, hp₁p, smul_eq_mul, mul_one, isAlt_symm hf, zmod2_add_self]
+    have hp₁p : f p₁ p = 1 := by rw [alt_comm hf, hpp₁]
+    rw [hcdef, map_add, map_smul, hp₁p, smul_eq_mul, mul_one, alt_comm hf, Quasithin.G11.g12_add_self]
   have hyc : spSiegel f hf p u 1 = spSiegel f hf p c 1 := by
     rw [hcdef, spSiegel_add_smul hf hpu]
   refine ⟨spSiegel f hf p₁ c 1, (mem_spRadFix_iff hf hnd hp₁0 hp₁F).mpr ⟨c, hcF, hp₁c, 1, rfl⟩,
@@ -105,7 +107,7 @@ theorem spRadFix_le_closure_not_isSpTypeA (hf : f.IsAlt) (hnd : f.Nondegenerate)
     fun w hwF hpw => ⟨(mem_spRadFix_iff hf hnd hp0 hpF).mpr ⟨w, hwF, hpw, 1, rfl⟩,
       fun h => one_ne_zero ((spSiegel_eq_one_iff hf hnd hp0 hpw 1).mp h).2,
       not_isSpTypeA_spSiegel_one hf hnd hp0 hpw⟩
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [← spSiegel_one_mul_zero_one hf hpu]
     exact mul_mem (Subgroup.subset_closure (hmem u huF hpu))
       (Subgroup.subset_closure (hmem 0 (Submodule.zero_mem _) (map_zero _)))
@@ -132,16 +134,16 @@ theorem sp_timmesfeld_2_1_c0 (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodu
     refine linearIndependent_pair_iff.mpr ⟨ha0, hc0, ?_⟩
     rintro rfl
     rcases ha with h | h
-    · rw [isAlt_symm hf, hp₁c] at h
+    · rw [alt_comm hf, hp₁c] at h
       exact zero_ne_one h
-    · rw [isAlt_symm hf, hpc] at h
+    · rw [alt_comm hf, hpc] at h
       exact zero_ne_one h
   have hpow := spSiegel_mul_spSiegel_pow_three hf hpp₁ hpc hp₁c
   refine ⟨spSiegel f hf p c 1, (mem_spRadFix_iff hf hnd hp0 hpF).mpr ⟨c, hcF, hpc, 1, rfl⟩,
     spSiegel f hf p₁ c 1, (mem_spRadFix_iff hf hnd hp₁0 hp₁F).mpr ⟨c, hcF, hp₁c, 1, rfl⟩,
     isSpTypeC_spSiegel_one hf hnd hpc (hli hp0 (Or.inl hpp₁) hpc),
     isSpTypeC_spSiegel_one hf hnd hp₁c
-      (hli hp₁0 (Or.inr (by rw [isAlt_symm hf, hpp₁])) hp₁c), ?_, hpow.1⟩
+      (hli hp₁0 (Or.inr (by rw [alt_comm hf, hpp₁])) hp₁c), ?_, hpow.1⟩
   refine orderOf_eq_prime hpow.2 fun h => ?_
   have := hpow.1
   rw [h, FunLike.coe_one_eq_id, id] at this
@@ -149,10 +151,10 @@ theorem sp_timmesfeld_2_1_c0 (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodu
   exact zero_ne_one hpp₁
 
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [FiniteDimensional (ZMod 2) M]
-variable (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable (ρ : LinearMap.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 abbrev SpG (f : BilinForm (ZMod 2) V) : Subgroup (V ≃ₗ[ZMod 2] V) :=
-  LinearMap.BilinForm.isometryGroup f
+  LinearMap.isometryGroup f
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem sp_mul_self_of_mem_spRadFix (hf : f.IsAlt) (hnd : f.Nondegenerate)
@@ -167,14 +169,14 @@ theorem sp_timmesfeld_2_1_c (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodul
     (hp₁F : p₁ ∈ spPerp f F) (hpp₁ : f p p₁ = 1) (hD : SpRadDecomp ρ F N p p₁)
     {U : Submodule (ZMod 2) M}
     (hUW : U ≤ N ⊓ fixOf ρ (spRadFix f F p : Set (V ≃ₗ[ZMod 2] V)))
-    (hU : ∀ g : LinearMap.BilinForm.isometryGroup f, (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F →
+    (hU : ∀ g : LinearMap.isometryGroup f, (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F →
       (g : V ≃ₗ[ZMod 2] V) p = p → ∀ u ∈ U, ρ g u ∈ U)
-    (g : LinearMap.BilinForm.isometryGroup f) (hgF : (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F)
+    (g : LinearMap.isometryGroup f) (hgF : (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F)
     (hgp : (g : V ≃ₗ[ZMod 2] V) p = p₁) :
-    ∀ h : LinearMap.BilinForm.isometryGroup f, (h : V ≃ₗ[ZMod 2] V) ∈ fixGroup F →
+    ∀ h : LinearMap.isometryGroup f, (h : V ≃ₗ[ZMod 2] V) ∈ fixGroup F →
       ∀ v ∈ U ⊔ U.map (ρ g : M →ₗ[ZMod 2] M), ρ h v ∈ U ⊔ U.map (ρ g : M →ₗ[ZMod 2] M) := by
   obtain ⟨hp0, hp₁0, -⟩ := linearIndependent_pair_iff.mp (linearIndependent_of_apply_eq_one hf hpp₁)
-  have hp₁p : f p₁ p = 1 := by rw [isAlt_symm hf, hpp₁]
+  have hp₁p : f p₁ p = 1 := by rw [alt_comm hf, hpp₁]
   set U' := U.map (ρ g : M →ₗ[ZMod 2] M) with hU'def
   set L := (spRadFix f F p : Set (V ≃ₗ[ZMod 2] V)) with hLdef
   set L₁ := (spRadFix f F p₁ : Set (V ≃ₗ[ZMod 2] V)) with hL₁def

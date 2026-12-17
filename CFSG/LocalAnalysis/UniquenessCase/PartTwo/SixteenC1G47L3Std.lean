@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Five
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -38,26 +39,9 @@ theorem s16c1_G47_sl2five_unique_involution {X : Type} [Group X] (hX : IsSL2Prim
     · left
       exact φ.injective (by rw [h1, map_one])
     · right
-      have hm := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (φ a) hsq h1
+      have hm := SL2_coe_eq_neg_one_of_sq h2 (φ a) hsq h1
       have hneg1 : φ a = -1 := Subtype.ext (by simpa using hm)
       exact φ.injective (by rw [hneg1, MulEquiv.apply_symm_apply])
-
-theorem s16c1_G47_sl2_cent_scalar {F : Type} [Field F] (A : Matrix (Fin 2) (Fin 2) F)
-    (hA : ∀ B : SL(2, F), A * (B : Matrix (Fin 2) (Fin 2) F) =
-      (B : Matrix (Fin 2) (Fin 2) F) * A) :
-    ∃ c : F, A = c • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  let U : SL(2, F) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩
-  let L : SL(2, F) := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two_of]⟩
-  have h1 := hA U
-  have h2 := hA L
-  have e00 := congrFun (congrFun h1 0) 0
-  have e01 := congrFun (congrFun h1 0) 1
-  have f00 := congrFun (congrFun h2 0) 0
-  simp [Matrix.mul_apply, Fin.sum_univ_two, U, L] at e00 e01 f00
-  have e : A 0 0 = A 1 1 := by linear_combination e01
-  refine ⟨A 0 0, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [e00, f00, e]
 
 theorem s16c1_G47_L3_embed {F : Type} [Field F] [Finite F] (hF : Nat.card F = 5)
     {X : Subgroup SL(3, F)} (hX : IsSL2Prime ↥X 5) :

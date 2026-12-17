@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitOuterTools
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -20,7 +21,7 @@ theorem footeOuterReduction_of_inputs (hLB : FooteLBalanceInput)
   generalize hG₀def : conjClosure L (pLayer G 2) = G₀ at *
   have : IsSimpleGroup ↥G₀ := hsimp
   have ht : orderOf t = 2 := hLt.1
-  have htN : t ∈ normalizer (G₀ : Set G) := mem_normalizer_of_conjugate_eq hAt
+  have htN : t ∈ normalizer (G₀ : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hAt
   have hG₀n : G₀.Normal := by
     refine ⟨fun n hn g => ?_⟩
     have h1 : G₀ ⊔ zpowers t ≤ normalizer (G₀ : Set G) :=
@@ -47,7 +48,7 @@ theorem footeOuterReduction_of_inputs (hLB : FooteLBalanceInput)
   have hP4 : CFSG.pRank 2 ↥(G₀ ⊓ C) ≠ 1 :=
     fun h => hcon (Or.inr (Or.inr (Or.inr (Or.inl ⟨eG₀.isSimpleGroup, hnot1, Or.inr h⟩))))
   have htC : t ∈ C := GSLit.mem_coreActionKernel_of_le_centralizer hLt.2.1
-  have htX : t ∈ X := mem_inf.mpr ⟨mem_sup_right (mem_zpowers t), htC⟩
+  have htX : t ∈ X := mem_inf.mpr ⟨Subgroup.mem_sup_right (mem_zpowers t), htC⟩
   have h0card : Nat.card ((zpowers t).subgroupOf X) = 2 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe ((zpowers_le).mpr htX)).toEquiv, Nat.card_zpowers,
       ht]
@@ -104,7 +105,7 @@ theorem footeOuterReduction_of_inputs (hLB : FooteLBalanceInput)
     rcases hcases with ⟨-, hLuK⟩ | ⟨hKt, -, -⟩
     ·
       have hLu : IsTwoComponentAt u (footeFixed L u) := by rw [hLuK]; exact hKu
-      refine hrkS.trans (pRank_subgroup_mono (inf_le_inf (fun s hs => ?_) le_rfl))
+      refine hrkS.trans (GH74.GLS.C3.Layer1.Back.pRank_mono' (inf_le_inf (fun s hs => ?_) le_rfl))
       have h := mem_coreActionKernel_footeFixed (hucomm s hs).symm (mem_inf.mp (hSX hs)).2 hLu
       rwa [hLuK] at h
     ·
@@ -117,13 +118,13 @@ theorem footeOuterReduction_of_inputs (hLB : FooteLBalanceInput)
           _ = G₀ := hAt
       calc 2 = CFSG.pRank 2 ↥K := hKrank.symm
         _ = CFSG.pRank 2 ↥(conjugate K t) := (pRank_conjugate K t).symm
-        _ ≤ _ := pRank_subgroup_mono (le_inf hle hleG₀)
+        _ ≤ _ := GH74.GLS.C3.Layer1.Back.pRank_mono' (le_inf hle hleG₀)
   have hmax' : FootePointedMaximal (⟨u, huG₀⟩ : G₀) (K.subgroupOf G₀) :=
     footePointedMaximal_subgroupOf hLB (componentsLift_of_normal hG₀n) huG₀ hKG₀ hmaxK
   have hconc : FooteConclusion (⟨u, huG₀⟩ : G₀) (K.subgroupOf G₀)
       (conjClosure (K.subgroupOf G₀) (pLayer ↥G₀ 2)) := by
     by_contra hc
-    refine hmin.2 ↥G₀ hlt ⟨u, huG₀⟩ (K.subgroupOf G₀) ⟨⟨kProper_subgroup' hKp G₀,
+    refine hmin.2 ↥G₀ hlt ⟨u, huG₀⟩ (K.subgroupOf G₀) ⟨⟨HSFLit.HS7.kProper_subgroup_catalog hKp G₀,
       footeCoreHypothesis_subgroup hcore G₀, hmax'.1, hmax',
       footeFamilyType_of_mulEquiv (subgroupOfEquivOfLe hKG₀) hKtype, ?_⟩, hc⟩
     rw [pRank_eq_of_mulEquiv one_lt_two (subgroupOfEquivOfLe hKG₀), hKrank]
@@ -176,7 +177,7 @@ theorem footeOuterReduction_of_inputs (hLB : FooteLBalanceInput)
     · have hu' : orderOf (⟨u, huG₀⟩ : G₀) = 2 := by rw [Subgroup.orderOf_mk]; exact hu
       have huY : (⟨u, huG₀⟩ : G₀) ∈
           (⊤ ⊔ zpowers (⟨u, huG₀⟩ : G₀)) ⊓ coreActionKernel (K.subgroupOf G₀) :=
-        mem_inf.mpr ⟨mem_sup_right (mem_zpowers _),
+        mem_inf.mpr ⟨Subgroup.mem_sup_right (mem_zpowers _),
           GSLit.mem_coreActionKernel_of_le_centralizer hmax'.1.2.1⟩
       have h := pRank_le_one_of_sylow_eq_zpowers hu' huY P' hP'
       rw [top_sup_eq, top_inf_eq] at h

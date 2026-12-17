@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.HA5Weyl
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -10,9 +13,6 @@ open Equiv CFSG.QuasithinUnique.A5.Delta5 CFSG.Quasithin.H.A5W
 
 theorem klein_std_closure : ∀ x : Perm (Fin 5), Perm.sign x = 1 → x ∉ kleinSet →
     x ^ 10 ≠ 1 ∨ ∃ v ∈ kleinSet, ∃ w ∈ kleinSet, ((v * x * v⁻¹) * (w * x * w⁻¹)⁻¹) ^ 10 ≠ 1 := by
-  decide +kernel
-
-theorem perm5_pow_four : ∀ σ : Perm (Fin 5), σ ^ 8 = 1 → σ ^ 4 = 1 := by
   decide +kernel
 
 @[expose] def NormK (n : Perm (Fin 5)) : Prop :=
@@ -82,25 +82,6 @@ private theorem conj_four {G : Type*} [Group G] {τ : G} (h : τ ^ 4 = 1) (x : G
       = (τ * τ * τ * τ) * x * (τ⁻¹ * τ⁻¹ * τ⁻¹ * τ⁻¹) := by simp only [mul_assoc]
     _ = x := by rw [h1, h2]; simp
 
-private theorem perm5_pow_eight {σ : Perm (Fin 5)} {k : ℕ} (h : σ ^ 2 ^ k = 1) : σ ^ 8 = 1 := by
-  have hd : orderOf σ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨j, hj, hj'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  have h120 : orderOf σ ∣ 120 := by
-    have : Nat.card (Perm (Fin 5)) = 120 := by
-      rw [Nat.card_eq_fintype_card, Fintype.card_perm]; decide
-    rw [← this]
-    exact orderOf_dvd_natCard σ
-  have hj3 : j ≤ 3 := by
-    by_contra hlt
-    have h16 : 2 ^ 4 ∣ 120 := by
-      rw [hj'] at h120
-      exact (pow_dvd_pow 2 (by omega)).trans h120
-    norm_num at h16
-  have : orderOf σ ∣ 8 := by
-    rw [hj']
-    exact (pow_dvd_pow 2 hj3 : 2 ^ j ∣ 2 ^ 3)
-  exact orderOf_dvd_iff_pow_eq_one.mp this
-
 theorem sigma_aux {V : Subgroup Alt5} (hV : Nat.card V = 4) (ψ : Alt5 ≃* Alt5) (k : ℕ)
     (hk : ∀ a : Alt5, (⇑ψ)^[2 ^ k] a = a) (h1 : ∀ v ∈ V, ψ v ∈ V)
     (h2 : ∀ n ∈ Subgroup.normalizer (V : Set Alt5), ψ n * n⁻¹ ∈ V) :
@@ -122,7 +103,7 @@ theorem sigma_aux {V : Subgroup Alt5} (hV : Nat.card V = 4) (ψ : Alt5 ≃* Alt5
     rw [hk] at this
     calc σ ^ 2 ^ k * a = σ ^ 2 ^ k * a * (σ ^ 2 ^ k)⁻¹ * σ ^ 2 ^ k := by group
       _ = a * σ ^ 2 ^ k := by rw [← this]
-  have h4 : σ ^ 4 = 1 := perm5_pow_four σ (perm5_pow_eight hcent)
+  have h4 : σ ^ 4 = 1 := pow_four_of_pow_eight σ (pow_eight_of_pow hcent)
   obtain ⟨g, hg⟩ := exists_conj_kleinStd V hV
   set gp : Perm (Fin 5) := (g : Perm (Fin 5)) with hgp
   set τ : Perm (Fin 5) := gp⁻¹ * σ * gp with hτ

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD12E
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -22,8 +25,8 @@ theorem le_normalizer_of_le {m a0 r0 : ℕ} (hD : Data10212 T L I m a0 r0) (hr :
   set W := conjSubgroup X g with hW
   have hWV : W ≤ conjSubgroup (fsuVM T L I) g := conjSubgroup_mono_left g (le_V_of_eq ht hX)
   have hWM : W ≤ fsuM T L := hWV.trans hVg
-  have hWel : IsElemAbelian 2 W := B2F.isElemAbelian_mono hWV (isElemAbelian_conjSubgroup hV g)
-  have hW2 : IsPGroup 2 W := B2F.isPGroup_of_isElemAbelian hWel
+  have hWel : IsElemAbelian 2 W := Fan86.Sigma3.elem_mono hWV (isElemAbelian_conjSubgroup hV g)
+  have hW2 : IsPGroup 2 W := G92.isPGroup_two_of_elem hWel
   obtain ⟨K, hK, hKX⟩ : ∃ K, IsLi T L K ∧ X = ⁅fsuVM T L I, K⁆ := by
     rcases hX with rfl | rfl
     · exact ⟨L, Or.inl rfl, rfl⟩
@@ -43,7 +46,7 @@ theorem le_normalizer_of_le {m a0 r0 : ℕ} (hD : Data10212 T L I m a0 r0) (hr :
       (card_le_two_mul_card_inf_normalizer_V1 h37 h38 h hWM))
   set B := W ⊓ Subgroup.normalizer (Y : Set G) with hB
   have hBr := rank_le_X hD ht hY B (le_inf (inf_le_left.trans hWM) inf_le_right)
-    (B2F.isElemAbelian_mono inf_le_left hWel)
+    (Fan86.Sigma3.elem_mono inf_le_left hWel)
   have hWC : mQuot W (B ⊓ Subgroup.centralizer (Y : Set G)) ≤ r0 + 1 := by
     rw [mQuot_add (inf_le_left : B ⊓ Subgroup.centralizer (Y : Set G) ≤ B)
       (inf_le_left : B ≤ W)]
@@ -87,7 +90,7 @@ theorem wParam_pos {m a0 r0 : ℕ} (hD : Data10212 T L I m a0 r0) (hr : r0 + 2 �
     exact_mod_cast hgk.symm
   have hVg : conjSubgroup (fsuVM T L I) g ≤ fsuM T L := by
     rw [← hNV]
-    have := (mQuot_eq_zero_iff (isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g)
+    have := (mQuot_eq_zero_iff (isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g)
       inf_le_left).1 hk0
     rw [← this]
     exact inf_le_right

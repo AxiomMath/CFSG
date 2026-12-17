@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13820Aut4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +21,7 @@ theorem comm_mem_of_act20 {K : Subgroup G} {x : G} (hxN : x ∈ Subgroup.normali
   have h1 := congrArg (fun φ : MulAut (ModO2 K) => φ ((⟨k, hk⟩ : ↥K) : ModO2 K)) h
   simp only [Aut20.act20_mk, MulAut.one_apply] at h1
   have h2 := (QuotientGroup.eq (s := CFSG.pCore 2 ↥K)).1 h1.symm
-  rw [← pCoreOf_subgroupOf_eq K] at h2
+  rw [← subgroupOf_pCoreOf_eq K] at h2
   have h3 : k⁻¹ * (x * k * x⁻¹) ∈ pCoreOf 2 K := by simpa using Subgroup.mem_subgroupOf.mp h2
   have e : x * k * x⁻¹ * k⁻¹ = k * (k⁻¹ * (x * k * x⁻¹)) * k⁻¹ := by group
   rw [e]
@@ -51,7 +53,7 @@ theorem caseA20 {H K : Subgroup G} (hH : H ∈ S.Hz)
     have hxK := hXK hx
     set z := Aut20.mk20 K ⟨x, hxK⟩ with hz
     have hzc : z ∈ Subgroup.center (ModO2 K) := by
-      apply Aut20.mem_center_of_conj_eq_one20
+      apply ii4_mem_center_of_conj_eq_one
       rw [hz, ← Aut20.act20_of_mem hxK (hXN hx)]
       exact hcent x hx
     have hoTK : t * x * t⁻¹ * x ∈ T ⊓ K := ⟨hO2XT (htX x hx), hXK (pCoreOf_le 2 _ (htX x hx))⟩
@@ -82,7 +84,7 @@ theorem caseA20 {H K : Subgroup G} (hH : H ∈ S.Hz)
     have hz1 : z = 1 := Aut20.eq_one_of_two_odd20 (b := 1) (by simpa using hz21) hxodd hzm
     have hxO : x ∈ pCoreOf 2 K := by
       have h3 : (⟨x, hxK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 hz1
-      rw [← pCoreOf_subgroupOf_eq K] at h3
+      rw [← subgroupOf_pCoreOf_eq K] at h3
       exact Subgroup.mem_subgroupOf.mp h3
     obtain ⟨d, hd⟩ := pCoreOf_isPGroup 2 K ⟨x, hxO⟩
     have hd' : x ^ 2 ^ d = 1 := by simpa using congrArg Subtype.val hd
@@ -126,7 +128,7 @@ theorem caseA20 {H K : Subgroup G} (hH : H ∈ S.Hz)
     by_cases hhat : IsHatA6 L
     · rw [S.X13820_of_hat hhat]
       exact A5.le_normalizer_oTwoRes_of_le_normalizer
-        (Aut20.le_normalizer_commutator_left20 S.L1 (T ⊓ L))
+        (le_normalizer_commutator_left' S.L1 (T ⊓ L))
     · rw [S.X13820_of_not_hat hhat]
       exact Subgroup.le_normalizer
   have hHN : H ≤ Subgroup.normalizer (S.X13820 : Set G) := by
@@ -143,7 +145,7 @@ theorem caseA20 {H K : Subgroup G} (hH : H ∈ S.Hz)
       rw [h1]
       rfl
     have h3 := (QuotientGroup.eq (s := CFSG.pCore 2 ↥K)).1 h2
-    rw [← pCoreOf_subgroupOf_eq K] at h3
+    rw [← subgroupOf_pCoreOf_eq K] at h3
     have h4 : (t * k * t⁻¹)⁻¹ * (u * k * u⁻¹) ∈ pCoreOf 2 K := by
       simpa using Subgroup.mem_subgroupOf.mp h3
     have h5 := (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 K (K.inv_mem hu.2)) _).mp
@@ -168,7 +170,7 @@ theorem caseA20 {H K : Subgroup G} (hH : H ∈ S.Hz)
     have hle : S.X13820 ⊓ pCoreOf 2 K ≤ pCoreOf 2 S.X13820 := by
       refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
         ((pCoreOf_isPGroup 2 K).to_le inf_le_right)
-      exact F7.le_normalizer_inf Subgroup.le_normalizer
+      exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
         (hXN.trans (normalizer_le_normalizer_pCoreOf 2 K))
     have e : u⁻¹ * t * x * (u⁻¹ * t)⁻¹ * x =
         (u⁻¹ * (t * x * t⁻¹ * x) * u⁻¹⁻¹) * (u⁻¹ * x⁻¹ * u * x) := by group

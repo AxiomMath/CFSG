@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -17,32 +19,12 @@ variable {D : Type*} [Group D]
 
 variable {c w : D}
 
-theorem dihPow_val_add (hc4 : c ^ 4 = 1) (i j : ZMod 4) :
-    c ^ (i + j).val = c ^ i.val * c ^ j.val := by
-  rw [ZMod.val_add, ← pow_add]
-  have h : ∀ n : ℕ, c ^ (n % 4) = c ^ n := by
-    intro n
-    conv_rhs => rw [← Nat.div_add_mod n 4, pow_add, pow_mul, hc4, one_pow, one_mul]
-  exact h _
-
 theorem dihPow_val_sub (hc4 : c ^ 4 = 1) (i j : ZMod 4) :
     c ^ (j - i).val = (c ^ i.val)⁻¹ * c ^ j.val := by
-  have h := dihPow_val_add hc4 (j - i) i
+  have h := pow_val_add_four hc4 (j - i) i
   rw [sub_add_cancel] at h
   rw [h, (Commute.pow_pow_self c (j - i).val i.val).eq]
   group
-
-theorem dihPow_comm_w (hw2 : w * w = 1) (hw : w * c * w⁻¹ = c⁻¹) (k : ℕ) :
-    c ^ k * w = w * (c ^ k)⁻¹ := by
-  have hww : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw2
-  have h1 : w * c ^ k * w⁻¹ = (c ^ k)⁻¹ := by
-    have := conj_zpow (a := w) (b := c) (i := (k : ℤ))
-    rw [hw] at this
-    simpa using this.symm
-  rw [hww] at h1
-  calc c ^ k * w = (w * w) * c ^ k * w := by rw [hw2, one_mul]
-    _ = w * (w * c ^ k * w) := by group
-    _ = w * (c ^ k)⁻¹ := by rw [h1]
 
 theorem dihMap_mul (hc4 : c ^ 4 = 1) (hw2 : w * w = 1) (hw : w * c * w⁻¹ = c⁻¹)
     (x y : DihedralGroup 4) : dihMap c w (x * y) = dihMap c w x * dihMap c w y := by
@@ -51,7 +33,7 @@ theorem dihMap_mul (hc4 : c ^ 4 = 1) (hw2 : w * w = 1) (hw : w * c * w⁻¹ = c�
     cases y with
     | r j =>
       show c ^ (i + j).val = c ^ i.val * c ^ j.val
-      exact dihPow_val_add hc4 i j
+      exact pow_val_add_four hc4 i j
     | sr j =>
       show w * c ^ (j - i).val = c ^ i.val * (w * c ^ j.val)
       calc w * c ^ (j - i).val = w * ((c ^ i.val)⁻¹ * c ^ j.val) := by rw [dihPow_val_sub hc4]
@@ -62,7 +44,7 @@ theorem dihMap_mul (hc4 : c ^ 4 = 1) (hw2 : w * w = 1) (hw : w * c * w⁻¹ = c�
     cases y with
     | r j =>
       show w * c ^ (i + j).val = w * c ^ i.val * c ^ j.val
-      rw [dihPow_val_add hc4, mul_assoc]
+      rw [pow_val_add_four hc4, mul_assoc]
     | sr j =>
       show c ^ (j - i).val = w * c ^ i.val * (w * c ^ j.val)
       calc c ^ (j - i).val = (c ^ i.val)⁻¹ * c ^ j.val := dihPow_val_sub hc4 i j

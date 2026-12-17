@@ -47,7 +47,7 @@ theorem signalizer_prime_value_eq_fixed_hull [Finite GroupType]
   let hull := fixedNormalizedPrimeHull (ActorType := actor) (GroupType := target) primes
   change signalizerPrimeValue prime rank actor values primes selected = hull.map target.subtype
   have hull_properties := fixed_normalized_prime_hull_properties prime prime_prime
-    (elementary_abelian_isPGroup prime actor elementary) coprime primes
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) coprime primes
   have fixed_equal := signalizer_value_common_fixed prime rank actor values balanced member
   apply le_antisymm
   · apply iSup_le

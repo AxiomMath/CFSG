@@ -96,12 +96,12 @@ theorem isRootComponent_rank_two_E6
   obtain ⟨β, hβ, hβ2, hs⟩ : ∃ β ∈ Ψ, iform β β = 2 ∧ iform α β = -1 := by
     rcases (show iform α β₀ = 1 ∨ iform α β₀ = -1 by omega) with h | h
     · refine ⟨-β₀, hΨ.neg_mem _ hβ₀, ?_, ?_⟩
-      · rw [iform_neg_left_eq_neg, iform_neg_right_eq_neg, neg_neg, hnorm β₀ hβ₀]
-      · rw [iform_neg_right_eq_neg, h]
+      · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, neg_neg, hnorm β₀ hβ₀]
+      · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h]
     · exact ⟨β₀, hβ₀, hnorm β₀ hβ₀, h⟩
   have hne : α ≠ -β := by
     intro h
-    rw [h, iform_neg_left_eq_neg, hβ2] at hs
+    rw [h, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hβ2] at hs
     norm_num at hs
   have hroot : IsRoot Tag.E6 (α + β) :=
     isRoot_add_of_iform_neg (hΨ.isRoot α hα) (hΨ.isRoot β hβ) hne (by rw [hs]; norm_num)

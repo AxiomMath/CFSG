@@ -21,6 +21,9 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.KeyAbstract
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OrtHShell
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Inner
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Split
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -448,7 +451,7 @@ theorem kgFieldRestriction_orthogonalFixedBlock_nonsplit_of_semilinear
         (f := Subgroup.inclusion hC'.1) (Subgroup.inclusion_injective _)
     have hC'native : CFSG.IsQuasisimple ↥C' :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).1 hC'q
-    exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hC'native hC'solv
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hC'native hC'solv
   let d := Module.finrank K W
   let eW : W ≃ₗ[K] (Fin d → K) := (Module.finBasis K W).equivFun
   let Φ₁ : QuadraticForm K (Fin d → K) := QW.comp eW.symm
@@ -479,26 +482,13 @@ theorem kgFieldRestriction_orthogonalFixedBlock_nonsplit_of_semilinear
   exact kgFieldRestriction_orthogonalFixedBlock_coordinate_of_semilinear Φ hΦ b hb hodd h8 hε h1 eIso
     hdim hK hσ hS hSx hSQ C hC fC hfC
 
-theorem kgfni_kgInducedAut_congr_local
-    {X Y R : Type*} [Group X] [Group Y] [Group R]
-    (e : X ≃* Y) (θ : X ⧸ Subgroup.center X ≃* R) (f : MulAut X) :
-    kgInducedAut ((centerQuotCongr e).symm.trans θ) (e.symm.trans (f.trans e)) =
-      kgInducedAut θ f := by
-  ext x
-  obtain ⟨q, rfl⟩ := θ.surjective x
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-  simp [kgInducedAut, MulAut.congr_apply, centerQuotAut_mk, centerQuotCongr_mk,
-    MulEquiv.trans_apply]
-  rw [← centerQuotCongr_mk e (f y)]
-  exact MulEquiv.symm_apply_apply (centerQuotCongr e) _
-
 theorem kgfni_kgInducedAut_transport
     {X Y R : Type*} [Group X] [Group Y] [Group R]
     (e : X ≃* Y) (θ : Y ⧸ Subgroup.center Y ≃* R) (fX : MulAut X) (fY : MulAut Y)
     (hf : fY = e.symm.trans (fX.trans e)) :
     kgInducedAut ((centerQuotCongr e).trans θ) fX =
       kgInducedAut θ fY := by
-  have h := kgfni_kgInducedAut_congr_local e ((centerQuotCongr e).trans θ) fX
+  have h := kgfniRee_kgInducedAut_congr e ((centerQuotCongr e).trans θ) fX
   have hmark : (centerQuotCongr e).symm.trans ((centerQuotCongr e).trans θ) = θ := by
     ext y
     simp [MulEquiv.trans_apply]
@@ -516,12 +506,6 @@ theorem ggMarkingAll_transport
   intro lab R _ I F θ hθ
   rw [← kgfni_kgInducedAut_transport e θ fX fY hf]
   exact hθ
-
-theorem mulAut_congr_apply_apply
-    {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (f : MulAut X) (x : X) :
-    MulAut.congr e f (e x) = e (f x) := by
-  rw [MulAut.congr_apply]
-  simp [MulEquiv.trans_apply]
 
 theorem matrixLinearEquiv_stated_of_orthDerived
     {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
@@ -774,11 +758,11 @@ theorem kgFieldRestriction_orthogonalCentralizer_of_semilinear
   · classical
     let G : Matrix ι ι K := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
     have hG : IsUnit G.det := by
-      simpa [G] using ggOmegaBlk_G_isUnit_det Φ hΦ
+      simpa [G] using polarGram_isUnit_det Φ hΦ
     have hGh : Matrix.transpose (G.map (RingHom.id K)) = G := by
       simpa [G] using ggOmegaBlk_G_transpose Φ
     have hbquad : ∀ v : ι → K, Φ (Matrix.mulVec ((b : GL ι K) : Matrix ι ι K) v) = Φ v := by
-      have hbiso := CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore ⇑Φ hb
+      have hbiso := LocalAnalysis.RankFourTheoremC.crossExcCl_statedOmega_le ⇑Φ hb
       intro v
       exact CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore hbiso v
     have hSUb : Matrix.transpose (((b : GL ι K) : Matrix ι ι K).map (RingHom.id K)) *
@@ -937,7 +921,7 @@ theorem kgFieldRestriction_orthogonalSuppliedSemilinear
   have hcent : MonoidHom.eqLocus
         (MulAut.conj bStated : StatedOmega ⇑Q →* StatedOmega ⇑Q)
         (MonoidHom.id (StatedOmega ⇑Q)) = omegaCentralizerSubgroup Q bGL := by
-    rw [CFSG.RankThree.PartOne.F106.eqLocus_conj_eq_centralizer]
+    rw [eqLocus_mulAut_conj]
     ext x
     simp only [omegaCentralizerSubgroup, Subgroup.mem_comap,
       Subgroup.mem_centralizer_singleton_iff]
@@ -976,7 +960,7 @@ theorem kgFieldRestriction_orthogonalSuppliedSemilinear
   have htoLin : Matrix.toLin' (bGL : Matrix (Fin d) (Fin d) K) =
       (matrixLinearEquiv data.gamma.val : Module.End K (Fin d → K)) := by
     ext v
-    simp [Matrix.toLin'_apply, matrixLinearEquiv_apply, hbcoeff]
+    simp [Matrix.toLin'_apply', matrixLinearEquiv_apply, hbcoeff]
   have hfix : ∀ a ∈ primaryFactors
         (Matrix.toLin' (bGL : Matrix (Fin d) (Fin d) K)), a.map sigma = a := by
     intro a ha

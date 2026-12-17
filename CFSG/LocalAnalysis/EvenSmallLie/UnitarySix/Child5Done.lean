@@ -41,7 +41,7 @@ theorem n1PInput_of (hA : HypAutInput) (hcase : CaseInput) (hK : K1ModelInput) :
     fun v hv => hH.V₁_sq hset.nonab hset.kProper hv
   have hN := hH.yamada_4_16_3 hB hC hV hQq h416 hcase'
   obtain ⟨h4a, h4b⟩ := hH.yamada_4_16_4 hB hC hV hQq h416 hcase'
-  have s0 := section3Out hset hZ hQ htL ht F4 nat_card_F4 e ⊥ ⊥ ⊥ ⊥ ⊥ ⊥
+  have s0 := section3Out hset hZ hQ htL ht F4 LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four e ⊥ ⊥ ⊥ ⊥ ⊥ ⊥
   have hY13 := y13Hyp_of hH hB hC hV h416 hco s0.K₁_A₁ hN
   obtain ⟨χ, hχS, hχK⟩ := hK hset hZ hQ htL ht e
   obtain ⟨f1, f2, f3, f4, f5, f6, f7⟩ := YamadaN2.Y13Hyp.P_facts hY13 YamadaInputs.l44Input χ hχS

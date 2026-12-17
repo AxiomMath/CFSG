@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSLP
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicMovedPerfect
 public import CFSG.Sporadic.Th.TableSpec
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -292,7 +294,7 @@ theorem fi24Kd_le_commutator (h : fi24KdChainsOK = true) :
 theorem fi24Kd_eq (h : fi24KdChainsOK = true) :
     fi24Kd = ⁅fi24K, fi24K⁆ := by
   have hle : fi24Kd ≤ fi24K := (fi24Kd_le_commutator h).trans (Subgroup.commutator_le_self _)
-  refine le_antisymm (fi24Kd_le_commutator h) (commutator_le_of_relIndex_two ?_)
+  refine le_antisymm (fi24Kd_le_commutator h) (J2Cover.External.commutator_le_of_index_two ?_)
   have h1 := Subgroup.card_mul_index (fi24Kd.subgroupOf fi24K)
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, card_fi24Kd h, card_fi24K] at h1
   omega

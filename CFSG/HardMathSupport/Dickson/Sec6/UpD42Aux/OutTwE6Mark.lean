@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMarkingE6Tw
 public import CFSG.LieType.Chevalley.TwistedE6NormalForm
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,7 +37,7 @@ theorem rawMarking_of_mem_twistedE6Inndiag {S : Type} [Group S]
       e (((g : ModGL TwistTag.E6.tag K)) : Module.End K (RootModule TwistTag.E6.tag K))) :=
     fun g => hT _
   have hZ : Subgroup.center ↥H = ⊥ :=
-    InnerDiagE6.center_eq_bot_of_mulEquiv (θ.trans T') hZS
+    center_eq_bot_congr (θ.trans T') hZS
   let q := centerQuotEquivOfBot hZ
   let ε : ↥(twistedE6RootGroup K σ) ≃* LargeEvenCenterQuot H := T'.trans q.symm
   let θ' : S ⧸ Subgroup.center S ≃* LargeEvenCenterQuot H :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthCore
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLGraph
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -181,7 +182,7 @@ theorem orth_oddCoreIn_eq_bot_of_data [Finite K] (hK : ringChar K ≠ 2) (hn : 3
       rw [map_mul, map_mul, map_inv]
       exact hLn _ hh _ hg'
     exact apply_proj_eq_of_commute hinj (commute_of_mem_pPrimeCore ((map_mono hFΩ).trans hle)
-      hFimq hFsub (even_card_of_isQuasisimple hFimq) hy ⟨g, hg, rfl⟩)
+      hFimq hFsub (GH74.GLS.Prop27.even_card_of_quasisimple hFimq) hy ⟨g, hg, rfl⟩)
   have hΩsup : ΩS ≤ ⨆ i, (L i).comap SpecialLinearGroup.toGL := by
     have h1 : (⨆ i, (L i).comap SpecialLinearGroup.toGL).map SpecialLinearGroup.toGL = Ω := by
       rw [Subgroup.map_iSup]

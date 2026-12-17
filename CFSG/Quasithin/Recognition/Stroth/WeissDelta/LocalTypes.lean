@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.LocalFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -377,7 +378,7 @@ theorem RootFacts.exists_odd_torus [Finite H] {n : ℕ} (hn : 3 ≤ n) {z : V}
     rw [show orderOf t = orderOf tGz from Subgroup.orderOf_coe tGz]
     exact orderOf_map_dvd _ _
   obtain ⟨m, hmodd, hmimg⟩ :=
-    exists_odd_pow_map_eq (localPermHom (H := H) Γ z) aGz hφa_odd
+    exists_pow_odd_order (localPermHom (H := H) Γ z) aGz hφa_odd
   let b : H := ((aGz ^ m : Gz) : H)
   have hb_eq : b = a ^ m := by
     simp [b, a]

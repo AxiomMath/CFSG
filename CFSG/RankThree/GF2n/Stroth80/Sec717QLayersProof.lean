@@ -199,7 +199,7 @@ theorem exists_opm_eq_smul_of_layerModel [Finite K] [CharP K 2] [Algebra (ZMod 2
           (PartOne.K159.Klein.rho (η r)⁻¹).toLinearMap := by
     intro r G hG
     refine LinearMap.ext fun u => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hΨ]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hΨ]
     set t := ψ.symm u with ht
     have hrT' : φ (r : X)⁻¹ t ∈ T := D.Rb_T _ (Rb.inv_mem r.2) t t.2
     set t' : ↥T := ⟨φ (r : X)⁻¹ t, hrT'⟩ with ht'

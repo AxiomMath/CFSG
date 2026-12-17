@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch3E213MP5C
 import all CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelA6
 import all CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelA6Enc
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,7 +41,7 @@ theorem swap_of_moves (γ : MulAut M6) (hU : U6.map γ.toMonoidHom = U6)
       exact lt_of_le_of_ne (Subgroup.map_mono h1.le)
         fun h => h1.ne (Subgroup.map_injective γ.injective h)
     · refine lt_top_iff_ne_top.2 fun h => h2.ne ?_
-      rw [← P5.map_symm_map γ X, h, ← MonoidHom.range_eq_map]
+      rw [← map_symm_map_mulEquiv γ X, h, ← MonoidHom.range_eq_map]
       exact MonoidHom.range_eq_top.2 γ.symm.surjective
   have ha := (hover Ka U6_lt_Ka Ka_lt_top).resolve_left hK
   refine ⟨ha, (hover Kb U6_lt_Kb Kb_lt_top).resolve_right fun h => ?_⟩
@@ -88,13 +90,13 @@ theorem map_Ra_Rb (γ : MulAut M6) (hU : U6.map γ.toMonoidHom = U6)
     Ra.map γ.toMonoidHom = Rb ∧ Rb.map γ.toMonoidHom = Ra := by
   have hU' : U6.map γ.symm.toMonoidHom = U6 := by
     conv_lhs => rw [← hU]
-    exact P5.map_symm_map γ U6
-  have hKa' : Kb.map γ.symm.toMonoidHom = Ka := by rw [← hK.1]; exact P5.map_symm_map γ Ka
-  have hKb' : Ka.map γ.symm.toMonoidHom = Kb := by rw [← hK.2]; exact P5.map_symm_map γ Kb
+    exact map_symm_map_mulEquiv γ U6
+  have hKa' : Kb.map γ.symm.toMonoidHom = Ka := by rw [← hK.1]; exact map_symm_map_mulEquiv γ Ka
+  have hKb' : Ka.map γ.symm.toMonoidHom = Kb := by rw [← hK.2]; exact map_symm_map_mulEquiv γ Kb
   refine ⟨le_antisymm (map_Ra_le γ hU hK.1) ?_, le_antisymm (map_Rb_le γ hU hK.2) ?_⟩
-  · calc Rb = (Rb.map γ.symm.toMonoidHom).map γ.toMonoidHom := (P5.map_map_symm γ Rb).symm
+  · calc Rb = (Rb.map γ.symm.toMonoidHom).map γ.toMonoidHom := (CFSG.map_symm_map' γ Rb).symm
       _ ≤ Ra.map γ.toMonoidHom := Subgroup.map_mono (map_Rb_le γ.symm hU' hKa')
-  · calc Ra = (Ra.map γ.symm.toMonoidHom).map γ.toMonoidHom := (P5.map_map_symm γ Ra).symm
+  · calc Ra = (Ra.map γ.symm.toMonoidHom).map γ.toMonoidHom := (CFSG.map_symm_map' γ Ra).symm
       _ ≤ Rb.map γ.toMonoidHom := Subgroup.map_mono (map_Ra_le γ.symm hU' hKb')
 
 theorem le_Ra_inf_Rb (γ : MulAut M6)

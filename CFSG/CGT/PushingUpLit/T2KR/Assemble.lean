@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KR.PairStar
 public import CFSG.CGT.PushingUpLit.T2KR.Count4
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -45,8 +46,8 @@ theorem relIndex_Q_eq (hP : PairFacts H P B D) (hBLQ : ¬ B ≤ L ⊔ QM L M) :
   obtain ⟨-, hD4, -⟩ := hP.step610 hBLQ
   have hPQ := hP.step67 hBLQ
   have hDPB : D.relIndex P = D.relIndex B := by
-    have h1 := PairFacts.relIndex_mul_card_of_le hP.D_le_P
-    have h2 := PairFacts.relIndex_mul_card_of_le hP.D_le_B
+    have h1 := relIndex_mul_card_of_le hP.D_le_P
+    have h2 := relIndex_mul_card_of_le hP.D_le_B
     rw [hP.card_PB, ← h2] at h1
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
   rw [← Subgroup.relIndex_mul_relIndex D P (QM L M) hP.D_le_P hP.P_le_Q, hDPB, hD4, hPQ]
@@ -57,7 +58,7 @@ theorem QM_eq_blockU_of_card_two (hP : PairFacts H P B D) (hBLQ : ¬ B ≤ L ⊔
   have hq : Nat.card (Fq n) = 4 := by
     rw [GaloisField.card 2 n H.n_ne_zero, hn]
     norm_num
-  have hQ := PairFacts.relIndex_mul_card_of_le hP.D_le_Q
+  have hQ := relIndex_mul_card_of_le hP.D_le_Q
   rw [hP.relIndex_Q_eq hBLQ, hD] at hQ
   have hV : Nat.card ↥(blockU L) = 16 := by
     rw [H.card_V, hq]

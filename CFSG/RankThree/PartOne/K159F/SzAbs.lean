@@ -16,8 +16,6 @@ public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LieType.Ree.SuzukiSimple
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
@@ -39,6 +37,10 @@ public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,62 +51,9 @@ open CFSG.RankThree.PartOne.Census3 (IsoLie)
 
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
-theorem isSylowOf_map' {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup X} (h : CFSG.ABGLocalTools.IsSylowOf p P K) (f : X →* Y) :
-    CFSG.ABGLocalTools.IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
-theorem isElemAb_of_le' {p : ℕ} {G : Type*} [Group G] {A K : Subgroup G}
-    (hA : IsElementaryAbelian p ↥A) (hKA : K ≤ A) : IsElementaryAbelian p ↥K :=
-  CFSG.IsElementaryAbelian.of_le hA hKA
-
 section Inner
 
 variable {Q : Type} [Group Q]
-
-theorem center_eq_bot_of_simple {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : a ∈ Subgroup.center Q := h ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 this b).symm)
-
-theorem conj_injective_of_center_eq_bot (hc : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have : g ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have := congrArg (fun φ : MulAut Q => φ h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc h * g = (g * h * g⁻¹) * g := by rw [this]
-      _ = g * h := by group
-  rw [hc] at this
-  exact Subgroup.mem_bot.1 this
-
-theorem centralizer_inner_eq_bot (hc : Subgroup.center Q = ⊥) :
-    Subgroup.centralizer (Inn Q : Set (MulAut Q)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro φ hφ
-  rw [Subgroup.mem_bot]
-  apply MulEquiv.ext
-  intro g
-  rw [MulAut.one_apply]
-  have h1 : MulAut.conj g * φ = φ * MulAut.conj g :=
-    (Subgroup.mem_centralizer_iff.1 hφ (MulAut.conj g) ⟨g, rfl⟩)
-  have h4 : MulAut.conj (φ g) = φ * MulAut.conj g * φ⁻¹ := by
-    apply MulEquiv.ext
-    intro m
-    simp [MulAut.conj_apply, map_mul, map_inv]
-  have h2 : MulAut.conj (φ g) = MulAut.conj g := by
-    rw [h4, ← h1, mul_inv_cancel_right]
-  exact conj_injective_of_center_eq_bot hc h2
 
 end Inner
 
@@ -122,12 +71,12 @@ theorem sz_inner_of_commute
     E₁.map ρ ≤ Inn Q := by
   classical
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hc : Subgroup.center Q = ⊥ := center_eq_bot_of_simple hnab
-  have hconj := conj_injective_of_center_eq_bot hc
+  have hc : Subgroup.center Q = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
+  have hconj := conj_inj_of_center_bot hc
   let eS : Q ≃* ↥(Inn Q) := MonoidHom.ofInjective hconj
   have hSz : SzSylow ↥(Inn Q) := SzSylow.of_mulEquiv eS.symm (szSylow_of_isoLie hiso)
   have hsimple : IsSimpleGroup ↥(Inn Q) := MulEquiv.isSimpleGroup eS.symm
-  have hC := centralizer_inner_eq_bot hc
+  have hC := GH74.Generic.S45.centralizer_inner_bot hc
   have : Finite (MulAut Q) :=
     Finite.of_injective (fun f : MulAut Q => (f : Q → Q)) DFunLike.coe_injective
   by_contra hE
@@ -139,7 +88,7 @@ theorem sz_inner_of_commute
   have hTsyl₁ : CFSG.ABGLocalTools.IsSylowOf 5 (P₁ ⊓ X₁) X₁ :=
     hP'.inf_of_le_normalizer hXK hK
   have hTsyl : CFSG.ABGLocalTools.IsSylowOf 5 T (Inn Q) := by
-    have := isSylowOf_map' hTsyl₁ ρ
+    have := Quasithin.H13.NQBlock.isSylowOf_map' hTsyl₁ ρ
     rwa [hX] at this
   have hTS : T ≤ Inn Q := hTsyl.le
   have hTcard : Nat.card T = 25 := by
@@ -214,8 +163,8 @@ theorem card_le_five_of_elemAb_inner
     Nat.card R ≤ 5 := by
   classical
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hc : Subgroup.center Q = ⊥ := center_eq_bot_of_simple hnab
-  have hconj := conj_injective_of_center_eq_bot hc
+  have hc : Subgroup.center Q = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
+  have hconj := conj_inj_of_center_bot hc
   let eS : Q ≃* ↥(Inn Q) := MonoidHom.ofInjective hconj
   have hSz : SzSylow ↥(Inn Q) := SzSylow.of_mulEquiv eS.symm (szSylow_of_isoLie hiso)
   have hRp : IsPGroup 5 (R.subgroupOf (Inn Q)) := (hRab.isPGroup 5 ↥R).comap_subtype
@@ -250,7 +199,7 @@ theorem card_map_le_twentyfive
       rintro _ ⟨x, hx, rfl⟩
       exact (QuotientGroup.eq_one_iff _).1 (MonoidHom.mem_ker.1 hx)
     have hKab : IsElementaryAbelian 5 ↥K :=
-      isElemAb_of_le' hEhab (Subgroup.map_subtype_le _)
+      isElemAb_of_le hEhab (Subgroup.map_subtype_le _)
     have := card_le_five_of_elemAb_inner hnab hiso hKS hKab
     rwa [hK, Subgroup.card_map_of_injective Eh.subtype_injective] at this
   calc Nat.card Eh = Nat.card χ.ker * Nat.card χ.range := hmul.symm

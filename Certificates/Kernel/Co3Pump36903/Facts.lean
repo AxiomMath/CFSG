@@ -8,6 +8,8 @@ public import Certificates.Data.Co3Pump
 public meta import Certificates.Data.Co3Pump
 import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
+import CFSG.Shared.Certificates.Kernel.Sporadic.Co3.C
 
 public section
 
@@ -22,9 +24,6 @@ open CFSG.Monster.B.Fischer CFSG.Monster.B.Mathieu CFSG.Sporadic.Schreier.Co3
   CFSG.Sporadic.Schreier.Co3.Native
 open CFSG.HardMathSupport.Solomon.Coordinator.Co3Pump
 open CFSG.Monster.B.Co2 (allLt_iff)
-
-theorem pL {k : Nat} (hk : k < 6) : permB 276 9 (KernelCo3Pair.PTN.L k) = true :=
-  KernelCo3Pair.pP hk
 
 theorem sift_of {k : Nat} (hk : k < 6) :
     inP (levels ()) (unpack 276 9 (KernelCo3Pair.PTN.L k)) = true :=
@@ -63,22 +62,22 @@ theorem fuseCheck_eq : fuseCheck () = true := by
   dsimp only
   simp only [Bool.and_eq_true, allLt_iff]
   refine ⟨fun i hi => ?_, fun k hk => ?_⟩
-  · rw [fg_get hi, validA_of (pL (by omega)), sift_of (by omega)]
+  · rw [fg_get hi, validA_of (CertificateChecks.KernelCo3Pair.pP (by omega)), sift_of (by omega)]
     exact ⟨rfl, rfl⟩
   · have h := fuse_all k hk
     unfold fuseK at h
-    simp only [Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true', bq, bqf] at h
+    simp only [Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true', CFSG.beq_eq_true, CFSG.beqF_iff] at h
     simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
     rcases h with (h | ⟨hp, hr⟩) | ⟨⟨⟨⟨hp1, hp2⟩, hg⟩, hd⟩, he⟩
     · exact Or.inl (Or.inl h)
     · exact Or.inl (Or.inr ⟨hp, hr⟩)
     · refine Or.inr ⟨⟨⟨⟨hp1, hp2⟩, hg⟩, hd⟩, ?_⟩
-      have pc := pcj (pL (k := tGen[k]!) (by omega)) (pDE hp1)
+      have pc := pcj (CertificateChecks.KernelCo3Pair.pP (k := tGen[k]!) (by omega)) (pDE hp1)
       have e := eqU (pDE hk) pc
-      rw [E_get hk, E_get hp1, fg_get hg, conj_unpack' hw (pL (by omega)) (pDE hp1)]
+      rw [E_get hk, E_get hp1, fg_get hg, conj_unpack' hw (CertificateChecks.KernelCo3Pair.pP (by omega)) (pDE hp1)]
       unfold cj cm at e he
       rw [e]
-      exact bq.2 he
+      exact CFSG.beq_eq_true.2 he
 
 theorem pair_core {gs : Array (Array ℕ)} {b C : ℕ} (hb : b + 2 ≤ 6)
     (hg : ∀ i < 2, gs[i]! = unpack 276 9 (KernelCo3Pair.PTN.L (b + i)))
@@ -91,7 +90,7 @@ theorem pair_core {gs : Array (Array ℕ)} {b C : ℕ} (hb : b + 2 ≤ 6)
   have h := Orb.allN_iff.1 hk i hi
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨hc, h5⟩, h1⟩ := h
-  have p := pL (k := b + i) (by omega)
+  have p := CertificateChecks.KernelCo3Pair.pP (k := b + i) (by omega)
   rw [hg i hi, validA_of p, sift_of (by omega), commA_eq p hC, powEq_id hw p, eqA_id hw p, hc, h5,
     h1]
   rfl
@@ -99,7 +98,7 @@ theorem pair_core {gs : Array (Array ℕ)} {b C : ℕ} (hb : b + 2 ≤ 6)
 theorem pairACheck_eq : pairACheck () = true := by
   have hs : (pairGensA ()).size = 2 := by simp [pairGensA]
   have hE := enum_of KernelCo3Pair.bindA KernelCo3Pair.pAG KernelCo3Pair.EA.ok
-    KernelCo3Pair.hkeys KernelCo3Pair.kEAkeys
+    KernelCo3Tw.base_lt KernelCo3Pair.kEAkeys
     (fuel := 2000) (by rw [Nat.eq_of_beq_eq_true KernelCo3Pair.eA.2.1]; norm_num)
   have hN := Nat.eq_of_beq_eq_true KernelCo3Pair.eA.2.1
   unfold pairACheck pairCheck
@@ -111,7 +110,7 @@ theorem pairACheck_eq : pairACheck () = true := by
 theorem pairBCheck_eq : pairBCheck () = true := by
   have hs : (pairGensB ()).size = 2 := by simp [pairGensB]
   have hE := enum_of KernelCo3Pair.bindB KernelCo3Pair.pBG KernelCo3Pair.EB.ok
-    KernelCo3Pair.hkeys KernelCo3Pair.kEBkeys
+    KernelCo3Tw.base_lt KernelCo3Pair.kEBkeys
     (fuel := 20000) (by rw [Nat.eq_of_beq_eq_true KernelCo3Pair.eB.2.1]; norm_num)
   have hN := Nat.eq_of_beq_eq_true KernelCo3Pair.eB.2.1
   unfold pairBCheck pairCheck

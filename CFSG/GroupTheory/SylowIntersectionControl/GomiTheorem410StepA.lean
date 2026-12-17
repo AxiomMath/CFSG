@@ -15,6 +15,7 @@ import CFSG.Quasithin.Background.B6Basic
 import TauCeti.GroupTheory.Elementary
 public import CFSG.GroupTheory.SylowIntersectionControl.CharPair
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -40,7 +41,7 @@ private theorem hQC_s4a :
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
   exact (Subgroup.mem_centralizer_iff.mp
-    (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_centerOf (pCoreOf 2 G) hv).2 q hq).symm
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 G) hv).2 q hq).symm
 
 omit [Finite Ω] in
 private theorem core_C_normal_s4a :
@@ -49,7 +50,7 @@ private theorem core_C_normal_s4a :
   have hVG : G ≤ Subgroup.normalizer (gomiV G : Set Ω) := le_normalizer_gomiV_s4a
   have hC : G ≤ Subgroup.normalizer
       (Subgroup.centralizer (gomiV G : Set Ω) : Set Ω) :=
-    CFSG.Quasithin.B6.le_normalizer_centralizer (H := G) (V := gomiV G) hVG
+    CFSG.Quasithin.B6.le_normalizer_centralizer (H := G) (E := gomiV G) hVG
   exact (le_inf (Subgroup.le_normalizer (H := G)) hC).trans
     (Subgroup.inf_normalizer_le_normalizer_inf
       (H := (G : Subgroup Ω)) (K := Subgroup.centralizer (gomiV G : Set Ω)))
@@ -129,7 +130,7 @@ private theorem gomi410_reg_sup_s4a (hchar : CharTwo G)
     f.IsRegular ((G ⊓ Subgroup.centralizer (gomiV G : Set Ω)) ⊔ S) := by
   have hVle : omegaOneCenterOf S ≤ gomiV G :=
     omegaOneCenterOf_le_gomiV_of_pCoreOf_le hchar hS.1
-      (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hS)
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf hS)
   have hCSleG : (G ⊓ Subgroup.centralizer (gomiV G : Set Ω)) ⊔ S ≤ G :=
     sup_le inf_le_left hS.1
   have hSyl : CFSG.ABGLocalTools.IsSylowOf 2 S
@@ -147,7 +148,7 @@ private theorem gomi410_reg_sup_s4a (hchar : CharTwo G)
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     exact (Subgroup.mem_centralizer_iff.mp
-      (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_centerOf S hx).2 s hs).symm
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S hx).2 s hs).symm
 
 omit [Finite Ω] in
 private theorem gomi410_H_ne_s4a (N T H : Subgroup Ω)
@@ -204,7 +205,7 @@ private noncomputable def gomi410_setup_s4a (N : Subgroup Ω)
       (Subgroup.inf_normalizer_le_normalizer_inf (H := S) (K := N)))
   have hTleH : T ≤ H := inf_le_left.trans hSleH
   have hQleT : pCoreOf 2 G ≤ T :=
-    le_inf (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hS) (hQC_s4a.trans hCN)
+    le_inf (Quasithin.pCoreOf_le_of_isSylowTwoOf hS) (hQC_s4a.trans hCN)
   have hNCT : N = (G ⊓ Subgroup.centralizer (gomiV G : Set Ω)) ⊔ T := by
     refine le_antisymm ?_ (sup_le hCN hT.1)
     have hCnormalN : ((G ⊓ Subgroup.centralizer (gomiV G : Set Ω)).subgroupOf N).Normal :=

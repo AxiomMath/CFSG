@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.J4.QTElem
 public import Batteries.Data.Nat.Bitwise.Lemmas
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -31,34 +32,6 @@ theorem mem_Kc {H : Subgroup G} {b : ℕ → G} {x : G} {m : ℕ} :
         · exact h3⟩
     · rintro ⟨h1, h2⟩
       exact ⟨⟨h1, fun i hi => h2 i (by omega)⟩, h2 m (by omega)⟩
-
-theorem orbit_stab_bound [Finite G] (K : Subgroup G) (b : G) (n : ℕ) (t : ℕ → G)
-    (ht : ∀ k < n, t k ∈ K)
-    (hd : ∀ k < n, ∀ k' < n, t k * b * (t k)⁻¹ = t k' * b * (t k')⁻¹ → k = k') :
-    n * Nat.card ↥(K ⊓ Subgroup.centralizer {b}) ≤ Nat.card ↥K := by
-  classical
-  have hs : ∀ s : ↥(K ⊓ Subgroup.centralizer {b}), (s : G) * b * (s : G)⁻¹ = b := by
-    intro s
-    have := Subgroup.mem_centralizer_iff.1 s.2.2 b (Set.mem_singleton b)
-    rw [mul_inv_eq_iff_eq_mul]
-    exact this.symm
-  let f : Fin n × ↥(K ⊓ Subgroup.centralizer {b}) → ↥K := fun p =>
-    ⟨t p.1 * p.2, K.mul_mem (ht _ p.1.2) p.2.2.1⟩
-  have hf : Function.Injective f := by
-    rintro ⟨k, s⟩ ⟨k', s'⟩ h
-    have h1 : t k * (s : G) = t k' * (s' : G) := congrArg Subtype.val h
-    have h2 : t k * b * (t k)⁻¹ = t k' * b * (t k')⁻¹ := by
-      calc t k * b * (t k)⁻¹ = t k * ((s : G) * b * (s : G)⁻¹) * (t k)⁻¹ := by rw [hs]
-        _ = (t k * (s : G)) * b * (t k * (s : G))⁻¹ := by group
-        _ = (t k' * (s' : G)) * b * (t k' * (s' : G))⁻¹ := by rw [h1]
-        _ = t k' * ((s' : G) * b * (s' : G)⁻¹) * (t k')⁻¹ := by group
-        _ = t k' * b * (t k')⁻¹ := by rw [hs]
-    have hk : k = k' := Fin.ext (hd k k.2 k' k'.2 h2)
-    subst hk
-    have : (s : G) = s' := mul_left_cancel h1
-    rw [Subtype.ext this]
-  have := Nat.card_le_card_of_injective f hf
-  simpa [Nat.card_prod] using this
 
 theorem chain_bound [Finite G] (H : Subgroup G) (b : ℕ → G) (cnt : ℕ → ℕ) (t : ℕ → ℕ → G)
     (m : ℕ) (ht : ∀ j < m, ∀ k < cnt j, t j k ∈ Kc H b j)

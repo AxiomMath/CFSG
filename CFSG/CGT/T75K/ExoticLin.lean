@@ -43,10 +43,6 @@ theorem sv_neg (g : SL(n, F)) (x : Fin n → F) : sv g (-x) = - sv g x :=
 theorem sv_ext {g h : SL(n, F)} (e : ∀ x, sv g x = sv h x) : g = h :=
   Subtype.ext (Matrix.ext_iff_mulVec.2 e)
 
-theorem add_self_of_char_two [CharP F 2] (v : Fin n → F) : v + v = 0 := by
-  have h20 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  rw [← two_smul F v, h20, zero_smul]
-
 theorem ncard_range_smul_le [Finite F] (p : Fin n → F) :
     (Set.range (fun a : F => a • p)).ncard ≤ Nat.card F := by
   rw [← Set.image_univ, ← Set.ncard_univ F]
@@ -185,7 +181,7 @@ theorem exists_transv {f' : Dual F (Fin n → F)} {p : Fin n → F} (h : f' p = 
       LinearEquiv.transvection h := congrArg Subtype.val h1
   refine ⟨fun x => ?_, h2⟩
   have h3 := congrArg (fun e : (Fin n → F) ≃ₗ[F] (Fin n → F) => e x) h2
-  simp only [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+  simp only [Matrix.SpecialLinearGroup.toLin'_apply, 
     LinearEquiv.transvection.apply] at h3
   exact h3
 
@@ -222,7 +218,7 @@ theorem exists_data_of_isTransvection {u : SL(n, F)} (hu : IsTransvection u) :
   obtain ⟨hf, hp⟩ := ne_zero_of_transvection_ne_one hfv hne
   refine ⟨f₀, p, hfv, hf, hp, fun y => ?_⟩
   have h3 := congrArg (fun e : (Fin n → F) ≃ₗ[F] (Fin n → F) => e y) he
-  simp only [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+  simp only [Matrix.SpecialLinearGroup.toLin'_apply, 
     LinearEquiv.transvection.apply] at h3
   exact h3
 

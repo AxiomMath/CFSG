@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Late.Uniqueness
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -21,10 +23,6 @@ variable {G : Type*} [Group G]
     Prop :=
   ∀ S ∈ maxIn 𝒬 Y, ∀ T ∈ maxIn 𝒬 Y, IsConjIn (W ⊓ Y) S T
 
-theorem map_conj_one (S : Subgroup G) : S.map (MulAut.conj (1 : G)).toMonoidHom = S := by
-  ext x
-  simp
-
 theorem map_conj_map_conj (S : Subgroup G) (v w : G) :
     (S.map (MulAut.conj w).toMonoidHom).map (MulAut.conj v).toMonoidHom =
       S.map (MulAut.conj (v * w)).toMonoidHom := by
@@ -34,12 +32,12 @@ theorem map_conj_map_conj (S : Subgroup G) (v w : G) :
   simp [MulAut.conj_apply, mul_assoc]
 
 theorem isConjIn_refl (W S : Subgroup G) : IsConjIn W S S :=
-  ⟨1, one_mem W, (map_conj_one S).symm⟩
+  ⟨1, one_mem W, (LieType.Steinberg.map_conj_one S).symm⟩
 
 theorem IsConjIn.symm {W S T : Subgroup G} (h : IsConjIn W S T) : IsConjIn W T S := by
   obtain ⟨w, hw, rfl⟩ := h
   refine ⟨w⁻¹, inv_mem hw, ?_⟩
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_one]
+  rw [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
 
 theorem IsConjIn.trans {W S T U : Subgroup G} (h₁ : IsConjIn W S T) (h₂ : IsConjIn W T U) :
     IsConjIn W S U := by
@@ -60,19 +58,10 @@ theorem maximal_map_conj {W : Subgroup G} {𝒬 : Set (Subgroup G)}
   have hR' := hW R hR w⁻¹ (inv_mem hw)
   have hSR : S ≤ R.map (MulAut.conj w⁻¹).toMonoidHom := by
     have := Subgroup.map_mono (f := (MulAut.conj w⁻¹).toMonoidHom) hle
-    rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one] at this
+    rwa [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at this
   have hRS := hS.2 hR' hSR
   have := Subgroup.map_mono (f := (MulAut.conj w).toMonoidHom) hRS
-  rwa [map_conj_map_conj, mul_inv_cancel, map_conj_one] at this
-
-theorem le_normalizer_inf {A X Y : Subgroup G} (hX : A ≤ Subgroup.normalizer (X : Set G))
-    (hY : A ≤ Subgroup.normalizer (Y : Set G)) :
-    A ≤ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hX ha) h,
-    Subgroup.mem_normalizer_iff.mp (hY ha) h]
+  rwa [map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one] at this
 
 variable [Finite G]
 
@@ -135,7 +124,7 @@ theorem inf_eq_bot_of_not_isConjIn (hp : ∀ S ∈ 𝒬, IsPGroup p S)
   by_contra hD
   set D := S₀ ⊓ T₀
   have hAD : A ≤ Subgroup.normalizer (D : Set G) :=
-    le_normalizer_inf (hA S₀ hS₀.prop) (hA T₀ hT₀.prop)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hA S₀ hS₀.prop) (hA T₀ hT₀.prop)
   have hD𝒬 : D ∈ 𝒬 := hsub S₀ hS₀.prop D inf_le_left hAD
   have hAND : A ≤ Subgroup.normalizer ((Subgroup.normalizer (D : Set G) : Subgroup G) : Set G) :=
     hAD.trans Subgroup.le_normalizer
@@ -146,7 +135,7 @@ theorem inf_eq_bot_of_not_isConjIn (hp : ∀ S ∈ 𝒬, IsPGroup p S)
     obtain ⟨x, hxX, hxD, hxN⟩ := exists_mem_normalizer_not_mem_of_lt (hp X hX.prop)
       (lt_of_le_of_ne hDX hne)
     refine ⟨Subgroup.card_lt_of_lt (lt_of_le_of_ne (le_inf hDX Subgroup.le_normalizer) ?_),
-      hsub X hX.prop _ inf_le_left (le_normalizer_inf (hA X hX.prop) hAND)⟩
+      hsub X hX.prop _ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hA X hX.prop) hAND)⟩
     intro heq
     exact hxD (heq ▸ (⟨hxX, hxN⟩ : x ∈ X ⊓ Subgroup.normalizer (D : Set G)))
   have hDS : D ≠ S₀ := fun h => hST₀ (by
@@ -183,7 +172,7 @@ theorem isConjIn_of_maximal (hp : ∀ S ∈ 𝒬, IsPGroup p S)
       Nat.card (S₀ ⊓ T₀ : Subgroup G) < Nat.card (X ⊓ Subgroup.centralizer {a} : Subgroup G) ∧
         X ⊓ Subgroup.centralizer {a} ∈ 𝒬 := by
     intro X hX hne
-    refine ⟨?_, hsub X hX.prop _ inf_le_left (le_normalizer_inf (hA X hX.prop) hAC)⟩
+    refine ⟨?_, hsub X hX.prop _ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hA X hX.prop) hAC)⟩
     rw [hD, Subgroup.card_bot]
     exact (Subgroup.one_lt_card_iff_ne_bot _).mpr hne
   obtain ⟨h₁, hR₁⟩ := hcard S₀ hS₀ hSa
@@ -245,3 +234,12 @@ theorem exists_ne_one_inf_centralizer_ne_bot {A S T : Subgroup G} (hA : IsE27 A)
     exact inf_le_inf_left _ (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haB₂))
 
 end CFSG.RankThree.PartTwo.Late
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Push153
+open CFSG
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.RankThree.PartTwo.Sec15.Push153

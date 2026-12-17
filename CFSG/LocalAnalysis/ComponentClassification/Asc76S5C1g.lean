@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -27,16 +29,16 @@ theorem Overlap.isSylowOf_or_eq_rightConjugate {A R T : Subgroup G} {g : G}
   have hNA : normalizer (K : Set G) = normalizer (A : Set G) := normalizer_centralizer_eq h.standard
   have hzK : z ∉ normalizer (K : Set G) := by rwa [hNA]
   set Kz := rightConjugate K z with hKzdef
-  have hKz : TightlyEmbedded Kz := tightlyEmbedded_rightConjugate hK z
+  have hKz : TightlyEmbedded Kz := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj hK z
   have hV'K : V' ≤ K := hV'.le.trans inf_le_left
   have hV'N : V' ≤ normalizer (Kz : Set G) := hV'.le.trans inf_le_right
   have hV'p : IsPGroup 2 V' := hV'.isPGroup
-  have hV'even : Even (Nat.card V') := even_card_of_isPGroup hV'p hV'1
-  obtain ⟨S, hS, hV'S⟩ := exists_isSylowOf_le (le_sup_right : V' ≤ Kz ⊔ V') hV'p
+  have hV'even : Even (Nat.card V') := CGT.PushingUpLit.A4.L35.even_card_of_isPGroup hV'p hV'1
+  obtain ⟨S, hS, hV'S⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_sup_right : V' ≤ Kz ⊔ V') hV'p
   have hRz : IsSylowOf 2 (S ⊓ Kz) Kz :=
     hS.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hV'N)
   have hV'Rz : V' ≤ normalizer ((S ⊓ Kz : Subgroup G) : Set G) := fun v hv =>
-    mem_normalizer_inf (le_normalizer (hV'S hv)) (hV'N hv)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hV'S hv)) (hV'N hv)
   have hzz : rightConjugate Kz z⁻¹ = K := by
     rw [hKzdef, rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
   have hz' : z⁻¹ ∉ normalizer (Kz : Set G) := by
@@ -62,12 +64,12 @@ theorem Overlap.isSylowOf_or_eq_rightConjugate {A R T : Subgroup G} {g : G}
   have hV''N : V'' ≤ normalizer (K : Set G) := hV''le.trans inf_le_right
   have hcomm : V'' ≤ normalizer (V' : Set G) := inf_le_right.trans (centralizer_le_normalizer _)
   have hVV : IsPGroup 2 (V' ⊔ V'' : Subgroup G) := hV'p.to_sup_of_normal_left' hV''p hcomm
-  obtain ⟨S', hS', hS'le⟩ := exists_isSylowOf_le (sup_le_sup_right hV'K V'') hVV
+  obtain ⟨S', hS', hS'le⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (sup_le_sup_right hV'K V'') hVV
   have hR' : IsSylowOf 2 (S' ⊓ K) K :=
     hS'.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hV''N)
   have hV'R' : V' ≤ S' ⊓ K := le_inf (le_sup_left.trans hS'le) hV'K
   have hV''R' : V'' ≤ normalizer ((S' ⊓ K : Subgroup G) : Set G) := fun v hv =>
-    mem_normalizer_inf (le_normalizer (hS'le (mem_sup_right hv))) (hV''N hv)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hS'le (Subgroup.mem_sup_right hv))) (hV''N hv)
   have hV''1 : V'' ≠ ⊥ := by
     intro hb
     rw [hb, card_bot] at hcardV''

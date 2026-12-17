@@ -58,7 +58,7 @@ theorem cyclotomic_six_centralizer_and_D (K : Type) [Field K] [Finite K] [CharP 
   obtain ⟨x₀, hx₀H, hx₀⟩ := hT₀K₆ hx
   have hhι : baseChangeGL ι (canonicalRep (coxeterSystem .F4) K₆ u) = h := by
     rw [hh]
-    exact baseChangeGL_canonicalRep ι u
+    exact HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq ι u
   set y₀ := canonicalRep (coxeterSystem .F4) K₆ u * x₀ *
     (canonicalRep (coxeterSystem .F4) K₆ u)⁻¹ with hy₀
   have hyι : baseChangeGL ι y₀ = y := by
@@ -68,7 +68,7 @@ theorem cyclotomic_six_centralizer_and_D (K : Type) [Field K] [Finite K] [CharP 
     rw [hx₀]
     exact hu
   obtain ⟨c, hc, hcp, hc1, hker⟩ :=
-    exists_rootDiagUnit_of_conj_parabolic ι hp hx₀H (by rw [hx₀]; exact hxp) u hu'
+    EvenF4CyclotomicThree.exists_rootDiagUnit_of_conj_parabolic ι hp hx₀H (by rw [hx₀]; exact hxp) u hu'
   have hL₀ : adjointGroup .F4 K₆ ⊓ Subgroup.centralizer {y₀} =
       torusGroup .F4 K₆ ⊔ subsystemGroup .F4 K₆ J := by
     rw [hy₀, hc]
@@ -104,7 +104,7 @@ theorem cyclotomic_six_centralizer_and_D (K : Type) [Field K] [Finite K] [CharP 
   refine ⟨σ, fun b => by rw [hσ b, Nat.card_eq_fintype_card], ?_⟩
   set v := u * f4PhiSix * u⁻¹ with hv
   have hm : baseChangeGL ι (canonicalRep (coxeterSystem .F4) K₆ v) = h * n * h⁻¹ := by
-    rw [baseChangeGL_canonicalRep, hh, hn, canonicalRep_conj_eq_of_charTwo]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq, hh, hn, canonicalRep_conj_eq_of_charTwo]
   have hhC : h ∈ (adjointGroup .F4 K₆).map (baseChangeGL ι) :=
     ⟨_, canonicalRep_mem_adjointGroup _ K₆ u, hhι⟩
   have hFh : Units.map (entrywiseHom F) h = h := by

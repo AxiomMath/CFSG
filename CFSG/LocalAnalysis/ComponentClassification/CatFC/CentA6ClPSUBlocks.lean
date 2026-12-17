@@ -30,7 +30,6 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.ClosingAt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Lemma39
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Mult
 public import CFSG.Sporadic.ThSchreier.KernelAut
-public import Certificates.Certificate2056
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveOrthogonalLocalComponentSplit
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common
@@ -39,43 +38,29 @@ public import CFSG.Sporadic.Fi24.Faithful
 public import Certificates.Certificate2057
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSetting
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
-public import Certificates.Certificate10111
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.Walter.JRFacts
-public import CFSG.Sporadic.HN.CertificateBase
 public import Certificates.Certificate9201
 public import CFSG.GH74.Generic.Shapes
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentralizer
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
-public import Certificates.Certificate10104
 public import Certificates.Certificate10102
 public import Certificates.Certificate10101
-public import Certificates.Certificate2053
 public import CFSG.GH74.Statements
 public import Certificates.Certificate2051
 public import Certificates.Certificate2058
 public import CFSG.Sporadic.Bridge.BSurjInputs
 public import Certificates.Certificate2130
-public import Certificates.Certificate2136
-public import CFSG.Sporadic.J4Base
 public import Certificates.Certificate10095
 public import Certificates.Certificate10100
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
 public import CFSG.Sporadic.Fi24.SepSpec
 public import CFSG.Sporadic.HN.ConjSimple
-public import Certificates.Certificate10095Base
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Chain
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Open.StandardDefs
 public import CFSG.LocalAnalysis.SectionRank.BruhatLift
 public import Certificates.Certificate10027
@@ -184,6 +169,14 @@ public import TauCeti.LinearAlgebra.QuadraticForm.Isometry
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
 public import TauCeti.LinearAlgebra.SymplecticGroup
 public import TauCeti.RepresentationTheory.Spin.Polarization.Split.Even
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2145
 
 public section
 
@@ -208,7 +201,7 @@ theorem psu_exists_perfect_unitary_three {B' : W →ₛₗ[h.bar] W →ₗ[E] E}
   have hsig := CatalogueBUnitaryTwo.unitaryFieldConjugation_apply 3 f h.card_eq_sq
   have hfix := OddInner.card_fixedSubfield hsig2 hsig1 h.card_eq_sq
   have hnd := CatalogueBUnitaryB.nondegenerate_of_isSymm hsym hl
-  have hq3 : 3 ≤ 3 ^ f := OddInner.three_le_pow Nat.prime_three (by norm_num) h.one_le
+  have hq3 : 3 ≤ 3 ^ f := three_le_prime_pow Nat.prime_three (by norm_num) h.one_le
   have hnq : (finrank E W, Nat.card (CatalogueBLinearTwoDescent.fixedSubfield E
       (CatalogueBUnitaryTwo.unitaryFieldConjugation 3 f h.card_eq_sq))) ≠ (3, 2) := by
     rw [hfix]
@@ -290,7 +283,7 @@ theorem psu_dvd_27_card_specialLinear (hO : LieOrderFormulasInput) (m : ℕ) (hm
   obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
   have hk : Nat.card E = 3 ^ (2 * f) := h.card
   have hq3 : 3 ≤ 3 ^ (2 * f) :=
-    OddInner.three_le_pow Nat.prime_three (by norm_num) (by have := h.one_le; omega)
+    three_le_prime_pow Nat.prime_three (by norm_num) (by have := h.one_le; omega)
   have hadm : StatedLieAdmissible .PSL (m' + 1) 3 (2 * f) :=
     OddInner.admissible_PSL Nat.prime_three (by have := h.one_le; omega) hm
       (Or.inr (by have := h.one_le; have : 9 ≤ 3 ^ (2 * f) := by

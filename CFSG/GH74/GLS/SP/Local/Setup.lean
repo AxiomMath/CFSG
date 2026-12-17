@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.Defs
 public import CFSG.GH74.GLS.LU.Local.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,10 +34,10 @@ theorem SPSyl.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S z'
     (le_layer_of_isCompIn hM.comp₂).trans le_sup_left
   have hzX := z_mem_X hz
   have hψz := I.psi_z hz hz' hz'2
-  have hzS : z ∈ (S : Subgroup G) := (mem_of_center_eq hz).1
+  have hzS : z ∈ (S : Subgroup G) := (comm_of_center hz).1
   have hz2 : orderOf z = 2 := by
     rw [← orderOf_psi ψ hzX, hψz]; exact hz'2
-  obtain ⟨t, ht, hψt⟩ := exists_psi_eq ψ (S_le_X _ _ hMS.t_mem)
+  obtain ⟨t, ht, hψt⟩ := exists_elt ψ (S_le_X _ _ hMS.t_mem)
   have htS : t ∈ (S : Subgroup G) := (I.mem_S ⟨t, ht⟩).mpr (by rw [hψt]; exact hMS.t_mem)
   have ht2 : orderOf t = 2 := by
     rw [← orderOf_psi ψ ht, hψt]; exact hMS.t_ord
@@ -47,7 +51,7 @@ theorem SPSyl.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S z'
     have hψtz : ((ψ ⟨t * z, htzX⟩ : ↥(layerTimesSylow z' (S' : Subgroup Gs))) : Gs) = t' * z' := by
       rw [psi_mul ψ ht hzX, hψt, hψz]
     have htz2 : orderOf (t * z) = 2 := by
-      rw [← orderOf_psi ψ htzX, hψtz, ← orderOf_eq_of_isConj hMS.tz_conj]; exact hz'2
+      rw [← orderOf_psi ψ htzX, hψtz, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hMS.tz_conj]; exact hz'2
     exact (I.fusion ⟨z, hzX⟩ ⟨t * z, htzX⟩ hzS htzS hz2 htz2).mpr
       (by rw [hψz, hψtz]; exact hMS.tz_conj)
   · intro x hx y hy hx2 hy2 hxz hyz
@@ -61,7 +65,7 @@ theorem SPSyl.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S z'
       (by rw [orderOf_psi ψ hxX]; exact hx2) (by rw [orderOf_psi ψ hyX]; exact hy2)
       (fun h => hxz ((psi_eq_iff ψ hxX hzX).mp (by rw [h, hψz])))
       (fun h => hyz ((psi_eq_iff ψ hyX hzX).mp (by rw [h, hψz])))
-    obtain ⟨k, hk, hψk⟩ := exists_psi_eq ψ (hE₁.trans le_rfl |> fun _ => sup_le hE₁ hE₂ hk')
+    obtain ⟨k, hk, hψk⟩ := exists_elt ψ (hE₁.trans le_rfl |> fun _ => sup_le hE₁ hE₂ hk')
     have hkK : k ∈ pull ψ (E₁ ⊔ E₂) := by rw [mem_pull ψ _ hk, hψk]; exact hk'
     refine ⟨k, by rwa [pull_sup ψ hE₁ hE₂] at hkK, ?_⟩
     have hkinv : k⁻¹ ∈ layerTimesSylow z (S : Subgroup G) := Subgroup.inv_mem _ hk
@@ -74,7 +78,7 @@ theorem SPSyl.transport [Finite G] [Finite Gs] {q : ℕ} (I : CompatIso G z S z'
     rw [e1, e2, e3, hψk]
     exact hkxy
   · obtain ⟨x', hx', hx'2, hx'z, hx'c⟩ := hMS.K_inv_t
-    obtain ⟨x, hx, hψx⟩ := exists_psi_eq ψ (S_le_X _ _ hx'.1)
+    obtain ⟨x, hx, hψx⟩ := exists_elt ψ (S_le_X _ _ hx'.1)
     have hxS : x ∈ (S : Subgroup G) := (I.mem_S ⟨x, hx⟩).mpr (by rw [hψx]; exact hx'.1)
     have hxK : x ∈ pull ψ (E₁ ⊔ E₂) := by rw [mem_pull ψ _ hx, hψx]; exact hx'.2
     have hx2 : orderOf x = 2 := by rw [← orderOf_psi ψ hx, hψx]; exact hx'2

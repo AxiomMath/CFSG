@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGClCorner
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGClSp
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGClMark
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,10 +42,10 @@ theorem not_ggNbrClauseFiveMarking_nbr_sp (hSp1 : GGNonsplitNbrSpOneInput)
   have hp3 : p ≠ 3 := LinNonsplit.ne_three_of_not_dvd hq1 hq2
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := F) n).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := F) n).le
   have hZ1 : ∀ g : StatedSp n F, ((1 : G), g) ∈ ggConjPairs ψ → g = 1 := fun g hg => by
     have h := mem_center_of_mem_ggConjPairs_one hinj hg
-    rwa [CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot, Subgroup.mem_bot] at h
+    rwa [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at h
   have hsp : s ^ p = 1 := hZ1 _ (by
     have h := (ggConjPairs ψ).pow_mem hs p
     rwa [Prod.pow_mk, hx] at h)
@@ -108,7 +109,7 @@ theorem not_ggNbrClauseFiveMarking_nbr_sp (hSp1 : GGNonsplitNbrSpOneInput)
   rw [range_inf_centralizer_eq hinj hs] at hK
   rw [range_inf_centralizer_eq hinj ht] at hK'
   obtain ⟨⟨b, hbπ, hSb⟩, hKeq⟩ := LayerPDiv.exists_eq_map_of_isComponentOf ψ hker le_rfl
-    (by rw [Subgroup.subgroupOf_self]; infer_instance) (ggCommutator_self_le _) _ hFx'.1 hFx'.2.1
+    (by rw [Subgroup.subgroupOf_self]; infer_instance) (Subgroup.commutator_le_self _) _ hFx'.1 hFx'.2.1
     hFx'.2.2.1 hFx'.2.2.2.1 hK
   set Sc := (coreOf π hτ Sf b).map (Units.map Φ.toMonoidHom) with hScdef
   have hKeq' : K = (Sc.comap (StatedSp n F).subtype).map ψ := hKeq
@@ -239,7 +240,7 @@ theorem not_ggNbrClauseFiveMarking_nbr_sp (hSp1 : GGNonsplitNbrSpOneInput)
     have hU : CFSG.IsQuasisimple (matUnitary hT) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv e6.symm hqU
     have hSfU : Sf' j₀ = matUnitary hT :=
-      le_antisymm hSfle (le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hU) le_rfl
+      le_antisymm hSfle (le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hU) le_rfl
         hderj.choose_spec)
     let eK : ↥((Y.comap (StatedSp n F).subtype).map ψ) ≃* StatedSp s' (D' j₀) :=
       e1.trans (e2.trans (e3.trans (e4.trans ((MulEquiv.subgroupCongr hSfU).trans
@@ -250,7 +251,7 @@ theorem not_ggNbrClauseFiveMarking_nbr_sp (hSp1 : GGNonsplitNbrSpOneInput)
       exact hSp1 G _ f (D' j₀) hcardD (hs1 rfl) ⟨eK⟩ p hp hp2 hq1 hq2 x hinn
     · obtain ⟨h2, h3⟩ := hs2 h1
       exact not_ggNbrClauseFiveMarking_sp hcardD eK h2 h3 hp hp2 hq1 hq2 hinn
-  rcases card_eq_two_or_four_le (D := D' j₀) with hD2 | hD4
+  rcases spFlag_card_eq_two_or_four_le (K := D' j₀) with hD2 | hD4
   · have hf1 : f = 1 := by
       rw [hcardD] at hD2
       exact Nat.pow_right_injective (le_refl 2) (show 2 ^ f = 2 ^ 1 by simpa using hD2)
@@ -280,9 +281,9 @@ theorem not_ggNbrClauseFiveMarking_nbr_sp (hSp1 : GGNonsplitNbrSpOneInput)
       have hqS : CFSG.IsQuasisimple ↥⁅matUnitary hT, matUnitary hT⁆ :=
         CFSG.LocalCores.isQuasisimple_of_mulEquiv eS hqc
       have hSfeq : Sf' j₀ = ⁅matUnitary hT, matUnitary hT⁆ := by
-        refine le_antisymm ?_ (le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hqS)
+        refine le_antisymm ?_ (le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqS)
           (Subgroup.commutator_le_self _) hderj.choose_spec)
-        rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hqj]
+        rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqj]
         exact Subgroup.commutator_mono hSfle hSfle
       exact hA6 G _ ⟨e1.trans (e2.trans (e3.trans (e4.trans ((MulEquiv.subgroupCongr hSfeq).trans
         (eS.symm.trans E6)))))⟩ p hp hp2 hp3 x

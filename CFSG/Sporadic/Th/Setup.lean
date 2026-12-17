@@ -95,7 +95,7 @@ theorem a_val : ((a : GL (Fin 248) (ZMod 2)) : Matrix (Fin 248) (Fin 248) (ZMod 
 theorem b_val : ((b : GL (Fin 248) (ZMod 2)) : Matrix (Fin 248) (Fin 248) (ZMod 2)) = matB := rfl
 
 theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA, gB} : Set (GL (Fin 248) (ZMod 2)))
   convert h using 2
   ext x
@@ -111,3 +111,12 @@ noncomputable def thEquivJ : Blueprint.NativeSporadic.Th ≃* J :=
     matB_det_ne_zero
 
 end CFSG.Sporadic.Th
+
+end
+
+namespace CFSG.Sporadic.Th.Kernel
+
+public theorem _root_.CFSG.Sporadic.Th.Max3.AllConj.a_mul_self : a * a = 1 :=
+  Subtype.ext (Units.ext matA_mul_self)
+
+end CFSG.Sporadic.Th.Kernel

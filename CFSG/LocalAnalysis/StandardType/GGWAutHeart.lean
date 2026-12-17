@@ -20,7 +20,7 @@ private lemma ggWAutH_hP (D : GGQ2Lin 3) (e : Fin 6 ≃ D.ι)
     (hE6 : D.coxeter = CoxeterMatrix.E₆.reindex e) :
     ∀ i j : Fin 6, D.root (e i) (D.coroot (e j)) = (CartanMatrix.E 6 i j : ZMod 3) := by
   intro i j
-  rw [D.pairing, ggQ2xQ_cartan_E6 D e hE6 i j]
+  rw [D.pairing, ggQ2xCT_cartan_E6 D e hE6 i j]
 
 private lemma ggWAutH_conn {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (h : Fin 6 → V) (α : Fin 6 → Dual (ZMod 3) V)
@@ -448,8 +448,8 @@ private lemma ggWAutH_repr_monomial {n : ℕ} {V : Type} [AddCommGroup V] [Modul
     rw [map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_smul, ha j, smul_smul]
-  rw [hx, map_sum, _root_.Finsupp.coe_finsetSum]
-  simp only [Finset.sum_apply, map_smul, Finsupp.coe_smul, Pi.smul_apply, Basis.repr_self]
+  rw [hx, map_sum, FunLike.coe_sum]
+  simp only [Finset.sum_apply, map_smul, FunLike.coe_smul, Pi.smul_apply, Basis.repr_self]
   rw [Finset.sum_eq_single i]
   · simp [Finsupp.single_eq_same, mul_comm]
   · intro j _ hj
@@ -512,9 +512,9 @@ private theorem ggWAutH_not_imprimitive {V : Type} [AddCommGroup V] [Module (ZMo
       rw [map_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [Basis.repr_self]
-    rw [h1, _root_.Finsupp.coe_finsetSum]
+    rw [h1, FunLike.coe_sum]
     simp only [Finset.sum_apply, Finsupp.single_apply]
-    rw [Finset.sum_ite_eq']
+    rw [Finset.sum_ite_eq]
     simp
   have hcard_vk : ∀ k : Fin 5,
       (Finset.univ.filter (fun i => b.repr (vk k) i ≠ 0)).card = k.val + 1 := by
@@ -578,7 +578,7 @@ theorem ggWAut_heartE6 (hE : GGWAutEngine) (hK : GGReflClassOmegaInput)
     refine (Subgroup.closure_le R).mpr ?_
     rintro g ⟨i, rfl⟩
     change D.simpleRefl (e i) ∈ R
-    exact Subgroup.subset_closure ⟨hW (ggQ2xQ_simpleRefl_mem_weyl D (e i)),
+    exact Subgroup.subset_closure ⟨hW (ggQ2x_simpleRefl_mem_weyl D (e i)),
       ggQ2xQ_simpleRefl_isReflLin D (e i)⟩
   have hWR' : D.weyl ≤ R := by rw [hweyl]; exact hWR
   have hRA : R ≤ A := ggWAut_reflGp_le A

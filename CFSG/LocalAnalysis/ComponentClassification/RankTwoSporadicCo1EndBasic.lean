@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ2EndBasic
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicStandard17
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Cen2B
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -94,7 +98,7 @@ theorem mem_of_isSylowOf_of_commute {G : Type*} [Group G] [Finite G] {P H : Subg
   have hQ := IsPGroup.to_sup_of_normal_right' hP.isPGroup hx hPN
   have heq := hP.eq_of_le le_sup_left (sup_le hP.le (zpowers_le.mpr hxH)) hQ
   rw [← heq]
-  exact mem_sup_right (mem_zpowers x)
+  exact Subgroup.mem_sup_right (mem_zpowers x)
 
 section Action
 
@@ -140,7 +144,7 @@ theorem exists_decomp (hψ : IsActionHom A ⊤ ψ) (hZ : Odd (Nat.card (center A
     exact eq_inv_of_mul_eq_one_right h1
   have hk2A : k ^ 2 ∈ A := by rw [hk2]; exact A.inv_mem (pow_mem ha 2)
   have hk2K : k ^ 2 ∈ centralizer (A : Set G) := pow_mem hkK 2
-  obtain ⟨j, hj⟩ := odd_orderOf_of_mem hZ hk2A hk2K
+  obtain ⟨j, hj⟩ := odd_orderOf_of_mem_inf hZ hk2A hk2K
   set r : G := k ^ (2 * j + 1) with hr
   have hrK : r ∈ centralizer (A : Set G) := pow_mem hkK _
   have hr2 : r ^ 2 = 1 := by
@@ -203,7 +207,7 @@ theorem mem_of_swap (hA : AS76b.Hyp31 A) (hψ : IsActionHom A ⊤ ψ)
     (hsR : ∀ r ∈ R, (s : G) * r = r * s) (hs'R : ∀ r ∈ R, (s' : G) * r = r * s')
     (hss' : ψ s * ψ s' = ψ s' * ψ s) {c' : W} (hcs : c' * ψ s = ψ s * c')
     (hcs' : c' * ψ s' = ψ s * ψ s' * c') : (s : G) ∈ A := by
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   obtain ⟨d, hd, r, hrR, hsdr, hd2, hψd⟩ := exists_decomp hψ hZ hR (hTab s hs) hsR
   obtain ⟨d', hd', r', hr'R, hs'dr, hd'2, hψd'⟩ := exists_decomp hψ hZ hR (hTab s' hs') hs'R
   have hrK : r ∈ centralizer (A : Set G) := hR.le hrR
@@ -212,7 +216,7 @@ theorem mem_of_swap (hA : AS76b.Hyp31 A) (hψ : IsActionHom A ⊤ ψ)
   have hcsG : c * s = s * c :=
     commute_of_decomp hψ hZ hc hd hrK hsdr hd2 hψd (by rw [hce]; exact hcs)
   have hcN := mem_normalizer_of_commute_of_tightlyEmbedded
-    (tightlyEmbedded_rightConjugate' hK g) (hT.le hs) hs1 (hTab s hs) hcsG
+    (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g) (hT.le hs) hs1 (hTab s hs) hcsG
   have hcs'K : c * s' * c⁻¹ ∈ rightConjugate (centralizer (A : Set G)) g :=
     (mem_normalizer_iff.mp hcN s').mp (hT.le hs')
   have hds' : d * s' = s' * d :=
@@ -294,7 +298,7 @@ theorem le_of_swap [Finite W] (h32 : AS76b.Lemma32) (hA : AS76b.Hyp31 A) (hψ : 
     T ≤ A := by
   have hTab := sq_eq_one_of_isSylowOf h32 hA hT
   have hRab := h32 G A hA R hR
-  have hRc : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x := fun x hx y hy => comm_of_isElemAbelian hRab hx hy
+  have hRc : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x := fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hRab hx hy
   have hbot := inf_centralizer_eq_bot hA hg hT
   have hinj : ∀ s (hs : s ∈ T) s' (hs' : s' ∈ T), ψ ⟨s, hTN hs⟩ = ψ ⟨s', hTN hs'⟩ → s = s' := by
     intro s hs s' hs' h
@@ -370,7 +374,7 @@ theorem exc17_of_sylow [Finite W] (h32 : AS76b.Lemma32) (hA : AS76b.Hyp31 A) {X�
   · exact hExc
   exfalso
   have hR := h32 G A hA
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   set A' := rightConjugate A g
   have hCA' : centralizer (A' : Set G) = rightConjugate (centralizer (A : Set G)) g :=
     centralizer_rightConjugate A g
@@ -391,7 +395,7 @@ theorem exc17_of_sylow [Finite W] (h32 : AS76b.Lemma32) (hA : AS76b.Hyp31 A) {X�
     intro t ht ht1 c _ hct
     have ht2 : t ^ 2 = 1 := hK2 t (hTC ht) (hT2.isPGroup.to_le (zpowers_le.mpr ht))
     have hcK := mem_normalizer_of_commute_of_tightlyEmbedded
-      (tightlyEmbedded_rightConjugate' hK g) (hT2.le ht) ht1 ht2 hct
+      (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g) (hT2.le ht) ht1 ht2 hct
     rw [RankTwoSporadic.mem_normalizer_rightConjugate_iff, hA.standard.2.2.2.1] at hcK
     exact RankTwoSporadic.mem_normalizer_rightConjugate_iff.mpr hcK
   let eA : ↥A' ≃* ↥A := rightConjugateEquiv' A g

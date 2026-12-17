@@ -72,7 +72,7 @@ theorem d4d4W_smul_foldr (l : List (Fin 8)) (v : Fin Tag.E8.rank → ℤ) :
   | nil => simp
   | cons a l ih =>
     rw [List.map_cons, List.prod_cons, mul_smul, ih, List.foldr_cons,
-      rootReflection_smul_SL (τ := Tag.E8) (fun γ hγ => iform_self_of_isRoot_E8Fr hγ)
+      rootReflection_smul_SL (τ := Tag.E8) (fun γ hγ => HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hγ)
         (d4d4WRoot_isRoot a)]
 
 theorem d4d4W_fold_fold_single : ∀ k : Fin Tag.E8.rank,
@@ -191,7 +191,7 @@ theorem rootSubgroup_reflect_le {δ : Fin Tag.E8.rank → ℤ} (hδ : IsRoot .E8
   have hγ := e8D4Root_isRoot j
   set s := rootReflection (e8D4Root j) with hs
   have hsδ : s • δ = δ - iform (e8D4Root j) δ • e8D4Root j :=
-    rootReflection_smul_SL (τ := Tag.E8) (fun γ hγ => iform_self_of_isRoot_E8Fr hγ) hγ δ
+    rootReflection_smul_SL (τ := Tag.E8) (fun γ hγ => HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hγ) hγ δ
   rw [← hsδ]
   obtain ⟨hnU, hnN, hnM⟩ := rootWeylOne_spec (K := K) hγ
   set n := rootWeylOne Tag.E8 K (e8D4Root j)
@@ -203,7 +203,7 @@ theorem rootSubgroup_reflect_le {δ : Fin Tag.E8.rank → ℤ} (hδ : IsRoot .E8
   intro x hx
   have hconj := conj_mem_rootSpan_of_mapsRootLines (inv_mem hnN) hnM.inv
     (S := {s • δ}) (fun α hα => by rw [Set.mem_singleton_iff.1 hα]; exact IsRoot.smul hδ s)
-    (rootSubgroup_le_rootSpan (Set.mem_singleton _) hx)
+    (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (Set.mem_singleton _) hx)
   rw [Set.image_singleton, inv_smul_smul, inv_inv] at hconj
   have hle : rootSpan Tag.E8 K {δ} ≤ D :=
     iSup₂_le fun β hβ => by rw [Set.mem_singleton_iff.1 hβ]; exact h
@@ -224,7 +224,7 @@ theorem rootSubgroup_d4d4Reach_le (l : List (Fin 8)) {δ : Fin Tag.E8.rank → �
         d4d4Reach l δ - iform (e8D4Root j) (d4d4Reach l δ) • e8D4Root j := rfl
     rw [hstep]
     refine ⟨?_, rootSubgroup_reflect_le hr j hle⟩
-    rw [← rootReflection_smul_SL (τ := Tag.E8) (fun γ hγ => iform_self_of_isRoot_E8Fr hγ)
+    rw [← rootReflection_smul_SL (τ := Tag.E8) (fun γ hγ => HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hγ)
       (e8D4Root_isRoot j)]
     exact IsRoot.smul hr _
 

@@ -11,7 +11,6 @@ namespace CFSG.ClassicalInvolution.RouteD.ETCtx
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.WeakCT CFSG.Assembly.LowTwoRank
   CFSG.LieType CFSG.LieType.RootSystem CFSG.LieType.Universal CFSG.LieType.CurtisTits
   CFSG.Timmesfeld
-open CFSG.ClassicalInvolution.RouteD.Gaps (commutes_symm)
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {z : G}
@@ -65,7 +64,7 @@ theorem torusFixedE7_of_node_system (hB1 : TypeE8.E7PairFrame p f)
     · exact key 2 (by decide) (by decide) (by decide)
     · exact key 3 (by decide) (by decide) (by decide)
   have hz : ∀ n : Fin 7, n.val ≤ 3 → j' n ∈ centralizingMembers Ω {z} := fun n hn =>
-    mem_centralizingMembers_of_commutes (hj'.mem n).1 c.hz.mem (commutes_symm (hKc n hn))
+    mem_centralizingMembers_of_commutes (hj'.mem n).1 c.hz.mem (Commutes.symm (hKc n hn))
   have hnbr : ∀ n : Fin 7, n.val ≤ 3 →
       ∃ n' : Fin 7, n'.val ≤ 3 ∧ (edgeE 7 n n' ∨ edgeE 7 n' n) := by
     intro n hn

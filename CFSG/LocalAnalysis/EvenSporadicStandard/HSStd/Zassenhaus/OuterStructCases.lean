@@ -26,11 +26,4 @@ structure OuterSwap (X : Type*) [Group X] [Finite X] (J : Subgroup X) (τ : X)
 
 variable {J : Subgroup X} {τ : X}
 
-omit [Finite X] in
-theorem conj_conj_of_sq {τ : X} (ht2 : τ * τ = 1) (b : X) : τ * (τ * b * τ⁻¹) * τ⁻¹ = b := by
-  have hti : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right ht2
-  rw [hti]
-  calc τ * (τ * b * τ) * τ = (τ * τ) * b * (τ * τ) := by group
-    _ = b := by rw [ht2]; group
-
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer

@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Aschbacher1976Full.WidthTI
 public import CFSG.GroupTheory.Fitting.MulEquiv
 public import CFSG.GF2Type.Aschbacher1976Full.HSDefs
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -15,14 +16,9 @@ namespace Transport
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem exists_eq_of_isConj {z u : G} (h : IsConj z u) : ∃ g : G, u = g⁻¹ * z * g := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  exact ⟨c⁻¹, by rw [← hc]; simp⟩
-
-omit [Finite G] in
 theorem Hz_eq (z g : G) : Hz (g⁻¹ * z * g) = conjugate (Hz z) g := by
   ext x
-  rw [Width.mem_conjugate_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
     calc g * x * g⁻¹ * z = g * (x * (g⁻¹ * z * g)) * g⁻¹ := by group
@@ -70,15 +66,15 @@ theorem mem_Dinv_iff (z g u : G) : u ∈ Dinv (g⁻¹ * z * g) ↔ g * u * g⁻�
   · rw [ZF_eq, Hz_eq z g]
     constructor
     · intro h x hx
-      have h1 := Width.mem_conjugate_iff.mp (h (Width.mem_conjugate_iff.mp hx))
+      have h1 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (h (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx))
       rwa [show g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹ = x by group] at h1
     · intro h y hy
-      refine Width.mem_conjugate_iff.mpr (h (Width.mem_conjugate_iff.mpr ?_))
+      refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (h (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_))
       rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group]
 
 omit [Finite G] in
 theorem hsTI_of_isConj {z p : G} (hti : HSTI z) (hp : IsConj z p) : HSTI p := by
-  obtain ⟨g, rfl⟩ := exists_eq_of_isConj hp
+  obtain ⟨g, rfl⟩ := exists_inv_conj hp
   refine ⟨?_, fun u hu => ?_⟩
   · obtain ⟨u, hu⟩ := hti.1
     exact ⟨g⁻¹ * u * g, (mem_Dinv_iff z g _).mpr
@@ -86,8 +82,8 @@ theorem hsTI_of_isConj {z p : G} (hti : HSTI z) (hp : IsConj z p) : HSTI p := by
   · obtain ⟨h1, h2⟩ := hti.2 _ ((mem_Dinv_iff z g u).mp hu)
     refine ⟨?_, fun y hy hyF => ?_⟩
     · rw [Fz_eq]
-      exact Width.mem_conjugate_iff.mpr h1
-    · refine h2 (g * y * g⁻¹) ?_ (Width.mem_conjugate_iff.mp (by rwa [Fz_eq] at hyF))
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr h1
+    · refine h2 (g * y * g⁻¹) ?_ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (by rwa [Fz_eq] at hyF))
       rw [ZF_eq, hy]
       show (zpowers y).map (MulAut.conj g⁻¹⁻¹).toMonoidHom = zpowers (g * y * g⁻¹)
       rw [MonoidHom.map_zpowers]

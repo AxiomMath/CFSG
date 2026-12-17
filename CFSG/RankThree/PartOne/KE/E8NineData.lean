@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KE.A1E8Seven
 public import CFSG.RankThree.PartOne.KE.CTTwistedArith
 public import CFSG.RankThree.PartOne.KE.A2Shape
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -33,13 +34,13 @@ theorem vE8_smul (u : Fin Tag.E8.rank → ℤ) : vE8 • u = e8O9V *ᵥ u :=
 theorem sigmaRootE8_vE8_01 : sigmaRootE8 vE8 0 1 = e8O9Alpha := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hVα, -⟩ :=
     E8_order_nine_lattice_coupled_torus_and_exact_A2_root_kernel
-  rw [sigmaRootE8_eq_smul, e8chainRoot13_values.1, vE8_smul]
+  rw [sigmaRootE8_eq_smul, CertificateChecks.Batch1952.e8chainRoot13_values_13.1, vE8_smul]
   exact hVα
 
 theorem sigmaRootE8_vE8_12 : sigmaRootE8 vE8 1 2 = e8O9Theta := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hVθ⟩ :=
     E8_order_nine_lattice_coupled_torus_and_exact_A2_root_kernel
-  rw [sigmaRootE8_eq_smul, e8chainRoot13_values.2.1, vE8_smul]
+  rw [sigmaRootE8_eq_smul, CertificateChecks.Batch1952.e8chainRoot13_values_13.2.1, vE8_smul]
   exact hVθ
 
 theorem sigmaRootE8_vE8_10 : sigmaRootE8 vE8 1 0 = -e8O9Alpha := by
@@ -258,7 +259,7 @@ theorem phi9_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
   obtain ⟨x, hxdef⟩ : ∃ x : ZMod p, x = (q : ZMod p) := ⟨_, rfl⟩
   rw [← hxdef] at hx
   have h9 : x ^ 9 = 1 := by linear_combination (x ^ 3 - 1) * hx
-  have h3ne : ((3 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) hp3
+  have h3ne : ((3 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) hp3
   have hx3 : x ^ 3 ≠ 1 := by
     intro h1
     apply h3ne
@@ -294,8 +295,8 @@ theorem phi18_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
   rw [← hxdef] at hx
   have h9 : x ^ 9 + 1 = 0 := by linear_combination (x ^ 3 + 1) * hx
   have h18 : x ^ 18 = 1 := by linear_combination (x ^ 9 - 1) * h9
-  have h2ne : ((2 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
-  have h3ne : ((3 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) hp3
+  have h2ne : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
+  have h3ne : ((3 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) hp3
   have hord : orderOf x = 18 := by
     refine orderOf_eq_of_pow_and_pow_div_prime h18 fun ℓ hℓ hdvd => ?_
     have h18' : ℓ ∣ 2 * 3 ^ 2 := by simpa using hdvd

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicDefs
 import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Embed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_liftE {M₀ : Subgroup Ω} (hψ : IsActionHom L M₀ ψ)
     rw [hcomm, mul_inv_cancel_right] at hinv
     have hcc : a * b * a * b * (a * b * a * b) = 1 := mul_eq_one_iff_eq_inv.mpr hinv
     have hc1 : a * b * a * b = 1 := by
-      obtain ⟨k, hk⟩ := AS81.odd_orderOf_of_mem_inf hZ hcL hcC
+      obtain ⟨k, hk⟩ := odd_orderOf_of_mem_inf hZ hcL hcC
       have h2 : orderOf (a * b * a * b) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hcc)
       have := Nat.le_of_dvd (by norm_num) h2
       exact orderOf_eq_one_iff.mp (by omega)
@@ -107,7 +108,7 @@ theorem twoC_lift (hψ : IsActionHom L ⊤ ψ) (hZ : Odd (Nat.card (center ↥L)
       have h1 : ψ (⟨a, le_normalizer (hEL ha)⟩⁻¹ * ⟨b, le_normalizer (hEL hb)⟩) = 1 := by
         rw [map_mul, map_inv, hab, inv_mul_cancel]
       exact (hψ.eq_one_iff _).mp h1
-    obtain ⟨k, hk⟩ := AS81.odd_orderOf_of_mem_inf hZ (hEL hd) hdC
+    obtain ⟨k, hk⟩ := odd_orderOf_of_mem_inf hZ (hEL hd) hdC
     have h2 : orderOf (a⁻¹ * b) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hE2 _ hd)
     have := Nat.le_of_dvd (by norm_num) h2
     exact inv_mul_eq_one.mp (orderOf_eq_one_iff.mp (by omega))
@@ -118,7 +119,7 @@ theorem twoC_lift (hψ : IsActionHom L ⊤ ψ) (hZ : Odd (Nat.card (center ↥L)
       have h1 : ψ (⟨a, le_normalizer ha⟩ * ⟨a, le_normalizer ha⟩) = 1 := by
         rw [map_mul, hψa, hE₀2 y hy]
       exact (hψ.eq_one_iff _).mp h1
-    obtain ⟨k, hk⟩ := AS81.odd_orderOf_of_mem_inf hZ (L.mul_mem ha ha) ha2C
+    obtain ⟨k, hk⟩ := odd_orderOf_of_mem_inf hZ (L.mul_mem ha ha) ha2C
     have heL : a ^ orderOf (a * a) ∈ L := pow_mem ha _
     have he2 : a ^ orderOf (a * a) * a ^ orderOf (a * a) = 1 := by
       rw [← pow_add, ← two_mul, pow_mul, sq, pow_orderOf_eq_one]

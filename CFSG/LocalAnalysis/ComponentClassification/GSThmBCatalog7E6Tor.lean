@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6E16
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6Gauss
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -36,10 +37,6 @@ theorem conj_eq_of_mat {A X Y : gsp 2 K} (h : mat A * mat X = mat Y * mat A) :
   have h1 : A * X = Y * A := gsp_ext (by rw [mat_mul, mat_mul]; exact h)
   rw [← map_mul, h1, map_mul, mul_inv_cancel_right]
 
-theorem det_gaussEmb (z : Gauss K) : (gaussEmb z).det = QuadraticAlgebra.norm z := by
-  rw [gaussEmb_eq, det_fin_two_of, norm_eq]
-  ring
-
 theorem dm_gaussEmb (z : Gauss K) : dm * gaussEmb z = gaussEmb (star z) * dm := by
   rw [gaussEmb_eq, gaussEmb_eq]
   ext i j
@@ -63,8 +60,8 @@ theorem blk_eq_smul_one_iff (c : K) (g h : Matrix (Fin 2) (Fin 2) K) :
 theorem blk_similitude {g h : Matrix (Fin 2) (Fin 2) K} {μ : K} (hg : g.det = μ) (hh : h.det = μ) :
     (blk g h)ᵀ * formJ 2 K * blk g h = μ • formJ 2 K := by
   rw [formJ_eq_blk, blk_transpose, blk_mul, blk_mul,
-    show gᵀ * J₁ * g = g.det • J₁ from transpose_mul_J₁_mul g,
-    show hᵀ * J₁ * h = h.det • J₁ from transpose_mul_J₁_mul h, hg, hh, blk_smul]
+    show gᵀ * J₁ * g = g.det • J₁ from transpose_mul_gram_two_mul g,
+    show hᵀ * J₁ * h = h.det • J₁ from transpose_mul_gram_two_mul h, hg, hh, blk_smul]
 
 theorem wm_diag2 (a b : K) : wm * diag2 a b * wm = diag2 b a := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [wm, diag2, Matrix.mul_apply, Fin.sum_univ_two]
@@ -112,7 +109,7 @@ theorem mem_torSub {x : (Gauss K)ˣ × (Gauss K)ˣ} :
 theorem torGL_mem_gsp (x : torSub K) : torGL (x : (Gauss K)ˣ × (Gauss K)ˣ) ∈ gsp 2 K :=
   ⟨normU (x : (Gauss K)ˣ × (Gauss K)ˣ).1, by
     rw [coe_torGL, coe_normU]
-    exact blk_similitude (det_gaussEmb _) ((det_gaussEmb _).trans (mem_torSub.mp x.2).symm)⟩
+    exact blk_similitude (CatFactsSp4.det_gaussEmb _) ((CatFactsSp4.det_gaussEmb _).trans (mem_torSub.mp x.2).symm)⟩
 
 @[expose] def torG : torSub K →* gsp 2 K :=
   (torGL.comp (torSub K).subtype).codRestrict (gsp 2 K) torGL_mem_gsp
@@ -159,7 +156,7 @@ variable (v : (Gauss K)ˣ) (hv : QuadraticAlgebra.norm (v : Gauss K) = -1)
 @[expose] def sig1 : gsp 2 K :=
   gspOf (blk dm (gaussEmb (v : Gauss K))) (-1) (by
     rw [Units.val_neg, Units.val_one]
-    exact blk_similitude det_dm ((det_gaussEmb _).trans hv))
+    exact blk_similitude det_dm ((CatFactsSp4.det_gaussEmb _).trans hv))
 
 theorem mat_sig1 : mat (sig1 v hv) = blk dm (gaussEmb (v : Gauss K)) := rfl
 

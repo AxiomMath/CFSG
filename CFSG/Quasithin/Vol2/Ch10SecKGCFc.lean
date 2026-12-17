@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKGCFb
 public import CFSG.Quasithin.Vol2.Ch10SecQ34MD
 public import CFSG.RankThree.SteinbergR3ESuzukiFieldSplitting
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.Background.HConj
 
 public section
 
@@ -18,22 +21,15 @@ theorem hasScalarCommutant_sz : HasScalarCommutant (suzukiGroup a K) := fun f hf
   C10P34.eq_smul_of_comm_suzuki a f (hf _ (C10P34.sElt a 1 0).2)
     (fun v => hf _ (C10P34.sElt a 0 v).2) (hf _ (C10P34.wElt a K).2)
 
-theorem fieldMap_mul_natAut_sz (σ : K ≃+* K) (γ : suzukiGroup a K) :
-    fieldMap σ * natAut (suzukiGroup a K) γ * (fieldMap σ)⁻¹ =
-      natAut (suzukiGroup a K) (szFieldAut a K σ γ) :=
-  toAddMap_injective fun v => by
-    rw [toAddMap_natAut, coe_szFieldAut]
-    exact toAddMap_fieldMap_conj σ (γ : GL (Fin 4) K) v
-
 theorem fieldMap_mem_natNorm_sz (σ : K ≃+* K) : fieldMap σ ∈ natNorm (suzukiGroup a K) := by
   rw [Subgroup.mem_normalizer_iff]
   intro x
   constructor
   · rintro ⟨γ, rfl⟩
-    exact ⟨szFieldAut a K σ γ, (fieldMap_mul_natAut_sz σ γ).symm⟩
+    exact ⟨szFieldAut a K σ γ, (Sz.fieldMap_mul_natAut σ γ).symm⟩
   · rintro ⟨γ, hγ⟩
     refine ⟨szFieldAut a K σ.symm γ, ?_⟩
-    have h := fieldMap_mul_natAut_sz σ.symm γ
+    have h := Sz.fieldMap_mul_natAut σ.symm γ
     rw [fieldMap_symm, inv_inv] at h
     rw [← h, hγ]
     group
@@ -43,14 +39,7 @@ theorem conjHom_fieldMap_sz (σ : K ≃+* K) :
   refine MulEquiv.ext fun γ => ?_
   apply natAut_injective
   rw [natAut_conjHom]
-  exact fieldMap_mul_natAut_sz σ γ
-
-theorem isSemilinear_of_smul_sz {g : MulAut (StdMod (Fin 4) K)} {c : K}
-    {A : Matrix (Fin 4) (Fin 4) K} (h : ∀ v, toAddMap g v = c • (A *ᵥ v)) :
-    IsSemilinear g (RingEquiv.refl K) := by
-  intro l v
-  rw [h, h, Matrix.mulVec_smul, smul_comm]
-  rfl
+  exact Sz.fieldMap_mul_natAut σ γ
 
 theorem exists_smul_of_linear_sz (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     {g : MulAut (StdMod (Fin 4) K)} (hg : g ∈ natNorm (suzukiGroup a K))
@@ -82,14 +71,6 @@ theorem exists_smul_of_linear_sz (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 
   rw [← hg']
   exact hc v
 
-theorem eq_one_of_pow_four_eq_one [CharP K 2] {c : K} (h : c ^ 4 = 1) : c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (c - 1) ^ 2 ^ 2 = c ^ 2 ^ 2 - 1 ^ 2 ^ 2 := sub_pow_char_pow c 1 2
-  have h2 : (c - 1) ^ 2 ^ 2 = 0 := by
-    rw [h1, one_pow]
-    norm_num [h]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h2)
-
 theorem eq_one_natSz (ha : 1 ≤ a) [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) {V : Type}
     [CommGroup V] [Finite V] {H : Subgroup (MulAut V)} {π : ↥(suzukiGroup a K) →* ↥H}
     (hπ : Function.Surjective π) {e : V ≃* StdMod (Fin 4) K}
@@ -113,10 +94,10 @@ theorem eq_one_natSz (ha : 1 ≤ a) [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1
         ← pow_succ, ← pow_succ]
   have hyr : congrHom e x ^ r = 1 := by rw [← map_pow, hxr, map_one]
   have hM : (c ^ r) • (S ^ r) = 1 := by
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
     have h1 := hpow r v
     rw [hyr, toAddMap_one] at h1
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact h1.symm
   have hdet : (c ^ r) ^ 4 = 1 := by
     have h1 := congrArg Matrix.det hM
@@ -129,7 +110,7 @@ theorem eq_one_natSz (ha : 1 ≤ a) [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1
     rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val]
     exact hSr))
   have hcard : Nat.card H = Nat.card (suzukiGroup a K) := card_eq_of_natAct hπ he
-  have hs1 : s = 1 := eq_one_of_pow_prime hr (by rwa [← hcard]) hsr
+  have hs1 : s = 1 := CFSG.eq_one_of_pow_prime hr (by rwa [← hcard]) hsr
   have hc1 : c = 1 := by
     refine eq_one_of_pow_prime_of_dvd hr (N := Nat.card H) ?_ hrH hcr
     rw [hcard, CFSG.LieType.Ree.suzuki_order hK, hK]

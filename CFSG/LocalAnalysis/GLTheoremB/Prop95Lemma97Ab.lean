@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95L97Char
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95L97Sigma3
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
 public import CFSG.Quasithin.Background.B2FactorizationSolvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -33,16 +34,6 @@ theorem conj_mem_conjClosure {Z H : Subgroup G} {g : G}
   | one => simp
   | mul x y _ _ ihx ihy => simpa [mul_assoc] using (conjClosure Z H).mul_mem ihx ihy
   | inv x _ ih => simpa [mul_assoc] using (conjClosure Z H).inv_mem ih
-
-omit [Finite G] in
-theorem mem_normalizer_conjClosure {Z H : Subgroup G} {g : G}
-    (hZ : g ∈ Subgroup.normalizer (Z : Set G)) (hH : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer (conjClosure Z H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => conj_mem_conjClosure hZ hH hx, fun hx => ?_⟩
-  have := conj_mem_conjClosure (Subgroup.inv_mem _ hZ) (Subgroup.inv_mem _ hH) hx
-  simpa [mul_assoc] using this
 
 theorem lemma97Ab_key {m p : ℕ} (hS : GLStanding G m p) {M D X W : Subgroup G}
     (hD : Prop95Hyp p M D) (h : Lemma97Chief p M D X W) {V : Subgroup G} (hU : IsElemAbelian 2 V)
@@ -75,9 +66,9 @@ theorem lemma97Ab_key {m p : ℕ} (hS : GLStanding G m p) {M D X W : Subgroup G}
       Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
     B2F.normalizer_le_normalizer_centralizer V
   have hdK : d ∈ Subgroup.normalizer ((yGrp D W ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) :
-      Set G) := mem_normalizer_inf hdY (hcenV hdV)
+      Set G) := i183_mem_normalizer_inf hdY (hcenV hdV)
   have huK : (u' : G) ∈ Subgroup.normalizer ((yGrp D W ⊓ Subgroup.centralizer (V : Set G) :
-      Subgroup G) : Set G) := mem_normalizer_inf (Subgroup.le_normalizer huY) (hcenV huV)
+      Subgroup G) : Set G) := i183_mem_normalizer_inf (Subgroup.le_normalizer huY) (hcenV huV)
   have hdpg : IsPGroup p (Subgroup.zpowers d) := by
     rintro ⟨g, hg⟩
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
@@ -144,7 +135,7 @@ theorem lemma97Ab_case2 {m p : ℕ} (hS : GLStanding G m p) {M D X W : Subgroup 
       g ∈ Subgroup.normalizer (V : Set G) := by
     intro g hgM hgΓ
     subst hV
-    exact mem_normalizer_conjClosure ((isCharIn_omegaOneCenter _).normalizer_le hgΓ) (hYN g hgM hgΓ)
+    exact H13.mem_normalizer_conjClosure_ch62 ((isCharIn_omegaOneCenter _).normalizer_le hgΓ) (hYN g hgM hgΓ)
   have hYV : yGrp D W ≤ Subgroup.normalizer (V : Set G) := by
     intro y hy
     subst hV
@@ -259,10 +250,10 @@ theorem lemma97Ab_holds : Lemma97Ab := by
   rcases hcases with ⟨hJ, hfac⟩ | ⟨hJ, I, hSyl, hJeq, hcomm, hind, hnat, -, -, -, hperm⟩
   ·
     have hnorm := le_normalizer_of_factorization hYsyl
-      (gammaD_le_pCoreOf_normalizer_of_isCharIn_gammaD (thompsonJ_ne_bot (isPGroup_gammaD D) hΓ0)
+      (gammaD_le_pCoreOf_normalizer_of_isCharIn_gammaD (Setup.thompsonJ_ne_bot (isPGroup_gammaD D) hΓ0)
         (isCharIn_thompsonJ _))
       (gammaD_le_pCoreOf_normalizer_of_isCharIn_gammaD
-        (omegaOneCenter_ne_bot (isPGroup_gammaD D) hΓ0) (isCharIn_omegaOneCenter _)) hfac
+        (Quasithin.quasithinOmegaOneCenter_ne_bot (isPGroup_gammaD D) hΓ0) (isCharIn_omegaOneCenter _)) hfac
     exact lemma97_false_of_commutator_le_normalizer hD h hab
       (fun x hx => hnorm (commutator_le_yGrp hx))
   · exact lemma97Ab_case2 hS hD h hab rfl hU hJ hSyl hJeq hcomm hind hnat

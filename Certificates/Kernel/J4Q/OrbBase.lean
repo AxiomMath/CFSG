@@ -8,6 +8,7 @@ public import CFSG.Sporadic.J4.QT2LocCntNative
 public import CFSG.Sporadic.J4.QT2LocFixLNative
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.J4.QTRankWitNative
+import CFSG.Mathlib.Data.List.Basic
 
 @[expose] public section
 
@@ -52,13 +53,6 @@ theorem LRs_eq : LRs = [L0, L1, L2].map (rowsOfJ rm) := by
   simp only [andB_eq, Bool.and_eq_true] at h
   rw [LRs, eqLK_spec h.1, eqLK_spec h.2.1, eqLK_spec h.2.2]
   rfl
-
-theorem forall_mem_of_getD {α : Type} {f : α → Bool} {d : α} {l : List α}
-    (h : ∀ i < l.length, f (l.getD i d) = true) : ∀ x ∈ l, f x = true := by
-  intro x hx
-  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hx
-  have := h i hi
-  rwa [List.getD_eq_getElem _ _ hi] at this
 
 noncomputable def sizeK (cap : Nat) (CH SPC : List (List Nat)) : Bool :=
   andB (Nat.beq (CH.flatten.length + 1) cap) (andB (Nat.beq SPC.flatten.length cap)
@@ -118,9 +112,9 @@ theorem orb_ok {ℓ cap bits : Nat} {CH SPC SQ : List (List Nat)} {P0 : List Nat
     (fun ch hch => Nat.le_of_ble_eq_true (List.all_eq_true.1 h4 ch hch)) htree hsinc
     (Nat.eq_of_beq_eq_true h2)
     (fun sc hsc => Nat.le_trans (Nat.le_of_ble_eq_true (List.all_eq_true.1 h5 sc hsc)) (by decide))
-    (forall_mem_of_getD (f := fun pc => inSK pc SPC.flatten) hin')
-    (forall_mem_of_getD (f := fun sc => spInK sc (pchK rm (v2N (pathVec (repPaths.getD ℓ []))) CH)) hsp')
-    (forall_mem_of_getD (f := fun pc => clB rm (rep 1 128 1024) [L0, L1, L2] pc SPC.flatten) hcl)
+    (CFSG.cm72_forall_mem (f := fun pc => inSK pc SPC.flatten) hin')
+    (CFSG.cm72_forall_mem (f := fun sc => spInK sc (pchK rm (v2N (pathVec (repPaths.getD ℓ []))) CH)) hsp')
+    (CFSG.cm72_forall_mem (f := fun pc => clB rm (rep 1 128 1024) [L0, L1, L2] pc SPC.flatten) hcl)
 
 end CertificateChecks.KernelJ4Q
 

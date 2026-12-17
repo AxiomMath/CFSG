@@ -5,6 +5,8 @@ public import CFSG.GroupTheory.SteinbergBKLinearPlaneSL2
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public noncomputable section
 
@@ -21,7 +23,7 @@ theorem mem_upperTriangular_of_map_flagSpace_two {g : SpecialLinearGroup (Fin 2)
   have hrc' : (c : ℕ) < r := hrc
   have hmem : g.val *ᵥ (Pi.single c 1) ∈ flagSpace 2 F 1 := by
     rw [← h1]
-    exact ⟨_, single_mem_flagSpace (by have := r.2; omega), rfl⟩
+    exact ⟨_, AGLEmbedding.ToralCensus.single_mem_flagSpace_of_lt (by have := r.2; omega), rfl⟩
   have h := (mem_flagSpace.1 hmem) r (by omega)
   rw [mulVec_single_one, col_apply] at h
   exact h
@@ -68,39 +70,6 @@ theorem det_eq_one_of_perfect {n : Type*} [Fintype n] [DecidableEq n]
   rw [MonoidHom.mem_ker] at h
   have h' := congrArg Units.val h
   rwa [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at h'
-
-theorem eight_dvd_card_PGL2 [Finite F] {p : ℕ} (hF : Nat.card F = p) (hp : Odd p) (hp1 : 1 < p) :
-    8 ∣ Nat.card (ProjGenLinGroup (Fin 2) F) := by
-  have := Fintype.ofFinite F
-  obtain ⟨m, rfl⟩ := hp
-  have hm : 1 ≤ m := by omega
-  have hq : Fintype.card F = 2 * m + 1 := by rw [← Nat.card_eq_fintype_card, hF]
-  have hGL : Nat.card (GL (Fin 2) F) = 4 * m * (m + 1) * ((2 * m + 1) * (2 * m)) := by
-    rw [Matrix.card_GL_field, Fin.prod_univ_two, hq]
-    simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-    rw [Nat.sub_eq_of_eq_add (show (2 * m + 1) ^ 2 = 4 * m * (m + 1) + 1 by ring),
-      Nat.sub_eq_of_eq_add (show (2 * m + 1) ^ 2 = (2 * m + 1) * (2 * m) + (2 * m + 1) by ring)]
-  have hZ : Nat.card (Subgroup.center (GL (Fin 2) F)) = 2 * m := by
-    have hinj : Function.Injective (GeneralLinearGroup.scalar (Fin 2) : Fˣ →* GL (Fin 2) F) :=
-      fun a b hab => by
-        have := congrArg (fun M : GL (Fin 2) F => (M : Matrix (Fin 2) (Fin 2) F) 0 0) hab
-        exact Units.ext (by simpa using this)
-    rw [GeneralLinearGroup.center_eq_range_scalar,
-      ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_units, hF]
-    omega
-  have h := (Subgroup.center (GL (Fin 2) F)).card_mul_index
-  rw [hZ, hGL] at h
-  have hP : Nat.card (ProjGenLinGroup (Fin 2) F) = 4 * m * (m + 1) * (2 * m + 1) := by
-    change (Subgroup.center (GL (Fin 2) F)).index = _
-    have h2 : 2 * m * (Subgroup.center (GL (Fin 2) F)).index =
-        2 * m * (4 * m * (m + 1) * (2 * m + 1)) := by
-      rw [h]
-      ring
-    exact Nat.eq_of_mul_eq_mul_left (by omega) h2
-  rw [hP]
-  obtain ⟨j, hj⟩ := Nat.even_mul_succ_self m
-  exact ⟨j * (2 * m + 1), by rw [show 4 * m * (m + 1) * (2 * m + 1) =
-    4 * (m * (m + 1)) * (2 * m + 1) by ring, hj]; ring⟩
 
 theorem map_mulVecLin_eq_of_two {g : GL (Fin 2) F} {J : Submodule F (Fin 2 → F)}
     (h1 : ∀ v ∈ J, g • v ∈ J) (h2 : ∀ v ∈ J, g⁻¹ • v ∈ J) :
@@ -211,7 +180,7 @@ theorem prime_linear_two_full_sylow_perfect_subnormal_equality
       Finite.of_surjective _ ProjGenLinGroup.mk_surjective
     let S' : Sylow 2 (ProjGenLinGroup (Fin 2) F) := S.mapSurjective ProjGenLinGroup.mk_surjective
     have h8S : 2 ^ 3 ∣ Nat.card S' :=
-      S'.pow_dvd_card_of_pow_dvd_card (eight_dvd_card_PGL2 hF (hp.out.odd_of_ne_two
+      S'.pow_dvd_card_of_pow_dvd_card (eight_dvd_card_pgl2 hF (hp.out.odd_of_ne_two
         (by omega)) hp.out.one_lt)
     have hle : (S' : Subgroup (ProjGenLinGroup (Fin 2) F)) ≤ J := Subgroup.map_mono hSH
     exact h8S.trans (Subgroup.card_dvd_of_le hle)
@@ -235,7 +204,7 @@ theorem prime_linear_two_full_sylow_perfect_subnormal_equality
     obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
       (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hF]; omega)
     exact ⟨s, hs⟩
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center
       (CFSG.RankThree.Classical.isQuasisimple_SL2 h4) hsub with htop | hcen
   · refine le_antisymm hBSL ?_
     rintro _ ⟨s, rfl⟩

@@ -18,8 +18,8 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 theorem j4_allInner
     (hOut : SporadicOuterLeTwo) (e : ↥J ≃* Spor .J4) :
     ∀ α : MulAut ↥J, ∃ g : ↥J, α = MulAut.conj g := by
-  have hsimple : IsSimpleGroup ↥J := isSimpleGroup_J j4Facts
-  have : Finite ↥J := Nat.finite_of_card_ne_zero (by rw [card_J_eq]; norm_num)
+  have hsimple : IsSimpleGroup ↥J := J4Facts.simple j4Facts
+  have : Finite ↥J := Nat.finite_of_card_ne_zero (by rw [QT2.card_J_factored]; norm_num)
   have hnab : ∃ a b : ↥J, a * b ≠ b * a := by
     refine ⟨qx, qy, fun h => qz_ne_one ?_⟩
     rw [qz, commutatorElement_def, h]

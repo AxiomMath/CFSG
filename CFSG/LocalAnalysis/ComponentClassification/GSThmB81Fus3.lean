@@ -9,16 +9,6 @@ namespace CFSG.ComponentClassification.GSThmB
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 
-theorem conj_mem_commutator_of_mem_normalizer {G : Type*} [Group G] {S : Subgroup G} {g u : G}
-    (hg : g ∈ normalizer (S : Set G)) (hu : u ∈ ⁅S, S⁆) : g * u * g⁻¹ ∈ ⁅S, S⁆ := by
-  have h1 : conjugate ⁅S, S⁆ g = ⁅S, S⁆ := by
-    change (⁅S, S⁆).map (MulAut.conj g⁻¹).toMonoidHom = ⁅S, S⁆
-    rw [map_commutator]
-    change ⁅conjugate S g, conjugate S g⁆ = ⁅S, S⁆
-    rw [conjugate_eq_of_mem_normalizer hg]
-  rw [← h1] at hu
-  exact (mem_conjugate_iff.mp hu)
-
 namespace Hyp59
 
 variable {H : Type} [Group H] [Finite H] {h : Hyp59 H}
@@ -135,7 +125,7 @@ theorem exists_v (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     sup_le H₁.isSylowIn_S.1 (zpowers_le.mpr hvvC)
   have heq := eq_of_sylow_of_le H₁.isSylowIn_S.2 le_sup_left hRC hR
   rw [← heq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 end Data
 

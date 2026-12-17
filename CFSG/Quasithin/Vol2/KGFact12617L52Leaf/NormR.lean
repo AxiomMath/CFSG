@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFact12617L52Leaf.Defs
 public import CFSG.Quasithin.Vol2.KGFact12617L52Leaf.NormRFlag
 public import CFSG.Quasithin.Vol2.KGFact12617L52Leaf.NormRTransv
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

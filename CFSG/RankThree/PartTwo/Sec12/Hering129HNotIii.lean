@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec12.KS128NotHJTools
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128
 public import CFSG.RankThree.PartTwo.Sec12.Hering129Setup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -61,7 +63,7 @@ theorem false_of_transitive_minus (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G)
     Sec6.le_centralizer_of_mem_thetaComponentsAt hL
   have hcC : c ∈ Sec4.thetaQuotCentralizer L := mem_thetaQuotCentralizer_of_central hcL hLc
   have hEH : E ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun x hx =>
-    mem_normalizer_zpowers_of_commute (hEc x hx c hcE)
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hEc x hx c hcE)
   have hEN : E ≤ Subgroup.normalizer (L : Set G) :=
     le_normalizer_of_mem_thetaComponentsAt h45 hG hc3 hL hEp hEH
   have haF : a ∉ F := fun h1 => haK (hFK h1)
@@ -90,7 +92,7 @@ theorem false_of_transitive_minus (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G)
       intro f hfF hfc hfW
       obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup (hEc a haE c hcE) hfW
       have hcj : (c ^ j)⁻¹ ∈ F := F.inv_mem (F.zpow_mem hcF j)
-      rcases KS128NotHJSL.zpow_eq_one_or_eq_or_eq_inv ha3 i with h0 | h1 | h2
+      rcases zpow_cases ha3 i with h0 | h1 | h2
       · exact hfc (by rw [h0, one_mul]; exact Subgroup.zpow_mem_zpowers c j)
       · apply haF
         have := F.mul_mem hfF hcj
@@ -156,11 +158,11 @@ theorem not_typ129IIIcMinus_of_mem_L (h45 : Sec4.Item4_5) (h125 : Item125BarC9)
       have h1 : a ^ i = x * (b ^ j)⁻¹ := by rw [hij]; group
       rw [h1]
       exact Subgroup.mul_mem _ hxC (Subgroup.inv_mem _ (Subgroup.zpow_mem _ cfg.hb.2 j))
-    rw [Sec4.zpow_emod_three ha3 i] at hai
+    rw [zpow_emod_three ha3 i] at hai
     have hi : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2 := by omega
     rcases hi with h | h | h
     · apply hxb
-      rw [hij, Sec4.zpow_emod_three ha3 i, h, zpow_zero, one_mul]
+      rw [hij, zpow_emod_three ha3 i, h, zpow_zero, one_mul]
       exact Subgroup.zpow_mem_zpowers b j
     · rw [h, zpow_one] at hai
       exact haB hai

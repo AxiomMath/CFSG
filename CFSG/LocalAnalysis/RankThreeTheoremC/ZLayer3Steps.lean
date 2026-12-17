@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Core
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Comp
 import CFSG.LocalAnalysis.RankThreeTheoremC.ReducedLayer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -61,7 +64,7 @@ theorem le_core_of_centralizing_element (h : ZLayerData3 X P z) {K : Subgroup X}
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hy
     exact (Commute.zpow_zpow (show Commute z c from hzc) m n).eq
-  obtain ⟨u, hu, v, hv, huv⟩ := exists_eq_mul_of_mem_sup_of_commute hcomm hd
+  obtain ⟨u, hu, v, hv, huv⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hd
   have hvK : v ∈ K := by
     have := K.mul_mem (K.inv_mem (zpowers_le.2 hzK hu)) hdP.2
     rwa [huv, inv_mul_cancel_left] at this

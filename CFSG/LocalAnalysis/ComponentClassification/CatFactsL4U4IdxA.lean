@@ -104,7 +104,7 @@ theorem mem_B_of_V {w : H} (hwW : w ∈ h.W) (hwV : w ∈ coreActionKernel h.V)
     exact Subgroup.card_le_of_le hQ
   have hXB : h.B = X := eq_of_le_of_card_ge le_sup_right hcard
   rw [hXB]
-  exact mem_sup_left (mem_zpowers w)
+  exact Subgroup.mem_sup_left (mem_zpowers w)
 
 theorem mem_W_of_mem_T {t : H} (ht : t ∈ h.T) : t ∈ h.W := (mem_inf.mp (mem_inf.mp ht).1).2
 
@@ -150,7 +150,7 @@ theorem exists_fixed (hKa : conjugate h.K h.a = h.K) {t : H} (ht : t ∈ h.T) :
   · have hyJ : y ∈ h.J := (mem_inf.mp ((GSLit.fixedLayer_le_inf h.J _) hy)).1
     exact (mem_centralizer_singleton_iff.mp (h.J_le hyJ)).symm
   · have hyC := (mem_inf.mp ((GSLit.fixedLayer_le_inf h.J _) hy)).2
-    exact mem_centralizer_iff.mp hyC t (mem_sup_left (mem_zpowers t))
+    exact mem_centralizer_iff.mp hyC t (Subgroup.mem_sup_left (mem_zpowers t))
 
 theorem mem_of_actW (hKa : conjugate h.K h.a = h.K) {t : H} (ht : t ∈ h.T)
     (hcase : actW h hKa ⟨t, mem_W_of_mem_T h ht⟩ = 1 ∨
@@ -163,7 +163,7 @@ theorem mem_of_actW (hKa : conjugate h.K h.a = h.K) {t : H} (ht : t ∈ h.T)
   · have htK : t ∈ coreActionKernel h.K :=
       mem_coreActionKernel_of_oddBarConj_eq_one
         (g := inclusion (W_le_normalizer_K h hKa) ⟨t, mem_W_of_mem_T h ht⟩) h1
-    exact mem_sup_right (mem_B_of_mem_coreActionKernel' h hKa (mem_W_of_mem_T h ht) htK
+    exact Subgroup.mem_sup_right (mem_B_of_mem_coreActionKernel' h hKa (mem_W_of_mem_T h ht) htK
       ⟨k, ht2⟩)
   · set w : h.W := ⟨t, mem_W_of_mem_T h ht⟩ * (⟨h.a, h.a_mem_normalizer⟩ : h.W)⁻¹ with hw
     have hw1 : actW h hKa w = 1 := by rw [hw, map_mul, map_inv, h1, mul_inv_cancel]
@@ -181,7 +181,7 @@ theorem mem_of_actW (hKa : conjugate h.K h.a = h.K) {t : H} (ht : t ∈ h.T)
       show t = t * h.a⁻¹ * h.a
       rw [inv_mul_cancel_right]
     rw [htw]
-    exact mul_mem (mem_sup_right hwB) (mem_sup_left (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_right hwB) (Subgroup.mem_sup_left (mem_zpowers _))
 
 theorem T_le_of_fixCat (hKa : conjugate h.K h.a = h.K)
     (hcat : FixCat (OddBar h.K) (Nat.card (OddBar h.J))) : h.T ≤ zpowers h.a ⊔ h.B := by

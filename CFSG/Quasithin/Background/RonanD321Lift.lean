@@ -14,13 +14,6 @@ open scoped Pointwise
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
   {t : MulAut W}
 
-omit [Finite W] in
-theorem map_mem_commV_of_normalizer {g : MulAut W}
-    (hg : g ∈ Subgroup.normalizer (L : Set (MulAut W))) {u : W} (hu : u ∈ commV L) :
-    g u ∈ commV L := by
-  have h1 : g u ∈ (commV L).map g.toMonoidHom := ⟨u, hu, rfl⟩
-  rwa [map_commV_conjAutSub, mem_normalizer_iff_conjAutSub.1 hg] at h1
-
 theorem exists_irrPlus_of_fixed (hB : D321Base M Mp T L V t) (h3 : D321Three Mp L)
     {J : Subgroup (W ⧸ modFix Mp (⊤ : Subgroup W))}
     (hJ : letI := qAct hB.hD.hyp.Mp_normal; XMod.IsIrr ↥(L.subgroupOf M) J)
@@ -49,7 +42,7 @@ theorem exists_irrPlus_of_fixed (hB : D321Base M Mp T L V t) (h3 : D321Three Mp 
     · exact h
   have hPinv : ∀ x ∈ L, ∀ p ∈ P, x p ∈ P := by
     intro x hx p hp
-    refine ⟨?_, map_mem_commV_of_normalizer (Subgroup.le_normalizer hx) hp.2⟩
+    refine ⟨?_, LRed4.commV_invariant_of_normalizer (Subgroup.le_normalizer hx) hp.2⟩
     show π (x p) ∈ J
     exact hJ.1 ⟨⟨x, hLM hx⟩, hx⟩ (π p) hp.1
   have hIP : I ≤ P := commSub_le_of_invariant hPinv
@@ -137,7 +130,7 @@ theorem exists_irrPlus_of_fixed (hB : D321Base M Mp T L V t) (h3 : D321Three Mp 
     intro g hg
     have hgP : ∀ p ∈ P, g p ∈ P := by
       intro p hp
-      refine ⟨?_, map_mem_commV_of_normalizer hg.2 hp.2⟩
+      refine ⟨?_, LRed4.commV_invariant_of_normalizer hg.2 hp.2⟩
       show π (g p) ∈ J
       have h1 : (⟨g, hg.1⟩ : ↥M) • π p ∈ (⟨g, hg.1⟩ : ↥M) • J :=
         Subgroup.smul_mem_pointwise_smul _ _ _ hp.1
@@ -152,6 +145,6 @@ theorem exists_irrPlus_of_fixed (hB : D321Base M Mp T L V t) (h3 : D321Three Mp 
       rw [e]
       exact Subgroup.subset_closure ⟨_, hx', g p, hgP p hp, rfl⟩
     exact fun w hw => hle hw
-  exact ⟨I, hmem, fun g hg => mem_stabSub_of_inv (hstab g hg) (hstab g⁻¹ (inv_mem hg))⟩
+  exact ⟨I, hmem, fun g hg => LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (hstab g hg) (hstab g⁻¹ (inv_mem hg))⟩
 
 end CFSG.Quasithin.RonanD321

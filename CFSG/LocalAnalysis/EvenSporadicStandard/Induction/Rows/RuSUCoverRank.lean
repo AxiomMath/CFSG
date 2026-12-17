@@ -9,7 +9,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 
 public section
@@ -210,7 +209,7 @@ theorem three_le_pRank_of_psu_model_cover
     (hm : 3 ≤ m) {X : Type} [Group X] [Finite X] (h : LieModel (X ⧸ center X) .PSU n 2 m) :
     3 ≤ CFSG.pRank 2 X := by
   have hn4 : 4 ≤ n := by omega
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by omega) h
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by omega) h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 2 := charP_of_card_eq_prime_pow (f := m * 2) (by

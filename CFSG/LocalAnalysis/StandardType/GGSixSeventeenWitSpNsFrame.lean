@@ -208,7 +208,7 @@ theorem direct_of_two_supp [Finite F] [CharP F 2] {G : Type} [Group G] (hp : p.P
     · rintro ⟨⟨y, rfl⟩, hy⟩
       exact ⟨y, hψ (by rw [map_mul, map_mul]; exact hy), rfl⟩
   refine ⟨L.map ψ, ?_, ?_⟩
-  · have h1 := isComponentOf_map_of_injective ψ hψ hL
+  · have h1 := E6ThreeModel.isComponentOf_map_of_injective ψ hψ hL
     rwa [hmapC] at h1
   have hcongr : ∀ {b : G} {k k' : Fin s → ℕ}, NoOffPSLRest.SpFrameRep ψ A₀ ε C b k →
       (∀ i, k i % p = k' i % p) → NoOffPSLRest.SpFrameRep ψ A₀ ε C b k' := by

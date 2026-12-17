@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestTwF4
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaOutdiag
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -63,7 +65,7 @@ theorem rk2E6InnerDiagBound_holds :
     obtain ⟨K, hF, hFin, hK, hQK⟩ := hQ
     let : Field K := hF
     let : Finite K := hFin
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     let H := LargeEvenChevH (LargeEvenCartanE 6) K false
     let R := LargeEvenCenterQuot H
     let Isub : Subgroup (MulAut R) :=
@@ -137,7 +139,7 @@ theorem rk2_isLabel_of_rawDatum {lab : GLALabel} (hlab : GLAInLambda2 lab) :
   let θ : R ⧸ Subgroup.center R ≃* R :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   have hcomm : commutator R = ⊤ :=
-    (CFSG.RankThree.PartOne.F106.isPerfect_of_simple_nonabelian hnab).commutator_eq_top
+    (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab).commutator_eq_top
   exact ⟨hcomm, lab, hlab, hself _ ⟨hs, hnab, θ, rfl⟩⟩
 
 private theorem rk2LabelAll_and {lab : GLALabel} {P Q : CFSG.Assembly.LargeEvenRawCont}

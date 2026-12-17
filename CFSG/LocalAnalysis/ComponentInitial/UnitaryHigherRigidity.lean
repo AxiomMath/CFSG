@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherOpposite
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -297,14 +299,6 @@ theorem hypDiag_similitude (h : UnitaryFieldData p f K) {c d : K} (hc : c ≠ 0)
 end Diag
 
 
-theorem exists_ne_ne (hr : 3 ≤ r) (i j : Fin r) : ∃ l : Fin r, l ≠ i ∧ l ≠ j := by
-  have hcard : ({i, j} : Finset (Fin r)).card < (Finset.univ : Finset (Fin r)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact lt_of_le_of_lt Finset.card_le_two (by omega)
-  obtain ⟨l, -, hl⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hl
-  exact ⟨l, hl.1, hl.2⟩
-
 section Points
 
 variable (h : UnitaryFieldData p f K)
@@ -346,9 +340,6 @@ theorem pt_mid (hε : ε ≤ 1) (L L' : hypIsotropicLines h r ε) {a b : Fin r �
 theorem hdot_single_smul_single {i j : Fin r} (hij : i ≠ j) (α : K) :
     hdot h (Pi.single j (1 : K)) (α • Pi.single i 1) = 0 := by
   rw [hdot_smul_right, hdot_single_left, Pi.single_eq_of_ne (Ne.symm hij), mul_zero]
-
-theorem single_ne_zero (j : Fin r) : (Pi.single j (1 : K) : Fin r → K) ≠ 0 := fun h0 => by
-  simpa using congrFun h0 j
 
 theorem pt_single_iso {i j : Fin r} (hij : i ≠ j) (α : K) :
     hdot h (Pi.single j (1 : K)) (α • Pi.single i 1) +
@@ -400,7 +391,7 @@ theorem rigid_rel (i : Fin r) (x : Fin r → K) (b s : K) (hxi : x i = 0) (hx0 :
   set a' := -h.bar b / h.bar (x j) with ha'
   have hbxj : h.bar (x j) ≠ 0 := (map_ne_zero h.bar).mpr hxj
   have ha'0 : a' ≠ 0 := div_ne_zero (neg_ne_zero.mpr ((map_ne_zero h.bar).mpr hb)) hbxj
-  obtain ⟨M, hM⟩ := exists_pt h (single_ne_zero i) (pt_single_iso h hji a')
+  obtain ⟨M, hM⟩ := exists_pt h (single_one_ne_zero i) (pt_single_iso h hji a')
   have hM' := (hS j i a' hji ha'0).2 M hM
   have hL'' : (ψ L : Submodule K (HypIndex r ε → K)) =
       K ∙ (hypXEmb r ε x + hypZEmb r ε 0 + hypYEmb r ε (s • (b • Pi.single i 1))) := by
@@ -461,7 +452,7 @@ include hψ hS in
 theorem rigid_swap (i j : Fin r) (hij : i ≠ j) (b : K) (hb : b ≠ 0) :
     h.bar (S i j b) = S j i (-h.bar b) := by
   have hxi : (Pi.single j (1 : K) : Fin r → K) i = 0 := Pi.single_eq_of_ne hij _
-  have := rigid_rel h hψ S hS i (Pi.single j 1) b (S i j b) hxi (single_ne_zero j) hb
+  have := rigid_rel h hψ S hS i (Pi.single j 1) b (S i j b) hxi (single_one_ne_zero j) hb
     (hS i j b hij hb).2 j (Ne.symm hij) (by rw [Pi.single_eq_same]; exact one_ne_zero)
   rwa [Pi.single_eq_same, map_one, div_one] at this
 
@@ -495,7 +486,7 @@ theorem rigid_mix (hε : ε ≤ 1) (L : hypIsotropicLines h r ε) {a b : Fin r �
   set α := -h.bar (b j) / h.bar (a i) with hα
   have hbai : h.bar (a i) ≠ 0 := (map_ne_zero h.bar).mpr hai
   have hα0 : α ≠ 0 := div_ne_zero (neg_ne_zero.mpr ((map_ne_zero h.bar).mpr hbj)) hbai
-  obtain ⟨M, hM⟩ := exists_pt h (single_ne_zero j) (pt_single_iso h hij α)
+  obtain ⟨M, hM⟩ := exists_pt h (single_one_ne_zero j) (pt_single_iso h hij α)
   have hM' := (hS i j α hij hα0).2 M hM
   rw [hSc i j hij α hα0] at hM'
   have hs : h.bar s = c := by
@@ -607,7 +598,7 @@ theorem unitary_hyperbolic_point_rigidity (h : UnitaryFieldData p f K) (hr : 3 �
       have := congrFun h0 i
       rw [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, Pi.zero_apply] at this
       exact hα this
-    obtain ⟨s, hs, hmaps⟩ := exists_mapsSpan_of_hdot h hφ hX hY hε (single_ne_zero j) hαi
+    obtain ⟨s, hs, hmaps⟩ := exists_mapsSpan_of_hdot h hφ hX hY hε (single_one_ne_zero j) hαi
       (hdot_single_smul_single h hij α)
     exact ⟨s, fun _ _ => ⟨hs, hmaps⟩⟩
   choose S hS using hSex

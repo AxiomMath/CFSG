@@ -7,6 +7,9 @@ import CFSG.Quasithin.Vol2.Ch3E213MP5I
 import CFSG.Quasithin.Vol2.E2SevenNS
 import CFSG.Quasithin.Background.SimsE210Six
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,7 +37,7 @@ theorem le_and_centralizer_of_pzz {Y : Type} [Group Y] {K S E : Subgroup Y}
     (hE : E ≤ ((P5.pzz k).map θ.symm.toMonoidHom).map K.subtype) :
     E ≤ K ∧ E ≤ Subgroup.centralizer ((S ⊓ K : Subgroup Y) : Set Y) := by
   have hθS' : (projUnitriangular 3 k).map θ.symm.toMonoidHom = (S ⊓ K).subgroupOf K := by
-    rw [← hθS, P5.map_symm_map]
+    rw [← hθS, map_symm_map_mulEquiv]
   have h1 : (P5.pzz k).map θ.symm.toMonoidHom ≤ (S ⊓ K).subgroupOf K := by
     rw [← hθS']
     exact Subgroup.map_mono (P5.pzz_le_pa1.trans P5.pa1_le)
@@ -85,7 +88,7 @@ theorem star_normal_centralizer_of_l3 {G : Type} [Group G] [Finite G]
   have hKperf : Group.IsPerfect ↥K := A36A.isPerfect_of_mem_cComp hS.mem_cComp
   have hNontrivial := hs.toNontrivial
   have hnab : ∃ a b : ↥(E2.star M H K), a * b ≠ b * a :=
-    E2.nonabelian_of_perfect_of_surjective
+    nonabelian_of_perfect_surjective
       (((E2P.starMap M H).subgroupMap (K.subgroupOf H)).comp
         (Subgroup.subgroupOfEquivOfLe hKH).symm.toMonoidHom)
       (((E2P.starMap M H).subgroupMap_surjective _).comp

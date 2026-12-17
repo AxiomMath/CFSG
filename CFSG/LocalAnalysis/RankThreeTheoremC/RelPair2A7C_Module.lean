@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7C_Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,36 +22,6 @@ theorem a7q_a7Five_ne_bot : a7Five ≠ ⊥ := by
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem a7q_commutator_subgroupOf {A B M : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) :
-    ⁅A.subgroupOf M, B.subgroupOf M⁆ = (⁅A, B⁆ : Subgroup G).subgroupOf M := by
-  apply Subgroup.map_injective M.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB,
-    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le hA hB)]
-
-omit [Finite G] in
-theorem a7q_le_normalizer_commutator {M A B : Subgroup G} (hA : M ≤ normalizer (A : Set G))
-    (hB : M ≤ normalizer (B : Set G)) : M ≤ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hg),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hg)]
-
-omit [Finite G] in
-theorem a7q_le_normalizer_centralizer {M A : Subgroup G} (hA : M ≤ normalizer (A : Set G)) :
-    M ≤ normalizer (centralizer (A : Set G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro g hg c hc
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro a ha
-  have ha' : g⁻¹ * a * g ∈ A := by
-    simpa using Subgroup.le_normalizer_iff.mp hA g⁻¹ (inv_mem hg) a ha
-  have key := hc _ ha'
-  calc a * (g * c * g⁻¹) = g * ((g⁻¹ * a * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * a * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * a := by group
-
 theorem a7q_eq_bot_of_isPerfect {p : ℕ} [Fact p.Prime] {P : Subgroup G}
     (hP : Group.IsPerfect P) (hp : IsPGroup p P) : P = ⊥ := by
   by_contra hne
@@ -63,16 +35,16 @@ theorem a7q_commutator_le_of_perfect {M N P X : Subgroup G} (hP : Group.IsPerfec
   have : (N.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hMN
   have hPX : ⁅P, X⁆ ≤ M := Subgroup.commutator_le_of_le hPM hXM
   have : Group.IsPerfect (P.subgroupOf M) := by
-    rw [Subgroup.isPerfect_iff, a7q_commutator_subgroupOf hPM hPM,
+    rw [Subgroup.isPerfect_iff, subgroupOf_commutator_eq hPM hPM,
       Subgroup.isPerfect_iff.mp hP]
   have key := CFSG.LocalCores.perfect_double_commutator
     (Group.IsPerfect.map (QuotientGroup.mk' (N.subgroupOf M)) (H := P.subgroupOf M))
     (X := (X.subgroupOf M).map (QuotientGroup.mk' (N.subgroupOf M))) (by
       rw [← Subgroup.map_commutator, ← Subgroup.map_commutator,
-        a7q_commutator_subgroupOf hPM hXM, a7q_commutator_subgroupOf hPX hPM,
+        subgroupOf_commutator_eq hPM hXM, subgroupOf_commutator_eq hPX hPM,
         Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
       exact fun g hg => h hg)
-  rw [← Subgroup.map_commutator, a7q_commutator_subgroupOf hPM hXM, Subgroup.map_eq_bot_iff,
+  rw [← Subgroup.map_commutator, subgroupOf_commutator_eq hPM hXM, Subgroup.map_eq_bot_iff,
     QuotientGroup.ker_mk'] at key
   exact fun g hg => key (show (⟨g, hPX hg⟩ : M) ∈ (⁅P, X⁆ : Subgroup G).subgroupOf M from hg)
 
@@ -85,7 +57,7 @@ theorem a7q_le_of_le_commutator_sup {p : ℕ} [Fact p.Prime] {P A B : Subgroup G
   have h1 : (B.subgroupOf P).map (QuotientGroup.mk' (A.subgroupOf P)) ≤
       ⁅(B.subgroupOf P).map (QuotientGroup.mk' (A.subgroupOf P)), ⊤⁆ := by
     have h2 : B.subgroupOf P ≤ ⁅B.subgroupOf P, ⊤⁆ ⊔ A.subgroupOf P := by
-      rw [← Subgroup.subgroupOf_self P, a7q_commutator_subgroupOf hBP le_rfl,
+      rw [← Subgroup.subgroupOf_self P, subgroupOf_commutator_eq hBP le_rfl,
         ← Subgroup.subgroupOf_sup hBP' (hAB.trans hBP)]
       exact fun x hx => h hx
     have h3 := Subgroup.map_mono (f := QuotientGroup.mk' (A.subgroupOf P)) h2
@@ -132,7 +104,7 @@ theorem A7Frame.exists_module {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
   set S₀ := pCoreOf 2 H
   set I := a7I H ι
   set R : Subgroup G := ⁅S₀, Y₁⁆
-  have hIR : I ≤ normalizer (R : Set G) := a7q_le_normalizer_commutator hIS hY₁n
+  have hIR : I ≤ normalizer (R : Set G) := le_normalizer_commutator_of hIS hY₁n
   have hRS : R ≤ S₀ := le_normalizer_iff_commutator_le_left.mp (hY₁I.trans hIS)
   have hRY₁ : R ≤ Y₁ := le_normalizer_iff_commutator_le_right.mp (hS₀I.trans hY₁n)
   have hRQ : R ≤ CFSG.QuasithinUnique.blockQ Y := by
@@ -147,7 +119,7 @@ theorem A7Frame.exists_module {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
     have hN : ⁅R, Y₁⁆ ≤ I :=
       ((le_normalizer_iff_commutator_le_left.mp (hY₁I.trans hIR)).trans hRS).trans hS₀I
     have key := a7q_commutator_le_of_perfect hperf hY₁I hS₀I hN
-      (a7q_le_normalizer_commutator hIR hY₁n)
+      (le_normalizer_commutator_of hIR hY₁n)
       (by rw [Subgroup.commutator_comm Y₁ S₀])
     rwa [Subgroup.commutator_comm Y₁ S₀] at key
   have hRU : R ≤ CFSG.QuasithinUnique.blockU Y :=
@@ -167,10 +139,10 @@ theorem A7Frame.exists_module {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
   have hTY : ⁅⁅R, S₀⁆, Y₁⁆ = ⊥ := by
     have hTR : ⁅R, S₀⁆ ≤ R := le_normalizer_iff_commutator_le_left.mp (hS₀I.trans hIR)
     have hYT : Y ≤ normalizer ((⁅R, S₀⁆ : Subgroup G) : Set G) :=
-      a7q_le_normalizer_commutator (hYI.trans hIR) (hYI.trans hIS)
+      le_normalizer_commutator_of (hYI.trans hIR) (hYI.trans hIS)
     have hYZ : Y ≤ normalizer (CFSG.QuasithinUnique.blockZ Y : Set G) :=
       (le_inf (Subgroup.normalizer_commutator_ge_right _ _)
-        (a7q_le_normalizer_centralizer Subgroup.le_normalizer)).trans
+        (le_normalizer_centralizer_of_le_normalizer Subgroup.le_normalizer)).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     rcases hirr (⁅R, S₀⁆ ⊔ CFSG.QuasithinUnique.blockZ Y) le_sup_right
         (sup_le (hTR.trans hRU) inf_le_left)
@@ -179,7 +151,7 @@ theorem A7Frame.exists_module {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
         ((le_sup_left.trans h.le).trans (inf_le_right.trans (Subgroup.centralizer_le hY₁Y)))
     · exfalso
       have hS₀n : S₀ ≤ normalizer ((R ⊓ centralizer (Y₁ : Set G) : Subgroup G) : Set G) :=
-        (le_inf (hS₀I.trans hIR) (a7q_le_normalizer_centralizer (hS₀I.trans hY₁n))).trans
+        (le_inf (hS₀I.trans hIR) (le_normalizer_centralizer_of_le_normalizer (hS₀I.trans hY₁n))).trans
           Subgroup.inf_normalizer_le_normalizer_inf
       have hTZ : ⁅R, S₀⁆ ≤ normalizer (CFSG.QuasithinUnique.blockZ Y : Set G) := by
         intro t ht

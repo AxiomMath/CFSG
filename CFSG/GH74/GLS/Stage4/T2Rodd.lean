@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -75,7 +77,7 @@ theorem t2C_R_odd_trivial (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂)
     intro g
     refine ⟨1, ?_⟩
     apply Subtype.ext
-    rcases t2C_zpowers_cases ctx.zz g.2 with h | h
+    rcases zpowers_cases ctx.zz g.2 with h | h
     · simp [h]
     · simp [h, pow_two, ctx.zz]
   have hZp : IsPGroup 2 ↥((Subgroup.zpowers z).subgroupOf R) := hZp0.comap_subtype

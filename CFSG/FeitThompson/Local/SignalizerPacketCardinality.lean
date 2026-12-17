@@ -11,6 +11,9 @@ import CFSG.FeitThompson.Local.SigmaCoreNontrivial
 import CFSG.FeitThompson.OddOrder.MaximalSubgroupsSelfNormalizing
 import CFSG.FeitThompson.OddOrder.SigmaCentralizerTransitivity
 import CFSG.FeitThompson.Local.SigmaCoreConjugation
+import CFSG.Mathlib.Order.Setoid.Partition.Card
+import CFSG.Shared.FeitThompson.OddOrder.SigmaCentralizerTransitivity
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_3
 
 namespace CFSG.FeitThompson
 
@@ -23,10 +26,6 @@ open Subgroup Pointwise MulAction
 open _root_.CFSG.FeitThompson
 
 variable {G : Type*} [Group G]
-
-theorem finsum_mem_const_nsmul {α : Type*} {M : Type*} [AddCommMonoid M] {s : Set α}
-    (hs : s.Finite) (c : M) : ∑ᶠ _ ∈ s, c = s.ncard • c := by
-  rw [finsum_mem_eq_finite_toFinset_sum _ hs, Finset.sum_const, Set.ncard_eq_toFinset_card s hs]
 
 theorem finsum_ncard_sep_comm {α β : Type*} [Finite α] [Finite β] (s : Set α) (t : Set β)
     (r : α → β → Prop) :
@@ -50,17 +49,11 @@ theorem finsum_ncard_sep_comm {α β : Type*} [Finite α] [Finite β] (s : Set �
   simp only [h1, h2]
   exact Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow r
 
-theorem conjSub_eq_conjSubgroup (Y : Subgroup G) (g : G) :
-    Prep09.conjSub g Y = Prep08.conjSubgroup Y g := (rfl)
-
 theorem conjSubgroup_conjSubgroup (Y : Subgroup G) (g h : G) :
     Prep08.conjSubgroup (Prep08.conjSubgroup Y g) h = Prep08.conjSubgroup Y (g * h) := by
   ext x
   simp only [Prep08.mem_conjSubgroup_iff]
   rw [show g * h * x * (g * h)⁻¹ = g * (h * x * h⁻¹) * g⁻¹ from by group]
-
-theorem isCoatom_conjSubgroup {M : Subgroup G} (hM : IsCoatom M) (g : G) :
-    IsCoatom (Prep08.conjSubgroup M g) := isCoatom_conj_smul hM g⁻¹
 
 theorem natCard_sigmaCore_conjSubgroup [Finite G] (M : Subgroup G) (g : G) :
     Nat.card ↥(sigmaCore (Prep08.conjSubgroup M g)) = Nat.card ↥(sigmaCore M) := by
@@ -82,7 +75,7 @@ theorem self_mem_conjugatesOfSubgroup (M : Subgroup G) : M ∈ conjugatesOfSubgr
 
 theorem isCoatom_of_mem_conjugatesOfSubgroup {M T : Subgroup G} (hM : IsCoatom M)
     (hT : T ∈ conjugatesOfSubgroup M) : IsCoatom T := by
-  obtain ⟨g, rfl⟩ := hT; exact isCoatom_conjSubgroup hM g
+  obtain ⟨g, rfl⟩ := hT; exact Proofs.isCoatom_conjSubgroup hM g
 
 theorem natCard_sigmaCore_of_mem_conjugatesOfSubgroup [Finite G] {M T : Subgroup G}
     (hT : T ∈ conjugatesOfSubgroup M) :

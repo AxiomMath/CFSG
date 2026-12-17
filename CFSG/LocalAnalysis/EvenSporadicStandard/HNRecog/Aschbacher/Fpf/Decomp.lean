@@ -19,11 +19,11 @@ omit [Finite V] in
 private lemma tau_apply_fun (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (g : A5 × A5) (u : V) :
     tau σ g u = σ g u := rfl
 
-private lemma a0_pow_five : a₀ ^ 5 = 1 := by
+public lemma a0_pow_five : a₀ ^ 5 = 1 := by
   have := pow_orderOf_eq_one a₀
   rwa [orderOf_a₀] at this
 
-private lemma a0_ne_one : a₀ ≠ 1 := by
+public lemma a0_ne_one : a₀ ≠ 1 := by
   intro h
   have : orderOf a₀ = 1 := by rw [h]; exact orderOf_one
   rw [orderOf_a₀] at this

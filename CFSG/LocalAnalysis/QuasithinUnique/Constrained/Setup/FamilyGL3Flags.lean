@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Duals
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -125,11 +126,6 @@ theorem flagActG_transitive (f : Flags Vec3) : ∃ g : GL32, flagActG g baseFlag
     rw [(repV g).apply_symm_apply]
 
 
-theorem eq_one_of_isUnit_zmod_two {x : ZMod 2} (h : IsUnit x) : x = 1 := by
-  rcases (by decide : ∀ y : ZMod 2, y = 0 ∨ y = 1) x with rfl | rfl
-  · exact absurd h not_isUnit_zero
-  · rfl
-
 theorem mem_sylowT_of_flagActG {g : GL32} (h : flagActG g baseFlag = baseFlag) : g ∈ sylowT := by
   have h1 : ((flagActG g baseFlag).1.1 : Vec3) = (baseFlag.1.1 : Vec3) :=
     congrArg (fun f : Flags Vec3 => ((f.1.1 : Points Vec3) : Vec3)) h
@@ -146,7 +142,7 @@ theorem mem_sylowT_of_flagActG {g : GL32} (h : flagActG g baseFlag = baseFlag) :
   have hrow : ∀ j, (g : Mat3) 2 j = (Pi.single 2 1 : Vec3) j := by
     intro j
     have := LinearMap.congr_fun h2 (repV g (Pi.single j 1))
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.coe_proj, Function.eval,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.coe_proj, Function.eval,
       LinearEquiv.symm_apply_apply] at this
     have h3 : (repV g (Pi.single j 1) : Vec3) 2 = (g : Mat3) 2 j := by
       simp [repV_apply, Matrix.mulVec, dotProduct, Pi.single_apply]

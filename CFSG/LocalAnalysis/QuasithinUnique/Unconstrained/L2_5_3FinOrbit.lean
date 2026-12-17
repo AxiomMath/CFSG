@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingComponents
 public import CFSG.Quasithin.Background.A3Structure39Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,15 +30,15 @@ theorem le_centralizer_of_component {H R L K' Q : Subgroup G} (hLH : L ≤ H)
     have hK'' : IsComponentIn (CFSG.conjugate K' l) H :=
       Unc25G2.isComponentIn_conjugate hK' (hLH hl)
     rcases BenderBranch.eq_or_commute_of_isComponentIn hK' hK'' with h | h
-    · exact BenderBranch.conjugate_eq_iff_mem_normalizer.mp h.symm
+    · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h.symm
     · exfalso
       obtain ⟨q, hq, k, hk, hqk⟩ := hQnc
       have hqK'' : q ∈ CFSG.conjugate K' l := by
-        rw [BenderBranch.mem_conjugate_iff]
+        rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         have e : l * q * l⁻¹ = q := by rw [hLR l hl q (hQR hq)]; group
         rw [e]
         exact hQK hq
-      exact hqk (BenderBranch.commute_of_commutator_eq_bot h hk hqK'').symm
+      exact hqk (commute_of_commutator_eq_bot h hk hqK'').symm
   let ψ : ↥L →* MulAut ↥K' :=
     (Subgroup.normalizerMonoidHom K').comp (Subgroup.inclusion hnorm)
   have hψ : ∀ (γ : ↥L) (k : ↥K'), ((ψ γ k : ↥K') : G) = (γ : G) * (k : G) * (γ : G)⁻¹ := by
@@ -89,9 +94,9 @@ theorem isComponentIn_of_orbit {H R D L : Subgroup G} {𝒦 : Set (Subgroup G)}
   have hLH : L ≤ H := hLX.trans inf_le_left
   have hLperf : Group.IsPerfect ↥L := (BenderBranch.isQuasisimple_of_isComponentIn hL).1
   have hRX : R ≤ pCoreOf 2 X :=
-    le_pCoreOf_of_normal_pGroup (le_inf hRH Subgroup.le_normalizer) inf_le_right hR2
+    ASVolI.burnsideF4nB_le_pCoreOf (le_inf hRH Subgroup.le_normalizer) inf_le_right hR2
   have hLR : ∀ l ∈ L, ∀ r ∈ R, l * r = r * l := fun l hl r hr =>
-    BenderBranch.commute_of_commutator_eq_bot (Unc25G2.commutator_pCoreOf_eq_bot hL) hl (hRX hr)
+    commute_of_commutator_eq_bot (Unc25G2.commutator_pCoreOf_eq_bot hL) hl (hRX hr)
   have hLK : ∀ K' ∈ 𝒦, L ≤ Subgroup.centralizer (K' : Set G) := by
     intro K' hK'
     obtain ⟨hKc, Q, hQR, hQK, hQnc, hsolv, hout⟩ := hmem K' hK'
@@ -108,10 +113,10 @@ theorem isComponentIn_of_orbit {H R D L : Subgroup G} {𝒦 : Set (Subgroup G)}
   have hLC : L ≤ C := le_inf hLH hLD
   have hCnormal : (C.subgroupOf H).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
-    exact CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf H H _
-      Subgroup.le_normalizer (hHD.trans (normalizer_le_normalizer_centralizer D))
+    exact SignalizerFunctor.Helpers.normalizer_inf_of_le H H _
+      Subgroup.le_normalizer (hHD.trans (normalizer_le_normalizer_CE D))
   have hCsub : (C.subgroupOf H).IsSubnormal := hCnormal.isSubnormal
-  have hLCsub : (L.subgroupOf C).IsSubnormal := subgroupOf_isSubnormal_of_le hCX hL.2.2
+  have hLCsub : (L.subgroupOf C).IsSubnormal := isSubnormal_subgroupOf_mono hCX hL.2.2
   have hLHsub : (L.subgroupOf H).IsSubnormal :=
     (subgroupOf_isSubnormal_iff hLC inf_le_left hCsub).mpr hLCsub
   exact isComponentIn_of_le_of_isSubnormal hL inf_le_left hLHsub
@@ -121,13 +126,13 @@ theorem conjJoin_map_conj {H K : Subgroup G} {g : G} (hg : g ∈ H) :
     conjJoin H (K.map (MulAut.conj g).toMonoidHom) = conjJoin H K := by
   apply le_antisymm
   · refine iSup_le fun h => ?_
-    rw [Unc25G2.map_conj_conj]
+    rw [map_conj_map_conj_mulAut]
     exact le_iSup (fun s : ↥H => K.map (MulAut.conj (s : G)).toMonoidHom)
       ⟨(h : G) * g, H.mul_mem h.2 hg⟩
   · refine iSup_le fun h => ?_
     have e : K.map (MulAut.conj (h : G)).toMonoidHom =
         (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj ((h : G) * g⁻¹)).toMonoidHom := by
-      rw [Unc25G2.map_conj_conj, inv_mul_cancel_right]
+      rw [map_conj_map_conj_mulAut, inv_mul_cancel_right]
     rw [e]
     exact le_iSup (fun s : ↥H => (K.map (MulAut.conj g).toMonoidHom).map
       (MulAut.conj (s : G)).toMonoidHom) ⟨(h : G) * g⁻¹, H.mul_mem h.2 (H.inv_mem hg)⟩
@@ -193,9 +198,9 @@ theorem list_member_data (hs : UnconstrainedSetting G T M) (ht : Tuple25 T M H S
     exact Unc25G2.false_of_isSylowTwoOf_le_centralizer hq hP fun q hqP =>
       Subgroup.mem_centralizer_iff.mpr fun k hk => (hcon q hqP k hk).symm
   rcases hcase with ⟨-, P, hP, hB⟩ | ⟨-, -, P, hP, hB⟩ | ⟨-, zL, hzL, hMK⟩ | ⟨-, hMK⟩
-  · exact hsyl P hP (le_pCoreOf_of_normal_pGroup (by rw [hB]; exact le_inf hP.1 Subgroup.le_normalizer)
+  · exact hsyl P hP (ASVolI.burnsideF4nB_le_pCoreOf (by rw [hB]; exact le_inf hP.1 Subgroup.le_normalizer)
       (by rw [hB]; exact inf_le_right) hP.2.1)
-  · exact hsyl P hP (le_pCoreOf_of_normal_pGroup (by rw [hB]; exact le_inf hP.1 Subgroup.le_normalizer)
+  · exact hsyl P hP (ASVolI.burnsideF4nB_le_pCoreOf (by rw [hB]; exact le_inf hP.1 Subgroup.le_normalizer)
       (by rw [hB]; exact inf_le_right) hP.2.1)
   ·
     obtain ⟨hzLK, hproj⟩ := hzL
@@ -243,7 +248,7 @@ theorem list_member_data (hs : UnconstrainedSetting G T M) (ht : Tuple25 T M H S
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
       exact (Commute.zpow_left (show Commute zL y from (hcommY y hy).symm) i).eq
     have hzQ : zL ∈ pCoreOf 2 (M ⊓ K') :=
-      le_pCoreOf_of_normal_pGroup hle hn hp (Subgroup.mem_zpowers zL)
+      ASVolI.burnsideF4nB_le_pCoreOf hle hn hp (Subgroup.mem_zpowers zL)
     refine ⟨⟨zL, hzQ, ?_⟩, ?_⟩
     ·
       by_contra hcon
@@ -283,7 +288,7 @@ theorem list_member_data (hs : UnconstrainedSetting G T M) (ht : Tuple25 T M H S
   ·
     have hS' : IsSylowTwoOf (S ⊓ K') K' :=
       RankOneRecog.isSylowTwoOf_inf_of_subnormal ht.sylow hK'.1 hK'.2.2
-    exact hsyl (S ⊓ K') hS' (le_pCoreOf_of_normal_pGroup (by rw [hMK])
+    exact hsyl (S ⊓ K') hS' (ASVolI.burnsideF4nB_le_pCoreOf (by rw [hMK])
       (by rw [hMK]; exact Subgroup.le_normalizer) hS'.2.1)
 
 end Orbits

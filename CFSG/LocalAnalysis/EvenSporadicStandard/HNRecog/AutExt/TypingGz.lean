@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.GzBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.XFusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -11,29 +12,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 open Section3
 
 variable {G G' : Type} [Group G] [Group G'] {a z : G} {a' z' : G'}
-
-private theorem Gx_inf_mul_eq {G : Type} [Group G] {w d : G} (hww : w * w = 1) :
-    Gx w ⊓ Gx (w * d) = Gx w ⊓ Gx d := by
-  have hd_eq : w * (w * d) = d := by rw [← mul_assoc, hww, one_mul]
-  ext g
-  simp only [Subgroup.mem_inf, mem_Gx]
-  constructor
-  · rintro ⟨hgw, hgwd⟩
-    refine ⟨hgw, ?_⟩
-    calc d * g = w * (w * d) * g := by rw [hd_eq]
-      _ = w * ((w * d) * g) := by rw [mul_assoc]
-      _ = w * (g * (w * d)) := by rw [hgwd]
-      _ = (w * g) * (w * d) := by rw [← mul_assoc]
-      _ = (g * w) * (w * d) := by rw [hgw]
-      _ = g * (w * (w * d)) := by rw [mul_assoc]
-      _ = g * d := by rw [hd_eq]
-  · rintro ⟨hgw, hgd⟩
-    refine ⟨hgw, ?_⟩
-    calc (w * d) * g = w * (d * g) := by rw [mul_assoc]
-      _ = w * (g * d) := by rw [hgd]
-      _ = (w * g) * d := by rw [← mul_assoc]
-      _ = (g * w) * d := by rw [hgw]
-      _ = g * (w * d) := by rw [mul_assoc]
 
 theorem typing_Gz (h : F5Std a z) (h' : F5Std a' z') {w : G} {w' : G'} (hw : IsConj z w)
     (hw' : IsConj z' w') {φ : G → G'} (hφ : IsIsoOn (Gx w) (Gx w') φ) {d : G}
@@ -53,7 +31,7 @@ theorem typing_Gz (h : F5Std a z) (h' : F5Std a' z') {w : G} {w' : G'} (hw : IsC
     have h2 := h.orderOf_eq_two (Or.inl hd)
     rw [hd1, orderOf_one] at h2
     omega
-  have hinf : Gx w ⊓ Gx (w * d) = Gx w ⊓ Gx d := Gx_inf_mul_eq hww
+  have hinf : Gx w ⊓ Gx (w * d) = Gx w ⊓ Gx d := Gx_inf_mul_self hww
   have hdO : d ∈ Gx w ∧ d ∉ Qz w ∧ IsConj a d := by
     refine ⟨hdw.1, ?_, hd⟩
     intro hdQ
@@ -84,7 +62,7 @@ theorem typing_Gz (h : F5Std a z) (h' : F5Std a' z') {w : G} {w' : G'} (hw : IsC
         intro heq
         have hxw : x = w := hφ.injOn x hxGx w (self_mem_Gx w) (heq.trans hφw.symm)
         have haw : IsConj a w := hxw ▸ hx
-        exact (not_isConj_of_isF5Type h.iface h.typ) (haw.trans hw.symm)
+        exact (Section3.not_isConj_of_isF5Type' h.iface h.typ) (haw.trans hw.symm)
       have hmem : φ x ∈ {q | q ∈ Qz w' ∧ IsConj w' q ∧ q ≠ w'} := ⟨hφxQ, hφxw, hne⟩
       have hQB := hO'.orbit_QB.2 (φ x) hmem
       have hQA := hO.orbit_QA.2 x ⟨hxQ, hx⟩

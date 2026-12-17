@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,31 +23,12 @@ theorem map_oddPart (e : S ≃* S') (H : Subgroup S) :
   · rintro ⟨⟨x, hx, rfl⟩, hodd⟩
     exact ⟨x, ⟨hx, by rwa [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq] at hodd⟩, rfl⟩
 
-theorem map_centralizer_singleton (e : S ≃* S') (s : S) :
-    (centralizer ({s} : Set S)).map e.toMonoidHom = centralizer ({e s} : Set S') := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff]
-    exact hx.map e.toMonoidHom
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_centralizer_singleton_iff] at hy
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-
-theorem card_map_equiv (e : S ≃* S') (H : Subgroup S) :
-    Nat.card ↥(H.map e.toMonoidHom) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective e.injective
-
 theorem P1ModelFacts.of_mulEquiv (e : S ≃* S') (h : P1ModelFacts S') : P1ModelFacts S := by
   refine ⟨fun s hs => ?_, ?_⟩
   · have hs' : orderOf (e s) = 2 := by rw [MulEquiv.orderOf_eq, hs]
     have hc : Nat.card ↥(Q81.oddPart (centralizer ({e s} : Set S'))) =
         Nat.card ↥(Q81.oddPart (centralizer ({s} : Set S))) := by
-      rw [← map_centralizer_singleton, ← map_oddPart, card_map_equiv]
+      rw [← lmap_centralizer, ← map_oddPart, LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
     rw [← hc]
     exact h.inner (e s) hs'
   · intro α β L ℓ hα hβ hαβ hL hLα hLn hℓ hℓ2 h8
@@ -63,7 +46,7 @@ theorem P1ModelFacts.of_mulEquiv (e : S ≃* S') (h : P1ModelFacts S') : P1Model
     have h8' : orderOf (β' * MulAut.conj (e ℓ)) = 8 := by
       rw [← hconj, ← map_mul, MulEquiv.orderOf_eq, h8]
     obtain ⟨M', hM'β, hM'n, ⟨eA⟩⟩ := h.aut α' β' (L.map e.toMonoidHom) (e ℓ) hα' hβ' hαβ'
-      (by rw [card_map_equiv, hL])
+      (by rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv, hL])
       (by
         rintro _ ⟨y, hy, rfl⟩
         rw [MulEquiv.coe_toMonoidHom, hcongr, hLα y hy])

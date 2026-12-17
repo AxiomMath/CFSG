@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaO2
 public import CFSG.RankThree.OrthogonalInvolutions.Conjugacy
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -18,12 +20,6 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticFor
 
 theorem omegaInvSpace_eq_commSpace (s : V ≃ₗ[K] V) : omegaInvSpace s = commSpace s :=
   rfl
-
-theorem omegaInv_exists_polar_eq_one (hQ : (polarBilin Q).Nondegenerate) {u : V} (hu : u ≠ 0) :
-    ∃ x, polar Q x u = 1 := by
-  obtain ⟨y, hy⟩ := exists_polar_ne_zero hQ hu
-  refine ⟨(polar Q u y)⁻¹ • y, ?_⟩
-  rw [polar_smul_left_eq, polar_comm Q y u, inv_mul_cancel₀ hy]
 
 theorem omegaInv_exists_polar_eq_zero_polar_eq_one (hQ : (polarBilin Q).Nondegenerate) {u w : V}
     (hu : u ≠ 0) (hw : ∀ c : K, w ≠ c • u) : ∃ x, polar Q x u = 0 ∧ polar Q x w = 1 := by

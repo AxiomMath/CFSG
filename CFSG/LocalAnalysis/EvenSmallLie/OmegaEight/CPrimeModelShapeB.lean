@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.CPrimeModelLink
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

@@ -60,7 +60,7 @@ theorem factorization_card_GL_two_zmod :
     (Nat.card (GL (Fin 2) (ZMod p))).factorization p = 1 := by
   have h2 := hp.out.two_le
   rw [card_GL_two_zmod_factored, mul_assoc, Nat.factorization_mul (by omega)
-    (cofactor_ne_zero p), Finsupp.add_apply, Nat.Prime.factorization_self hp.out,
+    (cofactor_ne_zero p), add_apply, Nat.Prime.factorization_self hp.out,
     Nat.factorization_eq_zero_of_not_dvd (not_dvd_cofactor p)]
 
 theorem pow_dvd_card_GL_two_zmod_iff {k : ℕ} :

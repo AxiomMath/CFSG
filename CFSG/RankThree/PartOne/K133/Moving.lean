@@ -58,7 +58,7 @@ theorem exists_B_of_goodAction {G : Type} [Group G] [Finite G] {p : ℕ} {A : Su
       refine Subgroup.mem_map.2 ⟨⟨b, hbE⟩, ?_, rfl⟩
       rw [hB₀, Subgroup.mem_comap, hfb]
       exact P.one_mem
-    have hBel : IsElementaryAbelian p B := isElementaryAbelian_of_le hEe hBE
+    have hBel : IsElementaryAbelian p B := AlphaTheory.isElementaryAbelian_of_le_alpha hEe hBE
     have hkerc : Nat.card f.ker = p := by
       have hmul := Subgroup.card_ker_mul_card_range f
       rw [card_E_of_ne hF hEA, hcard3] at hmul
@@ -128,7 +128,7 @@ theorem exists_B_of_goodAction {G : Type} [Group G] [Finite G] {p : ℕ} {A : Su
         rw [hBcard, hm]
         exact Nat.Coprime.pow 3 m ((Nat.coprime_primes hp Nat.prime_two).2 (by omega))
       have : Group.IsNilpotent R := hR2.isNilpotent
-      exact (HNB.commutator_double_eq_self_of_coprime_solvable B R hBR hcop inferInstance).symm
+      exact (GL83.commutator_double_eq_self B R hBR hcop inferInstance).symm
 
 
 theorem KF133ResMaxAt.of_good {P : (X : Type) → [Group X] → Prop}

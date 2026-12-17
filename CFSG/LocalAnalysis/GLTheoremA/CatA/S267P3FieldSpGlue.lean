@@ -78,7 +78,7 @@ theorem p3At_B_two_of_field
   have hQq : Q.p = q := by
     change (TauCeti.LieTypeIndex.B 2 Q).characteristic = q at hchar
     rwa [TauCeti.LieTypeIndex.characteristic_B] at hchar
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 2 Q, hv⟩
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 2 Q, hv⟩
   set K := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 2 Q, hv⟩) with hKdef
   have hKcard : Nat.card K = Q.p ^ Q.exponent := by
     rw [hKdef, TauCeti.ValidLieTypeIndex.card_fixedField,

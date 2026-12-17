@@ -37,8 +37,8 @@ theorem K_eq : orbK Tb A C F H₁ = orb C (pCoreOf 2 H₁ ⊔ X₁) ⊔ orbS Tb 
       rw [← TwoPTwo.mul_eq (d.irr_conjSub c).toTwoPTwo]
       exact hh
     obtain ⟨s, hs, x, hx, rfl⟩ := Set.mem_mul.1 hh'
-    exact mul_mem (mem_sup_right (mem_sup_left (mem_sup_left (conjSub_le_orb hc hs))))
-      (mem_sup_left (conjSub_le_orb hc (conjSub_mono _ le_sup_right hx)))
+    exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left (Subgroup.mem_sup_left (conjSub_le_orb hc hs))))
+      (Subgroup.mem_sup_left (conjSub_le_orb hc (conjSub_mono _ le_sup_right hx)))
   · exact sup_le ((orb_mono (sup_le (CFSG.LieType.BorelTits.pCoreOf_le 2 H₁) d.X_le_H)).trans
       orb_le_orbK) orbS_le_orbK
 

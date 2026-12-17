@@ -35,17 +35,13 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3Interfaces
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 public import CFSG.Open.MonsterY443Defs
 public import CFSG.Sporadic.Bridge.LyData
-public import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

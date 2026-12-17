@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04LUPSL
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04LUPSU
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04BCRes
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem psu_core {ℓ f : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryField
     isSimpleGroup_of_mulEquiv (MonoidHom.ofInjective hinj), ?_, ?_,
     fun g hg z hz => psu_normalizes h hn hp hp2 hσ g ((mem_fixSub_iff _ _).1 hg) z hz⟩
   · push Not at hnc
-    exact nonabelian_of_mulEquiv (MonoidHom.ofInjective hinj) hnc
+    exact nonab_of_mulEquiv (MonoidHom.ofInjective hinj) hnc
   · have hx : orderOf (⟨primeSubfieldPSU h hp hp2 hσ n x₀, MonoidHom.mem_range.2 ⟨x₀, rfl⟩⟩ :
         (primeSubfieldPSU h hp hp2 hσ n).range) = p := by
       rw [Subgroup.orderOf_mk, orderOf_injective _ hinj x₀, hx₀]
@@ -73,7 +74,7 @@ theorem psu_LUGood {ℓ f : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFie
         Matrix (Fin n) (Fin n) K))).range := hx
     rw [hinn, Subgroup.mem_bot] at hx'
     exact hx1 hx'
-  obtain ⟨x, hxD, hxL⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨x, hxD, hxL⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨-, -, -, -, -, -, -, hFker, -⟩ :=
     unitary_prime_form_full_semilinear_realization h hC hn hq
   have hx1 : x ≠ 1 := fun h1 => hxL (by rw [h1]; exact one_mem _)
@@ -88,7 +89,7 @@ theorem psu_LUGood {ℓ f : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFie
     apply orderOf_eq_prime _ hΦx
     rw [← map_pow, hxp, map_one]
   obtain ⟨-, -, -, -, -, M⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn hq hp hp2 x
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq hp hp2 x
       hord _ rfl hσ
   obtain ⟨M, hM⟩ := M
   have hxeq : x = primeFormConjHom h _ M * primeFormFieldHom h hC

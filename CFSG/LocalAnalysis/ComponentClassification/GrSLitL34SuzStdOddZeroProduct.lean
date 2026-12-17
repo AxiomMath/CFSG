@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddCtrl
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdNormal
 public import CFSG.GroupTheory.SteinbergCBFTSCNRank
 public import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -46,7 +47,7 @@ private theorem exists_isElementaryAbelian_eight_of_l34SuzOddData
   have hZ : Open.fusionZStar ↥K = center ↥K :=
     CFSG.ComponentClassification.CatLeaf.fusionZStar_eq_center_of_quasisimple hKq hO
   have hL34 : IsL34Type (↥K ⧸ Open.fusionZStar ↥K) :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq hZ).symm hD.l34
   have h3 : 3 ≤ pRank 2 ↥K :=
     CFSG.ComponentClassification.GrSLit.GrS5.three_le_pRank_of_l34 hL34
@@ -145,7 +146,7 @@ private theorem le_centralizer_of_isComponent_mul_conj_of_l34SuzOdd
         center ↥(A.map (MulAut.conj h).toMonoidHom)) = 448345497600 := by
       let eA : ↥A ≃* ↥(A.map (MulAut.conj h).toMonoidHom) :=
         A.equivMapOfInjective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective
-      rw [← CFSG.Sporadic.SuzOddCore.card_quotient_center_equiv eA]
+      rw [← card_quotient_center_congr eA]
       obtain ⟨e⟩ := hS.suz
       exact (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Suz.card_Suz
     rw [hKA] at hKcard

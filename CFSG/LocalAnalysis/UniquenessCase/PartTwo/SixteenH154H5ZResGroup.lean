@@ -10,49 +10,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_zresGroup_commSub_stab {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b hnorminv (g u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b hnorm u hu
-
-private theorem s16h_zresGroup_stab_fixV {L : Subgroup (MulAut W)} :
-    normalizer (L : Set (MulAut W)) ≤ stabSub (commSub ⊤ L ⊓ fixV L) := by
-  intro x hx
-  have hxnorm : ∀ l ∈ L, x * l * x⁻¹ ∈ L := fun l hl =>
-    (Subgroup.mem_normalizer_iff.mp hx l).mp hl
-  have hxinvnorm : ∀ l ∈ L, x⁻¹ * l * (x⁻¹)⁻¹ ∈ L := fun l hl =>
-    (Subgroup.mem_normalizer_iff.mp ((normalizer (L : Set (MulAut W))).inv_mem hx) l).mp hl
-  have hxZ : ∀ u ∈ commSub ⊤ L ⊓ fixV L, x u ∈ commSub ⊤ L ⊓ fixV L := by
-    intro u hu
-    rw [Subgroup.mem_inf] at hu ⊢
-    refine ⟨commSub_top_stable151b hxnorm u hu.1, ?_⟩
-    intro l hl
-    calc l (x u) = x ((x⁻¹ * l * x) u) := by simp [MulAut.mul_apply]
-      _ = x u := by rw [mem_fixV.mp hu.2 (x⁻¹ * l * x) (by simpa using hxinvnorm l hl)]
-  have hxinvZ : ∀ u ∈ commSub ⊤ L ⊓ fixV L, x⁻¹ u ∈ commSub ⊤ L ⊓ fixV L := by
-    intro u hu
-    rw [Subgroup.mem_inf] at hu ⊢
-    refine ⟨commSub_top_stable151b hxinvnorm u hu.1, ?_⟩
-    intro l hl
-    calc l (x⁻¹ u) = x⁻¹ ((x * l * x⁻¹) u) := by simp [MulAut.mul_apply]
-      _ = x⁻¹ u := by rw [mem_fixV.mp hu.2 (x * l * x⁻¹) (hxnorm l hl)]
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hu => by have := hxinvZ (x u) hu; simpa using this, hxZ u⟩
-
 theorem s16h_H5_zcondGroup_of_world {W : Type} [CommGroup W] [Finite W]
     {A L : Subgroup (MulAut W)} {t : MulAut W} (_hc : s16h_H5Cfg A L t)
     (hW : s16h_L3World (autSub (A ⊓ Subgroup.normalizer (L : Set (MulAut W))) (commSub ⊤ L))
@@ -68,7 +25,7 @@ theorem s16h_H5_zcondGroup_of_world {W : Type} [CommGroup W] [Finite W]
     exact fun g hg => s16h_zresGroup_commSub_stab (L := L) (Subgroup.mem_inf.mp hg).2
   have hNZ : N ≤ stabSub Z := by
     rw [hZ]
-    exact fun g hg => s16h_zresGroup_stab_fixV (L := L) (Subgroup.mem_inf.mp hg).2
+    exact fun g hg => s16h_le_stabSub_commSub_fixV (L := L) (Subgroup.mem_inf.mp hg).2
   let gU : ↥N →* MulAut U := (resHom U).comp (Subgroup.inclusion hNU)
   have hgUrange : gU.range = autSub N U := by
     change ((resHom U).comp (Subgroup.inclusion hNU)).range = autSub N U

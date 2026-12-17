@@ -4,6 +4,11 @@ public import CFSG.GH74.Uniqueness.SU.SU7L194
 public import CFSG.GH74.Uniqueness.SU.SU7L192c
 public import CFSG.Fischer.Aut.Generate
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.GH74.Uniqueness.SU.SU7Stmts
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -12,10 +17,6 @@ namespace CFSG.GH74.Uniqueness.SU.SU7
 open Subgroup CFSG.GH74.Uniqueness.SU.SU4 CFSG.GH74.Uniqueness.SU.SU5 CFSG
 
 namespace L195
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
 
 section Bar
 
@@ -87,7 +88,7 @@ theorem card_cent_z (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R)
     rw [← (RF.R_facts hc).1]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRC).toEquiv
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv, card_alt5, hker,
+  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv, card_alternatingGroup_fin_five, hker,
     hR32] at h1
   exact h1.trans (by norm_num)
 
@@ -102,7 +103,7 @@ theorem exists_conj_z_of_ST (hc : Ctx19 S U M V x z A B R) {s : G} (hsS : s ∈ 
     _ = s := by rw [← hg₂]; group
 
 theorem exists_conj_zx (hc : Ctx19 S U M V x z A B R) : ∃ g : G, g * z * g⁻¹ = x :=
-  exists_conj_z_of_ST hc (Base.x_mem_S hc.conf)
+  exists_conj_z_of_ST hc (Conf18H.x_mem_S hc.conf)
     (Base.j2facts hc.hyp hc.conf hc.concl).x_not_mem hc.conf.hx
 
 theorem not_nine_dvd (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R) :
@@ -115,7 +116,7 @@ theorem not_nine_dvd (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R
     (fun d hd => (mem_centralizer_iff.1 (Subgroup.mem_inf.1 hd).1 _ (Set.mem_singleton _)).symm)
   obtain ⟨g, hg⟩ := exists_conj_zx hc
   have h1 : Nat.card ↥(centralizer ({x} : Set G)) = 1920 := by
-    rw [← hg, CFSG.Fischer.card_centralizer_conj g z]
+    rw [← hg, natCard_centralizer_conj g z]
     exact card_cent_z hKI3 hKI4 hc
   rw [h1] at hd
   have h2 := h9.trans hd
@@ -126,7 +127,7 @@ theorem cent_le_T (hc : Ctx19 S U M V x z A B R)
     centralizer ((Tsub S U : Subgroup G) : Set G) ≤ Tsub S U := by
   intro c hcT
   have hcN : c ∈ normalizer ((Tsub S U : Subgroup G) : Set G) :=
-    Gen.mem_normalizer_of_conj_le (fun t ht => by
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (fun t ht => by
       have h1 : t * c = c * t := mem_centralizer_iff.1 hcT t ht
       have : c * t * c⁻¹ = t := by
         calc c * t * c⁻¹ = (t * c) * c⁻¹ := by rw [h1]
@@ -150,7 +151,7 @@ theorem normalizer_eq (hc : Ctx19 S U M V x z A B R)
     exact L192.normalizer_T_le_M hc hn
   · intro m hm
     have hnorm : ((Tsub S U).subgroupOf M).Normal := hF ▸ Gen.normal_generalizedFitting ↥M
-    apply Gen.mem_normalizer_of_conj_le
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro t ht
     have htM : t ∈ M := hc.conf.S_le (Base.T_le_S ht)
     exact hnorm.conj_mem ⟨t, htM⟩ ht ⟨m, hm⟩

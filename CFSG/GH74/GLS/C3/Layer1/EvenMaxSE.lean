@@ -52,12 +52,6 @@ end Alt
 
 section SE
 
-theorem isStronglyEmbeddedOrder_of_isStronglyEmbedded' {X : Type*} [Group X] {M : Subgroup X}
-    (h : IsStronglyEmbedded M) : CFSG.BenderSuzuki.IsStronglyEmbeddedOrder M := by
-  refine ⟨h.1, h.2.1, fun g hg => ?_⟩
-  have := h.2.2 g⁻¹ (fun hginv => hg (M.inv_mem_iff.mp hginv))
-  simpa only [CFSG.conjugate, inv_inv] using this
-
 theorem no_orderOf_four_psl2Model {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 1 ≤ n)
     (e : X ≃* CFSG.Theory.Comparator.PSL2Model n) {g : X} (hg : orderOf g = 4) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -101,7 +95,7 @@ theorem false_of_isStronglyEmbedded_alt
       rw [Nat.card_congr e.toEquiv]
       exact three_dvd_card_alt m hm
     exact h1.trans (Subgroup.card_subgroup_dvd_card N)
-  rcases CFSG.Milestones.bender_suzuki N (isStronglyEmbeddedOrder_of_isStronglyEmbedded' hN) with
+  rcases BenderSuzuki.bender_suzuki N (Uniqueness.isStronglyEmbeddedOrder_of_isStronglyEmbedded hN) with
     ⟨n, hn, e'⟩ | ⟨n, hn, e'⟩ | ⟨n, hn, e'⟩
   · exact no_orderOf_four_psl2Model (by omega) e' hg
   · exact Stage4.three_not_dvd_card_of_szModel hn e' h3

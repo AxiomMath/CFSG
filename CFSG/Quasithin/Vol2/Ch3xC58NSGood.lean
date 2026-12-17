@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3xC58NSLin2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -97,23 +100,23 @@ theorem exists_good_elt_of_hor [Finite G] {T M₀ K₁ S Q D : Subgroup G} {y : 
   have hT₁U : T₁ ≤ normalizer (U₁ : Set G) := fun t ht => C1.mem_normalizer_blockU ht.2
   have hT₁Q : T₁ ≤ normalizer (Q : Set G) := fun t ht => by
     rw [hQdef]
-    exact mem_normalizer_inf (hT₁S ht) (mem_normalizer_centralizer (hT₁U ht))
+    exact mem_normalizer_inf_of_mem (hT₁S ht) (mem_normalizer_centralizer_of_mem (hT₁U ht))
   have hT₁D : T₁ ≤ normalizer (D : Set G) := fun t ht => by
     rw [hDdef]
-    exact mem_normalizer_inf (hT₁Q ht) (mem_normalizer_centralizer ht.2)
+    exact mem_normalizer_inf_of_mem (hT₁Q ht) (mem_normalizer_centralizer_of_mem ht.2)
   have hT₁F : T₁ ≤ normalizer (F : Set G) := fun t ht =>
     conjSubgroup_eq_iff_mem_normalizer.mp (conjSubgroup_sqSub_of_mem_normalizer (hT₁D ht))
   have hT₁N' : T₁ ≤ N' := fun t ht => ⟨⟨hTM₀ ht.1, hT₁F ht⟩, hT₁Q ht⟩
   have hT₁M₁ : T₁ ≤ M₁ := hT₁N'.trans inf_le_left
   have hT₁2 : IsPGroup 2 T₁ := hT2.to_le inf_le_left
-  obtain ⟨T₀, hT₀, hT₁T₀⟩ := A4.exists_isSylowTwoOf_ge hT₁M₁ hT₁2
+  obtain ⟨T₀, hT₀, hT₁T₀⟩ := Loc442Q.exists_sylowTwo_ge hT₁M₁ hT₁2
   have hT₀N' : ¬ T₀ ≤ N' := by
     intro hle
     apply hT₀.2.2
     show 2 ∣ T₀.relIndex M₁
     rw [← Subgroup.relIndex_mul_relIndex T₀ N' M₁ hle inf_le_left, hidx2]
     exact dvd_mul_left 2 _
-  obtain ⟨x, hxT₀, hxN'⟩ := IsConcreteLE.not_le_iff_exists.mp hT₀N'
+  obtain ⟨x, hxT₀, hxN'⟩ := not_le_iff_exists_mem_notMem.mp hT₀N'
   have hxM₁ : x ∈ M₁ := hT₀.1 hxT₀
   have hxQ : x ∉ normalizer (Q : Set G) := fun h => hxN' ⟨hxM₁, h⟩
   have hT₀card : Nat.card T₀ ≤ Nat.card T :=

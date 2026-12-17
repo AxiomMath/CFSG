@@ -10,13 +10,6 @@ namespace CFSG.CGT.PushingUpLit.SolKNA.LTAbs
 
 open CFSG.CGT.PushingUpLit.SolKNA
 
-theorem isQuasisimple_quotient_oddCore {E : Type*} [Group E] [Finite E]
-    (h : CFSG.IsQuasisimple E) :
-    CFSG.Open.IsQuasisimple (E ⧸ CFSG.Open.classicalInvolutionOddCore E) := by
-  have h' : CFSG.Open.IsQuasisimple E := ⟨h.1.commutator_eq_top, h.2.1⟩
-  exact CFSG.ComponentClassification.Quasisimple.central_quotient h' _
-    (CFSG.ClassicalInvolution.Balance.oddCore_le_center_of_isQuasisimple h')
-
 theorem component_of_normal {K X : Type*} [Group K] [Group X] [Finite X] (ψ : K →* X)
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center K) {i : K} {E₀ : Subgroup K}
     (hC : ∀ y ∈ E₀, y * i = i * y)
@@ -24,7 +17,7 @@ theorem component_of_normal {K X : Type*} [Group K] [Group X] [Finite X] (ψ : K
     (hq : CFSG.IsQuasisimple ↥(E₀.map ψ)) :
     ∃ E : Subgroup X, CFSG.Open.IsSubnormal E (Subgroup.centralizer ({ψ i} : Set X)) ∧
       CFSG.Open.IsQuasisimple (E ⧸ CFSG.Open.classicalInvolutionOddCore E) := by
-  refine ⟨E₀.map ψ, ?_, isQuasisimple_quotient_oddCore hq⟩
+  refine ⟨E₀.map ψ, ?_, isQuasisimple_open_quotient_oddCore hq⟩
   have hEC : E₀.map ψ ≤ Subgroup.centralizer ({ψ i} : Set X) := by
     rintro _ ⟨y, hy, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]

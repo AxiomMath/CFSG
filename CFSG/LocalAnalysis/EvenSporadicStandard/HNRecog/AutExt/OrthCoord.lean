@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.OrthFin
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -58,7 +59,7 @@ theorem conj_mem' (hC : OrthCoord K M ρ θ) {k : G} (hk : k ∈ K) {x : G} (hx 
 
 theorem exists_perm_trans (hC : OrthCoord K M ρ θ) (i j : Fin 5) :
     ∃ l : ↥K, ρ l i = j := by
-  obtain ⟨g, hg, hgij⟩ := trans5 i j
+  obtain ⟨g, hg, hgij⟩ := exists_even_map i j
   obtain ⟨l, hl⟩ := hC.surj g hg
   exact ⟨l, by rw [hl, hgij]⟩
 

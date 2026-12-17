@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.G
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsGroup
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -58,7 +60,7 @@ theorem le_cgsIn_of_normal (hCGT : CFSG.AGLEmbedding.AschbacherLocalCGTBlock)
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   have hQD : pCoreOf 2 (⊤ : Subgroup X) ≤ K ⊔ T :=
-    (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow).trans le_sup_right
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow).trans le_sup_right
   have hQcore : pCoreOf 2 (⊤ : Subgroup X) ≤ pCoreOf 2 (K ⊔ T) :=
     CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hQD
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hQD).mpr
@@ -82,11 +84,11 @@ theorem le_cgsIn_of_normal (hCGT : CFSG.AGLEmbedding.AschbacherLocalCGTBlock)
       hCGT X (K ⊔ T) T hKD hcharD ⟨le_sup_right, hT2, hTD⟩ hne
     have hYL : Y ≤ K := le_of_le_sup_of_isShort2 hT2 hTK hYD hYX.1.1
     have hYsubK : IsSubnormal Y K := by
-      have h := isSubnormal_inf_of_normal hYsub le_sup_left
+      have h := GN15.isSubnormal_inf_normal hYsub le_sup_left
         (normal_subgroupOf_sup_of_le_normalizer_left hTK)
       rwa [inf_eq_left.mpr hYL] at h
     exact hX.noXBlock Y
-      (CFSG.AGLEmbedding.isSubnormal_of_isSubnormal_of_normal hYsubK le_top (hK.subgroupOf ⊤)) hYX
+      (StandardType.TableCRes.isSubnormal_of_normal_trans hYsubK le_top (hK.subgroupOf ⊤)) hYX
   have hDJ : CFSG.Quasithin.cgsIn (K ⊔ T) T ≤ CFSG.Quasithin.cgsIn K T ⊔ T := by
     unfold CFSG.Quasithin.cgsIn
     refine iSup_le fun C => iSup_le fun hCT => iSup_le fun hC => iSup_le fun hch => ?_

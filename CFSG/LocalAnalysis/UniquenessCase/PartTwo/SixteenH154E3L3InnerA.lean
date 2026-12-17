@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3CoverA
 import CFSG.Quasithin.EmptyFaithful.F918C13
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Fix
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5JPBase
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,16 +35,6 @@ private theorem s16h_e3_l3_commHom_mul {M : Type} [CommGroup M] {c l : MulAut M}
     simpa [MulAut.mul_apply] using h
   rw [hcl]
 
-private theorem s16h_e3_l3_zpow_eq_one_or_self {G : Type} [Group G] {c : G}
-    (hc2 : c ^ 2 = 1) : ∀ n : ℤ, c ^ n = 1 ∨ c ^ n = c := by
-  intro n
-  have h2 : c ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two]; exact hc2
-  rcases Int.even_or_odd' n with ⟨k, hk | hk⟩
-  · left
-    rw [hk, zpow_mul c 2 k, h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul c 2 k, h2, one_zpow, one_mul, zpow_one]
-
 private theorem s16h_e3_l3_commSub_zpowers_eq_closure {M : Type} [CommGroup M]
     {g : MulAut M} (hg2 : g ^ 2 = 1) (X : Subgroup M) :
     commSub X (Subgroup.zpowers g) =
@@ -52,7 +43,7 @@ private theorem s16h_e3_l3_commSub_zpowers_eq_closure {M : Type} [CommGroup M]
   · rw [commSub, Subgroup.closure_le]
     rintro _ ⟨x, hx, w, hw, rfl⟩
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases s16h_e3_l3_zpow_eq_one_or_self hg2 n with hn | hn
+    rcases rankBound_zpow_cases hg2 n with hn | hn
     · rw [hn]
       simp
     · rw [hn]
@@ -68,7 +59,7 @@ private theorem s16h_e3_l3_commSub_zpowers_eq_map {M : Type} [CommGroup M]
   · rw [commSub, Subgroup.closure_le]
     rintro _ ⟨x, hx, w, hw, rfl⟩
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases s16h_e3_l3_zpow_eq_one_or_self hc2 n with hn | hn
+    rcases rankBound_zpow_cases hc2 n with hn | hn
     · rw [hn]
       have hgen : (1 : MulAut M) w * w⁻¹ = 1 := by
         rw [show (1 : MulAut M) w = w from rfl, mul_inv_cancel]
@@ -95,18 +86,6 @@ private theorem s16h_e3_l3_centerless_of_isPSL {X : Type} [Group X] (h : IsPSL 3
       rw [card_eq_168_of_isPSL_three_two h] at hp
       norm_num at hp
   rwa [hcenter, Subgroup.mem_bot] at hzmem
-
-private theorem s16h_e3_l3_isPerfect_of_isPSL {X : Type} [Group X] (h : IsPSL 3 2 1 X) :
-    Group.IsPerfect X := by
-  rw [Group.isPerfect_def]
-  have hs : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 1 h).2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with hc | hc
-  · exfalso
-    have : IsMulCommutative X := (commutator_eq_bot_iff X).mp hc
-    have hp : (Nat.card X).Prime := Group.is_simple_iff_prime_card.mp hs
-    rw [card_eq_168_of_isPSL_three_two h] at hp
-    norm_num at hp
-  · exact hc
 
 omit [Finite W] in
 theorem s16h_e3_l3_inner_decomp {L : Subgroup (MulAut W)} (hL : IsPSL 3 2 1 ↥L)
@@ -216,7 +195,7 @@ theorem s16h_e3_l3_commSub_cent (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAu
       rw [hcu, mul_inv_cancel]
   have hcardM : Nat.card M * Nat.card M ≤ Nat.card U := by
     have hcard : Nat.card ↥(U.map φ) * Nat.card ↥(U ⊓ φ.ker) = Nat.card U :=
-      B1More.card_map_mul_card_inf_ker U φ
+      S143.card_map_mul_card_inf_ker_of_hom U φ
     have hcard' : Nat.card M * Nat.card ↥(U ⊓ φ.ker) = Nat.card U := by
       rw [hMmap]
       exact hcard

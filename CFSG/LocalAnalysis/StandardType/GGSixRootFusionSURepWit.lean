@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionSURepWitt
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -348,7 +349,7 @@ theorem ggRootFusionWitnessAlt_single_midU (hc : FrameCtxU p B Bs G₀ hF ψ P h
     GGRootFusionWitnessAlt p Bs D E G₀ M t e r (ψ (ggInvSU (unitaryInvolution F 2 f) n l)) := by
   have hn5 := hc.five
   obtain ⟨hb1, τ₁, j, hact, hconst⟩ := hs
-  obtain ⟨i, hij⟩ := SLRep.exists_ne_fin (by omega) j
+  obtain ⟨i, hij⟩ := exists_ne_of_two_le (by omega) j
   have hν := ne_of_singleU hc hb1 hact hconst hij
   set l' : Fin n := ⟨l, by omega⟩ with hl'
   have hcS : ({j} : Finset (Fin n))ᶜ.card = n - 1 := by
@@ -388,7 +389,7 @@ theorem ggRootFusionWitnessAlt_single_pairU (hc : FrameCtxU p B Bs G₀ hF ψ P 
   have hp := hc.prime
   have hp3 : 3 ≤ p := by have := hp.two_le; have := hc.odd; omega
   have hpodd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left hc.odd
-  obtain ⟨i, hij⟩ := SLRep.exists_ne_fin (by omega) j
+  obtain ⟨i, hij⟩ := exists_ne_of_two_le (by omega) j
   set μ := τ₁ i with hμ
   have hν := ne_of_singleU hc hb1 hact hconst hij
   have hval₁ : ∀ a, a ≠ j → τ₁ a = μ := fun a ha => hconst a i ha hij

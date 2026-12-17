@@ -55,7 +55,7 @@ theorem isConj_abType22_of_card_eq {x : alternatingGroup (Fin 8)} (hx : x * x = 
     ring
   have hsum_le : σ.cycleType.sum ≤ 8 := by
     rw [Equiv.Perm.sum_cycleType]
-    calc σ.support.card ≤ Fintype.card (Fin 8) := Finset.card_le_univ σ.support
+    calc σ.supportFinset.card ≤ Fintype.card (Fin 8) := Finset.card_le_univ σ.supportFinset
       _ = 8 := by simp
   have hk_le : Multiset.card σ.cycleType ≤ 4 := by
     have h : 2 * Multiset.card σ.cycleType ≤ 8 := by rw [← hsum]; exact hsum_le

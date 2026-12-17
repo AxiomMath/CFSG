@@ -37,7 +37,7 @@ theorem wcOn_HN_three : WCOn 3 (Carrier .HN) :=
   wcOn_HN_three_aux
 
 theorem wcSporadicAt_HN : WCSporadicAt .HN := by
-  refine wcSporadicAt_of_card .HN (N := 273030912000000) CFSG.Sporadic.HNSchreier.card_HN ?_
+  refine wcSporadicAt_of_card .HN (N := 273030912000000) CFSG.Sporadic.HN.card_HN ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 273030912000000 = {2, 3, 5, 7, 11, 19} := by
     norm_num [Nat.primeFactors]

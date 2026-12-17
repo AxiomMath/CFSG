@@ -24,7 +24,7 @@ theorem nonempty_mulEquiv_QP45_of_rels_ne_one {G : Type} [Group G] (g : Fin 2 �
     CFSG.HardMathSupport.Dickson.I271.u42Words_x45_y45
   have hN₂ : 25920 ≤ Nat.card ↥φ₂.range := by
     rw [hφ₂, CFSG.HardMathSupport.Dickson.I271.closure_range_x45_y45,
-      CFSG.HardMathSupport.Dickson.I271.card_QP45_eq]
+      OddStandard.SmallF3.Omega.card_QP45]
   have hb₂ : Function.Bijective φ₂.rangeRestrict :=
     φ₂.rangeRestrict_surjective.bijective_of_nat_card_le (by omega)
   let e₂ : CFSG.CosetTable.PG 2 u42Words ≃* ↥QP45.originalSubgroup :=

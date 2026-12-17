@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ModelJ
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Sections
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abG2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Sylow
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -86,15 +87,5 @@ theorem fus_of_J_two_classes {H : Subgroup G} {z x : G} (hzH : z ∈ H) (hxH : x
     exact (toX h).symm
   · right
     exact (toX (h.symm.trans hxy))
-
-theorem g2_one_class {M : Type} [Group M] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hM : LieModel M .G2 0 p f) : ∀ a b : M, orderOf a = 2 → orderOf b = 2 → IsConj a b := by
-  obtain ⟨F, hF, hFin, hcard, ⟨φ⟩⟩ := Ivk47ab.exists_equiv_of_lieModel hM
-  have hodd : Odd (Nat.card F) := Ivk47ab.odd_card_of_model hp hp2 hcard
-  have hchar : ringChar F ≠ 2 := CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hodd
-  intro a b ha hb
-  exact Ivk47ab.isConj_of_equiv φ
-    (CFSG.LieType.HighestRoot.g2_involutions_isConj hchar (φ a) (φ b)
-      (by rw [MulEquiv.orderOf_eq]; exact ha) (by rw [MulEquiv.orderOf_eq]; exact hb))
 
 end CFSG.GH74.GLS.IVK.Proofs2.Ivk93Adapt

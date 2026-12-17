@@ -5,37 +5,13 @@ public import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.Tactic.Group
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
 namespace CFSG.RankThree.PartOne.Sec11Algebra
 
 variable {G : Type*} [Group G]
-
-theorem pow_mul_eq_of_comm_central {a c d : G} (hd : c * a = a * c * d)
-    (hdz : ∀ g : G, g * d = d * g) (k : ℕ) : c ^ k * a = a * c ^ k * d ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h1 : d * c ^ k = c ^ k * d := (hdz (c ^ k)).symm
-    have h2 : d ^ k * d = d * d ^ k := (hdz (d ^ k))
-    calc c ^ (k + 1) * a = c * (c ^ k * a) := by rw [pow_succ', mul_assoc]
-      _ = c * (a * c ^ k * d ^ k) := by rw [ih]
-      _ = (c * a) * c ^ k * d ^ k := by group
-      _ = (a * c * d) * c ^ k * d ^ k := by rw [hd]
-      _ = a * c * (d * c ^ k) * d ^ k := by group
-      _ = a * c * (c ^ k * d) * d ^ k := by rw [h1]
-      _ = a * (c * c ^ k) * (d * d ^ k) := by
-        rw [← h2]; group
-      _ = a * c ^ (k + 1) * d ^ (k + 1) := by rw [pow_succ' c k, pow_succ' d k]
-
-theorem central_swap {z : G} (hz : ∀ g : G, g * z = z * g) (x y : G) :
-    x * z * y = x * y * z := by
-  rw [mul_assoc, ← hz y, ← mul_assoc]
-
-theorem central_pow {z : G} (hz : ∀ g : G, g * z = z * g) (k : ℕ) (g : G) :
-    g * z ^ k = z ^ k * g :=
-  (Commute.pow_right (show Commute g z from hz g) k).eq
 
 theorem mul_pow_eq_of_comm_central {b c e : G} (he : c * b = b * c * e)
     (hez : ∀ g : G, g * e = e * g) (k : ℕ) : c * b ^ k = b ^ k * c * e ^ k := by
@@ -51,21 +27,6 @@ theorem mul_pow_eq_of_comm_central {b c e : G} (he : c * b = b * c * e)
       _ = b ^ k * b * c * (e * e ^ k) := by
         simp only [mul_assoc]
       _ = b ^ (k + 1) * c * e ^ (k + 1) := by rw [pow_succ b k, pow_succ' e k]
-
-theorem pow_mul_eq_of_comm_central' {b c e : G} (he : c * b = b * c * e)
-    (hez : ∀ g : G, g * e = e * g) (k : ℕ) : c ^ k * b = b * c ^ k * e ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hk := central_pow hez k
-    calc c ^ (k + 1) * b = c * (c ^ k * b) := by rw [pow_succ', mul_assoc]
-      _ = c * (b * c ^ k * e ^ k) := by rw [ih]
-      _ = (c * b) * c ^ k * e ^ k := by simp only [mul_assoc]
-      _ = (b * c * e) * c ^ k * e ^ k := by rw [he]
-      _ = b * c * (e * c ^ k) * e ^ k := by simp only [mul_assoc]
-      _ = b * c * (c ^ k * e) * e ^ k := by rw [← hez (c ^ k)]
-      _ = b * (c * c ^ k) * (e * e ^ k) := by simp only [mul_assoc]
-      _ = b * c ^ (k + 1) * e ^ (k + 1) := by rw [pow_succ' c k, pow_succ' e k]
 
 theorem pow_mul_eq_of_class_three {a b c e : G} (hc : b * a = a * b * c) (he : c * b = b * c * e)
     (hez : ∀ g : G, g * e = e * g) (k : ℕ) :
@@ -94,7 +55,7 @@ theorem pow_mul_mul_eq {a b c d e : G} (hd : c * a = a * c * d) (he : c * b = b 
     (hdz : ∀ g : G, g * d = d * g) (hez : ∀ g : G, g * e = e * g) (k : ℕ) :
     c ^ k * (a * b) = a * b * c ^ k * (d ^ k * e ^ k) := by
   have h1 := pow_mul_eq_of_comm_central hd hdz k
-  have h2 := pow_mul_eq_of_comm_central' he hez k
+  have h2 := pow_mul_eq_of_comm_central he hez k
   have hdk := central_pow hdz k
   have hek := central_pow hez k
   calc c ^ k * (a * b) = (c ^ k * a) * b := by rw [mul_assoc]
@@ -109,7 +70,7 @@ theorem pow_mul_mul_eq' {a b c e : G} (hc : b * a = a * b * c) (he : c * b = b *
     (hez : ∀ g : G, g * e = e * g) (n : ℕ) :
     b ^ n * a * b = a * b ^ (n + 1) * c ^ n * e ^ (n + n.choose 2) := by
   have h1 := pow_mul_eq_of_class_three hc he hez n
-  have h2 := pow_mul_eq_of_comm_central' he hez n
+  have h2 := pow_mul_eq_of_comm_central he hez n
   have hen := central_pow hez (n.choose 2)
   calc b ^ n * a * b = (a * b ^ n * c ^ n * e ^ n.choose 2) * b := by rw [h1]
     _ = a * b ^ n * c ^ n * b * e ^ n.choose 2 := by rw [central_swap hen]

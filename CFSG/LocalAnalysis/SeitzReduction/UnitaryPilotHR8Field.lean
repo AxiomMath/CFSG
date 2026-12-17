@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatEvenOuterPSL
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -18,12 +21,12 @@ theorem forall_isPComponent_lieModel_PSU_of_not_inner {m : ℕ} (hm : 4 ≤ m)
     (hD : IsComponent D) (hDm : LieModel (D ⧸ center D) .PSU m 2 f) :
     ∀ P : Subgroup (fixedSubgroup σ), IsPComponent 2 P → LieModel P .PSU m 2 f := by
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL m 2 (2 * f) :=
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hS).1
-  have hDp : IsPComponent 2 D := isPComponent_two_of_isComponent hD
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hS).1
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
   rcases psl_outer_fixed_even hadm hS σ hσ hout with h | ⟨-, h⟩ | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · obtain ⟨hadm', hmD, -⟩ := h D hDp
     obtain ⟨htt, -, -⟩ := sumTypeDet_of_simple hdet hD.1
-      (LinearPilot.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD
+      (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD
     exact absurd htt (by decide)
   · intro P hP
     obtain ⟨-, hmP⟩ := h P hP
@@ -69,9 +72,9 @@ theorem SUmNeighbourAlternative.field {Y : Type} [Group Y] [Finite Y] (hO : pPri
     have hall := forall_isPComponent_lieModel_PSU_of_not_inner hm hdet hmodel hτ2 hout hD'c hD'm
     have hD'Z : center ((D.subgroupOf Kc).subgroupOf
         (fixedSubgroup (Kc.normalizerMonoidHom ⟨s, hsN⟩))) = ⊥ :=
-      F4Pilot.center_eq_bot_of_isQuasisimple hD'c.1
+      GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD'c.1
         (LinearPilot.isSimpleGroup_of_lieModel_PSU
-          (hall _ (isPComponent_two_of_isComponent hD'c)))
+          (hall _ (GH74.E2.isPComponent_two_of_component hD'c)))
     have hDfix : D.subgroupOf Kc ≤ fixedSubgroup (Kc.normalizerMonoidHom ⟨s, hsN⟩) := by
       rw [F4Pilot.fixedSubgroup_normalizerMonoidHom]
       intro x hx

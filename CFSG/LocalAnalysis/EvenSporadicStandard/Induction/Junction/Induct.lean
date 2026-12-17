@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Base
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Diag.Link
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.ChainLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,14 +36,14 @@ theorem DiagData.not_K_le (h : DiagData T W W' M K s) : ¬ K ≤ M := by
   have hne : M ≠ M.map (MulAut.conj s).toMonoidHom := by
     intro heq
     exact h.s_not_mem (h.normalizer_le s h.s_mem
-      (Solomon78.mem_normalizer_iff_map_conj_eq.2 heq.symm))
+      (sz32b_mem_normalizer_iff_map.2 heq.symm))
   have hKs : K ≤ M.map (MulAut.conj s).toMonoidHom := by
     intro x hx
     have hxs : s * x * s⁻¹ = x := by
       rw [h.mem_centralizer_W hx s h.s_mem]
       group
     exact ⟨x, hKM hx, by simp [MulAut.conj_apply, hxs]⟩
-  exact not_forall_commute_of_isQuasisimple h.isComp_K.isQuasisimple fun a ha b hb =>
+  exact GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple h.isComp_K.isQuasisimple fun a ha b hb =>
     h.isComp_M.commute_of_ne (h.isComp_conj h.s_mem) hne a (hKM ha) b (hKs hb)
 
 end Step

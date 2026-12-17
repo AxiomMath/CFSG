@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.SectionRank.OddCover.PrimeThree
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeL33
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeU3
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -53,7 +55,7 @@ theorem false_of_SU_three_three {F : Type} [Field F] [Finite F] [CharP F 3]
       (K := F) Nat.prime_three (by norm_num) (ε := -1)
       (Or.inr ⟨rfl, by rw [hF]; norm_num, by rw [pow_one]⟩) π hπ hker.le hodd
   set Astar := A.map (Item434Alt.quotConj θ) with hAstar
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot
+  have hinj := conj_injective_of_center_bot
     (center_eq_bot_of_quasisimple_quotient h.isQuasisimple θ)
   set P : Subgroup (SU (unitaryInvolution F 3 1) 3) :=
     Astar.comap (MulAut.conj : SU (unitaryInvolution F 3 1) 3 →*
@@ -62,10 +64,10 @@ theorem false_of_SU_three_three {F : Type} [Field F] [Finite F] [CharP F 3]
   have hPcard : Nat.card P = Nat.card Astar := by
     rw [← hAmap, Subgroup.card_map_of_injective hinj]
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    Item434Kit.isElemAbelian_of_map_injective hinj
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj
       (by rw [hAmap]; exact Item434Kit.isElemAbelian_map_quotConj h θ)
   have hA9 : 9 ≤ Nat.card Astar := by
-    have h27 := Item434Alt.card_eq_card_inf_ker_mul_card_map (Item434Alt.quotConj θ) A
+    have h27 := card_eq_card_inf_ker_mul_card_map (Item434Alt.quotConj θ) A
     rw [Item434Kit.ker_quotConj h.isQuasisimple θ, h.isE27.2, ← hAstar] at h27
     have hC3 := h.card_inf_centralizer_layer_le
     by_contra hlt
@@ -77,7 +79,7 @@ theorem false_of_SU_three_three {F : Type} [Field F] [Finite F] [CharP F 3]
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := heisU (unitaryInvolution_involutive hF))
     (by rw [card_heisU hF, factorization_card_SU_three_nine hF]; norm_num)
-    (Sec5.isPGroup_of_isElemAbelian hPe)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPe)
   set P' := P.map (MulAut.conj g⁻¹).toMonoidHom with hP'
   have hP'le : P' ≤ heisU (unitaryInvolution_involutive hF) := Item434AltPerm.map_conj_inv_le hg
   have hP'c : ∀ x ∈ P', ∀ y ∈ P', x * y = y * x := by

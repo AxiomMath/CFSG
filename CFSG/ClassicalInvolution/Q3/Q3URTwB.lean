@@ -45,7 +45,7 @@ theorem UCtx3.conjSub_eq_of_commute_roots (c : UCtx3 m Ω K z) {L L' : Subgroup 
     have h := locImg_conjSub_layer (Ω := Ω) (x := z) L' ⟨w, hwY⟩
     rw [show ((⟨w, hwY⟩ : ↥(locLayer Ω z)) : G) = w from rfl] at h
     rw [h, hLR', ← hψi]
-    have h' := map_conjSub_hom3 c.d.ψ i R'
+    have h' := RouteD.map_conjSub_hom c.d.ψ i R'
     rw [hnormR] at h'
     exact h'.symm
   have hmem : conjSub w L' ∈ centralizingMembers Ω {z} := by
@@ -79,10 +79,10 @@ theorem UCtx3.layer_dichotomy {J : Subgroup G} {w : G} (c : UCtx3 2 Ω J w) {K :
   have hθx : ∀ x, θ x = c.d.ψ (g * x * g⁻¹) := fun x => by rw [hθ]; rfl
   have hθker : θ.ker ≤ Subgroup.center (Su (GaloisField 3 2) 3 1 (2 + 1)) := by
     rw [hθ]
-    exact ker_comp_conj_le_center c.d.ψ c.d.ker_le g
+    exact ker_conj_comp_le_center c.d.ψ c.d.ker_le g
   have hθrange : θ.range = c.d.ψ.range := by
     rw [hθ]
-    exact range_comp_conj c.d.ψ g
+    exact lfc_range_comp_conj c.d.ψ g
   have hψθ : ∀ r, c.d.ψ r ∈ θ.range := fun r => by
     rw [hθrange]
     exact ⟨r, rfl⟩
@@ -134,7 +134,7 @@ theorem UCtx3.layer_dichotomy {J : Subgroup G} {w : G} (c : UCtx3 2 Ω J w) {K :
         _ = w := by rw [hzw, ht1]
     refine (locAut_fixed_iff3 c.hΩ c.hex c.hP1 c.hO3 htz hN).mpr fun a ha => ?_
     obtain ⟨x, rfl⟩ := hlocal N hN hNJ a ha
-    rw [locAut_mul3 c.hΩ.conjInvariant ht1 hzw htz, locAut_eq_conj3 c.hΩ.conjInvariant hzY hzw]
+    rw [locAut_mul3 c.hΩ.conjInvariant ht1 hzw htz, RouteD.locAut_eq_conj c.hΩ.conjInvariant hzY hzw]
     have hzbar : locMk Ω w ⟨z, hzY⟩ = θ (rootInvSU (GaloisField 3 2) 3 1 c.hn) := by
       rw [hθx]
       have : g * rootInvSU (GaloisField 3 2) 3 1 c.hn * g⁻¹ = i := by rw [hig]

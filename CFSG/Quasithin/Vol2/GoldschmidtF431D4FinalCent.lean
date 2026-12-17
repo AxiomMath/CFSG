@@ -1,18 +1,14 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4YAmalgam
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.S63K.I21111
 
 public section
 
 namespace CFSG.Quasithin.D4Hex
 
 open CFSG.LargeExtraspecial.S63 CFSG.Quasithin
-
-theorem orderOf_two_pow_of_mul_self {G : Type*} [Group G] {s : G} (hs : s * s = 1) :
-    ∃ k : ℕ, orderOf s = 2 ^ k := by
-  have h : orderOf s ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, pow_two]; exact hs)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h
-  exact ⟨k, hk⟩
 
 section TwoElements
 
@@ -40,7 +36,7 @@ theorem d4_swap_false {n : D} (hn : n ≠ 1)
       n * s = s * n) : False := by
   have hnz : n = d4z := eq_d4z_of_comm_U hs (d4U_le_d4B.trans inf_le_right) hn hc
   have hcomm := hc (d4GenG 7) (Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer g7_mem_N))
-    (orderOf_two_pow_of_mul_self (d4GenG_sq (by norm_num)))
+    (orderOf_two_pow_of_mul_self (CertificateChecks.KernelS63.I21111.gens_inv (by norm_num)))
   rw [hnz] at hcomm
   exact g7_not_mem_H (Subgroup.mem_centralizer_singleton_iff.2 hcomm.symm)
 

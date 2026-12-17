@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzPS8Kbar
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,22 +20,9 @@ section Centre
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem center_sl2_eq_bot : Subgroup.center SL(2, K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have h2 := sub_pow_char (p := 2) r 1
-  rw [hr, one_pow, sub_self] at h2
-  have hr1 : r = 1 := sub_eq_zero.1 ((pow_eq_zero_iff (by norm_num)).1 h2)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one]
-  rfl
-
 noncomputable def slEquivPsl2 : SL(2, K) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
   (QuotientGroup.quotientBot (G := SL(2, K))).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq (center_sl2_eq_bot (K := K)).symm)
+    (QuotientGroup.quotientMulEquivOfEq (center_SL2_eq_bot' (F := K)).symm)
 
 theorem fusionIsBenderGroup_of_sl2_gf {X : Type} [Group X] {f : ℕ} (hf : 2 ≤ f)
     (e : X ≃* SL(2, GaloisField 2 f)) : fusionIsBenderGroup X :=
@@ -44,10 +33,6 @@ end Centre
 section Nonabelian
 
 variable {n : ℕ}
-
-theorem card_sl2_gf (hn : n ≠ 0) :
-    Nat.card SL(2, GaloisField 2 n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  rw [card_sl2_finiteField, GaloisField.card 2 n hn]
 
 theorem not_isMulCommutative_sl2_gf (hn : n ≠ 0) :
     ¬ IsMulCommutative SL(2, GaloisField 2 n) := by
@@ -63,7 +48,7 @@ theorem not_isMulCommutative_sl2_gf (hn : n ≠ 0) :
     rw [eq_top_iff]
     intro g _
     exact Subgroup.mem_center_iff.mpr fun h => hc.is_comm.comm h g
-  rw [center_sl2_eq_bot] at hc'
+  rw [center_SL2_eq_bot'] at hc'
   exact bot_ne_top hc'
 
 theorem not_isMulCommutative_of_sl2_gf {S : Type} [Group S] (hn : n ≠ 0)
@@ -102,7 +87,7 @@ include hn in
 theorem index_U_gf : ¬ 2 ∣ (U (GaloisField 2 n)).index := by
   have h := (U (GaloisField 2 n)).card_mul_index
   have hq : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n hn
-  rw [card_U_gf hn, card_sl2_finiteField, hq] at h
+  rw [card_U_gf hn, card_specialLinear_two, hq] at h
   have hpos : 0 < 2 ^ n := pow_pos (by norm_num) n
   have h1 : (U (GaloisField 2 n)).index = (2 ^ n) ^ 2 - 1 := by
     have : 2 ^ n * (U (GaloisField 2 n)).index = 2 ^ n * ((2 ^ n) ^ 2 - 1) := h
@@ -150,7 +135,7 @@ variable (K : Type) [Field K]
 noncomputable def diagHom :
     ↥(Subgroup.normalizer ((U K : Subgroup SL(2, K)) : Set SL(2, K))) →* Kˣ where
   toFun b := Units.mk0 ((b : SL(2, K)) 0 0) (fun h0 => by
-    have := sl2_diag_mul (entry10_of_mem_normalizer b.2)
+    have := diag_mul_diag (entry10_of_mem_normalizer b.2)
     rw [h0, zero_mul] at this
     exact zero_ne_one this)
   map_one' := by
@@ -158,7 +143,7 @@ noncomputable def diagHom :
     simp
   map_mul' b b' := by
     ext
-    simp [sl2_mul_00, entry10_of_mem_normalizer b'.2]
+    simp [apply_zero_zero_mul, entry10_of_mem_normalizer b'.2]
 
 variable {K}
 
@@ -168,7 +153,7 @@ theorem ker_diagHom :
   ext b
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, mem_U_iff]
   have hb10 := entry10_of_mem_normalizer b.2
-  have hd := sl2_diag_mul hb10
+  have hd := diag_mul_diag hb10
   constructor
   · intro h
     have h0 : (b : SL(2, K)) 0 0 = 1 := congrArg Units.val h
@@ -233,23 +218,6 @@ end SylowNormalizer
 section Borel
 
 variable {G : Type} [Group G]
-
-theorem relIndex_eq_relIndex_map {H S : Type*} [Group H] [Group S] (ρ : H →* S)
-    {T₀ K : Subgroup H} (hTK : T₀ ≤ K) (hker : ∀ k ∈ K, ρ k = 1 → k ∈ T₀) :
-    T₀.relIndex K = (T₀.map ρ).relIndex (K.map ρ) := by
-  have h1 : ((T₀.map ρ).comap ρ).relIndex K = (T₀.map ρ).relIndex (K.map ρ) :=
-    Subgroup.relIndex_comap (T₀.map ρ) ρ K
-  rw [← h1]
-  have h2 : ((T₀.map ρ).comap ρ) ⊓ K = T₀ := by
-    apply le_antisymm
-    · rintro x ⟨hx1, hx2⟩
-      obtain ⟨t, htT, htx⟩ := Subgroup.mem_map.mp (Subgroup.mem_comap.mp hx1)
-      have : t⁻¹ * x ∈ T₀ := hker _ (K.mul_mem (K.inv_mem (hTK htT)) hx2) (by
-        rw [map_mul, map_inv, htx, inv_mul_cancel])
-      simpa using T₀.mul_mem htT this
-    · intro x hx
-      exact ⟨Subgroup.mem_comap.mpr (Subgroup.mem_map_of_mem ρ hx), hTK hx⟩
-  conv_rhs => rw [← Subgroup.inf_relIndex_right, h2]
 
 variable {n : ℕ} (hn : n ≠ 0)
 
@@ -326,7 +294,7 @@ theorem relIndex_borel_of_surjective {L S : Subgroup G} (hSL : S ≤ L)
         simpa [mul_assoc] using this
   have hkerS₀ : ∀ x ∈ B₀, ε x = 1 → x ∈ S₀ := fun x _ hx => hker x hx
   have h1 : S₀.relIndex B₀ = P.relIndex (Subgroup.normalizer (P : Set SL(2, GaloisField 2 n))) := by
-    rw [relIndex_eq_relIndex_map ε hS₀B₀ hkerS₀, hmap]
+    rw [relIndex_eq_map ε hS₀B₀ hkerS₀, hmap]
   have h2 : (S₀.map L.subtype).relIndex (B₀.map L.subtype) = S₀.relIndex B₀ :=
     Subgroup.relIndex_map_map_of_injective S₀ B₀ L.subtype_injective
   rw [hS₀, hB₀, Subgroup.map_subgroupOf_eq_of_le hSL,

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.PComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -9,15 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I142
 
 open CFSG.Open
 open scoped commutatorElement
-
-theorem map_mem_center_of_surj {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Surjective f) {z : A} (hz : z ∈ Subgroup.center A) :
-    f z ∈ Subgroup.center B := by
-  rw [Subgroup.mem_center_iff]
-  intro b
-  obtain ⟨a, rfl⟩ := hf b
-  have h := Subgroup.mem_center_iff.1 hz a
-  rw [← map_mul, ← map_mul, h]
 
 theorem isQuasisimple_of_surj_central {A B : Type*} [Group A] [Group B]
     (f : A →* B) (hf : Function.Surjective f) (hk : f.ker ≤ Subgroup.center A)
@@ -162,7 +155,7 @@ theorem components_commute_of_ne {X : Type*} [Group X] [Finite X] {H L M : Subgr
     hle | hcomm
   ·
     have hsn : CFSG.Open.IsSubnormal L M :=
-      CFSG.LocalAnalysis.GLTheoremB.isSubnormal_of_le_of_le hL.2.1 hle hM.1
+      Quasithin.A3.subnormal_of_le_of_le hL.2.1 hle hM.1
     exact commute_of_isSubnormal_of_quasisimple hM.2.2 hsn hLM
   · intro x hx y hy
     have hc : L ≤ Subgroup.centralizer (M : Set X) :=
@@ -260,7 +253,7 @@ theorem not_dvd_card_sSup_components {S : Type*} [Group S] [Finite S] {p : ℕ} 
           intro a ha
           exact components_commute_of_ne hAc (hF M hM) hne a ha y hy
         exact hMc.trans (Subgroup.centralizer_le_normalizer _)
-      have hcardeq := card_sup_mul_card_inf_of_le_normalizer hBn
+      have hcardeq := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBn
       intro hdvd
       rw [Finset.sup_insert] at hdvd
       have h2 : p ∣ Nat.card ↥(A ⊔ F.sup id) * Nat.card ↥(A ⊓ F.sup id) :=

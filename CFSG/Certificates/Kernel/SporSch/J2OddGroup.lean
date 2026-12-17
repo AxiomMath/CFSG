@@ -2,6 +2,11 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.SylowCover
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,24 +41,12 @@ structure J2Data (G : Type*) [Group G] (a b u v x₇ y z : G) : Prop where
   c15 : ∀ m ∈ [1, 2, 7, 11], IsConj y (y ^ m) ∨ IsConj z (y ^ m)
 
 omit [Finite G] in
-theorem mem_cent {x e : G} (h : e * x = x * e) : e ∈ centralizer ({x} : Set G) :=
-  mem_centralizer_singleton_iff.2 h
-
-omit [Finite G] in
 theorem orderOf_dvd_cent {x e : G} (h : e * x = x * e) :
     orderOf e ∣ Nat.card (centralizer {x}) := by
-  have := orderOf_dvd_natCard (⟨e, mem_cent h⟩ : centralizer ({x} : Set G))
+  have := orderOf_dvd_natCard (⟨e, mem_centralizer_singleton_of_comm h⟩ : centralizer ({x} : Set G))
   rwa [← Subgroup.orderOf_coe] at this
 
-omit [Finite G] in
-theorem isConj_conj (c x : G) : IsConj x (c * x * c⁻¹) := isConj_iff.2 ⟨c, rfl⟩
-
 theorem cent_pos (x : G) : 0 < Nat.card (centralizer ({x} : Set G)) := Nat.card_pos
-
-omit [Finite G] in
-theorem ord_conj {g h : G} (hc : IsConj g h) : orderOf g = orderOf h := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 hc
-  exact (orderOf_conj' c g).symm
 
 theorem pow_part {g : G} {e : ℕ} (he : e ∣ orderOf g) :
     orderOf (g ^ (orderOf g / e)) = e := orderOf_pow_orderOf_div (orderOf_pos g).ne' he
@@ -157,7 +150,7 @@ theorem three {h : G} {e : ℕ} (he : orderOf h = 3 ^ e) : h = 1 ∨ IsConj a h 
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨c, hcH⟩ := conj_into_of_card (p := 3) (k := 3) H (by rw [hc]; norm_num)
     (by rw [D.card]; norm_num) he
-  have hh : IsConj (c * h * c⁻¹) h := (isConj_conj c h).symm
+  have hh : IsConj (c * h * c⁻¹) h := (Monster.GMS.isConj_conj_self c h).symm
   rcases hcov _ hcH with h1 | h1 | h1
   · left
     rw [mul_inv_eq_one, mul_eq_left] at h1
@@ -171,7 +164,7 @@ theorem five {h : G} {e : ℕ} (he : orderOf h = 5 ^ e) :
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨c, hcH⟩ := conj_into_of_card (p := 5) (k := 2) H (by rw [hc]; norm_num)
     (by rw [D.card]; norm_num) he
-  have hh : IsConj (c * h * c⁻¹) h := (isConj_conj c h).symm
+  have hh : IsConj (c * h * c⁻¹) h := (Monster.GMS.isConj_conj_self c h).symm
   rcases hcov _ hcH with h1 | h1 | h1 | h1 | h1
   · left
     rw [mul_inv_eq_one, mul_eq_left] at h1
@@ -201,16 +194,16 @@ theorem ov2 : orderOf (v ^ 2) = 5 := by
 theorem ord3 {h : G} {e : ℕ} (he : orderOf h = 3 ^ e) : orderOf h = 1 ∨ orderOf h = 3 := by
   rcases three D he with rfl | hc | hc
   · exact Or.inl orderOf_one
-  · exact Or.inr ((ord_conj hc).symm.trans (oa D))
-  · exact Or.inr ((ord_conj hc).symm.trans D.ob)
+  · exact Or.inr ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans (oa D))
+  · exact Or.inr ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans D.ob)
 
 theorem ord5 {h : G} {e : ℕ} (he : orderOf h = 5 ^ e) : orderOf h = 1 ∨ orderOf h = 5 := by
   rcases five D he with rfl | hc | hc | hc | hc
   · exact Or.inl orderOf_one
-  · exact Or.inr ((ord_conj hc).symm.trans (ou D))
-  · exact Or.inr ((ord_conj hc).symm.trans (ou2 D))
-  · exact Or.inr ((ord_conj hc).symm.trans D.ov)
-  · exact Or.inr ((ord_conj hc).symm.trans (ov2 D))
+  · exact Or.inr ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans (ou D))
+  · exact Or.inr ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans (ou2 D))
+  · exact Or.inr ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans D.ov)
+  · exact Or.inr ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans (ov2 D))
 
 theorem no_mixed {g : G} {p : ℕ} (hg : orderOf g = p * 7) (hp : p = 3 ∨ p = 5) : False := by
   have hp0 : 0 < p := by rcases hp with rfl | rfl <;> norm_num
@@ -225,7 +218,7 @@ theorem no_mixed {g : G} {p : ℕ} (hg : orderOf g = p * 7) (hp : p = 3 ∨ p = 
     intro x hx j hj hc
     obtain ⟨c, hc⟩ := conj_to hc
     apply not7 D hx
-    rw [← h2, ← orderOf_conj' c (g ^ p), ← conj_pow]
+    rw [← h2, ← Monster.GMS.orderOf_conj_aux c (g ^ p), ← conj_pow]
     refine orderOf_dvd_cent ?_
     have hcom : (c * g * c⁻¹) ^ p * x ^ j = x ^ j * (c * g * c⁻¹) ^ p := by
       rw [← hc]
@@ -273,8 +266,8 @@ theorem fifteen {g : G} (hg : orderOf g = 15) : IsConj y g ∨ IsConj z g := by
     intro x hx k hk hc
     obtain ⟨c, hc⟩ := conj_to hc
     set g' := c * g * c⁻¹ with hg'
-    have og : orderOf g' = 15 := by rw [hg', orderOf_conj', hg]
-    have hgc : IsConj g' g := (isConj_conj c g).symm
+    have og : orderOf g' = 15 := by rw [hg', Monster.GMS.orderOf_conj_aux, hg]
+    have hgc : IsConj g' g := (Monster.GMS.isConj_conj_self c g).symm
     have o3 : orderOf (g' ^ 5) = 3 := by
       have := pow_part (g := g') (e := 3) (by rw [og]; norm_num)
       rwa [og] at this
@@ -298,8 +291,8 @@ theorem fifteen {g : G} (hg : orderOf g = 15) : IsConj y g ∨ IsConj z g := by
       set K := centralizer ({u} : Set G)
       have hK9 : ¬3 ^ 2 ∣ Nat.card K := hK9'
       have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-      have haK : a ∈ K := mem_cent (au D)
-      have htK : g' ^ 5 ∈ K := mem_cent hcom
+      have haK : a ∈ K := mem_centralizer_singleton_of_comm (au D)
+      have htK : g' ^ 5 ∈ K := mem_centralizer_singleton_of_comm hcom
       have o0 : orderOf (⟨a, haK⟩ : K) = 3 := by
         rw [← Subgroup.orderOf_coe]
         exact oa D
@@ -331,7 +324,7 @@ theorem fifteen {g : G} (hg : orderOf g = 15) : IsConj y g ∨ IsConj z g := by
           _ = c' * (u ^ k * u ^ k * (a ^ i)⁻¹) * (c' : G)⁻¹ := by group
       have hym : IsConj (y ^ m) g := by
         rw [e] at hgc
-        exact (isConj_conj _ _).trans hgc
+        exact (Monster.GMS.isConj_conj_self _ _).trans hgc
       rcases D.c15 m hm with h | h
       · exact Or.inl (h.trans hym)
       · exact Or.inr (h.trans hym)

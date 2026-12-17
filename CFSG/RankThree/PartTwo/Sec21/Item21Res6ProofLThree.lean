@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec19.Step1917EqProofJArith
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofCases
 import CFSG.RankThree.PartTwo.KFacts.KSL3PiOrder3TypeC
 public import CFSG.RankThree.PartTwo.Sec21.Item215
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,7 +27,7 @@ variable {G : Type} [Group G]
 theorem conj_eq_self_of_mem_zpowers {c w : G} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1)
     (hw3 : w ^ 3 * c * (w ^ 3)⁻¹ = c) (h : w * c * w⁻¹ ∈ Subgroup.zpowers c) :
     w * c * w⁻¹ = c := by
-  obtain ⟨k, hk, hck⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hc3 h
+  obtain ⟨k, hk, hck⟩ := exists_pow_lt_three_of_mem_zpowers hc3 h
   have hconjpow : ∀ (x : G) (j : ℕ), w * x ^ j * w⁻¹ = (w * x * w⁻¹) ^ j := fun x j => by
     rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply]
   interval_cases k
@@ -116,7 +117,7 @@ theorem eq_one_of_commute_typeOne [Finite G] {X : Subgroup G} {n : ℕ} (hn : 2 
     simp only [hcoe] at h1
     rwa [← hMm, hey] at h1
   have hs1 : M * y * M⁻¹ * y⁻¹ ∈ StatedScalars (Fin 3) K := by
-    apply KFacts.mk_eq_one_iff_mem_statedScalars'.mp
+    apply Sec4.mk_eq_one_iff_mem_statedScalars.mp
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hc1]
     group
   obtain ⟨ℓ, hℓ⟩ := hs1
@@ -221,7 +222,7 @@ theorem false_of_LThree [Finite G] (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
   have hwc : w * c * w⁻¹ = c := conj_eq_self_of_mem_zpowers (h3 c hcA) hc1
     (by rw [hw31, one_mul, inv_one, mul_one]) (hnc w ⟨hwX, hwN⟩)
   set B : Subgroup G := Subgroup.zpowers c ⊔ Subgroup.zpowers a with hBdef
-  have hB9 : Nat.card B = 9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm c hcA a haA)
+  have hB9 : Nat.card B = 9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm c hcA a haA)
     (h3 c hcA) (h3 a haA) hc1 hac
   have hBA : B ≤ A := sup_le (Subgroup.zpowers_le.mpr hcA) (Subgroup.zpowers_le.mpr haA)
   have hd₀B' : d₀ ∈ B := by

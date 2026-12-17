@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanE111Wr
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -277,7 +278,7 @@ theorem wreath_move (h : DiagSetting X T A J C) {D Y : Subgroup G} {𝒟 : Set (
     obtain ⟨s₀, hs₀S, hs₀Y⟩ : ∃ s₀ ∈ S₀, s₀ ∉ Y := by
       by_contra hcon
       push Not at hcon
-      exact hnab ((E111R.commutator_le_self S₀).trans (show S₀ ≤ Y from fun x hx => hcon x hx))
+      exact hnab ((sd_commutator_self_le S₀).trans (show S₀ ≤ Y from fun x hx => hcon x hx))
     have hs₀J : s₀ ∈ J := hS₀J hs₀S
     have hsδI : diagHom J C h.diagComm ⟨s₀, hs₀J⟩ ∈ diagSub J C h.diagComm := by
       rw [← dimg_J h]
@@ -390,7 +391,7 @@ theorem wr_W_stab (h : DiagSetting X T A J C) {Y S₀ : Subgroup G} (hYJ : Y ≤
   have hSI : dimg h.diagComm S₀ ≤ dimg h.diagComm Y := fun s₁ hs₁ =>
     wr_inf_wrY h hYJ hE (Subgroup.mem_inf.mpr ⟨dimg_le_diagSub h hS₀J hs₁, hSY hs₁⟩)
   have hS₀Y : S₀ ≤ Y := (wr_dimg_le_dimg_iff h hS₀J hYJ).mp hSI
-  exact hnab ((E111R.commutator_le_self S₀).trans hS₀Y)
+  exact hnab ((sd_commutator_self_le S₀).trans hS₀Y)
 
 omit [Finite G] in
 theorem wr_C_normalizes (h : DiagSetting X T A J C) {Y S₀ : Subgroup G} (hS₀J : S₀ ≤ J) {c : G}
@@ -454,7 +455,7 @@ theorem wr_W_normalizes_S0 (h : DiagSetting X T A J C) {Y S₀ : Subgroup G} (hY
     (A1b.conjSub_mono v hS₀J).trans (le_of_eq (E111R.conjSub_eq_of_mem_normalizer hvN))
   have hle3 : A1b.conjSub v S₀ ≤ S₀ := (wr_dimg_le_dimg_iff h hS₀'J hS₀J).mp hdle
   have hceq : A1b.conjSub v S₀ = S₀ :=
-    Subgroup.eq_of_le_of_card_ge hle3 (E111R.card_conjSub v S₀).ge
+    Subgroup.eq_of_le_of_card_ge hle3 (CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq v S₀).ge
   exact E111R.mem_normalizer_of_conjSub_eq hceq
 
 theorem wr_W_decomp (h : DiagSetting X T A J C) {Y S₀ : Subgroup G} (hYS₀ : Y ≤ S₀)

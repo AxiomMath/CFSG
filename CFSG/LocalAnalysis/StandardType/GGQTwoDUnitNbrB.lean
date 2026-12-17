@@ -118,14 +118,14 @@ theorem qtwoDB17_Bs_le_normalizer_J (hbase : QTwoUnitBase p B Bs x L ψ ε) :
   intro h
   constructor
   · intro hh
-    exact qtwoDB17_map_conj_J_le hbase hs
+    exact qtwoDB16_map_conj_J_le hbase hs
       (Subgroup.mem_map.mpr ⟨h, hh, by simp [MulAut.conj_apply]⟩)
   · intro hh
     have hmem : h = (MulAut.conj s⁻¹).toMonoidHom (s * h * s⁻¹) := by
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
       group
     rw [hmem]
-    exact qtwoDB17_map_conj_J_le hbase (Subgroup.inv_mem Bs hs)
+    exact qtwoDB16_map_conj_J_le hbase (Subgroup.inv_mem Bs hs)
       (Subgroup.mem_map.mpr ⟨s * h * s⁻¹, hh, rfl⟩)
 
 theorem qtwoDB17_x_mem_normalizer_J₂ (hbase : QTwoUnitBase p B Bs x L ψ ε)
@@ -183,14 +183,14 @@ theorem qtwoDB17_x_not_mem_centralizer_J₂ (hm : 5 ≤ m) (hbase : QTwoUnitBase
         rw [hx_eq]
       rw [hαy]
       exact hcoords.x_coord hbase.x_mem
-    have hinvol := qtwoDB17_dSign_invol m a b (βL (Additive.ofMul y))
+    have hinvol := qtwoDB11_dSign_invol m a b (βL (Additive.ofMul y))
     rw [hsign] at hinvol
     exact hinvol.symm
   have hval_a : βL (Additive.ofMul y) a = (-1 : ZMod 3) := by
-    rw [hβy, qtwoDB17_dSign_one_apply]
+    rw [hβy, CFSG.StandardType.QTwo.qtwoDB16_dSign_one_apply]
     exact ite_eq_left (Or.inl rfl)
   have hval_k : βL (Additive.ofMul y) k = (1 : ZMod 3) := by
-    rw [hβy, qtwoDB17_dSign_one_apply]
+    rw [hβy, CFSG.StandardType.QTwo.qtwoDB16_dSign_one_apply]
     exact ite_eq_right (by tauto)
   have hne : (-1 : ZMod 3) ≠ 1 := by decide
   exact hne ((hval_a.symm.trans hval).trans hval_k)

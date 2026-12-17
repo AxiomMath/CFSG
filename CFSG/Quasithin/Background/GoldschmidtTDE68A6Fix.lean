@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtTDE68A6Aut
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -76,13 +77,6 @@ theorem card_fixedSub (a : ↥A6Models.autA6) :
       (fun z : ↥(A6Models.psl29 ⊓ Subgroup.centralizer ({(a : P10)} : Set P10)) => (z : P10)) hxy))
   · refine ⟨⟨⟨y.1, y.2.1⟩, (mem_fixedSub_iff a _).2 ?_⟩, rfl⟩
     exact (Subgroup.mem_centralizer_singleton_iff.1 y.2.2).symm
-
-theorem exists_pow_two_pow_three_of_dvd_24 {d : ℕ} (h : d ∣ 24) :
-    ∃ a b : ℕ, d = 2 ^ a * 3 ^ b := by
-  obtain ⟨d1, d2, h1, h2, rfl⟩ := Nat.dvd_mul.1 (show d ∣ 2 ^ 3 * 3 ^ 1 from h)
-  obtain ⟨a, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  obtain ⟨b, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 h2
-  exact ⟨a, b, rfl⟩
 
 theorem isSolvable_of_card_dvd_24 {X : Type} [Group X] [Finite X] (h : Nat.card X ∣ 24) :
     Group.IsSolvable X := by

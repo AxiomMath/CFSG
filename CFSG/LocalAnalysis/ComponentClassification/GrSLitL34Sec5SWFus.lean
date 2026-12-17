@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsInvCent
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWNonW
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -64,12 +65,12 @@ theorem exists_conj_of_not_isolated
   have hE'S : E.map (MulAut.conj h⁻¹).toMonoidHom ≤ S := by
     rintro _ ⟨e, he, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    exact hFh e (mem_sup_left he)
+    exact hFh e (Subgroup.mem_sup_left he)
   have hE'8 : IsEightGroup (E.map (MulAut.conj h⁻¹).toMonoidHom) :=
     ⟨hE.1.map_conj _, by rw [card_map_of_injective (MulAut.conj h⁻¹).injective, hE.2]⟩
   have hns : ∃ t ∈ S, t * t = 1 ∧ (∀ e ∈ E.map (MulAut.conj h⁻¹).toMonoidHom, t * e = e * t) ∧
       t ∉ E.map (MulAut.conj h⁻¹).toMonoidHom := by
-    refine ⟨h⁻¹ * s₀ * h, hFh s₀ (mem_sup_right (mem_zpowers s₀)), ?_, ?_, ?_⟩
+    refine ⟨h⁻¹ * s₀ * h, hFh s₀ (Subgroup.mem_sup_right (mem_zpowers s₀)), ?_, ?_, ?_⟩
     · rw [show h⁻¹ * s₀ * h * (h⁻¹ * s₀ * h) = h⁻¹ * (s₀ * s₀) * h by group, hs₀2]
       group
     · rintro _ ⟨e, he, rfl⟩
@@ -99,7 +100,7 @@ theorem exists_eight_of_conj
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   have ha2 : orderOf a = 2 := hU3.1
   have haa : a * a = 1 := by rw [← pow_two, ← ha2, pow_orderOf_eq_one]
   have ha1 : a ≠ 1 := by
@@ -122,7 +123,7 @@ theorem exists_eight_of_conj
   have hab : b * a = a * b := hcent b hkS
   have haw : w * a = a * w := mem_centralizer_singleton_iff.mp (hJa hwJ)
   have hE₁ : IsElemTwo (zpowers a) := isElemTwo_zpowers haa
-  have hbE₁ : b ∉ zpowers a := fun h => (GrS4.eq_one_or_eq_of_mem_zpowers haa h).elim hb1 hka
+  have hbE₁ : b ∉ zpowers a := fun h => (eq_one_or_eq_of_mem_zpowers_of_mul_self haa h).elim hb1 hka
   have hcab : ∀ e ∈ zpowers a, e * b = b * e := fun e he => by
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp he
     exact Commute.zpow_left hab.symm n
@@ -130,12 +131,12 @@ theorem exists_eight_of_conj
   have hwE₂ : w ∉ zpowers a ⊔ zpowers b := by
     intro hw
     rcases GrS4.mem_or_mul_of_mem_sup_zpowers hbb hcab hw with h | ⟨e, he, rfl⟩
-    · rcases GrS4.eq_one_or_eq_of_mem_zpowers haa h with h1 | h1
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self haa h with h1 | h1
       · exact hwZ (h1 ▸ one_mem _)
       · apply hwZ
         rw [hZJ, h1]
         exact mem_inf.mpr ⟨h1 ▸ hwJ, haK⟩
-    · rcases GrS4.eq_one_or_eq_of_mem_zpowers haa he with h1 | h1
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self haa he with h1 | h1
       · apply hwK
         rw [h1, one_mul, inv_mul_cancel]
         exact one_mem _
@@ -151,7 +152,7 @@ theorem exists_eight_of_conj
   set E₀ : Subgroup G := zpowers a ⊔ zpowers b ⊔ zpowers w with hE₀def
   have hcardE₀ : Nat.card E₀ = 8 := by rw [hE₃c, hE₂c, Nat.card_zpowers, ha2]
   have hE₀N : E₀ ≤ normalizer (J : Set G) ⊓ centralizer ({a} : Set G) :=
-    sup_le (sup_le (zpowers_le.mpr ⟨GrS4.mem_normalizer_of_le_centralizer hJa,
+    sup_le (sup_le (zpowers_le.mpr ⟨e16k_mem_normalizer hJa,
       mem_centralizer_singleton_iff.mpr rfl⟩)
       (zpowers_le.mpr ⟨hS.1 hkS, mem_centralizer_singleton_iff.mpr hab⟩))
       (zpowers_le.mpr ⟨le_normalizer hwJ, hJa hwJ⟩)
@@ -168,11 +169,11 @@ theorem exists_eight_of_conj
       (mem_map_of_mem (MulAut.conj c⁻¹).toMonoidHom hy)
     simpa [MulAut.conj_apply] using this
   have hK0 : zpowers a ⊔ zpowers w ≤ withKernel J :=
-    sup_le (zpowers_le.mpr (mem_sup_right haK)) (zpowers_le.mpr (mem_sup_left hwJ))
+    sup_le (zpowers_le.mpr (Subgroup.mem_sup_right haK)) (zpowers_le.mpr (Subgroup.mem_sup_left hwJ))
   set E : Subgroup G := E₀.map (MulAut.conj c⁻¹).toMonoidHom with hEdef
   have hconj : ∀ y, (MulAut.conj c⁻¹).toMonoidHom y = c⁻¹ * y * c := fun y => by simp
-  refine ⟨c, hc, E, ?_, ⟨hE₃.map_conj _, ?_⟩, ⟨b, mem_sup_left (mem_sup_right (mem_zpowers b)),
-    hconj b⟩, ⟨a, mem_sup_left (mem_sup_left (mem_zpowers a)), by rw [hconj, hca]⟩, ?_, ?_⟩
+  refine ⟨c, hc, E, ?_, ⟨hE₃.map_conj _, ?_⟩, ⟨b, Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers b)),
+    hconj b⟩, ⟨a, Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers a)), by rw [hconj, hca]⟩, ?_, ?_⟩
   · rintro _ ⟨e, he, rfl⟩
     rw [hconj]
     exact hcS e he
@@ -180,10 +181,10 @@ theorem exists_eight_of_conj
   · intro hbK
     rintro _ ⟨e, he, rfl⟩
     rw [hconj]
-    exact hcK e ((sup_le (sup_le (zpowers_le.mpr (mem_sup_right haK)) (zpowers_le.mpr hbK))
-      (zpowers_le.mpr (mem_sup_left hwJ)) : E₀ ≤ withKernel J) he)
+    exact hcK e ((sup_le (sup_le (zpowers_le.mpr (Subgroup.mem_sup_right haK)) (zpowers_le.mpr hbK))
+      (zpowers_le.mpr (Subgroup.mem_sup_left hwJ)) : E₀ ≤ withKernel J) he)
   · intro hbK
-    have hw₁ : w ∉ zpowers a := fun h => hwE₂ (mem_sup_left h)
+    have hw₁ : w ∉ zpowers a := fun h => hwE₂ (Subgroup.mem_sup_left h)
     obtain ⟨-, hF₀c⟩ := GrS4.isElemTwo_sup_zpowers hE₁ hww hw₁ fun e he => by
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp he
       exact Commute.zpow_left haw.symm n
@@ -204,7 +205,7 @@ theorem exists_eight_of_conj
         rw [h8, hEdef, card_map_of_injective (MulAut.conj c⁻¹).injective, hcardE₀])
       have hb' : c⁻¹ * b * c ∈ withKernel J := by
         have hbE : c⁻¹ * b * c ∈ E :=
-          ⟨b, mem_sup_left (mem_sup_right (mem_zpowers b)), hconj b⟩
+          ⟨b, Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers b)), hconj b⟩
         rw [← hEK] at hbE
         exact (mem_inf.mp hbE).2
       have := GrS4.map_conj_withKernel_le hcN (mem_map_of_mem (MulAut.conj c).toMonoidHom hb')

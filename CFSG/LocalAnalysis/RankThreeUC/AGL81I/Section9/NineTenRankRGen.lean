@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.Base
 import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenLayer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -310,7 +313,7 @@ theorem two_le_pRank_pCore (h : NineSettingGen G M p Q H E 2) (hU : NineNineOne 
       have hnormK₀ : b ∈ normalizer (K₀ : Set (StarGroup p H)) :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hK₀_B).mp hK₀_normB hb
       obtain ⟨e, he, k, hk, huk⟩ :=
-        CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_le_normalizer hE_normK₀ hu
+        mem_sup_of_normalizer hE_normK₀ hu
       rw [huk]
       have hbkb : b * k * b⁻¹ ∈ K₀ := (Subgroup.mem_normalizer_iff.mp hnormK₀ k).mp hk
       have hbeb : b * e * b⁻¹ ∈ U := by

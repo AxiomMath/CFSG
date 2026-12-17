@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Steps
 public import CFSG.RankThree.PartTwo.Sec8.TransferExtremal
 public import CFSG.RankThree.PartTwo.Sec8.Item812ProofOut
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,21 +30,6 @@ theorem conj_mem_zpowers_of_conj_eq_inv {h a : G} (hh : h * a * h⁻¹ = a⁻¹)
   rw [← conj_zpow, hh]
   exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers a)) k
 
-theorem mem_normalizer_zpowers_of_conj_eq_inv {g a : G} (h : g⁻¹ * a * g = a⁻¹) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-  have h' : g * a * g⁻¹ = a⁻¹ := by
-    have ha : a = g * a⁻¹ * g⁻¹ := by
-      rw [← h]
-      group
-    calc g * a * g⁻¹ = (g * a⁻¹ * g⁻¹)⁻¹ := by group
-      _ = a⁻¹ := by rw [← ha]
-  have h'' : g⁻¹ * a * g⁻¹⁻¹ = a⁻¹ := by rwa [inv_inv]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨conj_mem_zpowers_of_conj_eq_inv h', fun hx => ?_⟩
-  have := conj_mem_zpowers_of_conj_eq_inv h'' hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at this
-
 theorem card_inf_centralizer_le_of_conj [Finite G] {P : Subgroup G} {a g : G}
     (hg : ∀ y ∈ P ⊓ Subgroup.centralizer {a}, g⁻¹ * y * g ∈ P) :
     Nat.card (P ⊓ Subgroup.centralizer {a} : Subgroup G) ≤
@@ -64,17 +51,6 @@ theorem card_inf_centralizer_le_of_conj [Finite G] {P : Subgroup G} {a g : G}
   calc Nat.card D = Nat.card (D.map (MulAut.conj g⁻¹).toMonoidHom) :=
         (Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective).symm
     _ ≤ _ := Subgroup.card_le_of_le hle
-
-theorem centralizer_singleton_eq_of_zpowers_eq {x w : G}
-    (h : Subgroup.zpowers x = Subgroup.zpowers w) :
-    Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({w} : Set G) := by
-  have hx : Subgroup.centralizer ({x} : Set G) =
-      Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  have hw : Subgroup.centralizer ({w} : Set G) =
-      Subgroup.centralizer (Subgroup.zpowers w : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [hx, hw, h]
 
 theorem extremal_of_fusion [Finite G] {P R V : Subgroup G} {a : G} (hRP : R ≤ P)
     (ha3 : a ^ 3 = 1) (hV : ∀ g : G, g⁻¹ * a * g ∉ V)
@@ -99,7 +75,7 @@ theorem extremal_of_fusion [Finite G] {P R V : Subgroup G} {a : G} (hRP : R ≤ 
       (fun y hy => by
         rw [inv_inv]
         exact P.mul_mem (P.mul_mem hrP (Subgroup.mem_inf.mp hy).1) (P.inv_mem hrP))
-    rw [inv_inv, centralizer_singleton_eq_of_zpowers_eq hw] at hle
+    rw [inv_inv, centralizer_eq_of_zpowers_eq hw] at hle
     omega
 
 theorem eq_inv_of_mem_zpowers_of_mul_mem {V : Subgroup G} {a u : G} (ha3 : a ^ 3 = 1)
@@ -174,7 +150,7 @@ theorem not_inducesOuterTheta_of_conj_eq_inv_of_frattini [Finite G] {X Y : Subgr
     (hXN : Subgroup.normalizer (Subgroup.zpowers b : Set G) ≤
       Subgroup.normalizer (X : Set G))
     (hg : g⁻¹ * a * g = a⁻¹) : ¬ InducesOuterTheta a X := by
-  obtain ⟨y, hy, k, hk, rfl⟩ := hFr g (mem_normalizer_zpowers_of_conj_eq_inv hg)
+  obtain ⟨y, hy, k, hk, rfl⟩ := hFr g (mem_normalizer_zpowers_of_inv_conj hg)
   have hya : y * a = a * y := Subgroup.mem_centralizer_singleton_iff.mp (hYa hy)
   have hka : k⁻¹ * a * k = a⁻¹ := by
     have e : k⁻¹ * a * k = (y * k)⁻¹ * a * (y * k) := by

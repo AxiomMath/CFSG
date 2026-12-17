@@ -1,25 +1,13 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailFlagType
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
 
 open Subgroup CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
-
-theorem exists_noncomm_of_perfect {A : Type*} [Group A] [Nontrivial A] (h : Group.IsPerfect A) :
-    ∃ a b : A, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨x, hx⟩ := exists_ne (1 : A)
-  have h1 : commutator A = ⊥ := by
-    change (⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ : Subgroup A) = ⊥
-    rw [eq_bot_iff, Subgroup.commutator_le]
-    intro a _ b _
-    exact (commutatorElement_eq_one_iff_mul_comm.2 (hcon a b)) ▸ Subgroup.one_mem _
-  rw [h.commutator_eq_top] at h1
-  exact hx (Subgroup.mem_bot.1 (h1 ▸ Subgroup.mem_top x))
 
 theorem statedProj_statedSL_four_simple_nonabelian (K : Type) [Field K] [Finite K] :
     IsSimpleGroup (StatedProj (StatedSL 4 K)) ∧
@@ -29,19 +17,9 @@ theorem statedProj_statedSL_four_simple_nonabelian (K : Type) [Field K] [Finite 
   have := CFSG.LinearGroups.linear_projective_nontrivial (K := K) (n := 4) (by norm_num)
   have hperf := CFSG.LinearGroups.linear_projective_perfect (K := K) (n := 4) (by norm_num)
     (Or.inl (by norm_num))
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_perfect hperf
+  obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isPerfect hperf
   let e := projectiveSpecialLinearGroupEquivStatedProj 4 K
   exact ⟨e a, e b, fun h => hab (e.injective (by simpa using h))⟩
-
-theorem map_inSubgroup_pCore_two_equiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
-    (H : Subgroup X) :
-    (inSubgroup (pCore 2) H).map e.toMonoidHom = inSubgroup (pCore 2) (H.map e.toMonoidHom) := by
-  have hH : (pCore 2 ↥H).map (Subgroup.equivMapOfInjective H e.toMonoidHom e.injective).toMonoidHom
-      = pCore 2 ↥(H.map e.toMonoidHom) :=
-    pCore_map_iso 2 (Subgroup.equivMapOfInjective H e.toMonoidHom e.injective)
-  unfold inSubgroup
-  rw [Subgroup.map_map, ← hH, Subgroup.map_map]
-  rfl
 
 theorem flag_type_of_radical_equiv
     (hRad : RadicalTwoSubgroupLinearStatement) (hArtin : ArtinLinearOrdersStatement)

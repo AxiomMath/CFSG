@@ -177,16 +177,12 @@ theorem card_closure_range_eq_three_pow {G : Type*} [Group G] {r : ℕ} (u : Fin
   rw [← Nat.card_eq_of_bijective φ ⟨hinj, hsurj⟩]
   simp [Nat.card_eq_fintype_card]
 
-theorem on_normalizer_check :
-    (ops3 154).normCheck onNormData = true :=
-  Certificates.certificate8007
-
 theorem ON_normalizer_witness :
     ∃ (x : Fin 4 → NativeSporadic.ON) (g : Fin 2 → NativeSporadic.ON),
       (∀ i, x i ^ 3 = 1) ∧ (∀ i j, x i * x j = x j * x i) ∧
       (∀ a : Fin 4 → Fin 3, a ≠ 0 → (List.ofFn fun i => x i ^ (a i : ℕ)).prod ≠ 1) ∧
       ∀ j i, g j * x i * (g j)⁻¹ = (List.ofFn fun k => x k ^ onNormExpo j k i).prod :=
-  (spec3 154).norm_of_check onNormData on_normalizer_check
+  (spec3 154).norm_of_check onNormData Certificates.certificate8007
 
 @[expose] def onPairM (j : Fin 2) (k i : Fin 4) : ℕ := onNormExpo j k i
 

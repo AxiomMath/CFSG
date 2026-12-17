@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedBlock
 public import CFSG.RankThree.PartOne.KC.OrthogonalPairedBlock
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -23,7 +24,7 @@ theorem finrank_range_eq_of_adjoint {M N : Type*} [AddCommGroup M] [Module K M]
   have hmap : (LinearMap.range f').map (Φ : N →ₗ[K] Module.Dual K M) =
       LinearMap.range f.dualMap := by
     ext φ
-    simp only [Submodule.mem_map, LinearMap.mem_range, LinearEquiv.coe_coe]
+    simp only [Submodule.mem_map, LinearMap.mem_range, LinearEquiv.coe_toLinearMap]
     constructor
     · rintro ⟨_, ⟨w, rfl⟩, rfl⟩
       exact ⟨Φ w, (hΦ w).symm⟩

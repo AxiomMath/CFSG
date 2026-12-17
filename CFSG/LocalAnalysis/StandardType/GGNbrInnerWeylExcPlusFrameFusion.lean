@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,19 +32,13 @@ theorem exists_mem_normalizer_conj_of_commutative_sylow {R : Type} [Group R] [Fi
   rw [inv_inv] at h ⊢
   rw [← hg, h]
 
-theorem isPGroup_of_isElemAbelian_frame {R : Type} [Group R] {p : ℕ} {E : Subgroup R}
-    (hE : IsElemAbelian p E) : IsPGroup p E := fun g =>
-  ⟨1, by
-    rw [pow_one]
-    exact Subtype.ext (by simpa using hE.2 g g.2)⟩
-
 theorem exists_sylow_of_sylowTorus_elemAbelian {R : Type} [Group R] [Finite R] {p N : ℕ}
     (hp : p.Prime) (hT : SylowTorus R p N) {E : Subgroup R} (hE : IsElemAbelian p E)
     (hcard : Nat.card E = p ^ N) :
     ∃ P : Sylow p R, E ≤ (P : Subgroup R) ∧ IsMulCommutative (P : Subgroup R) ∧
       ∀ x ∈ (P : Subgroup R), x ^ p = 1 → x ∈ E := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨P, hEP⟩ := (isPGroup_of_isElemAbelian_frame hE).exists_le_sylow
+  obtain ⟨P, hEP⟩ := (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).exists_le_sylow
   obtain ⟨T, E₀, hTc, hconj, -, -, -, -⟩ := hT.exists_torus
   obtain ⟨g, hg⟩ := hconj (P : Subgroup R) P.isPGroup
   have hPc : IsMulCommutative (P : Subgroup R) := by
@@ -72,15 +68,6 @@ theorem exists_sylow_of_sylowTorus_elemAbelian {R : Type} [Group R] [Finite R] {
   have hxF : x ∈ F := ⟨hx, hxp⟩
   rwa [← hEF'] at hxF
 
-theorem map_conj_map_conj_sylowTorusFusion {R : Type} [Group R] (H : Subgroup R) (a b : R) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  change b * (a * x * a⁻¹) * b⁻¹ = b * a * x * (b * a)⁻¹
-  group
-
 theorem exists_conj_eq_of_selfCentralizing_of_sylowTorus {R : Type} [Group R] [Finite R]
     {p N : ℕ} (_hp : p.Prime) (hT : SylowTorus R p N) {E E' : Subgroup R}
     (hE : IsElemAbelian p E) (hcard : Nat.card E = p ^ N) (hE' : IsElemAbelian p E')
@@ -90,7 +77,7 @@ theorem exists_conj_eq_of_selfCentralizing_of_sylowTorus {R : Type} [Group R] [F
   have key : ∀ F : Subgroup R, IsElemAbelian p F →
       ∃ g : R, F ≤ E₀.map (MulAut.conj g).toMonoidHom := by
     intro F hF
-    obtain ⟨g, hg⟩ := hconj F (isPGroup_of_isElemAbelian_frame hF)
+    obtain ⟨g, hg⟩ := hconj F (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hF)
     refine ⟨g, fun x hx => ?_⟩
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.1 (hg hx)
     refine Subgroup.mem_map.2 ⟨t, hE₀ t ht ?_, rfl⟩
@@ -117,7 +104,7 @@ theorem exists_conj_eq_of_selfCentralizing_of_sylowTorus {R : Type} [Group R] [F
     refine Subgroup.eq_of_le_of_card_ge hg' ?_
     rw [Subgroup.card_map_of_injective (MulAut.conj g').injective, hE₀card, hcard]
   refine ⟨g * g'⁻¹, ?_⟩
-  rw [hE'eq, hEeq, map_conj_map_conj_sylowTorusFusion]
+  rw [hE'eq, hEeq, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
   congr 2
   group
 

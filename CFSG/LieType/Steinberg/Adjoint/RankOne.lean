@@ -24,14 +24,6 @@ theorem single_ne_single_of_ne {k i : Fin τ.rank} (h : k ≠ i) :
   have := congrFun h' k
   simp [h] at this
 
-theorem single_ne_neg_single_of (k i : Fin τ.rank) :
-    (Pi.single k 1 : Fin τ.rank → ℤ) ≠ -Pi.single i 1 := fun h' => by
-  have := congrFun h' k
-  by_cases hki : k = i
-  · subst hki
-    simp at this
-  · simp [hki] at this
-
 theorem not_isRoot_single_sub_single {k i : Fin τ.rank} (h : k ≠ i) :
     ¬IsRoot τ (Pi.single k 1 - Pi.single i 1) := by
   intro hr
@@ -89,9 +81,9 @@ theorem xOp_bot (hk : τ.cartan i k = -1) (c : K) :
     xCoeff_rootVec_of_ne i _ (isRoot_single τ k) (single_ne_single_of_ne hki)
       (single_ne_neg_single_of k i), stringDown_single_eq_zero hk]
   have h2 : rootVec τ K (Pi.single k 1 + ((2 : ℕ) : ℤ) • Pi.single i 1) = 0 :=
-    rootVec_of_not_isRoot' (by exact_mod_cast not_isRoot_single_add_two hk)
+    Blueprint.Chevalley.rootVec_of_not_isRoot (by exact_mod_cast not_isRoot_single_add_two hk)
   have h3 : rootVec τ K (Pi.single k 1 + ((3 : ℕ) : ℤ) • Pi.single i 1) = 0 := by
-    refine rootVec_of_not_isRoot' fun hr => ?_
+    refine Blueprint.Chevalley.rootVec_of_not_isRoot fun hr => ?_
     obtain ⟨-, h⟩ := isRoot_add_smul_single_iff (isRoot_single τ k) i
       (single_ne_single_of_ne hki) (single_ne_neg_single_of k i)
     have := ((h 3).1 (by exact_mod_cast hr)).2
@@ -140,7 +132,7 @@ theorem stringUp_top (hk : τ.cartan i k = -1) :
 
 theorem rootVec_single_add_eq_zero (hk : τ.cartan i k = -1) {m : ℤ} (hm : ¬(0 ≤ m ∧ m ≤ 1)) :
     rootVec τ K (Pi.single k 1 + m • Pi.single i 1) = 0 :=
-  rootVec_of_not_isRoot' ((isRoot_single_add_zsmul_iff hk m).not.2 hm)
+  Blueprint.Chevalley.rootVec_of_not_isRoot ((isRoot_single_add_zsmul_iff hk m).not.2 hm)
 
 theorem xOp_top (hk : τ.cartan i k = -1) (c : K) :
     xOp τ K i c (rootVec τ K (Pi.single k 1 + Pi.single i 1)) =
@@ -207,11 +199,11 @@ theorem topLabel_ne_botLabel : topLabel hk ≠ botLabel k := by
 
 theorem rootVec_top : rootVec τ K (Pi.single k 1 + Pi.single i 1) =
     Finsupp.single (topLabel hk) 1 :=
-  rootVec_of_isRoot' _
+  Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot _
 
 omit hk in
 theorem rootVec_bot : rootVec τ K (Pi.single k 1) = Finsupp.single (botLabel k) 1 :=
-  rootVec_of_isRoot' _
+  Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot _
 
 omit hk in
 @[expose] def PresPlane (hk : τ.cartan i k = -1) (A : Module.End K (RootModule τ K)) : Prop :=
@@ -520,7 +512,7 @@ theorem sl2_eq_upper_lower_upper (s : Matrix.SpecialLinearGroup (Fin 2) K)
   have hdet := s.2
   rw [Matrix.det_fin_two] at hdet
   ext x y
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   fin_cases x <;> fin_cases y
   · simp [Matrix.mul_apply, Fin.sum_univ_two]
     field_simp
@@ -543,7 +535,7 @@ theorem sl2_eq_prod (s : Matrix.SpecialLinearGroup (Fin 2) K) :
     have hdet := s.2
     rw [Matrix.det_fin_two, h, mul_zero, sub_zero] at hdet
     have h' : (s' : Matrix (Fin 2) (Fin 2) K) 1 0 ≠ 0 := by
-      simp only [s', Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, Matrix.mul_apply,
+      simp only [s', Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
         Fin.sum_univ_two]
       simp [h]
       exact left_ne_zero_of_mul_eq_one hdet
@@ -554,7 +546,7 @@ theorem sl2_eq_prod (s : Matrix.SpecialLinearGroup (Fin 2) K) :
     rw [mul_assoc, mul_assoc, ← mul_assoc (sl2Upper _), ← hs', hs'_def, ← mul_assoc,
       show sl2Lower (-1 : K) * sl2Lower 1 = 1 by
         ext x y
-        fin_cases x <;> fin_cases y <;> simp [Matrix.mul_apply, Fin.sum_univ_two, coe_sl2Lower],
+        fin_cases x <;> fin_cases y <;> simp [Matrix.mul_apply, Fin.sum_univ_two, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe],
       one_mul]
   · refine ⟨0, ((s : Matrix (Fin 2) (Fin 2) K) 0 0 - 1) / (s : Matrix (Fin 2) (Fin 2) K) 1 0,
       (s : Matrix (Fin 2) (Fin 2) K) 1 0,
@@ -639,7 +631,7 @@ theorem eq_one_of_mem_normalizer {u : adjointGroup τ K}
   rw [map_mul, map_mul, map_inv, restrictHom_x, restrictHom_y, restrictHom_y] at he'
   have h00 := congrArg (fun s : Matrix.SpecialLinearGroup (Fin 2) K =>
     (s : Matrix (Fin 2) (Fin 2) K) 0 0) he'
-  simp [Matrix.SpecialLinearGroup.coe_inv, coe_sl2Upper, coe_sl2Lower, Matrix.mul_apply,
+  simp [Matrix.SpecialLinearGroup.coe_inv, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
     Fin.sum_univ_two, Matrix.adjugate_fin_two] at h00
   rw [h00, F.eltElement_zero]
 

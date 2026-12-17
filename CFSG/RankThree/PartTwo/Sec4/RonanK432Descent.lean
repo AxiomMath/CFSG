@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,32 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
 section Descent
 
 variable {L : Type} [Group L]
-
-theorem mem_normalizer_zpowers_of_commute {z w : L} (h : w * z = z * w) :
-    w ∈ Subgroup.normalizer ((Subgroup.zpowers z : Subgroup L) : Set L) := by
-  have hc : Commute w z := h
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have key : ∀ y ∈ Subgroup.zpowers z, w * y * w⁻¹ = y := by
-    intro y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (hc.zpow_right k).mul_inv_cancel
-  have key' : ∀ y ∈ Subgroup.zpowers z, w⁻¹ * y * w = y := by
-    intro y hy
-    have h1 : w * y * w⁻¹ = y := key y hy
-    calc w⁻¹ * y * w = w⁻¹ * (w * y * w⁻¹) * w := by rw [h1]
-      _ = y := by group
-  constructor
-  · intro hx
-    rw [key x hx]
-    exact hx
-  · intro hx
-    have h1 := key' _ hx
-    have e : w⁻¹ * (w * x * w⁻¹) * w = x := by group
-    rw [e] at h1
-    have h2 : x = w * x * w⁻¹ := h1
-    rw [h2]
-    exact hx
 
 theorem eq_one_of_mem_zpowers_of_mem_center {z c : L} (hz : orderOf z = 3)
     (hzc : z ∉ Subgroup.center L) (hcz : c ∈ Subgroup.zpowers z)
@@ -148,7 +123,7 @@ theorem weaklyClosed_mk_zpowers {z : L} (hz : orderOf z = 3) (hzc : z ∉ Subgro
   have hle1 : (Subgroup.zpowers z).map (MulAut.conj w).toMonoidHom ≤
       Subgroup.normalizer ((Subgroup.zpowers z : Subgroup L) : Set L) := by
     rw [hmap, Subgroup.zpowers_le]
-    exact mem_normalizer_zpowers_of_commute hzc_comm
+    exact LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hzc_comm
   have heq1 := h w hle1
   rw [hmap] at heq1
   have hzcmem : z * c ∈ Subgroup.zpowers z := by rw [← heq1]; exact Subgroup.mem_zpowers _
@@ -167,7 +142,7 @@ theorem weaklyClosed_mk_zpowers {z : L} (hz : orderOf z = 3) (hzc : z ∉ Subgro
   have hle2 : (Subgroup.zpowers z).map (MulAut.conj g).toMonoidHom ≤
       Subgroup.normalizer ((Subgroup.zpowers z : Subgroup L) : Set L) := by
     rw [hmapg, Subgroup.zpowers_le]
-    exact mem_normalizer_zpowers_of_commute hwz
+    exact LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hwz
   have heq2 := h g hle2
   rw [hmapg] at heq2
   rw [MonoidHom.map_zpowers]

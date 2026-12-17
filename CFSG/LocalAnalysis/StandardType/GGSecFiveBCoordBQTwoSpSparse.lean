@@ -61,7 +61,7 @@ theorem GGSecFiveRouteCfg.false_of_qTwoSp_sparse {G : Type} [Group G] [Finite G]
   have hC : GGHasLabel ⟨.C, n - 1, 1⟩ (↥L ⧸ Subgroup.center ↥L) := by
     rcases ht with rfl | rfl <;> exact hlab
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hLm := tpbc_statedClassicalModel_of_hasLabel_C (by omega) le_rfl hC
+  have hLm := spn_statedClassicalModel_of_hasLabel_C (by omega) le_rfl hC
   simp only [Nat.add_sub_cancel] at hLm
   have hKm := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv eLK hLm
   exact hR.2.2.1 (hR.leviCase_of_bCoordinateBlock (by omega) e hP eta hj h𝒦 hL hLm hK𝒦 hKm hK)

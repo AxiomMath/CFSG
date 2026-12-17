@@ -10,7 +10,8 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 theorem ggQ2g_D5_coord (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
-    (hcart : ∀ i j, D.cartan (e i) (e j) = CartanMatrix.D 5 i j) (hbas : D.Basis) :
+    (hcart : ∀ i j, D.cartan (e i) (e j) =
+        (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) (hbas : D.Basis) :
     ∃ κ : D.V ≃ₗ[ZMod 3] (Fin 5 → ZMod 3),
       (∀ i, κ (D.coroot (e i)) = Pi.single i 1) ∧
       (∀ j v, D.root (e j) v = ∑ k, ggg5_C j k * κ v k) ∧
@@ -33,12 +34,12 @@ theorem ggQ2g_D5_coord (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
   have hκ1 : ∀ i, B.equivFun (D.coroot (e i)) = Pi.single i 1 := fun i => by
     rw [← hB i]
     simp only [Module.Basis.equivFun_apply, Module.Basis.repr_self]
-    exact Finsupp.single_eq_pi_single i 1
+    exact Finsupp.coe_single i 1
   have hκ2 : ∀ j v, D.root (e j) v = ∑ k, ggg5_C j k * B.equivFun v k := fun j v => by
     conv_lhs => rw [← B.sum_equivFun v]
     simp only [map_sum, map_smul, smul_eq_mul, hB, D.pairing]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [hcart, ggg5_C_eq, mul_comm]
+    rw [hcart, Matrix.submatrix_apply, ggg5_C_eq, mul_comm]
   refine ⟨B.equivFun, hκ1, hκ2, fun j v => ?_⟩
   have h1 : D.simpleRefl (e j) v = v - D.root (e j) v • D.coroot (e j) :=
     Module.reflection_apply (h := D.root_coroot_self (e j)) v
@@ -143,7 +144,8 @@ private theorem ggQ2g_wordElt5_mem (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
       exact hW (Subgroup.subset_closure ⟨e j, Set.mem_univ _, rfl⟩)
 
 theorem ggQ2g_D5_false (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
-    (hcart : ∀ i j, D.cartan (e i) (e j) = CartanMatrix.D 5 i j) (hbas : D.Basis)
+    (hcart : ∀ i j, D.cartan (e i) (e j) =
+        (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) (hbas : D.Basis)
     (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V)) (hA : D.weyl ≤ A) (y x : D.V) (b₀ a₀ : D.ι)
     (hb₀ : b₀ = e 0) (ha₀ : a₀ = e 3)
     (hV : Submodule.span (ZMod 3) (insert y (Set.range fun i : {k // k ≠ b₀} => D.coroot i)) = ⊤)
@@ -223,11 +225,11 @@ theorem ggQ2g_D5_false (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
       rintro _ ⟨i, rfl⟩
       obtain ⟨j, hj⟩ := e.surjective i.1
       have hj3 : j ≠ 3 := fun h => i.2 (by rw [← hj, h])
-      simp only [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      simp only [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearMap.proj_apply]
       rw [← hj, hκ1, Pi.single_eq_of_ne (Ne.symm hj3)]
     have h3 := hle hx
-    simp only [LinearMap.mem_ker, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.mem_ker, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.proj_apply] at h3
     rw [hκx, Pi.smul_apply, ggg5_x_three, smul_eq_mul, mul_one] at h3
     rcases hr' with rfl | rfl <;> exact absurd h3 (by decide)

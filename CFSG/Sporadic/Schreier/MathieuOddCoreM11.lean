@@ -1,7 +1,13 @@
 module
 
-public import CFSG.Sporadic.Schreier.MathieuOddCoreM11Check
 public import CFSG.Sporadic.Schreier.MathieuOddCoreAssembly
+import Certificates.Kernel.SporSch.Mathieu.M11Facts
+public import CFSG.Sporadic.Schreier.M11
+public meta import CFSG.Sporadic.Schreier.M11
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM11Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM11Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 
 public section
 
@@ -23,8 +29,8 @@ theorem m11_rep_data :
     rcases List.mem_pair.1 hg with rfl | rfl
     · exact m11a.2
     · exact m11b.2
-  obtain ⟨-, -, hord⟩ := m11_oddcore_cover
-  obtain ⟨hc1, ho1, hcomm1, hw1⟩ := m11_oddcore_cent1
+  obtain ⟨-, -, hord⟩ := CertificateChecks.KernelSporSch.M11OC.cover
+  obtain ⟨hc1, ho1, hcomm1, hw1⟩ := CertificateChecks.KernelSporSch.M11OC.cent1
   refine ⟨evalCodes_mem _ hab _, ?_, ?_, ?_, oddWitness_of_oddWitnessOK hn _ hc1 hw1⟩
   · exact (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
       (List.all_eq_true.1 hord _ (List.mem_singleton_self _))
@@ -40,7 +46,7 @@ theorem m11_involution_centralizer_witness :
       OddWitness (centralizerIn NativeSporadic.M11 u) mu := by
   have hn : (11 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m11Certificate := m11Certificate_check.1
-  obtain ⟨hok, hsz, -⟩ := m11_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M11OC.cover
   obtain ⟨hr, hro, hK, hKc, hKw⟩ := m11_rep_data
   have hA : m11gA ∈ m11Certificate.originalSubgroup := by
     rw [m11Certificate_originalSubgroup]; exact m11a.2
@@ -55,7 +61,7 @@ theorem m11_involution_centralizer_witness :
       3, 4)] (by simpa using ⟨hr, hro⟩) 400 hok ?_ u (by simpa using hu) ho
   simp only [List.mem_singleton, forall_eq]
   refine ⟨hK, ?_, by rw [hKc]; norm_num, hKw⟩
-  rw [hsz, hKc, m11Certificate_originalSubgroup, m11_card]
+  rw [hsz, hKc, m11Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M11]
 
 theorem m11_inner_oddCore
     (t : NativeSporadic.M11) (ht : orderOf t = 2) :
@@ -67,8 +73,8 @@ theorem m11_mulAut_card :
     Nat.card (MulAut NativeSporadic.M11) ≤ Nat.card NativeSporadic.M11 := by
   have hn : (11 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m11Certificate := m11Certificate_check.1
-  obtain ⟨hok, -, -⟩ := m11_oddcore_cover
-  obtain ⟨hoa, hob, hws, htot⟩ := m11_oddcore_aut
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M11OC.cover
+  obtain ⟨hoa, hob, hws, htot⟩ := CertificateChecks.KernelSporSch.M11OC.aut
   obtain ⟨hr, hro, -, -, -⟩ := m11_rep_data
   have hA : m11gA ∈ m11Certificate.originalSubgroup := by
     rw [m11Certificate_originalSubgroup]; exact m11a.2
@@ -91,13 +97,13 @@ theorem m11_mulAut_card :
   rw [show repsTotal 11 (pairTables m11gA m11gB) (pairTables m11gA⁻¹ m11gB⁻¹)
     ([evalCodes [m11gA, m11gB] [1]].map toTable) (orderTables m11Certificate 4) 400
     (wordsTest 11 2 4 m11AutWords) = 7920 from htot, m11Certificate_originalSubgroup] at hcount
-  rw [m11_card]
+  rw [CFSG.Sporadic.Mathieu.card_M11]
   rw [hcount] at hbound
   exact hbound
 
 theorem m11_gens_not_comm : m11a * m11b ≠ m11b * m11a := by
   have hn : (11 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hoa, hob, hws, -⟩ := m11_oddcore_aut
+  obtain ⟨hoa, hob, hws, -⟩ := CertificateChecks.KernelSporSch.M11OC.aut
   have ha' : orderOf m11gA = 2 :=
     (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 hoa
   have hb' : orderOf m11gB = 4 :=
@@ -110,13 +116,9 @@ theorem m11_gens_not_comm : m11a * m11b ≠ m11b * m11a := by
   rw [evalW_commutator] at hc
   exact mul_ne_mul_of_orderOf_commutator hc (by norm_num)
 
-theorem m11_center_eq_bot' :
-    Subgroup.center NativeSporadic.M11 = ⊥ :=
-  center_eq_bot_of_simple fam_m11_simplicity.2.2 m11_gens_not_comm
-
 theorem m11_outer_oddCore
     (α : MulAut NativeSporadic.M11) (_hα2 : α * α = 1)
     (hα : α ∉ inner NativeSporadic.M11) : CFSG.oddCore (fixSub α) = ⊥ :=
-  (outer_vacuous_of_card_le m11_center_eq_bot' m11_mulAut_card α hα).elim
+  (outer_vacuous_of_card_le ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot m11_mulAut_card α hα).elim
 
 end CFSG.Sporadic.Schreier

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3Prop29Bal
 public import CFSG.GH74.Generic.BProg.B3.S3Rk1Basic
 public import CFSG.GH74.Generic.BProg.B3.FalseCtxS45Comp
+import CFSG.Shared.GH74.GLS.C3.Layer1.St1PumpCalc
 
 public section
 
@@ -43,7 +44,7 @@ theorem locBal32_bar {x : G} {K A E B' : Subgroup G}
   have hZ := B1.PilotS3.center_trivial_of_shape3 hK h3
   let φ : ((↥K ⧸ N) ⧸ center (↥K ⧸ N)) ≃* (↥(PumpCalc.bar x K) ⧸ center ↥(PumpCalc.bar x K)) :=
     QuotientGroup.congr (center (↥K ⧸ N)) (center ↥(PumpCalc.bar x K)) e
-      (CFSG.LieType.Universal.Unitary.map_center_mulEquiv e)
+      (ComponentClassification.OuterAutomorphisms.center_map_equiv e)
   have hφ : ∀ k : ↥K ⧸ N, φ (QuotientGroup.mk k) = QuotientGroup.mk (e k) := fun k => rfl
   set Ab : Subgroup (↥K ⧸ N) := (E.subgroupOf K).map ψ with hAb
   have hEel' : CFSG.IsElementaryAbelian 2 ↥(E.subgroupOf K) := IsElementaryAbelian.subgroupOf hEK
@@ -64,7 +65,7 @@ theorem locBal32_bar {x : G} {K A E B' : Subgroup G}
   set m₀ : ↥(normalizer ((PumpCalc.bar x K : Subgroup (barQ ↥(centralizer ({x} : Set G)))) : Set (barQ ↥(centralizer ({x} : Set G))))) :=
     ⟨barMk ↥(centralizer ({x} : Set G)) ⟨e₀, he₀C⟩, hLN⟩ with hm₀
   have hr₀ : rhoL (PumpCalc.bar x K) m₀ = MulAut.conj (φ (QuotientGroup.mk (ψ ⟨e₀, he₀K⟩))) := by
-    rw [S3Prop29Bal.rhoL_eq_conj m₀ hmem₀, hφ]
+    rw [S1Lemma282Bal.rhoL_eq_conj m₀ hmem₀, hφ]
     congr 1
     show _ = QuotientGroup.mk (e (QuotientGroup.mk ⟨e₀, he₀K⟩))
     congr 1

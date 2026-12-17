@@ -15,7 +15,7 @@ theorem centralizer_rootFour_sup_swap {F : Subgroup (Perm (Fin 7))} (hF : IsRoot
   classical
   obtain ⟨-, hcard, hF2, S, hS, hsupp⟩ := hF
   have hFt : F ≤ F ⊔ zpowers t := le_sup_left
-  have htmem : t ∈ F ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htmem : t ∈ F ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hFab : ∀ f ∈ F, ∀ f' ∈ F, f * f' = f' * f := by
     intro f hf f' hf'
     have h1 : (f * f') * (f * f') = 1 := hF2 _ (F.mul_mem hf hf')
@@ -29,18 +29,18 @@ theorem centralizer_rootFour_sup_swap {F : Subgroup (Perm (Fin 7))} (hF : IsRoot
     have : F = ⊥ := (Subgroup.eq_bot_iff_forall F).2 hno
     rw [this, Subgroup.card_bot] at hcard
     omega
-  have hS₁ : f₁.support = S := hsupp f₁ hf₁F hf₁1
+  have hS₁ : f₁.supportFinset = S := hsupp f₁ hf₁F hf₁1
   obtain ⟨x, y, hxy, rfl⟩ := ht
   have hxS : x ∉ S := by
     intro hxS
     rw [← hS₁] at hxS
-    have := hdis x ⟨f₁, hf₁F, Equiv.Perm.mem_support.1 hxS⟩
+    have := hdis x ⟨f₁, hf₁F, Equiv.Perm.mem_supportFinset_iff.1 hxS⟩
     rw [swap_apply_left] at this
     exact hxy this.symm
   have hyS : y ∉ S := by
     intro hyS
     rw [← hS₁] at hyS
-    have := hdis y ⟨f₁, hf₁F, Equiv.Perm.mem_support.1 hyS⟩
+    have := hdis y ⟨f₁, hf₁F, Equiv.Perm.mem_supportFinset_iff.1 hyS⟩
     rw [swap_apply_right] at this
     exact hxy this
   have hgS : ∀ i ∈ S, g i ∈ S := by
@@ -50,19 +50,19 @@ theorem centralizer_rootFour_sup_swap {F : Subgroup (Perm (Fin 7))} (hF : IsRoot
     have : f₁ (g i) = g (f₁ i) := by
       have := congrArg (fun p : Perm (Fin 7) => p i) hc
       simpa using this.symm
-    rw [Equiv.Perm.mem_support, this]
+    rw [Equiv.Perm.mem_supportFinset_iff, this]
     intro h
-    exact (Equiv.Perm.mem_support.1 hi) (g.injective h)
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hi) (g.injective h)
   have hmove : ∀ f ∈ F, f ≠ 1 → ∀ i ∈ S, f i ≠ i := by
     intro f hf hf1 i hi
     rw [← hsupp f hf hf1] at hi
-    exact Equiv.Perm.mem_support.1 hi
+    exact Equiv.Perm.mem_supportFinset_iff.1 hi
   have hFS : ∀ f ∈ F, ∀ i ∈ S, f i ∈ S := by
     intro f hf i hi
     by_cases hf1 : f = 1
     · rw [hf1]; simpa using hi
     · rw [← hsupp f hf hf1] at hi ⊢
-      exact Equiv.Perm.apply_mem_support.2 hi
+      exact Equiv.Perm.apply_mem_supportFinset.2 hi
   have hreg : ∀ i ∈ S, ∀ j ∈ S, ∃ f ∈ F, f i = j := by
     intro i hi j hj
     let φ : F → S := fun f => ⟨f.1 i, hFS f.1 f.2 i hi⟩
@@ -133,7 +133,7 @@ theorem centralizer_rootFour_sup_swap {F : Subgroup (Perm (Fin 7))} (hF : IsRoot
           · rw [hf1] at hne; simp at hne
           · apply hiS
             rw [← hsupp _ (F.inv_mem hf₂F) hf1]
-            exact Equiv.Perm.mem_support.2 hne
+            exact Equiv.Perm.mem_supportFinset_iff.2 hne
         rw [h4]
         by_cases hf1 : f₂⁻¹ = 1
         · rw [hf1]; simp
@@ -147,7 +147,7 @@ theorem centralizer_rootFour_sup_swap {F : Subgroup (Perm (Fin 7))} (hF : IsRoot
             by_contra hne
             apply this
             rw [← hsupp _ (F.inv_mem hf₂F) hf1]
-            exact Equiv.Perm.mem_support.2 hne
+            exact Equiv.Perm.mem_supportFinset_iff.2 hne
           rw [h7]
     calc g' * swap x y = f₂⁻¹ * (g * swap x y) := by rw [hg', mul_assoc]
       _ = f₂⁻¹ * (swap x y * g) := by rw [h1]

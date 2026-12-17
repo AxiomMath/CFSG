@@ -2,6 +2,7 @@ module
 
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
 public import CFSG.ClassicalInvolution.Generic.CoreAssemblyPieces
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -20,7 +21,7 @@ theorem oddLieType_of_lieSystem {F : Type} [Group F] [Finite F] [IsSimpleGroup F
   let eF : (modelUniv t n p e hp).K ⧸ Subgroup.center (modelUniv t n p e hp).K ≃* F :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hsurj)
-  exact ⟨t, n, p, e, hp, hp2, hadm, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eF hmodel⟩
+  exact ⟨t, n, p, e, hp, hp2, hadm, Blueprint.LieModel.of_mulEquiv eF hmodel⟩
 
 @[expose] def SmallTypeCSetup (p f : ℕ) [Fact p.Prime] : Prop :=
   ∀ (G : Type) [Group G] [Finite G] [IsSimpleGroup G], (∃ x y : G, x * y ≠ y * x) →
@@ -39,7 +40,7 @@ theorem smallTypeC_of_setup (hs : SmallTypeCSetup p f)
     mk_routeDSetup hp2 hq hz hBelow ((deltaConnected_iff K).mp hΔ) hex hp1
   refine Or.inl (oddLieType_of_lieSystem (f := f) (Ω := conjClass K) hp2 hnab ?_)
   rcases exists_shape_or_multi S.ih (mem_conjClass_self K) hz
-    (singleton_not_subset_center hnab hz.ne_one) with ⟨a, t, n, hsh⟩ | hm
+    (not_subset_center_of_ne_one hnab hz.ne_one) with ⟨a, t, n, hsh⟩ | hm
   · exact hshape a t n G hnab K z S hsh
   · exact hmulti G hnab K z S hm
 

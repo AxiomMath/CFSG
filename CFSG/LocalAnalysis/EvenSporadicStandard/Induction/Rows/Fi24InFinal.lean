@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InTrans
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingInclusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Step
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.TypeMax
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -37,7 +41,7 @@ theorem fi24inK_map_jR : fi24inK.map jR = Fi24.LE := by
 theorem fi24inK_perfect : ⁅fi24inK, fi24inK⁆ = fi24inK := by
   apply Subgroup.map_injective jR_injective
   rw [Subgroup.map_commutator, fi24inK_map_jR]
-  exact Cover.commutator_eq_self_of_isPerfect (Group.isPerfect_def.2 commutator_LE)
+  exact commutator_eq_self_of_perfect (Group.isPerfect_def.2 commutator_LE)
 
 theorem fi24inK_card : Nat.card fi24inK = 2 * 64561751654400 := by
   rw [← Subgroup.card_map_of_injective jR_injective, fi24inK_map_jR]
@@ -86,7 +90,7 @@ theorem fi24in_exists_pinned_equiv {Y : Type} [Group Y] [Finite Y] (hY : IsSpora
     rw [Subgroup.card_map_of_injective f.injective, fi24inK_card]
     exact hcard
   · exfalso
-    have hC := CFSG.Sporadic.FischerOddCore.card_centralizer_of_isConj h
+    have hC := fi_card_centralizer_of_isConj h
     have hle : KY.map e1.toMonoidHom ≤ centralizer ({e1 uY} : Set ↥J) := by
       rintro _ ⟨k, hk, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]

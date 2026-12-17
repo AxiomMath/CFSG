@@ -2,7 +2,9 @@
 module
 
 
-public import CFSG.Monster.B.Co2.MatrixCert
+import CFSG.Mathlib.Data.Bool.Basic
+public import Certificates.Certificate3028
+import CFSG.Shared.Monster.VisCert.Basis
 
 public noncomputable section
 
@@ -19,7 +21,7 @@ attribute [local irreducible] Native.chainStrong Native.strongInv Native.chainLe
   Native.genRecords Native.vecPos Native.permInv
 
 theorem matFacts : MatFacts := by
-  have h := matCheck_eq_true
+  have h := CertificateChecks.Batch3028.matCheck_eq_true
   simp only [Native.matCheck, Bool.and_eq_true, beq_iff_eq, Native.deg, and_assoc,
     Bool.not_eq_true'] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩ := h
@@ -60,7 +62,7 @@ theorem smul_dec_frameQ_inv
       have := matFacts.inv (j - 1) (by omega) k k.2
       rw [show j - 1 + 1 = j by omega] at this
       rw [native_actRows_eq] at this ⊢
-      rw [this, dec_one_shiftLeft]
+      rw [this, Schur.dec_one_shiftLeft]
     exact LinearMap.congr_fun hlin y
   rw [map_inv, MulOpposite.unop_inv, native_actRows_eq, ← rowsMap_dec, ← hu]
   rw [inv_smul_eq_iff, hcomp]
@@ -96,7 +98,7 @@ theorem smul_dec_alpha
     (i : Fin 24) (x : ℕ) :
     (actQ (alpha i)).unop • dec x = dec (VisCert.actRows (genMatrix i) x) := by
   refine glv_smul_dec _ _ (fun k => ?_) x
-  rw [← dec_one_shiftLeft k, smul_dec_alpha_recordAct, genRecord, matFacts.recs i i.2 k k.2]
+  rw [← Schur.dec_one_shiftLeft k, smul_dec_alpha_recordAct, genRecord, matFacts.recs i i.2 k k.2]
   rfl
 
 theorem alpha_smul_vShort
@@ -136,6 +138,7 @@ theorem shortVec_injective : Function.Injective shortVec := by
   rw [← matFacts.vec_pos i i.2, ← matFacts.vec_pos j j.2]
   exact congrArg (fun x => Native.vecPos[x]!) h
 
+set_option maxRecDepth 100000 in
 theorem actD_genQuotMatrix
     (i : Fin 24) (j : Ω) :
     Native.actD 22 (genQuotMatrix i) (shortVec j) = shortVec (pPerm i j) := by
@@ -151,7 +154,7 @@ theorem span_shortVec :
   rw [bvec_actD] at hb
   have ht : bvec 22 (1 <<< (t : ℕ)) = Pi.basisFun (ZMod 2) (Fin 22) t := by
     funext i
-    rw [Pi.basisFun_apply, bvec_apply, testBit_one_shiftLeft, Pi.single_apply]
+    rw [Pi.basisFun_apply, bvec_apply, pow_testBit, Pi.single_apply]
     by_cases hi : i = t
     · subst hi; simp
     · simp [hi, Fin.val_ne_of_ne hi]

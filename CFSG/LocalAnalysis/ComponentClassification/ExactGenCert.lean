@@ -259,10 +259,6 @@ theorem CoverCert.sound (n : ℕ) (T K : ChainData) (cc : CoverCert) (nrep : ℕ
     rw [← this, hinvE]
 
 
-theorem getElem!_mem_toList (S : Array (Array ℕ)) {i : ℕ} (hi : i < S.size) : S[i]! ∈ S.toList := by
-  rw [getElem!_pos S i hi]
-  exact Array.mem_toList_iff.2 (Array.getElem_mem hi)
-
 theorem getElem!_map_inv (n : ℕ) (S : Array (Array ℕ)) {i : ℕ} (hi : i < S.size) :
     (S.map (invCand n))[i]! = invCand n S[i]! := by
   rw [getElem!_pos (S.map (invCand n)) i (by simpa using hi), Array.getElem_map,
@@ -819,7 +815,7 @@ theorem factorization_two_pow_mul_odd (a m : ℕ) (hm : m % 2 = 1) :
     (2 ^ a * m).factorization 2 = a := by
   have hm0 : m ≠ 0 := by rintro rfl; simp at hm
   rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
+  simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   have : m.factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by omega)
   omega
 

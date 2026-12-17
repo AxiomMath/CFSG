@@ -14,7 +14,6 @@ import Certificates.Kernel.Ly3085.Words.HH
 public import CFSG.Sporadic.HN.ConjSimple
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.FiveFacts
 public import CFSG.Sporadic.Ly.OrbitSpec
@@ -43,7 +42,7 @@ abbrev Rp (hseed : LySeed) (X : ℕ) (g : J hseed) : Prop := LRep (matHom hseed)
 theorem rp_A (hseed : LySeed) : Rp hseed LyBS.A (a hseed) := ⟨cA, by rw [bigM_A]; rfl⟩
 
 theorem rp_Ai (hseed : LySeed) : Rp hseed LyBS.A (a hseed)⁻¹ := by
-  rw [a_inv hseed]; exact rp_A hseed
+  rw [CFSG.Sporadic.LySchreier.a_inv' hseed]; exact rp_A hseed
 
 theorem rp_B (hseed : LySeed) : Rp hseed LyBS.B (b hseed) := ⟨cB, by rw [bigM_B]; rfl⟩
 

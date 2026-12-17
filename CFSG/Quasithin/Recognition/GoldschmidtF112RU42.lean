@@ -11,6 +11,7 @@ public import CFSG.GH74.QTGen4.DSGen4.Leaf.Short2OfA5
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.M3
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.Alt5OfOrth
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.Omega4MinusOfOrth
+import CFSG.Shared.Quasithin.Recognition.GoldschmidtF112RY9
 
 public section
 
@@ -27,18 +28,6 @@ theorem parabolic_le_normalizer_right {L1 L2 S : Subgroup G} (h : Hyp111 L1 L2 S
   refine sup_le Subgroup.le_normalizer (sup_le (sup_le h.h2.borel_le ?_) h.h2.normalizes)
   exact (inf_le_left : borelOf L2 S ≤ L2).trans Subgroup.le_normalizer
 
-omit [Finite G] in
-theorem card_eq_of_VA5 {L : Subgroup G} (h : VA5 L) :
-    Nat.card L = 60 * Nat.card (pCoreOf 2 L) := by
-  have h60 : Nat.card (oTwoQuot ↥L) = 60 := by
-    rw [IsL2Quot.card (by norm_num) h]
-    norm_num
-  have h1 : Nat.card L = Nat.card (OTwoQuot L) * Nat.card (CFSG.Open.pCore 2 ↥L) :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  rw [h1]
-  have h2 : Nat.card (OTwoQuot L) = 60 := h60
-  rw [h2, pCoreOf, Subgroup.card_map_of_injective L.subtype_injective]
-
 theorem y9U42_plain {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) (h2 : VA5 L2)
     (hA : IsAmalgamOfGroup (f112Amalgam L1 L2 S) (IsLieOverTwo .PSU 4 1)) :
     (centerOf S ≤ Subgroup.centralizer (L2 : Set G) →
@@ -49,7 +38,7 @@ theorem y9U42_plain {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) (h2 : VA5 L2)
   have hH := hF.1
   have hN2 := parabolic_le_normalizer_right hH
   have hL2P : L2 ≤ L2 ⊔ bigB L1 L2 S := le_sup_left
-  have hc := card_eq_of_VA5 h2
+  have hc := St84.f112sa_card_L2 h2
   rcases exists_iso_pair hA with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   swap
   · exfalso

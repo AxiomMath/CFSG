@@ -5,6 +5,7 @@ public import Certificates.Kernel.Co2Smith.Psi
 public import Certificates.Kernel.Co2Smith.ElemK
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.Co2Smith.GlCosetInputs
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -20,13 +21,13 @@ theorem let_ok : glLetOK = true := by
   have hz := glZ_eq
   have e1 : (glCzLet.all fun k => commRows glRows[k]! glZ) =
       glCzLet.all fun k => commK (LP k) zK := by
-    refine all_congr_mem fun k hk => ?_
+    refine CFSG.all_eq_of fun k hk => ?_
     have hk' : k < 22 := by simp [glCzLet] at hk; omega
     rw [glRows_get hk', hz, commRows_unpack]
     rfl
   have e2 : (glC0Let.all fun k => commRows glRows[k]! glAl && commRows glRows[k]! glGa) =
       glC0Let.all fun k => commK (LP k) alK && commK (LP k) gaK := by
-    refine all_congr_mem fun k hk => ?_
+    refine CFSG.all_eq_of fun k hk => ?_
     have hk' : k < 22 := by simp [glC0Let] at hk; omega
     rw [glRows_get hk', glAl_eq, glGa_eq, commRows_unpack, commRows_unpack]
   unfold glLetOK
@@ -51,7 +52,7 @@ theorem pt_ok : glPtOK = true := by
     rw [glV1, eB, eV, mulRows_unpack, mulRows_unpack, mulRows_unpack]; rfl
   have e1 : ((List.range 11).all fun k => glMaps glRows[k]! 80 80) =
       (List.range 11).all fun k => mapsK (LP k) 80 80 := by
-    refine all_congr_mem fun k hk => ?_
+    refine CFSG.all_eq_of fun k hk => ?_
     rw [glRows_get (by simp at hk; omega), glMaps_unpack _ (by norm_num) (by norm_num)]
   unfold glPtOK
   rw [e1, el_eqs.2.2.2, eV, eV1, mulRows_unpack, idRows_eq, beq_unpack, mulRows_unpack, beq_unpack,
@@ -69,8 +70,8 @@ theorem c_ok : glCOK = true := by
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   have hc : CK = cP := rfl
   unfold glCOK
-  rw [cWord_ok, cInv_eq, cArr_eq, CFSG.KS.Raw.Orb.isInvA_unpack hp, CFSG.KS.Raw.Orb.unpack_get
-    (by norm_num), CFSG.KS.Raw.Orb.unpack_get (by norm_num), CFSG.KS.Raw.Orb.unpack_get
+  rw [cWord_ok, cInv_eq, cArr_eq, CFSG.KS.Raw.Orb.isInvA_unpack hp, SporSch.unpack_getT
+    (by norm_num), SporSch.unpack_getT (by norm_num), SporSch.unpack_getT
     (by norm_num), hc]
   simp only [Bool.true_and, Bool.and_eq_true, beq_iff_eq]
   exact ⟨⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩, Nat.eq_of_beq_eq_true h3⟩

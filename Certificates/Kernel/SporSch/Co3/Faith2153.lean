@@ -11,7 +11,8 @@ public import CFSG.Sporadic.Schreier.Co3FaithfulData
 public import Certificates.Data.CFSGNative.Co3.Data
 meta import Certificates.Data.CFSGNative.Co3.Data
 import CFSG.Certificates.Kernel.Common.Harness
-import CFSG.Certificates.Kernel.SporSch.F2MatProved
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Certificates.Kernel.SporSch.F2PayRun
 
 public section
 
@@ -89,19 +90,15 @@ theorem blocks {f : Nat → Bool} (h0 : allBlk 0 f 69 = true) (h1 : allBlk 69 f 
   · have := allBlk_spec h3 (r - 207) (by omega)
     simpa [Nat.add_eq, Nat.add_sub_cancel' c] using this
 
-theorem unpack_get {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [getElem!_pos _ i (by simp [unpack]; omega)]
-  simp [unpack]
-
 theorem rowsA_eq : CFSG.Sporadic.Co3.Native.co3Data.rowsA = unpack 22 22 RAP := by
   have e : CFSG.Sporadic.Co3.Native.co3Data.rowsA = rowsOfPayload 22 CFSG.Sporadic.Co3.Native.seedA :=
     rfl
-  rw [e, Co3SeedA.eq, payRun_eq, Nat.eq_of_beq_eq_true ra]
+  rw [e, Co3SeedA.eq, F2P.payRun_rowsHS, Nat.eq_of_beq_eq_true ra]
 
 theorem rowsB_eq : CFSG.Sporadic.Co3.Native.co3Data.rowsB = unpack 22 22 RBP := by
   have e : CFSG.Sporadic.Co3.Native.co3Data.rowsB = rowsOfPayload 22 CFSG.Sporadic.Co3.Native.seedB :=
     rfl
-  rw [e, Co3SeedB.eq, payRun_eq, Nat.eq_of_beq_eq_true rb]
+  rw [e, Co3SeedB.eq, F2P.payRun_rowsHS, Nat.eq_of_beq_eq_true rb]
 
 theorem sp_eq : co3SpanCoeffs = unpack 22 22 SPP := by
   have e : co3SpanCoeffs.toList.toArray = co3SpanCoeffs := Array.toArray_toList
@@ -144,7 +141,7 @@ theorem pull_of {R G : Nat} {g : Array Nat} {A : Array Nat} (hg : g = unpack 276
   rw [strictB_eq] at hq
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 hq
   have hlt := Nat.blt_eq.mp h1
-  rw [hg, unpack_get hr, hA, Co3Forms.word_eq hr, Co3Forms.word_eq hlt]
+  rw [hg, SporSch.unpack_getT hr, hA, Co3Forms.word_eq hr, Co3Forms.word_eq hlt]
   exact ⟨hlt, pullK_sound_proved h2⟩
 
 theorem facts : ((∀ r < 276, ∀ r' < r, co3FormWord r ≠ co3FormWord r') ∧

@@ -23,7 +23,7 @@ theorem threeTransp_imageClass
   ·
     intro x _ y _
     have htop : CFSG.solvableRadical ↥(Halpha D hC.alpha) = ⊤ :=
-      top_le_iff.mp (CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+      top_le_iff.mp (Timmesfeld.Bridge.le_solvableRadical'
         (N := ⊤) inferInstance inferInstance)
     have h1 : ∀ z : ↥(Halpha D hC.alpha) ⧸ CFSG.solvableRadical ↥(Halpha D hC.alpha), z = 1 := by
       intro z

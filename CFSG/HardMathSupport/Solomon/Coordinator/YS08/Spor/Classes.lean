@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Fusion
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieCore
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCrit
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -53,7 +54,7 @@ theorem noL3Comp_centralizer_of_isConj {M : Type} [Group M] [Finite M] {x y : M}
     NoL3Comp (Subgroup.centralizer ({y} : Set M)) := by
   obtain ⟨c, hc⟩ := isConj_iff.1 hxy
   have := noL3Comp_map_mulEquiv (MulAut.conj c) h
-  rwa [map_centralizer_mulEquiv, MulAut.conj_apply, hc] at this
+  rwa [map_centralizer_singleton_eq, MulAut.conj_apply, hc] at this
 
 @[expose] def NoL3Dvd (N : ℕ) : Prop :=
   ∀ (r : ℕ) (ε : Bool) (e : ℕ), (e = 1 ∨ e = 3) → L3Cond r ε → ¬ L3Ord r ε ∣ N * e
@@ -167,7 +168,7 @@ theorem noL3Comp_of_solvable {G : Type} [Group G] [Finite G] {C : Subgroup G}
     have h1 : g = 1 := congrArg Subtype.val (hone g hg)
     exact Subgroup.mem_bot.2 h1
   have hq : CFSG.Open.IsQuasisimple (barOf 3 J) := isQuasisimple_quotient_of_glaPComponent hJ
-  have hnt := nontrivial_of_isQuasisimple hq
+  have hnt := ComponentClassification.Quasisimple.nontrivial hq
   subst hJ0
   have hsub : Subsingleton (barOf 3 (⊥ : Subgroup G)) := by
     refine ⟨fun a b => ?_⟩
@@ -193,7 +194,7 @@ theorem isComponentOf_of_glaPComponent' {G : Type} [Group G] [Finite G] {C J : S
   have hcore := glaPPrimeCore_eq_bot_of_glaPComponent hC hJ
   have e : barOf 3 J ≃* ↥J :=
     (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
-  exact ⟨hJ.1, hJ.2.1, CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e
+  exact ⟨hJ.1, hJ.2.1, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e
     (isQuasisimple_quotient_of_glaPComponent hJ)⟩
 
 theorem card_barOf_of_glaPComponent {G : Type} [Group G] [Finite G] {C J : Subgroup G}
@@ -208,32 +209,14 @@ theorem noL3Comp_of_no_component {G : Type} [Group G] [Finite G] {C : Subgroup G
     (hO : GLAPPrimeCoreOf 3 C = ⊥) (h : ∀ K : Subgroup G, IsComponentOf K C → False) :
     NoL3Comp C := fun J hJ _ _ => h J (isComponentOf_of_glaPComponent' hO hJ)
 
-private theorem subgroupOf_commutator_self' {G : Type*} [Group G] (C : Subgroup G) :
-    ⁅C, C⁆.subgroupOf C = commutator ↥C := by
-  rw [← Subgroup.map_subtype_commutator C]
-  exact Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
-
-private theorem commutator_self_le' {G : Type*} [Group G] (C : Subgroup G) : ⁅C, C⁆ ≤ C := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact C.mul_mem (C.mul_mem (C.mul_mem ha hb) (C.inv_mem ha)) (C.inv_mem hb)
-
-private theorem le_commutator_of_perfect' {G : Type*} [Group G] {C H : Subgroup G} (hH : H ≤ C)
-    (hperf : commutator ↥H = ⊤) : H ≤ ⁅C, C⁆ := by
-  have h1 : ⁅H, H⁆ = H := by
-    rw [← Subgroup.map_subtype_commutator H, hperf, Subgroup.map_top, Subgroup.range_subtype]
-  calc H = ⁅H, H⁆ := h1.symm
-    _ ≤ ⁅C, C⁆ := Subgroup.commutator_mono hH hH
-
 theorem noL3Comp_of_derived_simple {G : Type} [Group G] [Finite G] {C : Subgroup G}
     (hO : GLAPPrimeCoreOf 3 C = ⊥) (hs : IsSimpleGroup ↥⁅C, C⁆)
     (hNo : NoL3Eq (Nat.card ↥⁅C, C⁆)) : NoL3Comp C := by
   intro J hJ p hL
   have hK : IsComponentOf J C := isComponentOf_of_glaPComponent' hO hJ
   have hN : (⁅C, C⁆.subgroupOf C).Normal := by
-    rw [subgroupOf_commutator_self']; infer_instance
-  have hJN : J = ⁅C, C⁆ := component_eq_of_normal_simple hK (commutator_self_le' C) hN hs
+    rw [subgroupOf_commutator_self]; infer_instance
+  have hJN : J = ⁅C, C⁆ := component_eq_of_normal_simple hK (Subgroup.commutator_le_self C) hN hs
     (fun H hH hperf => le_commutator_of_perfect' hH hperf)
   obtain ⟨r, ε, e, he, hc, hcard⟩ := isL3Kind_card_forms hL
   rw [card_barOf_of_glaPComponent hO hJ, hJN] at hcard
@@ -257,14 +240,6 @@ theorem noL3Comp_of_quasisimple {G : Type} [Group G] [Finite G] {C : Subgroup G}
   rw [card_barOf_of_glaPComponent hO hJ, hJC] at hcard
   exact hNo r ε e he hc hcard
 
-theorem isQuasisimple_native_of_open {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨hQ.1⟩, hQ.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ⟩
-
-theorem isQuasisimple_open_of_native {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨hQ.1.commutator_eq_top, hQ.2.1⟩
-
 theorem not_nontrivial_barOf_bot {G : Type} [Group G] :
     ¬ Nontrivial (barOf 3 (⊥ : Subgroup G)) := by
   intro hnt
@@ -286,7 +261,7 @@ theorem noL3Comp_of_normal_quasisimple {G : Type} [Group G] [Finite G] {C L : Su
   have hperfJ : ⁅J, J⁆ = J := glaPComponent_perfect hJ
   have hJL : J ≤ L := hperf J hJ.1 (Subgroup.isPerfect_iff.2 hperfJ).commutator_eq_top
   have hqJ : CFSG.Open.IsQuasisimple (barOf 3 J) := isQuasisimple_quotient_of_glaPComponent hJ
-  have hnt := nontrivial_of_isQuasisimple hqJ
+  have hnt := ComponentClassification.Quasisimple.nontrivial hqJ
   have hJeq : J = L := by
     rcases b3Lie_comp_le_or_comm hCL hJ.1 hJ.2.1 with h | h
     · exact le_antisymm hJL h
@@ -299,7 +274,7 @@ theorem noL3Comp_of_normal_quasisimple {G : Type} [Group G] [Finite G] {C L : Su
       subst h2
       exact not_nontrivial_barOf_bot hnt
   have hO : GLAPPrimeCore 3 ↥L ≤ Subgroup.center ↥L := by
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups (isQuasisimple_native_of_open hq)
+    rcases CFSG.LocalCores.quasisimple_normal_subgroups (ClassicalInvolution.ModelFacts.native_isQuasisimple hq)
       (GLAPPrimeCore.normal 3 ↥L) with htop | hle
     · exfalso
       have hsub : Subsingleton (barOf 3 L) := by
@@ -458,8 +433,8 @@ theorem sporL3DownInner_of_comp {s : TauCeti.SporadicName} (M : Type) [Group M] 
     have hsn : CFSG.Open.IsSubnormal J ⊤ := hCtop ▸ hJ.2.1
     have := hS
     have hq : CFSG.Open.IsQuasisimple (barOf 3 J) := isQuasisimple_quotient_of_glaPComponent hJ
-    have hnt := nontrivial_of_isQuasisimple hq
-    rcases eq_bot_or_eq_top_of_isSubnormal hsn rfl with hJ0 | hJ1
+    have hnt := ComponentClassification.Quasisimple.nontrivial hq
+    rcases LocalAnalysis.GLTheoremA.rtd_isSubnormal_top hsn rfl with hJ0 | hJ1
     · exfalso
       subst hJ0
       have hsub : Subsingleton (barOf 3 (⊥ : Subgroup S)) := by
@@ -477,7 +452,7 @@ theorem sporL3DownInner_of_comp {s : TauCeti.SporadicName} (M : Type) [Group M] 
     have hcomp := hC (e x) (by rw [MulEquiv.orderOf_eq]; exact hx3)
     have hS' : NoL3Comp (Subgroup.centralizer ({x} : Set S)) := by
       refine noL3Comp_of_injective e.toMonoidHom e.injective ?_
-      rw [map_centralizer_mulEquiv e x]
+      rw [map_centralizer_singleton_eq e x]
       exact hcomp
     exact hS' J hJ p hL
 

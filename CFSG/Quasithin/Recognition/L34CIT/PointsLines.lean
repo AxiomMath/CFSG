@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.L34CIT.Involutions
 public import CFSG.Quasithin.Vol2.Asc94.He42Plane
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -15,10 +16,6 @@ variable {A : Type} [Group A]
 theorem isElemAbelian_conj {p : ℕ} {H : Subgroup A} (h : IsElemAbelian p H) (a : A) :
     IsElemAbelian p (MulAut.conj a • H) := by
   exact CFSG.Open.IsElemAbelian.map h (MulAut.conj a).toMonoidHom
-
-theorem card_conj (a : A) (H : Subgroup A) : Nat.card ↥(MulAut.conj a • H) = Nat.card H :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj a).toMonoidHom)
-    (fun _x _y h => (MulAut.conj a).injective h)
 
 namespace Config
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Walter.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 namespace CFSG.ComponentClassification.AS81
@@ -13,16 +14,6 @@ open scoped MatrixGroups
 section SL2
 
 variable {F : Type*} [Field F]
-
-theorem sl2Upper_one_mul_weyl_pow_three :
-    (sl2Upper F 1 * sl2Weyl F 1) ^ 3 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem sl2Diag_inv (t : Fˣ) : (sl2Diag F t)⁻¹ = sl2Diag F t⁻¹ := by
-  refine (eq_inv_of_mul_eq_one_left ?_).symm
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 theorem sl2Weyl_mul_diag (t : Fˣ) :
     sl2Weyl F 1 * sl2Diag F t = (sl2Diag F t)⁻¹ * sl2Weyl F 1 := by
@@ -49,12 +40,8 @@ def sl2UpperSubgroup (F : Type*) [Field F] : Subgroup SL(2, F) where
 theorem sl2Upper_mem_sl2UpperSubgroup (c : F) : sl2Upper F c ∈ sl2UpperSubgroup F :=
   ⟨c, rfl⟩
 
-theorem sl2Upper_injective : Function.Injective (sl2Upper F) := fun a b h => by
-  have := congrArg (fun N : SL(2, F) => (N : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simpa using this
-
 theorem card_sl2UpperSubgroup [Finite F] : Nat.card (sl2UpperSubgroup F) = Nat.card F :=
-  Nat.card_range_of_injective sl2Upper_injective
+  Nat.card_range_of_injective ClassicalGroups.F2Fixed.injective_sl2Upper
 
 variable [CharP F 2]
 
@@ -227,14 +214,14 @@ theorem psl2_aut_eq_one_of_fix {n : ℕ} (hn : 2 ≤ n) {U : Subgroup PSL(2, Gal
     exact hα
   have hcard : Nat.card SL(2, GaloisField 2 n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
     rw [← Nat.card_congr e.toEquiv]
-    exact psl2_even_card hn0
+    exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hn0
   have hodd : Odd ((2 ^ n) ^ 2 - 1) :=
     Nat.Even.sub_odd (Nat.one_le_pow _ _ (by positivity))
       (Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, hn0⟩, two_ne_zero⟩) odd_one
   have hfac : (Nat.card SL(2, GaloisField 2 n)).factorization 2 = n := by
     have hne : (2 ^ n) ^ 2 - 1 ≠ 0 := fun h => by rw [h] at hodd; exact absurd hodd (by decide)
-    rw [hcard, Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    rw [hcard, Nat.factorization_mul (by positivity) hne, add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat]
     simp
   set U' := U.map e.toMonoidHom with hU'def

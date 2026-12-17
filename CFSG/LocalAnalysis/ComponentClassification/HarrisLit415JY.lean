@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415JX
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem isSylowOf_Dstar_bar :
     rw [← isSylowOf_map_subtype_iff, subgroupOf_map_subtype, subgroupOf_map_subtype,
       inf_of_le_left (inf_le_right.trans hKM), inf_of_le_left hKM]
     exact hs.lemma45.isSylowOf_Dstar
-  have h2 := HarrisLit.isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer
+  have h2 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer
     ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X)))) h1
   have h3 : Standing.Setup42.KBar L (w ^ (orderOf w / 2) * t ^ i * z ^ j) =
       layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ⊓
@@ -84,7 +85,7 @@ theorem exists_x :
     have h1 : c ∈ (S ⊓ L) ⊓ centralizer ((S ⊓ L : Subgroup X) : Set X) :=
       mem_inf.mpr ⟨hc', Subgroup.mem_centralizer_iff.mpr fun d hd => (hcc d hd).symm⟩
     rw [hσ.center_D] at h1
-    exact eq_one_or_eq_of_mem_zpowers hσ.z_order h1
+    exact eq_one_or_eq_of_mem_zpowers_two hσ.z_order h1
   have hZ : ∀ c ∈ S ⊓ L, (∀ d ∈ S ⊓ L, c * d = d * c) → c ∈ Ds := by
     intro c hc' hcc
     rcases hzD c hc' hcc with rfl | rfl
@@ -105,7 +106,7 @@ theorem conj_mem_of_normalizer_W₀ [IsSimpleGroup X] (hnab : ∃ a b : X, a * b
   have hσ := hs.setup
   have h45 := hs.lemma45
   obtain ⟨e₁⟩ := hc.equiv₁
-  have hlie := GSThmB.OddQuot.lieModel_of_equiv e₁.symm (hs.lieModel_KBar h412)
+  have hlie := Blueprint.LieModel.of_mulEquiv e₁.symm (hs.lieModel_KBar h412)
   have hQC : centralizer ((layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) :
       Subgroup (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) :
         Set (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) ≤
@@ -120,7 +121,7 @@ theorem conj_mem_of_normalizer_W₀ [IsSimpleGroup X] (hnab : ∃ a b : X, a * b
       rw [hσ.center_D]
       exact mem_zpowers z
     exact ((Subgroup.mem_centralizer_iff.mp (mem_inf.mp hz).2) d (mem_inf.mp hd).1).symm
-  have hxW : x ∈ W := hc.T_le_W (mem_sup_left (mem_sup_right hxD))
+  have hxW : x ∈ W := hc.T_le_W (Subgroup.mem_sup_left (Subgroup.mem_sup_right hxD))
   have hxt : x * t = t * x :=
     mem_centralizer_singleton_iff.mp (hs.sylow.le (mem_inf.mp hxD).1)
   exact L415.conj_mem_of_normalizer_of (hc.isSylowOf_W.le hc.t_mem_W)

@@ -102,7 +102,7 @@ theorem isSylowTwoOf_S_top (h1222 : Stmt12_2_2) {F : Frame126 T L V} (hH : Hyp12
   have hcT := Subgroup.relIndex_mul_card (Tv T v) T
   rw [inf_eq_left.2 (show Tv T v ≤ T from inf_le_left), hT4] at hcT
   have hST : Nat.card ↥S = Nat.card ↥T := by rw [← hcS, ← hcT]
-  have hT := isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow (le_top : T ≤ ⊤)
+  have hT := isSylowTwoOf_of_isSylowTwo hH.hyp.sylow (le_top : T ≤ ⊤)
   refine ⟨le_top, hS2, ?_⟩
   have h1 := (S.subgroupOf ⊤).card_mul_index
   have h2 := (T.subgroupOf ⊤).card_mul_index
@@ -161,7 +161,7 @@ theorem lemma12_6_17_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A
     obtain ⟨y, hy, t, ht, hyt⟩ := hx'
     obtain ⟨j, hj⟩ := hC.sylow.2.1 ⟨t, ht⟩
     have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-    obtain ⟨y', hy', hp⟩ := A4.exists_pow_mul_eq hy (hSK ht) (2 ^ j)
+    obtain ⟨y', hy', hp⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hSK ht) (2 ^ j)
     refine ⟨j, ?_⟩
     rw [← hyt, hp, hj', mul_one]
     exact hy'
@@ -197,14 +197,14 @@ theorem lemma12_6_17_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A
   obtain ⟨h4, e, heK, heR⟩ := hK3 (MulAut ↥U) (autOn X U) (autOn Kv U) (autOn S U)
     (autOn (Tv T v) U) (autOn (S126T2.Lv L v) U) (autOn (Rsec L Kv S v) U)
     (InternalSec.autOn_le_autOn_of_le le_sup_left)
-    (S126T2.autOn_le_normalizer (sup_le Subgroup.le_normalizer hSK)) hKs hlist
-    (QuasithinUnique.Setup.isSylowTwoOf_autOn hSX hXU) (S126T2.autOn_sup_eq hKvU hSU) hO2 hBK
+    (autOn_le_normalizer_82 (sup_le Subgroup.le_normalizer hSK)) hKs hlist
+    (AutOn.isSylowTwoOf_autOn hSX hXU) (S127.Mod.autOn_sup hKvU hSU) hO2 hBK
     (InternalSec.autOn_le_autOn_of_le hC.tv_le)
     (by rw [hidx]; exact hTvS4.trans (le_of_eq (S126T2.relIndex_Tv h1222 F hH hv hβ)))
-    (S126T2.autOn_le_normalizer (S126T2.Tv_le_normalizer_Lv hH v))
+    (autOn_le_normalizer_82 (S126T2.Tv_le_normalizer_Lv hH v))
     (S126T2.autOn_perfect hLvU (perfectCore_perfect _)) hBiso
-    (S126T2.autOn_ne_bot hRU' hRU) (S126T2.autOn_le_centralizerSection hD2 hC)
-    (S126T2.autOn_le_normalizer hTvN) (S126T2.inf_normalizer_le' h1222 hD2 hD7 hC hN)
+    (autOn_ne_bot_of_not_le_centralizer hRU' hRU) (S126T2.autOn_le_centralizerSection hD2 hC)
+    (autOn_le_normalizer_82 hTvN) (S126T2.inf_normalizer_le' h1222 hD2 hD7 hC hN)
   have hS := S126T2.isSylowTwoOf_S_top h1222 hH hv hβ hC.tv_le hC.sylow.2.1 (hidx ▸ h4)
   obtain ⟨w, hw, hwK⟩ := hM1 G T L V F v Kv S hC e heK heR
   have hZ := S126T2.ne_bot_of_moved h1222 hC hw hwK

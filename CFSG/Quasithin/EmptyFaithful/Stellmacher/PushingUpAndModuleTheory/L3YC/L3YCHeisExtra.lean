@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCHeisMat
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -86,15 +87,15 @@ theorem heis_top (T : Subgroup Heis) (hax : ∀ j, axg j ∈ T) (hby : ∀ i, by
     · simp
     · simp only [Heis.mul_w, Heis.mul_x, dotProduct_zero, add_zero, zero_add]
       rw [show h.x ⬝ᵥ h.y + (h.w + h.x ⬝ᵥ h.y) = h.w + (h.x ⬝ᵥ h.y + h.x ⬝ᵥ h.y) by ring,
-        Heis.zmod2_add_self, add_zero]
+        zmod2_add_self, add_zero]
   rw [this]
   exact T.mul_mem (T.mul_mem (hAx _) (hBy _)) (hC _)
 
 theorem cwg_eq : cwg = (byg 0 * axg 0)⁻¹ * (axg 0 * byg 0) := by
   ext i
-  · simp [cwg, byg, axg, Heis.zmod2_add_self]
-  · simp [cwg, byg, axg, Heis.zmod2_add_self]
-  · simp [cwg, byg, axg, Heis.zmod2_add_self]
+  · simp [cwg, byg, axg, zmod2_add_self]
+  · simp [cwg, byg, axg, zmod2_add_self]
+  · simp [cwg, byg, axg, zmod2_add_self]
 
 theorem transvection_row (j : Fin 3) (hne : (0 : Fin 5) ≠ ⟨j.val + 1, by omega⟩) :
     SpecialLinearGroup.transvection hne (1 : ZMod 2) = heisHom (axg j) := by

@@ -56,7 +56,7 @@ theorem genFitting_eq_of_layer (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulA
     · refine sSup_le fun K hK => ?_
       rw [hlayer K hK]
       exact le_sup_left
-  · refine sup_le ?_ (centerOf_le_genFitting G)
+  · refine sup_le ?_ (C124.centerOf_le_genFitting' G)
     unfold quasithinGenFitting
     exact le_sup_of_le_right (le_sSup hL)
 

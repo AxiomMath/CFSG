@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartTwo.Sec20.OneTools
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,24 +23,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 namespace Res6
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H₁ H₂ : Subgroup G} {g : G}
-    (h₁ : g ∈ Subgroup.normalizer (H₁ : Set G)) (h₂ : g ∈ Subgroup.normalizer (H₂ : Set G)) :
-    g ∈ Subgroup.normalizer ((H₁ ⊔ H₂ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h₁ h₂ ⊢
-  rw [Subgroup.map_sup, h₁, h₂]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_inSubgroup_pPrimeCore (p : ℕ) (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (inSubgroup (CFSG.pPrimeCore p) H : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
-
-omit [Finite G] in
-theorem le_normalizer_inSubgroup_pPrimeCore (p : ℕ) (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (inSubgroup (CFSG.pPrimeCore p) H : Set G) :=
-  Subgroup.le_normalizer.trans (normalizer_le_normalizer_inSubgroup_pPrimeCore p H)
 
 omit [Finite G] in
 theorem inSubgroup_pPrimeCore_le (p : ℕ) (H : Subgroup G) :
@@ -65,35 +49,12 @@ theorem le_inSubgroup_pPrimeCore {p : ℕ} {D H : Subgroup G} (hDH : D ≤ H)
   rw [inSubgroup, ← Subgroup.map_subgroupOf_eq_of_le hDH]
   exact Subgroup.map_mono hle
 
-theorem coprime_card_of_isPGroup {p q : ℕ} [hp : Fact p.Prime] (hq : q.Prime) (hpq : p ≠ q)
-    {D : Subgroup G} (hD : IsPGroup p D) : Nat.Coprime q (Nat.card D) := by
-  obtain ⟨k, hk⟩ := hD.exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_right _ ((Nat.coprime_primes hq hp.out).mpr (Ne.symm hpq))
-
 omit [Finite G] in
 theorem normalClosureIn_mono {H H' : Subgroup G} (h : H ≤ H') (c : G) :
     normalClosureIn H c ≤ normalClosureIn H' c := by
   rw [normalClosureIn, Subgroup.closure_le]
   rintro _ ⟨m, hm, rfl⟩
   exact Subgroup.subset_closure ⟨m, h hm, rfl⟩
-
-omit [Finite G] in
-theorem normalClosureIn_le_self {H : Subgroup G} {c : G} (hc : c ∈ H) : normalClosureIn H c ≤ H :=
-  normalClosureIn_le hc
-
-omit [Finite G] in
-theorem not_mem_of_isPGroup_two {D : Subgroup G} (hD : IsPGroup 2 D) {c : G}
-    (hc : orderOf c = 3) : c ∉ D := by
-  intro hcD
-  obtain ⟨k, hk⟩ := hD ⟨c, hcD⟩
-  have h1 : orderOf c ∣ 2 ^ k := by
-    rw [← Subgroup.orderOf_mk c hcD]
-    exact orderOf_dvd_of_pow_eq_one hk
-  rw [hc] at h1
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h1)
-  omega
 
 theorem le_normalClosureIn_self {K : Subgroup G} (hperf : Group.IsPerfect K)
     (hsimple : IsSimpleGroup (K ⧸ CFSG.pCore 2 K)) {c : G} (hcK : c ∈ K) (hc : orderOf c = 3) :
@@ -206,7 +167,7 @@ theorem yTwenty_le_normalClosureIn_self (hset : Setting204 G A M L N c T i j P)
   have hcY : c ∈ Y := self_mem_normalClosureIn X c
   have hc3 : IsPGroup 3 (Subgroup.zpowers c) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc, pow_one])
-  obtain ⟨Q, hQ, hcQ⟩ := Sec20.exists_isSylowOf_le hc3 (Subgroup.zpowers_le.mpr hcY)
+  obtain ⟨Q, hQ, hcQ⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hc3 (Subgroup.zpowers_le.mpr hcY)
   show Subgroup.closure {x | ∃ m ∈ X, x = m * c * m⁻¹} ≤ normalClosureIn Y c
   rw [Subgroup.closure_le]
   rintro _ ⟨x, hx, rfl⟩
@@ -216,10 +177,10 @@ theorem yTwenty_le_normalClosureIn_self (hset : Setting204 G A M L N c T i j P)
   have hZxY : (Subgroup.zpowers c).map (MulAut.conj x).toMonoidHom ≤ Y := by
     rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
     exact hcxY
-  obtain ⟨Q', hQ', hZQ'⟩ := Sec20.exists_isSylowOf_le hZx hZxY
-  obtain ⟨y, hyY, rfl⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hQ hQ'
+  obtain ⟨Q', hQ', hZQ'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hZx hZxY
+  obtain ⟨y, hyY, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hQ hQ'
   have hle : (Subgroup.zpowers c).map (MulAut.conj (y⁻¹ * x)).toMonoidHom ≤ Q := by
-    rw [← Res5.map_conj_map_conj]
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
     intro z hz
     obtain ⟨w, hw, rfl⟩ := hz
     obtain ⟨q, hq, hqw⟩ := hZQ' hw
@@ -274,7 +235,7 @@ theorem pCoreOf_ne_bot_of_le_normalizer {M K : Subgroup G} (hchar : CFSG.Assembl
   have hOM : O ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
   have hD : K ⊓ O ≤ CFSG.Open.pCoreOf 2 K :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun k hk => Sec20.mem_normalizer_inf_of_mem (Subgroup.le_normalizer hk) (hMO (hKM hk)))
+      (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk) (hMO (hKM hk)))
       (hO2.to_le inf_le_right)
   rw [hbot] at hD
   have hKC : K ≤ M ⊓ Subgroup.centralizer (O : Set G) := by

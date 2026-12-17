@@ -6,6 +6,11 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512E
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526LN
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -26,7 +31,7 @@ theorem exists_conj_eq_of_le_normalizer {T : Subgroup X} (hX : GNSetting X T)
   have hT'N : T.map (MulAut.conj m⁻¹).toMonoidHom ≤ N := by
     rintro _ ⟨t, ht, rfl⟩
     show toStar T ((MulAut.conj m⁻¹).toMonoidHom t) ∈ normalizer (Ls : Set (X ⧸ gnC T))
-    refine mem_normalizer_of_map_conj_eq_s15 ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     have hel : toStar T ((MulAut.conj m⁻¹).toMonoidHom t) =
         (toStar T m)⁻¹ * toStar T t * toStar T m := by
       simp
@@ -35,15 +40,15 @@ theorem exists_conj_eq_of_le_normalizer {T : Subgroup X} (hX : GNSetting X T)
         = ((Ls.map (MulAut.conj (toStar T m)).toMonoidHom).map
             (MulAut.conj (toStar T t)).toMonoidHom).map
             (MulAut.conj (toStar T m)⁻¹).toMonoidHom := by
-          rw [ystar_normal_aux1, ystar_normal_aux1]
+          rw [UniquenessCase.UC22.uc22p22d_map_conj_map_conj, UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
       _ = (Ls.map (MulAut.conj (toStar T m)).toMonoidHom).map
             (MulAut.conj (toStar T m)⁻¹).toMonoidHom := by rw [hT t ht]
-      _ = Ls := by rw [ystar_normal_aux1, inv_mul_cancel, ystar_normal_aux2]
+      _ = Ls := by rw [UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one]
   have hSyl : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤ := CFSG.ABGLocalTools.isSylowOf_iff.2 hX.sylow
   obtain ⟨n, hnN, hn⟩ := normalizer_inf_le_of_sylow_aux2
     ((ystar_normal_aux7 hSyl m⁻¹).of_le hT'N le_top) (hSyl.of_le hTN le_top)
-  rw [ystar_normal_aux1] at hn
-  have hy : n * m⁻¹ ∈ normalizer (T : Set X) := mem_normalizer_of_map_conj_eq_s15 hn.symm
+  rw [UniquenessCase.UC22.uc22p22d_map_conj_map_conj] at hn
+  have hy : n * m⁻¹ ∈ normalizer (T : Set X) := mem_normalizer_of_map_conj_eq' hn.symm
   have hx : m * n⁻¹ ∈ normalizer (T : Set X) := by
     simpa [mul_inv_rev] using Subgroup.inv_mem _ hy
   have hnLs : toStar T n ∈ normalizer (Ls : Set (X ⧸ gnC T)) := hnN
@@ -51,9 +56,9 @@ theorem exists_conj_eq_of_le_normalizer {T : Subgroup X} (hX : GNSetting X T)
   calc Ls.map (MulAut.conj (toStar T (m * n⁻¹))).toMonoidHom
       = (Ls.map (MulAut.conj (toStar T n)⁻¹).toMonoidHom).map
           (MulAut.conj (toStar T m)).toMonoidHom := by
-        rw [ystar_normal_aux1, map_mul, map_inv]
+        rw [UniquenessCase.UC22.uc22p22d_map_conj_map_conj, map_mul, map_inv]
     _ = Ls.map (MulAut.conj (toStar T m)).toMonoidHom := by
-        rw [ystar_normal_aux3 (Subgroup.inv_mem _ hnLs)]
+        rw [map_eq_of_mem_normalizer (Subgroup.inv_mem _ hnLs)]
 
 theorem ystar_normal_of_others {T T₁ T₂ : Subgroup X} (hX : GNSetting X T)
     (hg : IsGNPair T T₁ T₂) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
@@ -108,7 +113,7 @@ theorem ystar_normal_of_others {T T₁ T₂ : Subgroup X} (hX : GNSetting X T)
         have h3 := CFSG.SectionRank.pRank_mono (p := q) hq.one_lt
           (Subgroup.centralizer_le_normalizer (T₁ : Set X))
         omega
-      · have h2 := ystar_normal_aux6 (gnYComponent_conj_of_mem_aux2
+      · have h2 := ystar_normal_aux6 (lms_map_normalizer
           (IsGNPair.le_normalizer₂ hg ht)) hq hq2 hL' hc htne hZ' hd'
         omega
   have hmem : (MulAut.conj (toStar T m)) n ∈ Ls.map (MulAut.conj (toStar T m)).toMonoidHom :=

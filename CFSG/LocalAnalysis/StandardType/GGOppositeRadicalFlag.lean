@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwoSignalizerRadical
 public import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.GroupTheory.PGroup.LtInfNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -14,9 +16,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 variable {H : Type*} [Group H] (ρ : H →* Module.End K V)
-
-theorem rep_apply_rep_inv (g : H) (v : V) : ρ g (ρ g⁻¹ v) = v := by
-  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem rep_inv_apply_rep (g : H) (v : V) : ρ g⁻¹ (ρ g v) = v := by
   rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
@@ -101,7 +100,7 @@ theorem eq_flagKernel_of_pCoreOf [Finite H] [Finite V] (p : ℕ) [Fact p.Prime] 
   have hRN : pCoreOf p (flagStab ρ (fixFlag ρ Q)) ⊓ Subgroup.normalizer (Q : Set H) ≤ Q := by
     refine le_trans ?_ hQ.le
     refine le_pCoreOf_of_le_normalizer p inf_le_right (fun g hg => ?_) (hRp.to_le inf_le_left)
-    exact GGTwoSig.mem_normalizer_inf_normalizer (le_normalizer_pCoreOf p _ (hNP hg)) hg
+    exact mem_normalizer_inf_normalizer (le_normalizer_pCoreOf p _ (hNP hg)) hg
   have hQeq : Q = pCoreOf p (flagStab ρ (fixFlag ρ Q)) :=
     hQR.eq_or_lt.resolve_right fun hlt =>
       (CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup hRp hlt).not_ge hRN

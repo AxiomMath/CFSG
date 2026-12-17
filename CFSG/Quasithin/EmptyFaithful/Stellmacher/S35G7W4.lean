@@ -27,7 +27,7 @@ include hS in
 theorem Wl_eq_sup {l₀ : Geo H M} (hβ : vtype β = false) (hl₀ : l₀ ∈ nbrs β) :
     ∃ δ δ' : Geo H M, δ ∈ nbrs l₀ ∧ δ' ∈ nbrs l₀ ∧ δ ≠ β ∧ δ' ≠ β ∧
       Wl l₀ = Vn β ⊔ Vn δ ⊔ Vn δ' := by
-  have hlt : vtype l₀ = true := Std.vtype_nbr_S5 hβ hl₀
+  have hlt : vtype l₀ = true := S34.cii_vtype_true hβ hl₀
   have hβl : β ∈ nbrs l₀ := Std.mem_nbrs_symm.mp hl₀
   obtain ⟨δ, -, hδ, -, hδβ, -, -⟩ := Std.exists_two_others hS hlt hβl
   obtain ⟨δ'', hδ'', h1, h2, hall⟩ := Std.nbrs_S3_third hS hlt hβl hδ hδβ.symm

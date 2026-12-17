@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.S10.FiveSuccessorActor
 import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 import CFSG.RankThree.PartOne.K156.Full
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,15 +71,15 @@ theorem exists_five_successor_at (hS : SchreierFor InCatalog) {G : Type} [Group 
       (fun h => hcrit.R_ne_bot (le_bot_iff.mp (h ▸ hRP)))
       (EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) hPmem'.2.1 hnotKL
   have hordc : orderOf c = 5 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcA hc1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcA hc1
   have hordE : orderOf e = 5 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp heA he1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp heA he1
   have hAC : A ≤ Subgroup.centralizer ({e} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hAe.is_comm.comm ⟨a, ha⟩ ⟨e, heA⟩))
   have hJC : K ⊔ A ≤ Subgroup.centralizer ({e} : Set G) := sup_le hKC hAC
   have hCprop : Subgroup.centralizer ({e} : Set G) ≠ ⊤ :=
-    EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab he1
+    HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab he1
   refine ⟨K, {
     critical := hcrit
     maximal := hmax
@@ -136,15 +137,15 @@ theorem successor_mem_zeroStar (hS : SchreierFor InCatalog) {G : Type} [Group G]
     rw [h] at this
     exact this (Subgroup.one_mem _)
   have hordb : orderOf b = 5 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hbA hb1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hbA hb1
   have hordE : orderOf e = 5 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp heA he1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp heA he1
   have hzp : Subgroup.zpowers b = Subgroup.zpowers e :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hbe)
       (by rw [Nat.card_zpowers, Nat.card_zpowers, hordb, hordE])
   have hcent : Subgroup.centralizer ({b} : Set G) = Subgroup.centralizer ({e} : Set G) := by
-    rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers b,
-      SteinbergBY.centralizer_singleton_eq_centralizer_zpowers e, hzp]
+    rw [centralizer_singleton_eq_centralizer_zpowers b,
+      centralizer_singleton_eq_centralizer_zpowers e, hzp]
   have hK'e : K' ∈ thetaComponentsAt 5 e := by
     have h : thetaComponentsAt 5 b = thetaComponentsAt 5 e := by
       unfold thetaComponentsAt

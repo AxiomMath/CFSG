@@ -196,7 +196,7 @@ theorem leaf514Fam_l3sq : Leaf514Fam (fun X _ => B2.PuL3sq X) := by
   intro N _ _ H L v w _ hP _ hvw hne hsv hsw hsvw
   obtain ⟨p, f, hp, hp2, hf, hLie⟩ := hP
   have hnorm : H.Normal := hsv.normal
-  have hst := B2.PumpupTableBasic.stated_of_lieModel (Or.inl rfl) hLie
+  have hst := HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inl rfl) hLie
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv hst
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hFodd : Odd (Nat.card F) := by rw [hF]; exact hpodd.pow

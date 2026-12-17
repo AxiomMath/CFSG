@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7C2h
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Words
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -63,11 +64,11 @@ theorem W_not_mem_tz (yi : X) (a c : Fin 2) :
     have hc : Commute S.t S.z := (S.z_comm_of_mem_T S.data.t_mem_T).symm
     exact (hc.pow_pow _ _).eq
   obtain ⟨c', rfl⟩ : ∃ c' : Fin 2, g = S.t ^ (c' : ℕ) := by
-    rcases eq_one_or_eq_of_mem_zpowers S.t_sq hg with rfl | rfl
+    rcases mem_zpowers_of_sq S.t_sq hg with rfl | rfl
     · exact ⟨0, by simp⟩
     · exact ⟨1, by simp⟩
   obtain ⟨a', rfl⟩ : ∃ a' : Fin 2, g' = S.z ^ (a' : ℕ) := by
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hg' with rfl | rfl
+    rcases mem_zpowers_of_sq hz2 hg' with rfl | rfl
     · exact ⟨0, by simp⟩
     · exact ⟨1, by simp⟩
   simp only at hgg

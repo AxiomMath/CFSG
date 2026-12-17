@@ -5,9 +5,10 @@ public import CFSG.RankThree.PartOne.S11c.J4LocalRank
 public import CFSG.Sporadic.Schreier.J4SOuter
 public import CFSG.Sporadic.Schreier.J4SCheck
 public import CFSG.RankThree.PartOne.S11c.J4RankInputs
-public import Certificates.Certificate10058
 public meta import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Sporadic.Schreier.J4SInvolutionBase1
+import Certificates.Kernel.J4F2.Minor
 
 public section
 
@@ -21,11 +22,11 @@ attribute [local instance high] cleanAddCommGroupFin
 
 theorem minor_check_eta_one :
     MinorCheck (etaP 1).1 minorQ1 minorB1 :=
-  Certificates.certificate10058.1
+  CertificateChecks.KernelJ4F2.c10058.1
 
 theorem minor_check_eta_fourteen :
     MinorCheck (etaP 14).1 minorQ14 minorB14 :=
-  Certificates.certificate10058.2
+  CertificateChecks.KernelJ4F2.c10058.2
 
 theorem finrank_centralFixed_le_of_minorCheck (g : CFSG.Sporadic.J4.J) (hg : g⁻¹ = g)
     (X : Array ℕ)
@@ -47,17 +48,14 @@ theorem finrank_centralFixed_le_of_minorCheck (g : CFSG.Sporadic.J4.J) (hg : g�
   rw [hker]
   omega
 
-theorem eta_inv (i : ℕ) : (η i)⁻¹ = η i :=
-  inv_eq_of_mul_eq_one_right (by rw [← η_xor, Nat.xor_self, η_zero])
-
 theorem finrank_centralFixed_eta_one :
     finrank (ZMod 2) (centralFixed rowRep (η 1)) ≤ 86 :=
-  finrank_centralFixed_le_of_minorCheck (η 1) (eta_inv 1) (etaP 1).1
+  finrank_centralFixed_le_of_minorCheck (η 1) (KC.J4FixC.η_inv_self 1) (etaP 1).1
     (rep_etaP CFSG.Sporadic.J4.j4Facts.mat 1).2.2.1 minorQ1 minorB1 minor_check_eta_one
 
 theorem finrank_centralFixed_eta_fourteen :
     finrank (ZMod 2) (centralFixed rowRep (η 14)) ≤ 86 :=
-  finrank_centralFixed_le_of_minorCheck (η 14) (eta_inv 14) (etaP 14).1
+  finrank_centralFixed_le_of_minorCheck (η 14) (KC.J4FixC.η_inv_self 14) (etaP 14).1
     (rep_etaP CFSG.Sporadic.J4.j4Facts.mat 14).2.2.1 minorQ14 minorB14 minor_check_eta_fourteen
 
 end CFSG.RankThree.PartOne

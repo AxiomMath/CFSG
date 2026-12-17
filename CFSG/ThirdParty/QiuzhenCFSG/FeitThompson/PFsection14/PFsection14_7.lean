@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_6
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_2_Field
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Data.Nat.Init
 
 namespace CFSG
 end CFSG
@@ -54,54 +56,6 @@ public theorem section14_theorem_14_7_conj_normalizes_U
   exact ⟨y, hyQ,
     le_sup_right.trans
       (section14_semidirect_right_le_normalizer_of_characteristic hsemi hchar)⟩
-
-public theorem section14_theorem_14_7_actor_dvd_group_card_sub_one
-    {A E : Type*} [Group A] [Finite A] [Group E] [Finite E]
-    [MulDistribMulAction A E]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ e : E, a • e = e → e = 1) :
-    Nat.card A ∣ Nat.card E - 1 := by
-  classical
-  let α := {e : E // e ≠ 1}
-  let : MulAction A α :=
-    { smul := fun a e => ⟨a • (e : E), by
-        intro h
-        apply e.2
-        have h' := congrArg (fun x : E => a⁻¹ • x) h
-        simpa using h'⟩
-      one_smul := by
-        intro e
-        apply Subtype.ext
-        change (1 : A) • (e : E) = (e : E)
-        simp
-      mul_smul := by
-        intro a b e
-        apply Subtype.ext
-        change (a * b) • (e : E) = a • (b • (e : E))
-        rw [mul_smul] }
-  have hstab : ∀ e : α, MulAction.stabilizer A e = ⊥ := by
-    intro e
-    rw [eq_bot_iff]
-    intro a ha
-    have hae : a • e = e := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha_not_bot
-    have ha_ne : a ≠ 1 := by
-      intro ha1
-      apply ha_not_bot
-      simp [ha1]
-    have hfix : a • (e : E) = (e : E) := congrArg Subtype.val hae
-    exact e.2 (hfree a ha_ne (e : E) hfix)
-  have hcard_equiv := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  have hcardα : Nat.card α = Nat.card E - 1 := by
-    let : Fintype E := Fintype.ofFinite E
-    let : Fintype α := Fintype.ofFinite α
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    change Fintype.card {e : E // e ≠ 1} = Fintype.card E - 1
-    simp
-  rw [hcardα, Nat.card_prod] at hcard_equiv
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A α)), by
-    rw [mul_comm]
-    exact hcard_equiv⟩
 
 public theorem section14_theorem_14_7_fixedPointFree_u_divisibility_source_bridge
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
@@ -158,7 +112,7 @@ public theorem section14_theorem_14_7_fixedPointFree_u_divisibility_source_bridg
     ⟨hUAction, hUfree⟩
   let : MulDistribMulAction (W2.conjBy y) U := hUAction
   have hdivCard : Nat.card (W2.conjBy y) ∣ Nat.card U - 1 :=
-    section14_theorem_14_7_actor_dvd_group_card_sub_one hUfree
+    Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hUfree
   have hc_one : c = 1 :=
     Section13.theorem_13_12 Smax Tmax W W1 W2 P Q U V C D
       Sfam Tfam τS τT p q u v c d hctx.1
@@ -191,18 +145,6 @@ public theorem section14_theorem_14_7_geom_quotient_mod_p_eq_one
             exact dvd_pow_self p (by omega : n + 1 ≠ 0)
           rw [Nat.add_mod, hprev, hpowmod]
           exact Nat.mod_eq_of_lt hp.one_lt
-
-public theorem section14_theorem_14_7_mod_eq_one_of_dvd_sub_one
-    {p n : ℕ}
-    (hp : 1 < p)
-    (hn : 0 < n)
-    (hdiv : p ∣ n - 1) :
-    n % p = 1 := by
-  have h1n : 1 ≡ n [MOD p] :=
-    (Nat.modEq_iff_dvd' (by omega : 1 ≤ n)).mpr hdiv
-  have hn1 : n ≡ 1 [MOD p] := h1n.symm
-  rw [Nat.ModEq] at hn1
-  simpa [Nat.mod_eq_of_lt hp] using hn1
 
 public theorem section14_theorem_14_7_mod_eq_one_branch_contradiction
     {p q u : ℕ}

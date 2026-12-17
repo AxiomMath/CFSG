@@ -34,7 +34,7 @@ theorem Z_le_centerOf_U (cx : Ctx15350 T Mc M V₁ V₂ t) :
 omit [Finite G] in
 theorem Mc_le_normalizer_centerOf_U :
     Mc ≤ Subgroup.normalizer ((centerOf (UH153 T M V₁ Mc) : Subgroup G) : Set G) :=
-  (le_normalizer_conjClosure _ _).trans (normalizer_le_normalizer_centerOf _)
+  (le_normalizer_conjClosure _ _).trans (A4.normalizer_le_normalizer_centerOf _)
 
 theorem ZS_not_le_centerOf (cx : Ctx15350 T Mc M V₁ V₂ t) (h52 : Concl15352 cx) :
     ¬ ZS153 T M V₁ ≤ centerOf (UH153 T M V₁ Mc) := by
@@ -94,7 +94,7 @@ theorem centralizer_U_le_Z (cx : Ctx15350 T Mc M V₁ V₂ t) (h1 : ¬ VZ T M �
     fixV_anti (Subgroup.zpowers_le.mpr hr) hwU
   rw [hfix, ← hSg] at hwr
   have hvS : v ∈ Subgroup.centralizer (Sgp153 T V₁ : Set G) := (mem_fixV_autI hV hSN w).1 hwr
-  obtain ⟨u₀, hu₀U, hu₀S⟩ := IsConcreteLE.not_le_iff_exists.mp hUS
+  obtain ⟨u₀, hu₀U, hu₀S⟩ := not_le_iff_exists_mem_notMem.mp hUS
   have hidx := Decomp153.relIndex_nS cx.c.hyp cx.c.decomp
   have hvT : v ∈ Subgroup.centralizer (T : Set G) := by
     refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
@@ -118,7 +118,7 @@ theorem centerOf_U_le_centralizer (cx : Ctx15350 T Mc M V₁ V₂ t) (h52 : Conc
   have hcard16 : Nat.card (IntMod (VZ T M) hV) = 16 := cx.c.hyp.card_VZ
   have hexp' : ∀ w : IntMod (VZ T M) hV, w ^ 2 = 1 := fun w => IntMod.sq_eq_one w
   by_contra hcon
-  obtain ⟨z, hzZ, hzC⟩ := IsConcreteLE.not_le_iff_exists.mp hcon
+  obtain ⟨z, hzZ, hzC⟩ := not_le_iff_exists_mem_notMem.mp hcon
   have hzN : z ∈ Subgroup.normalizer (VZ T M : Set G) := U_le_N cx hzZ.1
   let Zb : Subgroup (MulAut (IntMod (VZ T M) hV)) := autI hV (centerOf (UH153 T M V₁ Mc))
   have hZbT : Zb ≤ autI hV T := autI_mono hV (inf_le_left.trans (U_le_T cx))

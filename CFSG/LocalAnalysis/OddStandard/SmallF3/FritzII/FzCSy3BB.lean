@@ -26,7 +26,7 @@ theorem fzc_sy3_ac_sq (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x�
   have hqd : q * d = d * q := fzc_sy3_q_comm_W h hK d hdW
   have hlam_a : lam * a * lam⁻¹ = d * a := by rw [hd]; group
   have hlam_q : lam * q * lam = q := by
-    rw [← fzc_sy3_q_lam h hK, mul_assoc, fzc_sy3_lam_sq h, mul_one]
+    rw [← fzc_sy3_q_lam h hK, mul_assoc, S4A.n4_lam_sq h, mul_one]
   have hqa : q * a * q⁻¹ = k * a := by rw [hk]; group
   have hident : (a * (q * lam)) ^ 2 * t = a * (d * k) * a := by
     calc (a * (q * lam)) ^ 2 * t
@@ -259,7 +259,7 @@ theorem fzc_sy3_U_cos (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x�
       calc (q * lam) * (q * lam) = q * (lam * q) * lam := by group
         _ = q * (q * lam) * lam := by rw [← fzc_sy3_q_lam h hK]
         _ = q ^ 2 * lam ^ 2 := by rw [pow_two, pow_two]; group
-    rw [h1, hqt, show lam ^ 2 = 1 by rw [pow_two]; exact fzc_sy3_lam_sq h, mul_one]
+    rw [h1, hqt, show lam ^ 2 = 1 by rw [pow_two]; exact S4A.n4_lam_sq h, mul_one]
     exact ht
   have hN : ∀ p ∈ fzP t x₁ x₂ rho, (q * lam) * p * (q * lam)⁻¹ ∈ fzP t x₁ x₂ rho := by
     intro p hp

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_section_of_exponent_coprime (hψ : Function.Surjective ψ)
       simp only [map_mul, map_inv, hsψ]
       rw [(hβcomm e e').eq]
       group
-    have h1 := TableBSymp.pow_conj_eq_of_central (hker hck) m
+    have h1 := pow_conj_eq_of_central (hker hck) m
     rw [hsp e, one_mul, inv_one, mul_one] at h1
     have hcp : c ^ m = 1 := by
       have h2 : c ^ m * s e' * (s e')⁻¹ = s e' * (s e')⁻¹ := by rw [← h1]
@@ -98,7 +99,7 @@ theorem ggTorusLift_of_R (hp : p.Prime) (hZ : Subgroup.center R = ⊥) (hZp : GG
     (hEU : E ≤ Subgroup.normalizer (U : Set R)) (hE : IsElemAbelian p E)
     (hcard : Nat.card E = p ^ r) : GGTorusLift p r R := by
   intro L' _ _ ψ hψ hker hperf
-  have hkc := TableBUR.ker_eq_center_of_surjective hψ hker hZ
+  have hkc := ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ
   have hcop : Nat.Coprime p (Nat.card ψ.ker) := by
     rw [hkc]
     exact (Nat.Prime.coprime_iff_not_dvd hp).mpr (hZp L' ψ hψ hker hperf)

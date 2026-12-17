@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.KC.UnitaryLogCalculus
 public import CFSG.RankThree.PartOne.KC.UnitaryRegularUnipotentCyclic
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,27 +51,6 @@ theorem eq_of_mk_eq_of_pow_eq_one (h : UnitaryFieldData p f K) (hn : 1 ≤ n)
       show c = 1 from Units.ext (eq_one_of_pow_eq_one h hc1), map_one, Units.val_one]
   rw [hg₂', hz1, mul_one]
 
-theorem conj_injective_of_center_eq_bot {T : Type*} [Group T] (hZ : Subgroup.center T = ⊥) :
-    Function.Injective (MulAut.conj : T →* MulAut T) := by
-  intro g g' e
-  have hc : g'⁻¹ * g ∈ Subgroup.center T := Subgroup.mem_center_iff.2 fun x => by
-    have h1 := congrArg (fun α : MulAut T => α x) e
-    simp only [MulAut.conj_apply] at h1
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-      _ = g'⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
-
-theorem center_eq_bot_of_isSimpleGroup_of_isPerfect {T : Type*} [Group T] [IsSimpleGroup T]
-    (hperf : Group.IsPerfect T) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    have hcomm : IsMulCommutative T :=
-      ⟨⟨fun a b => Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a⟩⟩
-    exact Group.IsPerfect.not_isMulCommutative T hcomm
-
 theorem isSimpleGroup_and_isPerfect_primeFormP (h : UnitaryFieldData p f K) {C : GL (Fin n) K}
     (hC : IsPrimeFormGram C) (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2)) :
     IsSimpleGroup (primeFormP h (C : Matrix (Fin n) (Fin n) K)) ∧
@@ -93,13 +76,13 @@ theorem center_primeFormP_eq_bot (h : UnitaryFieldData p f K) {C : GL (Fin n) K}
     (hC : IsPrimeFormGram C) (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2)) :
     Subgroup.center (primeFormP h (C : Matrix (Fin n) (Fin n) K)) = ⊥ := by
   obtain ⟨hs, hp⟩ := isSimpleGroup_and_isPerfect_primeFormP h hC hn hq
-  exact center_eq_bot_of_isSimpleGroup_of_isPerfect hp
+  exact center_eq_bot_of_simple_perfect hp
 
 theorem conj_injective_primeFormP (h : UnitaryFieldData p f K) {C : GL (Fin n) K}
     (hC : IsPrimeFormGram C) (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2)) :
     Function.Injective (MulAut.conj : primeFormP h (C : Matrix (Fin n) (Fin n) K) →*
       MulAut (primeFormP h (C : Matrix (Fin n) (Fin n) K))) :=
-  conj_injective_of_center_eq_bot (center_primeFormP_eq_bot h hC hn hq)
+  conj_injective_of_center_bot (center_primeFormP_eq_bot h hC hn hq)
 
 theorem ringEquiv_eq_one_or_eq_bar (h : UnitaryFieldData p f K) (σ : K ≃+* K)
     (hσ : ∀ c : K, h.bar c = c → σ c = c) : (∀ c, σ c = c) ∨ (∀ c, σ c = h.bar c) := by
@@ -288,11 +271,6 @@ theorem exists_scalar_mul_of_mem_primeFormUnitary (hn : 3 ≤ n)
   · change A = GeneralLinearGroup.scalar (Fin n) z * u₀
     rw [hu₀, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
 
-theorem conj_apply_mulAut {G : Type*} [Group G] (s : MulAut G) (x : G) :
-    MulAut.conj (s x) = s * MulAut.conj x * s⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem eq_bot_of_pointwise_centralizer {T : Type*} [Group T] [Finite T]
     (hinj : Function.Injective (MulAut.conj : T →* MulAut T)) {p : ℕ} (hp : p.Prime) {x : T}
     (hCp : ∀ y ∈ Subgroup.centralizer ({x} : Set T), y ^ p = 1)
@@ -315,7 +293,7 @@ theorem eq_bot_of_pointwise_centralizer {T : Type*} [Group T] [Finite T]
     intro s hs
     apply hinj
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hs).2
-    rw [conj_apply_mulAut, h1, mul_inv_cancel_right]
+    rw [conj_apply_eq, h1, mul_inv_cancel_right]
   have hWL : W ≤ L := by
     rintro _ ⟨y, hy, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hB ⟨y, rfl⟩, ?_⟩
@@ -323,7 +301,7 @@ theorem eq_bot_of_pointwise_centralizer {T : Type*} [Group T] [Finite T]
     exact (Subgroup.mem_centralizer_singleton_iff.1 hy).map (MulAut.conj : T →* MulAut T)
   have hWnorm : ∀ y ∈ L, ∀ w ∈ W, y * w * y⁻¹ ∈ W := by
     rintro y hy _ ⟨z, hz, rfl⟩
-    refine ⟨y z, Subgroup.mem_centralizer_singleton_iff.2 ?_, by rw [conj_apply_mulAut]⟩
+    refine ⟨y z, Subgroup.mem_centralizer_singleton_iff.2 ?_, by rw [conj_apply_eq]⟩
     have hz' : Commute z x := Subgroup.mem_centralizer_singleton_iff.1 hz
     simpa only [Commute, SemiconjBy, hfixu y hy] using hz'.map y
   have hSnorm : ∀ y ∈ L, ∀ s ∈ S, y * s * y⁻¹ ∈ S := by
@@ -350,7 +328,7 @@ theorem eq_bot_of_pointwise_centralizer {T : Type*} [Group T] [Finite T]
     have hpt' : ∀ y ∈ C, s y = y := by
       intro y hy
       apply hinj
-      rw [conj_apply_mulAut, hcomm s hs _ ⟨y, hy, rfl⟩, mul_inv_cancel_right]
+      rw [conj_apply_eq, hcomm s hs _ ⟨y, hy, rfl⟩, mul_inv_cancel_right]
     obtain ⟨y, hy, rfl⟩ := hpt s hpt'
     exact ⟨y, hy, rfl⟩
   exact hdisj.eq_bot_of_le hSW

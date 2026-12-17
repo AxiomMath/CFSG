@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.SzR1MNU
 public import CFSG.Quasithin.Recognition.F112J2Torus
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -54,7 +55,7 @@ theorem mem_centralizer_V_of_comm (hset : R1SettingLegacyBare K1 L2 S Zs) {v : G
         (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZV).toEquiv).trans hset.card_Z
       rw [h5, hset.V_card] at h4
       omega
-    have hc : v⁻¹ * x ∈ Zs := F112J2.inv_mul_mem_of_not_mem hidx hv hx hvZ hxZ
+    have hc : v⁻¹ * x ∈ Zs := inv_mul_mem_of_index_two hidx hv hx hvZ hxZ
     obtain ⟨c, hcZ, rfl⟩ : ∃ c ∈ Zs, x = v * c := ⟨v⁻¹ * x, hc, by group⟩
     calc v * c * y = v * (c * y) := mul_assoc _ _ _
       _ = v * (y * c) := by rw [← hyc c hcZ]
@@ -157,7 +158,7 @@ theorem exists_symm_root_counts (hset : R1SettingLegacyBare K1 L2 S Zs) (hR : Hy
           _ = s * v * s⁻¹ := by group]
       exact h
     have hc : v⁻¹ * (s * v * s⁻¹) ∈ Zs :=
-      F112J2.inv_mul_mem_of_not_mem hidx hvV hsv hvZ hsvZ
+      inv_mul_mem_of_index_two hidx hvV hsv hvZ hsvZ
     rcases mem_Zs_cases hset hz hz1 hc with h | h
     · left
       calc s * v * s⁻¹ = v * (v⁻¹ * (s * v * s⁻¹)) := by group

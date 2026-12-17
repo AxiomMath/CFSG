@@ -66,7 +66,7 @@ theorem D1OneSmallData.oddCore_of_scalar_cz (hβ : KFactBeta) (hSch : KFactCatal
       barM M A := barM_mono hZA
   have hrank : 4 ≤ CFSG.Open.pRank s Sg :=
     stmtOddCoreRankScalarGen hs hs2 hp hs3 Sg (barM M A) (mkM ⟨c, hcM⟩) m lam hm
-      CFSG.pCore_isPGroup (le_top.trans hSgN) (isElemAbelian_map_of_isElemAbelian mkM (A₁ := AM)
+      CFSG.pCore_isPGroup (le_top.trans hSgN) (RankThree.PartTwo.Sec13.F135Last.r3_isElemAbelian_map mkM (A := AM)
         (isElemAbelian_of_map_injOn M.subtype
           (fun a _ h => M.subtype_injective (h.trans (map_one _).symm)) (hAMmap ▸ hAel)))
       (hSgN (Subgroup.mem_top _)) (Subgroup.le_normalizer_map mkM ⟨_, hcAM, rfl⟩) hlam hscal₂

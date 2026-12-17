@@ -15,12 +15,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Assembly.Low
 open CFSG.ClassicalInvolution.Asc77.T3CII (eq_three_of_pow_eq_three ne_two_of_pow_eq_three)
 open scoped MatrixGroups commutatorElement
 
-theorem eq_one_of_sq_eq_one_of_pow_three {K : Type*} [Group K] {x : K} (h2 : x * x = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  calc x = (x * x) * x := by rw [h2, one_mul]
-    _ = x ^ 3 := by rw [pow_succ, pow_two]
-    _ = 1 := h3
-
 
 
 section Fundamental

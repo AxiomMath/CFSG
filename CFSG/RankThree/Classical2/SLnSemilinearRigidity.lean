@@ -4,6 +4,7 @@ public import CFSG.RankThree.Classical.SLnScalarCommutant
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -104,14 +105,6 @@ section Unitary
 
 variable {Ω : Type*} [Field Ω]
 
-theorem exists_ne_and_ne {n : ℕ} (hn : 3 ≤ n) (i j : Fin n) : ∃ h : Fin n, h ≠ i ∧ h ≠ j := by
-  by_cases h0 : (⟨0, by omega⟩ : Fin n) ≠ i ∧ (⟨0, by omega⟩ : Fin n) ≠ j
-  · exact ⟨_, h0⟩
-  by_cases h1 : (⟨1, by omega⟩ : Fin n) ≠ i ∧ (⟨1, by omega⟩ : Fin n) ≠ j
-  · exact ⟨_, h1⟩
-  refine ⟨⟨2, by omega⟩, ?_, ?_⟩ <;> intro h <;>
-    simp only [ne_eq, Fin.ext_iff, not_and_or, not_not] at h0 h1 h <;> omega
-
 @[expose] def unitarySet (q n : ℕ) : Set (GL (Fin n) Ω) :=
   {X | (∀ i j, (X : Matrix (Fin n) (Fin n) Ω) i j ^ q ^ 2 = (X : Matrix (Fin n) (Fin n) Ω) i j) ∧
     (X : Matrix (Fin n) (Fin n) Ω).det = 1 ∧
@@ -181,7 +174,7 @@ theorem centralizer_unitary_eq_range_scalar [Finite k] {q : ℕ} (hq : Nat.card 
     exact Finite.one_lt_card
   have hq0 : (q : Ω) = 0 := by
     rw [← hq, Nat.card_eq_fintype_card, ← map_natCast (algebraMap k Ω),
-      FiniteField.cast_card_eq_zero, map_zero]
+      Nat.cast_card_eq_zero, map_zero]
   have : NeZero ((q + 1 : ℕ) : Ω) := ⟨by rw [Nat.cast_add, hq0, zero_add, Nat.cast_one]; simp⟩
   obtain ⟨a, ha⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot Ω (q + 1)
   have ha1 : a ≠ 1 := ha.ne_one (by omega)
@@ -197,7 +190,7 @@ theorem centralizer_unitary_eq_range_scalar [Finite k] {q : ℕ} (hq : Nat.card 
       congrArg Units.val (Subgroup.mem_centralizer_iff.mp hC X hX)
     have hoff : ∀ i j : Fin n, i ≠ j → (C : Matrix (Fin n) (Fin n) Ω) i j = 0 := by
       intro i j hij
-      obtain ⟨h, hhi, hhj⟩ := exists_ne_and_ne hn i j
+      obtain ⟨h, hhi, hhj⟩ := exists_ne_ne hn i j
       set d : Fin n → Ω := fun x => (if x = i then a else 1) * (if x = h then a⁻¹ else 1)
         with hd
       have hdpow : ∀ x, d x ^ (q + 1) = 1 := by
@@ -226,7 +219,7 @@ theorem centralizer_unitary_eq_range_scalar [Finite k] {q : ℕ} (hq : Nat.card 
       intro i j
       rcases eq_or_ne i j with rfl | hij
       · rfl
-      obtain ⟨h, hhi, hhj⟩ := exists_ne_and_ne hn i j
+      obtain ⟨h, hhi, hhj⟩ := exists_ne_ne hn i j
       set π : Equiv.Perm (Fin n) := Equiv.swap i h * Equiv.swap i j with hπdef
       have hπ : Equiv.Perm.sign π = 1 := by
         rw [hπdef, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hhi.symm,

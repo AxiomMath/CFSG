@@ -82,7 +82,7 @@ theorem KD264F8ClsUni_holds : KD264F8ClsUni := by
     rw [hcenter] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ eSL.injective).1 h1
   obtain ⟨hAab, h3, h4, hm3, hout, hnot⟩ := hA
-  obtain ⟨b, hbA, hbout⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b, hbA, hbout⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hb3 : b ^ 3 = 1 := hAab.2 b hbA
   have hbout' : onCenterQuotient b ∉ innAutDerived
       ((TauCeti.CFSGIndex.lie ⟨.twistedA n q, hd1⟩).Group ⧸ Subgroup.center
@@ -95,7 +95,7 @@ theorem KD264F8ClsUni_holds : KD264F8ClsUni := by
       MulAut (TauCeti.CFSGIndex.lie ⟨.twistedA n q, hd1⟩).Group).range :=
     fun h => hbout (inner_le_innAutDerived _ h)
   have h1 := hout b hbA hbnotinn E hEfix hEab
-  rw [pRank_eq_of_card' Nat.prime_three hEab hEcard] at h1
+  rw [HardMathSupport.Solomon.Coordinator.i224_pRank_eq Nat.prime_three hEab hEcard] at h1
   omega
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie

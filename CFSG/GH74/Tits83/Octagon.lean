@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Tits83.Nu
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -509,7 +511,7 @@ theorem Uprime_ne_bot (hT : T.Normalized) {j : ℤ} (hj : Even j) : T.Uprime j �
 
 theorem exists_Uprime (hT : T.Normalized) {j : ℤ} (hj : Even j) :
     ∃ x ∈ T.Uprime j, x ≠ 1 :=
-  Subgroup.exists_mem_ne_one_of_ne_bot (T.Uprime_ne_bot hT hj)
+  exists_ne_one_of_ne_bot (T.Uprime_ne_bot hT hj)
 
 theorem mu_conj_mem_Uprime {i j : ℤ} {u x : G} (hu : u ∈ T.U i) (hu1 : u ≠ 1)
     (hx : x ∈ T.Uprime j) :

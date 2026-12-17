@@ -51,7 +51,7 @@ theorem exists_primeData (h129 : A129One) (h : A36BHyp X) {q : ℕ} (hq : q.Prim
     simp only [α, MulAut.conjNormal_apply, MonoidHom.one_apply, MulAut.one_apply] at h2
     exact mul_inv_eq_iff_eq_mul.1 h2
   have hker : IsPGroup q (frattiniAction P).ker := by
-    refine isPGroup_of_coprime_eq_one fun a ha => ?_
+    refine HardMathSupport.Solomon.Coordinator.YS08.LieQ.isPGroup_of_forall_coprime fun a ha => ?_
     have ha' : (orderOf (a : MulAut ↥(CFSG.pCore q X))).Coprime q := by
       rwa [← Subgroup.orderOf_coe a] at ha
     exact Subtype.ext (hfaith a ha' ((mem_ker_frattiniAction_iff P a).1 a.2))

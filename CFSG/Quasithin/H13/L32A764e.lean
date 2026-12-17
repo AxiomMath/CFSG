@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A764d
 public import CFSG.Quasithin.H13.L32A770k
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -178,7 +179,7 @@ theorem card_u0_le : Nat.card ↥(u0 T V) ≤ 8 := by
     refine mem_normalizer_of_forall_conj_mem fun e he => ?_
     rw [C.hUc d (C.dS_le_U hs₁ hd) e (C.dS_le_U hs₂ he), mul_inv_cancel_right]
     exact he
-  have h1 := L32NSet14.card_sup_mul_card_inf hN
+  have h1 := TJ1.card_sup_mul_card_inf hN
   rw [heq, C.card_dS hs₁ hs₁Q, C.card_dS hs₂ hs₂Q, C.card_sup_u0] at h1
   have h2 : 2 ≤ Nat.card ↥(dS T V s₁ ⊓ dS T V s₂) := by
     have := Subgroup.card_le_of_le (le_inf (le_sup_right : fsuV1 T V ≤ dS T V s₁)
@@ -196,7 +197,7 @@ theorem conj_dS_eq {s x : G} (hx : x ∈ hz T V) (hs : s ∈ pCoreOf 2 (L₁Of L
     have := C.conj_mem_dS hx hy
     rwa [show x * (x⁻¹ * y * x) * x⁻¹ = y by group] at this
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [C.card_dS hs' hs'Q, card_conjSub, C.card_dS hs hsQ]
+  rw [C.card_dS hs' hs'Q, Loc442Q.card_conjSub_eq, C.card_dS hs hsQ]
 
 theorem exists_fpf : ∃ x ∈ L₁Of L (fsuV1 T V), x ^ 3 = 1 ∧
     (∀ v ∈ V, x * v * x⁻¹ * v⁻¹ ∈ fsuV1 T V → v ∈ fsuV1 T V) ∧

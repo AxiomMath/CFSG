@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GroupTheory.WielandtProductLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -144,7 +148,7 @@ theorem index_subgroupOf_normalizer_dvd :
     have := Subgroup.card_map_dvd ((B ⊓ NA).subgroupOf NA) f
     rwa [hsurj, Subgroup.card_top] at this
   have h2 : Nat.card ((B ⊓ NA).subgroupOf NA) ∣ Nat.card B := by
-    rw [card_subgroupOf_eq]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf]
     exact Subgroup.card_dvd_of_le (inf_le_left.trans inf_le_left)
   rw [Subgroup.index_eq_card]
   exact h1.trans h2
@@ -237,7 +241,7 @@ theorem mem_normalizer_of_mem_inf_conj {x g : G} (hxA : x ∈ A)
           normalizer ((N' : Subgroup _) : Set _) := by
         rw [normalizer_eq_top_iff.mpr hN'n]
         exact mem_top _
-      exact mem_normalizer_map_subtype hxn
+      exact coe_mem_normalizer_map hxn
     have hNb : N ≠ ⊥ := fun hb =>
       hN'b ((map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).mp hb)
     rcases le_or_le_of_isPGroup hrq (isPGroup_sylowOf.to_le inf_le_left)
@@ -249,7 +253,7 @@ theorem mem_normalizer_of_mem_inf_conj {x g : G} (hxA : x ∈ A)
         (mem_centralizer_singleton_iff.mp (le_centralizer_of_mem_sylowOf hnP hnc hy)).symm⟩
       intro y hy
       have hyN : y * n * y⁻¹ ∈ N :=
-        (mem_normalizer_iff.mp (hXN (mem_sup_right hy)) n).mp hnN
+        (mem_normalizer_iff.mp (hXN (Subgroup.mem_sup_right hy)) n).mp hnN
       have hyA : y * n * y⁻¹ ∈ A := sylowOf_le (hNP hyN).1
       have := h.mem_normalizer_of_mem_zOf_conj (g := y⁻¹) hnZ hn1 (by simpa using hyA)
       simpa using inv_mem this
@@ -293,7 +297,7 @@ theorem mem_normalizer_of_mem_inf_conj {x g : G} (hxA : x ∈ A)
   have hcop : Nat.Coprime (Nat.card (W.subgroupOf (normalizer (A : Set G))))
       (A.subgroupOf (normalizer (A : Set G))).index := by
     have h1 : Nat.card (W.subgroupOf (normalizer (A : Set G))) ∣ Nat.card A := by
-      rw [card_subgroupOf_eq, inf_eq_left.mpr hWNA, hWdef,
+      rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hWNA, hWdef,
         Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact Subgroup.card_dvd_of_le inf_le_left
     exact Nat.Coprime.of_dvd h1 h.index_subgroupOf_normalizer_dvd h.cop
@@ -365,7 +369,7 @@ theorem exists_mem_conj {K : Subgroup G} (hZK : zOf A ≤ K) (hKA : ¬ K ≤ A) 
   obtain ⟨x', hx'⟩ := MulAction.exists_smul_eq G (h.symm.sylow hqB) S''
   obtain ⟨a, ha, b, hb, rfl⟩ := h.mul x'
   have h1 := hS'' (mem_zpowers (y : G))
-  rw [← hx', Sylow.coe_subgroup_smul, mem_conj_smul_iff, h.symm.coe_sylow] at h1
+  rw [← hx', Sylow.coe_subgroup_smul, FeitThompson.mem_conj_smul_iff, h.symm.coe_sylow] at h1
   have h2 := (mem_normalizer_iff.mp (le_normalizer_sylowOf (A := B) (p := q) hb) _).mp h1
   have e : b * ((a * b)⁻¹ * y * (a * b)) * b⁻¹ = a⁻¹ * y * a := by group
   rw [e] at h2
@@ -391,7 +395,7 @@ theorem eq_one_of_mem_inf_conj {g : G} (hg : g ∉ normalizer (A : Set G)) {x : 
     have : Fact p.Prime := ⟨hp⟩
     obtain ⟨z, hzZ, hzo⟩ := h.exists_mem_zOf_orderOf hpA
     have hz1 : z ≠ 1 := fun h1 => hp.one_lt.ne' (by rw [← hzo, h1, orderOf_one])
-    have hgz : g * z * g⁻¹ ∈ A := hle (mem_sup_right ⟨z, hzZ, rfl⟩)
+    have hgz : g * z * g⁻¹ ∈ A := hle (Subgroup.mem_sup_right ⟨z, hzZ, rfl⟩)
     refine hg (h.mem_normalizer_of_conj_mem_zOf hgz ?_ ?_)
     · intro h1
       apply hz1

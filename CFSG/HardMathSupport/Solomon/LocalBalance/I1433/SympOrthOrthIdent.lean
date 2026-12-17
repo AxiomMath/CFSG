@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.SympOrthOrthBlock
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrthInnerExport
 import CFSG.RankThree.PartOne.S11d.LieCentralizerPOmega
+import CFSG.FeitThompson.OddOrder.LocalTypesConjugationInvariant
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -41,7 +43,7 @@ theorem toMatGL_scalar {E U : Type*} [Field E] [AddCommGroup U] [Module E U] {m 
   rw [h1]
   ext i j
   simp [LinearMap.toMatrix_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.diagonal_apply,
-    Finsupp.single_apply, eq_comm]
+    Finsupp.single_apply]
 
 section Special
 
@@ -123,21 +125,6 @@ theorem mem_sesqUnitaryGroup_iff_matrix {E U : Type*} [Field E] [AddCommGroup U]
       simp [Matrix.one_apply]
     exact LinearMap.congr_fun₂ hext u w
 
-theorem reciprocalPolynomial_quadratic {K : Type} [Field K] :
-    reciprocalPolynomial (X ^ 2 + X + 1 : K[X]) = X ^ 2 + X + 1 := by
-  have hc : (X ^ 2 + X + 1 : K[X]).coeff 0 = 1 := by simp
-  have hnd : (X ^ 2 + X + 1 : K[X]).natDegree = 2 := by compute_degree!
-  have hrev : (X ^ 2 + X + 1 : K[X]).reverse = X ^ 2 + X + 1 := by
-    ext n
-    rw [coeff_reverse, hnd]
-    rcases n with _ | _ | _ | n
-    · rw [revAt_le (by norm_num)]; simp [coeff_X, coeff_one]
-    · rw [revAt_le (by norm_num)]
-    · rw [revAt_le (by norm_num)]; simp [coeff_X, coeff_one]
-    · rw [revAt_eq_self_of_lt (by omega)]
-  rw [reciprocalPolynomial, hc, hrev]
-  simp
-
 section Paired
 
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
@@ -189,7 +176,7 @@ theorem natDegree_eq_one_of_primary_paired (hx : OddOrderIsometry Q 3 x) {h : K[
   have heq : (X ^ 2 + X + 1 : K[X]) = h :=
     eq_of_monic_of_dvd_of_natDegree_le hmon hmon2 hdvd (by rw [hnd, h2])
   apply hne
-  rw [← heq, reciprocalPolynomial_quadratic]
+  rw [← heq, Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three]
 
 omit [Finite K] in
 theorem two_mul_finrank_le_of_paired (hx : OddOrderIsometry Q 3 x) {h : K[X]}
@@ -565,7 +552,7 @@ theorem orth_blockIdentification_model {K : Type} [Field K] [Finite K] {V : Type
     omega
   have hρy : ρ y = e x := hya
   have hx3' : x ^ 3 = 1 := by rw [← hx3]; exact pow_orderOf_eq_one x
-  have hfix := fixSubgroup_conj_eq_centralizer_so x
+  have hfix := Coordinator.b3Lie_fixSubgroup_conj x
   have hcomp3 : GLAPComponent 3
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x)) J := by
     rw [hfix]; exact hJ
@@ -579,7 +566,7 @@ theorem orth_blockIdentification_model {K : Type} [Field K] [Finite K] {V : Type
       (Subgroup.centralizer ({(QuotientGroup.mk y : ProjOrthDerived Q)} :
         Set (ProjOrthDerived Q))) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJcomp
-    rw [map_centralizer_equiv] at h1
+    rw [inv_map_centralizer] at h1
     have : (QuotientGroup.mk y : ProjOrthDerived Q) = e x := hya
     rw [this]; exact h1
   have hcent' : Subgroup.centralizer ({(QuotientGroup.mk y : ProjOrthDerived Q)} :

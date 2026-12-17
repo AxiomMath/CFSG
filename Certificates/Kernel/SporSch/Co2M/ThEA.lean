@@ -9,6 +9,7 @@ public import CFSG.Certificates.Kernel.SporSch.Co2ThirdE
 public import CFSG.Certificates.Kernel.SporSch.RecordSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Spor.StrongOfSound
+import CFSG.Shared.Certificates.Kernel.SporSch.Co2M.Seeds
 
 public section
 
@@ -59,11 +60,6 @@ theorem te_sRep {j : ℕ} (hj : j < 15) :
     MatRep.Rep 22 co2PackedVecs (unpack 2300 12 (Co2E.S j)) (TGM j) (TGMI j) :=
   rep_unpack (te_bind hj)
 
-theorem te_hpt : ∀ j < 2300, (co2PosTable[co2PackedVecs[j]!]!).toNat = j := by
-  intro j hj
-  unfold co2PosTable
-  exact posTable_get good.nodup good.lt (by rw [V_size]; norm_num) (by rw [V_size]; exact hj)
-
 theorem te_gA_get {j : ℕ} (hj : j < 15) :
     (gArrsOf co2PosTable witRec)[j]! = unpack 2300 12 (Co2E.S j) := by
   have e : (gArrsOf co2PosTable witRec)[j]! = matPerm co2PosTable ((oddMats witRec).getD j []) := by
@@ -72,7 +68,7 @@ theorem te_gA_get {j : ℕ} (hj : j < 15) :
       List.getD_eq_getElem _ _ (by rw [te_facts.1]; omega)]
     simp
   rw [e]
-  exact matPerm_eq te_hpt (te_row hj) (te_sRep hj) (by simp [unpack])
+  exact matPerm_eq KernelCo2Smith.hpt (te_row hj) (te_sRep hj) (by simp [unpack])
 
 theorem te_gRep : RepT 22 co2PackedVecs (gArrsOf co2PosTable witRec) teGT := by
   refine ⟨by rw [te_gA_size, te_gT_len], fun k hk => ?_⟩
@@ -99,7 +95,7 @@ theorem te_gens : allLt 15 (fun i =>
   refine ⟨⟨⟨isInvA_rep hr, ?_⟩, ?_⟩, ?_⟩
   · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro k hk
-    have hg := get_rep hr (i := k) (by rw [V_size]; exact hk)
+    have hg := get_rep hr (i := k) (by rw [CertificateChecks.KernelSpor.Co2Faith.size_ok]; exact hk)
     rw [hg.2, vecMulN_eq_vmul (te_row hi)]
     exact beq_self_eq_true _
   · rw [te_gA_get hi]

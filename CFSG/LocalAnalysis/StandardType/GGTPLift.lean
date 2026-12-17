@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,23 +12,6 @@ open CFSG CFSG.Assembly
 open scoped commutatorElement
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma ggTP_card_ker_comp {G H K : Type*} [Group G] [Group H] [Group K] [Finite G]
-    {f : G →* H} {g : H →* K} (hf : Function.Surjective f) (hg : Function.Surjective g) :
-    Nat.card (g.comp f).ker = Nat.card f.ker * Nat.card g.ker := by
-  have hH : Finite H := Finite.of_surjective f hf
-  have hK : Finite K := Finite.of_surjective g hg
-  have hgf : Function.Surjective (g.comp f) := by simpa using hg.comp hf
-  have h1 := Subgroup.card_ker_mul_card_of_surjective (f := g.comp f) hgf
-  have h2 := Subgroup.card_ker_mul_card_of_surjective (f := f) hf
-  have h3 := Subgroup.card_ker_mul_card_of_surjective (f := g) hg
-  have hKpos : 0 < Nat.card K := Nat.card_pos
-  refine Nat.eq_of_mul_eq_mul_right hKpos ?_
-  calc
-    Nat.card (g.comp f).ker * Nat.card K = Nat.card G := h1
-    _ = Nat.card f.ker * Nat.card H := h2.symm
-    _ = Nat.card f.ker * (Nat.card g.ker * Nat.card K) := by rw [← h3]
-    _ = (Nat.card f.ker * Nat.card g.ker) * Nat.card K := by ring
 
 theorem ggTPLift {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K]
     (H : Subgroup (GL ι K)) (hZ : ¬ 3 ∣ Nat.card ((LargeEvenScalars ι K).subgroupOf H))
@@ -123,7 +107,7 @@ theorem ggTPLift {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] 
   have : Finite ↥X₀ := inferInstance
   have hπ0card : Nat.card π0.ker = Nat.card f.ker * Nat.card g2'.ker := by
     change Nat.card (g2'.comp f).ker = Nat.card f.ker * Nat.card g2'.ker
-    exact ggTP_card_ker_comp hfsurj hg2'surj
+    exact natCard_ker_comp_of_surjective hfsurj hg2'surj
   have hfnot : ¬ 3 ∣ Nat.card f.ker := by
     have hd : Nat.card f.ker ∣ Nat.card Z₀ := by
       rw [hfker, hf0ker]

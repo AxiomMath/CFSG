@@ -4,6 +4,8 @@ public import CFSG.Sporadic.FischerOddCore.Fi22CTI
 public import CFSG.Sporadic.FischerOddCore.Fi22AllInv
 public import CFSG.Sporadic.FischerOddCore.CentralExt
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
 
 public noncomputable section
 
@@ -16,18 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.Sporadic.Fi22 (Ca caQuotEquiv)
 
 section Generic
-
-theorem card_quotient_center_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (G ⧸ Subgroup.center G) = Nat.card (H ⧸ Subgroup.center H) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv
-
-theorem component_quotient_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    {B : Subgroup G} (hB : IsComponent B) :
-    IsComponent (B.map e.toMonoidHom) ∧
-      Nat.card (B ⧸ Subgroup.center B) =
-        Nat.card (B.map e.toMonoidHom ⧸ Subgroup.center (B.map e.toMonoidHom)) :=
-  ⟨isComponent_map_mulEquiv e hB,
-    card_quotient_center_mulEquiv (B.equivMapOfInjective e.toMonoidHom e.injective)⟩
 
 theorem exists_noncomm_of_isSimpleGroup {Q : Type*} [Group Q] (hQ : IsSimpleGroup Q)
     (hp : ¬ (Nat.card Q).Prime) : ∃ a b : Q, a * b ≠ b * a := by
@@ -105,7 +95,7 @@ theorem card_quotient_center_of_component_of_equiv {C E K : Type*} [Group C] [Gr
     (hker : Group.IsSolvable ρ.ker) (hKs : IsSimpleGroup K) (hKnc : ∃ a b : K, a * b ≠ b * a)
     {B : Subgroup C} (hB : IsComponent B) : Nat.card (B ⧸ Subgroup.center B) = Nat.card K := by
   have : Finite C := Finite.of_equiv _ g.symm.toEquiv
-  obtain ⟨hB', hcard⟩ := component_quotient_mulEquiv g hB
+  obtain ⟨hB', hcard⟩ := ONOddCore.component_card_of_mulEquiv g hB
   rw [hcard]
   exact card_quotient_center_of_component_simple ρ hρ hker hKs hKnc hB'
 
@@ -185,14 +175,14 @@ theorem card_quotient_center_of_component_rep
     have hs : Group.IsSolvable (fi22H 0) :=
       isSolvable_of_card_primeFactors_le_two (by rw [card_fi22H_zero]; exact
         primeFactors_card_fi22H_zero)
-    exact not_isComponent_of_isSolvable hs (component_quotient_mulEquiv e hB).1
+    exact not_isComponent_of_isSolvable hs (ONOddCore.component_card_of_mulEquiv e hB).1
   · exfalso
     have e := MulEquiv.subgroupCongr h1
     exact CTI_Fi22_second_involution_centralizer_normal_two_subgroup.2.1 _
-      (component_quotient_mulEquiv e hB).1
+      (ONOddCore.component_card_of_mulEquiv e hB).1
   · have e := MulEquiv.subgroupCongr (show fi22P ⊓ Subgroup.centralizer {fi22ExtRep 2} =
         fi22P ⊓ Subgroup.centralizer {fi22OuterZ} by rw [fi22ExtRep_two])
-    obtain ⟨hB', hcard⟩ := component_quotient_mulEquiv e hB
+    obtain ⟨hB', hcard⟩ := ONOddCore.component_card_of_mulEquiv e hB
     rw [hcard]
     exact card_quotient_center_of_component_CPz hB'
 
@@ -220,7 +210,7 @@ theorem CTI_Fi22_involution_local_components_unitary_quotient_order
   have g2 : ↥(fi22P ⊓ Subgroup.centralizer {((f t : fi22P) : Equiv.Perm (Fin 3510))}) ≃*
       ↥(fi22P ⊓ Subgroup.centralizer {fi22ExtRep k}) :=
     (fi22CP_conj_equiv hrn _).trans (MulEquiv.subgroupCongr (by rw [hrτ]))
-  obtain ⟨hB', hcard⟩ := component_quotient_mulEquiv (g1.trans g2) hB
+  obtain ⟨hB', hcard⟩ := ONOddCore.component_card_of_mulEquiv (g1.trans g2) hB
   rw [hcard]
   exact card_quotient_center_of_component_rep hk3 hB'
 

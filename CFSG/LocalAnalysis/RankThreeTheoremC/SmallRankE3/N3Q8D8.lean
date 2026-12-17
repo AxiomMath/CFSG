@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xDefs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630AutQ8D8Center
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -62,22 +65,6 @@ theorem exists_mul_of_comm' {A B S : Subgroup Γ} (hcomm : ∀ a ∈ A, ∀ b �
   obtain ⟨a, ha, b, hb, h⟩ := hM (hsup ▸ hs)
   exact ⟨a, ha, b, hb, h⟩
 
-theorem quaternion_comm_aux :
-    ∀ x y : QuaternionGroup 2, x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = QuaternionGroup.a 2 := by
-  decide
-
-theorem quaternion_sq_aux :
-    ∀ x : QuaternionGroup 2, x * x = 1 ∨ x * x = QuaternionGroup.a 2 := by
-  decide
-
-theorem dihedral_comm_aux :
-    ∀ x y : DihedralGroup 4, x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = DihedralGroup.r 2 := by
-  decide
-
-theorem dihedral_sq_aux :
-    ∀ x : DihedralGroup 4, x * x = 1 ∨ x * x = DihedralGroup.r 2 := by
-  decide
-
 theorem q8d8_exists {S : Subgroup Γ} (h : CFSG.LocalAnalysis.RankThreeTheoremC.smallRankIsQ8D8 S) :
     ∃ z i j r t : Γ, Q8D8Facts S z ∧ Q8D8Gens S z i j r t := by
   obtain ⟨A, B, ⟨eA⟩, ⟨eB⟩, hcomm, hsup, hAB⟩ := h
@@ -101,11 +88,11 @@ theorem q8d8_exists {S : Subgroup Γ} (h : CFSG.LocalAnalysis.RankThreeTheoremC.
   have hzA1 : zA ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
   have hzB1 : zB ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
   have heA : eA zA = QuaternionGroup.a 2 := by
-    rcases quaternion_central_eq (eA zA) (central_transfer eA zA hzA_cen) with h | h
+    rcases q8_center (eA zA) (central_transfer eA zA hzA_cen) with h | h
     · exact absurd (eA.injective (h.trans (map_one eA).symm)) hzA1
     · exact h
   have heB : eB zB = DihedralGroup.r 2 := by
-    rcases dihedral_central_eq (eB zB) (central_transfer eB zB hzB_cen) with h | h
+    rcases dihedral_center (eB zB) (central_transfer eB zB hzB_cen) with h | h
     · exact absurd (eB.injective (h.trans (map_one eB).symm)) hzB1
     · exact h
   have heA' : eA.symm (QuaternionGroup.a 2) = zA := by rw [← heA]; exact eA.symm_apply_apply zA
@@ -164,7 +151,7 @@ theorem q8d8_exists {S : Subgroup Γ} (h : CFSG.LocalAnalysis.RankThreeTheoremC.
   have hAcomm : ∀ a a' : ↥A, ((a * a' * a⁻¹ * a'⁻¹ : ↥A) : Γ) = 1 ∨
       ((a * a' * a⁻¹ * a'⁻¹ : ↥A) : Γ) = z := by
     intro a a'
-    rcases quaternion_comm_aux (eA a) (eA a') with h | h
+    rcases q8_comm (eA a) (eA a') with h | h
     · left
       have : a * a' * a⁻¹ * a'⁻¹ = 1 := by
         apply eA.injective
@@ -180,7 +167,7 @@ theorem q8d8_exists {S : Subgroup Γ} (h : CFSG.LocalAnalysis.RankThreeTheoremC.
   have hBcomm : ∀ b b' : ↥B, ((b * b' * b⁻¹ * b'⁻¹ : ↥B) : Γ) = 1 ∨
       ((b * b' * b⁻¹ * b'⁻¹ : ↥B) : Γ) = z := by
     intro b b'
-    rcases dihedral_comm_aux (eB b) (eB b') with h | h
+    rcases dih_comm (eB b) (eB b') with h | h
     · left
       have : b * b' * b⁻¹ * b'⁻¹ = 1 := by
         apply eB.injective
@@ -195,7 +182,7 @@ theorem q8d8_exists {S : Subgroup Γ} (h : CFSG.LocalAnalysis.RankThreeTheoremC.
       rw [this]
   have hAsq : ∀ a : ↥A, ((a * a : ↥A) : Γ) = 1 ∨ ((a * a : ↥A) : Γ) = z := by
     intro a
-    rcases quaternion_sq_aux (eA a) with h | h
+    rcases RankThree.PartTwo.Sec18.Item187Proof.q8_sq (eA a) with h | h
     · left
       have : a * a = 1 := by
         apply eA.injective
@@ -210,7 +197,7 @@ theorem q8d8_exists {S : Subgroup Γ} (h : CFSG.LocalAnalysis.RankThreeTheoremC.
       rw [this]
   have hBsq : ∀ b : ↥B, ((b * b : ↥B) : Γ) = 1 ∨ ((b * b : ↥B) : Γ) = z := by
     intro b
-    rcases dihedral_sq_aux (eB b) with h | h
+    rcases dih_sq (eB b) with h | h
     · left
       have : b * b = 1 := by
         apply eB.injective
@@ -298,7 +285,7 @@ theorem q8d8_exists {S : Subgroup Γ} (h : CFSG.LocalAnalysis.RankThreeTheoremC.
         obtain ⟨y, rfl⟩ := eB.surjective q
         rw [← map_mul, ← map_mul, hbC y]
       have ha' : (a : Γ) = 1 ∨ (a : Γ) = z := by
-        rcases quaternion_central_eq (eA a) hAc with h | h
+        rcases q8_center (eA a) hAc with h | h
         · left
           have := eA.injective (h.trans (map_one eA).symm)
           rw [this]; rfl
@@ -306,7 +293,7 @@ theorem q8d8_exists {S : Subgroup Γ} (h : CFSG.LocalAnalysis.RankThreeTheoremC.
           have := eA.injective (h.trans heA.symm)
           rw [this]
       have hb' : (b : Γ) = 1 ∨ (b : Γ) = z := by
-        rcases dihedral_central_eq (eB b) hBc with h | h
+        rcases dihedral_center (eB b) hBc with h | h
         · left
           have := eB.injective (h.trans (map_one eB).symm)
           rw [this]; rfl

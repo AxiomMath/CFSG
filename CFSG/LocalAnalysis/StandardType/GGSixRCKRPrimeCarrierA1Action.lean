@@ -8,7 +8,6 @@ import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcData
 import CFSG.Mathlib.FieldTheory.InfiniteUnitPowers
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcField
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSplit
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
@@ -27,12 +26,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -43,7 +40,6 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
@@ -52,7 +48,6 @@ import CFSG.Certificates.CosetTableWalkC
 import CFSG.Certificates.FusionF2
 import CFSG.Certificates.WordSubgroupHom
 import CFSG.GH74.GLS.Bg.Statements
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.Statements
 import CFSG.Goldschmidt.Statements
 import CFSG.Goldschmidt.StatementsG2
@@ -86,7 +81,6 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigidModels
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesSetup
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
 import CFSG.Holt.Fixed
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LieType.SteinbergBROddSylowCore
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Adj
@@ -116,16 +110,7 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureConjugation
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPair
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Monster.AxisCount.HSIdentBaby
-import CFSG.Monster.AxisCount.HSIdentRec0
-import CFSG.Monster.AxisCount.HSIdentRec1
-import CFSG.Monster.AxisCount.HSIdentRec2
-import CFSG.Monster.AxisCount.HSIdentRec3
-import CFSG.Monster.AxisCount.HSIdentRec4
-import CFSG.Monster.AxisCount.HSIdentRec5
-import CFSG.Monster.AxisCount.HSIdentRec6
-import CFSG.Monster.AxisCount.HSIdentRec7
 import CFSG.Monster.AxisCount.HSIdentSmall
 import CFSG.Quasithin.Background.A3Structure314
 import CFSG.Quasithin.Background.A3Structure319
@@ -137,10 +122,8 @@ import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918C6
@@ -162,7 +145,6 @@ import CFSG.Quasithin.EmptyFaithful.T1531Final
 import CFSG.Quasithin.H13.A5S136b
 import CFSG.Quasithin.H13.A5S136c
 import CFSG.Quasithin.H13.A5Y1367c
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch10SecA1011
 import CFSG.Quasithin.Vol2.Ch10SecA1012Three
 import CFSG.Quasithin.Vol2.Ch10SecB5Easy
@@ -200,45 +182,41 @@ import CFSG.RankThree.PartOne.S11d.OutSymplectic
 import CFSG.RankThree.PartOne.S11d.OutUnitary
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 import CFSG.Sporadic.Bridge.Catalogue
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.Fi22Schreier
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.SmallActionData
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Transvection.Statement
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
 import CFSG.YGroups.DCE.B433Check
 import Certificates.Certificate10027
-import Certificates.Certificate10107
-import Certificates.Certificate10108
-import Certificates.Certificate10110
-import Certificates.Certificate10111
 import Certificates.Certificate13660
 import Certificates.Certificate16018
 import Certificates.Certificate16041
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
 import Certificates.Certificate2130
 import Certificates.Certificate2135
-import Certificates.Certificate2136
-import Certificates.Certificate2139
-import Certificates.Certificate2140
 import Certificates.Certificate2145
 import Certificates.Certificate2323
 import Certificates.Certificate6006
 import Certificates.Certificate9124
 import Certificates.Kernel.J4Count.Prim
+import CFSG.YGroups.Y443.Native.BrayWords
+import Certificates.Certificate7014
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+meta import Certificates.Certificate2097
+meta import Certificates.Certificate2145
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 
@@ -328,8 +306,8 @@ private theorem rckA1_commutator_mem_conj_CQ {p : ℕ} (S : LangSetup τ L p)
   obtain ⟨g₁, hg₁, rfl, hg₁Z⟩ := rckA1_conj_transport S hT i hs hmin σ hnorm hz hu' huZ'
   have hsL : ∃ v : Lˣ, v ^ 2 ≠ 1 := by
     obtain ⟨v, hv⟩ :=
-      CFSG.HardMathSupport.Timmesfeld.LangTorus.exists_units_zpow_ne_one
-        (L := L) (m := 2) (by norm_num)
+      exists_units_zpow_ne_one
+        (k := L) (z := 2) (by norm_num)
     exact ⟨v, by simpa using hv⟩
   have hmem : ⁅g₀, g₁⁆ ∈ CQ σ i :=
     orbit_commutator_mem_CQT S hT i hs hmin σ hsL hg₀ hg₁ hg₀Z hg₁Z
@@ -516,7 +494,7 @@ private theorem rckA1_frob_conj_commute {p : ℕ} (S : LangSetup τ L p)
   have hstep : iterHom S.D.step s (y * (z * x * z⁻¹) * y⁻¹) =
       y * iterHom S.D.step s (z * x * z⁻¹) * y⁻¹ := by
     rw [map_mul, map_mul, map_inv,
-      CFSG.LocalAnalysis.GLTheoremA.T171Sh.iterHom_eq_self_of_fixed hyF s]
+      HardMathSupport.Dickson.Sec6.Up34Exc.iterHom_eq_self_of_fixed hyF s]
   calc g * frobGL σ x * g⁻¹
       = g * (z⁻¹ * H * z) * g⁻¹ := by rw [hfx]
     _ = (z⁻¹ * y * z) * (z⁻¹ * H * z) * (z⁻¹ * y * z)⁻¹ := (hgconj _ hHconj).symm

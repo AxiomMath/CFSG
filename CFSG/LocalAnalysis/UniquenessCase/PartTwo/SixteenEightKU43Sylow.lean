@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -13,21 +14,6 @@ open Subgroup
 section General
 
 variable {T : Type*} [Group T] [Finite T]
-
-theorem card_sylow_eq_prime {p : ℕ} [Fact p.Prime] (P : Sylow p T) (hdvd : p ∣ Nat.card T)
-    (hsq : ¬ p ^ 2 ∣ Nat.card T) : Nat.card P = p := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp P.isPGroup
-  have hmul : Nat.card P * (P : Subgroup T).index = Nat.card T := (P : Subgroup T).card_mul_index
-  have hnd : ¬ p ∣ (P : Subgroup T).index := P.not_dvd_index
-  rcases k with _ | _ | k
-  · exfalso
-    rw [hk, pow_zero, one_mul] at hmul
-    exact hnd (hmul ▸ hdvd)
-  · simpa using hk
-  · exfalso
-    apply hsq
-    rw [← hmul, hk]
-    exact Dvd.dvd.mul_right (pow_dvd_pow p (by omega)) _
 
 theorem card_sylow_mul_totient_le {p d : ℕ} [Fact p.Prime]
     (hP : ∀ P : Sylow p T, Nat.card P = d ∧ IsCyclic P) :
@@ -94,10 +80,6 @@ theorem card_normalizer_dvd_map (Q : Subgroup X) :
       Nat.card (normalizer ((Q.map X.subtype : Subgroup S) : Set S)) := by
   rw [← Subgroup.card_map_of_injective (K := normalizer (Q : Set X)) X.subtype_injective]
   exact Subgroup.card_dvd_of_le (Subgroup.le_normalizer_map X.subtype)
-
-omit [Finite S] in
-theorem card_map_subtype (Q : Subgroup X) : Nat.card (Q.map X.subtype) = Nat.card Q :=
-  Subgroup.card_map_of_injective X.subtype_injective
 
 end Transfer
 
@@ -199,7 +181,7 @@ theorem noncyclic3_of_facts {S : Type*} [Group S] [Finite S] (hF : U43CountingFa
         (fun P => ⟨card_sylow_eq_prime P h hsq,
           isCyclic_of_prime_card (card_sylow_eq_prime P h hsq)⟩)
         (fun P => (card_normalizer_dvd_map X P).trans
-          (hF.norm7 _ (by rw [card_map_subtype, card_sylow_eq_prime P h hsq])))
+          (hF.norm7 _ (by rw [Subgroup.card_subtype, card_sylow_eq_prime P h hsq])))
       refine ⟨n, mem_npSet (by norm_num) h hN hdN hNn hn, ?_⟩
       rw [Nat.totient_prime h7.out] at hc
       omega
@@ -211,7 +193,7 @@ theorem noncyclic3_of_facts {S : Type*} [Group S] [Finite S] (hF : U43CountingFa
         (fun P => ⟨card_sylow_eq_prime P h hsq,
           isCyclic_of_prime_card (card_sylow_eq_prime P h hsq)⟩)
         (fun P => (card_normalizer_dvd_map X P).trans
-          (hF.norm5 _ (by rw [card_map_subtype, card_sylow_eq_prime P h hsq])))
+          (hF.norm5 _ (by rw [Subgroup.card_subtype, card_sylow_eq_prime P h hsq])))
       refine ⟨n, mem_npSet (by norm_num) h hN hdN hNn hn, ?_⟩
       rw [Nat.totient_prime h5.out] at hc
       omega

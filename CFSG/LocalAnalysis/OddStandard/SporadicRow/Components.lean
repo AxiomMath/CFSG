@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SporLie
 public import CFSG.LocalAnalysis.OddStandard.SporadicRow.ThreeDvd
 public import CFSG.LocalAnalysis.OddStandard.SporadicRow.SixtyOrder
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 

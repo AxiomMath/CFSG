@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143HB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -14,15 +18,6 @@ namespace S143
 section Util
 
 variable {G : Type} [Group G]
-
-theorem mem_zpowers_of_mul_self_eq_one {b z : G} (hb : b * b = 1) (hz : z ∈ Subgroup.zpowers b) :
-    z = 1 ∨ z = b := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have ht2 : b ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hb
-  rw [zpow_eq_zpow_emod k ht2]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left; rw [hk, zpow_zero]
-  · right; rw [hk, zpow_one]
 
 end Util
 
@@ -72,7 +67,7 @@ theorem Counter.exists_complement_rOf_sup_uOfL22 {t : G} (htT : t ∈ T)
   have hbb : b * b = 1 := c.sq_Ac hr'W hr'V hr'2 hbAt
   have hb'b' : b' * b' = 1 := c.sq_Ac hr'W hr'V hr'2 hb'At
   have hcommAt : ∀ x ∈ At, ∀ y ∈ At, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_sq_eq_one (fun z hz => c.sq_Ac hr'W hr'V hr'2 hz) hx hy
+    comm_of_sq (fun z hz => c.sq_Ac hr'W hr'V hr'2 hz) hx hy
   have hbb' : b * b' = b' * b := hcommAt b hbAt b' hb'At
   have huu : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
   have hub'u : u * b' * u⁻¹ = b := by
@@ -114,9 +109,9 @@ theorem Counter.exists_complement_rOf_sup_uOfL22 {t : G} (htT : t ∈ T)
   have hBAt : B ≤ At := sup_le ((Subgroup.zpowers_le).2 hbAt) ((Subgroup.zpowers_le).2 hb'At)
   have hBel : ∀ x ∈ B, x = 1 ∨ x = b ∨ x = b' ∨ x = b * b' := by
     intro x hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hBcomm hx
-    rcases mem_zpowers_of_mul_self_eq_one hbb hy with rfl | rfl <;>
-      rcases mem_zpowers_of_mul_self_eq_one hb'b' hz with rfl | rfl <;> simp
+    obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup_of_comm hBcomm hx
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hbb hy with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hb'b' hz with rfl | rfl <;> simp
   have hr2eq : g * g * r' * (g * g)⁻¹ = b' * f := by rw [hb'f]; group
   have hn' : r' * b * (g * g * r' * (g * g)⁻¹) = r' * ((b * b') * f) := by
     rw [hr2eq]; group
@@ -165,15 +160,15 @@ theorem Counter.exists_complement_rOf_sup_uOfL22 {t : G} (htT : t ∈ T)
     · exact (B ⊔ VZ T M).mul_mem hr2BV heBV
   have hconjB : ∀ x ∈ B, u * x * u⁻¹ ∈ B := by
     intro x hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hBcomm hx
+    obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup_of_comm hBcomm hx
     have e : u * (y * z) * u⁻¹ = (u * y * u⁻¹) * (u * z * u⁻¹) := by group
     rw [e]
     refine B.mul_mem ?_ ?_
-    · rcases mem_zpowers_of_mul_self_eq_one hbb hy with rfl | rfl
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hbb hy with rfl | rfl
       · have : u * (1 : G) * u⁻¹ = 1 := by group
         rw [this]; exact B.one_mem
       · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers b')
-    · rcases mem_zpowers_of_mul_self_eq_one hb'b' hz with rfl | rfl
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hb'b' hz with rfl | rfl
       · have : u * (1 : G) * u⁻¹ = 1 := by group
         rw [this]; exact B.one_mem
       · rw [hub'u]; exact Subgroup.mem_sup_left (Subgroup.mem_zpowers b)
@@ -182,7 +177,7 @@ theorem Counter.exists_complement_rOf_sup_uOfL22 {t : G} (htT : t ∈ T)
     have h1 := hconjB x hx
     rw [huu] at h1 ⊢
     exact h1
-  have huNB : u ∈ Subgroup.normalizer (B : Set G) := mem_normalizer_of_conj_mem hconjB hconjB'
+  have huNB : u ∈ Subgroup.normalizer (B : Set G) := mem_normalizer_of_both hconjB hconjB'
   have hzuN : Subgroup.zpowers u ≤ Subgroup.normalizer (B : Set G) :=
     (Subgroup.zpowers_le).2 huNB
   set C₀ : Subgroup G := B ⊔ Subgroup.zpowers u with hC₀def
@@ -205,7 +200,7 @@ theorem Counter.exists_complement_rOf_sup_uOfL22 {t : G} (htT : t ∈ T)
       rw [← Subgroup.coe_mul_of_right_le_normalizer_left B (Subgroup.zpowers u) hzuN]
       exact hxC
     obtain ⟨β, hβ, w, hw, hxβ⟩ := Set.mem_mul.mp hxC'
-    rcases mem_zpowers_of_mul_self_eq_one hu2 hw with hw1 | hw1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu2 hw with hw1 | hw1
     ·
       rw [hw1, mul_one] at hxβ
       subst hxβ

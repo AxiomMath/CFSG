@@ -3,6 +3,7 @@ module
 import all CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PureSemilinear
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2DihedralProjection
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -45,15 +46,6 @@ theorem conjPSL_eq_iff (K : Type) [Field K] [Finite K]
     (x y : PSL2 K) : conjPSL K hK hcard γ x = y ↔ γ * psl2Incl K x * γ⁻¹ = psl2Incl K y := by
   rw [← psl2Incl_conjPSL]
   exact (psl2Incl_injective K).eq_iff.symm
-
-theorem specialLinearGroup_map_transvection' {K : Type} [Field K] (e : K ≃+* K)
-    {i j : Fin 2} (hij : i ≠ j) (t : K) :
-    Matrix.SpecialLinearGroup.map e.toRingHom (Matrix.SpecialLinearGroup.transvection hij t) =
-      Matrix.SpecialLinearGroup.transvection hij (e t) := by
-  classical
-  ext a b
-  by_cases h : i = a ∧ j = b <;>
-    simp [Matrix.SpecialLinearGroup.transvection_coe, Matrix.one_apply, h]
 
 theorem transvection_pow {K : Type} [Field K] {i j : Fin 2} (hij : i ≠ j) (n : ℕ) :
     Matrix.SpecialLinearGroup.transvection hij (1 : K) ^ n =

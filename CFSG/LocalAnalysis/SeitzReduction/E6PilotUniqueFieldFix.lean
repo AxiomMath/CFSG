@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueFieldInner
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueField
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -116,7 +118,7 @@ theorem commutator_subgroupOf_of_isSimpleGroup {G : Type*} [Group G] {J C : Subg
   have hperf := F4Pilot.commutator_eq_top_of_isSimpleGroup_of_four_dvd hJ h4
   have hJJ : ⁅J, J⁆ = J := by
     rw [← Subgroup.map_subtype_commutator, hperf, ← MonoidHom.range_eq_map, range_subtype]
-  exact CFSG.SeitzReduction.commutator_subgroupOf_eq_self hJC hJJ
+  exact commutator_subgroupOf_self hJC hJJ
 
 end Conj
 
@@ -206,7 +208,7 @@ variable {K : Type} [Field K]
 theorem field_involution_facts_E6 {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ (2 * f))
     (σ : K ≃+* K) (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1) :
     (∀ c, σ c = c ^ (2 ^ f)) ∧ Nat.card (fixSubfield σ) = 2 ^ f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   obtain ⟨-, -, -, -, -, hfield⟩ :=
     ordinary_E_field_graph_quotient_and_involutions TwistTag.E6.tag (Or.inl rfl) K
   obtain ⟨-, hσc, hcardk⟩ := hfield 2 (2 * f) Nat.prime_two (by omega) hK σ hσ2 hσ1
@@ -227,9 +229,9 @@ theorem commutator_fixSubgroup_field_E6
       (fixedFieldImage TwistTag.E6.tag σ).subgroupOf (adjointGroup TwistTag.E6.tag K) ∧
     Nat.card ((fixedFieldImage TwistTag.E6.tag σ).subgroupOf (adjointGroup TwistTag.E6.tag K)) =
       ordE6 (2 ^ f) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   obtain ⟨hσ, hk⟩ := field_involution_facts_E6 hf hK σ hσ2 hσ1
-  have := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have := finite_of_card_eq_two_pow hk
   obtain ⟨⟨-, hJC, hcomm, -, hsimple, -⟩, -⟩ :=
     even_E6_canonical_field_graph_field_derived_fixed_subgroups hf K hK σ hσ
   rw [pow_zero, one_mul] at hcomm
@@ -240,7 +242,7 @@ theorem commutator_fixSubgroup_field_E6
       hk]
   refine ⟨hcomm, commutator_subgroupOf_of_isSimpleGroup hJC hsimple
     (hJcard ▸ four_dvd_ordE6_two_pow hf), ?_⟩
-  rw [card_subgroupOf_of_le hJC, hJcard]
+  rw [natCard_subgroupOf_eq_natCard_of_le hJC, hJcard]
 
 theorem commutator_fixSubgroup_graphField_E6
     {f : ℕ} (hf : 1 ≤ f)
@@ -256,7 +258,7 @@ theorem commutator_fixSubgroup_graphField_E6
         (adjointGroup TwistTag.E6.tag K) ∧
     Nat.card ((graphFixedRootGroup TwistTag.E6 K σ.toRingHom).subgroupOf
         (adjointGroup TwistTag.E6.tag K)) = ordTwistedE6 (2 ^ f) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   obtain ⟨hσ, -⟩ := field_involution_facts_E6 hf hK σ hσ2 hσ1
   obtain ⟨-, ⟨-, hJC, hcomm, -, hsimple, -⟩⟩ :=
     even_E6_canonical_field_graph_field_derived_fixed_subgroups hf K hK σ hσ
@@ -266,7 +268,7 @@ theorem commutator_fixSubgroup_graphField_E6
     CFSG.Timmesfeld.ExceptionalOrders.card_graphFixedRootGroup_E6_two hf hK' σ.toRingHom hσ
   refine ⟨hcomm, commutator_subgroupOf_of_isSimpleGroup hJC hsimple
     (hJcard ▸ four_dvd_ordTwistedE6_two_pow hf), ?_⟩
-  rw [card_subgroupOf_of_le hJC, hJcard]
+  rw [natCard_subgroupOf_eq_natCard_of_le hJC, hJcard]
 
 end FieldClasses
 

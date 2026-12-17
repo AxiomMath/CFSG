@@ -5,6 +5,7 @@ public import CFSG.Goldschmidt.Steps.G37Basic
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -16,35 +17,6 @@ open scoped Pointwise
 section Product
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem exists_mul_of_mem_sup_of_mul_comm {D T : Subgroup Y}
-    (hDT : (D : Set Y) * (T : Set Y) = (T : Set Y) * (D : Set Y)) {x : Y} (hx : x ∈ D ⊔ T) :
-    ∃ d ∈ D, ∃ t ∈ T, d * t = x := by
-  let H : Subgroup Y :=
-    { carrier := (D : Set Y) * (T : Set Y)
-      mul_mem' := by
-        rintro _ _ ⟨d₁, hd₁, t₁, ht₁, rfl⟩ ⟨d₂, hd₂, t₂, ht₂, rfl⟩
-        have h : t₁ * d₂ ∈ (D : Set Y) * (T : Set Y) := by
-          rw [hDT]
-          exact Set.mul_mem_mul ht₁ hd₂
-        obtain ⟨d₃, hd₃, t₃, ht₃, h3⟩ := h
-        refine ⟨d₁ * d₃, D.mul_mem hd₁ hd₃, t₃ * t₂, T.mul_mem ht₃ ht₂, ?_⟩
-        have h3' : d₃ * t₃ = t₁ * d₂ := h3
-        simp only
-        rw [mul_assoc, ← mul_assoc d₃, h3']
-        group
-      one_mem' := ⟨1, D.one_mem, 1, T.one_mem, one_mul 1⟩
-      inv_mem' := by
-        rintro _ ⟨d, hd, t, ht, rfl⟩
-        have h : t⁻¹ * d⁻¹ ∈ (D : Set Y) * (T : Set Y) := by
-          rw [hDT]
-          exact Set.mul_mem_mul (T.inv_mem ht) (D.inv_mem hd)
-        simpa [mul_inv_rev] using h }
-  have hle : D ⊔ T ≤ H := sup_le (fun d hd => ⟨d, hd, 1, T.one_mem, mul_one d⟩)
-    (fun t ht => ⟨1, D.one_mem, t, ht, one_mul t⟩)
-  obtain ⟨d, hd, t, ht, h⟩ := hle hx
-  exact ⟨d, hd, t, ht, h⟩
 
 theorem isSolvable_sup_of_mul_comm {D T : Subgroup Y} (hD : IsPGroup 3 D) (hT : IsPGroup 2 T)
     (hDT : (D : Set Y) * (T : Set Y) = (T : Set Y) * (D : Set Y)) :
@@ -60,7 +32,7 @@ theorem isSolvable_sup_of_mul_comm {D T : Subgroup Y} (hD : IsPGroup 3 D) (hT : 
         (Subgroup.mem_sup_right p.2.2)⟩
     have hf : Function.Surjective f := by
       rintro ⟨x, hx⟩
-      obtain ⟨d, hd, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_mul_comm hDT hx
+      obtain ⟨d, hd, t, ht, rfl⟩ := mem_sup_of_mul_comm hDT hx
       exact ⟨(⟨d, hd⟩, ⟨t, ht⟩), rfl⟩
     have h := Nat.card_le_card_of_surjective f hf
     rwa [Nat.card_prod] at h

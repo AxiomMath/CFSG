@@ -92,18 +92,18 @@ theorem wf84_spec {X : Nat} (h : wf84 X = true) :
   obtain ⟨h0, hp, hm, hz⟩ := h
   have hp' : vP X < 2 ^ 84 := by
     have := Nat.blt_eq.mp hp
-    rwa [PackFld.shl_eq, Nat.one_mul] at this
+    rwa [PF.shl_eq, Nat.one_mul] at this
   have hm' : vM X < 2 ^ 84 := by
     have := Nat.blt_eq.mp hm
-    rwa [PackFld.shl_eq, Nat.one_mul] at this
+    rwa [PF.shl_eq, Nat.one_mul] at this
   have h0' : vP X &&& vM X = 0 := Nat.eq_of_beq_eq_true h0
   refine ⟨VB.of_lt hp' hm', ?_, h0', Nat.blt_eq.mp hz⟩
   unfold canon
   simp only [PackFld.strictB_eqP, bAnd_iff]
   refine ⟨by rw [show Nat.land (vP X) (vM X) = 0 from h0']; rfl, ?_, ?_⟩
-  · rw [PackFld.shl_eq, Nat.one_mul]
+  · rw [PF.shl_eq, Nat.one_mul]
     exact Nat.blt_eq.mpr (lt_of_lt_of_le hp' (Nat.pow_le_pow_right (by omega) (by omega)))
-  · rw [PackFld.shl_eq, Nat.one_mul]
+  · rw [PF.shl_eq, Nat.one_mul]
     exact Nat.blt_eq.mpr (lt_of_lt_of_le hm' (Nat.pow_le_pow_right (by omega) (by omega)))
 
 theorem ord_spec {KT O : Nat → Nat} (h : ∀ t < 26572, ordChk KT O t = true) :

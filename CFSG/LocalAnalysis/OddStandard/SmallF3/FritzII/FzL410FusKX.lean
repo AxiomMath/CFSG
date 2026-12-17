@@ -9,30 +9,6 @@ namespace CFSG.OddStandard.SmallF3.FritzII
 
 open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
-theorem fz410x_fz410_fusk_map_centralizer {G : Type} [Group G] (φ : G ≃* G) (X : Subgroup G) :
-    (Subgroup.centralizer (X : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ((X.map φ.toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    obtain ⟨y', hy', rfl⟩ := hy
-    have := congrArg φ (h y' hy')
-    simpa using this
-  · intro h y hy
-    have := congrArg φ.symm (h (φ y) ⟨y, hy, rfl⟩)
-    simpa using this
-
-theorem fz410x_fz410_fusk_conj_apply {G : Type} [Group G] (k x : G) :
-    (MulAut.conj k⁻¹).toMonoidHom x = k⁻¹ * x * k := by
-  change MulAut.conj k⁻¹ x = k⁻¹ * x * k
-  rw [MulAut.conj_apply]
-  simp
-
-theorem fz410x_fz410_fusk_conj_pow {G : Type} [Group G] (k x : G) (n : ℕ) :
-    (k⁻¹ * x * k) ^ n = k⁻¹ * x ^ n * k := by
-  simpa using conj_pow (a := k⁻¹) (b := x) (i := n)
-
 namespace Fz410Set
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S T : Subgroup G}

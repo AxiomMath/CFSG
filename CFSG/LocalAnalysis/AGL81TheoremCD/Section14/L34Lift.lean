@@ -73,7 +73,7 @@ theorem card_map_pPrimeCore_quotient_of_isSylowOf {A : Subgroup G}
     exact CFSG.RankThree.PartTwo.KFacts.L34.card_projSL
   have hf3 : (20160 : ℕ).factorization 3 = 2 := by
     rw [show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [hcard, hf3]

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecDClB
 public import CFSG.Quasithin.Vol2.Ch11SecSPGL
 public import CFSG.Quasithin.Vol2.Ch11SecSXK3
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,7 +22,7 @@ theorem sup_eq_of_inf_eq_bot {X A B : Subgroup G} (hAX : A ≤ X) (hBX : B ≤ X
   have h2 := Subgroup.relIndex_mul_card B A
   rw [hAB, Subgroup.card_bot, mul_one] at h2
   have h3 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  rw [relIndex_sup_eq' hAN, h2, inf_eq_left.mpr le_sup_right] at h3
+  rw [relIndex_sup_right_of_le_normalizer hAN, h2, inf_eq_left.mpr le_sup_right] at h3
   have hle : A ⊔ B ≤ X := sup_le hAX hBX
   have hdvd : Nat.card ↥(A ⊔ B) ∣ 9 := hX ▸ Subgroup.card_dvd_of_le hle
   have h9 : 9 ∣ Nat.card ↥(A ⊔ B) := h3 ▸ Nat.mul_dvd_mul hA hB
@@ -48,7 +51,7 @@ theorem isLocal_of_mem_cComp_Y (h : StarHyp G T L I V₁ V₂ X K) {Y J : Subgro
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hJY : J ⊔ T ≤ Y := sup_le (le_of_mem_cComp hJ) hTY
   have hSY := isSylowTwoOf_of_quasithinIsSylowTwo h.sylow hTY
-  have hOT : pCoreOf 2 Y ≤ J ⊔ T := (pCoreOf_two_le_of_isSylowTwoOf hSY).trans le_sup_right
+  have hOT : pCoreOf 2 Y ≤ J ⊔ T := (F53Push.pCoreOf_le_of_sylow hSY).trans le_sup_right
   have hle : pCoreOf 2 Y ≤ pCoreOf 2 (J ⊔ T) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hOT
       (hJY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y))
@@ -74,14 +77,14 @@ theorem xOne_k0Of_inf_eq_bot (hLevi : FactL34Levi) (hN : NatFacts) (h1102 : Stmt
   have hodd : Odd (Nat.card ↥(modO2Image K (X ⊓ K))) := by
     rw [card_modO2Image_of_odd inf_le_right (hXo.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))]
     exact hXo.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
-  have hbot := inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 P₂) hodd
+  have hbot := inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 P₂) hodd
   have hx1 : QuotientGroup.mk' (CFSG.pCore 2 ↥K) ⟨x, hxK⟩ ∈
       pCoreOf 2 P₂ ⊓ modO2Image K (X ⊓ K) := ⟨hxO, ⟨⟨x, hxK⟩, ⟨hxX, hxK⟩, rfl⟩⟩
   rw [hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx1
   have hxO' : x ∈ pCoreOf 2 K := by
-    rw [pCoreOf_two_eq_map]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨_, hx1, rfl⟩
-  have hbot' := inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hXo
+  have hbot' := inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hXo
   have : x ∈ pCoreOf 2 K ⊓ X := ⟨hxO', hxX⟩
   rwa [hbot'] at this
 

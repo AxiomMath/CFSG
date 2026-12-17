@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372L76B
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -65,13 +66,6 @@ theorem pRank_three_le_one {X : Subgroup (Perm (Fin 6))} (hX : X ≤ stabE) :
     norm_num at h9
   rw [hk]
   exact Nat.pow_le_pow_right (by norm_num) hk1
-
-theorem center_alt6 : ∀ σ : Perm (Fin 6),
-    σ * (swap 0 1 * swap 1 2) = (swap 0 1 * swap 1 2) * σ →
-    σ * (swap 1 2 * swap 2 3) = (swap 1 2 * swap 2 3) * σ →
-    σ * (swap 2 3 * swap 3 4) = (swap 2 3 * swap 3 4) * σ →
-    σ * (swap 3 4 * swap 4 5) = (swap 3 4 * swap 4 5) * σ → σ = 1 := by
-  decide +kernel
 
 theorem conj_c012 : (swap (1 : Fin 6) 2 * swap 3 4) * (swap 0 1 * swap 1 2) *
       (swap (1 : Fin 6) 2 * swap 3 4)⁻¹ = (swap 0 1 * swap 1 2)⁻¹ ∧
@@ -146,7 +140,7 @@ theorem two_le_pRank_L1_of_hat (hhat : IsHatA6 L) :
       rw [← S.phiQ_range] at hσ
       obtain ⟨q, rfl⟩ := hσ
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp ζ.2 q]
-    exact A6L76F.center_alt6 _ (hcomm _ (Perm.mem_alternatingGroup.2 (by decide)))
+    exact center_gens _ (hcomm _ (Perm.mem_alternatingGroup.2 (by decide)))
       (hcomm _ (Perm.mem_alternatingGroup.2 (by decide)))
       (hcomm _ (Perm.mem_alternatingGroup.2 (by decide)))
       (hcomm _ (Perm.mem_alternatingGroup.2 (by decide)))
@@ -180,7 +174,7 @@ theorem two_le_pRank_L1_of_hat (hhat : IsHatA6 L) :
   have hz : (sq * cq * sq⁻¹) * cq ∈ Subgroup.center Q :=
     S.phiQ_ker _ (by rw [map_mul, map_mul, map_mul, map_inv, hsq, hφc, hcon, inv_mul_cancel])
   set z := (sq * cq * sq⁻¹) * cq with hzdef
-  have hz3 : z ^ 3 = 1 := cube_of_mem_center hhat hz
+  have hz3 : z ^ 3 = 1 := hat_cube_center hhat hz
   have hscs : sq * cq * sq⁻¹ = z * cq⁻¹ := by rw [hzdef]; group
   have hc6 : cq ^ 3 = (cq ^ 3)⁻¹ := by
     have h1 : sq * cq ^ 3 * sq⁻¹ = cq ^ 3 := by
@@ -197,7 +191,7 @@ theorem two_le_pRank_L1_of_hat (hhat : IsHatA6 L) :
       rw [pow_two]
       nth_rewrite 1 [hc6]
       exact inv_mul_cancel (cq ^ 3)
-    have h2 : (cq ^ 3) ^ 3 = 1 := cube_of_mem_center hhat hc3Z
+    have h2 : (cq ^ 3) ^ 3 = 1 := hat_cube_center hhat hc3Z
     have h3 : orderOf (cq ^ 3) ∣ Nat.gcd 2 3 :=
       Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
     rw [show Nat.gcd 2 3 = 1 by norm_num, Nat.dvd_one, orderOf_eq_one_iff] at h3

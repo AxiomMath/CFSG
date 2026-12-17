@@ -14,13 +14,6 @@ namespace B69
 variable {V : Type} [CommGroup V] [Finite V]
 
 omit [Finite V] in
-theorem exists_surj_autSub {X : Subgroup (MulAut V)} {W : Subgroup V} (h : X ≤ stabSub W) :
-    ∃ f : ↥X →* ↥(autSub X W), Function.Surjective f := by
-  refine ⟨((resHom W).subgroupMap (X.subgroupOf (stabSub W))).comp
-    (Subgroup.subgroupOfEquivOfLe h).symm.toMonoidHom, ?_⟩
-  exact ((resHom W).subgroupMap_surjective _).comp (Subgroup.subgroupOfEquivOfLe h).symm.surjective
-
-omit [Finite V] in
 theorem exists_surj_autQuot {A : Subgroup (MulAut V)} {U : Subgroup V} (h : A ≤ stabSub U) :
     ∃ f : ↥A →* ↥(autQuot A U), Function.Surjective f := by
   refine ⟨((quotHom U).subgroupMap (A.subgroupOf (stabSub U))).comp
@@ -37,11 +30,11 @@ theorem exists_surj_secL {L A : Subgroup (MulAut V)} {I : Subgroup ↥(redU L A)
     ∃ f : ↥L →* ↥(secL L A I), Function.Surjective f := by
   obtain ⟨f₁, h₁⟩ := exists_surj_autSub (le_stabSub_redU L A)
   have hinv := (mem_irrPlus_top_iff.1 hI).1
-  have hXI : autSub L (redU L A) ≤ stabSub I := B1.le_stabSub_of_invariant hinv
+  have hXI : autSub L (redU L A) ≤ stabSub I := le_stabSub_of_forall hinv
   have hC : ∀ x ∈ autSub L (redU L A), ∀ w ∈ I ⊓ fixV (autSub L (redU L A)),
       x w ∈ I ⊓ fixV (autSub L (redU L A)) := isInv_inf hinv (isInv_fixV _)
   have hXC : autSub L (redU L A) ≤ stabSub (I ⊓ fixV (autSub L (redU L A))) :=
-    B1.le_stabSub_of_invariant hC
+    le_stabSub_of_forall hC
   obtain ⟨f₂, h₂⟩ := exists_surj_autSub hXI
   obtain ⟨f₃, h₃⟩ := exists_surj_autQuot (autSub_le_stabSub_subgroupOf hXC (W := I))
   exact ⟨f₃.comp (f₂.comp f₁), h₃.comp (h₂.comp h₁)⟩
@@ -53,11 +46,11 @@ theorem secL_nontrivial {L A : Subgroup (MulAut V)} {I : Subgroup ↥(redU L A)}
   by_contra hnt
   rw [not_nontrivial_iff_subsingleton] at hnt
   obtain ⟨hinv, hcomm, hlt, -⟩ := mem_irrPlus_top_iff.1 hI
-  have hXI : autSub L (redU L A) ≤ stabSub I := B1.le_stabSub_of_invariant hinv
+  have hXI : autSub L (redU L A) ≤ stabSub I := le_stabSub_of_forall hinv
   have hC : ∀ x ∈ autSub L (redU L A), ∀ w ∈ I ⊓ fixV (autSub L (redU L A)),
       x w ∈ I ⊓ fixV (autSub L (redU L A)) := isInv_inf hinv (isInv_fixV _)
   have hXC : autSub L (redU L A) ≤ stabSub (I ⊓ fixV (autSub L (redU L A))) :=
-    B1.le_stabSub_of_invariant hC
+    le_stabSub_of_forall hC
   have hgens : commSub I (autSub L (redU L A)) ≤ I ⊓ fixV (autSub L (redU L A)) := by
     rw [commSub, Subgroup.closure_le]
     rintro _ ⟨x, hx, w, hw, rfl⟩

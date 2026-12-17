@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeFive
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedW
 public import CFSG.Quasithin.Background.KnownMultL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Module
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -50,13 +54,13 @@ theorem Lin2Cfg.pCoreOf_le_centerOf (h8 : Lemma2_4_8) (h246 : Lemma246Chi)
   have hPQ : P ≤ Q := by
     by_contra hnle
     have hW2 : IsPGroup 2 (Q ⊔ P : Subgroup G) :=
-      isPGroup_sup_of_le_normalizer_two hQNP
+      Quasithin.szN10_isPGroup_sup hQNP
         (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H) hP2
     rw [sup_comm] at hW2
     have hlt : Q < P ⊔ Q :=
       lt_of_le_of_ne le_sup_right fun heq => hnle (le_sup_left.trans heq.ge)
-    obtain ⟨w, hw, hwN, hwQ⟩ := A4.exists_mem_normalizer_not_mem hW2 hlt
-    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_of_le_normalizer hQNP).1 hw
+    obtain ⟨w, hw, hwN, hwQ⟩ := exists_mem_normalizer_ssub_twoGroup hW2 hlt
+    obtain ⟨p, hp, q, hq, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hQNP).1 hw
     have hpN : p ∈ Subgroup.normalizer (Q : Set G) := by
       have : p = (p * q) * q⁻¹ := by group
       rw [this]
@@ -78,7 +82,7 @@ theorem Lin2Cfg.exists_fixed_vertex (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S 
   have hZS : centerOf L ≤ S := by
     have h1 : centerOf L ≤ blockU L := by
       rw [← blockZ_eq_centerOf hcfg.charTwo_L hQL]
-      exact blockZ_le_blockU L
+      exact H13.Ch4.G2Ru.blockZ_le_blockU L
     rw [hUH] at h1
     exact h1.trans hcfg.Q_le_S
   have hSn : S ≤ Subgroup.normalizer (centerOf L : Set G) := by
@@ -158,7 +162,7 @@ theorem Lin2Cfg.false_of_l34 (h8 : Lemma2_4_8)
     intro z hz
     have hzU : z ∈ blockU L := by
       have : z ∈ blockZ L := by rw [hZeq]; exact hz
-      exact blockZ_le_blockU L this
+      exact H13.Ch4.G2Ru.blockZ_le_blockU L this
     exact ⟨hUR hzU, Subgroup.mem_centralizer_iff.2 fun r hr =>
       Subgroup.mem_centralizer_iff.1 hz.2 r (hRL hr)⟩
   have hPQ : P ≤ conjR (blockU L) x := by
@@ -192,7 +196,7 @@ theorem Lin2Cfg.false_of_l34 (h8 : Lemma2_4_8)
     have hzQ : z ∈ conjR (blockU L) x := by
       refine conjR_mono ?_ x hz
       rw [← hZeq]
-      exact blockZ_le_blockU L
+      exact H13.Ch4.G2Ru.blockZ_le_blockU L
     refine hfix z hzQ fun g hg => ?_
     have hgW : x * g * x⁻¹ ∈ L := mem_conjR.1 (hNW hg)
     have hzc : x * z * x⁻¹ ∈ centerOf L := mem_conjR.1 hz
@@ -210,7 +214,7 @@ theorem Lin2Cfg.false_of_l34 (h8 : Lemma2_4_8)
   have hZS : centerOf L ≤ S := by
     have h1 : centerOf L ≤ blockU L := by
       rw [← hZeq]
-      exact blockZ_le_blockU L
+      exact H13.Ch4.G2Ru.blockZ_le_blockU L
     rw [hUQ] at h1
     exact h1.trans hcfg.Q_le_S
   have hHN : H ≤ Subgroup.normalizer (centerOf L : Set G) := by
@@ -276,16 +280,16 @@ theorem lemma2_4_11_core_of_inputs
   have hv₀2 : v₀ ^ 2 = 1 := hZel.2 v₀ hv₀Z
   have hv₀X : v₀ ∈ X := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hzp : IsPGroup 2 (Subgroup.zpowers v₀) := by
-    have hE := isElemAbelian_zpowers_of_sq_eq_one hv₀2
+    have hE := Setup.Campbell.isElemAbelian_zpowers hv₀2
     exact fun y => ⟨1, Subtype.ext (by simpa using hE.2 y y.2)⟩
   have hXn : X ≤ Subgroup.normalizer ((Subgroup.zpowers v₀ : Subgroup G) : Set G) := by
-    refine le_normalizer_of_commute fun a ha b hb => ?_
+    refine le_normalizer_of_elementwise_commute fun a ha b hb => ?_
     have hc : X = Subgroup.centralizer ((Subgroup.zpowers v₀ : Subgroup G) : Set G) := by
       rw [hX, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     rw [hc] at hb
     exact Subgroup.mem_centralizer_iff.1 hb a ha
   have hv₀P : v₀ ∈ pCoreOf 2 X :=
-    le_pCoreOf_of_normalizes (Subgroup.zpowers_le.2 hv₀X) hXn hzp (Subgroup.mem_zpowers v₀)
+    GroupTheory.le_pCoreOf_of_le_normalizer' (Subgroup.zpowers_le.2 hv₀X) hXn hzp (Subgroup.mem_zpowers v₀)
   have hPX : pCoreOf 2 X ≠ ⊥ := fun h => hv₀1 (by
     have := hv₀P
     rw [h, Subgroup.mem_bot] at this
@@ -335,12 +339,12 @@ theorem lemma2_4_11_core_of_inputs
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKX).symm hq
     · have := A3.subnormal_comap X.subtype (subnormal_of_mem_cComp hK)
       rw [show X.comap X.subtype = ⊤ from Subgroup.subgroupOf_self X] at this
-      exact A3.subnormal_top_iff.mp this
+      exact IsSubnormal.top_iff.mp this
   have hKlW : IsListedComponentW M S K z :=
     hlist G T M hcfg.cs.setting X S T' z hX0 hSXM hT' hST' hz hz1 hz2 K hKc
   have hv₀L : v₀ ∈ L := hv₀Z.1
   have hv₀K : v₀ ∈ pCoreOf 2 K :=
-    le_pCoreOf_of_normalizes (Subgroup.zpowers_le.2 (hLK hv₀L)) (hKX.trans hXn) hzp
+    GroupTheory.le_pCoreOf_of_le_normalizer' (Subgroup.zpowers_le.2 (hLK hv₀L)) (hKX.trans hXn) hzp
       (Subgroup.mem_zpowers v₀)
   have hKO : pCoreOf 2 K ≠ ⊥ := fun h => hv₀1 (by
     have := hv₀K
@@ -366,7 +370,7 @@ theorem lemma2_4_11_core_of_inputs
         (Subgroup.mem_centralizer_iff.1 (hZK ((hNP k).1 hk)).2 (y : G) y.2)
     have hZU : centerOf L ≤ blockU L := by
       rw [← blockZ_eq_centerOf hcfg.charTwo_L hOL]
-      exact blockZ_le_blockU L
+      exact H13.Ch4.G2Ru.blockZ_le_blockU L
     exact false_of_m22_cover hm22 hcfg.one_lt e hNc hUK hUel (hcfg.card_blockU h8 hZ) hZU hZel
       hZcard fun k hk => (hOK.trans hPZ) ((hNP k).1 hk)
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.DceS5Step
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -232,7 +234,7 @@ theorem walkOK_spec {FB HB GB TB WD : ℕ → ℕ} {sh wd ND nH nT nW W Wi i Jf 
   obtain ⟨e5, r⟩ := andL_iff.1 r
   obtain ⟨e6, e7⟩ := andL_iff.1 r
   exact ⟨_, Nat.blt_eq.mp e1, _, Nat.blt_eq.mp e2, _, Nat.blt_eq.mp e3, _, Nat.blt_eq.mp e4, _, _, _,
-    Nat.blt_eq.mp e5, (notL_eq _).1 e6, Nat.eq_of_beq_eq_true e7⟩
+    Nat.blt_eq.mp e5, (CFSG.Certificates.DS5.notL_iff _).1 e6, Nat.eq_of_beq_eq_true e7⟩
 
 section Facts
 
@@ -253,7 +255,7 @@ theorem exists_w {nxf : ℕ → ℕ}
     · exact h
     · omega
     · omega
-  refine exists_tree NF (fun i => nxf (i + 1) = nxf i + 1) (fun i => rD (rec FB sh wd i))
+  refine exists_tree_w NF (fun i => nxf (i + 1) = nxf i + 1) (fun i => rD (rec FB sh wd i))
     (fun i => rDp (rec FB sh wd i)) (fun i => uv φ HB GB x (rJ (rec FB sh wd i)))
     (fun i hi ht => ?_) (fun i hi i' hi' ht ht' e => ?_)
   · obtain ⟨-, h2, h3, -⟩ := treeOK_spec (htree i hi ht)

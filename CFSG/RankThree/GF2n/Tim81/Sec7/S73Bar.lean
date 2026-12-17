@@ -5,6 +5,7 @@ import CFSG.RankThree.GF2n.Tim81.Sec4.CentralQuot
 import CFSG.Adapters.QiuzhenLegacy.Compat.G6.CentralizerControl
 import CFSG.GroupTheory.CoprimeActionSupport.NormalPSubgroupMeetsCenter
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -186,7 +187,7 @@ theorem oddCore_yOf_le (hE : EpsIn M V h) :
   have hOYcop : Nat.Coprime 2 (Nat.card OY) := hOYodd.coprime_two_left
   have hOYnorm : yOf h ≤ Subgroup.normalizer (OY : Set G) := by
     rw [hOY]
-    exact le_normalizer_map_subtype (yOf h) (pPrimeCore 2 ↥(yOf h))
+    exact le_normalizer_map_subtype' (yOf h) (pPrimeCore 2 ↥(yOf h))
   constructor
   · have hcomm : OY ≤ Subgroup.centralizer (V : Set G) :=
       CentralTI.le_centralizer_of_odd_card (T := V) (O := OY) hE.root.elem
@@ -200,11 +201,11 @@ theorem oddCore_yOf_le (hE : EpsIn M V h) :
     have hOYnormal : (OY.subgroupOf (rOf M h)).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hOYR).mpr
         ((inf_le_right : rOf M h ≤ yOf h).trans hOYnorm)
-    exact subgroupOf_le_pPrimeCore_map (p := 2) hOYR hOYcop
+    exact subgroupOf_le_pPrimeCore_map_local (p := 2) hOYR hOYcop
   · intro y hy
     refine CentralTI.le_centralizer_of_odd_card (T := conjSubgroup y V) (O := OY)
       (isElemAbelian_conjSubgroup hE.root.elem y) ?_ (isTI_conjSubgroup hE.root.ti y) ?_ hOYodd
-    · rw [card_conjSubgroup]
+    · rw [Stroth80.natCard_conjSubgroup]
       exact hE.root.four_le_card
     · exact (hE.conjSubgroup_le_yOf hy).trans hOYnorm
 
@@ -218,7 +219,7 @@ theorem disjoint_conj_oddCore (hE : EpsIn M V h) {y : G} (_hy : y ∈ yOf h) :
     hE.root.isPGroup_V.map (MulAut.conj y).toMonoidHom
   have hodd : Odd (orderOf x) :=
     hE.odd_oddCore_yOf.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hxO)
-  exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_isPGroup hV2 hxV hodd)
+  exact Subgroup.mem_bot.mpr (Quasithin.F53Push.eq_one_of_odd_of_mem hV2 hxV hodd)
 
 theorem mem_conj_of_mul_self_eq_one_of_mem_sup (hE : EpsIn M V h) {y x : G}
     (hy : y ∈ yOf h)
@@ -230,7 +231,7 @@ theorem mem_conj_of_mul_self_eq_one_of_mem_sup (hE : EpsIn M V h) {y x : G}
     exact (hE.oddCore_yOf_le).2 y hy
   have hUV : OY ≤ Subgroup.normalizer (conjSubgroup y V : Set G) :=
     hcomm.trans (Subgroup.centralizer_le_normalizer _)
-  obtain ⟨v, hv, o, ho, hvo⟩ := exists_mul_of_mem_sup hUV hx
+  obtain ⟨v, hv, o, ho, hvo⟩ := exists_mul_of_sup hUV hx
   have hv2 : v * v = 1 := by
     have := (isElemAbelian_conjSubgroup hE.root.elem y).2 v hv
     rwa [pow_two] at this
@@ -289,14 +290,14 @@ theorem card_barY (hE : EpsIn M V h) {y : G} (hy : y ∈ yOf h) :
   have hcard : Nat.card (barY h (conjSubgroup y V)) = Nat.card ↥(conjSubgroup y V) := by
     rw [barY_eq_range_barMap h hK]
     exact (Nat.card_congr (MulEquiv.ofBijective φ.rangeRestrict hbij).toEquiv).symm
-  rw [hcard, card_conjSubgroup]
+  rw [hcard, Stroth80.natCard_conjSubgroup]
 
 theorem mem_V_of_mem_oOf_sup_V (hE : EpsIn M V h) {z : G} (hz : z ∈ oOf M h ⊔ V)
     (hz2 : ∃ k, orderOf z = 2 ^ k) : z ∈ V := by
   obtain ⟨k, hk⟩ := hz2
   have hOVnorm : V ≤ Subgroup.normalizer (oOf M h : Set G) :=
-    hE.le_rOf.trans (le_normalizer_map_subtype (rOf M h) (pPrimeCore 2 ↥(rOf M h)))
-  obtain ⟨o, ho, v, hv, hzv⟩ := exists_mul_of_mem_sup hOVnorm hz
+    hE.le_rOf.trans (le_normalizer_map_subtype' (rOf M h) (pPrimeCore 2 ↥(rOf M h)))
+  obtain ⟨o, ho, v, hv, hzv⟩ := exists_mul_of_sup hOVnorm hz
   have hcomm : Commute o v := hE.oOf_commute_V ho hv
   rcases k with _ | k
   · have hz1 : z = 1 := orderOf_eq_one_iff.mp (by simpa using hk)
@@ -411,7 +412,7 @@ theorem normalizer_barY (hE : EpsIn M V h) :
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥(yOf h)) g
     have hconj : conjSubgroup (QuotientGroup.mk' (pPrimeCore 2 ↥(yOf h))
         (⟨(y : G), y.2⟩ : ↥(yOf h))) (barY h V) = barY h V :=
-      conjSubgroup_eq_self_iff.mpr hg
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg
     rw [barY_conj h y.2 hE.le_yOf] at hconj
     have hle : conjSubgroup (y : G) V ≤ V := by
       intro x hx
@@ -434,8 +435,8 @@ theorem normalizer_barY (hE : EpsIn M V h) :
       rw [← hvx]
       exact v.2
     have hyV : conjSubgroup (y : G) V = V :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
-    have hyM : (y : G) ∈ M := hE.root.normalizer_eq ▸ conjSubgroup_eq_self_iff.mp hyV
+      Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
+    have hyM : (y : G) ∈ M := hE.root.normalizer_eq ▸ LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hyV
     have hyR : (y : G) ∈ rOf M h := ⟨hyM, y.2⟩
     rw [mem_barY_iff h (rOf_le_yOf (M := M) (h := h))]
     exact ⟨⟨(y : G), hyR⟩, by
@@ -449,13 +450,13 @@ theorem normalizer_barY (hE : EpsIn M V h) :
     have hrM : (r : G) ∈ M := (Subgroup.mem_inf.mp r.2).1
     have hrY : (r : G) ∈ yOf h := (Subgroup.mem_inf.mp r.2).2
     have hV : conjSubgroup (r : G) V = V :=
-      conjSubgroup_eq_self_iff.mpr (hE.root.le_normalizer hrM)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hE.root.le_normalizer hrM)
     have hq : barMap h (rOf_le_yOf (M := M) (h := h)) r =
         QuotientGroup.mk' (pPrimeCore 2 ↥(yOf h)) ⟨(r : G), hrY⟩ := by
       apply congrArg (QuotientGroup.mk' (pPrimeCore 2 ↥(yOf h)))
       apply Subtype.ext
       rfl
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     rw [hq, barY_conj h hrY hE.le_yOf, hV]
 
 theorem inf_centralizer_le_V (hE : EpsIn M V h) {T : Subgroup G} (hTR : T ≤ rOf M h)
@@ -508,7 +509,7 @@ private theorem conjSubgroup_eq_of_normalizes_twoGroup (hE : EpsIn M V h)
       exact Subgroup.mem_centralizer_iff.mp hzC t t.2
   have hxNZ : x ∈ Subgroup.normalizer (Z : Set G) := by
     rw [← hWZ]
-    exact mem_normalizer_map_subtype_of_characteristic hxT (Subgroup.center ↥T)
+    exact Monster.Existence.StdOdd.mem_normalizer_map_characteristic hxT (Subgroup.center ↥T)
   have hVx : V ⊓ conjSubgroup x V ≠ ⊥ := by
     intro hbot
     obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hZne
@@ -566,7 +567,7 @@ private theorem sylow_le_rOf (hE : EpsIn M V h) {S : Sylow 2 ↥(yOf h)} {P0 : S
     rw [← hEq]
     exact inf_le_right
   have hgrowth := CFSG.GroupTheory.FT63ChII.lt_inf_normalizer_of_lt (q := 2) hS2 hTlt
-  obtain ⟨x, hxN, hxT⟩ := _root_.IsConcreteLE.exists_of_lt hgrowth
+  obtain ⟨x, hxN, hxT⟩ := _root_.exists_mem_notMem_of_lt hgrowth
   have hxS : x ∈ Sfun := (Subgroup.mem_inf.mp hxN).1
   have hxNT : x ∈ Subgroup.normalizer (T : Set G) := (Subgroup.mem_inf.mp hxN).2
   have hxY : x ∈ yOf h := hSfunY hxS
@@ -579,7 +580,7 @@ private theorem sylow_le_rOf (hE : EpsIn M V h) {S : Sylow 2 ↥(yOf h)} {P0 : S
   have hZV : Z ≤ V := hE.inf_centralizer_le_V inf_le_right hP0_T' hT2
   have hxV : conjSubgroup x V = V :=
     hE.conjSubgroup_eq_of_normalizes_twoGroup hT2 hTne hZV hxNT
-  have hxM : x ∈ M := hE.root.normalizer_eq ▸ conjSubgroup_eq_self_iff.mp hxV
+  have hxM : x ∈ M := hE.root.normalizer_eq ▸ LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxV
   exact hxT (Subgroup.mem_inf.mpr ⟨hxS, ⟨hxM, hxY⟩⟩)
 
 private theorem eq_one_of_commute_of_odd_orderOf_of_dvd_two {H : Type*} [Group H]
@@ -687,8 +688,8 @@ private theorem mem_barY_of_mem_sup (hE : EpsIn M V h) {Sbar : Sylow 2 (YBar h)}
     zbar ∈ barY h V := by
   have hOVnorm : V ≤ Subgroup.normalizer (oOf M h : Set G) :=
     hE.le_rOf.trans
-      (le_normalizer_map_subtype (rOf M h) (pPrimeCore 2 ↥(rOf M h)))
-  obtain ⟨o, ho, v, hv, hcov⟩ := exists_mul_of_mem_sup hOVnorm hcOV
+      (le_normalizer_map_subtype' (rOf M h) (pPrimeCore 2 ↥(rOf M h)))
+  obtain ⟨o, ho, v, hv, hcov⟩ := exists_mul_of_sup hOVnorm hcOV
   have hoY : o ∈ yOf h := rOf_le_yOf (oOf_le_rOf ho)
   have hvY : v ∈ yOf h := hE.le_yOf hv
   let q := QuotientGroup.mk' (pPrimeCore 2 ↥(yOf h))
@@ -894,13 +895,13 @@ private theorem map_pCore_le_barY (hE : EpsIn M V h) {K : Subgroup (YBar h)}
       exact Subgroup.mem_inf.mpr ⟨hwVbar, hmemconj⟩
     exact hwne (Subgroup.mem_bot.mp hmem)
   have hN : (q : YBar h) ∈ Subgroup.normalizer (barY h V : Set (YBar h)) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     rcases hE.isTI_barY (q : YBar h) with hbot | hT
     · exact absurd hbot hinter
     · have hle : barY h V ≤ conjSubgroup (q : YBar h) (barY h V) :=
         (hT.symm.le).trans inf_le_right
       have heq : barY h V = conjSubgroup (q : YBar h) (barY h V) :=
-        Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+        Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
       exact heq.symm
   rwa [hE.normalizer_barY] at hN
 
@@ -1009,7 +1010,7 @@ private theorem closure_conj_eq_V (hE : EpsIn M V h) {K' : Subgroup G}
       exact Subgroup.mem_map.mpr ⟨y, hy, by simp⟩
   have hK'N : K' ≤ Subgroup.normalizer (W : Set G) := by
     intro k hk
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     change (Subgroup.closure s).map (MulAut.conj k).toMonoidHom = Subgroup.closure s
     rw [MonoidHom.map_closure]
     change Subgroup.closure ((MulAut.conj k) '' s) = Subgroup.closure s
@@ -1065,8 +1066,8 @@ theorem le_of_pCore_ne_bot (hE : EpsIn M V h) {K : Subgroup (YBar h)}
       exact Subgroup.subset_closure ⟨x, hx, ha⟩
     have hVxV : conjSubgroup x V ≤ V := hVxW.trans (le_of_eq hWV)
     have hVxEq : conjSubgroup x V = V :=
-      Subgroup.eq_of_le_of_card_ge hVxV (by rw [card_conjSubgroup])
-    exact ⟨hE.root.normalizer_eq ▸ conjSubgroup_eq_self_iff.mp hVxEq, hK'Y hx⟩
+      Subgroup.eq_of_le_of_card_ge hVxV (by rw [Stroth80.natCard_conjSubgroup])
+    exact ⟨hE.root.normalizer_eq ▸ LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hVxEq, hK'Y hx⟩
   intro q hq
   obtain ⟨x, hxq⟩ := (mem_barY_iff h hK'Y).mp (hK'bar.symm ▸ hq)
   rw [← hxq]

@@ -6,9 +6,10 @@ public import Certificates.Certificate2085
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -93,7 +94,7 @@ theorem permOfArr_natImg
     {j : ℕ} (hj : j < 5) :
     Monster.B.Co2.permOfArr 12 (natImgs natStrongArr FAData.aWords)[j]! =
       (thetaJ ⟨aGenJ j, aGenJ_mem j⟩ : Perm (Fin 12)) := by
-  rw [natImgs, map_getElem! _ _ (by rw [aWords_size]; exact hj),
+  rw [natImgs, getElem!_map_of_lt _ _ (by rw [aWords_size]; exact hj),
     permOfArr_eq_of_prep (prep_natWord (aWords_letters hj))]
   exact (thetaJ_hWord _).symm
 
@@ -114,7 +115,7 @@ theorem card_B5 :
   have h := five_small_parts.1
   unfold natChainOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
-  rw [← Subgroup.card_map_of_injective thetaHom_injective, B5_map,
+  rw [← Subgroup.card_map_of_injective HardMathSupport.Timmesfeld.SporadicBalance.thetaHom_inj, B5_map,
     card_arrGen_of_chainCheck (by norm_num) (by decide) h.2]
   rfl
 

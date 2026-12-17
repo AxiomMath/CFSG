@@ -193,16 +193,10 @@ private theorem coordWeight_ne_zero {δ : K} (hδ : δ ≠ 0) :
   intro i
   fin_cases i <;> simp [coordWeight, hδ, one_ne_zero]
 
-private theorem two_ne_zero_of_odd (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 := by
-  let : Fintype K := Fintype.ofFinite K
-  exact CFSG.RankThree.Classical.two_ne_zero_of_card_odd (K := K) (by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.odd_iff.mp hodd)
-
 private theorem natCard_coordOrthogonal (hodd : Odd (Nat.card K)) {δ : K} (hδ : δ ≠ 0) :
     (Nat.card (TauCeti.QuadraticMap.orthogonalGroup (coordForm (K := K) δ)) : ℤ) =
       2 * (Nat.card K : ℤ) * ((Nat.card K : ℤ) ^ 2 - 1) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd (K := K) hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (F := K) hodd
   have hchar : ringChar K ≠ 2 := by
     intro h
     have : CharP K 2 := by simpa [h] using ringChar.charP K
@@ -211,7 +205,7 @@ private theorem natCard_coordOrthogonal (hodd : Odd (Nat.card K)) {δ : K} (hδ 
   have hB : (QuadraticMap.polarBilin (coordForm (K := K) δ)).Nondegenerate := by
     rw [coordForm_eq_weighted]
     exact QuadraticMap.nondegenerate_polar_iff.mpr
-      (QuadraticMap.nondegenerate_weightedSumSquares
+      (QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr
         (fun i => isRegular_iff_ne_zero.mpr (coordWeight_ne_zero (K := K) hδ i)))
   have hdim : Module.finrank K (Fin 3 → K) = 3 := by simp
   have hraw := CFSG.GroupTheory.WeirSylow.natCard_orthogonalGroup_odd (K := K)
@@ -276,7 +270,7 @@ private theorem coordSylow_exists (hodd : Odd (Nat.card K)) {δ : K} (hδ : δ �
         (coordForm (K := K) δ).polarBilin (Pi.single (1 : Fin 3) 1) x = 0 →
         (b : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K)) x = x) := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd (K := K) hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (F := K) hodd
   let q : ℕ := Nat.card K
   obtain ⟨ε, hε, hq, m, n, _h, hm, hn, hoddn, _hq2h, _hoddh⟩ :=
     CFSG.NumberTheory.exists_sign_mod_four_odd_cofactors (q := Nat.card K) hodd
@@ -708,7 +702,7 @@ private theorem exists_coord_isometry (Q : QuadraticForm K W) (hodd : Odd (Nat.c
   have _hδ : δ ≠ 0 := by
     dsimp [δ]
     simpa using hlast
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd (K := K) hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (F := K) hodd
   let : Invertible (2 : K) := invertibleOfNonzero h2
   have hO : LinearMap.IsOrthoᵢ (QuadraticMap.associated Q) ⇑e := by
     intro i j hij

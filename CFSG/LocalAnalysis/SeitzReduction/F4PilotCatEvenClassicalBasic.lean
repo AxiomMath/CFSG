@@ -52,7 +52,7 @@ theorem notSp6Components_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃
   obtain ⟨t, n, f, hT, hadm, hm, hne⟩ :=
     h _ (LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 e hP)
   exact ⟨t, n, f, hT, hadm,
-    LieType.CurtisTits.lieModel_of_mulEquiv (P.equivMapOfInjective e.toMonoidHom e.injective).symm
+    LieModel.of_mulEquiv (P.equivMapOfInjective e.toMonoidHom e.injective).symm
       hm, hne⟩
 
 theorem notSp6Components_of_forall_not {X : Type} [Group X]
@@ -62,25 +62,25 @@ theorem notSp6Components_of_forall_not {X : Type} [Group X]
 theorem notSp6Components_of_isCharacteristicP {X : Type} [Group X] [Finite X]
     (h : IsCharacteristicP 2 X) : NotSp6Components X :=
   notSp6Components_of_forall_not
-    (ComponentClassification.CatLeafProof.not_isPComponent_of_isCharacteristicP h)
+    (ComponentClassification.Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP h)
 
 theorem notSp6Components_of_isSimpleGroup {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     {t : StatedLieTag} {n f : ℕ} (hT : ClassicalOrSuzukiTag t) (hadm : StatedLieAdmissible t n 2 f)
     (hm : LieModel X t n 2 f) (hne : ¬ (t = .PSp ∧ n = 3)) : NotSp6Components X := by
   intro P hP
   have htop := ComponentClassification.GrSLit.eq_top_of_isPComponent_of_isSimpleGroup hP
-  exact ⟨t, n, f, hT, hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨t, n, f, hT, hadm, LieModel.of_mulEquiv
     ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv).symm hm, hne⟩
 
 theorem two_dvd_card_of_lieModel_PSp_three_two {D : Type} [Group D] {f : ℕ}
     (h : LieModel D .PSp 3 2 f) : 2 ∣ Nat.card D := by
-  have hf : 1 ≤ f := (statedClassicalModel_of_lieModel_psp h).1.2.1
+  have hf : 1 ≤ f := (GH74.Generic.stated_of_lieModel_PSp h).1.2.1
   rw [card_of_lieModel_PSp_three_two h]
   exact Dvd.dvd.mul_right (dvd_pow (dvd_pow_self 2 (by omega)) (by norm_num)) _
 
 theorem two_pow_nine_dvd_card_of_lieModel_PSp_three_two {D : Type} [Group D] {f : ℕ}
     (h : LieModel D .PSp 3 2 f) : 2 ^ 9 ∣ Nat.card D := by
-  have hf : 1 ≤ f := (statedClassicalModel_of_lieModel_psp h).1.2.1
+  have hf : 1 ≤ f := (GH74.Generic.stated_of_lieModel_PSp h).1.2.1
   rw [card_of_lieModel_PSp_three_two h]
   exact Dvd.dvd.mul_right (pow_dvd_pow_of_dvd (dvd_pow_self 2 (by omega)) 9) _
 
@@ -171,10 +171,10 @@ theorem sp6_of_isComponent_statedSp (hdet : Sp6EvenTypeDet) {X : Type} [Group X]
   have hDtop := eq_top_of_isComponent_of_isSimpleGroup hD
   let eD : D ≃* X := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
   obtain ⟨htt, hr3, hgf⟩ := hdet D f t r' g (classicalOrSuzukiTag_of_admissible hadm hr') hD6 hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hm)
+    (LieModel.of_mulEquiv eD.symm hm)
   have hrr := ht htt
   subst htt
-  refine ⟨hrr ▸ hr3, hgf, LieType.CurtisTits.lieModel_of_mulEquiv eD hD6⟩
+  refine ⟨hrr ▸ hr3, hgf, LieModel.of_mulEquiv eD hD6⟩
 
 @[expose] def SpFixedOrNotSp6 (X : Type) [Group X] (R : ℕ → ℕ → Prop) : Prop :=
   (∃ (k : Type) (_ : Field k) (_ : Finite k) (r g : ℕ), Nat.card k = 2 ^ g ∧ 1 ≤ r ∧ R r g ∧

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426Psi
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264AltZ
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264AltUtil
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -41,7 +43,7 @@ theorem exists_lift {K : Subgroup Y} (hK : K.Normal) (hq : CFSG.Open.IsQuasisimp
     obtain ⟨k, hk⟩ := KD1426Psi.piK_surjective K eK x
     exact ⟨k, hk⟩
   have hQcard : Nat.card (T0.comap π) = 4 * Nat.card Z := by
-    rw [KD264Util.card_comap_eq_mul π T0 hrange, hT0, hker]
+    rw [card_comap_eq π T0 hrange, hT0, hker]
   have h4dvd : 2 ^ 2 ∣ Nat.card (T0.comap π) := by
     rw [hQcard]
     rcases hZc with h | h <;> rw [h] <;> norm_num
@@ -83,7 +85,7 @@ theorem exists_lift {K : Subgroup Y} (hK : K.Normal) (hq : CFSG.Open.IsQuasisimp
     intro h
     have hc := Subgroup.mem_center_iff.1 hz h
     rw [← hc, mul_inv_cancel_right]
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hZnorm
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZnorm
   rw [hTKbot, Subgroup.card_bot, hTKcard, mul_one] at hprod
   have hsup : TK ⊔ Z = T0.comap π := by
     apply Subgroup.eq_of_le_of_card_ge (sup_le hTKQ hZQ)

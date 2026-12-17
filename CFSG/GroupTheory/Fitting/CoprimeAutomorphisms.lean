@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 import CFSG.LocalAnalysis.ComponentClassification.CoprimeAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,7 +13,7 @@ theorem mulAut_eq_one_of_fixes_fittingSubgroup
     (φ : MulAut G) (m : ℕ) (hpower : φ ^ m = 1)
     (hcoprime : Nat.Coprime m (Nat.card (fittingSubgroup G)))
     (hfixed : ∀ x ∈ fittingSubgroup G, φ x = x) : φ = 1 := by
-  apply ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement
+  apply eq_one_of_fixed_displacement
     (fittingSubgroup G) φ m hpower hcoprime hfixed
   intro x
   apply centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hsolv

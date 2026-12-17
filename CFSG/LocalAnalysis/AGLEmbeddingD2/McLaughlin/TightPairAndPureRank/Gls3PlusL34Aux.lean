@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.GLBCoreNormalizer
 public import CFSG.RankThree.Asc83Table.Automizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharBase
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Gls3PlusGLB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,21 +17,11 @@ section Plane
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem zpowers_eq_of_mem_of_orderOf {y z : X} (hy : orderOf y = 3) (hz : z ∈ Subgroup.zpowers y)
-    (hz1 : z ≠ 1) : Subgroup.zpowers z = Subgroup.zpowers y := by
-  have hzo : orderOf z = 3 := by
-    have hdvd : orderOf z ∣ 3 := hy ▸ orderOf_dvd_of_mem_zpowers hz
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hz1
-    · exact h
-  refine Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).2 hz) ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers, hy, hzo]
-
 theorem exists_plane_not_le {K P : Subgroup X} (hP : IsPGroup 3 P) (hexp : ∀ x ∈ P, x ^ 3 = 1)
     (hT : ∃ t ∈ P ⊓ K, t ≠ 1) (hnot : ¬ P ≤ K) :
     ∃ A : Subgroup X, A ≤ P ∧ CFSG.Open.IsElemAbelian 3 A ∧ Nat.card A = 3 ^ 2 ∧ ¬ A ≤ K := by
   have hp3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨y, hyP, hyK⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨y, hyP, hyK⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hy1 : y ≠ 1 := fun h => hyK (h ▸ one_mem K)
   have hyo : orderOf y = 3 := orderOf_eq_prime (hexp y hyP) hy1
   have hz : ∃ z ∈ P, z ≠ 1 ∧ y * z = z * y ∧ z ∉ Subgroup.zpowers y := by
@@ -45,7 +36,7 @@ theorem exists_plane_not_le {K P : Subgroup X} (hP : IsPGroup 3 P) (hexp : ∀ x
       congrArg Subtype.val (Subgroup.mem_center_iff.mp c.2 ⟨x, hx⟩)
     by_cases hmem : ((c : ↥P) : X) ∈ Subgroup.zpowers y
     ·
-      have heq := zpowers_eq_of_mem_of_orderOf hyo hmem hc1'
+      have heq := zpowers_eq_of_mem hyo hmem hc1'
       have hyc : y ∈ Subgroup.zpowers ((c : ↥P) : X) := heq ▸ Subgroup.mem_zpowers y
       have hycomm : ∀ x ∈ P, y * x = x * y := by
         intro x hx
@@ -54,7 +45,7 @@ theorem exists_plane_not_le {K P : Subgroup X} (hP : IsPGroup 3 P) (hexp : ∀ x
         exact ((Commute.zpow_right (show Commute x ((c : ↥P) : X) from hcomm x hx) i).eq).symm
       obtain ⟨t, htPK, ht1⟩ := hT
       refine ⟨t, htPK.1, ht1, hycomm t htPK.1, fun hty => ?_⟩
-      have heq' := zpowers_eq_of_mem_of_orderOf hyo hty ht1
+      have heq' := zpowers_eq_of_mem hyo hty ht1
       have : y ∈ Subgroup.zpowers t := heq' ▸ Subgroup.mem_zpowers y
       obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp this
       apply hyK
@@ -72,7 +63,7 @@ theorem exists_plane_not_le {K P : Subgroup X} (hP : IsPGroup 3 P) (hexp : ∀ x
     rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
       ← Subgroup.zpowers_eq_closure]
   refine ⟨Subgroup.closure ({y, z} : Set X), (Subgroup.closure_le P).2 hS, ?_, ?_, ?_⟩
-  · refine CFSG.AGLEmbedding.isElemAbelian_closure ?_ ?_
+  · refine Open.IsElemAbelian.closure_of_commute ?_ ?_
     · intro a ha b hb
       rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
       · rfl
@@ -90,8 +81,8 @@ theorem exists_plane_not_le {K P : Subgroup X} (hP : IsPGroup 3 P) (hexp : ∀ x
       have hwy : (w : X) ∈ Subgroup.zpowers y := w.2.1
       have hwz : (w : X) ∈ Subgroup.zpowers z := w.2.2
       have hw1 : (w : X) ≠ 1 := fun h => hw (Subtype.ext h)
-      have h1 := zpowers_eq_of_mem_of_orderOf hyo hwy hw1
-      have h2 := zpowers_eq_of_mem_of_orderOf hzo hwz hw1
+      have h1 := zpowers_eq_of_mem hyo hwy hw1
+      have h2 := zpowers_eq_of_mem hzo hwz hw1
       exact hzy (by
         have : z ∈ Subgroup.zpowers (w : X) := h2.symm ▸ Subgroup.mem_zpowers z
         rwa [h1] at this)

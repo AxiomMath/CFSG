@@ -130,16 +130,16 @@ end Minus
 
 theorem a2l_not_inChev2_pOmegaOdd33 (hC : HypA2.ChevOddInChev2) {S : Type} [Group S] [Finite S]
     (h : LieModel S .POmegaOdd 3 3 1) : ¬ GH74.GLS.InChev2 S := fun hI =>
-  a2l_false_of_card (hC S 3 Nat.prime_three (by norm_num) ⟨.POmegaOdd, 3, 1, h⟩ hI)
+  false_of_card (hC S 3 Nat.prime_three (by norm_num) ⟨.POmegaOdd, 3, 1, h⟩ hI)
     (c := Open.ordBC 3 (3 ^ 1))
     ((CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (by norm_num)
-      (GH74.statedClassicalModel_of_lieModel (by norm_num) h)).2.2.2.1 rfl) (by decide)
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.2.2.1 rfl) (by decide)
 
 theorem a2l_not_inChev2_pOmegaMinus43 (hC : HypA2.ChevOddInChev2) {S : Type} [Group S] [Finite S]
     (h : LieModel S .POmegaMinus 4 3 1) : ¬ GH74.GLS.InChev2 S := fun hI =>
-  a2l_false_of_card (hC S 3 Nat.prime_three (by norm_num) ⟨.POmegaMinus, 4, 1, h⟩ hI)
+  false_of_card (hC S 3 Nat.prime_three (by norm_num) ⟨.POmegaMinus, 4, 1, h⟩ hI)
     (c := Open.ordTwistedD 4 (3 ^ 1))
     ((CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (by norm_num)
-      (GH74.statedClassicalModel_of_lieModel (by norm_num) h)).2.2.2.2.2 rfl) (by decide)
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.2.2.2.2 rfl) (by decide)
 
 end CFSG.OddStandard.SmallF3.HypA2Leaves

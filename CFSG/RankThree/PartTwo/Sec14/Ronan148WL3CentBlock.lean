@@ -29,7 +29,7 @@ variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
 
 theorem frobGL_diagE (σ : K ≃+* K) {ε : Kˣ} (hσε : σ (ε : K) = ε) :
     frobGL σ (diagE ε) = diagE ε := by
-  rw [diagE, frobGL_diagUnits, map_one]
+  rw [diagE, Sec15.F153L3K.FusTor.frobGL_diagUnits_fus, map_one]
   congr 1
   exact Units.ext hσε
 
@@ -156,7 +156,7 @@ theorem IsBlockAct.mapsTo_blockTorusSub (hK : PiField π p f K) {n : ℕ}
         (Units.map (σ : K →* K) (v : Kˣ))⁻¹ ^ 2 := by rw [map_pow, map_inv]
     rw [coe_blockTorus, he, hβ _ hs]
     simp only [hT]
-    rw [frobGL_diagUnits, hσv, commute_diagUnits_of_commute_diagE hε hg, mul_inv_cancel_right]
+    rw [Sec15.F153L3K.FusTor.frobGL_diagUnits_fus, hσv, commute_diagUnits_of_commute_diagE hε hg, mul_inv_cancel_right]
 
 theorem CentConfig.false_of_field_typeTwo (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (h8 : ¬ (π = false ∧ p ^ f = 8)) (hc : CentConfig π p f K α e₀) {ε : Kˣ}
@@ -213,7 +213,7 @@ theorem CentConfig.false_of_field_typeTwo (hK : PiField π p f K) (hq : ModThree
     exact diagUnits_block_eq ρ
   rw [coe_blockTorus, he, hgx] at hfix
   simp only [hT] at hfix
-  rw [frobGL_diagUnits, commute_diagUnits_of_commute_diagE hε1 hg, mul_inv_cancel_right] at hfix
+  rw [Sec15.F153L3K.FusTor.frobGL_diagUnits_fus, commute_diagUnits_of_commute_diagE hε1 hg, mul_inv_cancel_right] at hfix
   have hv : ((v : rootsOfUnity n K) : Kˣ) = ρ := rfl
   rw [hv] at hfix
   obtain ⟨u, h1, h2, -⟩ := (RonanK432.L3Hard.mk_diagUnits_eq_iff _ _ _ _ _ _).mp hfix

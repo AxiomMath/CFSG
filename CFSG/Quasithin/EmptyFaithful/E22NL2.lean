@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecU1Wire
 public import CFSG.Quasithin.EmptyFaithful.E111RMain
 public import CFSG.Quasithin.Vol2.Ch11SecBNPMainS
 public import CFSG.Quasithin.Vol2.Ch11SecU1Cases
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -34,14 +35,14 @@ theorem e22NParamC_ofRL2 (hL2 : E111CoreMultiL2) (h114 : Vol2.Ch11.SecE3.E114For
     exact nonabelian_of_perfect_surjective
       ((π.subgroupMap (K.subgroupOf H)).comp (Subgroup.subgroupOfEquivOfLe hKH).symm.toMonoidHom)
       ((π.subgroupMap_surjective _).comp (Subgroup.subgroupOfEquivOfLe hKH).symm.surjective)
-  have hSQK : SQTKGroup ↥Ks := sqtkGroup_subgroup hSQs Ks
+  have hSQK : SQTKGroup ↥Ks := SBd19F.sqtkGroup_subgroup hSQs Ks
   have hLieP : ∀ n : ℕ, 1 ≤ n → TypeLie n ↥Ks → ∀ (X : Type) [Group X] [Finite X]
       [IsSimpleGroup X], (∃ a b : X, a * b ≠ b * a) → Nonempty (X ≃* ↥Ks) →
       ∀ B : Subgroup (MulAut X), IsPGroup 2 B →
       IsSylowIn 2 (B ⊓ (MulAut.conj : X →* MulAut X).range) (MulAut.conj : X →* MulAut X).range →
       E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) ≤ n :=
     fun n hn hty X _ _ _ hnabX ⟨e⟩ B hB hBI =>
-      (nParam_sup_eq_of_typeLieR h114 hn hnabX (sqtkGroup_of_mulEquiv e hSQK)
+      (nParam_sup_eq_of_typeLieR h114 hn hnabX (B5.sqtk_of_mulEquiv e hSQK)
         (TypeLie.of_mulEquiv e hty) hB hBI).le
   have hOneP : TypeOneRes ↥Ks → ∀ (X : Type) [Group X] [Finite X] [IsSimpleGroup X],
       (∃ a b : X, a * b ≠ b * a) → Nonempty (X ≃* ↥Ks) →
@@ -50,7 +51,7 @@ theorem e22NParamC_ofRL2 (hL2 : E111CoreMultiL2) (h114 : Vol2.Ch11.SecE3.E114For
       E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) ≤ ((1 : ℕ) : ℕ∞) :=
     fun hty X _ _ _ hnabX ⟨e⟩ B hB hBI => by
       simpa using nParam_sup_le_one_of_res (e114OneRes_of_e114ForE22R h114) hnabX
-        (sqtkGroup_of_mulEquiv e hSQK) (TypeOneRes.of_mulEquiv e hty) hB hBI
+        (B5.sqtk_of_mulEquiv e hSQK) (TypeOneRes.of_mulEquiv e hty) hB hBI
   have hboundN : T ≤ Subgroup.normalizer (K : Set Γ) → ∀ n : ℕ, 1 ≤ n → IsSimpleGroup ↥Ks →
       TypeK ↥Ks → (∀ (X : Type) [Group X] [Finite X] [IsSimpleGroup X],
         (∃ a b : X, a * b ≠ b * a) → Nonempty (X ≃* ↥Ks) → ∀ B : Subgroup (MulAut X),
@@ -88,7 +89,7 @@ theorem e22NParamC_ofRL2 (hL2 : E111CoreMultiL2) (h114 : Vol2.Ch11.SecE3.E114For
     have hsimp := hty.isSimpleGroup
     have hF := E22A.generalizedFitting_star hmin hKc hHK hTK hJs hsimp (hnab hsimp)
     set Ts := (T.subgroupOf H).map π with hTs
-    have hTsS : IsSylowTwoOf Ts π.range := E2P.isSylowTwoOf_map_hom hmin.isSylow π
+    have hTsS : IsSylowTwoOf Ts π.range := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hmin.isSylow π
     rw [MonoidHom.range_eq_top.mpr hπs] at hTsS
     have hqs : quasithinIsSylowTwo Ts :=
       ⟨hTsS.2.1, fun h => hTsS.2.2 (by
@@ -168,7 +169,7 @@ theorem nParam_le_one_of_noLieL2 (hL2 : E111CoreMultiL2) (h1114 : E114OneRes)
     E1.nParam (R ⊔ oTwoUpper H) ≤ 1 := by
   have hTy := (typeOneRes_or_lieCases hcases).resolve_right hlie
   have hJs := isSolvable_kerIn_of_e22CasesNoN hcases
-  have hSQK : SQTKGroup ↥(E2.star M H K) := sqtkGroup_subgroup hSQs _
+  have hSQK : SQTKGroup ↥(E2.star M H K) := SBd19F.sqtkGroup_subgroup hSQs _
   have hsimp := hTy.toTypeOne.isSimpleGroup
   have hP : ∀ (X : Type) [Group X] [Finite X] [IsSimpleGroup X],
       (∃ a b : X, a * b ≠ b * a) → Nonempty (X ≃* ↥(E2.star M H K)) →
@@ -176,7 +177,7 @@ theorem nParam_le_one_of_noLieL2 (hL2 : E111CoreMultiL2) (h1114 : E114OneRes)
       IsSylowIn 2 (B ⊓ (MulAut.conj : X →* MulAut X).range) (MulAut.conj : X →* MulAut X).range →
       E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) ≤ ((1 : ℕ) : ℕ∞) :=
     fun X _ _ _ hnabX ⟨e⟩ B hB hBI => by
-      simpa using nParam_sup_le_one_of_res h1114 hnabX (sqtkGroup_of_mulEquiv e hSQK)
+      simpa using nParam_sup_le_one_of_res h1114 hnabX (B5.sqtk_of_mulEquiv e hSQK)
         (TypeOneRes.of_mulEquiv e hTy) hB hBI
   by_cases hTK : T ≤ Subgroup.normalizer (K : Set G)
   · have h := nParam_le_of_starC (Q := fun X _ => TypeOne X) (C := SolvSimpSolv) typeOne_isoInv

@@ -14,36 +14,6 @@ namespace CFSG.Quasithin.H13.NQCore.D4
 
 variable {K : Type} [Field K]
 
-theorem exists_le_graphFixedParabolic_singleton (σ : K ≃+* K)
-    {Q : Subgroup (ModGL TwistTag.D4.tag K)}
-    (hBQ : graphFixedRootBorel TwistTag.D4 K σ.toRingHom ≤ Q)
-    (hQC : Q ≤ graphFixedRootGroup TwistTag.D4 K σ.toRingHom)
-    (hQ : Q ≠ graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
-    ∃ b : Fin TwistTag.D4.foldedTag.rank,
-      Q ≤ graphFixedParabolic TwistTag.D4 K σ.toRingHom {b} := by
-  have hQJ := (fixed_Borel_overgroup_classification TwistTag.D4 K σ Q hBQ hQC).1
-  obtain ⟨a, ha⟩ : ∃ a : Fin TwistTag.D4.foldedTag.rank,
-      canonicalRep (coxeterSystem TwistTag.D4.tag) K (TwistTag.D4.orbitReflection a) ∉ Q := by
-    by_contra h
-    have hJ : {a | canonicalRep (coxeterSystem TwistTag.D4.tag) K
-        (TwistTag.D4.orbitReflection a) ∈ Q} = Set.univ :=
-      Set.eq_univ_of_forall fun a => by
-        by_contra ha
-        exact h ⟨a, ha⟩
-    apply hQ
-    rw [hQJ, hJ]
-    exact (fixed_standard_parabolic_cells TwistTag.D4 K σ).2.2.2.2.2
-  have ha2 : a.val < 2 := a.2
-  refine ⟨⟨1 - a.val, by change 1 - a.val < 2; omega⟩, ?_⟩
-  refine hQJ.le.trans (((fixed_standard_parabolic_cells TwistTag.D4 K σ).2.2.2.1 _ {_}).2
-    fun j hj => ?_)
-  have hja : j ≠ a := fun e => ha (e ▸ hj)
-  have hj2 : j.val < 2 := j.2
-  rw [Set.mem_singleton_iff, Fin.ext_iff]
-  rw [Ne, Fin.ext_iff] at hja
-  change j.val = 1 - a.val
-  omega
-
 theorem le_graphFixedRootBorel_of_card_eq_prime [Finite K] (σ : K ≃+* K) {n : ℕ} (hn : 1 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 3) (hσc : ∀ c, σ c = c ^ (2 ^ n)) {p a : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (ha : a = 2 ∨ a = 3) {Q H : Subgroup (ModGL TwistTag.D4.tag K)}
@@ -59,7 +29,7 @@ theorem le_graphFixedRootBorel_of_card_eq_prime [Finite K] (σ : K ≃+* K) {n :
     Nat.prime_two (by omega) hK3
   have hσ : Function.Surjective σ.toRingHom := σ.surjective
   have hp2 : p ≠ 2 := by omega
-  obtain ⟨b, hQb⟩ := exists_le_graphFixedParabolic_singleton σ hBQ hQC hQ
+  obtain ⟨b, hQb⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.ParrottLeviExc.Tri.exists_le_graphFixedParabolic_singleton σ hBQ hQC hQ
   have hHb := hHQ.trans hQb
   have hUrel : (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).relIndex H = p ^ a := by
     have h := Subgroup.relIndex_mul_card (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom) H

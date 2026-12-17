@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.A1cRankLemmas
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.Helpers
 public import CFSG.Quasithin.Background.A1cRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -144,7 +146,7 @@ theorem cyclic_of_three_subgroup_N0 {L M : Subgroup G} (hev : evenRank G ≤ 2)
   have hAM : E ⊔ Subgroup.zpowers x ≤ M :=
     sup_le (hEL.trans hLM) (Subgroup.zpowers_le.mpr (hLM (Subgroup.le_normalizer hxL)))
   have h3 : 3 ≤ pRank 3 M :=
-    le_pRank Nat.prime_three hAM hA (k := 3) (by rw [hAcard, hEcard]; norm_num)
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hAM hA (k := 3) (by rw [hAcard, hEcard]; norm_num)
   have h4 := CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank 3 Nat.prime_three
     (by norm_num) M hM
   omega

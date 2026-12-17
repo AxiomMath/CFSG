@@ -93,7 +93,7 @@ theorem card_upperUnipotent_eq [Finite F] :
       exact (Nat.even_pow.mpr ⟨even_two, by omega⟩)
     exact Nat.Even.sub_odd (Nat.one_le_pow _ _ (by norm_num)) he odd_one
   have h0 : (2 ^ (m : ℕ)) ^ 2 - 1 ≠ 0 := hodd.pos.ne'
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) h0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) h0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by rwa [← even_iff_two_dvd, Nat.not_even_iff_odd]),
     add_zero]

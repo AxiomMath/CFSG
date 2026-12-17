@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.S15K.CentralCover
 public import CFSG.RankThree.PartOne.S15K.LayerData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_10
 
 public section
 
@@ -38,58 +41,7 @@ end Def
 
 section Fixed
 
-theorem exists_fixedPoint_of_iterate_eq_id {S : Type*} [Finite S] {p : ℕ} (hp : p.Prime)
-    (φ : S → S) (hφ : φ^[p] = id) (hS : ¬ p ∣ Nat.card S) : ∃ s, φ s = s := by
-  classical
-  have := Fintype.ofFinite S
-  have : Fact p.Prime := ⟨hp⟩
-  let f : Function.End S := φ
-  have hf : f ^ p ^ 1 = 1 := by
-    rw [pow_one]
-    exact hφ
-  have h := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := p) (n := 1) hf
-  by_contra hno
-  have h0 : Fintype.card f.fixedPoints = 0 := by
-    rw [Fintype.card_eq_zero_iff]
-    exact ⟨fun ⟨s, hs⟩ => hno ⟨s, hs⟩⟩
-  rw [h0] at h
-  apply hS
-  rw [Nat.card_eq_fintype_card]
-  exact (Nat.modEq_zero_iff_dvd.mp h)
-
 variable {I' P : Type*} [Group I'] [Group P]
-
-theorem card_fibre (ψ : I' →* P) (y₀ : I') :
-    Nat.card {y : I' // ψ y = ψ y₀} = Nat.card ψ.ker :=
-  Nat.card_congr
-    { toFun := fun y => ⟨y₀⁻¹ * y.1, by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, y.2, inv_mul_cancel]⟩
-      invFun := fun k => ⟨y₀ * k.1, by
-        rw [map_mul, MonoidHom.mem_ker.mp k.2, mul_one]⟩
-      left_inv := fun y => Subtype.ext (by simp)
-      right_inv := fun k => Subtype.ext (by simp) }
-
-theorem exists_fixed_lift [Finite I'] {p : ℕ} (hp : p.Prime) (ψ : I' →* P)
-    (hψ : Function.Surjective ψ) (hnd : ¬ p ∣ Nat.card ψ.ker) (σ : MulAut I') (hσp : σ ^ p = 1)
-    (β : MulAut P) (hσβ : ∀ y, ψ (σ y) = β (ψ y)) {t : P} (ht : β t = t) :
-    ∃ y : I', σ y = y ∧ ψ y = t := by
-  obtain ⟨y₀, rfl⟩ := hψ t
-  let φ : {y : I' // ψ y = ψ y₀} → {y : I' // ψ y = ψ y₀} :=
-    fun s => ⟨σ s.1, by rw [hσβ, s.2, ht]⟩
-  have hiter : ∀ (n : ℕ) (s : {y : I' // ψ y = ψ y₀}), (φ^[n] s).1 = (σ ^ n) s.1 := by
-    intro n
-    induction n with
-    | zero => intro s; rfl
-    | succ n ih =>
-      intro s
-      rw [Function.iterate_succ_apply', pow_succ', MulAut.mul_apply, ← ih s]
-  have hφ : φ^[p] = id := by
-    funext s
-    apply Subtype.ext
-    rw [hiter, hσp]
-    rfl
-  obtain ⟨s, hs⟩ := exists_fixedPoint_of_iterate_eq_id hp φ hφ (by rwa [card_fibre])
-  exact ⟨s.1, congrArg Subtype.val hs, s.2⟩
 
 end Fixed
 
@@ -205,13 +157,6 @@ theorem exists_conj_hom {E I : Subgroup G} (hEI : E ≤ Subgroup.normalizer (I :
   exact ⟨(Hs.normalizerMonoidHom ⟨e, hn⟩).toMonoidHom, fun y =>
     Subgroup.normalizerMonoidHom_apply_apply_coe Hs ⟨e, hn⟩ y⟩
 
-theorem eq_one_of_pow_eq_one_of_not_dvd_card {K : Type*} [Group K] [Finite K] {p : ℕ}
-    (hp : p.Prime) (hnd : ¬ p ∣ Nat.card K) {u : K} (hu : u ^ p = 1) : u = 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  by_contra h
-  have := orderOf_eq_prime hu h
-  exact hnd (this ▸ orderOf_dvd_natCard u)
-
 theorem exists_components_of_cover {p : ℕ} (hp : p.Prime) {Hs : Subgroup G} {C : Type} [Group C]
     (Φ : ↥Hs →* C) (hΦs : Function.Surjective Φ) (hΦk : Φ.ker ≤ Subgroup.center ↥Hs)
     (hΦn : ¬ p ∣ Nat.card Φ.ker) {ι : Type} (F' : ι → Subgroup C) (hcomp : ∀ i, IsComponent (F' i))
@@ -237,7 +182,7 @@ theorem exists_components_of_cover {p : ℕ} (hp : p.Prime) {Hs : Subgroup G} {C
     exact ⟨isQuasisimple_commutator_comap hΦs hΦk (hcomp i).1,
       isSubnormal_commutator_comap (hcomp i).2⟩
   have hQle : ∀ i, Qs i ≤ (F' i).comap Φ := fun i => by
-    rw [hQs i]; exact commutator_self_le _
+    rw [hQs i]; exact Subgroup.commutator_le_self _
   refine ⟨fun i => (Qs i).map Hs.subtype, fun i => Subgroup.map_subtype_le _, ?_, ?_, ?_, ?_⟩
   · intro i
     have : ((Qs i).map Hs.subtype).subgroupOf Hs = Qs i :=
@@ -282,7 +227,7 @@ theorem exists_components_of_cover {p : ℕ} (hp : p.Prime) {Hs : Subgroup G} {C
       rw [← map_mul, hcomm f hf, map_mul]
     have hu'k : u' ∈ Φ.ker := hΦu
     have h1 : (⟨u', hu'k⟩ : Φ.ker) = 1 :=
-      eq_one_of_pow_eq_one_of_not_dvd_card hp hΦn (Subtype.ext (by simpa using hup))
+      eq_one_of_pow_prime hp hΦn (Subtype.ext (by simpa using hup))
     have h2 : u' = 1 := congrArg Subtype.val h1
     have h3 : u = 1 := Subtype.ext (by rw [← hu', h2]; rfl)
     rw [h3, orderOf_one] at hu

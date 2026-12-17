@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Torus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,7 +50,7 @@ theorem exists_prime_dvd_pow_sub_one {q n : ℕ} (hq : 2 ≤ q) (hqe : Even q) (
       have hLTE := Nat.multiplicity_pow_sub_pow (x := q) (y := 1) (p := p) hpodd (by omega)
         (by simpa using hpq) hpnq (n := n) (by omega)
       rw [one_pow] at hLTE
-      rw [Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+      rw [Nat.factorization_mul (by omega) (by omega), add_apply,
         Nat.factorization_def _ hp, Nat.factorization_def _ hp, Nat.factorization_def _ hp, hLTE]
     · rw [Nat.factorization_eq_zero_of_not_dvd hpd]
       exact Nat.zero_le _

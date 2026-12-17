@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearNative
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFourSplitNormal
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -171,3 +172,65 @@ theorem determinant_prime_dvd_card (hK : Nat.card K ≤ 3) {p : ℕ} (hp : p.Pri
     omega
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.RankThree.PartOne
+open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem rho_mem_specialImage_char2 [Finite K] [CharP K 2] (z : equalDeterminants K) :
+    rho z ∈ specialImage K := by
+  obtain ⟨c₀, hc₀⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2)
+    (commonDeterminant z : K)
+  have hc0 : c₀ ≠ 0 := by
+    rintro rfl
+    exact (commonDeterminant z).ne_zero (by rw [hc₀]; ring)
+  exact rho_mem_specialImage_of_commonDeterminant_eq_sq z (c := Units.mk0 c₀ hc0)
+    (Units.ext (by simp [sq, hc₀]))
+
+end CFSG.RankThree.PartOne
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit (DeterminantIsometries specialRho specialRho_eq_one_iff)
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem nonempty_mulEquiv_determinantFactor (F : Subgroup (DeterminantIsometries K))
+    (hF : F = determinantLeftFactor K ∨ F = determinantRightFactor K) :
+    Nonempty (Matrix.SpecialLinearGroup (Fin 2) K ≃* ↥F) := by
+  have hsq : ∀ c : Kˣ, c ^ 2 = 1 → c = 1 := by
+    intro c hc
+    have h1 : ((c : K) - 1) ^ 2 = 0 := by
+      have h2 : (c : K) ^ 2 = 1 := by rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
+      have h3 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
+      linear_combination h2 - (c : K) * h3 + h3
+    exact Units.ext (sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h1))
+  rcases hF with rfl | rfl
+  · have hinj : Function.Injective
+        ((specialRho (K := K)).comp
+          (MonoidHom.inl _ _)) := by
+      rw [injective_iff_map_eq_one]
+      intro A hA
+      obtain ⟨c, hc2, hcA, -⟩ :=
+        (specialRho_eq_one_iff
+          (A, (1 : Matrix.SpecialLinearGroup (Fin 2) K))).1 hA
+      rw [hsq c hc2, map_one] at hcA
+      exact Matrix.SpecialLinearGroup.toGL_injective (hcA.trans (map_one _).symm)
+    exact ⟨MonoidHom.ofInjective hinj⟩
+  · have hinj : Function.Injective
+        ((specialRho (K := K)).comp
+          (MonoidHom.inr _ _)) := by
+      rw [injective_iff_map_eq_one]
+      intro A hA
+      obtain ⟨c, hc2, -, hcA⟩ :=
+        (specialRho_eq_one_iff
+          ((1 : Matrix.SpecialLinearGroup (Fin 2) K), A)).1 hA
+      rw [hsq c hc2, map_one] at hcA
+      exact Matrix.SpecialLinearGroup.toGL_injective (hcA.trans (map_one _).symm)
+    exact ⟨MonoidHom.ofInjective hinj⟩
+
+end CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks

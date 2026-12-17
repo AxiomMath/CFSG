@@ -42,11 +42,6 @@ section General
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem suzukiModel_of_mulEquiv (e : X ≃* Y) {k : ℕ} (h : SuzukiModel Y 2 k) :
-    SuzukiModel X 2 k := by
-  obtain ⟨h2, a, ha, K, i1, i2, hk, hK, ⟨f⟩⟩ := h
-  exact ⟨h2, a, ha, K, i1, i2, hk, hK, ⟨e.trans f⟩⟩
-
 theorem isSimpleGroup_and_a23List_of_threePrime {L : Subgroup X} (hL : A36Conclusion L)
     (h3 : ¬ 3 ∣ Nat.card L) : IsSimpleGroup ↥L ∧ A23List ↥L := by
   rcases hL with ⟨-, hs, hl⟩ | ⟨-, hc, -⟩ | ⟨p, hp, -, -, -, hnat⟩ | ⟨-, -, hsl, -⟩
@@ -85,7 +80,7 @@ theorem isSimpleGroup_and_suzukiModel_of_cComp (hQ : quasithinIsQTKECat G) (hs :
   obtain ⟨hsimple, hlist⟩ := isSimpleGroup_and_a23List_of_threePrime hA h3'
   obtain ⟨e⟩ := modO2_mulEquiv hY
   obtain ⟨k, hk⟩ := hSz _ hsimple hlist h3'
-  exact ⟨e.isSimpleGroup, k, suzukiModel_of_mulEquiv e hk⟩
+  exact ⟨e.isSimpleGroup, k, suzukiModel_congr e hk⟩
 
 end QTKE
 

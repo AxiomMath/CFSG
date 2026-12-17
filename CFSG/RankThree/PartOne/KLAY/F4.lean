@@ -153,7 +153,7 @@ theorem simpleRootSL2_mem_rootSpan_f4S03 {i : Fin F4.tag.rank}
     (hi : Pi.single i 1 ∈ f4S03) (A : SL2 K) :
     simpleRootSL2 F4.tag K i A ∈ rootSpan F4.tag K f4S03 := by
   have h := KE.rootRankOneGroup_le_rootSpan (τ := F4.tag) (L := K) (isRoot_of_mem_f4S03 hi) hi
-    (neg_mem_f4S03 hi) ⟨A, by rw [rootSL2_single]⟩
+    (neg_mem_f4S03 hi) ⟨A, by rw [HardMathSupport.Timmesfeld.CrossChar.rootSL2_single]⟩
   exact h
 
 theorem largeReeA1Hom_mem_reeGamma (hK : Nat.card K = 2 ^ (2 * a + 1)) (A : SL2 K) :
@@ -333,7 +333,7 @@ theorem f4_act (b : Fin 2 → rootsOfUnity p K) :
   have c0 := rootDiagUnit_conj_rootSL2 l hθ0 A
   have c3 := rootDiagUnit_conj_rootSL2 l hθ3
     (Matrix.SpecialLinearGroup.map (largeReeRhoHom K a) A)
-  rw [rootSL2_single] at c0 c3
+  rw [HardMathSupport.Timmesfeld.CrossChar.rootSL2_single] at c0 c3
   rw [h3] at c3
   rw [← h0]
   rw [map_conjSL_diagUnitOne] at c3
@@ -416,7 +416,7 @@ theorem f4_layerD (hP : F4Param p a K) {z z2 : rootsOfUnity p K}
     simp
   have hap : ∀ i, l i ^ p = 1 := fun i => by
     have h := hA' (Pi.single i 1) (IsRoot.basis i)
-    rw [rootChar_single] at h
+    rw [KE.CTTorus.rootChar_single] at h
     rw [h, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hζp, one_zpow]
   have hθ : (p : ℤ) ∣ 2 * ((2 : ℤ) ^ a) ^ 2 - 1 := by
     have := hP.theta_dvd

@@ -16,7 +16,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open CFSG.LieType.Simplicity (titsData isSimpleGroup_quotient_center_reeFixed_F4)
 open CFSG.RankThree (entrywiseFixedGroup_eq_fixedFieldImage_of_det_one)
 open CFSG.RankThree.Chevalley.SteinbergBT (card_fixSubfield)
-open CFSG.RankThree.PartTwo.KFacts.KS14 (center_commutator_reeFixed_tits_eq_bot)
 
 namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
 
@@ -60,7 +59,7 @@ theorem baseChange_finiteFrobeniusAut
     Units.map (entrywiseHom (frobenius K t.prime)) (baseChangeGL ι₀ (u : ModGL _ k))
   have hc : (frobenius K t.prime).comp ι₀ = ι₀.comp (frobenius k t.prime) :=
     RingHom.ext fun c => by simp only [RingHom.comp_apply, frobenius_def, map_pow]
-  rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hc]
 
 theorem baseChange_finiteFrobeniusAut_pow
@@ -137,11 +136,8 @@ theorem fixed_reeGamma_eq_map_of_det_one
     rw [ReeTag.coe_reeGammaFieldAut]
     change Units.map (entrywiseHom σ.toRingHom) (baseChangeGL k.subtype v) =
       baseChangeGL k.subtype v
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
       show σ.toRingHom.comp k.subtype = k.subtype from RingHom.ext fun c => c.2]
-
-theorem det_transpose_cartan_F4 : Tag.F4.cartan.transpose.det = 1 := by
-  rw [Matrix.det_transpose, det_cartan_F4]
 
 theorem fixed_reeGamma_F4_eq_map
     {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
@@ -149,7 +145,7 @@ theorem fixed_reeGamma_F4_eq_map
     ((ReeTag.F4.reeGammaFieldAut K a σ).toMonoidHom.eqLocus (MonoidHom.id _)).map
         (ReeTag.F4.reeGamma K a).subtype =
       (ReeTag.F4.reeGamma (fixSubfield σ) b).map (baseChangeGL (fixSubfield σ).subtype) :=
-  fixed_reeGamma_eq_map_of_det_one (t := ReeTag.F4) det_transpose_cartan_F4 σ hk hab
+  fixed_reeGamma_eq_map_of_det_one (t := ReeTag.F4) RankThree.PartOne.RF4.det_transpose_cartan_F4 σ hk hab
 
 theorem isFStarSimple_reeGamma_F4
     {b : ℕ} {k : Type} [Field k] [Finite k]
@@ -168,7 +164,7 @@ theorem isFStarSimple_reeGamma_F4
   · have hk2 : Nat.card k = 2 := by simpa using hk
     set D := commutator (reeFixed ReeTag.F4 k 0)
     have : IsSimpleGroup (D ⧸ Subgroup.center D) := ((titsData k hk2).isQuasisimple hk2).2.1
-    have hZD : Subgroup.center D = ⊥ := center_commutator_reeFixed_tits_eq_bot hk2
+    have hZD : Subgroup.center D = ⊥ := LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hk2
     have hs : IsSimpleGroup D :=
       ((QuotientGroup.quotientMulEquivOfEq hZD).trans QuotientGroup.quotientBot).symm.isSimpleGroup
     obtain ⟨x, hx, y, hy, hxy⟩ := (titsData k hk2).nonabelian

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Fi22Snd.Rows
 public import CFSG.Certificates.Kernel.Fi22Snd.AdjBfs
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -20,9 +22,9 @@ private theorem treeOK_facts {n ng : Nat} {G T : Nat → Nat} {x : Nat}
   rw [CFSG.KS.Raw.Orb.bIf_eq] at h
   have h0 : ¬ Nat.beq x (nat_lit 0) = true := fun hb => hx (Nat.eq_of_beq_eq_true hb)
   rw [ite_eq_right h0, CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h'⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h''⟩ := CFSG.KC.Pack.band_iff.1 h'
-  obtain ⟨h3, h4⟩ := CFSG.KC.Pack.band_iff.1 h''
+  obtain ⟨h1, h'⟩ := band_true.1 h
+  obtain ⟨h2, h''⟩ := band_true.1 h'
+  obtain ⟨h3, h4⟩ := band_true.1 h''
   exact ⟨_, _, Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.le_of_ble_eq_true h3,
     Nat.eq_of_beq_eq_true h4⟩
 
@@ -76,7 +78,7 @@ theorem graph_sound' {n d ng : Nat} {gens : Array (Array Nat)} {R M S G T : Nat 
     intro x hx
     rw [rowsArr_get hx, Bool.and_eq_true, List.all_eq_true]
     exact ⟨fun y hy => decide_eq_true (row_entry_lt (hrow x hx) hy),
-      strictIncr_of_pairwise (row_pairwise (hrow x hx))⟩
+      CertificateChecks.KernelSpor.SuzFamD.strictIncr_of (row_pairwise (hrow x hx))⟩
   · rw [rowsArr_get hn0, List.all_eq_true]
     intro y hy
     have hyn := row_entry_lt (hrow 0 hn0) hy

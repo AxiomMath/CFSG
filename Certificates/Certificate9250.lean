@@ -12,6 +12,6 @@ open CertificateChecks
 
 open CFSG CFSG.Monster CFSG.Monster.Schur CFSG.Monster.Schur.M24 in
 open TauCeti in
-theorem certificate9250 : pres.generatorCount = 2 := KernelBounds.m24_gens
+theorem certificate9250 : pres.generatorCount = 2 := TauCeti.Sporadic.m24Presentation_generatorCount
 
 end Certificates

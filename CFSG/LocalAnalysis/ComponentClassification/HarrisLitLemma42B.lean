@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma42C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -236,7 +237,7 @@ theorem le_T_of_normal_S [Finite X] (hσ : Setup42 h hS w z) {F : Subgroup X} (h
       have := mem_centralizer_iff.mp hyC _ hdR
       exact (h.commute_of_rho_commute hS hyS hd.1 y.2.2 this.symm).symm
     rw [hσ.center_D] at hyZ
-    rcases eq_one_or_eq_of_mem_zpowers hσ.z_order hyZ with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hσ.z_order hyZ with h1 | h1
     · have : y = 1 := Subtype.ext h1
       rw [hy, MulEquiv.map_eq_one_iff] at this
       exact absurd (this.trans DihedralGroup.one_def) fun h' => by cases h'
@@ -250,7 +251,7 @@ theorem le_T_of_normal_S [Finite X] (hσ : Setup42 h hS w z) {F : Subgroup X} (h
     have : (⟨f⁻¹ * y * f, hS.le (S.mul_mem (S.mul_mem (S.inv_mem hfS) hyS) hfS)⟩ :
         ↥(centralizer ({t} : Set X))) = (⟨f, hfH⟩)⁻¹ * ⟨y, hyH⟩ * ⟨f, hfH⟩ := rfl
     rw [this, map_mul, map_mul, map_inv]
-  rcases eq_one_or_eq_of_mem_zpowers hσ.z_order (hFD hmem) with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two hσ.z_order (hFD hmem) with h1 | h1
   ·
     have h2 : f⁻¹ * y * f = y := by
       rw [mul_inv_eq_one] at h1

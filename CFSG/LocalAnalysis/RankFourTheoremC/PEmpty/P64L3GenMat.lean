@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -167,12 +168,6 @@ theorem injective_phi3_e2 (F : Type) [Field F] :
 
 @[expose] noncomputable def S2 (F : Type) [Field F] : Subgroup (PSL3 F) :=
   ((phi3 F).comp (e2Hom F)).range
-
-theorem natCast_eq_zero_of_card {F : Type} [Field F] [Finite F] {p : ℕ} (hF : Nat.card F = p) :
-    (p : F) = 0 := by
-  have := Fintype.ofFinite F
-  rw [← hF, Nat.card_eq_fintype_card]
-  exact FiniteField.cast_card_eq_zero F
 
 theorem two_le_pRank_S1 {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Prime)
     (hF : Nat.card F = p) : 2 ≤ CFSG.Open.pRank p (S1 F) := by

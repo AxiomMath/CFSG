@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F918Z3A2Sec
 public import CFSG.Quasithin.Background.F918J4
 public import CFSG.Quasithin.Background.SmithB45SzRow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem caseII_shape (h45 : AsB45) (hF : Vol2.Ch10.SecA.Facts10_1)
   · exact Or.inr (Or.inr (Or.inr ⟨m, hm, h⟩))
   · exfalso
     have hqq := (B45Sz.qOf_qhatOf_eq_two hQ.le
-      (fun x hx => CaseIISec.mem_normalizer_of_normal hQ.normal hx) h).2
+      (fun x hx => d391nf_mem_normalizer hQ.normal hx) h).2
     rw [hqq] at hq
     exact lt_irrefl _ hq
 

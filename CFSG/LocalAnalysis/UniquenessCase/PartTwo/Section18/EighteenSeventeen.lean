@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenEighteen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.GammaTwoBarHyp18
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenSixteenCaseThree
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -29,7 +30,7 @@ theorem le_deltaN_of_centralizer_commElt (D : Data G) {V₀ V : Subgroup G}
   refine le_iInf fun U => le_iInf fun hU => ?_
   obtain ⟨hUV, t, ⟨htM, htC⟩, ⟨k, hk⟩, W, hWV, -, hUW, hWt, hP⟩ := hU
   have htS : t ∈ stabTil V₀ V := le_stabTil hMN hM0 htM
-  obtain ⟨w, hwW, hwt⟩ := IsConcreteLE.not_le_iff_exists.1 hWt
+  obtain ⟨w, hwW, hwt⟩ := not_le_iff_exists_mem_notMem.1 hWt
   have hwM : w ∈ D.M := hVM (hWV hwW)
   have hz1 : w⁻¹ * t⁻¹ * w * t ≠ 1 := by
     intro h1
@@ -187,7 +188,7 @@ theorem eighteen_nineteen (D : Data G) (V₀ V : Subgroup G) (p : ℕ) (L : Subg
   intro h3
   have hn : 2 < S17.nOf L := two_lt_nOf_of_p18_13_3 D h h1742 h4 h3
   have hAbar : aBar D.M V₀ V h.hyp125.isElemAbelian ≤ S17.nOf L := hgapA h3
-  have hMne : D.M ≠ ⊤ := uc22p20a_M_ne_top D
+  have hMne : D.M ≠ ⊤ := UC22.uc22br4_M_ne_top D
   have hrMVle : rMV D.M V ≤ (mSub V : ℕ∞) := by
     have hCbot : ¬ Subgroup.centralizer ((⊥ : Subgroup G) : Set G) ≤ D.M := by
       rw [show Subgroup.centralizer ((⊥ : Subgroup G) : Set G) = ⊤ by simp]

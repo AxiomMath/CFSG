@@ -95,9 +95,9 @@ theorem ggNSPosPA_permSU_conj_mem
     simp [Matrix.diagonal_apply, hdi, Matrix.one_apply_eq] at h2
   let du : Fin n → Kˣ := fun i => Units.mk0 (d i) (hne i)
   have hdu : ∀ i, ((du i : Kˣ) : K) = d i := fun i => Units.val_mk0 (hne i)
-  have hg_eq : (g : GL (Fin n) K) = TauCeti.diagGL du := by
+  have hg_eq : (g : GL (Fin n) K) = Matrix.GeneralLinearGroup.diagonal du := by
     ext i j
-    rw [hd_eq, TauCeti.diagGL_apply, Matrix.diagonal_apply]
+    rw [hd_eq, Matrix.GeneralLinearGroup.coe_diagonal_apply_apply, Matrix.diagonal_apply]
     by_cases hij : i = j
     · subst hij; simp [hdu]
     · simp [hij]
@@ -193,7 +193,7 @@ theorem ggNSPosPA_permSU_conj_mem
     rw [TauCeti.permutationGL_coe, inv_inv]
     rfl
   have hw_diagGL : (w : GL (Fin n) K) =
-      TauCeti.diagGL (fun i => du (τ i) * (du i)⁻¹) := by
+      Matrix.GeneralLinearGroup.diagonal (fun i => du (τ i) * (du i)⁻¹) := by
     rw [hwGL, hg_eq, hP_perm, TauCeti.permutationGL_mul_diagGL_mul_inv]
     rw [inv_inv, ← map_inv, ← map_mul]
     rfl
@@ -202,7 +202,7 @@ theorem ggNSPosPA_permSU_conj_mem
     refine ⟨fun i => d (τ i) * (d i)⁻¹, ?_, ?_⟩
     · rw [hw_diagGL]
       ext i j
-      rw [TauCeti.diagGL_apply, Matrix.diagonal_apply]
+      rw [Matrix.GeneralLinearGroup.coe_diagonal_apply_apply, Matrix.diagonal_apply]
       by_cases hij : i = j
       · subst hij; simp [hdu]
       · simp [hij]

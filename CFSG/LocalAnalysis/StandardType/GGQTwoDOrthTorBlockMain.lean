@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthTorBlockBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -334,8 +335,8 @@ theorem perfect_le_torP (ht : t ∈ orthogonalGroup Q) (ht3 : t ^ 3 = 1) (h3 : (
   have hle : ⁅J, J⁆ ≤ torP₀ Q t ⊔ torP₁ Q t := by
     rw [Subgroup.commutator_le]
     intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := (plh_mem_sup_iff_of_commute hcomm).1 (hJ' hx)
-    obtain ⟨a', ha', b', hb', rfl⟩ := (plh_mem_sup_iff_of_commute hcomm).1 (hJ' hy)
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 (hJ' hx)
+    obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_of_comm hcomm).1 (hJ' hy)
     have hb'b : ⁅b, b'⁆ ∈ torE₁ Q t :=
       Subgroup.commutator_le_self (torE₁ Q t) (Subgroup.commutator_mem_commutator hb hb')
     have ha'a : ⁅a, a'⁆ ∈ torE₀ Q t :=

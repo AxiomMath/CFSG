@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Glue3
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Count
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Three
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -163,7 +164,7 @@ theorem caseB_data (hII : II4_4_4_center) (hq : II4_4_quat) (hdiag : IVK_diag_un
     (V₂ := (S ⊓ cSec K) ⊓ centralizer ({u₂} : Set G)) (W := Wsub) hV₁P hV₁c hV₁i hzV₁ inf_le_left
     hV₂c hV₂i hzV₂ hV₁W hV₂W inf_le_left (x := x)
     (fun w hw => (Subgroup.mem_normalizer_iff.1 hxW w).1 hw) hxz
-  refine ⟨U, ?_, ⟨isElemAbelian_of_sq_one hU4.1, hU4.2⟩, hUn, x, hx3, hxW, hxU, hxz, ?_, ?_⟩
+  refine ⟨U, ?_, ⟨Sec8.isElemAb_of_sq_one hU4.1, hU4.2⟩, hUn, x, hx3, hxW, hxU, hxz, ?_, ?_⟩
   · rw [h.Rz_eq]; exact hUR
   · rw [h.Pz_eq, h.Qz_eq]; exact hcard
   · rw [h.Rz_eq]; exact hidx
@@ -194,8 +195,8 @@ theorem prop_4_9 (hII : II4_4_4_center) (hq : II4_4_quat) (hdiag : IVK_diag_uniq
         hIA G z S K F h hQF hquat y hyS hy2 hyR hSy hSDP ⟨nSD, hSDQ⟩ hcard Fq instF instFin hFe
       exact ⟨Gs, instG, instGfin, p, f, hp, hp2, hFq ▸ hpf, hLie, S', hS'⟩
     · intro v hv
-      have hv2 : v * v = 1 := mul_self_eq_one_of_orderOf_eq_two hv
-      have hv1 : v ≠ 1 := ne_one_of_orderOf_eq_two hv
+      have hv2 : v * v = 1 := mul_self_of_orderOf_eq_two hv
+      have hv1 : v ≠ 1 := fendel_ne_one hv
       obtain ⟨P', hP', hvP'⟩ := M.exists_syl2In_ge (M.isPGroup_zpowers_of_sq hv2 hv1)
         (le_top : zpowers v ≤ ⊤)
       obtain ⟨c, -, hc⟩ := h.S_top.exists_conj hP'

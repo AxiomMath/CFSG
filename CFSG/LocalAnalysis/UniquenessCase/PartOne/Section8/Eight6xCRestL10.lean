@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRestL2
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRestL5
 import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,10 +18,6 @@ open CFSG.Blueprint.Chevalley (TwistTag)
 open CFSG.LieType.Chevalley (graphFixedRootGroup fieldActor)
 
 
-private theorem k1566l10a_center_bot_of_mulEquiv {G H : Type} [Group G] [Group H]
-    (e : G ≃* H) (h : Subgroup.center G = ⊥) : Subgroup.center H = ⊥ := by
-  rw [← Subgroup.map_center_eq e, h, Subgroup.map_bot]
-
 open CFSG.LieType.Chevalley (graphFixedRootGroup)
 
 
@@ -32,18 +29,8 @@ theorem d4_center_bot {Y : Type} [Group Y] [Finite Y]
   have hf : 1 ≤ f := hc.1.2.1
   obtain ⟨K, _, _, σ, _, _, ⟨e⟩⟩ :=
     CFSG.LieType.Chevalley.exists_mulEquiv_graphFixedRootGroup_card TwistTag.D4 hp hf hc.2
-  exact k1566l10a_center_bot_of_mulEquiv e.symm
+  exact kdSporC_center_eq_bot_of_equiv e.symm
     (CFSG.LieType.Chevalley.exceptional_fixed_center_trivial TwistTag.D4 K σ)
-
-private theorem k1566l10b_zmod3 (u : ZMod 3) (hu : u ≠ 0) : u = 1 ∨ u = -1 := by
-  revert u
-  decide
-
-private theorem k1566l10b_zmod3_unit (u : ZMod 3) (hu : u ≠ 0) :
-    ∃ eps : ℤ, (eps = 1 ∨ eps = -1) ∧ u = (eps : ZMod 3) := by
-  rcases k1566l10b_zmod3 u hu with h | h
-  · exact ⟨1, Or.inl rfl, by rw [h]; decide⟩
-  · exact ⟨-1, Or.inr rfl, by rw [h]; decide⟩
 
 private theorem k1566l10b_sign (p f : ℕ) (hp : p.Prime) (hp3 : p ≠ 3) :
     ∃ eps : ℤ, (eps = 1 ∨ eps = -1) ∧ (p : ZMod 3) ^ f = (eps : ZMod 3) := by
@@ -93,13 +80,6 @@ theorem d4_outCase (hOut : OutTrialityInput)
     (hT : TrialityTarget) {Y : Type} [Group Y] [Finite Y] {p f : ℕ}
     (hY : LieModel Y .trialityD4 0 p f) (hp3 : p ≠ 3) : OutCase Y :=
   k1566l10b_core sd3_map_mulEquiv numerics_d4 hOut hT hY hp3
-
-private theorem k1566l10c_zmod3_units (u : ZMod 3) (hu : u ≠ 0) :
-    ∃ eps : ℤ, (eps = 1 ∨ eps = -1) ∧ u = (eps : ZMod 3) := by
-  have h : u = 1 ∨ u = 2 := by revert hu; decide +revert
-  rcases h with h | h
-  · exact ⟨1, Or.inl rfl, by rw [h]; decide⟩
-  · exact ⟨-1, Or.inr rfl, by rw [h]; decide⟩
 
 private theorem k1566l10c_exists_iso {X N : Type} [Group X] [Group N] [Finite X] [Finite N]
     (e : X ≃* N) (S : Sylow 3 X) (Qs : Sylow 3 N) :
@@ -161,7 +141,7 @@ private theorem k1566l10c_core (hT : TrialityTarget)
     have h3 : 3 ∣ p := Nat.modEq_zero_iff_dvd.1 h'
     exact hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 h3).symm
   have hpf : (p : ZMod 3) ^ f ≠ 0 := pow_ne_zero f hpz
-  obtain ⟨eps, heps, heps_eq⟩ := k1566l10c_zmod3_units _ hpf
+  obtain ⟨eps, heps, heps_eq⟩ := k1566l10b_zmod3_unit _ hpf
   obtain ⟨Q, T, V, y, hSD, -, hfus⟩ := hT K p f hp hp3 hf hKcard3 σ hσ eps heps heps_eq
   classical
   let C0 := ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)

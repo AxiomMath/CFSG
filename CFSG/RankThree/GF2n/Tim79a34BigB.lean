@@ -150,7 +150,7 @@ omit Φ in
 theorem bigB_isTI_of_eq_inf [Finite G] {U M B : Subgroup G} (hU : IsTI U) (hB : B = U ⊓ M) :
     ∀ g ∈ M, B ⊓ conjSubgroup g B = ⊥ ∨ conjSubgroup g B = B := by
   intro g hg
-  have hgM : conjSubgroup g M = M := conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+  have hgM : conjSubgroup g M = M := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
   have hBg : conjSubgroup g B = conjSubgroup g U ⊓ M := by
     rw [hB, conjSubgroup_inf, hgM]
   by_cases hbot : B ⊓ conjSubgroup g B = ⊥

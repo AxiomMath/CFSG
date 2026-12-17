@@ -1,37 +1,13 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1565L16
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Assembly.LowTwoRank Matrix
-
-theorem pow_two_mul_odd_inj {x y u v : ℕ} (hu : Odd u) (hv : Odd v) (h : 2 ^ x * u = 2 ^ y * v) :
-    x = y := by
-  have key : ∀ {x y u v : ℕ}, Odd u → 2 ^ x * u = 2 ^ y * v → x < y → False := by
-    intro x y u v hu h hxy
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hxy
-    have h2 : 2 ^ x * u = 2 ^ x * (2 ^ (d + 1) * v) := by
-      rw [h]
-      ring
-    have h3 : u = 2 ^ (d + 1) * v := Nat.eq_of_mul_eq_mul_left (by positivity) h2
-    have h4 : Even u := by
-      rw [h3]
-      exact Even.mul_right (by simp [pow_succ]) v
-    exact (Nat.not_even_iff_odd.mpr hu) h4
-  rcases lt_trichotomy x y with hxy | hxy | hxy
-  · exact (key hu h hxy).elim
-  · exact hxy
-  · exact (key hv h.symm hxy).elim
-
-private theorem odd_pow_sq_sub_one (m : ℕ) (hm : 1 ≤ m) : Odd ((2 ^ m) ^ 2 - 1) := by
-  have h1 : 1 ≤ (2 ^ m) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  have h2 : Even ((2 ^ m) ^ 2) :=
-    Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, by omega⟩, by norm_num⟩
-  obtain ⟨c, hc⟩ := h2
-  exact ⟨c - 1, by omega⟩
 
 private theorem sz_vs_sl2_false {x : ℕ} (hx : 8 ≤ x)
     (h : x ^ 2 * ((x - 1) * (x ^ 2 + 1)) = x ^ 2 * ((x ^ 2) ^ 2 - 1)) : False := by
@@ -59,7 +35,7 @@ theorem orthExcl_of : OrthExcl := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (2 * a) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hSL : IsSimpleGroup (FFModel.twistTensor a (StatedSL 2 K)).Gam :=
-    isSimpleGroup_statedSL2 hq4
+    H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 hq4
   have hker : π.ker = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal π.ker with h | h
     · exact h
@@ -88,7 +64,7 @@ theorem orthExcl_of : OrthExcl := by
       have := odd_pow_sq_sub_one n (by omega)
       rw [← pow_mul, mul_comm n 2] at this
       exact this
-    have := pow_two_mul_odd_inj hu hv hbij
+    have := eq_of_pow_mul_odd hu hv hbij
     obtain ⟨k, hk⟩ := hnodd
     omega
   · obtain ⟨-, a', ha', K', _, _, hf, hK', ⟨e⟩⟩ := h
@@ -114,7 +90,7 @@ theorem orthExcl_of : OrthExcl := by
         2 ^ (2 * (2 * a' + 1)) * ((x - 1) * (x ^ 2 + 1)) := by
       rw [mul_assoc, e2]
     rw [hL] at hbij
-    have h2a := pow_two_mul_odd_inj hodd1 hv hbij
+    have h2a := eq_of_pow_mul_odd hodd1 hv hbij
     have haeq : a = 2 * a' + 1 := by omega
     subst haeq
     apply sz_vs_sl2_false hx8

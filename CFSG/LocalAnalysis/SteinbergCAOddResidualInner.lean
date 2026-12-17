@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.SteinbergCAOddResidualOrderFacts
 import CFSG.LocalAnalysis.SteinbergCEOddResidualTwistedE6Inner
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTrialityD4CubeReturn
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -62,7 +63,7 @@ theorem iform_self_emod_eight_of_even
     omega
   have hkey : iform z z % 8 = 0 ∨ iform z z % 8 = 6 := iform_self_emod_eight_of_bool hτ b hzev
   have hzy : Even (iform z y) := by
-    rw [iform_comm, iform_eq_sum_single]
+    rw [iform_comm, StandardType.iform_eq_sum_single_basis]
     refine Finset.even_sum _ fun j _ => (Even.mul_left ?_ _)
     rw [iform_comm]
     exact Int.even_iff.2 (hzev j)
@@ -184,7 +185,7 @@ theorem false_of_isPComponent_totalFixedGroup
     refine ⟨?_, hsub⟩
     have : IsSimpleGroup (J₀.subgroupOf D.totalFixedGroup) :=
       (Subgroup.subgroupOfEquivOfLe hJ₀X).isSimpleGroup
-    exact isQuasisimple_of_isSimpleGroup (by
+    exact RankThreeTheoremC.zja_isQuasisimple_of_simple (by
       obtain ⟨a, b, hab⟩ := hJ₀nab
       refine ⟨(Subgroup.subgroupOfEquivOfLe hJ₀X).symm a,
         (Subgroup.subgroupOfEquivOfLe hJ₀X).symm b, fun h' => hab ?_⟩
@@ -263,7 +264,7 @@ theorem exists_datum_isPComponent_of_twistReduction
   set M := torusGroup τ k ⊔ rootSpan τ k (kernelRoots χ) with hM_def
   set J := L.map (MulAut.conj g₁).toMonoidHom with hJ_def
   have hMG : M ≤ adjointGroup τ k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   by_cases hne : (kernelRoots χ).Nonempty
   swap
   · exfalso
@@ -444,7 +445,7 @@ theorem odd_E7_inner_diagonal_fixed_no_normal_even_SL2
   have : CharP F p := hchar ▸ ringChar.charP F
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     CFSG.LocalAnalysis.SteinbergBM.exists_mulEquiv_E7_inner_diagonal_fixed hp2 hn hcard hαg hα
   obtain ⟨h7, -, -⟩ := rational_toral_sign_diagram_arithmetic
@@ -472,7 +473,7 @@ theorem odd_twisted_E6_inner_fixed_no_normal_even_SL2
     (by rw [hF, ← pow_mul, mul_comm])
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     CFSG.LocalAnalysis.SteinbergCE.exists_mulEquiv_twisted_E6_inner_fixed hp2 hf hF σ hσ hα hαi
   obtain ⟨-, h6, -⟩ := rational_toral_sign_diagram_arithmetic
@@ -481,7 +482,7 @@ theorem odd_twisted_E6_inner_fixed_no_normal_even_SL2
   obtain ⟨-, r6, -⟩ :=
     rational_inner_involution_finite_toral_twist_reduction p (AlgebraicClosure F) hp2 f hf
   exact false_of_mulEquiv_inner_centralizer p hp2 hk hf (Or.inl rfl) TwistTag.E6.cartan_perm
-    symmetrizedCartan_perm_E6 h6.theta
+    StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.theta
     (fun l _ hγ => wordWeylMatrix_mul_diagramMap_conj_pinnedX TwistTag.E6 l hγ)
     (diagramMap_mem_normalizer TwistTag.E6) (map_conj_diagramMap TwistTag.E6 _ (Or.inl rfl)) n6
     (finite_fixedPointsIn_frobTwistGL p hf (by decide)

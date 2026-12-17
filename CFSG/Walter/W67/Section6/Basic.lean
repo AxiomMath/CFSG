@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.W67.Transport
 public import CFSG.Walter.W67.Lemma26i
 public import CFSG.Walter.W67.Section5.Prop52
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,15 +25,6 @@ theorem exists_generator :
   rw [s.F_eq_bot, sup_bot_eq] at hgen
   exact ⟨g, hg, hgen⟩
 
-theorem E_comm :
-    ∀ x ∈ s.fr.E, ∀ y ∈ s.fr.E, x * y = y * x := by
-  obtain ⟨g, -, hgen⟩ := exists_generator s
-  intro x hx y hy
-  rw [← hgen] at hx hy
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact (Commute.zpow_zpow_self g i j).eq
-
 theorem isCyclic_E : IsCyclic s.fr.E := by
   obtain ⟨g, hg, hgen⟩ := exists_generator s
   refine ⟨⟨⟨g, hg⟩, fun x => ?_⟩⟩
@@ -42,7 +35,7 @@ theorem isCyclic_E : IsCyclic s.fr.E := by
 theorem E_le_centralizer
     {X : Subgroup G} (hXE : X ≤ s.fr.E) :
     s.fr.E ≤ Subgroup.centralizer (X : Set G) := fun e he =>
-  Subgroup.mem_centralizer_iff.mpr fun x hx => E_comm s x (hXE hx) e he
+  Subgroup.mem_centralizer_iff.mpr fun x hx => Std.E_comm_all s x (hXE hx) e he
 
 theorem E_le_normalizer
     {X : Subgroup G} (hXE : X ≤ s.fr.E) :
@@ -102,7 +95,7 @@ theorem mem_of_odd_of_mem_zpowers_sup {K' : Subgroup G} (hK' : K' ≤ Subgroup.c
   have hN : K' ≤ Subgroup.normalizer ((Subgroup.zpowers s.J : Subgroup G) : Set G) :=
     hC.trans (Subgroup.centralizer_le_normalizer _)
   obtain ⟨j, hj, k, hk, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).mp hx
-  rcases eq_one_or_eq_of_mem_zpowers s.orderOf_J hj with rfl | rfl
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements s.orderOf_J hj with rfl | rfl
   · rwa [one_mul]
   exfalso
   obtain ⟨n, hn⟩ := hodd

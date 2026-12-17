@@ -114,7 +114,7 @@ theorem pair_none : ∀ q < r32 MISC 1, pairK 100 7 100 700 NE.cnt (r32 PT) NE.T
   exact absurd hq (Nat.not_lt_zero q)
 
 theorem hypsH : HypsH dataU KH (r32 ZP) (r32 ZX) (r32 CZ) where
-  hn := k_sz
+  hn := CertificateChecks.KernelMaxD2.HSP.k_sz
   hDn := rfl
   hGs := rfl
   hGb := gT_bind

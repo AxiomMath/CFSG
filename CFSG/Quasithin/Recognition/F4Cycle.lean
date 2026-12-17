@@ -20,9 +20,6 @@ theorem cycSeq_per (p q : GPath Γ m) (i : ℕ) : cycSeq p q (i + 2 * m) = cycSe
   unfold cycSeq
   rw [Nat.add_mod_right]
 
-theorem cycSeq_per' (p q : GPath Γ m) : ∀ i, cycSeq p q (i + 2 * m) = cycSeq p q i :=
-  cycSeq_per p q
-
 theorem cycSeq_of_le (p q : GPath Γ m) (hm : 1 ≤ m) {i : ℕ} (hi : i ≤ m) : cycSeq p q i = p i := by
   have h : i % (2 * m) = i := Nat.mod_eq_of_lt (by omega)
   unfold cycSeq

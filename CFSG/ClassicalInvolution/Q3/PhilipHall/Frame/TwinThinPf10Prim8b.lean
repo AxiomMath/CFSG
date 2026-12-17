@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Prim8
+import CFSG.Mathlib.Data.Fintype.Basic
 
 public section
 
@@ -36,17 +37,6 @@ theorem image_rule (q : Equiv.Perm (Fin n)) (hq : Equiv.Perm.sign q = 1) {X : Se
   rw [map_map_perm, map_map_perm]
   congr 2
   group
-
-theorem map_compl_perm (q : Equiv.Perm (Fin n)) (s : Finset (Fin n)) :
-    (sᶜ).map q.toEmbedding = (s.map q.toEmbedding)ᶜ := by
-  ext x
-  simp only [Finset.mem_map, Finset.mem_compl, Equiv.coe_toEmbedding]
-  constructor
-  · rintro ⟨y, hy, rfl⟩ ⟨z, hz, hzy⟩
-    exact hy (q.injective hzy ▸ hz)
-  · intro hx
-    refine ⟨q.symm x, fun h => hx ⟨q.symm x, h, Equiv.apply_symm_apply _ _⟩,
-      Equiv.apply_symm_apply _ _⟩
 
 theorem fourSetPrim_eight :
     ∀ (X : Set (Finset (Fin 8))), (∀ x ∈ X, x.card = 4) → ∀ α ∈ X,

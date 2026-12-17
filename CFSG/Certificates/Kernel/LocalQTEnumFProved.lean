@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTEnumWProved
 public import Certificates.Data.Kernel.LocalQT.RankF
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -11,7 +14,7 @@ open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.RW CFSG.KC.LQT.RF
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.BW.Cl
 open CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem ofFnW_congr (w : Nat) {f g : Nat → Nat} : ∀ m, (∀ j < m, f j = g j) →
     ofFnW m w f = ofFnW m w g
@@ -51,7 +54,7 @@ theorem testBit_ofFnW_hi {w m : Nat} {f : Nat → Nat} (hf : ∀ j < m, f j < 2 
   rw [Bool.and_eq_true, decide_eq_true_eq] at h
   have hle : w * (j + 1) ≤ w * m := Nat.mul_le_mul_left _ hj
   rw [Nat.mul_succ] at hle
-  rw [testBit_lt (hf j hj) (by omega)] at h
+  rw [bit_hi (hf j hj) (by omega)] at h
   exact Bool.false_ne_true h.2
 
 theorem code_ext {w m x y : Nat} (hx : ∀ p, w * m ≤ p → x.testBit p = false)
@@ -76,7 +79,7 @@ theorem code_ext {w m x y : Nat} (hx : ∀ p, w * m ≤ p → x.testBit p = fals
 
 theorem codeK_eq_ofFnW {w : Nat} {l : List Nat} (hl : ∀ x ∈ l, x < 2 ^ w) :
     codeK w l = ofFnW l.length w fun j => l.getD j 0 := by
-  have hf : ∀ j < l.length, l.getD j 0 < 2 ^ w := fun j hj => hl _ (getD_mem hj)
+  have hf : ∀ j < l.length, l.getD j 0 < 2 ^ w := fun j hj => hl _ (q125m_mem_getD hj)
   apply code_ext (testBit_codeK_hi l hl) (fun p hp => testBit_ofFnW_hi hf hp)
   intro j hj
   rw [imgW_codeK l hl j hj, imgW_ofFnW hf hj]
@@ -99,7 +102,7 @@ theorem keyW_imgs {n w g : Nat} {T : List Nat} (hT : ∀ x ∈ T, x < 2 ^ w) (hn
   rw [keyW_eq_ofFnW hT' hn', keyW_eq_ofFnW hT hn, mulW]
   apply ofFnW_congr
   intro j hj
-  rw [imgW_ofFnW (fun i hi => hT _ (getD_mem (by omega))) hj, imgsW_eq,
+  rw [imgW_ofFnW (fun i hi => hT _ (q125m_mem_getD (by omega))) hj, imgsW_eq,
     List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem (by omega),
     Option.map_some, Option.getD_some, List.getD_eq_getElem?_getD,
     List.getElem?_eq_getElem (by omega), Option.getD_some]

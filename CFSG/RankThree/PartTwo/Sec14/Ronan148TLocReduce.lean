@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148TLocDefs
 import CFSG.RankThree.PartTwo.Sec14.Item148ONLocProofSig
 import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofOne
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -191,7 +193,7 @@ theorem kf148SigL3Loc_of_inspectLoc (hI : InspectSig148L3Loc) : KF148SigL3Loc :=
   obtain ⟨X', _, _, hlist, ⟨φ⟩⟩ := hList
   have hL' : Sec13.IsLThreePi X' := Ronan148K.isLThreePi_of_mulEquiv φ.symm hL
   have hq' : ∀ (p e : ℕ) [Fact p.Prime], 1 ≤ e → Sec4.IsoLThreePi X' p e → p = 2 ∨ e ≤ 2 :=
-    fun p e _ he hiso => hq p e he (Ronan148K.isoLThreePi_of_mulEquiv φ hiso)
+    fun p e _ he hiso => hq p e he (Sec15.isoLThreePi_of_mulEquiv' φ hiso)
   have hP := hI X' hL' hlist hq'
   have hns : ¬ Group.IsSolvable X' := by
     intro hs
@@ -206,7 +208,7 @@ theorem kf148SigL3Loc_of_inspectLoc (hI : InspectSig148L3Loc) : KF148SigL3Loc :=
     unfold Ronan148K.L3SigType at hK'
     rcases hK' with rfl | ⟨⟨-, -⟩, ⟨e7⟩⟩ | ⟨p, f, e', hp, hf, -, -, hLE⟩
     · exact Ronan148K.aschbacherSolvableCore_eq_bot_of_mulEquiv Subgroup.topEquiv hns
-    · have := Ronan148K.isSimpleGroup_alt_seven
+    · have := alt7_simple
       exact Ronan148K.aschbacherSolvableCore_eq_bot_of_mulEquiv e7
         Ronan148K.not_isSolvable_alt_seven
     · unfold IsLThreeEpsAt at hLE
@@ -227,7 +229,7 @@ theorem kf148SigL3Loc_of_inspectLoc (hI : InspectSig148L3Loc) : KF148SigL3Loc :=
     rcases hA with ⟨⟨g⟩⟩ | ⟨⟨g⟩⟩
     · exact Or.inr (Or.inl ⟨hf5, ⟨φ.symm.trans g⟩⟩)
     · exact Or.inr (Or.inr ⟨hf5, ⟨φ.symm.trans g⟩⟩)
-  · exact Or.inr (Or.inr ⟨p, f, e', hp, hf, he', Ronan148K.isoLThreePi_of_mulEquiv φ hiso,
-      Ronan148K.isLThreeEpsAt_of_mulEquiv χ.symm hLE⟩)
+  · exact Or.inr (Or.inr ⟨p, f, e', hp, hf, he', Sec15.isoLThreePi_of_mulEquiv' φ hiso,
+      Main148.isLThreeEpsAt_congr148 χ.symm hLE⟩)
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148T

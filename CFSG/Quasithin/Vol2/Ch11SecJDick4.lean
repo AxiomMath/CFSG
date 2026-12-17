@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecJDick3
 public import CFSG.Quasithin.Vol2.Ch11SecJFacts
 public import CFSG.Assembly.OrderReductions.InvariantSylow
 public import CFSG.Quasithin.Vol2.Ch11SecJDick2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -11,14 +14,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecJ
 
 open Matrix
 open scoped Matrix
-
-theorem odd_card_sub_one {F : Type*} [Field F] [Finite F] [CharP F 2] :
-    Odd (Nat.card F - 1) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, n.pos.ne'⟩) odd_one
 
 theorem factDicksonGL2_holds : FactDicksonGL2 := by
   intro F _ _ _ Y g h10 hdiag hnorm hcop
@@ -32,7 +27,7 @@ theorem factDicksonGL2_holds : FactDicksonGL2 := by
   obtain ⟨r, e, m, hr, hrq, hord, h10', hd'⟩ := exists_pow_prime_power h10 hdiag
   have hrY : ¬ r ∣ Nat.card Y := fun h =>
     hr.one_lt.ne' (Nat.eq_one_of_dvd_coprimes hcop h hrq)
-  have hrodd : Odd r := Odd.of_dvd_nat odd_card_sub_one hrq
+  have hrodd : Odd r := Odd.of_dvd_nat odd_card_sub_one_of_charTwo hrq
   have hgN : g ^ m ∈ Subgroup.normalizer (Y : Set (GL (Fin 2) F)) := by
     have hmap : Y.map (MulAut.conj g).toMonoidHom ≤ Y := by
       rintro _ ⟨y, hy, rfl⟩
@@ -48,7 +43,7 @@ theorem factDicksonGL2_holds : FactDicksonGL2 := by
     IsPGroup.of_card (by rw [Nat.card_zpowers, hord])
   have : Fact p.Prime := ⟨hp⟩
   have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨P, hP⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime r p
+  obtain ⟨P, hP⟩ := exists_invariant r p
     hQr hrY (Y.normalizerMonoidHom.comp (Subgroup.inclusion hQN))
   have hPp : IsPGroup p ↥(P : Subgroup ↥Y) := P.isPGroup
   have : Nontrivial ↥(P : Subgroup ↥Y) :=

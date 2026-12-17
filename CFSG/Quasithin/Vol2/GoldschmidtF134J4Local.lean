@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF134J4M24
 public import CFSG.Sporadic.J4.QTRankProof
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,26 +17,10 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2
     (K : Subgroup J) : Subgroup (Equiv.Perm (Fin 24)) :=
   (K.subgroupOf Hj).map starHom
 
-theorem card_map_mul_card_inf_ker {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (K : Subgroup G) : Nat.card (K.map f) * Nat.card ↥(K ⊓ f.ker) = Nat.card K := by
-  let g : K →* H := f.comp K.subtype
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv] at h1
-  have hr : g.range = K.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hk : Nat.card g.ker = Nat.card ↥(K ⊓ f.ker) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1 : G), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩
-        left_inv := fun x => rfl
-        right_inv := fun y => rfl }
-  rw [hr, hk] at h1
-  exact h1.symm
-
 theorem card_starImg_mul
     {K : Subgroup J} (hK : K ≤ Hj) :
     Nat.card (starImg K) * Nat.card ↥(K ⊓ Eg uJ 11) = Nat.card K := by
-  have h := card_map_mul_card_inf_ker starHom (K.subgroupOf Hj)
+  have h := l2cr_su5t_card_map_mul_card_inf_ker starHom (K.subgroupOf Hj)
   have e1 : (K.subgroupOf Hj) ⊓ starHom.ker = (K ⊓ Eg uJ 11).subgroupOf Hj := by
     rw [ker_starHom]
     ext x
@@ -65,12 +51,6 @@ theorem starImg_mono
   intro σ hσ
   obtain ⟨x, hx, rfl⟩ := mem_starImg.mp hσ
   exact mem_starImg.mpr ⟨x, h hx, rfl⟩
-
-theorem eq_one_of_mul_self_eq_one_of_pow_three {G : Type*} [Group G] {x : G} (h2 : x * x = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  have : x = x ^ 3 * (x * x)⁻¹ := by group
-  rw [this, h3, h2]
-  simp
 
 theorem mem_normalizer_of_conj {G : Type*} [Group G] (A B U : Subgroup G)
     (hconj : ∀ l ∈ A, l ∈ B → ∀ u ∈ U, l * u * l⁻¹ ∈ U) :
@@ -110,7 +90,7 @@ theorem exists_normalized_of_le_Hj
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
-    exact eq_one_of_mul_self_eq_one_of_pow_three (Eg_sq hEl hx.2) (hPt3 x hx.1)
+    exact eq_one_of_sq_cube (Eg_sq hEl hx.2) (hPt3 x hx.1)
   have hQcard : Nat.card (starImg Pt) = 9 := by
     have h := card_starImg_mul hPtH
     rw [hPtbot, hPt] at h

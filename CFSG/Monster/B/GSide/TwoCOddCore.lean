@@ -41,7 +41,7 @@ theorem orderOf_clabelS_mul_of_adj
   refine orderOf_eq_prime (sq_clabelS_mul_of_commute (commute_clabelS_of_adj h)) fun h1 => ?_
   apply (clabel_adj h).1
   have e : clabelS p = clabelS q := by
-    rw [eq_inv_of_mul_eq_one_left h1, inv_eq_of_mul_eq_one_left (clabelS_mul_clabelS q)]
+    rw [eq_inv_of_mul_eq_one_left h1, inv_eq_of_mul_eq_one_left (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS q)]
   exact congrArg Subtype.val e
 
 section Generic
@@ -182,7 +182,7 @@ theorem oddCore_centralizer_twoC_eq_bot
   have hcu : Commute (clabelS u) (cV0 : Shat) := (cV0_mul_clabelS_comm hu).symm
   have hcw : Commute (clabelS w) (cV0 : Shat) := (cV0_mul_clabelS_comm hw).symm
   have huw' : Commute (clabelS u) (clabelS w) := commute_clabelS_of_adj huw
-  exact oddCore_centralizer_map_eq_bot_gen hinj (clabelS_mul_clabelS u) (clabelS_mul_clabelS w)
+  exact oddCore_centralizer_map_eq_bot_gen hinj (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS u) (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w)
     (clabelS_ne_one u) (clabelS_ne_one w)
     (fun h => (clabel_adj huw).1 (congrArg Subtype.val h)) huw'
     (hcu.mul_right (Commute.refl _)) (hcw.mul_right huw'.symm)

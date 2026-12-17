@@ -17,7 +17,7 @@ variable {L : Type} [Field L] {n : ℕ}
 
 theorem mem_Vf {s : Matrix (Fin n) (Fin n) L} {b : L[X] → L[X]} {F : Finset L[X]} {f : L[X]}
     {x : Fin n → L} : x ∈ Vf s b F f ↔ Pmat s b F f *ᵥ x = x := by
-  rw [Vf, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+  rw [Vf, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
     sub_eq_zero, eq_comm]
 
 section Block

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S46R468Q2B
 public import CFSG.Quasithin.MS93.S46R468Q2A
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -50,17 +51,6 @@ theorem exists_mem_vv_ptQ_of_sup_eq (h464 : I464) (h465 : I465) (h466a : I466a)
   have : v = v * q * q⁻¹ := by group
   rw [this]
   exact Subgroup.mul_mem _ htP (Subgroup.inv_mem _ hqP)
-
-theorem mem_or_inv_mul_mem_of_relIndex_two {𝔾 : Type*} [Group 𝔾] {H K : Subgroup 𝔾}
-    (h2 : H.relIndex K = 2) {k₀ k : 𝔾} (hk₀ : k₀ ∈ K) (hk₀H : k₀ ∉ H) (hk : k ∈ K) :
-    k ∈ H ∨ k₀⁻¹ * k ∈ H := by
-  have hi : (H.subgroupOf K).index = 2 := h2
-  have h := Subgroup.mul_mem_iff_of_index_two hi (a := (⟨k₀, hk₀⟩ : K)⁻¹) (b := ⟨k, hk⟩)
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv,
-    Subgroup.inv_mem_iff] at h
-  by_cases hkH : k ∈ H
-  · exact Or.inl hkH
-  · exact Or.inr (h.mpr (iff_of_false hk₀H hkH))
 
 theorem commute_zm_pencil_of_root_elts (h463 : I463) (h464 : I464) (h465 : I465)
     (h466a : I466a) (c : Hyp46 M T L φ) (hq : Fintype.card F = 2)
@@ -144,7 +134,7 @@ theorem commute_zm_pencil_of_root_elts (h463 : I463) (h464 : I464) (h465 : I465)
         simp only [commutatorElement_def]; group
       rw [e1, hcomm, mul_assoc _ w w⁻¹, mul_inv_cancel, mul_one]
     refine ⟨?_, ?_, hv₂, he⟩
-    · have hwV : w ∈ Vv (puAmalgam c.pu.le) x := I466b.vv_le_vv_of_adj c.pu hx hxμ hw
+    · have hwV : w ∈ Vv (puAmalgam c.pu.le) x := I467.vv_adj_le_vv c.pu hx hxμ hw
       have h1 : ⁅w, yB⁆ ∈ Vv (puAmalgam c.pu.le) α := by
         have e : ⁅w, yB⁆ = (w * yB * w⁻¹) * yB⁻¹ := by rw [commutatorElement_def]
         rw [e]
@@ -164,7 +154,7 @@ theorem commute_zm_pencil_of_root_elts (h463 : I463) (h464 : I464) (h465 : I465)
       (Subgroup.mem_centralizer_iff.mp (zh_le_centralizer _ β hz') u huT).symm
     have hcu : ⁅⁅w, yB⁆, yA⁆ * u = u * ⁅⁅w, yB⁆, yA⁆ :=
       (Subgroup.mem_centralizer_iff.mp hcY u hu).symm
-    rcases mem_or_inv_mul_mem_of_relIndex_two h2 hcα hcβ hz with hzβ | hzβ
+    rcases mem_or_inv_mul_mem h2 hcα hcβ hz with hzβ | hzβ
     · exact hZβ z hzβ
     · have e : z = ⁅⁅w, yB⁆, yA⁆ * (⁅⁅w, yB⁆, yA⁆⁻¹ * z) := by group
       rw [e, mul_assoc, hZβ _ hzβ, ← mul_assoc, hcu, mul_assoc]

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A6S13833d
 public import CFSG.Quasithin.H13.A6G5
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -17,27 +21,10 @@ theorem fix_e0123_g5 : ∀ σ : Perm (Fin 6), ((σ 4 = 4 ∧ σ 5 = 5) ∨ (σ 4
     act4f σ e0123 = e0123 := by
   decide +kernel
 
-theorem mem_normalizer_of_conj_mem_fin {G : Type} [Group G] [Finite G] {X : Subgroup G} {x : G}
-    (h : ∀ v ∈ X, x * v * x⁻¹ ∈ X) : x ∈ Subgroup.normalizer (X : Set G) := by
-  have h1 : conjSub x X ≤ X := fun y hy => by
-    have := h _ (mem_conjSub.mp hy)
-    simpa [mul_assoc] using this
-  have e : conjSub x X = X := Subgroup.eq_of_le_of_card_ge h1 (by rw [CosetGeom.card_conjSub])
-  refine F7.mem_normalizer_of_conj_le e.le ?_
-  rw [← e, conjSub_conjSub_inv, e]
-
-private theorem mem_normalizer_inf_of {G : Type} [Group G] {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact and_congr (hA y) (hB y)
-
 theorem relIndex_sup_mul_card_inf {G : Type} [Group G] [Finite G] {A W : Subgroup G}
     (hAW : A ≤ Subgroup.normalizer (W : Set G)) :
     W.relIndex (A ⊔ W) * Nat.card (A ⊓ W : Subgroup G) = Nat.card A := by
-  have h1 := card_sup_mul_card_inf' hAW
+  have h1 := card_sup_mul_card_inf_of_normalizes hAW
   have h2 := Subgroup.relIndex_mul_card W (A ⊔ W)
   rw [inf_eq_left.2 le_sup_right] at h2
   have hW : 0 < Nat.card W := Nat.card_pos
@@ -175,7 +162,7 @@ theorem mem_G1_of_g5G1 {y : ↥(Subgroup.normalizer (V : Set G))} (hy : S.frame.
 theorem mem_NV2_of_cA6 {y : ↥(Subgroup.normalizer (V : Set G))} (hy : S.frame.ρ y ∈ cA6) :
     (y : G) ∈ Subgroup.normalizer (S.V2 : Set G) := by
   have hst := stabW2_cList _ (mem_cList _ hy.1)
-  refine mem_normalizer_of_conj_mem_fin fun v hv => ?_
+  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
   obtain ⟨hvV, hvW⟩ := S.mem_pre.1 hv
   have hyv : (y : G) * v * (y : G)⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp y.2 v).mp hvV
   refine S.mem_V2_of (v := ⟨_, hyv⟩) ?_
@@ -191,8 +178,8 @@ theorem LT_le_NUL : L ⊔ T ≤ Subgroup.normalizer
     rwa [S.normalizer_V1] at this
   refine sup_le (le_normalizer_conjClosure _ L) fun t ht => ?_
   have hU : conjSub t (conjClosure S.V3 S.G1) = conjClosure S.V3 S.G1 :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 S.G1 (hTH ht))
-  have hL : conjSub t L = L := F7.conjSub_eq_of_mem_normalizer (S.T_le_NL ht)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 S.G1 (hTH ht))
+  have hL : conjSub t L = L := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (S.T_le_NL ht)
   have e : conjSub t (conjClosure (conjClosure S.V3 S.G1) L) =
       conjClosure (conjClosure S.V3 S.G1) L := by rw [conjSub_conjClosure_eq, hU, hL]
   refine F7.mem_normalizer_of_conj_le e.le ?_
@@ -203,7 +190,7 @@ theorem conj_mem_G1_of_UL (hUL : IsElemAbelian 2 (conjClosure (conjClosure S.V3 
     (hu : u ∈ conjClosure (conjClosure S.V3 S.G1) L) : a⁻¹ * u * a ∈ S.G1 := by
   have hz : a * S.z * a⁻¹ ∈ conjClosure (conjClosure S.V3 S.G1) L :=
     hA (mul_mem_conjSub (S.mem_V1_iff.2 (Or.inr rfl)))
-  have hc := isElemAbelian_comm hUL hu hz
+  have hc := StandardType.a8nr_comm_of_mem hUL hu hz
   show a⁻¹ * u * a ∈ Subgroup.centralizer ({S.z} : Set G)
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc a⁻¹ * u * a * S.z = a⁻¹ * (u * (a * S.z * a⁻¹)) * a := by group
@@ -242,7 +229,7 @@ theorem relIndex_UL_inf_le {ρ : ↥S.G1 →* Perm (Fin 6)}
     rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; rfl
   have h720 : Nat.card φ.range ∣ 720 := h6 ▸ Subgroup.card_subgroup_dvd_card φ.range
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (isPGroup_of_isElemAbelian hUL)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hUL)
   have hdvd : Nat.card φ.range ∣ 2 ^ k := by
     rw [← hidx, ← hk]
     exact Subgroup.index_dvd_card _
@@ -296,12 +283,12 @@ theorem false_of_steinberg (hhat : ¬ IsHatA6 L)
   have hYUL : Y ≤ Subgroup.normalizer (UL : Set G) := by
     refine sup_le (le_normalizer_conjClosure _ L) fun t ht => ?_
     have hU : conjSub t (conjClosure S.V3 S.G1) = conjClosure S.V3 S.G1 :=
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 S.G1 (hTH ht))
-    have hL : conjSub t L = L := F7.conjSub_eq_of_mem_normalizer (S.T_le_NL ht)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 S.G1 (hTH ht))
+    have hL : conjSub t L = L := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (S.T_le_NL ht)
     have e : conjSub t UL = UL := by rw [hULdef, conjSub_conjClosure_eq, hU, hL]
     refine F7.mem_normalizer_of_conj_le e.le ?_
     rw [← e, conjSub_conjSub_inv, e]
-  have hUab : ∀ a ∈ UL, ∀ b ∈ UL, a * b = b * a := fun a ha b hb => isElemAbelian_comm hUL ha hb
+  have hUab : ∀ a ∈ UL, ∀ b ∈ UL, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hUL ha hb
   have hWle : W ≤ UL := hWU.le
   have hULN : UL ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
     Subgroup.centralizer_le_normalizer _
@@ -467,7 +454,7 @@ theorem U2_inf_W (hUL : IsElemAbelian 2 (conjClosure (conjClosure S.V3 S.G1) L))
     have hxL : x ∈ L := S.L2_le_L hxL2
     have hxV : x ∈ Subgroup.normalizer (V : Set G) := S.frame.L_le hxL
     have hxU2 : x ∈ Subgroup.normalizer (S.U2 : Set G) := S.normalizes_U2 (S.L2_le_NV2 hxL2) hxV
-    have hxX : x ∈ Subgroup.normalizer (X : Set G) := mem_normalizer_inf_of hxU2 (hLW hxL)
+    have hxX : x ∈ Subgroup.normalizer (X : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxU2 (hLW hxL)
     have hXU2 : X.relIndex S.U2 = 2 := by
       have h1 := Subgroup.relIndex_mul_card X S.U2
       rw [inf_eq_left.2 (inf_le_left : X ≤ S.U2), hXj, h64] at h1
@@ -518,8 +505,8 @@ theorem U2_inf_W (hUL : IsElemAbelian 2 (conjClosure (conjClosure S.V3 S.G1) L))
     have hU2L := S.U2_le_UL h13315 hhat
     have hN : S.U21 ≤ Subgroup.normalizer (V : Set G) := fun u hu =>
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun w hw =>
-        isElemAbelian_comm hUL (hU2L (S.V_le_U2 hw)) (hU2L (S.U21_le_U2 hu)))
-    have hcs := card_sup_mul_card_inf' hN
+        StandardType.a8nr_comm_of_mem hUL (hU2L (S.V_le_U2 hw)) (hU2L (S.U21_le_U2 hu)))
+    have hcs := card_sup_mul_card_inf_of_normalizes hN
     rw [hinf, h16, S.card_V, S.card_V3] at hcs
     have := Subgroup.card_le_of_le hle
     rw [h64] at this
@@ -541,7 +528,7 @@ theorem false_nat (hG52 : StmtG52) (hUL : IsElemAbelian 2 (conjClosure (conjClos
     (hA1 : F8.A₁ (fsuV1 T V) (g : G) ≤ conjClosure S.V3 S.G1) : False := by
   set U := conjClosure S.V3 S.G1 with hUdef
   set UL := conjClosure U L with hULdef
-  have hUab : ∀ a ∈ UL, ∀ b ∈ UL, a * b = b * a := fun a ha b hb => isElemAbelian_comm hUL ha hb
+  have hUab : ∀ a ∈ UL, ∀ b ∈ UL, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hUL ha hb
   have hYUL := S.LT_le_NUL
   have hYV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le S.frame.L_le S.frame.T_le
   obtain ⟨W, hVW, hWU, hWN, hmax⟩ :=
@@ -574,7 +561,7 @@ theorem false_nat (hG52 : StmtG52) (hUL : IsElemAbelian 2 (conjClosure (conjClos
   have hAP : conjSub (g : G) (fsuV1 T V) ≤ UL ⊓ conjSub (g : G) (pCoreOf 2 S.G1) :=
     le_inf hA (conjSub_mono _ hF.toHypF91.V₁_le_pCoreOf)
   have hcard : Nat.card (conjSub (g : G) (fsuV1 T V)) = 2 := by
-    rw [CosetGeom.card_conjSub, S.card_V1]
+    rw [Loc442Q.card_conjSub_eq, S.card_V1]
   have h32 := relIndex_centralizerMod_le hUab inf_le_left h16 hWU.le hcard hAP
     (fun u hu => S.comm_mem_A1 hF hxU hu.2)
   refine S.false_of_steinberg hhat hG52 hUL hWU hWN hmax hQW

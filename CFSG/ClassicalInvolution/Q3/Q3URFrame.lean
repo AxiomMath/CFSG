@@ -32,7 +32,7 @@ theorem exists_blocks_of_chain3 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {
     ∃ ι : Su K p f 4 →* Su K p f N, Function.Injective ι ∧
       (blockEmb2 K p f 3 0).range.map ι = R₀ ∧ (blockEmb2 K p f 3 1).range.map ι = R₁ ∧
       (blockEmb2 K p f 3 2).range.map ι = R₂ := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ := isUnitaryInvolution_unitaryInvolution hK
   have hn3 : 3 ≤ N := by omega
   let u : ℕ → Su K p f N := fun a => if a = 0 then i₀ else if a = 1 then i₁ else i₂

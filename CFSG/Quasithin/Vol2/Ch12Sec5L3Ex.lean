@@ -11,6 +11,9 @@ import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRu
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRu
+import Certificates.Kernel.M23Dc.O2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -54,7 +57,7 @@ theorem not_config63_m23
     rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Schreier.m23_card]
     norm_num
   have hN := card_N_of_config63 hS hc (by norm_num) hX
-  rcases KGSporLat.m23_overgroups ⟨e⟩ hS (hc.1.trans hc.2.1) with ht | ⟨m, hm, hord, -, -⟩
+  rcases KD.M23Dc.m23K_overgroups ⟨e⟩ hS (hc.1.trans hc.2.1) with ht | ⟨m, hm, hord, -, -⟩
   · rw [ht, Subgroup.card_top, hX] at hN
     norm_num at hN
   · rw [hord] at hN
@@ -145,7 +148,7 @@ theorem false_of_list3
     decide
   · refine S125KG.not_config63_of_index (a := 3)
       (@MulEquiv.isSimpleGroup _ _ _ _ (alternatingGroup.isSimpleGroup (by simp)) e) ?_ hS hc
-    rw [Nat.card_congr e.toEquiv, card_alt_fin1515e 7 (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
     decide
   · exact S125KG.not_config63_m23 e hS hc
   · exact S125KG.not_config63_hs e hS hc

@@ -148,11 +148,8 @@ theorem lanePl_testBit {G : List Nat} (hG : G.length = 648) (b c : Nat) (hc : c 
     simp only [hc', decide_true, Bool.true_and]
     rfl
 
-theorem frc_eqL (y : Nat) (k : Nat → Bool) : frc y k = k y := by
-  cases y <;> rfl
-
 theorem lanesK_eq (G : List Nat) (k : PL Nat → Bool) : lanesK G k = k (ofIx (lanePl G)) := by
-  simp only [lanesK, frc_eqL]
+  simp only [lanesK, F4M3B.frc_eq]
   rfl
 
 @[expose] def e4 (n : Nat) : F4 := ⟨⟨n % 4, Nat.mod_lt _ (by norm_num)⟩⟩

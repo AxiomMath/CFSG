@@ -210,3 +210,27 @@ theorem IsQuasiTArc.translate {a b : ℤ} (h : IsQuasiTArc T a b) (k : ℤ) :
     simpa [mul_assoc] using h4
 
 end CFSG.Quasithin.Fan86
+
+end
+
+namespace CFSG.Quasithin.Fan86
+open SimpleGraph
+variable {V : Type*} {G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
+
+public theorem nbrStab_smul_iff (F : FanTree Γ G) (g : G) (v : V) (k : G) :
+    k ∈ nbrStab Γ G (g • v) ↔ g⁻¹ * k * g ∈ nbrStab Γ G v := by
+  constructor
+  · intro hk w hw
+    have hw' : Γ.Adj (g • v) (g • w) := (F.adj_smul g _ _).2 hw
+    have := hk _ hw'
+    rw [mul_smul, mul_smul, this, inv_smul_smul]
+  · intro hk w hw
+    have hw' : Γ.Adj v (g⁻¹ • w) := by
+      have := (F.adj_smul g⁻¹ _ _).2 hw
+      rwa [inv_smul_smul] at this
+    have := hk _ hw'
+    rw [mul_smul, mul_smul, inv_smul_eq_iff] at this
+    have h2 : k • w = g • g⁻¹ • w := by rw [← this]; simp
+    rw [h2, smul_inv_smul]
+
+end CFSG.Quasithin.Fan86

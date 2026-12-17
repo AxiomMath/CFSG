@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProduct
 public import CFSG.LocalAnalysis.EvenBN.Sp4.ProductModelGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -75,19 +77,10 @@ theorem mem_ncl_iff {N N' A A' : Subgroup G} {g : G}
   have h2 := key hN' hA' _ hz
   rwa [show g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z by group] at h2
 
-theorem mem_iff_of_map_conj_eq {H H' : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H') (x : G) : x ∈ H ↔ g * x * g⁻¹ ∈ H' := by
-  rw [← h]
-  refine ⟨fun hx => ⟨x, hx, rfl⟩, ?_⟩
-  rintro ⟨y, hy, hyx⟩
-  have hyx' : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-  have : y = x := by simpa using hyx'
-  rwa [← this]
-
 theorem mem_normalizer_iff_of_map_conj_eq {H H' : Subgroup G} {g : G}
     (h : H.map (MulAut.conj g).toMonoidHom = H') (m : G) :
     m ∈ normalizer (H : Set G) ↔ g * m * g⁻¹ ∈ normalizer (H' : Set G) := by
-  have e := mem_iff_of_map_conj_eq h
+  have e := mem_iff_conj_mem_of_map_eq h
   rw [mem_normalizer_iff, mem_normalizer_iff]
   constructor
   · intro hm y
@@ -208,9 +201,9 @@ theorem normalizer_Q_le_normalizer_NC (h : FCHyp L K n φ t)
     have hz' : g * z * g⁻¹ ∈ (𝐍𝐂[j]).map (MulAut.conj g).toMonoidHom := ⟨z, hz, rfl⟩
     rw [hk] at hz'
     cases k
-    · exact mem_sup_left hz'
-    · exact mem_sup_right hz'
-  exact mem_normalizer_of_conj_le fun x hx => conj_mem_of_sup (hX Axis.one) (hX Axis.two) hx
+    · exact Subgroup.mem_sup_left hz'
+    · exact Subgroup.mem_sup_right hz'
+  exact mem_normalizer_of_forall fun x hx => conj_mem_of_sup (hX Axis.one) (hX Axis.two) hx
 
 theorem isSylowOf_Q (h : FCHyp L K n φ t) :
     CFSG.ABGLocalTools.IsSylowOf 2 𝐐 (L ⊔ zpowers t) := by
@@ -219,7 +212,7 @@ theorem isSylowOf_Q (h : FCHyp L K n φ t) :
   have hQ : Nat.card (𝐐 : Subgroup G) = 2 * Nat.card K ^ 4 := h.card_Q
   have hLt : Nat.card (L ⊔ zpowers t : Subgroup G) =
       2 * (Nat.card K ^ 4 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1))) := by
-    rw [sup_comm, card_sup_of_commute (fun x hx y hy => h.twoCore.zpowers_comm hx hy)
+    rw [sup_comm, Quasithin.H13.S126L26.card_sup_of_comm (fun x hx y hy => h.twoCore.zpowers_comm hx hy)
       (h.twoCore.zpowers_inf le_rfl), Nat.card_zpowers, h.setup.order_t,
       Nat.card_congr φ.toEquiv, card_antiSp rfl]
   rw [CFSG.ABGLocalTools.isSylowOf_iff]

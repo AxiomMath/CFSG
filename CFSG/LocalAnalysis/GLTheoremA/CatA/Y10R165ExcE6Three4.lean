@@ -35,7 +35,7 @@ theorem exists_rank_three_qTorus {J₀ J₁ : Subgroup G} (e : ↥J₀ ≃* SL(3
     exact pow_orderOf_eq_one s
   have hF₁el : IsElemAbelian q F₁ := by
     rw [hF₁]
-    exact CFSG.Open.isElemAbelian_zpowers hsq'
+    exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hsq'
   have hcommF : ∀ a ∈ F₀, ∀ b ∈ F₁, a * b = b * a := by
     intro a ha b hb
     exact hcomm a (hF₀le ha) b (hF₁le hb)

@@ -46,11 +46,11 @@ theorem support_le_compl_of_isCycle_of_commute_of_coprime_order
     {g v : Equiv.Perm X}
     (hg : g.IsCycle) (hcomm : Commute v g)
     (hcoprime : Nat.Coprime (orderOf v) (orderOf g)) :
-    v.support ⊆ g.supportᶜ := by
+    v.supportFinset ⊆ g.supportFinsetᶜ := by
   classical
   obtain ⟨hinvariant, hrmem⟩ := hg.commute_iff'.mp hcomm
-  let r : Equiv.Perm g.support := v.subtypePerm hinvariant
-  let c : Equiv.Perm g.support := g.subtypePermOfSupport
+  let r : Equiv.Perm g.supportFinset := v.subtypePerm hinvariant
+  let c : Equiv.Perm g.supportFinset := g.subtypePermOfSupportFinset
   have hrDvdV : orderOf r ∣ orderOf v := by
     apply orderOf_dvd_of_pow_eq_one
     ext x
@@ -58,14 +58,14 @@ theorem support_le_compl_of_isCycle_of_commute_of_coprime_order
     simp
   have hcMap :
       (Equiv.Perm.ofSubtype :
-        Equiv.Perm g.support →* Equiv.Perm X) c = g := by
+        Equiv.Perm g.supportFinset →* Equiv.Perm X) c = g := by
     exact Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => Equiv.Perm.apply_mem_support)
-      (fun _ => Equiv.Perm.mem_support.mpr)
+      (fun _ => Equiv.Perm.apply_mem_supportFinset)
+      (fun _ => Equiv.Perm.mem_supportFinset_iff.mpr)
   have hcOrder : orderOf c = orderOf g := by
     have horder := orderOf_injective
       (Equiv.Perm.ofSubtype :
-        Equiv.Perm g.support →* Equiv.Perm X)
+        Equiv.Perm g.supportFinset →* Equiv.Perm X)
       Equiv.Perm.ofSubtype_injective c
     rw [hcMap] at horder
     exact horder.symm
@@ -80,7 +80,7 @@ theorem support_le_compl_of_isCycle_of_commute_of_coprime_order
   intro x hx
   rw [Finset.mem_compl]
   intro hxg
-  apply Equiv.Perm.mem_support.mp hx
+  apply Equiv.Perm.mem_supportFinset_iff.mp hx
   have happly := DFunLike.congr_fun hrOne ⟨x, hxg⟩
   exact congrArg Subtype.val happly
 

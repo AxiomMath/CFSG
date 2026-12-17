@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm4.L96C1
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

@@ -11,20 +11,6 @@ namespace S7
 
 open Equiv Equiv.Perm
 
-theorem isSimple_Alt7 : IsSimpleGroup ↥(alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem not_isPGroup_two_Alt7 : ¬ IsPGroup 2 ↥(alternatingGroup (Fin 7)) := by
-  intro h
-  obtain ⟨n, hn⟩ := h.exists_card_eq
-  have hcard : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [hcard] at hn
-  have h3 : 3 ∣ 2 ^ n := hn ▸ (by norm_num : 3 ∣ 2520)
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  omega
-
 theorem card_centralizer_dvd_72 {τ : S} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
     Nat.card ↥(Subgroup.centralizer ({τ} : Set S)) ∣ 72 := by
   have hdvd : orderOf τ ∣ 3 := orderOf_dvd_of_pow_eq_one hτ

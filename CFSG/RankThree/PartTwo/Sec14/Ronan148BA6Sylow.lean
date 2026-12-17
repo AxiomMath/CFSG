@@ -98,7 +98,7 @@ theorem exists_mem_map_conj_eq_of_map_eq {N : Subgroup H} [N.Normal] (hN : ¬ p 
   obtain ⟨k, hk⟩ := hP₁.exists_card_eq
   have hfac : (Nat.card M).factorization p = k := by
     rw [hM, hk, Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) Nat.card_pos.ne',
-      Nat.Prime.factorization_pow hp.out, Finsupp.add_apply, Finsupp.single_eq_same,
+      Nat.Prime.factorization_pow hp.out, add_apply, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hN, add_zero]
   have hQM : Nat.card (P₁.subgroupOf M) = p ^ (Nat.card M).factorization p := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv, hk, hfac]

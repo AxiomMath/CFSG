@@ -4,6 +4,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.B4Models
 public import CFSG.Quasithin.Background.D2Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin Subgroup
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16jp_comm_ident {V : Type} [CommGroup V] (p q s c : V) :
-    (p * q * s⁻¹)⁻¹ * (q * s⁻¹ * c) = (p * c⁻¹)⁻¹ := by
-  apply Additive.ofMul.injective
-  simp only [ofMul_mul, ofMul_inv]
-  abel
 
 theorem s16jp_commSub_stable {L : Subgroup (MulAut W)} {Y : Subgroup W}
     (hY : ∀ l ∈ L, ∀ y ∈ Y, l y ∈ Y) :
@@ -61,7 +56,7 @@ theorem s16jp_commSub_commSub {L : Subgroup (MulAut W)} (hperf : Group.IsPerfect
           have e1 : (((y * z : ↥L)) : MulAut W) s =
               (y : MulAut W) ((z : MulAut W) s * s⁻¹) * (y : MulAut W) s := by
             rw [e0, map_mul, map_inv, mul_assoc, inv_mul_cancel, mul_one]
-          rw [e1, s16jp_comm_ident]
+          rw [e1, comm_ident]
           exact E.inv_mem hgen }
     have hker : Ψ.ker = ⊤ := by
       have := Group.Abelianization.commutator_le_ker Ψ

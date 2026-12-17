@@ -39,7 +39,8 @@ theorem ggAffineE8_false (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs)
     (by decide) (j₁ := some 7) (by decide) (by decide +kernel)
 
 theorem ggAffineD8_false (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs)
-    (D : GGReflDatum p ι (ggAttachCartan (CartanMatrix.D 8) 7)) : False :=
+    (D : GGReflDatum p ι (ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) 7)) :
+        False :=
   ggAffine_false hp2 hNT D (n := fun | none => 2 | some i => ![1, 2, 3, 4, 5, 6, 3, 4] i)
     (by decide +kernel) (j₀ := some 0) (by decide)
     (w := [some 1, some 2, some 3, some 4, some 5, some 6, some 7, none, some 5, some 4, some 3,

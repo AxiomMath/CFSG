@@ -11,17 +11,13 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.GLS.LU.Local
 
-theorem Ez_le_centralizer {J : Type} [Group J] (z : J) : Ez z ≤ centralizer ({z} : Set J) := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
-
 theorem ivk95_z_facts {J : Type} [Group J] [Finite J] {z : J} (hz : orderOf z = 2) {q : ℕ} (hodd : Odd q)
     (hsl : HasSL2Model ↥(Ez z) (fun r => r = q))
     (hcyc : ∀ S : Sylow 2 ↥(centralizer ((Ez z : Subgroup J) : Set J)), IsCyclic ↥S) :
     z ∈ Ez z ∧ (∀ v ∈ Ez z, v * v = 1 → v = 1 ∨ v = z) ∧ (∀ k ∈ Ez z, k * z = z * k) := by
   obtain ⟨t, htK, ht2, htinv, -⟩ := CFSG.GH74.Generic.S1.sl2_involution_facts hodd hsl
   have hKz : ∀ k ∈ Ez z, k * z = z * k := fun k hk =>
-    (mem_centralizer_singleton_iff.mp (Ez_le_centralizer z hk))
+    (mem_centralizer_singleton_iff.mp (Lifted.Ez_le_centralizer z hk))
   have htc : ∀ g ∈ Ez z, g * t = t * g := by
     intro g hg
     have hconj : g * t * g⁻¹ ∈ Ez z := (Ez z).mul_mem ((Ez z).mul_mem hg htK) ((Ez z).inv_mem hg)

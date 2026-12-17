@@ -30,7 +30,7 @@ theorem ext_quot_model {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} {S : Subgrou
     (h : StatedClassicalModel (PSimple p S) t n q f) :
     StatedClassicalModel (↥S ⧸ Subgroup.center ↥S) t n q f := by
   have : Nontrivial (PSimple p S) :=
-    (CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel h).toNontrivial
+    (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h).toNontrivial
   obtain ⟨e⟩ := CFSG.LocalAnalysis.GLTheoremA.HSubT.psimple_nonempty_equiv_quotCenter p S hqs
     inferInstance
   exact CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
@@ -65,7 +65,7 @@ theorem t173AExtract_of_inputs (hRig : CFSG.StandardType.GGLabelRigidInput)
     have hMZ := ext_quot_model hqs hM
     obtain ⟨⟨-, hf, hr, hne⟩, E, hEF, hEfin, hE, ⟨e⟩⟩ := hMZ
     have hTl : LargeEvenInLambda2 ⟨.twA, r, f⟩ := by
-      refine CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA hf (by omega) ?_
+      refine StandardType.ggTUClA_lambda2_twA hf (by omega) ?_
       intro hr2
       have hn1 : f ≠ 1 := by
         intro hn

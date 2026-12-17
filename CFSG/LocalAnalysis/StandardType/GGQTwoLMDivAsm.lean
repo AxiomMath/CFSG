@@ -19,6 +19,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoLMModHm
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMModQm
 public import CFSG.LocalAnalysis.StandardType.GGQTwoRowDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoFrameLDefs
+import CFSG.LocalAnalysis.StandardType.GGQTwoLMModHmAuxB
+import CFSG.LocalAnalysis.StandardType.GGQTwoLMModHmAuxQm
 
 public section
 
@@ -133,21 +135,21 @@ theorem qTwoLMSkel_divRow
   ·
     exact Or.inr (Or.inl ⟨F.elemAb, F.hx,
       qTwoLMSkel_frame_card F (d := m - 1)
-        (by rw [qTwoLMSkel_isHmModel_card h3 hV, show (m - 1) - 1 = m - 2 by omega])
+        (by rw [qTwoLMH_card_of_model h3 hV, show (m - 1) - 1 = m - 2 by omega])
         (by omega),
       qTwoLMSkel_frame_weyl F (by omega) hnt (hfixL F)
-        (qTwoLMSkel_isHmModel_faithful h3 hV (by omega))
+        (qTwoLMH_faithful h3 hV (by omega))
         (qTwoLMSkel_isHmModel_transposition h3 hV),
-      hfixL F, qTwoLMSkel_frame_fixed F (qTwoLMSkel_isHmModel_fixed h3 hV (by omega)),
+      hfixL F, qTwoLMSkel_frame_fixed F (qTwoLMH_fixed h3 hV (by omega)),
       qTwoLMSkel_frame_comm F (m - 1) (qTwoLMSkel_isAugModel_card hVT)
         (qTwoLMSkel_isAugModel_comm hVT),
       fun _ => h3, fun h => absurd h (by decide), by simp⟩)
   ·
     have hcard : Nat.card Bs = 3 ^ m :=
-      qTwoLMSkel_frame_card F (d := m) (qTwoLMSkel_isQmModel_card hV) (by omega)
+      qTwoLMSkel_frame_card F (d := m) (qTwoLMH_card_of_qmodel hV) (by omega)
     have hweyl := qTwoLMSkel_frame_weyl F (by omega) hnt (hfixL F)
-      (qTwoLMSkel_isQmModel_faithful hV (by omega)) (qTwoLMSkel_isQmModel_transposition hV)
-    have hfixed := qTwoLMSkel_frame_fixed F (qTwoLMSkel_isQmModel_fixed hV h3 (by omega))
+      (qTwoLMH_faithful_qmodel hV (by omega)) (qTwoLMSkel_isQmModel_transposition hV)
+    have hfixed := qTwoLMSkel_frame_fixed F (qTwoLMH_fixed_qmodel hV h3 (by omega))
     have hcomm := qTwoLMSkel_frame_comm F (m - 1) (qTwoLMSkel_isAugModel_card hVT)
       (qTwoLMSkel_isAugModel_comm hVT)
     obtain ⟨hstab, hdirect⟩ := qTwoLMSkel_suFull_stabDirectL F hG hBs hL hrt hFrameL hFm hm h3 hV hVT
@@ -157,24 +159,24 @@ theorem qTwoLMSkel_divRow
   ·
     exact Or.inr (Or.inr (Or.inl ⟨F.elemAb, F.hx,
       qTwoLMSkel_frame_card F (d := m - 1)
-        (by rw [qTwoLMSkel_isHmModel_card h3 hV, show (m - 1) - 1 = m - 2 by omega])
+        (by rw [qTwoLMH_card_of_model h3 hV, show (m - 1) - 1 = m - 2 by omega])
         (by omega),
       qTwoLMSkel_frame_weyl F (by omega) hnt (hfixL F)
-        (qTwoLMSkel_isHmModel_faithful h3 hV (by omega))
+        (qTwoLMH_faithful h3 hV (by omega))
         (qTwoLMSkel_isHmModel_transposition h3 hV),
-      hfixL F, qTwoLMSkel_frame_fixed F (qTwoLMSkel_isHmModel_fixed h3 hV (by omega)),
-      qTwoLMSkel_frame_comm F (m - 2) (qTwoLMSkel_isHmModel_card h3 hVT)
-        (qTwoLMSkel_isHmModel_comm h3 hVT),
+      hfixL F, qTwoLMSkel_frame_fixed F (qTwoLMH_fixed h3 hV (by omega)),
+      qTwoLMSkel_frame_comm F (m - 2) (qTwoLMH_card_of_model h3 hVT)
+        (qTwoLMH_comm h3 hVT),
       fun _ => h3, fun h => absurd h (by decide), by simp⟩))
   ·
     exact Or.inr (Or.inr (Or.inr ⟨F.elemAb, F.hx,
-      qTwoLMSkel_frame_card F (d := m) (qTwoLMSkel_isQmModel_card hV) (by omega),
+      qTwoLMSkel_frame_card F (d := m) (qTwoLMH_card_of_qmodel hV) (by omega),
       qTwoLMSkel_frame_weyl F (by omega) hnt (hfixL F)
-        (qTwoLMSkel_isQmModel_faithful hV (by omega))
+        (qTwoLMH_faithful_qmodel hV (by omega))
         (qTwoLMSkel_isQmModel_transposition hV),
-      hfixL F, qTwoLMSkel_frame_fixed F (qTwoLMSkel_isQmModel_fixed hV h3 (by omega)),
-      qTwoLMSkel_frame_comm F (m - 2) (qTwoLMSkel_isHmModel_card h3 hVT)
-        (qTwoLMSkel_isHmModel_comm h3 hVT),
+      hfixL F, qTwoLMSkel_frame_fixed F (qTwoLMH_fixed_qmodel hV h3 (by omega)),
+      qTwoLMSkel_frame_comm F (m - 2) (qTwoLMH_card_of_model h3 hVT)
+        (qTwoLMH_comm h3 hVT),
       fun _ => h3, fun h => absurd h (by decide), by simp⟩))
 
 end CFSG.StandardType.QTwo

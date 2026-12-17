@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionSLRepCases
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -209,11 +211,6 @@ theorem ne_of_single {φ : Matrix.SpecialLinearGroup (Fin n) F →* G}
   refine eq_of_act_eq hcent fun s => ?_
   rw [hb, slConj_eq_self_of_const hD hall, one_mul, inv_one, mul_one]
 
-theorem exists_ne_fin (hn : 2 ≤ n) (j : Fin n) : ∃ i : Fin n, i ≠ j := by
-  by_cases hj : (j : ℕ) = 0
-  · exact ⟨⟨1, by omega⟩, fun h => by have := congrArg Fin.val h; simp only at this; omega⟩
-  · exact ⟨⟨0, by omega⟩, fun h => by have := congrArg Fin.val h; simp only at this; omega⟩
-
 theorem ggRootFusionWitnessAlt_single_mid (hc : FrameCtx p B Bs G₀ ψ A₀) (hle : G₀ ≤ M)
     {l : ℕ} (hl2 : 2 ≤ l) (hl : 2 * l < n) {b₁ : G} (hb₁ : b₁ ∈ Bs)
     (hs : GGFrameSingle (ggFrame ψ A₀) b₁) :
@@ -222,7 +219,7 @@ theorem ggRootFusionWitnessAlt_single_mid (hc : FrameCtx p B Bs G₀ ψ A₀) (h
   have hcent' : Subgroup.centralizer ((ggFrame ψ A₀).range : Set G) = ⊥ := by
     rw [range_ggFrame, hc.range]
     exact hc.cent
-  obtain ⟨i, hij⟩ := exists_ne_fin (by omega) j
+  obtain ⟨i, hij⟩ := exists_ne_of_two_le (by omega) j
   have hν := ne_of_single hcent' hb1 hD₁ hact hconst hij
   set l' : Fin n := ⟨l, by omega⟩ with hl'
   have hcS : ({j} : Finset (Fin n))ᶜ.card = n - 1 := by
@@ -262,7 +259,7 @@ theorem ggRootFusionWitnessAlt_single_pair (hc : FrameCtx p B Bs G₀ ψ A₀) (
   have hp := hc.prime
   have hp3 : 3 ≤ p := by have := hp.two_le; have := hc.odd; omega
   have hpodd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left hc.odd
-  obtain ⟨i, hij⟩ := exists_ne_fin (by omega) j
+  obtain ⟨i, hij⟩ := exists_ne_of_two_le (by omega) j
   set μ := τ₁ i with hμ
   have hν := ne_of_single hcent' hb1 hD₁ hact hconst hij
   have hμ0 : μ ≠ 0 := ne_zero_of_diagonal hD₁ i

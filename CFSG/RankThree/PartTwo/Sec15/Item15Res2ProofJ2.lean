@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item1515ResProofA7
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_mem_sup_mul_mem_normalizer {p : ℕ} [hp : Fact p.Prime] {N : Sub
   obtain ⟨k, hk'⟩ := hE.exists_card_eq
   have hfac : (Nat.card M).factorization p = k := by
     rw [hM, hk', Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) Nat.card_pos.ne',
-      Nat.Prime.factorization_pow hp.out, Finsupp.add_apply, Finsupp.single_eq_same,
+      Nat.Prime.factorization_pow hp.out, add_apply, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hN, add_zero]
   have hEM : Nat.card (E.subgroupOf M) = p ^ (Nat.card M).factorization p := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv, hk', hfac]
@@ -115,24 +116,6 @@ section J2
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem j2_card_normalizer_center (h415 : Sec4.Item4_15)
-    (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) (P : Sylow 3 X) :
-    Nat.card (Subgroup.normalizer
-      (((P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X) : Subgroup X) :
-        Set X)) = 2160 := by
-  obtain ⟨-, -, ⟨-, -, ⟨eN⟩⟩, -⟩ := h415 X hX P _ rfl _ rfl
-  set Z := (P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X) with hZdef
-  have hZ3 : Nat.card Z = 3 := (Sec14.j2_sylow_facts h415 hX P).1
-  have hPGL : Nat.card (Matrix.ProjGenLinGroup (Fin 2) (GaloisField 3 2)) = 720 := by
-    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have h := CFSG.GorensteinWalter.pgl2_card_formula (GaloisField 3 2)
-    rw [GaloisField.card 3 2 (by norm_num)] at h
-    rw [h]
-    norm_num
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (Z.subgroupOf (Subgroup.normalizer (Z : Set X))), Nat.card_congr eN.toEquiv, hPGL,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe Subgroup.le_normalizer).toEquiv, hZ3]
-
 theorem j2_card_normalizer_le (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) {W : Subgroup X}
     (hW : Nat.card W = 3) : Nat.card (Subgroup.normalizer (W : Set X)) ≤ 2160 := by
@@ -142,7 +125,7 @@ theorem j2_card_normalizer_le (h415 : Sec4.Item4_15)
   set Z := (P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X) with hZdef
   have hZ3 : Nat.card Z = 3 := (Sec14.j2_sylow_facts h415 hX P).1
   by_cases hWZ : W = Z
-  · rw [hWZ, j2_card_normalizer_center h415 hX P]
+  · rw [hWZ, Sec14.Res6Order.card_normalizer_center h415 hX P]
   obtain ⟨a, haW, haZ⟩ : ∃ a ∈ W, a ∉ Z := by
     by_contra hcon
     push Not at hcon
@@ -281,10 +264,6 @@ section Cases
 
 variable {X : Type} [Group X] [Finite X] {K : Type} [Group K] [Finite K]
 
-theorem card_a7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  rfl
-
 theorem false_of_three_dvd_card_ker (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) (ι : K →* X)
     (hι : Function.Injective ι) (f : K →* alternatingGroup (Fin 7))
@@ -322,7 +301,7 @@ theorem false_of_three_dvd_card_ker (h415 : Sec4.Item4_15)
     rw [MonoidHom.comp_apply, Subgroup.coe_subtype, map_mul, (f.mem_ker).mp hn, mul_one]
   have h1 : 2520 ≤ Nat.card (Subgroup.normalizer (Z : Set K)) := by
     have := Nat.card_le_card_of_surjective _ hsurj
-    rwa [card_a7] at this
+    rwa [card_alt7] at this
   have h2 : Nat.card (Subgroup.normalizer (Z : Set K)) ≤
       Nat.card (Subgroup.normalizer ((Z.map ι : Subgroup X) : Set X)) := by
     rw [← Subgroup.card_map_of_injective hι]
@@ -449,7 +428,7 @@ theorem ks1515J2NoA7_of (h415 : Sec4.Item4_15) : KS1515J2NoA7 := by
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hXc]; norm_num)
   have : Finite K := Finite.of_injective ι hι
   have hKc : Nat.card f.ker * 2520 = Nat.card K := by
-    rw [← card_a7]
+    rw [← card_alt7]
     exact Subgroup.card_ker_mul_card_of_surjective hf
   have hKdvd : Nat.card K ∣ 604800 := hXc ▸ Subgroup.card_dvd_of_injective ι hι
   have h240 : Nat.card f.ker ∣ 240 := by

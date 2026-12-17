@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.WeakCT.WeylSigns
 public import CFSG.ClassicalInvolution.WeakCT.SignedSL3
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -49,27 +50,27 @@ variable {K : Type} [Group K] {D : UniversalRootDatum K} {F : Type} [Field F]
 
 theorem reflection_pair_rL (hcij : D.cartan i j = -1) (z : ℤ × ℤ) :
     reflection D.cartan i (pair i j z) = pair i j (rL z) := by
-  rw [reflection_pair_left j (D.isFiniteType.apply_self i), hcij]
+  rw [reflection_pair_left j (D.isFiniteType.isGeneralizedCartan.diag i), hcij]
   congr 1
   simp [rL]
 
 theorem reflection_pair_rR (hcji : D.cartan j i = -1) (z : ℤ × ℤ) :
     reflection D.cartan j (pair i j z) = pair i j (rR z) := by
-  rw [reflection_pair_right i (D.isFiniteType.apply_self j), hcji]
+  rw [reflection_pair_right i (D.isFiniteType.isGeneralizedCartan.diag j), hcji]
   congr 1
   simp [rR]
 
 theorem sum_cartan_pair_left (hcij : D.cartan i j = -1) (z : ℤ × ℤ) :
     ∑ m, D.cartan i m * pair i j z m = 2 * z.1 - z.2 := by
   rw [← coroot_apply, pair_apply, map_add, map_zsmul, map_zsmul, coroot_single, coroot_single,
-    D.isFiniteType.apply_self i, hcij]
+    D.isFiniteType.isGeneralizedCartan.diag i, hcij]
   simp only [smul_eq_mul]
   ring
 
 theorem sum_cartan_pair_right (hcji : D.cartan j i = -1) (z : ℤ × ℤ) :
     ∑ m, D.cartan j m * pair i j z m = 2 * z.2 - z.1 := by
   rw [← coroot_apply, pair_apply, map_add, map_zsmul, map_zsmul, coroot_single, coroot_single,
-    D.isFiniteType.apply_self j, hcji]
+    D.isFiniteType.isGeneralizedCartan.diag j, hcji]
   simp only [smul_eq_mul]
   ring
 
@@ -78,12 +79,12 @@ theorem pair_mem_roots_zEdge (hcij : D.cartan i j = -1) (hcji : D.cartan j i = -
   have h10 : pair i j (1, 0) ∈ D.roots := by rw [pair_one_zero]; exact single_mem_roots i
   have h01 : pair i j (0, 1) ∈ D.roots := by rw [pair_zero_one]; exact single_mem_roots j
   have hLi : ∀ z, pair i j z ∈ D.roots → pair i j (-z.1 + z.2, z.2) ∈ D.roots := fun z h => by
-    have := reflection_mem_roots i h
-    rwa [reflection_pair_left j (D.isFiniteType.apply_self i), hcij, neg_one_mul, sub_neg_eq_add]
+    have := StandardType.PsiDiag.reflection_mem_roots i h
+    rwa [reflection_pair_left j (D.isFiniteType.isGeneralizedCartan.diag i), hcij, neg_one_mul, sub_neg_eq_add]
       at this
   have hLj : ∀ z, pair i j z ∈ D.roots → pair i j (z.1, -z.2 + z.1) ∈ D.roots := fun z h => by
-    have := reflection_mem_roots j h
-    rwa [reflection_pair_right i (D.isFiniteType.apply_self j), hcji, neg_one_mul,
+    have := StandardType.PsiDiag.reflection_mem_roots j h
+    rwa [reflection_pair_right i (D.isFiniteType.isGeneralizedCartan.diag j), hcji, neg_one_mul,
       sub_neg_eq_add] at this
   simp only [zEdge, Finset.mem_insert, Finset.mem_singleton]
   rintro z (rfl | rfl | rfl | rfl | rfl | rfl)
@@ -220,16 +221,6 @@ theorem wsign_rR (hE : Steinberg.ChevalleyExtras D F x C O) {z : ℤ × ℤ} (hz
   have h := wsign_reflection hE (k := j) (pair_mem_roots_zEdge hcij hcji z hz)
     (by rw [sum_cartan_pair_right hcji]; exact hodd)
   rwa [reflection_pair_rR hcji] at h
-
-theorem wsign_left_one_zero (hE : Steinberg.ChevalleyExtras D F x C O) :
-    wsign hE i (pair i j (1, 0)) = -1 := by
-  rw [pair_one_zero]
-  exact wsign_single_self hE i
-
-theorem wsign_right_zero_one (hE : Steinberg.ChevalleyExtras D F x C O) :
-    wsign hE j (pair i j (0, 1)) = -1 := by
-  rw [pair_zero_one]
-  exact wsign_single_self hE j
 
 include hdiv hcij hcji in
 theorem sign_A (hE : Steinberg.ChevalleyExtras D F x C O) (hij : i ≠ j) :

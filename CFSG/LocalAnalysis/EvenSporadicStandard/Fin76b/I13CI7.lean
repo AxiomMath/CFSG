@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13CI2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Cl1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,7 +30,7 @@ theorem V4_comm_mem {H : Type*} [Group H] [Finite H] {V : Subgroup H} (hV : Nat.
   have hKmem : ∀ w : H, w ∈ K ↔ w = 1 ∨ w = τ := by
     intro w
     constructor
-    · exact mem_zpowers_sq_eq_one hτ2
+    · exact RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hτ2
     · rintro (h | h)
       · rw [h]; exact K.one_mem
       · rw [h]; exact mem_zpowers τ

@@ -103,7 +103,7 @@ theorem nn_hatSeven_caseA {K B : Subgroup X} (hH : I271Hyp 3 K B) (hK7 : IsHatSe
   have hBel : IsElemAbelian 3 B := hH.scp.2.1
   set A : Subgroup X := B ⊓ Subgroup.normalizer (K : Set X) with hA
   have hAN : A ≤ Subgroup.normalizer (K : Set X) := inf_le_right
-  have hAel : IsElemAbelian 3 A := elem_mono hBel inf_le_left
+  have hAel : IsElemAbelian 3 A := IsElemAbelian.mono hBel inf_le_left
   have hgen : K ≤ centGenI 3 A K := le_centGenI_of_seven hAN hAel hodd e
   have hK' : K ≤ gammaPrimeIn 3 (CFSG.Open.pRank 3 A - 1) A K := by
     refine hgen.trans (iSup_le fun E => ?_)
@@ -112,7 +112,7 @@ theorem nn_hatSeven_caseA {K B : Subgroup X} (hH : I271Hyp 3 K B) (hK7 : IsHatSe
     have hC : B ⊓ Subgroup.centralizer (K : Set X) ≠ ⊥ := hH.centralized
     have hCA : B ⊓ Subgroup.centralizer (K : Set X) ≤ A :=
       inf_le_inf_left _ (Subgroup.centralizer_le_normalizer _)
-    have hCel : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set X)) := elem_mono hBel inf_le_left
+    have hCel : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set X)) := IsElemAbelian.mono hBel inf_le_left
     obtain ⟨j, hj⟩ := exists_card_eq_pow hCel
     have hj1 : 1 ≤ j := by
       by_contra h0
@@ -158,7 +158,7 @@ theorem isInGOne_of_card_stab {p r : ℕ} (hp : p.Prime) {B K : Subgroup X}
   unfold IsInGOne coreIn
   apply le_antisymm
   · refine h.trans (iSup₂_le fun E hEB => iSup_le fun hE => ?_)
-    have hEel : IsElemAbelian p E := elem_mono hBel hEB
+    have hEel : IsElemAbelian p E := IsElemAbelian.mono hBel hEB
     obtain ⟨j, hj⟩ := exists_card_eq_pow hEel
     have hjk : 3 ≤ j := (Nat.pow_le_pow_iff_right hp.one_lt).1 (hj ▸ hE)
     have hrk : 3 ≤ CFSG.Open.pRank p E :=
@@ -184,8 +184,8 @@ theorem nn_card_data {K B : Subgroup X} (hBel : IsElemAbelian 3 B)
   set C0 : Subgroup X := B ⊓ Subgroup.centralizer (K : Set X) with hC0
   set A : Subgroup X := B ⊓ N with hA
   have hCN : Subgroup.centralizer (K : Set X) ≤ N := Subgroup.centralizer_le_normalizer _
-  have hC0el : IsElemAbelian 3 C0 := elem_mono hBel inf_le_left
-  have hAel : IsElemAbelian 3 A := elem_mono hBel inf_le_left
+  have hC0el : IsElemAbelian 3 C0 := IsElemAbelian.mono hBel inf_le_left
+  have hAel : IsElemAbelian 3 A := IsElemAbelian.mono hBel inf_le_left
   have hBA : Nat.card B = 3 * Nat.card A := by
     have h := Subgroup.relIndex_mul_card (H := N) (K := B)
     rw [hidx, inf_comm] at h
@@ -210,8 +210,8 @@ theorem nn_card_data {K B : Subgroup X} (hBel : IsElemAbelian 3 B)
     have h1 : 3 ^ m = 3 ^ (1 + s + c) := by
       rw [← hm, hBA, hAC, hs, hc]; ring
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) h1
-  refine ⟨s, c, m, hs, hc, hm, ?_, hmsc, i271_pRank_eq Nat.prime_three hBel hm,
-    i271_pRank_eq Nat.prime_three hC0el hc⟩
+  refine ⟨s, c, m, hs, hc, hm, ?_, hmsc, LocalBalance.pRank_eq_of_card Nat.prime_three hBel hm,
+    LocalBalance.pRank_eq_of_card Nat.prime_three hC0el hc⟩
   rw [hAC, hs, hc]
 
 theorem nnUniform_holds (K B : Subgroup X) (hK : IsComponentOf K ⊤)

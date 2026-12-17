@@ -5,6 +5,8 @@ import CFSG.RankThree.PartOne.S10.PlaneAuxiliary
 public import CFSG.RankThree.PartOne.N143.CaseA
 public import CFSG.RankThree.PartOne.N143.CaseASetup
 public import CFSG.RankThree.PartOne.N143.CaseAV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -60,15 +62,6 @@ theorem exists_moved_of_pi_ne_one {w : G} (hw : w ∈ Subgroup.normalizer (A : S
   show w * (a : G) * w⁻¹ = (((1 : MulAut A) a : A) : G)
   rw [hcon a a.2]
   rfl
-
-theorem exists_pow_of_mem_zpowers {H : Type} [Group H] {z y : H} (hz : z ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers z) : ∃ n : ℕ, y = z ^ n := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  refine ⟨(i % 3).toNat, ?_⟩
-  have h3 : z ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
-    exact hz
-  rw [zpow_eq_zpow_emod i h3, ← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))]
 
 end Helpers
 
@@ -205,7 +198,7 @@ theorem caseA_contra (hJ : JFacts) (hpair : KF134Pair) (hctx : HessCtx p A c L)
     have hc := (hA G p A c' i.1 h' f hf h9 (hmods i.1 i.2)).1.2
     have hle : Vof A i.1 ≤ Xsub A (reflectionGroup p A) :=
       (Vof_le i.1).trans (inf_le_right.trans (centralizer_le_Xsub _))
-    rw [card_subgroupOf_of_le hle]
+    rw [natCard_subgroupOf hle]
     exact hc
   · intro i x hx v hv
     obtain ⟨c', h'⟩ := hgood i.1 i.2

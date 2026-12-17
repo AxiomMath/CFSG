@@ -70,11 +70,11 @@ theorem row8U3At_leaf7_nine
   · exact exists_inv_reeGamma hXc (d := 4) (Or.inr (Or.inr rfl)) hp hp5 h3 hpg
   · exfalso
     have hrk := pRank_le_one_ree_phi6 hXc hp hp5 h4
-    have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt _ hEel hEcard
+    have h2 := le_pRank_of_elementaryAbelian hp.one_lt _ hEel hEcard
     omega
   · exfalso
     have hrk := pRank_le_one_ree_phi12 hXc hp hp5 h5
-    have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt _ hEel hEcard
+    have h2 := le_pRank_of_elementaryAbelian hp.one_lt _ hEel hEcard
     omega
 
 end CFSG.RankThree.PartOne.Q1327T

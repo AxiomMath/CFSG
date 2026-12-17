@@ -2,6 +2,7 @@ module
 
 public import CFSG.FeitThompson.OddOrder.NormalizerSemilinearFixedVector
 public import CFSG.FeitThompson.OddOrder.PrimeDegreeFieldAutomorphisms
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 namespace CFSG.FeitThompson
 
@@ -63,7 +64,7 @@ theorem natCard_envelopingSubalgebra_eq_pow (hdim : finrank (ZMod p) V = q) :
 
 theorem isCyclic_of_isMulCommutative_of_isIrreducible : IsCyclic A :=
   have : IsCyclic (↥(envelopingSubalgebra A))ˣ :=
-    isCyclic_units_of_finite_field ↥(envelopingSubalgebra A)
+    isCyclic_units_of_finite ↥(envelopingSubalgebra A)
   isCyclic_of_injective (unitsHom A) injective_unitsHom
 
 theorem natCard_dvd_pow_sub_one (hdim : finrank (ZMod p) V = q) :
@@ -144,7 +145,7 @@ def algEquivEquivRingEquiv (A : Subgroup (V ≃ₗ[ZMod p] V)) :
     (↥(envelopingSubalgebra A) ≃ₐ[ZMod p] ↥(envelopingSubalgebra A)) ≃
       (↥(envelopingSubalgebra A) ≃+* ↥(envelopingSubalgebra A)) where
   toFun σ := σ.toRingEquiv
-  invFun σ := AlgEquiv.ofRingEquiv (f := σ) fun x =>
+  invFun σ := AlgEquiv.ofCommutes (e := σ) fun x =>
     congrFun (congrArg (fun f : ZMod p →+* ↥(envelopingSubalgebra A) =>
       (f : ZMod p → ↥(envelopingSubalgebra A)))
       (RingHom.ext_zmod ((σ : ↥(envelopingSubalgebra A) →+* ↥(envelopingSubalgebra A)).comp

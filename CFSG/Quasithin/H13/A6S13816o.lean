@@ -10,6 +10,11 @@ import CFSG.Open.MatrixFixedVectors
 import CFSG.Quasithin.EmptyFaithful.S146zUC2Alg
 public import CFSG.Quasithin.Background.InternalSecB56
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Quasithin.Background.B4Models_3
 
 public section
 
@@ -109,7 +114,7 @@ theorem card_mul_card_fixV_le_of_factors {G₁ G₂ : Subgroup (MulAut V)} {W₁
   have hCW₁ : C ≤ W₁ := hinf ▸ inf_le_left
   have hCW₂ : C ≤ W₂ := hinf ▸ inf_le_right
   have hdec : ∀ a ∈ A, ∃ a₁ ∈ G₁, ∃ a₂ ∈ G₂, a = a₁ * a₂ := fun a ha =>
-    (B19Aux.mem_sup_iff_of_le_normalizer (InternalSec.le_normalizer_of_commute hcomm)).1 (hA ha)
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm)).1 (hA ha)
   have hcardA : Nat.card ↥A ≤ Nat.card ↥A₁ * Nat.card ↥A₂ := by
     rw [← Nat.card_prod]
     classical
@@ -182,8 +187,8 @@ theorem card_mul_card_fixV_le_of_factors {G₁ G₂ : Subgroup (MulAut V)} {W₁
         hw₂ hw₁ hv2
   have hcomV : ∀ x ∈ F₁, ∀ y ∈ F₂, x * y = y * x := fun x _ y _ => mul_comm x y
   have hcomW : ∀ x ∈ W₁, ∀ y ∈ W₂, x * y = y * x := fun x _ y _ => mul_comm x y
-  have hFF := CFSG.RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hcomV
-  have hWW := CFSG.RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hcomW
+  have hFF := card_sup_mul_card_inf_of_forall_commute hcomV
+  have hWW := card_sup_mul_card_inf_of_forall_commute hcomW
   rw [hsup, hinf, Subgroup.card_top] at hWW
   have hCF : C ≤ F₁ ⊓ F₂ := fun c hc => ⟨⟨hCW₁ hc, fun x hx => by
       rw [hC₁ x (hA₁G hx) c hc, mul_inv_cancel]; exact C.one_mem⟩,
@@ -207,28 +212,8 @@ theorem card_mul_card_fixV_le_of_factors {G₁ G₂ : Subgroup (MulAut V)} {W₁
 
 section Natural
 
-private theorem ff_card_eq_card_ker_mul_card_range {G Q : Type} [Group G] [Group Q] (f : G →* Q) :
-    Nat.card G = Nat.card ↥f.ker * Nat.card ↥f.range := by
-  rw [← Subgroup.card_mul_index f.ker, Subgroup.index_ker]
-
-private theorem ff_card_multiplicative_fin_two_fun (K : Type) [Finite K] :
-    Nat.card (Multiplicative (Fin 2 → K)) = Nat.card K ^ 2 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun]
-  simp
-
 private abbrev FFFixNat (K : Type) [Field K] (B : Subgroup ↥(StatedSL 2 K)) : Type :=
   {x : Multiplicative (Fin 2 → K) // ∀ g ∈ B, natAct (StatedSL 2 K) g x = x}
-
-private theorem ff_card_natAct_fixed_le {K : Type} [Field K] [Finite K] (g : ↥(StatedSL 2 K))
-    (hg : g ≠ 1) :
-    Nat.card {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) g x = x} ≤ Nat.card K :=
-  (Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun _ => Iff.rfl)).le.trans
-    (CFSG.Open.StatedAPI.card_mulVec_fixed_le fun h => hg (Subtype.ext (Units.ext h)))
-
-private theorem ff_card_exp_two_le_field {K : Type} [Field K] [Finite K] {m : ℕ}
-    (hK : Nat.card K = 2 ^ m) (B : Subgroup ↥(StatedSL 2 K)) (hB : ∀ x ∈ B, x ^ 2 = 1) :
-    Nat.card ↥B ≤ Nat.card K :=
-  CFSG.Quasithin.S146zU.UC2.card_le_field_of_exp_two hK B hB
 
 private theorem ff_card_mul_card_fixNat_le {K : Type} [Field K] [Finite K] {m : ℕ}
     (hK : Nat.card K = 2 ^ m) (B : Subgroup ↥(StatedSL 2 K)) (hB : ∀ x ∈ B, x ^ 2 = 1) :
@@ -238,21 +223,21 @@ private theorem ff_card_mul_card_fixNat_le {K : Type} [Field K] [Finite K] {m : 
     rw [Subgroup.card_bot, one_mul]
     calc Nat.card (FFFixNat K ⊥) ≤ Nat.card (Multiplicative (Fin 2 → K)) :=
           Finite.card_subtype_le _
-      _ = Nat.card K ^ 2 := ff_card_multiplicative_fin_two_fun K
+      _ = Nat.card K ^ 2 := card_multiplicative_fin_two_fun K
   · obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hbot
     have hg1 : (a : ↥(StatedSL 2 K)) ≠ 1 := fun h => ha1 (Subtype.ext h)
     have hfix : Nat.card (FFFixNat K B) ≤ Nat.card K := by
       refine le_trans (Nat.card_le_card_of_injective
         (fun x : FFFixNat K B => (⟨x.1, x.2 (a : ↥(StatedSL 2 K)) a.2⟩ :
           {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) (a : ↥(StatedSL 2 K)) x = x}))
-        ?_) (ff_card_natAct_fixed_le _ hg1)
+        ?_) (R3c23.card_fixed_le_field _ hg1)
       intro x y h
       have h1 : (x : Multiplicative (Fin 2 → K)) = (y : Multiplicative (Fin 2 → K)) :=
         congrArg (fun z : {x : Multiplicative (Fin 2 → K) //
           natAct (StatedSL 2 K) (a : ↥(StatedSL 2 K)) x = x} => (z : Multiplicative (Fin 2 → K))) h
       exact Subtype.ext h1
     calc Nat.card ↥B * Nat.card (FFFixNat K B) ≤ Nat.card K * Nat.card K :=
-          Nat.mul_le_mul (ff_card_exp_two_le_field hK B hB) hfix
+          Nat.mul_le_mul (S146zU.UC2.card_le_field_of_exp_two hK B hB) hfix
       _ = Nat.card K ^ 2 := (sq _).symm
 
 
@@ -287,8 +272,8 @@ theorem card_mul_card_fixMod_le_natural {G : Subgroup (MulAut V)} {W C : Subgrou
     rw [e]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCW).toEquiv
   have hW : Nat.card ↥W = Nat.card ↥C * Nat.card K ^ 2 := by
-    have h1 := ff_card_eq_card_ker_mul_card_range β
-    rw [MonoidHom.range_eq_top.mpr hβs, Subgroup.card_top, ff_card_multiplicative_fin_two_fun,
+    have h1 := elation_count_card β
+    rw [MonoidHom.range_eq_top.mpr hβs, Subgroup.card_top, card_multiplicative_fin_two_fun,
       hβker] at h1
     exact h1
   set F := (fixMod B W C).subgroupOf W with hF
@@ -320,7 +305,7 @@ theorem card_mul_card_fixMod_le_natural {G : Subgroup (MulAut V)} {W C : Subgrou
       exact (hβk _).mpr h2
     exact mul_inv_eq_one.mp h3
   have hFc : Nat.card ↥F = Nat.card ↥βF.ker * Nat.card ↥βF.range :=
-    ff_card_eq_card_ker_mul_card_range βF
+    elation_count_card βF
   have hbound := ff_card_mul_card_fixNat_le hK B' hB'2
   rw [hcardB, hFcard, hFc, hW]
   calc Nat.card ↥B' * (Nat.card ↥βF.ker * Nat.card ↥βF.range)
@@ -345,7 +330,7 @@ theorem card_mul_card_fixΔ_le {B₀ : Subgroup (Perm (Fin 5))}
     have h120 : Nat.card (Perm (Fin 5)) = 2 ^ 3 * 15 := by
       rw [Nat.card_perm, Nat.card_fin]
       rfl
-    rw [h120, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h120, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let D : Sylow 2 (Perm (Fin 5)) := Sylow.ofCard GE23.d8 (by rw [GE23.card_d8, hfac]; norm_num)
@@ -402,41 +387,13 @@ theorem card_mul_card_fixΔ_le {B₀ : Subgroup (Perm (Fin 5))}
   rw [← hcardB, ← hfixcard, GE23.card_fixΔ hSmem, ← hScard]
   exact hcl.1
 
-theorem zpowers_allOnes_inf_coreMod_five :
-    Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥ := by
-  refine eq_bot_iff.mpr fun x hx => ?_
-  have hxz : x ∈ Subgroup.zpowers (G6.allOnes 5) := (Subgroup.mem_inf.mp hx).1
-  have hxc : x ∈ G6.coreMod 5 := (Subgroup.mem_inf.mp hx).2
-  rw [Subgroup.mem_bot]
-  have h2 : G6.allOnes 5 ^ 2 = 1 := by
-    apply Multiplicative.toAdd.injective
-    funext i
-    show (1 : ZMod 2) + 1 = 0
-    decide
-  have h1 : G6.allOnes 5 ≠ 1 := by
-    intro h
-    have := congrFun (congrArg Multiplicative.toAdd h) 0
-    revert this
-    decide
-  have hord : orderOf (G6.allOnes 5) = 2 := orderOf_eq_prime h2 h1
-  rw [mem_zpowers_iff_mem_range_orderOf, hord] at hxz
-  simp only [Finset.mem_image, Finset.mem_range] at hxz
-  obtain ⟨k, hk, rfl⟩ := hxz
-  interval_cases k
-  · rfl
-  · exfalso
-    rw [pow_one] at hxc
-    have := G6.mem_coreMod.mp hxc
-    revert this
-    decide
-
 theorem card_mul_card_fixMod_le_sym {G : Subgroup (MulAut V)} {W C : Subgroup V}
     (h : SymmetricNatural G W C 5) {B : Subgroup (MulAut V)} (hBG : B ≤ G)
     (hB : IsElemAbelian2 B) :
     Nat.card ↥B * Nat.card ↥(fixMod B W C) ≤ Nat.card ↥W := by
   obtain ⟨π, hπ⟩ : ∃ π : Perm (Fin 5) →* ↥G, (FFModel.symDn 5).RealizesVia G W C π := h
   have hinj : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (G64.symDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (G64.symDn_faithful (by norm_num)) hπ
   obtain ⟨hsurj, hCW, -, hUinv, -, -, -, β, hβs, hβk, hβe⟩ := hπ
   set B' : Subgroup (Perm (Fin 5)) := (B.subgroupOf G).comap π with hB'
   have hcardB : Nat.card ↥B = Nat.card ↥B' := by
@@ -459,7 +416,7 @@ theorem card_mul_card_fixMod_le_sym {G : Subgroup (MulAut V)} {W C : Subgroup V}
     rw [injective_iff_map_eq_one]
     intro m hm
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at hm
-    have hm' := (eq_bot_iff.mp zpowers_allOnes_inf_coreMod_five) hm
+    have hm' := (eq_bot_iff.mp zpowers_allOnes_inf_coreMod_five627) hm
     exact Subtype.ext (Subgroup.mem_bot.mp hm')
   have hMcard : Nat.card M = 16 := by
     have : Nat.card M = Nat.card ↥(FFModel.symDn 5).sec :=
@@ -473,7 +430,7 @@ theorem card_mul_card_fixMod_le_sym {G : Subgroup (MulAut V)} {W C : Subgroup V}
     rw [e]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCW).toEquiv
   have hW : Nat.card ↥W = Nat.card ↥C * 16 := by
-    have h1 := ff_card_eq_card_ker_mul_card_range β
+    have h1 := elation_count_card β
     rw [MonoidHom.range_eq_top.mpr hβs, Subgroup.card_top, hMcard, hβker] at h1
     exact h1
   set F := (fixMod B W C).subgroupOf W with hF
@@ -522,7 +479,7 @@ theorem card_mul_card_fixMod_le_sym {G : Subgroup (MulAut V)} {W C : Subgroup V}
           exact ⟨m, hm⟩
       _ = Nat.card ↥(GE23.fixΔ B') := Nat.card_range_of_injective hf
   have hFc : Nat.card ↥F = Nat.card ↥βF.ker * Nat.card ↥βF.range :=
-    ff_card_eq_card_ker_mul_card_range βF
+    elation_count_card βF
   have hbound := card_mul_card_fixΔ_le hc' h2'
   rw [hcardB, hFcard, hFc, hW]
   calc Nat.card ↥B' * (Nat.card ↥βF.ker * Nat.card ↥βF.range)

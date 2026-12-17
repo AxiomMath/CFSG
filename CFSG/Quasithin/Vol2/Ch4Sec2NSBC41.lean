@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213C9
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,22 +21,6 @@ open scoped commutatorElement Pointwise
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem pCoreOf_subgroupOf_nsb41 (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-  unfold pCoreOf
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-
-omit [Finite G] in
-private theorem card_modO2_eq_relIndex_nsb41 (L : Subgroup G) :
-    Nat.card (ModO2 L) = (pCoreOf 2 L).relIndex L := by
-  rw [Subgroup.relIndex, pCoreOf_subgroupOf_nsb41, Subgroup.index_eq_card]
-
-private theorem relIndex_ne_zero_nsb41 {A : Type} [Group A] [Finite A] (P Q : Subgroup A) :
-    P.relIndex Q ≠ 0 := by
-  unfold Subgroup.relIndex
-  exact Subgroup.index_ne_zero_of_finite
 
 omit [Finite G] in
 theorem isPSL_modO2_of_eq_nsb41 {X Y : Subgroup G} {n p e : ℕ} (h : X = Y)
@@ -51,9 +39,9 @@ private theorem le_of_le_sup_pCoreOf_nsb41 {K X Y : Subgroup G} (hXK : X ≤ K)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le 2 K)).mpr
       (le_normalizer_pCoreOf 2 K)
   have hidxU : Uu.index = Nat.card (ModO2 K) := by
-    rw [hUu, pCoreOf_subgroupOf_nsb41, Subgroup.index_eq_card]
+    rw [hUu, subgroupOf_pCoreOf_eq, Subgroup.index_eq_card]
   have hidxO : Uo.relIndex Ku = Nat.card (ModO2 X) := by
-    rw [hUo, hKu, Subgroup.relIndex_subgroupOf hXK, card_modO2_eq_relIndex_nsb41]
+    rw [hUo, hKu, Subgroup.relIndex_subgroupOf hXK, CentK.card_modO2_eq_relIndex_centKU4]
   have hYX : Uu ⊓ Ku ≤ Uo ⊓ Ku := by
     intro x hx
     obtain ⟨hxU, hxK⟩ := Subgroup.mem_inf.mp hx
@@ -69,7 +57,7 @@ private theorem le_of_le_sup_pCoreOf_nsb41 {K X Y : Subgroup G} (hXK : X ≤ K)
       (Subgroup.relIndex_mul_relIndex (Uu ⊓ Ku) (Uo ⊓ Ku) Ku hYX inf_le_right).symm
     have h3 : (Uo ⊓ Ku).relIndex Ku = Uo.relIndex Ku := Subgroup.inf_relIndex_right Uo Ku
     rw [h1, h2, h3]
-    exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (relIndex_ne_zero_nsb41 _ _))
+    exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _))
   have hsup : Uu.relIndex (Ku ⊔ Uu) = Uu.relIndex Ku := by
     have := hUuN
     exact Subgroup.relIndex_sup_right Ku Uu
@@ -79,7 +67,7 @@ private theorem le_of_le_sup_pCoreOf_nsb41 {K X Y : Subgroup G} (hXK : X ≤ K)
     rw [hidxU, hidxO]
     exact hcard
   have hPidx : (Ku ⊔ Uu).index = 1 := by
-    have hpos : Uu.relIndex (Ku ⊔ Uu) ≠ 0 := relIndex_ne_zero_nsb41 _ _
+    have hpos : Uu.relIndex (Ku ⊔ Uu) ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
     have hp0 : (Ku ⊔ Uu).index ≠ 0 := Subgroup.index_ne_zero_of_finite
     have hcle : Uu.relIndex (Ku ⊔ Uu) * (Ku ⊔ Uu).index ≤ Uu.relIndex (Ku ⊔ Uu) * 1 := by
       rw [hmul, hUuidx, mul_one, hsup]
@@ -100,15 +88,6 @@ private theorem le_of_le_sup_pCoreOf_nsb41 {K X Y : Subgroup G} (hXK : X ≤ K)
     rw [hPtop]
     exact Subgroup.mem_top _
   exact Subgroup.mem_subgroupOf.mp (hsub hmem)
-
-theorem card_alt5_nsb41 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem card_psl3_nsb41 {X : Type} [Group X] (h : IsPSL 3 2 1 X) :
-    Nat.card X = 168 := by
-  rw [C489.card_of_isPSL_two h]
-  decide
 
 theorem psl22_ne_nsb41 (n : ℕ) :
     2 ^ n * ((2 ^ n) ^ 2 - 1) ≠ 168 ∧ 2 ^ n * ((2 ^ n) ^ 2 - 1) ≠ 20160 := by
@@ -177,8 +156,8 @@ theorem c41Case4Of_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
   have hLHcard : (Nat.card (ModO2 (perfectCore (L ⊓ H))) = 168 ∧ m = 3) ∨
       (Nat.card (ModO2 (perfectCore (L ⊓ H))) = 20160 ∧ m = 4) := by
     rcases hm with rfl | rfl
-    · exact Or.inl ⟨card_psl3_nsb41 hPSLLH, rfl⟩
-    · exact Or.inr ⟨F420.card_of_l42 hPSLLH, rfl⟩
+    · exact Or.inl ⟨SBc11.card_of_isPSL_three_two hPSLLH, rfl⟩
+    · exact Or.inr ⟨StatedAPI.card_of_statedClassicalModel_psl_four_two hPSLLH, rfl⟩
   rcases hC.2.2.2 with h1 | h2 | h3 | h4
   ·
     exfalso
@@ -190,9 +169,9 @@ theorem c41Case4Of_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
         (QuotientGroup.quotientKerEquivOfSurjective α hα)
       exact Nat.card_congr e.toEquiv
     rcases hn with rfl | rfl
-    · rw [card_alt5_nsb41] at hcardA
+    · rw [card_alternatingGroup_fin_five] at hcardA
       rcases hLHcard with ⟨h, -⟩ | ⟨h, -⟩ <;> omega
-    · rw [C489.card_alt6] at hcardA
+    · rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hcardA
       rcases hLHcard with ⟨h, -⟩ | ⟨h, -⟩ <;> omega
   ·
     exfalso
@@ -218,7 +197,7 @@ theorem c41Case4Of_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
         rcases hLHcard with ⟨-, h3⟩ | ⟨hc20, -⟩
         · exact h3
         · exfalso
-          have hcK20 : Nat.card (ModO2 K) = 20160 := F420.card_of_l42 hK4
+          have hcK20 : Nat.card (ModO2 K) = 20160 := StatedAPI.card_of_statedClassicalModel_psl_four_two hK4
           have hKLH : K ≤ H ⊓ M :=
             le_of_le_sup_pCoreOf_nsb41 hLHK hXO (hcK20.trans hc20.symm) hLHM hOM
           exact hKM hKLH

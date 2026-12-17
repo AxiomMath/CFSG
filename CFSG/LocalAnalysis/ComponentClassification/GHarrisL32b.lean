@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL32a
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL32Facts
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSFacts
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -38,7 +39,7 @@ theorem false_of_conj_X_Ct {h : G}
   have hw₀4 : w₀ ^ 4 = SE.gen 0 := by
     apply D.toG_injective
     rw [map_pow, hw₀, hw4]
-  obtain ⟨s₀, hs₀⟩ := SE.exists_conj_ya3 w₀ hw₀t hw₀4
+  obtain ⟨s₀, hs₀⟩ := CertificateChecks.Batch22602.conj_ya3_0 w₀ hw₀t hw₀4
   set s := D.toG s₀
   have hsS : s ∈ (D.S : Subgroup G) := D.toG_mem _
   have hsw : s⁻¹ * D.ya3 * s = w := by

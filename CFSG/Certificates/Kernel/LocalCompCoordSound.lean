@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.WeylE8.Coord
 public import CFSG.Certificates.Kernel.LocalCompD8Sound
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.SiftEq
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -64,12 +69,12 @@ public theorem bindList_go8 {n P : Nat} : ∀ (l : List Nat) (j : Nat),
     j + l.length = n ∧ ∀ i (hi : i < l.length), l[i] < 240 ∧ l[i] = pg 8 (mask 8) P (j + i)
   | [], j, h => ⟨by simpa using Nat.eq_of_beq_eq_true h, fun i hi => absurd hi (by simp)⟩
   | p :: l, j, h => by
-    obtain ⟨h1, h2⟩ := band_true h
-    obtain ⟨h2, h3⟩ := band_true h2
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+    obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h2
     obtain ⟨ih1, ih2⟩ := bindList_go8 l (Nat.succ j) h3
     refine ⟨by simp only [List.length_cons]; omega, fun i hi => ?_⟩
     rcases i with _ | i
-    · exact ⟨blt_true h1, Nat.eq_of_beq_eq_true h2⟩
+    · exact ⟨lt_of_blt h1, Nat.eq_of_beq_eq_true h2⟩
     · have := ih2 i (by simpa using hi)
       simp only [List.getElem_cons_succ]
       exact ⟨this.1, by rw [this.2]; congr 1; omega⟩
@@ -83,7 +88,7 @@ public theorem bindList_get {l : List Nat} {n P : Nat} (h : bindList l n P = tru
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi', Option.getD_some, ← this.2]
   exact ⟨rfl, this.1⟩
 
-theorem frameKey_vec : ∀ k : Fin 8, vecOf (frameKey k) =
+public theorem frameKey_vec : ∀ k : Fin 8, vecOf (frameKey k) =
     vecD (2 * (k / 2)) (2 * (k / 2) + 1) 2 (if (k : ℕ) % 2 = 0 then -2 else 2) := by
   decide +kernel
 
@@ -95,8 +100,8 @@ theorem frameRoots_facts {L : List (List ℤ)} {RK : ℕ → ℕ} {SO FR : ℕ} 
   rw [Orb.allN_iff] at hfr
   have h := hfr k k.isLt
   rw [Orb.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := band_true h
-  have hlt : pg 8 (mask 8) FR k < 240 := blt_true h1
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  have hlt : pg 8 (mask 8) FR k < 240 := lt_of_blt h1
   have h2' : RK (pg 8 (mask 8) FR k) = frameKey k := Nat.eq_of_beq_eq_true h2
   refine ⟨hlt, ?_⟩
   have hv : L.getD (pg 8 (mask 8) FR k) [] =
@@ -119,7 +124,7 @@ theorem fs_eq (RK : ℕ → ℕ) (FR a k y : ℕ) :
     fs RK FR a k y = if a.testBit k = true then reflKey y (RK (pg (nat_lit 8) (nat_lit 255) FR k))
       else y := by
   unfold fs
-  rw [Orb.nIf_eq]
+  rw [KC.SlpM.chk_nIf]
   have : (Nat.beq (Nat.land (Nat.shiftRight a k) (nat_lit 1)) (nat_lit 1) = true) =
       (a.testBit k = true) := by
     rw [Nat.beq_eq, eq_iff_iff]
@@ -147,8 +152,8 @@ theorem single_facts {L : List (List ℤ)} {RK FT : ℕ → ℕ} {SO FR : ℕ} (
   rw [Orb.allN_iff] at h
   have h1 := h i hi
   rw [Orb.strictB_eq] at h1
-  obtain ⟨e1, e2⟩ := band_true h1
-  have he : tk FT k i < 240 := blt_true e1
+  obtain ⟨e1, e2⟩ := SporSch.Pf.band_t h1
+  have he : tk FT k i < 240 := lt_of_blt e1
   refine ⟨he, ?_⟩
   have e2' := Nat.eq_of_beq_eq_true e2
   rw [frameImg_single RK FR (RK i) k k.isLt] at e2'
@@ -266,7 +271,7 @@ theorem tau_xor {FT : ℕ → ℕ} (hT : ∀ k < 8, ∀ j < 240, tk FT k j < 240
     rw [hdec, Pi.add_apply, frameDecode_pow, ite_eq_left rfl]
   have hmem : t ∈ List.finRange 8 := List.mem_finRange t
   have hnd : (List.finRange 8).Nodup := List.nodup_finRange 8
-  rcases z2 (frameDecode a t) with h0 | h1
+  rcases zmod2_cases (frameDecode a t) with h0 | h1
   · exact fold_pull hT t (hc t t.isLt) _ _ (by rw [hon, h0]; decide) h0 hoth _ hmem hnd j hj
   · have := fold_pull hT t (hc t t.isLt) (frameDecode a) (frameDecode (a ^^^ 2 ^ (t : ℕ))) h1
       (by rw [hon, h1]; decide) (fun k hk => (hoth k hk).symm) _ hmem hnd (tk FT t j)
@@ -319,7 +324,7 @@ theorem tau_mul {FT : ℕ → ℕ} (hT : ∀ k < 8, ∀ j < 240, tk FT k j < 240
   · intro j hj
     rw [tau_zero, Nat.xor_zero]
   · intro b s hs hb ih j hj
-    have e : b + 2 ^ s = b ^^^ 2 ^ s := (xor_pow_add hb).symm
+    have e : b + 2 ^ s = b ^^^ 2 ^ s := (xor_two_pow_of_lt hb).symm
     rw [e, tau_xor hT hc hinv b ⟨s, hs⟩ hj, ih _ (hT s hs j hj),
       ← tau_xor hT hc hinv (a ^^^ b) ⟨s, hs⟩ hj, Nat.xor_assoc]
 
@@ -328,7 +333,7 @@ theorem homF_facts {FT : ℕ → ℕ} (h : homF FT = true) :
       pg 8 (mask 8) (FT (b + 2 ^ t)) i = pg 8 (mask 8) (FT b) (tk FT t i)) ∧
     ∀ t < 8, ∀ k < t, ∀ i < 240,
       pg 8 (mask 8) (FT (1 <<< t)) (tk FT k i) = pg 8 (mask 8) (FT (1 <<< k)) (tk FT t i) := by
-  obtain ⟨h1, h2⟩ := band_true h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   rw [Orb.allN_iff] at h1
   refine ⟨fun t ht b hb i hi => ?_, fun t ht k hk i hi => ?_⟩
   · have h3 := h1 t ht
@@ -364,9 +369,9 @@ theorem factAt_facts {LR TRI : ℕ → ℕ} {BP T sg : ℕ} (h : factAt LR TRI B
       siftK 240 8 (mask 8) (240 * 8) (pidn 240 8) LR TRI BP 8 0 T = true ∧
       (240 - fixCntK 240 8 T) / 2 % 2 = sg := by
   unfold factAt at h
-  obtain ⟨h1, h2⟩ := band_true h
-  obtain ⟨h2, h3⟩ := band_true h2
-  obtain ⟨h3, h4⟩ := band_true h3
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h2
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h3
   refine ⟨h1, Nat.eq_of_beq_eq_true h2, h3, ?_⟩
   have := Nat.eq_of_beq_eq_true h4
   rw [← this]
@@ -435,7 +440,7 @@ public theorem frame_tabs {L : List (List ℤ)} {RK FT : ℕ → ℕ} {SO FR : �
       rw [Orb.allN_iff] at hfr
       have h := hfr t ht
       rw [Orb.strictB_eq] at h
-      exact Nat.eq_of_beq_eq_true (band_true h).2
+      exact Nat.eq_of_beq_eq_true (SporSch.Pf.band_t h).2
     have hv : L.getD (tk FT t (tk FT t j)) [] = L.getD j [] := by
       rw [e2, e1, hr, (hf j hj).2.2]
       exact refl_invol _ _ (frameKey_norm ⟨t, ht⟩)
@@ -458,15 +463,15 @@ public theorem frame_tabs {L : List (List ℤ)} {RK FT : ℕ → ℕ} {SO FR : �
       rw [Orb.allN_iff] at hf0
       have h1 := hf0 i hi
       rw [Orb.strictB_eq] at h1
-      obtain ⟨e1, e2⟩ := band_true h1
-      have he : pg 8 (mask 8) (FT 0) i < 240 := blt_true e1
+      obtain ⟨e1, e2⟩ := SporSch.Pf.band_t h1
+      have he : pg 8 (mask 8) (FT 0) i < 240 := lt_of_blt e1
       have e2' : RK (pg 8 (mask 8) (FT 0) i) = RK i := Nat.eq_of_beq_eq_true e2
       calc pg 8 (mask 8) (FT 0) i = L.idxOf (L.getD (pg 8 (mask 8) (FT 0) i) []) :=
             (idxOf_root hb hs he).symm
         _ = L.idxOf (L.getD i []) := by rw [(hf _ he).2.2, (hf i hi).2.2, e2']
         _ = i := idxOf_root hb hs hi
     · intro b s hs8 hb' ih i hi
-      rw [hF1 s hs8 b hb' i hi, ih _ (hT s hs8 i hi), (xor_pow_add hb').symm]
+      rw [hF1 s hs8 b hb' i hi, ih _ (hT s hs8 i hi), (xor_two_pow_of_lt hb').symm]
       exact (tau_xor hT hc hinvT b ⟨s, hs8⟩ hi).symm
   have hFTlt : ∀ a < 256, ∀ i < 240, pg 8 (mask 8) (FT a) i < 240 := fun a ha i hi => by
     rw [hFT a ha i hi]
@@ -475,7 +480,7 @@ public theorem frame_tabs {L : List (List ℤ)} {RK FT : ℕ → ℕ} {SO FR : �
   · rw [frameArrs_get ha]
     apply arr_ext8 (n := 240) (by simp [frameArrL]) (by simp [unpack])
     intro i hi
-    rw [Orb.unpack_get hi, hFT a ha i hi]
+    rw [SporSch.unpack_getT hi, hFT a ha i hi]
     unfold frameArrL
     rw [getElem!_ofFn_nat _ hi]
     dsimp only
@@ -488,7 +493,7 @@ public theorem frame_tabs {L : List (List ℤ)} {RK FT : ℕ → ℕ} {SO FR : �
 set_option exponentiation.threshold 1920 in
 public theorem low_self {X : ℕ} (h : Nat.shiftRight X (240 * 8) = 0) : low X = X := by
   have e : low X = X &&& (2 ^ 1920 - 1) := by
-    rw [← PF.mask_eq]
+    rw [← Orb.mask_eq']
     rfl
   have hX : X < 2 ^ 1920 := by
     have h' : X / 2 ^ 1920 = 0 := by
@@ -573,7 +578,7 @@ theorem tableOK_of {L : List (List ℤ)} {G : List ℕ} {B : List (Fin 240)} {A 
     · rw [hA a ha hp, hA b hb hpb, hA _ (Nat.xor_lt_two_pow (n := 8) ha hb) hpx]
       apply eqA_of
       intro i hi
-      rw [compA_get hi, Orb.unpack_get hi, Orb.unpack_get (hlt b hb hpb i hi), Orb.unpack_get hi]
+      rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, SporSch.unpack_getT hi, SporSch.unpack_getT (hlt b hb hpb i hi), SporSch.unpack_getT hi]
       exact hm i hi
     · by_cases hab : a = b
       · left
@@ -612,10 +617,10 @@ theorem coord_sound {L : List (List ℤ)} {G : List ℕ} {B : List (Fin 240)} {K
   have hsign := signs_sound hb hs hst
   have hneg := (tables_sound hb hs hr hn).2
   unfold linksOK at kL
-  obtain ⟨L1, L2⟩ := band_true kL
-  obtain ⟨L2, L3⟩ := band_true L2
-  obtain ⟨L3, L4⟩ := band_true L3
-  obtain ⟨L4, L5⟩ := band_true L4
+  obtain ⟨L1, L2⟩ := SporSch.Pf.band_t kL
+  obtain ⟨L2, L3⟩ := SporSch.Pf.band_t L2
+  obtain ⟨L3, L4⟩ := SporSch.Pf.band_t L3
+  obtain ⟨L4, L5⟩ := SporSch.Pf.band_t L4
   rw [Orb.allN_iff] at L1 L4
   unfold factsF at kF
   rw [Orb.allN_iff] at kF

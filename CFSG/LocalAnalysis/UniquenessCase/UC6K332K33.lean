@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K332K33NonLie
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K332K33Cover
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K332K33Cls
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K332K33Exc
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

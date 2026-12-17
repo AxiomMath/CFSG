@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Orders.ExceptionalWeyl
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -104,10 +105,6 @@ variable {τ : Tag} (C : OrbitCert τ) (mJ mJ' : ℕ)
 
 variable {C mJ mJ'}
 
-theorem eq_of_ofFn_beq {u v : Fin τ.rank → ℤ} (h : (List.ofFn u == List.ofFn v) = true) :
-    u = v :=
-  List.ofFn_injective (eq_of_beq h)
-
 theorem pt_eq_getElem {k : ℕ} (hk : k < C.pts.length) :
     C.pt k = decodeVec (C.pts[k]) := by
   rw [pt, List.getD_eq_getElem _ _ hk]
@@ -143,7 +140,7 @@ theorem isOrbitList (hJ : maskSet τ mJ' ⊆ maskSet τ mJ) (h : C.check mJ mJ' 
       Bool.false_or, decide_eq_true_eq] at this
     exact this
   simp only [checkHead, Bool.and_eq_true, decide_eq_true_eq] at hhead
-  have hpt0 : C.pt 0 = label τ lam := eq_of_ofFn_beq hhead.2
+  have hpt0 : C.pt 0 = label τ lam := CFSG.Blueprint.Chevalley.RootCertificate.eq_of_ofFn_beq hhead.2
   simp only [checkParents, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     decide_eq_true_eq, Bool.and_eq_true] at hpar
   simp only [checkTable, List.all_eq_true, List.mem_range, List.mem_finRange, true_implies,
@@ -160,7 +157,7 @@ theorem isOrbitList (hJ : maskSet τ mJ' ⊆ maskSet τ mJ) (h : C.check mJ mJ' 
     · split at hrefl
       · rename_i hi
         simp only [Bool.and_eq_true] at hrefl
-        exact ⟨⟨_, hi⟩, mem_maskSet.2 hrefl.1, hlt, rfl, eq_of_ofFn_beq hrefl.2⟩
+        exact ⟨⟨_, hi⟩, mem_maskSet.2 hrefl.1, hlt, rfl, CFSG.Blueprint.Chevalley.RootCertificate.eq_of_ofFn_beq hrefl.2⟩
       · exact absurd hrefl (by simp)
   have hreach : ∀ k < C.pts.length, ∃ w ∈ (coxeterSystem τ).parabolic (J : Set (Fin τ.rank)),
       label τ (w • lam) = C.pt k := by
@@ -183,7 +180,7 @@ theorem isOrbitList (hJ : maskSet τ mJ' ⊆ maskSet τ mJ) (h : C.check mJ mJ' 
       closed := fun c hc i hi => by
         obtain ⟨k, hk, rfl⟩ := exists_pt_eq hc
         obtain ⟨himg, heq⟩ := (htab k hk i).resolve_left (by simp [mem_maskSet.1 hi])
-        rw [← eq_of_ofFn_beq heq]
+        rw [← CFSG.Blueprint.Chevalley.RootCertificate.eq_of_ofFn_beq heq]
         exact pt_mem himg
       reach := fun c hc => by
         obtain ⟨k, hk, rfl⟩ := exists_pt_eq hc
@@ -227,12 +224,6 @@ end OrbitCert
 
 @[expose] def geomSum (n s q : ℕ) : ℕ := ∑ i ∈ Finset.range n, q ^ (s * i)
 
-theorem list_sum_map_range (f : ℕ → ℕ) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.sum_range_succ, Finset.sum_range_succ, ih]
-
 theorem sum_map_pow_flatMap (q : ℕ) (l : List ℕ) (g : ℕ → List ℕ) :
     ((l.flatMap g).map (q ^ ·)).sum = (l.map fun i => ((g i).map (q ^ ·)).sum).sum := by
   induction l with
@@ -246,7 +237,7 @@ theorem sum_map_pow_prodExps (fs : List (ℕ × ℕ)) (q : ℕ) :
   | cons f fs ih =>
     obtain ⟨n, s⟩ := f
     rw [prodExps, sum_map_pow_flatMap, List.map_cons, List.prod_cons, ← ih, geomSum,
-      Finset.sum_mul, ← list_sum_map_range]
+      Finset.sum_mul, ← list_sum_range]
     congr 1
     refine List.map_congr_left fun i _ => ?_
     rw [List.map_map, ← List.sum_map_mul_left]

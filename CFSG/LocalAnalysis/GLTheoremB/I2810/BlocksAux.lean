@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -54,38 +56,6 @@ theorem odd_trivial {z : X} (hz : Odd (orderOf z)) {P Q : Subgroup X} (hP : IsPG
     rw [← orderOf_eq_one_iff, hord, hk0, pow_zero]
   rw [hzx, hone, one_mul]
 
-theorem eq_one_of_odd_of_mem {P : Subgroup X} (hP : IsPGroup 2 ↥P) {z : X} (hz : z ∈ P)
-    (hodd : Odd (orderOf z)) : z = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hP) ⟨z, hz⟩
-  have hord : orderOf z = 2 ^ k := by rw [← hk, Subgroup.orderOf_mk]
-  have hk0 : k = 0 := by
-    by_contra hne
-    have h2 : 2 ∣ orderOf z := by rw [hord]; exact dvd_pow_self 2 hne
-    exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h2)
-  rw [← orderOf_eq_one_iff, hord, hk0, pow_zero]
-
-theorem comm_eq_bot_of_perfect {K A : Subgroup X} (hK : ⁅K, K⁆ = K) (h : ⁅⁅A, K⁆, K⁆ = ⊥) :
-    ⁅A, K⁆ = ⊥ := by
-  have h1 : ⁅⁅K, A⁆, K⁆ = ⊥ := by rw [Subgroup.commutator_comm K A]; exact h
-  have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := K) (H₂ := K) (H₃ := A) h1 h
-  rw [hK] at h3
-  rw [Subgroup.commutator_comm A K]
-  exact h3
-
-theorem commutatorElement_mul_left (a b c : X) : ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]; group
-
-
-theorem le_normalizer_commutator {G A B : Subgroup X} (hA : G ≤ Subgroup.normalizer (A : Set X))
-    (hB : G ≤ Subgroup.normalizer (B : Set X)) :
-    G ≤ Subgroup.normalizer (⁅A, B⁆ : Subgroup X) := by
-  rw [Subgroup.commutator_def, Subgroup.le_normalizer_closure_iff]
-  rintro g hg _ ⟨a, ha, b, hb, rfl⟩
-  have h1 : g * a * g⁻¹ ∈ A := Subgroup.le_normalizer_iff.1 hA g hg a ha
-  have h2 : g * b * g⁻¹ ∈ B := Subgroup.le_normalizer_iff.1 hB g hg b hb
-  have h3 : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := conjugate_commutatorElement a b g
-  rw [h3]
-  exact Subgroup.subset_closure ⟨_, h1, _, h2, rfl⟩
 
 theorem three_subgroups_mod {X' Y Z N : Subgroup X}
     (hX : X' ≤ Subgroup.normalizer (N : Set X)) (hY : Y ≤ Subgroup.normalizer (N : Set X))
@@ -128,52 +98,6 @@ theorem comm_le_comm_comm {G K A : Subgroup X} (hK : ⁅K, K⁆ = K) (hKG : K �
     (hKG.trans hGN) (hAG.trans hGN) (hKG.trans hGN) h1 le_rfl
   rwa [hK] at h3
 
-
-theorem le_normalizer_of_commute {H L : Subgroup X} (hc : ∀ h ∈ H, ∀ l ∈ L, h * l = l * h) :
-    H ≤ Subgroup.normalizer (L : Set X) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro h hh l hl
-  rw [hc h hh l hl, mul_assoc, mul_inv_cancel, mul_one]
-  exact hl
-
-theorem mem_sup_of_commute {H L : Subgroup X} (hc : ∀ h ∈ H, ∀ l ∈ L, h * l = l * h) {x : X}
-    (hx : x ∈ H ⊔ L) : ∃ h ∈ H, ∃ l ∈ L, x = h * l := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right H L (le_normalizer_of_commute hc)
-  have hx' : x ∈ (H : Set X) * (L : Set X) := by rw [← hset]; exact hx
-  obtain ⟨h, hh, l, hl, rfl⟩ := Set.mem_mul.mp hx'
-  exact ⟨h, hh, l, hl, rfl⟩
-
-theorem card_sup_mul_card_inf_of_commute [Finite X] {H L : Subgroup X}
-    (hc : ∀ h ∈ H, ∀ l ∈ L, h * l = l * h) :
-    Nat.card ↥(H ⊔ L) * Nat.card ↥(H ⊓ L) = Nat.card ↥H * Nat.card ↥L := by
-  let μ : ↥H × ↥L →* X := MonoidHom.noncommCoprod H.subtype L.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : ↥H × ↥L, μ x = (x.1 : X) * x.2 := fun _ => rfl
-  have hrange : μ.range = H ⊔ L := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card ↥(H ⊓ L) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : X), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : X)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact L.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]; exact this
 
 theorem exists_hom_of_prod {M : Type*} [Group M] {U Y V' : Subgroup X}
     (hYU : Y ≤ U) (hVU : V' ≤ U) (hdec : ∀ u ∈ U, ∃ y ∈ Y, ∃ v ∈ V', u = y * v)

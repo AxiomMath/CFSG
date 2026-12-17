@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.GHInvOut
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSpor
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSym
 public import CFSG.LocalAnalysis.OddStandard.MathieuInvolution
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_3
 
 public section
 
@@ -39,7 +40,7 @@ theorem ivk73_m22 :
     mathieu_inv_centralizer_card
       (OddStandard.ctuc_mathieu_inner_involution_centralizer_odd_core_trivial.2.2.1)
   have hOutM : Nat.card (Outer NativeSporadic.M22) ≤ 2 :=
-    GHInv.card_outer_le_of_card_mulAut_le (Sporadic.Schreier.m22_center_eq_bot')
+    Quasithin.S143.InspW2.card_outer_le_of_card_aut (Quasithin.H13.J4.center_M22)
       (by simpa using Sporadic.Schreier.m22_mulAut_card)
   have hOut : ∀ E : Subgroup (Outer ↥L), (∀ x ∈ E, x * x = 1) → Nat.card E ≤ 2 ^ 1 := by
     apply GHInv.hOut_of_card_outer_le_two
@@ -58,6 +59,6 @@ theorem ivk73_m22 :
       Subgroup.card_dvd_of_le hM
     rw [hcardC] at h1
     exact h1.trans (by norm_num)
-  exact GHInv.isSolvable_of_card_dvd_two_pow_mul_three_pow hdvd
+  exact HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three hdvd
 
 end CFSG.GH74.GLS.IVK

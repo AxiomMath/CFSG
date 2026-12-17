@@ -180,7 +180,7 @@ theorem exactClosure_eq_top_of_large (h : UnitaryFieldData ℓ f K)
     · have h3 : (3 : ℕ) ∣ 3 ^ f := dvd_pow_self 3 hf.ne'
       omega
   have hq : ℓ ^ f ≠ 2 := by omega
-  obtain ⟨a, ha⟩ := exists_orderOf_eq h
+  obtain ⟨a, ha⟩ := LieType.SeitzGeneration.ug83_exists_orderOf h
   have hNα : h.bar α * α = 1 := by
     rw [bar_mul_self_eq_pow h α, hαN]
   have hα0 : α ≠ 0 := by

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S12.Equivariance
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -155,11 +156,6 @@ theorem moved_le_moved_mul [Finite G] {s t : MulAut E} (hss : s * s = 1) (htt : 
   rw [← h1]
   exact C.mem_autMoved_self e
 
-omit C in
-theorem mul_self_eq_one_of {s : MulAut E} (h : IsAutReflection p E s) : s * s = 1 := by
-  have := pow_orderOf_eq_one s
-  rwa [h.1, pow_two] at this
-
 theorem card_moved_sup [Finite G] {s t : MulAut E} (hss : s * s = 1) (htt : t * t = 1)
     (hst : s * t = t * s) (hs : Nat.card (autMoved E s) = p) (ht : Nat.card (autMoved E t) = p)
     (hne : s ≠ t) : Nat.card ↥(autMoved E s ⊔ autMoved E t) = p ^ 2 := by
@@ -193,7 +189,7 @@ theorem fixed_mul_le [Finite G] {s t : MulAut E} (hs : IsAutReflection p E s)
   have hsup := Sec13Base.fixed_sup_moved C.comm t C.prime C.odd C.pow htt
   have hxmem : x ∈ autFixed E t ⊔ autMoved E t := by rw [hsup]; trivial
   obtain ⟨f, hf, m, hm, rfl⟩ :=
-    Torsion37.exists_mul_of_mem_sup_of_commute (fun k _ l _ => C.comm k l) hxmem
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k _ l _ => C.comm k l) hxmem
   have htf : t f = f := hf
   have htm : t m = m⁻¹ := C.inv_of_mem_autMoved htt hm
   have hsm : s m = m := C.fixes_moved hss htt hst hs.2 ht.2 hne hm
@@ -227,7 +223,7 @@ theorem eq_sup_of_three [Finite G] {t s₁ s₂ : MulAut E} (ht : IsAutReflectio
     rw [disjoint_iff, eq_bot_iff]
     rintro x ⟨hxt, hxN⟩
     obtain ⟨n₁, hn₁, n₂, hn₂, rfl⟩ :=
-      Torsion37.exists_mul_of_mem_sup_of_commute (fun k _ l _ => C.comm k l) hxN
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k _ l _ => C.comm k l) hxN
     have e₁ : t n₁ = n₁ := C.fixes_moved htt hss₁ hts₁ ht.2 h₁.2 hne₁ hn₁
     have e₂ : t n₂ = n₂ := C.fixes_moved htt hss₂ hts₂ ht.2 h₂.2 hne₂ hn₂
     have hinv := C.inv_of_mem_autMoved htt hxt
@@ -289,7 +285,7 @@ theorem exists_frame_element [Finite G] {t s t' s' : MulAut E} (ht : IsAutReflec
       have : Subgroup.zpowers (a * u a) ≤ autFixed E s' := Subgroup.zpowers_le.2 hds
       exact this hxd
     obtain ⟨n₁, hn₁, n₂, hn₂, rfl⟩ :=
-      Torsion37.exists_mul_of_mem_sup_of_commute (fun k _ l _ => C.comm k l) hxN
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k _ l _ => C.comm k l) hxN
     have e₁ : t' n₁ = n₁⁻¹ := C.inv_of_mem_autMoved htt' hn₁
     have e₂ : t' n₂ = n₂ := C.fixes_moved htt' hss' ht's' ht'.2 hs'.2 hne' hn₂
     have f₁ : s' n₁ = n₁ := C.fixes_moved hss' htt' ht's'.symm hs'.2 ht'.2 hne'.symm hn₁

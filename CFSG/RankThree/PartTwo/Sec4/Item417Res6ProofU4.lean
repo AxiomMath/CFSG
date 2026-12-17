@@ -6,6 +6,13 @@ import CFSG.RankThree.PartOne.KF.SymCtxMatrix
 import CFSG.RankThree.PartOne.KF.SUSylow
 import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofSp4
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofChevTwo
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -22,31 +29,17 @@ open Res417Three Res417Five
 
 namespace Res417Six
 
-theorem gcd_four_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Nat.gcd 4 (2 ^ n + 1) = 1 := by
-  have h2 : Odd (2 ^ n + 1) := (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
-  have := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr h2)
-  simpa using this
-
-theorem card_galoisField_two_mul {n : ℕ} (hn : 1 ≤ n) :
-    Nat.card (GaloisField 2 (2 * n)) = (2 ^ n) ^ 2 := by
-  rw [GaloisField.card 2 (2 * n) (by omega), ← pow_mul, mul_comm]
-
 noncomputable def unitarySUEquivProjSU {n : ℕ} (hn : 1 ≤ n) :
     unitarySU 2 n (GaloisField 2 (2 * n)) 4 ≃* projSU 4 2 n :=
-  (projEquivOfBot (scalars_subgroupOf_eq_bot (card_galoisField_two_mul hn) (by norm_num)
+  (projEquivOfBot (scalars_subgroupOf_eq_bot (card_galoisField_two_mul' hn) (by norm_num)
     (gcd_four_two_pow_add_one hn))).symm.trans (projSUEquivStatedProj 4 2 n).symm
-
-theorem three_dvd_two_pow_add_one {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  have h := (two_pow_mod_three n).2 hn
-  generalize 2 ^ n = m at h ⊢
-  omega
 
 theorem k417DatumU4Odd_holds : K417DatumU4Odd := by
   intro n hn D hD
   obtain ⟨hDe, hmax, -⟩ := hD
   have hn1 : 1 ≤ n := hn.pos
   set K := GaloisField 2 (2 * n) with hKdef
-  have hK : Nat.card K = (2 ^ n) ^ 2 := card_galoisField_two_mul hn1
+  have hK : Nat.card K = (2 ^ n) ^ 2 := card_galoisField_two_mul' hn1
   have hU : UnitaryFieldData 2 n K := ⟨Nat.prime_two, hn1, GaloisField.card 2 (2 * n) (by omega)⟩
   have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hn
   have hDexp : ∀ x ∈ D, x ^ 3 = 1 := hDe.2
@@ -100,16 +93,16 @@ theorem k417DatumU4Odd_holds : K417DatumU4Odd := by
 
 noncomputable def projSUEquivSU {n : ℕ} (hn : 1 ≤ n) :
     projSU 4 2 n ≃* SU (unitaryInvolution (GaloisField 2 (2 * n)) 2 n) 4 :=
-  (unitarySUEquivProjSU hn).symm.trans (equivStatedSU (card_galoisField_two_mul hn) 4).symm
+  (unitarySUEquivProjSU hn).symm.trans (equivStatedSU (card_galoisField_two_mul' hn) 4).symm
 
 theorem k417DatumU4Even_holds : K417DatumU4Even := by
   intro n hn1 hev D hD
   obtain ⟨hDe, hmax, -⟩ := hD
   set K := GaloisField 2 (2 * n) with hKdef
-  have hK : Nat.card K = (2 ^ n) ^ 2 := card_galoisField_two_mul hn1
+  have hK : Nat.card K = (2 ^ n) ^ 2 := card_galoisField_two_mul' hn1
   set σ : K ≃+* K := unitaryInvolution K 2 n with hσdef
   have hσ : ∀ c : K, σ c = c ^ 2 ^ n := fun c => unitaryInvolution_apply K 2 n c
-  have hpq : 3 ∣ 2 ^ n - 1 := three_dvd_two_pow_sub_one hev
+  have hpq : 3 ∣ 2 ^ n - 1 := three_dvd_two_pow_sub_one_of_even hev
   let e₀ : projSU 4 2 n ≃* SU σ 4 := projSUEquivSU hn1
   set T : Subgroup (SU σ 4) := (d8Tor 3 K 4).subgroupOf (SU σ 4) with hTdef
   have hTexp : ∀ t ∈ T, t ^ 3 = 1 := by

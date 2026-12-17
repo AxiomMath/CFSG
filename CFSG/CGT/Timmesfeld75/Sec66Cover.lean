@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec66Fam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,8 +33,8 @@ theorem sec66T_trace_card {Q : Subgroup G} (hQn : ∀ x ∈ U ⊔ Tb ⊔ P, conj
     ∀ R ∈ sec66T U Tb P, Nat.card ↥(R ⊓ Q) = Nat.card ↥(U ⊓ Q) := by
   rintro R ⟨j, hj, rfl⟩
   have : conjSubgroup j U ⊓ Q = conjSubgroup j (U ⊓ Q) := by
-    rw [conjSubgroup_inf, hQn j hj]
-  rw [this, card_conjSubgroup]
+    rw [RankThree.GF2n.conjSubgroup_inf, hQn j hj]
+  rw [this, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
 
 theorem card_le_cube_of_sup_three {Q F₀ F₁ F₂ : Subgroup G} {a : ℕ} (hQ : Q = F₀ ⊔ F₁ ⊔ F₂)
     (hcomm : ∀ x ∈ Q, ∀ z ∈ Q, x * z = z * x) (hc0 : Nat.card ↥F₀ ≤ a)
@@ -42,9 +43,9 @@ theorem card_le_cube_of_sup_three {Q F₀ F₁ F₂ : Subgroup G} {a : ℕ} (hQ 
   have hF₁ : F₁ ≤ Q := hQ ▸ le_sup_right.trans le_sup_left
   have hF₂ : F₂ ≤ Q := hQ ▸ le_sup_right
   have h1 : Nat.card ↥(F₀ ⊔ F₁) ≤ Nat.card ↥F₀ * Nat.card ↥F₁ :=
-    card_sup_le_mul_of_commute fun x hx z hz => hcomm x (hF₀ hx) z (hF₁ hz)
+    OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm fun x hx z hz => hcomm x (hF₀ hx) z (hF₁ hz)
   have h2 : Nat.card ↥(F₀ ⊔ F₁ ⊔ F₂) ≤ Nat.card ↥(F₀ ⊔ F₁) * Nat.card ↥F₂ :=
-    card_sup_le_mul_of_commute fun x hx z hz => hcomm x ((sup_le hF₀ hF₁) hx) z (hF₂ hz)
+    OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm fun x hx z hz => hcomm x ((sup_le hF₀ hF₁) hx) z (hF₂ hz)
   rw [← hQ] at h2
   have h3 : Nat.card ↥Q ≤ a * a * a :=
     h2.trans ((Nat.mul_le_mul_right _ h1).trans (Nat.mul_le_mul (Nat.mul_le_mul hc0 hc1) hc2))

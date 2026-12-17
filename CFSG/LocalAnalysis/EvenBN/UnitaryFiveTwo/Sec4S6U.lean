@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6S
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6SplitG
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6PGrp
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S3E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -247,14 +249,14 @@ theorem Data.Hyp.liftFixG_U_eq_V₃ :
   have hxsup : x ∈ d.V₃.map (MulAut.conj d.v).toMonoidHom ⊔ d.V₃ := by
     rw [sup_comm, ← h.D₂_eq_V₃_sup hK]
     exact hxD
-  obtain ⟨b, hb, a, ha, hxba⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer hN hxsup
+  obtain ⟨b, hb, a, ha, hxba⟩ := mem_sup_of_normalizer hN hxsup
   have hbL : b ∈ ModSplit.liftFixG d.D₂ d.Y S := by
     have : b = x * a⁻¹ := by rw [hxba]; group
     rw [this]
     exact (ModSplit.liftFixG d.D₂ d.Y S).mul_mem hx
       ((ModSplit.liftFixG d.D₂ d.Y S).inv_mem (hge ha))
   have hbfix := ((ModSplit.mem_liftFixG_iff _ _ hS).1 hbL).2
-  have hb₀ : d.v⁻¹ * b * d.v ∈ d.V₃ := (mem_map_conj_iff _ _ _).1 hb
+  have hb₀ : d.v⁻¹ * b * d.v ∈ d.V₃ := (ffTorus_mem_map_conj_iff _ _ _).1 hb
   obtain ⟨b₀, hb₀def⟩ : ∃ b₀ : G, b₀ = d.v⁻¹ * b * d.v := ⟨_, rfl⟩
   rw [← hb₀def] at hb₀
   have hvY : d.v ∈ normalizer (d.Y : Set G) := h.NHA₂_le_normalizer_Y h.v_mem_NHA₂
@@ -278,7 +280,7 @@ theorem Data.Hyp.liftFixG_U_eq_V₃ :
     have hu0 : u ∈ K₀ := Data.U₁_le_K₀ h hf hu
     have e := Data.v_inv_conj_K₀ h hKU hf hu0
     apply hCbSv
-    refine ⟨u, mem_sup_left hu, ?_⟩
+    refine ⟨u, Subgroup.mem_sup_left hu, ?_⟩
     show d.v⁻¹ * u * d.v⁻¹⁻¹ = ((Data.w₁ h hKU hf : ↥K₀) : G) * u *
       ((Data.w₁ h hKU hf : ↥K₀) : G)⁻¹
     rw [inv_inv]
@@ -294,7 +296,7 @@ theorem Data.Hyp.liftFixG_U_eq_V₃ :
     have hu'tc : d.t * u * d.t ∈ d.tc K₀ := (h.mem_tc).2 (by rw [h.t_conj_conj]; exact hu0)
     have hv := Data.v_inv_conj_tc h hKU hf hu'tc
     apply hCbSv
-    refine ⟨d.t * u * d.t, mem_sup_right hu', ?_⟩
+    refine ⟨d.t * u * d.t, Subgroup.mem_sup_right hu', ?_⟩
     show d.v⁻¹ * (d.t * u * d.t) * d.v⁻¹⁻¹ = y
     rw [inv_inv, hv]
     have e' : ((Data.w₁ h hKU hf : ↥K₀) : G) * u * ((Data.w₁ h hKU hf : ↥K₀) : G)⁻¹ =
@@ -359,7 +361,7 @@ theorem Data.Hyp.splitting_D₂ :
     obtain ⟨u, hu, e⟩ := Subgroup.mem_map.1 ((h.mem_tc).1 hy)
     have hu' : d.t * u * d.t ∈ d.tc (Data.U₁ h hf) :=
       (h.mem_tc).2 (by rw [h.t_conj_conj]; exact hu)
-    refine mem_sup_right ⟨d.t * u * d.t, hu', ?_⟩
+    refine Subgroup.mem_sup_right ⟨d.t * u * d.t, hu', ?_⟩
     show (d.t * ((Data.w₁ h hKU hf : ↥K₀) : G) * d.t) * (d.t * u * d.t) *
       (d.t * ((Data.w₁ h hKU hf : ↥K₀) : G) * d.t)⁻¹ = y
     have e' : ((Data.w₁ h hKU hf : ↥K₀) : G) * u * ((Data.w₁ h hKU hf : ↥K₀) : G)⁻¹ =

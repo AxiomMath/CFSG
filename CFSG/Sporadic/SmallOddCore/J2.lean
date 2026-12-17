@@ -5,6 +5,10 @@ public import CFSG.Sporadic.SmallOddCore.Normalizing
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import Certificates.Kernel.SporSch.Pair.J2Fib
+import Certificates.Kernel.Sporadic.OddCore.J2CnF
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -14,21 +18,6 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCor
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative CFSG.Certificates
 open CFSG.ComponentClassification.OuterAutomorphisms CFSG.Blueprint
 
-theorem rep_map_ofNat {n : ℕ} (hn : n < 2 ^ 32) {a : Array ℕ} {g : Equiv.Perm (Fin n)}
-    (h : CFSG.Monster.B.Co2.Rep n a g) : Th.Rep n (a.map UInt32.ofNat) g := by
-  intro i hi
-  have h1 := h ⟨i, hi⟩
-  rw [idx_of_lt _ hi]
-  unfold ap
-  by_cases hs : i < a.size
-  · rw [getElem!_pos (a.map UInt32.ofNat) i (by simpa using hs), Array.getElem_map,
-      UInt32.toNat_ofNat', ← getElem!_pos a i hs, h1, Nat.mod_eq_of_lt ((g _).isLt.trans hn)]
-    rfl
-  · rw [getElem!_neg (a.map UInt32.ofNat) i (by simpa using hs)]
-    rw [getElem!_neg a i hs] at h1
-    rw [show (g • (⟨i, hi⟩ : Fin n) : Fin n) = g ⟨i, hi⟩ from rfl, ← h1]
-    rfl
-
 theorem j2_groupData :
     GroupData 315 j2P j2PGTbls j2Gen j2Sift where
   lt := by norm_num
@@ -36,8 +25,8 @@ theorem j2_groupData :
     intro l hl
     have hl2 : l < 2 := by simpa [j2PGTbls] using hl
     interval_cases l
-    · exact rep_map_ofNat (by norm_num) (rep_j2StrongPerm (by norm_num))
-    · exact rep_map_ofNat (by norm_num) (rep_j2StrongPerm (by norm_num))
+    · exact EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_j2StrongPerm (by norm_num))
+    · exact EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_j2StrongPerm (by norm_num))
   gen := by
     rw [j2P]
     congr 1
@@ -56,33 +45,27 @@ theorem j2_groupData :
   sift := by
     intro T g hT
     rw [j2P_eq_original]
-    exact siftA_iff_mem_originalSubgroup j2ChainArrays (by norm_num) PairJ2.chain_check.1
+    exact siftA_iff_mem_originalSubgroup CertificateChecks.KernelSporSch.PJ2Fib.arrs (by norm_num) PairJ2.chain_check.1
       (co2Rep_natArr_iff.2 hT)
 
 theorem factorization_1209600 : (1209600 : ℕ).factorization 2 = 8 := by
   rw [show (1209600 : ℕ) = 2 ^ 8 * 4725 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
-theorem dvd_of_dvd_two_pow_mul {q a m : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (h : q ∣ 2 ^ a * m) :
-    q ∣ m := by
-  rcases (Nat.Prime.dvd_mul hq).mp h with h | h
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h)) hq2
-  · exact h
 
 theorem j2_primes : ∀ r ∈ j2Rows, ∀ q : ℕ, q.Prime → q ∣ r.centOrder → q ≠ 2 →
     q ∈ r.oddPrimes := by
   intro r hr q hq hdvd hq2
   simp only [j2Rows, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl
-  · have h := dvd_of_dvd_two_pow_mul (a := 4) (m := 21) hq hq2 (by simpa using hdvd)
+  · have h := AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul (a := 4) (m := 21) hq hq2 (by simpa using hdvd)
     have hle := Nat.le_of_dvd (by norm_num) h
     interval_cases q <;> simp_all (config := { decide := true })
-  · have h := dvd_of_dvd_two_pow_mul (a := 4) (m := 15) hq hq2 (by simpa using hdvd)
+  · have h := AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul (a := 4) (m := 15) hq hq2 (by simpa using hdvd)
     have hle := Nat.le_of_dvd (by norm_num) h
     interval_cases q <;> simp_all (config := { decide := true })
-  · have h := dvd_of_dvd_two_pow_mul (a := 7) (m := 15) hq hq2 (by simpa using hdvd)
+  · have h := AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul (a := 7) (m := 15) hq hq2 (by simpa using hdvd)
     have hle := Nat.le_of_dvd (by norm_num) h
     interval_cases q <;> simp_all (config := { decide := true })
 
@@ -92,7 +75,7 @@ theorem j2_sylowOrder : j2SylowOrder = 2 ^ (2 * 604800).factorization 2 := by
 
 theorem j2_stab :
     ∀ x : Fin 315, x ≠ 1 → ∃ s ∈ j2P, s 1 = 1 ∧ s x ≠ x := by
-  have h := j2_stabOK
+  have h := CertificateChecks.KernelSpor.J2Cn.stab_ok
   simp only [j2StabOK, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, Bool.or_eq_true,
     beq_iff_eq, bne_iff_ne, ne_eq, List.mem_range] at h
   obtain ⟨hst, hmove⟩ := h
@@ -101,7 +84,7 @@ theorem j2_stab :
   have hT' := hT
   simp only [j2StabTbls, List.mem_filter, List.mem_map, List.mem_range] at hT'
   obtain ⟨⟨j, hj, rfl⟩, -⟩ := hT'
-  have hrep := rep_map_ofNat (n := 315) (by norm_num) (rep_j2StrongPerm hj)
+  have hrep := EvenSmallLie.Child3.SelK3.rep_ofNatArr (n := 315) (by norm_num) (rep_j2StrongPerm hj)
   obtain ⟨hsift, h1⟩ := hst _ hT
   refine ⟨j2StrongPerm j, (j2_groupData.sift _ _ hrep).1 hsift, ?_, ?_⟩
   · apply Fin.ext
@@ -287,6 +270,20 @@ theorem ctuc_j2_generalized_fitting_involution_centralizer_odd_core_trivial
     have := congrArg ψ h
     simpa only [map_mul, MulEquiv.apply_symm_apply] using this
   exact ctuc_j2_almost_simple_involution_centralizer_odd_core_trivial _ ⟨ψ⟩
-    (centralizer_generalizedFitting_eq_bot hF hnab) t ht
+    (ComponentClassification.CatalogueU.centralizer_generalizedFitting_eq_bot_of_simple hF hnab) t ht
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CFSG.KD.J2Five
+open Subgroup
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.SmallOddCore
+set_option maxRecDepth 400000
+set_option exponentiation.threshold 3000
+
+public theorem card_j2R : Nat.card j2R = 1209600 :=
+  ctuc_j2_normalizing_involution_permutation_model.2.2.2.2.2.2.2.2.1
+
+end CFSG.KD.J2Five

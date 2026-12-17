@@ -107,9 +107,9 @@ theorem normal_form (ζ μ : F) (hζ : ζ ^ 2 + ζ + 1 = 0) (hζ1 : ζ ≠ 1) (h
     intro i
     refine ⟨Module.End.mem_eigenspace_iff.2 ?_, ?_⟩
     · fin_cases i
-      · simpa [Matrix.toLin'_apply] using hv
-      · simpa [Matrix.toLin'_apply] using h2
-      · simpa [Matrix.toLin'_apply] using h3
+      · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hv
+      · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h2
+      · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h3
     · fin_cases i
       · simpa using hv0
       · simpa using hw2ne

@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.CL_LIT_Borel_Tits_local_parabolic
 import CFSG.RankThree.PartOne.S12.Sec12FusSyl
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -21,14 +22,14 @@ theorem borelTits_normalizer_parabolic
   classical
   have : Fact r.Prime := ⟨hr⟩
   obtain ⟨S₀, P, hP, hNP, -, hSP, hS1, hS2⟩ :=
-    Milestones.cl_lit_borel_tits_local_parabolic_all_models X t n r f hmodel S hS hSr
+    LieType.BorelTits.lieModel_conclusion X t n r f hmodel S hS hSr
   have hRp : IsPGroup r (Open.pCoreOf r P) := LieType.BorelTits.pCoreOf_isPGroup r P
   have hRP : P ≤ Subgroup.normalizer ((Open.pCoreOf r P : Subgroup X) : Set X) :=
     LieType.BorelTits.le_normalizer_pCoreOf r P
   have hRN : Open.pCoreOf r P ⊓ Subgroup.normalizer (S : Set X) ≤ S := by
     have h := LieType.BorelTits.le_pCoreOf_of_le_normalizer r (inf_le_right :
         Open.pCoreOf r P ⊓ Subgroup.normalizer (S : Set X) ≤ Subgroup.normalizer (S : Set X))
-      (le_normalizer_inf_of_le_normalizer (hNP.trans hRP) Subgroup.le_normalizer)
+      (le_normalizer_inf_of_le (hNP.trans hRP) Subgroup.le_normalizer)
       (hRp.to_le inf_le_left)
     rwa [hcore] at h
   have hSR : S ≤ Open.pCoreOf r P := hSP

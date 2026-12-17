@@ -4,6 +4,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Block
 public import CFSG.Quasithin.Background.C2Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,36 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {H : Subgroup G}
-
-omit [Finite G] in
-private theorem c2aux_pCoreOf_eq_map (K : Subgroup G) :
-    pCoreOf 2 K = (CFSG.pCore 2 ↥K).map K.subtype := by
-  unfold pCoreOf
-  with_reducible rfl
-
-omit [Finite G] in
-private theorem c2aux_conj_mem_centralizer {S : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) (hc : c ∈ Subgroup.centralizer (S : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro s hs
-  have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-  have key := hc _ hs'
-  calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * s := by group
-
-omit [Finite G] in
-private theorem c2aux_pPrimeCore_eq_bot (hO : oddCoreIn H = ⊥) : CFSG.pPrimeCore 2 ↥H = ⊥ := by
-  have h1 : fusionOddCore ↥H = ⊥ := by
-    unfold oddCoreIn at hO
-    exact (Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective).mp hO
-  rw [← h1]
-  unfold CFSG.pPrimeCore fusionOddCore
-  congr 1
-  ext K
-  show (K.Normal ∧ Nat.Coprime 2 (Nat.card K)) ↔ (K.Normal ∧ Odd (Nat.card K))
-  rw [Nat.coprime_two_left]
 
 private theorem c2aux_charTwo_preimage (hO : oddCoreIn H = ⊥)
     (N : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) [N.Normal] (hnil : Group.IsNilpotent N) :
@@ -55,7 +26,7 @@ private theorem c2aux_charTwo_preimage (hO : oddCoreIn H = ⊥)
   set Y : Subgroup G := preimageModTwoCore H N with hY
   have hYdef : Y = Y'.map H.subtype := rfl
   have hYH : Y ≤ H := by rw [hYdef]; exact Subgroup.map_subtype_le _
-  have hQ : pCoreOf 2 H = Q₀.map H.subtype := c2aux_pCoreOf_eq_map H
+  have hQ : pCoreOf 2 H = Q₀.map H.subtype := C2A3Orbits.pCoreOf_eq_map_pCore H
   have hQ₀Y' : Q₀ ≤ Y' := by
     intro x hx
     rw [hY', Subgroup.mem_comap, hπ, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).mpr hx]
@@ -90,9 +61,9 @@ private theorem c2aux_charTwo_preimage (hO : oddCoreIn H = ⊥)
       intro x
       constructor
       · intro hx
-        exact c2aux_conj_mem_centralizer hhQ hx
+        exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hhQ hx
       · intro hx
-        have := c2aux_conj_mem_centralizer (Subgroup.inv_mem _ hhQ) hx
+        have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hhQ) hx
         simpa [mul_assoc] using this
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hhY, hhC⟩
   have hZ'n : (Z.subgroupOf H).Normal :=

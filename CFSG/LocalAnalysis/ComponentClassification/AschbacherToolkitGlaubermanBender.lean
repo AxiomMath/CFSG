@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBender
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.FinalTheorem
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,12 +28,12 @@ theorem CentralizerInnerAt.map_mulEquiv {G' : Type*} [Group G'] {S : Subgroup G}
   intro α' hα'
   set α := (MulAut.congr e).symm α' with hαdef
   have hα'eq : α' = MulAut.congr e α := by rw [hαdef, MulEquiv.apply_symm_apply]
-  have happ : ∀ g, α g = e.symm (α' (e g)) := fun g => congr_symm_apply' e α' g
+  have happ : ∀ g, α g = e.symm (α' (e g)) := fun g => automorphismTransport_symm_apply e α' g
   have hα : ∀ s ∈ S, α s = s := by
     intro s hs
     rw [happ, hα' _ ((mem_map_iff e).mpr hs), MulEquiv.symm_apply_apply]
   obtain ⟨t, ht, hαt⟩ := h α hα
-  exact ⟨e t, (mem_map_iff e).mpr ht, by rw [hα'eq, hαt, congr_conj]⟩
+  exact ⟨e t, (mem_map_iff e).mpr ht, by rw [hα'eq, hαt, congr_mulAutConj]⟩
 
 theorem centralizerInnerAt_of_one_sylow [Finite G] (R : Sylow 2 G)
     (h : CentralizerInnerAt (R : Subgroup G)) (T : Sylow 2 G) :
@@ -71,7 +72,7 @@ theorem centralizerInnerAt_psl2 {f : ℕ} (hf : 2 ≤ f) [Finite PSL(2, GaloisFi
     (T : Sylow 2 PSL(2, GaloisField 2 f)) :
     CentralizerInnerAt (T : Subgroup PSL(2, GaloisField 2 f)) := by
   intro α hα
-  have hB := CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f hf
+  have hB := Open.bender_psl2_borel_full f hf
   obtain ⟨hSE, -, hZcard, hTcard⟩ := benderBorel_sylowCenter hB T
   have : IsSimpleGroup PSL(2, GaloisField 2 f) :=
     CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup
@@ -190,7 +191,7 @@ theorem centralizerInnerAt_root (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
   have : IsSimpleGroup (ProjectiveSpecialUnitaryMatrixGroup J) :=
     huppert_II_10_13 J (2 ^ f) (by omega) hKcard hfixed
   set U := hermitianUnipotentPSU J hJ with hUdef
-  have hU : Function.Injective U := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hU : Function.Injective U := Converse.hUPSU_injective J hJ
   have hconjU : ∀ (k : Kˣ) (z : hermitianUnipotentCoord J),
       hermitianTorusPSU J hJ k * U z * (hermitianTorusPSU J hJ k)⁻¹ =
         U (hermitianTorusAction J k z) := unitaryCoverTorus_conj_root J hJ

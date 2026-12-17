@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.ReeOrder.JT.Section4I
 public import CFSG.Walter.ReeOrder.JT.PSL2Torus
 public import CFSG.Walter.ReeOrder.JT.Section4H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -246,7 +247,7 @@ theorem exists_torus_of_orderOf_three
       rw [hy₁def, ← MulAut.conj_apply, MulEquiv.orderOf_eq]
     have hy₁F : y₁ ∈ h.F := h.mem_F_of_odd hy₁t (hy₁o ▸ hyodd)
     have hy₁N : y₁ ∈ Subgroup.normalizer (Subgroup.zpowers μ₁ : Set G) := by
-      refine mem_normalizer_of_conj_mem fun z hz => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       have h1 := (Subgroup.mem_normalizer_iff.mp hyN μ).mp (Subgroup.mem_zpowers μ)
       obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp h1

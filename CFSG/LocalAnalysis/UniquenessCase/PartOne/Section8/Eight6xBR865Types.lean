@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65X0CardTy
 public import CFSG.Quasithin.H13.U3L134K
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25OddA
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,21 +27,6 @@ open CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups (IsExtraspecialExpP)
   ∀ (Y : Type) [Group Y] [Finite Y] (p f : ℕ), p.Prime → p ≠ 3 → (p = 2 → 2 ≤ f) →
     LieModel Y .G2 0 p f → ∀ Q : Subgroup Y, (∃ S : Sylow 3 Y, (S : Subgroup Y) = Q) →
       ∀ φ : MulAut Y, φ ^ 3 = 1 → (∀ q ∈ Q, φ q = q) → ∃ g ∈ Q, φ = MulAut.conj g
-
-private theorem center_eq_bot_of_lieModel_g2
-    {Y : Type} [Group Y] {p f : ℕ} (hY : LieModel Y .G2 0 p f) : Subgroup.center Y = ⊥ := by
-  obtain ⟨K, hKfield, hKfinite, -, ⟨eY⟩⟩ := CFSG.LieType.Chevalley.nonempty_mulEquiv_adjointGroup
-    (τ := .G2) (CFSG.Blueprint.LieModel.chevalleyExceptionalModel hY (by decide)).2
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : eY x ∈ Subgroup.center (CFSG.Blueprint.Chevalley.adjointGroup .G2 K) := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨y', rfl⟩ := eY.surjective y
-    rw [← map_mul, ← map_mul, hx]
-  rw [CFSG.LieType.Chevalley.center_adjointGroup_eq_bot, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact eY.injective (h1.trans (map_one eY).symm)
 
 private theorem g2_exists_conj_of_not_three_dvd
     {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hY : LieModel Y .G2 0 p f) (hp : p.Prime)
@@ -88,9 +74,9 @@ theorem g2AutSylowCentralizer_of_isInner
   have hg3 : g ^ 3 = 1 := by
     have hconj3 : MulAut.conj (g ^ 3) = 1 := by rw [map_pow, ← hgconj, hφ3]
     have hmem : g ^ 3 ∈ Subgroup.center Y := by
-      rw [← CFSG.Quasithin.H13.U3.ker_conj_eq_center, MonoidHom.mem_ker]
+      rw [← conj_ker, MonoidHom.mem_ker]
       exact hconj3
-    rwa [center_eq_bot_of_lieModel_g2 hY, Subgroup.mem_bot] at hmem
+    rwa [ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.center_eq_bot_of_lieModel_g2 hY, Subgroup.mem_bot] at hmem
   have hzg : IsPGroup 3 (Subgroup.zpowers g) := by
     rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hg3) with h1 | h1
     · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h1, pow_zero])
@@ -115,7 +101,7 @@ private theorem card_center_map_sylow_eq_three_of_g2
   obtain ⟨Pb, hPb⟩ := exists_sylow_map_subgroupOf_mk' hQ.exists_sylow_eq_subgroupOf
   let g : ↥Q →* Bar2 L := (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hQL)
   have hg : Function.Injective g := injective_comp_subgroupOf_mk' hQL hQO2
-  have hPbr : (Pb : Subgroup (Bar2 L)) = g.range := hPb.trans (range_comp_subgroupOf_mk' hQL).symm
+  have hPbr : (Pb : Subgroup (Bar2 L)) = g.range := hPb.trans (UC22.uc22r3e5c_bar2_map_range hQL).symm
   have e1 : Nat.card (Subgroup.center ↥Q) = Nat.card (Subgroup.center ↥g.range) :=
     Nat.card_congr (Subgroup.centerCongr (MonoidHom.ofInjective hg)).toEquiv
   have e2 : Nat.card (Subgroup.center ↥(Pb : Subgroup (Bar2 L))) =
@@ -143,7 +129,7 @@ private theorem card_range_eq_three_of_lieModel_g2_of_cq
   let g : ↥Q →* Bar2 L := (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hQL)
   have hg_inj : Function.Injective g := injective_comp_subgroupOf_mk' hQL hQO2
   have hg_range : g.range = (Q.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) :=
-    range_comp_subgroupOf_mk' hQL
+    UC22.uc22r3e5c_bar2_map_range hQL
   let Qb : Subgroup (Bar2 L) := g.range
   have hQsylb : ∃ Pb : Sylow 3 (Bar2 L), (Pb : Subgroup (Bar2 L)) = Qb := by
     obtain ⟨Pb, hPb⟩ := exists_sylow_map_subgroupOf_mk' hQsyl

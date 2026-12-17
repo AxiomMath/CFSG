@@ -23,7 +23,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -36,7 +35,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -45,7 +43,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -57,8 +54,8 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.Schreier.RuOddCoreBase
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import Certificates.Kernel.SporSch.Ru.I2250F
+import Certificates.Kernel.SporSch.Ru.LWit
 
 public section
 
@@ -88,9 +85,6 @@ theorem prepR1 : PRep 4060 12 (HR 1) ruA0 := by
   rw [Nat.eq_of_beq_eq_true ch7229a]
   exact prep_A0
 
-theorem g6I_eq : g6IA = rawInvs 4060 g6A := by
-  simp [g6IA, g6A, rawInvs, ruInv]
-
 theorem binds6' {a b c d e f : Array Nat} {A B C D E F : Nat} (ha : a = unpack 4060 12 A)
     (hb : b = unpack 4060 12 B) (hc : c = unpack 4060 12 C) (hd : d = unpack 4060 12 D)
     (he : e = unpack 4060 12 E) (hf : f = unpack 4060 12 F) :
@@ -110,7 +104,7 @@ theorem perms6' {A B C D E F AI BI CI DI EI FI : Nat} (ha : RuG.pk A AI = true)
     (he : RuG.pk E EI = true) (hf : RuG.pk F FI = true) :
     allN 6 (fun j => permOK 4060 12 (mask 12) (4060 * 12) (gen6 A B C D E F j)
       (gen6 AI BI CI DI EI FI j)) = true := by
-  refine CFSG.KC.Misc.RuBase.allN_iff.2 fun j hj => ?_
+  refine CFSG.KS.Raw.Orb.allN_iff.2 fun j hj => ?_
   rcases j with _ | _ | _ | _ | _ | _ | j
   exacts [ha, hb, hc, hd, he, hf, absurd hj (by omega)]
 
@@ -124,7 +118,7 @@ theorem prepO : PRep 4060 12 (HR 6) (wG (otherZW.getD 0 [])) := by
   have ea : wA (otherZW.getD 0 []) = unpack 4060 12 (HR 6) := by
     rw [wA, g6I_eq]
     exact e
-  exact prep_of' ea (rep_wA hl)
+  exact RuI.prep_of ea (rep_wA hl)
 
 theorem prepOA : PRep 4060 12 (HR 12) (abG (otherAW.getD 0 [])) := by
   obtain ⟨e, hl⟩ := wordEqK_sound (RuG.binds2 RuG.a0_eq RuG.a1_eq) (RuG.perms2 RuG.pA0 RuG.pA1)
@@ -132,13 +126,7 @@ theorem prepOA : PRep 4060 12 (HR 12) (abG (otherAW.getD 0 [])) := by
   have ea : abA (otherAW.getD 0 []) = unpack 4060 12 (HR 12) := by
     rw [abA, RuG.invs2]
     exact e
-  exact prep_of' ea (rep_abA hl)
-
-theorem getD_mem {l : List (List ℤ)} {i : Nat} (hi : i < l.length) : l.getD i [] ∈ l := by
-  rw [List.getD_eq_getElem _ _ hi]
-  exact List.getElem_mem hi
-
-theorem hWordsZ_length : hWordsZ.length = 4 := rfl
+  exact RuI.prep_of ea (rep_abA hl)
 
 theorem hWordsA_length : hWordsA.length = 5 := rfl
 
@@ -148,10 +136,10 @@ theorem repZ {ρ : Nat} (hρ : ρ < 5) : ∃ r ∈ repsZG, PRep 4060 12 (HR (2 +
     unfold ch7229c_ at hc
     refine ⟨_, List.mem_append_left _ (List.mem_map.2 ⟨cosetWords.getD ρ [], ?_, rfl⟩),
       cjEq_sound (prep_H (i := ρ) (by omega)) prep_Z hc⟩
-    rw [cosetWords, List.getD_append _ _ _ _ (by rw [hWordsZ_length]; exact h4)]
-    exact getD_mem (by rw [hWordsZ_length]; exact h4)
+    rw [cosetWords, List.getD_append _ _ _ _ (by rw [Ru.hWordsZ_length]; exact h4)]
+    exact CFSG.KC.WordPts.getD_mem (by rw [Ru.hWordsZ_length]; exact h4)
   · obtain rfl : ρ = 4 := by omega
-    exact ⟨_, List.mem_append_right _ (List.mem_map.2 ⟨_, getD_mem (by decide), rfl⟩), prepO⟩
+    exact ⟨_, List.mem_append_right _ (List.mem_map.2 ⟨_, CFSG.KC.WordPts.getD_mem (by decide), rfl⟩), prepO⟩
 
 theorem repA {ρ : Nat} (hρ : ρ < 6) : ∃ r ∈ repsAG, PRep 4060 12 (HR (7 + ρ)) r := by
   rcases Nat.lt_or_ge ρ 5 with h5 | h5
@@ -162,11 +150,11 @@ theorem repA {ρ : Nat} (hρ : ρ < 6) : ∃ r ∈ repsAG, PRep 4060 12 (HR (7 +
     rw [e5] at hH
     refine ⟨_, List.mem_append_left _ (List.mem_map.2 ⟨cosetWords.getD (4 + ρ) [], ?_, rfl⟩),
       cjEq_sound hH prep_A0 hc⟩
-    rw [cosetWords, List.getD_append_right _ _ _ _ (by rw [hWordsZ_length]; omega),
-      hWordsZ_length, Nat.add_sub_cancel_left]
-    exact getD_mem (by rw [hWordsA_length]; exact h5)
+    rw [cosetWords, List.getD_append_right _ _ _ _ (by rw [Ru.hWordsZ_length]; omega),
+      Ru.hWordsZ_length, Nat.add_sub_cancel_left]
+    exact CFSG.KC.WordPts.getD_mem (by rw [hWordsA_length]; exact h5)
   · obtain rfl : ρ = 5 := by omega
-    exact ⟨_, List.mem_append_right _ (List.mem_map.2 ⟨_, getD_mem (by decide), rfl⟩), prepOA⟩
+    exact ⟨_, List.mem_append_right _ (List.mem_map.2 ⟨_, CFSG.KC.WordPts.getD_mem (by decide), rfl⟩), prepOA⟩
 
 end Reps
 
@@ -175,11 +163,11 @@ theorem cLev
     ∃ g ∈ ruC, PRep 4060 12 (RuCS.TR (roff 4060 48720 (RuCS.LR l) + a)) g := by
   obtain ⟨s, P⟩ := levT_prep RuCNF.bindsC RuCNF.pC RuCS.hl hl
   have hA : ChainArrays ruChainC ((ruField4060 1).extract 0 2) (ruField4060 1)
-      (ruBaseArr 4060 ruCBase) (ruWordsArr 2 7 ruCDerivations) := ruChain_arrays ruChainC_check.1
+      (ruBaseArr 4060 ruCBase) (ruWordsArr 2 7 ruCDerivations) := ruChain_arrays RuCNF.factsC.1
   have hb : ruChainC.baseCount = 3 := rfl
   refine ⟨_, ?_, P a ha⟩
   rw [← ruChainC_sub]
-  exact chain_levT_mem_original hA (by norm_num) ruChainC_check.1 (by rw [hb]; exact hl)
+  exact chain_levT_mem_original hA (by norm_num) RuCNF.factsC.1 (by rw [hb]; exact hl)
     (by rw [s]; exact ha)
 
 theorem lLev
@@ -188,11 +176,11 @@ theorem lLev
   obtain ⟨s, P⟩ := levT_prep RuL.binds RuL.perm RuLS.hl hl
   have hA : ChainArrays ruChainL ((ruField4060 5).extract 0 3) (ruField4060 5)
       (ruBaseArr 4060 ruLChainBase) (ruWordsArr 3 6 ruLChainDerivations) :=
-    ruChain_arrays ruL_check.1
+    ruChain_arrays RuLW.facts.1
   have hb : ruChainL.baseCount = 2 := rfl
   refine ⟨_, ?_, P a ha⟩
   rw [← ruChainL_sub]
-  exact chain_levT_mem_original hA (by norm_num) ruL_check.1 (by rw [hb]; exact hl)
+  exact chain_levT_mem_original hA (by norm_num) RuLW.facts.1 (by rw [hb]; exact hl)
     (by rw [s]; exact ha)
 
 theorem cS_prod : rcnt (RuSqS.LR 0) * rcnt (RuSqS.LR 1) = 16 * 1024 := by
@@ -226,7 +214,7 @@ theorem coverS {s : Equiv.Perm (Fin 4060)} (hs : s ∈ ruS) (h2 : s ^ 2 = 1) (h1
     (hz : s ≠ ruZ) : ∃ r ∈ repsZG, ∃ c ∈ ruC, c * s * c⁻¹ = r := by
   have hA := ruChainS4060_arrays
   have hsS : s ∈ ruChainS4060.originalSubgroup := by rw [ruChainS4060_sub]; exact hs
-  have hm := mem_products_of_mem hA (by norm_num) ruInv_check.1 hsS
+  have hm := mem_products_of_mem hA (by norm_num) Certificates.certificate2250.1 hsS
   rw [ruChainS4060_baseCount] at hm
   obtain ⟨i, hi, g₀, g₁, P0, P1, rfl⟩ := enum2 RuSq.bindsSq RuSq.permS RuSqS.hl hm
   rw [cS_prod] at hi
@@ -242,7 +230,7 @@ theorem coverS {s : Equiv.Perm (Fin 4060)} (hs : s ∈ ruS) (h2 : s ^ 2 = 1) (h1
         (fun r => HR (Nat.add 2 r)) 5) (1024 * q) 1024 = true := fun q hq => by
     have h := sAll q hq
     unfold ch7229s_ at h
-    simp only [CFSG.KC.Misc.RuScan.strictB_eq] at h
+    simp only [CFSG.KS.PF.strictB_eqP] at h
     exact h
   rcases recK_sound hpl prepR0 (chkCov_all (K := 16) (cnt := 1024) hck i hi) with
     ⟨y, hy⟩ | hb | hb | hk
@@ -288,7 +276,7 @@ theorem lRec : ∀ i < 28 * 4160, recK [RuLS.TR (roff 4060 48720 (RuLS.LR 0) + i
   refine chkCov_all (K := 28) (cnt := 4160) fun q hq => ?_
   have h := lAll q hq
   unfold ch7229l_ at h
-  simp only [CFSG.KC.Misc.RuScan.strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   exact h
 
 section CoverL
@@ -331,7 +319,7 @@ theorem coverL_of {τ : Equiv.Perm (Fin 4060)} {T : Nat} {W : Nat → Nat}
 
 theorem coverL {x : Equiv.Perm (Fin 4060)} (hx : x ∈ ruL) (hx2 : x ^ 2 = 1) (hx1 : x ≠ 1)
     (hxa : x ≠ ruA0) : ∃ r ∈ repsAG, ∃ c ∈ ruL, c * x * c⁻¹ = r :=
-  coverL_of ruA0_mem prepR1 lRec (fun _ _ _ _ hpl hs hsP hk => lConj hpl hs hsP hk) hx hx2 hx1 hxa
+  coverL_of CFSG.EvenSporadicStandard.Induction.TMemRu.tmA0_mem prepR1 lRec (fun _ _ _ _ hpl hs hsP hk => lConj hpl hs hsP hk) hx hx2 hx1 hxa
 
 end CoverL
 

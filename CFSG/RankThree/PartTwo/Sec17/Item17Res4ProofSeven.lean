@@ -22,10 +22,10 @@ theorem step1712Seven_of_B (hmeet : Step177Meet) (hmain : Step177MainB) (h1514 :
   have hAM : A ≤ Subgroup.normalizer (Y₀ : Set G) := Subgroup.le_normalizer.trans h.normalizer_le
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := hAM.trans hMV
   have hAc : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun a ha =>
-    centralizer_singleton_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
+    ggCentralizer_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
       (h.toSec13Data.commute ha hcA))
   have hAVc : A ≤ Subgroup.normalizer ((⁅V, Subgroup.zpowers c⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hAV hAc
+    le_normalizer_commutator_of hAV hAc
   have hVcV : ⁅V, Subgroup.zpowers c⁆ ≤ V :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (Subgroup.zpowers_le.mpr (hAV hcA))
   have key : ∀ W : Subgroup G, W ≤ ⁅V, Subgroup.zpowers c⁆ → W ∈ scriptQ A (lB A) → W ≠ ⊥ →
@@ -48,13 +48,13 @@ theorem step1712Seven_of_B (hmeet : Step177Meet) (hmain : Step177MainB) (h1514 :
       · exact (hmain G A c L Y₀ h (h1514 G A c L Y₀ h) (h176 G A c L h.toSec15R) hΩ V hV hYV
           hVc hU).elim
       · exact key _ inf_le_left (mem_scriptQ_of_le hOQ inf_le_right
-          (Late.le_normalizer_inf hAVc hOQ.1.2.2)) hU
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAVc hOQ.1.2.2)) hU
     · have hVY : ⁅V, Y₀⁆ ≠ ⊥ := by rwa [Subgroup.commutator_comm]
       obtain ⟨hVYQ, -⟩ := hmeet G A c L Y₀ h V hV hVY
       by_cases hVcY : ⁅V, Subgroup.zpowers c⁆ ⊓ Y₀ = ⊥
       · exact hres G A c L Y₀ h V hV hΩ hVY hVc hVcY
       · exact key _ inf_le_left (mem_scriptQ_of_le hVYQ (inf_le_inf_right _ hVcV)
-          (Late.le_normalizer_inf hAVc hAM)) hVcY
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAVc hAM)) hVcY
   ·
     have hAY : A ≤ Y₀ := h.le_y0_of_alternating_ten (h.a10_or_omega.resolve_right hΩ)
     have hVcY : ⁅V, Subgroup.zpowers c⁆ ≤ ⁅V, Y₀⁆ :=

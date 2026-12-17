@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.HardMathSupport.Dickson.Bal207.SU38Reduction
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -44,15 +47,9 @@ theorem uni_factorization_card_primeFormP (hm : 1 ≤ m) :
     Nat.card_pos.ne'
   have hg0 : Nat.gcd m (2 ^ e + 1) ≠ 0 := (Nat.gcd_pos_of_pos_right _ (Nat.succ_pos _)).ne'
   rw [← uni_factorization_card_gramSU h₀ hm, h3, Nat.factorization_mul hpos hg0,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
 
 end Order
-
-theorem uni_factorization_su38 : (5515776 : ℕ).factorization 2 = 9 := by
-  rw [show (5515776 : ℕ) = 2 ^ 9 * 10773 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem uni_card_su38 {X : Type} [Group X] {J : Subgroup X} (hJ : IsSU38Comp J) :
     Nat.card (↥J ⧸ Subgroup.center ↥J) = 5515776 := by
@@ -81,11 +78,6 @@ theorem uni_nine_le_of_dvd (hm : 1 ≤ m)
   rwa [uni_factorization_su38, uni_factorization_card_primeFormP h₀ hm] at h1
 
 end Compare
-
-theorem uni_choose_two_ge {m : ℕ} (hm : 6 ≤ m) : 15 ≤ m * (m - 1) / 2 := by
-  have h1 : 30 ≤ m * (m - 1) := Nat.mul_le_mul hm (by omega : 5 ≤ m - 1)
-  generalize m * (m - 1) = k at h1 ⊢
-  omega
 
 theorem uni_choose_two_ne_nine (m : ℕ) : m * (m - 1) / 2 ≠ 9 := by
   rcases Nat.lt_or_ge m 6 with hm | hm

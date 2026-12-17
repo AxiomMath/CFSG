@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C1PackS15205I
 public import CFSG.Quasithin.Background.C1PackS15205H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,8 +23,8 @@ theorem inf_centralizer_le_of_card_three {X V V' : Subgroup G}
     (hle : X ⊓ Subgroup.centralizer (V : Set G) ≤ X ⊓ Subgroup.centralizer (V' : Set G))
     (h1 : Nat.card (autOn X V) = 3) (h2 : Nat.card (autOn X V') = 3) :
     X ⊓ Subgroup.centralizer (V' : Set G) ≤ X ⊓ Subgroup.centralizer (V : Set G) := by
-  have e1 := card_autOn_eq_relIndex hXV
-  have e2 := card_autOn_eq_relIndex hXV'
+  have e1 := AutOn.card_autOn_eq_relIndex hXV
+  have e2 := AutOn.card_autOn_eq_relIndex hXV'
   rw [h1] at e1
   rw [h2] at e2
   have e3 := Subgroup.relIndex_mul_relIndex (X ⊓ Subgroup.centralizer (V : Set G))
@@ -77,8 +78,8 @@ theorem Ctr5.relIndex_H_eq_three (hOm : Om4IsoStatement) (c : Ctr5 T Mc M M₁)
   have hHC : (M₁ ⊓ M) ⊓ Subgroup.centralizer (V154 T Mc M : Set G) =
       M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
     le_antisymm (fun x hx => ⟨hx.1.2, hx.2⟩) (fun x hx => ⟨hCH hx, hx.2⟩)
-  have e1 := card_autOn_eq_relIndex hd.hMV
-  have e2 := card_autOn_eq_relIndex hHV
+  have e1 := AutOn.card_autOn_eq_relIndex hd.hMV
+  have e2 := AutOn.card_autOn_eq_relIndex hHV
   rw [hMb36] at e1
   rw [hHb, hHC] at e2
   have e3 := Subgroup.relIndex_mul_relIndex (M ⊓ Subgroup.centralizer (V154 T Mc M : Set G))
@@ -101,7 +102,7 @@ theorem Ctr5.false_of_VZ (h113 : StageLemma14113) (hOm : Om4IsoStatement) (c : C
   have hCn : M ≤ Subgroup.normalizer
       ((M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) : Subgroup G) : Set G) :=
     fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hg, A4.mem_normalizer_centralizer (hd.hMV hg)⟩
+      ⟨Subgroup.le_normalizer hg, RankThree.GF2n.mem_normalizer_centralizer (hd.hMV hg)⟩
   have hCY2 : M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) ≤
       Subgroup.normalizer (Y2of T Mc M₁ (preOn M (V154 T Mc M) Q) : Set G) :=
     fun g hg => c.Y2_normal hY (hCV hg).1
@@ -168,8 +169,8 @@ theorem Ctr5.false_of_VZ (h113 : StageLemma14113) (hOm : Om4IsoStatement) (c : C
     have hxjW : x ^ j ∈ W₃ :=
       le_conjClosure _ _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) j)
     have hdN : (x ^ j)⁻¹ * y ∈ Subgroup.normalizer (W₃ : Set G) :=
-      (le_normalizer_of_conj' hCW₃) hdC
-    obtain ⟨x', hx', hpow⟩ := A4.exists_pow_mul_eq hxjW hdN (2 ^ k)
+      (le_normalizer_of_forall_conj hCW₃) hdC
+    obtain ⟨x', hx', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hxjW hdN (2 ^ k)
     refine ⟨k, ?_⟩
     have e : y = x ^ j * ((x ^ j)⁻¹ * y) := by group
     rw [e, hpow, hk', mul_one]
@@ -196,7 +197,7 @@ theorem Ctr5.false_of_VZ (h113 : StageLemma14113) (hOm : Om4IsoStatement) (c : C
     exact hle hw
   have hPnorm : P ≤ Subgroup.normalizer (Y2of T Mc M₁ (preOn M (V154 T Mc M) Q) : Set G) := by
     rw [le_antisymm hY₂W₃ hW₃Y]
-    exact le_normalizer_of_conj' hPW₃
+    exact le_normalizer_of_forall_conj hPW₃
   have hN : M ≤ Subgroup.normalizer (Y2of T Mc M₁ (preOn M (V154 T Mc M) Q) : Set G) := by
     set K : Subgroup G := M ⊓ Subgroup.normalizer
       (Y2of T Mc M₁ (preOn M (V154 T Mc M) Q) : Set G) with hK

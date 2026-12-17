@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_12Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,7 +26,7 @@ theorem S_le_normalizer (h : OutSetting K H S) : S ≤ Subgroup.normalizer (K : 
 theorem exists_mul (h : OutSetting K H S) {x : G} (hx : x ∈ H) :
     ∃ k ∈ K, ∃ s ∈ S, x = k * s := by
   rw [h.join] at hx
-  exact mem_sup_of_le_normalizer (S_le_normalizer h) hx
+  exact exists_mul_of_sup (S_le_normalizer h) hx
 
 theorem isSylowTwoOf_inf (h : OutSetting K H S) : IsSylowTwoOf (S ⊓ K) K :=
   Unc25Small.isSylowTwoOf_inf_of_mul h.sylow h.K_le_H fun x hx => by
@@ -30,27 +34,23 @@ theorem isSylowTwoOf_inf (h : OutSetting K H S) : IsSylowTwoOf (S ⊓ K) K :=
     exact ⟨k, hk, s, hs, rfl⟩
 
 theorem isSylowTwoOf_autOn (h : OutSetting K H S) : IsSylowTwoOf (autOn S K) (autOn H K) :=
-  Setup.isSylowTwoOf_autOn h.sylow h.H_le_normalizer
-
-theorem card_alternatingGroup_fin_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
+  AutOn.isSylowTwoOf_autOn h.sylow h.H_le_normalizer
 
 omit [Finite G] in
 theorem card_K_of_a6 (e : ↥K ≃* alternatingGroup (Fin 6)) : Nat.card ↥K = 360 := by
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_six]
+  rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem nonabelian
     (h : OutSetting K H S) : ∃ a b : ↥K, a * b ≠ b * a := by
   have := h.simple
   rcases h.fam with hX | ⟨⟨e⟩, -⟩
   · exact (l2pFacts ↥K hX).nonabelian
-  · exact Unc25K1.not_comm_of_simple_of_four_dvd' (by rw [card_K_of_a6 e]; norm_num)
+  · exact exists_noncomm_of_four_dvd (by rw [card_K_of_a6 e]; norm_num)
 
 theorem center_trivial
     (h : OutSetting K H S) {x : G} (hx : x ∈ K)
     (hc : ∀ y ∈ K, y * x = x * y) : x = 1 :=
-  BenderBranch.eq_one_of_commute_of_simple h.simple (nonabelian h) hx hc
+  linodd_eq_one_of_central h.simple (nonabelian h) hx hc
 
 theorem inf_centralizer_eq_bot
     (h : OutSetting K H S) : K ⊓ Subgroup.centralizer (K : Set G) = ⊥ := by
@@ -182,18 +182,6 @@ theorem mem_fixSub_actOf (h : OutSetting K H S) {u : G} (hu : u ∈ H) (x : ↥K
     rw [actOf_apply]
     calc u * (x : G) * u⁻¹ = (x * u) * u⁻¹ := by rw [← hx]
       _ = x := by group
-
-omit [Finite G] in
-theorem le_oddCoreIn' {H N : Subgroup G} (hNH : N ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) :
-    N ≤ oddCoreIn H := by
-  have hnormal : (N.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hnorm
-  have hodd' : Odd (Nat.card (N.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv]
-  have hle : N.subgroupOf H ≤ fusionOddCore H := le_sSup ⟨hnormal, hodd'⟩
-  intro k hk
-  exact ⟨⟨k, hNH hk⟩, hle hk, rfl⟩
 
 @[expose] def OddNormalFix {X : Type*} [Group X] (α : MulAut X) : Prop :=
   ∃ N : Subgroup X, N ≠ ⊥ ∧ Odd (Nat.card N) ∧ N ≤ fixSub α ∧

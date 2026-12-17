@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section14Setup
 public import CFSG.GH74.Uniqueness.Bender.SuzukiSolvable
 public import CFSG.GH74.Uniqueness.Section12Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_mem_not_mem_of_lt_two_part [Finite X] {T S2 : Subgroup X} (hT : I
     exact this
   have hnil : Group.IsNilpotent ↥(S' : Subgroup X) := S'.isPGroup.isNilpotent
   obtain ⟨y', hy'N, hy'T⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent T' hT'top)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent T' hT'top)
   have hyT : (y' : X) ∉ T := hy'T
   have hyN : (y' : X) ∈ normalizer (T : Set X) := by
     rw [mem_normalizer_iff]
@@ -60,7 +61,7 @@ theorem exists_mem_not_mem_of_lt_two_part [Finite X] {T S2 : Subgroup X} (hT : I
   have heq := hS2.eq_of_le (hS2T.trans le_sup_left) hWN hW2
   have hy : (y' : X) ∈ S2 := by
     rw [← heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   exact hyT (hS2T hy)
 
 theorem exists_sq_mem_of_not_mem {T S2 : Subgroup X} (hS2 : IsPGroup 2 S2) {y₀ : X}
@@ -79,15 +80,6 @@ theorem exists_sq_mem_of_not_mem {T S2 : Subgroup X} (hS2 : IsPGroup 2 S2) {y₀
   rw [← pow_add, ← two_mul, ← pow_succ']
   rw [hi] at hj
   exact hj
-
-theorem comm_of_sq_eq_one {U : Subgroup X} (hU : ∀ u ∈ U, u * u = 1) :
-    ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := by
-  intro a ha b hb
-  have h1 := hU _ (U.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hU a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hU b hb)
-  have : a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-  rw [this, mul_inv_rev, ha', hb']
 
 end General
 
@@ -152,7 +144,7 @@ theorem U_sq
   set Uy := conjugate U y⁻¹ with hUy
   have mem_Uy : ∀ w, w ∈ Uy ↔ y⁻¹ * w * y ∈ U := by
     intro w
-    rw [hUy, mem_conjugate_iff, inv_inv]
+    rw [hUy, Bender.mem_conjugate_iff_mul_inv, inv_inv]
   have hy2U : ∀ w, y * w * y⁻¹ ∈ U ↔ y⁻¹ * w * y ∈ U := by
     intro w
     constructor
@@ -185,7 +177,7 @@ theorem U_sq
     have heq := (T_sylow S h hQ hU).eq_of_le le_sup_left hWN (hS2.isPGroup.to_le hWS)
     apply hyT
     rw [← heq]
-    exact mem_sup_right (mem_zpowers y)
+    exact Subgroup.mem_sup_right (mem_zpowers y)
   have hTUy : ∀ x ∈ T, ∀ w ∈ Uy, x * w * x⁻¹ ∈ Uy := by
     intro x hx w hw
     rw [mem_Uy] at hw ⊢
@@ -198,7 +190,7 @@ theorem U_sq
   have hUyT : Uy ≤ T := by
     intro w hw
     rw [mem_Uy] at hw
-    have := (mem_normalizer_iff.mp hyN (y⁻¹ * w * y)).mp (mem_sup_right hw)
+    have := (mem_normalizer_iff.mp hyN (y⁻¹ * w * y)).mp (Subgroup.mem_sup_right hw)
     simpa [mul_assoc] using this
   have hPUy : pGrp c Q ⊓ Uy = ⊥ := by
     by_contra hne
@@ -208,7 +200,7 @@ theorem U_sq
       rw [hH, mem_subgroupOf] at ha ⊢
       obtain ⟨ha1, ha2⟩ := mem_inf.mp ha
       exact mem_inf.mpr ⟨by simpa using mul_mem (mul_mem g.2 ha1) (inv_mem g.2),
-        by simpa using hTUy g (mem_sup_left g.2) a ha2⟩
+        by simpa using hTUy g (Subgroup.mem_sup_left g.2) a ha2⟩
     have hH1 : H ≠ ⊥ := by
       intro hbot
       apply hne
@@ -248,7 +240,7 @@ theorem U_sq
         have e : p * w * p⁻¹ * w⁻¹ = p * (w * p⁻¹ * w⁻¹) := by group
         rw [e]
         exact mul_mem hp this
-      · exact mul_mem (hTUy p (mem_sup_left hp) w hw) (inv_mem hw)
+      · exact mul_mem (hTUy p (Subgroup.mem_sup_left hp) w hw) (inv_mem hw)
     rw [hPUy, mem_bot] at h1
     have : p * w * p⁻¹ * w⁻¹ * w * p = w * p := by rw [h1, one_mul]
     simpa using this
@@ -297,7 +289,7 @@ theorem cent_U_J
   intro u hu hu1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨f, hf⟩ := exists_injective_J h12 h131 h
-  have hUc := comm_of_sq_eq_one hUsq
+  have hUc := comm_of_sq_one hUsq
   have hUle : U ≤ centralizer ({u} : Set X) ⊓ centralizer (c.L : Set X) := fun v hv =>
     mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr (hUc v hv u hu), hU.le hv⟩
   have hfu : f ⟨u, hU.le hu⟩ * f ⟨u, hU.le hu⟩ = 1 := by
@@ -341,7 +333,7 @@ theorem cent_Mo_u
     ∀ u ∈ U, u ≠ 1 → centralizer (zHull Z M : Set X) ⊓ centralizer ({u} : Set X) =
       pGrp c Q ⊔ U := by
   intro u hu hu1
-  have hUc := comm_of_sq_eq_one hUsq
+  have hUc := comm_of_sq_one hUsq
   apply le_antisymm
   · intro g hg
     obtain ⟨hgMo, hgu⟩ := mem_inf.mp hg
@@ -363,7 +355,7 @@ theorem cent_Mo_u
     have hjU : j ∈ U := by
       rw [← cent_U_J h12 h131 h hU hUsq u hu hu1]
       exact mem_inf.mpr ⟨hju, hj⟩
-    exact mul_mem (mem_sup_left hp) (mem_sup_right hjU)
+    exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hjU)
   · refine sup_le (fun x hx => mem_inf.mpr ⟨?_, ?_⟩) (fun x hx => mem_inf.mpr ⟨?_, ?_⟩)
     · rw [mem_centralizer_iff]
       intro m hm
@@ -379,7 +371,7 @@ theorem comm_T (S : ZDSetup X Z M) (h : LData c n 2)
     (hU : ABGLocalTools.IsSylowOf 2 U (centralizer (c.L : Set X)))
     (hUsq : ∀ u ∈ U, u * u = 1) :
     ⁅pGrp c Q ⊔ U, pGrp c Q ⊔ U⁆ = zHull Z M := by
-  have hUc := comm_of_sq_eq_one hUsq
+  have hUc := comm_of_sq_one hUsq
   apply le_antisymm
   · rw [commutator_le]
     intro a ha b hb

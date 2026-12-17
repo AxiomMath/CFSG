@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.SmallRanks.Basic
 public import CFSG.CGT.T75K.ExoticLevi
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -64,7 +65,7 @@ theorem no_hat_aux (hc : Sec6Ctx T T₁ n m) (hL₁H : normIn T₁ T ≤ H)
     ε.toMonoidHom.comp ((QuotientGroup.mk' Z).comp
       ((QuotientGroup.mk' (T.subgroupOf H)).comp (Subgroup.inclusion hL₁H)))
   have hsq : ∀ u : ↥(normIn T₁ T), u * u = 1 := fun u =>
-    Subtype.ext (elemAbelian_mul_self hc.sec3.cfg.wc₁.1 (normIn_le _ _ u.2))
+    Subtype.ext (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.sec3.cfg.wc₁.1 (normIn_le _ _ u.2))
   have hfinj : Function.Injective f := by
     rw [injective_iff_map_eq_one]
     intro u hu

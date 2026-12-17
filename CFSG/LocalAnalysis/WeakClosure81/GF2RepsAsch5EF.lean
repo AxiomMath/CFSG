@@ -45,7 +45,7 @@ theorem eTwoPrint_map_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] [Finite Q] [Fi
     · have hb := E1.map_biSup_conjSub (QuotientGroup.congr _ _ e hR)
         (Ta.map (QuotientGroup.mk' (solvableRadical Q))) L
       unfold A1b.conjSub at hb
-      rw [← E1.map_inj_mulEquiv (QuotientGroup.congr _ _ e hR), E1.layer_map_mulEquiv, hb, hτ]
+      rw [← E1.map_inj_mulEquiv (QuotientGroup.congr _ _ e hR), Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer, hb, hτ]
     · rw [E1.card_barRad_map, ← hbar, ← Subgroup.map_commutator, E1.map_inj_mulEquiv,
         ← Subgroup.map_equiv_normalizer_eq, E1.map_le_map_iff_mulEquiv]
 
@@ -73,7 +73,7 @@ theorem isEP_map_mulEquiv {G G' : Type} [Group G] [Group G'] [Finite G] [Finite 
     E1.map_le_map_iff_mulEquiv, E1.map_le_map_iff_mulEquiv, E1.isSylowIn_map_mulEquiv,
     ← E1.eOne_map, ← eTwoPrint_map_mulEquiv, E1.card_barO2_map, E1.card_barRad_map]
 
-private theorem gf2_EF_eGenP_map_image {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G']
+public theorem gf2_EF_eGenP_map_image {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G']
     (e : G ≃* G') (i : ℕ) (H T : Subgroup G) (Ω : Set (Subgroup G)) :
     eGenP i (H.map e.toMonoidHom) (T.map e.toMonoidHom) (Subgroup.map e.toMonoidHom '' Ω) =
       (eGenP i H T Ω).map e.toMonoidHom := by

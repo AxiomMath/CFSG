@@ -191,7 +191,7 @@ theorem stab_of_normal_of {Q O U : Subgroup (GL (Fin 3) K)} (hUQ : U ≤ Q) (hU 
     have := j.2
     omega
   have hstab : Q ≤ flagStab 3 m K := fun g hg => mem_flagStab.mpr fun i j hj hi => by
-    have h := hpres g (hQN hg) _ ((hWm ▸ single_mem_flagSpace hj : _ ∈ W))
+    have h := hpres g (hQN hg) _ ((hWm ▸ AGLEmbedding.ToralCensus.single_mem_flagSpace_of_lt hj : _ ∈ W))
     rw [hWm, LinearFlag.mem_flagSpace] at h
     have h' := h i hi
     rw [hcol] at h'

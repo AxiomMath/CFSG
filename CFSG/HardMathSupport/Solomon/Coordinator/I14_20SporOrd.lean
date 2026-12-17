@@ -30,7 +30,7 @@ theorem not_five_mul_dvd_card_carrier (s : TauCeti.SporadicName)
     exact absurd h (by decide +kernel)
   · rw [show Nat.card (NativeSporadic.Carrier .Suz) = _ from CFSG.Sporadic.Suz.card_Suz] at h
     exact absurd h (by decide +kernel)
-  · rw [show Nat.card (NativeSporadic.Carrier .Ly) = _ from CFSG.Sporadic.Ly.card_Ly] at h
+  · rw [show Nat.card (NativeSporadic.Carrier .Ly) = _ from CFSG.Sporadic.Ly.card_Ly'] at h
     exact absurd h (by decide +kernel)
   · exact h1 rfl
   · rw [show Nat.card (NativeSporadic.Carrier .Co2) = _ from CFSG.Sporadic.Co2.card_Co2] at h
@@ -46,7 +46,7 @@ theorem not_five_mul_dvd_card_carrier (s : TauCeti.SporadicName)
     exact absurd h (by decide +kernel)
   · rw [show Nat.card (NativeSporadic.Carrier .HN) = _ from CFSG.Sporadic.HN.card_HN] at h
     exact absurd h (by decide +kernel)
-  · rw [show Nat.card (NativeSporadic.Carrier .Th) = _ from CFSG.RankThree.PartOne.CTP.card_Th] at h
+  · rw [show Nat.card (NativeSporadic.Carrier .Th) = _ from CFSG.Sporadic.Th.card_nativeTh_kernel] at h
     exact absurd h (by decide +kernel)
   · exact h2 rfl
   · exact h3 rfl

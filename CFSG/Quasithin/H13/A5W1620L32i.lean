@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A5W1620L32e
 public import CFSG.Quasithin.H13.A5W1620L32f
 public import CFSG.Quasithin.H13.A5W1620L32h
 public import CFSG.Quasithin.Background.C41PfCorr
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -80,9 +82,9 @@ theorem Lv_le_of_red (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     calc k * S.z = (k * S.z * k⁻¹ * S.z⁻¹) * S.z * k := by group
       _ = S.z * k := by rw [h1, one_mul]
   have hUne : ¬ ⁅W, K₀⁆ ≤ ⊥ := fun h => hne1 hzW (le_bot_iff.mp h)
-  have hUW : ⁅W, K₀⁆ ≤ W := L32.commutator_le_left_of_le_normalizer hKW
+  have hUW : ⁅W, K₀⁆ ≤ W := comm_le_of_le_normalizer hKW
   have hyU : ∀ u ∈ ⁅W, K₀⁆, y * u * y⁻¹ ∈ ⁅W, K₀⁆ := fun u hu =>
-    SteinbergCC.conj_mem_commutator (fun w hw => (Subgroup.mem_normalizer_iff.mp hyW w).mp hw)
+    LargeExtraspecial.S14.conj_mem_commutator (fun w hw => (Subgroup.mem_normalizer_iff.mp hyW w).mp hw)
       (fun k hk => (Subgroup.mem_normalizer_iff.mp hyK₀ k).mp hk) hu
   have hcommU : ∀ k ∈ K₀, ∀ u ∈ ⁅W, K₀⁆, k * (y * u * y⁻¹) * k⁻¹ = y * (k * u * k⁻¹) * y⁻¹ :=
     fun k hk u hu => hcommW k hk u (hUW hu)
@@ -105,7 +107,7 @@ theorem Lv_le_of_red (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
   have hHP : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hQP : c134Q H K₀ ≤ pCoreOf 2 H :=
-    L32.commutator_le_left_of_le_normalizer (hK₀H.trans hHP)
+    comm_le_of_le_normalizer (hK₀H.trans hHP)
   have hUQ : ⁅W, K₀⁆ ≤ c134Q H K₀ := Subgroup.commutator_mono hWP le_rfl
   have hyQ : ∀ q ∈ c134Q H K₀, y * q * y⁻¹ ∈ c134Q H K₀ :=
     L32.conj_mem_commutator_pCoreOf hK₀H hHK₀ hK₀p hyK₀
@@ -134,7 +136,7 @@ theorem Lv_le_of_red (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       have hk' : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
       rw [hk']
       exact Subgroup.one_mem _
-  have hU'V' : ⁅V', K₀⁆ ≤ V' := L32.commutator_le_left_of_le_normalizer hKV'
+  have hU'V' : ⁅V', K₀⁆ ≤ V' := comm_le_of_le_normalizer hKV'
   have hU'Z : ⁅V', K₀⁆ ≤ centerOf (c134Q H K₀) := by
     intro u hu
     refine ⟨Subgroup.commutator_mono (hV'W.trans hWP) le_rfl hu,
@@ -174,7 +176,7 @@ theorem Lv_le_of_red (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
         rw [e1]
         exact Subgroup.inv_mem _ h1
       have hyNQ : y ∈ Subgroup.normalizer ((c134Q H K₀ : Subgroup G) : Set G) :=
-        B6.mem_normalizer_of_forall_mem hyQ fun q hq => by
+        r5e_mem_normalizer_of_conj hyQ fun q hq => by
           have := hyQ' q hq
           rwa [inv_inv] at this
       refine S.false_of_comm_mem_of_fixed' h1222 h517 hK₀G hK₀ hTK₀ h1317
@@ -215,7 +217,7 @@ theorem Lv_le_of_red (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     have hXU : ⁅centerOf (c134Q H K₀), K₀⁆ ≤ ⁅V', K₀⁆ :=
       L32.le_of_ne_bot hF₄ hα₄.1 hβ₄k' hβ₄e hU'X hK₀U' fun h => hU'ne (le_bot_iff.mpr h)
     have hyX : ∀ u ∈ ⁅centerOf (c134Q H K₀), K₀⁆, y * u * y⁻¹ ∈ ⁅centerOf (c134Q H K₀), K₀⁆ :=
-      fun u hu => SteinbergCC.conj_mem_commutator hyZQ
+      fun u hu => LargeExtraspecial.S14.conj_mem_commutator hyZQ
         (fun k hk => (Subgroup.mem_normalizer_iff.mp hyK₀ k).mp hk) hu
     have hfixU' := L32.conj_eq_of_natural hF₄ hα₄.1 hβ₄k hβ₄e hKV' hV'c hK₀p hU'X hU'ne bot_le
       (fun u hu => hXU (hyX u (hU'X hu))) hcommU'

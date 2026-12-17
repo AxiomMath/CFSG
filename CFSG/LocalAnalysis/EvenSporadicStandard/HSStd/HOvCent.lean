@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HL34Cent
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -73,12 +76,12 @@ theorem exists_complement (ht : orderOf t = 2)
     rcases ha2 _ a' ha with h1 | h1
     · rw [h1, h11, OneMemClass.coe_one, one_mul] at hx'
       rw [hx']
-      exact mem_sup_right ⟨σ', rfl⟩
+      exact Subgroup.mem_sup_right ⟨σ', rfl⟩
     · have : e.symm (a', 1) = tT := by
         rw [h1, ← het, MulEquiv.symm_apply_apply]
       rw [this] at hx'
       rw [hx']
-      exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right ⟨σ', rfl⟩)
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right ⟨σ', rfl⟩)
   · rw [Subgroup.disjoint_def]
     rintro x hx ⟨σ', rfl⟩
     obtain ⟨n, hn⟩ := mem_zpowers_iff.1 hx
@@ -97,17 +100,13 @@ section Dichotomy
 
 variable {D : Type*} [Group D] [Finite D] {t : D} {K : Subgroup D}
 
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
 theorem sixty_le_card_of_normal_perm_five (N : Subgroup (Perm (Fin 5))) [N.Normal]
     (hN : ∃ n ∈ N, n ≠ 1) : 60 ≤ Nat.card N := by
   obtain ⟨n, hn, hn1⟩ := hN
   have hnt : Nontrivial N := ⟨⟨⟨n, hn⟩, 1, fun h => hn1 (congrArg Subtype.val h)⟩⟩
   have hA : alternatingGroup (Fin 5) ≤ N :=
     Equiv.Perm.alternatingGroup_le_of_normal (by simp) hnt
-  rw [← card_alternatingGroup_five]
+  rw [← card_alternatingGroup_fin_five]
   exact Subgroup.card_le_of_le hA
 
 theorem sixty_le_card_of_not_le_zpowers
@@ -189,7 +188,7 @@ theorem false_of_not_mem_of_inf_le (ht : orderOf t = 2) (S : Subgroup D) [S.Norm
       mem_centralizer_iff.2 fun g hg => by
         rw [Set.mem_singleton_iff.1 hg]
         exact (mul_inv_eq_iff_eq_mul.1 hcomm)
-    rcases eq_one_or_eq_of_mem_zpowers ht (hsub ⟨hn, hnC⟩) with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers ht (hsub ⟨hn, hnC⟩) with h | h
     · exact h
     · exact absurd (h ▸ hn) htS
   have hinv := conj_eq_inv_of_fixed_point_free S ht2
@@ -243,7 +242,7 @@ theorem false_of_mem_of_inf_le (ht : orderOf t = 2) (S : Subgroup D)
     intro g hg
     rw [Set.mem_singleton_iff.1 hg]
     exact congrArg Subtype.val ((Subgroup.mem_center_iff.1 z.2) ⟨t', ht'P⟩)
-  rcases eq_one_or_eq_of_mem_zpowers ht'ord (hY hzc) with h | h
+  rcases GH72.eq_one_or_eq_of_mem_zpowers ht'ord (hY hzc) with h | h
   · exact hz1 (Subtype.ext (Subtype.ext h))
   · have hcent : (⟨t', ht'P⟩ : ↥(P : Subgroup ↥S)) ∈ Subgroup.center ↥(P : Subgroup ↥S) := by
       have : (z : ↥(P : Subgroup ↥S)) = ⟨t', ht'P⟩ := Subtype.ext h

@@ -65,7 +65,7 @@ theorem exists_finite_diagonal_character_detector
   obtain ⟨r, ⟨a⟩⟩ := exists_coordinateEquiv_of_torus T hT
   let E := BialgEquiv.mapDomainMulEquiv (A := k) a
   let c' : Fin n → _root_.GroupLike k (MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ))) :=
-    fun i => BialgHom.mapGroupLike a.symm (c i)
+    fun i => BialgHom.mapGroupLike a.symm.toBialgHom (c i)
   let : Comodule k (MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ))) (Fin n → k) :=
     Comodule.ofGroupLike (Pi.basisFun k (Fin n)) (fun i => (c' i).val)
       (fun i => (c' i).isGroupLikeElem_val)

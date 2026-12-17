@@ -105,7 +105,7 @@ theorem setup_membersR (s : SettingR r n R S t₀ K K' z u J t W) :
       s.core.quat.some
 
 theorem center_eq_bot_R (h : TwinStdR r n Y R S t₀) : Subgroup.center Y = ⊥ :=
-  PhilipHall.InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+  TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
 
 theorem not_mem_center_of_ne_oneR (s : SettingR r n R S t₀ K K' z u J t W) {c : Y} (hc : c ≠ 1) :
     c ∉ Subgroup.center Y := by

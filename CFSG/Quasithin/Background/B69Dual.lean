@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B5Sec
 public import CFSG.Quasithin.Background.HSL3Alpha
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -134,24 +135,12 @@ theorem card_mul_le_of_linear_two [CharP K 2] (hq2 : 2 ≤ Nat.card K)
 
 
 omit [Finite K] in
-theorem eq_zero_or_one_of_card_two (hK2 : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  obtain ⟨x, y, hxy, hset⟩ := Nat.card_eq_two_iff.1 hK2
-  have key : ∀ z : K, z = x ∨ z = y := fun z => by
-    have : z ∈ ({x, y} : Set K) := by rw [hset]; trivial
-    simpa using this
-  rcases key 0 with h0 | h0 <;> rcases key 1 with h1 | h1 <;> rcases key c with hc | hc <;>
-    first
-    | exact absurd (h0.trans h1.symm) zero_ne_one
-    | exact Or.inl (hc.trans h0.symm)
-    | exact Or.inr (hc.trans h1.symm)
-
-omit [Finite K] in
 theorem fstSub_le_linSub_of_card_two (hK2 : Nat.card K = 2)
     (E : Subgroup (MulAut (StdMod (Fin 3) K))) : E ≤ linSub := by
   intro g _
   rw [mem_linSub]
   intro c v
-  rcases eq_zero_or_one_of_card_two hK2 c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK2 c with rfl | rfl
   · simp [toAddMap_zero]
   · simp
 
@@ -273,7 +262,7 @@ theorem two_mul_card_le_of_dual {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 
       have : a ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hA.2 a a.2)
       rw [this, map_one]
   have hB1 : B ≠ ⊥ := by
-    obtain ⟨a, haA, haC⟩ := IsConcreteLE.not_le_iff_exists.1 hB
+    obtain ⟨a, haA, haC⟩ := not_le_iff_exists_mem_notMem.1 hB
     intro hbot
     have hmem : ξ ⟨a, haA⟩ ∈ B := ⟨_, rfl⟩
     rw [hbot, Subgroup.mem_bot, hξ] at hmem
@@ -340,7 +329,7 @@ theorem two_mul_card_le_of_dual {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 
     rw [hker]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK0A).toEquiv
   have hcardA : Nat.card ↥B * Nat.card ↥ξ.ker = Nat.card ↥A := by
-    have := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥A) ξ
+    have := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥A) ξ
     rwa [← MonoidHom.range_eq_map, top_inf_eq, Subgroup.card_top] at this
   rw [hfixcard, hcardV] at h2
   rw [← hcardA, ← hcardK]

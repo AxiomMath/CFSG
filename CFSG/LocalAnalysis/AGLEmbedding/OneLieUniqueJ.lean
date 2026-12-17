@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideDefsAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieConfig
 import CFSG.LocalAnalysis.AGLEmbedding.SporCaseThreeDataAux
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,16 +30,10 @@ theorem glbWeakCore_map_conj {p : ℕ} (hp : p.Prime) (P : Subgroup G) (g : G) :
   rw [← hback]
   exact Subgroup.map_mono h
 
-omit [Finite G] in
-theorem coe_smul_sylow_eq_map_conj {p : ℕ} (P : Sylow p G) (m : G) :
-    ((m • P : Sylow p G) : Subgroup G) = (P : Subgroup G).map (MulAut.conj m).toMonoidHom := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-  rfl
-
 theorem glbWeakCore_smul_le {p : ℕ} (hp : p.Prime) {P : Sylow p G} {M : Subgroup G}
     (hcore : GLBWeakCore p (P : Subgroup G) ≤ M) {m : G} (hm : m ∈ M) :
     GLBWeakCore p ((m • P : Sylow p G) : Subgroup G) ≤ M := by
-  rw [coe_smul_sylow_eq_map_conj, glbWeakCore_map_conj hp]
+  rw [coe_sylow_smul_eq_map, glbWeakCore_map_conj hp]
   rintro _ ⟨x, hx, rfl⟩
   exact M.mul_mem (M.mul_mem hm (hcore hx)) (M.inv_mem hm)
 
@@ -82,7 +78,7 @@ theorem OneLieTorusFacts.three_le_pRank {K : Type} [Group K] [Finite K] {p : ℕ
       have hc : Nat.card Z = Nat.card (T : Subgroup K) := by rw [heq]
       rw [hZcard, hTcard] at hc
       exact absurd (Nat.pow_right_injective hp.two_le hc) (by norm_num)
-    obtain ⟨t, htT, htZ⟩ := IsConcreteLE.exists_of_lt hZlt
+    obtain ⟨t, htT, htZ⟩ := exists_mem_notMem_of_lt hZlt
     have ht1 : t ≠ 1 := fun h => htZ (h ▸ Z.one_mem)
     have htC : t ∈ Subgroup.centralizer (Z : Set K) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -108,7 +104,7 @@ theorem D1OneLieData.exists_torusFacts [Fact p.Prime] (hT : KFactOneLieTorus)
   have hcat : IsCatalogGroup K :=
     IsCatalogGroup.of_mulEquiv e (hd.cfg.catalog.isCatalogGroup_center_quotient hd.comp)
   obtain ⟨T, hT₁⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hd.comp.2.1
+    (IsSubnormal.mathlib hd.comp.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨z, hzR, hzK, hzp, hzc⟩ := hd.z
   obtain ⟨hN, hKX₀⟩ := hd.cfg.red.rankOne_principle hd.comp hd.noncyclic hzR hzK hzp hzc

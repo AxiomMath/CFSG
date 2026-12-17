@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecSZK5
 public import CFSG.Quasithin.Vol2.Ch11SecA02Five
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -38,7 +40,7 @@ theorem false_of_iso_lt (hD : TypeData Y) {Z : Type} [Group Z] (e : Y ≃* Z)
 
 theorem not_SL3 (hD : TypeData Y) {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) (e : Y ≃* Matrix.SpecialLinearGroup (Fin 3) K) : False := by
-  have hn := one_le_of_card_eq hK
+  have hn := one_le_of_card_field hK
   have hc := (Nat.card_congr e.toEquiv).trans (card_SL_three' hK)
   rcases hD.two_part (odd_oSL3 hn) hc with ⟨h6, ho⟩ | ⟨h7, -⟩
   · obtain rfl : n = 2 := by omega
@@ -47,7 +49,7 @@ theorem not_SL3 (hD : TypeData Y) {K : Type} [Field K] [Finite K] {n : ℕ}
 
 theorem not_Sp4 (hD : TypeData Y) {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) (e : Y ≃* ↥(StatedSp 2 K)) : False := by
-  have hn := one_le_of_card_eq hK
+  have hn := one_le_of_card_field hK
   have hc := (Nat.card_congr e.toEquiv).trans (card_Sp_four hK)
   rcases hD.two_part (odd_oSp4 hn) hc with ⟨h6, -⟩ | ⟨h7, -⟩ <;> omega
 
@@ -66,7 +68,7 @@ theorem not_PSL2 (hD : TypeData Y) {n : ℕ} (hL : LieModel Y .PSL 2 2 n) : Fals
 
 theorem not_G2 (hD : TypeData Y) (hF : Facts02) {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) (e : Y ≃* ↥⁅quasithinG2 K, quasithinG2 K⁆) : False := by
-  have hn := one_le_of_card_eq hK
+  have hn := one_le_of_card_field hK
   rcases Nat.lt_or_ge n 2 with hn2 | hn2
   · obtain rfl : n = 1 := by omega
     refine hD.false_of_iso_lt e ?_
@@ -75,9 +77,9 @@ theorem not_G2 (hD : TypeData Y) (hF : Facts02) {K : Type} [Field K] [Finite K] 
   · have hc := (Nat.card_congr e.toEquiv).trans (hF.g2Derived K n hn2 hK)
     rw [← pow_mul] at hc
     have ho : Odd ((2 ^ (n * 6) - 1) * ((2 ^ n) ^ 2 - 1)) := by
-      refine (odd_two_pow_sub_one (by omega)).mul ?_
+      refine (odd_two_pow_sub_one' (by omega)).mul ?_
       rw [← pow_mul]
-      exact odd_two_pow_sub_one (by omega)
+      exact odd_two_pow_sub_one' (by omega)
     rcases hD.two_part ho hc with ⟨h6, -⟩ | ⟨h7, -⟩ <;> omega
 
 theorem not_tripleA6 (hD : TypeData Y) (hc : Nat.card (Subgroup.center Y) = 3) : False := by

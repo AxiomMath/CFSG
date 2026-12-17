@@ -9,6 +9,10 @@ public import Mathlib.Algebra.Order.Ring.Nat
 public import Mathlib.Order.SuccPred.Nat
 public import Mathlib.Data.ZMod.Defs
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -20,16 +24,6 @@ open CFSG.KC.Th
   Matrix.of fun i j => ((A.testBit (24 * (i : ℕ) + j)).toNat : ZMod 2)
 
 @[expose] def toVec (x : ℕ) : Fin 24 → ZMod 2 := fun j => ((x.testBit j).toNat : ZMod 2)
-
-theorem cast_xor (a b : Bool) : (((a ^^ b).toNat : ℕ) : ZMod 2) = a.toNat + b.toNat := by
-  cases a <;> cases b <;> decide
-
-theorem cast_and (a b : Bool) : (((a && b).toNat : ℕ) : ZMod 2) = a.toNat * b.toNat := by
-  cases a <;> cases b <;> decide
-
-theorem eq_of_cast_eq {a b : Bool} (h : ((a.toNat : ℕ) : ZMod 2) = b.toNat) : a = b := by
-  revert h
-  cases a <;> cases b <;> decide
 
 theorem cast_recXor (f : ℕ → Bool) : ∀ n : ℕ,
     (((Nat.rec (motive := fun _ => Bool) false (fun k b => f k ^^ b) n : Bool).toNat : ℕ) :
@@ -127,18 +121,6 @@ theorem ident24_mul24 {A : ℕ} (hA : A < 2 ^ 576) : mul24 ident24 A = A :=
 
 theorem mul24_ident24 {A : ℕ} (hA : A < 2 ^ 576) : mul24 A ident24 = A :=
   eq_of_toMat_eq (mul24_lt _ _) hA (by rw [toMat_mul24, toMat_ident24, Matrix.mul_one])
-
-theorem spG_or (a b s x y : ℕ) :
-    Nat.lor (Nat.land (x ||| y) a) (Nat.shiftLeft (Nat.land (x ||| y) b) s) =
-      Nat.lor (Nat.land x a) (Nat.shiftLeft (Nat.land x b) s) |||
-        Nat.lor (Nat.land y a) (Nat.shiftLeft (Nat.land y b) s) := by
-  apply Nat.eq_of_testBit_eq
-  intro p
-  change ((x ||| y) &&& a ||| ((x ||| y) &&& b) <<< s).testBit p =
-    ((x &&& a ||| (x &&& b) <<< s) ||| (y &&& a ||| (y &&& b) <<< s)).testBit p
-  simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft]
-  cases x.testBit p <;> cases y.testBit p <;> cases a.testBit p <;> cases decide (p ≥ s) <;>
-    cases x.testBit (p - s) <;> cases y.testBit (p - s) <;> cases b.testBit (p - s) <;> rfl
 
 theorem spG3_or (a b c s t x y : ℕ) :
     Nat.lor (Nat.lor (Nat.land (x ||| y) a) (Nat.shiftLeft (Nat.land (x ||| y) b) s))
@@ -303,7 +285,7 @@ theorem col_eqN {d : ℕ} (hd : 0 < d) (n A k : ℕ) :
   apply Nat.eq_of_testBit_eq
   intro p
   rw [Nat.testBit_and, F2W.testBit_orN_fields h1, F2W.testBit_orN_fields h2,
-    Nat.testBit_shiftRight, F2W.testBit_one_eq, Nat.add_comm k p]
+    Nat.testBit_shiftRight, testBit_one', Nat.add_comm k p]
   by_cases hp : p % d = 0
   · have hpd : d * (p / d) = p := by have := Nat.div_add_mod p d; omega
     rw [hp, hpd]
@@ -369,7 +351,7 @@ theorem testBit_mulRows (n X B p : ℕ) :
     (mulRows (orN n fun i => 1 <<< (24 * i)) X B).testBit p =
       (decide (p < 24 * n) && Nat.rec (motive := fun _ => Bool) false
         (fun k b => (X.testBit (24 * (p / 24) + k) && B.testBit (24 * k + p % 24)) ^^ b) 24) := by
-  rw [mulRows_eq_rec, rowMask_eq, F2W.testBit_xorRec]
+  rw [mulRows_eq_rec, rowMask_eq, testBit_xorRec]
   simp only [testBit_termN (show 0 < 24 by omega)]
   by_cases hp : p < 24 * n
   · simp only [hp, decide_true, Bool.true_and]
@@ -379,7 +361,7 @@ theorem testBit_mulRows (n X B p : ℕ) :
       false 24 fun k _ b => ?_
     rw [Bool.xor_comm]
   · simp only [hp, decide_false, Bool.false_and]
-    exact F2W.rec_xor_false 24
+    exact rec_xor_false 24
 
 theorem testBit_rowOf (P i j : ℕ) :
     (rowOf P i).testBit j = (decide (j < 24) && P.testBit (24 * i + j)) := by
@@ -418,7 +400,7 @@ theorem mulRows_zero_right (n X : ℕ) :
       (fun k b => (X.testBit (24 * (p / 24) + k) && (0 : ℕ).testBit (24 * k + p % 24)) ^^ b) 24
         = false := by
     simp only [Nat.zero_testBit, Bool.and_false, Bool.false_xor]
-    exact F2W.rec_xor_false 24
+    exact rec_xor_false 24
   rw [this]; simp
 
 @[expose] def tauIdx (tau i : ℕ) : ℕ := Nat.land (Nat.shiftRight tau (Nat.mul 7 i)) 127
@@ -506,9 +488,6 @@ theorem actP_mul (S : Finset (Fin 24 → ZMod 2)) (a b : Mat24ˣ) :
   simp only [Function.comp_apply, Units.val_mul, Matrix.vecMul_vecMul]
 
 
-theorem andB_iff {a b : Bool} : CFSG.KC.Th.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem orB_iff {a b : Bool} : CFSG.KC.Th.orB a b = true ↔ a = true ∨ b = true := by
   cases a <;> cases b <;> decide
 
@@ -522,7 +501,7 @@ theorem allB_iff (f : ℕ → Bool) : ∀ m : ℕ,
   | m + 1 => by
     change CFSG.KC.Th.andB (Nat.rec (motive := fun _ => Bool) true
       (fun i acc => CFSG.KC.Th.andB acc (f i)) m) (f m) = true ↔ _
-    rw [andB_iff, allB_iff f m]
+    rw [stAndB, allB_iff f m]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
@@ -534,7 +513,7 @@ theorem allB_iff (f : ℕ → Bool) : ∀ m : ℕ,
 theorem rowsOK_spec {n P : ℕ} (h : rowsOK n P = true) :
     0 < rowOf P 0 ∧ ∀ i, i + 1 < n → rowOf P i < rowOf P (i + 1) := by
   unfold rowsOK at h
-  obtain ⟨h1, h2⟩ := andB_iff.1 h
+  obtain ⟨h1, h2⟩ := stAndB.1 h
   refine ⟨Nat.blt_eq.mp h1, fun i hi => ?_⟩
   have := (allB_iff (fun i => Nat.blt (rowOf P i) (rowOf P (Nat.succ i))) _).1 h2 i (by
     change i < n - 1

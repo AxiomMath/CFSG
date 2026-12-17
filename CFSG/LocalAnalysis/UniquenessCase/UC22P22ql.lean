@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qk
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,15 +43,15 @@ theorem uc22p22ql_false_of_T_top (D : Data G) {p : ℕ} (hpP : p.Prime) (hp2 : p
   obtain ⟨hV, hV₀V, hMV₀, -⟩ := uc22p22q_hyp11_unpack D hH
   have hMV : D.M ≤ normalizer (V : Set G) := hV.2.2.1
   have hVR : V ≤ pCoreOf 2 D.M :=
-    uc22p22qh_le_pCoreOf hV.2.1 (uc22p22e_isPGroup_of_elem hV.2.2.2)
+    uc22main1_le_pCoreOf hV.2.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV.2.2.2)
       (fun k hk x hx => (mem_normalizer_iff.1 (hMV hk) x).1 hx)
   set C : Subgroup G := F11.CTilde D.M V₀ V with hCdef
   have hCn : ∀ m ∈ D.M, ∀ c ∈ C, m * c * m⁻¹ ∈ C := fun m hm c hc =>
     uc22p22q_ctilde_conj_mem hMV hMV₀ hm hc
   have hDN : Dd ≤ normalizer (C : Set G) := fun d hd =>
-    uc22p22qk_mem_normalizer fun c hc => hCn d (hDM hd) c hc
+    mem_normalizer_of_forall_conj_mem fun c hc => hCn d (hDM hd) c hc
   have hPN : P₁ ≤ normalizer (C : Set G) := fun a ha =>
-    uc22p22qk_mem_normalizer fun c hc => hCn a (hP₁M ha) c hc
+    mem_normalizer_of_forall_conj_mem fun c hc => hCn a (hP₁M ha) c hc
   set E : Subgroup G := Dd ⊓ (P₁ ⊔ C) with hE
   have hmemE : ∀ e ∈ E, e ∈ Dd ∧ ∃ a ∈ P₁, a * e ∈ C := fun e he =>
     ⟨he.1, (uc22p22qk_mem_sup_iff hPN).1 he.2⟩
@@ -118,7 +120,7 @@ theorem uc22p22ql_false_of_T_top (D : Data G) {p : ℕ} (hpP : p.Prime) (hp2 : p
     rw [hP₁C] at hmem
     exact Subtype.ext (inv_mul_eq_one.1 (Subgroup.mem_bot.1 hmem))
   have hle : Nat.card P₁ ≤ Nat.card E := Nat.card_le_card_of_injective g hginj
-  exact uc22p22n_not_isCyclic_of_card hpP hElem (hcard.trans hle) hcyc
+  exact PartTwo.s16k_not_isCyclic_of_elemAbelian hpP hElem (hcard.trans hle) hcyc
 
 omit [Finite G] in
 theorem uc22p22ql_decomp {Dd P₁ R : Subgroup G} (hDR : Dd ≤ normalizer (R : Set G))
@@ -144,7 +146,7 @@ theorem uc22p22ql_ctilde_le (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hpσ : p 
     F11.CTilde D.M V₀ V ≤ pCoreOf 2 D.M := by
   have hpP : p.Prime := (D.sig_prime p hpσ).1
   have hp2 : p ≠ 2 := (D.sig_prime p hpσ).2
-  have hnc : ¬ IsCyclic P₁ := uc22p22n_not_isCyclic_of_card hpP hel hcard
+  have hnc : ¬ IsCyclic P₁ := PartTwo.s16k_not_isCyclic_of_elemAbelian hpP hel hcard
   have h0 := uc22p22qk_P1_centralizes_V0 D h61 hpσ hp5 hP₁M hel hnc hirr hH
   have hPC := uc22p22qk_P1_inf_ctilde D h61 hpσ hP₁M hel hnc hirr hH h0
   have hDC := uc22p22qk_D_inf_ctilde D hH hDM hfpf
@@ -157,9 +159,9 @@ theorem uc22p22ql_ctilde_le (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hpσ : p 
   have hMN : D.M ≤ normalizer (pCoreOf 2 D.M : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 D.M
   have hDN : Dd ≤ normalizer (C : Set G) := fun d hd =>
-    uc22p22qk_mem_normalizer fun c hc => hCn d (hDM hd) c hc
+    mem_normalizer_of_forall_conj_mem fun c hc => hCn d (hDM hd) c hc
   have hDPn : Dd ≤ normalizer (P₁ : Set G) := fun d hd =>
-    uc22p22qk_mem_normalizer fun a ha => by
+    mem_normalizer_of_forall_conj_mem fun a ha => by
       have : d * a * d⁻¹ = a := by rw [hDP d hd a ha]; group
       rw [this]
       exact ha
@@ -167,7 +169,7 @@ theorem uc22p22ql_ctilde_le (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hpσ : p 
   have hcomm : ∀ x ∈ P₁, c * x * c⁻¹ * x⁻¹ ∈ pCoreOf 2 D.M := fun x hx =>
     uc22p22qk_comm_mem_pCore D hH hP₁M hPC h4b hc hx
   obtain ⟨d, hdD, a, haP, r, hrR, rfl⟩ := uc22p22ql_decomp (fun d hd => hMN (hDM hd))
-    (fun a ha => hMN (hP₁M ha)) hDPn hDP (h4a c (uc22p22q_mem_ctilde.1 hc).1 hcomm)
+    (fun a ha => hMN (hP₁M ha)) hDPn hDP (h4a c (PartTwo.c23ne_mem_cTilde_iff.1 hc).1 hcomm)
   have hdaC : d * a ∈ C := by
     have e : d * a = (d * a * r) * r⁻¹ := by group
     rw [e]
@@ -181,11 +183,11 @@ theorem uc22p22ql_ctilde_le (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hpσ : p 
     have hn₀P : k⁻¹ * n ∈ normalizer (P₁ : Set G) :=
       (normalizer (P₁ : Set G)).mul_mem ((normalizer (P₁ : Set G)).inv_mem hkP) hnP
     have hn₀C : k⁻¹ * n ∈ normalizer (C : Set G) :=
-      uc22p22qk_mem_normalizer fun c hc => hCn _ (D.M.mul_mem (D.M.inv_mem hk.1) hnM) c hc
+      mem_normalizer_of_forall_conj_mem fun c hc => hCn _ (D.M.mul_mem (D.M.inv_mem hk.1) hnM) c hc
     have hn₀ : k⁻¹ * n ∈ normalizer ((P₁ ⊓ (Dd ⊔ C) : Subgroup G) : Set G) :=
       inf_normalizer_le_normalizer_inf ⟨hn₀P, inf_normalizer_le_normalizer_sup Dd C ⟨hkn, hn₀C⟩⟩
     have hk' : k ∈ normalizer ((P₁ ⊓ (Dd ⊔ C) : Subgroup G) : Set G) :=
-      uc22p22qk_mem_normalizer fun w hw => by
+      mem_normalizer_of_forall_conj_mem fun w hw => by
         have h1 := Subgroup.mem_centralizer_iff.1 hk.2 w hw.1
         have e : k * w * k⁻¹ = w := by rw [mul_inv_eq_iff_eq_mul]; exact h1.symm
         rw [e]
@@ -233,9 +235,9 @@ theorem uc22p22q_r112_pair (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1 D)
   intro m hm
   obtain ⟨k, hk, hkn⟩ := uc22p22qh_normalizer_decomp hH.sylow hcent hH.le (uc22p22q_weak_elem hwc) hm.1 hm.2
   refine ⟨k, hk, ?_⟩
-  have hC := uc22p22q_mem_normalizer_centralizer hkn
-  exact uc22p22q_mem_normalizer_centralizer
-    (uc22p22qk_mem_normalizer fun x hx => uc22p22q_inftyOf_conj hC hx)
+  have hC := mem_normalizer_centralizer_of_mem_normalizer hkn
+  exact mem_normalizer_centralizer_of_mem_normalizer
+    (mem_normalizer_of_forall_conj_mem fun x hx => uc22p22q_inftyOf_conj hC hx)
 
 theorem uc22p22q_r112_of (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1 D) (hsp : Sigma2Print D)
     (hid : UC6.R613Ident D) (hcent : UC6.R613Cent D) (h4 : UC6.R613Aut D) : F11.R112 D := by

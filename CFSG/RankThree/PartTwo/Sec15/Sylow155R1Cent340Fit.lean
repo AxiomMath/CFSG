@@ -4,21 +4,11 @@ public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
-
-private theorem hom_eq_one_of_commute_values {K H : Type*} [Group K] [Group.IsPerfect K]
-    [Group H] (f : K →* H) (hf : ∀ a b : K, f a * f b = f b * f a) : f = 1 := by
-  have hker : commutator K ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hf a b
-  rw [Group.IsPerfect.commutator_eq_top] at hker
-  ext k
-  exact hker (Subgroup.mem_top k)
 
 theorem res1340_mulAut_eq_one_of_fixes_generalizedFitting {L : Type*} [Group L]
     [Group.IsPerfect L] {S : Type*} [Group S] [Finite S] (φ : L →* MulAut S)
@@ -49,7 +39,7 @@ theorem res1340_mulAut_eq_one_of_fixes_generalizedFitting {L : Type*} [Group L]
         rw [hb']
         group }
   have hd : d = 1 := by
-    refine hom_eq_one_of_commute_values d fun a b => ?_
+    refine eq_one_of_commute_image d fun a b => ?_
     exact (Subgroup.mem_centralizer_iff.mp (hcen a s) _ (hmem b s)).symm
   have h := DFunLike.congr_fun hd l
   change s⁻¹ * φ l s = 1 at h

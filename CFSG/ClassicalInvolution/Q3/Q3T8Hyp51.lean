@@ -22,7 +22,7 @@ theorem hyp51Tri_proved : T8T.Hyp51Tri := by
   have hfr := fuzzyFrame3_of_triFrame hs.hyp hs.modU hnt hF hind
   have hnab : ∃ a b : G, a * b ≠ b * a := by
     obtain ⟨J, z, hJ, -⟩ := hfr
-    obtain ⟨a, -, hac⟩ := IsConcreteLE.not_le_iff_exists.mp (hJ 0).2.not_le_center
+    obtain ⟨a, -, hac⟩ := not_le_iff_exists_mem_notMem.mp (hJ 0).2.not_le_center
     rw [Subgroup.mem_center_iff] at hac
     push Not at hac
     obtain ⟨b, hb⟩ := hac

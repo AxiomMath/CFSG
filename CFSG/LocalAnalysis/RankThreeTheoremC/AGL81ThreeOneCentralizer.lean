@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeStepsRank
 public import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.Main
 public import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.Planes
 public import CFSG.LocalAnalysis.RankFourTheoremC.NongenerationMonster
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -94,7 +97,7 @@ theorem le_weakCore_of_gammaOne {G : Type} [Group G] [Finite G] {p : ℕ} (hp : 
       rw [hA, Subgroup.card_bot, pow_one] at hAcard
       exact hp.one_lt.ne hAcard
     obtain ⟨s, hsQ, hsp⟩ :=
-      RankFourTheoremC.exists_mem_orderOf_eq_of_isPGroup_ne_bot (T.isPGroup.to_le hQT) hQne
+      rcn_exists_orderOf_eq (T.isPGroup.to_le hQT) hQne
     by_cases hQ2 : 2 ≤ Open.pRank p (Q ⊔ ((T : Subgroup K) ⊓ Subgroup.centralizer (Q : Set K)))
     · exact normalizer_le_weakCore_of_central hp hcP hcC hcK hcp hTP hQT hsQ hsp hQ2
     have hzCQ : z ∈ Subgroup.centralizer (Q : Set K) :=
@@ -145,7 +148,7 @@ theorem le_weakCore_of_closure_fixed {G : Type} [Group G] [Finite G] {p : ℕ} [
   have hp : p.Prime := Fact.out
   have hcpow : c ^ p = 1 := by rw [← hcp]; exact pow_orderOf_eq_one c
   have hAc : IsElemAbelian p (A ⊔ Subgroup.zpowers c) :=
-    IsElemAbelian.sup_of_commute hA (CFSG.Open.isElemAbelian_zpowers hcpow) fun a ha b hb => by
+    IsElemAbelian.sup_of_commute hA (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcpow) fun a ha b hb => by
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_right (show Commute a c from hcA a ha) j).eq
   have hAcR : A ⊔ Subgroup.zpowers c ≤ R := sup_le hAR (Subgroup.zpowers_le.2 hcR)
@@ -205,7 +208,7 @@ theorem le_weakCore_of_closure_fixed {G : Type} [Group G] [Finite G] {p : ℕ} [
     have h1 := Subgroup.comap_map_eq π W
     rw [hmap, Subgroup.comap_top, hπ, QuotientGroup.ker_mk'] at h1
     exact h1.symm
-  have hWtop : W = ⊤ := RankFourTheoremC.Nongeneration.eq_top_of_sup_center hperf hsup
+  have hWtop : W = ⊤ := eq_top_of_sup_center hperf hsup
   intro x hx
   have : (⟨x, hx⟩ : ↥K) ∈ W := hWtop ▸ Subgroup.mem_top _
   exact this
@@ -241,7 +244,7 @@ theorem Hyp.card_le_of_le_centralizer (H : Hyp p K P E)
   have : Fact p.Prime := ⟨hp⟩
   have := H.normal
   set T := CFSG.QuasiDihedralFusion.sylowInfNormal P K
-  obtain ⟨u, huT, hup⟩ := RankFourTheoremC.exists_mem_orderOf_eq_of_isPGroup_ne_bot T.isPGroup
+  obtain ⟨u, huT, hup⟩ := rcn_exists_orderOf_eq T.isPGroup
     (Sylow.ne_bot_of_dvd_card T (Hyp.prime_dvd_card H))
   have huP : (u : G) ∈ (P : Subgroup G) := by
     rw [CFSG.QuasiDihedralFusion.sylowInfNormal_coe] at huT
@@ -261,7 +264,7 @@ theorem Hyp.card_le_of_le_centralizer (H : Hyp p K P E)
         (GH74.Uniqueness.SU.SU1.le_pRank hp.one_lt le_rfl hA hAcard)
         (h3.trans (CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp le_sup_right))))
     hnot huP u.2 (by rw [Subgroup.orderOf_coe, hup]) hunc
-  obtain ⟨k, hk⟩ := GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card hp hB
+  obtain ⟨k, hk⟩ := KFactProofs.Campbell.sqtkRank_card_pow hp hB
   have hk1 : k ≤ 1 :=
     (GH74.Uniqueness.SU.SU1.le_pRank hp.one_lt (le_inf hBP hBC) hB hk).trans hrank
   rw [hk]
@@ -323,7 +326,7 @@ theorem Hyp.threeOne_centralizer_two
   · refine onThreeOneList_of_oneLie (UniquenessCase.UCK.kFactOneLieIdent_holds _ hsimple hnonab
       hcat p hp H.ne_two T hTnc hΓ fun h => hle ?_)
     exact (CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt _
-      (RankFourTheoremC.Nongeneration.conj_injective_of_center_eq_bot hZ)).trans h
+      (conj_injective_of_center_bot hZ)).trans h
 
 theorem Hyp.threeOne_centralizer_one
     (H : Hyp p K P E) (h3 : 3 ≤ Open.pRank p (P : Subgroup G))

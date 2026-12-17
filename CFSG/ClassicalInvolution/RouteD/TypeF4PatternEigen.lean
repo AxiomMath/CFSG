@@ -74,7 +74,7 @@ theorem exists_eigenpair {U : Submodule F (Fin n ⊕ Fin n → F)}
     have e2 : yp + ym = (2 : F) • y := by
       rw [hyp, hym, two_smul]; abel
     have := congrArg₂ form e1 e2
-    rw [form_add_left, form_add_right, form_add_right, form_smul_left, form_smul_right] at this
+    rw [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_right] at this
     linear_combination this
   have h1 : form xp yp = 0 := h.iso_plus hxpe hype
   have h4 : form xm ym = 0 := h.iso_minus hxme hyme
@@ -143,7 +143,7 @@ theorem form_pr_pr {a b : Fin 3 ⊕ Fin 3 → F} (hab : form a b = 1) (x y : Fin
   have h1 : form b a = -1 := by rw [form_antisymm, hab]
   have h2 : form a y = -form y a := form_antisymm y a
   have h3 : form b y = -form y b := form_antisymm y b
-  simp only [pr, form_add_left, form_add_right, form_smul_left, form_smul_right, form_self, hab,
+  simp only [pr, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_right, form_self, hab,
     h1, h2, h3]
   ring
 

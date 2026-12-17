@@ -116,7 +116,7 @@ theorem card_mulAut_frattini_quot {Q : Type*} [Group Q] [Finite Q]
 
 theorem factorization_two_13200 : (13200 : ℕ).factorization 2 = 4 := by
   rw [show (13200 : ℕ) = 2 ^ 4 * 825 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem factorization_two_card_mulAut {Q : Type*} [Group Q] [Finite Q]
@@ -139,7 +139,7 @@ theorem factorization_two_card_mulAut {Q : Type*} [Group Q] [Finite Q]
   have h0 : (Finsupp.single 11 a) 2 = 0 := by
     rw [Finsupp.single_apply]
     simp
-  rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, ha,
+  rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, ha,
     Nat.Prime.factorization_pow (Fact.out : Nat.Prime 11), h0, zero_add]
   exact h3
 
@@ -204,7 +204,7 @@ theorem odd_card_outer_of_sylow [Finite G] (hZ : Subgroup.center G = ⊥) {p : �
         Nat.card_congr (QuotientGroup.quotientKerEquivRange ρ).toEquiv]
     have h2 : (Nat.card ρ.ker).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by have := Nat.odd_iff.1 hker; omega)
-    rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, h2,
+    rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, h2,
       zero_add]
     exact factorization_two_le_of_dvd Nat.card_pos.ne' (Subgroup.card_subgroup_dvd_card _)
   set φ : D →* Outer G :=
@@ -291,7 +291,7 @@ theorem odd_card_outer_of_sylow [Finite G] (hZ : Subgroup.center G = ⊥) {p : �
   refine odd_of_factorization_two hfin ?_
   have h1 : (Nat.card D).factorization 2 =
       (Nat.card (Outer G) * Nat.card φ.ker).factorization 2 := by rw [hDφ]
-  rw [Nat.factorization_mul hfin Nat.card_pos.ne', Finsupp.add_apply] at h1
+  rw [Nat.factorization_mul hfin Nat.card_pos.ne', add_apply] at h1
   omega
 
 end OuterOdd

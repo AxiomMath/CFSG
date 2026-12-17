@@ -2,22 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallModel
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallRankDefs
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
 namespace CFSG.TwoNodeSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem pts0_getD_eq_getElem {α : Type*} {l : List α} {i : ℕ} {d : α}
-    (h : i < l.length) : l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
-
-private theorem pts0_getD_mem {α : Type*} {l : List α} {i : ℕ} {d : α}
-    (h : i < l.length) : l.getD i d ∈ l := by
-  rw [pts0_getD_eq_getElem h]
-  exact List.mem_iff_getElem.mpr ⟨i, h, rfl⟩
 
 private theorem pts0_getElem_mem_take {α : Type*} {l : List α} {n i : ℕ}
     (h : i < n) (hl : i < l.length) : l[i] ∈ l.take n := by
@@ -35,7 +26,7 @@ private theorem pts0_getElem_mem_take {α : Type*} {l : List α} {n i : ℕ}
 
 private theorem pts0_getD_mem_take {α : Type*} {l : List α} {n i : ℕ} {d : α}
     (h : i < n) (hl : i < l.length) : l.getD i d ∈ l.take n := by
-  rw [pts0_getD_eq_getElem hl]
+  rw [pcy_getD_eq_getElem hl]
   exact pts0_getElem_mem_take h hl
 
 private noncomputable def pts0_conjMulEquiv {p : ℕ} [Fact p.Prime] {V W : Type*}
@@ -74,16 +65,6 @@ private theorem pts0_conj_refl {p : ℕ} [Fact p.Prime] {V W : Type*}
     _ = w - α (e.symm w) • e h := by
         rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
 
-private theorem pts0_conj_sub_id {p : ℕ} [Fact p.Prime] {V W : Type*}
-    [AddCommGroup V] [Module (ZMod p) V] [AddCommGroup W] [Module (ZMod p) W]
-    (e : V ≃ₗ[ZMod p] W) (g : V ≃ₗ[ZMod p] V) :
-    ((e.symm.trans (g.trans e) : W ≃ₗ[ZMod p] W) : W →ₗ[ZMod p] W) - LinearMap.id =
-      e.toLinearMap.comp (((g : V →ₗ[ZMod p] V) - LinearMap.id).comp e.symm.toLinearMap) := by
-  ext w
-  simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
-    LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, map_sub,
-    LinearEquiv.apply_symm_apply]
-
 private theorem pts0_move_conj {p : ℕ} [Fact p.Prime] {V W : Type*}
     [AddCommGroup V] [Module (ZMod p) V] [AddCommGroup W] [Module (ZMod p) W]
     (e : V ≃ₗ[ZMod p] W) (g : V ≃ₗ[ZMod p] V) :
@@ -91,7 +72,7 @@ private theorem pts0_move_conj {p : ℕ} [Fact p.Prime] {V W : Type*}
       Submodule.map e.toLinearMap (CFSG.StandardType.ggLinMove g) := by
   rw [pts0_conjMulEquiv_apply]
   unfold CFSG.StandardType.ggLinMove
-  rw [pts0_conj_sub_id e g]
+  rw [pge_conj_sub_id e g]
   set L : V →ₗ[ZMod p] V := (g : V →ₗ[ZMod p] V) - LinearMap.id with hL
   ext w
   simp only [LinearMap.mem_range, Submodule.mem_map, LinearMap.comp_apply]
@@ -179,13 +160,13 @@ theorem Pt.facts_transport (P : Pt) [Fact P.p.Prime] {V : Type} [AddCommGroup V]
     exact Nat.lt_succ_of_lt i.isLt
   have hgen_mem : ∀ i : Fin n, pts0_conjMulEquiv e (r i) ∈ P.genSet := by
     intro i
-    refine ⟨P.gens.getD (i : ℕ) ⟨[], []⟩, pts0_getD_mem (hgetD_lt i), ?_⟩
+    refine ⟨P.gens.getD (i : ℕ) ⟨[], []⟩, getD_mem_of_lt (hgetD_lt i), ?_⟩
     intro w
     rw [pts0_conj_refl e (r i) (h i) (α i) (hr i)]
     rw [hgen_α i (e.symm w), hgen_h i, LinearEquiv.apply_symm_apply]
   have ht_mem : pts0_conjMulEquiv e t ∈ P.genSet := by
     refine ⟨P.gens.getD n ⟨[], []⟩, ?_, ?_⟩
-    · apply pts0_getD_mem
+    · apply getD_mem_of_lt
       rw [hlen]
       exact Nat.lt_succ_self n
     · intro w
@@ -207,7 +188,7 @@ theorem Pt.facts_transport (P : Pt) [Fact P.p.Prime] {V : Type} [AddCommGroup V]
       intro w
       rw [pts0_conj_refl e (r ⟨j, hjlt⟩) (h ⟨j, hjlt⟩) (α ⟨j, hjlt⟩) (hr ⟨j, hjlt⟩)]
       have hgetD : P.gens.getD j ⟨[], []⟩ = r' := by
-        rw [pts0_getD_eq_getElem hj, hjeq]
+        rw [pcy_getD_eq_getElem hj, hjeq]
       rw [hgen_α ⟨j, hjlt⟩ (e.symm w), hgen_h ⟨j, hjlt⟩,
         LinearEquiv.apply_symm_apply, hgetD]
       exact (hr'formula w).symm

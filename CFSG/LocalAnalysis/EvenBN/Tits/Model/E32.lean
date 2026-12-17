@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Sec4Basic
 public import Certificates.Certificate27580
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Sporadic.Tits.Final2268
 
 public section
 
@@ -55,34 +58,6 @@ theorem rep_of_eqA {a b : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 
   rw [beq_iff_eq] at this
   rw [← this]
   exact ha x
-
-theorem map_conj_map_conj {M : Type*} [Group M] (X : Subgroup M) (a b : M) :
-    (X.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      X.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
-    MulAut.conj_apply]
-  group
-
-theorem map_conj_one {M : Type*} [Group M] (X : Subgroup M) :
-    X.map (MulAut.conj (1 : M)).toMonoidHom = X := by
-  ext x
-  simp
-
-theorem mem_map_conj_iff {M : Type*} [Group M] {X : Subgroup M} {a y : M} :
-    y ∈ X.map (MulAut.conj a).toMonoidHom ↔ a⁻¹ * y * a ∈ X := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group]
-  · intro h
-    exact ⟨_, h, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-
-theorem card_map_conj {M : Type*} [Group M] (X : Subgroup M) (a : M) :
-    Nat.card (X.map (MulAut.conj a).toMonoidHom) = Nat.card X :=
-  card_map_of_injective (MulAut.conj a).injective
 
 @[expose] noncomputable def hElt (w : List ℕ) : Equiv.Perm (Fin 1755) :=
   (w.map (chainGen titsHArrs)).prod
@@ -222,11 +197,8 @@ theorem card_parrottF_le
 theorem inJ_iff {a : Array ℕ}
     {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g) : inJ a = true ↔ g ∈ titsJ := by
   rw [← titsQJ_facts.2.2.1]
-  exact siftA_iff_mem_ofArrays titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    (by norm_num : 0 < 4) titsLocalChains_check.2.2.2.1 ha
-
-theorem e32Check_eq_true : e32Check () = true :=
-  Certificates.certificate27580
+  exact siftA_iff_mem_ofArrays CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    (by norm_num : 0 < 4) CertificateChecks.KernelSpor.Tits2268.chains.2.2.2.1 ha
 
 theorem e32Check_parts :
     all5 1755 titsSLevels (fun y => !isInvol y || (sInvs ()).any (eqA 1755 y)) = true ∧
@@ -234,7 +206,7 @@ theorem e32Check_parts :
         isInvA 1755 (xkConj e) (invCand 1755 (xkConj e))) = true ∧
       (sInvs ()).all (pivotOK (eArrs ()) (sInvs ())
         (xkData.map (xkSet (eArrs ()) (fArrs ())))) = true := by
-  have h := e32Check_eq_true
+  have h := CertificateChecks.Batch27580.e32_ok
   unfold e32Check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
@@ -246,7 +218,7 @@ theorem exists_mem_sInvs
     rw [titsQS_facts.2.2.1]
     exact hy
   obtain ⟨a, ha, hp⟩ := all5_spec titsS_chainArrays (by norm_num : 0 < 4)
-    titsLocalChains_check.2.1 CFSG.Quasithin.titsQS_baseCount e32Check_parts.1 hyS
+    CertificateChecks.KernelSpor.Tits2268.chains.2.1 CFSG.Quasithin.titsQS_baseCount e32Check_parts.1 hyS
   have hinv : isInvol a = true := by
     unfold isInvol
     rw [Bool.and_eq_true, Bool.not_eq_true']
@@ -321,7 +293,7 @@ theorem exists_eq_conj_of_le_titsS
       X = parrottF.map (MulAut.conj c).toMonoidHom := by
   by_cases hE : X ≤ hatE
   · refine ⟨1, one_mem _, Or.inl ?_⟩
-    rw [map_conj_one]
+    rw [map_conj_one']
     exact eq_of_le_of_card_ge hE (by rw [card_hatE.2.2.2, h32])
   obtain ⟨x, hxX, hxE, hJ⟩ : ∃ x ∈ X, x ∉ hatE ∧ (x ∈ titsJ → X ≤ titsJ) := by
     by_cases hXJ : X ≤ titsJ
@@ -407,12 +379,12 @@ theorem exists_eq_conj_of_elemAbelian
   obtain ⟨c, hcD, hYc'⟩ := exists_eq_conj_of_le_titsS hle hYc hY2
     (by rw [hY, card_map_conj, h32])
   have hX : X = Y.map (MulAut.conj d₀⁻¹).toMonoidHom := by
-    rw [hY, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [hY, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
   refine ⟨d₀⁻¹ * c, mul_mem (inv_mem hd₀) hcD, ?_⟩
   rcases hYc' with h | h
   · left
-    rw [hX, h, map_conj_map_conj]
+    rw [hX, h, Subgroup.map_conj_map_conj]
   · right
-    rw [hX, h, map_conj_map_conj]
+    rw [hX, h, Subgroup.map_conj_map_conj]
 
 end CFSG.LocalAnalysis.EvenBN.Tits.Model

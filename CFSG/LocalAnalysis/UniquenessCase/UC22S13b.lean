@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Layer13
 import CFSG.Quasithin.Vol2.Ch11SecA12Cop
 import CFSG.Quasithin.EmptyFaithful.S1469Three
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -14,24 +16,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F13 Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem uc22s13b_pCoreOf_le (M : Subgroup G) : CFSG.Open.pCoreOf 2 M ≤ M :=
-  Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem uc22s13b_isPGroup_pCoreOf (M : Subgroup G) : IsPGroup 2 (CFSG.Open.pCoreOf 2 M) :=
-  CFSG.pCore_isPGroup.map M.subtype
-
-omit [Finite G] in
-theorem uc22s13b_le_normalizer_pCoreOf (M : Subgroup G) :
-    M ≤ normalizer (CFSG.Open.pCoreOf 2 M : Set G) := by
-  have hsub : (CFSG.Open.pCoreOf 2 M).subgroupOf M = CFSG.pCore 2 ↥M :=
-    Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
-  have hnorm : ((CFSG.Open.pCoreOf 2 M).subgroupOf M).Normal := by
-    rw [hsub]
-    exact CFSG.pCore_normal
-  exact (normal_subgroupOf_iff_le_normalizer (uc22s13b_pCoreOf_le M)).1 hnorm
 
 omit [Finite G] in
 theorem uc22s13b_mem_pCoreOf_iff {M : Subgroup G} {x : G} (hx : x ∈ M) :
@@ -172,14 +156,14 @@ theorem uc22s13b_exists_cent {M A B : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 
     ∃ c ∈ B ⊓ centralizer (A : Set G), c⁻¹ * b ∈ CFSG.Open.pCoreOf 2 M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := CFSG.Open.pCoreOf 2 M
-  have hO2 : IsPGroup 2 ↥(B ⊓ O) := (uc22s13b_isPGroup_pCoreOf M).to_le inf_le_right
+  have hO2 : IsPGroup 2 ↥(B ⊓ O) := (Quasithin.H13.I1277.pcore_isPGroup M).to_le inf_le_right
   have hcop : Nat.Coprime p (Nat.card ↥(B ⊓ O)) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hO2
     rw [hk]
     exact Nat.Coprime.pow_right k ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
   have hBN : B ≤ normalizer ((B ⊓ O : Subgroup G) : Set G) := by
     intro x hx
-    have hxO := mem_normalizer_iff.1 (uc22s13b_le_normalizer_pCoreOf M (hBM hx))
+    have hxO := mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore M (hBM hx))
     rw [mem_normalizer_iff]
     intro y
     constructor
@@ -257,7 +241,7 @@ theorem uc22s13b_mem_of_odd {M L N A : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2
     exact hLM hab.1
   obtain ⟨x, hxL, hxy⟩ := hyL
   have hx : x ∈ ((⁅C, C⁆ ⊔ O : Subgroup G) : Set G) := hLC hxL
-  rw [coe_mul_of_left_le_normalizer_right _ _ (hCC.trans (uc22s13b_le_normalizer_pCoreOf M))]
+  rw [coe_mul_of_left_le_normalizer_right _ _ (hCC.trans (AGLEmbeddingD2.le_normalizer_twoCore M))]
     at hx
   obtain ⟨c, hc, u, hu, hcu⟩ := hx
   have hCg : C.map (MulAut.conj g).toMonoidHom ≤ M := by
@@ -284,12 +268,12 @@ theorem uc22s13b_mem_of_odd {M L N A : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2
     rw [h1]
     exact M.mul_mem (M.inv_mem (hNM hc')) hyM
   have hQ : IsPGroup 2 ↥(O.map (MulAut.conj g).toMonoidHom ⊓ M) :=
-    ((uc22s13b_isPGroup_pCoreOf M).map _).to_le inf_le_left
+    ((Quasithin.H13.I1277.pcore_isPGroup M).map _).to_le inf_le_left
   have hQN : O.map (MulAut.conj g).toMonoidHom ⊓ M ≤ normalizer (N : Set G) :=
     inf_le_right.trans (uc22s13b_le_normalizer_of_commutator_le hMN hNM)
   have hmem : y ∈ N ⊔ (O.map (MulAut.conj g).toMonoidHom ⊓ M) := by
     rw [hy']
     exact mul_mem_sup hc' ⟨mem_map_of_mem _ hu, hu'M⟩
-  exact CFSG.Quasithin.mem_of_odd_orderOf_of_sup_pGroup hQ hQN hmem hy
+  exact odd_mem_of_sup hQ hQN hmem hy
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

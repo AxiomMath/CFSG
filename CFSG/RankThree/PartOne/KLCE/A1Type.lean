@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
 public import CFSG.RankThree.PartOne.KE.CTRational
 public import CFSG.RankThree.PartOne.KLC.PRankTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -27,20 +28,12 @@ variable {τ : Tag} {K L : Type} [Field K] [Field L] [Algebra K L]
 theorem a1Hom_apply (θ : Fin τ.rank → ℤ) (B : SL(2, K)) :
     a1Hom τ K L θ B = rootSL2 τ L θ (Matrix.SpecialLinearGroup.map (algebraMap K L) B) := rfl
 
-omit [Algebra K L] in
-theorem map_specialLinear_injective (f : K →+* L) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) f) := by
-  intro A B h
-  ext i j
-  have := congrFun (congrFun (congrArg (fun C : SL(2, L) => (C : Matrix (Fin 2) (Fin 2) L)) h) i) j
-  simpa using f.injective this
-
 theorem a1Hom_injective (θ : Fin τ.rank → ℤ) : Function.Injective (a1Hom τ K L θ) :=
-  (rootSL2_injective_of_field θ).comp (map_specialLinear_injective _)
+  (rootSL2_injective_of_field θ).comp (sl2_map_injective _)
 
 theorem rootSpan_pm_eq_range {θ : Fin τ.rank → ℤ} (hθ : IsRoot τ θ) :
     rootSpan τ L {θ, -θ} = (rootSL2 τ L θ).range := by
-  rw [rootSpan, iSup_insert, iSup_singleton, ← range_rootSL2_of_isRoot hθ]
+  rw [rootSpan, iSup_insert, iSup_singleton, ← ComponentClassification.ExcSelector.range_rootSL2_eq hθ]
 
 theorem a1_F0_compat {θ : Fin τ.rank → ℤ} {n₀ : ModGL τ L}
     (hn₀ : n₀ ∈ Subgroup.centralizer (rootRankOneGroup τ L θ : Set (ModGL τ L)))

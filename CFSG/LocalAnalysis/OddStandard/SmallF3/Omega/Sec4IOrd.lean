@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmegaProj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesWeir
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,14 +16,10 @@ open QuadraticMap CFSG.GroupTheory.WeirSylow
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem ringChar_zmod3_ne_two' : ringChar (ZMod 3) ≠ 2 := by
-  rw [ZMod.ringChar_zmod_n]
-  norm_num
-
 theorem natCard_oGroup_five (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 5) :
     Nat.card (OGroup Q) = 103680 := by
   have h := CFSG.GroupTheory.WeirSylow.natCard_orthogonalGroup_odd (K := ZMod 3) (V := V)
-    ringChar_zmod3_ne_two' (QuadraticMap.nondegenerate_polar_iff.mpr hQ) (n := 2)
+    ringChar_zmod3_ne_two (QuadraticMap.nondegenerate_polar_iff.mpr hQ) (n := 2)
     (by rw [hdim])
   have hval : 2 * (Nat.card (ZMod 3) : ℤ) ^ (2 ^ 2) *
       (∏ i ∈ Finset.Icc 1 2, (((Nat.card (ZMod 3) : ℤ) ^ 2) ^ i - 1)) = 103680 := by
@@ -64,7 +61,7 @@ theorem natCard_oGroup_six_minus (hQ : Q.Nondegenerate) (hdim : Module.finrank (
 theorem natCard_oGroup_seven (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 7) :
     Nat.card (OGroup Q) = 18341406720 := by
   have h := CFSG.GroupTheory.WeirSylow.natCard_orthogonalGroup_odd (K := ZMod 3) (V := V)
-    ringChar_zmod3_ne_two' (QuadraticMap.nondegenerate_polar_iff.mpr hQ) (n := 3)
+    ringChar_zmod3_ne_two (QuadraticMap.nondegenerate_polar_iff.mpr hQ) (n := 3)
     (by rw [hdim])
   have hval : 2 * (Nat.card (ZMod 3) : ℤ) ^ (3 ^ 2) *
       (∏ i ∈ Finset.Icc 1 3, (((Nat.card (ZMod 3) : ℤ) ^ 2) ^ i - 1)) = 18341406720 := by

@@ -93,7 +93,7 @@ theorem s828N_case2a_false (hE3 : E3_828) {T L I H : Subgroup G} {h : G} {k : �
       refine lt_of_le_of_ne hB1 fun heq => hBt ?_
       apply Subgroup.map_injective H.subtype_injective
       rw [heq, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    have := s828N_uniqueMax_le hmin.uniqueMax hT1 hlt
+    have := Vol2.Ch10.SecF.C10E4.le_of_isUniqueMaxOver' hmin.uniqueMax hT1 hlt
     intro x hx
     exact Subgroup.mem_subgroupOf.mpr (this (Subgroup.mem_map_of_mem H.subtype hx))
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by

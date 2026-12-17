@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Std
 public import CFSG.Milestones.ASVolI.A2OddAut
 public import CFSG.Milestones.ASVolI.A3Aut.Fam
 public import CFSG.Milestones.ASVolI.A3Aut.Util
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,12 +30,6 @@ theorem burnsideAut_c5Sp4_map_fieldAut_U [CharP K 2] (σ : K ≃+* K) :
     change _ ∈ SymplecticFlag.projUnipotent 2 K
     rw [← CFSG.Quasithin.Sp4.fieldAut_mem_projUnipotent_iff σ, MulEquiv.apply_symm_apply]
     exact hx
-
-theorem burnsideAut_c5Sp4_isSylow [CharP K 2] :
-    CFSG.QuasithinUnique.IsSylowTwoOf (SymplecticFlag.projUnipotent 2 K) ⊤ := by
-  obtain ⟨P, hP⟩ := SymplecticFlag.exists_sylow_projUnipotent (r := 2) (K := K) 2 (by norm_num)
-  rw [← hP]
-  exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
 
 theorem burnsideAut_c5Sp4_fieldAut_injective :
     Function.Injective (SymplecticHigher.fieldAut 2 K) := by
@@ -70,10 +65,10 @@ theorem burnsideAut_a315_Sp4 {G : Type} [Group G] {L T B : Subgroup G}
   have hLn : L.Normal := burnsideA315x_normal h
   have hLie : CFSG.Quasithin.A315.IsLieChar2 n ↥L := Or.inr (Or.inr (Or.inr (Or.inl hL)))
   obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := id hL
-  have : CharP K 2 := burnsideA26_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUsyl := burnsideAut_c5Sp4_isSylow (K := K)
-  obtain ⟨e, he⟩ := burnsideAut_exists_equiv_sylow e₀
+  obtain ⟨e, he⟩ := Quasithin.Stellmacher.L3YC.exists_iso_sylow_eq e₀
     (burnsideAut_isSylowTwoOf_subgroupOf h.sylow) hUsyl
   have hMZ := burnsideAut_c5_center_eq_bot h e
   have hK4 : 4 ≤ Nat.card K := by
@@ -89,11 +84,11 @@ theorem burnsideAut_a315_Sp4 {G : Type} [Group G] {L T B : Subgroup G}
   · exact burnsideAut_map_inn_le_innDiag e
   · rintro _ ⟨σ, rfl⟩ _ ⟨τ, rfl⟩
     rw [← map_mul, ← map_mul, ringAut_mul_comm K σ τ]
-  · have := burnsideAut_inn_normal' (StatedProj (StatedSp 2 K))
+  · have := normal_range_conj (StatedProj (StatedSp 2 K))
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   · rintro _ ⟨σ, rfl⟩
-    exact burnsideAut_mem_normalizer_map_conj' (burnsideAut_c5Sp4_map_fieldAut_U σ)
+    exact burnsideAut_mem_normalizer_map_conj (burnsideAut_c5Sp4_map_fieldAut_U σ)
   · intro b hb
     exact burnsideAut_c5Sp4_odd_mem (burnsideAut_c5_odd_orderOf h e hb)
   · intro ε hε F hF _ _

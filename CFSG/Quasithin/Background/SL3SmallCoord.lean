@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 import Mathlib.Tactic.Field
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -17,15 +18,6 @@ theorem eq_sum_single (x : Fin 3 → F) :
     x = Pi.single 0 (x 0) + Pi.single 1 (x 1) + Pi.single 2 (x 2) := by
   ext l
   fin_cases l <;> simp
-
-theorem exists_third {i j : Fin 3} (hij : i ≠ j) : ∃ k, k ≠ i ∧ k ≠ j := by
-  fin_cases i <;> fin_cases j <;> simp at hij
-  · exact ⟨2, by decide, by decide⟩
-  · exact ⟨1, by decide, by decide⟩
-  · exact ⟨2, by decide, by decide⟩
-  · exact ⟨0, by decide, by decide⟩
-  · exact ⟨1, by decide, by decide⟩
-  · exact ⟨0, by decide, by decide⟩
 
 theorem diag2n_mulVec_single {i j : Fin 3} (hij : i ≠ j) {c : F} (hc : c ≠ 0) (l : Fin 3)
     (a : F) :
@@ -58,7 +50,7 @@ variable {M : Type} [Group M] (B : (Fin 3 → F) → (Fin 3 → F) → M)
 include h1 hinv in
 theorem biadd_single_ne {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) {i j : Fin 3} (hij : i ≠ j)
     (a b : F) : B (Pi.single i a) (Pi.single j b) = 1 := by
-  obtain ⟨k, hki, hkj⟩ := exists_third hij
+  obtain ⟨k, hki, hkj⟩ := ggSL9_exists_third hij
   have hik : i ≠ k := fun h => hki h.symm
   have hc' : c - 1 ≠ 0 := sub_ne_zero.mpr hc1
   have m1 : ((SpecialLinearGroup.diag2n hik c hc0 : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ
@@ -81,7 +73,7 @@ theorem biadd_single_ne {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) {i j : Fin 3} (h
 include h1 h2 hinv in
 theorem biadd_single_self {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) (i : Fin 3) (a b : F) :
     B (Pi.single i a) (Pi.single i b) = 1 := by
-  obtain ⟨k, hki, -⟩ := exists_third (show i ≠ i + 1 by fin_cases i <;> decide)
+  obtain ⟨k, hki, -⟩ := ggSL9_exists_third (show i ≠ i + 1 by fin_cases i <;> decide)
   have hik : i ≠ k := fun h => hki h.symm
   have e1 := hinv (SpecialLinearGroup.transvection hik (1 : F)) (Pi.single k a) (Pi.single k b)
   rw [transvection_mulVec_single_self, transvection_mulVec_single_self, h1, h2, h2,
@@ -111,7 +103,7 @@ variable {M : Type} [Group M] (s : (Fin 3 → F) → M) (h1 : ∀ x x', s (x + x
 include h1 hinv in
 theorem eq_one_of_add_inv (x : Fin 3 → F) : s x = 1 := by
   have hs : ∀ i a, s (Pi.single i a) = 1 := fun i a => by
-    obtain ⟨k, hki, -⟩ := exists_third (show i ≠ i + 1 by fin_cases i <;> decide)
+    obtain ⟨k, hki, -⟩ := ggSL9_exists_third (show i ≠ i + 1 by fin_cases i <;> decide)
     have hik : i ≠ k := fun h => hki h.symm
     have e1 := hinv (SpecialLinearGroup.transvection hik (1 : F)) (Pi.single k a)
     rw [transvection_mulVec_single_self, h1] at e1

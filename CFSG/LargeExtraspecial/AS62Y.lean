@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS62Frame2
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem lift_mk_liftWord (z t e x y : G) (w : List (Fin 4 × Bool)) :
   induction w with
   | nil => simp only [liftWord, List.map_nil, FreeGroup.lift_mk, List.prod_nil]
   | cons a w ih =>
-    simp only [liftWord, List.map_cons, Sem.lift_mk_cons] at ih ⊢
+    simp only [liftWord, List.map_cons, lift_mk_cons] at ih ⊢
     rw [ih, Frame.gens2_castSucc]
 
 theorem lift_rels1_eq_one {z t e x y : G}
@@ -69,12 +70,6 @@ namespace YCon
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem commute_of_conj_eq {m m' u : G} (h : m * u * m⁻¹ = m' * u * m'⁻¹) :
-    m'⁻¹ * m * u = u * (m'⁻¹ * m) :=
-  calc m'⁻¹ * m * u = m'⁻¹ * (m * u * m⁻¹) * m := by group
-    _ = m'⁻¹ * (m' * u * m'⁻¹) * m := by rw [h]
-    _ = u * (m'⁻¹ * m) := by group
 
 theorem cube_mul_mul_eq {a c : G} (hac : a * c = c * a) (ha : a * a * a = 1) (hc : c * c = 1) :
     a * a * c * (a * a * c) * (a * a * c) = c := by
@@ -128,13 +123,6 @@ end YCon
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_M_eq_card_QG_mul (S : Setting G) :
-    Nat.card S.M = Nat.card S.QG * Nat.card S.Mbar := by
-  rw [card_eq_card_quotient_mul_card_subgroup S.ρ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange S.ρ).toEquiv, S.ker_ρ, mul_comm,
-    S.card_QG_eq_card_Q]
-  rfl
-
 theorem ConfHyp.card_M_of_card_Mbar {S : Setting G} {H : Subgroup G} (hc : ConfHyp S H)
     (h18 : Nat.card S.Mbar = 18) : Nat.card S.M = 576 := by
   rw [card_M_eq_card_QG_mul, hc.card_QG, h18]
@@ -174,7 +162,7 @@ theorem eq_or_eq_mul_z (hF : IsFrameOf S H F) (hc : ConfHyp S H) {t e x : G}
       _ = m₀⁻¹ * x * m := by group
       _ = x * (m₀⁻¹ * m) := by rw [hx₀]; group
   rcases eq_one_or_z_of_commute_gens hF hc ht he hx (mul_mem (inv_mem hm₀) hm)
-      (commute_of_conj_eq h₁) (commute_of_conj_eq h₂) hgx with h | h
+      (RankThree.GF2n.Tim79a.inv_mul_comm_of_conj_eq h₁) (RankThree.GF2n.Tim79a.inv_mul_comm_of_conj_eq h₂) hgx with h | h
   · exact Or.inl (inv_mul_eq_one.mp h).symm
   · exact Or.inr (inv_mul_eq_iff_eq_mul.mp h)
 

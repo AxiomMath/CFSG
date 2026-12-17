@@ -13,11 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
 
-theorem isSylowOf_mono {R K L : Subgroup G} (hR : IsSylowOf 2 R K) (hRL : R ≤ L) (hLK : L ≤ K) :
-    IsSylowOf 2 R L :=
-  ⟨hRL, hR.2.1, fun hd => hR.2.2
-    (hd.trans ⟨L.relIndex K, (Subgroup.relIndex_mul_relIndex R L K hRL hLK).symm⟩)⟩
-
 theorem mem_normalizer_of_commutator_mem [Finite G] {Y R : Subgroup G}
     (hNo : SubTwo.NoTwoQuotient Y) (hR2 : IsPGroup 2 R)
     (hRY : R ≤ Subgroup.normalizer (Y : Set G)) {g : G}

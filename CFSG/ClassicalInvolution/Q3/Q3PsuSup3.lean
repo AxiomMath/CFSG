@@ -74,9 +74,6 @@ end Center
 section Chain
 
 
-theorem admissible_psu4_three' : StatedLieAdmissible .PSU 4 3 1 :=
-  ⟨Fact.out, Nat.one_pos, by norm_num, by simp⟩
-
 theorem psu_chain_sup_top3 (hC : PhanA3Completion3)
     {R₁ R₂ R₃ : Subgroup (modelUniv .PSU 4 3 1 Fact.out).K}
     (h12 : ∃ W, Phan.UnitaryBlockStandardPair (GaloisField 3 2) 3 1 W R₁ R₂)
@@ -86,12 +83,12 @@ theorem psu_chain_sup_top3 (hC : PhanA3Completion3)
   have hK : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 :=
     CFSG.LieType.Universal.card_galoisField_two_mul 3 1 le_rfl
   have hq2 : 3 ^ 1 ≠ 2 := by norm_num
-  have hadm := admissible_psu4_three'
+  have hadm := Q3T8.Asc77.C22G.admissible_psu4_three
   have hfin : Finite (modelUniv .PSU 4 3 1 Fact.out).K :=
     ModelFacts.finite_modelUniv (by norm_num) Fact.out (by trivial) hadm
   obtain ⟨φ, -⟩ := RouteD.psu_model_equiv (p := 3) (by norm_num) hadm
   have hperf : Group.IsPerfect (modelUniv .PSU 4 3 1 Fact.out).K := by
-    have := isPerfect_su3 (n := 4) (by norm_num)
+    have := Q3W.isPerfect_su_three_le (n := 4) (by norm_num)
     exact Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
   have := hperf
   set H : Subgroup (modelUniv .PSU 4 3 1 Fact.out).K := R₁ ⊔ R₂ ⊔ R₃ with hH
@@ -204,7 +201,7 @@ theorem psu_chain_sup_top3 (hC : PhanA3Completion3)
         intro h
         have : (4 : ℕ) = 3 := (Prod.mk.inj h).1
         omega)).1
-    exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+    exact LocalCores.isQuasisimple_of_mulEquiv
       (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK 4)).symm h
   have hkerθ : θ.ker ≤ Subgroup.center (Su (GaloisField 3 2) 3 1 4) :=
     CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hquasi hnontriv
@@ -240,7 +237,7 @@ theorem psuLayer_sup3 {X : Type} [Group X] {Φ : Set (Subgroup X)}
     (h1 : ∃ W, Phan.UnitaryBlockStandardPair (GaloisField 3 2) 3 1 W RJ' RK)
     (h2 : ∃ W, Phan.UnitaryBlockStandardPair (GaloisField 3 2) 3 1 W RK RJ)
     (hc : Commutes J J') : J' ⊔ K ⊔ J = omegaGen Φ := by
-  have hadm := admissible_psu4_three'
+  have hadm := Q3T8.Asc77.C22G.admissible_psu4_three
   have hK : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 :=
     CFSG.LieType.Universal.card_galoisField_two_mul 3 1 le_rfl
   obtain ⟨φ, -⟩ := RouteD.psu_model_equiv (p := 3) (by norm_num) hadm

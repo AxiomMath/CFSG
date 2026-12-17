@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TightFamily
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -91,7 +94,7 @@ theorem Clauses.restrict [Finite Y] {Λ : Set (Subgroup Y)} (hΛ : Clauses Λ) (
     have hKJ : K ≠ J := fun h => hne (by rw [h])
     obtain ⟨h1, h2⟩ := hΛ.omega4 K hK J hJ hKJ
     have hcard : Nat.card ↥(K.subgroupOf X ⊓ J.subgroupOf X) = Nat.card ↥(K ⊓ J) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKX)).toEquiv
     rw [hcard]
     refine ⟨h1, fun h => ?_⟩
@@ -125,8 +128,8 @@ variable {Y : Type} [Group Y] [Finite Y]
 
 theorem natCard_eq_of_isSylow2In {P Q L : Subgroup Y} (hP : IsSylow2In P L) (hQ : IsSylow2In Q L) :
     Nat.card ↥Q = Nat.card ↥P := by
-  obtain ⟨x, -, hx⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hP hQ
-  rw [← hx, AscL62.natCard_conjSub]
+  obtain ⟨x, -, hx⟩ := Thompson.exists_conj_of_isSylow2In hP hQ
+  rw [← hx, NDB.NDBG.card_conjSub]
 
 theorem exists_involution_of_nonabelian {P : Subgroup Y} (hP : IsPGroup 2 ↥P)
     (hnc : ¬ IsMulCommutative ↥P) : ∃ w ∈ P, w ≠ 1 ∧ w * w = 1 := by
@@ -170,7 +173,7 @@ theorem member_data {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) {J : Subgroup
     ∃ z : Y, IsUniqueInvolution J z ∧ z ∈ tightCore (J ⊓ C) ∧
       IsSylow2In P (tightCore (J ⊓ C)) ∧ ¬ IsMulCommutative ↥P := by
   obtain ⟨⟨z, hz⟩, P', hP', hnc'⟩ := hΩ.omega1 J hJ
-  obtain ⟨x, -, hx⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hP' hP
+  obtain ⟨x, -, hx⟩ := Thompson.exists_conj_of_isSylow2In hP' hP
   have hnc : ¬ IsMulCommutative ↥P := by
     intro h
     rw [← hx] at h
@@ -188,7 +191,7 @@ theorem tightCore_inf_le_normalizer {J₁ J₂ : Subgroup Y} (C : Subgroup Y) (h
   have hb' : b ∈ J₂ ⊓ C := tightCore_le _ hb
   refine mem_normalizer_of_conjSub_eq (conjSub_tightCore_of_mem_normalizer ?_)
   have key : J₂ ⊓ C ≤ Subgroup.normalizer ((J₁ ⊓ C : Subgroup Y) : Set Y) := by
-    refine le_normalizer_of_conj_mem fun m hm x hx => ⟨?_, ?_⟩
+    refine le_normalizer_of_conj fun m hm x hx => ⟨?_, ?_⟩
     · have hc : m * x * m⁻¹ = ⁅m, x⁆ * x := by rw [commutatorElement_def]; group
       rw [hc]
       exact J₁.mul_mem (h (Subgroup.commutator_mem_commutator hm.1 hx.1)) hx.1
@@ -203,10 +206,10 @@ theorem clauses_secFamily {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) (C : Su
   omega1 := by
     rintro _ ⟨J, hJ, ⟨P, hP, hPC⟩, rfl⟩
     obtain ⟨z, hz, hzm, hS, hnc⟩ := member_data hΩ hJ hP hPC
-    exact ⟨⟨z, isUniqueInvolution_mono hz ((tightCore_le _).trans inf_le_left) hzm⟩, P, hS, hnc⟩
+    exact ⟨⟨z, AscL62.isUniqueInvolution_of_le hz ((tightCore_le _).trans inf_le_left) hzm⟩, P, hS, hnc⟩
   omega2 := by
     rintro _ ⟨J, hJ, -, rfl⟩
-    exact Or.inl (tightCore_tightCore _)
+    exact Or.inl (tightCore_idem _)
   omega3 := by
     rintro _ ⟨J₁, hJ₁, ⟨P₁, hP₁, hP₁C⟩, rfl⟩ _ ⟨J₂, hJ₂, ⟨P₂, hP₂, hP₂C⟩, rfl⟩ Q Q' hQ hQ'
     obtain ⟨-, -, -, hS₁, -⟩ := member_data hΩ hJ₁ hP₁ hP₁C
@@ -270,7 +273,7 @@ theorem clauses_secFamily {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) (C : Su
     have hJJ : J₁ ≠ J₂ := fun h => hne (by rw [h])
     obtain ⟨z₀, hz₀, hz₀m, -, -⟩ := member_data hΩ hJ₁ hP₁ hP₁C
     have hle₁ : tightCore (J₁ ⊓ C) ≤ J₁ := (tightCore_le _).trans inf_le_left
-    have hzz : z = z₀ := hz.eq (isUniqueInvolution_mono hz₀ hle₁ hz₀m)
+    have hzz : z = z₀ := hz.eq (AscL62.isUniqueInvolution_of_le hz₀ hle₁ hz₀m)
     subst hzz
     have hvJ₂C : v ∈ J₂ ⊓ C := tightCore_le _ hv
     have hnc' : ¬ ∀ w ∈ J₂, v * w = w * v := fun h =>
@@ -278,7 +281,7 @@ theorem clauses_secFamily {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) (C : Su
     have hn := hΩ.omega5 J₁ hJ₁ J₂ hJ₂ hJJ z hz₀ v hvJ₂C.1 hnc' hv2 hvz
     have hvC : v ∈ C := hvJ₂C.2
     have hconj : conjSub v (J₁ ⊓ C) = J₁ ⊓ C := by
-      rw [conjSub_inf, tl3_conjSub_eq_of_mem_normalizer hn, conjSub_eq_self_of_mem hvC]
+      rw [conjSub_inf, RouteD.conjSub_eq_of_mem_normalizer hn, conjSub_eq_self_of_mem hvC]
     exact mem_normalizer_of_conjSub_eq
       (conjSub_tightCore_of_mem_normalizer (mem_normalizer_of_conjSub_eq hconj))
 

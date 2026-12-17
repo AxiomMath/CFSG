@@ -60,15 +60,6 @@ theorem two_le_of_card_eq_two_pow {f r : ℕ} (hK : Nat.card K = 2 ^ f) (hr : r.
       exact absurd (Nat.dvd_one.mp hrd) hr.ne_one
   · exact hf
 
-theorem unipotent_isSylowIn :
-    IsSylowIn 2 (unipotent (r := 2) K) (⊤ : Subgroup (StatedSp 2 K)) := by
-  obtain ⟨P, hP⟩ := exists_sylow_unipotent (K := K) 2 2
-  have hPcoe : (P : Subgroup (StatedSp 2 K)) = unipotent 2 K := hP
-  refine ⟨le_top, ?_, ?_⟩
-  · rw [← hPcoe]; exact P.isPGroup
-  · rw [← hPcoe]
-    simpa using Sylow.not_dvd_index P
-
 omit [CharP K 2] in
 theorem isL2_lam_zero_range (f : ℕ) (hK : Nat.card K = 2 ^ f) (hf2 : 2 ≤ f) :
     IsL2 ↥((lam (0 : Fin 2) : SpecialLinearGroup (Fin 2) K →* StatedSp 2 K).range) f :=
@@ -88,7 +79,7 @@ variable {W : Type} [CommGroup W] [Finite W] {H : Subgroup (MulAut W)}
 theorem isSylowIn_unipotent_map (hπi : Function.Injective π) (hπs : Function.Surjective π) :
     IsSylowIn 2 ((unipotent 2 K).map (H.subtype.comp π)) H := by
   refine isSylowIn_of_card_eq (by rintro _ ⟨u, -, rfl⟩; exact (π u).2) ?_
-  rw [card_map_of_injective (fun _ _ hxy => hπi (Subtype.ext hxy)), unipotent_isSylowIn.card_eq,
+  rw [card_map_of_injective (fun _ _ hxy => hπi (Subtype.ext hxy)), WeakClosure81.wcgapst_isSylowIn_unipotent.card_eq,
     card_top, Nat.card_congr (MulEquiv.ofBijective π ⟨hπi, hπs⟩).toEquiv]
 
 omit [Finite K] [CharP K 2] [Finite W] in
@@ -250,7 +241,7 @@ theorem lineParabolic_exists {S : Subgroup (MulAut W)} {f r : ℕ} (hKcard : Nat
     have hgU := mem_unipotent_of_mulVec_e1 hg (mulVec_e1_of_fix hdisj hsup hR₀ hR₁
       (ConjTransport.mem_fixV_map_conj_iff.mp hy) (by simpa using hy1)
       ((conj_apply_eq_iff h ((π g : ↥H) : MulAut W) y).mp hgy))
-    obtain ⟨k, hk⟩ := IsPGroup.exists_orderOf_eq_pow unipotent_isSylowIn.isPGroup
+    obtain ⟨k, hk⟩ := IsPGroup.exists_orderOf_eq_pow WeakClosure81.wcgapst_isSylowIn_unipotent.isPGroup
       (⟨g, hgU⟩ : ↥(unipotent 2 K))
     have h2k : orderOf (φ g) = 2 ^ k := by
       rw [orderOf_injective φ hφi, ← Subgroup.orderOf_mk g hgU, hk]

@@ -115,11 +115,11 @@ theorem d391Deep_proved (hZ35 : Z35Main) (hB56 : AsB56) (hB51 : AsB51)
     have h3' := Z391.two_type_count3 hTT hAΓ hAc hA2' h3
     rw [hX'.symm] at h3'
     have hexpS : ∀ s : Sec (orbSup T V) (orbSup T V ⊓ fixV Mp), s ^ 2 = 1 :=
-      CFSG.QuasithinUnique.Bridge.sec_sq_eq_one hD.hyp.exp _ _
+      CGT.PushingUpLit.BHS.sec_sq_eq_one' hD.hyp.exp _ _
     have hnormal : autSec A (orbSup T V) (orbSup T V ⊓ fixV Mp) ≤
         Subgroup.normalizer (autSec Mp (orbSup T V) (orbSup T V ⊓ fixV Mp) :
           Set (MulAut (Sec (orbSup T V) (orbSup T V ⊓ fixV Mp)))) :=
-      (autSec_mono hAT _ _).trans (n6_Tb_le_normalizer hZ)
+      (autSec_mono hAT _ _).trans (n5_le_normalizer hZ)
     have hrk := sumNatDual_rank_bound hexpS hn i2 hA2s.2.2 hA2s.2.1 hnormal
     omega
   · obtain ⟨S₀, hS₀, hS₀iso, hS₀d, hdec, hdis, hall⟩ := Z391.two_type_struct hTT hnot h3

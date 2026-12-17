@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec36
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,34 +13,9 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 omit [Finite G] in
-theorem sec39_Vt_le {M L B Z : Subgroup G} {t : G} {S : Subgroup G} (hZ : Z ≤ S)
-    (hB : ∀ m ∈ M, t ∈ conjSubgroup m L → conjSubgroup m B ≤ S) : Vt M L B Z t ≤ S := by
-  unfold Vt
-  exact sup_le hZ (iSup₂_le fun m hm => iSup_le fun hT => hB m hm hT)
-
-omit [Finite G] in
-theorem sec39_Z_le_Vt {M L B Z : Subgroup G} {t : G} : Z ≤ Vt M L B Z t := by
-  unfold Vt
-  exact le_sup_left
-
-omit [Finite G] in
-theorem sec39_conjB_le_Vt {M L B Z : Subgroup G} {t m : G} (hm : m ∈ M)
-    (hT : t ∈ conjSubgroup m L) : conjSubgroup m B ≤ Vt M L B Z t := by
-  unfold Vt
-  exact le_sup_of_le_right (le_iSup₂_of_le m hm (le_iSup_of_le hT le_rfl))
-
-omit [Finite G] in
 theorem sec39_Q_le_LB {M Q B : Subgroup G} : Q ≤ LB M Q B := by
   unfold LB
   exact le_sup_left
-
-omit [Finite G] in
-theorem sec39_centralizer_symm {A K : Subgroup G} (h : A ≤ Subgroup.centralizer (K : Set G)) :
-    K ≤ Subgroup.centralizer (A : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  exact (Subgroup.mem_centralizer_iff.mp (h ha) k hk).symm
 
 omit [Finite G] in
 theorem le_Rt (L : Subgroup G) {t : G} (ht : t ∈ L) : L ≤ Rt M L t := by
@@ -68,7 +44,7 @@ theorem Ctx.Q_le_Rt (_hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) :
 
 omit [Finite G] in
 theorem Ctx.Vt_le_Q (hc : Ctx M Q Z B) (t : G) : Vt M (LB M Q B) B Z t ≤ Q := by
-  refine sec39_Vt_le hc.Z_le_Q fun m hm _ => ?_
+  refine aux_Vt_le hc.Z_le_Q fun m hm _ => ?_
   calc conjSubgroup m B ≤ conjSubgroup m Q := Subgroup.map_mono hc.le
     _ = Q := hc.conj_Q_eq hm
 
@@ -159,10 +135,10 @@ theorem Ctx.Rt_normalizes_Vt (hc : Ctx M Q Z B) {t : G} (_ht : t ∈ LB M Q B) :
         (Vt M (LB M Q B) B Z t) := by
     intro m' hm' ht' r hr
     have hrM : r ∈ M := hc.conj_LB_le_M hm' hr
-    refine sec39_Vt_le ?_ fun m hm hT => ?_
+    refine aux_Vt_le ?_ fun m hm hT => ?_
     · intro z hz
       show r * z * r⁻¹ ∈ Vt M (LB M Q B) B Z t
-      exact sec39_Z_le_Vt ((Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hrM) z).mp hz)
+      exact aux_Z_le_Vt ((Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hrM) z).mp hz)
     · intro x hx
       show r * x * r⁻¹ ∈ Vt M (LB M Q B) B Z t
       have hcommQ : ⁅r⁻¹, t⁆ ∈ Q := hc.comm_mem_Q_of_conj hm' (Subgroup.inv_mem _ hr) ht'
@@ -183,7 +159,7 @@ theorem Ctx.Rt_normalizes_Vt (hc : Ctx M Q Z B) {t : G} (_ht : t ∈ LB M Q B) :
         have e : r⁻¹ * (r * x * r⁻¹) * r = x := by group
         rw [e]
         exact hx
-      exact sec39_conjB_le_Vt (M.mul_mem hrM hm) hTr hmem
+      exact aux_le_Vt (M.mul_mem hrM hm) hTr hmem
   unfold Rt
   refine iSup₂_le fun m' hm' => iSup_le fun ht' => ?_
   intro r hr
@@ -229,7 +205,7 @@ theorem Ctx.Vt_comm (hc : Ctx M Q Z B)
   have hcent1 : ∀ m ∈ M, t ∈ conjSubgroup m (LB M Q B) →
       Vt M (LB M Q B) B Z t ≤ Subgroup.centralizer (conjSubgroup m B : Set G) := by
     intro m hm hTm
-    refine sec39_Vt_le ?_ fun m' hm' hTm' => ?_
+    refine aux_Vt_le ?_ fun m' hm' hTm' => ?_
     · intro z hz
       rw [Subgroup.mem_centralizer_iff]
       intro b hb
@@ -240,9 +216,9 @@ theorem Ctx.Vt_comm (hc : Ctx M Q Z B)
       exact hpair m hm hTm m' hm' hTm' b hb c hc'
   have hBV : ∀ m ∈ M, t ∈ conjSubgroup m (LB M Q B) →
       conjSubgroup m B ≤ Subgroup.centralizer (Vt M (LB M Q B) B Z t : Set G) :=
-    fun m hm hTm => sec39_centralizer_symm (hcent1 m hm hTm)
+    fun m hm hTm => le_centralizer_symm (hcent1 m hm hTm)
   have hVZ : Vt M (LB M Q B) B Z t ≤ Subgroup.centralizer (Z : Set G) := by
-    refine sec39_Vt_le ?_ fun m hm _ => ?_
+    refine aux_Vt_le ?_ fun m hm _ => ?_
     · intro z hz
       rw [Subgroup.mem_centralizer_iff]
       intro z' hz'
@@ -252,9 +228,9 @@ theorem Ctx.Vt_comm (hc : Ctx M Q Z B)
       intro z hz
       exact hc.hyp.toHyp79.V_central hz (hBQ m hm hb)
   have hZV : Z ≤ Subgroup.centralizer (Vt M (LB M Q B) B Z t : Set G) :=
-    sec39_centralizer_symm hVZ
+    le_centralizer_symm hVZ
   have hVV : Vt M (LB M Q B) B Z t ≤ Subgroup.centralizer (Vt M (LB M Q B) B Z t : Set G) :=
-    sec39_Vt_le hZV fun m hm hTm => hBV m hm hTm
+    aux_Vt_le hZV fun m hm hTm => hBV m hm hTm
   intro x hx y hy
   exact Subgroup.mem_centralizer_iff.mp (hVV hy) x hx
 

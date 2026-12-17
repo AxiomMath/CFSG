@@ -33,7 +33,7 @@ theorem exists_sylow_three_le_monomialSub_E6 (K : Type) [Field K] [Finite K]
   have hcard := Subgroup.card_mul_index (monomialSub .E6 K)
   have h0 : Nat.card (monomialSub .E6 K) ≠ 0 := Nat.card_pos.ne'
   have h1 : (monomialSub .E6 K).index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rw [← hcard, Nat.factorization_mul h0 h1, Finsupp.add_apply,
+  rw [← hcard, Nat.factorization_mul h0 h1, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
 
 theorem exists_sylow_centralizer_kill_adjointE6 (K : Type) [Field K] [Finite K]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryFixed
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenInvolutionLifts
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherConjDescentForm
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_fixed_gram_basis (h : UnitaryFieldData 2 f K) {C : GL (Fin n) K}
   set B := conjDescentForm (gramForm h (C : Matrix (Fin n) (Fin n) K)) τ 1 hc1 with hBdef
   have hHerm := gramForm_isSymm h (hC.barTranspose h)
   have hBnd : B.Nondegenerate := conjDescentForm_nondegenerate hHerm
-    (gramForm_separatingLeft h (primeFormGram_det_ne_zero C)) hspan one_ne_zero hc1
+    (gramForm_separatingLeft h (det_ne_zero_of_gl C)) hspan one_ne_zero hc1
   have hBapply : ∀ v w, (B v w : K) = gramForm h (C : Matrix (Fin n) (Fin n) K) v w :=
     fun v w => by rw [hBdef, conjDescentForm_apply, one_mul]
   by_cases halt : B.IsAlt
@@ -135,7 +136,7 @@ theorem even_unitary_antiunitary_involution_descent
   set B := conjDescentForm (gramForm h (C : Matrix (Fin n) (Fin n) K)) τ 1 hc1 with hBdef
   have hHerm := gramForm_isSymm h (hC.barTranspose h)
   have hBnd : B.Nondegenerate := conjDescentForm_nondegenerate hHerm
-    (gramForm_separatingLeft h (primeFormGram_det_ne_zero C)) hspan one_ne_zero hc1
+    (gramForm_separatingLeft h (det_ne_zero_of_gl C)) hspan one_ne_zero hc1
   have hBapply : ∀ v w, (B v w : K) = gramForm h (C : Matrix (Fin n) (Fin n) K) v w :=
     fun v w => by rw [hBdef, conjDescentForm_apply, one_mul]
   have hBsymm : B.IsSymm := ⟨fun v w => Subtype.ext (by

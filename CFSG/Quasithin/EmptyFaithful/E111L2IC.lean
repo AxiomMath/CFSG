@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E111L2B
 public import CFSG.Quasithin.EmptyFaithful.E111RMemB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,12 +13,6 @@ open CFSG.Open CFSG.Quasithin.Vol2.Ch11.SecB E111R
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem perm3_mem_alternating_iff (σ : Equiv.Perm (Fin 3)) :
-    σ ∈ alternatingGroup (Fin 3) ↔ σ ^ 3 = 1 := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  revert σ
-  decide
 
 theorem perm3_commutator_cycle (τ : Equiv.Perm (Fin 3)) (hτ : τ * τ = 1) (hτ1 : τ ≠ 1) :
     ⁅finRotate 3, τ⁆ ^ 3 = 1 ∧ ⁅finRotate 3, τ⁆ ≠ 1 := by
@@ -140,22 +136,6 @@ include h
 
 theorem isPSL_diag {p : ℕ} (hSp : IsPSL 2 p 1 ↥S) : IsPSL 2 p 1 ↥(diagSub S C h.diagComm) :=
   CFSG.SectionRank.statedClassicalModel_of_mulEquiv h.diagEquiv.symm hSp
-
-theorem inf_diag_eq [Finite G] : T ⊓ diagSub S C h.diagComm =
-    ((T ⊓ S).subgroupOf S).map (diagHom S C h.diagComm) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj := diagHom_injective h.diagComm h.center_trivial
-  have hle : ((T ⊓ S).subgroupOf S).map (diagHom S C h.diagComm) ≤
-      T ⊓ diagSub S C h.diagComm := by
-    rintro _ ⟨x, hx, rfl⟩
-    refine ⟨diagHom_mem_of h.diagComm x fun c hc => ?_, ⟨x, rfl⟩⟩
-    have hxT : (x : G) ∈ T := (Subgroup.mem_subgroupOf.mp hx).1
-    exact T.mul_mem (T.mul_mem (h.AT (h.CA hc)) hxT) (T.inv_mem (h.AT (h.CA hc)))
-  refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  rw [Subgroup.card_map_of_injective hinj, h.isSylowIn_diag.card_eq,
-    ← Nat.card_congr h.diagEquiv.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : T ⊓ S ≤ S)).toEquiv,
-    (isSylowIn_inf h.red h.comp).card_eq]
 
 theorem diagHom_central [Finite G] {z : G} (hzS : z ∈ S) (hzc : ∀ x ∈ T ⊓ S, z * x = x * z) :
     ∀ x ∈ T ⊓ diagSub S C h.diagComm,

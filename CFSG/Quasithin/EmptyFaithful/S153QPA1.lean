@@ -74,7 +74,7 @@ theorem exists_conj_stabilizer_of_isMaxParabolic2 (hn : 1 ≤ n)
     apply hne
     rw [hPP', h, Subgroup.map_top_of_surjective c (MulAut.conj g).surjective]
   obtain ⟨d, hdI⟩ : I.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     apply hP'top
     rw [hI, h, flagStabilizer_empty]
@@ -108,34 +108,9 @@ section Transport
 
 variable {G H : Type} [Group G] [Group H]
 
-theorem isMaxParabolic2_top_of_subgroupOf {L P : Subgroup G} (h : IsMaxParabolic2 L P) :
-    IsMaxParabolic2 (⊤ : Subgroup ↥L) (P.subgroupOf L) := by
-  obtain ⟨hpar, hne, hmax⟩ := h
-  have hPL : P ≤ L := hpar.1
-  refine ⟨?_, ?_, ?_⟩
-  · rw [A312.isParabolic2_top_iff, Subgroup.map_subgroupOf_eq_of_le hPL]
-    exact hpar
-  · intro htop
-    apply hne
-    have := congrArg (Subgroup.map L.subtype) htop
-    rwa [Subgroup.map_subgroupOf_eq_of_le hPL, Subgroup.map_top, Subgroup.range_subtype] at this
-  · intro Q' hQ' hQ'top hPQ'
-    have hQ : IsParabolic2 L (Q'.map L.subtype) := (A312.isParabolic2_top_iff L Q').mp hQ'
-    have hQL : Q'.map L.subtype ≠ L := by
-      intro h
-      apply hQ'top
-      have := congrArg (fun K : Subgroup G => K.subgroupOf L) h
-      simpa [A4.subgroupOf_map_subtype', Subgroup.subgroupOf_self] using this
-    have hPQ : P ≤ Q'.map L.subtype := by
-      have := Subgroup.map_mono (f := L.subtype) hPQ'
-      rwa [Subgroup.map_subgroupOf_eq_of_le hPL] at this
-    have h1 := hmax _ hQ hQL hPQ
-    calc Q' = (Q'.map L.subtype).subgroupOf L := (A4.subgroupOf_map_subtype' L Q').symm
-      _ = P.subgroupOf L := by rw [h1]
-
 theorem isMaxParabolic2_top_of_mulEquiv {L P : Subgroup G} (h : IsMaxParabolic2 L P) (e : ↥L ≃* H) :
     IsMaxParabolic2 (⊤ : Subgroup H) ((P.subgroupOf L).map e.toMonoidHom) := by
-  have h1 := isMaxParabolic2_top_of_subgroupOf h
+  have h1 := H13.L3312.isMaxParabolic2_subgroupOf h
   have h2 := (SBd3T.isMaxParabolic2_map_iff e.toMonoidHom e.injective ⊤ (P.subgroupOf L)).2 h1
   rwa [Subgroup.map_top_of_surjective _ e.surjective] at h2
 

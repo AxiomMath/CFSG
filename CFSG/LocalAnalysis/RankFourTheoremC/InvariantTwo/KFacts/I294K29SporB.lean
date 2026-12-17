@@ -21,7 +21,7 @@ theorem rankThreeWitness_zFive_pow (c : ℕ) : RankThreeWitness 5 (zFive ^ c) :=
   have hR := bFiveRel
   have hP : Nat.card (FiveLocal.P xFive qFive) =
       5 ^ (Nat.card CFSG.Blueprint.NativeSporadic.B).factorization 5 := by
-    rw [hR.card_P, factorization_card_B_five]
+    rw [hR.card_P, RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.BScal.factorization_card_B_five]
   refine RankThreeWitness.pow_of_sylow_le (Sylow.ofCard _ hP) ?_ c
   rw [Sylow.coe_ofCard]
   intro g hg

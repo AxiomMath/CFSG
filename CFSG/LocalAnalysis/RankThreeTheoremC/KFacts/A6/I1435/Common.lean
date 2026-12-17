@@ -204,7 +204,7 @@ theorem exists_conj_eq (hW : ∀ Q : Sylow 3 L, Nonempty (↥(Q : Subgroup L) �
 
 theorem factorization_three {m : ℕ} (hm : ¬ 3 ∣ m) : (81 * m).factorization 3 = 4 := by
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 3)
-  rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hm0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero,
     show (81 : ℕ) = 3 ^ 4 by norm_num, Nat.Prime.factorization_pow Nat.prime_three,
     Finsupp.single_eq_same]

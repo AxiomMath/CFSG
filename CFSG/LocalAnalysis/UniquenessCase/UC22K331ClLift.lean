@@ -2,29 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.Alternating.Multipliers.OddKernel
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3
 
 open Subgroup
-
-theorem k331c_exists_perfect {X Y : Type*} [Group X] [Finite X] [Group Y] (π : X →* Y)
-    (hπ : Function.Surjective π) (hY : commutator Y = ⊤) :
-    ∃ P : Subgroup X, ⁅P, P⁆ = P ∧ P.map π = ⊤ := by
-  obtain ⟨P, hP, hmin⟩ := Set.exists_min_image {P : Subgroup X | P.map π = ⊤}
-    (fun P => Nat.card P) (Set.toFinite _)
-    ⟨⊤, by
-      show Subgroup.map π ⊤ = ⊤
-      rwa [Subgroup.map_top, MonoidHom.range_eq_top]⟩
-  have hP' : P.map π = ⊤ := hP
-  have hc : (⁅P, P⁆ : Subgroup X).map π = ⊤ := by
-    rw [Subgroup.map_commutator, hP']
-    exact hY
-  have hle : ⁅P, P⁆ ≤ P := Subgroup.commutator_le.mpr fun g₁ h₁ g₂ h₂ => by
-    rw [commutatorElement_def]
-    exact P.mul_mem (P.mul_mem (P.mul_mem h₁ h₂) (P.inv_mem h₁)) (P.inv_mem h₂)
-  exact ⟨P, Subgroup.eq_of_le_of_card_ge hle (hmin _ hc), hP'⟩
 
 theorem k331c_isPGroup_ker {Γ K' : Type*} [Group Γ] [Finite Γ] [Group K'] [Finite K']
     [Group.IsPerfect Γ] (α : Γ →* K') (hα : α.ker ≤ center Γ)
@@ -143,7 +127,7 @@ theorem k331c_lift {H L : Type} [Group H] [Finite H] [Group L] [Finite L] (φ : 
   have hA8 : commutator (alternatingGroup (Fin 8)) = ⊤ :=
     commutator_alternatingGroup_eq_top
       (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-  obtain ⟨Γ₀, hΓ₀, hΓ₀m⟩ := k331c_exists_perfect ψ₁ hψ₁ hA8
+  obtain ⟨Γ₀, hΓ₀, hΓ₀m⟩ := exists_perfect_map_eq_top ψ₁ hψ₁ hA8
   have : Group.IsPerfect Γ₀ := Subgroup.isPerfect_iff.mpr hΓ₀
   let α : Γ₀ →* K := φ'.comp Γ₀.subtype
   have hαker : α.ker ≤ center Γ₀ := by

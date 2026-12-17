@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.WeylRoots
 public import Certificates.Certificate113
 public import Certificates.Certificate114
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public noncomputable section
 
@@ -649,3 +650,73 @@ theorem weylAct_labelWeight_inr (w : WeylGroup τ) (α : {v : Fin τ.rank → �
   weylAct_ofLattice w α.1
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem twE6_reflect_self (i : Fin Tag.E6.rank) :
+    reflect Tag.E6 i (Pi.single i 1) = -Pi.single i 1 := by
+  have hcart : ∀ j : Fin Tag.E6.rank, Tag.E6.cartan j j = 2 := by decide
+  rw [reflect_single, hcart i, two_zsmul]
+  abel
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.StandardType.TwE6RootKill
+open CFSG.Blueprint.Chevalley
+
+public theorem symmetrizedCartan_twE6 : TwistTag.E6.tag.symmetrizedCartan = TwistTag.E6.tag.cartan := by
+  rw [Tag.symmetrizedCartan, show TwistTag.E6.tag.symmetrizer = 1 from rfl, Matrix.one_mul]
+
+end CFSG.StandardType.TwE6RootKill
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open RootSpace
+
+public theorem inner_eq_zero_iff_coord_eq_zero
+    {τ : Tag}
+    {y : RootSpace τ} (hy : y ∈ dominantCone τ) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
+    inner ℝ (ofLattice β) y = 0 ↔
+      ∀ i, inner ℝ (ofLattice (Pi.single i 1)) y ≠ 0 → β i = 0 := by
+  rw [inner_ofLattice_eq_sum]
+  constructor
+  · intro hsum i hi
+    rcases hβ.nonneg_or_nonpos with hnn | hnp
+    · have hterm : ∀ j, 0 ≤ (β j : ℝ) * inner ℝ (ofLattice (Pi.single j 1)) y :=
+        fun j => mul_nonneg (by exact_mod_cast hnn j) (hy j)
+      have hzero := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hterm j)).1 hsum i
+        (Finset.mem_univ i)
+      exact_mod_cast (mul_eq_zero.1 hzero).resolve_right hi
+    · have hterm : ∀ j, (β j : ℝ) * inner ℝ (ofLattice (Pi.single j 1)) y ≤ 0 :=
+        fun j => mul_nonpos_of_nonpos_of_nonneg (by exact_mod_cast hnp j) (hy j)
+      have hzero := (Finset.sum_eq_zero_iff_of_nonpos (fun j _ => hterm j)).1 hsum i
+        (Finset.mem_univ i)
+      exact_mod_cast (mul_eq_zero.1 hzero).resolve_right hi
+  · intro hzero
+    exact Finset.sum_eq_zero fun j _ => by
+      by_cases hj : inner ℝ (ofLattice (Pi.single j 1)) y = 0
+      · rw [hj, mul_zero]
+      · simp [hzero j hj]
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.RankThree.PartOne.KE
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open RootSpace
+variable {τ : Tag}
+
+public theorem _root_.CFSG.RankThree.Chevalley.F4Weyl.eq_of_forall_inner_ofLattice {y y' : RootSpace τ}
+    (h : ∀ v : Fin τ.rank → ℤ, inner ℝ (ofLattice v) y = inner ℝ (ofLattice v) y') :
+    y = y' := by
+  refine ext_inner_left ℝ fun x => ?_
+  rw [← sum_smul_ofLattice_single x, sum_inner, sum_inner]
+  exact Finset.sum_congr rfl fun i _ => by rw [inner_smul_left, inner_smul_left, h]
+
+end CFSG.RankThree.PartOne.KE

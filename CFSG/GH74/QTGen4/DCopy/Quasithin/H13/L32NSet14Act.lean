@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NSet14Act
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NSet14
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -215,7 +217,7 @@ theorem Lp3_F4 : (pCoreOf 2 (L₁Of L (fsuV1 T V))).relIndex (L₁Of L (fsuV1 T 
         rw [pow_one, hφ_apply]
         exact S.cube_eq_one_F4 ψ y.2)⟩
     obtain ⟨k, hk⟩ := hp3.exists_card_eq
-    have hdvd : Nat.card φ.range ∣ 6 := card_sl2 ▸ Subgroup.card_subgroup_dvd_card φ.range
+    have hdvd : Nat.card φ.range ∣ 6 := FFC.card_sl2_two ▸ Subgroup.card_subgroup_dvd_card φ.range
     obtain ⟨z, a, b, hz, hz1, ha, haV, hb, hbV⟩ := S.exists_basis_F4
     obtain ⟨x, hxL, -, hxa, -⟩ := S.exists_x_F4 hz hz1 ha haV hb hbV
     have hφx : φ ⟨x, hxL⟩ ≠ 1 := by
@@ -329,7 +331,7 @@ theorem index2_le_F4 : (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)).relIndex T ≤ 2
         show φ t ^ 2 ^ k = 1
         rw [← map_pow, hk, map_one])⟩
     obtain ⟨j, hj⟩ := hp2.exists_card_eq
-    have hdvd : Nat.card φ.range ∣ 6 := card_sl2 ▸ Subgroup.card_subgroup_dvd_card φ.range
+    have hdvd : Nat.card φ.range ∣ 6 := FFC.card_sl2_two ▸ Subgroup.card_subgroup_dvd_card φ.range
     rw [hj] at hdvd ⊢
     have hj2 : j < 2 := by
       by_contra h

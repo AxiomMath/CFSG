@@ -14,8 +14,8 @@ variable {F : Type*} [Field F] {K : Type*} [Group K]
 
 @[expose] noncomputable def rep (σ : K ≃* SL(3, F)) : K →* Module.End F (Fin 3 → F) where
   toFun x := Matrix.toLin' ((σ x : SL(3, F)) : Matrix (Fin 3) (Fin 3) F)
-  map_one' := by rw [map_one, coe_SL_one, Matrix.toLin'_one]; rfl
-  map_mul' x y := by rw [map_mul, coe_SL_mul, Matrix.toLin'_mul]; rfl
+  map_one' := by rw [map_one, coe_SL_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]; rfl
+  map_mul' x y := by rw [map_mul, coe_SL_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]; rfl
 
 theorem rep_apply (σ : K ≃* SL(3, F)) (x : K) :
     rep σ x = Matrix.toLin' ((σ x : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) := rfl
@@ -27,7 +27,7 @@ theorem rep_injective (σ : K ≃* SL(3, F)) : Function.Injective (rep σ) := by
   exact Matrix.toLin'.injective h
 
 theorem det_rep (σ : K ≃* SL(3, F)) (x : K) : LinearMap.det (rep σ x) = 1 := by
-  rw [rep_apply, LinearMap.det_toLin']
+  rw [rep_apply, Matrix.toLin'_apply', Matrix.det_mulVecLin]
   exact (σ x).2
 
 theorem sub_mem_of_pow_two_eq_one [CharP F 2] {V : Type*} [AddCommGroup V] [Module F V]
@@ -35,7 +35,7 @@ theorem sub_mem_of_pow_two_eq_one [CharP F 2] {V : Type*} [AddCommGroup V] [Modu
     {W W' : Submodule F V} (hW : ∀ v ∈ W, T v ∈ W) (hW' : ∀ v ∈ W', T v ∈ W') (hlt : W < W')
     (hrank : finrank F W' = finrank F W + 1) : ∀ v ∈ W', T v - v ∈ W := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨u, huW', huW⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u, huW', huW⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hle : W ⊔ Submodule.span F {u} ≤ W' :=
     sup_le hlt.le (Submodule.span_le.2 (Set.singleton_subset_iff.2 huW'))
   have hlt' : W < W ⊔ Submodule.span F {u} :=

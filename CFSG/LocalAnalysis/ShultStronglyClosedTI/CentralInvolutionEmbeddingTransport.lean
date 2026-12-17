@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralInvolutionHullRecognition
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralInvolutionHullLifting
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

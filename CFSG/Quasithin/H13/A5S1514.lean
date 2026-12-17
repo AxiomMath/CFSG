@@ -216,7 +216,7 @@ theorem isA5ModuleFor : IsA5ModuleFor L (pCoreOf 2 (L ⊔ T)) (conjClosure S.V1 
 theorem elemAbelian_of_le_centralizer {H : Subgroup G}
     (hU : conjClosure S.V3 H ≤ Subgroup.centralizer (V : Set G)) :
     IsElemAbelian 2 (conjClosure S.V3 H) := by
-  refine B2F.isElemAbelian_closure ?_ ?_
+  refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
   · rintro _ ⟨h, hh, x, hx, rfl⟩ _ ⟨k, hk, y, hy, rfl⟩
     have hky : k * y * k⁻¹ ∈ conjClosure S.V3 H := mem_conjClosure hk hy
     have hky' : h⁻¹ * (k * y * k⁻¹) * h ∈ conjClosure S.V3 H := by
@@ -234,7 +234,7 @@ theorem elemAbelian_of_le_centralizer {H : Subgroup G}
 theorem conjClosure_V3_le_T (h1323 : Input1323Two) {H : Subgroup G} (hH : H ∈ S.Hz) :
     conjClosure S.V3 H ≤ T :=
   (S.hypF91 h1323 hH).F92_1.1.trans
-    (pCoreOf_two_le_of_isSylowTwoOf (S.hypF91 h1323 hH).sylow_H)
+    (F53Push.pCoreOf_le_of_sylow (S.hypF91 h1323 hH).sylow_H)
 
 theorem not_le_pCoreOf_of_not_elemAbelian {H : Subgroup G}
     (hna : ¬ IsElemAbelian 2 (conjClosure S.V3 H)) :

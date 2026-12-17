@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.AltHeartFaithful
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.CanonicalHeart
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +25,7 @@ theorem mem_evenWeightOnes_of_forall_eq {x : evenWeight n} {c : ZMod 2}
     (h : ∀ i, (x : Fin n → ZMod 2) i = c) : x ∈ evenWeightOnes n := by
   show (x : Fin n → ZMod 2) ∈ AddSubgroup.zmultiples (allOnes n)
   rw [AddSubgroup.mem_zmultiples_iff]
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · exact ⟨0, funext fun i => by simp [h i]⟩
   · exact ⟨1, funext fun i => by simp [h i, allOnes]⟩
 
@@ -193,12 +194,12 @@ theorem altHeart_endo_eq_zero_or_id (hn : 5 ≤ n) (g : altHeart n →+ altHeart
         pairEW_apply_single]
       by_cases hi0' : i = i0
       · rw [hi0', Pi.single_eq_same, Pi.single_eq_of_ne h01, hy0]
-        rcases zmod_two_cases ((y : Fin n → ZMod 2) i2) with h | h <;> rw [h] <;> rfl
+        rcases zmod2_cases ((y : Fin n → ZMod 2) i2) with h | h <;> rw [h] <;> rfl
       by_cases hi1' : i = i1
       · rw [hi1', Pi.single_eq_of_ne (Ne.symm h01), Pi.single_eq_same, ← hy01, hy0]
-        rcases zmod_two_cases ((y : Fin n → ZMod 2) i2) with h | h <;> rw [h] <;> rfl
+        rcases zmod2_cases ((y : Fin n → ZMod 2) i2) with h | h <;> rw [h] <;> rfl
       rw [Pi.single_eq_of_ne hi0', Pi.single_eq_of_ne hi1', hconst i hi0' hi1']
-      rcases zmod_two_cases ((y : Fin n → ZMod 2) i2) with h | h <;> rw [h] <;> rfl
+      rcases zmod2_cases ((y : Fin n → ZMod 2) i2) with h | h <;> rw [h] <;> rfl
   rcases hgp with h0 | h1
   · left
     have hU := key g.ker (fun σ hσ v hv => by
@@ -223,3 +224,28 @@ theorem altHeart_endo_eq_zero_or_id (hn : 5 ≤ n) (g : altHeart n →+ altHeart
     exact (show v ∈ U from hU ▸ AddSubgroup.mem_top v)
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator
+
+end
+
+namespace CFSG.CGT.Stroth77
+open CFSG.RankThree.PartTwo
+open CFSG.QuasithinUnique
+open CFSG.HardMathSupport.Cooperstein.Coordinator
+
+public theorem card_evenWeightOnes_six : Nat.card (evenWeightOnes 6) = 2 := by
+  have hmem : allOnes 6 ∈ evenWeight 6 := by
+    show ∑ _i : Fin 6, (1 : ZMod 2) = 0
+    decide
+  have hone : (⟨allOnes 6, hmem⟩ : evenWeight 6) ∈ evenWeightOnes 6 :=
+    mem_evenWeightOnes_of_forall_eq (c := 1) fun _ => rfl
+  rw [Nat.card_eq_two_iff' (0 : evenWeightOnes 6)]
+  refine ⟨⟨⟨allOnes 6, hmem⟩, hone⟩, fun h => ?_, ?_⟩
+  · have := congrArg (fun x : evenWeightOnes 6 => ((x : evenWeight 6) : Fin 6 → ZMod 2) 0) h
+    simp [allOnes] at this
+  · rintro ⟨⟨y, hy⟩, hy'⟩ hne
+    obtain ⟨c, hc⟩ := exists_forall_eq_of_mem_evenWeightOnes hy'
+    rcases zmod2_cases c with rfl | rfl
+    · exact absurd (Subtype.ext (Subtype.ext (funext hc))) hne
+    · exact Subtype.ext (Subtype.ext (funext hc))
+
+end CFSG.CGT.Stroth77

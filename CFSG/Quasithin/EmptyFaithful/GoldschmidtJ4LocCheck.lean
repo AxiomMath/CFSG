@@ -63,19 +63,6 @@ theorem mem_subs {B : List Nat} (hB : B ∈ subs) : ∃ b, B = spanS b := by
   obtain ⟨b, -, hb⟩ := hB
   exact ⟨b, hb.symm⟩
 
-theorem subs_prop {B : List Nat} (hB : B ∈ subs) :
-    (∀ c ∈ B, c < 2048) ∧ B.Pairwise (· < ·) ∧ 0 ∈ B ∧ (∀ x ∈ B, ∀ y ∈ B, x ^^^ y ∈ B) ∧
-    (∀ i < 4, ∀ c ∈ B, actT (kTab i) c ∈ B ∧ actT (kInvTab i) c ∈ B) :=
-  Certificates.certificate4174.1 B hB
-
-theorem subs_zero_mem : [0] ∈ subs :=
-  Certificates.certificate4174.2.1
-
-theorem subs_chain {B : List Nat} (hB : B ∈ subs) {v : Nat}
-    (hv : v < 2048) (hvB : v ∉ B) (hfix : ∀ i < 4, (actT (kTab i) v ^^^ v) ∈ B) :
-    ∃ B' ∈ subs, (∀ x ∈ B, x ∈ B') ∧ v ∈ B' ∧ ∀ y ∈ B', y ∈ B ∨ ∃ x ∈ B, y = x ^^^ v :=
-  Certificates.certificate4174.2.2.1 B hB v hv hvB hfix
-
 theorem atLeastF_sound (f : Nat → Nat) (n : Nat) : ∀ (fuel c : Nat) (acc : List Nat), acc.Nodup →
     (∀ y ∈ acc, ∃ c' < c, f c' = y) → atLeastF f n fuel c acc = true →
     n ≤ ((Finset.range (c + fuel)).image f).card := by
@@ -118,9 +105,5 @@ theorem atLeastF_sound (f : Nat → Nat) (n : Nat) : ∀ (fuel c : Nat) (acc : L
           · obtain ⟨c', hc', rfl⟩ := hacc y hy
             exact ⟨c', by omega, rfl⟩) h
         rwa [show c + 1 + fuel = c + (fuel + 1) by omega] at this
-
-theorem rank_ge {t : List Nat} (ht : t ∈ tabL) (hne : t ≠ idT) :
-    16 ≤ ((Finset.range 2048).image (fun c => actT t c ^^^ c)).card :=
-  Certificates.certificate4174.2.2.2.1 t ht hne
 
 end CFSG.Quasithin.J4Loc

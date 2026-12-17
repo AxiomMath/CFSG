@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree24PrimeSupportIncidence
 public import CFSG.Permutation.FiveTransitive.Degree19DoubleFiveCentralizer
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -20,8 +21,8 @@ private theorem support_card_eq_of_nonidentity_mem_sylow_card_prime
     (S T : Sylow p G)
     (u : S) (huNe : u ≠ 1)
     (v : T) (hvNe : v ≠ 1) :
-    (ρ (u : G)).support.card =
-      (ρ (v : G)).support.card := by
+    (ρ (u : G)).supportFinset.card =
+      (ρ (v : G)).supportFinset.card := by
   classical
   have hScard : Nat.card S = p :=
     Degree15.sylow_card_eq_of_card_eq
@@ -45,8 +46,8 @@ private theorem support_card_eq_of_nonidentity_mem_sylow_card_prime
     have := congrArg (fun z : G => q⁻¹ * z * q) huqOneG
     simpa [mul_assoc] using this
   have hsupportWithin :
-      (ρ (uq : G)).support =
-        (ρ (v : G)).support := by
+      (ρ (uq : G)).supportFinset =
+        (ρ (v : G)).supportFinset := by
     apply le_antisymm
     · have huqGen :
           uq ∈ Subgroup.zpowers v :=
@@ -62,7 +63,7 @@ private theorem support_card_eq_of_nonidentity_mem_sylow_card_prime
           (fun w : T => ρ (w : G))
           hz.symm
       rw [hzρ]
-      exact Equiv.Perm.support_zpow_le _ _
+      exact Equiv.Perm.supportFinset_zpow_subset _ _
     · have hvGen :
           v ∈ Subgroup.zpowers uq :=
         mem_zpowers_of_prime_card
@@ -77,16 +78,16 @@ private theorem support_card_eq_of_nonidentity_mem_sylow_card_prime
           (fun w : T => ρ (w : G))
           hz.symm
       rw [hzρ]
-      exact Equiv.Perm.support_zpow_le _ _
+      exact Equiv.Perm.supportFinset_zpow_subset _ _
   calc
-    (ρ (u : G)).support.card =
-        (ρ uqG).support.card := by
+    (ρ (u : G)).supportFinset.card =
+        (ρ uqG).supportFinset.card := by
       change
-        (ρ (u : G)).support.card =
-          (ρ (q * (u : G) * q⁻¹)).support.card
+        (ρ (u : G)).supportFinset.card =
+          (ρ (q * (u : G) * q⁻¹)).supportFinset.card
       rw [map_mul, map_mul, map_inv,
-        Equiv.Perm.card_support_conj]
-    _ = (ρ (v : G)).support.card := by
+        Equiv.Perm.card_supportFinset_conj]
+    _ = (ρ (v : G)).supportFinset.card := by
       rw [hsupportWithin]
 
 private theorem support_card_eq_of_order_prime_of_sylow_card_prime
@@ -97,7 +98,7 @@ private theorem support_card_eq_of_order_prime_of_sylow_card_prime
     (S₀ : Sylow p G) (hS₀card : Nat.card S₀ = p)
     (u v : G) (huorder : orderOf u = p)
     (hvorder : orderOf v = p) :
-    (ρ u).support.card = (ρ v).support.card := by
+    (ρ u).supportFinset.card = (ρ v).supportFinset.card := by
   classical
   have huNe : u ≠ 1 := by
     intro huOne
@@ -151,10 +152,10 @@ private theorem order_three_mem_five_stabilizer_support_cases
     (u : fixingSubgroup P s)
     (huorder : orderOf u = 3) :
     let g : Equiv.Perm X := (u : P)
-    g.support.card = 9 ∨
-      g.support.card = 12 ∨
-      g.support.card = 15 ∨
-      g.support.card = 18 := by
+    g.supportFinset.card = 9 ∨
+      g.supportFinset.card = 12 ∨
+      g.supportFinset.card = 15 ∨
+      g.supportFinset.card = 18 := by
   classical
   dsimp
   let g : Equiv.Perm X := (u : P)
@@ -188,10 +189,10 @@ private theorem order_three_mem_five_stabilizer_support_cases
           (MulAction.fixedBy X (u : P)) := by
         rw [← Nat.card_coe_set_eq,
           Nat.card_eq_fintype_card]
-  have hsupportLe : g.support.card ≤ 19 := by
+  have hsupportLe : g.supportFinset.card ≤ 19 := by
     rw [Degree15.card_fixedBy_subgroup_perm,
       hcard] at hfixedAtLeast
-    change 5 ≤ 24 - g.support.card at hfixedAtLeast
+    change 5 ≤ 24 - g.supportFinset.card at hfixedAtLeast
     omega
   have hkLe : k + 1 ≤ 6 := by
     nlinarith
@@ -202,7 +203,7 @@ private theorem order_three_mem_five_stabilizer_support_cases
     omega
   rcases hkCases with hkOne | hkTwo | hkThree |
       hkFour | hkFive | hkSix
-  · have hsmall : g.support.card ≤ 7 := by
+  · have hsmall : g.supportFinset.card ≤ 7 := by
       omega
     exact False.elim
       (hnotAlt
@@ -215,7 +216,7 @@ private theorem order_three_mem_five_stabilizer_support_cases
             rw [hgOne', orderOf_one] at hgorder
             norm_num at hgorder)
           hsmall))
-  · have hsmall : g.support.card ≤ 7 := by
+  · have hsmall : g.supportFinset.card ≤ 7 := by
       omega
     exact False.elim
       (hnotAlt
@@ -251,7 +252,7 @@ theorem degree24_order_three_support_incidence
     (hSupport :
       ∀ u : fixingSubgroup P s, orderOf u = 3 →
         ((((u : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card = d)) :
+          Equiv.Perm X).supportFinset.card = d)) :
     5100480 *
         Nat.card
           {u : fixingSubgroup P s // orderOf u = 3} =
@@ -354,7 +355,7 @@ theorem order_three_mem_five_stabilizer_support_eq_eighteen_of_card_eq_ninety_si
     (v : fixingSubgroup P s)
     (hvorder : orderOf v = 3) :
     ((((v : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = 18) := by
+        Equiv.Perm X).supportFinset.card = 18) := by
   classical
   let : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   let H : Subgroup P := fixingSubgroup P s
@@ -426,10 +427,10 @@ theorem order_three_mem_five_stabilizer_support_eq_eighteen_of_card_eq_ninety_si
   let ρ : H →* Equiv.Perm X :=
     P.subtype.comp H.subtype
   let d : ℕ :=
-    (ρ (u : H)).support.card
+    (ρ (u : H)).supportFinset.card
   have hSupport
       (w : H) (hworder : orderOf w = 3) :
-      (ρ w).support.card = d := by
+      (ρ w).supportFinset.card = d := by
     have heq :=
       support_card_eq_of_order_prime_of_sylow_card_prime
         H X ρ S hScard (u : H) w huorderH hworder
@@ -441,29 +442,29 @@ theorem order_three_mem_five_stabilizer_support_eq_eighteen_of_card_eq_ninety_si
         X P hcard h5 hnotAlt s hs (u : H) huorderH
     change
       ((((u : S) : H) : P) :
-          Equiv.Perm X).support.card = 9 ∨
+          Equiv.Perm X).supportFinset.card = 9 ∨
         ((((u : S) : H) : P) :
-          Equiv.Perm X).support.card = 12 ∨
+          Equiv.Perm X).supportFinset.card = 12 ∨
         ((((u : S) : H) : P) :
-          Equiv.Perm X).support.card = 15 ∨
+          Equiv.Perm X).supportFinset.card = 15 ∨
         ((((u : S) : H) : P) :
-          Equiv.Perm X).support.card = 18 at hcases
+          Equiv.Perm X).supportFinset.card = 18 at hcases
     change
       ((((u : S) : H) : P) :
-          Equiv.Perm X).support.card = 9 ∨
+          Equiv.Perm X).supportFinset.card = 9 ∨
         ((((u : S) : H) : P) :
-          Equiv.Perm X).support.card = 12 ∨
+          Equiv.Perm X).supportFinset.card = 12 ∨
         ((((u : S) : H) : P) :
-          Equiv.Perm X).support.card = 15 ∨
+          Equiv.Perm X).supportFinset.card = 15 ∨
         ((((u : S) : H) : P) :
-          Equiv.Perm X).support.card = 18
+          Equiv.Perm X).supportFinset.card = 18
     exact hcases
   have hSupportFixing
       (w : fixingSubgroup P s)
       (hworder : orderOf w = 3) :
       ((((w : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = d) := by
-    change (ρ (w : H)).support.card = d
+        Equiv.Perm X).supportFinset.card = d) := by
+    change (ρ (w : H)).supportFinset.card = d
     exact hSupport (w : H) hworder
   have hdEighteen : d = 18 := by
     rcases huCases with hdNine | hdTwelve |
@@ -520,9 +521,9 @@ theorem order_three_mem_five_stabilizer_support_eq_eighteen_of_card_eq_ninety_si
         norm_num [Nat.descFactorial] at hcount
         omega
     · exact hdEighteen
-  have hvSupport : (ρ v).support.card = d :=
+  have hvSupport : (ρ v).supportFinset.card = d :=
     hSupport v hvorder
-  change (ρ (v : H)).support.card = 18
+  change (ρ (v : H)).supportFinset.card = 18
   rw [← hdEighteen]
   exact hvSupport
 
@@ -531,12 +532,12 @@ private theorem orderThreeSupportEighteen_support_centralizer_card
     (P : Subgroup (Equiv.Perm X))
     (u : OrderPrimeSupportElements X P 3 18) :
     let g : Equiv.Perm X := u.1
-    let gSupport : Equiv.Perm g.support :=
-      g.subtypePerm (fun _ => g.apply_mem_support)
+    let gSupport : Equiv.Perm g.supportFinset :=
+      g.subtypePerm (fun _ => g.apply_mem_supportFinset)
     Nat.card
         (Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support))) =
+            Set (Equiv.Perm g.supportFinset))) =
       524880 := by
   classical
   dsimp
@@ -559,19 +560,19 @@ private theorem orderThreeSupportEighteen_support_centralizer_card
       g.cycleType = {3, 3, 3, 3, 3, 3} := by
     rw [hk, hgorder, hkSix]
     norm_num
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hgSupportExtend :
       Equiv.Perm.ofSubtype gSupport = g := by
     exact Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hgSupportCycleType :
       gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
       hgSupportExtend]
   have hsupportTypeCard :
-      Fintype.card g.support = 18 := by
+      Fintype.card g.supportFinset = 18 := by
     rw [Fintype.card_coe, u.2.2]
   rw [Equiv.Perm.nat_card_centralizer,
     hgSupportCycleType, hcycleType,
@@ -588,14 +589,14 @@ private theorem orderThreeSupportEighteen_stabilizer_card_dvd_support_centralize
     (hnotAlt : ¬alternatingGroup X ≤ P)
     (u : OrderPrimeSupportElements X P 3 18) :
     let g : Equiv.Perm X := u.1
-    let gSupport : Equiv.Perm g.support :=
-      g.subtypePerm (fun _ => g.apply_mem_support)
+    let gSupport : Equiv.Perm g.supportFinset :=
+      g.subtypePerm (fun _ => g.apply_mem_supportFinset)
     Nat.card
         (MulAction.stabilizer (ConjAct P) u) ∣
       Nat.card
         (Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support))) := by
+            Set (Equiv.Perm g.supportFinset))) := by
   classical
   dsimp
   let g : Equiv.Perm X := u.1
@@ -607,15 +608,15 @@ private theorem orderThreeSupportEighteen_stabilizer_card_dvd_support_centralize
           ({g} : Set (Equiv.Perm X)) :=
     orderPrimeSupportStabilizerToCentralizer
       X P 3 18 u
-  let supportMap : K →* Equiv.Perm g.support :=
+  let supportMap : K →* Equiv.Perm g.supportFinset :=
     (Degree19.centralizerToSupport g).comp centMap
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hsupportMapMem :
       ∀ q : K, supportMap q ∈
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) := by
+            Set (Equiv.Perm g.supportFinset)) := by
     intro q
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Equiv.ext
@@ -635,11 +636,11 @@ private theorem orderThreeSupportEighteen_stabilizer_card_dvd_support_centralize
       K →*
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) :=
+            Set (Equiv.Perm g.supportFinset)) :=
     supportMap.codRestrict
       (Subgroup.centralizer
         ({gSupport} :
-          Set (Equiv.Perm g.support)))
+          Set (Equiv.Perm g.supportFinset)))
       hsupportMapMem
   have hsupportCentMapInjective :
       Function.Injective supportCentMap := by
@@ -660,25 +661,25 @@ private theorem orderThreeSupportEighteen_stabilizer_card_dvd_support_centralize
     let wP : P := ConjAct.ofConjAct w.1
     let wPerm : Equiv.Perm X := wP
     have hwFixSupport :
-        ∀ x ∈ g.support, wPerm x = x := by
+        ∀ x ∈ g.supportFinset, wPerm x = x := by
       intro x hx
       have happly :=
         congrFun
           (congrArg DFunLike.coe hwSupportOne)
-          (⟨x, hx⟩ : g.support)
+          (⟨x, hx⟩ : g.supportFinset)
       exact congrArg Subtype.val happly
     have hwSupportSubset :
-        wPerm.support ⊆ g.supportᶜ := by
+        wPerm.supportFinset ⊆ g.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_compl]
       intro hxg
       exact
-        Equiv.Perm.mem_support.mp hx
+        Equiv.Perm.mem_supportFinset_iff.mp hx
           (hwFixSupport x hxg)
     have hwSupportCard :
-        wPerm.support.card ≤ 6 := by
+        wPerm.supportFinset.card ≤ 6 := by
       calc
-        wPerm.support.card ≤ g.supportᶜ.card :=
+        wPerm.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hwSupportSubset
         _ = 6 := by
           rw [Finset.card_compl, hcard, u.2.2]
@@ -692,7 +693,7 @@ private theorem orderThreeSupportEighteen_stabilizer_card_dvd_support_centralize
     exact hnotAlt
       (alternatingGroup_le_of_nontrivial_support_le_seven
         X P hcard h5 wP.prop hwPermNe (by
-          change wPerm.support.card ≤ 7
+          change wPerm.supportFinset.card ≤ 7
           omega))
   exact
     Subgroup.card_dvd_of_injective

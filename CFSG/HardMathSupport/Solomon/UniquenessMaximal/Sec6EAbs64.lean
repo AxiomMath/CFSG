@@ -3,43 +3,13 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6EModel
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 set_option linter.unusedSectionVars false
 
 namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6E
-
-theorem exists_sylow_normalized_of_not_dvd' {G : Type*} [Group G] [Finite G] {p q : ℕ}
-    [Fact p.Prime] [Fact q.Prime]
-    (L B : Subgroup G) (hBp : IsPGroup p B) (hBL : B ≤ Subgroup.normalizer (L : Set G))
-    (hcop : ¬ p ∣ Nat.card L) :
-    ∃ Q : Subgroup G, Q ≤ L ∧ IsPGroup q Q ∧
-      (∀ n : ℕ, q ^ n ∣ Nat.card L → q ^ n ∣ Nat.card Q) ∧
-        B ≤ Subgroup.normalizer (Q : Set G) := by
-  classical
-  let φ : B →* MulAut L := L.normalizerMonoidHom.comp (Subgroup.inclusion hBL)
-  let _ : MulDistribMulAction B L := MulDistribMulAction.compHom L φ
-  let _ : MulAction B (Sylow q L) := Sylow.pointwiseMulAction
-  have hcard : ¬ p ∣ Nat.card (Sylow q L) := by
-    intro h
-    obtain ⟨Q₁⟩ : Nonempty (Sylow q L) := inferInstance
-    exact hcop (h.trans (Q₁.card_dvd_index.trans (Q₁ : Subgroup L).index_dvd_card))
-  obtain ⟨Q₀, hQ₀⟩ := hBp.nonempty_fixed_point_of_prime_not_dvd_card (Sylow q L) hcard
-  refine ⟨(Q₀ : Subgroup L).map L.subtype, Subgroup.map_subtype_le _, Q₀.isPGroup.map _,
-    fun n hn => ?_, ?_⟩
-  · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective L)]
-    exact Q₀.pow_dvd_card_of_pow_dvd_card hn
-  · rw [Subgroup.le_normalizer_iff]
-    rintro b hb _ ⟨y, hy, rfl⟩
-    have hfix : (⟨b, hb⟩ : B) • Q₀ = Q₀ := (MulAction.mem_fixedPoints.mp hQ₀) ⟨b, hb⟩
-    have hmem : (⟨b, hb⟩ : B) • y ∈ (Q₀ : Subgroup L) := by
-      have h := Subgroup.smul_mem_pointwise_smul y (⟨b, hb⟩ : B) (Q₀ : Subgroup L) hy
-      rwa [← Sylow.pointwise_smul_def, hfix] at h
-    refine ⟨_, hmem, ?_⟩
-    change (((L.normalizerMonoidHom) (Subgroup.inclusion hBL ⟨b, hb⟩)) y : G) = _
-    rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-    rfl
 
 namespace Datum
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V] (D : Datum V)
@@ -431,7 +401,7 @@ theorem lemma64_pairwise (hK : D.HasKa) {X : Subgroup (V ≃ₗ[ZMod 3] V)} (hXW
     by_cases hr : r.Prime
     · have := Fact.mk hr
       obtain ⟨R, hR1, hR2, hR3, hR4⟩ :=
-        exists_sylow_normalized_of_not_dvd' (p := 2) (q := r) X D.Q hQ2 hQN hcop
+        exists_sylow_normalized_of_not_dvd (p := 2) (q := r) X D.Q hQ2 hQN hcop
       exact ⟨R, fun _ => ⟨hR1, hR2, hR3, hR4⟩⟩
     · exact ⟨⊥, fun h => absurd h hr⟩
   choose R hR using hsyl

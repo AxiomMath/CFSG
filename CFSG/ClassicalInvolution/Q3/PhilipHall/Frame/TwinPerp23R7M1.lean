@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Prod
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7TwoWTr
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8Phi
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -220,7 +223,7 @@ theorem prod_coreA [Finite Q] {A B : Subgroup Q} {z : Q} (hz : ∀ q : Q, q * z 
     intro γ δ
     have h := comm_conj_of_orbit hz hsA hsB h8A h8B hnabA hnabB hcomm hinf hperm ha hb ha1 haz
       hb1 hbz hsAB hsBA hsp horb (γ⁻¹ * δ)
-    have h' := (conj_comm_iff γ ((γ⁻¹ * δ) * (a * b) * (γ⁻¹ * δ)⁻¹) (a * b)).mpr h
+    have h' := (comm_conj_iff γ ((γ⁻¹ * δ) * (a * b) * (γ⁻¹ * δ)⁻¹) (a * b)).mpr h
     have e : γ * ((γ⁻¹ * δ) * (a * b) * (γ⁻¹ * δ)⁻¹) * γ⁻¹ = δ * (a * b) * δ⁻¹ := by group
     rw [e] at h'
     exact h'.symm
@@ -272,7 +275,7 @@ theorem prod_coreA [Finite Q] {A B : Subgroup Q} {z : Q} (hz : ∀ q : Q, q * z 
   have hfc : ∀ c : Q, c * (eb * (q₁ * eb * q₁⁻¹) * (q₂ * eb * q₂⁻¹)) =
       (eb * (q₁ * eb * q₁⁻¹) * (q₂ * eb * q₂⁻¹)) * c := by
     intro c
-    refine (comm_of_conj_eq' ?_).symm
+    refine (Sec13.L94.comm_of_conj_eq ?_).symm
     have e : c * (eb * (q₁ * eb * q₁⁻¹) * (q₂ * eb * q₂⁻¹)) * c⁻¹ =
         (c * eb * c⁻¹) * ((c * q₁) * eb * (c * q₁)⁻¹) * ((c * q₂) * eb * (c * q₂)⁻¹) := by group
     rw [e]
@@ -338,8 +341,8 @@ theorem prod_coreA [Finite Q] {A B : Subgroup Q} {z : Q} (hz : ∀ q : Q, q * z 
     have hcA := cent_of_odd_q8 hz hsA h8A hnabA hxm hm (hmem x A A hxA) ha ha1 haz hma
     have hcB := cent_of_odd_q8 hz hsB h8B hnabB hxm hm (hmem x B B hxB) hb hb1 hbz hmb
     have hxe : x * eb * x⁻¹ = eb := by
-      have h := hMB x (fun w hw => (comm_of_conj_eq' (hcA w hw)).symm)
-        (fun w hw => (comm_of_conj_eq' (hcB w hw)).symm)
+      have h := hMB x (fun w hw => (Sec13.L94.comm_of_conj_eq (hcA w hw)).symm)
+        (fun w hw => (Sec13.L94.comm_of_conj_eq (hcB w hw)).symm)
       rw [h, mul_inv_cancel_right]
     have hebc : ∀ d : Q, d * eb * d⁻¹ = eb :=
       block3A hcov h01 h02 h12 (· = ·) Eq.symm Eq.trans (fun c {_ _} h => by rw [h]) hWe hxW hxe
@@ -554,12 +557,12 @@ theorem index_dvd_nine {A B : Subgroup Q} {z : Q} (hz : ∀ q : Q, q * z = z * q
       simp only [ρ, MonoidHom.prod_apply, MonoidHom.comp_apply, Prod.fst_one,
         Subgroup.normalizerMonoidHom_apply_apply_coe, Subgroup.coe_inclusion,
         MulAut.one_apply] at h1
-      exact (comm_of_conj_eq' h1).symm
+      exact (Sec13.L94.comm_of_conj_eq h1).symm
     · have h1 := congrArg (fun φ : MulAut ↥B => ((φ ⟨x, hx⟩ : ↥B) : Q)) hnB
       simp only [ρ, MonoidHom.prod_apply, MonoidHom.comp_apply, Prod.snd_one,
         Subgroup.normalizerMonoidHom_apply_apply_coe, Subgroup.coe_inclusion,
         MulAut.one_apply] at h1
-      exact (comm_of_conj_eq' h1).symm
+      exact (Sec13.L94.comm_of_conj_eq h1).symm
   obtain ⟨kA, hkA⟩ := card_aut_dvd hz hsA h8A
   obtain ⟨kB, hkB⟩ := card_aut_dvd hz hsB h8B
   have hrel : (H.subgroupOf N₀).index ∣ 2 ^ kA * 24 * (2 ^ kB * 24) := by
@@ -624,21 +627,12 @@ variable {Q : Type} [Group Q]
       rw [e1, hca _ (Subgroup.inv_mem _ ha3)]
       exact Subgroup.inv_mem _ ha3
 
-theorem zpow_cases {z : Q} (hz2 : z * z = 1) (k : ℤ) : z ^ k = 1 ∨ z ^ k = z := by
-  have hk : z ^ k = z ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul]
-    rw [zpow_two, hz2, one_zpow, mul_one]
-  rw [hk]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h]
-  · left; exact zpow_zero _
-  · right; rw [zpow_one]
-
 theorem modZ_of_mem_stabMod {e z x q : Q} (hz2 : z * z = 1) (hq : q ∈ stabMod e z x) :
     q * e * q⁻¹ = e ∧ ModZ z (q * x * q⁻¹) x := by
   obtain ⟨h1, -, h3⟩ := hq
   refine ⟨h1, ?_⟩
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h3
-  rcases zpow_cases hz2 k with h | h <;> rw [h] at hk
+  rcases zpow_eq_one_or_eq hz2 k with h | h <;> rw [h] at hk
   · left
     calc q * x * q⁻¹ = x * (x⁻¹ * (q * x * q⁻¹)) := by group
       _ = x := by rw [← hk, mul_one]
@@ -652,12 +646,6 @@ theorem mem_stabMod_of_modZ {e z x q : Q} (hz : q * z = z * q) (h1 : q * e * q�
   rcases h2 with h | h
   · rw [h, inv_mul_cancel]; exact Subgroup.one_mem _
   · rw [h, ← mul_assoc, inv_mul_cancel, one_mul]; exact Subgroup.mem_zpowers _
-
-theorem conjSub_eq_of_mem_normalizer' {K : Subgroup Q} {q : Q}
-    (hq : q ∈ Subgroup.normalizer (K : Set Q)) : conjSub q K = K := by
-  ext x
-  rw [mem_conjSub_iff, Subgroup.mem_normalizer_iff.mp hq (q⁻¹ * x * q)]
-  simp only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one]
 
 theorem cover_of_index_le_three [Finite Q] {H : Subgroup Q} (hle : H.index ≤ 3) :
     ∃ r₁ r₂ : Q, ∀ q : Q, ∃ d : Q, (d = 1 ∨ d = r₁ ∨ d = r₂) ∧
@@ -865,7 +853,7 @@ theorem p23E7E8_of_nc (hOdd : P23E7Odd n) (hN9 : P23E7Not9 n) (hNC : P23E7NC n)
       Subgroup (↥C ⧸ classicalInvolutionOddCore ↥C)) : Set (↥C ⧸ classicalInvolutionOddCore ↥C)) ≤
       H := by
     intro q hq
-    have hq' := F7K.conjSub_eq_of_mem_normalizer' hq
+    have hq' := RouteD.conjSub_eq_of_mem_normalizer hq
     have h1 := hmode q 1 (by rw [conjSub_one]; exact hq')
     have h2 := hmodu q 1 (by rw [conjSub_one]; exact hq')
     rw [hone] at h1 h2
@@ -1040,7 +1028,7 @@ theorem p23_exists_sylow_normW {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} 
     Subgroup.mem_centralizer_singleton_iff.mpr (hWab w hw t hd.hzW)
   obtain ⟨S₂, hS₂, hWS₂⟩ := IsSylow2In.exists_ge hW2 hWt
   obtain ⟨S₁, hSS₁⟩ := hS₂.2.1.exists_le_sylow
-  obtain ⟨a, ha⟩ := exists_conjSub_eq_of_sylow S₀ S₁
+  obtain ⟨a, ha⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S₁
   have e2 : conjSub a⁻¹ W = W := hwc a⁻¹ (by
     rw [conjSub_le_iff, inv_inv, ha]
     exact hWS₂.trans hSS₁)

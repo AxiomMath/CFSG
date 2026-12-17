@@ -81,7 +81,7 @@ theorem card_supported_eq_of_ggResSideDatum
     hM, hC, hMJ, hsub, hlin', hrefl', hpair', ⟨fX, hfX⟩, hclos', ⟨fJ, hfJ⟩,
     hclosJ, hconj⟩ := hSide
   have hrankΛ : Fintype.card Λ = r := by
-    have h := ggWeylTypeData_rank_eq_of_mulEquiv hM (ggHLT_weyl_A hr) (fX.trans eX.symm)
+    have h := ggWeylTypeData_rank_eq_of_mulEquiv hM (ggResII_isWeyl_A hr) (fX.trans eX.symm)
     simpa using h
   have hcardΛ : Fintype.card {j : Λ // j ≠ b} = Fintype.card Λ - 1 := by
     rw [Fintype.card_subtype_compl (fun i : Λ => i = b), Fintype.card_subtype_eq]
@@ -90,7 +90,7 @@ theorem card_supported_eq_of_ggResSideDatum
     Equiv.permCongrHom (finCongr (show S.card = S.card - 1 + 1 by omega))
   let eJgroup : MJ.Group ≃* (CoxeterMatrix.A (S.card - 1)).Group :=
     (fJ.trans eJperm).trans (eFin.trans e0J.symm)
-  have hrankJ := ggWeylTypeData_rank_eq_of_mulEquiv hMJ (ggHLT_weyl_A (by omega)) eJgroup
+  have hrankJ := ggWeylTypeData_rank_eq_of_mulEquiv hMJ (ggResII_isWeyl_A (by omega)) eJgroup
   have hcardJ : Fintype.card {j : Λ // j ≠ b} = S.card - 1 := by
     simpa using hrankJ
   omega

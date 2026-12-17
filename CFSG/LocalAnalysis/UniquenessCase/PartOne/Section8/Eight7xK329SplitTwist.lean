@@ -44,15 +44,6 @@ theorem k329_S5_of_no_order_three {H : Type} [Group H] (Z : Subgroup H) [Z.Norma
   subst hy
   rw [hxg, hω1, mul_one]
 
-theorem k329_scalar_injective {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {K : Type}
-    [Field K] :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar ι : Kˣ →* GL ι K) := by
-  intro a b h
-  obtain ⟨i⟩ := ‹Nonempty ι›
-  have h' := congrArg (fun A : GL ι K => (A : Matrix ι ι K) i i) h
-  simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq,
-    Units.ext_iff] using h'
-
 theorem k329_unit_eq_one_of_sq_cube {K : Type} [Field K] (c : Kˣ) (h2 : c ^ 2 = 1)
     (h3 : c ^ 3 = 1) : c = 1 := by
   calc c = c ^ 3 * (c ^ 2)⁻¹ := by group

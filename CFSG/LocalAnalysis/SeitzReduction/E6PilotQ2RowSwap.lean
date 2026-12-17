@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2RowPair
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverDiag
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapMain
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2RowSetting
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,14 +86,14 @@ variable (K : Type) [Field K]
 variable {K}
 
 theorem overlapSpan_le_levi (N N' : E6Neighbour) : overlapSpan K N N' ≤ N.levi K :=
-  Subgroup.subgroupOf_mono _ (rootSpan_mono_E6 Set.inter_subset_left)
+  Subgroup.subgroupOf_mono _ (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twLine_rootSpan_mono Set.inter_subset_left)
 
 theorem levi_singleton_le_overlapSpan {N N' : E6Neighbour} {j : Fin (Tag.rank .E6)}
     (h : Pi.single j 1 ∈ overlapRoots N N') :
     CFSG.LieType.CurtisTits.levi (adjDatumE6 K).rootGroup {j} ≤ overlapSpan K N N' := by
   rw [levi_adjDatumE6_eq]
   exact Subgroup.subgroupOf_mono _
-    (rootSpan_mono_E6 (amalgamRoots_singleton_subset_overlapRoots h))
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twLine_rootSpan_mono (amalgamRoots_singleton_subset_overlapRoots h))
 
 theorem overlapSpan_sup_eq_top :
     overlapSpan K .high .six ⊔ overlapSpan K .high .three ⊔ overlapSpan K .six .three = ⊤ := by
@@ -122,7 +124,7 @@ theorem rootPairSL2_le_levi_E6 {N N' : E6Neighbour} (h : N ≠ N') :
   · exact le_iSup₂ (f := fun α (_ : α ∈ orthRoots N.root) => rootSubgroup .E6 K α) N'.root
       ⟨N'.isRoot_root, iform_root_root_eq_zero h⟩
   · exact le_iSup₂ (f := fun α (_ : α ∈ orthRoots N.root) => rootSubgroup .E6 K α) (-N'.root)
-      ⟨IsRoot.neg N'.isRoot_root, by rw [iform_neg_right_E6, iform_root_root_eq_zero h, neg_zero]⟩
+      ⟨IsRoot.neg N'.isRoot_root, by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6, iform_root_root_eq_zero h, neg_zero]⟩
 
 theorem map_conj_rep_le_levi_E6 {A : Subgroup (adjointGroup .E6 K)} (hAJ : A ≤ posJ K)
     {N N' : E6Neighbour} (h : N ≠ N') :
@@ -166,8 +168,8 @@ theorem exists_swapFactors_E6_two (hO : E6TwoOverlapInput K) {t : G} (hw : F4Wor
           normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) →
         g ∈ normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have : Finite (adjointGroup .E6 K) := by
     have : Finite (ModGL Tag.E6 K) := finite_modGL
     infer_instance
@@ -222,7 +224,7 @@ theorem exists_swapFactors_E6_two (hO : E6TwoOverlapInput K) {t : G} (hw : F4Wor
       exact (E8Pilot.mapMapSymmEquiv e (overlapSpan K N N')).symm.isSimpleGroup
   have hcenter : ∀ N N' : E6Neighbour, N ≠ N' →
       center (((overlapSpan K N N').map e.symm.toMonoidHom).map L.subtype : Subgroup G) = ⊥ :=
-    fun N N' h => F4Pilot.center_eq_bot_congr (E8Pilot.mapMapSymmEquiv e (overlapSpan K N N'))
+    fun N N' h => center_eq_bot_congr (E8Pilot.mapMapSymmEquiv e (overlapSpan K N N'))
       (hO hK2 A hAJ hA' N N' h).2.2
   set q : G := ((e.symm ⟨pinnedX .E6 K overlapCommonRoot 1, pinnedX_mem_adjointGroup _ 1⟩ : L) : G)
     with hqdef

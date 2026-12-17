@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Background.C134L32CorrM
 public import CFSG.Quasithin.H13.NQS1312N
 public import CFSG.Quasithin.H13.NQS1312O
 public import CFSG.Quasithin.H13.NQS1312V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -55,7 +60,7 @@ theorem false_of_c27SL3_two_lineW
   set Mh := lineH Φ ⊓ normalizer (L : Set G) with hMh
   have hQp : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hQC : Q ≤ centralizer (V : Set G) := hTC ▸ inf_le_right
-  have hKV : K ≤ normalizer (VK : Set G) := SBc17.le_normalizer_V K Q
+  have hKV : K ≤ normalizer (VK : Set G) := Sec77.le_normalizer_omegaOneCenterOf_sup K Q
   have hKH : K ≤ lineH Φ := le_of_mem_cComp hK
   have hyp : HypC23 (lineH Φ) Q Mh := hypC23_line h1332 hH hF hΦLs hΦN
   have hKc : CharTwo K :=
@@ -101,7 +106,7 @@ theorem false_of_c27SL3_two_lineW
     rw [hcard', eq_of_card_statedSL3_eq hn'1 le_rfl hcard' hcard1 hc, pow_one]
   have hPK : pCoreOf 2 (K ⊔ Q) ≤ normalizer (K : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (sup_le Subgroup.le_normalizer hQK)
-  have hQcK : c134Q (K ⊔ Q) K ≤ K := commutator_le_of_le_normalizer_line hPK
+  have hQcK : c134Q (K ⊔ Q) K ≤ K := commutator_le_right_of_le_normalizer hPK
   have hQcP : c134Q (K ⊔ Q) K ≤ pCoreOf 2 (K ⊔ Q) :=
     Subgroup.le_normalizer_iff_commutator_le_left.1 ((le_sup_left : K ≤ K ⊔ Q).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ Q)))
@@ -117,7 +122,7 @@ theorem false_of_c27SL3_two_lineW
   have hU : ∀ c ∈ lperpList, ptOf Φ (vecOf c) ∈ blockU K := fun c hc =>
     ptOf_lperp_mem_blockU hk₁K (hLV hk₁L) hk₁τ (hVQ.trans hQK) hVO hc
   have hlQc : ∀ c ∈ lperpList, ptOf Φ (vecOf c) ∈ c134Q (K ⊔ Q) K := fun c hc =>
-    Subgroup.commutator_mono (SBc17.pCoreOf_le_pCoreOf_sup hQK) le_rfl (hU c hc)
+    Subgroup.commutator_mono (pCoreOf_le_pCoreOf_sup_of_normalizer hQK) le_rfl (hU c hc)
   have hlZ : ∀ c ∈ lperpList, ptOf Φ (vecOf c) ∈ centerOf (c134Q (K ⊔ Q) K) := by
     intro c hc
     refine ⟨hlQc c hc, mem_centralizer_iff.2 fun y hy => ?_⟩
@@ -155,7 +160,7 @@ theorem false_of_c27SL3_two_lineW
     have hO168 : (pCoreOf 2 K).relIndex K = 168 := by
       have h1 : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := by
         ext y
-        rw [Subgroup.mem_subgroupOf, coe_mem_pCoreOf_iff_line]
+        rw [Subgroup.mem_subgroupOf, GC137.mem_pCoreOf_iff_gc]
       rw [Subgroup.relIndex, h1, ← hker, Subgroup.index_ker, MonoidHom.range_eq_top.2 hαs,
         Subgroup.card_top, card_statedSL3, hcard]
       norm_num
@@ -184,17 +189,17 @@ theorem false_of_c27SL3_two_lineW
       have e1 : a⁻¹ * (k₁ * a * k₁⁻¹) = (a⁻¹ * k₁ * a⁻¹⁻¹) * k₁⁻¹ := by group
       rw [e1]
       exact K.mul_mem h1 (K.inv_mem hk₁K)
-    have hιQ : (fixSub Q ⊥ k₁ (le_normalizer_bot_line Q)).relIndex Q =
-        (fixSub P ⊥ k₁ (le_normalizer_bot_line P)).relIndex P := by
-      rw [relIndex_fixSub_mul hk₁3' bot_le hPQ (le_normalizer_bot_line Q) hQP hk₁P (h3 P hPQ),
+    have hιQ : (fixSub Q ⊥ k₁ (le_normalizer_bot Q)).relIndex Q =
+        (fixSub P ⊥ k₁ (le_normalizer_bot P)).relIndex P := by
+      rw [relIndex_fixSub_mul hk₁3' bot_le hPQ (le_normalizer_bot Q) hQP hk₁P (h3 P hPQ),
         relIndex_fixSub_eq_one hQP hfQ, one_mul]
-    have hιP : (fixSub P ⊥ k₁ (le_normalizer_bot_line P)).relIndex P ≤
-        4 * (fixSub P₀ ⊥ k₁ (le_normalizer_bot_line P₀)).relIndex P₀ := by
-      rw [relIndex_fixSub_mul hk₁3' bot_le inf_le_left (le_normalizer_bot_line P) hPP₀ hk₁P₀
+    have hιP : (fixSub P ⊥ k₁ (le_normalizer_bot P)).relIndex P ≤
+        4 * (fixSub P₀ ⊥ k₁ (le_normalizer_bot P₀)).relIndex P₀ := by
+      rw [relIndex_fixSub_mul hk₁3' bot_le inf_le_left (le_normalizer_bot P) hPP₀ hk₁P₀
         (h3 P₀ (inf_le_left.trans hPQ))]
       exact Nat.mul_le_mul_right _ (relIndex_fixSub_le_four hk₁3' inf_le_left hPP₀ hk₁P hk₁P₀
         hPp (relIndex_inf_pCoreOf_le_eight hPK hPp hO168))
-    have hP₀O : P₀ ≤ pCoreOf 2 (K ⊔ Q) := inf_le_right.trans (SBc17.pCoreOf_le_pCoreOf_sup hQK)
+    have hP₀O : P₀ ≤ pCoreOf 2 (K ⊔ Q) := inf_le_right.trans (pCoreOf_le_pCoreOf_sup_of_normalizer hQK)
     have hOQc : pCoreOf 2 (K ⊔ Q) ≤ normalizer (c134Q (K ⊔ Q) K : Set G) :=
       Subgroup.normalizer_commutator_ge_left _ _
     have hk₁Qc : k₁ ∈ normalizer (c134Q (K ⊔ Q) K : Set G) :=
@@ -206,24 +211,24 @@ theorem false_of_c27SL3_two_lineW
       have h2 : a⁻¹ * (k₁ * a * k₁⁻¹) ∈ ⁅pCoreOf 2 (K ⊔ Q), K⁆ := by simpa only [mul_assoc] using h1
       exact h2
     have hιO : (fixSub (pCoreOf 2 (K ⊔ Q)) ⊥ k₁
-          (le_normalizer_bot_line (pCoreOf 2 (K ⊔ Q)))).relIndex (pCoreOf 2 (K ⊔ Q)) =
+          (le_normalizer_bot (pCoreOf 2 (K ⊔ Q)))).relIndex (pCoreOf 2 (K ⊔ Q)) =
         (fixSub (c134Q (K ⊔ Q) K) ⊥ k₁
-          (le_normalizer_bot_line (c134Q (K ⊔ Q) K))).relIndex (c134Q (K ⊔ Q) K) := by
-      rw [relIndex_fixSub_mul hk₁3' bot_le hQcP (le_normalizer_bot_line _) hOQc hk₁Qc
+          (le_normalizer_bot (c134Q (K ⊔ Q) K))).relIndex (c134Q (K ⊔ Q) K) := by
+      rw [relIndex_fixSub_mul hk₁3' bot_le hQcP (le_normalizer_bot _) hOQc hk₁Qc
         (h3 _ (hQcP.trans hO)), relIndex_fixSub_eq_one hOQc hfO, one_mul]
     have hιQc := relIndex_fixSub_le_sixteen_of_sum hF' hKQc' β' hβ's hβ'i hβ'eq hk₁K hk₁3'
-    have hι64 : (fixSub Q ⊥ k₁ (le_normalizer_bot_line Q)).relIndex Q ≤ 64 := by
+    have hι64 : (fixSub Q ⊥ k₁ (le_normalizer_bot Q)).relIndex Q ≤ 64 := by
       rw [hιQ]
-      calc _ ≤ 4 * (fixSub P₀ ⊥ k₁ (le_normalizer_bot_line P₀)).relIndex P₀ := hιP
+      calc _ ≤ 4 * (fixSub P₀ ⊥ k₁ (le_normalizer_bot P₀)).relIndex P₀ := hιP
         _ ≤ 4 * (fixSub (pCoreOf 2 (K ⊔ Q)) ⊥ k₁
-          (le_normalizer_bot_line (pCoreOf 2 (K ⊔ Q)))).relIndex (pCoreOf 2 (K ⊔ Q)) :=
+          (le_normalizer_bot (pCoreOf 2 (K ⊔ Q)))).relIndex (pCoreOf 2 (K ⊔ Q)) :=
           Nat.mul_le_mul_left _ (relIndex_fixSub_bot_mono hP₀O)
         _ ≤ 4 * 16 := by rw [hιO]; exact Nat.mul_le_mul_left _ hιQc
         _ = 64 := by norm_num
     have hQV : Q ≤ normalizer (V : Set G) := hQC.trans (Subgroup.centralizer_le_normalizer _)
     have hιQV := relIndex_fixSub_mul hk₁3' (bot_le : (⊥ : Subgroup G) ≤ V) hVQ
-      (le_normalizer_bot_line Q) hQV (hLV hk₁L) (h3 V hVQ)
-    have hιV : 16 ≤ (fixSub V ⊥ k₁ (hVQ.trans (le_normalizer_bot_line Q))).relIndex V :=
+      (le_normalizer_bot Q) hQV (hLV hk₁L) (h3 V hVQ)
+    have hιV : 16 ≤ (fixSub V ⊥ k₁ (hVQ.trans (le_normalizer_bot Q))).relIndex V :=
       sixteen_le_relIndex_fixSub_V hV64 (hLV hk₁L) hk₁τ
     have hle4 : (fixSub Q V k₁ hQV).relIndex Q ≤ 4 := by
       rw [hιQV] at hι64
@@ -296,7 +301,7 @@ theorem false_of_c27SL3_two_lineW
             _ = u * c * u⁻¹ := by group
         rw [e2]
         exact h
-    have hprodZ := card_sup_mul_card_inf_line hUN
+    have hprodZ := GroupTheory.card_sup_mul_card_inf_of_normalizes hUN
     rw [← hZeq, hinf, Subgroup.card_bot, mul_one, hcU] at hprodZ
     have hrel : C.relIndex Z * Nat.card C = Nat.card Z := by
       rw [← Subgroup.relIndex_mul_card (H := C) (K := Z), inf_of_le_left hCZ]

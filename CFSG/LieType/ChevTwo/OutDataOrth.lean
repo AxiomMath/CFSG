@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.ChevTwo.OutDataGen
 import CFSG.RankThree.PartOne.KLC.D4OutCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -287,7 +288,7 @@ theorem twoNilpotent_outer_of_POmegaPlus_four {X : Type} [Group X] {m : ℕ}
   have hsub := coordinate_plus_pointFamily_orbit_subset (n := 4) (K := K) rfl
   obtain ⟨κ, hκF, hκy, hκz, hyz⟩ := CFSG.RankThree.PartOne.KLC.swap_data_coordinate K
   have : Finite (MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K))) :=
-    finite_mulAut_of_finite _
+    quotFiniteMulAut _
   refine TwoNilpotent.of_mulEquiv (equivalence (coordinatePlusWitnessEquiv K e).symm)
     (twoNilpotent_quotient_of_three_point (inner _)
       (F := projectivePointFamily (coordinateQuadPlus 4 K))

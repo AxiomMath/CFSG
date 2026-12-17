@@ -23,7 +23,7 @@ private theorem commSub_top_sup_eq_top_of_swap {W : Type} [CommGroup W] [Finite 
     (hsw : ∃ g ∈ Y, K = L.map (MulAut.conj g).toMonoidHom) :
     commSub (⊤ : Subgroup W) (L ⊔ K) = ⊤ := by
   have hH : L ⊔ K = ⨆ X ∈ conjSet L Y, X := by
-    rw [iSup_conjSet_eq_biSup_conj, iSup_conj_eq_of_swap hcL hcK haL haK hne rfl hXn hsw]
+    rw [Thm14_5.iSup_conjSet_eq, iSup_conj_eq_of_swap hcL hcK haL haK hne rfl hXn hsw]
   have htop := commV_eq_top hW hO2 hB hcL hH
   rw [commV_eq_commSub] at htop
   exact htop
@@ -63,11 +63,11 @@ theorem w4Thm13_10_normalizing_core {W : Type} [CommGroup W] [Finite W]
   have ht'K : t' ∈ Subgroup.normalizer
       ((L.map (MulAut.conj g).toMonoidHom) : Set (MulAut W)) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, ← MulEquiv.toMonoidHom_eq_coe,
-      B19.map_conj_map_conj]
+      Asc81c.Pf.map_conj_map_conj]
     have ht'g : t' * g = g * t := by
       rw [ht'def, MulAut.conj_apply]
       group
-    rw [ht'g, ← B19.map_conj_map_conj, htL]
+    rw [ht'g, ← Asc81c.Pf.map_conj_map_conj, htL]
   have hncK : ∃ x ∈ L.map (MulAut.conj g).toMonoidHom, t' * x ≠ x * t' := by
     obtain ⟨x, hxL, hxne⟩ := hnc
     refine ⟨MulAut.conj g x, Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hxL, ?_⟩
@@ -82,7 +82,7 @@ theorem w4Thm13_10_normalizing_core {W : Type} [CommGroup W] [Finite W]
     commSub_le_fixV_of_commute_of_isAlt_five hW haK ht'K hncK ht'm hc5 hcK
   have h3 : commSub (⊤ : Subgroup W) (Subgroup.zpowers c) ≤
       fixV (L ⊔ L.map (MulAut.conj g).toMonoidHom) := by
-    rw [Asc81c.Pf.fixV_sup]
+    rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
     exact le_inf h1 h2
   exact eq_one_of_commSub_le_fixV htop hcX h3
 
@@ -108,7 +108,7 @@ theorem w4Thm13_10_normalizing {W : Type} [CommGroup W] [Finite W]
     · have hsw' : ∃ g ∈ Y, L = K.map (MulAut.conj g).toMonoidHom := by
         obtain ⟨g, hg, hg2⟩ := hsw
         refine ⟨g⁻¹, Y.inv_mem hg, ?_⟩
-        rw [hg2, B19.map_conj_map_conj, inv_mul_cancel]
+        rw [hg2, Asc81c.Pf.map_conj_map_conj, inv_mul_cancel]
         rw [show (MulAut.conj (1 : MulAut W)).toMonoidHom = MonoidHom.id (MulAut W) by
           ext x
           simp]

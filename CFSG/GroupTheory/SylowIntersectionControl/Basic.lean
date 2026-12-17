@@ -29,7 +29,7 @@ theorem le_of_isSylowOf_inf [Finite G] [Fact p.Prime] {S X K : Subgroup G}
     rw [h0, zero_mul] at hmul
     exact Nat.card_pos.ne' hmul.symm
   have hfac : (Nat.card ↥K).factorization p = (Nat.card ↥X).factorization p := by
-    rw [← hmul, Nat.factorization_mul hrel0 Nat.card_pos.ne', Finsupp.add_apply,
+    rw [← hmul, Nat.factorization_mul hrel0 Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hX, zero_add]
   have hcard : Nat.card ↥(S ⊓ X) = Nat.card ↥S := by
     rw [h.card_eq, hS.card_eq, hfac]

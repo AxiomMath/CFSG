@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.DataConstructionSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -17,16 +20,10 @@ theorem Ps_zero_eq (σ : Setting G) (r : ℕ) : σ.Ps r 0 = pCoreIn r σ.N := rf
 omit [Finite G] in
 theorem N_le_normalizer_Ps_zero (σ : Setting G) (r : ℕ) :
     σ.N ≤ Subgroup.normalizer (σ.Ps r 0 : Set G) :=
-  le_normalizer_pCoreIn r σ.N
+  Conjugacy.le_normalizer_pCoreIn r σ.N
 
 omit [Finite G] in
 theorem isPGroup_F₀ : IsPGroup 2 σ.F₀ := isPGroup_D.to_le inf_le_left
-
-theorem le_normalizer_of_mul_comm {B X : Subgroup G} (hB : ∀ u ∈ B, ∀ v ∈ B, u * v = v * u)
-    (hXB : X ≤ B) : B ≤ Subgroup.normalizer (X : Set G) := fun b hb =>
-  mem_normalizer_of_conj_mem fun x hx => by
-    rw [hB b hb x (hXB hx), mul_inv_cancel_right]
-    exact hx
 
 theorem Ps_zero_facts (hσ : σ.IsValid) (hV : σ.CorollaryV61) {r : ℕ} (hr : r.Prime)
     (hdvd : r ∣ Nat.card σ.ON) (hti : σ.TotallyInverted r) :
@@ -35,7 +32,7 @@ theorem Ps_zero_facts (hσ : σ.IsValid) (hV : σ.CorollaryV61) {r : ℕ} (hr : 
   rw [Ps_zero_eq]
   have : Fact r.Prime := ⟨hr⟩
   have hr2 : r ≠ 2 := σ.prime_ne_two_of_dvd_ON hr hdvd
-  obtain ⟨R₀, hR₀, hTR₀⟩ := exists_isSylowOf_normalized_of_odd hr (isPGroup_T hσ)
+  obtain ⟨R₀, hR₀, hTR₀⟩ := exists_isSylowOf_normalized_of_odd hr (Omnibus.T_isPGroup hσ)
     ((σ.T_le_N hσ).trans σ.N_le_normalizer_ON) σ.odd_card_ON
   rcases hV.sylow_centralized_or_inverted r hr R₀ hR₀ hTR₀ with hcen | hinv
   · exfalso
@@ -55,16 +52,16 @@ theorem Ps_zero_facts (hσ : σ.IsValid) (hV : σ.CorollaryV61) {r : ℕ} (hr : 
       intro n hn
       apply mem_normalizer_of_conjSub_le
       have h1 : conjSub n R₀ ≤ B := by
-        rw [← conjSub_eq_self_of_mem (hNB hn)]
-        exact conjSub_mono hR₀B
+        rw [← Omnibus.conjSub_eq_self (hNB hn)]
+        exact Conjugacy.conjSub_mono hR₀B
       have heq := hR₀B'.eq_of_le le_sup_left (sup_le hR₀B h1)
-        (hR₀B'.isPGroup.to_sup_of_normal_right' (isPGroup_conjSub hR₀B'.isPGroup n)
+        (hR₀B'.isPGroup.to_sup_of_normal_right' (Conjugacy.isPGroup_conjSub hR₀B'.isPGroup n)
           (hR₀B.trans (le_normalizer_of_mul_comm hBab h1)))
       exact le_sup_right.trans heq.le
-    have hle1 : R₀ ≤ pCoreIn r σ.N := le_pCoreIn (hR₀.le.trans σ.ON_le_N) hNR₀ hR₀B'.isPGroup
+    have hle1 : R₀ ≤ pCoreIn r σ.N := Conjugacy.le_pCoreIn (hR₀.le.trans σ.ON_le_N) hNR₀ hR₀B'.isPGroup
     have hle2 : pCoreIn r σ.N ≤ σ.ON := le_oddCoreIn (pCoreIn_le r _)
-      (le_normalizer_pCoreIn r _) (odd_card_of_isPGroup hr hr2 (isPGroup_pCoreIn r _))
-    have heq : pCoreIn r σ.N = R₀ := hR₀.eq_of_le hle1 hle2 (isPGroup_pCoreIn r _)
+      (Conjugacy.le_normalizer_pCoreIn r _) (odd_card_of_pgroup_ne_two hr hr2 (Conjugacy.isPGroup_pCoreIn r _))
+    have heq : pCoreIn r σ.N = R₀ := hR₀.eq_of_le hle1 hle2 (Conjugacy.isPGroup_pCoreIn r _)
     rw [heq]
     exact ⟨hR₀, fun u hu => hBinv u (hR₀B hu), fun u hu v hv => hBab u (hR₀B hu) v (hR₀B hv)⟩
 
@@ -85,7 +82,7 @@ theorem exists_P (hT : σ.TIFacts) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     intro hdvd
     rcases hr.dvd_mul.mp hdvd with h | h
     · exact (isSylowOf_iff.mp hP).2.2 h
-    · have h1 := relIndex_sup_right_of_le_normalizer
+    · have h1 := QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer
         (F₀_le_C.trans (le_normalizer_oddCoreIn σ.C) : σ.F₀ ≤ _)
       rw [sup_comm, hT.C_eq] at h1
       rw [h1] at h

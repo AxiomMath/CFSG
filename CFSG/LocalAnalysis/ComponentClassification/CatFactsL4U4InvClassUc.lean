@@ -212,8 +212,8 @@ theorem exists_t2Hom (hp : p ≠ 2) {A : GL (HypIndex 2 0) K} (hA : A ∈ hypUni
           ((ψ x : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K) *
             (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K) := by
   obtain ⟨c, hc⟩ := exists_norm_eq_neg_one h
-  obtain ⟨t, ht0, ht⟩ := exists_bar_eq_neg h
-  have h2t : 2 * t ≠ 0 := mul_ne_zero (two_ne_zero_of_odd h hp) ht0
+  obtain ⟨t, ht0, ht⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
+  have h2t : 2 * t ≠ 0 := mul_ne_zero (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp) ht0
   have ha : ∀ i j, hypForm h 2 0 ((v ∘ Sum.inl) i) ((v ∘ Sum.inl) j) =
       if i = j then 1 else 0 := fun i j => by simpa using hv (Sum.inl i) (Sum.inl j)
   have hb : ∀ i j, hypForm h 2 0 ((v ∘ Sum.inr) i) ((v ∘ Sum.inr) j) =
@@ -259,7 +259,7 @@ theorem t2_z4z2 (hp : p ≠ 2) {P : Type*} [Group P]
       orderOf (ρ (slQuatI h.fixedField, slQuatI h.fixedField)) = 2 ∧
       Commute (ρ (slQuatI h.fixedField, 1)) (ρ (slQuatI h.fixedField, slQuatI h.fixedField)) ∧
       ρ (slQuatI h.fixedField, slQuatI h.fixedField) ≠ ρ (slQuatI h.fixedField, 1) ^ 2 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hj2 : planeHom h (slQuatI h.fixedField ^ 2) = -1 := by
     rw [map_pow, planeHom_slQuatI, pow_two, quatI_mul_self]
   have hx2 : bdPlane h ((slQuatI h.fixedField, 1) ^ 2) = fromBlocks (-1) 0 0 1 := by

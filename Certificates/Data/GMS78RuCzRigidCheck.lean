@@ -162,3 +162,11 @@ abbrev czN : ℕ := 2048
     identSearch czN czJTab czJInv czJCert czJGens
 
 end CFSG.ComponentClassification.GMS78.RuCz
+
+end
+
+namespace CFSG.ComponentClassification.GMS78.RuCz
+
+public theorem czHTarget_lt : ∀ i < 6, ∀ c ∈ czHTarget i, c < 12 := by decide
+
+end CFSG.ComponentClassification.GMS78.RuCz

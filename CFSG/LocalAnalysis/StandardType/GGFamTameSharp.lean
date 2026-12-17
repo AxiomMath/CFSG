@@ -64,16 +64,6 @@ private theorem compRank_eq_one_of_rank_one
   rw [himg, hspan]
   exact finrank_span_singleton hv0
 
-private theorem twistKindM_suN_rank_ncard {τ : Tag} (ρ : Equiv.Perm (Fin τ.rank → ℤ))
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {i : KernelComponent χ} (h : twistKindM ρ χ i = .suN) :
-    2 ≤ compRank (componentRoots χ i) ∧
-      (componentRoots χ i).ncard =
-        compRank (componentRoots χ i) * (compRank (componentRoots χ i) + 1) := by
-  unfold twistKindM at h
-  split_ifs at h with h1 h2 h3 h4
-  exact h4
-
 theorem isQuasisimple_rationalComponentM_of_lambda2
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
     {p₀ p : ℕ} (S : LangSetup τ L p₀) (hp : p.Prime) (hp2 : p ≠ 2) {ι : Type}

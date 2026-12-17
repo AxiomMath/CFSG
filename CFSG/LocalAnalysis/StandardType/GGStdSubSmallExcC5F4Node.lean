@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC5F4Trans
 public import CFSG.LocalAnalysis.StandardType.GGF4TwoRootAsProof
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +47,7 @@ theorem range_torus3_le_centralizer_rootInv :
   refine iSup_le fun i => ?_
   rintro _ ⟨a, rfl⟩
   rw [Subgroup.mem_centralizer_singleton_iff, TableBF4Two.torusCoord_apply, TableBF4Two.rootInv]
-  exact (TableBF4Two.commute_rho (TableBF4Two.castSucc_ne_three i) _ _).eq
+  exact (TableBF4Two.commute_rho (castSucc_ne_three i) _ _).eq
 
 variable [Finite K]
 
@@ -104,7 +106,7 @@ theorem commutator_mem_of_eltHyp (hK : Nat.card K = 2)
     c₁ * c₂ * c₁⁻¹ * c₂⁻¹ ∈ D := by
   rw [eq_map_C3Levi_of_eltHyp hK α hD, Subgroup.mem_map_equiv, map_mul, map_mul, map_mul,
     map_inv, map_inv]
-  rw [mem_centralizer_map_iff, centralizer_singleton_eq_zpowers] at h₁ h₂
+  rw [mem_centralizer_singleton_map_iff, centralizer_singleton_eq_zpowers] at h₁ h₂
   exact commutator_mem_C3Levi_of_mem_centralizer_nonsplit zpowers_nodeElt_le
     (Subgroup.isCyclic_zpowers _) (card_zpowers_nodeElt hK) h₁ h₂
 
@@ -114,7 +116,7 @@ theorem mem_of_eltHyp_of_sq_eq_one (hK : Nat.card K = 2)
     (hw : w ∈ Subgroup.centralizer ({α (nodeElt K)} : Set (adjointGroup .F4 K)))
     (hw2 : w ^ 2 = 1) : w ∈ D := by
   rw [eq_map_C3Levi_of_eltHyp hK α hD, Subgroup.mem_map_equiv]
-  rw [mem_centralizer_map_iff, Subgroup.mem_centralizer_singleton_iff] at hw
+  rw [mem_centralizer_singleton_map_iff, Subgroup.mem_centralizer_singleton_iff] at hw
   exact mem_C3Levi_of_commute_nodeElt hK hw (by rw [← map_pow, hw2, map_one])
 
 theorem exists_not_commute_of_eltHyp (hK : Nat.card K = 2)

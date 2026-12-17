@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.A6Leaf
 public import CFSG.HardMathSupport.Dickson.I271.Support.AmbAlt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,39 +15,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator
 section CommCalc
 
 variable {G : Type*} [Group G]
-
-theorem pow_mul_pow_comm {x y ω : G} (hω : ω ∈ Subgroup.center G) (hxy : x * y = ω * (y * x))
-    (a b : ℕ) : x ^ a * y ^ b = ω ^ (a * b) * (y ^ b * x ^ a) := by
-  have hc : ∀ (n : ℕ) (g : G), g * ω ^ n = ω ^ n * g := fun n g =>
-    Subgroup.mem_center_iff.1 (Subgroup.pow_mem _ hω n) g
-  have hcω : ∀ g : G, g * ω = ω * g := fun g => by simpa using hc 1 g
-  have step1 : ∀ b : ℕ, x * y ^ b = ω ^ b * (y ^ b * x) := by
-    intro b
-    induction b with
-    | zero => simp
-    | succ b ih =>
-      have e1 : y ^ b * (ω * (y * x)) = ω * (y ^ b * (y * x)) := by
-        rw [← mul_assoc, hcω, mul_assoc]
-      calc x * y ^ (b + 1) = (x * y ^ b) * y := by rw [pow_succ, mul_assoc]
-        _ = (ω ^ b * (y ^ b * x)) * y := by rw [ih]
-        _ = ω ^ b * (y ^ b * (x * y)) := by simp only [mul_assoc]
-        _ = ω ^ b * (y ^ b * (ω * (y * x))) := by rw [hxy]
-        _ = ω ^ b * (ω * (y ^ b * (y * x))) := by rw [e1]
-        _ = ω ^ (b + 1) * (y ^ (b + 1) * x) := by
-              rw [← mul_assoc, ← pow_succ, pow_succ y b]; simp only [mul_assoc]
-  induction a with
-  | zero => simp
-  | succ a ih =>
-    have e2 : x * (ω ^ (a * b) * (y ^ b * x ^ a)) = ω ^ (a * b) * (x * (y ^ b * x ^ a)) := by
-      rw [← mul_assoc, hc, mul_assoc]
-    calc x ^ (a + 1) * y ^ b = x * (x ^ a * y ^ b) := by rw [pow_succ', mul_assoc]
-      _ = x * (ω ^ (a * b) * (y ^ b * x ^ a)) := by rw [ih]
-      _ = ω ^ (a * b) * (x * (y ^ b * x ^ a)) := e2
-      _ = ω ^ (a * b) * ((x * y ^ b) * x ^ a) := by simp only [mul_assoc]
-      _ = ω ^ (a * b) * ((ω ^ b * (y ^ b * x)) * x ^ a) := by rw [step1 b]
-      _ = ω ^ (a * b) * (ω ^ b * (y ^ b * (x * x ^ a))) := by simp only [mul_assoc]
-      _ = ω ^ ((a + 1) * b) * (y ^ b * x ^ (a + 1)) := by
-            rw [← mul_assoc, ← pow_add, add_mul, one_mul, pow_succ' x a]
 
 theorem comm_relation {x y ω : G} (hω : ω ∈ Subgroup.center G) (hxy : x * y = ω * (y * x))
     (a b c d : ℕ) :
@@ -170,10 +140,10 @@ theorem center_eq_bot_of_det
     exact hxyω
   have hLg : Nat.card Lg = 360 := by
     rw [Nat.card_congr eL.toEquiv]
-    exact Amb.card_alt6
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hJcard : Nat.card J = 1080 := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center J)
-    rw [Nat.card_congr e.toEquiv, Amb.card_alt6, hZ3] at h
+    rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hZ3] at h
     omega
   have hEidx : E.index = 40 := by
     have h := Subgroup.card_mul_index E

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84A3Dich
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84A3KerZ
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4SlcProj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -59,11 +60,6 @@ theorem ker_g_le (hctx : Sec8Ctx G t L S z g B) (h : Sec8T84L1 G t L S z g B K L
   rw [fHom_apply_coe]
   simpa using h1.symm
 
-omit [Finite G] in
-theorem exists_mul_of_comm {H K : Subgroup G} (hHK : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {x : G}
-    (hx : x ∈ H ⊔ K) : ∃ a ∈ H, ∃ b ∈ K, x = a * b :=
-  sec4_mem_sup_of_commute hHK hx
-
 theorem ker_f_le (F : Sec8T84Base) (hctx : Sec8Ctx G t L S z g B)
     (h : Sec8T84L1 G t L S z g B K L1) (m : ↥(L.subgroupOf (normalizer (B : Set G))))
     (hm : fHom L B m = 1) : gHom hctx h m = 1 := by
@@ -84,7 +80,7 @@ theorem ker_f_le (F : Sec8T84Base) (hctx : Sec8Ctx G t L S z g B)
   have hcomm : ∀ x ∈ B, ∀ y ∈ centerIn L, x * y = y * x := by
     intro x hx y hy
     exact (((sec4_mem_centerIn_iff y).mp hy).2 x (hctx.B_le hx).1).symm
-  obtain ⟨b, hb, c, hc, hbc⟩ := exists_mul_of_comm hcomm hmem
+  obtain ⟨b, hb, c, hc, hbc⟩ := exists_mul_of_mem_sup_of_comm hcomm hmem
   have hcO : c ∈ oddCoreIn (Nsub8 t B) :=
     centerIn_le_oddCoreIn_N F.h8A hctx (isOm6M_ctx hctx) hc
   let nb : ↥(Nsub8 t B) := ⟨b, sec8t84a1_A_le_N (sec8t84a1_B_le_A hb)⟩

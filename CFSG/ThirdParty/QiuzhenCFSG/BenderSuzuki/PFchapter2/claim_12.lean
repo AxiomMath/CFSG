@@ -6,6 +6,15 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_11
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.lemma_3
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 
 namespace CFSG
 end CFSG
@@ -23,75 +32,6 @@ open scoped Pointwise commutatorElement
 /-!
 # Peterfalvi, Part II, Chapter II, Claim (12)
 -/
-
-private theorem claim_12_B2_excludes_normal_index_p
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q K V W Q0 S Q1 P : Subgroup G) (t s : G) (p : ℕ)
-    (hch : (((_root_.CFSG.BenderSuzuki.PFchapter1section1.HypothesisA G Ω H D Q t ∧
-  K ≤ D ∧
-    (∀ x : G, x ∈ K ↔ x ∈ D ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.rightConjugateElem x t = x⁻¹) ∧
-      V = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviV D t ∧
-        W ≤ V ∧
-          W = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviW V (K : Set G) ∧
-            Q0 ≤ Q ∧
-              (∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution x)) ∧
-                S ≤ Q ∧
-                  Q1 ≤ Q ∧
-                    (∃ P : Sylow 2 Q, S = (P : Subgroup Q).map Q.subtype) ∧
-                      Odd (Nat.card Q1) ∧
-                        Disjoint S Q1 ∧
-                          (∀ s : G, s ∈ S → ∀ q1 : G, q1 ∈ Q1 → s * q1 = q1 * s) ∧
-                            S ⊔ Q1 = Q) ∧
-  s ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution s ∧
-    ∃ r : G, r ∈ Q ∧ t * s * t = r⁻¹ * t * r) ∧
-  _root_.CFSG.BenderSuzuki.PFchapter2.HypothesisB1 G V P p ∧
-    _root_.CFSG.BenderSuzuki.PFchapter2.HypothesisB2 G p))
-    (hN : ∃ N : Subgroup G, N.Normal ∧ Nat.card (G ⧸ N) = p) :
-    False := by
-  rcases hN with ⟨N, hNnormal, hNindex⟩
-  exact hch.B2 N hNnormal hNindex
-
-/-- Transport a local index-`p` quotient across the Hall residual quotient
-equivalence and lift it to a normal index-`p` subgroup of the ambient group. -/
-private theorem chapter2_claim12_global_index_from_local_hall_data
-    {G H A : Type*} [Group G] [Finite G] [Group H] [Group A]
-    (p : ℕ) (K : Subgroup G) [K.Normal] (L : Subgroup H) [L.Normal]
-    (hquot : Nonempty ((G ⧸ K) ≃* (H ⧸ L)))
-    (φ : (H ⧸ L) →* A) (hφ : Function.Surjective φ)
-    (hcard : Nat.card A = p) :
-    ∃ N : Subgroup G, N.Normal ∧ Nat.card (G ⧸ N) = p := by
-  classical
-  let e : (G ⧸ K) ≃* (H ⧸ L) := Classical.choice hquot
-  let ψ : G →* A :=
-    φ.comp (e.toMonoidHom.comp (QuotientGroup.mk' K))
-  have hψ : Function.Surjective ψ :=
-    hφ.comp (e.surjective.comp (QuotientGroup.mk'_surjective K))
-  refine ⟨ψ.ker, inferInstance, ?_⟩
-  exact
-    (Nat.card_congr
-      (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv).trans hcard
-
-/-- A normal subgroup with quotient cardinality coprime to every generator of
-Hall's `p`-residual contains that residual. -/
-private theorem chapter2_claim12_hallPResidual_le_of_quotient_card_eq
-    {H : Type*} [Group H] (p : ℕ) (M : Subgroup H) [M.Normal]
-    (hcard : Nat.card (H ⧸ M) = p) :
-    External.hallPResidual p H ≤ M := by
-  change Subgroup.closure {x : H | Nat.Coprime p (orderOf x)} ≤ M
-  rw [Subgroup.closure_le]
-  intro x hx
-  change Nat.Coprime p (orderOf x) at hx
-  let q : H →* H ⧸ M := QuotientGroup.mk' M
-  have hq_dvd_p : orderOf (q x) ∣ p := by
-    rw [← hcard]
-    exact orderOf_dvd_natCard (q x)
-  have hq_dvd_x : orderOf (q x) ∣ orderOf x :=
-    orderOf_map_dvd q x
-  have hq_dvd_one : orderOf (q x) ∣ 1 := by
-    rw [← hx.gcd_eq_one]
-    exact Nat.dvd_gcd hq_dvd_p hq_dvd_x
-  have hq_order : orderOf (q x) = 1 := Nat.dvd_one.mp hq_dvd_one
-  exact (QuotientGroup.eq_one_iff _).mp (orderOf_eq_one_iff.mp hq_order)
 
 /-- A finite group of order `p^3` has nilpotency class at most two, hence
 reaches the Hall--Wielandt upper-central-series bound for odd `p`. -/
@@ -175,82 +115,6 @@ private theorem chapter2_claim12_hallWielandt_of_upperCentralSeries
     simpa using hupper
   exact (External.hallWielandt_residual_intersection
     p P (P : Subgroup G) H hH hweak (Or.inr (Or.inr hupper'))).2
-
-private theorem chapter2_claim12_normal_of_index_eq_prime_of_isPGroup
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hGp : IsPGroup p G) (A : Subgroup G) (hindex : A.index = p) :
-    A.Normal := by
-  rcases hGp.exists_card_eq with ⟨n, hGcard⟩
-  have hn_ne : n ≠ 0 := by
-    intro hn
-    have hcard_one : Nat.card G = 1 := by simpa [hn] using hGcard
-    have : Subsingleton G := (Nat.card_eq_one_iff_unique.mp hcard_one).1
-    have hAtop : A = ⊤ := by
-      apply le_antisymm le_top
-      intro x hx
-      have hxone : x = 1 := Subsingleton.elim x 1
-      simp [hxone]
-    have hp_one : p = 1 := by simpa [hAtop] using hindex.symm
-    exact (Fact.out : Nat.Prime p).ne_one hp_one
-  apply Subgroup.normal_of_index_eq_minFac_card
-  rw [hindex, hGcard]
-  exact ((Fact.out : Nat.Prime p).pow_minFac hn_ne).symm
-
-private lemma chapter2_claim12_normalizer_le_normalizer_map_subtype_of_characteristic
-    {G : Type*} [Group G] (H : Subgroup G) (K : Subgroup H)
-    [K.Characteristic] :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (K.map H.subtype : Set G) := by
-  classical
-  refine subgroup_le_normalizer_of_conj_mem (K.map H.subtype)
-    (Subgroup.normalizer (H : Set G)) ?_
-  intro g x hx
-  rcases Subgroup.mem_map.mp hx with ⟨xH, hxK, rfl⟩
-  let gH : Subgroup.normalizer (H : Set G) := ⟨g, g.property⟩
-  have hfix :
-      Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K = K :=
-    (inferInstance : K.Characteristic).fixed (Subgroup.normalizerMonoidHom H gH)
-  have hxComap :
-      xH ∈ Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K := by
-    rw [hfix]
-    exact hxK
-  have hxImage : (Subgroup.normalizerMonoidHom H gH) xH ∈ K := hxComap
-  exact ⟨(Subgroup.normalizerMonoidHom H gH) xH, hxImage, by
-    simp [gH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe]⟩
-
-private theorem chapter2_claim12_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type*} [Group G] (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.property
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
-private theorem chapter2_claim12_stronglyReal_rightConjugateElem
-    {G : Type*} [Group G] {x : G} (g : G) (hx : IsStronglyReal x) :
-    IsStronglyReal (rightConjugateElem x g) := by
-  rcases hx with ⟨u, v, hu, hv, huv⟩
-  refine ⟨rightConjugateElem u g, rightConjugateElem v g,
-    isInvolution_rightConjugateElem hu, isInvolution_rightConjugateElem hv, ?_⟩
-  calc
-    rightConjugateElem x g = rightConjugateElem (u * v) g := by rw [huv]
-    _ = rightConjugateElem u g * rightConjugateElem v g := by
-      simp [rightConjugateElem, mul_assoc]
 
 private theorem chapter2_claim12_stronglyReal_of_inverted_by_involution
     {G : Type*} [Group G] {x s : G} (hs : IsInvolution s)
@@ -402,7 +266,7 @@ private theorem chapter2_claim12_orbit_forces_m_eq_one
       simpa [hRG] using RG.not_dvd_index
     exact hnot hp_dvd_Rindex
   obtain ⟨g, hgNR, hgC⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (show C < NR from ⟨hC_le_NR, hNR_not_le_C⟩)
+    _root_.exists_mem_notMem_of_lt (show C < NR from ⟨hC_le_NR, hNR_not_le_C⟩)
   let gNR : NR := ⟨g, hgNR⟩
   let : MulAction G (Subgroup G) := MulAction.compHom _ MulAut.conj
   let : MulAction NR (Subgroup G) := MulAction.compHom _ NR.subtype
@@ -480,7 +344,7 @@ private theorem chapter2_claim12_orbit_forces_m_eq_one
         rw [← hyx]
         simp [rightConjugateElem, MulAut.conj_apply, mul_assoc]
       simpa [hback] using
-        chapter2_claim12_stronglyReal_rightConjugateElem (a : G) hxstrong
+        claim_13_stronglyReal_rightConjugateElem (a : G) hxstrong
     exact (chapter2_claim12_not_stronglyReal_of_mem_peterfalviV
       H D Q K V W Q0 S Q1 t s y hch.section3
         (hch.B1.P_le_V hyP) hy2) hystrong
@@ -645,7 +509,7 @@ private theorem chapter2_claim12_orbit_forces_m_eq_one
   have hTcard : Nat.card T = p := by
     have hprod : Nat.card R = Nat.card T * Nat.card P := by
       rw [hR.1]
-      exact chapter2_claim12_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+      exact lemma101_natCard_sup_eq_mul
         T P hP_le_normalizer_T hR.2.1
     apply Nat.eq_of_mul_eq_mul_right hch.B1.p_prime.pos
     calc
@@ -720,43 +584,6 @@ private theorem chapter2_claim12_orbit_forces_m_eq_one
     rwa [hstabT] at haStab
   exact ⟨hm1, by simpa [NR, C] using hNRcard, by simpa [NR] using hNR_le_normalizer_T⟩
 
-private lemma chapter2_claim12_commutatorElement_mem_center_of_commutator_le_center
-    {K : Type*} [Group K]
-    (hcomm : _root_.commutator K ≤ Subgroup.center K) (x y : K) :
-    ⁅x, y⁆ ∈ Subgroup.center K := by
-  exact hcomm <|
-    Subgroup.commutator_mem_commutator
-      (show x ∈ (⊤ : Subgroup K) by trivial)
-      (show y ∈ (⊤ : Subgroup K) by trivial)
-
-private lemma chapter2_claim12_commutatorElement_mul_left_of_commutator_le_center
-    {K : Type*} [Group K]
-    (hcomm : _root_.commutator K ≤ Subgroup.center K) (x y z : K) :
-    ⁅x * y, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ := by
-  have hyz_cent : ⁅y, z⁆ ∈ Subgroup.center K :=
-    chapter2_claim12_commutatorElement_mem_center_of_commutator_le_center
-      hcomm y z
-  have hleft : x * ⁅y, z⁆ * x⁻¹ = ⁅y, z⁆ := by
-    calc
-      x * ⁅y, z⁆ * x⁻¹ = (⁅y, z⁆ * x) * x⁻¹ := by
-        rw [(Subgroup.mem_center_iff.mp hyz_cent x).symm]
-      _ = ⁅y, z⁆ := by simp [mul_assoc]
-  have hEq : ⁅x * y, z⁆ * ⁅z, x⁆ = ⁅y, z⁆ := by
-    calc
-      ⁅x * y, z⁆ * ⁅z, x⁆ = x * ⁅y, z⁆ * x⁻¹ := by
-        simp [commutatorElement_def, mul_assoc]
-      _ = ⁅y, z⁆ := hleft
-  have hyz_comm : ⁅y, z⁆ * ⁅x, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ :=
-    ((Subgroup.mem_center_iff.mp hyz_cent) ⁅x, z⁆).symm
-  have hzx_one : ⁅z, x⁆ * ⁅x, z⁆ = 1 := by
-    simpa [commutatorElement_inv] using (mul_inv_cancel (⁅z, x⁆))
-  calc
-    ⁅x * y, z⁆ = ⁅x * y, z⁆ * 1 := by simp
-    _ = ⁅x * y, z⁆ * (⁅z, x⁆ * ⁅x, z⁆) := by rw [hzx_one]
-    _ = (⁅x * y, z⁆ * ⁅z, x⁆) * ⁅x, z⁆ := by simp [mul_assoc]
-    _ = ⁅y, z⁆ * ⁅x, z⁆ := by rw [hEq]
-    _ = ⁅x, z⁆ * ⁅y, z⁆ := hyz_comm
-
 private theorem chapter2_claim12_commutator_quotient_hom
     {K : Type*} [Group K] (N : Subgroup K) [N.Normal]
     (hcomm_le : _root_.commutator K ≤ N)
@@ -784,7 +611,7 @@ private theorem chapter2_claim12_commutator_quotient_hom
       map_mul' := by
         intro x z
         apply Subtype.ext
-        exact chapter2_claim12_commutatorElement_mul_left_of_commutator_le_center
+        exact commutatorElement_mul_left_of_commutator_le_center_local
           hcomm_center x z y }
   have hN_le_ker : N ≤ f.ker := by
     intro x hx
@@ -796,33 +623,6 @@ private theorem chapter2_claim12_commutator_quotient_hom
   refine ⟨φ, ?_⟩
   intro x
   rfl
-
-private theorem chapter2_claim12_disjoint_of_ne_of_card_eq_prime
-    {E : Type*} [Group E] [Finite E] (p : ℕ) [Fact p.Prime]
-    {L K : Subgroup E} (hLcard : Nat.card L = p)
-    (hKcard : Nat.card K = p) (hne : L ≠ K) : Disjoint L K := by
-  rw [disjoint_iff]
-  let I : Subgroup E := L ⊓ K
-  have hIleL : I ≤ L := inf_le_left
-  let IL : Subgroup L := I.subgroupOf L
-  let : Fact (Nat.Prime (Nat.card L)) :=
-    ⟨hLcard ▸ (Fact.out : Nat.Prime p)⟩
-  change I = ⊥
-  rcases IL.eq_bot_or_eq_top_of_prime_card with hbot | htop
-  · apply le_antisymm
-    · intro x hxI
-      let xL : L := ⟨x, hIleL hxI⟩
-      have hxIL : xL ∈ IL := hxI
-      rw [hbot] at hxIL
-      exact Subgroup.mem_bot.mpr
-        (congrArg Subtype.val (Subgroup.mem_bot.mp hxIL))
-    · exact bot_le
-  · exfalso
-    apply hne
-    have hLK : L ≤ K :=
-      (Subgroup.subgroupOf_eq_top.mp htop).trans inf_le_right
-    apply Subgroup.eq_of_le_of_card_ge hLK
-    rw [hLcard, hKcard]
 
 private theorem chapter2_claim12_prime_order_subgroups_card_of_elementaryAbelian_prime_sq
     {E : Type*} [Group E] [Finite E] (p : ℕ) [Fact p.Prime]
@@ -951,10 +751,10 @@ private theorem chapter2_claim12_third_line_stabilizer_eq_one
     c = 1 := by
   classical
   have hLJdisj : Disjoint L J :=
-    chapter2_claim12_disjoint_of_ne_of_card_eq_prime
+    disjoint_of_ne_of_card_eq_prime
       p hLcard hJcard hLneJ
   have hLFdisj : Disjoint L F :=
-    chapter2_claim12_disjoint_of_ne_of_card_eq_prime
+    disjoint_of_ne_of_card_eq_prime
       p hLcard hFcard hLneF
   have hLneBot : L ≠ ⊥ := by
     intro hbot
@@ -1165,19 +965,6 @@ private theorem chapter2_claim12_mem_normalizer_of_conj_mem
     have h := hbackward (a * x * a⁻¹) hx
     simpa [mul_assoc] using h
 
-private theorem chapter2_claim12_mem_normalizer_sup
-    {G : Type*} [Group G] {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← Subgroup.conjAct_pointwise_smul_iff]
-  rw [Subgroup.pointwise_smul_def]
-  change Subgroup.map (MulAut.conj x).toMonoidHom (A ⊔ B) = A ⊔ B
-  rw [Subgroup.map_sup]
-  change ConjAct.toConjAct x • A ⊔ ConjAct.toConjAct x • B = A ⊔ B
-  rw [Subgroup.conjAct_pointwise_smul_eq_self hA,
-    Subgroup.conjAct_pointwise_smul_eq_self hB]
-
 
 private theorem chapter2_claim12_mulDistrib_compHom_smul
     {A B X : Type*} [Monoid A] [Monoid B] [Group X]
@@ -1311,7 +1098,7 @@ private theorem chapter2_claim12_orbit_avoids_inverted_line
     simp [rightConjugateElem, mul_assoc]
   have hyPStrong : IsStronglyReal (yP : G) := by
     simpa [hback] using
-      chapter2_claim12_stronglyReal_rightConjugateElem (a : G) hyStrong
+      claim_13_stronglyReal_rightConjugateElem (a : G) hyStrong
   exact (hnotStrong (yP : G) (hP_le_V yP.property) hyP2) hyPStrong
 
 private theorem chapter2_claim12_le_normalizer_map_of_isInvariant
@@ -1380,7 +1167,7 @@ private theorem chapter2_claim12_projective_orbit_forces_normalizers_eq
           (hCQ_fixed_Ffix c) (hCQ_delta_mem_Jcomm c)
           (hCQ_faithful_Jcomm c) hCQ_actions_agree hfix
           (fun {_z} hz => chapter2_claim12_smul_mem_smul_subgroup (incl c) L0 hz)
-    obtain ⟨g, hgH12, hgNR⟩ := _root_.IsConcreteLE.exists_of_lt hNRlt
+    obtain ⟨g, hgH12, hgNR⟩ := _root_.exists_mem_notMem_of_lt hNRlt
     let gH : H12 := ⟨g, hgH12⟩
     let A0 : Subgroup U := Pbar.map (h12AutHom gH).toMonoidHom
     have hA0_eq : gH • Pbar = A0 := rfl
@@ -1770,7 +1557,7 @@ private theorem chapter2_claim12_construct_local_index_subgroup
       Nat.card (R1 ⊔ CQ : Subgroup G) = p ^ 3 * (p - 1) := by
     calc
       Nat.card (R1 ⊔ CQ : Subgroup G) = Nat.card R1 * Nat.card CQ :=
-        chapter2_claim12_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+        lemma101_natCard_sup_eq_mul
           R1 CQ hCQ_le_normalizer_R1 hR1_disj_CQ
       _ = p ^ 3 * (p - 1) := by rw [hR1card, hCQcard]
   have hNR_eq_R1_sup_CQ : NR = R1 ⊔ CQ := by
@@ -1789,14 +1576,14 @@ private theorem chapter2_claim12_construct_local_index_subgroup
       (hCQ_le_centralizer_P hcCQ) x hxP).symm
   have hP_le_normalizer_M0 : P ≤ Subgroup.normalizer (M0 : Set G) := by
     intro x hxP
-    exact chapter2_claim12_mem_normalizer_sup
+    exact mem_normalizer_sup'
       (hR1_le_normalizer_T1 (hP_le_R1 hxP))
       (hP_le_normalizer_CQ hxP)
   have hT1_le_normalizer_M0 : T1 ≤ Subgroup.normalizer (M0 : Set G) :=
     le_sup_left.trans (Subgroup.le_normalizer (H := M0))
   have hCQ_le_normalizer_M0 : CQ ≤ Subgroup.normalizer (M0 : Set G) := by
     intro c hc
-    exact chapter2_claim12_mem_normalizer_sup (hCQ_le_normalizer_T1 hc)
+    exact mem_normalizer_sup' (hCQ_le_normalizer_T1 hc)
       (Subgroup.le_normalizer (H := CQ) hc)
   have hR1_le_normalizer_M0 : R1 ≤ Subgroup.normalizer (M0 : Set G) := by
     rw [hR1_eq_T1_sup_P]
@@ -1811,7 +1598,7 @@ private theorem chapter2_claim12_construct_local_index_subgroup
   have hM0card : Nat.card M0 = p ^ 2 * (p - 1) := by
     calc
       Nat.card M0 = Nat.card T1 * Nat.card CQ :=
-        chapter2_claim12_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+        lemma101_natCard_sup_eq_mul
           T1 CQ hCQ_le_normalizer_T1 hT1_disj_CQ
       _ = p ^ 2 * (p - 1) := by rw [hT1card, hCQcard]
   let M : Subgroup H12 := M0.subgroupOf H12
@@ -1936,7 +1723,7 @@ private theorem chapter2_claim12_local_index_after_sylow
   have hTcard : Nat.card T = p := by
     have hprod : Nat.card R = Nat.card T * Nat.card P := by
       rw [hR.1]
-      exact chapter2_claim12_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+      exact lemma101_natCard_sup_eq_mul
         T P hP_le_normalizer_T hR.2.1
     apply Nat.eq_of_mul_eq_mul_right hch.B1.p_prime.pos
     calc
@@ -1980,7 +1767,7 @@ private theorem chapter2_claim12_local_index_after_sylow
     calc
       Nat.card C = Nat.card (R ⊔ CQ : Subgroup G) := by rw [hsupC]
       _ = Nat.card R * Nat.card CQ :=
-        chapter2_claim12_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+        lemma101_natCard_sup_eq_mul
           R CQ hCQ_le_NR hR_disj_CQ
       _ = p ^ 2 * (p - 1) := by rw [hRcardTwo, hCQcard]
   have hNRcard : Nat.card NR = p ^ 3 * (p - 1) := by
@@ -2145,7 +1932,7 @@ private theorem chapter2_claim12_local_index_after_sylow
     change Subgroup.normalizer ((R1 : Subgroup G) : Set G) ≤
       Subgroup.normalizer (T : Set G)
     rw [hT_eq_commutator_map]
-    exact chapter2_claim12_normalizer_le_normalizer_map_subtype_of_characteristic
+    exact normalizer_le_normalizer_map_characteristic
       (R1 : Subgroup G) (_root_.commutator R1)
   let : Fact (IsPGroup p R1) := ⟨R1.isPGroup⟩
   have hTR1center : TR1 ≤ Subgroup.center R1 :=
@@ -2407,7 +2194,7 @@ private theorem chapter2_claim12_local_index_after_sylow
   have hJcommcard : Nat.card Jcomm = p := by
     have hsupCard : Nat.card (Ffix ⊔ Jcomm : Subgroup U) =
         Nat.card Ffix * Nat.card Jcomm :=
-      chapter2_claim12_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+      lemma101_natCard_sup_eq_mul
         Ffix Jcomm hJcomm_le_normalizer_Ffix hFJcompl.disjoint
     rw [hFJcompl.codisjoint.eq_top, Subgroup.card_top, hUcard,
       hFfixcard] at hsupCard
@@ -2472,7 +2259,7 @@ private theorem chapter2_claim12_local_index_after_sylow
     calc
       Nat.card (T1R ⊔ PR1 : Subgroup R1) =
           Nat.card T1R * Nat.card PR1 :=
-        chapter2_claim12_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+        lemma101_natCard_sup_eq_mul
           T1R PR1 hPR1_le_normalizer_T1R hT1R_disj_PR1
       _ = p ^ 2 * p := by rw [hT1Rcard, hPR1card]
       _ = p ^ 3 := by ring

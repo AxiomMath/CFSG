@@ -14,29 +14,6 @@ open Section3
 
 variable {G G' : Type} [Group G] [Group G'] {a z : G}
 
-private theorem Gx_inf_mul_self {H : Type} [Group H] {x t : H} (hx2 : x * x = 1) :
-    Gx x ⊓ Gx (x * t) = Gx x ⊓ Gx t := by
-  have ht_eq : x * (x * t) = t := by rw [← mul_assoc, hx2, one_mul]
-  ext g
-  simp only [Subgroup.mem_inf, mem_Gx]
-  constructor
-  · rintro ⟨hgx, hgxt⟩
-    refine ⟨hgx, ?_⟩
-    calc t * g = x * (x * t) * g := by rw [ht_eq]
-      _ = x * ((x * t) * g) := by rw [mul_assoc]
-      _ = x * (g * (x * t)) := by rw [hgxt]
-      _ = (x * g) * (x * t) := by rw [← mul_assoc]
-      _ = (g * x) * (x * t) := by rw [hgx]
-      _ = g * (x * (x * t)) := by rw [mul_assoc]
-      _ = g * t := by rw [ht_eq]
-  · rintro ⟨hgx, hgt⟩
-    refine ⟨hgx, ?_⟩
-    calc (x * t) * g = x * (t * g) := by rw [mul_assoc]
-      _ = x * (g * t) := by rw [hgt]
-      _ = (x * g) * t := by rw [← mul_assoc]
-      _ = (g * x) * t := by rw [hgx]
-      _ = g * (x * t) := by rw [mul_assoc]
-
 private theorem Gxy_mul_self {H : Type} [Group H] {x t : H} (hx2 : x * x = 1) :
     Gxy x (x * t) = Gxy x t := by
   rw [Gxy_eq_inf x (x * t), Gxy_eq_inf x t, Gx_inf_mul_self hx2]

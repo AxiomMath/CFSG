@@ -25,7 +25,7 @@ theorem star_map_conj {X : Subgroup G} {g : G} (hg : g ∈ H) :
   have e1 : (X.map (MulAut.conj g).toMonoidHom).subgroupOf H =
       (X.subgroupOf H).map (MulAut.conj (⟨g, hg⟩ : ↥H)).toMonoidHom := by
     ext x
-    rw [Subgroup.mem_subgroupOf, A38.mem_map_conj, A38.mem_map_conj, Subgroup.mem_subgroupOf]
+    rw [Subgroup.mem_subgroupOf, burnsideJ27_mem_map_conj, burnsideJ27_mem_map_conj, Subgroup.mem_subgroupOf]
     rfl
   have e2 : (MulAut.conj (QuotientGroup.mk ⟨g, hg⟩ : HStar H)).toMonoidHom.comp
       (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) =
@@ -44,7 +44,7 @@ theorem commute_star_of_commutator_le {X Y : Subgroup G} (hX : X ≤ H) (hY : Y 
     (h : ⁅X, Y⁆ ≤ pCoreOf 2 H) : ∀ a ∈ star H X, ∀ b ∈ star H Y, a * b = b * a := by
   have h1 : ⁅star H X, star H Y⁆ = ⊥ := by
     rw [← P31A.star_commutator hX hY, eq_bot_iff, ← star_pCoreOf_eq_bot (H := H)]
-    exact S126P31.star_mono h
+    exact L1233.star_mono h
   intro a ha b hb
   have h2 := Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1 ha
   exact (Subgroup.mem_centralizer_iff.1 h2 b hb).symm
@@ -70,10 +70,10 @@ theorem mem_normalizer_of_mk_mem_normalizer_star {K : Subgroup G} (hK : K ∈ cC
     t ∈ Subgroup.normalizer (K : Set G) := by
   have hKH : K ≤ H := le_of_mem_cComp hK
   have h1 : (star H K).map (MulAut.conj (QuotientGroup.mk ⟨t, ht⟩ : HStar H)).toMonoidHom =
-      star H K := A38.map_conj_eq_iff.mpr h
+      star H K := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr h
   rw [← star_map_conj ht] at h1
   have hKt : K.map (MulAut.conj t).toMonoidHom ∈ cComp H := map_conj_mem_cComp hK ht
-  exact A38.map_conj_eq_iff.mp (L1233.star_injOn hKt hK h1)
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (L1233.star_injOn hKt hK h1)
 
 theorem le_normalizer_of_oTwoUpper (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hHq : SQTKGroup ↥H)
     {K X : Subgroup G} (hKc : K ∈ cComp H) (hXH : X ≤ H) (hX : oTwoUpper X = X) :

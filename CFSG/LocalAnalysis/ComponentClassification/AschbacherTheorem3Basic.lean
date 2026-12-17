@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -66,36 +68,6 @@ theorem rightConjugate_le_of_mem {A K : Subgroup X} (hA : A ≤ K) {g : X} (hg :
 theorem isPGroup_rightConjugate {A : Subgroup X} (hA : IsPGroup 2 A) (g : X) :
     IsPGroup 2 (rightConjugate A g) :=
   hA.map _
-
-theorem isSylowOf_rightConjugate [Finite X] {P K : Subgroup X} (h : IsSylowOf 2 P K) (g : X) :
-    IsSylowOf 2 (rightConjugate P g) (rightConjugate K g) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff] at h ⊢
-  obtain ⟨hle, hP, hdvd⟩ := h
-  refine ⟨Subgroup.map_mono hle, hP.map _, ?_⟩
-  unfold rightConjugate
-  rw [Subgroup.relIndex_map_map, ((MonoidHom.ker_eq_bot_iff _).mpr (MulAut.conj g⁻¹).injective),
-    sup_bot_eq, sup_bot_eq]
-  exact hdvd
-
-theorem relIndex_sup_of_le_normalizer {A B : Subgroup X}
-    (hB : B ≤ Subgroup.normalizer (A : Set X)) : A.relIndex (A ⊔ B) = A.relIndex B := by
-  have hA : A ≤ A ⊔ B := le_sup_left
-  have hBL : B ≤ A ⊔ B := le_sup_right
-  have : (A.subgroupOf (A ⊔ B)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hA).mpr (sup_le Subgroup.le_normalizer hB)
-  have h1 := Subgroup.relIndex_sup_left (B.subgroupOf (A ⊔ B)) (A.subgroupOf (A ⊔ B))
-  rw [← Subgroup.subgroupOf_sup hA hBL, Subgroup.subgroupOf_self, Subgroup.relIndex_top_right,
-    Subgroup.relIndex_subgroupOf hBL] at h1
-  exact h1
-
-theorem card_sup_of_le_normalizer [Finite X] {A B : Subgroup X}
-    (hB : B ≤ Subgroup.normalizer (A : Set X)) (hAB : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card A (A ⊔ B)
-  rw [inf_eq_left.mpr le_sup_left, relIndex_sup_of_le_normalizer hB, ← Subgroup.inf_relIndex_right,
-    hAB, Subgroup.relIndex_bot_left] at h1
-  rw [← h1, mul_comm]
 
 namespace Frame
 
@@ -243,7 +215,7 @@ theorem rightConjugate_hyp [Finite X] (h : Hyp43 G T Q H) {g : X} (hg : g ∈ G)
     rw [sup_rightConjugate hg, ← rightConjugate_eq_of_mem (Subgroup.mem_sup_left hg :
       g ∈ G ⊔ T)]
     exact rightConjugate_le_rightConjugate h.le_sup g
-  sylow := isSylowOf_rightConjugate h.sylow g
+  sylow := RankTwoSporadic.J2End.isSylowOf_conj h.sylow g
   inf_eq_bot := by
     intro k hk hkH
     have hk' : g * k * g⁻¹ ∈ G := G.mul_mem (G.mul_mem hg hk) (G.inv_mem hg)
@@ -270,7 +242,7 @@ theorem lemma_4_4_one [Finite X] {G T Q H : Subgroup X} (hF : Frame G T)
     exact hmem
   have : Group.IsNilpotent P := hP.isNilpotent
   obtain ⟨x, hxN, hxM⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent M hMtop)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent M hMtop)
   have hxN' : (x : X) ∉ Subgroup.normalizer (T : Set X) := hxM
   have hKle : rightConjugate T x ≤ P ⊓ Subgroup.normalizer (T : Set X) := by
     intro y hy
@@ -292,7 +264,7 @@ theorem lemma_4_4_one [Finite X] {G T Q H : Subgroup X} (hF : Frame G T)
   have hKN : K ≤ Subgroup.normalizer (T : Set X) := hKle.trans inf_le_right
   have hTKP : T ⊔ K ≤ P := sup_le hTP (hKle.trans inf_le_left)
   have hidx1 : T.relIndex (T ⊔ K) = Nat.card T := by
-    rw [relIndex_sup_of_le_normalizer hKN, ← Subgroup.inf_relIndex_right, hinf,
+    rw [zb_relIndex_sup hKN, ← Subgroup.inf_relIndex_right, hinf,
       Subgroup.relIndex_bot_left, rightConjugate_card]
   have hmul := Subgroup.relIndex_mul_relIndex T (T ⊔ K) P le_sup_left hTKP
   rw [hidx1] at hmul
@@ -372,3 +344,44 @@ theorem lemma_4_4_two [Finite X] {G T Q H S : Subgroup X} (hF : Frame G T)
   exact sup_le hTC hKC
 
 end CFSG.ComponentClassification.AschbacherTheorem3
+
+end
+
+namespace CFSG.ComponentClassification.Asc76.L26
+open Subgroup
+open CFSG.ComponentClassification.AschbacherTightEmbedding
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem rightConjugate_inv (A : Subgroup G) (y : G) :
+    rightConjugate (rightConjugate A y) y⁻¹ = A := by
+  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
+
+end CFSG.ComponentClassification.Asc76.L26
+
+namespace CFSG.ComponentClassification.AschbacherTheorem3.FourEight
+open CFSG.ComponentClassification.AschbacherTightEmbedding
+open CFSG.ABGLocalTools
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem isSylowOf_rightConjugate' [Finite X] {p : ℕ} [Fact p.Prime] {P K : Subgroup X}
+    (hP : IsSylowOf p P K) (x : X) :
+    IsSylowOf p (rightConjugate P x) (rightConjugate K x) := by
+  apply isSylowOf_of_card (rightConjugate_le_rightConjugate hP.le x)
+  rw [rightConjugate_card, rightConjugate_card, CFSG.ABGLocalTools.IsSylowOf.card_eq hP]
+
+end CFSG.ComponentClassification.AschbacherTheorem3.FourEight
+
+namespace CFSG.ComponentClassification.RankTwoClassical
+open Subgroup
+open CFSG.ComponentClassification.AschbacherTightEmbedding
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.ComponentClassification.Asc76.L28.rightConjugate_inv_cancel' (Q : Subgroup G) (x : G) :
+    rightConjugate (rightConjugate Q x⁻¹) x = Q := by
+  rw [rightConjugate_mul, inv_mul_cancel, rightConjugate_one]
+
+end CFSG.ComponentClassification.RankTwoClassical

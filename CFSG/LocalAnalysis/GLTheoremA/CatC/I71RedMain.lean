@@ -15,19 +15,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ComponentClassification.Helpers (quasisimple_central_quotient_nonabelian)
 
-private theorem i71_D4_of_isD4 (d : TauCeti.LieTypeIndex) (hd : d.Valid) (h : isD4ThreePowThree d) :
-    ∃ (q : TauCeti.PrimePower) (_hv : (TauCeti.LieTypeIndex.D 4 q).Valid),
-      d = TauCeti.LieTypeIndex.D 4 q ∧ q.p = 3 ∧ 3 ∣ q.exponent := by
-  cases d with
-  | D n q =>
-    by_cases hn : n = 4
-    · subst hn
-      exact ⟨q, hd, rfl, h.1, h.2⟩
-    · exfalso
-      unfold isD4ThreePowThree at h
-      split at h <;> simp_all
-  | _ => exact (show False from h).elim
-
 private theorem isPOmegaEightPlusChar_of_catalog {S : Type} [Group S]
     (h : catalogIs S (onLie isD4ThreePowThree)) : IsPOmegaEightPlusChar 3 S := by
   obtain ⟨i, hi, ⟨e⟩⟩ := h
@@ -36,7 +23,7 @@ private theorem isPOmegaEightPlusChar_of_catalog {S : Type} [Group S]
   | alternating _ _ => exact (show False from hi).elim
   | sporadic _ => exact (show False from hi).elim
   | lie j =>
-    obtain ⟨q, hv, hdq, hq3, -⟩ := i71_D4_of_isD4 j.1 j.2 hi
+    obtain ⟨q, hv, hdq, hq3, -⟩ := i76_D4_of_isD4 j.1 j.2 hi
     have hj : j = ⟨.D 4 q, hv⟩ := Subtype.ext hdq
     subst hj
     exact ⟨q, hv, hq3, ⟨e⟩⟩

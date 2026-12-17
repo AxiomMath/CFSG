@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.SylowPreimageNormalizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,10 +48,6 @@ theorem normalizer_zpowers_eq_centralizer [Finite H] (t : H) (ht : orderOf t = 2
     have hc : Commute x t := Subgroup.mem_centralizer_singleton_iff.mp hx
     exact (hc.zpow_right k).symm.eq
 
-private theorem zpowers_isTwoGroup (t : H) (ht : orderOf t = 2) : IsPGroup 2 (Subgroup.zpowers t) := by
-  apply IsPGroup.of_card (n := 1)
-  rw [Nat.card_zpowers, ht, pow_one]
-
 variable {G : Type*} [Group G] [Finite G] [Finite H]
 
 theorem normalizer_map_eq_centralizer (f : G →* H) (hf : Function.Surjective f)
@@ -59,7 +56,7 @@ theorem normalizer_map_eq_centralizer (f : G →* H) (hf : Function.Surjective f
       Subgroup.centralizer ({t} : Set H) := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [SylowPreimageNormalizer.normalizer_map f hf (Subgroup.zpowers t)
-    (zpowers_isTwoGroup t ht) R, normalizer_zpowers_eq_centralizer t ht]
+    (zpowers_involution_pgroup t ht) R, normalizer_zpowers_eq_centralizer t ht]
 
 end FiveTransitive.InvolutionSylowPreimageNormalizer
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Th
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -363,7 +364,7 @@ theorem thQCentFact_holds : ThQCentFact := by
     refine ⟨fun hv0 => ?_, ?_⟩
     · subst hv0
       have h0 : nf s 0 = z ^ s.val := by simp [nf]
-      rcases ExtraspecialNF.zmod_two_cases s with rfl | rfl
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl
       · rw [h0] at hu2
         simp at hu2
       · rw [h0] at huz
@@ -373,7 +374,7 @@ theorem thQCentFact_holds : ThQCentFact := by
         have := pow_orderOf_eq_one (nf s v)
         rwa [hu2] at this
       rw [h1] at h2
-      rcases ExtraspecialNF.zmod_two_cases (ExtraspecialNF.qf c v) with h | h
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ExtraspecialNF.qf c v) with h | h
       · exact h
       · rw [h, ExtraspecialNF.val_one_two, pow_one] at h2
         exact absurd h2.symm z_ne_one

@@ -1,10 +1,10 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.GraphQC
-public import Certificates.Certificate21153
-public import Certificates.Certificate21154
-public import Certificates.Certificate21155
 public import CFSG.Sporadic.Co1Patterson.GraphDist
+import Certificates.Kernel.Co1P.C21153
+import Certificates.Kernel.Co1P.C21154
+import Certificates.Kernel.Co1P.C21155
 
 public section
 
@@ -19,53 +19,26 @@ open Subgroup CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block CFSG.Sporadic.Sma
 open CFSG.Blueprint (NativeSporadic.Co1)
 
 theorem ronan_check2_0 : ronanCheck2 0 = true :=
-  Certificates.certificate21153.1
+  CertificateChecks.KernelCo1P.c21153.1
 
 theorem ronan_check2_1 : ronanCheck2 1 = true :=
-  Certificates.certificate21153.2
-
-theorem q2_check_0 : q2Check 0 = true :=
-  Certificates.certificate21154.1
-
-theorem q2_check_1 : q2Check 1 = true :=
-  Certificates.certificate21154.2.1
-
-theorem q2_check_2 : q2Check 2 = true :=
-  Certificates.certificate21154.2.2.1
-
-theorem q2_check_3 : q2Check 3 = true :=
-  Certificates.certificate21154.2.2.2
-
-theorem q2_check_4 : q2Check 4 = true :=
-  Certificates.certificate21155.1
-
-theorem q2_check_5 : q2Check 5 = true :=
-  Certificates.certificate21155.2.1
-
-theorem q2_check_6 : q2Check 6 = true :=
-  Certificates.certificate21155.2.2
-
-theorem ronanCheck2_true {t : ℕ} (ht : t < 2) :
-    ronanCheck2 t = true := by
-  interval_cases t
-  · exact ronan_check2_0
-  · exact ronan_check2_1
+  CertificateChecks.KernelCo1P.c21153.2
 
 theorem q2Check_true {t : ℕ}
     (ht : t < 7) : q2Check t = true := by
   interval_cases t
-  · exact q2_check_0
-  · exact q2_check_1
-  · exact q2_check_2
-  · exact q2_check_3
-  · exact q2_check_4
-  · exact q2_check_5
-  · exact q2_check_6
+  · exact CertificateChecks.KernelCo1P.q2_0
+  · exact CertificateChecks.KernelCo1P.q2_1
+  · exact CertificateChecks.KernelCo1P.q2_2
+  · exact CertificateChecks.KernelCo1P.q2_3
+  · exact CertificateChecks.KernelCo1P.q2_4
+  · exact CertificateChecks.KernelCo1P.q2_5
+  · exact CertificateChecks.KernelCo1P.q2_6
 
 
 theorem dist_smul (g : NativeSporadic.Co1) (u v : Vt) :
     (a2Graph aNC).dist (g • u) (g • v) = (a2Graph aNC).dist u v := by
-  have := iso_dist_eq (conjIso (t := aNC) g) u v
+  have := SimpleGraph.Iso.dist_eq (conjIso (t := aNC) g) u v
   rwa [conjIso_apply, conjIso_apply] at this
 
 theorem forall_of_rep (P : Vt → Vt → Prop)
@@ -205,7 +178,7 @@ theorem ronanCheck2_parts {t : ℕ} (ht : t < 2) :
             dcls (ptSet orbE) (atK orbE k (repRows (farReps.getD t 0))) == 2 &&
             dcls (ptSet orbE) (atK orbE k (vtxR gp.1 gp.2)) == 2
         | none => false)) = true := by
-  have h := ronanCheck2_true ht
+  have h := CertificateChecks.KernelCo1P.ronan2 ht
   unfold ronanCheck2 at h
   rw [Bool.and_eq_true, List.all_eq_true] at h
   exact ⟨h.1, fun m hm => h.2 m (List.mem_range.2 hm)⟩

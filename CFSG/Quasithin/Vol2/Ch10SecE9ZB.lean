@@ -105,7 +105,7 @@ theorem twentyfour_dvd (h24 : p % 24 = 11 ∨ p % 24 = 13) : 24 ∣ p ^ 2 - 1 :=
 theorem twelve_mul_dvd_card (h24 : p % 24 = 11 ∨ p % 24 = 13) :
     12 * p ∣ Nat.card PSL(2, ZMod p) := by
   have hp2 : p ≠ 2 := by rintro rfl; omega
-  rw [CFSG.GorensteinWalter.psl2_card_formula (ZMod p) (C10P34.isOddPrimePower_card hp2),
+  rw [CFSG.GorensteinWalter.psl2_card_formula (ZMod p) (E2.E22N.E111L.isOddPrimePower_zmod hp2),
     Nat.card_zmod]
   obtain ⟨m, hm⟩ := twentyfour_dvd h24
   rw [hm, show p * (24 * m) = 2 * (12 * p * m) by ring, Nat.mul_div_cancel_left _ two_pos]

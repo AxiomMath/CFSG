@@ -24,7 +24,7 @@ theorem eichler_pow_three [Finite F] (hF3 : Nat.card F = 3) (u w : V) :
     have h2w : polar Q u (w + w) = 0 := by rw [polar_add_right, hw, add_zero]
     have h3F : (3 : F) = 0 := by
       have : Fintype F := Fintype.ofFinite F
-      have h := FiniteField.cast_card_eq_zero F
+      have h := Nat.cast_card_eq_zero F
       rw [← Nat.card_eq_fintype_card, hF3] at h
       exact_mod_cast h
     have h3 : w + w + w = 0 := by

@@ -20,22 +20,12 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem kbr_not_isPGroup_of_simple {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : ¬ IsPGroup 2 X := by
-  intro hP
-  have hne : Subgroup.center X ≠ ⊥ := hP.bot_lt_center.ne'
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center X) with h1 | h1
-  · exact hne h1
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center X := by rw [h1]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 theorem not_isPGroup_of_isCalL1 {X : Type} [Group X] [Finite X] (h : IsCalL1 X) :
     ¬ IsPGroup 2 X := by
   obtain ⟨n, hn_odd, hn_gt1, hL2 | hSz | hL3⟩ := h
   ·
     have hm : StatedClassicalModel X .PSL 2 2 n := hL2.statedClassicalModel (by decide)
-    have : IsSimpleGroup X := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm
+    have : IsSimpleGroup X := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm
     obtain ⟨-, F, _, _, hF, ⟨eF⟩⟩ := hm
     have hn2 : 2 ≤ n := by omega
     have hcard : 3 < Nat.card F := by
@@ -56,12 +46,12 @@ theorem not_isPGroup_of_isCalL1 {X : Type} [Group X] [Finite X] (h : IsCalL1 X) 
       (CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_twistedB2 hSz)
   ·
     have hm : StatedClassicalModel X .PSL 3 2 n := hL3.statedClassicalModel (by decide)
-    have : IsSimpleGroup X := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm
+    have : IsSimpleGroup X := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm
     obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨eF⟩⟩ := hm
     have hcard : Nat.card X = Nat.card (StatedProj (StatedSL 3 F)) := Nat.card_congr eF.toEquiv
     have hord :=
       CFSG.GH74.GLS.IVK.Proofs2.Lemma44bOrd.card_statedProj_statedSL_three_mul (F := F)
-    refine kbr_not_isPGroup_of_simple (X := X) ?_
+    refine kbr_not_isPGroup_of_simple (T := X) ?_
     refine exists_noncomm_of_simple_of_pow_three_dvd (X := X)
       Nat.prime_two (g := Nat.gcd 3 (Nat.card F - 1))
       ((Nat.dvd_prime Nat.prime_three).1 (Nat.gcd_dvd_left 3 _)) ?_
@@ -201,7 +191,7 @@ theorem MinCex183.two_quotient_img (c : MinCex183 D V₀ V H i) (h1 : ¬ Concl18
     exact hN.conj_mem (π j) (Subgroup.mem_comap.mp hj) (π ⟨h, hh⟩)
   have hN'K : ¬ N' ≤ kerMV V H := by
     intro hle
-    obtain ⟨r, hrN, hrK⟩ := IsConcreteLE.not_le_iff_exists.mp hNK
+    obtain ⟨r, hrN, hrK⟩ := not_le_iff_exists_mem_notMem.mp hNK
     obtain ⟨j, -, hj⟩ := M.mem_img.1 r.2
     have hjr : π j = r := Subtype.ext ((hπval j).trans hj)
     have hjN' : (j : G) ∈ N' := by
@@ -497,3 +487,31 @@ end Final
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem w183fourbig_two_le_mRank_of_mem {D : Data G} {V₀ V H : Subgroup G} {i : ℕ}
+    (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H D.T))
+    (hbig : ∀ g' : G, Gam183 V H (eOmegaZ H D.T) i g' →
+      3 ≤ (Subgroup.centralizer (eOmegaZ H D.T : Set G)).relIndex (vInH V H g'))
+    {A : Subgroup (LGL 2 M.W)} (hA : A ∈ Ctx188.packFamilyU D V H i M) :
+    2 ≤ mRank A := by
+  obtain ⟨g', hgam, rfl⟩ := hA
+  have hab : IsElemAbelian 2 (vInH V H g') :=
+    (E3.isElemAbelian_conjSubgroup x.hyp.setting.isElemAbelian g').mono inf_le_left
+  obtain ⟨-, hA4⟩ := four_le_card_img M inf_le_right hab (hbig g' hgam)
+  have hAH : M.img (vInH V H g') ≤ M.img H := M.img_mono inf_le_right
+  have hA4' : 4 ≤ Nat.card ↥(M.img (vInH V H g')) :=
+    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv) ▸ hA4
+  have hp : 2 ^ 2 ≤ Nat.card ↥(M.img (vInH V H g')) := by simpa using hA4'
+  have hlog := Nat.le_log_of_pow_le (by norm_num : 1 < 2) hp
+  simpa only [mRank] using hlog
+
+end CFSG.LocalAnalysis.WeakClosure81

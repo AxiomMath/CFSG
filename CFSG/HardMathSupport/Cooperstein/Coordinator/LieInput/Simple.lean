@@ -21,7 +21,7 @@ theorem leviStructure_improper {Y : Type} [Group Y] [Finite Y] (hq : CFSG.IsQuas
     LeviStructure (⊤ : Subgroup Y) R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq' : CFSG.IsQuasisimple ↥(⊤ : Subgroup Y) :=
-    isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hq
+    LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hq
   have hR2 : IsPGroup 2 R := by rw [hR]; exact pCoreOf_isPGroup 2 _
   have hN : (⊤ : Subgroup Y) ≤ Subgroup.normalizer (R : Set Y) := by
     intro x _
@@ -44,7 +44,7 @@ theorem leviStructure_improper {Y : Type} [Group Y] [Finite Y] (hq : CFSG.IsQuas
         Y ⧸ Subgroup.center Y := quotCenterCongr Subgroup.topEquiv
     have e2 : Y ⧸ Subgroup.center Y ≃* Y :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    exact isClassicalTwoOrG2_of_mulEquiv (e1.trans e2).symm hcl
+    exact AGLEmbedding.isClassicalTwoOrG2_of_iso (e1.trans e2).symm hcl
   refine ⟨1, fun _ => ⊤, ⊥, le_rfl, bot_le, inferInstance, ?_, ?_, ?_⟩
   · intro i
     exact ⟨le_inf le_top hN, hq', hclTop, bot_le⟩

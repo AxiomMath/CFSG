@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7Std
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4c
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypG
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,29 +15,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 namespace Seven
 
 variable {H : Type} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem normalizer_le_normalizer_centralizer' {K : Subgroup H} :
-    normalizer (K : Set H) ≤ normalizer (centralizer (K : Set H) : Set H) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hx k hk
-    have hk' : g⁻¹ * k * g ∈ K := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) k).mp hk
-      rwa [inv_inv] at this
-    have h1 := hx _ hk'
-    calc k * (g * x * g⁻¹) = g * ((g⁻¹ * k * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * k * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * k := by group
-  · intro hx k hk
-    have hk' : g * k * g⁻¹ ∈ K := (mem_normalizer_iff.mp hg k).mp hk
-    have h1 := hx _ hk'
-    calc k * x = g⁻¹ * ((g * k * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * k * g⁻¹)) * g := by rw [h1]
-      _ = x * k := by group
 
 theorem isStandardSubgroup_of_sylow {K : Subgroup H} {b : H} (hb : orderOf b = 2)
     (hKq : IsQuasisimple ↥K) (hKb : K ≤ centralizer ({b} : Set H))
@@ -70,7 +49,7 @@ theorem isStandardSubgroup_of_sylow {K : Subgroup H} {b : H} (hb : orderOf b = 2
       (IsPGroup.of_card (p := 2) (n := 1) (by rw [Nat.card_zpowers, ht, pow_one]))
     refine ⟨c, hc, ?_⟩
     have h1 := hct t (mem_zpowers t)
-    rcases eq_one_or_of_mem_zpowers hb h1 with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_two hb h1 with h2 | h2
     · exfalso
       have : t = 1 := by
         calc t = c⁻¹ * (c * t * c⁻¹) * c := by group
@@ -104,7 +83,7 @@ theorem isStandardSubgroup_of_sylow {K : Subgroup H} {b : H} (hb : orderOf b = 2
     obtain ⟨⟨t, ht⟩, htord⟩ := exists_prime_orderOf_dvd_card' (G := ↥(C ⊓ conjugate C g)) 2 h2
     rw [Subgroup.orderOf_mk] at htord
     obtain ⟨htC, htCg⟩ := mem_inf.mp ht
-    rw [mem_conjugate_iff] at htCg
+    rw [SolAltLit.mem_conjugate_iff_conj] at htCg
     obtain ⟨c, hcC, hc⟩ := hinv t htC htord
     have h3 : orderOf (g * t * g⁻¹) = 2 := by
       rw [← htord]
@@ -116,11 +95,11 @@ theorem isStandardSubgroup_of_sylow {K : Subgroup H} {b : H} (hb : orderOf b = 2
         _ = (c' * (g * t * g⁻¹) * c'⁻¹) * (c' * g * c⁻¹) := by group
         _ = b * (c' * g * c⁻¹) := by rw [hc']
     have hmN : c' * g * c⁻¹ ∈ normalizer (C : Set H) :=
-      normalizer_le_normalizer_centralizer' (hbN hm)
+      normalizer_le_normalizer_centralizer_self (hbN hm)
     apply hg
     have := mul_mem (mul_mem (inv_mem (le_normalizer hc'C)) hmN) (le_normalizer hcC)
     rwa [show c'⁻¹ * (c' * g * c⁻¹) * c = g by group] at this
-  · exact le_antisymm hNC normalizer_le_normalizer_centralizer'
+  · exact le_antisymm hNC normalizer_le_normalizer_centralizer_self
   ·
     intro g hKK
     obtain ⟨V, hVK, hV2, hV4⟩ := hV
@@ -137,7 +116,7 @@ theorem isStandardSubgroup_of_sylow {K : Subgroup H} {b : H} (hb : orderOf b = 2
       rintro _ ⟨x, hx, rfl⟩
       exact hc x hx
     have h4 := Subgroup.card_le_of_le hle
-    rw [Subgroup.card_map_of_injective (MulAut.conj c).injective, card_conjugate, hV4,
+    rw [Subgroup.card_map_of_injective (MulAut.conj c).injective, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hV4,
       Nat.card_zpowers, hb] at h4
     omega
 
@@ -170,7 +149,7 @@ theorem isTwoPComponent_of_isPComponent' {L : Subgroup H} (hL : IsPComponent 2 L
     unfold IsPComponent
     simp only [AssemblyBPredicates.isComponentOf_top_iff_native,
       AssemblyBPredicates.isSubnormal_top_iff_mathlib]
-  exact (key _ (B5a.assembly_oddCore_eq H)).mpr hL
+  exact (key _ (Assembly.Dichotomy.oddCore_eq_pPrimeCore H)).mpr hL
 
 end Seven
 
@@ -214,7 +193,7 @@ theorem isStandardSubgroup_K
   obtain ⟨b, hb, hBb⟩ := exists_eq_zpowers_of_card_two hB
   have hWb : normalizer (h.B : Set H) = centralizer ({b} : Set H) := by
     rw [hBb]
-    exact UnbalancedCorr.normalizer_zpowers_eq_centralizer hb
+    exact normalizer_zpowers_eq hb
   obtain ⟨hKW, -⟩ := h.isPComponent_K
   have hKV := h.K_eq_V hKa
   have hKb : h.K ≤ centralizer ({b} : Set H) := hWb ▸ hKW
@@ -233,13 +212,13 @@ theorem isStandardSubgroup_K
     exact h1.of_le hBcent (centralizer_le_coreActionKernel _)
   have hV : ∃ V : Subgroup H, V ≤ h.K ∧ IsPGroup 2 V ∧ Nat.card V = 4 := by
     have e : ↥h.K ⧸ CFSG.oddCore ↥h.K ≃* ↥h.K ⧸ pPrimeCore 2 ↥h.K :=
-      QuotientGroup.quotientMulEquivOfEq (GSLit.oddCore_eq_pPrimeCore_two h.K)
+      QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two h.K)
     have hA : IsQuasisimple (↥h.K ⧸ CFSG.oddCore ↥h.K) :=
       LocalCores.isQuasisimple_of_mulEquiv e.symm h.toHyp52.isQuasisimple_K
     have h2 := UnbalancedGS.small_source_models_force_rank_at_least_two hA
       (Or.inl ⟨p, 2 * f, hp, hp.odd_of_ne_two hp2, by omega,
         SectionRank.statedClassicalModel_of_mulEquiv e
-          (GSLit.statedClassicalModel_of_lieModel_psl_two hKL)⟩)
+          (FooteLit.statedClassicalModel_of_lieModel_psl_two hKL)⟩)
     obtain ⟨E, hE, hE4⟩ := UnbalancedCorr.exists_four_of_two_le_pRank h2
     refine ⟨E.map h.K.subtype, map_subtype_le _, ?_, ?_⟩
     · exact (IsPGroup.of_card (p := 2) (n := 2) (by rw [hE4]; norm_num)).map _
@@ -253,7 +232,7 @@ theorem not_normal_K (hLB : Assembly.ComponentType.LocalBProperty H)
   obtain ⟨hKW, -⟩ := h.isPComponent_K
   have hWb : normalizer (h.B : Set H) = centralizer ({b} : Set H) := by
     rw [hBb]
-    exact UnbalancedCorr.normalizer_zpowers_eq_centralizer hb
+    exact normalizer_zpowers_eq hb
   obtain ⟨-, -, hC, -, huniq⟩ := h.generalizedFitting_simple
   have hKc : IsComponent h.K := ⟨h.isQuasisimple_K hLB, hKn.isSubnormal⟩
   have hKeq := huniq h.K hKc

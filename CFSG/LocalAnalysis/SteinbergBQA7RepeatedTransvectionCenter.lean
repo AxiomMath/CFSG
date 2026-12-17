@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergBVA7TransvectionPairingForm
 public import CFSG.LocalAnalysis.SteinbergBXA7LinearBlockExpansion
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,7 +28,7 @@ theorem mem_centerFunctionals_add {f : Dual (ZMod 2) V} {s t : V}
 
 theorem mem_centerFunctionals_smul {f : Dual (ZMod 2) V} {s : V}
     (hs : f ∈ centerFunctionals N s) (c : ZMod 2) : f ∈ centerFunctionals N (c • s) := by
-  rcases zmodTwo_eq_zero_or_eq_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul]
     exact mem_centerFunctionals_zero f
   · rwa [one_smul]
@@ -61,10 +64,10 @@ theorem containsBlock_span_ker {w : V} {h : Dual (ZMod 2) V} (hw : h w = 1) :
   have hw0 : w ≠ 0 := fun e => by rw [e, map_zero] at hw; exact zero_ne_one hw
   have hgw : (g : Module.End (ZMod 2) V) w = w := by
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (hgS w (Submodule.mem_span_singleton_self w))
-    rcases zmodTwo_eq_zero_or_eq_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exfalso
       apply hw0
-      rw [← gl_inv_apply_apply g w, ← hc, zero_smul, map_zero]
+      rw [← gl_inv_apply g w, ← hc, zero_smul, map_zero]
     · rw [← hc, one_smul]
   have hg1 : g = 1 := by
     refine Units.ext (LinearMap.ext fun x => ?_)
@@ -110,7 +113,7 @@ theorem enlarge_by {S C : Submodule (ZMod 2) V} (hSC : IsCompl S C) (hL : Contai
       (Submodule.add_mem _ (Submodule.mem_sup_left hp) (Submodule.smul_mem _ _ hc₁)) (hμ₁ _ hq)
   · intro g hg hgC₁
     have hgc0 : (g : Module.End (ZMod 2) V) c ≠ 0 := fun h => hc0 (by
-      rw [← gl_inv_apply_apply g c, h, map_zero])
+      rw [← gl_inv_apply g c, h, map_zero])
     obtain ⟨n, hn, hnc, hnS, hnC⟩ := exists_mover hSC hcF hμS hμc hμF (hg c hc₁) hgc0
     have hfix : ∀ y ∈ C, ((n * g : LinearMap.GeneralLinearGroup (ZMod 2) V) :
         Module.End (ZMod 2) V) y = y := by
@@ -157,7 +160,7 @@ theorem exists_center_eq_one {φ : Dual (ZMod 2) V}
   push Not at hcon
   exact hφ (LinearMap.ext_on hspan fun v hv => by
     rw [LinearMap.zero_apply]
-    exact zmodTwo_eq_zero_of_ne_one (hcon v hv))
+    exact eq_zero_of_ne_one (hcon v hv))
 
 theorem mem_transvectionCenters_of {u : V} {f : Dual (ZMod 2) V} (hu : u ≠ 0) (hf : f ≠ 0)
     (hfF : f ∈ centerFunctionals N u) : u ∈ transvectionCenters N := by
@@ -176,12 +179,12 @@ theorem eq_top_of_two_functionals [FiniteDimensional (ZMod 2) V] (hV : 2 ≤ fin
   have huΔ := mem_transvectionCenters_of hu hf hfF
   obtain ⟨v, hvΔ, hfv⟩ := exists_center_eq_one hspan hf
   obtain ⟨h, hhF, hhv, hh0⟩ : ∃ h ∈ centerFunctionals N u, h v = 0 ∧ h ≠ 0 := by
-    rcases zmodTwo_eq_zero_or_eq_one (g v) with hgv | hgv
+    rcases zmod2_cases (g v) with hgv | hgv
     · exact ⟨g, hgF, hgv, hg⟩
     · refine ⟨f + g, (centerFunctionals N u).add_mem hfF hgF, ?_, fun h0 => hfg ?_⟩
       · rw [LinearMap.add_apply, hfv, hgv]
         rfl
-      · calc f = f + g + g := by rw [add_assoc, BinaryTransvection.add_self_eq_zero, add_zero]
+      · calc f = f + g + g := by rw [add_assoc, f2_add_self, add_zero]
           _ = g := by rw [h0, zero_add]
   have hhuv : h ∈ centerFunctionals N u ⊓ LinearMap.ker (Dual.eval (ZMod 2) V v) :=
     Submodule.mem_inf.2 ⟨hhF, by rw [LinearMap.mem_ker, Dual.eval_apply]; exact hhv⟩
@@ -196,7 +199,7 @@ theorem eq_top_of_two_functionals [FiniteDimensional (ZMod 2) V] (hV : 2 ≤ fin
   have hFuv : h ∈ centerFunctionals N (u + v) := mem_centerFunctionals_add hhF hhFv
   have huvΔ : u + v ∈ transvectionCenters N := by
     refine mem_transvectionCenters_of (fun e => huv ?_) hh0 hFuv
-    calc u = u + v + v := by rw [add_assoc, BinaryTransvection.add_self_eq_zero, add_zero]
+    calc u = u + v + v := by rw [add_assoc, f2_add_self, add_zero]
       _ = v := by rw [e, zero_add]
   have hne : ∀ x, h x = 0 → x ≠ w := fun x hx e => by
     rw [e, hhw] at hx
@@ -210,14 +213,14 @@ theorem eq_top_of_two_functionals [FiniteDimensional (ZMod 2) V] (hV : 2 ≤ fin
       ∃ b ∈ centerFunctionals N w, b u = 0 ∧ b v = 1 := by
     have hadd := fun (φ ψ : Dual (ZMod 2) V) (hφ : φ ∈ centerFunctionals N w)
       (hψ : ψ ∈ centerFunctionals N w) => (centerFunctionals N w).add_mem hφ hψ
-    rcases zmodTwo_eq_zero_or_eq_one (φ₁ v) with h1 | h1 <;>
-      rcases zmodTwo_eq_zero_or_eq_one (φ₂ u) with h2 | h2
+    rcases zmod2_cases (φ₁ v) with h1 | h1 <;>
+      rcases zmod2_cases (φ₂ u) with h2 | h2
     · exact ⟨φ₁, hφ₁F, hφ₁u, h1, φ₂, hφ₂F, h2, hφ₂v⟩
     · refine ⟨φ₁, hφ₁F, hφ₁u, h1, φ₁ + φ₂, hadd _ _ hφ₁F hφ₂F, ?_, ?_⟩ <;>
         simp only [LinearMap.add_apply, hφ₁u, h1, h2, hφ₂v] <;> rfl
     · refine ⟨φ₁ + φ₂, hadd _ _ hφ₁F hφ₂F, ?_, ?_, φ₂, hφ₂F, h2, hφ₂v⟩ <;>
         simp only [LinearMap.add_apply, hφ₁u, h1, h2, hφ₂v] <;> rfl
-    · rcases zmodTwo_eq_zero_or_eq_one (φ₃ u) with h3 | h3
+    · rcases zmod2_cases (φ₃ u) with h3 | h3
       · have h3' : φ₃ v = 1 := by
           rw [h3, zero_add] at hφ₃uv
           exact hφ₃uv

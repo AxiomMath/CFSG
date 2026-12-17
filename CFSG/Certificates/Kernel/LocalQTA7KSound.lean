@@ -7,6 +7,9 @@ public import CFSG.Certificates.Kernel.LocalQTLatKSound
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Enc
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermEnc
 public import CFSG.Certificates.Kernel.LocalQTChainMSound
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -109,7 +112,7 @@ theorem sizes7_sound (C : List Lvl) (hI : chainInj 7 C = true) (Ls : List (List 
   unfold sizes7 at h
   rw [P.andB_iff, P.andB_iff, LK.eqL_iff, allA_eq_true] at h
   obtain ⟨hok, hoks, he⟩ := h
-  rw [← he, LK.recMap (fun G => (bfsM 7 C (chainF C) G d).size), List.map_map]
+  rw [← he, listRec_map (fun G => (bfsM 7 C (chainF C) G d).size), List.map_map]
   refine List.map_congr_left fun G hG => ?_
   have hb := hoks _ (List.mem_map_of_mem hG)
   simp only [Function.comp]
@@ -122,7 +125,7 @@ theorem setEq_of_setEqM {C : List Lvl} (hok : chainOK 7 C = true) (hI : chainInj
     (h : setEqM (bfsM 7 C (chainF C) (L.map rc7) d) (bfsM 7 C (chainF C) (K.map rc7) d) = true) :
     Seven.setEq (Seven.bfsSet L d) (Seven.bfsSet K d) = true := by
   unfold setEqM at h
-  rw [P.andB_iff, P.andB_iff, P.andB_iff, P.beq_iff, P.beq_iff] at h
+  rw [P.andB_iff, P.andB_iff, P.andB_iff, beq_eq_true, beq_eq_true] at h
   obtain ⟨ha, hb, hs, hm⟩ := h
   have hA := rep7 hok hI L d ha
   have hB := rep7 hok hI K d hb
@@ -161,7 +164,7 @@ theorem addM_bit {n F : ℕ} {C : List Lvl} {S : SetM × List ℕ} {y i : ℕ}
   · change CFSG.KC.Ord.andB S.1.ok (Nat.blt (idxM n C F y) F) = true at hok
     change (S.1.mask ||| 2 ^ idxM n C F y).testBit i = true at h
     rw [Nat.testBit_or, Bool.or_eq_true, Nat.testBit_two_pow, decide_eq_true_iff] at h
-    exact h.imp_right fun e => ⟨e, P.blt_iff.1 (P.andB_iff.1 hok).2⟩
+    exact h.imp_right fun e => ⟨e, blt_eq_true.1 (P.andB_iff.1 hok).2⟩
 
 abbrev DcInv (n F : ℕ) (C : List Lvl) (L : List ℕ) (r : ℕ) (st : SetM × List ℕ) : Prop :=
   st.1.ok = true → ∀ i, st.1.mask.testBit i = true →
@@ -245,9 +248,6 @@ theorem cover7_sound (C : List Lvl) (hI : chainInj 7 C = true) (D R : List Seven
     rw [Std.HashSet.mem_toList, bfsSet7_eq]
     exact (hmem b).2 hb'
 
-theorem iffB_iff {a b : Bool} : iffB a b = true ↔ (a = true ↔ b = true) := by
-  cases a <;> cases b <;> simp [iffB, CFSG.KC.Ord.notB]
-
 theorem memIff7_sound {C : List Lvl} (hI : chainInj 7 C = true) (G : List Seven.P7) {d : ℕ}
     {p : ℕ → Bool} (h : memIff7 C d (G.map code) p = true) :
     ∀ x : Seven.P7, Perm.sign x = 1 →
@@ -259,7 +259,7 @@ theorem memIff7_sound {C : List Lvl} (hI : chainInj 7 C = true) (G : List Seven.
   obtain ⟨hok, hb, hall⟩ := h
   have hx' := hall x
   beta_reduce at hx'
-  rw [P.impB_iff, P.even_code (by norm_num), iffB_iff] at hx'
+  rw [P.impB_iff, P.even_code (by norm_num), M.GrpP.iffB_iff'] at hx'
   have hx'' : memM 7 C (chainF C) (bfsM 7 C (chainF C) (G.map code) d) (rc7 (Seven.R7.enc x)) =
       true ↔ p (code x) = true := by
     rw [rc7_enc]
@@ -276,7 +276,7 @@ theorem fix7_sound (C : List Lvl) (hI : chainInj 7 C = true) (G : List Seven.P7)
     ∀ x : Seven.P7, Perm.sign x = 1 →
       ((Seven.bfsSet (G.map Seven.R7.enc) d).contains (Seven.R7.enc x) = true ↔ x k = k) := by
   intro x hx
-  rw [memIff7_sound hI G h x hx, img7, P.beq_iff, Fin.val_inj]
+  rw [memIff7_sound hI G h x hx, img7, beq_eq_true, Fin.val_inj]
 
 theorem pair7_sound (C : List Lvl) (hI : chainInj 7 C = true) (G : List Seven.P7) {d : ℕ}
     (a b : Fin 7)
@@ -288,8 +288,8 @@ theorem pair7_sound (C : List Lvl) (hI : chainInj 7 C = true) (G : List Seven.P7
       ((Seven.bfsSet (G.map Seven.R7.enc) d).contains (Seven.R7.enc x) = true ↔
         (x a = a ∨ x a = b) ∧ (x b = a ∨ x b = b)) := by
   intro x hx
-  rw [memIff7_sound hI G h x hx, P.andB_iff, P.orB_iff, P.orB_iff, img7, img7, P.beq_iff,
-    P.beq_iff, P.beq_iff, P.beq_iff, Fin.val_inj, Fin.val_inj, Fin.val_inj, Fin.val_inj]
+  rw [memIff7_sound hI G h x hx, P.andB_iff, P.orB_iff, P.orB_iff, img7, img7, beq_eq_true,
+    beq_eq_true, beq_eq_true, beq_eq_true, Fin.val_inj, Fin.val_inj, Fin.val_inj, Fin.val_inj]
 
 end CFSG.KC.LQT.L
 

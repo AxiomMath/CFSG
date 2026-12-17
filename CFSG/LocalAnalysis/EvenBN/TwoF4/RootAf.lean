@@ -23,9 +23,9 @@ theorem sylowVec_mem_rootV_five_sup_R1 (hK : Nat.card K = 2 ^ (2 * a + 1)) {x : 
     hx 3 (by decide), hx 5 (by decide), hx 9 (by decide)]
   simp only [rootElt_zero, one_mul, mul_one]
   have hR : ∀ k : Idx, k.isR1 = true → ∀ c, rootElt K a k c ∈ rootV K a .i5 ⊔ R1 K a :=
-    fun k hk c => mem_sup_right (rootElt_mem_R1 hk c)
+    fun k hk c => Subgroup.mem_sup_right (rootElt_mem_R1 hk c)
   exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (hR .i8 rfl _) (hR .i11 rfl _))
-    (mem_sup_left (rootElt_mem_rootV _ _))) (hR .i12 rfl _)) (hR .i9 rfl _)) (hR .i10 rfl _)
+    (Subgroup.mem_sup_left (rootElt_mem_rootV _ _))) (hR .i12 rfl _)) (hR .i9 rfl _)) (hR .i10 rfl _)
 
 end Model
 
@@ -98,7 +98,7 @@ theorem exists_R_comm_eq {z : G} (hz : z ∈ d.RA1) :
     ∃ r ∈ h.R, ∀ y ∈ h.R₁, ⁅z, y⁆ = ⁅r, y⁆ := by
   obtain ⟨r, hr, a, ha, rfl⟩ := d.exists_mul_of_mem_RA1 hz
   refine ⟨r, hr, fun y hy => ?_⟩
-  rw [commutatorElement_mul_left_eq,
+  rw [commutatorElement_mul_left_eq_conj_mul,
     commutatorElement_eq_one_iff_mul_comm.2 (d.A1_comm ha (d.R₁_le_A1 hy)), mul_one,
     mul_inv_cancel, one_mul]
 
@@ -125,7 +125,7 @@ theorem mem_V5_sup_A1_of_rb {z : G} (hz : z ∈ d.RA1) (h11 : h.rb z .i11 = 0)
   have hrb : ∀ k : Idx, k.isR1 = true → h.rb (r * a) k = h.rb r k := fun k hk => by
     obtain ⟨r', -, e⟩ := d.exists_R_comm_eq hz
     simp only [Setup.rb]
-    rw [commutatorElement_mul_left_eq,
+    rw [commutatorElement_mul_left_eq_conj_mul,
       commutatorElement_eq_one_iff_mul_comm.2 (d.A1_comm ha (d.R₁_le_A1
         (h.elt_rootElt_mem_R₁ hk 1))), mul_one, mul_inv_cancel, one_mul]
   rw [hrb .i11 rfl] at h11
@@ -133,7 +133,7 @@ theorem mem_V5_sup_A1_of_rb {z : G} (hz : z ∈ d.RA1) (h11 : h.rb z .i11 = 0)
   rw [hrb .i9 rfl] at h9
   rw [hrb .i8 rfl] at h8
   have hr' := h.mem_V5_sup_R₁_of_rb hr h11 h10 h9 h8
-  exact mul_mem ((sup_le_sup_left d.R₁_le_A1 _) hr') (mem_sup_right ha)
+  exact mul_mem ((sup_le_sup_left d.R₁_le_A1 _) hr') (Subgroup.mem_sup_right ha)
 
 theorem rb_mul {z z' : G} (hz : z ∈ d.RA1) (hz' : z' ∈ d.RA1) {k : Idx} (hk : k.isR1 = true) :
     h.rb (z * z') k = h.rb z k + h.rb z' k := by
@@ -143,7 +143,7 @@ theorem rb_mul {z z' : G} (hz : z ∈ d.RA1) (hz' : z' ∈ d.RA1) {k : Idx} (hk 
   have hzc : z ∈ centralizer (h.V .i12 : Set G) :=
     centralizer_le (SetLike.coe_subset_coe.2 d.V12_le_W12) (d.RA1_le_A hz).2.1
   simp only [Setup.rb]
-  rw [commutatorElement_mul_left_eq, ← mem_centralizer_iff.1 hzc _ h2, mul_inv_cancel_right,
+  rw [commutatorElement_mul_left_eq_conj_mul, ← mem_centralizer_iff.1 hzc _ h2, mul_inv_cancel_right,
     h.r1c_mul (h.V12_le_R₁ h2) (h.V12_le_R₁ h1) rfl, add_comm]
 
 theorem rb_eq_zero_of_mem_A1 {z : G} (hz : z ∈ d.A1) {k : Idx} (hk : k.isR1 = true) :

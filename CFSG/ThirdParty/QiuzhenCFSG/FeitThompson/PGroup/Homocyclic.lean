@@ -355,3 +355,20 @@ public theorem CFSG.standardHomocyclicCoverModPLinearAction_coordinate
   exact standardHomocyclicCoverModPLinearActionOfEquiv_coordinate
     (G := G) (V := V) (p := p)
     (standardHomocyclicCoverToElementaryAbelianEquiv (p := p) V) g x
+
+end
+
+namespace CFSG
+universe u
+variable {p : ℕ} [Fact p.Prime]
+
+public theorem zs4q_unit_eq_one_or_neg_one {ζ : (ZMod p)ˣ} (hζ : ζ * ζ = 1) :
+    ζ = 1 ∨ ζ = -1 := by
+  have h : (ζ : ZMod p) ^ 2 = 1 := by
+    have h' := congrArg (fun u : (ZMod p)ˣ => (u : ZMod p)) hζ
+    simpa [pow_two] using h'
+  rcases sq_eq_one_iff.mp h with h1 | h1
+  · exact Or.inl (Units.ext h1)
+  · exact Or.inr (Units.ext h1)
+
+end CFSG

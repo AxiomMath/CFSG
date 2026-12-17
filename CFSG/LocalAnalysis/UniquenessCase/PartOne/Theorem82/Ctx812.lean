@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Core
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 import CFSG.LocalAnalysis.SectionRank.PRankIndex
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

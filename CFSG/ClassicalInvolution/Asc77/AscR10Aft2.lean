@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscR10Fix
 public import CFSG.ClassicalInvolution.AschTight.S19FFactM1
 public import CFSG.ClassicalInvolution.AschTight.S19MFactM2
 public import CFSG.ClassicalInvolution.Asc77.AscR10Sec
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,7 +73,7 @@ theorem aft_fusion (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hIH : CITBelowU p f n) (h
     rw [hφ, map_map_conjNormal, hLhmap, hπsK]
   have hnonab : ∃ P : Subgroup ↥E, IsPGroup 2 P ∧ P ≤ Lh ∧ ∃ x ∈ P, ∃ y ∈ P, x * y ≠ y * x := by
     obtain ⟨P₀, hP₀, hP₀1, -⟩ := exists_mem_RSet_ge (mem_oddQuotientFamily hK)
-      (isPGroup_two_bot' (G := Y ⧸ classicalInvolutionOddCore Y)) bot_le
+      (isPGroup_two_bot (G := Y ⧸ classicalInvolutionOddCore Y)) bot_le
     obtain ⟨x, hx, y, hy, hxy⟩ := (hΦ.isQuatSub_of_mem_RSet hp2 hP₀).exists_not_commute
     refine ⟨P₀.subgroupOf E, hP₀1.2.1.comap_subtype, ?_, ⟨x, hKE (hP₀1.1 hx)⟩,
       Subgroup.mem_subgroupOf.mpr hx, ⟨y, hKE (hP₀1.1 hy)⟩, Subgroup.mem_subgroupOf.mpr hy,
@@ -89,7 +90,7 @@ theorem aft_fusion (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hIH : CITBelowU p f n) (h
     have hP'K : P.map E.subtype ≤ K.map (oddQuot Y) := by
       rintro _ ⟨x, hx, rfl⟩
       exact Subgroup.mem_subgroupOf.mp (hPL hx)
-    obtain ⟨Q, hQK, hQ2, hQmap⟩ := r_exists_lift_pgroup hodd hP'2 hP'K
+    obtain ⟨Q, hQK, hQ2, hQmap⟩ := Q3.PhilipHall.Frame.TwinEdge.Quot.exists_lift_isPGroup hodd hP'2 hP'K
     have hQnc : ∃ x ∈ Q, ∃ y ∈ Q, x * y ≠ y * x := by
       by_contra hcon
       push Not at hcon
@@ -164,7 +165,7 @@ theorem aft_fusion (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hIH : CITBelowU p f n) (h
   have hu₂ : IsUniqueInvolution ((conjSub c K).map (oddQuot Y))
       (E.subtype ē) := by
     rw [hM₀]
-    exact isUniqueInvolution_map_of_injective E.subtype_injective hL'
+    exact T3Typed.isUniqueInvolution_map_of_inj E.subtype_injective hL'
   have hēz' : (ē : Y ⧸ classicalInvolutionOddCore Y) = oddQuot Y (c * zK * c⁻¹) := hu₂.eq hu₁
   obtain ⟨z₁, hz₁⟩ : ∃ z₁ : Y, z₁ = c * zK * c⁻¹ := ⟨_, rfl⟩
   have hz₁2 : z₁ * z₁ = 1 := by rw [hz₁]; exact (hv.hzK.conj c).sq
@@ -246,7 +247,7 @@ theorem aft_fusion (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hIH : CITBelowU p f n) (h
       _ = oddQuot Y q := by
         rw [← map_inv, ← map_mul, ← map_mul, ← hzcomm q hq]
         simp
-  obtain ⟨R₀, hR₀, hR₀1, -⟩ := exists_mem_RSet_ge hK (isPGroup_two_bot' (G := Y)) bot_le
+  obtain ⟨R₀, hR₀, hR₀1, -⟩ := exists_mem_RSet_ge hK (isPGroup_two_bot (G := Y)) bot_le
   have hR₀nc : ∃ x ∈ R₀, ∃ y ∈ R₀, x * y ≠ y * x :=
     (hΛ.isQuatSub_of_mem_RSet hp2 hR₀).exists_not_commute
   have hQfix₁ : ∀ q ∈ R₀, (d⁻¹ * s * d)⁻¹ * (q * (d⁻¹ * s * d) * q⁻¹) ∈

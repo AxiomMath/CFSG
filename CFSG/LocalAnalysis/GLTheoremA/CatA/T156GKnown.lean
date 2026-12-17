@@ -8,21 +8,14 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownOmegaPlus
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownTwOmega
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChev
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownE6
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.T156
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly CFSG.StandardType
-
-theorem one_le_of_card_field {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m) :
-    1 ≤ m := by
-  have h := Finite.one_lt_card (α := K)
-  rw [hK] at h
-  rcases Nat.eq_zero_or_pos m with h0 | h0
-  · rw [h0, pow_zero] at h
-    exact absurd h (lt_irrefl 1)
-  · exact h0
 
 theorem fixAlt_of_raw {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {f : MulAut R}
     {lab₀ : LargeEvenLabel} (hlab₀ : LargeEvenInLambda2 lab₀)
@@ -36,17 +29,6 @@ theorem geomBody_of_field {p : ℕ} {lab : LargeEvenLabel} (ht : lab.tag ≠ .tr
     {I F : Set (MulAut R)} (h : IsSimpleGroup R → (∃ a b : R, a * b ≠ b * a) → ∀ f ∈ F,
       orderOf f = p → FixAlt p I f) : GeomBody p lab R I F :=
   fun hs hna => ⟨fun _ f hf hord => Or.inl (h hs hna f hf hord), fun h' => absurd h' ht⟩
-
-theorem dvd_two_pow_div_sub_one' {p n : ℕ} (hp : p.Prime) (hpn : p ∣ n) (h : p ∣ 2 ^ n - 1) :
-    p ∣ 2 ^ (n / p) - 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, rfl⟩ := hpn
-  rw [Nat.mul_div_cancel_left k hp.pos]
-  rw [← ZMod.natCast_eq_zero_iff] at h ⊢
-  rw [Nat.cast_sub Nat.one_le_two_pow] at h ⊢
-  push_cast at h ⊢
-  rw [mul_comm p k, pow_mul, ZMod.pow_card] at h
-  exact h
 
 section Families
 
@@ -89,7 +71,7 @@ theorem geomBody_sp (hp : p.Prime) (hp2 : p ≠ 2) {t : LargeEvenLieTag} (ht : t
     GeomBody p ⟨t, l, n⟩ (LargeEvenProj (LargeEvenSpGroup K l))
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSpGroup K l)) (LargeEvenGSpSet K l))
       (LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSpGroup K l))) := by
-  have : CharP K 2 := CFSG.ComponentClassification.RankTwoClassical.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine geomBody_of_field (by rcases ht with rfl | rfl <;> simp) fun hS hna f hf hord => ?_
   have hn : 1 ≤ n := one_le_of_card_field hK
   have h := FieldFixSp.exists_fixGeom hl hn hp hp2 hK hS hna hf hord

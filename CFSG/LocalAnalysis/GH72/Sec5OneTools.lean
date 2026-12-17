@@ -78,7 +78,7 @@ theorem centralizer_bar_le {V : Subgroup G} (hVH : V ≤ H) (hV : IsPGroup 2 V) 
       group
     exact ⟨_, hk, rfl⟩
   obtain ⟨d, hd, hdV⟩ :=
-    G5d.exists_fixed_mem_coset_of_isPGroup hV (G4c.odd_card_O H)
+    G5d.exists_fixed_mem_coset_of_isPGroup hV (card_O_odd H)
       (hVH.trans (G4c.le_normalizer_O H)) hn
   obtain ⟨d', hd', rfl⟩ := hd
   refine ⟨d' * h, ?_, ?_⟩
@@ -171,14 +171,14 @@ theorem le_normalizer_genW : H ⊓ K₀ ≤ normalizer (genW H K₀ T : Set G) :
     refine iSup_le fun k => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hk => ?_
-    rw [G4b.map_conj_map_conj]
+    rw [Subgroup.map_conj_map_conj]
     exact le_iSup₂_of_le (f := fun (k : G) (_ : k ∈ H ⊓ K₀) => T.map (G4c.cj k)) (g * k)
       (mul_mem hg hk) le_rfl
   · refine iSup₂_le fun k hk => ?_
     have h := le_iSup₂_of_le (f := fun (k : G) (_ : k ∈ H ⊓ K₀) => T.map (G4c.cj k)) (g⁻¹ * k)
       (mul_mem (inv_mem hg) hk) le_rfl
     have h2 := map_mono (f := G4c.cj g) h
-    rw [G4b.map_conj_map_conj, mul_inv_cancel_left] at h2
+    rw [Subgroup.map_conj_map_conj, mul_inv_cancel_left] at h2
     exact h2
 
 variable (hTK : T ≤ H ⊓ K₀) (hT : IsSylowOf 2 T (H ⊓ K₀)) (hVH : V ≤ H) (hV : IsPGroup 2 V)
@@ -212,7 +212,7 @@ theorem map_bar_le_bar_genW (u : Bar H) :
   have hℓ' : QuotientGroup.mk' (CFSG.oddCore H) ⟨(ℓ : G), ℓ.2⟩ = c⁻¹ := hℓc
   rw [hℓ'] at hbar
   rw [hPeq, ← hbar]
-  exact G4c.bar_mono hTℓ
+  exact G4b.bar_mono hTℓ
 
 omit [Finite G] in
 include hTK hLn hTL in
@@ -237,7 +237,7 @@ theorem bar_genW_normal : (bar H (genW H K₀ T)).Normal := by
     rw [G4c.map_cj_le_iff, bar_le_iff ((genW_le hTK).trans inf_le_left)]
     refine iSup₂_le fun k hk => ?_
     rw [← bar_le_iff (fun x hx => ?_), bar_map_cj T (mem_inf.mp hk).1, ← G4c.map_cj_le_iff,
-      G4b.map_conj_map_conj]
+      Subgroup.map_conj_map_conj]
     · exact map_bar_le_bar_genW hTK hT hVH hV hK₀ hLn hTL hLV _
     · obtain ⟨t, ht, rfl⟩ := hx
       rw [G4c.cj_apply]

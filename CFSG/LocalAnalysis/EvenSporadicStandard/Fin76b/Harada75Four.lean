@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75L4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,13 +18,6 @@ theorem four_mem_center_aut {Q : Type} [Group Q] (σ : Q ≃* Q) {z : Q}
   have h1 := congrArg σ (hz (σ.symm g))
   rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
   exact h1
-
-theorem four_normal_of_le_center {Q : Type} [Group Q] {N : Subgroup Q}
-    (h : N ≤ Subgroup.center Q) : N.Normal :=
-  ⟨fun n hn g => by
-    have hc := Subgroup.mem_center_iff.mp (h hn) g
-    rw [hc, mul_inv_cancel_right]
-    exact hn⟩
 
 @[expose] def fourFix {G : Type} [Group G] (e : G ≃* G) : Subgroup G where
   carrier := {y | e y = y}
@@ -183,8 +179,8 @@ theorem four_card_fixed_quotient_le {Q : Type} [Group Q] [Finite Q] (N : Subgrou
       exact (QuotientGroup.eq_one_iff x).mpr hx
   have hmker_card : Nat.card m.ker = 2 := by
     rw [← Subgroup.card_map_of_injective P.subtype_injective, hmker, hN2]
-  have hsplit1 := card_eq_ker_mul_range m
-  have hsplit2 := card_eq_ker_mul_range c
+  have hsplit1 := u42_card_eq_ker_mul_range m
+  have hsplit2 := u42_card_eq_ker_mul_range c
   have hprod : Nat.card c.ker * Nat.card c.range ≤ Nat.card c.ker * 2 :=
     Nat.mul_le_mul le_rfl hrange2
   have hRK : Nat.card m.range ≤ Nat.card K := by
@@ -212,17 +208,6 @@ theorem four_card_fixed_quotient_le {Q : Type} [Group Q] [Finite Q] (N : Subgrou
 end Quotient
 
 section Base
-
-theorem four_card_ne_one {Q : Type} [Group Q] [Finite Q] (h4 : Nat.card Q = 4) :
-    Nat.card {q : Q // q ≠ 1} = 3 := by
-  classical
-  have h := Nat.card_congr (Equiv.sumCompl (fun q : Q => q = 1))
-  rw [Nat.card_sum, h4] at h
-  change Nat.card {q : Q // q = 1} + Nat.card {q : Q // q ≠ 1} = 4 at h
-  have h1 : Nat.card {q : Q // q = 1} = 1 := by
-    have := Fintype.ofFinite Q
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype_eq]
-  omega
 
 theorem four_false_of_card_four {Q F : Type} [Group Q] [Finite Q] [Group F] [Finite F]
     (hF : IsPGroup 2 F) (hF4 : 4 ≤ Nat.card F) (hQ4 : Nat.card Q = 4) (φ : F →* MulAut Q)
@@ -256,7 +241,7 @@ theorem four_false_of_card_four {Q F : Type} [Group Q] [Finite Q] [Group F] [Fin
     · norm_num
     · norm_num
     · exact absurd hdvd (by norm_num)
-  have hsplit := card_eq_ker_mul_range ρ
+  have hsplit := u42_card_eq_ker_mul_range ρ
   have hker2 : 2 ≤ Nat.card ρ.ker := by
     by_contra hcon
     have h1 : Nat.card ρ.ker * Nat.card ρ.range ≤ 1 * 2 :=
@@ -313,7 +298,7 @@ theorem four_card_le_two_aux {F : Type} [Group F] [Finite F] (hF : IsPGroup 2 F)
     have hord : orderOf w = 2 := orderOf_eq_prime (by rw [pow_two]; exact hw2 : w ^ 2 = 1) hw1
     have hN2 : Nat.card (Subgroup.zpowers w) = 2 := by
       rw [Nat.card_zpowers, hord]
-    have : (Subgroup.zpowers w).Normal := four_normal_of_le_center hNc
+    have : (Subgroup.zpowers w).Normal := normal_of_le_center' hNc
     have hstab : ∀ f : F, (Subgroup.zpowers w).map (φ f : Q →* Q) = Subgroup.zpowers w := by
       intro f
       rw [MonoidHom.map_zpowers]

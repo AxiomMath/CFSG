@@ -16,11 +16,6 @@ namespace SixThree
 
 variable {G : Type} [Group G]
 
-theorem isSylowOf_of_le {R K L : Subgroup G} (hR : IsSylowOf 2 R K) (hRL : R ≤ L) (hLK : L ≤ K) :
-    IsSylowOf 2 R L :=
-  ⟨hRL, hR.2.1, fun hd => hR.2.2
-    (hd.trans ⟨L.relIndex K, (Subgroup.relIndex_mul_relIndex R L K hRL hLK).symm⟩)⟩
-
 theorem le_normalizer_sup_of_isSylowOf [Finite G] {R X : Subgroup G} (hR : IsSylowOf 2 R X)
     {g : G} (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     g ∈ Subgroup.normalizer (R : Set G) ⊔ X := by
@@ -40,7 +35,7 @@ theorem isSubnormal_normalizer_sup {Y R C : Subgroup G} [C.Normal]
   have h1 := isSubnormal_subgroupOf_sup_of_normal (C := C) hYR hsub
   have h2 : (Y.subgroupOf (Y ⊔ C)).IsSubnormal :=
     isSubnormal_subgroupOf_of_le_normalizer le_sup_left (sup_le Subgroup.le_normalizer hCY)
-  exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans le_sup_left
+  exact fj_isSubnormal_subgroupOf_trans le_sup_left
     (sup_le_sup_right hYR C) h2 h1
 
 end SixThree

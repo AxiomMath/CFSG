@@ -4,6 +4,7 @@ public import CFSG.Monster.B.TwoA.Sp8.FlagStab
 public import CFSG.Monster.B.TwoA.Sp8.P0Rank
 public import Certificates.Certificate812463
 public import CFSG.Monster.B.TwoA.Sp8.P0RankBase
+import Certificates.Kernel.P0Vis.Assembly
 
 set_option linter.unusedSectionVars false
 
@@ -47,19 +48,6 @@ theorem isElemAbelian_A2 : IsElemAbelian 2 (nfGrp gensA2) :=
 theorem isElemAbelian_A4' : IsElemAbelian 2 (nfGrp gensA4') :=
   isElemAbelian_nfGrp (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
 
-private theorem tD_zero_eq_one : tD 0 = (1 : Dfull) := by
-  have h : tD 0 * tD 0 = tD 0 := by rw [← tD_xor, Nat.xor_self]
-  exact (mul_left_cancel (by rw [mul_one]; exact h.symm)).symm
-
-private theorem lD_zero_eq_one : lD 0 = (1 : Dfull) := by
-  rw [lD_eq_prod]
-  simp
-
-private theorem uProd_zero : uProd 0 = ([] : List XLetter) := by decide +kernel
-
-private theorem uE_zero_eq_one : uE 0 = (1 : Dfull) := by
-  rw [uE, uProd_zero, wordX_nil]
-
 private theorem nfD_mem_P0 (c : ℕ × ℕ × ℕ) : nfD c ∈ P0 := by
   unfold nfD
   exact P0.mul_mem (P0.mul_mem (Lgrp_le_P0 (lD_mem_Lgrp c.1))
@@ -73,12 +61,12 @@ private theorem nfD_mem_nfGrp {gs : List (ℕ × ℕ × ℕ)} {c : ℕ × ℕ ×
 private theorem nfD_eq_lD_mul_tD {c : ℕ × ℕ × ℕ} (hκ : c.2.2 = 0) :
     nfD c = lD c.1 * tD c.2.1 := by
   unfold nfD
-  rw [hκ, uE_zero_eq_one, mul_one]
+  rw [hκ, uE_zero, mul_one]
 
 private theorem nfD_eq_tD {c : ℕ × ℕ × ℕ} (h1 : c.1 = 0) (h2 : c.2.2 = 0) :
     nfD c = tD c.2.1 := by
   unfold nfD
-  rw [h1, h2, lD_zero_eq_one, uE_zero_eq_one, one_mul, mul_one]
+  rw [h1, h2, lD_zero, uE_zero, one_mul, mul_one]
 
 private theorem uCoord_nfD (c : ℕ × ℕ × ℕ) (hP0 : nfD c ∈ P0) :
     uCoord ⟨nfD c, hP0⟩ = Multiplicative.ofAdd (bvec 10 c.2.2) := by
@@ -115,7 +103,7 @@ private theorem xorClosed_layerY (E : Subgroup Dfull) : XorClosed (layerY E) := 
   classical
   constructor
   · simp only [layerY, Finset.mem_filter, Finset.mem_range]
-    exact ⟨by norm_num, by rw [tD_zero_eq_one]; exact E.one_mem⟩
+    exact ⟨by norm_num, by rw [tD_zero]; exact E.one_mem⟩
   · intro a ha b hb
     simp only [layerY, Finset.mem_filter, Finset.mem_range] at ha hb ⊢
     exact ⟨Nat.xor_lt_two_pow ha.1 hb.1, by rw [tD_xor]; exact E.mul_mem ha.2 hb.2⟩
@@ -283,7 +271,7 @@ theorem layers_eq_of_le_P0 {E : Subgroup Dfull} (hE : E ≤ P0) (hEa : IsElemAbe
     (hc : SD.card * SW.card * SY.card = 2 ^ 14) :
     layerD E = SD ∧ layerW E = SW ∧ layerY E = SY ∧ Nat.card E = 2 ^ 14 := by
   have hcard := natCard_eq_layers hE
-  have hle := card_le_of_le_P0 E hE hEa
+  have hle := KD.P0Vis.card_le_P0_kernel E hE hEa
   have haD : SD.card ≤ (layerD E).card := Finset.card_le_card hD
   have haW : SW.card ≤ (layerW E).card := Finset.card_le_card hW
   have haY : SY.card ≤ (layerY E).card := Finset.card_le_card hY

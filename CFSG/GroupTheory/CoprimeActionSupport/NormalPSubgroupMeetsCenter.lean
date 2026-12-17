@@ -44,3 +44,38 @@ theorem eq_bot_of_inf_center_eq_bot {E : Type*} [Group E] [Finite E] {p : ℕ} [
   exact inf_center_ne_bot hE N hN h
 
 end CFSG.GroupTheory.CoprimeActionSupport.NormalPSubgroupMeetsCenter
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.L34Sec5S
+
+public theorem exists_involution_mem_of_normal_two
+    {H : Type*} [Group H] [Finite H] {P N : Subgroup H} (hP : IsPGroup 2 P)
+    (hNP : N ≤ P) (hNn : P ≤ Subgroup.normalizer (N : Set H)) (hNne : N ≠ ⊥) :
+    ∃ z ∈ N, orderOf z = 2 ∧ ∀ x ∈ P, z * x = x * z := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hPn : (N.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hNn
+  have hN'ne : N.subgroupOf P ≠ ⊥ := by
+    intro h
+    apply hNne
+    rw [← Subgroup.map_subgroupOf_eq_of_le hNP, h, Subgroup.map_bot]
+  have hLne : N.subgroupOf P ⊓ Subgroup.center ↥P ≠ ⊥ :=
+    CFSG.GroupTheory.CoprimeActionSupport.NormalPSubgroupMeetsCenter.inf_center_ne_bot hP
+      (N.subgroupOf P) hN'ne
+  set L : Subgroup ↥P := N.subgroupOf P ⊓ Subgroup.center ↥P with hL
+  have hLP : IsPGroup 2 L := hP.to_subgroup L
+  have hLnt : Nontrivial ↥L := (Subgroup.nontrivial_iff_ne_bot L).mpr hLne
+  obtain ⟨n, hnpos, hncard⟩ := (hLP.nontrivial_iff_card).mp hLnt
+  have h2dvd : 2 ∣ Nat.card ↥L := by
+    rw [hncard]
+    exact dvd_pow_self 2 (Nat.pos_iff_ne_zero.mp hnpos)
+  obtain ⟨x, hxord⟩ := exists_prime_orderOf_dvd_card' (G := ↥L) 2 h2dvd
+  refine ⟨((((x : ↥L).val : ↥P)) : H), ?_, ?_, ?_⟩
+  · exact Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp x.2).1
+  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hxord]
+  · intro y hy
+    have hxcent : ((x : ↥L).val : ↥P) ∈ Subgroup.center ↥P := (Subgroup.mem_inf.mp x.2).2
+    have := (Subgroup.mem_center_iff.mp hxcent) ⟨y, hy⟩
+    exact (congrArg Subtype.val this).symm
+
+end CFSG.ComponentClassification.GrSLit.L34Sec5S

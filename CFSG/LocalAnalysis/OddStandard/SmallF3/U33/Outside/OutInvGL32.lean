@@ -55,8 +55,4 @@ theorem involutions_conj_GL32 (s t : Matrix.GeneralLinearGroup (Fin 3) (ZMod 2))
     (hs : orderOf s = 2) (ht : orderOf t = 2) : IsConj s t :=
   (conj_s0 s hs).trans (conj_s0 t ht).symm
 
-theorem card_GL32 : Nat.card (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field (𝔽 := ZMod 2) 3]
-  norm_num [Fin.prod_univ_three]
-
 end CFSG.OddStandard.SmallF3.HarrisU33.Outside

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveLeU42O8Levi
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommOrthMinusHat
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -118,7 +120,7 @@ theorem exists_perfect_of_le_range (C : OmCover Y P 3 K b c d) (hd : OrthCuts 3 
   classical
   have : Finite ↥(orthElementaryGroup (quadTail 3 (minusTailForm K b c))) :=
     Finite.of_equiv _ C.ρ.symm.toEquiv
-  obtain ⟨W, hWperf, hWmap⟩ := exists_perfect_map_eq (orthLeviHom b c hd) hle hperf
+  obtain ⟨W, hWperf, hWmap⟩ := exists_perfect_map_eq' (orthLeviHom b c hd) hle hperf
   refine ⟨(W.map C.toP).map P.subtype, Subgroup.map_subtype_le _, ?_, ?_⟩
   · rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, hWperf]
   · rw [Subgroup.card_map_of_injective P.subtype_injective,

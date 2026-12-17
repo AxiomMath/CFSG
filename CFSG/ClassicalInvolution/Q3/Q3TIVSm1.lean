@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TIVDefs
 public import CFSG.ClassicalInvolution.Asc77.WP3S28TwinE
 public import CFSG.ClassicalInvolution.Asc77.WP3S28TwinF
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,7 +13,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3TIV
 
 open CFSG.Open hiding StatedLieTag StatedLieAdmissible
 open CFSG.ClassicalInvolution.Asc77.S28 (TwinProductCentral fund_central_involution
-  mem_center_of_equiv mul_involutions_scalar mul_involutions_scalar_su mul_involutions_scalar_sp)
+  mul_involutions_scalar mul_involutions_scalar_su mul_involutions_scalar_sp)
 open scoped MatrixGroups commutatorElement
 
 
@@ -114,8 +115,8 @@ theorem twinProductCentral_psp2_of_odd (hp2 : p ≠ 2) (hodd : Odd (Nat.card (Ga
   have hR'P : R' ∈ planeGroupSet (GaloisField p f) 2 := e ▸ hR'
   obtain ⟨P₀, hP₀, rfl⟩ := hRP
   obtain ⟨P₁, hP₁, rfl⟩ := hR'P
-  obtain ⟨i₀, hi₀, hm₀⟩ := exists_inv_planeGroup h2 hP₀
-  obtain ⟨i₁, hi₁, hm₁⟩ := exists_inv_planeGroup h2 hP₁
+  obtain ⟨i₀, hi₀, hm₀⟩ := Models.SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 hP₀
+  obtain ⟨i₁, hi₁, hm₁⟩ := Models.SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 hP₁
   have hri : r = i₀ := hi₀.eq_of_orderOf_eq_two h2 hrR ord
   have hr'i' : r' = i₁ := hi₁.eq_of_orderOf_eq_two h2 hr'R ord'
   have hne' : P₀ ≠ P₁ := fun h => hne (by rw [h])
@@ -130,16 +131,16 @@ section Three
 open CFSG.Assembly.LowTwoRank
 
 theorem twinProductCentral3_psl4 : TwinProductCentral3 .PSL 4 :=
-  twinProductCentral_psl4_of_odd (p := 3) (f := 1) (by norm_num) Q3W.odd_gf3
+  twinProductCentral_psl4_of_odd (p := 3) (f := 1) (by norm_num) Quasithin.Ch3E213M.OLB.odd_card_gf3
     ⟨Nat.prime_three, Nat.one_pos, by norm_num, by decide, by decide⟩
 
 theorem twinProductCentral3_psu4 : TwinProductCentral3 .PSU 4 :=
-  twinProductCentral_psu4_of_odd (p := 3) (f := 1) (by norm_num) Q3W.odd_gf3
+  twinProductCentral_psu4_of_odd (p := 3) (f := 1) (by norm_num) Quasithin.Ch3E213M.OLB.odd_card_gf3
     ⟨Nat.prime_three, Nat.one_pos, by norm_num, by decide⟩
 
 theorem twinProductCentral3_psp2 : TwinProductCentral3 .PSp 2 :=
-  twinProductCentral_psp2_of_odd (p := 3) (f := 1) (by norm_num) Q3W.odd_gf3
-    Q3Z.statedLieAdmissible_psp2
+  twinProductCentral_psp2_of_odd (p := 3) (f := 1) (by norm_num) Quasithin.Ch3E213M.OLB.odd_card_gf3
+    Q3Z.admissible_psp_two_three
 
 end Three
 

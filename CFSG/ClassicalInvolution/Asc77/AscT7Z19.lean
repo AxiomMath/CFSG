@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7Z18
 public import CFSG.ClassicalInvolution.Asc77.AscT7Z9
 public import CFSG.ClassicalInvolution.Asc77.AscT7L24
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -41,9 +42,9 @@ theorem ySide6_model (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {ω : GaloisField p f} (
       have := congrArg Prod.fst h
       simp at this⟩
   have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 :=
-    ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq
+    card_K hq
   have h2K : (2 : GaloisField p (2 * f)) ≠ 0 :=
-    two_ne_zero_of_charP_ne_two (K := GaloisField p (2 * f)) (p := p) hp2
+    RankThree.PartOne.Census3.two_ne_zero_of_charP (K := GaloisField p (2 * f)) (p := p) hp2
   obtain ⟨φ, hφ⟩ := RouteD.psu_model_equiv hp2 hadm
   have hfin : Finite (modelUniv .PSU 4 p f Fact.out).K :=
     ModelFacts.finite_modelUniv hp2 Fact.out (by trivial) hadm

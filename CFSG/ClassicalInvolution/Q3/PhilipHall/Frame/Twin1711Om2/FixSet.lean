@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om2.ClassPkg
 public import Certificates.Certificate197003
+import CFSG.Shared.Certificates.Kernel.Om2K.BGlue
 
 public section
 
@@ -137,11 +138,6 @@ private theorem fx2_size_wY (LY : Array (Array ℕ)) (w : List ℕ) : (wY LY w).
   cases w with
   | nil => simp [wY, idA]
   | cons l w => simp [wY, compA]
-
-private theorem fx2_get_append_left {X Y : Array ℕ} {i : ℕ} (h : i < X.size) :
-    (X ++ Y)[i]! = X[i]! := by
-  rw [getElem!_pos (X ++ Y) i (by rw [Array.size_append]; omega), getElem!_pos X i h,
-    Array.getElem_append_left h]
 
 private theorem fx2_get_append_right {X Y : Array ℕ} {i : ℕ} (h : X.size ≤ i)
     (h2 : i - X.size < Y.size) : (X ++ Y)[i]! = Y[i - X.size]! := by
@@ -304,9 +300,9 @@ private theorem fx2_fix_of_blocks {m : ℕ} {u0 : Array ℕ} {Bs : List (Array �
   have hc : e * x = x * e := Subgroup.mem_centralizer_iff.1 hx e he
   rw [mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul, hc]
 
-private theorem fx2_i0Y_mem : i0Y ∈ R0Y := Subgroup.subset_closure (Set.mem_insert _ _)
+public theorem fx2_i0Y_mem : i0Y ∈ R0Y := Subgroup.subset_closure (Set.mem_insert _ _)
 
-private theorem fx2_j0Y_mem : j0Y ∈ R0Y :=
+public theorem fx2_j0Y_mem : j0Y ∈ R0Y :=
   Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
 private theorem fx2_wordYOK_I : wordYOK wI0 = true :=
@@ -322,11 +318,6 @@ private theorem fx2_nil_mem : ([] : List ℕ) ∈ allWordsY := by
   simp only [allWordsY, List.mem_append]
   exact Or.inl (Or.inr h)
 
-private theorem fx2_wFuse0_length : wFuse0.length = 3 := by
-  have h := om2A_parts.2.1
-  simp only [wordsCheckY, Bool.and_eq_true, beq_iff_eq] at h
-  exact h.1.2
-
 private theorem fx2_closure_wT : closureY wT = T0Y := classPkg0Y.1
 
 private theorem fx2_card_T0Y : Nat.card T0Y = 110592 := classPkg0Y.2.2.1
@@ -334,7 +325,7 @@ private theorem fx2_card_T0Y : Nat.card T0Y = 110592 := classPkg0Y.2.2.1
 private noncomputable def fx2_pair : Fx2Tup 2 := ⟨![phi i0Y, phi j0Y]⟩
 
 private theorem fx2_orbit_pair : 24 ≤ (MulAction.orbit ↥T0Y fx2_pair).ncard := by
-  refine Certificates.certificate197003.2.2.1.trans ?_
+  refine CertificateChecks.KernelOm2.certB.2.2.1.trans ?_
   have hsub : {p : Equiv.Perm (Fin 480) × Equiv.Perm (Fin 480) | ∃ s ∈ Om2Facts.G wT,
       p = (s * Om2Facts.E wI0 * s⁻¹, s * Om2Facts.E wJ0 * s⁻¹)} ⊆
       (fun u : Fx2Tup 2 => (u.p 0, u.p 1)) '' MulAction.orbit ↥T0Y fx2_pair := by
@@ -416,7 +407,7 @@ private theorem fx2_S8_mem {B : Set (Subgroup HY)} (h0 : R0Y ∈ B)
     · exact ⟨R0Y, h0, by simpa [wordE] using hy⟩
     · obtain ⟨k, hk, hkw⟩ := List.mem_iff_getElem.1 hw
       have hk3 : k < 3 := by
-        have := fx2_wFuse0_length
+        have := CertificateChecks.KernelOm2.wFuse0_len
         omega
       refine ⟨conjSub (fuse0 k) R0Y, h1 k hk3, ?_⟩
       have e : wordE w = fuse0 k := by
@@ -438,7 +429,7 @@ private theorem fx2_S8_mem {B : Set (Subgroup HY)} (h0 : R0Y ∈ B)
 private theorem fx2_card_cent_le_8 {B : Set (Subgroup HY)} (h0 : R0Y ∈ B)
     (h1 : ∀ k < 3, conjSub (fuse0 k) R0Y ∈ B) :
     Nat.card (Subgroup.centralizer {y : HY | ∃ J ∈ B, y ∈ J}) ≤ 8 := by
-  refine le_trans ?_ Certificates.certificate197003.2.2.2.1
+  refine le_trans ?_ CertificateChecks.KernelOm2.certB.2.2.2.1
   have hle : Subgroup.centralizer {y : HY | ∃ J ∈ B, y ∈ J} ≤ closureY wCR := by
     rw [fx2_closure_wCR_eq]
     refine Subgroup.centralizer_le ?_

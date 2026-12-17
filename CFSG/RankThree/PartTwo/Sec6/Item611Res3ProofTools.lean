@@ -11,7 +11,6 @@ import CFSG.RankThree.PartOne.S11c.CentralWitness
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylow
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
@@ -47,6 +46,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item47
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec5.Hyp
 import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -106,9 +106,9 @@ theorem eq_one_of_mem_thetaQuotCentralizer (he : CFSG.Assembly.evenRank G = 3) {
     Subgroup.zpowers_le.mpr (normalizer_le_normalizer_theta L htN)
   have hM3 : ¬ 3 ∣ Nat.card M :=
     not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) hT2 hTθ
-      (theta_solvable_and_not_dvd L).2
+      (Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have hLM : L ≤ Subgroup.normalizer (M : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro l hl x hx
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       have h1 : l * t * l⁻¹ ∈ M := by
@@ -122,7 +122,7 @@ theorem eq_one_of_mem_thetaQuotCentralizer (he : CFSG.Assembly.evenRank G = 3) {
     · intro l hl x hx
       exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (le_normalizer_theta L hl) x).mp
         hx)
-  have hB3 : IsPGroup 3 B := Sec5.isPGroup_of_isElemAbelian hB
+  have hB3 : IsPGroup 3 B := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB
   obtain ⟨R, hBR⟩ :=
     CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_in_prime_complement_subgroup
       3 Nat.prime_three B M hB3 hM3 (hBL.trans hLM) 2 Nat.prime_two
@@ -150,11 +150,11 @@ theorem odd_card_theta (he : CFSG.Assembly.evenRank G = 3) {B L : Subgroup G}
     Odd (Nat.card (inSubgroup (aschbacherSolvableCore 3) L)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set θL := inSubgroup (aschbacherSolvableCore 3) L with hθL
-  have hθ3 : ¬ 3 ∣ Nat.card θL := (theta_solvable_and_not_dvd L).2
+  have hθ3 : ¬ 3 ∣ Nat.card θL := (Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have hBθ : B ≤ Subgroup.normalizer (θL : Set G) := hBL.trans (normalizer_le_normalizer_theta L)
   obtain ⟨R, hBR⟩ :=
     CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_in_prime_complement_subgroup
-      3 Nat.prime_three B θL (Sec5.isPGroup_of_isElemAbelian hB) hθ3 hBθ 2 Nat.prime_two
+      3 Nat.prime_three B θL (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB) hθ3 hBθ 2 Nat.prime_two
   have hR2 : IsPGroup 2 ((R : Subgroup θL).map θL.subtype) := R.isPGroup.map θL.subtype
   have hRbot : (R : Subgroup θL).map θL.subtype = ⊥ := by
     by_contra hne

@@ -116,7 +116,7 @@ theorem three_le_compRank_of_quasisimple
     rw [rootDiagUnit_pow]
     have ha : a ^ 3 = 1 := funext fun j => by simpa using ha3 j
     rw [ha, rootDiagUnit_one]
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq]; norm_num)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq]; norm_num)
   have h3L : (3 : L) ≠ 0 := by
     have h2L : (2 : L) = 0 := CharP.cast_eq_zero L 2
     have h3L' : (3 : L) = 1 := by

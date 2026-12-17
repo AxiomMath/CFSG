@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.KGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi23Pair
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.KFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RankFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -51,23 +53,18 @@ theorem fi23D_card_quotient : Nat.card (Fi23D ⧸ center Fi23D) = 64561751654400
   omega
 
 theorem fi23D_oddCore : CFSG.oddCore Fi23D = ⊥ :=
-  oddCore_eq_bot_of_quasisimple fi23D_isQuasisimple fi23D_card_center
+  oddCore_eq_bot_of_center_two fi23D_isQuasisimple fi23D_card_center
     (by rw [fi23D_card_quotient]; exact ⟨32280875827200, by norm_num⟩)
 
 theorem fi23D_cq : Nonempty ((Fi23D ⧸ center Fi23D) ≃* Carrier .Fi22) :=
   ⟨CFSG.Sporadic.Fi23.quotCenterEquiv.trans CFSG.Sporadic.Fi22.fi22EquivJ.symm⟩
 
-theorem fi23_card : Nat.card (Carrier .Fi23) = 4089470473293004800 :=
-  CFSG.Sporadic.Fi23.card_Fi23
-
 theorem fi23_finite : Finite (Carrier .Fi23) :=
-  Nat.finite_of_card_ne_zero (by rw [fi23_card]; norm_num)
-
-theorem fi23_simple : IsSimpleGroup (Carrier .Fi23) := CFSG.Sporadic.Fi23.isSimpleGroup_Fi23
+  Nat.finite_of_card_ne_zero (by rw [pinCard23]; norm_num)
 
 theorem fi23_nonabelian : ∃ a b : Carrier .Fi23, a * b ≠ b * a := by
   have := fi23_simple
-  exact nonabelian_of_isSimpleGroup_of_not_prime (by rw [fi23_card]; norm_num)
+  exact exists_noncomm_of_simple_not_prime (by rw [pinCard23]; norm_num)
 
 theorem fi23_finite_even : ∀ s ∈ [TauCeti.SporadicName.Fi23], ∀ (Y : Type) [Group Y],
     IsSporadic Y s → Finite Y ∧ Even (Nat.card Y) := by
@@ -76,7 +73,7 @@ theorem fi23_finite_even : ∀ s ∈ [TauCeti.SporadicName.Fi23], ∀ (Y : Type)
   obtain ⟨e⟩ := h
   have := fi23_finite
   refine ⟨Finite.of_equiv _ e.symm.toEquiv, ?_⟩
-  rw [Nat.card_congr e.toEquiv, fi23_card]
+  rw [Nat.card_congr e.toEquiv, pinCard23]
   decide
 
 theorem fi23_pair_equiv {H : Type} [Group H] [Finite H] {L K : Subgroup H} {u : H}
@@ -161,7 +158,7 @@ theorem fi23_kNeL {X Y : Type} [Group X] [Group Y] (hX : IsLS [.Fi23] X)
     (hY : IsKFi23 (Y ⧸ CFSG.oddCore Y)) :
     ¬ Nonempty ((X ⧸ center X) ≃* (Y ⧸ center Y)) :=
   kNeL_of_oddCentralExt (cardS := 4089470473293004800) fi23_finite fi23_simple fi23_nonabelian
-    fi23_card (by decide) (by rw [fi23D_card_quotient]; norm_num) hX hY
+    pinCard23 (by decide) (by rw [fi23D_card_quotient]; norm_num) hX hY
 
 theorem fi23D_fixes_of_pair {H : Type} [Group H] [Finite H] {L K : Subgroup H} {u : H}
     (hL : IsSporadic ↥L .Fi23) (hQ : fiLoc (2 * 64561751654400) H L K u)

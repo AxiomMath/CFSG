@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofTools
 public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,10 +27,6 @@ theorem inSubgroup_perfectResidual_map {G H : Type*} [Group G] [Group H] [Finite
     rw [← hr]
     exact h
   rw [← h', inSubgroup, Subgroup.map_map]
-
-theorem commutator_range_of_isPerfect {X H : Type*} [Group X] [Group H] (hX : Group.IsPerfect X)
-    (φ : X →* H) : ⁅φ.range, φ.range⁆ = φ.range := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def, hX.commutator_eq_top]
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
@@ -163,26 +161,6 @@ theorem IsCentData.conj {G G' : Subgroup (GL ι K)} {A D P : GL ι K} {X : Type*
     rw [hc, hx]
     group
 
-theorem map_center_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (Subgroup.center X).map (e : X →* Y) = Subgroup.center Y := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff] at hx
-    rw [Subgroup.mem_center_iff]
-    intro z
-    obtain ⟨w, rfl⟩ := e.surjective z
-    change e w * e x = e x * e w
-    rw [← map_mul, ← map_mul, hx w]
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_center_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-    intro z
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy (e z)
-
 theorem ker_projRestrict_comp (G : Subgroup (GL ι K)) {X : Type*} [Group X] (φ : X →* GL ι K)
     (hφ : ∀ x, φ x ∈ G) :
     ((projRestrict G).comp (φ.codRestrict G hφ)).ker = (ProjGenLinGroup.mk.comp φ).ker := by
@@ -226,7 +204,7 @@ theorem perfectResidual_centralizer_eq_range (G : Subgroup (GL ι K)) (A : G) (h
   have := finite_projImage G
   set ψ : X →* G := φ.codRestrict G hφ.1 with hψ
   have hB : inSubgroup perfectResidual (Subgroup.centralizer ({A} : Set G)) = ψ.range := by
-    refine inSubgroup_perfectResidual_eq_of_commutator ?_ (commutator_range_of_isPerfect
+    refine inSubgroup_perfectResidual_eq_of_commutator ?_ (commutator_range_eq_of_perfect
       inferInstance ψ) ?_
     · rintro _ ⟨x, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -261,7 +239,7 @@ theorem nonempty_perfectResidual_equiv_projSL (G : Subgroup (GL ι K)) (A : G)
   have hk : f.ker = Subgroup.center X := by rw [ker_projRestrict_comp, hker]
   have e1 : X ⧸ f.ker ≃* SpecialLinearGroup (Fin 2) F ⧸
       Subgroup.center (SpecialLinearGroup (Fin 2) F) :=
-    QuotientGroup.congr _ _ e (by rw [hk, map_center_equiv])
+    QuotientGroup.congr _ _ e (by rw [hk, center_map_mulEquiv_k324])
   exact ⟨(QuotientGroup.quotientKerEquivRange f).symm.trans
     (e1.trans (Sec4.projSLEquivPSL F).symm)⟩
 

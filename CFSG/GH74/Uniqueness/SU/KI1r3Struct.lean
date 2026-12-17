@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Uniqueness.SU.KI1r3Normal
 public import CFSG.GH74.Uniqueness.SU.KI1r3Act
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Hall.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -46,7 +49,7 @@ theorem exists_normal_elemAb {Q : Subgroup H} (hQn : Q.Normal) (hQ : IsPGroup 2 
         _ = q * (g * a * g⁻¹) := by group
     · calc g * a * g⁻¹ * (g * a * g⁻¹) = g * (a * a) * g⁻¹ := by group
         _ = 1 := by rw [ha2]; group
-  · rw [SU1.isElemAbelian_iff]
+  · rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
     · exact ((hAmem a).mp ha).2.1 b ((hAmem b).mp hb).1
     · rw [pow_two]; exact ((hAmem a).mp ha).2.2
@@ -133,12 +136,6 @@ theorem actPerm_sq {A : Subgroup H} [A.Normal] (hcard : Nat.card A = 4) {t : H}
   have : actPerm A t ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp h5
   rwa [pow_two] at this
 
-omit [Finite H] in
-theorem exists_orderOf_eq_two_pow {T : Subgroup H} (hT : IsPGroup 2 T) {t : H} (ht : t ∈ T) :
-    ∃ k : ℕ, orderOf t = 2 ^ k := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hT) ⟨t, ht⟩
-  exact ⟨k, by rw [← hk]; exact (Subgroup.orderOf_mk t ht).symm⟩
-
 theorem actPerm_eq_of_two_group {A : Subgroup H} [A.Normal] (hcard : Nat.card A = 4)
     {T : Subgroup H} (hT : IsPGroup 2 T) {t₁ t₂ : H} (h₁ : t₁ ∈ T) (h₂ : t₂ ∈ T)
     (n₁ : actPerm A t₁ ≠ 1) (n₂ : actPerm A t₂ ≠ 1) : actPerm A t₁ = actPerm A t₂ := by
@@ -146,9 +143,9 @@ theorem actPerm_eq_of_two_group {A : Subgroup H} [A.Normal] (hcard : Nat.card A 
   let : Fintype {a : A // a ≠ 1} := Fintype.ofFinite _
   have h3 : Fintype.card {a : A // a ≠ 1} = 3 := by
     rw [← Nat.card_eq_fintype_card]; exact card_nonidentity A hcard
-  have s1 := actPerm_sq hcard (exists_orderOf_eq_two_pow hT h₁)
-  have s2 := actPerm_sq hcard (exists_orderOf_eq_two_pow hT h₂)
-  have s12 := actPerm_sq hcard (exists_orderOf_eq_two_pow hT (T.mul_mem (T.inv_mem h₁) h₂))
+  have s1 := actPerm_sq hcard (orderOf_eq_two_pow_of_isPGroup hT h₁)
+  have s2 := actPerm_sq hcard (orderOf_eq_two_pow_of_isPGroup hT h₂)
+  have s12 := actPerm_sq hcard (orderOf_eq_two_pow_of_isPGroup hT (T.mul_mem (T.inv_mem h₁) h₂))
   refine perm3_two_group' h3 _ _ s1 s2 n₁ n₂ ?_
   rw [← map_inv, ← map_mul]
   exact s12
@@ -306,11 +303,6 @@ theorem exists_y {A : Subgroup H} [A.Normal] (hcen : Subgroup.center H = ⊥)
   · rw [← conj_pow, hxρ, inv_pow]
   · exact hrho _ hcop
 
-omit [Finite H] in
-theorem mul_self_eq_one_of_orderOf_two {u : H} (h : orderOf u = 2) : u * u = 1 := by
-  have : u ^ 2 = 1 := h ▸ pow_orderOf_eq_one u
-  rwa [pow_two] at this
-
 theorem exists_fixed_involution {X : Subgroup H} (hX : IsPGroup 2 X) (hne : X ≠ ⊥) {x : H}
     (hx : x * x = 1) (hxX : ∀ s ∈ X, x * s * x⁻¹ ∈ X) :
     ∃ u ∈ X, u ≠ 1 ∧ u * u = 1 ∧ x * u * x⁻¹ = u := by
@@ -349,7 +341,7 @@ theorem exists_fixed_involution {X : Subgroup H} (hX : IsPGroup 2 X) (hne : X �
     (a := (1 : X)) (by apply Subtype.ext; change x * 1 * x⁻¹ = 1; group)
   have hbfix : x * (b : H) * x⁻¹ = b := congrArg Subtype.val hb
   have hb1' : (b : H) ≠ 1 := fun h => hb1 (Subtype.ext h)
-  obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow hX b.2
+  obtain ⟨k, hk⟩ := orderOf_eq_two_pow_of_isPGroup hX b.2
   have hk0 : k ≠ 0 := by
     rintro rfl
     exact hb1' (orderOf_eq_one_iff.mp (by simpa using hk))
@@ -357,7 +349,7 @@ theorem exists_fixed_involution {X : Subgroup H} (hX : IsPGroup 2 X) (hne : X �
   have h2dvd : 2 ∣ orderOf (b : H) := by rw [hk]; exact dvd_pow_self 2 hk0
   set u : H := (b : H) ^ (orderOf (b : H) / 2) with hu
   have huo : orderOf u = 2 := orderOf_pow_orderOf_div hord h2dvd
-  refine ⟨u, Subgroup.pow_mem _ b.2 _, ?_, mul_self_eq_one_of_orderOf_two huo, ?_⟩
+  refine ⟨u, Subgroup.pow_mem _ b.2 _, ?_, mul_self_eq_one_of_orderOf_eq_two huo, ?_⟩
   · intro h; rw [h, orderOf_one] at huo; omega
   · rw [hu, ← conj_pow, hbfix]
 

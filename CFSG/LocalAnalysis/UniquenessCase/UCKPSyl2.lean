@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCKPSyl1
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -109,7 +112,7 @@ theorem inv_mul_mem_of_perm_three {G : Type*} [Group G] {F F₀ : Subgroup G}
         Fintype.card_perm, Fintype.card_fin]
       rfl
     have h6 : Nat.Coprime q 6 := hq.coprime_iff_not_dvd.2 fun h => by
-      rcases eq_two_or_three_of_dvd_six hq h with h | h <;> omega
+      rcases prime_dvd_six hq h with h | h <;> omega
     have h1 : Nat.Coprime (orderOf σ) 6 :=
       Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hσq) (Nat.Coprime.pow_left k h6)
     exact orderOf_eq_one_iff.1 (h1.eq_one_of_dvd (hcard ▸ orderOf_dvd_natCard σ))
@@ -388,7 +391,7 @@ theorem fix_of_normalizes_frame (hU : UnitaryFieldData 2 n E) (hn : 2 ≤ n)
     have := Nat.le_of_dvd (by norm_num) (hz ▸ orderOf_dvd_of_pow_eq_one h)
     omega
   have h6 : z ^ 6 ≠ 1 := fun h => by
-    rcases eq_two_or_three_of_dvd_six hq (hz ▸ orderOf_dvd_of_pow_eq_one h) with h | h <;> omega
+    rcases prime_dvd_six hq (hz ▸ orderOf_dvd_of_pow_eq_one h) with h | h <;> omega
   obtain ⟨x₀, hx₀⟩ := exists_frameEigHom_eq hv ![z, z⁻¹, 1] (by simp [Fin.prod_univ_three])
   have f01 : z ^ 3 ≠ z⁻¹ ^ 3 := fun h => h6 (by
     rw [show 6 = 3 + 3 from rfl, pow_add]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Sylow
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -98,12 +99,12 @@ theorem mem_E_iff {x : G} : x ∈ W ⊔ zpowers t ↔ x ∈ W ∨ ∃ w ∈ W, x
         ((zpowers_le).mpr (Or.inr ⟨1, W.one_mem, (one_mul t).symm⟩))
     exact hle hx
   · rintro (hx | ⟨w, hw, rfl⟩)
-    · exact mem_sup_left hx
-    · exact mul_mem (mem_sup_left hw) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left hx
+    · exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem comm_of_mem_E {x y : G} (hx : x ∈ W ⊔ zpowers t) (hy : y ∈ W ⊔ zpowers t) :
     x * y = y * x :=
-  L34.comm_of_isElemAbelian S.E_elem hx hy
+  LocalAnalysis.RankThreeTheoremC.parity_comm S.E_elem hx hy
 
 theorem E_le_centralizer :
     (W ⊔ zpowers t : Subgroup G) ≤ centralizer ((W ⊔ zpowers t : Subgroup G) : Set G) :=
@@ -116,7 +117,7 @@ theorem W_le_X : W ≤ X :=
   le_sup_left.trans S.E_le_X
 
 theorem t_mem_X : t ∈ X :=
-  S.E_le_X (mem_sup_right (mem_zpowers t))
+  S.E_le_X (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem O_le_centralizer :
     O ≤ centralizer ((W ⊔ zpowers t : Subgroup G) : Set G) :=
@@ -302,23 +303,10 @@ theorem mem_centralizer_of_mem_sup {A W : Subgroup G} (hW : W ≤ A)
   exact ((mem_centralizer_iff.mp (hle hz)) w (Set.mem_singleton w)).symm
 
 omit [Finite G] in
-theorem mem_sup_of_forall_comm {O E : Subgroup G} (h : ∀ o ∈ O, ∀ e ∈ E, o * e = e * o) {x : G}
-    (hx : x ∈ O ⊔ E) : ∃ o ∈ O, ∃ e ∈ E, x = o * e := by
-  have hnorm : E ≤ normalizer (O : Set G) := by
-    rw [le_normalizer_iff]
-    intro e he o ho
-    rw [← h o ho e he, mul_inv_cancel_right]
-    exact ho
-  have hx' : x ∈ ((O ⊔ E : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_right_le_normalizer_left O E hnorm] at hx'
-  obtain ⟨o, ho, e, he, rfl⟩ := hx'
-  exact ⟨o, ho, e, he, rfl⟩
-
-omit [Finite G] in
 theorem mem_sup_centralizer {A W : Subgroup G} (hW : W ≤ A) {z : G}
     (hz : z ∈ W ⊔ centralizer (A : Set G)) :
     ∃ w ∈ W, ∃ k ∈ centralizer (A : Set G), z = w * k :=
-  mem_sup_of_forall_comm (fun o ho _ he => mem_centralizer_iff.mp he o (hW ho)) hz
+  LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun o ho _ he => mem_centralizer_iff.mp he o (hW ho)) hz
 
 end Counting
 
@@ -347,21 +335,13 @@ section CentralizerAction
 
 variable {G : Type} [Group G]
 
-theorem normalizer_le_normalizer_centralizer_W (W : Subgroup G) :
-    normalizer (W : Set G) ≤ normalizer (centralizer (W : Set G) : Set G) := by
-  have h := (Subgroup.normal_subgroupOf_iff (Subgroup.centralizer_le_normalizer (W : Set G))).mp
-    (Subgroup.normal_subgroupOf_centralizer_normalizer (W : Set G))
-  intro g hg
-  refine mem_set_normalizer_iff.mpr fun k => ⟨fun hk => h k g hk hg, fun hk => ?_⟩
-  simpa [mul_assoc] using h _ g⁻¹ hk (inv_mem hg)
-
 theorem comm_sq_mem_centralizer_of_mem_sup {W B : Subgroup G}
     (hB : B ≤ normalizer (W : Set G)) (hBe : IsElemAbelian 2 B) {x y : G}
     (hx : x ∈ B ⊔ centralizer (W : Set G)) (hy : y ∈ B ⊔ centralizer (W : Set G)) :
     ⁅x, y⁆ ∈ centralizer (W : Set G) ∧ x * x ∈ centralizer (W : Set G) := by
   have hKN : centralizer (W : Set G) ≤ normalizer (W : Set G) := centralizer_le_normalizer _
   have hBK : B ≤ normalizer (centralizer (W : Set G) : Set G) :=
-    hB.trans (normalizer_le_normalizer_centralizer_W W)
+    hB.trans (normalizer_le_normalizer_CE W)
   have key : ∀ z ∈ B ⊔ centralizer (W : Set G), ∃ b ∈ B, ∃ (hz : z ∈ normalizer (W : Set G))
       (hb : b ∈ normalizer (W : Set G)),
       W.normalizerMonoidHom ⟨z, hz⟩ = W.normalizerMonoidHom ⟨b, hb⟩ := by
@@ -382,7 +362,7 @@ theorem comm_sq_mem_centralizer_of_mem_sup {W B : Subgroup G}
     rw [h1, map_mul, h2, one_mul]
   obtain ⟨b₁, hb₁, hxN, hb₁N, h1⟩ := key x hx
   obtain ⟨b₂, hb₂, hyN, hb₂N, h2⟩ := key y hy
-  have hcomm : b₁ * b₂ = b₂ * b₁ := L34.comm_of_isElemAbelian hBe hb₁ hb₂
+  have hcomm : b₁ * b₂ = b₂ * b₁ := LocalAnalysis.RankThreeTheoremC.parity_comm hBe hb₁ hb₂
   have hsq : b₁ * b₁ = 1 := by rw [← sq]; exact hBe.2 b₁ hb₁
   have hker : ∀ (g : G) (hg : g ∈ normalizer (W : Set G)),
       W.normalizerMonoidHom ⟨g, hg⟩ = 1 → g ∈ centralizer (W : Set G) := by

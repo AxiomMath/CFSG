@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixHSecond
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -55,19 +58,13 @@ theorem sixH_h11_K_le_T1 (hS : SCSetting L K n φ t i) :
     · exact inf_le_left
     · exact inf_le_right
   have hKR : Kc φ t i.swap ≤ R φ t i :=
-    (SixG.K_le_H hS.fc i.swap).trans
+    (FullCenterWeyl.K_le_H hS.fc i.swap).trans
       ((le_of_eq (FullCenterParabolic.R_inf_R hS.fc).symm).trans (hH i))
   exact hKR.trans le_sup_left
 
 theorem sixH_h11_Mhat_le_T1 (hS : SCSetting L K n φ t i) :
     Mhat φ t i i ≤ T₁ φ t i :=
   (SixF.Mhat_le_P₁ hS.fc i hS.ne_bot hS.eq_bot).trans le_sup_right
-
-omit [Finite G] [Finite K] in
-theorem sixH_h11_Mhat_le_S (k : Axis) : Mhat φ t i k ≤ S φ t i := by
-  cases k
-  · exact le_sup_left
-  · exact le_sup_right
 
 theorem sixH_h11_inf_M_K (hS : SCSetting L K n φ t i) :
     Mc φ t i ⊓ Kc φ t i.swap = F φ t ⊓ D φ t i.swap := by
@@ -115,7 +112,7 @@ theorem sixH_h11_card_Dstar (hS : SCSetting L K n φ t i)
     Nat.card (Dstar φ t i) = Nat.card K ^ 8 := by
   have hc : Nat.card (Dstar φ t i) * Nat.card (Mhat φ t i i ⊓ Kc φ t i.swap : Subgroup G) =
       Nat.card (Mhat φ t i i) * Nat.card (Kc φ t i.swap) :=
-    CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hN
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hinf, FullCenterTorus.card_Fi hS.fc i.swap, SixF.card_Mhat hS.fc i hS.ne_bot hS.eq_bot,
     FullCenterWeyl.card_K hS.fc i.swap] at hc
   have hq : 0 < Nat.card K ^ 3 := pow_pos Nat.card_pos 3
@@ -136,7 +133,7 @@ theorem sixH_h11_eq_inf (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i
   have hDT1 : Dstar φ t i ≤ T₁ φ t i :=
     sup_le (sixH_h11_Mhat_le_T1 hS) (sixH_h11_K_le_T1 hS)
   have hDS : Dstar φ t i ≤ S φ t i :=
-    sup_le (sixH_h11_Mhat_le_S i) ((sixH_h7_Kj_le hS).trans (sixH_h11_Mhat_le_S i.swap))
+    sup_le (sixK_Mhat_le_S i) ((sixH_h7_Kj_le hS).trans (sixK_Mhat_le_S i.swap))
   have hSTp : S φ t i ≤ Tplus φ t i :=
     le_trans (le_sup_left : S φ t i ≤ S φ t i ⊔ zpowers t) (le_of_eq hsup)
   have hTbar : T₁ φ t i ≤ Tbar φ t i := le_sup_left
@@ -150,7 +147,7 @@ theorem sixH_h11_eq_inf (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i
   have hc1 : Nat.card (S φ t i ⊔ T₁ φ t i : Subgroup G) *
       Nat.card (S φ t i ⊓ T₁ φ t i : Subgroup G) =
         Nat.card (S φ t i) * Nat.card (T₁ φ t i : Subgroup G) :=
-    CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hT1N
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hT1N
   have hge : Tplus φ t i ≤ S φ t i ⊔ T₁ φ t i := by
     rw [← hsup]
     exact sup_le le_sup_left (le_trans hzT1 le_sup_right)
@@ -382,7 +379,7 @@ theorem sixH_h13_sq_mem (h3 : H3Concl φ t i) {g : G} (hg : g ∈ Mhat φ t i i)
 omit [Finite G] [Finite K] in
 theorem sixH_h13_Mhat_le_normalizer_U (h3 : H3Concl φ t i) :
     Mhat φ t i i ≤ normalizer (U φ i : Set G) := by
-  refine sixH_h5_le_normalizer_of_conj fun g hg c hc => ?_
+  refine W_le_normalizer_of fun g hg c hc => ?_
   have h1 := h3.1 g⁻¹ (inv_mem hg) c⁻¹ (inv_mem (sixH_h13_U_le_Mhat h3 hc))
   have e : g * c * g⁻¹ = (g⁻¹⁻¹ * c⁻¹⁻¹ * g⁻¹ * c⁻¹) * c := by group
   rw [e]
@@ -390,7 +387,7 @@ theorem sixH_h13_Mhat_le_normalizer_U (h3 : H3Concl φ t i) :
 
 theorem sixH_h13_K_le_normalizer_U (hS : SCSetting L K n φ t i) :
     Kc φ t i.swap ≤ normalizer (U φ i : Set G) := by
-  refine sixH_h5_le_normalizer_of_conj fun g hg c hc => ?_
+  refine W_le_normalizer_of fun g hg c hc => ?_
   rw [hS.fc.H_centralizes_U i (FullCenterWeyl.K_le_H hS.fc i.swap hg) hc]
   exact hc
 
@@ -470,7 +467,7 @@ theorem sixH_h13_elem_N (hS : SCSetting L K n φ t i) (h3 : H3Concl φ t i) (h6 
   have hcomm : ∀ m ∈ Mc φ t i, ∀ k ∈ Kc φ t i.swap, m * k = k * m :=
     fun m hm k hk => (h6 k hk m (hMj hm)).symm
   have hKN : Kc φ t i.swap ≤ normalizer (Mc φ t i : Set G) :=
-    sixH_h5_le_normalizer_of_conj fun g hg c hc => by
+    W_le_normalizer_of fun g hg c hc => by
       rw [← hcomm c hc g hg, mul_inv_cancel_right]
       exact hc
   have hprod : ∀ z ∈ Mc φ t i ⊔ Kc φ t i.swap,
@@ -529,7 +526,7 @@ theorem sixH_h13_cover (hS : SCSetting L K n φ t i) (h3 : H3Concl φ t i) (h4 :
   by_cases hEM : E ≤ Mhat φ t i i
   · exact Or.inl hEM
   · right
-    obtain ⟨x₀, hx₀E, hx₀M⟩ := IsConcreteLE.not_le_iff_exists.mp hEM
+    obtain ⟨x₀, hx₀E, hx₀M⟩ := not_le_iff_exists_mem_notMem.mp hEM
     have hx₀N : x₀ ∈ Mc φ t i ⊔ Kc φ t i.swap :=
       sixH_h13_outside hS h3 h4 h12 (hED hx₀E) hx₀M (hE x₀ hx₀E x₀ hx₀E).2
     intro e heE

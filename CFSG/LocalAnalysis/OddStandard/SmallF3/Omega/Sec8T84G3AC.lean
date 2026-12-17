@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8Fink
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,11 +14,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {E Y1 Y2 : Subgroup G}
 
-private theorem sec8t84g3a_ac_odd_card_oddCoreIn (X : Subgroup G) :
-    Odd (Nat.card (oddCoreIn X)) := by
-  rw [oddCoreIn, CFSG.inSubgroup, Subgroup.card_map_of_injective X.subtype_injective]
-  exact CFSG.ComponentClassification.OddCore.odd_card X
-
 omit [Finite G] in
 private theorem sec8t84g3a_ac_conj_mem_oddCoreIn {X : Subgroup G} {g : G} (hg : g ∈ X)
     {y : G} (hy : y ∈ oddCoreIn X) : g * y * g⁻¹ ∈ oddCoreIn X := by
@@ -25,20 +22,13 @@ private theorem sec8t84g3a_ac_conj_mem_oddCoreIn {X : Subgroup G} {g : G} (hg : 
   refine ⟨⟨g, hg⟩ * y' * ⟨g, hg⟩⁻¹, ?_, rfl⟩
   exact (CFSG.oddCore_normal ↥X).conj_mem y' hy' ⟨g, hg⟩
 
-omit [Finite G] in
-private theorem sec8t84g3a_ac_le_normalizer_oddCoreIn (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (oddCoreIn X : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro g hg y hy
-  exact sec8t84g3a_ac_conj_mem_oddCoreIn hg hy
-
 private theorem sec8t84g3a_ac_inf_oddCore_bot (hE : IsElemAb2 E 8) :
     E ⊓ oddCoreIn (normalizer (E : Set G)) = ⊥ := by
   rw [← disjoint_iff]
   apply Subgroup.disjoint_of_coprime_natCard
   rw [hE.2]
   exact (Nat.coprime_pow_left_iff (n := 8) (by norm_num) 2 _).mpr
-    (Nat.coprime_two_left.mpr (sec8t84g3a_ac_odd_card_oddCoreIn (normalizer (E : Set G))))
+    (Nat.coprime_two_left.mpr (s888GT3_odd_card_oddCoreIn (normalizer (E : Set G))))
 
 omit [Finite G] in
 private theorem sec8t84g3a_ac_pow_decomp {e n : G} (he : e ∈ E)
@@ -76,30 +66,10 @@ private theorem sec8t84g3a_ac_Y2_le_normalizer (h : Sec8XO G t E Y1 Y2) :
   have h4 := sec8t84g3a_ac_conj_Y1 h b⁻¹ (Y2.inv_mem hb) (b * a * b⁻¹) ha
   rwa [h3] at h4
 
-omit [Finite G] in
-private theorem sec8t84g3a_ac_mem_sup_of_left {A K : Subgroup G}
-    (hle : A ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ A ⊔ K) :
-    ∃ a ∈ A, ∃ k ∈ K, x = a * k := by
-  have hset : (↑(A ⊔ K) : Set G) = (A : Set G) * (K : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right A K hle
-  have hx' : x ∈ (A : Set G) * (K : Set G) := hset ▸ hx
-  rcases hx' with ⟨a, ha, k, hk, hak⟩
-  exact ⟨a, ha, k, hk, hak.symm⟩
-
-omit [Finite G] in
-private theorem sec8t84g3a_ac_mem_sup_of_right {A K : Subgroup G}
-    (hle : K ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ K) :
-    ∃ a ∈ A, ∃ k ∈ K, x = a * k := by
-  have hset : (↑(A ⊔ K) : Set G) = (A : Set G) * (K : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left A K hle
-  have hx' : x ∈ (A : Set G) * (K : Set G) := hset ▸ hx
-  rcases hx' with ⟨a, ha, k, hk, hak⟩
-  exact ⟨a, ha, k, hk, hak.symm⟩
-
 private theorem sec8t84g3a_ac_mem_sup_decomp (h : Sec8XO G t E Y1 Y2) {x : G}
     (hx : x ∈ Y1 ⊔ Y2) : ∃ y1 ∈ Y1, ∃ y2 ∈ Y2, x = y1 * y2 := by
-  exact sec8t84g3a_ac_mem_sup_of_right
-    (A := Y1) (K := Y2) (sec8t84g3a_ac_Y2_le_normalizer h) hx
+  exact Quasithin.SBd8.mem_sup_of_le_normalizer
+    (N := Y1) (H := Y2) (sec8t84g3a_ac_Y2_le_normalizer h) hx
 
 theorem sec8t84g3a_odd_mem_Y (h : Sec8XO G t E Y1 Y2) (ht : t * t = 1) {x : G}
     (hx : x ∈ normalizer (E : Set G)) (hodd : Odd (orderOf x)) :
@@ -130,7 +100,7 @@ theorem sec8t84g3a_odd_mem_Y (h : Sec8XO G t E Y1 Y2) (ht : t * t = 1) {x : G}
       rw [hY, h.sup]
       exact hx
     obtain ⟨y, hy, z, hz, hyz⟩ :=
-      sec8t84g3a_ac_mem_sup_of_right (A := Y) (K := Subgroup.zpowers t)
+      Quasithin.SBd8.mem_sup_of_le_normalizer (N := Y) (H := Subgroup.zpowers t)
         (Subgroup.zpowers_le.mpr htY) hx'
     have hz2 : z * z = 1 := by
       have hdvd : orderOf z ∣ orderOf t := orderOf_dvd_of_mem_zpowers hz
@@ -227,16 +197,16 @@ theorem sec8t84g3a_odd_cent_mem (hE : IsElemAb2 E 8) (h : Sec8XO G t E Y1 Y2) (h
       exact (mul_left_cancel h1).symm
     exact hv'
   obtain ⟨e1, he1, n1, hn1, he1n1⟩ :=
-    sec8t84g3a_ac_mem_sup_of_left
-      (A := E ⊓ Y1) (K := oddCoreIn (normalizer (E : Set G)))
+    mem_sup_decomp
+      (A := E ⊓ Y1) (N := oddCoreIn (normalizer (E : Set G)))
       (le_trans inf_le_right (le_trans h.le1
-        (sec8t84g3a_ac_le_normalizer_oddCoreIn (normalizer (E : Set G)))))
+        (sec8t84g3a_af_le_normalizer_oddCoreIn (normalizer (E : Set G)))))
       (h.cent1 hy1c)
   obtain ⟨e2, he2, n2, hn2, he2n2⟩ :=
-    sec8t84g3a_ac_mem_sup_of_left
-      (A := E ⊓ Y2) (K := oddCoreIn (normalizer (E : Set G)))
+    mem_sup_decomp
+      (A := E ⊓ Y2) (N := oddCoreIn (normalizer (E : Set G)))
       (le_trans inf_le_right (le_trans h.le2
-        (sec8t84g3a_ac_le_normalizer_oddCoreIn (normalizer (E : Set G)))))
+        (sec8t84g3a_af_le_normalizer_oddCoreIn (normalizer (E : Set G)))))
       (h.cent2 hy2c)
   have hconj : e2⁻¹ * n1 * e2 ∈ oddCoreIn (normalizer (E : Set G)) := by
     have hg : e2⁻¹ ∈ normalizer (E : Set G) := Subgroup.le_normalizer (E.inv_mem he2.1)
@@ -248,9 +218,9 @@ theorem sec8t84g3a_odd_cent_mem (hE : IsElemAb2 E 8) (h : Sec8XO G t E Y1 Y2) (h
     rw [hxe]
     exact Subgroup.mul_mem_sup (E.mul_mem he1.1 he2.1) (Subgroup.mul_mem _ hconj hn2)
   obtain ⟨e, he, n, hn, hen⟩ :=
-    sec8t84g3a_ac_mem_sup_of_left (A := E) (K := oddCoreIn (normalizer (E : Set G)))
+    mem_sup_decomp (A := E) (N := oddCoreIn (normalizer (E : Set G)))
       (le_trans Subgroup.le_normalizer
-        (sec8t84g3a_ac_le_normalizer_oddCoreIn (normalizer (E : Set G)))) hxEN
+        (sec8t84g3a_af_le_normalizer_oddCoreIn (normalizer (E : Set G)))) hxEN
   obtain ⟨nr, hnr, hr⟩ := sec8t84g3a_ac_pow_decomp he hn (orderOf x)
   have heN : e ∈ oddCoreIn (normalizer (E : Set G)) := by
     have h1 : e ^ orderOf x * nr = 1 := by

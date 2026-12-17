@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ theorem eq_zero_or_eq_of_ker_le {φ ψ : Dual (ZMod 2) E} (hψ : ψ ≠ 0)
   obtain ⟨e, he⟩ : ∃ e, ψ e = 1 := by
     by_contra! hne
     refine hψ (LinearMap.ext fun v => ?_)
-    rcases zmod_two_eq_zero_or_one (ψ v) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (ψ v) with h0 | h1
     · exact h0
     · exact absurd h1 (hne v)
   have key : ∀ v, φ v = ψ v * φ e := by
@@ -29,7 +30,7 @@ theorem eq_zero_or_eq_of_ker_le {φ ψ : Dual (ZMod 2) E} (hψ : ψ ≠ 0)
     have := h hv
     rw [LinearMap.mem_ker, map_add, map_smul, smul_eq_mul] at this
     exact (two_add_eq_iff.mp this).trans (zero_add _)
-  rcases zmod_two_eq_zero_or_one (φ e) with h0 | h1
+  rcases A2Mod.zmodTwo_eq_zero_or_one (φ e) with h0 | h1
   · exact Or.inl (LinearMap.ext fun v => by rw [key, h0, mul_zero]; rfl)
   · exact Or.inr (LinearMap.ext fun v => by rw [key, h1, mul_one])
 
@@ -53,7 +54,7 @@ theorem eq_zero_or_eq_of_ker_le {φ ψ : Dual (ZMod 2) E} (hψ : ψ ≠ 0)
       by_contra! hne
       have hle : LinearMap.ker ψ ≤ LinearMap.ker φ := fun v hv => by
         rw [LinearMap.mem_ker] at hv ⊢
-        rcases zmod_two_eq_zero_or_one (φ v) with h0 | h1
+        rcases A2Mod.zmodTwo_eq_zero_or_one (φ v) with h0 | h1
         · exact h0
         · exact absurd h1 (hne v hv)
       rcases eq_zero_or_eq_of_ker_le hψ0 hle with h | h
@@ -73,7 +74,7 @@ theorem eq_zero_or_eq_of_ker_le {φ ψ : Dual (ZMod 2) E} (hψ : ψ ≠ 0)
     rw [mul_apply_eq_comp, mul_apply_eq_comp, ht₂x, ht₁inv, map_add, map_smul, ht₁t₁,
       ht₁t₁, hφt₁]
   smul_mem' c φ hφ d hd := by
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · exact ⟨1, T.one_mem, fun x => by
         rw [zero_smul, LinearMap.zero_apply, zero_smul, add_zero]; rfl⟩
     · rw [one_smul] at hd ⊢
@@ -84,7 +85,7 @@ theorem eq_top_of_axes [FiniteDimensional (ZMod 2) E] (T : Subgroup (E ≃ₗ[ZM
     (h : ∀ φ ∈ Φ, ∀ d, φ d = 0 → ∃ t ∈ T, ∀ x, t x = x + φ x • d) : T = ⊤ := by
   have htop : goodAxes T = ⊤ := by
     by_contra hne
-    obtain ⟨ψ, -, hψ⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne)
+    obtain ⟨ψ, -, hψ⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hne)
     obtain ⟨Λ, hΛ, hΛψ⟩ := exists_dual_eq_one_of_notMem hψ
     set v := (Module.evalEquiv (ZMod 2) E).symm Λ
     have hv : ∀ f : Dual (ZMod 2) E, f v = Λ f := fun f => by
@@ -108,13 +109,13 @@ theorem card_le_of_forall_fix [Finite E] {φ : Dual (ZMod 2) E} (hφ : φ ≠ 0)
   obtain ⟨e, he⟩ : ∃ e, φ e = 1 := by
     by_contra! hne
     refine hφ (LinearMap.ext fun v => ?_)
-    rcases zmod_two_eq_zero_or_one (φ v) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (φ v) with h0 | h1
     · exact h0
     · exact absurd h1 (hne v)
   have hmem : ∀ g : H, (g : E ≃ₗ[ZMod 2] E) e - e ∈ LinearMap.ker φ := by
     intro g
     rw [LinearMap.mem_ker, map_sub, he]
-    rcases zmod_two_eq_zero_or_one (φ ((g : E ≃ₗ[ZMod 2] E) e)) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (φ ((g : E ≃ₗ[ZMod 2] E) e)) with h0 | h1
     · exfalso
       have := hH _ g.2 _ h0
       have hfix : (g : E ≃ₗ[ZMod 2] E) ((g : E ≃ₗ[ZMod 2] E) e) =
@@ -147,14 +148,14 @@ theorem fix_of_commute_transvections {φ : Dual (ZMod 2) E} (hφ : φ ≠ 0)
   obtain ⟨e, he⟩ : ∃ e, φ e = 1 := by
     by_contra! hne
     refine hφ (LinearMap.ext fun v => ?_)
-    rcases zmod_two_eq_zero_or_one (φ v) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (φ v) with h0 | h1
     · exact h0
     · exact absurd h1 (hne v)
   have h1 := LinearEquiv.congr_fun (hg w hw) (g.symm e)
   rw [mul_apply_eq_comp, mul_apply_eq_comp, transvection_apply, transvection_apply,
     map_add, map_smul, LinearEquiv.apply_symm_apply] at h1
   have h2 := add_left_cancel h1
-  rcases zmod_two_eq_zero_or_one (φ (g.symm e)) with h0 | h0
+  rcases A2Mod.zmodTwo_eq_zero_or_one (φ (g.symm e)) with h0 | h0
   · rw [h0, zero_smul, he, one_smul] at h2
     rw [← h2, map_zero]
   · rw [h0, one_smul, he, one_smul] at h2

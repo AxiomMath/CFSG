@@ -71,14 +71,6 @@ theorem eq_one_of_commute_conj_of_order_three {f : ℕ} {K : Type} [Field K]
   calc z = g * z' * g⁻¹ := by rw [hz'def]; group
     _ = 1 := by rw [hz'1]; group
 
-theorem pow_three_eq_one_of_mem_unitaryScalars {p f : ℕ} {K : Type} [Field K]
-    {hU : UnitaryFieldData p f K} {s : unitarySU p f K 3} (hs : s ∈ unitaryScalars hU 3) :
-    s ^ 3 = 1 := by
-  obtain ⟨c, -, hc3, hsc⟩ := (mem_unitaryScalars (h := hU)).mp hs
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, hsc, ← map_pow, hc3, map_one]
-  rfl
-
 theorem eq_bot_of_normalizes_psu {f : ℕ} {K : Type} [Field K] (hU : UnitaryFieldData 2 f K)
     (hq : ModThree false (2 ^ f)) {w : unitarySU 2 f K 3} (hw3 : w ^ 3 = 1)
     (hws : ∀ c : K, ((w : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) ≠ c • 1)
@@ -129,7 +121,7 @@ theorem eq_bot_of_normalizes_psu {f : ℕ} {K : Type} [Field K] (hU : UnitaryFie
   have hzt2 : zt ^ 2 ∈ unitaryScalars hU 3 := by
     rw [← ker_unitaryProj hU 3, MonoidHom.mem_ker, map_pow, hzt, sq, hzbP2]
   have hzz2 : zz * zz = 1 := by
-    have h3 := pow_three_eq_one_of_mem_unitaryScalars hzt2
+    have h3 := Sec6.BThreeCensus.pow_three_eq_one_of_mem_unitaryScalars hzt2
     calc zz * zz = (zt ^ 2) ^ 3 := by rw [hzzdef]; group
       _ = 1 := h3
   obtain ⟨u, hudef⟩ : ∃ u : unitarySU 2 f K 3, u = w * zz * w⁻¹ := ⟨_, rfl⟩
@@ -150,7 +142,7 @@ theorem eq_bot_of_normalizes_psu {f : ℕ} {K : Type} [Field K] (hU : UnitaryFie
     have hs : s ∈ unitaryScalars hU 3 := by
       rw [hsdef, ← ker_unitaryProj hU 3, MonoidHom.mem_ker, map_mul, map_inv, hPU, inv_mul_cancel]
     have hscen : s ∈ Subgroup.center (unitarySU 2 f K 3) := unitaryScalars_le_center hU 3 hs
-    have hs3 := pow_three_eq_one_of_mem_unitaryScalars hs
+    have hs3 := Sec6.BThreeCensus.pow_three_eq_one_of_mem_unitaryScalars hs
     have hzu : zz * u = u * zz * s := by rw [hsdef]; group
     have hconj : zz * u * zz⁻¹ = u * s := by
       calc zz * u * zz⁻¹ = u * zz * s * zz⁻¹ := by rw [hzu]

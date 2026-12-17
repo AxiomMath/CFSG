@@ -49,7 +49,7 @@ theorem item174_of_item143
       · exact absurd h.le_y0 (hle Y₀ h.mem_y0Star)
     exact rank3II_17_4_of_printM h h166' (h145 G A c L h.toSec14Std) (h168 G A c L Y₀ h)
       (h146 G A c L h.toSec14Std) (h172 G A c L Y₀ h) h9 kFact174_holds
-      (C174.claim174_of_inputs h135 h145 h146 Ronan148M.item148NHJS14_holds h149 h1411 h166 h167)
+      (C174.claim174_of_inputs h135 h145 h146 CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148NHJS14_of_frontier h149 h1411 h166 h167)
       (C174.step174KbM_of_item143 h135 item143_of_proved h146 h166)
 
 theorem item171S17_holds
@@ -89,7 +89,7 @@ theorem item177S17_of_inputs
     (h1444 : Item1444S14) : Item177S17 := by
   have hsol : Step177OThreeSolv :=
     step177OThreeSolv_of_printM h166 (item145BotS17_of h145) h168 h146 h172 h9 kFact174_holds
-      (C174.claim174_of_inputs h135 h145 h146 Ronan148M.item148NHJS14_holds h149 h1411 h166 h167)
+      (C174.claim174_of_inputs h135 h145 h146 CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148NHJS14_of_frontier h149 h1411 h166 h167)
       (C174.step174KbM_of_item143 h135 item143_of_proved h146 h166)
   have h171 : Item171S17 := item171S17_holds h1444 h146 h145 h1514 hMeets
   exact item177S17_of_B_one (item177One_of_item3_10 h310) h1514 hMeets claim1715A_of h176

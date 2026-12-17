@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big34
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -93,7 +94,7 @@ theorem z2BigNotConjTU_holds (r n : ℕ) : Z2BigNotConjTU r n := by
   have hE := hs.theta_center_mem_E hr θ hθinj hθP
   rw [hθt] at hE
   have htu := hs.aux_tu
-  rcases T8.mem_closure_pair_involutions hs.large.datum.isUniqueInvolution_core.sq hs.hu.sq htu
+  rcases mem_closure_pair_of_comm hs.large.datum.isUniqueInvolution_core.sq hs.hu.sq htu
     hE with h | h | h | h
   · have h' : t * u = 1 := by
       calc t * u = (c * g)⁻¹ * (c * (g * (t * u) * g⁻¹) * c⁻¹) * (c * g) := by group

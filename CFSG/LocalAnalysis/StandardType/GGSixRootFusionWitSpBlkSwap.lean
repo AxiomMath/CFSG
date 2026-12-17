@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitSpBlkFix
 public import CFSG.Sporadic.Suz.Setup
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -264,9 +265,9 @@ theorem exists_swap_step [Finite K] [CharP K 2] {v : StatedSp n K} (hv : v * v =
   have hNb' : nilL v b' = nilL v b := by
     rw [hb', map_add, map_smul, nilL_nilL hv, smul_zero, add_zero]
   have hQb' : form b' (nilL v b') = 0 := by
-    rw [hb', quad_add hv, hb.2, quad_smul, nilL_nilL hv, form_zero_right, mul_zero, add_zero]
+    rw [hb', quad_add hv, hb.2, quad_smul, nilL_nilL hv, HardMathSupport.Meierfrankenfeld.LieOdd.form_zero_right, mul_zero, add_zero]
   have hab' : form a b' = 0 := by
-    rw [hb', form_add_right, form_smul_right, ← hc, neg_mul, div_mul_cancel₀ _ hab,
+    rw [hb', HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, ← hc, neg_mul, div_mul_cancel₀ _ hab,
       add_neg_cancel]
   refine ⟨c⁻¹ • a, Z.smul_mem _ ha.1, b', hb'Z, ?_, ?_, hQb', ?_⟩
   · rw [form_smul_left, hab', mul_zero]
@@ -406,23 +407,23 @@ theorem isSpFamily (hv : v * v = 1) (h : IsSwapFamily v F₁ F₂) :
   refine IsSpFamily.append ⟨fun i j => ?_, fun i j => ?_, fun i j => ?_⟩
     ⟨fun i j => ?_, fun i j => ?_, fun i j => ?_⟩ (fun i j => ?_) (fun i j => ?_)
     (fun i j => ?_) (fun i j => ?_)
-  · rw [mulVec_eq_add_nilL, form_add_right, h.o21, h.b21 hv, zero_add]
+  · rw [mulVec_eq_add_nilL, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, h.o21, h.b21 hv, zero_add]
     by_cases hij : i = j
     · rw [ite_eq_left hij, ite_eq_left hij.symm]
     · rw [ite_eq_right hij, ite_eq_right (Ne.symm hij)]
   · exact h.o22 i j
-  · rw [mulVec_eq_add_nilL, mulVec_eq_add_nilL, form_add_left, form_add_right, form_add_right,
+  · rw [mulVec_eq_add_nilL, mulVec_eq_add_nilL, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right,
       h.o11, h.b11, h.nb11 hv, hnn, add_zero, add_zero]
   · rw [mulVec_eq_add_nilL, form_add_left, h.o21, h.nb21 hv, zero_add]
     by_cases hij : i = j
     · rw [ite_eq_left hij, ite_eq_left hij.symm]
     · rw [ite_eq_right hij, ite_eq_right (Ne.symm hij)]
-  · rw [mulVec_eq_add_nilL, mulVec_eq_add_nilL, form_add_left, form_add_right, form_add_right,
+  · rw [mulVec_eq_add_nilL, mulVec_eq_add_nilL, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right,
       h.o22, h.b22, h.nb22 hv, hnn, add_zero, add_zero]
   · exact h.o11 i j
-  · rw [mulVec_eq_add_nilL, form_add_right, h.o22, h.b22, add_zero]
+  · rw [mulVec_eq_add_nilL, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, h.o22, h.b22, add_zero]
   · exact h.o21 i j
-  · rw [mulVec_eq_add_nilL, mulVec_eq_add_nilL, form_add_left, form_add_right, form_add_right,
+  · rw [mulVec_eq_add_nilL, mulVec_eq_add_nilL, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right,
       h.o12, h.b12, h.nb12 hv, hnn, zero_add, add_zero]
     by_cases hij : i = j
     · rw [ite_eq_left hij]
@@ -533,7 +534,7 @@ theorem spBlockFixOrSwapInput_holds : SpBlockFixOrSwapInput := by
       ext z
       rw [LinearMap.mem_ker, WitClSp.mem_fixSpace_iff_nilL]
     have hrk := LinearMap.finrank_range_add_finrank_ker (WitClSp.nilL v)
-    rw [hker, WitClSp.finrank_ambient] at hrk
+    rw [hker, finrank_ambient] at hrk
     obtain ⟨F₁, F₂, hF⟩ := exists_swap_family hv d (by omega)
     obtain ⟨g, hg⟩ := swap_of_family hv hF (by omega)
     exact ⟨g, Or.inr hg⟩

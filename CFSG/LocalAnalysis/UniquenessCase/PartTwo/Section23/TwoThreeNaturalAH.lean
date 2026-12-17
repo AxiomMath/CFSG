@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Alpha
 public import CFSG.GroupTheory.SubgroupConjOrbit
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeFourteenFiveCases
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -79,7 +80,7 @@ private theorem le_and_component_of_eq_iSup {W : Type} [CommGroup W] [Finite W]
     intro x hx
     obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.1 hx
     exact Y.mul_mem (Y.mul_mem hg (hcomp.1 hk)) (Y.inv_mem hg)
-  exact ⟨hKH, hHY, CFSG.Quasithin.B15P4.isComponentOf_of_le hcomp hKH hHY⟩
+  exact ⟨hKH, hHY, CGT.Foote82.isComponentOf_of_le_of_le hcomp hKH hHY⟩
 
 private theorem orbit_subset_factors_of_isOmegaPlus {W : Type} [CommGroup W] [Finite W]
     {Y H K : Subgroup (MulAut W)} {n : ℕ} (hOP : IsOmegaPlus H 4 n) (hn : 2 ≤ n)
@@ -97,8 +98,8 @@ private theorem orbit_subset_factors_of_isOmegaPlus {W : Type} [CommGroup W] [Fi
     rw [hH]
     exact le_iSup₂_of_le y hy le_rfl
   exact NatParMax.eq_factor_of_isComponentOf hsup hF₁c hF₂c
-    (CFSG.Quasithin.B15P4.isComponentOf_of_le
-      (CFSG.Quasithin.B113.isComponentOf_conj hcomp hy) hXH hHM)
+    (CGT.Foote82.isComponentOf_of_le_of_le
+      (CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hy) hXH hHM)
 
 private theorem two_le_ncard_conjSet_of_isOmegaPlus {W : Type} [CommGroup W] [Finite W]
     {Y H K : Subgroup (MulAut W)} {n : ℕ} (hOP : IsOmegaPlus H 4 n) (hn : 2 ≤ n)
@@ -174,7 +175,7 @@ private theorem product_barSub_data {D : Data G} {Ch : Choice2011 G} (c : Ctx23L
       IsComponentOf (barSub (⊥ : Subgroup G) A hA (K.map (MulAut.conj t).toMonoidHom))
         (Mbar c.N (⊥ : Subgroup G) A hA) := by
   have hNst : c.N ≤ stabTil (⊥ : Subgroup G) A :=
-    N_le_stabTil_of_le_normalizer c hAN
+    Ctx23L.N_le_stabTil c hAN
   have hKst : K ≤ stabTil (⊥ : Subgroup G) A :=
     ((CFSG.Quasithin.A3.subnormal_le hK.1).trans (Ctx23L.L_le_N c)).trans hNst
   have hKtL : K.map (MulAut.conj t).toMonoidHom ≤ c.L := by
@@ -189,7 +190,7 @@ private theorem product_barSub_data {D : Data G} {Ch : Choice2011 G} (c : Ctx23L
     calc barSub (⊥ : Subgroup G) A hA K ⊔
         barSub (⊥ : Subgroup G) A hA (K.map (MulAut.conj t).toMonoidHom)
         = barSub (⊥ : Subgroup G) A hA (K ⊔ K.map (MulAut.conj t).toMonoidHom) :=
-          (s16c7_barSub_sup (⊥ : Subgroup G) A hA hKst hKtst).symm
+          (PartTwo.s16h_uelem_barSub_sup (⊥ : Subgroup G) A hA hKst hKtst).symm
       _ = barSub (⊥ : Subgroup G) A hA c.L := by rw [hsup]
   have hfix : fixV (barSub (⊥ : Subgroup G) A hA c.L) = ⊥ :=
     fixV_barSub_eq_bot c hA hAV hAN
@@ -204,7 +205,7 @@ private theorem product_barSub_data {D : Data G} {Ch : Choice2011 G} (c : Ctx23L
     ⟨gT, hgT, hKAt_eq⟩
   refine ⟨hLA, hfix, hKAtmem, ?_⟩
   rw [hKAt_eq]
-  exact CFSG.Quasithin.B113.isComponentOf_conj hcomp hgT
+  exact CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hgT
 
 theorem Ctx23L.not_first_case_of_product {D : Data G} {Ch : Choice2011 G}
     (c : Ctx23L D Ch) (h207 : S20_7 D) (h208 : S20_8 D) (h209 : S20_9 D)
@@ -244,7 +245,7 @@ theorem Ctx23L.not_first_case_of_product {D : Data G} {Ch : Choice2011 G}
     obtain ⟨X, hXmem, hXne1, hXne2⟩ := htwo
     have hXcomp : IsComponentOf X (Mbar c.N (⊥ : Subgroup G) A hA) := by
       obtain ⟨g, hg, rfl⟩ := hXmem
-      exact CFSG.Quasithin.B113.isComponentOf_conj hcomp hg
+      exact CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hg
     exact false_of_case_one_of_three_conjugates hcomp hKAtcomp hXcomp hLA hfix
       (fun _ _ hy => MulEquiv.ext fun _ => hy _) h1.2.1 hKAtmem hXmem hXne1 hXne2
 
@@ -263,7 +264,7 @@ private theorem false_of_isOmegaPlus_of_single {D : Data G} {Ch : Choice2011 G}
         (barSub (⊥ : Subgroup G) A hA K).map (MulAut.conj y).toMonoidHom = B}.ncard = 2 :=
     ncard_conjSet_eq_two_of_isOmegaPlus hOP hn2' hH hcomp
   have hNst : c.N ≤ stabTil (⊥ : Subgroup G) A :=
-    N_le_stabTil_of_le_normalizer c hAN
+    Ctx23L.N_le_stabTil c hAN
   have hLst : c.L ≤ stabTil (⊥ : Subgroup G) A :=
     (Ctx23L.L_le_N c).trans hNst
   have hTN : barSub (⊥ : Subgroup G) A hA D.T ≤
@@ -337,7 +338,7 @@ private theorem product_H_components {D : Data G} {Ch : Choice2011 G} (c : Ctx23
       IsComponentOf (barSub (⊥ : Subgroup G) A hA K) H ∧
       IsComponentOf (barSub (⊥ : Subgroup G) A hA (K.map (MulAut.conj t).toMonoidHom)) H := by
   have hNst : c.N ≤ stabTil (⊥ : Subgroup G) A :=
-    N_le_stabTil_of_le_normalizer c hAN
+    Ctx23L.N_le_stabTil c hAN
   have hKL : K ≤ c.L := by rw [hsup]; exact le_sup_left
   have hKtL : K.map (MulAut.conj t).toMonoidHom ≤ c.L := by
     rw [hsup]
@@ -356,7 +357,7 @@ private theorem product_H_components {D : Data G} {Ch : Choice2011 G} (c : Ctx23
   have hLA : barSub (⊥ : Subgroup G) A hA c.L =
       barSub (⊥ : Subgroup G) A hA K ⊔
         barSub (⊥ : Subgroup G) A hA (K.map (MulAut.conj t).toMonoidHom) := by
-    rw [hsup, s16c7_barSub_sup (⊥ : Subgroup G) A hA hKst hKtst]
+    rw [hsup, PartTwo.s16h_uelem_barSub_sup (⊥ : Subgroup G) A hA hKst hKtst]
   obtain ⟨hKAleH, hHM, hKAcompH⟩ := le_and_component_of_eq_iSup hH hcomp
   have hKAtleH : barSub (⊥ : Subgroup G) A hA (K.map (MulAut.conj t).toMonoidHom) ≤ H := by
     calc barSub (⊥ : Subgroup G) A hA (K.map (MulAut.conj t).toMonoidHom)
@@ -365,8 +366,8 @@ private theorem product_H_components {D : Data G} {Ch : Choice2011 G} (c : Ctx23
           rw [hH]
           exact le_iSup₂_of_le gT hgT le_rfl
   refine ⟨hLA, hKAcompH, ?_⟩
-  exact CFSG.Quasithin.B15P4.isComponentOf_of_le
-    (hKAt_eq ▸ CFSG.Quasithin.B113.isComponentOf_conj hcomp hgT) hKAtleH hHM
+  exact CGT.Foote82.isComponentOf_of_le_of_le
+    (hKAt_eq ▸ CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hgT) hKAtleH hHM
 
 theorem Ctx23L.LA_eq_H_of_product {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     {A K : Subgroup G} (hA : IsElemAbelian 2 A)

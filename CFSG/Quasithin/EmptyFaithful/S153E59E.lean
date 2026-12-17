@@ -38,7 +38,7 @@ abbrev UT (T M V₁ Mc : Subgroup G) : Subgroup (GT T) :=
 
 theorem rho_apply_coe (cx : Ctx15350 T Mc M V₁ V₂ t) (h : ↥Mc) (w : ↥(UT T M V₁ Mc)) :
     ((rho cx h w : ↥(UT T M V₁ Mc)) : GT T) = secH cx h * (w : GT T) * (secH cx h)⁻¹ :=
-  conjAct_apply_coe' (UT T M V₁ Mc) (toNormUT cx h) w
+  AutOn.coe_conjAct_apply (UT T M V₁ Mc) (toNormUT cx h) w
 
 theorem U_mem_normalizer_Z (cx : Ctx15350 T Mc M V₁ V₂ t) {u : G} (hu : u ∈ UH153 T M V₁ Mc) :
     u ∈ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
@@ -91,7 +91,7 @@ theorem map_rho (cx : Ctx15350 T Mc M V₁ V₂ t) {B : Subgroup G} (hB : B ≤ 
     (B.subgroupOf Mc).map (rho cx) =
       autOn (tildeOf (quasithinOmegaOneCenter T) B) (UT T M V₁ Mc) := by
   ext a
-  rw [mem_autOn_iff, Subgroup.mem_map]
+  rw [AutOn.mem_autOn_iff, Subgroup.mem_map]
   constructor
   · rintro ⟨h, hh, rfl⟩
     exact ⟨toNormUT cx h, secMk_mem_secImg (x := Subgroup.inclusion cx.hF.H_normalizes_V₁ h)

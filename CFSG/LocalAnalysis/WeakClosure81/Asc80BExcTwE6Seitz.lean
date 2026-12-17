@@ -40,7 +40,7 @@ theorem seitzFour_twistedE6 :
   set A := E.map (MulAut.conjNormal : G →* MulAut ↥L)
   have hA : CFSG.Open.IsElemAbelian 2 A := hE.map _
   have hA4 : Nat.card A = 4 := by
-    rw [Subgroup.card_map_of_injective (conjNormal_injective_of_centralizer_eq_bot hC), h4]
+    rw [Subgroup.card_map_of_injective (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
   set A' := A.map (MulAut.congr φ).toMonoidHom
   have hA' : CFSG.Open.IsElemAbelian 2 A' := hA.map _
   have hA'4 : Nat.card A' = 4 := by

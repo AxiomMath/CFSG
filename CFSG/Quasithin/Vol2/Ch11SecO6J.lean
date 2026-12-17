@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO6C
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -94,7 +95,7 @@ theorem inv_of_actsScalar (hr2 : r ≠ 2)
     apply Subtype.ext
     rw [Subgroup.coe_mul, SubgroupClass.coe_pow, SubgroupClass.coe_pow]
     exact hdec
-  have hI := CFSG.lemma_1_7_a (R := ↥A) (p := r) I hItop
+  have hI := frattini_nongenerating_of_isPGroup (R := ↥A) (p := r) I hItop
   intro d hd
   have h1 : (⟨d, hd⟩ : ↥A) ∈ I := by
     rw [hI]

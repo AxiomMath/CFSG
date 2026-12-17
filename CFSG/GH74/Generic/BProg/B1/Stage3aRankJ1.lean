@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B1.Stage3aRank
 public import CFSG.GH74.Generic.BProg.B1.Stage3aRankCerts
 public import CFSG.Walter.J1Props.Facts
+import CFSG.GH74.GLS.C3.Layer1.St1Thm4
 
 public section
 
@@ -36,10 +37,10 @@ theorem noJPrimeFor_shape5 : NoJPrimeFor QShape5 := by
   · intro G _ _ hgen x K hx hKpc hG2 hr h5
     obtain ⟨e0⟩ := h5
     let e : ↥(imgBar x K) ≃* walterJ1 := e0.trans walterJ1EquivNative.symm
-    have hJ : IsSimpleGroup walterJ1 := J1_simple
+    have hJ : IsSimpleGroup walterJ1 := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
     have hsimple : IsSimpleGroup ↥(imgBar x K) := e.isSimpleGroup
     have hbot : Subgroup.center ↥(imgBar x K) = ⊥ :=
-      center_eq_bot_of_simple_of_quasisimple hsimple hG2.1.1
+      Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hsimple hG2.1.1
     exact false_of_J2_pair_rank_of_center_bot hgen hx hKpc hr hbot
       (rankCertified_walterJ1_two.of_mulEquiv e.symm)
 

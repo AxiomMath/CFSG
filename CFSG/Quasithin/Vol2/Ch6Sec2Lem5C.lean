@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5B
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -56,7 +60,7 @@ theorem det2_conj_frob_ch625 {m : Subgroup.normalizer (V : Set G)}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP h.data.K 2 := by
     rw [CharP.charP_iff_prime_eq_zero Nat.prime_two]
-    exact_mod_cast two_eq_zero_ch625 h.card_K_ch625
+    exact_mod_cast two_eq_zero_of_natCard h.card_K_ch625
   exact det2_semilinear (σ := frobenius h.data.K 2) (fun v w => map_add _ v w)
     (fun c v => by rw [hm, frobenius_def]) x y
 
@@ -109,7 +113,7 @@ theorem exists_eq_smul_conj_ch625 (m : Subgroup.normalizer (V : Set G))
   have hdab : det2 a b ≠ 0 := h.det625_ne_zero m hmL
   set μ := (det2 a b) ^ 2 with hμ
   have hμ0 : μ ≠ 0 := pow_ne_zero _ hdab
-  have hμ2 : μ ^ 2 = det2 a b := sq_sq_ch625 hK _
+  have hμ2 : μ ^ 2 = det2 a b := sq_sq_eq hK _
   have hdet : det2 (μ⁻¹ • a) (μ⁻¹ • b) = det2 (![1, 0] : Fin 2 → h.data.K) ![0, 1] := by
     rw [det2_smul_left_ch625, det2_smul_right_ch625, det2_e_ch625, ← hμ2]
     field_simp
@@ -166,7 +170,7 @@ theorem not_isLin625_of_fieldAut {t : G} (htN : t ∈ Subgroup.normalizer (V : S
   have hc := h.comm_mem_centralizer_of_smul_ch625 n hμ0 hn hx
   rw [hnG] at hc
   have hyV : (y : G) ∈ Subgroup.normalizer (V : Set G) := y.2
-  have hc' := (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_ch62 hyV) _).mp hc
+  have hc' := (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer hyV) _).mp hc
   have e : (y : G) * ((y : G)⁻¹ * t * x * ((y : G)⁻¹ * t)⁻¹ * x⁻¹) * (y : G)⁻¹ =
       t * x * t⁻¹ * ((y : G) * x * (y : G)⁻¹)⁻¹ := by group
   rw [e] at hc'
@@ -194,7 +198,7 @@ theorem isInvolutoryFieldAut_of_not_lin {t : G} (htM : t ∈ ch6MV M V)
     conv_lhs => rw [eq_add_of_det2_ne_zero hxy w]
     rw [map_add, map_add, hfrob, hfrob, hfrob, hfrob]
     simp only [hx, hy]
-    rw [sq_sq_ch625 hK, sq_sq_ch625 hK, ← eq_add_of_det2_ne_zero hxy w]
+    rw [sq_sq_eq hK, sq_sq_eq hK, ← eq_add_of_det2_ne_zero hxy w]
   refine ⟨htL, fun z hz => ?_, ?_⟩
   · have hsN : t ^ 2 ∈ Subgroup.normalizer (L : Set G) := Subgroup.pow_mem _ htL 2
     exact h.toHyp611Nat.commutator_mem_pCoreOf hsN ht2 hz
@@ -207,7 +211,7 @@ theorem isInvolutoryFieldAut_of_not_lin {t : G} (htM : t ∈ ch6MV M V)
       have h1 := h.toHyp611.pCoreOf_le_centralizer (hy' z hz)
       have hyV : (y'⁻¹ : G) ∈ Subgroup.normalizer (V : Set G) :=
         Subgroup.inv_mem _ (h.toHyp611.L_le_normalizer hy'L)
-      have h2 := (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_ch62 hyV) _).mp h1
+      have h2 := (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer hyV) _).mp h1
       have e : y'⁻¹ * (t * z * t⁻¹ * (y' * z * y'⁻¹)⁻¹) * y'⁻¹⁻¹ =
           ((yy⁻¹ * tt : Subgroup.normalizer (V : Set G)) : G) * z *
             ((yy⁻¹ * tt : Subgroup.normalizer (V : Set G)) : G)⁻¹ * z⁻¹ := by

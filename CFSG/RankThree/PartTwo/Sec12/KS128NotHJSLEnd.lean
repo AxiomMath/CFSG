@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 public import CFSG.RankThree.PartTwo.Sec12.Item128Bar125
 public import CFSG.RankThree.PartTwo.Sec12.KS128NotHJSLStatements
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -80,12 +82,12 @@ theorem exists_move (hM : KS128TypeCMove) {c : G} {L E : Subgroup G}
     rw [hφapp, hab, thetaBarAct_mk]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, hEc e he a haE, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hEc e he a haE, mul_inv_cancel_right]
   have habZ : ab ∉ Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) := by
     intro hZ
     apply haC
     rw [← hker a haE, hφa]
-    exact conj_eq_one_of_mem_center hZ
+    exact LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center hZ
   have hab3 : ab ^ 3 = 1 := by
     rw [hab, ← map_pow]
     have : (⟨a, haL⟩ : L) ^ 3 = 1 := Subtype.ext (by simpa using hE3 a haE)
@@ -113,7 +115,7 @@ theorem exists_move (hM : KS128TypeCMove) {c : G} {L E : Subgroup G}
       have : (⟨c, hcL⟩ : L) ^ 3 = 1 := Subtype.ext (by simpa using hE3 c hcE)
       rw [this, map_one]
     refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hcbZ) ?_).symm
-    rw [card_center_eq_three_of_isSLThreePi hSL, Nat.card_zpowers, orderOf_eq_prime hcb3 hcb1]
+    rw [Sec13.card_center_of_isSLThreePi hSL, Nat.card_zpowers, orderOf_eq_prime hcb3 hcb1]
   set W := Subgroup.zpowers a ⊔ Subgroup.zpowers c with hW
   have hWE : W ≤ E := sup_le (Subgroup.zpowers_le.mpr haE) (Subgroup.zpowers_le.mpr hcE)
   have hWL : W ≤ L := sup_le (Subgroup.zpowers_le.mpr haL) (Subgroup.zpowers_le.mpr hcL)
@@ -141,7 +143,7 @@ theorem exists_move (hM : KS128TypeCMove) {c : G} {L E : Subgroup G}
     intro e he
     have h4 : (⟨_, hwL e he⟩ : L) = L.normalizerMonoidHom ⟨e, hEN he⟩ y * y⁻¹ := by
       apply Subtype.ext
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     rw [h4, map_mul, map_inv, hφapp, ← thetaBarAct_mk, hyu]
   have hwa : π ⟨_, hwL a haE⟩ = (π u₀ * ab * (π u₀)⁻¹ * ab⁻¹)⁻¹ := by
     rw [hwπ a haE, hφa, MulAut.conj_apply]
@@ -311,7 +313,7 @@ theorem false_of_transitive (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12NormalizerMov
       intro f hfF hfc hfW
       obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup (hEc a haE c hcE) hfW
       have hcj : (c ^ j)⁻¹ ∈ F := F.inv_mem (F.zpow_mem hcF j)
-      rcases zpow_eq_one_or_eq_or_eq_inv ha3 i with h0 | h1 | h2
+      rcases zpow_cases ha3 i with h0 | h1 | h2
       · exact hfc (by rw [h0, one_mul]; exact Subgroup.zpow_mem_zpowers c j)
       · apply haF
         have := F.mul_mem hfF hcj
@@ -348,7 +350,7 @@ theorem false_of_transitive (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12NormalizerMov
         have := KS128NotHJTC.mul_mem_lcBar hL L.one_mem hx.2 (hEH hx.1)
         simpa using this
     have hZ : Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 :=
-      card_center_eq_three_of_isSLThreePi hSL
+      Sec13.card_center_of_isSLThreePi hSL
     have hEL9 : Nat.card (E ⊓ L : Subgroup G) = 9 := by
       have hac : a ∉ Subgroup.zpowers c := fun h1 =>
         haC ((Subgroup.zpowers_le.mpr hcC) h1)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Datum
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Fixed
 public import CFSG.LieType.AlgebraicGroups.RationalInnerInvolutionFixedComponents
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -221,7 +222,7 @@ theorem exists_conjOrbitGroup_component (hp : p ≠ 2)
     rw [conjOrbitGroup, map_map]
   have hYq : GorensteinWalter.IsQuasisimple (conjOrbitGroup D' J' w) := by
     rw [hY]
-    exact gw_isQuasisimple_of_mulEquiv
+    exact Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv
       ((D'.withOrbit J').orbitGroupC.equivMapOfInjective f hfi) hCq
   have hYle : conjOrbitGroup D' J' w ≤ R ⊓ centralizer {x} := by
     rw [hY]
@@ -232,8 +233,8 @@ theorem exists_conjOrbitGroup_component (hp : p ≠ 2)
   have hYsn : ((conjOrbitGroup D' J' w).subgroupOf (R ⊓ centralizer {x})).IsSubnormal := by
     have h1 := isSubnormal_subgroupOf_map f hfi hCX hCsn
     rw [← hY, hXf] at h1
-    exact isSubnormal_subgroupOf_trans (hY ▸ hXf ▸ map_mono hCX) hQ'le h1 hQ'n
+    exact isSubnormal_subgroupOf_of_normal (hY ▸ hXf ▸ map_mono hCX) hQ'le h1 hQ'n
   refine ⟨D', J', w, le_inf hYR' (hYle.trans inf_le_right), ?_, hYq⟩
-  exact isSubnormal_subgroupOf_mono (inf_le_inf_right _ (commutator_le_self R)) hYsn
+  exact subgroupOf_isSubnormal_of_le (inf_le_inf_right _ (commutator_le_self R)) hYsn
 
 end CFSG.ComponentClassification.HarrisLit.L33.SR.E1

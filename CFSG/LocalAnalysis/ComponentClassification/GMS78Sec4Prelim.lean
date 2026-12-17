@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78L2OutG
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_mul_eq_of_mem_V {L T : Subgroup G}
     refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun a ha => ?_)
     exact mem_centralizer_iff.mp (mem_inf.mp ht).2 a (mem_inf.mp (mem_inf.mp ha).1).2
   obtain ⟨t, ht, a, ha, rfl⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hN (by rw [sup_comm]; exact hx)
+    gmh_exists_mul_of_mem_sup hN (by rw [sup_comm]; exact hx)
   refine ⟨a, ha, t, ht, ?_⟩
   exact (mem_centralizer_iff.mp (mem_inf.mp ht).2 a (mem_inf.mp (mem_inf.mp ha).1).2)
 
@@ -40,7 +41,7 @@ theorem exists_conj_le_of_isSylowOf [Finite G] {P K Q : Subgroup G} (hP : IsSylo
   refine ⟨k, k.2, fun x hx => ?_⟩
   have h1 : (⟨x, hQK hx⟩ : K) ∈ (S' : Subgroup K) := hS' (mem_subgroupOf.mpr hx)
   have h2 : k * ⟨x, hQK hx⟩ * k⁻¹ ∈ (S : Subgroup K) := by
-    rw [← hk, CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff]
+    rw [← hk, CGT.T75B.mem_smul_sylow]
     simpa [mul_assoc] using h1
   rw [hS] at h2
   simpa using mem_subgroupOf.mp h2
@@ -57,7 +58,7 @@ theorem exists_mem_normalizer_of_lt [Finite G] {P Q : Subgroup G} (hQ : IsPGroup
     exact mem_subgroupOf.mp this
   have : Group.IsNilpotent Q := hQ.isNilpotent
   have hlt := Group.normalizerCondition_of_isNilpotent (G := Q) I hIlt
-  obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxI⟩ := exists_mem_notMem_of_lt hlt
   have hxN' : (x : G) ∈ normalizer (P : Set G) := by
     have : x ∈ (normalizer (P : Set G)).subgroupOf Q := by
       rw [subgroupOf_normalizer_eq hPQ]

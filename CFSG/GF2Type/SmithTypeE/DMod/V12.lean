@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.DMod.Code
 public import CFSG.Open.TimmesfeldLargeExtraspecialMilestoneDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,10 +107,6 @@ theorem B12_dec12 (a b : Nat) : B12 (dec12 a) (dec12 b) = bit (bf a b) := by
   rw [bit_xor, bit_par6_pair a b, bit_par6_pair b a, ← Finset.sum_add_distrib]
   exact Fin.sum_univ_eq_sum_range (fun k => bit (a.testBit k) * bit (b.testBit (6 + k)) +
     bit (b.testBit k) * bit (a.testBit (6 + k))) 6
-
-theorem zmod2_mul_self (d : ZMod 2) : d * d = d := by
-  revert d
-  decide
 
 theorem B12_comm (x y : V12) : B12 x y = B12 y x := by
   unfold B12

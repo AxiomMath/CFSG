@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 import CFSG.Sporadic.SchreierLemmas.OrderThree
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,39 +19,35 @@ namespace Alt
 variable {α : Type*} [DecidableEq α] [Fintype α] {σ : Perm α}
 
 omit [DecidableEq α] [Fintype α] in
-private lemma comm_apply {g σ : Perm α} (hg : Commute g σ) (x : α) : g (σ x) = σ (g x) :=
-  DFunLike.congr_fun hg.eq x
-
-omit [DecidableEq α] [Fintype α] in
 private lemma comm_zpow_apply {g σ : Perm α} (hg : Commute g σ) (j : ℤ) (x : α) :
     g ((σ ^ j) x) = (σ ^ j) (g x) :=
-  comm_apply (hg.zpow_right j) x
+  ComponentClassification.RankTwoAlt.apply_apply_of_commute (hg.zpow_right j) x
 
 private lemma apply_mem_support_of_commute {k : Perm α} (hk : Commute k σ) {x : α}
-    (hx : x ∈ σ.support) : k x ∈ σ.support := by
-  rw [mem_support] at hx ⊢
+    (hx : x ∈ σ.supportFinset) : k x ∈ σ.supportFinset := by
+  rw [mem_supportFinset_iff] at hx ⊢
   intro h
-  exact hx (k.injective (by rw [comm_apply hk, h]))
+  exact hx (k.injective (by rw [ComponentClassification.RankTwoAlt.apply_apply_of_commute hk, h]))
 
 private lemma sameCycle_apply_of_forall_commute {g : Perm α}
-    (hg : ∀ f ∈ σ.cycleFactorsFinset, Commute g f) {x : α} (hx : x ∈ σ.support) :
+    (hg : ∀ f ∈ σ.cycleFactorsFinset, Commute g f) {x : α} (hx : x ∈ σ.supportFinset) :
     σ.SameCycle x (g x) := by
   have hf : σ.cycleOf x ∈ σ.cycleFactorsFinset := cycleOf_mem_cycleFactorsFinset_iff.2 hx
   have hgf := hg _ hf
-  have hxf : x ∈ (σ.cycleOf x).support := by
-    rw [mem_support, cycleOf_apply_self]
-    exact mem_support.1 hx
-  have hgxf : g x ∈ (σ.cycleOf x).support := by
-    rw [mem_support] at hxf ⊢
-    rw [← comm_apply hgf x]
+  have hxf : x ∈ (σ.cycleOf x).supportFinset := by
+    rw [mem_supportFinset_iff, cycleOf_apply_self]
+    exact mem_supportFinset_iff.1 hx
+  have hgxf : g x ∈ (σ.cycleOf x).supportFinset := by
+    rw [mem_supportFinset_iff] at hxf ⊢
+    rw [← ComponentClassification.RankTwoAlt.apply_apply_of_commute hgf x]
     intro h
     exact hxf (g.injective h)
-  exact (mem_support_cycleOf_iff.1 hgxf).1
+  exact (mem_supportFinset_cycleOf_iff.1 hgxf).1
 
 private lemma commutator_apply_eq_self {g h : Perm α} (hgσ : Commute g σ) (hhσ : Commute h σ)
     (hg : ∀ f ∈ σ.cycleFactorsFinset, Commute g f) (hh : ∀ f ∈ σ.cycleFactorsFinset, Commute h f)
-    {y : α} (hy : y ∈ σ.support) : ⁅g, h⁆ y = y := by
-  have hz : g⁻¹ (h⁻¹ y) ∈ σ.support :=
+    {y : α} (hy : y ∈ σ.supportFinset) : ⁅g, h⁆ y = y := by
+  have hz : g⁻¹ (h⁻¹ y) ∈ σ.supportFinset :=
     apply_mem_support_of_commute hgσ.inv_left (apply_mem_support_of_commute hhσ.inv_left hy)
   generalize hzdef : g⁻¹ (h⁻¹ y) = z at hz
   obtain ⟨i, hi⟩ := sameCycle_apply_of_forall_commute hg hz
@@ -106,7 +104,7 @@ theorem alternating_false_of_perfect_centralizer {n : ℕ} (hn : n ≤ 14)
     exact Group.IsPerfect.not_isSolvable ψ.range inferInstance
   have hker : ∀ l : L, ∀ f ∈ σ.cycleFactorsFinset, Commute (ι l) f := fun l =>
     (OnCycleFactors.mem_ker_toPermHom_iff σ (ι' l)).1 (MonoidHom.mem_ker.2 (hψ l))
-  let F : Subgroup L := (fixingSubgroup (Perm (Fin n)) (σ.support : Set (Fin n))).comap ι
+  let F : Subgroup L := (fixingSubgroup (Perm (Fin n)) (σ.supportFinset : Set (Fin n))).comap ι
   have hF : commutator L ≤ F := by
     rw [commutator_def, Subgroup.commutator_le]
     intro p _ q _
@@ -119,8 +117,8 @@ theorem alternating_false_of_perfect_centralizer {n : ℕ} (hn : n ≤ 14)
   apply hσ1
   refine Equiv.ext fun y => ?_
   rw [Perm.one_apply]
-  by_cases hy : y ∈ σ.support
+  by_cases hy : y ∈ σ.supportFinset
   · exact hcF y hy
-  · exact notMem_support.1 hy
+  · exact notMem_supportFinset_iff.1 hy
 
 end CFSG.RankThree.PartTwo.Sec19.SimsC198

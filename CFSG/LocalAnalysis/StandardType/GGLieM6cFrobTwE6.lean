@@ -51,6 +51,7 @@ public import Certificates.Certificate123
 public import CFSG.RankThree.Chevalley.SteinbergBNF4NativeB2
 public import CFSG.RankThree.Chevalley.SteinbergBUF4B2QuarticDescent
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourTools
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -65,25 +66,6 @@ open CFSG.LieType.Steinberg.Isogeny CFSG.LieType.Steinberg.Minuscule
   CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.StandardType CFSG.StandardType.TableBExc.E6Three CFSG.StandardType.LieCore
 open CFSG.Open (StatedLieTag)
-
-private theorem m6c_three_dvd_two_pow_sub_one {f : ℕ} (hf : Even f) : 3 ∣ 2 ^ f - 1 := by
-  obtain ⟨t, rfl⟩ := hf
-  have h4 : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-  have h : (2 : ℕ) ^ (t + t) ≡ 1 [MOD 3] := by
-    rw [show t + t = 2 * t by ring, pow_mul]
-    simpa using h4.pow t
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow' (t + t) 1)).1 h.symm
-
-private theorem m6c_center_pow_three
-    (k : Type) [Field k] {z : e6Data_valid.minGroup k}
-    (hz : z ∈ Subgroup.center (e6Data_valid.minGroup k)) : z ^ 3 = 1 := by
-  obtain ⟨u, rfl⟩ := center_le_range_minTorus e6Data_valid k isFiniteType_cartan_E6
-    (e6Datum_isCTGroupDatum k) (e6Datum_steinbergExtras k) (e6Datum_bruhatExtras k) hz
-  have hu : u ∈ centerChars .E6 k := (minTorus_mem_center_iff e6Data_valid k u).1 hz
-  have hu3 : u ^ 3 = 1 := by
-    funext m
-    exact pow_eq_one_of_mem_centerChars e6B_spec hu m
-  rw [← map_pow, hu3, map_one]
 
 theorem sigma_eq_inv_of_mem_center
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ v : kˣ, v ^ 3 = 1 → Units.map (θ : k →* k) v = v)
@@ -146,7 +128,7 @@ theorem abelianPreimage_of_ratPoints_twistedE6
     rw [show θ c = c ^ 2 ^ f from iterateFrobenius_def 2 f c, map_pow, ggFrobT_apply]
   have hθfix : ∀ v : kˣ, v ^ 3 = 1 → Units.map (θ : k →* k) v = v := by
     intro v hv
-    obtain ⟨m, hm⟩ := m6c_three_dvd_two_pow_sub_one hf
+    obtain ⟨m, hm⟩ := three_dvd_two_pow_sub_one_of_even hf
     have h1 : 1 ≤ 2 ^ f := Nat.one_le_pow' f 1
     have hpow : (2 : ℕ) ^ f = 3 * m + 1 := by omega
     apply Units.ext
@@ -165,7 +147,7 @@ theorem abelianPreimage_of_ratPoints_twistedE6
     intro z hz
     rw [MonoidHom.mem_ker] at hz
     exact ker_e6IsogenyT_le_center k (Subtype.ext (by simpa [π] using hz))
-  have hexp : ∀ z ∈ π.ker, z ^ 3 = 1 := fun z hz => m6c_center_pow_three k (hπ hz)
+  have hexp : ∀ z ∈ π.ker, z ^ 3 = 1 := fun z hz => ClassicalInvolution.ModelFacts.A2Isogeny.center_pow_three_e6 k (hπ hz)
   have hF : ∀ g, π (Ft g) = F (π g) := by
     intro g
     change (e6IsogenyT k (CFSG.LieType.Steinberg.TwistedE6.sigma k θ g) :

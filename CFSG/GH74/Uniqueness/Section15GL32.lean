@@ -44,6 +44,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -88,15 +89,6 @@ section Lift
 
 variable {E : Type*} [Group E]
 
-theorem pow_val_add {a : E} (ha : a ^ 4 = 1) (i j : ZMod 4) :
-    a ^ (i + j).val = a ^ i.val * a ^ j.val := by
-  rw [ZMod.val_add, ← pow_add, ← pow_eq_pow_mod _ ha]
-
-theorem pow_val_neg {a : E} (ha : a ^ 4 = 1) (i : ZMod 4) : a ^ (-i).val = (a ^ i.val)⁻¹ := by
-  have h := pow_val_add ha (-i) i
-  rw [neg_add_cancel, ZMod.val_zero, pow_zero] at h
-  exact eq_inv_of_mul_eq_one_left h.symm
-
 theorem pow_mul_eq {a b : E} (hb : b * b = 1) (hba : b * a * b = a⁻¹) (k : ℕ) :
     a ^ k * b = b * (a ^ k)⁻¹ := by
   have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
@@ -120,15 +112,15 @@ theorem pow_mul_eq {a b : E} (hb : b * b = 1) (hba : b * a * b = a⁻¹) (k : �
   map_mul' x y := by
     rcases x with i | i <;> rcases y with j | j
     · simp only [DihedralGroup.r_mul_r]
-      exact pow_val_add ha i j
+      exact pow_val_add_four ha i j
     · simp only [DihedralGroup.r_mul_sr]
-      rw [← mul_assoc, pow_mul_eq hb hba, mul_assoc, ← pow_val_neg ha, ← pow_val_add ha,
+      rw [← mul_assoc, pow_mul_eq hb hba, mul_assoc, ← LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.EpsOne.PtF1.pow_val_neg_four ha, ← pow_val_add_four ha,
         sub_eq_neg_add]
     · simp only [DihedralGroup.sr_mul_r]
-      rw [pow_val_add ha, mul_assoc]
+      rw [pow_val_add_four ha, mul_assoc]
     · simp only [DihedralGroup.sr_mul_sr]
       rw [mul_assoc, ← mul_assoc (a ^ i.val), pow_mul_eq hb hba, mul_assoc b, ← mul_assoc b,
-        hb, one_mul, ← pow_val_neg ha, ← pow_val_add ha, sub_eq_neg_add]
+        hb, one_mul, ← LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.EpsOne.PtF1.pow_val_neg_four ha, ← pow_val_add_four ha, sub_eq_neg_add]
 
 theorem dihedralLift_r (a b : E) (ha : a ^ 4 = 1) (hb : b * b = 1) (hba : b * a * b = a⁻¹)
     (i : ZMod 4) : dihedralLift a b ha hb hba (DihedralGroup.r i) = a ^ i.val := rfl

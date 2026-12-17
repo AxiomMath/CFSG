@@ -28,10 +28,6 @@ theorem GGStrongRecogIn.mono {P P' : StatedLieTag → ℕ → Prop} (hPP : ∀ t
     obtain ⟨t, n, f, hmodel, hpow, hP⟩ := h.2
     exact ⟨t, n, f, hmodel, hpow, hPP t n hP⟩⟩
 
-theorem ggStrongRecog_open_isQuasisimple {Q : Type} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q := by
-  exact ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
-
 theorem ggStrongRecogIn_of_range {P : StatedLieTag → ℕ → Prop} {p Q : ℕ} {X G : Type} [Group X]
     [Group G] (h : GGStrongRecogIn P p Q X) (Ψ : X →* G) (hker : Ψ.ker ≤ Subgroup.center X)
     {H : Subgroup G} (hrange : Ψ.range = H) : GGStrongRecogIn P p Q ↥H := by
@@ -98,7 +94,7 @@ theorem ggCompFieldAtSL_of_slCover
     (hq : CFSG.IsQuasisimple ↥X) (g : SL(ν, K) →* ↥X)
     (hgsurj : Function.Surjective g) (hgker : g.ker ≤ Subgroup.center SL(ν, K)) :
     CFSG.StandardType.GGCompFieldAtSL (2 ^ f) X :=
-  ggCompFieldAtSL_of_lieModel (ggStrongRecog_open_isQuasisimple hq)
+  ggCompFieldAtSL_of_lieModel (LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq)
     (lieModel_of_slCover hf hK hν hK4 g hgsurj hgker) (by decide)
 
 theorem lieModel_of_suCover
@@ -136,7 +132,7 @@ theorem ggCompFieldAtSL_of_suCover
     (hgsurj : Function.Surjective g)
     (hgker : g.ker ≤ Subgroup.center ↥(StatedSU ν (2 ^ f) K)) :
     CFSG.StandardType.GGCompFieldAtSL (2 ^ f) X :=
-  ggCompFieldAtSL_of_lieModel (ggStrongRecog_open_isQuasisimple hq)
+  ggCompFieldAtSL_of_lieModel (LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq)
     (lieModel_of_suCover hf hK hν h32 g hgsurj hgker) (by decide)
 
 end CFSG.StandardType.TableCRes

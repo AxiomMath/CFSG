@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.ClsBasic
 public import CFSG.RankThree.PartOne.KF.RankGL
 public import CFSG.RankThree.PartOne.KF.R1Model
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_2
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG CFSG.Assembly CFSG.Assembly.RankThreeEven CFSG.Assembly.LowTwoRank
   CFSG.RankThree.PartOne.KFU
 
 namespace KFU
-
-theorem localRank_le_open_pRank {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) :
-    localRank p G ≤ CFSG.Open.pRank p (⊤ : Subgroup G) := by
-  refine csSup_le' ?_
-  rintro _ ⟨H, -, rfl⟩
-  exact CFSG.SectionRank.pRank_mono hp.one_lt le_top
 
 variable {K : Type} [Field K] {n : ℕ}
 
@@ -57,7 +52,7 @@ theorem isCentralPQuot_statedSL_of_not_dvd [Finite K] {p : ℕ} (hp : p.Prime) (
       apply Subtype.ext
       apply Subtype.ext
       have := scalar_pow_of_det_eq_one (z := ((x : ↥(StatedSL n K)) : GL (Fin n) K)) hxk
-        (mem_statedSL_iff.mp (x : ↥(StatedSL n K)).2)
+        (Open.StatedAPI.mem_statedSL_iff.mp (x : ↥(StatedSL n K)).2)
       simpa using this
     have h3 := orderOf_dvd_of_pow_eq_one hxn
     rw [hx] at h3
@@ -75,7 +70,7 @@ theorem localRank_statedProj_le [Finite K] {p k : ℕ} (hp : p.Prime) (hp2 : p �
     exact (Nat.Prime.coprime_iff_not_dvd hp).mp this
   have h1 := CFSG.RankThree.Classical2.localRank_quotient_le hp hp2
     ((StatedScalars (Fin n) K).subgroupOf (StatedSL n K)) hcop
-  have h2 := localRank_le_open_pRank hp (G := ↥(StatedSL n K))
+  have h2 := PartTwo.Sec19.Census194.RonanC194.OmegaEven.localRank_le_pRank_top hp (G := ↥(StatedSL n K))
   have h3 := CFSG.RankThree.PartOne.LIT.pRank_le_of_card_gl hp.one_lt (StatedSL n K) hbound
   exact h1.trans (h2.trans h3)
 
@@ -113,7 +108,7 @@ theorem psl_small_cases {G : Type} [Group G] [Finite G] {p : ℕ} {L A₀ F : Su
     have hle := localRank_statedProj_le (K := K) (n := 2) (k := 1) hp hp2 hpn (by
       intro E hE hcomm hexp
       have := LIT.card_le_of_det_eq_one_gl_two hp hpK (by simp) E hcomm hexp
-        (fun g hg => mem_statedSL_iff.mp (hE hg))
+        (fun g hg => Open.StatedAPI.mem_statedSL_iff.mp (hE hg))
       simpa using this)
     omega
   · by_cases hdvd : p ∣ 2 ^ f - 1

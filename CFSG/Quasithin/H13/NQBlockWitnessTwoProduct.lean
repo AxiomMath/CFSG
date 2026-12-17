@@ -8,6 +8,11 @@ public import CFSG.Quasithin.H13.NQBlockThompsonTransport
 public import CFSG.Quasithin.H13.NQTermThompsonFactorization
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -37,8 +42,8 @@ theorem witness_sylow_product {T L M : Subgroup G} (h : QTNQ T L M) {p : ℕ} (h
   have hMX : M ≤ normalizer (X : Set G) := by
     have hXeq : (X.subgroupOf L).map L.subtype = X := by
       rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hXL]
-    have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := L) (X.subgroupOf L)
+    have := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := L) (X.subgroupOf L)
     rw [hXeq] at this
     exact h.eq_normalizer.le.trans this
   have hPX : P ≤ normalizer (X : Set G) := (hPT.trans hTM).trans hMX
@@ -54,7 +59,7 @@ theorem witness_sylow_product {T L M : Subgroup G} (h : QTNQ T L M) {p : ℕ} (h
     refine le_antisymm (fun x hx => ?_) (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 X)
       (hQXM.trans hMP))
     obtain ⟨hxX, hxP⟩ := mem_inf.mp hx
-    rw [← mem_pCore_iff_mem_pCoreOf (b := ⟨x, hxX⟩), ← QuotientGroup.eq_one_iff]
+    rw [← szN4_mem_pCore_iff (z := ⟨x, hxX⟩), ← QuotientGroup.eq_one_iff]
     set xb : ↥X ⧸ CFSG.pCore 2 ↥X := QuotientGroup.mk (⟨x, hxX⟩ : ↥X) with hxb
     obtain ⟨k, hk⟩ := hXA xb
     obtain ⟨m, hm⟩ := hP2 ⟨x, hxP⟩
@@ -88,11 +93,11 @@ theorem witness_sylow_product {T L M : Subgroup G} (h : QTNQ T L M) {p : ℕ} (h
     have : Group.IsNilpotent ↥P := hP2.isNilpotent
     infer_instance
   have hVs : Group.IsSolvable ↥(X ⊔ P) :=
-    CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hPX hXs hPs
+    RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hPX hXs hPs
   have hcardQ : Nat.card ↥(pCoreOf 2 X) = Nat.card ↥(CFSG.pCore 2 ↥X) := by
     exact Subgroup.card_map_of_injective X.subtype_injective
   have hcardX := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥X)
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hPX
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPX
   rw [hXP, hcardQ, hcardX] at hprod
   have hpos : 0 < Nat.card ↥(CFSG.pCore 2 ↥X) := Nat.card_pos
   have hcardV : Nat.card ↥(X ⊔ P) = Nat.card (↥X ⧸ CFSG.pCore 2 ↥X) * Nat.card P := by
@@ -150,7 +155,7 @@ theorem sylow_thompson_factorization {V P : Subgroup G} (hVs : Group.IsSolvable 
   have : Group.IsSolvable ↥V := hVs
   have hPV : P ≤ V := hSyl.1
   have hchar : CFSG.IsCharacteristicP 2 ↥V :=
-    QuasithinUnique.EscapingLocal.isCharacteristicP_of_charTwo hVc
+    Ch3E213M.isCharacteristicP_of_charTwo hVc
   have hF : CFSG.generalizedFitting ↥V = CFSG.pCore 2 ↥V :=
     (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore ↥V 2).mp hchar
   have hP2V : IsPGroup 2 ↥(P.subgroupOf V) :=
@@ -172,7 +177,7 @@ theorem sylow_thompson_factorization {V P : Subgroup G} (hVs : Group.IsSolvable 
     rfl
   refine coe_eq_mul_of_mul_eq_univ f3 (fun a ha => ?_) (fun b hb => ?_)
   · rw [← hJmap]
-    exact coe_mem_normalizer_map ha
+    exact Ch4.E443.coe_mem_normalizer_map ha
   · rw [← hZmap]
     exact coe_mem_centralizer_map hb
 

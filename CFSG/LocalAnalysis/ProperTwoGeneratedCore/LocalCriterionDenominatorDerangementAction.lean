@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorFreeAction
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public noncomputable section
 

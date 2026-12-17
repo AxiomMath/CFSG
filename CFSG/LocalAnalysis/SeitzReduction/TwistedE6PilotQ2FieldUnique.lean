@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotUniqueFieldStep3
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldNormalize
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -35,8 +37,8 @@ theorem false_of_fieldModel_twistedE6 (hset : SeitzSetting G L) {f : ℕ} (hf : 
   obtain ⟨⟨σ₂, -, -, -, φ, hφ⟩, -⟩ := inf_centralizer_eq_of_mem_normalizer_twistedE6_cover
     hset.standardSetting hK hσ e ht hKt hG₀p hZ hK₂ e₀ htN
   have := hset.standardSetting.simple
-  have hK₂' := card_eq_two_pow_two_mul_twistedE6 hK₂
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂'
+  have hK₂' := CFSG.LieType.Chevalley.E6SecondGraphFull.card_eq_two_pow_two_mul hK₂
+  have := finite_of_card_eq_two_pow hK₂'
   exact EPilot.false_of_simple_of_E6_conj_graph_quot K₂ e₀ htN ht
     ⟨φ, 1, 1, σ₂, by
       rw [hφ, FieldGraphFieldPointwise.graphField_eq_exactNormalAut, map_one, one_mul]
@@ -126,18 +128,13 @@ theorem subsystemGroup_setA_le_centralizer_thetaRankOneGroup (h2 : (2 : K) = 0) 
 
 theorem twistedE6RelWeyl_relWordXPrime_mem_adjointGroup :
     twistedE6RelWeyl K relWordXPrime ∈ adjointGroup TwistTag.E6.tag K :=
-  graphFixedRootGroup_le_adjointGroup' (RingHom.id K) (twistedE6RelWeyl_mem _ relWordXPrime)
-
-theorem commutator_subgroupOf_of_le_of_perfect {M : Type*} [Group M] {H C : Subgroup M} (hHC : H ≤ C)
-    (hH : ⁅H, H⁆ = H) : ⁅H.subgroupOf C, H.subgroupOf C⁆ = H.subgroupOf C := by
-  apply Subgroup.map_injective C.subtype_injective
-  rw [Subgroup.map_commutator, subgroupOf_map_subtype, inf_of_le_left hHC, hH]
+  F4Pilot.graphFixedRootGroup_E6_le_adjointGroup (RingHom.id K) (twistedE6RelWeyl_mem _ relWordXPrime)
 
 theorem map_le_perfectCore_centralizer_map {M : Type*} [Group M] [Finite M] {H S : Subgroup M}
     (hH : ⁅H, H⁆ = H) (hHS : H ≤ centralizer (S : Set M)) (ε : MulAut M) :
     H.map ε.toMonoidHom ≤ perfectCore (centralizer ((S.map ε.toMonoidHom : Subgroup M) : Set M)) := by
   refine CFSG.Quasithin.le_perfectCore_of_perfect ?_ (by rw [← Subgroup.map_commutator, hH])
-  rw [← F4Pilot.map_centralizer_mulEquiv]
+  rw [← map_centralizer_tri]
   exact Subgroup.map_mono hHS
 
 theorem map_conj_subsystemGroup_setA_le_adjointGroup :
@@ -211,8 +208,8 @@ theorem perfectCore_sup_perfectCore_centralizer_nonsplitPair_eq_top [Finite K]
   have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   have hLAp := commutator_subsystemGroup_setA h2
-  have hPp := commutator_subgroupOf_of_le_of_perfect (subsystemGroup_le_adjointGroup_E6 _) hLAp
-  have hQp := commutator_subgroupOf_of_le_of_perfect map_conj_subsystemGroup_setA_le_adjointGroup
+  have hPp := perfect_subgroupOf (subsystemGroup_le_adjointGroup_E6 _) hLAp
+  have hQp := perfect_subgroupOf map_conj_subsystemGroup_setA_le_adjointGroup
     (by rw [← Subgroup.map_commutator, hLAp])
   have hsurj : Function.Surjective ε.toMonoidHom := ε.surjective
   rw [eq_top_iff, ← Subgroup.map_top_of_surjective _ hsurj, ← subgroupOf_setA_sup_eq_top,
@@ -295,7 +292,7 @@ theorem compatDiag_fieldActor_fix_two [Finite K] (hK : Nat.card K = (2 ^ 1) ^ 2)
     · exact map_zero δ₀
     · exact map_one δ₀
   apply Subtype.ext
-  rw [MulAut.mul_apply, hΔ, hδ0, hx, units_map_entrywiseHom_pinnedX', hδc,
+  rw [MulAut.mul_apply, hΔ, hδ0, hx, LocalAnalysis.WeakClosure81.units_map_entrywiseHom_pinnedX_E6, hδc,
     rootDiagUnit_conj_pinnedX _ hγ, rootChar_compatDiag_eq_one_two hK σ hσ u h05 h24,
     Units.val_one, one_mul]
 
@@ -320,7 +317,7 @@ theorem exists_conj_eq_on_thetaRankOneGroup_two {k : Type} [Field k] [Algebra k 
           (MulAut.conj (twistedE6RelWeyl K relWordXPrime)).toMonoidHom) →
       δ x = g * x * g⁻¹ := by
   have := finite_of_card hK
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have : CharP K 2 := charP_two_of_card le_rfl hK
   obtain ⟨-, -, -, -, -, -, -, hNF, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form Nat.prime_two le_rfl K hK σ hσ
@@ -420,7 +417,7 @@ theorem exists_quotient_mulEquiv_eq_mulAut_twistedE6 (hset : StandardSetting G L
   have htC : t ∈ centralizer (L : Set G) := (hKt ▸ mem_zpowers t :
     t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G)).1
   have hC₀C : graphFixedRootGroup TwistTag.E6 K σE.toRingHom ≤ adjointGroup TwistTag.E6.tag K :=
-    graphFixedRootGroup_le_adjointGroup' _
+    F4Pilot.graphFixedRootGroup_E6_le_adjointGroup _
   set ψ : M ⧸ center M ≃* adjointGroup TwistTag.E6.tag K := eM.trans φ with hψdef
   set π : M →* adjointGroup TwistTag.E6.tag K :=
     ψ.toMonoidHom.comp (QuotientGroup.mk' (center M)) with hπdef
@@ -483,7 +480,7 @@ theorem nonsplitPair_le_C0 {k K : Type} [Field k] [Field K] [Algebra k K]
     (hAJ : A ≤ thetaRankOneGroup (algebraMap k K)) (b : Bool) :
     cond b A (A.map (MulAut.conj (twistedE6RelWeyl K relWordXPrime)).toMonoidHom) ≤
       graphFixedRootGroup TwistTag.E6 K σ := by
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have hJC := thetaRankOneGroup_le_C0 (k := k) le_rfl hk hK hσ
   have hnC : twistedE6RelWeyl K relWordXPrime ∈ graphFixedRootGroup TwistTag.E6 K σ :=
     twistedE6RelWeyl_mem _ relWordXPrime
@@ -511,7 +508,7 @@ theorem le_iSup_perfectCore_of_mem_normalizer_twistedE6_two (hset : StandardSett
     exists_quotient_mulEquiv_eq_mulAut_twistedE6 hset hK σE hσ e ht hKt hMp hZ eM htM
   obtain ⟨g, hg⟩ := exists_conj_eq_on_thetaRankOneGroup_two hk hK σE hσ δ
   have hC₀C : graphFixedRootGroup TwistTag.E6 K σE.toRingHom ≤ adjointGroup TwistTag.E6.tag K :=
-    graphFixedRootGroup_le_adjointGroup' _
+    F4Pilot.graphFixedRootGroup_E6_le_adjointGroup _
   set g' : adjointGroup TwistTag.E6.tag K := ⟨(g : ModGL TwistTag.E6.tag K), hC₀C g.2⟩ with hg'
   set n := twistedE6RelWeyl K relWordXPrime with hndef
   set T : Bool → Subgroup (ModGL TwistTag.E6.tag K) :=

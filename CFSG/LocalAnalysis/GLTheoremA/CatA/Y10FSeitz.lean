@@ -25,14 +25,6 @@ theorem mem_centFixAut {K : Type} [Group K] {F : Subgroup (MulAut K)} {k : K} :
         ∀ φ ∈ E, ∀ t ∈ T, φ t ∈ T) →
       (⨆ (F : Subgroup (MulAut K)) (_ : F ≤ E ∧ F.relIndex E ≤ q), centFixAut F) = ⊤
 
-theorem card_map_le_of_finite {X Y : Type} [Group X] [Group Y] [Finite X] (f : X →* Y) (E : Subgroup X) :
-    Nat.card (E.map f) ≤ Nat.card E :=
-  Nat.card_le_card_of_surjective (fun x : E => (⟨f x, Subgroup.mem_map_of_mem f x.2⟩ : E.map f))
-    (by
-      rintro ⟨y, hy⟩
-      obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-      exact ⟨⟨x, hx⟩, rfl⟩)
-
 @[expose] def centFixAct {K Y : Type} [Group K] [Group Y] (ρ : Y →* MulAut K) (F : Subgroup Y) :
     Subgroup K :=
   centFixAut (F.map ρ)
@@ -58,7 +50,7 @@ theorem seitzGen_action (h : SeitzGen) {K : Type} [Group K] [Finite K]
     · obtain ⟨a', ha', ha⟩ := Subgroup.mem_map.1 a.2
       obtain ⟨b', hb', hb⟩ := Subgroup.mem_map.1 b.2
       show (a : MulAut K) * b = b * a
-      rw [← ha, ← hb, ← map_mul, ← map_mul, isElemAbelian_commute hE ha' hb']
+      rw [← ha, ← hb, ← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE ha' hb']
     · obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.1 hx
       rw [← map_pow, hE.2 x' hx', map_one]
   obtain ⟨T, hT2, hTc, hTinv⟩ := hT

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted32.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -203,15 +207,6 @@ section Normalizer
 
 variable {G : Type} [Group G]
 
-theorem mul_self_of_orderOf_two {a : G} (h : orderOf a = 2) : a * a = 1 := by
-  rw [← sq, ← h]
-  exact pow_orderOf_eq_one a
-
-theorem mem_normalizer_sup {K₁ K₂ : Subgroup G} {g : G} (h₁ : g ∈ normalizer (K₁ : Set G))
-    (h₂ : g ∈ normalizer (K₂ : Set G)) : g ∈ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h₁ h₂ ⊢
-  rw [Subgroup.map_sup, h₁, h₂]
-
 end Normalizer
 
 end Cls
@@ -237,12 +232,12 @@ theorem l53_classes (hII : II4_4_4_center) (_h2A7 : IVK.Lifted.II4_2A7)
   have hKC₂ : K₂ ≤ Cen z := hM.K₂_le
   have hKC : K₁ ⊔ K₂ ≤ Cen z := sup_le hKC₁ hKC₂
   have haS : a ∈ S := hctr.elt.mem
-  have ha2 : a * a = 1 := Cls.mul_self_of_orderOf_two hctr.elt.inv
+  have ha2 : a * a = 1 := mul_self_eq_one_of_orderOf_eq_two hctr.elt.inv
   have haK₁ : a ∈ normalizer (K₁ : Set G) := hctr.elt.f₁.1
   have haK₂ : a ∈ normalizer (K₂ : Set G) := hctr.elt.f₂.1
-  have haK : a ∈ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) := Cls.mem_normalizer_sup haK₁ haK₂
-  have hz2 : z * z = 1 := Cls.mul_self_of_orderOf_two hstd.orderOf_z
-  have hzK : z ∈ K₁ ⊔ K₂ := mem_sup_left (hM.z_mem_comp (Or.inl rfl))
+  have haK : a ∈ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) := mem_normalizer_sup_of_mem haK₁ haK₂
+  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hstd.orderOf_z
+  have hzK : z ∈ K₁ ⊔ K₂ := Subgroup.mem_sup_left (hM.z_mem_comp (Or.inl rfl))
   have hzC : z ∈ Cen z := mem_Cen_self z
   have hYT : Y ≤ barOf z S := hD.Y_le.trans inf_le_left
   have hbarK : barOf z (K₁ ⊔ K₂) = barOf z K₁ ⊔ barOf z K₂ := Pull.barOf_sup hKC₁ hKC₂
@@ -270,7 +265,7 @@ theorem l53_classes (hII : II4_4_4_center) (_h2A7 : IVK.Lifted.II4_2A7)
         exact Pull.pull_mono hD.Y_le hy
       exact this.2
     have hyN₂ : y ∈ normalizer (K₂ : Set G) := normalizer_other hM hstd.ne hyC hyN₁
-    refine ⟨Cls.mem_normalizer_sup hyN₁ hyN₂, ?_⟩
+    refine ⟨mem_normalizer_sup_of_mem hyN₁ hyN₂, ?_⟩
     have hcomm : ⁅y, a⁆ ∈ K₁ ⊔ K₂ := by
       have hya : ⁅y, a⁆ ∈ S := by
         rw [commutatorElement_def]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Xd
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -25,7 +28,7 @@ theorem XDR_mem_XfamR (hB12 : Bender12) (h183 : Lemma18_3a) (h171 : Prop17_1) (h
     (hctx : Ctx18 G z k S M p E t) {D : Subgroup G} (hDE : D ≤ E)
     (hD : (Dstar M D).Nonempty) (hDtop : XDR M D ≠ ⊤) : XDR M D ∈ XfamR z M (Vof M E) := by
   have hF := S5Facts.of_ctx h171 hctx
-  have hz2' : z * z = 1 := mul_self_eq_one_of_orderOf hF.hz2
+  have hz2' : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hF.hz2
   have hσ' : ∀ q ∈ piF' M, q.Prime := fun q hq => prime_of_mem_piF' hq
   have hσ : ∀ q ∈ piF M, q.Prime := fun q hq => prime_of_mem_piF hq
   set W : Subgroup G := XDR M D with hW
@@ -90,7 +93,7 @@ theorem XDR_mem_XfamR (hB12 : Bender12) (h183 : Lemma18_3a) (h171 : Prop17_1) (h
             have := M.mul_mem (M.mul_mem (M.inv_mem haM) h2) haM
             simpa [mul_assoc] using this
         exact hXdW _ hd'
-      refine mem_normalizer_of_forall_conj fun y hy => ?_
+      refine od_mem_normalizer_of_conj_subset fun y hy => ?_
       exact hle ⟨y, hy, rfl⟩
     have hben := bender_apply hB12 hF.hkps hF.hMc hF.hnq hDF hFsN
   · exact eq_bot_iff.2 ((inf_le_inf_right M

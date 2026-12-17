@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Quasithin.H13.KGFactT3J4Inputs
-public import Certificates.Certificate7171
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Check
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Lat
@@ -10,9 +9,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatO2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatIncl
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PipeBasic
 public import CFSG.Quasithin.H13.NQCatT513L24
-public import Certificates.Certificate4068
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Coset
 public import CFSG.Sporadic.J4.QT2LocProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.M24Dc.Facts
+import Certificates.Kernel.M24Dc.T3J4Gens
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4CheckInputs
 
 public section
 
@@ -44,7 +46,7 @@ theorem tab_tauOf_inv {k : ℕ}
     (hk : k < 3) : tab 24 (tauOf k)⁻¹ = invTab24 (starPermOf k) := by
   have h := CFSG.QuasithinUnique.Setup.X1.tab_inv_of_inv (n := 24) (tauOf k) (starPermOf k).toArray
     (invTab24 (starPermOf k)).toArray (by rw [tab_tauOf hk]) (by simp [invTab24])
-    (fun q hq => by simpa using Certificates.certificate7171.1 k hk q hq)
+    (fun q hq => by simpa using KD.M24Dc.t3j4Check.1 k hk q hq)
   simpa using h
 
 theorem tab_starLetter {ℓ : ℤ}
@@ -208,7 +210,7 @@ theorem kappa_fH_kJ_mem (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
   have e : (⟨kJ i, kJ_mem hi⟩ : ↥Hj) =
       ⟨wordProd xJ (kWords.getD i []), wordProd_mem_Hj (kJ_letters hi)⟩ := rfl
   rw [e, h]
-  exact Certificates.certificate7171.2.1 i hi
+  exact KD.M24Dc.t3j4Check.2.1 i hi
 
 theorem map_P0_eq_S (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     ((P0.subgroupOf Hj).map fH).map (kappa hM24Lat) = (m24CtxE hM24Lat).S := by
@@ -251,23 +253,23 @@ theorem P0_le_NV :
   refine le_inf P0_le_Hj ?_
   rw [Subgroup.closure_le]
   rintro g (⟨j, hj, rfl⟩ | ⟨i, hi, rfl⟩)
-  · refine CFSG.Quasithin.H13.NQCat.T513.mem_normalizer_of_conj_mem fun x hx => ?_
+  · refine mem_normalizer_of_forall fun x hx => ?_
     have hc := Eg_comm (elem_uJ hM) (u_mem_Eg hj) (V0_le_Eg' hM hx)
     rw [hc, mul_inv_cancel_right]
     exact hx
-  · refine CFSG.Quasithin.H13.NQCat.T513.mem_normalizer_of_conj_mem fun x hx => ?_
+  · refine mem_normalizer_of_forall fun x hx => ?_
     have hA := Acts_kJ hM hi
     have hgen : ∀ v ∈ ({eta uJ 11 422, eta uJ 11 553, eta uJ 11 1131} : Set J),
         kJ i * v * (kJ i)⁻¹ ∈ V0 := by
       rintro v (rfl | rfl | rfl)
       · rw [hA.2 422 (by norm_num)]
-        exact (mem_V0_iff hM).2 ⟨_, Certificates.certificate7171.2.2.1 i hi 422 (by simp),
+        exact (mem_V0_iff hM).2 ⟨_, KD.M24Dc.t3j4Check.2.2.1 i hi 422 (by simp),
           rfl⟩
       · rw [hA.2 553 (by norm_num)]
-        exact (mem_V0_iff hM).2 ⟨_, Certificates.certificate7171.2.2.1 i hi 553 (by simp),
+        exact (mem_V0_iff hM).2 ⟨_, KD.M24Dc.t3j4Check.2.2.1 i hi 553 (by simp),
           rfl⟩
       · rw [hA.2 1131 (by norm_num)]
-        exact (mem_V0_iff hM).2 ⟨_, Certificates.certificate7171.2.2.1 i hi 1131
+        exact (mem_V0_iff hM).2 ⟨_, KD.M24Dc.t3j4Check.2.2.1 i hi 1131
           (by simp), rfl⟩
     have hmap : V0.map (MulAut.conj (kJ i)).toMonoidHom ≤ V0 := by
       rw [V0, MonoidHom.map_closure, Subgroup.closure_le]
@@ -289,7 +291,7 @@ theorem cJ_mem_CV :
     intro v hv
     have hv' : v < 2 ^ 11 := by simp at hv; omega
     rw [show cJ = wordProd xJ t3cWord from rfl, hA.2 v hv',
-      Certificates.certificate7171.2.2.2 v hv]
+      KD.M24Dc.t3j4Check.2.2.2 v hv]
   rintro x (rfl | rfl | rfl)
   · have := hfix 422 (by simp)
     rw [mul_inv_eq_iff_eq_mul] at this
@@ -305,7 +307,7 @@ theorem card_NV :
     Nat.card NV = 63 * 2 ^ 21 := by
   have hF := j4Facts
   have h := Subgroup.card_mul_index (NV.subgroupOf Hj)
-  rw [(idx_eq hF.mat).1, card_Hj hF,
+  rw [(idx_eq hF.mat).1, J4Facts.cardHj hF,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe NV_le_Hj).toEquiv] at h
   have e : (501397585920 : ℕ) = 63 * 2 ^ 21 * 3795 := by norm_num
   rw [e] at h
@@ -362,7 +364,7 @@ theorem le_NV_of_card_nine (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24La
   rw [kappa_apply] at hcW
   have hYc : Nat.card ((m24CtxE hM24Lat).Y j) = 9 * 2 ^ 10 := by rw [← hWj, hWc]
   have hY2 : (m24CtxE hM24Lat).Y j ≤ (m24CtxE hM24Lat).Y 2 :=
-    Certificates.certificate4068.2.2.2.2.2.1 (fH c) hct j hj hYc hcW
+    CertificateChecks.M24F.facts.2.2.2.2.2.1 (fH c) hct j hj hYc hcW
   have hPNV := P0_le_NV
   have hcN := card_map_fH (Eg_le_P0.trans hPNV) NV_le_Hj
   have hWNc : Nat.card (((NV.subgroupOf Hj).map fH).map (kappa hM24Lat)) = 63 * 2 ^ 10 := by

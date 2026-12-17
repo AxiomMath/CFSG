@@ -336,7 +336,7 @@ theorem StrothFrame.IsD.mem_normalizer_of_mem_normalizer_normalizerIn (h : F.IsD
   have hV2 : ∀ v : ↥(Ω.subgroupOf N), v * v = 1 := fun v => Subtype.ext (Subtype.ext
     ((mem_omegaIn_one_iff hDc).mp (Subgroup.mem_subgroupOf.mp v.2)).2)
   have h168 : Nat.card (MulAut ↥(Ω.subgroupOf N)) = 168 :=
-    CFSG.OddStandard.ChengHeld.card_mulAut_elemAb8 hV8 hV2
+    OddStandard.ChengHeld.GL32Aux.card_mulAut_aux hV8 hV2
   have hNp : IsPGroup 2 N := F.S.isPGroup.to_le inf_le_left
   have hPp : IsPGroup 2 θ.range := hNp.of_surjective θ.rangeRestrict θ.rangeRestrict_surjective
   have hdvd8 : ∀ H : Subgroup (MulAut ↥(Ω.subgroupOf N)), H ≤ θ.range → Nat.card H ∣ 8 := by

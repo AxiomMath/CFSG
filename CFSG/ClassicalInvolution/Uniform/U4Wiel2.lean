@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.U4Wiel1
 public import CFSG.ClassicalInvolution.Uniform.U4Twin
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -141,10 +142,10 @@ theorem commutator_inf_le_oddCoreIn {K J : Subgroup F} {z t : F} (hK : Mem3 K z)
     inf_le_left (exists_mem_inf_centralizer_of_trivial htt htK hτ) hK.equiv
   have hJsub : IsSubnormal (J ⊓ Subgroup.centralizer ({z} : Set F))
       (Subgroup.centralizer ({t} : Set F) ⊓ Subgroup.centralizer ({z} : Set F)) :=
-    isSubnormal_inf hJ.subnormal _
+    IsSubnormal.inf hJ.subnormal _
   have hKsub : IsSubnormal (K ⊓ Subgroup.centralizer ({t} : Set F))
       (Subgroup.centralizer ({t} : Set F) ⊓ Subgroup.centralizer ({z} : Set F)) := by
-    have := isSubnormal_inf hK.subnormal (Subgroup.centralizer ({t} : Set F))
+    have := IsSubnormal.inf hK.subnormal (Subgroup.centralizer ({t} : Set F))
     rwa [inf_comm (Subgroup.centralizer ({z} : Set F))] at this
   refine commutator_le_oddCoreIn_central hKsub hJsub hz2 ?_ ht2 ?_ hzt (Ne.symm hne) ?_ eK eJ
   · exact ⟨hK.mem, Subgroup.mem_centralizer_singleton_iff.mpr hzt⟩
@@ -196,9 +197,9 @@ theorem false_of_trivBoth {K J : Subgroup F} {z t : F} (hK : Mem3 K z) (hJ : Mem
     rwa [hfix] at this
   have ha₀pg : IsPGroup 2 (Subgroup.zpowers a₀) := AscFusion.isPGroup_zpowers_of_sq_eq hz2 ha₀2
   have ha₀ord : orderOf a₀ = 4 :=
-    AscFusion.orderOf_eq_four_of_sq_eq hz2 hK.isUniqueInvolution.ne_one ha₀2
+    orderOf_eq_four_of_sq_eq hz2 hK.isUniqueInvolution.ne_one ha₀2
   have hKK : K = conjSub v⁻¹ K :=
     hK.eq_of_mem_of_mem_same hK' ha₀.2 ha₀' ha₀pg (by omega)
-  exact conjSub_inv_ne hv hKK.symm
+  exact A7Core.conjSub_inv_ne hv hKK.symm
 
 end CFSG.ClassicalInvolution.Uniform.U4

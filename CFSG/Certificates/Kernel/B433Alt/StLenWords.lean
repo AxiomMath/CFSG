@@ -6,22 +6,13 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.KC.B433Alt
 
 open CFSG.Certificates.CosetEnumeration CFSG.KC.B4A CFSG.KC.Y333
-
-theorem stL_sN (v : ℕ) (k : ℕ → ℕ) : sN v k = k v := by cases v <;> rfl
-
-theorem stL_sB (v : ℕ) (k : ℕ → Bool) : sB v k = k v := by cases v <;> rfl
-
-theorem stL_andB (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem stL_orB (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem stL_notB (a : Bool) : notB a = !a := by cases a <;> rfl
 
 theorem stL_andB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
   cases a <;> cases b <;> simp [andB]
@@ -49,9 +40,6 @@ theorem stL_lor_shiftLeft {x y m : ℕ} (hx : x < 2 ^ m) : x ||| (y <<< m) = x +
 theorem stL_fld_eq (x o m : ℕ) : fld x o (2 ^ m - 1) = x / 2 ^ o % 2 ^ m := by
   show (x >>> o) &&& (2 ^ m - 1) = _
   rw [Nat.shiftRight_eq_div_pow, Nat.and_two_pow_sub_one_eq_mod]
-
-theorem stL_two_pow_four_mul (n : ℕ) : (2 : ℕ) ^ (4 * n) = 16 ^ n := by
-  rw [pow_mul]; norm_num
 
 theorem stL_digit_add_lt {x y k j : ℕ} (hj : j < k) :
     (x + 16 ^ k * y) / 16 ^ j % 16 = x / 16 ^ j % 16 := by
@@ -271,7 +259,7 @@ variable {w : ℕ}
 
 private theorem wTh_eq (w : ℕ) : wTh w = wMk (wLen w) (Nat.rec (motive := fun _ => ℕ) 0
     (fun i acc => acc ||| (fld THM (4 * wAt w i) 15 <<< (4 * i))) (wLen w)) :=
-  stL_sN _ _
+  B4A.sN_eq _ _
 
 theorem stL_wLen_wTh (w : ℕ) : wLen (wTh w) = wLen w := by
   rw [wTh_eq, stL_wLen_wMk _ (stL_wLen_lt w)]
@@ -304,7 +292,7 @@ variable {w : ℕ}
 
 private theorem wRev_eq (w : ℕ) : wRev w = wMk (wLen w) (Nat.rec (motive := fun _ => ℕ) 0
     (fun i acc => acc ||| (wAt w i <<< (4 * (wLen w - 1 - i)))) (wLen w)) :=
-  stL_sN _ _
+  B4A.sN_eq _ _
 
 private theorem wRev_str (w : ℕ) : ∃ Q < 16 ^ wLen w,
     (∀ j < wLen w, Q / 16 ^ j % 16 = wAt w (wLen w - 1 - j)) ∧ wStr (wRev w) = Q := by
@@ -369,7 +357,7 @@ private theorem hWord_eq (J : ℕ) :
   have e : J &&& 65535 = J % 2 ^ 16 := by
     rw [show (65535 : ℕ) = 2 ^ 16 - 1 by norm_num, Nat.and_two_pow_sub_one_eq_mod]
   show sN (J &&& 65535) (fun n => wMk n (fld J 16 ((1 <<< (4 * n)) - 1))) = _
-  rw [stL_sN, e, Nat.one_shiftLeft, stL_fld_eq, stL_two_pow_four_mul]
+  rw [B4A.sN_eq, e, Nat.one_shiftLeft, stL_fld_eq, stL_two_pow_four_mul]
 
 theorem stL_wLen_hWord (J : ℕ) : wLen (hWord J) < 2 ^ 16 := by
   have h : J % 2 ^ 16 < 2 ^ 16 := Nat.mod_lt _ (by positivity)
@@ -383,19 +371,6 @@ theorem stL_wOK_hWord (J : ℕ) : wOK (hWord J) = true := by
 
 section
 variable {G : Type*} [Group G]
-
-theorem stL_evalWord_append (g : ℕ → G) (l₁ l₂ : List ℕ) :
-    evalWord g (l₁ ++ l₂) = evalWord g l₁ * evalWord g l₂ := by
-  simp [evalWord, List.map_append, List.prod_append]
-
-theorem stL_evalWord_reverse {g : ℕ → G} (hg : ∀ c, g c * g c = 1) (l : List ℕ) :
-    evalWord g l.reverse = (evalWord g l)⁻¹ := by
-  induction l with
-  | nil => simp [evalWord]
-  | cons c l ih =>
-    have h1 : evalWord g [c] = g c := by simp [evalWord]
-    rw [List.reverse_cons, stL_evalWord_append, ih, h1, evalWord_cons, mul_inv_rev,
-      inv_eq_of_mul_eq_one_right (hg c)]
 
 theorem stL_evalWord_thm {x : ℕ → G} {u : G} (hu : u * u = 1)
     (hθ : ∀ c < 10, c ≠ 7 → u * x c * u = x (fld THM (4 * c) 15)) (l : List ℕ)
@@ -412,11 +387,11 @@ theorem stL_evalWord_thm {x : ℕ → G} {u : G} (hu : u * u = 1)
 
 theorem stL_val_wCat (g : ℕ → G) {a b : ℕ} (h : wLen a + wLen b < 2 ^ 32) (ha : wOK a = true) :
     evalWord g (wList (wCat a b)) = evalWord g (wList a) * evalWord g (wList b) := by
-  rw [stL_wList_wCat h ha, stL_evalWord_append]
+  rw [stL_wList_wCat h ha, Certificates.CosetEnumeration.evalWord_append]
 
 theorem stL_val_wRev {g : ℕ → G} (hg : ∀ c, g c * g c = 1) (w : ℕ) :
     evalWord g (wList (wRev w)) = (evalWord g (wList w))⁻¹ := by
-  rw [stL_wList_wRev, stL_evalWord_reverse hg]
+  rw [stL_wList_wRev, Monster.GMS.R433Cover.evalWord_reverse_inv hg]
 
 theorem stL_val_wTh {x : ℕ → G} {u : G} (hu : u * u = 1)
     (hθ : ∀ c < 10, c ≠ 7 → u * x c * u = x (fld THM (4 * c) 15)) {w : ℕ} (h : wInT w = true) :

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairSpinMinus
 public import CFSG.ClassicalInvolution.ModelFacts.CF3B
 public import CFSG.ClassicalInvolution.ModelFacts.CF3Spin
 public import CFSG.ClassicalInvolution.Asc77.AscR10E5
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -87,7 +88,7 @@ theorem commutingFundamentalGeneration3_pOmegaMinus (h3 : p ^ e = 3) {n : ℕ}
   have hk3 : ∀ x ∈ (spinAction (quadMinus n (GaloisField p e) (minusCoeffs p e).1
       (minusCoeffs p e).2)).ker, x ^ 3 = 1 → x = 1 :=
     fun x hx hx3 =>
-      eq_one_of_sq_eq_one_of_pow_three (OrthAut.minus_hker2 (minusCoeffs_irr p e) x hx) hx3
+      eq_one_of_sq_cube (OrthAut.minus_hker2 (minusCoeffs_irr p e) x hx) hx3
   have hlong : ∀ k : Fin (Generic.modelUniv .POmegaMinus n p e Fact.out).D.rank,
       k.val + 2 < n →
       Generic.IsLongestRoot (Generic.modelUniv .POmegaMinus n p e Fact.out).D (Pi.single k 1) :=

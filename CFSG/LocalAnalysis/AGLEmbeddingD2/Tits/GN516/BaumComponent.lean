@@ -11,6 +11,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnorm
 import CFSG.Adapters.GeneralizedFittingTop
 import CFSG.Quasithin.EmptyFaithful.R3c21Aux
 import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Quasithin.Background.F7Basic
 
 public section
 
@@ -23,43 +25,6 @@ open scoped commutatorElement
 section Factors
 
 variable {A : Type*} [Group A]
-
-theorem commutator_le_inf_of_le_normalizer {H K : Subgroup A}
-    (hHK : H ≤ Subgroup.normalizer (K : Set A)) (hKH : K ≤ Subgroup.normalizer (H : Set A)) :
-    ⁅H, K⁆ ≤ H ⊓ K := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  rw [commutatorElement_def]
-  refine ⟨?_, ?_⟩
-  · have h1 : k * h⁻¹ * k⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hKH hk) h⁻¹).mp (H.inv_mem hh)
-    have e : h * k * h⁻¹ * k⁻¹ = h * (k * h⁻¹ * k⁻¹) := by group
-    rw [e]
-    exact H.mul_mem hh h1
-  · have h1 : h * k * h⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hHK hh) k).mp hk
-    exact K.mul_mem h1 (K.inv_mem hk)
-
-theorem mem_normalizer_centralizer {S : Subgroup A} {g : A}
-    (hg : g ∈ Subgroup.normalizer (S : Set A)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (S : Set A) : Set A) := by
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set A), ∀ c ∈ Subgroup.centralizer (S : Set A),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set A) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hs' : g⁻¹ * s * g ∈ S := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) s).mp hs
-      simpa using this
-    have h1 := hc _ hs'
-    calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * s := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact key g hg c
-  · intro h
-    have := key g⁻¹ (Subgroup.inv_mem _ hg) _ h
-    simpa [mul_assoc] using this
 
 theorem exists_mem_le_of_commutator_ne_bot {I : Finset (Subgroup A)}
     (hcomm : ∀ L ∈ I, ∀ L' ∈ I, L ≠ L' → ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
@@ -81,14 +46,14 @@ theorem exists_mem_le_of_commutator_ne_bot {I : Finset (Subgroup A)}
     intro L hL
     rcases hsimp L hL Q₀ ((hLS L hL).trans hSQ₀) with h | h
     · have h1 : ⁅L, Q₀⁆ ≤ L ⊓ Q₀ :=
-        commutator_le_inf_of_le_normalizer ((hLS L hL).trans hSQ₀) (hQ₀L L hL)
+        F7.commutator_le_inf_of_normalizes ((hLS L hL).trans hSQ₀) (hQ₀L L hL)
       rw [h] at h1
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 (le_bot_iff.1 h1)
     · exact absurd (h.trans inf_le_left) (hno L hL)
   have hSC : S ≤ Subgroup.centralizer (Q₀ : Set A) := iSup₂_le hcent
   have hQ₀C : Q₀ ≤ Subgroup.centralizer (S : Set A) := Subgroup.le_centralizer_iff.1 hSC
   have hSQ' : ⁅S, Q⁆ ≤ Q₀ := by
-    have h := commutator_le_inf_of_le_normalizer hSQ hQS
+    have h := F7.commutator_le_inf_of_normalizes hSQ hQS
     rw [hQ₀, inf_comm]
     exact h
   have h1 : ⁅⁅S, Q⁆, S⁆ = ⊥ :=
@@ -147,12 +112,6 @@ section XSide
 
 variable {X : Type} [Group X] {T : Subgroup X}
 
-theorem vZ_le_gnV (T H : Subgroup X) : VZ T H ≤ gnV T := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨h, -, z, hz, rfl⟩
-  exact (Subgroup.normalClosure_normal (s := (omegaOneCenterOf T : Set X))).conj_mem z
-    (Subgroup.subset_normalClosure hz) h
-
 theorem gnC_le_centralizer_vZ (T H : Subgroup X) :
     gnC T ≤ Subgroup.centralizer (VZ T H : Set X) :=
   Subgroup.centralizer_le (vZ_le_gnV T H)
@@ -186,7 +145,7 @@ theorem commutator_ne_bot_of_le_conjClosure {H : Subgroup X} (hTH : T ≤ H)
     have hρt : convHom hV H hHN ⟨t, ht⟩ ∈
         Subgroup.normalizer (S : Set (MulAut (IntMod (VZ T H) hV))) :=
       hSn (convI_mem_autI hV ht (hHN ht))
-    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer hρt) _).mp hyC
+    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem hρt) _).mp hyC
   have hstep : ∀ t ∈ T, ∀ x ∈ H, π x ∈ B6.conjSub (π t) C → x ∈ D := by
     intro t ht x hx hxC
     have htH : t ∈ H := hTH ht
@@ -266,7 +225,7 @@ theorem exists_mem_le_autI_of_family {H : Subgroup X} (hTH : T ≤ H)
       exact hgC (π x)
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hgH, hgC'⟩
   have hSQ : S ≤ Subgroup.normalizer (Q : Set (MulAut (IntMod (VZ T H) hV))) :=
-    hSres.trans (autI_le_normalizer_autI' hV hON)
+    hSres.trans (C124.L2.autI_le_normalizer_of_le_normalizer hV hON)
   have hQS : Q ≤ Subgroup.normalizer (S : Set (MulAut (IntMod (VZ T H) hV))) :=
     (autI_mono hV inf_le_left).trans hSn
   have hne : ⁅S, Q⁆ ≠ ⊥ := commutator_ne_bot_of_le_conjClosure hTH hV hSn hSres hSab hCH hgen
@@ -307,7 +266,7 @@ theorem false_of_le_autI_of_conj {H : Subgroup X} (hV : IsElemAbelian 2 (VZ T H)
       rw [map_commutatorElement]
       exact h2
   have hQQ' : ⁅Q, autI hV (cjSub b (H ⊓ C.comap π))⁆ ≤ autI hV (H ⊓ U.comap π) := by
-    rw [hQdef, ← R3c21.autI_commutator hV (inf_le_left.trans hHN) (hcH.trans hHN)]
+    rw [hQdef, ← H13.autI_commutator_ch615 hV (inf_le_left.trans hHN) (hcH.trans hHN)]
     exact autI_mono hV hcomm
   have hU' : IsPGroup 2 ↥(autI hV (H ⊓ U.comap π)) := by
     intro φ
@@ -343,9 +302,9 @@ theorem exists_mem_le_autI_of_natural {H : Subgroup X} (hTH : T ≤ H)
   · obtain ⟨n, hn, h⟩ := hn2 L hL
     exact inf_eq_bot_or_le_of_isL2Natural h hn N hLN
   · rw [← hSJ]
-    exact autI_mono hV (C1GN.thompsonJ_le H)
+    exact autI_mono hV (Setup.Campbell.thompsonJ_le_self' H)
   · rw [← hSJ]
-    exact autI_le_normalizer_autI' hV
+    exact C124.L2.autI_le_normalizer_of_le_normalizer hV
       (Subgroup.le_normalizer.trans (GammaExtra.normalizer_le_normalizer_thompsonJ H))
 
 theorem false_of_baum_comm {H : Subgroup X} (hTH : T ≤ H) (hT : IsSylowTwoOf T H)
@@ -371,22 +330,6 @@ end XSide
 section Component
 
 variable {Y : Type*} [Group Y]
-
-theorem isComponentOf_conjSub_top {L : Subgroup Y} (hL : Open.IsComponentOf L ⊤) (t : Y) :
-    Open.IsComponentOf (B6.conjSub t L) ⊤ :=
-  (CFSG.Adapters.isComponentOf_top_iff _).2
-    (CFSG.GorensteinWalter.fstar_isComponentOf_conjugateSubgroup_of_mem
-      ((CFSG.Adapters.isComponentOf_top_iff L).1 hL) t (Subgroup.mem_top t))
-
-theorem conjSub_le_centralizer_of_not_mem_normalizer [Finite Y] {L : Subgroup Y}
-    (hL : Open.IsComponentOf L ⊤) {t : Y} (ht : t ∉ Subgroup.normalizer (L : Set Y)) :
-    B6.conjSub t L ≤ Subgroup.centralizer (L : Set Y) := by
-  have hne : B6.conjSub t L ≠ L := fun h =>
-    ht (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h)
-  exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    (CFSG.GorensteinWalter.component_commute_of_ne
-      ((CFSG.Adapters.isComponentOf_top_iff _).1 (isComponentOf_conjSub_top hL t))
-      ((CFSG.Adapters.isComponentOf_top_iff L).1 hL) hne)
 
 end Component
 
@@ -418,7 +361,7 @@ theorem baum_le_gnStab_normalizer (hX : GNSetting X T) {L W : Subgroup (X ⧸ gn
     rw [hmap]
     exact (le_conjClosure W _).trans le_sup_left
   refine false_of_baum_comm hTH hT hV hFam hn2 hWH (hres.trans hYN) hres IsPGroup.of_bot hb ?_
-  have hc := conjSub_le_centralizer_of_not_mem_normalizer hL hbL
+  have hc := conjSub_le_centralizer_of_notMem_normalizer hL hbL
   have h1 : W ≤ Subgroup.centralizer
       (B6.conjSub (QuotientGroup.mk' (gnC T) b) W : Set (X ⧸ gnC T)) :=
     hWL.trans ((Subgroup.le_centralizer_iff.1 hc).trans

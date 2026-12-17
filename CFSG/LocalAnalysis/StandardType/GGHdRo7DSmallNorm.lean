@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallBridge
 import CFSG.LocalAnalysis.StandardType.GGWAutCommon
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -17,8 +19,6 @@ open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma hdRo7DSmNormAux_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
 private lemma hdRo7DSmNormAux_dE_self {n : ℕ} (i : Fin (n + 1)) : dE n i i = 1 := by
   simp [dE]
 
@@ -26,17 +26,9 @@ private lemma hdRo7DSmNormAux_dE_of_ne {n : ℕ} {i j : Fin (n + 1)} (h : j ≠ 
     dE n i j = 0 := by
   simp [dE, Pi.single_eq_of_ne h]
 
-private lemma hdRo7DSmNormAux_dStd_apply {n : ℕ} (i : Fin (n + 1)) : dStd n i = dE n i := by
-  simp [dStd, dE, Pi.basisFun_apply]
-
 private lemma hdRo7DSmNormAux_dStd_coord {n : ℕ} (i : Fin (n + 1)) (x : DV n) :
     (dStd n).coord i x = x i := by
   simp [dStd, Module.Basis.coord_apply]
-
-private lemma hdRo7DSmNormAux_dB_add_left {n : ℕ} (ρ : ZMod 3) (x y z : DV n) :
-    dB ρ (x + y) z = dB ρ x z + dB ρ y z := by
-  simp only [dB, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-  ring
 
 private lemma hdRo7DSmNormAux_dB_dE_zero {n : ℕ} (ρ : ZMod 3) (y : DV n) :
     dB ρ (dE n 0) y = ρ * y 0 := by
@@ -133,7 +125,7 @@ private theorem hdRo7DSmNormAux_caseA {n : ℕ} (hN : DNormalizerLeaf) (hF : DRe
   have hne : h ≠ 0 := by
     intro hzero
     rw [hzero, map_zero] at hφ2
-    exact hdRo7DSmNormAux_two_ne_zero hφ2.symm
+    exact two_ne_zero_z3 hφ2.symm
   have hle : ggLinMove r ≤ LinearMap.ker ((dStd n).coord 0) := by
     rw [hdRo7DSmNormAux_move_eq_span hφ2 hrf, Submodule.span_le, Set.singleton_subset_iff]
     exact LinearMap.mem_ker.mpr (by rw [hdRo7DSmNormAux_dStd_coord]; exact h0)
@@ -145,7 +137,7 @@ private theorem hdRo7DSmNormAux_caseA {n : ℕ} (hN : DNormalizerLeaf) (hF : DRe
   have hspKeep : C2SP 3 (dStd n) r := hsp
   obtain ⟨σ, c, hσ0, hc0, hc, happ⟩ := hsp
   have happ' : ∀ i : Fin (n + 1), r (dE n i) = c i • dE n (σ i) := fun i => by
-    simpa only [hdRo7DSmNormAux_dStd_apply] using happ i
+    simpa only [hdRo7DSmBasicAux_dStd_eq_dE] using happ i
   have hexp : h = ∑ j : Fin (n + 1), h j • dE n j := by
     have h1 := (dStd n).sum_repr h
     simpa [dStd, dE, Pi.basisFun_apply] using h1.symm
@@ -164,7 +156,7 @@ private theorem hdRo7DSmNormAux_caseA {n : ℕ} (hN : DNormalizerLeaf) (hF : DRe
       · by_cases hφj : φ (dE n j) = 0
         · rw [hφj, mul_zero]
         · exfalso; exact hall j hj hφj
-    refine hdRo7DSmNormAux_two_ne_zero ?_
+    refine two_ne_zero_z3 ?_
     rw [← hφ2, hsum, hzero]
   have ha0 : a ≠ 0 := by
     intro hae
@@ -190,24 +182,6 @@ private theorem hdRo7DSmNormAux_caseA {n : ℕ} (hN : DNormalizerLeaf) (hF : DRe
     · rw [h2]; decide
   exact dRefl_of_isometry hφ2 hrf (dB_of_c2sp hspKeep ρ) hhh
 
-private lemma hdRo7DSmNormAux_dB_smul_left {n : ℕ} (ρ c : ZMod 3) (x z : DV n) :
-    dB ρ (c • x) z = c * dB ρ x z := by
-  simp only [dB, Pi.smul_apply, smul_eq_mul, mul_add, Finset.mul_sum]
-  congr 1
-  · ring
-  · exact Finset.sum_congr rfl fun i _ => by ring
-
-private lemma hdRo7DSmNormAux_dFun_eq_zero_iff {n : ℕ} {ρ : ZMod 3} {h v : DV n}
-    (hh : dB ρ h h ≠ 0) : dFun ρ h v = 0 ↔ dB ρ h v = 0 := by
-  rw [dFun_apply]
-  constructor
-  · intro h0
-    rcases mul_eq_zero.mp h0 with h1 | h1
-    · exact absurd h1 (mul_ne_zero (by decide) hh)
-    · exact h1
-  · intro h0
-    simp [h0]
-
 private lemma hdRo7DSmNormAux_dual_expand {n : ℕ} (φ : Module.Dual (ZMod 3) (DV n)) (v : DV n) :
     φ v = v 0 * φ (dE n 0) + ∑ i : Fin n, v i.succ * φ (dE n i.succ) := by
   have hexp : v = ∑ j : Fin (n + 1), v j • dE n j := by
@@ -218,20 +192,6 @@ private lemma hdRo7DSmNormAux_dual_expand {n : ℕ} (φ : Module.Dual (ZMod 3) (
     rw [map_sum]
     exact Finset.sum_congr rfl fun j _ => by rw [map_smul, smul_eq_mul]
   rw [hsum, Fin.sum_univ_succ]
-
-private lemma hdRo7DSmNormAux_exists_ne_ne {n : ℕ} (hn : 3 ≤ n) (i k : Fin n) :
-    ∃ m : Fin n, m ≠ i ∧ m ≠ k := by
-  by_contra hc
-  push Not at hc
-  have h3 : ∀ m : Fin n, m.val = i.val ∨ m.val = k.val := fun m => by
-    by_cases hm : m = i
-    · exact Or.inl (congrArg Fin.val hm)
-    · exact Or.inr (congrArg Fin.val (hc m hm))
-  have e0 := h3 ⟨0, by omega⟩
-  have e1 := h3 ⟨1, by omega⟩
-  have e2 := h3 ⟨2, by omega⟩
-  simp only at e0 e1 e2
-  omega
 
 private lemma hdRo7DSmNormAux_zeroPair {n : ℕ} {H A : Subgroup (DGL n)}
     (hD : DLinData 3 n (DV n) (dStd n) H A) {r : DGL n} (hrH : r ∈ H) {h : DV n}
@@ -255,7 +215,7 @@ private lemma hdRo7DSmNormAux_zeroPair {n : ℕ} {H A : Subgroup (DGL n)}
   have hgD : dIsD g := ⟨i.succ, j.succ, hs1, by rw [hgi]; decide, by rw [hgj]; exact hε0, hgk⟩
   have hBg : ∀ w : DV n, dB 1 g w = w i.succ + ε * w j.succ := by
     intro w
-    rw [hg, hdRo7DSmNormAux_dB_add_left, hdRo7DSmNormAux_dB_smul_left,
+    rw [hg, hdRo7DSmBasicAux_dB_add_left, hdRo7DSmBasicAux_dB_smul_left,
       hdRo7DSmNormAux_dB_dE_succ, hdRo7DSmNormAux_dB_dE_succ]
   have hgg : dB 1 g g ≠ 0 := by
     rw [hBg, hgi, hgj, hεε]
@@ -280,8 +240,6 @@ private lemma hdRo7DSmNormAux_fin_pairZero : ∀ ai aj xi xj : ZMod 3,
   decide
 
 private lemma hdRo7DSmNormAux_fin_sq : ∀ a x : ZMod 3, x ≠ 0 → a = a * x * x := by decide
-
-private lemma hdRo7DSmNormAux_fin_unit : ∀ x : ZMod 3, x ≠ 0 → x = 1 ∨ x = 2 := by decide
 
 private lemma hdRo7DSmNormAux_fin_axis : ∀ ρ v : ZMod 3, ρ ≠ 0 →
     2 * (ρ * 1) * (ρ * v) = 2 * v := by
@@ -322,7 +280,7 @@ private theorem hdRo7DSmNormAux_caseB1 {n : ℕ} (hN : DNormalizerLeaf)
       · rw [hu i, hdRo7DSmNormAux_dE_of_ne (Fin.succ_ne_zero i)]
     have ha : ∀ i : Fin n, φ (dE n i.succ) = 0 := by
       intro i
-      obtain ⟨j, hji, -⟩ := hdRo7DSmNormAux_exists_ne_ne (by omega) i i
+      obtain ⟨j, hji, -⟩ := exists_ne_ne (by omega) i i
       exact hdRo7DSmNormAux_fin_pairZero _ _ _ _ (hzp i j hji.symm) (hu i) (hu j)
     have hφv : ∀ v, φ v = v 0 * φ (dE n 0) := by
       intro v
@@ -340,8 +298,8 @@ private theorem hdRo7DSmNormAux_caseB1 {n : ℕ} (hN : DNormalizerLeaf)
     right
     push Not at hu
     obtain ⟨k, hk⟩ := hu
-    obtain ⟨i₀, hi₀k, -⟩ := hdRo7DSmNormAux_exists_ne_ne (by omega) k k
-    obtain ⟨m₀, hm₀i, hm₀k⟩ := hdRo7DSmNormAux_exists_ne_ne (by omega) i₀ k
+    obtain ⟨i₀, hi₀k, -⟩ := exists_ne_ne (by omega) k k
+    obtain ⟨m₀, hm₀i, hm₀k⟩ := exists_ne_ne (by omega) i₀ k
     have hak : φ (dE n k.succ) ≠ 0 :=
       (hdRo7DSmNormAux_fin_triple _ _ _ _ _ _ (hzp i₀ k hi₀k) (hzp m₀ k hm₀k)
         (hzp i₀ m₀ hm₀i.symm) hk).2
@@ -352,7 +310,7 @@ private theorem hdRo7DSmNormAux_caseB1 {n : ℕ} (hN : DNormalizerLeaf)
       by_cases hik : i = k
       · rw [hik, hl]
         exact hdRo7DSmNormAux_fin_sq _ _ hk
-      · obtain ⟨m, hmi, hmk⟩ := hdRo7DSmNormAux_exists_ne_ne (by omega) i k
+      · obtain ⟨m, hmi, hmk⟩ := exists_ne_ne (by omega) i k
         exact (hdRo7DSmNormAux_fin_triple _ _ _ _ _ _ (hzp i k hik) (hzp m k hmk)
           (hzp i m hmi.symm) hk).1
     have hφv : ∀ v : DV n,
@@ -366,7 +324,7 @@ private theorem hdRo7DSmNormAux_caseB1 {n : ℕ} (hN : DNormalizerLeaf)
       have hre : r (dE n 0) = dE n 0 := by
         rw [hrf, hf, zero_smul, sub_zero]
       have hfix : r (dStd n 0) = dStd n 0 := by
-        rw [hdRo7DSmNormAux_dStd_apply]
+        rw [hdRo7DSmBasicAux_dStd_eq_dE]
         exact hre
       have hsp : C2SP 3 (dStd n) r :=
         hN 3 rfl n (by omega) (DV n) (dStd n) r (hD.hStab r (hD.hHA hrH) hfix) hfix
@@ -397,7 +355,7 @@ private theorem hdRo7DSmNormAux_caseB {n : ℕ} (hN : DNormalizerLeaf)
     (hrf : ∀ v, r v = v - φ v • h) (h0 : h 0 ≠ 0) :
     (∀ ρ : ZMod 3, ρ ≠ 0 → DRefl ρ r (dE n 0)) ∨
       ∃ ρ : ZMod 3, ρ ≠ 0 ∧ ∃ h' : DV n, h' 0 = 1 ∧ dSupp h' ≠ 0 ∧ DRefl ρ r h' := by
-  rcases hdRo7DSmNormAux_fin_unit (h 0) h0 with h1 | h2
+  rcases zmod3_eq_one_or_two (h 0) h0 with h1 | h2
   · exact hdRo7DSmNormAux_caseB1 hN hD hrH hφ2 hrf h1
   · refine hdRo7DSmNormAux_caseB1 hN hD hrH (h := -h) (φ := -φ) ?_ (fun v => ?_) ?_
     · rw [LinearMap.neg_apply, map_neg, neg_neg, hφ2]

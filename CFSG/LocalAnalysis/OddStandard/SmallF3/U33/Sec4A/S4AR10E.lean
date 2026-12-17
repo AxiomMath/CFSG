@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR10C
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR10D
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL41UA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -132,15 +133,15 @@ theorem r10_case_ii (h : L41GPh9 t L S x₁ x₂ lam rho)
   have hF := r10_autInv_F h H.sl.comm_Z H.sl.cent_pair hnab
   obtain ⟨𝒮, h𝒮⟩ := exists_sylow_gt h.normalizerFacts.V_pGroup h.normalizerFacts.V_not_sylow
   have h𝒮p : IsPGroup 2 (𝒮 : Subgroup G) := 𝒮.isPGroup
-  obtain ⟨w, hw𝒮, hwN, hwV⟩ := exists_mem_normalizer_not_mem h𝒮p h𝒮
+  obtain ⟨w, hw𝒮, hwN, hwV⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two h𝒮p h𝒮
   have htF : t ∈ l41F t x₁ x₂ rho := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have hτF := r10_conj_mem_F (m11_F_le_V h.toL41GPh8) hF hwN htF
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have hτ2 : w * t * w⁻¹ * (w * t * w⁻¹) = 1 := by
     calc w * t * w⁻¹ * (w * t * w⁻¹) = w * (t * t) * w⁻¹ := by group
       _ = 1 := by rw [ht2]; group
   refine r10_tau_false H (fun z hz => (m13_t_comm_base h.toL41GPh5
-    (m11_fourGrp_le_B x₁ x₂ hz)).symm) (fun z hz => r10_t_orbit' h.toL41GPh8 hz) hτ2
+    (pt_four_le_base x₁ x₂ hz)).symm) (fun z hz => r10_t_orbit' h.toL41GPh8 hz) hτ2
     (m13_mem_F h.toL41GPh8 hτF) ?_ ?_
   · intro E hE hc hle
     exact l41_no_e16_cent_conj h.toL41GPh1 hE hc w hle

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx51
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic14
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx50
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,12 +17,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 open scoped commutatorElement Pointwise
 
 namespace Basic
-
-theorem cyc_comm {G : Type*} [Group G] {W : Subgroup G} (hc : IsCyclic ↥W) :
-    ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := by
-  intro a ha b hb
-  have := (hc.isMulCommutative).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
-  exact congrArg Subtype.val this
 
 end Basic
 
@@ -63,15 +60,15 @@ theorem card_cent_w_le32 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_r
   have hwQ : w ∈ Qof S K₁ ⊔ Qof S K₂ := by
     rw [← hS1eq]
     exact hwS1
-  obtain ⟨w₁, hw₁, w₂, hw₂, hww⟩ := Basic.mem_sup_of_le_normalizer' hQ₁N hwQ
+  obtain ⟨w₁, hw₁, w₂, hw₂, hww⟩ := mem_sup_of_normalizer hQ₁N hwQ
   obtain ⟨M₁, hM₁Q, hM₁c, hzM₁, -, hM₁i, hM₁out⟩ := (hs.gq_Q₁ hII).ex
   obtain ⟨M₂, hM₂Q, hM₂c, hzM₂, -, hM₂i, hM₂out⟩ := (hs.gq_Q₂ hII).ex
   have hM₁8 : Nat.card ↥M₁ = 8 := by
-    have := Basic.card_mul_relIndex_of_le hM₁Q
+    have := ComponentClassification.AutL2Facts.card_mul_relIndex hM₁Q
     rw [hM₁i, hQ₁16] at this
     omega
   have hM₂8 : Nat.card ↥M₂ = 8 := by
-    have := Basic.card_mul_relIndex_of_le hM₂Q
+    have := ComponentClassification.AutL2Facts.card_mul_relIndex hM₂Q
     rw [hM₂i, hQ₂16] at this
     omega
   have hW₁8 : Nat.card ↥W₁ = 8 := by
@@ -96,7 +93,7 @@ theorem card_cent_w_le32 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_r
   have hw₁M : w₁ ∉ M₁ := by
     intro hw₁M
     have hw₁W : w₁ ∈ W₁ := by rw [hW₁M]; exact hw₁M
-    have c1 : w₁ * v₂ = v₂ * w₁ := Basic.cyc_comm hs.W₁_max.2.1 w₁ hw₁W v₂ hv₂W₁
+    have c1 : w₁ * v₂ = v₂ * w₁ := commute_of_isCyclic hs.W₁_max.2.1 w₁ hw₁W v₂ hv₂W₁
     have c2 : w₂ * v₂ = v₂ * w₂ := hQc₂ w₂ hw₂ v₂ hv₂P
     have h1 : w * v₂ * w⁻¹ = v₂ := by
       rw [hww]
@@ -113,7 +110,7 @@ theorem card_cent_w_le32 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_r
   have hw₂M : w₂ ∉ M₂ := by
     intro hw₂M
     have hw₂W : w₂ ∈ W₂ := by rw [hW₂M]; exact hw₂M
-    have c1 : w₂ * v₁ = v₁ * w₂ := Basic.cyc_comm hs.W₂_max.2.1 w₂ hw₂W v₁ hv₁W₂
+    have c1 : w₂ * v₁ = v₁ * w₂ := commute_of_isCyclic hs.W₂_max.2.1 w₂ hw₂W v₁ hv₁W₂
     have c2 : w₁ * v₁ = v₁ * w₁ := hQc₁ w₁ hw₁ v₁ hv₁P
     have h1 : w * v₁ * w⁻¹ = v₁ := by
       rw [hww]
@@ -131,7 +128,7 @@ theorem card_cent_w_le32 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_r
   have hm₁c : ∀ y ∈ Qof S K₂, v₂ * y = y * v₂ := fun y hy => (hQc₂ y hy v₂ hv₂P).symm
   have hbound := Basic.card_cent_le_sixteen (Q₁ := Qof S K₁) (Q₂ := Qof S K₂) (M₁ := M₁) (M₂ := M₂)
     (z := z) (w₁ := w₁) (w₂ := w₂) (m₁ := v₂) hzz hz1
-    (fun g hg => hs.z_comm hII (S1_le_S (hmemS1 g hg)))
+    (fun g hg => hs.z_comm hII (Sec7.Cfg7.S1_le_S (hmemS1 g hg)))
     (fun g hg y hy => hs.Q_conj_mem hII (Or.inl rfl) (hmemS1 g hg) hy)
     (fun g hg y hy => hs.Q_conj_mem hII (Or.inr rfl) (hmemS1 g hg) hy)
     (hs.Q_inf_Q hII) hM₁Q hM₂Q hM₁c hM₂c hQ₁16 hQ₂16 hM₁8 hM₂8 hzM₁ hzM₂ hM₁out hM₂out hw₁ hw₁M
@@ -145,7 +142,7 @@ theorem card_cent_w_le32 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_r
     · intro hx
       exact ⟨hx.1, hx.2.2⟩
     · intro hx
-      exact ⟨hx.1, S1_le_S hx.1, hx.2⟩
+      exact ⟨hx.1, Sec7.Cfg7.S1_le_S hx.1, hx.2⟩
   rw [heq] at h2
   omega
 

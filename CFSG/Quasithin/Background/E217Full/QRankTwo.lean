@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E217Full.QRankTwoIdx
 public import CFSG.Quasithin.Background.D2Params
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153D56
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -80,8 +84,6 @@ theorem perm3_key : ∀ m : Equiv.Perm (Fin 3), m ≠ 1 → m ^ 2 = 1 →
     ∃ c : Equiv.Perm (Fin 3), (m * c * m⁻¹ * c⁻¹) ^ 3 = 1 ∧ m * c * m⁻¹ * c⁻¹ ≠ 1 := by
   decide
 
-theorem perm3_pow_six : ∀ m : Equiv.Perm (Fin 3), m ^ 6 = 1 := by decide
-
 theorem eq_bot_of_normal_two_group (N : Subgroup (Equiv.Perm (Fin 3))) (hN : N.Normal)
     (h2 : ∀ n ∈ N, ∃ k : ℕ, n ^ 2 ^ k = 1) : N = ⊥ := by
   rw [eq_bot_iff]
@@ -89,7 +91,7 @@ theorem eq_bot_of_normal_two_group (N : Subgroup (Equiv.Perm (Fin 3))) (hN : N.N
   rw [Subgroup.mem_bot]
   by_contra hn1
   obtain ⟨k, hk⟩ := h2 n hn
-  have h6 : n ^ 6 = 1 := perm3_pow_six n
+  have h6 : n ^ 6 = 1 := perm_three_pow_six n
   have hsq : n ^ 2 = 1 := by
     have hd : orderOf n ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
@@ -310,7 +312,7 @@ theorem s3_and_R_of_pRank_one (h11 : StageLemma14111) (h113 : StageLemma14113)
       exact this
     have hrel : Yp.relIndex (Yp ⊔ Sgp153 T V₁) = Yp.relIndex (Sgp153 T V₁) := by
       rw [sup_comm]
-      exact B6.relIndex_sup_eq_of_le_normalizer hSN
+      exact relIndex_sup_of_le_normalizer_ctl hSN
     obtain ⟨j, hj⟩ := hS2.index (Yp.subgroupOf (Sgp153 T V₁))
     have hrel2 : Yp.relIndex (Sgp153 T V₁) = 2 ^ j := hj
     have h1 := Subgroup.relIndex_mul_card Yp (Yp ⊔ Sgp153 T V₁)
@@ -351,7 +353,7 @@ theorem s3_and_R_of_pRank_one (h11 : StageLemma14111) (h113 : StageLemma14113)
       rw [hbot, Subgroup.mem_bot] at this
       exact this
   refine ⟨⟨φ, hsurj, hker⟩, ?_⟩
-  have hRS : pCoreOf 2 (Yp ⊔ Sgp153 T V₁) ≤ Sgp153 T V₁ := B6.pCoreOf_two_le_of_isSylowTwoOf hSylX
+  have hRS : pCoreOf 2 (Yp ⊔ Sgp153 T V₁) ≤ Sgp153 T V₁ := pCoreOf_le_of_isSylowTwoOf hSylX
   show pCoreOf 2 (Yp ⊔ Sgp153 T V₁) = Sgp153 T V₁ ⊓ Subgroup.centralizer (V₂ : Set G)
   apply le_antisymm
   · intro x hx

@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.Basic
 public import CFSG.SignalizerFunctorTheorem.Inheritance.TransportA.Fixed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,9 +33,6 @@ theorem sylow_conj {G : Type*} [Group G] [Finite G] (p : ℕ) [Fact p.Prime] (P 
   change x ∈ (MulAut.conj h • (P₀ : Subgroup G)) ↔ _
   rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
   simp [MulAut.smul_def]
-
-theorem orderOf_conj_eq {G : Type*} [Group G] (a b : G) : orderOf (a * b * a⁻¹) = orderOf b :=
-  (MulAut.conj a).orderOf_eq b
 
 theorem mem_zpowers_of_orderOf_eq_prime {G : Type*} [Group G] [Finite G] (p : ℕ) (hp : p.Prime)
     [IsCyclic G] {a b : G} (ha : orderOf a = p) (hb : orderOf b = p) :
@@ -97,7 +96,7 @@ theorem exists_conj_fixed_eq {p : ℕ} (hp : p.Prime) {X : Type*} [Group X] [Fin
   have hf₀mem : f₀ ∈ (Q₀ : Subgroup (MulAut X)) := hQ₀ (Subgroup.mem_zpowers f₀)
   have : IsCyclic (Q₀ : Subgroup (MulAut X)) := hcyc _ Q₀.isPGroup
   have hconj : orderOf (h⁻¹ * f * h) = p := by
-    have := orderOf_conj_eq h⁻¹ f
+    have := Monster.GMS.orderOf_conj_aux h⁻¹ f
     rwa [inv_inv, hf] at this
   have hord1 : orderOf (⟨h⁻¹ * f * h, hmem⟩ : (Q₀ : Subgroup (MulAut X))) = p := by
     rw [Subgroup.orderOf_mk, hconj]

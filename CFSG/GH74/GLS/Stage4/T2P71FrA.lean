@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.RestX2Q1
 public import CFSG.GH74.GLS.Stage4.T6Cent
 public import CFSG.GH74.GLS.Stage4.T6SylN
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,7 +21,7 @@ theorem cent_two_mem_zpowers (h : T6Ctx N u p) (h' : T6Ctx N.swap u p) {d : G}
   have hloc := h.sec5.loc
   have hz2 := h.ctx.zz
   have hdK := two_cent_X₂_mem_K h hdz hd2 hdX₂
-  obtain ⟨k₁, hk₁, k₂, hk₂, hdk⟩ := (mem_sup_iff_of_comm hloc.K_comm d).1 hdK
+  obtain ⟨k₁, hk₁, k₂, hk₂, hdk⟩ := (mem_sup_iff_of_comm' hloc.K_comm d).1 hdK
   have hk₂c : ∀ x ∈ N.X₂, k₂ * x = x * k₂ := by
     intro x hx
     have hxK : x ∈ N.K₂ := by rw [hloc.K₂_eq]; exact Subgroup.mem_sup_left hx

@@ -162,18 +162,18 @@ theorem natCard_modEq_natCard_fixed (θ : MulAut E) (hθ : θ ^ 5 = 1) (q : E �
     ext x
     rw [pow_one, hpow, hθ]
     rfl
-  have key := Equiv.Perm.card_compl_support_modEq hσ
-  have h2 : Nat.card {x // q x ∧ θ x = x} = ((Equiv.Perm.support σ)ᶜ).card := by
+  have key := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have h2 : Nat.card {x // q x ∧ θ x = x} = ((Equiv.Perm.supportFinset σ)ᶜ).card := by
     rw [Nat.card_eq_fintype_card, ← Fintype.card_coe]
     refine Fintype.card_congr
       { toFun := fun x => ⟨⟨x.1, x.2.1⟩, ?_⟩
         invFun := fun y => ⟨y.1.1, y.1.2, ?_⟩
         left_inv := fun x => rfl
         right_inv := fun y => rfl }
-    · simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+    · simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       exact Subtype.ext x.2.2
     · have hy := y.2
-      simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hy
+      simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hy
       exact congrArg Subtype.val hy
   rw [h2, Nat.card_eq_fintype_card]
   exact key.symm

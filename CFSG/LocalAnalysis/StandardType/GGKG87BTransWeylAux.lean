@@ -26,12 +26,6 @@ private def uWord : List (Fin Tag.E6.rank) := ([3, 4, 5, 2, 3, 4, 1, 3, 2] : Lis
 private def thirdWord : List (Fin Tag.E6.rank) :=
   ([1, 3, 4, 5, 2, 3, 4, 1, 3, 2, 0, 2, 3, 1, 4, 3, 2, 5, 4, 3] : List (Fin 6))
 
-private theorem smul_foldr {τ : Tag} (l : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd l • v = l.foldr (reflect τ) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 private theorem thirdCox_def :
     thirdCox = rootReflection vA2 * rootReflection vB :=
   rfl
@@ -44,7 +38,7 @@ private theorem rootReflection_vA2 :
 private theorem rootReflection_vB :
     rootReflection vB = (coxeterSystem Tag.E6).wordProd uWord * simple Tag.E6 0 *
       ((coxeterSystem Tag.E6).wordProd uWord)⁻¹ :=
-  rootReflection_eq_conj (by rw [smul_foldr]; decide)
+  rootReflection_eq_conj (by rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; decide)
 
 private theorem thirdCox_eq :
     thirdCox = (coxeterSystem Tag.E6).wordProd thirdWord := by
@@ -58,23 +52,14 @@ private theorem thirdCox_eq :
 private theorem thirdCox_smul_single
     {i : Fin Tag.E6.rank} (h1 : i ≠ 1) (h3 : i ≠ 3) :
     thirdCox • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) = Pi.single i 1 := by
-  rw [thirdCox_eq, smul_foldr]
+  rw [thirdCox_eq, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i
   decide
-
-private theorem smul_eq_sum {τ : Tag} (w : WeylGroup τ) (v : Fin τ.rank → ℤ) :
-    w • v = ∑ i, v i • (w • (Pi.single i 1 : Fin τ.rank → ℤ)) := by
-  conv_lhs => rw [← Finset.univ_sum_single v]
-  rw [Finset.smul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have e : (Pi.single i (v i) : Fin τ.rank → ℤ) = v i • Pi.single i 1 := by
-    rw [← Pi.single_smul, smul_eq_mul, mul_one]
-  rw [e, smul_comm]
 
 private theorem thirdCox_smul_of_eq_zero
     {γ : Fin Tag.E6.rank → ℤ} (h1 : γ ⟨1, by decide⟩ = 0)
     (h3 : γ ⟨3, by decide⟩ = 0) : thirdCox • γ = γ := by
-  rw [smul_eq_sum]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single]
   conv_rhs => rw [← Finset.univ_sum_single γ]
   refine Finset.sum_congr rfl fun i _ => ?_
   have e : (Pi.single i (γ i) : Fin Tag.E6.rank → ℤ) = γ i • Pi.single i 1 := by
@@ -90,7 +75,7 @@ private theorem thirdCox_smul_of_eq_zero
 
 private theorem thirdCox_smul_vA24 :
     thirdCox • vA24 = Pi.single 3 1 := by
-  rw [thirdCox_eq, smul_foldr]
+  rw [thirdCox_eq, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide
 
 private theorem thirdCox_inv_smul_coord :
@@ -105,7 +90,7 @@ private theorem weylTwist_thirdCox :
     weylTwist_wordProd TwistTag.E6 thirdWord
   rw [thirdCox_eq, h]
   refine ext_single fun i => ?_
-  rw [smul_foldr, smul_foldr]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i
   decide
 
@@ -118,7 +103,7 @@ private theorem w0_mul_thirdCox :
     (coxeterSystem Tag.E6).wordProd e6W0Word * thirdCox =
       thirdCox * (coxeterSystem Tag.E6).wordProd e6W0Word := by
   refine ext_single fun i => ?_
-  rw [mul_smul, mul_smul, w0_smul, w0_smul, thirdCox_eq, smul_foldr, smul_foldr]
+  rw [mul_smul, mul_smul, w0_smul, w0_smul, thirdCox_eq, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i
   decide
 
@@ -149,7 +134,7 @@ private theorem rootChar_wTuple (w : WeylGroup τ) (b : Fin τ.rank → Kˣ) (u 
   have e : (fun j => if i = j then (1 : ℤ) else 0) = Pi.single i 1 := by
     funext j
     simp [Pi.single_apply, eq_comm]
-  rw [e, smul_comm, rootChar_zsmul]
+  rw [e, smul_comm, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   rfl
 
 private theorem conj_rootDiagUnit
@@ -159,33 +144,10 @@ private theorem conj_rootDiagUnit
   ((rootDiagUnit_eq_conj_canonicalRep_iff (wTuple w b) b w).2 fun v => by
     rw [rootChar_wTuple, inv_smul_smul]).symm
 
-private theorem rootChar_single (b : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar b (Pi.single i 1) = b i := by
-  have h := rootChar_nsmul_single b i 1
-  rwa [one_nsmul, pow_one] at h
-
-private theorem rootChar_neg_single (b : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar b (-Pi.single i 1) = (b i)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul, rootChar_single]
-
-private theorem rootChar_mulSingle (j : Fin τ.rank) (x : Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (Pi.mulSingle j x) v = x ^ v j := by
-  rw [rootChar, Finset.prod_eq_single j
-    (fun i _ hi => by rw [Pi.mulSingle_eq_of_ne hi, one_zpow])
-    (fun h => absurd (Finset.mem_univ j) h), Pi.mulSingle_eq_same]
-
 private noncomputable def diagHom : (Fin τ.rank → Kˣ) →* ModGL τ K where
   toFun := rootDiagUnit τ
   map_one' := rootDiagUnit_one
   map_mul' := rootDiagUnit_mul
-
-private theorem rootDiagUnit_zpow (b : Fin τ.rank → Kˣ) (k : ℤ) :
-    rootDiagUnit τ b ^ k = rootDiagUnit τ (b ^ k) :=
-  (map_zpow (diagHom (τ := τ) (K := K)) b k).symm
-
-private theorem rootDiagUnit_pow (b : Fin τ.rank → Kˣ) (k : ℕ) :
-    rootDiagUnit τ b ^ k = rootDiagUnit τ (b ^ k) :=
-  (map_pow (diagHom (τ := τ) (K := K)) b k).symm
 
 end Diag
 
@@ -206,7 +168,7 @@ private theorem wTuple_w0_of_shape
     (h4 : a ⟨4, by decide⟩ = 1) (h5 : a ⟨5, by decide⟩ = 1) :
     wTuple ((coxeterSystem Tag.E6).wordProd e6W0Word) a = a⁻¹ := by
   funext i
-  rw [wTuple_apply, w0_inv_smul_single, rootChar_neg_single, Pi.inv_apply]
+  rw [wTuple_apply, w0_inv_smul_single, LieType.SeitzGeneration.ExcHighThree.rootChar_neg_single_apply, Pi.inv_apply]
   congr 1
   by_cases h1 : i = 1
   · rw [h1]
@@ -222,32 +184,6 @@ private theorem wTuple_w0_of_shape
 section CharTwo
 
 variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
-
-private theorem weylElt_mul_canonicalRep_two
-    (i : Fin τ.rank) (w : WeylGroup τ) :
-    weylElt τ K i 1 * canonicalRep (coxeterSystem τ) K w =
-      canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).simple i * w) := by
-  rw [weylElt_mul_canonicalRep]
-  split_ifs
-  · rfl
-  · rw [show (-1 : Kˣ) = 1 from Units.ext (CharTwo.neg_eq (1 : K)), torusElt_one, one_mul]
-
-private theorem canonicalRep_wordProd_mul_two
-    (ω : List (Fin τ.rank)) (v : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).wordProd ω * v) =
-      (ω.map fun i => weylElt τ K i 1).prod * canonicalRep (coxeterSystem τ) K v := by
-  induction ω with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_mul, List.map_nil, List.prod_nil, one_mul]
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_assoc, ← weylElt_mul_canonicalRep_two, ih,
-      List.map_cons, List.prod_cons, mul_assoc]
-
-private theorem canonicalRep_mul_two
-    (w v : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) K (w * v) =
-      canonicalRep (coxeterSystem τ) K w * canonicalRep (coxeterSystem τ) K v := by
-  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  rw [canonicalRep_wordProd_mul_two, canonicalRep_wordProd hω]
 
 end CharTwo
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSpTwoPlaneTorus
 import CFSG.ClassicalGroups.Alternating.TransvectionGenerationTwo
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -106,7 +107,7 @@ private noncomputable def spAct (g : CFSG.Open.StatedSp r K) :
 private theorem spAct_apply (g : CFSG.Open.StatedSp r K) (v : Fin r ⊕ Fin r → K) :
     spAct g v = ((g : GL (Fin r ⊕ Fin r) K) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v :=
-  Matrix.toLin'_apply _ _
+  Matrix.mulVecLin_apply _ _
 
 private theorem spAct_mul (a b : CFSG.Open.StatedSp r K) :
     spAct (a * b) = spAct a * spAct b := by
@@ -786,8 +787,8 @@ private theorem form_planeBlockIncl (k : Fin r) (u w : Fin 2 → K) :
 
 private theorem quadForm_pos [Finite K] (hK : Nat.card K = 2) (u : Fin 2 → K) (hu : u ≠ 0) :
     u 0 * u 0 + u 0 * u 1 + u 1 * u 1 = 1 := by
-  have h0 := CFSG.ClassicalGroups.Alternating.eq_zero_or_eq_one_of_card_eq_two hK (u 0)
-  have h1 := CFSG.ClassicalGroups.Alternating.eq_zero_or_eq_one_of_card_eq_two hK (u 1)
+  have h0 := eq_zero_or_eq_one_of_natCard_two hK (u 0)
+  have h1 := eq_zero_or_eq_one_of_natCard_two hK (u 1)
   rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;> simp [h0, h1, CharTwo.add_self_eq_zero]
   exfalso
   apply hu

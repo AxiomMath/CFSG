@@ -53,7 +53,7 @@ theorem isMulCommutative_quotient_pComplPCore [Group.IsSolvable X] (hp : p.Prime
   have := isMulCommutative_quotient_pCore_of_pComplCore_eq_bot (X := X ⧸ pComplCore p X) hp hpodd
     (odd_natCard_quotient _ hodd) (pComplCore_quotient_pComplCore p X)
     (elementaryAbelianPRank_quotient_pComplCore_le_two hp X hrank)
-  isMulCommutative_of_mulEquiv (quotientPComplPCoreEquiv p X)
+  Proofs.isMulComm_of_mulEquiv (quotientPComplPCoreEquiv p X)
 
 theorem not_dvd_natCard_quotient_pComplPCore [Group.IsSolvable X] (hp : p.Prime) (hpodd : Odd p)
     (hodd : Odd (Nat.card X)) (hrank : elementaryAbelianPRank p X ≤ 2) :

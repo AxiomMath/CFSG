@@ -68,7 +68,7 @@ theorem Ctx.Vt_le_inf_QB_of_card_eq (h34 : Stroth34Statement) (hc : Ctx M Q Z B)
   have hcomm := hc.Vt_comm h352 hs.mem hs.notQ
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt hs.mem
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   refine hconc _ (le_inf hVQ fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun b hb => hcomm b (hBV hb) x hx) ?_
   intro x hx l hl
@@ -113,7 +113,7 @@ theorem Ctx.Vt_le_inf_QB_of_card_eq (h34 : Stroth34Statement) (hc : Ctx M Q Z B)
   let N : M₀.E →ₗ[GaloisField 2 n'] M₀.E :=
     ((φ ⟨l, hlH⟩ : M₀.E ≃ₗ[GaloisField 2 n'] M₀.E) : M₀.E →ₗ[GaloisField 2 n'] M₀.E) - 1
   have hN : ∀ e, N e = φ ⟨l, hlH⟩ e - e := fun e => by
-    simp only [N, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+    simp only [N, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
   have hNW : ∀ y ∈ W, N y ∈ W := by
     intro y hy
     obtain ⟨u, huV, huQ, rfl⟩ := (hWmem y).mp hy

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.AS16.E2.Decomp
 public import CFSG.GH74.E2.Tools
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -252,13 +253,6 @@ theorem BenderTable.of_subtype {G : Type*} [Group G] (L : Subgroup G) (Q : Subgr
       obtain ⟨k, hk⟩ := htor a' ha' b' hb' ha1' hb1'
       exact ⟨k, by simpa using congrArg L.subtype hk⟩
 
-theorem isSylowOf_top {G : Type*} [Group G] [Finite G] (T : Sylow 2 G) :
-    CFSG.ABGLocalTools.IsSylowOf 2 (T : Subgroup G) ⊤ := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff]
-  refine ⟨le_top, T.isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact T.not_dvd_index
-
 theorem false_of_bender {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) {T : Sylow 2 G} {z : G} {L : Subgroup G}
     (hz : orderOf z = 2) (hzT : z ∈ (T : Subgroup G))
@@ -279,7 +273,7 @@ theorem false_of_bender {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
   have hTCcomm : ∀ c ∈ (T : Subgroup G) ⊓ centralizer (L : Set G),
       ∀ c' ∈ (T : Subgroup G) ⊓ centralizer (L : Set G), c * c' = c' * c := by
     intro c hc c' hc'
-    have := cyclic_mul_comm (X := ↥((T : Subgroup G) ⊓ centralizer (L : Set G))) ⟨c, hc⟩ ⟨c', hc'⟩
+    have := comm_of_isCyclic (X := ↥((T : Subgroup G) ⊓ centralizer (L : Set G))) ⟨c, hc⟩ ⟨c', hc'⟩
     exact congrArg Subtype.val this
   have hTCinv : ∀ c ∈ (T : Subgroup G) ⊓ centralizer (L : Set G), c ^ 2 = 1 → c = 1 ∨ c = z := by
     intro c hc hc2

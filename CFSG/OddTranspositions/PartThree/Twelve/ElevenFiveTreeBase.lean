@@ -1,6 +1,8 @@
 module
 
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveForm
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -130,10 +132,6 @@ theorem e11ReachSet_subset {a : ZMod 5} {S : Set (Fin 4 → ZMod 5)}
         exact fun w hw => hclosed (e11StepSet_mono ih hw)
   exact hlay n hw
 
-theorem testBit_one_shiftLeft (k w : Nat) : (1 <<< k).testBit w = true ↔ w = k := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq]
-  exact eq_comm
-
 theorem e11ImageMask_foldl_testBit {f : Nat → Nat} {m : Nat} (l : List Nat) (acc : Nat) {w : Nat}
     (h : (l.foldl (fun acc v => if m.testBit v then acc ||| (1 <<< f v) else acc) acc).testBit w =
       true) :
@@ -149,7 +147,7 @@ theorem e11ImageMask_foldl_testBit {f : Nat → Nat} {m : Nat} (l : List Nat) (a
           rcases hacc with hacc | hshift
           · exact Or.inl hacc
           · exact Or.inr ⟨a, List.mem_cons_self, ha,
-              ((testBit_one_shiftLeft (f a) w).mp hshift).symm⟩
+              ((testBit_one_shift (f a) w).mp hshift).symm⟩
         · rw [ite_eq_right ha] at hacc
           exact Or.inl hacc
       · exact Or.inr ⟨v, List.mem_cons_of_mem a hv, hm, hf⟩
@@ -227,7 +225,7 @@ theorem e11Reach_testBit (a : ZMod 5) (c : Nat)
   | zero =>
       intro c hc
       have hceq : c = e11Code (Pi.single (0 : Fin 4) (1 : ZMod 5)) :=
-        (testBit_one_shiftLeft _ _).mp hc
+        (testBit_one_shift _ _).mp hc
       rw [hceq, e11Decode_code]
       exact Set.mem_iUnion.mpr ⟨0, by simp⟩
   | succ n ih =>

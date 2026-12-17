@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS44OutSz
 public import CFSG.Foundations.Catalog
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.SubnormalPrimeCores
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -59,7 +60,7 @@ theorem k520_2_of_isKGroup
     rw [Subgroup.nontrivial_iff_ne_bot]
     rintro rfl
     have hQ : pCoreOf 2 (⊤ : Subgroup X) = ⊥ :=
-      le_bot_iff.mp (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+      le_bot_iff.mp (Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
     have h : (⊤ : Subgroup X) ⊓ Subgroup.centralizer (pCoreOf 2 (⊤ : Subgroup X) : Set X) ≤
         pCoreOf 2 ⊤ := hc
     rw [hQ] at h

@@ -519,3 +519,313 @@ theorem not_isSC_iff_not_containment_of_isBmax [Finite G] {p : ℕ} {B : Subgrou
 end
 
 end CFSG.Yardstones.Md0ec50421ce4
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+
+public theorem tri_lie_of_onLie {P : TauCeti.LieTypeIndex → Prop} {i : TauCeti.CFSGIndex}
+    (h : onLie P i) : ∃ j : TauCeti.ValidLieTypeIndex, i = .lie j ∧ P j.1 := by
+  rcases i with _ | _ | j | _
+  · exact h.elim
+  · exact h.elim
+  · exact ⟨j, rfl, h⟩
+  · exact h.elim
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KDL227Rows
+open CFSG.Yardstones.Md0ec50421ce4
+set_option linter.unusedSectionVars false
+
+public theorem isL2_elim {n : ℕ} {ℓ : TauCeti.LieTypeIndex} (h : isL2 n ℓ) :
+    ∃ q : TauCeti.PrimePower, ℓ = .A 1 q ∧ q.card = n := by
+  cases ℓ
+  case A r q =>
+    rcases r with _ | _ | r
+    · exact False.elim h
+    · exact ⟨q, rfl, h⟩
+    · exact False.elim h
+  all_goals exact False.elim h
+
+end CFSG.LocalAnalysis.GLTheoremA.KDL227Rows
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S10
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.GLTheoremA.S10
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open Matrix
+
+public theorem i1912_fullLinear_true_iff (d q : ℕ) (Q : Type) [Group Q] :
+    FullLinearCover true d q Q ↔
+      ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q ^ 2 ∧
+        Nonempty (Q ≃* StatedSU d q F) :=
+  Iff.rfl
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open Matrix
+
+public theorem i1912_fullLinear_false_iff (d q : ℕ) (Q : Type) [Group Q] :
+    FullLinearCover false d q Q ↔
+      ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q ∧ Nonempty (Q ≃* StatedSL d F) :=
+  Iff.rfl
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB
+open CFSG.Yardstones.Md0ec50421ce4
+open TauCeti
+
+public theorem exists_lieIndex {S : Type} [Group S] {P : LieTypeIndex → Prop}
+    (h : catalogIs S (onLie P)) :
+    ∃ (d : LieTypeIndex) (hv : d.Valid), P d ∧
+      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨d, hv⟩) := by
+  obtain ⟨i, hi, ⟨e⟩⟩ := h
+  cases i with
+  | cyclic _ _ => exact hi.elim
+  | alternating _ _ => exact hi.elim
+  | sporadic _ => exact hi.elim
+  | lie j => exact ⟨j.1, j.2, hi, ⟨e⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I1431C2
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.ys03_catalogIs_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
+    {Q : TauCeti.CFSGIndex → Prop} (h : catalogIs S Q) : catalogIs T Q := by
+  obtain ⟨i, hi, ⟨f⟩⟩ := h
+  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.I1431C2
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' {q : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
+    (h : CFSG.Yardstones.Md0ec50421ce4.IsChevSimple q A) :
+    CFSG.Yardstones.Md0ec50421ce4.IsChevSimple q B := by
+  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
+  · exact Or.inl ⟨i, hi, ⟨e.symm.trans f⟩⟩
+  · exact Or.inr ⟨i, hi, ⟨e.symm.trans f⟩⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD2027Aux
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+
+public theorem k3Lie_cases {ld : TauCeti.LieTypeIndex} (h : k3Lie ld) :
+    (∃ q : TauCeti.PrimePower, ld = .A 2 q ∧ q.card % 6 = 1) ∨
+      (∃ q : TauCeti.PrimePower, ld = .twistedA 2 q ∧ q.card % 6 = 5) := by
+  cases ld with
+  | A n q =>
+    rcases n with _ | _ | _ | n
+    · exact (show False from h).elim
+    · exact (show False from h).elim
+    · exact Or.inl ⟨q, rfl, h⟩
+    · exact (show False from h).elim
+  | twistedA n q =>
+    rcases n with _ | _ | _ | n
+    · exact (show False from h).elim
+    · exact (show False from h).elim
+    · exact Or.inr ⟨q, rfl, h⟩
+    · exact (show False from h).elim
+  | _ => exact (show False from h).elim
+
+end CFSG.LocalAnalysis.GLTheoremA.KD2027Aux
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+variable {G : Type} [Group G] [Finite G]
+
+public theorem tripleLevel_le_five (p : ℕ) (B L : Subgroup G) : tripleLevel p B L ≤ 5 := by
+  classical
+  unfold tripleLevel
+  by_cases h : IsGStar p B L
+  · rw [ite_eq_left h]
+  · rw [ite_eq_right h]
+    exact (Nat.min_le_left 4 _).trans (by norm_num)
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.Yardstones.Md0ec50421ce4
+open CFSG.Open
+variable {G : Type} [Group G]
+
+public theorem centMod_of_mem_centralizer {p : ℕ} {L : Subgroup G} {g : G}
+    (hg : g ∈ Subgroup.centralizer (L : Set G)) : CentMod p L g := by
+  refine ⟨Subgroup.centralizer_le_normalizer _ hg, ?_⟩
+  have h : (⁅L, Subgroup.zpowers g⁆ : Subgroup G) = ⊥ := by
+    rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer,
+      Subgroup.zpowers_le]
+    exact hg
+  rw [h]
+  exact bot_le
+
+end CFSG.Yardstones.Md0ec50421ce4
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem u42_kLevel_eq_one {p : ℕ} {S : Type} [Group S] (h : IsChevSimple p S) :
+    kLevel p S = 1 := by
+  unfold kLevel
+  rw [ite_eq_left h]
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KSubT
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem catalogIs_or {S : Type} [Group S] {Q Q' : TauCeti.CFSGIndex → Prop}
+    (h : catalogIs S (fun i => Q i ∨ Q' i)) : catalogIs S Q ∨ catalogIs S Q' := by
+  obtain ⟨i, hi, e⟩ := h
+  rcases hi with hq | hq
+  · exact Or.inl ⟨i, hq, e⟩
+  · exact Or.inr ⟨i, hq, e⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.KSubT
+
+namespace CFSG.LieType.ChevTwo
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv {r : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
+    (h : CFSG.Yardstones.Md0ec50421ce4.IsChevSimple r B) :
+    CFSG.Yardstones.Md0ec50421ce4.IsChevSimple r A := by
+  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
+  · exact Or.inl ⟨i, hi, ⟨e.trans f⟩⟩
+  · exact Or.inr ⟨i, hi, ⟨e.trans f⟩⟩
+
+end CFSG.LieType.ChevTwo
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b
+open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple PSimple PQuot catalogIs)
+
+public theorem catalogIs_of_equiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S') {Q : TauCeti.CFSGIndex → Prop}
+    (h : catalogIs S' Q) : catalogIs S Q := by
+  obtain ⟨i, hi, ⟨f⟩⟩ := h
+  exact ⟨i, hi, ⟨e.trans f⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I1431C2
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem cl_card_psimple_dvd {S : Type} [Group S] [Finite S] (J : Subgroup S) :
+    Nat.card (PSimple 3 J) ∣ Nat.card J :=
+  (Subgroup.card_quotient_dvd_card (Subgroup.center (PQuot 3 J))).trans
+    (Subgroup.card_quotient_dvd_card (GLAPPrimeCore 3 ↥J))
+
+end CFSG.LocalAnalysis.GLTheoremA.I1431C2
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB.I2610
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.I2018.catalogIs_congr' {S S' : Type} [Group S] [Group S'] {Q : TauCeti.CFSGIndex → Prop}
+    (e : S ≃* S') (h : catalogIs S Q) : catalogIs S' Q := by
+  obtain ⟨i, hi, ⟨e'⟩⟩ := h
+  exact ⟨i, hi, ⟨e.symm.trans e'⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB.I2610
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S10
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+
+public theorem catalogIs_imp {S : Type} [Group S] {Q Q' : TauCeti.CFSGIndex → Prop} (hQ : ∀ i, Q i → Q' i)
+    (h : catalogIs S Q) : catalogIs S Q' := by
+  obtain ⟨i, hi, f⟩ := h
+  exact ⟨i, hQ i hi, f⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.S10
+
+namespace CFSG.LocalAnalysis.GLTheoremA.FR.Res
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem chevSimple_of_equiv {S T : Type} [Group S] [Group T] (e : S ≃* T) (h : IsChevSimple 2 T) :
+    IsChevSimple 2 S := by
+  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
+  · exact Or.inl ⟨i, hi, ⟨e.trans f⟩⟩
+  · exact Or.inr ⟨i, hi, ⟨e.trans f⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.FR.Res
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KU6T9
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.catalogIs_of_mulEquiv_src {S T : Type} [Group S] [Group T] {Q : TauCeti.CFSGIndex → Prop}
+    (h : catalogIs T Q) (e : S ≃* T) : catalogIs S Q := by
+  obtain ⟨i, hi, ⟨f⟩⟩ := h
+  exact ⟨i, hi, ⟨e.trans f⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.KU6T9
+
+namespace CFSG.LocalAnalysis.GLTheoremA.D4T
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.H1420.card_pSimple_dvd_card {S : Type} [Group S] [Finite S] (p : ℕ) (J : Subgroup S) :
+    Nat.card (PSimple p J) ∣ Nat.card J :=
+  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
+
+end CFSG.LocalAnalysis.GLTheoremA.D4T
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T263.DX
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.T263.t263_isChevSimple_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : IsChevSimple 2 A) :
+    IsChevSimple 2 B := by
+  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
+  · exact Or.inl ⟨i, hi, ⟨e.symm.trans f⟩⟩
+  · exact Or.inr ⟨i, hi, ⟨e.symm.trans f⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T173S
+open CFSG.Yardstones.Md0ec50421ce4 (closureIn)
+open scoped commutatorElement
+
+public theorem le_closureIn_self {G : Type} [Group G] (K H : Subgroup G) : K ≤ closureIn K H := by
+  intro k hk
+  have hk' : k ∈ K.map (MulAut.conj (1 : G)).toMonoidHom := ⟨k, hk, by simp⟩
+  exact le_iSup₂ (f := fun (a : G) (_ : a ∈ H) => K.map (MulAut.conj a).toMonoidHom) 1 H.one_mem hk'
+
+end CFSG.LocalAnalysis.GLTheoremA.T173S
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T173S
+open CFSG.Yardstones.Md0ec50421ce4 (closureIn)
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.T173A.conj_mem_closureIn' {G : Type} [Group G] {K H : Subgroup G} {n k : G} (hn : n ∈ H)
+    (hk : k ∈ K) : n * k * n⁻¹ ∈ closureIn K H := by
+  have hk' : n * k * n⁻¹ ∈ K.map (MulAut.conj n).toMonoidHom := ⟨k, hk, by simp [MulAut.conj_apply]⟩
+  exact le_iSup₂ (f := fun (a : G) (_ : a ∈ H) => K.map (MulAut.conj a).toMonoidHom) n hn hk'
+
+end CFSG.LocalAnalysis.GLTheoremA.T173S
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265C
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+variable {Ω : Type} [Group Ω] [Finite Ω]
+
+omit [Finite Ω] in
+public theorem card_pSimple_dvd (p : ℕ) (K : Subgroup Ω) : Nat.card (PSimple p K) ∣ Nat.card K :=
+  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
+
+end CFSG.LocalAnalysis.GLTheoremA.S265C

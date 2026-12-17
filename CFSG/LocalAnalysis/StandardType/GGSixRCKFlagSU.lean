@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKFlagSULift
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKFlagSUGeom
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -26,10 +27,6 @@ private theorem rckFlagSU_bar_apply (g : ℕ) (hg : 1 ≤ g) (c : GaloisField 2 
     (rckFlagSU_fieldData g hg).bar c = rckFlagSU_sigma g c := by
   rw [UnitaryFieldData.bar_apply, unitaryInvolution_apply]
 
-private theorem rckFlagSU_card (g : ℕ) (hg : 1 ≤ g) :
-    Nat.card (GaloisField 2 (2 * g)) = (2 ^ g) ^ 2 := by
-  rw [(rckFlagSU_fieldData g hg).card, ← pow_mul, Nat.mul_comm 2 g]
-
 private theorem rckFlagSU_antidiag_mulVec (n g : ℕ) (y : Fin n → GaloisField 2 (2 * g)) :
     (antidiag n).mulVec y = fun i => y (Fin.rev i) := by
   ext i
@@ -46,11 +43,6 @@ private theorem rckFlagSU_suHerm_expand (n g : ℕ)
     suHerm n g x y = ∑ i, rckFlagSU_sigma g (x i) * y (Fin.rev i) := by
   rw [suHerm, dotProduct, rckFlagSU_antidiag_mulVec]
 
-private theorem rckFlagSU_suHerm_add_left (n g : ℕ)
-    (x x' y : Fin n → GaloisField 2 (2 * g)) :
-    suHerm n g (x + x') y = suHerm n g x y + suHerm n g x' y := by
-  simp only [suHerm, Pi.add_apply, map_add, dotProduct, add_mul, Finset.sum_add_distrib]
-
 private theorem rckFlagSU_suHerm_smul_left (n g : ℕ) (c : GaloisField 2 (2 * g))
     (x y : Fin n → GaloisField 2 (2 * g)) :
     suHerm n g (c • x) y = rckFlagSU_sigma g c * suHerm n g x y := by
@@ -58,24 +50,11 @@ private theorem rckFlagSU_suHerm_smul_left (n g : ℕ) (c : GaloisField 2 (2 * g
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-private theorem rckFlagSU_suHerm_add_right (n g : ℕ)
-    (x y y' : Fin n → GaloisField 2 (2 * g)) :
-    suHerm n g x (y + y') = suHerm n g x y + suHerm n g x y' := by
-  simp only [suHerm, Matrix.mulVec_add, dotProduct, Pi.add_apply, mul_add,
-    Finset.sum_add_distrib]
-
-private theorem rckFlagSU_suHerm_smul_right (n g : ℕ) (c : GaloisField 2 (2 * g))
-    (x y : Fin n → GaloisField 2 (2 * g)) :
-    suHerm n g x (c • y) = c * suHerm n g x y := by
-  simp only [suHerm, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, dotProduct]
-  rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
-
 private theorem rckFlagSU_suHerm_symm (n g : ℕ) (hg : 1 ≤ g)
     (x y : Fin n → GaloisField 2 (2 * g)) :
     suHerm n g y x = rckFlagSU_sigma g (suHerm n g x y) := by
   rw [rckFlagSU_suHerm_expand, rckFlagSU_suHerm_expand, map_sum]
-  simp only [map_mul, unitaryInvolution_involutive (rckFlagSU_card g hg)]
+  simp only [map_mul, unitaryInvolution_involutive (excU7Cover_card_field g hg)]
   rw [← Equiv.sum_comp Fin.revPerm (fun i => rckFlagSU_sigma g (y i) * x (Fin.rev i))]
   simp only [Fin.revPerm_apply, Fin.rev_rev]
   exact Finset.sum_congr rfl fun i _ => by ring
@@ -123,7 +102,7 @@ private theorem rckFlagSU_suHerm_isometry (n g : ℕ)
     Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   rw [show (A.map (rckFlagSU_sigma g))ᵀ * antidiag n * A = antidiag n from hA]
 
-private theorem rckFlagSU_irredW_aux (n g : ℕ) (hg : 1 ≤ g) :
+public theorem rckFlagSU_irredW_aux (n g : ℕ) (hg : 1 ≤ g) :
     FlagIrredW (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution
       (GaloisField 2 (2 * g)) 2 g) n).subtype none := by
   classical
@@ -166,7 +145,7 @@ private theorem rckFlagSU_irredW_aux (n g : ℕ) (hg : 1 ≤ g) :
       have hAr : Matrix.toLin' Ar = N + 1 := by
         have h : Matrix.toLin' Ar - 1 = N := by
           dsimp only [N]
-          rw [map_sub, Matrix.toLin'_one]
+          rw [map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
           rfl
         exact sub_eq_iff_eq_add.mp h
       intro x
@@ -189,7 +168,7 @@ private theorem rckFlagSU_irredW_aux (n g : ℕ) (hg : 1 ≤ g) :
       intro w hw y
       have h := hpres w y
       rw [show Ar.mulVec w = w by rw [hNr_apply w, hNw w hw, zero_add],
-        hNr_apply y, rckFlagSU_suHerm_add_right] at h
+        hNr_apply y, rckFlagSUL_suHerm_add_right] at h
       have h2 : suHerm n g w (N y) + suHerm n g w y = 0 + suHerm n g w y := by
         simpa using h
       exact add_right_cancel h2
@@ -204,7 +183,7 @@ private theorem rckFlagSU_irredW_aux (n g : ℕ) (hg : 1 ≤ g) :
     have hU2 : ∀ x y, suHerm n g (N x) y = suHerm n g x (N y) := by
       intro x y
       have h := hpres x y
-      simp only [hNr_apply, rckFlagSU_suHerm_add_left, rckFlagSU_suHerm_add_right, hTot x y,
+      simp only [hNr_apply, rckFlagSUL_suHerm_add_left, rckFlagSUL_suHerm_add_right, hTot x y,
         zero_add] at h
       have h0 : suHerm n g (N x) y + suHerm n g x (N y) = 0 := by
         have h1 : (suHerm n g (N x) y + suHerm n g x (N y)) + suHerm n g x y =
@@ -235,17 +214,17 @@ private theorem rckFlagSU_irredW_aux (n g : ℕ) (hg : 1 ≤ g) :
         (↥W →ₗ[rckFlagSU_K g] rckFlagSU_K g) :=
       { toFun := fun w =>
           { toFun := fun w' => suHerm n g (s w) w'
-            map_add' := fun a b => rckFlagSU_suHerm_add_right n g (s w) a b
+            map_add' := fun a b => rckFlagSUL_suHerm_add_right n g (s w) a b
             map_smul' := fun c a => by
               change suHerm n g (s w) (c • (a : Fin n → rckFlagSU_K g)) =
                 c • suHerm n g (s w) (a : Fin n → rckFlagSU_K g)
-              rw [rckFlagSU_suHerm_smul_right n g c (s w) (a : Fin n → rckFlagSU_K g),
+              rw [rckFlagSUL_suHerm_smul_right n g c (s w) (a : Fin n → rckFlagSU_K g),
                 smul_eq_mul] }
         map_add' := fun w₁ w₂ => by
           ext w'
           change suHerm n g (s (w₁ + w₂)) w' =
             suHerm n g (s w₁) w' + suHerm n g (s w₂) w'
-          rw [map_add, rckFlagSU_suHerm_add_left n g (s w₁) (s w₂) w']
+          rw [map_add, rckFlagSUL_suHerm_add_left n g (s w₁) (s w₂) w']
         map_smul' := fun c w => by
           ext w'
           change suHerm n g (s (c • w)) w' =
@@ -275,12 +254,12 @@ private theorem rckFlagSU_irredW_aux (n g : ℕ) (hg : 1 ≤ g) :
         rw [huu', map_zero]
       have hm : suHerm n g ((((r : GL (Fin n) (rckFlagSU_K g)) :
           Matrix (Fin n) (Fin n) (rckFlagSU_K g)) - 1).mulVec (s u)) (s u) = 0 := by
-        simpa only [N, Ar, Matrix.toLin'_apply] using hsu
+        simpa only [N, Ar, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hsu
       obtain ⟨c, hc, hact⟩ := rckFlagSU_lift n g hg R' W H hWH hv r hr hr1 (s u) hm
       have hNsu : (((r : GL (Fin n) (rckFlagSU_K g)) :
           Matrix (Fin n) (Fin n) (rckFlagSU_K g)) - 1).mulVec (s u) =
           ((u : ↥W) : Fin n → rckFlagSU_K g) := by
-        simpa only [N, Ar, Matrix.toLin'_apply] using hNs u
+        simpa only [N, Ar, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hNs u
       have hmem : ((x : ↥W) : Fin n → rckFlagSU_K g) +
           suHerm n g (s u) ((x : ↥W) : Fin n → rckFlagSU_K g) •
             ((u : ↥W) : Fin n → rckFlagSU_K g) ∈ P := by
@@ -311,15 +290,10 @@ private theorem rckFlagSU_irredW_aux (n g : ℕ) (hg : 1 ≤ g) :
         (V := ↥W) (rckFlagSU_fieldData g hg) ht_symm ht_sep (by omega) hP'ne hpivot
       rw [← hmapP, htop, Submodule.map_top, Submodule.range_subtype]
 
-theorem rckFlagIrredW_SU (n g : ℕ) (hg : 1 ≤ g) :
-    FlagIrredW (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution
-      (GaloisField 2 (2 * g)) 2 g) n).subtype none :=
-  rckFlagSU_irredW_aux n g hg
-
 theorem rckFlagCent_SU (n g : ℕ) (hg : 1 ≤ g) :
     FlagCentU (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution
       (GaloisField 2 (2 * g)) 2 g) n).subtype none := by
   exact flagCentU_of_irredW _ _
-    (Subgroup.subtype_injective _) (rckFlagIrredW_SU n g hg)
+    (Subgroup.subtype_injective _) (rckFlagSU_irredW_aux n g hg)
 
 end CFSG.StandardType.RCKFlag

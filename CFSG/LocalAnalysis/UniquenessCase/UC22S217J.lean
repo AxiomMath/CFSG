@@ -52,7 +52,7 @@ theorem uc22s217j_exists_elemAbelian_of_isJ1 {M L A₀ : Subgroup G} (hL : L ∈
   have hp7 : p ≠ 7 := by
     rintro rfl
     exact hpJ (by norm_num)
-  exact uc22s217j_exists_elemAbelian_of_pair hL hc2 (uc22p21k_center_eq_bot hL.2.2) hp
+  exact uc22s217j_exists_elemAbelian_of_pair hL hc2 (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2) hp
     (by norm_num) hp2 (by norm_num) hp7
     (fun W e => uc22s217j_seven_facts (by rw [← Nat.card_congr e.toEquiv, hcard]) hpJ) hA₀M hA₀
 
@@ -88,10 +88,10 @@ theorem s21_17J_of_conclusion76 (D : Data G) (Ch : Choice2011 G) (h211 : S21_1 D
   have : Fact p.Prime := ⟨hpp⟩
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have hΓ : rankThreeGamma 1 7 E ≤ D.M := by
-    have h3 := UC6S846.le_pRank' hpp (le_inf hA₀M hA₀E) hA₀el hA₀card
+    have h3 := GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hA₀M hA₀E) hA₀el hA₀card
     exact UC6R77.rankThreeGamma_le_of_two_lt_pRank hp7
       (h76 p hp hp2 (UC6S846.sp_of_mem_sig hSg hns hp)) hEM hEel hEcard (by omega)
-  obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge hEM hEel.isPGroup
+  obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEM hEel.isPGroup
   exact hnse (h614 (UC6S846.sig_subset_sig1 hSg hns) 7 (by norm_num) (by norm_num) h7σ R hR E
     (le_inf hER (hEZ R hR.le hR.isPGroup hER)) hEel hEcard hΓ)
 

@@ -3,20 +3,15 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1531InspStmt
 public import CFSG.Quasithin.EmptyFaithful.T1531InspMod
 public import CFSG.Quasithin.EmptyFaithful.T1531Cat
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs_2
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
-
-theorem perm_fin3_sign_eq_one_of_odd {σ : Equiv.Perm (Fin 3)} (h : Odd (orderOf σ)) :
-    Equiv.Perm.sign σ = 1 := by
-  obtain ⟨k, hk⟩ := h
-  have h1 : Equiv.Perm.sign σ ^ orderOf σ = 1 := by
-    rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rw [hk, pow_succ, pow_mul, Int.units_sq, one_pow, one_mul] at h1
-  exact h1
 
 theorem perm_fin3_eq_pow_of_sign_eq_one :
     ∀ σ τ : Equiv.Perm (Fin 3), Equiv.Perm.sign σ = 1 → Equiv.Perm.sign τ = 1 → τ ≠ 1 →
@@ -30,7 +25,7 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ E : Subgroup G} {t s 
 omit [Finite G] in
 theorem oTwoUpper_G2_153 (r67 : Res15367 T Mc M V₁ V₂ E) (hT2 : IsPGroup 2 ↥(TE153 T E)) :
     oTwoUpper (G2_153 T E) = XE153 E :=
-  oTwoUpper_sup_eq (oTwoUpper_oTwoUpper _).symm hT2 (inf_le_right.trans r67.XE_normal)
+  oTwoUpper_sup_eq (S15221.oTwoUpper_idem_eq _).symm hT2 (inf_le_right.trans r67.XE_normal)
 
 theorem XE_eq_oTwoUpper_of_S3 (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153 T M V₁ V₂ E)
     (r66 : Res15366B T Mc M V₁ V₂ E) (r67 : Res15367 T Mc M V₁ V₂ E) (gl : GoldLine153 T V₁ E s)
@@ -42,7 +37,7 @@ theorem XE_eq_oTwoUpper_of_S3 (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153
   have hXEJ := XE_le_thompsonJ c L r66 r67 gl r68
   have hXI : XE153 E ≤ G0_153 T Mc M E s :=
     (le_sup_left : XE153 E ≤ G2_153 T E).trans le_sup_right
-  have hXEidem : XE153 E = oTwoUpper (XE153 E) := (oTwoUpper_oTwoUpper _).symm
+  have hXEidem : XE153 E = oTwoUpper (XE153 E) := (S15221.oTwoUpper_idem_eq _).symm
   have hKT : IsPGroup 2 ↥(pCoreOf 2 (G0_153 T Mc M E s)) := pCoreOf_isPGroup 2 _
   have hKN : pCoreOf 2 (G0_153 T Mc M E s) ≤ Subgroup.normalizer (XE153 E : Set G) :=
     (pCoreOf_le_of_isSylowTwoOf hT).trans (inf_le_right.trans r67.XE_normal)
@@ -63,9 +58,9 @@ theorem XE_eq_oTwoUpper_of_S3 (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153
       u ∈ barQ (G0_153 T Mc M E s) (CFSG.pPrimeCore 3 ↥(G0_153 T Mc M E s)) (XE153 E) := by
     intro u hu huodd
     have hsu : Equiv.Perm.sign (e ⟨u, hu⟩) = 1 :=
-      perm_fin3_sign_eq_one_of_odd (by rwa [MulEquiv.orderOf_eq, Subgroup.orderOf_mk])
+      sign_eq_one_of_odd_orderOf (by rwa [MulEquiv.orderOf_eq, Subgroup.orderOf_mk])
     have hsw : Equiv.Perm.sign (e ⟨w, hwN⟩) = 1 :=
-      perm_fin3_sign_eq_one_of_odd (by rwa [MulEquiv.orderOf_eq, Subgroup.orderOf_mk])
+      sign_eq_one_of_odd_orderOf (by rwa [MulEquiv.orderOf_eq, Subgroup.orderOf_mk])
     have hw1' : e ⟨w, hwN⟩ ≠ 1 := fun h => hw1 (by
       have := e.injective (h.trans (map_one e).symm)
       simpa using congrArg Subtype.val this)
@@ -106,7 +101,7 @@ theorem XE_eq_oTwoUpper_of_S3 (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153
     have hysup : y ∈ XE153 E ⊔ pCoreOf 2 (G0_153 T Mc M E s) := by
       have := Subgroup.mul_mem_sup hxX h2
       simpa using this
-    exact mem_of_mem_sup_of_odd hKT hKN hysup hyodd
+    exact B1Red.mem_of_odd_orderOf_of_mem_sup hKT hKN hysup hyodd
   refine le_antisymm ?_ ?_
   · calc XE153 E = oTwoUpper (XE153 E) := hXEidem
       _ ≤ oTwoUpper (thompsonJ (G0_153 T Mc M E s)) := oTwoUpper_mono hXEJ
@@ -152,7 +147,7 @@ theorem stage1531InspectBCat_of_inputs (h56 : AsB56) (hI1 : InspectListF618)
       (G0_153 T Mc M E s ⊓ Subgroup.centralizer (V0_153 T Mc M E s : Set G)).subgroupOf
         (G0_153 T Mc M E s) := pPrimeCore_G0_eq c r67 r68
   have hB53 := b53Hyp_autI_thompsonJ hV0 hIN hVI _ hQ hD
-    (sqtkGroup_of_le hSQ (B6.thompsonJ_le _))
+    (InternalSec.sqtkGroup_mono hSQ (B6.thompsonJ_le _))
   have hρ := rhoOf_injective hV0 hIN _ hQ
   have hmapN := map_rhoOf_barQ hV0 hIN _ hQ (B6.thompsonJ_le (G0_153 T Mc M E s))
   have hNne : autI hV0 (thompsonJ (G0_153 T Mc M E s)) ≠ ⊥ := by

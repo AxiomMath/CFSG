@@ -5,6 +5,8 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonspl
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2NonsplitGen.Closing
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2NonsplitGen.Top
 public import CFSG.Quasithin.Background.A3Structure36BPrime
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,25 +22,19 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem conj_mulAut_conj_inputs2311r (ψ : MulAut G) (g : G) :
-    ψ * MulAut.conj g * ψ⁻¹ = MulAut.conj (ψ g) := by
-  ext y
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
-    MulAut.apply_inv_self, map_inv]
-
 theorem conj_mem_innerAut_iff_inputs2311r (ψ β : MulAut G) :
     ψ * β * ψ⁻¹ ∈ CFSG.Fischer.innerAut G ↔ β ∈ CFSG.Fischer.innerAut G := by
   constructor
   · rintro ⟨g, hg⟩
     refine ⟨ψ⁻¹ g, ?_⟩
-    have h1 := conj_mulAut_conj_inputs2311r ψ⁻¹ g
+    have h1 := Fischer.mul_conj_mul_inv ψ⁻¹ g
     rw [inv_inv] at h1
     rw [← h1]
     change ψ⁻¹ * MulAut.conj g * ψ = β
     rw [hg]
     group
   · rintro ⟨g, rfl⟩
-    exact ⟨ψ g, (conj_mulAut_conj_inputs2311r ψ g).symm⟩
+    exact ⟨ψ g, (Fischer.mul_conj_mul_inv ψ g).symm⟩
 
 end Abstract
 
@@ -149,7 +145,7 @@ theorem uniSeitzPlanes_dFour_graphNonsplit_of (h : D4NonsplitGraphPlanes) :
         exact ⟨φ₀, hφ₀, Inputs2311k.mulAut_congr_trans_excD4 e ψ φ₀⟩
       have hγ : d4Graph K 1 ∈ E.map (MulAut.congr (e.trans ψ)).toMonoidHom := by
         have hα' := hmapψ α hαE
-        rw [Inputs2311q.mulAut_congr_self_inputs2311q] at hα'
+        rw [congr_toMonoidHom_apply] at hα'
         rcases hψ with h | h
         · rwa [h] at hα'
         · rw [h] at hα'
@@ -172,7 +168,7 @@ theorem uniSeitzPlanes_dFour_graphNonsplit_of (h : D4NonsplitGraphPlanes) :
       Ψ * (MulAut.congr e).toMonoidHom φ₀ * Ψ⁻¹ := by
     intro φ₀
     rw [hf₁, Inputs2311k.mulAut_congr_trans_excD4, Inputs2311k.mulAut_congr_trans_excD4,
-      Inputs2311q.mulAut_congr_self_inputs2311q, Inputs2311q.mulAut_congr_self_inputs2311q, hΨ]
+      congr_toMonoidHom_apply, congr_toMonoidHom_apply, hΨ]
     group
   set E₁ := E.map (MulAut.congr f₁).toMonoidHom with hE₁
   have hmap₁ : ∀ φ ∈ E', Ψ * φ * Ψ⁻¹ ∈ E₁ := by
@@ -197,7 +193,7 @@ theorem uniSeitzPlanes_dFour_graphNonsplit_of (h : D4NonsplitGraphPlanes) :
   set x₁ := sl2At K ⟨2, by decide⟩ S * ψ x * (sl2At K ⟨2, by decide⟩ S)⁻¹ with hx₁def
   have hx₁E₁ : MulAut.conj x₁ ∈ E₁ := by
     have := hmap₁ _ hιE
-    rwa [conj_mulAut_conj_inputs2311r, hΨ, MulAut.mul_apply, MulAut.conj_apply] at this
+    rwa [Fischer.mul_conj_mul_inv, hΨ, MulAut.mul_apply, MulAut.conj_apply] at this
   have hx₁1 : x₁ ≠ 1 := by
     intro h0
     rw [hx₁def, conj_eq_one_iff] at h0
@@ -214,14 +210,14 @@ theorem uniSeitzPlanes_dFour_graphNonsplit_of (h : D4NonsplitGraphPlanes) :
         MulAut.conj x₁ * gammaP K (orderThreeSL K) := by
       have := hE₁ea.toIsMulCommutative.is_comm.comm (⟨_, hα₀E₁⟩ : E₁) ⟨_, hx₁E₁⟩
       exact congrArg Subtype.val this
-    rw [← conj_mulAut_conj_inputs2311r, hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
   obtain ⟨c, hcα, hcd⟩ := nonsplitSylowCentral_holds K hqK (by omega) x₁ hαx₁ hx₁3
   have hcα' : gammaP K (orderThreeSL K) c⁻¹ = c⁻¹ := by rw [map_inv, hcα]
   set f₂ := f₁.trans (MulAut.conj c⁻¹) with hf₂
   have hcongr₂ : ∀ φ₀ : MulAut (Cat ⟨.D 4 q, hv⟩), (MulAut.congr f₂).toMonoidHom φ₀ =
       (MulAut.conj c⁻¹ * Ψ) * (MulAut.congr e).toMonoidHom φ₀ * (MulAut.conj c⁻¹ * Ψ)⁻¹ := by
     intro φ₀
-    rw [hf₂, Inputs2311k.mulAut_congr_trans_excD4, hcongr₁, Inputs2311q.mulAut_congr_self_inputs2311q]
+    rw [hf₂, Inputs2311k.mulAut_congr_trans_excD4, hcongr₁, congr_toMonoidHom_apply]
     group
   set E₂ := E.map (MulAut.congr f₂).toMonoidHom with hE₂
   have hE₂ea : CFSG.IsElementaryAbelian 3 ↥E₂ :=

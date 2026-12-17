@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DSDiagC
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S262List
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Quot
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DSDiagB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -46,8 +48,8 @@ theorem t263_diag_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Type} [
   obtain ⟨F, hFB, -, hB₁F, hsup⟩ :=
     CFSG.SignalizerFunctorTheorem.exists_complement_containing hp hBel (E := B₁) (R := ⊥)
       inf_le_left bot_le (inf_bot_eq B₁)
-  have hFel : IsElemAbelian p F := isElemAbelian_mono hBel hFB
-  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => isElemAbelian_commute hBel hx hy
+  have hFel : IsElemAbelian p F := MovingAround.l1110_isElemAbelian_of_le hBel hFB
+  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => RankThreeUC.S15.tiPair_comm hBel hx hy
   set E' : Subgroup (A ⧸ N) := F.map π with hE'
   have hE'el : IsElemAbelian p E' := CFSG.SectionRank.isElemAbelian_map hFel π
   set J' : Subgroup (A ⧸ N) := J.map π with hJ'
@@ -56,17 +58,17 @@ theorem t263_diag_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Type} [
   have hYbcore : GLAPPrimeCoreOf p Yb = ⊥ := by
     rw [← CFSG.LocalAnalysis.GLTheoremA.S267.map_glaPPrimeCoreOf hp π hker M]
     exact QuotientGroup.map_mk'_self N
-  have hJ'c : IsComponentOf J' Yb := t263_isComponentOf_of_core_bot hYbcore hJ'p
+  have hJ'c : IsComponentOf J' Yb := HardMathSupport.Dickson.I271.isComponentOf_of_glaPComponent_of_core hYbcore hJ'p
   have hYbn : Yb.Normal := hMn.map π (QuotientGroup.mk'_surjective N)
   have hYbsn : IsSubnormal Yb ⊤ := isSubnormal_of_normal hYbn
-  have hJ'top : IsComponentOf J' ⊤ := ⟨le_top, isSubnormal_trans' hJ'c.2.1 hYbsn, hJ'c.2.2⟩
+  have hJ'top : IsComponentOf J' ⊤ := ⟨le_top, I142N.isSubnormal_trans' hJ'c.2.1 hYbsn, hJ'c.2.2⟩
   have hJ'core : GLAPPrimeCore p ↥J' = ⊥ := by
     have h1 := glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hJ'c.2.1
     rw [hYbcore, inf_bot_eq] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ J'.subtype_injective).1 h1.symm
   have hdvdJ' : p ∣ Nat.card (↥J' ⧸ Subgroup.center ↥J') := by
     obtain ⟨e⟩ := t263_pSimple_core_bot_nonempty hJ'core
-    have h1 := CFSG.LocalAnalysis.GLTheoremA.S262.prime_dvd_card_pSimple hp hJ'p
+    have h1 := MovingAround.Inputs2711c.dvd_card_pSimple hp hJ'p
     rwa [Nat.card_congr e.toEquiv] at h1
   have hfree : ∀ e ∈ E', e ≠ 1 → GLBConj e J' ≠ J' := by
     rintro _ ⟨f, hfF, rfl⟩ hne hconj
@@ -83,7 +85,7 @@ theorem t263_diag_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Type} [
       have := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_gLBConj hJ f
       rwa [gLBConj_eq_of_mem_normalizer hfM] at this
     have himg : (GLBConj f J).map π = J.map π := by
-      rw [CFSG.LocalAnalysis.GLTheoremA.S267.map_gLBConj]
+      rw [AGLEmbedding.map_glbConj]
       exact hconj
     have h2 := CFSG.LocalAnalysis.GLTheoremA.glaPComponent_eq_of_map_eq hp π (hcop M) h1 hJ himg
     rw [mem_normalizer_iff_gLBConj_eq]
@@ -98,7 +100,7 @@ theorem t263_diag_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Type} [
   have hΔB₁ : ∀ b ∈ B₁, π b ∈ Subgroup.normalizer (Δ : Set (A ⧸ N)) := by
     rintro b ⟨hbB, hbJ⟩
     have hbJ' : π b ∈ Subgroup.normalizer (J' : Set (A ⧸ N)) := by
-      rw [mem_normalizer_iff_gLBConj_eq, ← CFSG.LocalAnalysis.GLTheoremA.S267.map_gLBConj,
+      rw [mem_normalizer_iff_gLBConj_eq, ← AGLEmbedding.map_glbConj,
         gLBConj_eq_of_mem_normalizer hbJ]
     have hbE : π b ∈ Subgroup.centralizer (E' : Set (A ⧸ N)) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -121,10 +123,10 @@ theorem t263_diag_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Type} [
     rintro _ ⟨x, rfl⟩
     exact ⟨hdiagK (hd.mem x).1, (hd.mem x).2.1⟩
   have hΔsn : IsSubnormal Δ (Yb ⊓ Subgroup.centralizer (E' : Set (A ⧸ N))) :=
-    isSubnormal_of_le_of_le hd.sub hΔle inf_le_right
+    Quasithin.A3.subnormal_of_le_of_le hd.sub hΔle inf_le_right
   have hΔcomp : GLAPComponent p (Yb ⊓ Subgroup.centralizer (E' : Set (A ⧸ N))) Δ :=
     CFSG.LocalAnalysis.GLTheoremA.S10.glaPComponent_of_quasisimple hp hΔsn hd.quasi hdvdΔ
-  have hBp : IsPGroup p ↥B := isPGroup_of_isElemAbelian hBel
+  have hBp : IsPGroup p ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel
   obtain ⟨I, hI, hImap, hBI⟩ := CFSG.LocalAnalysis.GLTheoremA.S267.exists_glaPComponent_lift_invariant hp π hker
     (M := M) (B₁ := B) hBp hBM hBc (D' := E') (Subgroup.map_mono hFB) hΔcomp hBΔ
   refine ⟨B ⊓ E'.comap π, I, inf_le_left, hI, hBI,
@@ -157,7 +159,7 @@ theorem t263_diag_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Type} [
       have hWjd : Wj ≤ d.ker := (Subgroup.map_eq_bot_iff Wj).1 hV0
       have hWjc : Wj ≤ Subgroup.center ↥J' := hWjd.trans hd.ker
       have hZp : IsPGroup p ↥(Subgroup.center ↥J') :=
-        CFSG.HardMathSupport.Solomon.Coordinator.isPGroup_center_of_pPrimeCore_eq_bot hp hJ'core
+        HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center hp hJ'core
       have hWjbot : Wj = ⊥ := by
         rw [Subgroup.eq_bot_iff_forall]
         intro w hw
@@ -169,7 +171,7 @@ theorem t263_diag_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Type} [
     have hVB₁ : ∀ b ∈ B₁, π b ∈ Subgroup.normalizer (V : Set (A ⧸ N)) := by
       rintro b ⟨hbB, hbJ⟩
       have hbJ' : π b ∈ Subgroup.normalizer (J' : Set (A ⧸ N)) := by
-        rw [mem_normalizer_iff_gLBConj_eq, ← CFSG.LocalAnalysis.GLTheoremA.S267.map_gLBConj,
+        rw [mem_normalizer_iff_gLBConj_eq, ← AGLEmbedding.map_glbConj,
           gLBConj_eq_of_mem_normalizer hbJ]
       have hbE : π b ∈ Subgroup.centralizer (E' : Set (A ⧸ N)) := by
         rw [Subgroup.mem_centralizer_iff]
@@ -213,7 +215,7 @@ theorem t263_diag_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Type} [
     have hBP : B ≤ Subgroup.normalizer (P : Set A) := by
       intro b hb
       have hbV : π b ∈ Subgroup.normalizer (V : Set (A ⧸ N)) := hVB ⟨b, hb, rfl⟩
-      refine CFSG.LocalAnalysis.GLTheoremB.mem_normalizer_inf (hBI hb) ?_
+      refine i183_mem_normalizer_inf (hBI hb) ?_
       rw [Subgroup.mem_normalizer_iff]
       intro x
       have h5 := Subgroup.mem_normalizer_iff.1 hbV (π x)

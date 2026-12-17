@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item156StepsProofPoint
 public import CFSG.RankThree.PartTwo.Sec15.Item156StepsProofA5
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -58,7 +59,7 @@ theorem eq_bot_of_isPGroup_of_centralizer_le_normalizer
   have hRC : R₀ ⊓ C = ⊥ := by
     have hn : ((R₀ ⊓ C).subgroupOf C).Normal := by
       refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr ?_
-      exact Late.le_normalizer_inf hN Subgroup.le_normalizer
+      exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hN Subgroup.le_normalizer
     have h2 : IsPGroup 2 ((R₀ ⊓ C).subgroupOf C) :=
       (hR₀.to_le inf_le_left).comap_of_injective C.subtype C.subtype_injective
     have hle : (R₀ ⊓ C).subgroupOf C ≤ CFSG.pCore 2 ↥C := le_sSup ⟨hn, h2⟩
@@ -76,7 +77,7 @@ theorem eq_bot_of_isPGroup_of_centralizer_le_normalizer
       have h1 := Sylow.card_eq_multiplicity T
       have h2 : (1080 : ℕ).factorization 2 = 3 := by
         rw [show (1080 : ℕ) = 2 ^ 3 * 135 by norm_num,
-          Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+          Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
           Nat.Prime.factorization_pow Nat.prime_two,
           Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
         simp
@@ -149,7 +150,7 @@ theorem eq_bot_of_isPGroup_of_centralizer_le_normalizer
         _ = 4 := by norm_num
     let ψ : ↥C →* MulAut ↥R₀ := R₀.normalizerMonoidHom.comp (Subgroup.inclusion hN)
     have hψ : ∀ (c : ↥C) (x : ↥R₀), ((ψ c x : ↥R₀) : Γ) = (c : Γ) * x * (c : Γ)⁻¹ :=
-      fun c x => Sec4.normalizerMonoidHom_apply_coe _ x
+      fun c x => StandardType.GGRootNorm.coe_normalizerMonoidHom _ x
     have hAut : Nat.card (MulAut ↥R₀) ≤ 24 := by
       have h1 : Nat.card (MulAut ↥R₀) ≤ Nat.card (Equiv.Perm ↥R₀) :=
         Nat.card_le_card_of_injective _ MulEquiv.toEquiv_injective
@@ -211,7 +212,7 @@ theorem ks156J2Norm_holds :
   set R₀ := R.comap (MulAut.conj : Γ →* MulAut Γ) with hR₀def
   have hR₀2 : IsPGroup 2 R₀ := hR2.comap_of_injective _ hinj
   have hR₀N : Subgroup.centralizer ({z} : Set Γ) ≤ Subgroup.normalizer (R₀ : Set Γ) := by
-    refine Sec6.le_normalizer_of_forall_conj_mem fun c hc g hg => ?_
+    refine le_normalizer_of_forall_conj fun c hc g hg => ?_
     show MulAut.conj (c * g * c⁻¹) ∈ R
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.mp (hRN ⟨c, hc, rfl⟩) _).mp hg

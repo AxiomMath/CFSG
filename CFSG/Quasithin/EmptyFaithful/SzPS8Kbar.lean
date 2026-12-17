@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzPS8L28
 public import CFSG.Quasithin.Vol2.Ch1Five
 public import CFSG.Quasithin.Background.KnownMultTypes
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -56,22 +57,6 @@ theorem fusionIsBenderGroup_of_sl2_f8 {X : Type} [Group X] (e : X ≃* SL(2, F8)
 end Sl2
 
 section Types
-
-theorem card_sl2_finiteField {F : Type*} [Field F] [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Nat.card F with hq
-  have hq1 : 2 ≤ q := by
-    have := Fintype.one_lt_card (α := F)
-    rw [← Nat.card_eq_fintype_card] at this
-    omega
-  have h1 : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub_one, sq]
-  rw [h1, show (q ^ 2 - 1) * (q * (q - 1)) = q * (q ^ 2 - 1) * (q - 1) by ring,
-    Nat.mul_div_cancel _ (by omega)]
 
 variable {Q S : Type} [Group Q] [Group S]
 
@@ -178,7 +163,7 @@ theorem false_of_case34 {X : Type} [Group X] [Finite X] (h34 : A36Case3 X ∨ A3
   have hr2 : r ≠ 2 := by omega
   have hcardK : Nat.card ξ.ker = 2 := by
     rw [hkerξ]
-    exact A36B.card_center_sl2 hr hr2
+    exact A313.card_center_sl2 hr hr2
   have hcardS : Nat.card S = 504 := by
     rw [Nat.card_congr e.toEquiv]
     exact card_sl2_f8
@@ -187,7 +172,7 @@ theorem false_of_case34 {X : Type} [Group X] [Finite X] (h34 : A36Case3 X ∨ A3
     hcardS] at h1
   have : Fact r.Prime := ⟨hr⟩
   have h2 : Nat.card SL(2, ZMod r) = r * (r ^ 2 - 1) := by
-    rw [card_sl2_finiteField, Nat.card_zmod]
+    rw [card_specialLinear_two, Nat.card_zmod]
   rw [h2] at h1
   have hlt : r < 12 := by
     by_contra hge

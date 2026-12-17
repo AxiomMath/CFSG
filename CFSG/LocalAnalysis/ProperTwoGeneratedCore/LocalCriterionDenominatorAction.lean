@@ -168,3 +168,20 @@ theorem odd_pair_intersection_trivial_centralizer (L W : Subgroup G) (hWL : W �
   · exact False.elim (hodd.not_two_dvd_nat hc)
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator
+open CFSG.ShultStronglyClosedTI
+open scoped BigOperators
+variable {G : Type*} [Group G]
+
+public theorem centralizer_preserves_elementFixedSet (H : Subgroup G) (v g : G)
+    (hg : g ∈ Subgroup.centralizer ({v} : Set G))
+    (a : pointRightCosetSpace H) (ha : a ∈ elementFixedSet H v) :
+    pointRightCosetMul H a g ∈ elementFixedSet H v := by
+  have hcomm : g * v = v * g := Subgroup.mem_centralizer_singleton_iff.mp hg
+  change pointRightCosetMul H (pointRightCosetMul H a g) v = pointRightCosetMul H a g
+  rw [pointRightCosetMul_mul, hcomm, ← pointRightCosetMul_mul, ha]
+
+end CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator

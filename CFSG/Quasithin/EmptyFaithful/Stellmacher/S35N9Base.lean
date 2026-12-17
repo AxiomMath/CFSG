@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35AtBase
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35B5Hom
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35B5GLY2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -24,32 +26,6 @@ open S35.Std S35.At
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-theorem mem_normalizer_of_conj_mem {X : Subgroup G} {g : G} (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) :
-    g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have hle : X.map (MulAut.conj g).toMonoidHom ≤ X := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have heq : X.map (MulAut.conj g).toMonoidHom = X := by
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have hx' : g * x * g⁻¹ ∈ X.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨y, hy, hyx⟩ := hx'
-  have h2 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-  have : y = x := by simpa using h2
-  rw [← this]
-  exact hy
-
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A ⊔ B)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ A ⊔ B) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
-  exact hle hx
-
 theorem exists_normalClosure (hS : Sit H M S) {γ : Geo H M} {X : Subgroup G} (hVX : Vn γ ≤ X)
     (hXW : X ≤ Wb γ) (hXL : ∀ y ∈ X, ∀ l ∈ Lr γ, ⁅y, l⁆ ∈ Vn γ) :
     ∃ E : Subgroup G, stab γ ≤ Subgroup.normalizer (E : Set G) ∧ Vn γ ≤ E ∧ X ≤ E ∧
@@ -57,7 +33,7 @@ theorem exists_normalClosure (hS : Sit H M S) {γ : Geo H M} {X : Subgroup G} (h
   obtain ⟨E, hEdef⟩ : ∃ E : Subgroup G, E = ⨆ g : ↥(stab γ), conjSub (g : G) X := ⟨_, rfl⟩
   have hiS : ∀ {P : Subgroup G}, (∀ g : ↥(stab γ), conjSub (g : G) X ≤ P) → E ≤ P := fun h => by
     rw [hEdef]; exact iSup_le h
-  have hWst : Wb γ ≤ stab γ := (Wb_le_Qv hS γ).trans (Ch.Qv_le_stab' γ)
+  have hWst : Wb γ ≤ stab γ := (Wb_le_Qv hS γ).trans (S29.S29Step5.Qv_le_stab_self γ)
   have hle1 : ∀ g : ↥(stab γ), conjSub (g : G) X ≤ E := fun g => by
     rw [hEdef]; exact le_iSup (fun g : ↥(stab γ) => conjSub (g : G) X) g
   have hmem : ∀ (g : ↥(stab γ)) (x : G), (g : G)⁻¹ * x * (g : G) ∈ X → x ∈ E := fun g x hx =>
@@ -65,7 +41,7 @@ theorem exists_normalClosure (hS : Sit H M S) {γ : Geo H M} {X : Subgroup G} (h
   have hXE : X ≤ E := fun y hy => hmem 1 y (by simpa using hy)
   refine ⟨E, ?_, hVX.trans hXE, hXE, ?_, ?_⟩
   · intro k hk
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hle : E ≤ E.comap (MulAut.conj k).toMonoidHom := by
       refine hiS fun g x hx => ?_
       have hx' : (g : G)⁻¹ * x * (g : G) ∈ X := mem_conjSub.mp hx
@@ -134,16 +110,13 @@ theorem comm_trivial_of_card_le_four (hS : Sit H M S) {γ : Geo H M} (hγ : vtyp
     exact h3
   exact (S35.B5.GLY.convHom_eq_one_iff X (Vn γ) ⟨l, hLN hl⟩).mp h2 y hy
 
-theorem relIndex_ne_zero' (A B : Subgroup G) : A.relIndex B ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
 theorem relIndex_le_of_sup_eq {X N Q N₀ : Subgroup G} (hNX : N ≤ X)
     (hQn : X ≤ Subgroup.normalizer (Q : Set G)) (hsup : N ⊔ Q = X) (hN₀ : N₀ ≤ N ⊓ Q) :
     N.relIndex X ≤ N₀.relIndex Q := by
   have h1 := B6.relIndex_inf_eq_relIndex_sup (T := N) (N := Q) (hNX.trans hQn)
   rw [hsup] at h1
   rw [← h1]
-  exact Subgroup.relIndex_le_of_le_left hN₀ (relIndex_ne_zero' _ _)
+  exact Subgroup.relIndex_le_of_le_left hN₀ (Stroth.s1_relIndex_ne_zero _ _)
 
 end S35.N9
 

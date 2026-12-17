@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Recognition.Stroth.BenderCaseIIFacts
 public import CFSG.Quasithin.Recognition.Stroth.BenderJn
 public import CFSG.Quasithin.Vol2.Ch3zSetup
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34DSSz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -24,10 +26,10 @@ omit [Finite G] in
 theorem isElemAbelian_chiefMod_bot {W : Subgroup G} (hW : IsElemAbelian 2 W) :
     IsElemAbelian 2 (Ch3z.chiefMod ⊥ W) := by
   refine ⟨IsMulCommutative.of_comm (fun x y => ?_), fun x hx => ?_⟩
-  · obtain ⟨u, hu⟩ := Ch3z.chiefIota_surjective (D14.le_normalizer_bot W) x
-    obtain ⟨v, hv⟩ := Ch3z.chiefIota_surjective (D14.le_normalizer_bot W) y
+  · obtain ⟨u, hu⟩ := Ch3z.chiefIota_surjective (le_normalizer_bot_subgroup W) x
+    obtain ⟨v, hv⟩ := Ch3z.chiefIota_surjective (le_normalizer_bot_subgroup W) y
     rw [← hu, ← hv, ← map_mul, ← map_mul, hW.1.is_comm.comm u v]
-  · obtain ⟨u, hu⟩ := Ch3z.chiefIota_surjective (D14.le_normalizer_bot W) ⟨x, hx⟩
+  · obtain ⟨u, hu⟩ := Ch3z.chiefIota_surjective (le_normalizer_bot_subgroup W) ⟨x, hx⟩
     have hu2 : u ^ 2 = 1 := Subtype.ext (by simpa using hW.2 (u : G) u.2)
     have h2 : ((⟨x, hx⟩ : ↥(Ch3z.chiefMod ⊥ W)) ^ 2) = 1 := by
       rw [← hu, ← map_pow, hu2, map_one]
@@ -74,7 +76,7 @@ theorem exists_equiv_z1_sylow
     (oTwoQuotCongr (MulEquiv.subgroupCongr hsup1)).trans
       ((oTwoQuotSupEquiv hF.1).trans (eSz.trans (suzukiGroupEquivSz a K hK).symm))
   have hSylTop : IsSylowTwoOf (S.subgroupOf (L1 ⊔ S)) ⊤ :=
-    CFSG.Quasithin.H13.NQCat.A314D.isSylowTwoOf_top_subgroupOf hSyl1
+    isSylowTwoOf_top_subgroupOf hSyl1
   have hP : IsSylowTwoOf ((szSbar L1 L2 S).map e0.toMonoidHom) ⊤ := by
     have h := CFSG.Quasithin.isSylowTwoOf_top_map_of_surjective hSylTop
       (QuotientGroup.mk' (pCore 2 ↥(L1 ⊔ S))) (QuotientGroup.mk'_surjective _)
@@ -107,7 +109,7 @@ theorem exists_equiv_z1_sylow
         rw [hpCore1]
         simpa [pow_two] using ht2
       have hmem : t * t ∈ pCore 2 (↥(L1 ⊔ S)) :=
-        (F1.mem_pCore_iff_coe (t * t)).mpr hmemG
+        (A38c8.mem_pCore_iff_coe' (t * t)).mpr hmemG
       exact (QuotientGroup.eq_one_iff (N := pCore 2 ↥(L1 ⊔ S))
         (x := t * t)).mpr hmem
     · rintro ⟨hxS, hx2⟩
@@ -119,7 +121,7 @@ theorem exists_equiv_z1_sylow
           (QuotientGroup.eq_one_iff (N := pCore 2 ↥(L1 ⊔ S))
             (x := t * t)).mp hq
         have h' : ((t * t : ↥(L1 ⊔ S)) : G) ∈ pCoreOf 2 (L1 ⊔ S) :=
-          (F1.mem_pCore_iff_coe (t * t)).mp hmem
+          (A38c8.mem_pCore_iff_coe' (t * t)).mp hmem
         rw [hpCore1] at h'
         simpa [pow_two] using h'
       exact Subgroup.mem_map_of_mem _

@@ -7,6 +7,8 @@ import CFSG.RankThree.Chevalley.SteinbergCFOddG2QPlusCentralizers
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LieType.Chevalley.LangRootRankOne
 public import CFSG.LieType.Chevalley.ToralCentralizerBruhat
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -151,21 +153,10 @@ theorem pRankLeTwo_of_qplus_data (hp : p.Prime) (Γ : Subgroup (ModGL .G2 K₂))
   refine pRankLeTwo_of_conj_cyclic2 hp (H := (torusGroup .G2 K₂ ⊓ Γ).subgroupOf Γ) (G₁ := G₁)
     (G₂ := G₂) ((Subgroup.subgroupOfEquivOfLe inf_le_right).trans e) ?_
   intro P hP
-  obtain ⟨g, hg⟩ := exists_conj_map_le_of_not_dvd_index (Sylow.not_dvd_index S) hP
+  obtain ⟨g, hg⟩ := exists_conj_map_le (Sylow.not_dvd_index S) hP
   exact ⟨g, hg.trans hS⟩
 
 end Data
-
-theorem qext_data {K : Type} [Field K] [Finite K] :
-    ∃ (K₂ : Type) (_ : Field K₂) (_ : Finite K₂) (_ : Algebra K K₂) (σ : K₂ ≃+* K₂),
-      Module.finrank K K₂ = 2 ∧ ∀ c, σ c = c ^ Nat.card K := by
-  have : CharP K (ringChar K) := ringChar.charP K
-  have : Fact (ringChar K).Prime :=
-    ⟨(CharP.char_is_prime_or_zero K (ringChar K)).resolve_right
-      (CharP.ringChar_ne_zero_of_finite K)⟩
-  exact ⟨FiniteField.Extension K (ringChar K) 2, inferInstance, inferInstance, inferInstance,
-    (FiniteField.Extension.frob K (ringChar K) 2).toRingEquiv,
-    FiniteField.finrank_extension K (ringChar K) 2, fun c => by simp⟩
 
 variable {K : Type} [Field K] [Finite K] {p : ℕ}
 

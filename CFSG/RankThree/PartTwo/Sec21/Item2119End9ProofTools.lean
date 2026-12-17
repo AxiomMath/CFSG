@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQ
 import CFSG.RankThree.PartTwo.Sec21.Item2119End5Proof2127C
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof2125Unique
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End8ProofJ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -110,21 +113,6 @@ theorem exists_ne_one_mem_comm {T R : Subgroup G} (hT : IsPGroup 3 T) (hRT : R �
   have h := (Subgroup.mem_center_iff.mp hxS.2) ⟨t, ht⟩
   exact congrArg Subtype.val h
 
-omit [Finite G] in
-theorem eq_one_of_sq_of_isPGroup {T : Subgroup G} (hT : IsPGroup 3 T) {w : G} (hw : w ∈ T)
-    (hw2 : w * w = 1) : w = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hT) ⟨w, hw⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hw2)
-  rw [hk] at h2
-  have hk0 : k = 0 := by
-    by_contra hne
-    have h3 : 3 ∣ 3 ^ k := dvd_pow_self 3 hne
-    have := Nat.le_of_dvd (by norm_num) (h3.trans h2)
-    omega
-  rw [hk0, pow_zero] at hk
-  exact orderOf_eq_one_iff.mp hk
-
 theorem eq_one_of_mem_centralizer_of_inv {D : Subgroup G} {e t : G}
     (he3 : IsPGroup 3 (Subgroup.zpowers e)) (heD : e ∈ Subgroup.normalizer (D : Set G))
     (het : e * t = t * e) (htD : ∀ x ∈ D, t * x * t⁻¹ = x⁻¹)
@@ -180,7 +168,7 @@ theorem eq_one_of_mem_centralizer_of_inv {D : Subgroup G} {e t : G}
   set K := Z ⊔ Subgroup.zpowers e with hKdef
   have hKN : K ≤ Subgroup.normalizer (Z : Set G) :=
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr heZ)
-  obtain ⟨S, hS, heS⟩ := Item2119End5Proof.exists_isSylowOf_ge
+  obtain ⟨S, hS, heS⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge
     (le_sup_right : Subgroup.zpowers e ≤ K) he3
   have hSZ : IsSylowOf 3 (S ⊓ Z) Z := hS.inf_of_le_normalizer le_sup_left hKN
   have hS3 : IsPGroup 3 S := hS.isPGroup
@@ -256,7 +244,7 @@ theorem F_eq_sup {A E U L U₀ X : Subgroup G} {c d a : G}
   obtain ⟨eL⟩ := h26
   obtain ⟨hLe, -, -, ⟨eLe⟩, -⟩ := hLf e he hed
   have hZ : Subgroup.center (lBar (Lf e)) = ⊥ :=
-    Item2119End3Proof.center_eq_bot_of_mulEquiv' (eLe.trans eL)
+    GorensteinWalter.center_eq_bot_of_mulEquiv (eLe.trans eL)
       (Item21Early2Proof.center_projSL_three_eq_bot (by norm_num) (by decide))
   have heL : e ∉ Lf e := Item2119End3Proof.not_mem_of_mem_thetaComponentsAt hLe hZ he3 he1
   set H := F e ⊓ Lf e with hHdef

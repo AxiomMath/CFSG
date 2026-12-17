@@ -130,3 +130,35 @@ open CFSG.Sporadic.J3.Native CFSG.Monster.B.Co2.Native CFSG.Sporadic.SmallOddCor
     compA 20520 (compA 20520 c abArr[0]!) (invCand 20520 c)
 
 end CFSG.ClassicalInvolution.J3Data
+
+end
+
+namespace CertificateChecks.KernelSchreierFam.J3CqBind
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.J3Data
+
+public theorem kWords_len : kWordsAB.length = 2 := rfl
+
+end CertificateChecks.KernelSchreierFam.J3CqBind
+
+namespace CertificateChecks.KernelSchreierFam.J3CqBind
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.J3Data
+
+public theorem sWords_len : sWordsK.length = 4 := rfl
+
+end CertificateChecks.KernelSchreierFam.J3CqBind
+
+namespace CertificateChecks.KernelSchreierFam.J3CqBind
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.J3Data
+open CFSG.Monster.B.Co2.Native
+
+public theorem kStrong_size : kStrong.size = 2 := by
+  unfold kStrong
+  simp [kWords_len]
+
+end CertificateChecks.KernelSchreierFam.J3CqBind

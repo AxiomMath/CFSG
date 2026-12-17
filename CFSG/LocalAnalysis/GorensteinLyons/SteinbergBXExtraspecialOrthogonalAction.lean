@@ -3,9 +3,11 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXExtraspecialOddAction
 public import CFSG.Quasithin.SteinbergBKCharTwoFrattiniAction
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.BinaryRank
-public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXCyclicCenterFixed
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXWeakClosureFusionRank
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -97,8 +99,8 @@ theorem extraspecial_centralizer_orthogonal_action {H : Type*} [Group H] [Finite
     intro x ε hx
     have h1 := HQ.sq_eq_zpow_sqVal hz x
     rw [hx] at h1
-    rcases zmod_two_eq_zero_or_one ε with h | h <;>
-      rcases zmod_two_eq_zero_or_one (sqVal z (x : (CFSG.pCore 2 H) ⧸ center (CFSG.pCore 2 H)))
+    rcases zmod2_cases ε with h | h <;>
+      rcases zmod2_cases (sqVal z (x : (CFSG.pCore 2 H) ⧸ center (CFSG.pCore 2 H)))
         with h' | h'
     · rw [h, h']
     · exfalso
@@ -118,7 +120,7 @@ theorem extraspecial_centralizer_orthogonal_action {H : Type*} [Group H] [Finite
     induction v using QuotientGroup.induction_on with | H x =>
     rw [CFSG.ComponentClassification.CentralCover.centerQuotientHom_apply_mk, HQ.sqVal_mk hz,
       HQ.sqVal_mk hz, ← map_pow]
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hzo (hz ▸ HQ.sq_mem_center x) with
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hzo (hz ▸ HQ.sq_mem_center x) with
       h1 | h1 <;> rw [h1]
     · rw [map_one]
     · rw [mulAut_apply_eq_of_center_eq hz hzo]

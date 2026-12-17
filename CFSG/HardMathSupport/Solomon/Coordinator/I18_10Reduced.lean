@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_10Action
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -76,7 +80,7 @@ theorem i1810_reduced (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
   swap
   · exact hCV
   exfalso
-  obtain ⟨n, hn⟩ := i1810_exists_derivedSeries_succ_eq C
+  obtain ⟨n, hn⟩ := exists_derivedSeries_succ_eq C
   set D₀ : Subgroup C := Subgroup.derivedSeries C n with hD₀
   have : Group.IsPerfect D₀ :=
     Subgroup.isPerfect_iff.2 (by rw [hD₀, ← Subgroup.derivedSeries_succ, hn])
@@ -107,11 +111,11 @@ theorem i1810_reduced (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
     refine ⟨⟨d, hd⟩, ?_⟩
     rw [← QuotientGroup.eq]
     exact hdg
-  have hXK : CFSG.Open.IsKGroup X := CFSG.LocalAnalysis.GLTheoremB.isKGroup_subgroup' hΛ X
+  have hXK : CFSG.Open.IsKGroup X := Open.IsKGroup.subgroup hΛ X
   have hXp : Nat.Coprime p (Nat.card X) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hXV) hVp
   have hO : CFSG.pPrimeCore q X = ⊥ := by
-    have hNn := i1810_map_normal_of_characteristic (N := X) (CFSG.pPrimeCore q X)
+    have hNn := normal_map_of_characteristic (N := X) (CFSG.pPrimeCore q X)
     have hN := hOq _ hNn (Subgroup.map_subtype_le _) (by
       rw [Subgroup.card_map_of_injective X.subtype_injective]
       exact CFSG.pPrimeCore_coprime_card)
@@ -192,7 +196,7 @@ theorem i1810_main (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
   set X : Subgroup Λ := ⁅(⊤ : Subgroup Λ), V⁆ with hXdef
   have hXV : X ≤ V := Subgroup.commutator_le_right ⊤ V
   set N : Subgroup Λ := (CFSG.pPrimeCore q X).map X.subtype with hNdef
-  have hNn : N.Normal := i1810_map_normal_of_characteristic _
+  have hNn : N.Normal := normal_map_of_characteristic _
   have hNX : N ≤ X := Subgroup.map_subtype_le _
   have hNV : N ≤ V := hNX.trans hXV
   have hNq : Nat.Coprime q (Nat.card N) := by
@@ -214,9 +218,9 @@ theorem i1810_main (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
   have hX' : ⁅(⊤ : Subgroup (Λ ⧸ N)), V'⁆ = X.map π := by
     rw [hXdef, Subgroup.map_commutator, hmaptop]
   have hcardX : Nat.card X = Nat.card N * Nat.card (X.map π) := by
-    rw [← i1810_card_comap_mk N (X.map π)]
+    rw [← card_comap_mk_eq_mul N (X.map π)]
     exact congrArg (fun H : Subgroup Λ => Nat.card H) (hcomap X hNX).symm
-  have key := i1810_reduced hSch (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hΛ N) hp hq
+  have key := i1810_reduced hSch (Open.IsKGroup.quotient hΛ N) hp hq
     V' (Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd V π) hVp)
     (by
       intro M' hM' hsup
@@ -254,7 +258,7 @@ theorem i1810_main (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
         have h := Subgroup.comap_mono (f := π) (hN'X.trans hX'.le)
         rwa [hcomap X hNX] at h
       have hcop : Nat.Coprime q (Nat.card (N'.comap π)) := by
-        rw [i1810_card_comap_mk N N']
+        rw [card_comap_mk_eq_mul N N']
         exact Nat.Coprime.mul_right hNq hN'q
       have hsub : (N'.comap π).subgroupOf X ≤ CFSG.pPrimeCore q X := by
         refine le_sSup ⟨hM.subgroupOf X, ?_⟩

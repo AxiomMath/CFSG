@@ -3,31 +3,14 @@ module
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Data.Finite.Perm
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Subgroup
-
-theorem lit_card_modEq_fix {α : Type*} [Finite α] (σ : Equiv.Perm α) (h : σ ^ 5 = 1) :
-    Nat.card α ≡ Nat.card {a // σ a = a} [MOD 5] := by
-  classical
-  have := Fintype.ofFinite α
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have h1 := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := σ) (by simpa using h)
-  have h2 : Nat.card {a // σ a = a} = σ.supportᶜ.card := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    congr 1
-    ext a
-    simp [Equiv.Perm.mem_support]
-  rw [h2, Nat.card_eq_fintype_card]
-  exact h1.symm
-
-theorem lit_one_or_sixteen {c : ℕ} (hd : c ∣ 16) (hm : c ≡ 1 [MOD 5]) : c = 1 ∨ c = 16 := by
-  have hle : c ≤ 16 := Nat.le_of_dvd (by norm_num) hd
-  unfold Nat.ModEq at hm
-  interval_cases c <;> omega
 
 variable {X : Type*} [Group X]
 
@@ -100,7 +83,7 @@ theorem lit_free_of_five [Finite X] {A : Subgroup X} (hA : Nat.card A = 16) {n :
     exact h.symm
   have hdvd : Nat.card F ∣ 16 := hA ▸ Subgroup.card_subgroup_dvd_card F
   have hF1 : Nat.card F = 1 := by
-    rcases lit_one_or_sixteen hdvd (hcard.trans (by decide)) with h | h
+    rcases eq_one_or_sixteen hdvd (hcard.trans (by decide)) with h | h
     · exact h
     · exfalso
       apply hnt
@@ -122,7 +105,7 @@ theorem lit_irreducible_of_five [Finite X] {A : Subgroup X} (hA : Nat.card A = 1
   have hcard : Nat.card W ≡ 1 [MOD 5] :=
     lit_card_modEq_one hW (fun w hw => h5 w (hWA hw)) (fun w hw => hfree w (hWA hw))
   have hdvd : Nat.card W ∣ 16 := hA ▸ Subgroup.card_dvd_of_le hWA
-  rcases lit_one_or_sixteen hdvd hcard with hc | hc
+  rcases eq_one_or_sixteen hdvd hcard with hc | hc
   · exact Or.inl (Subgroup.card_eq_one.mp hc)
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge hWA (by rw [hc, hA]))
 

@@ -18,9 +18,9 @@ def cfgOmega : Perm (Fin 8) := swap 1 2 * swap 2 3 * (swap 5 6 * swap 6 7)
 
 theorem cfgBeta_cycleType : cfgBeta.cycleType = {2, 2, 2, 2} := by
   have h2 : cfgBeta ^ 2 = 1 := by decide
-  have hsupp : cfgBeta.support = Finset.univ := by
+  have hsupp : cfgBeta.supportFinset = Finset.univ := by
     ext x
-    simp only [Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     revert x
     decide
   have hk := Perm.cycleType_of_pow_prime_eq_one h2

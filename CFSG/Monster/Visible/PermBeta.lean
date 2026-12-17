@@ -1,16 +1,13 @@
 module
 
 public import CFSG.Monster.Lifts.PermLift
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
 namespace CFSG.Monster.Visible
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.Lifts
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem permWord_apply' (p : Equiv.Perm (Fin 24)) (x : Fin 24 → ZMod 2) (i : Fin 24) :
     permWord p x i = x (p⁻¹ i) := rfl
@@ -35,12 +32,6 @@ theorem A_permWord (p : Equiv.Perm (Fin 24)) (x y w : Fin 24 → ZMod 2) :
   rw [A_eq_sum, A_eq_sum]
   exact Equiv.sum_comp p⁻¹ fun i => x i * y i * w i
 
-theorem dotProduct_permWord (p : Equiv.Perm (Fin 24)) (x y : Fin 24 → ZMod 2) :
-    permWord p x ⬝ᵥ permWord p y = x ⬝ᵥ y :=
-  Equiv.sum_comp p⁻¹ fun i => x i * y i
-
-theorem permWord_Ω (p : Equiv.Perm (Fin 24)) : permWord p Ω = Ω := rfl
-
 theorem permC_ΩC (p : AutPerm) : permC p ΩC = ΩC := Subtype.ext (permWord_Ω p)
 
 theorem permC_symm_apply (p : AutPerm) (u : C) : (permC p).symm u = permC p⁻¹ u := rfl
@@ -49,7 +40,7 @@ theorem betaP_add_left (p : AutPerm) (a a' b : C) :
     betaP p (a + a') b = betaP p a b + betaP p a' b := by
   unfold betaP
   rw [map_add, θ_add_left, θ_add_left, coe_permC, coe_permC, coe_permC, A_permWord]
-  linear_combination (A a a' b) * two_eq_zero'
+  linear_combination (A a a' b) * zmod_two_two
 
 theorem betaP_add_right (p : AutPerm) (a b b' : C) :
     betaP p a (b + b') = betaP p a b + betaP p a b' := by
@@ -60,14 +51,14 @@ theorem betaP_add_right (p : AutPerm) (a b b' : C) :
 theorem betaP_self (p : AutPerm) (a : C) : betaP p a a = 0 := by
   unfold betaP
   rw [θ_self, θ_self, coe_permC, P_permWord]
-  linear_combination (P (a : Fin 24 → ZMod 2)) * two_eq_zero'
+  linear_combination (P (a : Fin 24 → ZMod 2)) * zmod_two_two
 
 theorem betaP_comm (p : AutPerm) (a b : C) : betaP p a b = betaP p b a := by
   have h1 := θ_add_θ_swap (permC p a) (permC p b)
   have h2 := θ_add_θ_swap a b
   rw [coe_permC, coe_permC, K_permWord] at h1
   unfold betaP
-  linear_combination h1 - h2 + (θ a b - θ (permC p b) (permC p a)) * two_eq_zero'
+  linear_combination h1 - h2 + (θ a b - θ (permC p b) (permC p a)) * zmod_two_two
 
 theorem betaP_smul_left (p : AutPerm) (c : ZMod 2) (a b : C) :
     betaP p (c • a) b = c * betaP p a b := by
@@ -75,7 +66,7 @@ theorem betaP_smul_left (p : AutPerm) (c : ZMod 2) (a b : C) :
   · have h := betaP_add_left p 0 0 b
     rw [add_zero] at h
     rw [zero_smul, zero_mul]
-    linear_combination h + (betaP p 0 b) * two_eq_zero'
+    linear_combination h + (betaP p 0 b) * zmod_two_two
   · rw [one_smul, one_mul]
 
 theorem betaP_smul_right (p : AutPerm) (c : ZMod 2) (a b : C) :
@@ -114,7 +105,7 @@ theorem kappaP_add (p : AutPerm) (a b : C) :
   set α := basisC.repr a with hα
   set α' := basisC.repr b with hα'
   have hrepr : ∀ i, basisC.repr (a + b) i = α i + α' i := fun i => by
-    rw [map_add, Finsupp.add_apply]
+    rw [map_add, add_apply]
   simp only [hrepr]
   set B : Fin 12 → Fin 12 → ZMod 2 := fun i j => betaP p (basisC i) (basisC j) with hB
   have hsymm : ∀ i j, B i j = B j i := fun i j => betaP_comm p _ _
@@ -142,14 +133,14 @@ theorem kappaP_add (p : AutPerm) (a b : C) :
   refine Finset.sum_congr rfl fun j _ => ?_
   by_cases h : i < j
   · simp only [h, ↓reduceIte]
-    linear_combination (α i * α j * B i j + α' i * α' j * B i j) * two_eq_zero'
+    linear_combination (α i * α j * B i j + α' i * α' j * B i j) * zmod_two_two
   · simp only [h, ↓reduceIte, add_zero]
 
 theorem kappaP_add_ΩC (p : AutPerm) (c : C) :
     kappaP p (c + ΩC) = kappaP p c + kappaP p ΩC := by
   have h := kappaP_add p c ΩC
   rw [betaP_ΩC] at h
-  linear_combination h - (kappaP p c + kappaP p ΩC) * two_eq_zero'
+  linear_combination h - (kappaP p c + kappaP p ΩC) * zmod_two_two
 
 @[expose] def permWordLin (p : Equiv.Perm (Fin 24)) :
     (Fin 24 → ZMod 2) →ₗ[ZMod 2] (Fin 24 → ZMod 2) :=

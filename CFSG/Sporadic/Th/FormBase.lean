@@ -42,6 +42,7 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -133,20 +134,6 @@ theorem toM_eq_of_eqOK {s k t t' : ℕ} (hk : invCode k = true) (ht : eqOK s k t
     exact IsUnit.of_mul_eq_one _ hdet
   exact Matrix.transpose_injective (hu.mul_left_cancel (ht.trans ht'.symm))
 
-theorem mem_of_lookup_eq_some {st : List (ℕ × ℕ)} {p s : ℕ} (h : st.lookup p = some s) :
-    (p, s) ∈ st := by
-  induction st with
-  | nil => simp at h
-  | cons e st ih =>
-    obtain ⟨w, t⟩ := e
-    rw [List.lookup_cons] at h
-    by_cases hpw : p = w
-    · subst hpw
-      simp only [beq_self_eq_true, Option.some.injEq] at h
-      simp [h]
-    · rw [show (p == w) = false by simpa using hpw] at h
-      exact List.mem_cons_of_mem _ (ih h)
-
 def Correct (m : ℕ) (S : ℕ → Matrix (Fin 2) (Fin 2) (ZMod 2)) (st : List (ℕ × ℕ)) : Prop :=
   ∀ e ∈ st, e.1 < m ∧ toM e.2 = S e.1
 
@@ -167,7 +154,7 @@ theorem propagate_spec {m : ℕ} {code : ℕ → ℕ → ℕ} {S : ℕ → Matri
       · cases hl : st.lookup p with
         | none => simp [propagate, hv, hk, hl]
         | some s =>
-          obtain ⟨hp, hs⟩ := hst _ (mem_of_lookup_eq_some hl)
+          obtain ⟨hp, hs⟩ := hst _ (mem_of_lookup hl)
           have hsol : eqOK s (code p v) (gramCode fun a b => S v a b) = true := by
             rw [eqOK_iff, hs, toM_gramCode]
             exact hS p hp v hv
@@ -304,8 +291,8 @@ theorem eq_one_of_isometry_fixing_planes {d m : ℕ} (F : Matrix (Fin d) (Fin d)
     rw [hgc, hS1 i]
     simp [Matrix.one_apply]
   have hlin : Matrix.toLin' g = LinearMap.id :=
-    LinearMap.ext_on_range hspan fun p => by simp [Matrix.toLin'_apply, hfixed]
-  exact Matrix.toLin'.injective (hlin.trans Matrix.toLin'_one.symm)
+    LinearMap.ext_on_range hspan fun p => by simp [Matrix.toLin'_apply', hfixed]
+  exact Matrix.toLin'.injective (hlin.trans Matrix.mulVecLin_one.symm)
 
 theorem eq_one_of_isometry_image_planes {d m : ℕ} (F : Matrix (Fin d) (Fin d) (ZMod 2))
     (c : Fin m → Fin 2 → (Fin d → ZMod 2))

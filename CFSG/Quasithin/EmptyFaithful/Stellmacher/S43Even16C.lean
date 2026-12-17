@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even16B
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -22,8 +25,8 @@ theorem R0_le_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   have hρv := hc.vρ hA hs he
   have hWρ : Wn α ≤ stab ρ := (h14 hc.crit hc.hδ hc.dδ hc.hρ hc.dρ).1
   have hWN : Wn α ≤ Subgroup.normalizer ((⁅Wn α ⊓ stab δ, Vn δ⁆ ⊔ Zv ρ : Subgroup G) : Set G) :=
-    fun w hw => mem_normalizer_sup
-      (mem_normalizer_of_conjSub_eq (conjSub_eq_of_mem_centralizer
+    fun w hw => b5_mem_normalizer_sup
+      (SBc13.mem_normalizer_of_conjSub_eq_self (conjSub_eq_of_mem_centralizer
         (Wn_le_centralizer_R0 hA hs he hb hc hw)))
       (stab_le_normalizer_Zv hA ρ (hWρ hw))
   have hN : stab ρ ≤ Subgroup.normalizer ((⁅Wn α ⊓ stab δ, Vn δ⁆ ⊔ Zv ρ : Subgroup G) : Set G) := by
@@ -37,7 +40,7 @@ theorem card_Vn_of_cfg (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
     (he : Even (bMin H M)) (hb : 6 ≤ bMin H M) (h14 : Claim14 α) (h15 : Claim15 α)
     (hno : ¬ Claim17 α) (hc : Cfg α α' δ ρ) : Nat.card (Vn δ) = 2 ^ 6 := by
   have hδv := hc.vδ hA hs he
-  obtain ⟨w, hw, hwα'⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨w, hw, hwα'⟩ := not_le_iff_exists_mem_notMem.mp
     (not_Wn_inf_le_stab hA h26 hs he (by omega) h14 h15 hno hc)
   have hwQ : w ∉ Qv δ := fun h => hwα' (Qv_le_stab_of_mem_nbrs hA hc.hα'δ h)
   have hWρ : Wn α ≤ stab ρ := (h14 hc.crit hc.hδ hc.dδ hc.hρ hc.dρ).1
@@ -82,12 +85,12 @@ theorem four_le_card_Zv_inf_of_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M)
   have hWρ : Wn α ≤ stab ρ := (h14 hc.crit hc.hδ hc.dδ hc.hρ hc.dρ).1
   obtain ⟨x, hxZ, hxQ, hxH⟩ := h15 hc.crit
   have hxα : x ∈ stab α := hc.Zv_le_stab hA hs he hxZ
-  obtain ⟨w, hw, hwα'⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨w, hw, hwα'⟩ := not_le_iff_exists_mem_notMem.mp
     (not_Wn_inf_le_stab hA h26 hs he (by omega) h14 h15 hno hc)
   have hDE : Wn α ⊓ stab δ ≤ stab ρ ⊓ stab δ := le_inf (inf_le_left.trans hWρ) inf_le_right
   have hD₀le := relIndex_inf_stab_le_two hA hρv hc.hδρ hc.hα'δ hDE
   have hD₀2 : (Wn α ⊓ stab δ ⊓ stab α').relIndex (Wn α ⊓ stab δ) = 2 := by
-    have h0 := relIndex_ne_zero' (Wn α ⊓ stab δ ⊓ stab α') (Wn α ⊓ stab δ)
+    have h0 := Stroth.s1_relIndex_ne_zero (Wn α ⊓ stab δ ⊓ stab α') (Wn α ⊓ stab δ)
     have h1 : (Wn α ⊓ stab δ ⊓ stab α').relIndex (Wn α ⊓ stab δ) ≠ 1 := fun h =>
       hwα' (Subgroup.relIndex_eq_one.mp h hw).2
     omega
@@ -150,7 +153,7 @@ theorem four_le_card_Zv_inf_of_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M)
   have hR8 := eight_le_card_R0 hA h26 hs he (by omega) h14 h15 hno hc
   have hR0Z := R0_le_Zv hA h26 hs he hb h14 h15 hno hc
   have h3 : (Zv α).relIndex ⁅Wn α ⊓ stab δ, Vn δ⁆ ≤ 2 :=
-    (Subgroup.relIndex_le_of_le_right hRT (relIndex_ne_zero' _ _)).trans hT
+    (Subgroup.relIndex_le_of_le_right hRT (Stroth.s1_relIndex_ne_zero _ _)).trans hT
   have h4 := Subgroup.relIndex_mul_card (Zv α) ⁅Wn α ⊓ stab δ, Vn δ⁆
   have h5 : Nat.card ↥(Zv α ⊓ ⁅Wn α ⊓ stab δ, Vn δ⁆) ≤ Nat.card ↥(Zv α ⊓ Zv ρ) :=
     Subgroup.card_le_of_le (inf_le_inf_left _ hR0Z)

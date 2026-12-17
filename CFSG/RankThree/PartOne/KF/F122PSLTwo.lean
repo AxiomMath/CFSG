@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.F122Glue
 public import CFSG.RankThree.PartOne.S11c.Sec66TFamily
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

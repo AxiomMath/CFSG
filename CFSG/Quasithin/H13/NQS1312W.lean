@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.SBc17Ent0
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedBasic
 public import CFSG.Quasithin.EmptyFaithful.SBc17Cases
 public import CFSG.Quasithin.H13.NQS1312P
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -51,7 +54,7 @@ theorem ptOf_inv (w : W6) : (ptOf Φ w)⁻¹ = ptOf Φ w := by
 omit [Finite G] in
 theorem conj_ptOf_k {k₁ : G} (hk₁ : k₁ ∈ normalizer (V : Set G)) (hτ : tau Φ ⟨k₁, hk₁⟩ = kGL)
     (c : ℕ) : k₁ * ptOf Φ (vecOf c) * k₁⁻¹ = ptOf Φ (vecOf (vapp kc c)) := by
-  rw [conj_ptOf hk₁ (tau_eq_iff.1 hτ), glLin_vecOf_of_coe coe_kGL]
+  rw [conj_ptOf hk₁ (tau_eq_iff.1 hτ), glLin_vecOf coe_kGL]
 
 omit [Finite G] in
 theorem commutator_ptOf_k {k₁ : G} (hk₁ : k₁ ∈ normalizer (V : Set G))
@@ -103,7 +106,7 @@ theorem inf_le_pCoreOf_of_pCoreOf_le {K Q : Subgroup G} (hc : CharTwo (K ⊔ Q))
     (hO : pCoreOf 2 (K ⊔ Q) ≤ Q) (hVQ : V ≤ Q) (hQC : Q ≤ centralizer (V : Set G)) :
     V ⊓ K ≤ pCoreOf 2 K := by
   have hVO : V ≤ pCoreOf 2 (K ⊔ Q) := by
-    refine fun v hv => hc ⟨mem_sup_right (hVQ hv), mem_centralizer_iff.2 fun q hq => ?_⟩
+    refine fun v hv => hc ⟨Subgroup.mem_sup_right (hVQ hv), mem_centralizer_iff.2 fun q hq => ?_⟩
     exact (mem_centralizer_iff.1 (hQC (hO hq)) v hv).symm
   intro v hv
   exact SBc17.inf_pCoreOf_sup_le K Q ⟨hv.2, hVO hv.1⟩
@@ -112,7 +115,7 @@ omit [IsElementaryAbelian 2 V] in
 theorem inf_le_pCoreOf_of_isSylowTwoOf {K Q : Subgroup G} (hc : CharTwo (K ⊔ Q))
     (hQs : IsSylowTwoOf Q (K ⊔ Q)) (hVQ : V ≤ Q) (hQC : Q ≤ centralizer (V : Set G)) :
     V ⊓ K ≤ pCoreOf 2 K :=
-  inf_le_pCoreOf_of_pCoreOf_le hc (B6.pCoreOf_two_le_of_isSylowTwoOf hQs) hVQ hQC
+  inf_le_pCoreOf_of_pCoreOf_le hc (pCoreOf_le_of_isSylowTwoOf hQs) hVQ hQC
 
 theorem false_of_c27A5_line
     (hA3 : A3Orbits G) (h38 : A38ForSQTK) {T L : Subgroup G} {z : G} (hH : QTH13 G T L)

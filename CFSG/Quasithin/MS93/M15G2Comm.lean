@@ -4,6 +4,10 @@ public import CFSG.Quasithin.MS93.M15WeylQ
 public import CFSG.Quasithin.Background.SmithB42G2Nat
 public import CFSG.Quasithin.Background.SmithB51Sp4Sec
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2NormZorn
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -72,7 +76,7 @@ theorem MS15Hyp.offender_quot (hV : ∀ v : V, v ^ 2 = 1) (h : MS15Hyp X K)
     autSec A ⊤ (fixV K) ≠ ⊥ ∧ IsElemAbelian2 (autSec A ⊤ (fixV K)) ∧
       Nat.card (Sec (⊤ : Subgroup V) (fixV K)) ≤
         Nat.card (autSec A ⊤ (fixV K)) * Nat.card (fixV (autSec A ⊤ (fixV K))) := by
-  have hAW : A ≤ stabSub (⊤ : Subgroup V) := MS15Hyp.le_stabSub_top A
+  have hAW : A ≤ stabSub (⊤ : Subgroup V) := HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' A
   have hAC : A ≤ stabSub (fixV K) := hAX.trans h.le_stabSub
   have hfA := h.faithful_le hV hAX
   have hcA : Nat.card (autSec A ⊤ (fixV K)) = Nat.card A := by
@@ -117,12 +121,12 @@ theorem MS15Hyp.offender_le_g2 (hV : ∀ v : V, v ^ 2 = 1) (h : MS15Hyp X K) {n 
   have : Fintype F₁ := Fintype.ofFinite F₁
   have hFc : Fintype.card F₁ = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hF₁]
   have : CharP F₁ 2 := charP_of_card_eq_prime_pow hFc
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hF₁
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hF₁
   have heq : ⁅quasithinG2 F₁, quasithinG2 F₁⁆ = quasithinG2 F₁ :=
-    (g2Derived_eq hc0 hc1).trans
+    (Vol2.KGNat.commutator_quasithinG2_eq hc0 hc1).trans
       CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup.symm
   have hR : (FFModel.zornQ (quasithinG2 F₁)).Realizes (autSec K ⊤ (fixV K)) ⊤ ⊥ :=
-    ⟨_, FFC.Sp4Off.realizesVia_autSec (MS15Hyp.le_stabSub_top K) (h.le.trans h.le_stabSub)
+    ⟨_, FFC.Sp4Off.realizesVia_autSec (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' K) (h.le.trans h.le_stabSub)
       (h.faithful_le hV h.le) hπ₁⟩
   have hR' : (FFModel.zornQ ⁅quasithinG2 F₁, quasithinG2 F₁⁆).Realizes
       (autSec K ⊤ (fixV K)) ⊤ ⊥ := by
@@ -135,7 +139,7 @@ theorem MS15Hyp.offender_le_g2 (hV : ∀ v : V, v ^ 2 = 1) (h : MS15Hyp X K) {n 
     (autSec_mono hAX ⊤ (fixV K)).trans (h.ffHyp hV).le_normalizer
   obtain ⟨hĀK, -, -⟩ := (B42G2.offender_facts hF₁ hn hfc hĀN hĀe).2 hĀ1 hĀcard
   intro a ha
-  have h1 : B5.secHom X (MS15Hyp.le_stabSub_top X) h.le_stabSub ⟨a, hAX ha⟩ ∈
+  have h1 : B5.secHom X (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' X) h.le_stabSub ⟨a, hAX ha⟩ ∈
       autSec K ⊤ (fixV K) := hĀK ((h.mem_autSec_iff hAX).2 ⟨⟨a, hAX ha⟩, ha, rfl⟩)
   obtain ⟨k, hk, hka⟩ := (h.mem_autSec_iff h.le).1 h1
   have hk' := h.secHom_injective hV hka
@@ -171,7 +175,7 @@ theorem g2Comm_large (hV : ∀ v : V, v ^ 2 = 1) (h : MS15Hyp X K) {n : ℕ} (hn
     intro g
     ext q
     obtain ⟨w, rfl⟩ := e.surjective q
-    rw [H13.congr_apply_eq, heq]
+    rw [spinAt_congr_apply, heq]
   have hAρ : A.map (MulAut.congr e).toMonoidHom ≤ (weylAct hZ).range := by
     rintro _ ⟨a, ha, rfl⟩
     obtain ⟨g, hg⟩ := hβ.1 ⟨a, hAK ha⟩
@@ -204,7 +208,7 @@ theorem g2Comm_two
     (hcard : Nat.card V ≤ Nat.card A * Nat.card ↥(fixQuot A (fixV K))) (v : V) :
     (v ∈ fixV K ∧ v ≠ 1) ↔ (v ∈ commV A ∧ ∀ a ∈ A, ∀ w : V, a w * w⁻¹ ≠ v) := by
   obtain ⟨F, iF, fF, hF2, hR⟩ := hW
-  have := H13.charP_two_of_natCard_two hF2
+  have := charP_two_of_card_two hF2
   obtain ⟨π, β, hβ⟩ := (H.Mathieu.realizes_iff _ K ⊤ ⊥).1 hR
   set e : V ≃* (H13.zornO0Model (quasithinG2 F)).Mod :=
     H13.realizeEquiv (D := H13.zornO0Model ⁅quasithinG2 F, quasithinG2 F⁆) hβ with he
@@ -238,7 +242,7 @@ theorem g2Comm_two
       exact ⟨k, hk, rfl⟩
     refine ⟨g, fun w => ?_⟩
     have hg' : MulAut.congr e k = H13.g2OAct F g := hg.symm
-    rw [← hg', H13.congr_apply_eq]
+    rw [← hg', spinAt_congr_apply]
   set e₂ : V ≃* WeylQ F ⊥ := e with he₂
   set ρ : ↥(cayleyGroup F) →* MulAut (WeylQ F ⊥) := (H13.g2OAct F).comp ι.toMonoidHom
     with hρdef
@@ -272,7 +276,7 @@ theorem g2Comm_two
     omega
   have hS : (rbar ⊥).comap e₂.toMonoidHom = fixV K := by
     refine Subgroup.eq_of_le_of_card_ge (fun v hv => hfixR v hv) ?_
-    have h1 := card_comap_eq_mul (f := e₂.toMonoidHom) e₂.surjective (rbar ⊥)
+    have h1 := FeitThompson.natCard_comap_of_surjective (f := e₂.toMonoidHom) e₂.surjective (rbar ⊥)
     rw [(MonoidHom.ker_eq_bot_iff _).2 e₂.injective, Subgroup.card_bot, mul_one, hcR] at h1
     rw [h1, hC2]
   have hC : ∀ v, v ∈ fixV K ↔ e₂ v ∈ rbar ⊥ := by

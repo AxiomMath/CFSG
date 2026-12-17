@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4KSwZOne
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem fusion_of_unitaryFusion
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hU3, hL34, -, hS, haS, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   have ha2 : orderOf a = 2 := hU3.1
   have haK : a ∈ coreActionKernel J := GrS4.mem_coreActionKernel_of_le_centralizer hJa
   have hS2 : IsPGroup 2 S := GrS4.isPGroup_of_isSylowTwoIn hS
@@ -101,7 +102,7 @@ theorem fusion_of_unitaryFusion
     · have hZ : S ⊓ zStarIn J ≠ ⊥ := fun h => by
         rw [h, Subgroup.card_bot] at hZ16
         norm_num at hZ16
-      have haJ : a ∈ J := hEJ hZ (mem_inf.mpr ⟨haE, mem_sup_right haK⟩)
+      have haJ : a ∈ J := hEJ hZ (mem_inf.mpr ⟨haE, Subgroup.mem_sup_right haK⟩)
       have hZJ : zStarIn J = J ⊓ coreActionKernel J := GSThmB.map_fusionZStar_eq J
       have haZ : a ∈ zStarIn J := by
         rw [hZJ]
@@ -166,7 +167,7 @@ theorem false_of_fusion
       exact fun s hs => mem_centralizer_singleton_iff.mpr (hcent s hs)⟩
   rcases hHS G hnab M hMtop a ha2 hTa hfix with ⟨M', hM'⟩ | ⟨n, -, ⟨e⟩⟩
   · obtain ⟨-, ⟨hAe, hA8⟩, -⟩ := hrun
-    obtain ⟨V, hVA, hV4⟩ := exists_le_card_four hAe.isPGroup (by omega)
+    obtain ⟨V, hVA, hV4⟩ := LocalAnalysis.WeakClosure81.exists_subgroup_card_four hAe.isPGroup (by omega)
     have hJ1 : J ≠ ⊥ := by
       intro hJb
       have hd : Nat.card (↥J ⧸ Open.fusionZStar ↥J) ∣ Nat.card ↥J :=

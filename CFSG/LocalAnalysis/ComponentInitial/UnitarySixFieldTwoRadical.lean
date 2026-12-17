@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoMatrices
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -145,21 +148,12 @@ section Commutators
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_mul_left_of_mem_center {a b c : G}
-    (hbc : ⁅b, c⁆ ∈ Subgroup.center G) : ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
-  rw [commutatorElement_mul_left_eq, Subgroup.mem_center_iff.mp hbc a, mul_inv_cancel_right,
-    ← Subgroup.mem_center_iff.mp hbc]
-
 theorem commutatorElement_sq_left {a b : G} (hab : a * ⁅a, b⁆ = ⁅a, b⁆ * a) :
     ⁅a ^ 2, b⁆ = ⁅a, b⁆ ^ 2 := by
   simp only [commutatorElement_def, sq] at hab ⊢
   calc a * a * b * (a * a)⁻¹ * b⁻¹ = a * (a * b * a⁻¹ * b⁻¹) * (b * a⁻¹ * b⁻¹) := by group
     _ = (a * b * a⁻¹ * b⁻¹) * a * (b * a⁻¹ * b⁻¹) := by rw [hab]
     _ = (a * b * a⁻¹ * b⁻¹) * (a * b * a⁻¹ * b⁻¹) := by group
-
-theorem commutatorElement_conj (g x y : G) : ⁅g * x * g⁻¹, g * y * g⁻¹⁆ = g * ⁅x, y⁆ * g⁻¹ := by
-  simp only [commutatorElement_def]
-  group
 
 end Commutators
 
@@ -243,10 +237,10 @@ theorem commutator_eq_one_basic {x₀ y₀ : E}
       ⁅x, x₀⁆ ∈ Subgroup.center E := fun hx => hC (map_commutator_nMat hx hx₀)
   have h5 : ⁅x₀, y₀⁆ ^ 5 = 1 := by
     have h1 := commutatorElement_eq_one_of_mem_center_left (hC (isLift_one_iff.mp hX)) x₀
-    rw [commutatorElement_mul_left_of_mem_center (hcen hx₅),
-      commutatorElement_mul_left_of_mem_center (hcen hx₄),
-      commutatorElement_mul_left_of_mem_center (hcen hx₃),
-      commutatorElement_mul_left_of_mem_center (hcen hx₂), e₁, e₂, e₃, e₄, e₅] at h1
+    rw [CFSG.commutatorElement_mul_left_of_mem_center (hcen hx₅),
+      CFSG.commutatorElement_mul_left_of_mem_center (hcen hx₄),
+      CFSG.commutatorElement_mul_left_of_mem_center (hcen hx₃),
+      CFSG.commutatorElement_mul_left_of_mem_center (hcen hx₂), e₁, e₂, e₃, e₄, e₅] at h1
     rw [show ∀ z : E, z ^ 5 = z * z * z * z * z from fun z => by
       simp only [pow_succ, pow_zero, one_mul]]
     exact h1

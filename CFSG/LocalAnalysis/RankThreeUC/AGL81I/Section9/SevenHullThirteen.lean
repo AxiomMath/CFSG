@@ -72,7 +72,7 @@ theorem oPPrimeHull_seven_sl3_thirteen : oPPrimeHull 7 (⊤ : Subgroup SL(3, ZMo
   exact oPPrimeHull_top_eq_top_of_dichotomy (by norm_num)
     (CFSG.HardMathSupport.Cooperstein.Coordinator.StarAux.normal_le_center_or_eq_top
       (Group.isPerfect_def.mp
-        (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl))
+        (ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl))
       (CFSG.LinearGroups.linear_projective_simple (by norm_num) (Or.inl le_rfl)).2.1)
     slThreeSeven_pow slThreeSeven_not_mem_center
 

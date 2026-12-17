@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Wrapper
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25D44
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25Borel
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FIa
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.Defs
 
 public section
 
@@ -55,9 +56,9 @@ theorem input25_4_of_narrow (F : Input25_4FactsNarrow) : Input25_4 := by
     rw [hcent] at hJ' huniq
     have hJJ : J = J' := huniq J hJ
     subst hJJ
-    exact IsLThreeFour.of_mulEquiv e hJ34
+    exact I28_8.isLThreeFour_of_equiv e hJ34
   · right
-    have hqs := isQuasisimple_quotient_of_glaPComponent Nat.prime_three hK
+    have hqs := LocalBalance.isQuasisimple_quot_of_component Nat.prime_three hK
     have hcore0 : GLAPPrimeCore 3 (barOf 3 K) = ⊥ := glaPPrimeCore_quotient_eq_bot Nat.prime_three
     have hbN₀ : b₀ ∈ Subgroup.normalizer (K : Set G) := hBN hb₀B
     rcases F.up34 G X K hX hK b₀ (hBX hb₀B) hbN₀ hb₀3 hb₀d J hJ hJ34 with ⟨h, hdiag⟩ | h | ⟨hD4, hcen⟩
@@ -67,7 +68,7 @@ theorem input25_4_of_narrow (F : Input25_4FactsNarrow) : Input25_4 := by
         refine ⟨barAut 3 K ⟨b₀, hbN₀⟩, ⟨⟨b₀, hbN₀⟩, ?_, rfl⟩, ?_, hdiag⟩
         · exact Subgroup.mem_subgroupOf.2 hb₀B
         · intro h1
-          exact hb₀d ((LocalBalance.Lemma54Ns.mem_centralizerQuot_iff_barAut' 3 (J := K)
+          exact hb₀d ((LocalBalance.mem_centralizerQuot_iff_barAut 3 (J := K)
             ⟨b₀, hbN₀⟩).2 h1)
       exact genL364Narrow_of_rank3 (l364Rank3Gen_of_heis F.heis) _ hqs hcore0 h _
         (c25Img_isElemAbelian hBel) hα

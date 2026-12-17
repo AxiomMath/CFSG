@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.LamLike2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.L34CoverProfile
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.EvenSporadicStandard.L34Q8
 open CFSG.EvenSporadicStandard.Induction CFSG.EvenSporadicStandard.Solomon78 Subgroup
 
 variable {K : Type} [Group K] {α : MulAut K}
-
-theorem mul_comm_of_forall_sq {X : Type*} [Group X] {P : Subgroup X} (h : ∀ x ∈ P, x * x = 1)
-    {x y : X} (hx : x ∈ P) (hy : y ∈ P) : x * y = y * x := by
-  have hxy : x * y * (x * y) = 1 := h _ (P.mul_mem hx hy)
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (h x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (h y hy)
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hx', hy']
 
 theorem not_lamLike_of_nonsolvable (h : ¬ Group.IsSolvable ↥(fixSubgroup α)) (b : ℕ) :
     ¬ LamLike b ↥(fixSubgroup α) ∧ ¬ LamLike b (↥(fixSubgroup α) × Multiplicative (ZMod 2)) ∧
@@ -42,7 +34,7 @@ theorem not_lamLike_of_nonabelian (h : NonabelianTwoIn α) (b : ℕ) :
       ⟨q, hPf q hq⟩ * ⟨p, hPf p hp⟩ := fun e => hpq (congrArg Subtype.val e)
   have h1 : ¬ LamLike b ↥(fixSubgroup α) := fun hl => hne (hl.2.1 P' hP' _ hp' _ hq')
   have h2 : ¬ LamLike2 b ↥(fixSubgroup α) := fun hl =>
-    hne (mul_comm_of_forall_sq (hl.2 P' hP').1 hp' hq')
+    hne (comm_of_sq (hl.2 P' hP').1 hp' hq')
   exact ⟨h1, fun hl => h1 (hl.of_injective (inl_injective' _ _)), h2,
     fun hl => h2 (hl.of_injective (inl_injective' _ _))⟩
 

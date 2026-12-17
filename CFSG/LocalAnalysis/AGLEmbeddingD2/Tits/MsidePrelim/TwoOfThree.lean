@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec3.TwoOfThreeNormal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.ThompsonTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.QuaternionEscape
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,39 +18,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (D2L34BetaConf3 D2Amb3)
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_map_subtype_of_normal {X : Subgroup G} {N : Subgroup ↥X} (hN : N.Normal) :
-    X ≤ Subgroup.normalizer ((N.map X.subtype : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    exact ⟨⟨x, hx⟩ * n * ⟨x, hx⟩⁻¹, hN.conj_mem n hn ⟨x, hx⟩, rfl⟩
-  · rintro ⟨n, hn, hne⟩
-    refine ⟨⟨x, hx⟩⁻¹ * n * ⟨x, hx⟩, by simpa using hN.conj_mem n hn ⟨x, hx⟩⁻¹, ?_⟩
-    have hne' : (n : G) = x * y * x⁻¹ := hne
-    show x⁻¹ * (n : G) * x = y
-    rw [hne']
-    group
-
-omit [Finite G] in
-theorem generalizedFitting_eq_pCore_of_charTwo [Finite G] {X : Subgroup G} (h : CharTwo X) :
-    CFSG.generalizedFitting ↥X = CFSG.pCore 2 ↥X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore ↥X 2).mp ?_
-  intro x hx
-  have hx' : (x : G) ∈ X ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G) := by
-    refine Subgroup.mem_inf.mpr ⟨x.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨r, hr, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx r hr)
-  obtain ⟨y, hy, hyx⟩ := h hx'
-  rwa [← Subtype.ext hyx]
-
-omit [Finite G] in
-theorem charTwo_of_le_of_pCoreOf_le {Y P : Subgroup G} (hYP : Y ≤ P) (hP : CharTwo P)
-    (hR : pCoreOf 2 P ≤ Y) : CharTwo Y := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hP hYP hR
 
 omit [Finite G] in
 theorem exists_mul_of_mem_sup_of_permute {T B U : Subgroup G} (hUT : U ≤ T)
@@ -70,7 +40,7 @@ theorem card_sup_of_permute {T B U : Subgroup G} (hT2 : IsPGroup 2 T) (hB9 : Nat
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hU2 : IsPGroup 2 U := hT2.to_le hUT
   obtain ⟨k, hk⟩ := hU2.exists_card_eq
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hBU
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBU
   have hUB : U ⊓ B = ⊥ :=
     (Subgroup.disjoint_of_coprime_natCard (by
       rw [hk, hB9]
@@ -79,7 +49,7 @@ theorem card_sup_of_permute {T B U : Subgroup G} (hT2 : IsPGroup 2 T) (hB9 : Nat
   have hTn : T ≤ Subgroup.normalizer ((U ⊔ B : Subgroup G) : Set G) := by
     rw [sup_comm]
     exact hTBU
-  have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hTn
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTn
   have hI : (U ⊔ B) ⊓ T = U := by
     have hle : U ≤ (U ⊔ B) ⊓ T := le_inf le_sup_left hUT
     refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
@@ -275,9 +245,9 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.two_of_three_
       le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 H) (hO2W.trans hc.esc.primeCore_le)
     have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hO2HM
       (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)) hO2p
-    exact hle.trans (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+    exact hle.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
   have hchar : CharTwo (T ⊔ B) :=
-    charTwo_of_le_of_pCoreOf_le (sup_le hTH hBH) hHc (hO2.trans le_sup_left)
+    Quasithin.H13.charTwo_of_le_ch615 (sup_le hTH hBH) hHc (hO2.trans le_sup_left)
   exact CFSG.AGLEmbeddingD2.Tits.MsidePrelim.two_of_three_normalized hT.2.1 hBel hB9 inf_le_left
     hBU hTBU hchar
     (D2L34BetaConf3.exists_quaternion_le_autIn_of_nine hc hR9 hT hBHM hBp hB9 hBU hTBU)

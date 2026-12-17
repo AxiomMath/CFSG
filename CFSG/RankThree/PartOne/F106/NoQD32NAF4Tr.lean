@@ -154,7 +154,7 @@ theorem trI_of_hasBits {g : adjointGroup ReeTag.F4.tag K} {A : ℕ} (hg : HasBit
     rw [e1, e2, hlab p hd]
     have e3 := posCoord_toEnd_posVec (K := K) A (c := p) (p := p) hp52 hp52
     unfold posCoord at e3
-    rw [dite_eq_left hd, Finsupp.lapply_apply] at e3
+    rw [dite_eq_left hd, FunLike.evalLinearMap_apply] at e3
     exact e3
   · intro a ha b hb hab
     have ha' := hdim a (List.mem_toFinset.1 ha)

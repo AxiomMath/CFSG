@@ -23,7 +23,7 @@ theorem caseA_unique_involution (h172 : Lemma17_2) {G : Type} [Group G] [Finite 
     rw [hMC]; exact Subgroup.mem_centralizer_singleton_iff
   have hDM : pPrimeCoreOf 2 M ≤ M := Subgroup.map_subtype_le _
   have hDn : ∀ m ∈ M, ∀ d ∈ pPrimeCoreOf 2 M, m * d * m⁻¹ ∈ pPrimeCoreOf 2 M :=
-    fun m hm d hd => pPrimeCoreOf_norm hm hd
+    fun m hm d hd => Bender.Thm2.L915.pPrimeCoreOf_conj hm hd
   have hNorm : normalizer (pPrimeCoreOf 2 M : Set G) = M :=
     normalizer_eq_of_coatom hcoat hD1 hDM hDn
   have hCD : ∀ w ∈ centralizer (pPrimeCoreOf 2 M : Set G), w ∈ M := fun w hw =>

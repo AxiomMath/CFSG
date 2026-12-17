@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -64,12 +67,6 @@ theorem pow_nine_eq_one_of_mem_t27Units {t : Kˣ × Kˣ × Kˣ} (ht : t ∈ t27U
 @[expose] noncomputable def t27Conj (h : GL (Fin 3) K) : Subgroup (GL (Fin 3) K) :=
   (t27Units K).map ((MulAut.conj h).toMonoidHom.comp diagHom)
 
-theorem det_conj_eq (h y : GL (Fin 3) K) :
-    ((h * y * h⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (y : Matrix (Fin 3) (Fin 3) K).det := by
-  have h1 := congrArg Units.val (det_inv_conj h⁻¹ y)
-  rwa [inv_inv, GeneralLinearGroup.val_det_apply, GeneralLinearGroup.val_det_apply] at h1
-
 theorem det_diagHom (t : Kˣ × Kˣ × Kˣ) :
     ((diagHom t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
       ((t.1 * t.2.1 * t.2.2 : Kˣ) : K) := by
@@ -83,12 +80,6 @@ theorem scalar_eq_diagHom (ζ : Kˣ) :
   congr 1
   funext i
   fin_cases i <;> rfl
-
-theorem det_scalar_eq (ζ : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) ζ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (ζ : K) ^ 3 := by
-  rw [scalar_eq_diagHom, det_diagHom]
-  simp [pow_three, mul_assoc]
 
 theorem t27Conj_le_slPi {π : Bool} {p f : ℕ} (hK : PiField π p f K)
     (h9 : 9 ∣ qSubPi π (p ^ f)) {h : GL (Fin 3) K} (hh : h ∈ glPi π 3 (p ^ f) K) :
@@ -105,27 +96,6 @@ theorem t27Conj_le_slPi {π : Bool} {p f : ℕ} (hK : PiField π p f K)
   refine ⟨mul_mem (mul_mem hh hdH) (inv_mem hh), ?_⟩
   change ((h * diagHom t * h⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1
   rw [det_conj_eq, det_diagHom, ht.2.2, Units.val_one]
-
-theorem exists_pow_three_eq [Finite K] (h9 : 9 ∣ Nat.card K - 1) {ε : Kˣ} (hε : ε ^ 3 = 1) :
-    ∃ μ : Kˣ, μ ^ 3 = ε := by
-  have hcard : Nat.card (rootsOfUnity 9 K) = 9 := CFSG.LinearGroups.card_rootsOfUnity_of_dvd h9
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := rootsOfUnity 9 K)
-  have hog : orderOf g = 9 := by rw [orderOf_eq_card_of_forall_mem_zpowers hg, hcard]
-  have hε9 : ε ∈ rootsOfUnity 9 K := by
-    rw [mem_rootsOfUnity, show (9 : ℕ) = 3 * 3 from rfl, pow_mul, hε, one_pow]
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨ε, hε9⟩)
-  have h3k : g ^ (k * 3) = 1 := by
-    rw [_root_.zpow_mul, hk]
-    apply Subtype.ext
-    change ε ^ 3 = 1
-    exact hε
-  rw [← orderOf_dvd_iff_zpow_eq_one, hog] at h3k
-  obtain ⟨m, hm⟩ : (3 : ℤ) ∣ k := by omega
-  refine ⟨((g ^ m : rootsOfUnity 9 K) : Kˣ), ?_⟩
-  have h1 : (g ^ m) ^ 3 = (⟨ε, hε9⟩ : rootsOfUnity 9 K) := by
-    rw [← hk, hm, ← zpow_natCast, ← _root_.zpow_mul, mul_comm]
-    rfl
-  exact congrArg Subtype.val h1
 
 theorem isTypeC_t27Conj {π : Bool} {p f : ℕ} (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (h9 : 9 ∣ qSubPi π (p ^ f)) {h : GL (Fin 3) K} (hh : h ∈ glPi π 3 (p ^ f) K) :
@@ -174,7 +144,7 @@ theorem isTypeC_t27Conj {π : Bool} {p f : ℕ} (hK : PiField π p f K) (hq : Mo
         change s ∈ rootsOfUnity 3 K at hs
         change u ∈ rootsOfUnity 3 K at hu
         rw [mem_rootsOfUnity] at hs hu
-        obtain ⟨a, ha⟩ := exists_pow_three_eq h9K (ε := (s * u)⁻¹)
+        obtain ⟨a, ha⟩ := exists_pow_three_eq h9K (ζ := (s * u)⁻¹)
           (by rw [inv_pow, mul_pow, hs, hu, mul_one, inv_one])
         have htE : (a, a * s, a * u) ∈ E := by
           refine ⟨?_, ?_, ?_⟩
@@ -223,11 +193,6 @@ end T27
 
 section Main
 
-theorem mk_eq_one_iff_mem_statedScalars' {K : Type} [Field K] {w : GL (Fin 3) K} :
-    ProjGenLinGroup.mk w = 1 ↔ w ∈ StatedScalars (Fin 3) K := by
-  rw [ProjGenLinGroup.mk_eq_one, GeneralLinearGroup.center_eq_range_scalar]
-  rfl
-
 theorem kSL3PiOrder3TypeC : KSL3PiOrder3TypeC := by
   intro π p f K _ hK hq h9 x hx hx3 hx1
   have := hK.finite
@@ -245,17 +210,17 @@ theorem kSL3PiOrder3TypeC : KSL3PiOrder3TypeC := by
   have h9K : 9 ∣ Nat.card K - 1 := dvd_trans hq9 (qSubPi_dvd hK)
   obtain ⟨g, hg, rfl⟩ := hx
   have hg3 : g ^ 3 ∈ StatedScalars (Fin 3) K := by
-    rw [← mk_eq_one_iff_mem_statedScalars', map_pow]
+    rw [← Sec4.mk_eq_one_iff_mem_statedScalars, map_pow]
     exact hx3
   obtain ⟨ε, hε⟩ := hg3
   have hdetg : (g : Matrix (Fin 3) (Fin 3) K).det = 1 := ((mem_slPi_iff hπ).mp hg).2
   have hε3 : ε ^ 3 = 1 := by
     have h1 := congrArg (fun y : GL (Fin 3) K => (y : Matrix (Fin 3) (Fin 3) K).det) hε
-    simp only [det_scalar_eq, Units.val_pow_eq_pow_val, det_pow, hdetg, one_pow] at h1
+    simp only [det_scalar_val, Units.val_pow_eq_pow_val, det_pow, hdetg, one_pow] at h1
     exact Units.ext (by rw [Units.val_pow_eq_pow_val, h1, Units.val_one])
   obtain ⟨μ, hμ⟩ := exists_pow_three_eq h9K hε3
   have hgs : g ∉ StatedScalars (Fin 3) K := fun h =>
-    hx1 (mk_eq_one_iff_mem_statedScalars'.mpr h)
+    hx1 (Sec4.mk_eq_one_iff_mem_statedScalars.mpr h)
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
   have hτ0 : τ ≠ 0 := by
     rintro rfl

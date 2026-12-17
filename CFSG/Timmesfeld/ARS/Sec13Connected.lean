@@ -39,10 +39,10 @@ theorem LeviClosed.of_mem_omegaSet {A A₀ : Subgroup G} (hS : Sec13 R A A₀)
   constructor
   · intro h
     have h1 := (this.1 (h.conjSub g)).conjSub g⁻¹
-    rwa [Plane.conjSub_conjSub_inv, Plane.conjSub_conjSub_inv] at h1
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h1
   · intro h
     have h1 := (this.2 (h.conjSub g)).conjSub g⁻¹
-    rwa [Plane.conjSub_conjSub_inv, Plane.conjSub_conjSub_inv] at h1
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h1
 
 namespace Sec13
 
@@ -133,7 +133,7 @@ theorem exists_mem_centGen_conjSub_eq_of_mem_lambdaSet {B E F : Subgroup G}
   have hU'c : U' ∈ {X | X ∈ leviSet R A A₀ ∧ Commuting X B} := ⟨hU', hU'B⟩
   refine ⟨u⁻¹ * u', Subgroup.mul_mem _ (Subgroup.inv_mem _ (le_gen hUc hu)) (le_gen hU'c hu'),
     ?_⟩
-  rw [conjSub_mul, hEu', ← hFu, Plane.conjSub_conjSub_inv]
+  rw [conjSub_mul, hEu', ← hFu, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
 
 include hcl in
 theorem exists_mem_gen_conjSub_eq {B E F : Subgroup G} (hB : B ∈ lambdaStar R A A₀)

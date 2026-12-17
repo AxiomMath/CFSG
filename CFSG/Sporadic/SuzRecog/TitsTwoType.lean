@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Co1Patterson.TitsMultiCover
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -106,13 +107,6 @@ theorem mem_w_of_mem_v {w : V} {Xv Xw : Subgroup X} (hXw : ∀ g, g ∈ Xw ↔ g
   rw [← hinjv hc.1 hz hcz]
   exact hc.2
 
-theorem mem_v_of_mem_w {v : V} {Xv Xw : Subgroup X} (hXv : ∀ g, g ∈ Xv ↔ g • v = v)
-    (π : Z →* X) {Zv Zw : Subgroup Z} (hinjw : Set.InjOn π Zw) (himw : Zw.map π = Xw)
-    (hvw' : Xv ⊓ Xw ≤ (Zv ⊓ Zw).map π) {z : Z} (hz : z ∈ Zw) (hzv : π z • v = v) : z ∈ Zv := by
-  obtain ⟨c, hc, hcz⟩ := hvw' ⟨(hXv _).2 hzv, himw ▸ Subgroup.mem_map_of_mem π hz⟩
-  rw [← hinjw hc.2 hz hcz]
-  exact hc.1
-
 theorem isCovering_cosetHom₂ (hadj : ∀ (g : X) {a b : V}, Γ.Adj a b → Γ.Adj (g • a) (g • b))
     {v v₁ w : V} (hvv₁ : Γ.Adj v v₁) (hvw : Γ.Adj v w)
     {Xv Xw Xe : Subgroup X} (hXv : ∀ g, g ∈ Xv ↔ g • v = v) (hXw : ∀ g, g ∈ Xw ↔ g • w = w)
@@ -152,7 +146,7 @@ theorem isCovering_cosetHom₂ (hadj : ∀ (g : X) {a b : V}, Γ.Adj a b → Γ.
           have hcv : a'⁻¹ * a ∈ Zv := Zv.mul_mem (Zv.inv_mem ha') ha
           have hce : a'⁻¹ * a ∈ Ze := mem_of_mem_of_smul_eq' hXv hXe π hinjv himv hve hcv hc
           have hsc : s⁻¹ * (a'⁻¹ * a) * s ∈ Zv := by
-            refine mem_of_mem_of_smul_eq hXv π hinje hime hve
+            refine mem_v_of_mem_w hXv π hinje hime hve
               (Ze.mul_mem (Ze.mul_mem (Ze.inv_mem hsZe) hce) hsZe) ?_
             rw [map_mul, map_mul, mul_smul, mul_smul, hsv, hc, map_inv, inv_smul_eq_iff, hsv]
           congr 1
@@ -363,9 +357,9 @@ theorem reachable_cosetGraph₂ {v v₁ : V} {Xv Xe : Subgroup X} (hXv : ∀ g, 
         cosetGraph₂_adj_inl_inr.2 ⟨x, rfl, QuotientGroup.eq.2 (by simpa using hx)⟩
       exact h₁.reachable.trans h₂.symm.reachable
     · rcases (hXe (π x)).1 (hime ▸ Subgroup.mem_map_of_mem π hx) with ⟨h, -⟩ | ⟨h, -⟩
-      · rw [hone x (Tits.mem_of_mem_of_smul_eq hXv π hinje hime hve hx h)]
+      · rw [hone x (mem_v_of_mem_w hXv π hinje hime hve hx h)]
       · refine SimpleGraph.Adj.reachable ?_
-        have hsx : s⁻¹ * x ∈ Zv := Tits.mem_of_mem_of_smul_eq hXv π hinje hime hve
+        have hsx : s⁻¹ * x ∈ Zv := mem_v_of_mem_w hXv π hinje hime hve
           (Ze.mul_mem (Ze.inv_mem hsZe) hx)
           (by rw [map_mul, mul_smul, h, map_inv, inv_smul_eq_iff, hsv])
         rw [cosetGraph₂_adj_inl_inl]

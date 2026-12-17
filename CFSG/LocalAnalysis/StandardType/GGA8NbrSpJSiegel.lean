@@ -12,11 +12,6 @@ open CFSG.Assembly CFSG.Open CFSG.StandardType
 open CFSG.StandardType.CoordSp CFSG.LieType.Universal.Symplectic.SpExtras
 open CFSG.ClassicalInvolution.Models.SymplecticPairs
 
-private theorem a8jg_permMatrix_apply {F : Type} [Field F] {n : ℕ} (σ : Equiv.Perm (Fin n))
-    (i j : Fin n) :
-    Equiv.Perm.permMatrix F σ i j = if σ i = j then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-
 private theorem a8jg_signedPerm_false_inv_inl (π : Equiv.Perm (Fin 3)) (i : Fin 3) :
     (CoordSp.signedPerm (fun _ => false) π)⁻¹ (Sum.inl i) = Sum.inl (π⁻¹ i) := by
   rw [Equiv.Perm.inv_def, Equiv.symm_apply_eq]

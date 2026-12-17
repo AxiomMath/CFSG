@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.L34KB
 public import CFSG.Certificates.Kernel.L34KSnd.Run
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -28,7 +29,7 @@ theorem genStepB_eq (t row k c : Nat) :
       else if fget row k ew < c then (if eqb k t (T (fget row k ew)) = true then c else 0)
       else if fget row k ew = c then (if T c = st k t then c + 1 else 0) else 0 := by
   unfold genStepB
-  simp only [strictN_app, nIf_ite, Nat.beq_eq, Nat.blt_eq]
+  simp only [QMdlK.strictN_q, nIf_eq, Nat.beq_eq, Nat.blt_eq]
 
 theorem genStepB_spec {k t row c r : Nat} (hst : ∀ t, P t → P (st k t))
     (heq : ∀ t y, P t → P y → eqb k t y = true → y = st k t) (hP : P t)
@@ -76,7 +77,7 @@ theorem pointRecB_zero (i : Nat) : ∀ r, pointRecB ng st eqb T E ew i r 0 = 0
   | r + 1 => by
     have s : pointRecB ng st eqb T E ew i (r + 1) 0 = pointRecB ng st eqb T E ew i r
         (genStepB st eqb T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) 0) :=
-      strictN_app (genStepB st eqb T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) 0)
+      QMdlK.strictN_q (genStepB st eqb T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) 0)
         (pointRecB ng st eqb T E ew i r)
     rw [s, genStepB_zero]
     exact pointRecB_zero i r
@@ -92,11 +93,11 @@ theorem pointRecB_spec (hst : ∀ k < ng, ∀ t, P t → P (st k t))
   | r + 1, hr1, c, x, hI, hr, h0 => by
     have s : pointRecB ng st eqb T E ew i (r + 1) c = pointRecB ng st eqb T E ew i r
         (genStepB st eqb T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) :=
-      strictN_app (genStepB st eqb T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) c)
+      QMdlK.strictN_q (genStepB st eqb T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) c)
         (pointRecB ng st eqb T E ew i r)
     have sW : pointRecW ng st T E ew i (r + 1) c = pointRecW ng st T E ew i r
         (genStepW st T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) :=
-      strictN_app (genStepW st T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) c)
+      QMdlK.strictN_q (genStepW st T ew (T i) (E i) (Nat.sub (Nat.sub ng r) (nat_lit 1)) c)
         (pointRecW ng st T E ew i r)
     rw [s] at hr
     have hk : Nat.sub (Nat.sub ng r) (nat_lit 1) < ng := by
@@ -113,20 +114,20 @@ theorem pointRecB_spec (hst : ∀ k < ng, ∀ t, P t → P (st k t))
 theorem pointStepB_eq (i c : Nat) :
     pointStepB ng st eqb T E ew i c = pointRecB ng st eqb T E ew i ng c := by
   unfold pointStepB
-  rw [strictN_app, strictN_app]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   rfl
 
 theorem pointStepW_rec (i c : Nat) :
     pointStepW ng st T E ew i c = pointRecW ng st T E ew i ng c := by
   unfold pointStepW
-  rw [strictN_app, strictN_app]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   rfl
 
 theorem runFB_succ (len lo c : Nat) :
     runFB ng st eqb T E ew (len + 1) lo c =
       runFB ng st eqb T E ew len (Nat.succ lo) (nIf(Nat.blt lo c, pointStepB ng st eqb T E ew lo c,
         nat_lit 0)) :=
-  strictN_app _ _
+  QMdlK.strictN_q _ _
 
 theorem runFB_zero : ∀ len lo, runFB ng st eqb T E ew len lo 0 = 0
   | 0, _ => rfl
@@ -203,7 +204,7 @@ theorem baseEqL_spec {w m : Nat} {G : Nat → Nat} {k t y : Nat} :
   | [], _ => fun b hb => absurd hb List.not_mem_nil
   | a :: B, h => by
     unfold baseEqL at h
-    rw [strictB_app] at h
+    rw [CFSG.KS.Raw.strictB_eq] at h
     change Bool.rec (motive := fun _ => Bool) false (List.rec (motive := fun _ => Bool) true
       (fun b _ ih => bAnd(Nat.beq (pg w m y b) (pg w m (G k) (pg w m t b)), ih)) B)
       (Nat.beq (pg w m y a) (pg w m (G k) (pg w m t a))) = true at h
@@ -213,7 +214,7 @@ theorem baseEqL_spec {w m : Nat} {G : Nat → Nat} {k t y : Nat} :
     · rw [ha] at h
       have hB : baseEqL w m G B k t y = true := by
         unfold baseEqL
-        rw [strictB_app]
+        rw [CFSG.KS.Raw.strictB_eq]
         exact h
       intro b hb
       rcases List.mem_cons.1 hb with e | e

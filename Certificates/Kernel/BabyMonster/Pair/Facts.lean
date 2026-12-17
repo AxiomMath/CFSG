@@ -6,6 +6,7 @@ public import Certificates.Kernel.BabyMonster.Pair.QBindB
 public import Certificates.Kernel.BabyMonster.Seeds
 public import CFSG.Monster.B.Dyadic.PairK
 public import Certificates.Kernel.BabyMonster.Pair.WChain
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -65,7 +66,7 @@ theorem BWK_eq :
     obtain ⟨j, hj, rfl⟩ := List.mem_map.1 (List.mem_of_mem_tail hX)
     have := conjWord_range j hj
     exact wf_Qs (j - 1) (by omega)
-  rw [BWK, hmap, wordL_eq, List.map_cons, List.prod_cons, ← foldl_mul_eq]
+  rw [BWK, hmap, wordL_eq, List.map_cons, List.prod_cons, ← CFSG.br_foldl]
   exact stripMat_wchain wchain hwf NativePair24.wf_Q17
 
 theorem F0K_eq : F0K = stripMat NativePair24.F0 := by
@@ -91,7 +92,7 @@ theorem probe_eq :
     cases l
     · exact NativePair24.wf_Q25
     · exact NativePair24.wf_F
-  rw [probeProdK, hmap, probeL_eq, List.map_cons, List.prod_cons, ← foldl_mul_eq]
+  rw [probeProdK, hmap, probeL_eq, List.map_cons, List.prod_cons, ← CFSG.br_foldl]
   exact stripMat_wchain prchain hwf NativePair24.wf_F
 
 theorem f_sq : stripMat NativePair24.F * stripMat NativePair24.F = 1 := by
@@ -125,7 +126,7 @@ theorem factPair_of : FactPair := by
   · rw [FK, TK, genA₁_eq_stripMat, ta]
   · rw [qmat25, TK, genA₂_eq_stripMat, tb]
   · rw [FK, f_sq]
-  · rw [qmat25, pow_succ, pow_two, bcube]
+  · rw [qmat25, pow_succ, pow_two, CertificateChecks.KernelBM.Fix.q25cube]
   · rw [qmat25]
     exact bne
   · rw [hAB, ab_pow]

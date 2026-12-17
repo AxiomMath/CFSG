@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Base.PsiV
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -16,8 +17,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.ScalarKernel CFSG.Monster.B.Co2
 
 attribute [local instance] restAction
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 theorem hInt_pairVec_01_0j : ∀ j : Fin 24, j ≠ 0 → j ≠ 1 → ∀ b : ZMod 2,
     hInt (pairVec 0 1 0) (pairVec 0 j b) = 2 := by

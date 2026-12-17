@@ -58,7 +58,7 @@ theorem canonMember_eq_of_isClassicalMember {J : Subgroup G} {z : G}
     sup_le Subgroup.le_normalizer fun n hn => (hNtq hn).1
   have hJn : (J.subgroupOf Z).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hJZ).mpr hZnorm
-  have hJC : J ≤ C := isSubnormal_le hJ.subnormal
+  have hJC : J ≤ C := IsSubnormal.le hJ.subnormal
   have hNC : N ≤ C := by
     rw [hN]
     exact oddCoreIn_le C

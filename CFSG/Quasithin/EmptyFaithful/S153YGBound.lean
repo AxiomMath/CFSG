@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153YGD0
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -17,7 +20,7 @@ variable {H S L : Subgroup G} (C : GCfg H S L)
 include C
 
 theorem card_Q : Nat.card ↥(pCoreOf 2 H) = 16 * Nat.card ↥(blockD S L) := by
-  have h := B2F.card_sup_mul_card_inf_of_commute
+  have h := card_sup_mul_card_inf_of_comm
     (fun u hu d hd => C.U_comm_D hu hd : ∀ u ∈ C.U, ∀ d ∈ blockD S L, u * d = d * u)
   rw [C.U_inf_D, Subgroup.card_bot, C.card_U] at h
   rw [C.Q_eq]
@@ -83,7 +86,7 @@ theorem Dx_le_D_sup_W : conjR (blockD S L) x ≤ blockD S L ⊔ (C.U ⊓ conjR C
   obtain ⟨a, ha, v, hv, hdeq⟩ := hB'
   have hdeq' : d' = a * v := hdeq.symm
   subst hdeq'
-  obtain ⟨d₀, hd₀, u, hu, rfl⟩ := C5.mem_sup_of_commute
+  obtain ⟨d₀, hd₀, u, hu, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun d hd u hu => (C.U_comm_D hu hd).symm : ∀ d ∈ blockD S L, ∀ u ∈ C.U, d * u = u * d) ha
   set w : G := u * v with hw
   have hd₀U : ∀ u' ∈ C.U, d₀ * u' = u' * d₀ := fun u' hu' => (C.U_comm_D hu' hd₀).symm
@@ -114,7 +117,7 @@ theorem Dx_le_D_sup_W : conjR (blockD S L) x ≤ blockD S L ⊔ (C.U ⊓ conjR C
     have hvc : v ∈ conjR C.U x ⊓ Subgroup.centralizer (C.U : Set G) := by
       refine ⟨hv, Subgroup.mem_centralizer_iff.2 fun u' hu' => ?_⟩
       have h1 := hwU u' hu'
-      have h2 : u * u' = u' * u := B2F.isElemAbelian_comm C.hU hu hu'
+      have h2 : u * u' = u' * u := LocalAnalysis.RankThreeTheoremC.parity_comm C.hU hu hu'
       have e : u * v * u' = u * (v * u') := by group
       have e' : u' * (u * v) = (u' * u) * v := by group
       rw [hw, e, e', ← h2, mul_assoc] at h1
@@ -145,16 +148,16 @@ theorem card_blockD_le_four : Nat.card ↥(blockD S L) ≤ 4 := by
     exact this
   have hDD' : ∀ a ∈ D, ∀ b ∈ D', a * b = b * a := by
     intro a ha b hb
-    obtain ⟨d₀, hd₀, w, hw, rfl⟩ := C5.mem_sup_of_commute hDW (m.Dx_le_D_sup_W C hb)
-    have h1 : a * d₀ = d₀ * a := B2F.isElemAbelian_comm hDe ha hd₀
+    obtain ⟨d₀, hd₀, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hDW (m.Dx_le_D_sup_W C hb)
+    have h1 : a * d₀ = d₀ * a := LocalAnalysis.RankThreeTheoremC.parity_comm hDe ha hd₀
     calc a * (d₀ * w) = (a * d₀) * w := by group
       _ = (d₀ * a) * w := by rw [h1]
       _ = d₀ * (a * w) := by group
       _ = d₀ * (w * a) := by rw [hDW a ha w hw]
       _ = d₀ * w * a := by group
-  have h1 := B2F.card_sup_mul_card_inf_of_commute hDD'
+  have h1 := card_sup_mul_card_inf_of_comm hDD'
   rw [m.D_inf_conj C, Subgroup.card_bot, mul_one] at h1
-  have h2 := B2F.card_sup_mul_card_inf_of_commute hDW
+  have h2 := card_sup_mul_card_inf_of_comm hDW
   rw [hDW0, Subgroup.card_bot, mul_one, hW4] at h2
   have h3 : Nat.card ↥(D ⊔ D') ≤ Nat.card ↥(D ⊔ W) :=
     Subgroup.card_le_of_le (sup_le le_sup_left (m.Dx_le_D_sup_W C))

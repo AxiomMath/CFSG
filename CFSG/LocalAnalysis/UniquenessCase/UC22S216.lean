@@ -19,6 +19,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214a
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -63,11 +65,11 @@ theorem uc22s216_eq_J1_of_isSpor {D : Data G} {Ch : Choice2011 G} (h3 : S21_3 D 
   obtain ⟨S, Bφ, hS, hBφab, hBφo, hperm, hact⟩ := uc22s216_exists_inner_permutes
     (uc22s216_center_barInf_eq_bot hL)
     (fun σ hσ => uc22s216_mem_range_conj_of_isSpor hout hL hs hσ)
-    (uc22p2214_isSylowOf_inf D.sylowM hL.1) D.sylowM.isPGroup hBN hBT hBab hBo
+    (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) D.sylowM.isPGroup hBN hBT hBab hBo
   have := hBφab
   have hB3 : IsPGroup 3 ↥Bφ :=
     F10.isPGroup_three_of_permutes_spor hK hsJ hs hS inferInstance hBφo hperm
-  obtain ⟨p, hp, hpd, hp3⟩ := uc22p20o_prime_sub_one_ne_three (hn3 hH c)
+  obtain ⟨p, hp, hpd, hp3⟩ := exists_prime_dvd_two_pow_sub_one_ne_three (hn3 hH c)
   have hpB : p ∣ Nat.card ↥c.B0 := by
     have hpi : p ∈ piSet c.B0 := by rw [c.hpi]; exact ⟨hp, hpd⟩
     exact hpi.2
@@ -116,7 +118,7 @@ theorem s21_6Inf_of_k105Spor {D : Data G} {Ch : Choice2011 G} (h3 : S21_3 D Ch)
   obtain ⟨S, Bφ, hS, hBφab, hBφo, hperm, hact⟩ := uc22s216_exists_inner_permutes
     (uc22s216_center_barInf_eq_bot hL)
     (fun σ hσ => uc22s216_mem_range_conj_of_isSpor hout hL hs hσ)
-    (uc22p2214_isSylowOf_inf D.sylowM hL.1) D.sylowM.isPGroup hBN hBT hBab hBo
+    (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) D.sylowM.isPGroup hBN hBT hBab hBo
   have := hBφab
   by_cases h7 : 7 ∈ piSet c.B
   · exact Or.inr h7

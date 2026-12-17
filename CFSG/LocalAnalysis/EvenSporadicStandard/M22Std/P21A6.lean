@@ -3,17 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSA6Aut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH4Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M22Std
 
 open Subgroup CFSG.Open CFSG.EvenSporadicStandard.M24Std CFSG.EvenSporadicStandard.M24Std.CResH4
-
-theorem natCard_subgroupOf_of_le {X : Type*} [Group X] {H K : Subgroup X} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H := by
-  rw [← Subgroup.card_map_of_injective K.subtype_injective (K := H.subgroupOf K),
-    Subgroup.subgroupOf_map_subtype, inf_of_le_left h]
 
 variable {X : Type} [Group X] [Finite X] {ζ : X}
 
@@ -30,7 +28,7 @@ theorem card_map_inf_centralizer {E : Subgroup X} [E.Normal]
     Nat.card (((E ⊓ centralizer ({ζ} : Set X)).subgroupOf (centralizer ({ζ} : Set X))).map
         φ.toMonoidHom) = Nat.card (E ⊓ centralizer ({ζ} : Set X) : Subgroup X) := by
   rw [Subgroup.card_map_of_injective φ.injective,
-    natCard_subgroupOf_of_le (inf_le_right)]
+    natCard_subgroupOf (inf_le_right)]
 
 theorem le_centralizer_of_layer_alt6 (hA6 : AutA6Table) (hζ : ζ * ζ = 1)
     (φ : ↥(centralizer ({ζ} : Set X)) ≃* Multiplicative (ZMod 2) × Equiv.Perm (Fin 6))
@@ -40,7 +38,7 @@ theorem le_centralizer_of_layer_alt6 (hA6 : AutA6Table) (hζ : ζ * ζ = 1)
   have h2 := card_inf_centralizer_alt6 hA6 E e hζ
   rw [card_map_inf_centralizer φ] at h1
   have h360 : Nat.card ↥(E ⊓ centralizer ({ζ} : Set X) : Subgroup X) = 360 := by omega
-  have hE360 : Nat.card E = 360 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six]
+  have hE360 : Nat.card E = 360 := by rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hEN : E ⊓ centralizer ({ζ} : Set X) = E :=
     eq_of_le_of_card_ge inf_le_left (by rw [h360, hE360])
   rw [← hEN]
@@ -73,7 +71,7 @@ theorem card_le_two_of_layer_alt6
     exact hsnd w hw
   have h1 := Subgroup.card_le_of_le hle
   rw [card_ker_snd, Subgroup.card_map_of_injective φ.injective,
-    natCard_subgroupOf_of_le hUc] at h1
+    natCard_subgroupOf hUc] at h1
   exact h1
 
 theorem central_of_layer_alt6_of_equiv (hA6 : AutA6Table) (hζ : ζ * ζ = 1)
@@ -85,7 +83,7 @@ theorem central_of_layer_alt6_of_equiv (hA6 : AutA6Table) (hζ : ζ * ζ = 1)
   · rw [hζ1]
     simp
   have hEc := le_centralizer_of_layer_alt6 hA6 hζ φ E e
-  have hE360 : Nat.card E = 360 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six]
+  have hE360 : Nat.card E = 360 := by rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hζK : ζ ∈ centralizer (E : Set X) :=
     mem_centralizer_iff.2 fun h hh => mem_centralizer_singleton_iff.1 (hEc hh)
   have hU : ∀ U : Subgroup X, IsPGroup 2 U → U ≤ centralizer (E : Set X) →

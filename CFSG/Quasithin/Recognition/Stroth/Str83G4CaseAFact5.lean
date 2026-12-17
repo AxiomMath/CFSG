@@ -69,7 +69,7 @@ private theorem caseA_not_commute_base
     apply htQ
     rw [← hCZ]
     exact Subgroup.mem_inf.mpr ⟨htS, htC⟩
-  obtain ⟨y', hy'Z2, hy'notCent⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨y', hy'Z2, hy'notCent⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hnotcomm : ¬ Commute t y' := by
     intro hc
     apply hy'notCent
@@ -78,7 +78,7 @@ private theorem caseA_not_commute_base
       subst hh
       exact hc.eq
   have hy'P2 : y' ∈ P2 L1 L2 S :=
-    (omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
       (CFSG.openPCoreOf_le 2 (P2 L1 L2 S)) hy'Z2
   let hyP : ↥(P2 L1 L2 S) := ⟨y', hy'P2⟩
   let hyStab : MulAction.stabilizer (f112Acting L1 L2 S) (f112Gamma1 L1 L2 S) :=
@@ -173,7 +173,7 @@ theorem caseA_boundAt_four
   · exact hb3 β δ hβ h3
   · have hd4 : CosetGeom.dist β δ = 4 := by omega
     by_contra hnot
-    obtain ⟨z, hzZ, hzQ⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+    obtain ⟨z, hzZ, hzQ⟩ := not_le_iff_exists_mem_notMem.mp hnot
     obtain ⟨α₁, hadj₁, hd₁⟩ :=
       CosetGeom.exists_adj_dist_eq (α := β) (δ := δ) (d := 3) rfl (by omega)
     obtain ⟨β₂, hadj₂, hd₂⟩ :=

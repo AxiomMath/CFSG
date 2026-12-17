@@ -41,12 +41,12 @@ theorem nonempty_equiv_of_mem_kernel {b : X} {Y : Subgroup X}
       centralizer ({e.w} : Set X) ⊓ centralizer ({b} : Set X) :=
     inf_le_inf_right _ e.K_le
   have hYF : Y ≤ F := by
-    have h := le_layerIn_of_isPComponent hYK (isPComponent_of_le_of_le hYK hKC hY)
+    have h := CatLeafProof.X10C.le_layerIn_of_pComponent hYK (isPComponent_of_le_of_le hYK hKC hY)
     rw [← centralizer_zpowers_eq] at h
     exact h
   have hYq := isQuasisimple_of_isPComponent (hYK.trans hKC) hY
   have hYeq : Y = F := eq_of_le_of_le_of_not_isSolvable (hYK.trans hKC) (hFle.trans hKC) hY
-    hFpc le_rfl hYF (not_isSolvable_of_isQuasisimple hYq)
+    hFpc le_rfl hYF (GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple hYq)
   exact ⟨eF.symm.trans (Sol78.coreQuotCongr (MulEquiv.subgroupCongr hYeq.symm))⟩
 
 theorem pump (hcore : EvenPump.EvenAltPumpInput) (hHN : EvenPump.HNPumpInput)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBMCrossPrimeLocalCore
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeCommutatorFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -39,7 +42,7 @@ theorem map_actionCommutator_conj {K X : Subgroup G} (hXK : X ≤ normalizer (K 
 theorem le_normalizer_inf_centralizer {V K : Subgroup G} {b : G}
     (hKV : K ≤ normalizer (V : Set G)) (hKb : ∀ c ∈ K, c * b = b * c) :
     K ≤ normalizer ((V ⊓ centralizer ({b} : Set G) : Subgroup G) : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun c hc x hx => ⟨?_, ?_⟩
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun c hc x hx => ⟨?_, ?_⟩
   · exact (mem_normalizer_iff.mp (hKV hc) x).mp hx.1
   · have hcb := hKb c hc
     have hxb : x * b = b * x := mem_centralizer_singleton_iff.mp hx.2
@@ -105,9 +108,9 @@ theorem characteristic_two_centralizing_simple_subgroup_plane_fixed_two_commutat
   set H := normalizer (R : Set G) with hHdef
   set V := CFSG.inSubgroup (CFSG.pCore 2) H with hVdef
   have hV2 : IsPGroup 2 V := (CFSG.pCore_isPGroup (p := 2) (G := H)).map H.subtype
-  have hHV : H ≤ normalizer (V : Set G) := le_normalizer_inSubgroup_pCore 2 H
+  have hHV : H ≤ normalizer (V : Set G) := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H
   have hPH : P ≤ H := by
-    refine le_normalizer_of_forall_conj_mem fun y hy x hx => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun y hy x hx => ?_
     have hxy := mem_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp hRP hx) y hy
     rw [hxy, mul_inv_cancel_right]
     exact hx
@@ -117,7 +120,7 @@ theorem characteristic_two_centralizing_simple_subgroup_plane_fixed_two_commutat
     exact hp.one_lt.ne' hd.symm
   have hBPc : ∀ b ∈ B, ∀ y ∈ P, y * b = b * y := fun b hb y hy =>
     (mem_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp hBP hb) y hy)
-  have hBe : CFSG.IsElementaryAbelian p B := isElementaryAbelian_of_le hA hBA
+  have hBe : CFSG.IsElementaryAbelian p B := IsElementaryAbelian.of_le hA hBA
   have hpV : ¬ p ∣ Nat.card V := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hV2
     rw [hk]

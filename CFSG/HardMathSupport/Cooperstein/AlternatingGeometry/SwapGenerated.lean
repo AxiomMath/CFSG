@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.BlockFixClosu
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.IndexTwoBlockUniqueness
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OmegaEquiv
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.EightNormalizer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,19 +22,6 @@ theorem swap_unique_of_isPGroup {Ω : Type*} [DecidableEq Ω] {W : Subgroup (Per
   · rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hz hzy]
   · rw [Perm.mul_apply, swap_apply_right, swap_apply_left]
   · rw [Perm.mul_apply, swap_apply_of_ne_of_ne hy hyz, swap_apply_right]
-
-theorem permCongr_swap_eq {Ω Ω' : Type*} [DecidableEq Ω] [DecidableEq Ω'] (e : Ω ≃ Ω') (x y : Ω) :
-    e.permCongrHom (swap x y) = swap (e x) (e y) := by
-  refine Equiv.ext fun z => ?_
-  obtain ⟨w, rfl⟩ := e.surjective z
-  show e (swap x y (e.symm (e w))) = swap (e x) (e y) (e w)
-  rw [e.symm_apply_apply]
-  by_cases h1 : w = x
-  · subst h1; simp
-  · by_cases h2 : w = y
-    · subst h2; simp
-    · rw [swap_apply_of_ne_of_ne h1 h2, swap_apply_of_ne_of_ne (fun h => h1 (e.injective h))
-        (fun h => h2 (e.injective h))]
 
 theorem embL_blockTransp (r s : ℕ) (i : Fin r) (b : Bool) :
     swap (Sum.inl (i, b) : OmegaE r s) (Sum.inl (i, !b)) = embL r s (blockTransp i) := by

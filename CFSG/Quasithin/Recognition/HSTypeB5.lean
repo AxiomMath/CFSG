@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.HSTypeB4
 public import CFSG.Quasithin.Recognition.HSTypeS6
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,8 +16,6 @@ variable {G : Type*} [Group G]
 
 @[expose] def hsCoord (b : Fin 4 → G) (v : SpV) : G :=
   zpow2 (b 0) (v 0) * zpow2 (b 1) (v 1) * zpow2 (b 2) (v 2) * zpow2 (b 3) (v 3)
-
-theorem zmod2_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
 
 theorem zpow2_add {b : G} (hb : b * b = 1) (a a' : ZMod 2) :
     zpow2 b (a + a') = zpow2 b a * zpow2 b a' := by

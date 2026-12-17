@@ -13,11 +13,6 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
-theorem map_bar_fmap (X : Matrix (Fin n) (Fin n) h.fixedField) :
-    (X.map h.fixedField.subtype).map h.bar = X.map h.fixedField.subtype := by
-  ext i j
-  exact (X i j).2
-
 theorem exists_fmap_of_bar {Y : Matrix (Fin n) (Fin n) K} (hY : Y.map h.bar = Y) :
     ∃ Y' : Matrix (Fin n) (Fin n) h.fixedField, Y'.map h.fixedField.subtype = Y :=
   ⟨Matrix.of fun i j => ⟨Y i j, congrFun (congrFun hY i) j⟩, by ext; rfl⟩

@@ -41,15 +41,11 @@ open Ident
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_of_statedPSU_three_four {X : Type} [Group X]
-    (hm : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSU 3 2 2) : Nat.card X = 62400 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_four hm
-
 theorem tabIdentFor_u3Four
     : TabIdentFor @FamU3Four := by
   intro G _ _ X K t hs hX
   exfalso
-  have hcard : Nat.card ↥X = 62400 := card_of_statedPSU_three_four hX.2
+  have hcard : Nat.card ↥X = 62400 := StatedAPI.card_of_statedClassicalModel_psu_three_four hX.2
   have hdvd : Nat.card (↥X ⧸ Subgroup.center ↥X) ∣ 62400 := by
     rw [← hcard]
     exact Subgroup.card_quotient_dvd_card _

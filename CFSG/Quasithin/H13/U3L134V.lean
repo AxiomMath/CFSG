@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OneFlag
 public import CFSG.Quasithin.Background.F9Basic
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,23 +19,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem eq_one_or_eq_of_mem_zpowers' {t x : G} (htt : t * t = 1) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, htt]
-  have hm : m = 2 * (m / 2) + m % 2 := (Int.mul_ediv_add_emod m 2).symm
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left
-    rw [hm, h, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, h, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-theorem sq_eq_one_of_card_two {W : Subgroup G} (hW : Nat.card W = 2) {w : G} (hw : w ∈ W) :
-    w ^ 2 = 1 := by
-  have := pow_card_eq_one' (G := ↥W) (x := ⟨w, hw⟩)
-  rw [hW] at this
-  simpa using congrArg Subtype.val this
-
 theorem le_fsuV1_of_card_two {T V W : Subgroup G} (hVT : V ≤ T) (hWV : W ≤ V)
     (hTW : T ≤ normalizer (W : Set G)) (hW : Nat.card W = 2) : W ≤ fsuV1 T V := by
   rw [normalizer_eq_centralizer_of_card_eq_two hW] at hTW
@@ -41,7 +27,7 @@ theorem le_fsuV1_of_card_two {T V W : Subgroup G} (hVT : V ≤ T) (hWV : W ≤ V
   · rw [mem_centralizer_iff]
     intro t ht
     exact ((mem_centralizer_iff.1 (hTW ht)) w hw).symm
-  · exact sq_eq_one_of_card_two hW hw
+  · exact pow_two_eq_one_of_card_eq_two hW hw
 
 theorem part1_of_card_two [Finite G] {T L V : Subgroup G} (hVT : V ≤ T)
     (hZV : V ⊓ centralizer (L : Set G) = ⊥) (hc : Nat.card (fsuV1 T V) = 2) :
@@ -145,7 +131,7 @@ theorem card_fsuV1_of_L32 [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V
     rw [card_eq_of_binaryNaturalSL hnat (by norm_num)]
     decide
   have hLT : 2 ^ Flag.tri 3 ∣ Nat.card (autOn (L ⊔ T) V) :=
-    hL.trans (Subgroup.card_dvd_of_le (autOn_mono le_sup_left))
+    hL.trans (Subgroup.card_dvd_of_le (SBc17.autOn_mono_left le_sup_left))
   have hodd : ¬ 2 ∣ (autOn T V).relIndex (autOn (L ⊔ T) V) := by
     intro h2
     apply hTi
@@ -156,7 +142,7 @@ theorem card_fsuV1_of_L32 [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V
     rw [Subgroup.relIndex_subgroupOf (sup_le hLV hTV)] at e1
     exact h2.trans (e1.trans (Subgroup.relIndex_dvd_index_of_le le_sup_right))
   have hmul := Subgroup.relIndex_mul_card (autOn T V) (autOn (L ⊔ T) V)
-  rw [inf_eq_left.2 (autOn_mono le_sup_right)] at hmul
+  rw [inf_eq_left.2 (SBc17.autOn_mono_left le_sup_right)] at hmul
   have hcop : Nat.Coprime (2 ^ Flag.tri 3) ((autOn T V).relIndex (autOn (L ⊔ T) V)) :=
     Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd)
   have hdvd : 2 ^ Flag.tri 3 ∣ Nat.card (autOn T V) := by
@@ -202,10 +188,10 @@ theorem card_fsuV1_of_L32 [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V
     have ha2' : a * a = 1 := by rw [← pow_two]; exact hsq' a haV'
     rcases tinv_comparable hsq' hcard hT hS (zpowers_le.2 haV') (zpowers_le.2 hbV) (hTz a haC)
         (hTz b hbC) with h | h
-    · rcases eq_one_or_eq_of_mem_zpowers' hb2' (h (mem_zpowers a)) with h1 | h1
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hb2' (h (mem_zpowers a)) with h1 | h1
       · exact absurd h1 ha1'
       · exact Or.inr h1.symm
-    · exact eq_one_or_eq_of_mem_zpowers' ha2' (h (mem_zpowers b))
+    · exact eq_one_or_eq_of_mem_zpowers_of_mul_self ha2' (h (mem_zpowers b))
   have heq : fsuV1 T V = zpowers a := by
     apply le_antisymm
     · intro b hb
@@ -286,7 +272,7 @@ theorem le_fsuV1_of_setting134 [Finite G] {T L V : Subgroup G} (S : A6.Setting13
     have hzz : S.zV * S.zV = 1 := by rw [← pow_two]; exact S.zV_sq
     have hconj := congrArg Subtype.val (S.psi_conj g ⟨w, hwV⟩)
     rw [G6.coreAct_coe] at hconj
-    rcases eq_one_or_eq_of_mem_zpowers' hzz hc with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hc with h | h
     · left
       have h1 : (g : G) * w * (g : G)⁻¹ = w := by
         calc (g : G) * w * (g : G)⁻¹ = (g : G) * w * (g : G)⁻¹ * w⁻¹ * w := by group

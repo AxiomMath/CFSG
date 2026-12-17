@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Facts
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.EvenSporadicStandard.TwoCo1
 open Subgroup CFSG.Open
 
 variable {G : Type*} [Group G] {L : Subgroup G} {z : G} {c₂ c₃ : ℕ}
-
-theorem eq_one_or_eq_of_mem_zpowers (hz : z ^ 2 = 1) {a : G} (ha : a ∈ zpowers z) :
-    a = 1 ∨ a = z := by
-  obtain ⟨k, hk⟩ := ha
-  have hk' : a = z ^ k := hk.symm
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [hk', ← two_mul, zpow_mul]
-    simp [hz]
-  · right
-    rw [hk', zpow_add, zpow_one, zpow_mul]
-    simp [hz]
 
 theorem conj_inv_mem (hCz : centralizer ({z} : Set G) = L) {g : G} (ht : g * z * g⁻¹ ∈ L) :
     g⁻¹ * z * g ∈ L := by
@@ -56,7 +45,7 @@ theorem centIn_map_conj (hCz : centralizer ({z} : Set G) = L) {g t : G} (ht : t 
     rw [MulAut.conj_apply]
     group
   rw [centIn, Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective,
-    map_centralizer_singleton, hψt, hCz, ← hCz, map_centralizer_singleton, hψz, inf_comm]
+    Wreathed.ReducedInvolution.centralizer_map_mulEquiv, hψt, hCz, ← hCz, Wreathed.ReducedInvolution.centralizer_map_mulEquiv, hψz, inf_comm]
 
 theorem invType_conj {c : ℕ} (hno8 : ∀ v ∈ L, v ^ 8 ≠ z) (hz2 : orderOf z = 2)
     (hCz : centralizer ({z} : Set G) = L) {g t : G} (ht : t = g * z * g⁻¹)
@@ -99,10 +88,10 @@ theorem centIn_map_conj_of_mem {h : G} (hh : h ∈ L) (y : G) :
     (centIn L y).map (MulAut.conj h).toMonoidHom = centIn L (h * y * h⁻¹) := by
   have hL : L.map (MulAut.conj h).toMonoidHom = L := by
     ext a
-    rw [mem_map_conj]
+    rw [mem_map_conj_iff']
     exact ⟨fun h' => by simpa [mul_assoc] using L.mul_mem (L.mul_mem hh h') (L.inv_mem hh),
       fun h' => L.mul_mem (L.mul_mem (L.inv_mem hh) h') hh⟩
-  rw [centIn, Subgroup.map_inf _ _ _ (MulAut.conj h).injective, hL, map_centralizer_singleton]
+  rw [centIn, Subgroup.map_inf _ _ _ (MulAut.conj h).injective, hL, Wreathed.ReducedInvolution.centralizer_map_mulEquiv]
   rfl
 
 variable [Finite G]
@@ -142,7 +131,7 @@ theorem Co0Facts.false_of_typeC (F : Co0Facts L z c₂ c₃) (hno8 : ∀ v ∈ L
         rwa [← hEmap]
       · intro ha
         rwa [← hEmap] at ha
-    rw [this, mem_map_conj, mem_map_conj]
+    rw [this, mem_map_conj_iff', mem_map_conj_iff']
     simp only [inv_inv, mul_inv_rev, mul_assoc]
   have hcomm' : h⁻¹ * z = z * h⁻¹ := by
     exact mem_centralizer_singleton_iff.1 (hCz ▸ L.inv_mem hhL)

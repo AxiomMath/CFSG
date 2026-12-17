@@ -13,6 +13,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -21,14 +23,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22ine229_modEq_of_dvd {p m : ℕ} (h : p ∣ 2 ^ m + 1) :
-    (2 : ℤ) ^ m ≡ -1 [ZMOD (p : ℤ)] := by
-  rw [Int.modEq_iff_dvd]
-  have h1 : (p : ℤ) ∣ ((2 ^ m + 1 : ℕ) : ℤ) := Int.natCast_dvd_natCast.2 h
-  push_cast at h1
-  rw [show (-1 : ℤ) - 2 ^ m = -(2 ^ m + 1) by ring]
-  exact dvd_neg.2 h1
 
 theorem uc22ine229_exists_elemAbelian_of_ncard_two
     {M L A₀ : Subgroup G} (hL : L ∈ calC M) (hc2 : (conjSetOf M L).ncard = 2) {n p r : ℕ}
@@ -69,9 +63,9 @@ theorem uc22ine229_exists_elemAbelian_of_ncard_two
   have hZ : center (Bar2 L) = ⊥ := by
     rcases hLS with ⟨hX, -⟩ | ⟨hX, -⟩
     · have := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hX
-      exact uc22p21k_center_eq_bot hL.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
     · have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
-      exact uc22p21k_center_eq_bot hL.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hint : barImage M L ⊓ barImage M L' = ⊥ := by
     refine eq_bot_iff.2 fun q hq => ?_
     obtain ⟨m, hmL, rfl⟩ := uc22p21c_mem_barImage.1 (mem_inf.1 hq).1
@@ -100,8 +94,8 @@ theorem uc22ine229_cong_of_ncard_two {D : Data G}
   by_contra hcon
   have hLS' : (IsL2 (Bar2 L) n ∧ ¬ p ∣ 2 ^ n + 1) ∨
       (IsSz (Bar2 L) n ∧ ¬ p ∣ 2 ^ (2 * n) + 1) :=
-    hLS.imp (fun h => ⟨h, fun hd => hcon (Or.inl ⟨h, uc22ine229_modEq_of_dvd hd⟩)⟩)
-      (fun h => ⟨h, fun hd => hcon (Or.inr ⟨h, uc22ine229_modEq_of_dvd hd⟩)⟩)
+    hLS.imp (fun h => ⟨h, fun hd => hcon (Or.inl ⟨h, zmod_of_dvd_two_pow_add_one hd⟩)⟩)
+      (fun h => ⟨h, fun hd => hcon (Or.inr ⟨h, zmod_of_dvd_two_pow_add_one hd⟩)⟩)
   obtain ⟨hpp, hp2⟩ := D.sig_prime p hp
   have hns : ¬ Group.IsSolvable ↥D.M := UC6S846.not_solvable_of_mem_calC hL
   have hsig1 := UC6S846.sig_subset_sig1 hSg hns
@@ -122,7 +116,7 @@ theorem uc22ine229_cong_of_ncard_two {D : Data G}
   have hEZ' : E ≤ R ⊓ centralizer (R : Set G) :=
     le_inf hER (hEZ R (Subgroup.map_subtype_le _) hRr hER)
   have hG : rankThreeGamma 1 r E ≤ D.M := by
-    have h3 := UC6S846.le_pRank' hpp (le_inf hA₀M hA₀E) hA₀el hA₀card
+    have h3 := GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hA₀M hA₀E) hA₀el hA₀card
     exact h77 hsig1 p hp hp2 hsp r hr hr2 hrs E hEM hEel hEcard (by omega)
   exact hnse (h614 hsig1 r hr hr2 hrs R hRsyl E hEZ' hEel hEcard hG)
 

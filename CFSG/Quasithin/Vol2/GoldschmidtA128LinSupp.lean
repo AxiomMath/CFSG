@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtA128LinWeight
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,7 +50,7 @@ theorem IsRep.exists_supp_dot_eq_one (hR : IsRep R) (h2 : (2 : F) ≠ 0)
   conv_rhs => rw [← hR.sum_proj_apply h2 v]
   refine Finset.sum_congr rfl fun l _ => ?_
   by_cases hl : l ∈ supp R
-  · rw [chi_eq_one ((zmod_two_cases _).resolve_right (hcon l hl)), one_smul]
+  · rw [chi_eq_one ((zmod2_cases _).resolve_right (hcon l hl)), one_smul]
   · simp [proj_eq_zero_of_notMem_supp hl]
 
 theorem IsRep.eq_neg_one_of_supp (hR : IsRep R) (h2 : (2 : F) ≠ 0) {x : Fin n → ZMod 2}

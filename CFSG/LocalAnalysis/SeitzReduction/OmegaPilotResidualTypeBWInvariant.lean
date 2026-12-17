@@ -39,7 +39,7 @@ theorem fixSpace_le_compl (hn : 3 ≤ n) (hQ : ∃ v, coordinateQuadPlus n K v �
     · rw [huc, hu0, zero_add]
       exact hc
     · exfalso
-      obtain ⟨a, ha⟩ := exists_unit_ne_one (K := K) hq4
+      obtain ⟨a, ha⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one (K := K) hq4
       obtain ⟨x, hx, hxu, hxc⟩ := htor u u.2 hu0 a
       have e := hv x hx
       rw [huc, map_add, hxu, hxc c hc] at e

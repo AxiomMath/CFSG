@@ -12,6 +12,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str83Moufang
 import CFSG.Quasithin.Vol2.Ch10SecQ3CQ
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.Quasithin.Background.B1MoreTwelveA
+import CFSG.Shared.Quasithin.Recognition.Stroth.BenderH7
 
 public section
 
@@ -255,7 +256,7 @@ private theorem brh_exists_S {a f : ℕ} (hfr : Frame L1 L2 S a f)
     have h0 := t.map_Gv_x₂ 0
     rw [show (2 : ℤ) - 0 = 2 by norm_num] at h0
     rw [← h0]
-    exact mem_map_conj_iff.mpr hsB.1
+    exact mem_map_conj_iff'.mpr hsB.1
   · rw [t.brh_relIndex_B hfr, t.brh_relIndex_Q_S hfr]
 
 private theorem l2c_exists_inf_L2_mul_x₂ {a f : ℕ}
@@ -308,24 +309,13 @@ private theorem l2c_Q_le_Gv_two {a f : ℕ}
   simpa using h
 
 omit [Finite G] in
-private theorem l2c_conj_mem {H : Subgroup G} {g y : G} (hg : g ∈ normalizer (H : Set G))
-    (hy : y ∈ H) : g * y * g⁻¹ ∈ H :=
-  (mem_normalizer_iff.mp hg y).mp hy
-
-omit [Finite G] in
-private theorem l2c_conj_inv_mem {H : Subgroup G} {g y : G} (hg : g ∈ normalizer (H : Set G))
-    (hy : y ∈ H) : g⁻¹ * y * g ∈ H := by
-  have := l2c_conj_mem (inv_mem hg) hy
-  rwa [inv_inv] at this
-
-omit [Finite G] in
 private theorem l2c_mem_Q_of_pow_eq_one {x : G} (hx : x ∈ t.Qv 1 ⊔ t.K) {j : ℕ}
     (hxj : x ^ 2 ^ j = 1) : x ∈ t.Qv 1 := by
   have hKQ : t.K ≤ normalizer (t.Qv 1 : Set G) := t.K_le_normalizer_Qv 1
   obtain ⟨q, hq, k, hk, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hKQ).1 hx
   have hkodd : Odd (orderOf k) :=
     t.hHall.2.1.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hk)
-  obtain ⟨q', hq', h⟩ := A4.exists_pow_mul_eq hq (hKQ hk) (2 ^ j)
+  obtain ⟨q', hq', h⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hq (hKQ hk) (2 ^ j)
   rw [hxj] at h
   have hkj : k ^ 2 ^ j ∈ t.Qv 1 := by
     have : k ^ 2 ^ j = q'⁻¹ := eq_inv_of_mul_eq_one_right h.symm
@@ -344,7 +334,7 @@ private theorem l2c_inf_B_le {a f : ℕ} (hfr : Frame L1 L2 S a f)
   have hsHQ : s ∈ H ⊔ t.Qv 1 := by
     have : s = (s * k) * k⁻¹ := by group
     rw [this]
-    exact mul_mem hxH (mem_sup_left (inv_mem (hK hk)))
+    exact mul_mem hxH (Subgroup.mem_sup_left (inv_mem (hK hk)))
   rw [sup_comm] at hsHQ
   obtain ⟨q, hq, h, hh, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hQH).1 hsHQ
   have hhS : h ∈ S := by
@@ -352,7 +342,7 @@ private theorem l2c_inf_B_le {a f : ℕ} (hfr : Frame L1 L2 S a f)
     rw [this]
     exact mul_mem (inv_mem (t.l2c_Q_le_S hfr hq)) hs
   have hhQ : h ∈ t.Qv 1 := hHS ⟨hh, hhS⟩
-  exact mul_mem (mem_sup_left (mul_mem hq hhQ)) (mem_sup_right hk)
+  exact mul_mem (Subgroup.mem_sup_left (mul_mem hq hhQ)) (Subgroup.mem_sup_right hk)
 
 omit [Finite G] in
 private theorem l2c_conj_x₂_inv_mem {y : G} (hy : y ∈ t.Gv 1 ⊓ t.Gv 2) :
@@ -364,10 +354,10 @@ private theorem l2c_conj_x₂_inv_mem {y : G} (hy : y ∈ t.Gv 1 ⊓ t.Gv 2) :
   refine ⟨?_, ?_⟩
   · have := hy.2
     rw [← h0] at this
-    exact mem_map_conj_iff.mp this
+    exact mem_map_conj_iff'.mp this
   · have := hy.1
     rw [← h1] at this
-    exact mem_map_conj_iff.mp this
+    exact mem_map_conj_iff'.mp this
 
 private theorem l2c_two_elt_mem {a f : ℕ}
     (hfr : Frame L1 L2 S a f) {H : Subgroup G} (hH : H ≤ t.Gv 1) (hK : t.K ≤ H)
@@ -386,7 +376,7 @@ private theorem l2c_two_elt_mem {a f : ℕ}
   have hc1 : n⁻¹ * (g * t.x₂) ∈ t.Gv 1 := mul_mem (inv_mem hn1) hgx
   have hcB : n⁻¹ * (g * t.x₂) ∈ t.Gv 0 ⊓ t.Gv 1 := ⟨hc, hc1⟩
   have hu12 : g⁻¹ * u * g ∈ t.Gv 1 ⊓ t.Gv 2 := by
-    have := mem_map_conj_iff.mp (hPg (mem_zpowers u))
+    have := mem_map_conj_iff'.mp (hPg (mem_zpowers u))
     simpa using this
   have hw := t.l2c_conj_x₂_inv_mem hu12
   set c : G := n⁻¹ * (g * t.x₂) with hcdef
@@ -396,7 +386,7 @@ private theorem l2c_two_elt_mem {a f : ℕ}
     rw [hnu]
     exact mul_mem (mul_mem hcB hw) (inv_mem hcB)
   have hnuH : n⁻¹ * u * n ∈ H ⊔ t.Qv 1 :=
-    mul_mem (mul_mem (mem_sup_left (inv_mem hnH)) hu) (mem_sup_left hnH)
+    mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem hnH)) hu) (Subgroup.mem_sup_left hnH)
   have hnuQK := t.l2c_inf_B_le hfr hH hK hHS ⟨hnuH, hnuB⟩
   have hnuj : (n⁻¹ * u * n) ^ 2 ^ j = 1 := by
     have h := conj_pow (a := n⁻¹) (b := u) (i := 2 ^ j)
@@ -404,7 +394,7 @@ private theorem l2c_two_elt_mem {a f : ℕ}
     rw [h, huj]; group
   have hnuQ := t.l2c_mem_Q_of_pow_eq_one hnuQK hnuj
   have hnN : n ∈ normalizer (t.Qv 1 : Set G) := t.Gv_le_normalizer_Qv 1 hn1
-  have := l2c_conj_mem hnN hnuQ
+  have := conj_mem_of_mem_normalizer' hnN hnuQ
   simpa [mul_assoc] using this
 
 private theorem l2c_exists_mem_not_mem {a f : ℕ}
@@ -425,10 +415,10 @@ private theorem l2c_exists_mem_not_mem {a f : ℕ}
       (le_inf (t.K_le_Gv 1) (t.K_le_Gv 2))
   have hle : Q ⊔ t.K ≤ (Q ⊔ t.K).map (MulAut.conj n).toMonoidHom := by
     intro y hy
-    refine mem_map_conj_iff.mpr ?_
+    refine mem_map_conj_iff'.mpr ?_
     have hyH : n⁻¹ * y * n ∈ H ⊔ Q := by
       have hyHQ : y ∈ H ⊔ Q := (sup_le le_sup_right (hK.trans le_sup_left)) hy
-      exact mul_mem (mul_mem (mem_sup_left (inv_mem hnH)) hyHQ) (mem_sup_left hnH)
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem hnH)) hyHQ) (Subgroup.mem_sup_left hnH)
     have hyB : n⁻¹ * y * n ∈ t.Gv 0 ⊓ t.Gv 1 := by
       have h1 := t.l2c_conj_x₂_inv_mem (hQK2 hy)
       have : n⁻¹ * y * n = b * (t.x₂⁻¹ * y * t.x₂) * b⁻¹ := by rw [hnb]; group
@@ -511,7 +501,7 @@ private theorem l2c_exists_mem_not_mem {a f : ℕ}
     have : y * y = (y * t.x₂) * (t.x₂⁻¹ * y) := by group
     rw [this]
     exact mul_mem hyx hya
-  have hyHQ : y ∈ H ⊔ Q := mul_mem (mem_sup_right hmQ) (mem_sup_left hnH)
+  have hyHQ : y ∈ H ⊔ Q := mul_mem (Subgroup.mem_sup_right hmQ) (Subgroup.mem_sup_left hnH)
   obtain ⟨k, o, ho, hko⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
   have hyo : (y ^ o) ^ 2 ^ k = 1 := by
     rw [← pow_mul, mul_comm, ← hko, pow_orderOf_eq_one]
@@ -563,16 +553,16 @@ theorem L2_le_oTwoPrime_sup_Qv_one {a f : ℕ}
     A4.mem_normalizer_inf (hfr.hN hbB) (hBL2 hbB)
   have hT' : (S ⊓ L2).map (MulAut.conj t.x₂).toMonoidHom ≤ oTwoPrime H ⊔ t.Qv 1 := by
     intro z hz
-    have hz' := mem_map_conj_iff.mp hz
+    have hz' := mem_map_conj_iff'.mp hz
     have hw : (n⁻¹ * t.x₂) * (t.x₂⁻¹ * z * t.x₂) * (n⁻¹ * t.x₂)⁻¹ ∈ S ⊓ L2 :=
-      l2c_conj_mem hbT hz'
+      conj_mem_of_mem_normalizer' hbT hz'
     have hzn : z = n * ((n⁻¹ * t.x₂) * (t.x₂⁻¹ * z * t.x₂) * (n⁻¹ * t.x₂)⁻¹) * n⁻¹ := by group
     rw [hzn]
     have hnN : n ∈ normalizer ((oTwoPrime H ⊔ t.Qv 1 : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup (X := zpowers n)
+      A1a.le_normalizer_sup (K := zpowers n)
         (zpowers_le.mpr (le_normalizer_oTwoPrime H hnH))
         (zpowers_le.mpr (t.Gv_le_normalizer_Qv 1 hn1)) (mem_zpowers n)
-    exact l2c_conj_mem hnN (hT hw)
+    exact conj_mem_of_mem_normalizer' hnN (hT hw)
   have hQ2 : pCoreOf 2 L2 ≤ t.Qv 1 := by
     have h := Hyp111.pCoreOf_le_pCoreOf_vertex hfr.hF.1.symm
     rw [bigB_comm] at h
@@ -615,7 +605,7 @@ private theorem l2c_cosetTrans_two {H : Subgroup G} (htr : CosetTrans H (t.Gv 1)
   have e : (n * n₂⁻¹)⁻¹ * g =
       t.x₂ * ((n₂⁻¹ * t.x₂)⁻¹ * (n⁻¹ * (g * t.x₂))) * t.x₂⁻¹ := by group
   rw [e, show (1 : ℤ) + 1 = 2 - 0 by norm_num, ← h0]
-  exact mem_map_conj_iff.mpr (by simpa [mul_assoc] using hmem)
+  exact mem_map_conj_iff'.mpr (by simpa [mul_assoc] using hmem)
 
 theorem ArcL.pCoreOf_LX_one {a f : ℕ}
     (hfr : Frame L1 L2 S a f) {X : Subgroup G} (hX : t.ArcL X) :
@@ -648,16 +638,6 @@ theorem ArcL.pCoreOf_LX_one {a f : ℕ}
         (Subgroup.le_normalizer (hLM hl).1)
     exact le_pCoreOf_of_le_normalizer 2 hEL hLE hEp
 
-omit [Finite G] in
-private theorem l2c_mem_pCore_iff {N : Subgroup G} (x : ↥N) :
-    x ∈ pCore 2 ↥N ↔ (x : G) ∈ pCoreOf 2 N := by
-  constructor
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [← this]
-
 theorem ArcL.isL2Quot_LX_one {a f : ℕ} (hfr : Frame L1 L2 S a f)
     {X : Subgroup G} (hX : t.ArcL X) : IsL2Quot f (oTwoQuot ↥(t.LX X 1)) := by
   classical
@@ -677,7 +657,7 @@ theorem ArcL.isL2Quot_LX_one {a f : ℕ} (hfr : Frame L1 L2 S a f)
     intro x
     rw [← hO]
     simp only [φ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact l2c_mem_pCore_iff _
+    exact szN4_mem_pCore_iff _
   have hsurj : Function.Surjective φ := by
     intro y
     obtain ⟨n, rfl⟩ := QuotientGroup.mk'_surjective (pCore 2 ↥(t.Lv 1)) y
@@ -686,14 +666,14 @@ theorem ArcL.isL2Quot_LX_one {a f : ℕ} (hfr : Frame L1 L2 S a f)
     refine ⟨⟨l, hl⟩, ?_⟩
     simp only [φ, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
     rw [QuotientGroup.eq]
-    apply (l2c_mem_pCore_iff _).mpr
+    apply (szN4_mem_pCore_iff _).mpr
     rw [hO]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion]
     rw [hlq]
     simpa using hq
   have hker : pCore 2 ↥(t.LX X 1) = φ.ker := by
     ext x
-    rw [MonoidHom.mem_ker, hφ, l2c_mem_pCore_iff, hE]
+    rw [MonoidHom.mem_ker, hφ, szN4_mem_pCore_iff, hE]
     constructor
     · intro hx
       exact hx.1
@@ -702,28 +682,6 @@ theorem ArcL.isL2Quot_LX_one {a f : ℕ} (hfr : Frame L1 L2 S a f)
   obtain ⟨e3⟩ := t.isL2Quot_Lv hfr (odd_one : Odd (1 : ℤ))
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hker).trans
     (QuotientGroup.quotientKerEquivOfSurjective φ hsurj)).trans e3⟩
-
-omit [Finite G] in
-private theorem l2c_mem_normalizer_centralizer {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) :
-    g ∈ normalizer ((centralizer (H : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ normalizer (H : Set G), ∀ y ∈ centralizer (H : Set G),
-      g * y * g⁻¹ ∈ centralizer (H : Set G) := by
-    intro g hg y hy
-    rw [mem_centralizer_iff] at hy ⊢
-    intro h hh
-    have hh' : g⁻¹ * h * g ∈ H := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) h).mp hh
-      rwa [inv_inv] at this
-    have hcomm := hy _ hh'
-    calc h * (g * y * g⁻¹) = g * ((g⁻¹ * h * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * h * g)) * g⁻¹ := by rw [hcomm]
-      _ = g * y * g⁻¹ * h := by group
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => key g hg y hy, fun hy => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hy
-  rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at this
 
 theorem ArcL.charTwo_LX_one {a f : ℕ}
     (hfr : Frame L1 L2 S a f) {X : Subgroup G} (hX : t.ArcL X) (hX2 : IsPGroup 2 X) :
@@ -746,7 +704,7 @@ theorem ArcL.charTwo_LX_one {a f : ℕ}
       have h := le_normalizer_pCoreOf 2 (t.LX X 1)
       rw [hE] at h
       exact h hl
-    exact A4.mem_normalizer_inf (Subgroup.le_normalizer hl) (l2c_mem_normalizer_centralizer hlE)
+    exact A4.mem_normalizer_inf (Subgroup.le_normalizer hl) (mem_normalizer_centralizer_of_mem_normalizer hlE)
   rcases t.le_Qv_or_le_sup_of_le_normalizer_one hfr (inf_le_left.trans hLV) hcov hLC hLG with
     hQ | hL2
   · intro c hc
@@ -790,7 +748,7 @@ private theorem l2c_mem_Gv_two_iff {y : G} : y ∈ t.Gv 2 ↔ t.x₂⁻¹ * y * 
   have h0 := t.map_Gv_x₂ 0
   rw [show (2 : ℤ) - 0 = 2 by norm_num] at h0
   rw [← h0]
-  exact mem_map_conj_iff
+  exact mem_map_conj_iff'
 
 private theorem l2c_pair_or_le_sup_core {a f : ℕ}
     (hfr : Frame L1 L2 S a f) {H : Subgroup G} (hH : H ≤ t.Gv 1) (hK : t.K ≤ H) {s : G}
@@ -846,7 +804,7 @@ private theorem l2c_pair_or_le_sup_core {a f : ℕ}
         u ∉ pCoreOf 2 L2 := by
       intro g u hc hg2 hu
       apply hg2
-      have hux : t.x₂⁻¹ * u * t.x₂ ∈ t.Qv 1 := l2c_conj_inv_mem hx₂Q (hQ2 hu)
+      have hux : t.x₂⁻¹ * u * t.x₂ ∈ t.Qv 1 := conj_inv_mem_of_mem_normalizer hx₂Q (hQ2 hu)
       have e : t.x₂⁻¹ * g = (t.x₂⁻¹ * u * t.x₂) * ((u * t.x₂)⁻¹ * g) := by group
       rw [e]
       exact mul_mem (hQ1G0 hux) hc

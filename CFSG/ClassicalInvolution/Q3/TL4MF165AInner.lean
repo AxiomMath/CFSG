@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3CHHyp51
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +21,7 @@ theorem alphaOf_eq_bot_of_autOddFreeInner {L : Type} [Group L] (h : AutOddFreeIn
     have hA : A = ⊥ := (Subgroup.eq_bot_iff_forall A).mpr hcon
     rw [hA, Subgroup.card_bot] at hcard
     omega
-  refine alphaOf_eq_bot_of_oddCore hne fun a ha ha1 => ?_
+  refine Disc3.alphaOf_eq_bot_of_oddCentralizers hne fun a ha ha1 => ?_
   have ha2 : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact hA2 a ha) ha1
   exact h 𝒳 hinn a (hAinn a ha) ha2
 
@@ -43,30 +45,10 @@ theorem autOddFreeInner_of_m11
   have e' : ↥CFSG.Blueprint.NativeSporadic.M11 ≃* L := e.symm
   exact Q3CH.autOddFreeInner_of_mulEquiv e' (Q3CH.autOddFreeInner_m11 Q3CH.m11OddAutInner3)
 
-theorem mem_of_odd_of_index_le_two {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    (hH : H.index ≤ 2) {g : G} (hg : Odd (orderOf g)) : g ∈ H := by
-  have h0 : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rcases (by omega : H.index = 1 ∨ H.index = 2) with h1 | h2
-  · rw [Subgroup.index_eq_one.mp h1]
-    exact Subgroup.mem_top g
-  · have : H.Normal := Subgroup.normal_of_index_eq_two h2
-    have hd1 : orderOf (QuotientGroup.mk g : G ⧸ H) ∣ orderOf g :=
-      orderOf_map_dvd (QuotientGroup.mk' H) g
-    have hd2 : orderOf (QuotientGroup.mk g : G ⧸ H) ∣ 2 := by
-      have h := orderOf_dvd_natCard (QuotientGroup.mk g : G ⧸ H)
-      rwa [← Subgroup.index, h2] at h
-    have hone : orderOf (QuotientGroup.mk g : G ⧸ H) = 1 := by
-      rcases (Nat.dvd_prime Nat.prime_two).mp hd2 with h | h
-      · exact h
-      · rw [h] at hd1
-        exact absurd (even_iff_two_dvd.mpr hd1) (Nat.not_even_iff_odd.mpr hg)
-    rw [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at hone
-    exact hone
-
 theorem autOddFreeInner_m12 :
     AutOddFreeInner ↥CFSG.Blueprint.NativeSporadic.M12 := by
   have hZ := CFSG.Sporadic.Schreier.m12_center_eq_bot'
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have : Finite (MulAut ↥CFSG.Blueprint.NativeSporadic.M12) :=
     Finite.of_injective (fun β : MulAut ↥CFSG.Blueprint.NativeSporadic.M12 =>
       (β : ↥CFSG.Blueprint.NativeSporadic.M12 → ↥CFSG.Blueprint.NativeSporadic.M12))

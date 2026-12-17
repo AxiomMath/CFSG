@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Bender.UnitaryAut
 public import CFSG.GH74.Uniqueness.Bender.Aut
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.LocalAnalysis.WeakClosure81.W16LU3Dih
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,11 +15,6 @@ open Subgroup
 
 variable {K : Type} [Group K] [Finite K] {n e : ℕ}
 
-private theorem w16l_odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) := by
-  rw [← Nat.not_even_iff_odd, Nat.even_add_one]
-  intro h
-  exact h (Nat.even_pow.mpr ⟨even_two, by omega⟩)
-
 omit [Finite K] in
 private theorem w16l_unitary_index_odd_and_gt_one (h : BenderType K n 3 e) :
     Odd e ∧ 1 < e := by
@@ -27,7 +23,7 @@ private theorem w16l_unitary_index_odd_and_gt_one (h : BenderType K n 3 e) :
   · omega
   · subst he
     have hg : Nat.gcd 3 (2 ^ n + 1) ∣ 2 ^ n + 1 := Nat.gcd_dvd_right 3 (2 ^ n + 1)
-    refine ⟨(w16l_odd_two_pow_add_one (by omega)).of_dvd_nat (Nat.div_dvd_of_dvd hg), ?_⟩
+    refine ⟨(odd_two_pow_add_one_of_pos (by omega)).of_dvd_nat (Nat.div_dvd_of_dvd hg), ?_⟩
     have hgdvd : Nat.gcd 3 (2 ^ n + 1) ∣ 2 ^ n + 1 := hg
     have hgle : Nat.gcd 3 (2 ^ n + 1) ≤ 3 :=
       Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left 3 (2 ^ n + 1))
@@ -53,11 +49,11 @@ theorem BenderType.unitary_involution_dichotomy (h : BenderType K n 3 e) (Q : Sy
         α x * x ∈ (Q : Subgroup K)) := by
   classical
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot h.center_eq_bot
+    conj_injective_of_center_bot h.center_eq_bot
   obtain ⟨D, hND, hsup, hNDnorm, -, ⟨eD⟩⟩ := h.lemma_3_6_c_unitary Q
   have hαA : α ∈ autCentralizer (rootCenter (Q : Subgroup K)) :=
     mem_autCentralizer_iff.mpr hfix
-  have hmOdd : Odd (2 ^ n + 1) := w16l_odd_two_pow_add_one (by have := h.two_le.2; omega)
+  have hmOdd : Odd (2 ^ n + 1) := odd_two_pow_add_one_of_pos (by have := h.two_le.2; omega)
   by_cases hαN : α ∈ Subgroup.map (MulAut.conj : K →* MulAut K) (Q : Subgroup K)
   · left
     obtain ⟨r, hrQ, hrα⟩ := Subgroup.mem_map.mp hαN

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -9,23 +12,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 open CFSG.CGT.Timmesfeld75
 open scoped commutatorElement
 
-theorem sec311b_conj_one {G : Type} [Group G] (L : Subgroup G) :
-    conjSubgroup (1 : G) L = L := by
-  ext x
-  simp [mem_conjSubgroup]
-
-theorem sec311b_comm_mem_inf {G : Type} [Group G] {N K : Subgroup G} {l n : G} (hl : l ∈ K)
-    (hn : n ∈ N) (hlN : l * n * l⁻¹ ∈ N) (hNK : ∀ m ∈ N, ∀ x ∈ K, m * x * m⁻¹ ∈ K) :
-    ⁅l, n⁆ ∈ K ⊓ N := by
-  refine ⟨?_, ?_⟩
-  · have e : ⁅l, n⁆ = l * (n * l⁻¹ * n⁻¹) := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact K.mul_mem hl (hNK n hn _ (K.inv_mem hl))
-  · have e : ⁅l, n⁆ = (l * n * l⁻¹) * n⁻¹ := commutatorElement_def l n
-    rw [e]
-    exact N.mul_mem hlN (N.inv_mem hn)
-
 theorem sec311b_sup_conj {G : Type} [Group G] {H K₁ K₂ : Subgroup G} {n : G}
     (h₁ : ∀ x ∈ K₁, n * x * n⁻¹ ∈ H) (h₂ : ∀ x ∈ K₂, n * x * n⁻¹ ∈ H) :
     ∀ x ∈ K₁ ⊔ K₂, n * x * n⁻¹ ∈ H := by
@@ -33,17 +19,6 @@ theorem sec311b_sup_conj {G : Type} [Group G] {H K₁ K₂ : Subgroup G} {n : G}
     sup_le (fun x hx => h₁ x hx) (fun x hx => h₂ x hx)
   intro x hx
   exact hle hx
-
-theorem sec311b_le_normalizer {G : Type} [Group G] {K P : Subgroup G}
-    (h : ∀ g ∈ K, ∀ x ∈ P, g * x * g⁻¹ ∈ P) : K ≤ Subgroup.normalizer (P : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h g hg y hy, fun hy => ?_⟩
-  have h' := h g⁻¹ (K.inv_mem hg) _ hy
-  have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
-  rw [e] at h'
-  exact h'
 
 theorem sec311b_exists_left {G : Type} [Group G] {R T : Subgroup G}
     (hTR : ∀ s ∈ R, ∀ x ∈ T, s * x * s⁻¹ ∈ T) (Y : Set G) :
@@ -139,7 +114,7 @@ theorem sec311b_R_le_sup {G : Type} [Group G] {R N L L' : Subgroup G}
     (hNL' : ∀ n ∈ N, ∀ x ∈ L', n * x * n⁻¹ ∈ L') :
     R ≤ L ⊔ L' := by
   have hNH : N ≤ Subgroup.normalizer ((L ⊔ L' : Subgroup G) : Set G) := by
-    apply sec311b_le_normalizer
+    apply le_normalizer_of_conj
     intro n hn
     apply sec311b_sup_conj
     · intro x hx
@@ -176,7 +151,7 @@ theorem sec311b_P_normal {G : Type} [Group G] {R N L L' : Subgroup G}
       have e : g * x * g⁻¹ = ⁅g, x⁆ * x := by
         simp only [commutatorElement_def]; group
       have hc : ⁅g, x⁆ ∈ L ⊓ N :=
-        sec311b_comm_mem_inf hg hx.2 (hNnorm g (hLR hg) x hx.2) hNL
+        sec51_comm_mem_inf hg hx.2 (hNnorm g (hLR hg) x hx.2) hNL
       rw [e]
       exact ((L ⊓ N) ⊔ (L' ⊓ N)).mul_mem ((le_sup_left : L ⊓ N ≤ (L ⊓ N) ⊔ (L' ⊓ N)) hc)
         ((le_sup_right : L' ⊓ N ≤ (L ⊓ N) ⊔ (L' ⊓ N)) hx)
@@ -187,7 +162,7 @@ theorem sec311b_P_normal {G : Type} [Group G] {R N L L' : Subgroup G}
       have e : g * x * g⁻¹ = ⁅g, x⁆ * x := by
         simp only [commutatorElement_def]; group
       have hc : ⁅g, x⁆ ∈ L' ⊓ N :=
-        sec311b_comm_mem_inf hg hx.2 (hNnorm g (hL'R hg) x hx.2) hNL'
+        sec51_comm_mem_inf hg hx.2 (hNnorm g (hL'R hg) x hx.2) hNL'
       rw [e]
       exact ((L ⊓ N) ⊔ (L' ⊓ N)).mul_mem ((le_sup_right : L' ⊓ N ≤ (L ⊓ N) ⊔ (L' ⊓ N)) hc)
         ((le_sup_left : L ⊓ N ≤ (L ⊓ N) ⊔ (L' ⊓ N)) hx)
@@ -196,7 +171,7 @@ theorem sec311b_P_normal {G : Type} [Group G] {R N L L' : Subgroup G}
         ⟨L'.mul_mem (L'.mul_mem hg hx.1) (L'.inv_mem hg), hNnorm g (hL'R hg) x hx.2⟩
       exact (le_sup_right : L' ⊓ N ≤ (L ⊓ N) ⊔ (L' ⊓ N)) hm
   have hRP : R ≤ Subgroup.normalizer (((L ⊓ N) ⊔ (L' ⊓ N) : Subgroup G) : Set G) :=
-    hRH.trans (sup_le (sec311b_le_normalizer hLP) (sec311b_le_normalizer hL'P))
+    hRH.trans (sup_le (le_normalizer_of_conj hLP) (le_normalizer_of_conj hL'P))
   intro s hs x hx
   exact (Subgroup.mem_normalizer_iff.mp (hRP hs) x).mp hx
 
@@ -211,12 +186,12 @@ theorem sec311b_comm_mem_P {G : Type} [Group G] {R N L L' : Subgroup G}
   have hLS : L ≤ S := by
     intro l hl
     refine (hS l).mpr ⟨hLR hl, fun y hy => ?_⟩
-    have hc : ⁅l, y⁆ ∈ L ⊓ N := sec311b_comm_mem_inf hl hy (hNnorm l (hLR hl) y hy) hNL
+    have hc : ⁅l, y⁆ ∈ L ⊓ N := sec51_comm_mem_inf hl hy (hNnorm l (hLR hl) y hy) hNL
     exact (le_sup_left : L ⊓ N ≤ (L ⊓ N) ⊔ (L' ⊓ N)) hc
   have hL'S : L' ≤ S := by
     intro l hl
     refine (hS l).mpr ⟨hL'R hl, fun y hy => ?_⟩
-    have hc : ⁅l, y⁆ ∈ L' ⊓ N := sec311b_comm_mem_inf hl hy (hNnorm l (hL'R hl) y hy) hNL'
+    have hc : ⁅l, y⁆ ∈ L' ⊓ N := sec51_comm_mem_inf hl hy (hNnorm l (hL'R hl) y hy) hNL'
     exact (le_sup_right : L' ⊓ N ≤ (L ⊓ N) ⊔ (L' ⊓ N)) hc
   have hRS : R ≤ S := hRH.trans (sup_le hLS hL'S)
   intro s hs y hy
@@ -253,10 +228,10 @@ theorem sec311bComm_abstract {G : Type} [Group G] {Q R N L L' T : Subgroup G} {r
   have hNL : ∀ n ∈ N, ∀ x ∈ L, n * x * n⁻¹ ∈ L := by
     intro n hn x hx
     have hx1 : x ∈ conjSubgroup (1 : G) L := by
-      rw [sec311b_conj_one]
+      rw [endgC_conj_one]
       exact hx
     have h1 := hNconj 1 R.one_mem n hn x hx1
-    rwa [sec311b_conj_one] at h1
+    rwa [endgC_conj_one] at h1
   have hNL' : ∀ n ∈ N, ∀ x ∈ L', n * x * n⁻¹ ∈ L' := by
     intro n hn x hx
     rw [hL'] at hx ⊢

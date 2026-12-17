@@ -53,8 +53,8 @@ theorem evalMat_natMat_toGeck_symm (A : Type) [CommRing A]
     evalMat (natMat τ A ((M.toGeck A).symm z : Module.End A (RootModule τ A))) P =
       aeval (fun ij : Fin (t.geckDim ht) × Fin (t.geckDim ht) =>
         (z : Matrix (Fin (t.geckDim ht)) (Fin (t.geckDim ht)) A) ij.1 ij.2)
-        (bind₁ M.geckSubst P) := by
-  rw [aeval_bind₁, aeval_eq_eval₂Hom, algebraMap_int_eq, evalMat]
+        (aeval M.geckSubst P) := by
+  rw [comp_aeval_apply, aeval_eq_eval₂Hom, algebraMap_int_eq, evalMat]
   congr 2
   funext ij
   rw [natMat_toGeck_symm_apply, geckSubst, map_mul, aeval_C, aeval_X, algebraMap_int_eq,

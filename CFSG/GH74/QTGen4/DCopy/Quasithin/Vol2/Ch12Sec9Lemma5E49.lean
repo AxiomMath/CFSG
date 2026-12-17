@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5E49
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneL1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -65,7 +66,7 @@ theorem false_of_e49_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38For
     intro x hx
     rw [hXeq] at hx
     obtain ⟨h, -, rfl⟩ := hx
-    obtain ⟨j, hj⟩ := L1286.exists_two_pow_mem_of_mem_sup hT2 hTK h.2
+    obtain ⟨j, hj⟩ := exists_two_pow_mem_of_mem_sup hT2 hTK h.2
     refine ⟨j, ?_⟩
     rw [hKeq, ← map_pow]
     exact ⟨h ^ 2 ^ j, Subgroup.mem_subgroupOf.2 (by simpa using hj), rfl⟩

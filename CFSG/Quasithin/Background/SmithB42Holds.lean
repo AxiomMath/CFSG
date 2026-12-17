@@ -56,7 +56,6 @@ public import CFSG.Quasithin.Background.FFC6K
 public import CFSG.Quasithin.Background.HPairBridge
 public import CFSG.Quasithin.Background.SmithB51SL3M
 public import CFSG.Quasithin.H13.J4Classes
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11G2Q8LineGen
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22G
@@ -64,7 +63,6 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsF
 public import CFSG.Quasithin.Vol2.Ch11StatementsG
 public import CFSG.Quasithin.Vol2.Ch11StatementsH
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputs
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.A1SL2
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.A2Family
@@ -74,9 +72,8 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
+public import Certificates.Certificate7014
 
 public section
 

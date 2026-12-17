@@ -116,7 +116,7 @@ theorem two_mul_card_lt_pow_codim_slModelRep_cube (hF : Fintype.card F = 2 ^ f)
           Matrix (Fin 6) (Fin 6) F)).map (iterateFrobeniusEquiv F 2 r₀)) =
         (minorMatrix 3 (((a : P) : SpecialLinearGroup (Fin 6) F) :
           Matrix (Fin 6) (Fin 6) F)).map (iterateFrobeniusEquiv F 2 r₀)
-      simpa only [RingEquiv.coe_toRingHom] using
+      simpa only [RingHom.coe_coe] using
         (minorMatrix_map (iterateFrobeniusEquiv F 2 r₀ : F →+* F) 3
           (((a : P) : SpecialLinearGroup (Fin 6) F) : Matrix (Fin 6) (Fin 6) F))
     rw [hfun]

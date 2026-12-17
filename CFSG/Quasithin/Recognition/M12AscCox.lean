@@ -5,17 +5,13 @@ public meta import CFSG.Certificates.CosetTablePresented
 public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import CFSG.Quasithin.Recognition.M12AscCoxInputs
-public import Certificates.Certificate8083
+import Certificates.Kernel.Misc.Coset.C8083
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.CosetTable
-
-theorem coxA5_card_le :
-    Finite (PG 5 (coxRels 5)) ∧ Nat.card (PG 5 (coxRels 5)) ≤ 720 :=
-  Certificates.certificate8083
 
 theorem lift_mk_coxWord {n : ℕ} {G : Type*} [Group G] (f : Fin n → G) (i j : Fin n) (m : ℕ) :
     FreeGroup.lift f (FreeGroup.mk (coxWord i j m)) = (f i * f j) ^ m := by
@@ -54,7 +50,7 @@ theorem exists_perm_hom_of_coxeter
     (hsq : ∀ i, z i * z i = 1)
     (hrel : ∀ i j : Fin 5, i.val < j.val → (z i * z j) ^ coxExp i j = 1) :
     ∃ ρ : Equiv.Perm (Fin 6) →* G, ∀ i : Fin 5, ρ (Equiv.swap i.castSucc i.succ) = z i := by
-  obtain ⟨hfin, hle⟩ := coxA5_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C8083.card_le
   let ψ : PG 5 (coxRels 5) →* G := PresentedGroup.toGroup (f := z) (by
     intro r hr
     obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hr

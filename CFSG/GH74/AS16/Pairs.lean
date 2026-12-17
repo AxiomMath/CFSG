@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.A1a
 public import CFSG.Quasithin.Background.TwoReduced
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 
 public section
 
@@ -14,39 +16,6 @@ namespace CFSG.GH74.AS16
 open Subgroup CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.CT
 
 variable {G : Type} [Group G]
-
-theorem normalizer_zpowers_eq_centralizer {z : G} (hz : orderOf z = 2) :
-    normalizer (zpowers z : Set G) = centralizer ({z} : Set G) := by
-  have hz2 : z ^ 2 = 1 := hz ▸ pow_orderOf_eq_one z
-  have hz1 : z ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hz
-    omega
-  ext g
-  constructor
-  · intro h
-    rw [mem_centralizer_singleton_iff]
-    have h1 : g * z * g⁻¹ ∈ zpowers z := (mem_normalizer_iff.mp h z).mp (mem_zpowers z)
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h1
-    have hk' : g * z * g⁻¹ = z := by
-      rcases zpow_eq_one_or_self hz2 k with h2 | h2
-      · exfalso
-        rw [h2] at hk
-        have h3 : g * z * g⁻¹ = 1 := hk.symm
-        apply hz1
-        simpa using h3
-      · rw [h2] at hk
-        exact hk.symm
-    calc g * z = (g * z * g⁻¹) * g := by group
-      _ = z * g := by rw [hk']
-  · intro h
-    have hg : g ∈ centralizer ((zpowers z : Subgroup G) : Set G) := by
-      rw [mem_centralizer_iff]
-      intro x hx
-      obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-      have hcomm : Commute z g := (mem_centralizer_singleton_iff.mp h).symm
-      exact ((hcomm.zpow_left k).eq)
-    exact (Subgroup.centralizer_le_normalizer _) hg
 
 theorem exists_involution_mem_center [Finite G] {T Q : Subgroup G} (hT : IsPGroup 2 T)
     (hQT : Q ≤ T) (hQn : T ≤ normalizer (Q : Set G)) (hQ : Q ≠ ⊥) :
@@ -100,10 +69,10 @@ theorem exists_involution_not_charTwo_of_local [Finite G] (T : Sylow 2 G) {H P :
   refine ⟨z, hz2, hzT, hzc, ?_⟩
   intro hC
   have h1 : CharTwo (normalizer (zpowers z : Set G)) := by
-    rw [normalizer_zpowers_eq_centralizer hz2]
+    rw [normalizer_zpowers_eq hz2]
     exact hC
   have h2 : CharTwo (normalizer (CFSG.Open.pCoreOf 2 H : Set G)) :=
-    charTwo_normalizer_of_le (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
+    QuasithinUnique.charTwo_normalizer_of_le (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
       (zpowers_le.mpr hzQ) h1
   exact hHnot (centralizer_pCoreOf_le_of_sylow (p := 2) hHQ T.isPGroup hTH
     (not_dvd_index_subgroupOf_of_sylow T (hTH.trans hHQ)) h2)
@@ -145,7 +114,7 @@ theorem exists_component_of_not_charTwo [Finite G] {z : G}
     rw [hempty, sSup_empty]
   have hchar : IsCharacteristicP 2 ↥(centralizer ({z} : Set G)) :=
     isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot _ 2 hE1 hlayer
-  rw [charTwo_iff_internal]
+  rw [F6.charTwo_iff_centralizer_le]
   have h := hchar
   unfold IsCharacteristicP at h
   assumption

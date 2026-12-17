@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -17,7 +18,7 @@ theorem exists_ringEquiv_eq_frobenius_pow {F : Type} [Field F] [Finite F] {p f :
     (hfin.mem_powers_iff_mem_zpowers.2 (by rw [hz]; exact Subgroup.mem_top φ))
   have hφ : φ = σ ^ (k % f) := by rw [← hk, ← hord, pow_mod_orderOf]
   refine ⟨k % f, Nat.mod_lt _ (by omega), fun x => ?_⟩
-  rw [hφ, ringAut_pow_apply_of_frobenius hσ]
+  rw [hφ, pow_apply_eq_pow_of_frobenius hσ]
 
 theorem frob_cong {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
     (hp2 : p ≠ 2) (hq : 5 ≤ Nat.card F) (φ : F ≃+* F) {r : ℕ} (d c : Fin r → ℤ) (k j₁ : Fin r)

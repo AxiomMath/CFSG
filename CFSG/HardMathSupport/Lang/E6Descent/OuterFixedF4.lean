@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedE6Adjoint
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizerF4
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -35,7 +36,7 @@ theorem card_entrywiseFixedGroup_F4_dvd {M : Type} [Field M] [Finite M] (σ : M 
     (Nat.card_congr (fixedFieldImageEquiv (τ := Tag.F4) σ).toEquiv).symm
   have h4 : Nat.card (adjointGroup Tag.F4 (fixSubfield σ)) = CFSG.Open.ordF4 q₀ := by
     rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4, hq₀]
-  obtain ⟨hd1, -⟩ := fixedFieldImage_index_dvd_card (τ := Tag.F4) σ
+  obtain ⟨hd1, -⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := Tag.F4) σ
   have hdet : Tag.F4.cartan.det.natAbs = 1 := by
     rw [det_cartan_F4]
     rfl
@@ -100,7 +101,7 @@ theorem even_F4_odd_prime_field_descent
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hf hK
   set T := fr ^ d with hTdef
-  have hT : ∀ c, T c = c ^ 2 ^ d := ringAut_pow_apply_of_frobenius hfr d
+  have hT : ∀ c, T c = c ^ 2 ^ d := pow_apply_eq_pow_of_frobenius hfr d
   have hTord : orderOf T = p := by
     rw [hTdef, orderOf_pow_of_dvd (by omega) (by rw [hord, ← hdp]; exact Dvd.intro p rfl), hord,
       ← hdp, Nat.mul_div_cancel_left p hd0]
@@ -191,7 +192,7 @@ theorem outerFixedOrderBoundAt_F4 :
         QuotientGroup.quotientBot)
     have hβp : MulAut.congr θ α ^ p = 1 := by rw [← map_pow, hαp, map_one]
     have hβout : MulAut.congr θ α ∉ inner (adjointGroup Tag.F4 F) := fun hin =>
-      hαin ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ α).mp hin)
+      hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
     rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr θ α]
     exact outerFixedOrder_adjointF4 hf F hFcard hp hp2 _ hβp hβout
   · exact absurd ht (by decide)

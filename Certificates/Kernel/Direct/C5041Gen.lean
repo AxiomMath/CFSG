@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer2.FinModelTabInputs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -36,13 +37,9 @@ theorem get_idxIn (el : Vector (Amb n) 64) (g : Amb n) (k : Fin 64) (hk : el.get
   simp only [idxIn, Nat.mod_eq_of_lt hlt', List.getElem_map, List.getElem_finRange]
   rfl
 
-theorem vget_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) : (Vector.ofFn f).get i = f i := by
-  simp [Vector.get]
-  rfl
-
 theorem mulT_mkTab [NeZero n] (i j : Fin 64) :
     (mkTab n).mulT i j = idxIn (mkTab n).el ((mkTab n).el.get i * (mkTab n).el.get j) := by
-  simp only [Tab.mulT, mkTab, vget_ofFn, idxIn]
+  simp only [Tab.mulT, mkTab, CFSG.vget_ofFn, idxIn]
 
 theorem mulT_mkTab_spec [NeZero n] (hn : n = 6 ∨ n = 7) (h1 : ∀ i, (mkTab n).el.get i ∈ Tl n)
     (h2 : ∀ g ∈ Tl n, ∃ i, (mkTab n).el.get i = g) (i j : Fin 64) :
@@ -119,15 +116,15 @@ theorem mem_o3_cyc3_mul {a b c d e f : Fin n} (hab : a ≠ b) (hac : a ≠ c) (h
       (ne _ _ hq hr').symm (ne _ _ hr hr').symm _ _ hy hx
 
 theorem eq_cyc3 {g : Perm (Fin n)} (hg : g.IsThreeCycle) :
-    ∃ a b c : Fin n, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ a ∈ g.support ∧ b ∈ g.support ∧ c ∈ g.support ∧
+    ∃ a b c : Fin n, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ a ∈ g.supportFinset ∧ b ∈ g.supportFinset ∧ c ∈ g.supportFinset ∧
       g = cyc3 a b c := by
-  obtain ⟨a, ha⟩ : g.support.Nonempty := Finset.card_pos.1 (by rw [hg.card_support]; omega)
-  have e := hg.eq_swap_mul_swap_iff_mem_support.2 ha
-  have nd := hg.nodup_iff_mem_support.2 ha
+  obtain ⟨a, ha⟩ : g.supportFinset.Nonempty := Finset.card_pos.1 (by rw [hg.card_supportFinset]; omega)
+  have e := hg.eq_swap_mul_swap_iff_mem_supportFinset.2 ha
+  have nd := hg.nodup_iff_mem_supportFinset.2 ha
   simp only [List.nodup_cons, List.mem_cons, not_or, List.not_mem_nil,
     not_false_eq_true, List.nodup_nil, and_true] at nd
-  exact ⟨a, g a, g (g a), nd.1.1, nd.1.2, nd.2, ha, apply_mem_support.2 ha,
-    apply_mem_support.2 (apply_mem_support.2 ha), e⟩
+  exact ⟨a, g a, g (g a), nd.1.1, nd.1.2, nd.2, ha, apply_mem_supportFinset.2 ha,
+    apply_mem_supportFinset.2 (apply_mem_supportFinset.2 ha), e⟩
 
 theorem mem_o3List (hn : n ≤ 8) (σ : Perm (Fin n)) (h1 : σ ≠ 1) (h3 : σ * σ * σ = 1) :
     σ ∈ o3List n := by
@@ -144,8 +141,8 @@ theorem mem_o3List (hn : n ≤ 8) (σ : Perm (Fin n)) (h1 : σ ≠ 1) (h3 : σ *
       rfl
     obtain ⟨a, b, c, hab, hac, hbc, -, -, -, rfl⟩ := eq_cyc3 h3c
     exact mem_o3_cyc3 hab hac hbc
-  · obtain ⟨x, hx⟩ : σ.support.Nonempty :=
-      Finset.nonempty_iff_ne_empty.2 (by rwa [Ne, support_eq_empty_iff])
+  · obtain ⟨x, hx⟩ : σ.supportFinset.Nonempty :=
+      Finset.ne_empty_iff_nonempty.1 (by rwa [Ne, supportFinset_eq_empty_iff])
     have hf : σ.cycleOf x ∈ σ.cycleFactorsFinset := cycleOf_mem_cycleFactorsFinset_iff.2 hx
     have hfc : (σ.cycleOf x).cycleType = {3} := by
       have hle := cycleType_le_of_mem_cycleFactorsFinset hf
@@ -158,8 +155,8 @@ theorem mem_o3List (hn : n ≤ 8) (σ : Perm (Fin n)) (h1 : σ ≠ 1) (h3 : σ *
     have hd := disjoint_mul_inv_of_mem_cycleFactorsFinset hf
     obtain ⟨a, b, c, hab, hac, hbc, ha, hb, hc, ef⟩ := eq_cyc3 (g := σ.cycleOf x) hfc
     obtain ⟨d, e, f, hde, hdf, hef, hd', he, hf', eg⟩ := eq_cyc3 (g := σ * (σ.cycleOf x)⁻¹) hgc
-    have ne : ∀ u v : Fin n, u ∈ (σ * (σ.cycleOf x)⁻¹).support → v ∈ (σ.cycleOf x).support →
-        u ≠ v := fun u v hu hv h => Finset.disjoint_left.1 hd.disjoint_support hu (h ▸ hv)
+    have ne : ∀ u v : Fin n, u ∈ (σ * (σ.cycleOf x)⁻¹).supportFinset → v ∈ (σ.cycleOf x).supportFinset →
+        u ≠ v := fun u v hu hv h => Finset.disjoint_left.1 hd.disjoint_supportFinset hu (h ▸ hv)
     have hcomm := hd.commute.eq
     have key : σ = cyc3 a b c * cyc3 d e f := by
       rw [← ef, ← eg, ← hcomm]

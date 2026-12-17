@@ -62,23 +62,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -122,19 +111,15 @@ public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -398,18 +383,6 @@ private theorem ltqE6c_classify_shape_true1 {n : ℕ} {o : GGKacOrbit} (_hn : 1 
   · have hlab : o.lab = ⟨.twE6, 0, n⟩ := by simpa using ltqE6c_shape_lab h (by decide) hdvd
     right; rw [hlab]
 
-private theorem ltqE6c_three_dvd_cube {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : 3 ∣ 2 ^ (3 * n) + 1 := by
-  have hx : 2 ^ n % 3 = 2 := by
-    have h0 := Nat.dvd_iff_mod_eq_zero.mp h
-    have hlt := Nat.mod_lt (2 ^ n) (by norm_num : 0 < 3)
-    rw [Nat.add_mod, Nat.mod_eq_of_lt (by norm_num : 1 < 3)] at h0
-    interval_cases hx : 2 ^ n % 3 <;> simp_all
-  rw [Nat.dvd_iff_mod_eq_zero]
-  have hpow : 2 ^ (3 * n) = (2 ^ n) ^ 3 := by rw [mul_comm 3 n, pow_mul]
-  rw [hpow]
-  simp only [Nat.add_mod, Nat.pow_mod, hx, Nat.mod_eq_of_lt (by norm_num : 2 < 3),
-    Nat.mod_eq_of_lt (by norm_num : 1 < 3)]
-
 theorem ltqE6c_row_A5_E6 {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
     GGTablePRow 3 (⟨.A,5,n⟩ : LargeEvenLabel) ⟨.E6,0,n⟩ := by
   unfold GGTablePRow
@@ -422,31 +395,25 @@ private theorem ltqE6c_row_D5_E6 {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
   right; right; right; right; right; right; right; right; right; right; left
   exact ⟨rfl, h, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
 
-private theorem ltqE6c_row_D4_E6 {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
-    GGTablePRow 3 (⟨.D,4,n⟩ : LargeEvenLabel) ⟨.E6,0,n⟩ := by
-  unfold GGTablePRow
-  right; right; right; right; right; right; right; right; right; right; left
-  exact ⟨rfl, h, Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl, rfl⟩)))⟩
-
 theorem ltqE6c_row_A5_E6_qp1 {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
     GGTablePRow 3 (⟨.A,5,n⟩ : LargeEvenLabel) ⟨.E6,0,n⟩ := by
   unfold GGTablePRow
   right; left
   exact ⟨rfl, h, by norm_num, Or.inr ⟨rfl, rfl⟩⟩
 
-private theorem ltqE6c_row_twD4_E6_qp1 {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
+public theorem ltqE6c_row_twD4_E6_qp1 {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
     GGTablePRow 3 (⟨.twD,4,n⟩ : LargeEvenLabel) ⟨.E6,0,n⟩ := by
   unfold GGTablePRow
   right; right; right; right; right; right; right; right; right; right; right; right; right; left
   exact ⟨rfl, h, by norm_num, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
 
-private theorem ltqE6c_row_twA5_twE6 {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
+public theorem ltqE6c_row_twA5_twE6 {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
     GGTablePRow 3 (⟨.twA,5,n⟩ : LargeEvenLabel) ⟨.twE6,0,n⟩ := by
   unfold GGTablePRow
   right; right; right; right; right; right; left
   exact ⟨rfl, h, by norm_num, Or.inr (Or.inr ⟨rfl, rfl⟩)⟩
 
-private theorem ltqE6c_row_twD4_twE6 {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
+public theorem ltqE6c_row_twD4_twE6 {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
     GGTablePRow 3 (⟨.twD,4,n⟩ : LargeEvenLabel) ⟨.twE6,0,n⟩ := by
   unfold GGTablePRow
   right; right; right; right; right; right; right; right; right; right; right; right; left
@@ -464,66 +431,17 @@ private theorem ltqE6c_row_twA5_twE6_qp1 {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
   right; right; right; right; right; right; right; left
   exact ⟨rfl, h, by norm_num, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))))))⟩
 
-private theorem ltqE6c_row_D4_twE6_qp1 {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
-    GGTablePRow 3 (⟨.D,4,n⟩ : LargeEvenLabel) ⟨.twE6,0,n⟩ := by
-  unfold GGTablePRow
-  right; right; right; right; right; right; right; right; right; right; right; left
-  exact ⟨rfl, h, Or.inr (Or.inl ⟨rfl, rfl, rfl⟩)⟩
-
 private theorem ltqE6c_row_triD4_twE6 {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
     GGTablePRow 3 (⟨.triD4,0,n⟩ : LargeEvenLabel) ⟨.twE6,0,n⟩ := by
   unfold GGTablePRow
   right; right; right; right; right; right; right; right; right; right; right; right; right; right; right; left
   exact ⟨rfl, rfl, h, rfl⟩
 
-private theorem ltqE6c_row_twA2_twE6 {n : ℕ} (h : 3 ∣ 2 ^ (3 * n) + 1) :
+public theorem ltqE6c_row_twA2_twE6 {n : ℕ} (h : 3 ∣ 2 ^ (3 * n) + 1) :
     GGTablePRow 3 (⟨.twA,2,3*n⟩ : LargeEvenLabel) ⟨.twE6,0,n⟩ := by
   unfold GGTablePRow
   right; right; right; right; right; right; right; left
   exact ⟨rfl, h, by norm_num, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))))))⟩
-
-private theorem ltqE6c_rig {labX : LargeEvenLabel} (htag : labX.tag = .E6 ∨ labX.tag = .twE6) :
-    ∀ l : LargeEvenLabel, LargeEvenInLambda2 l → GGLabelIso labX l → l = labX := by
-  intro l _ hiso
-  obtain ⟨tx, rx, nx⟩ := labX
-  obtain ⟨t, r, n⟩ := l
-  rcases htag with h | h <;>
-    (subst h
-     unfold GGLabelIso at hiso
-     rcases hiso with h | h | h | h | h | h | h | h <;> simp_all)
-
-private theorem ltqE6c_three_dvd (n : ℕ) : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  induction n with
-  | zero => left; norm_num
-  | succ n ih =>
-    rcases ih with h | h
-    · right
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k + 1, ?_⟩
-      rw [pow_succ]; omega
-    · left
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k - 1, ?_⟩
-      rw [pow_succ]; omega
-
-private theorem ltqE6c_kacRE {lab : LargeEvenLabel} (_hΛ : LargeEvenInLambda2 lab)
-    (htag : lab.tag = .E6 ∨ lab.tag = .twE6) : GGKacRE lab 3 := by
-  refine ⟨by norm_num, by norm_num, ltqE6c_three_dvd lab.n, ?_⟩
-  rcases htag with h | h
-  · exact Or.inr (Or.inl ⟨Or.inl h, Or.inl rfl⟩)
-  · exact Or.inr (Or.inl ⟨Or.inr h, Or.inl rfl⟩)
-
-theorem ltqE6c_label_eq {labX : LargeEvenLabel} (hΛ : LargeEvenInLambda2 labX)
-    (htag : labX.tag = .E6 ∨ labX.tag = .twE6) : labX = ⟨labX.tag, 0, labX.n⟩ := by
-  obtain ⟨t, r, n⟩ := labX
-  simp only at htag
-  rcases htag with h | h <;> subst h
-  · have : r = 0 := hΛ.2
-    subst this; rfl
-  · have : r = 0 := hΛ.2
-    subst this; rfl
 
 theorem ltqE6c_typeOfLabel_eq {labX : LargeEvenLabel} (hΛ : LargeEvenInLambda2 labX)
     (htag : labX.tag = .E6 ∨ labX.tag = .twE6) :
@@ -551,11 +469,6 @@ private theorem ltqE6c_rig_sym {labX : LargeEvenLabel}
     (subst h
      unfold GGLabelIso at hiso
      rcases hiso with h | h | h | h | h | h | h | h <;> simp_all)
-
-private theorem ltqE6c_iso_triD4 {a : LargeEvenLabel} {n : ℕ}
-    (h : GGLabelIso a ⟨.triD4, 0, n⟩) : a = ⟨.triD4, 0, n⟩ := by
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h <;> simp_all
 
 private theorem ltqE6c_iso_A23 {a : LargeEvenLabel} {n : ℕ}
     (h : GGLabelIso a ⟨.A, 2, 3 * n⟩) : a = ⟨.A, 2, 3 * n⟩ := by
@@ -615,7 +528,7 @@ private theorem ltqE6c_classify_E6 {n : ℕ} (hn : 1 ≤ n) {D : GGKacDatum} {o 
   · subst hn1
     exact ltqE6c_classify_one_false D hDmem o ho hqs huniq
   · have hn2 : 2 ≤ n := by omega
-    rcases ltqE6c_three_dvd n with h3 | h3
+    rcases ltqS1_three_dvd n with h3 | h3
     · have hshape := ggKacTable_shape .E6 false (p := 3) (n := n) (n' := 2)
         (by norm_num) hn (by norm_num) (Or.inl ⟨h3, by norm_num⟩)
       obtain ⟨D', hD'mem', o', ho', heqo, hDeq⟩ := ltqE6c_shape_transfer hshape hDmem ho
@@ -643,7 +556,7 @@ private theorem ltqE6c_classify_twE6 {n : ℕ} (hn : 1 ≤ n) {D : GGKacDatum} {
   · subst hn1
     exact ltqE6c_classify_one_true D hDmem o ho hqs huniq
   · have hn2 : 2 ≤ n := by omega
-    rcases ltqE6c_three_dvd n with h3 | h3
+    rcases ltqS1_three_dvd n with h3 | h3
     · have hshape := ggKacTable_shape .E6 true (p := 3) (n := n) (n' := 2)
         (by norm_num) hn (by norm_num) (Or.inl ⟨h3, by norm_num⟩)
       obtain ⟨D', hD'mem', o', ho', heqo, hDeq⟩ := ltqE6c_shape_transfer hshape hDmem ho
@@ -723,19 +636,6 @@ private theorem ltqE6c_isLThreeFour_of_hasLabel {X : Type} [Group X]
   obtain ⟨K, hK, hKfin, hKcard, ⟨e⟩⟩ := h
   refine ⟨K, hK, hKfin, hKcard, ⟨e.trans (ltqE6c_largeEvenProj_statedProj K)⟩⟩
 
-private theorem ltqE6c_card_le_nine_of_pRank {J : Type} [Group J] [Finite J]
-    (h : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut J)) ≤ 2) :
-    ∀ E : Subgroup (MulAut J), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2 := by
-  intro E hE
-  have hE3 : IsPGroup 3 E := fun x => ⟨1, by
-    apply Subtype.ext
-    simpa using hE.2 (x : MulAut J) x.2⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hE3
-  have hn2 : n ≤ 2 :=
-    (CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) le_top hE hn).trans h
-  rw [hn]
-  exact Nat.pow_le_pow_right (by norm_num) hn2
-
 private theorem ltqE6c_A22_contra {X : Type} [Group X] [Finite X]
     {A Ab : Subgroup (MulAut X)} {σ : MulAut X} {J : Subgroup X}
     (hd : GGTPNDatumB 3 (3 ^ 6) (fun _ _ => True) A Ab σ J)
@@ -753,8 +653,8 @@ private theorem ltqE6c_A22_contra {X : Type} [Group X] [Finite X]
     · exact hp z (hAbA hz)
   have hnorm : ∀ a ∈ Ab, ∀ j ∈ J, a j ∈ J := fun a ha j hj => hnormA a (hAbA ha) j hj
   have hAut : ∀ E : Subgroup (MulAut ↥J), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2 :=
-    ltqE6c_card_le_nine_of_pRank
-      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.pRank_mulAut_le_two_of_l34
+    ltqSl_card_le_nine_of_pRank
+      (LocalAnalysis.GLTheoremB.MovingAround.Claims1245.pRank_mulAut_le_two_of_modCenter
         hperfJ (ltqE6c_isLThreeFour_of_hasLabel hhJ))
   have hbound : Nat.card Ab ≤ 3 ^ 3 := by
     have h := B36.card_le_of_kernel_le_zpowers (p := 3) (by norm_num) hAbab hσAb hnorm hker
@@ -787,7 +687,7 @@ theorem ggTablePKnownRK_b36JExc_E6Core
     ltqE6c_rig_sym htagX lab' hΛlab'
       (ggLabelRigidInput_holds lab' labX (X ⧸ Subgroup.center X) hΛlab' hΛX hHasLabel_lab' hhX)
   subst lab'
-  have hkacRE : GGKacRE labX 3 := ltqE6c_kacRE hΛX htagX
+  have hkacRE : GGKacRE labX 3 := ltqS1_kacRE hΛX htagX
   have hmain := hRE 3 labX hΛX hkacRE _ hraw
   obtain ⟨R, _, I, F, hQR⟩ := largeEvenRawDatum_exists hmain
   obtain ⟨hQ, hP⟩ := hQR
@@ -863,7 +763,7 @@ theorem ggTablePKnownRK_b36JExc_E6Core
       · refine ⟨o.lab, labX, hΛo, hΛX, ?_, hlabo, hhX⟩
         rw [hJ, hlabXE6]; exact ltqE6c_row_A5_E6 hres
       · refine ⟨o.lab, labX, hΛo, hΛX, ?_, hlabo, hhX⟩
-        rw [hJ, hlabXE6]; exact ltqE6c_row_D4_E6 hres
+        rw [hJ, hlabXE6]; exact ltqD4s_row_E6 hres
       · exfalso
         refine hnotHard (Or.inl ⟨hE6t, hres, Or.inl ?_⟩)
         rw [hJ] at hiso
@@ -898,11 +798,11 @@ theorem ggTablePKnownRK_b36JExc_E6Core
       · refine ⟨o.lab, labX, hΛo, hΛX, ?_, hlabo, hhX⟩
         rw [hJ, hlabXTw]; exact ltqE6c_row_twA5_twE6_qp1 hres
       · refine ⟨o.lab, labX, hΛo, hΛX, ?_, hlabo, hhX⟩
-        rw [hJ, hlabXTw]; exact ltqE6c_row_D4_twE6_qp1 hres
+        rw [hJ, hlabXTw]; exact ltqD4s_row_twE6 hres
       · refine ⟨o.lab, labX, hΛo, hΛX, ?_, hlabo, hhX⟩
         rw [hJ, hlabXTw]; exact ltqE6c_row_triD4_twE6 hres
       · refine ⟨o.lab, labX, hΛo, hΛX, ?_, hlabo, hhX⟩
-        rw [hJ, hlabXTw]; exact ltqE6c_row_twA2_twE6 (ltqE6c_three_dvd_cube hres)
+        rw [hJ, hlabXTw]; exact ltqE6c_row_twA2_twE6 (line_three_dvd_cube hres)
       · exfalso
         refine hnotHard (Or.inr ⟨?_, ?_⟩)
         · rw [hlabXTw, hn1]

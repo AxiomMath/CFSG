@@ -49,23 +49,6 @@ theorem coe_commKerHom (π : S →* Q) (hker : π.ker ≤ Subgroup.center S) {D 
     ((commKerHom π hker hD g u : π.ker) : S) = (g : S) * (u : S) * (g : S)⁻¹ * (u : S)⁻¹ :=
   rfl
 
-theorem commute_of_mem_closure_pair {a b : S} (hab : a * b = b * a) {u v : S}
-    (hu : u ∈ Subgroup.closure ({a, b} : Set S)) (hv : v ∈ Subgroup.closure ({a, b} : Set S)) :
-    u * v = v * u := by
-  have hs : ({a, b} : Set S) ⊆ Subgroup.centralizer ({a, b} : Set S) := by
-    intro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro t ht
-    rcases hs with rfl | hs <;> rcases ht with rfl | ht
-    · rfl
-    · rw [Set.mem_singleton_iff.1 ht]; exact hab.symm
-    · rw [Set.mem_singleton_iff.1 hs]; exact hab
-    · rw [Set.mem_singleton_iff.1 hs, Set.mem_singleton_iff.1 ht]
-  have h1 : Subgroup.closure ({a, b} : Set S) ≤ Subgroup.centralizer ({a, b} : Set S) :=
-    (Subgroup.closure_le _).2 hs
-  have h2 := Subgroup.closure_le_centralizer_centralizer ({a, b} : Set S)
-  exact Subgroup.mem_centralizer_iff.1 (h2 hv) u (h1 hu)
-
 theorem exists_le_comap_commute_of_ker_dvd_three (π : S →* Q)
     (hker : π.ker ≤ Subgroup.center S) (hker3 : Nat.card π.ker ∣ 3) {D : Subgroup Q}
     (hDπ : D ≤ π.range) (hD : IsElemAbelian 3 D) (hcard : Nat.card D = 3 ^ 3) :
@@ -213,7 +196,7 @@ theorem exists_le_comap_commute_of_ker_dvd_three (π : S →* Q)
     obtain ⟨b₁, hb₁, k₂, hk₂, rfl⟩ := hb
     have hc₁ := Subgroup.mem_center_iff.1 (hker hk₁)
     have hc₂ := Subgroup.mem_center_iff.1 (hker hk₂)
-    have hab₁ := commute_of_mem_closure_pair hrtx.symm ha₁ hb₁
+    have hab₁ := AGLEmbeddingD2.CentralExt.commute_of_mem_closure_pair hrtx.symm ha₁ hb₁
     exact (Commute.mul_left (Commute.mul_right hab₁ (hc₂ a₁)) (hc₁ (b₁ * k₂)).symm).eq
 
 end General

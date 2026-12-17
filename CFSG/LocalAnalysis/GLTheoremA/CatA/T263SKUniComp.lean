@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SKUniBlock
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.UnitaryInnerExport
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -107,7 +108,7 @@ theorem isComponentOf_unitaryBlockComponent (H : UnitaryPrimaryData h.bar (idFor
     CFSG.Open.IsComponentOf (KD264Lie.unitaryBlockComponent h (x := 𝒜) (a : K[X]))
       (fixSubgroup (primeFormConjHom h (idGram K d) A)) := by
   refine ⟨(unitaryBlockComponent_le_map_fix h (a : K[X])).trans (map_fix_le_fix_uni h), ?_,
-    open_of_native_dx (isQuasisimple_unitaryBlockComponent h H hq a ha)⟩
+    DX.open_of_native (isQuasisimple_unitaryBlockComponent h H hq a ha)⟩
   have hJn : ((KD264Lie.unitaryBlockComponent h (x := 𝒜) (a : K[X])).subgroupOf
       ((fixSubgroup (primeFormConjSU h (idGram K d) A)).map
         (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K d)) d)))).Normal :=
@@ -132,7 +133,7 @@ theorem dvd_card_centerQuot_unitaryBlockComponent (H : UnitaryPrimaryData h.bar 
       Subgroup.center ↥(KD264Lie.unitaryBlockComponent h (x := 𝒜) (a : K[X]))) := by
   have hFq := isQuasisimple_unitaryPreimageBlock h H hq a ha
   have hperf : commutator ↥(KD264Lie.unitaryPreimageBlock h (x := 𝒜) (a : K[X])) = ⊤ :=
-    (open_of_native_dx hFq).1
+    (DX.open_of_native hFq).1
   obtain ⟨hsurj, hker⟩ := KD264Lie.subgroupMap_mk'_surjective_ker_le_center h (x := 𝒜) a
   obtain ⟨e⟩ := LieComp.nonempty_centralQuotient_mulEquiv hperf _ hsurj hker
   rw [← Nat.card_congr e.toEquiv]

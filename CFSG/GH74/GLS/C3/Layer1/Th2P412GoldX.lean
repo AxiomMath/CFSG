@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412GoldY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,12 +28,12 @@ section Aux
 variable {M : Type} [Group M]
 
 theorem goldschmidtOddCore_characteristic : (goldschmidtOddCore M).Characteristic := by
-  rw [goldschmidtOddCore_eq_pPrimeCore]
+  rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
   exact CFSG.pPrimeCore_characteristic
 
 theorem odd_card_goldschmidtOddCore [Finite M] : Odd (Nat.card (goldschmidtOddCore M)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [goldschmidtOddCore_eq_pPrimeCore]
+  rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
   exact Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
 
 theorem eq_one_of_mem_oddCore_of_isPGroup [Finite M] {g : M} (hg : g ∈ goldschmidtOddCore M)
@@ -87,14 +88,6 @@ theorem map_pCore_psiAut (g : X) :
   CFSG.RankThreeCoreUniqueness.Helpers.pCore_map_eq 2 (psiAut M g)
 
 end Action
-
-theorem card_map_eq_of_injOn {G H : Type*} [Group G] [Group H] (f : G →* H) (K : Subgroup G)
-    (hinj : ∀ a ∈ K, ∀ b ∈ K, f a = f b → a = b) : Nat.card (K.map f) = Nat.card K := by
-  have h1 : Nat.card (K.map f) = ((K.map f : Subgroup H) : Set H).ncard :=
-    Nat.card_coe_set_eq _
-  have h2 : Nat.card K = (K : Set G).ncard := Nat.card_coe_set_eq _
-  rw [h1, h2, Subgroup.coe_map]
-  exact Set.InjOn.ncard_image (fun a ha b hb hab => hinj a ha b hb hab)
 
 theorem gold_analysis
     (hGold : GoldStmt) (hN11a : S_N11a) (hN11b : S_N11b)
@@ -246,7 +239,7 @@ theorem gold_analysis
       have h3 := eq_one_of_mem_oddCore_of_sq h1 (Subtype.ext (hAsq _ h2))
       exact (inv_mul_eq_one.1 h3)
     have hAbcard : Nat.card Ab = 4 := by
-      rw [hAb, card_map_eq_of_injOn π _ hinjA]
+      rw [hAb, EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π _ hinjA]
       exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv).trans hA4
     have hlay' : goldschmidtLayer (↥M ⧸ O) = ⊤ := by
       rw [hU_bot, bot_sup_eq] at hlay
@@ -258,12 +251,12 @@ theorem gold_analysis
       rw [← hbar', hAb]
       have : IsMulCommutative (A.subgroupOf M) :=
         ⟨⟨fun a b => Subtype.ext (Subtype.ext (hAcomm _ a.2 _ b.2))⟩⟩
-      exact isMulCommutative_map this π
+      exact isMulCommutative_map_conjSub this π
     have hY := sylow_card_of_layer hN11a hN11b hU_bot
       (goldschmidtOddCore_quotient_eq_bot (↥M)) hlay' hcomp Ts (by rw [← hbar']; exact hAbcard)
       hVcomm
     have hcardSM : Nat.card ↥((S : Subgroup X) ⊓ M) = Nat.card (Ts : Subgroup (↥M ⧸ O)) := by
-      rw [hTs, card_map_eq_of_injOn π _ hinjS]
+      rw [hTs, EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π _ hinjS]
       exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv).symm.trans
         (by rw [Subgroup.inf_subgroupOf_right])
     have hAle : A ≤ (S : Subgroup X) ⊓ M := le_inf hAS hAM

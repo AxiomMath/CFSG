@@ -56,7 +56,7 @@ theorem isMulCommutative_sylow_of_notMem_sigmaPrimes
       obtain ⟨-, -, hsyl, -⟩ := h₂ G hG q M (A₀.map M.subtype)
         ⟨hM, hq, hqσ, Subgroup.map_subtype_le _, hplane⟩
       have hcomm : IsMulCommutative ↥((P : Subgroup ↥M).map M.subtype) := (hsyl _ ⟨P, rfl⟩).1
-      exact isMulCommutative_of_mulEquiv
+      exact isMulComm_of_mulEquiv
         ((P : Subgroup ↥M).equivMapOfInjective M.subtype M.subtype_injective)
   ·
     have hcard1 : Nat.card ↥(P : Subgroup ↥M) = 1 := by
@@ -74,7 +74,7 @@ theorem isMulCommutative_of_isPGroup_le_of_notMem_sigmaPrimes
   have hPab := isMulCommutative_sylow_of_notMem_sigmaPrimes h₂ hG hM hq hqσ P
   have hS' : IsPGroup q ↥(S.subgroupOf M) := hS.of_equiv (subgroupOfEquivOfLe hSM).symm
   have := isMulCommutative_of_isPGroup_of_isMulCommutative_sylow hq P hPab hS'
-  exact isMulCommutative_of_mulEquiv (subgroupOfEquivOfLe hSM).symm
+  exact isMulComm_of_mulEquiv (subgroupOfEquivOfLe hSM).symm
 
 theorem isMulCommutative_of_isNilpotent_of_isPiSubgroup_compl_sigmaPrimes
     (h₂ : _root_.CFSG.FeitThompson.Statements.FNI_outside_sigma_plane_sylow.{u})
@@ -92,11 +92,11 @@ theorem isMulCommutative_of_isNilpotent_of_isPiSubgroup_compl_sigmaPrimes
         ((P p).equivMapOfInjective Q.subtype Q.subtype_injective)
     have := isMulCommutative_of_isPGroup_le_of_notMem_sigmaPrimes h₂ hG hM hp hpσ
       ((Subgroup.map_subtype_le _).trans hQM) hPG
-    exact isMulCommutative_of_mulEquiv
+    exact isMulComm_of_mulEquiv
       ((P p).equivMapOfInjective Q.subtype Q.subtype_injective)
   have hprod : IsMulCommutative (∀ p : (Nat.card ↥Q).primeFactors, ↥(P p)) :=
     IsMulCommutative.of_comm fun a b => funext fun p => (habel p).is_comm.comm (a p) (b p)
-  exact isMulCommutative_of_mulEquiv e.symm
+  exact isMulComm_of_mulEquiv e.symm
 
 theorem FBG_sigma_complement_abelian_nilpotent
     (h₁ : _root_.CFSG.FeitThompson.Statements.FBG_sigma_core_normal_hall.{u})

@@ -1,7 +1,7 @@
 module
 
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoP3M4AA2AABBA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoP3M4AA2AAC
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoP3M4AA2AABBAB
 
 public section
 
@@ -33,7 +33,7 @@ theorem s16h_e3_CycTwoP3M4AA2AA_pCore_structure
   have hσ3 : D.sig = {3} :=
     (s16h_e3_CycTwoP3M4AA2AAA_sigma_eq_three D S hr3 hσ hV h hc hp hLp hχ hs2 hres hp3 hm hW).1
   obtain ⟨P, hPle, hPn, hPrel, hPgrp, hPabel⟩ :=
-    s16h_e3_CycTwoP3M4AA2AABBA_normal_sylow_elemAbelian D S hr3 hσ hV h hc hp hLp hχ hs2 hres hp3 hm
+    s16h_e3_CycTwoP3M4AA2AABBAB_transport D S hr3 hσ hV h hc hp hLp hχ hs2 hres hp3 hm
         hW
   have hcent := s16h_e3_CycTwoP3M4AA2AAC_selfCentralizing D S hr3 hσ hV h hc hp hLp hχ hs2 hres
     hp3 hm hW P hPle hPn hPrel hPgrp

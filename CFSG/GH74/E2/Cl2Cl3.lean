@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.E2.Cl2Cl3Defs
 public import CFSG.GH74.E2.Cl2BPair
 public import CFSG.GH74.E2.Cl2Weights
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -13,13 +16,9 @@ open scoped commutatorElement
 
 variable {Q : Type*} [Group Q] {a b : MulAut Q} {N : Subgroup Q}
 
-private theorem mulAut_cube_apply {g : MulAut Q} (hg : g ^ 3 = 1) (x : Q) : g (g (g x)) = x := by
-  have := congrArg (fun f : MulAut Q => f x) hg
-  simpa [pow_succ, MulAut.mul_apply] using this
-
 private theorem mulAut_inv_apply_of_cube {g : MulAut Q} (hg : g ^ 3 = 1) (x : Q) :
     g⁻¹ x = g (g x) := by
-  rw [MulAut.inv_apply, MulEquiv.symm_apply_eq, mulAut_cube_apply hg]
+  rw [MulAut.inv_apply, MulEquiv.symm_apply_eq, cC_cube hg]
 
 theorem BPair.swap (h : BPair Q a b) : BPair Q b a where
   a_cube := h.b_cube
@@ -69,7 +68,7 @@ theorem Cl3.inv_right (h : Cl3 Q a b N) : Cl3 Q a b⁻¹ N where
   N_simple := fun M hM ha hb => h.N_simple M hM ha (fun x hx => by
     have : b x = b⁻¹ (b⁻¹ x) := by
       rw [mulAut_inv_apply_of_cube h.bpair.b_cube (b⁻¹ x),
-        mulAut_inv_apply_of_cube h.bpair.b_cube x, mulAut_cube_apply h.bpair.b_cube (b x)]
+        mulAut_inv_apply_of_cube h.bpair.b_cube x, cC_cube h.bpair.b_cube (b x)]
     rw [this]
     exact hb _ (hb x hx))
 
@@ -142,12 +141,6 @@ theorem Cl3.dsub_ne_N (_hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) : dsub Q ≠ N := b
     _ = ⊥ := h.commutator_N_top
 
 end Basic
-
-private theorem inv_iff_of_cube {g : MulAut Q} (hg : g ^ 3 = 1) {S : Subgroup Q}
-    (hS : ∀ x ∈ S, g x ∈ S) (x : Q) : g x ∈ S ↔ x ∈ S := by
-  refine ⟨fun hx => ?_, hS x⟩
-  rw [← mulAut_cube_apply hg x]
-  exact hS _ (hS _ hx)
 
 theorem fixB_bot {G : Type*} [Group G] [Finite G] (hG2 : IsPGroup 2 G)
     (hc : ∀ x y : G, x * y = y * x) (h4 : FourGen G) {α β : MulAut G} (hG : BPair G α β) :
@@ -226,8 +219,8 @@ theorem fixB_bot {G : Type*} [Group G] [Finite G] (hG2 : IsPGroup 2 G)
 
 theorem Cl3.fixB_le_dsub [Finite Q] (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) :
     fixSub a ⊓ fixSub b ≤ dsub Q := by
-  have hDa : ∀ x, a x ∈ dsub Q ↔ x ∈ dsub Q := inv_iff_of_cube h.bpair.a_cube h.dsub_inva
-  have hDb : ∀ x, b x ∈ dsub Q ↔ x ∈ dsub Q := inv_iff_of_cube h.bpair.b_cube h.dsub_invb
+  have hDa : ∀ x, a x ∈ dsub Q ↔ x ∈ dsub Q := aux_inv_iff h.bpair.a_cube h.dsub_inva
+  have hDb : ∀ x, b x ∈ dsub Q ↔ x ∈ dsub Q := aux_inv_iff h.bpair.b_cube h.dsub_invb
   have hDf : dsub Q ≤ frattini Q := dsub_le_frattini hQ
   have hG := h.bpair.quotient hQ (dsub Q) hDa hDb hDf
   have hG2 : IsPGroup 2 (Q ⧸ dsub Q) := hQ.to_quotient _
@@ -256,8 +249,8 @@ theorem Cl3.fixB_le_dsub [Finite Q] (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) :
 
 theorem Cl3.eps_a_mem_dsub [Finite Q] (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) {x : Q}
     (hx : x ∈ fixSub b) : eps a x ∈ dsub Q := by
-  have hDa : ∀ x, a x ∈ dsub Q ↔ x ∈ dsub Q := inv_iff_of_cube h.bpair.a_cube h.dsub_inva
-  have hDb : ∀ x, b x ∈ dsub Q ↔ x ∈ dsub Q := inv_iff_of_cube h.bpair.b_cube h.dsub_invb
+  have hDa : ∀ x, a x ∈ dsub Q ↔ x ∈ dsub Q := aux_inv_iff h.bpair.a_cube h.dsub_inva
+  have hDb : ∀ x, b x ∈ dsub Q ↔ x ∈ dsub Q := aux_inv_iff h.bpair.b_cube h.dsub_invb
   have hDf : dsub Q ≤ frattini Q := dsub_le_frattini hQ
   have hG := h.bpair.quotient hQ (dsub Q) hDa hDb hDf
   have hG2 : IsPGroup 2 (Q ⧸ dsub Q) := hQ.to_quotient _
@@ -280,7 +273,7 @@ theorem Cl3.eps_a_mem_dsub [Finite Q] (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) {x :
     fun z => quotAut_mk a (dsub Q) hDa z
   have hmkb : ∀ z, quotAut b (dsub Q) hDb (QuotientGroup.mk z) = QuotientGroup.mk (b z) :=
     fun z => quotAut_mk b (dsub Q) hDb z
-  have h3 : ∀ z : Q, a (a (a z)) = z := mulAut_cube_apply h.bpair.a_cube
+  have h3 : ∀ z : Q, a (a (a z)) = z := cC_cube h.bpair.a_cube
   have hab' : ∀ z : Q, a (b z) = b (a z) := fun z => by
     have := congrArg (fun f : MulAut Q => f z) h.bpair.comm
     simpa [MulAut.mul_apply] using this
@@ -315,3 +308,15 @@ theorem Cl3.eps_b_mem_dsub [Finite Q] (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) {y :
   Cl3.eps_a_mem_dsub hQ h.swap hy
 
 end CFSG.GH74.E2
+
+end
+
+namespace CFSG.GH74.E2.Enum
+open Subgroup
+open scoped commutatorElement
+variable {Q : Type*} [Group Q] {a : MulAut Q} {b : MulAut Q} {N : Subgroup Q}
+
+public theorem abInv (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) : AbInv2 a b (dsub Q) :=
+  ⟨h.dsub_comm hQ, h.dsub_inva, h.dsub_invb⟩
+
+end CFSG.GH74.E2.Enum

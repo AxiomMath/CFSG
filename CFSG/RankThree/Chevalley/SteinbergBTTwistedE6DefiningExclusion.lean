@@ -20,7 +20,7 @@ theorem twisted_E6_defining_prime_actual_component_exclusion {X : Type} [Group X
   have hQ := CFSG.RankThree.Classical2.localRank_quotient_le hp (by omega) N hN
   obtain ⟨K, _, _, hK, σ, hσ, φ, hφ, hker⟩ := exists_surj_graphFixedRootGroup_of_model hp hf hmod
   have hchar : ringChar K ≠ 2 := by
-    rw [ringChar_eq_of_card hp (by omega : 1 ≤ f * 2) (by rw [hK, ← pow_mul])]
+    rw [ComponentClassification.CatLeafProof.ringChar_eq_of_card hp (by omega : 1 ≤ f * 2) (by rw [hK, ← pow_mul])]
     omega
   obtain ⟨ι, hι, hcomm⟩ := twisted_E6_four_commuting_faithful_fixed_SL2 K hchar σ
   have : Fintype (RingHom.eqLocusField σ (RingHom.id K)) := Fintype.ofFinite _

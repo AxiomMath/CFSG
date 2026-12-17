@@ -41,11 +41,6 @@ open CFSG.ClassicalInvolution.Models.SymplecticPairs (planeGroup stdPlane form I
   isHyperbolicPlane_stdPlane longBlock planeGroup_stdPlane longInv)
 open scoped MatrixGroups
 
-theorem conjInvariant_conjClass3 {G : Type} [Group G] (K : Subgroup G) :
-    ConjInvariant (conjClass3 K) := by
-  rintro n L ⟨g, rfl⟩
-  exact ⟨n * g, conjSub_mul n g K ▸ rfl⟩
-
 structure IsHubLayer {G : Type} [Group G] (Ω : Set (Subgroup G)) (Kh : Subgroup G)
     (Λ : StatedSp 2 F3 →* G) : Prop where
   inj : Function.Injective Λ
@@ -115,7 +110,7 @@ theorem IsHubLayer.exists_conj_of_commutes (hctx : Ctx G K z)
       refine eq_top_of_planeGroups_le (fun P hP x hx => ?_)
       obtain ⟨y, hy, hyeq⟩ := map_planeGroup_eq_conj Λ hP
       have hmem : conjSub y ((planeGroup (stdPlane F3 2 0)).map Λ) ∈ conjClass3 K :=
-        conjInvariant_conjClass3 K y _ hΛ.mem_plane
+        Q3V.Chain3.conjInvariant_conjClass3 K y _ hΛ.mem_plane
       obtain ⟨P', hP', hLP'⟩ := hA _ hmem (hΛ.commutes_conj hy)
       have hx' : Λ x ∈ (planeGroup P).map Λ := ⟨x, hx, rfl⟩
       rw [hyeq, hLP'] at hx'
@@ -151,7 +146,7 @@ theorem IsHubLayer.conj_mem_range (hctx : Ctx G K z) (hΛ : IsHubLayer (conjClas
     refine eq_top_of_planeGroups_le (fun P hP x hx => ?_)
     obtain ⟨y, hy, hyeq⟩ := map_planeGroup_eq_conj Λ hP
     have hmem : conjSub g (conjSub y ((planeGroup (stdPlane F3 2 0)).map Λ)) ∈ conjClass3 K :=
-      conjInvariant_conjClass3 K g _ (conjInvariant_conjClass3 K y _ hΛ.mem_plane)
+      Q3V.Chain3.conjInvariant_conjClass3 K g _ (Q3V.Chain3.conjInvariant_conjClass3 K y _ hΛ.mem_plane)
     have hcm : Commutes Kh (conjSub g (conjSub y ((planeGroup (stdPlane F3 2 0)).map Λ))) := by
       have := (commutes_conjSub_iff (K := Kh) (L := conjSub y
         ((planeGroup (stdPlane F3 2 0)).map Λ)) g).2 (hΛ.commutes_conj hy)
@@ -175,9 +170,9 @@ theorem conjSub_eq_of_centralizes (hctx : Ctx G K z) {M : Subgroup G} (hM : M �
     calc (b⁻¹ * g * b) * z = b⁻¹ * (g * (b * z * b⁻¹)) * b := by group
       _ = b⁻¹ * ((b * z * b⁻¹) * g) * b := by rw [h1]
       _ = z * (b⁻¹ * g * b) := by group
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hctx.setup.cls.subnormal
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := Open.IsSubnormal.le hctx.setup.cls.subnormal
   have hL : conjSub (b⁻¹ * g * b) K ∈ centralizingMembers (conjClass3 K) {z} := by
-    refine ⟨conjInvariant_conjClass3 K _ K ⟨1, conjSub_one K⟩, ?_⟩
+    refine ⟨Q3V.Chain3.conjInvariant_conjClass3 K _ K ⟨1, conjSub_one K⟩, ?_⟩
     rintro _ ⟨k, hk, rfl⟩
     have hk' := Subgroup.mem_centralizer_singleton_iff.1 (hKz hk)
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -225,7 +220,7 @@ theorem layers_sup_eq_top_of_hub (hctx : Ctx G K z) {Kp : Subgroup G} {A X : Sta
     refine subset_of_adj_closed hconn (fun L hL => hL.1)
       ⟨Kh, hX.mem_hub, 1, M.one_mem, (conjSub_one _).symm⟩ ?_
     rintro N ⟨hN, m, hm, rfl⟩ L hL hLN hc
-    have hL' : conjSub m⁻¹ L ∈ conjClass3 K := conjInvariant_conjClass3 K m⁻¹ L hL
+    have hL' : conjSub m⁻¹ L ∈ conjClass3 K := Q3V.Chain3.conjInvariant_conjClass3 K m⁻¹ L hL
     have hc' : Commutes Kh (conjSub m⁻¹ L) := by
       have := (commutes_conjSub_iff (K := conjSub m Kh) (L := L) m⁻¹).2 hc
       rwa [conjSub_inv_conjSub] at this

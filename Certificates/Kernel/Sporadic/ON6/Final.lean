@@ -4,7 +4,6 @@ public import Certificates.Kernel.Sporadic.ON6.Checks
 public import Certificates.Kernel.Sporadic.ON6.ChecksM
 public import Certificates.Kernel.Sporadic.ON6.ChecksL
 public import Certificates.Kernel.Sporadic.ON6.ChecksQ
-public import CFSG.Certificates.Kernel.Spor.ChainGKSound
 public import Certificates.Kernel.Sporadic.ON5.Final
 public import CFSG.Sporadic.Schreier.ONCheckSmallInputs
 public import CFSG.Sporadic.Schreier.ONCheckSmallInputs
@@ -12,6 +11,8 @@ import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.LocalCompSPCode
 import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
+import CFSG.Certificates.Kernel.Spor.ChainGKS
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic
 
 public section
 
@@ -26,13 +27,6 @@ set_option maxRecDepth 400000
 namespace CertificateChecks.KernelSpor.ON6K
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.CB CFSG.KS.CH CFSG.ONSchreier CFSG.ONSchreier.Native
-open CertificateChecks.KernelSpor.ON3 (allBelowN_iff)
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  CFSG.KLC.E8.allN_iff
 
 theorem sch_of {n nb g c ns : Nat} {F FI : Nat → Nat → Nat} {B LEN Mr : Nat → Nat}
     {IDX : Nat → Nat → Nat} {PTS POS PAR LAB : Nat → Nat → Nat}
@@ -60,7 +54,7 @@ theorem sch_of {n nb g c ns : Nat} {F FI : Nat → Nat → Nat} {B LEN Mr : Nat 
     omega
   have h0 := hall (c * i + h / g) hs
   unfold schSl at h0
-  rw [strictB_eq, strictB_eq] at h0
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h0
   have e1 : Nat.div (c * i + h / g) c = i := by
     change (c * i + h / g) / c = i
     rw [Nat.mul_add_div hc, Nat.div_eq_of_lt ht, Nat.add_zero]
@@ -69,7 +63,7 @@ theorem sch_of {n nb g c ns : Nat} {F FI : Nat → Nat → Nat} {B LEN Mr : Nat 
     rw [Nat.mul_add_mod, Nat.mod_eq_of_lt ht]
   rw [e1, e2] at h0
   have h1 := allN_spec h0 (h % g) (Nat.mod_lt _ hg)
-  rw [strictB_eq] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   have e3 : Nat.add (h / g * g) (h % g) = h := by
     change h / g * g + h % g = h
     rw [Nat.mul_comm]
@@ -95,7 +89,7 @@ theorem chain_of {n s nb m : Nat} {F FI : Nat → Nat → Nat} {B LEN Mr : Nat �
   unfold smallK at hsm
   simp only [Bool.and_eq_true] at hsm
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hsm
-  refine fullChainG_sound (s := s) (F := F) (FI := FI) (B := B) (LEN := LEN) (IDX := IDX) hS
+  refine GKS.fullChainG_of_checks (s := s) (F := F) (FI := FI) (B := B) (LEN := LEN) (IDX := IDX) hS
     (by simp; omega) (by omega) (fun j hj x hx => ?_) (fun j hmj hj => ?_) hb
     (fun k hk => ⟨hB k hk, ?_⟩) (fun i hi => ?_) (fun i hi => ?_) (fun i hi k hk => ?_)
     (fun i hi z hz => ?_) (fun i hi h hh j hj => allN_spec (hsch i hi h hh) j hj) h4
@@ -122,12 +116,12 @@ theorem gens_of {n s k : Nat} {F FI : Nat → Nat → Nat} {G S : Array (Array N
     (hF : ∀ j < s, ∀ x < n, (S[j]!)[x]! = F j x ∧ F j x < n ∧ FI j x < n ∧ FI j (F j x) = x)
     (hsz : ∀ j < k, (G[j]!).size = n) (heq : ∀ j < k, peq n G[j]! S[j]! = true) :
     allBelowN k (fun j => peq n G[j]! S[j]! && pisInv n G[j]! (pinvCand n G[j]!)) = true := by
-  rw [allBelowN_iff]
+  rw [CH.allBelowN_iff']
   intro j hj
   rw [heq j hj, Bool.true_and]
   have hp := heq j hj
   unfold peq at hp
-  rw [allBelowN_iff] at hp
+  rw [CH.allBelowN_iff'] at hp
   refine CertificateChecks.KernelSpor.ON5K.pisInv_of (f := F j) (fi := FI j) (hsz j hj)
     (fun x hx => ?_) fun x hx => ⟨(hF j (by omega) x hx).2.1, (hF j (by omega) x hx).2.2.2⟩
   have := hp x hx
@@ -232,19 +226,6 @@ theorem q_ok : smallChainOK 120 Data.PSL120Chain = true ∧
       revert j
       decide +kernel)
   exact ⟨h.1, h.2.trans rfl⟩
-
-open Certificates in
-open CFSG CFSG.ONSchreier CFSG.ONSchreier.Native in
-theorem facts2215 : smallChainOK 32 Data.T32Chain = true ∧ smallChainOK 120 Data.M120Chain = true ∧
-    smallChainOK 120 Data.L120Chain = true ∧ smallChainOK 21 Data.PSL21Chain = true ∧
-    smallChainOK 120 Data.PSL120Chain = true ∧
-    cOrbitSizes 32 Data.T32Chain.strongGenerators Data.T32Chain.base = [32, 8, 2] ∧
-    cOrbitSizes 120 Data.M120Chain.strongGenerators Data.M120Chain.base = [120, 56, 6] ∧
-    cOrbitSizes 120 Data.L120Chain.strongGenerators Data.L120Chain.base = [120, 56, 3] ∧
-    cOrbitSizes 21 Data.PSL21Chain.strongGenerators Data.PSL21Chain.base = [21, 20, 16, 3] ∧
-    cOrbitSizes 120 Data.PSL120Chain.strongGenerators Data.PSL120Chain.base =
-      [120, 21, 8] :=
-  ⟨t_ok.1, m_ok.1, l_ok.1, p_ok.1, q_ok.1, t_ok.2, m_ok.2, l_ok.2, p_ok.2, q_ok.2⟩
 
 end CertificateChecks.KernelSpor.ON6K
 

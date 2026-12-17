@@ -35,7 +35,7 @@ lemma frobUnit_mem {K M V U : Type} [Field K] [Finite K] [Field M] [Finite M]
   intro x y
   obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective x
   obtain ⟨⟨d', w'⟩, rfl⟩ := Φ.surjective y
-  simp only [coe_frobUnit, LinearEquiv.coe_coe]
+  simp only [coe_frobUnit, LinearEquiv.coe_toLinearMap]
   calc
     B (frobEquivV hK hτ Φ i (Φ (d, w))) (frobEquivV hK hτ Φ i (Φ (d', w')))
         = B (Φ (Function.update d i (τ (d i)), w))

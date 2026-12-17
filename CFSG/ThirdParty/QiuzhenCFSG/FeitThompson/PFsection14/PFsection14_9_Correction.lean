@@ -7,6 +7,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.PFsection2_7_11
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection4.PFsection4_5_to_10
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_9
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection7.PFsection7_8_a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -147,7 +149,7 @@ public theorem section14_theorem_14_9_late_type_T1_fullData_global_to_local_equi
       _hVnil, _hW2norm, hDerComp, _hQnoncyc, _hSecond, _hFit, _hFitLe,
       hW1leQSecond, _hW1cyc, _hW1ne, _hCentralizer, _hNormalizer⟩
   have hQleT : Q ≤ Tmax :=
-    hDerComp.1.trans (section12_ambientDerivedSubgroup_le (G := G) (E := Tmax))
+    hDerComp.1.trans (section15_ambientDerived_le (G := G) (M := Tmax))
   have hW2leT : W2 ≤ Tmax := hW2Hall.1
   have hW1leT : W1 ≤ Tmax :=
     ((le_inf_iff.mp hW1leQSecond).1).trans hQleT
@@ -257,7 +259,7 @@ public theorem section14_theorem_14_9_late_type_T1_fullData_transport_eq_of_cycl
   have hXsigned :
       Section3.IsSignedIrreducibleCharacter
         (d52.sigma (Section6.theorem_6_8_transportClassFunction e ξ)) :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hImageVirt hself
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hImageVirt hself
   have hXeq :
       d52.sigma (Section6.theorem_6_8_transportClassFunction e ξ) =
         Section3.sigmaOfPF35 ωFin χ ξ :=
@@ -464,15 +466,6 @@ public theorem section14_principalInducedCharacter_sub_irreducible_isVirtualChar
   exact Section3.isVirtualCharacter_sub hprincipalVirt
     (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hζ)
 
-public theorem section14_isClassFunction_of_irreducibleCharacterOnGroup
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsClassFunction χ := by
-  rcases hχ with ⟨_n, ρ, _hirr, rfl⟩
-  intro x g
-  simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-
 public theorem section14_theorem_14_9_late_type_T1_tauT1_mem_isVirtualCharacter
     {G : Type u} [Group G] [Finite G]
     {Tmax : Subgroup G}
@@ -492,7 +485,7 @@ public theorem section14_theorem_14_9_late_type_T1_delta_isVirtualCharacter_of_b
     (hζ : Theory.Character.IsVirtualCharacter (τT1 ζ)) :
     Theory.Character.IsVirtualCharacter
       (τT βT0 - Section1.principalCharacter G + τT1 ζ) := by
-    exact Section3.isVirtualCharacter_add
+    exact Section2.isVirtualCharacter_add
       (Section3.isVirtualCharacter_sub hβT0
         Section3.isVirtualCharacter_principalCharacter) hζ
 
@@ -664,12 +657,12 @@ public theorem section14_theorem_14_9_late_type_T1_betaT0_CFOn_book_AZero
         exact hlnotQV (Subgroup.mem_subgroupOf.mp hlK)
       have hprincipal_zero : Section7.principalInducedCharacter Tmax (Q ⊔ V) l = 0 := by
         unfold Section7.principalInducedCharacter
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           ((Q ⊔ V).subgroupOf Tmax)
           (Section1.principalCharacter ((Q ⊔ V).subgroupOf Tmax)) hlnotKsub
       have hζ_zero : ζ l = 0 := by
         rw [hζeq]
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           ((Q ⊔ V).subgroupOf Tmax) θζ hlnotKsub
       simp [Pi.sub_apply, hprincipal_zero, hζ_zero]
   exact ⟨A0book, H_A0, hA0M, ⟨hβclass, hsupp⟩, hτDade⟩
@@ -770,12 +763,12 @@ public theorem section14_theorem_14_9_late_type_T1_betaT0_supportedOn_QVsharp
       exact hlnotQV (Subgroup.mem_subgroupOf.mp hlK)
     have hprincipal_zero : Section7.principalInducedCharacter Tmax (Q ⊔ V) l = 0 := by
       unfold Section7.principalInducedCharacter
-      exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+      exact Section1.inducedClassFunction_eq_zero_of_not_mem
         ((Q ⊔ V).subgroupOf Tmax)
         (Section1.principalCharacter ((Q ⊔ V).subgroupOf Tmax)) hlnotKsub
     have hζ_zero : ζ l = 0 := by
       rw [hζeq]
-      exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+      exact Section1.inducedClassFunction_eq_zero_of_not_mem
         ((Q ⊔ V).subgroupOf Tmax) θζ hlnotKsub
     simp [Pi.sub_apply, hprincipal_zero, hζ_zero]
 
@@ -963,7 +956,7 @@ public theorem section14_theorem_14_9_late_type_T1_tauT_betaT0_principal_scalar_
   have hβ_principal_T :
       Section1.scalarProduct Tmax βT0 (Section1.principalCharacter Tmax) = 1 := by
     dsimp [βT0]
-    rw [Section5.scalarProduct_sub_left,
+    rw [Section5.scalarProduct_sub_left_pf53,
       Section7.theorem_7_8_principalInduced_principal_scalar,
       hζ_principal]
     simp
@@ -1030,7 +1023,7 @@ public theorem section14_theorem_14_9_late_type_T1_delta_scalar_equation_of_gamm
     (0 : ℂ) = 1 - Section1.scalarProduct G Γ χ +
       Section1.scalarProduct G Γ Δ := by
   rw [hΔ]
-  rw [Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right,
+  rw [Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53,
     hΓone, hΓτβ]
   ring
 
@@ -1052,7 +1045,7 @@ public theorem section14_theorem_14_9_late_type_T1_gamma_tau_scalar_of_decomposi
         (Section1.principalCharacter G) τβ
     rw [hτβ_principal] at hstar
     simpa using hstar.symm
-  rw [hΓ, Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+  rw [hΓ, Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
     hβττβ, hprincipal_τβ, hητβ]
   ring
 
@@ -1356,9 +1349,9 @@ public theorem section14_theorem_14_9_late_type_T1_tauT_betaT0_agreesWithInducti
   have hsourceT :
       Section13.hypothesis_13_1_sourceData Tmax Smax W W2 W1 Q P V U D C
         Tfam Sfam τT τS q p v u d c :=
-    section14_hypothesis_13_1_sourceData_swap hctx.1
+    Section13.section13_hypothesis_13_1_sourceData_swap hctx.1
   rcases
-      Section13.theorem_13_2_agreesWithInductionOnBookAZero
+      Section13.section13_theorem_13_2_agreesWithInductionOnBookAZero_of_sourceContext
         Tmax Smax W W2 W1 Q P V U D C Tfam Sfam τT τS q p v u d c
         hsourceT with
     ⟨Ms, A0book, _H_A0, _hA0M, hMsChoice, _hTI, hMsSharp,
@@ -1423,11 +1416,6 @@ public theorem section14_theorem_14_9_late_type_T1_tauT_betaT0_supportedOn_QVsha
         Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT p q u v c d
         hctx hLateType hTtypeP hCalT1 hζ)
 
-private theorem section14_orderOf_conj_eq
-    {G : Type u} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x := by
-  simpa [MulAut.conj_apply] using (MulAut.conj g).orderOf_eq x
-
 private theorem section14_order_dvd_p_of_mem_Psharp
     {G : Type u} [Group G] [Finite G]
     {P : Subgroup G} {p : ℕ}
@@ -1457,7 +1445,7 @@ private theorem section14_order_dvd_p_of_mem_W_diff
     simpa [J, ← hW_eq, sup_comm] using hx.1
   let xJ : J := ⟨x, hxJ⟩
   have hprodSwap : section12InternalDirectProduct W2 W1 W :=
-    Section13.section13_section12InternalDirectProduct_swap hprod
+    Section8.section12InternalDirectProduct_swap hprod
   have hW2_norm_W1 : W2 ≤ Subgroup.normalizer (W1 : Set G) :=
     hprodSwap.2.2.2.2.trans (centralizer_le_normalizer W1)
   have hW1Jnormal : (W1.subgroupOf J).Normal := by
@@ -1475,7 +1463,7 @@ private theorem section14_order_dvd_p_of_mem_W_diff
       Nat.card (J ⧸ W1.subgroupOf J) = (W1.subgroupOf J).index :=
         (Subgroup.index_eq_card (H := W1.subgroupOf J)).symm
       _ = Nat.card (W2.subgroupOf J) := hcompLocal.symm.index_eq_card
-      _ = Nat.card W2 := natCard_subgroupOf_eq W2 J le_sup_left
+      _ = Nat.card W2 := rankThree_card_subgroupOf_eq W2 J le_sup_left
   let π : J →* J ⧸ W1.subgroupOf J := QuotientGroup.mk' (W1.subgroupOf J)
   have hxbar_ne : π xJ ≠ 1 := by
     intro hxbar
@@ -1546,11 +1534,11 @@ private theorem section14_order_coprime_p_of_mem_QVsharp
       (Nat.card (((Q ⊔ V : Subgroup G)).subgroupOf Tmax)) := by
     simpa [hidx] using hcop0
   have hW2cardSub : Nat.card (W2.subgroupOf Tmax) = Nat.card W2 :=
-    natCard_subgroupOf_eq W2 Tmax hW2leT
+    rankThree_card_subgroupOf_eq W2 Tmax hW2leT
   have hQVcardSub :
       Nat.card (((Q ⊔ V : Subgroup G)).subgroupOf Tmax) =
         Nat.card (Q ⊔ V : Subgroup G) :=
-    natCard_subgroupOf_eq (Q ⊔ V : Subgroup G) Tmax hTcompQV.1
+    rankThree_card_subgroupOf_eq (Q ⊔ V : Subgroup G) Tmax hTcompQV.1
   have hcopQV : Nat.Coprime (Nat.card W2) (Nat.card (Q ⊔ V : Subgroup G)) := by
     rw [hW2cardSub, hQVcardSub] at hcop1
     exact hcop1
@@ -1591,7 +1579,7 @@ private theorem section14_order_dvd_p_of_mem_betaSupportSet
   · rcases hxW with ⟨w, hw, s, _hs, rfl⟩
     have hw_dvd : p ∣ orderOf w :=
       section14_order_dvd_p_of_mem_W_diff hp hp_card hprod hw
-    simpa [section14_orderOf_conj_eq s w] using hw_dvd
+    simpa [Monster.GMS.orderOf_conj_aux s w] using hw_dvd
 
 public theorem section14_theorem_14_9_betaSupport_disjoint_QVsharp_source_bridge
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
@@ -1619,12 +1607,12 @@ public theorem section14_theorem_14_9_betaSupport_disjoint_QVsharp_source_bridge
     rcases hzS with ⟨x, hx, g, _hg, rfl⟩
     have hx_p : p ∣ orderOf x :=
       section14_order_dvd_p_of_mem_betaSupportSet hctx hx
-    simpa [section14_orderOf_conj_eq g x] using hx_p
+    simpa [Monster.GMS.orderOf_conj_aux g x] using hx_p
   have hz_cop : Nat.Coprime p (orderOf z) := by
     rcases hzT with ⟨x, hx, g, _hg, rfl⟩
     have hx_cop : Nat.Coprime p (orderOf x) :=
       section14_order_coprime_p_of_mem_QVsharp hctx hTtypeP hx
-    simpa [section14_orderOf_conj_eq g x] using hx_cop
+    simpa [Monster.GMS.orderOf_conj_aux g x] using hx_cop
   exact ((hp.coprime_iff_not_dvd).1 hz_cop) hz_p
 
 public theorem section14_theorem_14_9_late_type_T1_eta_tauT_betaT0_scalar_of_pf11_row_projection
@@ -1789,7 +1777,7 @@ public theorem section14_theorem_14_9_late_type_T1_hypothesis_11_2_of_section10_
           exact hnotII hII
         · rcases hVbranch with ⟨_hnotI, hnotII, _hnotIII, _hnotIV, _hV, _hMs⟩
           exact hnotII hII
-  have hTsource := section14_hypothesis_13_1_sourceData_swap hctx.1
+  have hTsource := Section13.section13_hypothesis_13_1_sourceData_swap hctx.1
   have hT13 :=
     Section13.theorem_13_2 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c hTsource
@@ -1807,7 +1795,7 @@ public theorem section14_theorem_14_9_late_type_T1_hypothesis_11_2_of_section10_
         Tmax Smax W W2 W1 Q P V U D C Tfam Sfam τT τS q p v u d c
         hTsource hTIII)
   have hOddT : Odd (Nat.card Tmax) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card Tmax)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card Tmax)
   have hTtypePcopy := hTtypeP
   rcases hTtypePcopy with
     ⟨_hQsection16, _hW2cyc, _hW2ne, _hW2Hall, _hTcomp, hVleDer,
@@ -1880,7 +1868,7 @@ public theorem section14_theorem_14_9_late_type_T1_zeta_mem_base_and_kernel_of_h
       _hW1le, _hW1cyc, _hW1ne, _hCentralizer, _hNormalizer⟩
   have hQVsub_eq_der : (Q ⊔ V).subgroupOf Tmax = derivedSubgroup Tmax := by
     rw [← hDerComp.2.2.1]
-    exact section12_ambientDerivedSubgroup_subgroupOf_eq
+    exact section15_ambientDerived_subgroupOf_eq
   have hT1Ind :
       Section6.inducedKernelFamily ((Q ⊔ V).subgroupOf Tmax)
         (Q.subgroupOf Tmax) T1T :=
@@ -1919,7 +1907,7 @@ public theorem section14_theorem_14_9_late_type_T1_zeta_mem_base_and_kernel_of_h
   have hd_one : d = 1 :=
     Section13.theorem_13_12 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
   have hDcard : Nat.card D = 1 := by
     rw [← hd, hd_one]
   have hD_bot : D = ⊥ := (Subgroup.card_eq_one (H := D)).1 hDcard
@@ -1959,7 +1947,7 @@ public theorem section14_theorem_14_9_late_type_T1_principalInducedCharacter_eq_
       _hW1le, _hW1cyc, _hW1ne, _hCentralizer, _hNormalizer⟩
   have hQVsub_eq_der : (Q ⊔ V).subgroupOf Tmax = derivedSubgroup Tmax := by
     rw [← hDerComp.2.2.1]
-    exact section12_ambientDerivedSubgroup_subgroupOf_eq
+    exact section15_ambientDerived_subgroupOf_eq
   rcases Section10.supportedFourSixData_of_section10FourSixNotationSupportedData
       hNotation10 with
     ⟨σM, xChar, _H_A, _H_A0, hFull⟩
@@ -2256,7 +2244,7 @@ a non-base local row; its local column need not be the base column. -/
     have hT13 :=
       Section13.theorem_13_2 Tmax Smax W W2 W1 Q P V U D C
         Tfam Sfam τT τS q p v u d c
-        (section14_hypothesis_13_1_sourceData_swap hctx.1)
+        (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
     have hIII : Section8.typeIIIDefinitionData Tmax Q := by
       rcases hT13 with
         ⟨_hTMF, hTtypes, _hTtypeII_of_pq, _hVcomm, _hfrob, _hQelem,
@@ -2265,9 +2253,9 @@ a non-base local row; its local column need not be the base column. -/
       · exact False.elim (hnotII hII)
       · exact hIII
     exact
-      Section13.section13_theorem_13_2_typeIIIIVVData_of_sourceContext
+      Section13.section13_theorem_13_2_typeIIIIVVData_core_of_sourceContext
         Tmax Smax W W2 W1 Q P V U D C Tfam Sfam τT τS
-        q p v u d c (section14_hypothesis_13_1_sourceData_swap hctx.1)
+        q p v u d c (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
         (Or.inl hIII)
 
   public theorem section14_theorem_14_9_late_type_T1_hypothesis10_source_bridge
@@ -2324,7 +2312,7 @@ a non-base local row; its local column need not be the base column. -/
         hW1leQSecond, _hW1cyc, _hW1ne, _hCentralizer, _hNormalizer⟩
     have hDerEq : ambientDerivedSubgroup Tmax = Q ⊔ V := hDerComp.2.2.1
     have hQleT : Q ≤ Tmax :=
-      hDerComp.1.trans (section12_ambientDerivedSubgroup_le (G := G) (E := Tmax))
+      hDerComp.1.trans (section15_ambientDerived_le (G := G) (M := Tmax))
     have hW2leT : W2 ≤ Tmax := hW2Hall.1
     have hW1leT : W1 ≤ Tmax :=
       ((le_inf_iff.mp hW1leQSecond).1).trans hQleT
@@ -2451,7 +2439,7 @@ a non-base local row; its local column need not be the base column. -/
         _hVnil, _hW2norm, hDerComp, _hQnoncyc, _hSecond, _hFit, _hFitLe,
         hW1leQSecond, _hW1cyc, _hW1ne, _hCentralizer, _hNormalizer⟩
     have hQleT : Q ≤ Tmax :=
-      hDerComp.1.trans (section12_ambientDerivedSubgroup_le (G := G) (E := Tmax))
+      hDerComp.1.trans (section15_ambientDerived_le (G := G) (M := Tmax))
     have hW2leT : W2 ≤ Tmax := hW2Hall.1
     have hW1leT : W1 ≤ Tmax :=
       ((le_inf_iff.mp hW1leQSecond).1).trans hQleT
@@ -2577,7 +2565,7 @@ a non-base local row; its local column need not be the base column. -/
           (Section6.theorem_6_8_transportClassFunction e ξ) :=
       Section6.theorem_6_8_transportClassFunction_irreducible e hξ
     have hξ_class : Section1.IsClassFunction ξ :=
-      section14_isClassFunction_of_irreducibleCharacterOnGroup hξ
+      Section3.isClassFunction_of_irreducibleCharacterOnGroup hξ
     have hξloc_class :
         Section1.IsClassFunction
           (Section6.theorem_6_8_transportClassFunction e ξ) :=
@@ -2611,7 +2599,7 @@ a non-base local row; its local column need not be the base column. -/
         _ = Section1.scalarProduct W ξ ξ :=
             Section6.theorem_6_8_scalarProduct_transportClassFunction e ξ ξ
         _ = 1 := hselfW
-    exact Section5.signed_irreducible_of_virtual_norm_one_pf59 himage_virt hself
+    exact Section3.signed_irreducible_of_virtual_norm_one_pf39 himage_virt hself
 
   public theorem section14_theorem_14_9_late_type_T1_sigma_transport_omega01_signed
       {G : Type u} [Group G] [Finite G] [IsMinCE G]
@@ -2841,7 +2829,7 @@ a non-base local row; its local column need not be the base column. -/
       rw [hωNat 0 1 hq.pos hp.one_lt]
       exact hωFin.irreducible ⟨0, hq.pos⟩ ⟨1, hp.one_lt⟩
     have hω01_class : Section1.IsClassFunction (ω 0 1) :=
-      section14_isClassFunction_of_irreducibleCharacterOnGroup hω01_irr
+      Section3.isClassFunction_of_irreducibleCharacterOnGroup hω01_irr
     have htransportClass :
         Section1.IsClassFunction
           (Section6.theorem_6_8_transportClassFunction e (ω 0 1)) :=
@@ -3248,12 +3236,12 @@ a non-base local row; its local column need not be the base column. -/
         _hVnil, _hW2norm, hDerComp, _hQnoncyc, _hSecond, _hFit, _hFitLe,
         _hW1le, _hW1cyc, _hW1ne, _hCentralizer, _hNormalizer⟩
     have hQleT : Q ≤ Tmax :=
-      hDerComp.1.trans (section12_ambientDerivedSubgroup_le (G := G) (E := Tmax))
+      hDerComp.1.trans (section15_ambientDerived_le (G := G) (M := Tmax))
     have hDleT : D ≤ Tmax := by
       rw [hDeq]
       intro x hx
       exact (hVleDer.trans
-        (section12_ambientDerivedSubgroup_le (G := G) (E := Tmax))) hx.1
+        (section15_ambientDerived_le (G := G) (M := Tmax))) hx.1
     have hQDT : Q ⊔ D ≤ Tmax := sup_le hQleT hDleT
     have hSHC : Section11.section11Subfamily (Q ⊔ D) S SHC := by
       refine section14_section11Subfamily_of_mem_iff
@@ -3269,9 +3257,9 @@ a non-base local row; its local column need not be the base column. -/
             Tmax Q V W2 W1 D q p v ∨
           Section13.case_9_7_b_sourceDataForSection13
             Tmax Q V W2 W1 D q p v :=
-      Section13.theorem_13_2_case_9_7_sourceData_of_sourceContext
+      Section13.section13_theorem_13_2_case_9_7_sourceData_of_sourceContext
         Tmax Smax W W2 W1 Q P V U D C Tfam Sfam τT τS
-        q p v u d c (section14_hypothesis_13_1_sourceData_swap hctx.1)
+        q p v u d c (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
     have h11 :
         Section11.hypothesis_11_2_data Tmax Q Q V D ⊥ W2 W1 S τT q p :=
       section14_theorem_14_9_late_type_T1_hypothesis_11_2_of_section10_and_case97_source
@@ -3380,52 +3368,6 @@ public theorem section14_theorem_14_9_late_type_T1_eta_tauT_betaT0_scalar_source
       h11 hNotation10 hSHC hζSHC hR hi1 hη01 (by
         rw [hPrincipal])
 
-public theorem section14_signedOrthonormal_subsetSum_self_eq_card
-    {G : Type u} [Group G] [Finite G]
-    {R E : Finset (Section1.ClassFunction G)}
-    (hR : Section5.signedOrthonormalFinset R)
-    (hEsub : E ⊆ R) :
-    Section1.scalarProduct G (Finset.sum E fun ψ => ψ)
-        (Finset.sum E fun ψ => ψ) = (E.card : ℂ) := by
-  classical
-  induction E using Finset.induction_on with
-  | empty =>
-      simp [Section1.scalarProduct]
-  | @insert a E ha ih =>
-      have hEsub' : E ⊆ R := by
-        intro ψ hψ
-        exact hEsub (Finset.mem_insert_of_mem hψ)
-      have haR : a ∈ R := hEsub (Finset.mem_insert_self a E)
-      have haSelf : Section1.scalarProduct G a a = 1 :=
-        Section12.scalarProduct_self_of_isSignedIrreducibleCharacter
-          (hR.1 a haR)
-      have hsumE :
-          (Finset.sum E fun ψ => ψ) =
-            (fun g : G => ∑ ψ : E, (ψ : Section1.ClassFunction G) g) := by
-        ext g
-        simpa using (Finset.sum_attach E fun ψ : Section1.ClassFunction G => ψ g).symm
-      have haEzero :
-          Section1.scalarProduct G a (Finset.sum E fun ψ => ψ) = 0 := by
-        rw [hsumE, Section1.scalarProduct_fintype_sum_right]
-        refine Finset.sum_eq_zero ?_
-        intro ψ _hψ
-        have ha_ne_a : a ≠ ψ.val := by
-          intro hEq
-          apply ha
-          subst hEq
-          exact ψ.property
-        exact hR.2 haR (hEsub' ψ.property) ha_ne_a
-      have hEazero :
-          Section1.scalarProduct G (Finset.sum E fun ψ => ψ) a = 0 := by
-        have hstar := congrArg star haEzero
-        simpa [Section1.scalarProduct_star_swap] using hstar
-      rw [Finset.sum_insert ha, Section1.scalarProduct_add_left,
-        Section5.scalarProduct_add_right, Section5.scalarProduct_add_right,
-        haSelf, haEzero, hEazero, ih hEsub']
-      rw [Finset.card_insert_of_notMem ha]
-      rw [Nat.cast_add, Nat.cast_one]
-      ring
-
 public theorem section14_subsetSum_mem_of_signedOrthonormal_norm_one
     {G : Type u} [Group G] [Finite G]
     {R : Finset (Section1.ClassFunction G)}
@@ -3438,7 +3380,7 @@ public theorem section14_subsetSum_mem_of_signedOrthonormal_norm_one
   rcases hsubset with ⟨E, hEsub, hφ⟩
   have hcardC : (E.card : ℂ) = 1 := by
     have hnorm :=
-      section14_signedOrthonormal_subsetSum_self_eq_card
+      Section5.subsetSum_self_eq_card_pf57
         (G := G) (R := R) (E := E) hR hEsub
     rw [← hnorm]
     simpa [hφ] using hφnorm
@@ -3509,7 +3451,7 @@ public theorem section14_theorem_14_9_late_type_T1_tauT_diff_skew
           τT (ν - Section1.conjugateCharacter ζ) := by
           rw [hζbar, hζ]
     _ = τT (ν - ζ) - τT (ν - Section1.conjugateCharacter ζ) := by
-          rw [Section12.conjugateCharacter_involutive]
+          rw [Section6.theorem_6_6_conjugateCharacter_involutive]
     _ = -(τT (ζ - Section1.conjugateCharacter ζ)) := by
           rw [hdecomp]
           ext x
@@ -3598,7 +3540,7 @@ public theorem section14_theorem_14_9_late_type_T1_tauT1_conjugate_source_bridge
       hcoh hζ (hIrr ζ hζ)
   have hτT1ζNorm :
       Section1.scalarProduct G (τT1 ζ) (τT1 ζ) = 1 :=
-    Section12.scalarProduct_self_of_isSignedIrreducibleCharacter hτT1ζSigned
+    Section5.scalarProduct_self_of_signedIrreducible_pf54 hτT1ζSigned
   have hτT1ζ_mem_R : τT1 ζ ∈ R X :=
     section14_subsetSum_mem_of_signedOrthonormal_norm_one
       (h52d X).1 hsubset hτT1ζNorm
@@ -3607,11 +3549,11 @@ public theorem section14_theorem_14_9_late_type_T1_tauT1_conjugate_source_bridge
           (ζ - Section1.conjugateCharacter ζ)
           (ζ - Section1.conjugateCharacter ζ) = 2 := by
     have hζself : Section1.scalarProduct Tmax ζ ζ = 1 :=
-      Section12.scalarProduct_self_of_isIrreducibleCharacterOnGroup (hIrr ζ hζ)
+      Section1.scalarProduct_irreducibleCharacter_self (hIrr ζ hζ)
     have hζbarself :
         Section1.scalarProduct Tmax (Section1.conjugateCharacter ζ)
           (Section1.conjugateCharacter ζ) = 1 :=
-      Section12.scalarProduct_self_of_isIrreducibleCharacterOnGroup
+      Section1.scalarProduct_irreducibleCharacter_self
         (hIrr (Section1.conjugateCharacter ζ) hζbar)
     have hζζbar :
         Section1.scalarProduct Tmax ζ (Section1.conjugateCharacter ζ) = 0 :=
@@ -3619,8 +3561,8 @@ public theorem section14_theorem_14_9_late_type_T1_tauT1_conjugate_source_bridge
     have hζbarζ :
         Section1.scalarProduct Tmax (Section1.conjugateCharacter ζ) ζ = 0 :=
       h52c hζbar hζ hζne.symm
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right, hζself, hζζbar, hζbarζ, hζbarself]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53, hζself, hζζbar, hζbarζ, hζbarself]
     norm_num
   have hdiff_target_norm :
       Section1.scalarProduct G
@@ -3629,7 +3571,7 @@ public theorem section14_theorem_14_9_late_type_T1_tauT1_conjugate_source_bridge
     rw [h52b.1 _ _ hdiffOn hdiffOn, hdiff_source_norm]
   have hRcard : (R X).card = 2 := by
     have hRnorm :=
-      section14_signedOrthonormal_subsetSum_self_eq_card
+      Section5.subsetSum_self_eq_card_pf57
         (G := G) (R := R X) (E := R X) (h52d X).1 (by intro ψ hψ; exact hψ)
     have hRsum :
         τT (ζ - Section1.conjugateCharacter ζ) = Finset.sum (R X) fun ψ => ψ := by
@@ -3851,7 +3793,7 @@ public theorem section14_theorem_14_9_late_type_T1_delta_correction_source_bridg
           (Section1.principalCharacter G) = 1 := by
       simp [Section1.scalarProduct, Section1.principalCharacter]
     dsimp [Δ]
-    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
       hτTβT0_principal, hprincipal_self, hτT1ζ_principal]
     ring
 
@@ -3932,7 +3874,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_extension_orth_delta_sou
     exact hDerComp.2.2.1
   have hH : (Q ⊔ V).subgroupOf Tmax = derivedSubgroup Tmax := by
     rw [← hDerEq]
-    exact section12_ambientDerivedSubgroup_subgroupOf_eq
+    exact section15_ambientDerived_subgroupOf_eq
   have hIndT1 :
       Section5.inducedFromNonkernelFamily_statement
         (derivedSubgroup Tmax) (derivedSubgroup Tmax) T1T := by

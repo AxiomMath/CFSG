@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.GilmanCensus.MemoSound
 public import CFSG.Certificates.Kernel.GilmanCensus.DiagramSound
 import all Certificates.Data.Census
+import CFSG.Init.Control.Id
 
 public section
 
@@ -28,7 +29,7 @@ theorem sloop {α σ : Type} (I : σ → Prop) (P : α → Bool) (Q : α → σ 
     have h := hf a (none, ()) s hs
     by_cases hp : P a = true
     · simp only [hp, ↓reduceIte] at h ⊢
-      rw [idBind]
+      rw [CFSG.idBind]
       generalize (f a (none, ())).run s = r at h ⊢
       obtain ⟨v, s'⟩ := r
       obtain ⟨h1, h2⟩ := h
@@ -36,7 +37,7 @@ theorem sloop {α σ : Type} (I : σ → Prop) (P : α → Bool) (Q : α → σ 
       subst h1
       exact ⟨rfl, h2⟩
     · simp only [hp, Bool.false_eq_true, ↓reduceIte] at h ⊢
-      rw [h, idBind]
+      rw [h, CFSG.idBind]
       exact sloop I P Q f hf l s hs
 
 @[expose] def mBad (dt : Data) (L K : Nat) (V : Array (Nat × Int)) : Bool :=
@@ -120,9 +121,9 @@ theorem mact {dt : Data} (L K : Nat) (V : Array (Nat × Int)) (s : Cache) (hs : 
   simp only at k1 k2 k3 j1 j2 j3
   subst k1 j1
   simp only [StateT.run_bind, hr1]
-  rw [idBind]
+  rw [CFSG.idBind]
   dsimp only
-  rw [hr2, idBind]
+  rw [hr2, CFSG.idBind]
   dsimp only
   have hb : s2.bad = s.bad := j3.trans k3
   split

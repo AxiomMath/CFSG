@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthPlusFamAct
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,17 +12,6 @@ open Matrix QuadraticMap CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroup
 open scoped Pointwise MatrixGroups
 
 variable {K : Type} [Field K] [CharP K 2]
-
-omit [CharP K 2] in
-theorem sl_mulVec_ne_zero (A : SL(2, K)) {p : Fin 2 → K} (hp : p ≠ 0) :
-    (A : Matrix (Fin 2) (Fin 2) K) *ᵥ p ≠ 0 := by
-  intro h
-  apply hp
-  have h2 : ((A⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) *ᵥ
-      ((A : Matrix (Fin 2) (Fin 2) K) *ᵥ p) = p := by
-    rw [mulVec_mulVec]
-    simp [adjugate_mul, A.2]
-  rw [← h2, h, mulVec_zero]
 
 theorem eq_one_of_forall_par (B : SL(2, K))
     (h : ∀ p : Fin 2 → K, p ≠ 0 → ((B : Matrix (Fin 2) (Fin 2) K) *ᵥ p) 0 * p 1 =
@@ -177,16 +167,6 @@ theorem mem_plusFamTwoStab_of_stab [Finite K]
   rw [smul_plusFamTwo_of_stab g hgO hp]
   change plusFamTwo (M *ᵥ p) = plusFamTwo ((c⁻¹ • M) *ᵥ p)
   rw [smul_mulVec, plusFamTwo_smul (inv_ne_zero hc0)]
-
-omit [CharP K 2] in
-theorem exists_sl_mulVec_one_zero_eq {q : Fin 2 → K} (hq : q ≠ 0) :
-    ∃ A : SL(2, K), (A : Matrix (Fin 2) (Fin 2) K) *ᵥ (![1, 0] : Fin 2 → K) = q := by
-  by_cases h0 : q 0 = 0
-  · have h1 : q 1 ≠ 0 := fun h1 => hq (funext fun i => by fin_cases i <;> simp [h0, h1])
-    refine ⟨⟨!![0, -(q 1)⁻¹; q 1, 0], by simp [det_fin_two_of, h1]⟩, funext fun i => ?_⟩
-    fin_cases i <;> simp [mulVec, dotProduct, h0]
-  · refine ⟨⟨!![q 0, 0; q 1, (q 0)⁻¹], by simp [det_fin_two_of, h0]⟩, funext fun i => ?_⟩
-    fin_cases i <;> simp [mulVec, dotProduct]
 
 theorem mem_plusFamTwoStab_of_stab_star [Finite K]
     {h : (Fin 2 ⊕ Fin 2 → K) ≃ₗ[K] (Fin 2 ⊕ Fin 2 → K)}

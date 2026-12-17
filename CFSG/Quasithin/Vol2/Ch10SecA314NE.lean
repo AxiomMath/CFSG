@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA314ND
 public import CFSG.Quasithin.Vol2.Ch10SecKIB45
 public import CFSG.Quasithin.Vol2.Ch10SecQ4Obl
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -34,7 +36,7 @@ theorem factA314B45_of' (h312 : Vol2Native.A312ListFactsCat) (h45 : AsB45) : Fac
       rw [C10KH.eq_mul_self_mul_of_three hc3 hn]
       exact K.mul_mem (hK n hn) (hK n hn)
     · intro K hKn hNK
-      rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq K with h | h
+      rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq K with h | h
       · rcases C10KH.eq_bot_or_eq_of_le_three hc3 h with h' | h'
         · exact h'
         · exact absurd h'.ge hNK
@@ -43,8 +45,8 @@ theorem factA314B45_of' (h312 : Vol2Native.A312ListFactsCat) (h45 : AsB45) : Fac
       rw [h, Subgroup.card_bot] at hc3
       omega
   ·
-    have hnc := InternalSec.exists_noncomm_of_isQuasisimple hq
-    have hcen : Subgroup.center Y = ⊥ := SecA.center_eq_bot_of_simple hnc
+    have hnc := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
+    have hcen : Subgroup.center Y = ⊥ := center_eq_bot_of_nonabelian hnc
     have hinj : Function.Injective ρ := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
       exact hker.trans hcen.le
@@ -54,7 +56,7 @@ theorem factA314B45_of' (h312 : Vol2Native.A312ListFactsCat) (h45 : AsB45) : Fac
       rcases hsimp.eq_bot_or_eq_top_of_normal K with h | h
       · exfalso
         obtain ⟨a, c, hac⟩ := hnc
-        refine hac (C10KH.mul_comm_of_mul_self (fun y => ?_) a c)
+        refine hac (exp_two_comm (fun y => ?_) a c)
         have := hK y trivial
         rwa [h, Subgroup.mem_bot] at this
       · exact h ▸ le_rfl

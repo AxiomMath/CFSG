@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76F316Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -61,7 +65,7 @@ theorem eq_twoLayerIn_inf_of_mem_pumpSet_of_le (hq : QuasisimpleTwoPartInput)
   have hnc := exists_noncentral_involution_coreQuot hq hG hKM hKs
   have hJC : IsTwoComponentIn J Ca := hJ.1.1
   have hmove : ¬ Y ≤ coreActionKernel J := hJ.2
-  have hJperf : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJC.1 hJC.2
+  have hJperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC.1 hJC.2
   have hcard : Nat.card (↥J ⧸ Open.fusionZStar ↥J) = Nat.card (↥Y ⧸ Open.fusionZStar ↥Y) := by
     rw [card_fusionZStar_of_mem_pumpSet hK haQ ha hJ]
     exact (Nat.card_congr eY.toEquiv).symm
@@ -87,7 +91,7 @@ theorem eq_twoLayerIn_inf_of_mem_pumpSet_of_le (hq : QuasisimpleTwoPartInput)
     have hbQJ : b ∈ Q ⊔ J := by
       rw [sup_comm]
       exact hYJQ hb
-    obtain ⟨q, hqQ, j, hj, hbqj⟩ := exists_mul_of_mem_sup_normalizer hJQ hbQJ
+    obtain ⟨q, hqQ, j, hj, hbqj⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hJQ hbQJ
     have hqO : q ∈ normalizer (oddCoreIn J : Set G) :=
       mem_normalizer_iff_map_conj_eq.mpr (map_conj_oddCoreIn hqQ.1)
     have hfix : b * j * b⁻¹ * j⁻¹ ∈ oddCoreIn J := by
@@ -103,15 +107,15 @@ theorem eq_twoLayerIn_inf_of_mem_pumpSet_of_le (hq : QuasisimpleTwoPartInput)
       have h1 := mul_mem (inv_mem (hOJM hcO)) hcM
       rwa [mul_inv_rev, inv_inv, inv_mul_cancel_right] at h1
     rw [hbqj]
-    exact mul_mem (mem_sup_left hqQ) (mem_sup_right ⟨hj, hjM⟩)
+    exact mul_mem (Subgroup.mem_sup_left hqQ) (Subgroup.mem_sup_right ⟨hj, hjM⟩)
   have hYQJM : Y ≤ Q ⊔ (J ⊓ M) :=
     le_of_forall_involution hYK hYsup hYres hKq' hnc
-      (le_normalizer_sup hYQ (le_normalizer_inf' hYJ (hYM.trans le_normalizer))) hinv
+      (le_normalizer_sup_of hYQ (le_normalizer_inf_of hYJ (hYM.trans le_normalizer))) hinv
   have hJQJM : J ≤ Q ⊔ (J ⊓ M) := hJYQ.trans (sup_le hYQJM le_sup_left)
   have hdec : ∀ j ∈ J, ∃ b ∈ J ⊓ M, b⁻¹ * j ∈ Q := by
     intro j hj
     obtain ⟨q, hqQ, y, hy, hjqy⟩ :=
-      exists_mul_of_mem_sup_normalizer (inf_le_left.trans hJQ) (hJQJM (inv_mem hj))
+      Quasithin.SBd8.mem_sup_of_le_normalizer (inf_le_left.trans hJQ) (hJQJM (inv_mem hj))
     refine ⟨y⁻¹, inv_mem hy, ?_⟩
     have hj' : j = (q * y)⁻¹ := by rw [← hjqy, inv_inv]
     rw [hj', show y⁻¹⁻¹ * (q * y)⁻¹ = q⁻¹ by group]
@@ -189,7 +193,7 @@ theorem twoLayerIn_centralizer_le_of_pow_of_mem (hq : QuasisimpleTwoPartInput)
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp haT
     rw [mem_centralizer_singleton_iff]
     exact (Commute.zpow_right (Commute.refl t) n).eq
-  have hT2 : IsPGroup 2 (zpowers t) := isPGroup_zpowers_of_pow htk
+  have hT2 : IsPGroup 2 (zpowers t) := HSFLit.Sec8.isPGroup_zpowers_of_pow htk
   have h2 := GrSLit.pLayer_inf_centralizer_le (Y := centralizer ({a} : Set G)) (A := zpowers t)
     (zpowers_le.mpr htC) hT2
   have hCz : centralizer ((zpowers t : Subgroup G) : Set G) = centralizer ({t} : Set G) := by

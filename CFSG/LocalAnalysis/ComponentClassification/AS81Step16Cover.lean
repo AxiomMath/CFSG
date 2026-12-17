@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -77,7 +79,7 @@ theorem exists_borel_torus (c : L34Cover A) (hNZ : standardComponentOddCore A �
         ∃ w ∈ center A, y = t * j ^ k * w := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := standardComponentOddCore A
-  have hN : Odd (Nat.card N) := RankTwoSporadic.odd_card_standardComponentOddCore
+  have hN : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
   set p := QuotientGroup.mk' N
   set S : Sylow 2 (A ⧸ N) := T.mapSurjective (QuotientGroup.mk'_surjective N)
   have hS : (S : Subgroup (A ⧸ N)) = (T : Subgroup A).map p := Sylow.coe_mapSurjective _ _
@@ -235,7 +237,7 @@ theorem exists_torus_frame (h11 : Step11) (hF : Frame G A A R g E F)
   have hjEF : (j₀ : G) ∈ normalizer ((E ⊔ F : Subgroup G) : Set G) := by
     apply mem_normalizer_fintype
     intro e he
-    obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hREF hEF he
+    obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hREF hEF he
     have haT : (⟨a, ha.2⟩ : A) ∈ (T : Subgroup A) := (hmemT _).mpr ha
     have h1 := (mem_normalizer_iff.mp hjN ⟨a, ha.2⟩).mp haT
     rw [hmemT] at h1
@@ -252,7 +254,7 @@ theorem exists_torus_frame (h11 : Step11) (hF : Frame G A A R g E F)
   have hdec : ∀ v ∈ E ⊓ F, ∃ a : A, a ∈ centerIn (T : Subgroup A) ∧ (a : G) ∈ E ⊓ F ∧
       ∃ r ∈ R, v = (a : G) * r := by
     intro v hv
-    obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hREF hEF (hVEF hv)
+    obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hREF hEF (hVEF hv)
     have haV : a ∈ E ⊓ F := by
       have := (E ⊓ F).mul_mem hv ((E ⊓ F).inv_mem (hRV hr))
       rwa [mul_inv_cancel_right] at this
@@ -280,7 +282,7 @@ theorem exists_torus_frame (h11 : Step11) (hF : Frame G A A R g E F)
     have haK : (a : G) ∈ centralizer (A : Set G) := mem_centralizer_iff.mpr fun b hb =>
       congrArg Subtype.val (mem_center_iff.mp haZA ⟨b, hb⟩)
     have ha2 : IsPGroup 2 (zpowers (a : G)) :=
-      (isPGroup_two_of_isElemAbelian hF.elemE).to_le (zpowers_le.mpr haV.1)
+      (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE).to_le (zpowers_le.mpr haV.1)
     exact mul_mem (mem_of_mem_centralizer_of_isPGroup hF.sylowR a.2 haK ha2) hr
   ·
     intro y hyA hyN
@@ -304,7 +306,7 @@ theorem exists_torus_frame (h11 : Step11) (hF : Frame G A A R g E F)
     rw [inv_inv] at hu
     have hwc : ∀ e ∈ E ⊔ F, (w : G) * e = e * w := by
       intro e he
-      obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hREF hEF he
+      obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hREF hEF he
       have h1 : (w : G) * a = a * w := congrArg Subtype.val (mem_center_iff.mp hw ⟨a, ha.2⟩).symm
       have h2 : (w : G) * r = r * w := hcomR _ w.2 r hr
       calc (w : G) * (a * r) = (w * a) * r := by group

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.D2Y9
 public import CFSG.Quasithin.Background.D2Y8
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,12 +36,6 @@ section Q
 
 variable {X : Subgroup (MulAut V)} {t x z : MulAut V}
 
-omit [Finite V] in
-theorem tinv_inv_eq {t : MulAut V} (ht2 : t ^ 2 = 1) : t⁻¹ = t := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  rw [← pow_two]
-  exact ht2
-
 theorem refl_mod_z_P (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y ∈ Xk X 1, False)
     (h : InvPair X t x) (hg : Good X t x z) {p : MulAut V} (hp : p ∈ centR X x) :
     t * p * t⁻¹ * p ∈ Subgroup.zpowers z := by
@@ -56,7 +52,7 @@ omit [Finite V] in
 theorem conj_mem_normR (h : InvPair X t x) {q : MulAut V}
     (hq : q ∈ normR X x) : t * q * t⁻¹ ∈ normR X x := by
   have ht2 : t ^ 2 = 1 := h.ht.2.2.1
-  have htinv : t⁻¹ = t := tinv_inv_eq ht2
+  have htinv : t⁻¹ = t := inv_t ht2
   have hqR : t * q * t⁻¹ ∈ pCoreOf 3 X :=
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 3 X h.ht.1) q).mp hq.1
   have hq' : q⁻¹ ∈ normR X x := (normR X x).inv_mem hq
@@ -93,7 +89,7 @@ theorem normR_refl (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y ∈ X
     (h : InvPair X t x) (hg : Good X t x z) {g : MulAut V} (hq : g ∈ normR X x) :
     t * g * t⁻¹ * g ∈ Subgroup.zpowers z := by
   have ht2 : t ^ 2 = 1 := h.ht.2.2.1
-  have htinv : t⁻¹ = t := tinv_inv_eq ht2
+  have htinv : t⁻¹ = t := inv_t ht2
   have htt : t * t = 1 := by rw [← pow_two]; exact ht2
   have hg' : t * g * t⁻¹ ∈ normR X x := conj_mem_normR h hq
   obtain ⟨hxo, hzo, hxz, hne, hsup⟩ := Good.E9 hV c hX1 h hg
@@ -175,7 +171,7 @@ theorem normR_cube (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y ∈ X
   have hζ3 : ζ ^ 3 = 1 := by
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hζz0
     rw [← hm]
-    exact zpow_cube_eq_one hz3 m
+    exact zpow_pow_three hz3 m
   have key : ∀ n : ℕ, g ^ n * x * (g ^ n)⁻¹ = ζ ^ n * x := by
     intro n
     induction n with
@@ -202,7 +198,7 @@ theorem normR_cube (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y ∈ X
       commute_zpowers_of_commute hgz hr6
     have hζ'3 : (t * g * t⁻¹ * g) ^ 3 = 1 := by
       rw [← hm]
-      exact zpow_cube_eq_one hz3 m
+      exact zpow_pow_three hz3 m
     have e1 : t * g * t⁻¹ = (t * g * t⁻¹ * g) * g⁻¹ := by group
     calc t * g ^ 3 * t⁻¹ = (t * g * t⁻¹) ^ 3 := (conj_pow).symm
       _ = ((t * g * t⁻¹ * g) * g⁻¹) ^ 3 := by rw [← e1]

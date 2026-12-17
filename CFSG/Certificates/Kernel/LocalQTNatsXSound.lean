@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeSylArr
 import all Init.Data.String.Legacy
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.String.Basic
+import Std.Data.String.ToNat
 
 public section
 
@@ -16,16 +19,13 @@ section Split
 
 open String
 
-private theorem sp_get0 : Pos.Raw.get " " 0 = ' ' := rfl
-private theorem sp_next0 : Pos.Raw.next " " 0 = ⟨1⟩ := rfl
-
 private theorem splitOnAux_sp (l m r : List Char) (acc : List String) :
     String.splitOnAux (String.ofList (l ++ m ++ r)) " " ⟨utf8Len l⟩ ⟨utf8Len l + utf8Len m⟩ 0 acc =
       acc.reverse ++ (List.splitOnPPrepend (· == ' ') r m.reverse).map String.ofList := by
   unfold String.splitOnAux
   simp only [List.append_assoc, atEnd_iff, rawEndPos_ofList, utf8Len_append, Pos.Raw.mk_le_mk,
     Nat.add_le_add_iff_left, (by omega : utf8Len m + utf8Len r ≤ utf8Len m ↔ utf8Len r = 0),
-    utf8Len_eq_zero, List.reverse_cons, sp_get0, sp_next0]
+    utf8Len_eq_zero, List.reverse_cons, CFSG.sp_get0, CFSG.sp_next0]
   have hend : " ".rawEndPos ≤ (⟨1⟩ : Pos.Raw) := by decide
   have hz : ∀ p : Pos.Raw, p.unoffsetBy 0 = p := fun ⟨n⟩ => by simp [Pos.Raw.unoffsetBy]
   simp only [hend, ↓reduceIte, hz]
@@ -63,38 +63,22 @@ private theorem splitOn_sp (cs : List Char) :
 
 end Split
 
-private theorem forIn_yield {L : List Char}
-    {f : Char → Option Bool × Bool → Id (ForInStep (Option Bool × Bool))}
-    (hf : ∀ c ∈ L, ∀ s, f c s = pure (.yield (none, true))) :
-    ∀ s, forIn L s f = pure (if L = [] then s else (none, true)) := by
-  induction L with
-  | nil => intro s; rfl
-  | cons c L ih =>
-    intro s
-    rw [List.forIn_cons, hf c List.mem_cons_self s]
-    change forIn L (none, true) f = _
-    rw [ih (fun c hc s => hf c (List.mem_cons_of_mem _ hc) s)]
-    simp
-
-private theorem digit_ne {c : Char} (h : c.isDigit = true) : c ≠ '_' := by
-  rintro rfl
-  exact absurd h (by decide)
-
 private theorem isNat_digits (ds : List Char) (hd : ∀ c ∈ ds, c.isDigit = true) :
-    (String.ofList ds).toSlice.isNat = !ds.isEmpty := by
-  unfold String.Slice.isNat
-  simp only [String.Slice.forIn_eq_forIn_toList, String.copy_toSlice, String.toList_ofList]
-  rw [forIn_yield]
-  · cases ds <;> rfl
-  · intro c hc s
-    simp [digit_ne (hd c hc), hd c hc]
+    (String.ofList ds).isNat = !ds.isEmpty := by
+  cases ds with
+  | nil =>
+    cases h : (String.ofList []).isNat
+    · rfl
+    · exact absurd (String.isNat_iff.mp h).1 (by simp)
+  | cons c L =>
+    simpa using String.isNat_of_isDigit (s := String.ofList (c :: L)) (by simp) (by simpa using hd)
 
 private theorem foldl_digits : ∀ (L : List Char) (acc : Nat), (∀ c ∈ L, c.isDigit = true) →
     L.foldl (fun n c => if c = '_' then n else n * 10 + (c.toNat - '0'.toNat)) acc =
       L.foldl (fun n c => n * 10 + (c.toNat - 48)) acc
   | [], _, _ => rfl
   | c :: L, acc, h => by
-    rw [List.foldl_cons, List.foldl_cons, ite_eq_right (digit_ne (h c List.mem_cons_self))]
+    rw [List.foldl_cons, List.foldl_cons, ite_eq_right (ne_underscore (h c List.mem_cons_self))]
     exact foldl_digits L _ fun c hc => h c (List.mem_cons_of_mem _ hc)
 
 private noncomputable def nOf (ds : List Char) : Nat :=
@@ -102,35 +86,21 @@ private noncomputable def nOf (ds : List Char) : Nat :=
 
 private theorem tokD (ds : List Char) (hd : ∀ c ∈ ds, c.isDigit = true) :
     (String.ofList ds).toNat? = if ds = [] then none else some (nOf ds) := by
-  unfold String.toNat? String.Slice.toNat?
-  rw [isNat_digits ds hd]
   cases ds with
-  | nil => rfl
+  | nil =>
+    have h : (String.ofList []).isNat = false := by
+      cases h : (String.ofList []).isNat
+      · rfl
+      · exact absurd (String.isNat_iff.mp h).1 (by simp)
+    simp [String.toNat?_eq_none h]
   | cons c L =>
-    simp only [List.isEmpty_cons, Bool.not_false, ↓reduceIte, reduceCtorEq,
-      String.Slice.foldl_eq_foldl_toList, String.copy_toSlice, String.toList_ofList]
-    exact congrArg some (foldl_digits (c :: L) 0 hd)
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
-private theorem letO_eq (y : Nat) (k : Nat → Option (List Nat)) : letO y k = k y := by
-  cases y <;> rfl
-
-private theorem revN_eq (l : List Nat) : revN l = l.reverse := by
-  suffices h : ∀ acc, List.rec (motive := fun _ => List Nat → List Nat) (fun acc => acc)
-      (fun x _ ih acc => ih (List.cons x acc)) l acc = l.reverse ++ acc by
-    have e := h []
-    rw [List.append_nil] at e
-    exact e
-  induction l with
-  | nil => intro acc; rfl
-  | cons x l ih =>
-    intro acc
-    change List.rec (motive := fun _ => List Nat → List Nat) (fun acc => acc)
-      (fun x _ ih acc => ih (List.cons x acc)) l (x :: acc) = _
-    rw [ih]
-    simp
+    have h : (String.ofList (c :: L)).isNat = true := by
+      simpa using isNat_digits (c :: L) hd
+    rw [String.toNat?_eq_some_ofDigitChars h]
+    simp only [String.toList_ofList]
+    rw [List.filter_eq_self.mpr (fun x hx => by simpa using ne_underscore (hd x hx)),
+      Nat.ofDigitChars_eq_foldl]
+    simp [Nat.mul_comm 10, nOf]
 
 private theorem eqL_eq {l m : List ℕ} (h : CFSG.KC.LQT.L.eqL l m = true) : l = m := by
   induction l generalizing m with
@@ -170,16 +140,6 @@ private theorem emit_eq (acc : List Nat) (cur : List Char) (hd : ∀ c ∈ cur, 
   cases cur with
   | nil => simp
   | cons c L => simp
-
-private theorem isDigit_of {c : Char} (h : andB (Nat.ble 48 c.toNat) (Nat.ble c.toNat 57) = true) :
-    c.isDigit = true := by
-  rw [andB_eq, Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq] at h
-  unfold Char.isDigit
-  simp only [Bool.and_eq_true, decide_eq_true_eq, ge_iff_le, UInt32.le_iff_toNat_le]
-  exact h
-
-private theorem space_of {c : Char} (h : Nat.beq c.toNat 32 = true) : c = ' ' :=
-  Char.ext (UInt32.toNat_inj.mp (by simpa using Nat.eq_of_beq_eq_true h))
 
 private theorem natsR_sound : ∀ (cs : List Char) (acc : List Nat) (cur : List Char) (l : List Nat),
     (∀ c ∈ cur, c.isDigit = true) → natsR cs acc (nOf cur) (!cur.isEmpty) = some l →
@@ -240,7 +200,7 @@ private theorem natsR_sound : ∀ (cs : List Char) (acc : List Nat) (cur : List 
     · rw [hs] at h
       have h' : natsR cs (Bool.rec (motive := fun _ => List Nat) acc (List.cons (nOf cur) acc)
           (!cur.isEmpty)) (nOf []) (!([] : List Char).isEmpty) = some l := h
-      have hc : (c == ' ') = true := by rw [space_of hs]; rfl
+      have hc : (c == ' ') = true := by rw [sp_of hs]; rfl
       simp only [hc, ↓reduceIte]
       have := natsR_sound cs _ [] l (fun x hx => absurd hx List.not_mem_nil) h'
       rw [this, emit_eq acc cur hd, List.append_assoc, List.reverse_reverse, List.reverse_nil,

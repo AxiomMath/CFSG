@@ -25,7 +25,7 @@ omit [Finite G] in
 theorem card_Vn_eq {δ δ' : Geo H M} (hδ : vtype δ = false) (hδ' : vtype δ' = false) :
     Nat.card ↥(Vn δ') = Nat.card ↥(Vn δ) := by
   obtain ⟨g, rfl⟩ := exists_smul_of_vtype_eq (hδ.trans hδ'.symm)
-  rw [Vn_smul, card_conjSub]
+  rw [Vn_smul, Loc442Q.card_conjSub_eq]
 
 omit [Finite G] in
 theorem Cb_eq_Zv_all {β : Geo H M} (hβ : vtype β = false) (h : S34.Cb β = Zv β)
@@ -43,7 +43,7 @@ theorem card_Vn_of_Cb_eq (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = false
 theorem inter_ne_Vn (hS : Sit H M S) {β l δ : Geo H M} (hβ : vtype β = false)
     (hl : l ∈ nbrs β) (hlδ : l ∈ nbrs δ) (hδβ : δ ≠ β) : Vn β ⊓ Vn δ ≠ Vn β := by
   intro h
-  have hlt := Std.vtype_nbr_S5 hβ hl
+  have hlt := S34.cii_vtype_true hβ hl
   have hlβ : β ∈ nbrs l := Std.mem_nbrs_symm.mpr hl
   have hnl : stab l ≤ Subgroup.normalizer (Vn β : Set G) := by
     have := stab_le_normalizer_inter hS hβ hl hlδ hδβ
@@ -62,7 +62,7 @@ theorem inter_ne_Vn (hS : Sit H M S) {β l δ : Geo H M} (hβ : vtype β = false
     · intro ε hε ε' hε'
       obtain ⟨g, hg, hgε⟩ := stab_transitive_on_nbrs hε hε'
       exact ⟨g, hnl hg, smul_eq_of_mem_stab hg, hgε⟩
-  exact Zv_ne_bot hS.glob.amalg l (le_bot_iff.mp (hbot ▸ Std.Zv_le_Vn hl))
+  exact Zv_ne_bot hS.glob.amalg l (le_bot_iff.mp (hbot ▸ S34.Zv_le_Vn_nbr hl))
 
 theorem inter_dichotomy_aux (hS : Sit H M S) {β l δ : Geo H M} (hβ : vtype β = false)
     (hl : l ∈ nbrs β) (hlδ : l ∈ nbrs δ) (hδβ : δ ≠ β) :
@@ -72,7 +72,7 @@ theorem inter_dichotomy_aux (hS : Sit H M S) {β l δ : Geo H M} (hβ : vtype β
   · exact Or.inl hR
   right
   have hA := hS.glob.amalg
-  have hlt := Std.vtype_nbr_S5 hβ hl
+  have hlt := S34.cii_vtype_true hβ hl
   have hVU := Vn_le_comm_of_ne hS hβ hl hlδ hδβ
     (fun y hy hy2 hyc => omegaOneCenter_Qv_le_Zv hS hlt hy hy2 hyc) hR
   have hel := Std.Vn_isElemAbelian hS β

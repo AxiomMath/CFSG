@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearDvdOne
 public import CFSG.LocalAnalysis.StandardType.GGKGForkSpOne
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcRows
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcRowsTw
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -28,15 +29,6 @@ theorem ggKG_not_dvd_both {p n : ℕ} (hp5 : 5 ≤ p) (h1 : p ∣ 2 ^ n - 1) (h2
   rw [h4] at h3
   have := Nat.le_of_dvd (by norm_num) h3
   omega
-
-theorem ggKG_dvd_sq_sub_one {p n : ℕ} (h : p ∣ 2 ^ n - 1) : p ∣ (2 ^ n) ^ 2 - 1 := by
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have h2 : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ h1
-  have h3 : (2 ^ n) ^ 2 - 1 = (2 ^ n - 1) * (2 ^ n + 1) := by
-    zify [h1, h2]
-    ring
-  rw [h3]
-  exact h.mul_right _
 
 theorem ggKGOneOn_wrongResidue :
     GGKGOneOn fun p lab =>
@@ -82,7 +74,7 @@ theorem ggKGOneOn_twdSplit :
   rcases Nat.lt_or_ge lab.rank 4 with h4 | h4
   · rcases Nat.lt_or_ge lab.rank 3 with h3 | h3
     · refine ggKGOneOn_typeA p lab hp hlab hl (Or.inr (Or.inr ⟨htag, by omega, ?_⟩))
-      exact ggKG_dvd_sq_sub_one hpn
+      exact dvd_sq_of_dvd_sub hpn
     · exact ggRealRootSL2On_twdSplit_three p lab hp hlab (ggRealRootLabel_of_fork hlab hl)
         ⟨hl.1, htag, by omega, hpn⟩
   · exact ggKGOneOn_omegaMinus p lab hp hlab hl ⟨htag, h4, hpn⟩

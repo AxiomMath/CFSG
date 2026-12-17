@@ -226,7 +226,7 @@ theorem commSpanOn_ne_of_isPGroup [Finite W] {P : Subgroup G} [Finite P] (hP : I
     { toSubmodule := Ebar, apply_mem_toSubmodule := hEbar }
   have hEbar0 : Ebar ≠ ⊥ := by
     intro h
-    obtain ⟨e, he, heM⟩ := _root_.IsConcreteLE.exists_of_lt hME
+    obtain ⟨e, he, heM⟩ := _root_.exists_mem_notMem_of_lt hME
     have : (Submodule.Quotient.mk e : W ⧸ M) ∈ Ebar := ⟨e, he, rfl⟩
     rw [h, Submodule.mem_bot, Submodule.Quotient.mk_eq_zero] at this
     exact heM this
@@ -315,34 +315,29 @@ section Card
 
 variable [Finite W]
 
-private theorem natCard_submodule (P : Submodule (ZMod 2) W) :
-    Nat.card P = 2 ^ Module.finrank (ZMod 2) P := by
-  have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
-
 theorem natCard_sup_of_inf_eq_bot {P Q : Submodule (ZMod 2) W} (h : P ⊓ Q = ⊥) :
     Nat.card ↥(P ⊔ Q) = Nat.card P * Nat.card Q := by
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
   have hr := Submodule.finrank_sup_add_finrank_inf_eq P Q
   rw [h, finrank_bot, add_zero] at hr
-  rw [natCard_submodule, natCard_submodule, natCard_submodule, hr, pow_add]
+  rw [Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule, hr, pow_add]
 
 theorem natCard_sup_le (P Q : Submodule (ZMod 2) W) :
     Nat.card ↥(P ⊔ Q) ≤ Nat.card P * Nat.card Q := by
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
   have hr := Submodule.finrank_sup_add_finrank_inf_eq P Q
-  rw [natCard_submodule, natCard_submodule, natCard_submodule, ← pow_add]
+  rw [Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule, ← pow_add]
   exact Nat.pow_le_pow_right (by norm_num) (by omega)
 
 theorem natCard_mono {P Q : Submodule (ZMod 2) W} (h : P ≤ Q) : Nat.card P ≤ Nat.card Q := by
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
-  rw [natCard_submodule, natCard_submodule]
+  rw [Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule]
   exact Nat.pow_le_pow_right (by norm_num) (Submodule.finrank_mono h)
 
 theorem eq_of_le_of_natCard_le {P Q : Submodule (ZMod 2) W} (h : P ≤ Q)
     (hc : Nat.card Q ≤ Nat.card P) : P = Q := by
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
-  rw [natCard_submodule, natCard_submodule] at hc
+  rw [Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule] at hc
   exact Submodule.eq_of_le_of_finrank_le h
     ((Nat.pow_le_pow_iff_right (by norm_num)).1 hc)
 
@@ -360,7 +355,7 @@ private theorem natCard_map_mul_natCard_inf_ker (f : W →ₗ[ZMod 2] W) (V₀ :
       rw [Submodule.comap_inf, Submodule.comap_subtype_self, top_inf_eq]
     rw [h]
     exact (Submodule.comapSubtypeEquivOfLe inf_le_left).finrank_eq
-  rw [natCard_submodule, natCard_submodule, natCard_submodule, ← pow_add, ← hrange, ← hker, hrn]
+  rw [Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule, ← pow_add, ← hrange, ← hker, hrn]
 
 omit [Finite W] in
 theorem natCard_map_apply (U : Submodule (ZMod 2) W) (g : G) :

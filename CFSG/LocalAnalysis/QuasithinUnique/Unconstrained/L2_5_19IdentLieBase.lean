@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentOrd
 public import CFSG.LocalAnalysis.ComponentInitial.OddLinearTwoAliases
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Small
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,27 +18,10 @@ open scoped commutatorElement
 
 section Centralizers
 
-theorem map_centralizer_mulEquiv {X Γ : Type*} [Group X] [Group Γ] (e : X ≃* Γ) (x : X) :
-    (Subgroup.centralizer ({x} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set Γ) := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hz.map (e.toMonoidHom : X →* Γ)
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-
 @[expose] noncomputable def centralizerEquiv {X Γ : Type*} [Group X] [Group Γ] (e : X ≃* Γ)
     (x : X) : ↥(Subgroup.centralizer ({x} : Set X)) ≃* ↥(Subgroup.centralizer ({e x} : Set Γ)) :=
   ((Subgroup.centralizer ({x} : Set X)).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (map_centralizer_mulEquiv e x))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e x))
 
 theorem exists_isComponent_centralizer_of_mulEquiv {X Γ : Type*} [Group X] [Group Γ]
     (e : X ≃* Γ) (x : X) {B : Subgroup ↥(Subgroup.centralizer ({x} : Set X))}
@@ -132,34 +119,6 @@ section Socle
 
 open CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem conj_injective_of_center_bot {H : Type*} [Group H] (hZ : Subgroup.center H = ⊥) :
-    Function.Injective (MulAut.conj : H →* MulAut H) := by
-  intro g g' h
-  have hc : g'⁻¹ * g ∈ Subgroup.center H := Subgroup.mem_center_iff.2 fun x => by
-    have hx := congrArg (fun φ : MulAut H => φ x) h
-    simp only [MulAut.conj_apply] at hx
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [hx]
-      _ = g'⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
-theorem centralizer_inner_eq_bot_of_center_bot {H : Type*} [Group H]
-    (hZ : Subgroup.center H = ⊥) :
-    Subgroup.centralizer ((inner H : Subgroup (MulAut H)) : Set (MulAut H)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro φ hφ
-  rw [Subgroup.mem_centralizer_iff] at hφ
-  rw [Subgroup.mem_bot]
-  ext v
-  have h1 : MulAut.conj (φ v) = MulAut.conj v := by
-    ext w
-    have h2 := congrArg (fun ψ : MulAut H => ψ (φ.symm w)) (hφ (MulAut.conj v) ⟨v, rfl⟩)
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
-      MulEquiv.apply_symm_apply] at h2
-    simpa [MulAut.conj_apply] using h2.symm
-  simpa using conj_injective_of_center_bot hZ h1
-
 noncomputable def innerEquiv {H : Type*} [Group H] (hZ : Subgroup.center H = ⊥) :
     H ≃* ↥(inner H) :=
   MonoidHom.ofInjective (f := (MulAut.conj : H →* MulAut H)) (conj_injective_of_center_bot hZ)
@@ -173,11 +132,6 @@ end Socle
 section SocleData
 
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem assemblySubnormal_of_normal {A : Type*} [Group A] {L N C : Subgroup A}
-    (hLN : CFSG.Assembly.IsSubnormal L N) (hNC : N ≤ C) (hn : (N.subgroupOf C).Normal) :
-    CFSG.Assembly.IsSubnormal L C :=
-  hLN.trans (.step hNC hn (.refl C))
 
 variable {G : Type} [Group G] {X K : Subgroup G} {t : G}
 
@@ -361,7 +315,7 @@ theorem IsKType.exists_psl_two_source_quot
       StatedClassicalModel (↥L ⧸ Subgroup.center ↥L) .PSL 2 p f := by
   obtain ⟨p, f, hp, hp2, hf, hm⟩ := hK.exists_psl_two_source
   obtain ⟨hsimple, hnc⟩ := isKType_simple hK
-  have hZK : Subgroup.center ↥K = ⊥ := center_eq_bot_of_simple_nonab hnc
+  have hZK : Subgroup.center ↥K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hZL : Subgroup.center ↥L = ⊥ := by
     have := Subgroup.map_center_eq e
     rw [hZK] at this

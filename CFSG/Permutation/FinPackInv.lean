@@ -10,11 +10,6 @@ open Equiv Finset
 
 variable {n : ℕ}
 
-theorem encF_eq_sum (a : ℕ → ℕ) (k : ℕ) : encF a k = ∑ i ∈ range k, a i * 16 ^ i := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [encF_succ, ih, Finset.sum_range_succ]
-
 @[expose] noncomputable def invCK (n c : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.add acc (Nat.shiftLeft i (Nat.mul 4 (rd c i)))) n
 
@@ -28,7 +23,7 @@ theorem invCK_eq_sum (n c : ℕ) : invCK n c = ∑ i ∈ range n, i * 16 ^ rd c 
     norm_num
 
 theorem enc_inv_invCK (hn : n ≤ 16) (σ : Perm (Fin n)) : enc σ⁻¹ = invCK n (enc σ) := by
-  rw [invCK_eq_sum, enc, encF_eq_sum,
+  rw [invCK_eq_sum, enc, EvenSporadicStandard.HSStd.Zassenhaus.AutA6CodeK.encF_sum,
     ← Fin.sum_univ_eq_sum_range (fun i => i * 16 ^ rd (enc σ) i) n,
     ← Fin.sum_univ_eq_sum_range
       (fun i => (if h : i < n then ((σ⁻¹ ⟨i, h⟩ : Fin n) : ℕ) else 0) * 16 ^ i) n,

@@ -1,10 +1,12 @@
 module
 
-public import CFSG.Quasithin.Vol2.Ch11SecE44
 public import CFSG.Quasithin.Vol2.Ch11SecBHBCore
 public import CFSG.Quasithin.Vol2.Ch11SecB21OddS
 public import CFSG.Quasithin.Vol2.Ch11SecE44Nat
 public import CFSG.Quasithin.Vol2.Ch11SecE44Pre
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -119,7 +121,7 @@ theorem stmt11_4_4S_of (hT : Facts44) (hF43 : Facts43) (hP : SecB.PointFacts)
     exact IsPGroup.of_card hk
   have hMK2 : IsPGroup 2 ↥(E2.star (H ⊓ M) H ((H ⊓ M) ⊓ K)) := by
     have h1 : IsPGroup 2 ↥(((H ⊓ M) ⊓ K).subgroupOf H) := fun x => by
-      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem hHM2
+      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hHM2
         ((inf_le_left : (H ⊓ M) ⊓ K ≤ H ⊓ M) (Subgroup.mem_subgroupOf.mp x.2))
       exact ⟨k, Subtype.ext (Subtype.ext (by simpa using hk))⟩
     exact h1.map _

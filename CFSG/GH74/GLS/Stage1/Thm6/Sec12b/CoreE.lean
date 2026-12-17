@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Derived
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -36,8 +42,8 @@ theorem isFour_mem_cases {V : Subgroup G} (hV : IsFour V) {p q : G} (hp : p ∈ 
     obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
     exact (Commute.zpow_zpow (show Commute p q from (hV.1 p hp).2 q hq) k l).eq
   rw [hE] at hw
-  obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_commute hcomm hw
-  rcases zpowers_sq_cases hp2 hu with rfl | rfl <;> rcases zpowers_sq_cases hq2 hv with rfl | rfl <;>
+  obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hw
+  rcases mem_zpowers_involution hp2 hu with rfl | rfl <;> rcases mem_zpowers_involution hq2 hv with rfl | rfl <;>
     simp
 
 theorem comm_of_sq_comm {f p : G} (hf : Is3 f) (h : f * f * p = p * (f * f)) : f * p = p * f := by
@@ -53,10 +59,6 @@ theorem comm_of_sq_comm {f p : G} (hf : Is3 f) (h : f * f * p = p * (f * f)) : f
   have := (hc.pow_left (m + 1)).eq
   rw [← hfm] at this
   exact this
-
-theorem conj_inj (f : G) {u v : G} (h : f * u * f⁻¹ = f * v * f⁻¹) : u = v := by
-  have := congrArg (fun t => f⁻¹ * t * f) h
-  simpa [mul_assoc] using this
 
 theorem V_cycle {V : Subgroup G} (hV : IsFour V) {f : G} (hf : Is3 f)
     (hfV : ∀ w ∈ V, f * w * f⁻¹ ∈ V) (hfn : ∃ w ∈ V, f * w * f⁻¹ ≠ w) {p : G} (hp : p ∈ V)
@@ -206,20 +208,17 @@ theorem E_cases {e : G} (he : e ∈ V ⊔ Subgroup.zpowers x) : e ∈ V ∨ ∃ 
     intro u hu v hv
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
     exact (Commute.zpow_right (show Commute u x from (c.hxV u hu).symm) k).eq
-  obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_commute hc he
-  rcases zpowers_sq_cases c.hx2 hv with rfl | rfl
+  obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc he
+  rcases mem_zpowers_involution c.hx2 hv with rfl | rfl
   · left; simpa using hu
   · right; exact ⟨u, hu, (c.hxV u hu).symm⟩
-
-omit c in
-theorem x_mem_E : x ∈ V ⊔ Subgroup.zpowers x := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
 
 omit c in
 theorem V_le_E {w : G} (hw : w ∈ V) : w ∈ V ⊔ Subgroup.zpowers x := Subgroup.mem_sup_left hw
 
 omit c in
 theorem xw_mem_E {w : G} (hw : w ∈ V) : x * w ∈ V ⊔ Subgroup.zpowers x :=
-  mul_mem Ctx.x_mem_E (Ctx.V_le_E hw)
+  mul_mem x_mem_E (Ctx.V_le_E hw)
 
 omit c in
 theorem conjE {g : G}
@@ -333,7 +332,7 @@ theorem notV : a * x * a⁻¹ ∉ V := by
     exact c.xw_notV (mul_mem (mul_mem hc0 hc1) hc2) (by rw [← hu_eq]; exact hu)
 
 theorem struct : ∃ u0 ∈ V, u0 ≠ 1 ∧ a * x * a⁻¹ = x * u0 := by
-  have hE : a * x * a⁻¹ ∈ V ⊔ Subgroup.zpowers x := Ctx.conjE c.haN Ctx.x_mem_E
+  have hE : a * x * a⁻¹ ∈ V ⊔ Subgroup.zpowers x := Ctx.conjE c.haN x_mem_E
   rcases c.E_cases hE with h | ⟨u0, hu0, h⟩
   · exact absurd h c.notV
   · refine ⟨u0, hu0, ?_, h⟩

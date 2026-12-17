@@ -4,6 +4,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.Quasithin.Background.B2Factorization
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,22 +14,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem commutator_self_le_of_subgroup (K : Subgroup G) : ⁅K, K⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
-
-omit [Finite G] in
-private theorem subgroupOf_commutator_eq {K H₁ H₂ : Subgroup G} (h₁ : H₁ ≤ K) (h₂ : H₂ ≤ K) :
-    (⁅H₁, H₂⁆).subgroupOf K = ⁅H₁.subgroupOf K, H₂.subgroupOf K⁆ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le h₁,
-    Subgroup.map_subgroupOf_eq_of_le h₂,
-    Subgroup.map_subgroupOf_eq_of_le
-      ((Subgroup.commutator_mono h₁ h₂).trans (commutator_self_le_of_subgroup K))]
 
 omit [Finite G] in
 private theorem relIndex_eq_card_map_quotient {H C Q : Subgroup G} (hQH : Q ≤ H)
@@ -77,28 +62,6 @@ private theorem odd_card_of_nilpotent_normal {Γ : Type*} [Group Γ] [Finite Γ]
     simp [hQbot]
   rw [hcard]
   exact Nat.not_even_iff_odd.mp fun hE => Q.not_dvd_index (even_iff_two_dvd.mp hE)
-
-omit [Finite G] in
-private theorem le_normalizer_centralizer_of_le_normalizer {H E : Subgroup G}
-    (hHE : H ≤ Subgroup.normalizer (E : Set G)) :
-    H ≤ Subgroup.normalizer (Subgroup.centralizer (E : Set G) : Set G) := by
-  have key : ∀ x ∈ H, ∀ c ∈ Subgroup.centralizer (E : Set G),
-      x * c * x⁻¹ ∈ Subgroup.centralizer (E : Set G) := by
-    intro x hx c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro e he
-    have hmemE : x⁻¹ * e * x ∈ E :=
-      ((Subgroup.mem_normalizer_iff''.mp (hHE hx)) e).mp he
-    have hc' := hc (x⁻¹ * e * x) hmemE
-    calc e * (x * c * x⁻¹) = x * ((x⁻¹ * e * x) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * e * x)) * x⁻¹ := by rw [hc']
-      _ = (x * c * x⁻¹) * e := by group
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  exact ⟨key h hh c, fun hc => by
-    have h' := key h⁻¹ (H.inv_mem hh) (h * c * h⁻¹) hc
-    simpa [mul_assoc] using h'⟩
 
 theorem le_centralizer_conjClosure_of_isPGroup {H T E₀ P : Subgroup G}
     (hT : IsSylowIn 2 T H) (hE₀ : E₀ ≤ Subgroup.centralizer (T : Set G))
@@ -182,7 +145,7 @@ theorem le_centralizer_conjClosure_of_two_pow_relIndex {H T E₀ P : Subgroup G}
   have hEH : H ≤ Subgroup.normalizer (conjClosure E₀ H : Set G) :=
     le_normalizer_conjClosure E₀ H
   have hHnC : H ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_centralizer_of_le_normalizer hEH
+    B6.le_normalizer_centralizer hEH
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S₀⟩ := Sylow.nonempty (p := 2) (G := ↥P)
   set S : Subgroup G := (S₀ : Subgroup ↥P).map P.subtype with hS
@@ -361,7 +324,7 @@ theorem odd_relIndex_of_commutator_le {H T E₀ K Y : Subgroup G}
   set C := Subgroup.centralizer (E : Set G) with hC
   have hEH : H ≤ Subgroup.normalizer (E : Set G) := le_normalizer_conjClosure E₀ H
   have hHnC : H ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_centralizer_of_le_normalizer hEH
+    B6.le_normalizer_centralizer hEH
   have hKle : K ≤ H := by rw [hKT]; exact le_sup_left
   have hTle : T ≤ H := by rw [hKT]; exact le_sup_right
   set D' : Subgroup ↥H := C.subgroupOf H with hD'
@@ -400,7 +363,7 @@ theorem odd_relIndex_of_commutator_le {H T E₀ K Y : Subgroup G}
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer]
     rw [hYbar, hKbar, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff]
     rw [show π.ker = C.subgroupOf H from QuotientGroup.ker_mk' D']
-    rw [← subgroupOf_commutator_eq hYH hKle]
+    rw [← subgroupOf_commutator_of_le hYH hKle]
     exact Subgroup.subgroupOf_mono H hYK
   have hCK : Subgroup.centralizer (Kbar : Set (↥H ⧸ D')) ≤ Kbar :=
     centralizer_le_of_normal_of_two_pow_index hO2X hKidx

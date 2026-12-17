@@ -28,7 +28,7 @@ theorem tim77_2_3 {A : Subgroup G} (hA : Assembly.IsElemAbelian 2 A) (hTI : IsTI
       intro a ha
       by_contra haN
       have hBa : B ⊓ conjSubgroup a B = ⊥ :=
-        inf_conjSubgroup_eq_bot_of_isTI hBTI fun h => haN (conjSubgroup_eq_self_iff.mp h)
+        inf_conjSubgroup_eq_bot_of_isTI hBTI fun h => haN (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h)
       have hcon : ∀ b ∈ B, b * a⁻¹ * b⁻¹ * a ∈ A := by
         intro b hb
         have h1 : b * a⁻¹ * b⁻¹ ∈ A :=

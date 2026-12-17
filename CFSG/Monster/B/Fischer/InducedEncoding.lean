@@ -1,8 +1,8 @@
 
 module
+public import Certificates.Certificate3033Base
 
 
-public import Certificates.Certificate3033
 
 public section
 
@@ -13,14 +13,10 @@ namespace CFSG.Monster.B.Fischer
 
 open CFSG.Monster.Code CFSG.Monster.B.Classical.Mog22 CFSG.Monster.B.TwoA CFSG.Sporadic.Mathieu
 
-theorem hexCat_hRep_injective :
-    ∀ i < 77, ∀ j < 77, hexCat (hCat i) = hexCat (hCat j) → i = j :=
-  Certificates.certificate3033
-
 theorem hexad_hRep_injective {i j : ℕ} (hi : i < 77) (hj : j < 77)
     (h : B₀.map (psiHom (hRep i)).toEmbedding = B₀.map (psiHom (hRep j)).toEmbedding) : i = j := by
   rw [hexad_hRep, hexad_hRep] at h
-  exact hexCat_hRep_injective i hi j hj (Finset.map_injective _ h)
+  exact CertificateChecks.Batch3033.hexCat_inj i hi j hj (Finset.map_injective _ h)
 
 theorem exists_hRep
     (k : CFSG.Blueprint.NativeSporadic.M22) :
@@ -42,7 +38,7 @@ theorem decZ_bijective :
   refine ⟨?_, ?_⟩
   · rintro ⟨i, q⟩ ⟨j, q'⟩ h
     have hhex : hexadOf (zMk (hRep i) q) = hexadOf (zMk (hRep j) q') := congrArg hexadOf h
-    rw [hexadOf_zMk, hexadOf_zMk] at hhex
+    rw [CFSG.Monster.B.Fischer.hexadOf_mk, CFSG.Monster.B.Fischer.hexadOf_mk] at hhex
     have hij' : i = j := Fin.ext (hexad_hRep_injective i.2 j.2 hhex)
     subst hij'
     obtain ⟨h1, e1, e2⟩ := zMk_eq_iff.1 h

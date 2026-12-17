@@ -30,3 +30,23 @@ theorem act_one (t : Finset (Perm (Fin 6))) : act 1 t = t := by
 @[expose, irreducible] def total (i : Fin 6) : Finset (Perm (Fin 6)) := act (swap 0 i) totalZero
 
 end CFSG.QuasithinUnique.Ch1.AltSix
+
+end
+
+namespace CFSG.QuasithinUnique.Ch1.AltSix
+open Equiv
+open Equiv.Perm
+open CFSG.QuasithinUnique
+
+public theorem total_closed_gen : ∀ (a : Fin 5) (i : Fin 6),
+    ∃ j : Fin 6, act (swap a.castSucc a.succ) (total i) = total j := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Ch1.AltSix
+
+namespace CFSG.QuasithinUnique.Ch1.AltSix
+
+public theorem total_inj : ∀ i j : Fin 6, total i = total j → i = j := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Ch1.AltSix

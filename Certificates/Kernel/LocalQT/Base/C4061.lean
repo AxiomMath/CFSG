@@ -19,15 +19,6 @@ namespace CFSG.KD.LQT.C4061
 open CFSG.KC.LQT.XR CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Setup.X1
 open CFSG.Sporadic.Ru.Native (ruData)
 
-theorem foldl_slpStepA_size (ext : List (Nat × Nat)) (acc : Array (Array Nat)) :
-    (ext.foldl slpStepA acc).size = acc.size + ext.length := by
-  induction ext generalizing acc with
-  | nil => rfl
-  | cons p ext ih =>
-    rw [List.foldl_cons, ih]
-    simp [slpStepA]
-    omega
-
 theorem foldl_slpStepA_get (ext : List (Nat × Nat)) (acc : Array (Array Nat)) (i : Nat)
     (hi : i < acc.size) : (ext.foldl slpStepA acc)[i]! = acc[i]! := by
   induction ext generalizing acc with
@@ -44,7 +35,7 @@ theorem slpTabsA_append_get (ta tb : Array Nat) (prog ext : List (Nat × Nat)) (
     (slpTabsA ta tb (prog ++ ext))[i]! = (slpTabsA ta tb prog)[i]! := by
   unfold slpTabsA
   rw [List.foldl_append, foldl_slpStepA_get]
-  rw [foldl_slpStepA_size]
+  rw [KC.LQT.BS.Pf.foldl_slpStepA_size]
   simp
   omega
 

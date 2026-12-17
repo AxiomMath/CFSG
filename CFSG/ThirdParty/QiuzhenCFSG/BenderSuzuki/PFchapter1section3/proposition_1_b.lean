@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.proposition_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.lemma_a
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -18,70 +19,6 @@ open PFchapter1section2
 /-!
 # Peterfalvi, Part II, Chapter I, Section 3, Proposition 1(b)
 -/
-
-private theorem eq_one_of_mem_odd_subgroup_of_sq_eq_one
-    {G : Type*} [Group G] [Finite G] {D : Subgroup G}
-    (hDodd : Odd (Nat.card D)) {x : G} (hxD : x ∈ D)
-    (hx2 : x ^ 2 = 1) :
-    x = 1 := by
-  let xd : D := ⟨x, hxD⟩
-  have hxd2 : xd ^ 2 = 1 := by
-    ext
-    simpa [xd] using hx2
-  have horder_two : orderOf xd ∣ 2 := orderOf_dvd_of_pow_eq_one hxd2
-  have horder_card : orderOf xd ∣ Nat.card D := orderOf_dvd_natCard xd
-  have hcop : Nat.Coprime (Nat.card D) 2 := hDodd.coprime_two_right
-  have horder_one : orderOf xd = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop horder_card horder_two
-  have hxd_one : xd = 1 := orderOf_eq_one_iff.mp horder_one
-  simpa [xd] using congrArg Subtype.val hxd_one
-
-private theorem t_mem_normalizer_D_of_A1_for_prop1b
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t) :
-    t ∈ Subgroup.normalizer (D : Set G) := by
-  classical
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  have ht_inv : t⁻¹ = t :=
-    hA1.involution_t.inv_eq_self
-  have ht_sq : t * t = 1 := by
-    simpa [pow_two] using hA1.involution_t.sq_eq_one
-  have hforward : ∀ d : G, d ∈ D → t * d * t⁻¹ ∈ D := by
-    intro d hdD
-    have hdInf : d ∈ H ⊓ rightConjugate H t := by
-      simpa [hA1.D_eq] using hdD
-    rw [hA1.D_eq]
-    have hdRight : d ∈ rightConjugate H t := hdInf.2
-    rcases
-      (show d ∈ H.conjBy t⁻¹ from by
-        simpa [rightConjugate] using hdRight) with
-      ⟨h, hhH, hmap⟩
-    have hd_eq : t⁻¹ * h * t = d := by
-      simpa [MulAut.conj_apply] using hmap
-    have htarget : t * d * t⁻¹ = h := by
-      calc
-        t * d * t⁻¹ = t * (t⁻¹ * h * t) * t⁻¹ := by rw [hd_eq]
-        _ = h := by
-          simp [mul_assoc]
-    constructor
-    · simpa [htarget] using hhH
-    · change t * d * t⁻¹ ∈ H.conjBy t⁻¹
-      refine ⟨d, hdInf.1, ?_⟩
-      calc
-        (MulAut.conj t⁻¹) d = t⁻¹ * d * (t⁻¹)⁻¹ := rfl
-        _ = t * d * t⁻¹ := by simp [ht_inv]
-  constructor
-  · exact hforward d
-  · intro htdD
-    have hback := hforward (t * d * t⁻¹) htdD
-    have hcollapse : t * (t * (d * (t * t))) = d := by
-      calc
-        t * (t * (d * (t * t))) = (t * t) * (d * (t * t)) := by
-          rw [← mul_assoc]
-        _ = d := by simp [ht_sq]
-    simpa [ht_inv, hcollapse, mul_assoc] using hback
 
 
 public theorem k_inf_normalizer_le_centralizer_of_le_V
@@ -333,7 +270,7 @@ public theorem section1_normalizer_factorization_for_X_le_V
   let Y : Subgroup G := A ⊓ Subgroup.centralizer ({t} : Set G)
   let Z : Set G := {z : G | z ∈ A ∧ rightConjugateElem z t = z⁻¹}
   have hAodd : Odd (Nat.card A) := by
-    exact odd_of_card_dvd hsec.section2.hA.A1.D_odd
+    exact Odd.of_dvd_nat hsec.section2.hA.A1.D_odd
       (Subgroup.card_dvd_of_le (show A ≤ D from inf_le_left))
   have htC_X : t ∈ Subgroup.centralizer (X : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -344,7 +281,7 @@ public theorem section1_normalizer_factorization_for_X_le_V
   have htN_X : t ∈ N := by
     exact centralizer_le_normalizer X htC_X
   have htN_D : t ∈ Subgroup.normalizer (D : Set G) :=
-    t_mem_normalizer_D_of_A1_for_prop1b H D Q t hsec.section2.hA.A1
+    PFchapter1section1.proposition_5_involution_t_mem_normalizer_D H D Q t hsec.section2.hA.A1
   have ht_inv : t⁻¹ = t :=
     hsec.section2.hA.A1.involution_t.inv_eq_self
   have ht_sq : t * t = 1 := by

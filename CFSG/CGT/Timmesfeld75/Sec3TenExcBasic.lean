@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.StrongClosure
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -41,14 +42,6 @@ end Centralizer
 
 section Dihedral
 
-theorem zmod_odd_two_mul_eq_zero {n : ℕ} (hn : Odd n) {k : ZMod n} (h : 2 * k = 0) : k = 0 := by
-  obtain ⟨m, hm⟩ := hn
-  have h0 : ((2 * m + 1 : ℕ) : ZMod n) = 0 := by
-    rw [← hm]
-    exact ZMod.natCast_self n
-  push_cast at h0
-  linear_combination k * h0 - (m : ZMod n) * h
-
 theorem dih_eq_one_or_of_comm_sr {n : ℕ} (hn : Odd n) {g : DihedralGroup n} (j : ZMod n)
     (h : g * sr j = sr j * g) : g = 1 ∨ g = sr j := by
   rcases g with k | k
@@ -64,18 +57,6 @@ theorem dih_eq_one_or_of_comm_sr {n : ℕ} (hn : Odd n) {g : DihedralGroup n} (j
     have h2 : 2 * (j - k) = 0 := by linear_combination h1
     have h3 := zmod_odd_two_mul_eq_zero hn h2
     rw [sub_eq_zero.1 h3]
-
-theorem dih_exists_sr_of_sq {n : ℕ} (hn : Odd n) {g : DihedralGroup n} (h : g * g = 1)
-    (h1 : g ≠ 1) : ∃ j : ZMod n, g = sr j := by
-  rcases g with k | k
-  · exfalso
-    apply h1
-    rw [r_mul_r] at h
-    have h2 : k + k = 0 := r.inj h
-    have h3 : 2 * k = 0 := by linear_combination h2
-    rw [zmod_odd_two_mul_eq_zero hn h3]
-    rfl
-  · exact ⟨k, rfl⟩
 
 theorem dih5_conj_dichotomy (ψ : DihedralGroup 5 →* DihedralGroup 5)
     (hψψ : ∀ g, ψ (ψ g) = g) {i₀ i₁ i₂ : ZMod 5} (h0 : ψ (sr i₀) = sr i₀)

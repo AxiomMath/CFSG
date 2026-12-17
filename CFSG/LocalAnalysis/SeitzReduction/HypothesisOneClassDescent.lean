@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -9,23 +10,6 @@ namespace CFSG.SeitzReduction
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 variable {K : Type} [Field K]
-
-theorem classDescent_prod_map_filter {G ι : Type*} [Monoid G] (l : List ι) (p : ι → Bool)
-    (g : ι → G) (h : ∀ x ∈ l, p x = false → g x = 1) :
-    ((l.filter p).map g).prod = (l.map g).prod := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    have ih' := ih fun y hy => h y (List.mem_cons_of_mem _ hy)
-    by_cases hx : p x
-    · rw [List.filter_cons_of_pos hx, List.map_cons, List.prod_cons, List.map_cons,
-        List.prod_cons, ih']
-    · rw [List.filter_cons_of_neg hx, List.map_cons, List.prod_cons,
-        h x List.mem_cons_self (by simpa using hx), one_mul, ih']
-
-theorem classDescent_rootSpan_mono
-    {τ : Tag} {S T : Set (Fin τ.rank → ℤ)} (h : S ⊆ T) : rootSpan τ K S ≤ rootSpan τ K T :=
-  iSup₂_le fun α hα => le_iSup₂_of_le α (h hα) le_rfl
 
 theorem classDescent_list_prod_mem_rootSpan
     {τ : Tag} {S : Set (Fin τ.rank → ℤ)}

@@ -3,28 +3,14 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwoAction
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PartTwo.Notation
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec10.Item1012ResProof
 
 open CFSG
-
-theorem isPGroup_zpowers_of_pow {G : Type*} [Group G] {p k : ℕ} {y : G} (hy : y ^ p ^ k = 1) :
-    IsPGroup p (Subgroup.zpowers y) := by
-  intro g
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨k, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, ← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy,
-    one_zpow, Subgroup.coe_one]
-
-theorem isPGroup_zpowers_of_pow_three {G : Type*} [Group G] {y : G} (hy : y ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers y) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hy, one_zpow, Subgroup.coe_one]
 
 theorem perfect_hom_eq_one {Q : Type*} [Group Q] [Finite Q]
     (hQ : IsPGroup 3 Q) (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup Q) ≤ 2)
@@ -99,7 +85,7 @@ theorem exists_lift {X Y : Type*} [Group X] [Finite X] [Group Y]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := π.ker with hC
   have hx3' : (⟨x, hx⟩ : C) ^ 3 = 1 := Subtype.ext (by simpa using hx3)
-  obtain ⟨P, hP⟩ := (isPGroup_zpowers_of_pow_three hx3').exists_le_sylow
+  obtain ⟨P, hP⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hx3').exists_le_sylow
   set Q : Subgroup X := (P : Subgroup C).map C.subtype with hQ
   have hxQ : x ∈ Q := ⟨⟨x, hx⟩, hP (Subgroup.mem_zpowers _), rfl⟩
   have hQC : Q ≤ C := Subgroup.map_subtype_le _
@@ -144,7 +130,7 @@ theorem exists_lift {X Y : Type*} [Group X] [Finite X] [Group Y]
           C.subtype (y' * c * y'⁻¹) ∈ (P : Subgroup C).map C.subtype := hyM (c : X)
       rwa [Subgroup.mem_map_iff_mem C.subtype_injective,
         Subgroup.mem_map_iff_mem C.subtype_injective] at h1
-    have h2 := (isPGroup_zpowers_of_pow hy'k).inf_normalizer_sylow P
+    have h2 := (isPGroup_zpowers_of_pow_pow_eq_one hy'k).inf_normalizer_sylow P
     have hmem : y' ∈ Subgroup.zpowers y' ⊓ (P : Subgroup C) := by
       rw [← h2]
       exact ⟨Subgroup.mem_zpowers _, hy'N⟩
@@ -175,7 +161,7 @@ theorem exists_lift {X Y : Type*} [Group X] [Finite X] [Group Y]
     exact hF3.trans h
   obtain ⟨t₀, ht₀⟩ := exists_prime_orderOf_dvd_card' (G := F₀) 3 h3F₀
   have ht₀3 : t₀ ^ 3 = 1 := ht₀ ▸ pow_orderOf_eq_one t₀
-  obtain ⟨R, hR⟩ := (isPGroup_zpowers_of_pow_three ht₀3).exists_le_sylow
+  obtain ⟨R, hR⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three ht₀3).exists_le_sylow
   have ht₀R : t₀ ∈ (R : Subgroup F₀) := hR (Subgroup.mem_zpowers _)
   have hRC : ∀ r ∈ (R : Subgroup F₀), ((r : X) ∈ C) → ∀ f : F₀, f * r = r * f := by
     intro r hr hrC f

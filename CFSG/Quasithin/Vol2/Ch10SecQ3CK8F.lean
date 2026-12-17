@@ -24,7 +24,7 @@ theorem mem_pCore_of_mem_ker {Q : Type} [Group Q] [Finite Q]
     have hc : N.comap (QuotientGroup.mk' (CFSG.pCore 2 Q)) = K := by
       rw [hN, Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_eq_left.2 hpK]
     rw [← hc, h, Subgroup.comap_top]
-  have hle := Ch11.SecA.le_center_of_normal_ne_top (K7.isQuasisimple_A7 hA7) hNt
+  have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' (K7.isQuasisimple_A7 hA7) hNt
   have hxc : QuotientGroup.mk' (CFSG.pCore 2 Q) x ∈
       Subgroup.center (Q ⧸ CFSG.pCore 2 Q) := hle ⟨x, hx, rfl⟩
   have hc : Nat.card (Subgroup.center (Q ⧸ CFSG.pCore 2 Q)) ∣ 3 := by

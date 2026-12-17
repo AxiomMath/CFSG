@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Stroth77.Extension22
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -80,15 +81,6 @@ end StrothTypeData
 section RelIndexTwo
 
 variable {D : StrothTypeData B (StrothTypeIndex.t100 m)}
-
-theorem index_two_of_relIndex (hBC : B ≤ C) (hrel : Nat.card C = 2 * Nat.card B) :
-    (B.subgroupOf C).index = 2 := by
-  have hcard : Nat.card (B.subgroupOf C) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBC).toEquiv
-  have hmul : Nat.card (B.subgroupOf C) * (B.subgroupOf C).index = Nat.card C :=
-    Subgroup.card_mul_index (B.subgroupOf C)
-  rw [hcard, hrel, mul_comm 2 (Nat.card B)] at hmul
-  exact Nat.eq_of_mul_eq_mul_left Nat.card_pos hmul
 
 theorem lt_of_relIndex (hBC : B ≤ C) (hrel : Nat.card C = 2 * Nat.card B) : B < C := by
   refine lt_of_le_of_ne hBC ?_

@@ -29,7 +29,7 @@ private theorem exists_fixed_embedding_primeForm {ℓ f : ℕ} {F : Type} [Field
   obtain ⟨hpf, hcardfix, -, -, -, hinj, hrange, -, -, -, -⟩ :=
     prime_subfield_fixed_group_package h hp hp2 hσord n hn hne hZ
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    unitary_prime_semilinear_field_descent' h hn hne hp hp2 β hβord σ hβσ hσord
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne hp hp2 β hβord σ hβσ hσord
   set u := primeFormConjHom h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) M with hu
   set fσ := primeFormFieldHom h (isPrimeFormGram_one (n := n)) σ with hfσ
   have hβu : β * u = u * fσ := by
@@ -79,7 +79,7 @@ theorem psu_prime_outer_fixed_subfield_embedding {K : Type} [Group K] {n ℓ f :
     simp [hβdef, MulAut.congr_apply]
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ inner (primeFormP h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 =>
     hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310CStarOrd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Proj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Inputs
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
@@ -18,7 +19,7 @@ variable {G : Type} [Group G]
 theorem isOmegaPlusStar_of_dvd {X Y : Subgroup G} [Finite G] (hX : IsOmegaPlusStar X)
     (hY : InFStar Y) (hd : Nat.card (↥X ⧸ oddCore ↥X) ∣ Nat.card (↥Y ⧸ oddCore ↥Y)) :
     IsOmegaPlusStar Y := by
-  rw [card_of_pOmegaPlus hX.2] at hd
+  rw [card_lieModel_POmegaPlus_4_3 hX.2] at hd
   exact ⟨hY, lieModel_of_dvd_card hY hd⟩
 
 theorem IsOmegaPlusStar.of_walterArrow [Finite G] (hA : AschA2 G) {X Y : Subgroup G}
@@ -50,7 +51,7 @@ theorem IsOmegaPlusStar.of_walterArrowDiag [Finite G] (hA : AschA2 G) {X Y : Sub
   have hq : IsQuasisimple X := isQuasisimple_of_isFStarGroup hX.1
   have hN : Nat.card (↥X ⧸ center ↥X) = 4952179814400 := by
     rw [center_eq_oddCore_of_pOmegaPlus hX.1 hX.2]
-    exact card_of_pOmegaPlus hX.2
+    exact card_lieModel_POmegaPlus_4_3 hX.2
   rcases card_quotient_center_dvd_of_le_sup hcomm hle hq with hd | hd
   · rw [hN] at hd
     exact ⟨hY, lieModel_of_dvd_card hY

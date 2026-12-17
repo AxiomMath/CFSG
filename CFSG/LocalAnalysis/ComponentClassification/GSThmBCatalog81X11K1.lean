@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S9b
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitComponents
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S8
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,29 +13,6 @@ namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.GH74.GLS.Bg.Thompson
 open scoped commutatorElement
-
-theorem X11.commutator_le_of_isCyclic {H : Type*} [Group H] {N : Subgroup H} [N.Normal]
-    (hN : IsCyclic (H ⧸ N)) : commutator H ≤ N := by
-  rw [_root_.commutator_def, commutator_le]
-  intro g₁ _ g₂ _
-  have hcomm : (QuotientGroup.mk' N g₁) * QuotientGroup.mk' N g₂ =
-      QuotientGroup.mk' N g₂ * QuotientGroup.mk' N g₁ :=
-    (IsCyclic.commGroup (α := H ⧸ N)).mul_comm _ _
-  have h1 : QuotientGroup.mk' N ⁅g₁, g₂⁆ = 1 := by
-    rw [commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv, hcomm]
-    group
-  exact (QuotientGroup.eq_one_iff _).mp h1
-
-theorem X11.centralizer_le_coreActionKernel {H : Type*} [Group H] (K : Subgroup H) :
-    centralizer (K : Set H) ≤ coreActionKernel K := by
-  intro g hg
-  refine ⟨centralizer_le_normalizer _ hg, fun j hj => ?_⟩
-  have h1 : j * g = g * j := mem_centralizer_iff.mp hg j hj
-  rw [show j⁻¹ * g⁻¹ * j * g = 1 by
-    calc j⁻¹ * g⁻¹ * j * g = j⁻¹ * g⁻¹ * (j * g) := by group
-      _ = j⁻¹ * g⁻¹ * (g * j) := by rw [h1]
-      _ = 1 := by group]
-  exact one_mem _
 
 theorem X11.exists_sylowIn_ge {H : Type*} [Group H] [Finite H] {K C : Subgroup H} (hKC : K ≤ C)
     (hK : IsPGroup 2 K) :
@@ -83,13 +62,13 @@ theorem b_not_mem_N : d.b ∉ N := by
 
 include I hst hNc in
 theorem a_mem_N : h.a ∈ N :=
-  X11.commutator_le_of_isCyclic hNc (commutator_mono le_top le_top
+  commutator_le_of_isCyclic hNc (commutator_mono le_top le_top
     (d.a_mem_commutator_F I.sy I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 hst.facts))
 
 include hNc in
 theorem J_le_N : h.J ≤ N := by
   rw [← TBLit.commutator_self_of_isPComponent h.J_le h.isPComponent_J]
-  exact (commutator_mono le_top le_top).trans (X11.commutator_le_of_isCyclic hNc)
+  exact (commutator_mono le_top le_top).trans (commutator_le_of_isCyclic hNc)
 
 include hst hNa in
 theorem eq_a_of_mem_P_inf_N {t : H} (htP : t ∈ h.P) (htN : t ∈ N) (ht2 : t * t = 1)
@@ -137,14 +116,14 @@ theorem card_le_two_of_le_centralizer_J {E : Subgroup H}
     mem_centralizer_singleton_iff.mp (h.J_le hj), a_mem_N I hst hNc⟩
   have hCY : ∀ t ∈ C, t * h.a = h.a * t → t ∈ Y9 h ∧ t ∈ N := fun t htC hta =>
     ⟨mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr hta,
-      X11.centralizer_le_coreActionKernel h.J (mem_inf.mp htC).1⟩, (mem_inf.mp htC).2⟩
+      B5a.centralizer_le_coreActionKernel h.J (mem_inf.mp htC).1⟩, (mem_inf.mp htC).2⟩
   have ha2 : h.a * h.a = 1 := Six.a_mul_a_self h.toHyp52
   have ha1 : h.a ≠ 1 := a_ne_one' (h := h)
   have hza : IsPGroup 2 (zpowers h.a) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h.orderOf_a, pow_one])
   obtain ⟨T, haT, hTC, hT2, hTidx⟩ := X11.exists_sylowIn_ge (zpowers_le.mpr haC) hza
   have haT' : h.a ∈ T := haT (mem_zpowers _)
-  obtain ⟨w, hwT, hw1, hwZ⟩ := Seven.exists_mem_center_of_normal hT2 le_rfl
+  obtain ⟨w, hwT, hw1, hwZ⟩ := exists_mem_center_of_normal hT2 le_rfl
     (fun s hs n hn => mul_mem (mul_mem hs hn) (inv_mem hs))
     (fun hT => ha1 (by rw [hT] at haT'; exact mem_bot.mp haT'))
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hT2) ⟨w, hwT⟩

@@ -56,7 +56,7 @@ theorem Tv_le_normalizer_LvQ : S.Tv ≤ Subgroup.normalizer (S.LvQ : Set G) := b
         ⟨t, htV⟩ * ⟨x, h⟩ * (⟨t, htV⟩)⁻¹ := rfl
     rw [e, map_mul, map_mul, map_inv, hρ, mul_one, mul_inv_cancel]
   intro t ht
-  refine B6.mem_normalizer_of_forall_mem (key t ht) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (key t ht) fun x hx => ?_
   have := key t⁻¹ (S.Tv.inv_mem ht) x hx
   rwa [inv_inv] at this
 
@@ -72,7 +72,7 @@ theorem Lv_le_normalizer_LvQ : S.Lv ≤ Subgroup.normalizer (S.LvQ : Set G) := b
         ⟨l, hlV⟩ * ⟨x, h⟩ * (⟨l, hlV⟩)⁻¹ := rfl
     rw [e, map_mul, map_mul, map_inv, hρ, mul_one, mul_inv_cancel]
   intro l hl
-  refine B6.mem_normalizer_of_forall_mem (key l hl) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (key l hl) fun x hx => ?_
   have := key l⁻¹ (S.Lv.inv_mem hl) x hx
   rwa [inv_inv] at this
 
@@ -133,7 +133,7 @@ theorem card_LvS_le (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one) :
   have hQS : ((Q.map φ).map (autOn S.Lv S.Uv).subtype) ≤ autOn S.Lv S.Uv ⊓ autOn S.Tv S.Uv := by
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     refine ⟨(φ x).2, S.autOn_LvQ_le_TvS h1222 h517 ?_⟩
-    refine Setup.mem_autOn_iff.2 ⟨⟨x, hLU x.2⟩, Subgroup.mem_subgroupOf.mp hx, ?_⟩
+    refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨x, hLU x.2⟩, Subgroup.mem_subgroupOf.mp hx, ?_⟩
     rfl
   have h1 := Subgroup.card_mul_index (Q.map φ)
   have h2 : Nat.card ↥(Q.map φ) ≤ Nat.card ↥(autOn S.Lv S.Uv ⊓ autOn S.Tv S.Uv) := by
@@ -150,7 +150,7 @@ theorem exists_LvS_order_three :
   obtain ⟨l₀, hl₀Lv, hl₀odd, hl₀σ⟩ := S.exists_Lv_c234_odd
   have hl₀N : (l₀ : G) ∈ Subgroup.normalizer (S.Uv : Set G) :=
     S.Gv_le_normalizer_Uv (S.Lv_le_Gv hl₀Lv)
-  refine ⟨conjAct S.Uv ⟨l₀, hl₀N⟩, Setup.mem_autOn_iff.2 ⟨⟨l₀, hl₀N⟩, hl₀Lv, rfl⟩, ?_⟩
+  refine ⟨conjAct S.Uv ⟨l₀, hl₀N⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨l₀, hl₀N⟩, hl₀Lv, rfl⟩, ?_⟩
   have hl₀3 : (l₀ : G) ^ 3 = 1 := by
     have hρ3 : S.frame.ρ (l₀ ^ 3) = 1 := by
       rw [map_pow]

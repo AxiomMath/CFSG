@@ -54,12 +54,12 @@ theorem conjModPCore_mk_eq_mk_iff {L : Subgroup G} {k : G}
     have hdiv : ((⟨k * (l : G) * k⁻¹,
         (Subgroup.mem_normalizer_iff.mp hk (l : G)).mp l.2⟩ : ↥L) / l) ∈ pCore 2 ↥L :=
       QuotientGroup.eq_iff_div_mem.mp h
-    have hpc := (F1.mem_pCore_iff_coe _).mp hdiv
+    have hpc := (A38c8.mem_pCore_iff_coe' _).mp hdiv
     rwa [hcoe] at hpc
   · intro hcomm
     rw [CFSG.GroupTheory.conjModPCore_mk]
     refine QuotientGroup.eq_iff_div_mem.mpr ?_
-    refine (F1.mem_pCore_iff_coe _).mpr ?_
+    refine (A38c8.mem_pCore_iff_coe' _).mpr ?_
     rwa [hcoe]
 
 theorem map_oTwoQuot_subgroupOf_eq_top_iff {L Y : Subgroup G} (hY : Y ≤ L)
@@ -79,7 +79,7 @@ theorem map_oTwoQuot_subgroupOf_eq_top_iff {L Y : Subgroup G} (hY : Y ≤ L)
       QuotientGroup.eq_iff_div_mem.mp hyl
     have hdivY : (y : G) * l⁻¹ ∈ Y := by
       have hpc : ((y / (⟨l, hl⟩ : ↥L) : ↥L) : G) ∈ pCoreOf 2 L :=
-        (F1.mem_pCore_iff_coe _).mp hdiv
+        (A38c8.mem_pCore_iff_coe' _).mp hdiv
       simpa [Subgroup.coe_div, div_eq_mul_inv] using hQ hpc
     have hinv : l⁻¹ ∈ Y := by
       have hmem' := Y.mul_mem (Y.inv_mem hyY) hdivY

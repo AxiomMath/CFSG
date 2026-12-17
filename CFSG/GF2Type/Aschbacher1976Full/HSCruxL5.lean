@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxL4
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxClass2
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -17,9 +18,9 @@ theorem Fz_le_sylow_H {G : Type} [Group G] [Finite G] {z : G} {T : Sylow 2 G}
     rw [Subgroup.mem_normalizer_iff]
     intro f
     constructor
-    · exact fun hf => Width.Fz_conj_mem (hTH ht) hf
+    · exact fun hf => LeafQ8.Fz_conj_mem (hTH ht) hf
     · intro hf
-      have h := Width.Fz_conj_mem ((Hz z).inv_mem (hTH ht)) hf
+      have h := LeafQ8.Fz_conj_mem ((Hz z).inv_mem (hTH ht)) hf
       have e : t⁻¹ * (t * f * t⁻¹) * t⁻¹⁻¹ = f := by group
       rwa [e] at h
   have hsup : IsPGroup 2 ↥((T : Subgroup G) ⊔ Fz z) :=

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MaxD2HeisSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OverD2PermSound
 public import Certificates.Data.McLCentOver
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -61,7 +62,7 @@ theorem exists_dcoset_of_checkHeis
   have hN' := enum_N hgs hgi hN
   simp only [checkMax, Bool.and_eq_true, beq_iff_eq] at hMax
   obtain ⟨⟨⟨⟨hfp, hinvs⟩, hsum⟩, hdisj⟩, -⟩ := hMax
-  simp only [dcDisjoint, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+  simp only [dcDisjoint, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not] at hdisj
   have hrsz : (repT D).size = D.repW.length + 1 := by simp [repT]
   have hrisz : (repI D).size = D.repW.length + 1 := by simp [repI, repT]
@@ -140,7 +141,7 @@ theorem le_or_eq_of_centOver (hlen : S.length = D.gT.size)
     intro ν hν
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hν
     have hisz : i < (nGens D).size := by simpa [nGens, hNLdef] using hi
-    obtain ⟨k, -, hk⟩ := anyBelow_eq_true.1 (allBelow_eq_true.1 hnb i hisz)
+    obtain ⟨k, -, hk⟩ := KS.MaxD2.anyBelow_iff.1 (KS.BfsReplay.allBelow_iff.1 hnb i hisz)
     have hνT : TabRep (nGens D)[i]! NL[i] := by
       have := hNL i
       rwa [show (nGens D).getD i (idTab D.n) = (nGens D)[i]! by simp [hisz],
@@ -148,7 +149,7 @@ theorem le_or_eq_of_centOver (hlen : S.length = D.gT.size)
           rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]; rfl] at this
     have hk' := ((hνT.comp hbT).beq_iff ((powT_rep hbT k).comp hνT)).1 hk
     rw [Subgroup.zpowers_eq_closure]
-    refine mem_normalizer_of_conj_gens fun s hs => ?_
+    refine mem_normalizer_closure fun s hs => ?_
     rw [Set.mem_singleton_iff.1 hs, ← Subgroup.zpowers_eq_closure, hk', mul_inv_cancel_right]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers b) k
   set cL := cW.map (wordVal NL) with hcLdef
@@ -156,7 +157,7 @@ theorem le_or_eq_of_centOver (hlen : S.length = D.gT.size)
     rep_map_words NL (nGens D) (nGensI D) hNL hNI cW
   have hcszL : (cGens D).size = cL.length := by simp [cGens, hcLdef]
   have hcI : ∀ j, TabRep ((cGensI D).getD j (idTab D.n)) (cL.getD j 1)⁻¹ := by
-    simp only [invsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hinvC
+    simp only [invsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hinvC
     exact inv_rep_of_check hcT hinvC.1 hinvC.2
   have hcIsz : (cGensI D).size = cL.length := by simp [cGensI, hcszL]
   have hcG : ∀ z ∈ cL, z ∈ Gsub S ∧ z * b = b * z := by
@@ -175,7 +176,7 @@ theorem le_or_eq_of_centOver (hlen : S.length = D.gT.size)
         rwa [show (cGens D).getD i (idTab D.n) = (cGens D)[i]! by simp [hisz],
           show cL.getD i 1 = cL[i] by
             rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]; rfl] at this
-      exact ((hiT.comp hbT).beq_iff (hbT.comp hiT)).1 (allBelow_eq_true.1 hcomm i hisz)
+      exact ((hiT.comp hbT).beq_iff (hbT.comp hiT)).1 (KS.BfsReplay.allBelow_iff.1 hcomm i hisz)
   by_cases hYN : Y ≤ Nsub D S
   · exact Or.inl hYN
   right
@@ -226,7 +227,7 @@ theorem le_or_eq_of_centOver (hlen : S.length = D.gT.size)
     rw [e]
     exact Subgroup.mul_mem _ hyY (Subgroup.inv_mem _ (hconj c' hc'G hc'b))
   obtain ⟨hxinv, hgenOK⟩ := Bool.and_eq_true _ _ ▸
-    (allBelow_eq_true.1 (allBelow_eq_true.1 hgen j hj) β hβ4)
+    (KS.BfsReplay.allBelow_iff.1 (KS.BfsReplay.allBelow_iff.1 hgen j hj) β hβ4)
   have hxT : TabRep (xT D j β) (g * t ^ β) := hgT.comp (powT_rep htT β)
   have hxI : TabRep (invTab D.n (xT D j β)) (g * t ^ β)⁻¹ := by
     have := invsOK_spec hxinv (k := 0) (by simp) (by simpa using hxT)

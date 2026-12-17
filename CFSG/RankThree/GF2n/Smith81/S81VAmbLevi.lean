@@ -30,7 +30,7 @@ private theorem gu1b_exists_det_one_cols (x : Fin 2 → Fin 3 → F) (hx : Linea
       rw [h]
     rw [finrank_top, hfin] at h3
     simp at h3
-  obtain ⟨u₀, -, hu₀⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne le_top hne)
+  obtain ⟨u₀, -, hu₀⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne le_top hne)
   have hxv : (![x 0, x 1] : Fin 2 → Fin 3 → F) = x := by
     funext i
     fin_cases i <;> rfl

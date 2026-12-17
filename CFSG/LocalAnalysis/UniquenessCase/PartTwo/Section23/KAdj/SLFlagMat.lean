@@ -13,40 +13,6 @@ open Matrix
 
 variable {k : ℕ} {K : Type} [Field K]
 
-private lemma slMat_eq_symm_B01 (g : ↥(StatedSL k K)) :
-    slMat g =
-      (((specialLinearGroupEquivStatedSL k K).symm g :
-          Matrix.SpecialLinearGroup (Fin k) K) : Matrix (Fin k) (Fin k) K) := by
-  conv_lhs => rw [← MulEquiv.apply_symm_apply (specialLinearGroupEquivStatedSL k K) g]
-  exact specialLinearGroupEquivStatedSL_coe k K _
-
-private lemma map_flagSpace_eq_iff_B01 {M : Matrix (Fin k) (Fin k) K} (hM : IsUnit M) (c : ℕ) :
-    (LinearFlag.flagSpace k K c).map M.mulVecLin = LinearFlag.flagSpace k K c ↔
-      ∀ i j : Fin k, c ≤ (i : ℕ) → (j : ℕ) < c → M i j = 0 := by
-  constructor
-  · intro h i j hic hjc
-    have he : (Pi.single j (1 : K) : Fin k → K) ∈ LinearFlag.flagSpace k K c := by
-      rw [LinearFlag.mem_flagSpace]
-      intro m hm
-      rw [Pi.single_eq_of_ne (by rintro rfl; omega : m ≠ j)]
-    have hmem : M *ᵥ (Pi.single j (1 : K) : Fin k → K) ∈ LinearFlag.flagSpace k K c := by
-      rw [← h]
-      exact Submodule.mem_map_of_mem he
-    have hz := (LinearFlag.mem_flagSpace.mp hmem) i hic
-    rwa [Matrix.mulVec_single_one, Matrix.col_apply] at hz
-  · intro h
-    refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
-    · rintro x ⟨v, hv, rfl⟩
-      rw [LinearFlag.mem_flagSpace]
-      intro i hi
-      rw [Matrix.mulVecLin_apply, Matrix.mulVec_apply_eq_sum]
-      exact Finset.sum_eq_zero fun j _ => by
-        by_cases hjc : (j : ℕ) < c
-        · rw [h i j hi hjc, zero_mul]
-        · rw [LinearFlag.mem_flagSpace.mp hv j (not_lt.mp hjc), mul_zero]
-    · exact (Submodule.equivMapOfInjective M.mulVecLin
-        (Matrix.mulVec_injective_iff_isUnit.mpr hM) (LinearFlag.flagSpace k K c)).finrank_eq.symm
-
 theorem mem_slU_iff {g : ↥(StatedSL k K)} :
     g ∈ slU k K ↔ (∀ i j : Fin k, j < i → slMat g i j = 0) ∧ ∀ i : Fin k, slMat g i i = 1 := by
   unfold slU
@@ -91,7 +57,7 @@ theorem slU_le_slQZero [NeZero k] : slU k K ≤ slQZero k K := by
     rw [Pi.single_eq_same]
     exact (mem_slU_iff.mp hg).2 0
   · rw [Pi.single_eq_of_ne hi,
-      (mem_slU_iff.mp hg).1 i 0 ((Fin.pos_iff_ne_zero' i).mpr hi)]
+      (mem_slU_iff.mp hg).1 i 0 (Fin.pos_iff_ne_zero.mpr hi)]
 
 theorem slMat_col_zero_of_mem_slQZero [NeZero k] {g : ↥(StatedSL k K)} (hg : g ∈ slQZero k K)
     (i : Fin k) (hi : i ≠ 0) : slMat g i 0 = 0 := by

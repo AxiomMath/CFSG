@@ -81,7 +81,7 @@ private lemma ggQ2s4e_leaf_E6 {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e : Fin 
   rcases hmem with h | h | h
   · have ha₀ : e 0 = D.a := by rw [← h, e.apply_symm_apply]
     obtain ⟨f, hf⟩ := ggQ2s4e_transfer D e he 0 ha₀
-      (ggQ2s4e_mk (m := 5) (a₀ := 0) (Y := CartanMatrix.D 5)
+      (ggQ2s4e_mk (m := 5) (a₀ := 0) (Y := (CartanMatrix.D 5).submatrix Fin.rev Fin.rev)
         (g := ![4, 3, 2, 0, 1]) (by decide)
         (by intro i j; fin_cases i <;> fin_cases j <;> decide))
     exact Or.inl ⟨5, f, by norm_num, Or.inr (Or.inr ⟨by norm_num, hf⟩)⟩
@@ -93,7 +93,7 @@ private lemma ggQ2s4e_leaf_E6 {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e : Fin 
     exact Or.inl ⟨5, f, by norm_num, Or.inl hf⟩
   · have ha₀ : e 5 = D.a := by rw [← h, e.apply_symm_apply]
     obtain ⟨f, hf⟩ := ggQ2s4e_transfer D e he 5 ha₀
-      (ggQ2s4e_mk (m := 5) (a₀ := 5) (Y := CartanMatrix.D 5)
+      (ggQ2s4e_mk (m := 5) (a₀ := 5) (Y := (CartanMatrix.D 5).submatrix Fin.rev Fin.rev)
         (g := ![0, 2, 3, 1, 4]) (by decide)
         (by intro i j; fin_cases i <;> fin_cases j <;> decide))
     exact Or.inl ⟨5, f, by norm_num, Or.inr (Or.inr ⟨by norm_num, hf⟩)⟩
@@ -107,7 +107,7 @@ private lemma ggQ2s4e_leaf_E7 {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e : Fin 
   rcases hmem with h | h | h
   · have ha₀ : e 0 = D.a := by rw [← h, e.apply_symm_apply]
     obtain ⟨f, hf⟩ := ggQ2s4e_transfer D e he 0 ha₀
-      (ggQ2s4e_mk (m := 6) (a₀ := 0) (Y := CartanMatrix.D 6)
+      (ggQ2s4e_mk (m := 6) (a₀ := 0) (Y := (CartanMatrix.D 6).submatrix Fin.rev Fin.rev)
         (g := ![5, 4, 3, 2, 0, 1]) (by decide)
         (by intro i j; fin_cases i <;> fin_cases j <;> decide))
     exact Or.inl ⟨6, f, by norm_num, Or.inr (Or.inr ⟨by norm_num, hf⟩)⟩
@@ -133,7 +133,7 @@ private lemma ggQ2s4e_leaf_E8 {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e : Fin 
   rcases hmem with h | h | h
   · have ha₀ : e 0 = D.a := by rw [← h, e.apply_symm_apply]
     obtain ⟨f, hf⟩ := ggQ2s4e_transfer D e he 0 ha₀
-      (ggQ2s4e_mk (m := 7) (a₀ := 0) (Y := CartanMatrix.D 7)
+      (ggQ2s4e_mk (m := 7) (a₀ := 0) (Y := (CartanMatrix.D 7).submatrix Fin.rev Fin.rev)
         (g := ![6, 5, 4, 3, 2, 0, 1]) (by decide)
         (by intro i j; fin_cases i <;> fin_cases j <;> decide))
     exact Or.inl ⟨7, f, by norm_num, Or.inr (Or.inr ⟨by norm_num, hf⟩)⟩

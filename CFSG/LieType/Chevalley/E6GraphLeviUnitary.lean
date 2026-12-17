@@ -169,15 +169,6 @@ theorem exists_mem_unitarySL_of_twistHom
       _ = z ^ 2 := hzinv
   · rw [map_mul, map_pow, MonoidHom.mem_ker.1 hzk, one_pow, one_mul]
 
-theorem conj_mem_center_iff {G : Type*} [Group G] (P g : G) :
-    P * g * P⁻¹ ∈ Subgroup.center G ↔ g ∈ Subgroup.center G := by
-  constructor
-  · intro h
-    have := (Subgroup.center G).normal_of_characteristic.conj_mem _ h P⁻¹
-    rwa [show P⁻¹ * (P * g * P⁻¹) * P⁻¹⁻¹ = g by group] at this
-  · intro h
-    exact (Subgroup.center G).normal_of_characteristic.conj_mem _ h P
-
 section Finite
 
 open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.Assembly.LowTwoRank
@@ -230,7 +221,7 @@ theorem mem_center_unitarySL_iff (hK : Nat.card K = (2 ^ f) ^ 2) (hσ : ∀ c, �
   have hZ := (isQuasisimple_statedSU_of_card hK (n := 6) (by norm_num) (by simp)).2
   have hcen : B ∈ Subgroup.center (unitarySL σ) ↔
       e B ∈ Subgroup.center (StatedSU 6 (2 ^ f) K) := by
-    rw [← map_center_mulEquiv e]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv e]
     constructor
     · intro hB
       exact ⟨B, hB, rfl⟩
@@ -239,7 +230,7 @@ theorem mem_center_unitarySL_iff (hK : Nat.card K = (2 ^ f) ^ 2) (hσ : ∀ c, �
   have hcoe : ((e B : StatedSU 6 (2 ^ f) K) : GL (Fin 6) K) =
       P * Matrix.SpecialLinearGroup.toGL (B : SpecialLinearGroup (Fin 6) K) * P⁻¹ := rfl
   rw [hcen, hZ, Subgroup.mem_subgroupOf, StatedScalars,
-    ← Matrix.GeneralLinearGroup.center_eq_range_scalar, hcoe, conj_mem_center_iff,
+    ← Matrix.GeneralLinearGroup.center_eq_range_scalar, hcoe, mem_center_conj_iff,
     Matrix.GeneralLinearGroup.center_eq_range_scalar]
   constructor
   · rintro ⟨u, hu⟩

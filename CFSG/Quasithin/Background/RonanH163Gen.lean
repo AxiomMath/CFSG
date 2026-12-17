@@ -34,32 +34,6 @@ theorem combos_b8_sub_b9 : ∀ m ∈ combos b8, m ∈ combos b9 := by
   show m ∈ combos (2 :: b8)
   exact List.mem_append_left _ hm
 
-theorem actC10_mem_combos_of (a : Array ℕ) {l : List ℕ} (h : ∀ x ∈ l, actC10 a x ∈ combos l) :
-    ∀ m ∈ combos l, actC10 a m ∈ combos l :=
-  mem_of_combos (fun x => actC10 a x ∈ combos l)
-    (by
-      show actC10 a 0 ∈ combos l
-      rw [XorLin.map_zero (xorLin_actC10 a)]
-      exact zero_mem_combos l)
-    (fun x y hx hy => by
-      show actC10 a (x ^^^ y) ∈ combos l
-      rw [xorLin_actC10 a x y]
-      exact xor_mem_combos l hx hy)
-    l h
-
-theorem actC10_fix_combos_of (a : Array ℕ) {l : List ℕ} (h : ∀ x ∈ l, actC10 a x = x) :
-    ∀ m ∈ combos l, actC10 a m = m :=
-  mem_of_combos (fun x => actC10 a x = x)
-    (by
-      show actC10 a 0 = 0
-      exact XorLin.map_zero (xorLin_actC10 a))
-    (fun x y hx hy => by
-      have hx' : actC10 a x = x := hx
-      have hy' : actC10 a y = y := hy
-      show actC10 a (x ^^^ y) = x ^^^ y
-      rw [xorLin_actC10 a x y, hx', hy'])
-    l h
-
 theorem g1_inv_b4 : ∀ x ∈ b4, actC10 g1Arr x ∈ combos b4 := by decide +kernel
 
 theorem g1_inv_b8 : ∀ x ∈ b8, actC10 g1Arr x ∈ combos b8 := by decide +kernel
@@ -86,16 +60,6 @@ theorem nq2_fix_b4 : ∀ u < 32, ∀ x ∈ b4, actC10 (nq2Arr u) x = x := by dec
 theorem nq2_fixed_masks :
     ∀ m < 2 ^ 10, (∀ u < 32, actC10 (nq2Arr u) m = m) → m ∈ combos b4 := by
   decide +kernel
-
-theorem mem_stabSub_of_forward {V : Type*} [CommGroup V] [Finite V] {U : Subgroup V}
-    {g : MulAut V} (h : ∀ u ∈ U, g u ∈ U) : g ∈ stabSub U := by
-  refine mem_stabSub.2 fun v => ⟨fun hv => ?_, h v⟩
-  have hf : Function.Injective (fun u : U => (⟨g u, h u u.2⟩ : U)) := fun a b hab =>
-    Subtype.ext (g.injective (congrArg Subtype.val hab))
-  obtain ⟨u, hu⟩ := Finite.surjective_of_injective hf ⟨g v, hv⟩
-  have hgv : g u = g v := congrArg Subtype.val hu
-  rw [← g.injective hgv]
-  exact u.2
 
 @[expose] noncomputable def stabPW (l : List ℕ) : Subgroup P24 :=
   ((stabSub (maskSub 10 l)).comap R).map mog22plus.subtype

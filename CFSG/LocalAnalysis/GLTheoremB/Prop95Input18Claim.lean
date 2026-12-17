@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95Input18Comp
 public import CFSG.LocalAnalysis.SignalizerFunctor.ActionCommutators
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -15,46 +17,17 @@ section Pcore
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem le_pCoreOf_of_normal {C N : Subgroup X} (hNC : N ≤ C)
-    (hn : ∀ c ∈ C, ∀ x ∈ N, c * x * c⁻¹ ∈ N) (hN : IsPGroup 2 N) : N ≤ pCoreOf 2 C := by
-  have hN'n : (N.subgroupOf C).Normal := ⟨fun n hn' g => Subgroup.mem_subgroupOf.2 (by
-    have := hn (g : X) g.2 (n : X) (Subgroup.mem_subgroupOf.1 hn')
-    simpa using this)⟩
-  have hN'p : IsPGroup 2 (N.subgroupOf C) :=
-    hN.of_equiv (Subgroup.subgroupOfEquivOfLe hNC).symm
-  have hle : N.subgroupOf C ≤ CFSG.pCore 2 ↥C := le_sSup ⟨hN'n, hN'p⟩
-  intro x hx
-  exact ⟨⟨x, hNC hx⟩, hle (Subgroup.mem_subgroupOf.2 hx), rfl⟩
-
-omit [Finite X] in
-theorem centralizer_conj_mem {B : Subgroup X} {g c : X} (hg : g ∈ Subgroup.normalizer (B : Set X))
-    (hc : c ∈ Subgroup.centralizer (B : Set X)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (B : Set X) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro b hb
-  obtain ⟨u, hu⟩ : ∃ u, u = g⁻¹ * b * g⁻¹⁻¹ := ⟨_, rfl⟩
-  have huB : u ∈ B := by
-    rw [hu]
-    exact (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) b).1 hb
-  have hcu : u * c = c * u := hc u huB
-  have hb2 : b = g * u * g⁻¹ := by rw [hu]; group
-  rw [hb2]
-  calc g * u * g⁻¹ * (g * c * g⁻¹) = g * (u * c) * g⁻¹ := by group
-    _ = g * (c * u) * g⁻¹ := by rw [hcu]
-    _ = g * c * g⁻¹ * (g * u * g⁻¹) := by group
-
 theorem pCoreOf_centralizer_conj_le {B : Subgroup X} {g : X}
     (hg : g ∈ Subgroup.normalizer (B : Set X)) :
     (pCoreOf 2 (Subgroup.centralizer (B : Set X))).map (MulAut.conj g).toMonoidHom ≤
       pCoreOf 2 (Subgroup.centralizer (B : Set X)) := by
   have hg' : g⁻¹ ∈ Subgroup.normalizer (B : Set X) := Subgroup.inv_mem _ hg
-  refine le_pCoreOf_of_normal ?_ ?_ ?_
+  refine OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two ?_ ?_ ?_
   · rintro _ ⟨d, hd, rfl⟩
-    exact centralizer_conj_mem hg (CFSG.LieType.BorelTits.pCoreOf_le 2 _ hd)
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hg (CFSG.LieType.BorelTits.pCoreOf_le 2 _ hd)
   · rintro c hc _ ⟨d, hd, rfl⟩
     have e : g⁻¹ * c * g⁻¹⁻¹ ∈ Subgroup.centralizer (B : Set X) :=
-      centralizer_conj_mem hg' hc
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hg' hc
     have hdn := Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 _ e) d
     refine Subgroup.mem_map.2 ⟨(g⁻¹ * c * g⁻¹⁻¹) * d * (g⁻¹ * c * g⁻¹⁻¹)⁻¹, hdn.1 hd, ?_⟩
     show g * ((g⁻¹ * c * g⁻¹⁻¹) * d * (g⁻¹ * c * g⁻¹⁻¹)⁻¹) * g⁻¹ = c * (g * d * g⁻¹) * c⁻¹
@@ -100,7 +73,7 @@ theorem pgroup_normalizer_strict {p : ℕ} [hpF : Fact p.Prime] {Y B : Subgroup 
     exact Subgroup.mem_subgroupOf.1 hmem
   have hlt := Group.normalizerCondition_of_isNilpotent (G := ↥Y) (B.subgroupOf Y)
     (lt_top_iff_ne_top.2 htop)
-  obtain ⟨y, hyN, hyB⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyN, hyB⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hconj : ∀ b ∈ B, (y : X) * b * (y : X)⁻¹ ∈ B := by
     intro b hb
     have h1 := (Subgroup.mem_normalizer_iff.1 hyN ⟨b, hBY hb⟩).1 (Subgroup.mem_subgroupOf.2 hb)
@@ -244,7 +217,7 @@ theorem claim_card {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) (hO : GLAPPrim
       intro g hg k hk
       have hgC : g ∈ Subgroup.centralizer (B : Set X) := CFSG.LieType.BorelTits.pCoreOf_le 2 _ hg
       by_contra hgk
-      have hK' := isComponentOf_conj hK g
+      have hK' := RankThreeUC.S15.isComponentOf_conj_aux hK g
       have hne : K.map (MulAut.conj g).toMonoidHom ≠ K := by
         intro heq
         apply hgk
@@ -261,12 +234,12 @@ theorem claim_card {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) (hO : GLAPPrim
           show g * s * g⁻¹ = s
           rw [hgs]
           group
-        exact comp_comm hK' hK hne hsK' hy
+        exact RankFourTheoremC.PEmpty.P64Asm.component_commute hK' hK hne hsK' hy
       have hKE : K ≤ compE X := le_compE hK
       have hKn : (K.subgroupOf (compE X)).Normal :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hKE).2 (compE_normalizes hK)
       have hTK := fusion_inf_normal hTEf hKE hKn
-      obtain ⟨P, hP⟩ := CFSG.Goldschmidt.SStarTransport.exists_sylow_of_isSylowIn hTK
+      obtain ⟨P, hP⟩ := Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn hTK
       refine not_central_sylow hO hK P ?_
       intro x hx y
       have hx' : (x : X) ∈ TE ⊓ K := by
@@ -345,7 +318,7 @@ theorem claim_card {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) (hO : GLAPPrim
             ((Subgroup.centralizer ((Q : Subgroup X) : Set X)).inv_mem hcQ)
       have hM'2 : IsPGroup 2 M' := hD2.to_le inf_le_left
       have hM'le : M' ≤ pCoreOf 2 (Subgroup.centralizer ((Q ⊔ B : Subgroup X) : Set X)) :=
-        le_pCoreOf_of_normal hM'R hM'norm hM'2
+        OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two hM'R hM'norm hM'2
       have hxM' : x ∈ M' :=
         Subgroup.mem_inf.2 ⟨hx, Subgroup.mem_centralizer_iff.2 hxQ⟩
       exact IH (hM'le hxM')

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2Ten
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -23,19 +24,19 @@ theorem isAnisoCoord_plusAnisoQuad₀_one [CharP K 2] {b c : K}
   ne := Sum.inl_ne_inr
   map_left := by
     rw [plusAnisoQuad₀_apply]
-    simp [(fin_one_ne_zero' (m := m)).symm, fin_succ_succ_ne_one]
+    simp [(fin_one_ne_zero' (m := m)).symm, Fin.succ_succ_ne_one]
   map_right := by
     rw [plusAnisoQuad₀_apply]
-    simp [(fin_one_ne_zero' (m := m)).symm, fin_succ_succ_ne_one]
+    simp [(fin_one_ne_zero' (m := m)).symm, Fin.succ_succ_ne_one]
   polar_left v := by
     have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
     rw [QuadraticMap.polar, plusAnisoQuad₀_apply, plusAnisoQuad₀_apply, plusAnisoQuad₀_apply]
-    simp [(fin_one_ne_zero' (m := m)).symm, fin_succ_succ_ne_one]
+    simp [(fin_one_ne_zero' (m := m)).symm, Fin.succ_succ_ne_one]
     linear_combination v (.inl 1) * h2
   polar_right v := by
     have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
     rw [QuadraticMap.polar, plusAnisoQuad₀_apply, plusAnisoQuad₀_apply, plusAnisoQuad₀_apply]
-    simp [(fin_one_ne_zero' (m := m)).symm, fin_succ_succ_ne_one, mul_add]
+    simp [(fin_one_ne_zero' (m := m)).symm, Fin.succ_succ_ne_one, mul_add]
     linear_combination c * v (.inr 1) * h2
   irr := hirr
 
@@ -70,7 +71,7 @@ theorem pairDisjoint_plusAniso_hyp_one (j : Fin m) :
   left_ne_left h := by
     have := (plusIndexEquiv (m + 2)).injective h
     simp only [Sum.inl.injEq] at this
-    exact fin_succ_succ_ne_one j this.symm
+    exact Fin.succ_succ_ne_one j this.symm
   left_ne_right h := by
     have := (plusIndexEquiv (m + 2)).injective h
     simp at this
@@ -80,7 +81,7 @@ theorem pairDisjoint_plusAniso_hyp_one (j : Fin m) :
   right_ne_right h := by
     have := (plusIndexEquiv (m + 2)).injective h
     simp only [Sum.inr.injEq] at this
-    exact fin_succ_succ_ne_one j this.symm
+    exact Fin.succ_succ_ne_one j this.symm
 
 end Model
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO6S4
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts7
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -53,7 +55,7 @@ theorem factCase1NormL1_holds : FactCase1NormL1 := by
   have hD : Case1Data (KBar K) := case1Data_of_shape (shape_of_lists hlist hp2 hφs)
   have hOF : CFSG.oddCore (KBar K) = CFSG.fittingSubgroup (KBar K) := oddCore_eq hD
   have hKb : ⁅(⊤ : Subgroup (KBar K)), (⊤ : Subgroup (KBar K))⁆ = ⊤ := commutator_top_eq_top hKperf
-  have h2p := two_ne_zero_zmod hp5
+  have h2p := two_ne_zero_of_five_le hp5
   have hcard4 : 4 ≤ Nat.card (ZMod p) := by rw [Nat.card_zmod]; omega
   set F := CFSG.fittingSubgroup (KBar K) with hFdef
   have hmemF : ∀ x : KBar K, φ x = 1 → x ∈ F := fun x hx => by
@@ -62,7 +64,7 @@ theorem factCase1NormL1_holds : FactCase1NormL1 := by
   obtain ⟨s, hsL, hφs1, hsc, -⟩ := exists_s hp5 hφk hL₁K hperf h60
   have hsF : s ∉ F := fun h => by
     rw [← hOF, ← hφk, MonoidHom.mem_ker, hφs1] at h
-    exact neg_one_ne_one h2p h
+    exact neg_one_ne_one_sl2 h2p h
   have hs2 : s ^ 2 = 1 := by
     have h := eq_of_phi_eq hp5 hφk hL₁K hperf h60 (pow_mem hsL 2) (one_mem _)
       (by rw [map_pow, hφs1, neg_one_sq, map_one])
@@ -153,7 +155,7 @@ theorem factCase1NormL1_holds : FactCase1NormL1 := by
         rintro _ ⟨l, rfl⟩
         exact h ⟨l1Map hL₁K l, hLC (l1Map_mem hL₁K l), rfl⟩
       have := Subgroup.card_le_of_le hle
-      rw [(range_spec hp5 hφk hL₁K hperf h60).2, card_center h2p] at this
+      rw [(range_spec hp5 hφk hL₁K hperf h60).2, natCard_center_sl2_eq_two h2p] at this
       omega
     · exact h
   have hCF : C ⊔ F = ⊤ := by

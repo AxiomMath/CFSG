@@ -6,6 +6,8 @@ public import Certificates.Kernel.J4Q.C4010
 import Certificates.Kernel.J4Q.Strs
 import Certificates.Kernel.J4Q.AllN
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.J4Q.RepQT2B
 
 public section
 
@@ -61,7 +63,7 @@ theorem basisOK_spec {ps : List (Nat × List Int)} {L : List (List Nat)} (h : mk
     ∀ j < 11, (∀ c ∈ L.getD j [], ∃ p ∈ ps, p.1 = c) ∧ (L.getD j []).foldl (· ^^^ ·) 0 = 2 ^ j := by
   intro j hj
   unfold mkBasisOK at h
-  rw [mkStrictB_eq, List.all_eq_true] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, List.all_eq_true] at h
   have h' := h j (List.mem_range.2 hj)
   rw [Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h'
   refine ⟨fun c hc => mem_fsts ?_, h'.2⟩
@@ -213,7 +215,7 @@ theorem c4017 : (∀ ℓ ∈ letters, -ℓ ∈ letters)
     rw [chainLevels_eq] at htw
     have g := List.all_eq_true.1 h.1.1 tw htw
     rw [Bool.and_eq_true] at g
-    refine ⟨fun i hi => mkLt (List.all_eq_true.1 g.1 i hi), fun i hi => ?_⟩
+    refine ⟨fun i hi => CFSG.lt_of_blt (List.all_eq_true.1 g.1 i hi), fun i hi => ?_⟩
     rw [actS_fun]
     exact beq_iff_eq.1 (List.all_eq_true.1 g.2 i (List.mem_range.2 hi))
   · intro j hj

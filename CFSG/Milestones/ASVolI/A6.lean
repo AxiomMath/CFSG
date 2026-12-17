@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.A1
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -523,10 +524,6 @@ section A6C
 
 variable {G : Type} [Group G]
 
-private theorem a6_natCard_subtype {α : Type} [Fintype α] (p : α → Prop) [DecidablePred p] :
-    Nat.card {a // p a} = (Finset.univ.filter p).card := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
 private theorem a6_mem_cSet_iff {z t : G} (h : HasTwoInvolutionClasses G z t) {u : G} {i : ℕ} :
     u ∈ cSet t i ↔ u ∈ conjClass z ∧ u * t = t * u ∧ ((u * t ∈ conjClass u) ↔ i = 1) := by
   constructor
@@ -657,7 +654,7 @@ private theorem a6_c_mul [Finite G] {z t : G} (h : HasTwoInvolutionClasses G z t
   have hm : ∀ u ∈ Zs, (Ts.bipartiteAbove r u).card = cCount z (3 - i) := by
     intro u hu
     rw [hmemZ] at hu
-    rw [← a6_card_fiber (a6_swap h) hu (3 - i), a6_natCard_subtype]
+    rw [← a6_card_fiber (a6_swap h) hu (3 - i), natCard_sub]
     congr 1
     ext v
     simp only [Finset.mem_bipartiteAbove, hmemT, Finset.mem_filter, Finset.mem_univ, true_and, r]
@@ -669,7 +666,7 @@ private theorem a6_c_mul [Finite G] {z t : G} (h : HasTwoInvolutionClasses G z t
   have hn : ∀ v ∈ Ts, (Zs.bipartiteBelow r v).card = cCount t i := by
     intro v hv
     rw [hmemT] at hv
-    rw [← a6_card_fiber h hv i, a6_natCard_subtype]
+    rw [← a6_card_fiber h hv i, natCard_sub]
     congr 1
     ext u
     simp only [Finset.mem_bipartiteBelow, hmemZ, Finset.mem_filter, Finset.mem_univ, true_and, r]

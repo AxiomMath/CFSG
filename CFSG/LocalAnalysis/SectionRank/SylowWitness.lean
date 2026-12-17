@@ -11,26 +11,6 @@ open CFSG.Open
 
 variable {E S : Type*} [Group E] [Finite E] [Group S] [Finite S]
 
-omit [Finite S] in
-theorem isElemAbelian_closure_pair {r : ℕ} {x y : S} (hxr : x ^ r = 1) (hyr : y ^ r = 1)
-    (hxy : x * y = y * x) : IsElemAbelian r (Subgroup.closure ({x, y} : Set S)) := by
-  have hcomm : ({x, y} : Set S).Pairwise Commute := by
-    intro u hu v hv _
-    rcases hu with rfl | rfl <;> rcases hv with rfl | rfl
-    exacts [Commute.refl _, hxy, hxy.symm, Commute.refl _]
-  have := Subgroup.isMulCommutative_closure hcomm
-  refine ⟨this, fun g hg => ?_⟩
-  induction hg using Subgroup.closure_induction with
-  | mem u hu =>
-    rcases hu with rfl | rfl
-    exacts [hxr, hyr]
-  | one => exact one_pow r
-  | mul u v hu hv ihu ihv =>
-    have huv : Commute u v :=
-      congrArg Subtype.val (this.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
-    rw [huv.mul_pow, ihu, ihv, one_mul]
-  | inv u hu ihu => rw [inv_pow, ihu, inv_one]
-
 theorem card_eq_pow_factorization_of_card {r k : ℕ} [hr : Fact r.Prime] (Q : Subgroup S)
     (hQ : Nat.card Q = r ^ k) (hS : ¬ r ^ (k + 1) ∣ Nat.card S) :
     Nat.card Q = r ^ (Nat.card S).factorization r := by
@@ -56,7 +36,7 @@ theorem sylow_kernel_eq_bot_of_square_witness [Group.IsPerfect E] {r : ℕ} [hr 
   have hQeq : (Q : Subgroup S) = Subgroup.closure ({x, y} : Set S) := Sylow.coe_ofCard _ _
   refine sylow_kernel_eq_bot_of_normalizer_det π hπ hC Q ?_ hQeq.symm h hx hy hdet Cp
   rw [hQeq]
-  exact isElemAbelian_closure_pair hxr hyr hxy
+  exact AGLEmbedding.CoreD2.isElemAbelian_closure_pair hxr hyr hxy
 
 theorem ker_eq_bot_of_sylow_kernel_eq_bot [Group.IsPerfect E] (π : E →* S)
     (hπ : Function.Surjective π) (hC : π.ker ≤ Subgroup.center E) (hodd : Odd (Nat.card π.ker))

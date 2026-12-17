@@ -4,7 +4,9 @@ public import CFSG.Certificates.Kernel.Th.S.TcS
 public import CFSG.Certificates.Kernel.Common.RelNorm
 public import Certificates.Data.Kernel.LceSTab
 public import CFSG.Certificates.Kernel.Th.Gen.Wrap
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.NormNum.Inv
 public import Mathlib.Tactic.NormNum.Pow
 public import Mathlib.Tactic.SetLike

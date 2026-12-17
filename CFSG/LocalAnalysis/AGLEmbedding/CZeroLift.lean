@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroDefs
 import CFSG.LocalAnalysis.AGLEmbedding.CZeroBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -47,10 +50,6 @@ theorem pCore_eq_ker_of_range {A Q : Type} [Group A] [Finite A] [Group Q] (φ : 
     rw [hO, le_bot_iff, Subgroup.map_eq_bot_iff] at hmap
     rwa [MonoidHom.ker_rangeRestrict] at hmap
   · exact le_sSup ⟨inferInstance, hker⟩
-
-theorem subgroupOf_map_subtype' {Y : Type*} [Group Y] {K : Subgroup Y} (H : Subgroup ↥K) :
-    (H.map K.subtype).subgroupOf K = H := by
-  rw [← comap_subtype, comap_map_eq_self_of_injective K.subtype_injective]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -115,7 +114,7 @@ theorem exists_cZero_of_symThree {X : Subgroup G} {Q : Type} [Group Q] [Finite Q
     ∃ I ∈ cZero X, (I.subgroupOf X).map ψ = T := by
   set I : Subgroup G := (T.comap ψ).map X.subtype with hIdef
   have hIX : I ≤ X := map_subtype_le _
-  have hsub : I.subgroupOf X = T.comap ψ := by rw [hIdef, subgroupOf_map_subtype']
+  have hsub : I.subgroupOf X = T.comap ψ := by rw [hIdef, map_subtype_subgroupOf_eq]
   have himg : (I.subgroupOf X).map ψ = T := by rw [hsub, map_comap_eq_self_of_surjective hψ]
   have hTO := pCore_eq_bot_of_isSubnormal hT hQ
   obtain ⟨hpI, ⟨e⟩⟩ := pCore_eq_and_equiv ψ hIX hker (by rw [himg]; exact hTO)
@@ -129,18 +128,13 @@ theorem exists_cZero_of_symThree {X : Subgroup G} {Q : Type} [Group Q] [Finite Q
   · rw [himg] at e
     exact IsSymThreeOrSUThreeTwo.of_mulEquiv e.symm hb
 
-theorem commutator_self_eq_of_commutator {Y : Type} [Group Y] {K : Subgroup Y}
-    (h : commutator ↥K = ⊤) : ⁅K, K⁆ = K := by
-  have := congrArg (Subgroup.map K.subtype) h
-  rwa [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at this
-
 theorem exists_cZero_of_component {X : Subgroup G} {Q : Type} [Group Q] [Finite Q] (ψ : ↥X →* Q)
     (hψ : Function.Surjective ψ) (hker : IsPGroup 2 ψ.ker) (hQ : CFSG.pCore 2 Q = ⊥)
     {C : Subgroup Q} (hC : IsComponentOf C ⊤) :
     ∃ I ∈ cZero X, (I.subgroupOf X).map ψ = C := by
   classical
   obtain ⟨-, hCs, hCq⟩ := hC
-  have hCC : ⁅C, C⁆ = C := commutator_self_eq_of_commutator hCq.1
+  have hCC : ⁅C, C⁆ = C := commutator_self_eq_of_perfect hCq.1
   let P : ℕ → Prop := fun n => ∃ K : Subgroup ↥X, IsSubnormal K ⊤ ∧ K.map ψ = C ∧ Nat.card K = n
   have hex : ∃ n, P n :=
     ⟨_, C.comap ψ, by simpa using hCs.comap ψ, map_comap_eq_self_of_surjective hψ C, rfl⟩
@@ -158,12 +152,12 @@ theorem exists_cZero_of_component {X : Subgroup G} {Q : Type} [Group Q] [Finite 
     refine hmin _ ?_ ?_ hKle
     · refine IsSubnormal.trans ?_ hKs
       refine IsSubnormal.step hKle ?_ (IsSubnormal.refl K)
-      rw [hcK, subgroupOf_map_subtype']
+      rw [hcK, map_subtype_subgroupOf_eq]
       infer_instance
     · rw [map_commutator, hKC, hCC]
   set I : Subgroup G := K.map X.subtype with hIdef
   have hIX : I ≤ X := map_subtype_le _
-  have hsub : I.subgroupOf X = K := by rw [hIdef, subgroupOf_map_subtype']
+  have hsub : I.subgroupOf X = K := by rw [hIdef, map_subtype_subgroupOf_eq]
   have himg : (I.subgroupOf X).map ψ = C := by rw [hsub, hKC]
   have hCO := pCore_eq_bot_of_isSubnormal hCs hQ
   obtain ⟨-, ⟨e⟩⟩ := pCore_eq_and_equiv ψ hIX hker (by rw [himg]; exact hCO)

@@ -11,6 +11,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofA10
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofON
 public import CFSG.RankThree.PartTwo.Sec15.Item1523Res3ProofTools
 public import CFSG.RankThree.PartTwo.Sec15.Item154PiProofProper
+import CFSG.RankThree.PartTwo.Sec14.Item148Proof
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -26,7 +28,7 @@ theorem card_imgX {X Y : Subgroup G} (hXY : X ≤ Y) :
     Nat.card (imgX X Y) = (CFSG.Open.pCoreOf 2 Y).relIndex X := by
   have hcore : CFSG.pCore 2 ↥Y = (CFSG.Open.pCoreOf 2 Y).subgroupOf Y := by
     ext x
-    rw [Sec18.mem_pCore_iff_mem_pCoreOf, Subgroup.mem_subgroupOf]
+    rw [Push153.mem_pCore_iff_mem_pCoreOf, Subgroup.mem_subgroupOf]
   rw [imgX, ← Subgroup.relIndex_ker, QuotientGroup.ker_mk', hcore,
     Subgroup.relIndex_subgroupOf hXY]
 
@@ -39,7 +41,7 @@ theorem card_quot_dvd_card_imgX {X Y : Subgroup G} (hXY : X ≤ Y) :
   have hD2 : IsPGroup 2 D := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y
   have hXDP : D ⊓ X ≤ P :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (Late.le_normalizer_inf (hXY.trans hYD) Subgroup.le_normalizer) (hD2.to_le inf_le_left)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hXY.trans hYD) Subgroup.le_normalizer) (hD2.to_le inf_le_left)
   have h1 := Subgroup.relIndex_mul_card D X
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥X)
   have hcP : Nat.card (CFSG.pCore 2 ↥X) = Nat.card P := by
@@ -114,9 +116,9 @@ theorem type154_of_item148R
     have heq : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
       Proof1515.pPrimeCore_three_eq_pCore_two_of hq hne fun Z _ hZc hcop ⟨φ⟩ =>
         Proof1511Steps.eq_bot_of_isLThreeEpsAt _ Z hperf hZc hcop hf
-          (IsLThreeEpsAt.of_mulEquiv φ.symm hε)
+          (Main148.isLThreeEpsAt_congr148 φ.symm hε)
     exact ⟨p, f, hp, hf, hp3,
-      IsLThreeEpsAt.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq heq) hε⟩
+      Main148.isLThreeEpsAt_congr148 (QuotientGroup.quotientMulEquivOfEq heq) hε⟩
   have hL3pi : ∀ {p e : ℕ} [Fact p.Prime], 1 ≤ e →
       Sec4.IsoLThreePi (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) p e →
         ∃ (p f : ℕ) (_ : Fact p.Prime), 1 ≤ f ∧ p ≠ 3 ∧
@@ -124,8 +126,8 @@ theorem type154_of_item148R
     intro p e hp he hiso
     obtain ⟨φ⟩ := key (Proof1515.multFree_of_isLThreePi ⟨p, e, hp, he, hiso⟩)
       (⟨MulEquiv.refl _⟩ : Nonempty (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y ≃* ↥Y ⧸ CFSG.pPrimeCore 3 ↥Y))
-    exact ⟨p, e, hp, he, Sec14.Ronan148K.ne_three_of_isoLThreePi he hiso,
-      Sec14.isLThreeEpsAt_of_isoLThreePi148 (Proof1515.isoLThreePi_congr φ.symm hiso)⟩
+    exact ⟨p, e, hp, he, Sec14.ne_three_of_isoLThreePi he hiso,
+      Sec14.isLThreeEpsAt_of_isoLThreePi148 (isoLThreePi_of_mulEquiv' φ.symm hiso)⟩
   rcases Proof1515.cases148_of_mem_scriptY4 (h148 G A c L hR) hR.isElemAbelian.1 hY4 hYΔ with
     ⟨c', hc', -, L', hL', hcases⟩ | ⟨c', L', hc', hL', -, h3⟩ | ⟨⟨φ10⟩, -, -⟩ |
       ⟨c', L', n, m, hc', hL', hn, hm, hiso, -⟩
@@ -136,7 +138,7 @@ theorem type154_of_item148R
         ⟨⟨φM⟩⟩ | ⟨⟨φM⟩⟩
       · exact Or.inr (Or.inr (Or.inr (Or.inl (key Proof1515.multFree_J2 ⟨φ.trans φJ⟩))))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-          (hL3pi he (Proof1515.isoLThreePi_congr φ.symm hiso))))))
+          (hL3pi he (isoLThreePi_of_mulEquiv' φ.symm hiso))))))
       · exact Or.inr (Or.inr (Or.inl
           (key Proof1515.multFree_alternatingGroup_seven ⟨φ.trans φ7⟩)))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
@@ -148,7 +150,7 @@ theorem type154_of_item148R
     ·
       have hf' : 1 ≤ f * e₀ := Nat.mul_pos hf he₀
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-        (hL3eps hf (Sec14.Ronan148K.ne_three_of_isoLThreePi hf' hiso) hε)))))
+        (hL3eps hf (Sec14.ne_three_of_isoLThreePi hf' hiso) hε)))))
     ·
       have hc : Nat.card (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) = 1080 := by
         rw [card_of_isTripleCover h6, card_alternatingGroup_six]
@@ -157,10 +159,10 @@ theorem type154_of_item148R
           rw [hc]
           exact Proof1515.not_sq_dvd_small (Or.inr rfl) hp hp6
       exact Or.inr (Or.inl
-        (Proof1515.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq) h6))
+        (KFacts.KS14.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq) h6))
     ·
       have hc : Nat.card (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) = 60 := by
-        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_five]
+        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
       have heq : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
         Proof1515.pPrimeCore_three_eq_pCore_two_of_not_sq_dvd hq hne fun p hp hp6 => by
           rw [hc]
@@ -170,9 +172,9 @@ theorem type154_of_item148R
     rcases h3 with hON | ⟨⟨φ⟩⟩ | ⟨hp7, ⟨φ⟩⟩
     · have heq : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
         Proof1515.pPrimeCore_three_eq_pCore_two_of hq hne fun Z _ hZc hcop ⟨φ⟩ =>
-          ks1515ONMult _ Z hperf hZc hcop (Proof1515.isTripleCover_congr φ.symm hON)
+          ks1515ONMult _ Z hperf hZc hcop (KFacts.KS14.isTripleCover_congr φ.symm hON)
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        (Proof1515.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq) hON))))))))
+        (KFacts.KS14.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq) hON))))))))
     · exact Or.inr (Or.inr (Or.inl (key Proof1515.multFree_alternatingGroup_seven ⟨φ⟩)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
         (hL3eps (p := 7) (f := 1) le_rfl (by norm_num) (Or.inl ⟨φ⟩))))))

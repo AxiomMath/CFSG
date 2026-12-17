@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.T2Interfaces
 public import CFSG.GH74.GLS.Stage4.T2CentSL
 public import CFSG.GH74.GLS.IVK.Lifted.Outer14
 public import CFSG.GH74.GLS.Stage4.T2OddAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,13 +25,6 @@ theorem t2oc5_comm_of_oddAut {G : Type} [Group G] [Finite G] (M : Subgroup G)
   simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.one_apply] at h2
   rw [mul_inv_eq_iff_eq_mul] at h2
   exact h2
-
-theorem t2oc5_card_of_dihedral {M : Type} [Group M] {n : ℕ}
-    (h : CFSG.GH74.GLS.IVK.IsDihedralTwoGroup M n) : Nat.card M = 2 ^ n := by
-  obtain ⟨-, k, hk, hk2, ⟨d⟩⟩ := h
-  have : NeZero k := ⟨by omega⟩
-  rw [Nat.card_congr d.toEquiv, DihedralGroup.nat_card]
-  omega
 
 theorem t2oc5_three_le_of_le_pow {n : ℕ} (hn : 8 ≤ 2 ^ n) : 3 ≤ n := by
   by_contra h
@@ -66,7 +60,7 @@ theorem t2oc5_four_le_card_conj {Q : Type} [Group Q] [Finite Q] {F : Type} [Fiel
     have hcen : ∀ x : f.ker, e x.1.1 = 1 ∨ e x.1.1 = negOne F := by
       intro x
       have hx : MulAut.conj (x.1.1 : Q) = 1 := MonoidHom.mem_ker.mp x.2
-      have hz := CFSG.GH74.GLS.IVK.Lifted.mem_center_of_conj_eq_one hx
+      have hz := ii4_mem_center_of_conj_eq_one hx
       have hz' : e x.1.1 ∈ Subgroup.center (SL2 F) := by
         rw [Subgroup.mem_center_iff]
         intro y
@@ -118,7 +112,7 @@ theorem t2_oc5 : T2OC5 := by
         have hmul := Nat.mul_le_mul_left
           (Nat.card ↥((P₀ : Subgroup Q).map (MulAut.conj : Q →* MulAut Q))) hc2
         have hM8 : 8 ≤ Nat.card ↥M := by omega
-        rw [t2oc5_card_of_dihedral hn] at hM8
+        rw [IVK.Proofs2.card_eq_of_isDihedralTwoGroup hn] at hM8
         exact t2oc5_three_le_of_le_pow hM8
       exact fun θ hθ => t2C_oddAut_dihedral h3n hn θ hθ
     · exact fun θ hθ => t2C_oddAut_semidihedral hn θ hθ

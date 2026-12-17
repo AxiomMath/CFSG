@@ -52,7 +52,7 @@ theorem eq_one_of_conj_F4 (h14325 : Lemma14325One_F4) (h1222 : Stmt12_2_2_F4) {e
     have h2 : e ∈ CFSG.conjugate (zv V (z * b)) x := by
       rw [hc]
       exact he.2
-    rw [mem_conj_iff, hxe] at h2
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hxe] at h2
     exact h2
   have hmem : e ∈ centerOf (fsuU T V) ⊓ CFSG.conjugate (centerOf (fsuU T V)) g ⊓
       CFSG.conjugate (centerOf (fsuU T V)) l := by
@@ -64,7 +64,7 @@ theorem eq_one_of_conj_F4 (h14325 : Lemma14325One_F4) (h1222 : Stmt12_2_2_F4) {e
 theorem comm_zU_F4 (h14325 : Lemma14325One_F4) (h1222 : Stmt12_2_2_F4) (h12813 : Lemma12_8_13_F4) {a w : G}
     (ha : a ∈ CFSG.conjugate (centerOf (fsuU T V)) g ⊓ CFSG.conjugate (centerOf (fsuU T V)) l)
     (hw : w ∈ centerOf (fsuU T V)) : a * w = w * a := by
-  have hwV : w ∈ Subgroup.centralizer (V : Set G) := Subgroup.centralizer_le Ctx.V_le_U hw.2
+  have hwV : w ∈ Subgroup.centralizer (V : Set G) := Subgroup.centralizer_le L1447.V_le_U hw.2
   have hgN : w ∈ Subgroup.normalizer (CFSG.conjugate (centerOf (fsuU T V)) g : Set G) := by
     rw [C.conj_zU_F4 (C.P_le_F4 C.gP)]
     exact centralizer_le_normalizer_zv C.a_V_F4 hwV
@@ -72,7 +72,7 @@ theorem comm_zU_F4 (h14325 : Lemma14325One_F4) (h1222 : Stmt12_2_2_F4) (h12813 :
     rw [C.conj_zU_F4 (C.L_le_F4 C.l_mem), C.l_inv_z_F4]
     exact centralizer_le_normalizer_zv (V.mul_mem C.z_V_F4 C.b_mem) hwV
   have haH : a ∈ l32nH T V := L14332.conj_zU_le_F4 h12813 C.setting C.gP C.gN ha.1
-  have haZ := L14332.normalizer_le_normalizer_centerOf _ (L14332.l32nH_le_normalizer_fsuU T V haH)
+  have haZ := normalizer_le_normalizer_centerOf_self _ (L14332.l32nH_le_normalizer_fsuU T V haH)
   set c := a * w * a⁻¹ * w⁻¹ with hc
   have hcZ : c ∈ centerOf (fsuU T V) :=
     (centerOf (fsuU T V)).mul_mem ((Subgroup.mem_normalizer_iff.mp haZ w).mp hw)

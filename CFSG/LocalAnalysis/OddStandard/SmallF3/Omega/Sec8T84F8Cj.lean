@@ -12,9 +12,6 @@ private theorem sec8cj_oddCoreIn_eq_pPrimeCore {G : Type} [Group G] (K : Subgrou
     oddCoreIn K = (pPrimeCore 2 K).map K.subtype := by
   rw [oddCoreIn, CFSG.inSubgroup, CFSG.oddCore_eq_piCore, CFSG.pPrimeCore_eq_piCore]
 
-private theorem sec8cj_oddCoreIn_le {G : Type} [Group G] (X : Subgroup G) : oddCoreIn X ≤ X :=
-  Subgroup.map_subtype_le (CFSG.oddCore X)
-
 private theorem sec8cj_oddCoreIn_map_mulEquiv {G : Type} [Group G] (φe : G ≃* G)
     (H : Subgroup G) :
     oddCoreIn (H.map φe.toMonoidHom) = (oddCoreIn H).map φe.toMonoidHom := by
@@ -57,15 +54,6 @@ private theorem sec8cj_normal_subgroupOf_map {G : Type} [Group G] {N K : Subgrou
         Subgroup.map_mono hN
     _ = Subgroup.normalizer (K.map φe.toMonoidHom : Set G) :=
         Subgroup.map_equiv_normalizer_eq K φe
-
-private theorem sec8cj_isElemAbelian_map {G : Type} [Group G] (φe : G ≃* G)
-    {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) :
-    CFSG.Open.IsElemAbelian 2 (E.map φe.toMonoidHom) := by
-  have : IsMulCommutative E := hE.1
-  refine ⟨inferInstance, ?_⟩
-  rintro x hx
-  obtain ⟨e, he, rfl⟩ := hx
-  rw [← map_pow, hE.2 e he, map_one]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -153,6 +141,6 @@ theorem sec8E_conj_cent {t : G} {L S : Subgroup G} {z g : G} {B E : Subgroup G}
     rw [hsup, ← hNmap]
     exact sec8cj_normal_subgroupOf_map (N := Nsub8 t B)
       (K := E ⊔ oddCoreIn (Nsub8 t B))
-      (sup_le hE.le_N (sec8cj_oddCoreIn_le (Nsub8 t B))) hE.normal φe
+      (sup_le hE.le_N (oddCoreIn_le_X (Nsub8 t B))) hE.normal φe
 
 end CFSG.OddStandard.SmallF3.Omega

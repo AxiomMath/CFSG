@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item462AltProofKFacts
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,24 +17,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec4.Item462AltProof
 section Conj
 
 variable {X : Type*} [Group X]
-
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro y hy
-  have hyc : y ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut X => φ g) hy
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    exact (mul_inv_eq_iff_eq_mul.mp h).symm
-  rw [hZ, Subgroup.mem_bot] at hyc
-  exact hyc
-
-theorem mul_conj_mul_inv (β : MulAut X) (y : X) :
-    β * MulAut.conj y * β⁻¹ = MulAut.conj (β y) := by
-  ext m
-  simp [MulAut.mul_apply, map_mul, map_inv]
 
 theorem conj_apply_eq_iff (x y : X) : MulAut.conj x y = y ↔ x * y = y * x := by
   rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
@@ -73,7 +60,7 @@ theorem pullDatum_of_innThetaNoncyclic
     have hr' : MulAut.conj r ∈ W := hr
     have h2 : β * MulAut.conj r * β⁻¹ = MulAut.conj r := by
       rw [hβW _ hr', mul_inv_cancel_right]
-    rw [mul_conj_mul_inv] at h2
+    rw [Fischer.mul_conj_mul_inv] at h2
     exact hinj h2
   · intro c hc r hr
     have h := hnorm c hc _ (show MulAut.conj r ∈ W from hr)
@@ -125,7 +112,7 @@ theorem not_innThetaNoncyclic_of_mulEquiv {Y : Type*} [Group Y] (e : X ≃* Y)
     ¬ InnThetaNoncyclic β := by
   intro h
   refine hY (MulAut.congr e β) ?_
-    ((pullDatum_of_innThetaNoncyclic (conj_injective_of_center_eq_bot hZ) h).congr e)
+    ((pullDatum_of_innThetaNoncyclic (conj_injective_of_center_bot hZ) h).congr e)
   rw [MulEquiv.orderOf_eq, hβ]
 
 theorem PullDatum.conj {β : MulAut X} (h : PullDatum β) (α : MulAut X) :
@@ -139,23 +126,13 @@ theorem PullDatum.conj {β : MulAut X} (h : PullDatum β) (α : MulAut X) :
 theorem PullDatum.conj_inner {x : X} (h : PullDatum (MulAut.conj x)) (g : X) :
     PullDatum (MulAut.conj (g * x * g⁻¹)) := by
   have h' := h.conj (MulAut.conj g)
-  rwa [mul_conj_mul_inv, MulAut.conj_apply] at h'
+  rwa [Fischer.mul_conj_mul_inv, MulAut.conj_apply] at h'
 
 end Datum
 
 section Quasisimple
 
 variable {X : Type*} [Group X]
-
-theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  intro hs
-  obtain ⟨-, hsimple, a, b, hab⟩ := hQ
-  have := hsimple
-  have : Group.IsSolvable (Q ⧸ Subgroup.center Q) :=
-    Group.isSolvable_of_surjective (f := QuotientGroup.mk' (Subgroup.center Q))
-      (QuotientGroup.mk'_surjective _)
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable (G := Q ⧸ Subgroup.center Q)).2 this a b)
 
 theorem commute_of_quasisimple {R T : Subgroup X} (hRs : Group.IsSolvable R)
     (hTq : IsQuasisimple T) (hRT : ∀ t ∈ T, ∀ r ∈ R, t * r * t⁻¹ ∈ R)
@@ -178,7 +155,7 @@ theorem commute_of_quasisimple {R T : Subgroup X} (hRs : Group.IsSolvable R)
   have hNZ : N ≤ Subgroup.center T := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hTq hNn with htop | hle
     · exfalso
-      apply not_isSolvable_of_isQuasisimple hTq
+      apply Sec11.fieldCent_not_isSolvable hTq
       have := hNs
       have e : N ≃* T := (MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv
       exact Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom) e.symm.injective
@@ -236,18 +213,6 @@ section Kill
 
 variable {X : Type*} [Group X]
 
-theorem eq_one_of_isPGroup_two_of_odd {U : Subgroup X} (hU : IsPGroup 2 U) {u : X} (hu : u ∈ U)
-    (hodd : Odd (orderOf u)) : u = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hU) ⟨u, hu⟩
-  rw [Subgroup.orderOf_mk] at hk
-  rcases k with _ | k
-  · rw [pow_zero] at hk
-    exact orderOf_eq_one_iff.mp hk
-  · exfalso
-    rw [hk] at hodd
-    exact Nat.not_even_iff_odd.mpr hodd (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero k⟩)
-
 theorem PullDatum.false_of_forall_odd {β : MulAut X} (h : PullDatum β)
     (hodd : ∀ R U : Subgroup X, (∀ r ∈ R, β r = r) →
       (∀ c : X, β c = c → ∀ r ∈ R, c * r * c⁻¹ ∈ R) → Group.IsSolvable R → ¬ 3 ∣ Nat.card R →
@@ -258,7 +223,7 @@ theorem PullDatum.false_of_forall_odd {β : MulAut X} (h : PullDatum β)
     rw [eq_bot_iff]
     intro u hu
     exact (Subgroup.mem_bot).mpr
-      (eq_one_of_isPGroup_two_of_odd hU2 hu (hodd R U hfix hnorm hsol h3 hUR u hu))
+      (eq_one_of_odd_of_mem hU2 hu (hodd R U hfix hnorm hsol h3 hUR u hu))
   rw [hbot]
   infer_instance
 
@@ -377,7 +342,7 @@ theorem PullDatum.false_of_fieldCoreAt [Finite X]
           exact orderOf_dvd_natCard _
         exact h1.trans h2
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h => h3 (h.trans hd)
-    · have h2 := mul_conj_mul_inv β r
+    · have h2 := Fischer.mul_conj_mul_inv β r
       rw [hfix r hr] at h2
       calc MulAut.conj r * β = β * MulAut.conj r * β⁻¹ * β := by rw [h2]
         _ = β * MulAut.conj r := by group
@@ -402,7 +367,7 @@ theorem PullDatum.false_of_localCore [Finite X]
     rw [hCbdef, Subgroup.mem_centralizer_singleton_iff]
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
-    have h2 := mul_conj_mul_inv β r
+    have h2 := Fischer.mul_conj_mul_inv β r
     rw [hfix r hr] at h2
     have key : β * MulAut.conj r = MulAut.conj r * β := by
       calc β * MulAut.conj r = β * MulAut.conj r * β⁻¹ * β := by group
@@ -425,7 +390,7 @@ theorem PullDatum.false_of_localCore [Finite X]
     have : ((MulAut.conj : X →* MulAut X).range).Normal := by
       refine ⟨fun n hn a => ?_⟩
       obtain ⟨y, rfl⟩ := hn
-      exact ⟨a y, (mul_conj_mul_inv a y).symm⟩
+      exact ⟨a y, (Fischer.mul_conj_mul_inv a y).symm⟩
     rw [Subgroup.mem_sup_of_normal_left] at hgB
     obtain ⟨_, ⟨y, rfl⟩, _, ⟨i, rfl⟩, hy⟩ := hgB
     refine ⟨y, ?_, i, hy.symm⟩
@@ -445,7 +410,7 @@ theorem PullDatum.false_of_localCore [Finite X]
       exact mul_right_cancel h2
     have h3' : β * MulAut.conj y * β⁻¹ = MulAut.conj y := by
       rw [← hcomm]; group
-    rw [mul_conj_mul_inv] at h3'
+    rw [Fischer.mul_conj_mul_inv] at h3'
     exact hinj h3'
   have hNn : N.Normal := by
     refine ⟨fun n hn g => ?_⟩
@@ -457,7 +422,7 @@ theorem PullDatum.false_of_localCore [Finite X]
     simp only [φ, MonoidHom.coe_mk, OneHom.coe_mk, Subgroup.coe_mul, Subgroup.coe_inv, hg]
     have hβr : ∀ j : ℤ, β ^ j * MulAut.conj (r : X) * (β ^ j)⁻¹ = MulAut.conj (r : X) := by
       intro j
-      rw [mul_conj_mul_inv]
+      rw [Fischer.mul_conj_mul_inv]
       congr 1
       have hfixr : β (r : X) = r := hfix r r.2
       induction j using Int.induction_on with

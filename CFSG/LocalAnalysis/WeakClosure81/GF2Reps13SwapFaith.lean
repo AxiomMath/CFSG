@@ -65,7 +65,7 @@ theorem swap_faithful_on_commSub (hW : ∀ w : W, w ^ 2 = 1) {Y K : Subgroup (Mu
   have hNleP : K ⊓ centSub R ≤ pCoreOf 2 Y :=
     CFSG.RankThreeEvenClassification.Helpers.subnormal_pSubgroup_le_pCoreOf 2 hNsubY hN2
   have hPle : pCoreOf 2 Y ≤ Y :=
-    CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 Y
+    RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y
   have hPnorm : ((pCoreOf 2 Y).subgroupOf Y).Normal :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 Y Y le_rfl
       (by rw [Subgroup.subgroupOf_self]; infer_instance)

@@ -40,7 +40,7 @@ theorem relIndex_le_of_g2 (hG2L : FactG2LongRoot) (hG2 : SecA.FactG2DerivedOrder
     exact SecA.conjV_mem_autOn ((Subgroup.mem_normalizer_iff.mp (hEL hx) y).mp hy) _
   have hcs : Nat.card (commSpace (autOn E (fsuV T I))) ≤ 2 ^ (2 * n) :=
     (card_commSpace_autOn_le E (fsuV T I)).trans hc
-  rw [← card_autOn_eq_relIndex hEV]
+  rw [← AutOn.card_autOn_eq_relIndex hEV]
   rcases hk' with ⟨K, _, _, hK, he, -⟩ | ⟨K, _, _, hK, he, -⟩ |
       ⟨-, -, -, -, -, K, _, _, hK, π, hπ⟩
   · exact (SecA.kind_not_SL3_G2 hG2 hn ⟨K, inferInstance, inferInstance, hK, he⟩ hk).elim
@@ -149,7 +149,7 @@ theorem false_of_g2_sp4 (hF : SecA.NatFacts) (hR2 : SecB.FactR2Gen) (hSp : FactS
   have hcard : Nat.card ↥⁅fsuV T Ia, E⁆ ≤ 2 ^ (2 * 2) := by
     have h1 : ⁅fsuV T Ia, E⁆ = conjSubgroup ⁅A, fsuV T Ib⁆ g⁻¹ := by
       rw [E3.conjSubgroup_commutator, hVaA]
-    rw [h1, E3.card_conjSubgroup, Subgroup.commutator_comm, hcomm, hV₂card]
+    rw [h1, S153E.card_conjSubgroup153, Subgroup.commutator_comm, hcomm, hV₂card]
   have hle := relIndex_le_of_g2 hG2L hG2 h1102 ha hka hcVa hEV hEL hEel hcard
   have hEC : E ⊓ Subgroup.centralizer (fsuV T Ia : Set G) =
       conjSubgroup (fsuV T Ib ⊓ Subgroup.centralizer (A : Set G)) g⁻¹ := by

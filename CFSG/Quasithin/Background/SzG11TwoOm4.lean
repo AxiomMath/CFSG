@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SzG11TwoCommon
 public import CFSG.Quasithin.Background.SzG11TwoOm4Quad
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

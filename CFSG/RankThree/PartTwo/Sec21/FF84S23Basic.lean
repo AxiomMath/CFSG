@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -19,26 +21,6 @@ structure Red3 (P P₁ P₂ : Subgroup H) : Prop where
   inf : P₁ ⊓ P₂ = ⊥
   sc₁ : IsStronglyClosedIn P (P₁ : Set H)
   sc₂ : IsStronglyClosedIn P (P₂ : Set H)
-
-theorem exists_mul_of_mem_sup_of_commute {X : Type*} [Group X] {A B : Subgroup X}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup X :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hAB a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, ← hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by simp⟩)
-  exact hle hx
 
 namespace Red3
 
@@ -73,7 +55,7 @@ theorem pow_three_of_mem₂ {a : H} (ha : a ∈ P₂) : a ^ 3 = 1 := by
 omit [Finite H] in
 theorem pow_three {x : H} (hx : x ∈ P) : x ^ 3 = 1 := by
   rw [← h.sup] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun a ha b hb => h.comm (h.le₁ ha) (h.le₂ hb)) hx
   have hc : Commute a b := h.comm (h.le₁ ha) (h.le₂ hb)
   rw [hc.mul_pow, h.pow_three_of_mem₁ ha, h.pow_three_of_mem₂ hb, one_mul]
@@ -104,7 +86,7 @@ theorem eq_of_invariant {Q R T : Subgroup H} (hT : Nat.card T = 3)
     symm
     exact Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr haT)
       (by rw [Nat.card_zpowers, hord, hT])
-  obtain ⟨q, hq, r, hr, har⟩ := exists_mul_of_mem_sup_of_commute (A := Q) (B := R)
+  obtain ⟨q, hq, r, hr, har⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := Q) (R := R)
     (fun q hq r hr => h.comm (hQP hq) (hRP hr)) (hsup ▸ hTP haT : a ∈ Q ⊔ R)
   have hq3 : q ^ 3 = 1 := h.pow_three (hQP hq)
   have hr3 : r ^ 3 = 1 := h.pow_three (hRP hr)
@@ -173,7 +155,7 @@ theorem reflection {Q R : Subgroup H} (hQ : Nat.card Q = 3) (hR : Nat.card R = 3
   have hmemP : ∀ a ∈ P, n * a * n⁻¹ ∈ P := by
     intro a ha
     rw [← hsup] at ha
-    obtain ⟨q, hq, r, hr, rfl⟩ := exists_mul_of_mem_sup_of_commute (A := Q) (B := R)
+    obtain ⟨q, hq, r, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := Q) (R := R)
       (fun q hq r hr => h.comm (hQP hq) (hRP hr)) ha
     have : n * (q * r) * n⁻¹ = q⁻¹ * r := by
       calc n * (q * r) * n⁻¹ = (n * q * n⁻¹) * (n * r * n⁻¹) := by group

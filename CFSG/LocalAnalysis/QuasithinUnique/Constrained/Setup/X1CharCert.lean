@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1CharPair
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1CharNative
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PipeCert
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -57,12 +58,12 @@ omit [FaithfulSMul Γ (Fin n)] in
 theorem tA_mul (x y : Γ) : compArr (tA n x) (tA n y) = tA n (x * y) := tab_compArr x y
 
 theorem tA_inj {x y : Γ} (h : tA n x = tA n y) : x = y :=
-  eq_of_tab_eq (Array.toList_inj.2 h |> fun h' => by simpa [tA] using h')
+  KC.ConjCount.eq_of_tab (Array.toList_inj.2 h |> fun h' => by simpa [tA] using h')
 
 omit [FaithfulSMul Γ (Fin n)] in
 theorem tA_one : tA n (1 : Γ) = Array.range n := by
   apply Array.toList_inj.1
-  simp [tA, tab_one]
+  simp [tA, Quasithin.A312M24.tab_one_L]
 
 theorem tA_eq_range_iff {x : Γ} : tA n x = Array.range n ↔ x = 1 := by
   constructor
@@ -73,9 +74,9 @@ theorem tA_eq_range_iff {x : Γ} : tA n x = Array.range n ↔ x = 1 := by
 omit [FaithfulSMul Γ (Fin n)] in
 theorem tab_eq_range_map (x : Γ) : tab n x = (List.range n).map (act n x) := by
   apply List.ext_getElem
-  · simp [tab_length]
+  · simp [KC.ConjCount.tab_length]
   · intro i h1 h2
-    have hi : i < n := by simpa [tab_length] using h1
+    have hi : i < n := by simpa [KC.ConjCount.tab_length] using h1
     have : (tab n x)[i] = act n x i := by
       simp [act, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h1]
     rw [this]
@@ -342,7 +343,7 @@ theorem foldl_eltStep_mem (cl : Subgroup Γ) (prog : List (ℕ × ℕ)) :
     rw [hs] at hi
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
     · simp only [eltStep]
-      rw [getD_push_lt E _ 1 hi]
+      rw [getD_push_of_lt E _ 1 hi]
       exact hE i hi
     · simp only [eltStep]
       rw [getD_push_self E _ 1]

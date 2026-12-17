@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.S11c.HeisenbergSylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,7 +30,7 @@ theorem exists_conj_pow_of_orderOf_prime {p : ℕ} [Fact p.Prime] (hp : ¬ p ^ 2
   have hA : IsPGroup p (zpowers y) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, hy, pow_one]
-  obtain ⟨c, hc⟩ := exists_conj_le_of_card_dvd_pow (zpowers x) hT hA
+  obtain ⟨c, hc⟩ := exists_conj_le_of_card_dvd (zpowers x) hT hA
   have hmem : c * y * c⁻¹ ∈ zpowers x := hc y (mem_zpowers y)
   rw [mem_zpowers_iff_mem_range_orderOf, Finset.mem_image] at hmem
   obtain ⟨k, -, hk⟩ := hmem
@@ -97,22 +99,6 @@ theorem exists_conj_pow_of_commute_seven {u₀ : G} (hu₀ : orderOf u₀ = 7)
     _ = g₂⁻¹ * ((c : G)⁻¹ * (g₁ * f ^ k * g₁⁻¹) * (c : G)) * g₂ := by rw [hck']
     _ = g₂⁻¹ * (c : G)⁻¹ * g₁ * f ^ k * (g₂⁻¹ * (c : G)⁻¹ * g₁)⁻¹ := by group
 
-omit [Finite G] in
-theorem card_centralizer_conj (x g : G) :
-    Nat.card (centralizer ({g * x * g⁻¹} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj g⁻¹).toEquiv fun y => ?_)
-  simp only [mem_centralizer_singleton_iff, MulAut.conj_apply, MulEquiv.toEquiv_eq_coe,
-    MulEquiv.coe_toEquiv]
-  constructor
-  · intro h
-    calc g⁻¹ * y * g⁻¹⁻¹ * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [h]
-      _ = x * (g⁻¹ * y * g⁻¹⁻¹) := by group
-  · intro h
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g⁻¹⁻¹) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g⁻¹⁻¹)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * y := by group
-
 theorem centralizer_pow_eq {f : G} {a : ℕ} (hf : orderOf f = 5) (ha : orderOf (f ^ a) = 5) :
     centralizer ({f ^ a} : Set G) = centralizer ({f} : Set G) := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -140,7 +126,7 @@ theorem card_centralizer_eq_of_conj_pow {f w : G} (hf : orderOf f = 5) (hw : ord
       orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective (f ^ a)
     rw [← h, hw] at h1
     exact h1.symm
-  rw [h, card_centralizer_conj, centralizer_pow_eq hf hfa]
+  rw [h, card_centralizer_conj24650, centralizer_pow_eq hf hfa]
 
 end Coverage
 

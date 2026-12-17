@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeRetTwStep
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeRetAssembly
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimePairTwCover6Aux1
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeRetTwCoverAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -198,7 +199,7 @@ theorem rckRet_tw_cover
         ↥(RetH τ β)) =
         ⁅(⟨φ₀ x₁, hφ₀mem x₁⟩ : ↥(RetH τ β)), ⟨φ₀ x₂, hφ₀mem x₂⟩⁆ := by
       rw [hr₁eq, hr₂eq]
-      exact commutatorElement_mul_mul_of_mem_center _ _ hc₁ hc₂
+      exact comm_mul_central _ _ hc₁ hc₂
     have hcomm' : ⁅r₁, r₂⁆ = ⁅φ₀ x₁, φ₀ x₂⁆ := by
       have h := congrArg (Subgroup.subtype (RetH τ β)) hcomm
       rw [map_commutatorElement, map_commutatorElement] at h

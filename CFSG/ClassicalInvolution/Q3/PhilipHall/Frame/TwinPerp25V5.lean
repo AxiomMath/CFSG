@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V4
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V0
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -102,7 +104,7 @@ variable (A : AE5Layer Ω z c) (Λ : Lay Ω K K' W S R R' z t u₁ u₂ c)
 include Λ
 
 theorem inj_P {y : G} (hy : y ∈ R ⊔ R') (h : A.ε y = 1) : y = 1 :=
-  eq_one_of_isPGroup_of_odd Λ.P_two (odd_card_oddCoreIn _) hy ((A.ker y (Λ.P_le hy)).1 h)
+  eq_one_of_pgroup_of_odd Λ.P_two (odd_card_oddCoreIn _) hy ((A.ker y (Λ.P_le hy)).1 h)
 
 theorem inj_P2 {y₁ y₂ : G} (h₁ : y₁ ∈ R ⊔ R') (h₂ : y₂ ∈ R ⊔ R') (h : A.ε y₁ = A.ε y₂) : y₁ = y₂ := by
   have e : A.ε (y₁⁻¹ * y₂) = 1 := by
@@ -191,7 +193,7 @@ theorem eps_z : A.ε z = mkQ 5 (zW (α, b)) := by
 
 theorem mem_P {y : G} (hy : y ∈ R ⊔ R') :
     ∃ m ∈ memL (α, b), ∃ m' ∈ memL (α', b'), A.ε y = mkQ 5 (m * m') := by
-  obtain ⟨r, hr, r', hr', rfl⟩ := mem_sup_comm Λ.RR'_comm hy
+  obtain ⟨r, hr, r', hr', rfl⟩ := exists_mul_of_mem_sup_of_comm Λ.RR'_comm hy
   obtain ⟨m, hm, hm'⟩ := (TL4.Mdl117.mem_memBar_iff α h b _).1 (T.R_mem r hr)
   obtain ⟨m', hm2, hm2'⟩ := (TL4.Mdl117.mem_memBar_iff α' h' b' _).1 (T.R'_mem r' hr')
   refine ⟨m, hm, m', hm2, ?_⟩
@@ -243,12 +245,12 @@ theorem norm_P {u : AEQ 5}
     (hconj : ∀ x ∈ memBar α h b ⊔ memBar α' h' b', u * x * u⁻¹ ∈ memBar α h b ⊔ memBar α' h' b') :
     ∀ y ∈ R ⊔ R', ∃ y' ∈ R ⊔ R', A.ε y' = u * A.ε y * u⁻¹ := by
   intro y hy
-  obtain ⟨r, hr, r', hr', rfl⟩ := mem_sup_comm Λ.RR'_comm hy
+  obtain ⟨r, hr, r', hr', rfl⟩ := exists_mul_of_mem_sup_of_comm Λ.RR'_comm hy
   have hmem : A.ε (r * r') ∈ memBar α h b ⊔ memBar α' h' b' := by
     rw [A.mul r (Λ.R_le hr) r' (Λ.R'_le hr')]
     exact Subgroup.mul_mem_sup (T.R_mem r hr) (T.R'_mem r' hr')
   have h1 := hconj _ hmem
-  obtain ⟨x₁, hx₁, x₂, hx₂, he⟩ := mem_sup_comm (T.comm Λ) h1
+  obtain ⟨x₁, hx₁, x₂, hx₂, he⟩ := exists_mul_of_mem_sup_of_comm (T.comm Λ) h1
   obtain ⟨y₁, hy₁, rfl⟩ := T.R_surj x₁ hx₁
   obtain ⟨y₂, hy₂, rfl⟩ := T.R'_surj x₂ hx₂
   exact ⟨y₁ * y₂, Subgroup.mul_mem_sup hy₁ hy₂, by

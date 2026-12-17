@@ -23,7 +23,7 @@ theorem cent_E_M {c : G} (hcM : c ∈ normalizer ((S ⊔ E : Subgroup G) : Set G
   have hcCE : c ∈ centralizer (E : Set G) := mem_centralizer_iff.2 fun e he => (hcE e he).symm
   have hcS : ∀ s ∈ S, c * s * c⁻¹ ∈ S := by
     intro s hs
-    have hU : c * s * c⁻¹ ∈ S ⊔ E := (mem_normalizer_iff.1 hcM s).1 (mem_sup_left hs)
+    have hU : c * s * c⁻¹ ∈ S ⊔ E := (mem_normalizer_iff.1 hcM s).1 (Subgroup.mem_sup_left hs)
     obtain ⟨s₁, hs₁, e₁, he₁, hse⟩ := exists_mul_of_mem_sup_of_le_centralizer h.E_le_cent_S hU
     have he₁c : ∀ f ∈ E, f * e₁ = e₁ * f := by
       intro f hf
@@ -144,8 +144,8 @@ theorem center_QF {α : G} (hα : AlphaSpec S z t α) {y : G} :
     (y ∈ Fsub h hα ⊓ centralizer ({α} : Set G) ∧
       ∀ q ∈ Fsub h hα ⊓ centralizer ({α} : Set G), y * q = q * y) ↔
       (y = 1 ∨ y = t ∨ y = α ∨ y = α * t) := by
-  have hα_F : α ∈ Fsub h hα := h.U_le_Fsub hα (mem_sup_left hα.mem)
-  have ht_F : t ∈ Fsub h hα := h.U_le_Fsub hα (mem_sup_right h.t_mem_E)
+  have hα_F : α ∈ Fsub h hα := h.U_le_Fsub hα (Subgroup.mem_sup_left hα.mem)
+  have ht_F : t ∈ Fsub h hα := h.U_le_Fsub hα (Subgroup.mem_sup_right h.t_mem_E)
   have hαt : α * t = t * α := h.t_comm_S α hα.mem
   have ht_cent : ∀ q ∈ Fsub h hα, q * t = t * q := fun q hq => by
     have := h.conj_t_of_M hq.1
@@ -156,7 +156,7 @@ theorem center_QF {α : G} (hα : AlphaSpec S z t α) {y : G} :
   constructor
   · rintro ⟨hy, hyc⟩
     have hyE : ∀ e ∈ E, y * e = e * y := fun e he =>
-      hyc e ⟨h.U_le_Fsub hα (mem_sup_right he),
+      hyc e ⟨h.U_le_Fsub hα (Subgroup.mem_sup_right he),
         mem_centralizer_singleton_iff.2 (h.S_comm_E α hα.mem e he).symm⟩
     have hyS : y ∈ S := h.cent_E_M hy.1.1 hyE
     have hyα : y * α = α * y := mem_centralizer_singleton_iff.1 hy.2

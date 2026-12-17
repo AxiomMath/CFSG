@@ -40,7 +40,7 @@ theorem map_pCore_eq_of_surjective_of_ker_le_center {A B : Type*} [Group A] [Gro
   have hQAnormal : (Q.map P.subtype).Normal := by
     have hnorm : Subgroup.normalizer (P : Set A) ≤
         Subgroup.normalizer (Q.map P.subtype : Set A) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := P)
+      Holt.General.NoRelevant.normalizer_le_normalizer_map (M := P)
         (Q : Subgroup P)
     rw [Subgroup.normalizer_eq_top_iff.mpr hPnormal] at hnorm
     exact Subgroup.normalizer_eq_top_iff.mp (top_unique hnorm)

@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Embed
 import CFSG.HardMathSupport.U4FF.ClassFinalConj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -267,14 +268,14 @@ private theorem w135c2_spWord_nonempty_ringHom_gf4 {F : Type} [Field F] [Finite 
     {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : 2 ∣ f) : Nonempty (GF4 →+* F) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP GF4 2 := charP_of_card_eq_prime_pow (f := 2) rfl
-  exact CFSG.HardMathSupport.U4FF.ClassFinal.exists_ringHom_of_dvd
+  exact exists_ringHom_of_dvd
     (by rw [Nat.card_eq_fintype_card]; rfl) hF hf
 
 private theorem w135c2_spWord_nonempty_ringHom_gf16 {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : 4 ∣ f) : Nonempty (GF16 →+* F) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP GF16 2 := charP_of_card_eq_prime_pow (f := 4) rfl
-  exact CFSG.HardMathSupport.U4FF.ClassFinal.exists_ringHom_of_dvd
+  exact exists_ringHom_of_dvd
     (by rw [Nat.card_eq_fintype_card]; rfl) hF hf
 
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (fieldSp) in

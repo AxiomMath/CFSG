@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.M12AmalAutFeit
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5AutRel
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5Model
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4Main
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -55,7 +56,7 @@ theorem genG_backA (k : ℕ) (hk : k < 5) :
     genG k = wordProd genNA (decode (autBackCodes.getD k [])) := by
   apply Subtype.ext
   rw [coe_wordProd, genG_coe k hk, autBack_perm k hk]
-  exact wordProd_congr _ (fun l hl => (genNA_coe l.1 (autBackLetters k hk l hl)).symm)
+  exact M12Amal.wordProd_congr _ (fun l hl => (genNA_coe l.1 (autBackLetters k hk l hl)).symm)
 
 theorem permA_TRel : TRel (permNA 0) (permNA 1) (permNA 2) where
   ha := by decide +kernel
@@ -151,14 +152,14 @@ theorem aut_B_eq :
 
 theorem genNA_mem_T (k : ℕ) (hk : k < 7) (h4 : k ≠ 4) (h5 : k ≠ 5) : genNA k ∈ autData.T := by
   unfold genNA
-  refine wordProd_mem_letters (P := fun i => i < 3) (fun i hi => ?_) (autNewLettersT k hk h4 h5)
+  refine wordProd_mem_pred (P := fun i => i < 3) (fun i hi => ?_) (autNewLettersT k hk h4 h5)
   show genG i ∈ Subgroup.closure ({genG 0, genG 1, genG 2} : Set AutG)
   apply Subgroup.subset_closure
   interval_cases i <;> simp
 
 theorem genNA_four_mem_B : genNA 4 ∈ autData.B := by
   unfold genNA
-  refine wordProd_mem_letters (P := fun i => i < 3 ∨ i = 4) (fun i hi => ?_) autNewLettersX
+  refine wordProd_mem_pred (P := fun i => i < 3 ∨ i = 4) (fun i hi => ?_) autNewLettersX
   show genG i ∈ Subgroup.closure ({genG 0, genG 1, genG 2, genG 4} : Set AutG)
   apply Subgroup.subset_closure
   rcases hi with hi | rfl
@@ -167,7 +168,7 @@ theorem genNA_four_mem_B : genNA 4 ∈ autData.B := by
 
 theorem genNA_five_mem_A : genNA 5 ∈ autData.A := by
   unfold genNA
-  refine wordProd_mem_letters (P := fun i => i < 4) (fun i hi => ?_) autNewLettersY
+  refine wordProd_mem_pred (P := fun i => i < 4) (fun i hi => ?_) autNewLettersY
   show genG i ∈ Subgroup.closure ({genG 0, genG 1, genG 2, genG 3} : Set AutG)
   apply Subgroup.subset_closure
   interval_cases i <;> simp
@@ -175,7 +176,7 @@ theorem genNA_five_mem_A : genNA 5 ∈ autData.A := by
 theorem genG_mem_closure_T (k : ℕ) (hk : k < 3) :
     genG k ∈ Subgroup.closure ({genNA 0, genNA 1, genNA 2, genNA 3, genNA 6} : Set AutG) := by
   rw [genG_backA k (by omega)]
-  refine wordProd_mem_letters (P := fun i => i < 4 ∨ i = 6) (fun i hi => ?_)
+  refine wordProd_mem_pred (P := fun i => i < 4 ∨ i = 6) (fun i hi => ?_)
     (autBackLettersT k hk)
   apply Subgroup.subset_closure
   rcases hi with hi | rfl
@@ -235,7 +236,7 @@ theorem closure_A_aut :
     · exact hTle (genG_mem_closure_T 1 (by norm_num))
     · exact hTle (genG_mem_closure_T 2 (by norm_num))
     · rw [genG_backA 3 (by norm_num)]
-      refine wordProd_mem_letters (P := fun i => i < 4 ∨ i = 5 ∨ i = 6) (fun i hi => ?_)
+      refine wordProd_mem_pred (P := fun i => i < 4 ∨ i = 5 ∨ i = 6) (fun i hi => ?_)
         autBackLettersA
       apply Subgroup.subset_closure
       rcases hi with hi | rfl | rfl
@@ -276,7 +277,7 @@ theorem closure_B_aut :
     · exact hTle (genG_mem_closure_T 1 (by norm_num))
     · exact hTle (genG_mem_closure_T 2 (by norm_num))
     · rw [genG_backA 4 (by norm_num)]
-      refine wordProd_mem_letters (P := fun i => i < 5 ∨ i = 6) (fun i hi => ?_)
+      refine wordProd_mem_pred (P := fun i => i < 5 ∨ i = 6) (fun i hi => ?_)
         autBackLettersB
       apply Subgroup.subset_closure
       rcases hi with hi | rfl
@@ -390,7 +391,7 @@ theorem card_closure_T' :
   have hidx : A.relIndex autData.T = 2 := by
     rw [hT]
     exact relIndex_twoExt hτ.hτ hn hτA
-  have := card_eq_of_relIndex_two hle hidx
+  have := card_of_relIndex_two hle hidx
   rw [aut_card_T] at this
   omega
 

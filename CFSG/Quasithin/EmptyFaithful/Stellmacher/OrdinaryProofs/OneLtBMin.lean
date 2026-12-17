@@ -100,7 +100,7 @@ theorem one_lt_bMin_of_s3_central {H M S : Subgroup G} (hA : F53Amalgam H M S)
     have := (Subgroup.mem_set_normalizer_iff.mp hg (n : G)).mp hn
     simpa using this
   have hNn := Subgroup.Normal.map hWn ψ hsurj
-  obtain ⟨z, hzα, hzq⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨z, hzα, hzq⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hzβ : z ∈ stab β := hVle (hZα hzα)
   have hNbot : ((Vn β).subgroupOf (stab β)).map ψ ≠ ⊥ := by
     intro hbot

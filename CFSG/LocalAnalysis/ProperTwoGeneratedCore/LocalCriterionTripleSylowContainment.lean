@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionTripleSylowKernel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionTripleSylowExtension
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointSylowBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -66,7 +67,7 @@ theorem invariant_sylow_fixed_ambient
     rw [hhom]
     exact hR₀image
   rw [hR₁, Subgroup.map_inf _ _ K.subtype K.subtype_injective, hQimage,
-    centralizer_in_subgroup_eq_ambient_restriction, Subgroup.subgroupOf_map_subtype]
+    centralizer_subgroupOf_singleton, Subgroup.subgroupOf_map_subtype]
   ext a
   exact ⟨fun ha => ⟨ha.1, ha.2.1⟩,
     fun ha => ⟨ha.1, ha.2, ((Subgroup.map_subtype_le _).trans hBK) ha.1⟩⟩
@@ -114,7 +115,7 @@ theorem triple_invariant_sylow_fixed
           (pairPointStabilizer H beta ⊓ Subgroup.centralizer ({z} : Set G)).subtype =
         (P : Subgroup (triplePointStabilizer H z beta)).map
           (triplePointStabilizer H z beta).subtype ⊓ Subgroup.centralizer ({z} : Set G) := by
-  refine Quotient.inductionOn' beta (fun x hbeta P hPnorm => ?_) hbeta P hPnorm
+  refine Quotient.inductionOn beta (fun x hbeta P hPnorm => ?_) hbeta P hPnorm
   let E := triplePointStabilizer H z (rightCosetMk H x)
   let K := E ⊔ Subgroup.zpowers z
   let J₀ := pairOddCore (CFSG.BenderSuzuki.PFchapter1section1.rightConjugate H x)
@@ -157,7 +158,7 @@ theorem triple_invariant_subgroup_extends
       z ∈ Subgroup.normalizer
         (((P : Subgroup (triplePointStabilizer H z beta)).map
           (triplePointStabilizer H z beta).subtype : Subgroup G) : Set G) := by
-    refine Quotient.inductionOn' beta (fun x hbeta hXE => ?_) hbeta hXE
+    refine Quotient.inductionOn beta (fun x hbeta hXE => ?_) hbeta hXE
     let E := triplePointStabilizer H z (rightCosetMk H x)
     let K := E ⊔ Subgroup.zpowers z
     let J₀ := pairOddCore (CFSG.BenderSuzuki.PFchapter1section1.rightConjugate H x)

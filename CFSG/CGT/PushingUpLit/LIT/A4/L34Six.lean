@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34Star
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -183,7 +184,7 @@ end Bound
 theorem card_sup_of_commute {P Q : Subgroup G} (hc : ∀ p ∈ P, ∀ q ∈ Q, p * q = q * p)
     (hinf : ∀ x, x ∈ P → x ∈ Q → x = 1) : Nat.card ↥(P ⊔ Q) = Nat.card P * Nat.card Q := by
   let f : ↥P × ↥Q → ↥(P ⊔ Q) := fun pq =>
-    ⟨pq.1.1 * pq.2.1, (mem_sup_of_commute hc).2 ⟨pq.1.1, pq.1.2, pq.2.1, pq.2.2, rfl⟩⟩
+    ⟨pq.1.1 * pq.2.1, (mem_sup_iff_mul_of_commute hc).2 ⟨pq.1.1, pq.1.2, pq.2.1, pq.2.2, rfl⟩⟩
   have hf : Function.Bijective f := by
     constructor
     · rintro ⟨⟨p, hp⟩, ⟨q, hq⟩⟩ ⟨⟨p', hp'⟩, ⟨q', hq'⟩⟩ e
@@ -205,7 +206,7 @@ theorem card_sup_of_commute {P Q : Subgroup G} (hc : ∀ p ∈ P, ∀ q ∈ Q, p
       subst hqq
       rfl
     · rintro ⟨x, hx⟩
-      obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_of_commute hc).1 hx
+      obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_mul_of_commute hc).1 hx
       exact ⟨(⟨p, hp⟩, ⟨q, hq⟩), rfl⟩
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
 
@@ -253,15 +254,15 @@ theorem card_iSup [Finite G] (S : Finset (Subgroup G)) (hS : (S : Set (Subgroup 
     · rw [card_sup_of_commute hc hinf, ih1, ha.card]
       ring
     · intro x hx
-      obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_of_commute hc).1 hx
+      obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_mul_of_commute hc).1 hx
       have c1 := hc p hp q hq
       calc p * q * (p * q) = p * (q * p) * q := by group
         _ = p * (p * q) * q := by rw [← c1]
         _ = (p * p) * (q * q) := by group
         _ = 1 := by rw [ha.sq p hp, ih2 q hq, one_mul]
     · intro x hx x' hx'
-      obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_of_commute hc).1 hx
-      obtain ⟨p', hp', q', hq', rfl⟩ := (mem_sup_of_commute hc).1 hx'
+      obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_mul_of_commute hc).1 hx
+      obtain ⟨p', hp', q', hq', rfl⟩ := (mem_sup_iff_mul_of_commute hc).1 hx'
       have c1 := ha.comm _ hp _ hp'
       have c2 := ih3 q hq q' hq'
       have c3 := hc p hp q' hq'

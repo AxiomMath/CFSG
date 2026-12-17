@@ -85,7 +85,7 @@ theorem ggE6D4TwoNodeTwXDatum_of_tbTor (hLB : GGLBalanceInput) (hRig : GGLabelRi
     have hn1 : 1 ≤ n := hXΛ.1
     have hev : Even (2 ^ n) := (Nat.even_pow' (by omega)).mpr even_two
     simpa [ggTorM] using hev.add_one
-  refine E6D4Loc.ggResXDatumE6x_of_wit_of_mem hp2 hodd hM3 ggIsWeylMatrix_E6 ggIntCartan_E₆
+  refine E6D4Loc.ggResXDatumE6x_of_wit_of_mem hp2 hodd hM3 ggResII_isWeyl_E6 ggIntCartan_E₆
     hBs hSC hN w hw z fun hzX => ?_
   have hzcen : (⟨z, hzX⟩ : ↥X) ∈ Subgroup.center ↥X := by
     refine Subgroup.mem_center_iff.mpr fun g => Subtype.ext ?_

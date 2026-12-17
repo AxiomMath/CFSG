@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.E2NineTI2bDefs
 public import CFSG.Quasithin.Vol2.E2NineTIPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -56,7 +58,7 @@ theorem card_barRad_le_card_barO2 {Q : Type} [Group Q] [Finite Q] (B : Subgroup 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hle : CFSG.Open.pCore 2 Q ≤ CFSG.solvableRadical Q := by
     have h2 := (CFSG.LieType.BorelTits.pCore_isPGroup (G := Q) 2).isNilpotent
-    exact A3.le_solvableRadical (CFSG.LieType.BorelTits.pCore_normal 2) inferInstance
+    exact Timmesfeld.Bridge.le_solvableRadical' (CFSG.LieType.BorelTits.pCore_normal 2) inferInstance
   let φ : (Q ⧸ CFSG.Open.pCore 2 Q) →* (Q ⧸ CFSG.solvableRadical Q) :=
     QuotientGroup.map _ _ (MonoidHom.id Q) (by simpa using hle)
   have hmap : (E1.barO2 Q B).map φ = E1.barRad Q B := by
@@ -166,7 +168,7 @@ theorem le_solvRad_of_normalized {Y S : Subgroup G} (hSY : S ≤ Y) (hsol : Grou
   have hn : (S.subgroupOf Y).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hSY).mpr hN
   have hs : Group.IsSolvable ↥(S.subgroupOf Y) := Group.isSolvable_of_surjective
     (f := (Subgroup.subgroupOfEquivOfLe hSY).symm.toMonoidHom) (MulEquiv.surjective _)
-  have h1 := A3.le_solvableRadical hn hs
+  have h1 := Timmesfeld.Bridge.le_solvableRadical' hn hs
   intro s hs'
   exact ⟨⟨s, hSY hs'⟩, h1 (Subgroup.mem_subgroupOf.mpr hs'), rfl⟩
 
@@ -185,7 +187,7 @@ theorem card_star_le_card_barRad_of_dich {K' A : Subgroup G} (hK'H : K' ≤ H) (
   have hπ's : Function.Surjective π' := ((E2P.starMap M H).subgroupMap_surjective _).comp
     (MulEquiv.surjective _)
   have hrad : (CFSG.solvableRadical ↥K').map π' ≤ CFSG.solvableRadical ↥X := by
-    refine A3.le_solvableRadical (Subgroup.Normal.map inferInstance π' hπ's) ?_
+    refine Timmesfeld.Bridge.le_solvableRadical' (Subgroup.Normal.map inferInstance π' hπ's) ?_
     have h1 : Group.IsSolvable ↥(CFSG.solvableRadical ↥K') := A3.solvableRadical_isSolvable
     exact Group.isSolvable_of_surjective (f := π'.subgroupMap (CFSG.solvableRadical ↥K'))
       (π'.subgroupMap_surjective _)
@@ -210,7 +212,7 @@ theorem card_star_le_card_barRad_of_dich {K' A : Subgroup G} (hK'H : K' ≤ H) (
     · exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion inf_le_left)
         (Subgroup.inclusion_injective _)
     · intro y hy
-      refine mem_normalizer_inf_of_mem (le_normalizer_map_subtype (CFSG.solvableRadical ↥X) hy.1)
+      refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (CFSG.solvableRadical ↥X) hy.1)
         ?_
       rw [hKN]
       exact Subgroup.mem_top y
@@ -318,7 +320,7 @@ theorem le_nParam_of_starDich (h : Hyp28 H T M V) (hTI : IsTISetIn V M)
   ·
     have hU2 := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (X ⊓ K)
     have hXY : X ≤ Subgroup.normalizer ((X ⊓ K : Subgroup (StarQuot M H)) : Set _) :=
-      fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (by rw [hKN]; trivial)
+      fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (by rw [hKN]; trivial)
     have hXU := hXY.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (X ⊓ K))
     have hA' : A ≤ conjSub g (pCoreOf 2 M) := fun a ha =>
       mem_conjSub.mpr (hEO (hFE (mem_conjSub.mp (hAeq ▸ ha))))

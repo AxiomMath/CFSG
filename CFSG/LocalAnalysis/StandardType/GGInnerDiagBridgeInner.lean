@@ -14,38 +14,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 
 section Recipes
 
-theorem spForm_of_mem_spGroup {K : Type} [Field K] {m : ℕ} {g : GL (Fin m ⊕ Fin m) K}
-    (hg : g ∈ LargeEvenSpGroup K m) :
-    Matrix.transpose (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) * LargeEvenSpForm K m *
-      (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) = LargeEvenSpForm K m := by
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => exact hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    calc Matrix.transpose ((x * y : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) * LargeEvenSpForm K m *
-          ((x * y : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)
-        = Matrix.transpose (y : Matrix _ _ K) *
-            (Matrix.transpose (x : Matrix _ _ K) * LargeEvenSpForm K m * (x : Matrix _ _ K)) *
-              (y : Matrix _ _ K) := by
-          rw [Units.val_mul, Matrix.transpose_mul]
-          simp only [Matrix.mul_assoc]
-      _ = LargeEvenSpForm K m := by rw [hx, hy]
-  | inv x _ hx =>
-    have h1 : (x : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *
-        ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) = 1 := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    calc Matrix.transpose ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) * LargeEvenSpForm K m *
-          ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)
-        = Matrix.transpose ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) *
-            (Matrix.transpose (x : Matrix _ _ K) * LargeEvenSpForm K m * (x : Matrix _ _ K)) *
-              ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) := by rw [hx]
-      _ = Matrix.transpose ((x : Matrix _ _ K) * ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)) *
-            LargeEvenSpForm K m *
-              ((x : Matrix _ _ K) * ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)) := by
-          rw [Matrix.transpose_mul]
-          simp only [Matrix.mul_assoc]
-      _ = LargeEvenSpForm K m := by rw [h1, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
-
 theorem innSet_subset_symplectic {K : Type} [Field K] (m : ℕ) :
     LargeEvenInnSet (LargeEvenProj (LargeEvenSpGroup K m)) ⊆
       LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSpGroup K m)) (LargeEvenGSpSet K m) := by
@@ -59,31 +27,6 @@ theorem innSet_subset_symplectic {K : Type} [Field K] (m : ℕ) :
   congr 1
   exact Subtype.ext (by rw [hh']; rfl)
 
-theorem recipeSymplectic_inn {m q : ℕ} {Q : LargeEvenRawCont}
-    (h : LargeEvenRecipeSymplectic m q false Q) :
-    LargeEvenRecipeSymplectic m q false fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
-  obtain ⟨K, _, _, hK, hQ⟩ := h
-  exact ⟨K, inferInstance, inferInstance, hK, hQ, innSet_subset_symplectic m⟩
-
-theorem recipeOmegaPlus_inn {m q : ℕ} {Q : LargeEvenRawCont}
-    (h : LargeEvenRecipeOmegaPlus m q Q) :
-    LargeEvenRecipeOmegaPlus m q fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
-  obtain ⟨K, _, _, hK, hQ⟩ := h
-  exact ⟨K, inferInstance, inferInstance, hK, hQ, subset_rfl⟩
-
-theorem recipeOmegaMinus_inn {m q : ℕ} {Q : LargeEvenRawCont}
-    (h : LargeEvenRecipeOmegaMinus m q Q) :
-    LargeEvenRecipeOmegaMinus m q fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
-  obtain ⟨K, _, _, hK, b, c, hbc, hQ⟩ := h
-  exact ⟨K, inferInstance, inferInstance, hK, b, c, hbc, hQ, subset_rfl⟩
-
-theorem recipeChevalley_inn {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ} {q : ℕ} {derived : Bool}
-    {Q : LargeEvenRawCont} (h : LargeEvenRecipeChevalley A q derived Q) :
-    LargeEvenRecipeChevalley A q derived fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
-  obtain ⟨K, _, _, hK, hQ⟩ := h
-  exact ⟨K, inferInstance, inferInstance, hK, hQ,
-    fun φ hφ => Subgroup.subset_closure (Set.mem_union_left _ hφ)⟩
-
 theorem largeEvenRawDatum_inn {lab : LargeEvenLabel} {Q : LargeEvenRawCont}
     (ht : GGInnerTag (markTag lab)) (h : LargeEvenRawDatum lab Q) :
     LargeEvenRawDatum lab fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
@@ -95,8 +38,8 @@ theorem largeEvenRawDatum_inn {lab : LargeEvenLabel} {Q : LargeEvenRawCont}
   cases tg with
   | A => exact absurd ht hf.1
   | twA => exact absurd ht hf.2.1
-  | B => exact recipeSymplectic_inn h
-  | C => exact recipeSymplectic_inn h
+  | B => exact LocalAnalysis.GLTheoremA.lemma119_recipeSymplectic_inn h
+  | C => exact LocalAnalysis.GLTheoremA.lemma119_recipeSymplectic_inn h
   | D =>
     by_cases hl : l = 3
     · exact absurd (by simpa [markTag, hl] using ht) hf.1

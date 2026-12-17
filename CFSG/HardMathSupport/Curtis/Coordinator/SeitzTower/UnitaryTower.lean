@@ -22,7 +22,7 @@ theorem outTowerAt_primeFormP {ℓ f : ℕ} {K : Type} [Field K] (hU : UnitaryFi
       MulAut (primeFormP hU ((1 : GL (Fin N) K) : Matrix (Fin N) (Fin N) K))).range).Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
   refine ⟨primeFormD hU ((1 : GL (Fin N) K) : Matrix (Fin N) (Fin N) K),
-    fun γ α _ => OuterDerived.commutator_mem_primeFormD hU hN hq γ α,
+    fun γ α _ => GH74.Generic.BProg.B2.T4.T4OutCore.commutator_mem_primeFormD' hU hN hq γ α,
     fun α ⟨k, hk⟩ δ hδ => ?_⟩
   refine commutator_mem_of_isCyclic_quotient hcyc hp ?_ hk hδ
   rw [hcard]

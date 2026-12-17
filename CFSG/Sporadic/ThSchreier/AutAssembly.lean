@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,34 +50,6 @@ namespace CFSG.Sporadic.ThSchreier
 
 theorem autRestrict_apply {G : Type*} [Group G] (α : MulAut G) (K : Subgroup G)
     (h : K.map (α : G →* G) = K) (x : K) : (autRestrict α K h x : G) = α x := rfl
-
-theorem allInner_of_equiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K')
-    (h : ∀ α : MulAut K, ∃ m : K, α = MulAut.conj m) :
-    ∀ α : MulAut K', ∃ m : K', α = MulAut.conj m := by
-  intro α
-  obtain ⟨m, hm⟩ := h ((e.trans α).trans e.symm)
-  refine ⟨e m, MulEquiv.ext fun x => ?_⟩
-  have h1 := congrArg (fun β : MulAut K => β (e.symm x)) hm
-  simp only [MulEquiv.trans_apply, MulEquiv.apply_symm_apply, MulAut.conj_apply] at h1
-  rw [MulAut.conj_apply, ← e.apply_symm_apply (α x), h1, map_mul, map_mul, map_inv,
-    e.apply_symm_apply]
-
-theorem centralizer_map_conj {G : Type*} [Group G] (g A : G) :
-    (Subgroup.centralizer {A}).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer {g * A * g⁻¹} := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    calc g * y * g⁻¹ * (g * A * g⁻¹) = g * (y * A) * g⁻¹ := by group
-      _ = g * (A * y) * g⁻¹ := by rw [hy]
-      _ = g * A * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    calc g⁻¹ * x * g * A = g⁻¹ * (x * (g * A * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * A * g⁻¹ * x) * g := by rw [hx]
-      _ = A * (g⁻¹ * x * g) := by group
 
 theorem centralizer_map_aut {G : Type*} [Group G] (α : MulAut G) (A : G) :
     (Subgroup.centralizer {A}).map (α : G →* G) = Subgroup.centralizer {α A} := by
@@ -98,7 +72,7 @@ theorem aut_inner_of_two_centralizers {G : Type*} [Group G] (A r g : G) (M M₁ 
     (hgen : M ⊔ M₁ = ⊤) : ∀ α : MulAut G, ∃ x : G, α = MulAut.conj x := by
   intro α
   have hM₁c : M₁ = Subgroup.centralizer {r} := by
-    rw [hM₁, ← hM, centralizer_map_conj, hrg]
+    rw [hM₁, ← hM, map_conj_cen, hrg]
   have hαA : orderOf (α A) = 2 := by rw [MulEquiv.orderOf_eq]; exact hA
   obtain ⟨c, hc⟩ := isConj_iff.1 (hInv (α A) hαA)
   set α₁ : MulAut G := (MulAut.conj c)⁻¹ * α with hα₁
@@ -121,7 +95,7 @@ theorem aut_inner_of_two_centralizers {G : Type*} [Group G] (A r g : G) (M M₁ 
   have hAutM₁ : ∀ γ : MulAut M₁, ∃ m : M₁, γ = MulAut.conj m := by
     have e : M ≃* M₁ :=
       ((MulAut.conj g).subgroupMap M).trans (MulEquiv.subgroupCongr hM₁.symm)
-    exact allInner_of_equiv e hAutM
+    exact forall_eq_conj_of_mulEquiv e hAutM
   obtain ⟨s, hs⟩ := hAutM₁ (autRestrict β M₁ hβM₁)
   have hβs : ∀ y ∈ M₁, β y = s * y * (s : G)⁻¹ := by
     intro y hy

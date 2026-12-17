@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.Front.Transfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -29,7 +30,7 @@ theorem FrontData0.ofMulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
     have h1 : e.symm t * e.symm t = 1 := by rw [← map_mul, ht1, map_one]
     have h2 : e.symm t ≠ 1 := fun h => ht2 (by simpa using congrArg e h)
     have h3 : e.symm t ∉ Subgroup.center K := fun h => ht3 (by
-      have := (mem_center_iff_of_mulEquiv e (e.symm t)).2 h
+      have := (mem_center_iff_equiv e (e.symm t)).2 h
       rwa [MulEquiv.apply_symm_apply] at this)
     obtain ⟨k, hk⟩ := D.oneClass _ h1 h2 h3
     refine ⟨e k, ?_⟩
@@ -49,6 +50,6 @@ theorem NoCentral.ofMulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
     (h : NoCentral K) : NoCentral K' := by
   intro ψ hψ hcen
   apply h (e.symm.toMonoidHom.comp ψ) (e.symm.injective.comp hψ)
-  exact (mem_center_iff_of_mulEquiv e.symm (ψ (QuaternionGroup.a 2, 1))).2 hcen
+  exact (mem_center_iff_equiv e.symm (ψ (QuaternionGroup.a 2, 1))).2 hcen
 
 end CFSG.GH74.Generic

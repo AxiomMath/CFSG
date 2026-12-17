@@ -3,6 +3,7 @@ module
 
 
 public import CFSG.Sporadic.ON.Primitive
+import Certificates.Kernel.Sporadic.ONC.GroupBase
 
 public section
 
@@ -15,9 +16,9 @@ open CFSG.Sporadic.SmallF2.Native (ordOK)
 theorem tupleEq_of_one {X : Table} (hX : Rep nPts X (1 : J)) :
     tupleEq (apT X chainQ) chainQ = true := by
   simp only [tupleEq, Bool.and_eq_true, beq_iff_eq, apT_size, true_and]
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro t _ ht
-  rw [apT_get _ _ ht, hX _ (chainQ_lt ht), idx_one]
+  rw [apT_get _ _ ht, hX _ (CertificateChecks.KernelSpor.ONC.chainQ_lt0 ht), idx_one]
   simp
 
 theorem eq_one_of_tupleEq {g : J} {X : Table} (hX : Rep nPts X g)
@@ -25,9 +26,9 @@ theorem eq_one_of_tupleEq {g : J} {X : Table} (hX : Rep nPts X g)
   apply sep
   intro t ht
   simp only [tupleEq, Bool.and_eq_true, beq_iff_eq] at h
-  have := (allIn_eq_true.1 h.2) t (Nat.zero_le _) ht
+  have := (KS.PK.mth_allIn_iff.1 h.2) t (Nat.zero_le _) ht
   simp only [beq_iff_eq] at this
-  rw [apT_get _ _ ht, hX _ (chainQ_lt ht)] at this
+  rw [apT_get _ _ ht, hX _ (CertificateChecks.KernelSpor.ONC.chainQ_lt0 ht)] at this
   exact this
 
 theorem orderOf_of_ordOK

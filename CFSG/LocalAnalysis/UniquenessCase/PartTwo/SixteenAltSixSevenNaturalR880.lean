@@ -32,8 +32,8 @@ theorem isStronglyPEmbedded_three_of_r880
     CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M := by
   have hsimple : IsSimpleGroup ↥(lBar V₀ V hV L) := by
     rcases hA with h6 | h7 | h4 | h5
-    · exact s16c167_cfg2_simple_alt (by norm_num) h6
-    · exact s16c167_cfg2_simple_alt (by norm_num) h7
+    · exact UCK.K332Route.isSimpleGroup_of_isAlt (by norm_num) h6
+    · exact UCK.K332Route.isSimpleGroup_of_isAlt (by norm_num) h7
     · exact s16c167_cfg2_simple_ln h4
     · exact s16c167_cfg2_simple_ln h5
   obtain ⟨K, hK, hbar, hiso⟩ :=

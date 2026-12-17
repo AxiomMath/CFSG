@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.RouteP.Lines.Rep
 public import Certificates.Kernel.RouteP.Lines.PresL
 public import Certificates.Kernel.RouteP.Bridge.Misc
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -57,11 +60,6 @@ theorem presRun_rep (hm : Rep 920808 (mTabs ())[0]! (gP 0) ∧ Rep 920808 (mTabs
 
 @[expose] noncomputable def gq (i : Nat) : Perm Pt := if i < 11 then gP (28 + i) else if i = 21 then gP 41 else 1
 
-theorem getElem!_map_range {α : Type} [Inhabited α] (f : Nat → α) {n i : Nat} (hi : i < n) :
-    ((Array.range n).map f)[i]! = f i := by
-  rw [getElem!_pos _ i (by simpa using hi)]
-  simp
-
 theorem rep_shift : Rep 920808 (Array.ofFn (n := degree) fun N =>
     UInt32.ofNat (3 * (N.val / 3) + (N.val % 3 + 2) % 3)) (gP 41) := by
   have hl : LOK NWP KAP KBP (Int.ofNat 42) := lokP (by decide)
@@ -82,7 +80,14 @@ theorem rep_shift : Rep 920808 (Array.ofFn (n := degree) fun N =>
   have e19 := zck_all 19 h19
   unfold zck at e19
   have e19' : (Bool.rec false (Nat.beq (KBP 41) 0)
-      (Nat.beq (KAP 41) (CFSG.KC.MonsterConv.Perm.ones 306936)) : Bool) = true := e19
+      (Nat.beq (KAP 41) (CFSG.KC.MonsterConv.Perm.ones 306936)) : Bool) = true := by
+    have hb : Nat.blt 19 19 = false := by decide
+    rw [hb] at e19
+    unfold andB at e19
+    generalize Nat.beq (KAP 41) (CFSG.KC.MonsterConv.Perm.ones 306936) = a at e19 ⊢
+    generalize Nat.beq (KBP 41) 0 = b at e19 ⊢
+    generalize RouteP.wordOK NWP [] 41 19 = c at e19
+    exact e19
   have ea : Nat.beq (KAP 41) (CFSG.KC.MonsterConv.Perm.ones 306936) = true := by
     cases h : Nat.beq (KAP 41) (CFSG.KC.MonsterConv.Perm.ones 306936)
     · rw [h] at e19'
@@ -95,13 +100,13 @@ theorem rep_shift : Rep 920808 (Array.ofFn (n := degree) fun N =>
   have hkb := Nat.eq_of_beq_eq_true eb
   intro N hN
   rw [idx_of_lt _ hN, Perm.smul_def, gT_apply hl, ap_ofFn _ hN,
-    toNat_ofNat_of_lt (by change 3 * (N / 3) + (N % 3 + 2) % 3 < 2 ^ 32; omega)]
+    CFSG.toNat_ofNat_lt (by change 3 * (N / 3) + (N % 3 + 2) % 3 < 2 ^ 32; omega)]
   unfold eL
   rw [ite_eq_left hN]
   change _ = 3 * pR (NWP 41) (N / 3) + (N % 3 + (2 * kv (KAP 41) (KBP 41) (pR (NWP 41) (N / 3))) % 3) % 3
   rw [hR _ (by omega)]
   unfold kv
-  rw [hka, hkb, testBit_onesW, decide_eq_true (by omega : N / 3 < 306936), Nat.zero_testBit]
+  rw [hka, hkb, KDense.InitAux.testBit_ones', decide_eq_true (by omega : N / 3 < 306936), Nat.zero_testBit]
   simp
 
 theorem genTabs_rep_of (hm : Rep 920808 (mTabs ())[0]! (gP 0) ∧ Rep 920808 (mTabs ())[1]! (gP 1)) :
@@ -115,7 +120,7 @@ theorem genTabs_rep_of (hm : Rep 920808 (mTabs ())[0]! (gP 0) ∧ Rep 920808 (mT
       ← getElem!_pos (xTabs ()) i (by rw [hx]; exact h11)]
     unfold xTabs
     simp only
-    rw [getElem!_map_range _ h11]
+    rw [CFSG.getElem!_map_range _ h11]
     unfold gq
     rw [ite_eq_left h11]
     exact presRun_rep hm (28 + i) (by omega)
@@ -123,7 +128,7 @@ theorem genTabs_rep_of (hm : Rep 920808 (mTabs ())[0]! (gP 0) ∧ Rep 920808 (mT
       ← getElem!_pos (zTabs ()) (i - (xTabs ()).size) (by rw [hx, hz]; omega), hx]
     unfold zTabs
     simp only
-    rw [getElem!_map_range _ (by omega)]
+    rw [CFSG.getElem!_map_range _ (by omega)]
     unfold gq
     rw [ite_eq_right h11]
     by_cases h21 : i = 21

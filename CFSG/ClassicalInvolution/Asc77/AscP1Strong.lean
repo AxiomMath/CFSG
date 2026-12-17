@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Asc77.WP2Thompson
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Goldschmidt
 public import CFSG.Goldschmidt.Steps.G3aBorel
 public import CFSG.StronglyEmbedded.UniqueCosetEnd
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurReeJ1
 
 public section
 
@@ -12,23 +15,6 @@ namespace CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {p f : ℕ} [Fact p.Prime]
-
-theorem not_isSolvable_of_mem_mod {G : Type} [Group G] {Ω : Set (Subgroup G)}
-    (hΩ : HypOmegaMod p f Ω) {K : Subgroup G} (hK : K ∈ Ω) {z : G}
-    (hz : IsUniqueInvolution K z) : ¬ Group.IsSolvable ↥K := by
-  intro hsolv
-  obtain ⟨z', hz'⟩ := hΩ.classical K hK
-  have hperf : Group.IsPerfect ↥K := hz'.perfect
-  have hnt : Nontrivial ↥K := ⟨⟨⟨z, hz.mem⟩, 1, fun h => hz.ne_one (congrArg Subtype.val h)⟩⟩
-  have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial (G := ↥K)
-  rw [hperf.commutator_eq_top] at hlt
-  exact lt_irrefl _ hlt
-
-theorem isUniqueInvolution_le_centralizer {G : Type} [Group G] {K : Subgroup G} {z : G}
-    (hz : IsUniqueInvolution K z) : K ≤ Subgroup.centralizer ({z} : Set G) := by
-  intro w hw
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact (hz.commute_of_mem hw).symm
 
 theorem false_of_bender_of_not_isSolvable {G : Type} [Group G] [Finite G]
     (hB : fusionIsBenderGroup G) {K : Subgroup G} {z : G} (hz2 : orderOf z = 2)
@@ -57,19 +43,9 @@ theorem false_of_bender_of_not_isSolvable {G : Type} [Group G] [Finite G]
       have := Subgroup.orderOf_dvd_natCard (M ⊓ M.map (MulAut.conj k⁻¹).toMonoidHom) hmem
       rwa [hz2] at this
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd)
-  have : Group.IsSolvable ↥M := CFSG.StronglyEmbedded.UniqueCoset.isSolvable_normalizer_sylow T
+  have : Group.IsSolvable ↥M := ProperTwoGeneratedCore.Lemma37.isSolvable_normalizer_sylow T
   exact hKns (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKM)
     (Subgroup.inclusion_injective hKM))
-
-theorem center_eq_bot_of_isSimpleGroup_nonabelian {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have : a ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp this b).symm
 
 theorem exists_isPGroup_of_mem_mod {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
     (hΩ : HypOmegaMod p f Ω) (hp : p ≠ 2) {K : Subgroup G} (hK : K ∈ Ω) {z : G}
@@ -169,7 +145,7 @@ theorem false_of_card_eq_eight_mul_odd {G : Type} [Group G] [Finite G] [IsSimple
     have h3 := QuotientGroup.eq.mp h2
     rw [hbot, Subgroup.mem_bot, inv_mul_eq_one] at h3
     exact h3
-  rw [center_eq_bot_of_isSimpleGroup_nonabelian hnab] at hzc
+  rw [center_eq_bot_of_nonabelian hnab] at hzc
   exact hz.ne_one (Subgroup.mem_bot.mp hzc)
 
 theorem l17_8 : L17_8 p f := by
@@ -180,8 +156,8 @@ theorem l17_8 : L17_8 p f := by
   have hK := hs.mem
   obtain ⟨z, hz⟩ := hΩ.exists_uniqueInvolution hp hq hK
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one
-  have hKz := isUniqueInvolution_le_centralizer hz
-  have hKns := not_isSolvable_of_mem_mod hΩ hK hz
+  have hKz := Q3.PhilipHall.Frame.le_centralizer_of_unique hz
+  have hKns := StronglyEmbedded.UniqueCoset.not_isSolvable_of_mem hΩ hK hz
   have hnab : ∃ a b : G, a * b ≠ b * a := by
     by_contra hcon
     have hcon' : ∀ a b : G, a * b = b * a := by
@@ -209,7 +185,7 @@ theorem l17_8 : L17_8 p f := by
       ⟨p', f', hp'.out, hodd, hf0, hKcard⟩
     have hc := CFSG.GorensteinWalter.psl2_card_formula (GaloisField p' f') hodd'
     rw [hKcard] at hc
-    obtain ⟨j, hj, hj4⟩ := CFSG.ClassicalInvolution.Hat2A7.psl2_card_eq_four_mul_odd hmod
+    obtain ⟨j, hj, hj4⟩ := psl2_card_two_part hmod
     have hcardG : Nat.card G = 2 ^ 2 * j := by
       rw [Nat.card_congr e.toEquiv]
       exact hc.trans (hj4.trans (by norm_num))
@@ -227,7 +203,7 @@ theorem l17_8 : L17_8 p f := by
     have := Nat.odd_iff.mp hj
     omega
   ·
-    obtain ⟨j, hj, hj8⟩ := CFSG.ClassicalInvolution.Hat2A7.ordRee_eq_eight_mul_odd m
+    obtain ⟨j, hj, hj8⟩ := ComponentClassification.WalterSchur.ordRee_eq_eight_mul m
     exact false_of_card_eq_eight_mul_odd hΩ hp hK hz hnab hj (by rw [hcard, hj8]; norm_num)
   ·
     have hcardG : Nat.card G = 2 ^ 3 * 21945 := by

@@ -65,3 +65,38 @@ end Frame
   (MulAut.conj : Q →* MulAut Q).range
 
 end CFSG.OddStandard.HigherRank.G2Three.Sec1
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+
+public theorem y4_Sσ_eq_sup {Γ : Type} [Group Γ] (fr : Frame Γ) :
+    fr.Sσ = fr.S ⊔ Subgroup.closure {fr.σ} := by
+  have hset : ({fr.a₁, fr.b₁, fr.a₂, fr.b₂, fr.h₀, fr.σ} : Set Γ) =
+      ({fr.a₁, fr.b₁, fr.a₂, fr.b₂, fr.h₀} : Set Γ) ∪ {fr.σ} := by
+    ext x
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]
+    tauto
+  change Subgroup.closure ({fr.a₁, fr.b₁, fr.a₂, fr.b₂, fr.h₀, fr.σ} : Set Γ) =
+    fr.S ⊔ Subgroup.closure {fr.σ}
+  rw [hset, Subgroup.closure_union]
+  rfl
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+
+public lemma innerAut_normal (Q : Type) [Group Q] : (innerAut Q).Normal := by
+  change ((MulAut.conj : Q →* MulAut Q).range).Normal
+  refine ⟨fun n hn g => ?_⟩
+  obtain ⟨q, rfl⟩ := MonoidHom.mem_range.mp hn
+  exact ⟨g q, by ext x; simp [mul_assoc]⟩
+
+end CFSG.OddStandard.HigherRank.YamadaG23

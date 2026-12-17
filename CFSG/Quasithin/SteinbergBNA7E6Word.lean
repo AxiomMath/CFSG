@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.SteinbergBNA7Transvection
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftSectionRank
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public noncomputable section
 
@@ -101,11 +104,6 @@ theorem gl_eq_one_of_fix {g : LinearMap.GeneralLinearGroup (ZMod 2) V} {U W : Su
   rw [map_add, hU u hu, hW w hw]
   rfl
 
-theorem fin3_cases {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) : ∀ k, P k := by
-  intro k
-  fin_cases k
-  exacts [h0, h1, h2]
-
 section Plane
 
 variable (hβ : β.IsAlt) {p q : V}
@@ -134,7 +132,7 @@ theorem transv_triple_left (hpq : β p q = 1) (k : Fin 3) :
     rw [transv_apply, map_add, hβ.self_eq_zero, hpq, zero_add, one_smul, add_comm p q, add_assoc,
       zmod_two_add_self, add_zero]
   revert k
-  refine fin3_cases ?_ ?_ ?_
+  refine forall_fin_three ?_ ?_ ?_
   · rw [Equiv.swap_apply_of_ne_of_ne (by decide) (by decide)]
     exact h0
   · rw [Equiv.swap_apply_left]
@@ -144,7 +142,7 @@ theorem transv_triple_left (hpq : β p q = 1) (k : Fin 3) :
 
 theorem transv_triple_right (hpq : β p q = 1) (k : Fin 3) :
     (transv hβ q : V →ₗ[ZMod 2] V) (![p, q, p + q] k) = ![p, q, p + q] (Equiv.swap 0 2 k) := by
-  have hqp : β q p = 1 := (isAlt_apply_comm hβ q p).trans hpq
+  have hqp : β q p = 1 := (alt_comm hβ q p).trans hpq
   have h0 : (transv hβ q : V →ₗ[ZMod 2] V) p = p + q := by
     rw [transv_apply, hqp, one_smul]
   have h1 := transv_apply_self hβ q
@@ -152,7 +150,7 @@ theorem transv_triple_right (hpq : β p q = 1) (k : Fin 3) :
     rw [transv_apply, map_add, hβ.self_eq_zero, hqp, add_zero, one_smul, add_assoc,
       zmod_two_add_self, add_zero]
   revert k
-  refine fin3_cases ?_ ?_ ?_
+  refine forall_fin_three ?_ ?_ ?_
   · rw [Equiv.swap_apply_left]
     exact h0
   · rw [Equiv.swap_apply_of_ne_of_ne (by decide) (by decide)]
@@ -630,7 +628,7 @@ theorem e6_transvection_word_three_S3_factors [FiniteDimensional (ZMod 2) V] (h�
   have hnd : (β.restrict U).Nondegenerate := by
     refine ⟨fun x hx => Subtype.ext (hsep x x.2 fun j => hx ⟨e j, heU j⟩),
       fun y hy => Subtype.ext (hsep y y.2 fun j => ?_)⟩
-    rw [isAlt_apply_comm hβ]
+    rw [alt_comm hβ]
     exact hy ⟨e j, heU j⟩
   have hcompl : IsCompl U (β.orthogonal U) :=
     LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate hβ.isRefl hnd

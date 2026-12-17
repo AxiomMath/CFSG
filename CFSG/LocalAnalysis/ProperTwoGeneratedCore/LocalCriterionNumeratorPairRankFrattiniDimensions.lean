@@ -12,15 +12,6 @@ open scoped IsMulCommutative
 
 universe u v
 
-theorem elementary_subgroup {p : ℕ} {V : Type v} [Group V]
-    [IsElementaryAbelian p V] (K : Subgroup V) : IsElementaryAbelian p K := by
-  refine { toIsMulCommutative := inferInstance, exponent_dvd_p := ?_ }
-  apply Monoid.exponent_dvd_of_forall_pow_eq_one
-  intro x
-  apply Subtype.ext
-  exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-    (IsElementaryAbelian.exponent_dvd_p p V) x.val
-
 theorem elementary_card_eq_pow_finrank {p : ℕ} [Fact p.Prime]
     {V : Type v} [Group V] [Finite V] [IsElementaryAbelian p V] :
     Nat.card V = p ^ Module.finrank (ZMod p) (Additive V) := by
@@ -49,13 +40,13 @@ theorem frattini_cyclic_fixed_finrank
     let : IsElementaryAbelian p (P ⧸ frattini P) :=
       (GroupTheory.frattini_elementary_quotient hP).2.2.2.1
     let : IsElementaryAbelian p (actorFixedSubgroup (I := P ⧸ frattini P) w) :=
-      elementary_subgroup (actorFixedSubgroup (I := P ⧸ frattini P) w)
+      RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := P ⧸ frattini P) w)
     Module.finrank (ZMod p) (Additive (actorFixedSubgroup (I := P ⧸ frattini P) w)) ≤ 1 := by
   let := frattiniQuotientAction (A := A) (P := P)
   let : IsElementaryAbelian p (P ⧸ frattini P) :=
     (GroupTheory.frattini_elementary_quotient hP).2.2.2.1
   let : IsElementaryAbelian p (actorFixedSubgroup (I := P ⧸ frattini P) w) :=
-    elementary_subgroup (actorFixedSubgroup (I := P ⧸ frattini P) w)
+    RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := P ⧸ frattini P) w)
   apply elementary_finrank_le_of_card_le
   simpa only [pow_one] using (frattini_cyclic_fixed_card hP hpodd w t hw hwt ht hcyclic).2.2
 

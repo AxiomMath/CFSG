@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4OutCovB
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsReal
-public import Certificates.Certificate22971
+import Certificates.Kernel.L34Cov.SigmaGlue
+import Certificates.Kernel.L34W.OutCovGlue
 
 public section
 
@@ -18,8 +19,8 @@ theorem outCov_parts :
       rT t₀ i₀ = ρ → invar κ i₀ = true →
         c3Case (indexOf (enumBFS 42 gensS 20160).tabs) (enumBFS 42 gensS 20160).tabs κ t₀ i₀ =
           true ∧ c4Case κ t₀ i₀ = true ∧ c5Case κ t₀ i₀ = true := by
-  have h := Certificates.certificate22971
-  simp only [outCovOK, Bool.and_eq_true, List.all_eq_true, allBelow_eq_true] at h
+  have h := CertificateChecks.KernelL34W.outCovOK_true
+  simp only [outCovOK, Bool.and_eq_true, List.all_eq_true, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨hI, h⟩ := h
   refine ⟨hI, fun κ hκ ρ hρ t₀ ht₀ i₀ hi₀ hrt hinv => ?_⟩
   have h1 := h κ hκ ρ hρ t₀ ht₀ i₀ hi₀
@@ -96,9 +97,9 @@ theorem l34OuterCentralizerCosetFact :
   obtain ⟨i₀, hi₀, t₀, ht₀, hρdec, hinv, hβE⟩ := exists_betaE hQ hI hκ hρR hρN hβ
   have hρ0 : TabRep (rT t₀ i₀) ρ := hρdec ▸ tabRep_rT hi₀
   have hc3 := (hcert κ (kGensB_eq ▸ hκK) ρT hρT t₀ ht₀ i₀ hi₀ (hρ0.tab_eq hρrep) hinv).1
-  obtain ⟨j, hj, t, ht, hrdec⟩ := exists_decomp hrR hrN
+  obtain ⟨j, hj, t, ht, hrdec⟩ := CertificateChecks.KernelL34Cov.exists_decomp_k hrR hrN
   have hr0 : TabRep (rT t j) r := hrdec ▸ tabRep_rT hj
-  simp only [c3Case, allBelow_eq_true] at hc3
+  simp only [c3Case, KS.BfsReplay.allBelow_iff] at hc3
   have h := hc3 t ht j hj
   have hp1 : commB (rT t j) (rT t₀ i₀) = true := (commB_iff hr0 hρ0).2 hrρ
   have hp2 : (comp 42 (rT t j) (rT t j) == idTab 42) = true :=

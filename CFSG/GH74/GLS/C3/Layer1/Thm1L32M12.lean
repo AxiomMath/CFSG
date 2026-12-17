@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.KGroups.TwoM12Fixed
 public import CFSG.GH74.GLS.C3.Layer1.Thm1L32Stable
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.GH74.E2.CompCertsMathieu
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +28,7 @@ theorem inner_sq_eq_t
   have ht1 : t ≠ 1 := (orderOf_eq_prime_iff.1 hc.orderOf_t).2
   have htt₁ : t₁ = t := by
     have hmem : t₁ ∈ zpowers t := hc.center_eq ▸ ht₁c
-    rcases eq_one_or_eq_of_mem_zpowers hc.orderOf_t hmem with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hc.orderOf_t hmem with h1 | h1
     · exfalso
       rw [h1, orderOf_one] at ht₁2
       omega
@@ -47,7 +50,7 @@ theorem inner_sq_eq_t
     rw [hu] at h1
     calc x * u = (u * x * u⁻¹) * u := by rw [h1]
       _ = u * x := by group
-  rcases eq_one_or_eq_of_mem_zpowers hc.orderOf_t (hc.center_eq ▸ huu) with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hc.orderOf_t (hc.center_eq ▸ huu) with h1 | h1
   ·
     exfalso
     have hπuu : π u * π u = 1 := by rw [← map_mul, h1, map_one]
@@ -121,7 +124,7 @@ theorem mem_pPrimeCoreOf_of_barMk_eq_one {Λ : Subgroup G} (hΛY : Λ ≤ centra
       exact h2
     exact Odd.of_dvd_nat TwoThin.odd_card_ker_barMk (Subgroup.card_dvd_of_injective ι hι)
   have hle : ψ.ker ≤ pPrimeCore 2 ↥Λ :=
-    GroupTheory.le_pPrimeCore_of_normal hn (Nat.coprime_two_left.2 hodd)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hn (Nat.coprime_two_left.2 hodd)
   have hmem : (⟨a, ha⟩ : ↥Λ) ∈ pPrimeCore 2 ↥Λ := hle h
   exact ⟨⟨a, ha⟩, hmem, rfl⟩
 
@@ -193,7 +196,7 @@ theorem Stable32.false_of_2M12
     rwa [orderOf_barMk_wY E.hf2, pow_two] at this
   have hc0L : barMk ↥(centralizer ({f} : Set G)) (wY f) ∈ L := by
     by_contra hnot
-    have hRC : RankCertified ↥L 3 := (rank3_M12 h2M.2.2).of_quotient (center ↥L)
+    have hRC : RankCertified ↥L 3 := (E2.rankCertified_of_isSporadic_M12 h2M.2.2).of_quotient (center ↥L)
     exact not_rankCertified_three_of_gen4 (gen4_barQ hG.gen4 f) hc0c hc0sq hnot hRC
   let tL : ↥L := ⟨barMk ↥(centralizer ({f} : Set G)) (wY f), hc0L⟩
   have htL2 : orderOf tL = 2 := by
@@ -296,7 +299,7 @@ theorem Stable32.false_of_2M12
             inv_one]
         rw [h1, h2, one_mul]
       have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥(centralizer ({f} : Set G)))) :=
-        TwoThin.odd_card_pPrimeCore _
+        EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
       have hdvd1 : orderOf (cY * cY * (wY f)⁻¹) ∣ 2 ^ (i + 1) := orderOf_dvd_of_pow_eq_one hN
       have hdvd2 : orderOf (cY * cY * (wY f)⁻¹) ∣
           Nat.card ↥(pPrimeCore 2 ↥(centralizer ({f} : Set G))) := by

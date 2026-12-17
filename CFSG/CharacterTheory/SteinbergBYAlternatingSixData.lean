@@ -1,8 +1,11 @@
 module
 
-public import Certificates.Certificate18002
 public import Mathlib.CategoryTheory.Category.Init
 public import Mathlib.Data.Rat.Floor
+import Certificates.Kernel.Misc.Perm.A6Rep
+import Certificates.Kernel.Misc.Perm.A6RepInv
+import Certificates.Kernel.Misc.Perm.A6RepNorton
+public import CFSG.CharacterTheory.SteinbergBYAlternatingSixDefs
 
 public section
 
@@ -150,7 +153,7 @@ theorem totalCheckVec_spec (v : Vector (Fin 6) 6) (h : totalCheckVec v = true) :
 theorem exists_mapsTotal_of_isSwap (σ : Perm (Fin 6)) (hσ : σ.IsSwap) (j : Fin 6) :
     ∃ i, MapsTotal σ j i := by
   have h := totalCheckIfSwap_all σ
-  have hc : σ.support.card = 2 := Perm.card_support_eq_two.mpr hσ
+  have hc : σ.supportFinset.card = 2 := Perm.card_supportFinset_eq_two.mpr hσ
   simp only [totalCheckIfSwap, hc, ite_true] at h
   have h' := totalCheckVec_spec (Vector.ofFn σ) h
   have hv : (fun x => (Vector.ofFn σ)[x]) = ⇑σ := funext fun x => by simp
@@ -298,9 +301,6 @@ theorem kronPerm_one : kronPerm 1 = 1 := by
   simp only [kronPerm, map_one, kron16_one]
   exact Matrix.map_one ofPrime ofPrime.map_zero ofPrime.map_one
 
-theorem invCheckIfThreeCycle_all : ∀ σ : Perm (Fin 6), invCheckIfThreeCycle σ = true :=
-  Certificates.certificate18002.1
-
 theorem invCheckOfKron_spec (K : Vector (Vector FieldFour 16) 16) (h : invCheckOfKron K = true) :
     untab K * basis8 = basis8 * untab (rep8aOfKron K) := by
   unfold invCheckOfKron at h
@@ -308,8 +308,8 @@ theorem invCheckOfKron_spec (K : Vector (Vector FieldFour 16) 16) (h : invCheckO
 
 theorem kronPerm_mul_basis8_of_isThreeCycle (σ : Perm (Fin 6)) (hσ : σ.IsThreeCycle) :
     ∃ X, kronPerm σ * basis8 = basis8 * X := by
-  have h := invCheckIfThreeCycle_all σ
-  have hc : σ.support.card = 3 := hσ.card_support
+  have h := CertificateChecks.KernelMisc.A6Rep.invAll σ
+  have hc : σ.supportFinset.card = 3 := hσ.card_supportFinset
   simp only [invCheckIfThreeCycle, hc, ite_true, invCheckPerm] at h
   have h' := invCheckOfKron_spec _ h
   rw [untab_rep8aOfKron, untab_kronOfTabs, untab_heartTab, untab_heartTab_totalVec] at h'
@@ -366,9 +366,6 @@ theorem cert4a_check : cert4a.check rep4aTab = true := by decide +kernel
 
 theorem cert4b_check : cert4b.check rep4bTab = true := by decide +kernel
 
-theorem cert8a_check : cert8a.check rep8aTab = true :=
-  Certificates.certificate18002.2.1
-
 variable {K : Type*} [Field K]
 
 theorem isIrreducible_rep1 (φ : ZMod 2 →+* K) : (matrixBaseChange φ rep1).IsIrreducible :=
@@ -382,7 +379,7 @@ theorem isIrreducible_rep4b (φ : ZMod 2 →+* K) : (matrixBaseChange φ rep4b).
   cert4b.isIrreducible_of_check φ rep4b rep4bTab untab_rep4bTab cert4b_check
 
 theorem isIrreducible_rep8a (φ : FieldFour →+* K) : (matrixBaseChange φ rep8a).IsIrreducible :=
-  cert8a.isIrreducible_of_check φ rep8a rep8aTab untab_rep8aTab' cert8a_check
+  cert8a.isIrreducible_of_check φ rep8a rep8aTab untab_rep8aTab' CertificateChecks.KernelMisc.A6Rep.cert8aOK
 
 theorem isIrreducible_rep8b (φ : FieldFour →+* K) : (matrixBaseChange φ rep8b).IsIrreducible := by
   rw [rep8b, matrixBaseChange_comp]
@@ -393,9 +390,6 @@ theorem powImages_apply (σ : Perm (Fin 6)) (n : ℕ) (x : Fin 6) :
   induction n generalizing x with
   | zero => simp [powImages]
   | succ n ih => simp [powImages, composeImages, ih, pow_succ']
-
-theorem classCheck_eq : classCheck = true :=
-  Certificates.certificate18002.2.2.1
 
 theorem classCheckWith_spec (all : Multiset (Vector (Fin 6) 6)) (h : classCheckWith all = true) :
     ∀ v ∈ all, classCheckElem v = true := by
@@ -411,7 +405,7 @@ theorem exists_conj_classReps (g : alternatingGroup (Fin 6)) (hg : g ^ 45 = 1) :
     ∃ j : Fin 5, ∃ c : alternatingGroup (Fin 6),
       ∀ x, (g : Perm (Fin 6)) ((c : Perm (Fin 6)) x) = (c : Perm (Fin 6)) classReps[j][x] := by
   have h : ∀ v ∈ allImages, classCheckElem v = true :=
-    classCheckWith_spec allImages classCheck_eq
+    classCheckWith_spec allImages CertificateChecks.KernelMisc.A6Rep.classAll
   have hg' := h (Vector.ofFn ⇑(g : Perm (Fin 6)))
     (Multiset.mem_map.mpr ⟨g, Finset.mem_univ_val g, rfl⟩)
   rw [classCheckElem, Bool.or_eq_true] at hg'
@@ -454,10 +448,7 @@ theorem trace_rep8b_fiveCycle : Matrix.trace (rep8b fiveCycle) = ω := by
   rw [← AddMonoidHom.map_trace, trace_rep8a_fiveCycle, frob_ω₂]
 
 @[expose] noncomputable def omegaClass : Finset (alternatingGroup (Fin 6)) :=
-  Finset.univ.filter fun g => (g : Perm (Fin 6)).support.card = 5 ∧ Matrix.trace (rep8a g) = ω₂
-
-theorem classSumCheck_eq : classSumCheck = true :=
-  Certificates.certificate18002.2.2.2
+  Finset.univ.filter fun g => (g : Perm (Fin 6)).supportFinset.card = 5 ∧ Matrix.trace (rep8a g) = ω₂
 
 theorem isOmegaScalar_spec (S : Vector (Vector FieldFour 8) 8) (h : isOmegaScalar S = true) :
     untab S = ω₂ • 1 := by
@@ -486,19 +477,19 @@ theorem untab_sumFiveCycles (s : Multiset (alternatingGroup (Fin 6))) :
 
 theorem untab_selectFiveCycle (g : alternatingGroup (Fin 6)) :
     untab (selectFiveCycle g) =
-      if (g : Perm (Fin 6)).support.card = 5 ∧ Matrix.trace (rep8a g) = ω₂ then kron16F g
+      if (g : Perm (Fin 6)).supportFinset.card = 5 ∧ Matrix.trace (rep8a g) = ω₂ then kron16F g
       else 0 := by
   have hK : Matrix.trace (untab (kronTab g) * untab basisProj) = Matrix.trace (rep8a g) := by
     rw [untab_kronTab, untab_basisProj, ← trace_rep8a_eq]
   unfold selectFiveCycle selectOmega
   rw [hK]
-  by_cases h5 : (g : Perm (Fin 6)).support.card = 5 <;>
+  by_cases h5 : (g : Perm (Fin 6)).supportFinset.card = 5 <;>
     by_cases ht : Matrix.trace (rep8a g) = ω₂ <;> simp [h5, ht, untab_kronTab, zeroTab16]
 
 theorem sum_omegaClass_rep8a :
     ∑ g ∈ omegaClass, rep8a g = ω₂ • (1 : Matrix (Fin 8) (Fin 8) FieldFour) := by
   have h : untab (rep8aOfKron (sumFiveCycles (Finset.univ : Finset (alternatingGroup (Fin 6))).val))
-      = ω₂ • 1 := isOmegaScalar_spec _ classSumCheck_eq
+      = ω₂ • 1 := isOmegaScalar_spec _ CertificateChecks.KernelMisc.A6Rep.sumAll
   rw [untab_rep8aOfKron, untab_sumFiveCycles] at h
   have hsum : ((Finset.univ : Finset (alternatingGroup (Fin 6))).val.map
       fun g => untab (selectFiveCycle g)).sum = ∑ g ∈ omegaClass, kron16F g := by

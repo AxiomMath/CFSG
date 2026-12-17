@@ -12,6 +12,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Fi24K.NoSevenPrime
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Fi24K.Planes
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Fi24K.Pure
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Fi24K.Solvable
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -143,7 +147,7 @@ theorem exists_he_normal_fi24 (hb : LieOrderBridge) (hOrd : SporadicOrdersTable)
     exact ⟨⟨a, hHL a.2⟩, ⟨b, hHL b.2⟩, fun hh => hab (Subtype.ext (by
       simpa using congrArg (fun z : L => (z : J)) hh))⟩
   have hLp : ⁅L, L⁆ = L :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.commutator_eq_self_of_isSimpleGroup hLs hLnab
+    commutator_eq_self_of_simple hLs hLnab
   have hLK : L.subgroupOf W = normalClosure ((H.subgroupOf W : Subgroup W) : Set W) :=
     comap_map_eq_self_of_injective W.subtype_injective _
   have hLn : (L.subgroupOf W).Normal := by
@@ -185,7 +189,7 @@ theorem exists_he_normal_fi24 (hb : LieOrderBridge) (hOrd : SporadicOrdersTable)
       mem_centralizer_iff.mp u.2 q hq
     obtain ⟨S0, hS0⟩ := Q7_sylow
     have hQu : Q7 ≤ normalizer ((zpowers (u : J) : Subgroup J) : Set J) := by
-      refine le_trans ?_ (CFSG.LocalAnalysis.RankThreeTheoremC.centralizer_singleton_le_normalizer_zpowers (u : J))
+      refine le_trans ?_ (ggCentralizer_le_normalizer_zpowers (u : J))
       intro q hq
       exact mem_centralizer_singleton_iff.mpr (hcomm q (hQH hq))
     have hPp : IsPGroup 7 (Q7 ⊔ zpowers (u : J) : Subgroup J) :=
@@ -194,7 +198,7 @@ theorem exists_he_normal_fi24 (hb : LieOrderBridge) (hOrd : SporadicOrdersTable)
     have hPeq : (Q7 ⊔ zpowers (u : J) : Subgroup J) = Q7 :=
       (S0.maximal_isPGroup.eq_of_ge hPp (by rw [hS0]; exact le_sup_left)).trans hS0
     have huQ : (u : J) ∈ Q7 := by
-      have h1' : (u : J) ∈ (Q7 ⊔ zpowers (u : J) : Subgroup J) := mem_sup_right (mem_zpowers _)
+      have h1' : (u : J) ∈ (Q7 ⊔ zpowers (u : J) : Subgroup J) := Subgroup.mem_sup_right (mem_zpowers _)
       rwa [hPeq] at h1'
     obtain ⟨a, b, hab⟩ := hHnab
     have hZH := CFSG.Sporadic.Schreier.center_eq_bot_of_simple hHs hab
@@ -227,7 +231,7 @@ theorem conclusion_of_fi24Prime (hb : LieOrderBridge) (hOrd : SporadicOrdersTabl
   have hcK : Nat.card ↥K = 1255205709190661721292800 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Fi24.card_Fi24prime
   have hZ : Subgroup.center ↥K = ⊥ :=
-    SporCent.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
   have hO : Nat.card (Outer ↥K) = 2 := by
     rw [Nat.card_congr (equivalence e).toEquiv]
     exact CFSG.Sporadic.Schreier.Fi24.card_outer_fi24prime
@@ -348,7 +352,7 @@ theorem conclusion_of_fi24Prime (hb : LieOrderBridge) (hOrd : SporadicOrdersTabl
     ·
       have h3' := (Nat.prime_dvd_prime_iff_eq hdp Nat.prime_three).1 (hdp.dvd_of_dvd_pow h3)
       subst h3'
-      rw [hcK, SporCent.factorization_eq_of_pow_dvd (e := 16) Nat.prime_three (by norm_num)
+      rw [hcK, factorization_eq_of_dvd (k := 16) Nat.prime_three (by norm_num)
         (by norm_num) (by norm_num)] at hd2
       exact absurd (hd2.trans hWdvd) (by norm_num)
     rcases hdp.dvd_mul.1 h' with h5 | h'

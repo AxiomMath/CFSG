@@ -4,22 +4,15 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
 namespace CFSG.SLCentralizerOrderThree
 
 open scoped MatrixGroups
-
-private lemma two_end {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] :
-    (2 : Module.End (ZMod 2) V) = 0 := by
-  rw [show (2 : Module.End (ZMod 2) V) = algebraMap (ZMod 2) (Module.End (ZMod 2) V) 2 by
-    rw [map_ofNat]]
-  rw [show (2 : ZMod 2) = 0 by decide, map_zero]
-
-private lemma add_self_eq_zero_V {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (x : V) :
-    x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 by decide, zero_smul]
 
 private lemma toLin_pow_three {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (g : V ≃ₗ[ZMod 2] V) (hg : g ^ 3 = 1) : g.toLinearMap ^ 3 = 1 := by
@@ -46,7 +39,7 @@ private lemma poly_add_f {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (g : V ≃ₗ[ZMod 2] V) :
     (g.toLinearMap ^ 2 + g.toLinearMap + (1 : Module.End (ZMod 2) V))
       + g.toLinearMap * (g.toLinearMap - 1) = 1 := by
-  have h2 := two_end (V := V)
+  have h2 := char_two (E := V)
   have h : (g.toLinearMap ^ 2 + g.toLinearMap + (1 : Module.End (ZMod 2) V))
       + g.toLinearMap * (g.toLinearMap - 1)
       = 1 + 2 * g.toLinearMap ^ 2 := by noncomm_ring
@@ -62,7 +55,7 @@ private lemma decomp_apply {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 private lemma f_sq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (g : V ≃ₗ[ZMod 2] V) :
     (g.toLinearMap - 1) * (g.toLinearMap - 1) = g.toLinearMap ^ 2 + 1 := by
-  have h2 := two_end (V := V)
+  have h2 := char_two (E := V)
   have h : (g.toLinearMap - 1) * (g.toLinearMap - 1)
       = g.toLinearMap ^ 2 - 2 * g.toLinearMap + 1 := by noncomm_ring
   rw [h, h2, zero_mul, sub_zero]
@@ -104,7 +97,7 @@ private lemma disjoint_ker_range {V : Type*} [AddCommGroup V] [Module (ZMod 2) V
     exact h
   have hzero : (g.toLinearMap ^ 2) u + u = 0 := by
     simpa only [LinearMap.add_apply, one_apply_eq_self] using h1
-  have hu2 : u + u = 0 := add_self_eq_zero_V u
+  have hu2 : u + u = 0 := f2_add_self u
   have h2 : (g.toLinearMap ^ 2) u = u := by
     calc (g.toLinearMap ^ 2) u = (g.toLinearMap ^ 2) u + (u + u) := by rw [hu2, add_zero]
       _ = ((g.toLinearMap ^ 2) u + u) + u := by rw [add_assoc]
@@ -145,7 +138,7 @@ private lemma g_sq_on_range {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have h := poly_eq_zero_on_range g hg hp
   rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self] at h
   have hx : (g.toLinearMap ^ 2) p + g.toLinearMap p = p := by
-    have hp2 : p + p = 0 := add_self_eq_zero_V p
+    have hp2 : p + p = 0 := f2_add_self p
     calc (g.toLinearMap ^ 2) p + g.toLinearMap p
         = (g.toLinearMap ^ 2) p + g.toLinearMap p + (p + p) := by rw [hp2, add_zero]
       _ = ((g.toLinearMap ^ 2) p + g.toLinearMap p + p) + p := by
@@ -154,19 +147,8 @@ private lemma g_sq_on_range {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       _ = p := zero_add p
   calc (g.toLinearMap ^ 2) p
       = ((g.toLinearMap ^ 2) p + g.toLinearMap p) + g.toLinearMap p := by
-        conv_rhs => rw [add_assoc, add_self_eq_zero_V, add_zero]
+        conv_rhs => rw [add_assoc, f2_add_self, add_zero]
     _ = p + g.toLinearMap p := by rw [hx]
-
-private lemma zmod_two_dichotomy (s : ZMod 2) : s = 0 ∨ s = 1 := by
-  have h := ZMod.val_lt s
-  have h01 : s.val = 0 ∨ s.val = 1 := by omega
-  rcases h01 with h0 | h1
-  · exact Or.inl ((ZMod.val_eq_zero s).mp h0)
-  · exact Or.inr ((ZMod.val_eq_one (by norm_num) s).mp h1)
-
-private lemma toLin_pow {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    (g : V ≃ₗ[ZMod 2] V) (i : ℕ) : (g ^ i).toLinearMap = g.toLinearMap ^ i := by
-  simpa using map_pow (LinearEquiv.automorphismGroup.toLinearMapMonoidHom) g i
 
 private lemma comm_preserves_range {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (g a : V ≃ₗ[ZMod 2] V)
@@ -204,8 +186,8 @@ private lemma span_pair_range {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have hli : LinearIndependent (ZMod 2) ![v, g.toLinearMap v] := by
     rw [LinearIndependent.pair_iff]
     intro s t hst
-    rcases zmod_two_dichotomy s with rfl | rfl <;>
-      rcases zmod_two_dichotomy t with rfl | rfl
+    rcases zmod2_cases s with rfl | rfl <;>
+      rcases zmod2_cases t with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · exfalso
       exact hgv0 (by simpa using hst)
@@ -214,7 +196,7 @@ private lemma span_pair_range {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     · exfalso
       apply hgvv
       have h2 : v + g.toLinearMap v = 0 := by simpa using hst
-      have hv2 : v + v = 0 := add_self_eq_zero_V v
+      have hv2 : v + v = 0 := f2_add_self v
       calc g.toLinearMap v = g.toLinearMap v + (v + v) := by rw [hv2, add_zero]
         _ = (g.toLinearMap v + v) + v := by conv_rhs => rw [add_assoc]
         _ = 0 + v := by rw [add_comm (g.toLinearMap v) v, h2]
@@ -273,8 +255,8 @@ private lemma commute_range_eq_pow {V : Type*} [AddCommGroup V] [Module (ZMod 2)
     rw [← mul_apply_eq_comp, ha, mul_apply_eq_comp]
   rw [← hspan, Submodule.mem_span_pair] at hAv
   obtain ⟨c1, c2, hc⟩ := hAv
-  rcases zmod_two_dichotomy c1 with rfl | rfl <;>
-    rcases zmod_two_dichotomy c2 with rfl | rfl
+  rcases zmod2_cases c1 with rfl | rfl <;>
+    rcases zmod2_cases c2 with rfl | rfl
   · exfalso
     exact hAv0 (by simpa using hc.symm)
   · refine ⟨1, ?_⟩
@@ -284,7 +266,7 @@ private lemma commute_range_eq_pow {V : Type*} [AddCommGroup V] [Module (ZMod 2)
       simp
     intro w hw
     have := eq_on_range_of_eq_on_pair g hspan h1 h2 w hw
-    simpa [toLin_pow] using this
+    simpa [nu_coe_pow] using this
   · refine ⟨0, ?_⟩
     have h1 : a.toLinearMap v = (g.toLinearMap ^ 0) v := by simpa using hc.symm
     have h2 : a.toLinearMap (g.toLinearMap v) = (g.toLinearMap ^ 0) (g.toLinearMap v) := by
@@ -292,7 +274,7 @@ private lemma commute_range_eq_pow {V : Type*} [AddCommGroup V] [Module (ZMod 2)
       simp
     intro w hw
     have := eq_on_range_of_eq_on_pair g hspan h1 h2 w hw
-    simpa [toLin_pow] using this
+    simpa [nu_coe_pow] using this
   · refine ⟨2, ?_⟩
     have hG2v : (g.toLinearMap ^ 2) v = v + g.toLinearMap v := g_sq_on_range g hg hv
     have h1 : a.toLinearMap v = (g.toLinearMap ^ 2) v := by
@@ -303,7 +285,7 @@ private lemma commute_range_eq_pow {V : Type*} [AddCommGroup V] [Module (ZMod 2)
       rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_succ', ← pow_succ]
     intro w hw
     have := eq_on_range_of_eq_on_pair g hspan h1 h2 w hw
-    simpa [toLin_pow] using this
+    simpa [nu_coe_pow] using this
 
 private noncomputable def slEquivGL (n : ℕ) :
     SL(n, ZMod 2) ≃* Matrix.GeneralLinearGroup (Fin n) (ZMod 2) :=
@@ -322,18 +304,13 @@ private noncomputable def glEquivSl {W : Type*} [AddCommGroup W] [Module (ZMod 2
         (Module.finBasisOfFinrankEq (ZMod 2) W hW)).symm.trans
       (slEquivGL m).symm)
 
-private lemma zmod_two_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  rcases zmod_two_dichotomy x with h | h
-  · exact absurd h hx
-  · exact h
-
 private lemma toLin'_surjective (n : ℕ) :
     Function.Surjective (Matrix.SpecialLinearGroup.toLin'
       (n := Fin n) (R := ZMod 2)) := by
   intro e
   let M : Matrix (Fin n) (Fin n) (ZMod 2) := LinearMap.toMatrix' e.toLinearMap
   let N : Matrix (Fin n) (Fin n) (ZMod 2) := LinearMap.toMatrix' (e⁻¹).toLinearMap
-  have htoLinM : Matrix.toLin' M = e.toLinearMap := Matrix.toLin'_toMatrix' e.toLinearMap
+  have htoLinM : M.mulVecLin = e.toLinearMap := LinearMap.mulVecLin_toMatrix' e.toLinearMap
   have hcomp : e.toLinearMap * (e⁻¹).toLinearMap = 1 := by
     change (LinearEquiv.automorphismGroup.toLinearMapMonoidHom e) *
       (LinearEquiv.automorphismGroup.toLinearMapMonoidHom e⁻¹) = 1
@@ -348,7 +325,7 @@ private lemma toLin'_surjective (n : ℕ) :
     intro h
     rw [h, zero_mul] at hmul
     exact zero_ne_one hmul
-  have hdet : M.det = 1 := zmod_two_eq_one_of_ne_zero hne
+  have hdet : M.det = 1 := zmod_two_eq_one hne
   refine ⟨⟨M, hdet⟩, ?_⟩
   apply LinearEquiv.toLinearMap_injective
   simpa [htoLinM] using (Matrix.SpecialLinearGroup.toLin'_to_linearMap (R := ZMod 2)
@@ -740,7 +717,7 @@ theorem exists_subgroup_centralizer_eq {m : ℕ} (z : SL(m + 2, ZMod 2)) (hz : o
     have hzl : zL.toLinearMap = Matrix.toLin'
         (((z : SL(m + 2, ZMod 2)) : Matrix (Fin (m + 2)) (Fin (m + 2)) (ZMod 2))) := by
       simpa [zL, φ] using Matrix.SpecialLinearGroup.toLin'_to_linearMap z
-    rw [hzl, map_sub, Matrix.toLin'_one]
+    rw [hzl, map_sub, Matrix.toLin'_apply' 1, Matrix.mulVecLin_one]
     rfl
   have hV : Module.finrank (ZMod 2) V = m + 2 := by
     simp [V]
@@ -797,7 +774,7 @@ theorem exists_subgroup_centralizer_eq {m : ℕ} (z : SL(m + 2, ZMod 2)) (hz : o
         Matrix (Fin (m + 2)) (Fin (m + 2)) (ZMod 2))).mulVec v := by
       intro v
       rw [show φ g = Matrix.SpecialLinearGroup.toLin' g from rfl,
-        Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+        Matrix.SpecialLinearGroup.toLin'_apply]
     rw [show J = Jlin.comap φ from rfl, Subgroup.mem_comap, hJmem (φ g) hφg]
     constructor
     · intro h v hv

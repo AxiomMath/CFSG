@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwapQuasi
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,11 +27,6 @@ theorem perfect_le_of_mul_mem_iff {H M : Subgroup G} (hM : ⁅M, M⁆ = M)
   rw [commutatorElement_def, hHM _ (mul_mem (mul_mem ha hb) (inv_mem ha)) _ (inv_mem hb),
     hHM _ (mul_mem ha hb) _ (inv_mem ha), hHM _ ha _ hb, inv_mem_iff, inv_mem_iff]
   tauto
-
-theorem mem_centralizer_sup {H K : Subgroup G} {x : G} (hH : x ∈ centralizer (H : Set G))
-    (hK : x ∈ centralizer (K : Set G)) : x ∈ centralizer ((H ⊔ K : Subgroup G) : Set G) :=
-  zpowers_le.1 (le_centralizer_iff.1 (sup_le (le_centralizer_iff.1 (zpowers_le.2 hH))
-    (le_centralizer_iff.1 (zpowers_le.2 hK))))
 
 theorem exists_inv_mul_mem_centralizer_of_perfect {A M : Subgroup G}
     [Group.IsSolvable (Outer A)] (hM : ⁅M, M⁆ = M) (hMA : M ≤ normalizer (A : Set G)) {m : G}
@@ -60,7 +60,7 @@ theorem perfect_le_of_forall_inv_mul_mem {N C M : Subgroup G} [Group.IsSolvable 
     exact (mem_normalizer_iff''.1 (hMN x.2) n).1 hn
   have : Group.IsSolvable ψ.range := Group.isSolvable_of_surjective ψ.rangeRestrict_surjective
   intro m hm
-  have h1 := DFunLike.congr_fun (CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
+  have h1 := DFunLike.congr_fun (hom_eq_one
     ((π.comp (inclusion hMN)).codRestrict ψ.range hrange)) ⟨m, hm⟩
   rw [MonoidHom.one_apply, Subtype.ext_iff, MonoidHom.codRestrict_apply] at h1
   exact mem_subgroupOf.1 ((QuotientGroup.eq_one_iff _).1 h1)
@@ -80,15 +80,15 @@ theorem mul_mem_normalizer_iff_of_perm (hne : G₁ ≠ G₂)
     (hb : b ∈ normalizer ((G₁ ⊔ G₂ : Subgroup G) : Set G)) :
     a * b ∈ normalizer (G₁ : Set G) ↔
       (a ∈ normalizer (G₁ : Set G) ↔ b ∈ normalizer (G₁ : Set G)) := by
-  simp only [F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom]
-  rw [← F4Pilot.map_conj_map_conj_toMonoidHom]
+  simp only [mem_normalizer_iff_map]
+  rw [← Subgroup.map_conj_map_conj]
   rcases hperm₁ b hb with hb1 | hb1 <;> rw [hb1]
   · simp
   · rcases hperm₁ a ha with ha1 | ha1 <;> rcases hperm₂ a ha with ha2 | ha2
     · rw [ha1, ha2]
       simp
-    · exact absurd (F4Pilot.map_conj_toMonoidHom_inj.1 (ha1.trans ha2.symm)) hne
-    · exact absurd (F4Pilot.map_conj_toMonoidHom_inj.1 (ha1.trans ha2.symm)) hne
+    · exact absurd (Timmesfeld.RankOne.map_conj_inj.1 (ha1.trans ha2.symm)) hne
+    · exact absurd (Timmesfeld.RankOne.map_conj_inj.1 (ha1.trans ha2.symm)) hne
     · rw [ha1, ha2]
       simp
 
@@ -124,7 +124,7 @@ theorem exists_inv_mul_mem_centralizer_sup [Group.IsSolvable (Outer G₁)]
   obtain ⟨a, haA, ha⟩ := exists_inv_mul_mem_centralizer_of_perfect hM hM₁ hm
   obtain ⟨b, hbB, hb⟩ := exists_inv_mul_mem_centralizer_of_perfect hM hM₂ hm
   have hab : a * b = b * a := mem_centralizer_iff.1 (h₁₂ hbB) a haA
-  refine ⟨a * b, mul_mem (mem_sup_left haA) (mem_sup_right hbB), mem_centralizer_sup ?_ ?_⟩
+  refine ⟨a * b, mul_mem (Subgroup.mem_sup_left haA) (Subgroup.mem_sup_right hbB), FeitThompson.mem_centralizer_sup ?_ ?_⟩
   · rw [show (a * b)⁻¹ * m = b⁻¹ * (a⁻¹ * m) by group]
     exact mul_mem (inv_mem (h₁₂ hbB)) ha
   · rw [show (a * b)⁻¹ * m = a⁻¹ * (b⁻¹ * m) by rw [hab]; group]

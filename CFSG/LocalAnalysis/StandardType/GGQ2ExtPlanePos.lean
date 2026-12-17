@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2PlaneShapes
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -49,19 +50,6 @@ noncomputable section
     U = Submodule.span F {unitVec t b, e'} ∧ z = β • (e' - σ • unitVec t b) ∧
     k = .extension (ε' • (e' - σ • unitVec t b))
 
-theorem exists_ne_two {t : ℕ} (ht : 3 ≤ t) (a c : Fin t) : ∃ i : Fin t, i ≠ a ∧ i ≠ c := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset (Fin t)) ⊆ {a, c} := fun i _ => by
-    by_cases hia : i = a
-    · simp [hia]
-    · simp [hcon i hia]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({a, c} : Finset (Fin t)).card ≤ 2 := Finset.card_le_two
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  omega
-
 theorem vanish_of_mem_span_pair {t : ℕ} {b c : Fin t} {v : V t}
     (h : v ∈ Submodule.span F {unitVec t b, unitVec t c}) {i : Fin t} (hb : i ≠ b) (hc : i ≠ c) :
     v i = 0 := by
@@ -77,7 +65,7 @@ theorem unit_mem_span_pair {t : ℕ} {b c d : Fin t} {s : F} (hs : s ≠ 0)
 
 theorem full_not_mem_span_pair {t : ℕ} (ht : 3 ≤ t) {b c : Fin t} {v : V t} (hv : ∀ i, v i ≠ 0) :
     v ∉ Submodule.span F {unitVec t b, unitVec t c} := fun h => by
-  obtain ⟨i, hib, hic⟩ := exists_ne_two ht b c
+  obtain ⟨i, hib, hic⟩ := exists_ne_ne ht b c
   exact hv i (vanish_of_mem_span_pair h hib hic)
 
 theorem smul_unit_mem_span {t : ℕ} {a : Fin t} {s s'' : F} (hs : s ≠ 0) :
@@ -89,7 +77,7 @@ theorem unit_mem_span_ext {t : ℕ} (ht : 3 ≤ t) {b : Fin t} {e' : V t} (he'i 
     {c : Fin t} {s : F} (hs : s ≠ 0) (h : s • unitVec t c ∈ Submodule.span F {unitVec t b, e'}) :
     c = b := by
   obtain ⟨x, y, hxy⟩ := Submodule.mem_span_pair.mp h
-  obtain ⟨i, hib, hic⟩ := exists_ne_two ht b c
+  obtain ⟨i, hib, hic⟩ := exists_ne_ne ht b c
   have hy : y = 0 := by
     have := congrFun hxy i
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, unitVec, Pi.single_apply, hib, hic,
@@ -115,7 +103,7 @@ theorem full_mem_span_ext {t : ℕ} (ht : 3 ≤ t) {b : Fin t} {e' : V t} (he'b 
     simp [unitVec, he'b, hx0]
   have hy : y ≠ 0 := by
     intro hy0
-    obtain ⟨i, hib, -⟩ := exists_ne_two ht b b
+    obtain ⟨i, hib, -⟩ := exists_ne_ne ht b b
     apply hv i
     rw [← hxy]
     simp [unitVec, hib, hy0]

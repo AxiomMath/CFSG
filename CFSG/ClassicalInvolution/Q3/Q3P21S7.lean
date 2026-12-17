@@ -27,7 +27,7 @@ theorem exists_shortNode_of_config3 {G : Type} [Group G] [Finite G] {Ω : Set (S
     ∃ Us : Subgroup G, Us ≤ ⁅Us, Us⁆ ∧ Commutes K Us ∧
       Us ≤ Subgroup.centralizer ({t} : Set G) ∧
       ∃ W, TwistedB2BlockPair (minusCoeffs_irr 3 1) W K₂ Us := by
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   obtain ⟨T₁, hT₁, hT₁img⟩ := c.exists_twin
   have hT₁tw : IsTwinAt Ω K T₁ z :=
     ⟨hT₁, c.twin_ne hT₁ hT₁img.le, fun M hM hMT => c.commutes_T_of_ne hT₁ hT₁img.le hM hMT,

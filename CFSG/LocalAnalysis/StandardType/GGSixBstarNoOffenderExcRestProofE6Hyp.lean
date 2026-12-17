@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcRestProofE6Plane
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -92,7 +93,7 @@ theorem fixCard_hyp_inl_le (v : Multiplicative (Fin 3 → ZMod 3)) (hv : v ≠ 1
       rfl
     rw [hv', e, fixCard_sq hypPerm modelHomE6 (by rw [← map_pow]; exact
       (by rw [← map_one SemidirectProduct.inl]; congr 1; exact
-        CFSG.RankThree.CentralCover.pow_eq_one_of_zmod _))]
+        pow_eq_one_zmod _))]
     exact fixCard_hyp_single i
 
 end Transfer
@@ -279,7 +280,7 @@ theorem noOffender_hypE6_sylow (A : Subgroup (WeylGroup .E6)) (hAS : A ≤ model
 theorem actNoOffender_hypPerm_E6 : ActNoOffender hypPerm 3 := by
   refine actNoOffender_of_sylow Nat.prime_three (S := modelHomE6.range) ?_
     fun A hAS hA hA1 => ?_
-  · rw [NoOffExc.index_eq_of_card card_range_modelHomE6 NoOffExc.card_weyl_E6
+  · rw [NoOffExc.index_eq_of_card card_range_modelHomE6 HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
       (show 81 * 640 = 51840 by norm_num) (by norm_num)]
     norm_num
   · rw [card_hypE6]

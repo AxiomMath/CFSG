@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39
 public import CFSG.Sporadic.SmallOddCore.CentCoset
 public import Certificates.Data.CFSGNative.PairSchreier.J2Data
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,53 +18,12 @@ namespace HS2B
 
 open CFSG Subgroup CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier
 
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {t x : G} (htt : t * t = 1)
-    (hx : x ∈ zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, htt]
-  have hm : m = 2 * (m / 2) + m % 2 := (Int.mul_ediv_add_emod m 2).symm
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left
-    rw [hm, h, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, h, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-theorem exists_mul_ne_mul {G : Type*} [Group G] (h : IsQuasisimple G) :
-    ∃ a b : G, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := h
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
-
-theorem eq_one_or_eq_of_card_eq_two {G : Type*} [Group G] {H : Subgroup G}
-    (hH : Nat.card H = 2) {a : G} (ha : a ∈ H) (ha1 : a ≠ 1) {x : G} (hx : x ∈ H) :
-    x = 1 ∨ x = a := by
-  rw [Nat.card_eq_two_iff' (1 : H)] at hH
-  obtain ⟨y, -, huniq⟩ := hH
-  by_cases hx1 : x = 1
-  · exact Or.inl hx1
-  · right
-    have h1 : (⟨x, hx⟩ : H) = y := huniq _ fun h => hx1 (congrArg Subtype.val h)
-    have h2 : (⟨a, ha⟩ : H) = y := huniq _ fun h => ha1 (congrArg Subtype.val h)
-    exact congrArg Subtype.val (h1.trans h2.symm)
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card]
-  have h := two_mul_card_alternatingGroup (α := Fin 6)
-  rw [Fintype.card_perm, Fintype.card_fin] at h
-  have h720 : Nat.factorial 6 = 720 := rfl
-  omega
-
-theorem nonempty_equiv_of_lieModel {X : Type} [Group X] (h : Blueprint.LieModel X .PSL 2 3 2) :
-    Nonempty (X ≃* alternatingGroup (Fin 6)) :=
-  CFSG.Blueprint.LieModel.nonempty_mulEquiv_alternating_six h
-
 theorem card_eq_of_lieModel {X : Type} [Group X]
     (h : Blueprint.LieModel (X ⧸ pPrimeCore 2 X) .PSL 2 3 2) :
     Nat.card X = 360 * Nat.card ↥(pPrimeCore 2 X) := by
-  obtain ⟨e⟩ := nonempty_equiv_of_lieModel h
+  obtain ⟨e⟩ := Blueprint.LieModel.nonempty_mulEquiv_alternating_six h
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 X), Nat.card_congr e.toEquiv,
-    card_alternatingGroup_six]
+    CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem card_dvd_two_mul_of_map_le {Y Q : Type*} [Group Y] [Group Q] {t : Y}
     (ht2 : t * t = 1) (ρ : Y →* Q) (hker : ∀ y, ρ y = 1 → y = 1 ∨ y = t) {K : Subgroup Y}
@@ -108,7 +71,7 @@ theorem nonempty_generalizedFitting_equiv {Y Q : Type} [Group Y] [Finite Y] [Gro
     have hcop : Nat.Coprime (Nat.card ↥(pPrimeCore 2 ↥K)) (2 ^ 4) :=
       (Nat.Coprime.pow_left 4 (pPrimeCore_coprime_card (p := 2) (G := ↥K))).symm
     exact Subgroup.eq_bot_of_card_eq _ (Nat.Coprime.eq_one_of_dvd hcop h16)
-  have := isSimpleGroup_of_lieModel_psl2 hKm
+  have := Blueprint.LieModel.isSimpleGroup_psl_two hKm
   let eK : ↥K ≃* ↥K ⧸ pPrimeCore 2 ↥K :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hO.symm)
   have hKs : IsSimpleGroup ↥K := eK.isSimpleGroup
@@ -198,7 +161,7 @@ theorem nonempty_generalizedFitting_equiv {Y Q : Type} [Group Y] [Finite Y] [Gro
       intro d hd
       obtain ⟨k, hk, rfl⟩ := hDK d hd
       rw [← map_mul, ← map_mul, hyK k hk]
-    rcases eq_one_or_eq_of_card_eq_two hcent hWmem hW1 ⟨hWC y hy, hyD⟩ with h | h
+    rcases eq_one_or_eq_of_card_two hcent hWmem hW1 ⟨hWC y hy, hyD⟩ with h | h
     · rcases hker y h with h' | h'
       · rw [h']
         exact one_mem _
@@ -231,7 +194,7 @@ theorem nonempty_generalizedFitting_equiv {Y Q : Type} [Group Y] [Finite Y] [Gro
         have h1 := (commutator_eq_bot_iff_le_centralizer.mp h) hl
         rw [mem_centralizer_iff] at h1
         exact (congrArg Subtype.val (h1 ⟨k, hKC hk⟩ (mem_subgroupOf.mpr hk))).symm
-      obtain ⟨a, b, hab⟩ := exists_mul_ne_mul hL.1
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hL.1
       apply hab
       obtain ⟨i, hi⟩ := mem_zpowers_iff.mp (hLz _ a.2)
       obtain ⟨j, hj⟩ := mem_zpowers_iff.mp (hLz _ b.2)
@@ -300,7 +263,7 @@ theorem nonempty_generalizedFitting_equiv {Y Q : Type} [Group Y] [Finite Y] [Gro
     ⟨zmodCyclicMulEquiv inferInstance⟩
   rw [Nat.card_zpowers, hW4] at key
   obtain ⟨eZ⟩ := key
-  obtain ⟨eA⟩ := nonempty_equiv_of_lieModel hKm
+  obtain ⟨eA⟩ := Blueprint.LieModel.nonempty_mulEquiv_alternating_six hKm
   rw [hgf]
   exact ⟨ePS.symm.trans (MulEquiv.prodCongr ((subgroupOfEquivOfLe hzC).trans eZ.symm)
     ((subgroupOfEquivOfLe hKC).trans (eK.trans eA)))⟩

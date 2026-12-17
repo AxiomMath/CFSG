@@ -173,9 +173,6 @@ theorem fp3Row_add (d : Nat) (a b : V) (i : Nat) :
     fp3Row d (a.add b) i = (fp3Row d a i).add (fp3Row d b i) := by
   simp only [fp3Row, V.add, fp3Blk_or, fp3Blk_and, fp3Blk_xor]
 
-theorem fp3Add_zero (a : V) : a.add V.zero = a := by
-  simp [V.add, V.zero]
-
 theorem fp3Row_fold {d : Nat} (hd : 0 < d) {X Y : V} {i : Nat} (hi : i < d)
     (hX : (fp3Row d X i).wf = true) : ∀ n ≤ d,
       fp3Row d (Nat.fold n (fun k _ acc => acc.add (fp3Term d X Y k)) V.zero) i =

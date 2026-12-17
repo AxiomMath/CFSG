@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c10Env
 public import CFSG.Quasithin.EmptyFaithful.A38c10Num
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -28,7 +31,7 @@ theorem mem_normalizer_omegaOneCenterOf {X : Subgroup G} {g : G}
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
       refine Subgroup.subset_closure ⟨⟨(Subgroup.mem_normalizer_iff.mp hg y).mp hy.1.1, ?_⟩, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_aux hg) y).mp hy.1.2
+      · exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer hg) y).mp hy.1.2
       · calc (g * y * g⁻¹) ^ 2 = g * y ^ 2 * g⁻¹ := conj_pow
           _ = 1 := by rw [hy.2]; group
     | one => simp
@@ -75,9 +78,9 @@ theorem env4_of_ctx (h113 : StageLemma14113) (h36 : Input15336One)
     intro g hg l hl
     rw [← hθ] at hl ⊢
     exact A38c7.conj_mem_thetaOf hg hl
-  have hIN : I ≤ Subgroup.normalizer (L : Set G) := FLc.le_normalizer_of_conj_mem hIL
+  have hIN : I ≤ Subgroup.normalizer (L : Set G) := CFSG.le_normalizer_of_conj hIL
   have hSL : ∀ s ∈ Sgp153 T V₁, ∀ l ∈ L, s * l * s⁻¹ ∈ L := fun s hs l hl => hIL s (hS.1 hs) l hl
-  have hSLn : Sgp153 T V₁ ≤ Subgroup.normalizer (L : Set G) := FLc.le_normalizer_of_conj_mem hSL
+  have hSLn : Sgp153 T V₁ ≤ Subgroup.normalizer (L : Set G) := CFSG.le_normalizer_of_conj hSL
   have hB : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L := A4.isSylowTwoOf_inf_normal hS hLI hIN
   have hSM : Sgp153 T V₁ ≤ M := (inf_le_left : Sgp153 T V₁ ≤ T).trans hh.hyp.T_le
   have hSN : ∀ s ∈ Sgp153 T V₁, ∀ y ∈ Yp, s * y * s⁻¹ ∈ Yp := by
@@ -104,7 +107,7 @@ theorem env4_of_ctx (h113 : StageLemma14113) (h36 : Input15336One)
   have hO : pCoreOf 2 (L ⊔ R153 T V₁ Yp) ≤ R153 T V₁ Yp :=
     S153D.pCoreOf_sup_R153_le c.facts hLIc hLq hRN
   have hsqI : SQTKGroup ↥I := (S153D.lemma_15_3_15_one c.ctx.hyp c.ctx.inH c.facts).sqtk
-  have hsqL : SQTKGroup ↥L := B5.sqtk_of_le hsqI hLI
+  have hsqL : SQTKGroup ↥L := InternalSec.sqtkGroup_mono hsqI hLI
   have hSR : Sgp153 T V₁ ≤ Subgroup.normalizer (R153 T V₁ Yp : Set G) := fun s hs =>
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Yp ⊔ Sgp153 T V₁) (Subgroup.mem_sup_right hs)
   have hSLR : Sgp153 T V₁ ≤ Subgroup.normalizer ((L ⊔ R153 T V₁ Yp : Subgroup G) : Set G) :=

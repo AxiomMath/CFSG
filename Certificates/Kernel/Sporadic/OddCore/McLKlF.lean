@@ -68,13 +68,6 @@ theorem s_cl : ∀ c < McLKlS.cnt * (3 + 3), findPtK McLKlS.cnt McLKlS.T
   fun c hc => slK_spec sCl c (Nat.zero_le _) (by change c < Nat.mul McLKlS.cnt 6; omega)
     (by omega)
 
-theorem sift_eq {X : Nat} (hX : canonK 275 9 (mask 9) (275 * 9) X = true) :
-    mclSift (tabT (unpack 275 9 X)) =
-      siftK 275 9 (mask 9) (275 * 9) (pidn 275 9) McLC.LR McLC.TRI McLC.BP 5 0 X := by
-  unfold mclSift
-  rw [natArr_tabT hX]
-  exact CFSG.KC.J2Cover.siftK_eq McLK.binds McLK.hperm McLC.hl hX
-
 theorem closure_eq : mulClosureH 275 sylAGens 200 = hRec 275 9 McLKlS.cnt McLKlS.T McLKlS.PL ∧
     mulTreeOK 275 sylAGens (hRec 275 9 McLKlS.cnt McLKlS.T McLKlS.PL).1
       (hRec 275 9 McLKlS.cnt McLKlS.T McLKlS.PL).2.1
@@ -100,7 +93,7 @@ theorem sub_ok : subEnumOK 275 200 8 mclSift sylAGens = true := by
     rw [hx]
     simp only [Bool.and_eq_true]
     refine ⟨⟨permOK_unpack c1 c5, ?_⟩, ?_⟩
-    · rw [sift_eq c1]
+    · rw [CertificateChecks.KernelSpor.McLTwo.sift_eq c1]
       exact allN_spec sift_ok j hj'
     · rw [invT_unpack (lt_of_canonK c4) c5]
       exact invOK_unpack c1 c4 c5

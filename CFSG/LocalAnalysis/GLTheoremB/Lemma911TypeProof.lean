@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911ATL
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911SWeak
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -80,15 +81,15 @@ theorem lemma911TypeWeak : Lemma911TypeWeak := by
     · rintro _ ⟨J', hJ', rfl⟩
       obtain ⟨hp3', hJ'M, hsn, hperf, hhat⟩ := hJ'
       refine ⟨le_top, ?_, ?_⟩
-      · have h1 := isSubnormal_comap' M.subtype hsn
+      · have h1 := IsSubnormal.comap M.subtype hsn
         rw [show M.comap M.subtype = ⊤ from Subgroup.subgroupOf_self M] at h1
-        have h2 := isSubnormal_map' π h1
+        have h2 := IsSubnormal.map π h1
         rwa [Subgroup.map_top_of_surjective π (QuotientGroup.mk'_surjective N)] at h2
       · have e1 := quotEquivTwoImage hJ'M hsn
         obtain ⟨f⟩ := hhat.2.2
         have hq : CFSG.Open.IsQuasisimple (↥J' ⧸ CFSG.pCore 2 ↥J') :=
-          ⟨hhat.1, f.isSimpleGroup_congr.2 S7.isSimple_Alt7⟩
-        exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e1 hq
+          ⟨hhat.1, f.isSimpleGroup_congr.2 alt7_simple⟩
+        exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e1 hq
     · rintro _ ⟨J', hJ', rfl⟩
       obtain ⟨hp3', hJ'M, hsn, hperf, hhat⟩ := hJ'
       exact nonempty_quot_center_alt7_of_equiv (quotEquivTwoImage hJ'M hsn) (Or.inr hhat)
@@ -225,15 +226,15 @@ theorem lemma911TypeWeak : Lemma911TypeWeak := by
     have hjN : (⟨(j : G), hJM j.2⟩ : ↥M) ∈ N := (QuotientGroup.eq_one_iff _).1 hj1
     rw [← hNG] at hjN
     have hjP : (j : G) ∈ pCoreOf 2 M := (Subgroup.mem_subgroupOf).1 hjN
-    rw [mem_pCore_two_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     have := pCoreOf_inf_le (r := 2) M J ⟨hjP, j.2⟩
     rwa [inf_eq_right.2 hJM] at this
   have hq : CFSG.Open.IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (quotEquivTwoImage hJle hJX.2.1).symm hJX.2.2.2.2.2
   have hsn : IsSubnormal ι.range (sSup ℒ ⊓ Subgroup.centralizer ({bt} : Set (↥M ⧸ N))) := by
     rw [hιr, hlift]
-    exact isSubnormal_map' π (isSubnormal_comap' M.subtype hJX.2.1)
+    exact IsSubnormal.map π (IsSubnormal.comap M.subtype hJX.2.1)
   exact hLdata.exists_equiv_alt7 hbt3 hbℒ ι hιE hιb hsn hperf (CFSG.pCore 2 ↥J) hO2 hker hq
 
 theorem lemma911S_proved : Lemma911S := lemma911S_of_typeWeak lemma911TypeWeak

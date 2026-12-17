@@ -6,6 +6,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseLinearEqu
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralCore
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourCentralizerTransport
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 namespace CFSG
 end CFSG
@@ -158,7 +159,7 @@ public theorem secondCase_linear_kleinFour_centralizer_le_M
   have hBfull : post.od.F = centralizerIn c.FU (post.od.s : G) := by
     exact (full_fixed_subgroups_of_nilpotent_normalizer_eq
       c.U c.FU w.M post.od.F post.od.B (post.od.s : G)
-      (fittingSubgroupOf_isNilpotent c.U)
+      (fittingSubgroupOf_isNilpotent_local c.U)
       (fittingSubgroupOf_isNormalIn c.U)
       post.od.F_fixed post.od.B_fixed post.od.F_normalizer).1
   have hNFfull : Subgroup.normalizer
@@ -172,7 +173,7 @@ public theorem secondCase_linear_kleinFour_centralizer_le_M
   have hBleM : post.od.B ≤ w.M := by
     rw [post.od.B_fixed]
     exact inf_le_left.trans inf_le_right
-  have hUnormal : IsNormalIn c.U c.H := centralizerSetup_U_isNormalIn_H c
+  have hUnormal : IsNormalIn c.U c.H := U_isNormalIn_H c
   have hUinfS : c.U ⊓ (c.S : Subgroup G) = ⊥ := by
     have hUodd : Odd (Nat.card c.U) := by
       change Odd (Nat.card (oddCoreOf c.H))
@@ -184,7 +185,7 @@ public theorem secondCase_linear_kleinFour_centralizer_le_M
     exact (Subgroup.disjoint_of_coprime_natCard hcop).eq_bot
   have hSNormU : (c.S : Subgroup G) ≤ Subgroup.normalizer (c.U : Set G) :=
     (centralizerSetup_S_le_H c).trans
-      (le_normalizer_of_isNormalIn hUnormal)
+      (le_normalizer_of_isNormalIn_local hUnormal)
   have hHprod : (c.H : Set G) = (c.U : Set G) * ((c.S : Subgroup G) : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left c.U (c.S : Subgroup G) hSNormU]
     rw [sup_comm, fact_2_preamble_H_eq_SU_proved hmin c]

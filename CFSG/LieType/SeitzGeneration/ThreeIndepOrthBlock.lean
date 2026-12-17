@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OrthBlocks
 public import CFSG.LieType.SeitzGeneration.OrthThree
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -109,15 +110,6 @@ section Assembly
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V]
 
-theorem zpow_eq_pow_emod_three {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) (i : ℤ) :
-    g ^ i = g ^ (i % 3).toNat := by
-  have h3 : g ^ (3 : ℤ) = 1 := by exact_mod_cast hg
-  have hnn : (0 : ℤ) ≤ i % 3 := Int.emod_nonneg i (by norm_num)
-  calc g ^ i = g ^ (i % 3 + 3 * (i / 3)) := by rw [Int.emod_add_mul_ediv]
-    _ = g ^ (i % 3) * (g ^ (3 : ℤ)) ^ (i / 3) := by rw [zpow_add, zpow_mul]
-    _ = g ^ (i % 3).toNat := by
-      rw [h3, one_zpow, mul_one, ← zpow_natCast, Int.toNat_of_nonneg hnn]
-
 variable {Q : QuadraticForm K V} {M₁ M₂ : Type} [AddCommGroup M₁] [Module K M₁]
   [AddCommGroup M₂] [Module K M₂]
 
@@ -129,9 +121,9 @@ theorem independent_of_blocks (B₁ : QBlock Q M₁) (B₂ : QBlock Q M₂)
     (hind2 : ∀ c : ℕ, c < 3 → T ^ c = 1 → c = 0) (i j k : ℤ)
     (h : B₁.blkEquiv S hS3 ^ i * B₁.blkEquiv S' hS'3 ^ j * B₂.blkEquiv T hT3 ^ k = 1) :
     (3 : ℤ) ∣ i ∧ (3 : ℤ) ∣ j ∧ (3 : ℤ) ∣ k := by
-  rw [zpow_eq_pow_emod_three (B₁.blkEquiv_pow_three S hS3) i,
-    zpow_eq_pow_emod_three (B₁.blkEquiv_pow_three S' hS'3) j,
-    zpow_eq_pow_emod_three (B₂.blkEquiv_pow_three T hT3) k] at h
+  rw [zpow_eq_natpow_mod (B₁.blkEquiv_pow_three S hS3) i,
+    zpow_eq_natpow_mod (B₁.blkEquiv_pow_three S' hS'3) j,
+    zpow_eq_natpow_mod (B₂.blkEquiv_pow_three T hT3) k] at h
   have hlt : ∀ z : ℤ, (z % 3).toNat < 3 := fun z => by
     have := Int.emod_lt_of_pos z (by norm_num : (0 : ℤ) < 3)
     omega

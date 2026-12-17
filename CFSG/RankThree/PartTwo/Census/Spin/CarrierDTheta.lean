@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierDFork
 public import CFSG.RankThree.PartTwo.Census.Spin.Clifford
 public import CFSG.RankThree.PartTwo.Census.Spin.RootOp
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -53,52 +54,45 @@ noncomputable abbrev crD (i : Fin n) : Cl n := cr (polarizationBasis n) i
 noncomputable abbrev anD (i : Fin n) : Cl n := an (polarizationBasis n) i
 
 theorem isIntOp_E (i : Fin n) : IsIntOp n
-    ((polarization n).typeDSimpleRootBivector (polarizationBasis n) (by omega) i)
-    (rootIntMatrix n hn (.inl i)) := by
+    ((polarization n).typeDBourbakiRootBivector (polarizationBasis n) (by omega) i)
+    (rootIntMatrix n hn (.inl i.rev)) := by
   unfold IsIntOp
-  rw [← E_eq_spinAction n hn]
-  exact hasIntMatrix_E n hn i
+  rw [← SpinPolarizationData.typeDSimpleRootBivector_rev, ← E_eq_spinAction n hn]
+  exact hasIntMatrix_E n hn i.rev
 
 theorem isIntOp_F (i : Fin n) : IsIntOp n
-    ((polarization n).typeDSimpleNegativeRootBivector (polarizationBasis n) (by omega) i)
-    (rootIntMatrix n hn (.inr i)) := by
+    ((polarization n).typeDBourbakiNegativeRootBivector (polarizationBasis n) (by omega) i)
+    (rootIntMatrix n hn (.inr i.rev)) := by
   unfold IsIntOp
-  rw [← F_eq_spinAction n hn]
-  exact hasIntMatrix_F n hn i
+  rw [← SpinPolarizationData.typeDSimpleNegativeRootBivector_rev, ← F_eq_spinAction n hn]
+  exact hasIntMatrix_F n hn i.rev
 
 omit hn in
 theorem chainE_eq (h2 : 2 ≤ n) (i : Fin n) (hi : i.val + 1 < n) :
-    (polarization n).typeDSimpleRootBivector (polarizationBasis n) h2 i =
+    (polarization n).typeDBourbakiRootBivector (polarizationBasis n) h2 i =
       crD n i * anD n ⟨i.val + 1, hi⟩ := by
-  rw [SpinPolarizationData.typeDSimpleRootBivector_def, dite_eq_left hi]
+  rw [SpinPolarizationData.typeDBourbakiRootBivector_def, dite_eq_left hi]
 
 omit hn in
 theorem chainF_eq (h2 : 2 ≤ n) (i : Fin n) (hi : i.val + 1 < n) :
-    (polarization n).typeDSimpleNegativeRootBivector (polarizationBasis n) h2 i =
+    (polarization n).typeDBourbakiNegativeRootBivector (polarizationBasis n) h2 i =
       crD n ⟨i.val + 1, hi⟩ * anD n i := by
-  rw [SpinPolarizationData.typeDSimpleNegativeRootBivector_def, dite_eq_left hi]
+  rw [SpinPolarizationData.typeDBourbakiNegativeRootBivector_def, dite_eq_left hi]
 
 @[expose] def epsW (m : ℕ) (j : Fin n) : ℤ :=
   if j.val + 1 < n then (if m = j.val then 1 else 0) - (if m = j.val + 1 then 1 else 0)
   else (if m + 2 = n then 1 else 0) + (if m + 1 = n then 1 else 0)
 
-theorem D_apply' (m : ℕ) (i j : Fin m) : CartanMatrix.D m i j =
-    if i.val = j.val then 2 else if m ≤ 2 then 0
-    else if i.val + 1 = j.val ∧ j.val + 2 < m then -1
-    else if j.val + 1 = i.val ∧ i.val + 2 < m then -1
-    else if i.val + 3 = m ∧ (j.val + 2 = m ∨ j.val + 1 = m) then -1
-    else if j.val + 3 = m ∧ (i.val + 2 = m ∨ i.val + 1 = m) then -1 else 0 := by
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
-
 theorem col_chain (i : Fin n) (hi : i.val + 1 < n) :
-    (fun j => CartanMatrix.D n j i) = fun j => epsW n i.val j - epsW n (i.val + 1) j := by
+    (fun j => (CartanMatrix.D n).submatrix Fin.rev Fin.rev j i) =
+      fun j => epsW n i.val j - epsW n (i.val + 1) j := by
   funext j
   have := j.isLt
   rw [D_apply', epsW, epsW]
   split_ifs <;> omega
 
 theorem col_fork :
-    (fun j => CartanMatrix.D n j ⟨n - 1, by omega⟩) =
+    (fun j => (CartanMatrix.D n).submatrix Fin.rev Fin.rev j ⟨n - 1, by omega⟩) =
       fun j => epsW n (n - 2) j + epsW n (n - 1) j := by
   funext j
   have := j.isLt
@@ -144,7 +138,7 @@ theorem stage1 (hDx : ∀ i u, u ∈ L → (rootData n hn K).x i u ∈ ⁅H, H�
         (fun j => epsW n (n - 2 - t) j + epsW n (n - 1) j) := by
   induction t with
   | zero =>
-    refine ⟨rootIntMatrix n hn (.inl ⟨n - 1, by omega⟩), ?_, ?_⟩
+    refine ⟨rootIntMatrix n hn (.inl (⟨n - 1, by omega⟩ : Fin n).rev), ?_, ?_⟩
     · exact (isIntOp_E n hn ⟨n - 1, by omega⟩).congr
         (Fork.Eb_eq (polarization n) (polarizationBasis n) (by omega))
     · refine rootOp_congr_w (rootOp_E (R := rootData n hn K) ⟨n - 1, by omega⟩
@@ -170,8 +164,8 @@ theorem stage1 (hDx : ∀ i u, u ∈ L → (rootData n hn K).x i u ∈ ⁅H, H�
       have := congrArg Fin.val h
       simp only at this
       omega
-    refine ⟨rootIntMatrix n hn (.inl ⟨n - 2 - (t + 1), by omega⟩) * Y -
-      Y * rootIntMatrix n hn (.inl ⟨n - 2 - (t + 1), by omega⟩), ?_, ?_⟩
+    refine ⟨rootIntMatrix n hn (.inl (⟨n - 2 - (t + 1), by omega⟩ : Fin n).rev) * Y -
+      Y * rootIntMatrix n hn (.inl (⟨n - 2 - (t + 1), by omega⟩ : Fin n).rev), ?_, ?_⟩
     · exact ((hE.mul hY).sub (hY.mul hE)).congr (bracket_M_P _ hjk)
     · refine rootOp_congr_w (rootOp_bracket hE hY hER hYR (M_P_M _ hij) (P_M_P _ hjk)) ?_
       rw [rootData_CM, col_chain n _ (by simp only; omega), hnt]
@@ -221,7 +215,7 @@ theorem stage2 (hDx : ∀ i u, u ∈ L → (rootData n hn K).x i u ∈ ⁅H, H�
     have hB := rootOp_bracket hE hd hER hdR (M_P_M _ hij) (P_M_P _ hjk)
     have hBi := ((hE.mul hd).sub (hd.mul hE)).congr (bracket_M_P _ hjk)
     have hk' : (⟨n - 1 - (t + 1), by omega⟩ : Fin n) = k := Fin.ext (by simp only [k]; omega)
-    refine ⟨-(rootIntMatrix n hn (.inl k) * -X - -X * rootIntMatrix n hn (.inl k)), ?_, ?_⟩
+    refine ⟨-(rootIntMatrix n hn (.inl k.rev) * -X - -X * rootIntMatrix n hn (.inl k.rev)), ?_, ?_⟩
     · rw [hk']
       exact hBi.neg.congr (by rw [cr_cr (polarizationBasis n) k z, neg_neg])
     · rw [intMap_neg']
@@ -247,7 +241,7 @@ theorem stage1N (hDy : ∀ i u, u ∈ L → (rootData n hn K).y i u ∈ ⁅H, H�
         (fun j => -(epsW n (n - 2 - t) j + epsW n (n - 1) j)) := by
   induction t with
   | zero =>
-    refine ⟨rootIntMatrix n hn (.inr ⟨n - 1, by omega⟩), ?_, ?_⟩
+    refine ⟨rootIntMatrix n hn (.inr (⟨n - 1, by omega⟩ : Fin n).rev), ?_, ?_⟩
     · exact (isIntOp_F n hn ⟨n - 1, by omega⟩).congr
         (Fork.Fb_eq (polarization n) (polarizationBasis n) (by omega))
     · refine rootOp_congr_w (rootOp_F (R := rootData n hn K) ⟨n - 1, by omega⟩
@@ -277,7 +271,7 @@ theorem stage1N (hDy : ∀ i u, u ∈ L → (rootData n hn K).y i u ∈ ⁅H, H�
       have := congrArg Fin.val h
       simp only [i, j] at this
       omega
-    refine ⟨Y * rootIntMatrix n hn (.inr i) - rootIntMatrix n hn (.inr i) * Y, ?_, ?_⟩
+    refine ⟨Y * rootIntMatrix n hn (.inr i.rev) - rootIntMatrix n hn (.inr i.rev) * Y, ?_, ?_⟩
     · exact ((hY.mul hF).sub (hF.mul hY)).congr (bracket_N_M _ hjk)
     · refine rootOp_congr_w (rootOp_bracket hY hF hYR hFR (N_M_N _ hjk) (M_N_M _ hij)) ?_
       funext m
@@ -328,7 +322,7 @@ theorem stage2N (hDy : ∀ i u, u ∈ L → (rootData n hn K).y i u ∈ ⁅H, H�
     have hB := rootOp_bracket hA hF hAR hFR (N_M_N _ hjk) (M_N_M _ hij)
     have hBi := ((hA.mul hF).sub (hF.mul hA)).congr (bracket_N_M _ hjk)
     have hk' : (⟨n - 1 - (t + 1), by omega⟩ : Fin n) = k := Fin.ext (by simp only [k]; omega)
-    refine ⟨-(-X * rootIntMatrix n hn (.inr k) - rootIntMatrix n hn (.inr k) * -X), ?_, ?_⟩
+    refine ⟨-(-X * rootIntMatrix n hn (.inr k.rev) - rootIntMatrix n hn (.inr k.rev) * -X), ?_, ?_⟩
     · rw [hk']
       exact hBi.neg.congr (by rw [an_an (polarizationBasis n) z k, neg_neg])
     · rw [intMap_neg']
@@ -407,7 +401,7 @@ theorem theta_ne_zero {X : Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ}
     simpa only [AddSubmonoidClass.coe_finsetSum, AddSubgroup.coe_zsmul] using h1.symm
   have h2 := congrArg (fun x => (latticeBasis n).repr x i01) hM
   simp only [map_sum, map_zsmul, Module.Basis.repr_self] at h2
-  rw [Finsupp.finsetSum_apply] at h2
+  rw [sum_apply] at h2
   simp [Finsupp.single_apply] at h2
   intro h0
   have h3 := congrFun (congrFun h0 i01) vac
@@ -415,33 +409,32 @@ theorem theta_ne_zero {X : Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ}
   rw [h2, Int.cast_one] at h3
   exact one_ne_zero h3
 
-theorem fin_ne {m : ℕ} {a b : Fin m} (h : a.val ≠ b.val) : a ≠ b := fun h' => h (by rw [h'])
-
 theorem commute_simple_of_two_le (j : Fin n) (hj : 2 ≤ j.val) (x y : Fin n) (hx : x.val < 2)
     (hy : y.val < 2) :
     Commute (crD n x * crD n y)
-        ((polarization n).typeDSimpleRootBivector (polarizationBasis n) (by omega) j) ∧
+        ((polarization n).typeDBourbakiRootBivector (polarizationBasis n) (by omega) j) ∧
       Commute (crD n x * crD n y)
-        ((polarization n).typeDSimpleNegativeRootBivector (polarizationBasis n) (by omega) j) ∧
+        ((polarization n).typeDBourbakiNegativeRootBivector (polarizationBasis n) (by omega) j) ∧
       Commute (anD n x * anD n y)
-        ((polarization n).typeDSimpleRootBivector (polarizationBasis n) (by omega) j) ∧
+        ((polarization n).typeDBourbakiRootBivector (polarizationBasis n) (by omega) j) ∧
       Commute (anD n x * anD n y)
-        ((polarization n).typeDSimpleNegativeRootBivector (polarizationBasis n) (by omega) j) := by
-  rw [SpinPolarizationData.typeDSimpleRootBivector_def,
-    SpinPolarizationData.typeDSimpleNegativeRootBivector_def]
+        ((polarization n).typeDBourbakiNegativeRootBivector (polarizationBasis n) (by omega)
+          j) := by
+  rw [SpinPolarizationData.typeDBourbakiRootBivector_def,
+    SpinPolarizationData.typeDBourbakiNegativeRootBivector_def]
   split_ifs with h
-  · have h1 : x ≠ j := fin_ne (by omega)
-    have h2 : y ≠ j := fin_ne (by omega)
-    have h3 : x ≠ ⟨j.val + 1, h⟩ := fin_ne (by simp only; omega)
-    have h4 : y ≠ ⟨j.val + 1, h⟩ := fin_ne (by simp only; omega)
+  · have h1 : x ≠ j := Fin.ne_of_val_ne (by omega)
+    have h2 : y ≠ j := Fin.ne_of_val_ne (by omega)
+    have h3 : x ≠ ⟨j.val + 1, h⟩ := Fin.ne_of_val_ne (by simp only; omega)
+    have h4 : y ≠ ⟨j.val + 1, h⟩ := Fin.ne_of_val_ne (by simp only; omega)
     refine ⟨commute_of_anticomm (cr_cr _ x j) (cr_an _ h3) (cr_cr _ y j) (cr_an _ h4),
       commute_of_anticomm (cr_cr _ x _) (cr_an _ h1) (cr_cr _ y _) (cr_an _ h2),
       commute_of_anticomm (an_cr _ h1.symm) (an_an _ x _) (an_cr _ h2.symm) (an_an _ y _),
       commute_of_anticomm (an_cr _ h3.symm) (an_an _ x j) (an_cr _ h4.symm) (an_an _ y j)⟩
-  · have h1 : x ≠ ⟨n - 2, by omega⟩ := fin_ne (by simp only; omega)
-    have h2 : y ≠ ⟨n - 2, by omega⟩ := fin_ne (by simp only; omega)
-    have h3 : x ≠ ⟨n - 1, by omega⟩ := fin_ne (by simp only; omega)
-    have h4 : y ≠ ⟨n - 1, by omega⟩ := fin_ne (by simp only; omega)
+  · have h1 : x ≠ ⟨n - 2, by omega⟩ := Fin.ne_of_val_ne (by simp only; omega)
+    have h2 : y ≠ ⟨n - 2, by omega⟩ := Fin.ne_of_val_ne (by simp only; omega)
+    have h3 : x ≠ ⟨n - 1, by omega⟩ := Fin.ne_of_val_ne (by simp only; omega)
+    have h4 : y ≠ ⟨n - 1, by omega⟩ := Fin.ne_of_val_ne (by simp only; omega)
     refine ⟨commute_of_anticomm (cr_cr _ x _) (cr_cr _ x _) (cr_cr _ y _) (cr_cr _ y _),
       commute_of_anticomm (cr_an _ h3) (cr_an _ h1) (cr_an _ h4) (cr_an _ h2),
       commute_of_anticomm (an_cr _ h1.symm) (an_cr _ h3.symm) (an_cr _ h2.symm) (an_cr _ h4.symm),

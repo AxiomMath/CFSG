@@ -88,7 +88,7 @@ theorem exitLU_dich_all {X : Type} [Group X] [Finite X] {R' : Subgroup X} {S' : 
   have hzc : c⁻¹ * z * c = z := by
     have hzc' : z * c = c * z :=
       (Subgroup.mem_centralizer_singleton_iff.mp
-        (S289G.le_centralizer_of_isUniqueInvolution hz hcR)).symm
+        (PhilipHall.Frame.le_centralizer_of_unique hz hcR)).symm
     calc c⁻¹ * z * c = c⁻¹ * (z * c) := by group
       _ = z := by rw [hzc']; group
   have hkz : k⁻¹ * z * k = a := by
@@ -296,8 +296,8 @@ theorem hyp51At_t_of_linkS
     have hLs : IsSimpleGroup ↥L := eF.isSimpleGroup
     have hLm : ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧
         (LieModel ↥L .PSL 3 p f ∨ LieModel ↥L .PSU 3 p f) :=
-      ⟨p, f, hp, hp2, hk'.imp (LieType.CurtisTits.lieModel_of_mulEquiv eF.symm)
-        (LieType.CurtisTits.lieModel_of_mulEquiv eF.symm)⟩
+      ⟨p, f, hp, hp2, hk'.imp (LieModel.of_mulEquiv eF.symm)
+        (LieModel.of_mulEquiv eF.symm)⟩
     exact S289.alphaOf_eq_bot_of_innerFour hB hutC hwtC (hα ↥L hLs hLm) huL hwL hmu hmw hmuw
 
 theorem false_at_t_of_linkS (hL : TightLargeHypR r n Y R S t) {L₀ : Subgroup ↥(linkGrp R t)}

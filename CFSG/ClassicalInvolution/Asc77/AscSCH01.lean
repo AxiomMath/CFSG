@@ -60,7 +60,7 @@ theorem factorization_comap_ge {p : ℕ} [Finite E] (π : E →* J) (hπ : Funct
     (Nat.card E).factorization p ≤ (Nat.card (H.comap π)).factorization p := by
   have hJ : Finite J := Finite.of_surjective π hπ
   have h := congrArg (fun n => n.factorization p) (card_comap_mul_card π hπ H)
-  simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply] at h
+  simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply] at h
   omega
 
 end CFSG.ClassicalInvolution.Asc77.SCH

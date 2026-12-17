@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.HDefs
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -64,51 +67,9 @@ theorem comm_mem_of_relIndex_prime {O Y : Subgroup G} [(O.subgroupOf Y).Normal] 
   simpa using h1
 
 omit [Finite G] in
-theorem card_sup_mul_card_inf {X N : Subgroup G} (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) = Nat.card X * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-omit [Finite G] in
-theorem comm_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-omit [Finite G] in
 theorem isElemAbelian_of_forall' {E : Subgroup G} (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a)
     (h2 : ∀ a ∈ E, a ^ 2 = 1) : IsElemAbelian 2 E :=
   ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, h2⟩
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {E F : Subgroup G} (hFE : F ≤ E) (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-omit [Finite G] in
-theorem le_normalizer_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.normalizer (B : Set G) := fun a ha => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    rw [h a ha b hb, mul_inv_cancel_right]
-    exact hb
-  · intro hb
-    have h1 := h a ha _ hb
-    have e : b = a * b * a⁻¹ := by
-      calc b = a⁻¹ * ((a * b * a⁻¹) * a) := by group
-        _ = a⁻¹ * (a * (a * b * a⁻¹)) := by rw [h1]
-        _ = a * b * a⁻¹ := by group
-    rw [e]
-    exact hb
 
 omit [Finite G] in
 theorem isElemAbelian_sup {A B : Subgroup G} (hA : IsElemAbelian 2 A) (hB : IsElemAbelian 2 B)
@@ -129,7 +90,7 @@ theorem mem_of_card_eq_two_pow_pRank {R B : Subgroup G} (hBR : B ≤ R) (hB : Is
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     exact ((Commute.zpow_left (show Commute c b from hcB b hb) i)).symm.eq
   have hle : B ⊔ Subgroup.zpowers c ≤ R := sup_le hBR (Subgroup.zpowers_le.mpr hcR)
-  have h1 := H.card_le_two_pow_pRank hle hsup
+  have h1 := LocalAnalysis.EvenBN.TrialityD4.card_le_two_pow_pRank hle hsup
   have h2 : Nat.card B ≤ Nat.card ↥(B ⊔ Subgroup.zpowers c) :=
     Subgroup.card_le_of_le le_sup_left
   have heq : B = B ⊔ Subgroup.zpowers c :=
@@ -174,7 +135,7 @@ theorem commute_pow_of_transvections {Ω : Subgroup G} (hΩ : IsElemAbelian 2 Ω
   set g := a * b with hg
   set U := Subgroup.zpowers α ⊔ Subgroup.zpowers β with hU
   have hUΩ : U ≤ Ω := sup_le (Subgroup.zpowers_le.mpr hα) (Subgroup.zpowers_le.mpr hβ)
-  have hUe : IsElemAbelian 2 U := isElemAbelian_of_le hUΩ hΩ
+  have hUe : IsElemAbelian 2 U := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hUΩ hΩ
   have hαU : α ∈ U := Subgroup.mem_sup_left (Subgroup.mem_zpowers α)
   have hβU : β ∈ U := Subgroup.mem_sup_right (Subgroup.mem_zpowers β)
   have haU : ∀ x ∈ Ω, a * x * a⁻¹ * x⁻¹ ∈ U := fun x hx => by
@@ -217,8 +178,8 @@ theorem commute_pow_of_transvections {Ω : Subgroup G} (hΩ : IsElemAbelian 2 Ω
     exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hx)
   have hUcard : Nat.card ↥U ≤ 4 := by
     have hn : Subgroup.zpowers α ≤ Subgroup.normalizer (Subgroup.zpowers β : Set G) :=
-      le_normalizer_of_commute fun x hx y hy =>
-        comm_of_isElemAbelian hUe (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)
+      CFSG.q_normalizes_of_comm fun x hx y hy =>
+        ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hUe (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)
     have h := card_sup_mul_card_inf hn
     have h1 := hord α (hΩ.2 α hα)
     have h2 := hord β (hΩ.2 β hβ)

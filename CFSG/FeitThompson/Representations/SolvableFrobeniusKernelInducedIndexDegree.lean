@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.FrobeniusKernelInductionIrreducible
 public import Mathlib.GroupTheory.Solvable
 import CFSG.FeitThompson.Representations.SolvableGroupNonprincipalLinearCharacter
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 
@@ -127,9 +128,6 @@ theorem indClassFun_one_eq_card [Fintype L] (hHE : H.IsComplement' E) {θ : H �
   rw [← hcard]
   push_cast
   field_simp
-
-theorem index_eq_card_of_isComplement' (hHE : H.IsComplement' E) : H.index = Nat.card E :=
-  hHE.symm.index_eq_card
 
 theorem exists_mem_Irr_indClassFun_mem_Irr [Fintype L] [H.Normal] [Group.IsSolvable H]
     (hH : H ≠ ⊥) (hmul : (H : Set L) * (E : Set L) = Set.univ) (hinf : H ⊓ E = ⊥)

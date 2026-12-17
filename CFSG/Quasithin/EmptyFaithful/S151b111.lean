@@ -16,11 +16,6 @@ variable {G : Type} [Group G] [Finite G]
     IsMf T Mc M → IsCE1513 T M → ∀ H : Subgroup G, IsHStar T M H →
       V154 T Mc M ≤ pCoreOf 2 H
 
-theorem not_isFFModule_of_lemma1518_151b {T Mc M : Subgroup G} (hV : IsElemAbelian 2 (V154 T Mc M))
-    (h : Lemma1518Concl T Mc M) :
-    ¬ @IsFFModule (V154 T Mc M) (commGroupOfElemAbelian hV) (autOn M (V154 T Mc M)) :=
-  CFSG.Quasithin.S151.not_isFFModule_of_lemma1518 hV h
-
 theorem isElemAbelian_conjClosure_of_le_pCore151b {T Mc M : Subgroup G} (hs : Setting152 T Mc M)
     (h1518 : Lemma1518Concl T Mc M) (h1519 : Lemma1519Concl T Mc M) {H : Subgroup G}
     (hH : IsHStar T M H) (hVH : V154 T Mc M ≤ pCoreOf 2 H) :
@@ -31,7 +26,7 @@ theorem isElemAbelian_conjClosure_of_le_pCore151b {T Mc M : Subgroup G} (hs : Se
         ((T ⊓ Subgroup.centralizer (V154 T Mc M : Set G) : Subgroup G) : Set G))
         (V154 T Mc M)) := by
     rw [h1519.six_autOn]
-    exact not_isFFModule_of_lemma1518_151b hyp.elemAbelian h1518
+    exact S151.not_isFFModule_of_lemma1518 hyp.elemAbelian h1518
   exact CosetGeom.isElemAbelian_conjClosure_of_not_isFFModule hyp (V154_ne_bot hs.qtfe) hVH hFF
 
 theorem stageLemma15111_of_one (h1518 : StageLemma1518) (h1519 : StageLemma1519)

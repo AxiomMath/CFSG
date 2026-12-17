@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicG
 public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -42,7 +44,7 @@ theorem adjointGroup_isSplitBNPair
     {p f : ℕ} (hp : p.Prime) (hf : 0 < f) (t : Tag) (F : Type) [Field F] [Finite F]
     (hF : Nat.card F = p ^ f) : IsSplitBNPair p (borelSub t F) (monomialSub t F) := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP F p := burnsideI2BN_charP_of_card hp hf hF
+  have : CharP F p := ASVolI.burnsideTA11_charP_of_card hp hf hF
   obtain ⟨hsb, hBN, -, -, -, -, -, hpg⟩ := chevalley_split_bn_pair t F
   have hfinG : Finite (adjointGroup t F) := inferInstance
   obtain ⟨w₀, hw₀, -⟩ := weyl_longest_element t
@@ -69,7 +71,7 @@ theorem adjointGroup_isSplitBNPair
     have h1 := not_dvd_card_torusGroup (τ := t) (K := F) p
     have h2 : torusGroup t F ≤ adjointGroup t F :=
       torusGroup_le_borelGroup.trans borelGroup_le_adjointGroup'
-    rwa [torusSub, card_subgroupOf_of_le h2]
+    rwa [torusSub, natCard_subgroupOf_eq_natCard_of_le h2]
   exact burnsideI2BN_of_splitBN hp hsb (hpg p).2 hsat hT
 
 theorem parFam_adjointGroup
@@ -77,7 +79,7 @@ theorem parFam_adjointGroup
     ∃ Fam : ParFam ↥(adjointGroup t F) (Fin t.rank),
       Fam.Q = fun i => (parabolicRadical t F {i}).subgroupOf (adjointGroup t F) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := burnsideI2BN_charP_of_card Nat.prime_two hf hF
+  have : CharP F 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two hf hF
   have hBN := adjointGroup_isSplitBNPair Nat.prime_two hf t F hF
   obtain ⟨hsb, -, -, -, -, -, -, hpg⟩ := chevalley_split_bn_pair t F
   have hrank : 2 ≤ t.rank := by cases t <;> decide

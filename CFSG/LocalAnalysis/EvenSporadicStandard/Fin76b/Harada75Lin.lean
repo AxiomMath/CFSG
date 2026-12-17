@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75L4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -53,7 +54,7 @@ theorem card_eq_fix_mul_comm [Finite S] (K : Subgroup S)
     (hKab : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x) (g : S) (hKg : ∀ y ∈ K, g * y * g⁻¹ ∈ K) :
     Nat.card K = Nat.card (K ⊓ Subgroup.centralizer ({g} : Set S) : Subgroup S) *
       Nat.card (commSub K hKab g hKg) := by
-  have h := card_eq_ker_mul_range (commHom K hKab g hKg)
+  have h := u42_card_eq_ker_mul_range (commHom K hKab g hKg)
   have h1 : Nat.card (commHom K hKab g hKg).ker =
       Nat.card (K ⊓ Subgroup.centralizer ({g} : Set S) : Subgroup S) := by
     have hmap : (commHom K hKab g hKg).ker.map K.subtype =

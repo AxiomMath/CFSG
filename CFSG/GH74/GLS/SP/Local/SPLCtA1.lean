@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCt0
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -45,7 +47,7 @@ theorem antidiag_cyclic {G : Type} [Group G] (E₁ E₂ Y : Subgroup G) (t : G) 
         _ = ((a : G) * (t * (a : G) * t⁻¹)⁻¹) * ((b : G) * (t * (b : G) * t⁻¹)⁻¹) := by group)
   have hYφ : Y ≤ φ.range := by
     intro y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm (hY hy)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hY hy)
     have h1 := hinv _ hy
     have hta : t * a * t⁻¹ ∈ E₂ := ht₁ a ha
     have htb : t * b * t⁻¹ ∈ E₁ := ht₂ b hb

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -21,51 +24,24 @@ open S35.Std
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem mul_mem_iff_relIndex_two {Y W : Subgroup G} (h : Y.relIndex W = 2) {a b : G}
-    (ha : a ∈ W) (hb : b ∈ W) : a * b ∈ Y ↔ (a ∈ Y ↔ b ∈ Y) := by
-  have := Subgroup.mul_mem_iff_of_index_two (H := Y.subgroupOf W) h (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
-  simpa [Subgroup.mem_subgroupOf] using this
-
-omit [Finite G] in
-theorem relIndex_ne_zero' [Finite G] (A W : Subgroup G) : A.relIndex W ≠ 0 := by
-  unfold Subgroup.relIndex
-  exact Subgroup.index_ne_zero_of_finite
-
 theorem eq_of_relIndex_le_two {A B W : Subgroup G} (hA : A.relIndex W ≤ 2) (hAB : A ≤ B)
     (hBW : B ≤ W) (hne : B ≠ W) : A = B ∧ B.relIndex W = 2 := by
   have h := Subgroup.relIndex_mul_relIndex A B W hAB hBW
   have hB1 : B.relIndex W ≠ 1 := fun h1 => hne (le_antisymm hBW (Subgroup.relIndex_eq_one.mp h1))
-  have hB0 : B.relIndex W ≠ 0 := relIndex_ne_zero' B W
-  have hA0 : A.relIndex W ≠ 0 := relIndex_ne_zero' A W
+  have hB0 : B.relIndex W ≠ 0 := Stroth.s1_relIndex_ne_zero B W
+  have hA0 : A.relIndex W ≠ 0 := Stroth.s1_relIndex_ne_zero A W
   have hdvd : B.relIndex W ∣ A.relIndex W := ⟨A.relIndex B, by rw [← h, mul_comm]⟩
   have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero hA0) hdvd
   have hB2 : B.relIndex W = 2 := by omega
   refine ⟨?_, hB2⟩
   have hAW : A.relIndex W = 2 := by
-    have hpos : 0 < A.relIndex B := Nat.pos_of_ne_zero (relIndex_ne_zero' A B)
+    have hpos : 0 < A.relIndex B := Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero A B)
     rw [hB2] at h
     nlinarith
   have h1 : A.relIndex B = 1 := by
     rw [hAW, hB2] at h
     omega
   exact le_antisymm hAB (Subgroup.relIndex_eq_one.mp h1)
-
-omit [Finite G] in
-theorem Wl_smul (g : ↥(H ⊔ M)) (l : Geo H M) : Wl (g • l) = conjSub (g : G) (Wl l) := by
-  unfold Wl
-  apply le_antisymm
-  · refine iSup₂_le fun δ hδ => ?_
-    obtain ⟨δ', rfl⟩ : ∃ δ', δ = g • δ' := ⟨g⁻¹ • δ, by simp⟩
-    have hδ' : δ' ∈ nbrs l := (smul_mem_nbrs_iff' g).mp hδ
-    rw [Vn_smul]
-    exact conjSub_mono _ (le_iSup₂_of_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs l) => Vn δ)
-      δ' hδ' le_rfl)
-  · rw [conjSub_le_iff]
-    refine iSup₂_le fun δ hδ => ?_
-    rw [← conjSub_le_iff, ← Vn_smul]
-    exact le_iSup₂_of_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs (g • l)) => Vn δ)
-      (g • δ) ((smul_mem_nbrs_iff' g).mpr hδ) le_rfl
 
 theorem exists_Qv_smul (hS : Sit H M S) {β l δ δ'' : Geo H M} (hβ : vtype β = false)
     (hl : l ∈ nbrs β) (hδ : l ∈ nbrs δ) (hδ'' : δ'' ∈ nbrs l) (hne : δ ≠ β) (hne'' : δ'' ≠ β) :
@@ -93,16 +69,6 @@ theorem exists_Qv_smul (hS : Sit H M S) {β l δ δ'' : Geo H M} (hβ : vtype β
 @[expose] def HypAt (β l : Geo H M) (Y : Subgroup G) : Prop :=
   Vn β ≤ Y ∧ Y ≤ Wl l ∧ Y.relIndex (Wl l) = 2 ∧ Qv β ≤ Subgroup.normalizer (Y : Set G)
 
-omit [Finite G] in
-theorem le_normalizer_of_forall {T Y : Subgroup G} (h : ∀ g ∈ T, ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) :
-    T ≤ Subgroup.normalizer (Y : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h g hg y hy, fun hy => ?_⟩
-  have := h g⁻¹ (T.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
-
 theorem Vn_not_le_of_hyp (hS : Sit H M S) {β l δ : Geo H M} {Y : Subgroup G}
     (hβ : vtype β = false) (hl : l ∈ nbrs β) (hY : HypAt β l Y) (hδ : δ ∈ nbrs l)
     (hne : δ ≠ β) : ¬ Vn δ ≤ Y := by
@@ -113,7 +79,7 @@ theorem Vn_not_le_of_hyp (hS : Sit H M S) {β l δ : Geo H M} {Y : Subgroup G}
     obtain ⟨q, hq, hqδ⟩ := exists_Qv_smul hS hβ hl (mem_nbrs_symm.mpr hδ) hρ hne hρβ
     rw [← hqδ, Vn_smul]
     calc conjSub (q : G) (Vn δ) ≤ conjSub (q : G) Y := conjSub_mono _ hle
-      _ = Y := conjSub_eq_of_mem_normalizer (hY.2.2.2 hq)
+      _ = Y := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hY.2.2.2 hq)
   have h1 := Subgroup.relIndex_eq_one.mpr hW
   rw [hY.2.2.1] at h1
   omega
@@ -127,8 +93,8 @@ theorem hyp_smul {β l : Geo H M} {Y : Subgroup G} (hY : HypAt β l Y) (g : ↥(
   refine ⟨?_, ?_, ?_, ?_⟩
   · calc Vn β = conjSub (g : G) (Vn β) := hV.symm
       _ ≤ conjSub (g : G) Y := conjSub_mono _ hY.1
-  · rw [Wl_smul]; exact conjSub_mono _ hY.2.1
-  · rw [Wl_smul, relIndex_conjSub]; exact hY.2.2.1
+  · rw [E10.Wl_smul]; exact conjSub_mono _ hY.2.1
+  · rw [E10.Wl_smul, S152Fin.relIndex_conjSub]; exact hY.2.2.1
   · rw [conjSub_normalizer]
     calc Qv β = conjSub (g : G) (Qv β) := hQ.symm
       _ ≤ _ := conjSub_mono _ hY.2.2.2
@@ -166,23 +132,23 @@ theorem hyp_inf_Vn (hS : Sit H M S) (hN : S35.II.NbarFull H M) {β l ρ : Geo H 
     (hne : ρ ≠ β) :
     (Y ⊓ Vn ρ).relIndex (Vn ρ) = 2 ∧ Zv l ≤ Y ⊓ Vn ρ ∧
       stab ρ ⊓ stab l ≤ Subgroup.normalizer ((Y ⊓ Vn ρ : Subgroup G) : Set G) := by
-  have hl3 : vtype l = true := vtype_nbr_S5 hβ hl
-  have hρ5 : vtype ρ = false := vtype_nbr_S3 hl3 hρ
+  have hl3 : vtype l = true := S34.cii_vtype_true hβ hl
+  have hρ5 : vtype ρ = false := Kleidman.F204.vtype_nbr_false hl3 hρ
   have hlρ : l ∈ nbrs ρ := mem_nbrs_symm.mpr hρ
-  refine ⟨?_, le_inf ((Zv_le_Vn hl).trans hY.1) (Zv_le_Vn hlρ), ?_⟩
+  refine ⟨?_, le_inf ((S34.Zv_le_Vn_nbr hl).trans hY.1) (S34.Zv_le_Vn_nbr hlρ), ?_⟩
   · rw [Subgroup.inf_relIndex_right]
     have hle : Y.relIndex (Vn ρ) ≤ 2 := by
-      have := Subgroup.relIndex_le_of_le_right (H := Y) (Vn_le_Wl hρ) (relIndex_ne_zero' Y _)
+      have := Subgroup.relIndex_le_of_le_right (H := Y) (Vn_le_Wl hρ) (Stroth.s1_relIndex_ne_zero Y _)
       rwa [hY.2.2.1] at this
     have h1 : Y.relIndex (Vn ρ) ≠ 1 := fun h =>
       Vn_not_le_of_hyp hS hβ hl hY hρ hne (Subgroup.relIndex_eq_one.mp h)
-    have h0 := relIndex_ne_zero' Y (Vn ρ)
+    have h0 := Stroth.s1_relIndex_ne_zero Y (Vn ρ)
     omega
-  · have hZ : Zv l ≤ Y ⊓ Vn ρ := le_inf ((Zv_le_Vn hl).trans hY.1) (Zv_le_Vn hlρ)
+  · have hZ : Zv l ≤ Y ⊓ Vn ρ := le_inf ((S34.Zv_le_Vn_nbr hl).trans hY.1) (S34.Zv_le_Vn_nbr hlρ)
     have hQ1 : Qv β ⊓ Qv l ≤ Subgroup.normalizer ((Y ⊓ Vn ρ : Subgroup G) : Set G) := fun g hg =>
-      mem_normalizer_inf (hY.2.2.2 hg.1) (Vn_normal ρ (Qv_le_stab hS hρ hg.2))
+      ABGLocalTools.mem_normalizer_inf (hY.2.2.2 hg.1) (Vn_normal ρ (Qv_le_stab hS hρ hg.2))
     have hQ2 : Qv ρ ≤ Subgroup.normalizer ((Y ⊓ Vn ρ : Subgroup G) : Set G) := by
-      refine le_normalizer_of_forall fun g hg v hv => ?_
+      refine CFSG.le_normalizer_of_conj fun g hg v hv => ?_
       have hgs : g ∈ stab ρ := pCoreOf_le 2 _ hg
       have hcomm : g * v * g⁻¹ * v⁻¹ ∈ Zv ρ := by
         have h := Subgroup.commutator_mem_commutator hg hv.2
@@ -197,7 +163,7 @@ theorem hyp_inf_Vn (hS : Sit H M S) (hN : S35.II.NbarFull H M) {β l ρ : Geo H 
 theorem hyp_unique (hS : Sit H M S) (hN : S35.II.NbarFull H M) (I : Inputs H M)
     {β l : Geo H M} {Y₁ Y₂ : Subgroup G} (hβ : vtype β = false) (hl : l ∈ nbrs β)
     (h1 : HypAt β l Y₁) (h2 : HypAt β l Y₂) : Y₁ = Y₂ := by
-  have hl3 : vtype l = true := vtype_nbr_S5 hβ hl
+  have hl3 : vtype l = true := S34.cii_vtype_true hβ hl
   have hmain : ∀ {Y₁ Y₂ : Subgroup G}, HypAt β l Y₁ → HypAt β l Y₂ → Y₁ ≤ Y₂ := by
     intro Y₁ Y₂ h1 h2
     let Ξ : Subgroup G :=
@@ -211,7 +177,7 @@ theorem hyp_unique (hS : Sit H M S) (hN : S35.II.NbarFull H M) (I : Inputs H M)
       refine ⟨Vn_le_Wl hρ hw, ?_⟩
       by_cases hρβ : ρ = β
       · subst hρβ; exact iff_of_true (h1.1 hw) (h2.1 hw)
-      have hρ5 : vtype ρ = false := vtype_nbr_S3 hl3 hρ
+      have hρ5 : vtype ρ = false := Kleidman.F204.vtype_nbr_false hl3 hρ
       have hlρ : l ∈ nbrs ρ := mem_nbrs_symm.mpr hρ
       obtain ⟨r1, z1, n1⟩ := hyp_inf_Vn hS hN hβ hl h1 hρ hρβ
       obtain ⟨r2, z2, n2⟩ := hyp_inf_Vn hS hN hβ hl h2 hρ hρβ

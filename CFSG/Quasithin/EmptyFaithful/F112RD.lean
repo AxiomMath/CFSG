@@ -39,13 +39,13 @@ theorem inM : InM T M := c.hs.mf.1.1
 
 theorem T_le_M : T ≤ M := c.inM.2
 
-theorem T_pgroup : IsPGroup 2 T := (isSylowTwoOf_of_le151 c.hs.qtfe.sylow c.T_le_M).2.1
+theorem T_pgroup : IsPGroup 2 T := (isSylowTwoOf_of_isSylowTwo c.hs.qtfe.sylow c.T_le_M).2.1
 
 theorem T_le_H : T ≤ H := c.hH.1.1
 
 theorem rc_le_T : rcOf Mc M ≤ T :=
   F7.isSylowTwoOf_pCoreOf_le
-    (isSylowTwoOf_of_le151 c.hs.qtfe.sylow (le_inf c.hs.qtfe.t_le_mc c.T_le_M))
+    (isSylowTwoOf_of_isSylowTwo c.hs.qtfe.sylow (le_inf c.hs.qtfe.t_le_mc c.T_le_M))
 
 theorem T_le_normalizer_rc : T ≤ Subgroup.normalizer (rcOf Mc M : Set G) :=
   (le_inf c.hs.qtfe.t_le_mc c.T_le_M).trans (le_normalizer_pCoreOf 2 (Mc ⊓ M))
@@ -59,7 +59,7 @@ theorem T_le_normalizer_L₁ : T ≤ Subgroup.normalizer ((Y₁ ⊔ rcOf Mc M : 
     ⟨c.hY.normalized hx, c.T_le_normalizer_rc hx⟩
 
 theorem sylow_L₁ : IsSylowTwoOf (T ⊓ (Y₁ ⊔ rcOf Mc M)) (Y₁ ⊔ rcOf Mc M) :=
-  SzN22.isSylowTwoOf_inf_normalized (isSylowTwoOf_of_le151 c.hs.qtfe.sylow c.T_le_M) c.L₁_le_M
+  SzN22.isSylowTwoOf_inf_normalized (isSylowTwoOf_of_isSylowTwo c.hs.qtfe.sylow c.T_le_M) c.L₁_le_M
     c.T_le_normalizer_L₁
 
 theorem charTwo_M : CharTwo M := by

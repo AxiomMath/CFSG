@@ -19,7 +19,7 @@ theorem uc22s13xd_normalSimple (hThin : PartTwo.ThinList13) {D : Data G}
     (hN : ∀ L ∈ calC D.M, (L.subgroupOf D.M).Normal) :
     PartTwo.s13_NormalSimple (Bar2 D.M) := by
   intro J hJ
-  obtain ⟨L, hL, rfl⟩ := PartTwo.s13_exists_calC_of_component D.M hJ
+  obtain ⟨L, hL, rfl⟩ := uc22p21c_exists_calC_of_component D.M hJ
   refine ⟨PartTwo.s13_barImage_normal (hN L hL), ?_⟩
   have : IsSimpleGroup (Bar2 L) := by
     rcases hTU L hL with hthin | ⟨n, -, hU⟩
@@ -57,7 +57,7 @@ theorem uc22s13xd_pElement_inner (hThin : PartTwo.ThinList13)
     (J : Subgroup (Bar2 D.M)) (hJ : CFSG.IsComponent J) :
     (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨x, hxM⟩ : Bar2 D.M) ∈
       J ⊔ Subgroup.centralizer (J : Set (Bar2 D.M)) := by
-  obtain ⟨L, hL, rfl⟩ := PartTwo.s13_exists_calC_of_component D.M hJ
+  obtain ⟨L, hL, rfl⟩ := uc22p21c_exists_calC_of_component D.M hJ
   obtain ⟨k, hk⟩ := hx
   have hp' := D.sig_prime p hp
   have htop : CFSG.GH74.GLS.oResidual p (Bar2 D.M) = ⊤ :=

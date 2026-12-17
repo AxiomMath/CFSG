@@ -48,6 +48,7 @@ public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,19 +61,11 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-private theorem quasisimple_of_open_qs {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  have hp : Group.IsPerfect Q := ⟨h.1⟩
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := h.2
-  refine ⟨hp, h.2, ?_⟩
-  have h' := Group.IsPerfect.not_isMulCommutative (Q ⧸ Subgroup.center Q)
-  simpa only [isMulCommutative_iff, not_forall] using h'
-
 private theorem exists_eq_of_isComponentOf_shift [Finite G] {C Tt : Subgroup G}
     {Λ : Fin 3 → Subgroup G} (hD : ShiftData C Λ Tt) {J : Subgroup G}
     (hJ : CFSG.Open.IsComponentOf J C) : ∃ i, J = Λ i := by
   obtain ⟨hJC, hJs, hJq⟩ := hJ
-  have hJq' : CFSG.IsQuasisimple J := quasisimple_of_open_qs hJq
+  have hJq' : CFSG.IsQuasisimple J := ClassicalInvolution.ModelFacts.native_isQuasisimple hJq
   set M : Subgroup G := ⨆ i, Λ i with hM
   have hJM : J ≤ M := hD.le_iSup_of_perfect hJC (shiftQs_commutator_self hJq')
   have hΛM : ∀ i, Λ i ≤ M := le_iSup Λ
@@ -118,26 +111,13 @@ private theorem mem_fix_zpowers_iff_k1 {φ : MulAut G} {c : G} :
     Subgroup.zpowers_le.2 (MulAction.mem_stabilizer_iff.2 h)
   exact MulAction.mem_stabilizer_iff.1 (hle hψ)
 
-private theorem fixedPoints_zpowers_conj_k1 (s : G) :
+public theorem fixedPoints_zpowers_conj_k1 (s : G) :
     CFSG.LieType.Seitz.fixedPoints (Subgroup.zpowers (MulAut.conj s)) =
       Subgroup.centralizer {s} := by
   ext c
   rw [mem_fix_zpowers_iff_k1, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff,
     mul_inv_eq_iff_eq_mul]
   exact eq_comm
-
-private theorem centralizer_map_mulAut_k1 (τ : MulAut G) (s : G) :
-    (Subgroup.centralizer {s}).map τ.toMonoidHom = Subgroup.centralizer {τ s} := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 := congrArg τ h
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
-  · intro h
-    have h1 := congrArg τ.symm h
-    rwa [map_mul, map_mul, MulEquiv.symm_apply_apply] at h1
 
 private theorem isComponentOf_map_mulAut_k1 (τ : MulAut G) {J C : Subgroup G}
     (h : CFSG.Open.IsComponentOf J C) :
@@ -160,7 +140,7 @@ theorem twE6ThreeA2Line_component_eq {K : Type} [Field K] [Finite K] {σ : K ≃
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   rw [fixedPoints_zpowers_conj_k1] at hJ
   have hJ' := isComponentOf_map_mulAut_k1 τ hJ
-  rw [centralizer_map_mulAut_k1] at hJ'
+  rw [map_centralizer_singleton_apply] at hJ'
   exact exists_eq_of_isComponentOf_shift (twLayer_shiftData hL hτs) hJ'
 
 theorem twE6ThreeA2Line_map_eq_of_map_eq {K : Type} [Field K] {σ : K ≃+* K}

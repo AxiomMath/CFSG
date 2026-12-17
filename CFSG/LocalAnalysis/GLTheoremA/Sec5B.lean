@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5BTools
 public import CFSG.Walter.Bender1970.S3.CoreExchangeTools
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -23,7 +30,7 @@ theorem exists_typePP_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q B : S
       B ≤ Subgroup.normalizer (D : Set G) ∧
       Nat.card B ≤ p * Nat.card (B ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) := by
   classical
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hB
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
   have hxp : x ^ p = 1 := hB.2 x hxB
   set 𝔓 := Q ⊔ B with h𝔓
   have h𝔓p : IsPGroup p 𝔓 := hQp.to_sup_of_normal_left' hBp hBQ
@@ -49,7 +56,7 @@ theorem exists_typePP_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q B : S
       sup_le (Subgroup.zpowers_le.2 hyQ) (Subgroup.zpowers_le.2 hzQ), hVe, hVc, hxV, ?_, ?_⟩
     · intro g hg
       have hg𝔓 : g ∈ 𝔓 := hB𝔓 hg
-      apply mem_normalizer_zpowers_sup
+      apply mem_normalizer_of_conj_gens
       · have h1 := hyc g hg𝔓
         have h2 : g * y * g⁻¹ = ⁅y, g⁆⁻¹ * y := by
           simp only [commutatorElement_def]
@@ -66,7 +73,7 @@ theorem exists_typePP_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q B : S
       rw [hzcard] at hcard
       refine hcard.trans (Nat.mul_le_mul_left p (Subgroup.card_le_of_le ?_))
       intro b hb
-      refine ⟨hb.1, mem_centralizer_of_le_centralizer ?_⟩
+      refine ⟨hb.1, mem_centralizer_of_le ?_⟩
       refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact (Subgroup.mem_centralizer_singleton_iff.1 hb.2).symm
@@ -78,10 +85,10 @@ theorem exists_typePP_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q B : S
     have hBcD : ∀ b ∈ B, b ∈ Subgroup.centralizer
         ((Subgroup.zpowers x ⊔ Subgroup.zpowers z : Subgroup G) : Set G) := by
       intro b hb
-      refine mem_centralizer_of_le_centralizer (sup_le (Subgroup.zpowers_le.2 ?_)
+      refine mem_centralizer_of_le (sup_le (Subgroup.zpowers_le.2 ?_)
         (Subgroup.zpowers_le.2 ?_))
       · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact isElemAbelian_commute hB hxB hb
+        exact RankThreeUC.S15.tiPair_comm hB hxB hb
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact (hzcomm b (hB𝔓 hb)).symm
     refine ⟨Subgroup.zpowers x ⊔ Subgroup.zpowers z,
@@ -103,13 +110,13 @@ theorem card_le_card_sup_inf_centralizer {p : ℕ} (hp : p.Prime) {B D : Subgrou
   set C := B ⊓ Subgroup.centralizer (D : Set G) with hC
   have hCle : C ≤ Subgroup.normalizer (D : Set G) :=
     inf_le_right.trans (Subgroup.centralizer_le_normalizer _)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hCle
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCle
   by_cases hDB : D ≤ B
   · have hBC : B ≤ Subgroup.centralizer (D : Set G) := by
       intro b hb
       rw [Subgroup.mem_centralizer_iff]
       intro d hd
-      exact isElemAbelian_commute hB (hDB hd) hb
+      exact RankThreeUC.S15.tiPair_comm hB (hDB hd) hb
     have hCB : C = B := inf_eq_left.2 hBC
     calc Nat.card B = Nat.card C := by rw [hCB]
       _ ≤ _ := Subgroup.card_le_of_le le_sup_right
@@ -164,10 +171,10 @@ theorem exists_normalized_two_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hHp : ¬ p ∣ Nat.card H :=
     not_dvd_card_sup_of_le_normalizer hp hTN (not_dvd_card_glaPPrimeCoreOf hp C) hTp
   have hBH : B ≤ Subgroup.normalizer (H : Set G) := fun b hb =>
-    mem_normalizer_sup (hCN (hBC hb)) (hBT hb)
+    mem_normalizer_sup_of_mem (hCN (hBC hb)) (hBT hb)
   have hDH : D ≤ Subgroup.normalizer (H : Set G) := by
     intro d hd
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     set K' := H.comap (MulAut.conj d).toMonoidHom with hK'
     have hmem : ∀ y, y ∈ K' ↔ d * y * d⁻¹ ∈ H := fun y => by
       simp [hK', MulAut.conj_apply]
@@ -232,14 +239,14 @@ theorem prop53 {p : ℕ} (hc : Sec5Ctx G p) (h51 : Prop51At G p) {B L : Subgroup
   have hxB : x ∈ B := hE.1
   have hx1 : x ≠ 1 := hE.2.1
   have hB : IsElemAbelian p B := hBmax.1
-  have hBpg : IsPGroup p B := isPGroup_of_isElemAbelian hB
+  have hBpg : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
   have hxp : x ^ p = 1 := hB.2 x hxB
   set Cx := Subgroup.centralizer ({x} : Set G) with hCx
   set Z := centModSubgroup p L with hZ
   have hBCx : B ≤ Cx := isElemAbelian_le_centralizer hB hxB
   have hLCx : L ≤ Cx := hLc.1
   have hxCL : x ∈ Subgroup.centralizer (L : Set G) := IsSTriple.mem_centralizer hBxL.1.1
-  have hxZ : x ∈ Z := centMod_iff.1 (centMod_of_mem_centralizer hxCL)
+  have hxZ : x ∈ Z := centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxCL)
   have key : ∀ S : Subgroup G, S ≤ Cx ⊓ Z → IsPGroup p S → IsCyclic S := by
     intro S₀ hS₀ hS₀p
     by_contra hS₀nc
@@ -247,7 +254,7 @@ theorem prop53 {p : ℕ} (hc : Sec5Ctx G p) (h51 : Prop51At G p) {B L : Subgroup
     have hBZ : B ≤ Subgroup.normalizer (Z : Set G) :=
       hBN.trans (normalizer_le_normalizer_centModSubgroup p L)
     have hBC₀ : B ≤ Subgroup.normalizer (C₀ : Set G) := fun b hb =>
-      mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hBCx hb)) (hBZ hb)
+      WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hBCx hb)) (hBZ hb)
     obtain ⟨Q, hQC₀, hQp, hQi, hBQ⟩ := exists_sylow_self_normalized hp hBpg hBC₀
     have hQnc : ¬ IsCyclic Q := by
       intro hQc
@@ -261,7 +268,7 @@ theorem prop53 {p : ℕ} (hc : Sec5Ctx G p) (h51 : Prop51At G p) {B L : Subgroup
     have hDC₀ : D ≤ C₀ := hDQ.trans hQC₀
     have hDCx : D ≤ Cx := hDC₀.trans inf_le_left
     have hDZ : D ≤ Z := hDC₀.trans inf_le_right
-    have hDp : IsPGroup p D := isPGroup_of_isElemAbelian hDe
+    have hDp : IsPGroup p D := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hDe
     obtain ⟨T, hTLO, hT1, hT2, hBT⟩ := hT
     obtain ⟨U, hU1, hU2, hUE⟩ := exists_normalized_two_subgroup hp hp2
       (glaPPrimeCoreOf_le_of_isSubnormal hp hLc.2.1) hLCx hBCx hDCx hDZ hBpg hDp hBD hTLO hT1 hT2
@@ -269,7 +276,7 @@ theorem prop53 {p : ℕ} (hc : Sec5Ctx G p) (h51 : Prop51At G p) {B L : Subgroup
     set Cd := B ⊓ Subgroup.centralizer (D : Set G) with hCd
     set A := D ⊔ Cd with hA
     have hAe : IsElemAbelian p A :=
-      isElemAbelian_sup_of_commute hDe (isElemAbelian_mono hB inf_le_left)
+      RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hDe (MovingAround.l1110_isElemAbelian_of_le hB inf_le_left)
         (fun d hd c hc' => Subgroup.mem_centralizer_iff.1 hc'.2 d hd)
     have hAle : A ≤ B ⊔ D := sup_le le_sup_right (inf_le_left.trans le_sup_left)
     have hAU : A ≤ Subgroup.normalizer (U : Set G) := hAle.trans hUE

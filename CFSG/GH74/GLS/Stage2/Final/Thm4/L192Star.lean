@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.L192Rep
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.L192Kinds
 public import CFSG.GH74.GLS.Bg.Rank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.GH74.GLS.Stage1.Thm6.Prod (exists_lift_pElement)
 open scoped commutatorElement
 
 namespace CFSG.GH74.GLS.Stage2.Final.Thm4.L192
-
-theorem exists_orderOf_eq_two_pow {X : Type*} [Group X] {x : X} {i : ℕ} (h : x ^ (2 ^ i) = 1) :
-    ∃ j : ℕ, orderOf x = 2 ^ j := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h)
-  exact ⟨j, hj⟩
 
 theorem oPrimePResidual_le_oResidual (X : Type*) [Group X] (p : ℕ) :
     oPrimePResidual p X ≤ oResidual p X := by
@@ -38,17 +34,17 @@ omit [Finite G] in
 theorem mem_oResidual_of_mem_LC (z : G) {c : ↥(Cen z)} (hc : (c : G) ∈ LC z) :
     c ∈ oResidual 2 ↥(Cen z) := by
   have h : c ∈ (LC z).subgroupOf (Cen z) := hc
-  rw [LC_subgroupOf] at h
+  rw [Stage1.Thm6.Prod.LC_subgroupOf] at h
   exact oPrimePResidual_le_oResidual _ 2 h.1
 
 theorem hdet_of_rep (z : G) {r : ℕ} [hr : Fact r.Prime] (hr2 : r ≠ 2) {n : ℕ} (hn : n ≤ 2)
     (ρ : ↥(Cen z) →* GL (Fin n) (ZMod r)) : HDet z ((ρ.ker).map (toBar z)) := by
   intro c hc ⟨a, ha⟩ hc2 g
-  obtain ⟨c₀, rfl⟩ := toBar_surjective z c
+  obtain ⟨c₀, rfl⟩ := Stage1.Thm6.Prod.toBar_surj z c
   obtain ⟨x, i, hxi, hxc⟩ := exists_lift_pElement (toBar z) Nat.prime_two c₀ (j := a)
     (by rw [← ha]; exact pow_orderOf_eq_one _)
   rw [← hxc] at hc hc2 ⊢
-  have hxord : ∃ j : ℕ, orderOf x = 2 ^ j := exists_orderOf_eq_two_pow hxi
+  have hxord : ∃ j : ℕ, orderOf x = 2 ^ j := RankThree.PartOne.TCF.exists_orderOf_two_pow hxi
   have hxL : (x : G) ∈ LC z := by
     refine mem_LC_of_toBar_mem z x.2 ?_ hc
     obtain ⟨j, hj⟩ := hxord
@@ -57,7 +53,7 @@ theorem hdet_of_rep (z : G) {r : ℕ} [hr : Fact r.Prime] (hr2 : r ≠ 2) {n : �
   have hdet : Matrix.GeneralLinearGroup.det (ρ x) = 1 :=
     hom_eq_one_of_mem_oResidual ((Matrix.GeneralLinearGroup.det).comp ρ) hxres hxi
   have hx2ord : ∃ j : ℕ, orderOf (x ^ 2) = 2 ^ j :=
-    exists_orderOf_eq_two_pow (i := i) (by rw [← pow_mul, mul_comm, pow_mul, hxi, one_pow])
+    RankThree.PartOne.TCF.exists_orderOf_two_pow (k := i) (by rw [← pow_mul, mul_comm, pow_mul, hxi, one_pow])
   have hx2 : x ^ 2 ∈ ρ.ker := by
     refine mem_of_twoElt_of_map_mem (toBar z) ρ.ker hx2ord (odd_card_ker_toBar z) ?_
     rw [map_pow]
@@ -65,7 +61,7 @@ theorem hdet_of_rep (z : G) {r : ℕ} [hr : Fact r.Prime] (hr2 : r ≠ 2) {n : �
   have hsq : ρ x * ρ x = 1 := by
     have : ρ (x ^ 2) = 1 := hx2
     rwa [map_pow, pow_two] at this
-  obtain ⟨g₀, rfl⟩ := toBar_surjective z g
+  obtain ⟨g₀, rfl⟩ := Stage1.Thm6.Prod.toBar_surj z g
   have hcomm : ρ x * ρ g₀ = ρ g₀ * ρ x := GL_central_of_sq_det hr2 hn _ _ hsq hdet
   refine ⟨⁅x, g₀⁆, ?_, map_commutatorElement _ _ _⟩
   show ⁅x, g₀⁆ ∈ ρ.ker
@@ -100,7 +96,7 @@ theorem star {z : G} {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S) {r : 
       simp
     exact congrArg Subtype.val h2
   have : ((ρ.ker).map (toBar z)).Normal :=
-    Subgroup.Normal.map inferInstance (toBar z) (toBar_surjective z)
+    Subgroup.Normal.map inferInstance (toBar z) (Stage1.Thm6.Prod.toBar_surj z)
   obtain ⟨a, ha⟩ := hc2
   have hxord : ∃ a : ℕ, orderOf (⟨c, hc⟩ : ↥(Cen z)) = 2 ^ a := ⟨a, by rw [Subgroup.orderOf_mk]; exact ha⟩
   have hbord : ∃ b : ℕ, orderOf (toBar z ⟨c, hc⟩) = 2 ^ b := by

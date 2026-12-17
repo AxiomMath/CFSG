@@ -37,20 +37,20 @@ theorem normUL : L ≤ Subgroup.normalizer (U : Set G) := h.le.trans h.normU
 
 theorem autOn_le : autOn L U ≤ autOn Y U := by
   intro x hx
-  obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hx
-  exact Setup.mem_autOn_iff.2 ⟨g, h.le hg, rfl⟩
+  obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
+  exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g, h.le hg, rfl⟩
 
 theorem autOn_normal : ∀ x ∈ autOn Y U, ∀ k ∈ autOn L U, x * k * x⁻¹ ∈ autOn L U := by
   intro x hx k hk
-  obtain ⟨g, hgY, rfl⟩ := Setup.mem_autOn_iff.1 hx
-  obtain ⟨l, hlL, rfl⟩ := Setup.mem_autOn_iff.1 hk
+  obtain ⟨g, hgY, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
+  obtain ⟨l, hlL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hk
   rw [← map_inv, ← map_mul, ← map_mul]
-  refine Setup.mem_autOn_iff.2 ⟨g * l * g⁻¹, ?_, rfl⟩
+  refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g * l * g⁻¹, ?_, rfl⟩
   exact (Subgroup.mem_normalizer_iff.1 (h.normL hgY) l).1 hlL
 
 theorem autOn_two : ∀ x ∈ autOn Y U, ∃ e : ℕ, x ^ 2 ^ e ∈ autOn L U := by
   intro x hx
-  obtain ⟨g, hgY, rfl⟩ := Setup.mem_autOn_iff.1 hx
+  obtain ⟨g, hgY, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
   obtain ⟨e, he⟩ := h.two _ hgY
   refine ⟨e, ?_⟩
   rw [← map_pow]

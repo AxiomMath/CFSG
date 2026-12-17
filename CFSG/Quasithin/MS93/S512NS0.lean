@@ -18,35 +18,6 @@ namespace S512N
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {k : ℕ} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
 
-omit [Finite G] in
-theorem fixV_ne_bot_of_isPGroup {S₀ : Type} [CommGroup S₀] [Finite S₀] [Nontrivial S₀]
-    (hS2 : ∀ s : S₀, s ^ 2 = 1) {P : Subgroup (MulAut S₀)} (hP : IsPGroup 2 ↥P) :
-    fixV P ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := hP.card_modEq_card_fixedPoints S₀
-  have hfix : Nat.card (MulAction.fixedPoints ↥P S₀) = Nat.card (fixV P) := by
-    refine Nat.card_congr (Equiv.subtypeEquivRight fun v => ?_)
-    constructor
-    · intro h x hx
-      exact h ⟨x, hx⟩
-    · intro h x
-      exact h x x.2
-  rw [hfix] at hmod
-  have hV2 : IsPGroup 2 S₀ := fun v => ⟨1, by rw [pow_one]; exact hS2 v⟩
-  obtain ⟨n, hn⟩ := hV2.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    exact (Finite.one_lt_card_iff_nontrivial.mpr inferInstance).ne' hn
-  have heven : Nat.card S₀ % 2 = 0 := by
-    rw [hn]
-    exact Nat.mod_eq_zero_of_dvd (dvd_pow_self 2 hn0)
-  intro hbot
-  rw [hbot, Subgroup.card_bot] at hmod
-  have := hmod.symm
-  unfold Nat.ModEq at this
-  omega
-
 theorem mem_pCoreOf_of_ker (h : PUHyp M T L) {S₀ : Type} [CommGroup S₀]
     {ρM : ↥M →* MulAut S₀} (hρ : S38E.IsIrrRep L ρM) {m : ↥M} (hm : ρM m = 1)
     (h2 : ∃ e : ℕ, (m : G) ^ 2 ^ e = 1) : (m : G) ∈ pCoreOf 2 M := by
@@ -74,10 +45,10 @@ theorem restrict_eq_one_of_mem_qv {S₀ : Subgroup S} (hS₀ : IsInv ρ S₀) (h
     (Qv _ (baseA (puAmalgam h.le))).subgroupOf (stab (puAmalgam h.le) (baseA _))
   have hQ2 : IsPGroup 2 ↥Qs := by
     have h1 : IsPGroup 2 (Qv (puAmalgam h.le) (baseA _)) :=
-      (isPGroup_qv _ h.hyp20 (not_isMVtx_baseB _)).to_le
-        (qv_le_qv _ h.hyp20 (isMVtx_baseA _) (adj_baseA_baseB _))
+      (isPGroup_qv _ h.hyp20 (PU.not_isMVtx_baseB _)).to_le
+        (qv_le_qv _ h.hyp20 (PU.isMVtx_baseA _) (adj_baseA_baseB _))
     exact h1.of_equiv (Subgroup.subgroupOfEquivOfLe (qv_le_stab _ _)).symm
-  have hfix := fixV_ne_bot_of_isPGroup (fun s => Subtype.ext (by
+  have hfix := LocalAnalysis.UniquenessCase.PartTwo.s1611e3_c6_fixV_ne_bot_of_isPGroup_two (fun s => Subtype.ext (by
     simpa using hn.sq_eq_one hs (s : S))) (hQ2.map (restrict ρ hS₀))
   let C : Subgroup S :=
     { carrier := {s | s ∈ S₀ ∧ ∀ q : ↥(stab (puAmalgam h.le) (baseA _)), q ∈ Qs → ρ q s = s}
@@ -139,7 +110,7 @@ theorem mem_qv_of_restrict_eq_one {S₀ : Subgroup S} (hS₀ : IsInv ρ S₀) (h
     have h2 : m ^ 2 ^ e = 1 := (eM_injective h.le) (h1.trans (map_one _).symm)
     simpa using congrArg Subtype.val h2
   have hmO := mem_pCoreOf_of_ker h hρ (by rw [MonoidHom.comp_apply, hg]) hm2
-  rw [coe_eM, S5B.qv_baseA_eq h]
+  rw [coe_eM, S5.qv_baseA_eq h]
   exact (ofA_mem_imM_iff h.le m).2 hmO
 
 theorem card_map_restrict {S₀ : Subgroup S} (hS₀ : IsInv ρ S₀) (hne : S₀ ≠ ⊥)
@@ -203,7 +174,7 @@ theorem range_le_imL (hd : S5.IsSp4Data M T L k F a) (hk2 : 2 ≤ k) {S₀ : Sub
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hsup : L.subgroupOf M ⊔ (pCoreOf 2 M).subgroupOf M = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup h.L_le (pCoreOf_le' M), ← S5B.eq_sup_pCoreOf h hd hk2,
+    rw [← Subgroup.subgroupOf_sup h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), ← S5B.eq_sup_pCoreOf h hd hk2,
       Subgroup.subgroupOf_self]
   have hmem : m ∈ L.subgroupOf M ⊔ (pCoreOf 2 M).subgroupOf M := by
     rw [hsup]; exact Subgroup.mem_top _

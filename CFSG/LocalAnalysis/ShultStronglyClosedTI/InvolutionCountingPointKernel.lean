@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingPointGroup
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -34,7 +35,7 @@ theorem involution_class_counting_captures_point_kernel_involutions [Finite G]
       have hafix := hAfix a haA ha
       obtain ⟨β, hβ⟩ := exists_ne_of_one_lt_card hΩ α
       obtain ⟨r, hr, hrα, har, γ, hγ, hγfix⟩ := exists_isConj_commute_mul_smul_eq_self htrans hβ
-        hz2 (mul_self_eq_one_of_orderOf_eq_two ha)
+        hz2 (mul_self_of_orderOf_eq_two ha)
         (fun h => haQ (mem_of_isConj_of_smul_eq_self hQz hzfix h ((hafix α).mpr rfl)))
         hzfix hafix hcomm hprod
       have hrQ := mem_of_isConj_of_smul_eq_self hQz hzfix hr hrα

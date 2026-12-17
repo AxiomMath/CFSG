@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dL5T1
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dL5T2
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dL5T3
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.L5AtlasProved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem k21dGeomAt_SL5 : K21dGeomAt SL5 := by
   obtain ⟨hU, hUD, hDs, hED, hE, hE9, hinv⟩ := hUDE
   obtain ⟨c, hc⟩ := exists_conj_upperSub5 hU
   have hU' : U.map (MulAut.conj c⁻¹).toMonoidHom = upperSub5 := by
-    rw [hc, map_conj_inv_conj]
+    rw [hc, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   have hyp := K21dHyp.map (MulAut.conj c⁻¹) ⟨hU, hUD, hDs, hED, hE, hE9, hinv⟩
   rw [hU'] at hyp
   obtain ⟨-, hUD', hDs', hED', -, hE9', -⟩ := hyp

@@ -11,10 +11,6 @@ namespace CFSG.Quasithin.H13.Ch9.L34N
 open CFSG.Fischer Matrix CFSG.Quasithin CFSG.Quasithin.H CFSG.Quasithin.H13.Ch9.Herm9
 open CFSG.Quasithin.H13.Ch9.L34M CFSG.Quasithin.H.L3W9
 
-theorem card_F4_eq : Nat.card F4 = (2 ^ 1) ^ 2 := by
-  rw [Nat.card_eq_fintype_card, F4.card]
-  norm_num
-
 theorem congrHom_hmodEquiv_fldAut :
     congrHom (hmodEquiv (RingEquiv.refl F4)) (L3Nine.fldAut (n := 1) cjRing) = fld9 := by
   refine MulEquiv.ext fun w => ?_

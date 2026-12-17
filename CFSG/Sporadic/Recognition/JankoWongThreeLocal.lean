@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Recognition.JankoWongClasses
 public import CFSG.Sporadic.Recognition.JankoWongSylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,18 +24,6 @@ theorem card_centralizer_perm_type2222 {c : Perm (Fin 8)} (h : c.cycleType = {2,
   rw [nat_card_centralizer, h]
   simp [Nat.factorial]
 
-theorem card_centralizer_eq_of_isConj {G : Type*} [Group G] [Finite G] {x y : G} (h : IsConj x y) :
-    Nat.card (centralizer ({x} : Set G)) = Nat.card (centralizer ({y} : Set G)) := by
-  have hx := card_centralizer_mul_ncard_orbit x
-  have hy := card_centralizer_mul_ncard_orbit y
-  have horb : MulAction.orbit (ConjAct G) x = MulAction.orbit (ConjAct G) y :=
-    (MulAction.orbit_eq_iff).mpr (ConjAct.mem_orbit_conjAct.mpr h)
-  rw [horb] at hx
-  have hpos : 0 < (MulAction.orbit (ConjAct G) y).ncard := by
-    rw [← index_centralizer_eq_ncard]
-    exact Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
-  exact Nat.eq_of_mul_eq_mul_right hpos (hx.trans hy.symm)
-
 
 namespace Setup
 
@@ -49,32 +39,11 @@ theorem card_H (S : Setup G) : Nat.card S.H = 40320 := S.cover.nat_card_eq
 theorem isCentralInvolution (S : Setup G) : IsCentralInvolution S.z :=
   ⟨S.order_z, exists_sylow_central_of_cover8 S.order_z S.cover⟩
 
-theorem exists_central_involution {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) :
-    ∃ u ∈ T, orderOf u = 2 ∧ ∀ t ∈ T, t * u = u * t := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial T := (Subgroup.nontrivial_iff_ne_bot T).mpr hne
-  have hc : Nontrivial (Subgroup.center T) := hT.center_nontrivial
-  have hcp : IsPGroup 2 (Subgroup.center T) :=
-    hT.of_injective (Subgroup.center T).subtype (Subgroup.center T).subtype_injective
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hcp
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero, Nat.card_eq_one_iff_unique] at hn
-    obtain ⟨hsub, -⟩ := hn
-    exact not_subsingleton _ hsub
-  have h2 : 2 ∣ Nat.card (Subgroup.center T) := by
-    rw [hn]; exact dvd_pow_self 2 hn0
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center T) 2 h2
-  refine ⟨((u : T) : G), (u : T).2, ?_, fun t ht => ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]; exact hu
-  · have := Subgroup.mem_center_iff.mp u.2 ⟨t, ht⟩
-    exact congrArg Subtype.val this
-
 
 theorem exists_conj_into_H (S : Setup G) {x : G} {T : Subgroup G} (hT : IsPGroup 2 T)
     (hne : T ≠ ⊥) (hx : ∀ t ∈ T, t * x = x * t) :
     ∃ g : G, g⁻¹ * x * g ∈ S.H ∧ ∀ t ∈ T, g⁻¹ * t * g ∈ S.H := by
-  obtain ⟨u, huT, hu2, hucent⟩ := exists_central_involution hT hne
+  obtain ⟨u, huT, hu2, hucent⟩ := exists_central_involution_of_ne_bot hT hne
   obtain ⟨c, hc⟩ := isConj_iff.mp (S.oneClass S.z u S.order_z hu2)
   have key : ∀ y : G, y * u = u * y → c⁻¹ * y * c ∈ S.H := by
     intro y hy
@@ -199,32 +168,12 @@ theorem two_subgroup_centralizer_cases (S : Setup G) {x : G} (hx3 : x ^ 3 = 1) (
     interval_cases k <;> simp_all
 
 
-theorem factorization_two_360 : (360 : ℕ).factorization 2 = 3 := by
-  have : (360 : ℕ) = 2 ^ 3 * 45 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two]
-  have h45 : (45 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h45]
-
 theorem factorization_two_36 : (36 : ℕ).factorization 2 = 2 := by
   have : (36 : ℕ) = 2 ^ 2 * 9 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two]
   have h9 : (9 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
   simp [h9]
-
-theorem isPGroup_two_zpowers {M : Type*} [Group M] {t : M} (ht : t ^ 2 = 1) :
-    IsPGroup 2 ↥(zpowers t) := by
-  rw [IsPGroup.iff_orderOf]
-  intro g
-  have hg : (g : M) ^ 2 = 1 := by
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp g.2
-    rw [← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]
-  have hd : orderOf (g : M) ∣ 2 := orderOf_dvd_of_pow_eq_one hg
-  rw [Subgroup.orderOf_coe] at hd
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h1
-  · exact ⟨0, by simpa using h1⟩
-  · exact ⟨1, by simpa using h1⟩
 
 theorem exists_sylow_image (S : Setup G) (x t : S.H) (htx : t ∈ centralizer ({x} : Set S.H))
     (ht2 : t ^ 2 = 1) :
@@ -242,7 +191,7 @@ theorem exists_sylow_image (S : Setup G) (x t : S.H) (htx : t ∈ centralizer ({
   have hz'2 : z' ^ 2 = 1 := Subtype.ext (Subtype.ext (by
     show S.z ^ 2 = 1
     rw [← S.order_z]; exact pow_orderOf_eq_one S.z))
-  obtain ⟨Q_E, hQt⟩ := (isPGroup_two_zpowers ht'2).exists_le_sylow
+  obtain ⟨Q_E, hQt⟩ := (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht'2).exists_le_sylow
   have hz'Q : z' ∈ (Q_E : Subgroup C) := by
     have hzc : z' ∈ Subgroup.center C := by
       rw [Subgroup.mem_center_iff]
@@ -250,7 +199,7 @@ theorem exists_sylow_image (S : Setup G) (x t : S.H) (htx : t ∈ centralizer ({
       apply Subtype.ext
       exact (Subgroup.mem_center_iff.mp (zIn_mem_center S.z) c.1)
     have hnorm : (zpowers z').Normal := Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hzc)
-    exact (isPGroup_two_zpowers hz'2).le_sylow_of_normal Q_E (Subgroup.mem_zpowers z')
+    exact (GroupTheory.isPGroup_zpowers_of_sq_eq_one hz'2).le_sylow_of_normal Q_E (Subgroup.mem_zpowers z')
   have ht'Q : t' ∈ (Q_E : Subgroup C) := hQt (Subgroup.mem_zpowers t')
   refine ⟨((Q_E : Subgroup C).map C.subtype).map S.H.subtype, ?_, ?_, ?_, ?_, ?_⟩
   · exact (Q_E.isPGroup.map C.subtype).map S.H.subtype
@@ -304,7 +253,7 @@ theorem card_sylow_centralizer_type3 (S : Setup G) {x : S.H} (hx3 : x ^ 3 = 1)
     simp at ht
   obtain ⟨Q, hQ2, hQx, hQcard, hzQ, -⟩ := exists_sylow_image S x (zIn S.z)
     (zIn_mem_centralizer S x) (zIn_sq S)
-  rw [S.cover.card_centralizer_type3 hx3 ht, factorization_two_360] at hQcard
+  rw [S.cover.card_centralizer_type3 hx3 ht, factorization_360] at hQcard
   have hQC : Q ≤ centralizer ({(x : G)} : Set G) := fun q hq =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hQx q hq)
   have hz1 : S.z ≠ 1 := fun e => S.cover.ne_one (Subtype.ext e)
@@ -434,7 +383,7 @@ theorem not_isConj_type3_type33 (S : Setup G) {x y : S.H} (hx3 : x ^ 3 = 1) (hy3
   obtain ⟨T2⟩ : Nonempty (Sylow 2 ↥(centralizer ({(y : G)} : Set G))) := inferInstance
   have h1 := S.card_sylow_centralizer_type3 hx3 hx T1
   have h2 := S.card_sylow_centralizer_type33 hy3 hy T2
-  have hcard := card_centralizer_eq_of_isConj hc
+  have hcard := KC.OrbGroup.card_centralizer_of_isConj hc
   rw [T1.card_eq_multiplicity, hcard] at h1
   rw [T2.card_eq_multiplicity] at h2
   rw [h2] at h1
@@ -443,7 +392,7 @@ theorem not_isConj_type3_type33 (S : Setup G) {x y : S.H} (hx3 : x ^ 3 = 1) (hy3
 
 theorem factorization_three_40320 : (40320 : ℕ).factorization 3 = 2 := by
   have : (40320 : ℕ) = 3 ^ 2 * 4480 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three]
   have h4480 : (4480 : ℕ).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
   simp [h4480]
@@ -469,7 +418,7 @@ theorem not_centralizer_le_H (S : Setup G) {x : S.H} (hx3 : x ^ 3 = 1)
   have htGcomm : (t : G) * (x : G) = (x : G) * (t : G) := congrArg Subtype.val htc
   have hcard : Nat.card (centralizer ({(t : G)} : Set G)) = 40320 := by
     have hconj : IsConj (t : G) S.z := S.oneClass _ _ (orderOf_eq_prime htG2 htG1) S.order_z
-    rw [card_centralizer_eq_of_isConj hconj]
+    rw [KC.OrbGroup.card_centralizer_of_isConj hconj]
     exact S.card_H
   have hxC : (x : G) ∈ centralizer ({(t : G)} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr htGcomm.symm

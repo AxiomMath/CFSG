@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119AutTorus
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -116,26 +117,11 @@ theorem torHom_injective {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) :
   · simpa using hu1
   · simpa using hv1
 
-theorem natCard_rootsOfUnity_of_dvd [Finite F] {p : ℕ} (hp : p.Prime)
-    (hpF : p ∣ Nat.card F - 1) : Nat.card (rootsOfUnity p F) = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have hdvd : p ∣ Nat.card Fˣ := by rwa [Nat.card_units]
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  have hxp : x ^ p = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-  have hle : Subgroup.zpowers x ≤ rootsOfUnity p F :=
-    Subgroup.zpowers_le.mpr ((mem_rootsOfUnity p x).mpr hxp)
-  have h1 : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hx]
-  have h2 : Nat.card (Subgroup.zpowers x) ≤ Nat.card (rootsOfUnity p F) :=
-    Subgroup.card_le_of_le hle
-  have h3 : Nat.card (rootsOfUnity p F) ≤ p := card_rootsOfUnity (k := p) (R := F)
-  omega
-
 theorem card_torSub [Finite F] {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
     (hpF : p ∣ Nat.card F - 1) : Nat.card (torSub p F) = p ^ 2 := by
   have inj : Function.Injective (torHom p F) := torHom_injective hp hp3
   rw [torSub, ← Nat.card_congr (MonoidHom.ofInjective inj).toEquiv, Nat.card_prod,
-    natCard_rootsOfUnity_of_dvd hp hpF, sq]
+    natCard_rootsOfUnity_eq hp hpF, sq]
 
 theorem conjAut_diagUnits_of_mem_torSub {p : ℕ} (hp : p.Prime) (a b c : Fˣ)
     {z : projectiveSL 3 F} (hz : z ∈ torSub p F) : conjAut 3 F (diagUnits a b c) z = z := by
@@ -206,15 +192,6 @@ theorem xSL_zero : xSL (0 : F) = 1 := by
 
 theorem xHom_ofAdd (t : F) : xHom F (Multiplicative.ofAdd t) = proj 3 F (xSL t) := rfl
 
-theorem inv_diagUnits (a b c : Fˣ) :
-    (diagUnits a b c : GL (Fin 3) F)⁻¹ = diagUnits a⁻¹ b⁻¹ c⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one, diagUnits_mul]
-  apply Units.ext
-  rw [Units.val_one, coe_diagUnits, ← diagonal_one]
-  congr 1
-  funext i
-  fin_cases i <;> simp
-
 theorem slConjugation_diagUnits_xSL (a b c : Fˣ) (t : F) :
     CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F
       (diagUnits a b c) (xSL t) = xSL ((a : F) * (b : F)⁻¹ * t) := by
@@ -222,7 +199,7 @@ theorem slConjugation_diagUnits_xSL (a b c : Fˣ) (t : F) :
   have hb : (b : F) ≠ 0 := b.ne_zero
   have hc : (c : F) ≠ 0 := c.ne_zero
   apply Subtype.ext
-  rw [LinearFlag.coe_slConjugation, coe_xSL, coe_xSL, inv_diagUnits, coe_diagUnits,
+  rw [LinearFlag.coe_slConjugation, coe_xSL, coe_xSL, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, coe_diagUnits,
     coe_diagUnits]
   ext i j
   fin_cases i <;> fin_cases j <;>

@@ -62,10 +62,10 @@ theorem catalogIs_u5two_of_statedSU5 {X : Type} [Group X] (e : X ≃* StatedSU 5
 theorem catalogIs_statedSU_U45 (a : ℕ) (ha : a = 4 ∨ a = 5) :
     catalogIs ↥(StatedSU a (2 ^ 1) F4) (fun i => S9.isU4two i ∨ S9.isU5two i) := by
   rcases ha with rfl | rfl
-  · exact KSubT.catalogIs_mono (fun i hi => Or.inl hi)
+  · exact S10.catalogIs_imp (fun i hi => Or.inl hi)
       (CFSG.LocalAnalysis.GLTheoremA.CatB.catalogIs_u4two_of_statedProj (K := F4)
         (by simpa using hF4card) equivM4.symm)
-  · exact KSubT.catalogIs_mono (fun i hi => Or.inr hi)
+  · exact S10.catalogIs_imp (fun i hi => Or.inr hi)
       (catalogIs_u5two_of_statedSU5 (MulEquiv.refl _))
 
 theorem typed_big (d : Fin 6 → F4) (c : F4) {D : GL (Fin 6) F4}
@@ -92,7 +92,7 @@ theorem typed_big (d : Fin 6 → F4) (c : F4) {D : GL (Fin 6) F4}
   · exact absurd h (glaPComponent_ne_bot' hJ)
   · subst h
     obtain ⟨e⟩ := nonempty_pSimple_equiv_of_simple hJ
-    exact catalogIs_of_mulEquiv (e.trans eK.symm).symm (catalogIs_statedSU_U45 _ ha)
+    exact I2018.catalogIs_congr' (e.trans eK.symm).symm (catalogIs_statedSU_U45 _ ha)
 
 theorem typed_cube_one (B : primeFormUnitary hF4 (idGram F4 6)) (hB3 : B ^ 3 = 1)
     (hns : ¬ ∃ c : F4ˣ, (B : GL (Fin 6) F4) = Matrix.GeneralLinearGroup.scalar (Fin 6) c)
@@ -110,7 +110,7 @@ theorem typed_cube_one (B : primeFormUnitary hF4 (idGram F4 6)) (hB3 : B ^ 3 = 1
     simp
   rw [hCen] at hmap
   obtain ⟨e⟩ := pSimple_map_equiv 3 (conjM6 P⁻¹) J
-  refine catalogIs_of_mulEquiv e ?_
+  refine I2018.catalogIs_congr' e ?_
   have hperf := glaPComponent_perfect hmap
   have hDd : (D : Matrix (Fin 6) (Fin 6) F4) = Matrix.diagonal d := hd
   have hnc : ¬ ∀ i, d i = d 0 := by

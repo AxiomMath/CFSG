@@ -18,25 +18,9 @@ namespace S35.G7.P
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 omit [Finite G] in
-theorem Wl_smul' (g : ↥(H ⊔ M)) (l : Geo H M) : Wl (g • l) = conjSub (g : G) (Wl l) := by
-  unfold Wl
-  apply le_antisymm
-  · refine iSup₂_le fun δ hδ => ?_
-    obtain ⟨δ', rfl⟩ : ∃ δ', δ = g • δ' := ⟨g⁻¹ • δ, by simp⟩
-    have hδ' : δ' ∈ nbrs l := (Std.smul_mem_nbrs_iff' g).mp hδ
-    rw [Vn_smul]
-    exact conjSub_mono _ (le_iSup₂_of_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs l) => Vn δ)
-      δ' hδ' le_rfl)
-  · rw [conjSub_le_iff]
-    refine iSup₂_le fun δ hδ => ?_
-    rw [← conjSub_le_iff, ← Vn_smul]
-    exact le_iSup₂_of_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs (g • l)) => Vn δ)
-      (g • δ) ((Std.smul_mem_nbrs_iff' g).mpr hδ) le_rfl
-
-omit [Finite G] in
 theorem conj_mem_Wl {g : ↥(H ⊔ M)} {l : Geo H M} {w : G} (hw : w ∈ Wl l) :
     (g : G) * w * (g : G)⁻¹ ∈ Wl (g • l) := by
-  rw [Wl_smul', mem_conjSub]
+  rw [E10.Wl_smul, mem_conjSub]
   simpa [mul_assoc] using hw
 
 theorem comm_Wb_Vn (hS : Sit H M S) (γ : Geo H M) {w v : G} (hw : w ∈ Wb γ) (hv : v ∈ Vn γ) :

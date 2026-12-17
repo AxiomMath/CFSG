@@ -4,8 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BDefs
 public import CFSG.RankThree.PartOne.SPOR.OuterM
 public import CFSG.YGroups.Y443.Tri.Finiteness
 public import CFSG.Sporadic.Bridge.MonsterModels
-public import CFSG.Sporadic.Presentation.Fi24PrimeExact
-public import CFSG.Sporadic.Presentation.HN
+import Certificates.Kernel.Fi24.Bridge
+import Certificates.Kernel.HN.Bridge
+public import CFSG.Sporadic.Presentation.HNInputs
+public import Certificates.Certificate9113
 
 public section
 
@@ -35,7 +37,7 @@ theorem distM3_holds : I301BDistinct .m3 := by
   obtain ⟨j, hj, ⟨e2⟩⟩ := hI
   simp only [S8.Row.name, S8.Row.Iq, S8.sporIs] at hi hj
   subst hi hj
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Presentation.Fi24Prime.finite_card_le_exact
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelFi24.fi24Prime
   have e : TauCeti.SporadicName.Fi24Prime.Group ≃* TauCeti.SporadicName.M.Group :=
     e2.symm.trans e1
   have h := (monsterOrder_le_card (@Finite.of_equiv _ _ hfin e.toEquiv)).trans
@@ -53,7 +55,7 @@ theorem distM5_holds : I301BDistinct .m5 := by
   obtain ⟨j, hj, ⟨e2⟩⟩ := hI
   simp only [S8.Row.name, S8.Row.Iq, S8.sporIs] at hi hj
   subst hi hj
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Presentation.HN.finite_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelBounds.hn
   have e : TauCeti.SporadicName.HN.Group ≃* TauCeti.SporadicName.M.Group := e2.symm.trans e1
   have h := (monsterOrder_le_card (@Finite.of_equiv _ _ hfin e.toEquiv)).trans
     ((Nat.card_congr e.toEquiv).symm.trans_le hle)

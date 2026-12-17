@@ -15,14 +15,6 @@ theorem treeB : allN 20160 (treeAt (mul 22) (one 22) KG 2 E PA) = true := by dec
 theorem sortB : allN 20160 (sortAt 20160 E SG) = true := by decide +kernel
 theorem closedB : allN 20160 (closedAt (mul 22) KG 2 20160 E CT) = true := by decide +kernel
 
-theorem img_mulP {n s t i : Nat} (hi : i < n) : img (mul n s t) i = img s (img t i) := by
-  have hlt : ∀ j < n, img s (img t j) < 32 := fun j _ => by
-    rw [CFSG.KC.LQT.P.img_eq]
-    exact Nat.mod_lt _ (by omega)
-  unfold mul
-  rw [CFSG.KC.LQT.P.ofFn_eq, CFSG.KC.LQT.P.img_eq (CFSG.KC.LQT.P.E _ n) i]
-  exact CFSG.KC.LQT.P.E_digit hlt hi
-
 theorem beq_mul (n a b c d : Nat) : Nat.beq (mul n a b) (mul n c d) =
     allN n (fun i => Nat.beq (img a (img b i)) (img c (img d i))) := by
   cases h : allN n (fun i => Nat.beq (img a (img b i)) (img c (img d i)))
@@ -32,7 +24,7 @@ theorem beq_mul (n a b c d : Nat) : Nat.beq (mul n a b) (mul n c d) =
       have ht : allN n (fun i => Nat.beq (img a (img b i)) (img c (img d i))) = true :=
         (CFSG.KC.LQT.P.allN_iff _ _).2 fun i hi => by
           show Nat.beq (img a (img b i)) (img c (img d i)) = true
-          rw [← img_mulP hi, ← img_mulP hi, e']
+          rw [← CFSG.KC.LQT.Syl.Pf24.img_mulS hi, ← CFSG.KC.LQT.Syl.Pf24.img_mulS hi, e']
           exact Nat.beq_refl _
       rw [h] at ht
       exact absurd ht (by decide)
@@ -52,7 +44,7 @@ theorem beq_mul (n a b c d : Nat) : Nat.beq (mul n a b) (mul n c d) =
 theorem noBadK_eqF (X Y : Nat) (W : Nat → Nat) (Q : List Nat) (g : Nat) :
     noBadK X Y W Q g = noBadF X Y W Q g := by
   unfold noBadK noBadF
-  simp only [CFSG.KC.LQT.P.letB_eq, beq_mul]
+  simp only [CFSG.KC.Misc.E6Std.letB_eq', beq_mul]
 
 @[expose] noncomputable def badF (k : Nat) : Bool :=
   noBadF xC yC WC q8L (CertificateChecks.KernelMisc.M22.E k)

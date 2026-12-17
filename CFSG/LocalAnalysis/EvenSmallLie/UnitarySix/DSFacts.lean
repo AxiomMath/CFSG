@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.DSFactsLift
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.DSFactsT46
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.WeakClosure
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.CoverAction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,7 +19,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.EvenSmallLie.UnitarySix
 
 open Subgroup CFSG.Quasithin
-open CFSG.ComponentClassification.M12Cover.CyclicKernel (exists_mul_of_mem_sup_of_commute)
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
@@ -23,13 +28,9 @@ theorem card_le_two_mul_card_inf {F H B : Subgroup G} (hBH : B ≤ H) (hF : F.re
     rw [← relIndex_bot_left, ← relIndex_bot_left, ← inf_relIndex_right F B,
       relIndex_mul_relIndex _ _ _ bot_le inf_le_right]
   have h2 : F.relIndex B ≤ 2 :=
-    (relIndex_le_of_le_right hBH (relIndex_ne_zero_of_finite _ _)).trans hF
+    (relIndex_le_of_le_right hBH (relIndex_ne_zero_of_finite' _ _)).trans hF
   rw [h1, mul_comm]
   exact Nat.mul_le_mul_right _ h2
-
-theorem card_eq_card_ker_mul_card_range {X Y : Type*} [Group X] [Group Y] [Finite X] (ψ : X →* Y) :
-    Nat.card X = Nat.card ψ.ker * Nat.card ψ.range := by
-  rw [← Subgroup.index_ker, Subgroup.card_mul_index]
 
 theorem card_le_of_theta {Q : Type} [Group Q] (hQ : CFSG.Blueprint.LieModel Q .PSU 6 2 1)
     (hconj : Function.Injective (MulAut.conj : Q →* MulAut Q)) {H C : Subgroup G}
@@ -41,7 +42,7 @@ theorem card_le_of_theta {Q : Type} [Group Q] (hQ : CFSG.Blueprint.LieModel Q .P
     Nat.card B ≤ 2 * 2 ^ 6 := by
   set ψ : B →* MulAut Q := θ.comp (Subgroup.inclusion hBH)
   have hψ : ∀ b : B, ψ b = θ ⟨b, hBH b.2⟩ := fun b => rfl
-  rw [card_eq_card_ker_mul_card_range ψ]
+  rw [card_eq_ker_mul_range ψ]
   refine Nat.mul_le_mul ?_ ?_
   · have h := hC2 (ψ.ker.map B.subtype) (by
       rintro _ ⟨b, hb, rfl⟩
@@ -59,7 +60,7 @@ theorem card_le_of_theta {Q : Type} [Group Q] (hQ : CFSG.Blueprint.LieModel Q .P
     rw [hcard]
     refine card_le_of_fixed hQ hα hout (fun q hq => hconj ?_) (fun q hq => hconj ?_)
     · obtain ⟨b, hb⟩ := hq
-      rw [← mulAut_mul_conj_mul_inv, ← hb, hψ]
+      rw [← Fischer.mul_conj_mul_inv, ← hb, hψ]
       have hbt : (τ : H) * ⟨b, hBH b.2⟩ * τ⁻¹ = ⟨b, hBH b.2⟩ := by
         refine Subtype.ext ?_
         simp only [coe_mul, coe_inv]
@@ -165,7 +166,7 @@ theorem std_centralizer_toddLift_le
     fun l hl c hc => mem_centralizer_iff.1 hc l hl
   have stepA : ∀ y ∈ centralizer (E : Set G), y ∈ F → y ∈ E ⊔ centralizer (L : Set G) := by
     intro y hy hyF
-    obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_commute hcommL hyF
+    obtain ⟨l, hl, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommL hyF
     refine mul_mem_sup (H.mem_toddLift_of_commute D hl fun e he => ?_) hc
     have h1 := mem_centralizer_iff.1 hy e he
     have h2 := hcommL e (hEL he) c hc
@@ -184,11 +185,11 @@ theorem std_centralizer_toddLift_le
   exfalso
   have hrel : F.relIndex (centralizer {t}) = 2 := by
     have h1 : F.relIndex (centralizer {t}) ≤ 2 := std_outer hset ht htZ h2 hQ
-    have h0 : F.relIndex (centralizer {t}) ≠ 0 := relIndex_ne_zero_of_finite _ _
+    have h0 : F.relIndex (centralizer {t}) ≠ 0 := relIndex_ne_zero_of_finite' _ _
     have h1' : F.relIndex (centralizer {t}) ≠ 1 := fun h => hxF (relIndex_eq_one.1 h hxt)
     omega
-  have hx2F : x * x ∈ F := SolomonWong.mul_self_mem_of_relIndex_two hrel hxt
-  obtain ⟨e₀, he₀, c₀, hc₀, hx2⟩ := exists_mul_of_mem_sup_of_commute
+  have hx2F : x * x ∈ F := mul_self_mem_of_relIndex hrel hxt
+  obtain ⟨e₀, he₀, c₀, hc₀, hx2⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun e he c hc => hcommL e (hEL he) c hc) (stepA _ (mul_mem hx hx) hx2F)
   have hxN : x ∈ normalizer (L : Set G) := hN ▸ hxt
   have hcomm : ∀ l ∈ normalizer (E : Set G) ⊓ L, l * e₀ = e₀ * l := by
@@ -309,7 +310,7 @@ theorem std_mem_of_odd_orderOf
   have hF := (std_centralizer_eq_zpowers hset ht htZ D hCE).2.2
   have hout := std_outer hset ht htZ h2 hQ
   rw [hF] at hout
-  have h0 : L.relIndex (centralizer {t}) ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have h0 : L.relIndex (centralizer {t}) ≠ 0 := relIndex_ne_zero_of_finite' _ _
   rcases (show L.relIndex (centralizer {t}) = 1 ∨ L.relIndex (centralizer {t}) = 2 by omega)
     with h | h
   · exact relIndex_eq_one.1 h hg

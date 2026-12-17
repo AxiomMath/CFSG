@@ -272,10 +272,10 @@ theorem retTriD4_torus_mem
     intro z hz
     obtain ⟨y, hy, rfl⟩ := hsurj z hz
     exact hcomm y hy
-  have htA : t ∈ adjointGroup Tag.D4 GGL := torusGroup_le_adjointGroup ht
+  have htA : t ∈ adjointGroup Tag.D4 GGL := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup ht
   have hc : c ∈ adjointGroup Tag.D4 GGL :=
     (adjointGroup Tag.D4 GGL).mul_mem ((adjointGroup Tag.D4 GGL).inv_mem htA)
-      (torusGroup_le_adjointGroup (step_mem_torusGroup (S := SK) ht))
+      (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (step_mem_torusGroup (S := SK) ht))
   have hcent : (⟨c, hc⟩ : adjointGroup Tag.D4 GGL) ∈
       Subgroup.center (adjointGroup Tag.D4 GGL) := by
     rw [Subgroup.mem_center_iff]

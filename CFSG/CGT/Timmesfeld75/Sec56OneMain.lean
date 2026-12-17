@@ -85,8 +85,8 @@ theorem exists_mem_normalizer_conj_of_triple (h215 : Lemma215Stmt) (h26 : Lemma2
   set A := secA T T₁ with hAdef
   set T₂ := conjSubgroup g T with hT₂def
   set T₃ := conjSubgroup h T with hT₃def
-  have hAg : conjSubgroup g A ≠ ⊥ := fun h0 => hA1 (conjSubgroup_eq_bot_iff.1 h0)
-  have hAh : conjSubgroup h A ≠ ⊥ := fun h0 => hA1 (conjSubgroup_eq_bot_iff.1 h0)
+  have hAg : conjSubgroup g A ≠ ⊥ := fun h0 => hA1 (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h0)
+  have hAh : conjSubgroup h A ≠ ⊥ := fun h0 => hA1 (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h0)
   obtain ⟨⟨a, ha⟩, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hAg
   obtain ⟨⟨b, hb⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hAh
   have ha1' : a ≠ 1 := fun h' => ha1 (Subtype.ext h')
@@ -136,10 +136,10 @@ theorem exists_mem_normalizer_conj_of_triple (h215 : Lemma215Stmt) (h26 : Lemma2
     · exact ⟨x₂, hx₂R, hx₂⟩
     · exact ⟨x₃, hx₃R, hx₃⟩
   have hAg2 : IsElemAbelian 2 (conjSubgroup g A) :=
-    isElemAbelian_of_le (hT.conj g).1 (conjSubgroup_mono secA_le_left)
+    Quasithin.S153D.isElemAbelian_mono_152 (hT.conj g).1 (conjSubgroup_mono secA_le_left)
   have hAh2 : IsElemAbelian 2 (conjSubgroup h A) :=
-    isElemAbelian_of_le (hT.conj h).1 (conjSubgroup_mono secA_le_left)
-  have hA2 : IsElemAbelian 2 A := isElemAbelian_of_le hT.1 secA_le_left
+    Quasithin.S153D.isElemAbelian_mono_152 (hT.conj h).1 (conjSubgroup_mono secA_le_left)
+  have hA2 : IsElemAbelian 2 A := Quasithin.S153D.isElemAbelian_mono_152 hT.1 secA_le_left
   have c1 : ∀ a' ∈ A, ∀ b' ∈ conjSubgroup g A, a' * b' = b' * a' :=
     secA_comm_conjSubgroup_secA hP hS hg.1 hL₂
   have c2 : ∀ a' ∈ A, ∀ b' ∈ conjSubgroup h A, a' * b' = b' * a' :=
@@ -187,7 +187,7 @@ theorem exists_mem_normalizer_conj_of_triple (h215 : Lemma215Stmt) (h26 : Lemma2
     have := Subgroup.card_le_of_le hle
     omega
   obtain ⟨hsimple, -, hhyp, hconcl, -, hker⟩ := jLemma35_inf h215 h26 hy.ind hT hS (r := 3)
-    (Ts := sec57Fam T T₂ T₃) ⟨0, rfl⟩ hRfam hRconj hQR (isPGroup_two_of_isElemAbelian hQ2) hQn hQT
+    (Ts := sec57Fam T T₂ T₃) ⟨0, rfl⟩ hRfam hRconj hQR (Quasithin.G92.isPGroup_two_of_elem hQ2) hQn hQT
     hq'
   have hker₂ : ∀ w : ↥R, w ∈ (jMap ↥R).ker → conjSubgroup (w : G) T₂ = T₂ := fun w hw =>
     hker w hw 1
@@ -321,8 +321,8 @@ theorem sec56StepOne_proved (h215 : Lemma215Stmt) (h26 : Lemma26Input) (hA6 : A6
         have h2 : Nat.card (secA T T₁) ≤ Nat.card ↥(normIn T T₁) :=
           Subgroup.card_le_of_le secA_le_normIn
         exact hAL (Subgroup.eq_of_le_of_card_ge secA_le_normIn (by omega))
-      obtain ⟨x, hxP, hxA⟩ := IsConcreteLE.not_le_iff_exists.1 hAP
-      obtain ⟨y, hyT, hyP⟩ := IsConcreteLE.exists_of_lt hPT
+      obtain ⟨x, hxP, hxA⟩ := not_le_iff_exists_mem_notMem.1 hAP
+      obtain ⟨y, hyT, hyP⟩ := exists_mem_notMem_of_lt hPT
       have hxT : x ∈ T := normIn_le T _ hxP
       have hPinv : ∀ z ∈ Subgroup.normalizer (T : Set G), ∀ u ∈ P, z * u * z⁻¹ ∈ P := by
         intro z hz u hu
@@ -348,7 +348,7 @@ theorem sec56StepOne_proved (h215 : Lemma215Stmt) (h26 : Lemma26Input) (hA6 : A6
     have hNn : normIn T (conjSubgroup (n * g) T) = conjSubgroup n P := by
       rw [← conjSubgroup_conjSubgroup]
       exact normIn_conjSubgroup_of_mem_normalizer hn (conjSubgroup g T)
-    have hcn : Nat.card ↥(conjSubgroup n P) = Nat.card ↥P := card_conjSubgroup n P
+    have hcn : Nat.card ↥(conjSubgroup n P) = Nat.card ↥P := RankThree.GF2n.Stroth80.natCard_conjSubgroup n P
     have hq' : 2 * Nat.card ↥(normIn T (conjSubgroup (n * g) T) ⊓ normIn T (conjSubgroup h T)) <
         Nat.card T := by
       rw [hNn, ← hPeq]

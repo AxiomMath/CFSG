@@ -39,12 +39,6 @@ private theorem l10st6n_orbitUnion_J0 :
   rw [TwE6LongRoot.Psi.mem_orbitUnion_J0]
   rfl
 
-private theorem l10st6n_mem_roots_of_long {K : Type*} [Group K]
-    {D : UniversalRootDatum K} {β : Fin D.rank → ℤ} (hl : GGLongRoot D β) :
-    β ∈ D.roots := by
-  obtain ⟨w, γ₀, hγ₀, -, rfl⟩ := hl
-  exact weylAction_mem_roots hγ₀ w
-
 private theorem l10st6n_adj_noCentral_highest
     {f : ℕ} :
     GGRootNoCentralAt (⊤ : Subgroup
@@ -209,7 +203,7 @@ private theorem l10st6n_noCentral_long
         (D := (ggU .twistedE6 n f).D) hct w)).toMonoidHom =
         (ggU .twistedE6 n f).D.rootGroup β := by
     rw [hact γ₀ hγ₀mem, ← hβeq]
-  have h := CFSG.StandardType.ggRootNoCentralAt_top_map_mulEquiv
+  have h := SpecialLinearNC.noCentral_top_map_mulEquiv
     (MulAut.conj (CFSG.LieType.Steinberg.nrep
       (D := (ggU .twistedE6 n f).D) hct w)) hNC
   rwa [hmap] at h
@@ -225,7 +219,7 @@ theorem ggRootNoCentral_twistedE6_long
       (MulAut.conj u).toMonoidHom =
         ggRootSub (ggU .twistedE6 n f).D (MonoidHom.id (ggU .twistedE6 n f).K) β u := by
     simp only [ggRootSub, Subgroup.map_id]
-  have h := CFSG.StandardType.ggRootNoCentralAt_top_map_mulEquiv (MulAut.conj u) hNC
+  have h := SpecialLinearNC.noCentral_top_map_mulEquiv (MulAut.conj u) hNC
   rwa [hmap] at h
 
 theorem ggRootNoCentralAt_ggU_twistedE6_long
@@ -248,7 +242,7 @@ theorem ggRootNoCentralAt_ggU_twistedE6_long
     exact hker
   have hodd : Odd (Nat.card φ.ker) :=
     Odd.of_dvd_nat hoddπ (Subgroup.card_dvd_of_le hker_le)
-  have hβmem : β ∈ (twistedDatum k θ).roots := l10st6n_mem_roots_of_long hl
+  have hβmem : β ∈ (twistedDatum k θ).roots := RCKRP.ggLongRoot_mem_roots hl
   have hR : IsPGroup 2 (ggRootSub (ggU .twistedE6 n f).D
       (MonoidHom.id (ggU .twistedE6 n f).K) β u) := by
     rw [ggRootSub, Subgroup.map_id]

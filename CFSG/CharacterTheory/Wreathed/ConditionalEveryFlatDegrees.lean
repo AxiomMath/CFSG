@@ -211,7 +211,7 @@ theorem flat_block_degrees
     obtain ⟨K, -, -, -, hmK⟩ := modulus_split hn
     rw [hmK, show 4 * K / 2 = 2 * K by omega, show 4 * K = 2 * (2 * K) by ring]
     exact CFSG.Wreathed.ConditionalSquareRoot.card_filter_odd_Ico (2 * K)
-  have hVc := ConditionalCompleteBase.card_orbit_representatives_two_pow V hV6 hVrep
+  have hVc := FlatComplete.card_reps V hV6 hVrep
   have hm4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.J42.S5P
 public import CFSG.CGT.PushingUpLit.J42.S5Model
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,11 +49,6 @@ theorem sigV_inj : ∀ a b a' b' : ZMod 2, sigV a b = sigV a' b' → a = a' ∧ 
 
 theorem exists_sigV : ∀ σ : Perm (Fin 5), σ ∈ klein → ∃ a b : ZMod 2, σ = sigV a b := by
   decide +kernel
-
-theorem pow_val_mul_pow_val {G : Type*} [Group G] {p : G} (hp : p * p = 1) (a b : ZMod 2) :
-    p ^ a.val * p ^ b.val = p ^ (a + b).val := by
-  have hp2 : p ^ 2 = 1 := by rw [pow_two]; exact hp
-  rw [← pow_add, pow_eq_pow_mod _ hp2, ZMod.val_add]
 
 variable {G : Type} [Group G] [Finite G] {M X : Subgroup G} (S : SolCfg G M X 2)
 
@@ -208,7 +204,7 @@ noncomputable def CaseB.extraData (hB : S.CaseB) (L : S.Lifts) : ExtraData ↥(C
     have hB0 : Subgroup.zpowers S.x0 ≠ ⊥ := by
       simpa [Subgroup.zpowers_eq_bot] using S.x0_ne_one
     have hB2 : IsPGroup 2 (Subgroup.zpowers S.x0) :=
-      isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 (S.W_le_Q S.x0_mem_W))
+      S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 (S.W_le_Q S.x0_mem_W))
     have hcons := centralizer_two_constrained S.hyp.charTwo hB0 hB2
     have hkP : (k : G) ∈ S.PP := by
       refine hcons ⟨k.2, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩

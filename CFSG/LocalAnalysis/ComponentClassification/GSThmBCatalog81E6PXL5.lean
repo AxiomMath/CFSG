@@ -97,7 +97,7 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem exists_equiv_projectiveSL5 {G : Type} [Group G] {p f : ℕ}
     (h : Blueprint.LieModel G .PSL 5 p f) :
     ∃ (k : Type) (_ : Field k) (_ : Finite k), Nonempty (G ≃* projectiveSL 5 k) := by
-  obtain ⟨-, k, _, _, -, ⟨e⟩⟩ := GH74.statedClassicalModel_of_lieModel (by norm_num) h
+  obtain ⟨-, k, _, _, -, ⟨e⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
   exact ⟨k, inferInstance, inferInstance, ⟨e.trans
     ((Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 5 k).symm.trans
       (QuotientGroup.quotientMulEquivOfEq (scalars_eq_center 5 k).symm))⟩⟩
@@ -125,7 +125,7 @@ theorem p211For_L5 :
     interval_cases h : 2 ^ g % 4 <;> omega
   obtain ⟨k, _, _, ⟨eL⟩⟩ := exists_equiv_projectiveSL5 hLie
   have hKF : K ≤ generalizedFitting X := le_fstar_of_perfect hC eL
-    derivedSeries_three_le_projectiveSL5 (commutator_eq_of_isPComp hKC hK)
+    derivedSeries_three_le_projectiveSL5 (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC hK)
   obtain ⟨-, hKv, hFv⟩ := p211_two_adic hp hp2 hf hJt hDJ hDsyl hbound hKt
   have hq'odd : Odd (p' ^ f') := ⟨p' ^ f' / 2, by omega⟩
   have hq'3 : 3 ≤ p' ^ f' := by omega
@@ -133,7 +133,7 @@ theorem p211For_L5 :
       2 * padicValNat 2 ((p' ^ f') ^ 2 - 1) + 3 := by
     rw [GH74.card_of_lieModel_PSL (by norm_num) hLie]
     exact v2_ordA_four hq4
-  have hstated := GH74.statedClassicalModel_of_lieModel (by norm_num) hLie
+  have hstated := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLie
   have hQS := CatLeaf.fixedTwoComponentsQuasisimple_psl hp2' (by norm_num : 3 ≤ 5) hstated
   obtain ⟨β, hβ, L, hL, hLv⟩ := exists_fixed_component hC hQS hb hb1 hKC hK hKF
     (center_socle_eq_bot hp hp2 hf hKt)

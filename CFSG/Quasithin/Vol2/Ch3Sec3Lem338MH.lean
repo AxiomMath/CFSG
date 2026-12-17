@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338MG
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -21,9 +26,9 @@ include hq₁ hs₁ hq₂ hs₂ hc hinf hK₁J hK₂J hJK in
 theorem not_case124 (hcases : B56Case1 J ∨ B56Case2 J ∨ B56Case4 J) : False := by
   have hperf₁ : ⁅K₁, K₁⁆ = K₁ := commutator_self_of_isPerfect hq₁.1
   have hperf₂ : ⁅K₂, K₂⁆ = K₂ := commutator_self_of_isPerfect hq₂.1
-  have hK₂N : K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut V)) := le_normalizer_of_commute hc
+  have hK₂N : K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut V)) := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc
   have hK₁N : K₁ ≤ Subgroup.normalizer (K₂ : Set (MulAut V)) :=
-    le_normalizer_of_commute fun a ha b hb => (hc b hb a ha).symm
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => (hc b hb a ha).symm
   have hKN₁ : K₁ ⊔ K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut V)) :=
     sup_le Subgroup.le_normalizer hK₂N
   have hKN₂ : K₁ ⊔ K₂ ≤ Subgroup.normalizer (K₂ : Set (MulAut V)) :=
@@ -32,7 +37,7 @@ theorem not_case124 (hcases : B56Case1 J ∨ B56Case2 J ∨ B56Case4 J) : False 
   have habs : ∀ Q : Subgroup (MulAut V), IsNormalRigid Q → K₁ ≤ Q → K₂ ≤ Q →
       Q ≤ Subgroup.normalizer ((K₁ ⊔ K₂ : Subgroup (MulAut V)) : Set (MulAut V)) → False :=
     fun Q hQ h₁ h₂ hQK => false_of_isNormalRigid hQ h₁ h₂ hQK hKN₁ (exists_noncomm hq₁)
-      (ne_bot_of_quasisimple hq₂) hinf
+      (C116Three.case3_ne_bot_of_qs hq₂) hinf
   have hdich : ∀ N : Subgroup (MulAut V), N ≤ J → J ≤ Subgroup.normalizer (N : Set (MulAut V)) →
       (K₁ ≤ N ∨ ∀ a ∈ K₁, ∀ b ∈ N, a * b = b * a) ∧
         (K₂ ≤ N ∨ ∀ a ∈ K₂, ∀ b ∈ N, a * b = b * a) := by
@@ -48,7 +53,7 @@ theorem not_case124 (hcases : B56Case1 J ∨ B56Case2 J ∨ B56Case4 J) : False 
         K₁ ⊔ K₂ ≤ Subgroup.normalizer (K : Set (MulAut V)) →
           K ≤ CFSG.Open.quasithinGenFitting J := by
       intro K hq hK hKn
-      refine le_sup_of_le_right (le_sSup ⟨hK.trans hKJ, ?_, B1Red.isQuasisimple_to_open hq⟩)
+      refine le_sup_of_le_right (le_sSup ⟨hK.trans hKJ, ?_, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩)
       exact CFSG.Open.IsSubnormal.step hK
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hK).mpr hKn)
         (CFSG.Open.IsSubnormal.step hKJ
@@ -60,7 +65,7 @@ theorem not_case124 (hcases : B56Case1 J ∨ B56Case2 J ∨ B56Case4 J) : False 
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hc₂₁ : ∀ a ∈ G₂, ∀ b ∈ G₁, a * b = b * a := fun a ha b hb => (hc₁₂ b hb a ha).symm
     have htN : t ∈ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup (MulAut V)) : Set (MulAut V)) :=
-      InternalSec.mem_normalizer_sup ht₁ ht₂
+      mem_normalizer_sup_of_mem ht₁ ht₂
     have hsub : ∀ {K : Subgroup (MulAut V)}, K ≤ J → Group.IsPerfect ↥K → K ≤ G₁ ⊔ G₂ := by
       intro K hK hp
       rw [hJt] at hK
@@ -70,11 +75,11 @@ theorem not_case124 (hcases : B56Case1 J ∨ B56Case2 J ∨ B56Case4 J) : False 
     have hG₂J : G₂ ≤ J := by rw [hJt]; exact le_sup_right.trans le_sup_left
     have hJG₁ : J ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) := by
       rw [hJt]
-      exact sup_le (sup_le Subgroup.le_normalizer (le_normalizer_of_commute hc₁₂))
+      exact sup_le (sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc₁₂))
         (Subgroup.zpowers_le.mpr ht₁)
     have hJG₂ : J ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := by
       rw [hJt]
-      exact sup_le (sup_le (le_normalizer_of_commute hc₂₁) Subgroup.le_normalizer)
+      exact sup_le (sup_le (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc₂₁) Subgroup.le_normalizer)
         (Subgroup.zpowers_le.mpr ht₂)
     obtain ⟨d₁₁, d₂₁⟩ := hdich G₁ hG₁J hJG₁
     obtain ⟨d₁₂, d₂₂⟩ := hdich G₂ hG₂J hJG₂

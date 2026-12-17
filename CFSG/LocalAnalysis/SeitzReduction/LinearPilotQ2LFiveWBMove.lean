@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWA
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2Centralizer
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBMoveModel
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBLeviInput
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -137,11 +139,11 @@ theorem lFiveMovesTInput_of_radical (hrad : LFiveRadicalInput) : LFiveMovesTInpu
       _ = t * z' := by rw [hmt]
   have hx'z' : x' * z' * x'⁻¹ = x * z * x⁻¹ := by rw [hx', hz']; group
   have hz'Lx : z' ∈ CFSG.conjugate L x' :=
-    SeitzQ2.mem_conjugate_iff_conj_mem.2 (by rw [hx'z']; exact hxzL)
+    ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (by rw [hx'z']; exact hxzL)
   have hact' : ∀ l ∈ CFSG.conjugate L x', t * l * t⁻¹ = z' * l * z'⁻¹ := by
     intro l hl
     have hl' : (m : G)⁻¹ * l * m ∈ CFSG.conjugate L x := by
-      rw [SeitzQ2.mem_conjugate_iff_conj_mem] at hl ⊢
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hl ⊢
       have he : x * ((m : G)⁻¹ * l * m) * x⁻¹ = x' * l * x'⁻¹ := by rw [hx']; group
       rw [he]
       exact hl
@@ -179,7 +181,7 @@ theorem lFiveMovesTInput_of_radical (hrad : LFiveRadicalInput) : LFiveMovesTInpu
   have hOut := isSolvable_outer_of_mulEquiv (by norm_num : 3 ≤ 5) e
   have hLxs : ∀ g ∈ CFSG.conjugate L x', g * (x'⁻¹ * t * x') = (x'⁻¹ * t * x') * g := by
     intro g hg
-    have h := hLt _ (SeitzQ2.mem_conjugate_iff_conj_mem.1 hg)
+    have h := hLt _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hg)
     calc g * (x'⁻¹ * t * x') = x'⁻¹ * ((x' * g * x'⁻¹) * t) * x' := by group
       _ = x'⁻¹ * (t * (x' * g * x'⁻¹)) * x' := by rw [h]
       _ = (x'⁻¹ * t * x') * g := by group
@@ -213,7 +215,7 @@ theorem lFiveMovesTInput_of_radical (hrad : LFiveRadicalInput) : LFiveMovesTInpu
     le_antisymm (le_inf (hMLx.trans inf_le_right) inf_le_right)
       (le_inf (hM'L.trans inf_le_left) inf_le_right)
   have hV₁M : V₁ ≤ L ⊓ centralizer ({z'} : Set G) := le_inf hV₁L fun v hv =>
-    mem_centralizer_singleton_iff.2 (mul_comm_of_forall_mul_self_eq_one hV₁2 hv hz'V)
+    mem_centralizer_singleton_iff.2 (comm_of_sq hV₁2 hv hz'V)
   have hV₁Lx : V₁ ≤ CFSG.conjugate L x' := (hV₁M.trans hMM'.le).trans inf_le_left
   have hMN : L ⊓ centralizer ({z'} : Set G) ≤ normalizer (V₁ : Set G) := by
     rw [← hM]
@@ -226,7 +228,7 @@ theorem lFiveMovesTInput_of_radical (hrad : LFiveRadicalInput) : LFiveMovesTInpu
     have hr' := (mem_map_subgroupOf_iff e' V₁).1 hr
     rw [mem_centralizer_singleton_iff]
     have h : e'.symm r * ⟨z', hz'Lx⟩ = ⟨z', hz'Lx⟩ * e'.symm r :=
-      Subtype.ext (mul_comm_of_forall_mul_self_eq_one hV₁2 hr' hz'V)
+      Subtype.ext (comm_of_sq hV₁2 hr' hz'V)
     have h2 := congrArg e' h
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
   have hRn : centralizer ({e' ⟨z', hz'Lx⟩} : Set (LinearFlag.projectiveSL 5 K)) ≤
@@ -276,18 +278,18 @@ theorem lFiveMovesTInput_of_radical (hrad : LFiveRadicalInput) : LFiveMovesTInpu
     intro v hv
     calc v * (t * z') = (v * t) * z' := by group
       _ = t * (v * z') := by rw [hLt v (hV₁L hv)]; group
-      _ = t * (z' * v) := by rw [mul_comm_of_forall_mul_self_eq_one hV₁2 hv hz'V]
+      _ = t * (z' * v) := by rw [comm_of_sq hV₁2 hv hz'V]
       _ = t * z' * v := by group
   have hU : V₁ ⊔ zpowers t = V₁ ⊔ zpowers (t * z') := by
     apply le_antisymm
     · refine sup_le le_sup_left ?_
       rw [zpowers_le]
-      have h2 := mul_mem (mem_sup_right (mem_zpowers (t * z')) :
-        t * z' ∈ V₁ ⊔ zpowers (t * z')) (inv_mem (mem_sup_left hz'V))
+      have h2 := mul_mem (Subgroup.mem_sup_right (mem_zpowers (t * z')) :
+        t * z' ∈ V₁ ⊔ zpowers (t * z')) (inv_mem (Subgroup.mem_sup_left hz'V))
       rwa [mul_inv_cancel_right] at h2
     · refine sup_le le_sup_left ?_
       rw [zpowers_le]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hz'V)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hz'V)
   refine ⟨l, ?_, fun hlt => hwz ?_⟩
   · rw [hU]
     exact mem_normalizer_sup_zpowers hs2 hsV (hL₁'N hl) hls

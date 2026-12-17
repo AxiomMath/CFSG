@@ -14,32 +14,6 @@ open scoped MatrixGroups
 variable {L : Type} [Field L]
 
 
-theorem rclu_normal_dichotomy {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q)
-    (M : Subgroup Q) [M.Normal] : M ≤ Subgroup.center Q ∨ M = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := h
-  rcases hsimple.eq_bot_or_eq_top_of_normal (M.map (QuotientGroup.mk' (Subgroup.center Q))) with
-    h0 | h1
-  · left
-    intro x hx
-    have : QuotientGroup.mk' (Subgroup.center Q) x ∈ (⊥ : Subgroup (Q ⧸ Subgroup.center Q)) :=
-      h0 ▸ ⟨x, hx, rfl⟩
-    exact (QuotientGroup.eq_one_iff x).mp (Subgroup.mem_bot.mp this)
-  · right
-    have hMZ : M ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) M
-      rw [h1, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hle : commutator Q ≤ M := by
-      have e : commutator Q = ⁅M ⊔ Subgroup.center Q, M ⊔ Subgroup.center Q⁆ := by
-        rw [hMZ]; rfl
-      rw [e]
-      have hn : (M ⊔ Subgroup.center Q).Normal := by rw [hMZ]; infer_instance
-      rw [Subgroup.commutator_sup_right, Subgroup.commutator_center_left, sup_bot_eq,
-        Subgroup.commutator_sup_left, Subgroup.commutator_center_right, sup_bot_eq]
-      exact Subgroup.commutator_le_left M M
-    rw [hperf.commutator_eq_top] at hle
-    exact top_le_iff.mp hle
-
 def rcluP01 [CharP L 2] : SL(3, L) :=
   ⟨!![0, 1, 0; 1, 0, 0; 0, 0, 1], by rw [Matrix.det_fin_three]; simp [CharTwo.neg_eq]⟩
 
@@ -158,7 +132,7 @@ theorem rcl_gen_unitary {ℓ f : ℕ} [Fact ℓ.Prime] (hℓ2 : ℓ = 2) (hf : 1
     rw [← hx]
     exact Subgroup.subset_closure ⟨1, by rw [map_one]⟩
   have : (N.comap e.toMonoidHom).Normal := Subgroup.Normal.comap inferInstance _
-  rcases rclu_normal_dichotomy hQ (N.comap e.toMonoidHom) with hc | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ (N.comap e.toMonoidHom) with hc | htop
   · exfalso
     apply hxy
     have hxc : e.symm x ∈ Subgroup.center _ := hc (by simpa using hxN)

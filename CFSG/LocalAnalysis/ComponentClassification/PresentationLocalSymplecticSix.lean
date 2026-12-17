@@ -432,3 +432,17 @@ theorem binary_symplectic_four_six_quadratic_forms_and_derived_A6 :
     fun h => rootInvolutionC_not_mem (h (Subgroup.subset_closure (by simp)))⟩
 
 end CFSG.ComponentClassification.PresentationLocal
+
+end
+
+namespace CFSG.Quasithin.H13.U43
+open Matrix
+open CFSG.ComponentClassification.PresentationLocal (sympFour antidiagGram omegaPerm mem_sympFour_iff omegaPerm_injective omegaPerm_surjective commutator_sympFour)
+
+public theorem card_sympFour : Nat.card ↥sympFour = 720 := by
+  have e : ↥sympFour ≃ Equiv.Perm (Fin 6) :=
+    Equiv.ofBijective omegaPerm ⟨omegaPerm_injective, omegaPerm_surjective⟩
+  rw [Nat.card_congr e, Nat.card_perm]
+  simp [Nat.factorial]
+
+end CFSG.Quasithin.H13.U43

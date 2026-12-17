@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.A6InA8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Elem
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.OddCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -68,8 +69,8 @@ theorem eq_on_of_comm_alt6 {V : Type} [Group V] (hc : ∀ x y : V, x * y = y * x
 theorem Config.eq_one_of_comm {V : Type} [Group V] (hc : ∀ x y : V, x * y = y * x)
     (hs : ∀ x : V, x * x = 1) (hV : Nat.card V = 256) {G : Type} [Group G] {ρ : G →* MulAut V}
     (c : Config ρ) (g : MulAut V) (hg : ∀ x ∈ c.C ⊔ c.D, g * ρ x = ρ x * g) : g = 1 := by
-  have hgC : ∀ x ∈ c.C, g * ρ x = ρ x * g := fun x hx => hg x (mem_sup_left hx)
-  have hgD : ∀ x ∈ c.D, g * ρ x = ρ x * g := fun x hx => hg x (mem_sup_right hx)
+  have hgC : ∀ x ∈ c.C, g * ρ x = ρ x * g := fun x hx => hg x (Subgroup.mem_sup_left hx)
+  have hgD : ∀ x ∈ c.D, g * ρ x = ρ x * g := fun x hx => hg x (Subgroup.mem_sup_right hx)
   have hpres : ∀ (X : Subgroup G) (U : Subgroup V), (∀ v : V, (∀ x ∈ X, ρ x v = v) ↔ v ∈ U) →
       (∀ x ∈ X, g * ρ x = ρ x * g) → (∀ u ∈ U, g u ∈ U) ∧ (∀ u ∈ U, g⁻¹ u ∈ U) := by
     intro X U hfix hgX
@@ -92,7 +93,7 @@ theorem Config.eq_one_of_comm {V : Type} [Group V] (hc : ∀ x y : V, x * y = y 
   have e2 := eq_on_of_comm_alt6 hc hs c.D c.eD c.U₂ c.U₁ c.card_U₂ c.D_mem c.D_fix
     (by rw [inf_comm]; exact c.inf_U) g h2 h2' hgD
   have hfin : Finite V := Nat.finite_of_card_ne_zero (by rw [hV]; norm_num)
-  obtain ⟨eP⟩ := sup_mulEquiv_prod (C := c.U₁) (D := c.U₂) (fun x _ y _ => hc x y) c.inf_U
+  obtain ⟨eP⟩ := nonempty_mulEquiv_prod (C := c.U₁) (D := c.U₂) (fun x _ y _ => hc x y) c.inf_U
   have htop : c.U₁ ⊔ c.U₂ = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
     rw [Nat.card_congr eP.toEquiv, Nat.card_prod, c.card_U₁, c.card_U₂, hV]

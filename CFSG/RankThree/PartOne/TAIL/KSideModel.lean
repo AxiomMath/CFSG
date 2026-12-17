@@ -9,7 +9,6 @@ namespace CFSG.RankThree.PartOne.TAIL
 
 open CFSG CFSG.Assembly.LowTwoRank CFSG.RankThree.PerfectCover CFSG.Timmesfeld
 open CFSG.RankThree.PartOne.S12K (charTwoOrder card_of_lieModel_two)
-open CFSG.RankThree.PartOne.FLM (statedClassicalModel_psl_of_mulEquiv)
 
 theorem center_eq_bot_of_psl_eight {E : Type} [Group E]
     (h : StatedClassicalModel E .PSL 2 2 3) : Subgroup.center E = ⊥ := by

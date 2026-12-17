@@ -33,36 +33,6 @@ theorem hermitian_square_one_mem_center
   · simp only [hermitianUnipotentMul, hfirst, map_zero, zero_mul, mul_zero, sub_zero]
     exact add_comm _ _
 
-theorem hermitian_root_range_eq_of_coordinates
-    {K : Type u} [Field K] (J : HermitianForm 3 K)
-    (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
-    (R : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J))
-    (coord : hermitianUnipotentCoord J ≃ R)
-    (hcoord : ∀ z : hermitianUnipotentCoord J,
-      ∃ M : GL (Fin 3) K,
-        (M : Matrix (Fin 3) (Fin 3) K) =
-          !![1, z.1.1, z.1.2; 0, 1, -J.conj z.1.1; 0, 0, 1] ∧
-        (((coord z : R) : ProjectiveSpecialUnitaryMatrixGroup J) :
-          Matrix.ProjGenLinGroup (Fin 3) K) = Matrix.ProjGenLinGroup.mk M) :
-    (hermitianUnipotentPSU J hJ).range = R := by
-  have hmatch (z : hermitianUnipotentCoord J) :
-      (coord z : ProjectiveSpecialUnitaryMatrixGroup J) = hermitianUnipotentPSU J hJ z := by
-    obtain ⟨M, hM, hproj⟩ := hcoord z
-    have hMeq : M = hermitianUnipotentGL J z := by
-      apply Matrix.GeneralLinearGroup.ext
-      intro i j
-      rw [hM, hermitianUnipotentGL_val, hermitianUnipotentMatrix_eq]
-    apply Subtype.ext
-    simpa only [hermitianUnipotentPSU_val, hMeq] using hproj
-  ext x
-  constructor
-  · rintro ⟨z, rfl⟩
-    rw [← hmatch]
-    exact (coord z).property
-  · intro hx
-    obtain ⟨z, hz⟩ := coord.surjective ⟨x, hx⟩
-    exact ⟨z, (hmatch z).symm.trans (congrArg Subtype.val hz)⟩
-
 theorem hermitian_root_square_one_mem_center_of_coordinates
     {K : Type u} [Field K] [CharP K 2] (J : HermitianForm 3 K)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
@@ -76,11 +46,11 @@ theorem hermitian_root_square_one_mem_center_of_coordinates
           Matrix.ProjGenLinGroup (Fin 3) K) = Matrix.ProjGenLinGroup.mk M)
     (r : R) (hr : r ^ 2 = 1) : r ∈ Subgroup.center R := by
   let f := hermitianUnipotentPSU J hJ
-  have hrange := hermitian_root_range_eq_of_coordinates J hJ R coord hcoord
+  have hrange := ShultStronglyClosedTI.TwoCoreGrowth.unitary_full_coordinate_range J hJ R coord hcoord
   let e : hermitianUnipotentCoord J ≃* R :=
     (MulEquiv.ofBijective f.rangeRestrict
       ⟨MonoidHom.rangeRestrict_injective_iff.mpr
-        (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ), f.rangeRestrict_surjective⟩).trans
+        (BenderSuzuki.Converse.hUPSU_injective J hJ), f.rangeRestrict_surjective⟩).trans
       (MulEquiv.subgroupCongr hrange)
   have hpre : (e.symm r) ^ 2 = 1 := by
     simpa only [map_pow, map_one] using congrArg e.symm hr

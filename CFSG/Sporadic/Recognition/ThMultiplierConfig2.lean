@@ -42,7 +42,7 @@ theorem actV_eq_mulVec (g : X.Hsub) (M : Matrix (Fin 5) (Fin 5) (ZMod 2))
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       rw [h j, Matrix.mulVec_single_one]
       rfl
-    simpa [Matrix.toLin'_apply] using h3
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h3
   exact DFunLike.congr_fun key e
 
 theorem actV_aH (k : Fin 3) (e : Fin 5 → ZMod 2) :

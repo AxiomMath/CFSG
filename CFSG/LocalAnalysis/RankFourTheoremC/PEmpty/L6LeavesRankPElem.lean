@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -217,21 +219,6 @@ theorem card_d1Sub_le {V : Type*} [Group V] (π : G →* V) (hz : π.ker ≤ cen
   rw [← this, hker]
   exact Nat.mul_le_mul_left _ hrange
 
-theorem card_comap_of_surjective {V : Type*} [Group V] (π : G →* V) (hπ : Function.Surjective π)
-    (K : Subgroup V) : Nat.card (K.comap π) = Nat.card π.ker * Nat.card K := by
-  have : Finite V := Finite.of_surjective π hπ
-  have h1 : Nat.card (K.comap π) * (K.comap π).index = Nat.card G := Subgroup.card_mul_index _
-  have h2 : (K.comap π).index = K.index := Subgroup.index_comap_of_surjective K hπ
-  have h3 : Nat.card K * K.index = Nat.card V := Subgroup.card_mul_index _
-  have h4 : Nat.card π.ker * Nat.card V = Nat.card G :=
-    Subgroup.card_ker_mul_card_of_surjective hπ
-  have hpos : 0 < K.index := Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  calc Nat.card (K.comap π) * K.index = Nat.card (K.comap π) * (K.comap π).index := by rw [h2]
-    _ = Nat.card π.ker * Nat.card V := h1.trans h4.symm
-    _ = Nat.card π.ker * (Nat.card K * K.index) := by rw [h3]
-    _ = Nat.card π.ker * Nat.card K * K.index := by ring
-
 theorem two_le_card_fixSub {f : ℕ} [Fact f.Prime] {V : Type*} [CommGroup V]
     (π : G →* V) (hπ : Function.Surjective π) (hz : π.ker ≤ center G)
     (hexp : ∀ v : V, v ^ f = 1) (α : MulAut G) (u : V →* V) (hu : ∀ g, π (α g) = u (π g))
@@ -272,7 +259,7 @@ theorem two_le_card_fixSub {f : ℕ} [Fact f.Prime] {V : Type*} [CommGroup V]
     ext g
     rw [mem_d1Sub, Subgroup.mem_comap, MonoidHom.mem_ker, hT, map_mul, map_inv, hu]
   have hcard := card_d1Sub_le π hz α
-  rw [hd1, card_comap_of_surjective π hπ] at hcard
+  rw [hd1, GH74.Uniqueness.SU.KI7.card_comap_of_surjective π hπ] at hcard
   have hle : Nat.card T.ker ≤ Nat.card (fixSub α) := by
     apply Nat.le_of_mul_le_mul_left _ hkerpos
     calc Nat.card π.ker * Nat.card T.ker ≤ Nat.card (fixSub α) * Nat.card π.ker := hcard
@@ -317,12 +304,6 @@ section Helpers
 
 variable {X : Type*} [Group X] [Finite X] {f : ℕ}
 
-omit [Finite X] in
-theorem isPGroup_of_exp (_hf : f.Prime) {A : Subgroup X} (hA : ∀ a ∈ A, a ^ f = 1) :
-    IsPGroup f A := fun g => ⟨1, by
-  apply Subtype.ext
-  simpa using hA g g.2⟩
-
 theorem exists_card_eq_pow (hf : f.Prime) {A : Subgroup X} (hA : ∀ a ∈ A, a ^ f = 1) :
     ∃ n : ℕ, Nat.card A = f ^ n := by
   have := Fact.mk hf
@@ -353,22 +334,6 @@ theorem exists_elemAbelian_card (hf : f.Prime) {A : Subgroup X}
     rw [hn] at hm
     exact (Nat.pow_le_pow_iff_right hf.one_lt).mp hm
   exact CFSG.GH74.Uniqueness.SU.SU1.exists_subgroup_card hf hAel hmn hn
-
-omit [Finite X] in
-theorem isElemAbelian_zpowers {x : X} (hx : x ^ f = 1) :
-    CFSG.Open.IsElemAbelian f (Subgroup.zpowers x) := by
-  rw [Subgroup.zpowers_eq_closure]
-  exact CFSG.Open.IsElemAbelian.closure_of_commute (by simp) (by simp [hx])
-
-omit [Finite X] in
-theorem commutator_le_center_of_forall {C : Subgroup X}
-    (hcl : ∀ a ∈ C, ∀ b ∈ C, ∀ c ∈ C, ⁅a, b⁆ * c = c * ⁅a, b⁆) :
-    commutator C ≤ center C := by
-  rw [commutator_eq_closure, Subgroup.closure_le]
-  rintro _ ⟨a, b, rfl⟩
-  rw [SetLike.mem_coe, mem_center_iff]
-  intro c
-  exact Subtype.ext (hcl a a.2 b b.2 c c.2).symm
 
 theorem exists_abelian_two (hf : f.Prime) {C : Subgroup X} (he : ∀ a ∈ C, a ^ f = 1)
     (hC : f ^ 2 ≤ Nat.card C) :
@@ -454,7 +419,7 @@ theorem exists_abelian_three (hf : f.Prime) {C : Subgroup X} (he : ∀ a ∈ C, 
     have hx1 : x ^ f = 1 := he x hxC
     have hZel : CFSG.Open.IsElemAbelian f Z :=
       ⟨⟨⟨fun a b => Subtype.ext (hZmem b b.2 a (hZC a.2))⟩⟩, hZexp⟩
-    have hxel := isElemAbelian_zpowers hx1
+    have hxel := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx1
     have hxle : Subgroup.zpowers x ≤ C := Subgroup.zpowers_le.mpr hxC
     have hcommZx : ∀ a ∈ Z, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := fun a ha b hb =>
       (hZmem a ha b (hxle hb)).symm
@@ -534,7 +499,7 @@ theorem exists_abelian_three (hf : f.Prime) {C : Subgroup X} (he : ∀ a ∈ C, 
           have hab : Commute a b := Subgroup.mem_centralizer_singleton_iff.mp (hA₀cb ha)
           exact (hab.zpow_right k).eq
         have hA₁el := CFSG.Open.IsElemAbelian.sup_of_commute hA₀el
-          (isElemAbelian_zpowers hb1) hcomm_b
+          (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb1) hcomm_b
         have hA₁C : A₀ ⊔ Subgroup.zpowers b ≤ C := sup_le hA₀C (Subgroup.zpowers_le.mpr (hBC hbB))
         have hA₀A₁ : A₀ < A₀ ⊔ Subgroup.zpowers b :=
           lt_of_le_of_ne le_sup_left
@@ -651,7 +616,7 @@ theorem step0 (hf : f.Prime) (hf3 : 3 ≤ f) {D : Subgroup X} (hexp : ∀ d ∈ 
       (hCcard ▸ hfix)
     obtain ⟨E₂, hE₂A, hE₂el, hE₂card⟩ := exists_elemAbelian_card hf hAc
       (fun a ha => hexp a (hCD (hAC ha))) (le_refl _ |>.trans' hAbig)
-    have hyel := isElemAbelian_zpowers (x := y) hyf
+    have hyel := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (x := y) hyf
     have hcommy : ∀ a ∈ E₂, ∀ b ∈ Subgroup.zpowers y, a * b = b * a := by
       intro a ha b hb
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb

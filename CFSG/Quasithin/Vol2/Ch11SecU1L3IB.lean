@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IA
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80L3Syl
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -153,9 +154,9 @@ theorem nParam_psl3_le_one (hp2 : p ≠ 2) : nParam (⊤ : Subgroup (PSL3 p)) �
     have := hU.2.1.isNilpotent
     infer_instance
   refine nParam_le_one_of_solvable_pair (T := U) hU le_sup_right le_sup_right
-    (CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer
+    (RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer
       (hUB.trans leviC_le_normalizer_rowU) isSolvable_map_rowU hUs)
-    (CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer
+    (RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer
       (hUB.trans leviC_le_normalizer_colU) isSolvable_map_colU hUs) ?_
   refine eq_top_iff.mpr (le_trans ?_ (sup_le_sup le_sup_left le_sup_left))
   rw [← Subgroup.map_sup, sup_rowU_colU, Subgroup.map_top_of_surjective _ piL_surjective]

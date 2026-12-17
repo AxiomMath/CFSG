@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.GLS.C3.Layer3.Basic
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -87,7 +90,7 @@ theorem pattern_map {G : Type} [Group G] [Finite G]
   · intro u hu
     have hu' : orderOf (c u) = 2 := by rw [orderOf_injective c hcinj u]; exact hu
     have hc : IsConj (u : G) ((c u : ↥(S₁ : Subgroup G)) : G) := isConj_iff.2 ⟨k⁻¹, by simp [c]⟩
-    rw [card_centralizer_eq_of_isConj hc]
+    rw [natCard_centralizer_eq_of_isConj hc]
     exact Nat.card_congr (hcent (c u) hu').some.toEquiv
 
 end CFSG.GH74.GLS.C3.Prop121

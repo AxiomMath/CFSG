@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.InvolutionGraphBoun
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.FixOrder13
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.BMGeom
 public import CFSG.Monster.Existence.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,24 +41,6 @@ end Data
 section Aux
 
 variable {G : Type} [Group G]
-
-theorem orderOf_eq_of_isConj_thirteen {u v : G} (h : IsConj u v) : orderOf u = orderOf v := by
-  obtain ⟨w, hw⟩ := isConj_iff.1 h
-  rw [← hw, orderOf_conj_eq']
-
-theorem card_centralizer_coe_eq_card_inf (Γ : Subgroup G) (s : Γ) :
-    Nat.card (centralizer ({s} : Set Γ)) =
-      Nat.card (Γ ⊓ centralizer ({(s : G)} : Set G) : Subgroup G) := by
-  refine Nat.card_congr
-    { toFun := fun g => ⟨(g.1 : G), g.1.2, ?_⟩
-      invFun := fun g => ⟨⟨g.1, (Subgroup.mem_inf.1 g.2).1⟩, ?_⟩
-      left_inv := fun g => Subtype.ext (Subtype.ext rfl)
-      right_inv := fun g => Subtype.ext rfl }
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by simp [h])
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 g.2).2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subtype.ext h.eq
 
 @[expose] def stabEquiv {K : Subgroup G} {D : Set G} [MulAction K D]
     (hsmul : ∀ (g : K) (s : D), ((g • s : D) : G) = g * s * g⁻¹) (ω : D) :
@@ -104,7 +88,7 @@ theorem ncard_orbit_comm_le {u x : G} (hx : orderOf x = 13) (hux : u * x = x * u
   by_cases hemp : {s : G | s ∈ O ∧ s * x = x * s} = ∅
   · rw [hemp, Set.ncard_empty]
     exact Nat.zero_le _
-  obtain ⟨β₀, hβ₀O, hβ₀x⟩ := Set.nonempty_iff_ne_empty.2 hemp
+  obtain ⟨β₀, hβ₀O, hβ₀x⟩ := Set.ne_empty_iff_nonempty.1 hemp
   have hxC : x ∈ cent u := mem_centralizer_singleton_iff.2 hux.symm
   let : MulAction (cent u) O := conjSMulOn (cent u) O hO
   have hsmul : ∀ (g : cent u) (s : O), ((g • s : O) : G) = g * s * g⁻¹ := fun g s => rfl
@@ -121,7 +105,7 @@ theorem ncard_orbit_comm_le {u x : G} (hx : orderOf x = 13) (hux : u * x = x * u
     exact hβ₀x.symm
   have hS' := stabilizer_thirteen_card hsmul ω (hS β₀ hβ₀O hβ₀x)
   have hC' : Nat.card (centralizer ({t} : Set (cent u))) ≤ c := by
-    rw [card_centralizer_coe_eq_card_inf]
+    rw [natCard_centralizer_subgroup]
     exact hC
   have hfix := thirteen_mul_card_fix_le ω ht htω hS' hC'
   have hcard : Nat.card {y : O // t • y = y} = {s : G | s ∈ O ∧ s * x = x * s}.ncard := by
@@ -175,7 +159,7 @@ theorem orderOf_mul_cases (D : ThirteenGraphData P a c) {x u u' : G} (hx : order
       orderOf (u * u') = 6 := by
   obtain ⟨i, hi, h2, h5, h7⟩ := class_cases D hx hu hu' hux hu'x
   have hord : orderOf (u * u') = suborbitClassOrder i := by
-    rw [orderOf_eq_of_isConj_thirteen hi, D.ord i]
+    rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hi, D.ord i]
   rw [hord]
   fin_cases i <;> simp_all [suborbitClassOrder]
 
@@ -208,7 +192,7 @@ theorem ncard_nbrs_le (D : ThirteenGraphData P a c) {x : G} (hx : orderOf x = 13
         rw [h1, inv_eq_of_mul_eq_one_right hu2]
     obtain ⟨i, hi, h2, h5, h7⟩ := class_cases D hx (hA1 u hu2 hu1 hux) hnconj hux hnx
     have hord : orderOf (u * n) = suborbitClassOrder i := by
-      rw [orderOf_eq_of_isConj_thirteen hi, D.ord i]
+      rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hi, D.ord i]
     have hi1 : i = 1 := by
       rw [hun2] at hord
       revert hord h2 h5 h7
@@ -298,7 +282,7 @@ theorem ncard_invComm_le (D : ThirteenGraphData P a c) {x : G} (hx : orderOf x =
         have hconj : IsConj a u' := hA1 u' hu'2 hu'1 hu'x
         obtain ⟨i, hi⟩ := D.cov u u' (hA1 u hu2 hu1 hux) hconj
         have hio : orderOf (u * u') = suborbitClassOrder i := by
-          rw [orderOf_eq_of_isConj_thirteen hi, D.ord i]
+          rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hi, D.ord i]
         rw [hord] at hio
         have hi34 : i = 3 ∨ i = 4 := by
           revert hio

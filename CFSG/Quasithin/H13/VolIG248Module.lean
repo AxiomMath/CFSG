@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.VolIG248Basic
 public import CFSG.Quasithin.Background.G2A5CoreWrap
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,13 +53,13 @@ theorem comm_mem_Q {t y : G} (ht : t ∈ lOne L V₁) (hy : y ∈ pCoreOf 2 L) :
     exact mul_mem ht h1
   have hc2 : t * y * t⁻¹ * y⁻¹ ∈ pCoreOf 2 L := by
     have h2 : t * y * t⁻¹ ∈ pCoreOf 2 L :=
-      (mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 L (lOne_le_L ht)) y).mp hy
+      (mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 L (RonanG25.lOne_le_L ht)) y).mp hy
     exact mul_mem h2 (inv_mem hy)
   have hle : pCoreOf 2 L ⊓ lOne L V₁ ≤ pCoreOf 2 (lOne L V₁) := by
     refine le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
       ((pCoreOf_isPGroup 2 L).to_le inf_le_left)
     intro l hl
-    exact inf_normalizer_le_normalizer_inf ⟨le_normalizer_pCoreOf 2 L (lOne_le_L hl),
+    exact inf_normalizer_le_normalizer_inf ⟨le_normalizer_pCoreOf 2 L (RonanG25.lOne_le_L hl),
       le_normalizer_oTwoUpper _ ((oTwoUpper_le _) hl)⟩
   exact hle ⟨hc2, hc1⟩
 
@@ -194,7 +195,7 @@ theorem mem_V_of_comm {x : G} (hxVL : x ∈ conjClosure V₁ L)
       pact ((X.St.betaU u : A5) : Equiv.Perm (Fin 5)) := (X.St.pactA_Phi ⟨u, huLU⟩).symm
   have hc : ((conjAct (conjClosure V₁ L) ⟨u, X.St.LU_le_normVL huLU⟩ ⟨x, hxVL⟩ *
       ⟨x, hxVL⟩⁻¹ : conjClosure V₁ L) : G) ∈ V₁ := by
-    rw [Subgroup.coe_mul, conjAct_coe_apply, Subgroup.coe_inv]
+    rw [Subgroup.coe_mul, AutOn.coe_conjAct_apply, Subgroup.coe_inv]
     exact hxU u u.2
   have h := (X.St.D.line _).1 hc
   rw [map_mul, map_inv, ← X.St.D.alpha_psi, hα] at h
@@ -236,17 +237,17 @@ theorem U_eq : conjClosure V H = pCoreOf 2 (lOne L V₁) := by
   have hg := X.St.hyp.g22
   refine le_antisymm X.U_le_pCoreOf_lOne fun x hx => ?_
   have hxL₁ : x ∈ lOne L V₁ := pCoreOf_le 2 _ hx
-  have hxL : x ∈ L := lOne_le_L hxL₁
+  have hxL : x ∈ L := RonanG25.lOne_le_L hxL₁
   have hθK : X.St.D.θ ⟨x, hxL⟩ ∈ K4 := by
     have hA := X.theta_lOne hxL₁
     apply mem_K4_of_pow_four _ hA
-    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem (pCoreOf_isPGroup 2 (lOne L V₁)) hx
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one (pCoreOf_isPGroup 2 (lOne L V₁)) hx
     have h2k : X.St.D.θ ⟨x, hxL⟩ ^ 2 ^ k = 1 := by
       rw [← map_pow]
       have : (⟨x, hxL⟩ : ↥L) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
       rw [this, map_one]
     have h12 := A4s_pow_twelve _ hA
-    refine eq_one_of_pow_three_of_pow_two_pow (x := X.St.D.θ ⟨x, hxL⟩ ^ 4) (k := k) ?_ ?_
+    refine eq_one_of_pow_three_pow_two (x := X.St.D.θ ⟨x, hxL⟩ ^ 4) (k := k) ?_ ?_
     · rw [← pow_mul]
       exact h12
     · rw [← pow_mul, mul_comm, pow_mul, h2k, one_pow]

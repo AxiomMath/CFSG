@@ -3,6 +3,7 @@ module
 import CFSG.GH74.GLS.Stage2.Final.ModelIVK410
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorTransport
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011CFId
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +60,7 @@ theorem data411_map_equiv {K G : Type} [Group K] [Group G] (Φ : K ≃* G) {x : 
     Data411 (Φ x) q (I₁.map Φ.toMonoidHom) (I₂.map Φ.toMonoidHom) := by
   have hEz := ModelBlock.Ez_map_equiv Φ x
   have hC : (Subgroup.centralizer ({x} : Set K)).map Φ.toMonoidHom =
-      Subgroup.centralizer ({Φ x} : Set G) := ModelLT.centralizer_map_equiv Φ x
+      Subgroup.centralizer ({Φ x} : Set G) := map_centralizer_singleton_eq Φ x
   have hF := Fstar_map_gen Φ (Subgroup.centralizer ({x} : Set K))
     (Subgroup.centralizer ({Φ x} : Set G)) hC
   have hZ := Z_map Φ x

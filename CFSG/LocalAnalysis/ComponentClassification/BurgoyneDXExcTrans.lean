@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcComp
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -10,7 +11,6 @@ namespace CFSG.ComponentClassification.Burgoyne.DX
 open Module Matrix CFSG Subgroup CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.Burgoyne.O CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (commutatorElement_mul_mem_center)
 open scoped commutatorElement
 
 theorem autFixed_congr {P P' : Type*} [Group P] [Group P'] (Θ : P ≃* P') (κ : MulAut P) :
@@ -91,7 +91,7 @@ theorem conj_le_of_map_le {Q : QuadraticForm K (Fin d → K)} {M : Subgroup (GL 
     obtain ⟨m₁, hm₁, z₁, hz₁, e₁⟩ := hlift a ha
     obtain ⟨m₂, hm₂, z₂, hz₂, e₂⟩ := hlift b hb
     have e : ⁅(⟨B * a * B⁻¹, hBH a ha⟩ : H), ⟨B * b * B⁻¹, hBH b hb⟩⁆ = ⁅m₁, m₂⁆ := by
-      rw [e₁, e₂, commutatorElement_mul_mem_center m₁ m₂ hz₁ hz₂]
+      rw [e₁, e₂, comm_mul_central m₁ m₂ hz₁ hz₂]
     have e' := congrArg Subtype.val e
     change ⁅B * a * B⁻¹, B * b * B⁻¹⁆ = ⁅(m₁ : GL (Fin d) K), (m₂ : GL (Fin d) K)⁆ at e'
     change ⁅B * a * B⁻¹, B * b * B⁻¹⁆ ∈ M

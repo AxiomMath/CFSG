@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S137Hat
 public import CFSG.Quasithin.H13.A6S4L0
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -141,7 +142,7 @@ theorem conjSub_le_centralizer_V_of_hat (hhat : IsHatA6 L)
   have hdO : w * c * w⁻¹ * c⁻¹ ∈ pCoreOf 2 L := by
     refine pCoreOf_l0_le (le_pCoreOf_of_le_normalizer 2
       (inf_le_left : l0 L ⊓ pCoreOf 2 H ≤ l0 L)
-      (F7.le_normalizer_inf Subgroup.le_normalizer
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
         ((S.l0_le_L1.trans (le_sup_left.trans hF.L₁T_le_H)).trans
           (le_normalizer_pCoreOf 2 H)))
       ((pCoreOf_isPGroup 2 H).to_le inf_le_right) ⟨hd0, hdQ⟩)

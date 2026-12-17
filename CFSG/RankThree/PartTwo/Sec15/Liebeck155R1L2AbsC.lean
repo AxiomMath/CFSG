@@ -3,37 +3,17 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L2AbsA
 import CFSG.RankThree.PartTwo.Sec15.MathUC155ThmC
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L2
 
 open scoped Pointwise
-
-theorem res1L2C_exists_odd_pow_isPGroup_two {G : Type*} [Group G] [Finite G] (g : G) :
-    ∃ m : ℕ, Odd m ∧ IsPGroup 2 (Subgroup.zpowers (g ^ m)) := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  refine ⟨m, hm, IsPGroup.of_card (n := k) ?_⟩
-  rw [Nat.card_zpowers, orderOf_pow_of_dvd hm.pos.ne' ⟨2 ^ k, by rw [hkm, mul_comm]⟩, hkm]
-  exact Nat.mul_div_cancel _ hm.pos
-
-theorem res1L2C_pow_conj_eq_self {G : Type*} [Group G] {g x : G} (h : g * x * g⁻¹ = x) (m : ℕ) :
-    g ^ m * x * (g ^ m)⁻¹ = x := by
-  have hc : Commute g x := mul_inv_eq_iff_eq_mul.mp h
-  exact mul_inv_eq_iff_eq_mul.mpr ((hc.pow_left m).eq)
-
-theorem res1L2C_pow_odd_conj_eq_inv {G : Type*} [Group G] {g x : G} (h : g * x * g⁻¹ = x⁻¹) {m : ℕ}
-    (hm : Odd m) : g ^ m * x * (g ^ m)⁻¹ = x⁻¹ := by
-  obtain ⟨k, rfl⟩ := hm
-  have h2 : g * x⁻¹ * g⁻¹ = x := by
-    calc g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      _ = x := by rw [h, inv_inv]
-  induction k with
-  | zero => simpa using h
-  | succ k ih =>
-    calc g ^ (2 * (k + 1) + 1) * x * (g ^ (2 * (k + 1) + 1))⁻¹
-        = g * (g * (g ^ (2 * k + 1) * x * (g ^ (2 * k + 1))⁻¹) * g⁻¹) * g⁻¹ := by group
-      _ = x⁻¹ := by rw [ih, h2, h]
 
 theorem res1L2C_exists_pGroup_containing_conj {G : Type*} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] (B T₁ T₂ : Subgroup G) (h₁ : T₁ ≤ B) (h₂ : T₂ ≤ B) (hT₁ : IsPGroup p T₁)
@@ -374,19 +354,6 @@ theorem res1L2C_mul_zpow_mem_sup_zpowers {G : Type*} [Group G] (f j : G) (a b : 
   Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.zpow_mem_zpowers _ _))
     (Subgroup.mem_sup_right (Subgroup.zpow_mem_zpowers _ _))
 
-theorem res1L2C_mulAut_mul_conj_mul_inv {Y : Type*} [Group Y] (α : MulAut Y) (y : Y) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem res1L2C_inv_conj_of_conj_eq_inv {G : Type*} [Group G] {g t : G} (h : g * t * g⁻¹ = t⁻¹) :
-    g⁻¹ * t * g = t⁻¹ := by
-  have h3 : g⁻¹ * t⁻¹ * g = t := by
-    calc g⁻¹ * t⁻¹ * g = g⁻¹ * (g * t * g⁻¹) * g := by rw [h]
-      _ = t := by group
-  calc g⁻¹ * t * g = (g⁻¹ * t⁻¹ * g)⁻¹ := by group
-    _ = t⁻¹ := by rw [h3]
-
 theorem Res1L2Abs.false_of_commuting_two {P : Type*} [Group P] [Finite P] {Y : Type*} [Group Y]
     {p : ℕ} (D : Res1L2Abs P Y p) (R : Subgroup P) (hRΘ : R ≤ D.Θ)
     (hRc : R ≤ Subgroup.centralizer ({D.j} : Set P)) {f : P} (hfR : f ∈ R)
@@ -471,8 +438,8 @@ theorem Res1L2Abs.false_of_commuting_two {P : Type*} [Group P] [Finite P] {Y : T
   have hat : D.ρ ζ * D.ρ D.j * (D.ρ ζ)⁻¹ = (D.ρ D.j)⁻¹ := by
     have := congrArg D.ρ hζj
     simpa using this
-  have hat' := res1L2C_inv_conj_of_conj_eq_inv hat
-  have hbt' := res1L2C_inv_conj_of_conj_eq_inv huinv
+  have hat' := conj_inv_of_inv hat
+  have hbt' := conj_inv_of_inv huinv
   have hρd : D.ρ (γ * D.j * γ⁻¹ * D.j⁻¹) = 1 := by
     have h1 : D.ρ γ * D.ρ D.j * (D.ρ γ)⁻¹ = D.ρ D.j := by
       have e1 : D.ρ ζ * (D.ρ D.j)⁻¹ * (D.ρ ζ)⁻¹ = D.ρ D.j := by
@@ -613,16 +580,16 @@ theorem Res1L2Abs.false_of_zeta_inverter {P : Type*} [Group P] [Finite P] {Y : T
         _ = f ^ a * (D.j ^ b)⁻¹ := by rw [← conj_zpow, ← conj_zpow, hζf, hζj, inv_zpow]
     rw [this, ← zpow_neg]
     exact hEmem a (-b)
-  obtain ⟨mw, hmw, hw2⟩ := res1L2C_exists_odd_pow_isPGroup_two w
-  obtain ⟨mz, hmz, hz2⟩ := res1L2C_exists_odd_pow_isPGroup_two ζ
+  obtain ⟨mw, hmw, hw2⟩ := exists_odd_pow_isPGroup_two w
+  obtain ⟨mz, hmz, hz2⟩ := exists_odd_pow_isPGroup_two ζ
   have hw₂E : w ^ mw ∈ Subgroup.normalizer (E : Set P) := Subgroup.pow_mem _ hwE mw
   have hζ₂E : ζ ^ mz ∈ Subgroup.normalizer (E : Set P) := Subgroup.pow_mem _ hζE mz
-  have hζ₂f : ζ ^ mz * f * (ζ ^ mz)⁻¹ = f := res1L2C_pow_conj_eq_self hζf mz
-  have hζ₂j : ζ ^ mz * D.j * (ζ ^ mz)⁻¹ = D.j⁻¹ := res1L2C_pow_odd_conj_eq_inv hζj hmz
+  have hζ₂f : ζ ^ mz * f * (ζ ^ mz)⁻¹ = f := pow_conj_fix hζf mz
+  have hζ₂j : ζ ^ mz * D.j * (ζ ^ mz)⁻¹ = D.j⁻¹ := pow_odd_inverts hζj hmz
   obtain ⟨y₂, hy₂⟩ := hwinn
   have hw₂inv : D.ρ (w ^ mw) * D.ρ D.j * (D.ρ (w ^ mw))⁻¹ = (D.ρ D.j)⁻¹ := by
     rw [map_pow]
-    exact res1L2C_pow_odd_conj_eq_inv hwinv hmw
+    exact pow_odd_inverts hwinv hmw
   obtain ⟨S, hS, hζS, h, hhN, hh⟩ := res1L2C_exists_pGroup_containing_conj (p := 2)
     (Subgroup.normalizer (E : Set P)) (Subgroup.zpowers (ζ ^ mz)) (Subgroup.zpowers (w ^ mw))
     (Subgroup.zpowers_le.mpr hζ₂E) (Subgroup.zpowers_le.mpr hw₂E) hz2 hw2
@@ -631,7 +598,7 @@ theorem Res1L2Abs.false_of_zeta_inverter {P : Type*} [Group P] [Finite P] {Y : T
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hhN hw₂E) (Subgroup.inv_mem _ hhN)
   have huinn : ∃ y : Y, D.ρ (h * w ^ mw * h⁻¹) = MulAut.conj y := by
     refine ⟨D.ρ h (y₂ ^ mw), ?_⟩
-    rw [← res1L2C_mulAut_mul_conj_mul_inv, map_mul, map_mul, map_inv, map_pow, hy₂, map_pow]
+    rw [← Fischer.mul_conj_mul_inv, map_mul, map_mul, map_inv, map_pow, hy₂, map_pow]
   have huinv : D.ρ (h * w ^ mw * h⁻¹) * D.ρ D.j * (D.ρ (h * w ^ mw * h⁻¹))⁻¹ =
       (D.ρ D.j)⁻¹ := by
     have hβT : ∀ t ∈ Subgroup.zpowers (D.ρ D.j),

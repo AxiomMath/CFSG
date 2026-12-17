@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.E6Syl3P
 public import CFSG.Certificates.Kernel.E6Syl3Glue
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -70,7 +72,7 @@ theorem rep_wordG {gw : List (List ℕ)} (hl : ∀ w ∈ gw, ∀ i ∈ w, i < 6)
       ((ks.map fun k => wordW (gw.getD k [])).prod)
   | [] => by
     simp only [wordG, List.foldr_nil, List.map_nil, List.prod_nil]
-    exact RootCertificate.represents_one e6Certificate_check
+    exact RootCertificate.represents_one CertificateChecks.Batch113.e6Certificate_check
   | k :: ks => by
     have h := rep_wordT (rep_wordG hl ks) (gw.getD k []) (letters_getD hl k)
     simpa [wordG, List.foldr_cons] using h
@@ -116,7 +118,7 @@ theorem yI_inj (hF : QFacts gw wd lt) {a b : ℕ} (ha : a < 81) (hb : b < 81)
 theorem yI_zero (hF : QFacts gw wd lt) : yI gw wd 0 = 1 := by
   have h := rep_yI hF (show 0 < 81 by norm_num)
   rw [hF.zero] at h
-  exact RootCertificate.represents_unique h (RootCertificate.represents_one e6Certificate_check)
+  exact RootCertificate.represents_unique h (RootCertificate.represents_one CertificateChecks.Batch113.e6Certificate_check)
 
 theorem yI_mem (gw wd : List (List ℕ)) (i : ℕ) : yI gw wd i ∈ qSub gw := by
   unfold yI
@@ -337,7 +339,7 @@ theorem e6Order3Pairs_of_checks {kw bw : List (List ℕ)} {o3 : List ℕ}
   have hF := qFacts_of_checks hq hwd hlt
   have hS : Nat.card (qSub gw) = 3 ^ (Nat.card (WeylGroup Tag.E6)).factorization 3 := by
     rw [(exists_subgroup_of_qCheck hq).1,
-      CFSG.HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6, factorization_E6]
+      CFSG.HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6, factorization_51840]
     norm_num
   intro w₁ w₂ h13 h11 h23 hc12 hn
   have h21 : w₂ ≠ 1 := fun h => hn (h ▸ Subgroup.one_mem _)

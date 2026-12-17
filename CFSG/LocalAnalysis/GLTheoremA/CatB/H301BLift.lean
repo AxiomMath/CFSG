@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Lift
 public import CFSG.HardMathSupport.Solomon.Proving.LiftTwoLocalNormalizer
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -43,7 +47,7 @@ theorem twoLocal_of_witness_gen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K A : 
     rw [hOdef, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOJ).toEquiv]
     exact (Nat.Prime.coprime_iff_not_dvd hp).2 hOcard
   have hAO : A ⊓ GLAPPrimeCoreOf p K = ⊥ := by
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (isPGroup_of_isElemAbelian hA)
+    obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA)
     have hdvd : Nat.card (A ⊓ GLAPPrimeCoreOf p K : Subgroup G) ∣ p ^ k := by
       rw [← hk]
       exact Subgroup.card_dvd_of_le inf_le_left
@@ -59,7 +63,7 @@ theorem twoLocal_of_witness_gen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K A : 
     exact Subgroup.eq_bot_of_card_eq _ hj
   have hAel : IsElemAbelian p (A.subgroupOf (K ⊔ A)) := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-    · exact Subtype.ext (Subtype.ext (isElemAbelian_commute hA (Subgroup.mem_subgroupOf.1 a.2)
+    · exact Subtype.ext (Subtype.ext (RankThreeUC.S15.tiPair_comm hA (Subgroup.mem_subgroupOf.1 a.2)
         (Subgroup.mem_subgroupOf.1 b.2)))
     · apply Subtype.ext
       simpa using hA.2 ((x : ↥(K ⊔ A)) : G) (Subgroup.mem_subgroupOf.1 hx)
@@ -115,14 +119,14 @@ theorem twoLocal_of_witness_gen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K A : 
     rw [map_mul, map_mul]
     exact hcomm (ι z) (hιK z) (ι e) hxA
   have hE0el : IsElemAbelian p (Em ⊔ Ap) :=
-    S8.L84.isElemAbelian_sup_of_commute hEmel hApel (fun w hw d hd => hcomm w (hEmKp hw) d hd)
+    RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hEmel hApel (fun w hw d hd => hcomm w (hEmKp hw) d hd)
   have hApN : Ap ≤ Subgroup.normalizer (Em : Set _) := fun y hy =>
-    S8.L84.mem_normalizer_of_commute (fun x hx => (hcomm x (hEmKp hx) y hy).symm)
+    normalizer_of_commute (fun x hx => (hcomm x (hEmKp hx) y hy).symm)
   have hEmN : Em ≤ Subgroup.normalizer (Vm : Set _) := by
     rintro _ ⟨x, hx, rfl⟩
-    exact map_mem_normalizer_of_mem ι (hEV hx)
+    exact ka_map_mem_normalizer ι (hEV hx)
   have hApNV : Ap ≤ Subgroup.normalizer (Vm : Set _) := fun y hy =>
-    S8.L84.mem_normalizer_of_commute (fun x hx => (hcomm x (hVmKp hx) y hy).symm)
+    normalizer_of_commute (fun x hx => (hcomm x (hVmKp hx) y hy).symm)
   have hVm_ne : Vm ≠ ⊥ := fun h =>
     hV (Subgroup.map_injective hι (h.trans (Subgroup.map_bot _).symm))
   have hVm2 : IsPGroup 2 Vm := isPGroup_map_of_isPGroup ι V hV2
@@ -134,9 +138,9 @@ theorem twoLocal_of_witness_gen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K A : 
     exact hP (Subgroup.map_injective (K ⊔ A).subtype_injective (h.trans (Subgroup.map_bot _).symm))
   · exact isPGroup_map_of_isPGroup (K ⊔ A).subtype P hP2
   · rintro _ ⟨w, hw, rfl⟩
-    exact map_mem_normalizer_of_mem (K ⊔ A).subtype (hWP hw)
+    exact ka_map_mem_normalizer (K ⊔ A).subtype (hWP hw)
   · exact isElemAbelian_map_of_injOn _ W ⟨hWc, hWp⟩
-  · have hsum := card_sup_mul_card_inf_of_le_normalizer (A := Em) (B := Ap) hApN
+  · have hsum := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Em) (B := Ap) hApN
     have hinf : Nat.card (Em ⊓ Ap : Subgroup _) ≤ Nat.card (Subgroup.center (PQuot p K)) := by
       have := Subgroup.card_le_of_le hEmAp
       rwa [Subgroup.card_map_of_injective hι] at this

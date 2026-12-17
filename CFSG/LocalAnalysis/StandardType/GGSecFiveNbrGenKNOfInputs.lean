@@ -14,7 +14,6 @@ import CFSG.Quasithin.Vol2.Ch10SecHeLMain
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 import CFSG.Quasithin.Background.A3Structure312Facts
 import CFSG.Quasithin.Background.A3Structure36A
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 import CFSG.Quasithin.Background.B1More13A
 import CFSG.Quasithin.Background.B1More13Defs
@@ -22,7 +21,6 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B5FinOut
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.E2Hyp
 import CFSG.Quasithin.Background.E2SolvTwo
@@ -40,7 +38,8 @@ import CFSG.Quasithin.Vol2.Ch11StatementsC
 import CFSG.Quasithin.Vol2.Ch12Sec2Statements
 import CFSG.Quasithin.Vol2.Ch1Faithful
 import CFSG.Quasithin.Vol2.Ch3Sec3StatementsB
-import Certificates.Certificate8026Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -166,7 +165,7 @@ theorem s2jn_exists_sl2_range_rankOne
     have hM' : M ∈ Subgroup.closure
         (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
           Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) := by
-      rw [CFSG.StandardType.RankOneXfer.closure_sl2Upper_sl2Lower_eq_top]
+      rw [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top]
       exact Subgroup.mem_top M
     have hs : (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
         Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) ⊆
@@ -177,23 +176,23 @@ theorem s2jn_exists_sl2_range_rankOne
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφu c]
         exact Subgroup.mem_sup_left
-          (((hE.param (Pi.single i 1) (single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 _).mpr ⟨c, rfl⟩)
       · obtain ⟨c, rfl⟩ := hx
         change φ (sl2Lower c) ∈
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφl c]
         exact Subgroup.mem_sup_right
-          (((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
     exact Subgroup.mem_comap.mp
       (Subgroup.mem_closure.mp hM'
         ((D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)).comap φ) hs)
   · change D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1) ≤ φ.range
     apply sup_le
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
       exact ⟨sl2Upper c, by rw [hφu c, hc]⟩
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 z).mp hz
       exact ⟨sl2Lower c, by rw [hφl c, hc]⟩
 
 theorem s2jn_range_simple {G : Type} [Group G] [Finite G]
@@ -288,7 +287,7 @@ theorem s2jn_rankOne_simple_of_tableBPos {G : Type} [Group G] [Finite G]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-    CFSG.Quasithin.Vol2.Ch10.HeL.sl2_isSimpleGroup h4
+    isSimpleGroup_SL_two_of_charTwo h4
   intro N hN hN1 hnorm
   rw [← hθrange] at hN hnorm ⊢
   exact s2jn_range_simple θ hθinj N hN hN1 hnorm
@@ -306,14 +305,14 @@ theorem s2jn_le_iSup_conj_of_tableBPos {G : Type} [Group G] [Finite G]
         ∀ b : ↥Bs, ((φ b : ↥Bs) : G) = g * b * g⁻¹), J.map (MulAut.conj g).toMonoidHom := by
   unfold GGTableBPos at hpos
   obtain ⟨ε, hεrefl, hεlevi, -⟩ := hpos
-  have hdiv : (ggU t n f).D.divisible = ∅ := s2jn_ggU_divisible_eq_empty ht
+  have hdiv : (ggU t n f).D.divisible = ∅ := ggU_divisible_eq_empty ht
   have hgen : ggSub (ggU t n f).D (ggU t n f).D.roots = ⊤ :=
     (ggTagFacts_of_admissible hadm h3t).2.2.1
   conv_lhs => rw [← hrange]
   rw [MonoidHom.range_eq_map, ← hgen, ggSub]
   simp only [Subgroup.map_iSup]
   refine iSup₂_le fun γ hγ => ?_
-  obtain ⟨w, i, rfl⟩ := s2jn_exists_weylAction_of_mem_roots (ggU t n f).D hdiv hγ
+  obtain ⟨w, i, rfl⟩ := exists_weylAction_of_mem_roots (ggU t n f).D hdiv hγ
   have hlevi := hεlevi w i
   simp only [ggRootLevi] at hlevi
   refine le_trans (Subgroup.map_mono (le_sup_left : (ggU t n f).D.rootGroup

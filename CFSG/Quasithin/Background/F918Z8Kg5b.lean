@@ -1,16 +1,11 @@
 module
 
 public import CFSG.Quasithin.Background.FFC2Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.Quasithin
-
-theorem lka_card_of_alt5 {X : Type} [Group X] (e : X ≃* ↥(alternatingGroup (Fin 5))) :
-    Nat.card X = 60 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  decide
 
 theorem lka_out_alt5 {X : Type} [Group X] (e : X ≃* ↥(alternatingGroup (Fin 5))) :
     Subgroup.center X = ⊥ ∧ Nat.card (MulAut X) ≤ 2 * Nat.card X := by

@@ -30,7 +30,7 @@ theorem noJTypeComponent_congr {p q : ℕ} {X Y : Type} [Group X] [Group Y] [Fin
     NoJTypeComponent p q (MulAut.congr e β) := by
   intro J' hJ' hJT'
   have hfix : (fixSubgroup (MulAut.congr e β)).map e.symm.toMonoidHom = fixSubgroup β := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e β, Subgroup.map_map]
+    rw [MovingAround.Inputs256k.fixSubgroup_congr_k e β, Subgroup.map_map]
     convert Subgroup.map_id (fixSubgroup β)
     ext x
     simp

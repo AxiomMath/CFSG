@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FactorwiseFixedLayer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -12,48 +16,6 @@ open scoped commutatorElement Pointwise
 section General
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_mul_card_inf_of_commute [Finite G] {A B : Subgroup G}
-    (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  let μ : A × B →* G := MonoidHom.noncommCoprod A.subtype B.subtype fun x y => hAB x x.2 y y.2
-  have hμ : ∀ p, μ p = (p.1 : G) * p.2 := fun p => rfl
-  have hrange : μ.range = A ⊔ B := by
-    apply le_antisymm
-    · rintro _ ⟨p, rfl⟩
-      rw [hμ]
-      exact mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)
-    · intro g hg
-      have hset : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) := by
-        refine Subgroup.coe_mul_of_left_le_normalizer_right _ _ ?_
-        refine le_trans ?_ (centralizer_le_normalizer _)
-        intro x hx
-        rw [mem_centralizer_iff]
-        intro y hy
-        exact (hAB x hx y hy).symm
-      have hg' : g ∈ (A : Set G) * (B : Set G) := by rw [← hset]; exact hg
-      obtain ⟨x, hx, y, hy, rfl⟩ := hg'
-      exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
-  let e : μ.ker ≃ ↥(A ⊓ B) :=
-    { toFun := fun p => ⟨(p : A × B).1, Subgroup.mem_inf.2 ⟨(p : A × B).1.2, by
-        have h : ((p : A × B).1 : G) * (p : A × B).2 = 1 := p.2
-        rw [eq_inv_of_mul_eq_one_left h]
-        exact inv_mem (p : A × B).2.2⟩⟩
-      invFun := fun z => ⟨(⟨z, (Subgroup.mem_inf.1 z.2).1⟩, ⟨(z : G)⁻¹,
-        inv_mem (Subgroup.mem_inf.1 z.2).2⟩), by
-          change (z : G) * (z : G)⁻¹ = 1
-          exact mul_inv_cancel _⟩
-      left_inv := fun p => by
-        have h : ((p : A × B).1 : G) * (p : A × B).2 = 1 := p.2
-        apply Subtype.ext
-        apply Prod.ext
-        · rfl
-        · exact Subtype.ext (eq_inv_of_mul_eq_one_right h).symm
-      right_inv := fun z => rfl }
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup μ.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange μ).toEquiv, hrange, Nat.card_prod,
-    Nat.card_congr e] at h1
-  exact h1.symm
 
 end General
 
@@ -216,7 +178,7 @@ theorem centralizer_diag_inf_normalizer_le :
     intro y hy
     exact (commute_of_commutator_eq_bot hAB hy h.2)
   have hLX' : ⁅L, X⁆ = ⊥ := perfect_double_commutator
-    (commutator_self_of_isQuasisimple (assembly_isQuasisimple_of_isComponent hL))
+    (StandardType.commutator_self_eq_of_isQuasisimple (assembly_isQuasisimple_of_isComponent hL))
     (Subgroup.commutator_eq_bot_iff_le_centralizer.2 hLX)
   have hXL : X ≤ centralizer (L : Set H) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 (by rw [commutator_comm]; exact hLX')
@@ -349,8 +311,8 @@ theorem diagonal_component_centralizer_index_two (ha : orderOf a = 2) :
     rcases hxor b hb with ⟨hba, -⟩ | ⟨hbM, -⟩
     · have : b = b * a * a⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_left hba) (mem_sup_right (inv_mem (mem_zpowers a)))
-    · exact mem_sup_left hbM
+      exact mul_mem (Subgroup.mem_sup_left hba) (Subgroup.mem_sup_right (inv_mem (mem_zpowers a)))
+    · exact Subgroup.mem_sup_left hbM
   have hMN : M ≤ normalizer (L : Set H) := sup_le le_normalizer
     ((Subgroup.commutator_eq_bot_iff_le_centralizer.1
       (by rw [commutator_comm]; exact hAB)).trans (centralizer_le_normalizer _))
@@ -423,7 +385,7 @@ theorem diagonal_component_centralizer_index_two (ha : orderOf a = 2) :
         exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
           Subtype.ext (by simpa using hsq g g.2) }
     refine ⟨hle, hel, ?_⟩
-    have hcard := card_sup_mul_card_inf_of_commute hcomm
+    have hcard := card_sup_mul_card_inf_of_forall_commute hcomm
     have hinfB : A ⊓ CM ⊓ B = A ⊓ CM ⊓ La :=
       le_antisymm (inf_le_inf_left _ hBLa) (le_inf inf_le_left hAB0)
     rw [hinfB] at hcard

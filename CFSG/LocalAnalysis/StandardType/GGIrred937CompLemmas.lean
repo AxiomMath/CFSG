@@ -50,7 +50,7 @@ private theorem ggCompBad_map_mulEquiv {G H : Type} [Group G] [Group H]
       change IsComponentOf (f.mapSubgroup J) (K.map f.toMonoidHom) ∧
         f.mapSubgroup J ≠ J₁.map f.toMonoidHom ∧ p ∣ Nat.card (f.mapSubgroup J)
       refine ⟨?_, ?_, ?_⟩
-      · exact isComponentOf_map_of_injective f.toMonoidHom f.injective hcomp
+      · exact E6ThreeModel.isComponentOf_map_of_injective f.toMonoidHom f.injective hcomp
       · intro heq
         exact hne (f.mapSubgroup.injective heq)
       · change p ∣ Nat.card (J.map f.toMonoidHom)
@@ -69,7 +69,7 @@ private theorem ggCompBad_map_mulEquiv {G H : Type} [Group G] [Group H]
       change IsComponentOf (f.mapSubgroup.symm J') K ∧ f.mapSubgroup.symm J' ≠ J₁ ∧
         p ∣ Nat.card (f.mapSubgroup.symm J')
       refine ⟨?_, ?_, ?_⟩
-      · have h := isComponentOf_map_of_injective f.symm.toMonoidHom f.symm.injective hcomp
+      · have h := E6ThreeModel.isComponentOf_map_of_injective f.symm.toMonoidHom f.symm.injective hcomp
         rw [← hsymmJ] at h
         rwa [hsymmK] at h
       · intro heq
@@ -95,7 +95,7 @@ private theorem ggFixCompCyclic_map_conj_mulEquiv {p : ℕ} {G H : Type} [Group 
   unfold GGFixCompCyclic at h ⊢
   obtain ⟨J₁, hJ₁, hcyc⟩ := h
   refine ⟨J₁.map f.toMonoidHom, ?_, ?_⟩
-  · have hJ₁' := isComponentOf_map_of_injective f.toMonoidHom f.injective hJ₁
+  · have hJ₁' := E6ThreeModel.isComponentOf_map_of_injective f.toMonoidHom f.injective hJ₁
     rw [← map_ggFix_conj_mulEquiv f e] at hJ₁'
     exact hJ₁'
   · intro P hP hle

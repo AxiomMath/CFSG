@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigGood3
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -8,24 +9,6 @@ namespace CFSG.ComponentClassification.Sol76.Sig
 
 open CFSG Subgroup CFSG.ComponentClassification.FooteLit
   CFSG.ComponentClassification.UnbalancedLayer CFSG.ComponentClassification.Sol76T13
-
-private theorem comm_of_sq_eq_one_aux {M : Type} [Group M] {A : Subgroup M}
-    (hA2 : ∀ a ∈ A, a ^ 2 = 1) {a b : M} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
-  have hinv : ∀ x ∈ A, x⁻¹ = x := fun x hx =>
-    inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hA2 x hx)
-  calc a * b = (a * b)⁻¹ := (hinv _ (mul_mem ha hb)).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hinv a ha, hinv b hb]
-
-private theorem map_conj_map_conj_aux' {M : Type} [Group M] (E : Subgroup M) (g h : M) :
-    (E.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      E.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
 
 theorem le_of_forall_inf_centralizer_le {G : Type} [Group G] [Finite G] {O E L : Subgroup G}
     (hO : Odd (Nat.card O)) (hEO : E ≤ normalizer (O : Set G))
@@ -127,7 +110,7 @@ theorem eq_top_of_gamma_map_eq_top {M : Type} [Group M] [Finite M] {O : Subgroup
         have hqx' : q⁻¹ * x ∈ O := QuotientGroup.eq.mp hqx
         have e : x = q * (q⁻¹ * x) := by group
         rw [e]
-        exact mul_mem (mem_sup_left hq) (mem_sup_right hqx')
+        exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hqx')
       · show π x ∈ Qb
         have h1 : π x = 1 := (QuotientGroup.eq_one_iff x).mpr hx
         rw [h1]
@@ -140,12 +123,12 @@ theorem eq_top_of_gamma_map_eq_top {M : Type} [Group M] [Finite M] {O : Subgroup
       exact mem_normalizer_iff.mp hnb (π x)
     have hA : Q₀.map (MulAut.conj n).toMonoidHom ≤ Q₀ ⊔ O := by
       rintro _ ⟨q, hq, rfl⟩
-      exact (mem_normalizer_iff.mp hnP q).mp (mem_sup_left hq)
+      exact (mem_normalizer_iff.mp hnP q).mp (Subgroup.mem_sup_left hq)
     obtain ⟨m, hmP, hm⟩ := exists_conj_le_of_sup_odd (M₀ := Q₀) (M := Q₀ ⊔ O) le_sup_left
       (fun x _ => by rw [hOn]; exact mem_top x) hO rfl hA ((hT.to_le hQ₀T).map _)
     have hmn : m * n ∈ normalizer (Q₀ : Set M) := by
       have hle : Q₀.map (MulAut.conj (m * n)).toMonoidHom ≤ Q₀ := by
-        rw [← map_conj_map_conj_aux' Q₀ m n]
+        rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul Q₀ m n]
         exact hm
       exact mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle
         (Subgroup.card_map_of_injective (MulAut.conj (m * n)).injective).ge)
@@ -232,7 +215,7 @@ theorem exists_sylow_gamma_eq_top {Y K : Subgroup G} (hKY : K ≤ Y)
       fun H hHE hH x hx => ?_
     have hxY : x ∈ Y := hKY (map_subtype_le _ hx.1)
     have hHr : 2 ≤ CFSG.Open.pRank 2 H :=
-      SectionRank.le_pRank (by norm_num) le_rfl (isElemAbelian_of_isKleinFour hH)
+      SectionRank.le_pRank (by norm_num) le_rfl (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hH)
         (by rw [hH.card_four]; norm_num)
     exact ⟨⟨x, hxY⟩, htr H (hHE.trans hET) hHr ⟨x, hxY⟩
       (Subgroup.centralizer_le_normalizer _ hx.2), rfl⟩

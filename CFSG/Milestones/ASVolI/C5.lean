@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtC58NSProved
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremEB51
 public import CFSG.Milestones.ASVolI.C1
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -194,7 +195,7 @@ open scoped Pointwise
 
 section BurnsideC5a
 
-private theorem burnsideC5a_oTwoUpper_eq_bot {G : Type} [Group G] [Finite G] {H : Subgroup G}
+public theorem burnsideC5a_oTwoUpper_eq_bot {G : Type} [Group G] [Finite G] {H : Subgroup G}
     (hchar : CFSG.QuasithinUnique.CharTwo H)
     (hodd : ¬ 2 ∣ Nat.card (CFSG.Quasithin.oTwoUpper H)) : CFSG.Quasithin.oTwoUpper H = ⊥ := by
   set K := CFSG.Quasithin.oTwoUpper H with hK
@@ -239,7 +240,7 @@ private theorem burnsideC5a_oTwoUpper_eq_bot {G : Type} [Group G] [Finite G] {H 
   rw [← hKP]
   exact le_inf le_rfl (fun k hk => hchar ⟨hKH hk, hKc hk⟩)
 
-private theorem burnsideC5a_ne_bot {G : Type} [Group G] [Finite G] {H M₀ T R : Subgroup G}
+public theorem burnsideC5a_ne_bot {G : Type} [Group G] [Finite G] {H M₀ T R : Subgroup G}
     (hH : ChC.HypC_5_1 H M₀ T R) : R ≠ ⊥ := by
   rintro rfl
   have hs := hH.sylow_R
@@ -249,7 +250,7 @@ private theorem burnsideC5a_ne_bot {G : Type} [Group G] [Finite G] {H M₀ T R :
     rwa [Subgroup.bot_subgroupOf, Subgroup.index_bot] at h
   have hK : CFSG.Quasithin.oTwoUpper H = ⊥ := burnsideC5a_oTwoUpper_eq_bot hH.charTwo hodd
   have hHT : T ⊔ CFSG.Quasithin.twoResidual H = H := CFSG.Quasithin.sup_twoResidual_eq hH.sylow
-  rw [CFSG.Quasithin.F6.twoResidual_eq_oTwoUpper, hK, sup_bot_eq] at hHT
+  rw [H13.twoResidual_eq_oTwoUpper_bridge, hK, sup_bot_eq] at hHT
   obtain ⟨N, hN⟩ := hH.unique_max
   have hmem : N ∈ CFSG.Quasithin.maxOver H T := by
     unfold CFSG.Quasithin.IsUniqueMaxOver at hN
@@ -454,5 +455,20 @@ theorem as_C_5_13
   exact absurd hnorm (hset.hyp2 R₀ hle hne)
 
 end
+
+end CFSG.ASVolI
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin in
+open CFSG.QuasithinUnique in
+open CFSG.ASVolI.ChC in
+public theorem burnsideC5x_mem_rconj {G : Type} [Group G] {x y : G} {K : Subgroup G} :
+    y ∈ rconj x K ↔ x * y * x⁻¹ ∈ K := by
+  unfold CFSG.ASVolI.ChC.rconj
+  rw [CFSG.Quasithin.mem_conjByElt]
+  simp
 
 end CFSG.ASVolI

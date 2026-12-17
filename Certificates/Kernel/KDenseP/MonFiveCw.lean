@@ -19,11 +19,6 @@ set_option maxRecDepth 100000
 @[expose] def cwPair (i j : ℕ) : List Native.Gen × List Native.Gen :=
   (fiveGens[j]! ++ fiveGens[i]!, fiveGens[i]! ++ rhsW fiveCw[i * 9 + j]!)
 
-theorem agreeAll_app {l l' : List (List Native.Gen × List Native.Gen)} (h : agreeAll l = true)
-    (h' : agreeAll l' = true) : agreeAll (l ++ l') = true := by
-  simp only [agreeAll, List.all_append, Bool.and_eq_true] at *
-  exact ⟨h, h'⟩
-
 theorem agreeAll_left {l l' : List (List Native.Gen × List Native.Gen)}
     (h : agreeAll (l ++ l') = true) : agreeAll l = true := by
   simp only [agreeAll, List.all_append, Bool.and_eq_true] at *

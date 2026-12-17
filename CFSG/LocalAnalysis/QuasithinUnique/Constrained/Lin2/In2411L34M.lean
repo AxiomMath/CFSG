@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2411L34Q
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InTorus
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_13
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -227,7 +228,7 @@ theorem mem_Pst_iff {g : SL(3, F)} :
           _ = (g * uT a 0 c * g⁻¹) * z := by group
       rw [e, conj_Xs hg a c]
       exact mem_XZ.2 ⟨_, ⟨_, _, rfl⟩, z, hz, rfl⟩
-    exact le_normalizer_of_conj_mem hconj hP
+    exact le_normalizer_of_forall_conj hconj hP
 
 @[expose] def psiMat (g : SL(3, F)) : Matrix (Fin 2) (Fin 2) F :=
   !![(g.1 0 0) ^ 2 * g.1 1 1, (g.1 0 0) ^ 2 * g.1 1 2;

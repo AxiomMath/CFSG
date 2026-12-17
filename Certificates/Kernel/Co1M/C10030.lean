@@ -10,7 +10,7 @@ public import Certificates.Kernel.Co1M.C10044
 public import Certificates.Kernel.Co1M.Edge10030
 public import CFSG.Certificates.Kernel.Co1M.GmsEdgeSound
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
 
 public section
 
@@ -70,7 +70,7 @@ theorem swA30 : ∀ i < 98280,
   intro i hi
   have h := edge30All i hi
   unfold edge30 at h
-  rw [strictB_eq, andB_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.SurjK.Pf.strictB_m, andB_eq, Bool.and_eq_true] at h
   exact h.1
 
 theorem swC30 : ∀ i < 98280,
@@ -79,7 +79,7 @@ theorem swC30 : ∀ i < 98280,
   intro i hi
   have h := edge30All i hi
   unfold edge30 at h
-  rw [strictB_eq, andB_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.SurjK.Pf.strictB_m, andB_eq, Bool.and_eq_true] at h
   exact h.2
 
 theorem c10030_sA : CFSG.Monster.GMS.EdgeSq.edgeCheck CFSG.Sporadic.Co1.Module.rowsSA = true := by

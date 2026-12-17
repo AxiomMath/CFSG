@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitInputs
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -65,7 +67,7 @@ theorem goldschmidtTransferInput_holds :
     refine ⟨a', ha'S, fun s hs => ?_⟩
     by_cases hsM : s ∈ M
     · exact ⟨0, by simpa using hsM⟩
-    · exact ⟨1, by simpa using ThompsonIndexTwo.inv_mul_mem_of_not_mem hMidx ha'S hs ha'M hsM⟩
+    · exact ⟨1, by simpa using inv_mul_mem_of_not_mem hMidx ha'S hs ha'M hsM⟩
   have hb : ∀ (g : G) (k : ℕ), g⁻¹ * a' ^ (2 * k) * g ∈ (S : Subgroup G) →
       g⁻¹ * a' ^ (2 * k) * g ∈ M := by
     intro g k _
@@ -77,7 +79,7 @@ theorem goldschmidtTransferInput_holds :
     intro g hgS _
     by_cases hgM : g⁻¹ * a' * g ∈ M
     · exact Or.inl hgM
-    · exact Or.inr (ThompsonIndexTwo.inv_mul_mem_of_not_mem hMidx ha'S hgS ha'M hgM)
+    · exact Or.inr (inv_mul_mem_of_not_mem hMidx ha'S hgS ha'M hgM)
   rcases thompson_transfer_1515 (p := 2) S.isPGroup (Sylow.not_dvd_index S) hQn hcyc ha'S
       ha'M hb hc with ⟨N, hNn, -, hNp, ha'N⟩ | ⟨g, hgM, hgext, -⟩
   · intro haO

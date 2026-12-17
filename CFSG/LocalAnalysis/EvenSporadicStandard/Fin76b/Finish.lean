@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -27,7 +28,7 @@ theorem not_two_dvd_index_of_fusion {Rs : Subgroup G} {z : G} (hR : IsPGroup 2 R
       refine le_antisymm hP (fun x hx => ?_)
       have : (⟨x, hx⟩ : ↥(P : Subgroup G)) ∈ Rs.subgroupOf (P : Subgroup G) := htop ▸ mem_top _
       exact this
-    obtain ⟨n, hnN, hn⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨n, hnN, hn⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (G := ↥(P : Subgroup G)) _ hproper)
     have hnG : ((n : ↥(P : Subgroup G)) : G) ∉ Rs := hn
     have hnorm : ∀ r ∈ Rs, (n : G) * r * (n : G)⁻¹ ∈ Rs := by

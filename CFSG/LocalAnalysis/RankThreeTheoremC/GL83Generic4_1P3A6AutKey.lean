@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,20 +24,6 @@ private theorem center_eq_bot_of_simple {K : Type} [Group K] [Finite K] [IsSimpl
       omega
     · rw [h', Subgroup.card_top, hK] at hQ
       omega
-
-private theorem conj_injective_of_center_eq_bot {K : Type} [Group K] (h : center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro k hk
-  have : k ∈ center K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut K => φ g) hk
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * k = (k * g * k⁻¹) * k := by rw [h1]
-      _ = k * g := by group
-  rw [h, Subgroup.mem_bot] at this
-  exact this
 
 private theorem normal_range_conj {K : Type} [Group K] :
     ((MulAut.conj : K →* MulAut K).range).Normal := by
@@ -78,7 +65,7 @@ theorem aut_eq_one_of_commute {K : Type} [Group K] [Finite K] [IsSimpleGroup K]
     {Q : Subgroup K} (hQc : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a) (hQ3 : ∀ a ∈ Q, a ^ 3 = 1)
     (hQn : Nat.card Q = 9) (ψ : MulAut K) (hψ : Nat.Coprime 3 (orderOf ψ))
     (hcomm : ∀ t ∈ Q, ψ * MulAut.conj t = MulAut.conj t * ψ) : ψ = 1 := by
-  have hinj := conj_injective_of_center_eq_bot (center_eq_bot_of_simple hK hQn)
+  have hinj := conj_inj_of_center_bot (center_eq_bot_of_simple hK hQn)
   by_contra hne
   have ho1 : orderOf ψ ≠ 1 := fun h => hne (orderOf_eq_one_iff.mp h)
   obtain ⟨ℓ, hℓ, hℓd⟩ := Nat.exists_prime_and_dvd ho1

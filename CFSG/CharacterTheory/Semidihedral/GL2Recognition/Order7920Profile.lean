@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.Order7920ProfileSupport
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.ExactGL2OrderAlternatives
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public section
 
@@ -47,14 +48,14 @@ theorem order7920_local_profile_and_degree_ten_character {G : Type} [Group G] [F
   obtain ⟨φ⟩ := hC
   obtain ⟨basisH⟩ := finiteIrreducibleCharacterBasis_exists (G := G23)
   obtain ⟨-, -, -, -, φ', -, -, hφ'val, -⟩ := GL2_three_ordinary_character_table_construction
-    basisH a0 GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 GL2ScaledOrders.orderOf_U
-    GL2ScaledOrders.orderOf_C GL2ScaledOrders.C_not_mem_center
+    basisH a0 GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 CFSG.Semidihedral.GL2ThreeStructure.U_order
+    CFSG.Semidihedral.GL2ThreeStructure.C_order GL2ScaledOrders.C_not_mem_center
   let φc : Fin 8 → G23 → ℂ := fun i => (basisH.representation (φ' i)).character
   have hφirr : ∀ i, φc i ∈ CFSG.BlocksIrr G23 := fun i =>
     GL2Columns.label_mem_blocksIrr basisH (φ' i)
   obtain ⟨hperf, hxor⟩ := exact_GL2_centralizer_order_alternatives_core hinv t ht φ a0
-    GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 GL2ScaledOrders.orderOf_U
-    GL2ScaledOrders.orderOf_C GL2ScaledOrders.C_not_mem_center φc hφirr hφ'val
+    GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 CFSG.Semidihedral.GL2ThreeStructure.U_order
+    CFSG.Semidihedral.GL2ThreeStructure.C_order GL2ScaledOrders.C_not_mem_center φc hφirr hφ'val
   have h7920 := hxor.or.resolve_right fun h => by
     have := h.1
     omega
@@ -66,8 +67,8 @@ theorem order7920_local_profile_and_degree_ten_character {G : Type} [Group G] [F
   have hπt : φ ⟨t, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ = -1 :=
     mulEquiv_self_eq_neg_one ht φ
   obtain ⟨hvt, hvtq, -⟩ := (exact_GL2_centralizer_produces_two_character_columns t ht φ hπt a0
-    GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 GL2ScaledOrders.orderOf_U
-    GL2ScaledOrders.orderOf_C GL2ScaledOrders.C_not_mem_center φc hφirr hφ'val).2
+    GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 CFSG.Semidihedral.GL2ThreeStructure.U_order
+    CFSG.Semidihedral.GL2ThreeStructure.C_order GL2ScaledOrders.C_not_mem_center φc hφirr hφ'val).2
     χ₁ χ₂ χ₃ χ₄ χ₅ χ₆ χ₇ 1 (-1) 1 1 ⟨hnd, h1, h2, h3, h4, h5, h6, h7, Or.inl rfl, Or.inr rfl,
       Or.inl rfl, Or.inl rfl, by simpa using hβ0, by simpa using hβ1, by simpa using hβ2,
       by simpa [sub_eq_add_neg] using hβ3, by simpa [sub_eq_add_neg] using hβ4⟩
@@ -77,7 +78,7 @@ theorem order7920_local_profile_and_degree_ten_character {G : Type} [Group G] [F
   set q : G := ((φ.symm GL2ThreeStructure.U : Subgroup.centralizer ({t} : Set G)) : G) with hq
   have vq : (χ₁ : G → ℂ) (t * q) = -1 := by simpa using congrFun hvtq 0
   have hq3 : orderOf q = 3 := by
-    rw [hq, Subgroup.orderOf_coe, MulEquiv.orderOf_eq, GL2ScaledOrders.orderOf_U]
+    rw [hq, Subgroup.orderOf_coe, MulEquiv.orderOf_eq, CFSG.Semidihedral.GL2ThreeStructure.U_order]
   have htq : Commute t q :=
     (Subgroup.mem_centralizer_singleton_iff.mp (φ.symm GL2ThreeStructure.U).2).symm
   have htq6 : orderOf (t * q) = 6 := by

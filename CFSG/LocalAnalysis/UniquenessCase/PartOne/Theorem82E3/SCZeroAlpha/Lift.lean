@@ -20,12 +20,6 @@ section Components
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-private theorem isComponent_map_subtype_of_normal {N : Subgroup X} (hN : N.Normal) {L : Subgroup N}
-    (hL : CFSG.IsComponent L) : CFSG.IsComponent (L.map N.subtype) :=
-  ⟨CFSG.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective N.subtype N.subtype_injective).symm hL.1,
-    CFSG.GroupTheory.isSubnormal_map_subtype hL.2 hN.isSubnormal⟩
-
 private theorem fittingSubgroupOf_pPrimeCore_eq_bot (hθ : aschbacherSolvableCore 3 X = ⊥) :
     CFSG.fittingSubgroupOf (G := X) (CFSG.pPrimeCore 3 X) = ⊥ := by
   have hN3 : ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 X) :=
@@ -34,7 +28,7 @@ private theorem fittingSubgroupOf_pPrimeCore_eq_bot (hθ : aschbacherSolvableCor
   have hle : CFSG.fittingSubgroupOf (G := X) (CFSG.pPrimeCore 3 X) ≤
       aschbacherSolvableCore 3 X := by
     have : Group.IsNilpotent ↥(CFSG.fittingSubgroupOf (G := X) (CFSG.pPrimeCore 3 X)) :=
-      CFSG.fittingSubgroupOf_isNilpotent (G := X) (CFSG.pPrimeCore 3 X)
+      OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := X) (CFSG.pPrimeCore 3 X)
     refine (solvable_prime_complement_core_characterization (H := X) Nat.prime_three).2.2.2.1
       (CFSG.fittingSubgroupOf (G := X) (CFSG.pPrimeCore 3 X))
       (CFSG.fittingSubgroupOf_normal (G := X) (CFSG.pPrimeCore 3 X)
@@ -62,7 +56,7 @@ theorem pPrimeCore_eq_bot_of_three_dvd_components (hθ : aschbacherSolvableCore 
   obtain ⟨x, hx⟩ := exists_ne (1 : ↥(CFSG.pPrimeCore 3 X))
   obtain ⟨L, hL⟩ := CFSG.EvenSporadicStandard.SolomonRed.exists_component hF ⟨x, hx⟩
   have hcomp : CFSG.IsComponent (L.map (CFSG.pPrimeCore 3 X).subtype) :=
-    isComponent_map_subtype_of_normal (CFSG.pPrimeCore_normal (p := 3) (G := X)) hL
+    RankThree.GF2n.Stroth80.endg_isComponent_map_subtype (CFSG.pPrimeCore_normal (p := 3) (G := X)) hL
   refine hN3 ((hno _ hcomp).trans (Subgroup.card_dvd_of_le ?_))
   exact Subgroup.map_subtype_le L
 

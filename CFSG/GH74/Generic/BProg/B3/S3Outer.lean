@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B3.S3OuterGlue
 public import CFSG.GH74.Generic.BProg.B3.S3OuterPsl
 public import CFSG.GH74.Generic.BProg.B3.S3OuterUni
 public import CFSG.GH74.Generic.S3.L3FRankGlue
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -27,7 +28,7 @@ theorem nonab_of_qShape3 {X : Type} [Group X] (h3 : QShape3 X) : ∃ a b : X, a 
     rcases Nat.eq_zero_or_pos f with rfl | h
     · simp at hq
     · exact h
-  have hs : IsSimpleGroup X := isSimpleGroup_of_lieModel_L3' hmod
+  have hs : IsSimpleGroup X := ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 hmod
   have hz : center X = ⊥ := by
     rcases hmod with hm | hm
     · exact S3.l3_center_eq_bot (Or.inl rfl) hp hp2 hf h5 hm
@@ -51,7 +52,7 @@ theorem outerCore_of_qShape3 {Y : Type} [Group Y] [Finite Y] (h3 : QShape3 Y) (h
   rcases hmod with hm | hm
   ·
     obtain ⟨F, _, _, hFc, hpr, hf1, hF2, ψ, ρ, hinj, hψ⟩ :=
-      exists_projective_rep hs hnab hp2 (le_refl 3) (stated_of_lieModel_PSL hm)
+      exists_projective_rep hs hnab hp2 (le_refl 3) (B2.T4.T4OutCore.stated_PSL hm)
     have hα'2 : ρ α * ρ α = 1 := by rw [← map_mul, hα2, map_one]
     have hα'out : ρ α ∉ OuterAutomorphisms.inner (LinearFlag.projectiveSL 3 F) := by
       rintro ⟨x, hx⟩
@@ -64,7 +65,7 @@ theorem outerCore_of_qShape3 {Y : Type} [Group Y] [Finite Y] (h3 : QShape3 Y) (h
     exact OuterCore.of_mulEquiv ψ (fun y => hψ α y)
       (S3OuterPsl.outerCore_psl3 hpr hf1 hp2 hFc hF2 h5 hα'2 hα'out)
   ·
-    obtain ⟨hadm, F, _, _, hF, ⟨e₀⟩⟩ := stated_of_lieModel_PSU hm
+    obtain ⟨hadm, F, _, _, hF, ⟨e₀⟩⟩ := B2.T4.T4OutCore.stated_PSU hm
     have hf1 : 1 ≤ f := hadm.2.1
     have hU : UnitaryFieldData p f F := ⟨hp, hf1, by rw [hF, ← pow_mul, mul_comm]⟩
     obtain ⟨θ, hθ⟩ := KGroups.L3Eps.Uni.exists_cover_of_equiv hU e₀

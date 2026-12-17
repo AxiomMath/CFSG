@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.CaseOne
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,7 +17,7 @@ theorem exists_lever {L : Subgroup X} [hLn : L.Normal] (P : Sylow 2 X) {a : X} (
     ∃ z ∈ (P : Subgroup X), (∀ p ∈ (P : Subgroup X), Commute p z) ∧ z ∈ L ∧ orderOf z = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨g, hg⟩ :=
-    Assembly.exists_conj_mem_sylow P (Assembly.isPGroup_zpowers_of_orderOf_eq_two ha)
+    Assembly.exists_conj_mem_sylow P (isPGroup_zpowers_of_two ha)
   have haP : g⁻¹ * a * g ∈ (P : Subgroup X) := hg a (mem_zpowers a)
   have haL' : g⁻¹ * a * g ∈ L := by simpa using hLn.conj_mem a haL g⁻¹
   have ha1 : g⁻¹ * a * g ≠ 1 := by
@@ -67,8 +68,8 @@ theorem component_bender_of_not_mem (hodd : pPrimeCore 2 X = ⊥) {u : X}
       (hc.component_isStronglyEmbedded hL huL) (hc.component_isSimpleGroup hL huL))
   refine ⟨hLn, hBen, hc.component_centralizer_pRank_le_one hL huL, fun x hx => ?_⟩
   rcases hc.involution_mem_component_or hL huL hx with h | h
-  · exact mem_sup_left h
+  · exact Subgroup.mem_sup_left h
   · rw [show x = u⁻¹ * (u * x) by group]
-    exact mul_mem (mem_sup_right (inv_mem (hc.center_mem_centralizer _))) (mem_sup_left h)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem (hc.center_mem_centralizer _))) (Subgroup.mem_sup_left h)
 
 end CFSG.ComponentClassification.Foote5

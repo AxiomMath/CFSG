@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14328d
 public import CFSG.Quasithin.H13.L32NLem14328a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,32 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 namespace L14328
 
 variable {G : Type} [Group G] [Finite G] {T L V V₂ : Subgroup G} [IsMulCommutative ↥V]
-
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem mem_normalizer_centralizer {X : Subgroup G} {h : G}
-    (hh : h ∈ Subgroup.normalizer (X : Set G)) :
-    h ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : h⁻¹ * w * h⁻¹⁻¹ ∈ X :=
-      (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hh) w).mp hw
-    have hc := Subgroup.mem_centralizer_iff.mp hk _ hw'
-    rw [inv_inv] at hc
-    calc w * (h * k * h⁻¹) = h * ((h⁻¹ * w * h) * k) * h⁻¹ := by group
-      _ = h * (k * (h⁻¹ * w * h)) * h⁻¹ := by rw [hc]
-      _ = h * k * h⁻¹ * w := by group
-  · intro hk
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : h * w * h⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp hh w).mp hw
-    have hc := Subgroup.mem_centralizer_iff.mp hk _ hw'
-    calc w * k = h⁻¹ * ((h * w * h⁻¹) * (h * k * h⁻¹)) * h := by group
-      _ = h⁻¹ * ((h * k * h⁻¹) * (h * w * h⁻¹)) * h := by rw [hc]
-      _ = k * w := by group
 
 abbrev l2 (L V₂ : Subgroup G) : Subgroup G := oTwoUpper (L ⊓ Subgroup.normalizer (V₂ : Set G))
 
@@ -200,7 +176,7 @@ theorem l2_not_le : ¬ l2 L V₂ ≤ Subgroup.centralizer (V : Set G) := by
       rw [show b = b * z * z by rw [mul_assoc, C.mul_self_V C.z_V, mul_one]]
       exact V₂.mul_mem hbz C.z_V₂))
   have hxN : x ∈ Subgroup.normalizer (V₂ : Set G) := by
-    refine mem_normalizer_of_maps fun w hw => ?_
+    refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
     rcases C.S.mem_V2 haV₂ haV₁ hw with h | h
     · rcases C.S.eq_of_mem_V1 C.z_mem C.z_ne h with rfl | rfl
       · rw [mul_one, mul_inv_cancel]
@@ -235,9 +211,9 @@ theorem mem_centralizer_L (h1222 : Stmt12_2_2) {y : G}
       have hz' := hpt z C.z_V C.z_ne
       have ha' := hpt _ C.a_V (fun h1 => C.a_nmem (h1 ▸ one_mem _))
       have h1 : y ∈ CFSG.conjugate (zv V z ⊓ zv V (g⁻¹ * z * g)) h⁻¹ := by
-        rw [conjugate_inf, conjugate_zv hhN', conjugate_zv hhN', inv_inv]
+        rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_zv hhN', conjugate_zv hhN', inv_inv]
         exact ⟨hy _ hz'.1 hz'.2, hy _ ha'.1 ha'.2⟩
-      rw [mem_conj_iff, inv_inv] at h1
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv] at h1
       exact h1
     have hcI := C.l2_le_I h1222 hc
     have hcomm := Subgroup.mem_centralizer_iff.mp hyI.2 c hcI
@@ -258,7 +234,7 @@ theorem cU_L_eq_bot (h14325 : Lemma14325One) :
   have hnorm : T ≤ Subgroup.normalizer
       ((fsuU T V ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
     fun t ht => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨C.T_U ht, mem_normalizer_centralizer (C.S.TL ht)⟩
+      ⟨C.T_U ht, mem_normalizer_centralizer_of_mem_normalizer (C.S.TL ht)⟩
   have : Group.IsNilpotent T := hT2.isNilpotent
   have hnormal : ((fsuU T V ⊓ Subgroup.centralizer (L : Set G)).subgroupOf T).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hnorm
@@ -291,7 +267,7 @@ theorem cU_L_eq_bot (h14325 : Lemma14325One) :
 theorem zIl_eq : CFSG.conjugate (centerOf (i128 T L V (fsuV1 T V))) l =
     CFSG.conjugate (centerOf (fsuU T V)) g ⊓ CFSG.conjugate (centerOf (fsuU T V)) l := by
   have hlN := C.L_le C.l_mem
-  rw [C.zI_za, conjugate_inf, conjugate_zv hlN, conjugate_zv hlN, C.l_inv_a,
+  rw [C.zI_za, OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_zv hlN, conjugate_zv hlN, C.l_inv_a,
     C.conj_zU (C.P_le C.gP), C.conj_zU hlN, inf_comm]
 
 theorem zU_inf_eq_bot (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) :

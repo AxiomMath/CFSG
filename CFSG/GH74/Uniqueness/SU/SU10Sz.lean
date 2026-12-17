@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.SU.SU10Hyp
 public import CFSG.GH74.Uniqueness.SU.SU10BenderAbs
 public import CFSG.GH74.Uniqueness.SU.SU10Fusion
 public import CFSG.GH74.Uniqueness.SU.KInputs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,7 +91,7 @@ theorem twoSz8_config
     have hmem : (c : X) ∈ zpowers w := by
       rw [heq]
       exact ⟨c, hc, rfl⟩
-    exact mem_zpowers_invol hw2 hmem
+    exact eq_one_or_eq_of_mem_zpowers_two hw2 hmem
   obtain ⟨Q, hQ⟩ : ∃ Q : Sylow 2 ↥K₁,
       (Q : Subgroup ↥K₁) = ((T : Subgroup X) ⊓ K₁).subgroupOf K₁ :=
     ⟨sylowIn (isSylowIn_inf_normal T K₁), coe_sylowIn (isSylowIn_inf_normal T K₁)⟩
@@ -121,7 +122,7 @@ theorem twoSz8_config
     have h1 : ρ g ∈ Z₁ := Subgroup.mem_comap.mp hg
     have h2 : ρ (g ^ 2) = 1 := by
       rw [map_pow]
-      exact (SU1.isElemAbelian_iff.mp hZ₁el).2 (ρ g) h1
+      exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hZ₁el).2 (ρ g) h1
     have h3 : g ^ 2 ∈ ρ.ker := MonoidHom.mem_ker.mpr h2
     rwa [hker] at h3
   have hZ₀XT : ∀ g ∈ (Z₁.comap ρ).map K₁.subtype, g ∈ (T : Subgroup X) ∧ g * g = 1 := by

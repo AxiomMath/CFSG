@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Asc83Table.MatFacts
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -52,7 +53,7 @@ theorem step_matOps {n : ℕ} {R : Array (Matrix (Fin d) (Fin d) (ZMod p))}
     obtain ⟨⟨hi, hj⟩, -⟩ := hop
     refine ⟨by simp [Ops.step, Array.set!, hs], fun r hr => ?_⟩
     simp only [Ops.step, Array.set!, slpStep]
-    rw [OpsSpec.getElem!_setIfInBounds_of_lt (by omega), Function.update_apply]
+    rw [getElem!_setIfInBounds_of_lt' (by omega), Function.update_apply]
     by_cases hk : k = r
     · rw [ite_eq_left hk, ite_eq_left hk.symm, hR i hi, hR j hj]
       rfl
@@ -62,7 +63,7 @@ theorem step_matOps {n : ℕ} {R : Array (Matrix (Fin d) (Fin d) (ZMod p))}
     obtain ⟨hi, -⟩ := hop
     refine ⟨by simp [Ops.step, Array.set!, hs], fun r hr => ?_⟩
     simp only [Ops.step, Array.set!, slpStep]
-    rw [OpsSpec.getElem!_setIfInBounds_of_lt (by omega), Function.update_apply]
+    rw [getElem!_setIfInBounds_of_lt' (by omega), Function.update_apply]
     by_cases hk : k = r
     · rw [ite_eq_left hk, ite_eq_left hk.symm, hR i hi, matOps_pow]
     · rw [ite_eq_right hk, ite_eq_right (Ne.symm hk), hR r hr]

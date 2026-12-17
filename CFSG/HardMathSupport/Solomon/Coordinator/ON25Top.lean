@@ -74,7 +74,7 @@ theorem input23_25_2Facts_on1_holds :
       rw [← map_pow, hB₀.2 x hx, map_one]
     · rw [Subgroup.card_map_of_injective e.injective, h27]
   have hcov := on25_gen_cover_of_E27 hY e B₀ hcentral hE le_rfl
-  obtain ⟨c, hcB, hcz⟩ := on25_E27_contains_z hE
+  obtain ⟨c, hcB, hcz⟩ := CFSG.RankThree.Native.ONTriple.zG_mem_E27 hE
   have hcc : c ∈ Subgroup.center Y := by
     have : e c ∈ (Subgroup.center Y).map e.toMonoidHom := by
       rw [hcenE]
@@ -96,7 +96,7 @@ theorem input23_25_2Facts_on1_holds :
     refine CFSG.RankThree.PartTwo.Sec4.card_zpowers_sup_zpowers (hB₀.2 b hb) hc3 ?_ ?_
     · rw [← hZc]; exact hbc
     · exact Subgroup.mem_center_iff.1 hcc b
-  have hEel : IsElemAbelian 3 E := LocalBalance.Lemma54Ns.isElemAbelian_of_le' hB₀ hEB
+  have hEel : IsElemAbelian 3 E := RankThree.PartTwo.Sec5.isElemAbelian_of_le hB₀ hEB
   have hpr2 : CFSG.pRank 3 ↥E = 2 := c25_pRank_eq hEel (by rw [hE9]; norm_num)
   have hC : (⊤ : Subgroup Y) ⊓ Subgroup.centralizer (E : Set Y) =
       Subgroup.centralizer ({b} : Set Y) := by

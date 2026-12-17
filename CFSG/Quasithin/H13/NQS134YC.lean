@@ -6,6 +6,12 @@ public import CFSG.Quasithin.H13.U3S1347I
 public import CFSG.Quasithin.H13.U3S1347P4D
 public import CFSG.Quasithin.H13.U3S1349L
 public import CFSG.Quasithin.H13.U3S13473B
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.F1Models
+import CFSG.Shared.Quasithin.H13.StatementsFSU
 
 public section
 
@@ -35,7 +41,7 @@ theorem not_hat_of_cent {Y K : Subgroup G} (hred : IsTwoReducedIn Y (VZ T Y))
   obtain ⟨a, m, hm, ham⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
   have hyb : ((c ^ 2 ^ a : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K) ≠ 1 := by
     rw [QuotientGroup.mk_pow]
-    exact fun e => hcb1' (A6.eq_one_of_two_pow_of_cube e hcb3)
+    exact fun e => hcb1' (cube_two_pow_eq_one e hcb3)
   have hy3 : (c ^ 2 ^ a) ^ 3 = 1 := by
     have hmem : (c ^ 2 ^ a) ^ 3 ∈ CFSG.pCore 2 ↥K := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, QuotientGroup.mk_pow, ← pow_mul,
@@ -45,7 +51,7 @@ theorem not_hat_of_cent {Y K : Subgroup G} (hred : IsTwoReducedIn Y (VZ T Y))
     have hmm : ((c ^ 2 ^ a) ^ 3) ^ m = 1 := by
       rw [← pow_mul, ← pow_mul, show 2 ^ a * (3 * m) = 2 ^ a * m * 3 by ring, pow_mul, ← ham,
         pow_orderOf_eq_one, one_pow]
-    exact A5.eq_one_of_pow_coprime h2 hmm (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm))
+    exact eq_one_of_pow_coprime h2 hmm (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm))
   have hyZ : ((c ^ 2 ^ a : ↥K) : G) ∈ A6.o2Z K := by
     refine ⟨c ^ 2 ^ a, ?_, rfl⟩
     show ((c ^ 2 ^ a : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K) ∈ center _
@@ -61,7 +67,7 @@ theorem not_hat_of_cent {Y K : Subgroup G} (hred : IsTwoReducedIn Y (VZ T Y))
   have h2 : ((c ^ 2 ^ a : ↥K) : G) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have h3 : ((c ^ 2 ^ a : ↥K) : G) ^ 3 = 1 := by simpa using congrArg Subtype.val hy3
   have h1 : ((c ^ 2 ^ a : ↥K) : G) = 1 :=
-    A5.eq_one_of_pow_coprime h2 h3 (Nat.Coprime.pow_left k (by norm_num))
+    eq_one_of_pow_coprime h2 h3 (Nat.Coprime.pow_left k (by norm_num))
   apply hyb
   rw [show (c ^ 2 ^ a : ↥K) = 1 from Subtype.ext h1, QuotientGroup.mk_one]
 
@@ -81,23 +87,23 @@ theorem f618_K (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big) (S : A6.Setting1
   have h3 : 3 ∣ Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) := by
     rcases hcK with e | e | e <;> rw [e] <;> norm_num
   have hrel : (pCoreOf 2 K).relIndex K = Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) := by
-    rw [relIndex, U3.pCoreOf_subgroupOf_eq_pCore]
+    rw [relIndex, subgroupOf_pCoreOf_eq]
     rfl
   obtain ⟨N3, hN3⟩ : ∃ X : Subgroup G, X = (CFSG.pPrimeCore 3 ↥Y).map Y.subtype := ⟨_, rfl⟩
-  have hN3n : Y ≤ normalizer (N3 : Set G) := hN3 ▸ U3.le_normalizer_map_subtype _
+  have hN3n : Y ≤ normalizer (N3 : Set G) := hN3 ▸ LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype _
   have hN3c : Nat.Coprime 3 (Nat.card N3) := by
     rw [hN3, card_map_of_injective Y.subtype_injective]
     exact CFSG.pPrimeCore_coprime_card
   have hKN3 : K ⊓ N3 ≤ pCoreOf 2 K :=
     U3.inf_le_pCoreOf_of_coprime_three (hKH.trans hN3n) hN3c hs h3
-  have hO₀ : pCoreOf 2 K ≤ pCoreOf 2 Y := U3.pCoreOf_le_pCoreOf hKH hN
+  have hO₀ : pCoreOf 2 K ≤ pCoreOf 2 Y := S1549D.pCoreOf_le_pCoreOf_of_normalizes hKH hN
   have hON3 : pCoreOf 2 Y ≤ N3 := by
     rw [hN3]
-    exact map_mono F6.pCore_le_pPrimeCore
+    exact map_mono RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three
   have hinf : K ⊓ N3 = pCoreOf 2 K :=
     le_antisymm hKN3 (le_inf (pCoreOf_le 2 K) (hO₀.trans hON3))
   have hsylK : IsSylowTwoOf (T ⊓ K) K := A4.isSylowTwoOf_inf_normal hsyl₀ hKH hN
-  have hOT : pCoreOf 2 K ≤ T ⊓ K := pCoreOf_two_le_of_isSylowTwoOf hsylK
+  have hOT : pCoreOf 2 K ≤ T ⊓ K := F53Push.pCoreOf_le_of_sylow hsylK
   have hTK : T ⊓ K ≤ Y := inf_le_right.trans hKH
   have hinfT : (T ⊓ K) ⊓ N3 = pCoreOf 2 K :=
     le_antisymm ((inf_le_inf_right N3 inf_le_right).trans hKN3) (le_inf hOT (hO₀.trans hON3))
@@ -146,7 +152,7 @@ theorem f618_K (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big) (S : A6.Setting1
     hsylK.2.1.of_equiv (subgroupOfEquivOfLe hTK).symm
   obtain ⟨hNO, hN60⟩ := U3.eq_oTwoUpper_of_f618 hBig A5.factL2Three_holds hAm hconc
     (hKn.map _ (QuotientGroup.mk'_surjective _))
-    (by rw [← map_commutator, U3.commutator_subgroupOf_eq hKH (perfect_of_mem_cComp hK)])
+    (by rw [← map_commutator, subgroupOf_perfect hKH (perfect_of_mem_cComp hK)])
     (map_mono fun x hx => mem_subgroupOf.2 ((inf_le_right : T ⊓ K ≤ K) (mem_subgroupOf.1 hx)))
     (hP2.map _) (by rw [hcardP]; exact h4)
     (by
@@ -204,11 +210,11 @@ theorem stmt13473NonSolv_of (hC137 : U3.C137StatementFiveZ)
   have hL1K : L₁ ≤ K := by
     have h1 := hKi hL1Y le_sup_right (s1347_relIndex_three S le_sup_right hL1q)
     refine le_trans ?_ h1
-    refine (closure_le _).2 fun x hx => subset_closure ⟨mem_sup_left (subset_closure hx), hx.2⟩
+    refine (closure_le _).2 fun x hx => subset_closure ⟨Subgroup.mem_sup_left (subset_closure hx), hx.2⟩
   have hY2K : Y₂ ≤ K := by
     have h1 := hKi hY2Y le_sup_right h3
     rw [← hY₂]
-    exact (oTwoRes_mono' le_sup_left).trans h1
+    exact (ASVolI.burnsideF4j_oTwoRes_mono le_sup_left).trans h1
   obtain ⟨y, hyY₂, hyC⟩ := hmoves
   have hcZ : U3.cZ T K = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
@@ -239,15 +245,15 @@ theorem stmt13473NonSolv_of (hC137 : U3.C137StatementFiveZ)
           rw [← hJL1] at hl
           exact commutator_mono hL1K le_rfl hl
         have hl2 := hle' (mem_subgroupOf.2 (show ((⟨l, hL1K hl⟩ : ↥K) : G) ∈ _ from hl1))
-        rw [← U3.pCoreOf_subgroupOf_eq_pCore, mem_subgroupOf] at hl2
+        rw [← subgroupOf_pCoreOf_eq, mem_subgroupOf] at hl2
         exact hl2
       have hL1T : L₁ ≤ L₁ ⊓ T := le_inf le_rfl
-        (hL1O'.trans (pCoreOf_two_le_of_isSylowTwoOf (A4.isSylowTwoOf_inf_normal
+        (hL1O'.trans (F53Push.pCoreOf_le_of_sylow (A4.isSylowTwoOf_inf_normal
           (A5.isSylowTwoOf_of_le S.h13.sylow hYH.1) hKY hN)) |>.trans inf_le_left)
       have h1 : (L₁Of L (fsuV1 T V) ⊓ T).relIndex (L₁Of L (fsuV1 T V)) = 1 :=
         relIndex_eq_one.2 hL1T
       omega
-    have htop := eq_top_of_not_le_pCore' hperf hs hnotle
+    have htop := Vol2.Ch10.SecC.C10KH.eq_top_of_not_le_pCore hperf hs hnotle
     refine le_antisymm hle fun k hk => ?_
     have hk' : (⟨k, hk⟩ : ↥K) ∈ ⁅K, thompsonJ T⁆.subgroupOf K := by rw [htop]; trivial
     exact mem_subgroupOf.1 hk'

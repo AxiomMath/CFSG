@@ -5,6 +5,9 @@ public import CFSG.Assembly.LowTwoRankDefs
 import CFSG.Quasithin.Background.A3FactsClassical
 import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
 import CFSG.LocalAnalysis.SectionRank.QTK.Witness3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -112,7 +115,7 @@ theorem oddLocalWitness_psu_three_eight {S : Type} [Group S] [Finite S]
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hxt]
   have hne : Subgroup.zpowers tb ≠ ⊥ := fun h =>
     htb1 (Subgroup.mem_bot.mp (h ▸ Subgroup.mem_zpowers tb))
-  exact one_le_localRank_of_mem_normalizer (by norm_num) hne (isPGroup_zpowers_of_sq htb2)
-    (mem_normalizer_zpowers hxtb) (orderOf_eq_prime hxb3 hxb1)
+  exact one_le_localRank_of_mem_normalizer (by norm_num) hne (GroupTheory.isPGroup_zpowers_of_sq_eq_one htb2)
+    (zElement_mem_normalizer_zpowers_of_commute hxtb) (orderOf_eq_prime hxb3 hxb1)
 
 end CFSG.SectionRank.QTK

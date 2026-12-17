@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D3Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -8,7 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (isElemAbelian_of_forall)
 open CFSG.ComponentClassification.PerfectAutomorphisms
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
@@ -45,7 +45,7 @@ theorem d3_card_le_card_actImage_of_trivial_two {G : Type} [Group G] [Finite G] 
   let f : ↥B' →* MulAut (PSimple 3 J) := φ.comp B'.subtype
   let β : ↥B' →* WQ 3 J := (QuotientGroup.mk' (oqSub 3 J)).comp B'.subtype
   have hBab : ∀ x y : ↥B', x * y = y * x := fun x y =>
-    Subtype.ext (Subtype.ext (isElemAbelian_commute hB.1 (Subgroup.mem_subgroupOf.1 x.2)
+    Subtype.ext (Subtype.ext (RankThreeUC.S15.tiPair_comm hB.1 (Subgroup.mem_subgroupOf.1 x.2)
       (Subgroup.mem_subgroupOf.1 y.2)))
   have hB3 : ∀ x : ↥B', x ^ 3 = 1 := fun x =>
     Subtype.ext (Subtype.ext (hB.1.2 _ (Subgroup.mem_subgroupOf.1 x.2)))
@@ -121,12 +121,12 @@ theorem d3_card_le_card_actImage_of_trivial_two {G : Type} [Group G] [Finite G] 
     have h7 : (b : ↥B') = 1 := hβinj (h1.trans (map_one β).symm)
     exact (Subgroup.mem_bot).2 (Prod.ext h6 (Subtype.ext h7))
   have hĒ : IsElemAbelian 3 μ.range := by
-    refine isElemAbelian_of_forall ?_ ?_
+    refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
     · rintro _ ⟨u, rfl⟩ _ ⟨v, rfl⟩
       rw [← map_mul, ← map_mul]
       congr 1
       refine Prod.ext (Subtype.ext ?_) (Subtype.ext (hBab _ _))
-      exact isElemAbelian_commute hF u.1.2 v.1.2
+      exact RankThreeUC.S15.tiPair_comm hF u.1.2 v.1.2
     · rintro _ ⟨u, rfl⟩
       rw [← map_pow]
       have h1 : u ^ 3 = 1 := by
@@ -185,7 +185,7 @@ theorem d3_card_le_card_actImage_of_trivial_two {G : Type} [Group G] [Finite G] 
   have hle := d3_card_le_of_normalizes_image hB (oqSub 3 J) (not_dvd_card_oqSub J) hĒ hTNne hTN2 hET
   have hB'card : Nat.card B' = Nat.card B :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBJ).toEquiv
-  have hc2 : Nat.card ↥B' = Nat.card f.range * Nat.card f.ker := card_eq_range_mul_ker f
+  have hc2 : Nat.card ↥B' = Nat.card f.range * Nat.card f.ker := card_le_card_mul_of_hom f
   have hkpos : 0 < Nat.card f.ker := Nat.card_pos
   rw [hcardĒ, ← hB'card, hc2, hrange] at hle
   exact Nat.le_of_mul_le_mul_right hle hkpos

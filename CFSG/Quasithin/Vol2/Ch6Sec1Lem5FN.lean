@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FM
 public import CFSG.LieType.SteinbergBROddSylowNormalizers
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -92,7 +96,7 @@ theorem false_of_le_dLemma_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H n)
     (fun p hp hp2 x hx y hy hxp hyp hxy hx1 =>
       c.mem_zpowers_of_autI_borelL_prime_ch615 hU hp hp2 hx hy hxp hyp hxy hx1) hDc
   obtain ⟨w, hwF, hw1, hwT⟩ := exists_fix_ch615 IntMod.sq_eq_one (c.isPGroup_autI_ch615 hU)
-    hfix fun t ht w hw => mem_fixV_of_conj_ch615 (hTF ht) hw
+    hfix fun t ht w hw => fixV_apply_mem_of_mem_normalizer (hTF ht) hw
   exact c.false_of_fix_ch615 h432 hU hD hw1 hwT (fun k hk => hwF k (hKF hk)) hdD hd1
     (hwF d hdF)
 
@@ -118,7 +122,7 @@ theorem false_of_le_borel_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2
     have := hS.isPGroup.isNilpotent
     infer_instance
   have hRs : Group.IsSolvable ↥(autI hU (oTwoUpper H) ⊔ (autI hU T ⊓ F)) :=
-    A3.isSolvable_sup_of_le_normalizer hTK
+    B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hTK
   have hnorm := hBor _ hS _ le_sup_right (sup_le hKF inf_le_right) hRs
   have hKT : autI hU (oTwoUpper H) ≤ autI hU T ⊓ F := by
     refine hKJ.trans (Subgroup.commutator_le.mpr fun k hk s hs => ?_)
@@ -128,7 +132,7 @@ theorem false_of_le_borel_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2
   apply hKne
   rw [eq_bot_iff]
   refine autI_oTwoUpper_le_of_odd_ch615 hU fun y hy hyo => ?_
-  exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_mem_l32_ch615 hS.isPGroup (hKT hy) hyo)
+  exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_mem hS.isPGroup (hKT hy) hyo)
 
 omit [Finite G] in
 theorem le_normalizer_genFitting_ch615 (hU : IsElemAbelian 2 (UX615 T L H)) :
@@ -206,7 +210,7 @@ theorem false_of_case1_alt_six_fix_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L 
     (e : ↥(quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) ≃* ↥(alternatingGroup (Fin 6)))
     (hfix : fixV (quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) ≠ ⊥) : False := by
   have hs : IsSimpleGroup ↥(quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) := by
-    have := isSimpleGroup_alt_six_ch615
+    have := isSimpleGroup_alt6
     exact e.isSimpleGroup
   have hdl := dLemmaFacts_alt_six_ch615 e
   exact c.false_of_case1_dLemma_fix_ch615 h432 hU hN hdl (center_of_isSimpleGroup_ch615 hs hdl.1)
@@ -306,7 +310,7 @@ theorem dLemmaFacts_of_smallAlt_ch615 {Γ : Type*} [Group Γ] [Finite Γ] {F : S
     have hU : (U : Subgroup ↥F) = S₀ := rfl
     have hNU' : Subgroup.normalizer (((U : Subgroup ↥F) : Set ↥F)) = (U : Subgroup ↥F) :=
       (key U).1
-    have hgN := mem_normalizer_of_conj_mem_l32_ch615 hg
+    have hgN := mem_normalizer_of_forall hg
     rw [← hU, hNU'] at hgN
     exact hgN
   exact dLemmaFacts_of_mulEquiv_ch615 (MulEquiv.refl ↥F) hns (exists_eq_conj_of_outer_ch615 hO)
@@ -343,7 +347,7 @@ theorem false_of_case1_alt_seven_fix_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M 
     have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
     exact e.isSimpleGroup
   exact c.false_of_case1_small_fix_ch615 h432 hU hN hs
-    (CFSG.Quasithin.InternalSec.exists_noncomm_of_isQuasisimple hq)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
     (Or.inl ⟨7, by norm_num, ⟨e⟩⟩) hfix
 
 theorem false_of_case1_binary_linear_fix_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H n)
@@ -359,7 +363,7 @@ theorem false_of_case1_binary_linear_fix_ch615 (h432 : Stmt4_3_2) (c : Cx615C G 
     have := CFSG.Quasithin.B69.isSimpleGroup_statedSL_two h2 hk
     exact e.isSimpleGroup
   exact c.false_of_case1_small_fix_ch615 h432 hU hN hs
-    (CFSG.Quasithin.InternalSec.exists_noncomm_of_isQuasisimple hq)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
     (Or.inr ⟨k, ZMod 2, inferInstance, inferInstance, hk, h2,
       ⟨e.trans ((CFSG.Quasithin.B69.statedSLEquivStatedProj h2 k).trans
         (CFSG.QuasithinUnique.Setup.X7a.statedSLEquivProjectiveSL k (ZMod 2)))⟩⟩) hfix

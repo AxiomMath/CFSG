@@ -3,6 +3,7 @@ module
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.FinCases
+import CFSG.Init.Core
 
 public section
 
@@ -57,15 +58,6 @@ theorem IsFpfInv.conj {ε π ρ : Fin 4 → Fin 4} (hε : IsFpfInv ε) (hπρ : 
   · apply hε.ne (ρ t)
     have h := congrArg ρ ht
     rwa [hρπ] at h
-
-theorem eq_of_four {p q r s : Fin 4} (hpq : p ≠ q) (hpr : p ≠ r) (hps : p ≠ s) (hqr : q ≠ r)
-    (hqs : q ≠ s) (hrs : r ≠ s) (x : Fin 4) : x = p ∨ x = q ∨ x = r ∨ x = s := by
-  revert p q r s x
-  decide
-
-theorem exists_ne_three (i j k : Fin 4) : ∃ l : Fin 4, l ≠ i ∧ l ≠ j ∧ l ≠ k := by
-  revert i j k
-  decide
 
 theorem exists_compl_pair {p q : Fin 4} (hpq : p ≠ q) :
     ∃ r s : Fin 4, r ≠ s ∧ r ≠ p ∧ r ≠ q ∧ s ≠ p ∧ s ≠ q := by

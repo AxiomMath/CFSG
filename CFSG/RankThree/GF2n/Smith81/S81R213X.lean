@@ -51,12 +51,12 @@ theorem E3LDat.xdata (Dt : E3LDat M Q Z B K γ M₀ ψ φ z) {x : G} (hxc : IsCo
     rw [Submodule.map_span] at h2
     have h3 : e ∈ Submodule.span K ((ψ.symm : Cube K →ₗ[K] M₀.E) ''
         {ξ | ξ ∈ LinearMap.ker (rho K g - 1) ∧ IsPure K ξ}) := by
-      simpa only [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] using h2
+      simpa only [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] using h2
     refine Submodule.span_mono ?_ h3
     rintro _ ⟨ξ, ⟨hξC, hξP⟩, rfl⟩
     refine ⟨?_, rootPt_of_pure Dt.d H hξP⟩
     rw [hCs]
-    simpa only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] using hξC
+    simpa only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] using hξC
   exact ⟨X, hs, Tx, caseII_of_nf Dt.hD hs Tx hP1
     (fun w hw hw1 => Dt.nf x hxc hxM hxQ w hw hw1), hCs, hRs⟩
 

@@ -70,7 +70,7 @@ theorem q125_norm {h : Nat} (hp : CFSG.KC.BfsPin.PP 360 9 h)
   have h2 := q125_mem_K0 hn.2
   rw [q125_toPerm_cj hp hpu] at h1
   rw [q125_toPerm_cj hp hpv] at h2
-  exact CFSG.KC.O8Quat.mem_normalizer_closure_pair h1 h2
+  exact CFSG.OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem h1 h2
 
 theorem q125_orderOf_v0 : orderOf (toPerm 360 9 om0V) = 4 := by
   obtain ⟨-, -, -, -, -, -, -, hpv⟩ := e4c_pm

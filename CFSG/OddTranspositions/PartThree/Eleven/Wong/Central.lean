@@ -11,6 +11,8 @@ public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.GroupTheory.Coset.Card
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,10 +31,6 @@ private theorem odd_card_zmod_five : Odd (Nat.card (ZMod 5)) := by
 
 private theorem four_le_card_zmod_five : 4 ≤ Nat.card (ZMod 5) := by
   rw [Nat.card_zmod]; norm_num
-
-private theorem card_sl2_five : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) = 120 := by
-  rw [Matrix.card_SL_field 2, ZMod.card]
-  norm_num
 
 private theorem card_of_equiv_sl2 {P : Type*} [Group P]
     (e : P ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) : Nat.card P = 120 := by
@@ -116,29 +114,6 @@ private theorem le_normalizer_of_commute (h : WongHyp t L₁ L₂) :
     exact (h.commute a ha b hb).symm
   exact hcent.trans (Subgroup.centralizer_le_normalizer (L₂ : Set G))
 
-private theorem card_sup_mul_card_inf {G : Type*} [Group G] (H K : Subgroup G)
-    (h : H ≤ Subgroup.normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have : (K.subgroupOf H).Normal := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have : (K.subgroupOf (H ⊔ K)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have quotient_card := Nat.card_congr
-    (QuotientGroup.quotientInfEquivProdNormalizerQuotient H K h).toEquiv
-  have first_card := (K.subgroupOf H).card_mul_index
-  have product_card := (K.subgroupOf (H ⊔ K)).card_mul_index
-  rw [Subgroup.index_eq_card] at first_card
-  rw [Subgroup.index_eq_card,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show K ≤ H ⊔ K from le_sup_right)).toEquiv,
-    ← quotient_card] at product_card
-  rw [← product_card]
-  have hinter : Nat.card (K.subgroupOf H) = Nat.card ↥(H ⊓ K) := by
-    rw [← Subgroup.inf_subgroupOf_left K H]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  calc
-    Nat.card K * Nat.card (H ⧸ K.subgroupOf H) * Nat.card ↥(H ⊓ K) =
-        Nat.card K * (Nat.card ↥(H ⊓ K) * Nat.card (H ⧸ K.subgroupOf H)) := by ac_rfl
-    _ = Nat.card K * Nat.card H := by rw [← hinter, first_card]
-    _ = Nat.card H * Nat.card K := mul_comm _ _
-
 omit [Finite G] in
 theorem sup_le_centralizer (h : WongHyp t L₁ L₂) :
     L₁ ⊔ L₂ ≤ Subgroup.centralizer ({t} : Set G) := by
@@ -154,7 +129,7 @@ theorem sup_le_centralizer (h : WongHyp t L₁ L₂) :
 
 omit [Finite G] in
 theorem card_sup (h : WongHyp t L₁ L₂) : Nat.card (L₁ ⊔ L₂ : Subgroup G) = 7200 := by
-  have hcard := card_sup_mul_card_inf L₁ L₂ (le_normalizer_of_commute h)
+  have hcard := card_product_mul_card_intersection L₁ L₂ (le_normalizer_of_commute h)
   have hcard₁ : Nat.card L₁ = 120 := by
     obtain ⟨e⟩ := h.equiv₁
     exact card_of_equiv_sl2 e

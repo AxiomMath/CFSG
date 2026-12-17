@@ -137,8 +137,8 @@ private theorem exists_thetaComponent_le_x₀
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     hD.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1)
-  obtain ⟨hdL, S3, hdS, hSd⟩ := Proof15Res4.isThreeCentralIn_of_isZCentral h.zCentral
+      (AGLEmbedding.centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1)
+  obtain ⟨hdL, S3, hdS, hSd⟩ := Proof15Res7.exists_sylow_of_isZCentral h.zCentral
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs h.conf.j2 hdL hd1
     ⟨S3, hdS, hSd⟩
   exact exists_mem_thetaComponentsAt_le_residual h48 hG4 hA hD.mem_A hdA hD.ne_one
@@ -246,7 +246,7 @@ private theorem omega_case2_second_alt
     rw [ht_eq]
     exact A.mul_mem h.sec13Data.mem_A (A.inv_mem hxA)
   have htθ3 : ¬ 3 ∣ Nat.card ↥(inSubgroup (aschbacherSolvableCore 3) K) :=
-    (Sec6.theta_solvable_and_not_dvd K).2
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).2
   have ht1 : t = 1 :=
     CFSG.GroupTheory.FrobeniusNormalComplement.orderOf_eq_one_of_dvd
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr htθ3)

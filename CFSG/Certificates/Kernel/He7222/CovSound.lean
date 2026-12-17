@@ -5,6 +5,7 @@ public import Batteries.Data.List.Basic
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.He7222.ChainSound
 public import Mathlib.Data.Nat.Notation
+import CFSG.Init.Core
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec5Lines
 public import CFSG.Timmesfeld.ARS.Sec3PlaneGroup
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -145,7 +147,7 @@ theorem mem_of_commuting_gen (hΔ : IsWeakTI R Δ) {C : Subgroup G} (hC : C ∈ 
     have hcomm : Commute a ⁅b, u⁆ :=
       (hCV _ (hbu' ▸ hauC) a (le_gen hA₁ ha)).symm
     have habu : ⁅a * b, u⁆ = 1 := by
-      rw [Plane.commutatorElement_mul_left_of_commute hcomm, hbu']
+      rw [Quasithin.F112R.St84.commutatorElement_mul_left_eq hcomm, hbu']
       exact hR.mul_self C hC _ hauC
     have hab1 : a * b ≠ 1 := by
       intro h1

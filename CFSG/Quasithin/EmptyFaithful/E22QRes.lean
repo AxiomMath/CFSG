@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.E22QOne
 public import CFSG.Quasithin.EmptyFaithful.E22PRes
 public import CFSG.Quasithin.EmptyFaithful.E22NE111
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -43,7 +44,7 @@ theorem nParam_le_of_starC {Q : GrpPred} {C : (Y : Type) → [Group Y] → Prop}
     have h1 := A4.subnormal_comap H.subtype hKc.2.2.1
     have h2 : H.comap H.subtype = ⊤ := Subgroup.subgroupOf_self H
     rw [h2] at h1
-    exact (isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map hπs
+    exact (LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map hπs
   set Ts : Subgroup (E2.StarQuot M H) := (T.subgroupOf H).map π with hTsdef
   have hTs : IsPGroup 2 ↥Ts := (hT2.of_equiv (Subgroup.subgroupOfEquivOfLe hTH).symm).map π
   have hKT : Ks ⊔ Ts = ⊤ := by
@@ -87,7 +88,7 @@ theorem nParam_le_of_starC {Q : GrpPred} {C : (Y : Type) → [Group Y] → Prop}
     secAll_of_surjective hPi f.rangeRestrict f.rangeRestrict_surjective hker hsecY'
   have hE : ASInputs.E111Hyp ↥Y n := by
     intro H₁ K₁ _ _ hsn hsimple hnab B hB hBI
-    have hsn' : H₁.IsSubnormal := isSubnormal_of_open hsn Subgroup.IsSubnormal.top
+    have hsn' : H₁.IsSubnormal := LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open hsn Subgroup.IsSubnormal.top
     obtain ⟨e⟩ := hsecY H₁ (K₁.subgroupOf H₁) hsn' hsimple hnab
     exact hP _ hnab ⟨e⟩ B hB hBI
   have hSecK : SecAll ↥Y Q := by
@@ -182,7 +183,7 @@ theorem e22NParamW_of_L2 (h111 : E111CoreMultiL2)
     exact nonabelian_of_perfect_surjective
       ((π.subgroupMap (K.subgroupOf H)).comp (Subgroup.subgroupOfEquivOfLe hKH).symm.toMonoidHom)
       ((π.subgroupMap_surjective _).comp (Subgroup.subgroupOfEquivOfLe hKH).symm.surjective)
-  have hSQK : SQTKGroup ↥Ks := sqtkGroup_subgroup hSQs Ks
+  have hSQK : SQTKGroup ↥Ks := SBd19F.sqtkGroup_subgroup hSQs Ks
   have h114' : E114OneRes := e114OneRes_of_noA6 h114
   have hP : TypeOneRes ↥Ks → ∀ (X : Type) [Group X] [Finite X] [IsSimpleGroup X],
       (∃ a b : X, a * b ≠ b * a) → Nonempty (X ≃* ↥Ks) → ∀ B : Subgroup (MulAut X),
@@ -190,7 +191,7 @@ theorem e22NParamW_of_L2 (h111 : E111CoreMultiL2)
         (MulAut.conj : X →* MulAut X).range →
       E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) ≤ ((1 : ℕ) : ℕ∞) :=
     fun hty X _ _ _ hnabX ⟨e⟩ B hB hBI => by
-      have hSQX : SQTKGroup X := sqtkGroup_of_mulEquiv e hSQK
+      have hSQX : SQTKGroup X := B5.sqtk_of_mulEquiv e hSQK
       simpa using nParam_sup_le_one_of_res h114' hnabX hSQX (TypeOneRes.of_mulEquiv e hty) hB hBI
   have hfin : E1.nParam (T ⊔ oTwoUpper H) ≤ 1 → E1.nParam H = 1 :=
     fun h => by

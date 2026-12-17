@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Reduction
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,7 +18,7 @@ open CosetGeom Equiv
 theorem perm3_card_le_two_of_isPGroup (K : Subgroup (Perm (Fin 3))) (hK : IsPGroup 2 K) :
     Nat.card K ≤ 2 := by
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hK
-  have hdvd : Nat.card K ∣ 6 := card_perm3 ▸ Subgroup.card_subgroup_dvd_card K
+  have hdvd : Nat.card K ∣ 6 := card_perm_three ▸ Subgroup.card_subgroup_dvd_card K
   rw [hk] at hdvd ⊢
   have : k ≤ 1 := by
     by_contra h
@@ -36,7 +37,7 @@ theorem perm3_eq_of_le_of_isPGroup (P K : Subgroup (Perm (Fin 3))) (hK : IsPGrou
 
 theorem perm3_sup_eq_top (P Q : Subgroup (Perm (Fin 3))) (hP : Nat.card P = 2)
     (hQ : Nat.card Q = 2) (hne : P ≠ Q) : P ⊔ Q = ⊤ := by
-  have hdvd : Nat.card ↥(P ⊔ Q) ∣ 6 := card_perm3 ▸ Subgroup.card_subgroup_dvd_card _
+  have hdvd : Nat.card ↥(P ⊔ Q) ∣ 6 := card_perm_three ▸ Subgroup.card_subgroup_dvd_card _
   have hPd : 2 ∣ Nat.card ↥(P ⊔ Q) := hP ▸ Subgroup.card_dvd_of_le le_sup_left
   have hne2 : Nat.card ↥(P ⊔ Q) ≠ 2 := by
     intro h
@@ -50,7 +51,7 @@ theorem perm3_sup_eq_top (P Q : Subgroup (Perm (Fin 3))) (hP : Nat.card P = 2)
     have hc3 : c ≤ 3 := by omega
     rw [hc] at hdvd hne2 ⊢
     interval_cases c <;> omega
-  exact Subgroup.eq_top_of_card_eq _ (by rw [h6, card_perm3])
+  exact Subgroup.eq_top_of_card_eq _ (by rw [h6, card_perm_three])
 
 theorem inf_normalizer_edge (hA : F53Amalgam H M S) {δ μ : Geo H M} (h : μ ∈ nbrs δ) :
     stab δ ⊓ Subgroup.normalizer ((stab δ ⊓ stab μ : Subgroup G) : Set G) = stab δ ⊓ stab μ := by
@@ -91,10 +92,6 @@ theorem inf_stab_ne_of_ne (hA : F53Amalgam H M S) {δ μ ν : Geo H M} (hμ : μ
   have hxT : (x : G) ∈ stab δ ⊓ stab μ := by rw [← this]; exact ⟨hx, hnorm⟩
   exact hne (smul_eq_of_mem_stab hxT.2 ▸ hxμ)
 
-
-theorem Qv_le_edge (hA : F53Amalgam H M S) {δ μ : Geo H M} (h : μ ∈ nbrs δ) :
-    Qv δ ≤ stab δ ⊓ stab μ :=
-  isSylowTwoOf_pCoreOf_le (sylow_stab_inf_left hA h)
 
 theorem exists_quotHom_true (hA : F53Amalgam H M S) {α : Geo H M} (hv : vtype α = true) :
     ∃ ψ : ↥(stab α) →* Perm (Fin 3), Function.Surjective ψ ∧
@@ -137,7 +134,7 @@ theorem exists_mul_of_isPGroup_of_vtype_true (hA : F53Amalgam H M S) {δ : Geo H
 theorem sup_Qv_eq_edge (hA : F53Amalgam H M S) {α β : Geo H M} (hv : vtype α = true)
     (hβ : β ∈ nbrs α) {X : Subgroup G} (hX : X ≤ stab α ⊓ stab β) (hXQ : ¬ X ≤ Qv α) :
     X ⊔ Qv α = stab α ⊓ stab β := by
-  apply le_antisymm (sup_le hX (Qv_le_edge hA hβ))
+  apply le_antisymm (sup_le hX (Qv_le_inf hA hβ))
   intro x hx
   obtain ⟨a, ha, q, hq, rfl⟩ := exists_mul_of_isPGroup_of_vtype_true hA hv
     (sylow_stab_inf_left hA hβ).2.1 inf_le_left hX hXQ x hx
@@ -153,13 +150,13 @@ theorem sup_edges_eq_stab (hA : F53Amalgam H M S) {α β μ : Geo H M} (hv : vty
     set E := stab α ⊓ stab ν with hE
     set E' := E.subgroupOf (stab α) with hE'
     have hkerE : ψ.ker ≤ E' := fun x hx =>
-      Qv_le_edge hA hν ((hker x).mp hx)
+      Qv_le_inf hA hν ((hker x).mp hx)
     have h2 : Nat.card (E'.map ψ) ≤ 2 :=
       perm3_card_le_two_of_isPGroup _ (isPGroup_map_subgroupOf ψ (sylow_stab_inf_left hA hν).2.1)
     have hidx : (E'.map ψ).index = E'.index := Subgroup.index_map_eq E' hs hkerE
     have hodd : ¬ 2 ∣ E'.index := (sylow_stab_inf_left hA hν).2.2
     have h6 := (E'.map ψ).card_mul_index
-    rw [card_perm3] at h6
+    rw [card_perm_three] at h6
     rw [hidx] at h6
     have hpos : 0 < Nat.card (E'.map ψ) := Nat.card_pos
     have h12 : Nat.card (E'.map ψ) = 1 ∨ Nat.card (E'.map ψ) = 2 := by omega
@@ -167,7 +164,7 @@ theorem sup_edges_eq_stab (hA : F53Amalgam H M S) {α β μ : Geo H M} (hv : vty
     · rw [h] at h6; omega
     · exact h
   have hkerE : ∀ {ν : Geo H M}, ν ∈ nbrs α → ψ.ker ≤ ((stab α ⊓ stab ν).subgroupOf (stab α)) :=
-    fun hν x hx => Qv_le_edge hA hν ((hker x).mp hx)
+    fun hν x hx => Qv_le_inf hA hν ((hker x).mp hx)
   have hdist : ((stab α ⊓ stab β).subgroupOf (stab α)).map ψ ≠
       ((stab α ⊓ stab μ).subgroupOf (stab α)).map ψ := by
     intro h
@@ -197,7 +194,7 @@ theorem sup_edge_eq_stab (hA : F53Amalgam H M S) {α β μ : Geo H M} (hv : vtyp
   calc stab α = (stab α ⊓ stab β) ⊔ (stab α ⊓ stab μ) := (sup_edges_eq_stab hA hv hβ hμ hne).symm
     _ = (X ⊔ Qv α) ⊔ (stab α ⊓ stab μ) := by rw [sup_Qv_eq_edge hA hv hβ hX hXQ]
     _ ≤ X ⊔ (stab α ⊓ stab μ) :=
-      sup_le (sup_le le_sup_left ((Qv_le_edge hA hμ).trans le_sup_right)) le_sup_right
+      sup_le (sup_le le_sup_left ((Qv_le_inf hA hμ).trans le_sup_right)) le_sup_right
 
 end F53
 

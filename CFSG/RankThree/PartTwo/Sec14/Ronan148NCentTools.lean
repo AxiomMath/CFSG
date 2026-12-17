@@ -22,61 +22,6 @@ theorem commutatorElement_mul_right_of_commute148 {x b y : Γ} (h : x * b = b * 
     _ = (b * x) * y * x⁻¹ * y⁻¹ * b⁻¹ := by rw [h]
     _ = b * (x * y * x⁻¹ * y⁻¹) * b⁻¹ := by group
 
-theorem commutatorElement_mul_left_of_commute148 {u v c : Γ} (h : v * c = c * v) :
-    ⁅u * v, c⁆ = ⁅u, c⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc u * v * c * (u * v)⁻¹ * c⁻¹ = u * (v * c) * v⁻¹ * u⁻¹ * c⁻¹ := by group
-    _ = u * (c * v) * v⁻¹ * u⁻¹ * c⁻¹ := by rw [h]
-    _ = u * c * u⁻¹ * c⁻¹ := by group
-
-theorem commutatorElement_mul_split148 {u v g : Γ} (h : u * ⁅v, g⁆ = ⁅v, g⁆ * u) :
-    ⁅u * v, g⁆ = ⁅v, g⁆ * ⁅u, g⁆ := by
-  have e1 : ⁅u * v, g⁆ = u * ⁅v, g⁆ * (g * u⁻¹ * g⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e1, h, commutatorElement_def u g]
-  group
-
-theorem mem_normalizer_centralizer148 {H : Subgroup Γ} {g : Γ}
-    (hg : g ∈ Subgroup.normalizer (H : Set Γ)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (H : Set Γ) : Set Γ) := by
-  have key : ∀ {w : Γ}, w ∈ Subgroup.normalizer (H : Set Γ) → ∀ z : Γ,
-      z ∈ Subgroup.centralizer (H : Set Γ) → w * z * w⁻¹ ∈ Subgroup.centralizer (H : Set Γ) := by
-    intro w hw z hz
-    rw [Subgroup.mem_centralizer_iff] at hz ⊢
-    intro h hh
-    have hh' : w⁻¹ * h * w ∈ H := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hw) h).mp hh
-      simpa using this
-    have hc := hz _ hh'
-    calc h * (w * z * w⁻¹) = w * ((w⁻¹ * h * w) * z) * w⁻¹ := by group
-      _ = w * (z * (w⁻¹ * h * w)) * w⁻¹ := by rw [hc]
-      _ = w * z * w⁻¹ * h := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · exact key hg z
-  · intro hz
-    have := key (Subgroup.inv_mem _ hg) _ hz
-    simpa [mul_assoc] using this
-
-theorem mem_normalizer_inf148 {H K : Subgroup Γ} {g : Γ}
-    (hH : g ∈ Subgroup.normalizer (H : Set Γ)) (hK : g ∈ Subgroup.normalizer (K : Set Γ)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, ← Subgroup.mem_normalizer_iff.mp hH x,
-    ← Subgroup.mem_normalizer_iff.mp hK x]
-
-theorem le_normalizer_of_forall148 {H S : Subgroup Γ}
-    (h : ∀ c ∈ H, ∀ w ∈ S, c * w * c⁻¹ ∈ S) : H ≤ Subgroup.normalizer (S : Set Γ) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨h c hc w, fun hw => ?_⟩
-  have := h c⁻¹ (H.inv_mem hc) _ hw
-  simpa [mul_assoc] using this
-
 end Comm
 
 variable {G : Type} [Group G] [Finite G]

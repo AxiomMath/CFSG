@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.S45.GLevel1
 public import CFSG.GH74.Generic.S45.OrbitCore
 public import CFSG.GH74.Generic.S45.AutCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -52,14 +54,6 @@ theorem piC_conj_inv (x : G) {n t : G} (hn : n ∈ centralizer ({x} : Set G))
     (ht : t ∈ centralizer ({x} : Set G)) :
     piC x (n⁻¹ * t * n) = (piC x n)⁻¹ * piC x t * piC x n := by
   rw [piC_mul x (mul_mem (inv_mem hn) ht) hn, piC_mul x (inv_mem hn) ht, piC_inv x hn]
-
-theorem conj_mem_T {n t : G} (hn : n ∈ normalizer (T : Set G)) (ht : t ∈ T) : n * t * n⁻¹ ∈ T :=
-  (Subgroup.mem_normalizer_iff.1 hn t).1 ht
-
-theorem conj_inv_mem_T {n t : G} (hn : n ∈ normalizer (T : Set G)) (ht : t ∈ T) :
-    n⁻¹ * t * n ∈ T := by
-  have := (Subgroup.mem_normalizer_iff.1 (inv_mem hn) t).1 ht
-  simpa using this
 
 theorem Conf2.conj_eq (hc : Conf2 S₀ R₀ T) {ν s a : CentralizerBar x}
     (hν : ν ∈ normalizer (S₀ : Set (CentralizerBar x))) (hs : s ∈ S₀) (ha : a ∈ S₀) :
@@ -194,10 +188,10 @@ theorem piM_mem_normalizer (h : SylowLift x S₀ T) (n : ↥(Msub x T)) :
   · intro hs
     obtain ⟨t, ht, rfl⟩ := (h.image s).1 hs
     rw [← piC_conj x hnC (h.le_C ht)]
-    exact h.piC_mem (conj_mem_T hnN ht)
+    exact h.piC_mem (conj_mem_of_mem_normalizer' hnN ht)
   · intro hs
     obtain ⟨t, ht, ht'⟩ := (h.image _).1 hs
-    have h1 : (n : G)⁻¹ * t * (n : G) ∈ T := conj_inv_mem_T hnN ht
+    have h1 : (n : G)⁻¹ * t * (n : G) ∈ T := conj_inv_mem_of_mem_normalizer hnN ht
     have key : piC x ((n : G)⁻¹ * t * (n : G)) = s := by
       rw [piC_conj_inv x hnC (h.le_C ht), ht']
       group
@@ -233,7 +227,7 @@ theorem ker_rho_eq (hc : Conf2 S₀ R₀ T) : (rhoT x T).ker = (rhoS hc.lift).ke
     exact ht'
   · intro h2
     refine MulEquiv.ext fun t => Subtype.ext ?_
-    have hT1 : (n : G) * (t : G) * (n : G)⁻¹ ∈ T := conj_mem_T hnN t.2
+    have hT1 : (n : G) * (t : G) * (n : G)⁻¹ ∈ T := conj_mem_of_mem_normalizer' hnN t.2
     have h2' : (rhoS hc.lift n) ⟨piC x t, hc.lift.piC_mem t.2⟩ = ⟨piC x t, hc.lift.piC_mem t.2⟩ := by
       rw [h2]; rfl
     have h3' : piC x (n : G) * piC x t * (piC x (n : G))⁻¹ = piC x t := by
@@ -324,7 +318,7 @@ theorem fusion_step (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b ≠ b * a) {
     refine ⟨rhoT x T ⟨n, mem_Msub.2 ⟨hnN, hnC⟩⟩, ⟨_, rfl⟩, ?_⟩
     apply Subtype.ext
     show n * (r : G) * n⁻¹ = (s : G)
-    apply hc.lift.piC_inj (conj_mem_T hnN r.2) s.2
+    apply hc.lift.piC_inj (conj_mem_of_mem_normalizer' hnN r.2) s.2
     rw [piC_conj x hnC (hc.lift.le_C r.2), hπ, hc.conj_eq hν hs' (hc.lift.piC_mem r.2), hνrs]
   have hnon : ∃ f ∈ T.normalizerMonoidHom.range, f ⟨x, hxT⟩ ≠ ⟨x, hxT⟩ := by
     obtain ⟨g, hg, hne⟩ := exists_nonisolated hs hn hx hc.lift.sylow hxT hab

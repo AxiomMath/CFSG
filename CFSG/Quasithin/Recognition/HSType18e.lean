@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.HSType18d
 public import CFSG.Quasithin.Recognition.HSTypeStar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +27,7 @@ theorem ncard_orbit_H_invol [Finite G] (h : HSSetting z V) {s : G} (hsmemH : s �
   obtain ⟨w, hwZ, hw1, hwz', -⟩ := h.exists_mem_ZQ_ne
   have hwz : w ∉ Subgroup.zpowers z := by
     intro hwz
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
     · exact hw1 h1
     · exact hwz' h1
   have hC := (h.card_centralizer_H_invol_not_K hsmemH hsnotK hss hwZ hwz hg₀).1
@@ -84,7 +86,7 @@ theorem card_conj_comm_z_le [Finite G] (h : HSSetting z V) {s : G} (hsmemH : s �
   obtain ⟨w, hwZ, hw1, hwz', -⟩ := h.exists_mem_ZQ_ne
   have hwz : w ∉ Subgroup.zpowers z := by
     intro hwz
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
     · exact hw1 h1
     · exact hwz' h1
   obtain ⟨hnc, -⟩ := h.not_conj_mul_of_conj_z hsmemH hsnotK hss hwZ hwz hg₀

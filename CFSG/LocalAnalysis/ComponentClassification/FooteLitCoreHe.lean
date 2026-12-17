@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoreResidual
 public import CFSG.Sporadic.HeldB.AutModel
 public import CFSG.Sporadic.HeldB.OuterCentQS
 public import CFSG.Sporadic.HeldB.OuterFixedCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,8 +36,8 @@ theorem commute_oddCore_he
     (θ : S ≃* Blueprint.NativeSporadic.He) (i : MulAut S) (hi : orderOf i = 2) :
     ∀ x y : ↥(pPrimeCore 2 ↥(centralizer ({i} : Set (MulAut S)))), x * y = y * x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZ : center S = ⊥ := center_eq_bot_of_isSimpleGroup hna
-  have hκ := mulAut_conj_injective hZ
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
+  have hκ := conj_injective_of_center_bot hZ
   set Cᵢ := centralizer ({i} : Set (MulAut S)) with hCᵢ
   set N := (pPrimeCore 2 ↥Cᵢ).map Cᵢ.subtype with hNdef
   suffices hN : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a by
@@ -62,9 +66,9 @@ theorem commute_oddCore_he
     constructor
     · intro h
       apply hκ
-      rw [mulAut_conj_map, ← h, mul_inv_cancel_right]
+      rw [conj_apply_eq, ← h, mul_inv_cancel_right]
     · intro h
-      have h1 := mulAut_conj_map i s
+      have h1 := conj_apply_eq i s
       rw [h] at h1
       calc MulAut.conj s * i = i * MulAut.conj s * i⁻¹ * i := by rw [← h1]
         _ = i * MulAut.conj s := by group

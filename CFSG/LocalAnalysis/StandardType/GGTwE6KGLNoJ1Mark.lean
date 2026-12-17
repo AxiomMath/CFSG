@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKnownInputsNoU6Classical
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -48,21 +49,6 @@ theorem ordA_two_dvd_card_of_marking {X : Type*} [Group X] {m : ℕ}
   rw [← hc, ← Nat.card_congr θ.toEquiv]
   exact Subgroup.card_quotient_dvd_card _
 
-private theorem card_largeEvenProj_SU_noJ1 {N n : ℕ} (hN : 1 ≤ N) {K : Type} [Field K]
-    [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) :
-    1 ≤ n ∧ Nat.card (LargeEvenProj (LargeEvenSUGroup (Fin (N + 1)) K (2 ^ n))) =
-      ordTwistedA N (2 ^ n) := by
-  have hn : 1 ≤ n := by
-    rcases Nat.eq_zero_or_pos n with rfl | h
-    · have := Finite.one_lt_card (α := K)
-      rw [hK] at this
-      norm_num at this
-    · exact h
-  refine ⟨hn, ?_⟩
-  change Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSU (N + 1) (2 ^ n) K)) = _
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU Nat.prime_two hn hK (by omega),
-    CFSG.Open.ordTwistedA, Nat.add_sub_cancel, Nat.mul_comm (N + 1) N]
-
 theorem ordTwistedA_dvd_card_of_twA_marking {X : Type*} [Group X] {N n : ℕ} (hN : 1 ≤ N)
     (hmark : LargeEvenMarking X fun lab' _ _ _ _ _ => lab' = ⟨.twA, N, n⟩) :
     1 ≤ n ∧ ordTwistedA N (2 ^ n) ∣ Nat.card X := by
@@ -70,18 +56,10 @@ theorem ordTwistedA_dvd_card_of_twA_marking {X : Type*} [Group X] {N n : ℕ} (h
   obtain ⟨_, _, _, _, -, -, -, rfl⟩ := largeEvenRawDatum_exists hraw
   dsimp only [CFSG.Assembly.LargeEvenRawDatumLegacy] at hraw
   obtain ⟨K, _, _, hK, -, -, θ, -⟩ := hraw
-  obtain ⟨hn, hc⟩ := card_largeEvenProj_SU_noJ1 hN hK
+  obtain ⟨hn, hc⟩ := card_largeEvenProj_SU_ppd hN hK
   refine ⟨hn, ?_⟩
   rw [← hc, ← Nat.card_congr θ.toEquiv]
   exact Subgroup.card_quotient_dvd_card _
-
-theorem odd_of_three_dvd_two_pow_add_one_noJ1 {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : Odd n := by
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ho
-  · have : 2 ^ (k + k) % 3 = 1 := by
-      rw [← two_mul, pow_mul, Nat.pow_mod]
-      norm_num
-    omega
-  · exact ho
 
 theorem exists_label_disjunct_marking {X : Type*} [Group X] {S T : LargeEvenLabel → Prop}
     (h : LargeEvenMarking X fun l _ _ _ _ _ => S l ∨ T l) :
@@ -145,9 +123,9 @@ theorem largeEvenLabelAll_noJ1_aPair_of_card {lab : LargeEvenLabel} {N : ℕ}
   fun Q hQ => largeEvenRawDatum_mono (fun _ _ _ _ hq => ⟨hq.1, fun _ n hJ h3 hl hmark => by
     rcases exists_label_disjunct_marking hmark with hm | hm
     · exact not_largeEvenMarking_A2_of_card hN hq.2
-        (fun h1 => harithA n (by omega) (odd_of_three_dvd_two_pow_add_one_noJ1 h3) hl) hJ hm
+        (fun h1 => harithA n (by omega) (CFSG.odd_of_three_dvd_two_pow_add_one h3) hl) hJ hm
     · exact not_largeEvenMarking_twA2_of_card hN hq.2
-        (fun h1 => harithT n (by omega) (odd_of_three_dvd_two_pow_add_one_noJ1 h3) hl) hJ hm⟩)
+        (fun h1 => harithT n (by omega) (CFSG.odd_of_three_dvd_two_pow_add_one h3) hl) hJ hm⟩)
     (hcard Q hQ)
 
 end CFSG.StandardType.SCFourCover

@@ -17,7 +17,7 @@ theorem radRigid_of_inner_odd {K : Type} [Group K] (hinj : Function.Injective (M
     (hinner : ∀ α : MulAut K, Odd (orderOf α) → α ∈ (MulAut.conj : K →* MulAut K).range)
     (hI : RadRigidInner 2 K) : RadRigid 2 K := by
   intro R hR α hfix hcop
-  obtain ⟨g, rfl⟩ := hinner α (odd_of_coprime_two hcop)
+  obtain ⟨g, rfl⟩ := hinner α (Nat.Coprime.odd_of_right hcop)
   have hg : ∀ r ∈ R, g * r = r * g := by
     intro r hr
     have h := hfix r hr

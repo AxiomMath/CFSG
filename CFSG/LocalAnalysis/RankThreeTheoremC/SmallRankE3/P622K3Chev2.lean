@@ -30,7 +30,7 @@ theorem false_of_chev2_three (hL62 : P622Lemma62Three) (hexit : P622L27Exit) (h1
   have hp2 : (3 : ℕ) ≠ 2 := c.ne_two
   have hS2 : IsPGroup 2 S := c.conf.S_isPGroup
   have hSM : S ≤ M := c.S_le_M
-  have hzM : z ∈ M := c.B_le_M (mem_sup_right (mem_zpowers z))
+  have hzM : z ∈ M := c.B_le_M (Subgroup.mem_sup_right (mem_zpowers z))
   set R : Subgroup G := ⁅zpowers z, S⁆ with hR
   have hRL : R ≤ L := c.commutator_le
   have hRM : R ≤ M := c.conf.R_le_S.trans hSM
@@ -38,7 +38,7 @@ theorem false_of_chev2_three (hL62 : P622Lemma62Three) (hexit : P622L27Exit) (h1
   obtain ⟨K₁, hpar, hRO, hNK⟩ :=
     h131 G L R hC hRL c.conf.R_isPGroup (c.conf.R_ne_bot c.setting)
   have hzK₁ : z ∈ K₁ := hNK ⟨hzR, c.z_mem⟩
-  have hQ₁K : pCoreOf 2 K₁ ≤ K₁ := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 K₁
+  have hQ₁K : pCoreOf 2 K₁ ≤ K₁ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 K₁
   have hQ₁2 : IsPGroup 2 (pCoreOf 2 K₁) :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 K₁
   have hK₁N : K₁ ≤ normalizer (pCoreOf 2 K₁ : Set G) := by

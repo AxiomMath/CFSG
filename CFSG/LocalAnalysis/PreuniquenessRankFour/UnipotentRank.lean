@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.CriticalSubgroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

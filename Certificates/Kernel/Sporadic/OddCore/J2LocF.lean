@@ -13,6 +13,11 @@ import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.J2ModelsSound
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.J2Cent
+import CFSG.Shared.Init.Data.Nat.Lemmas
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 public section
 
@@ -84,9 +89,6 @@ theorem gens : (allN 5 (fun j => canonK 315 9 (mask 9) (315 * 9) (c1L (Nat.succ 
   obtain ⟨a1, a2, a3, a4, a5, a6, b1, b2, b3, c1, c2, c3, c4, c5, c6⟩ := h
   exact ⟨⟨a1, a2, a3, a4, a5, a6⟩, ⟨b1, b2, b3⟩, ⟨c1, c2, c3, c4, c5, c6⟩⟩
 
-theorem cent_tab {k : Nat} (hk : k < 42) : j2CentTbl k = tabT (unpack 315 9 (J2CentT.F k)) := by
-  rw [← OddCore.j2CentTbl_eq hk, tabT_natArr]
-
 theorem c1L_ok {l : Nat} (h1 : 1 ≤ l) (h5 : l ≤ 5) :
     j2C1Gens.getD (l - 1) (idT 315) = tabT (unpack 315 9 (c1L l)) ∧
       canonK 315 9 (mask 9) (315 * 9) (c1L l) = true := by
@@ -95,11 +97,11 @@ theorem c1L_ok {l : Nat} (h1 : 1 ≤ l) (h5 : l ≤ 5) :
   rw [e] at hc
   refine ⟨?_, hc⟩
   interval_cases l <;> simp only [j2C1Gens, Nat.reduceSub, List.getD_cons_succ, List.getD_cons_zero]
-  · exact cent_tab (k := 18) (by norm_num)
-  · exact cent_tab (k := 19) (by norm_num)
-  · exact cent_tab (k := 20) (by norm_num)
-  · exact cent_tab (k := 21) (by norm_num)
-  · exact cent_tab (k := 22) (by norm_num)
+  · exact J2Fus.tabF (k := 18) (by norm_num)
+  · exact J2Fus.tabF (k := 19) (by norm_num)
+  · exact J2Fus.tabF (k := 20) (by norm_num)
+  · exact J2Fus.tabF (k := 21) (by norm_num)
+  · exact J2Fus.tabF (k := 22) (by norm_num)
 
 theorem c2L_ok {l : Nat} (h1 : 1 ≤ l) (h4 : l ≤ 4) :
     j2C2Gens.getD (l - 1) (idT 315) = tabT (unpack 315 9 (c2L l)) ∧
@@ -109,10 +111,10 @@ theorem c2L_ok {l : Nat} (h1 : 1 ≤ l) (h4 : l ≤ 4) :
   rw [e] at hc
   refine ⟨?_, hc⟩
   interval_cases l <;> simp only [j2C2Gens, Nat.reduceSub, List.getD_cons_succ, List.getD_cons_zero]
-  · exact cent_tab (k := 32) (by norm_num)
-  · exact cent_tab (k := 33) (by norm_num)
-  · exact cent_tab (k := 34) (by norm_num)
-  · exact cent_tab (k := 35) (by norm_num)
+  · exact J2Fus.tabF (k := 32) (by norm_num)
+  · exact J2Fus.tabF (k := 33) (by norm_num)
+  · exact J2Fus.tabF (k := 34) (by norm_num)
+  · exact J2Fus.tabF (k := 35) (by norm_num)
 
 theorem c1_tabs : TabsOK 315 9 5 J2C1.GI j2C1Gens.toArray := by
   refine ⟨rfl, fun j hj => ?_⟩
@@ -201,14 +203,6 @@ theorem pe_all {k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     ∀ i < cnt, penumPtK 315 9 (mask 9) (315 * 9) true G GI k cnt T PL POS SRT SRI i = true :=
   fun i hi => penumSl_spec h i (Nat.zero_le _) (by omega) hi
 
-theorem cover {L N : Nat} {P : Nat → Prop} (hL : 0 < L)
-    (h : ∀ s < N, ∀ i, L * s ≤ i → i < L * s + L → P i) : ∀ i < L * N, P i := by
-  intro i hi
-  refine h (i / L) (Nat.div_lt_of_lt_mul hi) i (Nat.mul_div_le i L) ?_
-  have := Nat.lt_mul_div_succ i hL
-  rw [Nat.mul_add, Nat.mul_one] at this
-  exact this
-
 theorem hd : (penumHdK idK J2D.cnt 100 J2D.T J2D.PL = true ∧
     penumHdK idK J2C1.cnt 300 J2C1.T J2C1.PL = true ∧ penumHdK idK J2Q.cnt 100 J2Q.T J2Q.PL = true ∧
     penumHdK idK J2C2.cnt 3000 J2C2.T J2C2.PL = true) ∧
@@ -247,7 +241,7 @@ theorem c2_pe : ∀ i < J2C2.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2C2.G 
     hd.1.2.2.2 ?_
   have hc : J2C2.cnt = 960 * 2 := rfl
   rw [hc]
-  refine cover (by norm_num) fun s hs i h1 h2 => ?_
+  refine CFSG.cover' (by norm_num) fun s hs i h1 h2 => ?_
   have hi : i < J2C2.cnt := by rw [hc]; omega
   interval_cases s
   · exact slK_spec c2E0 i h1 h2 hi
@@ -262,11 +256,11 @@ theorem c2_hs :
 theorem c2_step : ∀ x < J2C2.cnt, ∀ j < 4, r32 J2C2.POS (x * 4 + j) < J2C2.cnt ∧
     J2C2.T (r32 J2C2.POS (x * 4 + j)) = pcomp 315 9 (mask 9) (J2C2.T x) (J2C2.GI j) := by
   intro x hx j hj
-  obtain ⟨h1, h2, -⟩ := (penumPt_specH (c2_pe x hx)).2.2.1 j hj
+  obtain ⟨h1, h2, -⟩ := (PEnum.penumPt_spec (c2_pe x hx)).2.2.1 j hj
   refine ⟨h1, ?_⟩
   rw [h2]
   change pcomp 315 9 (mask 9) (pcomp 315 9 (mask 9) (J2C2.G j) (J2C2.T x)) (J2C2.GI j) = _
-  rw [ids_of idv.1.2.2.2 j hj, CFSG.KC.J2Models.pcomp_idL (penumPt_canon (c2_pe x hx))]
+  rw [ids_of idv.1.2.2.2 j hj, MulH.pidn_pcomp_canon (penumPt_canon (c2_pe x hx))]
 
 theorem mul_inv_cancel_p {y g gi : Nat} (hy : canonK 315 9 (mask 9) (315 * 9) y = true)
     (hg : canonK 315 9 (mask 9) (315 * 9) g = true)
@@ -290,13 +284,13 @@ theorem c2_cl : ∀ c < J2C2.cnt * (4 + 4), findPtK J2C2.cnt J2C2.T
   have h := slK_spec c2Cl0 c (Nat.zero_le _) (by rw [hcn] at hc; omega) hc8
   have hi : c / 8 < J2C2.cnt := by rw [hcn] at hc ⊢; omega
   unfold clIx at h
-  rw [strictB_eq'', bAnd_iff] at h
+  rw [PackFld.strictB_eqP, bAnd_iff] at h
   obtain ⟨hq, h⟩ := h
   have hq' : r32 J2C2Cl c < J2C2.cnt := Nat.le_of_ble_eq_true hq
   have e2 : prodQK 315 9 (mask 9) (4 + 4) J2C2.T (bothK 4 J2C2.GI J2C2I) c =
       pcomp 315 9 (mask 9) (J2C2.T (c / 8)) (bothK 4 J2C2.GI J2C2I (c % 8)) := rfl
   unfold findPtK
-  rw [strictB_eq'', bAnd_iff, e2]
+  rw [PackFld.strictB_eqP, bAnd_iff, e2]
   refine ⟨hq, ?_⟩
   cases hb : Nat.blt (Nat.mod c 8) 4
   · rw [hb] at h
@@ -433,11 +427,6 @@ theorem r2 : wordTbl 315 j2DGens [1, 2] = tabT (unpack 315 9 J2O2.R) ∧
 theorem r3 : wordTbl 315 j2DGens [1, 2, 2] = tabT (unpack 315 9 J2O3.R) ∧
     canonK 315 9 (mask 9) (315 * 9) J2O3.R = true := rep_eq (by decide) repv.1.2.2.2
 
-theorem bIf_or {a b : Bool} (h : bIf(a, true, b) = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem n_tabs_of {cntO : Nat} {TO PLO GN : Nat → Nat}
     (he : allN cntO (fun j => Nat.beq (GN j) (TO j)) = true)
     (hc : ∀ j < cntO, canonK 315 9 (mask 9) (315 * 9) (TO j) = true) :
@@ -533,7 +522,7 @@ theorem cent_d : centCount 315 300 j2C1Gens j2DGens = 4 := by
         Nat.beq (pc y (J2D.GI 1)) (pc (J2D.GI 1) y))))
     (hi := 4) hn (ids_of idv.1.2.1) c1_tabs hd.1.2.1 (pe_all c1E) (sl_all c1H)
     (by decide) (fun i hi => by
-      rw [all_comm_eq d_tabs (canon_of c1E i hi), allN_two, strictB_eq''])]
+      rw [all_comm_eq d_tabs (canon_of c1E i hi), allN_two, PackFld.strictB_eqP])]
   exact Nat.eq_of_beq_eq_true cent1
 
 theorem qC_all : ∀ i < J2C2.cnt, qOK i = true :=
@@ -548,7 +537,7 @@ theorem cent_q : centCount 315 3000 j2C2Gens j2QGens = 2 := by
     (by decide) (fun i hi => by
       rw [all_comm_eq q_tabs (penumPt_canon (c2_pe i hi))]
       unfold qComm
-      simp only [strictB_eq'', pc, eq22_pcomp _ _ (by norm_num : (315 : Nat) < 2 ^ 32)
+      simp only [PackFld.strictB_eqP, pc, eq22_pcomp _ _ (by norm_num : (315 : Nat) < 2 ^ 32)
         (by norm_num : 0 < 9)])]
   have e : cntBelowK J2C2.cnt qComm 30 = cntBelowK J2C2.cnt (lmemK CQ) 30 := by
     unfold cntBelowK
@@ -593,21 +582,21 @@ theorem d_class : (hRec 315 9 J2D.cnt J2D.T J2D.PL).1.all (fun x => tblEq 315 x 
   rw [hx]
   have hc := allN_spec dIn i hi'
   unfold inClass at hc
-  rw [strictB_eq''] at hc
+  rw [PackFld.strictB_eqP] at hc
   have hT := canon_of dE i hi'
   simp only [Bool.or_eq_true]
-  rcases bIf_or hc with h0 | hc
+  rcases MaxD2.bor_e hc with h0 | hc
   · left
     rw [hid, tblEq_unpack hT hidc]
     exact h0
   right
-  rcases bIf_or hc with h1 | hc
+  rcases MaxD2.bor_e hc with h1 | hc
   · exact Or.inl (mem_of hT (canon_of o0E _ (Nat.le_of_ble_eq_true ((bAnd_iff _ _).1 h1).1)) h1)
   right
-  rcases bIf_or hc with h1 | hc
+  rcases MaxD2.bor_e hc with h1 | hc
   · exact Or.inl (mem_of hT (canon_of o1E _ (Nat.le_of_ble_eq_true ((bAnd_iff _ _).1 h1).1)) h1)
   right
-  rcases bIf_or hc with h1 | h1
+  rcases MaxD2.bor_e hc with h1 | h1
   · exact Or.inl (mem_of hT (canon_of o2E _ (Nat.le_of_ble_eq_true ((bAnd_iff _ _).1 h1).1)) h1)
   · exact Or.inr (mem_of hT (canon_of o3E _ (Nat.le_of_ble_eq_true ((bAnd_iff _ _).1 h1).1)) h1)
 

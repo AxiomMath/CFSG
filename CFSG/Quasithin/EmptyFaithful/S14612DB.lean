@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14612DA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -19,11 +21,6 @@ private theorem d3_order_three (d : DihedralGroup 3) (h3 : d ^ 3 = 1) (h1 : d �
 open DihedralGroup in
 private theorem d3_order_two (d : DihedralGroup 3) (h2 : d * d = 1) (h1 : d ≠ 1) :
     d = sr 0 ∨ d = sr 1 ∨ d = sr 2 := by
-  revert d; decide
-
-open DihedralGroup in
-private theorem d3_center (d : DihedralGroup 3) (h : ∀ e : DihedralGroup 3, d * e = e * d) :
-    d = 1 := by
   revert d; decide
 
 open DihedralGroup in
@@ -240,7 +237,7 @@ theorem IsDecP.pq_le (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRedCE T 
   have hT2 : IsPGroup 2 T := S.hyp.sylow.1
   have haH : a ∈ H := h.le (h.le₁ haH₁)
   have haPT : a ∈ PQ ⊔ T := by rw [← hred.eq]; exact haH
-  obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT2 (hTH.trans hred.normal) haPT
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 (hTH.trans hred.normal) haPT
   have hQPQ : pCoreOf 2 H ≤ PQ := hred.lt.le
   have h3 : a ^ 3 ∈ PQ := hQPQ ha3
   have haPQ : a ∈ PQ := by
@@ -304,7 +301,7 @@ theorem IsDecP.mem_of_centralizes (h : IsDecP T M H 3 H₀ H₁ H₂ t) {y : G} 
     have h4 : φ (⟨y₁, hy₁⟩ * u * ⟨y₁, hy₁⟩⁻¹ * u⁻¹) = 1 := (hker _).mpr h2
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h4
     exact (commutatorElement_eq_one_iff_mul_comm).mp h4
-  have h5 : φ ⟨y₁, hy₁⟩ = 1 := d3_center _ (fun e => by
+  have h5 : φ ⟨y₁, hy₁⟩ = 1 := dihedralGroup_three_eq_one_of_forall_commute _ (fun e => by
     obtain ⟨u, rfl⟩ := hφs e
     exact hcen u)
   have hy₁Q : y₁ ∈ pCoreOf 2 H := (hker _).mp h5
@@ -334,7 +331,7 @@ theorem IsDecP.centralizerMod_le (S : Setting146 G T M) {PQ : Subgroup G}
     have hkPT : (k : G) ∈ PQ ⊔ T := by
       rw [← hred.eq]
       exact hkH
-    obtain ⟨n, hn⟩ := exists_pow_mem_of_mem_sup_two hT2 (hTH.trans hred.normal) hkPT
+    obtain ⟨n, hn⟩ := exists_two_pow_mem_of_mem_sup hT2 (hTH.trans hred.normal) hkPT
     have hnK : (k : G) ^ 2 ^ n ∈ K := K.pow_mem k.2 _
     have hnQ : (k : G) ^ 2 ^ n ∈ pCoreOf 2 H := hKPQ _ hnK hn
     obtain ⟨j, hj⟩ := pCoreOf_isPGroup 2 H ⟨_, hnQ⟩

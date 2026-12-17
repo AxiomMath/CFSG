@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3VHexX
+import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
 
 public section
 
@@ -52,11 +53,11 @@ theorem Std20.v_normal_Y (d : Std20 p f K K' J S R R' W V z t) {g : G}
       exact hgt
   have hconj_inf : ∀ (A : Subgroup G), conjSub g (A ⊓ NZ) = conjSub g A ⊓ NZ := by
     intro A
-    rw [late_conjSub_inf, conjSub_eq_self_of_mem hgZ]
-  refine mem_normalizer_of_conjSub_le ?_
+    rw [late_conjSub_infE, conjSub_eq_self_of_mem hgZ]
+  refine Thompson.mem_normalizer_of_conjSub_le ?_
   calc conjSub g (pairNormalizers K J z t)
       = conjSub g (K ⊓ NZ) ⊔ conjSub g (J ⊓ NZ) := by
-        rw [pairNormalizers, late_conjSub_sup]
+        rw [pairNormalizers, Sec7.conjSub_sup_eq]
     _ = (K ⊓ NZ) ⊔ (J ⊓ NZ) := by rw [hconj_inf K, hconj_inf J, hgK, hgJ]
     _ ≤ pairNormalizers K J z t := le_rfl
 

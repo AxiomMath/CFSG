@@ -83,7 +83,7 @@ theorem aParam_le_of_normal_family (V : Type) [CommGroup V] [Finite V] (ρ : G �
   obtain ⟨e, he⟩ := exists_equiv_sylow e₀ hSK hS₀
   have hα : ∀ t ∈ T, S₀.map (autK e t).toMonoidHom = S₀ := fun t ht => by
     rw [← he]
-    exact map_autK_of_mem_normalizer' e inf_le_right (le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e inf_le_right (LocalAnalysis.WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   let pull : Subgroup Γ → Subgroup G := fun P => (P.map e.symm.toMonoidHom).map L.subtype
   have hpullS : pull S₀ = T ⊓ L := by
     show (S₀.map e.symm.toMonoidHom).map L.subtype = T ⊓ L

@@ -50,9 +50,9 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 theorem coeff_conjClassSum {k : Type*} [Semiring k] (x g : G) :
     (conjClassSum k x).coeff g = if ConjClasses.mk g = ConjClasses.mk x then 1 else 0 := by
   rw [conjClassSum_def, MonoidAlgebra.coeff_sum]
-  simp only [Finsupp.finsetSum_apply, MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single,
+  simp only [sum_apply, MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single,
     Finsupp.single_apply]
-  rw [Finset.sum_ite_eq' (conjClassFinset x) g (fun _ => (1 : k))]
+  rw [Finset.sum_ite_eq (conjClassFinset x) g (fun _ => (1 : k))]
   simp only [mem_conjClassFinset, ConjClasses.mk_eq_mk_iff_isConj]
   exact if_congr isConj_comm rfl rfl
 

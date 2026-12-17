@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAME
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAGLF
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -89,7 +91,7 @@ theorem e29_regular : ∀ s ∈ agl32, ∀ t ∈ agl32, s * s = 1 → t * t = 1 
     s a ≠ a → t a ≠ a → s (t a) ≠ a → ({a, s a, t a, s (t a)} : Finset (Fin 8)) ∈ e29Sets ∨
       ∃ c, OffOrb s t a c ∧ s c ≠ c ∧ t c ≠ c ∧ s (t c) ≠ c := by
   intro s hs t ht hs2 ht2 hst a hsa hta hsta
-  have hss := apply_apply_of_mul_self hs2
+  have hss := sigma_sq_apply hs2
   have hts : ∀ i, t (s i) = s (t i) := fun i => by rw [← Perm.mul_apply, ← hst, Perm.mul_apply]
   have e5 : t a ≠ s a := fun h => hsta (by rw [h, hss])
   have e6 : s (t a) ≠ s a := fun h => hta (s.injective h)

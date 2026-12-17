@@ -30,9 +30,8 @@ namespace CFSG.StandardType
 open Matrix CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
   CFSG.RankThree.E6 CFSG.RankThree.PartOne.KE6 CFSG.RankThree.PartOne.KE
 open CFSG.HardMathSupport.Foote.Coordinator (blockP)
-open CFSG.HardMathSupport.Foote.Coordinator
-  (extJ' extJ'_apply_mem extJ'_apply_notMem sum_fin_eq_sum_J' smul_single_apply_eq_zero
-   weylMatrix_mulVec_extJ' weylMatrix_pow_mulVec_extJ' iform_eq_sum_single')
+open CFSG.HardMathSupport.Foote.Coordinator (extJ' extJ'_apply_mem extJ'_apply_notMem
+  sum_fin_eq_sum_J' smul_single_apply_eq_zero weylMatrix_mulVec_extJ' weylMatrix_pow_mulVec_extJ')
 
 @[expose] def cartanBlock (τ : Tag) (J : Set (Fin τ.rank)) : Matrix J J ℤ :=
   Matrix.of fun j m => τ.cartan j m
@@ -45,7 +44,7 @@ variable
 omit [DecidableEq ↑J] in
 private lemma iform_extJ'_cartan (hsym : τ.symmetrizer = 1) (a b : J → ℤ) :
     iform (extJ' J a) (extJ' J b) = ∑ m : J, ∑ l : J, a m * τ.cartan m l * b l := by
-  rw [iform_eq_sum_single']
+  rw [iform_eq_sum_single_basis]
   rw [sum_fin_eq_sum_J' J (fun i => extJ' J a i * iform (Pi.single i 1) (extJ' J b))
     (fun i hi => by rw [extJ'_apply_notMem a hi, zero_mul])]
   refine Finset.sum_congr rfl fun m _ => ?_

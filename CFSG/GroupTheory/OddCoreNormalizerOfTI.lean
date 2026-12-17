@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.WeakClosure81.SevenOne
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

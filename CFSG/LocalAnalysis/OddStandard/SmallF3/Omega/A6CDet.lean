@@ -56,7 +56,7 @@ theorem a6c_not_KM2_mul (hdim : Module.finrank (ZMod 3) V = 6) {x y : ProjSim Q}
     rw [orthogonalDet_involution hss, show invDim s = 1 from congrArg Prod.fst hsy, pow_one]
   have hdu : QuadraticMap.orthogonalDet Q u = -1 := by
     rw [orthogonalDet_involution huu, show invDim u = 1 from congrArg Prod.fst hut, pow_one]
-  rcases toProj_eq_or_eq_piOrth h2 with h3 | h3
+  rcases fg_toProj_eq_or h2 with h3 | h3
   · have h4 := congrArg (QuadraticMap.orthogonalDet Q) h3
     rw [map_mul, hdu, hdt, hds] at h4
     exact absurd h4 (by decide)

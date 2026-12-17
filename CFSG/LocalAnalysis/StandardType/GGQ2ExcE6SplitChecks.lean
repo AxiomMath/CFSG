@@ -125,16 +125,6 @@ private theorem anyN_eq_true {n : ℕ} {f : ℕ → Bool} :
   exact ⟨fun ⟨i, hi, h⟩ => ⟨i, List.mem_range.mp hi, h⟩,
     fun ⟨i, hi, h⟩ => ⟨i, List.mem_range.mpr hi, h⟩⟩
 
-private theorem testBit_foldl_lor (l : List ℕ) (start v : ℕ) :
-    (l.foldl (fun acc u => acc ||| 1 <<< u) start).testBit v = true ↔
-      start.testBit v = true ∨ v ∈ l := by
-  induction l generalizing start with
-  | nil => simp
-  | cons a as ih =>
-    rw [List.foldl_cons, ih, Nat.testBit_lor, Nat.one_shiftLeft, Nat.testBit_two_pow,
-      Bool.or_eq_true, decide_eq_true_eq, List.mem_cons]
-    tauto
-
 private theorem testBit_foldl_ker (p : ℕ → Bool) (l : List ℕ) (start u : ℕ) :
     (l.foldl (fun acc t => if p t then acc &&& e6SplitKerTab.getD t 0 else acc)
       start).testBit u = true ↔
@@ -185,7 +175,7 @@ private theorem spanMaskN_testBit (B : List ℕ) (u : ℕ) :
     (spanMaskN B).testBit u = true ↔
       u ∈ B.foldl (fun S i => S.flatMap fun u =>
         [u, comb4 u (corootN i) 1 1, comb4 u (corootN i) 1 2]) [0] := by
-  rw [spanMaskN, testBit_foldl_lor]
+  rw [spanMaskN, testBit_foldl_mask]
   simp
 
 private theorem spanList_invariant {n : ℕ} {c : Finset (ExcRaw.Root 1)}

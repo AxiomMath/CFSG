@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DNorm
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DHyp7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,19 +13,6 @@ open CFSG.Fischer Subgroup CFSG.EvenSmallLie.UnitarySix.YamadaSec3
 section General
 
 variable {G : Type} [Group G]
-
-theorem card_sup_dvd_mul {H N : Subgroup G} (hHN : H ≤ normalizer (N : Set G)) :
-    Nat.card (H ⊔ N : Subgroup G) ∣ Nat.card H * Nat.card N := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N))
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf H)
-  have h3 : Nat.card (N.subgroupOf (H ⊔ N)) = Nat.card N :=
-    Nat.card_congr (subgroupOfEquivOfLe le_sup_right).toEquiv
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have h4 : Nat.card (↥(H ⊔ N) ⧸ N.subgroupOf (H ⊔ N)) = Nat.card (↥H ⧸ N.subgroupOf H) :=
-    (Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN).toEquiv).symm
-  rw [h1, h3, h4]
-  exact Nat.mul_dvd_mul_right (Dvd.intro _ h2.symm) _
 
 theorem card_le_of_dvd_mul {P : Subgroup G} (h2 : IsPGroup 2 P) (h : Nat.card P ∣ 2 ^ 6 * 45) :
     Nat.card P ≤ 2 ^ 6 := by
@@ -248,8 +236,8 @@ theorem mem_lam_e_A₄ {g : G} (hgL : g ∈ L)
       _ = (sec3DData e t).e * a := by group
   have ha4 : a ∈ (sec3DData e t).A₄ :=
     d_A₃_cent_e ⟨ha, mem_centralizer_singleton_iff.mpr hae⟩
-  exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hl)) (mem_sup_left (mem_sup_right hs')))
-    (mem_sup_right ha4)
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hl)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right hs')))
+    (Subgroup.mem_sup_right ha4)
 
 theorem card_lam_e_A₄_dvd : Nat.card ((sec3DData e t).Λ ⊔ zpowers (sec3DData e t).e ⊔
     (sec3DData e t).A₄ : Subgroup G) ∣ 2 ^ 6 * 45 := by
@@ -260,8 +248,8 @@ theorem card_lam_e_A₄_dvd : Nat.card ((sec3DData e t).Λ ⊔ zpowers (sec3DDat
   have hΛeA : (sec3DData e t).Λ ⊔ zpowers (sec3DData e t).e ≤
       normalizer ((sec3DData e t).A₄ : Set G) :=
     sup_le d_Λ_le_normalizer (zpowers_le.mpr (centralizer_le_normalizer _ d_e_cent_A₄))
-  have h1 := card_sup_dvd_mul hΛe
-  have h2 := card_sup_dvd_mul hΛeA
+  have h1 := RankThree.PartTwo.Sec14.card_sup_dvd_card_mul hΛe
+  have h2 := RankThree.PartTwo.Sec14.card_sup_dvd_card_mul hΛeA
   rw [card_lam, Nat.card_zpowers, orderOf_e] at h1
   rw [d_card_A₄] at h2
   calc _ ∣ Nat.card ((sec3DData e t).Λ ⊔ zpowers (sec3DData e t).e : Subgroup G) * 2 ^ 4 := h2

@@ -23,15 +23,6 @@ theorem uMat_center_mul_apply (M : Matrix (Fin 4) (Fin 4) k) (b c : k) (j : Fin 
         (uMat 0 b c 0 * M) 3 j = M 3 j := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [uMat, Matrix.mul_apply, Fin.sum_univ_four]
 
-theorem sp_apply (g : antiSp k) (i j : Fin 4) :
-    glMat (g : GL (Fin 4) k) 0 i * glMat (g : GL (Fin 4) k) 3 j +
-        glMat (g : GL (Fin 4) k) 1 i * glMat (g : GL (Fin 4) k) 2 j +
-        glMat (g : GL (Fin 4) k) 2 i * glMat (g : GL (Fin 4) k) 1 j +
-        glMat (g : GL (Fin 4) k) 3 i * glMat (g : GL (Fin 4) k) 0 j =
-      if i.val + j.val = 3 then 1 else 0 := by
-  have h := congrFun (congrFun (mem_antiSp.mp g.2) i) j
-  rwa [transpose_mul_minorJ_mul_apply, minorJ_apply] at h
-
 theorem uMat_mul_apply (M : Matrix (Fin 4) (Fin 4) k) (a b c d : k) (j : Fin 4) :
     (uMat a b c d * M) 0 j = M 0 j + a * M 1 j + b * M 2 j + c * M 3 j ∧
       (uMat a b c d * M) 1 j = M 1 j + d * M 2 j + (b + a * d) * M 3 j ∧
@@ -51,10 +42,10 @@ theorem mem_antiUnipotent_of_comm {b c : k} (hb : b ≠ 0) (hc : c ≠ 0) {g : a
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
   have hm : glMat (g : GL (Fin 4) k) * uMat 0 b c 0 = uMat 0 b c 0 * glMat (g : GL (Fin 4) k) :=
     congrArg (fun x : antiSp k => glMat (x : GL (Fin 4) k)) hg
-  have s02 : _ = (0 : k) := sp_apply g 0 2
-  have s03 : _ = (1 : k) := sp_apply g 0 3
-  have s12 : _ = (1 : k) := sp_apply g 1 2
-  have s13 : _ = (0 : k) := sp_apply g 1 3
+  have s02 : _ = (0 : k) := SzN27.Sp4.symp_entry g 0 2
+  have s03 : _ = (1 : k) := SzN27.Sp4.symp_entry g 0 3
+  have s12 : _ = (1 : k) := SzN27.Sp4.symp_entry g 1 2
+  have s13 : _ = (0 : k) := SzN27.Sp4.symp_entry g 1 3
   set M := glMat (g : GL (Fin 4) k) with hM
   have E : ∀ i j, (M * uMat 0 b c 0) i j = (uMat 0 b c 0 * M) i j := fun i j => by rw [hm]
   have L := mul_uMat_center_apply M b c

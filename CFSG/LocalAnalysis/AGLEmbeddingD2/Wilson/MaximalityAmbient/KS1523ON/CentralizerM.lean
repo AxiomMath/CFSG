@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KS1523ON.NoIndex
 public import CFSG.Sporadic.ONOddCore.LocalComp
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CF67SL34
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -62,11 +63,6 @@ theorem xr_no_comm {g h : XR} (hgh : g * h = h * g) (hg3 : g ^ 3 = 1) (hg1 : g �
     apply hh1
     apply xrEquivS.injective
     exact Subtype.ext (by simpa using h1)
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp
-  decide
 
 theorem no_surj_alt7_of_M {W : Type*} [Group W] [Finite W] (ψ : W →* onM)
     (hψ : Function.Injective ψ) (f : W →* alternatingGroup (Fin 7))

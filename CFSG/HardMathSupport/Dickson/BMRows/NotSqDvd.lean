@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Chev2SporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1415ASporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRows
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -64,14 +67,14 @@ section Rows
 theorem rows_B_of_not_sq_dvd {p : ℕ} (hp : p.Prime) (hd : ¬ p ^ 2 ∣ sporOrd .B) :
     I1416Rows.I1416SporRow .B p ∧ I1416QRows.I1416QRow .B p ∧ I1415Rows.I1415Row .B p ∧
       Chev2Rows.CRow .B p := by
-  have : IsSimpleGroup (NativeSporadic.Carrier .B) := CFSG.Sporadic.B.fam_b_simplicity
+  have : IsSimpleGroup (NativeSporadic.Carrier .B) := CFSG.Monster.B.isSimpleGroup_B
   have : Finite (NativeSporadic.Carrier .B) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .B (by decide)
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .B
+    Sporadic.Catalog.finite_carrier_of_ne_M .B (by decide)
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .B
   have hc : Nat.card (NativeSporadic.Carrier .B) = sporOrd .B :=
     (Nat.card_congr b.toEquiv).trans (sporadicOrdersTable_holds .B)
   have hnp : ¬ (sporOrd .B).Prime := by norm_num [sporOrd, orderBabyMonster]
-  have hnc := S8.HNRows.exists_noncomm_of_simple (S := NativeSporadic.Carrier .B)
+  have hnc := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := NativeSporadic.Carrier .B)
     (by rw [hc]; exact hnp)
   have hd' : ¬ p ^ 2 ∣ Nat.card (NativeSporadic.Carrier .B) := by rw [hc]; exact hd
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
@@ -88,11 +91,11 @@ theorem rows_M_of_not_sq_dvd {p : ℕ} (hp : p.Prime) (hd : ¬ p ^ 2 ∣ sporOrd
     exact CFSG.Sporadic.Bridge.Y443.commutatorMulEquiv.isSimpleGroup
   have : Finite (NativeSporadic.Carrier .M) :=
     CFSG.Sporadic.finite_carrier_M_of_card CFSG.Milestones.fam_m_finiteness
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M
   have hc : Nat.card (NativeSporadic.Carrier .M) = sporOrd .M :=
     (Nat.card_congr b.toEquiv).trans (sporadicOrdersTable_holds .M)
   have hnp : ¬ (sporOrd .M).Prime := by norm_num [sporOrd, orderMonster]
-  have hnc := S8.HNRows.exists_noncomm_of_simple (S := NativeSporadic.Carrier .M)
+  have hnc := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := NativeSporadic.Carrier .M)
     (by rw [hc]; exact hnp)
   have hd' : ¬ p ^ 2 ∣ Nat.card (NativeSporadic.Carrier .M) := by rw [hc]; exact hd
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds

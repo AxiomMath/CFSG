@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtU43Q8
 public import CFSG.Quasithin.EmptyFaithful.S1422Extra
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,16 +26,6 @@ structure Hyp (z : G) : Prop where
   exists_g : ∃ g : G, g⁻¹ * z * g ∈ Uz z ∧ g⁻¹ * z * g ≠ z ∧
     Nat.card ↥(Uz z ⊓ CFSG.conjugate (Uz z) g) = 4
 
-theorem mem_conjugate_iff {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [mul_assoc] using hh
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by group⟩
-
 theorem Uz_le_Hz (z : G) : Uz z ≤ Hz z := CFSG.LieType.BorelTits.pCoreOf_le 2 (Hz z)
 
 theorem Hz_le_normalizer (z : G) : Hz z ≤ Subgroup.normalizer (Uz z : Set G) :=
@@ -50,17 +41,15 @@ theorem zp_zero (z : G) : zp z 0 = 1 := by simp [zp]
 
 theorem zp_one (z : G) : zp z 1 = z := by simp [zp]
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
-
 theorem zp_add {z : G} (hz : z * z = 1) (a b : ZMod 2) : zp z a * zp z b = zp z (a + b) := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · simp [zp_zero]
   · simp [zp_zero, zp_one]
   · simp [zp_zero, zp_one]
   · rw [zp_one, hz, show (1 : ZMod 2) + 1 = 0 from by decide, zp_zero]
 
 theorem zp_injective {z : G} (hz : z ≠ 1) {a b : ZMod 2} (h : zp z a = zp z b) : a = b := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · rfl
   · rw [zp_zero, zp_one] at h
     exact absurd h.symm hz
@@ -170,7 +159,7 @@ theorem comm_eq (u v : ↥(Uz z)) :
     have h2 := h.sq_eq u
     rw [pow_two] at h2
     rw [h2]
-    rcases zmod_two_cases (q (Multiplicative.toAdd (h.θ u))) with h0 | h0 <;> rw [h0]
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (q (Multiplicative.toAdd (h.θ u))) with h0 | h0 <;> rw [h0]
     · simp [zp_zero]
     · rw [zp_one]
       exact h.z_comm v.2

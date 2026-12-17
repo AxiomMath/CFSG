@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.FrameIndex.Pairing
 public import CFSG.ClassicalInvolution.Balance.WeakFrame.Transvection
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,10 +15,6 @@ variable {F : Type*} [Field F] {G : Type*} [Group G]
 
 @[expose] def weakZClosure (E : Subgroup G) (S : Set (Subgroup G)) (a : G) : Subgroup G :=
   Subgroup.closure (wzSet {K | K ∈ S ∧ a ∈ axisSub E K})
-
-private theorem zmod2_cases' (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
 
 section Frame
 
@@ -102,7 +99,7 @@ private noncomputable def weakChi [IsMulCommutative ↥E] [Module (ZMod 2) (Addi
   map_add' x y :=
     axisChar_mul_of_weak Fr.toWeakPreFrame K.2 (Additive.toMul x).2 (Additive.toMul y).2
   map_smul' c x := by
-    rcases zmod2_cases' c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]
       change axisChar E K ((1 : ↥E) : G) = _
       rw [Subgroup.coe_one, axisChar_of_mem (axisSub E K).one_mem]
@@ -227,7 +224,7 @@ private theorem weak_R_le [Finite G] {a : G} (ha : a ∈ E) {v : Additive ↥E}
   · intro x y _ _ hx hy
     exact (weakZClosure E S a).mul_mem hx hy
   · intro c x _ hx
-    rcases zmod2_cases' c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]
       exact (weakZClosure E S a).one_mem
     · rw [one_smul]

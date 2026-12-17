@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.L2Ree.Common
 public import CFSG.LocalAnalysis.OddStandard.L2Ree.SporadicJ3
 public import CFSG.LocalAnalysis.OddStandard.SporadicRow.AnyDefs
 public import CFSG.LocalAnalysis.OddStandard.ResidualOddLie
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,10 +24,10 @@ theorem sporadic_arm_outcome {G : Type} [Group G] [Finite G] {L : Subgroup G}
   have hsimple := hS.simple
   obtain ⟨s, ⟨e⟩⟩ := hs
   obtain ⟨hLt, hcomp⟩ := isComponent_of_standard hS.standard ht ht2
-  obtain ⟨eB⟩ := nonempty_quotient_center_subgroupOf hLt
+  obtain ⟨eB⟩ := centralQuot_equiv hLt
   have hmB : LieModel (↥(L.subgroupOf (centralizer ({t} : Set G))) ⧸
       center ↥(L.subgroupOf (centralizer ({t} : Set G)))) .PSL 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eB.symm hm
+    LieModel.of_mulEquiv eB.symm hm
   have hoddB := oddLieOrder_of_lieModel hp hp2 hmB
   cases s with
   | M11 =>

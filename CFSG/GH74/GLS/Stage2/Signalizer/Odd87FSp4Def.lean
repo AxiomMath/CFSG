@@ -37,27 +37,11 @@ theorem mulVec_mem_of_proj_mem {F : Type} [Field F] {W : Submodule F (Fin 2 ⊕ 
   exact hw'
 
 
-open Module in
-theorem finrank_le_two_of_isotropic {F : Type} [Field F] {W : Submodule F (Fin 2 ⊕ Fin 2 → F)}
-    (hW : IsTotallyIsotropic (pairedSympForm F 2) W) : finrank F W ≤ 2 := by
-  have hle : W ≤ (pairedSympForm F 2).orthogonal W := by
-    intro x hx
-    rw [LinearMap.BilinForm.mem_orthogonal_iff]
-    intro y hy
-    exact hW y hy x hx
-  have h1 : finrank F W ≤ finrank F ((pairedSympForm F 2).orthogonal W) := Submodule.finrank_mono hle
-  have h2 := LinearMap.BilinForm.finrank_orthogonal (B := pairedSympForm F 2)
-    (pairedSympForm_nondegenerate (K := F) (r := 2)) W
-  have h3 : finrank F (Fin 2 ⊕ Fin 2 → F) = 4 := by
-    rw [Module.finrank_fintype_fun_eq_card]
-    simp
-  omega
-
 theorem index_projStabilizer_isotropic {F : Type} [Field F] [Finite F] {W : Submodule F (Fin 2 ⊕ Fin 2 → F)}
     (hW0 : W ≠ ⊥) (hW : IsTotallyIsotropic (pairedSympForm F 2) W) :
     (projStabilizer 2 F W).index = (Nat.card F + 1) * (Nat.card F ^ 2 + 1) := by
   have hk1 : 1 ≤ Module.finrank F W := Submodule.one_le_finrank_iff.mpr hW0
-  have hk2 := finrank_le_two_of_isotropic hW
+  have hk2 := ComponentClassification.CatalogueBSymplecticTwo.finrank_le_two hW
   have hq : (2 : ℕ) ≤ Nat.card F := by
     have := Finite.one_lt_card (α := F)
     omega

@@ -14,27 +14,6 @@ open Matrix CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KFU CFSG.Assembly
 
 variable {f : ℕ} {K : Type} [Field K]
 
-theorem two_le_of_five_dvd {f : ℕ} (h5 : 5 ∣ 2 ^ f + 1) : 2 ≤ f := by
-  by_contra h
-  have : f = 0 ∨ f = 1 := by omega
-  rcases this with rfl | rfl <;> norm_num at h5
-
-theorem even_of_five_dvd {f : ℕ} (h5 : 5 ∣ 2 ^ f + 1) : Even f := by
-  rcases Nat.even_or_odd f with h | ⟨m, rfl⟩
-  · exact h
-  · exfalso
-    have h4 : ∀ m : ℕ, 4 ^ m % 5 = 1 ∨ 4 ^ m % 5 = 4 := by
-      intro m
-      induction m with
-      | zero => simp
-      | succ n ih => rw [pow_succ]; omega
-    have h2 : 2 ^ (2 * m + 1) = 4 ^ m * 2 := by
-      rw [pow_succ, pow_mul]
-      norm_num
-    rw [h2] at h5
-    have := h4 m
-    omega
-
 section Torus
 
 variable (hU : UnitaryFieldData 2 f K) (h5 : 5 ∣ 2 ^ f + 1)
@@ -66,14 +45,6 @@ theorem isElementaryAbelian_torusBar : IsElementaryAbelian 5 ↥(torusBar K f) :
     exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2
       fun x => Subtype.ext (by simpa using torusBar_pow_five hU h5 x.2) }
 
-include hU in
-theorem scalarsU_le_torus : scalarsU K f ≤ (torusSU 5 5 K).subgroupOf (unitarySU 2 f K 5) := by
-  intro z hz
-  obtain ⟨c, hc⟩ := exists_of_mem_scalarsU hz
-  have hc5 : c ^ 5 = 1 := pow_five_eq_one_of_mem_scalarsU hU hc
-  refine Subgroup.mem_subgroupOf.mpr (mem_torusSU_iff.mpr ⟨fun _ => c, fun _ => hc5, ?_, hc.symm⟩)
-  simp [Finset.prod_const, hc5]
-
 include hU h5 in
 theorem card_torusBar [Finite K] (hζ : ∃ ζ : Kˣ, IsPrimitiveRoot ζ 5) :
     Nat.card ↥(torusBar K f) = 5 ^ 3 := by
@@ -81,7 +52,7 @@ theorem card_torusBar [Finite K] (hζ : ∃ ζ : Kˣ, IsPrimitiveRoot ζ 5) :
       (torusSU 5 5 K).subgroupOf (unitarySU 2 f K 5) := by
     unfold torusBar
     rw [Subgroup.comap_map_eq, ker_projU]
-    exact sup_eq_left.mpr (scalarsU_le_torus hU)
+    exact sup_eq_left.mpr (KFOUT3.scalarsU_le_torus hU)
   have h1 := card_comap_projU (K := K) (f := f) (torusBar K f)
   rw [hcomap] at h1
   have h2 : Nat.card ↥((torusSU 5 5 K).subgroupOf (unitarySU 2 f K 5)) = 5 ^ 4 := by

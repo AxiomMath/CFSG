@@ -159,7 +159,7 @@ theorem fzc_sy3_rank_M₂ (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U)
   intro X hX
   by_cases hXWp : X ≤ Wp
   · exact hs.Wp_rank X hXWp
-  obtain ⟨x, hxX, hxWp⟩ := IsConcreteLE.not_le_iff_exists.mp hXWp
+  obtain ⟨x, hxX, hxWp⟩ := not_le_iff_exists_mem_notMem.mp hXWp
   by_cases h2 : ∃ y ∈ X, y ∉ Wp ∧ y * x⁻¹ ∉ Wp
   · obtain ⟨y, hyX, hyWp, hyx⟩ := h2
     exact fzc_sy3_rank_M₂_hard hs hX hxX hxWp hyX hyWp hyx

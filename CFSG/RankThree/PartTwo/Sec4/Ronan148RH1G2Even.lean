@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1U4
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148HRow425G2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -14,24 +16,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.PartTwo.Sec11
 
 namespace G2Even
-
-theorem odd_card_center_sl3 {F : Type} [Field F] [Finite F] :
-    Odd (Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F))) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hP : IsPGroup 3 (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F)) := by
-    intro A
-    refine ⟨1, ?_⟩
-    obtain ⟨r, hr, hA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp A.2
-    have hr3 : r ^ 3 = 1 := by simpa using hr
-    have h1 : ((A : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) ^ 3 = 1 := by
-      rw [← hA, ← map_pow, hr3, map_one]
-    apply Subtype.ext
-    apply Subtype.ext
-    rw [pow_one, Subgroup.coe_pow, Matrix.SpecialLinearGroup.coe_pow, h1]
-    rfl
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  rw [hk]
-  exact Odd.pow (by decide)
 
 
 variable {F : Type} [Field F] [Finite F]
@@ -57,7 +41,7 @@ theorem good427_onFree_threeA
     (CFSG.RankThree.Classical2.isQuasisimple_specialLinearGroup (by norm_num))
   have hodd : Odd (Nat.card (Subgroup.center φ.range)) := by
     rw [← Nat.card_congr (Subgroup.centerCongr eR).toEquiv]
-    exact odd_card_center_sl3
+    exact GH74.Generic.S1.odd_card_center_lin3
   have hcard : Nat.card φ.range = 2 ^ f * ((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 - 1) * 2 ^ (2 * f) := by
     rw [← Nat.card_congr eR.toEquiv, ← CFSG.Open.StatedAPI.card_statedSL,
       CFSG.Open.StatedAPI.card_statedSL_three, hF]
@@ -191,7 +175,7 @@ theorem good427_field
       rw [hcard]
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
-    have hsimp := CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 h3k
+    have hsimp := Quasithin.H13.isSimpleGroup_adjointGroup_G2 h3k
     have : IsSimpleGroup E := eE.symm.isSimpleGroup
     have hq := CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card (fixSubfield φ)
       h3k
@@ -227,8 +211,8 @@ theorem noCfgS427_g2
   have hord : orderOf α = 3 := orderOf_eq_prime hα3 h1
   by_cases hin : CFSG.RankThree.PartTwo.KFacts.IsInnerAut α
   · obtain ⟨x, rfl, hx3, hx1⟩ := RonanKChevTwo.exists_conj_of_isInnerAut
-      (RonanKChevTwo.conj_injective_of_center_eq_bot center_adjointGroup_eq_bot) hord hin
-    rw [autFix_conj]
+      (conj_injective_of_center_bot center_adjointGroup_eq_bot) hord hin
+    rw [RonanK429H.autFix_conj]
     exact (good427_onFree_inner hF hf hev hx3 hx1).1
   · exact good427_field hF (by omega) hα3 hin
 

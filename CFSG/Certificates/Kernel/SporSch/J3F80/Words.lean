@@ -66,13 +66,6 @@ private theorem hexAt_numL {L : List Char} (hasc : ∀ ch ∈ L, ch.toNat ≤ 70
       exact HexText.utf8_get L L.length hD (o + c) hk
     simp only [hexAt, numL, hexAt_numL hasc o c (by omega), hb, hexVal_ofNat (hD _ hk).2]
 
-private theorem strictB_w (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bAnd_w {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
 private noncomputable def runW (F : Nat → Nat) (k b : Nat) (cs : List Char) :
     Nat → Nat → Nat → Bool :=
   List.rec (motive := fun _ => Nat → Nat → Nat → Bool)
@@ -94,7 +87,7 @@ private theorem runW_sound {F : Nat → Nat} {k b : Nat} (ch : List Char) :
   induction l with
   | nil =>
     intro pre cnt acc idx hch hpre _ _ h
-    obtain ⟨h1, h2⟩ := bAnd_w h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     have hc : cnt = 0 := Nat.eq_of_beq_eq_true h1
     have hi : idx = k := Nat.eq_of_beq_eq_true h2
     subst hc hi
@@ -106,7 +99,7 @@ private theorem runW_sound {F : Nat → Nat} {k b : Nat} (ch : List Char) :
       bIf(Nat.beq cnt' 810, bAnd(Nat.beq a (F (Nat.add b idx)),
         CFSG.KC.Enum.strictB (Nat.succ idx) fun idx' => runW F k b l 0 0 idx'),
         runW F k b l cnt' a idx)) = true at h
-    rw [strictB_w, strictB_w] at h
+    rw [KC.C690.gcSB, KC.C690.gcSB] at h
     have hx : ch[810 * idx + cnt]! = x := by
       rw [hch, getElem!_def, List.getElem?_append_right (by omega)]
       simp [hpre]
@@ -117,8 +110,8 @@ private theorem runW_sound {F : Nat → Nat} {k b : Nat} (ch : List Char) :
     · have hb : Nat.beq (Nat.succ cnt) 810 = true := Nat.beq_eq_true_eq _ _ ▸ hc
       rw [hb] at h
       change Bool.rec (motive := fun _ => Bool) false _ _ = true at h
-      obtain ⟨h1, h2⟩ := bAnd_w h
-      rw [strictB_w] at h2
+      obtain ⟨h1, h2⟩ := Pf.band_t h
+      rw [KC.C690.gcSB] at h2
       have hF : numL ch (810 * idx) 810 = F (b + idx) := by
         have e : numL ch (810 * idx) 810 = numL ch (810 * idx) (cnt + 1) := by rw [hc]
         rw [e, ← ha]; exact Nat.eq_of_beq_eq_true h1
@@ -189,15 +182,15 @@ theorem words_sound' {cs : List (List Char)} {k : Nat} {F : Nat → Nat}
 theorem sort_sound' {bytes : ByteArray} {F SG SGI : Nat → Nat}
     (hF : ∀ r < 6156, hexAt bytes (810 * r) 810 = F r) (h : sortK F SG SGI 6156 = true) :
     PairNative.strictInc (sortedWords bytes) = true := by
-  obtain ⟨h1, h2⟩ := bAnd_w h
+  obtain ⟨h1, h2⟩ := Pf.band_t h
   have hs := allN_spec h1
   have hp := allN_spec h2
   refine PF2.sorted_strictInc (g := fun r => hexAt bytes (810 * r) 810) (F := F) (σ := SG)
     (τ := SGI) hF (fun i hi => ?_) (fun i hi => ?_)
   · exact Nat.blt_eq.mp (hs i (by change i < 6156 - 1; omega))
   · have := hp i hi
-    rw [strictB_w] at this
-    obtain ⟨a, b⟩ := bAnd_w this
+    rw [KC.C690.gcSB] at this
+    obtain ⟨a, b⟩ := Pf.band_t this
     exact ⟨Nat.blt_eq.mp a, Nat.eq_of_beq_eq_true b⟩
 
 end CFSG.KS.SporSch.J3F.WordsPf

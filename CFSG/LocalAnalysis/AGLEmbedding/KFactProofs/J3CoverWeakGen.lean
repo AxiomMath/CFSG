@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactReduceJ3
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3CoverA6
 import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,14 +36,6 @@ theorem j3Cover_gen
     exact not_isSolvable_of_perfect (commutator_self_eq hd.rel₁ hd.rel₂ hd.rel₃ hd.rel₄)
       ⟨u, hd.u_mem, hd.u_ne_one⟩ (hDY.trans hN) hsolv
   · exact eq_top_of_map_eq_top hker hperf.commutator_eq_top htop
-
-theorem map_centralizer_le {K L : Type*} [Group K] [Group L] (c : K →* L) (V : Subgroup K) :
-    (Subgroup.centralizer (V : Set K)).map c ≤
-      Subgroup.centralizer ((V.map c : Subgroup L) : Set L) := by
-  rintro _ ⟨y, hy, rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨v, hv, rfl⟩
-  rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hy v hv]
 
 theorem j3CoverWeakGenThree :
     J3CoverWeakGenThree := by
@@ -129,13 +122,13 @@ theorem j3CoverWeakGenThree :
       refine sup_le_sup_left (le_inf ?_ ?_) _
       · rw [hTS]
         exact Subgroup.map_mono (Subgroup.zpowers_le.mpr (hES htE))
-      · refine le_trans (Subgroup.map_mono ?_) (map_centralizer_le c U)
+      · refine le_trans (Subgroup.map_mono ?_) (uPiece_map_centralizer_le c U)
         rw [Subgroup.zpowers_le]
         exact hBU htB
     have h3 : 3 ≤ Open.pRank 3 (U.map c ⊔
         ((T : Subgroup K) ⊓ Subgroup.centralizer ((U.map c : Subgroup K) : Set K))) :=
       (hE3.trans (pRank_map_of_injective 3 hp c hcinj E).ge).trans (pRank_mono 3 hp hEsub)
-    exact ((Subgroup.map_mono hBU).trans (map_centralizer_le c U)).trans
+    exact ((Subgroup.map_mono hBU).trans (uPiece_map_centralizer_le c U)).trans
       ((Subgroup.centralizer_le_normalizer _).trans (normalizer_le_weakCore 3 hUT h2 h3))
   have hTW : (T : Subgroup K) ≤ W := by
     have hET : E.map c ≤ (T : Subgroup K) := hTS ▸ Subgroup.map_mono hES

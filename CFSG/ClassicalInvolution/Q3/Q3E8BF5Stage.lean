@@ -34,7 +34,7 @@ theorem exists_levi_conj_of_commutes_theta3 {X : Subgroup M₇}
       conjSub x (stdRankOne D₇ thetaE7) = stdRankOne D₇ thetaE7 ∧
       ∃ γ : V7, IsRoot .E7 γ ∧ conjSub x X = stdRankOne D₇ γ := by
   have hF : ringChar (GaloisField 3 1) ≠ 2 := ringChar_galoisField_ne_two (by norm_num)
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨hsingle, hRθF⟩ := e7_fund_class3
   obtain ⟨r₁, hr₁, hr₁2⟩ := exists_involution_fund3 hX
   obtain ⟨h, hh⟩ := hsingle _ hRθF X hX
@@ -69,7 +69,7 @@ theorem exists_levi_conj_of_commutes_theta3 {X : Subgroup M₇}
   obtain ⟨a, ha⟩ := exists_unit_pow_ne_one (k := k) 4
   have ha4 : a ^ 4 ≠ 1 := ha 4 (by norm_num) le_rfl
   have hchar : rootChar (thetaDiag thetaE7 a) thetaE7 = a ^ 2 := by
-    rw [rootChar_thetaDiag, iform_self_isRoot_E7 isRoot_thetaE7]
+    rw [rootChar_thetaDiag, HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 isRoot_thetaE7]
     simp
   have hyb : baseChangeGL ι y * rootDiagUnit .E7 (thetaDiag thetaE7 a) =
       rootDiagUnit .E7 (thetaDiag thetaE7 a) * baseChangeGL ι y := by

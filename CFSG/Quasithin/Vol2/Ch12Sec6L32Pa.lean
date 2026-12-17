@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinearGroup
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,24 +17,6 @@ open scoped commutatorElement
 section Perfect
 
 variable {Q : Type*} [Group Q]
-
-theorem commutator_mul_central {z w a b : Q} (hza : Commute z a) (hzb : Commute z b)
-    (hzw : Commute z w) (hwa : Commute w a) (hwb : Commute w b) :
-    ⁅z * a, w * b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * a * (w * b) * (z * a)⁻¹ * (w * b)⁻¹
-      = z * (a * w * b * a⁻¹) * z⁻¹ * (b⁻¹ * w⁻¹) := by group
-    _ = (a * w * b * a⁻¹) * (b⁻¹ * w⁻¹) := by
-        have h : Commute z (a * w * b * a⁻¹) :=
-          ((hza.mul_right hzw).mul_right hzb).mul_right hza.inv_right
-        rw [h.eq, mul_inv_cancel_right]
-    _ = w * (a * b * a⁻¹ * b⁻¹) * w⁻¹ := by
-        rw [show a * w = w * a from hwa.eq.symm]
-        group
-    _ = a * b * a⁻¹ * b⁻¹ := by
-        have h : Commute w (a * b * a⁻¹ * b⁻¹) :=
-          ((hwa.mul_right hwb).mul_right hwa.inv_right).mul_right hwb.inv_right
-        rw [h.eq, mul_inv_cancel_right]
 
 theorem commute_of_conj_mul_inv_central {L : Subgroup Q} (hL : ⁅L, L⁆ = L) {x : Q}
     (hc : ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ L) (hz : ∀ l ∈ L, ∀ m ∈ L, Commute (x * l * x⁻¹ * l⁻¹) m) :
@@ -51,7 +36,7 @@ theorem commute_of_conj_mul_inv_central {L : Subgroup Q} (hL : ⁅L, L⁆ = L) {
         group
       have h1 : x * ⁅a, b⁆ * x⁻¹ = ⁅a, b⁆ := by
         rw [hconj, ea, eb]
-        exact commutator_mul_central (hz a ha a ha) (hz a ha b hb) (hz a ha _ (hc b hb))
+        exact commutatorElement_central_mul (hz a ha a ha) (hz a ha b hb) (hz a ha _ (hc b hb))
           (hz b hb a ha) (hz b hb b hb)
       calc ⁅a, b⁆ * x = x * ⁅a, b⁆ * x⁻¹ * x := by rw [h1]
         _ = x * ⁅a, b⁆ := by group
@@ -75,7 +60,7 @@ theorem le_or_le_centralizer {L H : Subgroup (MulAut V)} (hq : CFSG.IsQuasisimpl
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact (Subgroup.mem_normalizer_iff.mp (hLH l.2) n).mp hn
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq (H.subgroupOf L) with
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (H.subgroupOf L) with
     h | h
   · right
     have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hq.1
@@ -136,7 +121,7 @@ theorem not_isPGroup_of_isQuasisimple {L : Subgroup (MulAut V)} (hq : CFSG.IsQua
         rw [Subgroup.derivedSeries_succ, ih, ← commutator_def ↥L, Group.IsPerfect.commutator_eq_top]
     obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥L)
     rw [← key n, hn]
-  have := FFL.nontrivial_of_isQuasisimple hq
+  have := LocalCores.isQuasisimple_nontrivial hq
   obtain ⟨a, b, hab⟩ := exists_pair_ne ↥L
   exact hab (by
     have ha : a ∈ (⊥ : Subgroup ↥L) := hbot ▸ Subgroup.mem_top a
@@ -152,7 +137,7 @@ theorem ffJ_facts (hQ : G64.IsQuotientOfSQTKCat ↥Γ) (hq : CFSG.IsQuasisimple 
     (hoff : ∃ A : Subgroup (MulAut V), IsFFStarOffender Γ A) :
     L ≤ ffJ Γ ∧ B53Hyp (ffJ Γ) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJΓ := FFL.ffJ_le Γ
+  have hJΓ := Bridge.TypeList.ffJ_le_self Γ
   have hCS : ∀ y ∈ Γ ⊓ Subgroup.centralizer (L : Set (MulAut V)), y ^ 2 = 1 → y = 1 :=
     fun y hy => hC y hy.1 hy.2
   have hLJ : L ≤ ffJ Γ := by
@@ -203,7 +188,7 @@ theorem two_dvd_card_of_factorList {X : Type} [Group X] (h : B56FactorList X) :
     rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     decide
   · have := Fintype.ofFinite K
-    rw [Nat.card_congr e.toEquiv, FFL.card_statedSL_three, ← Nat.card_eq_fintype_card, hK]
+    rw [Nat.card_congr e.toEquiv, B5.card_statedSL_three_eq, ← Nat.card_eq_fintype_card, hK]
     exact Dvd.dvd.mul_right (Dvd.dvd.mul_right
       (dvd_pow (dvd_pow_self 2 (by omega)) (by norm_num)) _) _
 
@@ -214,10 +199,10 @@ theorem fstar_ffJ_eq (h56 : AsB56) (hV : ∀ v : V, v ^ 2 = 1)
     (hcard : 360 < Nat.card ↥L) (hoff : ∃ A : Subgroup (MulAut V), IsFFStarOffender Γ A) :
     L ≤ ffJ Γ ∧ quasithinGenFitting (ffJ Γ) = L ∧ B51Conclusion (ffJ Γ) L := by
   obtain ⟨hLJ, hB⟩ := ffJ_facts hQ hq hLΓ hΓL hC hoff
-  have hJΓ := FFL.ffJ_le Γ
+  have hJΓ := Bridge.TypeList.ffJ_le_self Γ
   have hL1 : L ≠ ⊥ := by
     intro h
-    have : Nontrivial ↥L := FFL.nontrivial_of_isQuasisimple hq
+    have : Nontrivial ↥L := LocalCores.isQuasisimple_nontrivial hq
     rw [h] at this
     exact (Subgroup.nontrivial_iff_ne_bot _).mp this rfl
   have hJ1 : ffJ Γ ≠ ⊥ := fun h => hL1 (le_bot_iff.mp (h ▸ hLJ))
@@ -255,9 +240,9 @@ theorem fstar_ffJ_eq (h56 : AsB56) (hV : ∀ v : V, v ^ 2 = 1)
     exfalso
     have hcomm' : ∀ a ∈ G₂, ∀ b ∈ G₁, a * b = b * a := fun a ha b hb => (hcomm b hb a ha).symm
     have hn₁ : ffJ Γ ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) :=
-      hsup.symm.le.trans (FFL.sup_le_normalizer hcomm)
+      hsup.symm.le.trans (sup_le_normalizer_GA1 hcomm)
     have hn₂ : ffJ Γ ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) :=
-      hsup.symm.le.trans ((sup_comm G₁ G₂).le.trans (FFL.sup_le_normalizer hcomm'))
+      hsup.symm.le.trans ((sup_comm G₁ G₂).le.trans (sup_le_normalizer_GA1 hcomm'))
     have hG₁J : G₁ ≤ ffJ Γ := le_sup_left.trans hsup.le
     have hG₂J : G₂ ≤ ffJ Γ := le_sup_right.trans hsup.le
     rcases hdich G₁ hG₁J hn₁ with hL₁ | hC₁
@@ -270,7 +255,7 @@ theorem fstar_ffJ_eq (h56 : AsB56) (hV : ∀ v : V, v ^ 2 = 1)
     have hG₁J : G₁ ≤ ffJ Γ := (le_sup_left.trans le_sup_left).trans hG.symm.le
     have hn : ffJ Γ ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) := by
       rw [hG]
-      refine sup_le (FFL.sup_le_normalizer hcomm) ?_
+      refine sup_le (sup_le_normalizer_GA1 hcomm) ?_
       rw [Subgroup.zpowers_le]
       exact ht₁
     have h360 : Nat.card ↥G₁ = 360 := by
@@ -284,11 +269,11 @@ theorem fstar_ffJ_eq (h56 : AsB56) (hV : ∀ v : V, v ^ 2 = 1)
   ·
     exfalso
     have hn₁ : ffJ Γ ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) :=
-      hsup.symm.le.trans (FFL.sup_le_normalizer hcomm)
+      hsup.symm.le.trans (sup_le_normalizer_GA1 hcomm)
     have hG₁J : G₁ ≤ ffJ Γ := le_sup_left.trans hsup.le
     have h168 : Nat.card ↥G₁ = 168 := by
       rw [Nat.card_congr e.toEquiv]
-      rw [FFL.card_statedSL_three, ZMod.card]
+      rw [B5.card_statedSL_three_eq, ZMod.card]
       norm_num
     rcases hdich G₁ hG₁J hn₁ with hL₁ | hC₁
     · have := hcardle hL₁

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.HomTransfer
 public import CFSG.CGT.PushingUpLit.BHS6.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -114,7 +116,7 @@ theorem commutator_eq_self_of_minimal (hV2 : ∀ v ∈ V, v ^ 2 = 1) {W : Subgro
   by_contra hne
   have hlt : ⁅W, opResidual 2 P⁆ < W := lt_of_le_of_ne hle hne
   have hPn : P ≤ Subgroup.normalizer ((⁅W, opResidual 2 P⁆ : Subgroup Γ) : Set Γ) := fun g hg =>
-    mem_normalizer_commutator (hWP hg) (le_normalizer_opResidual' P hg)
+    mem_normalizer_commutator_of_mem (hWP hg) (le_normalizer_opResidual' P hg)
   have hq : ⁅⁅W, opResidual 2 P⁆, opResidual 2 P⁆ = ⊥ := by
     by_contra hq
     exact hlt.ne (hmin _ (hle.trans hWV) hPn hq hle)
@@ -199,7 +201,7 @@ theorem stabTrivSub_inf_le_pCoreOf (hT : IsSylowOf 2 T P) (hMP : M < P)
     have hNT : N ⊓ T ≤ P := inf_le_left.trans hNP
     have hnorm : ((N ⊓ T).subgroupOf P).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hNT).mpr h33
-    exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hNT hnorm
+    exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hNT hnorm
       (hT.2.1.to_le inf_le_right)
   · exact absurd (three_three_b hT hMu hNP hNn hNM) hnot
 
@@ -228,7 +230,7 @@ theorem exists_isModuleW (hT : IsSylowOf 2 T P) (hMP : M < P)
   obtain ⟨W, hWV, hWP, hWK, hmin⟩ := exists_minimal_module hPV hK
   have hcomm := commutator_eq_self_of_minimal hV2 hWV hWP hWK hmin
   have hne : W ≠ ⊥ := fun h0 => hWK (by rw [h0]; exact Subgroup.commutator_bot_left _)
-  have hQP : P ≤ Subgroup.normalizer (pCoreOf 2 P : Set Γ) := le_normalizer_pCoreOf_self P
+  have hQP : P ≤ Subgroup.normalizer (pCoreOf 2 P : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore P
   have hpc : ⁅W, pCoreOf 2 P⁆ ≤ V ⊓ Subgroup.centralizer (opResidual 2 P : Set Γ) := by
     have hW2 : IsPGroup 2 ↥W := fun x => ⟨1, Subtype.ext (by simpa using hV2 x (hWV x.2))⟩
     have hQ2 : IsPGroup 2 ↥(pCoreOf 2 P) :=
@@ -237,7 +239,7 @@ theorem exists_isModuleW (hT : IsSylowOf 2 T P) (hMP : M < P)
       hWP (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 P hq)
     have hlt := commutator_lt_of_isPGroup hW2 hQ2 hQW hne
     have hYP : P ≤ Subgroup.normalizer ((⁅W, pCoreOf 2 P⁆ : Subgroup Γ) : Set Γ) := fun g hg =>
-      mem_normalizer_commutator (hWP hg) (hQP hg)
+      mem_normalizer_commutator_of_mem (hWP hg) (hQP hg)
     have hYK : ⁅⁅W, pCoreOf 2 P⁆, opResidual 2 P⁆ = ⊥ := by
       by_contra hne'
       exact hlt.ne (hmin _ (hlt.le.trans hWV) hYP hne' hlt.le)

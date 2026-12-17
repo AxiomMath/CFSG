@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423Res5ProofMat
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofCent
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofInndiag
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res5ProofTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -494,7 +495,7 @@ theorem thetaAlpha_stdPlane (hq2 : 2 < p ^ f)
     obtain ⟨g', hg', hg'g⟩ := Subgroup.mem_map.mp (hgen hgL)
     have hg'eq : g' = ⟨g, hgH⟩ := Subtype.ext hg'g
     rw [hg'eq, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← hgw] at hg'
-    exact congrArg Subtype.val (fix_of_mul_conj_eq hZ hg'.symm)
+    exact congrArg Subtype.val (apply_eq_of_commute_conj hZ hg'.symm)
 
 end Core
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.DihedralTIFusion.SuzukiTransport
 public import CFSG.CharacterTheory.DihedralTIFusion.ClassSquareKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,40 +13,6 @@ open scoped BigOperators Classical
 namespace CFSG.DihedralTIFusion
 
 variable {E : Type*} [Group E]
-
-theorem centralizer_zpowers_eq (w : E) :
-    Subgroup.centralizer (Subgroup.zpowers w : Set E) = Subgroup.centralizer ({w} : Set E) := by
-  ext g
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (h w (Subgroup.mem_zpowers w)).symm
-  · intro h x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact (Commute.zpow_right h k).eq.symm
-
-theorem mem_normalizer_zpowers_of_inv_conj {a w : E} (ha : a⁻¹ * w * a = w⁻¹) :
-    a ∈ Subgroup.normalizer (Subgroup.zpowers w : Set E) := by
-  have hw : w = a * w⁻¹ * a⁻¹ := by
-    rw [← ha]
-    group
-  have ha' : a * w * a⁻¹ = w⁻¹ := by
-    calc a * w * a⁻¹ = (a * w⁻¹ * a⁻¹)⁻¹ := by group
-      _ = w⁻¹ := by rw [← hw]
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    rw [← conj_zpow, ha']
-    exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers w)) k
-  · intro hn
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hn
-    have hn' : n = (a⁻¹ * w * a⁻¹⁻¹) ^ k := by
-      rw [conj_zpow, hk]
-      group
-    rw [hn', inv_inv, ha]
-    exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers w)) k
 
 theorem suzuki_odd_cyclic_dihedral_involution_fusion {E : Type*} [Group E] [Finite E]
     {W : Subgroup E} (hWcyclic : IsCyclic W) (hWodd : Odd (Nat.card W))
@@ -61,7 +30,7 @@ theorem suzuki_odd_cyclic_dihedral_involution_fusion {E : Type*} [Group E] [Fini
   have hzW : ∀ w ∈ W, w ≠ 1 → Subgroup.zpowers w ≤ W ∧ Subgroup.zpowers w ≠ ⊥ :=
     fun w hw hw1 => ⟨Subgroup.zpowers_le.mpr hw, fun h => hw1 (Subgroup.zpowers_eq_bot.mp h)⟩
   have hC1 : ∀ w ∈ W, w ≠ 1 → Subgroup.centralizer ({w} : Set E) = W := fun w hw hw1 => by
-    rw [← centralizer_zpowers_eq]
+    rw [← centralizer_zpowers_om]
     exact hcentralizer _ (hzW w hw hw1).1 (hzW w hw hw1).2
   obtain ⟨V, U, _, _, _, _, _, _, ρ, σ, hρ, hσ, hdeg, hsupp, w₀, hw₀W, hw₀⟩ :=
     exists_degree_gap_representations hWcyclic hWodd hWcard hC1 hu huW hinvert
@@ -82,7 +51,7 @@ theorem suzuki_odd_cyclic_dihedral_involution_fusion {E : Type*} [Group E] [Fini
       intro hmem
       obtain ⟨a, ha⟩ := mem_iUnion_conj_image_iff.mp hmem
       have hord : orderOf (a * t * a⁻¹) = 2 := (horder (isConj_iff.mpr ⟨a, rfl⟩)).symm.trans ht
-      exact hne1 hord (eq_one_of_mul_self_eq_one_of_odd hWodd ha.1 (hsq hord))
+      exact hne1 hord (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hWodd ha.1 (hsq hord))
     have hαC : ∀ x y : E, IsConj t x → IsConj t y →
         ρ.character (x * y) - σ.character (x * y) - 1 = 0 := by
       intro x y hx hy
@@ -109,7 +78,7 @@ theorem suzuki_odd_cyclic_dihedral_involution_fusion {E : Type*} [Group E] [Fini
       rw [hnormalizer _ (hzW _ hwW hw1).1 (hzW _ hwW hw1).2] at haN
       rcases (mem_sup_zpowers_iff hu2 hinvert a).mp haN with haW | hauW
       · exact hne1 ((horder hta).symm.trans ht)
-          (eq_one_of_mul_self_eq_one_of_odd hWodd haW ha2)
+          (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hWodd haW ha2)
       · obtain ⟨d, -, hd⟩ := exists_conj_eq_of_mul_mem hWodd hu2 hinvert hauW
         exact hnot (hta.trans (isConj_iff.mpr ⟨d⁻¹, by rw [inv_inv]; exact hd⟩).symm)
     have hker := involution_class_square_degree_gap_kernel ρ σ hρ hσ hdeg ht hαt hαC

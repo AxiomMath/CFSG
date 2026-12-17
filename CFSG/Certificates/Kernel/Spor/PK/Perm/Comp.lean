@@ -14,9 +14,6 @@ private theorem lor_enc {w a b : Nat} {f : Nat → Nat} (hf : ∀ i < a, f i < 2
   rw [enc_add]
   exact lor_shiftLeft_eq_add (enc_lt hf)
 
-private theorem two_pow_double (k : Nat) : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by
-  rw [Nat.pow_succ, Nat.mul_two]
-
 private theorem leafv (w p q x : Nat) :
     fld(p, Nat.mul w fld(q, Nat.mul w x, mask w), mask w) = fd w p (fd w q x) := by
   rw [fld_eq, fld_eq]
@@ -34,7 +31,7 @@ theorem pmkH_eq (w p q d lo : Nat) :
       (Nat.shiftLeft (pmkH w (mask w) p q d (Nat.add lo (Nat.shiftLeft 1 d)))
         (Nat.mul w (Nat.shiftLeft 1 d))) = _
     have h1 : Nat.shiftLeft 1 d = 2 ^ d := by simp [Nat.shiftLeft_eq]
-    rw [ih, ih, h1, Nat.add_eq, Nat.mul_eq, two_pow_double]
+    rw [ih, ih, h1, Nat.add_eq, Nat.mul_eq, Nat.two_pow_succ]
     have := lor_enc (w := w) (a := 2 ^ d) (b := 2 ^ d)
       (f := fun i => fd w p (fd w q (lo + i))) (fun i _ => fd_lt _ _ _)
     simpa only [Nat.add_assoc] using this
@@ -90,7 +87,7 @@ theorem pmkH8_eq (w p q d lo : Nat) :
       show 8 <<< d = _
       rw [Nat.shiftLeft_eq, Nat.pow_add, Nat.mul_comm]
     have h3 : 2 ^ (d + 1 + 3) = 2 ^ (d + 3) + 2 ^ (d + 3) := by
-      rw [show d + 1 + 3 = (d + 3) + 1 by omega, two_pow_double]
+      rw [show d + 1 + 3 = (d + 3) + 1 by omega, Nat.two_pow_succ]
     rw [ih, ih, h1, Nat.add_eq, Nat.mul_eq, h3]
     have := lor_enc (w := w) (a := 2 ^ (d + 3)) (b := 2 ^ (d + 3))
       (f := fun i => fd w p (fd w q (lo + i))) (fun i _ => fd_lt _ _ _)

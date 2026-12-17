@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Gagen1521TDefs
 public import CFSG.RankThree.PartTwo.Sec15.Ronan152StellIIIKP
 import CFSG.RankThree.PartTwo.Sec16.Item165ProofTools
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 

@@ -19,7 +19,7 @@ private lemma conjNormal_eq_one_iff {Y : Type*} [Group Y] {H : Subgroup Y} [H.No
     ext h
     simpa using hg h
 
-private lemma map_pCore_conj_mem (Q : Subgroup (Equiv.Perm (Fin 16)))
+public lemma map_pCore_conj_mem (Q : Subgroup (Equiv.Perm (Fin 16)))
     (q : Equiv.Perm (Fin 16)) (hq : q ∈ Q)
     {m : Equiv.Perm (Fin 16)} (hm : m ∈ (CFSG.pCore 2 ↥Q).map Q.subtype) :
     q * m * q⁻¹ ∈ (CFSG.pCore 2 ↥Q).map Q.subtype := by

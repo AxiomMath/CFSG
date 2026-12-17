@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpHNLeaf
 public import CFSG.Sporadic.Fi24.Simple
-public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSporadicDihedralGW
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.Sporadic.Co1
 public import CFSG.Sporadic.Co2
@@ -17,6 +16,8 @@ public import CFSG.Sporadic.McL.Simple
 public import CFSG.Sporadic.ONOddCore.Block
 public import CFSG.Sporadic.Ru
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Sporadic.ON.Simple
+public import CFSG.Sporadic.Th.Certificate
 
 public section
 
@@ -59,7 +60,7 @@ theorem not_hn_order_carrier
   | Suz => rw [show Nat.card (NativeSporadic.Carrier .Suz) = Nat.card NativeSporadic.Suz from rfl,
       Sporadic.Suz.card_Suz]; decide
   | ONan => rw [show Nat.card (NativeSporadic.Carrier .ONan) = Nat.card NativeSporadic.ON from rfl,
-      Sporadic.ONOddCore.card_native_ON]; decide
+      Sporadic.ON.card_ON_eq]; decide
   | Co1 => rw [show Nat.card (NativeSporadic.Carrier .Co1) = Nat.card NativeSporadic.Co1 from rfl,
       Sporadic.Co1.card_Co1]; decide
   | Co2 => rw [show Nat.card (NativeSporadic.Carrier .Co2) = Nat.card NativeSporadic.Co2 from rfl,
@@ -76,11 +77,11 @@ theorem not_hn_order_carrier
     rw [show Nat.card (NativeSporadic.Carrier .Fi24Prime) =
       Nat.card NativeSporadic.Fi24prime from rfl, Sporadic.Fi24.card_Fi24prime]; decide
   | HN => rw [show Nat.card (NativeSporadic.Carrier .HN) = Nat.card NativeSporadic.HN from rfl,
-      Sporadic.HNSchreier.card_HN]; decide
+      CFSG.Sporadic.HN.card_HN]; decide
   | Ly => rw [show Nat.card (NativeSporadic.Carrier .Ly) = Nat.card NativeSporadic.Ly from rfl,
-      Sporadic.Ly.card_Ly]; decide
+      CFSG.Sporadic.Ly.card_Ly']; decide
   | Th => rw [show Nat.card (NativeSporadic.Carrier .Th) = Nat.card NativeSporadic.Th from rfl,
-      UnbalancedCorr.card_nativeTh]; decide
+      CFSG.Sporadic.Th.card_nativeTh_kernel]; decide
   | B => exact absurd rfl hB
   | M => exact absurd rfl hM
 

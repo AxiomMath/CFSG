@@ -2,20 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupNum
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSym
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.OddStandard.AltStdSec
 
 open Subgroup Equiv
-
-theorem lookup_zpow_eq_one_or_self {G : Type*} [Group G] {x : G} (hx : x * x = 1) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x := by
-  obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, hx, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hx, one_zpow, one_mul]
 
 theorem lookup_exists_of_mem_alt {X : Type} [Group X] {W : Subgroup X} {N : ℕ}
     (eW : W ≃* alternatingGroup (Fin N)) (ι : X →* Perm (Fin N))
@@ -31,7 +25,7 @@ theorem symOutcome_of_alt {X : Type} [Group X] [Finite X] {t : X} {A W : Subgrou
     SymOutcome t m ∧ t ∉ W ∧ ∃ x ∈ W, x ∈ centralizer ({t} : Set X) ∧ x ∉ A := by
   classical
   obtain ⟨eA⟩ := h.iso
-  have hcA : Nat.card A = m.factorial / 2 := card_eq_of_equiv_alt (by omega) eA
+  have hcA : Nat.card A = m.factorial / 2 := card_of_alt (by omega) eA
   have hNm : m ≤ N := by
     by_contra hlt
     rw [not_le] at hlt
@@ -94,7 +88,7 @@ theorem symOutcome_of_alt {X : Type} [Group X] [Finite X] {t : X} {A W : Subgrou
       ((A.map ι).subgroupOf
         (alternatingGroup (Fin N) ⊓ centralizer ({τ} : Set (Perm (Fin N))))) := by
     have h1 : CFSG.Assembly.IsComponentOf A (W ⊓ centralizer ({t} : Set X)) :=
-      CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp
+      Assembly.IsComponentOf.of_le_of_le hcomp
         (le_inf hAW h.le_cent) inf_le_right
     have h2 := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff hι).2 h1
     rw [hCWt] at h2
@@ -140,7 +134,7 @@ theorem symOutcome_of_alt {X : Type} [Group X] [Finite X] {t : X} {A W : Subgrou
       exact ⟨hwA, mem_centralizer_singleton_iff.2 hwt⟩
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hmem
     have hgk : g = τ ^ k := by rw [← hw, ← hk, map_zpow]
-    rcases lookup_zpow_eq_one_or_self hτ2 k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hτ2 k with h1 | h1
     · exact hg1 (hgk.trans h1)
     · exact hgτ' (hgk.trans h1)
   have hswap : τ = swap a (τ a) := eq_swap_of_unique_cycle hτ2 ha hcyc

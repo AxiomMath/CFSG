@@ -44,7 +44,7 @@ theorem wcOn_Ly_three : WCOn 3 (Carrier .Ly) :=
   wcOn_Ly_three_aux
 
 theorem wcSporadicAt_Ly : WCSporadicAt .Ly := by
-  refine wcSporadicAt_of_card .Ly (N := 51765179004000000) CFSG.Sporadic.Ly.card_Ly ?_
+  refine wcSporadicAt_of_card .Ly (N := 51765179004000000) CFSG.Sporadic.Ly.card_Ly' ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 51765179004000000 = {2, 3, 5, 7, 11, 31, 37, 67} := by
     norm_num [Nat.primeFactors]

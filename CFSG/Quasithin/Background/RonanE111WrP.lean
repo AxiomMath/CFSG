@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanE111LiftP
 public import CFSG.Quasithin.Background.RonanE111WrP4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,19 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.Quasithin.E2.E22N
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {X T A J C : Subgroup G} [Fintype ↥C]
-
-omit [Finite G] in
-theorem pg_le_normalizer {R YR : Subgroup G}
-    (hYRn : ∀ r ∈ R, ∀ y ∈ YR, r * y * r⁻¹ ∈ YR) :
-    R ≤ Subgroup.normalizer (YR : Set G) := by
-  intro r hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact hYRn r hr y
-  · intro hy
-    have h1 := hYRn r⁻¹ (R.inv_mem hr) _ hy
-    rwa [show r⁻¹ * (r * y * r⁻¹) * r⁻¹⁻¹ = y by group] at h1
 
 omit [Finite G] in
 theorem pg_conjSub_A {k : G} (hk : k ∈ actT T A) : A1b.conjSub k A = A :=
@@ -53,14 +42,6 @@ theorem pg_actT_le_normalizer_wrY (h : DiagSetting X T A J C) {YR : Subgroup G} 
   exact wr_mem_normalizer hg
 
 omit [Finite G] in
-theorem pg_conjSub_le_of_le {k : G} (hk : k ∈ T) {S : Subgroup G} (hS : S ≤ T) :
-    A1b.conjSub k S ≤ T := by
-  intro x hx
-  rw [A1b.mem_conjSub_iff] at hx
-  have h1 := T.mul_mem (T.mul_mem hk (hS hx)) (T.inv_mem hk)
-  rwa [show k * (k⁻¹ * x * k) * k⁻¹ = x by group] at h1
-
-omit [Finite G] in
 theorem pg_dimg_le_T (h : DiagSetting X T A J C) {U : Subgroup G} (hUT : U ≤ T) :
     dimg h.diagComm U ≤ T := by
   intro d hd
@@ -73,7 +54,7 @@ omit [Finite G] in
 theorem pg_wrY_le_T (h : DiagSetting X T A J C) {YR : Subgroup G} (hYT : YR ≤ T) :
     wrY h.diagComm T A YR ≤ T := by
   have hle : (⨆ k ∈ actT T A, A1b.conjSub k (dimg h.diagComm YR)) ≤ T :=
-    iSup₂_le fun k hk => pg_conjSub_le_of_le (mem_actT_iff.mp hk).1 (pg_dimg_le_T h hYT)
+    iSup₂_le fun k hk => E111R.conjSub_le_of_mem (mem_actT_iff.mp hk).1 (pg_dimg_le_T h hYT)
   exact hle
 
 theorem pg_wrN_le_normalizer_wrY (h : DiagSetting X T A J C) {R YR : Subgroup G}
@@ -214,7 +195,7 @@ theorem pgroup_diag_cover {n : ℕ} (hn : 1 ≤ n) (h : DiagSetting X T A J C) {
     (hgen : R ≤ ⁅R, A ⊓ Subgroup.normalizer (J : Set G)⁆ ⊔ YR) :
     dimg h.diagComm R ≤ T ⊔ ⨆ K ∈ {K : Subgroup G | E1.IsE n ⊤ T A K}, K := by
   have hYJ : YR ≤ J := hYR.trans hRJ
-  have hRN : R ≤ Subgroup.normalizer (YR : Set G) := pg_le_normalizer hYRn
+  have hRN : R ≤ Subgroup.normalizer (YR : Set G) := CFSG.le_normalizer_of_conj hYRn
   have hNY : wrN h.diagComm T A R ≤ Subgroup.normalizer (wrY h.diagComm T A YR : Set G) :=
     pg_wrN_le_normalizer_wrY h hRJ hYJ hRN hYE
   have hYN : wrY h.diagComm T A YR ≤ wrN h.diagComm T A R := wr_wrY_le_wrN h hYR

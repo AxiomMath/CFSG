@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Affine
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -300,7 +302,7 @@ theorem exists_psiHom_eq_of_mem_centralizer (hVL : V ≤ L) (hβ : Function.Surj
       (g : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 2)) = affM A b :=
     ⟨_, _, eq_affM_of_shape _ hrow hll⟩
   have hdet : A.det = 1 := by
-    apply zmod_two_eq_one_of_ne_zero
+    apply zmod2_eq_one
     rw [← affM_det A b, ← hshape]
     exact hdet0
   have hne : A.det ≠ 0 := by rw [hdet]; exact one_ne_zero

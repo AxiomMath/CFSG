@@ -9,28 +9,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcHighThree
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint Matrix
 
 
-theorem kr_symmetrizer {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (j : Fin τ.rank) :
-    τ.symmetrizer j j = 1 := by
-  rcases hτ with rfl | rfl | rfl | rfl <;> simp [Tag.symmetrizer]
-
-theorem kr_iform_self {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
-    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) : iform γ γ = 2 := by
-  induction hγ with
-  | basis j => rw [iform_single_single, kr_symmetrizer hτ j, mul_one]
-  | reflect i _ ih => rw [iform_reflect, ih]
-
-theorem kr_corootPair {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
-    {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) (v : Fin τ.rank → ℤ) :
-    corootPair δ v = iform δ v := by
-  unfold corootPair
-  rw [kr_iform_self hτ hδ]
-  omega
-
-theorem kr_rootReflection_smul {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
-    {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) (v : Fin τ.rank → ℤ) :
-    rootReflection δ • v = v - iform δ v • δ := by
-  rw [rootReflection_smul hδ, kr_corootPair hτ hδ]
-
 theorem kr_iform_add_add {τ : Tag} (δ ε : Fin τ.rank → ℤ) :
     iform (δ + ε) (δ + ε) = iform δ δ + 2 * iform δ ε + iform ε ε := by
   simp only [iform_add_left, iform_add_right, iform_comm ε δ]
@@ -45,8 +23,8 @@ theorem kr_smul_of_simpleAdj {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E
   have hδr := simpleRoots_isRoot hδ
   have hεr := simpleRoots_isRoot hε
   have hle : iform δ ε ≤ 0 := iform_simpleRoots_nonpos hΨ hδ hε he
-  have hδδ := kr_iform_self hτ hδr
-  have hεε := kr_iform_self hτ hεr
+  have hδδ := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hδr
+  have hεε := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hεr
   have hge : -1 ≤ iform δ ε := by
     by_contra! hlt
     have hv : δ + ε ≠ 0 := by
@@ -61,9 +39,9 @@ theorem kr_smul_of_simpleAdj {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E
     omega
   have h1 : iform δ ε = -1 := by omega
   have hrε : rootReflection ε • δ = δ + ε := by
-    rw [kr_rootReflection_smul hτ hεr, iform_comm, h1, neg_one_smul, sub_neg_eq_add]
+    rw [HardMathSupport.Dickson.Sec6.I1431.excOth_reflect hτ hεr, iform_comm, h1, neg_one_smul, sub_neg_eq_add]
   have hrδ : rootReflection δ • (δ + ε) = ε := by
-    rw [kr_rootReflection_smul hτ hδr, iform_add_right, hδδ, h1]
+    rw [HardMathSupport.Dickson.Sec6.I1431.excOth_reflect hτ hδr, iform_add_right, hδδ, h1]
     norm_num
   exact ⟨rootReflection δ * rootReflection ε,
     mul_mem (rootReflection_mem_componentWeylGroup hδ) (rootReflection_mem_componentWeylGroup hε),
@@ -245,7 +223,7 @@ theorem exists_kill_root_cycle {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = 
       fun a b ha hb => not_isRoot_of_mk_ne hc ha hb⟩
     intro h
     have h' : (w ^ (i : ℕ)) • α = -((w ^ (j : ℕ)) • α) := h
-    have hv := kr_iform_self hτ (IsRoot.smul hα.1 (w ^ (j : ℕ)))
+    have hv := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ (IsRoot.smul hα.1 (w ^ (j : ℕ)))
     have hneg := iform_smul_left (-1 : ℤ) ((w ^ (j : ℕ)) • α) ((w ^ (j : ℕ)) • α)
     rw [neg_one_smul, hv] at hneg
     rw [h'] at h0

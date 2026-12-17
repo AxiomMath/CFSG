@@ -20,35 +20,18 @@ section Weyl
 
 variable {L : Type} [Field L]
 
-theorem rootChar_weyl_smul (a : Fin Tag.E6.rank → Lˣ) (w : WeylGroup Tag.E6)
-    (v : Fin Tag.E6.rank → ℤ) :
-    rootChar a (w • v) = ∏ i, rootChar a (w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) ^ v i := by
-  have hv : w • v = ∑ i, v i • (w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) := by
-    rw [← weylMatrix_mulVec]
-    ext k
-    simp [Matrix.mulVec, dotProduct, weylMatrix_apply, Finset.sum_apply, mul_comm]
-  have hsum : ∀ s : Finset (Fin Tag.E6.rank), rootChar a
-      (∑ i ∈ s, v i • (w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ))) =
-        ∏ i ∈ s, rootChar a (w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) ^ v i := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty => simp [rootChar_zero]
-    | insert i s hi ih =>
-      rw [Finset.sum_insert hi, Finset.prod_insert hi, rootChar_add, rootChar_zsmul, ih]
-  rw [hv, hsum]
-
 theorem exists_rootChar_weyl (a : Fin Tag.E6.rank → Lˣ) (w : WeylGroup Tag.E6) :
     ∃ a' : Fin Tag.E6.rank → Lˣ, ∀ v, rootChar a' v = rootChar a (w • v) :=
   ⟨fun i => rootChar a (w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)), fun v =>
-    (rootChar_weyl_smul a w v).symm ▸ rfl⟩
+    (Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.d4t2out_rootChar_smul a w v).symm ▸ rfl⟩
 
 theorem rootChar_weyl_smul_pow (a : Fin Tag.E6.rank → Lˣ) (w : WeylGroup Tag.E6) (q : ℕ)
     (h : ∀ i, rootChar a (w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) =
       rootChar a (Pi.single i 1 : Fin Tag.E6.rank → ℤ) ^ q) (v : Fin Tag.E6.rank → ℤ) :
     rootChar a (w • v) = rootChar a v ^ q := by
-  have h1 := rootChar_weyl_smul a 1 v
+  have h1 := Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.d4t2out_rootChar_smul a 1 v
   rw [one_smul] at h1
-  rw [rootChar_weyl_smul, h1]
+  rw [Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.d4t2out_rootChar_smul, h1]
   simp only [one_smul, h, ← Finset.prod_pow]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
@@ -86,7 +69,7 @@ theorem e6D4m_mul_wp : e6D4m * e6D4wp = CFSG.RankThree.Lattice.e6T3W * e6D4m := 
         ((List.replicate 4 [0, 1, 2, 3, 4, 5]).flatten ++ e6D4M)) :=
     (CoxeterSystem.wordProd_append _ _ _).symm
   rw [h4, e1, e2]
-  refine eq_of_smul_single_eq fun j => ?_
+  refine LieType.Chevalley.ext_single fun j => ?_
   rw [wordProd_e6Word_smul, wordProd_e6Word_smul]
   exact e6D4_comm_words j
 

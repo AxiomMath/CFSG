@@ -3,46 +3,13 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLPumpTabDefs
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.GLS.IVK.Lifted.SolvAut
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
 namespace CFSG.GH74.GLS.SP.Local
 
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.GLS.IVK.Proofs2 CFSG.GorensteinWalter
-
-theorem exists_equiv_pgl2_fixedSubgroup {F : Type} [Field F] [Finite F] {K : Type} [Group K]
-    [Finite K] (hF : L2Field F) (e : K ≃* L2 F) (N : L2Notation e) {y : MulAut K}
-    (hy2 : y ^ 2 = 1) (hyD : y ∉ innDiagSub e) :
-    ∃ (F₀ : Type) (_ : Field F₀) (_ : Finite F₀), Nat.card F₀ ^ 2 = Nat.card F ∧
-      Nonempty (↥(fixedSubgroup K y) ≃* PGL2 F₀) := by
-  have hyInn : y ∉ innAut K := fun h => hyD (innAut_le_innDiagSub e h)
-  obtain ⟨g, hg, hyg⟩ := fieldAutHom_fieldProj_mul e y
-  have hσ1 : fieldProj e y ≠ 1 := fun h => hyD ((mem_innDiagSub_iff e y).2 h)
-  have hσ2 : fieldProj e y ^ 2 = 1 := by rw [← map_pow, hy2, map_one]
-  have hσo : orderOf (fieldProj e y) = 2 := orderOf_eq_prime hσ2 hσ1
-  have hf1 : fieldAutHom e (fieldProj e y) ≠ 1 := fun h =>
-    hσ1 (fieldAutHom_injective e (h.trans (map_one _).symm))
-  have hf2 : fieldAutHom e (fieldProj e y) ^ 2 = 1 := by rw [← map_pow, hσ2, map_one]
-  have hfo : orderOf (fieldAutHom e (fieldProj e y)) = 2 := orderOf_eq_prime hf2 hf1
-  have hfF : fieldAutHom e (fieldProj e y) ∈ fieldAutSub e := ⟨_, rfl⟩
-  have hfT : fieldAutHom e (fieldProj e y) ∈ (N.T : Subgroup (MulAut K)) := by
-    have hP : IsPGroup 2 ↥(zpowers (fieldAutHom e (fieldProj e y))) :=
-      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hfo]; norm_num)
-    have h1 := hP.inf_normalizer_sylow N.T
-    have h2 : fieldAutHom e (fieldProj e y) ∈
-        zpowers (fieldAutHom e (fieldProj e y)) ⊓ normalizer (N.T : Set (MulAut K)) :=
-      ⟨mem_zpowers _, N.T_inv hfF⟩
-    rw [h1] at h2
-    exact h2.2
-  have hyo : orderOf (g * fieldAutHom e (fieldProj e y)) = 2 := by
-    rw [← hyg]
-    exact orderOf_eq_prime hy2 (fun h => hyInn (by rw [h]; exact one_mem _))
-  obtain ⟨a, -, hay⟩ := ivk_1_2h_c F hF K e N _ ⟨hfT, hfF⟩ hfo g hg hyo
-  rw [← hyg] at hay
-  obtain ⟨F₀, i₁, i₂, hF₀, ⟨φ⟩⟩ :=
-    (ivk_1_4a F hF K e (fieldProj e y)).2.2 (by rw [hσo]; exact even_two)
-  rw [hσo] at hF₀
-  exact ⟨F₀, i₁, i₂, hF₀, ⟨(fixedSubgroupEquivOfConj hay).trans φ⟩⟩
 
 theorem fixedSubgroup_cases {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
     (hF : L2Field F) (e₀ : K ≃* L2 F) {σ : MulAut K} (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1) :
@@ -70,7 +37,7 @@ theorem fixedSubgroup_cases {F : Type} [Field F] [Finite F] {K : Type} [Group K]
     obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F - ε :=
       ⟨(Nat.card F - ε).toNat, Int.toNat_of_nonneg (by have := hF.2; omega)⟩
     refine ⟨d, ?_⟩
-    rw [Lemma118.fixedSubgroup_conj]
+    rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer]
     exact (ivk_1_3a F hF K e ε hε1 hε d hd u hu).2.1
   · by_cases hyD : σ ∈ innDiagSub e
     ·
@@ -80,7 +47,7 @@ theorem fixedSubgroup_cases {F : Type} [Field F] [Finite F] {K : Type} [Group K]
       exact ⟨d, (ivk_1_3b F hF K e ε hε1 hε d hd σ hyD hyInn hσo).2.1⟩
     ·
       right
-      exact exists_equiv_pgl2_fixedSubgroup hF e N hσ2 hyD
+      exact Proofs2.exists_equiv_pgl2_fixedSubgroup hF e N hσ2 hyD
 
 private theorem exists_two_element_not_mem {G : Type} [Group G] [Finite G] {J : Subgroup G}
     (hJ : J.index = 2) : ∃ c : G, c ∉ J ∧ ∃ k : ℕ, c ^ (2 ^ k) = 1 := by
@@ -101,30 +68,6 @@ private theorem exists_two_element_not_mem {G : Type} [Group G] [Finite G] {J : 
     exact J.mul_mem hgm (J.inv_mem h1)
   · rw [← pow_mul, mul_comm, ← hnm]
     exact pow_orderOf_eq_one g
-
-private theorem exists_mul_of_mem_sup_centralizer {K : Type} [Group K] (I : Subgroup K) {c : K}
-    (hc : c ∈ I ⊔ centralizer (I : Set K)) :
-    ∃ i ∈ I, ∃ d ∈ centralizer (I : Set K), c = i * d := by
-  let S : Subgroup K :=
-    { carrier := {x | ∃ i ∈ I, ∃ d ∈ centralizer (I : Set K), x = i * d}
-      mul_mem' := by
-        rintro _ _ ⟨i₁, hi₁, d₁, hd₁, rfl⟩ ⟨i₂, hi₂, d₂, hd₂, rfl⟩
-        refine ⟨i₁ * i₂, I.mul_mem hi₁ hi₂, d₁ * d₂, Subgroup.mul_mem _ hd₁ hd₂, ?_⟩
-        have h := (Subgroup.mem_centralizer_iff.1 hd₁) i₂ hi₂
-        calc i₁ * d₁ * (i₂ * d₂) = i₁ * (d₁ * i₂) * d₂ := by group
-          _ = i₁ * (i₂ * d₁) * d₂ := by rw [h]
-          _ = i₁ * i₂ * (d₁ * d₂) := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨i, hi, d, hd, rfl⟩
-        refine ⟨i⁻¹, I.inv_mem hi, d⁻¹, Subgroup.inv_mem _ hd, ?_⟩
-        have h := (Subgroup.mem_centralizer_iff.1 hd) i hi
-        calc (i * d)⁻¹ = (d * i)⁻¹ := by rw [h]
-          _ = i⁻¹ * d⁻¹ := by group }
-  have hle : I ⊔ centralizer (I : Set K) ≤ S :=
-    sup_le (fun x hx => ⟨x, hx, 1, one_mem _, (mul_one x).symm⟩)
-      (fun x hx => ⟨1, one_mem _, x, hx, (one_mul x).symm⟩)
-  exact hle hc
 
 private theorem not_isSolvable_of_equiv_psl2 {X : Type} [Group X] {F₁ : Type} [Field F₁] [Finite F₁]
     (h : 3 < Nat.card F₁) (e : X ≃* PSL2 F₁) : ¬ Group.IsSolvable X := by
@@ -180,7 +123,7 @@ theorem hasOuterTwoElement_of_equiv_pgl2 {K : Type} [Group K] [Finite K] {C I : 
     have h := hI'N.conj_mem ⟨x, hIC hx⟩ (Subgroup.mem_subgroupOf.2 hx) (ψ.symm c₀)
     exact Subgroup.mem_subgroupOf.1 h
   · intro hmem
-    obtain ⟨i, hi, d, hd, hcid⟩ := exists_mul_of_mem_sup_centralizer I hmem
+    obtain ⟨i, hi, d, hd, hcid⟩ := exists_mul_of_mem_sup_centralizer_self I hmem
     have hdC : d ∈ C := by
       have h : d = i⁻¹ * ((ψ.symm c₀ : ↥C) : K) := by rw [hcid]; group
       rw [h]
@@ -238,7 +181,7 @@ theorem tabL2Outer :
   · have hodd : Odd (Nat.card F₀) := by
       have h1 : Odd (Nat.card F₀ ^ 2) := by rw [hq₀]; exact hF.1
       exact (Nat.odd_mul.mp (by simpa [pow_two] using h1)).1
-    exact hasOuterTwoElement_of_equiv_pgl2 hIC (isOddPrimePower_of_odd_card hodd) hF₁ ψ
+    exact hasOuterTwoElement_of_equiv_pgl2 hIC (ABGLocalTools.isOddPrimePower_card hodd) hF₁ ψ
       (eI.trans (L2.equivPSL F₁)) hsub
 
 end CFSG.GH74.GLS.SP.Local

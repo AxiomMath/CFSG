@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -10,14 +11,6 @@ open Matrix
 namespace CFSG.LinearAlgebra
 
 variable {K : Type*} [Field K] {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-theorem mulVec_inv_mulVec (g : GL ι K) (x : ι → K) :
-    (g : Matrix ι ι K) *ᵥ (((g⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ x) = x := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
-
-theorem inv_mulVec_mulVec (g : GL ι K) (x : ι → K) :
-    ((g⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ ((g : Matrix ι ι K) *ᵥ x) = x := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
 
 @[expose] def unipotentRadical (W : Submodule K (ι → K)) : Subgroup (GL ι K) where
   carrier := {g | (∀ x, (g : Matrix ι ι K) *ᵥ x - x ∈ W) ∧ ∀ x ∈ W, (g : Matrix ι ι K) *ᵥ x = x}
@@ -32,7 +25,7 @@ theorem inv_mulVec_mulVec (g : GL ι K) (x : ι → K) :
     rintro a ⟨ha1, ha2⟩
     refine ⟨fun x => ?_, fun x hx => ?_⟩
     · have h := W.neg_mem (ha1 (((a⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ x))
-      rwa [mulVec_inv_mulVec, neg_sub] at h
+      rwa [gl_mulVec_inv_mulVec, neg_sub] at h
     · rw [← ha2 x hx, inv_mulVec_mulVec, ha2 x hx]
 
 theorem mem_unipotentRadical_iff {W : Submodule K (ι → K)} {g : GL ι K} :
@@ -87,10 +80,10 @@ theorem conj_mem_unipotentRadical {W : Submodule K (ι → K)} {h g : GL ι K}
   refine ⟨fun x => ?_, fun x hx => ?_⟩
   · convert hW _ (hg.1 (((h⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ x)) using 1
     rw [Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-      Matrix.mulVec_sub, mulVec_inv_mulVec]
+      Matrix.mulVec_sub, gl_mulVec_inv_mulVec]
   · have h := congrArg (fun y => (h : Matrix ι ι K) *ᵥ y) (hg.2 _ (hWinv x hx))
     simpa only [Units.val_mul, ← Matrix.mulVec_mulVec, ← Units.val_inv_eq_inv_val,
-      mulVec_inv_mulVec] using h
+      gl_mulVec_inv_mulVec] using h
 
 theorem mem_normalizer_unipotentRadical {W : Submodule K (ι → K)} {h : GL ι K}
     (hW : ∀ x ∈ W, (h : Matrix ι ι K) *ᵥ x ∈ W) :

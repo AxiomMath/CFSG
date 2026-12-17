@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22d
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -127,7 +128,7 @@ theorem uc22r899_exists_elemAbelian_stab {M L P : Subgroup G} {p : ℕ} (hp : p.
     exact uc22r899_mem_normalizer_of_fix hc3 (hPM a'.2) hp hp2 hpow
       (fun _ => ⟨L, hL, (hK a').1 ha'⟩)
   have hrank : 3 ≤ CFSG.Open.pRank p A₁ :=
-    hj3.trans (UC6S846.le_pRank' hp le_rfl hA₁el
+    hj3.trans (GLTheoremA.S11.y10xE_le_pRank hp le_rfl hA₁el
       (hA₁c.trans hj))
   obtain ⟨A, hAA₁, hAel, hAc⟩ :=
     UC6S846.exists_elemAbelian_card_of_le_pRank hp hrank

@@ -13,6 +13,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionCyclic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionShadow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.K1NoBMDefs
 
 public section
 
@@ -21,16 +24,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open Subgroup CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding
 open scoped MatrixGroups commutatorElement
 open CFSG.RankThree.PartOne.Census3 (IsoLie)
-
-theorem notSecExcl3_of_noExcludedSection3 {G : Type} [Group G] (hno : NoExcludedSection3 G)
-    {H : Subgroup G} {N : Subgroup H} [N.Normal] {L : Subgroup (H ⧸ N)}
-    (hq : CFSG.Open.IsQuasisimple L) (hZ : center L = ⊥) : NotSecExcl3 ↥L :=
-  notSecExcl3_of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-    (hno H N L hq)
-
-theorem notBM_of_notSecExcl3 {K : Type} [Group K] (h : NotSecExcl3 K) : NotBM K :=
-  ⟨h .B (by simp [sectionExcludedNames3]), h .M (by simp [sectionExcludedNames3])⟩
 
 namespace GenericShadow
 
@@ -88,7 +81,7 @@ theorem gl83GenericLayer_of_inputs_redNoBM {G : Type} [Group G] [Finite G] (hS :
   have : Fact p.Prime := ⟨hprime⟩
   obtain ⟨S, hSmap, hsh⟩ := exists_genericShadow hS hU0 hp hp5 hM hgen
   have hCtop : centralizer ({x} : Set G) ≠ ⊤ := fun htop => hS.normalizer_zpowers_ne_top
-    hgen.2.1.2.1 (eq_top_iff.2 (htop ▸ centralizer_singleton_le_normalizer_zpowers x))
+    hgen.2.1.2.1 (eq_top_iff.2 (htop ▸ ggCentralizer_le_normalizer_zpowers x))
   have hK4 : KF1On (centralizer ({x} : Set G) ⧸
       primeComplementCore (G := centralizer ({x} : Set G)) p) :=
     fun q hq hq5 L hL hcat hpg hdvd => K4 q hq hq5 _ hCtop _ L hL hcat hpg hdvd
@@ -115,7 +108,7 @@ theorem gl83GenericLayer_of_inputs_redNoBM {G : Type} [Group G] [Finite G] (hS :
     map_perfectCore_comap π (QuotientGroup.mk'_surjective O) Lb hLbperf
   set JG : Subgroup G := J.map C.subtype with hJG
   have hJGC : JG ≤ C := Subgroup.map_subtype_le J
-  have hCJG : C ≤ normalizer (JG : Set G) := le_normalizer_map_subtype J
+  have hCJG : C ≤ normalizer (JG : Set G) := RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype J
   have hJGperf : ⁅JG, JG⁆ = JG := commutator_map_subtype J hJperf
   have hsimple : IsSimpleGroup ↥(J.map π) := by rw [hJmap]; exact hLsimple
   have hnot : ¬ JG ≤ M := by

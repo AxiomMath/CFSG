@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U3CoreMaxMod
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.F4InnerCompSU3
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209F4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,7 +75,7 @@ theorem u3_centerThree {X : Type} [Group X] [Finite X] {K B : Subgroup X}
         rw [hact_apply] at this
         exact this
       have h3 := congrArg (fun w : ↥K => (w : X)) h2
-      simp only [coe_normalizerMonoidHom] at h3
+      simp only [actN_mk_coe] at h3
       calc b * (k : X) = ((b : X) * (k : X) * (b : X)⁻¹) * b := by group
         _ = (k : X) * b := by rw [h3]
     have hkB : (k : X) ∈ B := mem_of_isSCp_of_commute hSC hk3 hcomm
@@ -153,7 +154,7 @@ theorem u3_centerThree {X : Type} [Group X] [Finite X] {K B : Subgroup X}
         rw [hact_apply] at this
         exact this
       have h3 := congrArg (fun w : ↥K => (w : X)) h2
-      simp only [coe_normalizerMonoidHom] at h3
+      simp only [actN_mk_coe] at h3
       calc b * (k : X) = ((b : X) * (k : X) * (b : X)⁻¹) * b := by group
         _ = (k : X) * b := by rw [h3]
     have hkB : (k : X) ∈ B := mem_of_isSCp_of_commute hSC (hk3' k hkc) hcomm
@@ -169,7 +170,7 @@ theorem u3_centerThree {X : Type} [Group X] [Finite X] {K B : Subgroup X}
       rw [← map_mul, ← map_mul, hk' u]
     have hκw : (κ : X) = (k : X) * s * (k : X)⁻¹ * s⁻¹ := by
       rw [hκ]
-      simp only [Subgroup.coe_mul, coe_normalizerMonoidHom, Subgroup.coe_inv]
+      simp only [Subgroup.coe_mul, actN_mk_coe, Subgroup.coe_inv]
       group
     have hw3 : ((k : X) * s * (k : X)⁻¹ * s⁻¹) ^ 3 = 1 := by rw [← hκw]; exact hk3' κ hκc
     have hw1 : (k : X) * s * (k : X)⁻¹ * s⁻¹ = 1 := by
@@ -181,7 +182,7 @@ theorem u3_centerThree {X : Type} [Group X] [Finite X] {K B : Subgroup X}
     apply ψ.injective
     rw [hact_apply]
     apply Subtype.ext
-    rw [coe_normalizerMonoidHom]
+    rw [actN_mk_coe]
     have : (k : X) * s = s * k := by
       calc (k : X) * s = ((k : X) * s * (k : X)⁻¹ * s⁻¹) * s * k := by group
         _ = s * k := by rw [hw1]; group
@@ -199,7 +200,7 @@ theorem u3_centerThree {X : Type} [Group X] [Finite X] {K B : Subgroup X}
   have h2 := congrArg ψ (DFunLike.congr_fun h1 u)
   rw [hact_apply, hu, MulAut.one_apply, hu] at h2
   have h3 := congrArg (fun w : ↥K => (w : X)) h2
-  simp only [coe_normalizerMonoidHom] at h3
+  simp only [actN_mk_coe] at h3
   calc k * s = ((s : X) * k * (s : X)⁻¹) * s := by rw [h3]
     _ = s * k := by group
 
@@ -255,7 +256,7 @@ theorem u3_trivialCenter {X : Type} [Group X] [Finite X] {K B : Subgroup X}
         have := inv_mul_eq_one.1 h3
         exact this
       have h5 := congrArg (fun w : ↥K => (w : X)) h4
-      simp only [coe_normalizerMonoidHom] at h5
+      simp only [CFSG.actN_mk_coe] at h5
       calc b * (k : X) = ((b : X) * (k : X) * (b : X)⁻¹) * b := by group
         _ = (k : X) * b := by rw [h5]
     have hkB : (k : X) ∈ B :=

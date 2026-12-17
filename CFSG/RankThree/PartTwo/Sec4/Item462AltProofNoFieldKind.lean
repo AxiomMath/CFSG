@@ -71,8 +71,9 @@ import CFSG.RankThree.PartTwo.Sec14.Std
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -112,18 +113,6 @@ theorem census_of_iso {X : Type} [Group X] {p e : ℕ} [Fact p.Prime] (he : 1 �
         Or.inr ⟨hmod, ?_⟩⟩
       rw [Nat.card_congr φ.toEquiv, hord]
       simp only [CFSG.RankThree.PartTwo.Sec4.Item462AltProof.ordSU, mul_assoc]
-
-theorem exists_charP_card (K : Type) [Field K] [Finite K] :
-    ∃ l f : ℕ, l.Prime ∧ CharP K l ∧ 1 ≤ f ∧ Nat.card K = l ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨l, hchar, n, hl, hcard⟩ := FiniteField.card' K
-  refine ⟨l, (n : ℕ), hl, hchar, n.pos, ?_⟩
-  rw [Nat.card_eq_fintype_card, hcard]
-
-theorem tri_ge_three {n : ℕ} (hn : 3 ≤ n) : 3 ≤ n * (n - 1) / 2 := by
-  have h1 : 2 ≤ n - 1 := by omega
-  rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 2)]
-  exact Nat.mul_le_mul hn h1
 
 theorem card_PSL2_eq_of_odd {K : Type} [Field K] [Finite K] (hK : ringChar K ≠ 2) :
     Nat.card (CFSG.GorensteinWalter.PSL2 K) = Nat.card K * (Nat.card K ^ 2 - 1) / 2 := by

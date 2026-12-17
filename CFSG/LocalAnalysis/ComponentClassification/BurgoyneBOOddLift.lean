@@ -7,10 +7,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBInputs
 public import CFSG.LieType.Steinberg.CentralExt.Families
 public import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Center
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOShape
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Signs
 
 public noncomputable section
 
@@ -70,11 +72,6 @@ theorem eq_one_or_negOne_of_mem_center_spinOdd {K : Type} [Field K] [Invertible 
     simp
   exact (mem_ker_spinAction_iff (quadOdd n K)
     (nondegenerate_polar_iff.mp (nondegenerate_polarBilin_quadOdd n K h2)) x).1 hx1
-
-theorem commutator_range_of_perfect {G H : Type*} [Group G] [Group H] (hG : Group.IsPerfect G)
-    (f : G →* H) : ⁅f.range, f.range⁆ = f.range := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
-    hG.commutator_eq_top]
 
 theorem odd_twin_comap {L₀ : Type} [Field L₀] [Finite L₀] (hK : ringChar L₀ ≠ 2)
     (hK5 : 5 ≤ Nat.card L₀) {d : ℕ} (hd5 : 5 ≤ d) {w : Fin d → L₀} (hw : ∀ i, w i ≠ 0)
@@ -219,7 +216,7 @@ theorem mem_twin_sup_of_spinOdd {L₀ : Type} [Field L₀] [Finite L₀] (hK : r
         (nondegenerate_polar_iff.mp (nondegenerate_polarBilin_quadOdd n L₀ h2)).ne_zero =
           R₁ (-1) * R₂ (-1) := Subtype.ext (by rw [hneg, spinGroup.coe_negOne])
     rw [this]
-    exact mul_mem (mem_sup_left ⟨-1, rfl⟩) (mem_sup_right ⟨-1, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨-1, rfl⟩) (Subgroup.mem_sup_right ⟨-1, rfl⟩)
   have hperf : Group.IsPerfect SL(2, L₀) := CatalogueBGeneralLinear.specialLinear_perfect 2 L₀
     le_rfl (Or.inr (by omega)) (Or.inr (by omega))
   have hβ₁ : ∀ g ∈ R₁.range, β g ∈ (slice (twinL hK hK5 hd5 hw hW)).comap (socleAction θ) := by
@@ -234,8 +231,8 @@ theorem mem_twin_sup_of_spinOdd {L₀ : Type} [Field L₀] [Finite L₀] (hK : r
     obtain ⟨x', hx'⟩ := hR₂ x
     rw [hx']
     exact ⟨_, ⟨x', rfl⟩, rfl⟩
-  have hcT := map_mem_sup_of_cover (liftHom K) α' hαβ (commutator_range_of_perfect hperf R₁)
-    (commutator_range_of_perfect hperf R₂) hβ₁ hβ₂ hnegmem
+  have hcT := map_mem_sup_of_cover (liftHom K) α' hαβ (commutator_range_eq_of_perfect hperf R₁)
+    (commutator_range_eq_of_perfect hperf R₂) hβ₁ hβ₂ hnegmem
   rwa [← hcα] at hcT
 
 theorem burgoynePropB_POmegaOdd {t : J} {Y : Subgroup J} {c : K ⧸ pPrimeCore 2 K}
@@ -283,7 +280,7 @@ theorem burgoynePropB_POmegaOdd {t : J} {Y : Subgroup J} {c : K ⧸ pPrimeCore 2
   obtain ⟨g, hg⟩ := hsurj (socleAction θ tX)
   by_cases hσ : g.val.right = 1
   swap
-  · exact (hcore_ne (field_odd_core_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
+  · exact (hcore_ne (C.field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
       (hsurj.surjX θ tX) htX2 hσ hg)).elim
   rcases inner_odd_twin hK (by omega) ⟨n, rfl⟩ hR hker hsimple hnab θ (hsurj.surjX θ tX) htX2 hσ
     hg with h | ⟨hK5, hd5, w, hw, α, a, hW, S, ν, hS, hker', hψ't, hcore'⟩

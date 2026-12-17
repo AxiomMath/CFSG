@@ -26,7 +26,7 @@ theorem tArr_prep {k : ℕ} (hk : k < 3) : PRep 3510 12 (MonoidHom.id _)
   have e : tArr k = unpack 3510 12 (CertificateChecks.KernelSpor.Fi22ExtT.L (21 + k)) :=
     CertificateChecks.KernelSpor.Fi22E2067.ext_eq (by omega)
   rw [e]
-  exact prep_of_PP (CFSG.KS.SchreierFam.PP_of_permOK' szA
+  exact prep_of_PP (CFSG.KS.SchreierFam.PP_of_permOK' szTX
     (CertificateChecks.KernelSpor.Fi22E2067.perm3510 (by omega)))
 
 theorem ct_comm {u k : ℕ} (hu : u < 11) (hk : ctI u = 21 + k) (hk3 : k < 3)
@@ -64,7 +64,7 @@ theorem qk_le_cent {k : ℕ} (hk : k < 3) : Subgroup.closure (permsA 3510 (qGens
     refine hc (u := 3 + t) (by omega) ?_ (by rw [e]; exact hPP t ht) (by rw [e])
     interval_cases t <;> rfl
   · obtain ⟨hsz, hget⟩ := CFSG.KC.Fi22RkS.rows_of (m := 3510) (K := 5) (w := 12) (by norm_num)
-      szA rowsT
+      szTX rowsT
     rw [Subgroup.closure_le]
     rintro _ ⟨i, hi, rfl⟩
     have hi' : i < 5 := by

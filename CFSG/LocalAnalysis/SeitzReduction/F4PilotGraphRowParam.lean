@@ -153,14 +153,14 @@ theorem e6ScLevi_A3_le_map_sl6BlockA :
     refine ⟨Matrix.SpecialLinearGroup.transvection hne c,
       transvection_mem_sl6BlockA hne h1 h2 c, ?_⟩
     rw [graphParamHom_transvection, Equiv.symm_apply_apply, Equiv.symm_apply_apply,
-      E6Pilot.a5Root_castSucc_succ]
+      CFSG.SeitzReduction.E6Pilot.a5Root_castSucc_succ_check]
     rfl
   · intro z hz
     obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup K).1 hz
     refine ⟨Matrix.SpecialLinearGroup.transvection hne.symm c,
       transvection_mem_sl6BlockA hne.symm h2 h1 c, ?_⟩
     rw [graphParamHom_transvection, Equiv.symm_apply_apply, Equiv.symm_apply_apply,
-      E6Pilot.a5Root_succ_castSucc]
+      CFSG.SeitzReduction.E6Pilot.a5Root_succ_castSucc_check]
     rfl
 
 end A3

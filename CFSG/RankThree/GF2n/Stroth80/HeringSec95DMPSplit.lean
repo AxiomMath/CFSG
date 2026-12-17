@@ -27,25 +27,11 @@ theorem s95s_lSL_add (a b : K) : lSL (a + b) = lSL a * lSL b := by
     simp [Matrix.SpecialLinearGroup.coe_mul, coe_lSL, lMat, Matrix.mul_apply, Fin.sum_univ_two,
       add_comm]
 
-theorem s95s_eq_ulu (g : SL(2, K)) (hg : (g : Matrix (Fin 2) (Fin 2) K) 1 0 ≠ 0) :
-    g = uSL (((g : Matrix (Fin 2) (Fin 2) K) 0 0 - 1) / (g : Matrix (Fin 2) (Fin 2) K) 1 0) *
-      lSL ((g : Matrix (Fin 2) (Fin 2) K) 1 0) *
-      uSL (((g : Matrix (Fin 2) (Fin 2) K) 1 1 - 1) / (g : Matrix (Fin 2) (Fin 2) K) 1 0) := by
-  have hdet := g.det_coe
-  rw [Matrix.det_fin_two] at hdet
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_lSL, uMat, lMat, Matrix.mul_apply,
-      Fin.sum_univ_two] <;> field_simp <;>
-    first
-    | ring1
-    | linear_combination -hdet
-
 theorem s95s_sl2_induction [CharP K 2] {P : SL(2, K) → Prop} (hu : ∀ a, P (uSL a))
     (hl : ∀ b, P (lSL b)) (hm : ∀ g h, P g → P h → P (g * h)) (g : SL(2, K)) : P g := by
   have key : ∀ g : SL(2, K), (g : Matrix (Fin 2) (Fin 2) K) 1 0 ≠ 0 → P g := by
     intro g hg
-    rw [s95s_eq_ulu g hg]
+    rw [s95f_ulu g hg]
     exact hm _ _ (hm _ _ (hu _) (hl _)) (hu _)
   by_cases h : (g : Matrix (Fin 2) (Fin 2) K) 1 0 = 0
   · have h00 : (g : Matrix (Fin 2) (Fin 2) K) 0 0 ≠ 0 := by
@@ -146,11 +132,11 @@ theorem s95s_Siegel.conj (S : s95s_Siegel Act X P Q) (g₀ h₀ : SL(2, K)) :
   · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ w
     refine Submodule.mem_map.2 ⟨Act (p, q) (Act (g₀, h₀)⁻¹ w) - Act (g₀, h₀)⁻¹ w,
       S.mem p hp q hq _, ?_⟩
-    simp only [LinearEquiv.coe_coe, map_sub]
+    simp only [LinearEquiv.coe_toLinearMap, map_sub]
     rw [hconj, s95s_act_act_inv]
   · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ _ hy
     obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.1 hy
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [hconj, s95s_act_inv_act, S.fix p hp q hq x hx]
   · intro w hw
     refine Submodule.mem_map.2 ⟨Act (g₀, h₀)⁻¹ w, S.cent _ fun p hp q hq => ?_,

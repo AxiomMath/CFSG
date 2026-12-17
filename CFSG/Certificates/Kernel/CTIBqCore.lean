@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Data.Kernel.CTIBqBind
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -10,23 +13,6 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.F4M CFSG.KC.S23 CFSG.Monster.B.CTIB.Nativ
 
 namespace Aux
 
-theorem brec_eq (b : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t b = if b then t else e := by cases b <;> rfl
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem bit_eq (X i : Nat) : bit X i = X.testBit i := by
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  exact Bool.eq_iff_iff.2 (by simp only [Nat.beq_eq, decide_eq_true_eq])
-
-theorem blt_eq (a b : Nat) : Nat.blt a b = decide (a < b) :=
-  Bool.eq_iff_iff.2 (by simp [Nat.blt_eq])
-
 theorem fget_eq (X i w : Nat) : fget X i w = (X >>> (i * w)) &&& (2 ^ w - 1) := by
   change (X >>> (i * w)) &&& ((1 <<< w) - 1) = _
   rw [Nat.one_shiftLeft]
@@ -34,10 +20,6 @@ theorem fget_eq (X i w : Nat) : fget X i w = (X >>> (i * w)) &&& (2 ^ w - 1) := 
 theorem fget_lt (X i w : Nat) : fget X i w < 2 ^ w := by
   rw [fget_eq]
   exact Nat.and_lt_two_pow _ (by have := Nat.one_le_two_pow (n := w); omega)
-
-theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
-
-theorem xorN_succ (n : Nat) (f : Nat → Nat) : xorN (n + 1) f = f n ^^^ xorN n f := rfl
 
 theorem xorN_congr {n : Nat} {f g : Nat → Nat} (h : ∀ i < n, f i = g i) :
     xorN n f = xorN n g := by
@@ -51,11 +33,6 @@ theorem xorN_zeros (n : Nat) : xorN n (fun _ => 0) = 0 := by
   induction n with
   | zero => rfl
   | succ n ih => rw [xorN_succ, ih, Nat.xor_zero]
-
-theorem lin_zero {h : Nat → Nat} (hl : ∀ a b, h (a ^^^ b) = h a ^^^ h b) : h 0 = 0 := by
-  have := hl 0 0
-  rw [Nat.zero_xor, Nat.xor_self] at this
-  exact this
 
 theorem xorN_lin {h : Nat → Nat} (hl : ∀ a b, h (a ^^^ b) = h a ^^^ h b) (n : Nat)
     (f : Nat → Nat) : h (xorN n f) = xorN n (fun i => h (f i)) := by
@@ -193,12 +170,12 @@ theorem bindLG_get (P w : Nat) : ∀ (l : List Nat) (k : Nat), bindLG P w l k = 
   | x :: t, k, h, i, hi => by
     have h' : andB (Nat.blt x (pw2 w)) (andB (Nat.beq x (fget P k w)) (bindLG P w t (Nat.succ k)))
         = true := h
-    rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h'
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h'
     obtain ⟨h1, h2, h3⟩ := h'
     cases i with
     | zero =>
       refine ⟨?_, ?_⟩
-      · rw [blt_eq, decide_eq_true_eq, pw2_eq] at h1
+      · rw [blt_eq_decide, decide_eq_true_eq, Co1LeafP.lp_pw2] at h1
         exact h1
       · exact Nat.eq_of_beq_eq_true h2
     | succ i =>
@@ -234,7 +211,7 @@ theorem M22_sub (j : Nat) (hj : j < 22) : M22 - maskN (j + 1) = (2 ^ (21 - j) - 
     rw [Nat.sub_mul, Nat.one_mul, Nat.mul_comm]
   have hm : maskN (j + 1) = 2 ^ (j + 1) - 1 := by
     unfold maskN
-    rw [pw2_eq]
+    rw [Co1LeafP.lp_pw2]
     rfl
   rw [Nat.shiftLeft_eq, h2, h22, hAB, hm]
   omega
@@ -283,8 +260,6 @@ theorem par_xor (a b : Nat) : par (a ^^^ b) = par a ^^^ par b := by
   have e : ∀ x, par x = sh 1 (sh 2 (sh 4 (sh 8 (sh 16 (x &&& 4294967295))))) &&& 1 := fun _ => rfl
   rw [e, e, e, Nat.and_xor_distrib_right, sh_xor, sh_xor, sh_xor, sh_xor, sh_xor,
     Nat.and_xor_distrib_right]
-
-theorem par_zero : par 0 = 0 := rfl
 
 theorem par_pow (d : Nat) (hd : d < 22) : par (2 ^ d) = 1 := by
   exact (by decide : ∀ d, d < 22 → par (2 ^ d) = 1) d hd
@@ -380,7 +355,7 @@ theorem par_MBx (G : Array Nat) (GR a b : Nat) (hG : ∀ j < 22, G.getD j 0 = fg
 theorem mbByte_lt (GR k x : Nat) : mbByte GR k x < 2 ^ 22 := by
   unfold mbByte
   refine xorN_lt fun t _ => ?_
-  rw [brec_eq]
+  rw [nIf_eq]
   split
   · exact gu_lt _ _
   · exact Nat.two_pow_pos 22
@@ -390,7 +365,7 @@ theorem mbByte_eq (GR k x : Nat) :
       if x.testBit t && decide (8 * k + t < 22) then gu GR (8 * k + t) else 0 := by
   unfold mbByte
   refine xorN_congr fun t _ => ?_
-  rw [brec_eq, andB_eq, bit_eq, blt_eq]
+  rw [nIf_eq, CertificateChecks.KernelCo1B.andB_eq_and, F2Mat.bit_eq_testBit, blt_eq_decide]
   rfl
 
 theorem fget_tbOf (GR i k x : Nat) (hk : k < 3) (hx : x < 256) (hi : i = 256 * k + x) :
@@ -412,9 +387,6 @@ theorem byte_tb (b s t : Nat) (ht : t < 8) : ((b >>> s) &&& 255).testBit t = b.t
   rw [show (255 : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_and, Nat.testBit_two_pow_sub_one,
     Nat.testBit_shiftRight]
   simp [ht]
-
-theorem and255_lt (x : Nat) : x &&& 255 < 256 :=
-  Nat.and_lt_two_pow (n := 8) x (by decide)
 
 theorem mb_tbOf (GR b : Nat) : mb (tbOf GR) b = MBx GR b := by
   let f : Nat → Nat := fun j => if b.testBit j && decide (j < 22) then gu GR j else 0
@@ -519,11 +491,11 @@ theorem autApplyKN_eq {GR A : Nat} {gL a : List Nat} (hg : gL.length = 22) (ha :
     have ih := autApplyKN_eq hg ha hb hA hn m (by omega)
     change strictN (autApplyKN (tbOf GR) A n m) (fun acc =>
       nIf(bit n m, qmulK (tbOf GR) acc (img A m), acc)) = _
-    rw [strictN_eq, ih]
+    rw [KS.Ord.strictN_eqO, ih]
     have e : autApplyN gL.toArray a.toArray n (m + 1) = if n.testBit m then
         qmul gL.toArray (autApplyN gL.toArray a.toArray n m) (a.toArray.getD m 0)
         else autApplyN gL.toArray a.toArray n m := rfl
-    rw [e, brec_eq, bit_eq]
+    rw [e, nIf_eq, F2Mat.bit_eq_testBit]
     split
     · have hi : img A m = a.toArray.getD m 0 := (bindL_getD hA (by omega)).symm
       rw [hi]
@@ -543,14 +515,9 @@ theorem bindsL_spec {GR A6 A8 Q1 Q2 : Nat} {gL a6 a8 q1 q2 : List Nat}
       (a8.length = 22 ∧ bindL A8 23 a8 = true) ∧ (q1.length = 22 ∧ bindL Q1 22 q1 = true) ∧
       (q2.length = 22 ∧ bindL Q2 22 q2 = true) := by
   unfold bindsL at h
-  simp only [Aux.andB_eq, Bool.and_eq_true, Aux.lenL_eq] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Aux.lenL_eq] at h
   simp only [Nat.beq_eq] at h
   exact h
-
-theorem qmulK_eq {GR : Nat} {gL : List Nat} (hg : gL.length = 22) (hb : bindL GR 22 gL = true)
-    {a b : Nat} (ha : a < 2 ^ 23) (hb' : b < 2 ^ 23) :
-    qmulK (tbOf GR) a b = qmul gL.toArray a b :=
-  Aux.qmulK_eq hg hb ha hb'
 
 theorem qmul_lt {G : Array Nat} (a b : Nat) : qmul G a b < 2 ^ 23 := Aux.qmul_lt G a b
 
@@ -569,7 +536,7 @@ theorem bindLG_intro (P w : Nat) : ∀ (l : List Nat) (k : Nat),
       rw [Nat.succ_add, ← Nat.add_succ] at *
       simpa [Nat.add_assoc, Nat.add_comm 1 i, Nat.succ_add] using this
     change andB (Nat.blt x (pw2 w)) (andB (Nat.beq x (fget P k w)) (bindLG P w t (Nat.succ k))) = true
-    rw [andB_eq, andB_eq, h1, blt_eq, pw2_eq]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, h1, blt_eq_decide, Co1LeafP.lp_pw2]
     have e : x = fget P k w := by simpa using h0.2
     have : x < 2 ^ w := by simpa using h0.1
     have hb : Nat.beq x (fget P k w) = true := Nat.beq_eq.mpr e
@@ -614,19 +581,12 @@ theorem Bd_getD {P : Nat} {X : Array Nat} (hX : PkAut P X) {i : Nat} (hi : i < 2
 
 theorem Bd_ID23 : PkAut ID23 (id23 ()) := by
   have h := Bd_pack (F := fun i => pw2 i) (fun i hi => by
-    rw [pw2_eq]
+    rw [Co1LeafP.lp_pw2]
     exact Nat.pow_lt_pow_right (by omega) (by omega))
   have e : ((List.range 22).map fun i => pw2 i).toArray = id23 () := by
-    simp only [id23, pw2_eq]
+    simp only [id23, Co1LeafP.lp_pw2]
   rw [e] at h
   exact h
-
-theorem orN_congr {n : Nat} {f g : Nat → Nat} (h : ∀ i < n, f i = g i) : orN n f = orN n g := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change (f n ||| orN n f) = (g n ||| orN n g)
-    rw [h n (Nat.lt_succ_self n), ih fun i hi => h i (Nat.lt_succ_of_lt hi)]
 
 @[expose] noncomputable def wordRec (TB G0 G1 GI : Nat) (w : List Nat) : Nat → Nat :=
   List.rec (motive := fun _ => Nat → Nat) (fun A => A)
@@ -637,18 +597,10 @@ theorem wordRec_cons (TB G0 G1 GI l : Nat) (t : List Nat) (A : Nat) :
     wordRec TB G0 G1 GI (l :: t) A = wordRec TB G0 G1 GI t (autCompK TB A
       (if l = 0 then G0 else if l = 1 then G1 else GI)) := by
   change strictN _ (wordRec TB G0 G1 GI t) = _
-  rw [strictN_eq, brec_eq, brec_eq]
+  rw [KS.Ord.strictN_eqO, nIf_eq, nIf_eq]
   simp only [Nat.beq_eq]
 
-theorem shr_and_one (x t : Nat) : (x >>> t) &&& 1 = if x.testBit t then 1 else 0 := by
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ t) with h | h <;> simp [h]
-
 end Aux
-
-theorem Bd_ID23 : PkAut ID23 (id23 ()) := Aux.Bd_ID23
-
-theorem Bd_inj {P : Nat} {X Y : Array Nat} (hX : PkAut P X) (hY : PkAut P Y) : X = Y := Aux.Bd_inj hX hY
 
 section Packed
 
@@ -665,7 +617,7 @@ theorem Bd_autCompK {A B : Nat} {X Y : Array Nat} (hX : PkAut A X) (hY : PkAut B
   have e1 : autCompK (tbOf GR) A B =
       orN 22 fun i => autApplyK (tbOf GR) B (img A i) <<< (23 * i) := by
     unfold autCompK
-    simp only [Aux.strictN_eq]
+    simp only [KS.Ord.strictN_eqO]
     rfl
   have hl : ∀ i < 22, autApplyK (tbOf GR) B (img A i) = autApply gL.toArray Y (X.getD i 0) := by
     intro i hi
@@ -697,7 +649,7 @@ theorem Bd_autPowK {A : Nat} {X : Array Nat} (hX : PkAut A X) (k : Nat) :
 theorem qinvK_eq {d : Nat} (hd : d < 2 ^ 23) :
     qinvK (tbOf GR) d = qmul gL.toArray (qmul gL.toArray d d) d := by
   unfold qinvK
-  rw [qmulK_eq hg hb hd hd, qmulK_eq hg hb (qmul_lt _ _) hd]
+  rw [CFSG.KC.CTIBq.Aux.qmulK_eq hg hb hd hd, CFSG.KC.CTIBq.Aux.qmulK_eq hg hb (qmul_lt _ _) hd]
 
 theorem Bd_innerK {d : Nat} (hd : d < 2 ^ 23) :
     PkAut (innerK (tbOf GR) d) ((List.range 22).map fun i =>
@@ -708,8 +660,8 @@ theorem Bd_innerK {d : Nat} (hd : d < 2 ^ 23) :
     unfold innerK
     refine Aux.orN_congr fun i hi => ?_
     change qmulK (tbOf GR) (qmulK (tbOf GR) (qinvK (tbOf GR) d) (pw2 i)) d <<< (23 * i) = _
-    rw [qinvK_eq hg hb hd, Aux.pw2_eq, qmulK_eq hg hb (qmul_lt _ _) (hp i hi),
-      qmulK_eq hg hb (qmul_lt _ _) hd]
+    rw [qinvK_eq hg hb hd, Co1LeafP.lp_pw2, CFSG.KC.CTIBq.Aux.qmulK_eq hg hb (qmul_lt _ _) (hp i hi),
+      CFSG.KC.CTIBq.Aux.qmulK_eq hg hb (qmul_lt _ _) hd]
   rw [e]
   exact Aux.Bd_pack fun i _ => qmul_lt _ _
 

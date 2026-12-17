@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK4S
 public import CFSG.GroupTheory.SolvableMinimalNormalNode
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Siegel
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,7 +41,7 @@ theorem le_U0_of_normalizes [Finite F] {n : ℕ} (hK : Nat.card F = 2 ^ n)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsup := hX.to_sup_of_normal_left' G2Q8.isPGroup_U0 hUX
   have hmax := (IsPGroup.toSylow G2Q8.isPGroup_U0
-    (G2Q8.not_two_dvd_index_U0 hK (one_le_of_card hK))).maximal_isPGroup.eq_of_ge hsup
+    (G2Q8.not_two_dvd_index_U0 hK (one_le_of_card_field hK))).maximal_isPGroup.eq_of_ge hsup
       le_sup_right
   intro x hx
   have hmem : x ∈ X ⊔ G2Q8.U0 F := le_sup_left (b := G2Q8.U0 F) hx
@@ -55,7 +57,7 @@ theorem le_normalizer_U0_of_isSolvable [Finite F] {n : ℕ} (hK : Nat.card F = 2
     intro h
     have h1 : (⟨G2Q8.tL 1, hU (tL_mem_U0 1)⟩ : ↥Y) ∈ (⊤ : Subgroup ↥Y) := Subgroup.mem_top _
     rw [h, Subgroup.mem_bot] at h1
-    exact G2Q8.tL_one_ne_one (congrArg Subtype.val h1)
+    exact B42G2F.tL_one_ne_one (congrArg Subtype.val h1)
   have : Finite (Subgroup ↥Y) :=
     Finite.of_injective (fun K : Subgroup ↥Y => (K : Set ↥Y)) SetLike.coe_injective
   let 𝓝 : Set (Subgroup ↥Y) := {N | N.Normal ∧ N ≠ ⊥}
@@ -103,7 +105,7 @@ theorem le_normalizer_U0_of_isSolvable [Finite F] {n : ℕ} (hK : Nat.card F = 2
     { carrier := {w | ∀ g ∈ N, g2Act g w = w}
       add_mem' := fun {a b} ha hb g hg => by rw [map_add, ha g hg, hb g hg]
       zero_mem' := fun g _ => map_zero _
-      smul_mem' := fun c w hw g hg => by rw [G2Q8.g2Act_smul, hw g hg] }
+      smul_mem' := fun c w hw g hg => by rw [JonesParshall.g2Act_smul, hw g hg] }
   have hmemC : ∀ w, w ∈ C ↔ ∀ g ∈ N, g2Act g w = w := fun w => Iff.rfl
   have hfixC : ∀ y ∈ Y, ∀ w ∈ C, g2Act y w ∈ C := by
     intro y hy w hw g hg

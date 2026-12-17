@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5W
 public import CFSG.Quasithin.Vol2.Ch12Sec5Ex
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,7 +20,7 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 omit [Finite G] in
 theorem autOn_T_le (F : Frame125 T L V) : autOn T V ≤ autOn L V := by
   intro a ha
-  obtain ⟨t, ht, htT, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨t, ht, htT, rfl⟩ := FLc.mem_autOn_iff.mp ha
   obtain ⟨u, -, hact⟩ := F.borel t htT
   have h : conjAct V ⟨t, ht⟩ = ((F.γ.symm u : ↥(autOn L V)) : MulAut ↥V) := by
     refine MulEquiv.ext fun v => F.e.injective ?_
@@ -33,46 +34,23 @@ theorem autOn_sup_eq (F : Frame125 T L V) (hLV : L ≤ Subgroup.normalizer (V : 
     (hTV : T ≤ Subgroup.normalizer (V : Set G)) : autOn (L ⊔ T) V = autOn L V := by
   rw [autOn_sup_eq_sup_autOn hLV hTV, sup_eq_left.2 (autOn_T_le F)]
 
-theorem mem_normalizer_of_conj_le {W : Subgroup G} {g : G}
-    (h : ∀ w ∈ W, g * w * g⁻¹ ∈ W) : g ∈ Subgroup.normalizer (W : Set G) := by
-  have hpow : ∀ n : ℕ, ∀ w ∈ W, g ^ n * w * (g ^ n)⁻¹ ∈ W := by
-    intro n
-    induction n with
-    | zero => intro w hw; simpa using hw
-    | succ n ih =>
-      intro w hw
-      have e : g ^ (n + 1) * w * (g ^ (n + 1))⁻¹ = g ^ n * (g * w * g⁻¹) * (g ^ n)⁻¹ := by
-        rw [pow_succ, _root_.mul_inv_rev]
-        group
-      rw [e]
-      exact ih _ (h w hw)
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨h w, fun hw => ?_⟩
-  have hN : g ^ (Nat.card G - 1) * g = 1 := by
-    rw [← pow_succ, Nat.sub_add_cancel Nat.card_pos, pow_card_eq_one']
-  have hinv : g⁻¹ = g ^ (Nat.card G - 1) := (eq_inv_of_mul_eq_one_left hN).symm
-  have := hpow (Nat.card G - 1) _ hw
-  rw [← hinv, inv_inv] at this
-  simpa [mul_assoc] using this
-
 theorem mem_autOn_mi_iff {W : Subgroup G} (hWV : W ≤ V) (h : ↥(autOn L V)) :
     (h : MulAut ↥V) ∈ autOn (mi T L W) V ↔
       ∀ v : ↥V, (v : G) ∈ W → (((h : MulAut ↥V) v : ↥V) : G) ∈ W := by
   constructor
   · intro hm v hv
-    obtain ⟨x, hx, ⟨-, hxW⟩, hxh⟩ := mem_autOn_iff_exists.mp hm
+    obtain ⟨x, hx, ⟨-, hxW⟩, hxh⟩ := FLc.mem_autOn_iff.mp hm
     rw [← hxh]
     exact (Subgroup.mem_normalizer_iff.1 hxW v).1 hv
   · intro hW
-    obtain ⟨l, hl, hlL, hlh⟩ := mem_autOn_iff_exists.mp h.2
+    obtain ⟨l, hl, hlL, hlh⟩ := FLc.mem_autOn_iff.mp h.2
     have hlW : l ∈ Subgroup.normalizer (W : Set G) := by
-      apply mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       intro w hw
       have := hW ⟨w, hWV hw⟩ hw
       rw [← hlh] at this
       exact this
-    exact mem_autOn_iff_exists.mpr ⟨l, hl, ⟨Subgroup.mem_sup_left hlL, hlW⟩, hlh⟩
+    exact FLc.mem_autOn_iff.mpr ⟨l, hl, ⟨Subgroup.mem_sup_left hlL, hlW⟩, hlh⟩
 
 omit [Finite G] in
 theorem autOn_mi_le (F : Frame125 T L V) (hLV : L ≤ Subgroup.normalizer (V : Set G))

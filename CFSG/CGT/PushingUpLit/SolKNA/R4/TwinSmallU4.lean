@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallBlock
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallMain
 public import CFSG.ClassicalInvolution.Q3.TA3FrameU4
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5U4Out
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -22,11 +23,11 @@ theorem twin_false_u4Ne3 {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgro
     {S : Sylow 2 R} {t : Y} (hP : PerpHypR r n Y R S t)
     (hF : SmallU4Ne3 ↥(genFittingFStar Y)) : False := by
   have := hP.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot hP.core.nonab
+    ClassicalInvolution.centralizer_genFittingFStar_eq_bot hP.core.nonab
   obtain ⟨p, f, hp, hp2, hf, h8, h3, hm⟩ := hF
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   obtain ⟨-, h5⟩ := Q5L5U5.five_le hp hp2 hf h3
   have : Finite K := h.finite

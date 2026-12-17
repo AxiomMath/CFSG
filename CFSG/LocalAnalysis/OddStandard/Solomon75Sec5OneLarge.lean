@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneAltQ
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneTrans
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -131,11 +132,11 @@ theorem Sec5S.large_false (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
     simpa [commutatorElement_def] using this
   obtain ⟨k₁, C₁, hF₁, hD₁, π₁, h5₁, hc₁, hkn₁, hnk₁, hπ₁⟩ := hS.exists_alt_quot hn12 hA₁
   obtain ⟨k₂, C₂, hF₂, hD₂, π₂, h5₂, hc₂, hkn₂, hnk₂, hπ₂⟩ := hS.exists_alt_quot hn12 hA₂
-  obtain ⟨kζ, hkζ⟩ := exists_support_card_of_mul_self hζ2
+  obtain ⟨kζ, hkζ⟩ := involution_support_even hζ2
   have hcβ : Fintype.card ζ.cycleFactorsFinset = kζ :=
     AhatData.card_cycleFactorsFinset_of_involution hζ2 hkζ
   have hkζn : 2 * kζ ≤ n := by
-    have := Finset.card_le_univ ζ.support
+    have := Finset.card_le_univ ζ.supportFinset
     simpa [hkζ] using this
   have hcount := card_alt_mul_le_factorial U Φ hΦ Lp hLn hLodd (hS.psi hn hB M hA₁)
     (hS.psi hn hB M hA₂) (hU A₁ hA₁) (hU A₂ hA₂) hcommLp (by omega) (by omega) π₁ π₂ hπ₁ hπ₂

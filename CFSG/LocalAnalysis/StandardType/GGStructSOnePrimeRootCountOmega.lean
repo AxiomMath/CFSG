@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsOmFour
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsOmMinus
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -49,14 +53,14 @@ private theorem odd_card_pow_sub_one {K : Type} [Field K] [Finite K] [CharP K 2]
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨f, -, hcard⟩ := FiniteField.card K 2
   rw [Nat.card_eq_fintype_card, hcard]
-  exact CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one f.pos hn
+  exact odd_pow_sub_one_two_pow f.pos hn
 
 private theorem odd_card_pow_add_one {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     (hn : 1 ≤ n) : Odd (Nat.card K ^ n + 1) := by
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨f, -, hcard⟩ := FiniteField.card K 2
   rw [Nat.card_eq_fintype_card, hcard]
-  exact CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one f.pos hn
+  exact LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one f.pos hn
 
 theorem card_orthDerived_eq_ordD {K W : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup W]
     [Module K W] [FiniteDimensional K W] (R : QuadraticForm K W)
@@ -69,7 +73,7 @@ theorem card_orthDerived_eq_ordD {K W : Type} [Field K] [Finite K] [CharP K 2] [
     Nat.div_one, Nat.add_sub_cancel]
   have hq1 : (1 : ℕ) ≤ Nat.card K := Nat.one_le_iff_ne_zero.mpr Nat.card_pos.ne'
   rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_sub (Nat.one_le_pow _ _ hq1),
-    CFSG.Timmesfeld.ClassicalOrders.cast_prod_pow_sub_one hq1]
+    cast_prod_pow_sub_one hq1]
   push_cast
   simp only [← pow_mul]
   rw [Nat.mul_comm m (m + 1)]
@@ -85,7 +89,7 @@ theorem card_orthDerived_eq_ordTwistedD {K W : Type} [Field K] [Finite K] [CharP
     Nat.div_one, Nat.add_sub_cancel]
   have hq1 : (1 : ℕ) ≤ Nat.card K := Nat.one_le_iff_ne_zero.mpr Nat.card_pos.ne'
   rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_add,
-    CFSG.Timmesfeld.ClassicalOrders.cast_prod_pow_sub_one hq1]
+    cast_prod_pow_sub_one hq1]
   push_cast
   simp only [← pow_mul]
   rw [Nat.mul_comm m (m + 1), sub_neg_eq_add]
@@ -102,12 +106,6 @@ end CFSG.StandardType
 
 namespace CFSG.StandardType
 
-theorem card_quotient_center_eq_card_of_center_eq_bot {W : Type} [Group W]
-    (h : Subgroup.center W = ⊥) :
-    Nat.card (W ⧸ Subgroup.center W) = Nat.card W := by
-  rw [h]
-  exact Nat.card_congr QuotientGroup.quotientBot.toEquiv
-
 theorem isChevTwoLayeredBy_of_isQuasisimple_of_isChevTwoLayered {W : Type} [Group W]
     (hW : CFSG.Open.IsQuasisimple W) (h : CFSG.LieType.ChevTwo.IsChevTwoLayered W) :
     CFSG.LieType.ChevTwo.IsChevTwoLayeredBy W [Nat.card (W ⧸ Subgroup.center W)] := by
@@ -115,7 +113,7 @@ theorem isChevTwoLayeredBy_of_isQuasisimple_of_isChevTwoLayered {W : Type} [Grou
   have htop : CFSG.Open.IsComponentOf (⊤ : Subgroup W) ⊤ :=
     ⟨le_rfl, CFSG.Open.IsSubnormal.refl ⊤,
       CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.topEquiv (G := W)) hW⟩
-  exact CFSG.LieType.ChevTwo.isChevSimple_of_mulEquiv
+  exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv
     (CFSG.GorensteinWalter.FieldTransport.quotientCenterMulEquiv
       (Subgroup.topEquiv (G := W))).symm (h.2 ⊤ htop)
 
@@ -147,7 +145,7 @@ theorem omFix_isChevTwoLayeredBy_of_quasisimple {K V : Type} [Field K] [Finite K
   have hOpen : CFSG.Open.IsQuasisimple ↥(orthDerived (Q.restrict (wSub P₁ P₂))) :=
     CFSG.ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mp hQq
   have hBy := isChevTwoLayeredBy_of_isQuasisimple_of_isChevTwoLayered hOpen hL
-  rw [card_quotient_center_eq_card_of_center_eq_bot hZ] at hBy
+  rw [card_quotient_center_of_eq_bot hZ] at hBy
   exact IsChevTwoLayeredBy.of_mulEquiv
     (omFixEquiv h₁₂ hQ hEΩ hOE (nondegenerate_restrict_wSub hQ h₁₂) hΩ) hBy
 
@@ -436,7 +434,7 @@ theorem omFix_isChevTwoLayeredBy_of_splitFour {K V : Type} [Field K] [Fintype K]
         leviFix (elementaryGroup Q) P₃ (flipPair P₄) := by
       refine le_antisymm (fun g hg => ?_) (sup_le hLa hLb)
       obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_card_le hLa hLb hab hdisj hcard' g hg
-      exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
     rw [hgen]
     refine IsChevTwoLayeredBy.of_commute_sup
       (K₁ := (leviFix (elementaryGroup Q) P₃ P₄).subgroupOf
@@ -566,7 +564,7 @@ theorem ggRootInvolCountTag_POmegaPlus : GGRootInvolCountTag .POmegaPlus := by
   have : Fintype (GaloisField 2 f) := Fintype.ofFinite _
   have hn : 3 ≤ n := by omega
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hker hC hr
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

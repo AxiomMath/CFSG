@@ -46,29 +46,6 @@ private theorem tps_conj_data {m : ℕ} {K : Type} [Field K] [Finite K]
   exact CFSG.LocalAnalysis.GLTheoremA.Y10GInnSympRed.pow_eq_one_of_conj_pow_eq_one h2 hZ
     (by rw [← hδx]; exact hδp)
 
-private theorem tps_card_quot_center_a6 {R F : Type} [Group R] [Field F] [Finite F]
-    (hK2 : Nat.card F = 2) (e : ↥(commutator ↥(CFSG.Open.StatedSp 2 F)) ≃* R) :
-    Nat.card (R ⧸ Subgroup.center R) = 360 := by
-  let eR : R ≃* alternatingGroup (Fin 6) :=
-    e.symm.trans (CFSG.SignalizerFunctorTheorem.NonLocal.commutatorSpTwoEquiv hK2)
-  have hZ : Subgroup.center R = ⊥ := by
-    rw [eq_bot_iff]
-    intro z hz
-    have hz' : eR z ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-      rw [Subgroup.mem_center_iff] at hz ⊢
-      intro a
-      obtain ⟨y, rfl⟩ := eR.surjective a
-      rw [← map_mul, ← map_mul, hz]
-    rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at hz'
-    rw [Subgroup.mem_bot]
-    exact eR.injective (by simpa using hz')
-  calc Nat.card (R ⧸ Subgroup.center R) = Nat.card (R ⧸ (⊥ : Subgroup R)) := by rw [hZ]
-    _ = Nat.card R := Nat.card_congr (QuotientGroup.quotientBot (G := R)).toEquiv
-    _ = Nat.card (alternatingGroup (Fin 6)) := Nat.card_congr eR.toEquiv
-    _ = 360 := by
-      rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-      norm_num
-
 theorem ggTorsion_psp_components {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ n)
     (hZ : Subgroup.center (LargeEvenProj (LargeEvenSpGroup K m)) = ⊥)
@@ -148,7 +125,7 @@ theorem ggTorsion_psp_components {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     have hnj : 1 ≤ n * j := Nat.mul_pos hn hj
     have hcen := (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card
       (F := E) (p := 2) (f := n * j) hE ha hne).2
-    obtain ⟨e₁⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv eX
+    obtain ⟨e₁⟩ := psimple_equiv eX
     exact Or.inl ⟨CFSG.Open.StatedLieTag.PSU, a, n * j,
       ⟨⟨Nat.prime_two, hnj, ha, hne⟩, E, inferInstance, inferInstance, hE,
         ⟨eY.trans (e₁.trans (QuotientGroup.quotientMulEquivOfEq hcen))⟩⟩⟩
@@ -164,7 +141,7 @@ theorem ggTorsion_psp_components {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     obtain ⟨-, -, hK2, ⟨eX⟩⟩ := hA6
     exact Or.inr (by
       rw [← Nat.card_congr e.toEquiv]
-      exact tps_card_quot_center_a6 hK2 eX.symm)
+      exact LocalAnalysis.GLTheoremA.K1419.sbc_card_quot_center_a6 hK2 eX.symm)
 
 end TorsionPSpComp
 

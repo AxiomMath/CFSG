@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.OmegaPlusRoot
 public import CFSG.CGT.PushingUpLit.CGT6.OmegaPlusEnd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -23,15 +25,15 @@ theorem PlusSide.eq_one_of_central {G Y D B : Subgroup (MulAut V)} {n : ℕ}
     obtain ⟨g, rfl⟩ := θ.surjective s
     rw [← map_mul, ← map_mul]
     exact congrArg θ (Subtype.ext (hzc g g.2).symm)
-  rw [center_sl2_eq_bot (Fq n), Subgroup.mem_bot] at hc
+  rw [center_specialLinear_two_eq_bot (Fq n), Subgroup.mem_bot] at hc
   have := θ.injective (hc.trans (map_one θ).symm)
   exact congrArg Subtype.val this
 
 theorem PlusSide.qs [Finite V] {G Y D B : Subgroup (MulAut V)} {n : ℕ} (hP : PlusSide G Y D B n) :
     Nine7.QS (D.subgroupOf G) := by
   obtain ⟨θ⟩ := hP.dsl
-  exact Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe (hP.dy.trans hP.yg))
-    (Components.quasisimple_of_equiv θ (isQuasisimple_sl2_gf hP.hn))
+  exact Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe (hP.dy.trans hP.yg))
+    (Open.IsQuasisimple.of_mulEquiv θ (isQuasisimple_sl2_gf hP.hn))
 
 theorem PlusSide.sub_cent [Finite V] {G T Y D B : Subgroup (MulAut V)} {n : ℕ}
     (cfg : Emb4Cfg G T Y)
@@ -41,12 +43,8 @@ theorem PlusSide.sub_cent [Finite V] {G T Y D B : Subgroup (MulAut V)} {n : ℕ}
   have hYK : Y ≤ G ⊓ Subgroup.centralizer ({c} : Set (MulAut V)) := fun y hy =>
     ⟨hP.yg hy,
       Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hc.2 y hy)⟩
-  exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans hP.dy hYK hP.dnormal.isSubnormal
+  exact fj_isSubnormal_subgroupOf_trans hP.dy hYK hP.dnormal.isSubnormal
     (cfg.cent c hc hc1 hc2)
-
-theorem apply_mem_commV {Y : Subgroup (MulAut V)} {y : MulAut V} (hy : y ∈ Y) {u : V}
-    (hu : u ∈ commV Y) : y u ∈ commV Y :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hy hu
 
 theorem PlusSide.mem_kStab_mixed {G Y D B : Subgroup (MulAut V)} {n : ℕ}
     (hP : PlusSide G Y D B n) {β c : MulAut V} (hβ : β ∈ B)
@@ -57,7 +55,7 @@ theorem PlusSide.mem_kStab_mixed {G Y D B : Subgroup (MulAut V)} {n : ℕ}
   refine mem_kStab.mpr ⟨⟨hP.yg hβY, ?_⟩, ?_⟩
   · rw [mul_assoc, ← hbc, ← mul_assoc]
   · intro v hv
-    rw [mem_fixV_zpowers_iff] at hv
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hv
     have hvs : v ∈ fixV Y ⊔ commV Y := by rw [hP.vsup]; exact Subgroup.mem_top v
     obtain ⟨w, hw, u, hu, rfl⟩ := Subgroup.mem_sup.mp hvs
     have hcu : c u = u := hP.ctriv c hc ⟨1, by simpa using hc2⟩ u hu
@@ -66,7 +64,7 @@ theorem PlusSide.mem_kStab_mixed {G Y D B : Subgroup (MulAut V)} {n : ℕ}
       have h1 := congrArg (fun x : MulAut V => x w) (Subgroup.mem_centralizer_iff.mp hc.2 y hy)
       simp only [MulAut.mul_apply] at h1
       rw [h1, hw y hy]
-    have hβu : β u ∈ commV Y := apply_mem_commV hβY hu
+    have hβu : β u ∈ commV Y := commV_invariant hβY hu
     have hβw : β w = w := hw β hβY
     have hβcw : β (c w) = c w := hcw β hβY
     have hav : c w * β u = w * u := by
@@ -94,7 +92,7 @@ theorem subnormal_cent_iff {G D : Subgroup (MulAut V)} (a : ↥G) :
   have hC : (G ⊓ Subgroup.centralizer ({(a : MulAut V)} : Set (MulAut V))).subgroupOf G =
       Subgroup.centralizer ({a} : Set ↥G) := by
     ext x
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Nine7.mem_centralizer_single]
+    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, sixK_mem_cent_iff]
     constructor
     · rintro ⟨-, h⟩
       exact Subtype.ext h
@@ -145,10 +143,10 @@ theorem star_D (hV : ∀ v : V, v ^ 2 = 1) {G T Y D B : Subgroup (MulAut V)} {n 
   have hc'2 : c' ^ 2 = 1 := Subtype.ext hc2
   have hbc' : b' * c' = c' * b' := Subtype.ext hbc
   have hDb : D.subgroupOf G ≤ Subgroup.centralizer ({b'} : Set ↥G) := fun x hx =>
-    Nine7.mem_centralizer_single.mpr (Subtype.ext
+    sixK_mem_cent_iff.mpr (Subtype.ext
       ((hP.comm x.1 hx β hβB).symm))
   have hDc : D.subgroupOf G ≤ Subgroup.centralizer ({c'} : Set ↥G) := fun x hx =>
-    Nine7.mem_centralizer_single.mpr (Subtype.ext
+    sixK_mem_cent_iff.mpr (Subtype.ext
       ((Subgroup.mem_centralizer_iff.mp hcC.2 x.1 (hP.dy hx)).symm))
   have hsb := (subnormal_cent_iff (D := D) b').mp (star_root hV cfg hP hβB hβ2 hβ1)
   have hsc := (subnormal_cent_iff (D := D) c').mp (hP.sub_cent cfg hcC hc1 hc2)
@@ -158,14 +156,14 @@ theorem star_D (hV : ∀ v : V, v ^ 2 = 1) {G T Y D B : Subgroup (MulAut V)} {n 
     ⟨1, Subtype.ext (Subtype.ext (by
       simpa using (kStab_abelian hV ha2).2 (x.1 : MulAut V) ((hKmem x.1).mp x.2)))⟩
   have hKa : (kStab G (β * c)).subgroupOf G ≤ Subgroup.centralizer ({b' * c'} : Set ↥G) :=
-    fun x hx => Nine7.mem_centralizer_single.mpr (Subtype.ext
+    fun x hx => sixK_mem_cent_iff.mpr (Subtype.ext
       (((mem_kStab.mp ((hKmem x).mp hx)).1.2).symm))
   have hKn : (((kStab G (β * c)).subgroupOf G).subgroupOf
       (Subgroup.centralizer ({b' * c'} : Set ↥G))).Normal := by
     refine ⟨fun x hx g => ?_⟩
     have hx' : ((x : ↥G) : MulAut V) ∈ kStab G (β * c) := (hKmem _).mp hx
     have hgc : (b' * c') * (g : ↥G) = (g : ↥G) * (b' * c') :=
-      Nine7.mem_centralizer_single.mp g.2
+      sixK_mem_cent_iff.mp g.2
     have hgc' : (g : ↥G).1 * (β * c) = (β * c) * (g : ↥G).1 :=
       (congrArg Subtype.val hgc).symm
     exact (hKmem _).mpr (kStab_conj_mem (g : ↥G).2 hgc' hx')

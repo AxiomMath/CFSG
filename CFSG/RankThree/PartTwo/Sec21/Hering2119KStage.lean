@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering2119KLine
 import CFSG.RankThree.PartTwo.Sec21.Item2119End8ProofWeak
 import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQ
 public import CFSG.RankThree.PartTwo.Sec6.Item68
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
 
 public section
 
@@ -53,7 +55,7 @@ theorem ker_decomp {κ : G} (hκ : κ ∈ NQ Q d) (hM : Mg d a₀ a₁ f₀ f₁
   have hκd := h.ker_centralizes_d hκ hM
   have hz : ∀ y ∈ Q, y⁻¹ * (κ * y * κ⁻¹) ∈ Subgroup.zpowers d := by
     intro y hy
-    refine h.Phi_eq hy (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hκ.1 hy) ?_
+    refine h.Phi_eq hy (conj_mem_of_mem_normalizer' hκ.1 hy) ?_
     rw [h.Mg_apply hκ.1 (NQ_conj_d hκ) hy, hM, Matrix.one_mulVec]
   obtain ⟨lam, hlam⟩ : ∃ lam : G → F3, ∀ y, lam y = dl d (y⁻¹ * (κ * y * κ⁻¹)) :=
     ⟨fun y => dl d (y⁻¹ * (κ * y * κ⁻¹)), fun y => rfl⟩
@@ -120,7 +122,7 @@ theorem conj_mem_Y_of_centralizes {L F Q : Subgroup G} {e c : G}
     calc c * e = c * e * c⁻¹ * c := by group
       _ = e * c := by rw [this]
   have hLmap : L.map (MulAut.conj c).toMonoidHom = L :=
-    huniq _ (Sec6.map_conj_mem_thetaComponentsAt hce hL) (by
+    huniq _ (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hce hL) (by
       rw [Subgroup.card_map_of_injective (MulAut.conj c).injective]; exact h3)
   have hLc : ∀ u ∈ L, c * u * c⁻¹ ∈ L := by
     intro u hu
@@ -205,7 +207,7 @@ theorem stage_line {A E U : Subgroup G} {c : G} {L : Subgroup G} {d : G} {U₀ :
     (hQ.2.2.2.2 e he hed).1 hQ.2.1 hdA hdc
   have hdL : d ∈ Lf e := (hLf e he hed).2.2.2.2.1
   have hdD : d ∈ D := hL'.2.2.2 ⟨hdF, hdL⟩
-  have hDY : D ≤ Y := (Item2119End8Proof.thompsonSubgroup_le P).trans hP.le
+  have hDY : D ≤ Y := (AGLEmbedding.thompsonSubgroup_le_self P).trans hP.le
   have hTD : TData A Q D (F e ⊓ Lf e) Y d e t₀ :=
     { hAe := hAe, hA27 := hA27, hdA := hdA, hd1 := hd1, hQX := hQX, hQS := hQ.1
       hAQ := le_sup_left.trans (hAFQ e he hed), hQC := hQ.2.1, hdc := hdc, heA := he, hed := hed

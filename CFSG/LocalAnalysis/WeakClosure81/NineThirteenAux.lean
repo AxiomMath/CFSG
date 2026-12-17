@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.WeakClosure81.NineDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,27 +15,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T X : Subgroup G}
-
-private theorem nineThirteenAux_inf_center_ne_bot {T U : Subgroup G} (hT : IsPGroup 2 T)
-    (hUT : U ≤ T) (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
 
 omit [Finite G] in
 private theorem nineThirteenAux_mem_sup_iff {X T : Subgroup G}
@@ -87,7 +67,7 @@ theorem exists_conj_sylow_centralizer (h9 : Hyp9 V T) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hVnorm : (V.subgroupOf (normalizer (V : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).2 le_rfl
-  have hVp : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h9.hyp7.1
+  have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem h9.hyp7.1
   have hVT : V ≤ T := h9.sylow.le_of_normal Subgroup.le_normalizer hVnorm hVp
   have hTM : T ≤ normalizer (V : Set G) := h9.sylow.le
   have hTp : IsPGroup 2 T := h9.sylow.isPGroup
@@ -109,7 +89,7 @@ theorem exists_conj_sylow_centralizer (h9 : Hyp9 V T) :
   have hA₀ab : IsMulCommutative ↥(conjSubgroup V g) :=
     (E3.isElemAbelian_conjSubgroup h9.hyp7.1 g).1
   have hA₀2 : IsPGroup 2 (conjSubgroup V g) :=
-    B2F.isPGroup_of_isElemAbelian (E3.isElemAbelian_conjSubgroup h9.hyp7.1 g)
+    G92.isPGroup_two_of_elem (E3.isElemAbelian_conjSubgroup h9.hyp7.1 g)
   have hA₀leC : conjSubgroup V g ≤ centralizer (conjSubgroup V g : Set G) :=
     Subgroup.le_centralizer_iff_isMulCommutative.mpr hA₀ab
   have hA₀C₀ : conjSubgroup V g ≤
@@ -186,11 +166,11 @@ theorem commutator_cClos_ne_bot_of_not_normalizer_le (h9 : Hyp9 V T) (hX : X ∈
     exact N.pow_mem hk j
   have hVnorm : (V.subgroupOf (normalizer (V : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).2 le_rfl
-  have hVp : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h9.hyp7.1
+  have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem h9.hyp7.1
   have hVT : V ≤ T := h9.sylow.le_of_normal Subgroup.le_normalizer hVnorm hVp
   have hVW : V ≤ E3.wClos V 1 T := E3.le_wClos_of_mQuot_le_self h9.hyp7.1 hVT le_rfl
     (k := 1) (by rw [E3.mQuot_self]; norm_num) (by have := h9.rk_gt; omega)
-  obtain ⟨h, hhN, hhM⟩ := IsConcreteLE.not_le_iff_exists.1 h1
+  obtain ⟨h, hhN, hhM⟩ := not_le_iff_exists_mem_notMem.1 h1
   have hW1h : conjSubgroup (E3.wClos V 1 T) h = E3.wClos V 1 T :=
     (conjSubgroup_eq_iff_mem_normalizer).2 hhN
   have hVhW1 : conjSubgroup V h ≤ E3.wClos V 1 T := by
@@ -208,7 +188,7 @@ theorem commutator_cClos_ne_bot_of_not_normalizer_le (h9 : Hyp9 V T) (hX : X ∈
     rw [hVbot, Subgroup.card_bot] at h2
     omega
   have hb0ne : V ⊓ (E3.wClos V 1 T ⊓ centralizer (E3.wClos V 1 T : Set G)) ≠ ⊥ :=
-    nineThirteenAux_inf_center_ne_bot hW1two hVW hW1norm hVne
+    inf_center_ne_bot' hW1two hVW hW1norm hVne
   obtain ⟨⟨b₀, hb₀mem⟩, hb₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hb0ne
   have hb₀V : b₀ ∈ V := (Subgroup.mem_inf.1 hb₀mem).1
   have hb₀C : b₀ ∈ centralizer (E3.wClos V 1 T : Set G) := (Subgroup.mem_inf.1 hb₀mem).2.2

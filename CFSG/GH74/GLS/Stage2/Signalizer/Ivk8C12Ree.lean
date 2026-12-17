@@ -47,26 +47,6 @@ theorem hom_trivial_of_no_involutions {S Q : Type} [Group S] [Group Q] [Finite S
   rw [Nat.card_zpowers, hord] at this
   omega
 
-theorem ree812_model_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G') {f : ℕ}
-    (h : ReeTitsModel G .twistedG2 3 f) : ReeTitsModel G' .twistedG2 3 f := by
-  have h' := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e (t := .twistedG2) (n := 0) (p := 3)
-    (f := f) (Or.inr (Or.inr (Or.inl ⟨rfl, by simp [reeTitsTags], h⟩)))
-  rcases h' with ⟨hh, -⟩ | ⟨-, hh, -⟩ | ⟨-, -, hR⟩ | ⟨-, hh, -⟩
-  · exact absurd hh (by decide)
-  · exact absurd hh (by decide)
-  · exact hR
-  · exact absurd hh (by decide)
-
-theorem ree812_model_of_FRee {Y : Type} [Group Y] (h : FRee Y) :
-    ∃ f : ℕ, ReeTitsModel Y .twistedG2 3 f := by
-  obtain ⟨f, -, hlie⟩ := h
-  refine ⟨f, ?_⟩
-  rcases hlie with ⟨hh, -⟩ | ⟨-, hh, -⟩ | ⟨-, -, hR⟩ | ⟨-, hh, -⟩
-  · exact absurd hh (by decide)
-  · exact absurd hh (by decide)
-  · exact hR
-  · exact absurd hh (by decide)
-
 theorem not_two_pow_eight_dvd_ree (a : ℕ) :
     ¬ 2 ^ 8 ∣ (3 ^ (2 * a + 1)) ^ 3 * (3 ^ (2 * a + 1) - 1) * ((3 ^ (2 * a + 1)) ^ 3 + 1) := by
   intro h
@@ -129,8 +109,8 @@ theorem not_kfa_ree {Y : Type} [Group Y] {f : ℕ} (hM : ReeTitsModel Y .twisted
 theorem cellAbs_Ree : CellAbs FRee := by
   intro A _ _ zb Sb Vb J hfr hJ _ hF
   exfalso
-  obtain ⟨f, hRee⟩ := ree812_model_of_FRee hF
-  have hns : ¬ Group.IsSolvable (↥J ⧸ center ↥J) := not_isSolvable_quot_of_quasisimple hJ.1
+  obtain ⟨f, hRee⟩ := kn_ree_model hF
+  have hns : ¬ Group.IsSolvable (↥J ⧸ center ↥J) := EvenSporadicStandard.Induction.Hyp.not_isSolvable_cq_of_isQuasisimple hJ.1
   have hnk : ¬ KindFactorAll Kind.ly (↥J ⧸ center ↥J) := not_kfa_ree hRee
   obtain ⟨hZ, hcomp, -⟩ := hfr.reduce hJ hnk
   obtain ⟨φ, hφinj, -⟩ := hfr.embed_aut hJ hZ hcomp

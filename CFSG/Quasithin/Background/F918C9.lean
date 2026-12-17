@@ -26,20 +26,13 @@ theorem eq_of_secImg_eq {A B : Subgroup G} [(B.subgroupOf A).Normal] {X Y : Subg
     have h1 : secMk A B ⟨y, hYA hy⟩ ∈ secImg A B X := h.symm ▸ secMk_mem_secImg (A := A) (B := B) hy
     exact (secMk_mem_secImg_iff hBX).1 h1
 
-omit [Group G] in
-theorem tildeOf_sup' {G : Type} [Group G] {V₁ X Y : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (V₁ : Set G)) (hY : Y ≤ Subgroup.normalizer (V₁ : Set G)) :
-    tildeOf V₁ (X ⊔ Y) = tildeOf V₁ X ⊔ tildeOf V₁ Y := by
-  unfold tildeOf secImg
-  rw [Subgroup.subgroupOf_sup hX hY, Subgroup.map_sup]
-
 theorem subM_sup (hIHN : IH ≤ Subgroup.normalizer (V₁ : Set G)) {J J' : Subgroup G}
     (hJ : J ≤ IH) (hJ' : J' ≤ IH) :
     subM V₁ IH (J ⊔ J') = subM V₁ IH J ⊔ subM V₁ IH J' := by
   have hA : tildeOf V₁ J ≤ tildeOf V₁ IH := secImg_mono hJ
   have hA' : tildeOf V₁ J' ≤ tildeOf V₁ IH := secImg_mono hJ'
   unfold subM
-  rw [tildeOf_sup' (hJ.trans hIHN) (hJ'.trans hIHN), Subgroup.subgroupOf_sup hA hA']
+  rw [tildeOf_sup_eq (hJ.trans hIHN) (hJ'.trans hIHN), Subgroup.subgroupOf_sup hA hA']
 
 variable [Fact (IsElemAbelian 2 (tildeOf V₁ IH))]
 

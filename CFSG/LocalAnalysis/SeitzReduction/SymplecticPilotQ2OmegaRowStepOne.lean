@@ -5,6 +5,7 @@ public import CFSG.Blueprint.SourceQuadraticClassification
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaStepOne
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowOmega
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,7 +80,7 @@ theorem nsGlobal_inf_centralizer_eq_bot_and_odd_two (hK : Nat.card K = 2) {n : �
     (hκ : κ = .omegaPlus ∨ κ = .omegaMinus) (hglob : NsRowGlobal e t (q2GlobalKind κ)) :
     nsGlobal e ⊓ centralizer (nsGlobal e : Set G) = ⊥ ∧
       Odd (Nat.card (centralizer (nsGlobal e : Set G))) := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hLS : L ≤ nsGlobal e := le_nsGlobal hK hn e
   obtain ⟨hty, hact⟩ := hglob

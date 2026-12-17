@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Chamber
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.PureBlocks
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.BlockGeneration
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 
 public section
 
@@ -99,17 +102,6 @@ private theorem algebraMap_polar_normHypForm_v {n : ℕ} {i j : Fin n} {ω : K} 
   rw [map_add]
   ring
 
-omit [Finite K] in
-private theorem neg_eq_self_of_charP_two (z : K) : -z = z := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hzz : z + z = 0 := by rw [← two_mul, h2, zero_mul]
-  exact neg_eq_of_add_eq_zero_left hzz
-
-omit [Finite K] in
-private theorem add_self_eq_zero_of_charP_two (z : K) : z + z = 0 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  rw [← two_mul, h2, zero_mul]
-
 private theorem swap_increment {ω : K} (hω : polar (normQuad E) 1 ω = 1) (t : K) :
     (t + unitaryInvolution K 2 f t) * ω -
         (t * unitaryInvolution K 2 f ω + ω * unitaryInvolution K 2 f t) = t := by
@@ -127,7 +119,7 @@ private theorem swap_increment {ω : K} (hω : polar (normQuad E) 1 ω = 1) (t :
             (t * unitaryInvolution K 2 f ω + unitaryInvolution K 2 f t * ω) := by ring
     _ = t * (ω - unitaryInvolution K 2 f ω) := by ring
     _ = t * (ω + unitaryInvolution K 2 f ω) := by
-          rw [sub_eq_add_neg, neg_eq_self_of_charP_two]
+          rw [sub_eq_add_neg, charTwo_neg]
     _ = t * (unitaryInvolution K 2 f ω + ω) := by rw [add_comm]
     _ = t := by rw [hω', mul_one]
 
@@ -193,7 +185,7 @@ private theorem eichler_swap_coord_i {n : ℕ} {i j : Fin n} (hij : i ≠ j) {ω
     (eichler (normHypForm E n) (((0, 0), Pi.single i 1 + Pi.single j 1) : NormV F K n)
         (((0, 0), Pi.single i ω + Pi.single j ω) : NormV F K n) x).2 i = x.2 j := by
   have hxi : x.2 i + (x.2 i + x.2 j) = x.2 j := by
-    rw [← add_assoc, add_self_eq_zero_of_charP_two, zero_add]
+    rw [← add_assoc, add_self_K, zero_add]
   have hinc := swap_increment E hω (x.2 i + x.2 j)
   rw [eichler_swap_coord E hij hω x i]
   simp only [Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hij, add_zero]
@@ -215,7 +207,7 @@ private theorem eichler_swap_coord_j {n : ℕ} {i j : Fin n} (hij : i ≠ j) {ω
         (((0, 0), Pi.single i ω + Pi.single j ω) : NormV F K n) x).2 j = x.2 i := by
   have hxj : x.2 j + (x.2 i + x.2 j) = x.2 i := by
     rw [add_comm (x.2 i) (x.2 j), ← add_assoc,
-      add_self_eq_zero_of_charP_two, zero_add]
+      add_self_K, zero_add]
   have hinc := swap_increment E hω (x.2 i + x.2 j)
   rw [eichler_swap_coord E hij hω x j]
   simp only [Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hij), zero_add]

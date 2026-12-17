@@ -15,21 +15,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {H : Type} [Group H]
 
-theorem not_isSimpleGroup_of_equiv_prod {D A : Type*} [Group D] [Group A] [Nontrivial A]
-    (ψ : D ≃* A × A) : ¬ IsSimpleGroup D := by
-  intro hD
-  have : IsSimpleGroup (A × A) := ψ.symm.isSimpleGroup
-  obtain ⟨a, ha⟩ := exists_ne (1 : A)
-  set N : Subgroup (A × A) := (⊤ : Subgroup A).prod (⊥ : Subgroup A) with hN
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · have hm : ((a, 1) : A × A) ∈ N := mem_prod.mpr ⟨mem_top a, one_mem _⟩
-    rw [h, mem_bot] at hm
-    exact ha (congrArg Prod.fst hm)
-  · have hm : ((1, a) : A × A) ∈ N := by
-      rw [h]
-      exact mem_top _
-    exact ha (mem_bot.mp (mem_prod.mp hm).2)
-
 theorem benderSylow_of_sharpOutcome_suzuki [Finite H] {A : Subgroup H} {t : H} {n : ℕ}
     (hS : GMSK.SharpOutcome (fun D _ => LieModel D .PSp 2 2 n) H A t) (htt : t * t = 1)
     (hodd : Odd n) (h3 : 3 ≤ n) (hAt : A ≤ centralizer ({t} : Set H)) {V : Subgroup H}

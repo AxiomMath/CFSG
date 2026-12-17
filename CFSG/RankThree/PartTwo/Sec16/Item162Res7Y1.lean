@@ -54,7 +54,7 @@ theorem card_A (h : Conf683 A c L Y₁ Y₂ S b Lb) : Nat.card A = 27 := by
 theorem mem_of_pow_three_centralizes (h : Conf683 A c L Y₁ Y₂ S b Lb) {x : G}
     (hx3 : x ^ 3 = 1) (hx : A ≤ Subgroup.centralizer ({x} : Set G)) : x ∈ A := by
   have hsup : CFSG.Assembly.IsElemAbelian 3 (A ⊔ Subgroup.zpowers x) :=
-    isElemAbelian_sup_zpowers (isElemAbelian_A h) hx3 fun e he =>
+    LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers (isElemAbelian_A h) hx3 fun e he =>
       Subgroup.mem_centralizer_singleton_iff.mp (hx he)
   have heq : A ⊔ Subgroup.zpowers x = A :=
     h.sec15R.toSec14Std.chosen136.1.2.1 _ hsup le_sup_left

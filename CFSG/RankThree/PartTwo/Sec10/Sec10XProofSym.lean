@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec10.Item1014Proof
 public import CFSG.RankThree.PartTwo.Sec6.Item612Core
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -19,33 +22,6 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem mem_closure_pair_of_commute {x y : G} (hxy : x * y = y * x) {z : G}
-    (hz : z ∈ Subgroup.closure ({x, y} : Set G)) : ∃ i j : ℤ, z = x ^ i * y ^ j := by
-  induction hz using Subgroup.closure_induction with
-  | mem w hw =>
-    rcases hw with rfl | hw
-    · exact ⟨1, 0, by simp⟩
-    · rw [Set.mem_singleton_iff] at hw
-      subst hw
-      exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul u v _ _ hu hv =>
-    obtain ⟨i, j, rfl⟩ := hu
-    obtain ⟨k, l, rfl⟩ := hv
-    refine ⟨i + k, j + l, ?_⟩
-    have hcom : y ^ j * x ^ k = x ^ k * y ^ j :=
-      (Commute.zpow_zpow (hxy : Commute x y) k j).eq.symm
-    calc x ^ i * y ^ j * (x ^ k * y ^ l) = x ^ i * (y ^ j * x ^ k) * y ^ l := by group
-      _ = x ^ i * (x ^ k * y ^ j) * y ^ l := by rw [hcom]
-      _ = x ^ (i + k) * y ^ (j + l) := by rw [zpow_add, zpow_add]; group
-  | inv u _ hu =>
-    obtain ⟨i, j, rfl⟩ := hu
-    refine ⟨-i, -j, ?_⟩
-    have hcom : y ^ (-j) * x ^ (-i) = x ^ (-i) * y ^ (-j) :=
-      (Commute.zpow_zpow (hxy : Commute x y) (-i) (-j)).eq.symm
-    calc (x ^ i * y ^ j)⁻¹ = y ^ (-j) * x ^ (-i) := by group
-      _ = x ^ (-i) * y ^ (-j) := hcom
-
 theorem closure_le_closure_of_mem {a' c e : G} (he : e ∈ Subgroup.closure ({a', c} : Set G)) :
     Subgroup.closure ({e, c} : Set G) ≤ Subgroup.closure ({a', c} : Set G) := by
   rw [Subgroup.closure_le]
@@ -55,9 +31,6 @@ theorem closure_le_closure_of_mem {a' c e : G} (he : e ∈ Subgroup.closure ({a'
   · rw [Set.mem_singleton_iff] at hy
     subst hy
     exact Subgroup.subset_closure (by simp)
-
-theorem zpow_eq_zpow_emod_three {x : G} (hx : x ^ 3 = 1) (i : ℤ) : x ^ i = x ^ (i % 3) :=
-  zpow_eq_zpow_emod i (by exact_mod_cast hx)
 
 variable [Finite G]
 
@@ -157,7 +130,7 @@ theorem card_closure_a_c (h : Sec10Std G A c L a R) :
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_left (h.comm h.mem_A h.a_mem) k).eq
   rw [hcl, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-    (disjoint_zpowers_of_pow_three ha3 (a_not_mem_zpowers_c h)), Nat.card_zpowers,
+    (CFSG.disjoint_zpowers_of_not_mem ha3 (a_not_mem_zpowers_c h)), Nat.card_zpowers,
     Nat.card_zpowers, h.orderOf_c, orderOf_eq_prime ha3 h.a_ne_one]
 
 theorem exists_eq_zpow_of_mem_closure (h : Sec10Std G A c L a R) {e : G}
@@ -165,7 +138,7 @@ theorem exists_eq_zpow_of_mem_closure (h : Sec10Std G A c L a R) {e : G}
     ∃ i j : ℤ, e = a ^ i * c ^ j ∧ i % 3 ≠ 0 := by
   obtain ⟨i, j, rfl⟩ := mem_closure_pair_of_commute (h.comm h.a_mem h.mem_A) he
   refine ⟨i, j, rfl, fun hi => hec ?_⟩
-  rw [zpow_eq_zpow_emod_three (h.pow_three h.a_mem) i, hi, zpow_zero, one_mul]
+  rw [zpow_emod_three (h.pow_three h.a_mem) i, hi, zpow_zero, one_mul]
   exact Subgroup.zpow_mem_zpowers c j
 
 theorem inducesOuterTheta_of_mem_closure (h : Sec10Std G A c L a R) {e : G}
@@ -199,7 +172,7 @@ theorem inducesOuterTheta_of_mem_closure (h : Sec10Std G A c L a R) {e : G}
     have : i % 3 = 1 ∨ i % 3 = 2 := by omega
     rcases this with h1 | h1 <;> rw [Int.mul_emod, h1] <;> norm_num
   have hpow := Subgroup.zpow_mem _ hmem i
-  rw [← zpow_mul, zpow_eq_zpow_emod_three ha3, hii, zpow_one] at hpow
+  rw [← zpow_mul, zpow_emod_three ha3, hii, zpow_one] at hpow
   exact hpow
 
 theorem sec10Std_change_a (h : Sec10Std G A c L a R) {e : G} (heA : e ∈ A)
@@ -244,7 +217,7 @@ theorem inf_centralizer_eq_of_mem_closure (h : Sec10Std G A c L a R) {e : G}
       have : i % 3 = 1 ∨ i % 3 = 2 := by omega
       rcases this with h1 | h1 <;> rw [Int.mul_emod, h1] <;> norm_num
     have h3 := h2.zpow_right i
-    rw [← zpow_mul, zpow_eq_zpow_emod_three ha3, hii, zpow_one] at h3
+    rw [← zpow_mul, zpow_emod_three ha3, hii, zpow_one] at h3
     exact h3
   · intro hx
     exact ((Commute.zpow_right (hx : Commute x a) i).mul_right (hxc.zpow_right j))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithD310UBeta
 public import CFSG.Quasithin.Background.SmithD39TwoMult
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -118,10 +119,6 @@ theorem conj_eq_or_eq_inv {G : Type*} [Group G] [Finite G] {P : Subgroup G} (hP 
       norm_cast
     exact (inv_eq_of_mul_eq_one_left this).symm
 
-private theorem subgroupOf_isSubnormal_of_open {X : Type*} [Group X] {A B : Subgroup X}
-    (h : CFSG.Open.IsSubnormal A B) : (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
-
 theorem commute_of_mem_cComp {G : Type*} [Group G] [Finite G] {M K K' : Subgroup G}
     (hK : K ∈ cComp M) (hKq : CFSG.IsQuasisimple ↥K) (hK' : K' ∈ cComp M)
     (hK'q : CFSG.IsQuasisimple ↥K') (hne : K ≠ K') : ∀ x ∈ K, ∀ y ∈ K', x * y = y * x := by
@@ -131,7 +128,7 @@ theorem commute_of_mem_cComp {G : Type*} [Group G] [Finite G] {M K K' : Subgroup
       CFSG.IsComponent (J.subgroupOf M) := fun {J} hJ hJq =>
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (le_of_mem_cComp hJ)).symm hJq,
-      subgroupOf_isSubnormal_of_open (subnormal_of_mem_cComp hJ)⟩
+      Open.IsSubnormal.subgroupOf (subnormal_of_mem_cComp hJ)⟩
   rcases CFSG.LocalCores.distinct_components_commute (hc hK hKq) (hc hK' hK'q) with h | h
   · exfalso
     apply hne
@@ -288,13 +285,6 @@ theorem exists_chief_section_le {W : Type} [CommGroup W] [Finite W] {G K : Subgr
     calc commSub D K = commSub (commSub D K) K := (commSub_commSub_eq hperf D).symm
       _ ≤ commSub J K := commSub_mono hUJ' le_rfl
       _ ≤ U := h1
-
-private theorem rk_map_add {G H : Type*} [Group G] [Group H] [Finite G] [Finite H] (K : Subgroup G)
-    (f : G →* H) : rk ↥(K.map f) + rk ↥(K ⊓ f.ker) = rk ↥K := by
-  have h1 := B1More.card_map_mul_card_inf_ker K f
-  unfold rk
-  simp only [Nat.padicValNat_def]
-  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
 
 theorem rkIdx_fixV_autSec_le_nB {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)}
     {Q : Type*} [CommGroup Q] [Finite Q] [MulDistribMulAction ↥M Q] (π : W →* Q)
@@ -483,7 +473,7 @@ theorem exists_three_copies_sec [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     rw [B5.range_secHom] at h1
     exact Subgroup.isPerfect_iff.1 h1
   have hirrG : XMod.IsIrrSec ↥(autSec G X U) (⊥ : Subgroup (Sec X U)) ⊤ :=
-    B5.isIrrSec_autSec hUX (fun J hJ hUJ hJX => hirr J (B1.le_stabSub_of_invariant hJ) hUJ hJX)
+    B5.isIrrSec_autSec hUX (fun J hJ hUJ hJX => hirr J (le_stabSub_of_forall hJ) hUJ hJX)
       hGX hGU
   have hautG : autSec G X U = autSec L X U ⊔ autSec H X U := by
     rw [hautL, hautH, ← Subgroup.map_sup, ← Subgroup.subgroupOf_sup le_sup_left le_sup_right,
@@ -542,15 +532,6 @@ theorem exists_three_copies_sec [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     XMod.isInv_top XMod.isInv_top hirr' hcomm' hR hg'L hg'4 hg'2
   exact ⟨Y₁, hY₁, fun P hP => h3 P hP, fun p hp hpY r => hfix p hp hpY r trivial⟩
 
-theorem conj_mem_centSec' {X U : Subgroup W} {h g : MulAut W} (hhX : h ∈ stabSub X)
-    (hhU : h ∈ stabSub U) (hg : g ∈ centSec X U) : h * g * h⁻¹ ∈ centSec X U := by
-  refine ⟨(stabSub X).mul_mem ((stabSub X).mul_mem hhX hg.1) ((stabSub X).inv_mem hhX),
-    fun w hw => ?_⟩
-  have h1 : h⁻¹ w ∈ X := ((stabSub X).inv_mem hhX w).2 hw
-  have h2 := hg.2 _ h1
-  have h3 : h (g (h⁻¹ w) * (h⁻¹ w)⁻¹) ∈ U := (hhU _).2 h2
-  simpa [MulAut.mul_apply, map_mul, map_inv] using h3
-
 theorem le_centralizer_of_centSec {K A : Subgroup (MulAut W)} {X U : Subgroup W}
     (hKq : CFSG.IsQuasisimple ↥K) (hKX : K ≤ stabSub X) (hKU : K ≤ stabSub U)
     (hAK : A ≤ Subgroup.normalizer (K : Set (MulAut W))) (hnt : ¬ K ≤ centSec X U) :
@@ -561,7 +542,7 @@ theorem le_centralizer_of_centSec {K A : Subgroup (MulAut W)} {X U : Subgroup W}
   have hN : ((centSec X U).subgroupOf K).Normal := by
     refine ⟨fun n hn k => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact conj_mem_centSec' (hKX k.2) (hKU k.2) hn
+    exact n1_conj_mem_centSec (hKX k.2) (hKU k.2) hn
   have hNc : (centSec X U).subgroupOf K ≤ Subgroup.center ↥K := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hKq hN with h | h
     · exfalso
@@ -584,23 +565,11 @@ theorem le_centralizer_of_centSec {K A : Subgroup (MulAut W)} {X U : Subgroup W}
   · rw [commutatorElement_def]
     exact K.mul_mem (haN l hl) (K.inv_mem hl)
   · have h1 : l * a⁻¹ * l⁻¹ ∈ centSec X U :=
-      conj_mem_centSec' (hKX hl) (hKU hl) ((centSec X U).inv_mem ha.2)
+      n1_conj_mem_centSec (hKX hl) (hKU hl) ((centSec X U).inv_mem ha.2)
     have h2 : ⁅a, l⁆ = a * (l * a⁻¹ * l⁻¹) := by
       simp [commutatorElement_def, mul_assoc]
     rw [h2]
     exact (centSec X U).mul_mem ha.2 h1
-
-theorem fixed_eq_fixV (P : Subgroup (MulAut W)) :
-    XMod.fixed ↥P (⊤ : Subgroup W) = fixV P := by
-  ext w
-  exact ⟨fun h p hp => h.2 ⟨p, hp⟩, fun h => ⟨trivial, fun p => h p p.2⟩⟩
-
-theorem nB_top_eq_rkIdx [Finite W] (P : Subgroup (MulAut W)) :
-    Z391.nB P (⊤ : Subgroup W) = rkIdx (fixV P) := by
-  unfold Z391.nB
-  rw [fixed_eq_fixV, top_inf_eq, rk_top]
-  have := rk_add_rkIdx (fixV P)
-  omega
 
 end Sections
 
@@ -1041,7 +1010,7 @@ theorem exists_ne_fixed_isoSum (hS : D310USit M T L V t A r k) {K E : Subgroup (
 
 theorem le_stabSub_fixV (hS : D310USit M T L V t A r k) {G : Subgroup (MulAut W)}
     (hGM : G ≤ M) : G ≤ stabSub (fixV L) := by
-  refine B1.le_stabSub_of_invariant fun g hg w hw => mem_fixV.2 fun l hl => ?_
+  refine le_stabSub_of_forall fun g hg w hw => mem_fixV.2 fun l hl => ?_
   have hl' : g⁻¹ * l * g ∈ L := by
     have h1 := (Subgroup.mem_normalizer_iff.1 (hS.M_le_normalizer (M.inv_mem (hGM hg))) l).1 hl
     rwa [inv_inv] at h1
@@ -1069,7 +1038,7 @@ theorem exists_chief_of_ne (hS : D310USit M T L V t A r k) {G K : Subgroup (MulA
     rw [Subgroup.mem_comap, (hker w).2 hw]
     exact S'.one_mem
   have hGD : G ≤ stabSub (S'.comap π) := by
-    refine B1.le_stabSub_of_invariant fun g hg w hw => ?_
+    refine le_stabSub_of_forall fun g hg w hw => ?_
     rw [Subgroup.mem_comap] at hw ⊢
     exact hGS' g hg (π w) hw
   have hnt : ¬ commSub (S'.comap π) K ≤ fixV L := by
@@ -1274,7 +1243,7 @@ theorem exists_irr_side (hS : D310USit M T L V t A r k)
     (le_commSub_sup hS ((le_sup_left : L ≤ G).trans hGX) hU) hgL hg4 hg2
   have hAH : autSec A X U ≤ autSec H X U := autSec_mono le_sup_right X U
   have hc1 := h3 _ hAH
-  rw [nB_top_eq_rkIdx] at hc1
+  rw [SmithD391.nB_top_eq_rkIdx] at hc1
   have hAmap : (A.subgroupOf M).map M.subtype = A := Subgroup.map_subgroupOf_eq_of_le hAM
   have hc2 := rkIdx_fixV_autSec_le_nB (M := M) π (fun g w => rfl) (A.subgroupOf M) hUX
     (by rw [hπ, QuotientGroup.ker_mk', modFix_top_eq]; exact hU)

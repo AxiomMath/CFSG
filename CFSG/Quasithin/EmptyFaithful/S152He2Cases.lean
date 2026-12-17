@@ -74,9 +74,9 @@ theorem cases15212_of_prop134He
       · have hmem : conjByElt g L ∈ conjSubgroupsBy Mc L := ⟨g, hg, rfl⟩
         rw [horb] at hmem
         obtain ⟨t, ht, hgt⟩ := hmem
-        have h1 : conjByElt t L = L := A38.map_conj_eq_iff.mpr (hTL ht)
+        have h1 : conjByElt t L = L := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hTL ht)
         have h2 : conjByElt g L = L := by rw [hgt]; exact h1
-        exact A38.map_conj_eq_iff.mp h2
+        exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h2
       · exact (hXL.trans (conjClosure_le fun g hg l hl =>
           (Subgroup.mem_normalizer_iff.mp (hTL hg) l).mp hl))
     rcases hcases with ⟨⟨t, htSN, htL, hPeq, -⟩, htype⟩ | ⟨hTL, htype⟩ | ⟨hTL, -, hcyc⟩ |

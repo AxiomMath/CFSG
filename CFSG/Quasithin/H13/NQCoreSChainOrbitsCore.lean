@@ -7,6 +7,9 @@ public import CFSG.Quasithin.H13.NQRigidAsmPairData
 public import CFSG.Quasithin.H13.NQRigidAsmSubgroupOf
 public import CFSG.Quasithin.H13.NQTermComponentOrbits
 public import CFSG.Quasithin.SteinbergCCRankOneSplitting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A3Structure36AQuasi
 
 public section
 
@@ -78,7 +81,7 @@ theorem sc_orbits_core (hB1 : StmtEscapingComponentAction)
   have hrkE : ∀ r : ℕ, r.Prime → r ≠ 2 → CFSG.pRank r (H ⧸ C) ≤ 2 := by
     intro r hr hr2
     have : Fact r.Prime := ⟨hr⟩
-    have h1 := CFSG.SectionRank.pRank_quotient_two_group _ hC2 hr hr2
+    have h1 := Ch4.CentK.pRank_quotient_two_top _ hC2 hr hr2
     have h2 := hSQT r hr hr2
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h2 ⊢
     exact h1.trans_le h2
@@ -103,7 +106,7 @@ theorem sc_orbits_core (hB1 : StmtEscapingComponentAction)
   have hZ13 : Nat.card (center (K.map π)) = 1 ∨ Nat.card (center (K.map π)) = 3 := by
     have hJcc : K.map π ∈ cComp (⊤ : Subgroup (H ⧸ C)) :=
       mem_cComp_top_iff_isCComponent.mpr (NQBlock.isCComponent_of_isComponent hJc)
-    exact card_center_of_a36Common' hJc.1 (h36 _ hQ' _ hJcc).2.1
+    exact SBc13.card_center_of_quasisimple hJc.1 (h36 _ hQ' _ hJcc).2.1
   have hJSQ : CFSG.SectionRank.IsSQTKCat (K.map π) := hESQ.subgroup _
   have hZJ : ¬ p ∣ Nat.card (center (K.map π)) := hcen _ hJc.1 hJSQ p hp hp5
   have hJXne : ⁅K.map π, X.map π⁆ ≠ ⊥ := by
@@ -112,7 +115,7 @@ theorem sc_orbits_core (hB1 : StmtEscapingComponentAction)
     rw [commutator_eq_bot_iff_le_centralizer] at h1
     exact h1.trans (centralizer_le_normalizer _)
   have hQX : A ≤ normalizer (((CFSG.pCore 2 X).map X.subtype : Subgroup H) : Set H) :=
-    hNA.ge.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    hNA.ge.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hAN : A ≤ normalizer (X : Set H) := hNA.ge
   refine ⟨hFA, hcomm, hcyc, K, hKc, hKq, hKA, hJc, hJX, hKC, hXK, hKXeq, hZ13, ?_⟩
   by_cases hKn : K.Normal
@@ -148,7 +151,7 @@ theorem sc_orbits_core (hB1 : StmtEscapingComponentAction)
     set J₂ := K₂.map π with hJ₂
     have hJ₂c : CFSG.IsComponent J₂ := by
       rw [hJ₂, hK₂, map_conjugate_hom]
-      exact NQTerm.isComponent_conjugate hJc _
+      exact ComponentClassification.UnbalancedLayer.isComponent_conjugate hJc _
     have hJne : J₁ ≠ J₂ := fun heq =>
       hh₀ (eq_of_map_eq_of_isCComponent hCsolv hK₂c hKc heq.symm)
     have hJcomm : ⁅J₁, J₂⁆ = ⊥ := by
@@ -162,15 +165,15 @@ theorem sc_orbits_core (hB1 : StmtEscapingComponentAction)
       exact hJcomm
     have hXK₂ : X ≤ normalizer (K₂ : Set H) := by
       intro x hx
-      rw [← conjugate_eq_self_iff]
+      rw [← OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff]
       rcases hdich (h₀ * x) with h1 | h1
       · exfalso
-        have h2 : CFSG.conjugate K x = K := conjugate_eq_self_iff.mpr (hXK hx)
-        rw [← conjugate_conjugate] at h1
+        have h2 : CFSG.conjugate K x = K := OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr (hXK hx)
+        rw [← A7.conjugate_conjugate_eq_conjugate_mul] at h1
         apply hh₀
         have h3 : CFSG.conjugate K₂ x = CFSG.conjugate K x := by rw [h2]; exact h1
-        exact conjugate_injective h3
-      · rw [← conjugate_conjugate] at h1
+        exact RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h3
+      · rw [← A7.conjugate_conjugate_eq_conjugate_mul] at h1
         rw [h1]
     have hJconj : CFSG.conjugate J₁ (π h₀) ≠ J₁ := by
       rw [hJ₁, ← map_conjugate_hom]
@@ -246,17 +249,17 @@ theorem sc_orbits_core (hB1 : StmtEscapingComponentAction)
         intro hd
         exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd))
       rw [CFSG.SectionRank.pRank_eq_open_pRank_top, ← CFSG.SectionRank.pRank_quotient_eq _ hK'p,
-        ← CFSG.SectionRank.pRank_eq_open_pRank_top, pRank_congr hp.one_lt e]
+        ← CFSG.SectionRank.pRank_eq_open_pRank_top, RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt e]
     have hrkK₁ : CFSG.pRank p K ≤ 1 := (hrkEq K hKc).trans_le hrk₁.le
     have hrkK₂ : CFSG.pRank p K₂ ≤ 1 := (hrkEq K₂ hK₂c).trans_le hrk₂.le
     have hrkK₁' : CFSG.pRank p (K.subgroupOf K₀) ≤ 1 := by
-      rw [pRank_congr hp.one_lt (subgroupOfEquivOfLe hK₁K₀)]
+      rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt (subgroupOfEquivOfLe hK₁K₀)]
       exact hrkK₁
     have hrkK₂' : CFSG.pRank p (K₂.subgroupOf K₀) ≤ 1 := by
-      rw [pRank_congr hp.one_lt (subgroupOfEquivOfLe hK₂K₀)]
+      rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt (subgroupOfEquivOfLe hK₂K₀)]
       exact hrkK₂
     have hIK₀ : ¬ p ∣ Nat.card (K.subgroupOf K₀ ⊓ K₂.subgroupOf K₀ : Subgroup K₀) := by
-      rw [← subgroupOf_inf, card_subgroupOf_of_le (inf_le_left.trans hK₁K₀)]
+      rw [← subgroupOf_inf, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hK₁K₀)]
       exact hI
     have hsplit : ∀ P : Subgroup H, IsSylowOf p P X →
         Nat.card P = p ^ 2 ∧ (P ⊓ K) ⊔ (P ⊓ K₂) = P ∧ (P ⊓ K) ⊓ (P ⊓ K₂) = ⊥ ∧
@@ -294,25 +297,25 @@ theorem sc_orbits_core (hB1 : StmtEscapingComponentAction)
       obtain ⟨hPcard, hP₁card, hP₂card, hdisj, -, hPsup, -⟩ :=
         SteinbergCC.rank_one_normal_product_exponent_prime_intersection_splitting hp hsup hIK₀
           hrkK₁' hrkK₂' hPK₀p hPK₀nc hexpK₀
-      rw [← subgroupOf_inf, card_subgroupOf_of_le (inf_le_left.trans hPK₀)] at hP₁card
-      rw [← subgroupOf_inf, card_subgroupOf_of_le (inf_le_left.trans hPK₀)] at hP₂card
+      rw [← subgroupOf_inf, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hPK₀)] at hP₁card
+      rw [← subgroupOf_inf, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hPK₀)] at hP₂card
       rw [← subgroupOf_inf, ← subgroupOf_inf, ← subgroupOf_sup (inf_le_left.trans hPK₀)
         (inf_le_left.trans hPK₀)] at hPsup
       have hPsup' : (PH ⊓ K) ⊔ (PH ⊓ K₂) = PH :=
-        subgroupOf_injective_of_le (sup_le (inf_le_left.trans hPK₀) (inf_le_left.trans hPK₀))
+        eq_of_subgroupOf_eq' (sup_le (inf_le_left.trans hPK₀) (inf_le_left.trans hPK₀))
           hPK₀ hPsup
       have hPinf : (PH ⊓ K) ⊓ (PH ⊓ K₂) = ⊥ := by
         have h1 := disjoint_iff.mp hdisj
         rw [← subgroupOf_inf, ← subgroupOf_inf, ← subgroupOf_inf] at h1
         exact (subgroupOf_eq_bot_iff_of_le (inf_le_left.trans (inf_le_left.trans hPK₀))).mp h1
       refine ⟨?_, hPsup', hPinf, hP₁card, hP₂card⟩
-      rw [← hPcard, card_subgroupOf_of_le hPK₀]
+      rw [← hPcard, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hPK₀]
     have hcardX : Nat.card (X ⧸ CFSG.pCore 2 X) = p ^ 2 := by
       obtain ⟨PH, hPH⟩ := CFSG.ABGLocalTools.exists_isSylowOf p X
       obtain ⟨P₀, hP₀⟩ := hPH.exists_sylow_eq_subgroupOf
       rw [← Nat.card_congr (MulEquiv.ofBijective _
         (NQTerm.sylow_bijective_coreQuot hp2 hXp P₀)).toEquiv, hP₀,
-        card_subgroupOf_of_le hPH.le]
+        LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hPH.le]
       exact (hsplit PH hPH).1
     have hthinJ := hthin _ hESQ J₁ hJc (π h₀) hJconj
     refine ⟨h₀, hh₀, hdich, hJ₂c, hK₁n, hK₂n, hK₀n, hXK₀, hXK₂, ?_, ?_, hrk₁, hrk₂, hthinJ,

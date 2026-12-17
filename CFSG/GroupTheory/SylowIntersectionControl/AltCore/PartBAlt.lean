@@ -96,7 +96,7 @@ theorem isPIsolatedOver_alternatingGroup_fixSet [DecidablePred (· ∈ fixSet H)
       obtain ⟨σ, rfl⟩ := (mem_range_ofSubtype_iff (p := (· ∈ fixSet H)) (g := g)).mpr
         fun z hz => by
         by_contra h
-        exact (mem_support.mp hz) ((mem_inf.mp hg).1 z h)
+        exact (mem_supportFinset_iff.mp hz) ((mem_inf.mp hg).1 z h)
       refine ⟨σ, ?_, rfl⟩
       rw [SetLike.mem_coe, mem_alternatingGroup, ← sign_ofSubtype]
       exact (mem_inf.mp hg).2

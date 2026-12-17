@@ -4,6 +4,15 @@ public import CFSG.Quasithin.SteinbergBSA7ReversalOvergroup
 public import CFSG.LocalAnalysis.SteinbergBVA7ConjugateCentralizerIndex
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAlt3
 public import CFSG.Dihedral.Glauberman.DicksonMaxExist
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Foundations.Basic_6
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -19,23 +28,6 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-theorem eq_of_mem_of_card_eq_two {E : Subgroup G} (hE : Nat.card E = 2) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨y, z, hyz, hyz'⟩ := Nat.card_eq_two_iff.1 hE
-  have hmem : ∀ w : E, w = y ∨ w = z := fun w => by
-    have : w ∈ ({y, z} : Set E) := hyz' ▸ Set.mem_univ w
-    simpa using this
-  have ha1' : (⟨a, ha⟩ : E) ≠ 1 := fun h => ha1 (congrArg Subtype.val h)
-  have hb1' : (⟨b, hb⟩ : E) ≠ 1 := fun h => hb1 (congrArg Subtype.val h)
-  have key : (⟨a, ha⟩ : E) = ⟨b, hb⟩ := by
-    rcases hmem 1 with h1 | h1 <;> rcases hmem ⟨a, ha⟩ with h2 | h2 <;>
-      rcases hmem ⟨b, hb⟩ with h3 | h3
-    all_goals first
-      | exact h2.trans h3.symm
-      | exact absurd (h2.trans h1.symm) ha1'
-      | exact absurd (h3.trans h1.symm) hb1'
-  exact congrArg Subtype.val key
-
 theorem eq_of_le_of_prime_relIndex {E W U : Subgroup G} (hEW : E ≤ W) (hWU : W ≤ U)
     (hp : (E.relIndex U).Prime) (hne : ¬ W ≤ E) : W = U := by
   have hmul := relIndex_mul_relIndex E W U hEW hWU
@@ -45,38 +37,14 @@ theorem eq_of_le_of_prime_relIndex {E W U : Subgroup G} (hEW : E ≤ W) (hWU : W
     exact absurd (relIndex_eq_one.1
       (Nat.eq_of_mul_eq_mul_right hp.pos (hmul.trans (one_mul _).symm))) hne
 
-theorem conj_mem_centralizer {W : Subgroup G} {g z : G} (hg : g ∈ normalizer (W : Set G))
-    (hz : z ∈ centralizer (W : Set G)) : g * z * g⁻¹ ∈ centralizer (W : Set G) := by
-  rw [mem_centralizer_iff] at hz ⊢
-  intro w hw
-  have hw' : g⁻¹ * w * g ∈ W := by
-    refine (mem_normalizer_iff.1 hg _).2 ?_
-    rwa [show g * (g⁻¹ * w * g) * g⁻¹ = w by group]
-  have h := hz _ hw'
-  calc w * (g * z * g⁻¹) = g * ((g⁻¹ * w * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * w * g)) * g⁻¹ := by rw [h]
-    _ = g * z * g⁻¹ * w := by group
-
 theorem mem_normalizer_conjugate {W : Subgroup G} {g x : G}
     (h : x * g * x⁻¹ ∈ normalizer (W : Set G)) :
     g ∈ normalizer ((CFSG.conjugate W x : Subgroup G) : Set G) := by
   rw [mem_normalizer_iff]
   intro z
-  rw [mem_conjugate_iff_conj, mem_conjugate_iff_conj,
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv,
     show x * (g * z * g⁻¹) * x⁻¹ = (x * g * x⁻¹) * (x * z * x⁻¹) * (x * g * x⁻¹)⁻¹ by group]
   exact (mem_normalizer_iff.1 h) _
-
-theorem le_or_le_of_forall_mem_or {H K₁ K₂ : Subgroup G} (h : ∀ z ∈ H, z ∈ K₁ ∨ z ∈ K₂) :
-    H ≤ K₁ ∨ H ≤ K₂ := by
-  by_contra hcon
-  rw [not_or] at hcon
-  obtain ⟨a, haH, haK⟩ := IsConcreteLE.not_le_iff_exists.1 hcon.1
-  obtain ⟨b, hbH, hbK⟩ := IsConcreteLE.not_le_iff_exists.1 hcon.2
-  have ha2 : a ∈ K₂ := (h a haH).resolve_left haK
-  have hb1 : b ∈ K₁ := (h b hbH).resolve_right hbK
-  rcases h (a * b) (mul_mem haH hbH) with hab | hab
-  · exact haK (by simpa using mul_mem hab (inv_mem hb1))
-  · exact hbK (by simpa using mul_mem (inv_mem ha2) hab)
 
 end Helpers
 
@@ -150,14 +118,14 @@ theorem block_structure {K P U Q D : Subgroup G} (hK : IsShort2 K)
     · rw [commutatorElement_def]
       exact mul_mem ((mem_normalizer_iff.1 (hPK hqP) k).1 hk) (inv_mem hk)
     · rw [commutatorElement_def, show q * k * q⁻¹ * k⁻¹ = q * (k * q⁻¹ * k⁻¹) by group]
-      exact mul_mem hqC (conj_mem_centralizer (hKN hk) (inv_mem hqC))
+      exact mul_mem hqC (conj_mem_centralizer_of_mem_normalizer (hKN hk) (inv_mem hqC))
   have hUQ : U ≤ P ⊓ centralizer (U : Set G) := le_inf hUP hab
   have hKQ : K ≤ normalizer ((P ⊓ centralizer (U : Set G) : Subgroup G) : Set G) := by
-    refine ReversalOvergroup.le_normalizer_of_conj_mem fun k hk q hq => ?_
+    refine le_normalizer_of_forall_conj fun k hk q hq => ?_
     have h1 : ⁅k, q⁆ ∈ U := hcommQK (by rw [commutator_comm]; exact commutator_mem_commutator hk hq)
     rw [show k * q * k⁻¹ = ⁅k, q⁆ * q by rw [commutatorElement_def]; group]
     exact mul_mem (hUQ h1) hq
-  have hPQ := le_normalizer_inf_centralizer hPU
+  have hPQ := s14111_le_normalizer_inf_centralizer hPU
   have hDU : P ⊓ centralizer (K : Set G) ≤ centralizer (U : Set G) :=
     inf_le_right.trans (centralizer_le (SetLike.coe_subset_coe.2 hUK))
   have hQUD : P ⊓ centralizer (U : Set G) ≤ U ⊔ P ⊓ centralizer (K : Set G) := by
@@ -261,12 +229,12 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
     have h := relIndex_mul_card U K
     rw [inf_of_le_left hUK, hcard, hK12] at h
     omega
-  have hxP : CFSG.conjugate P x = P := conjugate_eq_self_of_mem_normalizer hx
+  have hxP : CFSG.conjugate P x = P := conjugate_of_mem_normalizer hx
   have hAP : A ≤ P := by
     rw [hA]
     intro z hz
-    rw [← hxP, mem_conjugate_iff_conj]
-    rw [mem_conjugate_iff_conj] at hz
+    rw [← hxP, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hz
     exact hUP hz
   have hPA : P ≤ normalizer (A : Set G) := by
     rw [hA]
@@ -276,7 +244,7 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
     rw [hA, CFSG.conjugate, card_map_of_injective (MulAut.conj x⁻¹).injective, hcard]
   have hAexp : ∀ a ∈ A, a * a = 1 := by
     intro a ha
-    rw [hA, mem_conjugate_iff_conj] at ha
+    rw [hA, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at ha
     have h : x * (a * a) * x⁻¹ = 1 := by
       rw [← hexp _ ha]
       group
@@ -286,8 +254,8 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
     intro a ha
     rw [mem_centralizer_iff]
     intro b hb
-    rw [SetLike.mem_coe, mem_conjugate_iff_conj] at hb
-    rw [mem_conjugate_iff_conj] at ha
+    rw [SetLike.mem_coe, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hb
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at ha
     have h := mem_centralizer_iff.1 (hab ha) _ hb
     calc b * a = x⁻¹ * ((x * b * x⁻¹) * (x * a * x⁻¹)) * x := by group
       _ = x⁻¹ * ((x * a * x⁻¹) * (x * b * x⁻¹)) * x := by rw [h]
@@ -409,7 +377,7 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
       rw [hQiff _ (mul_mem b.2 hs₀P), hchimul _ b.2 _ hs₀P]
       have h1 : ⁅(b : G), u₀⁆ ≠ 1 := fun h => hb ((hQiff _ b.2).2 h)
       have h2 : ⁅s₀, u₀⁆ ≠ 1 := fun h => hs₀Q ((hQiff _ hs₀P).2 h)
-      rw [eq_of_mem_of_card_eq_two hZ₀card (hcommZ _ b.2 u₀ hu₀U) (hcommZ _ hs₀P u₀ hu₀U) h1 h2]
+      rw [LieType.Multipliers.L34Upper.eq_of_card_two hZ₀card (hcommZ _ b.2 u₀ hu₀U) (hcommZ _ hs₀P u₀ hu₀U) h1 h2]
       exact hexp _ (mem_inf.1 (hcommZ _ hs₀P u₀ hu₀U)).1
   have hconst : ∀ s ∈ P, s ∉ Q → (U ⊓ centralizer ({s} : Set G)).relIndex U = 2 := by
     intro s hs hsQ
@@ -477,7 +445,7 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
   have hEZ : E ≤ P ⊓ centralizer (P : Set G) :=
     le_inf (hEU.trans hUP) ((hE ▸ commutator_mono le_rfl hAP).trans (hUPZ ▸ inf_le_right))
   have hQx : CFSG.conjugate Q x = P ⊓ centralizer (A : Set G) := by
-    rw [hQ, conjugate_inf, conjugate_centralizer, hxP, hA]
+    rw [hQ, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, ComponentClassification.GSLit.conjugate_centralizer, hxP, hA]
   rw [hQx] at hUQx hACx
   have hQCA : Q ⊓ centralizer (A : Set G) = P ⊓ centralizer ((U ⊔ A : Subgroup G) : Set G) := by
     rw [hQ, centralizer_sup_eq_inf, inf_assoc]
@@ -497,7 +465,7 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
       rwa [inv_inv] at this
     have he'L : c⁻¹ * e * c ∈ A ⊔ CFSG.conjugate A c := by
       refine (le_sup_right : CFSG.conjugate A c ≤ A ⊔ CFSG.conjugate A c) ?_
-      rw [mem_conjugate_iff_conj, show c * (c⁻¹ * e * c) * c⁻¹ = e by group]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show c * (c⁻¹ * e * c) * c⁻¹ = e by group]
       exact hEA he
     have he'E : c⁻¹ * e * c ∉ E := by
       intro h
@@ -506,7 +474,7 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
         apply he1'
         calc e = c * (c⁻¹ * e * c) * c⁻¹ := by group
           _ = 1 := by rw [h1]; group
-      have h2 := eq_of_mem_of_card_eq_two hEcard h he h1 he1'
+      have h2 := LieType.Multipliers.L34Upper.eq_of_card_two hEcard h he h1 he1'
       apply hcfix e heU he1'
       calc c * e * c⁻¹ = c * (c⁻¹ * e * c) * c⁻¹ := by rw [h2]
         _ = e := by group
@@ -535,7 +503,7 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
     have hgL : a * (c⁻¹ * a * c) ∈ A ⊔ CFSG.conjugate A c := by
       refine mul_mem ((le_sup_left : A ≤ A ⊔ CFSG.conjugate A c) haA)
         ((le_sup_right : CFSG.conjugate A c ≤ A ⊔ CFSG.conjugate A c) ?_)
-      rw [mem_conjugate_iff_conj, show c * (c⁻¹ * a * c) * c⁻¹ = a by group]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show c * (c⁻¹ * a * c) * c⁻¹ = a by group]
       exact haA
     have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hAexp a haA)
     have hgK : a * (c⁻¹ * a * c) ∈ K := by
@@ -562,7 +530,7 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
         rw [← hCUa]
         exact mem_inf.2 ⟨(mem_normalizer_iff.1 hcN e).1 heU, mem_centralizer_singleton_iff.2 h2⟩
       have h4 : c * e * c⁻¹ ≠ 1 := fun h => he1' (conj_eq_one_iff.1 h)
-      exact hcfix e heU he1' (eq_of_mem_of_card_eq_two hEcard h3 he h4 he1')
+      exact hcfix e heU he1' (LieType.Multipliers.L34Upper.eq_of_card_two hEcard h3 he h4 he1')
     have h := eq_of_le_of_prime_relIndex (le_inf hUK hUL) inf_le_left (hUidx ▸ Nat.prime_three)
       fun h => hgU (h (mem_inf.2 ⟨hgK, hgL⟩))
     exact h.ge.trans inf_le_right
@@ -570,7 +538,7 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
     rw [hZ, relIndex_bot_left, hcard]
     norm_num
   obtain ⟨-, -, hCK⟩ := two_conjugate_centralizer_index_extracts_fixed_factor
-    (conjugate_eq_self_of_mem_normalizer (hKQ hcK)) hKL (le_inf hUQ (le_centralizer_iff.mp hQCU))
+    (conjugate_of_mem_normalizer (hKQ hcK)) hKL (le_inf hUQ (le_centralizer_iff.mp hQCU))
     (m := 2) (by norm_num) hQCAidx hUK4
   have hDA : D ≤ centralizer (A : Set G) :=
     (le_inf hDQ (hD ▸ inf_le_right : D ≤ centralizer (K : Set G))).trans hCK
@@ -653,10 +621,10 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
       have h1 : u * (u * a) * u⁻¹ = (u * a)⁻¹ := by
         rw [mul_inv_rev, hainv, huinv, ← mul_assoc u u a, hu2, one_mul]
       rw [← conj_zpow, h1, inv_zpow]
-    obtain ⟨e8⟩ := CFSG.Glauberman.Dickson.nonempty_sup_zpowers_mulEquiv_dihedral
+    obtain ⟨e8⟩ := nonempty_sup_zpowers_mulEquiv_dihedral
       (zpowers (u * a)) inferInstance u huR hu2 hinvr
     have hcardUA : Nat.card (U ⊔ A : Subgroup G) = 8 := by
-      have h1 := relIndex_sup_of_le_normalizer (hUP.trans hPA)
+      have h1 := C5.relIndex_sup_eq_of_le_normalizer (hUP.trans hPA)
       have h2 : A.relIndex U = 2 := by
         rw [← inf_relIndex_right, inf_comm, ← hEUA, hEidx]
       have h3 := relIndex_mul_card A (U ⊔ A)
@@ -748,9 +716,9 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
   have hxxQ : CFSG.conjugate Q (x * x) = Q := by
     have hxxP : x * x ∈ normalizer (P : Set G) := mul_mem hx hx
     have hxxF := mul_mem hxF hxF
-    rcases le_or_le_of_forall_mem_or (H := CFSG.conjugate Q (x * x)) (K₁ := Q)
-        (K₂ := P ⊓ centralizer (A : Set G)) (fun z hz => by
-      rw [mem_conjugate_iff_conj] at hz
+    rcases LocalAnalysis.RankThreeTheoremC.L32Insp.le_or_le_of_forall_mem (S := CFSG.conjugate Q (x * x)) (A := Q)
+        (B := P ⊓ centralizer (A : Set G)) (fun z hz => by
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hz
       refine hkey z ?_ ?_
       · have := (mem_normalizer_iff.1 (inv_mem hxxP) _).1 (hQP hz)
         rwa [show (x * x)⁻¹ * (x * x * z * (x * x)⁻¹) * (x * x)⁻¹⁻¹ = z by group] at this
@@ -761,7 +729,7 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
     · exfalso
       have h' : CFSG.conjugate Q (x * x) = CFSG.conjugate Q x :=
         eq_of_le_of_card_ge (h.trans hQx.ge) (by rw [hcard_conj, hcard_conj])
-      rw [← ReversalOvergroup.conjugate_conjugate_eq] at h'
+      rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul] at h'
       exact hQne (map_injective (MulAut.conj x⁻¹).injective h')
   have hEven : Even (orderOf x) := by
     by_contra hodd
@@ -772,8 +740,8 @@ theorem reversal_pair {K P U Q D A E : Subgroup G} (hK : IsShort2 K)
     have : x ∈ normalizer (Q : Set G) := by
       rw [← hm, sq]
       exact pow_mem hxx m
-    exact conjugate_eq_self_of_mem_normalizer this
-  refine ⟨hAP, hPA, hEUA, hUAC, ?_, hEcard, hEZ, conjugate_eq_self_of_mem_normalizer hxE, hAQ,
+    exact conjugate_of_mem_normalizer this
+  refine ⟨hAP, hPA, hEUA, hUAC, ?_, hEcard, hEZ, conjugate_of_mem_normalizer hxE, hAQ,
     hUQx, hUC, hACx.symm, hQCAidx, hDA, hUAD, hUADbot, hDUA, hD8, hFrat', hEven⟩
   rw [← hUAC, ← hEUA, hAC]
 

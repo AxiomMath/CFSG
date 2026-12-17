@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoRankAux
 public import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -44,7 +45,7 @@ theorem mem_of_conjNormal_mul_inv_mem (h : ReducedNongeneration p X R X₀) {z :
     (hk : MulAut.conjNormal (H := K) f k * k⁻¹ ∈ Subgroup.center K) : (k : X) ∈ X₀ := by
   have hp := h.prime
   have hfC : f ∉ Subgroup.centralizer (K : Set X) := fun hfC =>
-    hf (by rwa [← MonoidHom.mem_ker, ker_conjNormal_eq_centralizer])
+    hf (by rwa [← MonoidHom.mem_ker, ker_conjNormal])
   have hfz : f ∉ Subgroup.zpowers z := fun hfz =>
     hfC (Subgroup.zpowers_le.mpr (Subgroup.center_le_centralizer _ hz) hfz)
   have hQR : Subgroup.zpowers z ⊔ Subgroup.zpowers f ≤ R :=
@@ -64,7 +65,7 @@ theorem mem_of_conjNormal_mul_inv_mem (h : ReducedNongeneration p X R X₀) {z :
     h.weakCore_le
   have hζ : f * (k : X) * f⁻¹ * (k : X)⁻¹ ∈ Subgroup.zpowers z := by
     simpa [MulAut.conjNormal_apply] using hZ _ hk
-  refine hN (mem_normalizer_sup_zpowers ?_ ?_)
+  refine hN (RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup ?_ ?_)
   · rw [Subgroup.mem_center_iff.mp hz (k : X), mul_inv_cancel_right]
     exact Subgroup.mem_sup_left (Subgroup.mem_zpowers z)
   · have hkf : (k : X) * f * (k : X)⁻¹ = (f * (k : X) * f⁻¹ * (k : X)⁻¹)⁻¹ * f := by group

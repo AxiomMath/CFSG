@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151S9UTr
 public import CFSG.Quasithin.EmptyFaithful.S151S9UM23Blocks
 public import CFSG.Quasithin.EmptyFaithful.S151S9UM23Lat
 public import CFSG.Quasithin.EmptyFaithful.S151S9UM22Iso
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,17 +12,6 @@ namespace CFSG.Quasithin.S151S9U
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.QuasithinUnique.Ch1.SporLat
   CFSG.QuasithinUnique.K1.SporadicPerm CFSG.Quasithin.E2P.SporB CFSG.Quasithin.H.MathieuLat
-
-theorem mem_centerOf_subgroupOf_of_le {G : Type} [Group G] {K S : Subgroup G} (hSK : S ≤ K)
-    (x : ↥K) : x ∈ centerOf (S.subgroupOf K) ↔ (x : G) ∈ centerOf S := by
-  constructor
-  · rintro ⟨hx1, hx2⟩
-    refine ⟨hx1, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    have hy' : (⟨y, hSK hy⟩ : ↥K) ∈ S.subgroupOf K := hy
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx2 _ hy')
-  · rintro ⟨hx1, hx2⟩
-    refine ⟨hx1, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx2 (y : G) hy)
 
 theorem mldAtSylow_subgroupOf {G : Type} [Group G] {K S : Subgroup G} (hSK : S ≤ K) {z₀ : G}
     (hz2 : orderOf z₀ = 2) (hZ : centerOf S = Subgroup.zpowers z₀) {D : Subgroup G}
@@ -31,12 +21,12 @@ theorem mldAtSylow_subgroupOf {G : Type} [Group G] {K S : Subgroup G} (hSK : S �
   have hZK : centerOf S ≤ K := inf_le_left.trans hSK
   have hZc : centerOf (S.subgroupOf K) = (centerOf S).subgroupOf K := by
     ext x
-    rw [mem_centerOf_subgroupOf_of_le hSK, Subgroup.mem_subgroupOf]
+    rw [mem_centerOf_subgroupOf hSK, Subgroup.mem_subgroupOf]
   refine ⟨?_, fun W hW _ Y' hSY' hY' hlt => ?_⟩
   · rw [hZc, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZK).toEquiv, hZ, Nat.card_zpowers, hz2]
   · have hWz : ∀ w ∈ W, (w : G) = 1 ∨ (w : G) = z₀ := fun w hw =>
-      S151S9T.LatAux.eq_one_or_eq_of_mem_zpowers hz2
-        (hZ ▸ (mem_centerOf_subgroupOf_of_le hSK w).mp (hW hw))
+      eq_one_or_eq_of_mem_zpowers_two hz2
+        (hZ ▸ (mem_centerOf_subgroupOf hSK w).mp (hW hw))
     have hDW : D.subgroupOf K ≤ Subgroup.centralizer (W : Set ↥K) := by
       intro d hd
       rw [Subgroup.mem_centralizer_iff]

@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.NonLocal.E6Heis
 public import CFSG.SignalizerFunctorTheorem.NonLocal.TwistedClosing
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalizedStatements
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -14,33 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial (finite_field_prime_power_characteristi
 open CFSG.SignalizerFunctorTheorem.CatalogBridge
 
 namespace CFSG.SignalizerFunctorTheorem.NonLocal
-
-theorem exists_pow_ne_self {k : Type} [Field k] [Finite k] {ℓ : ℕ} (hℓ : 1 < ℓ)
-    (hk : Nat.card k = ℓ ^ 2) : ∃ u : k, u ^ ℓ ≠ u := by
-  classical
-  by_contra h
-  push Not at h
-  have := Fintype.ofFinite k
-  have hcard : Fintype.card k = ℓ ^ 2 := by rw [← Nat.card_eq_fintype_card, hk]
-  have hdeg : (Polynomial.X ^ ℓ - Polynomial.X : Polynomial k).natDegree = ℓ :=
-    Polynomial.natDegree_X_pow_sub_X hℓ
-  have hne : (Polynomial.X ^ ℓ - Polynomial.X : Polynomial k) ≠ 0 := fun h0 => by
-    rw [h0, Polynomial.natDegree_zero] at hdeg
-    omega
-  have hsub : (Finset.univ : Finset k).val ⊆
-      (Polynomial.X ^ ℓ - Polynomial.X : Polynomial k).roots := fun u _ => by
-    rw [Polynomial.mem_roots hne, Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_pow,
-      Polynomial.eval_X, h u, sub_self]
-  have := Polynomial.card_le_degree_of_subset_roots hsub
-  rw [Finset.card_univ, hcard, hdeg] at this
-  nlinarith
-
-theorem pow_pow_add_mul_eq_aux {k : Type*} [Field k] [Finite k] {ℓ m : ℕ}
-    (hk : Nat.card k = ℓ ^ m) (a b : ℕ) (c : k) : c ^ ℓ ^ (m * a + b) = c ^ ℓ ^ b := by
-  have : Fintype k := Fintype.ofFinite k
-  have hq : Fintype.card k = ℓ ^ m := by rw [← Nat.card_eq_fintype_card, hk]
-  have he : ℓ ^ (m * a + b) = (ℓ ^ m) ^ a * ℓ ^ b := by rw [pow_add, pow_mul]
-  rw [he, pow_mul, ← hq, FiniteField.pow_card_pow]
 
 theorem subfieldNonLocalizedTwistedE6Small :
     SubfieldNonLocalizedTwistedE6Small := by
@@ -55,7 +30,7 @@ theorem subfieldNonLocalizedTwistedE6Small :
   obtain ⟨fr, hfr, -⟩ := finite_field_automorphism_fixed_field_cardinality hℓ
     (Nat.mul_pos (Nat.mul_pos (by norm_num) hd) hp.pos) hK
   obtain ⟨ε, hε⟩ : ∃ ε : K ≃+* K, ∀ c, ε c = c ^ ℓ ^ (1 * (p + 1)) :=
-    ⟨fr ^ (1 * (p + 1)), fun c => ringAut_pow_apply_of_frobenius hfr (1 * (p + 1)) c⟩
+    ⟨fr ^ (1 * (p + 1)), fun c => pow_apply_eq_pow_of_frobenius hfr (1 * (p + 1)) c⟩
   obtain ⟨-, hk, hJC, -, -, hsJ, -⟩ :=
     twisted_E6_canonical_odd_field_derived_subgroup_and_pointwise_centralizer hℓ hd
       (by omega : 3 ≤ p) hpodd K hK κ hκ σ hσ σ₀ hσ₀ ε hε
@@ -77,7 +52,7 @@ theorem subfieldNonLocalizedTwistedE6Small :
       have h3 : p % 2 = 1 := Nat.odd_iff.1 hpodd
       omega
     have hk' : Nat.card (fixSubfield κ) = ℓ ^ (2 * 1) := by rw [hk2]
-    have h1 := pow_pow_add_mul_eq_aux (ℓ := ℓ) (m := 2 * 1) (k := fixSubfield κ) hk' (p / 2) 1 c
+    have h1 := CatalogBridge.pow_pow_add_mul_eq (ℓ := ℓ) (m := 2 * 1) (k := fixSubfield κ) hk' (p / 2) 1 c
     rw [← hpe] at h1
     have h2 := congrArg Subtype.val h1
     rw [SubmonoidClass.coe_pow, SubmonoidClass.coe_pow] at h2
@@ -95,7 +70,7 @@ theorem subfieldNonLocalizedTwistedE6Small :
     rw [show ℓ * ℓ = ℓ * ℓ from rfl]
     exact this
   have hne : ∃ u : fixSubfield κ, σ₀.toRingHom u ≠ u := by
-    obtain ⟨u, hu⟩ := exists_pow_ne_self (k := fixSubfield κ) hℓ.one_lt hk2
+    obtain ⟨u, hu⟩ := exists_not_fixed (k := fixSubfield κ) hℓ.one_lt hk2
     exact ⟨u, fun h => hu (by rw [← hσ₀k u]; exact h)⟩
   have hcases : 78 < Nat.card (fixSubfield κ) ^ 3 ∨
       ((2 : fixSubfield κ) = 0 ∧ 78 < 2 * Nat.card (fixSubfield κ) ^ 3) := by

@@ -36,12 +36,9 @@ theorem res_compat (g : ↥G₂) (w : ↥(fixV G₁)) :
     (fixV G₁).subtype (((resEquiv h.stab h.faithful g : ↥(autSub G₂ (fixV G₁))) :
       MulAut ↥(fixV G₁)) w) = (g : MulAut V) ((fixV G₁).subtype w) := rfl
 
-theorem map_top_eq : (⊤ : Subgroup ↥(fixV G₁)).map (fixV G₁).subtype = fixV G₁ :=
-  SplitTransport.map_top_eq
-
 include h in
 theorem fixV_eq : fixV G = fixV G₁ ⊓ fixV G₂ := by
-  rw [← h.sup, fixV_sup]
+  rw [← h.sup, LocalAnalysis.RankThreeUC.fixV_sup_RT]
 
 include h in
 theorem map_fixV_eq :
@@ -51,7 +48,7 @@ theorem map_fixV_eq :
 include h in
 theorem map_commV_eq :
     (commV (autSub G₂ (fixV G₁))).map (fixV G₁).subtype = commV G₂ := by
-  rw [commV_eq_commSub, map_commSub_autSub h.stab, map_top_eq,
+  rw [commV_eq_commSub, map_commSub_autSub h.stab, SplitTransport.map_top_eq,
     commSub_eq_commV h.dec_sup h.triv₁]
 
 include h in
@@ -116,7 +113,7 @@ theorem GoodFactor.transport (hg : GoodFactor (autSub G₂ (fixV G₁))) :
       commV (autSub G₂ (fixV G₁)) ⊔ fixV (autSub G₂ (fixV G₁))),
       fixV G₁ = commV G₂ ⊔ fixV G := fun hT => by
     have := congrArg (Subgroup.map (fixV G₁).subtype) hT
-    rwa [map_top_eq, Subgroup.map_sup, map_commV_eq h, map_fixV_eq h] at this
+    rwa [SplitTransport.map_top_eq, Subgroup.map_sup, map_commV_eq h, map_fixV_eq h] at this
   rcases hP with ⟨hT₀, hmod⟩ | ⟨hT₀, m, K, hK, hf, hc, hd⟩ | hC
   · refine Or.inl ⟨hT hT₀, ?_⟩
     rcases hmod with ⟨n, hn⟩ | hn | ⟨m, hm⟩

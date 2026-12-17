@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LUSa
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LValid
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148SH2Rows
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,7 +42,7 @@ theorem rowH2_of_noA6 {S : Type} [Group S] [Finite S]
     rw [this, map_one]
   let eB := equivBar hKL hinf
   exact h _ ⟨e⟩ _ hτ3 _ (map_le_autFix hdN hKd) (CFSG.LocalCores.isQuasisimple_of_mulEquiv eB hKq)
-    (isSubnormal_bar hdN hKM hKsn) (Sec13.isTripleCover_of_mulEquiv (thetaQuotCongr eB) hA6)
+    (isSubnormal_bar hdN hKM hKsn) (KFacts.KS14.isTripleCover_congr (thetaQuotCongr eB) hA6)
 
 end Row
 

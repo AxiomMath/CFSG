@@ -7,6 +7,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSetupFittingNormal
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 namespace CFSG
 end CFSG
@@ -94,7 +95,7 @@ public theorem layer_centralizes_oddCore
   have hOsolv : Group.IsSolvable (pPrimeCore 2 N) :=
     odd_order_theorem (pPrimeCore 2 N) hOodd
   have hOamb_solvable : Group.IsSolvable Oamb :=
-    isSolvable_of_mulEquiv
+    BenderSuzuki.External.hkt_isSolvable_of_mulEquiv
       (Subgroup.equivMapOfInjective (pPrimeCore 2 N) N.subtype
         N.subtype_injective)
   have hOamb_normal : IsNormalIn Oamb N := by
@@ -107,7 +108,7 @@ public theorem layer_centralizes_oddCore
           o0 ho0 (⟨n, hn⟩ : N), rfl⟩
   have hL_norm_O : componentLayerOf N ≤ Subgroup.normalizer (Oamb : Set G) :=
     (componentLayerOf_isNormalIn N).1.trans
-      (le_normalizer_of_isNormalIn hOamb_normal)
+      (le_normalizer_of_isNormalIn_local hOamb_normal)
   have hcomm : ⁅componentLayerOf N, Oamb⁆ = ⊥ :=
     componentLayerOf_centralizes_solvable_of_le_normalizer
       N Oamb hOleN hOamb_solvable hL_norm_O
@@ -237,7 +238,7 @@ public theorem card_central_quotient_le_card_image_of_central_kernel
     exact card_map_eq_card_mul_card_ker f (⊤ : Subgroup G)
   have hrange : (⊤ : Subgroup G).map f = f.range := by
     ext y
-    simp [Subgroup.mem_map, MonoidHom.mem_range]
+    simp [Subgroup.mem_map]
   have h1' : Nat.card G = Nat.card f.range * Nat.card f.ker := by
     have hint : (⊤ : Subgroup G) ⊓ f.ker = f.ker := by
       ext x
@@ -357,7 +358,7 @@ public theorem secondCase_psl2_normalizer_fitting_package
       exact odd_card_oddCoreOf c.H
     exact Odd.of_dvd_nat hUodd (Subgroup.card_dvd_of_le hPleU)
   have hPnilp : Group.IsNilpotent P := by
-    let : Group.IsNilpotent c.FU := fittingSubgroupOf_isNilpotent c.U
+    let : Group.IsNilpotent c.FU := fittingSubgroupOf_isNilpotent_local c.U
     have hP0 : Group.IsNilpotent (P.subgroupOf c.FU) := by infer_instance
     exact Group.nilpotent_of_mulEquiv (G := P.subgroupOf c.FU) (G' := P)
       (Subgroup.subgroupOfEquivOfLe (show P ≤ c.FU from inf_le_left))

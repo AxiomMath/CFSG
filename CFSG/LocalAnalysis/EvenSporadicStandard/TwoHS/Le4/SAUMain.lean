@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAUBasic
 public import Certificates.Certificate26820
 public import Certificates.Certificate26821
 public import Certificates.Certificate26822
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import Certificates.Kernel.TwoHSLe4.NormGlue
 
 public section
 
@@ -54,7 +56,7 @@ theorem sect8InputU_core (H : Sect7Hyps G L f s y S₀ n) (h : Sect8Hyp C f n S�
     by_contra hwy
     have hwLF : w ∉ L ⊔ zpowers f := by
       intro hw
-      obtain ⟨l, hl, i, hw'⟩ := exists_mul_zpow_of_mem_sup (SAU.hcom H) hw
+      obtain ⟨l, hl, i, hw'⟩ := exists_mul_zpow_of_mem_sup_zpowers (SAU.hcom H) hw
       have hcw : w * f = f * w := by
         rw [hw']
         exact ((show Commute l f from SAU.hcom H l hl).mul_left
@@ -203,7 +205,7 @@ section Holds
 theorem sect8InputU_of_inputs (hFy : Sect8InputFy) (hK : ∀ hQ : Q0Facts, Sect8InputK hQ)
     (hO : ∀ hQ : Q0Facts, Sect8InputO hQ) : ∀ hQ : Q0Facts, Sect8InputU hQ := by
   intro hQ G _ _ L f s y S₀ n H C h T K hT
-  have hNC : NormComplete := Certificates.certificate26421
+  have hNC : NormComplete := CertificateChecks.KernelTwoHSLe4.Norm.normComplete
   have hCF : CandFacts := Certificates.certificate26422
   have hUQ : UFactsQ := Certificates.certificate26820
   have hs2 : s ^ 2 ≠ f ^ 2 := by

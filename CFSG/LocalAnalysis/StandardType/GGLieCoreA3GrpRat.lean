@@ -56,7 +56,7 @@ theorem ggLie_conj_mem_ratComp
   have hspan : ∀ γ ∈ Ψ, z * pinnedX (langTag .E6) GGL γ 1 * z⁻¹ ∈ S := by
     intro γ hγ
     have hx : pinnedX (langTag .E6) GGL γ 1 ∈ rootSpan (langTag .E6) GGL Ψ :=
-      rootSubgroup_le_rootSpan hγ (Subgroup.subset_closure (Set.mem_range_self 1))
+      HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hγ (Subgroup.subset_closure (Set.mem_range_self 1))
     have hconj : z * pinnedX (langTag .E6) GGL γ 1 * z⁻¹ ∈ rootSpan (langTag .E6) GGL Ψ :=
       (Subgroup.mem_normalizer_iff.1 hnorm _).1 hx
     exact rootSpan_mono (τ := langTag .E6) (R := GGL)

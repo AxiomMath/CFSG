@@ -86,7 +86,7 @@ theorem timmesfeldLayer_ne_bot_w4 (H : Hyp4 S g) (C : Cons311 S g)
 theorem fStar_eq_oddCore_sup_layer_w4 (h3O : Nat.card (timmesfeldOddCore S.Mbar) ∣ 3) :
     timmesfeldFStar S.Mbar = timmesfeldOddCore S.Mbar ⊔ timmesfeldLayer S.Mbar := by
   have hge : timmesfeldOddCore S.Mbar ≤ timmesfeldFitting S.Mbar := by
-    refine le_sSup ⟨timmesfeldOddCore_normal _, ?_⟩
+    refine le_sSup ⟨W4O83.normal_timmesfeldOddCore _, ?_⟩
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hp : IsPGroup 3 (timmesfeldOddCore S.Mbar) := by
       rcases (Nat.dvd_prime Nat.prime_three).mp h3O with h | h

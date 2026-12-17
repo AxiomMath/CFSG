@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.F4Rank
 public import CFSG.LieType.Simplicity.TitsBits
 import all CFSG.LieType.Simplicity.TitsBits
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -17,16 +18,6 @@ variable {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
 
 noncomputable def glEquiv (c : LinearMap.GeneralLinearGroup K W) : W ≃ₗ[K] W :=
   LinearEquiv.ofLinearMap c ↑c⁻¹ c.mul_inv c.inv_mul
-
-theorem glEquiv_injective (c : LinearMap.GeneralLinearGroup K W) :
-    Function.Injective (c : Module.End K W) :=
-  (glEquiv c).injective
-
-theorem conj_sub_one (c x : LinearMap.GeneralLinearGroup K W) :
-    ((c * x * c⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W) - 1 =
-      (c : Module.End K W) * ((x : Module.End K W) - 1) *
-        ((c⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W) := by
-  rw [Units.val_mul, Units.val_mul, mul_sub, sub_mul, mul_one, Units.mul_inv]
 
 theorem ker_conj (c : LinearMap.GeneralLinearGroup K W) (f : Module.End K W) :
     LinearMap.ker ((c : Module.End K W) * f *
@@ -63,7 +54,7 @@ theorem finrank_ker_inf_conj (c x : LinearMap.GeneralLinearGroup K W) {U : Submo
       finrank K ↥(LinearMap.ker ((x : Module.End K W) - 1) ⊓ U) := by
   rw [conj_sub_one, ker_conj]
   conv_lhs => rw [← hU]
-  rw [← Submodule.map_inf _ (glEquiv_injective c)]
+  rw [← Submodule.map_inf _ (RankThree.PartTwo.Sec17.Ronan1724BFT.gl_injective c)]
   exact LinearEquiv.finrank_map_eq (glEquiv c) _
 
 theorem map_top_unit (c : LinearMap.GeneralLinearGroup K W) :
@@ -122,10 +113,6 @@ theorem toEnd_bitVec [CharP K 2] (A v : ℕ) : toEnd K A (bitVec K v) = bitVec K
   have h := toEnd_sum_smul_posVec (K := K) A (fun p => bitK K (v.testBit p))
   rw [bitVec, h, vapp, bitVec_vappAux]
   exact Finset.sum_congr rfl fun c _ => by rw [colVec_eq]
-
-theorem posCoord_bitVec {p : ℕ} (hp : p < 52) (m : ℕ) :
-    posCoord ReeTag.F4.tag K p (bitVec K m) = bitK K (m.testBit p) :=
-  posCoord_sum_smul_posVec hp _
 
 theorem toEnd_sub_one_bitVec [CharP K 2] (A v : ℕ) :
     (toEnd K A - 1) (bitVec K v) = bitVec K (vapp A v ^^^ v) := by

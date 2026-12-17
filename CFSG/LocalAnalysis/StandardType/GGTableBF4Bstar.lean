@@ -49,7 +49,7 @@ theorem ggBstarBound_F4_of_input [Finite K] [CharP K 2] {f : ℕ} (hf : 1 ≤ f)
   have h1 := TableBSymp.card_le_of_isCyclic_outer hp.pos (isCyclic_outer_F4 hf hK) hEh
   obtain ⟨A', hA', hA'c⟩ := TableBSymp.exists_of_subset_inn hZ
     (fun φ hφ => (inf_le_right : Eh ⊓ inner (RecipeGroup K) ≤ inner (RecipeGroup K)) hφ)
-    (TableB.isElemAbelian_mono hEh inf_le_left)
+    (RankThree.PartTwo.Sec5.isElemAbelian_of_le hEh inf_le_left)
   have h2 : Nat.card A' ≤ p ^ 4 := by
     have h3 := hT.card_le hp hpq (E := A'.map (recipeEquiv K).toMonoidHom)
       (TableB.isElemAbelian_map hA' _)

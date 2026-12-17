@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.Basic.Transitivity
 public import CFSG.Fischer.Classification.Uniqueness.Star
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -59,14 +60,6 @@ theorem Pair.starImage_ne_one (hP : Pair X E) (hZ : Subgroup.center X = ⊥)
   intro h
   obtain ⟨g, hg, hgf⟩ := Pair.exists_not_commute_of_mem_localClass hP hZ hS hd f.2
   exact hgf (h g hg)
-
-theorem commute_of_mem_localGroup' {d h : X} (hh : h ∈ LocalGroup E d) : h * d = d * h :=
-  commute_of_mem_localGroup (fun _ hg => hg.2.2) hh
-
-theorem Pair.conj_mem_localClass_of_mem (hP : Pair X E) {d h f : X} (hh : h ∈ LocalGroup E d)
-    (hf : f ∈ LocalClass E d) : h * f * h⁻¹ ∈ LocalClass E d := by
-  have := (Pair.conj_mem_localClass_iff hP h).2 hf
-  rwa [commute_of_mem_localGroup' hh, mul_inv_cancel_right] at this
 
 theorem Pair.localClass_nonempty (hP : Pair X E) (hS : IsSimpleGroup (commutator X))
     (hna : ∃ a b : commutator X, a * b ≠ b * a) {d : X} (hd : d ∈ E) :
@@ -216,7 +209,7 @@ theorem Pair.card_localQuotient_lt (hP : Pair X E) (hZ : Subgroup.center X = ⊥
     have hdZ : d ∈ Subgroup.center X := by
       refine (Pair.mem_center_iff hP).2 fun e he => ?_
       have : e ∈ LocalGroup E d := h ▸ Subgroup.mem_top e
-      exact (commute_of_mem_localGroup' this)
+      exact (mul_eq_of_mem_localGroup this)
     rw [hZ, Subgroup.mem_bot] at hdZ
     exact Pair.ne_one hP hd hdZ
   have h2 := Subgroup.card_lt_of_lt hlt
@@ -311,7 +304,7 @@ theorem Pair.center_localGroup_le (hP : Pair X E) (hZ : Subgroup.center X = ⊥)
   rintro _ ⟨z, hz, rfl⟩
   have hzD : ∀ f ∈ LocalClass E d, (z : X) * f = f * z := fun f hf =>
     (congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨f, mem_localGroup hf⟩)).symm
-  rcases Pair.eq_one_or_eq_of_centralizes hP hZ hS hna hT hd (commute_of_mem_localGroup' z.2)
+  rcases Pair.eq_one_or_eq_of_centralizes hP hZ hS hna hT hd (mul_eq_of_mem_localGroup z.2)
     hzD with h | h
   · rw [Subgroup.coe_subtype, h]
     exact one_mem _
@@ -401,3 +394,14 @@ theorem Pair.connected_commGraph_localClass (hP : Pair X E) (hZ : Subgroup.cente
 end Weiss
 
 end CFSG.Fischer.Classification
+
+end
+
+namespace CFSG.Fischer.Classification.Recognition.R3
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+open CFSG.Fischer.Classification
+open scoped commutatorElement
+variable {X : Type} [Group X] {E : Set X}
+
+end CFSG.Fischer.Classification.Recognition.R3

@@ -3,19 +3,13 @@ module
 public import Mathlib.GroupTheory.PGroup
 import CFSG.Assembly.OrderReductions.PermutationReduction
 import CFSG.GroupTheory.BurnsideNormalComplement
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.Tits.GN516.Small
 
 open CFSG.OrderReductions.PermutationReduction
-
-private theorem factorization_eq_of_pow_dvd_not {N p k : ℕ} (hp : p.Prime) (hN : N ≠ 0)
-    (hk1 : p ^ k ∣ N) (hk2 : ¬ p ^ (k + 1) ∣ N) : N.factorization p = k := by
-  have low : k ≤ N.factorization p := (hp.pow_dvd_iff_le_factorization hN).mp hk1
-  have high : ¬ k + 1 ≤ N.factorization p := fun h =>
-    hk2 ((hp.pow_dvd_iff_le_factorization hN).mpr h)
-  omega
 
 private theorem sylow_count_data {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
     (noncomm : ¬ IsMulCommutative S) {p : ℕ} (hp : p.Prime) (k N : ℕ) (hN : Nat.card S = N)

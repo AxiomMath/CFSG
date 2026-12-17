@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588B5
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588B6
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.M591S
 public import CFSG.LocalAnalysis.UniquenessCase.UC6P6a
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzExcModels
 
 public section
 
@@ -28,7 +29,7 @@ theorem pPrimeCore_le_center_uc6 (hq : CFSG.Open.IsQuasisimple ↥m.L) (hr : m.r
     CFSG.pPrimeCore m.r ↥m.L ≤ center ↥m.L := by
   have : Fact m.r.Prime := ⟨m.hr⟩
   have := CFSG.pPrimeCore_normal (p := m.r) (G := ↥m.L)
-  rcases normal_dichotomy_uc6 hq (CFSG.pPrimeCore m.r ↥m.L) with hc | htop
+  rcases AGLEmbedding.le_center_or_eq_top_of_normal_quasisimple hq (CFSG.pPrimeCore m.r ↥m.L) with hc | htop
   · exact hc
   · exfalso
     have hcop : Nat.Coprime m.r (Nat.card (CFSG.pPrimeCore m.r ↥m.L)) :=
@@ -74,7 +75,7 @@ theorem c623_of_list (hr : 3 < m.r) (hK322 : UCK.K322) (hK323 : UCK.K323)
   · exact Mz614.c623_of_L2 hK323 m h67 h69 h620 (CFSG.Blueprint.LieModel.of_mulEquiv e.symm hL2)
   · omega
   · exact Mz614.c623_of_tits hK322 m h67 h69 h620 hr5
-      (isoLie_tits_of_lieModel (CFSG.Blueprint.LieModel.of_mulEquiv e.symm hT))
+      (TitsAut.isoLie_of_lieModel (CFSG.Blueprint.LieModel.of_mulEquiv e.symm hT))
   · obtain ⟨f⟩ := hA
     exact hA10 hr5 ⟨e.trans f⟩
 

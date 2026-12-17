@@ -10,8 +10,7 @@ public section
 namespace CFSG.StandardType.RCKSmall
 
 open CFSG.Open CFSG.Assembly
-open CFSG.SeitzReduction.F4Pilot (statedLieAdmissible_of_lieModel card_eq_evenLieOrder
-  evenLieOrder not_lieModel_twistedG2_two two_le_of_admissible_G2)
+open CFSG.SeitzReduction.F4Pilot (card_eq_evenLieOrder evenLieOrder)
 open CFSG.ComponentClassification.CatLeafProof (IsChar2LieShape lieModel_eq_of_isChar2LieShape)
 open CFSG.LocalAnalysis.GLTheoremA.MI (evenLieOrder_ne_ordTits)
 open CFSG.StandardType.NbrInnerMore (eq_of_markedModel_twF4)
@@ -39,18 +38,18 @@ theorem false_of_lieModel_small
     (h' : CFSG.Blueprint.LieModel X t' r' 2 e') (ht' : RCKSmallLieTag t') : False := by
   rcases ht' with rfl | rfl | rfl | rfl
   ·
-    obtain ⟨hr', -⟩ := (statedLieAdmissible_of_lieModel h').2.2
+    obtain ⟨hr', -⟩ := (Blueprint.LieModel.admissible h').2.2
     have hshape : IsChar2LieShape .G2 r' :=
       Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, hr'⟩))))
     obtain ⟨h1, -, -⟩ := lieModel_eq_of_isChar2LieShape h' hshape h
     exact ht (Or.inl h1)
   ·
-    obtain ⟨hr', -⟩ := (statedLieAdmissible_of_lieModel h').2.2
+    obtain ⟨hr', -⟩ := (Blueprint.LieModel.admissible h').2.2
     have hshape : IsChar2LieShape .twistedB2 r' := Or.inr (Or.inr (Or.inl ⟨rfl, hr'⟩))
     obtain ⟨h1, -, -⟩ := lieModel_eq_of_isChar2LieShape h' hshape h
     exact ht (Or.inr (Or.inl h1))
   ·
-    obtain ⟨hr', -, -, he3⟩ := (statedLieAdmissible_of_lieModel h').2.2
+    obtain ⟨hr', -, -, he3⟩ := (Blueprint.LieModel.admissible h').2.2
     have h'0 : CFSG.Blueprint.LieModel X .twistedF4 0 2 e' := hr' ▸ h'
     obtain ⟨⟨t0, r0, n0⟩, hlab, htag, hrank, hchar, hdeg⟩ := rckOR_exists_label_of_lieModel h ht
     have hM : MarkedModel ⟨t0, r0, n0⟩ X := by
@@ -68,7 +67,7 @@ theorem false_of_lieModel_small
     have htne : t ≠ .Tits := fun hh => ht (Or.inr (Or.inr (Or.inr hh)))
     have hcard := card_eq_evenLieOrder h
     have hcard' := card_eq_evenLieOrder h'
-    refine evenLieOrder_ne_ordTits (statedLieAdmissible_of_lieModel h) htne ?_
+    refine evenLieOrder_ne_ordTits (Blueprint.LieModel.admissible h) htne ?_
     rw [← hcard, hcard']
     rfl
 
@@ -78,7 +77,7 @@ theorem false_of_card_360_small
     (h360 : Nat.card X ≤ 360) : False := by
   rcases ht' with rfl | rfl | rfl | rfl
   ·
-    have he2 : 2 ≤ e' := two_le_of_admissible_G2 (statedLieAdmissible_of_lieModel h')
+    have he2 : 2 ≤ e' := Quasithin.LieOver.lo1_two_le_of_g2 (Blueprint.LieModel.admissible h')
     have hcard : Nat.card X = ordG2 (2 ^ e') := card_eq_evenLieOrder h'
     have hq : 4 ≤ 2 ^ e' := by
       calc 4 = 2 ^ 2 := by norm_num
@@ -100,7 +99,7 @@ theorem false_of_card_360_small
         _ = ordG2 (2 ^ e') := by rw [ordG2]
     omega
   ·
-    obtain ⟨-, -, hodd, he3⟩ := (statedLieAdmissible_of_lieModel h').2.2
+    obtain ⟨-, -, hodd, he3⟩ := (Blueprint.LieModel.admissible h').2.2
     have hcard : Nat.card X = ordSuzuki (2 ^ e') := card_eq_evenLieOrder h'
     have hq : 8 ≤ 2 ^ e' := by
       calc 8 = 2 ^ 3 := by norm_num
@@ -117,7 +116,7 @@ theorem false_of_card_360_small
         _ = ordSuzuki (2 ^ e') := by rw [ordSuzuki]
     omega
   ·
-    obtain ⟨-, -, hodd, he3⟩ := (statedLieAdmissible_of_lieModel h').2.2
+    obtain ⟨-, -, hodd, he3⟩ := (Blueprint.LieModel.admissible h').2.2
     have hcard : Nat.card X = ordTwistedF4 (2 ^ e') := card_eq_evenLieOrder h'
     have hq : 8 ≤ 2 ^ e' := by
       calc 8 = 2 ^ 3 := by norm_num

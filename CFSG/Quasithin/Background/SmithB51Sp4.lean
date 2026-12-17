@@ -97,7 +97,7 @@ theorem asB51NonsplitOffSp4_holds : AsB51NonsplitOffSp4 := by
     (Nat.card_congr e.toEquiv).symm
   have hU0 : Nat.card W ≤ Nat.card A * Nat.card ↥(fixV A ⊓ W) := by
     have := hA.2.2.2 ⊥ bot_le
-    rwa [Subgroup.card_bot, one_mul, B1.fixV_bot, top_inf_eq] at this
+    rwa [Subgroup.card_bot, one_mul, S146zU.UF0.fixV_bot, top_inf_eq] at this
   have hsec := card_sec_mul (V := V) hUC
   have hfixle := card_inf_fixV_le_autSec (A := A) hUC hAW
   have hCle : Nat.card ↥(C ⊓ fixV A) ≤ Nat.card C := Subgroup.card_le_of_le inf_le_left

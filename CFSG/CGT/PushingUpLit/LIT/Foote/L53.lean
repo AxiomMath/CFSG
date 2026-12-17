@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L53B
 public import CFSG.CGT.PushingUpLit.LIT.Foote.ZSub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem lemma_5_3 (hA : FooteTheoremA) {z₀ : G} (hz₀ : ZData J z₀) {W : Su
   have hy : ∃ y ∈ W, y ≠ 1 ∧ y ∈ Subgroup.normalizer (J : Set G) := by
     by_contra hall
     push Not at hall
-    obtain ⟨u, hu, v, hv, hu1, hv1, huv⟩ := exists_two_ne_one (W := W) (by omega)
+    obtain ⟨u, hu, v, hv, hu1, hv1, huv⟩ := sec53n_two_ne_one (W := W) (by omega)
     exact hJΩ (c.le_of_forall_move hWM hW2 hWc hu hv hu1 hv1 huv hC fun w hw hw1 h =>
       hall w hw hw1 ((rightConjugate_eq_self_iff J w).1 h))
   obtain ⟨y, hyW, hy1, hyN⟩ := hy

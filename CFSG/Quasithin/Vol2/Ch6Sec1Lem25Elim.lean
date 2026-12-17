@@ -12,14 +12,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_isHStar_le_ch625 {T M X : Subgroup G} (hX : InH T X) (hXM : ¬ X ≤ M) :
-    ∃ H : Subgroup G, IsHStar T M H ∧ H ≤ X := by
-  obtain ⟨H, ⟨hHH, hHM, hHX⟩, hmin⟩ :=
-    (Set.toFinite {Y : Subgroup G | InH T Y ∧ ¬ Y ≤ M ∧ Y ≤ X}).exists_minimal
-      ⟨X, hX, hXM, le_rfl⟩
-  exact ⟨H, ⟨hHH, hHM, fun Y hY hYH hYM =>
-    le_antisymm hYH (hmin ⟨hY, hYM, hYH.trans hHX⟩ hYH)⟩, hHX⟩
-
 theorem lie625Elim_of (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact)
     (kf4 : LieOvergroupFact) (hres : Res625Lie) : Lie625Elim := by
   intro G _ _ T M L V n l DL K hI d hLie
@@ -31,7 +23,7 @@ theorem lie625Elim_of (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact)
   set Z := ch6ZS T L V with hZ
   have hZT : Z ≤ T := (inf_le_left : Z ≤ V).trans d.hyp.toHyp611.le_T
   have hZ2 : IsPGroup 2 Z :=
-    (B2F.isPGroup_of_isElemAbelian d.hyp.toHyp611.isElemAbelian).to_le inf_le_left
+    (G92.isPGroup_two_of_elem d.hyp.toHyp611.isElemAbelian).to_le inf_le_left
   have hYZ : Y ≤ Subgroup.normalizer (Z : Set G) := by
     have hIN : Subgroup.centralizer (Z : Set G) ≤ Subgroup.normalizer (Z : Set G) :=
       Subgroup.centralizer_le_normalizer _
@@ -44,7 +36,7 @@ theorem lie625Elim_of (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact)
     rw [h0] at hle
     exact le_bot_iff.mp hle
   have hYM : ¬ Y ≤ M := fun h => d.K_not_le_M hI (le_sup_left.trans (le_sup_left.trans h))
-  obtain ⟨H₂, hH₂, hH₂Y⟩ := exists_isHStar_le_ch625 hYH hYM
+  obtain ⟨H₂, hH₂, hH₂Y⟩ := A5.exists_isHStar_le' hYH hYM
   by_cases hs : Group.IsSolvable ↥H₂
   · exact hH₂.2.1 (d.le_M_of_solvable hI kf1 h23 kf4 hLie ht₀ ht₀K hH₂.1.1 hH₂Y hs)
   · exact hres G T M L V n l DL K hI d hLie t₀ ht₀ ht₀K H₂ hH₂ hH₂Y hs

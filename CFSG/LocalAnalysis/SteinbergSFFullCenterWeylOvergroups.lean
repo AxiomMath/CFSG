@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterWeylOvergroupsProducts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -218,7 +220,7 @@ theorem exists_Fi_not_ZP (h : FCHyp L K n φ t) (i : Axis) :
     have h4 := h.four_le_card
     have h5 : Nat.card K ^ 2 < Nat.card K ^ 3 := Nat.pow_lt_pow_right (by omega) (by norm_num)
     omega
-  exact IsConcreteLE.not_le_iff_exists.mp hnle
+  exact not_le_iff_exists_mem_notMem.mp hnle
 
 theorem cross_dich (h : FCHyp L K n φ t) (i : Axis) :
     ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥ ∨ (⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = 𝐔[i] ∧
@@ -259,7 +261,7 @@ theorem cross_dich (h : FCHyp L K n φ t) (i : Axis) :
 theorem center_E_le_A (h : FCHyp L K n φ t) (i : Axis) :
     (center 𝐄[i]).map 𝐄[i].subtype ≤ 𝐀[i] := by
   intro z hz
-  obtain ⟨hzE, hzc⟩ := mem_center_map_iff.mp hz
+  obtain ⟨hzE, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
   have hzC : z ∈ 𝐂 := mem_centralizer_singleton_iff.mpr (hzc t (t_mem_E h i)).symm
   have hzB : z ∈ 𝐁[i] := by
     rw [← E_inf_C h i]
@@ -298,18 +300,18 @@ theorem center_E_le_A (h : FCHyp L K n φ t) (i : Axis) :
 theorem center_R_le (h : FCHyp L K n φ t) (i : Axis) {z : G}
     (hz : z ∈ (center 𝐑[i]).map 𝐑[i].subtype) :
     z ∈ (center 𝐄[i]).map 𝐄[i].subtype ∧ z ∈ zpowers t ⊔ 𝐙 := by
-  obtain ⟨hzR, hzc⟩ := mem_center_map_iff.mp hz
-  have htR : t ∈ 𝐑[i] := mem_sup_left (mem_sup_right (mem_zpowers t))
+  obtain ⟨hzR, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
+  have htR : t ∈ 𝐑[i] := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t))
   have hzC : z ∈ 𝐂 := mem_centralizer_singleton_iff.mpr (hzc t htR).symm
   have hzQ : z ∈ 𝐐 := by
     rw [← R_inf_C h i]
     exact mem_inf.mpr ⟨hzR, hzC⟩
   have hzZQ : z ∈ zpowers t ⊔ 𝐙 := by
     rw [← center_Q h]
-    exact mem_center_map_iff.mpr ⟨hzQ, fun y hy => hzc y (mem_sup_left hy)⟩
+    exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hzQ, fun y hy => hzc y (Subgroup.mem_sup_left hy)⟩
   have hzE : z ∈ 𝐄[i] := ((sup_le_sup_left (pull_mono φ (center_le_rootA i)) _).trans
     ((h.B_le_D i).trans (h.D_le_E i))) hzZQ
-  exact ⟨mem_center_map_iff.mpr ⟨hzE, fun y hy => hzc y (mem_sup_right hy)⟩, hzZQ⟩
+  exact ⟨Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hzE, fun y hy => hzc y (Subgroup.mem_sup_right hy)⟩, hzZQ⟩
 
 theorem centers_of_bot (h : FCHyp L K n φ t) (i : Axis) (hbot : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) :
     (center 𝐄[i]).map 𝐄[i].subtype = 𝐀[i] ∧ (center 𝐑[i]).map 𝐑[i].subtype = 𝐙 := by
@@ -339,7 +341,7 @@ theorem centers_of_bot (h : FCHyp L K n φ t) (i : Axis) (hbot : ⁅𝐀[i], �
     simpa using h2
   have hAE : 𝐀[i] ≤ (center 𝐄[i]).map 𝐄[i].subtype := by
     intro a ha
-    refine mem_center_map_iff.mpr ⟨h.D_le_E i (A_le_D h i ha), fun y hy => ?_⟩
+    refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨h.D_le_E i (A_le_D h i ha), fun y hy => ?_⟩
     rw [← SetLike.mem_coe, ← X_mul_D h i] at hy
     obtain ⟨x, hx, d, hd, rfl⟩ := hy
     rw [← F_mul_Fw' h i] at hx
@@ -356,12 +358,12 @@ theorem centers_of_bot (h : FCHyp L K n φ t) (i : Axis) (hbot : ⁅𝐀[i], �
       apply h.twoCore.t_not_mem
       have := mul_mem (pull_le φ _ h1) (inv_mem (pull_le φ _ hzA))
       rwa [mul_inv_cancel_right] at this
-  · refine mem_center_map_iff.mpr ⟨mem_sup_left (mem_sup_left (Setup.ZP_le_PG hz)), fun y hy => ?_⟩
+  · refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (Setup.ZP_le_PG hz)), fun y hy => ?_⟩
     rw [← SetLike.mem_coe, ← R_mul h i] at hy
     obtain ⟨q, hq, e, he, rfl⟩ := hy
     have h1 : q * z = z * q := h.Q_comm_ZP hq hz
     have h2 : e * z = z * e :=
-      (mem_center_map_iff.mp (hAE (pull_mono φ (center_le_rootA i) hz))).2 e he
+      (Quasithin.SteinbergBQ.mem_map_center_subtype.mp (hAE (pull_mono φ (center_le_rootA i) hz))).2 e he
     exact (Commute.mul_left h1 h2).eq
 
 theorem centers_of_ne_bot (h : FCHyp L K n φ t) (i : Axis)
@@ -373,14 +375,14 @@ theorem centers_of_ne_bot (h : FCHyp L K n φ t) (i : Axis)
   have hEZ : (center 𝐄[i]).map 𝐄[i].subtype ≤ 𝐙 := by
     intro z hz
     have hzx : z ∈ centralizer ({x₀} : Set G) := mem_centralizer_singleton_iff.mpr
-      ((mem_center_map_iff.mp hz).2 x₀ (F_le_E h i hx₀.1)).symm
+      ((Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz).2 x₀ (F_le_E h i hx₀.1)).symm
     rw [← hcent x₀ hx₀ hx₀Z]
     exact mem_inf.mpr ⟨center_E_le_A h i hz, hzx⟩
   have hEU : (center 𝐄[i]).map 𝐄[i].subtype ≤ 𝐔[i] := by
     intro z hz
     have hwz : 𝐰[i] * z * 𝐰[i]⁻¹ ∈ (center 𝐄[i]).map 𝐄[i].subtype := by
-      obtain ⟨hzE, hzc⟩ := mem_center_map_iff.mp hz
-      refine mem_center_map_iff.mpr ⟨conj_w_mem_E h i hzE, fun y hy => ?_⟩
+      obtain ⟨hzE, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
+      refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨conj_w_mem_E h i hzE, fun y hy => ?_⟩
       have hy' : 𝐰[i]⁻¹ * y * 𝐰[i] ∈ 𝐄[i] := by simpa only [w_inv] using conj_w_mem_E h i hy
       have h1 := hzc _ hy'
       calc y * (𝐰[i] * z * 𝐰[i]⁻¹) = 𝐰[i] * ((𝐰[i]⁻¹ * y * 𝐰[i]) * z) * 𝐰[i]⁻¹ := by group
@@ -389,13 +391,13 @@ theorem centers_of_ne_bot (h : FCHyp L K n φ t) (i : Axis)
     exact mem_U_of_conj_w h i (hEZ hz) (hEZ hwz)
   refine ⟨le_antisymm hEU (U_le_center_E h i),
     le_antisymm (fun z hz => hEU (center_R_le h i hz).1) fun u hu => ?_, hcent⟩
-  have huZ : u ∈ 𝐙 := pull_mono φ (rootU_le_center i) hu
-  refine mem_center_map_iff.mpr ⟨mem_sup_left (mem_sup_left (Setup.ZP_le_PG huZ)),
+  have huZ : u ∈ 𝐙 := pull_mono φ (OneAxisRadical.rootU_le_center i) hu
+  refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (Setup.ZP_le_PG huZ)),
     fun y hy => ?_⟩
   rw [← SetLike.mem_coe, ← R_mul h i] at hy
   obtain ⟨q, hq, e, he, rfl⟩ := hy
   have h1 : q * u = u * q := h.Q_comm_ZP hq huZ
-  have h2 : e * u = u * e := (mem_center_map_iff.mp (U_le_center_E h i hu)).2 e he
+  have h2 : e * u = u * e := (Quasithin.SteinbergBQ.mem_map_center_subtype.mp (U_le_center_E h i hu)).2 e he
   exact (Commute.mul_left h1 h2).eq
 
 end Cross

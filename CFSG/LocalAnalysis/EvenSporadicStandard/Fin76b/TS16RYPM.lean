@@ -2,25 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWPartI
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYDM
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup
-
-theorem partIM_centralizer_subgroupOf {G : Type} [Group G] {W M : Subgroup G} (hWM : W ≤ M) :
-    Subgroup.centralizer ((W.subgroupOf M : Subgroup ↥M) : Set ↥M) =
-      (Subgroup.centralizer (W : Set G)).subgroupOf M := by
-  ext m
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hm h hh
-    have hh' : h ∈ W := hh
-    have hmem : (⟨h, hWM hh'⟩ : ↥M) ∈ W.subgroupOf M := Subgroup.mem_subgroupOf.2 hh'
-    exact congrArg Subtype.val (hm ⟨h, hWM hh'⟩ (SetLike.mem_coe.2 hmem))
-  · intro hm h hh
-    exact Subtype.ext (hm h (SetLike.mem_coe.2 (Subgroup.mem_subgroupOf.1 (SetLike.mem_coe.1 hh))))
 
 theorem partIM_zpowers_subgroupOf {G : Type} [Group G] {t : G} {M : Subgroup G} (htM : t ∈ M) :
     (Subgroup.zpowers t).subgroupOf M = Subgroup.zpowers (⟨t, htM⟩ : ↥M) := by
@@ -32,19 +20,6 @@ theorem partIM_zpowers_subgroupOf {G : Type} [Group G] {t : G} {M : Subgroup G} 
   · rintro ⟨k, rfl⟩
     exact ⟨k, (Subgroup.coe_zpow M (⟨t, htM⟩ : ↥M) k).symm⟩
 
-theorem partIM_conj_mem_centralizer {G : Type} [Group G] {W : Subgroup G} {m x : G}
-    (hm : m ∈ Subgroup.normalizer (W : Set G)) (hx : x ∈ Subgroup.centralizer (W : Set G)) :
-    m * x * m⁻¹ ∈ Subgroup.centralizer (W : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro h hh
-  have hh' : m⁻¹ * h * m ∈ (W : Set G) := by
-    refine (Subgroup.mem_set_normalizer_iff.1 hm (m⁻¹ * h * m)).2 ?_
-    rw [show m * (m⁻¹ * h * m) * m⁻¹ = h by group]
-    exact hh
-  calc h * (m * x * m⁻¹) = m * ((m⁻¹ * h * m) * x) * m⁻¹ := by group
-    _ = m * (x * (m⁻¹ * h * m)) * m⁻¹ := by rw [hx _ hh']
-    _ = m * x * m⁻¹ * h := by group
-
 theorem partIM_normal_subgroupOf {G : Type} [Group G] {W N : Subgroup G}
     (hNC : N ≤ Subgroup.centralizer (W : Set G)) (hNodd : ∀ n ∈ N, Odd (orderOf n))
     (hNcov : ∀ n ∈ Subgroup.centralizer (W : Set G), Odd (orderOf n) → n ∈ N) :
@@ -52,7 +27,7 @@ theorem partIM_normal_subgroupOf {G : Type} [Group G] {W N : Subgroup G}
   refine ⟨fun n hn m => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢
   have hC : (m : G) * (n : G) * (m : G)⁻¹ ∈ Subgroup.centralizer (W : Set G) :=
-    partIM_conj_mem_centralizer m.2 (hNC hn)
+    ThStd.normalizer_conj_mem_centralizer m.2 (hNC hn)
   refine hNcov _ hC ?_
   have hord : orderOf ((m : G) * (n : G) * (m : G)⁻¹) = orderOf (n : G) := by
     have := MulEquiv.orderOf_eq (MulAut.conj (m : G)) (n : G)

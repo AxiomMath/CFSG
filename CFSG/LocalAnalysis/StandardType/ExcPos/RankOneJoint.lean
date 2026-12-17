@@ -11,6 +11,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.Product
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.StandardType.GGFamTypeAFrames
 import all CFSG.LocalAnalysis.StandardType.GGJ4dRankTwoBound
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -28,7 +29,7 @@ theorem eq_one_of_fixes_central_image {X G : Type*} [Group X] [Group G]
     (hker : η.ker ≤ Subgroup.center G₀) (hJ : Group.IsPerfect J) (a : MulAut J)
     (hfix : ∀ j : J, η (Subgroup.inclusion hJG (a j)) = η (Subgroup.inclusion hJG j)) :
     a = 1 := by
-  refine CFSG.HardMathSupport.Solomon.Coordinator.mulAut_eq_one_of_central_perfect hJ a ?_
+  refine mulAut_eq_one_of_central hJ a ?_
   intro j
   have hk : Subgroup.inclusion hJG (j⁻¹ * a j) ∈ η.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_inv, hfix j]
@@ -96,7 +97,7 @@ theorem mem_D_of_rootSL2_base_action_eq_one
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   have hspan : rootSpan τ (ExcOmega f) P.rootsJ = (rootSL2 τ (ExcOmega f) γ).range := by
-    rw [hpair, CFSG.LieType.HighestRoot.rootSpan_pair_eq, range_rootSL2_of_isRoot hγ]
+    rw [hpair, CFSG.LieType.HighestRoot.rootSpan_pair_eq, ComponentClassification.ExcSelector.range_rootSL2_eq hγ]
   rw [hspan] at hy
   obtain ⟨A, rfl⟩ := hy
   have hact := hinner b A

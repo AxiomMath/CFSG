@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,14 +16,6 @@ open CFSG.Open
 open scoped Pointwise commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem commutator_le_of_le_normalizer {T L : Subgroup X}
-    (hTL : T ≤ Subgroup.normalizer (L : Set X)) : ⁅T, L⁆ ≤ L := by
-  rw [Subgroup.commutator_le]
-  intro t ht l hl
-  rw [commutatorElement_def]
-  exact L.mul_mem ((Subgroup.mem_normalizer_iff.mp (hTL ht) l).mp hl) (L.inv_mem hl)
 
 omit [Finite X] in
 theorem inf_le_commutator_of_mem {G T L : Subgroup X} (hF : Frame G T) {n : X} (hn : n ∈ L)
@@ -39,7 +32,7 @@ theorem inf_le_commutator_of_mem {G T L : Subgroup X} (hF : Frame G T) {n : X} (
   have hcomm : t'⁻¹ * n⁻¹ * t' * n ∈ ⁅T, L⁆ := by
     have := Subgroup.commutator_mem_commutator (T.inv_mem hk') (L.inv_mem hn)
     simpa [commutatorElement_def] using this
-  have hTLG : ⁅T, L⁆ ≤ G := (commutator_le_of_le_normalizer hTL).trans hLG
+  have hTLG : ⁅T, L⁆ ≤ G := (commutator_le_right_of_le_normalizer hTL).trans hLG
   have hkeq : k = t' * (t'⁻¹ * n⁻¹ * t' * n) := by rw [ht']; group
   have htt : t * t' ∈ T ⊓ G := by
     refine ⟨T.mul_mem ht hk', ?_⟩
@@ -188,7 +181,7 @@ theorem sub_T (c : Conf46 G T S Q H g) (IH : IH46 (Nat.card (G ⊔ T : Subgroup 
       have := c.pRank_lt
       omega
     · right; left
-      refine ⟨y, hyL, ?_, hZy.trans (commutator_le_of_le_normalizer hTN)⟩
+      refine ⟨y, hyL, ?_, hZy.trans (commutator_le_right_of_le_normalizer hTN)⟩
       rw [← hW₁W]
       exact le_sup_left.trans hN
     · right; right

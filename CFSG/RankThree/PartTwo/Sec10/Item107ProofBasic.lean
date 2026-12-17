@@ -3,6 +3,13 @@ module
 public import CFSG.RankThree.PartTwo.Sec10.Item105
 public import CFSG.RankThree.PartTwo.Sec10.Item109
 public import CFSG.RankThree.PartTwo.KFacts.KS10BorelFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -103,7 +110,7 @@ theorem D_inf_L (h : Sec10Std G A c L a R) : sec10D c R L ⊓ L = R ⊓ L := by
       have h1 := L.mul_mem hy.2 (L.inv_mem he.2)
       simpa using h1
     have hck1 : c ^ k = 1 := (Subgroup.disjoint_def.mp
-      (disjoint_zpowers_of_pow_three (h.pow_three h.mem_A) h.c_not_mem_L)) hck
+      (CFSG.disjoint_zpowers_of_not_mem (h.pow_three h.mem_A) h.c_not_mem_L)) hck
         (Subgroup.zpow_mem_zpowers c k)
     rw [hck1, one_mul]
     exact he
@@ -120,7 +127,7 @@ theorem normalizer_D_le (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h : Sec10Std G
     have h1 := h105 y hyD m ((Subgroup.mem_normalizer_iff.mp hm y).mp hyD.1)
     rwa [D_inf_L h] at h1
   intro m hm
-  apply Sec11.mem_normalizer_of_forall_conj_mem
+  apply uc611_fus_mem_normalizer_of_conj_le
   intro u hu
   have h1 := key m⁻¹ (Subgroup.inv_mem _ hm) u hu
   rwa [inv_inv] at h1
@@ -141,7 +148,7 @@ theorem exists_orderOf_thirteen (h : Sec10Std G A c L a R) :
     KFacts.KS10Borel.exists_normalizer_orderOf_thirteen (e₀.trans (Sec4.projSLEquivPSL _))
       hScard
   refine ⟨x, x.2, ?_, ?_, ?_⟩
-  · apply Sec11.mem_normalizer_of_forall_conj_mem
+  · apply uc611_fus_mem_normalizer_of_conj_le
     intro u hu
     have hxinv : x⁻¹ ∈ Subgroup.normalizer (S : Set L) := Subgroup.inv_mem _ hxN
     have h1 := (Subgroup.mem_normalizer_iff.mp hxinv ⟨u, hu.2⟩).mp
@@ -195,7 +202,7 @@ theorem exists_conj_le_R (h : Sec10Std G A c L a R) {g₀ : G} {F : Subgroup G}
   set b := g₀ * c * g₀⁻¹ with hb
   have hR0 : IsSylowOf 3 (R.map (MulAut.conj g₀).toMonoidHom)
       (Subgroup.normalizer (Subgroup.zpowers b : Set G)) := by
-    have h1 := IsSylowOf.map_conj h.isSylowOf g₀
+    have h1 := GH74.Generic.isSylowOf_map_conj_aux h.isSylowOf g₀
     rwa [map_conj_normalizer_zpowers] at h1
   obtain ⟨Q, hQ⟩ := (hF3.comap_subtype
     (K := Subgroup.normalizer (Subgroup.zpowers b : Set G))).exists_le_sylow
@@ -207,7 +214,7 @@ theorem exists_conj_le_R (h : Sec10Std G A c L a R) {g₀ : G} {F : Subgroup G}
   refine ⟨h' * g₀, ?_, ?_⟩
   · intro u hu
     have h1 := (hh' u).mp (hFS hu)
-    rw [mem_map_conj_iff] at h1
+    rw [mem_map_conj_iff'] at h1
     simpa [mul_assoc] using h1
   · have e1 : h' * g₀ * c * (h' * g₀)⁻¹ = h' * b * h'⁻¹ := by rw [hb]; group
     rw [e1, ← map_conj_zpowers]
@@ -225,7 +232,7 @@ theorem exists_mem_normalizer_D (h45 : Sec4.Item4_5) (h97 : Sec9.Item97)
   have hD3 : IsPGroup 3 D := fun u => ⟨1, Subtype.ext (by simpa using hDe.2 u u.2)⟩
   have hbD : g₀ * c * g₀⁻¹ ∈ D := Subgroup.zpowers_le.mp hg₀D
   have hDN : D ≤ Subgroup.normalizer (Subgroup.zpowers (g₀ * c * g₀⁻¹) : Set G) := fun u hu =>
-    mem_normalizer_zpowers_of_conj_mem (by
+    mem_normalizer_zpowers (by
       rw [show u * (g₀ * c * g₀⁻¹) = (g₀ * c * g₀⁻¹) * u from
         congrArg Subtype.val (hDe.1.is_comm.comm ⟨u, hu⟩ ⟨_, hbD⟩), mul_inv_cancel_right]
       exact Subgroup.mem_zpowers _)
@@ -276,7 +283,7 @@ theorem good_or_bad (h : Sec10Std G A c L a R) {x : G} (hxL : x ∈ L)
   have he₀1 : e₀ ≠ 1 := fun h1 => hm₀ne (mul_inv_eq_one.mp h1)
   have hxc : x * c = c * x := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer_c hxL)
   have hxM : x ∈ M := by
-    apply Sec11.mem_normalizer_of_forall_conj_mem
+    apply uc611_fus_mem_normalizer_of_conj_le
     intro u hu
     obtain ⟨k, e, he, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers
       (fun y hy => h.commute_c_of_mem_inf hy) hu
@@ -349,7 +356,7 @@ theorem good_or_bad (h : Sec10Std G A c L a R) {x : G} (hxL : x ∈ L)
   have hx12 : x⁻¹ = x ^ 12 := by
     rw [inv_eq_iff_mul_eq_one, ← pow_succ', hx13]
   have hxW : x ∈ Subgroup.normalizer (W : Set G) := by
-    apply Sec11.mem_normalizer_of_forall_conj_mem
+    apply uc611_fus_mem_normalizer_of_conj_le
     intro u hu
     induction hu using Subgroup.closure_induction with
     | mem y hy =>

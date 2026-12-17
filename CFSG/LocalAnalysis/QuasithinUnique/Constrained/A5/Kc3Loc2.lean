@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Loc
 public import Certificates.Certificate17029
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -188,12 +189,6 @@ theorem comm_of_conj_pm {G : Type*} [Group G] {z p : G} (hz3 : z ^ 3 = 1) (hz1 :
     calc z = z ^ 3 * (z ^ 2)⁻¹ := by group
       _ = 1 := by rw [hz3, hz2]; simp
 
-theorem a0_pow : Delta5.a0 ^ 5 = 1 :=
-  Certificates.certificate17029.1
-
-theorem b0_pow : Delta5.b0 ^ 3 = 1 :=
-  Certificates.certificate17029.2
-
 theorem not_delta5Norm_of_hypV
     (hact : Delta5Norm E β) (h : LocHypV E) : False := by
   obtain ⟨ω, hωN, ⟨v₀, hv₀, hne⟩, hω3, hnorm⟩ := h
@@ -228,12 +223,12 @@ theorem not_delta5Norm_of_hypV
   have hψb := psi_eq_permHom β hlbN hlb
   have hpa : permHom Delta5.a0 * z = z * permHom Delta5.a0 := by
     refine comm_of_conj_pm hz3 hz1 (m := 5) (by decide) ?_ ?_
-    · rw [← map_pow, a0_pow, map_one]
+    · rw [← map_pow, CertificateChecks.Batch17029.a0_pow_0, map_one]
     · rw [← hψa]
       exact hconj _
   have hpb : permHom Delta5.b0 * z = z * permHom Delta5.b0 := by
     refine comm_of_conj_pm hz3 hz1 (m := 3) (by decide) ?_ ?_
-    · rw [← map_pow, b0_pow, map_one]
+    · rw [← map_pow, CertificateChecks.Batch17029.b0_pow_1, map_one]
     · rw [← hψb]
       exact hconj _
   set f : ↥(alternatingGroup (Fin 5)) →* MulAut Dm :=

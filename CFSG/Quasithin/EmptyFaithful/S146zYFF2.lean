@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.F134LieF4Borel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -8,18 +9,6 @@ namespace CFSG.Quasithin.S146zY.TwoF4
 
 open CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag CFSG.Blueprint
   CFSG.Blueprint.Chevalley CFSG.ABGLocalTools CFSG.Quasithin.F134.LieF4
-
-theorem not_five_dvd_two_pow_sub_one (a : ℕ) : ¬ 5 ∣ 2 ^ (2 * a + 1) - 1 := by
-  have h : 2 ^ (2 * a + 1) % 5 = 2 ∨ 2 ^ (2 * a + 1) % 5 = 3 := by
-    induction a with
-    | zero => simp
-    | succ k ih =>
-      have : 2 ^ (2 * (k + 1) + 1) = 4 * 2 ^ (2 * k + 1) := by
-        rw [show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by ring, pow_add]
-        ring
-      omega
-  have hpos : 0 < 2 ^ (2 * a + 1) := by positivity
-  omega
 
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}

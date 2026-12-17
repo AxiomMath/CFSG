@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7P25H01
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2201
 public import CFSG.ClassicalInvolution.Q3.Q3T7M03
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -53,15 +54,15 @@ theorem hzK₃
 
 theorem sq₁
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₁ = z :=
-  T7A.sq_eq_of_orderOf_four h.std.hz h.hu₁.1 h.hu₁.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.std.hz h.hu₁.1 h.hu₁.2
 
 theorem sq₂
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) : u₂ * u₂ = z :=
-  T7A.sq_eq_of_orderOf_four h.hzK' h.hu₂.1 h.hu₂.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hzK' h.hu₂.1 h.hu₂.2
 
 theorem sq₃
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) : u₃ * u₃ = z :=
-  T7A.sq_eq_of_orderOf_four h.hzK₃ h.hu₃.1 h.hu₃.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hzK₃ h.hu₃.1 h.hu₃.2
 
 theorem comm_z₁
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) : z * u₁ = u₁ * z :=
@@ -77,11 +78,11 @@ theorem comm_z₃
 
 theorem sq_12
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) : (u₁ * u₂) * (u₁ * u₂) = 1 :=
-  h.hB.2 _ T7B.mem_closure_fst
+  h.hB.2 _ mem_closure_fst
 
 theorem sq_23
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) : (u₂ * u₃) * (u₂ * u₃) = 1 :=
-  h.hB.2 _ T7B.mem_closure_thd
+  h.hB.2 _ mem_closure_thd
 
 theorem comm₁₂
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₂ = u₂ * u₁ :=
@@ -106,8 +107,8 @@ theorem mem_B_13
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) :
     u₁ * u₃ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [h.eq_13]
-  exact Subgroup.mul_mem _ T7B.mem_closure_snd
-    (Subgroup.mul_mem _ T7B.mem_closure_fst T7B.mem_closure_thd)
+  exact Subgroup.mul_mem _ mem_closure_snd
+    (Subgroup.mul_mem _ mem_closure_fst mem_closure_thd)
 
 theorem sq_13
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) : (u₁ * u₃) * (u₁ * u₃) = 1 :=
@@ -124,8 +125,8 @@ theorem closure_rotate
   apply le_antisymm
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl)
-    · exact T7B.mem_closure_thd
-    · exact T7B.mem_closure_snd
+    · exact mem_closure_thd
+    · exact mem_closure_snd
     · rw [← h.comm₁₃]
       exact h.mem_B_13
   · rw [Subgroup.closure_le]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74F1Rad
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
 
 public section
 
@@ -51,22 +52,6 @@ theorem La_swap_incl (F : Frame Q) (A : SL(2, K)) (X : Matrix (Fin 2) (Fin 2) K)
     F.swap.La A (F.incl X) = F.incl (X * sigmaLin (A : Matrix (Fin 2) (Fin 2) K)) := by
   rw [Frame.La_swap_apply, Frame.embLin_apply_eq, Frame.coords_incl, sub_self, add_zero]
   rfl
-
-theorem eq_smul_one_of_commute {A : Matrix (Fin 2) (Fin 2) K}
-    (hU : A * !![1, 1; 0, 1] = !![1, 1; 0, 1] * A)
-    (hL : A * !![1, 0; 1, 1] = !![1, 0; 1, 1] * A) :
-    A = A 0 0 • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  have u00 : A 0 0 = A 0 0 + A 1 0 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hU 0) 0
-  have u01 : A 0 0 + A 0 1 = A 0 1 + A 1 1 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hU 0) 1
-  have l00 : A 0 0 + A 0 1 = A 0 0 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hL 0) 0
-  have h10 : A 1 0 = 0 := by linear_combination -u00
-  have h01 : A 0 1 = 0 := by linear_combination l00
-  have h11 : A 1 1 = A 0 0 := by linear_combination -u01
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [h10, h01, h11]
 
 theorem eq_smul_of_forall_specialLinear {T : Module.End K (Matrix (Fin 2) (Fin 2) K)} {μ : K}
     (h : ∀ B : SL(2, K), T B = μ • (B : Matrix (Fin 2) (Fin 2) K))
@@ -150,7 +135,7 @@ theorem exists_smul_of_commute_La (F : Frame Q) (h2 : (2 : K) ≠ 0) {g : V ≃�
   rw [coe_upperSL2] at hU
   rw [coe_lowerSL2] at hL'
   obtain ⟨μ, hμ1⟩ : ∃ μ : K, F.transport g 1 = μ • (1 : Matrix (Fin 2) (Fin 2) K) :=
-    ⟨_, eq_smul_one_of_commute hU hL'⟩
+    ⟨_, eq_smul_one_of_comm hU hL'⟩
   have hTX : ∀ X, F.transport g X = μ • X := eq_smul_of_forall_specialLinear fun B => by
     have e1 := hTR B 1
     rw [Matrix.one_mul, hμ1, Matrix.smul_mul, Matrix.one_mul] at e1

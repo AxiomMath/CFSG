@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Weak
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab2Main
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab7SysAll
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -103,7 +104,7 @@ theorem fx_moved (h : TwoSys A B z V c V₂) {γ δ : CosetGeom (A ⊔ B) A B}
       refine ⟨hg, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
       rw [Set.mem_singleton_iff] at hx
       subst hx
-      exact (mul_eq_of_conj_eq hc).symm
+      exact (CFSG.commute_of_conj_eq hc).symm
     exact (hCT hgC).2
 
 end GoldAmLab7

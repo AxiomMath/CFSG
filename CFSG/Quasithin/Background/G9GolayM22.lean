@@ -15,7 +15,7 @@ theorem exists_golayRelabel_pair {x y : Fin 24} (hxy : x ≠ y) :
     ∃ T : Equiv.Perm (Fin 24),
       (∀ w : GolayAmbient, w ∈ CFSG.Blueprint.EvenSource.sourceGolayCode ↔
         permAct T w ∈ CFSG.Monster.Code.C) ∧ T 0 = x ∧ T 1 = y := by
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x y hxy
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' x y hxy
   refine ⟨τ * golayRelabel, ?_, ?_, ?_⟩
   · exact source_iff_permAct_mul_mem_C mem_sourceGolayCode_iff_permAct_golayRelabel_mem_C hτ
   · rw [Equiv.Perm.mul_apply, golayRelabel_zero, hτ0]
@@ -48,7 +48,7 @@ theorem card_golay22_group_le
     Nat.card ↥(CFSG.Monster.Code.AutPerm ⊓ MulAction.stabilizer (Equiv.Perm (Fin 24)) x ⊓
         MulAction.stabilizer (Equiv.Perm (Fin 24)) y) ≤
       Nat.card ↥CFSG.Blueprint.NativeSporadic.M22 := by
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x y hxy
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' x y hxy
   let Γ : Subgroup (Equiv.Perm (Fin 24)) :=
     CFSG.Monster.Code.AutPerm ⊓ MulAction.stabilizer (Equiv.Perm (Fin 24)) x ⊓
       MulAction.stabilizer (Equiv.Perm (Fin 24)) y
@@ -96,7 +96,7 @@ theorem mathieu22_golay_realization
   have hcard : Nat.card (Multiplicative V) ≤ 2 ^ 30 := by
     rw [natCard_multiplicative]
     exact Nat.pow_le_pow_right (by norm_num) (by omega)
-  rcases mathieuSmallIrr22_holds (Multiplicative V) mul_self_eq_one_multiplicative (toMulSub H)
+  rcases mathieuSmallIrr22_holds (Multiplicative V) H13.NQBlock.multiplicative_mul_self (toMulSub H)
       ⟨(toMulSubEquiv H).symm.trans m₀⟩ (isIrrOn_toMulSub irreducible).2 hcard with
     ⟨x, y, hxy, h⟩ | ⟨x, y, hxy, h⟩
   · obtain ⟨T, hsrc, h0, h1⟩ := exists_golayRelabel_pair hxy

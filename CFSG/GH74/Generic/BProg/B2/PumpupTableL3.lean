@@ -56,7 +56,7 @@ theorem pumpupIn_l3 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f
     have := hs.inv
     rw [h, orderOf_one] at this
     omega
-  have hst := CFSG.GH74.Generic.BProg.B2.PumpupTableBasic.stated_of_lieModel (Or.inl rfl) hH
+  have hst := ComponentClassification.HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inl rfl) hH
   obtain ⟨S, hInv⟩ := CFSG.GH74.GLS.IVK.exists_invData_lin hp hp2 h5 hf hst (⟨t, htH⟩ : ↥H)
     (Subtype.ext ht2) (fun h => ht1 (congrArg Subtype.val h))
   exact false_of_invData hs.comp htH (hasTwoInvolutions_of_shapeInCent hs) hInv
@@ -72,7 +72,7 @@ theorem pumpupIn_u3 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f
     have := hs.inv
     rw [h, orderOf_one] at this
     omega
-  have hst := CFSG.GH74.Generic.BProg.B2.PumpupTableBasic.stated_of_lieModel (Or.inr rfl) hH
+  have hst := ComponentClassification.HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inr rfl) hH
   obtain ⟨S, hInv⟩ := ((CFSG.GH74.Generic.S3.libData_uni hp hp2 h5) ↥H hst).1 (⟨t, htH⟩ : ↥H)
     (Subtype.ext ht2) (fun h => ht1 (congrArg Subtype.val h))
   exact false_of_invData hs.comp htH (hasTwoInvolutions_of_shapeInCent hs) hInv

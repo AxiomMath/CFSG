@@ -166,8 +166,8 @@ theorem pair_eq_of_sswapMap_eq {i j k l : Fin s} (hij : i ≠ j) (hkl : k ≠ l)
     rw [Pi.single_eq_of_ne hne] at h1'
     exact sswapMap_single_coeff_ne_zero h1'
   have hswap : Equiv.swap i j = Equiv.swap k l := Equiv.ext hind
-  have hsupp := congrArg Equiv.Perm.support hswap
-  rwa [Equiv.Perm.support_swap hij, Equiv.Perm.support_swap hkl] at hsupp
+  have hsupp := congrArg Equiv.Perm.supportFinset hswap
+  rwa [Equiv.Perm.supportFinset_swap hij, Equiv.Perm.supportFinset_swap hkl] at hsupp
 
 theorem sswapMap_ne_swapMap (hp2 : p ≠ 2) {i j : Fin s} (hij : i ≠ j) (k l : Fin s) :
     sswapMap (p := p) i j ≠ swapMap k l := by

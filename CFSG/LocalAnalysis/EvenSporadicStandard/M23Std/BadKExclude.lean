@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.BadKCard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.BadKLinear
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.LiftData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,14 +13,12 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G} {F : Subgroup G}
 
-theorem zmod_two_val_one : (1 : ZMod 2).val = 1 := rfl
-
 omit [Finite G] in
 theorem LiftData.ne_one_aux {f : Fin 4 → G} (hind : ∀ c c', mon4 f c = mon4 f c' → c = c')
     (i : Fin 4) : f i ≠ 1 := by
   intro hi
   have h1 : mon4 f (Pi.single i 1) = mon4 f 0 := by
-    fin_cases i <;> (simp at hi; simp [mon4, hi, zmod_two_val_one])
+    fin_cases i <;> (simp at hi; simp [mon4, hi, CFSG.val_one2])
   have h2 := congrFun (hind _ _ h1) i
   simp at h2
 

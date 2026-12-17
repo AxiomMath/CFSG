@@ -63,8 +63,6 @@ theorem noncollinear_pt : ∀ p r' r'' : Pt, r' ≠ 0 → ¬ (r'' = 0 ∨ r'' = 
     p + r' ≠ p ∧ p + r'' ≠ p ∧ p + r'' ≠ p + r' ∧ p + r'' ≠ -p - (p + r') := by
   decide +kernel
 
-theorem line_ne_univ_pt : ∀ r : Pt, ∃ x : Pt, ¬ (x = 0 ∨ x = r ∨ x = r + r) := by decide
-
 namespace Setting
 
 variable (hS : Setting X E)
@@ -81,7 +79,7 @@ theorem exists_confAt_of_nonwit {a b w v : X} (ha : a ∈ E) (hb : b ∈ E) (hab
   have h10 : planePt a b y (1, 0) = b := planePt_one_zero hP ha hb hab
   have h01 : planePt a b y (0, 1) = y := planePt_zero_one hP ha hy.1 hay
   have hyV : y ∈ LocalClass E v := Pair.mem_localClass_of_mem_fib hP
-    (mem_localClass_symm ha hv.1) hy
+    (LocalR3.mem_localClass_symm ha hv.1) hy
   have hcw : Cent E (planePt a b y) w := hπ.cent_of_commute hw.1.1.1
     (commute_planePt hP ha hb hy.1 hab hay hby hyl hw.1.1.2.2 hw.1.2.2.2 hyW.2.2.symm)
   have hcv : Cent E (planePt a b y) v := hπ.cent_of_commute hv.1.1
@@ -138,9 +136,9 @@ theorem fib_subset_part {p₀ r : Pt} (hr : r ≠ 0) {e : X} (he : e ∈ part E 
   obtain ⟨e'', he''⟩ := hc.part_nonempty hS hr''
   have hee' := hc.mem_localClass_of_typ_ne hS he.1 he'.1 (typ_ne_of_not_mem he he' h1)
   have hee'' := hc.mem_localClass_of_typ_ne hS he.1 he''.1 (typ_ne_of_not_mem he he'' h2)
-  have hxe : e ∈ LocalClass E (φ p₀) := mem_localClass_symm he.1.1 (he.1.2 p₀)
-  have hxe' : e' ∈ LocalClass E (φ p₀) := mem_localClass_symm he'.1.1 (he'.1.2 p₀)
-  have hxe'' : e'' ∈ LocalClass E (φ p₀) := mem_localClass_symm he''.1.1 (he''.1.2 p₀)
+  have hxe : e ∈ LocalClass E (φ p₀) := LocalR3.mem_localClass_symm he.1.1 (he.1.2 p₀)
+  have hxe' : e' ∈ LocalClass E (φ p₀) := LocalR3.mem_localClass_symm he'.1.1 (he'.1.2 p₀)
+  have hxe'' : e'' ∈ LocalClass E (φ p₀) := LocalR3.mem_localClass_symm he''.1.1 (he''.1.2 p₀)
   have hyD : y ∈ LocalClass E (φ p₀) := Pair.mem_localClass_of_mem_fib hP hxe hy
   have hy' : y ∈ LocalClass E e' := Pair.mem_localClass_of_mem_fib_of_mem hP hxe' hxe hee' hy
   have hy'' : y ∈ LocalClass E e'' :=
@@ -181,8 +179,8 @@ theorem fib_eq_fib {p₀ p₁ r : Pt} (hr : r ≠ 0) {e : X} (he : e ∈ part E 
   have hsub : fib E (φ p₀) e ⊆ fib E (φ p₁) e :=
     Pair.fib_subset_of_commute hP (hc.plane.mem p₀) (hc.plane.mem p₁) (hc.plane.ncomm p₀ p₁ hp)
       (fun y hy => ((hc.fib_subset_part hS hr he hy).1.2 p₁).2.2.symm) he.1.1
-  have hxe : e ∈ LocalClass E (φ p₀) := mem_localClass_symm he.1.1 (he.1.2 p₀)
-  have hxe1 : e ∈ LocalClass E (φ p₁) := mem_localClass_symm he.1.1 (he.1.2 p₁)
+  have hxe : e ∈ LocalClass E (φ p₀) := LocalR3.mem_localClass_symm he.1.1 (he.1.2 p₀)
+  have hxe1 : e ∈ LocalClass E (φ p₁) := LocalR3.mem_localClass_symm he.1.1 (he.1.2 p₁)
   exact (Set.eq_of_subset_of_ncard_le hsub (Pair.ncard_fib_eq hP hS.hyp.center hS.hyp.simple
     (hc.plane.mem p₀) hxe (hc.plane.mem p₁) hxe1).le).symm
 
@@ -212,7 +210,7 @@ theorem mem_localClass_of_part {r r' : Pt} (hrr : r' ∉ lineSet r) {e u : X}
   · refine hc.mem_localClass_of_typ_ne hS hu.1 he.1 ?_
     rw [hu.2, he.2]
     intro h
-    obtain ⟨x, hx⟩ := line_ne_univ_pt r
+    obtain ⟨x, hx⟩ := CFSG.Fischer.Classification.O3.exists_not_mem_line_pt r
     have hxr : x ∈ lineSet r := by
       rw [← h]
       exact Set.mem_univ x
@@ -256,7 +254,7 @@ theorem exists_ne_mem_fib {p₀ : Pt} {e : X} (he : Cent E φ e) :
   have := Pair.finite hP
   obtain ⟨d, hd, -⟩ := hS.move
   obtain ⟨x, hx, y, hy, hyx⟩ := hS.exists_fib_pair hd
-  have hxe : e ∈ LocalClass E (φ p₀) := mem_localClass_symm he.1 (he.2 p₀)
+  have hxe : e ∈ LocalClass E (φ p₀) := LocalR3.mem_localClass_symm he.1 (he.2 p₀)
   have h2 : 1 < (fib E (φ p₀) e).ncard := by
     rw [Pair.ncard_fib_eq hP hS.hyp.center hS.hyp.simple hd hx (hc.plane.mem p₀) hxe]
     have hsub : ({x, y} : Set X) ⊆ fib E d x := by
@@ -285,12 +283,12 @@ theorem exists_dual {p₀ r r' : Pt} (hr : r ≠ 0) (hr' : r' ≠ 0) (hrr : r' �
     · exact hu.1
     · exact hu.1
   have heu : e ∈ LocalClass E u :=
-    mem_localClass_symm he.1.1 (hc.mem_localClass_of_part hS hrr he hu)
+    LocalR3.mem_localClass_symm he.1.1 (hc.mem_localClass_of_part hS hrr he hu)
   refine ⟨planePt e e' y', u, hu, hconf, fun q' => ?_⟩
   have hcomm : ∀ q, planePt e e' y' q' * φ q = φ q * planePt e e' y' q' := by
     intro q
     have hy'q : y' ∈ LocalClass E (φ q) := Pair.mem_localClass_of_mem_fib_of_mem hP (hcu.2 q)
-      heu (mem_localClass_symm he.1.1 (he.1.2 q)) hy'u
+      heu (LocalR3.mem_localClass_symm he.1.1 (he.1.2 q)) hy'u
     exact (commute_planePt hP he.1.1 he'.1 hy'u.1 hee' hey' he'y' hyl (he.1.2 q).2.2
       (he'P.1.2 q).2.2 hy'q.2.2.symm q').symm
   have hcq : Cent E φ (planePt e e' y' q') := hc.plane.cent_of_commute (hconf.plane.mem q') hcomm

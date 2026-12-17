@@ -3,6 +3,9 @@ module
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -60,24 +63,6 @@ theorem rep_pow_p {p : ℕ} {L : Subgroup X}
   refine eq_one_of_pow_p_pow hZ k _ (L.pow_mem hr p) hC ?_
   rw [← pow_mul, mul_comm, pow_mul, hrk, one_pow]
 
-theorem zpowers_inf_eq_bot_of_not_mem' {p : ℕ} (hp : p.Prime) {D : Subgroup X} {w : X}
-    (hw : orderOf w = p) (hwD : w ∉ D) : Subgroup.zpowers w ⊓ D = ⊥ := by
-  have : Finite (Subgroup.zpowers w) := by
-    refine Nat.finite_of_card_ne_zero ?_
-    rw [Nat.card_zpowers, hw]
-    exact hp.ne_zero
-  have hdvd : Nat.card (Subgroup.zpowers w ⊓ D : Subgroup X) ∣ p := by
-    rw [← hw, ← Nat.card_zpowers]
-    exact Subgroup.card_dvd_of_le inf_le_left
-  rcases (Nat.dvd_prime hp).mp hdvd with h1 | h1
-  · exact Subgroup.eq_bot_of_card_eq _ h1
-  · have heq : Subgroup.zpowers w ⊓ D = Subgroup.zpowers w :=
-      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h1, Nat.card_zpowers, hw])
-    have hle : Subgroup.zpowers w ≤ D := by
-      rw [← heq]
-      exact inf_le_right
-    exact (hwD (hle (Subgroup.mem_zpowers w))).elim
-
 theorem card_sup_zpowers {p : ℕ} (hp : p.Prime) {A D : Subgroup X} {w : X} (hAD : A ≤ D)
     (hw : orderOf w = p) (hwD : w ∉ D)
     (hAw : A ≤ Subgroup.centralizer (Subgroup.zpowers w : Set X)) :
@@ -85,9 +70,9 @@ theorem card_sup_zpowers {p : ℕ} (hp : p.Prime) {A D : Subgroup X} {w : X} (hA
   have hwA : Subgroup.zpowers w ≤ Subgroup.normalizer (A : Set X) :=
     (Subgroup.le_centralizer_iff.mp hAw).trans (Subgroup.centralizer_le_normalizer _)
   have h0 : A ⊓ Subgroup.zpowers w = ⊥ := by
-    rw [inf_comm, eq_bot_iff, ← zpowers_inf_eq_bot_of_not_mem' hp hw hwD]
+    rw [inf_comm, eq_bot_iff, ← zpowers_inf_eq_bot_of_notMem hp hw hwD]
     exact inf_le_inf_left _ hAD
-  have h1 := card_sup_mul_card_inf_eq_of_le_normalizer hwA
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hwA
   rw [h0, Subgroup.card_bot, mul_one, Nat.card_zpowers, hw] at h1
   exact h1
 
@@ -100,13 +85,10 @@ theorem card_sup_zpowers_le [Finite X] {p : ℕ} {w z : X} (hwo : orderOf w = p)
     intro x hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact (hwz.zpow_left n).eq
-  have h1 := card_sup_mul_card_inf_eq_of_le_normalizer hzw
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hzw
   rw [Nat.card_zpowers, Nat.card_zpowers, hwo, hzo] at h1
   have h3 := Nat.card_pos (α := (Subgroup.zpowers w ⊓ Subgroup.zpowers z : Subgroup X))
   nlinarith
-
-theorem isElemAbelian_zpowers_three {w : X} (hw : w ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers w) := CFSG.Open.isElemAbelian_zpowers hw
 
 theorem exists_zpow_of_mem_sup {a b c v : X} (hab : Commute a b) (hac : Commute a c)
     (hbc : Commute b c)
@@ -154,12 +136,6 @@ theorem conj_mem_centralizer_map {B : Subgroup X} {g x : X}
   calc g * b * g⁻¹ * (g * x * g⁻¹) = g * (b * x) * g⁻¹ := by group
     _ = g * (x * b) * g⁻¹ := by rw [this]
     _ = g * x * g⁻¹ * (g * b * g⁻¹) := by group
-
-theorem mem_normalizer_centralizer {B : Subgroup X} {x : X}
-    (hx : x ∈ Subgroup.normalizer (B : Set X)) :
-    x ∈ Subgroup.normalizer (Subgroup.centralizer (B : Set X) : Set X) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).mp
-    (Subgroup.normal_subgroupOf_centralizer_normalizer _) hx
 
 theorem mem_zpowers_sq {y : X} {k : ℕ} (hy : y ^ 3 ^ k = 1) :
     y ∈ Subgroup.zpowers (y ^ 2) := by

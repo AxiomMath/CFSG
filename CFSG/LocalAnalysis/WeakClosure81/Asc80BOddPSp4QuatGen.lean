@@ -50,7 +50,7 @@ theorem eq_top_of_levi (h2 : (2 : F) ≠ 0) {H : Subgroup (StatedSp 2 F)}
     have hvYx : spForm 2 F v (Y x) = 0 :=
       form_eq_zero_of_skew_eig (r := 2) h2 hXadj (neg_ne_zero.mpr hlam') hXv hYx
     have hvx : spForm 2 F v x = 0 := by
-      rw [CFSG.LocalAnalysis.WeakClosure81.SpSeitz.spForm_swap, hxv, neg_zero]
+      rw [RootPair.spForm_antisymm, hxv, neg_zero]
     obtain ⟨g, hgY, hgx, hgv⟩ :=
       exists_sp_fix_of_skew (Y := Y) hYadj hYY hxY hlk
     have hgvv : spEnd g v = l • v + k • Y v := hgv v hvx hvYx
@@ -78,7 +78,7 @@ theorem eq_top_of_levi (h2 : (2 : F) ≠ 0) {H : Subgroup (StatedSp 2 F)}
               rw [map_add, map_sub, hgx]
     have hxYv : spForm 2 F x (Y v) = 0 := by
       have h1 : spForm 2 F (Y x) v = 0 := by
-        rw [CFSG.LocalAnalysis.WeakClosure81.SpSeitz.spForm_swap, hvYx, neg_zero]
+        rw [RootPair.spForm_antisymm, hvYx, neg_zero]
       have h2 := hYadj x v
       rw [h1] at h2
       exact neg_eq_zero.mp h2.symm

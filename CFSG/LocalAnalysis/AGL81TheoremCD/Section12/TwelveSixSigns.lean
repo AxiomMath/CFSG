@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSixTInvariant
 import CFSG.GroupTheory.CentralizerSup
 import CFSG.GroupTheory.CyclicSubgroup.NormalizerCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -62,29 +64,6 @@ private theorem conj_eq_or_inv_of_mem_normalizer_of_card_three {W : Subgroup G}
     rw [← conj_zpow, ← hk, hinv, inv_zpow]
 
 omit [Finite G] in
-private theorem mem_normalizer_of_conj_eq_inv {W : Subgroup G} {t : G}
-    (h : ∀ w ∈ W, t * w * t⁻¹ = w⁻¹) : t ∈ Subgroup.normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    rw [h w hw]
-    exact W.inv_mem hw
-  · intro hw
-    set u : G := t * w * t⁻¹ with hu
-    have hmem : u ∈ W := by rwa [hu]
-    have hinv : t * u⁻¹ * t⁻¹ = u := by
-      calc t * u⁻¹ * t⁻¹ = (t * u * t⁻¹)⁻¹ := by group
-        _ = (u⁻¹)⁻¹ := by rw [h u hmem]
-        _ = u := by simp
-    have hw' : w = u⁻¹ := by
-      calc w = t⁻¹ * u * t := by rw [hu]; group
-        _ = t⁻¹ * (t * u⁻¹ * t⁻¹) * t := by rw [hinv]
-        _ = u⁻¹ := by group
-    rw [hw']
-    exact W.inv_mem hmem
-
-omit [Finite G] in
 private theorem mem_normalizer_of_comm {W U : Subgroup G} {t : G}
     (h : ∀ w ∈ U, t * w = w * t) (hWU : W ≤ U) :
     t ∈ Subgroup.normalizer (W : Set G) := by
@@ -130,57 +109,12 @@ private theorem commutator_mem_centralizer_of_mem_normalizer_of_card_three {W : 
   have hmem := Subgroup.commutator_le.mp hle t ht u hu
   simpa only [commutatorElement_def] using hmem
 
-private theorem four_dvd_card_of_commute {X : Type*} [Group X] [Finite X] {a b : X}
-    (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b)
-    (hc : a * b = b * a) : 4 ∣ Nat.card X := by
-  have h1 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have h2 : b * (a * b) = a := by rw [← mul_assoc, ← hc, mul_assoc, hb, mul_one]
-  have h3 : a * b * a = b := by rw [mul_assoc, ← hc, h1]
-  have h4 : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-  have h5 : a * b * (a * b) = 1 := by rw [← mul_assoc, h3, hb]
-  have hia : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hib : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have hiab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right h5
-  let V : Subgroup X :=
-    { carrier := {1, a, b, a * b}
-      mul_mem' := by
-        intro x y hx hy
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy ⊢
-        rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-          simp only [one_mul, mul_one, ha, hb, h1, h2, h3, h4, h5, ← hc, true_or, or_true]
-      one_mem' := Set.mem_insert _ _
-      inv_mem' := by
-        intro x hx
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
-        rcases hx with rfl | rfl | rfl | rfl
-        · simp
-        · simp [hia]
-        · simp [hib]
-        · simp [hiab] }
-  have hab1 : a * b ≠ 1 := fun h => hab (by rw [← hib, ← mul_eq_one_iff_eq_inv.mp h])
-  have haab : a ≠ a * b := fun h => hb1 (by
-    have := congrArg (a⁻¹ * ·) h
-    simpa using this.symm)
-  have hbab : b ≠ a * b := fun h => ha1 (by
-    have := congrArg (· * b⁻¹) h
-    simpa using this.symm)
-  have hV : Nat.card V = 4 := by
-    show Nat.card ↥({1, a, b, a * b} : Set X) = 4
-    rw [Nat.card_coe_set_eq, Set.ncard_insert_of_notMem, Set.ncard_insert_of_notMem,
-      Set.ncard_pair hbab]
-    · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-      exact ⟨hab, haab⟩
-    · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-      exact ⟨ha1.symm, hb1.symm, hab1.symm⟩
-  rw [← hV]
-  exact card_subgroup_dvd_card V
-
 omit [Finite G] in
 theorem IsE27InvConfig.t₁_mem_tripleNormalizer {V W₁ W₂ W₃ : Subgroup G} {t₁ t₂ t₃ : G}
     (hc : IsE27InvConfig V W₁ W₂ W₃ t₁ t₂ t₃) : t₁ ∈ tripleNormalizer W₁ W₂ W₃ := by
   rw [tripleNormalizer]
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · exact mem_normalizer_of_conj_eq_inv hc.inv₁
+  · exact mem_normalizer_of_inverts hc.inv₁
   · exact mem_normalizer_of_comm hc.comm₁ le_sup_left
   · exact mem_normalizer_of_comm hc.comm₁ le_sup_right
 
@@ -190,7 +124,7 @@ theorem IsE27InvConfig.t₂_mem_tripleNormalizer {V W₁ W₂ W₃ : Subgroup G}
   rw [tripleNormalizer]
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · exact mem_normalizer_of_comm hc.comm₂ le_sup_left
-  · exact mem_normalizer_of_conj_eq_inv hc.inv₂
+  · exact mem_normalizer_of_inverts hc.inv₂
   · exact mem_normalizer_of_comm hc.comm₂ le_sup_right
 
 omit [Finite G] in
@@ -200,7 +134,7 @@ theorem IsE27InvConfig.t₃_mem_tripleNormalizer {V W₁ W₂ W₃ : Subgroup G}
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · exact mem_normalizer_of_comm hc.comm₃ le_sup_left
   · exact mem_normalizer_of_comm hc.comm₃ le_sup_right
-  · exact mem_normalizer_of_conj_eq_inv hc.inv₃
+  · exact mem_normalizer_of_inverts hc.inv₃
 
 omit [Finite G] in
 theorem IsE27InvConfig.tripleNormalizer_le_normalizer

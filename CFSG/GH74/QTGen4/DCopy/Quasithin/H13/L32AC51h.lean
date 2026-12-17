@@ -20,6 +20,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A770n
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AStatements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NSet14Gen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -70,7 +73,7 @@ theorem false_of_graph_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334
     congr 1
   have hZ : Subgroup.center (cStar K) = ⊥ := by
     obtain ⟨φ⟩ := Lin.nonempty_mulEquiv_sl_of_isPSL hP
-    have hc := card_center_eq_of_mulEquiv φ
+    have hc := card_center_congr φ
     rw [Lin.center_eq_bot, Subgroup.card_bot] at hc
     exact Subgroup.card_eq_one.mp hc
   obtain ⟨ψ, hψ, hψker⟩ := quotIso_of_range π' hπ' hker' hKH hKn hHN cS8

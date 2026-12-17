@@ -17,49 +17,6 @@ section Images
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isUniqueInvolution_modOdd3 {c w : G} {M : Subgroup G}
-    (hw : IsUniqueInvolution M w) (hwC : w ∈ Subgroup.centralizer ({c} : Set G)) :
-    IsUniqueInvolution (modOdd c M) (oddQuotMk c ⟨w, hwC⟩) := by
-  have hz : IsUniqueInvolution (M.subgroupOf (Subgroup.centralizer ({c} : Set G))) ⟨w, hwC⟩ := by
-    refine ⟨hw.mem, fun h => hw.ne_one (congrArg Subtype.val h), Subtype.ext hw.sq, ?_⟩
-    intro y hy hy2
-    rcases hw.unique (y : G) hy (congrArg Subtype.val hy2) with h | h
-    · left
-      exact Subtype.ext h
-    · right
-      exact Subtype.ext h
-  exact isUniqueInvolution_map_mk_of_odd
-    (odd_natCard_inf (OddCore.odd_card ↥(Subgroup.centralizer ({c} : Set G))) _) hz
-
-omit [Finite G] in
-theorem oddQuotMk_mem_sup3 {c : G} {A A' : Subgroup G}
-    (hA : A ≤ Subgroup.centralizer ({c} : Set G)) (hA' : A' ≤ Subgroup.centralizer ({c} : Set G))
-    {x : G} (hx : x ∈ A ⊔ A') (hxC : x ∈ Subgroup.centralizer ({c} : Set G)) :
-    oddQuotMk c ⟨x, hxC⟩ ∈ modOdd c A ⊔ modOdd c A' := by
-  have h1 : (⟨x, hxC⟩ : ↥(Subgroup.centralizer ({c} : Set G))) ∈
-      A.subgroupOf (Subgroup.centralizer ({c} : Set G)) ⊔
-        A'.subgroupOf (Subgroup.centralizer ({c} : Set G)) := by
-    rw [← Subgroup.subgroupOf_sup hA hA']
-    exact hx
-  have h2 := Subgroup.mem_map_of_mem (oddQuotMk c) h1
-  rwa [Subgroup.map_sup] at h2
-
-theorem eq_of_oddQuotMk_eq3 {c : G} {B : Subgroup G} (hB : CFSG.Open.IsElemAbelian 2 B)
-    {d₁ d₂ : G} (hd₁ : d₁ ∈ B) (hd₂ : d₂ ∈ B) (h₁ : d₁ ∈ Subgroup.centralizer ({c} : Set G))
-    (h₂ : d₂ ∈ Subgroup.centralizer ({c} : Set G))
-    (h : oddQuotMk c ⟨d₁, h₁⟩ = oddQuotMk c ⟨d₂, h₂⟩) : d₁ = d₂ := by
-  have hsq : (⟨d₁, h₁⟩ * ⟨d₂, h₂⟩ : ↥(Subgroup.centralizer ({c} : Set G))) *
-      (⟨d₁, h₁⟩ * ⟨d₂, h₂⟩) = 1 :=
-    Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hB (B.mul_mem hd₁ hd₂))
-  have hd2 : d₂ * d₂ = 1 := Lemma52Proof.mul_self_eq_one_of_mem hB hd₂
-  have h1 : oddQuotMk c (⟨d₁, h₁⟩ * ⟨d₂, h₂⟩) = 1 := by
-    rw [map_mul, h, ← map_mul]
-    have : (⟨d₂, h₂⟩ * ⟨d₂, h₂⟩ : ↥(Subgroup.centralizer ({c} : Set G))) = 1 := Subtype.ext hd2
-    rw [this, map_one]
-  have h3 : d₁ * d₂ = 1 := congrArg Subtype.val (eq_one_of_oddQuotMk_eq_one hsq h1)
-  rw [eq_inv_of_mul_eq_one_left h3]
-  exact inv_eq_of_mul_eq_one_right hd2
-
 end Images
 
 section Induced
@@ -86,7 +43,7 @@ theorem inducedImage_facts {A : Subgroup G} {s z₁ z₂ : G}
       apply Subtype.ext
       obtain ⟨k, hkA, hk⟩ := hw
       have hk' : oddQuotMk s k = (w : OddQuot s) := hk
-      have hkk : k * k = 1 := Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hA hkA)
+      have hkk : k * k = 1 := Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hkA)
       show (w : OddQuot s) * w = 1
       rw [← hk', ← map_mul, hkk, map_one]
     rw [← map_mul, hww, map_one]

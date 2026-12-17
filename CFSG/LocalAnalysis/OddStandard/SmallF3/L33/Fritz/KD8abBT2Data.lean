@@ -46,8 +46,6 @@ theorem mem_H4T {s : MB} (hs : s ∈ reps32) (a b : Bool) : (s, a, b) ∈ H4T :=
   simp only [H4T, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
   exact ⟨s, hs, by cases a <;> cases b <;> simp⟩
 
-theorem goodIdx_fst : ∀ p ∈ goodIdx, p.1 < 4 := goodIdx_lt
-
 theorem goodIdx_snd : ∀ p ∈ goodIdx, p.2 < 16 := by decide +kernel
 
 theorem fdOf_mem_d3L {p : ℕ × ℕ} (hp : p ∈ goodIdx) : fdOf p ∈ d3L := by

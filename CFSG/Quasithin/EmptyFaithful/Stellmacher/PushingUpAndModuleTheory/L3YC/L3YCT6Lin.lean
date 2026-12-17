@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCF3
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -42,8 +44,8 @@ theorem exists_addEquiv_fix_not_mem (hF : Fintype.card F = 2) {W : AddSubgroup (
     intro hmem
     rw [Submodule.mem_span_pair] at hmem
     obtain ⟨x, y, hxy⟩ := hmem
-    rcases eq_zero_or_one_of_card_two hF x with rfl | rfl <;>
-      rcases eq_zero_or_one_of_card_two hF y with rfl | rfl
+    rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF x with rfl | rfl <;>
+      rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF y with rfl | rfl
     · simp at hxy
       exact hw0 hxy.symm
     · simp at hxy
@@ -66,10 +68,10 @@ theorem exists_addEquiv_fix_not_mem (hF : Fintype.card F = 2) {W : AddSubgroup (
       Submodule.mem_map_of_mem (Submodule.subset_span (by simp))
     rw [hf] at this
     exact (Submodule.mem_bot F).mp this
-  have hfw1 : f w = 1 := (eq_zero_or_one_of_card_two hF _).resolve_left hfw
+  have hfw1 : f w = 1 := (LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF _).resolve_left hfw
   have h2 : (2 : F) = 0 := by
     have : (1 : F) + 1 = 0 := by
-      rcases eq_zero_or_one_of_card_two hF ((1 : F) + 1) with h | h
+      rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF ((1 : F) + 1) with h | h
       · exact h
       · exact absurd (add_eq_right.mp h) one_ne_zero
     rw [← one_add_one_eq_two]

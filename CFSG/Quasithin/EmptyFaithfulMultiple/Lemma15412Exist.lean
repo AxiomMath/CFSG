@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Two
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Psi
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -40,7 +41,7 @@ theorem commutator_sup_zpowers_thompsonJ (B : E2.Blocks h.elem M 𝓗 I)
         Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂ := by
       have hs : B1.conjAut j (Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂) =
           B1.conjAut j (Subgroup.zpowers f₁) ⊔ B1.conjAut j (Subgroup.zpowers f₂) := by
-        simp only [conjAut_eq_map]
+        simp only [B3.conjAut_eq_map_conj]
         exact Subgroup.map_sup _ _ _
       rw [hs, e1, e2]
     have hjN := mem_normalizer_iff_conjAut.mpr e3
@@ -64,7 +65,7 @@ theorem isYFamily_one (B : E2.Blocks h.elem M 𝓗 I) {L : Subgroup (MulAut (Int
     IsYFamily T (h.ps (Subgroup.zpowers f)) := by
   have hp : f ^ 3 = 1 := by rw [← hf3]; exact pow_orderOf_eq_one f
   have hZM : Subgroup.zpowers f ≤ autI h.elem M := Subgroup.zpowers_le.mpr (B.le_autI hL hf)
-  have ho := odd_orderOf_of_isElemAbelian (isElemAbelian_zpowers hp)
+  have ho := odd_orderOf_of_isElemAbelian (isElemAbelian_zpowers_of_pow_eq_one hp)
   have hc : Nat.card (Subgroup.zpowers f) = 3 := by rw [Nat.card_zpowers, hf3]
   have hTN : T ≤ Subgroup.normalizer (h.ps (Subgroup.zpowers f) : Set G) := fun t ht =>
     mem_normalizer_psi h.elem h.le_normalizer (h.T_le ht)
@@ -116,7 +117,7 @@ theorem isYFamily_two (B : E2.Blocks h.elem M 𝓗 I)
         Set (MulAut (IntMod (VZ T M) h.elem))) := by
       intro t ht
       obtain ⟨g, hgT, rfl⟩ := (mem_autI h.elem).1 ht
-      rw [mem_normalizer_iff_conjAut, conjAut_eq_map]
+      rw [mem_normalizer_iff_conjAut, B3.conjAut_eq_map_conj]
       have e := autI_cjSub h.elem g.2 Y'
       rw [show (⟨(g : G), g.2⟩ : Subgroup.normalizer (VZ T M : Set G)) = g from rfl] at e
       rw [e, cjSub_eq_of_mem_normalizer (h3 hgT)]

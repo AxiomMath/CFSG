@@ -22,20 +22,6 @@ open CFSG CFSG.Assembly CFSG.StandardType CFSG.Blueprint.Chevalley CFSG.LieType.
 
 noncomputable section
 
-private theorem ggLinImage_bot_eq_bot {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
-    {V : Type} [AddCommGroup V] [Module (ZMod p) V] (ι : Additive ↥Bs ≃+ V) :
-    ggLinImage (p := p) ι ⊥ = ⊥ := by
-  ext v
-  rw [mem_ggLinImage, Submodule.mem_bot, Subgroup.mem_bot]
-  constructor
-  · intro hv
-    have h1 : Additive.toMul (ι.symm v) = 1 := Subtype.ext (by simpa using hv)
-    have h2 : ι.symm v = 0 := by simpa using h1
-    rw [← ι.apply_symm_apply v, h2, map_zero]
-  · intro hv
-    rw [hv]
-    simp
-
 private theorem exists_rootDiagUnit_ne_one_of_ne_bot {L : Type} [Field L]
     {A : Subgroup (ModGL .E6 L)} {a : ↥A → Fin Tag.E6.rank → Lˣ}
     (ha : ∀ u, rootDiagUnit .E6 (a u) = u) (hA0 : A ≠ ⊥) :
@@ -54,7 +40,7 @@ private theorem e6Split_Γ_quasisimple_and_component_univ (hS : E6SplitLangTwo S
     CFSG.Open.IsQuasisimple ↥S.Γ ∧
       e6SplitComponent S (Finset.univ : Finset (ExcRaw.Root 1)) = S.Γ := by
   have : CharP L 2 :=
-    CFSG.StandardType.LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1)
+    LangRat.orbitTwo_charP_two S (f := 1)
       (by rw [hS.1, pow_one])
   obtain ⟨-, -, -, -, hΓ, -⟩ := famTrivial_Γ_data (Or.inl rfl) S
   have hperf : ⁅S.Γ, S.Γ⁆ = S.Γ := by
@@ -75,11 +61,11 @@ theorem isComponentOf_e6SplitComponent_of_occurs (hS : E6SplitLangTwo S)
     IsComponentOf (e6SplitComponent S c) (S.Γ ⊓ Subgroup.centralizer (A : Set (ModGL .E6 L))) := by
   classical
   have : CharP L 2 :=
-    CFSG.StandardType.LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1)
+    LangRat.orbitTwo_charP_two S (f := 1)
       (by rw [hS.1, pow_one])
   by_cases hA0 : A = ⊥
   · subst A
-    rw [ggLinImage_bot_eq_bot] at hc
+    rw [ggLinImage_bot] at hc
     obtain rfl : c = Finset.univ := (ExcRaw.occurs_bot_iff (1 : Fin 6) c).1 hc
     obtain ⟨hΓ, hcomp⟩ := e6Split_Γ_quasisimple_and_component_univ hS
     rw [hcomp]
@@ -120,14 +106,14 @@ theorem exists_e6SplitCode_of_isComponentOf (hS : E6SplitLangTwo S) (d : E6Split
       ExcRaw.occurs 1 (ggLinImage (p := 3) d.coord A) c ∧ X = e6SplitComponent S c := by
   classical
   have : CharP L 2 :=
-    CFSG.StandardType.LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1)
+    LangRat.orbitTwo_charP_two S (f := 1)
       (by rw [hS.1, pow_one])
   by_cases hA0 : A = ⊥
   · subst A
     obtain ⟨hΓ, hcomp⟩ := e6Split_Γ_quasisimple_and_component_univ hS
     have hXΓ : X = S.Γ := (isComponentOf_Γ_inf_centralizer_bot_iff S hΓ X).1 hX
     refine ⟨Finset.univ, ExcRaw.admissible_univ (1 : Fin 6), ?_, by rw [hXΓ, hcomp]⟩
-    rw [ggLinImage_bot_eq_bot]
+    rw [ggLinImage_bot]
     exact (ExcRaw.occurs_bot_iff (1 : Fin 6) Finset.univ).2 rfl
   · obtain ⟨a, ha, hT, hap⟩ := exists_family_of_le_fullThreeTorus (hA.trans d.le_fullThreeTorus)
     have h1 := exists_rootDiagUnit_ne_one_of_ne_bot ha hA0

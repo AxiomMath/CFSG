@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutGraphSp
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinberg
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSpUSp
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLRestField
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -25,17 +26,17 @@ theorem pow_eq_one_of_frameDiag {A₀ : StatedSp n F} {t : Fin n → Fˣ} {p : �
     rw [h]
     rfl
   have h2 : ((RestSp.frameDiag A₀ t : StatedSp n F) : GL (Fin n ⊕ Fin n) F) =
-      (A₀ : GL (Fin n ⊕ Fin n) F) * TauCeti.diagGL (TableBSymp.pairedUnits t) *
+      (A₀ : GL (Fin n ⊕ Fin n) F) * Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits t) *
         (A₀ : GL (Fin n ⊕ Fin n) F)⁻¹ := by
     simp only [RestSp.frameDiag, Subgroup.coe_mul, Subgroup.coe_inv, RestSp.coe_equiv_diagonal]
   rw [Subgroup.coe_pow, h2, conj_pow, ← map_pow] at h1
-  have h3 : TauCeti.diagGL (TableBSymp.pairedUnits t ^ p) = 1 := by
-    calc TauCeti.diagGL (TableBSymp.pairedUnits t ^ p) =
+  have h3 : Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits t ^ p) = 1 := by
+    calc Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits t ^ p) =
         (A₀ : GL (Fin n ⊕ Fin n) F)⁻¹ * ((A₀ : GL (Fin n ⊕ Fin n) F) *
-          TauCeti.diagGL (TableBSymp.pairedUnits t ^ p) * (A₀ : GL (Fin n ⊕ Fin n) F)⁻¹) *
+          Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits t ^ p) * (A₀ : GL (Fin n ⊕ Fin n) F)⁻¹) *
             (A₀ : GL (Fin n ⊕ Fin n) F) := by group
       _ = 1 := by rw [h1]; group
-  have h4 := congrFun (TauCeti.diagGL_injective (h3.trans (map_one _).symm)) (Sum.inl i)
+  have h4 := congrFun (Matrix.GeneralLinearGroup.diagonal_injective (h3.trans (map_one _).symm)) (Sum.inl i)
   simpa [TableBSymp.pairedUnits] using h4
 
 theorem fieldSp_equiv_diagonal {σ : F ≃+* F} {t : Fin n → Fˣ} (ht : ∀ i, σ (t i) = t i) :
@@ -43,7 +44,7 @@ theorem fieldSp_equiv_diagonal {σ : F ≃+* F} {t : Fin n → Fˣ} (ht : ∀ i,
       equivStatedSp n F (TauCeti.GLSymplecticFin.diagonal t) := by
   apply Subtype.ext
   apply Units.ext
-  rw [coe_fieldSp, RestSp.coe_equiv_diagonal, TauCeti.diagGL_coe,
+  rw [coe_fieldSp, RestSp.coe_equiv_diagonal, Matrix.GeneralLinearGroup.coe_diagonal_apply,
     Matrix.diagonal_map (map_zero σ)]
   congr 1
   funext x
@@ -143,7 +144,7 @@ theorem exists_conj_mem_centralizer_split {G : Type} [Group G] [Finite G] {p : �
   obtain ⟨t, rfl⟩ := hA₀ b hb
   have hbp : RestSp.frameDiag A₀ t ^ p = 1 :=
     hinj (by rw [map_pow, map_one]; exact hS.elem.2 _ hb)
-  have ht : ∀ i, σ (t i) = t i := fun i => OrdPRest.ringAut_fix_of_pow_eq_one hpp hσp
+  have ht : ∀ i, σ (t i) = t i := fun i => ringAut_fix_of_pow_eq_one hpp hσp
     (by rw [← Units.val_pow_eq_pow_val, pow_eq_one_of_frameDiag hbp i, Units.val_one])
   obtain ⟨D, hD⟩ : ∃ D : StatedSp n (GaloisField 2 f),
       D = equivStatedSp n (GaloisField 2 f) (TauCeti.GLSymplecticFin.diagonal t) := ⟨_, rfl⟩

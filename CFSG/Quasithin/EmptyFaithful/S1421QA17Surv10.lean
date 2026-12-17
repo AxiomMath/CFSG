@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421L246
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.LargeExtraspecial.S12TriG2
 public import CFSG.Quasithin.EmptyFaithful.S1421Lem14
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -25,13 +26,7 @@ theorem nonempty_mulEquiv_alt5_of_isL2Quot_two {X : Type} [Group X] (h : IsL2Quo
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hF4
   have : IsSimpleGroup X := e.isSimpleGroup
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  exact CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hcard
-
-theorem omegaOneCenterOf_le' {K : Type*} [Group K] (X : Subgroup K) : omegaOneCenterOf X ≤ X := by
-  unfold omegaOneCenterOf omegaOneOf
-  rw [Subgroup.closure_le]
-  intro x hx
-  exact hx.1.1
+  exact K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hcard
 
 section Setting
 
@@ -44,7 +39,7 @@ theorem vz_le_pCoreOf (st : Setting1427 T M H K1) : VZ T M ≤ pCoreOf 2 H := by
   set Z := quasithinOmegaOneCenter T with hZ
   have h1 := (lemma_14_2_6_two hyp F hH.1 hH.2.1).1
   have hHM : H ≤ mcOf T := le_mcOf_of_isHStar hyp hH
-  have hZT : Z ≤ T := (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+  have hZT : Z ≤ T := (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
   have hZH : Z ≤ pCoreOf 2 H := by
     refine le_pCoreOf_of_le_normalizer 2 (hZT.trans hH.1.1) ?_ ?_
     · rw [← normalizer_omegaOneCenter_eq_mcOf hyp] at hHM
@@ -62,7 +57,7 @@ theorem vz_le_pCoreOf (st : Setting1427 T M H K1) : VZ T M ≤ pCoreOf 2 H := by
   have h2 := secMk_mem_secImg (A := Subgroup.normalizer (Z : Set G)) (B := Z)
     (X := conjClosure (VZ T M) H) (x := ⟨v, hvN⟩) hvU
   have h3 := h1 h2
-  have h4 := omegaOneCenterOf_le' _ h3
+  have h4 := A4.omegaOneCenterOf_le _ h3
   exact (secMk_mem_secImg_iff (A := Subgroup.normalizer (Z : Set G)) (B := Z) hZH).mp h4
 
 end Setting

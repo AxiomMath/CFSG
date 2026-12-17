@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Certificates.Kernel.BabyMonster.BThirteenFacts
-public import CFSG.Certificates.Kernel.BabyMonster.BThirteen.All
 public import CFSG.Certificates.Kernel.BabyMonster.StripNeSound
 public import Certificates.Kernel.BabyMonster.ChainN
 public import Certificates.Kernel.BabyMonster.FiveA.Basic
@@ -52,7 +51,7 @@ set_option maxRecDepth 100000
 
 theorem comm_of {A B P : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
     (h1 : AllStrips [B] A P) (h2 : AllStrips [A] B P) : stripMat A * stripMat B = stripMat B * stripMat A :=
-  (mul1 hA hB h1).trans (mul1 hB hA h2).symm
+  (E35.mulA hA hB h1).trans (E35.mulA hB hA h2).symm
 
 theorem ne_of_strip0 {Ws Ds : List (List Nat)} {A C : List Nat} {a c : Nat} (ha : A.getD 0 0 = a)
     (hc : C.getD 0 0 = c) (hW : ∀ W ∈ Ws, wfMat W = true) (hD : ∀ D ∈ Ds, wfMat D = true)
@@ -64,37 +63,37 @@ theorem ne_of_strip0 {Ws Ds : List (List Nat)} {A C : List Nat} {a c : Nat} (ha 
 theorem fact17150 : Fact17150 (stripMat X) (stripMat S) (stripMat T2) (stripMat T4) (stripMat T5)
     (stripMat G) := by
   have eX : stripMat X = stripMat v79 ^ 2 := by
-    rw [← mul1 wf_v79 wf_v79 (by bm_strips4 CFSG.KC.BM.BThirteen.c_X 69), sq]
+    rw [← E35.mulA wf_v79 wf_v79 (by bm_strips4 CFSG.KC.BM.BThirteen.c_X 69), sq]
   have e81 : stripMat v81 = stripMat v79 ^ 4 := by
-    rw [← mul1 wf_X wf_X (by bm_strips4 CFSG.KC.BM.BThirteen.c_v81 69), eX, ← pow_add]
+    rw [← E35.mulA wf_X wf_X (by bm_strips4 CFSG.KC.BM.BThirteen.c_v81 69), eX, ← pow_add]
   have e82 : stripMat v82 = stripMat v79 ^ 8 := by
-    rw [← mul1 wf_v81 wf_v81 (by bm_strips4 CFSG.KC.BM.BThirteen.c_v82 69), e81, ← pow_add]
+    rw [← E35.mulA wf_v81 wf_v81 (by bm_strips4 CFSG.KC.BM.BThirteen.c_v82 69), e81, ← pow_add]
   have e83 : stripMat v83 = stripMat v79 ^ 12 := by
-    rw [← mul1 wf_v82 wf_v81 (by bm_strips4 CFSG.KC.BM.BThirteen.c_v83 69), e82, e81, ← pow_add]
+    rw [← E35.mulA wf_v82 wf_v81 (by bm_strips4 CFSG.KC.BM.BThirteen.c_v83 69), e82, e81, ← pow_add]
   have eS : stripMat S = stripMat v79 ^ 13 := by
-    rw [← mul1 wf_v83 wf_v79 (by bm_strips4 CFSG.KC.BM.BThirteen.c_S 69), e83, ← pow_succ]
+    rw [← E35.mulA wf_v83 wf_v79 (by bm_strips4 CFSG.KC.BM.BThirteen.c_S 69), e83, ← pow_succ]
   have hSS : stripMat S * stripMat S = 1 :=
-    one1 wf_S wf_S (by bm_strips4 CFSG.KC.BM.BThirteen.sig2 69)
+    E35.oneA wf_S wf_S (by bm_strips4 CFSG.KC.BM.BThirteen.sig2 69)
   have hX13 : stripMat X ^ 13 = 1 := by
     rw [eX, ← pow_mul, ← hSS, eS, ← pow_add]
   have hX6 : stripMat v83 = stripMat X ^ 6 := by
     rw [e83, eX, ← pow_mul]
   have hC3sq : stripMat C3 * stripMat C3 = stripMat C3sq :=
-    mul1 wf_C3 wf_C3 (by bm_strips4 CFSG.KC.BM.BThirteen.c_C3sq 69)
+    E35.mulA wf_C3 wf_C3 (by bm_strips4 CFSG.KC.BM.BThirteen.c_C3sq 69)
   have hC3c : stripMat C3sq * stripMat C3 = 1 :=
-    one1 wf_C3sq wf_C3 (by bm_strips4 CFSG.KC.BM.BThirteen.c3cube 69)
+    E35.oneA wf_C3sq wf_C3 (by bm_strips4 CFSG.KC.BM.BThirteen.c3cube 69)
   have hC3i : stripMat C3 * stripMat C3sq = 1 := by
     rw [← hC3sq, ← mul_assoc, hC3sq, hC3c]
   have hT2 : stripMat S * stripMat C3 = stripMat T2 :=
-    mul1 wf_S wf_C3 (by bm_strips4 CFSG.KC.BM.BThirteen.c_T2 69)
+    E35.mulA wf_S wf_C3 (by bm_strips4 CFSG.KC.BM.BThirteen.c_T2 69)
   have hT4 : stripMat C3 * stripMat C4 = stripMat T4 :=
-    mul1 wf_C3 wf_C4 (by bm_strips4 CFSG.KC.BM.BThirteen.c_T4 69)
+    E35.mulA wf_C3 wf_C4 (by bm_strips4 CFSG.KC.BM.BThirteen.c_T4 69)
   have hT5 : stripMat C4 * stripMat C3 = stripMat T5 :=
-    mul1 wf_C4 wf_C3 (by bm_strips4 CFSG.KC.BM.BThirteen.c_T5 69)
+    E35.mulA wf_C4 wf_C3 (by bm_strips4 CFSG.KC.BM.BThirteen.c_T5 69)
   have h22 : stripMat T2 * stripMat T2 = 1 :=
-    one1 wf_T2 wf_T2 (by bm_strips4 CFSG.KC.BM.BThirteen.t2sq 69)
+    E35.oneA wf_T2 wf_T2 (by bm_strips4 CFSG.KC.BM.BThirteen.t2sq 69)
   have h44 : stripMat T4 * stripMat T4 = 1 :=
-    one1 wf_T4 wf_T4 (by bm_strips4 CFSG.KC.BM.BThirteen.t4sq 69)
+    E35.oneA wf_T4 wf_T4 (by bm_strips4 CFSG.KC.BM.BThirteen.t4sq 69)
   have hT5c : stripMat T5 = stripMat C3sq * stripMat T4 * stripMat C3 := by
     rw [← hT4, ← hT5]
     calc stripMat C4 * stripMat C3
@@ -154,8 +153,8 @@ theorem fact17150 : Fact17150 (stripMat X) (stripMat S) (stripMat T2) (stripMat 
     rw [← hT5]
     exact cGC4.mul_right cGC3
   have hGX : stripMat G * stripMat X = stripMat X ^ 6 * stripMat G := by
-    rw [mul1 (C := GX) wf_G wf_X (by bm_strips4 CFSG.KC.BM.BThirteen.c_GX 69), ← hX6,
-      mul1 (C := GX) wf_v83 wf_G (by bm_strips4 CFSG.KC.BM.BThirteen.gconj 69)]
+    rw [E35.mulA (C := GX) wf_G wf_X (by bm_strips4 CFSG.KC.BM.BThirteen.c_GX 69), ← hX6,
+      E35.mulA (C := GX) wf_v83 wf_G (by bm_strips4 CFSG.KC.BM.BThirteen.gconj 69)]
   have h15 : stripMat S * stripMat T5 = stripMat T5 * stripMat S :=
     comm_of (P := ST5) wf_S wf_T5 (by bm_strips4 CFSG.KC.BM.BThirteen.c_ST5 69)
       (by bm_strips4 CFSG.KC.BM.BThirteen.cm15 69)

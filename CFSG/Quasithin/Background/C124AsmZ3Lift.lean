@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.C124AsmZ3Quot
 public import CFSG.Quasithin.Background.C124AsmPre
 public import CFSG.Quasithin.Background.C124AsmZ3Avg
 public import CFSG.Quasithin.Background.C124AsmZ3Real
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 set_option linter.unusedSectionVars false
 
@@ -53,7 +56,7 @@ theorem exists_A {Ys : Subgroup (MulAut (IntMod V hV))} (h : StarZ3 X V L R hV Y
       rw [mul_inv_eq_iff_eq_mul]
       exact hc.symm
     rw [ht'x] at h1
-    exact ne_inv_of_order_three hx3 hx1 h1.symm
+    exact ne_inv_of_three hx3 hx1 h1.symm
   obtain ⟨⟨t, htN⟩, htL, hte⟩ := (mem_autI hV).1 ht'L
   obtain ⟨⟨y₀, hy₀N⟩, hy₀L, hy₀e⟩ := (mem_autI hV).1 hxL
   set Y₁ := preI hV L E.hLN Ys with hY₁
@@ -118,7 +121,7 @@ theorem exists_A {Ys : Subgroup (MulAut (IntMod V hV))} (h : StarZ3 X V L R hV Y
   have htX : t ∈ X := E.hLX htL
   have ht'N : t' ∈ Subgroup.normalizer (Ys : Set (MulAut (IntMod V hV))) := by
     rw [hYsx]
-    exact mem_normalizer_zpowers (Or.inr ht'x)
+    exact LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.mem_normalizer_zpowers_of_conj (Or.inr ht'x)
   have htn : convI hV ⟨t, E.hXN htX⟩ ∈
       Subgroup.normalizer (Ys : Set (MulAut (IntMod V hV))) := by
     rw [show convI hV ⟨t, E.hXN htX⟩ = t' from hte]
@@ -147,7 +150,7 @@ theorem exists_A {Ys : Subgroup (MulAut (IntMod V hV))} (h : StarZ3 X V L R hV Y
     have h1 := (Subgroup.mem_normalizer_iff.1 (hSn p) x).1 hxYs
     rw [hYsx] at h1
     rw [hact p]
-    exact conj_dichotomy hx3 hx1 h1
+    exact conj_eq_self_or_inv_of_mem_zpowers hx3 hx1 h1
   obtain ⟨z, hzK, hz3, hzS, hρz⟩ := exists_invariant_order_three B.ρ hKc hx3 hx1 hKx
     (hKin y₀ hy₀Y) hρy (hKconj t htX htn) (by rw [hρt]; exact ht'x) hD ψ hψ hn
   obtain ⟨k, hk⟩ := (E.R_pGroup.to_le E.baum_le_R).exists_card_eq

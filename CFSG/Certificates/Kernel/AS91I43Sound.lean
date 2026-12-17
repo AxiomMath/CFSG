@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.AS91I43
 public import CFSG.Certificates.Kernel.AS91S42Sound
 import CFSG.Certificates.Kernel.AS91I43Sel7
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -93,6 +96,7 @@ theorem closO_reach (fs : List (ℕ → ℕ)) : ∀ (fuel : ℕ) (fr : List ℕ)
     have hI' : ∀ k, (roundO fs fr m).2.testBit k = true ↔ k ∈ (roundO fs fr m).1 ++ (fr ++ vis) :=
       fun k => by simp only [hJ k, List.mem_append]
     rw [closO]
+    dsimp only
     split_ifs with he
     · have hcl : ∀ y ∈ fr ++ vis, ∀ f ∈ fs, f y ∈ fr ++ vis := by
         intro y hy f hf
@@ -142,7 +146,7 @@ theorem sel7_sound (L T : List ℕ) (hT : ∀ t ∈ T, t ∈ L) (h : rk7 T = tru
     have := s7pigeon hindT (by rw [List.length_reverse, h7T])
       (fun q hq => hcov' q (hT q (hmemT q (List.mem_reverse.1 hq))))
     omega
-  obtain ⟨p0, p1, p2, p3, p4, p5, p6, hP⟩ := s7len7 h7L
+  obtain ⟨p0, p1, p2, p3, p4, p5, p6, hP⟩ := CFSG.list_eq_seven h7L
   rw [hP] at hindL hmemL
   rw [hP, s7appN]
   have hsz : ([p0, p1, p2, p3, p4, p5, p6].toArray.size == 7) = true := rfl
@@ -171,7 +175,7 @@ theorem fs_eq : (stab1Gens ()).map appN = fsQ := by
   rw [stab1Gens_eq, fsQ, List.map_map]
   refine List.map_congr_left fun X _ => ?_
   funext n
-  exact appN_uA X n
+  exact AS91K468.appNS X n
 
 theorem iCountOK_of (h : cnt43 = true) : iCountOK () = true := by
   rw [cnt43, cntQ] at h
@@ -179,7 +183,7 @@ theorem iCountOK_of (h : cnt43 = true) : iCountOK () = true := by
   have e : (List.range 4096).filter inIb = bitsM (maskOf 0 iList) := by
     rw [bitsM]
     exact List.filter_congr fun n _ => by rw [inIb, contains_bitQ, bitQ_eq]
-  rw [e, bitsM_length, nat_beq]
+  rw [e, bitsM_length, CFSG.KC.NatBuckets.beqN]
   exact h
 
 theorem wit43_of {a : ℕ} (h : wit43 a = true) {i : ℕ} (hi : i < 512) :
@@ -220,7 +224,8 @@ theorem iInterOK_of (h : inter43 = true) : iInterOK () = true := by
   have e : (fun y => (inIb y && inIb (appN (unpackA (wordP nQ tInvWord)) y)) == inZb y) =
       fun y => (bitQ (maskOf 0 iList) y &&
         bitQ (maskOf 0 iList) (mvNR (unpackQ (wordP nQ tInvWord)) y)) == bitQ (maskOf 0 zList) y :=
-    funext fun y => by rw [inIb, inIb, inZb, contains_bitQ, contains_bitQ, contains_bitQ, appN_uA]
+    funext fun y => by rw [inIb, inIb, inZb, contains_bitQ, contains_bitQ, contains_bitQ, AS91K468.appNS]
+  dsimp only
   rw [e]
   exact h
 

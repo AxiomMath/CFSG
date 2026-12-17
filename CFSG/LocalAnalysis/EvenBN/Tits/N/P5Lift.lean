@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Lin
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.StarBasic
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -75,24 +77,6 @@ theorem exists_mul_normalizer_of_normalizer_map {M Q : Type*} [Group M] [Finite 
   congr 1
   group
 
-theorem exists_fixed_of_involutive {α : Type*} [Finite α] {f : α → α} (hf : ∀ a, f (f a) = a)
-    (hα : Odd (Nat.card α)) : ∃ a, f a = a := by
-  classical
-  have := Fintype.ofFinite α
-  have hinv : Function.Involutive f := hf
-  have hσ : (hinv.toPerm f) ^ 2 ^ 1 = 1 := by
-    rw [pow_one, sq]
-    exact Equiv.ext fun x => hinv x
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : ¬ 2 ∣ Fintype.card α := by
-    rw [← Nat.card_eq_fintype_card]
-    intro h
-    obtain ⟨c, hc⟩ := h
-    obtain ⟨d, hd⟩ := hα
-    omega
-  obtain ⟨a, ha⟩ := Equiv.Perm.exists_fixed_point_of_prime hodd hσ
-  exact ⟨a, by simpa using ha⟩
-
 theorem isSolvable_fixSub_of_odd_kernel {M Q : Type*} [Group M] [Finite M] [Group Q]
     (π : M →* Q) (hπ : Function.Surjective π) (hker : Odd (Nat.card π.ker))
     {τ : MulAut M} {ψ : MulAut Q} (hτ : τ ^ 2 = 1) (hcompat : ∀ m, π (τ m) = ψ (π m))
@@ -117,7 +101,7 @@ theorem isSolvable_fixSub_of_odd_kernel {M Q : Type*} [Group M] [Finite M] [Grou
       apply Subtype.ext
       show m₀⁻¹ * τ (m₀ * (m₀⁻¹ * τ (m₀ * (k : M)))) = k
       rw [mul_inv_cancel_left, hττ, inv_mul_cancel_left]
-    obtain ⟨k, hk⟩ := exists_fixed_of_involutive hf hker
+    obtain ⟨k, hk⟩ := exists_fixed_of_sq_eq_one_odd hf hker
     have hk' : m₀⁻¹ * τ (m₀ * (k : M)) = k := congrArg Subtype.val hk
     have hτm : τ (m₀ * (k : M)) = m₀ * k := by
       have := congrArg (fun y => m₀ * y) hk'

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6E16
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4F2Model
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCat81E6PSp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -22,19 +26,6 @@ theorem isSylowOf_of_exists {G : Type*} [Group G] {p : ℕ} {S M : Subgroup G} (
   refine ⟨R, ?_⟩
   rw [hR, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hSM]
 
-theorem isPGroup_zpowers_of_sq {G : Type*} [Group G] {x : G} (hx : x * x = 1) :
-    IsPGroup 2 (zpowers x) := by
-  rintro ⟨_, k, rfl⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, Nat.cast_two, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_two, hx,
-    one_zpow]
-
-theorem isPGroup_of_sq {G : Type*} [Group G] {E : Subgroup G} (hE : ∀ e ∈ E, e * e = 1) :
-    IsPGroup 2 E := by
-  rintro ⟨e, he⟩
-  exact ⟨1, Subtype.ext (by simp [pow_two, hE e he])⟩
-
 variable {K : Type} [Field K]
 
 theorem fld_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
@@ -52,7 +43,7 @@ theorem fld_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 
     Finite.of_injective (fun φ : MulAut (StatedProj (StatedSp 2 K)) => (φ : _ → _))
       (fun φ ψ h => MulEquiv.ext (congrFun h))
   have hodd := ringChar_ne_two_of_card (K := K) hp hp2 hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card (odd_card_of_card_eq hp hp2 hK)
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (odd_card_of_card_eq hp hp2 hK)
   set N := Cat8.innA (StatedProj (StatedSp 2 K)) α with hNdef
   have hNeq : N = (conjAut 2 K).range := innA_eq_range hp hp2 hf hK hα
   have hNn : N.Normal := hNeq ▸ range_conjAut_normal hodd
@@ -82,7 +73,7 @@ theorem fld_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 
   have hMN : N.relIndex M = 2 := relIndex_sup_zpowers hφ₀2 hφ₀N
   have hψM : ψ ∈ M := by
     rw [hψ]
-    exact mul_mem (mem_sup_left hBN) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hBN) (Subgroup.mem_sup_right (mem_zpowers _))
   have hψS : ψ ∉ S₀ := fun h => hψN (hS₀N h)
   set G₁ := S₀ ⊔ zpowers ψ with hG₁def
   have hG₁S : S₀.relIndex G₁ = 2 := relIndex_sup_zpowers_eq_two hψn hψ2 hψS
@@ -108,7 +99,7 @@ theorem fld_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 
   have hEφ : e16 K ≤ centralizer ({φ₀} : Set _) := e16_le_centralizer τ
   set T₀ := zpowers φ₀ ⊔ e16 K with hT₀def
   have hT₀p : IsPGroup 2 T₀ := by
-    refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_sq hφ₀2) (isPGroup_of_sq h16sq) ?_
+    refine IsPGroup.to_sup_of_normal_right' (isPGroup_two_zpowers_of_mul_self hφ₀2) (isPGroup_of_mul_self h16sq) ?_
     rw [zpowers_le]
     rw [mem_normalizer_iff]
     intro x
@@ -123,15 +114,15 @@ theorem fld_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 
       rw [mul_left_cancel hc]
       exact hx
   have hT₀M : T₀ ≤ M := sup_le (le_sup_right) (hEN.trans le_sup_left)
-  obtain ⟨m, hmM, hm⟩ := FooteLit.exists_conj_le_of_isSylowOf hG₁syl hT₀M hT₀p
-  have hφ' : m⁻¹ * φ₀ * m ∈ G₁ := hm φ₀ (mem_sup_left (mem_zpowers φ₀))
+  obtain ⟨m, hmM, hm⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hG₁syl hT₀M hT₀p
+  have hφ' : m⁻¹ * φ₀ * m ∈ G₁ := hm φ₀ (Subgroup.mem_sup_left (mem_zpowers φ₀))
   have hφ'N : m⁻¹ * φ₀ * m ∉ N := by
     intro h
     apply hφ₀N
     have := hNn.conj_mem _ h m
     rwa [show m * (m⁻¹ * φ₀ * m) * m⁻¹ = φ₀ by group] at this
   have hψ2N : ψ * ψ ∈ N := hS₀N hψ2
-  obtain ⟨s, hs, k, hsk⟩ := (mem_sup_zpowers_iff hψn).mp hφ'
+  obtain ⟨s, hs, k, hsk⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff hψn).mp hφ'
   have hkodd : ¬ Even k := by
     intro hk
     apply hφ'N
@@ -149,11 +140,11 @@ theorem fld_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 
     · rintro _ ⟨x, hx, rfl⟩
       change m⁻¹ * x * m⁻¹⁻¹ ∈ S₀
       rw [inv_inv]
-      have hxG := hm x (mem_sup_right hx)
+      have hxG := hm x (Subgroup.mem_sup_right hx)
       have hxN : m⁻¹ * x * m ∈ N := by
         have := hNn.conj_mem _ (hEN hx) m⁻¹
         rwa [inv_inv] at this
-      obtain ⟨s', hs', k', hk'⟩ := (mem_sup_zpowers_iff hψn).mp hxG
+      obtain ⟨s', hs', k', hk'⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff hψn).mp hxG
       have hk'N : ψ ^ k' ∈ N := by
         have := mul_mem (inv_mem (hS₀N hs')) hxN
         rwa [hk', inv_mul_cancel_left] at this
@@ -211,7 +202,7 @@ theorem cf81E6FldPSp : CF81E6FldPSp := by
     rw [Subgroup.mem_map_equiv] at this
     simpa using this
   · have h1 := Subgroup.map_mono (f := Φ.symm.toMonoidHom) hE'C
-    rw [map_centralizer_single, map_mul, MulEquiv.symm_apply_apply] at h1
+    rw [map_centralizer_singleton_eq, map_mul, MulEquiv.symm_apply_apply] at h1
     exact h1
   · intro x hx
     rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm] at hx

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeOmSix
 public import CFSG.ClassicalGroups.Orthogonal.MinusPlaneFrames
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +25,7 @@ theorem minusPair_of_isAnisoPair {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     intro h0
     have := (h.2 0 1 (by rw [zero_smul, one_smul, zero_add, h0])).2
     exact one_ne_zero this
-  exact ⟨zmod_two_eq_one_of_ne_zero ha, zmod_two_eq_one_of_ne_zero hb, h.1⟩
+  exact ⟨zmod_two_eq_one ha, zmod_two_eq_one hb, h.1⟩
 
 theorem exists_frame_minus (m : ℕ) {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
@@ -52,12 +54,12 @@ theorem exists_frame_minus (m : ℕ) {V : Type} [AddCommGroup V] [Module (ZMod 2
               rw [Submodule.mem_span_singleton] at hx
               obtain ⟨c, rfl⟩ := hx
               rw [QuadraticMap.map_smul, h0, smul_zero]
-          · exact zmod_two_eq_one_of_ne_zero h1
+          · exact zmod_two_eq_one h1
         obtain ⟨b, hb⟩ : ∃ b : V, polar Q a b = 1 := by
           by_contra h
           push Not at h
           have hzero : ∀ y : V, polar Q a y = 0 := fun y =>
-            not_not.mp fun h0 => h y (zmod_two_eq_one_of_ne_zero h0)
+            not_not.mp fun h0 => h y (zmod_two_eq_one h0)
           exact ha0 (hQ.1 a fun y => by
             simpa [QuadraticMap.polarBilin_apply_apply] using hzero y)
         have hQb : Q b = 1 := by
@@ -74,7 +76,7 @@ theorem exists_frame_minus (m : ℕ) {V : Type} [AddCommGroup V] [Module (ZMod 2
               rw [Submodule.mem_span_singleton] at hx
               obtain ⟨c, rfl⟩ := hx
               rw [QuadraticMap.map_smul, h0, smul_zero]
-          · exact zmod_two_eq_one_of_ne_zero h1
+          · exact zmod_two_eq_one h1
         exact ⟨[(a, b)], IsFrame.cons ⟨hQa, hQb, hb⟩ (by intro q hq; simp at hq) IsFrame.nil,
           rfl⟩
       · have hm2 : 2 ≤ m := by omega

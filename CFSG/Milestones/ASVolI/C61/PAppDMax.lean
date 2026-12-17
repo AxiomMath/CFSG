@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C61.PAppDD0
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245C61Base
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -19,7 +20,7 @@ variable {T M H S L : Subgroup G} (C : GCfg T M H S L)
 include C
 
 theorem card_Q : Nat.card ↥(pCoreOf 2 H) = 16 * Nat.card ↥(blockD S L) := by
-  have h := B2F.card_sup_mul_card_inf_of_commute
+  have h := card_sup_mul_card_inf_of_comm
     (fun u hu d hd => C.U_comm_D hu hd : ∀ u ∈ C.U, ∀ d ∈ blockD S L, u * d = d * u)
   rw [C.U_inf_D, Subgroup.card_bot, C.card_U] at h
   rw [C.Q_eq]
@@ -48,8 +49,8 @@ theorem Qx_isMax : IsMaxElemAbelian S (conjR (pCoreOf 2 H) x) :=
 theorem J_eq_B : thompsonJ S = baum S := by
   refine le_antisymm (C5.thompsonJ_le_baum' S) ?_
   rw [GMate.B_eq_sup (m := m) C]
-  refine sup_le ?_ (GammaExtra.le_thompsonJ (GMate.Q_isMax (m := m) C))
-  exact (C5.conjSubgroup_mono C.hUQ x).trans (GammaExtra.le_thompsonJ (GMate.Qx_isMax (m := m) C))
+  refine sup_le ?_ (B6.le_thompsonJ (GMate.Q_isMax (m := m) C))
+  exact (C5.conjSubgroup_mono C.hUQ x).trans (B6.le_thompsonJ (GMate.Qx_isMax (m := m) C))
 
 end GMate
 

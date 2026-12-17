@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoBase
 public import CFSG.Quasithin.Vol2.Ch10SecA1011A
 public import CFSG.Quasithin.Vol2.Ch10SecA1011B
 public import CFSG.Quasithin.Vol2.Ch10SecANat3
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -81,7 +83,7 @@ theorem case_six_of
               Set (MulAut ↥(fsuVM T L I))))) ≃* Multiplicative (ZMod 5 × ZMod 5)))) :
     Ch10.Case10_1_1Six T L I := by
   obtain ⟨⟨e⟩, hsum, h5⟩ := hiii
-  have := Vol2Native.A312L.Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   exact ⟨nonempty_quot_equiv_of_autOn h37 h38 hyp e, inferInstance, hsum, h5⟩
 
 end CFSG.Quasithin.Vol2.Ch10.SecA

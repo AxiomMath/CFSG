@@ -45,16 +45,6 @@ theorem isQuasisimple_hat {X K : Subgroup G} (hK : IsPCompIn 2 X K) :
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.congr _ _ e hmap) h
 
 omit [Finite G] in
-theorem pPrimeCoreOf_le (K : Subgroup G) : pPrimeCoreOf 2 K ≤ K := by
-  rintro _ ⟨o, -, rfl⟩
-  exact o.2
-
-theorem card_pPrimeCoreOf_odd (K : Subgroup G) : Odd (Nat.card (pPrimeCoreOf 2 K)) := by
-  unfold pPrimeCoreOf
-  rw [Subgroup.card_map_of_injective K.subtype_injective]
-  exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
-omit [Finite G] in
 theorem pPrimeCoreOf_normalized (K : Subgroup G) {k : G} (hk : k ∈ K) {o : G}
     (ho : o ∈ pPrimeCoreOf 2 K) : k * o * k⁻¹ ∈ pPrimeCoreOf 2 K := by
   obtain ⟨o', ho', rfl⟩ := ho
@@ -62,3 +52,89 @@ theorem pPrimeCoreOf_normalized (K : Subgroup G) {k : G} (hk : k ∈ K) {o : G}
   exact (inferInstance : (pPrimeCore 2 ↥K).Normal).conj_mem o' ho' ⟨k, hk⟩
 
 end CFSG.GH74.GLS.TwoThin
+
+end
+
+namespace CFSG.GH74.GLS.C3.Layer1.Iv251
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.TwoThin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isPCompIn_of_le {W W' Λ : Subgroup G} (h : IsPCompIn 2 W Λ) (hΛ : Λ ≤ W') (hW' : W' ≤ W) :
+    IsPCompIn 2 W' Λ := by
+  obtain ⟨-, h2⟩ := isPCompIn_two_iff.mp h
+  exact isPCompIn_two_iff.mpr ⟨hΛ, ComponentClassification.TwoComponentTransport.restrict_nested
+    Λ W' W hΛ hW' h2⟩
+
+end CFSG.GH74.GLS.C3.Layer1.Iv251
+
+namespace CFSG.GH74.Generic.BProg
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_CxK_self {x : G} {K : Subgroup G} (h : K ≤ centralizer ({x} : Set G)) :
+    x ∈ CxK x K := by
+  have hc : ∀ k ∈ K, x * k = k * x := fun k hk =>
+    ((Subgroup.mem_centralizer_singleton_iff.1 (h hk))).symm
+  have hxK : x ∈ centralizer (K : Set G) :=
+    Subgroup.mem_centralizer_iff.2 fun k hk => (hc k hk).symm
+  have hxO : x ∈ centralizer ((pPrimeCoreOf 2 K : Subgroup G) : Set G) :=
+    Subgroup.mem_centralizer_iff.2 fun k hk => (hc k (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hk)).symm
+  refine ⟨Subgroup.mem_centralizer_singleton_iff.2 rfl, ?_, ?_, ?_⟩
+  · exact Subgroup.centralizer_le_normalizer (K : Set G) hxK
+  · exact Subgroup.centralizer_le_normalizer _ hxO
+  · intro k hk
+    have : ⁅k, x⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hc k hk).symm
+    rw [this]
+    exact one_mem _
+
+end CFSG.GH74.Generic.BProg
+
+namespace CFSG.GH74.GLS.Th2.P72c
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.TwoThin
+open CFSG.ComponentClassification
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isCompIn_of_isPCompIn_qs {X J : Subgroup G} (hJ : IsPCompIn 2 X J)
+    (hq : CFSG.IsQuasisimple ↥J) : IsCompIn X J := by
+  have hsub : (J.subgroupOf X).IsSubnormal :=
+    Open.IsSubnormal.mathlib (isPCompIn_two_iff.mp hJ).2.1 Subgroup.IsSubnormal.top
+  exact ⟨hJ.1, CFSG.LocalCores.isQuasisimple_of_mulEquiv
+    (Subgroup.subgroupOfEquivOfLe hJ.1).symm hq, hsub⟩
+
+end CFSG.GH74.GLS.Th2.P72c
+
+namespace CFSG.GH74.GLS.C3.Layer1.PumpH1
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pLayerOf_self {X K : Subgroup G} (hK : IsPCompIn 2 X K) : pLayerOf 2 K = K :=
+  le_antisymm (sSup_le fun _ hL => hL.1) (le_sSup (Iv251.isPCompIn_of_le hK le_rfl hK.1))
+
+end CFSG.GH74.GLS.C3.Layer1.PumpH1
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.K0
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.K0

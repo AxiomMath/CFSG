@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6TwoMask
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6TwoRigid
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6TwoPlane
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -79,10 +81,6 @@ theorem mmul_lt (A B : List ℕ) (hB : ∀ b ∈ B, b < 64) : ∀ a ∈ mmul A B
 @[expose] def comb (z : ℕ) (a b : Fin 6) (x y : ℕ) : ℕ :=
   (if z.testBit a then x else 0) ^^^ (if z.testBit b then y else 0)
 
-theorem testBit_ite (p : Prop) [Decidable p] (x j : ℕ) :
-    (if p then x else 0).testBit j = (decide p && x.testBit j) := by
-  split_ifs with h <;> simp [h]
-
 theorem mrow_eq_comb {z : ℕ} {a b : Fin 6} (hab : a ≠ b)
     (hz : ∀ k : Fin 6, k ≠ a → k ≠ b → z.testBit k = false) {M : List ℕ} (hM : M.length = 6) :
     mrow z M = comb z a b (M.getD a 0) (M.getD b 0) := by
@@ -91,7 +89,7 @@ theorem mrow_eq_comb {z : ℕ} {a b : Fin 6} (hab : a ≠ b)
   rw [hM, ← Fin.sum_univ_eq_sum_range, Finset.sum_eq_add (a := a) (b := b) hab (fun k _ hk => by
     rw [hz k hk.1 hk.2]
     simp [ind]) (by simp) (by simp)] at key
-  rw [comb, Nat.testBit_xor, testBit_ite, testBit_ite]
+  rw [comb, Nat.testBit_xor, ite_testBit, ite_testBit]
   have hind : ∀ p q : Bool, ind (ZMod 2) p = ind (ZMod 2) q → p = q := by decide
   refine hind _ _ (key.trans ?_)
   rw [ind_xor, ind_and, ind_and]
@@ -170,17 +168,11 @@ theorem mem_pairs64 {x y : ℕ} (hx : x < 64) (hy : y < 64) : (x, y) ∈ pairs64
   simp only [pairs64, List.mem_flatMap, List.mem_range, List.mem_map, Prod.mk.injEq]
   exact ⟨x, hx, y, hy, rfl, rfl⟩
 
-theorem getD_lt {M : List ℕ} (hM' : ∀ a ∈ M, a < 64) (i : ℕ) : M.getD i 0 < 64 := by
-  rw [List.getD_eq_getElem?_getD]
-  rcases h : M[i]? with _ | a
-  · simp
-  · exact hM' a (List.mem_of_getElem? h)
-
 theorem mem_pl {Zs : List (List ℕ)} {M : List ℕ} {a b : Fin 6} (hab : a ≠ b)
     (hZ : ∀ Zm ∈ Zs, blockOK Zm a b = true) (hM : M.length = 6) (hM' : ∀ a ∈ M, a < 64)
     (hc : ∀ Zm ∈ Zs, mmul M Zm = mmul Zm M) : (M.getD a 0, M.getD b 0) ∈ pl Zs a b := by
   simp only [pl, List.mem_filter, List.all_eq_true]
-  exact ⟨mem_pairs64 (getD_lt hM' a) (getD_lt hM' b),
+  exact ⟨mem_pairs64 (getD_lt64 hM' a) (getD_lt64 hM' b),
     fun Zm hZm => rowsOK_of_comm hab (hZ Zm hZm) hM (hc Zm hZm)⟩
 
 theorem asm3_getD {M : List ℕ} (hM : M.length = 6) :

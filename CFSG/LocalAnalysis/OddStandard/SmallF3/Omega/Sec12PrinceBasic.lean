@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,28 +12,15 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private lemma zmod_two_add_self (x : ZMod 2) : x + x = 0 :=
-  CharTwo.add_self_eq_zero x
-
-private lemma pi_zmod_two_add_self {n : ℕ} (v : Fin n → ZMod 2) : v + v = 0 := by
-  ext i
-  exact zmod_two_add_self (v i)
-
 private lemma zmod_two_add_cancel_left {n : ℕ} (v w : Fin n → ZMod 2) : v + (v + w) = w := by
-  rw [← add_assoc, pi_zmod_two_add_self v, zero_add]
-
-private lemma isEvenVec_add {n : ℕ} {v w : Fin n → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp only [Pi.add_apply]
-  rw [Finset.sum_add_distrib, hv, hw, add_zero]
+  rw [← add_assoc, inv_add_self_fin v, zero_add]
 
 private lemma card_evenVec : Nat.card {v : Fin 5 → ZMod 2 // IsEvenVec v} = 16 := by
   have e : (Fin 4 → ZMod 2) ≃ {v : Fin 5 → ZMod 2 // IsEvenVec v} :=
     { toFun := fun w => ⟨Fin.snoc w (∑ j, w j), by
         rw [IsEvenVec, Fin.sum_univ_castSucc]
         simp only [Fin.snoc_castSucc, Fin.snoc_last]
-        exact zmod_two_add_self _
+        exact two_add_self _
       ⟩
       invFun := fun v => fun i => v.1 i.castSucc
       left_inv := fun w => by
@@ -46,15 +35,10 @@ private lemma card_evenVec : Nat.card {v : Fin 5 → ZMod 2 // IsEvenVec v} = 16
           have h1 : (∑ i : Fin 4, v.1 i.castSucc) + v.1 (Fin.last 4) = 0 := by
             simpa [IsEvenVec, Fin.sum_univ_castSucc] using v.2
           have h2 : (∑ i : Fin 4, v.1 i.castSucc) + (∑ i : Fin 4, v.1 i.castSucc) = 0 :=
-            zmod_two_add_self _
+            two_add_self _
           exact (add_left_cancel (a := ∑ i : Fin 4, v.1 i.castSucc) (by rw [h1, h2])).symm }
   rw [← Nat.card_congr e, Nat.card_eq_fintype_card]
   decide
-
-private lemma conj_mem_of_normal {B V : Subgroup G} (hBleV : B ≤ V)
-    (hBnorm : (B.subgroupOf V).Normal) {g b : G} (hg : g ∈ V) (hb : b ∈ B) :
-    g * b * g⁻¹ ∈ B :=
-  (normal_subgroupOf_iff hBleV).mp hBnorm b g hb hg
 
 private lemma commutator_mem_of {B V : Subgroup G} (hBleV : B ≤ V)
     (hBnorm : (B.subgroupOf V).Normal) {g h b₁ b₂ : G} (hg : g ∈ V) (hh : h ∈ V)
@@ -94,7 +78,7 @@ theorem B_sq (hP : PrinceData B V H φ φ₀) {b : G} (hb : b ∈ B) : b * b = 1
     rw [zero_add] at h
     have h' : φ₀ 0 * 1 = φ₀ 0 * φ₀ 0 := by rw [mul_one]; exact h
     exact (mul_left_cancel h').symm
-  have hvv : v + v = 0 := pi_zmod_two_add_self v
+  have hvv : v + v = 0 := inv_add_self_fin v
   have haddvv : φ₀ (v + v) = φ₀ v * φ₀ v := hadd v v hv hv
   rw [hvv, hone] at haddvv
   rw [← haddvv]
@@ -105,7 +89,7 @@ theorem sq_mem (hP : PrinceData B V H φ φ₀) {x : G} (hx : x ∈ V) : x * x �
   have hφvV : φ v ∈ V := hφmemV v hv
   have h0 : IsEvenVec (0 : Fin 5 → ZMod 2) := by simp [IsEvenVec]
   have hφ0B : φ 0 ∈ B := (hφB 0 h0).mpr (by simp)
-  have hvv : v + v = 0 := pi_zmod_two_add_self v
+  have hvv : v + v = 0 := inv_add_self_fin v
   have hφvvB : φ (v + v) ∈ B := by rw [hvv]; exact hφ0B
   have hsqB : φ v * φ v ∈ B := by
     have h1 : (φ v * φ v)⁻¹ * φ (v + v) ∈ B := hφadd v v hv hv
@@ -199,7 +183,7 @@ theorem card_V [Finite G] (hP : PrinceData B V H φ φ₀) : Nat.card ↥V = 256
     have huw : (φ u.1)⁻¹ * φ w.1 ∈ B := by
       have h2 := (mem_subgroupOf).mp hmem
       simpa using h2
-    have heven : IsEvenVec (u.1 + w.1) := isEvenVec_add u.2 w.2
+    have heven : IsEvenVec (u.1 + w.1) := sec1011_isEvenVec_add u.2 w.2
     have hsum : u.1 + (u.1 + w.1) = w.1 := zmod_two_add_cancel_left u.1 w.1
     have hφw_mem : φ (u.1 + w.1) ∈ B := by
       have h2 : (φ u.1 * φ (u.1 + w.1))⁻¹ * φ (u.1 + (u.1 + w.1)) ∈ B :=
@@ -215,7 +199,7 @@ theorem card_V [Finite G] (hP : PrinceData B V H φ φ₀) : Nat.card ↥V = 256
       have h2 := (hφB (u.1 + w.1) heven).mp hφw_mem
       simpa using h2
     have huw' : w.1 = u.1 := by
-      have huu : u.1 + u.1 = 0 := pi_zmod_two_add_self u.1
+      have huu : u.1 + u.1 = 0 := inv_add_self_fin u.1
       exact add_left_cancel (a := u.1) (by rw [huw0, huu])
     exact Subtype.ext huw'.symm
   have hcardQ : Nat.card (↥V ⧸ B.subgroupOf V) = 16 := by

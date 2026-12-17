@@ -20,7 +20,7 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Max3 CFSG.KC.Th CFSG.KC.ThThreeCov CFSG.K
 #kc_forall_tree ch1023506Tall (fun j => ch1023506T j = true) 81
   CertificateChecks.KernelThThreeCov.ch1023506T
 
-theorem defs_len : lenR defs = 221 := beq_t (andB_t ch1023506L).1
+theorem defs_len : lenR defs = 221 := Nat.eq_of_beq_eq_true (Spec.andB_split ch1023506L).1
 
 theorem defs0 : defs.getD 0 [] = [] := by decide +kernel
 
@@ -57,7 +57,7 @@ theorem cover1023506 :
   have h5 : g 5 = 1 := by
     rw [hdef 0 (by rw [← lenR_eq, defs_len]; norm_num), defs0]
     rfl
-  have hn : tb + 81 ≤ 5 + lenR defs := Nat.le_of_ble_eq_true (andB_t ch1023506G).1
+  have hn : tb + 81 ≤ 5 + lenR defs := Nat.le_of_ble_eq_true (Spec.andB_split ch1023506G).1
   have hn3 : 3 < 5 + lenR defs := by omega
   have hT := tab_sound thCtx hR ch1023506G ch1023506Tall
   have hA : ClassGen (fun j => g (tb + j)) (g (cls.getD 0 (0, [], [], [])).1) :=

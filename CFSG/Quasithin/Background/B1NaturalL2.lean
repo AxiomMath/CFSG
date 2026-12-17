@@ -94,7 +94,7 @@ theorem slHom_injective : Function.Injective slHom := by
 theorem matOf_mulVec (f : MulAut (Multiplicative (Fin 2 → ZMod 2))) (x : Fin 2 → ZMod 2) :
     matOf f *ᵥ x = Multiplicative.toAdd (f (Multiplicative.ofAdd x)) := by
   unfold matOf
-  rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+  rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   rfl
 
 theorem matOf_mul (f g : MulAut (Multiplicative (Fin 2 → ZMod 2))) :
@@ -199,3 +199,30 @@ theorem actsAsNaturalL2_of_full [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {H : Subg
     _ = _ := B1.slAut_apply _ _
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Ch3x
+variable {W : Type*} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem card_eq_six_of_actsAsNaturalL2 {L : Subgroup (MulAut W)} {U : Subgroup W}
+    (h : ActsAsNaturalL2 L U) : Nat.card L = 6 := by
+  obtain ⟨e, -, -⟩ := h
+  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
+  decide
+
+end CFSG.Quasithin.Ch3x
+
+namespace CFSG.LocalAnalysis.RankThreeUC
+
+public theorem pow_six_of_actsAsNaturalL2 {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)}
+    {U : Subgroup W} (hN : CFSG.Quasithin.ActsAsNaturalL2 L U) : ∀ x ∈ L, x ^ 6 = 1 := by
+  obtain ⟨e, -, -⟩ := hN
+  have h6 : ∀ g : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), g ^ 6 = 1 := by decide
+  intro x hx
+  have h1 : e (⟨x, hx⟩ ^ 6) = 1 := by rw [map_pow]; exact h6 _
+  have h2 : (⟨x, hx⟩ : ↥L) ^ 6 = 1 := e.injective (by rw [h1, map_one])
+  exact congrArg Subtype.val h2
+
+end CFSG.LocalAnalysis.RankThreeUC

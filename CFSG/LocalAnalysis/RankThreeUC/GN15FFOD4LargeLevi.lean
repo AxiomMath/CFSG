@@ -75,15 +75,6 @@ private theorem not_isRoot_of_notMem_artifactRoots
     {v : Fin Tag.D4.rank → ℤ} (h : List.ofFn v ∉ Tag.artifactRoots .D4) : ¬ IsRoot .D4 v :=
   fun hv => h (isRoot_iff_mem_artifactRoots.1 hv)
 
-private theorem wordProd_smul_D4
-    (l : List (Fin 4)) (v : Fin Tag.D4.rank → ℤ) :
-    (coxeterSystem .D4).wordProd l • v = l.foldr (reflect .D4) v :=
-  wordProd_smul' (τ := .D4) l v
-
-private theorem ofFn_foldr_reflectG_D4 (l : List (Fin 4)) (v : Fin Tag.D4.rank → ℤ) :
-    List.ofFn (l.foldr (reflect .D4) v) = l.foldr (reflectLG .D4) (List.ofFn v) :=
-  ofFn_foldr_reflectG (τ := .D4) l v
-
 section Chev
 
 

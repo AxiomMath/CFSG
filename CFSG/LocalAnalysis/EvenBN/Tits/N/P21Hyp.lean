@@ -16,7 +16,7 @@ variable {G : Type} [Group G] {d : Data G} {z₀ : G}
 theorem p21_t_mem_sylT (h09 : Node09 d z₀) : d.t ∈ sylT d := by
   obtain ⟨-, -, -, -, -, -, -, -, -, h10, -⟩ := h09
   have h : d.t ∈ zpowers d.t ⊔ (sylT d ⊓ centralizer ({z₀} : Set G)) :=
-    mem_sup_left (mem_zpowers _)
+    Subgroup.mem_sup_left (mem_zpowers _)
   rwa [← h10] at h
 
 theorem p21_mem_sylT_iff {g : G} :

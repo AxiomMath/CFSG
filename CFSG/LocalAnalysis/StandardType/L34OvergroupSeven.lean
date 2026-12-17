@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -98,7 +99,7 @@ theorem not_seven_dvd_card_of_lieModel
     {K : Type} [Group K] [Finite K]
     (hK : Blueprint.LieModel K .PSL 3 2 2) {Y : Subgroup K} (hY : Y ≠ ⊤) (h3 : ¬ 3 ∣ Y.index) :
     ¬ 7 ∣ Nat.card Y := by
-  obtain ⟨e⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hK
+  obtain ⟨e⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hK
   exact SylowOvergroup.forall_of_mulEquiv e (fun A _ => ¬ 7 ∣ Nat.card A)
     (fun A B _ _ f h => by rwa [← Nat.card_congr f.toEquiv])
     (fun Y hY h3 => not_seven_dvd_card_of_not_dvd_index hY h3) Y hY h3

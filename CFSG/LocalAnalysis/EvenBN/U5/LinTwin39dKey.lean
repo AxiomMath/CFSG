@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofNineD
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelRadicals
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +62,7 @@ variable {G : Type*} [Group G]
     have hc : y₁ * ⁅u, y₂⁆ * y₁⁻¹ = ⁅u, y₂⁆ := by
       rw [← hVS _ (hy₂ u hu) y₁ hy₁S]
       group
-    rw [sec39d_key_comm_mul, hc]
+    rw [commutatorElement_mul_right', hc]
     exact mul_mem (hy₁ u hu) (hy₂ u hu)
   one_mem' := ⟨one_mem S, fun u _ => by simp⟩
   inv_mem' := by
@@ -83,14 +85,6 @@ end Key
 section Key2
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem lin39d_exists_ne_one {H : Subgroup G} (h : 1 < Nat.card H) : ∃ z ∈ H, z ≠ 1 := by
-  by_contra hno
-  push Not at hno
-  have : H = ⊥ := (Subgroup.eq_bot_iff_forall H).2 hno
-  rw [this, Subgroup.card_bot] at h
-  omega
 
 theorem lin39d_key_case (q : ℕ) (hq : 2 ≤ q) (S E V R R' R'' W : Subgroup G) (t : G)
     (hVS : ∀ v ∈ V, ∀ s ∈ S, v * s = s * v) (hVE : V ≤ E) (hES : E ≤ S)
@@ -183,7 +177,7 @@ theorem lin39d_key_case (q : ℕ) (hq : 2 ≤ q) (S E V R R' R'' W : Subgroup G)
     have huE : u ∈ E := (Subgroup.mem_inf.1 hu).2
     have h1 : ⁅u, e⁆ ∈ V := hE2 u huE e he
     have h2 : ⁅u, y⁆ ∈ V := (hRT hyR).2 u hu
-    have e3 : ⁅u, e * y⁆ = ⁅u, e⁆ * (e * ⁅u, y⁆ * e⁻¹) := sec39d_key_comm_mul u e y
+    have e3 : ⁅u, e * y⁆ = ⁅u, e⁆ * (e * ⁅u, y⁆ * e⁻¹) := commutatorElement_mul_right' u e y
     have h4 : e * ⁅u, y⁆ * e⁻¹ = ⁅u, y⁆ := by
       rw [← hV _ h2 e he]
       group
@@ -248,7 +242,7 @@ theorem lin39d_key_abstract (q : ℕ) (hq : 2 ≤ q) (S E V R R₁ R₂ W : Subg
     have hq2 : 1 < Nat.card ↥(R₁ ⊓ R₂) := by
       rw [hrad.inf_eq, hrad.card_center]
       nlinarith
-    obtain ⟨z, hz, hz1⟩ := lin39d_exists_ne_one hq2
+    obtain ⟨z, hz, hz1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card hq2
     rcases hrad.le_of_elem _ hYbR hYbel with hle | hle
     · exact lin39d_key_case q hq S E V R R₁ R₂ W t hVS hVE hES hEn hE2 hRS hdec hER htE htV
         hrad.le₁ hrad.le₂ hrad.sup_eq (by rw [hrad.card₁]) (fun x hx => by

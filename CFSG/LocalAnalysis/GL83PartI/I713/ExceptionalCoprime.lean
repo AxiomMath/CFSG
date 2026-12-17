@@ -54,13 +54,6 @@ theorem not_dvd_card_of_pow_eq_one {N : Type*} [Group N] [Finite N] {ℓ q : ℕ
   have hℓq : ℓ ∣ q := hx ▸ orderOf_dvd_of_pow_eq_one (h x)
   exact hne ((Nat.prime_dvd_prime_iff_eq hℓ hq).1 hℓq)
 
-theorem isCyclic_outer_of_ker_eq_inner {C Q : Type*} [Group C] [Group Q] [IsCyclic Q]
-    (Θ : MulAut C →* Q) (hker : Θ.ker = inner C) : IsCyclic (Outer C) :=
-  isCyclic_of_injective ((QuotientGroup.kerLift Θ).comp
-      (QuotientGroup.quotientMulEquivOfEq hker.symm).toMonoidHom)
-    ((QuotientGroup.kerLift_injective Θ).comp
-      (QuotientGroup.quotientMulEquivOfEq hker.symm).injective)
-
 theorem pRank_outer_le_one_of_ker_cube_quotient {C Q : Type*} [Group C] [Finite C] [Group Q]
     [Finite Q] [IsCyclic Q] (Θ : MulAut C →* Q) {L : Subgroup (MulAut C)} (hker : Θ.ker = L)
     (hle : inner C ≤ L) (hcube : ∀ a : L ⧸ (inner C).subgroupOf L, a ^ 3 = 1) {ℓ : ℕ}

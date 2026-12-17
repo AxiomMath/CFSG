@@ -12,6 +12,8 @@ import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.HeAutKSound
 public import CFSG.Certificates.Kernel.HeFixKFix
 public import CFSG.Certificates.Kernel.PermToolSound
+import CFSG.Batteries.Data.List.Basic
+import Certificates.Kernel.Sporadic.He.Order2112
 
 public section
 
@@ -63,7 +65,7 @@ theorem conj_of_cj {X Y : Nat → Nat} {F : Nat} {x y : Equiv.Perm (Fin 8330)} (
       (pmR Y (HeTc.nfp F x))) (Nat.add (Nat.mul s 170) j)) = true := fun s hs => by
     have := hc s hs
     unfold cjB at this
-    simpa only [strictB_val] using this
+    simpa only [CFSG.KS.PF.strictB_eqP] using this
   have h := slices (f := fun x => Nat.beq (HeTc.nfp F (pmR X x)) (pmR Y (HeTc.nfp F x))) hc'
   exact fun x hx => Nat.eq_of_beq_eq_true (h x hx)
 
@@ -106,7 +108,7 @@ theorem srch_eq_of_or {P : Bool} {X Y V R Z : Nat → Nat} {x y : Equiv.Perm (Fi
       rw [Nat.beq_eq]
       exact hr
     unfold orAt at hk'
-    rw [strictB_val, hb] at hk'
+    rw [CFSG.KS.PF.strictB_eqP, hb] at hk'
     cases hkE : Nat.beq k e
     · rw [hkE] at hk'
       cases hs : pcSkip P X Y V k
@@ -116,7 +118,7 @@ theorem srch_eq_of_or {P : Bool} {X Y V R Z : Nat → Nat} {x y : Equiv.Perm (Fi
         have h3 := (bAnd_iff _ _).1 ((bAnd_iff _ _).1 hs).2
         have h4 := (bAnd_iff _ _).1 h3.2
         rw [Nat.eq_of_beq_eq_true h3.1]
-        refine Tab.srchAAt_zero_of_pc heChainArrays heChain_check.1 (by norm_num) HeTc.tc hX hY hxy
+        refine Tab.srchAAt_zero_of_pc heChainArrays He2112.facts.1 (by norm_num) HeTc.tc hX hY hxy
           hx0 hx1 (by norm_num) (by norm_num) (by norm_num) (by rw [Nat.eq_of_beq_eq_true lr0]; exact hk)
           (by rw [Nat.eq_of_beq_eq_true lr0]; norm_num) (Nat.eq_of_beq_eq_true heTr000) (fun h => ?_)
         have e := h4.2
@@ -130,14 +132,14 @@ theorem srch_eq_of_or {P : Bool} {X Y V R Z : Nat → Nat} {x y : Equiv.Perm (Fi
       (pmR X) (pmR Y) k = Nat.card {g : heChain.originalSubgroup //
         (((g : Equiv.Perm (Fin 8330)) ⟨0, by norm_num⟩ : Fin 8330) : Nat) = p0K k ∧
           (g : Equiv.Perm (Fin 8330)) * x = y * g} := fun k hk =>
-    srchAAt_sound (b0 := 0) (b1 := 1) (b2 := 2) (bs := [3, 4]) heChainArrays heChain_check.1
+    srchAAt_sound (b0 := 0) (b1 := 1) (b2 := 2) (bs := [3, 4]) heChainArrays He2112.facts.1
       (by norm_num) HeTc.tc hX hY hxy hx0 hx1 (by norm_num)
       (by rw [Nat.eq_of_beq_eq_true lr0]; exact hk)
   intro k hk
   cases hr : Nat.beq (R k) k
   · have hk' := h k hk
     unfold orAt at hk'
-    rw [strictB_val, hr, strictB_val] at hk'
+    rw [CFSG.KS.PF.strictB_eqP, hr, CFSG.KS.PF.strictB_eqP] at hk'
     simp only [bAnd_iff] at hk'
     obtain ⟨hr1, hrr, hV, hp, hF, hz, hc⟩ := hk'
     rw [Nat.blt_eq] at hr1 hp
@@ -175,7 +177,7 @@ theorem cent_of_conj {X Y : Nat → Nat} {F : Nat} {x y : Equiv.Perm (Fin 8330)}
       heBase 0 (pmR X) (pmR Y)) =
       Nat.card {g : heChain.originalSubgroup // (g : Equiv.Perm (Fin 8330)) * x = y * g} :=
     srchA_sound (b0 := 0) (b1 := 1) (b2 := 2) (bs := [3, 4]) heChainArrays
-      heChain_check.1 (by norm_num) HeTc.tc hX hY hxy hx0 hx1
+      He2112.facts.1 (by norm_num) HeTc.tc hX hY hxy hx0 hx1
   rw [hs]
   have e := heP_eq_originalSubgroup
   revert e
@@ -253,7 +255,7 @@ theorem cnt_eq_of_or {U : Nat → Nat} {u : Equiv.Perm (Fin 8330)} (hU : RepF 83
         (g : Equiv.Perm (Fin 8330)) ⟨0, by norm_num⟩ = ⟨0, by norm_num⟩ ∧
         (((g : Equiv.Perm (Fin 8330)) ⟨1, by norm_num⟩ : Fin 8330) : Nat) = p1K k ∧
           (u * g) ^ 2 = 1} := fun k hk =>
-    cnt234_sound (b0 := 0) (b1 := 1) (bs := [2, 3, 4]) heChainArrays heChain_check.1
+    cnt234_sound (b0 := 0) (b1 := 1) (bs := [2, 3, 4]) heChainArrays He2112.facts.1
       (by norm_num) HeTc.tc (by norm_num) (by norm_num) (Pr := fun g => (u * g) ^ 2 = 1) ht
       (by rw [Nat.eq_of_beq_eq_true lr1]; exact hk)
   have hrep : ∀ k < 4480, R k = k →
@@ -263,13 +265,13 @@ theorem cnt_eq_of_or {U : Nat → Nat} {u : Equiv.Perm (Fin 8330)} (hU : RepF 83
       rw [Nat.beq_eq]
       exact hr
     unfold orSt at hk'
-    rw [strictB_val, hb] at hk'
+    rw [CFSG.KS.PF.strictB_eqP, hb] at hk'
     exact Nat.eq_of_beq_eq_true hk'
   intro k hk
   cases hr : Nat.beq (R k) k
   · have hk' := h k hk
     unfold orSt at hk'
-    rw [strictB_val, hr, strictB_val] at hk'
+    rw [CFSG.KS.PF.strictB_eqP, hr, CFSG.KS.PF.strictB_eqP] at hk'
     simp only [bAnd_iff] at hk'
     obtain ⟨hr1, hrr, hV, hpr, hpk, hF, hz0, hz1, hz⟩ := hk'
     rw [Nat.blt_eq] at hr1 hpr hpk
@@ -333,7 +335,7 @@ theorem tw_of_or {U : Nat → Nat} {u : Equiv.Perm (Fin 8330)}
   have hs : cnt0R HeC.LR (twK 14 HeTb.NR HeTb.NR HeTb.LT HeTb.PT heBase U) 0 (rcnt (HeC.LR 1)) =
       Nat.card {g : heChain.originalSubgroup // (g : Equiv.Perm (Fin 8330)) 0 = 0 ∧
         (u * g) ^ 2 = 1} :=
-    stab0_sound (b0 := 0) (bs := [1, 2, 3, 4]) heChainArrays heChain_check.1 (by norm_num) HeTc.tc
+    stab0_sound (b0 := 0) (bs := [1, 2, 3, 4]) heChainArrays He2112.facts.1 (by norm_num) HeTc.tc
       (by norm_num) (Pr := fun g => (u * g) ^ 2 = 1) ht
   rw [hs]
   have e := heP_eq_originalSubgroup
@@ -348,20 +350,11 @@ theorem fix0_of_mem1 {g : Equiv.Perm (Fin 8330)}
   have h := ((heChain.mem_levelSubgroup_iff heChain_valid.1 1 (by decide) g).1 hg).2
   exact h 0 (by decide)
 
-theorem forall₂_exists {α β : Type} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ a ∈ l₁, ∃ b ∈ l₂, R a b
-  | _, _, .nil, _, h => absurd h List.not_mem_nil
-  | _, _, .cons hab h, a, hm => by
-    rcases List.mem_cons.1 hm with rfl | hm
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨b, hb, hr⟩ := forall₂_exists h a hm
-      exact ⟨b, List.mem_cons_of_mem _ hb, hr⟩
-
 theorem fix0_block {gs : List (List ℕ)}
     (hg : ∀ G ∈ gs, ∀ i ∈ G, 1 ≤ i ∧ i < 5) :
     ∀ B ∈ blocksOf 8330 (rawLevels 8330 heStrongArrs heBase.toArray) gs, ∀ t ∈ B, t[0]! = 0 := by
   have hgi : ∀ G ∈ gs, ∀ i ∈ G, i < heChain.baseCount := fun G hG i hi => (hg G hG i hi).2
-  have hR := repBlocks_blocksOf heChainArrays (chainCheckFacts heChain_check.1) hgi
+  have hR := repBlocks_blocksOf heChainArrays (chainCheckFacts He2112.facts.1) hgi
   intro B hB t ht
   rw [blocksOf] at hB
   obtain ⟨G, hG, rfl⟩ := List.mem_map.1 hB
@@ -370,14 +363,14 @@ theorem fix0_block {gs : List (List ℕ)}
       (products (G.map (levList 8330 heStrongArrs heBase.toArray))) := by
     rw [RepBlocks, blocksOf, List.forall₂_map_left_iff, List.forall₂_map_right_iff] at hR
     exact List.forall₂_same.1 hR G hG
-  obtain ⟨g, hgm, hrep⟩ := forall₂_exists hRG t (Array.mem_toList_iff.2 ht)
+  obtain ⟨g, hgm, hrep⟩ := CFSG.fa_left hRG t (Array.mem_toList_iff.2 ht)
   have hmem : g ∈ heChain.levelSubgroup 1 := by
     refine mem_of_mem_products (heChain.levelSubgroup 1).toSubmonoid _ ?_ g hgm
     intro T hT u hu
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hT
     obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hu
     exact heChain.levelSubgroup_antitone 1 i (hg G hG i hi).1
-      (heChainArrays.levT_mem (chainCheckFacts heChain_check.1) (hg G hG i hi).2
+      (heChainArrays.levT_mem (chainCheckFacts He2112.facts.1) (hg G hG i hi).2
         (List.mem_range.1 hk))
   have h0 := hrep (0 : Fin 8330)
   rw [fix0_of_mem1 hmem] at h0
@@ -402,3 +395,13 @@ theorem heBlock12_fix0' {t1 t2 : Array ℕ} (h1 : t1 ∈ heBlock1)
 end CertificateChecks.KernelSporSch.HeCn
 
 end
+
+namespace CertificateChecks.KernelSporSch.HeF15
+open CertificateChecks.KernelSporSch
+open CertificateChecks.KernelSpor
+open CertificateChecks.KernelSporSch.HeCn
+set_option maxRecDepth 400000
+
+public theorem kA0 : Nat.beq (pm (HeC.S 0) 0) 0 = true := by quickRfl
+
+end CertificateChecks.KernelSporSch.HeF15

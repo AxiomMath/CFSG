@@ -21,7 +21,7 @@ theorem relabel (h : Sec11Perm A M Alt φ) (π : Equiv.Perm (Fin 6)) [hN : Alt.N
   mem v := h.mem _
   mul v w := by
     show φ (permVec π (v + w)) = φ (permVec π v) * φ (permVec π w)
-    rw [sec11_permVec_add]
+    rw [sec5c_permVec_add]
     exact h.mul _ _
   ker v := by
     show φ (permVec π v) = 1 ↔ _
@@ -30,21 +30,21 @@ theorem relabel (h : Sec11Perm A M Alt φ) (π : Equiv.Perm (Fin 6)) [hN : Alt.N
     obtain ⟨w, hw⟩ := h.surj a ha
     refine ⟨permVec π⁻¹ w, ?_⟩
     show φ (permVec π (permVec π⁻¹ w)) = a
-    rw [← permVec_mul, mul_inv_cancel, permVec_one]
+    rw [← sec4F_permVec_mul, mul_inv_cancel, permVec_one]
     exact hw
   act m hm := by
     obtain ⟨σ, hσ, hact⟩ := h.act m hm
     refine ⟨π⁻¹ * σ * π, ?_, fun v => ?_⟩
     · simpa using hN.conj_mem σ hσ π⁻¹
     · show m * φ (permVec π v) * m⁻¹ = φ (permVec π (permVec (π⁻¹ * σ * π) v))
-      rw [hact, ← permVec_mul, ← permVec_mul]
+      rw [hact, ← sec4F_permVec_mul, ← sec4F_permVec_mul]
       congr 2
       group
   act_surj σ hσ := by
     obtain ⟨m, hm, hact⟩ := h.act_surj (π * σ * π⁻¹) (hN.conj_mem σ hσ π)
     refine ⟨m, hm, fun v => ?_⟩
     show m * φ (permVec π v) * m⁻¹ = φ (permVec π (permVec σ v))
-    rw [hact, ← permVec_mul, ← permVec_mul]
+    rw [hact, ← sec4F_permVec_mul, ← sec4F_permVec_mul]
     congr 2
     group
 

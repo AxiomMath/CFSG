@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Om8
+public import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -25,14 +26,14 @@ theorem exists_block_representation [Fintype ↥(orthImage Ã)]
         Module.finrank F V = 2 * ℓ ∧ Odd ℓ ∧ 5 ≤ ℓ ∧
         ℓ - 1 ≤ CFSG.Open.pRank p Ã)) :
     ∃ (t : Hyperplane (orthImage Ã) p → ↥(orthImage Ã)) (ht : ∀ D, t D ∉ D.1),
-      (∀ D, blockEnd (orthImage Ã) hp (cast_prime_ne_zero hp hp2)
+      (∀ D, blockEnd (orthImage Ã) hp (natCast_ne_zero_of_odd hp hp2)
         (isElemAbelian_orthImage hÃe) t ht D ∈ orthDerived Q) ∧
       CFSG.Open.pRank p (orthDerived Q) ≤ CFSG.Open.pRank p (orthImage Ã) ∧
-      (∀ D, blockEnd (orthImage Ã) hp (cast_prime_ne_zero hp hp2)
+      (∀ D, blockEnd (orthImage Ã) hp (natCast_ne_zero_of_odd hp hp2)
         (isElemAbelian_orthImage hÃe) t ht D ∈ orthImage Ã) ∧
       3 ≤ (nonBotBlocks (orthImage Ã) p).card := by
   classical
-  have hpF : (p : F) ≠ 0 := cast_prime_ne_zero hp hp2
+  have hpF : (p : F) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hAe : IsElemAbelian p (orthImage Ã) := isElemAbelian_orthImage hÃe
   have : IsMulCommutative ↥(orthImage Ã) := hAe.1
   obtain ⟨t, ht⟩ := HypBlocks.exists_blockRep (orthImage Ã) hp

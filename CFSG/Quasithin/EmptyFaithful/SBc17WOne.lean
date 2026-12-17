@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc17MixOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,18 +14,6 @@ open scoped commutatorElement
 namespace SBc17
 
 variable {G : Type} [Group G] [Finite G] {T M H : Subgroup G} {p : ℕ} {H₀ H₁ H₂ : Subgroup G} {t : G}
-
-omit [Finite G] in
-theorem comm_mem_inf_of_normalizes {A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (B : Set G))
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) {g b : G} (hg : g ∈ A) (hb : b ∈ B) :
-    ⁅g, b⁆ ∈ A ⊓ B := by
-  refine ⟨?_, ?_⟩
-  · have e : ⁅g, b⁆ = g * (b * g⁻¹ * b⁻¹) := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact A.mul_mem hg ((Subgroup.mem_normalizer_iff.mp (hB hb) g⁻¹).mp (A.inv_mem hg))
-  · exact B.mul_mem ((Subgroup.mem_normalizer_iff.mp (hA hg) b).mp hb) (B.inv_mem hb)
 
 omit [Finite G] in
 theorem comm_mem_sup_of_mul_mem {N₀ O : Subgroup G} {a b g : G} (hab : a * b ∈ N₀)
@@ -51,7 +41,7 @@ theorem mem_pCoreOf_of_comm_mem_of_equiv {K : Subgroup G}
     intro q
     obtain ⟨γ, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.Open.pCore 2 ↥K) q
     have hmem : π ⁅γ, (⟨x, hx⟩ : ↥K)⁆ = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr ((SBc16.mem_pCore_iff_coe K _).mpr (hc γ γ.2))
+      (QuotientGroup.eq_one_iff _).mpr ((ASVolI.burnsideJ7_mem_pCore_iff K _).mpr (hc γ γ.2))
     rw [map_commutatorElement] at hmem
     exact commutatorElement_eq_one_iff_mul_comm.mp hmem
   have hz : φ (π ⟨x, hx⟩) ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 4)) := by
@@ -60,12 +50,12 @@ theorem mem_pCoreOf_of_comm_mem_of_equiv {K : Subgroup G}
     obtain ⟨q, rfl⟩ := φ.surjective y
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hcen q]
   rw [SBc16.center_L216, Subgroup.mem_bot, map_eq_one_iff φ φ.injective] at hz
-  exact (SBc16.mem_pCore_iff_coe K _).mp ((QuotientGroup.eq_one_iff _).mp hz)
+  exact (ASVolI.burnsideJ7_mem_pCore_iff K _).mp ((QuotientGroup.eq_one_iff _).mp hz)
 
 theorem oTwoUpper_inf_sup_pCoreOf_le {K J : Subgroup G} (hKJ : K ≤ Subgroup.normalizer (J : Set G)) :
     oTwoUpper ((K ⊓ J) ⊔ pCoreOf 2 K) ≤ K ⊓ J := by
   have hON : pCoreOf 2 K ≤ Subgroup.normalizer ((K ⊓ J : Subgroup G) : Set G) := fun o ho =>
-    SBc14.mem_normalizer_inf (Subgroup.le_normalizer (pCoreOf_le 2 K ho)) (hKJ (pCoreOf_le 2 K ho))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (pCoreOf_le 2 K ho)) (hKJ (pCoreOf_le 2 K ho))
   exact Der6A.oTwoUpper_le_of_normal_sup le_sup_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hON))
@@ -103,7 +93,7 @@ theorem isPGroup_inf_of_not_innerSub_shapeOne (h36 : A36ForSQTK) (S : Setting146
     SBc13.K₁_ne_K₂ hset (Subgroup.eq_of_le_of_card_ge h (SBc13.card_K₁ hset).symm.le)
   have hKO : K₁ ⊓ K₂ ≤ pCoreOf 2 (K₁ ⊔ K₂) :=
     (inf_le_pCoreOf_of_simple (perfect_of_mem_cComp hc₁) (isSimpleGroup_oTwoQuot_of_equiv hφ) h₁
-      hnle).trans (pCoreOf_le_sup_of_normalizes h₂)
+      hnle).trans (pCoreOf_le_pCoreOf_sup_of_normalizer h₂)
   have hφ₂ : Nonempty (OTwoQuot K₂ ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 4)) := by
     obtain ⟨φ⟩ := hφ
     rw [hset.conj]
@@ -130,7 +120,7 @@ theorem isPGroup_inf_of_not_innerSub_shapeOne (h36 : A36ForSQTK) (S : Setting146
   have hK₁K : K₁ ≤ K := le_sup_left
   have hK₂K : K₂ ≤ K := le_sup_right
   have hKN₀ : K ≤ Subgroup.normalizer (N₀ : Set G) := fun g hg =>
-    SBc14.mem_normalizer_inf (Subgroup.le_normalizer hg) (hKJ hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg) (hKJ hg)
   have hKO' : K ≤ Subgroup.normalizer (O : Set G) := le_normalizer_pCoreOf 2 K
   have hKP : K ≤ Subgroup.normalizer (P : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_sup N₀ O ⟨hKN₀ hg, hKO' hg⟩
@@ -148,9 +138,9 @@ theorem isPGroup_inf_of_not_innerSub_shapeOne (h36 : A36ForSQTK) (S : Setting146
   have hP₂ : K₂ ⊓ P ≤ pCoreOf 2 K₂ :=
     inf_le_pCoreOf_of_simple (perfect_of_mem_cComp hc₂) (isSimpleGroup_oTwoQuot_of_equiv hφ₂)
       (fun g hg => hKP (hK₂K hg)) hK₂P
-  have hOK₁ : pCoreOf 2 K₁ ≤ O := pCoreOf_le_sup_of_normalizes h₂
+  have hOK₁ : pCoreOf 2 K₁ ≤ O := pCoreOf_le_pCoreOf_sup_of_normalizer h₂
   have hOK₂ : pCoreOf 2 K₂ ≤ O := by
-    have := pCoreOf_le_sup_of_normalizes h₁
+    have := pCoreOf_le_pCoreOf_sup_of_normalizer h₁
     rwa [sup_comm] at this
   have hNO : N₀ ≤ O := by
     intro x hx
@@ -168,11 +158,11 @@ theorem isPGroup_inf_of_not_innerSub_shapeOne (h36 : A36ForSQTK) (S : Setting146
       refine mem_pCoreOf_of_comm_mem_of_equiv hφ hx₁ fun g hg => hP₁ ⟨?_, ?_⟩
       · exact K₁.mul_mem (K₁.mul_mem (K₁.mul_mem hg hx₁) (K₁.inv_mem hg)) (K₁.inv_mem hx₁)
       · exact comm_mem_sup_of_mul_mem hx (hKN₀ (hK₁K hg)) (hKO' hx₁K)
-          (hKO (comm_mem_inf_of_normalizes h₁ h₂ hg hx₂))
+          (hKO (comm_mem_inf h₁ h₂ hg hx₂))
     have hx₂O : x₂ ∈ pCoreOf 2 K₂ := by
       refine mem_pCoreOf_of_comm_mem_of_equiv hφ₂ hx₂ fun g hg => hP₂ ⟨?_, ?_⟩
       · exact K₂.mul_mem (K₂.mul_mem (K₂.mul_mem hg hx₂) (K₂.inv_mem hg)) (K₂.inv_mem hx₂)
-      · have hc : ⁅g, x₁⁆ ∈ K₂ ⊓ K₁ := comm_mem_inf_of_normalizes h₂ h₁ hg hx₁
+      · have hc : ⁅g, x₁⁆ ∈ K₂ ⊓ K₁ := comm_mem_inf h₂ h₁ hg hx₁
         rw [inf_comm] at hc
         exact comm_mem_sup_of_mul_mem hxN' (hKN₀ (hK₂K hg)) (hKO' (hK₂K hx₂)) (hKO hc)
     exact O.mul_mem (hOK₁ hx₁O) (hOK₂ hx₂O)

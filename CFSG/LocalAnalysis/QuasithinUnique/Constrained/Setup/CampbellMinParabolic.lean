@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBlockCentrality
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatActual
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,7 +37,7 @@ theorem minimal_parabolic_subgroup_over_normal_Sylow_part {p : ℕ} [Fact p.Prim
   have hNRX : NR ≤ X := sup_le hNX hRX
   have hTN : T ≤ normalizer (N : Set G) := fun t ht => hNn (hTX ht)
   have hTNR : T ≤ normalizer (NR : Set G) := fun t ht =>
-    C1.mem_normalizer_sup (hTN ht) (hRTn ht)
+    mem_normalizer_sup' (hTN ht) (hRTn ht)
   have hXNR : X ≤ normalizer (NR : Set G) := by
     rw [← hXNT]
     exact sup_le (fun n hn => Subgroup.le_normalizer (hNNR hn)) hTNR

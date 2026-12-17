@@ -36,6 +36,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,20 +59,6 @@ section Transport
 
 variable {L' : Type v} [Group L']
 
-theorem map_equiv_centralizer_eq (e : L ≃* L') (B : Subgroup L) :
-    (centralizer (B : Set L)).map e.toMonoidHom =
-      centralizer ((B.map e.toMonoidHom : Subgroup L') : Set L') := by
-  ext y
-  simp only [mem_map, mem_centralizer_iff, SetLike.mem_coe, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, hx b hb]
-  · intro hy
-    refine ⟨e.symm y, fun b hb => ?_, e.apply_symm_apply y⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy (e b) ⟨b, hb, rfl⟩
-
 @[expose] noncomputable def normalizerCongr (e : L ≃* L') (B : Subgroup L) :
     normalizer (B : Set L) ≃* normalizer ((B.map e.toMonoidHom : Subgroup L') : Set L') :=
   (e.subgroupMap _).trans (MulEquiv.subgroupCongr (map_equiv_normalizer_eq B e))
@@ -83,7 +70,7 @@ noncomputable def automizerCongr (e : L ≃* L') (B : Subgroup L) :
     Automizer B ≃* Automizer (B.map e.toMonoidHom) :=
   QuotientGroup.congr _ _ (normalizerCongr e B) (by
     ext ⟨y, hy⟩
-    rw [mem_map, mem_subgroupOf, ← map_equiv_centralizer_eq e B]
+    rw [mem_map, mem_subgroupOf, ← map_centralizer_tri e B]
     constructor
     · rintro ⟨⟨x, hxN⟩, hx, hxy⟩
       rw [mem_subgroupOf] at hx

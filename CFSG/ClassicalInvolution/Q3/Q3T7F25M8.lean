@@ -91,7 +91,7 @@ theorem false_of_comm (h : T7F2.Hyp25T Ω K K' W S R R' z t u₁ u₂ t') {g : G
     obtain ⟨r, hr, hra⟩ := exists_conj_az h.hqR' h.hzR' hV2 h.R'_le_N
       (fun y hy => h.conj_R'_of_mem_N hy) haN hF' ⟨0, by rw [ha2]; simp⟩
     have hcz : r⁻¹ * z * r⁻¹⁻¹ = z := by
-      have := comm_z_of_mem h.hzR' (R'.inv_mem hr)
+      have := Q3.Sec13.comm_uniqueInvolution h.hzR' (R'.inv_mem hr)
       rw [inv_inv]
       calc r⁻¹ * z * r = z * r⁻¹ * r := by rw [this]
         _ = z := by group
@@ -229,8 +229,8 @@ theorem exists_comm_swap_of_ff (h11 : (S : Subgroup G) ⊓ Subgroup.centralizer
   have hav₂' : a * v₂ = v₂ * a := by
     calc a * v₂ = (a * v₂ * a⁻¹) * a := by group
       _ = v₂ * a := by rw [hav₂]
-  have hz₁ : v₁ * z = z * v₁ := comm_z_of_mem h.hzR hv₁R
-  have hz₂ : v₂ * z = z * v₂ := comm_z_of_mem h.hzR' hv₂R
+  have hz₁ : v₁ * z = z * v₁ := Q3.Sec13.comm_uniqueInvolution h.hzR hv₁R
+  have hz₂ : v₂ * z = z * v₂ := Q3.Sec13.comm_uniqueInvolution h.hzR' hv₂R
   have hzR : z ∈ R := h.hzR.mem
   have he'R : e' ∈ R := by
     rcases he'1z with h' | h'

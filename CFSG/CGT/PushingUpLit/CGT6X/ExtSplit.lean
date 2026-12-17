@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6X.ExtDual
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -174,22 +178,6 @@ end Top
 
 section Two
 
-theorem zmod_two_cases' : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem zmod2m_cases (x : Multiplicative (ZMod 2)) :
-    x = 1 ∨ x = Multiplicative.ofAdd (1 : ZMod 2) := by
-  obtain ⟨c, rfl⟩ := Multiplicative.ofAdd.surjective x
-  rcases zmod_two_cases' c with rfl | rfl
-  · left; rfl
-  · right; rfl
-
-theorem zmod2m_ne_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
-
-theorem zmod2m_mul_self (x : Multiplicative (ZMod 2)) : x * x = 1 := by
-  rcases zmod2m_cases x with rfl | rfl
-  · exact one_mul 1
-  · decide
-
 variable {E : Type*} [CommGroup E]
 
 @[expose] noncomputable def nuHom (d₀ : E) (hd₀ : d₀ * d₀ = 1) : Multiplicative (ZMod 2) →* E := by
@@ -198,11 +186,11 @@ variable {E : Type*} [CommGroup E]
   { toFun := fun x => if x = 1 then 1 else d₀
     map_one' := by simp
     map_mul' := fun x y => by
-      rcases zmod2m_cases x with rfl | rfl <;> rcases zmod2m_cases y with rfl | rfl
+      rcases zmodTwo_cases x with rfl | rfl <;> rcases zmodTwo_cases y with rfl | rfl
       · simp
       · simp
       · simp
-      · rw [zmod2m_mul_self]
+      · rw [z2_mul_self]
         simp [hd₀] }
 
 theorem nuHom_one (d₀ : E) (hd₀ : d₀ * d₀ = 1) : nuHom d₀ hd₀ 1 = 1 := map_one _
@@ -215,7 +203,7 @@ theorem nuHom_gen (d₀ : E) (hd₀ : d₀ * d₀ = 1) :
 
 theorem nuHom_cases (d₀ : E) (hd₀ : d₀ * d₀ = 1) (x : Multiplicative (ZMod 2)) :
     nuHom d₀ hd₀ x = 1 ∨ nuHom d₀ hd₀ x = d₀ := by
-  rcases zmod2m_cases x with rfl | rfl
+  rcases zmodTwo_cases x with rfl | rfl
   · left; exact nuHom_one d₀ hd₀
   · right; exact nuHom_gen d₀ hd₀
 
@@ -273,7 +261,7 @@ theorem step_bottom (hE : ∀ x : E, x ^ 2 = 1) {τ : H →* MulAut E} {σ : H �
     have : d₀ ∈ A₀ := h ▸ hd₀A
     have h1 : χ' d₀ = 1 := this.2
     rw [hχ'd₀] at h1
-    exact zmod2m_ne_one h1
+    exact ofAdd_one_ne_one h1
   obtain ⟨C₀, -, hC₀A, hC₀sup⟩ := exists_complement hE A ⊤ le_top
   let b : ↥C₀ →* M := β.comp C₀.subtype
   have hbinj : Function.Injective b := by
@@ -343,7 +331,7 @@ theorem step_bottom (hE : ∀ x : E, x ^ 2 = 1) {τ : H →* MulAut E} {σ : H �
       exact hd₀A
   have hu_β : ∀ q, β (u q) = 1 := fun q => (hD.ker _).2 (hu_mem q)
   have hu_χ : ∀ q, χ' (u q) = ψ q := fun q => by
-    rcases zmod2m_cases (ψ q) with h | h
+    rcases zmodTwo_cases (ψ q) with h | h
     · show χ' (ν (ψ q)) = ψ q
       rw [h, nuHom_one, hχ'one]
     · show χ' (ν (ψ q)) = ψ q
@@ -387,7 +375,7 @@ theorem step_bottom (hE : ∀ x : E, x ^ 2 = 1) {τ : H →* MulAut E} {σ : H �
       rw [hχ'mul _ (A.mul_mem (hδA _ _) (hu_mem _)) _ (A.inv_mem (hu_mem _)),
         hχ'mul _ (hδA _ _) _ (hu_mem _), hχ'inv _ (hu_mem _), hψδ, act_inv_act σ h q,
         hu_χ, hu_χ]
-      have := zmod2m_mul_self (ψ q * (ψ (σ h q))⁻¹)
+      have := z2_mul_self (ψ q * (ψ (σ h q))⁻¹)
       rw [← this]
       ac_rfl
     show τ h (s' q * a) ∈ E₁

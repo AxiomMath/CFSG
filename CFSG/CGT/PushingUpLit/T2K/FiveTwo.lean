@@ -68,7 +68,7 @@ theorem le_normalizer_inf_centralizer :
   rw [Subgroup.mem_normalizer_iff]
   intro p
   have hC : t ∈ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-    mem_normalizer_centralizer (h.normal hE1 (hT.le ht))
+    LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (h.normal hE1 (hT.le ht))
   have h1 := Subgroup.mem_normalizer_iff.1 hC p
   have h2 := Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer ht : t ∈ Subgroup.normalizer
     (T : Set G)) p

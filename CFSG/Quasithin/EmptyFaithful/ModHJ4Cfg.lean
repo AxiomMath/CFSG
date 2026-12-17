@@ -3,24 +3,13 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ModHJ4Def
 public import CFSG.Quasithin.EmptyFaithful.ModHCfg2
 public import CFSG.Quasithin.EmptyFaithful.ModHSolv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.Quasithin.ModH.J4
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
-
-theorem map_conj_eq_of_mem_normalizer {Q : Type} [Group Q] {N : Subgroup Q} {q : Q}
-    (hq : q ∈ Subgroup.normalizer (N : Set Q)) : N.map (MulAut.conj q).toMonoidHom = N := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hq y).1 hy
-  · intro hx
-    refine ⟨q⁻¹ * x * q, ?_, by group⟩
-    have := (Subgroup.mem_normalizer_iff.1 hq (q⁻¹ * x * q)).2 (by simpa [mul_assoc] using hx)
-    exact this
 
 theorem false_of_config2_inner {Q : Type} [Group Q] [Finite Q] (hF : FactJ4TwoLocals2)
     (e : Nonempty (Q ≃* NativeSporadic.Carrier .J4)) (hsimple : IsSimpleGroup Q)
@@ -60,7 +49,7 @@ theorem false_of_config2_inner {Q : Type} [Group Q] [Finite Q] (hF : FactJ4TwoLo
   have hinv : ∀ α ∈ A, N.map α.toMonoidHom = N := by
     intro α hα
     obtain ⟨q, hq, rfl⟩ := hA α hα
-    exact map_conj_eq_of_mem_normalizer (hZN (hSZ hq))
+    exact map_conj_eq_self (hZN (hSZ hq))
   have hMY : Subgroup.normalizer (N : Set Q) ≤ Subgroup.normalizer (Yb : Set Q) :=
     c.maximal N hNp hN1 hZN hinv (by rw [hNM]; exact hMtop)
   rw [hNM] at hMY

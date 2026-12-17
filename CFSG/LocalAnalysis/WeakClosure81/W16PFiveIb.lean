@@ -191,7 +191,7 @@ theorem Cex16.inf_pCore_iSub16 (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
   have hvI : v ∈ iSub16 V H :=
     CFSG.Quasithin.le_conjClosure _ _ ⟨hv, hv_pcore⟩
   refine Subgroup.mem_centralizer_iff.mpr fun i hi => ?_
-  exact B2F.isElemAbelian_comm (Cex16.isElemAbelian_iSub16 h1 hS h hF) hi hvI
+  exact RankThreeTheoremC.parity_comm (Cex16.isElemAbelian_iSub16 h1 hS h hF) hi hvI
 
 theorem Cex16.assumption131_iSub16 (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
     (h : Cex16 M V₀ V U S) (hF : Fam16 M U S H) (hV : ¬ V ≤ pCoreOf 2 H)
@@ -211,7 +211,7 @@ theorem Cex16.assumption131_iSub16 (h1 : W16One G) (h5 : W16Five G) (hS : Std15 
   have hV0_ne : V₀ ≠ ⊥ := h.hyp.ne_bot
   have hU_le : U ≤ pCoreOf 2 H := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (h.le.trans hV_le_H) ?_
-      (B2F.isPGroup_of_isElemAbelian (h.hyp.h6.elemAbelian.mono h.le))
+      (G92.isPGroup_two_of_elem (h.hyp.h6.elemAbelian.mono h.le))
     exact hF.2.1.trans (Subgroup.centralizer_le_normalizer (U : Set G))
   have hcommI_V : ⁅I, V⁆ ≤ V₀ :=
     (Subgroup.commutator_mono hI_le_S le_rfl).trans
@@ -493,7 +493,7 @@ theorem Cex16.assumption131_iSub16 (h1 : W16One G) (h5 : W16Five G) (hS : Std15 
       intro a ha
       rw [Subgroup.mem_centralizer_iff]
       intro b hb
-      exact (B2F.isElemAbelian_comm hEabx (Subgroup.map_mono hV0_le_V ha) hb).symm
+      exact (RankThreeTheoremC.parity_comm hEabx (Subgroup.map_mono hV0_le_V ha) hb).symm
     exact le_bot_iff.mp ((Subgroup.commutator_mono
       (by rw [hcomm_conj x hxH]; exact Subgroup.map_mono hcommI_V)
       le_rfl).trans (le_of_eq h2))
@@ -528,7 +528,7 @@ theorem Cex16.conjImgSpace_le_fixSub_iSub16 (_h1 : W16One G) (_h5 : W16Five G) (
   have heVy : e ∈ conjSubgroup V y := Subgroup.map_mono h.hyp.h6.le heV₀y
   have hEab : IsElemAbelian 2 (conjSubgroup V y) := by
     simpa [conjSubgroup] using h.hyp.h6.elemAbelian.map (MulAut.conj y⁻¹).toMonoidHom
-  exact mul_inv_eq_iff_eq_mul.mpr (B2F.isElemAbelian_comm hEab hjVy heVy)
+  exact mul_inv_eq_iff_eq_mul.mpr (RankThreeTheoremC.parity_comm hEab hjVy heVy)
 
 
 end CFSG.LocalAnalysis.WeakClosure81

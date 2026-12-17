@@ -16,26 +16,6 @@ section Subnormal
 
 variable {G : Type*} [Group G]
 
-private theorem isSubnormal_map {G' : Type*} [Group G'] (f : G →* G') {A B : Subgroup G}
-    (h : IsSubnormal A B) : IsSubnormal (A.map f) (B.map f) :=
-  h.map f
-
-private theorem isSubnormal_inf {A B C : Subgroup G} (h : IsSubnormal A B) (hCB : C ≤ B) :
-    IsSubnormal (A ⊓ C) C :=
-  h.inf_of_le hCB
-
-private theorem isSubnormal_of_le_of_le {A B C : Subgroup G} (h : IsSubnormal A B) (hAC : A ≤ C)
-    (hCB : C ≤ B) : IsSubnormal A C := by
-  simpa [inf_eq_left.2 hAC] using isSubnormal_inf h hCB
-
-private theorem isSubnormal_trans_of {A B C : Subgroup G} (h : IsSubnormal A B)
-    (h' : IsSubnormal B C) : IsSubnormal A C :=
-  h.trans h'
-
-private theorem isSubnormal_of_mathlib {H K : Subgroup G} (hKH : K ≤ H)
-    (h : (K.subgroupOf H).IsSubnormal) : IsSubnormal K H :=
-  (CFSG.Open.IsSubnormal.iff_subgroupOf hKH).2 h
-
 end Subnormal
 
 section Residual
@@ -92,9 +72,9 @@ theorem false_of_blocks_of_normal_q (hX : GNSetting X T) {L W R : Subgroup (X �
         _ = twoResidual (W ⊔ R) := hYimg
         _ ≤ W := hYW
     have h1 : IsSubnormal (gnImg T (K i)) (gnImg T H₁) :=
-      isSubnormal_map _ (isSubnormal_of_mathlib hKH (hK i).1.2.2)
+      A3.subnormal_map _ (isSubnormal_of_mathlib hKH (hK i).1.2.2)
     rw [hmap] at h1
-    exact isSubnormal_trans_of (isSubnormal_of_le_of_le h1 hKW le_sup_left) hWsub
+    exact IsSubnormal.trans (A3.subnormal_of_le_of_le h1 hKW le_sup_left) hWsub
   have hbot : twoResidual (W ⊔ R) = ⊥ := by
     have := twoResidual_gnImg_eq_bot_q hX hQH hK hres hKsub
     rwa [hmap] at this

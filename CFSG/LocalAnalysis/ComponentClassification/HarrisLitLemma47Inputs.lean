@@ -86,3 +86,32 @@ open CFSG Subgroup
     ¬ IsPGroup 2 (↥(J ⊓ centralizer {x}) ⧸ pPrimeCore 2 ↥(J ⊓ centralizer {x}))
 
 end CFSG.ComponentClassification.HarrisLit
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HypA2
+open CFSG.ComponentClassification
+
+public theorem isSLTwoOver_of_iso {q : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
+    (h : HarrisLit.IsSLTwoOver q A) : HarrisLit.IsSLTwoOver q B := by
+  obtain ⟨F, i₁, i₂, hF, ⟨eF⟩⟩ := h
+  exact ⟨F, i₁, i₂, hF, ⟨e.symm.trans eF⟩⟩
+
+end CFSG.OddStandard.SmallF3.HypA2
+
+namespace CFSG.OddStandard.SmallF3.HypA2
+open Subgroup
+open CFSG.ComponentClassification
+open CFSG.Open (StatedLieAdmissible StatedProj StatedSL)
+open CFSG.Assembly.LowTwoRank (projectiveSpecialLinearGroupEquivStatedProj specialLinearGroupEquivStatedSL)
+
+public theorem card_of_isSLTwoOver' {q : ℕ} {Y : Type} [Group Y]
+    (h : HarrisLit.IsSLTwoOver q Y) : Nat.card Y = q * (q ^ 2 - 1) := by
+  obtain ⟨F, hF, hFint, hFcard, ⟨e⟩⟩ := h
+  let := hF
+  let := hFint
+  rw [Nat.card_congr e.toEquiv,
+    Nat.card_congr (specialLinearGroupEquivStatedSL 2 F).toEquiv,
+    CFSG.Open.StatedAPI.card_statedSL_two, Nat.card_eq_fintype_card, hFcard]
+
+end CFSG.OddStandard.SmallF3.HypA2

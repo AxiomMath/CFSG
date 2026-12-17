@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec4.Notation
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylow
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_invariant_two_subgroup_cover {L E V : Subgroup G}
   set W := RG ⊔ θL with hW
   have hWL : W ≤ L := sup_le (hRGY.trans hYL) (theta_le L)
   have hRGW : RG ≤ Subgroup.normalizer (W : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro r hr x hx
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hr) x).mp
         hx)
@@ -81,7 +82,7 @@ theorem exists_invariant_two_subgroup_cover {L E V : Subgroup G}
       exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp
         (le_normalizer_theta L (hYL (hRGY hr))) x).mp hx)
   have hZW : Z ≤ Subgroup.normalizer (W : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro z hz x hx
       have hxL : x ∈ L := hYL (hRGY hx)
       have h1 := (mem_thetaQuotCentralizer_iff.mp hz.1).2 x hxL
@@ -94,14 +95,14 @@ theorem exists_invariant_two_subgroup_cover {L E V : Subgroup G}
   have hEC : E ≤ Subgroup.normalizer (C : Set G) := hEL.trans hCN
   have hEY : E ≤ Subgroup.normalizer (Y : Set G) := by
     have h1 : E ≤ Subgroup.normalizer ((V ⊔ C : Subgroup G) : Set G) := by
-      apply le_normalizer_sup_of_conj
+      apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro e he x hx
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hEV he) x).mp hx)
       · intro e he x hx
         exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hEC he) x).mp hx)
     exact (le_inf h1 hEL).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hEW : E ≤ Subgroup.normalizer (W : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro e he x hx
       set Re := RG.map (MulAut.conj e).toMonoidHom
       have hReY : Re ≤ Y := by
@@ -118,7 +119,7 @@ theorem exists_invariant_two_subgroup_cover {L E V : Subgroup G}
     · intro e he x hx
       exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hθN (hEL he)) x).mp hx)
   have hW3 : ¬ 3 ∣ Nat.card W := not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) hRG2
-    ((hRGY.trans hYL).trans (le_normalizer_theta L)) (theta_solvable_and_not_dvd L).2
+    ((hRGY.trans hYL).trans (le_normalizer_theta L)) (Item422Proof.inSubgroup_theta_solvable_coprime L).2
   obtain ⟨Q, hEQ⟩ :=
     CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_in_prime_complement_subgroup
       3 Nat.prime_three E W hE3 hW3 hEW 2 Nat.prime_two
@@ -147,13 +148,6 @@ theorem exists_invariant_two_subgroup_cover {L E V : Subgroup G}
     · exact (le_sup_left.trans hWU).trans (sup_le le_sup_left (hθC.trans le_sup_right))
     · exact inf_le_left.trans le_sup_right
   · exact hUW.trans (sup_le (hRGY.trans inf_le_left) (hθC.trans le_sup_right))
-
-omit [Finite G] in
-theorem exists_mul_eq_of_mem_sup {H C : Subgroup G} (hHC : H ≤ Subgroup.normalizer (C : Set G))
-    {x : G} (hx : x ∈ H ⊔ C) : ∃ h ∈ H, ∃ z ∈ C, x = h * z := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right H C hHC] at hx
-  obtain ⟨h, hh, z, hz, rfl⟩ := hx
-  exact ⟨h, hh, z, hz, rfl⟩
 
 end Res611Minus
 

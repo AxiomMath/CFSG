@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Data.Fintype.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,39 +13,6 @@ namespace CFSG.SeitzReduction.RankOne
 open Subgroup
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem gold_mem_normalizer_of_conj_le {W : Subgroup G} {g : G}
-    (h : ∀ w ∈ W, g * w * g⁻¹ ∈ W) : g ∈ normalizer (W : Set G) := by
-  have hle : W.map (MulAut.conj g).toMonoidHom ≤ W := by
-    rintro _ ⟨w, hw, rfl⟩
-    exact h w hw
-  have hcard : Nat.card (W.map (MulAut.conj g).toMonoidHom) = Nat.card W :=
-    card_map_of_injective (MulAut.conj g).injective
-  have heq : W.map (MulAut.conj g).toMonoidHom = W :=
-    eq_of_le_of_card_ge hle (by rw [hcard])
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h x
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : g * y * g⁻¹ = g * x * g⁻¹ := by simpa [MulAut.conj_apply] using hyx
-      simpa using h1
-    rwa [← this]
-
-theorem gold_exists_conj_le_sylow (T : Sylow 2 G) {X : Subgroup G} (hX : IsPGroup 2 X) :
-    ∃ h : G, ∀ x ∈ X, h * x * h⁻¹ ∈ (T : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
-  obtain ⟨h, hh⟩ := MulAction.exists_smul_eq G Q T
-  refine ⟨h, fun x hx => ?_⟩
-  have hmem : MulAut.conj h x ∈ ((h • Q : Sylow 2 G) : Subgroup G) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact smul_mem_pointwise_smul _ _ _ (hQ hx)
-  rw [hh] at hmem
-  simpa [MulAut.conj_apply] using hmem
 
 theorem gold_exists_conj_le_sylow_of_le {K X : Subgroup G} (hXK : X ≤ K) (hX : IsPGroup 2 X)
     (Q : Sylow 2 K) : ∃ c ∈ K, ∀ x ∈ X, c * x * c⁻¹ ∈ (Q : Subgroup K).map K.subtype := by
@@ -87,12 +56,12 @@ theorem gold_mem_of_conj_le (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
   have hWp' : IsPGroup 2 (W.subgroupOf C) := hWp.of_equiv (subgroupOfEquivOfLe hWC).symm
   obtain ⟨Q, hQ⟩ := hWp'.exists_le_sylow
   obtain ⟨c, hcC, hc⟩ := gold_exists_conj_le_sylow_of_le hW'C hW'p Q
-  obtain ⟨h, hh⟩ := gold_exists_conj_le_sylow T (gold_isPGroup_map Q)
+  obtain ⟨h, hh⟩ := exists_conj_le_sylow_two T (gold_isPGroup_map Q)
   have hhN : h ∈ normalizer (W : Set G) := by
-    refine gold_mem_normalizer_of_conj_le (hW h fun w hw => hh w ?_)
+    refine mem_normalizer_of_forall (hW h fun w hw => hh w ?_)
     exact ⟨⟨w, hWC hw⟩, hQ (mem_subgroupOf.mpr hw), rfl⟩
   have hkN : h * c * g⁻¹ ∈ normalizer (W : Set G) := by
-    refine gold_mem_normalizer_of_conj_le (hW _ fun w hw => ?_)
+    refine mem_normalizer_of_forall (hW _ fun w hw => ?_)
     have h1 := hh _ (hc _ ⟨w, hw, rfl⟩)
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at h1
     rw [show h * c * g⁻¹ * w * (h * c * g⁻¹)⁻¹ = h * (c * (g⁻¹ * w * g) * c⁻¹) * h⁻¹ by group]
@@ -157,9 +126,9 @@ theorem gold_9_3_two (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
       rwa [e]
   have hW''p : IsPGroup 2 W'' := ((T.isPGroup).to_le hWT).map _
   obtain ⟨n, hnN, hn⟩ := gold_exists_conj_le_sylow_of_le hW''N hW''p Q
-  obtain ⟨h, hh⟩ := gold_exists_conj_le_sylow T (gold_isPGroup_map Q)
+  obtain ⟨h, hh⟩ := exists_conj_le_sylow_two T (gold_isPGroup_map Q)
   have hkN : h * n * g₀⁻¹ ∈ normalizer (W : Set G) := by
-    refine gold_mem_normalizer_of_conj_le (hW _ fun w hw => ?_)
+    refine mem_normalizer_of_forall (hW _ fun w hw => ?_)
     have h1 := hh _ (hn _ ⟨w, hw, rfl⟩)
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at h1
     rw [show h * n * g₀⁻¹ * w * (h * n * g₀⁻¹)⁻¹ = h * (n * (g₀⁻¹ * w * g₀) * n⁻¹) * h⁻¹ by
@@ -250,7 +219,7 @@ theorem gold_cor4 (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
       Nat.card A ≤ Nat.card B * (centralizer (W : Set G)).relIndex B := by
   classical
   have hTN : ∀ x ∈ (T : Subgroup G), x ∈ normalizer (W : Set G) := fun x hx =>
-    gold_mem_normalizer_of_conj_le (hW x fun w hw => mul_mem (mul_mem hx (hWT hw)) (inv_mem hx))
+    mem_normalizer_of_forall (hW x fun w hw => mul_mem (mul_mem hx (hWT hw)) (inv_mem hx))
   have htAn : ∀ a ∈ A, t * a * t⁻¹ ∈ A := hAN t (hTN t htT)
   obtain ⟨g₀, hg₀⟩ := hconj
   have ht2 : t * t = 1 := by
@@ -325,22 +294,22 @@ theorem gold_cor4 (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
     intro y hy
     simpa [MulAut.conj_apply] using hle hy
   obtain ⟨g₁, hg₁A, hg₁T⟩ := gold_9_3_two T hWT hW hAW hAN hgX
-  have hg₁t : g₁ * t * g₁⁻¹ ∈ A := hg₁A t (mem_sup_right (mem_zpowers t))
+  have hg₁t : g₁ * t * g₁⁻¹ ∈ A := hg₁A t (Subgroup.mem_sup_right (mem_zpowers t))
   have hB₁le : B₁ g ≤ B₁ g₁ := fun x hx =>
-    (mem_B₁ g₁ x).mpr ⟨hB₁A g hx, hg₁A x (mem_sup_left hx)⟩
+    (mem_B₁ g₁ x).mpr ⟨hB₁A g hx, hg₁A x (Subgroup.mem_sup_left hx)⟩
   have hB₁eq : B₁ g₁ = B₁ g := (eq_of_le_of_card_ge hB₁le (hmax' g₁ hg₁t)).symm
   have hB₂N : ∀ x ∈ B₂, x ∈ normalizer (X : Set G) := by
     intro x hx
     obtain ⟨hxA, hxt⟩ := (mem_B₂ x).mp hx
-    apply gold_mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     have hle : X ≤ X.comap (MulAut.conj x).toMonoidHom := by
       refine sup_le (fun b hb => ?_) (zpowers_le.mpr ?_)
       · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [show x * b * x⁻¹ = b by rw [hAab x hxA b (hB₁A g hb)]; group]
-        exact mem_sup_left hb
+        exact Subgroup.mem_sup_left hb
       · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [show x * t * x⁻¹ = (x * t * x⁻¹ * t⁻¹) * t by group]
-        exact mul_mem (mem_sup_left hxt) (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left hxt) (Subgroup.mem_sup_right (mem_zpowers t))
     intro y hy
     simpa [MulAut.conj_apply] using hle hy
   have hex : ∃ x ∈ B₂, x ∉ B₁ g := by
@@ -360,7 +329,7 @@ theorem gold_cor4 (T : Sylow 2 G) {W A : Subgroup G} (hWT : W ≤ T)
         rw [hker, hφ] at h1
         exact hc _ (hφA ⟨a, ha⟩) h1
       have hgN : g ∈ normalizer (A : Set G) :=
-        gold_mem_normalizer_of_conj_le fun a ha => ((mem_B₁ g a).mp (hAB a ha)).2
+        mem_normalizer_of_forall fun a ha => ((mem_B₁ g a).mp (hAB a ha)).2
       exact htA ((mem_normalizer_iff.mp hgN t).mpr hg)
   set B := B₂.map (MulAut.conj g₁).toMonoidHom with hBdef
   have mem_B : ∀ y, y ∈ B ↔ ∃ x ∈ B₂, g₁ * x * g₁⁻¹ = y := fun y => by

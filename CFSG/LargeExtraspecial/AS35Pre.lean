@@ -37,7 +37,7 @@ theorem exists_mul_ne_mul : ∃ x y : G, x * y ≠ y * x := by
 theorem exists_conj_mem_M_ne [IsSimpleGroup G] :
     ∃ g : G, g * S.z * g⁻¹ ∈ S.M ∧ g * S.z * g⁻¹ ≠ S.z := by
   by_contra! hiso
-  obtain ⟨N, hNn, hNodd, hN⟩ := S10.exists_odd_normal_of_isolated S.z S.z_ne_one S.z_mul_z
+  obtain ⟨N, hNn, hNodd, hN⟩ := RankThree.PartOne.FIS.WidthOne.exists_odd_normal S.z S.z_ne_one S.z_mul_z
     fun g hg => hiso g (mem_centralizer_singleton_iff.mpr hg)
   rcases hNn.eq_bot_or_eq_top with hbot | htop
   · have hcen : S.z ∈ center G := by

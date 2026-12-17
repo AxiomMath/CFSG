@@ -14,7 +14,7 @@ theorem finiteIrreducibleCharacterBasis_sum_degree_sq {G : Type*} [Group G] [Fin
     ∑ label, (basis.representation label).character 1 ^ 2 = (Nat.card G : ℂ) := by
   have hequal := congrArg (fun value : MonoidAlgebra ℂ G => value.coeff 1)
     (characterIdempotentExpansion_one basis)
-  simp only [characterIdempotentExpansion, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
+  simp only [characterIdempotentExpansion, MonoidAlgebra.coeff_sum, sum_apply,
     MonoidAlgebra.coeff_smul_apply, one_smul, complexCharacterIdempotent,
     groupAlgebraClassElement_coeff, inv_one, smul_eq_mul] at hequal
   have hone : (1 : MonoidAlgebra ℂ G).coeff 1 = 1 := by simp

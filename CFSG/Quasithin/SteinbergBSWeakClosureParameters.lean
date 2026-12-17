@@ -23,7 +23,7 @@ theorem wClos_le_wClos {V : Subgroup G} (hV : IsElemAbelian 2 V) {d : ℕ}
   refine E3.wClos_le_of_forall fun A hA a ha => ?_
   obtain ⟨hAY, g, hAVg, hAi⟩ := hA
   have hVg2 : IsPGroup 2 (conjSubgroup V g) :=
-    (B2F.isPGroup_of_isElemAbelian hV).map _
+    (G92.isPGroup_two_of_elem hV).map _
   have hVgcard : Nat.card (conjSubgroup V g) = 2 ^ d := by
     rw [conjSubgroup, Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hd]
   have hAcard : Nat.card A = 2 ^ (d - i) := by

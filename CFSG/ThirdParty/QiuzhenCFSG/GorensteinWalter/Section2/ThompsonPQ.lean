@@ -29,42 +29,6 @@ universe u
 
 namespace ThompsonPQ
 
-/-- If `Q` normalizes `B` and centralizes `P`, then it normalizes `[B,P]`. -/
-private theorem normalizes_commutator_of_normalizes_left_of_commutes
-    {G : Type u} [Group G] {B P Q : Subgroup G}
-    (hBQ : Q ≤ Subgroup.normalizer (B : Set G))
-    (hPQ : ⁅P, Q⁆ = ⊥) :
-    Q ≤ Subgroup.normalizer ((⁅B, P⁆ : Subgroup G) : Set G) := by
-  have hQP : ⁅Q, P⁆ = ⊥ := by
-    simpa [Subgroup.commutator_comm] using hPQ
-  have hQcentP : Q ≤ Subgroup.centralizer (P : Set G) :=
-    (Subgroup.commutator_eq_bot_iff_le_centralizer).mp hQP
-  have hQnormP : Q ≤ Subgroup.normalizer (P : Set G) :=
-    hQcentP.trans (Subgroup.centralizer_le_normalizer (P : Set G))
-  apply subgroup_le_normalizer_of_conj_mem
-  intro q x hx
-  have hmapB : B.map (MulAut.conj (q : G)).toMonoidHom = B := by
-    have h := map_conj_mul_right_eq_of_mem_normalizer (H := B) (g := (1 : G))
-      ⟨q, hBQ q.property⟩
-    have hid : B.map (MulAut.conj (1 : G)).toMonoidHom = B := by
-      ext y
-      simp [MulAut.conj]
-    simpa only [one_mul] using h.trans hid
-  have hmapP : P.map (MulAut.conj (q : G)).toMonoidHom = P := by
-    have h := map_conj_mul_right_eq_of_mem_normalizer (H := P) (g := (1 : G))
-      ⟨q, hQnormP q.property⟩
-    have hid : P.map (MulAut.conj (1 : G)).toMonoidHom = P := by
-      ext y
-      simp [MulAut.conj]
-    simpa only [one_mul] using h.trans hid
-  have hmapU : (⁅B, P⁆).map (MulAut.conj (q : G)).toMonoidHom = ⁅B, P⁆ := by
-    rw [Subgroup.map_commutator, hmapB, hmapP]
-  have hxmap : (MulAut.conj (q : G)).toMonoidHom x ∈
-      (⁅B, P⁆).map (MulAut.conj (q : G)).toMonoidHom :=
-    Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-  rw [hmapU] at hxmap
-  simpa [MulAut.conj] using hxmap
-
 /-- An ambient equality `[[B,Q],Q] = 1` gives the corresponding
 `commutatorAction₂` equality for the conjugation action of `Q` on `B`. -/
 private theorem commutatorAction₂_eq_bot_of_ambient_double_commutator_eq_bot
@@ -135,7 +99,7 @@ public theorem thompson_p_times_q
         simpa [U] using Subgroup.normalizer_commutator_ge_right B P
       have hQnormU : Q ≤ Subgroup.normalizer (U : Set G) := by
         simpa [U] using
-          normalizes_commutator_of_normalizes_left_of_commutes hQB hPQ
+          CGT.PushingUpLit.CGT6.normalizes_commutator_of_commute hQB hPQ
       have hfixedU : U ⊓ Subgroup.centralizer (P : Set G) ≤
           Subgroup.centralizer (Q : Set G) := by
         intro x hx

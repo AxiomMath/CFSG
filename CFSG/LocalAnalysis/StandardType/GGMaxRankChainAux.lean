@@ -10,20 +10,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 open CFSG.LieType.RootSystem
 
 
-lemma l6m7_symmetrizer_E8 (i : Fin Tag.E8.rank) :
-    (Tag.symmetrizer .E8) i i = 1 := by
-  simp [Tag.symmetrizer]
-
-theorem l6m7_iform_smul
-    (w : WeylGroup .E8) (x y : Fin Tag.E8.rank → ℤ) :
-    iform (τ := .E8) (w • x) (w • y) = iform (τ := .E8) x y := by
-  induction w using (coxeterSystem .E8).simple_induction_left generalizing x y with
-  | one => simp
-  | mul_simple_left w i ih =>
-    rw [show (simple .E8 i * w) • x = reflect .E8 i (w • x) by rw [mul_smul, simple_smul],
-      show (simple .E8 i * w) • y = reflect .E8 i (w • y) by rw [mul_smul, simple_smul],
-      iform_reflect, ih]
-
 @[expose] noncomputable def l6m7_form
     (b : Fin Tag.E8.rank → ℤ) :
     (Fin Tag.E8.rank → ℤ) →ₗ[ℤ] ℤ where
@@ -135,7 +121,7 @@ theorem l6m7_weylAction_conj_eq_R
     rw [← l6m7_iform_smul w⁻¹ v (weylAction (isFiniteType_cartan .E8) w (Pi.single i 1)),
       show w⁻¹ • (weylAction (isFiniteType_cartan .E8) w (Pi.single i 1)) = Pi.single i 1 by
         rw [smul_def, ← weylAction_mul_apply, inv_mul_cancel, map_one, one_apply_eq_self],
-      smul_def, iform_comm, iform_single_left, l6m7_symmetrizer_E8 i, one_mul]
+      smul_def, iform_comm, iform_single_left, MaxRankE8Weyl.e8_symmetrizer_self i, one_mul]
   rw [hc]
 
 @[expose] noncomputable def l6m7_epsNat (b : Fin 8 → (Fin Tag.E8.rank → ℤ)) : ℕ → ℤ

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2SwapUniquePair
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalTypes
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGraphFour
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -58,9 +59,9 @@ theorem factorization_two_mul_card_mulAut_le_of_card_two (hn : 3 ≤ n) (hK : Na
     (2 * Nat.card (MulAut (projectiveSL n K))).factorization 2 ≤ n * (n - 1) / 2 + 2 := by
   have hK1 : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
   have h := factorization_card_mulAut_projectiveSL_le (K := K) hn le_rfl hK1
-  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
     Nat.Prime.factorization_self Nat.prime_two]
-  simp only [one_mul, Nat.factorization_one, Finsupp.coe_zero, Pi.zero_apply, add_zero] at h
+  simp only [one_mul, Nat.factorization_one, FunLike.coe_zero, Pi.zero_apply, add_zero] at h
   omega
 
 theorem involution_types_of_card_two [CharP K 2] (hn : 4 ≤ n) (hK : Nat.card K = 2)
@@ -80,7 +81,7 @@ theorem le_two_mul_factorization_inner_of_card_two [CharP K 2] (hn : 1 ≤ n) (h
   have hK1 : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
   have h := le_two_mul_factorization_card_centralizer_projectiveSL le_rfl hK1 hn hy
   rw [one_mul] at h
-  rw [fixedSubgroup_mulAut_conj_eq]
+  rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
   have hle : (n / 2) * (n / 2 - 1) ≤ n * (n - 1) := Nat.mul_le_mul (by omega) (by omega)
   omega
 
@@ -267,7 +268,7 @@ theorem swapPairExclusion_projectiveSL_two {n : ℕ} (hn : 5 ≤ n) {K : Type} [
   have : CharP K 2 := charP_two_of_card_eq_two_pow hK1
   intro θ θ' hθ hθ1 hθ' hθ'1 h2 hcore
   have hA := factorization_two_mul_card_mulAut_le_of_card_two (K := K) (by omega : 3 ≤ n) hK
-  have hN := two_mul_choose_two_eq n
+  have hN := two_mul_choose n
   have hv : 2 * ((Nat.card (fixedSubgroup θ)).factorization 2 +
       (Nat.card (fixedSubgroup θ')).factorization 2) ≤ n * (n - 1) + 4 := by omega
   have hP : Nat.card (projectiveSL n K) ∣ Nat.card (Matrix.SpecialLinearGroup (Fin n) K) :=

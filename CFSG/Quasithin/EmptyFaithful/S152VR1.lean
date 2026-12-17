@@ -38,36 +38,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.Quasithin.S152V
-
-theorem mulAut_eq_one_of_central {X : Type*} [Group X] (hperf : Group.IsPerfect X) (a : MulAut X)
-    (h : ∀ x, x⁻¹ * a x ∈ Subgroup.center X) : a = 1 := by
-  let f : X →* Subgroup.center X :=
-    { toFun := fun x => ⟨x⁻¹ * a x, h x⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := by
-        intro x y
-        apply Subtype.ext
-        show (x * y)⁻¹ * a (x * y) = (x⁻¹ * a x) * (y⁻¹ * a y)
-        have hc := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        calc (x * y)⁻¹ * a (x * y) = y⁻¹ * (x⁻¹ * a x) * a y := by rw [map_mul]; group
-          _ = (x⁻¹ * a x) * y⁻¹ * a y := by rw [hc]
-          _ = (x⁻¹ * a x) * (y⁻¹ * a y) := by rw [mul_assoc] }
-  have hker : commutator X ≤ f.ker := Group.Abelianization.commutator_le_ker f
-  rw [hperf.commutator_eq_top, top_le_iff] at hker
-  apply MulEquiv.ext
-  intro x
-  have hx : x ∈ f.ker := hker ▸ Subgroup.mem_top x
-  have h1 : x⁻¹ * a x = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hx)
-  have h2 : a x = x := by
-    calc a x = x * (x⁻¹ * a x) := by group
-      _ = x := by rw [h1, mul_one]
-  exact h2
 
 @[expose] noncomputable def centerQuotAut (X : Type*) [Group X] :
     MulAut X →* MulAut (X ⧸ Subgroup.center X) where

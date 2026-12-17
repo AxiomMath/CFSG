@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU38Pair
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -164,8 +166,8 @@ theorem weakCore_of_check {X : Type*} [Group X] [Finite X] (R : RepSys X) (d : C
   have hF1 : f1 ∈ Subgroup.closure {f1, f2} := Subgroup.subset_closure (by simp)
   have hF2 : f2 ∈ Subgroup.closure {f1, f2} := Subgroup.subset_closure (by simp)
   have hnorm : z ∈ Subgroup.normalizer ((Subgroup.closure {f1, f2} : Subgroup X) : Set X) := by
-    apply mem_normalizer_of_conj_mem
-    apply conj_mem_of_gens (S := {f1, f2})
+    apply mem_normalizer_of_forall
+    apply EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens (S := {f1, f2})
     intro s hs
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
     rcases hs with rfl | rfl

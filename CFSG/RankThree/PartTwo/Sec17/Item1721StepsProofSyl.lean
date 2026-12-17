@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.NoModNine
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 public import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofT
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -72,11 +73,11 @@ end Proof1721
 theorem claim1721SylL3_of (h1715 : Item1715) (h138 : Item138N) : Claim1721SylL3 := by
   intro G _ _ A c L Y₀ Y₁ S p P h hL3
   have hs := h.toSec17Std
-  refine Proof1721.not_dvd_card_L_of_quot ?_
+  refine Steps165.not_dvd_card_of_quot ?_
   rcases h1715 G A c L Y₀ hs with ⟨-, -, hprod, -⟩ | ⟨-, ⟨φ⟩, -, -, -⟩
   · obtain ⟨p', e, _, he, hiso⟩ := hL3
     have h9 := not_modNine_of_inner hs.toSec15R h138 KFacts.kSL3PiOrder3TypeC he hiso hprod
-    obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := exists_projImage_model he hiso
+    obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
     intro h27
     rw [Nat.card_congr ψ.toEquiv] at h27
     exact h9 (Proof1721.mod_nine_of_dvd_card hK hq h27)

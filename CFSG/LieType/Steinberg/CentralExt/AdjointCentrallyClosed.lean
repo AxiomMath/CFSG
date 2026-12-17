@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.HalfSpaceLift
 public import CFSG.LieType.Chevalley.ExceptionalLargeEvenCoverTorus
 public import CFSG.LieType.Steinberg.Adjoint.Datum
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -16,18 +17,11 @@ attribute [local instance] TorusLift.centerCommGroup
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem zpow_sum_eq_prod {G : Type*} [CommGroup G] (a : G) {ι : Type*} (s : Finset ι)
-    (f : ι → ℤ) : a ^ (∑ i ∈ s, f i) = ∏ i ∈ s, a ^ f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert x s hx ih => rw [Finset.sum_insert hx, Finset.prod_insert hx, zpow_add, ih]
-
 @[expose] def tvec (w : Kˣ) (m : Fin τ.rank → ℤ) : Fin τ.rank → Kˣ := fun k => w ^ m k
 
 theorem rootChar_tvec (w : Kˣ) (m β : Fin τ.rank → ℤ) :
     rootChar K β (tvec w m) = w ^ ∑ k, m k * cartanCoord β k := by
-  rw [rootChar_apply, zpow_sum_eq_prod]
+  rw [rootChar_apply, zpow_finset_sum]
   refine Finset.prod_congr rfl fun k _ => ?_
   change (w ^ m k) ^ cartanCoord β k = _
   rw [← zpow_mul]

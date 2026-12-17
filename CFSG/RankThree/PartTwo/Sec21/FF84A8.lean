@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.A8Model
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -84,13 +85,13 @@ private theorem card_cent_A8 (x : A8) (hx : (x : Perm (Fin 8)) * t67 = t67 * (x 
   rw [← h, ← hmap, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
 
 private theorem isThreeCycle_a8c : a8c.IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide +kernel)
+  card_supportFinset_eq_three_iff.mp (by decide +kernel)
 
 private theorem isThreeCycle_a8d : a8d.IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide +kernel)
+  card_supportFinset_eq_three_iff.mp (by decide +kernel)
 
 private theorem isThreeCycle_a8d_sq : (a8d ^ 2).IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide +kernel)
+  card_supportFinset_eq_three_iff.mp (by decide +kernel)
 
 private theorem disjoint_cd : a8c.Disjoint a8d := fun x => by revert x; decide
 
@@ -265,17 +266,17 @@ private theorem Dd_card {z : A8} (h : z = a8d8 ∨ z = a8d8 ^ 2) :
     Nat.card (centralizer ({z} : Set A8)) = 180 := by
   rw [centralizer_eq_of a8d8_cube h]; exact card_cent_d
 
-private theorem cd2_cube : (a8c8 * a8d8 ^ 2) ^ 3 = 1 := Subtype.ext (Equiv.ext (by decide))
+public theorem cd2_cube : (a8c8 * a8d8 ^ 2) ^ 3 = 1 := Subtype.ext (Equiv.ext (by decide))
 
-private theorem cd_cube : (a8c8 * a8d8) ^ 3 = 1 := Subtype.ext (Equiv.ext (by decide))
+public theorem cd_cube : (a8c8 * a8d8) ^ 3 = 1 := Subtype.ext (Equiv.ext (by decide))
 
-private theorem c2d_eq : a8c8 ^ 2 * a8d8 = (a8c8 * a8d8 ^ 2) ^ 2 :=
+public theorem c2d_eq : a8c8 ^ 2 * a8d8 = (a8c8 * a8d8 ^ 2) ^ 2 :=
   Subtype.ext (Equiv.ext (by decide))
 
-private theorem c2d2_eq : a8c8 ^ 2 * a8d8 ^ 2 = (a8c8 * a8d8) ^ 2 :=
+public theorem c2d2_eq : a8c8 ^ 2 * a8d8 ^ 2 = (a8c8 * a8d8) ^ 2 :=
   Subtype.ext (Equiv.ext (by decide))
 
-private theorem Mm_card {z : A8}
+public theorem Mm_card {z : A8}
     (h : z = a8c8 * a8d8 ∨ z = a8c8 * a8d8 ^ 2 ∨ z = a8c8 ^ 2 * a8d8 ∨ z = a8c8 ^ 2 * a8d8 ^ 2) :
     Nat.card (centralizer ({z} : Set A8)) = 18 := by
   rcases h with rfl | rfl | rfl | rfl

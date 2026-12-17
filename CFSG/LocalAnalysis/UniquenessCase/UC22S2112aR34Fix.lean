@@ -106,7 +106,7 @@ theorem uc22s2112r34_false_of_fixed {D : Data G} {Ch : Choice2011 G} (hKF7 : KF7
     exact hrank
   have hrank' : 2 ≤ Open.pRank p (normalizer ((zpowers b : Subgroup G) : Set G) ⊓ D.M) := by
     obtain ⟨E, hEC, hEel, hEc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hp hrC
-    exact UC6S846.le_pRank' hp (hEC.trans hCH) hEel hEc
+    exact GLTheoremA.S11.y10xE_le_pRank hp (hEC.trans hCH) hEel hEc
   let Y' : Subgroup ↥(signalizerFixedSubgroup (inducedBarInfAutHom L ⟨b, hb⟩)) :=
     Y.subgroupOf _
   let A : Subgroup ↥(L ⊓ centralizer ({b} : Set G)) := Y'.comap φ
@@ -204,3 +204,46 @@ theorem uc22s2112r34_le_pRank_of_dvd (hGA : GriessAllModelsStatement) {M L : Sub
 end CFSG.LocalAnalysis.UniquenessCase.UC22
 
 end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Open
+open Subgroup
+open CFSG.Blueprint (LieModel)
+
+public theorem pRank_top_le_one_of_lieModel {X : Type} [Group X] [Finite X] {p q : ℕ}
+    (hq : q.Prime) (hq2 : q ≠ 2) (hqp : q ≠ p)
+    (hX : LieModel X .PSL 3 p 1 ∨ LieModel X .PSU 3 p 1) (hd : ¬ q ∣ p ^ 2 - 1) :
+    Open.pRank q (⊤ : Subgroup X) ≤ 1 := by
+  have : Fact q.Prime := ⟨hq⟩
+  have hpm : ∀ ε : ℤ, ε = 1 ∨ ε = -1 → 1 ≤ p → ¬ (q : ℤ) ∣ p - ε := fun ε hε hp h => hd <| by
+    have hcast : ((p ^ 2 - 1 : ℕ) : ℤ) = ((p : ℤ) - ε) * ((p : ℤ) + ε) := by
+      rw [Nat.cast_sub (Nat.one_le_pow _ _ hp)]
+      rcases hε with rfl | rfl <;> push_cast <;> ring
+    exact Int.natCast_dvd_natCast.1 (hcast ▸ dvd_mul_of_dvd_left h _)
+  have key : ∀ {H : Type} [Group H] [Finite H] (f : H →* X), Function.Surjective f →
+      (∀ S : Sylow q H, IsCyclic (S : Subgroup H)) → ∀ P : Sylow q X, IsCyclic (P : Subgroup X) := by
+    intro H _ _ f hf hH P
+    obtain ⟨S, rfl⟩ := Sylow.mapSurjective_surjective hf q P
+    have := hH S
+    rw [Sylow.coe_mapSurjective]
+    exact isCyclic_of_surjective _ (MonoidHom.subgroupMap_surjective _ _)
+  have hcyc : ∀ P : Sylow q X, IsCyclic (P : Subgroup X) := by
+    rcases hX with hX | hX
+    · obtain ⟨⟨hp, -⟩, K, _, _, hK, ⟨e⟩⟩ := hX.statedClassicalModel_of_ne_zero (by norm_num)
+      rw [pow_one] at hK
+      exact key (e.symm.toMonoidHom.comp (QuotientGroup.mk' _))
+        (e.symm.surjective.comp (QuotientGroup.mk'_surjective _))
+        ((CFSG.SectionRank.OddCover.prime_classical_three_cyclic_odd_sylows hp (ε := 1)
+          (H := StatedSL 3 K) (Or.inl ⟨rfl, hK, rfl⟩)).1 q hq2 hqp
+          (hpm 1 (.inl rfl) hp.one_lt.le))
+    · obtain ⟨⟨hp, -⟩, K, _, _, hK, ⟨e⟩⟩ := hX.statedClassicalModel_of_ne_zero (by norm_num)
+      rw [pow_one] at hK
+      exact key (e.symm.toMonoidHom.comp (QuotientGroup.mk' _))
+        (e.symm.surjective.comp (QuotientGroup.mk'_surjective _))
+        ((CFSG.SectionRank.OddCover.prime_classical_three_cyclic_odd_sylows hp (ε := -1)
+          (H := StatedSU 3 (p ^ 1) K) (Or.inr ⟨rfl, hK, by rw [pow_one]⟩)).1 q hq2 hqp
+          (hpm (-1) (.inr rfl) hp.one_lt.le))
+  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow q X))
+  exact CFSG.AGLEmbedding.pRank_le_one_of_isCyclic_sylow hq P (hcyc P)
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

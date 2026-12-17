@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Basic
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.OmegaAux
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootSL2Aut
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -382,7 +384,7 @@ theorem Bs_inf_centralizer_S (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω 
       have h3 : u * v * w = u ^ 3 := by
         rw [← huv, ← huw, pow_three, mul_assoc]
       have hu5' : u = (u ^ 3)⁻¹ := by rw [← h3]; exact hu5
-      rw [units_pow_three hF u] at hu5'
+      rw [unit_pow_three hF u] at hu5'
       simpa using hu5'
     have hv1 : v = 1 := huv.symm.trans hu1
     have hw1 : w = 1 := huw.symm.trans hu1
@@ -419,7 +421,7 @@ theorem two_le_pRank_Bs_inf_J (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω
   set z : LinearFlag.projectiveSL 6 F := psi hF (1, ω, 1, 1) with hz
   set w : LinearFlag.projectiveSL 6 F := psi hF (1, 1, ω, 1) with hw
   have hz3 : z ^ 3 = 1 := by
-    rw [hz, ← map_pow, tuple_pow_three, omega_pow_three hω]
+    rw [hz, ← map_pow, tuple_pow_three, pow_three_of_orderOf_three hω]
     simp only [one_pow]
     exact map_one (psi hF)
   have hz1 : z ≠ 1 := by
@@ -428,10 +430,10 @@ theorem two_le_pRank_Bs_inf_J (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω
     have hp := (psi_eq_one_iff hF (1, ω, 1, 1)).1 h
     have h1 := congrArg (fun p : Fˣ × Fˣ × Fˣ × Fˣ => p.2.1) hp
     simp only [Prod.fst_one, Prod.snd_one] at h1
-    exact omega_ne_one hω h1
+    exact StandardType.omega_ne_one hω h1
   have hzord : orderOf z = 3 := orderOf_eq_prime hz3 hz1
   have hw3 : w ^ 3 = 1 := by
-    rw [hw, ← map_pow, tuple_pow_three, omega_pow_three hω]
+    rw [hw, ← map_pow, tuple_pow_three, pow_three_of_orderOf_three hω]
     simp only [one_pow]
     exact map_one (psi hF)
   have hzw : z * w = w * z := by
@@ -444,7 +446,7 @@ theorem two_le_pRank_Bs_inf_J (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω
       exact hk
     have h1 := congrArg (fun p : Fˣ × Fˣ × Fˣ × Fˣ => p.2.2.1) hk'
     have h1' : (1 : Fˣ) = ω := by simpa using h1
-    exact omega_ne_one hω h1'.symm
+    exact StandardType.omega_ne_one hω h1'.symm
   obtain ⟨hE, hp⟩ := GL83.I243.isElemAbelian_zpowers_sup_zpowers_and_two_le_pRank
     Nat.prime_three hzord hw3 hzw hwz
   have hle : Subgroup.zpowers z ⊔ Subgroup.zpowers w ≤ Bs hF ⊓ J (F := F) := by
@@ -489,7 +491,7 @@ private theorem z1_mem_scalarHom {ω : Fˣ} (hω : orderOf ω = 3) :
   rw [mem_scalarHom_ker]
   change (ω : Fˣ) * ω ^ 2 * 1 ^ 2 = 1
   rw [one_pow, mul_one, mul_comm, ← pow_succ, show (2 + 1 : ℕ) = 3 by norm_num,
-    omega_pow_three hω]
+    pow_three_of_orderOf_three hω]
 
 private theorem z2_mem_scalarHom {ω : Fˣ} (hω : orderOf ω = 3) :
     z2 ω ∈ (scalarHom (F := F)).ker := by
@@ -497,7 +499,7 @@ private theorem z2_mem_scalarHom {ω : Fˣ} (hω : orderOf ω = 3) :
   change (ω : Fˣ) ^ 2 * ω ^ 2 * ω ^ 2 = 1
   have h6 : ω ^ 2 * ω ^ 2 * ω ^ 2 = ω ^ 6 := by
     rw [← pow_add, ← pow_add]
-  rw [h6, show (6 : ℕ) = 3 * 2 by norm_num, pow_mul, omega_pow_three hω, one_pow]
+  rw [h6, show (6 : ℕ) = 3 * 2 by norm_num, pow_mul, pow_three_of_orderOf_three hω, one_pow]
 
 @[expose]
 noncomputable def E (hF : Nat.card F = 4) (ω : Fˣ) :
@@ -523,12 +525,12 @@ omit [Finite F] in
 private theorem orderOf_x0 (_hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω = 3) :
     orderOf (x0 ω) = 3 := by
   apply orderOf_eq_prime
-  · rw [show x0 ω = (ω, 1, 1, 1) from rfl, tuple_pow_three, omega_pow_three hω]
+  · rw [show x0 ω = (ω, 1, 1, 1) from rfl, tuple_pow_three, pow_three_of_orderOf_three hω]
     simp
   · intro h
     have h1 := congrArg (fun p : Fˣ × Fˣ × Fˣ × Fˣ => p.1) h
     have h1' : ω = 1 := by simpa [x0] using h1
-    exact omega_ne_one hω h1'
+    exact StandardType.omega_ne_one hω h1'
 
 theorem card_E (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω = 3) :
     Nat.card (E hF ω) = 27 := by
@@ -542,14 +544,14 @@ theorem card_E (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω = 3) :
       obtain ⟨a, u, v, w⟩ := x
       rw [show ((a, u, v, w) : Fˣ × Fˣ × Fˣ × Fˣ) ^ 3 = (a ^ 3, u ^ 3, v ^ 3, w ^ 3) from
         tuple_pow_three a u v w]
-      ext <;> simp [units_pow_three hF]
+      ext <;> simp [unit_pow_three hF]
   have hcard0 : Nat.card (Subgroup.zpowers (x0 ω)) = 3 := by
     rw [Nat.card_zpowers, orderOf_x0 hF hω]
   have hz1 : z1 ω ∉ Subgroup.zpowers (x0 ω) := by
     rintro ⟨k, hk⟩
     have h2 := congrArg (fun p : Fˣ × Fˣ × Fˣ × Fˣ => p.2.1) hk
     have h2' : (1 : Fˣ) = ω := by simpa [x0, z1] using h2
-    exact omega_ne_one hω h2'.symm
+    exact StandardType.omega_ne_one hω h2'.symm
   have hcard1 : Nat.card (Subgroup.zpowers (x0 ω) ⊔ Subgroup.zpowers (z1 ω) :
       Subgroup (Fˣ × Fˣ × Fˣ × Fˣ)) = 9 := by
     have h := GL83.CompFam.card_sup_zpowers (p := 3) htop
@@ -573,7 +575,7 @@ theorem card_E (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω = 3) :
     change y.2.2.2 * z.2.2.2 = (z2 ω).2.2.2 at h4
     rw [hy4, hz4] at h4
     have h4' : (1 : Fˣ) = ω := by simpa [z2] using h4
-    exact omega_ne_one hω h4'.symm
+    exact StandardType.omega_ne_one hω h4'.symm
   have hcard2 : Nat.card (Subgroup.zpowers (x0 ω) ⊔ Subgroup.zpowers (z1 ω) ⊔
       Subgroup.zpowers (z2 ω) : Subgroup (Fˣ × Fˣ × Fˣ × Fˣ)) = 27 := by
     have h := GL83.CompFam.card_sup_zpowers (p := 3) htop

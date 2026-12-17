@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899Sp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154ThreeCovers
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

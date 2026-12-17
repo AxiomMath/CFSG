@@ -290,3 +290,44 @@ structure Tabs where
       rowCore c rootL lvls
 
 end CFSG.Certificates.Kernel.Q7Bits
+
+end
+
+namespace CFSG.Certificates.Kernel.Q7Bits.Lanes
+
+public theorem force_eq {β : Sort _} (y : Nat) (k : Nat → β) : forceN y k = k y := by
+  unfold forceN
+  cases h : Nat.beq y 0
+  · rfl
+  · rw [Nat.eq_of_beq_eq_true h]
+    rfl
+
+end CFSG.Certificates.Kernel.Q7Bits.Lanes
+
+namespace CFSG.Certificates.Kernel.Q7Bits.Rec
+open CFSG.Certificates.Kernel.Q7Bits
+open CFSG.ClassicalInvolution.PhanB3.S.Std.Q7
+
+public theorem laneVecK_eq {β : Sort _} (c : N7) (L : Nat) (k : N7 → β) :
+    laneVecK c L k = k (laneVec c L) := by
+  simp only [laneVecK, forceV7, Lanes.force_eq]
+  rfl
+
+end CFSG.Certificates.Kernel.Q7Bits.Rec
+
+namespace CFSG.Certificates.Kernel.Q7Bits.Rec
+
+public theorem forceP6_eq {β : Sort _} (x : P6) (k : P6 → β) : forceP6 x k = k x := by
+  simp only [forceP6, Lanes.force_eq]
+
+end CFSG.Certificates.Kernel.Q7Bits.Rec
+
+namespace CFSG.Certificates.Kernel.Q7Bits.Rec
+open CFSG.Certificates.Kernel.Q7Bits
+open CFSG.ClassicalInvolution.PhanB3.S.Std.Q7
+
+public theorem forceV7_eq {β : Sort _} (v : N7) (k : N7 → β) : forceV7 v k = k v := by
+  obtain ⟨a, b, c, d, e, f, g⟩ := v
+  simp only [forceV7, Lanes.force_eq]
+
+end CFSG.Certificates.Kernel.Q7Bits.Rec

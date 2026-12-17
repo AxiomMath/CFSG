@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.Co1MatLemmas
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -57,12 +59,8 @@ theorem xs_sx (x s t : Nat) (ht : t = s + s) :
   exact xs_xor _ _ _
 
 theorem parK_eq (x : Nat) : parK x = sx (sx (sx (sx (sx x 16) 8) 4) 2) 1 &&& 1 := by
-  simp only [parK, MatL.strictN_eq]
+  simp only [parK, QMdlK.strictN_q]
   rfl
-
-theorem and_one_beq (y : Nat) : Nat.beq (y &&& 1) 1 = y.testBit 0 := by
-  rw [Nat.and_one_is_mod, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one y with h | h <;> rw [h] <;> rfl
 
 theorem parK_and (r v : Nat) (hr : r < 2 ^ 24) :
     Nat.beq (parK (Nat.land r v)) 1 = xs (fun j => r.testBit j && v.testBit j) (List.range 24) := by
@@ -96,24 +94,6 @@ theorem testBit_vecMulN (d : Nat) (Y : Array Nat) (v i : Nat) :
   rw [vecMulN, testBit_vecMulN_aux]
   simp
 
-theorem testBit_ofBits_aux (f : Nat → Bool) (i : Nat) (L : List Nat) (acc : Nat) :
-    (L.foldl (fun acc j => if f j then acc ||| (1 <<< j) else acc) acc).testBit i =
-      (acc.testBit i || (decide (i ∈ L) && f i)) := by
-  induction L generalizing acc with
-  | nil => simp
-  | cons a L ih =>
-    rw [List.foldl_cons, ih]
-    by_cases hi : a = i
-    · subst hi
-      by_cases h : f a = true <;> simp [h, Nat.testBit_or, Nat.one_shiftLeft]
-    · by_cases h : f a = true <;>
-        simp [h, hi, Ne.symm hi, Nat.testBit_or, Nat.one_shiftLeft]
-
-theorem testBit_ofBits (d : Nat) (f : Nat → Bool) (i : Nat) :
-    (ofBits d f).testBit i = (decide (i < d) && f i) := by
-  rw [ofBits, testBit_ofBits_aux]
-  simp
-
 theorem testBit_foldr_or (f : Nat → Bool) (i : Nat) (L : List Nat) :
     (L.foldr (fun j s => if f j = true then Nat.lor s (Nat.shiftLeft 1 j) else s) 0).testBit i =
       (decide (i ∈ L) && f i) := by
@@ -138,14 +118,12 @@ theorem actK_eq_foldr (X v : Nat) : actK X v = (List.range 24).foldr (fun i s =>
     if Nat.beq (parK (Nat.land (rowK X i) v)) 1 = true then Nat.lor s (Nat.shiftLeft 1 i)
     else s) 0 := by
   rw [actK, MatL.foldN_eq]
-  simp only [MatL.nIf_eq]
+  simp only [nIf_eq]
 
 theorem rowK_lt (X i : Nat) : rowK X i < 2 ^ 24 := by
   have e : rowK X i = (X >>> (24 * i)) &&& 16777215 := rfl
   rw [e]
   exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
-
-theorem pg_rowK (P i : Nat) : pg 24 (mask 24) P i = rowK P i := rfl
 
 theorem vecMulN_unpack (P v : Nat) :
     vecMulN 24 (transposeRows 24 (unpack 24 24 P)) v = actK P v := by
@@ -158,16 +136,27 @@ theorem vecMulN_unpack (P v : Nat) :
     intro j hj
     rw [List.mem_range] at hj
     simp only [transposeRows, Array.getElem?_ofFn, hj, ↓reduceDIte, Option.getD_some,
-      testBit_ofBits, unpack, pg_rowK, hi, decide_true, Bool.true_and, Bool.and_comm]
+      CFSG.Sporadic.SmallF2.ofBits_testBit, unpack, pg_rowK, hi, decide_true, Bool.true_and, Bool.and_comm]
   · simp only [List.mem_range, hi, decide_false, Bool.false_and]
     rw [xs_congr (g := fun _ => false), xs_false]
     intro j hj
     rw [List.mem_range] at hj
     simp only [transposeRows, Array.getElem?_ofFn, hj, ↓reduceDIte, Option.getD_some,
-      testBit_ofBits, hi, decide_false, Bool.false_and, Bool.and_false]
+      CFSG.Sporadic.SmallF2.ofBits_testBit, hi, decide_false, Bool.false_and, Bool.and_false]
 
 theorem act_unpack (P v : Nat) : act (unpack 24 24 P) v = actK P v := vecMulN_unpack P v
 
 end CFSG.KS.SporSch.M24.ActL
 
 end
+
+namespace CFSG.KS.SporSch.M24.ElemL
+
+public theorem _root_.CFSG.KS.SporSch.M24.actK_lt (X v : Nat) : actK X v < 2 ^ 24 := by
+  apply Nat.lt_pow_two_of_testBit
+  intro i hi
+  rw [ActL.actK_eq_foldr, ActL.testBit_foldr_or]
+  have : ¬ i < 24 := by omega
+  simp [this]
+
+end CFSG.KS.SporSch.M24.ElemL

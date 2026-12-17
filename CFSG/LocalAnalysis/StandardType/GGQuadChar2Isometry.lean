@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -18,16 +19,6 @@ private lemma map_add_smul (x y : E) (c : F) :
   rw [QuadraticMap.map_add Q, QuadraticMap.map_smul Q, polar_smul_right]
   simp only [smul_eq_mul]
   ring
-
-omit [CharP F 2] [FiniteDimensional F E] in
-private lemma polar_map {g : E ≃ₗ[F] E} (hg : ∀ x, Q (g x) = Q x) (x y : E) :
-    polar Q (g x) (g y) = polar Q x y := by
-  have h1 : Q (g x + g y) = Q (g x) + Q (g y) + polar Q (g x) (g y) := by
-    rw [QuadraticMap.map_add Q]
-  have h2 : Q (g x + g y) = Q x + Q y + polar Q x y := by
-    rw [← map_add g x y, hg, QuadraticMap.map_add Q]
-  rw [h1, hg x, hg y] at h2
-  exact add_left_cancel h2
 
 omit [CharP F 2] [FiniteDimensional F E] in
 private lemma eq_self_of_polar_eq_zero {u : E} (hu : Q u = 1)

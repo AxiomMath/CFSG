@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E215ME
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

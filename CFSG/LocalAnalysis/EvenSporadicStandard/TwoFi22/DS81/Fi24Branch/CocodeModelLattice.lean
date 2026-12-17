@@ -95,20 +95,6 @@ theorem card_eq_sum {Y : Subgroup W11}
     rw [hi] at this
     exact List.mem_singleton.1 this
 
-theorem lat_z0_mul_self : z0 * z0 = 1 := by
-  rw [← toW_xor, Nat.xor_self, toW_zero]
-
-theorem lat_z0_ne_one : z0 ≠ 1 := by
-  intro h
-  have : (31 : ℕ) = 0 := toW_inj (by norm_num) (by norm_num) (h.trans (toW_zero 11).symm)
-  omega
-
-theorem lat_orderOf_z0 : orderOf z0 = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact lat_z0_mul_self) lat_z0_ne_one
-
-theorem lat_card_zpowers_z0 : Nat.card ↥(Subgroup.zpowers z0) = 2 := by
-  rw [Nat.card_zpowers, lat_orderOf_z0]
-
 theorem arith_lattice (b0 b1 b2 b3 b4 b5 b6 : Bool) (k : ℕ) (hk : k < 12) (h0 : b0 = true)
     (h : (if b0 = true then 1 else 0) + (if b1 = true then 1 else 0) +
       (if b2 = true then 36 else 0) + (if b3 = true then 90 else 0) +
@@ -157,7 +143,7 @@ theorem eq_of_le_stabSub {Y : Subgroup W11}
     simp [h0, h1, h2, h3, h4, h5, h6]
   · right; left
     refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 h1) ?_).symm
-    rw [lat_card_zpowers_z0, hcard]
+    rw [H153.card_zpowers_z0, hcard]
     simp [h0, h1, h2, h3, h4, h5, h6]
   · right; right; left
     have hroot : ∀ i < 4, toW 11 (latRoots.getD i 0) ∈ Y := by
@@ -213,7 +199,7 @@ theorem r0_pow_three : r0 ^ 3 = 1 := by
     hasArr_mul hasArr_r0 (hasArr_mul hasArr_r0 hasArr_r0)
   rw [hcube] at h
   rw [pow_three]
-  exact perm_eq_of_hasArr h hasArr_one
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h hasArr_one
 
 theorem r0_ne_one : r0 ≠ 1 := by
   obtain ⟨⟨-, i, hi, hne⟩, -⟩ := (Certificates.certificate450102).2
@@ -309,7 +295,5 @@ theorem r0Aut_mem_moveSub : r0Aut ∈ moveSub W0 := by
     rw [r0Aut, rho11_toW AutPerm le_rfl ⟨r0, r0_mem_AutPerm⟩ hasArr_r0 m, toW_inv, toW_xor]
   rw [e]
   exact toW_mem_maskSub (mem_combos_of_xorLin (xorLin_comm r0Arr) hcomm m hm)
-
-theorem img11_KSp_le_moveSub : img11 KSp ≤ moveSub W0 := img11_KSp_le_commSub
 
 end CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.CocodeModelLattice

@@ -32,15 +32,13 @@ theorem rep_iff_four {v : Native.DVec} {s : St} : Rep v s ↔ RepN 4 v s := by
   unfold Rep RepN
   simp only [resPN_four', resN_four']
 
-theorem andB_eq' (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
 theorem listEq_eq' : ∀ {l m : List ℕ}, listEq l m = true → l = m
   | [], [], _ => rfl
   | [], _ :: _, h => absurd h Bool.false_ne_true
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | x :: l, y :: m, h => by
     change andB (Nat.beq x y) (listEq l m) = true at h
-    rw [andB_eq', Bool.and_eq_true, Nat.beq_eq] at h
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at h
     rw [h.1, listEq_eq' h.2]
 
 theorem findIdx_spec {l : List ℕ} : ∀ {ls : List (List ℕ)}, (findIdx l ls).1 = true →
@@ -90,7 +88,7 @@ theorem dataOK_parts {F : Fix} {T : Tab} {KT TH OCT DU1 : ℕ} (h : dataOK F T K
     KeyBind F ∧ xiOK F = true ∧ poutOK F = true ∧ pi6OK F = true ∧ tauMasksOK F = true ∧
       tabOK F T = true := by
   unfold dataOK fixOK at h
-  simp only [andB_eq', Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, ⟨x1, x2, x3, x4⟩, h7⟩ := h
   exact ⟨keyBind_of h1 h2 h3 h4 h5, x1, x2, x3, x4, h7⟩
 
@@ -100,6 +98,7 @@ namespace CFSG.KC.KDense
 
 open CFSG.KC.KStep CFSG.Monster.AxisCount
 
+set_option maxRecDepth 100000 in
 theorem step_sound {F : Fix} {T : Tab} {KT TH OCT DU1 : Nat} (h : dataOK F T KT TH OCT DU1 = true)
     (g : Native.Gen) (hg : letterOK g = true) (v : Native.DVec) (s : St) (hs : Rep v s)
     (hf : (step F T g s).1 = true) :
@@ -132,7 +131,7 @@ theorem step_sound {F : Fix} {T : Tab} {KT TH OCT DU1 : Nat} (h : dataOK F T KT 
     rw [e] at hf ⊢
     have hf' : (findIdx (arrList arr) T.arrs).1 = true := by
       have : andB ok (findIdx (arrList arr) T.arrs).1 = true := hf
-      rw [andB_eq', Bool.and_eq_true] at this
+      rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at this
       exact this.2
     obtain ⟨hk, hkl⟩ := findIdx_spec hf'
     have he := tabOK_get ht _ hk
@@ -146,10 +145,14 @@ theorem step_sound {F : Fix} {T : Tab} {KT TH OCT DU1 : Nat} (h : dataOK F T KT 
       exact Bool.false_ne_true)
   | xi =>
     refine ⟨rfl, rep_iff_four.2 ?_⟩
-    exact xi_sound ops15_law (by decide) hK hG hx hp hs4 ok
+    have h0 := xi_sound ops15_law (by decide) hK hG hx hp (v := v) (t := (ok, X, A, W)) hs4 ok
+    rw [← xiStep_eq] at h0
+    exact h0
   | tau =>
     refine ⟨rfl, rep_iff_four.2 ?_⟩
-    exact tau_sound ops15_law (by decide) h6 hm hs4 ok
+    have h0 := tau_sound ops15_law (by decide) h6 hm (v := v) (t := (ok, X, A, W)) hs4 ok
+    rw [← tauStep_eq] at h0
+    exact h0
 
 end CFSG.KC.KDense
 

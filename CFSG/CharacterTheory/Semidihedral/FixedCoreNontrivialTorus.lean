@@ -1,6 +1,12 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialTorusInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -87,7 +93,7 @@ theorem trivial_fixed_core_torus_normalizer_structure
   have hdisj : Disjoint V W := by
     rw [Subgroup.disjoint_def]
     intro x hxV hxW
-    exact eq_one_of_mem_of_odd hVp hxV (hL.W_odd x hxW)
+    exact eq_one_of_odd_of_mem_pGroup hVp hxV (hL.W_odd x hxW)
   have hconf : ∀ u ∈ B, u ≠ 1 →
       Subgroup.centralizer ({u} : Set G) ≤ Subgroup.centralizer ({t} : Set G) :=
     (stationary_all_local_prime_covers_confine_every_nontrivial_odd_core_element
@@ -113,7 +119,7 @@ theorem trivial_fixed_core_torus_normalizer_structure
     exact Subgroup.pow_mem _ (fS (r n)).property _
   have hVS : V ≤ (S : Subgroup G) :=
     sup_le (Subgroup.zpowers_le.mpr htS) (Subgroup.zpowers_le.mpr (fS (s n)).property)
-  have : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hsurj : Function.Surjective V.normalizerMonoidHom := MonoidHom.range_eq_top.mp
     ((CFSG.Semidihedral.Local.perfect_semidihedral_full_local_fusion n hn S fS).1 V hVS hV).1
   obtain ⟨a, ha, b, hb, hgt, hgs⟩ := exists_commutator_three_cycle hV htV hsV hL.t_ne_one
@@ -122,9 +128,9 @@ theorem trivial_fixed_core_torus_normalizer_structure
   obtain ⟨-, -, -, hoddW, -⟩ := Principal.klein_centralizer_odd_core V W hV hWodd hWcomm hDV hdisj
   have hMH : ∀ c ∈ Subgroup.normalizer (V : Set G), c ∈ Subgroup.normalizer (W : Set G) := by
     intro c hc
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro w hw
-    have hcD := mem_normalizer_centralizer hc
+    have hcD := mem_normalizer_centralizer_of hc
     apply hoddW _ ((Subgroup.mem_normalizer_iff.mp hcD w).mp
       ((show W ≤ Subgroup.centralizer (V : Set G) from hDV ▸ le_sup_right) hw))
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]

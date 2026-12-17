@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSixWX
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSixKCompCentral
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSixCoprimeK
 import CFSG.GroupTheory.PCore.NormalPCoreOf
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveThreeData
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroOrbitLines

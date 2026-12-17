@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.FLc2Rho
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CFacts
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CNotLe
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -25,28 +26,6 @@ namespace C
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_centralizer_of_mem_normalizer_of_card_two {A : Subgroup G} (hA : Nat.card A = 2)
-    {g : G} (hg : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.centralizer (A : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  by_cases h1 : w = 1
-  · rw [h1]
-    simp
-  · have hconj : g * w * g⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 hg w).1 hw
-    have hne : g * w * g⁻¹ ≠ 1 := by
-      intro h
-      apply h1
-      calc w = g⁻¹ * (g * w * g⁻¹) * g := by group
-        _ = 1 := by rw [h]; group
-    obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : ↥A)).1 hA
-    have e1 : (⟨g * w * g⁻¹, hconj⟩ : ↥A) = y := huniq _ (fun h => hne (congrArg Subtype.val h))
-    have e2 : (⟨w, hw⟩ : ↥A) = y := huniq _ (fun h => h1 (congrArg Subtype.val h))
-    have h3 : g * w * g⁻¹ = w := congrArg Subtype.val (e1.trans e2.symm)
-    calc w * g = (g * w * g⁻¹) * g := by rw [h3]
-      _ = g * w := by group
-
 variable {T Mc M H : Subgroup G} {B₀ : Subgroup (MulAut (V154 T Mc M))} {I X : Subgroup G}
 
 namespace CData
@@ -65,7 +44,7 @@ theorem mem_centralizer_of_rho (hF : ¬ X ≤ Mc) {n : ℕ} {W : ℕ → Subgrou
     (D.mem_normalizer_W_iff le_rfl hn ⟨x, Subgroup.mem_sup_left hx⟩).2
       ((mem_flagStabilizer.1 h) 1 (Set.mem_singleton 1))
   have hC : x ∈ Subgroup.centralizer (W 1 : Set G) :=
-    mem_centralizer_of_mem_normalizer_of_card_two (by rw [D.W_card 1 le_rfl hn, pow_one]) hN
+    mem_centralizer_of_card_two (by rw [D.W_card 1 le_rfl hn, pow_one]) hN
   rw [← hZW] at hC
   exact (FLc.centralizer_zU_eq hF'.decomp hF'.ZU hF'.ULU x hx).2 hC
 

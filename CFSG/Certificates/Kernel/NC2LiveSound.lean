@@ -10,12 +10,6 @@ open CFSG.KC.LQT CFSG.KC.OpsLayK CFSG.SectionRank.Native
 
 variable {c : Lay} {P : Nat → Prop}
 
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 private theorem eq_of_eqL : ∀ {a b : List Nat}, eqL a b = true → a = b
   | [], [], _ => rfl
   | x :: xs, y :: ys, h => by
@@ -23,23 +17,6 @@ private theorem eq_of_eqL : ∀ {a b : List Nat}, eqL a b = true → a = b
     rw [Nat.eq_of_beq_eq_true h.1, eq_of_eqL h.2]
   | [], _ :: _, h => by simp [eqL] at h
   | _ :: _, [], h => by simp [eqL] at h
-
-theorem powN_mem (hone : P c.ONE) (hmul : ∀ x y, P x → P y → P (c.mul x y)) :
-    ∀ (f X e : Nat), P X → P (powN c f X e) := by
-  intro f
-  induction f with
-  | zero => intro X e _; exact hone
-  | succ f ih =>
-    intro X e hX
-    have hY := ih (c.mul X X) (Nat.div e 2) (hmul _ _ hX hX)
-    change P (Bool.rec (motive := fun _ => Nat) (Bool.rec (motive := fun _ => Nat)
-      (CFSG.KC.Loop.strictN (c.mul X X) fun X2 =>
-        CFSG.KC.Loop.strictN (powN c f X2 (Nat.div e 2)) fun Y =>
-          Bool.rec (motive := fun _ => Nat) Y (c.mul X Y) (Nat.beq (Nat.mod e 2) 1))
-      X (Nat.beq e 1)) c.ONE (Nat.beq e 0))
-    rw [strictN_eq, strictN_eq]
-    cases Nat.beq e 0 <;> cases Nat.beq e 1 <;> cases Nat.beq (Nat.mod e 2) 1 <;>
-      first | exact hone | exact hX | exact hY | exact hmul _ _ hX hY
 
 theorem getD_mem {d : Nat} (hd : P d) : ∀ (R : List Nat) (i : Nat), (∀ x ∈ R, P x) →
     P (R.getD i d)
@@ -59,7 +36,7 @@ theorem runC_mem (hone : P c.ONE) (hmul : ∀ x y, P x → P y → P (c.mul x y)
   | [], R, _, h, hR => ⟨R, h, hR⟩
   | o :: prog, R, k, h, hR => by
     change strictB (stepV c R o) (fun v => runC c prog (R.set (Op.tgt o) v) k) = true at h
-    rw [strictB_eq] at h
+    rw [SecS.strictB_eq] at h
     refine runC_mem hone hmul prog _ k h fun x hx => ?_
     rcases List.mem_or_eq_of_mem_set hx with hx | hx
     · exact hR x hx

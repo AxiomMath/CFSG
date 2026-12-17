@@ -14,7 +14,7 @@ theorem s5ext_exists_step {K : Type*} [Group K] [Finite K] {H B : Subgroup K}
   have hlt : B.subgroupOf H < ⊤ :=
     lt_top_iff_ne_top.2 fun htop => hBH.not_ge (Subgroup.subgroupOf_eq_top.1 htop)
   obtain ⟨x, hxN, hxB⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (B.subgroupOf H) hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (B.subgroupOf H) hlt)
   rw [← Subgroup.subgroupOf_normalizer_eq hBH.le, Subgroup.mem_subgroupOf] at hxN
   rw [Subgroup.mem_subgroupOf] at hxB
   obtain ⟨k, hk⟩ := hH x

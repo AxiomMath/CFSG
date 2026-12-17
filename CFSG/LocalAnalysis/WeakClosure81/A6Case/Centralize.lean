@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.WeakClosure81.SevenSevenCMin
 import CFSG.LocalAnalysis.SolvableSignalizer.CoprimeAction
 import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape.Plane9
 import CFSG.RankThree.PartTwo.Sec17.Item174StarL2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenFour
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,8 +57,8 @@ private theorem eq_one_of_commutator_of_isTI {U : Subgroup G} (h : Hyp711 V H E)
     (hinv : d * y * d⁻¹ = y⁻¹) {f : G} (hfdU : ⁅f, d⁆ ∈ U)
     (hcomm : Commute ⁅f, d⁆ y) : ⁅f, d⁆ = 1 := by
   by_contra hne
-  have hUab : IsElemAbelian 2 U := isElemAbelian_of_mem_omegaSet h.elemAbelian hU
-  have hU2 : IsPGroup 2 U := isPGroup_two_of_isElemAbelian hUab
+  have hUab : IsElemAbelian 2 U := nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU
+  have hU2 : IsPGroup 2 U := G92.isPGroup_two_of_elem hUab
   obtain ⟨g, hUg, -, -⟩ := mem_omegaSet.mp hU
   have hTI : U ⊓ CFSG.Quasithin.conjSubgroup U y⁻¹ = ⊥ ∨
       U = CFSG.Quasithin.conjSubgroup U y⁻¹ := by
@@ -89,14 +92,14 @@ theorem commute_of_mem_centralizer_of_inverts {U : Subgroup G} (h : Hyp711 V H E
     (hinv : d * y * d⁻¹ = y⁻¹) {f : G} (hf : f ∈ iSub V H E) (hfy : Commute f y) :
     Commute f d := by
   classical
-  have hUab : IsElemAbelian 2 U := isElemAbelian_of_mem_omegaSet h.elemAbelian hU
-  have hd2 : d * d = 1 := elemAbelian_mul_self hUab hdU
+  have hUab : IsElemAbelian 2 U := nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU
+  have hd2 : d * d = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hUab hdU
   have hfd_mem : ⁅f, d⁆ ∈ U ⊓ iSub V H E := by
     have hU' : U ∈ omegaSet U H E := by rw [omegaSet_eq_of_mem hU]; exact hU
     have hOm : ∀ W ∈ omegaSet U H E, W ≤ H := by
       rw [omegaSet_eq_of_mem hU]; exact h.omega_le
     have h := commutator_mem_inf_iSub (V := U) (H := H) (E := E)
-      (isElemAbelian_of_mem_omegaSet h.elemAbelian hU) (isTI_of_mem_omegaSet hU h.ti)
+      (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU) (isTI_of_mem_omegaSet hU h.ti)
       h.abelian h.le h.normal hOm hU' (by rwa [iSub_eq_of_mem hU]) hdU
     rwa [iSub_eq_of_mem hU] at h
   have hcomm : Commute ⁅f, d⁆ y := commute_commutator_of_conj_eq_inv hd2 hinv hfy
@@ -244,7 +247,7 @@ private theorem false_of_le_pCore_of_isElemAbelian {P : Subgroup G}
   have hodd : Odd (orderOf (z : G)) := by
     have hdvd : orderOf (z : G) ∣ 3 := orderOf_dvd_of_pow_eq_one (hP3 z z.2)
     exact Odd.of_dvd_nat ⟨1, by norm_num⟩ hdvd
-  exact hzG1 (eq_one_of_mem_isPGroup_of_odd hJ2 (hPJ z.2) hodd)
+  exact hzG1 (eq_one_of_odd_of_mem hJ2 (hPJ z.2) hodd)
 
 theorem false_of_elementaryAbelian_inverted (h : Hyp711 V H E) {U P : Subgroup G}
     (hU : U ∈ omegaSet V H E) {d : G} (hd : d ∈ U) (hPK : P ≤ kSub V H E)

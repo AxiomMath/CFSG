@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.CentralizerSylowFusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,7 +23,7 @@ theorem not_isConj_of_isSylowOf_inf_centralizer_of_le {p : ℕ} [Fact p.Prime] {
   have hKM : IsSylowOf p K (centralizer ({y} : Set G)) :=
     isSylowOf_of_forall_pElement_normalizer_le hK hN
   have hcard : Nat.card (centralizer ({y} : Set G)) = Nat.card (centralizer ({e} : Set G)) :=
-    (card_centralizer_singleton_congr_of_isConj hconj).symm
+    (natCard_centralizer_eq_of_isConj hconj).symm
   have hKH : K ≤ H := hK.le.trans inf_le_left
   have hdvdHe : Nat.card H ∣ Nat.card (centralizer ({e} : Set G)) :=
     Subgroup.card_dvd_of_le hHe

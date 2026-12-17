@@ -46,9 +46,6 @@ theorem Branch3.of_dBranchU [IsSimpleGroup G] (h : DBranchU 3 1 K z) :
   dDisconnected := h.dDisconnected
   gen := gen_conjClass _ h.member_satU.mem h.member_satU.ne_one
 
-theorem hypGen_of_modU {Ω : Set (Subgroup G)} (h : HypOmegaModU (.sl2 3 1) Ω) : HypOmegaGen Ω :=
-  hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1) h
-
 @[expose] def T3Core3 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] [IsSimpleGroup G] (K : Subgroup G) (z : G),
     Branch3 K z → HypOmegaModU (.sl2 3 1) (CoreAssembly.conjClass K) →

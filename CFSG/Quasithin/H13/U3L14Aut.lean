@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.Quasithin.H13.U3
 open Subgroup
 
 theorem perm5_comm_support : ∀ σ τ : Equiv.Perm (Fin 5), σ ^ 3 = 1 → σ ≠ 1 → τ ^ 2 = 1 →
-    τ ≠ 1 → σ * τ = τ * σ → τ.support.card = 2 := by
+    τ ≠ 1 → σ * τ = τ * σ → τ.supportFinset.card = 2 := by
   decide +kernel
 
 theorem mulAut_alt5_eq_one {α : MulAut (alternatingGroup (Fin 5))} (hα : α ^ 3 = 1)
@@ -31,7 +32,7 @@ theorem mulAut_alt5_eq_one {α : MulAut (alternatingGroup (Fin 5))} (hα : α ^ 
   have hτ2' : (τ : Equiv.Perm (Fin 5)) ^ 2 = 1 := by
     simpa using congrArg Subtype.val hτ2
   have hswap : (τ : Equiv.Perm (Fin 5)).IsSwap :=
-    Equiv.Perm.card_support_eq_two.mp (perm5_comm_support σ τ hσ3 hσ1 hτ2' hτ1' hcomm)
+    Equiv.Perm.card_supportFinset_eq_two.mp (perm5_comm_support σ τ hσ3 hσ1 hτ2' hτ1' hcomm)
   have hsign := hswap.sign_eq
   rw [Equiv.Perm.mem_alternatingGroup.mp τ.2] at hsign
   exact absurd hsign (by decide)
@@ -51,11 +52,6 @@ theorem upper_det_eq_one : ∀ a b c d e f : ZMod 2,
     Matrix.det !![a, b, c; 0, d, e; 0, 0, f] = 1 → a = 1 ∧ d = 1 ∧ f = 1 := by
   decide
 
-theorem det_gl32 (A : GL (Fin 3) (ZMod 2)) : (A : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
-  have h1 : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
-  simpa using h2
-
 @[expose] def U32 : Subgroup (GL (Fin 3) (ZMod 2)) where
   carrier := {A | (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) 1 0 = 0 ∧
     (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) 2 0 = 0 ∧ (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) 2 1 = 0}
@@ -69,7 +65,7 @@ theorem det_gl32 (A : GL (Fin 3) (ZMod 2)) : (A : Matrix (Fin 3) (Fin 3) (ZMod 2
   inv_mem' {A} hA := by
     obtain ⟨a10, a20, a21⟩ := hA
     show ((A⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) 1 0 = 0 ∧ _
-    rw [Matrix.coe_units_inv, Matrix.inv_def, det_gl32, Ring.inverse_one, one_smul]
+    rw [Matrix.coe_units_inv, Matrix.inv_def, L32Mod.det_eq_one_of_zmod_two, Ring.inverse_one, one_smul]
     refine ⟨?_, ?_, ?_⟩ <;> simp [Matrix.adjugate_fin_three, a10, a20, a21]
 
 theorem eq_of_mem_U32 {A : GL (Fin 3) (ZMod 2)} (hA : A ∈ U32) :
@@ -77,7 +73,7 @@ theorem eq_of_mem_U32 {A : GL (Fin 3) (ZMod 2)} (hA : A ∈ U32) :
       !![1, (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 1, (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 2;
         0, 1, (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) 1 2; 0, 0, 1] := by
   obtain ⟨a10, a20, a21⟩ := hA
-  have hdet := det_gl32 A
+  have hdet := L32Mod.det_eq_one_of_zmod_two A
   have e := Matrix.eta_fin_three (A : Matrix (Fin 3) (Fin 3) (ZMod 2))
   rw [a10, a20, a21] at e
   rw [e] at hdet
@@ -139,7 +135,7 @@ theorem mulAut_gl32_eq_one {α : MulAut (GL (Fin 3) (ZMod 2))} (hα : α ^ 3 = 1
   have hU2 : IsPGroup 2 U32 := IsPGroup.of_card (n := 3) (by rw [card_U32]; norm_num)
   have hUi : ¬ 2 ∣ U32.index := by
     have h := U32.card_mul_index
-    rw [card_U32, CFSG.LieType.SteinbergBR.AutGL32.card_GL32] at h
+    rw [card_U32, LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL] at h
     have : U32.index = 21 := by omega
     rw [this]
     decide
@@ -185,7 +181,7 @@ theorem mulAut_gl32_eq_one {α : MulAut (GL (Fin 3) (ZMod 2))} (hα : α ^ 3 = 1
     have : t * E = u * t := by rw [hu]; group
     exact congrArg (fun A : GL (Fin 3) (ZMod 2) => (A : Matrix (Fin 3) (Fin 3) (ZMod 2))) this
   have e := Matrix.eta_fin_three (t : Matrix (Fin 3) (Fin 3) (ZMod 2))
-  have hdet := det_gl32 t
+  have hdet := L32Mod.det_eq_one_of_zmod_two t
   have h1 := hE _ uA_mem
   have h2 := hE _ uB_mem
   have ht3' : (t : Matrix (Fin 3) (Fin 3) (ZMod 2)) * t * t = 1 := by

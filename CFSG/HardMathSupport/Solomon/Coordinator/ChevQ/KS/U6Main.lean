@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6RankCount
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6Elem
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6Comps
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6Heis
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,7 +39,7 @@ theorem u6Sel (h207 : CFSG.HardMathSupport.Dickson.Bal207.Bal207Corr) :
     hW.trans hrank
   have h27 := card_innerPart_ge hperf hBel hBN hxB hxI hdec hr
   set P := CFSG.Open.StatedProj (CFSG.Open.StatedSU 6 (2 ^ 3) K0)
-  have hcenS : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := center_quot_eq_bot hK.2.2
+  have hcenS : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hK.2.2
   have hcenP : Subgroup.center P = ⊥ := by
     rw [← Subgroup.map_center_eq e, hcenS, Subgroup.map_bot]
   have hinj : Function.Injective (MulAut.conj : P →* MulAut P) := conj_inj_of_center_bot hcenP

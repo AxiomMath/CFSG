@@ -9,6 +9,8 @@ public import CFSG.Quasithin.H13.VolIF956
 public import CFSG.Quasithin.H13.VolIC113
 public import CFSG.Quasithin.Vol2.Ch1Nine
 public import CFSG.Quasithin.H13.A5Sit15c
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -131,7 +133,7 @@ theorem isSylowTwoOf_T_inf_K
       S.frame.ρ ⟨x, hx⟩ ^ 4 = 1 := by
     intro x hxR hx
     obtain ⟨k, hk⟩ := hR ⟨x, hxR⟩
-    refine pow_four_of_pow_two_pow (k := k) ?_
+    refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := k) ?_
     rw [← map_pow]
     have : (⟨x, hx⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -167,7 +169,7 @@ theorem pCoreOf_LT_le_normalizer_KH (hKeq : oTwoRes (pCoreOf 2 (L ⊔ T) ⊔ S.K
   set Q := pCoreOf 2 (L ⊔ T) with hQ
   have hQn : L ⊔ T ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf 2 _
   have hQQK : Q ≤ Subgroup.normalizer ((Q ⊔ S.KH H l : Subgroup G) : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun q hq x hx => ?_
+    refine CFSG.le_normalizer_of_conj fun q hq x hx => ?_
     have hmap : (Q ⊔ S.KH H l).map (MulAut.conj q).toMonoidHom ≤ Q ⊔ S.KH H l := by
       rw [Subgroup.map_sup]
       refine sup_le ?_ ?_
@@ -200,7 +202,7 @@ theorem pCoreOf_LT_six
   have hTm2 : IsPGroup 2 Tm := S.h13.sylow.1.to_le inf_le_left
   have hTmN : Tm ≤ Subgroup.normalizer (K : Set G) := inf_le_right
   have hsyl : IsSylowTwoOf Tm (K ⊔ Tm) := by
-    refine isSylowTwoOf_sup_of_inf hTm2 hTmN ?_
+    refine A5.S2.isSylow_sup_of_inf hTm2 hTmN ?_
     have e : Tm ⊓ K = T ⊓ K := by
       rw [hTm, inf_assoc, inf_eq_right.2 (Subgroup.le_normalizer (H := K))]
     rw [e]

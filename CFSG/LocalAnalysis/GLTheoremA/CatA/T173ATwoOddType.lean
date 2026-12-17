@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoOddBlock
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172ALayerBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173XDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,16 +17,6 @@ open CFSG.LocalAnalysis.GLTheoremA.T173X
   (stdLayer innerClosure stdFamily IsStdElt StdVanishes StdTyped StdExtends)
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-
-private theorem six_dvd_card_GL (m : ℕ) (h3 : 3 ≤ m) : 6 ∣ Nat.card (GL (Fin m) (ZMod 2)) := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩
-  have h6 : 6 ∣ 2 ^ (k + 3) - 2 ^ (k + 1) := by
-    refine ⟨2 ^ k, ?_⟩
-    have : 2 ^ (k + 3) = 8 * 2 ^ k := by ring
-    have h2 : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
-    omega
-  exact h6.trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ (⟨k + 1, by omega⟩ : Fin (k + 3))))
 
 private theorem three_dvd_card_linearEquiv (W : Type*) [AddCommGroup W] [Module (ZMod 2) W]
     [FiniteDimensional (ZMod 2) W] (h3 : 3 ≤ Module.finrank (ZMod 2) W) :
@@ -55,9 +47,9 @@ theorem lin_two_catalog_top (hV : 5 ≤ Module.finrank (ZMod 2) V) :
     obtain ⟨a, b, hab⟩ := (S172A.GL.vecAut_simple_nonab h3).2
     exact ⟨E.symm a, E.symm b, fun h => hab (by simpa using congrArg E h)⟩
   have hq : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup (V ≃ₗ[ZMod 2] V)) :=
-    S172A.GL.isQuasisimple_of_simple_nonab hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hZ : Subgroup.center ↥(⊤ : Subgroup (V ≃ₗ[ZMod 2] V)) = ⊥ :=
-    S172A.GL.center_eq_bot_of_simple_nonab hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hcard : 3 ∣ Nat.card ↥(⊤ : Subgroup (V ≃ₗ[ZMod 2] V)) := by
     rw [Nat.card_congr (Subgroup.topEquiv (G := V ≃ₗ[ZMod 2] V)).toEquiv]
     exact three_dvd_card_linearEquiv V h3
@@ -116,9 +108,9 @@ theorem lin_two_oddBlock_type (hV : 6 ≤ Module.finrank (ZMod 2) V) {g : V ≃�
     obtain ⟨a, b, hab⟩ := hnabU
     exact ⟨eK a, eK b, fun h => hab (by simpa using congrArg eK.symm h)⟩
   have hqK : CFSG.Open.IsQuasisimple ↥(φ.range) :=
-    S172A.GL.isQuasisimple_of_simple_nonab hnabK
+    HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnabK
   have hZK : Subgroup.center ↥(φ.range) = ⊥ :=
-    S172A.GL.center_eq_bot_of_simple_nonab hnabK
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabK
   have hcardK : 3 ∣ Nat.card ↥(φ.range) := by
     rw [← Nat.card_congr eK.toEquiv]
     exact three_dvd_card_linearEquiv (comSp g) hdimU3

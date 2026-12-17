@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveRootRefl
 import CFSG.LocalAnalysis.StandardType.GGForkJrPumpDichotomy
 import CFSG.LocalAnalysis.StandardType.GGSecFiveCR3OfPump
 import CFSG.LocalAnalysis.StandardType.GGSecFiveCROfInputs
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,43 +24,6 @@ open CFSG CFSG.Assembly
 namespace NSJoin
 
 section Helpers
-
-private theorem nsRM_eps_zpowers_eq {G : Type} [Group G] [Finite G] {x b : G} {p : ℕ}
-    (hp : p.Prime) (hox : orderOf x = p) (hbx : b ∈ Subgroup.zpowers x) (hb1 : b ≠ 1) :
-    x ∈ Subgroup.zpowers b := by
-  have hdvd : orderOf b ∣ p := by rw [← hox]; exact orderOf_dvd_of_mem_zpowers hbx
-  have hordb : orderOf b = p :=
-    ((Nat.dvd_prime hp).mp hdvd).resolve_left (fun h => hb1 (orderOf_eq_one_iff.mp h))
-  have hle : Subgroup.zpowers b ≤ Subgroup.zpowers x := Subgroup.zpowers_le.mpr hbx
-  have hcardx : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hox]
-  have hcardb : Nat.card (Subgroup.zpowers b) = p := by rw [Nat.card_zpowers, hordb]
-  have heq : Subgroup.zpowers b = Subgroup.zpowers x :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hcardx, hcardb])
-  exact heq.symm ▸ Subgroup.mem_zpowers x
-
-private theorem nsCR_pair_order_le_four
-    (hRR : GGSecFiveRootReflInput) (hCP : GGSecFiveCoxProdInput)
-    {G : Type} [Group G] [Finite G] {p : ℕ} {Bs : Subgroup G}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hBs : IsElemAbelian p Bs) (hNT : GGNoTransvection p Bs)
-    (A : Subgroup (MulAut ↥Bs)) (hA : A ≤ ggInduced ⊤ Bs)
-    (hW : GGWeylReflectionGroup p A) (hnotG2 : ¬ GGWeylOfType p CoxeterMatrix.G₂ A)
-    {a b : MulAut ↥Bs} (ha : a ∈ A) (hb : b ∈ A)
-    (har : GGIsReflection p a) (hbr : GGIsReflection p b) : orderOf (a * b) ≤ 4 := by
-  obtain ⟨ι, M, hM, f, hf⟩ := hW
-  have hM2 : ¬ ∃ e : Fin 2 ≃ ι, M = CoxeterMatrix.G₂.reindex e := by
-    rintro ⟨e, rfl⟩
-    exact hnotG2 (GGWeylOfType.of_reindex (p := p) (A := A) (e := e) ⟨f, hf⟩)
-  obtain ⟨i, g, hag⟩ := hRR G p Bs hp hp2 hBs hNT A hA ι M hM hM2 f hf ⟨a, ha⟩ har
-  obtain ⟨j, h, hbh⟩ := hRR G p Bs hp hp2 hBs hNT A hA ι M hM hM2 f hf ⟨b, hb⟩ hbr
-  have hz : (⟨a, ha⟩ * ⟨b, hb⟩ : ↥A) =
-      f ((g * M.simple i * g⁻¹) * (h * M.simple j * h⁻¹)) := by
-    rw [hag, hbh, ← map_mul]
-  calc orderOf (a * b) = orderOf (⟨a, ha⟩ * ⟨b, hb⟩ : ↥A) := by
-        rw [show a * b = ((⟨a, ha⟩ * ⟨b, hb⟩ : ↥A) : MulAut ↥Bs) from rfl, Subgroup.orderOf_coe]
-      _ = orderOf (f ((g * M.simple i * g⁻¹) * (h * M.simple j * h⁻¹))) := by rw [hz]
-      _ = orderOf ((g * M.simple i * g⁻¹) * (h * M.simple j * h⁻¹)) :=
-        MulEquiv.orderOf_eq f _
-      _ ≤ 4 := hCP ι M hM hM2 i j g h
 
 end Helpers
 
@@ -159,7 +124,7 @@ theorem nsCRInput_of_pump {T : ∀ {ι : Type}, CoxeterMatrix ι → Prop}
       intro w hw
       have h1 : w ∈ ggAutomizer ⊤ Bs := ggAutomizer_mono Bs le_top hw
       rwa [ggAutomizer_eq] at h1
-    exact nsCR_pair_order_le_four hRR hCP hp hp2 hBs_ea hNT (ggAutomizer L Bs) hAind
+    exact ggSecFiveCR_pair_order_le_four hRR hCP hp hp2 hBs_ea hNT (ggAutomizer L Bs) hAind
       hWeyl hnotG2 hrA hsA hrrefl hs_refl
   ·
     obtain ⟨hWeyl, hnotG2⟩ := hPumpNbr G p B Bs x L D J 𝒦 hcfg0 d K hnb
@@ -172,7 +137,7 @@ theorem nsCRInput_of_pump {T : ∀ {ι : Type}, CoxeterMatrix ι → Prop}
       intro w hw
       have h1 : w ∈ ggAutomizer ⊤ Bs := ggAutomizer_mono Bs le_top hw
       rwa [ggAutomizer_eq] at h1
-    exact nsCR_pair_order_le_four hRR hCP hp hp2 hBs_ea hNT (ggAutomizer K Bs) hAind
+    exact ggSecFiveCR_pair_order_le_four hRR hCP hp hp2 hBs_ea hNT (ggAutomizer K Bs) hAind
       hWeyl hnotG2 hrA hsA hrrefl hs_refl
   ·
     have hsr : s * r = r * s := by
@@ -295,7 +260,7 @@ theorem nsRM_zero_fixes_x {T : ∀ {ι : Type}, CoxeterMatrix ι → Prop} (hFix
     simpa using hbmem
   have hxpow : x ^ p = 1 := hBs_ea.2 x hxBs
   have hox : orderOf x = p := orderOf_eq_prime hxpow hx1
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (nsRM_eps_zpowers_eq hp hox hbmem hbG1)
+  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_ne_one' hp hox hbmem hbG1)
   intro φ hφ
   have hφb : φ b = b := hb φ hφ
   have hbn : b ^ n = (⟨x, hxBs⟩ : ↥Bs) := by
@@ -477,7 +442,7 @@ theorem nsPumpLInput_of_baseFrame {T : ∀ {ι : Type}, CoxeterMatrix ι → Pro
     · exact h.isWeylMatrix
   refine ⟨GGWeylOfType.weylReflectionGroup hWM hWeylL, ?_⟩
   rintro ⟨f, -⟩
-  exact ggRM_not_G2_of_le hML hWeylL le_rfl f ⟨Equiv.refl (Fin 2), (ggCoxeterMatrix_reindex_refl _).symm⟩
+  exact ggRM_not_G2_of_le hML hWeylL le_rfl f ⟨Equiv.refl (Fin 2), (ggBCDE_reindex_refl _).symm⟩
 
 end NSJoin
 

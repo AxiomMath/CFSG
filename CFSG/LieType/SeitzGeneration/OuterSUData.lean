@@ -9,7 +9,6 @@ namespace CFSG.LieType.SeitzGeneration
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.Classical CFSG.RankThree.PartOne
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.LieType.Chevalley CFSG.RankThree.PartOne.CTP
-open CFSG.RankThree.PartOne.Sec66T (center_eq_bot_of_simple')
 
 section Plane
 
@@ -81,7 +80,7 @@ section Data
 
 variable {n : ℕ}
 
-private theorem fieldAutData_primeFormP_of_instance (hn3 : 3 ≤ n)
+public theorem fieldAutData_primeFormP_of_instance (hn3 : 3 ≤ n)
     {ℓ f p : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)
     (hpair : ∀ (f₀ : ℕ) (k : Subfield K) (h₀ : UnitaryFieldData ℓ f₀ k)
       (hbar : ∀ c : k, (h₀.bar c : K) = h.bar c), f = p * f₀ → ¬ (p ∣ n ∧ p ∣ ℓ ^ f₀ + 1) →
@@ -183,7 +182,7 @@ private theorem fieldAutData_primeFormP_of_instance (hn3 : 3 ≤ n)
         rw [Subgroup.mem_center_iff]
         intro g
         exact Subtype.ext (hcomm g g.2).symm
-      rw [center_eq_bot_of_simple' hnab', Subgroup.mem_bot] at hz
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab', Subgroup.mem_bot] at hz
       exact congrArg Subtype.val hz
   ·
     rintro _ ⟨σ, hσ, rfl⟩ d hd hne'

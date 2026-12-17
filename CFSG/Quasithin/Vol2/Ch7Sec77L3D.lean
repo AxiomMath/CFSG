@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch7Sec77L3C
 public import CFSG.Quasithin.Vol2.Ch7Sec77L3K
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +29,7 @@ theorem th_pow_three_eq_one
   have h1 : θ ^ 3 ∈ pCoreOf 2 L :=
     inf_centralizer_L_le hc ⟨L.pow_mem hc.mem 3, th_pow_three_mem hc⟩
   obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 L ⟨_, h1⟩
-  exact eq_one_of_odd_of_pow_two_pow (Odd.of_dvd_nat hc.odd (orderOf_pow_dvd 3))
+  exact KG4413.eq_one_of_odd_of_pow_two_pow (Odd.of_dvd_nat hc.odd (orderOf_pow_dvd 3))
     (by simpa using congrArg Subtype.val hk)
 
 theorem vm_inf_centralizer_eq_bot (hc : S.Coord θ e) :
@@ -98,7 +99,7 @@ theorem vm_facts (hF : CharTwo H) {K : Subgroup G} (hK : K ∈ cComp H)
       (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le Subgroup.le_normalizer hQN)
     exact CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2
-      (CFSG.Quasithin.A4.subnormal_of_normal le_sup_left hKn)
+      (A3.subnormal_of_normal le_sup_left hKn)
   have h1 : S.vm e ≤ c134Q (K ⊔ Q) K := hVmU.trans (Subgroup.commutator_mono hOK le_rfl)
   have h2 : ∀ w ∈ S.vm e, w ∈ Subgroup.centralizer (K : Set G) → w = 1 := fun w hw hwK => by
     have : w ∈ S.vm e ⊓ blockZ K := ⟨hw, hVmU hw, hwK⟩
@@ -118,7 +119,7 @@ theorem vm_facts (hF : CharTwo H) {K : Subgroup G} (hK : K ∈ cComp H)
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans hKQH)
       (hHKQ.trans (normalizer_le_normalizer_pCoreOf (r := 2) (K ⊔ Q))) (pCoreOf_isPGroup 2 _)
   obtain ⟨-, hred⟩ := C.isTwoReduced_U hF
-  have hOU := CFSG.Quasithin.pCoreOf_le_centralizer_of_isTwoReducedIn hred
+  have hOU := A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred
   refine ⟨h1, h2, fun w hw => Subgroup.mem_centralizer_iff.2 fun x hx => ?_⟩
   exact (Subgroup.mem_centralizer_iff.1 (hOU (hOKQ hx)) w (C.V_le_U (vm_le hw))).symm
 
@@ -142,7 +143,7 @@ theorem inf_centralizer_le_of_sl3
     intro h
     apply hθO
     rw [map_eq_one_iff _ ψ.injective, QuotientGroup.eq_one_iff] at h
-    exact coe_mem_pCoreOf h
+    exact Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h
   have hQ2 : IsPGroup 2 ↥(T ⊓ Subgroup.centralizer (fsuV T I : Set G)) :=
     C.conf.sylH.2.1.to_le
       (le_inf inf_le_left (inf_le_right.trans (Subgroup.centralizer_le C.conf.vp_le_V)))
@@ -161,7 +162,7 @@ theorem inf_centralizer_le_of_sl3
     rw [this]
   have h1 := eq_one_of_pow_two_pow_of_commute ht hg3 hg1 hct
   rw [map_eq_one_iff _ ψ.injective, QuotientGroup.eq_one_iff] at h1
-  exact coe_mem_pCoreOf h1
+  exact Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h1
 
 theorem not_inf_centralizer_le_of_sl3
     (hF : CharTwo H)
@@ -193,13 +194,13 @@ theorem not_inf_centralizer_le_of_sl3
       (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le Subgroup.le_normalizer hQN)
     exact CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2
-      (CFSG.Quasithin.A4.subnormal_of_normal le_sup_left hKn)
+      (A3.subnormal_of_normal le_sup_left hKn)
   have hOW : ∀ o ∈ pCoreOf 2 K, o ∈ Subgroup.centralizer (W : Set G) := fun o ho =>
     Subgroup.mem_centralizer_iff.2 fun w hw =>
       (Subgroup.mem_centralizer_iff.1
-        (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_centerOf _ hw).2 o (hOK ho)).symm
+        (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hw).2 o (hOK ho)).symm
   set θs : MulAut ↥W := conjAct W ⟨θ, hKW hθK⟩ with hθs
-  have hθsK : θs ∈ autOn K W := CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨_, hθK, rfl⟩
+  have hθsK : θs ∈ autOn K W := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, hθK, rfl⟩
   have hθs3 : θs ^ 3 = 1 := by
     rw [hθs, ← map_pow]
     have : (⟨θ, hKW hθK⟩ : ↥(Subgroup.normalizer (W : Set G))) ^ 3 = 1 :=
@@ -242,7 +243,7 @@ theorem not_inf_centralizer_le_of_sl3
     hS0P ⟨hS0.1 hs, Subgroup.le_normalizer hs⟩
   have hsθ : ∀ s ∈ S0, s * θs * s⁻¹ = θs ∨ s * θs * s⁻¹ = θs ^ 2 := by
     intro s hs
-    obtain ⟨g, hgP, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.1 (hS0P' s hs)
+    obtain ⟨g, hgP, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hS0P' s hs)
     obtain ⟨j, hj⟩ := hconj g hgP
     have e : θs ^ j = θs ^ (j % 3) := by
       conv_lhs => rw [← Nat.div_add_mod j 3, pow_add, pow_mul, hθs3, one_pow, one_mul]
@@ -262,7 +263,7 @@ theorem not_inf_centralizer_le_of_sl3
   have hKs : Nat.card ↥(autOn K W) = 168 := by
     rw [Nat.card_congr eK.toEquiv,
       Nat.card_congr (specialLinearGroupEquivStatedSL 3 (ZMod 2)).toEquiv,
-      card_statedSL_three_two]
+      StatedAPI.card_statedSL_three_zmod_two]
   have hS0card : 2 < Nat.card S0 := by
     obtain ⟨a, ha⟩ := hS0.2.1.exists_card_eq
     have h1 := Subgroup.card_mul_index (S0.subgroupOf (autOn K W))
@@ -386,7 +387,7 @@ theorem le_relIndex_Q_of_sl3
               (sup_le Subgroup.le_normalizer S.T_le_normalizer_L)
           rw [← S.hL] at hLn ⊢
           exact CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2
-            (CFSG.Quasithin.A4.subnormal_of_normal le_sup_left hLn)
+            (A3.subnormal_of_normal le_sup_left hLn)
         exact (le_inf (inf_le_left.trans ((oTwoUpper_le _).trans inf_le_left)) inf_le_right).trans
           ((inf_centralizer_L_le hc).trans hOL)
       · exact inf_le_left.trans hL₀K
@@ -422,7 +423,7 @@ theorem relIndex_Q_le_of_sl3
       (C.conf.sylH.pCoreOf_le.trans inf_le_left))
     (C.pCoreOf_le_centralizer hF hK)
   have hKX : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 168 :=
-    (Nat.card_congr eX.toEquiv).trans card_statedSL_three_two
+    (Nat.card_congr eX.toEquiv).trans StatedAPI.card_statedSL_three_zmod_two
   exact relIndex_le_of_c134Two hθK (th_pow_three_eq_one hc) hθO hθR hR2 hQN hOR hKX hi
 
 end MinConf

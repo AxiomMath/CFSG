@@ -5,6 +5,11 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even17Fin
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseC
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseD
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,23 +20,6 @@ open CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {H M S : Subgroup G}
-
-theorem Yv_smul (g : ↥(H ⊔ M)) (δ : Geo H M) : Yv (g • δ) = conjSub (g : G) (Yv δ) := by
-  ext z
-  rw [mem_conjSub]
-  unfold Yv
-  simp only [Subgroup.mem_iInf]
-  constructor
-  · intro h l hl
-    have hl' : g • l ∈ nbrs (g • δ) := (smul_adj g).mpr hl
-    have h1 := h (g • l) hl'
-    rw [Zv_smul, mem_conjSub] at h1
-    exact h1
-  · intro h l hl
-    obtain ⟨l', rfl⟩ : ∃ l', l = g • l' := ⟨g⁻¹ • l, by simp⟩
-    have hl' : l' ∈ nbrs δ := (smul_adj g).mp hl
-    rw [Zv_smul, mem_conjSub]
-    exact h l' hl'
 
 theorem Mab_smul {α : Geo H M} (g : ↥(H ⊔ M)) (hg : (g : G) ∈ stab α) (δ : Geo H M) :
     Mab α (g • δ) = conjSub (g : G) (Mab α δ) := by
@@ -65,22 +53,6 @@ theorem Mab_smul {α : Geo H M} (g : ↥(H ⊔ M)) (hg : (g : G) ∈ stab α) (�
         rwa [conjSub_conjSub_inv, hα'] at this
     have := conjSub_mono (g : G)⁻¹ hK'
     rwa [conjSub_conjSub_inv] at this
-
-omit [Group G] in
-theorem commutator_le_left_of_le_normalizer {G : Type} [Group G] {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) : ⁅A, B⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have h1 : b * a⁻¹ * b⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (h hb) _).mp (A.inv_mem ha)
-  have e : ⁅a, b⁆ = a * (b * a⁻¹ * b⁻¹) := by simp only [commutatorElement_def]; group
-  rw [e]
-  exact A.mul_mem ha h1
-
-theorem conj_eq_of_mem_centralizer' {g : G} {K : Subgroup G}
-    (h : g ∈ Subgroup.centralizer (K : Set G)) {y : G} (hy : y ∈ K) : g * y * g⁻¹ = y := by
-  have := Subgroup.mem_centralizer_iff.mp h y hy
-  rw [mul_inv_eq_iff_eq_mul]
-  exact this.symm
 
 variable [Finite G]
 
@@ -144,7 +116,7 @@ theorem exists_x (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α : Geo H M} (hs
   have hs' := hs.sit_crit hA he hc
   have hc' := hs.isCritPair₁_symm hA he hc
   have hα'v := hs.vtype_crit hA he hc
-  have hν : α₃ ∈ nbrs α' := nbrs_symm h'
+  have hν : α₃ ∈ nbrs α' := S42B1.nbrs_symm h'
   have hdν : dist α α₃ < bMin H M := by omega
   have hdβ : dist α' β < bMin H M := by rw [CosetGeom.dist_comm]; omega
   have hidx := hs.relIndex_Zv_eq hA he hc
@@ -163,7 +135,7 @@ theorem exists_x (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α : Geo H M} (hs
     have ha' : (Zv α' ⊓ Qv α).relIndex (Zv α') = 4 := hidx ▸ ha
     obtain ⟨D⟩ := hs.exists_dict hA hβ
     have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
-    have hY := hs.Yv_eq_comm_comm hA h26 hβv (nbrs_symm hβ)
+    have hY := hs.Yv_eq_comm_comm hA h26 hβv (S42B1.nbrs_symm hβ)
     have hsup := hs'.Zv_sup_Qv_eq_of_four hA h26 he hc' hβ hdβ ha'
     have hZα' : Zv α' ≤ stab α := hs.Zv_le_stab_crit' hA he hc
     obtain ⟨y, hy⟩ := D.surj (Equiv.swap 0 2)
@@ -226,7 +198,7 @@ theorem exists_delta (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α : Geo H M}
       stab α ⊓ stab δ ⊓ (stab α ⊓ stab β ⊓ Subgroup.centralizer (Yv β : Set G)) ≤ Qv α := by
   obtain ⟨D⟩ := hs.exists_dict hA hβ
   have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
-  have hY := hs.Yv_eq_comm_comm hA h26 hβv (nbrs_symm hβ)
+  have hY := hs.Yv_eq_comm_comm hA h26 hβv (S42B1.nbrs_symm hβ)
   have hY0 : Yv β = (fixW orth S5That).map D.φ := by
     rw [hY, D.comm_comm_eq, commIter_two_eq_fixW_That]
   set τ := D.ψ ⟨x, hxα⟩ with hτ
@@ -247,7 +219,7 @@ theorem exists_delta (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α : Geo H M}
     rw [eq_bot_iff]
     intro z hz
     obtain ⟨hz1, hz2⟩ := Subgroup.mem_inf.mp hz
-    rw [Yv_smul, mem_conjSub, hY0] at hz1
+    rw [Odd.Three.Yv_smul, mem_conjSub, hY0] at hz1
     rw [hY0] at hz2
     obtain ⟨y', hy', hy'e⟩ := hz1
     obtain ⟨y, hy, rfl⟩ := hz2

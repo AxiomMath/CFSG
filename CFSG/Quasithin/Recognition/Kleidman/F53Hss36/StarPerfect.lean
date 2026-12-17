@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Step3Chain
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem commutator_eq_top_of_core {Γ : Type} [Group Γ] [Finite Γ] (P : Subgro
     have hx : x ∈ commutator Γ ⊔ P := hcomm ▸ Subgroup.mem_top x
     have hnt : Subgroup.normalizer ((commutator Γ : Subgroup Γ) : Set Γ) = ⊤ :=
       Subgroup.normalizer_eq_top_iff.mpr inferInstance
-    obtain ⟨d, hd, p, hp, hdp⟩ := mem_sup_of_le_normalizer (N := commutator Γ) (K := P)
+    obtain ⟨d, hd, p, hp, hdp⟩ := ABGTheoremB.exists_mul_of_mem_sup (A := commutator Γ) (B := P)
       (fun g _ => by rw [hnt]; exact Subgroup.mem_top g) hx
     obtain ⟨k, hk⟩ := hP ⟨p, hp⟩
     have hpk : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
@@ -39,11 +40,6 @@ theorem commutator_eq_top_of_core {Γ : Type} [Group Γ] [Finite Γ] (P : Subgro
   exact fun x hx => hS x hx
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem two_pow_mod_three (k : ℕ) : 2 ^ k % 3 = 1 ∨ 2 ^ k % 3 = 2 := by
-  induction k with
-  | zero => left; rfl
-  | succ k ih => rw [pow_succ]; omega
 
 theorem oTwoRes_perfect {X : Subgroup G} {θ : ↥X →* Perm (Fin 5)}
     (hθ : Function.Surjective θ) (hker : θ.ker = (pCoreOf 2 X).subgroupOf X) :

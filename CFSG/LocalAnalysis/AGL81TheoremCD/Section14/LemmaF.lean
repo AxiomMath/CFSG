@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FiveThreeBrid
 import CFSG.Foundations.SteinbergCADefinitionNodes
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellStruct2
+import CFSG.Shared.Quasithin.Vol2.Ch11SecQ9aL3D
 
 public section
 
@@ -178,7 +179,7 @@ theorem gnC_eq_pCoreOf_or_le_gnC {K S : Subgroup X}
       rw [Subgroup.mem_centralizer_iff]
       intro o ho
       have hzcentS : z ∈ CFSG.Quasithin.centerOf S :=
-        CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf S hz
+        RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S hz
       exact Subgroup.mem_centralizer_iff.mp hzcentS.2 o (hOS ho)
     have : (Subgroup.centralizer (O : Set X)).Normal := Subgroup.normal_centralizer
     have hVleCO : CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.gnV S ≤
@@ -475,7 +476,7 @@ theorem thompsonJ_le_pCoreOf_of_l34
       rw [Subgroup.normalizer_eq_top]
       exact Subgroup.mem_top x
     have hJeq : ⁅Kstar, Jst⁆ = Kstar :=
-      CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.commutator_eq_of_ne_bot
+      QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple
         hKstar_native_qs hJst_norm hcomm_ne
     obtain ⟨W, _, _, _, ρ, hρ, A, hAel, hAbest, hAn, hKA⟩ :=
       CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.exists_rep_offender_of_le
@@ -642,7 +643,7 @@ theorem exists_char_normal_of_l34
     have hJnormal : (CFSG.Quasithin.thompsonJ S).Normal :=
       normal_thompsonJ_of_le_pCoreOf hOS hJleO
     have hJne : CFSG.Quasithin.thompsonJ S ≠ ⊥ :=
-      CFSG.Quasithin.H13.VolI.thompsonJ_ne_bot hS hSne
+      Quasithin.H13.thompsonJ_ne_bot' hS hSne
     have hJchar : ((CFSG.Quasithin.thompsonJ S).subgroupOf S).Characteristic :=
       CFSG.QuasithinUnique.Setup.characteristic_thompsonJ S
     exact ⟨CFSG.Quasithin.thompsonJ S, hJne, CFSG.Quasithin.thompsonJ_le_self S,

@@ -69,7 +69,7 @@ theorem kgLangTorA_uni_cont
       simp
   have hna : ∃ a b : R, a * b ≠ b * a :=
     kgLangTorA_nonabelian θ hK hI1 hα₀I
-  have hdata : UnitaryFieldData 2 lab.n F := unitaryFieldData_of_card hn hF
+  have hdata : UnitaryFieldData 2 lab.n F := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF
   have hinn : GGRawInnField p R I Fd :=
     RecipeFieldSU.ggRawInnField_unitary hdata hF hd' hdq' hp.ne_one
   have hPC : GGRawPCyclic p R I Fd :=
@@ -169,7 +169,7 @@ theorem kgLangTorA_uni_cont
       rw [TableB.projConj_mk]
       have hrep : ((SU.normalizerMonoidHom ⟨B, hBnorm⟩) g : SU) = g' := by
         apply Subtype.ext
-        rw [normalizerMonoidHom_apply_coe, hgg']
+        rw [GGRootNorm.coe_normalizerMonoidHom, hgg']
       rw [hrep]
       rfl
     have hBe := (hcomm B hBGU (u₀⁻¹ * kgInducedAut θ β * u₀) hxX hgraph).1

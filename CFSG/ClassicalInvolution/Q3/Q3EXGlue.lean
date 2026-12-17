@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3EXStar
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleGlue
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem involution_ne3 (c : ETCtx3 tY nY Ω K z) (hsingle : ∀ L ∈ Ω, ∃ g 
     (hw' : IsClassicalMember3 N' w') : w ≠ w' := by
   rintro rfl
   obtain ⟨cx⟩ := exists_ctx_member3 c hsingle hshape hN hw
-  have hN'w : N' ∈ centralizingMembers Ω {w} := ⟨hN', isSubnormal_le hw'.subnormal⟩
+  have hN'w : N' ∈ centralizingMembers Ω {w} := ⟨hN', Open.IsSubnormal.le hw'.subnormal⟩
   refine false_of_central_involution3 cx hN'w (fun h => hne h.symm) hw'.mem hw'.orderOf_eq_two ?_
   intro y hy
   have h1 : y ∈ Subgroup.centralizer ({w} : Set G) := centralizingLayer_le_centralizer Ω {w} hy

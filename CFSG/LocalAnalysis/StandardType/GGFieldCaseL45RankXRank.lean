@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RankXCyclic
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45FinalTorus
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -145,7 +147,7 @@ theorem conj_mem_of_mk_eq {p : ℕ} (hZ : Nat.Coprime p (Nat.card (Subgroup.cent
 
 theorem conj_comm_eq {R : Type*} [Group R] (q : R) (ψ : MulAut R) :
     MulAut.conj q * ψ * (MulAut.conj q)⁻¹ * ψ⁻¹ = MulAut.conj (q * (ψ q)⁻¹) := by
-  have h := D4Rank.mulAut_mul_conj ψ q⁻¹
+  have h := aut_mul_conj ψ q⁻¹
   calc MulAut.conj q * ψ * (MulAut.conj q)⁻¹ * ψ⁻¹
       = MulAut.conj q * ((ψ * MulAut.conj q⁻¹) * ψ⁻¹) := by rw [map_inv]; group
     _ = MulAut.conj q * MulAut.conj (ψ q⁻¹) := by rw [h, mul_inv_cancel_right]
@@ -252,7 +254,7 @@ theorem GGL45Config.rankX_of_commRank (hraw : GGRawInnFieldInput) (hiso : GGRawI
       show (a : MulAut R) * b = b * a
       rw [← hab, ← hbb, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (mul_comm_of_isElemAbelian hcfg.isElemAbelian hb₁.1 hb₂.1)
+      exact Subtype.ext (Open.IsElemAbelian.comm hcfg.isElemAbelian hb₁.1 hb₂.1)
     · obtain ⟨b, hb, hbN, rfl⟩ := hmemE e he
       have h1 : (⟨b, hbN⟩ : Subgroup.normalizer (K : Set G)) ^ p = 1 :=
         Subtype.ext (by simpa using hcfg.isElemAbelian.2 b hb.1)
@@ -266,7 +268,7 @@ theorem GGL45Config.rankX_of_commRank (hraw : GGRawInnFieldInput) (hiso : GGRawI
     obtain ⟨b, hb, hbN, rfl⟩ := hmemE e he
     rw [hψ, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mul_comm_of_isElemAbelian hcfg.isElemAbelian hb.1
+    exact Subtype.ext (Open.IsElemAbelian.comm hcfg.isElemAbelian hb.1
       (inv_mem hcfg.x_mem))
   have hE2 : p ^ 2 ≤ Nat.card E := by
     have hI := hcfg.1.1.1

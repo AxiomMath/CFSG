@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnH90
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnPerX
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MpAlg2
 public import CFSG.LieType.Chevalley.OrthogonalFixedOrbitRankOne
+import CFSG.Shared.LieType.Chevalley.GraphFixedHighestRoot
 
 public noncomputable section
 
@@ -23,22 +24,6 @@ section Commute
 
 variable {L : Type} [Field L]
 
-theorem ell_diagramMap_commute_xUnit_two (c : L) :
-    diagramMap TwistTag.D4 L * xUnit TwistTag.D4.tag L 2 c =
-      xUnit TwistTag.D4.tag L 2 c * diagramMap TwistTag.D4 L := by
-  have h := twistHom_xUnit TwistTag.D4 L (RingHom.id L) 2 c
-  rw [twistHom_id_eq, RingHom.id_apply] at h
-  rw [← mul_inv_eq_iff_eq_mul, h]
-  rfl
-
-theorem ell_diagramMap_commute_yUnit_two (c : L) :
-    diagramMap TwistTag.D4 L * yUnit TwistTag.D4.tag L 2 c =
-      yUnit TwistTag.D4.tag L 2 c * diagramMap TwistTag.D4 L := by
-  have h := twistHom_yUnit TwistTag.D4 L (RingHom.id L) 2 c
-  rw [twistHom_id_eq, RingHom.id_apply] at h
-  rw [← mul_inv_eq_iff_eq_mul, h]
-  rfl
-
 theorem rootSubgroup_two_le_centralizer {β : Fin TwistTag.D4.tag.rank → ℤ}
     (hβ : β = Pi.single 2 1 ∨ β = -Pi.single 2 1) :
     rootSubgroup TwistTag.D4.tag L β ≤ Subgroup.centralizer {diagramMap TwistTag.D4 L} := by
@@ -47,9 +32,9 @@ theorem rootSubgroup_two_le_centralizer {β : Fin TwistTag.D4.tag.rank → ℤ}
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
   rcases hβ with rfl | rfl
   · rw [pinnedX_single]
-    exact (ell_diagramMap_commute_xUnit_two c).symm
+    exact (RankThree.PartTwo.Sec8.LangTwistedProof.diagramMap_commute_xUnit_two c).symm
   · rw [pinnedX_neg_single]
-    exact (ell_diagramMap_commute_yUnit_two c).symm
+    exact (RankThree.PartTwo.Sec8.LangTwistedProof.diagramMap_commute_yUnit_two c).symm
 
 theorem d4LongA2_eq_smul {γ : Fin TwistTag.D4.tag.rank → ℤ} (hγ : γ ∈ d4LongA2) :
     ∃ v ∈ relWeylTwist TwistTag.D4, ∃ β : Fin TwistTag.D4.tag.rank → ℤ,
@@ -190,7 +175,7 @@ theorem torus_normalize {n : ModGL TwistTag.D4.tag L}
   have hchar : ∀ u, rootChar (weylTuple (weylQuotientHom TwistTag.D4.tag L ⟨n, hn⟩)
       (fun i => a (TwistTag.D4.perm i))) u = rootChar (a * κ) u := fun u => by
     rw [rootChar_weylTuple, hMi, ← rootChar_permLattice a TwistTag.D4.perm, permLattice_d4_eq,
-      CTTorus.rootChar_mul]
+      ClassicalInvolution.ModelFacts.Levi.rootChar_mul]
     have h := ha u
     rw [Matrix.sub_mulVec, ← Matrix.mulVec_mulVec, Matrix.one_mulVec, rootChar_sub,
       mul_inv_eq_iff_eq_mul] at h
@@ -203,7 +188,7 @@ theorem torus_normalize {n : ModGL TwistTag.D4.tag L}
   have key : rootDiagUnit TwistTag.D4.tag a * rootDiagUnit TwistTag.D4.tag κ =
       n * ((diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag a *
         diagramMap TwistTag.D4 L) * n⁻¹ := by
-    rw [d4Minus_h90_conj, conj_rootDiagUnit_of_weyl hn rfl, htup, rootDiagUnit_mul]
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t, conj_rootDiagUnit_of_weyl hn rfl, htup, rootDiagUnit_mul]
   calc rootDiagUnit TwistTag.D4.tag a * (rootDiagUnit TwistTag.D4.tag κ * n *
         (diagramMap TwistTag.D4 L)⁻¹) * (rootDiagUnit TwistTag.D4.tag a)⁻¹
       = (rootDiagUnit TwistTag.D4.tag a * rootDiagUnit TwistTag.D4.tag κ) * n *

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HOm4Norm
 public import CFSG.Quasithin.H13.L32AL2k
 public import CFSG.Quasithin.H13.L32AL2l
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -42,7 +43,7 @@ theorem card_ker_sq_of_semilinear (hV : ∀ w : W', w * w = 1) {s f : MulAut W'}
       rw [h2, h2, hV c, one_mul] at h3
       show s c = 1
       rw [h2, h3]
-    have h1 := card_sup_of_inf_eq_bot hinf
+    have h1 := s16h_e3_card_sup_of_inf_eq_bot hinf
     rw [Subgroup.card_map_of_injective s.injective] at h1
     have h2 := Subgroup.card_le_card_group (C ⊔ C.map s.toMonoidHom)
     rw [h1] at h2
@@ -107,9 +108,9 @@ theorem IsModel.map_phi_img (Y : X.IsModel π β) :
     obtain ⟨γ, hγ⟩ := Y.surj ⟨f, hf⟩
     have hf' : f = (π γ : MulAut (Hat V (A6.g1 T V) W)) := by rw [hγ]
     set g₁ : Matrix.SpecialLinearGroup (Fin 2) F :=
-      ⟨((γ.1 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F), det_eq_one γ.1⟩ with hg₁
+      ⟨((γ.1 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F), ASVolI.burnsideB4h_det_of_mem γ.1⟩ with hg₁
     set g₂ : Matrix.SpecialLinearGroup (Fin 2) F :=
-      ⟨((γ.2 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F), det_eq_one γ.2⟩ with hg₂
+      ⟨((γ.2 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F), ASVolI.burnsideB4h_det_of_mem γ.2⟩ with hg₂
     have e₁ : Matrix.SpecialLinearGroup.toGL g₁ = (γ.1 : GL (Fin 2) F) := Units.ext rfl
     have e₂ : Matrix.SpecialLinearGroup.toGL g₂ = (γ.2 : GL (Fin 2) F) := Units.ext rfl
     refine ⟨(g₁, g₂), ?_⟩

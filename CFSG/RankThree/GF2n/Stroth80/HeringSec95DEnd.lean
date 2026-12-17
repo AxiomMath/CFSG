@@ -20,11 +20,11 @@ theorem three95_noTwo (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   have hnot : ¬ conjSubgroup z (HS9.N1 hc t) ≤ HS9.N1 hc t := by
     intro hle
     have heq : conjSubgroup z (HS9.N1 hc t) = HS9.N1 hc t :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
     have hZ0 := h1 z hz.mem heq
     obtain ⟨c, hc0, hcn⟩ := hz.notN
     apply hcn
-    have : z * c * z⁻¹ ∈ conjSubgroup z Z0 := HS9.conj_mem95 z hc0
+    have : z * c * z⁻¹ ∈ conjSubgroup z Z0 := Tim78.mul_mul_inv_mem_conjSubgroup z hc0
     rwa [hZ0] at this
   refine ⟨⟨?_, HS9.relIndex_N1_conj_le h34 h91b cfg.hs hr cfg.centre hz.mem hz.normL hzN hnot⟩,
     ?_⟩
@@ -48,19 +48,19 @@ theorem five95_noTwo (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   have hex := HS9.exists_notCN_conj95 hz.normL hnot
   have hzi : z⁻¹ ∈ M := M.inv_mem hz.mem
   have hzLi : conjSubgroup z⁻¹ (LB M Q B) = LB M Q B := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact (Subgroup.normalizer ((LB M Q B : Subgroup G) : Set G)).inv_mem
-      (conjSubgroup_eq_self_iff.mp hz.normL)
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hz.normL)
   have hzNi : ∀ c ∈ Z0, z⁻¹ * c * z⁻¹⁻¹ ∈ hc.CN t := by
     intro c hc0
     refine cfg.hbad c hc0 z⁻¹ hzi ?_
     have hcL : c ∈ LB M Q B := (Subgroup.mem_inf.mp (cfg.centre.1 hc0)).1
-    have := HS9.conj_mem95 z⁻¹ hcL
+    have := Tim78.mul_mul_inv_mem_conjSubgroup z⁻¹ hcL
     rwa [hzLi] at this
   have hnoti : ¬ conjSubgroup z⁻¹ (HS9.N1 hc t) ≤ HS9.N1 hc t := by
     intro hle
     have heq : conjSubgroup z⁻¹ (HS9.N1 hc t) = HS9.N1 hc t :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
     apply hnot
     intro x hx
     have h5 : z⁻¹ * x * z ∈ conjSubgroup z⁻¹ (HS9.N1 hc t) := by
@@ -97,7 +97,7 @@ theorem five95_noTwo (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
       ⟨z⁻¹ * x * z, mem_conjSubgroup.mp hx, by group⟩
     have hxL : z * y * z⁻¹ ∈ LB M Q B := by
       have : z * y * z⁻¹ ∈ conjSubgroup z (LB M Q B) :=
-        HS9.conj_mem95 z (Subgroup.mem_inf.mp hy).1
+        Tim78.mul_mul_inv_mem_conjSubgroup z (Subgroup.mem_inf.mp hy).1
       rwa [hz.normL] at this
     exact (C.cent_eq_inf h34 h91b hs hr cfg.centre hz.mem hzN (Subgroup.mem_inf.mp hy).2 hxL
       hxN).2

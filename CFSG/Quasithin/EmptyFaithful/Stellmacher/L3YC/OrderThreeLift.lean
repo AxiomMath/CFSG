@@ -24,7 +24,7 @@ theorem card_eq_of_isLnTwoQuot {L : Subgroup G} (hq : IsLnTwoQuot L 3) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥L))
   refine ⟨j, ?_⟩
-  rw [(CFSG.pCore 2 ↥L).card_eq_card_quotient_mul_card_subgroup, SBd5.card_quot_of_isLnTwoQuot hq, hj]
+  rw [(CFSG.pCore 2 ↥L).card_eq_card_quotient_mul_card_subgroup, S15223P4.K.card_quot_X hq, hj]
 
 omit [Finite G] in
 theorem exists_mem_ker_of_mem_pCoreOf {L : Subgroup G} {F : Type} [Field F]

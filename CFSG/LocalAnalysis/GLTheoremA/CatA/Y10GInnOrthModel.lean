@@ -34,7 +34,7 @@ theorem exists_statedClassicalModel_quotCenter_orthDerived {X : Type} [Group X] 
     ∃ s : ℕ, StatedClassicalModel (X ⧸ Subgroup.center X) .POmegaPlus s 2 f ∨
       StatedClassicalModel (X ⧸ Subgroup.center X) .POmegaMinus s 2 f := by
   have : Finite K := Finite.of_fintype K
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have heven : Even (Module.finrank K V) :=
     CFSG.ComponentClassification.UnbalancedCatalog.even_finrank_of_charTwo Q hQ
   obtain ⟨s, hs⟩ := heven

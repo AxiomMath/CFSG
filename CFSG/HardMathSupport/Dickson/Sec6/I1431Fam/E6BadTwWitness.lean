@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.E6BadTwRoots
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.E6BadTwRankOne
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Torus
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,12 +21,6 @@ open CFSG CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevall
 section Zeta
 
 variable {K : Type} [Field K]
-
-theorem exists_unit_orderOf_three [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
-    ∃ ζ : Kˣ, orderOf ζ = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : 3 ∣ Nat.card Kˣ := by rw [Nat.card_units]; exact h3
-  exact exists_prime_orderOf_dvd_card' 3 this
 
 theorem unit_cube_eq_one (ζ : Kˣ) (hζ : orderOf ζ = 3) : (ζ : K) ^ 3 = 1 := by
   have h := congrArg Units.val (pow_orderOf_eq_one ζ)
@@ -319,12 +316,12 @@ theorem witness_of_involution {P S : Type*} [Group P] [Group S] (iso : P →* S)
     show (g : P) ^ 2 = 1
     rw [← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hu2, one_zpow]
   have hXnorm : E ≤ Subgroup.normalizer ((Subgroup.zpowers u : Subgroup P) : Set P) := by
-    refine le_normalizer_of_conj_mem fun e he y hy => ?_
+    refine le_normalizer_of_forall_conj fun e he y hy => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     have h := ((hEu e he).zpow_right n).eq
     rw [h, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers_iff.2 ⟨n, rfl⟩
-  refine ⟨(Subgroup.zpowers u).map iso, ?_, hX2.map iso, map_le_normalizer_map iso hXnorm⟩
+  refine ⟨(Subgroup.zpowers u).map iso, ?_, hX2.map iso, transfer_normalizer iso hXnorm⟩
   intro hbot
   have hmem : iso u ∈ (Subgroup.zpowers u).map iso := ⟨u, Subgroup.mem_zpowers u, rfl⟩
   rw [hbot, Subgroup.mem_bot] at hmem

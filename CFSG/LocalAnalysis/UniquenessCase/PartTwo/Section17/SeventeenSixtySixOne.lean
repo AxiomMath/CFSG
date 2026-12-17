@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixty
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySixAlt3
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront78Nar
 public import CFSG.Quasithin.EmptyFaithful.S146zQArith
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -39,7 +41,7 @@ theorem seventeen_sixtysix_one
         exists_p1642_isL2_of_self h42 h641 h642 h643 hp hL (by rw [hLX]; exact hX0) hthin
       obtain ⟨D₃, hD₃L, hD₃card, hD₃U⟩ :=
         exists_D3_of_self h8107 hL.1 hHinf hm hpow hL2m
-      have hm2 : 2 ≤ m := uc22p20g_two_le_of_isL2 hL2m
+      have hm2 : 2 ≤ m := UC22.two_le_of_isL2 hL2m
       have heven : Even m := by
         obtain ⟨k, hk⟩ := hpow
         cases k with
@@ -77,10 +79,10 @@ theorem seventeen_sixtysix_one
             have hnodd : Odd n := Nat.not_even_iff_odd.mp hn
             have hn3 : 3 ≤ n := by
               obtain ⟨k, rfl⟩ := hnodd
-              have hn2 := uc22p20g_two_le_of_isL2 hL2n
+              have hn2 := UC22.two_le_of_isL2 hL2n
               omega
             obtain ⟨r, hr, -, hrdvd⟩ :=
-              CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22c_exists_prime_ge_five hn3
+              uc22p22c_exists_prime_ge_five hn3
             have hr7 : 7 ≤ r :=
               CFSG.Quasithin.prime_dvd_two_pow_sub_one_ge_seven hnodd (by omega) hr hrdvd
             have hr5 : 5 < r := by omega
@@ -88,7 +90,7 @@ theorem seventeen_sixtysix_one
               exists_mem_uniqueSet_of_isL2_ne h3 hL.1 hXeq hXsupX hL'calM hL'ne hthin
                 hL2n hL2L' (by rwa [hXeq]) hr hr5 hrdvd
             exact ⟨⟨A, hAU, hAL, hAcard ▸ hr, hAcard ▸ hrdvd⟩, p, hp,
-              uc22p22r_dvd_succ (n := n) hcong⟩
+              dvd_of_cong (m := n) hcong⟩
         rcases h920 L D₃ n hL.1 hD₃L hD₃card hD₃U hL2n hN ⟨p, hp, hL.2.2⟩ hcond with h | h
         · exact Or.inl h
         · exact Or.inr h

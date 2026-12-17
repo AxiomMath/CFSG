@@ -25,7 +25,7 @@ include hb a hK horb hne
 
 theorem sw_hcomm : ∀ _x ∈ K, ∀ y ∈ cj (tG hb a.toPA6.toPA5) K, _x * y = y * _x := fun _x hx y hy =>
   (Subgroup.mem_centralizer_iff.1
-    (le_centralizer_of_ne hK (isComponent_cj _ hK) hne.symm hx) y hy).symm
+    (GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK (isComponent_cj _ hK) hne.symm hx) y hy).symm
 
 theorem sw_central_cent (k : ↥K) (hk : k ∈ center ↥K) :
     ((k : ↥(Cen a.ub)) : G) ∈

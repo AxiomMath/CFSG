@@ -8,17 +8,6 @@ namespace CFSG.Quasithin.S151S9U
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 
-theorem mem_centerOf_subgroupOf {G : Type} [Group G] {L B : Subgroup G} (hBL : B ≤ L) (x : ↥L) :
-    x ∈ centerOf (B.subgroupOf L) ↔ (x : G) ∈ centerOf B := by
-  constructor
-  · rintro ⟨hx1, hx2⟩
-    refine ⟨hx1, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    have hy' : (⟨y, hBL hy⟩ : ↥L) ∈ B.subgroupOf L := hy
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx2 _ hy')
-  · rintro ⟨hx1, hx2⟩
-    refine ⟨hx1, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx2 (y : G) hy)
-
 theorem subgroupOf_inf_centralizer_centerOf {G : Type} [Group G] {L B : Subgroup G} (hBL : B ≤ L) :
     (L ⊓ Subgroup.centralizer (centerOf B : Set G)).subgroupOf L =
       Subgroup.centralizer (centerOf (B.subgroupOf L) : Set ↥L) := by

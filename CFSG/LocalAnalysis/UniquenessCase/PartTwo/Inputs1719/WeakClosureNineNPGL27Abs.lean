@@ -92,15 +92,6 @@ theorem irredOnFrattiniQuot_of_card_prime {X : Type} [Group X] {S Y : Subgroup X
       rw [subgroupOf_eq_top] at h
       exact le_antisymm hZ2 h
 
-theorem exists_ne_one_ne_of_four_le {X : Type} [Group X] [Finite X] {A : Subgroup X}
-    (h4 : 4 ≤ Nat.card A) : ∃ a ∈ A, ∃ b ∈ A, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  have hA : (A : Set X).ncard = Nat.card A := (Nat.card_coe_set_eq (A : Set X)).symm
-  have h1 : ((A : Set X) \ {1}).ncard = (A : Set X).ncard - 1 :=
-    Set.ncard_sdiff_singleton_of_mem (one_mem A)
-  have hlt : 1 < ((A : Set X) \ {1}).ncard := by omega
-  obtain ⟨a, b, ha, hb, hab⟩ := (Set.one_lt_ncard_iff).mp hlt
-  exact ⟨a, ha.1, b, hb.1, ha.2, hb.2, hab⟩
-
 theorem lb_facts {X : Type} [Group X] (ψ : X ≃* PGL2 (ZMod 7)) {Lb : Subgroup X}
     (hLn : Lb.Normal) (hL1 : Lb ≠ ⊥) (hLp : ⁅Lb, Lb⁆ = Lb) :
     Nat.card Lb = 168 ∧ IsSimpleGroup Lb ∧ centralizer (Lb : Set X) = ⊥ := by

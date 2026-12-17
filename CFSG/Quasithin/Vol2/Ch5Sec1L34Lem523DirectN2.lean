@@ -61,7 +61,7 @@ theorem T_le_centralizer_Z₁ (s : Setup521 G T M L V H B D D₃ Z₁ n) :
   intro t ht
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
-  have hz' := (quasithinOmegaOneCenter_le_inf T (s.z1.1 hz)).2
+  have hz' := (SzF53B2.B2Base.zb_le_S T (s.z1.1 hz)).2
   exact (Subgroup.mem_centralizer_iff.mp hz' t ht).symm
 
 omit [Finite G] in

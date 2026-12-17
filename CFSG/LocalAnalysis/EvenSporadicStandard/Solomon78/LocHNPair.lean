@@ -26,12 +26,6 @@ theorem HNShape.map {X X' : Type} [Group X] [Group X'] (f : X ≃* X') {t : X} (
   exact ⟨E.map (g : ↥(centralizer ({t} : Set X)) →* ↥(centralizer ({f t} : Set X'))), hE.map g,
     by rw [Subgroup.index_map_equiv]; exact hi⟩
 
-theorem card_centralizer_eq_of_isConj {X : Type} [Group X] {a b : X} (h : IsConj a b) :
-    Nat.card ↥(centralizer ({a} : Set X)) = Nat.card ↥(centralizer ({b} : Set X)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact Nat.card_congr (centralizerMulEquiv (MulAut.conj c) (z := a) (w := b)
-    (by rw [MulAut.conj_apply]; exact hc)).toEquiv
-
 theorem HNShape.of_isConj {X : Type} [Group X] {a b : X} (h : IsConj a b) (ha : HNShape a) :
     HNShape b := by
   obtain ⟨c, hc⟩ := isConj_iff.1 h
@@ -50,7 +44,7 @@ theorem hnShape_of_card
     HNShape t := by
   rcases isConj_aJ_or_t4J ht with h | h
   · exact HNShape.of_isConj h hnShape_aJ
-  · have := card_centralizer_eq_of_isConj h
+  · have := ASVolI.burnsideF4ja_card_centralizer_of_isConj h
     rw [card_CJ_t4] at this
     omega
 
@@ -121,7 +115,7 @@ theorem hn_card_eq {G : Type} [Group G] {L : Subgroup G}
 
 theorem hn_factorization_two : (273030912000000 : ℕ).factorization 2 = 14 := by
   have h : (273030912000000 : ℕ) = 2 ^ 14 * 16664484375 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

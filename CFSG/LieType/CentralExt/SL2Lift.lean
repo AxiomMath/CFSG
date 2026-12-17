@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.CentralExt.CoprimeLift
 public import CFSG.LieType.CentralExt.QuaternionCover
 public import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Transvection
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,15 +15,9 @@ section Transvection
 
 variable {k : Type*} [Field k]
 
-theorem transvection_pow {i j : Fin 2} (hij : i ≠ j) (c : k) (m : ℕ) :
-    SpecialLinearGroup.transvection hij c ^ m = SpecialLinearGroup.transvection hij (m • c) := by
-  induction m with
-  | zero => rw [pow_zero, zero_smul, SpecialLinearGroup.transvection_coeff_zero]
-  | succ m ih => rw [pow_succ, ih, ← SpecialLinearGroup.transvection_add, succ_nsmul]
-
 theorem toSpecialLinearGroup_pow_ringChar (t : TransvectionStruct (Fin 2) k) :
     t.toSpecialLinearGroup ^ ringChar k = 1 := by
-  rw [TransvectionStruct.toSpecialLinearGroup_def, transvection_pow, nsmul_eq_mul,
+  rw [TransvectionStruct.toSpecialLinearGroup_def, transvection_pow_eq, nsmul_eq_mul,
     ringChar.Nat.cast_ringChar, zero_mul, SpecialLinearGroup.transvection_coeff_zero]
 
 theorem exists_orderOf_toSpecialLinearGroup [Finite k] (t : TransvectionStruct (Fin 2) k) :
@@ -32,13 +27,6 @@ theorem exists_orderOf_toSpecialLinearGroup [Finite k] (t : TransvectionStruct (
     (by rw [pow_one, toSpecialLinearGroup_pow_ringChar])
 
 end Transvection
-
-theorem not_dvd_card_of_isPGroup_two {K : Type*} [Group K] [Finite K] (hK : IsPGroup 2 K)
-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬p ∣ Nat.card K := by
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 hK
-  rw [hm]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
 
 section Lift
 
@@ -234,3 +222,26 @@ theorem odd_special_linear_two_lifting (hk : ringChar k ≠ 2) (hk' : ringChar k
 end Lift
 
 end CFSG.LieType.CentralExt
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.Sp4
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.ASVolI.burnsideB49_sl2_trans2 (a b : Fin 2 → F) (ha : a ≠ 0) (hb : b ≠ 0) :
+    ∃ M : SpecialLinearGroup (Fin 2) F, (M : Matrix (Fin 2) (Fin 2) F) *ᵥ a = b := by
+  obtain ⟨A, hA⟩ := irrH_exists_sl2 a ha
+  obtain ⟨B, hB⟩ := irrH_exists_sl2 b hb
+  have hmul : ∀ (M N : SpecialLinearGroup (Fin 2) F) (v : Fin 2 → F),
+      ((M * N : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ v =
+        (M : Matrix (Fin 2) (Fin 2) F) *ᵥ ((N : Matrix (Fin 2) (Fin 2) F) *ᵥ v) := by
+    intro M N v
+    rw [Matrix.mulVec_mulVec]
+    rfl
+  refine ⟨B * A⁻¹, ?_⟩
+  rw [hmul, ← hA, ← hmul A⁻¹ A, inv_mul_cancel]
+  change (B : Matrix (Fin 2) (Fin 2) F) *ᵥ ((1 : Matrix (Fin 2) (Fin 2) F) *ᵥ ![1, 0]) = b
+  rw [one_mulVec, hB]
+
+end CFSG.Quasithin.H13.Ch4.Sp4

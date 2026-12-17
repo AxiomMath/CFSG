@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,18 +47,6 @@ theorem pCoreOf_range_eq_bot [Finite G] [Finite W] {X : Subgroup G} (ρ : ↥X �
   rw [Subgroup.mem_bot]
   exact (hker x).2 hx
 
-theorem exists_mul_of_mem_sup_of_le_normalizer {Γ L T₀ : Subgroup G}
-    (hn : (L.subgroupOf Γ).Normal) (hLΓ : L ≤ Γ) (hT₀Γ : T₀ ≤ Γ) {x : G} (hx : x ∈ L ⊔ T₀) :
-    ∃ l ∈ L, ∃ t ∈ T₀, l * t = x := by
-  have hxΓ : x ∈ Γ := sup_le hLΓ hT₀Γ hx
-  have hsup : (L ⊔ T₀).subgroupOf Γ = L.subgroupOf Γ ⊔ T₀.subgroupOf Γ :=
-    Subgroup.subgroupOf_sup hLΓ hT₀Γ
-  have hx' : (⟨x, hxΓ⟩ : ↥Γ) ∈ L.subgroupOf Γ ⊔ T₀.subgroupOf Γ := by
-    rw [← hsup]
-    exact hx
-  obtain ⟨y, hy, z, hz, hyz⟩ := Subgroup.mem_sup_of_normal_left.1 hx'
-  exact ⟨(y : G), hy, (z : G), hz, congrArg Subtype.val hyz⟩
-
 theorem centralizer_eq_bot_of_two_quotient [Finite G] {Γ L T₀ : Subgroup G}
     (hLΓ : L ≤ Γ) (hn : (L.subgroupOf Γ).Normal)
     (hZ : ∀ x ∈ L, (∀ y ∈ L, x * y = y * x) → x = 1) (hT₀Γ : T₀ ≤ Γ) (hT₀ : IsPGroup 2 T₀)
@@ -71,7 +60,7 @@ theorem centralizer_eq_bot_of_two_quotient [Finite G] {Γ L T₀ : Subgroup G}
   have hqs : Function.Surjective ((q.comp (T₀.subgroupOf Γ).subtype)) := by
     intro c
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective L' c
-    obtain ⟨l, hl, t, ht, hlt⟩ := exists_mul_of_mem_sup_of_le_normalizer hn hLΓ hT₀Γ
+    obtain ⟨l, hl, t, ht, hlt⟩ := s16t3_exists_mul_of_mem_sup hn hLΓ hT₀Γ
       (show (g : G) ∈ L ⊔ T₀ by rw [← hΓ]; exact g.2)
     refine ⟨⟨⟨t, hT₀Γ ht⟩, ht⟩, ?_⟩
     have hg : g = ⟨l, hLΓ hl⟩ * ⟨t, hT₀Γ ht⟩ := Subtype.ext hlt.symm
@@ -113,23 +102,10 @@ end Quot
 
 section Quot2
 
-theorem isPGroup_quotient_of_sup {X : Type*} [Group X] {N T₁ : Subgroup X} [N.Normal]
-    (hsup : N ⊔ T₁ = ⊤) (hT₁ : IsPGroup 2 T₁) : IsPGroup 2 (X ⧸ N) := by
-  have hs : Function.Surjective ((QuotientGroup.mk' N).comp T₁.subtype) := by
-    intro c
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N c
-    have hg : g ∈ N ⊔ T₁ := by rw [hsup]; exact Subgroup.mem_top g
-    obtain ⟨n, hn, t, ht, hnt⟩ := Subgroup.mem_sup_of_normal_left.1 hg
-    refine ⟨⟨t, ht⟩, ?_⟩
-    show QuotientGroup.mk' N t = QuotientGroup.mk' N g
-    have h1 : QuotientGroup.mk' N n = 1 := (QuotientGroup.eq_one_iff n).2 hn
-    rw [← hnt, map_mul, h1, one_mul]
-  exact hT₁.of_surjective _ hs
-
 theorem le_of_perfect_of_quotient_two {X : Type*} [Group X] [Finite X] {N T₁ P : Subgroup X} [N.Normal]
     (hsup : N ⊔ T₁ = ⊤) (hT₁ : IsPGroup 2 T₁) (hP : ⁅P, P⁆ = P) : P ≤ N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQ2 : IsPGroup 2 (X ⧸ N) := isPGroup_quotient_of_sup hsup hT₁
+  have hQ2 : IsPGroup 2 (X ⧸ N) := RankThree.PartTwo.Sec18.isPGroup_quotient_of_sup_eq_top189 hsup hT₁
   set Q := P.map (QuotientGroup.mk' N) with hQ
   have hQperf : ⁅Q, Q⁆ = Q := by
     rw [hQ, ← Subgroup.map_commutator, hP]

@@ -125,3 +125,17 @@ abbrev deg : Nat := 1080
     sigmaTxyOK && autOK
 
 end CFSG.Sporadic.Recognition.LyonsSims.Ly1080
+
+end
+
+namespace CertificateChecks.KernelLyY
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Recognition.LyonsSims
+open CFSG.Sporadic.Recognition.LyonsSims.Ly1080
+set_option maxRecDepth 400000
+
+public theorem txySize : txyTabs.size = 5 := by
+  have hs : txyWords.length = 5 := by decide
+  simp [txyTabs, hs]
+
+end CertificateChecks.KernelLyY

@@ -9,20 +9,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 
-private theorem card_sup_mul_card_inf_of_le_normalizer {G : Type} [Group G] [Finite G]
-    {H K : Subgroup G} (h : H ≤ Subgroup.normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have h1 : H.relIndex (H ⊔ K) = (H ⊓ K).relIndex K :=
-    (CFSG.GroupTheory.relIndex_sup_eq_relIndex_inf_of_le_normalizer h).1
-  have h2 : H.relIndex (H ⊔ K) * Nat.card ↥H = Nat.card ↥(H ⊔ K) := by
-    have := Subgroup.relIndex_mul_card (H := H) (K := H ⊔ K)
-    rwa [inf_eq_left.mpr (le_sup_left : H ≤ H ⊔ K)] at this
-  have h3 : (H ⊓ K).relIndex K * Nat.card ↥(H ⊓ K) = Nat.card ↥K := by
-    have := Subgroup.relIndex_mul_card (H := H ⊓ K) (K := K)
-    rwa [inf_eq_left.mpr (inf_le_right : H ⊓ K ≤ K)] at this
-  rw [← h2, h1, ← h3]
-  ring
-
 theorem sec8t84_le_sylow_of_normal {G : Type} [Group G] [Finite G] {X T E : Subgroup G}
     (hT : IsSylow2Of T X) (hEX : E ≤ X) (hE : ∀ x ∈ X, ∀ e ∈ E, x * e * x⁻¹ ∈ E)
     (hE2 : IsPGroup 2 E) : E ≤ T := by
@@ -89,7 +75,7 @@ theorem sec8t84_sylow_sup_commuting {G : Type} [Group G] [Finite G] {Y1 Y2 S1 S2
     obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp hS2_2
     exact IsPGroup.of_card (n := i + j) (by rw [hcardS, hi, hj, pow_add])
   have hYcard : Nat.card ↥(Y1 ⊔ Y2) * Nat.card ↥(Y1 ⊓ Y2) = Nat.card Y1 * Nat.card Y2 :=
-    card_sup_mul_card_inf_of_le_normalizer hY12
+    ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hY12
   have h1rel : S1.relIndex Y1 * Nat.card S1 = Nat.card Y1 := by
     have := Subgroup.relIndex_mul_card (H := S1) (K := Y1)
     rwa [inf_eq_left.mpr hS1Y1] at this

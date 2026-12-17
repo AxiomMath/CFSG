@@ -4,6 +4,7 @@ module
 public import Certificates.Data.Kernel.U6.Yamada
 public import CFSG.Certificates.Kernel.U6Sound3010S
 import all CFSG.Certificates.Kernel.U6Sound3010S
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -60,21 +61,6 @@ theorem fixedList_arrOf (g : Equiv.Perm (Fin 693)) :
     simp
   rw [e2, Set.ncard_coe_finset, List.toFinset_card_of_nodup hP.sorted.nodup]
 
-theorem anyN_iff {m : ℕ} {f : ℕ → Bool} : anyN m f = true ↔ ∃ i < m, f i = true := by
-  induction m with
-  | zero => exact ⟨fun h => absurd h Bool.false_ne_true, fun ⟨i, hi, _⟩ => absurd hi (Nat.not_lt_zero i)⟩
-  | succ m ih =>
-    change CFSG.KLie.CT.orB (f m) (anyN m f) = true ↔ _
-    rw [orB_iff, ih]
-    constructor
-    · rintro (h | ⟨i, hi, h⟩)
-      · exact ⟨m, Nat.lt_succ_self m, h⟩
-      · exact ⟨i, Nat.lt_succ_of_lt hi, h⟩
-    · rintro ⟨i, hi, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · exact Or.inr ⟨i, hi, h⟩
-      · exact Or.inl h
-
 theorem orN_eq_sumN {w : ℕ} {f : ℕ → ℕ} : ∀ n, (∀ i < n, f i < 2 ^ w) →
     orN n (fun i => Nat.shiftLeft (f i) (Nat.mul w i)) =
       sumN n (fun i => Nat.shiftLeft (f i) (Nat.mul w i))
@@ -99,7 +85,7 @@ theorem rep_conjP {P Q : ℕ} {g h : Equiv.Perm (Fin 693)} (hP : Rep P g) (hQ : 
 
 theorem eq_of_beq_rep {P Q : ℕ} {g h : Equiv.Perm (Fin 693)} (hP : Rep P g) (hQ : Rep Q h)
     (e : Nat.beq P Q = true) : g = h :=
-  (rep_ext hP hQ).1 (beq_iff.1 e)
+  (rep_ext hP hQ).1 (GL62.beq_gl.1 e)
 
 theorem comm_of_commP {P Q : ℕ} {g h : Equiv.Perm (Fin 693)} (hP : Rep P g) (hQ : Rep Q h)
     (e : commP P Q = true) : g * h = h * g :=
@@ -213,13 +199,13 @@ theorem sound3000 {LT : Nat} {L : List (Equiv.Perm (Fin 693))} {aw kw ow sw : Li
         conjP (elt (evList (evList LT kW) oW) i) (elt (evList LT aW) 0) :=
     fun i hi => elt_orN (fun i hi => (rO i hi).1) hi
   unfold check3000 at hk
-  simp only [strictB_eq, andB_iff] at hk
+  simp only [SurjK.Pf.strictB_m, SortTree.andB_true_iff] at hk
   obtain ⟨hc, htr⟩ := hk
   unfold transCore at htr
-  rw [andB_iff] at htr
+  rw [SortTree.andB_true_iff] at htr
   obtain ⟨hgen, hstab⟩ := htr
   unfold commK at hc
-  simp only [strictB_eq, andB_iff] at hc
+  simp only [SurjK.Pf.strictB_m, SortTree.andB_true_iff] at hc
   obtain ⟨c1, c2, c3, c4⟩ := hc
   have hrc : ∀ {P Q : ℕ} {a k : Equiv.Perm (Fin 693)}, Rep P a → Rep Q k →
       Rep (commutP P Q) (a * k * a⁻¹ * k⁻¹) := fun hP hQ =>
@@ -238,28 +224,28 @@ theorem sound3000 {LT : Nat} {L : List (Equiv.Perm (Fin 693))} {aw kw ow sw : Li
         rcases List.mem_append.1 hg with hg | hg
         · obtain ⟨j, hj, rfl⟩ := mem_getD hg
           refine ⟨j, by omega, ?_⟩
-          rw [blt_iff.2 (by omega)]
+          rw [blt_eq_true.2 (by omega)]
           exact hK j hj
         · obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hg
           obtain ⟨j, hj, rfl⟩ := mem_getD hx
           refine ⟨j + 3, by omega, ?_⟩
           have hb : Nat.blt (j + 3) 3 = false := by
-            rw [Bool.eq_false_iff, Ne, blt_iff]
+            rw [Bool.eq_false_iff, Ne, blt_eq_true]
             omega
           rw [hb]
           change Rep (invP (elt (evList LT kW) (j + 3 - 3))) _
           rw [Nat.add_sub_cancel]
           exact rep_invP (hK j hj)
       have h1 := allN_iff.1 hgen t ht
-      rw [strictB_eq, allN_iff] at h1
+      rw [SurjK.Pf.strictB_m, allN_iff] at h1
       have h2 := h1 i hi
-      rw [strictB_eq, anyN_iff] at h2
+      rw [SurjK.Pf.strictB_m, O8.PA.ctAnyN_iff] at h2
       obtain ⟨j, hj, e⟩ := h2
       rw [hO i hi, hO j hj] at e
       exact ⟨j, hj, tblEq_toTable (eq_of_beq_rep (rep_conjP hgt (rO i hi)) (rO j hj) e)⟩
-    · rw [strictB_eq, allN_iff] at hstab
+    · rw [SurjK.Pf.strictB_m, allN_iff] at hstab
       have h := hstab m hm
-      rw [orB_iff, beq_iff, strictB_eq, andB_iff] at h
+      rw [Sporadic.Co1.Module.Odd.orB73, GL62.beq_gl, SurjK.Pf.strictB_m, SortTree.andB_true_iff] at h
       rcases h with h | ⟨e1, e2⟩
       · exact Or.inl h
       · right
@@ -273,7 +259,7 @@ theorem sound3142 {LT : Nat} {L : List (Equiv.Perm (Fin 693))} {aw : List (List 
     sumCheckG L aw = true := by
   open Pk Snd Tk in
   unfold check3142K check3142 at hk
-  simp only [strictB_eq, andB_iff, beq_iff, codesK_iff] at hk
+  simp only [SurjK.Pf.strictB_m, SortTree.andB_true_iff, GL62.beq_gl, codesK_iff] at hk
   obtain ⟨⟨h9, hc⟩, hf1, hf2⟩ := hk
   obtain ⟨hlenA, hA, -, -, hj3⟩ := rep_A hL haw h9 hc
   have hAS : ∀ j < (aGensG L aw).length, Rep (elt (evList LT aW) j) ((aGensG L aw).getD j 1) :=

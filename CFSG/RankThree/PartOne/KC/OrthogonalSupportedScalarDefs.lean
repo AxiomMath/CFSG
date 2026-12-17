@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -57,13 +59,6 @@ theorem supportedDerived_apply_perp {g : V ≃ₗ[K] V} (hg : g ∈ supportedDer
     (hv : v ∈ suppPerp Q W) : g v = v :=
   hg.1 v hv
 
-theorem suppExists_add_of_isCompl {U R : Submodule K V} (hc : IsCompl U R) (v : V) :
-    ∃ u ∈ U, ∃ r ∈ R, u + r = v := by
-  have : v ∈ U ⊔ R := by
-    rw [hc.sup_eq_top]
-    trivial
-  exact Submodule.mem_sup.mp this
-
 theorem polar_comp_subtype_eq (W : Submodule K V) (u w : W) :
     polar (Q.comp W.subtype) u w = polar Q (u : V) (w : V) := by
   simp only [QuadraticMap.polar, QuadraticMap.comp_apply, map_add]
@@ -98,7 +93,7 @@ theorem supportedDerived_le_orthogonalGroup (hW : PolarNondegOn Q W) :
   obtain ⟨hgp, h, hh, e⟩ := hg
   rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
   intro x
-  obtain ⟨w, hw, v, hv, rfl⟩ := suppExists_add_of_isCompl (isCompl_suppPerp hW) x
+  obtain ⟨w, hw, v, hv, rfl⟩ := exists_add_eq_of_isCompl (isCompl_suppPerp hW) x
   have hgw : g w ∈ W := supportedDerived_apply_mem ⟨hgp, h, hh, e⟩ hw
   have hQh : Q (g w) = Q w := by
     have h1 : (Q.comp W.subtype) (h ⟨w, hw⟩) = (Q.comp W.subtype) ⟨w, hw⟩ :=

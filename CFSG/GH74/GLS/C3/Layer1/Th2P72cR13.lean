@@ -123,7 +123,7 @@ theorem exists_prime_noncentral {J : Subgroup G} (hperf : Group.IsPerfect ↥J)
     · subst hp2
       have hzO : z ∈ pPrimeCoreOf 2 J := Pp_le_O J 2 hz
       have hodd : Odd (orderOf z) :=
-        Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd J) (Subgroup.orderOf_dvd_natCard _ hzO)
+        Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O J) (Subgroup.orderOf_dvd_natCard _ hzO)
       obtain ⟨n, hn⟩ := Pp_isPGroup J 2 ⟨z, hz⟩
       have hz2 : z ^ 2 ^ n = 1 := congrArg Subtype.val hn
       have hd : orderOf z ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hz2
@@ -134,7 +134,7 @@ theorem exists_prime_noncentral {J : Subgroup G} (hperf : Group.IsPerfect ↥J)
       simp
     · exact hno' p hp hp2 z hz
   set O : Subgroup G := pPrimeCoreOf 2 J with hO
-  have hOodd : Odd (Nat.card O) := Nat.coprime_two_left.1 (coprime_card_pPrimeCoreOf J)
+  have hOodd : Odd (Nat.card O) := Nat.coprime_two_left.1 (EvenCore.coprime_card_pPrimeCoreOf_two J)
   have hsolv : Group.IsSolvable ↥O := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hOodd
   set F : Subgroup ↥O := fittingSubgroup ↥O with hF
   set FG : Subgroup G := F.map O.subtype with hFG
@@ -189,7 +189,7 @@ theorem exists_prime_noncentral {J : Subgroup G} (hperf : Group.IsPerfect ↥J)
     Nat.coprime_two_left.1 pPrimeCore_coprime_card
   by_cases hCle : C ≤ pPrimeCore 2 ↥J
   · apply hxO
-    exact C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hxJ, hCle hxC⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hxJ, hCle hxC⟩
   · have hCtop : C = ⊤ := eq_top_of_normal_not_le hOJodd hsimple C hCle
     have hJc : ∀ j ∈ J, ∀ f ∈ FG, f * j = j * f := by
       intro j hj f hf
@@ -197,7 +197,7 @@ theorem exists_prime_noncentral {J : Subgroup G} (hperf : Group.IsPerfect ↥J)
       exact (hCmem _).1 this f hf
     have hOF : O ≤ FG := by
       intro o ho
-      have hoJ : o ∈ J := TwoThin.pPrimeCoreOf_le J ho
+      have hoJ : o ∈ J := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J ho
       have hoc : (⟨o, ho⟩ : ↥O) ∈ centralizer (F : Set ↥O) := by
         rw [Subgroup.mem_centralizer_iff]
         intro f hf
@@ -261,7 +261,7 @@ theorem exists_lift_pElement {J B V : Subgroup G} {b : G} (hBN : B ≤ normalize
   obtain ⟨⟨g₀, hg₀⟩, rfl⟩ := QuotientGroup.mk_surjective c
   set O : Subgroup G := pPrimeCoreOf 2 J with hO
   have hOodd : ¬ 2 ∣ Nat.card O :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 (coprime_card_pPrimeCoreOf J)
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 (EvenCore.coprime_card_pPrimeCoreOf_two J)
   have hV2 : IsPGroup 2 ↥V := by
     have := isElementaryAbelian_le hBel hVB
     exact CFSG.IsElementaryAbelian.isPGroup 2 _
@@ -283,7 +283,7 @@ theorem exists_lift_pElement {J B V : Subgroup G} {b : G} (hBN : B ≤ normalize
         kBar J) = QuotientGroup.mk ⟨g₀, hg₀⟩ := h1
     have hmem : g₀⁻¹ * (v * g₀ * v⁻¹) ∈ J :=
       J.mul_mem (J.inv_mem hg₀) (normalizer_conj_mem v (hBN (hVB hv)) g₀ hg₀)
-    refine C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hmem, ?_⟩
+    refine Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hmem, ?_⟩
     have h3 : (⟨g₀⁻¹ * (v * g₀ * v⁻¹), hmem⟩ : ↥J) =
         ((⟨v * g₀ * v⁻¹, normalizer_conj_mem v (hBN (hVB hv)) g₀ hg₀⟩ : ↥J)⁻¹ *
           ⟨g₀, hg₀⟩)⁻¹ := Subtype.ext (by simp)
@@ -294,7 +294,7 @@ theorem exists_lift_pElement {J B V : Subgroup G} {b : G} (hBN : B ≤ normalize
     rw [barAct_mk'] at h1
     have hbg : b * g₀ * b⁻¹ ∈ J := normalizer_conj_mem b (hBN hbB) g₀ hg₀
     have hmem : g₀ * (b * g₀ * b⁻¹) ∈ J := J.mul_mem hg₀ hbg
-    refine C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hmem, ?_⟩
+    refine Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hmem, ?_⟩
     have h2 : (QuotientGroup.mk (⟨g₀, hg₀⟩ : ↥J) : kBar J) *
         QuotientGroup.mk ⟨b * g₀ * b⁻¹, hbg⟩ = 1 := by
       rw [h1, mul_inv_cancel]
@@ -302,12 +302,12 @@ theorem exists_lift_pElement {J B V : Subgroup G} {b : G} (hBN : B ≤ normalize
     exact h2
   obtain ⟨o, ho, hofix, hoinv⟩ :=
     exists_fixed_inv_mem_coset hOodd hV2 hVO hb2 hbN hbV hkN hk hkb
-  have hoJ : o ∈ J := TwoThin.pPrimeCoreOf_le J ho
+  have hoJ : o ∈ J := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J ho
   set g : G := g₀ * o with hg
   have hgJ : g ∈ J := J.mul_mem hg₀ hoJ
   have hmkg : (QuotientGroup.mk (⟨g, hgJ⟩ : ↥J) : kBar J) = QuotientGroup.mk ⟨g₀, hg₀⟩ := by
     rw [QuotientGroup.eq]
-    obtain ⟨hoJ', hom⟩ := C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.1 ho
+    obtain ⟨hoJ', hom⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 ho
     have : (⟨g, hgJ⟩ : ↥J)⁻¹ * ⟨g₀, hg₀⟩ = (⟨o, hoJ'⟩ : ↥J)⁻¹ := Subtype.ext (by simp [hg])
     rw [this]
     exact (pPrimeCore 2 ↥J).inv_mem hom

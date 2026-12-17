@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsLieTools
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,40 +12,18 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.RankThree.PartTwo.KFacts CFSG.RankThree.PartTwo.Sec4.RonanK429
 open CFSG.Assembly.RankThreeEven (projSL projSU)
 
-theorem even_two_pow_of_one_le {m : ℕ} (hm : 1 ≤ m) : Even (2 ^ m : ℕ) :=
-  Nat.even_pow.mpr ⟨even_two, by omega⟩
-
 theorem even_two_pow_pow_of_one_le {m k : ℕ} (hm : 1 ≤ m) (hk : k ≠ 0) :
     Even ((2 ^ m) ^ k) :=
-  Nat.even_pow.mpr ⟨even_two_pow_of_one_le hm, hk⟩
-
-theorem odd_two_pow_pow_sub_one {m k : ℕ} (hm : 1 ≤ m) (hk : k ≠ 0) :
-    Odd ((2 ^ m) ^ k - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_pow _ _ (by positivity))
-    (even_two_pow_pow_of_one_le hm hk) odd_one
-
-theorem odd_two_pow_pow_add_one {m k : ℕ} (hm : 1 ≤ m) (hk : k ≠ 0) :
-    Odd ((2 ^ m) ^ k + 1) :=
-  (even_two_pow_pow_of_one_le hm hk).add_one
-
-theorem odd_two_pow_sub_one {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow (even_two_pow_of_one_le hm) odd_one
+  Nat.even_pow.mpr ⟨even_two_pow hm, hk⟩
 
 theorem sub_one_mul_sub_one_le_pow (x a b : ℕ) : (x ^ a - 1) * (x ^ b - 1) ≤ x ^ (a + b) := by
   rw [pow_add]
   exact Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
 
-theorem add_one_le_pow_succ_of_two_le {x k : ℕ} (hx : 2 ≤ x) : x ^ k + 1 ≤ x ^ (k + 1) := by
-  have h1 : 1 ≤ x ^ k := Nat.one_le_pow _ _ (by omega)
-  calc x ^ k + 1 ≤ x ^ k + x ^ k := by omega
-    _ = x ^ k * 2 := by ring
-    _ ≤ x ^ k * x := Nat.mul_le_mul_left _ hx
-    _ = x ^ (k + 1) := (pow_succ x k).symm
-
 theorem pow_eighteen_le_sub_mul {x : ℕ} (hx : 2 ≤ x) :
     x ^ 18 ≤ (x ^ 8 - 1) * (x ^ 12 - 1) := by
-  have h7 : x ^ 7 + 1 ≤ x ^ 8 := add_one_le_pow_succ_of_two_le (k := 7) hx
-  have h11 : x ^ 11 + 1 ≤ x ^ 12 := add_one_le_pow_succ_of_two_le (k := 11) hx
+  have h7 : x ^ 7 + 1 ≤ x ^ 8 := add_one_le_pow_succ_of_two_le (n := 7) hx
+  have h11 : x ^ 11 + 1 ≤ x ^ 12 := add_one_le_pow_succ_of_two_le (n := 11) hx
   calc x ^ 18 = x ^ 7 * x ^ 11 := by ring
     _ ≤ (x ^ 8 - 1) * (x ^ 12 - 1) := Nat.mul_le_mul (by omega) (by omega)
 
@@ -78,8 +58,8 @@ theorem not_isTypeEpsCube_of_card_sp4_even {X : Type} [Group X] {m : ℕ} (hm : 
   have hx1 : 1 < 2 ^ m := Nat.one_lt_two_pow (by omega)
   refine not_isTypeEpsCube_of_pow_mul (d := 4)
     (u := ((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1)) ?_ hX ?_ ?_
-  · exact (odd_two_pow_pow_sub_one hm (k := 2) (by norm_num)).mul
-      (odd_two_pow_pow_sub_one hm (k := 4) (by norm_num))
+  · exact (sp4Arith_odd_sub_one hm (j := 2) (by norm_num)).mul
+      (sp4Arith_odd_sub_one hm (j := 4) (by norm_num))
   · calc ((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1) ≤ (2 ^ m) ^ (2 + 4) :=
           sub_one_mul_sub_one_le_pow _ _ _
       _ < (2 ^ m) ^ (5 * 4) := Nat.pow_lt_pow_right hx1 (by norm_num)
@@ -106,8 +86,8 @@ theorem not_isTypeEpsCube_of_card_g2_even {X : Type} [Group X] {m : ℕ} (hm : 1
   refine not_isTypeEpsCube_of_pow_mul (d := 6)
     (u := ((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 2 - 1)) ?_ hX
     (lt_of_le_of_lt (sub_one_mul_sub_one_le_pow (2 ^ m) 6 2) hlt8) ?_
-  · exact (odd_two_pow_pow_sub_one hm (k := 6) (by norm_num)).mul
-      (odd_two_pow_pow_sub_one hm (k := 2) (by norm_num))
+  · exact (sp4Arith_odd_sub_one hm (j := 6) (by norm_num)).mul
+      (sp4Arith_odd_sub_one hm (j := 2) (by norm_num))
   · intro g _ hdg
     have hA : (2 ^ m) ^ 6 = 2 ^ (9 * g) := by rw [← hdg, ← pow_mul, mul_comm]
     have h46 : 4 * m = 6 * g := by omega
@@ -127,7 +107,7 @@ theorem not_isTypeEpsCube_of_card_u4_even {X : Type} [Group X] {m : ℕ} (hm : 1
     ¬ IsTypeEpsCube X := by
   have hx1 : 1 < 2 ^ m := Nat.one_lt_two_pow (by omega)
   have hx2 : 2 ≤ 2 ^ m := by omega
-  have h3 : (2 ^ m) ^ 3 + 1 ≤ (2 ^ m) ^ 4 := add_one_le_pow_succ_of_two_le (k := 3) hx2
+  have h3 : (2 ^ m) ^ 3 + 1 ≤ (2 ^ m) ^ 4 := add_one_le_pow_succ_of_two_le (n := 3) hx2
   have hu10 : ((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1) * ((2 ^ m) ^ 4 - 1) ≤ (2 ^ m) ^ 10 :=
     calc ((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1) * ((2 ^ m) ^ 4 - 1)
         ≤ (2 ^ m) ^ 2 * (2 ^ m) ^ 4 * (2 ^ m) ^ 4 :=
@@ -137,9 +117,9 @@ theorem not_isTypeEpsCube_of_card_u4_even {X : Type} [Group X] {m : ℕ} (hm : 1
   refine not_isTypeEpsCube_of_pow_mul (d := 6)
     (u := ((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1) * ((2 ^ m) ^ 4 - 1)) ?_ hX
     (lt_of_le_of_lt hu10 hlt10) ?_
-  · exact ((odd_two_pow_pow_sub_one hm (k := 2) (by norm_num)).mul
-      (odd_two_pow_pow_add_one hm (k := 3) (by norm_num))).mul
-      (odd_two_pow_pow_sub_one hm (k := 4) (by norm_num))
+  · exact ((sp4Arith_odd_sub_one hm (j := 2) (by norm_num)).mul
+      (sp4Arith_odd_add_one hm (j := 3) (by norm_num))).mul
+      (sp4Arith_odd_sub_one hm (j := 4) (by norm_num))
   · intro g _ hdg
     have hA : (2 ^ m) ^ 6 = 2 ^ (9 * g) := by rw [← hdg, ← pow_mul, mul_comm]
     have h46 : 4 * m = 6 * g := by omega
@@ -167,8 +147,8 @@ theorem not_isTypeEpsCube_of_card_f4_even {X : Type} [Group X] {m : ℕ} (hm : 1
       (2 ^ m - 1))) : ¬ IsTypeEpsCube X := by
   have hx1 : 1 < 2 ^ m := Nat.one_lt_two_pow (by omega)
   have hx2 : 2 ≤ 2 ^ m := by omega
-  have h7 : (2 ^ m) ^ 6 + 1 ≤ (2 ^ m) ^ 7 := add_one_le_pow_succ_of_two_le (k := 6) hx2
-  have h4 : (2 ^ m) ^ 3 + 1 ≤ (2 ^ m) ^ 4 := add_one_le_pow_succ_of_two_le (k := 3) hx2
+  have h7 : (2 ^ m) ^ 6 + 1 ≤ (2 ^ m) ^ 7 := add_one_le_pow_succ_of_two_le (n := 6) hx2
+  have h4 : (2 ^ m) ^ 3 + 1 ≤ (2 ^ m) ^ 4 := add_one_le_pow_succ_of_two_le (n := 3) hx2
   have hu16 : ((2 ^ m) ^ 6 + 1) * ((2 ^ m) ^ 4 - 1) * ((2 ^ m) ^ 3 + 1) * (2 ^ m - 1) ≤
       (2 ^ m) ^ 16 :=
     calc ((2 ^ m) ^ 6 + 1) * ((2 ^ m) ^ 4 - 1) * ((2 ^ m) ^ 3 + 1) * (2 ^ m - 1)
@@ -181,9 +161,9 @@ theorem not_isTypeEpsCube_of_card_f4_even {X : Type} [Group X] {m : ℕ} (hm : 1
   refine not_isTypeEpsCube_of_pow_mul (d := 12)
     (u := ((2 ^ m) ^ 6 + 1) * ((2 ^ m) ^ 4 - 1) * ((2 ^ m) ^ 3 + 1) * (2 ^ m - 1)) ?_ hX
     (lt_of_le_of_lt hu16 hlt60) ?_
-  · exact (((odd_two_pow_pow_add_one hm (k := 6) (by norm_num)).mul
-      (odd_two_pow_pow_sub_one hm (k := 4) (by norm_num))).mul
-      (odd_two_pow_pow_add_one hm (k := 3) (by norm_num))).mul (odd_two_pow_sub_one hm)
+  · exact (((sp4Arith_odd_add_one hm (j := 6) (by norm_num)).mul
+      (sp4Arith_odd_sub_one hm (j := 4) (by norm_num))).mul
+      (sp4Arith_odd_add_one hm (j := 3) (by norm_num))).mul (odd_two_pow_sub_one' hm)
   · intro g _ hdg
     have hA : (2 ^ m) ^ 12 = 2 ^ (9 * g) := by rw [← hdg, ← pow_mul, mul_comm]
     have h86 : 8 * m = 6 * g := by omega

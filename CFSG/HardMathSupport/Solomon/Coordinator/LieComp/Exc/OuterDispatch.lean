@@ -243,7 +243,7 @@ theorem excRationalLieTypesOuter_of_D (h : ExcRationalLieTypesOuterD) :
   intro τ L _ _ p₀ S a hT hap h1 i hnonA hout hqs
   classical
   have hℓ3 : ringChar L ≠ 3 := ringChar_ne_three_of_pow_three hap h1
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have h3L : ((3 : ℕ) : L) ≠ 0 := by
     intro h'
     have hd : ringChar L ∣ 3 := (ringChar.spec L 3).1 (by exact_mod_cast h')

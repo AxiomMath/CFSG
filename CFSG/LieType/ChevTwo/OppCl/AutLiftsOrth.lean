@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.ChevTwo.OppCl.AutLiftsNorm
 public import CFSG.LieType.BorelTits.OrthogonalModels
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutSim
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,12 +43,6 @@ section Aux
 
 variable (F : Type) [Field F] [Finite F] [CharP F 2]
 
-theorem exists_card_eq_two_pow_orth : ∃ f : ℕ, 1 ≤ f ∧ Nat.card F = 2 ^ f := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨e, -, he⟩ := FiniteField.card F 2
-  exact ⟨e, e.pos, by rw [Nat.card_eq_fintype_card, he]⟩
-
 theorem induced_POmegaPlus_aux (n : ℕ) (hn : 5 ≤ n)
     (α : MulAut (StatedProj (StatedOmega (StatedQuadPlus n F)))) :
     ∃ s : Equiv.Perm (Fin n ⊕ Fin n → F), s ∈ semilinGroup F (Fin n ⊕ Fin n → F) ∧
@@ -55,7 +50,7 @@ theorem induced_POmegaPlus_aux (n : ℕ) (hn : 5 ≤ n)
       Induces (QuotientGroup.mk'
         ((StatedScalars (Fin n ⊕ Fin n) F).subgroupOf (StatedOmega (StatedQuadPlus n F))))
         (natRep (StatedOmega (StatedQuadPlus n F))) s α := by
-  obtain ⟨f, hf, hcard⟩ := exists_card_eq_two_pow_orth F
+  obtain ⟨f, hf, hcard⟩ := spHomTriv_card F
   have hadm : StatedLieAdmissible .POmegaPlus n 2 f := ⟨Nat.prime_two, hf, by omega⟩
   obtain ⟨A, φ, μ, hQ, hα⟩ :=
     CFSG.ClassicalInvolution.ModelFacts.OrthAut.exists_similarity_plus hadm hn hcard α
@@ -75,7 +70,7 @@ theorem induced_POmegaMinus_aux (n : ℕ) (hn : 4 ≤ n) (b c : F)
         ((StatedScalars (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F).subgroupOf
           (StatedOmega (StatedQuadMinus n F b c))))
         (natRep (StatedOmega (StatedQuadMinus n F b c))) s α := by
-  obtain ⟨f, hf, hcard⟩ := exists_card_eq_two_pow_orth F
+  obtain ⟨f, hf, hcard⟩ := spHomTriv_card F
   have hadm : StatedLieAdmissible .POmegaMinus n 2 f := ⟨Nat.prime_two, hf, hn⟩
   obtain ⟨A, φ, μ, hQ, hα⟩ :=
     CFSG.ClassicalInvolution.ModelFacts.OrthAut.exists_similarity_minus hadm hcard hirr α

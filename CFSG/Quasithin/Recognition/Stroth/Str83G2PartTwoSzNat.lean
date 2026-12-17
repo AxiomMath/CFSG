@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RLeaves
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2SzRep2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -205,7 +207,7 @@ theorem sectionRep_mem_subZ {hE : IsElemAbelian 2 (Ch3z.chiefMod ⊥ W)}
     (e : oTwoQuot ↥H ≃* X) {Y : Subgroup G}
     (hY : H ≤ Subgroup.normalizer (Y : Set G)) (g : X)
     {x : Additive (Ch3z.chiefMod ⊥ W)} (hx : x ∈ subZ (W := W) hE Y) :
-    sectionRep (D14.le_normalizer_bot H) hHW (D14.le_normalizer_bot W) hE hO e g x ∈
+    sectionRep (le_normalizer_bot_subgroup H) hHW (le_normalizer_bot_subgroup W) hE hO e g x ∈
       subZ (W := W) hE Y := by
   let : CommGroup (Ch3z.chiefMod ⊥ W) := l2ChiefSectionCommGroup hE
   let : Module (ZMod 2) (Additive (Ch3z.chiefMod ⊥ W)) := l2ChiefSectionModule hE
@@ -221,14 +223,14 @@ theorem sectionRep_mem_subZ {hE : IsElemAbelian 2 (Ch3z.chiefMod ⊥ W)}
   obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (pCore 2 ↥H) q
   rw [← hxw]
   have hstep := sectionRep_apply (H := H) (X := X) (L := ⊥) (N := W)
-    (D14.le_normalizer_bot H) hHW (D14.le_normalizer_bot W) hE hO e h (chiefModBotMulEquiv W w)
+    (le_normalizer_bot_subgroup H) hHW (le_normalizer_bot_subgroup W) hE hO e h (chiefModBotMulEquiv W w)
   rw [show e (QuotientGroup.mk' (pCore 2 ↥H) h) = e (QuotientGroup.mk h) from rfl, hstep]
-  have hact : sectionAction (D14.le_normalizer_bot H) hHW hE h
+  have hact : sectionAction (le_normalizer_bot_subgroup H) hHW hE h
       (chiefModBotMulEquiv W w) =
       chiefModBotMulEquiv W
         ⟨(h : G) * (w : G) * (h : G)⁻¹,
           (Subgroup.mem_normalizer_iff.mp (hHW h.2) (w : G)).mp w.2⟩ := by
-    have h := sectionAction_bot_apply (H := H) (W := W) (D14.le_normalizer_bot H) hHW hE h w
+    have h := sectionAction_bot_apply (H := H) (W := W) (le_normalizer_bot_subgroup H) hHW hE h w
     exact h
   rw [hact, mem_subZ_iff]
   exact (Subgroup.mem_normalizer_iff.mp (hY h.2) (w : G)).mp hwY
@@ -240,7 +242,7 @@ theorem sectionRep_subZPre_mem {hE : IsElemAbelian 2 (Ch3z.chiefMod ⊥ W)}
     (e : oTwoQuot ↥H ≃* X) (hW : IsElemAbelian 2 W)
     {U : ChiefSubmodule (W := W) hE}
     (hU : ∀ (g : X) (x : Additive (Ch3z.chiefMod ⊥ W)), x ∈ U →
-      sectionRep (D14.le_normalizer_bot H) hHW (D14.le_normalizer_bot W) hE hO e g x ∈ U)
+      sectionRep (le_normalizer_bot_subgroup H) hHW (le_normalizer_bot_subgroup W) hE hO e g x ∈ U)
     {h : G} (hh : h ∈ H) {g : G} (hg : g ∈ subZPre (W := W) hE hW U) :
     h * g * h⁻¹ ∈ subZPre (W := W) hE hW U := by
   let : CommGroup (Ch3z.chiefMod ⊥ W) := l2ChiefSectionCommGroup hE
@@ -248,16 +250,16 @@ theorem sectionRep_subZPre_mem {hE : IsElemAbelian 2 (Ch3z.chiefMod ⊥ W)}
   obtain ⟨hgW, hgU⟩ := hg
   refine ⟨(Subgroup.mem_normalizer_iff.mp (hHW hh) g).mp hgW, ?_⟩
   have hstep := sectionRep_apply (H := H) (X := X) (L := ⊥) (N := W)
-    (D14.le_normalizer_bot H) hHW (D14.le_normalizer_bot W) hE hO e ⟨h, hh⟩
+    (le_normalizer_bot_subgroup H) hHW (le_normalizer_bot_subgroup W) hE hO e ⟨h, hh⟩
     (chiefModBotMulEquiv W ⟨g, hgW⟩)
-  have hact := sectionAction_bot_apply (H := H) (W := W) (D14.le_normalizer_bot H) hHW hE
+  have hact := sectionAction_bot_apply (H := H) (W := W) (le_normalizer_bot_subgroup H) hHW hE
     ⟨h, hh⟩ ⟨g, hgW⟩
-  have hact' : sectionAction (D14.le_normalizer_bot H) hHW hE ⟨h, hh⟩
+  have hact' : sectionAction (le_normalizer_bot_subgroup H) hHW hE ⟨h, hh⟩
       (chiefModBotMulEquiv W ⟨g, hgW⟩) =
       chiefModBotMulEquiv W
         ⟨h * g * h⁻¹, (Subgroup.mem_normalizer_iff.mp (hHW hh) (g : G)).mp hgW⟩ := by
     exact hact
-  have himg : sectionRep (D14.le_normalizer_bot H) hHW (D14.le_normalizer_bot W) hE hO e
+  have himg : sectionRep (le_normalizer_bot_subgroup H) hHW (le_normalizer_bot_subgroup W) hE hO e
       (e (QuotientGroup.mk' (pCore 2 ↥H) ⟨h, hh⟩))
       (Additive.ofMul (chiefModBotMulEquiv W ⟨g, hgW⟩)) =
       Additive.ofMul (chiefModBotMulEquiv W
@@ -276,7 +278,7 @@ theorem sectionRep_sub_mem_subZ {hE : IsElemAbelian 2 (Ch3z.chiefMod ⊥ W)}
     (e : oTwoQuot ↥H ≃* X) {Y : Subgroup G}
     (hcomm : ∀ h ∈ H, ∀ z ∈ W, h * z * h⁻¹ * z⁻¹ ∈ Y)
     (g : X) (m : Additive (Ch3z.chiefMod ⊥ W)) :
-    sectionRep (D14.le_normalizer_bot H) hHW (D14.le_normalizer_bot W) hE hO e g m - m ∈
+    sectionRep (le_normalizer_bot_subgroup H) hHW (le_normalizer_bot_subgroup W) hE hO e g m - m ∈
       subZ (W := W) hE Y := by
   let : CommGroup (Ch3z.chiefMod ⊥ W) := l2ChiefSectionCommGroup hE
   let : Module (ZMod 2) (Additive (Ch3z.chiefMod ⊥ W)) := l2ChiefSectionModule hE
@@ -289,14 +291,14 @@ theorem sectionRep_sub_mem_subZ {hE : IsElemAbelian 2 (Ch3z.chiefMod ⊥ W)}
   obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (pCore 2 ↥H) q
   rw [← hmw]
   have hstep := sectionRep_apply (H := H) (X := X) (L := ⊥) (N := W)
-    (D14.le_normalizer_bot H) hHW (D14.le_normalizer_bot W) hE hO e h (chiefModBotMulEquiv W w)
+    (le_normalizer_bot_subgroup H) hHW (le_normalizer_bot_subgroup W) hE hO e h (chiefModBotMulEquiv W w)
   rw [show e (QuotientGroup.mk' (pCore 2 ↥H) h) = e (QuotientGroup.mk h) from rfl, hstep]
-  have hact : sectionAction (D14.le_normalizer_bot H) hHW hE h
+  have hact : sectionAction (le_normalizer_bot_subgroup H) hHW hE h
       (chiefModBotMulEquiv W w) =
       chiefModBotMulEquiv W
         ⟨(h : G) * (w : G) * (h : G)⁻¹,
           (Subgroup.mem_normalizer_iff.mp (hHW h.2) (w : G)).mp w.2⟩ := by
-    have h := sectionAction_bot_apply (H := H) (W := W) (D14.le_normalizer_bot H) hHW hE h w
+    have h := sectionAction_bot_apply (H := H) (W := W) (le_normalizer_bot_subgroup H) hHW hE h w
     exact h
   rw [hact]
   have hmem : (↑((⟨(h : G) * (w : G) * (h : G)⁻¹,

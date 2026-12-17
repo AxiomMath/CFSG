@@ -65,7 +65,7 @@ theorem isRootComponent_componentRoots
     by_cases hne : S = ∅
     · exact Or.inl hne
     right
-    obtain ⟨α, hαS⟩ := Set.nonempty_iff_ne_empty.2 hne
+    obtain ⟨α, hαS⟩ := Set.ne_empty_iff_nonempty.1 hne
     obtain ⟨hα, hαi⟩ := hS hαS
     refine Set.Subset.antisymm hS fun γ hγ => ?_
     obtain ⟨hγk, hγi⟩ := hγ
@@ -212,3 +212,99 @@ theorem sign_kernel_root_component_simple_Weyl_structure
       exact smul_mem_of_mem_componentWeylGroup hΨ hw β (simpleRoots_subset hβ)
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem isRoot_of_mem_componentRoots' {χ : Multiplicative (Fin Tag.E6.rank → ℤ) →*
+    Multiplicative (ZMod 3)} {i : KernelComponent χ} {γ : Fin Tag.E6.rank → ℤ}
+    (h : γ ∈ componentRoots χ i) : IsRoot Tag.E6 γ := (Classical.choose h).1
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType.ExcSplitRootGen
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open Multiplicative
+variable {τ : Tag}
+
+public theorem componentRoots_eq_pair
+    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
+    {α : Fin τ.rank → ℤ} (hker : kernelRoots χ = {α, -α}) (hαk : α ∈ kernelRoots χ) :
+    componentRoots χ (⟦⟨α, hαk⟩⟧ : KernelComponent χ) = {α, -α} := by
+  have hα : IsRoot τ α := hαk.1
+  have hnegk : -α ∈ kernelRoots χ := by rw [hker]; exact Or.inr rfl
+  have hne : CFSG.LieType.Steinberg.Adjoint.iform (-α) α ≠ 0 := by
+    have hpos : 0 < CFSG.LieType.Steinberg.Adjoint.iform α α := iform_self_pos_of_isRoot hα
+    have hneg : CFSG.LieType.Steinberg.Adjoint.iform (-α) α =
+        -CFSG.LieType.Steinberg.Adjoint.iform α α := by
+      simp only [CFSG.LieType.Steinberg.Adjoint.iform, Pi.neg_apply, neg_mul,
+        Finset.sum_neg_distrib]
+    rw [hneg]
+    omega
+  ext β
+  change (∃ h : β ∈ kernelRoots χ, (⟦⟨β, h⟩⟧ : KernelComponent χ) = ⟦⟨α, hαk⟩⟧) ↔
+    β ∈ ({α, -α} : Set (Fin τ.rank → ℤ))
+  constructor
+  · rintro ⟨hβ, -⟩
+    rw [hker] at hβ
+    exact hβ
+  · intro hβ
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hβ
+    rcases hβ with h | h
+    · rw [h]
+      exact ⟨hαk, rfl⟩
+    · rw [h]
+      exact ⟨hnegk,
+        mk_eq_of_iform_ne_zero (α := (⟨-α, hnegk⟩ : kernelRoots χ))
+          (β := (⟨α, hαk⟩ : kernelRoots χ)) hne⟩
+
+end CFSG.StandardType.ExcSplitRootGen
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {τ : Tag} {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
+
+public theorem iform_eq_zero_of_ne_class {i j : KernelComponent χ} (hij : i ≠ j) {β γ : Fin τ.rank → ℤ}
+    (hβ : β ∈ componentRoots χ i) (hγ : γ ∈ componentRoots χ j) : iform β γ = 0 := by
+  obtain ⟨hβk, hβi⟩ := hβ
+  obtain ⟨hγk, hγj⟩ := hγ
+  exact iform_eq_zero_of_mk_ne (α := ⟨β, hβk⟩) (β := ⟨γ, hγk⟩) (by rw [hβi, hγj]; exact hij)
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33d
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {τ : Tag}
+
+public theorem exists_mem_componentRoots {M : Type*} [CommGroup M]
+    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (i : KernelComponent χ) :
+    ∃ γ, γ ∈ componentRoots χ i := by
+  obtain ⟨⟨γ, hγ⟩, rfl⟩ := Quotient.exists_rep i
+  exact ⟨γ, hγ, rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33d
+
+namespace CFSG.LieType.Chevalley.OddToralOrdinary
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag} {M : Type*} {M' : Type*} [CommGroup M] [CommGroup M'] {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
+
+public theorem componentRoots_eq_of_kernelRoots_eq (h : kernelRoots χ = kernelRoots χ')
+    {α : Fin τ.rank → ℤ} (hα : α ∈ kernelRoots χ) (hα' : α ∈ kernelRoots χ') :
+    componentRoots χ ⟦⟨α, hα⟩⟧ = componentRoots χ' ⟦⟨α, hα'⟩⟧ := by
+  ext β
+  constructor
+  · rintro ⟨hβ, hβα⟩
+    exact ⟨h.le hβ, mk_eq_mk_of_kernelRoots_subset h.le (x := ⟨β, hβ⟩) (y := ⟨α, hα⟩) hβα⟩
+  · rintro ⟨hβ, hβα⟩
+    exact ⟨h.ge hβ, mk_eq_mk_of_kernelRoots_subset h.ge (x := ⟨β, hβ⟩) (y := ⟨α, hα'⟩) hβα⟩
+
+end CFSG.LieType.Chevalley.OddToralOrdinary

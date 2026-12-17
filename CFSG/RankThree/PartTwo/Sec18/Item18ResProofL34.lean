@@ -25,7 +25,7 @@ theorem l34_centralizer_eq_of_mem (hk : Nat.card k = 4) {E : Subgroup (projectiv
   have hxe : (MulAut.conj g).toMonoidHom x₀ = MulAut.conj (g * n) (aP u) := by
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← hnx]
     group
-  rw [hxe, ← map_centralizer_singleton (MulAut.conj (g * n)) (aP u), centralizer_aP hk hu]
+  rw [hxe, ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj (g * n)) (aP u), centralizer_aP hk hu]
   have hnE : (eZero k).map (MulAut.conj n).toMonoidHom = eZero k :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
   rw [map_mul, show ((MulAut.conj g * MulAut.conj n : MulAut (projectiveSL 3 k)).toMonoidHom) =

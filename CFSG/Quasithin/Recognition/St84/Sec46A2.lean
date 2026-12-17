@@ -12,6 +12,9 @@ import CFSG.Quasithin.H13.NQS13412A
 import CFSG.Quasithin.Vol2.Ch8Sec2L829LNb
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S27Tools
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RAutJ2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Recognition.St84.EdgeStabB
 
 public section
 
@@ -105,18 +108,11 @@ private theorem caseA_Z_zero_le_Q_inf (X : Setup Γ G)
       rw [X.fixSet_Z 0 h3]
       norm_num
     have hle : X.Z 0 ≤ X.arcStab (-3) 3 := X.le_arcStab_of_fixSet (by simp [hfix3])
-    have hZ2 : IsPGroup 2 (X.Z 0) := (pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)
+    have hZ2 : IsPGroup 2 (X.Z 0) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)
     have hpc : X.Z 0 ≤ pCoreOf 2 (X.arcStab (-3) 3) :=
       X.le_pCoreOf_arcStab_r H hZ2 hle
     rw [← (X.caseA_3b A).2.2] at hpc
     exact le_antisymm (hpc.trans (X.caseA_3a A).1) (X.centerOf_L_le_Z hc 0)
-
-private theorem pCoreOf_L_eq (X : Setup Γ G) (i : ℤ) : pCoreOf 2 (X.L i) = X.Q i :=
-  (X.hyp.isLocL2_oTwoPrime (X.vert i)).pCoreOf_eq
-
-private theorem isL2Quot_L (X : Setup Γ G) (i : ℤ) :
-    IsL2Quot (X.n i) (oTwoQuot ↥(X.L i)) :=
-  (X.hyp.isLocL2_oTwoPrime (X.vert i)).quot
 
 private theorem relCent_centerOf_L_eq (X : Setup Γ G) (H : X.Sec4Hyp 7 6) :
     relCent (X.Z 0) (centerOf (X.L 0)) (X.L 0) = centerOf (X.L 0) := by
@@ -163,7 +159,7 @@ private theorem commutator_Z_zero_Z_neg_two_le_pCore (X : Setup Γ G) (H : X.Sec
   have hle : ⁅X.Z 0, X.Z (-2)⁆ ≤ X.Z 0 :=
     (X.commutator_Z_zero_Z_neg_two_le hb).trans inf_le_left
   have h2 : IsPGroup 2 ↥(⁅X.Z 0, X.Z (-2)⁆) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le (hle.trans (X.Z_le_Q 0))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (hle.trans (X.Z_le_Q 0))
   exact X.le_pCoreOf_arcStab_r H h2
     (X.commutator_Z_zero_Z_neg_two_le_arc hb)
 
@@ -386,7 +382,7 @@ private theorem commutator_Z_zero_Z_two_le_pCore (X : Setup Γ G) (H : X.Sec4Hyp
   have hle : ⁅X.Z 0, X.Z 2⁆ ≤ X.Z 0 :=
     (X.commutator_Z_zero_Z_two_le hb).trans inf_le_left
   have h2 : IsPGroup 2 ↥(⁅X.Z 0, X.Z 2⁆) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le (hle.trans (X.Z_le_Q 0))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (hle.trans (X.Z_le_Q 0))
   exact X.le_pCoreOf_arcStab_r H h2
     (X.commutator_Z_zero_Z_two_le_arc hb)
 
@@ -418,7 +414,7 @@ private theorem centerOf_L_zero_le_Q_neg_two (X : Setup Γ G)
         ((le_sup_left.trans hsup.le).trans hNe)).subset hxsup)
     have hyQ : y ∈ X.Q (-1) := X.Z_le_Q_of_lt hb2 (j := -1) (by norm_num) hy
     have hyL : y ∈ X.L 0 :=
-      le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi (-1)))
+      le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (-1)))
         ((X.Q_le_Gi_adj (-1)).trans inf_le_right) hyQ
     rw [commutatorElement_mul_left_eq_conj_mul]
     have hby : ⁅b, y⁆ = 1 :=
@@ -474,7 +470,7 @@ private theorem centerOf_L_eq_R (X : Setup Γ G)
     · exact hCLQ1.trans (by simpa using (X.Q_le_Gi_adj 1).trans inf_le_right)
     · exact hCLQ2.trans (by simpa using (X.Q_le_Gi_adj 2).trans inf_le_right)
   have hCL2 : IsPGroup 2 ↥(centerOf (X.L 0)) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le hCLQ0
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le hCLQ0
   have hCLp : centerOf (X.L 0) ≤ pCoreOf 2 (X.arcStab (-3) 3) :=
     X.le_pCoreOf_arcStab_r H hCL2 hCLarc
   have hR : ⁅X.Z (-1), X.Z 1⁆ = pCoreOf 2 (X.arcStab (-3) 3) := (X.caseA_3b A).2.2
@@ -513,7 +509,7 @@ private theorem commutator_Z_zero_inf (X : Setup Γ G)
     ⁅X.Z 0, X.Z (-2)⁆ ⊓ ⁅X.Z 0, X.Z 2⁆ = ⊥ := by
   by_contra hne
   have hU2 : IsPGroup 2 ↥(⁅X.Z 0, X.Z (-2)⁆ ⊓ ⁅X.Z 0, X.Z 2⁆) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le
       ((inf_le_left.trans ((X.commutator_Z_zero_Z_neg_two_le hb).trans inf_le_left)).trans
         (X.Z_le_Q 0))
   have hfix : ⁅X.Z 0, X.Z (-2)⁆ ⊓ ⁅X.Z 0, X.Z 2⁆ ≤
@@ -643,7 +639,7 @@ private theorem centerOf_L_one_le_commutator_Z_zero_Z_two (X : Setup Γ G) (A : 
           ((le_sup_left.trans hsup.le).trans hNe)).subset hbsup)
       have haQ : a ∈ X.Q 0 := X.Z_le_Q_of_lt hb1 (j := 0) (by norm_num) ha
       have haL : a ∈ X.L 1 :=
-        le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 0))
+        le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0))
           ((X.Q_le_Gi_adj 0).trans inf_le_right) haQ
       have h1 : ⁅a, z⁆ = 1 :=
         commutatorElement_eq_one_iff_mul_comm.mpr
@@ -683,7 +679,7 @@ private theorem centerOf_L_one_le_commutator_Z_zero_Z_two (X : Setup Γ G) (A : 
     · exact hCLQ2.trans (by simpa using (X.Q_le_Gi_adj 2).trans inf_le_right)
     · exact hQ3.trans (by simpa using (X.Q_le_Gi_adj 3).trans inf_le_right)
   have h2 : IsPGroup 2 ↥(centerOf (X.L 1)) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le hCLQ0
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le hCLQ0
   have h := X.le_pCoreOf_arcStab_r H h2 harc
   norm_num at h
   rwa [← hXp_eq] at h
@@ -826,7 +822,7 @@ private theorem L_zero_le_normalizer_Z_one_sup (X : Setup Γ G) (A : X.CaseA)
       have hzQ1 : z ∈ X.Q 1 := X.Z_le_Q_of_lt hb2 (j := 1) (by norm_num) hz
       have hZ0 : conjSub z (X.Z 0) = X.Z 0 := X.Z_normal 0 z hzG0
       have hZ1 : conjSub z (X.Z 1) = X.Z 1 :=
-        F7.conjSub_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer _
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.centralizer_le_normalizer _
           (Subgroup.le_centralizer_iff.mp ((X.Z_le_center 1).trans inf_le_right) hzQ1))
       rw [hZ0, hZ1]
     · intro q hq
@@ -904,7 +900,7 @@ private theorem caseA_natPre_Z_zero (X : Setup Γ G)
     (Z := centerOf (X.L 0)) (T := X.edgeSylow (-1)) (T' := X.edgeSylow 0)
     (by have := H.two_le_n 0; omega) (isL2Quot_L X 0) (X.centerOf_L_le_Z hc 0)
     (X.Z_zero_le_normalizer_centerOf_L) hnormZ hnormC
-    ((pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)) hcore
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)) hcore
     (X.isSylowTwoOf_edgeSylow_L_succ (-1)).1 (X.isSylowTwoOf_edgeSylow_L 0).1 hgen hcent
     hZ.symm
     (by simpa [hn2] using X.relCent_neg_one_relIndex_le hb)
@@ -987,7 +983,7 @@ private theorem caseA_commutator_Z_zero_eq_pCoreOf
   refine ⟨hntq, hXm_eq, hXp_eq, ?_⟩
   by_contra hne
   have hU2 : IsPGroup 2 ↥(⁅X.Z 0, X.Z (-2)⁆ ⊓ centerOf (X.L 0)) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le
       (inf_le_right.trans ((X.centerOf_L_le_Z hc 0).trans (X.Z_le_Q 0)))
   have hfix : ⁅X.Z 0, X.Z (-2)⁆ ⊓ centerOf (X.L 0) ≤
       X.arcStab (-4) ((-4 : ℤ) + (7 : ℕ)) := by
@@ -1147,7 +1143,7 @@ private theorem caseA_card_Z_neg_one (X : Setup Γ G)
   have hconj : X.Z 1 = conjSub X.τ (X.Z (-1)) := by
     simpa using X.Z_add 1 (-1)
   have hcard : Nat.card ↥(X.Z (-1)) = Nat.card ↥(X.Z 1) := by
-    rw [hconj, card_conjSub]
+    rw [hconj, Loc442Q.card_conjSub_eq]
   rw [hcard, hZ1card]
 
 private theorem Z_neg_one_le_normalizer_Z_zero (X : Setup Γ G) (hb : X.HasB 0 2) :
@@ -1196,7 +1192,7 @@ private theorem caseA_relIndex_Z_zero_sup (X : Setup Γ G)
     rw [hm, ← pow_add]
     congr 1
     ring
-  rw [← CFSG.Quasithin.F53.Stellmacher.relIndex_inf_eq_relIndex_sup hZm1leN,
+  rw [← relIndex_inf_eq_of_le_normalizer hZm1leN,
     Subgroup.inf_relIndex_left]
   exact hrel
 
@@ -1485,9 +1481,9 @@ private theorem caseA_n_zero_eq_n_one (X : Setup Γ G)
   have hLZ1 : X.L 1 ≤ Subgroup.normalizer (X.Z 1 : Set G) := fun l hl =>
     mem_normalizer_iff_conjSub.mpr (X.Z_normal 1 l (X.L_le_Gi 1 hl))
   have hle0 := X.two_pow_le_relIndex_Z_Q_of_odd 0 (H.two_le_n 0)
-    (pCoreOf_isPGroup' (X.Gi 0)) (X.Z_le_Q 0) (X.Q_le_L 0) hLQ0 hLZ0 hodd0
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)) (X.Z_le_Q 0) (X.Q_le_L 0) hLQ0 hLZ0 hodd0
   have hle1 := X.two_pow_le_relIndex_Z_Q_of_odd 1 (H.two_le_n 1)
-    (pCoreOf_isPGroup' (X.Gi 1)) (X.Z_le_Q 1) (X.Q_le_L 1) hLQ1 hLZ1 hodd1
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Z_le_Q 1) (X.Q_le_L 1) hLQ1 hLZ1 hodd1
   obtain ⟨-, -, -, hZ0card, -⟩ := X.caseA_Z_zero_eq_sup_of_hasB_two A hb hZ
   have hZ1card := X.caseA_card_Z_one A hb hZ
   have hq0 : (X.Z 0).relIndex (X.Q 0) = 2 ^ (2 * X.n 1) := by
@@ -1564,7 +1560,7 @@ private theorem caseA_natQuot_Q_zero_of_hasB_two
     fun l hl => mem_normalizer_iff_conjSub.mpr (X.Z_normal 0 l (X.L_le_Gi 0 hl))
   have hLE : X.L 0 ≤ Subgroup.normalizer (X.Q 0 : Set G) :=
     fun l hl => mem_normalizer_iff_conjSub.mpr (by
-      rw [← X.pCoreOf_L_eq 0, ← pCoreOf_conjSub, conjSub_eq_of_mem hl])
+      rw [← X.pCoreOf_L_eq 0, ← pCoreOf_conjSub, F7.conjSub_eq_of_mem hl])
   have hsec : IsElemSec (X.Z 0) (X.Q 0) :=
     isElemSec_of_relIndex_eq_two_pow (n := X.n 0) (by have := H.two_le_n 0; omega)
       (isL2Quot_L X 0) (X.Z_le_Q 0) hEN hLE hLN h16 hnt
@@ -1605,7 +1601,7 @@ private theorem caseA_Q_one_le_normalizer_sup (X : Setup Γ G) (A : X.CaseA)
   intro q hq
   rw [mem_normalizer_iff_conjSub]
   have hqL : q ∈ X.L 1 := X.Q_le_L 1 hq
-  have hconjL : conjSub q (X.L 1) = X.L 1 := conjSub_eq_of_mem hqL
+  have hconjL : conjSub q (X.L 1) = X.L 1 := F7.conjSub_eq_of_mem hqL
   have hXpconj : conjSub q (⁅X.Z 0, X.Z 2⁆) = ⁅X.Z 0, X.Z 2⁆ := by
     rw [← hCL1, ← centerOf_conjSub, hconjL]
   have hXmconj : conjSub q (⁅X.Z 0, X.Z (-2)⁆) ≤
@@ -1629,7 +1625,7 @@ private theorem caseA_Q_one_le_normalizer_sup (X : Setup Γ G) (A : X.CaseA)
     exact sup_le hXmconj le_sup_right
   have hNfin : Finite ↥(⁅X.Z 0, X.Z (-2)⁆ ⊔ ⁅X.Z 0, X.Z 2⁆ : Subgroup G) :=
     finite_of_le_stabilizer X.hyp (hNleZ0.trans (X.Z_le_Gi 0))
-  exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq (card_conjSub q _).symm)
+  exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq (Loc442Q.card_conjSub_eq q _).symm)
 
 private theorem caseA_Q_neg_one_le_normalizer_sup (X : Setup Γ G) (A : X.CaseA)
     (hb : X.HasB 0 2) (hCLm1 : centerOf (X.L (-1)) = ⁅X.Z 0, X.Z (-2)⁆) :
@@ -1648,7 +1644,7 @@ private theorem caseA_Q_neg_one_le_normalizer_sup (X : Setup Γ G) (A : X.CaseA)
   intro q hq
   rw [mem_normalizer_iff_conjSub]
   have hqL : q ∈ X.L (-1) := X.Q_le_L (-1) hq
-  have hconjL : conjSub q (X.L (-1)) = X.L (-1) := conjSub_eq_of_mem hqL
+  have hconjL : conjSub q (X.L (-1)) = X.L (-1) := F7.conjSub_eq_of_mem hqL
   have hXmconj : conjSub q (⁅X.Z 0, X.Z (-2)⁆) = ⁅X.Z 0, X.Z (-2)⁆ := by
     rw [← hCLm1, ← centerOf_conjSub, hconjL]
   have hXpconj : conjSub q (⁅X.Z 0, X.Z 2⁆) ≤
@@ -1672,7 +1668,7 @@ private theorem caseA_Q_neg_one_le_normalizer_sup (X : Setup Γ G) (A : X.CaseA)
     exact sup_le le_sup_left hXpconj
   have hNfin : Finite ↥(⁅X.Z 0, X.Z (-2)⁆ ⊔ ⁅X.Z 0, X.Z 2⁆ : Subgroup G) :=
     finite_of_le_stabilizer X.hyp (hNleZ0.trans (X.Z_le_Gi 0))
-  exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq (card_conjSub q _).symm)
+  exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq (Loc442Q.card_conjSub_eq q _).symm)
 
 private theorem caseA_card_commutator_sup (X : Setup Γ G)
     (A : X.CaseA) (hb : X.HasB 0 2) (hZ : X.Z 0 ≠ centerOf (X.L 0)) :
@@ -1784,7 +1780,7 @@ private theorem caseA_false_of_hasB_two
   have hZN := X.caseA_isElemSec_sup_Z_zero A hb hZ0eq
   have hsecNQ : IsElemSec (⁅X.Z 0, X.Z (-2)⁆ ⊔ ⁅X.Z 0, X.Z 2⁆) (X.Q 0) :=
     isElemSec_of_natQuot_of_comm_le (n := X.n 0) (H.two_le_n 0) (isL2Quot_L X 0)
-      (pCoreOf_isPGroup' (X.Gi 0)) hnatZQ hsecZQ hZN hcent
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)) hnatZQ hsecZQ hZN hcent
   have hZ1Q0 : X.Z 1 ≤ X.Q 0 := X.Z_le_Q_of_lt A.b₁ (j := 0) (by norm_num)
   have hBm : X.HasB (-1) 2 :=
     (X.hasB_iff_of_even (i := (-1)) (j := 1) (by norm_num) 2).mpr A.b₁

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Foote81L6.Normalizer.Lemma8
 public import CFSG.CGT.Foote81L6.Normalizer.Lemma9
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -173,7 +174,7 @@ theorem lemma8_improved [Finite V] [Finite X] (hV : ∀ v : V, v * v = 1) {ρ : 
     intro k hk
     obtain ⟨hkO, hk₀, hk₁⟩ := mem_oddCentralizer.mp hk
     exact eq_one_of_commute_of_fix hV hρ ⟨hd₀1, b₀, hd₀⟩ ⟨hd₁1, b₁, hd₁⟩
-      (odd_orderOf_of_mem_pPrimeCore hkO) hk₀ hk₁ (hL10 k (odd_orderOf_of_mem_pPrimeCore hkO) hk₀ hk₁)
+      (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hkO) hk₀ hk₁ (hL10 k (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hkO) hk₀ hk₁)
   refine ⟨x₀, x₁, hP.pow₀, hP.pow₁, hP.inv₀, hP.inv₁, hc₁, hc₀, (hP.central₀ x₁ hP.mem₁).symm,
     ?_, ?_⟩
   · rw [eq_bot_iff]
@@ -202,7 +203,7 @@ theorem IsSymDirect.pPrimeCore_eq_bot [Finite V] [Finite X] {d₀ d₁ : X} {n :
   intro o ho
   obtain ⟨h0, h1⟩ := hφ.commute_of_mem_pPrimeCore ho
   exact (Subgroup.mem_bot).mpr (eq_one_of_commute_of_fix hV hρ hd₀ hd₁
-    (odd_orderOf_of_mem_pPrimeCore ho) h0 h1 (hL10 o (odd_orderOf_of_mem_pPrimeCore ho) h0 h1))
+    (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core ho) h0 h1 (hL10 o (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core ho) h0 h1))
 
 section Type0
 
@@ -250,7 +251,7 @@ theorem TvHyp.lemma10 (h : TvHyp ρ D d₀ d₁) (hHig : HigmanHyp)
           (hPodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard P hp)).of_dvd_nat
             (orderOf_map_dvd (QuotientGroup.mk' (pPrimeCore 2 X)) p)
         have hk' : (QuotientGroup.mk p : X ⧸ pPrimeCore 2 X) ^ 2 ^ k = 1 := hk
-        exact (QuotientGroup.eq_one_iff p).mp (eq_one_of_pow_two_pow_of_odd hk' hodd)
+        exact (QuotientGroup.eq_one_iff p).mp (eq_one_of_two_pow_of_odd hk' hodd)
       obtain ⟨x₀, x₁, hpair⟩ := exists_isLemma8Pair h.sq_eq_one h.injective h.transvection
         h.transvection₁ h.dihedral_facts.1
       have hPK : P ≤ oddCentralizer d₀ d₁ := fun p hp =>

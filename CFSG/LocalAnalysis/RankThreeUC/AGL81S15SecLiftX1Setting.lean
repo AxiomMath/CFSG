@@ -7,6 +7,7 @@ import CFSG.Quasithin.H13.NQCatA314ShortMap
 import CFSG.Quasithin.Background.SimsD1TransBlock
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRSetup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathShortMap
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -77,10 +78,10 @@ theorem noXBlock_sup_of_normal (hX : GNSetting X T) {L : Subgroup X} (hLn : L.No
 theorem gnSetting_sup_of_normal (hX : GNSetting X T) {L : Subgroup X} (hLn : L.Normal) :
     GNSetting ↥(L ⊔ T) (T.subgroupOf (L ⊔ T)) where
   kGroup := CFSG.IsKGroup.subgroup hX.kGroup (L ⊔ T)
-  sylow := CFSG.Quasithin.H13.LocDbl.isSylowTwoOf_subgroupOf_top
-    (CFSG.Quasithin.H13.U3.NLine.isSylowTwoOf_of_le_top hX.sylow le_sup_right)
+  sylow := Quasithin.isSylowTwoOf_subgroupOf_top''
+    (Fin257.isSylowTwoOf_of_le hX.sylow le_sup_right)
   charTwo := charTwo_top_of_le hX.charTwo
-    ((CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow).trans le_sup_right) le_top
+    ((Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow).trans le_sup_right) le_top
   noXBlock := noXBlock_sup_of_normal hX hLn
 
 theorem relIndex_two_pow_of_sup_eq_top {L : Subgroup X} (hT : IsPGroup 2 T) (hLn : L.Normal)
@@ -102,10 +103,5 @@ theorem gnA_le_map_normalizer_two_of_sup_eq_top {T₁ T₂ : Subgroup X} (hX : G
     gnA T T₂ Ls ≤ (Subgroup.normalizer (T₂ : Set X) ⊓ L).map (toStar T) :=
   gnA_le_map_normalizer_two_of_relIndex_two_pow hX hg hL hLn
     (relIndex_two_pow_of_sup_eq_top hX.sylow.2.1 hLn htop _)
-
-omit [Finite X] in
-theorem sup_subgroupOf_sup_eq_top (L T : Subgroup X) :
-    L.subgroupOf (L ⊔ T) ⊔ T.subgroupOf (L ⊔ T) = ⊤ := by
-  rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

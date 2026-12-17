@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJSuBlock
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryDvdAct
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoLayer
 import CFSG.GroupTheory.ConjKerCenter
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -12,29 +14,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.SectionRank.OddCover (diagHom coe_diagHom)
 open CFSG.RankThree.Classical (permGL)
-
-private lemma ggTBJsudB_actsDiagU_exists_units {K : Type} [Field K] {n d : ℕ}
-    {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'} {a : MulAut L'} {t : Fin d → K}
-    (ha : LineU.ActsDiagU φ a t) :
-    ∃ (σ : Fin d → Kˣ) (hD : diagHom d σ ∈
-        Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K))),
-      (∀ k, ((σ k : Kˣ) : K) = t k) ∧
-        ∀ s : ↥(unitarySU 2 n K d), a (φ s) = φ (LineU.conjN (diagHom d σ) hD s) := by
-  obtain ⟨D, hD, hDt, hact⟩ := ha
-  have h0 : ∀ k, t k ≠ 0 := fun k => LineU.diag_ne_zero_of_eq hDt k
-  set σ : Fin d → Kˣ := fun k => Units.mk0 (t k) (h0 k) with hσ
-  have hDσ : D = diagHom d σ := by
-    apply Units.ext
-    rw [hDt, coe_diagHom]
-    rfl
-  subst hDσ
-  exact ⟨σ, hD, fun k => rfl, hact⟩
-
-private lemma ggTBJsudB_conj_mul_conj {L' : Type} [Group L'] (y : MulAut L') (l : L') :
-    y * MulAut.conj l * y⁻¹ = MulAut.conj (y l) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply]
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 private lemma ggTBJsudB_suPairs_conj {K : Type} [Field K] {n d : ℕ} {L' : Type} [Group L']
     {φ : ↥(unitarySU 2 n K d) →* L'} {y : MulAut L'} {σ : Fin d → Kˣ}
@@ -47,7 +26,7 @@ private lemma ggTBJsudB_suPairs_conj {K : Type} [Field K] {n d : ℕ} {L' : Type
   rw [hvu]
   simp only [MonoidHom.comp_apply]
   rw [← hact u]
-  exact ggTBJsudB_conj_mul_conj y (φ u)
+  exact mul_conj_mul_inv y (φ u)
 
 private lemma ggTBJsudB_ggFix_conj_centralizer {L' : Type} [Group L'] (y : MulAut L') :
     ggFix (MulAut.conj y) = Subgroup.centralizer ({y} : Set (MulAut L')) := by
@@ -55,28 +34,6 @@ private lemma ggTBJsudB_ggFix_conj_centralizer {L' : Type} [Group L'] (y : MulAu
   rw [mem_ggFix, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
     mul_inv_eq_iff_eq_mul]
   exact eq_comm
-
-private lemma ggTBJsudB_scalar_mem_center {K : Type} [Field K] {n d : ℕ}
-    {g : ↥(unitarySU 2 n K d)} {c : K}
-    (hc : ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal (fun _ => c)) :
-    g ∈ Subgroup.center ↥(unitarySU 2 n K d) := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  apply Subtype.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul]
-  apply Units.ext
-  ext i j
-  simp only [Units.val_mul, hc, Matrix.mul_diagonal, Matrix.diagonal_mul]
-  exact mul_comm _ c
-
-private lemma ggTBJsudB_le_of_le_sup_center {G : Type*} [Group G] {H K : Subgroup G}
-    (hH : ⁅H, H⁆ = H) (h : H ≤ K ⊔ Subgroup.center G) : H ≤ K := by
-  rw [← hH]
-  calc ⁅H, H⁆ ≤ ⁅K ⊔ Subgroup.center G, K ⊔ Subgroup.center G⁆ := Subgroup.commutator_mono h h
-    _ = ⁅K, K⁆ :=
-      CFSG.ComponentClassification.CentralExtensions.commutator_sup_central K (Subgroup.center G)
-        le_rfl
-    _ ≤ K := Subgroup.commutator_le_self K
 
 theorem ggTBJ_sud_blockData {K : Type} [Field K] [Finite K] {n d : ℕ}
     (hK : UnitaryFieldData 2 n K) (hn : 2 ≤ n)
@@ -114,7 +71,7 @@ theorem ggTBJ_sud_blockData {K : Type} [Field K] [Finite K] {n d : ℕ}
       have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
       omega)
     have hker_conj : (MulAut.conj : L' →* MulAut L').ker = Subgroup.center L' :=
-      CFSG.GroupTheory.ker_conj_eq_center
+      LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj
     have hkerψ : (MulAut.conj.comp φ : ↥(unitarySU 2 n K (m + 1)) →* MulAut L').ker ≤
         Subgroup.center ↥(unitarySU 2 n K (m + 1)) := by
       intro g hg
@@ -131,7 +88,7 @@ theorem ggTBJ_sud_blockData {K : Type} [Field K] [Finite K] {n d : ℕ}
             _ = φ s * φ g * (φ g)⁻¹ * (φ s)⁻¹ := by rw [← h1]
             _ = 1 := by group
         obtain ⟨c, hc⟩ := hφker (g * s * g⁻¹ * s⁻¹) hcomm
-        refine ggTBJsudB_scalar_mem_center (c := c) ?_
+        refine ggQTUf_scalar_mem_center (c := c) ?_
         have he : MulAut.conj g s * s⁻¹ = g * s * g⁻¹ * s⁻¹ := by rw [MulAut.conj_apply]
         rw [he]
         exact hc
@@ -146,7 +103,7 @@ theorem ggTBJ_sud_blockData {K : Type} [Field K] [Finite K] {n d : ℕ}
         rwa [MulAut.conj_apply] at h
       calc s * g = (g * s * g⁻¹) * g := by rw [hs]
         _ = g * s := by group
-    obtain ⟨σ, hDσ, hσt, hσact⟩ := ggTBJsudB_actsDiagU_exists_units hy
+    obtain ⟨σ, hDσ, hσt, hσact⟩ := SmallU.actsDiagU_exists_units hy
     have hySuPairs : (y, diagHom (m + 1) σ) ∈
         SUTorus.suPairs (MulAut.conj.comp φ) :=
       ggTBJsudB_suPairs_conj hDσ hσact
@@ -155,7 +112,7 @@ theorem ggTBJ_sud_blockData {K : Type} [Field K] [Finite K] {n d : ℕ}
           Subgroup.centralizer ({y} : Set (MulAut L'))) := by
       have hkerπ : (MulAut.conj : L' →* MulAut L').ker ≤ Subgroup.center L' := hker_conj.le
       have hc : ∀ l : L', MulAut.conj y (MulAut.conj l) = MulAut.conj (y l) :=
-        fun l => ggTBJsudB_conj_mul_conj y l
+        fun l => mul_conj_mul_inv y l
       have hnorm := USixTwo.fix_normal_comap (π := (MulAut.conj : L' →* MulAut L'))
         (a := y) (ab := MulAut.conj y) hkerπ hc
       have hle : ggFix y ≤
@@ -204,7 +161,7 @@ theorem ggTBJ_sud_blockData {K : Type} [Field K] [Finite K] {n d : ℕ}
     have hKI : IsComponentOf
         ((TableBUE.blockSU (K := K) (n := n) I).map (MulAut.conj.comp φ))
         ((MulAut.conj.comp φ).range ⊓ Subgroup.centralizer ({y} : Set (MulAut L'))) :=
-      ⟨isSubnormal_le_of_assembly hblock, hblock,
+      ⟨IsSubnormal.le hblock, hblock,
         SURepair.isQuasisimple_map_blockSU_of_two_le hK hn hkerψ hI2⟩
     have hJeq' : J.map (MulAut.conj : L' →* MulAut L') =
         (TableBUE.blockSU (K := K) (n := n) I).map (MulAut.conj.comp φ) := by
@@ -221,7 +178,7 @@ theorem ggTBJ_sud_blockData {K : Type} [Field K] [Finite K] {n d : ℕ}
         exact commutator_ne_bot_of_isQuasisimple hJ'.2.2 h2
     have hkerφ : φ.ker ≤ Subgroup.center ↥(unitarySU 2 n K (m + 1)) := fun g hg => by
       obtain ⟨c, hc⟩ := hφker g (MonoidHom.mem_ker.mp hg)
-      exact ggTBJsudB_scalar_mem_center (c := c) hc
+      exact ggQTUf_scalar_mem_center (c := c) hc
     have hJeq : J = (TableBUE.blockSU (K := K) (n := n) I).map φ := by
       have hmap : J.map (MulAut.conj : L' →* MulAut L') =
           ((TableBUE.blockSU (K := K) (n := n) I).map φ).map
@@ -255,7 +212,7 @@ theorem ggTBJ_sud_blockData {K : Type} [Field K] [Finite K] {n d : ℕ}
       rw [TableBUE.mem_blockSU, LineU.coe_permSU]
       exact TableBUE.isBlockOn_permGL_swap ha hb
     · intro a s ha hs l hl
-      obtain ⟨σ', hD', hσ't, hσ'act⟩ := ggTBJsudB_actsDiagU_exists_units ha
+      obtain ⟨σ', hD', hσ't, hσ'act⟩ := SmallU.actsDiagU_exists_units ha
       rw [hJeq] at hl
       obtain ⟨u, hu, rfl⟩ := hl
       have hσ'const : ∀ i ∈ I, ∀ j ∈ I, σ' i = σ' j := by

@@ -48,8 +48,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.J4Words
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
@@ -58,6 +56,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -142,7 +144,7 @@ theorem ry_all (c : Nat) (hc : c < 2) : ∀ x < 8330,
   have e : Nat.add (Nat.mul (x / 170) 170) (x % 170) = x := by
     change x / 170 * 170 + x % 170 = x
     exact Nat.div_add_mod' x 170
-  rw [strictB_val, e, bAnd_iff] at h1
+  rw [CFSG.KS.PF.strictB_eqP, e, bAnd_iff] at h1
   exact ⟨Nat.eq_of_beq_eq_true h1.1,
     (Nat.eq_of_beq_eq_true h1.2).trans (wHe_ev hv (wb_parts.2.2 c hc) x hx)⟩
 
@@ -191,7 +193,7 @@ theorem xw_all (c : Nat) (hc : c < 2) : ∀ x < 8330, pmR (RX c) x = wHe (HWi (N
   have e : Nat.add (Nat.mul (x / 170) 170) (x % 170) = x := by
     change x / 170 * 170 + x % 170 = x
     exact Nat.div_add_mod' x 170
-  rw [strictB_val, e] at h1
+  rw [CFSG.KS.PF.strictB_eqP, e] at h1
   exact Nat.eq_of_beq_eq_true h1
 
 theorem card_cent_eq (c : Nat) (hc : c < 2) :
@@ -253,7 +255,7 @@ theorem gparts : (vldH 0 = true ∧ E 0 = 1) ∧ (∀ i < 2, vldH (QG i) = true)
 
 theorem qg_zero (j : Nat) (hj : ¬ j < 2) : QG j = 0 := by
   unfold QG
-  rw [blt_false hj]
+  rw [CFSG.blt_false hj]
 
 theorem qg_valid (j : Nat) : vldH (QG j) = true := by
   by_cases hj : j < 2
@@ -278,7 +280,7 @@ theorem exists_conj (x : Equiv.Perm (Fin 8330)) (hx : x ∈ heP) (hxo : orderOf 
       3 ^ (Nat.card heP).factorization 3 := by
     rw [gc_card baseF bs_lt codes hQ qL_mem, card_heP,
       show (4030387200 : ℕ) = 3 ^ 3 * 149273600 by norm_num,
-      CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_three (by norm_num)]
+      CFSG.factorization_pow_mul Nat.prime_three (by norm_num)]
     norm_num
   obtain ⟨hv, -, ⟨-, h1⟩, -, -⟩ := gcOK_parts hQ
   have hlines : ∀ g ∈ closure {g | ∃ t < 2, E (QG t) = g}, g ^ 3 = 1 →
@@ -291,7 +293,7 @@ theorem exists_conj (x : Equiv.Perm (Fin 8330)) (hx : x ∈ heP) (hxo : orderOf 
     · right
       have h := allN_spec kQL (i - 1) (by omega)
       have ei : Nat.add (i - 1) 1 = i := Nat.sub_add_cancel hi0
-      rw [strictB_val, ei, bAnd_iff, bAnd_iff, bAnd_iff,
+      rw [CFSG.KS.PF.strictB_eqP, ei, bAnd_iff, bAnd_iff, bAnd_iff,
         Nat.blt_eq, Nat.blt_eq, Nat.blt_eq] at h
       obtain ⟨hj, ⟨-, he⟩, heq⟩ := h
       have hLv : vldH (LN (QJ i)) = true := (bAnd_iff _ _).1 (allN_spec kQH _ hj) |>.1
@@ -329,7 +331,7 @@ theorem gb_all : ∀ x < 8330, (∀ i < 2, pm (QGX.F i) x = evH (QG i) x) ∧
   have e : Nat.add (Nat.mul (x / 170) 170) (x % 170) = x := by
     change x / 170 * 170 + x % 170 = x
     exact Nat.div_add_mod' x 170
-  rw [strictB_val, e, bAnd_iff] at h1
+  rw [CFSG.KS.PF.strictB_eqP, e, bAnd_iff] at h1
   exact ⟨fun i hi => (Nat.eq_of_beq_eq_true (allN_spec h1.1 i hi)).trans
       (wHe_ev (gparts.2.1 i hi) (wb_parts.1 i hi) x hx),
     fun i hi => (Nat.eq_of_beq_eq_true (allN_spec h1.2 i hi)).trans
@@ -375,7 +377,7 @@ theorem cg_valid (j : Nat) : vldH (CG j) = true := by
   · exact (gparts.2.2 j hj).1
   · have : CG j = 0 := by
       unfold CG
-      rw [blt_false hj]
+      rw [CFSG.blt_false hj]
     rw [this]
     exact gparts.1.1
 
@@ -385,7 +387,7 @@ theorem qg_mem (j : Nat) : E (QG j) ∈ closure (CFSG.RankThree.Native.permsA 83
     exact subset_closure ⟨j, by rw [Set.mem_ofPred_eq, bindQ.1]; exact hj, rfl⟩
   · have : QG j = 0 := by
       unfold QG
-      rw [blt_false hj]
+      rw [CFSG.blt_false hj]
     rw [this, gparts.1.2]
     exact one_mem _
 
@@ -395,7 +397,7 @@ theorem cg_mem (j : Nat) : E (CG j) ∈ closure (CFSG.RankThree.Native.permsA 83
     exact subset_closure ⟨j, by rw [Set.mem_ofPred_eq, bindC.1]; exact hj, rfl⟩
   · have : CG j = 0 := by
       unfold CG
-      rw [blt_false hj]
+      rw [CFSG.blt_false hj]
     rw [this, gparts.1.2]
     exact one_mem _
 
@@ -443,7 +445,7 @@ theorem c0clos : closure (CFSG.RankThree.Native.permsA 8330 heS3C0Gens) =
     have hv := (gcOK_parts hgc).1
     have hG0 : ∀ j, ¬ j < 2 → S3G j = 0 := fun j hj => by
       unfold S3G
-      rw [blt_false hj]
+      rw [CFSG.blt_false hj]
     have hG : ∀ j, vldH (S3G j) = true := fun j => by
       by_cases hj : j < 2
       · exact (gcOK_parts hgc).2.1 j hj
@@ -558,16 +560,16 @@ theorem core0 : CFSG.Open.GLAPPrimeCoreOf 3 (centralizer {yP 0} ⊓ heP) = ⊥ :
   rcases prime_dvd_7560 hp hd with rfl | rfl | rfl | rfl
   · refine ⟨h2C, ?_, h2w⟩
     rw [ite_eq_left rfl, h2c, show (7560 : ℕ) = 2 ^ 3 * 945 by norm_num,
-      CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_two (by norm_num)]
+      CFSG.factorization_pow_mul Nat.prime_two (by norm_num)]
     norm_num
   · exact absurd rfl h3
   · refine ⟨h5C, ?_, h5w⟩
     rw [ite_eq_right (by norm_num), ite_eq_left rfl, h5c, show (7560 : ℕ) = 5 ^ 1 * 1512 by norm_num,
-      CFSG.RankThree.PartOne.factorization_pow_mulG (by norm_num) (by norm_num)]
+      CFSG.factorization_pow_mul (by norm_num) (by norm_num)]
     norm_num
   · refine ⟨h7C, ?_, h7w⟩
     rw [ite_eq_right (by norm_num), ite_eq_right (by norm_num), h7c, show (7560 : ℕ) = 7 ^ 1 * 1080 by norm_num,
-      CFSG.RankThree.PartOne.factorization_pow_mulG (by norm_num) (by norm_num)]
+      CFSG.factorization_pow_mul (by norm_num) (by norm_num)]
     norm_num
 
 theorem core1 : CFSG.Open.GLAPPrimeCoreOf 3 (centralizer {yP 1} ⊓ heP) = ⊥ := by
@@ -584,13 +586,13 @@ theorem core1 : CFSG.Open.GLAPPrimeCoreOf 3 (centralizer {yP 1} ⊓ heP) = ⊥ :
   rcases prime_dvd_7560 hp hd' with rfl | rfl | rfl | rfl
   · refine ⟨h2C, ?_, h2w⟩
     rw [ite_eq_left rfl, h2c, show (504 : ℕ) = 2 ^ 3 * 63 by norm_num,
-      CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_two (by norm_num)]
+      CFSG.factorization_pow_mul Nat.prime_two (by norm_num)]
     norm_num
   · exact absurd rfl h3
   · exact absurd hd (by norm_num)
   · refine ⟨h7C, ?_, h7w⟩
     rw [ite_eq_right (by norm_num), h7c, show (504 : ℕ) = 7 ^ 1 * 72 by norm_num,
-      CFSG.RankThree.PartOne.factorization_pow_mulG (by norm_num) (by norm_num)]
+      CFSG.factorization_pow_mul (by norm_num) (by norm_num)]
     norm_num
 
 theorem facts :

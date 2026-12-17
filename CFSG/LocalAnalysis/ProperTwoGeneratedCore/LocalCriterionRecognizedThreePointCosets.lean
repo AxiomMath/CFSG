@@ -23,7 +23,7 @@ theorem cosetProjection_mk (f : G →* Q) (H : Subgroup G) (g : G) :
 theorem cosetProjection_smul (f : G →* Q) (H : Subgroup G)
     (g : G) (omega : G ⧸ H) :
     cosetProjection f H (g • omega) = f g • cosetProjection f H omega := by
-  refine Quotient.inductionOn' omega fun a => ?_
+  refine Quotient.inductionOn omega fun a => ?_
   change QuotientGroup.mk (f (g * a)) =
     (QuotientGroup.mk (f g * f a) : Q ⧸ H.map f)
   rw [map_mul]
@@ -31,8 +31,8 @@ theorem cosetProjection_smul (f : G →* Q) (H : Subgroup G)
 theorem cosetProjection_injective (f : G →* Q) (H : Subgroup G)
     (hker : f.ker ≤ H) : Function.Injective (cosetProjection f H) := by
   intro omega eta
-  refine Quotient.inductionOn' omega fun a => ?_
-  refine Quotient.inductionOn' eta fun b => ?_
+  refine Quotient.inductionOn omega fun a => ?_
+  refine Quotient.inductionOn eta fun b => ?_
   intro h
   apply Quotient.sound
   change QuotientGroup.leftRel H a b
@@ -46,7 +46,7 @@ theorem cosetProjection_injective (f : G →* Q) (H : Subgroup G)
 theorem cosetProjection_surjective (f : G →* Q) (H : Subgroup G)
     (hf : Function.Surjective f) : Function.Surjective (cosetProjection f H) := by
   intro omega
-  refine Quotient.inductionOn' omega fun q => ?_
+  refine Quotient.inductionOn omega fun q => ?_
   obtain ⟨g, rfl⟩ := hf q
   exact ⟨QuotientGroup.mk g, rfl⟩
 

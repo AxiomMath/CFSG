@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S97RYData
 import CFSG.Certificates.Kernel.S97RYKSound
 import Certificates.Kernel.S97RYK.Checks
+import CFSG.Shared.Certificates.Kernel.S97RYKSound
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG.KC.S97RYK CFSG.LargeExtraspecial.S11.PairCheck CFSG.CGT.Timmesfeld75.W
 
 private theorem a9_mem (l : Int) : a9gens l ∈ [a9tA, a9tAi, a9tB, a9tBi, CFSG.Sporadic.Th.Native.idT 9] := by
   unfold a9gens
-  split_ifs <;> simp
-
-private theorem m22_mem (l : Int) :
-    m22gens l ∈ [m22tA, m22tAi, m22tB, m22tBi, CFSG.Sporadic.Th.Native.idT 22] := by
-  unfold m22gens
   split_ifs <;> simp
 
 open CFSG.LargeExtraspecial.S11.PairCheck in

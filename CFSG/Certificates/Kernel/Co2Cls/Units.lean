@@ -33,8 +33,6 @@ theorem isUnit_of_mem_closure {s : Set M} (hs : ∀ x ∈ s, IsUnit x) {x : M}
 
 variable [Finite M]
 
-instance finite_units : Finite Mˣ := Finite.of_injective (fun u : Mˣ => (u : M)) fun _ _ => Units.ext
-
 @[expose] def unitsIn (S : Submonoid M) : Subgroup Mˣ where
   carrier := {u | (u : M) ∈ S}
   one_mem' := S.one_mem

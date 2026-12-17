@@ -36,6 +36,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
+import CFSG.Shared.Mathlib.Order.Lattice
 
 @[expose] public section
 
@@ -49,30 +50,14 @@ open CertificateChecks.KernelMisc.TitsPrim8077
 
 namespace CertificateChecks.TitsStrong8077
 
-theorem textLines_nl (cs : List Char) :
-    CFSG.YGroups.ModelNative.textLines (String.ofList ('\n' :: cs)) =
-      CFSG.YGroups.ModelNative.textLines (String.ofList cs) := by
-  rw [CFSG.KS.DecLines.textLines_ofList, CFSG.KS.DecLines.textLines_ofList,
-    List.splitOnP_cons_eq_ite_modifyHead]
-  simp
-
-theorem textLines_zero (cs : List Char) :
-    CFSG.YGroups.ModelNative.textLines (String.ofList ('0' :: '\n' :: cs)) =
-      "0" :: CFSG.YGroups.ModelNative.textLines (String.ofList cs) := by
-  rw [CFSG.KS.DecLines.textLines_ofList, CFSG.KS.DecLines.textLines_ofList,
-    List.splitOnP_cons_eq_ite_modifyHead, List.splitOnP_cons_eq_ite_modifyHead]
-  simp
-
-theorem ab_chars : TitsAbC.chars = '\n' :: TitsAbC.chars.tail := by decide +kernel
-
 theorem words_eq : titsAbWords = abW := by
   have h := (CFSG.KC.YModel.decBind_chain (by decide) TitsAbT.ok).2
-  rw [← CFSG.KC.YModel.charsOf_eq, TitsOut.abChars, ab_chars] at h
+  rw [← CFSG.KC.YModel.charsOf_eq, TitsOut.abChars, Batch8075.ab_chars] at h
   unfold CFSG.YGroups.ModelNative.chainWords at h
   rw [textLines_zero] at h
   have e : titsAbWords = (CFSG.KC.YModel.linesW (CFSG.KC.YModel.lget TitsAbT.El) 32
       (fun L => CFSG.KC.YModel.joinW 32 (CFSG.KC.YModel.lgetL TitsAbT.Cl L)) TitsAbT.lines).toList := by
-    rw [titsAbWords, TitsAbC.eq, ab_chars, textLines_nl, ← h]
+    rw [titsAbWords, TitsAbC.eq, Batch8075.ab_chars, Batch8071.textLines_nl, ← h]
     simp
   rw [e]
   rfl
@@ -85,14 +70,6 @@ theorem split {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
   cases a
   · exact absurd h Bool.false_ne_true
   · exact ⟨rfl, h⟩
-
-theorem letters₀ : lettersOK 2 (titsAbWords.getD 0 []) = true := by
-  rw [words_eq, ← CFSG.KS.Co2SShape.lettersK_eq]
-  exact (@split (lettersK 2 (abW.getD 0 [])) (lettersK 2 (abW.getD 1 [])) letters).1
-
-theorem letters₁ : lettersOK 2 (titsAbWords.getD 1 []) = true := by
-  rw [words_eq, ← CFSG.KS.Co2SShape.lettersK_eq]
-  exact (@split (lettersK 2 (abW.getD 0 [])) (lettersK 2 (abW.getD 1 [])) letters).2
 
 theorem gdA : Gd A := Gd_WD _
 
@@ -109,7 +86,7 @@ theorem pwords_eq : titsPairWords = TitsPCT.words.toArray := by
       CFSG.YGroups.ModelNative.chainWords (String.ofList (CFSG.KC.YModel.charsOf TitsPCT.CH)) := by
     rw [TitsPCT.eq]
     unfold CFSG.YGroups.ModelNative.chainWords
-    simp only [List.replicate_one, List.append_eq, List.singleton_append, textLines_nl]
+    simp only [List.replicate_one, List.append_eq, List.singleton_append, Batch8071.textLines_nl]
   rw [titsPairWords, e, h]
   rfl
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineTwoOneEscape
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111OneSmallKappa
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineOneThreeProof
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineCompetitorSplit
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -94,7 +95,7 @@ theorem isCyclic_center_of_d1KBar_eq_bot (h74 : AGL81SevenFourTwo) (hOut : KFact
         Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _)]
     rw [Subgroup.relIndex, hBS]
     exact S.not_dvd_index
-  have hBN := isSylowIn_of_isSylowIn_inf hBin (normalizer_le_of_isAGLQ_escape he hBQ)
+  have hBN := isSylowIn_of_isSylowIn_inf hBin (normalizer_le_of_isAGLQ_of_escape he hBQ)
   set T : Sylow p N := hBN.toSylow with hT
   have hTB : (T : Subgroup N).map N.subtype = B := by
     rw [hT, CFSG.Quasithin.IsSylowIn.coe_toSylow]

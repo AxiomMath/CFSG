@@ -1,11 +1,12 @@
 module
 
-public import Certificates.Certificate16981
 
 public import CFSG.GF2Type.Smith1979.GammaU.SigmaBase
 import all CFSG.GF2Type.Smith1979.GammaU.SigmaBase
 
 public import CFSG.GF2Type.Smith1979.GammaU.ResidualPairBase
+import Certificates.Kernel.GammaU.SigmaFacts
+public import CFSG.GF2Type.Smith1979.GammaU.SigmaFacts
 
 public section
 
@@ -23,7 +24,7 @@ section
 variable (hi : i = 0 ∨ i = 1)
 include hi
 
-theorem facts : SigmaFacts i := Certificates.certificate16981 i hi
+theorem facts : SigmaFacts i := KD.GUS.sigmaFacts i hi
 
 theorem orbit_subset : ∀ U ∈ n2 i, ∃ y ∈ s45 i, U (vecOf a0) = vecOf y := (facts hi).orbit_subset
 

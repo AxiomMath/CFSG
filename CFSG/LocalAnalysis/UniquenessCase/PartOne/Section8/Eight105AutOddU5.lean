@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUAut
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.WittTransport
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearData
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -14,8 +15,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.AutOdd
 open Matrix Subgroup
 open CFSG.Assembly.LowTwoRank (StatedProj StatedSU)
 open CFSG.Open (StatedScalars)
-open CFSG.LieType.Universal.Unitary (SU mem_SU isQuasisimple_statedSU_of_card equivStatedSU
-  map_center_mulEquiv)
+open CFSG.LieType.Universal.Unitary (SU mem_SU isQuasisimple_statedSU_of_card equivStatedSU)
 open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_involutive)
 open CFSG.RankThree.PartOne (suQ)
 open CFSG.RankThree.PartOne.KFU (b6 suBlock6 dvec5 diagU coe_b6 coe_suBlock6 blk6 diagU_val
@@ -1050,15 +1050,6 @@ theorem exists_unit_of_fix_suQStated (hK : Nat.card K = (2 ^ 2) ^ 2)
   rw [← mul_assoc, ← map_mul]
   simp
 
-omit [Finite K] [CharP K 2] in
-theorem zeta_sq_ne_one_of_cube {ζ : Kˣ} (h1 : ζ ≠ 1) (h3 : ζ ^ 3 = 1) :
-    ζ ^ 2 ≠ 1 := by
-  intro hζ2
-  apply h1
-  have h3' := h3
-  rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ, hζ2, one_mul] at h3'
-  exact h3'
-
 omit [Finite K] in
 theorem fieldAut_zeta_eq_zeta_or_inv {ζ : Kˣ} (h1 : ζ ≠ 1) (h2 : ζ ^ 2 ≠ 1)
     (h3 : ζ ^ 3 = 1) (φ : K ≃+* K) :
@@ -1288,7 +1279,7 @@ theorem ker_suQ_eq_ker_suQStated (hK : Nat.card K = (2 ^ 2) ^ 2) :
   have hcomap : ∀ (e : ↥(SU (unitaryInvolution K 2 2) 5) ≃* H),
       N.comap e.toMonoidHom = Subgroup.center (SU (unitaryInvolution K 2 2) 5) := by
     intro e
-    have hmap := map_center_mulEquiv e
+    have hmap := ComponentClassification.OuterAutomorphisms.center_map_equiv e
     rw [hcenter] at hmap
     ext g
     rw [Subgroup.mem_comap, ← hmap, Subgroup.mem_map]

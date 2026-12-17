@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.IVK.L2.ExistNotation
 public import CFSG.GH74.GLS.IVK.L2.Lemma12hc
 public import CFSG.GH74.GLS.IVK.L2.Lemma13
 public import CFSG.GH74.GLS.IVK.Lifted.SolvAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -20,7 +21,7 @@ theorem not_A5_le_of_isDihedralOrder {Y : Type} [Group Y] {d : ℕ} (hY : IsDihe
   obtain ⟨k, -, hk, ⟨φ⟩⟩ := hY
   obtain ⟨eX⟩ := hX
   have : NeZero k := ⟨by omega⟩
-  have := CFSG.GH74.GLS.IVK.Lifted.isSolvable_dihedral' k
+  have := isSolvable_dihedralGroup k
   have : Group.IsSolvable Y := Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
   have : Group.IsSolvable (alternatingGroup (Fin 5)) :=
     Group.isSolvable_of_isSolvable_injective (f := eX.symm.toMonoidHom) eX.symm.injective
@@ -32,22 +33,6 @@ theorem not_A5_le_of_isDihedralOrder {Y : Type} [Group Y] {d : ℕ} (hY : IsDihe
 
 theorem l2Field_K25 : L2Field K25 := by
   refine ⟨?_, ?_⟩ <;> rw [card_K25] <;> decide
-
-theorem ringAut_K25_cases (σ : K25 ≃+* K25) : σ = 1 ∨ σ = frob25 := by
-  classical
-  have : Finite (K25 ≃+* K25) := Nat.finite_of_card_ne_zero (by rw [card_ringAut]; norm_num)
-  let := Fintype.ofFinite (K25 ≃+* K25)
-  by_contra h
-  push Not at h
-  have h1 : (1 : K25 ≃+* K25) ≠ frob25 := frob25_ne_one.symm
-  have : 3 ≤ Nat.card (K25 ≃+* K25) := by
-    rw [Nat.card_eq_fintype_card]
-    have hs : ({1, frob25, σ} : Finset (K25 ≃+* K25)).card = 3 := by
-      rw [Finset.card_insert_of_notMem, Finset.card_pair (Ne.symm h.2)]
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨h1, Ne.symm h.1⟩
-    rw [← hs]; exact Finset.card_le_univ _
-  rw [card_ringAut] at this; omega
 
 omit [Finite G] in
 theorem eq_of_conjNormal_eq {L : Subgroup G} [L.Normal]
@@ -146,7 +131,7 @@ theorem isO4Minus5Pair_of_mulEquiv_psl225 {L : Subgroup G} [hLn : L.Normal] (hL2
     exact orderOf_eq_prime hyd2 (fun h => hyInn (by rw [h]; exact one_mem _))
   obtain ⟨α, -, hay⟩ := ivk_1_2h_c K25 hF L e N _ ⟨hfT, hfF⟩ hfo g hg hyo
   rw [← hyg] at hay
-  have hσ : fieldProj e yd = frob25 := (ringAut_K25_cases _).resolve_left hσ1
+  have hσ : fieldProj e yd = frob25 := (PartFour.ringAut_eq_one_or_frob25 _).resolve_left hσ1
   rw [hσ] at hay
   set ψ : L ≃* PSL225 := α.trans (toPSL e) with hψdef
   have hψ : ∀ ℓ : L, ψ (yd ℓ) = psl2FieldAut K25 frob25 (ψ ℓ) := by
@@ -161,7 +146,7 @@ theorem isO4Minus5Pair_of_mulEquiv_psl225 {L : Subgroup G} [hLn : L.Normal] (hL2
       map_one' := ite_eq_left rfl
       map_mul' := by
         intro σ τ
-        rcases ringAut_K25_cases σ with rfl | rfl <;> rcases ringAut_K25_cases τ with rfl | rfl
+        rcases PartFour.ringAut_eq_one_or_frob25 σ with rfl | rfl <;> rcases PartFour.ringAut_eq_one_or_frob25 τ with rfl | rfl
         · simp
         · simp [frob25_ne_one]
         · simp [frob25_ne_one]
@@ -173,7 +158,7 @@ theorem isO4Minus5Pair_of_mulEquiv_psl225 {L : Subgroup G} [hLn : L.Normal] (hL2
       (MulAut.conj (fg σ)).toMonoidHom.comp fn := by
     intro σ
     refine MonoidHom.ext fun m => ?_
-    rcases ringAut_K25_cases σ with rfl | rfl
+    rcases PartFour.ringAut_eq_one_or_frob25 σ with rfl | rfl
     · simp [hfg1]
     · simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hfgf]
       obtain ⟨ℓ, rfl⟩ := ψ.surjective m
@@ -188,7 +173,7 @@ theorem isO4Minus5Pair_of_mulEquiv_psl225 {L : Subgroup G} [hLn : L.Normal] (hL2
     rw [MonoidHom.mem_ker] at hx
     have hx' : fn x.left * fg x.right = 1 := hx
     rw [Subgroup.mem_bot]
-    rcases ringAut_K25_cases x.right with h | h
+    rcases PartFour.ringAut_eq_one_or_frob25 x.right with h | h
     · rw [h, hfg1, mul_one] at hx'
       have : ψ.symm x.left = 1 := Subtype.ext hx'
       have hl : x.left = 1 := by simpa using this

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.AutOnElemAb
 public import CFSG.Quasithin.Background.AutOnFixV
 public import CFSG.Quasithin.Vol2.Ch10SecC8Inner
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,26 +25,7 @@ theorem card_fixV_autOn_eq {A W : Subgroup G} [IsMulCommutative ↥W]
     Nat.card (fixV (autOn A W)) = Nat.card ↥(W ⊓ Subgroup.centralizer (A : Set G)) :=
   CFSG.Quasithin.AutOn.card_fixV_autOn_eq hA
 
-theorem isElemAbelian2_autOn {A W : Subgroup G} [IsMulCommutative ↥W] (hA : IsElemAbelian 2 A) :
-    IsElemAbelian2 (autOn A W) :=
-  CFSG.Quasithin.AutOn.isElemAbelian2_autOn hA
-
-theorem autOn_le_of_acts {A L W : Subgroup G} (hLW : L ≤ Subgroup.normalizer (W : Set G))
-    (h : ∀ a ∈ A, ∃ x ∈ L, ∀ w ∈ W, a * w * a⁻¹ = x * w * x⁻¹) : autOn A W ≤ autOn L W := by
-  rintro _ ⟨y, hy, rfl⟩
-  obtain ⟨x, hxL, hx⟩ := h y hy
-  refine ⟨⟨x, hLW hxL⟩, hxL, ?_⟩
-  ext w
-  change x * (w : G) * x⁻¹ = y * w * (y : G)⁻¹
-  exact (hx w w.2).symm
-
 variable [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem T1_le_normalizer_fsuUL (T L I : Subgroup G) :
-    T1 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-  SecA.le_normalizer_commutator
-    (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I)) inf_le_right
 
 theorem offender_bound_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     (h38 : QuasithinUnique.Vol2Native.A38ForSQTKCat) (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1)
@@ -59,7 +43,7 @@ theorem offender_bound_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     autOn_le_of_acts (le_normalizer_fsuUL T L I) fun a ha => by
       obtain ⟨x₀, hx₀, -, hv⟩ := acts_as_inner_fsuUL hyp h1011 h3 (hAT ha)
       exact ⟨x₀, hx₀, hv⟩
-  have hel := isElemAbelian2_autOn (W := fsuUL T L I) hA
+  have hel := H13.isElemAbelian2_autOn' (W := fsuUL T L I) hA
   rw [← card_autOn_eq hAN, ← card_fixV_autOn_eq hAN]
   by_cases hbot : autOn A (fsuUL T L I) = ⊥
   · rw [hbot, B1.card_bot_mul_card_fixV, h16]
@@ -123,9 +107,9 @@ theorem offender_bound_V2 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   set e := MulAut.conj t
   have hb := offender_bound_fsuUL h37 h38 hyp h1011 h484 h3 hne
     (map_conj_le_T1 h37 h38 hyp ht htn hAT) ((isElemAbelian_map_mulEquiv e).mpr hA)
-  rw [← map_conj_V2 (I := I) ht, ← centralizer_map_mulEquiv,
-    Subgroup.relIndex_map_map_of_injective _ _ e.injective, ← centralizer_map_mulEquiv,
-    ← Subgroup.map_inf_eq _ _ _ e.injective, card_map_mulEquiv] at hb
+  rw [← map_conj_V2 (I := I) ht, ← map_centralizer_mulAut,
+    Subgroup.relIndex_map_map_of_injective _ _ e.injective, ← map_centralizer_mulAut,
+    ← Subgroup.map_inf_eq _ _ _ e.injective, QuasithinUnique.card_map_equiv] at hb
   exact hb
 
 end CFSG.Quasithin.Vol2.Ch10.SecC

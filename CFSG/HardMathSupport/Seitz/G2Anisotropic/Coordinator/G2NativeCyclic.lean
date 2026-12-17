@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.G2Family
 public import CFSG.RankThree.PartOne.N143X.PRankTorus
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,7 +16,7 @@ theorem false_of_isElemAbelian_sq_of_cyclic {X : Type} [Group X] [Finite X] {p :
     (hE : ∀ x ∈ E, x ^ p = 1) (hcard : Nat.card E = p ^ 2) : False := by
   have : Fact p.Prime := ⟨hp⟩
   have hP : IsPGroup p E := fun x => ⟨1, Subtype.ext (by simpa using hE x.1 x.2)⟩
-  obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.N143X.exists_conj_map_le_of_not_dvd_index' hidx hP
+  obtain ⟨g, hg⟩ := exists_conj_map_le hidx hP
   let φ : E →* T := MonoidHom.codRestrict ((MulAut.conj g).toMonoidHom.comp E.subtype) T
     (fun x => hg ⟨x, x.2, rfl⟩)
   have hφ : Function.Injective φ := fun x y h =>

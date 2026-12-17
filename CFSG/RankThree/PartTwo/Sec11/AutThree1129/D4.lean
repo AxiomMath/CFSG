@@ -4,21 +4,13 @@ public import CFSG.RankThree.PartTwo.Sec11.AutThree1129.Generic
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofOuter
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.AutThree1129
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-theorem nine_dvd_pow_six_sub_one_of_not_three_dvd {s : ℕ} (hs : ¬ 3 ∣ s) : 9 ∣ s ^ 6 - 1 := by
-  have h3 : s % 3 ≠ 0 := fun h => hs (Nat.dvd_of_mod_eq_zero h)
-  have hcases : s % 9 = 1 ∨ s % 9 = 2 ∨ s % 9 = 4 ∨ s % 9 = 5 ∨ s % 9 = 7 ∨ s % 9 = 8 := by
-    omega
-  apply Nat.dvd_of_mod_eq_zero
-  apply Nat.sub_mod_eq_zero_of_mod_eq
-  rw [Nat.pow_mod]
-  rcases hcases with h | h | h | h | h | h <;> norm_num [h]
 
 theorem factorization_three_ne_one_of_nine_dvd {Q : ℕ} (h9 : 9 ∣ Q ^ 2 - 1) :
     (Q * (Q ^ 2 - 1)).factorization 3 ≠ 1 := by
@@ -65,7 +57,7 @@ theorem autThreeAut_d4 (hOdd : NoOuterType424D4Odd) : AutThreeAut (fun (X : Type
     KS11Lie4Proof.ThreeBAt.eq hS hJ
   have h9 : 9 ∣ Nat.card K ^ 2 - 1 := by
     rw [hK, show (n ^ 3) ^ 2 = n ^ 6 by ring]
-    exact nine_dvd_pow_six_sub_one_of_not_three_dvd hn3
+    exact nine_dvd_pow_six_sub_one hn3
   rw [hJeq, hcard] at hJf
   exact (factorization_three_ne_one_of_nine_dvd h9 hJf).elim
 

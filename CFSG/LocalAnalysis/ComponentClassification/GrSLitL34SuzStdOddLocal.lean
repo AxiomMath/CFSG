@@ -12,6 +12,12 @@ import CFSG.Sporadic.Recognition.JankoWongKleinOrder
 public import CFSG.Adapters.QiuzhenLegacy.Compat.G6.CentralizerControl
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma46W
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.Layer0
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddDefs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,12 +36,6 @@ private lemma oddIn_subgroupOf_eq_pPrimeCore (H : Subgroup G) :
     (oddIn H).subgroupOf H = pPrimeCore 2 ↥H := by
   rw [oddIn]
   exact Subgroup.subgroupOf_map_subtype_eq_self (pPrimeCore 2 ↥H)
-
-private lemma l34SuzOdd_centralizer_le_normalizer (hS : L34SuzOddSetting A t) :
-    centralizer ({t} : Set G) ≤ Subgroup.normalizer (A : Set G) :=
-  fun _ hh => (CFSG.IsStandardSubgroup.standardComponentIsStandard hS.standard)
-    |>.mem_normalizer_of_commute hS.t_mem hS.orderOf_t
-      (Subgroup.mem_centralizer_singleton_iff.mp hh)
 
 private lemma exists_fixed_lift_centerQuotient {Y : Type} [Group Y] [Finite Y]
     (α : MulAut Y) (hα : α * α = 1)
@@ -89,7 +89,7 @@ private lemma eq_one_or_eq_of_mem_oddIn_sup_zpowers {H : Subgroup G} {t x : G}
     Odd.of_dvd_nat (odd_card_oddIn H)
       (Subgroup.orderOf_dvd_natCard (oddIn H) hdO)
   have hyEq : (y : G) = 1 ∨ (y : G) = t :=
-    CFSG.Semidihedral.EscapingCentralizer.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two
+    ProperTwoGeneratedCore.involution_zpowers_elements
       ht (Subgroup.mem_subgroupOf.mp hy)
   have hd_comm : (d : G) * t = t * (d : G) := hHct d (oddIn_le H hdO)
   have hd_one_of_sq : (d : G) * (d : G) = 1 → (d : G) = 1 := by
@@ -303,7 +303,7 @@ private lemma l34SuzOdd_oddIn_inf_centralizer_eq
   have hOeq : oddIn X ⊓ H = oddIn H := by
     refine le_antisymm ?_ ?_
     · let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      exact subgroupOf_le_pPrimeCore_map (p := 2) inf_le_right
+      exact subgroupOf_le_pPrimeCore_map_local (p := 2) inf_le_right
         (Nat.coprime_two_left.mpr hKodd)
     · intro d hd
       exact ⟨hDleOX hd, oddIn_le H hd⟩
@@ -428,7 +428,7 @@ private lemma l34SuzOdd_notMem_sup_oddIn (hS : L34SuzOddSetting A t)
     rw [haeq]
     exact mul_mem hS.t_mem (inv_mem hdC)
   have haZ : a ∈ (Subgroup.center ↥A).map A.subtype := by
-    rw [CFSG.EvenSporadicStandard.map_center_eq_inf_centralizer]
+    rw [center_map_subtype_eq_inf_centralizer]
     exact ⟨ha, haC⟩
   obtain ⟨z, hz, hza⟩ := haZ
   have haOdd : Odd (orderOf a) := by
@@ -485,7 +485,7 @@ private lemma l34SuzOdd_relIndex_sup_oddIn_eq_two (hS : L34SuzOddSetting A t)
     refine le_antisymm ?_ bot_le
     intro x hx
     have hx' : x = 1 ∨ x = t :=
-      CFSG.Semidihedral.EscapingCentralizer.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two
+      ProperTwoGeneratedCore.involution_zpowers_elements
         hS.orderOf_t hx.2
     rcases hx' with h1 | ht
     · rw [h1]
@@ -712,11 +712,11 @@ theorem mem_commutator_centralizer_of_l34SuzOdd
   let vA : ↥A := ⟨v, hD.le_A hv⟩
   have hKA : K ≤ A := by
     rw [hD.K_eq]
-    exact (CFSG.Walter.Bender35.commutator_self_le
+    exact (sd_commutator_self_le
       (A ⊓ Subgroup.centralizer (V : Set G))).trans inf_le_left
   have hKleCGV : K ≤ Subgroup.centralizer (V : Set G) := by
     rw [hD.K_eq]
-    exact (CFSG.Walter.Bender35.commutator_self_le
+    exact (sd_commutator_self_le
       (A ⊓ Subgroup.centralizer (V : Set G))).trans inf_le_right
   let CA : Subgroup ↥A := Subgroup.centralizer ({vA} : Set ↥A)
   let R : Subgroup (↥A ⧸ Subgroup.center ↥A) :=
@@ -757,7 +757,7 @@ theorem conj_ne_of_l34SuzOdd
     mem_commutator_centralizer_of_l34SuzOdd hS hD hv hv1
   have hCmap : (Subgroup.centralizer ({v} : Set G)).map
       (MulAut.conj g⁻¹).toMonoidHom = Subgroup.centralizer ({t} : Set G) := by
-    rw [CFSG.Walter.map_conj_centralizer_singleton]
+    rw [map_centralizer_conj]
     congr 1
     rw [show g⁻¹ * v * (g⁻¹)⁻¹ = t by rw [inv_inv, ← hgt]; group]
   have hmapcomm : (⁅centralizer ({v} : Set G), centralizer ({v} : Set G)⁆).map
@@ -792,7 +792,7 @@ private lemma l34SuzOdd_conjAut_sq
     _ = (a : G) := by rw [hb2, hbinv, hb2]; simp
 
 omit [Finite G] in
-private lemma l34SuzOdd_centerQuotientAut_sq
+public lemma l34SuzOdd_centerQuotientAut_sq
     (hHnorm : centralizer ({t} : Set G) ≤ Subgroup.normalizer (A : Set G))
     {b : G} (hb : orderOf b = 2) (hbt : b * t = t * b) :
     CFSG.normalizerToCenterQuotientAut A (centralizer ({t} : Set G)) hHnorm
@@ -808,24 +808,6 @@ private lemma l34SuzOdd_centerQuotientAut_sq
     ext
     simpa using hb2
   rw [← map_mul, hbH2, map_one]
-
-omit [Finite G] in
-private lemma l34SuzOdd_centerQuotientAut_sigma_sq
-    (hHnorm : centralizer ({t} : Set G) ≤ Subgroup.normalizer (A : Set G))
-    {s : G} (hs : orderOf s = 2) (hst : s * t = t * s) :
-    CFSG.normalizerToCenterQuotientAut A (centralizer ({t} : Set G)) hHnorm
-        ⟨s, Subgroup.mem_centralizer_singleton_iff.mpr hst⟩ *
-      CFSG.normalizerToCenterQuotientAut A (centralizer ({t} : Set G)) hHnorm
-        ⟨s, Subgroup.mem_centralizer_singleton_iff.mpr hst⟩ = 1 := by
-  have hs2 : s * s = 1 := by
-    have h := pow_orderOf_eq_one s
-    rwa [hs, pow_two] at h
-  have hsH2 : (⟨s, Subgroup.mem_centralizer_singleton_iff.mpr hst⟩ *
-      ⟨s, Subgroup.mem_centralizer_singleton_iff.mpr hst⟩ :
-      ↥(centralizer ({t} : Set G))) = 1 := by
-    ext
-    simpa using hs2
-  rw [← map_mul, hsH2, map_one]
 
 omit [Finite G] in
 private lemma l34SuzOdd_centerQuotientAut_comm
@@ -1240,7 +1222,7 @@ theorem eq_of_commutator_mem_oddIn_of_l34SuzOdd
       ⟨s, Subgroup.mem_centralizer_singleton_iff.mpr hst⟩
   have hαb2 : αb * αb = 1 := l34SuzOdd_conjAut_sq hHnorm hb hbt
   have hβ2 : β * β = 1 := l34SuzOdd_centerQuotientAut_sq hHnorm hb hbt
-  have hσ2 : σ * σ = 1 := l34SuzOdd_centerQuotientAut_sigma_sq hHnorm hs hst
+  have hσ2 : σ * σ = 1 := l34SuzOdd_centerQuotientAut_sq hHnorm hs hst
   have hβσ : β * σ = σ * β := l34SuzOdd_centerQuotientAut_comm hHnorm hbt hst hsb
   have hβne : β ≠ 1 := l34SuzOdd_centerQuotientAut_ne_one hS hHnorm hbt hbA
   have hβcompat : ∀ y : ↥A, β (QuotientGroup.mk' (Subgroup.center ↥A) y) =

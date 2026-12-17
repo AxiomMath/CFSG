@@ -37,7 +37,7 @@ theorem orb_parts : (strictB (pidn 45 6) fun e =>
 
 theorem orbit_ut_sup : invF 5 ⊆ conjClass HN (u * t) := by
   have ho := orb_parts
-  rw [strictB_eq', Bool.and_eq_true] at ho
+  rw [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at ho
   rintro _ ⟨j, hj, rfl⟩
   obtain ⟨c, hc, e⟩ := rec_cover prep_ut ho.2 f5R_k c17_orb.2.2.2.1 c17_orb.2.2.2.2.2.2.2
     card_posF5 j hj
@@ -45,7 +45,7 @@ theorem orbit_ut_sup : invF 5 ⊆ conjClass HN (u * t) := by
 
 theorem t5_pos : ∀ j ∈ [1, 6, 8, 15, 41], j ∈ posF 13 := by
   have ho := orb_parts
-  rw [strictB_eq', Bool.and_eq_true] at ho
+  rw [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at ho
   have hk := t5R_k
   intro j hj
   have e : [1, 6, 8, 15, 41] = t5R.map fun rc => rc &&& 63 := by decide

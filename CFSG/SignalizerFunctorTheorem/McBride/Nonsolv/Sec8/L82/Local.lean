@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec8.L82.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.L74
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,13 +18,6 @@ namespace L82
 variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G → Subgroup G}
   {r : ℕ} {S : Subgroup G} {E K : Subgroup G}
 
-omit [Finite G] in
-theorem mem_normalizer_sup {X Y : Subgroup G} {a : G} (hX : a ∈ Subgroup.normalizer (X : Set G))
-    (hY : a ∈ Subgroup.normalizer (Y : Set G)) :
-    a ∈ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hX hY ⊢
-  rw [Subgroup.map_sup, hX, hY]
-
 theorem conj_mem_inf_of_mem_inf_centralizer
     (h : Counterexample p A θ) {b : G} (hb : b ∈ A)
     (hb1 : b ≠ 1) {J W₀ : Subgroup G}
@@ -33,7 +28,7 @@ theorem conj_mem_inf_of_mem_inf_centralizer
   obtain ⟨hxW, hxJ⟩ := Subgroup.mem_inf.mp hx
   have hdp := hΩ.isDirectProduct
   have hcb : c ∈ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq_singleton]
+    rw [centralizer_zpowers_om]
     exact h.isFunctor.le_centralizer b hb hb1 (lcal_le hJ hcJ)
   have hcN : c ∈ Subgroup.centralizer
       ((A ⊓ Subgroup.normalizer (J : Set G) : Subgroup G) : Set G) := by
@@ -49,7 +44,7 @@ theorem conj_mem_inf_of_mem_inf_centralizer
       rw [(hdp.isDirectPair hJ).sup_eq]
       exact y.2
     obtain ⟨j, hj, l, hl, hjl⟩ :=
-      (mem_sup_iff_of_commute (hdp.commute_sSup_diff hJ)).mp hy'
+      (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (hdp.commute_sSup_diff hJ)).mp hy'
     have h1 := hdp.coord_mul hJ hj hl
     have hyeq : (⟨j * l, mul_mem (hdp.le hJ hj) (hdp.sSup_diff_le _ Set.sdiff_subset hl)⟩ :
         ↥(θ b)) = y := Subtype.ext hjl
@@ -109,7 +104,7 @@ theorem fitting_smear_le
   have hDW : thetaOf θ A ≤ W₀ := le_sup_left
   have hZW : zOf S ≤ W₀ := le_sup_right
   have hAW : A ≤ Subgroup.normalizer (W₀ : Set G) := fun a ha =>
-    mem_normalizer_sup (h.isFunctor.normalizes_thetaOf le_rfl ha)
+    mem_normalizer_sup' (h.isFunctor.normalizes_thetaOf le_rfl ha)
       (mem_normalizer_zOf (Counterexample.normalizes_of_isSr hS ha))
   have hYJ : W₀ ⊓ J ≤ J := inf_le_right
   have hY1 : W₀ ⊓ J ≠ ⊥ := by

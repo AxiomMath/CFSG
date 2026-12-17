@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -111,10 +113,6 @@ section Commutant
 
 variable {F : Type} [Field F]
 
-theorem s4_eq_zero_of_neg_eq_self (h2 : (2 : F) ≠ 0) {x : F} (h : -x = x) : x = 0 := by
-  have : (2 : F) * x = 0 := by linear_combination (-1 : F) * h
-  exact (mul_eq_zero.1 this).resolve_left h2
-
 theorem s4_eq_scalar_of_commute_gens (h2 : (2 : F) ≠ 0) {M : Matrix (Fin 3) (Fin 3) F}
     (ha : M * ((s4Da : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = ((s4Da : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) * M)
     (hb : M * ((s4Db : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = ((s4Db : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) * M)
@@ -189,24 +187,10 @@ section Nine
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem two_ne_zero_of_card_nine (hF : Nat.card F = 9) : (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hchar : CharP F 3 :=
-    charP_of_card_eq_prime_pow (p := 3) (f := 2) (by rw [← Nat.card_eq_fintype_card, hF]; norm_num)
-  intro h
-  have h' : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff F 3] at h'
-  omega
-
 theorem pow_nine_eq_self (hF : Nat.card F = 9) (x : F) : x ^ 9 = x := by
   have : Fintype F := Fintype.ofFinite F
   rw [← hF, Nat.card_eq_fintype_card]
   exact FiniteField.pow_card x
-
-theorem eq_one_of_pow_three_eq_one_nine (hF : Nat.card F = 9) {c : F} (h : c ^ 3 = 1) : c = 1 :=
-  calc c = c ^ 9 := (pow_nine_eq_self hF c).symm
-    _ = (c ^ 3) ^ 3 := by ring
-    _ = 1 := by rw [h]; norm_num
 
 theorem scalars_eq_bot_of_card_nine (hF : Nat.card F = 9) : scalars 3 F = ⊥ := by
   rw [eq_bot_iff]

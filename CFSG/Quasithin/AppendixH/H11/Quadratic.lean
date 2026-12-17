@@ -15,12 +15,12 @@ theorem two_mul_rk_lt_rkIdx_of_isQuadratic [Finite V]
     (hAe : IsElemAbelian2 A) (hne : A ≠ ⊥) (hq : IsQuadratic A) :
     2 * rk ↥A < rkIdx (fixV A) := by
   obtain ⟨e, he⟩ := m12_std h
-  have hc := CFSG.Quasithin.B45Mat.card_eq_two_pow_rk hAe
+  have hc := B1.card_elemAbelian hAe
   have hk := m12_card_le hLM h hAM hAe hc
   obtain ⟨g, l, hind, hpred, hchain⟩ := exists_chainModel psi12 rhoC12_m24Pair_injective phi12
     (T12s2.toSub_injective _ _) card_T12s2 (fun _ h1 h2 => T12s2.mem_invols h1 h2)
     ((forallGreedyP_eq pos12s2_eq _ _ []).symm.trans
-      (forallGreedyAll_le 4 [] CFSG.Quasithin.B45Mat.quad_searches.2.2.2.2 _ hk)) e
+      (forallGreedyAll_le 4 [] Certificates.certificate260400.2.2.2.2 _ hk)) e
     (map_le_of_normalizer hLM he normalizer_rhoC12 hAM) hAe hc
   exact CFSG.Quasithin.B45Mat.lt_of_predQ hpred (chainAct12 e g) hchain
     (chainAut_injective rhoC12_m24Pair_injective (T12s2.toSub_injective _ _) g) hind
@@ -55,7 +55,7 @@ theorem rk_eq_two_and_four_lt_rkIdx_of_isQuadratic [Finite V] [Finite (MulAut V)
   have hA_ge : 2 ≤ rk ↥A := by
     by_contra hlt
     push Not at hlt
-    have hcardA : Nat.card A = 2 ^ rk ↥A := CFSG.Quasithin.B45Mat.card_eq_two_pow_rk hAe
+    have hcardA : Nat.card A = 2 ^ rk ↥A := B1.card_elemAbelian hAe
     have hdvd : Nat.card A ∣ 2 := by
       rw [hcardA]
       have h0 : rk ↥A = 0 ∨ rk ↥A = 1 := by omega

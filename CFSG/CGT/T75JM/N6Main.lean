@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.T75JM.N6Sem6
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,7 +17,7 @@ variable {G : Type*} [Group G] {T : Subgroup G}
 theorem exists_coords (hcomm : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) (hsq : ∀ a ∈ T, a ^ 2 = 1)
     (h16 : Nat.card T = 16) : Nonempty (Coords T) := by
   have : Finite T := Nat.finite_of_card_ne_zero (by omega)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := T) (n := 4)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := T) (n := 4)
     (fun a b => Subtype.ext (hcomm a a.2 b b.2)) (fun a => Subtype.ext (hsq a a.2))
     (by rw [h16]; norm_num)
   exact ⟨Coords.ofEquiv e⟩
@@ -30,10 +33,6 @@ theorem cols_ext {A B : Cols} (h : ∀ i : Fin 4, applyC A (2 ^ i.val) = applyC 
   obtain ⟨b0, b1, b2, b3⟩ := B
   simp only [Cols.col] at h0 h1 h2 h3
   simp [h0, h1, h2, h3]
-
-theorem card_a6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
 
 @[expose] def tGen (i : Fin 4) : PG 6 rels6 := PresentedGroup.of (⟨2 + i.val, by omega⟩ : Fin 6)
 
@@ -148,7 +147,7 @@ theorem exists_mulEquiv_normalizer (hcomm : ∀ a ∈ T, ∀ b ∈ T, a * b = b 
     exact Φ.range.mul_mem hr (hSR (hT _))
   have hcardN : Nat.card (Subgroup.normalizer (T : Set G)) = 5760 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Tn]
-    have hq : Nat.card (NQ T) = 360 := (Nat.card_congr φ.toEquiv).trans card_a6
+    have hq : Nat.card (NQ T) = 360 := (Nat.card_congr φ.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     have ht : Nat.card Tn = 16 :=
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe Subgroup.le_normalizer).toEquiv).trans h16
     rw [hq, ht]

@@ -22,7 +22,7 @@ theorem involution_mem_R_seven
   have hu2' : orderOf u = 2 := orderOf_eq_prime (by rwa [sq]) hu1
   have hsimple : IsSimpleGroup (kBar K) := Back.isSimpleGroup_of_hasL2Model hK7
   have hnonab : ∃ a b : kBar K, a * b ≠ b * a :=
-    Back.nonab_of_quasisimple (TwoThin.isQuasisimple_hat hh.twoTerminal.1.2.2)
+    PumpCalc.exists_noncomm_of_isQuasisimple' (TwoThin.isQuasisimple_hat hh.twoTerminal.1.2.2)
   have hR := (hh.R_eq hsimple hnonab).1
   have huC : u ∈ centralizer ({x} : Set G) := hh.sylowT.le huT
   have huM : u ∈ M := hh.centralizer_le huC
@@ -56,7 +56,7 @@ theorem b_lemma113_L27_of
   have hnoV2 : ¬ ∃ (x' y' : G) (K' : Subgroup G), IsV2Triple x' y' K' := by
     intro hex
     rcases p91.2.2.2 hex with h5 | h7
-    · have := card_eq_of_hasL2Model_five h5
+    · have := Th2.L625.card_of_l2_five h5
       omega
     · obtain ⟨e⟩ := h7
       have h2520 : Nat.card (kBar K) = 2520 := by
@@ -72,7 +72,7 @@ theorem b_lemma113_L27_of
   subst hKL
   have hsK : IsSimpleGroup (kBar K) := Back.isSimpleGroup_of_hasL2Model hK7
   have hnK : ∃ a b : kBar K, a * b ≠ b * a :=
-    Back.nonab_of_quasisimple (TwoThin.isQuasisimple_hat hh.a.twoTerminal.1.2.2)
+    PumpCalc.exists_noncomm_of_isQuasisimple' (TwoThin.isQuasisimple_hat hh.a.twoTerminal.1.2.2)
   obtain ⟨-, hcommPQ, -⟩ := hh.a.R_eq hsK hnK
   have hQabel := (forall_of_isElementaryAbelian p91.1.1).1
   have hQR : ∀ q ∈ Q, ∀ r ∈ (T ⊓ K) ⊔ Q, q * r = r * q := fun q hq r hr =>

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.A7Six.Sylow
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.Engine
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -671,7 +672,7 @@ private theorem wP_sup_unique {Rs : Subgroup (X ⧸ gnC T)}
   have hNcoatom : IsCoatom (N.subgroupOf (c.wP P ⊔ Rs)) :=
     B6.isMaxSubgroupIn_top_iff.mp (B6.isMaxSubgroupIn_top_subgroupOf hN)
   have hKcoatom : IsCoatom ((N.subgroupOf (c.wP P ⊔ Rs)).map qd.g) :=
-    B6.isCoatom_map_of_surjective qd.hg hkerN hNcoatom
+    isCoatom_map_of_surjective qd.hg hkerN hNcoatom
   have hKmax_inP : IsMaxSubgroupIn (⊤ : Subgroup ↥P)
       ((N.subgroupOf (c.wP P ⊔ Rs)).map qd.g) :=
     B6.isMaxSubgroupIn_top_iff.mpr hKcoatom

@@ -3,6 +3,13 @@ module
 public import CFSG.GH74.GLS.Bg.Local.Prop1620Aux
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.ExtB
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ConfinedInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +34,7 @@ theorem two_pow (h : StrongClosed P A) (hD : D ≤ P) : ∀ d ∈ D, ∃ k : ℕ
 
 theorem le_normalizer [Finite G] (h : StrongClosed P A) : P ≤ normalizer (A : Set G) := by
   intro p hp
-  exact mem_normalizer_of_conj_mem fun a ha => h.closed a ha p (mul_mem (mul_mem hp (h.le ha))
+  exact mem_normalizer_of_forall fun a ha => h.closed a ha p (mul_mem (mul_mem hp (h.le ha))
     (inv_mem hp))
 
 theorem conj_mem_inf (h : StrongClosed P A) (hDP : D ≤ P) {y b : G}
@@ -55,14 +62,6 @@ theorem inf_normalizer_le_stabSub (h : StrongClosed P A) (hDP : D ≤ P) :
 
 end StrongClosed
 
-theorem eq_one_of_odd_card {R : Subgroup G} (hodd : Odd (Nat.card R)) {r : G} (hr : r ∈ R)
-    {j : ℕ} (hj : r ^ 2 ^ j = 1) : r = 1 := by
-  have h1 : orderOf r ∣ Nat.card R := Subgroup.orderOf_dvd_natCard R hr
-  have h2 : orderOf r ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj
-  have hcop : Nat.Coprime (Nat.card R) (2 ^ j) :=
-    Nat.Coprime.pow_right j (Nat.coprime_two_right.mpr hodd)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 theorem exists_pow_mem_oddCoreIn [Finite G] {D B : Subgroup G} (hBD : B ≤ D)
     (hDp : ∀ d ∈ D, ∃ k : ℕ, d ^ 2 ^ k = 1)
     (hC : Subgroup.centralizer (D : Set G) ≤ oddCoreIn (normalizer (D : Set G)) ⊔ D)
@@ -74,7 +73,7 @@ theorem exists_pow_mem_oddCoreIn [Finite G] {D B : Subgroup G} (hBD : B ≤ D)
     intro d hd
     exact (hk₁ d hd).symm
   obtain ⟨r, hr, d₁, hd₁, hrd⟩ :=
-    mem_sup_iff_mul (hRC.trans (Subgroup.centralizer_le_normalizer _)) (hC hu)
+    mem_sup_of_normalizer (hRC.trans (Subgroup.centralizer_le_normalizer _)) (hC hu)
   have hcomm : Commute r d₁ := (Subgroup.mem_centralizer_iff.mp (hRC hr) d₁ hd₁).symm
   obtain ⟨l, hl⟩ := hDp d₁ hd₁
   refine ⟨k₁ + l, ?_⟩
@@ -86,9 +85,9 @@ theorem exists_pow_mem_oddCoreIn [Finite G] {D B : Subgroup G} (hBD : B ≤ D)
 theorem inf_normalizer_le [Finite G] {P A D : Subgroup G} (h : StrongClosed P A)
     (hD : IsAGMember P D) : A ⊓ normalizer (D : Set G) ≤ D := by
   obtain ⟨hDP, -, -, hQ, hC, hRC, -⟩ := hD
-  have hRN : oddCoreIn (normalizer (D : Set G)) ≤ normalizer (D : Set G) := oddCoreIn_le _
+  have hRN : oddCoreIn (normalizer (D : Set G)) ≤ normalizer (D : Set G) := Quasithin.E3.oddCoreIn_le _
   have hNR : normalizer (D : Set G) ≤ normalizer (oddCoreIn (normalizer (D : Set G)) : Set G) :=
-    le_normalizer_oddCoreIn _
+    Quasithin.E3.le_normalizer_oddCoreIn _
   have hDp := h.two_pow hDP
   have hBD : A ⊓ D ≤ D := inf_le_right
   have hBnorm : ∀ y ∈ normalizer (D : Set G), ∀ b ∈ A ⊓ D, y * b * y⁻¹ ∈ A ⊓ D :=
@@ -105,7 +104,7 @@ theorem inf_normalizer_le [Finite G] {P A D : Subgroup G} (h : StrongClosed P A)
       ∀ x ∈ stabSub D (A ⊓ D) ⊔ oddCoreIn (normalizer (D : Set G)),
       n * x * n⁻¹ ∈ stabSub D (A ⊓ D) ⊔ oddCoreIn (normalizer (D : Set G)) := by
     intro n hn x hx
-    obtain ⟨t, ht, r, hr, rfl⟩ := mem_sup_iff_mul hTR hx
+    obtain ⟨t, ht, r, hr, rfl⟩ := mem_sup_of_normalizer hTR hx
     have : n * (t * r) * n⁻¹ = (n * t * n⁻¹) * (n * r * n⁻¹) := by group
     rw [this]
     exact mul_mem (Subgroup.mem_sup_left (hTnorm n hn t ht))
@@ -125,15 +124,15 @@ theorem inf_normalizer_le [Finite G] {P A D : Subgroup G} (h : StrongClosed P A)
   have hQ2 : ∀ x ∈ stabSub D (A ⊓ D) ⊔ oddCoreIn (normalizer (D : Set G)),
       ∃ k : ℕ, x ^ 2 ^ k ∈ oddCoreIn (normalizer (D : Set G)) := by
     intro x hx
-    obtain ⟨t, ht, r, hr, rfl⟩ := mem_sup_iff_mul hTR hx
+    obtain ⟨t, ht, r, hr, rfl⟩ := mem_sup_of_normalizer hTR hx
     obtain ⟨k, hk⟩ := exists_pow_mem_oddCoreIn hBD hDp hC hRC ht
-    obtain ⟨r', hr', hr'eq⟩ := exists_mul_pow_eq (hTR ht) hr (2 ^ k)
+    obtain ⟨r', hr', hr'eq⟩ := rct_pow_mul_mem (hTR ht) hr (2 ^ k)
     exact ⟨k, by rw [hr'eq]; exact mul_mem hk hr'⟩
   have hTQ := hQ _ le_sup_right hQN hQnormal hQ2
   intro a ha
   have haT : a ∈ stabSub D (A ⊓ D) := h.inf_normalizer_le_stabSub hDP ha
   have haRD := hTQ (Subgroup.mem_sup_left haT)
-  obtain ⟨r, hr, d₁, hd₁, hrd⟩ := mem_sup_iff_mul hRN haRD
+  obtain ⟨r, hr, d₁, hd₁, hrd⟩ := mem_sup_of_normalizer hRN haRD
   have hcomm : Commute r d₁ := (Subgroup.mem_centralizer_iff.mp (hRC hr) d₁ hd₁).symm
   obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one h.isPGroup (h.le ha.1)
   obtain ⟨l, hl⟩ := hDp d₁ hd₁
@@ -142,7 +141,7 @@ theorem inf_normalizer_le [Finite G] {P A D : Subgroup G} (h : StrongClosed P A)
   have h3 : r ^ 2 ^ (k + l) = 1 := by
     rw [hrd, hcomm.mul_pow, h2, mul_one] at h1
     exact h1
-  have hr1 : r = 1 := eq_one_of_odd_card (odd_card_oddCoreIn _) hr h3
+  have hr1 : r = 1 := eq_one_of_mem_odd (odd_card_oddCoreIn _) hr h3
   rw [hrd, hr1, one_mul]
   exact hd₁
 
@@ -156,15 +155,15 @@ theorem le_of_isAGMember [Finite G] {P A D : Subgroup G} (h : StrongClosed P A)
   have : Group.IsNilpotent ↥(D ⊔ A) := (h.isPGroup.to_le hKP).isNilpotent
   have hlt : D.subgroupOf (D ⊔ A) < ⊤ :=
     lt_top_iff_ne_top.mpr fun htop => hKD (Subgroup.subgroupOf_eq_top.mp htop)
-  obtain ⟨x, hxN, hxH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨x, hxN, hxH⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hxD : (x : G) ∉ D := fun hx => hxH (Subgroup.mem_subgroupOf.mpr hx)
   have hxnorm : (x : G) ∈ normalizer (D : Set G) := by
-    refine mem_normalizer_of_conj_mem fun d hd => ?_
+    refine mem_normalizer_of_forall fun d hd => ?_
     have hy : (⟨d, Subgroup.mem_sup_left hd⟩ : ↥(D ⊔ A)) ∈ D.subgroupOf (D ⊔ A) :=
       Subgroup.mem_subgroupOf.mpr hd
     have := Subgroup.mem_subgroupOf.mp ((Subgroup.mem_normalizer_iff.mp hxN _).mp hy)
     simpa using this
-  obtain ⟨d, hd, a, ha, hxda⟩ := mem_sup_iff_mul hDA x.2
+  obtain ⟨d, hd, a, ha, hxda⟩ := mem_sup_of_normalizer hDA x.2
   have haN : a ∈ normalizer (D : Set G) := by
     have : a = d⁻¹ * x := by rw [hxda]; group
     rw [this]
@@ -175,7 +174,7 @@ theorem le_of_isAGMember [Finite G] {P A D : Subgroup G} (h : StrongClosed P A)
 theorem normalizer_le_of_le [Finite G] {P A D : Subgroup G} (h : StrongClosed P A)
     (hDP : D ≤ P) (hAD : A ≤ D) : normalizer (D : Set G) ≤ normalizer (A : Set G) := by
   intro n hn
-  refine mem_normalizer_of_conj_mem fun a ha => ?_
+  refine mem_normalizer_of_forall fun a ha => ?_
   exact h.closed a ha n (hDP ((Subgroup.mem_normalizer_iff.mp hn a).mp (hAD ha)))
 
 end CFSG.GH74.GLS.Bg.Glauberman
@@ -192,7 +191,7 @@ theorem ig_16_20 : IG_16_20 := by
   have hAG : ∀ D : Subgroup G, IsAGMember P D →
       normalizer (D : Set G) ≤ normalizer (A : Set G) := fun D hD =>
     Glauberman.normalizer_le_of_le hSC hD.1 (Glauberman.le_of_isAGMember hSC hD)
-  obtain ⟨k, hk⟩ := Glauberman.exists_pow_two_pow_eq_one hP.2.1 hu
+  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hP.2.1 hu
   obtain ⟨m, hm, hmeq⟩ := exists_conj_eq_of_ag hT hPM hAG (x := u) (g := g⁻¹) (hPM hu) ⟨k, hk⟩
     (by simpa using hPM hg)
   exact ⟨m⁻¹, inv_mem hm, by simpa using hmeq.symm⟩

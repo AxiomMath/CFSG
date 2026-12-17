@@ -1,8 +1,8 @@
 module
 
-public import CFSG.Sporadic.Schreier.RuCheckInv
 public import CFSG.Sporadic.Schreier.RuCentralizer
 public import CFSG.Sporadic.Schreier.RuConj
+public import Certificates.Certificate2250
 
 public noncomputable section
 
@@ -17,8 +17,8 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 
 theorem ruChainS4060_original :
     ruChainS4060.original.toList = ruSGens := by
-  have h := ruInv_check.1
-  have hg := ruInv_check.2.2.1
+  have h := Certificates.certificate2250.1
+  have hg := Certificates.certificate2250.2.2.1
   rw [show ruChainS4060.original.toList = (List.range 4).map fun i => permOfArr 4060
     (ruField4060 4)[i]! from ofArrays_original_toList, show List.range 4 = [0, 1, 2, 3] from rfl,
     List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_nil,
@@ -41,7 +41,7 @@ theorem ruS_card_of_count
     {p : Array ℕ → Bool} {P : Equiv.Perm (Fin 4060) → Prop}
     (hp : ∀ t g, Rep 4060 t g → (p t = true ↔ P g)) :
     Nat.card {g : ruS // P g} = count2 4060 ruLevS p := by
-  have h := ruInv_check.1
+  have h := Certificates.certificate2250.1
   have key : Nat.card {g : ruChainS4060.originalSubgroup // P g} = count2 4060 ruLevS p :=
     chain_card_of_count2 (ruChain_arrays h) (by norm_num : 0 < 4) h rfl hp
   rw [ruChainS4060_sub] at key
@@ -51,7 +51,7 @@ theorem ruS_forall
     {p : Array ℕ → Bool} {P : Equiv.Perm (Fin 4060) → Prop}
     (hp : ∀ t g, Rep 4060 t g → p t = true → P g) (hall : all2 4060 ruLevS p = true) :
     ∀ g ∈ ruS, P g := by
-  have h := ruInv_check.1
+  have h := Certificates.certificate2250.1
   have hb : ruChainS4060.baseCount = 2 := rfl
   have key : ∀ g ∈ ruChainS4060.originalSubgroup, P g :=
     chain_forall_of_all2 (ruChain_arrays h) (by norm_num : 0 < 4) h (le_of_eq hb.symm)
@@ -60,11 +60,6 @@ theorem ruS_forall
         omega) hp hall
   rw [ruChainS4060_sub] at key
   exact key
-
-theorem ncard_setOf_mem_and {G : Type*} [Group G] (H : Subgroup G) (P : G → Prop) :
-    {t | t ∈ H ∧ P t}.ncard = Nat.card {g : H // P g} := by
-  rw [← Nat.card_coe_set_eq]
-  exact Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ H) P).symm
 
 theorem ruIsInvolA_iff {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g) :
     ruIsInvolA t = true ↔ orderOf g = 2 := by
@@ -84,6 +79,6 @@ theorem ruIsInvolA_iff {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 406
 
 theorem ruFixCount_eq {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g) :
     ruFixCount t = (fixSet g).ncard := by
-  rw [ruFixCount, ← ncard_finSet (pointList_fixedList t), finSet_fixedList ht]
+  rw [ruFixCount, ← EvenSmallLie.UnitarySix.ncard_finSet (pointList_fixedList t), finSet_fixedList ht]
 
 end CFSG.Sporadic.RuSchreier

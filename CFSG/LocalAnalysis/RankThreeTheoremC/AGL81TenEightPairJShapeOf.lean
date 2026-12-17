@@ -41,7 +41,7 @@ theorem kFactThreeFourPairJShape_of (hB : LieOrderBridgeHyp) (hC : LieCharPartHy
       simp only [lieOrderFormula, hqc]
       norm_num [orderTwistedA, Finset.prod_Icc_succ_top]
     have hm := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv e
-    have hs : IsSimpleGroup Y := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm
+    have hs : IsSimpleGroup Y := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm
     rw [hqp, hqe] at hm
     exact pairJ_clauses hB (by unfold IsPairJOrder; omega) hcard hs
       (fun _ _ _ _ _ _ _ => u42Facts_of_model_psu_four_two hm)
@@ -54,11 +54,11 @@ theorem kFactThreeFourPairJShape_of (hB : LieOrderBridgeHyp) (hC : LieCharPartHy
       simp only [lieOrderFormula, hqc]
       norm_num [orderTwistedA, Finset.prod_Icc_succ_top]
     have hm := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
-    have hs : IsSimpleGroup Y := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm
+    have hs : IsSimpleGroup Y := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm
     rw [hqp, hqe] at hm
     refine pairJ_clauses hB (by unfold IsPairJOrder; omega) hcard hs ?_
     intro _ T J hT hNJ hJ hJtop
-    obtain ⟨T', rfl⟩ := CFSG.AGLEmbedding.BlockCyc.exists_sylow_of_isSylowTwoOf_top hT
+    obtain ⟨T', rfl⟩ := Quasithin.wj_sylow_of_top hT
     exact absurd (CFSG.AGLEmbedding.LieOut.borelMaximal_of_model_psu_three hm T' J hNJ hJtop) hJ
   ·
     change dJ = .A 1 q at hdJ
@@ -69,11 +69,11 @@ theorem kFactThreeFourPairJShape_of (hB : LieOrderBridgeHyp) (hC : LieCharPartHy
       simp only [lieOrderFormula, hqc]
       norm_num [orderA, Finset.prod_Icc_succ_top]
     have hm := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
-    have hs : IsSimpleGroup Y := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm
+    have hs : IsSimpleGroup Y := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm
     rw [hqp, hqe] at hm
     refine pairJ_clauses hB (by unfold IsPairJOrder; omega) hcard hs ?_
     intro _ T J hT hNJ hJ hJtop
-    obtain ⟨T', rfl⟩ := CFSG.AGLEmbedding.BlockCyc.exists_sylow_of_isSylowTwoOf_top hT
+    obtain ⟨T', rfl⟩ := Quasithin.wj_sylow_of_top hT
     exact absurd (CFSG.AGLEmbedding.LieOut.borelMaximal_of_model_psl_two hm T' J hNJ hJtop) hJ
   ·
     change dJ = .A 2 q at hdJ
@@ -83,7 +83,7 @@ theorem kFactThreeFourPairJShape_of (hB : LieOrderBridgeHyp) (hC : LieCharPartHy
       rw [hB ⟨.A 2 q, hv⟩ Y ⟨e⟩]
       simp only [lieOrderFormula, hqc]
       norm_num [orderA, Finset.prod_Icc_succ_top]
-    have hs : IsSimpleGroup Y := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel
+    have hs : IsSimpleGroup Y := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple
       (CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e)
     exact pairJ_clauses hB (by unfold IsPairJOrder; omega) hcard hs
       (fun hcl => absurd hcl (pairJ_not_isClassicalTwoOrG2_of_card hB hC hcard (by norm_num)))
@@ -106,7 +106,7 @@ theorem kFactThreeFourPairJShape_of (hB : LieOrderBridgeHyp) (hC : LieCharPartHy
       rw [hB ⟨.twistedA 2 q, hv⟩ Y ⟨e⟩]
       simp only [lieOrderFormula, hqc]
       norm_num [orderTwistedA, Finset.prod_Icc_succ_top]
-    have hs : IsSimpleGroup Y := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel
+    have hs : IsSimpleGroup Y := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e)
     exact pairJ_clauses hB (by unfold IsPairJOrder; omega) hcard hs
       (fun hcl => absurd hcl (pairJ_not_isClassicalTwoOrG2_of_card hB hC hcard (by norm_num)))
@@ -118,7 +118,7 @@ theorem kFactThreeFourPairJShape_of (hB : LieOrderBridgeHyp) (hC : LieCharPartHy
       rw [hB ⟨.A 2 q, hv⟩ Y ⟨e⟩]
       simp only [lieOrderFormula, hqc]
       norm_num [orderA, Finset.prod_Icc_succ_top]
-    have hs : IsSimpleGroup Y := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel
+    have hs : IsSimpleGroup Y := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple
       (CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e)
     exact pairJ_clauses hB (by unfold IsPairJOrder; omega) hcard hs
       (fun hcl => absurd hcl (pairJ_not_isClassicalTwoOrG2_of_card hB hC hcard (by norm_num)))

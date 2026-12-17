@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.FrameSL23
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWJInv
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,11 +67,6 @@ section Tup
 
 variable {L : Type} [Field L] {ζ : Lˣ}
 
-theorem tup_add (hζ : ζ ^ 3 = 1) (γ γ' : Exp3) : tup ζ (γ + γ') = tup ζ γ * tup ζ γ' := by
-  funext k
-  simp only [tup, Pi.mul_apply, Pi.add_apply]
-  exact (pow_val_add hζ (γ k) (γ' k)).symm
-
 theorem zpow_neg_one_pow_of_cube {u : Lˣ} (hu : u ^ 3 = 1) {q : ℕ} (hq : q % 3 = 2) :
     (u ^ q) ^ (-1 : ℤ) = u := by
   have h2 : u ^ q = u ^ 2 := by
@@ -108,12 +104,12 @@ theorem exists_phiExp_of_frameTorus {q : ℕ} (hq : q % 3 = 2) (Φ : D4PhiFrame 
   have hc : ∀ k, tup ζ γ k ^ 3 = 1 := ha3
   rw [zpow_neg_one_pow_of_cube (hc 2) hq] at h1
   rw [zpow_neg_one_pow_of_cube (hc 0) hq] at h3
-  have h1' : γ 1 = γ 2 := pow_val_inj hζ h1
+  have h1' : γ 1 = γ 2 := StandardType.QTwo.qtwoDU5_pow_val_inj hζ h1
   have h3' : γ 3 = γ 0 - γ 2 := by
     have e1 : tup ζ γ 3 * tup ζ γ 2 = tup ζ γ 0 := by rw [h3]; group
     simp only [tup] at e1
     rw [pow_val_add hζ3] at e1
-    have := pow_val_inj hζ e1
+    have := StandardType.QTwo.qtwoDU5_pow_val_inj hζ e1
     rw [← this]
     ring
   have hγ : phiExp (γ 0) (γ 1) = γ := by

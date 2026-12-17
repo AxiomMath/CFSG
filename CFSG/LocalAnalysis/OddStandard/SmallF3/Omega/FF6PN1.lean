@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PN1Aux1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PNorm
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 

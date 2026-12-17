@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec3Diag
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -42,13 +44,6 @@ theorem rho_diag_smul_e11 (a b : Kˣ) (c : K) :
   rw [mul_mul_transpose_apply]
   fin_cases i <;> fin_cases j <;> simp [coe_diagOf]
   ring
-
-theorem pow_three_eq_one_of_card_four [Fintype K] (hK : Fintype.card K = 4) (x : Kˣ) :
-    x ^ 3 = 1 := by
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Units.val_one]
-  have h := FiniteField.pow_card_sub_one_eq_one (x : K) x.ne_zero
-  rwa [hK] at h
 
 end Model
 
@@ -145,7 +140,7 @@ theorem exists_mul_sym (h2 : n = 2)
     rw [this, map_mul, map_inv, hab, hψd]
     simp only [Prod.mk_mul_mk, Prod.inv_mk, ← diagHom_apply, ← map_inv, ← map_mul]
   refine (hc.mem_centralizer_V1_iff_diag _ _ _ hxd).mpr ?_
-  have h3 := pow_three_eq_one_of_card_four hK4 (a * b)
+  have h3 := burnsideB4h_unq_pow_three hK4 (a * b)
   calc a * f⁻¹ * (b * f⁻¹) = (a * b) * (f * f)⁻¹ := by rw [mul_mul_mul_comm, mul_inv]
     _ = (a * b) * (a * b)⁻¹ := by
       rw [hf, ← pow_add, show (2 + 2 : ℕ) = 3 + 1 from rfl, pow_succ, h3, one_mul]
@@ -183,7 +178,7 @@ theorem first_red (h2 : n = 2) (h1 : zQ T I = fsuV T I)
     set q := Units.mk0 (c / c₀) (div_ne_zero hc0 hc₀) with hq
     obtain ⟨d, hdD, hdL, hψd⟩ := exists_mem_of_diag hdiag (q ^ 2) (q ^ 2)
     have hq4 : ((q ^ 2 : Kˣ) : K) * ((q ^ 2 : Kˣ) : K) = c / c₀ := by
-      have h3 := pow_three_eq_one_of_card_four hK4 q
+      have h3 := burnsideB4h_unq_pow_three hK4 q
       have : (q ^ 2) * (q ^ 2) = q := by
         calc q ^ 2 * q ^ 2 = q ^ 3 * q := by group
           _ = q := by rw [h3, one_mul]

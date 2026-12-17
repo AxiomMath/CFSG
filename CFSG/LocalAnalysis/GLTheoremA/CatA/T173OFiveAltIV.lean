@@ -593,7 +593,7 @@ theorem concl_of_inner [Finite Ω] {p : ℕ} {N D K : Subgroup Ω} {x : Ω}
     refine sup_le le_sup_right ?_
     exact Subgroup.zpowers_le.2 (Subgroup.mem_sup_left hyS)
   refine Or.inr ⟨B ⊔ Subgroup.zpowers y, U, ?_, hle, le_sup_left, ?_, hU1, hU2, hUK, hsplit⟩
-  · refine hcfg.elem.sup_of_commute (isElemAbelian_zpowers hyp) ?_
+  · refine hcfg.elem.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp) ?_
     intro a ha z hz
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact (show Commute a y from Subgroup.mem_centralizer_iff.1 hyBcent a ha).zpow_right n

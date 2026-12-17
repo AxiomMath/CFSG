@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TIYNC
 public import CFSG.ClassicalInvolution.Q3.Q3TIYRank2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,13 +29,13 @@ theorem twinYType3On_of_inputs {P : StatedLieTag → ℕ → Prop} (h3 : OddThre
   have hnc : ¬ ({e.u} : Set G) ⊆ Subgroup.center G := by
     intro h
     have h1 : e.u ∈ Subgroup.center G := h (Set.mem_singleton _)
-    rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at h1
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at h1
     have h2 := Q3TY.twinElt_orderOf_u3 e hR.cls (hex K hKΩ) hKT'
     rw [h1, orderOf_one] at h2
     omega
   obtain ⟨ι, hι, ⟨D⟩⟩ := hR.ih {e.u} hnc
   have hKz : K ∈ centralizingMembers (conjClass3 K) {z} :=
-    ⟨hKΩ, isSubnormal_le hR.cls.subnormal⟩
+    ⟨hKΩ, Open.IsSubnormal.le hR.cls.subnormal⟩
   have hKiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ K → Commutes K N :=
     fun N hN hNK => hT.comm_K N hN hNK
   have hTiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ T → Commutes T N :=

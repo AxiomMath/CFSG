@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.Q3.TL4Conn278Lift
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Alpha
 public import CFSG.ClassicalInvolution.Q3.TL4ConnThm8
 public import CFSG.ClassicalInvolution.Asc77.AscT8Y4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.ClassicalInvolution.Asc77.AscT8MinProofEng
 
 public section
 
@@ -50,7 +54,7 @@ theorem oddCoreOf_layerY_le_of_good_pair (hΩ : ConjInvariant Ω) {u v : G} {J :
   refine CFSG.Goldschmidt.LemmaX.le_of_forall_inf_centralizer_le
     (E := Subgroup.closure ({u, v} : Set G))
     ⟨⟨fun a b => Subtype.ext (closure_pair_mul_comm huv a.2 b.2)⟩⟩
-    (fun w hw => closure_pair_sq hu hv huv hw) (four_le_natCard_closure_pair hu hu1 hv1 hne)
+    (fun w hw => closure_pair_sq hu hv huv hw) (T8.four_le_natCard_closure_pairE hu hu1 hv1 hne)
     (fun w hw => mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_iff_conjSub_eq.mpr (layerY_conjSub_eq hΩ ?_)))
     (oddCoreOf_odd_natCard _) (fun e he he1 => inf_le_right.trans ?_)
@@ -60,7 +64,7 @@ theorem oddCoreOf_layerY_le_of_good_pair (hΩ : ConjInvariant Ω) {u v : G} {J :
       · exact hux
       · exact hvx
     exact hcl hw
-  · rcases mem_closure_pair_involutions hu hv huv he with h | h | h | h
+  · rcases mem_closure_pair_of_comm hu hv huv he with h | h | h | h
     · exact absurd h he1
     · rw [h]; exact hgu
     · rw [h]; exact hgv
@@ -73,10 +77,6 @@ section Good
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
-theorem repElt_omegaStar_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hne : ρ.K ≠ σ.K) :
-    σ.K ∈ omegaStarNbr Ω ρ.K :=
-  (Q3CL.Thompson.mem_omegaStarNbr_of_inf_W c.hΩ c.hW ρ.hK σ.hK hne ρ.hR σ.hR ρ.hRK σ.hRK).1
-
 theorem mem_dComp_of_rep_gen (hs : Std8Core Ω K J S R T W z t)
     (hcomp : dComp Ω K = dstarComp Ω K) (ρ : Rep Ω W) : ρ.K ∈ dComp Ω K := by
   have hc := Q3CL.T8.ctxOf (Q3CL.T8R.Loc.partIHyp_of_std8 hs) hs.hW.1
@@ -85,7 +85,7 @@ theorem mem_dComp_of_rep_gen (hs : Std8Core Ω K J S R T W z t)
   · rw [← h]
     exact Relation.ReflTransGen.refl
   · exact Relation.ReflTransGen.single
-      ⟨ρ.hK, Or.inl (repElt_omegaStar_gen hc (Q3CL.T8R.Loc.stdRepK hs) ρ h)⟩
+      ⟨ρ.hK, Or.inl (Q3T8.Asc77.T8.repElt_omegaStar hc (Q3CL.T8R.Loc.stdRepK hs) ρ h)⟩
 
 theorem exists_good_pair_of_nonabelian_gen (hs : Std8Core Ω K J S R T W z t)
     (hcomp : dComp Ω K = dstarComp Ω K)
@@ -104,10 +104,10 @@ theorem exists_good_pair_of_nonabelian_gen (hs : Std8Core Ω K J S R T W z t)
   obtain ⟨d, hd, e, he, hde⟩ := exists_noncomm_of_not_abelian hab
   obtain ⟨ρ, rfl⟩ := T8.exists_rep_of_mem_muDelta hd
   obtain ⟨σ, rfl⟩ := T8.exists_rep_of_mem_muDelta he
-  have hKne : ρ.K ≠ σ.K := fun h => hde (by rw [(repElt_eq_iff_gen hc ρ σ).mpr h])
+  have hKne : ρ.K ≠ σ.K := fun h => hde (by rw [(Q3T8.Asc77.T8.repElt_eq_iff hc ρ σ).mpr h])
   have hnonbr : σ.K ∉ omegaNbr Ω ρ.K := fun h =>
-    hde ((repElt_commute_iff_gen hc ρ σ hKne).mpr h)
-  have hstar : σ.K ∈ omegaStarNbr Ω ρ.K := repElt_omegaStar_gen hc ρ σ hKne
+    hde ((Q3T8.Asc77.T8.repElt_commute_iff hc ρ σ hKne).mpr h)
+  have hstar : σ.K ∈ omegaStarNbr Ω ρ.K := Q3T8.Asc77.T8.repElt_omegaStar hc ρ σ hKne
   obtain ⟨zρ, hzρ⟩ := Sec6Gen.exists_uniqueInvolution hΩ ρ.hK
   obtain ⟨zσ, hzσ⟩ := Sec6Gen.exists_uniqueInvolution hΩ σ.hK
   have hzρW : zρ ∈ W := (Q3CL.Thompson.uniqueInvolution_mem_W hΩ hs.hW.1 ρ.hK ρ.hR ρ.hRK hzρ).2
@@ -258,7 +258,7 @@ theorem TightStd8R.xMem_K (hs : TightStd8R r n Rd Sd z J S R T W t) :
     XMem (CoreAssembly.conjClass (tightCore Rd)) (z * t) (tightCore Rd) := by
   have hzt := Q3CL.T8.mul_comm_of_mem_omegaNbr hs.hyp hs.hz hs.hJ hs.ht
   refine ⟨hs.mem, hs.large.datum.le_normalizer_core ?_, R,
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le hs.hyp hs.mem hs.hR.1 hs.hR.2.1, fun r hr =>
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.hyp hs.mem hs.hR.1 hs.hR.2.1, fun r hr =>
       Subgroup.mem_centralizer_singleton_iff.mp (Q3CL.T8R.Loc.le_centralizer_mul hs.toStd8Core hr)⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc z * t * z = z * (t * z) := by group
@@ -341,12 +341,12 @@ theorem TightStd8R.oddCoreOf_layerY_le_of_zt (hs : TightStd8R r n Rd Sd z J S R 
       sigmaNorm (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) :=
     (centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hs.hJ.1 (h.noTwins J hs.hJ.1)
       hs.ht).trans (normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hs.mem
-        (mem_dComp_of_mem_omegaNbr hs.hJ))
+        (T7A.mem_dComp_of_mem_omegaNbr hs.hJ))
   have hgzt : Subgroup.centralizer ({z * t} : Set Y) ≤
       sigmaNorm (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) :=
     (centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hK'.1 (h.noTwins K' hK'.1)
       hz').trans (normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hs.mem
-        (mem_dComp_of_mem_omegaNbr hK'))
+        (T7A.mem_dComp_of_mem_omegaNbr hK'))
   exact oddCoreOf_layerY_le_of_good_pair hΩ.conjInvariant hs.hz.sq hs.ht.sq hzt hs.hz.ne_one
     hs.ht.ne_one hne hzC htC hs.centralizer_le_sigmaNorm hgt hgzt
 

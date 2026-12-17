@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherBorelOvergroups
 public import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,10 +34,10 @@ theorem reduced_word_extraction_unitriangular (A : Subgroup (SpecialLinearGroup 
       set a := w⁻¹ y
       set b := w⁻¹ x
       have hab : a < b := hdesc
-      have hwa : w a = y := perm_apply_inv w y
-      have hwb : w b = x := perm_apply_inv w x
+      have hwa : w a = y := evenb_apply_inv_self w y
+      have hwb : w b = x := evenb_apply_inv_self w x
       have hlow : SpecialLinearGroup.transvection (i := y) (j := x) hxy.ne' 1 ∈ A := by
-        have h1 := mul_mem (mul_mem hzA (hU (transvection_mem_unitriangular hab
+        have h1 := mul_mem (mul_mem hzA (hU (K1.transvection_mem_unitriangular hab
           ((c b : K) * (c a : K)⁻¹)))) (inv_mem hzA)
         rw [monomial_conj_transvection (M := z) hc hab.ne] at h1
         convert h1 using 1
@@ -44,8 +45,8 @@ theorem reduced_word_extraction_unitriangular (A : Subgroup (SpecialLinearGroup 
         simp only [SpecialLinearGroup.transvection_coe, hwa, hwb]
         congr 1
         field_simp [(c a).ne_zero, (c b).ne_zero]
-      exact mul_mem (mul_mem (hU (transvection_mem_unitriangular hxy (-1))) hlow)
-        (hU (transvection_mem_unitriangular hxy (-1)))
+      exact mul_mem (mul_mem (hU (K1.transvection_mem_unitriangular hxy (-1))) hlow)
+        (hU (K1.transvection_mem_unitriangular hxy (-1)))
     have hmono : IsMonomial (((reflection n K i hi hin)⁻¹ * z : SpecialLinearGroup (Fin n) K) :
         Matrix (Fin n) (Fin n) K) (adjSwap n i * w) := by
       rw [SpecialLinearGroup.coe_mul, ← adjSwap_inv]
@@ -172,11 +173,11 @@ theorem eq_top_of_borelOvergroupCuts_eq_empty (M : Subgroup (SpecialLinearGroup 
     Subgroup.closure_le]
   rintro _ ⟨a, b, hab, t, rfl⟩
   rcases lt_or_gt_of_ne hab with h | h
-  · exact hU (transvection_mem_unitriangular h t)
+  · exact hU (K1.transvection_mem_unitriangular h t)
   · obtain ⟨z, hzM, c, hc⟩ := hperm (Equiv.swap b a)
     have hwb : (Equiv.swap b a) b = a := Equiv.swap_apply_left b a
     have hwa : (Equiv.swap b a) a = b := Equiv.swap_apply_right b a
-    have h1 := mul_mem (mul_mem hzM (hU (transvection_mem_unitriangular h
+    have h1 := mul_mem (mul_mem hzM (hU (K1.transvection_mem_unitriangular h
       ((c a : K) * (c b : K)⁻¹ * t)))) (inv_mem hzM)
     rw [monomial_conj_transvection (M := z) hc h.ne] at h1
     change SpecialLinearGroup.transvection hab t ∈ M
@@ -209,7 +210,7 @@ theorem linear_unitriangular_overgroup_subflag_containment :
       have : g ∈ M := hMt ▸ Subgroup.mem_top g
       exact this
     have hne : borelOvergroupCuts M ≠ ∅ := fun he => hMtop (eq_top_of_borelOvergroupCuts_eq_empty M hUM he)
-    obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.mp hne
     obtain ⟨hi1, hin, hrnot⟩ := hi
     refine ⟨i, hi1, hin, fun p hp => ?_⟩
     obtain ⟨g, rfl⟩ := proj_surjective n K p

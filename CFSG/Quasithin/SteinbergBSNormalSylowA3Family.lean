@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.SteinbergBSNormalSylowA3Parabolic
 public import CFSG.Quasithin.H13.A7SharedSolvableOvergroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -226,7 +227,7 @@ theorem solvable_normal_Sylow_part_commuting_A3_family (hsolv : Group.IsSolvable
       ord3 := fun j => (hfacts j).2.2.2.1
       Q_norm_L := fun j => Subgroup.le_normalizer_iff_commutator_le_right.mpr (by
         rw [(hfacts j).2.2.2.2.2.1]
-        exact C1.blockQ_le _)
+        exact Campbell.blockQ_le_self _)
       comm_eq := fun j => (hfacts j).2.2.2.2.2.1
       U_le_Z := fun j => (hfacts j).2.2.2.2.2.2
       gen := congrArg (Q ⊔ ·) hKL

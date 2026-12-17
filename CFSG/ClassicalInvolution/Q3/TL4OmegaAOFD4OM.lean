@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFD4OS
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -110,9 +111,9 @@ theorem exists_pair (hF : Nat.card F = 3)
     have h := polar_pair hω hg (hUp u hu u hu) (hUp u' hu' u' hu') (hUp u hu u' hu')
       (hUp u' hu' u hu)
     rw [gaussBilin_apply, h.1, h.2]
-  rcases Q3MFOD.cases_of_card_three hF (polar Q s (a s)) with h0 | h1 | h1
+  rcases eq_zero_or_one_or_neg_one hF (polar Q s (a s)) with h0 | h1 | h1
   · exact absurd h0 hss
-  · rcases Q3MFOD.cases_of_card_three hF (polar Q t (a t)) with h0' | h1' | h1'
+  · rcases eq_zero_or_one_or_neg_one hF (polar Q t (a t)) with h0' | h1' | h1'
     · exact absurd h0' htt
     ·
       refine ⟨s + a t, ?_, ?_, ?_, s, t, hs, ht, rfl, fun w hws hwt => ⟨hws, hwt⟩⟩
@@ -140,7 +141,7 @@ theorem exists_pair (hF : Nat.card F = 3)
       · intro w hw hsw htw
         rw [hβw (U.add_mem hs ht) U.zero_mem hw, polar_zero_left, polar_add_left, hsw, htw]
         ext <;> simp
-  · rcases Q3MFOD.cases_of_card_three hF (polar Q t (a t)) with h0' | h1' | h1'
+  · rcases eq_zero_or_one_or_neg_one hF (polar Q t (a t)) with h0' | h1' | h1'
     · exact absurd h0' htt
     ·
       refine ⟨s + t + a 0, ?_, ?_, ?_, s + t, 0, U.add_mem hs ht, U.zero_mem, rfl,

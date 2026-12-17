@@ -18,15 +18,6 @@ section TitsCore
 set_option linter.unusedSectionVars false
 
 
-theorem isSolvable_centralizer_of_orderOf_three_titsD {x : titsD} (hx : orderOf x = 3) :
-    Group.IsSolvable ↥(Subgroup.centralizer ({x} : Set titsD)) := by
-  obtain ⟨a, b, hcard, -⟩ :=
-    CFSG.RankThree.PartTwo.Sec4.Res417Seven.exists_card_centralizer_of_titsD hx
-  have := Fintype.ofFinite ↥(Subgroup.centralizer ({x} : Set titsD))
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
-    (p := 2) (q := 3) (a := a) (b := b) Nat.prime_two Nat.prime_three (by norm_num)
-    (by rw [Nat.card_eq_fintype_card] at hcard; exact hcard)
-
 theorem isSolvable_fixSubgroup_titsD (hZ : Subgroup.center titsD = ⊥) {γ : MulAut titsD}
     (hγ : γ ^ 3 = 1) (hγ1 : γ ≠ 1) : Group.IsSolvable ↥(fixSubgroup γ) := by
   have hinner : γ ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner titsD := by
@@ -47,8 +38,8 @@ theorem isSolvable_fixSubgroup_titsD (hZ : Subgroup.center titsD = ⊥) {γ : Mu
   obtain ⟨x, rfl, hx, hx1⟩ :=
     CFSG.HardMathSupport.Dickson.SuzukiReeB.exists_eq_conj_of_mem_range hZ hmem hγ hγ1
   have hord : orderOf x = 3 := orderOf_eq_prime hx hx1
-  rw [CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj]
-  exact isSolvable_centralizer_of_orderOf_three_titsD hord
+  rw [b3Lie_fixSubgroup_conj]
+  exact Dickson.SuzukiReeB.isSolvable_centralizer_of_orderOf_three hord
 
 end TitsCore
 

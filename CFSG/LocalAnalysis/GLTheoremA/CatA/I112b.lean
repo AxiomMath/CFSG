@@ -12,6 +12,11 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FNotL2
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma26
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.Defs
+import CFSG.Shared.LocalAnalysis.GLTheoremA.PartI.ExcBridge
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -27,75 +32,6 @@ open CFSG.HardMathSupport.Timmesfeld.Tables.Census
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem i112b_card_le_three_of_isL2
-    {L : Subgroup G} (hL2 : IsLTwoOddPow (barOf 3 L))
-    {W : Subgroup G} (hWL : W ≤ L) (hW : IsElemAbelian 3 W) : Nat.card W ≤ 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hL2' : IsL2TwoPowOdd (barOf 3 L) := isL2TwoPowOdd_of_isLTwoOddPow hL2
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hW
-  have hWsub : Nat.card ↥(W.subgroupOf L) = 3 ^ k := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWL).toEquiv, hk]
-  have hcop : Nat.Coprime 3 (Nat.card ↥(GLAPPrimeCore 3 ↥L)) := CFSG.pPrimeCore_coprime_card
-  have hdisj : Disjoint (W.subgroupOf L) (GLAPPrimeCore 3 ↥L) := by
-    apply Subgroup.disjoint_of_coprime_natCard
-    rw [hWsub]
-    exact Nat.Coprime.pow_left k hcop
-  let f : ↥L →* barOf 3 L := QuotientGroup.mk' (GLAPPrimeCore 3 ↥L)
-  let g : ↥W →* barOf 3 L := f.comp (Subgroup.inclusion hWL)
-  have hg : Function.Injective g := by
-    rw [injective_iff_map_eq_one]
-    intro w hw
-    have hmem : (Subgroup.inclusion hWL w : ↥L) ∈ GLAPPrimeCore 3 ↥L :=
-      (QuotientGroup.eq_one_iff _).1 hw
-    have hmemW : (Subgroup.inclusion hWL w : ↥L) ∈ W.subgroupOf L :=
-      Subgroup.mem_subgroupOf.2 w.2
-    have hinf : W.subgroupOf L ⊓ GLAPPrimeCore 3 ↥L = ⊥ := disjoint_iff.1 hdisj
-    have h1 : (Subgroup.inclusion hWL w : ↥L) = 1 := by
-      have hmem' : (Subgroup.inclusion hWL w : ↥L) ∈ W.subgroupOf L ⊓ GLAPPrimeCore 3 ↥L := ⟨hmemW, hmem⟩
-      rw [hinf] at hmem'
-      exact Subgroup.mem_bot.1 hmem'
-    exact Subtype.ext (by simpa using congrArg Subtype.val h1)
-  have hpR : CFSG.Open.pRank 3 (⊤ : Subgroup (barOf 3 L)) ≤ 1 :=
-    pRank_three_le_one_of_isL2TwoPowOdd hL2'
-  have hcomm : ∀ a b : ↥W, a * b = b * a := fun a b => Subtype.ext (isElemAbelian_commute hW a.2 b.2)
-  have hpow : ∀ a : ↥W, a ^ 3 = 1 := fun a => Subtype.ext (by simpa using hW.2 a a.2)
-  have hk1 : k ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (barOf 3 L)) :=
-    CFSG.SectionRank.le_pRank_of_injective (by norm_num) hcomm hpow hk g hg le_top
-  calc Nat.card W = 3 ^ k := hk
-    _ ≤ 3 ^ 1 := Nat.pow_le_pow_right (by norm_num) (hk1.trans hpR)
-    _ = 3 := by norm_num
-
-private theorem i112b_card_le_nine_of_max
-    {L : Subgroup G}
-    (hmax : ∀ R : Subgroup G, R ≤ L → IsPGroup 3 ↥R →
-      (∀ S : Subgroup G, S ≤ L → IsPGroup 3 ↥S → R ≤ S → S = R) → IsThreeOnePlusTwo R)
-    {W : Subgroup G} (hWL : W ≤ L) (hW : IsElemAbelian 3 W) : Nat.card W ≤ 3 ^ 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hW3 : IsPGroup 3 ↥W := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hW.2 g.1 g.2)⟩
-  obtain ⟨S, hSmem, hSmax⟩ := Set.Finite.exists_maximal
-    (s := {S : Subgroup G | S ≤ L ∧ IsPGroup 3 ↥S ∧ W ≤ S}) (Set.toFinite _) ⟨W, hWL, hW3, le_rfl⟩
-  obtain ⟨hSL, hS3, hWS⟩ := hSmem
-  have hmaxS : ∀ S' : Subgroup G, S' ≤ L → IsPGroup 3 ↥S' → S ≤ S' → S' = S := fun S' h1 h2 h3 =>
-    le_antisymm (hSmax ⟨h1, h2, hWS.trans h3⟩ h3) h3
-  obtain ⟨⟨r, hr, s, hs, hrs⟩, hcard, -⟩ := hmax S hSL hS3 hmaxS
-  have hdvd : Nat.card W ∣ 3 ^ 3 := by
-    have := Subgroup.card_dvd_of_le hWS
-    rw [hcard] at this
-    exact this
-  obtain ⟨i, hi, hWi⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd
-  by_contra hgt
-  have hi3 : i = 3 := by
-    by_contra hne
-    have : i ≤ 2 := by omega
-    have : Nat.card W ≤ 3 ^ 2 := by
-      rw [hWi]
-      exact Nat.pow_le_pow_right (by norm_num) this
-    exact hgt this
-  have hWS' : W = S := Subgroup.eq_of_le_of_card_ge hWS (by rw [hcard, hWi, hi3]; norm_num)
-  have hr' : r ∈ W := by rw [hWS']; exact hr
-  have hs' : s ∈ W := by rw [hWS']; exact hs
-  exact hrs (isElemAbelian_commute hW hr' hs')
-
 private theorem i112b_card_le_nine
     {L : Subgroup G}
     (hcase : IsLTwoOddPow (barOf 3 L) ∨
@@ -103,8 +39,8 @@ private theorem i112b_card_le_nine
         (∀ S : Subgroup G, S ≤ L → IsPGroup 3 ↥S → R ≤ S → S = R) → IsThreeOnePlusTwo R))
     {W : Subgroup G} (hWL : W ≤ L) (hW : IsElemAbelian 3 W) : Nat.card W ≤ 3 ^ 2 := by
   rcases hcase with h | h
-  · exact (i112b_card_le_three_of_isL2 h hWL hW).trans (by norm_num)
-  · exact i112b_card_le_nine_of_max h hWL hW
+  · exact (i113_card_le_three_of_isL2 h hWL hW).trans (by norm_num)
+  · exact i113_card_le_nine_of_max h hWL hW
 
 end CFSG.LocalAnalysis.GLTheoremA
 
@@ -148,32 +84,11 @@ open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Timmesfeld.C
 open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open CFSG.HardMathSupport.Timmesfeld.Tables.Census
 
-private theorem i112b_card_A6
-    : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  have hp : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; rfl
-  omega
-
-private theorem i112b_card_A7
-    : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 7)
-  have hp : Nat.card (Equiv.Perm (Fin 7)) = 5040 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; rfl
-  omega
-
-private theorem i112b_card_A9
-    : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 9)
-  have hp : Nat.card (Equiv.Perm (Fin 9)) = 362880 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; rfl
-  omega
-
 private theorem i112b_card_J3
     {S : Type} [Group S]
     (φ : S ≃* (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.J3).Group) :
     Nat.card S = 50232960 := by
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group TauCeti.SporadicName.J3
+  obtain ⟨e⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group TauCeti.SporadicName.J3
   calc Nat.card S = Nat.card (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.J3).Group :=
         Nat.card_congr φ.toEquiv
     _ = Nat.card (Blueprint.NativeSporadic.Carrier TauCeti.SporadicName.J3) :=
@@ -184,19 +99,12 @@ private theorem i112b_card_M22
     {S : Type} [Group S]
     (φ : S ≃* (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.M22).Group) :
     Nat.card S = 443520 := by
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group TauCeti.SporadicName.M22
+  obtain ⟨e⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group TauCeti.SporadicName.M22
   calc Nat.card S = Nat.card (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.M22).Group :=
         Nat.card_congr φ.toEquiv
     _ = Nat.card (Blueprint.NativeSporadic.Carrier TauCeti.SporadicName.M22) :=
         Nat.card_congr e.symm.toEquiv
     _ = 443520 := CFSG.Sporadic.Mathieu.card_M22
-
-private theorem i112b_lie_A
-    {S : Type} [Group S] [Finite S] (n : ℕ) (q : TauCeti.PrimePower)
-    (hv : (TauCeti.LieTypeIndex.A n q).Valid)
-    (φ : S ≃* (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.A n q, hv⟩).Group) :
-    Nat.card S = CFSG.Open.orderA n q.card :=
-  lieOrderBridge_holds ⟨TauCeti.LieTypeIndex.A n q, hv⟩ S ⟨φ⟩
 
 private theorem i112b_lie_twistedA
     {S : Type} [Group S] [Finite S] (n : ℕ) (q : TauCeti.PrimePower)
@@ -204,67 +112,6 @@ private theorem i112b_lie_twistedA
     (φ : S ≃* (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.twistedA n q, hv⟩).Group) :
     Nat.card S = CFSG.Open.orderTwistedA n q.card :=
   lieOrderBridge_holds ⟨TauCeti.LieTypeIndex.twistedA n q, hv⟩ S ⟨φ⟩
-
-private theorem i112b_lie_B
-    {S : Type} [Group S] [Finite S] (n : ℕ) (q : TauCeti.PrimePower)
-    (hv : (TauCeti.LieTypeIndex.B n q).Valid)
-    (φ : S ≃* (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.B n q, hv⟩).Group) :
-    Nat.card S = CFSG.Open.orderBC n q.card :=
-  lieOrderBridge_holds ⟨TauCeti.LieTypeIndex.B n q, hv⟩ S ⟨φ⟩
-
-private theorem i112b_orderA2
-    {Q : ℕ} (hQ : Q % 3 = 1) :
-    CFSG.Open.orderA 2 Q = Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) / 3 := by
-  have hg : Nat.gcd 3 (Q - 1) = 3 := Nat.gcd_eq_left (by omega)
-  have hprod : ∏ i ∈ Finset.Icc 2 3, (Q ^ i - 1) = (Q ^ 2 - 1) * (Q ^ 3 - 1) := by
-    rw [show Finset.Icc 2 3 = {2, 3} from by decide, Finset.prod_pair (by norm_num)]
-  unfold CFSG.Open.orderA
-  simp only [show 2 * (2 + 1) / 2 = 3 from rfl, show 2 + 1 = 3 from rfl, hg, hprod]
-
-private theorem i112b_orderTwistedA2
-    {Q : ℕ} (hQ : Q % 3 = 2) :
-    CFSG.Open.orderTwistedA 2 Q = Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) / 3 := by
-  have hg : Nat.gcd 3 (Q + 1) = 3 := Nat.gcd_eq_left (by omega)
-  have hprod : ∏ i ∈ Finset.Icc 2 3, (if Even i then Q ^ i - 1 else Q ^ i + 1) =
-      (Q ^ 2 - 1) * (Q ^ 3 + 1) := by
-    rw [show Finset.Icc 2 3 = {2, 3} from by decide, Finset.prod_pair (by norm_num),
-      ite_eq_left (by decide), ite_eq_right (by decide)]
-  unfold CFSG.Open.orderTwistedA
-  simp only [show 2 * (2 + 1) / 2 = 3 from rfl, show 2 + 1 = 3 from rfl, hg, hprod]
-
-private theorem i112b_bound_A
-    {Q : ℕ} (hQ : 19 ≤ Q) :
-    1100000000 ≤ Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) / 3 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num)]
-  have h1 : 6859 ≤ Q ^ 3 := by
-    calc 6859 = 19 ^ 3 := by norm_num
-      _ ≤ Q ^ 3 := Nat.pow_le_pow_left hQ 3
-  have h2 : 360 ≤ Q ^ 2 - 1 := by
-    have : 361 ≤ Q ^ 2 := by
-      calc 361 = 19 ^ 2 := by norm_num
-        _ ≤ Q ^ 2 := Nat.pow_le_pow_left hQ 2
-    omega
-  have h3 : 6858 ≤ Q ^ 3 - 1 := by omega
-  calc 1100000000 * 3 ≤ 6859 * (360 * 6858) := by norm_num
-    _ ≤ Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) :=
-      Nat.mul_le_mul h1 (Nat.mul_le_mul h2 h3)
-
-private theorem i112b_bound_T
-    {Q : ℕ} (hQ : 19 ≤ Q) :
-    1100000000 ≤ Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) / 3 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num)]
-  have h1 : 6859 ≤ Q ^ 3 := by
-    calc 6859 = 19 ^ 3 := by norm_num
-      _ ≤ Q ^ 3 := Nat.pow_le_pow_left hQ 3
-  have h2 : 360 ≤ Q ^ 2 - 1 := by
-    have : 361 ≤ Q ^ 2 := by
-      calc 361 = 19 ^ 2 := by norm_num
-        _ ≤ Q ^ 2 := Nat.pow_le_pow_left hQ 2
-    omega
-  have h3 : 6860 ≤ Q ^ 3 + 1 := by omega
-  calc 1100000000 * 3 ≤ 6859 * (360 * 6860) := by norm_num
-    _ ≤ Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) :=
-      Nat.mul_le_mul h1 (Nat.mul_le_mul h2 h3)
 
 private theorem i112b_orderA2_ne
     {Q : ℕ} (hQ : Q % 9 = 4 ∨ Q % 9 = 7) (N : ℕ)
@@ -285,7 +132,7 @@ private theorem i112b_orderTwistedA2_ne
     CFSG.Open.orderTwistedA 2 Q ≠ N := by
   by_cases hQ19 : 19 ≤ Q
   · intro h
-    have hb := i112b_bound_T hQ19
+    have hb := bound_T hQ19
     rw [i112b_orderTwistedA2 (by omega)] at h
     have hN' : 1100000000 ≤ N := h ▸ hb
     rcases hN with rfl | rfl | rfl | rfl | rfl <;> norm_num at hN'
@@ -323,11 +170,11 @@ private theorem i112b_card_of_excIndex
     · have hn6 : n = 6 := h
       subst hn6
       left
-      rw [Nat.card_congr φ.toEquiv, i112b_card_A6]
+      rw [Nat.card_congr φ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     · have hn7 : n = 7 := h
       subst hn7
       right; left
-      rw [Nat.card_congr φ.toEquiv, i112b_card_A7]
+      rw [Nat.card_congr φ.toEquiv, card_alt7]
   | sporadic s =>
     have hs : s = TauCeti.SporadicName.M22 := h
     subst hs
@@ -342,7 +189,7 @@ private theorem i112b_card_of_excIndex
       · exact h.elim
       · have hq : q.card % 9 = 4 ∨ q.card % 9 = 7 := h
         right; right; right; left
-        exact ⟨q.card, hq, i112b_lie_A 2 q hv φ⟩
+        exact ⟨q.card, hq, H1431c.altS_card_lieA 2 q hv φ⟩
       · exact h.elim
     | twistedA n q =>
       rcases n with _ | _ | _ | n
@@ -369,7 +216,7 @@ private theorem i112b_card_of_isType1430
     · have hn9 : n = 9 := h
       subst hn9
       left
-      rw [Nat.card_congr φ.toEquiv, i112b_card_A9]
+      rw [Nat.card_congr φ.toEquiv, card_alt9]
     · cases h
     · exact h.elim
   | sporadic s =>
@@ -392,11 +239,11 @@ private theorem i112b_card_of_isType1430
         · exact h.elim
         · have hq : q.card = 8 := h
           right; right; right; right
-          rw [i112b_lie_B _ q hv φ, hq]
+          rw [H1431c.altS_card_lieB _ q hv φ, hq]
           decide
         · have hq : q.card = 2 := h
           right; right; left
-          rw [i112b_lie_B _ q hv φ, hq]
+          rw [H1431c.altS_card_lieB _ q hv φ, hq]
           decide
         · exact h.elim
       | A n q =>
@@ -404,7 +251,7 @@ private theorem i112b_card_of_isType1430
         · exact h.elim
         · have hq : q.card = 729 := h
           right; right; right; left
-          rw [i112b_lie_A _ q hv φ, hq]
+          rw [H1431c.altS_card_lieA _ q hv φ, hq]
           decide
         · exact h.elim
       | _ => exact h.elim
@@ -418,7 +265,7 @@ private theorem i112b_card_isA6
     rcases h with h | h
     · have hn6 : n = 6 := h
       subst hn6
-      rw [Nat.card_congr φ.toEquiv, i112b_card_A6]
+      rw [Nat.card_congr φ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     · exact h.elim
   | sporadic s => rcases h with h | h <;> exact h.elim
   | lie j =>
@@ -430,7 +277,7 @@ private theorem i112b_card_isA6
         rcases n with _ | _ | n
         · exact h.elim
         · have h9 : q.card = 9 := h
-          rw [i112b_lie_A _ q hv φ, h9]
+          rw [H1431c.altS_card_lieA _ q hv φ, h9]
           decide
         · exact h.elim
       | _ => exact h.elim
@@ -489,7 +336,7 @@ private theorem i112b_twoLocalRank_le_of_bound
       W ≤ Subgroup.normalizer (U : Set G) → Nat.card W ≤ Nat.card B) :
     GLATwoLocalRank 3 ↥X ≤ CFSG.Open.pRank 3 B := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hB
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hB
   have hBm : m ≤ CFSG.Open.pRank 3 B := CFSG.SectionRank.le_pRank (by norm_num) le_rfl hB hm
   refine le_trans ?_ hBm
   unfold GLATwoLocalRank CFSG.Open.twoLocalPrimeRank
@@ -582,7 +429,7 @@ theorem i112At_holds
     intro b hb hbn J hJ
     obtain ⟨hcomp, ⟨e⟩⟩ := i112c_layer_G tables112_holds tableL2_unconditional tables112Types_holds
       tables112More_holds hsimple hKP hB hBX hr hL hnB hb hbn
-    rw [closureIn_eq_bClosure] at hJ
+    rw [I113.closureIn_eq_bClosure] at hJ
     have hJeq : J = GLAPLayer 3 (bClosure B L₁ ⊓ Subgroup.centralizer ({b} : Set G)) :=
       Lemma53Ns.glaPComponent_eq_of_le Nat.prime_three hJ hcomp (le_sSup hJ)
     subst hJeq

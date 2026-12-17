@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTPNThmUTableClDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -24,42 +25,10 @@ private theorem ggTUCl_eq_of_length_filter_le_one {N : ℕ} {P : ℕ → Prop} [
     exact hne (hia.symm.trans hjb)
   omega
 
-private lemma ggTUClC_ord_eq_one_or_two {p n : ℕ} (h : ggMultOrd p n ≠ 0) :
-    ggMultOrd p n = 1 ∨ ggMultOrd p n = 2 := by
-  unfold ggMultOrd at h ⊢
-  by_cases h1 : p ∣ 2 ^ n - 1
-  · simp [h1]
-  · by_cases h2 : p ∣ 2 ^ n + 1
-    · simp [h1, h2]
-    · simp [h1, h2] at h
-
-private lemma ggTUClC_dvd_of_ord_eq_one {p n : ℕ} (h : ggMultOrd p n = 1) :
-    p ∣ 2 ^ n - 1 := by
-  unfold ggMultOrd at h
-  by_cases h1 : p ∣ 2 ^ n - 1
-  · exact h1
-  · by_cases h2 : p ∣ 2 ^ n + 1 <;> simp_all
-
-private lemma ggTUClC_dvd_of_ord_eq_two {p n : ℕ} (h : ggMultOrd p n = 2) :
-    p ∣ 2 ^ n + 1 := by
-  unfold ggMultOrd at h
-  by_cases h1 : p ∣ 2 ^ n - 1
-  · simp [h1] at h
-  · by_cases h2 : p ∣ 2 ^ n + 1
-    · exact h2
-    · simp [h1, h2] at h
-
 private lemma ggTUClC_mem_of_eq_singleton {α : Type*} {l : List α} {o : α} (h : l = [o]) :
     o ∈ l := by
   rw [h]
   exact List.mem_singleton.mpr rfl
-
-private lemma ggTUClC_getD_mem {l : List ℕ} {k : ℕ} (hk : k < l.length) : l.getD k 0 ∈ l := by
-  have h : l.getD k 0 = l[k] := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk]
-    rfl
-  rw [h]
-  exact List.getElem_mem hk
 
 private lemma ggTUClC_sum_eq_of_unique_pos {l : List ℕ}
     (h : ∀ i j, i < l.length → j < l.length → 0 < l.getD i 0 → 0 < l.getD j 0 → i = j) :
@@ -104,7 +73,7 @@ private lemma ggTUClC_sum_eq_getD_of_unique_pos {l : List ℕ} {k : ℕ} (hk : k
     l.sum = l.getD k 0 := by
   rcases ggTUClC_sum_eq_of_unique_pos huniq with h0 | ⟨k', hk', hpk', hsum⟩
   · have hle : l.getD k 0 ≤ l.sum :=
-      List.single_le_sum (fun x _ => Nat.zero_le x) (l.getD k 0) (ggTUClC_getD_mem hk)
+      List.single_le_sum (fun x _ => Nat.zero_le x) (l.getD k 0) (getD_mem hk)
     omega
   · have hkk : k' = k := huniq k' k hk' hk hpk' hpos
     rw [hkk] at hsum
@@ -137,7 +106,7 @@ private lemma ggTUClC_row_B2der : GGTablePRow 3 ⟨.B2der, 0, 1⟩ ⟨.C, 3, 1�
   unfold GGTablePRow
   simp
 
-private lemma ggTUClC_lambda2_A {m n : ℕ} (hn : 1 ≤ n) (hm : 2 ≤ m) :
+public lemma ggTUClC_lambda2_A {m n : ℕ} (hn : 1 ≤ n) (hm : 2 ≤ m) :
     LargeEvenInLambda2 ⟨.A, m, n⟩ := by
   show 1 ≤ n ∧ (1 ≤ m ∧ (m = 1 → 2 ≤ n))
   exact ⟨hn, by omega, by omega⟩
@@ -146,15 +115,6 @@ private lemma ggTUClC_lambda2_C {m n : ℕ} (hn : 1 ≤ n) (hm : 2 ≤ m) (hmn :
     LargeEvenInLambda2 ⟨.C, m, n⟩ := by
   show 1 ≤ n ∧ (2 ≤ m ∧ (m = 2 → 2 ≤ n))
   exact ⟨hn, hm, hmn⟩
-
-private lemma ggTUClC_lambda2_twA {m n : ℕ} (hn : 1 ≤ n) (hm : 2 ≤ m) (hmn : m = 2 → 2 ≤ n) :
-    LargeEvenInLambda2 ⟨.twA, m, n⟩ := by
-  show 1 ≤ n ∧ (2 ≤ m ∧ (m = 2 → 2 ≤ n))
-  exact ⟨hn, hm, hmn⟩
-
-private lemma ggTUClC_lambda2_B2der : LargeEvenInLambda2 ⟨.B2der, 0, 1⟩ := by
-  show 1 ≤ 1 ∧ (0 = 0 ∧ 1 = 1)
-  norm_num
 
 private lemma ggTUClC_blockA_one {r n : ℕ} :
     ggMultBlockA r n 1 = ⟨⟨.A, r, n⟩, decide (¬ (r = 1 ∧ n = 1))⟩ := by
@@ -217,7 +177,7 @@ private lemma ggTUClC_zero_one {r p n : ℕ} {m : List ℕ} {o : GGKacOrbit}
     (hrZ : (ggMultDatumC p n (ggMultOrd p n) m).rZ ≤ 1) (hn : 1 ≤ n)
     (hm0 : m.headD 0 = 0) (hrk : ¬ GGTPNPRankOne p o.lab) :
     LargeEvenInLambda2 o.lab ∧ GGTablePRow p o.lab ⟨.C, r, n⟩ := by
-  have hdvd : p ∣ 2 ^ n - 1 := ggTUClC_dvd_of_ord_eq_one hord
+  have hdvd : p ∣ 2 ^ n - 1 := ggTUClA_dvd_of_ord_eq_one hord
   rw [hord] at hDo hrZ
   obtain ⟨a, hr, ha, ho⟩ := ggTUClC_zero_orbit hlen hsum hDo hrZ hm0
   rw [hr]
@@ -240,7 +200,7 @@ private lemma ggTUClC_zero_two {r p n : ℕ} {m : List ℕ} {o : GGKacOrbit}
     (hrZ : (ggMultDatumC p n (ggMultOrd p n) m).rZ ≤ 1) (hn : 1 ≤ n)
     (hm0 : m.headD 0 = 0) (hqs : o.qs = true) (hrk : ¬ GGTPNPRankOne p o.lab) :
     LargeEvenInLambda2 o.lab ∧ GGTablePRow p o.lab ⟨.C, r, n⟩ := by
-  have hdvd : p ∣ 2 ^ n + 1 := ggTUClC_dvd_of_ord_eq_two hord
+  have hdvd : p ∣ 2 ^ n + 1 := ggTUClA_dvd_of_ord_eq_two hord
   rw [hord] at hDo hrZ
   obtain ⟨a, hr, ha, ho⟩ := ggTUClC_zero_orbit hlen hsum hDo hrZ hm0
   rw [hr]
@@ -257,7 +217,7 @@ private lemma ggTUClC_zero_two {r p n : ℕ} {m : List ℕ} {o : GGKacOrbit}
       omega
     refine ⟨?_, ?_⟩
     · rw [hlab]
-      exact ggTUClC_lambda2_twA hn hge hmn
+      exact ggTUClA_lambda2_twA hn hge hmn
     · rw [hlab]
       have hmeq : a - 1 + 1 = a := by omega
       rw [← hmeq]
@@ -351,9 +311,9 @@ private lemma ggTUClC_two_one {r p n : ℕ} {m : List ℕ} {o : GGKacOrbit}
       have hp1 : p ≠ 1 := ggTUClC_ne_one_of_hr2 hr2 hlenR hsumR
       have hpdvd : p ∣ 3 := by
         rcases hd with h1 | h2
-        · have h1' : p ∣ 1 := by simpa using ggTUClC_dvd_of_ord_eq_one h1
+        · have h1' : p ∣ 1 := by simpa using ggTUClA_dvd_of_ord_eq_one h1
           exact absurd (Nat.dvd_one.mp h1') hp1
-        · simpa using ggTUClC_dvd_of_ord_eq_two h2
+        · simpa using ggTUClA_dvd_of_ord_eq_two h2
       have hp3 : p = 3 := ggTUClC_eq_three_of_dvd hp1 hpdvd
       have hr3 : r = 3 := by
         have hne : r ≠ 2 := by
@@ -409,8 +369,8 @@ private lemma ggTUClC_c_row {r p n : ℕ} {m : List ℕ} {o : GGKacOrbit}
       · rw [hlab, hr]
         refine ggTUClC_row_C (by omega) ?_
         rcases hd with h1' | h2'
-        · exact Or.inl (ggTUClC_dvd_of_ord_eq_one h1')
-        · exact Or.inr (ggTUClC_dvd_of_ord_eq_two h2')
+        · exact Or.inl (ggTUClA_dvd_of_ord_eq_one h1')
+        · exact Or.inr (ggTUClA_dvd_of_ord_eq_two h2')
 
 theorem ggTablePRow_of_mem_ggMultTableCl_C {r p n : ℕ} {D : GGKacDatum} (hn : 1 ≤ n)
     (hr2 : r = 2 → 2 ≤ n) (hD : D ∈ ggMultTableCl (.C r) false p n) (hrZ : D.rZ ≤ 1)
@@ -421,7 +381,7 @@ theorem ggTablePRow_of_mem_ggMultTableCl_C {r p n : ℕ} {D : GGKacDatum} (hn : 
   obtain ⟨m, hlen, hsum, hDeq⟩ :=
     (mem_ggMultTableCl_C (r := r) (p := p) (n := n) hd).mp hD
   subst hDeq
-  have hd12 : ggMultOrd p n = 1 ∨ ggMultOrd p n = 2 := ggTUClC_ord_eq_one_or_two hd
+  have hd12 : ggMultOrd p n = 1 ∨ ggMultOrd p n = 2 := ggTUClA_ord_eq_one_or_two hd
   by_cases h0 : m.headD 0 = 0
   · rcases hd12 with h1 | h2
     · exact ggTUClC_zero_one h1 hlen hsum hDo hrZ hn h0 hrk

@@ -37,13 +37,6 @@ theorem code_facts :
 
 @[expose] def zXG : ↥(quasithinG2 (ZMod 2)) := ⟨zX, mem_quasithinG2 zX_mul⟩
 
-theorem eq_of_code {g h : ↥(quasithinG2 (ZMod 2))} (e : matCode g.1 = matCode h.1) : g = h :=
-  Subtype.ext (linearEquiv_eq_of_matCode e)
-
-theorem matCode_mulG (g h : ↥(quasithinG2 (ZMod 2))) :
-    matCode (g * h).1 = mmul (matCode g.1) (matCode h.1) :=
-  matCode_mul g.1 h.1
-
 theorem zT10G_inv : zT10G⁻¹ = zT10G := by
   refine inv_eq_of_mul_eq_one_right (eq_of_code ?_)
   rw [matCode_mulG]

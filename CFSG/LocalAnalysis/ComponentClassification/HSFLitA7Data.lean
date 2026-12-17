@@ -147,7 +147,7 @@ theorem _root_.CFSG.ComponentClassification.HSFLit.exists_mem_normalizer_not_mem
     exact h1
   have : Group.IsNilpotent Q := S.isPGroup.isNilpotent
   obtain ⟨w, hwN, hwP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   refine ⟨w, ?_, hwP, ?_⟩
   · rw [mem_normalizer_iff]
     intro g

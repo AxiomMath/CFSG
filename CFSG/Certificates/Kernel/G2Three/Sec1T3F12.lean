@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3LSound
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.Words3
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.Codes
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -27,30 +28,11 @@ theorem f12_gens {l : List ℕ} {X : Set Γ} (h : {x | x ∈ l.map elt} = X) :
   ext x
   simp only [Set.mem_ofPred_eq, List.mem_map]
 
-theorem f12_getD_mem {α : Type} (l : List α) (d : α) {j : ℕ} (h : j < l.length) :
-    l.getD j d ∈ l := by
-  rw [List.getD_eq_getElem (l := l) (d := d) h]
-  exact List.getElem_mem h
-
 theorem f12_cls_eq (T : Subgroup Γ) (y : Γ) :
     {g | ∃ x ∈ (T : Set Γ), x * y * x⁻¹ = g} = conjClass T y := by
   ext g
   simp only [conjClass, Set.mem_ofPred_eq, SetLike.mem_coe]
   exact exists_congr fun t => and_congr_right fun _ => eq_comm
-
-theorem f12_conjClass_eq {T : Subgroup Γ} {x y : Γ} (hy : y ∈ conjClass T x) :
-    conjClass T y = conjClass T x := by
-  obtain ⟨s, hs, hsx⟩ := hy
-  ext w
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    refine ⟨t * s, T.mul_mem ht hs, ?_⟩
-    rw [hsx]
-    group
-  · rintro ⟨t, ht, rfl⟩
-    refine ⟨t * s⁻¹, T.mul_mem ht (T.inv_mem hs), ?_⟩
-    rw [hsx]
-    group
 
 theorem f12_prodEquiv {X U W : Subgroup Γ} (h : IsInternalDirect X U W) :
     Nonempty (↥X ≃* ↥U × ↥W) := by
@@ -183,7 +165,7 @@ theorem f12_dec {Sm : ℕ} {T : Subgroup Γ} (hS : mset elt Sm = (T : Set Γ)) {
     have hm : x ∈ (centEl T (elt c) : Set Γ) := hx
     rw [hXset] at hm
     rcases hm with hm | ⟨d, hd, rfl⟩
-    · exact mem_sup_right hm
+    · exact Subgroup.mem_sup_right hm
     · exact mul_mem_sup (subset_closure rfl) hd
   have hinf : closure {elt c} ⊓ closure {elt g1, elt g2} = ⊥ := by
     rw [eq_bot_iff]
@@ -281,7 +263,7 @@ theorem f12_classes {Sm : ℕ} (hS : mset elt Sm = (fr.S : Set Γ))
       rw [List.getD_eq_getElem (l := cls12K P (atR Q 2) 1 2 3 4 5) (d := []) hj] at e0
       obtain ⟨hc1, -⟩ := hcl _ hc
       rw [hc1] at hyc
-      exact ⟨⟨j, hj7⟩, by rw [← e0, hc1]; exact (f12_conjClass_eq hyc).symm⟩
+      exact ⟨⟨j, hj7⟩, by rw [← e0, hc1]; exact (OddStandard.HigherRank.YamadaG23.conjClass_eq_of_mem hyc).symm⟩
     · rintro ⟨j, rfl⟩
       have hj : (j : ℕ) < (cls12K P (atR Q 2) 1 2 3 4 5).length := by
         rw [hlen]
@@ -403,9 +385,9 @@ theorem fact12_of_twin {Γ : Type} [Group Γ] [Finite Γ] {fr : Frame Γ}
     (h : f12K P C V Q 1 2 3 4 5 R = true) : fr.Fact12 := by
   obtain ⟨e1, e2, e3, e4, e5, -⟩ := f12_elts hR hg
   unfold f12K at h
-  rw [bAnd_eq, Bool.and_eq_true, strictB_eq] at h
+  rw [C690.gcBA, Bool.and_eq_true, strictB_eq] at h
   obtain ⟨hcl, h⟩ := h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨hcls, hcent, hdec⟩ := h
   have hS : mset elt (closK C [1, 2, 3, 4, 5] R) = (fr.S : Set Γ) := by
     rw [SFrame.S]
@@ -418,11 +400,11 @@ theorem fact12_of_twin {Γ : Type} [Group Γ] [Finite Γ] {fr : Frame Γ}
   rw [strictB_eq] at hcls
   have hc := f12_classes hR hg hS hcls
   unfold f12CentK at hcent
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, strictB_eq] at hcent
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq, strictB_eq] at hcent
   obtain ⟨c1, c2, c3, c4, c5, c6, c7⟩ := hcent
   have ht := f12_cent hR hg hS c1 c2 c3 c4 c5 c6 c7
   unfold f12DecK at hdec
-  simp only [bAnd_eq, Bool.and_eq_true] at hdec
+  simp only [C690.gcBA, Bool.and_eq_true] at hdec
   obtain ⟨d1, d2, d3, d4⟩ := hdec
   have hd := f12_decs hR hg hS d1 d2 d3 d4
   exact ⟨hc.1, hc.2, ht.1, ht.2.1, hd.1, hd.2.1, hd.2.2.1, hd.2.2.2, ht.2.2.1, ht.2.2.2⟩

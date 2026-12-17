@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Families
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,11 +21,11 @@ namespace Sec2
 omit [Finite G] in
 theorem rightConjugate_sec2P_le (E : Subgroup G) (n : G) :
     rightConjugate (sec2P E) n ≤ sec2P (rightConjugate E n) := by
-  have hN := AschbacherTheorem3.rightConjugate_normalizer E n
+  have hN := rightConjugate_normalizer E n
   refine le_sec2P ((isPGroup_sec2P E).map _) ?_ ?_
   · rw [← hN]
     exact AschbacherTheorem3.rightConjugate_le_rightConjugate (sec2P_le E) n
-  · rw [← hN, ← AschbacherTheorem3.rightConjugate_normalizer]
+  · rw [← hN, ← rightConjugate_normalizer]
     exact AschbacherTheorem3.rightConjugate_le_rightConjugate (normalizer_le_normalizer_sec2P E) n
 
 omit [Finite G] in
@@ -35,18 +37,6 @@ theorem sec2P_rightConjugate (E : Subgroup G) (n : G) :
   have h2 := AschbacherTheorem3.rightConjugate_le_rightConjugate h n
   rwa [rightConjugate_mul, inv_mul_cancel, rightConjugate_one] at h2
 
-omit [Finite G] in
-theorem commutator_mul_mul_of_commute {z₁ z₂ a b : G} (h1a : Commute z₁ a) (h1b : Commute z₁ b)
-    (h2a : Commute z₂ a) (h2b : Commute z₂ b) (h12 : Commute z₁ z₂) :
-    z₁ * a * (z₂ * b) * (z₁ * a)⁻¹ * (z₂ * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have c1 : Commute z₁ (a * z₂ * b * a⁻¹) :=
-    ((h1a.mul_right h12).mul_right h1b).mul_right h1a.inv_right
-  have c2 : Commute z₂ (b * a⁻¹ * b⁻¹) := (h2b.mul_right h2a.inv_right).mul_right h2b.inv_right
-  calc z₁ * a * (z₂ * b) * (z₁ * a)⁻¹ * (z₂ * b)⁻¹
-      = z₁ * (a * z₂ * b * a⁻¹) * z₁⁻¹ * b⁻¹ * z₂⁻¹ := by group
-    _ = a * (z₂ * (b * a⁻¹ * b⁻¹) * z₂⁻¹) := by rw [c1.eq, mul_inv_cancel_right]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [c2.eq, mul_inv_cancel_right]; group
-
 end Sec2
 
 section Frame
@@ -55,8 +45,8 @@ variable {A R : Subgroup G} {g : G} {E F : Subgroup G}
 
 omit [Finite G] in
 theorem sec2S_le_sec2H [Finite G] (hF : Frame G A A R g E F) : sec2S A R E F ≤ sec2H E F :=
-  sup_le ((Sec2.le_sec2P (isPGroup_two_of_isElemAbelian hF.elemF) le_normalizer le_rfl).trans
-    le_sup_right) fun _ hc => mem_sup_left (mem_centralizerMod.mp hc).1
+  sup_le ((Sec2.le_sec2P (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemF) le_normalizer le_rfl).trans
+    le_sup_right) fun _ hc => Subgroup.mem_sup_left (mem_centralizerMod.mp hc).1
 
 variable (h11 : Step11)
   {d : L34E16Cert} (hE16 : RankTwoL3Four.HypII.l34CheckWE16 d = true)
@@ -92,7 +82,7 @@ theorem normalizer_sec2S_le_normalizer_sec2H {x : G} (hx : x ∈ sec2P F)
   have hFn := hP _ (hplane F ⟨1, Or.inr (rightConjugate_one F).symm⟩ hFS)
   rw [Sec2.sec2P_rightConjugate] at hEn hFn
   have hle : rightConjugate (sec2H E F) n ≤ sec2H E F := by
-    rw [sec2H, rightConjugate_sup']
+    rw [sec2H, rightConjugate_sup]
     exact sup_le hEn hFn
   have heq : rightConjugate (sec2H E F) n = sec2H E F :=
     eq_of_le_of_card_ge hle (by rw [rightConjugate_card])
@@ -107,7 +97,7 @@ theorem isSylowOf_sec2Z_centralizer_sec2S :
   have hZC : sec2Z A E F ≤ centralizer (sec2S A R E F : Set G) := by
     rw [← hZ]
     exact inf_le_right
-  have hZ2 : IsPGroup 2 (sec2Z A E F) := (isPGroup_two_of_isElemAbelian hF.elemE).to_le
+  have hZ2 : IsPGroup 2 (sec2Z A E F) := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE).to_le
     (by rw [hF.sec2Z_eq]; exact inf_le_left.trans inf_le_left)
   obtain ⟨Q, hQ, hZQ⟩ := AschbacherTheorem3.exists_isSylowOf_le hZ2 hZC
   have hQZ : Q ≤ sec2Z A E F := fun q hq => by
@@ -142,7 +132,7 @@ theorem isSylowOf_sec2S_centralizerMod :
     exact (mem_normalizer_iff.mp (hSZ hs) _).mp h1
   have hnorm : ∀ q ∈ M, ∀ V : Subgroup G, sec2Z A E F ≤ V → V ≤ sec2S A R E F →
       q ∈ normalizer (V : Set G) := fun q hq V hZV hVS =>
-    Sec2.mem_normalizer_of_forall_conj_mem fun v hv => by
+    mem_normalizer_of_forall_conj_mem fun v hv => by
       have h1 : q * v * q⁻¹ = (q * v * q⁻¹ * v⁻¹) * v := by group
       rw [h1]
       exact V.mul_mem (hZV (hconj q hq v (hVS hv))) hv
@@ -175,7 +165,7 @@ theorem isSylowOf_sec2S_centralizerMod :
               (q * b * q⁻¹)⁻¹ := by group
           _ = (q * a * q⁻¹ * a⁻¹) * a * ((q * b * q⁻¹ * b⁻¹) * b) *
               ((q * a * q⁻¹ * a⁻¹) * a)⁻¹ * ((q * b * q⁻¹ * b⁻¹) * b)⁻¹ := by rw [← ha', ← hb']
-          _ = a * b * a⁻¹ * b⁻¹ := Sec2.commutator_mul_mul_of_commute (hcza _ hza a ha)
+          _ = a * b * a⁻¹ * b⁻¹ := commutator_mul_mul_of_commute (hcza _ hza a ha)
               (hcza _ hza b hb) (hcza _ hzb a ha) (hcza _ hzb b hb) (hcza _ hza _ hzbS)
       calc a * b * a⁻¹ * b⁻¹ * q = q * (a * b * a⁻¹ * b⁻¹) * q⁻¹ * q := by rw [key]
         _ = q * (a * b * a⁻¹ * b⁻¹) := by group

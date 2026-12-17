@@ -16,7 +16,7 @@ theorem pComponent_centralizer_u1 [Finite K] (hodd : Odd (Nat.card K))
     {M : Subgroup (StatedProj (StatedSp 2 K))} (hMX : M ≤ centralizer {u1 K})
     (hM : CFSG.IsPComponent 2 (M.subgroupOf (centralizer {u1 K}))) :
     (M = E1 K ∨ M = E2 K) ∧ 5 ≤ Nat.card K := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hperf := commutator_eq_of_isPComponent hMX hM
   have hne := ne_bot_of_isPComponent hM
   have hMX0 : M ≤ X0 K := perfect_le_map_centralizer (T1 K) hMX hperf

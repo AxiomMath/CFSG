@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermBase
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoMoves
 import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9N3
 import CFSG.Mathlib.GroupTheory.Automorphism.ConjCommute
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -125,7 +127,7 @@ theorem torus_action_of_normalizer_actor {G : Type} [Group G] {s : ℕ}
     change Θ (Θ.symm (ggConjAut A hα (Θ f))) = _
     exact Θ.apply_symm_apply _
   apply hZ
-  rw [← CFSG.mulAut_conj_mul_inv α]
+  rw [← Fischer.mul_conj_mul_inv α]
   have h := congrArg Subtype.val heq
   rw [ggConjAut_apply, hΘ, hΘ] at h
   exact h.symm

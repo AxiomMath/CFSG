@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsEndNode
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsRee
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LieType.Simplicity.TitsBits
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LieType.Simplicity.TitsBits
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,24 +23,6 @@ set_option linter.unusedSectionVars false
 
 variable
   {K : Type} [Field K] [CharP K 2]
-
-theorem hasBits_pinnedX {β : Fin ReeTag.F4.tag.rank → ℤ} (hβ : IsRoot ReeTag.F4.tag β) {a : ℕ}
-    (ha : a < ReeTag.F4.tag.rootCertificate.roots.length)
-    (hroot : ReeTag.F4.tag.rootCertificate.root a = β) :
-    HasBits K ⟨pinnedX ReeTag.F4.tag K β 1, pinnedX_mem_adjointGroup β 1⟩ (pack (eltBits a)) := by
-  have h1 := hasBits_eltElement (K := K) ⟨β, hβ⟩
-  rw [RootOps.rootPos_eq ha hroot] at h1
-  have hs : ((rootOperatorFamily ReeTag.F4.tag).pinnedFamilySign β : K) * 1 = 1 := by
-    rw [mul_one]
-    rcases (rootOperatorFamily ReeTag.F4.tag).pinnedFamilySign_eq β with h | h <;> rw [h]
-    · simp
-    · simp [CharTwo.neg_eq]
-  have h2 : (rootOperatorFamily ReeTag.F4.tag).eltElement ⟨β, hβ⟩ 1 =
-      ⟨pinnedX ReeTag.F4.tag K β 1, pinnedX_mem_adjointGroup β 1⟩ := by
-    apply Subtype.ext
-    change (rootOperatorFamily ReeTag.F4.tag).eltUnit K ⟨β, hβ⟩ 1 = pinnedX ReeTag.F4.tag K β 1
-    rw [(rootOperatorFamily ReeTag.F4.tag).pinnedX_eq_eltUnit K hβ, hs]
-  rwa [h2] at h1
 
 omit [CharP K 2] in
 theorem isRoot_orthRoot' (i : Fin 4) : IsRoot ReeTag.F4.tag (TableBF4Two.orthRoot i) :=
@@ -137,7 +122,7 @@ theorem rho_mem_C3Levi (i : Fin 3) (A : SL2 K) : TableBF4Two.rho K i.castSucc A 
   have hβ := TableBF4Two.isRoot_orthRoot i.castSucc
   have hA : rootSL2 .F4 K (TableBF4Two.orthRoot i.castSucc) A ∈
       (rootSL2 .F4 K (TableBF4Two.orthRoot i.castSucc)).range := ⟨A, rfl⟩
-  rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ] at hA
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at hA
   have hle : rootSubgroup .F4 K (TableBF4Two.orthRoot i.castSucc) ⊔
       rootSubgroup .F4 K (-TableBF4Two.orthRoot i.castSucc) ≤ rootSpan .F4 K c3LeviRoots :=
     sup_le (le_iSup₂_of_le (f := fun α (_ : α ∈ c3LeviRoots) => rootSubgroup .F4 K α) _
@@ -294,7 +279,7 @@ theorem isPGroup_range_torus3 : IsPGroup 3 (TableBF4Two.torus3 K).range :=
 
 theorem isPGroup_sylT : IsPGroup 3 (sylT K) :=
   IsPGroup.to_sup_of_normal_left' isPGroup_range_torus3
-    (isPGroup_zpowers_of_pow_three cElt_pow_three) (Subgroup.zpowers_le.2 cElt_mem_normalizer)
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three cElt_pow_three) (Subgroup.zpowers_le.2 cElt_mem_normalizer)
 
 theorem sylT_le_C3Levi : sylT K ≤ C3Levi K :=
   sup_le range_torus3_le_C3Levi (Subgroup.zpowers_le.2 cElt_mem_C3Levi)

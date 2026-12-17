@@ -108,7 +108,7 @@ theorem card_mul_fixV_lt_pair {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
     Subgroup.card_le_of_le (fun v hv x hx => hv x (hX hx))
   by_cases hlin : B ≤ pairSp K
   · exact card_mul_fixV_lt_pair_lin hK hlin hB2 hB1
-  · obtain ⟨x₀, hx₀B, hx₀⟩ := IsConcreteLE.not_le_iff_exists.mp hlin
+  · obtain ⟨x₀, hx₀B, hx₀⟩ := not_le_iff_exists_mem_notMem.mp hlin
     have h1 := card_fixV_le_of_nonlinear hn hK (hBN hx₀B) (hsq x₀ hx₀B) (hV1 x₀ hx₀B) hx₀
     have h2 := hfix (Subgroup.zpowers x₀) (by rw [Subgroup.zpowers_le]; exact hx₀B)
     obtain ⟨c, hcB, hc1, -⟩ := exists_card_le hn hK hBN hsq hV1

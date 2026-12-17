@@ -23,10 +23,6 @@ theorem X0_e2 : (1 + X0) *ᵥ ![0, 1, 0] = 0 := by decide
 theorem Cm_shift : ((Finset.range 4).sum fun i => (Cm ^ (i + 1)) *ᵥ (Bm *ᵥ ![0, 1, 0])) =
     (2 : ZMod 4) • d1 := by decide
 
-theorem Y0_cube : Y0 * Y0 * Y0 = 1 := by decide
-
-theorem X0_sq : X0 * X0 = 1 := by decide
-
 theorem shift_cases : ∀ e : ZMod 4, e = 0 ∨ e = 1 ∨ e + 2 = 0 ∨ e + 2 = 1 := by decide
 
 variable {L : Type*} [Group L] {T : Subgroup L} [hT : T.Normal]
@@ -106,7 +102,7 @@ theorem exists_std_pair {x y : L} (hx : mat ι x = X0) (hy : mat ι y = Y0) :
       ∃ d : V4, (d = 0 ∨ d = d1) ∧ (a * b) ^ 4 = (elt ι d : L) := by
   obtain ⟨a, ha, ha2⟩ := exists_inv_lift ι hT0 hx hy
   have hyi : mat ι y⁻¹ = Y0 * Y0 := by
-    calc mat ι y⁻¹ = mat ι y⁻¹ * (mat ι y * mat ι y * mat ι y) := by rw [hy, Y0_cube, mul_one]
+    calc mat ι y⁻¹ = mat ι y⁻¹ * (mat ι y * mat ι y * mat ι y) := by rw [hy, Y0_rel, mul_one]
       _ = mat ι (y⁻¹ * y) * mat ι y * mat ι y := by simp only [mat_mul, mul_assoc]
       _ = Y0 * Y0 := by rw [inv_mul_cancel, mat_one, one_mul, hy]
   set b := y * a * y⁻¹ with hbdef

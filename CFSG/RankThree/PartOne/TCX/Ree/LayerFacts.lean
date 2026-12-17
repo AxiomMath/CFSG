@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.TCX.Ree.SL2Facts
 public import CFSG.RankThree.PartOne.TCX.Ree.SzFacts
 public import CFSG.RankThree.PartOne.KLCE.TypeSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -39,7 +41,7 @@ theorem LayerFacts.of_sl2 (hp5 : 5 ≤ p) (hf₀ : 1 ≤ f₀) (hK : Nat.card K 
       _ ≤ 2 ^ (p * f₀) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have h01 : (0 : Fin (0 + 2)) ≠ 1 := by simp
   have h10 : (1 : Fin (0 + 2)) ≠ 0 := by simp
-  refine ⟨isQuasisimple_of_mulEquiv eK (sl2_isQuasisimple h4), hcent,
+  refine ⟨isQuasisimple_of_mulEquiv eK (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4), hcent,
     ⟨.PSL, 2, f₀, hf₀, sl2_lieModel hp5 hf₀ hK eK⟩, ?_, Finite.of_equiv _ e₀.toEquiv, ?_⟩
   · let t₁ : SpecialLinearGroup (Fin 2) K₀ := SpecialLinearGroup.transvection h01 (1 : K₀)
     let t₂ : SpecialLinearGroup (Fin 2) K₀ := SpecialLinearGroup.transvection h10 (1 : K₀)
@@ -92,17 +94,6 @@ section Sz
 variable {M : Type} [Group M] {p f₀ a a₀ : ℕ} {K₀ K : Type}
   [Field K₀] [Finite K₀] [CharP K₀ 2] [Field K] [Finite K] [CharP K 2]
 
-theorem sz_card_lt_aux {x y : ℕ} (hx : 2 ≤ x) (hxy : x < y) :
-    x ^ 2 * (x - 1) * (x ^ 2 + 1) < y ^ 2 * (y - 1) * (y ^ 2 + 1) := by
-  obtain ⟨x', rfl⟩ : ∃ x', x = x' + 1 := ⟨x - 1, by omega⟩
-  obtain ⟨y', rfl⟩ : ∃ y', y = y' + 1 := ⟨y - 1, by omega⟩
-  simp only [Nat.add_sub_cancel]
-  have hx' : 1 ≤ x' := by omega
-  have hxy' : x' < y' := by omega
-  have h1 : (x' + 1) ^ 2 < (y' + 1) ^ 2 := Nat.pow_lt_pow_left (by omega) (by norm_num)
-  have h2 : (x' + 1) ^ 2 + 1 < (y' + 1) ^ 2 + 1 := by omega
-  exact Nat.mul_lt_mul'' (Nat.mul_lt_mul'' h1 hxy') h2
-
 theorem LayerFacts.of_sz (hf₀ : 1 ≤ f₀) (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     (hK₀ : Nat.card K₀ = 2 ^ (2 * a₀ + 1)) (hf : p * f₀ = 2 * a + 1) (hlt : Nat.card K₀ < Nat.card K)
     {Q P P₀ : Subgroup M} (hPP : P₀ ≤ P) (eK : suzukiGroup a K ≃* ↥P)
@@ -134,7 +125,7 @@ theorem LayerFacts.of_sz (hf₀ : 1 ≤ f₀) (ha : 1 ≤ a) (hK : Nat.card K = 
       rw [hK₀]
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ (2 * a₀ + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    exact sz_card_lt_aux h2 hlt
+    exact sz_order_lt h2 hlt
 
 end Sz
 

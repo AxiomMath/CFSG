@@ -36,7 +36,7 @@ theorem SG.uniN_core {F : Type} [Field F] {n d : ℕ} (h : UnitaryFieldData 2 n 
     intro z hz hz3
     rw [MonoidHom.ker_rangeRestrict] at hz
     obtain ⟨c, hc1, hzc⟩ :=
-      (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.primeFormConjHom_eq_one_iff h (by omega)
+      (RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h (by omega)
         (fun hh => absurd hh.1 (by omega)) z).1 hz
     have hz3' : (z : GL (Fin d) F) ^ 3 = 1 := by simpa using congrArg Subtype.val hz3
     have hc3 : (c : F) ^ 3 = 1 := by

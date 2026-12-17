@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLHatHelp
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMDataAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieReduced
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -34,7 +35,7 @@ theorem threePrimeLayer_le_normalizer [Finite Y] {L : Subgroup Y} (hL : IsCompon
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact (commute_of_mem_ne hL'.1 hL heq hx hy).symm
+    exact (LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm.component_commute hL'.1 hL heq hx hy).symm
 
 theorem coprime_card_threePrimeLayer [Finite Y] :
     Nat.Coprime 3 (Nat.card (threePrimeLayer Y)) := by
@@ -54,7 +55,7 @@ theorem threePrimeLayer_normal : (threePrimeLayer Y).Normal := by
     refine iSup_le fun L => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hL => ?_
-    refine le_threePrimeLayer (isComponentOf_map_conj hL.1 g) ?_
+    refine le_threePrimeLayer (LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL.1 g) ?_
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact hL.2
   exact hmap ⟨n, hn, by simp [MulAut.conj_apply]⟩

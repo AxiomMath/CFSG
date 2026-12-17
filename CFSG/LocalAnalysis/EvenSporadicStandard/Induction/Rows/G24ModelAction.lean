@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.ClosedFamilyAction
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.GLVecAction
 public import Certificates.Certificate27210
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -60,17 +61,12 @@ theorem vecList_injective : Function.Injective vecList := by
   have := List.map_inj_left.1 h i (List.mem_finRange i)
   exact this
 
-theorem getElem!_ofFn' {α : Type*} [Inhabited α] {m : Nat} (f : Fin m → α) {i : Nat}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi)]
-  simp
-
 theorem hexOK_parts :
     (∀ k : Fin nLines, (lineOf k).card = 15 ∧ (0 : Vec) ∉ lineVecs k) ∧
       (∀ k k' : Fin nLines, k ≠ k' → lineKeys[(k : Nat)]! ≠ lineKeys[(k' : Nat)]!) ∧
       ∀ (j : Fin 16) (k : Fin nLines), (Gmat j).mulVec (uVec k) ∈ lineVecs (pgFin j k) ∧
         (Gmat j).mulVec (wVec k) ∈ lineVecs (pgFin j k) := by
-  have h := Certificates.certificate27210
+  have h := CertificateChecks.Batch27210.hex_0
   unfold hexOK at h
   rw [Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
@@ -80,7 +76,7 @@ theorem hexOK_parts :
         (Gmat j).mulVec v ∈ lineVecs (pgFin j k) := by
     intro j k v hv
     have h3 := of_decide_eq_true hv
-    rw [lineLists, getElem!_ofFn' _ (pgFin j k).2] at h3
+    rw [lineLists, getElem!_ofFn_lt _ (pgFin j k).2] at h3
     obtain ⟨w, hw, hw'⟩ := List.mem_map.1 h3
     rwa [vecList_injective hw'] at hw
   refine ⟨h1'.1, h1'.2, fun j k => ?_⟩
@@ -94,7 +90,7 @@ theorem lineOf_injective : Function.Injective lineOf := by
   by_contra hne
   apply hexOK_parts.2.1 k k' hne
   have e : ∀ k : Fin nLines, lineKeys[(k : Nat)]! = keyOfSet (lineOf k) := fun k => by
-    rw [lineKeys, getElem!_ofFn' _ k.2]
+    rw [lineKeys, getElem!_ofFn_lt _ k.2]
   rw [e, e, h]
 
 theorem glSmul_def (g : GL (Fin 14) F4) (v : Vec) :

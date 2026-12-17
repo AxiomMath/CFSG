@@ -2,11 +2,9 @@ module
 
 public import CFSG.Monster.B.Final.PairNodes
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
 public import Certificates.Certificate3049
 public import Certificates.Certificate3109
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
@@ -58,23 +56,18 @@ theorem pinned_B_max2_native_certificate_data
   ⟨rfl, rfl, rfl, rfl, rfl, fun _ => rfl, rfl, rfl, rfl, etaS_apply gSeq ι, rfl,
     fun i j => by rw [Max2.decMat, Matrix.of_apply, Code.bvec_apply], Max2.coe_R1u, Max2.coe_R2u⟩
 
-theorem pauliQ_zero : pauliQ (false, 0, 0) = 1 := by
-  have h : toSC (false, 0, 0) = ⟨0, 0, 0⟩ := SpinCoord.ext rfl toC_zero toD_zero
-  rw [pauliQ, h]
-  exact (spinEquiv_s_eq_one_iff 0).2 rfl
-
 theorem gSeq_zero_mul_self : gSeq 0 * gSeq 0 = 1 := by
   have hq : qElt 1 * qElt 1 = 1 := by
     have h : pauliQ (Model.qPauli 1) * pauliQ (Model.qPauli 1) = 1 := by
       rw [← pauliQ_mul, show (Model.qPauli 1).mul (Model.qPauli 1) = (false, 0, 0) by decide,
-        pauliQ_zero]
+        CFSG.Monster.B.TwoA.Census.pauliQ_false_zero]
     rw [qElt_eq]
     exact h
   have e : (⟨rhoEquiv (qElt 1), rhoEquiv_qElt_mem_Cgen 1⟩ * ⟨rhoEquiv (qElt 1),
       rhoEquiv_qElt_mem_Cgen 1⟩ : Cgen) = 1 := by
     apply Subtype.ext
     show rhoEquiv (qElt 1) * rhoEquiv (qElt 1) = 1
-    rw [← rhoEquiv_mul, hq, rhoEquiv_one']
+    rw [← rhoEquiv_mul, hq, Short.rhoEquiv_one]
   rw [gSeq_zero, ← map_mul, e, map_one]
 
 theorem dB_pow_ne
@@ -235,7 +228,7 @@ theorem commutator_eS (i j : Fin 22) :
     · simp
     · rw [pow_one, hxx]
   have hcomm : ∀ (y : Cbar) (n : ℕ), y ∈ Ebar → y * xbar ^ n = xbar ^ n * y := fun y n hy =>
-    ((Commute.pow_right (xbar_comm_of_mem_Ebar hy) n)).eq
+    ((Commute.pow_right (EvenSporadicStandard.Solomon78.ebar_comm_xbar hy) n)).eq
   have swap : ∀ (a b : Cbar) (n : ℕ), n < 2 → a * b = b * a * xbar ^ n →
       b * a = a * b * xbar ^ n := by
     intro a b n hn h

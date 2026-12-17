@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34REven
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddLie
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGLS3
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -20,7 +21,7 @@ theorem not_isL34Type_of_oddLie_or_alt
     (hS : OddLieType S ∨ ∃ n : ℕ, 7 ≤ n ∧ Nonempty (S ≃* alternatingGroup (Fin n))) : False := by
   rcases hS with ho | ⟨n, h7, ⟨θ⟩⟩
   · exact (not_held_not_L34_of_properFixedComponent_oddLie
-      GrSLit.gls3OddLieAutComponentsInput_holds CatLeafProof.lieOrderFormulasInput hna ho h).2 htype
+      SeitzReduction.gls3OddLieAutComponentsInput CatLeafProof.lieOrderFormulasInput hna ho h).2 htype
   · exact not_isL34Type_of_properFixedComponent_alternating (by omega) θ h htype
 
 theorem false_of_isL34Type_self {S : Type} [Group S] [Finite S]
@@ -68,6 +69,6 @@ theorem he_or_rank_of_evenLie
       obtain ⟨eP⟩ :=
         GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe h.2.1).symm
       exact L34R.not_isL34Type_outer_nonclassical CatLeafProof.lieOrderFormulasInput hτ' hadm
-        hm hσ2 hout h.2.2.1 (LieType.CurtisTits.lieModel_of_mulEquiv eP htype)
+        hm hσ2 hout h.2.2.1 (LieModel.of_mulEquiv eP htype)
 
 end CFSG.ComponentClassification.GrSLit.L34PF

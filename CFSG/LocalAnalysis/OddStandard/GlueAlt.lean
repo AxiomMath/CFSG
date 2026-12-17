@@ -14,11 +14,6 @@ namespace CFSG.OddStandard.GlueAlt
 
 open Subgroup
 
-theorem isStandardSubgroup_of_standardComponentIsStandard {G : Type*} [Group G]
-    {L : Subgroup G} (h : CFSG.Open.standardComponentIsStandard L) :
-    CFSG.IsStandardSubgroup L :=
-  CFSG.isStandardSubgroup_iff_standardComponentIsStandard.2 h
-
 theorem card_ker_le_two_of_alt {P : Type*} [Group P] [Finite P] [Group.IsPerfect P] {n : ℕ}
     (hn : 8 ≤ n) (η : P →* alternatingGroup (Fin n)) (hη : Function.Surjective η)
     (hK : η.ker ≤ center P) : Nat.card η.ker ≤ 2 := by
@@ -97,26 +92,6 @@ theorem card_center_le_two_of_alt {L : Type*} [Group L] [Finite L] [Group.IsPerf
     rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
   have := card_ker_le_two_of_alt hn η hη hker.le
   rwa [hker] at this
-
-theorem pPrimeCore_eq_bot_of_card_center_two {L : Type*} [Group L] [Finite L]
-    (hq : CFSG.IsQuasisimple L) (hZ : Nat.card (center L) = 2) : CFSG.pPrimeCore 2 L = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc := CFSG.pPrimeCore_coprime_card (p := 2) (G := L)
-  rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
-      (CFSG.pPrimeCore_normal (p := 2) (G := L)) with htop | hle
-  · exfalso
-    rw [htop, Subgroup.card_top] at hc
-    have h2 : 2 ∣ Nat.card L := by
-      have := Subgroup.card_subgroup_dvd_card (center L)
-      rwa [hZ] at this
-    exact absurd (Nat.Coprime.eq_one_of_dvd hc h2) (by norm_num)
-  · have hd : Nat.card (CFSG.pPrimeCore 2 L) ∣ 2 := by
-      have := Subgroup.card_dvd_of_le hle
-      rwa [hZ] at this
-    rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h
-    · exact Subgroup.card_eq_one.1 h
-    · rw [h] at hc
-      exact absurd hc (by norm_num)
 
 theorem coreQuotient_of_pPrimeCore_eq_bot {L : Type*} [Group L] [Group.IsPerfect L] {A : Type*}
     [Group A] (hP : CFSG.pPrimeCore 2 L = ⊥) (e : L ⧸ center L ≃* A) :

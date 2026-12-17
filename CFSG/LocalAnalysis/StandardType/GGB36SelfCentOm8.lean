@@ -11,28 +11,6 @@ namespace CFSG.StandardType.B36
 open CFSG CFSG.Assembly CFSG.StandardType
 open CFSG.RankThree.Classical2 (orthDerived)
 
-private theorem ltqOm8_three_dvd (n : ℕ) : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  have h : 2 ^ n % 3 = 2 ^ (n % 2) % 3 := by
-    conv_lhs => rw [← Nat.div_add_mod n 2, pow_add, pow_mul]
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  rcases (by omega : n % 2 = 0 ∨ n % 2 = 1) with hr | hr
-  · left
-    rw [hr] at h
-    norm_num at h
-    have hmod : 1 ≡ 2 ^ n [MOD 3] := by
-      show 1 % 3 = 2 ^ n % 3
-      rw [h]
-    exact (Nat.modEq_iff_dvd' (a := 1) (b := 2 ^ n) (n := 3) Nat.one_le_two_pow).1 hmod
-  · right
-    rw [hr] at h
-    norm_num at h
-    have hmod : 2 ^ n ≡ 2 [MOD 3] := by
-      show 2 ^ n % 3 = 2 % 3
-      rw [h]
-    exact Nat.modEq_zero_iff_dvd.mp
-      ((hmod.add_right 1).trans (by norm_num : (3 : ℕ) ≡ 0 [MOD 3]))
-
 private theorem ltqOm8_exists_order3_orthDerived (K : Type) [Field K] [Finite K] [CharP K 2] :
     ∃ g : ↥(orthDerived (TableBOrth.qPlusForm K 4)), g ^ 3 = 1 ∧ g ≠ 1 := by
   obtain ⟨g, hg3, -⟩ :=
@@ -126,7 +104,7 @@ private theorem ltqOm8_selfCent_RPlus {n : ℕ} (K : Type) [Field K] [Finite K] 
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hpq : 3 ∣ Nat.card K - 1 ∨ 3 ∣ Nat.card K + 1 := by
     rw [hKcard]
-    exact ltqOm8_three_dvd n
+    exact ltqS1_three_dvd n
   have hQ : (QuadraticMap.polarBilin (TableBOrth.qPlusForm K 4)).Nondegenerate :=
     TableBOrth.nondegenerate_qPlusForm 4
   have hT : ∃ T : Submodule K (Fin 4 ⊕ Fin 4 → K), Module.finrank K T = 3 ∧

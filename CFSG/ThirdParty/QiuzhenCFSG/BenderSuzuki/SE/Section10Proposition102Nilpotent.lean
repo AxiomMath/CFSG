@@ -40,36 +40,6 @@ public theorem proposition102_centralizer_bot_of_normal_complement
   exact Subgroup.disjoint_def.mp hcompD.disjoint_D
     (Subgroup.mem_sup_left hx.1) hxC
 
-/-- A prime-order subgroup acting fixed-point-freely by conjugation on a
-subgroup forces that subgroup to be nilpotent. -/
-public theorem proposition102_nilpotent_of_prime_fixedPointFree
-    {G : Type u} [Group G] [Finite G]
-    (H P : Subgroup G)
-    (hPnormH : P ≤ Subgroup.normalizer (H : Set G))
-    (hPprime : Nat.Prime (Nat.card P))
-    (hfix : subgroupCentralizerIn H P = ⊥) :
-    Group.IsNilpotent H := by
-  have hPne : P ≠ ⊥ := by
-    intro hPbot
-    exact hPprime.ne_one (by simp [hPbot])
-  obtain ⟨x, hxne⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hPne
-  have hxneG : (x : G) ≠ 1 := by
-    intro h
-    apply hxne
-    exact Subtype.ext h
-  have hfixed : ∀ y : G, y ∈ P → y ≠ 1 →
-      Subgroup.centralizer ({y} : Set G) ⊓ H = ⊥ := by
-    intro y hyP hyne
-    have hyneP : (⟨y, hyP⟩ : P) ≠ 1 := by
-      intro h
-      exact hyne (congrArg Subtype.val h)
-    have hcent := theorem_3_7_elementCentralizer_eq_bot
-      H P hPprime hfix ⟨y, hyP⟩ hyneP
-    simpa [elementCentralizerIn, inf_comm] using hcent
-  exact
-    External.huppert_V_8_14_thompson_fixedPointFree_conjugation_nilpotent_subgroup
-      H P hPnormH ⟨x, x.property, hxneG⟩ hfixed
-
 /-- Promote a Hall subgroup of an intermediate subgroup to a Hall subgroup of
 the ambient group when every prime in its support has an ambient Sylow
 subgroup contained in it. -/
@@ -83,7 +53,7 @@ public theorem proposition102_hall_of_subgroupOf_and_ambient_sylows
   refine isHallSubgroup_of (G := G) pi H ?_ ?_
   · intro q hqH
     apply hHallD.p_in_pi_of_p_dvd_card q
-    simpa [natCard_subgroupOf_eq H D hHD] using hqH
+    simpa [rankThree_card_subgroupOf_eq H D hHD] using hqH
   · intro q hqpi hqindex
     let : Fact (Nat.Prime q.val) := ⟨q.property⟩
     obtain ⟨Q, hQH⟩ := hSylow q hqpi

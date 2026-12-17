@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3c16TriC
 public import CFSG.Quasithin.EmptyFaithful.R3c9Alt4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieEngine
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -13,17 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.R3c14 CFSG.Qua
 open scoped commutatorElement
 
 section Perm
-
-theorem perm3_sq_of_twoPow (σ : Equiv.Perm (Fin 3)) (j : ℕ) (h : σ ^ (2 ^ j) = 1) : σ ^ 2 = 1 := by
-  have hc : ∀ σ : Equiv.Perm (Fin 3), σ ^ 2 = 1 ∨ σ ^ 3 = 1 := by decide +kernel
-  rcases hc σ with h2 | h3
-  · exact h2
-  · have hcop : Nat.Coprime 3 (2 ^ j) := Nat.Coprime.pow_right j (by norm_num)
-    have := pow_gcd_eq_one.2 ⟨h3, h⟩
-    rw [hcop] at this
-    rw [pow_one] at this
-    rw [this]
-    simp
 
 theorem perm3_key : ∀ a b : Equiv.Perm (Fin 3), a ≠ 1 → a ^ 2 = 1 → b ≠ 1 → b ^ 3 = 1 →
     ¬ (a * (b * a * b⁻¹)) ^ 2 = 1 := by decide +kernel

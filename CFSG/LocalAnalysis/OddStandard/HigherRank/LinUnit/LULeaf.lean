@@ -30,11 +30,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFxDef
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSkel
 public import CFSG.LocalAnalysis.OddStandard.OddLieHarris82Simple
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.AllFixed
-public import Certificates.Certificate7233Base
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
 
 public noncomputable section
 

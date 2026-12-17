@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionZStar
 import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 import CFSG.Sporadic.J2
 import CFSG.Sporadic.Mathieu.M12
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -45,18 +47,14 @@ section Transport
 
 variable {G : Type} [Group G] {C L : Subgroup G}
 
-private theorem isQuasisimple_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : Assembly.IsQuasisimple A) : Assembly.IsQuasisimple B :=
-  h.of_mulEquiv e.symm
-
-private theorem isSporadic_quotient_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
+public theorem isSporadic_quotient_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     {s : TauCeti.SporadicName}
     (h : Blueprint.NativeSporadic.IsSporadic (A ⧸ center A) s) :
     Blueprint.NativeSporadic.IsSporadic (B ⧸ center B) s := by
   obtain ⟨f⟩ := h
   exact ⟨(QuotientGroup.congr (center A) (center B) e (map_center_eq e)).symm.trans f⟩
 
-private theorem map_subtype_centralizer_singleton (p : C) :
+public theorem map_subtype_centralizer_singleton (p : C) :
     (centralizer ({p} : Set C)).map C.subtype = centralizer ({(p : G)} : Set G) ⊓ C := by
   ext x
   simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, coe_subtype]
@@ -65,15 +63,6 @@ private theorem map_subtype_centralizer_singleton (p : C) :
     exact ⟨congrArg Subtype.val hy, y.2⟩
   · rintro ⟨hx, hxC⟩
     exact ⟨⟨x, hxC⟩, Subtype.ext hx, rfl⟩
-
-private theorem mem_zpowers_coe_iff (t x : C) : x ∈ zpowers t ↔ (x : G) ∈ zpowers (t : G) := by
-  rw [← (Subgroup.mem_map_iff_mem (subtype_injective C)), MonoidHom.map_zpowers]
-  rfl
-
-private theorem commutator_eq_top_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : _root_.commutator A = ⊤) : _root_.commutator B = ⊤ := by
-  have hP : Group.IsPerfect A := (Group.isPerfect_def).2 h
-  exact (Group.isPerfect_def).1 (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
 
 end Transport
 
@@ -107,12 +96,12 @@ theorem m12J2DoubleCoverExclusion_of_local (hK : M12J2LocalKernel)
   set t' : C := ⟨t, htC⟩
   set L' : Subgroup C := L.subgroupOf C
   let e : L' ≃* L := subgroupOfEquivOfLe hLC
-  have hLq' : Assembly.IsQuasisimple L' := isQuasisimple_of_mulEquiv e.symm hL.1
+  have hLq' : Assembly.IsQuasisimple L' := ExcSelector.assembly_isQuasisimple_of_equiv e.symm hL.1
   have ht2' : orderOf t' = 2 := by rw [Subgroup.orderOf_mk, ht2]
   have hmemL' : ∀ x : C, x ∈ L' ↔ (x : G) ∈ L := fun x => mem_subgroupOf
   have hZt' : (center L').map L'.subtype = zpowers t' := by
     ext x
-    have hxz : x ∈ zpowers t' ↔ (x : G) ∈ zpowers t := mem_zpowers_coe_iff t' x
+    have hxz : x ∈ zpowers t' ↔ (x : G) ∈ zpowers t := smallSub_mem_zpowers_sub t' x
     rw [hxz, ← hZt]
     constructor
     · rintro ⟨y, hy, rfl⟩
@@ -128,7 +117,7 @@ theorem m12J2DoubleCoverExclusion_of_local (hK : M12J2LocalKernel)
     hQ.imp (isSporadic_quotient_of_mulEquiv e.symm) (isSporadic_quotient_of_mulEquiv e.symm)
   have hCL' : centralizer (L' : Set C) = zpowers t' := by
     ext x
-    have hxz : x ∈ zpowers t' ↔ (x : G) ∈ zpowers t := mem_zpowers_coe_iff t' x
+    have hxz : x ∈ zpowers t' ↔ (x : G) ∈ zpowers t := smallSub_mem_zpowers_sub t' x
     rw [hxz, ← hker, mem_inf, mem_centralizer_iff, mem_centralizer_iff]
     constructor
     · intro h
@@ -200,15 +189,6 @@ theorem m12J2DoubleCoverExclusion_of_local (hK : M12J2LocalKernel)
         center E = zpowers t → ∀ ρ : E →* Blueprint.NativeSporadic.Carrier s,
           Function.Surjective ρ → ρ.ker = zpowers t →
           ∀ X Y : E, ρ X = x → ρ Y = y → X⁻¹ * Y⁻¹ * X * Y = t
-
-private theorem center_eq_bot_of_not_prime {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (hQ : ¬ (Nat.card Q).Prime) : center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative Q :=
-      ⟨⟨fun a b => (mem_center_iff.mp (h ▸ mem_top b : b ∈ center Q) a)⟩⟩
-    exact hQ (Group.is_simple_iff_prime_card.mp inferInstance)
 
 private theorem carrier_center_eq_bot {s : TauCeti.SporadicName} (hs : s = .M12 ∨ s = .J2) :
     IsSimpleGroup (Blueprint.NativeSporadic.Carrier s) ∧

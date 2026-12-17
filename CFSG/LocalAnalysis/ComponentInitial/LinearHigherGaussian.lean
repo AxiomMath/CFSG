@@ -146,3 +146,25 @@ theorem gaussian_minimum {q n : ℕ} (hq : 2 ≤ q) (hn : 3 ≤ n) {k : ℕ} (hk
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.ComponentClassification.CatLeafProof
+
+public theorem toNat_pow_sub_neg_one_pow {q : ℕ} (hq : 1 ≤ q) (i : ℕ) :
+    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = if Even i then q ^ i - 1 else q ^ i + 1 := by
+  rcases Nat.even_or_odd i with hi | hi
+  · rw [ite_eq_left hi, hi.neg_one_pow]
+    have h1 : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
+    have h2 : ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) := by
+      rw [Nat.cast_sub h1]
+      push_cast
+      ring
+    rw [h2, Int.toNat_natCast]
+  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hi), hi.neg_one_pow]
+    have h2 : ((q : ℤ) ^ i - -1) = ((q ^ i + 1 : ℕ) : ℤ) := by
+      push_cast
+      ring
+    rw [h2, Int.toNat_natCast]
+
+end CFSG.ComponentClassification.CatLeafProof

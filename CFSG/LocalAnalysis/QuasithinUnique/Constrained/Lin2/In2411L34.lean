@@ -2,10 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.Open.StatedDefs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -149,7 +149,7 @@ theorem l34_transfer {K P Q : Subgroup G} {N : Subgroup ↥K} [hNn : N.Normal]
     have hER : E < R' := by
       refine lt_of_le_of_ne (Subgroup.map_mono (Subgroup.subgroupOf_mono K hQR.le)) ?_
       intro heq
-      obtain ⟨r, hr, hrQ⟩ := IsConcreteLE.exists_of_lt hQR
+      obtain ⟨r, hr, hrQ⟩ := exists_mem_notMem_of_lt hQR
       have hrE : π ⟨r, hRK hr⟩ ∈ R' := ⟨⟨r, hRK hr⟩, hr, rfl⟩
       rw [← heq] at hrE
       exact hrQ ((hE1 _).1 hrE)

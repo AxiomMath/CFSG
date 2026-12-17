@@ -58,7 +58,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54Chev2Defs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54Chev2OrbitDefs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54Defs
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.C124B51Hyp
 public import CFSG.Quasithin.Background.C124BlkTransfer
 public import CFSG.Quasithin.Background.C124InterfaceDefs
@@ -212,7 +211,7 @@ theorem mem_of_map_parJ_map_subtype_eq_top (h : BorelQuotient D n H π e)
   have hPtop : (parJ D H J).map π = ⊤ := by
     apply Subgroup.map_injective (f := L.subtype) L.subtype_injective
     rw [htop, Subgroup.map_top, Subgroup.range_subtype]
-  rw [map_parJ_eq_sup] at hPtop
+  rw [Nodes.map_parJ_eq_sup] at hPtop
   have hB : (borel D H).map π ≤ ⨆ j ∈ J, (parJ D H {j}).map π := by
     obtain ⟨j0, hj0⟩ := hJ
     refine (Subgroup.map_mono (borel_le_parJ (J := {j0}))).trans ?_
@@ -665,7 +664,7 @@ theorem inf_le_borel (hU : UMaxBQ L T M D n H π e) :
   have hTlt : T < ⊤ := by
     rw [lt_top_iff_ne_top]
     intro htop
-    exact not_isPGroup_of_simple_nonabelian hU.simple hU.nonabelian 2
+    exact CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.MinParRankOne.not_isPGroup_of_simple_nonabelian hU.simple hU.nonabelian 2
       (hU.sylow.2.1.to_le (by rw [htop]; exact le_top))
   have hTM : T ≤ M := hU.le_of_le T le_rfl hTlt
   have hTY : T ≤ Subgroup.normalizer ((M ⊓ L : Subgroup Q) : Set Q) :=
@@ -727,3 +726,57 @@ theorem isSolvable_inf (hU : UMaxBQ L T M D n H π e) : Group.IsSolvable ↥(M �
 end UMaxBQ
 
 end CFSG.LocalAnalysis.WeakClosure81.Chev2Orbit
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open CFSG.LieType.Universal
+
+public theorem exists_umaxBQ_of_hasBQRank {Q : Type} [Group Q] [Finite Q] {L T M : Subgroup Q}
+    {r : ℕ} (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
+    (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hT : IsSylowIn 2 T ⊤) (hMt : M < ⊤)
+    (hMax : ∀ X : Subgroup Q, T ≤ X → X < ⊤ → X ≤ M)
+    (hQR : Chev2Orbit.HasBQRank ↥L r) :
+    ∃ (K : Type) (_ : Group K) (_ : Finite K) (D : UniversalRootDatum K)
+      (nn : Fin D.rank → K) (H : Fin D.rank → Subgroup K) (π : K →* ↥L) (e : ℕ),
+      D.rank = r ∧ Chev2Orbit.UMaxBQ L T M D nn H π e := by
+  obtain ⟨K, hK, hKfin, D, nn, H, π, e, hBQ, hrank⟩ := hQR
+  obtain ⟨π', hU⟩ := Chev2Orbit.exists_umaxBQ hLn hLs hnab hT hMt hMax hBQ
+  exact ⟨K, hK, hKfin, D, nn, H, π', e, hrank, hU⟩
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open CFSG.LieType.Universal
+
+public theorem false_of_hasBQUneven {Q : Type} [Group Q] [Finite Q] {L T M : Subgroup Q}
+    (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
+    (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hT : IsSylowIn 2 T ⊤) (hMt : M < ⊤)
+    (hMax : ∀ X : Subgroup Q, T ≤ X → X < ⊤ → X ≤ M)
+    (hQU : Chev2Orbit.HasBQUneven ↥L) : False := by
+  obtain ⟨K, hK, hKfin, D, nn, H, π, e, hBQ, i, j, hne⟩ := hQU
+  obtain ⟨π', hU⟩ := Chev2Orbit.exists_umaxBQ hLn hLs hnab hT hMt hMax hBQ
+  exact hne (hU.card_rootGroup_eq i j)
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open CFSG.LieType.Universal
+
+public theorem false_of_hasBQRank_three_le {Q : Type} [Group Q] [Finite Q] {L T M : Subgroup Q}
+    {r : ℕ} (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
+    (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hT : IsSylowIn 2 T ⊤) (hMt : M < ⊤)
+    (hMax : ∀ X : Subgroup Q, T ≤ X → X < ⊤ → X ≤ M)
+    (hQR : Chev2Orbit.HasBQRank ↥L r) (hr : 3 ≤ r) : False := by
+  obtain ⟨K, hK, hKfin, D, nn, H, π, e, hrank, hU⟩ :=
+    exists_umaxBQ_of_hasBQRank hLn hLs hnab hT hMt hMax hQR
+  have := hU.rank_le_two
+  omega
+
+end CFSG.LocalAnalysis.WeakClosure81

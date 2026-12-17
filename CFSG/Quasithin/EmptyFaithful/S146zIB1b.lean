@@ -36,7 +36,7 @@ theorem input14613B1Act_of_actC (hC : Input14613B1ActC) : Input14613B1Act := by
     have hH : IsHTM T M H := hred.isHTM
     have hyH : y ∈ H := (S.setup_le hH sk).1 hy
     rcases h.normalizer_or_swap S hred hyH with ⟨-, h1, -⟩ | ⟨h1, -⟩
-    · exact hnot (mem_normalizer_of_conjSub_eq h1)
+    · exact hnot (SBc13.mem_normalizer_of_conjSub_eq_self h1)
     · exact h.false_of_swap_of_ne S hred h4 sk hpos hle hQ hy h1
 
 theorem input14613B1P_of_actC (hC : Input14613B1ActC) : Input14613B1P :=

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.Open.GLADefs
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -35,7 +37,7 @@ theorem eq_bot_of_isSubnormal_of_coprime {p : ℕ} (hp : p.Prime) {X : Type*} [G
     (hcore : GLAPPrimeCore p X = ⊥) {V : Subgroup X} (hsn : IsSubnormal V ⊤)
     (hV : Nat.Coprime p (Nat.card V)) : V = ⊥ := by
   have hmsn : V.IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hsn
+    IsSubnormal.mathlib hsn
       Subgroup.IsSubnormal.top
   have h1 := CFSG.LocalCores.prime_set_core_subnormal_intersection
     {q : Nat.Primes | q.val ≠ p} hmsn
@@ -110,7 +112,7 @@ theorem card_stab_le {p : ℕ} [Fact p.Prime] {B : Subgroup X} (hB : IsElemAbeli
     Nat.card (stab B K) ≤ p ^ pRank p (⊤ : Subgroup (MulAut ↥K)) * Nat.card (cen B K) := by
   have hA : stab B K ≤ Subgroup.normalizer (K : Set X) := inf_le_right
   let ψ : ↥(stab B K) →* MulAut ↥K := K.normalizerMonoidHom.comp (Subgroup.inclusion hA)
-  have hAe : IsElemAbelian p (stab B K) := elem_mono hB inf_le_left
+  have hAe : IsElemAbelian p (stab B K) := IsElemAbelian.mono hB inf_le_left
   have hker : ψ.ker.map (stab B K).subtype ≤ cen B K := by
     rintro _ ⟨a, ha, rfl⟩
     rw [mem_cen]
@@ -129,7 +131,7 @@ theorem card_stab_le {p : ℕ} [Fact p.Prime] {B : Subgroup X} (hB : IsElemAbeli
       show ψ a * ψ a' = ψ a' * ψ a
       rw [← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (elem_comm hAe a.2 a'.2)
+      exact Subtype.ext (IsElemAbelian.comm hAe a.2 a'.2)
     · rintro _ ⟨a, rfl⟩
       rw [← map_pow]
       have : a ^ p = 1 := Subtype.ext (hAe.2 a a.2)

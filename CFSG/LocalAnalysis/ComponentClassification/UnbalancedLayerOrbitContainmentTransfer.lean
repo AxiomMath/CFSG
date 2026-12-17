@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAFixedLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreActiveTwoComponent
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerUnbalancingTriple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -38,46 +42,18 @@ theorem commutator_mem_of_mem_sup {K R A B : Subgroup G} (hKR : K ≤ normalizer
   have hBS : B ≤ S := fun z hz => ⟨hBK hz, hB z hz⟩
   exact (sup_le hAS hBS hy).2
 
-theorem mem_normalizer_of_subgroupOf {M C : Subgroup G} (hMC : M ≤ C) {g : C}
-    (hg : g ∈ normalizer (M.subgroupOf C : Set C)) : (g : G) ∈ normalizer (M : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact (mem_normalizer_iff.mp hg ⟨y, hMC hy⟩).mp hy
-  · intro hy
-    have hyC : y ∈ C := by
-      have h := mul_mem (mul_mem (inv_mem g.2) (hMC hy)) g.2
-      rwa [show (g : G)⁻¹ * (g * y * (g : G)⁻¹) * g = y by group] at h
-    exact (mem_normalizer_iff.mp hg ⟨y, hyC⟩).mpr hy
-
 theorem conjugate_subgroupOf_eq (M C : Subgroup G) (g : C) :
     conjugate (M.subgroupOf C) g = (conjugate M (g : G)).subgroupOf C := by
   ext y
-  rw [mem_conjugate_iff, mem_subgroupOf, mem_subgroupOf, mem_conjugate_iff, coe_mul, coe_mul,
+  rw [SolAltLit.mem_conjugate_iff_conj, mem_subgroupOf, mem_subgroupOf, SolAltLit.mem_conjugate_iff_conj, coe_mul, coe_mul,
     coe_inv]
-
-theorem mem_normalizer_of_conjugate_eq {J : Subgroup G} {g : G} (h : conjugate J g = J) :
-    g ∈ normalizer (J : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  have h1 : y ∈ conjugate J g ↔ g * y * g⁻¹ ∈ J := mem_conjugate_iff
-  rw [h] at h1
-  exact h1
-
-theorem normalizer_inf_mem {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  rw [mem_inf, mem_inf]
-  exact and_congr (mem_normalizer_iff.mp hA y) (mem_normalizer_iff.mp hB y)
 
 theorem conj_mem_coreActionKernel {J : Subgroup G} {g q : G} (hg : g ∈ normalizer (J : Set G))
     (hq : q ∈ coreActionKernel J) : g * q * g⁻¹ ∈ coreActionKernel J := by
   obtain ⟨hqN, hqJ⟩ := mem_coreActionKernel.mp hq
   refine mem_coreActionKernel.mpr ⟨mul_mem (mul_mem hg hqN) (inv_mem hg), fun j hj => ?_⟩
   have hj' : g⁻¹ * j * g⁻¹⁻¹ ∈ J := (mem_normalizer_iff.mp (inv_mem hg) j).mp hj
-  have h1 := (mem_normalizer_iff.mp (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic
+  have h1 := (mem_normalizer_iff.mp (normalizer_le_normalizer_map_characteristic
     J (pPrimeCore 2 J) hg) _).mp (hqJ _ hj')
   rwa [show g * ((g⁻¹ * j * g⁻¹⁻¹)⁻¹ * q⁻¹ * (g⁻¹ * j * g⁻¹⁻¹) * q) * g⁻¹ =
     j⁻¹ * (g * q * g⁻¹)⁻¹ * j * (g * q * g⁻¹) by group] at h1
@@ -136,7 +112,7 @@ theorem map_pPrimeCore_le_of_le_normalizer {M K : Subgroup G} (hMK : M ≤ K)
     apply le_sSup
     refine ⟨⟨fun l hl z => ?_⟩, ?_⟩
     · rw [mem_subgroupOf] at hl ⊢
-      exact (mem_normalizer_iff.mp (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic
+      exact (mem_normalizer_iff.mp (normalizer_le_normalizer_map_characteristic
         M (pPrimeCore 2 M) (hKN z.2)) l).mp hl
     · rw [Nat.card_congr (subgroupOfEquivOfLe hOK).toEquiv,
         card_map_of_injective M.subtype_injective]
@@ -192,8 +168,8 @@ theorem le_of_inf_centralizer_le {F Q : Subgroup G} {b : G} (hb : b * b = 1)
     (hle : F ⊓ centralizer ({b} : Set G) ≤ Q) : F ≤ Q := by
   set R := F ⊓ Q with hR
   set Y := normalizer (R : Set G) with hY
-  have hbY : b ∈ Y := normalizer_inf_mem hbF hbQ
-  have hFY : F ≤ Y := fun f hf => normalizer_inf_mem (le_normalizer hf) (hFQ hf)
+  have hbY : b ∈ Y := mem_normalizer_inf_of_mem hbF hbQ
+  have hFY : F ≤ Y := fun f hf => mem_normalizer_inf_of_mem (le_normalizer hf) (hFQ hf)
   have hRY : R ≤ Y := inf_le_left.trans hFY
   have hRodd : Odd (Nat.card (R.subgroupOf Y)) := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hRY).toEquiv]
@@ -318,10 +294,10 @@ theorem unbalancing_orbit_containment_transfer {a x : G} {J : Subgroup G}
     rw [hOxdef, card_map_of_injective Cx.subtype_injective]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hOxN : Cx ≤ normalizer (Ox : Set G) := fun c hc =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Cx (pPrimeCore 2 Cx)
+    normalizer_le_normalizer_map_characteristic Cx (pPrimeCore 2 Cx)
       (le_normalizer hc)
   have hNJN : normalizer (J : Set G) ≤ normalizer (NJ : Set G) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 J)
+    normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 J)
   have hJq : IsQuasisimple (J ⧸ pPrimeCore 2 J) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J _ hJa).mp hJ).2.2
   have hJN : ¬ J ≤ NJ := by
@@ -337,12 +313,12 @@ theorem unbalancing_orbit_containment_transfer {a x : G} {J : Subgroup G}
     obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective v
     rw [h1 u, h1 v]
   have hFN : F ≤ normalizer (J : Set G) := by
-    have h := le_normalizer_commutator F J
+    have h := Subgroup.normalizer_commutator_ge_left F J
     rwa [commutator_comm, hJF] at h
   have hFodd : Odd (Nat.card F) := hOxodd.of_dvd_nat (card_dvd_of_le inf_le_left)
   have hbCx : b ∈ Cx := mem_centralizer_singleton_iff.mpr hbx
   have hbCa : b ∈ Ca := mem_centralizer_singleton_iff.mpr hab.symm
-  have hbF : b ∈ normalizer (F : Set G) := normalizer_inf_mem (hOxN hbCx) (le_normalizer hbCa)
+  have hbF : b ∈ normalizer (F : Set G) := mem_normalizer_inf_of_mem (hOxN hbCx) (le_normalizer hbCa)
   have hbQ : b ∈ coreActionKernel J := mem_coreActionKernel.mpr ⟨hbJ, hJb⟩
   have hQN := normalizer_le_normalizer_coreActionKernel J
   have hcommQ : ∀ f ∈ F, f⁻¹ * b⁻¹ * f * b ∈ coreActionKernel J := by
@@ -388,7 +364,7 @@ theorem unbalancing_orbit_containment_transfer {a x : G} {J : Subgroup G}
       rwa [h3] at h2
     have hMaCb : conjugate M a ≤ Cb := by
       intro y hy
-      rw [mem_conjugate_iff] at hy
+      rw [SolAltLit.mem_conjugate_iff_conj] at hy
       have h := mul_mem (mul_mem (inv_mem haCb) (hMb hy)) haCb
       rwa [show a⁻¹ * (a * y * a⁻¹) * a = y by group] at h
     have hMa' : IsPComponent 2 ((conjugate M a).subgroupOf Cb) := by
@@ -402,18 +378,18 @@ theorem unbalancing_orbit_containment_transfer {a x : G} {J : Subgroup G}
         · exact ((CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two
             _ _ hM hMa').2 heq).1
       intro y hy
-      exact mem_normalizer_of_subgroupOf hMb
+      exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hMb
         (hle (show (⟨y, hMaCb hy⟩ : Cb) ∈ (conjugate M a).subgroupOf Cb from hy))
     set K := M ⊔ conjugate M a with hKdef
     have hKN : K ≤ normalizer (M : Set G) := sup_le le_normalizer hMaN
     have hOMK := map_pPrimeCore_le_of_le_normalizer le_sup_left hKN
     have hKR : K ≤ normalizer ((pPrimeCore 2 K).map K.subtype : Set G) := fun k hk =>
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic K (pPrimeCore 2 K)
+      normalizer_le_normalizer_map_characteristic K (pPrimeCore 2 K)
         (le_normalizer hk)
     have haK : a ∈ normalizer (K : Set G) := by
-      apply mem_normalizer_of_conjugate_eq
-      rw [hKdef, conjugate_sup, conjugate_conjugate_self_of_mul_self haa, sup_comm]
-    have haR := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic K (pPrimeCore 2 K) haK
+      apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
+      rw [hKdef, SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, conjugate_conjugate_self_of_mul_self haa, sup_comm]
+    have haR := normalizer_le_normalizer_map_characteristic K (pPrimeCore 2 K) haK
     have hea : a⁻¹ * e * a = e := by
       rw [mul_assoc, mem_centralizer_singleton_iff.mp heCa, inv_mul_cancel_left]
     have hea' : a⁻¹ * e⁻¹ * a = e⁻¹ := by
@@ -423,19 +399,19 @@ theorem unbalancing_orbit_containment_transfer {a x : G} {J : Subgroup G}
       intro k hk
       refine commutator_mem_of_mem_sup hKR le_sup_left le_sup_right
         (fun y hy => hOMK (hMe y hy)) (fun y hy => ?_) hk
-      have hm : a * y * a⁻¹ ∈ M := mem_conjugate_iff.mp hy
+      have hm : a * y * a⁻¹ ∈ M := SolAltLit.mem_conjugate_iff_conj.mp hy
       have h1 := (mem_normalizer_iff.mp (inv_mem haR) _).mp (hOMK (hMe _ hm))
       rwa [show a⁻¹ * ((a * y * a⁻¹)⁻¹ * e⁻¹ * (a * y * a⁻¹) * e) * a⁻¹⁻¹ =
         y⁻¹ * (a⁻¹ * e⁻¹ * a) * y * (a⁻¹ * e * a) by group, hea, hea'] at h1
     have heT : e ∈ normalizer (T : Set G) := by
       have : (pLayer ↥(J ⊓ Cb) 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
-      exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic (J ⊓ Cb)
-        (pLayer ↥(J ⊓ Cb) 2) (normalizer_inf_mem heJ (le_normalizer heb))
+      exact normalizer_le_normalizer_map_characteristic (J ⊓ Cb)
+        (pLayer ↥(J ⊓ Cb) 2) (mem_normalizer_inf_of_mem heJ (le_normalizer heb))
     have hTJ : T ⊔ NJ = J := gsFixedLayer_sup_map_pPrimeCore hb hJq hbJ hJb
     have hTle : T ≤ J := le_sup_left.trans hTJ.le
     have hW : T ⊓ (pPrimeCore 2 K).map K.subtype ≤ NJ := by
       refine le_map_pPrimeCore_of_sup_eq hTJ inf_le_left
-        (fun t ht => normalizer_inf_mem (le_normalizer ht) (hKR (hTK ht))) ?_
+        (fun t ht => mem_normalizer_inf_of_mem (le_normalizer ht) (hKR (hTK ht))) ?_
       have hodd : Odd (Nat.card ((pPrimeCore 2 K).map K.subtype)) := by
         rw [card_map_of_injective K.subtype_injective]
         exact Nat.coprime_two_left.mp pPrimeCore_coprime_card

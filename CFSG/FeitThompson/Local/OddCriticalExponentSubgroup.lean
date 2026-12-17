@@ -5,6 +5,8 @@ public import CFSG.FeitThompson.Local.ClassTwoPrimeTorsionCharacteristic
 public import CFSG.FeitThompson.Local.CharacteristicCriticalSubgroup
 import CFSG.FeitThompson.Foundations.MinimalNormalInFittingCenter
 import CFSG.FeitThompson.Local.CriticalPrimeTorsionDetectsAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -39,7 +41,7 @@ theorem exponent_dvd : Monoid.exponent ↥H ∣ p :=
 
 theorem commutator_top_le_inf_centralizer :
     ⁅H, (⊤ : Subgroup P)⁆ ≤ H ⊓ centralizer (H : Set P) := by
-  rw [← map_center_subtype_eq_inf_centralizer]; exact hH.commutator_top_le_center
+  rw [← center_map_subtype_eq_inf_centralizer]; exact hH.commutator_top_le_center
 
 theorem exists_natCard_fixingSubgroup_eq_pow (hp : p.Prime) [Finite P] :
     ∃ n : ℕ, Nat.card (fixingSubgroup (MulAut P) (H : Set P)) = p ^ n := by
@@ -83,7 +85,7 @@ theorem isOddCriticalExponentSubgroup_map_omega1 [Finite P] [Nontrivial P] (hp :
       _ = ⁅(⊤ : Subgroup P), C⁆ := Subgroup.commutator_comm _ _
       _ ≤ (center ↥C).map C.subtype := hC.commutator_top_le_center
       _ ≤ centralizer (C : Set P) := by
-          rw [map_center_subtype_eq_inf_centralizer]; exact inf_le_right
+          rw [center_map_subtype_eq_inf_centralizer]; exact inf_le_right
       _ ≤ centralizer (H : Set P) := centralizer_le (by exact_mod_cast hHC)
   refine ⟨?_, hHchar, ?_, ?_, htop, ?_⟩
   · rw [hHdef, Ne, Subgroup.map_eq_bot_iff_of_injective (hf := C.subtype_injective)]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsOut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_sylow_of_char
   obtain ⟨K, _, _, _, v, μ, hK, hc, hμ⟩ := hS.exists_coords
   obtain ⟨hT₁card, -, -, -, -, -, -⟩ := h.facts_of_card_sylow hS2
   have hcT : ∀ τ ∈ T, z * τ * z⁻¹ ∈ swapS₂ P U T := fun τ hτ =>
-    (mem_normalizer_iff.mp hzN τ).mp (hW.le_S₂ (mem_sup_right hτ))
+    (mem_normalizer_iff.mp hzN τ).mp (hW.le_S₂ (Subgroup.mem_sup_right hτ))
   have hSUP' : U ⊔ T ≤ P' := hW.le_S₂.trans hSP'
   have hmapT : ∀ τ ∈ T, z * τ * z⁻¹ ∈ T.map (MulAut.conj z).toMonoidHom := fun τ hτ =>
     ⟨τ, hτ, by simp⟩
@@ -74,13 +75,13 @@ theorem exists_sylow_of_char
       have htw : t * w⁻¹ ∉ U₁ := fun h' => hW.w_not_mem (by
         have h3 := hL.muOne_mem_T₁_of_mem_T hS h' (mul_mem hW.t_mem (inv_mem hW.w_mem))
         rw [show w = (t * w⁻¹)⁻¹ * t by group]
-        exact mul_mem (inv_mem (mem_sup_left h3)) (mem_sup_right (mem_zpowers t)))
+        exact mul_mem (inv_mem (Subgroup.mem_sup_left h3)) (Subgroup.mem_sup_right (mem_zpowers t)))
       apply htw
       rw [show t * w⁻¹ = (z * t * z⁻¹ * t⁻¹)⁻¹ * (z * t * z⁻¹ * w⁻¹) by group]
       exact mul_mem (inv_mem h2) h1
     obtain ⟨c₁, hc₁T, hc₁⟩ := hL.muOneCent_exists_conj_eq hS hc hW.mu hK hμ hW.w_mem hW.w_sq
       hW.w_not_mem hW.w_cent hzTS h1
-    have hc₁S : c₁ ∈ swapS₂ P U T := hW.le_S₂ (mem_sup_left (hL.U₁_le (hW.T₁_le_U₁ hc₁T)))
+    have hc₁S : c₁ ∈ swapS₂ P U T := hW.le_S₂ (Subgroup.mem_sup_left (hL.U₁_le (hW.T₁_le_U₁ hc₁T)))
     have hy : s⁻¹ * c₁ * z ∈ T := by
       refine U3C1OuterLevelData.norm_mem_T_of_commute hS hP'2
         ((le_sup_right : T ≤ U ⊔ T).trans hSUP')
@@ -94,14 +95,14 @@ theorem exists_sylow_of_char
         _ = t * (s⁻¹ * c₁ * z) := by rw [e]
     apply hzS
     rw [show z = c₁⁻¹ * s * (s⁻¹ * c₁ * z) by group]
-    exact mul_mem (mul_mem (inv_mem hc₁S) hW.s_mem_S₂) (hW.le_S₂ (mem_sup_right hy))
+    exact mul_mem (mul_mem (inv_mem hc₁S) hW.s_mem_S₂) (hW.le_S₂ (Subgroup.mem_sup_right hy))
   ·
     have hxv : z * t * z⁻¹ * (t * w)⁻¹ ∈ U₁ := by
       rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
       · exfalso
         rw [← two_mul, pow_mul, hx2, one_pow, one_mul] at h1
         have h1' : t * w ∈ U₁ := by simpa using inv_mem h1
-        exact hW.tw_not_mem (mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS h1' hW.tw_mem))
+        exact hW.tw_not_mem (Subgroup.mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS h1' hW.tw_mem))
       · rwa [pow_succ, pow_mul, hx2, one_pow, one_mul] at h1
     obtain ⟨W', hW'T₁, -, -, hW'ab, -, -, hW'iff⟩ :=
       h.exists_W_of_card_sylow hS2 hW.tw_mem hW.tw_sq hW.tw_not_mem
@@ -118,8 +119,8 @@ theorem exists_sylow_of_char
       hL.muOne_T₁_le_normalizer hS (hW'T₁ hy)
     have hab : ∀ a ∈ W' ⊔ V, ∀ b ∈ W' ⊔ V, a * b = b * a := by
       intro a ha b hb
-      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := ncyc_exists_mul_of_mem_sup hW'VN ha
-      obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := ncyc_exists_mul_of_mem_sup hW'VN hb
+      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := gmh_exists_mul_of_mem_sup hW'VN ha
+      obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := gmh_exists_mul_of_mem_sup hW'VN hb
       have c1 : a₁ * b₂ = b₂ * a₁ := hL.muOne_T₁_comm hS (hW'T₁ ha₁) hb₂
       have c2 : a₂ * b₁ = b₁ * a₂ := (hL.muOne_T₁_comm hS (hW'T₁ hb₁) ha₂).symm
       have c3 : a₁ * b₁ = b₁ * a₁ := hW'ab a₁ ha₁ b₁ hb₁

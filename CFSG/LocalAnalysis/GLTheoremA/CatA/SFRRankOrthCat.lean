@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFRRankOrth
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthFCField
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalOrthTwoBasic
 public import CFSG.RankThree.PartOne.KFR4.Row4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,7 +42,7 @@ theorem coreThree_catD (k : ℕ) (hk : 5 ≤ k) (hv : (TauCeti.LieTypeIndex.D k 
   have h0 := h
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h0
   have hK2 : Nat.card K = 2 := by rw [hK]; norm_num
-  have := CFSG.HardMathSupport.Dickson.Bal207.OrthRow.Two.charP_two hK2
+  have := charP_two_of_card_two' hK2
   obtain ⟨-, hnd, -⟩ := coordinate_model_witness_plus h K hK e
   have : Nonempty (Fin (2 * k)) := ⟨⟨0, by omega⟩⟩
   exact coreThree_of_mulEquiv (((coordinatePlusWitnessEquiv K e).trans
@@ -58,7 +59,7 @@ theorem coreThree_catTwistedD (k : ℕ) (hk : 5 ≤ k)
   have h0 := h
   obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := h0
   have hK2 : Nat.card K = 2 := by rw [hK]; norm_num
-  have := CFSG.HardMathSupport.Dickson.Bal207.OrthRow.Two.charP_two hK2
+  have := charP_two_of_card_two' hK2
   have hn1 : 1 ≤ k := by omega
   obtain ⟨-, hnd, -⟩ := coordinate_model_witness_minus h K hK b c hirr e
   have : Nonempty (Fin (2 * k)) := ⟨⟨0, by omega⟩⟩

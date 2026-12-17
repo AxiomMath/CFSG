@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,11 +21,6 @@ theorem comm_of_isCyclic {X : Subgroup (MulAut W)} (hX : IsCyclic X) :
   let _ : CommGroup X := IsCyclic.commGroup
   intro a ha b hb
   exact congrArg Subtype.val (mul_comm (⟨a, ha⟩ : X) ⟨b, hb⟩)
-
-omit [Finite W] in
-theorem card_diff_one' (S : Subgroup W) : Nat.card ↥((S : Set W) \ {1}) = Nat.card S - 1 := by
-  rw [Nat.card_coe_set_eq, Set.ncard_sdiff_singleton_of_mem S.one_mem, ← Nat.card_coe_set_eq]
-  rfl
 
 theorem relIndex_centSub_le_aux (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)}
     (hXc : IsCyclic X) (hXo : Odd (Nat.card X)) (N : ℕ) :
@@ -188,19 +184,6 @@ theorem relIndex_centSub_le (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)
         ∀ s ∈ S, s ≠ 1 → ∀ x ∈ X, x s = s → x ∈ centSub S) :=
   relIndex_centSub_le_aux hW hXc hXo _ S rfl hSinv hS1
 
-omit [Finite W] in
-theorem commSub_top_stable {X : Subgroup (MulAut W)} {x : MulAut W} (hx : x ∈ X) {u : W}
-    (hu : u ∈ commSub (⊤ : Subgroup W) X) : x u ∈ commSub (⊤ : Subgroup W) X := by
-  have hmap : (commSub (⊤ : Subgroup W) X).map x.toMonoidHom ≤ commSub ⊤ X := by
-    rw [commSub, MonoidHom.map_closure]
-    refine Subgroup.closure_le _ |>.2 ?_
-    rintro _ ⟨_, ⟨y, hy, t, -, rfl⟩, rfl⟩
-    have hy' : x * y * x⁻¹ ∈ X := X.mul_mem (X.mul_mem hx hy) (X.inv_mem hx)
-    refine Subgroup.subset_closure ⟨x * y * x⁻¹, hy', x t, Subgroup.mem_top _, ?_⟩
-    show (x * y * x⁻¹) (x t) * (x t)⁻¹ = x (y t * t⁻¹)
-    rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self, map_mul, map_inv]
-  exact hmap ⟨u, hu, rfl⟩
-
 theorem singer (hW : ∀ w : W, w ^ 2 = 1) {ξ : MulAut W} {n : ℕ} (hn : 2 ≤ n)
     (hξ : orderOf ξ = 2 ^ n - 1) {U : Subgroup W} (hU : U ≤ fixV (Subgroup.zpowers ξ))
     (hUi : U.index = 2 ^ n) :
@@ -219,7 +202,7 @@ theorem singer (hW : ∀ w : W, w ^ 2 = 1) {ξ : MulAut W} {n : ℕ} (hn : 2 ≤
     exact Nat.Even.sub_odd (by omega) he odd_one
   have hXc : IsCyclic X := inferInstance
   set S := commSub (⊤ : Subgroup W) X with hSdef
-  have hSinv : ∀ x ∈ X, ∀ s ∈ S, x s ∈ S := fun x hx s hs => commSub_top_stable hx hs
+  have hSinv : ∀ x ∈ X, ∀ s ∈ S, x s ∈ S := fun x hx s hs => Asc81c.commSub_stable' hx hs
   obtain ⟨hdec1, hdec2⟩ := B1.coprime_decomp hW hXo (M := ⊤) (fun _ _ _ _ => Subgroup.mem_top _)
   rw [top_inf_eq] at hdec1 hdec2
   have hC1 : X ⊓ centSub S = ⊥ := by

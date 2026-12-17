@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Nat16Kernels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ theorem ker_aeval_invariant (g : (ZMod 2)[X]) {v : V} (hv : v ∈ LinearMap.ker 
 
 
 theorem eq_add_of_add_add_eq_zero {a b c : V} (h : a + b + c = 0) : a = b + c := by
-  calc a = a + (b + c + (b + c)) := by rw [add_self_zmod2, add_zero]
+  calc a = a + (b + c + (b + c)) := by rw [f2_add_self, add_zero]
     _ = (a + b + c) + (b + c) := by abel
     _ = b + c := by rw [h, zero_add]
 

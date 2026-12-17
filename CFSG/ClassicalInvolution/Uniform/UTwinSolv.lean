@@ -15,7 +15,7 @@ open scoped MatrixGroups
 theorem image_oddQuotient_isSubnormal {X : Type} [Group X] [Finite X] {K : Subgroup X}
     (hK : IsSubnormal K ⊤) :
     IsSubnormal (K.map (QuotientGroup.mk' (classicalInvolutionOddCore X))) ⊤ := by
-  have h := Components.chain_map (QuotientGroup.mk' (classicalInvolutionOddCore X)) hK
+  have h := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (QuotientGroup.mk' (classicalInvolutionOddCore X)) hK
   rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h
 
 theorem oddCoreIn_top_quotient {X : Type} [Group X] [Finite X] :
@@ -82,7 +82,7 @@ variable {G : Type} [Group G]
 
 theorem isSubnormal_subgroupOf_top {C K : Subgroup G} (h : IsSubnormal K C) :
     IsSubnormal (K.subgroupOf C) ⊤ := by
-  have := isSubnormal_subgroupOf h C
+  have := LBalance.subnormal_subgroupOf h C
   rwa [Subgroup.subgroupOf_self] at this
 
 noncomputable def quotEquivSubgroupOf {C K : Subgroup G} (hKC : K ≤ C) :
@@ -104,8 +104,8 @@ theorem twin_modOdd3 {C K J : Subgroup G} {z : G} (hKC : IsSubnormal K C)
     (eJ : Nonempty (J ⧸ classicalInvolutionOddCore J ≃* SL(2, ZMod 3)))
     (hNK : Balance.oddCoreIn C ≤ K) (hNJ : Balance.oddCoreIn C ≤ J) :
     K = J ∨ ⁅K, J⁆ ≤ Balance.oddCoreIn C := by
-  have hKle : K ≤ C := isSubnormal_le hKC
-  have hJle : J ≤ C := isSubnormal_le hJC
+  have hKle : K ≤ C := IsSubnormal.le hKC
+  have hJle : J ≤ C := IsSubnormal.le hJC
   obtain ⟨e₁⟩ := eK
   obtain ⟨e₂⟩ := eJ
   have hz' : orderOf (⟨z, hKle hzK⟩ : C) = 2 := by rw [Subgroup.orderOf_mk]; exact hz
@@ -132,8 +132,8 @@ theorem twin_modOdd3_weak {C K J : Subgroup G} {z : G} (hKC : IsSubnormal K C)
     (eK : Nonempty (K ⧸ classicalInvolutionOddCore K ≃* SL(2, ZMod 3)))
     (eJ : Nonempty (J ⧸ classicalInvolutionOddCore J ≃* SL(2, ZMod 3))) :
     K ⊔ Balance.oddCoreIn C = J ⊔ Balance.oddCoreIn C ∨ ⁅K, J⁆ ≤ Balance.oddCoreIn C := by
-  have hKle : K ≤ C := isSubnormal_le hKC
-  have hJle : J ≤ C := isSubnormal_le hJC
+  have hKle : K ≤ C := IsSubnormal.le hKC
+  have hJle : J ≤ C := IsSubnormal.le hJC
   obtain ⟨e₁⟩ := eK
   obtain ⟨e₂⟩ := eJ
   have hz' : orderOf (⟨z, hKle hzK⟩ : C) = 2 := by rw [Subgroup.orderOf_mk]; exact hz

@@ -146,21 +146,6 @@ theorem pglb_exists_isIrr {Q : Type} [Group Q] [Finite Q] {V : Type} [CommGroup 
       by_contra hjne
       exact hJnontriv ⟨l, hl, j, hj, hjne⟩
 
-theorem pglb_exists_subgroup_card_four {X : Type} [Group X] [Finite X] {A : Subgroup X}
-    (h2 : IsPGroup 2 ↥A) (h4 : 4 ≤ Nat.card ↥A) : ∃ B ≤ A, Nat.card ↥B = 4 := by
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp h2
-  have hn2 : 2 ≤ n := by
-    by_contra h
-    have hnle : n ≤ 1 := by have := not_le.1 h; omega
-    interval_cases n <;> omega
-  have hdvd : 2 ^ 2 ∣ Nat.card ↥A := by
-    rw [hn]; exact pow_dvd_pow 2 hn2
-  obtain ⟨B', hB'⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥A) 2 (n := 2) hdvd
-  have hB'4 : Nat.card ↥B' = 4 := by simpa using hB'
-  refine ⟨B'.map A.subtype, Subgroup.map_subtype_le B', ?_⟩
-  rw [← Nat.card_congr (Subgroup.equivMapOfInjective B' A.subtype A.subtype_injective).toEquiv,
-    hB'4]
-
 theorem pglb_isPGL2_of_hyp66Shape (hO : LieOrderFormulasInput)
     {Q : Type} [Group Q] [Finite Q] {L : Subgroup Q} (hL : F6.IsL2 7 1 ↥L)
     (hs : Hyp66Shape Q L) : F6.IsPGL2 7 Q := by
@@ -176,7 +161,7 @@ theorem pglb_isPGL2_of_hyp66Shape (hO : LieOrderFormulasInput)
       rw [hcardL] at hord
       omega
     have hge : 990 ≤ lieOrderNumerator .PSL 2 (p ^ e) := by
-      rw [pglb_lieOrderNumerator_psl_two]
+      rw [GLTheoremA.I2020.lieOrderNumerator_PSL_two]
       have hq10 : 10 ≤ p ^ e := by omega
       have hq2 : 100 ≤ (p ^ e) ^ 2 := by
         have := Nat.pow_le_pow_left hq10 2
@@ -245,20 +230,6 @@ theorem pglb_isPGL2_of_hyp66Shape (hO : LieOrderFormulasInput)
             Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3
       omega
   · exact h3
-
-theorem pglb_card_isPGL2_seven {Q : Type} [Group Q] (h : F6.IsPGL2 7 Q) : Nat.card Q = 336 := by
-  obtain ⟨K, hField, hFinite, hK, ⟨e⟩⟩ := h
-  have hcardGL : Nat.card (GL (Fin 2) K) = 2016 := by
-    rw [pglb_card_gl_two, hK]; norm_num
-  have hcardS : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedScalars (Fin 2) K) = 6 := by
-    rw [pglb_card_statedScalars_two, hK]
-  have hcardQ :
-      Nat.card (GL (Fin 2) K ⧸ CFSG.Assembly.LowTwoRank.StatedScalars (Fin 2) K) = 336 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-      (CFSG.Assembly.LowTwoRank.StatedScalars (Fin 2) K)
-    rw [hcardGL, hcardS] at h
-    omega
-  rw [Nat.card_congr e.toEquiv, hcardQ]
 
 theorem pglb_isPerfect_of_isL2_seven {Q : Type} [Group Q] {L : Subgroup Q}
     (hL : F6.IsL2 7 1 ↥L) : ⁅L, L⁆ = L := by

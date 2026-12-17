@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Bool
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -78,9 +80,6 @@ theorem sumK_congr {n : Nat} {f g : Nat → Nat} (h : ∀ k < n, f k = g k) : su
 theorem eqB_eq_true {a b : Bool} : eqB a b = true ↔ a = b := by
   cases a <;> cases b <;> decide
 
-theorem beq_false_iff {a b : Nat} : Nat.beq a b = false ↔ a ≠ b := by
-  rw [← Bool.not_eq_true, Nat.beq_eq]
-
 theorem bit_eq (m i : Nat) : bit m i = m.testBit i := by
   rw [Nat.testBit_eq_decide_div_mod_eq]
   change Nat.beq ((m >>> i) &&& 1) 1 = _
@@ -89,7 +88,7 @@ theorem bit_eq (m i : Nat) : bit m i = m.testBit i := by
   · rw [h]
     decide
   · rw [decide_eq_false h]
-    exact beq_false_iff.mpr h
+    exact beqF_iff.mpr h
 
 theorem bit_land (A B a : Nat) : bit (Nat.land A B) a = (bit A a && bit B a) := by
   rw [bit_eq, bit_eq, bit_eq]
@@ -114,14 +113,6 @@ theorem all81 {q : Nat → Bool} (h0 : rngK 0 27 q = true) (h1 : rngK 27 27 q = 
   · exact rngK_iff.mp h0 i (by omega) (by omega)
   · exact rngK_iff.mp h1 i h.1 (by omega)
   · exact rngK_iff.mp h2 i h (by omega)
-
-theorem getN_eq (l : List Nat) (i : Nat) : getN l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons a t ih =>
-    cases i with
-    | zero => rfl
-    | succ i => exact ih i
 
 theorem getLL_eq (l : List (List Nat)) (i : Nat) : getLL l i = l.getD i [] := by
   induction l generalizing i with
@@ -363,7 +354,7 @@ theorem decode_apply (x : Nat) (s : Fin 6) : decode x s = ((dx x s.val : Nat) : 
     simp only [ite_true]
     rfl
   · rw [ite_eq_right hs]
-    have hs' : Nat.beq s.val 0 = false := beq_false_iff.mpr fun h => hs (Fin.ext h)
+    have hs' : Nat.beq s.val 0 = false := beqF_iff.mpr fun h => hs (Fin.ext h)
     change _ = ((selN (Nat.beq s.val 0) 0 _ : Nat) : ZMod 3)
     rw [hs']
     rfl
@@ -469,7 +460,7 @@ theorem baseOK_spec {L : List Nat} (h : baseOK L = true) :
     exact Nat.eq_of_beq_eq_true h3
   · obtain ⟨a, b⟩ := andB_eq_true.mp (allK_eq_true.mp h5 i hi)
     exact ⟨memK_eq_true.mp a, memK_eq_true.mp b⟩
-  · exact beq_false_iff.mp (notB_eq_true.mp h6)
+  · exact beqF_iff.mp (notB_eq_true.mp h6)
 
 theorem ordRow_spec {L : List Nat} {om i : Nat} (h : ordRow L om i = true) :
     bit om i = andB (Nat.beq (mulC (mulC (getN L i) (getN L i)) (getN L i)) idC)
@@ -515,8 +506,8 @@ theorem boundRow_spec {L CM : List Nat} {FC : List (List Nat)} {om i : Nat}
     rw [notB_eq_true] at h1
     have : andB (bit om j) (andB (bit (getN CM i) j) (andB (notB (Nat.beq j i))
         (notB (Nat.beq (getN L j) (mulC (getN L i) (getN L i)))))) = true := by
-      rw [hoj, hmj, notB_eq_true.mpr (beq_false_iff.mpr hji),
-        notB_eq_true.mpr (beq_false_iff.mpr hsq)]
+      rw [hoj, hmj, notB_eq_true.mpr (beqF_iff.mpr hji),
+        notB_eq_true.mpr (beqF_iff.mpr hsq)]
       rfl
     rw [h1] at this
     cases this
@@ -529,19 +520,6 @@ theorem boundRow_spec {L CM : List Nat} {FC : List (List Nat)} {om i : Nat}
   rcases orB_eq_true.mp h4 with h5 | h5
   · exact Or.inl (by simpa using h5)
   · exact Or.inr (memK_eq_true.mp h5)
-
-theorem nodup_eraseDups_nat : ∀ l : List Nat, l.eraseDups.Nodup
-  | [] => List.nodup_nil
-  | a :: as => by
-    rw [List.eraseDups_cons]
-    refine List.nodup_cons.mpr ⟨fun h => ?_, nodup_eraseDups_nat _⟩
-    rw [List.mem_eraseDups, List.mem_filter] at h
-    simp at h
-termination_by l => l.length
-decreasing_by
-  have := List.length_filter_le (fun b => !b == a) as
-  simp only [List.length_cons]
-  omega
 
 theorem check_of (hb : baseOK LCode = true) (ho : ∀ i < 81, ordRow LCode ordMask i = true)
     (hc : ∀ i < 81, commRow LCode commMasks i = true)
@@ -587,7 +565,7 @@ theorem check_of (hb : baseOK LCode = true) (ho : ∀ i < 81, ordRow LCode ordMa
   have hP5 := hmul g2 g2C g2_eq fun i hi => (hcl i hi).2
   have hP6 : ordOK := by
     intro i
-    rw [hordAt, ordRow_spec (ho i.val i.isLt), andB_eq_true, notB_eq_true, beq_false_iff,
+    rw [hordAt, ordRow_spec (ho i.val i.isLt), andB_eq_true, notB_eq_true, beqF_iff,
       Nat.beq_eq, hLAt, ← ofCode_eq_one (canonC_mulC _ _), ofCode_mulC, ofCode_mulC, ne_eq,
       ne_eq, ofCode_eq_one (hcanAt i.val i.isLt), pow_three, mul_assoc]
   have hP7 : commOK := by
@@ -608,7 +586,7 @@ theorem check_of (hb : baseOK LCode = true) (ho : ∀ i < 81, ordRow LCode ordMa
       have := (fixRow_spec (hf i hi')).1 x
       rw [getLL_eq, List.getD_eq_getElem _ _ hi] at this
       exact (this hxl).1
-    exact (nodup_eraseDups_nat _).map_on fun x hx y hy e =>
+    exact (eraseDups_nodup _).map_on fun x hx y hy e =>
       decode_inj (hlt x (List.mem_eraseDups.mp hx)) (hlt y (List.mem_eraseDups.mp hy)) e
   have hbr : ∀ i : Fin 81, ordAt i = true → _ := fun i hoi =>
     boundRow_spec (hB i.val i.isLt) (by rw [← hordAt]; exact hoi)

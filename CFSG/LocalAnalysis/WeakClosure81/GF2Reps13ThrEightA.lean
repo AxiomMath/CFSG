@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrSetup
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoI
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,81 +12,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W] {A : Subgroup (MulAut W)} {t : MulAut W}
-
-omit [Finite W] in
-private theorem w16g_commSub_sup_left (D M : Subgroup W) (X : Subgroup (MulAut W)) :
-    commSub (D ⊔ M) X = commSub D X ⊔ commSub M X := by
-  apply le_antisymm
-  · rw [commSub, Subgroup.closure_le]
-    rintro _ ⟨x, hx, w, hw, rfl⟩
-    obtain ⟨d, hd, m, hm, rfl⟩ := Subgroup.mem_sup.mp hw
-    have h1 : x (d * m) * (d * m)⁻¹ = (x d * d⁻¹) * (x m * m⁻¹) := by
-      rw [map_mul, mul_inv_rev]
-      ac_rfl
-    rw [h1]
-    have hd1 : x d * d⁻¹ ∈ commSub D X := Subgroup.subset_closure ⟨x, hx, d, hd, rfl⟩
-    have hm1 : x m * m⁻¹ ∈ commSub M X := Subgroup.subset_closure ⟨x, hx, m, hm, rfl⟩
-    exact (commSub D X ⊔ commSub M X).mul_mem (Subgroup.mem_sup_left hd1)
-      (Subgroup.mem_sup_right hm1)
-  · exact sup_le (commSub_mono le_sup_left le_rfl) (commSub_mono le_sup_right le_rfl)
-
-private theorem w16g_commSub_stable_of_commute {M : Subgroup W} {X : Subgroup (MulAut W)}
-    {c : MulAut W} (hc : ∀ x ∈ X, c * x = x * c) (hM : ∀ u ∈ M, c u ∈ M) :
-    ∀ u ∈ commSub M X, c u ∈ commSub M X := by
-  have hmapM : M.map c.toMonoidHom = M := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · intro u hu
-      obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hu
-      exact hM v hv
-    · rw [Subgroup.card_map_of_injective c.injective]
-  have hmapX : X.map (MulAut.conj c).toMonoidHom = X := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      have h1 : c * x * c⁻¹ = x := by rw [hc x hx, mul_inv_cancel_right]
-      show c * x * c⁻¹ ∈ X
-      rw [h1]; exact hx
-    · intro hy
-      refine ⟨y, hy, ?_⟩
-      show c * y * c⁻¹ = y
-      rw [hc y hy, mul_inv_cancel_right]
-  have h := CFSG.Quasithin.Z391.commSub_map_conj c M X
-  rw [hmapM, hmapX] at h
-  intro u hu
-  rw [h]
-  exact ⟨u, hu, rfl⟩
-
-omit [Finite W] in
-private theorem w16g_fixV_stable_of_commute {X : Subgroup (MulAut W)} {c : MulAut W}
-    (hc : ∀ x ∈ X, c * x = x * c) : ∀ u ∈ fixV X, c u ∈ fixV X := by
-  intro u hu
-  rw [mem_fixV] at hu ⊢
-  intro x hx
-  calc x (c u) = (x * c) u := by rw [MulAut.mul_apply]
-    _ = (c * x) u := by rw [(hc x hx).symm]
-    _ = c (x u) := by rw [MulAut.mul_apply]
-    _ = c u := by rw [hu x hx]
-
-private theorem w16g_commSub_stable_of_normalizes {D : Subgroup W} {X : Subgroup (MulAut W)}
-    {c : MulAut W} (hD : ∀ u ∈ D, c u ∈ D) (hX : ∀ x ∈ X, c * x * c⁻¹ ∈ X) :
-    ∀ u ∈ commSub D X, c u ∈ commSub D X := by
-  have hmapD : D.map c.toMonoidHom = D := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · intro u hu
-      obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hu
-      exact hD v hv
-    · rw [Subgroup.card_map_of_injective c.injective]
-  have hmapX : X.map (MulAut.conj c).toMonoidHom = X := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rintro y ⟨x, hx, rfl⟩
-      show c * x * c⁻¹ ∈ X
-      exact hX x hx
-    · rw [Subgroup.card_map_of_injective (MulAut.conj c).injective]
-  have h := CFSG.Quasithin.Z391.commSub_map_conj c D X
-  rw [hmapD, hmapX] at h
-  intro u hu
-  rw [h]
-  exact ⟨u, hu, rfl⟩
 
 theorem s13_2_three_rank8 (h : Cfg133 A t 3)
     (hP : IsPOnePlusTwo 3 ↥(⁅pCoreOf 3 A, Subgroup.zpowers t⁆))
@@ -254,7 +180,7 @@ theorem s13_2_three_rank8 (h : Cfg133 A t 3)
     apply Subtype.ext
     simpa [Subgroup.coe_pow, Subgroup.coe_one] using h132.hW (v : W)
   have hMulAutCard : Nat.card (MulAut ↥D') = 6 := by
-    obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
       (W := ↥D') (fun a b => mul_comm a b) hD'sq (n := 2) (by rw [hD'2]; norm_num)
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
       CFSG.SectionRank.Ccomm.card_GL_zmod]
@@ -305,7 +231,7 @@ theorem s13_2_three_rank8 (h : Cfg133 A t 3)
     simpa using h2.symm
   have hN9 : IsElemAbelianOfRank 3 2 ↥N := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    exact w16g_isElemAbelianOfRank_of_card (p := 3) (n := 2) hNcomm hNpow
+    exact UniquenessCase.PartTwo.s168e3_isElemAbelianOfRank_of_card (p := 3) (n := 2) hNcomm hNpow
       (by rw [hNcard]; norm_num)
   have hNP : N ≤ P := inf_le_left
   have hzN : z ∈ N := by
@@ -378,7 +304,7 @@ theorem s13_2_three_rank8 (h : Cfg133 A t 3)
         exact Subgroup.zpowers_le.mpr hgz_zp
       · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     have hgD : D.map g.toMonoidHom = D := by
-      have h1 := CFSG.Quasithin.Asc81c.fixV_map_conj zs g
+      have h1 := Quasithin.fixV_map_conj_eq zs g
       rw [hgs] at h1
       exact h1.symm
     have hgPmap : P.map (MulAut.conj g).toMonoidHom = P := by
@@ -388,7 +314,7 @@ theorem s13_2_three_rank8 (h : Cfg133 A t 3)
         exact hgP v hv
       · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     have hgD' : D'.map g.toMonoidHom = D' := by
-      have h1 := CFSG.Quasithin.Z391.commSub_map_conj g D P
+      have h1 := ASVolI.burnsideKC_commSub_map_conj g D P
       rw [hgD, hgPmap] at h1
       exact h1.symm
     refine ⟨hgP x hx.1, ?_⟩

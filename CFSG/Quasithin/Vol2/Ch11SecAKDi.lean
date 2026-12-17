@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecAKDh
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 public import CFSG.Quasithin.Background.SmithB42G2Id
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -14,10 +16,6 @@ open CFSG.Open CFSG.Quasithin.JonesParshall CFSG.Quasithin.Explicit Matrix
 section G2
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [CharP K 2] in
-theorem finite_ringAut : Finite (K ≃+* K) :=
-  Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) fun _ _ h => RingEquiv.ext (congrFun h)
 
 @[expose] def gComp (hc : ⁅quasithinG2 K, quasithinG2 K⁆ = cayleyGroup K) (t : K) :
     ↥⁅quasithinG2 K, quasithinG2 K⁆ :=

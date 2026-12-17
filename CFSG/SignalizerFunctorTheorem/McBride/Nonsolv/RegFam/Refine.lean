@@ -62,7 +62,7 @@ theorem IsDirectProduct.refine_of_perfect [Finite G] {M : Subgroup G} {Ω Ω' : 
     intro u hu hu'
     have hcomm : ∀ x ∈ sSup (Ω \ {X₀}), ∀ y ∈ X₀ ⊓ sSup (Ω' \ {Y₀}), Commute x y :=
       fun x hx y hy => (hΩ.commute_sSup_diff hX₀ y (Subgroup.mem_inf.mp hy).1 x hx).symm
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_commute hcomm).mp hu'
+    obtain ⟨a, ha, b, hb, hab⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp hu'
     have hbX : b ∈ X₀ := (Subgroup.mem_inf.mp hb).1
     have huX : u ∈ X₀ := (Subgroup.mem_inf.mp hu).1
     have haX : a ∈ X₀ := by

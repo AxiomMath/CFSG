@@ -7,6 +7,9 @@ public import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.Certificates.Kernel.LocalQTCovTPrim
 public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutModel
+import CFSG.Certificates.Kernel.J2CoverSnd.Chain
+import CFSG.Certificates.Kernel.J2CoverSnd.Packed
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -73,7 +76,7 @@ theorem rep_of_binds {w : ℕ} {PS PSI : ℕ → ℕ} {kS nb BP : ℕ} {S : Arra
   have hS : S[j]! = unpack n w (PS j) := hb.2.2.2.2.1 j hj
   have hsz : j < S.size := by rw [hb.2.2.2.1]; exact hj
   obtain ⟨h1, h2⟩ := invEqK_sound (CFSG.KS.PK.allN_iff.1 hp j hj)
-  rw [getElem!_rawInvs hsz, hS, h1]
+  rw [Orb.rawInvs_get hsz, hS, h1]
   exact rep_permOfArr h2
 
 theorem word_rep {w : ℕ} {PS PSI : ℕ → ℕ} {kS nb BP : ℕ} {S : Array (Array ℕ)}
@@ -87,7 +90,7 @@ theorem word_rep {w : ℕ} {PS PSI : ℕ → ℕ} {kS nb BP : ℕ} {S : Array (A
     (fun h hh => (rep_of_binds hb hp hh).2) wd hl
 
 theorem rep_pidn : Rep 315 (unpack 315 9 (pidn 315 9)) 1 := by
-  rw [CFSG.KC.LQT.Cov.T.unpack_pidn (by norm_num) (by norm_num)]
+  rw [SporSch.unpack_pidn₀ (by norm_num) (by norm_num)]
   exact rep_idA
 
 theorem card_comm_eq {S : Array (Array ℕ)} {k : ℕ} {hk : k ≤ S.size} {base : List (Fin 315)}
@@ -110,15 +113,15 @@ theorem card_comm_eq {S : Array (Array ℕ)} {k : ℕ} {hk : k ≤ S.size} {base
     intro X hX
     rw [Bool.eq_iff_iff, CFSG.KS.PK.allN_iff, commAllK, CFSG.KS.PK.allN_iff]
     refine forall_congr' fun j => imp_congr_right fun hj => ?_
-    rw [commT_unpack hX (hG j hj).1]
-  have h1 := countProducts_sound hb hp hl hf
+    rw [Snd.commT_unpack' hX (hG j hj).1]
+  have h1 := Snd.countProducts_sound' hb hp hl hf
   rw [← ofArrays_levelTables (hn := by norm_num) (hk := hk) (hb := hbn) hc] at h1
   have hfP : ∀ T x, CFSG.Sporadic.Th.Rep 315 T x →
       (fT T = true ↔ ∀ j < m, x * g j = g j * x) := by
     intro T x hT
     rw [CFSG.KS.PK.allN_iff]
     refine forall_congr' fun j => imp_congr_right fun hj => ?_
-    exact commT_iff hT (rep_arrTable (by norm_num) (hG j hj).2)
+    exact OddStandard.commT_iff hT (rep_arrTable (by norm_num) (hG j hj).2)
   have h2 := countProducts_spec (P := fun x : Equiv.Perm (Fin 315) => ∀ j < m, x * g j = g j * x)
     hfP (forall₂_levelTables (by norm_num) Q) (CFSG.Sporadic.Th.Rep.idT (by norm_num))
   simp only [one_mul, List.map_id'] at h2

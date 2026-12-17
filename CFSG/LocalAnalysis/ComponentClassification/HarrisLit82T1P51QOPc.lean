@@ -14,7 +14,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsReduction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -28,7 +27,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -45,6 +43,8 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
 
 public noncomputable section
 
@@ -112,7 +112,7 @@ theorem eq_jMat_of_mul_self_eq_neg_one (h2 : (2 : K) ≠ 0) {Y : Matrix (Fin 2) 
   rw [hd, one_mul] at he hc
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_one, one_mul] at hc
   have h00 : (Y * Y) 0 0 = -1 := by rw [hY2]; simp
-  rw [binary_mul_apply] at h00
+  rw [mul_apply_two] at h00
   rw [det_fin_two] at hd
   have ha : Y 0 0 = 0 := by
     have h1 : 2 * (Y 0 0 * Y 0 0) = 0 := by linear_combination h00 + hd - Y 0 0 * he

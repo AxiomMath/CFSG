@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1U3Deg16Heis
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1U3Rep
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

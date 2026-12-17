@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.Sporadic.J2
 import CFSG.Sporadic.ON
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -116,11 +118,11 @@ theorem not_dvd_card_of_isType156 {Y : Subgroup G}
     (htype : IsType156 Y) : ¬ 604800 ∣ Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) := by
   rcases htype with he | h6 | hON
   · obtain ⟨e⟩ := he
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     norm_num
   · rw [card_of_isTripleCover h6, card_alternatingGroup_six]
     norm_num
-  · rw [card_of_isTripleCover hON, CFSG.Sporadic.ON.card_ON]
+  · rw [card_of_isTripleCover hON, CFSG.Sporadic.ON.card_ON_eq]
     norm_num
 
 theorem not_mem_zpowers_of_data156 {A : Subgroup G} {c₀ : G}
@@ -138,7 +140,7 @@ theorem not_mem_zpowers_of_data156 {A : Subgroup G} {c₀ : G}
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     refine ⟨a, b, fun h => hab ?_⟩
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-  have hZ := center_eq_bot_of_isSimpleGroup hs hnab
+  have hZ := sd_center_eq_bot_of_simple hs hnab
   have hcL : c₀ ∉ L₀ := not_mem_of_center_eq_bot h₀.toSec13Data hZ
   intro hdc
   apply hcL

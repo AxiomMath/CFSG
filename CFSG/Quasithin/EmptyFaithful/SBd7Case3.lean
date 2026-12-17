@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.SBd7Mod
 public import CFSG.Quasithin.EmptyFaithful.S153F19
 public import CFSG.Quasithin.EmptyFaithful.SBd2L3Branch2
 public import CFSG.Quasithin.EmptyFaithful.SBd7Gen
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -26,7 +30,7 @@ theorem commutator_eq_bot_of_centralizes {V Vc Vn Y : Subgroup G}
   intro v hv y hy
   have hVc : Vc ≤ V := hsup ▸ le_sup_left
   have hVn : Vn ≤ V := hsup ▸ le_sup_right
-  obtain ⟨a, ha, b, hb, rfl⟩ := SBd2.exists_mul_of_mem_sup'
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup'
     (fun a ha b hb => hVab a (hVc ha) b (hVn hb)) (hsup ▸ hv)
   have hya : a * y = y * a := Subgroup.mem_centralizer_iff.mp (h1 hy) a ha
   have hyb : b * y = y * b := Subgroup.mem_centralizer_iff.mp (h2 hy) b hb
@@ -49,7 +53,7 @@ theorem fixed_in_V_false {V Vc Vn YL YC : Subgroup G}
   intro n hn hL hC
   have hVc : Vc ≤ V := hsup ▸ le_sup_left
   have hVn : Vn ≤ V := hsup ▸ le_sup_right
-  obtain ⟨a, ha, b, hb, rfl⟩ := SBd2.exists_mul_of_mem_sup'
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup'
     (fun a ha b hb => hVab a (hVc ha) b (hVn hb)) (hsup ▸ hn)
   have hbL : ∀ y ∈ YL, y * b * y⁻¹ = b := by
     intro y hy
@@ -92,9 +96,9 @@ theorem fixed_in_V_false {V Vc Vn YL YC : Subgroup G}
 
 theorem add_self_eq_zero_of_card_two {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 2) (x : F) :
     x + x = 0 := by
-  rcases SBd5.eq_zero_or_one_of_card_two hF x with rfl | rfl
+  rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF x with rfl | rfl
   · simp
-  · rcases SBd5.eq_zero_or_one_of_card_two hF (1 + 1) with h | h
+  · rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF (1 + 1) with h | h
     · exact h
     · exfalso
       have : (1 : F) = 0 := by
@@ -135,7 +139,7 @@ theorem case3_Q_le_of_fixed [Finite G] {L Q S V YL YC : Subgroup G} {F : Type} [
     exact congrArg Subtype.val this
   have hSZ : ∀ s ∈ S, s ∈ Subgroup.normalizer ((centerOf Q : Subgroup G) : Set G) := fun s hs =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hSQ hs,
-      S153F.mem_normalizer_centralizer_of_mem_normalizer (hSQ hs)⟩
+      mem_normalizer_centralizer_of_mem_normalizer (hSQ hs)⟩
   have hCZ : ∀ n ∈ centerOf Q, (∀ y ∈ YL, y * n * y⁻¹ = n) → n = 1 := by
     intro n₀ hn₀ hfix₀
     by_contra hn₀1
@@ -143,7 +147,7 @@ theorem case3_Q_le_of_fixed [Finite G] {L Q S V YL YC : Subgroup G} {F : Type} [
     have hXS : X ≤ S := inf_le_left.trans (hZQ.trans hQS)
     have hXN : S ≤ Subgroup.normalizer (X : Set G) := fun s hs =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hSZ s hs,
-        S153F.mem_normalizer_centralizer_of_mem_normalizer (hSYL hs)⟩
+        mem_normalizer_centralizer_of_mem_normalizer (hSYL hs)⟩
     have hn₀X : n₀ ∈ X := ⟨hn₀, Subgroup.mem_centralizer_iff.mpr fun y hy => by
       have := hfix₀ y hy
       exact mul_inv_eq_iff_eq_mul.mp this⟩
@@ -200,21 +204,6 @@ theorem case3_Q_le_of_fixed [Finite G] {L Q S V YL YC : Subgroup G} {F : Type} [
     rw [commutatorElement_def]
     exact YL.mul_mem h1 (YL.inv_mem hy)
   exact hQH.trans hHY
-
-theorem isE2_card_sq {m : ℕ} {X : Type} [Group X] (h : IsE2 m X) :
-    Nat.card X = 2 ^ m ∧ ∀ x : X, x * x = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨?_, fun x => ?_⟩
-  · rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-    simp [Fintype.card_pi]
-  · apply e.injective
-    rw [map_mul, map_one]
-    apply Multiplicative.toAdd.injective
-    funext i
-    simp only [toAdd_mul, Pi.add_apply, toAdd_one, Pi.zero_apply]
-    generalize Multiplicative.toAdd (e x) i = a
-    revert a
-    decide
 
 end Case3
 

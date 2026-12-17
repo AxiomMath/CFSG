@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalInvolutionConjugacy
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -41,17 +43,6 @@ theorem sq_val (Q : QuadraticForm K (Fin d → K)) (g : similarityPairs Q) :
       (g * g).val.right = g.val.right ^ 2 :=
   ⟨rfl, (sq g.val.right).symm⟩
 
-theorem eq_one_or_eq_of_mem_zpowers {A : Type*} [Group A] {σ τ : A} (hσ : orderOf σ = 2)
-    (hτ : τ ∈ Subgroup.zpowers σ) : τ = 1 ∨ τ = σ := by
-  classical
-  have hfin : IsOfFinOrder σ := orderOf_pos_iff.mp (by rw [hσ]; norm_num)
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hσ] at hτ
-  simp only [Finset.mem_image, Finset.mem_range] at hτ
-  obtain ⟨i, hi, rfl⟩ := hτ
-  interval_cases i
-  · exact Or.inl (pow_zero σ)
-  · exact Or.inr (pow_one σ)
-
 theorem field_involution_facts [Finite K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = p ^ f) {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1) :
     Nat.card K = Nat.card {c : K // σ c = c} ^ 2 ∧
@@ -68,7 +59,7 @@ theorem field_involution_facts [Finite K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤
     · intro hc
       exact hc σ (Subgroup.mem_zpowers σ)
     · intro hc τ hτ
-      rcases eq_one_or_eq_of_mem_zpowers hσord hτ with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hσord hτ with rfl | rfl
       · rfl
       · exact hc
   have hcard : Nat.card {c : K // σ c = c} = p ^ (f / 2) := by
@@ -84,7 +75,7 @@ theorem field_involution_facts [Finite K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤
     have heq : Subgroup.zpowers τ = Subgroup.zpowers σ := by
       rw [IsCyclic.subgroup_eq_iff_card_eq, Nat.card_zpowers, Nat.card_zpowers, hτord, hσord]
     have hmem : τ ∈ Subgroup.zpowers σ := heq ▸ Subgroup.mem_zpowers τ
-    rcases eq_one_or_eq_of_mem_zpowers hσord hmem with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hσord hmem with h1 | h1
     · exact absurd h1 hτ1
     · exact h1
 

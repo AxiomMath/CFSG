@@ -120,7 +120,7 @@ theorem hj_facts (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
   refine ⟨isQuasisimple_of_surjective hK hs hne, ?_, ?_⟩
   · rw [center_eq_map_center_of_isQuasisimple hK hs hk]
     exact hZ.map _
-  · exact lieModel_of_mulEquiv (centralQuotientEquivOfIsQuasisimple hK hs hk) hL
+  · exact Blueprint.LieModel.of_mulEquiv (centralQuotientEquivOfIsQuasisimple hK hs hk) hL
 
 theorem e7c_cases : ∀ m : Fin (Tag.rank .E7),
     m = e7Idx 1 ∨ m = e7Idx 4 ∨ m = e7Idx 6 ∨ MinusculeClosed.e7c m = 0 := by

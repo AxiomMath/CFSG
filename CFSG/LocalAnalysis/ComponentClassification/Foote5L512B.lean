@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L512A
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -42,7 +46,7 @@ theorem false_of_e8_le_C {c₁ c₂ : G} (hc₁ : c₁ ∈ coreActionKernel L)
     · exact one_mul 1
   have hUz : ∀ w ∈ U, ∀ y ∈ zpowers z, w * y = y * w := by
     intro w hw y hy
-    rcases eq_one_or_eq_of_mem_zpowers_sq hz2 hy with h1 | h1 <;> rw [h1]
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hy with h1 | h1 <;> rw [h1]
     · rw [mul_one, one_mul]
     · rcases hUmem w hw with h2 | h2 | h2 | h2 <;> rw [h2]
       · rw [mul_assoc, hzc₂, ← mul_assoc, hzc₁, mul_assoc]
@@ -52,12 +56,12 @@ theorem false_of_e8_le_C {c₁ c₂ : G} (hc₁ : c₁ ∈ coreActionKernel L)
   have hdisj : U ⊓ zpowers z = ⊥ := by
     rw [eq_bot_iff]
     intro w hw
-    rcases eq_one_or_eq_of_mem_zpowers_sq hz2 (mem_inf.mp hw).2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 (mem_inf.mp hw).2 with h1 | h1
     · rw [h1]; exact one_mem _
     · exact absurd h1 (hz w (mem_inf.mp hw).1)
   have h8 : Nat.card ↥(U ⊔ zpowers z) = 8 := by
     rw [card_sup_eq_mul_of_disjoint_of_le_normalizer U (zpowers z)
-      (le_normalizer_of_commute hUz) (disjoint_iff.mpr hdisj), hU4, Nat.card_zpowers, h.z2]
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hUz) (disjoint_iff.mpr hdisj), hU4, Nat.card_zpowers, h.z2]
   have hUC : U ≤ coreActionKernel L := fun w hw => by
     rcases hUmem w hw with h1 | h1 | h1 | h1 <;> rw [h1]
     · exact mul_mem hc₁ hc₂
@@ -69,7 +73,7 @@ theorem false_of_e8_le_C {c₁ c₂ : G} (hc₁ : c₁ ∈ coreActionKernel L)
   have hEsq : ∀ w ∈ U ⊔ zpowers z, w ^ 2 = 1 := fun w hw => by
     rw [sq]
     exact sq_eq_one_of_mem_sup hUsq (fun y hy => by
-      rcases eq_one_or_eq_of_mem_zpowers_sq hz2 hy with h1 | h1 <;> rw [h1]
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hy with h1 | h1 <;> rw [h1]
       · exact one_mul 1
       · exact hz2) hUz hw
   have h3 := Foote47.three_le_pRank_of_card_eight hEC hEsq h8
@@ -91,7 +95,7 @@ theorem false_of_fourgroup_cent_z (hD : Foote5AutData 𝕊 Lin) {V : Subgroup G}
   have hVN : ∀ v ∈ V, v ∈ normalizer (L : Set G) := fun v hv => h.centralizer_le_normalizer (hVz hv)
   have hyN : y ∈ normalizer (L : Set G) :=
     h.centralizer_le_normalizer (mem_centralizer_singleton_iff.mpr hyz)
-  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => commute_of_sq_eq_one hVsq ha hb
+  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => four_comm hVsq ha hb
   have hVzc : ∀ v ∈ V, v * z = z * v := fun v hv => mem_centralizer_singleton_iff.mp (hVz hv)
   have hzVL : ∀ v ∈ V, ∀ ℓ ∈ L, z ≠ v * ℓ := by
     intro v hv ℓ hℓ hzv
@@ -160,7 +164,7 @@ theorem false_of_fourgroup_cent_z (hD : Foote5AutData 𝕊 Lin) {V : Subgroup G}
     rw [hwz] at hwV
     exact hzVL z hwV 1 (one_mem L) (by rw [mul_one])
   · push Not at hA
-    obtain ⟨v₁, hv₁, v₂, hv₂, hv₁1, hv₂1, hv₁₂⟩ := exists_two_ne_one_of_card_four V hV4
+    obtain ⟨v₁, hv₁, v₂, hv₂, hv₁1, hv₂1, hv₁₂⟩ := exists_two_ne_of_card_four V hV4
     obtain ⟨x₁, hx₁⟩ := hinn v₁ hv₁
     obtain ⟨x₂, hx₂⟩ := hinn v₂ hv₂
     have hv₁N := hVN v₁ hv₁
@@ -186,13 +190,13 @@ theorem false_of_fourgroup_cent_z (hD : Foote5AutData 𝕊 Lin) {V : Subgroup G}
     set B := V ⊔ zpowers z with hBdef
     have hVzcomm : ∀ v ∈ V, ∀ w ∈ zpowers z, v * w = w * v := by
       intro v hv w hw
-      rcases eq_one_or_eq_of_mem_zpowers_sq hz2 hw with h1 | h1 <;> rw [h1]
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hw with h1 | h1 <;> rw [h1]
       · rw [mul_one, one_mul]
       · exact hVzc v hv
     have hBN : B ≤ normalizer (L : Set G) :=
       sup_le (fun v hv => hVN v hv) (zpowers_le.mpr (h.S_le h.zS_mem))
     have hBsq : ∀ b ∈ B, b * b = 1 := fun b hb => sq_eq_one_of_mem_sup hVsq (fun w hw => by
-      rcases eq_one_or_eq_of_mem_zpowers_sq hz2 hw with h1 | h1 <;> rw [h1]
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hw with h1 | h1 <;> rw [h1]
       · exact one_mul 1
       · exact hz2) hVzcomm hb
     have hB2 : IsPGroup 2 B := fun b => ⟨1, Subtype.ext (by
@@ -201,10 +205,10 @@ theorem false_of_fourgroup_cent_z (hD : Foote5AutData 𝕊 Lin) {V : Subgroup G}
     have hfixB : ∀ x : 𝕊, (∀ v ∈ V, MulAut.conj x * actG L ε v = actG L ε v * MulAut.conj x) →
         ∀ b ∈ B, actG L ε b x = x := by
       intro x hx b hb
-      obtain ⟨v, hv, w, hw, rfl⟩ := exists_mul_of_mem_sup_commute hVzcomm hb
-      have hwN : w ∈ normalizer (L : Set G) := hBN (mem_sup_right hw)
+      obtain ⟨v, hv, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm hVzcomm hb
+      have hwN : w ∈ normalizer (L : Set G) := hBN (Subgroup.mem_sup_right hw)
       have hw1 : actG L ε w = 1 := by
-        rcases eq_one_or_eq_of_mem_zpowers_sq hz2 hw with h1 | h1 <;> rw [h1]
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hw with h1 | h1 <;> rw [h1]
         · exact actG_one ε
         · exact (h.actG_eq_one_iff_mem_Q ε h.zS_mem).mpr h.zQ
       rw [actG_mul ε (hVN v hv) hwN, hw1, mul_one]
@@ -236,9 +240,9 @@ theorem false_of_fourgroup_cent_z (hD : Foote5AutData 𝕊 Lin) {V : Subgroup G}
     have hc₂C : u₂ * v₂ ∈ coreActionKernel L := by
       rw [← actG_eq_one_iff ε (mul_mem hu₂N' hv₂N), actG_mul ε hu₂N' hv₂N,
         actG_of_mem_self ε hu₂L, hψ₂, ← hx₂, ← map_mul, hx₂2, map_one]
-    have hv₁B : v₁ ∈ B := mem_sup_left hv₁
-    have hv₂B : v₂ ∈ B := mem_sup_left hv₂
-    have hzB : z ∈ B := mem_sup_right (mem_zpowers z)
+    have hv₁B : v₁ ∈ B := Subgroup.mem_sup_left hv₁
+    have hv₂B : v₂ ∈ B := Subgroup.mem_sup_left hv₂
+    have hzB : z ∈ B := Subgroup.mem_sup_right (mem_zpowers z)
     have hu₁v₁ := huB u₁ hu₁N v₁ hv₁B
     have hu₁v₂ := huB u₁ hu₁N v₂ hv₂B
     have hu₂v₁ := huB u₂ hu₂N v₁ hv₁B

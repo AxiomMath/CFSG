@@ -6,6 +6,9 @@ import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rc
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -79,7 +82,7 @@ theorem exists_planes_of_commute {P R R' : Subgroup G} (hP : IsPGroup 3 P)
     hcomm a (hWR ha) b (hW'R' hb)
   have hBel : IsElemAbelian 3 (W ⊔ W') := hWel.sup_of_commute hW'el hc
   have hBP : W ⊔ W' ≤ P := sup_le (hWR.trans hRP) (hW'R'.trans hR'P)
-  have hcard := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute hc
+  have hcard := card_sup_mul_card_inf_of_comm hc
   rw [hWc, hW'c] at hcard
   set Zc : Subgroup G := (center ↥R).map R.subtype with hZcdef
   set Zc' : Subgroup G := (center ↥R').map R'.subtype with hZc'def
@@ -116,7 +119,7 @@ theorem exists_planes_of_commute {P R R' : Subgroup G} (hP : IsPGroup 3 P)
   have hcP : ∀ x ∈ P, x * (c : G) = (c : G) * x := fun x hx =>
     congrArg Subtype.val (mem_center_iff.mp hcZ ⟨x, hx⟩)
   have hset := coe_mul_of_left_le_normalizer_right W W'
-    (CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.le_normalizer_of_commute fun a ha b hb => (hc b hb a ha).symm)
+    (le_normalizer_of_elementwise_commute fun a ha b hb => (hc b hb a ha).symm)
   have hb' : (c : G) ∈ ((W ⊔ W' : Subgroup G) : Set G) := hb
   rw [hset] at hb'
   obtain ⟨w, hw, w', hw', hww''⟩ := hb'

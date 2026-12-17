@@ -39,6 +39,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalSubfieldBY
 
 public section
 
@@ -86,7 +87,7 @@ theorem exists_inner_or_fieldAutT_d4 {S : Type} [Group S] [Finite S] {r f : ℕ}
   obtain ⟨S', ν', -, -, -, Θ, -, g', hg'l, hg'r, hΘ⟩ := hT
   refine ⟨hf3, y, hyA, hy1, K, inferInstance, inferInstance,
     (coordinatePlusWitnessEquiv K e).trans Θ, U.val.right, hK, by rw [hUr]; exact hord', ?_⟩
-  exact d4_congr_eq_fieldAutT (coordinatePlusWitnessEquiv K e) Θ y U hUκ g' hg'l hg'r hΘ
+  exact SignalizerFunctorTheorem.CatalogBridge.congr_eq_fieldAutT (coordinatePlusWitnessEquiv K e) Θ y U hUκ g' hg'l hg'r hΘ
     (coordinateQuadPlus_fieldAut 4 U.val.right)
 
 end CFSG.LocalAnalysis.AGL81TheoremCD.Section15.K35

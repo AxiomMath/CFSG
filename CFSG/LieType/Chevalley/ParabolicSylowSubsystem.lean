@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhatDefs
 public import CFSG.Open.RankThreeDefs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -16,17 +18,10 @@ section GroupTheory
 
 variable {G : Type*} [Group G]
 
-theorem relIndex_sup_of_le_normalizer {H N : Subgroup G}
-    (hH : H ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hH
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
-  exact Nat.card_congr
-    (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hH).toEquiv.symm
-
 theorem le_of_isPGroup_two_of_not_dvd_relIndex [Finite G] {N P U : Subgroup G}
     (hNP : N ≤ P) (hP : P ≤ Subgroup.normalizer (N : Set G)) (hU : U ≤ P)
     (hUp : IsPGroup 2 U) (hodd : ¬ 2 ∣ N.relIndex P) : U ≤ N := by
-  have h1 : N.relIndex (U ⊔ N) = N.relIndex U := relIndex_sup_of_le_normalizer (hU.trans hP)
+  have h1 : N.relIndex (U ⊔ N) = N.relIndex U := QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer (hU.trans hP)
   have h2 : N.relIndex (U ⊔ N) ∣ N.relIndex P := by
     rw [← Subgroup.relIndex_mul_relIndex N (U ⊔ N) P le_sup_right (sup_le hU hNP)]
     exact dvd_mul_right _ _
@@ -42,7 +37,7 @@ theorem le_of_isPGroup_two_of_not_dvd_relIndex [Finite G] {N P U : Subgroup G}
 theorem not_dvd_card_sup_of_isPGroup_two [Finite G] {R L : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hR : IsPGroup 2 R) (hL : L ≤ Subgroup.normalizer (R : Set G))
     (hpL : ¬ p ∣ Nat.card L) : ¬ p ∣ Nat.card ↥(R ⊔ L) := by
-  have h1 : R.relIndex (L ⊔ R) = R.relIndex L := relIndex_sup_of_le_normalizer hL
+  have h1 : R.relIndex (L ⊔ R) = R.relIndex L := QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hL
   have h2 := Subgroup.relIndex_mul_card R (L ⊔ R)
   rw [inf_of_le_left le_sup_right, h1, sup_comm L R] at h2
   intro hdvd
@@ -156,7 +151,7 @@ theorem dvd_card_subsystemGroup_of_sylowHyp [Finite K] [CharP K 2] (J : Set (Fin
   have hodd : ¬ 2 ∣ (parabolicRadical τ K J ⊔ subsystemGroup τ K J).relIndex
       (parabolicSubgroup τ K J) := by
     intro h
-    have hrel := relIndex_sup_of_le_normalizer hHN
+    have hrel := QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hHN
     rw [← hPsup] at hrel
     rw [hrel] at h
     exact not_two_dvd_card_torusGroup (h.trans (Subgroup.relIndex_dvd_card _ _))

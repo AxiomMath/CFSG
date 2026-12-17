@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.Fi22.F1OuterK
 public import Certificates.Kernel.Sporadic.Fi22.E2067
 public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi22.F1OuterT
 
 public section
 
@@ -29,11 +30,6 @@ theorem perm3510 {L : Nat} (hL : L < 151) : permB 3510 12 (Fi22OutT.L L) = true 
   rw [hb] at h
   exact h
 
-theorem arr3510_eq {L : Nat} (hL : L < 151) : fi22OuterArr3510 L = unpack 3510 12 (Fi22OutT.L L) := by
-  have h := hexBind_sound Fi22OutT.all L hL
-  rw [Nat.zero_add, ← Fi22OutT.eq] at h
-  exact h
-
 theorem arr693_eq {L : Nat} (hL : L < 104) : fi22OuterArr693 L = unpack 693 10 (Fi22O693T.L L) := by
   have h := hexBind_sound Fi22O693T.all L hL
   rw [Nat.zero_add, ← Fi22O693T.eq] at h
@@ -52,7 +48,7 @@ theorem hex3_lt {s : String} {m B F : Nat} (h : hexTable3 m 0 s = unpack m 12 F)
   obtain ⟨k, hk, rfl⟩ := hx
   have e : (hexTable3 m 0 s)[k]! = CFSG.Monster.B.Max2.Native.hexAt s.toUTF8 (3 * k) 3 := by
     simp [hexTable3, hk]
-  rw [← e, h, Orb.unpack_get hk]
+  rw [← e, h, SporSch.unpack_getT hk]
   exact Eq.mp Nat.blt_eq (allN_spec hb k hk)
 
 theorem mTab : hexTable3 693 0 fi22OuterMPointsHex = unpack 693 12 (Fi22OMP.F 0) := by
@@ -113,7 +109,7 @@ theorem facts3038 : layoutOK fi22Outer3510Bytes 3 3510 151 = true ∧
     wordsOK fi22OuterM693GenCount 15 fi22OuterM693Derivations = true ∧
     wordsOK fi22OuterMComm693GenCount 14 fi22OuterMComm693Derivations = true ∧
     wordsOK fi22OuterD693GenCount 11 fi22OuterD693Derivations = true := by
-  refine ⟨?_, ?_, ?_, fun L hL => Fi22E2067.isInv_of (arr3510_eq hL) (perm3510 hL),
+  refine ⟨?_, ?_, ?_, fun L hL => Fi22E2067.isInv_of (Fi22C3151.arr_eq hL) (perm3510 hL),
     fun L hL => Fi22E2067.isInv_of (arr693_eq hL) (allN_spec perm693 L hL),
     fun L hL => Fi22E2067.isInv_of (arr256_eq hL) (allN_spec perm256 L hL),
     hex3_lt mTab mLt, hex3_lt tTab tLt, fun r _ x hx => ?_, ?_, ?_, ?_, fun k hk => ?_,

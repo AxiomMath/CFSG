@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Multipliers.PresentedCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,7 +45,7 @@ theorem eq_of_mem_commutator {H : Type*} [Group H] (φ φ' : H →* G)
     rw [map_commutatorElement, map_commutatorElement]
     have ha : φ' a = φ a * ((φ a)⁻¹ * φ' a) := by group
     have hb : φ' b = φ b * ((φ b)⁻¹ * φ' b) := by group
-    rw [ha, hb, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hc a) (hc b)]
+    rw [ha, hb, comm_mul_central _ _ (hc a) (hc b)]
   exact hle hx
 
 theorem lift_eq_lift_of_mem_commutator {f f' : ι → G} (hc : ∀ i, (f i)⁻¹ * f' i ∈ center G)

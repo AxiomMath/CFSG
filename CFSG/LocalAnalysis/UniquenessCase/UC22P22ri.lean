@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22f
+import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
 
 public section
 
@@ -191,7 +192,7 @@ theorem uc22p22r_le_of_trivial_action {K M : Subgroup G} {x : G} {q : ℕ} (hq :
     have hn := uc22p22f_mem_normalizer_pCoreOf (K := K) (n := x) hxK' hxK''
     intro o ho
     exact (Subgroup.mem_normalizer_iff.1 hn o).1 ho
-  obtain ⟨o, ho, hfix⟩ := uc22p22r_exists_fixed_rcoset hq hq2 hx (uc22p22f_isPGroup_pCoreOf K) hxO
+  obtain ⟨o, ho, hfix⟩ := uc22p22r_exists_fixed_rcoset hq hq2 hx (Quasithin.H13.I1277.pcore_isPGroup K) hxO
     (htriv g hg)
   have hoK : o ∈ K := Subgroup.map_subtype_le _ ho
   have hog : o * g ∈ M := hC (o * g) (K.mul_mem hoK hg) hfix

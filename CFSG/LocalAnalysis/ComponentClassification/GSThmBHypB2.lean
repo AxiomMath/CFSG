@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCriticalAt
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBAssembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -91,7 +94,7 @@ theorem hyp52_of_criticalAt (hS : SchreierFor Blueprint.Catalog)
     exact h1.of_equiv (subgroupOfEquivOfLe hSX)
   have hB2 : IsPGroup 2 B := hS2.to_le (hBP.trans inf_le_left)
   have hWne := normalizer_ne_top_of_simple hnonab hB hB2
-  have hWK := isKGroupCat_of_ne_top' hK hWne
+  have hWK := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hWne
   obtain ⟨K, hKW, hKpc, hKV⟩ := horbit B hB hBP
   rw [hVE] at hKV hcommV hBD hBsyl hcl hcomm
   have hTV : GSLit.fixedLayer J B ≤ layerIn (normalizer (B : Set X)) := by
@@ -109,7 +112,7 @@ theorem hyp52_of_criticalAt (hS : SchreierFor Blueprint.Catalog)
       normalizer ((GSLit.fixedLayer J B ⊔ oddCoreIn (normalizer (B : Set X)) : Subgroup X) :
         Set X))
     (inf_le_inf_right _ (map_subtype_le _))
-    (fun g hg => mem_normalizer_inf (le_normalizer_layerIn_self _ (mem_inf.mp hg).1)
+    (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_layerIn_self _ (mem_inf.mp hg).1)
       (le_normalizer (mem_inf.mp hg).2)) hQle hQsyl
   obtain ⟨R', hR'⟩ := h9
   refine ⟨⟨a, J, S, B, K, x, hK, hWK, hWne, ha, hJa, hJpc, hsmall, hSX, hSsyl, hBP, hB, haH,
@@ -139,7 +142,7 @@ theorem hyp52_of_criticalAt (hS : SchreierFor Blueprint.Catalog)
           Set X) := hv
       rw [← hTO] at hv'
       obtain ⟨t, ht, o, ho, rfl⟩ := hv'
-      exact mul_mem (mem_sup_left ht) (mem_sup_right ho)
+      exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right ho)
   ·
     exact inf_conjugate_eq_bot hS hnonab hK hmax hiso hB2
       ((hBP.trans inf_le_left).trans (hSX.trans inf_le_left)) (hBP.trans inf_le_right) hVE hcommV
@@ -147,15 +150,6 @@ theorem hyp52_of_criticalAt (hS : SchreierFor Blueprint.Catalog)
     exact one_mem _
   · exact gsRestricted_of_criticalLayer hRS haH hWK hKW hKpc hKV.symm hN hBD hBsyl hTV hTJ hJq
       hsmall hLa hrank hstd e he hcl hcomm
-
-omit [Finite X] in
-theorem mem_normalizer_of_conjugate_eq' {L : Subgroup X} {a : X} (h : conjugate L a = L) :
-    a ∈ normalizer (L : Set X) := by
-  rw [mem_normalizer_iff]
-  intro y
-  have h1 : y ∈ conjugate L a ↔ y ∈ L := by rw [h]
-  rw [mem_conjugate_iff] at h1
-  exact h1.symm
 
 theorem commutator_ne_of_isoCorrSub {a : X} {J E L : Subgroup X} (hL : IsoCorrSub a J E L) :
     ⁅conjClosure (GSLit.fixedLayer J E) (layerIn (normalizer (E : Set X))), zpowers a⁆ ≠
@@ -171,20 +165,20 @@ theorem commutator_ne_of_isoCorrSub {a : X} {J E L : Subgroup X} (hL : IsoCorrSu
     rw [hV, conjClosure]
     refine iSup₂_le fun e he => ?_
     intro y hy
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h2 := (mem_normalizer_iff.mp (inv_mem (hLnorm he)) _).mp (hJL hy)
     convert h2 using 1
     group
   have hJV : GSLit.fixedLayer J E ≤ V := by
     rw [hV, conjClosure]
     refine le_iSup₂_of_le (1 : X) (one_mem _) fun t ht => ?_
-    rw [mem_conjugate_iff, one_mul, inv_one, mul_one]
+    rw [SolAltLit.mem_conjugate_iff_conj, one_mul, inv_one, mul_one]
     exact ht
-  have haL : a ∈ normalizer (L : Set X) := mem_normalizer_of_conjugate_eq' hLa
+  have haL : a ∈ normalizer (L : Set X) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hLa
   have haO : a ∈ normalizer (O : Set X) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 ↥L) haL
+    normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 ↥L) haL
   have hLO : ∀ l ∈ L, l ∈ normalizer (O : Set X) := fun l hl =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 ↥L)
+    normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 ↥L)
       (le_normalizer hl)
   have hJa : ∀ j ∈ GSLit.fixedLayer J E, j * a = a * j := by
     intro j hj
@@ -298,7 +292,7 @@ theorem Hyp52.exists_of_sameLex (hS : SchreierFor Blueprint.Catalog)
       have hv' : v ∈ (V₂ : Set X) := hv
       rw [← hTO] at hv'
       obtain ⟨t, ht, o, ho, rfl⟩ := hv'
-      exact mul_mem (mem_sup_left ht) (mem_sup_right ho)
+      exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right ho)
   have hlex : ∀ C : Subgroup X, C ≠ ⊥ → C ≤ h.S ⊓ coreActionKernel h.J →
       d h.J < d (conjClosure (GSLit.fixedLayer h.J C) (layerIn (normalizer (C : Set X)))) →
       Nat.card C < Nat.card B₂ ∨ (Nat.card C = Nat.card B₂ ∧
@@ -336,12 +330,12 @@ theorem Hyp52.exists_of_sameLex (hS : SchreierFor Blueprint.Catalog)
         Assembly.LowTwoRank.StatedClassicalModel (h.J ⧸ Open.fusionZStar h.J) .PSL 3 2 2 := by
       rcases h.smallType with h7 | ⟨p, f, hp, hp2, hf, -, hm⟩ | h34
       · exact Or.inr (Or.inr (Or.inl h7))
-      · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, GSLit.statedClassicalModel_of_lieModel_psl_two hm⟩)
+      · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, FooteLit.statedClassicalModel_of_lieModel_psl_two hm⟩)
       · exact Or.inr (Or.inr (Or.inr (GSLit.statedClassicalModel_of_lieModel_psl_three h34)))
     rcases htype' with h2 | hsmall
     · exact h2
     let e : h.J ⧸ oddCore h.J ≃* h.J ⧸ pPrimeCore 2 h.J :=
-      QuotientGroup.quotientMulEquivOfEq (GSLit.oddCore_eq_pPrimeCore_two h.J)
+      QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two h.J)
     have hq : IsQuasisimple (h.J ⧸ pPrimeCore 2 h.J) :=
       CatalogueBPrimeJoin.quasisimple_primeCore_quotient_of_equiv 2 (subgroupOfEquivOfLe hJa)
         (CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple 2 _ hJpc)

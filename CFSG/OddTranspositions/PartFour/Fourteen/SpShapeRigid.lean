@@ -16,6 +16,8 @@ import CFSG.Timmesfeld.Bridge.Asc72Theorem
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
 import CFSG.RankThree.GF2n.Tim79aSec2
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -23,7 +25,7 @@ namespace CFSG.OddTranspositions.PartFour
 
 open CFSG.Open CFSG.LocalAnalysis.WeakClosure81
 
-private theorem card_quotient_center_of_isSymplecticTransvection {X : Type} [Group X] {m f : ℕ}
+public theorem card_quotient_center_of_isSymplecticTransvection {X : Type} [Group X] {m f : ℕ}
     {s : X} (hf : 1 ≤ f) (h : SevenK.IsSymplecticTransvection X m f s) :
     ∃ k : ℕ, m = 2 * k ∧ Nat.card (X ⧸ Subgroup.center X) = ordBC k (2 ^ f) := by
   obtain ⟨k, hm, F, _, _, hcard, e, -⟩ := h
@@ -46,7 +48,7 @@ theorem isSymplecticTransvection_rigid {X : Type} [Group X] {s s' : X} {m f m' f
     obtain rfl : k' = 1 := by omega
     rw [ordBC_one_eq_ordA_one, ordBC_one_eq_ordA_one, CFSG.RankThree.PartOne.S12K.ordA_one_eq
       (by omega), CFSG.RankThree.PartOne.S12K.ordA_one_eq (by omega)] at heq
-    exact ⟨rfl, CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd
+    exact ⟨rfl, eq_of_pow_mul_odd
       (CFSG.Timmesfeld.Orders.odd_pow_sub_one (by omega) (by omega))
       (CFSG.Timmesfeld.Orders.odd_pow_sub_one (by omega) (by omega)) heq⟩
   · obtain rfl : k = 1 := by omega
@@ -68,7 +70,7 @@ theorem isPerfect_of_isSymplecticTransvection {X : Type} [Group X]
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have := CFSG.SeitzReduction.SymplecticPilot.isPerfect_statedSp_of_four_le hF k
+  have := LocalAnalysis.ComponentInitial.SymplecticSixCover.isPerfect_statedSp_of_four_le hF k
   let eX : X ≃* StatedSp k F :=
     (((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm).trans e
   exact Group.IsPerfect.ofSurjective (f := eX.symm.toMonoidHom) eX.symm.surjective

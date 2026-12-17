@@ -6,6 +6,12 @@ public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 public import CFSG.Quasithin.EmptyFaithful.S143VQ8
 public import CFSG.GH74.QTGen4.Recog.G23.HK2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,27 +25,8 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G]
 
-theorem vc_sl3_invol : ∀ A : SL(2, ZMod 3), A * A = 1 → A ≠ 1 → A = -1 := by decide
-
-theorem vc_sl3_pow8 : ∀ A : SL(2, ZMod 3), A ^ 8 = 1 → A ^ 4 = 1 := by decide
-
 theorem vc_sl3_normal_odd : ∀ x : SL(2, ZMod 3), x ^ 3 = 1 → x ≠ 1 →
     ∃ g : SL(2, ZMod 3), g * x * g⁻¹ ≠ x ∧ g * x * g⁻¹ ≠ x * x := by decide
-
-theorem vc_q8_central : ∀ x : QuaternionGroup 2, (∀ y : QuaternionGroup 2, x * y = y * x) →
-    x = 1 ∨ x = QuaternionGroup.a 2 := by decide
-
-theorem vc_q8_invol : ∀ x : QuaternionGroup 2, x * x = 1 → x ≠ 1 → x = QuaternionGroup.a 2 := by
-  decide
-
-theorem vc_card_sl3 : Nat.card SL(2, ZMod 3) = 24 := by
-  rw [Matrix.card_SL_field 2]
-  simp [ZMod.card, Fin.prod_univ_two]
-
-theorem vc_comm_zpow {σ l : G} (hc : σ * l = l * σ) {s : G} (hs : s ∈ Subgroup.zpowers σ) :
-    s * l = l * s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  exact (Commute.zpow_left (show Commute σ l from hc) k).eq
 
 theorem vc_mem_sup_decomp {σ : G} {L : Subgroup G} (hc : ∀ l ∈ L, σ * l = l * σ) {x : G}
     (hx : x ∈ Subgroup.zpowers σ ⊔ L) : ∃ s ∈ Subgroup.zpowers σ, ∃ l ∈ L, x = s * l := by
@@ -64,29 +51,6 @@ theorem vc_mem_sup_decomp {σ : G} {L : Subgroup G} (hc : ∀ l ∈ L, σ * l = 
   obtain ⟨s, hs, l, hl, hxs⟩ : ∃ s ∈ Subgroup.zpowers σ, ∃ l ∈ L, x = s * l := hle hx
   exact ⟨s, hs, l, hl, hxs⟩
 
-theorem vc_zpow_mod3 {x : G} (h3 : x ^ 3 = 1) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x ∨ x ^ k = x * x := by
-  have h3z : x ^ (3 : ℤ) = 1 := by exact_mod_cast h3
-  have hk : x ^ k = x ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [zpow_add, zpow_mul, h3z, one_zpow, mul_one]
-  rcases (by omega : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2) with h | h | h
-  · left; rw [hk, h, zpow_zero]
-  · right; left; rw [hk, h, zpow_one]
-  · right; right; rw [hk, h, zpow_two]
-
-theorem vc_zpow_three {σ : G} (h3 : σ ^ 3 = 1) {x : G} (hx : x ∈ Subgroup.zpowers σ) :
-    x = 1 ∨ x = σ ∨ x = σ⁻¹ := by
-  have hσσ : σ * σ = σ⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_three']; exact h3)
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases vc_zpow_mod3 h3 k with h | h | h
-  · exact Or.inl h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inr (Or.inr (h.trans hσσ))
-
-theorem vc_card_L {L : Subgroup G} (eL : ↥L ≃* SL(2, ZMod 3)) : Nat.card ↥L = 24 := by
-  rw [← vc_card_sl3, Nat.card_congr eL.toEquiv]
-
 theorem vc_invol_unique {L : Subgroup G} (eL : ↥L ≃* SL(2, ZMod 3)) {z : G} (hzL : z ∈ L)
     (hz1 : z ≠ 1) (hz2 : z * z = 1) {u : G} (huL : u ∈ L) (hu2 : u * u = 1) (hu1 : u ≠ 1) :
     u = z := by
@@ -109,7 +73,7 @@ theorem vc_pow8 {L : Subgroup G} (eL : ↥L ≃* SL(2, ZMod 3)) {x : G} (hx : x 
   have h' : (⟨x, hx⟩ : ↥L) ^ 4 = 1 := by
     apply eL.injective
     rw [map_pow, map_one]
-    exact vc_sl3_pow8 _ (by rw [← map_pow, h, map_one])
+    exact ClassicalInvolution.Q3.Q3T6.exponent_aux _ (by rw [← map_pow, h, map_one])
   simpa using congrArg Subtype.val h'
 
 theorem vc_normal_odd [Finite G] {L : Subgroup G} (eL : ↥L ≃* SL(2, ZMod 3)) (N : Subgroup ↥L)
@@ -177,15 +141,6 @@ theorem vc_normal_odd [Finite G] {L : Subgroup G} (eL : ↥L ≃* SL(2, ZMod 3))
     rw [← heu, hwk, h]
 
 
-theorem vc_odd_card_oddCore (K : Type) [Group K] [Finite K] :
-    Odd (Nat.card (CFSG.oddCore K)) := by
-  have hle : CFSG.oddCore K ≤ CFSG.pPrimeCore 2 K :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  have hdvd : Nat.card (CFSG.oddCore K) ∣ Nat.card (CFSG.pPrimeCore 2 K) :=
-    Subgroup.card_dvd_of_le hle
-  exact Nat.coprime_two_left.mp
-    (Nat.Coprime.of_dvd_right hdvd (CFSG.pPrimeCore_coprime_card (p := 2) (G := K)))
-
 def vcConj {C : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (C : Set G)) : ↥C ≃* ↥C where
   toFun c := ⟨g * c * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg (c : G)).mp c.2⟩
   invFun c := ⟨g⁻¹ * c * g⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) (c : G)).mp c.2⟩
@@ -201,7 +156,7 @@ theorem vc_oddCore_map_le [Finite G] {C : Subgroup G} {g : G}
     Subgroup.Normal.map this _ (vcConj hg).surjective
   have hodd : Odd (Nat.card ((CFSG.oddCore ↥C).map (vcConj hg).toMonoidHom)) := by
     rw [Subgroup.card_map_of_injective (vcConj hg).injective]
-    exact vc_odd_card_oddCore ↥C
+    exact OddStandard.SmallF3.Omega.ff_odd_card_oddCore ↥C
   exact le_sSup ⟨hN, hodd⟩
 
 theorem vc_zOf_mem_inf {H H₁ H₂ : Subgroup G} {e : Fin 6 → G} (hl : HLetters H H₁ H₂ e) :
@@ -352,7 +307,7 @@ theorem vc_vertexCore [Finite G] (hS : G23Leaf LeafSylow2Cent) {H L : Subgroup G
       rwa [e1] at h
   have hM_odd : Odd (Nat.card M) := by
     rw [hMdef, Subgroup.card_map_of_injective C.subtype_injective]
-    exact vc_odd_card_oddCore ↥C
+    exact OddStandard.SmallF3.Omega.ff_odd_card_oddCore ↥C
   obtain ⟨P₀, hP₀⟩ : ∃ P₀ : Subgroup ↥L, Nat.card P₀ = 2 ^ 3 :=
     Sylow.exists_subgroup_card_pow_prime 2 (by rw [hcardL]; norm_num)
   obtain ⟨Q₀, hQ0def⟩ : ∃ Q₀ : Subgroup G, Q₀ = P₀.map L.subtype := ⟨_, rfl⟩
@@ -416,10 +371,10 @@ theorem vc_vertexCore [Finite G] (hS : G23Leaf LeafSylow2Cent) {H L : Subgroup G
         have := congrArg ψ hx
         rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
       have hψz : ψ zQ = QuaternionGroup.a 2 := by
-        apply vc_q8_invol
+        apply q8_invol_eq
         · rw [← map_mul, hzQ2, map_one]
         · intro h; exact hzQ1 (ψ.injective (h.trans (map_one ψ).symm))
-      rcases vc_q8_central _ hcen with h1 | h1
+      rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central _ hcen with h1 | h1
       · have h2 : (⟨q, hq⟩ : ↥Q₀) = 1 := ψ.injective (h1.trans (map_one ψ).symm)
         have hq1 : q = 1 := congrArg Subtype.val h2
         rw [hq1]; exact Subgroup.one_mem _
@@ -498,7 +453,7 @@ theorem vc_vertexCore [Finite G] (hS : G23Leaf LeafSylow2Cent) {H L : Subgroup G
     rw [hPeq, Subgroup.mem_subgroupOf, hzC']; exact hzQ0
   have hzC_ord : orderOf zC = 2 := by
     rw [← Subgroup.orderOf_coe, hzC', hz_ord]
-  have hBS := CFSG.Milestones.brauer_suzuki 3 le_rfl P hquatP zC hz'P hzC_ord
+  have hBS := BrauerSuzuki.brauer_suzuki 3 le_rfl P hquatP zC hz'P hzC_ord
   have hzz : zC * zC = 1 := Subtype.ext (by simp [hzC', hz2])
   have hfrat := CFSG.Adapters.eq_centralizer_mul_oddCore hzz hBS
   have hzpowM : Subgroup.zpowers σ ≤ M := by

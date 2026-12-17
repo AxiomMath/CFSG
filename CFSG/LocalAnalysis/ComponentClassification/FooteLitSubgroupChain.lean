@@ -37,24 +37,6 @@ theorem isTwoComponentAt_subgroupOf_iff {H Y : Subgroup G} (hYH : Y ≤ H) {x : 
     exact (mem_inf.mp (mem_subgroupOf.mp this)).1
   · exact mem_subgroupOf.mpr (mem_inf.mpr ⟨h (mem_subgroupOf.mp hy), y.2⟩)
 
-omit [Finite G] in
-theorem mem_coreActionKernel_subgroupOf_iff {H L : Subgroup G} (hLH : L ≤ H) (g : H) :
-    g ∈ coreActionKernel (L.subgroupOf H) ↔ (g : G) ∈ coreActionKernel L := by
-  have hO : ((pPrimeCore 2 (L.subgroupOf H)).map (L.subgroupOf H).subtype).map H.subtype =
-      (pPrimeCore 2 L).map L.subtype := pPrimeCore_map_subgroupOf 2 L H hLH
-  have hOmem : ∀ y : H, y ∈ (pPrimeCore 2 (L.subgroupOf H)).map (L.subgroupOf H).subtype ↔
-      (y : G) ∈ (pPrimeCore 2 L).map L.subtype := fun y => by
-    rw [← hO]
-    exact (Subgroup.mem_map_iff_mem H.subtype_injective).symm
-  rw [mem_coreActionKernel, mem_coreActionKernel, ← subgroupOf_normalizer_eq hLH, mem_subgroupOf]
-  refine and_congr_right fun _ => ⟨fun h j hj => ?_, fun h j hj => ?_⟩
-  · have h1 := h ⟨j, hLH hj⟩ (show (⟨j, hLH hj⟩ : H) ∈ L.subgroupOf H from hj)
-    rw [hOmem] at h1
-    simpa using h1
-  · have h1 := h (j : G) (mem_subgroupOf.mp hj)
-    rw [hOmem]
-    simpa using h1
-
 theorem footePointedStep_of_subgroupOf (hLB : FooteLBalanceInput) {H : Subgroup G}
     (hlift : ComponentsLift H) {a b : G} (haH : a ∈ H) (hbH : b ∈ H) {L K : Subgroup G}
     (hLH : L ≤ H) (hKH : K ≤ H)
@@ -126,7 +108,7 @@ theorem footePointedMaximal_subgroupOf (hLB : FooteLBalanceInput) {H : Subgroup 
     FootePointedMaximal (⟨t, htH⟩ : H) (L.subgroupOf H) := by
   obtain ⟨⟨ht, hLt, hLpc⟩, hreach⟩ := hmax
   refine ⟨(isTwoComponentAt_subgroupOf_iff hLH htH).mpr ⟨ht, hLt,
-    isPComponent_subgroupOf_of_le (le_inf hLt hLH) inf_le_left hLpc⟩, fun b K hK => ?_⟩
+    GSThmB.B5a.isPComponent_subgroupOf_of_le (le_inf hLt hLH) inf_le_left hLpc⟩, fun b K hK => ?_⟩
   have h := footePointedReach_map hLB hlift hK
   rw [map_subgroupOf_eq_of_le hLH] at h
   obtain ⟨e⟩ := hreach (b : G) (K.map H.subtype) h

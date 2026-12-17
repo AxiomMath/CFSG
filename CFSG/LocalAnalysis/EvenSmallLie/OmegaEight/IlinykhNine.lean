@@ -580,10 +580,6 @@ theorem frameNine'_iff : ∀ n < 256, (frameClass n = 8 ∨ frameClass n = 9) �
     (frameDecode n = frameZ ∨ ∃ i, frameZ + frameE i = frameDecode n) := by
   decide +kernel
 
-theorem frameE_injective : Function.Injective frameE := by
-  have key : ∀ i j : Fin 8, frameE i = frameE j → i = j := by decide
-  exact fun i j h => key i j h
-
 theorem frameE_ne_frameZ : ∀ i, frameE i ≠ frameZ := by decide
 
 theorem orbit_ne_frameNine {N : Type*} [Group N] [MulAction N FrameVec]

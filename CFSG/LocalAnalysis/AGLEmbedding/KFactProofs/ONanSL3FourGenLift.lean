@@ -1,42 +1,15 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
 namespace CFSG.AGLEmbedding.KFactProofs.CoverThree.SL3FourGen
 
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central {G : Type*} [Group G] {a b z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : ∀ g : G, ⁅z, g⁆ = 1 := fun g =>
-    commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hz g).symm
-  have h2 : ∀ g : G, ⁅g, w⁆ = 1 := fun g =>
-    commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hw g)
-  simp [commutatorElement_mul_left_eq_conj_mul, commutatorElement_mul_right_eq_mul_conj, h1, h2]
-
-theorem eq_one_of_central_deviation {K : Type*} [Group K] (hK : commutator K = ⊤) (α : MulAut K)
-    (h : ∀ x, x⁻¹ * α x ∈ Subgroup.center K) : α = 1 := by
-  have h1 : ∀ x y : K, α ⁅x, y⁆ = ⁅x, y⁆ := by
-    intro x y
-    obtain ⟨z₁, hz₁, e₁⟩ : ∃ z ∈ Subgroup.center K, α x = x * z :=
-      ⟨_, h x, (mul_inv_cancel_left _ _).symm⟩
-    obtain ⟨z₂, hz₂, e₂⟩ : ∃ z ∈ Subgroup.center K, α y = y * z :=
-      ⟨_, h y, (mul_inv_cancel_left _ _).symm⟩
-    rw [map_commutatorElement, e₁, e₂]
-    exact commutatorElement_mul_central hz₁ hz₂
-  have hle : commutator K ≤ MonoidHom.eqLocus (α : K →* K) (MonoidHom.id K) :=
-    Subgroup.commutator_le.2 fun a _ b _ => h1 a b
-  ext x
-  exact hle (hK ▸ Subgroup.mem_top x)
-
-theorem apply_mem_center {K : Type*} [Group K] (e : MulAut K) {z : K}
-    (hz : z ∈ Subgroup.center K) : e z ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  have := congrArg e (hz (e.symm g))
-  simpa using this
 
 theorem gen_lift {K G : Type*} [Group K] [Group G] (σ : K →* G)
     (hσ : σ.ker ≤ Subgroup.center K) (φ : MulAut K →* G)
@@ -50,7 +23,7 @@ theorem gen_lift {K G : Type*} [Group K] [Group G] (σ : K →* G)
   have hcenter : Subgroup.center K ≤ Subgroup.closure T := by
     intro z hz
     refine Subgroup.subset_closure ⟨e₀, e₀.2, fun h => he₀1 (Subtype.ext h), ?_⟩
-    exact Subgroup.mul_mem _ (apply_mem_center e₀ hz) (Subgroup.inv_mem _ hz)
+    exact Subgroup.mul_mem _ (mulAut_mem_center e₀ hz) (Subgroup.inv_mem _ hz)
   have hfix : ∀ k : K,
       σ k ∈ {s | s ∈ σ.range ∧ ∃ e ∈ E, e ≠ 1 ∧ φ e * s * (φ e)⁻¹ = s} → k ∈ T := by
     rintro k ⟨-, e, he, he1, hfe⟩
@@ -89,21 +62,6 @@ theorem eq_conj_of_apply_eq {K G : Type*} [Group K] [Group G] (hK : commutator K
     exact h3
   exact inv_mul_eq_one.1 (eq_one_of_central_deviation hK _ hdev)
 
-theorem conj_eq_one_iff {K : Type*} [Group K] {k : K} :
-    MulAut.conj k = 1 ↔ k ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := congrArg (fun f : MulAut K => f g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * k = (k * g * k⁻¹) * k := by rw [this]
-      _ = k * g := by group
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    calc k * g * k⁻¹ = g * k * k⁻¹ := by rw [← h g]
-      _ = g := by group
-
 theorem exists_abelian_card_27 {K G : Type*} [Group K] [Finite K] [Group G]
     (hK : commutator K = ⊤) (σ : K →* G) (hσ : σ.ker ≤ Subgroup.center K) (φ : MulAut K →* G)
     (hφ : ∀ (e : MulAut K) (k : K), φ e * σ k * (φ e)⁻¹ = σ (e k))
@@ -129,11 +87,11 @@ theorem exists_abelian_card_27 {K G : Type*} [Group K] [Finite K] [Group G]
   have hker : Nat.card ψ.ker = 3 := by
     rw [← hZ]
     refine Nat.card_congr
-      { toFun := fun p => ⟨(p.1 : K), conj_eq_one_iff.1 p.2⟩
+      { toFun := fun p => ⟨(p.1 : K), conj_eq_one_iff_mem_center.1 p.2⟩
         invFun := fun c => ⟨⟨(c : K), by
           show MulAut.conj (c : K) ∈ E
-          rw [conj_eq_one_iff.2 c.2]
-          exact E.one_mem⟩, conj_eq_one_iff.2 c.2⟩
+          rw [conj_eq_one_iff_mem_center.2 c.2]
+          exact E.one_mem⟩, conj_eq_one_iff_mem_center.2 c.2⟩
         left_inv := fun p => rfl
         right_inv := fun c => rfl }
   have := Subgroup.card_ker_mul_card_range ψ

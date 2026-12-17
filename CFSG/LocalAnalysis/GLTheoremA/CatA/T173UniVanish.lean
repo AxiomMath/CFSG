@@ -20,14 +20,6 @@ open Polynomial Module QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V] {Q : QuadraticForm F V} {p : ℕ}
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-theorem polarNondegOn_of_nondegenerate {W : Submodule F V}
-    (h : (QuadraticMap.polarBilin (Q.comp W.subtype)).Nondegenerate) : PolarNondegOn Q W := by
-  intro x hx hperp
-  have := h.1 ⟨x, hx⟩ (fun y => by
-    simpa [QuadraticMap.polarBilin_apply_apply, polar_comp_subtype_cent] using hperp y y.2)
-  exact congrArg Subtype.val this
-
 omit [Finite F] [CharP F 2] in
 theorem polarNondegOn_polarPerp (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {W : Submodule F V}
     (hW : PolarNondegOn Q W) : PolarNondegOn Q (polarPerp Q W) := by
@@ -71,7 +63,7 @@ theorem exists_hypPair_polarPerp_pair (hQ : (QuadraticMap.polarBilin Q).Nondegen
     have e : (⨆ j ∈ ({a, b} : Finset (Fin (n - 1))), U j) = U a ⊔ U b := by
       rw [Finset.iSup_insert, Finset.iSup_singleton]
     rw [e] at h
-    exact polarNondegOn_of_nondegenerate h
+    exact exists_isFlip_of_maps_aux1 h
   have hfin : Module.finrank F (U a ⊔ U b : Submodule F V) = 4 := by
     have h := hU.finrank_biSup ({a, b} : Finset (Fin (n - 1)))
     have e : (⨆ j ∈ ({a, b} : Finset (Fin (n - 1))), U j) = U a ⊔ U b := by
@@ -230,11 +222,11 @@ private theorem closureIn_layer_eq_top_of_weight_one_part2
     rintro _ ⟨g, -, rfl⟩
     exact hΩO g
   have hregj : PolarNondegOn Q (polarPerp Q (U j)) :=
-    polarNondegOn_polarPerp hQ (polarNondegOn_of_nondegenerate (hF.nondeg j))
+    polarNondegOn_polarPerp hQ (exists_isFlip_of_maps_aux1 (hF.nondeg j))
   obtain ⟨P, hPe, hPf⟩ := exists_hypPair_polarPerp_pair hQ hdim hn hF.toIsPlaneSystem hbj.symm
   have hle : elementaryGroup Q ≤ H :=
     elementaryGroup_le_of_two hHO hQ hregj
-      (le_trans (perp_polarPerp_le hQ (polarNondegOn_of_nondegenerate (hF.nondeg j)))
+      (le_trans (perp_polarPerp_le hQ (exists_isFlip_of_maps_aux1 (hF.nondeg j)))
         (fun x hx => mem_polarPerp_iff.2 fun y hy => by
           rw [QuadraticMap.polar_comm]
           exact hF.perp j b hbj.symm x hx y hy))

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenA7FourLocalWeakCl
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenElevenC
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTwelveG
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThirteenB
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -124,7 +125,7 @@ theorem s168e3_fifteen_twelve_local
     calO n D.M V₀ V = ∅ := by
   classical
   by_contra hempty
-  have hO : (calO n D.M V₀ V).Nonempty := Set.nonempty_iff_ne_empty.2 hempty
+  have hO : (calO n D.M V₀ V).Nonempty := Set.ne_empty_iff_nonempty.1 hempty
   obtain ⟨k, hk⟩ := exists_cond1512 hO
   have h154 : Hyp154 D V₀ V L := s168e3_hyp154_of_a7Four_of_s15_eq_two c hrow hs
   have hdata := s168e3_a7Four_spaceData c hrow
@@ -153,7 +154,7 @@ theorem s168e3_false_of_a7Four_of_s15_eq_two_of_blockInvolutionBound
     (E3.wClos_mono D.sylowM.le).trans (s168e3_fifteen_nine_local c hrow hs hInv)
   have hrk : ∀ p ∈ D.sig, 3 ≤ CFSG.pRank p D.M := by
     intro p hp
-    simpa only [UC6.groupPRank_eq_pRank, c.std.pRank_eq_three hp] using
+    simpa only [UniqueFourCatalog.groupPRank_eq_pRank, c.std.pRank_eq_three hp] using
       (show (3 : ℕ) ≤ 3 from le_rfl)
   have hN := fifteen_thirteen_a D (r129_1_of_r127 D c.std.h127) c.std.h61 c.std.hSg.nonempty
     hrk h125 hW

@@ -5,6 +5,15 @@ public import CFSG.Quasithin.H13.U3L14L3
 public import CFSG.Quasithin.H13.U3L14G2
 public import CFSG.Quasithin.H13.A5R1Frame
 public import CFSG.Quasithin.H13.A5RawNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.H13.StatementsL2
 
 public section
 
@@ -28,7 +37,7 @@ theorem kplus_factor {K : Subgroup G} (hD : KData14 T L V V₂ Lp K)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e₀⟩ := hA5
   let e : (↥K ⧸ (pCoreOf 2 K).subgroupOf K) ≃* alternatingGroup (Fin 5) :=
-    (QuotientGroup.quotientMulEquivOfEq (pCoreOf_subgroupOf_eq K)).trans e₀
+    (QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K)).trans e₀
   have hx3 : x ^ 3 = 1 := S.odd_pow_three hx hxo
   set α := kAct K ⟨x, hD.Lp_K hx⟩ with hα
   have hα1 : α ≠ 1 := S.kAct_ne_one hD hx hxo hx1
@@ -110,18 +119,18 @@ theorem exists_I (h1332 : Stmt13_3_2) {K : Subgroup G} (hD : KData14 T L V V₂ 
   ·
     have hNL : normalizer (I : Set G) ≤ normalizer (K : Set G) := by
       have hI2 : IsPGroup 2 I := fun v => ⟨1, Subtype.ext (by simpa using hIe.2 v v.2)⟩
-      obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+      obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
         (⟨I, hI.2.1, hI2, rfl⟩ : IsTwoLocal (normalizer (I : Set G)))
       have := huniq M' hM' ((sup_le hKI hTI).trans hM'le)
       exact this ▸ hM'le
     have hsyl : IsSylowTwoOf (T ⊓ K) K :=
-      isSylowTwoOf_inf_of_le_normalizer (S.syl (le_sup_right : T ≤ K ⊔ T)) le_sup_left
+      A4.isSylowTwoOf_inf_normal (S.syl (le_sup_right : T ≤ K ⊔ T)) le_sup_left
         (sup_le le_normalizer hD.T_K)
     obtain ⟨R⟩ := A5.exists_rawData5_of_nat hKI hnat
     obtain ⟨F⟩ := A5.exists_frame R hNL S.isP_T hTI hsyl
     exact ⟨I, hI, hZ, hTI, hIe, hNL, ⟨F⟩⟩
   ·
-    obtain ⟨e6⟩ := A6.nonempty_mulEquiv_of_realizes (A6.altDn_faithful (by norm_num)) hnat
+    obtain ⟨e6⟩ := A6.nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) hnat
     rw [Nat.card_congr e6.toEquiv] at hle
     change Nat.card ↥(alternatingGroup (Fin 6)) ≤ 60 at hle
     rw [nat_card_alternatingGroup, Nat.card_fin] at hle
@@ -131,11 +140,11 @@ theorem exists_I (h1332 : Stmt13_3_2) {K : Subgroup G} (hD : KData14 T L V V₂ 
     change Nat.card ↥(alternatingGroup (Fin 6)) ≤ 60 at hle
     rw [nat_card_alternatingGroup, Nat.card_fin] at hle
     exact absurd hle (by decide)
-  · obtain ⟨e⟩ := nonempty_mulEquiv_sl_two_of_lieModel hlin
-    rw [Nat.card_congr e.toEquiv, card_sl_three_zmod_two] at hcard
+  · obtain ⟨e⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel hlin
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at hcard
     exact absurd hcard (by norm_num)
-  · rw [card_of_statedClassicalModel_psu_three_three
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hu)] at hcard
+  · rw [StatedAPI.card_of_statedClassicalModel_psu_three_three
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hu)] at hcard
     exact absurd hcard (by norm_num)
 
 end Set14
@@ -150,13 +159,13 @@ theorem inf_centralizer_le {K I : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥K)).symm
+      (QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K)).symm
       (A3.isQuasisimple_iff_open.2 hq)
   set N := K ⊓ centralizer (I : Set G) with hN
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπ
   have hNn : (N.subgroupOf K).Normal :=
     (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun k hk =>
-      mem_normalizer_inf (le_normalizer hk) (mem_normalizer_centralizer (hKI hk))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hk) (mem_normalizer_centralizer_of_mem_normalizer (hKI hk))
   have hN'n : ((N.subgroupOf K).map π).Normal := hNn.map π (QuotientGroup.mk'_surjective _)
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hKq hN'n with htop | hcen
   · exfalso
@@ -229,8 +238,8 @@ theorem inf_centralizer_eq {K I : Subgroup G} (hD : KData14 T L V V₂ Lp K)
       simpa [pow_add, pow_mul] using this
     have hle : (K ⊔ T) ⊓ centralizer (I : Set G) ≤ pCoreOf 2 (K ⊔ T) :=
       LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (fun y hy => mem_normalizer_inf (le_normalizer hy)
-          (mem_normalizer_centralizer (hKTI hy))) h2
+        (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hy)
+          (mem_normalizer_centralizer_of_mem_normalizer (hKTI hy))) h2
     exact (inf_le_inf_right _ le_sup_right).trans hle
   · refine le_inf hOT fun k hk => mem_centralizer_iff.mpr fun v hv => ?_
     exact ((mem_reducedAggregate' (hI.1 hv)).2.1 k hk).symm
@@ -241,11 +250,11 @@ theorem relIndex_inf_eq_four {K : Subgroup G} (hD : KData14 T L V V₂ Lp K)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e₀⟩ := hA5
   have h60 : (pCoreOf 2 K).relIndex K = 60 := by
-    rw [relIndex_pCoreOf_eq_card, Nat.card_congr e₀.toEquiv, nat_card_alternatingGroup,
+    rw [S15223P4.B.relIndex_pCoreOf_eq_card_quot, Nat.card_congr e₀.toEquiv, nat_card_alternatingGroup,
       Nat.card_fin]
     rfl
   have hsyl : IsSylowTwoOf (T ⊓ K) K :=
-    isSylowTwoOf_inf_of_le_normalizer (S.syl (le_sup_right : T ≤ K ⊔ T)) le_sup_left
+    A4.isSylowTwoOf_inf_normal (S.syl (le_sup_right : T ≤ K ⊔ T)) le_sup_left
       (sup_le le_normalizer hD.T_K)
   have h1 := relIndex_mul_relIndex (pCoreOf 2 K) (T ⊓ K) K (S.pCoreOf_K_le hD) inf_le_right
   rw [h60] at h1

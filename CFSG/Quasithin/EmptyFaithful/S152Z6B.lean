@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152Z6A
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -21,15 +23,10 @@ theorem conjSubgroup_le_conjClosure {V H : Subgroup G} {h : G} (hh : h ∈ H) :
   have := mem_conjClosure (H.inv_mem hh) hz
   simpa [mul_assoc] using this
 
-omit [Finite G] in
-theorem card_conjSubgroup (V : Subgroup G) (h : G) :
-    Nat.card ↥(conjSubgroup V h) = Nat.card ↥V :=
-  card_cjSub h⁻¹ V
-
 theorem le_normalizer_conjSubgroup {T Mc M H : Subgroup G} (hs : Setting152 T Mc M)
     (hH : IsHStar T M H) {h : G} (hh : h ∈ H) :
     pCoreOf 2 H ≤ Subgroup.normalizer (conjSubgroup (V154 T Mc M) h : Set G) := by
-  have hQT := B6.pCoreOf_two_le_of_isSylowTwoOf (S152N.isSylowTwoOf_hStar hs hH)
+  have hQT := pCoreOf_le_of_isSylowTwoOf (S152N.isSylowTwoOf_hStar hs hH)
   have hTM : T ≤ M := hs.mf.1.1.2
   intro x hx
   rw [Subgroup.mem_normalizer_iff]
@@ -86,7 +83,7 @@ theorem active_facts {T Mc M H A : Subgroup G} (hs : Setting152 T Mc M) (hH : Is
   have hXc : CX.relIndex X * Nat.card ↥CX = Nat.card ↥X := by
     have := Subgroup.relIndex_mul_card CX X
     rwa [inf_eq_left.2 inf_le_left] at this
-  have hX16 : Nat.card ↥X = 16 := by rw [hX, card_conjSubgroup, hV16]
+  have hX16 : Nat.card ↥X = 16 := by rw [hX, H13.Sec1217.card_conj1217, hV16]
   have hCBpos : 0 < Nat.card ↥CB := Nat.card_pos
   have hCXpos : 0 < Nat.card ↥CX := Nat.card_pos
   have hij : CB.relIndex B ^ 2 = CX.relIndex X := by
@@ -166,21 +163,21 @@ theorem card_conjSubgroup_sup_UB {T Mc M H A : Subgroup G} (hs : Setting152 T Mc
   set UB := U ⊓ Subgroup.centralizer (A : Set G) with hUB
   have hUBfix : UB = U ⊓ Subgroup.centralizer (B : Set G) := hD.fix
   have hUcomm : ∀ u ∈ U, ∀ u' ∈ U, u * u' = u' * u := fun u hu u' hu' =>
-    B2F.isElemAbelian_comm hD.uElem hu hu'
+    LocalAnalysis.RankThreeTheoremC.parity_comm hD.uElem hu hu'
   obtain ⟨-, h4⟩ := active_facts hs hH hV16 hD hh hact
   have h4' : Nat.card ↥(conjSubgroup V h) =
       4 * Nat.card ↥(conjSubgroup V h ⊓ Subgroup.centralizer (B : Set G)) := h4
   have hVU : conjSubgroup V h ≤ U := conjSubgroup_le_conjClosure hh
   have hcomm : ∀ x ∈ conjSubgroup V h, ∀ y ∈ UB, x * y = y * x := fun x hx y hy =>
     hUcomm x (hVU hx) y hy.1
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   have hinf : conjSubgroup V h ⊓ UB = conjSubgroup V h ⊓ Subgroup.centralizer (B : Set G) := by
     rw [hUBfix]
     ext x
     simp only [Subgroup.mem_inf]
     exact ⟨fun hx => ⟨hx.1, hx.2.2⟩, fun hx => ⟨hx.1, hVU hx.1, hx.2⟩⟩
   rw [hinf] at hcard
-  have h16 : Nat.card ↥(conjSubgroup V h) = 16 := by rw [card_conjSubgroup, hV16]
+  have h16 : Nat.card ↥(conjSubgroup V h) = 16 := by rw [H13.Sec1217.card_conj1217, hV16]
   have hc4 : Nat.card ↥(conjSubgroup V h ⊓ Subgroup.centralizer (B : Set G)) = 4 := by
     rw [h16] at h4'
     omega
@@ -205,9 +202,9 @@ theorem exists_active_stabilized_of_reg {T Mc M H A : Subgroup G} (hs : Setting1
   have hAmax := hD.maxA
   have hAH : A ≤ H := hAmax.1
   have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hAmax.2.1 ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hAmax.2.1 ha hb
   have hUcomm : ∀ u ∈ U, ∀ u' ∈ U, u * u' = u' * u := fun u hu u' hu' =>
-    B2F.isElemAbelian_comm hD.uElem hu hu'
+    LocalAnalysis.RankThreeTheoremC.parity_comm hD.uElem hu hu'
   have hUBfix : UB = U ⊓ Subgroup.centralizer (B : Set G) := hD.fix
   have hBA : B ≤ A := inf_le_left
   have hUBpos : 0 < Nat.card ↥UB := Nat.card_pos

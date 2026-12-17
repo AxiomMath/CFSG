@@ -8,6 +8,7 @@ import CFSG.RankThree.CentralCover.SymplecticFourGroupWitness
 import CFSG.RankThree.CentralCover.HigherClassicalFourGroupWitness
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearSplit
 import CFSG.RankThree.CentralLift.LinearTwoLifting
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -287,7 +288,7 @@ theorem psl_two_nine_witness [Finite F] (hF : Nat.card F = 9) :
   have : Fintype F := Fintype.ofFinite F
   have hcard : Fintype.card F = 9 := by rw [← Nat.card_eq_fintype_card]; exact hF
   have h9 : (9 : F) = 0 := by
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [hcard] at h
     exact_mod_cast h
   have h3 : (3 : F) = 0 := mul_self_eq_zero.mp (by linear_combination h9)
@@ -321,8 +322,8 @@ theorem psl_two_nine_witness [Finite F] (hF : Nat.card F = 9) :
     exact hcomm.symm
   set V := zpowers vi ⊔ zpowers vj with hV
   have hV2 : IsPGroup 2 V := (hcyc vi hvi2).to_sup_of_normal_left' (hcyc vj hvj2) hjN
-  have hviV : vi ∈ V := mem_sup_left (mem_zpowers vi)
-  have hvjV : vj ∈ V := mem_sup_right (mem_zpowers vj)
+  have hviV : vi ∈ V := Subgroup.mem_sup_left (mem_zpowers vi)
+  have hvjV : vj ∈ V := Subgroup.mem_sup_right (mem_zpowers vj)
   have hconj_i : a * vi * a⁻¹ = vi * vj := by rw [hai, mul_inv_cancel_right]
   have hconj_j : a * vj * a⁻¹ = vi := by rw [haj, mul_inv_cancel_right]
   have hmap : V.map (MulAut.conj a).toMonoidHom ≤ V := by
@@ -346,11 +347,6 @@ theorem psl_two_nine_witness [Finite F] (hF : Nat.card F = 9) :
   rw [hca, mul_inv_cancel_right, hinv]
 
 end Nine
-
-theorem statedScalars_subgroupOf_statedSL_two_eq_bot {F : Type} [Field F] [CharP F 2] :
-    (Assembly.LowTwoRank.StatedScalars (Fin 2) F).subgroupOf (Assembly.LowTwoRank.StatedSL 2 F) =
-      ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
 
 theorem theta_free_linear_two_component_normalization_at_three {G : Type} [Group G]
     [Finite G] (hθ : aschbacherSolvableCore 3 G = ⊥) (he : twoLocalOddRank G ≤ 3)
@@ -388,12 +384,12 @@ theorem theta_free_linear_two_component_normalization_at_three {G : Type} [Group
       subst hp2
       have h2 : (2 : F) = 0 := by
         have : Fintype F := Fintype.ofFinite F
-        have h := FiniteField.cast_card_eq_zero F
+        have h := Nat.cast_card_eq_zero F
         rw [← Nat.card_eq_fintype_card, hF, Nat.cast_pow] at h
         exact (pow_eq_zero_iff (by omega : f ≠ 0)).1 (by exact_mod_cast h)
       have : CharP F 2 := (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast h2)
       set j :=
-        (QuotientGroup.quotientMulEquivOfEq statedScalars_subgroupOf_statedSL_two_eq_bot).trans
+        (QuotientGroup.quotientMulEquivOfEq Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot).trans
           (QuotientGroup.quotientBot (G := Assembly.LowTwoRank.StatedSL 2 F))
       set π' := j.toMonoidHom.comp π
       have hπ' : Function.Surjective π' := j.surjective.comp hπ

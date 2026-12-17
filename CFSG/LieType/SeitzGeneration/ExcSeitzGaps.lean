@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcPrimeSplit
 public import CFSG.LieType.SeitzGeneration.OuterDFour
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -89,7 +90,7 @@ theorem seitzOuterExceptional_of_narrow_wide (hN : SeitzExcOuterNarrow)
   · rcases hcl with hnc | ⟨hp3, hD4⟩
     · exact hN d p hp hp2 hpd hex E hE hc ⟨hout, hs, hnc⟩
     · exact seitzOuter_dFour_three d p hp hp2 hpd hex E hE hc ⟨hout, hs, hp3, hD4⟩
-  · rcases PrimeRange.eq_three_or_five_le hp hp2 with hp3 | hp5
+  · rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with hp3 | hp5
     · refine hW3 d p hp hp2 hpd hex E hE hc ⟨hout, hs, ?_, hp3⟩
       rcases hcl with hnc | ⟨-, hD4⟩
       exacts [Or.inl hnc, Or.inr hD4]

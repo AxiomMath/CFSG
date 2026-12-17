@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_PComp
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_J0
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_Apply
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem ZJFrame.exists_alt {p : ℕ} {Y : Type} [Group Y] [Finite Y] {K D V : Su
     have hnc : ∀ Z : Subgroup Y, Z ≤ V → Z ≠ ⊥ → (Z.subgroupOf V).Characteristic →
         ¬ J ≤ normalizer (Z : Set Y) ⊔ CFSG.pPrimeCore p Y := by
       intro Z hZV hZ1 hZc hJZ
-      have hDZ : D ≤ normalizer (Z : Set Y) := hZ.D_norm.trans (zjq_normalizer_le hZV hZc)
+      have hDZ : D ≤ normalizer (Z : Set Y) := hZ.D_norm.trans (normalizer_le_normalizer_of_characteristic hZV hZc)
       refine zj_not_covers hp hp2 hKcop hDp hjoin hDZ (hZ.noncover Z hZV hZ1 hZc) ?_
       rw [← hJL]
       refine (Subgroup.map_mono hJZ).trans ?_

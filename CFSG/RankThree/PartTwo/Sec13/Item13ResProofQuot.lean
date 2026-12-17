@@ -128,7 +128,7 @@ theorem le_oddCore (hN3 : Nat.card N = 3) : N ≤ CFSG.oddCore X :=
 theorem oddCore_quotient (hN3 : Nat.card N = 3) :
     CFSG.oddCore (X ⧸ N) = (CFSG.oddCore X).map (QuotientGroup.mk' N) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.ABGDGroups.oddCore_eq_pPrimeCore_two, CFSG.ABGDGroups.oddCore_eq_pPrimeCore_two]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two, ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact (CFSG.prime_complement_kernel_core_preimage (QuotientGroup.mk' N)
     (QuotientGroup.mk'_surjective N) (by rw [QuotientGroup.ker_mk', hN3]; norm_num)).2.symm
 

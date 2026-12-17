@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.CFSGNative.H13.LocDblDc
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBase
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -12,16 +14,6 @@ open CFSG.Quasithin.H13.LocDbl.DcNative
 open DoubleCoset
 
 variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
-
-theorem eq_of_base {B : List ℕ} (hB : ∀ b ∈ B, b < n)
-    (hbase : ∀ g : Γ, (∀ b ∈ B, act n g b = b) → g = 1) {g h : Γ}
-    (H : ∀ b ∈ B, act n g b = act n h b) : g = h := by
-  have : g⁻¹ * h = 1 := by
-    apply hbase
-    intro b hb
-    rw [act_mul _ _ (hB b hb), ← H b hb, ← act_mul _ _ (hB b hb), inv_mul_cancel,
-      act_one (hB b hb)]
-  exact inv_mul_eq_one.mp this
 
 @[expose] def wprod (L : List Γ) (w : List ℕ) : Γ := (w.map fun l => L.getD l 1).prod
 
@@ -180,7 +172,7 @@ theorem foldl_push_spec {α : Type*} (f : Array α → ℕ → α) (P : ℕ → 
     set A := (List.range N).foldl (fun acc k => acc.push (f acc k)) #[] with hA
     refine ⟨by simp [hs], fun j hj => ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
-    · rw [getD_push_lt A _ d (by omega)]
+    · rw [getD_push_of_lt A _ d (by omega)]
       exact hP j hj
     · have hj' : j = A.size := by omega
       rw [hj', getD_push_self, hs]
@@ -451,11 +443,6 @@ theorem card_doubleCoset_ge [Finite Γ] (R : Subgroup Γ) (x : Γ) {c : ℕ}
   rw [h3]
   exact Nat.div_le_div_left hc hpos
 
-theorem listSum_eq (f : ℕ → ℕ) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  rw [Finset.sum_eq_multiset_sum, Finset.range_val, Multiset.range, Multiset.map_coe,
-    Multiset.sum_coe]
-
 theorem lab_closure (lb : ℕ → ℕ) (L : List Γ) (hL : ∀ s ∈ L, ∀ q < n, lb (act n s q) = lb q)
     {r : Γ} (hr : r ∈ Subgroup.closure {x | x ∈ L}) : ∀ q < n, lb (act n r q) = lb q := by
   induction hr using Subgroup.closure_induction with
@@ -472,7 +459,7 @@ theorem inv_eq (lb : ℕ → ℕ) (R : Subgroup Γ) (hR : ∀ r ∈ R, ∀ q < n
     (x : Γ) {r1 r2 : Γ} (h1 : r1 ∈ R) (h2 : r2 ∈ R) :
     ((List.range n).map fun q => wt (lb q) (lb (act n (r1 * x * r2) q))).sum =
       ((List.range n).map fun q => wt (lb q) (lb (act n x q))).sum := by
-  rw [listSum_eq, listSum_eq]
+  rw [list_sum_range, list_sum_range]
   have e1 : ∀ q ∈ Finset.range n, wt (lb q) (lb (act n (r1 * x * r2) q)) =
       wt (lb (act n r2 q)) (lb (act n x (act n r2 q))) := by
     intro q hq
@@ -732,7 +719,7 @@ theorem closed_of_closedOK {B : List ℕ} (hB : ∀ b ∈ B, b < n)
   · rename_i k' _
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
     obtain ⟨hk', hrow⟩ := h
-    refine ⟨k', hk', eq_of_base hB hbase fun p hp => ?_⟩
+    refine ⟨k', hk', QuasithinUnique.Ch1.SporLat.eq_of_act_eq_base hB hbase fun p hp => ?_⟩
     unfold rowOf at hrow
     rw [rows_spec hB G L par lab N hG hok hk, rows_spec hB G L par lab N hG hok hk',
       List.map_map] at hrow
@@ -755,12 +742,6 @@ theorem card_of_chkR [Finite Γ] (D : DcData) [MulAction Γ (Fin D.n)] (rg : Lis
   have hinjR := inj_of_nodup (hrK ▸ distinctNat_nodup hdistR)
   exact (enum_closure rg _ D.NR hposR (enumElt_zero _ _ _) (enumElt_mem rg D.rpar D.rlab) hinjR
     (closed_of_closedOK hB hbase D.RT rg hRTs.symm D.rpar D.rlab D.NR hG hokR hclR)).2
-
-theorem getD_mem_toList {α : Type*} {a : Array α} {i : ℕ} (h : i < a.size) (d : α) :
-    a.getD i d ∈ a.toList := by
-  rw [Array.mem_toList_iff, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h,
-    Option.getD_some]
-  exact Array.getElem_mem h
 
 @[expose] def xs (a b : Γ) (D : DcData) (j : ℕ) : Γ := wAB a b (D.reps.getD j [])
 
@@ -919,7 +900,7 @@ theorem dc_main_le [Finite Γ] (D : DcData) [MulAction Γ (Fin D.n)] (a b : Γ) 
       rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hs, Option.getD_some] at hl'
       exact hreps _ (Array.getElem_mem hs) l hl'
     have heq : xs a b D ed.2.1 = wprod (edgeList rg (xs a b D ed.1)) ed.2.2 := by
-      refine eq_of_base hB hbase fun p hp => ?_
+      refine QuasithinUnique.Ch1.SporLat.eq_of_act_eq_base hB hbase fun p hp => ?_
       have := hb p hp
       have hwd : ∀ l ∈ D.reps.getD ed.2.1 [], l < 4 := by
         intro l hl'

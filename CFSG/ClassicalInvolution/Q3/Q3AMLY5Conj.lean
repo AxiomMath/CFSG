@@ -78,7 +78,7 @@ theorem layerE4_simple [IsSimpleGroup G] {K J : Subgroup G} {S : Sylow 2 G} {R T
     · exact layer_isSimple_of_T6 h hint hN D (Or.inl ⟨rfl, rfl⟩) hD
     · exact layer_isSimple_of_m11 D hD
   · obtain ⟨ζ, hζ⟩ := exists_isClassicalMember3_modOddIn h hint h.std.hJ
-    have hnc := not_commutes_self_of_isClassicalMember3 hζ
+    have hnc := Q3W.not_commutes_self3 hζ
     unfold Commutes at hnc
     push Not at hnc
     obtain ⟨x, hx, y, hy, hxy⟩ := hnc

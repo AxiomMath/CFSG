@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Basis.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,11 +12,6 @@ section Eigen
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
 variable {Λ : Type*} {G : Type*} [Group G]
-
-theorem conj_inv_mem_of_mem_normalizer {R : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (R : Set G)) {x : G} (hx : x ∈ R) : g⁻¹ * x * g ∈ R :=
-  (Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * x * g)).2 (by
-    rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group])
 
 theorem conj_mem_of_mem_normalizer {R : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (R : Set G)) {x : G} (hx : x ∈ R) : g * x * g⁻¹ ∈ R :=
@@ -27,8 +23,8 @@ theorem eigen_repr_apply [Fintype Λ] {b : Module.Basis Λ K V} {ρ : G →* Mod
   have hsum : ρ x v = ∑ k, (b.repr v k * χ k x) • b k := by
     conv_lhs => rw [← b.sum_repr v]
     simp only [map_sum, map_smul, hχ x hx, smul_smul]
-  rw [hsum, map_sum, _root_.Finsupp.finsetSum_apply]
-  simp only [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, smul_eq_mul]
+  rw [hsum, map_sum, sum_apply]
+  simp only [map_smul, Module.Basis.repr_self, smul_apply, smul_eq_mul]
   rw [Finset.sum_eq_single j]
   · simp [mul_comm]
   · intro k _ hk
@@ -43,7 +39,7 @@ theorem eigen_support [Fintype Λ] {b : Module.Basis Λ K V} {ρ : G →* Module
     ∀ x ∈ R, χ i x = ψ x := by
   intro x hx
   have h2 : b.repr (ρ x v) i = b.repr (ψ x • v) i := by rw [hv x hx]
-  rw [eigen_repr_apply hχ hx i, map_smul, Finsupp.smul_apply, smul_eq_mul] at h2
+  rw [eigen_repr_apply hχ hx i, map_smul, smul_apply, smul_eq_mul] at h2
   exact mul_right_cancel₀ hi h2
 
 theorem eigen_inv_apply (ρ : G →* Module.End K V) (u : G) (w : V) :
@@ -59,7 +55,7 @@ theorem eigen_conj_vec {b : Module.Basis Λ K V} {ρ : G →* Module.End K V} {R
   have e2 : ρ (u * (u⁻¹ * x * u)) (b i) = ρ u (ρ (u⁻¹ * x * u) (b i)) := by
     rw [map_mul, mul_apply_eq_comp]
   have e3 : x * u = u * (u⁻¹ * x * u) := by group
-  rw [← e1, e3, e2, hχ _ (conj_inv_mem_of_mem_normalizer hu hx) i, map_smul]
+  rw [← e1, e3, e2, hχ _ (Asc94.conj_mem_of_normalizer hu hx) i, map_smul]
 
 theorem eigen_conj_vec_ne_zero {b : Module.Basis Λ K V} (ρ : G →* Module.End K V) (u : G) (i : Λ) :
     ρ u (b i) ≠ 0 := by
@@ -87,7 +83,7 @@ theorem eigen_mem_centralizer_of_char {b : Module.Basis Λ K V} {ρ : G →* Mod
     u ∈ Subgroup.centralizer (R : Set G) := by
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  have hz : u⁻¹ * y * u ∈ R := conj_inv_mem_of_mem_normalizer hu hy
+  have hz : u⁻¹ * y * u ∈ R := Asc94.conj_mem_of_normalizer hu hy
   have hzy : u⁻¹ * y * u = y := by
     apply hρ
     apply b.ext
@@ -103,7 +99,7 @@ theorem eigen_pow_mem_centralizer [Fintype Λ] {b : Module.Basis Λ K V} {ρ : G
     u ^ (Fintype.card Λ).factorial ∈ Subgroup.centralizer (R : Set G) := by
   classical
   have hpow : ∀ k : ℕ, ∀ y ∈ R, (u ^ k)⁻¹ * y * u ^ k ∈ R := fun k y hy =>
-    conj_inv_mem_of_mem_normalizer (pow_mem hu k) hy
+    Asc94.conj_mem_of_normalizer (pow_mem hu k) hy
   choose φ hφ using fun i => eigen_conj_exists hχ hu i
   have hit : ∀ k : ℕ, ∀ i, ∀ x ∈ R, χ ((φ^[k]) i) x = χ i ((u ^ k)⁻¹ * x * u ^ k) := by
     intro k

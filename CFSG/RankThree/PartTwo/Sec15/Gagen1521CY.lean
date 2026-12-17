@@ -33,7 +33,7 @@ theorem le_L_of_le_centralizer {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : 
     refine sSup_le fun Q hQ => ?_
     obtain ⟨hQq, hQY⟩ := hQ
     exact Item148Point.le_sup_of_eq_zpowers_sup142 hS hAc
-      ⟨hQY.trans (hYc.trans (centralizer_singleton_le_normalizer_zpowers c)),
+      ⟨hQY.trans (hYc.trans (ggCentralizer_le_normalizer_zpowers c)),
         hQq.1.2.1, hQq.1.2.2⟩
   have h3 : 3 ∣ Nat.card L :=
     (show 3 ∣ 9 by norm_num).trans (h9 ▸ Subgroup.card_dvd_of_le inf_le_right)
@@ -74,7 +74,7 @@ theorem pCoreOf_two_eq_bot_of_le (h1517 : Step1517R) (hK : KS1521SubTwoCore) {A 
     rw [hψ, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
     exact CFSG.pCore_isPGroup.comap_of_injective _ hι
   have hKN : IsLThreeEpsAt (↥K ⧸ ψ.ker) r f :=
-    IsLThreeEpsAt.of_mulEquiv (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).symm hYiso
+    Main148.isLThreeEpsAt_congr148 (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).symm hYiso
   have hKS : ψ.ker = ⊥ := hK ↥L m hm1 hisoL K ψ.ker hN2 r f hKN
   rw [eq_bot_iff]
   intro y hy
@@ -83,7 +83,7 @@ theorem pCoreOf_two_eq_bot_of_le (h1517 : Step1517R) (hK : KS1521SubTwoCore) {A 
   let k : ↥K := ⟨⟨y, hYL hyY⟩, hyY⟩
   have hψk : ψ k = 1 := by
     rw [hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact (Proof1520.mem_pCore_two_iff (Y := Y) (y := ⟨y, hyY⟩)).mpr hy
+    exact (Quasithin.H13.KGFFZ.mem_pCore_iff' (I := Y) (k := ⟨y, hyY⟩)).mpr hy
   have hk1 : k = 1 := by
     have hk : k ∈ ψ.ker := MonoidHom.mem_ker.mpr hψk
     rwa [hKS, Subgroup.mem_bot] at hk

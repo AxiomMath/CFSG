@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -14,22 +15,6 @@ variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
 theorem exists_lift (g : projImage (slPi π 3 (p ^ f) K)) :
     ∃ A ∈ slPi π 3 (p ^ f) K, ProjGenLinGroup.mk A = (g : ProjGenLinGroup (Fin 3) K) :=
   g.2
-
-theorem exists_conj_of_mk_comm {A B : GL (Fin 3) K}
-    (h : ProjGenLinGroup.mk A * ProjGenLinGroup.mk B =
-      ProjGenLinGroup.mk B * ProjGenLinGroup.mk A) :
-    ∃ u : Kˣ, A * B * A⁻¹ = GeneralLinearGroup.scalar (Fin 3) u * B := by
-  rw [← map_mul, ← map_mul, ProjGenLinGroup.mk_eq_mk_iff] at h
-  obtain ⟨u, hu⟩ := h
-  refine ⟨u⁻¹, ?_⟩
-  have e : A * B = B * A * (GeneralLinearGroup.scalar (Fin 3) u)⁻¹ := by
-    rw [← hu, mul_inv_cancel_right]
-  rw [e, map_inv]
-  calc B * A * (GeneralLinearGroup.scalar (Fin 3) u)⁻¹ * A⁻¹ =
-      B * (A * (GeneralLinearGroup.scalar (Fin 3) u)⁻¹ * A⁻¹) := by group
-    _ = B * (GeneralLinearGroup.scalar (Fin 3) u)⁻¹ := by
-        rw [← map_inv, scalar_mul_comm, mul_inv_cancel_right]
-    _ = _ := by rw [← map_inv, scalar_mul_comm]
 
 theorem exists_conj_of_comm {g h : projImage (slPi π 3 (p ^ f) K)} (hgh : g * h = h * g)
     {A B : GL (Fin 3) K} (hA : ProjGenLinGroup.mk A = (g : ProjGenLinGroup (Fin 3) K))
@@ -108,30 +93,6 @@ theorem two_ne_zero_of_piField (hK : PiField π p f K) (hp2 : p ≠ 2) : (2 : K)
 
 variable {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
 
-include hτ1 in
-theorem offDiag_of_comm_diagTau {A : GL (Fin 3) K} (hA : A * diagTau hτ = diagTau hτ * A) :
-    ∀ i j : Fin 3, i ≠ j → (A : Matrix (Fin 3) (Fin 3) K) i j = 0 := by
-  have hτ0 := tau_ne_zero hτ
-  have hM1 : (A : Matrix (Fin 3) (Fin 3) K) * diagonal ![τ, τ ^ 2, 1] =
-      diagonal ![τ, τ ^ 2, 1] * (A : Matrix (Fin 3) (Fin 3) K) := by
-    have := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) hA
-    simpa only [Units.val_mul, coe_diagTau_eq_diagonal] using this
-  have hτ2 : τ ^ 2 ≠ τ := by
-    intro h
-    apply hτ1
-    have : τ * τ = τ * 1 := by rw [← sq, h, mul_one]
-    exact mul_left_cancel₀ hτ0 this
-  have hτ21 : τ ^ 2 ≠ 1 := by
-    intro h
-    apply hτ1
-    calc τ = τ ^ 3 * (τ ^ 2)⁻¹ := by
-          rw [show τ ^ 3 = τ * τ ^ 2 by ring, mul_assoc, mul_inv_cancel₀ (pow_ne_zero 2 hτ0),
-            mul_one]
-      _ = 1 := by rw [hτ, h, inv_one, mul_one]
-  intro i j hij
-  refine entry_eq_zero_of_commute_diagonal hM1 ?_
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-
 theorem exists_scalar_of_pow_eq_one {g : projImage (slPi π 3 (p ^ f) K)} {A : GL (Fin 3) K}
     (hA : ProjGenLinGroup.mk A = (g : ProjGenLinGroup (Fin 3) K)) {m : ℕ} (hg : g ^ m = 1) :
     ∃ w : Kˣ, A ^ m = GeneralLinearGroup.scalar (Fin 3) w := by
@@ -150,7 +111,7 @@ theorem offDiag_of_comm_d_of_pow {dM g : projImage (slPi π 3 (p ^ f) K)}
     ∀ i j : Fin 3, i ≠ j → (A : Matrix (Fin 3) (Fin 3) K) i j = 0 := by
   obtain ⟨u, hu⟩ := exists_conj_of_comm hgd hA hdM.symm
   obtain ⟨w, hw⟩ := exists_scalar_of_pow_eq_one hA hg
-  exact offDiag_of_comm_diagTau hτ hτ1 (commute_of_conj_diag_of_pow hτ hu hw)
+  exact Sec4.offdiag_eq_zero_of_commute_diagTau hτ hτ1 (commute_of_conj_diag_of_pow hτ hu hw)
 
 theorem offDiag_of_comm_t (hK : PiField π p f K) (hp2 : p ≠ 2)
     {g : projImage (slPi π 3 (p ^ f) K)}
@@ -178,7 +139,7 @@ theorem comm_of_offDiag {g : projImage (slPi π 3 (p ^ f) K)} {A : GL (Fin 3) K}
     g * x = x * g := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hA, hx, ← map_mul, ← map_mul,
-    comm_diagUnits_of_offDiag hoff]
+    Sec15.F153L3K.FusTor.mul_diagUnits_eq_diagUnits_mul hoff]
 
 theorem comm_of_offDiag_offDiag {g h : projImage (slPi π 3 (p ^ f) K)} {A B : GL (Fin 3) K}
     (hA : ProjGenLinGroup.mk A = (g : ProjGenLinGroup (Fin 3) K))

@@ -1,15 +1,14 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.QuaternionNormalForm
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.Semidihedral.QuaternionAutomorphismLifting
 
 open QuaternionGroup
-
-theorem half_add_half (m : ℕ) : (m : ZMod (2 * m)) + m = 0 := by
-  simpa only [two_mul, Nat.cast_add] using ZMod.natCast_self (2 * m)
 
 theorem twice_eq_zero_iff (m : ℕ) [NeZero m] (i : ZMod (2 * m)) :
     i + i = 0 ↔ i = 0 ∨ i = (m : ZMod (2 * m)) := by
@@ -32,7 +31,7 @@ theorem twice_eq_zero_iff (m : ℕ) [NeZero m] (i : ZMod (2 * m)) :
       rw [← ZMod.natCast_zmod_val i, hk, mul_one]
   · rintro (rfl | rfl)
     · simp
-    · exact half_add_half m
+    · exact half_modulus_add_self m
 
 theorem center_iff (m : ℕ) (hm : 2 ≤ m) (q : QuaternionGroup m) :
     q ∈ Subgroup.center (QuaternionGroup m) ↔ q = 1 ∨ q = a (m : ZMod (2 * m)) := by
@@ -68,7 +67,7 @@ theorem center_iff (m : ℕ) (hm : 2 ≤ m) (q : QuaternionGroup m) :
       | a i => simp only [a_mul_a, add_comm]
       | xa i =>
         simp only [xa_mul_a, a_mul_xa, xa.injEq]
-        have h := half_add_half m
+        have h := half_modulus_add_self m
         linear_combination h
 
 @[expose] def reduceCoordinate (m : ℕ) : ZMod (2 * m) →+* ZMod m :=
@@ -159,10 +158,6 @@ theorem centralHalf_ne_one (m : ℕ) (hm : 0 < m) :
   have hv := congrArg ZMod.val h
   rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_zero] at hv
   omega
-
-theorem centralHalf_sq (m : ℕ) :
-    (a (m : ZMod (2 * m)) : QuaternionGroup m) ^ 2 = 1 := by
-  rw [pow_two, a_mul_a, half_add_half, a_zero]
 
 theorem rotation_pow (m : ℕ) (i : ZMod (2 * m)) (k : ℕ) :
     (a i : QuaternionGroup m) ^ k = a (i * (k : ZMod (2 * m))) := by
@@ -345,16 +340,11 @@ theorem dihedral_rotation_coprime (m : ℕ) (hm : 0 < m)
   rw [hr, DihedralGroup.orderOf_r, DihedralGroup.orderOf_r_one] at ho
   exact (Nat.div_eq_self.mp ho).resolve_left (by omega)
 
-theorem rotation_inv (m : ℕ) (i : ZMod (2 * m)) :
-    (a i : QuaternionGroup m)⁻¹ = a (-i) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [a_mul_a, add_neg_cancel, a_zero]
-
 theorem odd_mul_half (m k : ℕ) (hk : Odd k) :
     (k : ZMod (2 * m)) * m = m := by
   obtain ⟨j, rfl⟩ := hk.exists_bit1
   push_cast
-  have h := half_add_half m
+  have h := half_modulus_add_self m
   linear_combination (j : ZMod (2 * m)) * h
 
 theorem higher_dihedral_automorphism_lifts (k : ℕ) (hk : 2 ≤ k)
@@ -386,7 +376,7 @@ theorem higher_dihedral_automorphism_lifts (k : ℕ) (hk : 2 ≤ k)
     change xa (s.val : ZMod (2 * m)) ^ 2 = u ^ m
     rw [xa_sq, hum]
   have hinvert : u * v = v * u⁻¹ := by
-    simp only [u, v, rotation_inv, a_mul_xa, xa_mul_a, sub_eq_add_neg]
+    simp only [u, v, quat_inv_a, a_mul_xa, xa_mul_a, sub_eq_add_neg]
   have hu : dihedralProjection m u = delta (DihedralGroup.r 1) := by
     simpa only [u, dihedralProjection_a, reduceCoordinate_natCast, ZMod.natCast_zmod_val] using hr.symm
   have hv : dihedralProjection m v = delta (DihedralGroup.sr 0) := by

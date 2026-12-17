@@ -10,6 +10,10 @@ public import CFSG.GH74.Generic.S3.Front
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalComponent
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.Generic.S3.Terminal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -86,29 +90,6 @@ theorem normal_of_component_gen4 {X : Type} [Group X] [Finite X] (hX : Gen4 X) {
   exact this.not_gen4 (by norm_num) hX
 
 
-theorem odd_card_of_forall_odd_orderOf {A : Type*} [Group A] [Finite A]
-    (h : ∀ a : A, Odd (orderOf a)) : Odd (Nat.card A) := by
-  by_contra hev
-  have h2 : 2 ∣ Nat.card A := by
-    rcases Nat.even_or_odd (Nat.card A) with he | ho
-    · exact even_iff_two_dvd.1 he
-    · exact absurd ho hev
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := A) 2 h2
-  have := h a
-  rw [ha] at this
-  exact absurd this (by decide)
-
-theorem center_eq_bot_of_isSimpleGroup {K : Type*} [Group K] (hs : IsSimpleGroup K)
-    (hn : ∃ a b : K, a * b ≠ b * a) : center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with hb | ht
-  · exact hb
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    apply hab
-    have : a ∈ center K := by rw [ht]; exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.1 this b).symm
-
 section Lift
 
 variable {G : Type} [Group G] [Finite G] {z : G} {L : Subgroup (CentralizerBar z)}
@@ -173,14 +154,14 @@ theorem liftSub_model
   let e : ↥(liftSub z L) ⧸ center ↥(liftSub z L) ≃* ↥L :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hmodel
+  exact LieModel.of_mulEquiv e.symm hmodel
 
 theorem liftSub_isNormCompC
     (hcentral : ∀ n ∈ S1.liftL z L, proj z n = 1 → ∀ l ∈ S1.liftL z L, n * l = l * n)
     (hLc : IsComponent L) (hLs : IsSimpleGroup ↥L) (hLn : L.Normal) :
     IsNormCompC (liftSub z L) z := by
   have hKperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hLc.1.1
-  have hKn : ∃ a b : ↥L, a * b ≠ b * a := S45.exists_noncomm_of_isQuasisimple hLc.1
+  have hKn : ∃ a b : ↥L, a * b ≠ b * a := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hLc.1
   have hq : IsQuasisimple ↥(liftSub z L) := liftSub_isQuasisimple hcentral hLs hKn hKperf
   have hsub : ((liftSub z L).subgroupOf (centralizer ({z} : Set G))).IsSubnormal := by
     rw [liftSub_subgroupOf]
@@ -204,7 +185,7 @@ theorem noCommInv_of_onlyInv (hL : ⁅L, L⁆ = L) (honly : OnlyInvX z L) (hz : 
   have key : ∀ c (hc : c ∈ P), c * c = 1 → c ≠ 1 → proj z ⟨c, hPz hc⟩ = xbar z := by
     intro c hc hc2 hc1
     have hcz := hPz hc
-    have hcb1 : proj z ⟨c, hcz⟩ ≠ 1 := fun h => hc1 (S45.eq_one_of_proj_eq_one_of_sq hcz h hc2)
+    have hcb1 : proj z ⟨c, hcz⟩ ≠ 1 := fun h => hc1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hcz h hc2)
     have hcb2 : proj z ⟨c, hcz⟩ * proj z ⟨c, hcz⟩ = 1 := by
       rw [← map_mul]
       have : (⟨c, hcz⟩ : ↥(centralizer ({z} : Set G))) * ⟨c, hcz⟩ = 1 := Subtype.ext hc2
@@ -232,7 +213,7 @@ theorem noCommInv_of_onlyInv (hL : ⁅L, L⁆ = L) (honly : OnlyInvX z L) (hz : 
     have : (⟨a * b, habz⟩ : ↥(centralizer ({z} : Set G))) = ⟨a, hPz ha⟩ * ⟨b, hPz hb⟩ := rfl
     rw [this, map_mul, h1, h2]
     exact xbar_mul_self hz
-  have h3 := S45.eq_one_of_proj_eq_one_of_sq habz himgab hab2
+  have h3 := BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq habz himgab hab2
   have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
   calc a = a * b * b⁻¹ := by group
     _ = b := by rw [h3, one_mul, hb']
@@ -268,7 +249,7 @@ theorem exists_T_y {G : Type} [Group G] [Finite G] {t : StatedLieTag} {p f : ℕ
       rw [this]
       exact Subgroup.zpow_mem_zpowers x' k
     have hNp : IsPGroup 2 ↥(Subgroup.zpowers x') :=
-      isPGroup_zpowers_of_pow_two_pow_eq_one (n := 1) (by simpa [pow_two] using hx'2)
+      GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hx'2)
     have hle := IsPGroup.le_sylow_of_normal hNp Q
     have hx'Q : x' ∈ (Q : Subgroup ↥(centralizer ({x} : Set G))) := hle (Subgroup.mem_zpowers x')
     rw [← hQ]
@@ -372,21 +353,21 @@ variable {G : Type} [Group G] [Finite G]
 theorem isSimple_of_model {K : Type} [Group K] {t : StatedLieTag} {p f : ℕ} (ht : t = .PSL ∨ t = .PSU)
     (h : LieModel K t 3 p f) : IsSimpleGroup K := by
   rcases ht with rfl | rfl
-  · exact isSimpleGroup_of_lieModel_L3 (Or.inl h)
-  · exact isSimpleGroup_of_lieModel_L3 (Or.inr h)
+  · exact ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 (Or.inl h)
+  · exact ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 (Or.inr h)
 
 theorem rankCertified_one_of_model {K : Type} [Group K] [Finite K] {t : StatedLieTag} {p f : ℕ}
     (ht : t = .PSL ∨ t = .PSU) (hp2 : p ≠ 2) (h : LieModel K t 3 p f) : RankCertified K 1 := by
   rcases ht with rfl | rfl
-  · exact rankCertified_one_of_l3 (Or.inl rfl) hp2 (stated_of_lieModel_PSL h)
-  · exact rankCertified_one_of_l3 (Or.inr rfl) hp2 (stated_of_lieModel_PSU h)
+  · exact rankCertified_one_of_l3 (Or.inl rfl) hp2 (BProg.B2.T4.T4OutCore.stated_PSL h)
+  · exact rankCertified_one_of_l3 (Or.inr rfl) hp2 (BProg.B2.T4.T4OutCore.stated_PSU h)
 
 theorem centerless_of_model {K : Type} [Group K] {t : StatedLieTag} {p f : ℕ} (ht : t = .PSL ∨ t = .PSU)
     (h : LieModel K t 3 p f) (hnab : ∃ a b : K, a * b ≠ b * a) :
     ∀ k : K, (∀ k' : K, k' * k = k * k') → k = 1 := by
   intro k hk
   have : k ∈ center K := Subgroup.mem_center_iff.2 hk
-  rw [center_eq_bot_of_isSimpleGroup (isSimple_of_model ht h) hnab] at this
+  rw [sd_center_eq_bot_of_simple (isSimple_of_model ht h) hnab] at this
   exact Subgroup.mem_bot.1 this
 
 end Models

@@ -20,18 +20,6 @@ private def xP3 : V5 := ![1, 0, 0, 1, 0]
 
 private def xM3 : V5 := ![1, 0, 0, -1, 0]
 
-private lemma fiveQ_add (x y : V5) :
-    fiveForm 4 true (x + y) (x + y) =
-      fiveForm 4 true x x + 2 * fiveForm 4 true x y + fiveForm 4 true y y := by
-  rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right, fiveForm_comm 4 true y x]
-  ring
-
-private lemma fiveQ_sub (x y : V5) :
-    fiveForm 4 true (x - y) (x - y) =
-      fiveForm 4 true x x - 2 * fiveForm 4 true x y + fiveForm 4 true y y := by
-  rw [fiveForm_sub_left, fiveForm_sub_right, fiveForm_sub_right, fiveForm_comm 4 true y x]
-  ring
-
 private lemma fiveForm_v_v : fiveForm 4 true v v = 2 := by decide
 
 private lemma zmod5_mul_inv (a : ZMod 5) (ha : a ≠ 0) : a * a⁻¹ = 1 := by

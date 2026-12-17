@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoNSU
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoNDiag
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoSixPermAux
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitarySemi
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,7 +31,7 @@ theorem e6QTwoNConjOnQuot_mk
     (g l : ↥L) :
     e6QTwoNConjOnQuot θ g (θ (QuotientGroup.mk' (Subgroup.center L) l)) =
       θ (QuotientGroup.mk' (Subgroup.center L) (g * l * g⁻¹)) := by
-  rw [e6QTwoNConjOnQuot, e6QTwoMulAutCongrApply, e6QTwoQuotCenterAutHom_mk,
+  rw [e6QTwoNConjOnQuot, CFSG.mulAut_congr_apply_apply, e6QTwoQuotCenterAutHom_mk,
     MulAut.conj_apply]
 
 namespace GGQ2S08RoN

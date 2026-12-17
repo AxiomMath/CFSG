@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldDataWeyl
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightInputsAnisoCover
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_normalized_anisoTorus_two (hset : SeitzSetting G L) {n : ℕ} (hn
             (anisoPerpFieldEquivN (by omega) hirr e φ d) := by
   set X := modelToG e (anisoTorus (K := K) (by omega) b c) with hXdef
   set D := modelToG e (anisoPerp (K := K) (by omega) b c) with hDdef
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨-, htX, -, -, -, -, -, hZ⟩ :=
     neighbour_data_anisoTorus (X := X) (D := D) (by omega) hirr e htC rfl rfl
@@ -81,7 +83,7 @@ theorem exists_normalized_anisoTorus_two (hset : SeitzSetting G L) {n : ℕ} (hn
     (Subgroup.orderOf_coe (⟨t, htX⟩ : centralizer (X : Set G))).symm.trans ht
   have hs2' : orderOf s = 2 := orderOf_mk_oddCore ht'
   have hs2 : s ^ 2 = 1 := hs2' ▸ pow_orderOf_eq_one s
-  have hDperf : ⁅Db, Db⁆ = Db := SymplecticPilot.commutator_eq_self_of_isQuasisimple hcomp.2.2
+  have hDperf : ⁅Db, Db⁆ = Db := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2
   have hD1 : Db ≠ ⊥ := ne_bot_of_isQuasisimple hcomp.2.2
   obtain ⟨Kc, hKcomp, hK⟩ := hN htX
   obtain ⟨rw', hr, hrK⟩ := neighbourRowOmega_of_alternative hKcomp hK
@@ -115,7 +117,7 @@ theorem exists_normalized_anisoTorus_two (hset : SeitzSetting G L) {n : ℕ} (hn
         (fixedSubgroup (Kc.normalizerMonoidHom ⟨_, hsN⟩)).subtype = Db.subgroupOf Kc := by
     rw [subgroupOf_map_subtype, inf_eq_left.mpr hDfix]
   have hεr := hqrange.trans hD'map.symm
-  have hD'm := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hD'm := LieModel.of_mulEquiv
     ((MonoidHom.ofInjective hqinj).trans ((MulEquiv.subgroupCongr hεr).trans
       ((((Db.subgroupOf Kc).subgroupOf
           (fixedSubgroup (Kc.normalizerMonoidHom ⟨_, hsN⟩)))).equivMapOfInjective _
@@ -208,7 +210,7 @@ theorem exists_normalized_plusAnisoTorus_two (hset : SeitzSetting G L) {m : ℕ}
   set e' := e.trans (plusAnisoProjEquiv m hirr).symm with he'
   set X := modelToG e' (plusAnisoTorus m hirr) with hXdef
   set D := modelToG e' (plusAnisoPerp (K := K) m b c) with hDdef
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨-, htX, -, -, -, -, -, hZ⟩ :=
     neighbour_data_plusAnisoTorus (X := X) (D := D) (by omega) hirr e' htC rfl rfl
@@ -229,7 +231,7 @@ theorem exists_normalized_plusAnisoTorus_two (hset : SeitzSetting G L) {m : ℕ}
     (Subgroup.orderOf_coe (⟨t, htX⟩ : centralizer (X : Set G))).symm.trans ht
   have hs2' : orderOf s = 2 := orderOf_mk_oddCore ht'
   have hs2 : s ^ 2 = 1 := hs2' ▸ pow_orderOf_eq_one s
-  have hDperf : ⁅Db, Db⁆ = Db := SymplecticPilot.commutator_eq_self_of_isQuasisimple hcomp.2.2
+  have hDperf : ⁅Db, Db⁆ = Db := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2
   have hD1 : Db ≠ ⊥ := ne_bot_of_isQuasisimple hcomp.2.2
   obtain ⟨Kc, hKcomp, hK⟩ := hN htX
   obtain ⟨rw', hr, hrK⟩ := neighbourRowOmega_of_alternative hKcomp hK
@@ -263,7 +265,7 @@ theorem exists_normalized_plusAnisoTorus_two (hset : SeitzSetting G L) {m : ℕ}
         (fixedSubgroup (Kc.normalizerMonoidHom ⟨_, hsN⟩)).subtype = Db.subgroupOf Kc := by
     rw [subgroupOf_map_subtype, inf_eq_left.mpr hDfix]
   have hεr := hqrange.trans hD'map.symm
-  have hD'm := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hD'm := LieModel.of_mulEquiv
     ((MonoidHom.ofInjective hqinj).trans ((MulEquiv.subgroupCongr hεr).trans
       ((((Db.subgroupOf Kc).subgroupOf
           (fixedSubgroup (Kc.normalizerMonoidHom ⟨_, hsN⟩)))).equivMapOfInjective _

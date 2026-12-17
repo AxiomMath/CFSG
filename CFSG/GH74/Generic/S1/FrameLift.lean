@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.Generic.Front.Transfer
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -68,31 +70,6 @@ end Conj
 section Lift
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem closure_comm_of_comm {C : Type*} [Group C] (s : Set C)
-    (hsc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) :
-    ∀ g ∈ Subgroup.closure s, ∀ h ∈ Subgroup.closure s, g * h = h * g := by
-  have h1 : ∀ g ∈ Subgroup.closure s, ∀ b ∈ s, b * g = g * b := by
-    intro g hg
-    have : Subgroup.closure s ≤ Subgroup.centralizer (s : Set C) := by
-      rw [Subgroup.closure_le]
-      intro a ha
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro b hb
-      exact (hsc b hb a ha)
-    have hg' := this hg
-    rw [Subgroup.mem_centralizer_iff] at hg'
-    intro b hb
-    exact hg' b hb
-  intro g hg h hh
-  have : Subgroup.closure s ≤ Subgroup.centralizer ({g} : Set C) := by
-    rw [Subgroup.closure_le]
-    intro b hb
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact h1 g hg b hb
-  have := this hh
-  rw [Subgroup.mem_centralizer_singleton_iff] at this
-  exact this.symm
 
 theorem closure_sq_of_comm {C : Type*} [Group C] (s : Set C) (hs2 : ∀ a ∈ s, a * a = 1)
     (hsc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) : ∀ g ∈ Subgroup.closure s, g * g = 1 := by
@@ -170,7 +147,7 @@ theorem exists_frame_lift {x : G} (hx : orderOf x = 2) (w : Fin 4 → Centralize
         _ = (xH x * xH x)⁻¹ * (q * q) := by group
         _ = 1 := by rw [hxx, hq2]; group
     have hP' : IsPGroup 2 (Subgroup.zpowers ((xH x)⁻¹ * q)) :=
-      isPGroup_zpowers_of_pow_two_pow_eq_one (n := 1) (by simpa [pow_two] using hn2)
+      GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hn2)
     have h1 := eq_one_of_isPGroup_of_mem_pPrimeCore hP' (Subgroup.mem_zpowers _) hn
     have : q = xH x := by
       have := congrArg (fun z => xH x * z) h1

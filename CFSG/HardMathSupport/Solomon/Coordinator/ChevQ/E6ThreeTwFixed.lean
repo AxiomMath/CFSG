@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.FixPlaneTw
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwE6Basic
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -89,28 +91,7 @@ theorem twFJ_le_twR (σ η : K ≃+* K) : twFJ σ η ≤ twR σ η := by
   rw [← hy]
   have hcomp : η.toRingHom.comp (fixSubfield η).subtype = (fixSubfield η).subtype :=
     RingHom.ext fun c => (mem_fixSubfield η).1 c.2
-  rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
-
-omit [Finite K] in
-private theorem twFJ_hom_pow (τ : K ≃+* K) (k : ℕ) (x : K) :
-    (τ.toRingHom ^ k) x = (τ ^ k) x := by
-  induction k generalizing x with
-  | zero => rfl
-  | succ k ih =>
-    rw [pow_succ, pow_succ, RingAut.mul_apply]
-    exact ih (τ x)
-
-omit [Finite K] in
-private theorem twFJ_xE6_congr {i j : Fin 6} {x y : K} (hi : i.val = j.val) (hx : x = y) :
-    xE6 (Pi.single i 1) x = xE6 (Pi.single j 1) y := by
-  obtain rfl : i = j := Fin.ext hi
-  subst hx; rfl
-
-omit [Finite K] in
-private theorem twFJ_xE6_congr_neg {i j : Fin 6} {x y : K} (hi : i.val = j.val) (hx : x = y) :
-    xE6 (-Pi.single i 1) x = xE6 (-Pi.single j 1) y := by
-  obtain rfl : i = j := Fin.ext hi
-  subst hx; rfl
+  rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
 
 theorem twGens_twFJ {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (η : K ≃+* K) :
     TwGens σ η ((twFJ σ η).map (twIncl σ)) := by
@@ -131,13 +112,13 @@ theorem twGens_twFJ {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (η : K ≃+* K) :
         fixedOrbitX_mem_twFJ σ η _ _ h2, ?_⟩
       rw [twIncl_fixedOrbitX, hcard3, show List.range 1 = [0] from rfl]
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-      exact twFJ_xE6_congr (by decide) rfl
+      exact ExcOuterLeOne.twGens_xE6_congr (by decide) rfl
     · refine Subgroup.mem_map.2 ⟨fixedOrbitX TwistTag.E6 K σ.toRingHom ⟨2, by decide⟩
         ⟨c, mem_orbitField_of_fixed (σ := σ.toRingHom) (c := c) h1 _⟩,
         fixedOrbitX_mem_twFJ σ η _ _ h2, ?_⟩
       rw [twIncl_fixedOrbitX, hcard2, show List.range 1 = [0] from rfl]
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-      exact twFJ_xE6_congr (by decide) rfl
+      exact ExcOuterLeOne.twGens_xE6_congr (by decide) rfl
   · intro i hi c h1 h2
     simp only [Finset.mem_insert, Finset.mem_singleton] at hi
     rcases hi with rfl | rfl
@@ -146,13 +127,13 @@ theorem twGens_twFJ {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (η : K ≃+* K) :
         fixedOrbitY_mem_twFJ σ η _ _ h2, ?_⟩
       rw [twIncl_fixedOrbitY, hcard3, show List.range 1 = [0] from rfl]
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-      exact twFJ_xE6_congr_neg (by decide) rfl
+      exact ExcOuterLeOne.twGens_xE6_congr_neg (by decide) rfl
     · refine Subgroup.mem_map.2 ⟨fixedOrbitY TwistTag.E6 K σ.toRingHom ⟨2, by decide⟩
         ⟨c, mem_orbitField_of_fixed (σ := σ.toRingHom) (c := c) h1 _⟩,
         fixedOrbitY_mem_twFJ σ η _ _ h2, ?_⟩
       rw [twIncl_fixedOrbitY, hcard2, show List.range 1 = [0] from rfl]
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-      exact twFJ_xE6_congr_neg (by decide) rfl
+      exact ExcOuterLeOne.twGens_xE6_congr_neg (by decide) rfl
   · intro ij hij c h2
     simp only [Finset.mem_insert, Finset.mem_singleton] at hij
     rcases hij with rfl | rfl
@@ -163,7 +144,7 @@ theorem twGens_twFJ {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (η : K ≃+* K) :
         fixedOrbitX_mem_twFJ σ η _ _ h2, ?_⟩
       rw [twIncl_fixedOrbitX, hcard0, show List.range 2 = [0, 1] from rfl]
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-      exact congrArg₂ (· * ·) (twFJ_xE6_congr (by decide) rfl) (twFJ_xE6_congr (by decide) rfl)
+      exact congrArg₂ (· * ·) (ExcOuterLeOne.twGens_xE6_congr (by decide) rfl) (ExcOuterLeOne.twGens_xE6_congr (by decide) rfl)
     · have hc2 : c ∈ orbitField TwistTag.E6 K σ.toRingHom
           (⟨1, by decide⟩ : Fin TwistTag.E6.foldedTag.rank) :=
         mem_orbitField.2 (by rw [hcard1, twFJ_hom_pow, hσ2]; rfl)
@@ -171,7 +152,7 @@ theorem twGens_twFJ {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (η : K ≃+* K) :
         fixedOrbitX_mem_twFJ σ η _ _ h2, ?_⟩
       rw [twIncl_fixedOrbitX, hcard1, show List.range 2 = [0, 1] from rfl]
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-      exact congrArg₂ (· * ·) (twFJ_xE6_congr (by decide) rfl) (twFJ_xE6_congr (by decide) rfl)
+      exact congrArg₂ (· * ·) (ExcOuterLeOne.twGens_xE6_congr (by decide) rfl) (ExcOuterLeOne.twGens_xE6_congr (by decide) rfl)
   · intro ij hij c h2
     simp only [Finset.mem_insert, Finset.mem_singleton] at hij
     rcases hij with rfl | rfl
@@ -182,8 +163,8 @@ theorem twGens_twFJ {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (η : K ≃+* K) :
         fixedOrbitY_mem_twFJ σ η _ _ h2, ?_⟩
       rw [twIncl_fixedOrbitY, hcard0, show List.range 2 = [0, 1] from rfl]
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-      exact congrArg₂ (· * ·) (twFJ_xE6_congr_neg (by decide) rfl)
-        (twFJ_xE6_congr_neg (by decide) rfl)
+      exact congrArg₂ (· * ·) (ExcOuterLeOne.twGens_xE6_congr_neg (by decide) rfl)
+        (ExcOuterLeOne.twGens_xE6_congr_neg (by decide) rfl)
     · have hc2 : c ∈ orbitField TwistTag.E6 K σ.toRingHom
           (⟨1, by decide⟩ : Fin TwistTag.E6.foldedTag.rank) :=
         mem_orbitField.2 (by rw [hcard1, twFJ_hom_pow, hσ2]; rfl)
@@ -191,8 +172,8 @@ theorem twGens_twFJ {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (η : K ≃+* K) :
         fixedOrbitY_mem_twFJ σ η _ _ h2, ?_⟩
       rw [twIncl_fixedOrbitY, hcard1, show List.range 2 = [0, 1] from rfl]
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-      exact congrArg₂ (· * ·) (twFJ_xE6_congr_neg (by decide) rfl)
-        (twFJ_xE6_congr_neg (by decide) rfl)
+      exact congrArg₂ (· * ·) (ExcOuterLeOne.twGens_xE6_congr_neg (by decide) rfl)
+        (ExcOuterLeOne.twGens_xE6_congr_neg (by decide) rfl)
 
 end Data
 
@@ -307,7 +288,7 @@ theorem commutator_fixedSubgroup_eq_twFJ {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf 
       ← units_map_entrywiseHom_comp, Subgroup.coe_subtype, hδg]
     exact hgσ.2
   have hJsub : ⁅J.subgroupOf C, J.subgroupOf C⁆ = J.subgroupOf C := by
-    rw [CFSG.LieType.Chevalley.commutator_subgroupOf_eq hJC, hJperf]
+    rw [FeitThompson.commutator_subgroupOf_eq hJC, hJperf]
   refine le_antisymm (fun x hx => ?_) ((le_of_eq hJsub.symm).trans
     (Subgroup.commutator_mono hJΓ hJΓ))
   have h1 : (x : ModGL TwistTag.E6.tag K) ∈ (⁅fixedSubgroup δ, fixedSubgroup δ⁆).map C.subtype :=

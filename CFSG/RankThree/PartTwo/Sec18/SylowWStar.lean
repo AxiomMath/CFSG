@@ -2,16 +2,15 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 public import CFSG.RankThree.PartTwo.KFacts.K74Bloom
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec18
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
-
-theorem quaternion_eq_or_sq_eq :
-    ∀ g : QuaternionGroup 2, g ≠ 1 → g = QuaternionGroup.a 2 ∨ g ^ 2 = QuaternionGroup.a 2 := by
-  decide
 
 theorem not_injective_quaternion
     (φ : QuaternionGroup 2 →* Multiplicative (ZMod 2) × Equiv.Perm (Fin 4)) :
@@ -73,27 +72,6 @@ theorem starNormalized_of_le {A K : Subgroup G} {c : G}
 section Helpers
 
 variable [Finite G]
-
-private theorem mem_normalizer_of_forall_conj_mem {V : Subgroup G} {g : G}
-    (h : ∀ y ∈ V, g * y * g⁻¹ ∈ V) : g ∈ Subgroup.normalizer (V : Set G) := by
-  let f : V → V := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hinj : Function.Injective f := by
-    intro y y' hyy'
-    have e : g * (y : G) * g⁻¹ = g * (y' : G) * g⁻¹ := congrArg Subtype.val hyy'
-    exact Subtype.ext (by simpa using e)
-  have hsurj := Finite.injective_iff_surjective.mp hinj
-  refine Subgroup.mem_normalizer_iff.mpr fun y => ⟨h y, fun hy => ?_⟩
-  obtain ⟨y', hy'⟩ := hsurj ⟨g * y * g⁻¹, hy⟩
-  have e : g * (y' : G) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hy'
-  have e' : (y' : G) = y := by simpa using e
-  exact e' ▸ y'.2
-
-omit [Finite G] in
-private theorem autIn_le_autIn {K H X : Subgroup G} (hKH : K ≤ H) :
-    Sec4.autIn K X ≤ Sec4.autIn H X := by
-  intro σ hσ
-  obtain ⟨k, hkN, hkK, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
-  exact Sec4.mem_autIn_iff.mpr ⟨k, hkN, hKH hkK, rfl⟩
 
 private theorem mem_normalizer_zpowers_of_conj_eq {w c : G} (h : w * c * w⁻¹ = c) :
     w ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
@@ -164,7 +142,7 @@ theorem normalizer_le_normalizer_plane
     ⟨⟨⟨fun x y => Subtype.ext (hcomm x (hBA x.2) y (hBA y.2))⟩⟩, fun x hx => hA.2 x (hBA hx)⟩
   have hirrW := Sec13.isIrreducibleOn_wStar_of hA hP.card_eq hP.mem hP.eq_sup hP.not_mem
     hP.card_plane hP.commute hP.irreducible hP.le_normalizer hP.le_normalizer_plane hWc hWB
-  have hKW : Sec4.autIn K A ≤ Sec13.wStar A := autIn_le_autIn le_top
+  have hKW : Sec4.autIn K A ≤ Sec13.wStar A := Sec13.autIn_mono le_top
   have h4 : 4 ∣ Nat.card (Sec13.wStar A) :=
     KFacts.four_dvd_card_of_irreducible_plane hBe hP.card_plane hBA hP.le_normalizer
       hP.le_normalizer_plane hP.irreducible hKW
@@ -179,14 +157,14 @@ theorem normalizer_le_normalizer_plane
     intro n hn
     obtain ⟨l, hlN, hlK, rfl⟩ := Sec4.mem_autIn_iff.mp hn
     apply Subtype.ext
-    rw [Sec13.normalizerMonoidHom_apply_val]
+    rw [normalizerMonoidHom_apply_val]
     change l * c * l⁻¹ = c
     rw [hP.commute l hlK, mul_inv_cancel_right]
   have hNB : ∀ n ∈ Sec4.autIn K A, ∀ x : A, n x * x⁻¹ ∈ B.subgroupOf A := by
     intro n hn x
     obtain ⟨l, hlN, hlK, rfl⟩ := Sec4.mem_autIn_iff.mp hn
     rw [Subgroup.mem_subgroupOf]
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Sec13.normalizerMonoidHom_apply_val]
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, normalizerMonoidHom_apply_val]
     obtain ⟨i, -, b, hb, hx⟩ := Sec13.exists_pow_mul_of_mem hA hP.mem hP.eq_sup x.2
     rw [hx]
     have hlc : l * c ^ i = c ^ i * l := (Commute.pow_right (hP.commute l hlK) i).eq
@@ -209,7 +187,7 @@ theorem normalizer_le_normalizer_plane
     obtain ⟨l, hlN, hlK, rfl⟩ := Sec4.mem_autIn_iff.mp hn
     have hwc : w * c * w⁻¹ = c := by
       have h1 := congrArg Subtype.val hσc
-      rwa [Sec13.normalizerMonoidHom_apply_val] at h1
+      rwa [normalizerMonoidHom_apply_val] at h1
     obtain ⟨k', hk'K, hk'⟩ := hnorm w hwN (mem_normalizer_zpowers_of_conj_eq hwc) l hlK
     have hmem : w * l * w⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hwN hlN) (Subgroup.inv_mem _ hwN)
@@ -220,7 +198,7 @@ theorem normalizer_le_normalizer_plane
     rw [hprod]
     refine Sec4.mem_autIn_iff.mpr ⟨k', hP.le_normalizer hk'K, hk'K, ?_⟩
     ext x
-    rw [Sec13.normalizerMonoidHom_apply_val, Sec13.normalizerMonoidHom_apply_val]
+    rw [normalizerMonoidHom_apply_val, normalizerMonoidHom_apply_val]
     exact (hk' x x.2).symm
   obtain ⟨-, φ, hφ⟩ := KFacts.rank3II_13_2_bloom hA hP.card_eq hirrW h4 (c := ⟨c, hP.mem⟩)
     (B := B.subgroupOf A) (fun h => hP.not_mem (Subgroup.mem_subgroupOf.mp h)) hN1 hNfix hNB

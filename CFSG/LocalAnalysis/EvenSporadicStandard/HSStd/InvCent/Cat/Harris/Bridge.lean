@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harris.Setup
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Classify
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.InvCent.Harris
 
 open Subgroup CFSG.Open CFSG.ComponentClassification.CatFC
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem commutator_equiv_of_mulEquiv {K K' : Type*} [Group K] [Group K'] (φ : K ≃* K') :
-    Nonempty (↥(commutator K) ≃* ↥(commutator K')) := by
-  have h1 : commutator K = ⁅(⊤ : Subgroup K), ⊤⁆ := rfl
-  have h2 : commutator K' = ⁅(⊤ : Subgroup K'), ⊤⁆ := rfl
-  have h : (commutator K).map φ.toMonoidHom = commutator K' := by
-    rw [h1, h2, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ φ.surjective]
-  exact ⟨((commutator K).equivMapOfInjective φ.toMonoidHom φ.injective).trans
-    (MulEquiv.subgroupCongr h)⟩
 
 variable {G : Type} [Group G] [Finite G] {S : Subgroup G} [S.Normal] {t : G}
 
@@ -36,7 +28,7 @@ theorem harris_fixed_data (h : Cfg G S t)
     have := Nat.le_of_dvd (by norm_num) (card_fixed_dvd (S := S) ζ)
     omega
   · obtain ⟨e⟩ := commutator_fixed_equiv h ζ
-    obtain ⟨c⟩ := commutator_equiv_of_mulEquiv φ
+    obtain ⟨c⟩ := nonempty_commutator_mulEquiv φ
     exact ⟨c.trans e⟩
 
 theorem harris_a6Hyp (h : Cfg G S t)

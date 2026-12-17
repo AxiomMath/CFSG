@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallF3
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodG2
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SporOut
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

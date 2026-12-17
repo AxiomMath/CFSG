@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutCensus
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutNormQuotA
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -85,7 +87,7 @@ theorem dCensus (hcZ : center (L ⧸ center L) = ⊥)
     (hAz : A ⊔ zpowers z = centralizer ({z} : Set G)) (hC : AutCensus (L ⧸ center L) F) :
     DCensus L (normalizer (liftSub F : Set G) ⊓ A) (liftSub F) := by
   have hinj : Function.Injective (MulAut.conj : (L ⧸ center L) →* MulAut (L ⧸ center L)) :=
-    HypOne.conj_injective_of_center_eq_bot hcZ
+    conj_injective_of_center_bot hcZ
   let Φ := MulEquiv.ofBijective (D.thetaD hinj hAH) (D.thetaD_bijective hcZ hθ hAH hzA hAz)
   have hΦ : ∀ μ, ((Φ μ : _) : MulAut (L ⧸ center L)) =
       thetaH D.cfg.cent_le ⟨(μ : G), hAH (mem_inf.1 μ.2).2⟩ := fun μ => rfl
@@ -95,7 +97,7 @@ theorem dCensus (hcZ : center (L ⧸ center L) = ⊥)
     have hsq : Φ μ * Φ μ = 1 ↔ μ * μ = 1 := by
       rw [← map_mul, map_eq_one_iff _ Φ.injective]
     have hne : Φ μ ≠ 1 ↔ μ ≠ 1 := by rw [ne_eq, map_eq_one_iff _ Φ.injective, ne_eq]
-    have hc := (card_centralizer_singleton_congr Φ μ).symm
+    have hc := (card_centralizer_mulEquiv_ex Φ μ).symm
     have hf : Nat.card {y : L ⧸ center L // y ∈ F ∧ ((Φ μ : _) : MulAut (L ⧸ center L)) y = y} =
         Nat.card {y : G // y ∈ liftSub F ∧ (μ : G) * y = y * (μ : G)} := by
       rw [D.card_fixed_eq (μ : G) (hAH (mem_inf.1 μ.2).2)]

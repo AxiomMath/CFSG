@@ -18,14 +18,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_sup {K₁ K₂ : Subgroup G} {g : G} (h1 : ∀ k ∈ K₁, g * k * g⁻¹ ∈ K₁)
-    (h2 : ∀ k ∈ K₂, g * k * g⁻¹ ∈ K₂) : ∀ k ∈ K₁ ⊔ K₂, g * k * g⁻¹ ∈ K₁ ⊔ K₂ := by
-  intro k hk
-  have hle : K₁ ⊔ K₂ ≤ (K₁ ⊔ K₂).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun k hk => Subgroup.mem_sup_left (h1 k hk))
-      (fun k hk => Subgroup.mem_sup_right (h2 k hk))
-  exact Subgroup.mem_comap.mp (hle hk)
-
 theorem conj_mem_zpowers {g a : G} (h : g * a * g⁻¹ = a) :
     ∀ k ∈ zpowers a, g * k * g⁻¹ ∈ zpowers a := by
   intro k hk
@@ -69,7 +61,7 @@ theorem tau_inv_base (h : Ctx0 t L S x₁ x₂ lam rho) (ht : CtxTauFacts t L S 
 
 theorem tau_norm_base (h : Ctx0 t L S x₁ x₂ lam rho) (ht : CtxTauFacts t L S x₁ x₂ lam rho tau) :
     tau ∈ normalizer ((baseGrp x₁ x₂ : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem (fun b hb => ?_)
+  refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun b hb => ?_)
   rw [tau_inv_base h ht hb]
   exact Subgroup.inv_mem _ hb
 
@@ -183,8 +175,8 @@ theorem ctx_cent_W (h : Ctx0 t L S x₁ x₂ lam rho) (hi : CtxIdxFacts t L S x�
 theorem W_le_norm_base (h : Ctx0 t L S x₁ x₂ lam rho) :
     ctxW t x₁ x₂ ≤ normalizer ((baseGrp x₁ x₂ : Subgroup G) : Set G) := by
   have hBL := pt_base_le_L h
-  refine sup_le (fun p hp => mem_normalizer_of_conj_mem (fun b hb => ?_))
-    (fun w hw => mem_normalizer_of_conj_mem (fun b hb => ?_))
+  refine sup_le (fun p hp => HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun b hb => ?_))
+    (fun w hw => HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun b hb => ?_))
   · have hc : p * b = b * p := twoCore_commute h.hyp p hp b (hBL hb)
     have e : p * b * p⁻¹ = b := by
       rw [hc]
@@ -225,7 +217,7 @@ theorem ctx_norm_baseGrp (h : Ctx0 t L S x₁ x₂ lam rho) (hi : CtxIdxFacts t 
       intro g' hg' hgN
       obtain ⟨p, hp, l, hl, rfl⟩ := (mem_sup_iff_of_commute (twoCore_commute h.hyp)).mp hg'
       have hlN' : l ∈ normalizer ((baseGrp x₁ x₂ : Subgroup G) : Set G) := by
-        refine mem_normalizer_of_conj_mem (fun b hb => ?_)
+        refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun b hb => ?_)
         have hlbL : l * b * l⁻¹ ∈ L :=
           Subgroup.mul_mem _ (Subgroup.mul_mem _ hl (pt_base_le_L h hb)) (Subgroup.inv_mem _ hl)
         have hpc : p * (l * b * l⁻¹) = (l * b * l⁻¹) * p :=
@@ -292,7 +284,7 @@ theorem ctx_normal_norm (h : Ctx0 t L S x₁ x₂ lam rho) (hi : CtxIdxFacts t L
   have hρW : ∀ w ∈ ctxW t x₁ x₂, rho * w * rho⁻¹ ∈ ctxW t x₁ x₂ := fun w hw =>
     (Subgroup.mem_normalizer_iff.mp h.rho_normalizes w).mp hw
   have hlamW : ∀ w ∈ ctxW t x₁ x₂, lam * w * lam⁻¹ ∈ ctxW t x₁ x₂ := by
-    refine conj_mem_sup (fun p hp => twoCore_conj_mem t hlamH hp) (fun b hb => ?_)
+    refine keyRR_fwd (fun p hp => twoCore_conj_mem t hlamH hp) (fun b hb => ?_)
     exact (Subgroup.mem_normalizer_iff.mp hlN b).mp hb
   refine ⟨?_, ?_⟩
   · rw [hnorm]
@@ -309,11 +301,11 @@ theorem ctx_normal_norm (h : Ctx0 t L S x₁ x₂ lam rho) (hi : CtxIdxFacts t L
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg'
         rcases hg' with hg' | hg' | hg'
         · rw [hg']
-          refine mem_normalizer_of_conj_mem (conj_mem_sup hρW (conj_mem_zpowers ?_))
+          refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (keyRR_fwd hρW (conj_mem_zpowers ?_))
           calc rho * tau * rho⁻¹ = (tau * rho) * rho⁻¹ := by rw [ht.tau_rho]
             _ = tau := by group
         · rw [hg']
-          refine mem_normalizer_of_conj_mem (conj_mem_sup hlamW (conj_mem_zpowers ?_))
+          refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (keyRR_fwd hlamW (conj_mem_zpowers ?_))
           calc lam * tau * lam⁻¹ = (tau * lam) * lam⁻¹ := by rw [ht.tau_lam]
             _ = tau := by group
         · rw [hg']

@@ -16,12 +16,6 @@ namespace S6B
 noncomputable abbrev thetaTwo : Equiv.Perm (Fin 6) ≃* ↥(StatedSp 2 (ZMod 2)) :=
   B5FinSp.theta (RingEquiv.refl (ZMod 2))
 
-theorem sum_eq_zero_of_mem {x : Fin 6 → ZMod 2} (hx : x ∈ evenWeight 6) : ∑ i, x i = 0 := by
-  simpa [evenWeight] using hx
-
-theorem mem_of_sum_eq_zero {x : Fin 6 → ZMod 2} (hx : ∑ i, x i = 0) : x ∈ evenWeight 6 := by
-  simpa [evenWeight] using hx
-
 @[expose] def chiEven : ↥(evenWeight 6) →+ (Fin 4 → ZMod 2) where
   toFun x := B5FinSp.chi x
   map_zero' := B5FinSp.chi_const 0
@@ -47,8 +41,8 @@ theorem heartChi_bijective : Function.Bijective heartChi := by
     rw [heartChi_mk] at hy
     rw [QuotientAddGroup.eq_zero_iff]
     intro i j
-    rcases (B5FinSp.chi_eq_zero_iff x (sum_eq_zero_of_mem x.2)).1 hy with h | h <;> simp [h]
-  · exact ⟨QuotientAddGroup.mk ⟨B5FinSp.phi v, mem_of_sum_eq_zero (B5FinSp.sum_phi v)⟩,
+    rcases (B5FinSp.chi_eq_zero_iff x (H13.A6.sum_zero_of_mem_ev x.2)).1 hy with h | h <;> simp [h]
+  · exact ⟨QuotientAddGroup.mk ⟨B5FinSp.phi v, H13.A6.mem_ev_of_sum_zero (B5FinSp.sum_phi v)⟩,
       B5FinSp.chi_phi v⟩
 
 @[expose] def heartCrd : AltHeart 6 →+ (Fin 2 ⊕ Fin 2 → ZMod 2) where
@@ -71,7 +65,7 @@ theorem heartCrd_perm (σ : Equiv.Perm (Fin 6)) (x : ↥(evenWeight 6)) :
       (((thetaTwo σ : ↥(StatedSp 2 (ZMod 2))) : GL (Fin 2 ⊕ Fin 2) (ZMod 2)) :
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod 2)) *ᵥ
         heartCrd (QuotientAddGroup.mk x : AltHeart 6) := by
-  have h1 := B5FinSp.chi_permute (B5FinSp.omegaEquiv.symm σ) x (sum_eq_zero_of_mem x.2)
+  have h1 := B5FinSp.chi_permute (B5FinSp.omegaEquiv.symm σ) x (H13.A6.sum_zero_of_mem_ev x.2)
   rw [← B5FinSp.omegaEquiv_apply, MulEquiv.apply_symm_apply] at h1
   rw [heartCrd_apply, heartCrd_apply, heartChi_mk, heartChi_mk, B5FinSp.theta_mulVec_lfun, ← h1]
   rfl
@@ -101,11 +95,6 @@ theorem crdHom_conj {G : Type} [Group G] {L U : Subgroup G}
         Multiplicative.toAdd (crdHom (β u)) := by
   obtain ⟨x, hx⟩ := QuotientAddGroup.mk_surjective (Multiplicative.toAdd (β u))
   rw [toAdd_crdHom, toAdd_crdHom, ← hβ a u v huv x hx, ← hx, heartCrd_perm]
-
-theorem gl_ext {ι : Type} [Fintype ι] [DecidableEq ι] {A B : GL ι (ZMod 2)}
-    (h : ∀ v : ι → ZMod 2, (A : Matrix ι ι (ZMod 2)) *ᵥ v = (B : Matrix ι ι (ZMod 2)) *ᵥ v) :
-    A = B :=
-  Units.ext (Matrix.ext_iff_mulVec.mpr h)
 
 theorem exists_matHom {G : Type} [Group G] {M U Z : Subgroup G}
     (hMU : M ≤ Subgroup.normalizer (U : Set G)) (hMZ : M ≤ Subgroup.normalizer (Z : Set G))

@@ -52,20 +52,6 @@ section Refl
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem rootRankOneGroup_eq_rootSpan_pair {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootRankOneGroup τ L β = rootSpan τ L {β, -β} := by
-  rw [(exceptional_Lang_root_rank_one_torus_transport τ L hβ).1]
-  apply le_antisymm
-  · exact sup_le (le_iSup₂_of_le (f := fun γ (_ : γ ∈ ({β, -β} : Set (Fin τ.rank → ℤ))) =>
-      rootSubgroup τ L γ) β (Set.mem_insert _ _) le_rfl)
-      (le_iSup₂_of_le (f := fun γ (_ : γ ∈ ({β, -β} : Set (Fin τ.rank → ℤ))) =>
-      rootSubgroup τ L γ) (-β) (Set.mem_insert_of_mem _ rfl) le_rfl)
-  · refine iSup₂_le fun γ hγ => ?_
-    rcases hγ with rfl | hγ
-    · exact le_sup_left
-    · rw [Set.mem_singleton_iff.1 hγ]
-      exact le_sup_right
-
 theorem commute_rankOne_reflect {z : ModGL τ L} {α γ : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (hγ : IsRoot τ γ) (hzα : ∀ x ∈ rootRankOneGroup τ L α, Commute z x)
     (hzγ : ∀ x ∈ rootRankOneGroup τ L γ, Commute z x) :

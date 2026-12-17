@@ -100,17 +100,6 @@ theorem sigmaGen_ne_top (hΩ : ConjInvariant (CoreAssembly.conjClass K))
   have hg : g ∈ sigmaStarNorm (CoreAssembly.conjClass K) K := htop ▸ Subgroup.mem_top g
   exact (mem_sigmaStarNorm_iff.mp hg K).mp Relation.ReflTransGen.refl
 
-theorem omegaNbr_subset_omegaStarNbr_gen [Finite T] {Ω : Set (Subgroup T)} (hΩ : HypOmegaGen Ω)
-    (K : Subgroup T) : omegaNbr Ω K ⊆ omegaStarNbr Ω K := by
-  rintro J ⟨hJ, hJK, R, hR, hRJ, hRN⟩
-  obtain ⟨U, hUR, hUc, hcard⟩ := (Sec6Gen.isQuatSub_of_mem_RSet hΩ hR).exists_cyclic_index_two
-  have hrel : U.relIndex R = 2 := by
-    have h1 := Subgroup.relIndex_mul_card U R
-    rw [inf_eq_left.mpr hUR, hcard] at h1
-    have hU0 : 0 < Nat.card U := Nat.card_pos
-    exact Nat.eq_of_mul_eq_mul_right hU0 h1
-  exact ⟨hJ, hJK, U, ⟨R, hR, hUR, hUc, hrel⟩, hUR.trans hRJ, hUR.trans hRN⟩
-
 theorem aStar_subset_dstarComp_gen [Finite T] {Ω : Set (Subgroup T)} (hΩ : HypOmegaGen Ω)
     {K : Subgroup T} (hK : K ∈ Ω) {J : Subgroup T} (hJ : J ∈ aStar Ω K) :
     J ∈ Ω ∧ J ∈ dstarComp Ω K := by
@@ -124,7 +113,7 @@ theorem aStar_subset_dstarComp_gen [Finite T] {Ω : Set (Subgroup T)} (hΩ : Hyp
     · obtain ⟨zc, zb, hv⟩ := hA
       exact ⟨hcΩ, hbd.tail ⟨hcΩ, Or.inr hv.star⟩⟩
     · obtain ⟨-, z, hzb, hzc⟩ := htw
-      exact ⟨hcΩ, hbd.tail ⟨hcΩ, Or.inl (omegaNbr_subset_omegaStarNbr_gen hΩ b
+      exact ⟨hcΩ, hbd.tail ⟨hcΩ, Or.inl (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ b
         (Q3CL.T3.twin_mem_omegaNbr hΩ hbΩ hcΩ hne hzb hzc))⟩⟩
 
 theorem firstFactor_le_sigmaGen [Finite T] (hΩ : HypOmegaGen (CoreAssembly.conjClass K)) :
@@ -142,7 +131,7 @@ theorem mem_normalizer_firstFactor {x : T}
   have h2 : conjSub x (oddCoreOf (sigmaGen K)) = oddCoreOf (sigmaGen K) :=
     Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer hxM
   unfold firstFactor
-  rw [conjSub_sup, h1, h2]
+  rw [Sec7.conjSub_sup_eq, h1, h2]
 
 theorem sigmaGen_le_normalizer_firstFactor
     (hst : sigmaGen K ≤ conjStab (aStar (CoreAssembly.conjClass K) K)) :
@@ -176,7 +165,7 @@ theorem centralizer_le_sigmaNorm [Finite T] {z : T}
       exact Relation.ReflTransGen.refl
     · have hcΩ : conjSub c K ∈ CoreAssembly.conjClass K := hΩ.conjInvariant c K hK
       have hnbr := Q3CL.T3.twin_mem_omegaNbr hΩ hK hcΩ he hz hzc
-      exact Relation.ReflTransGen.single ⟨hcΩ, Or.inl (omegaNbr_subset_omegaStarNbr_gen hΩ K hnbr)⟩
+      exact Relation.ReflTransGen.single ⟨hcΩ, Or.inl (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ K hnbr)⟩
   exact sigmaStarNorm_le_sigmaNorm K
     (T7A.mem_sigmaStarNorm_of_conj hΩ.conjInvariant hK hmem)
 
@@ -519,11 +508,11 @@ theorem Q_le_ht (cfg : FrameQCfg K z J zJ Q E S) : Q ≤ firstFactor K := by
 theorem E_sylow (cfg : FrameQCfg K z J zJ Q E S) : IsSylow2In E Q := by
   have hQH : Q ≤ sigmaGen K := (cfg.Q_le_ht).trans cfg.ht_le
   have hHs : IsSylow2In (S ⊓ sigmaGen K) (sigmaGen K) :=
-    isSylow2In_inf_of_le_normalizer cfg.hS Subgroup.le_normalizer le_rfl
+    Sec7.isSylow2In_inf_of_normal cfg.hS Subgroup.le_normalizer le_rfl
   have hn : sigmaGen K ≤ Subgroup.normalizer (Q : Set T) := by
     rw [cfg.hQ]
     exact fun x hx => normalizer_le_normalizer_oddTwoCoreIn _ (cfg.hs_le_normalizer_ht hx)
-  have h := isSylow2In_inf_of_le_normalizer hHs hQH hn
+  have h := Sec7.isSylow2In_inf_of_normal hHs hQH hn
   have hEq : (S ⊓ sigmaGen K) ⊓ Q = E := by
     rw [cfg.hE]
     ext x
@@ -610,5 +599,35 @@ theorem frameQCfg_of {T : Type} [Group T] [Finite T] {K : Subgroup T} {z : T} {J
     {zJ : T} {S : Subgroup T} (cfg : FrameCfg K z J zJ S) :
     FrameQCfg K z J zJ (oddTwoCoreIn (firstFactor K)) (oddTwoCoreIn (firstFactor K) ⊓ S) S :=
   { toFrameCfg := cfg, hQ := rfl, hE := rfl }
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Asc77.T3
+set_option linter.unusedSectionVars false
+variable {T : Type} [Group T]
+
+public theorem l3fac_le_firstFactor {K L : Subgroup T}
+    (hL : L ∈ aStar (CoreAssembly.conjClass K) K) : L ≤ firstFactor K :=
+  (le_omegaGen hL).trans le_sup_left
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+set_option linter.unusedSectionVars false
+variable {T : Type} [Group T]
+
+public theorem l3fac_hsN (K : Subgroup T) :
+    sigmaGen K ≤ Subgroup.normalizer (oddCoreOf (sigmaGen K) : Set T) := fun _ hg =>
+  mem_normalizer_iff_conjSub_eq.mpr
+    (Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer (Subgroup.le_normalizer hg))
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

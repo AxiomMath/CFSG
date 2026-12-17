@@ -33,7 +33,6 @@ public import CFSG.GH74.Generic.BProg.Stage2Frozen
 public import CFSG.GH74.Generic.BProg.Theta32
 public import CFSG.GH74.Generic.Gen4LiftJ
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFivePairRigid
-public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58Section
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCentral

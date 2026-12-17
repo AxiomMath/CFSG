@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.E3Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -13,14 +15,14 @@ variable {G : Type} [Group G] [Finite G]
 theorem s16c167_rk_le_mQuot_of_inf_eq_bot {V I C : Subgroup G} (hV : IsElemAbelian 2 V)
     (hI : I ≤ V) (hC : C ≤ V) (h : I ⊓ C = ⊥) : rk ↥I ≤ E3.mQuot V C := by
   have hIp : IsPGroup 2 ↥I :=
-    B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hI hV)
+    G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hI hV)
   have hcomm : ∀ a ∈ I, ∀ b ∈ C, a * b = b * a :=
-    fun a ha b hb => B2F.isElemAbelian_comm hV (hI ha) (hC hb)
-  have hcard := B2F.card_sup_mul_card_inf_of_commute (A := I) (B := C) hcomm
+    fun a ha b hb => RankThreeTheoremC.parity_comm hV (hI ha) (hC hb)
+  have hcard := card_sup_mul_card_inf_of_comm (A := I) (B := C) hcomm
   rw [h, Subgroup.card_bot, mul_one] at hcard
   have hle : Nat.card ↥(I ⊔ C) ≤ Nat.card ↥V :=
     Subgroup.card_le_of_le (sup_le hI hC)
-  have hVcard := E3.card_eq_two_pow_mul (B2F.isPGroup_of_isElemAbelian hV) hC
+  have hVcard := E3.card_eq_two_pow_mul (G92.isPGroup_two_of_elem hV) hC
   have hmul : Nat.card ↥I * Nat.card ↥C ≤ 2 ^ E3.mQuot V C * Nat.card ↥C := by
     rw [← hcard]
     exact hle.trans (le_of_eq hVcard)
@@ -127,18 +129,18 @@ theorem s16c167_mQuot_split {V I₁ I₂ E : Subgroup G} (hV : IsElemAbelian 2 V
     rw [hdisj] at hle
     exact le_bot_iff.mp hle
   have hVsplit : Nat.card V = Nat.card I₁ * Nat.card I₂ := by
-    have h := B2F.card_sup_mul_card_inf_of_commute (A := I₁) (B := I₂)
-      (fun a ha b hb => B2F.isElemAbelian_comm hV (h₁ ha) (h₂ hb))
+    have h := card_sup_mul_card_inf_of_comm (A := I₁) (B := I₂)
+      (fun a ha b hb => RankThreeTheoremC.parity_comm hV (h₁ ha) (h₂ hb))
     rwa [hdisj, Subgroup.card_bot, mul_one, hsup] at h
   have hEsplit : Nat.card E = Nat.card E₁ * Nat.card E₂ := by
-    have h := B2F.card_sup_mul_card_inf_of_commute (A := E₁) (B := E₂)
-      (fun a ha b hb => B2F.isElemAbelian_comm hV (hE₁V ha) (hE₂V hb))
+    have h := card_sup_mul_card_inf_of_comm (A := E₁) (B := E₂)
+      (fun a ha b hb => RankThreeTheoremC.parity_comm hV (hE₁V ha) (hE₂V hb))
     rwa [hdisjE, Subgroup.card_bot, mul_one, ← hEs] at h
-  have hVp : IsPGroup 2 ↥V := B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥V := G92.isPGroup_two_of_elem hV
   have hI₁p : IsPGroup 2 ↥I₁ :=
-    B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono h₁ hV)
+    G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono h₁ hV)
   have hI₂p : IsPGroup 2 ↥I₂ :=
-    B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono h₂ hV)
+    G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono h₂ hV)
   have hVcard := E3.card_eq_two_pow_mul hVp hE
   have hI₁card := E3.card_eq_two_pow_mul hI₁p hE₁
   have hI₂card := E3.card_eq_two_pow_mul hI₂p hE₂
@@ -158,7 +160,7 @@ theorem s16c167_mQuot_split {V I₁ I₂ E : Subgroup G} (hV : IsElemAbelian 2 V
 theorem s16c167_eq_of_mQuot_le {V B E : Subgroup G} (hV : IsElemAbelian 2 V) (hBE : B ≤ E)
     (hEV : E ≤ V) (h : E3.mQuot V B ≤ E3.mQuot V E) : E = B := by
   have hEp : IsPGroup 2 ↥E :=
-    B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hEV hV)
+    G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hEV hV)
   have hadd := E3.mQuot_add hBE hEV
   have hzero : E3.mQuot E B = 0 := by omega
   exact ((E3.mQuot_eq_zero_iff hEp hBE).1 hzero).symm

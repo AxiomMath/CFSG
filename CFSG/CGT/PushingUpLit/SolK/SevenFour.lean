@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolK.NoIndexThree
 public import CFSG.CGT.PushingUpLit.SolK.OrbitIndex
 public import CFSG.CGT.PushingUpLit.SolK.FourC
 public import CFSG.CGT.PushingUpLit.SolK.FourD
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,7 +46,7 @@ theorem no_index_three_CMOf (hT : TightData S) (hR : RSmall S) (hn : n = 3) {y :
     show ((h : G) * (q : G) * (h : G)⁻¹) ∈ pCoreOf 2 M
     exact pCoreOf_normalized M h.2.1 hq⟩
   have hQ2 : IsPGroup 2 Q :=
-    (isPGroup_pCoreOf' M).of_equiv (Subgroup.subgroupOfEquivOfLe hQC).symm
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).of_equiv (Subgroup.subgroupOfEquivOfLe hQC).symm
   let ψ : ↥(CMOf M y) →* Perm (Fin (2 * n + 1)) :=
     S.θ.comp (Subgroup.inclusion (inf_le_left : CMOf M y ≤ M))
   have hψ : ∀ h : ↥(CMOf M y), ψ h = S.θ ⟨(h : G), h.2.1⟩ := fun h => rfl
@@ -110,7 +111,7 @@ theorem centralizer_le_M_of_len_four_seven (hT : TightData S) (hQe : QElem S) (h
       (fun p hp => Subgroup.mem_centralizer_iff.1 hz.2 p hp)
   have hB : Subgroup.zpowers (w * r) ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
   have hB2 : IsPGroup 2 (Subgroup.zpowers (w * r)) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 hxQ)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 hxQ)
   have hcons := centralizer_two_constrained S.hyp.charTwo hB hB2
   have hxE : w * r ∈ E := by
     have hxK : w * r ∈ CGOf (w * r) := S.Q_le_CGOf hT hxQ hxQ
@@ -188,7 +189,7 @@ theorem centralizer_le_M_of_len_four_seven (hT : TightData S) (hQe : QElem S) (h
   have hCGy : CGOf y ≤ M := fun k hk =>
     ((S.centralizer_eq_of_len S.hyp.charTwo hT hyQ hy1 hl6 (by norm_num) (by norm_num)).2)
       (Subgroup.centralizer_le_normalizer _ hk)
-  obtain ⟨g, hgK, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hKM
+  obtain ⟨g, hgK, hgM⟩ := not_le_iff_exists_mem_notMem.1 hKM
   have hP : ∀ k ∈ CGOf (w * r), ∀ p ∈ pCoreOf 2 (CGOf (w * r)),
       k * p * k⁻¹ ∈ pCoreOf 2 (CGOf (w * r)) := fun k hk p hp => pCoreOf_normalized _ hk hp
   have hy'E : g * y * g⁻¹ ∈ E := center_conj_mem hP hgK hyE

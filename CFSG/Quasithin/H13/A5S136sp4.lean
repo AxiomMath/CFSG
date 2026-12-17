@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.A5S136sp3
 public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Std
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -15,33 +20,6 @@ open CFSG.QuasithinUnique.Lin2.Five (tauSp coe_tauSp tauAut tauAut_proj tauMat_a
   tauPair_ι₀ tauPair_ι₁ tauPair_ι₂ tauPair_ι₃)
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem exists_pow_eq_of_charTwo [CharP K 2] (ρ : K ≃+* K) : ∃ m : ℕ, ∀ c, ρ c = c ^ 2 ^ m := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  have hK : Nat.card K = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  obtain ⟨φ, hφ, hord, hzp, -⟩ :=
-    finite_field_automorphism_fixed_field_cardinality Nat.prime_two n.pos hK
-  have hfin : IsOfFinOrder φ := orderOf_pos_iff.mp (by rw [hord]; exact n.pos)
-  obtain ⟨m, hm⟩ := (Submonoid.mem_powers_iff _ _).mp
-    (hfin.mem_powers_iff_mem_zpowers.mpr (hzp ▸ Subgroup.mem_top ρ))
-  have hpow : ∀ (j : ℕ) (c : K), (φ ^ j) c = c ^ 2 ^ j := by
-    intro j
-    induction j with
-    | zero => intro c; simp
-    | succ j ih =>
-      intro c
-      rw [pow_succ]
-      show (φ ^ j) (φ c) = _
-      rw [ih, hφ, ← pow_mul, ← pow_succ']
-  exact ⟨m, fun c => by rw [← hm, hpow]⟩
-
-omit [Finite K] in
-theorem diagHom_torusHom (s : Fin 2 → Kˣ) :
-    diagHom 2 K ⟨SymplecticTorusWeyl.torusHom s, torus_le_borelSubgroup ⟨s, rfl⟩⟩ = s := by
-  funext i
-  apply Units.ext
-  simp [diagHom, diagEntry, SymplecticTorusWeyl.coe_torusHom]
 
 omit [Finite K] in
 theorem diagHom_eq_one_iff (b : borelSubgroup 2 K) :
@@ -60,16 +38,6 @@ theorem tauSp_torusHom [CharP K 2] (s : Fin 2 → Kˣ) :
     simp [tauMat_apply, CFSG.QuasithinUnique.Lin2.Five.tauPair, tauT, mul_comm]
 
 omit [Finite K] in
-theorem fieldSp_torusHom (σ : K ≃+* K) (s : Fin 2 → Kˣ) :
-    fieldSp 2 K σ (SymplecticTorusWeyl.torusHom s) =
-      SymplecticTorusWeyl.torusHom (fun i => Units.map (σ : K →* K) (s i)) := by
-  apply SymplecticTorusWeyl.statedSp_ext
-  rw [coe_fieldSp, SymplecticTorusWeyl.coe_torusHom, SymplecticTorusWeyl.coe_torusHom]
-  ext r c
-  rcases r with r | r <;> rcases c with c | c <;>
-    by_cases hrc : r = c <;> simp [hrc]
-
-omit [Finite K] in
 theorem tauSp_mem_borel [CharP K 2] {b : StatedSp 2 K} (hb : b ∈ borelSubgroup 2 K) :
     tauSp b ∈ borelSubgroup 2 K := by
   obtain ⟨u, hu, s, rfl⟩ := Sp4.borelSubgroup_decomp hb
@@ -81,7 +49,7 @@ omit [Finite K] in
 theorem fieldSp_mem_borel [CharP K 2] (σ : K ≃+* K) {b : StatedSp 2 K}
     (hb : b ∈ borelSubgroup 2 K) : fieldSp 2 K σ b ∈ borelSubgroup 2 K := by
   obtain ⟨u, hu, s, rfl⟩ := Sp4.borelSubgroup_decomp hb
-  rw [map_mul, fieldSp_torusHom]
+  rw [map_mul, F7Two.sp4_fieldSp_torusHom]
   exact (borelSubgroup 2 K).mul_mem
     (unipotent_le_borelSubgroup (Sp4.fieldSp_mem_unipotent σ hu)) (torus_le_borelSubgroup ⟨_, rfl⟩)
 
@@ -101,7 +69,7 @@ theorem diagHom_tauSp [CharP K 2] {b : StatedSp 2 K} (hb : b ∈ borelSubgroup 2
   have h2 : (⟨u * SymplecticTorusWeyl.torusHom s, hb⟩ : borelSubgroup 2 K) =
       ⟨u, unipotent_le_borelSubgroup hu⟩ *
         ⟨SymplecticTorusWeyl.torusHom s, torus_le_borelSubgroup ⟨_, rfl⟩⟩ := rfl
-  rw [h1, h2, map_mul, map_mul, diagHom_torusHom, diagHom_torusHom,
+  rw [h1, h2, map_mul, map_mul, LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom, LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom,
     (diagHom_eq_one_iff _).mpr (Sp4.tauSp_mem_unipotent hu), (diagHom_eq_one_iff _).mpr hu,
     one_mul, one_mul]
 
@@ -120,29 +88,13 @@ theorem diagHom_fieldSp [CharP K 2] (σ : K ≃+* K) {b : StatedSp 2 K}
     Subtype.ext (by
       show fieldSp 2 K σ (u * SymplecticTorusWeyl.torusHom s) = fieldSp 2 K σ u *
         SymplecticTorusWeyl.torusHom (fun i => Units.map (σ : K →* K) (s i))
-      rw [map_mul, fieldSp_torusHom])
+      rw [map_mul, F7Two.sp4_fieldSp_torusHom])
   have h2 : (⟨u * SymplecticTorusWeyl.torusHom s, hb⟩ : borelSubgroup 2 K) =
       ⟨u, unipotent_le_borelSubgroup hu⟩ *
         ⟨SymplecticTorusWeyl.torusHom s, torus_le_borelSubgroup ⟨_, rfl⟩⟩ := rfl
-  rw [h1, h2, map_mul, map_mul, diagHom_torusHom, diagHom_torusHom,
+  rw [h1, h2, map_mul, map_mul, LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom, LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom,
     (diagHom_eq_one_iff _).mpr (Sp4.fieldSp_mem_unipotent σ hu), (diagHom_eq_one_iff _).mpr hu,
     one_mul, one_mul]
-
-theorem pow_eq_pow_mod_three {G : Type*} [Monoid G] {x : G} (hx : x ^ 3 = 1) (n : ℕ) :
-    x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one]
-
-theorem eq_one_of_cube_sq {G : Type*} [Group G] {x : G} (h3 : x ^ 3 = 1) (h2 : x ^ 2 = 1) :
-    x = 1 := by
-  calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; group
-
-theorem two_pow_mod_three (m : ℕ) : 2 ^ m % 3 = 1 ∨ 2 ^ m % 3 = 2 := by
-  have h : ¬ 3 ∣ 2 ^ m := fun h3 => by
-    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-      (Nat.prime_three.dvd_of_dvd_pow h3)
-    omega
-  omega
 
 omit [Finite K] in
 theorem arith5 {m : ℕ} (ε : Bool) {a b : Fin 2 → Kˣ} (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1)
@@ -216,7 +168,7 @@ theorem model5 [CharP K 2] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
     (hh3 : h ^ 3 = 1) : α h * h ∈ projUnipotent 2 K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨σ, u, s, ε, hu, rfl⟩ := Sp4.exists_standard_form hn hK hα
-  obtain ⟨m, hm⟩ := exists_pow_eq_of_charTwo σ
+  obtain ⟨m, hm⟩ := exists_frob_pow σ
   have hinj := proj_injective (f := n) (r := 2) hn (by norm_num) hK
   set g := u * SymplecticTorusWeyl.torusHom s with hg
   set α₀ : MulAut (StatedProj (StatedSp 2 K)) :=
@@ -298,7 +250,7 @@ theorem clause5 {X : Type} [Group X] [Finite X] {f : ℕ} (hf : 2 ≤ f)
     (h : X) (hhN : h ∈ Subgroup.normalizer ((P : Subgroup X) : Set X)) (hh3 : h ^ 3 = 1) :
     α h * h ∈ (P : Subgroup X) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hX
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨U, hU⟩ := exists_sylow_projUnipotent (r := 2) (K := K) 2 (by norm_num)
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_sylow e P U

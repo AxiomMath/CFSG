@@ -5,6 +5,9 @@ public import Mathlib.GroupTheory.Perm.ViaEmbedding
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Complement
 public import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -128,7 +131,7 @@ theorem T0_comm_f0 : ∀ x ∈ T0list, x * f0 = f0 * x := by
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl <;> decide +kernel
 
-theorem unique_swap : ∀ x ∈ T0list, x.support.card = 2 → (∀ y ∈ P0list, y * x = x * y) → x = f0 := by
+theorem unique_swap : ∀ x ∈ T0list, x.supportFinset.card = 2 → (∀ y ∈ P0list, y * x = x * y) → x = f0 := by
   intro x hx h1 h2
   rw [mem_T0list_iff] at hx
   simp only [P0list, List.forall_mem_cons] at h2
@@ -154,7 +157,7 @@ theorem unique_central_involution : ∀ z ∈ P0list, z ^ 2 = 1 → z ≠ 1 →
     | exact absurd c5 (by decide +kernel)
     | rfl
 
-theorem f0_mul_r_sq_support : (f0 * r ^ 2).support.card = 6 := by decide +kernel
+theorem f0_mul_r_sq_support : (f0 * r ^ 2).supportFinset.card = 6 := by decide +kernel
 
 theorem f0_mul_r_sq_sq : (f0 * r ^ 2) ^ 2 = 1 := by decide +kernel
 
@@ -163,7 +166,7 @@ section General
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
 theorem cycleType_replicate_two (σ : Perm α) (h : σ ^ 2 = 1) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 2) 2 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 2) 2 := by
   have hall : ∀ n ∈ σ.cycleType, n = 2 := by
     intro n hn
     have h1 : n ∣ orderOf σ := Equiv.Perm.dvd_of_mem_cycleType hn
@@ -251,7 +254,7 @@ theorem split_unique (hg : ∀ x : S7, x ∈ (T : Subgroup S7) ↔ g⁻¹ * x * 
     (hc : ∀ x ∈ (T : Subgroup S7) ⊓ alternatingGroup (Fin 7), x * f = f * x) :
     f = g * f0 * g⁻¹ := by
   have h1 : g⁻¹ * f * g ∈ T0list := (hg f).mp hfT
-  have h2 : (g⁻¹ * f * g).support.card = 2 := by
+  have h2 : (g⁻¹ * f * g).supportFinset.card = 2 := by
     rw [← Equiv.Perm.sum_cycleType, cycleType_conj_inv, hf]
     rfl
   have h3 : ∀ y ∈ P0list, y * (g⁻¹ * f * g) = (g⁻¹ * f * g) * y := by
@@ -705,32 +708,32 @@ theorem inv1_cycleType : inv1.cycleType = {2} :=
 
 theorem inv2_cycleType : inv2.cycleType = {2, 2} := by
   rw [cycleType_replicate_two inv2 (by decide +kernel)]
-  have : inv2.support.card = 4 := by decide +kernel
+  have : inv2.supportFinset.card = 4 := by decide +kernel
   rw [this]
   rfl
 
 theorem inv3_cycleType : inv3.cycleType = {2, 2, 2} := by
   rw [cycleType_replicate_two inv3 (by decide +kernel)]
-  have : inv3.support.card = 6 := by decide +kernel
+  have : inv3.supportFinset.card = 6 := by decide +kernel
   rw [this]
   rfl
 
 theorem involution_cycleType (u : S7) (hu : u ^ 2 = 1) (hne : u ≠ 1) :
     u.cycleType = {2} ∨ u.cycleType = {2, 2} ∨ u.cycleType = {2, 2, 2} := by
   have h := cycleType_replicate_two u hu
-  have hle : u.support.card ≤ 7 := by
-    simpa using Finset.card_le_univ u.support
-  have hpos : 0 < u.support.card := by
+  have hle : u.supportFinset.card ≤ 7 := by
+    simpa using Finset.card_le_univ u.supportFinset
+  have hpos : 0 < u.supportFinset.card := by
     rw [Finset.card_pos]
     by_contra h0
-    rw [Finset.not_nonempty_iff_eq_empty, Equiv.Perm.support_eq_empty_iff] at h0
+    rw [Finset.not_nonempty_iff_eq_empty, Equiv.Perm.supportFinset_eq_empty_iff] at h0
     exact hne h0
-  have heven : 2 * (u.support.card / 2) = u.support.card := by
+  have heven : 2 * (u.supportFinset.card / 2) = u.supportFinset.card := by
     have hs := Equiv.Perm.sum_cycleType u
     rw [h, Multiset.sum_replicate, smul_eq_mul] at hs
     omega
   rw [h]
-  have hk : u.support.card / 2 = 1 ∨ u.support.card / 2 = 2 ∨ u.support.card / 2 = 3 := by omega
+  have hk : u.supportFinset.card / 2 = 1 ∨ u.supportFinset.card / 2 = 2 ∨ u.supportFinset.card / 2 = 3 := by omega
   rcases hk with hk | hk | hk <;> rw [hk]
   · left; rfl
   · right; left; rfl
@@ -937,7 +940,7 @@ theorem rsq_fix : ∀ i : Fin 7, 4 ≤ i.val → (r ^ 2) i = i := by decide +ker
 
 theorem rsq_sq : (r ^ 2) ^ 2 = 1 := by decide +kernel
 
-theorem rsq_support : (r ^ 2).support.card = 4 := by decide +kernel
+theorem rsq_support : (r ^ 2).supportFinset.card = 4 := by decide +kernel
 
 theorem rsq_cycleType : (r ^ 2 : S7).cycleType = {2, 2} := by
   rw [cycleType_replicate_two _ rsq_sq, rsq_support]
@@ -1351,10 +1354,10 @@ theorem rho6_comm_cmp6 (σ : Perm (Fin 4)) : rho6 σ * cmp6 = cmp6 * rho6 σ := 
 theorem c0_sq : c0 ^ 2 = 1 := by
   rw [pow_two, c0, ← map_mul, cmp6_sq, map_one]
 
-theorem c0_support : c0.support = Finset.univ.image ι6 := by
+theorem c0_support : c0.supportFinset = Finset.univ.image ι6 := by
   apply Finset.eq_of_subset_of_card_le
   · intro x hx
-    rw [Equiv.Perm.mem_support] at hx
+    rw [Equiv.Perm.mem_supportFinset_iff] at hx
     by_contra hxn
     have hx6 : 6 ≤ x.val := by
       by_contra h
@@ -1364,10 +1367,10 @@ theorem c0_support : c0.support = Finset.univ.image ι6 := by
       rfl
     exact hx (emb6_apply_of_ge cmp6 x hx6)
   · rw [Finset.card_image_of_injective _ ι6.injective]
-    have h1 : (Finset.univ.image ι6 : Finset (Fin 7)) ⊆ c0.support := by
+    have h1 : (Finset.univ.image ι6 : Finset (Fin 7)) ⊆ c0.supportFinset := by
       intro y hy
       obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp hy
-      rw [Equiv.Perm.mem_support]
+      rw [Equiv.Perm.mem_supportFinset_iff]
       intro h
       rw [c0, emb6_apply] at h
       exact cmp6_ne x (ι6.injective h)
@@ -1809,7 +1812,7 @@ theorem cW_sq : cW ^ 2 = 1 := by decide +kernel
 
 theorem cW_cycleType : cW.cycleType = {2, 2, 2} := by
   rw [cycleType_replicate_two cW cW_sq]
-  have : cW.support.card = 6 := by decide +kernel
+  have : cW.supportFinset.card = 6 := by decide +kernel
   rw [this]
   rfl
 
@@ -1886,7 +1889,7 @@ end WType
 
 section WType2
 
-theorem cW_unique : ∀ y ∈ C48list, y * (s * f0) = (s * f0) * y → y.support.card = 6 → y = cW := by
+theorem cW_unique : ∀ y ∈ C48list, y * (s * f0) = (s * f0) * y → y.supportFinset.card = 6 → y = cW := by
   intro y hy
   obtain ⟨d, hd, e, he, rfl⟩ := mem_C48list_iff.mp hy
   rw [mem_D8list_iff] at hd
@@ -1916,7 +1919,7 @@ theorem normalizer_le_centralizer_cW :
       _ = x * ((x⁻¹ * (s * f0) * x) * cW) * x⁻¹ := by rw [← hc2]
       _ = (s * f0) * (x * cW * x⁻¹) := by group
   have h3 : x * cW * x⁻¹ ∈ C48list := mem_C48list_of_commute h1
-  have h4 : (x * cW * x⁻¹).support.card = 6 := by
+  have h4 : (x * cW * x⁻¹).supportFinset.card = 6 := by
     rw [← Equiv.Perm.sum_cycleType, Equiv.Perm.cycleType_conj, cW_cycleType]
     rfl
   have h5 : x * cW * x⁻¹ = cW := cW_unique _ h3 h2 h4
@@ -2036,53 +2039,6 @@ end VType
 section VType2
 
 open scoped Pointwise
-
-theorem card_sup_of_le_normalizer' {G : Type*} [Group G] (S Z : Subgroup G)
-    (hZ : Z ≤ normalizer (S : Set G)) (hd : Disjoint S Z) :
-    Nat.card ↥(S ⊔ Z) = Nat.card ↥S * Nat.card ↥Z := by
-  have hcoe : ((S ⊔ Z : Subgroup G) : Set G) = (S : Set G) * (Z : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left S Z hZ
-  have hc : (S.subgroupOf (S ⊔ Z)).IsComplement' (Z.subgroupOf (S ⊔ Z)) := by
-    apply Subgroup.isComplement'_of_disjoint_and_mul_eq_univ
-    · rw [Subgroup.disjoint_def]
-      intro x hx hx'
-      exact Subtype.ext (Subgroup.disjoint_def.mp hd hx hx')
-    · apply Set.eq_univ_of_forall
-      intro x
-      have hx : (x : G) ∈ ((S ⊔ Z : Subgroup G) : Set G) := x.2
-      rw [hcoe] at hx
-      obtain ⟨s, hs, z, hz, hsz⟩ := hx
-      exact ⟨⟨s, Subgroup.mem_sup_left hs⟩, hs, ⟨z, Subgroup.mem_sup_right hz⟩, hz, Subtype.ext hsz⟩
-  have h := hc.card_mul_card
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv] at h
-  exact h.symm
-
-theorem mem_sup_of_commute' {G : Type*} [Group G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-        one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-          refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-          have := hc h₂ hh₂ k₁ hk₁
-          calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-            _ = h₁ * (h₂ * k₁) * k₂ := by rw [this]
-            _ = h₁ * h₂ * (k₁ * k₂) := by group
-        inv_mem' := by
-          rintro _ ⟨h, hh, k, hk, rfl⟩
-          refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-          exact Commute.mul_inv (hc h hh k hk) }
-    have hle : H ⊔ K ≤ S :=
-      sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by simp⟩)
-        (fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩)
-    exact hle hx
-  · rintro ⟨h, hh, k, hk, rfl⟩
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hh) (Subgroup.mem_sup_right hk)
 
 theorem emb4_comm_f0 (σ : Perm (Fin 4)) : emb4 σ * f0 = f0 * emb4 σ := by
   apply Equiv.Perm.Disjoint.commute
@@ -2210,7 +2166,7 @@ theorem card_zpowers_tt : Nat.card (Subgroup.zpowers tt) = 2 := by
   exact orderOf_eq_prime (by rw [pow_two]; exact tt_sq) (by decide +kernel)
 
 theorem card_AA_sup_tt : Nat.card ↥(AA ⊔ Subgroup.zpowers tt) = 24 := by
-  rw [card_sup_of_le_normalizer' AA (Subgroup.zpowers tt)
+  rw [lemma101_natCard_sup_eq_mul AA (Subgroup.zpowers tt)
     (Subgroup.zpowers_le.mpr tt_mem_normalizer_AA) AA_inf_zpowers_tt, card_AA, card_zpowers_tt]
 
 end VType3
@@ -2312,9 +2268,6 @@ theorem ι3_val (x : Fin 3) : (ι3 x).val = x.val + 4 := rfl
 theorem emb3_apply (σ : Perm (Fin 3)) (x : Fin 3) : emb3 σ (ι3 x) = ι3 (σ x) := by
   classical
   exact Equiv.Perm.viaEmbedding_apply σ _ x
-
-theorem emb3_apply_of_ge' (σ : Perm (Fin 3)) (x : Fin 7) (hx : x.val < 4) : emb3 σ x = x :=
-  emb3_apply_of_lt σ x hx
 
 theorem sign_emb3 (σ : Perm (Fin 3)) : sign (emb3 σ) = sign σ := by
   let _ : DecidablePred (fun x => x ∈ Set.range ι3) := fun x => Classical.propDecidable _
@@ -2474,7 +2427,7 @@ theorem card_XX : Nat.card XX = 3 := by
   exact c3_order
 
 theorem card_XX_sup_tt : Nat.card ↥(XX ⊔ Subgroup.zpowers tt) = 6 := by
-  rw [card_sup_of_le_normalizer' XX (Subgroup.zpowers tt)
+  rw [lemma101_natCard_sup_eq_mul XX (Subgroup.zpowers tt)
     (Subgroup.zpowers_le.mpr tt_mem_normalizer_XX) XX_inf_zpowers_tt, card_XX, card_zpowers_tt]
 
 theorem XXt_equiv : Nonempty (↥(XX ⊔ Subgroup.zpowers tt) ≃* Perm (Fin 3)) := by
@@ -2676,7 +2629,7 @@ theorem disjoint_zpowers_tt (K : Subgroup S7) (hK : tt ∉ K) : Disjoint K (Subg
   · exact absurd (h ▸ hyK) hK
 
 theorem card_AA_sup_XX : Nat.card ↥(AA ⊔ XX) = 36 := by
-  rw [card_sup_of_le_normalizer' AA XX XX_le_normalizer_AA (disjoint_iff.mpr AA_inf_XX), card_AA,
+  rw [lemma101_natCard_sup_eq_mul AA XX XX_le_normalizer_AA (disjoint_iff.mpr AA_inf_XX), card_AA,
     card_XX]
 
 theorem XX_mem_decomp : ∀ x ∈ XX, x = 1 ∨ x = swap 4 5 * swap 5 6 ∨ x = (swap 4 5 * swap 5 6) ^ 2 := by
@@ -2694,7 +2647,7 @@ theorem XX_mem_decomp : ∀ x ∈ XX, x = 1 ∨ x = swap 4 5 * swap 5 6 ∨ x = 
 
 theorem tt_not_mem_AA_sup_XX : tt ∉ AA ⊔ XX := by
   intro h
-  obtain ⟨a, ha, x, hx, hax⟩ := (mem_sup_of_commute' AA_comm_XX).mp h
+  obtain ⟨a, ha, x, hx, hax⟩ := (reduce_mem_sup_of_commute AA_comm_XX).mp h
   have hx4 : 4 ≤ (x 4).val ∧ 4 ≤ (x 5).val := by
     rcases XX_mem_decomp x hx with rfl | rfl | rfl <;> decide +kernel
   have h4 : tt 4 = x 4 := by
@@ -2716,7 +2669,7 @@ theorem tt_mem_normalizer_sup : tt ∈ normalizer ((AA ⊔ XX : Subgroup S7) : S
   Subgroup.inf_normalizer_le_normalizer_sup AA XX ⟨tt_mem_normalizer_AA, tt_mem_normalizer_XX⟩
 
 theorem card_gen : Nat.card ↥((AA ⊔ XX) ⊔ Subgroup.zpowers tt) = 72 := by
-  rw [card_sup_of_le_normalizer' (AA ⊔ XX) (Subgroup.zpowers tt)
+  rw [lemma101_natCard_sup_eq_mul (AA ⊔ XX) (Subgroup.zpowers tt)
     (Subgroup.zpowers_le.mpr tt_mem_normalizer_sup)
     (disjoint_zpowers_tt _ tt_not_mem_AA_sup_XX), card_AA_sup_XX, card_zpowers_tt]
 

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.M24G.Img
 public import Certificates.Data.CFSGNative.AS91.M24Geom
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -88,11 +89,6 @@ theorem field24_byteTab {t : List Nat} (ht : ∀ x ∈ t, x < 24) (k : Nat) {b :
     exact byteImg_lt ht _ a)]
   simp [List.getD_eq_getElem?_getD, hb]
 
-theorem arr_getElem! (xs : Array Nat) (i : Nat) : xs[i]! = xs.toList.getD i 0 := by
-  rcases xs with ⟨l⟩
-  rw [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-  rfl
-
 theorem byte_foldl (t : Array Nat) (m o : Nat) :
     ((List.range 8).map (o + ·)).foldl
         (orStep (fun i => m.testBit i) (fun i => 1 <<< t[i]!)) 0 =
@@ -104,7 +100,7 @@ theorem byte_foldl (t : Array Nat) (m o : Nat) :
     have e : (256 : Nat) = 2 ^ 8 := by decide
     simp only [e, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, hj', decide_true,
       Bool.true_and]
-  · simp only [arr_getElem!]
+  · simp only [get!_nat]
 
 theorem range24 : List.range 24 =
     ((List.range 8).map (0 + ·) ++ (List.range 8).map (8 + ·)) ++ (List.range 8).map (16 + ·) := by

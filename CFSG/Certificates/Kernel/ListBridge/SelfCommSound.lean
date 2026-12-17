@@ -8,7 +8,6 @@ import CFSG.Certificates.Kernel.BfsPinBaseSound
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
-import CFSG.Certificates.Kernel.BfsPinSound
 
 public section
 
@@ -89,7 +88,7 @@ theorem commutatorCheck_of_K {gK gU KL UL : List (Equiv.Perm (Fin n))}
     have e := Nat.eq_of_beq_eq_true (allN_spec hpow i hi)
     have h1 := prep_psqK hn32 hr k
     rw [e] at h1
-    exact prep_unique h1 (prep_pidn hn hw)
+    exact Suz27216.suzPrep_eq h1 (prep_pidn hn hw)
   · refine normalizes_of_gens _ U fun s hs u hu => ?_
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hs
     have hGj := hGK j (hlK ▸ hj)
@@ -109,14 +108,14 @@ theorem commutatorCheck_of_K {gK gU KL UL : List (Equiv.Perm (Fin n))}
     have h := allN_spec hcomm i hi
     rw [Orb.strictB_eq] at h
     have hcube : pcomp n w (mask w) (TK i) (pcomp n w (mask w) (TK i) (TK i)) = pidn n w := by
-      refine eq_of_prep (canonK_pcomp (hcanK i hi) (canonK_pcomp (hcanK i hi) (hcanK i hi))) hcid
+      refine KC.ThreeChain.code_eq_of_prep (canonK_pcomp (hcanK i hi) (canonK_pcomp (hcanK i hi) (hcanK i hi))) hcid
         (prep_pcomp hn32 hr (prep_pcomp hn32 hr hr)) ?_
       rw [← pow_three, h3]
       exact prep_pidn hn hw
     have hne : Nat.beq (TK i) (pidn n w) = false := by
       cases hb : Nat.beq (TK i) (pidn n w)
       · rfl
-      · refine absurd (prep_unique hr ?_) h1
+      · refine absurd (Suz27216.suzPrep_eq hr ?_) h1
         rw [Nat.eq_of_beq_eq_true hb]
         exact prep_pidn hn hw
     rw [hcube, Nat.beq_refl, hne] at h

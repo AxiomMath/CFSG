@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf29ExitCas
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf11Twin
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf63Gen
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf9Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,27 +28,6 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinCentRes
 section C22
 
 variable {n : ℕ}
-
-theorem holder22C_mem_zpowers_invol {T : Type*} [Group T] {b a : T} (hb : b * b = 1)
-    (ha : a ∈ Subgroup.zpowers b) : a = 1 ∨ a = b := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have hb2 : b ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hb
-  have hk : b ^ k = b ^ (k % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 2, zpow_add, zpow_mul, hb2, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [hk, h]; simp
-  · right; rw [hk, h]; simp
-
-theorem holder22C_isPGroup_zpowers {T : Type*} [Group T] {x : T} (h : x * x = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  show (g : T) ^ 2 ^ 1 = 1
-  rw [← hm, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  have : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-  rw [show ((2 : ℕ) : ℤ) = 2 from rfl, this, one_zpow]
 
 theorem v3_class_of_layer (h4 : Thm4RTwinBelow 3 n) {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y}
     {S : Sylow 2 R} {t : Y} {K K' K₃ : Subgroup Y} {u₁ u₂ u₃ : Y}
@@ -124,8 +107,8 @@ theorem v3_class_of_layer (h4 : Thm4RTwinBelow 3 n) {Y : Type} [Group Y] [Finite
   have hxtsq : (x * t₂ * x⁻¹) * (x * t₂ * x⁻¹) = 1 := by
     calc (x * t₂ * x⁻¹) * (x * t₂ * x⁻¹) = x * (t₂ * t₂) * x⁻¹ := by group
       _ = 1 := by rw [ht₂sq]; group
-  have hP2 : IsPGroup 2 (Subgroup.zpowers tc₂) := holder22C_isPGroup_zpowers htc₂sq
-  have hQ2 : IsPGroup 2 (Subgroup.zpowers (x * t₂ * x⁻¹)) := holder22C_isPGroup_zpowers hxtsq
+  have hP2 : IsPGroup 2 (Subgroup.zpowers tc₂) := isPGroup_two_zpowers_of_mul_self htc₂sq
+  have hQ2 : IsPGroup 2 (Subgroup.zpowers (x * t₂ * x⁻¹)) := isPGroup_two_zpowers_of_mul_self hxtsq
   have hmk : (QuotientGroup.mk' (classicalInvolutionOddCore
       ↥(coreHull (CoreAssembly.conjClass (tightCore R)) (u₁ * u₂)))) tc₂ =
       (QuotientGroup.mk' (classicalInvolutionOddCore
@@ -142,7 +125,7 @@ theorem v3_class_of_layer (h4 : Thm4RTwinBelow 3 n) {Y : Type} [Group Y] [Finite
     rw [← hn]
     exact conj_mem_conjSub (Subgroup.mem_zpowers tc₂)
   have hnx : n * tc₂ * n⁻¹ = x * t₂ * x⁻¹ := by
-    rcases holder22C_mem_zpowers_invol hxtsq hmem' with h | h
+    rcases mem_zpowers_involution hxtsq hmem' with h | h
     · exfalso
       apply htc₂ne
       have : tc₂ = n⁻¹ * (n * tc₂ * n⁻¹) * n := by group
@@ -186,8 +169,8 @@ theorem centU3_of_layerNorm (h4 : Thm4RTwinBelow 3 n) {Y : Type} [Group Y] [Fini
       _ = u₁ * u₂ := by group
   have hdN : (γ⁻¹ * c) ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u₁ * u₂, t} : Set Y)) : Set Y) := by
-    apply mem_normalizer_of_conjSub_eq
-    rw [← alphaOf_conjSub, T7A.conjSub_closure_pair, hdu, hdt]
+    apply Sec13.e4_mem_normalizer_of_conjSub_eq
+    rw [← alphaOf_conjSub, Asc77.conjSub_closure_pair, hdu, hdt]
   have := Subgroup.mul_mem _ (hNd hγL) hdN
   simpa using this
 
@@ -231,8 +214,8 @@ theorem v3LayerNormFrAllC (hS : V3Hyp51StarF n) (hG : V3LayerGenAllC n)
   have hB := hS Y R S t K K' K₃ u₁ u₂ u₃ hStd K₄ u₁ u₂ a₃ a₄ y hK₄ fr.h41 fr.h42 fr.h43 hd.hu₁.1 hd.hu₁.2 hd.hu₂.1
     hd.hu₂.2 h3 o3 h4' o4 hd.comm₁₂ c13 c14 c23 c24 c34 hy hne fr.hyc fr.hj
   have hge := hG Y R S t K K' K₃ u₁ u₂ u₃ hStd K₄ a₃ a₄ y fr W hWs hWu₁ hWu₂ hWa₃ hWa₄
-  have e3 : a₃ * a₃ = t := T7A.sq_eq_of_orderOf_four hd.hzK₃ h3 o3
-  have e4 : a₄ * a₄ = t := T7A.sq_eq_of_orderOf_four hz4 h4' o4
+  have e3 : a₃ * a₃ = t := U4.mul_self_eq_of_orderOf_four hd.hzK₃ h3 o3
+  have e4 : a₄ * a₄ = t := U4.mul_self_eq_of_orderOf_four hz4 h4' o4
   have hv : a₃ * a₄ ≠ 1 := by
     intro h
     have hinv : a₄ = a₃⁻¹ := eq_inv_of_mul_eq_one_right h

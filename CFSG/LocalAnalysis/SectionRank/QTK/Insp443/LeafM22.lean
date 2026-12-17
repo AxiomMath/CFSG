@@ -9,6 +9,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ProvedR
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PrimeCardSubgroupIntersection
 public import CFSG.Sporadic.J4
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Sporadic.J4_4
 
 public section
 
@@ -36,41 +39,6 @@ private theorem card_center_eq_one_or_three {K X : Type} [Group K] [Finite K] [G
   rcases (Nat.dvd_prime Nat.prime_three).mp hdvd3 with h | h
   · exact Or.inl h
   · exact Or.inr h
-
-private theorem isCyclic_sylow_three_of_not_nine_dvd
-    {A : Type*} [Group A] [Finite A] (h9 : ¬ 9 ∣ Nat.card A) :
-    ∀ S : Sylow 3 A, IsCyclic ↥(S : Subgroup A) := by
-  intro S
-  have hSdvd : Nat.card ↥(S : Subgroup A) ∣ Nat.card A := by
-    simpa using Subgroup.card_dvd_of_le (H := (S : Subgroup A)) (K := ⊤) le_top
-  have h9S : ¬ 9 ∣ Nat.card ↥(S : Subgroup A) := fun h => h9 (h.trans hSdvd)
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp S.isPGroup
-  have hnle : n ≤ 1 := by
-    by_contra h
-    apply h9S
-    have h2 : 2 ≤ n := by omega
-    rw [hn, show (9 : ℕ) = 3 ^ 2 by norm_num]
-    exact pow_dvd_pow 3 h2
-  have hn01 : n = 0 ∨ n = 1 := by omega
-  rcases hn01 with rfl | rfl
-  · have hS1 : Nat.card ↥(S : Subgroup A) = 1 := by simpa using hn
-    have : Subsingleton ↥(S : Subgroup A) := (Nat.card_eq_one_iff_unique.mp hS1).1
-    exact isCyclic_of_subsingleton
-  · have hS3 : Nat.card ↥(S : Subgroup A) = 3 := by simpa using hn
-    exact isCyclic_of_prime_card (p := 3) hS3
-
-private theorem not_isSporadic_J4_carrier_M22 :
-    ¬ IsSporadic .J4 (NativeSporadic.Carrier .M22) := by
-  intro hJ
-  obtain ⟨e⟩ := hJ
-  have h1 : Nat.card (NativeSporadic.Carrier .M22) = Nat.card NativeSporadic.J4 :=
-    Nat.card_congr e.toEquiv
-  rw [CFSG.Sporadic.J4.card_J4] at h1
-  have h2 : Nat.card (NativeSporadic.Carrier .M22) = 443520 := by
-    change Nat.card ↥NativeSporadic.M22 = 443520
-    exact CFSG.Sporadic.Mathieu.card_M22
-  rw [h2] at h1
-  norm_num at h1
 
 private theorem inf_center_eq_bot_of_eq_map_of_card {K X : Type} [Group K] [Finite K] [Group X]
     {L V MK : Subgroup K} (hK : KConf K L V MK) (e : K ⧸ Subgroup.center K ≃* X)
@@ -107,7 +75,7 @@ private theorem inf_center_eq_bot_of_eq_map_of_card {K X : Type} [Group K] [Fini
     · rcases (Nat.dvd_prime (p := 3) (m := r) Nat.prime_three).mp (by rwa [hZ3] at hrdiv) with h1 | h3
       · exact absurd h1 hr.ne_one
       · subst r
-        exact isCyclic_sylow_three_of_not_nine_dvd h9Q S
+        exact isCyclic_sylow_three_of_not_dvd h9Q S
   exact hK.inf_center_eq_bot hcyc
 
 private theorem inf_center_eq_bot_of_hexad
@@ -151,7 +119,7 @@ private theorem inf_center_eq_bot_of_hexad
       obtain ⟨eQ⟩ := nonempty_Mhex_quot_mulEquiv
       let φ : Q ≃* alternatingGroup (Fin 6) := ψ1.trans (ψ2.trans (ψ3.trans eQ))
       have hcenterQ : Subgroup.center Q = ⊥ :=
-        CFSG.Quasithin.F420.center_eq_bot_of_mulEquiv' φ
+        GorensteinWalter.center_eq_bot_of_mulEquiv φ
           (alternatingGroup.center_eq_bot (by norm_num))
       have hperf : Group.IsPerfect (↥L ⧸ CFSG.pCore 2 ↥L) := by
         let : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hK.perfect
@@ -196,7 +164,7 @@ theorem KConf.conclK_M22
     rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.nativeRow_M22]
     rfl
   have hJ4 : IsSporadic .J4 (NativeSporadic.Carrier .M22) → Z = ⊥ :=
-    fun hJ => (not_isSporadic_J4_carrier_M22 hJ).elim
+    fun hJ => (not_isSporadic_J4_of_M22 hJ).elim
   have hLZ : L ⊓ Z = ⊥ := by
     obtain ⟨g, hg | hg | hg⟩ := KConfig.m22_cases (hK.kConfig_bar.map_mulEquiv e)
     · exact inf_center_eq_bot_of_hexad hK e hg.2 hZcard h3A6

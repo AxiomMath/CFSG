@@ -12,18 +12,6 @@ namespace CFSG.GH74.GLS
 open Subgroup CFSG.GH74.GLS.Stage1.Thm6 CFSG.GH74.GLS.Stage1.Thm6.Glue
   CFSG.GH74.GLS.C3.Layer1.PumpCalc CFSG.GH74.GLS.C3.Layer1.P14
 
-theorem hasL2Model_gt_three {K : Type} [Group K] (h : HasL2Model K Odd) :
-    HasL2Model K (fun q => Odd q ∧ 3 < q) := by
-  obtain ⟨p, f, hp, hf, hq, hL⟩ := h
-  refine ⟨p, f, hp, hf, ⟨hq, ?_⟩, hL⟩
-  rcases hL with ⟨-, hadm, F, hF, hFin, hcard, ⟨e⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · have h1 : 1 < p ^ f := Nat.one_lt_pow (by omega) hp.one_lt
-    have h2 : (2, p ^ f) ≠ (2, 3) := hadm.2.2.2.2
-    have h3 : p ^ f ≠ 3 := fun h => h2 (by rw [h])
-    have h4 : (p ^ f) % 2 = 1 := Nat.odd_iff.1 hq
-    omega
-  all_goals exact absurd h0 (by norm_num)
-
 theorem b_prop14_h1_of_leaves
     (hL34 : B_gen4_noL34_elem)
     (hIV3 : ∀ (G : Type) [Group G] [Finite G], C3Hyp G →
@@ -50,7 +38,7 @@ theorem b_prop14_h1_of_leaves
   rcases hU2.2 with hmod | hA7 | hL34'
   ·
     have hmodel : HasL2Model ↥(bar x K) (fun q => Odd q ∧ 3 < q) :=
-      TwoThin.hasL2Model_of_mulEquiv e (hasL2Model_gt_three hmod)
+      TwoThin.hasL2Model_of_mulEquiv e (Generic.S1.Exo.nb_hasL2Model_gt_three hmod)
     have hnorm : (bar x K).Normal := normal_of_hasL2Model hrk3.le hc hmodel
     have c : Stage1.Thm6.Glue.Conf12B G x (bar x K) :=
       ⟨hGc.kproper.1, hGc.kproper.2.1, hx2, hc, hnorm, hrk3⟩

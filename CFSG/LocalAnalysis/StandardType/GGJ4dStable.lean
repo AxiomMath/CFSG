@@ -13,7 +13,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_8Defs
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.LinearUnitaryComps
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Derivation
@@ -48,19 +47,12 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
@@ -77,11 +69,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 public import Certificates.Certificate10
 public import Certificates.Certificate100
-public import Certificates.Certificate10050
 public import Certificates.Certificate101
 public import Certificates.Certificate102
 public import Certificates.Certificate103
@@ -95,13 +85,6 @@ public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3
 public import Certificates.Certificate3044
@@ -143,6 +126,20 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -174,7 +171,7 @@ private theorem j4d_exists_orthogonal_of_ncard
   by_contra hcon
   push Not at hcon
   have hγr : IsRoot τ γ := hΨ.isRoot γ hγ'
-  have hselfγ : iform γ γ = 2 := iform_self_eq_two_of_simplyLaced' hτ hγr
+  have hselfγ : iform γ γ = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hγr
   have hno : ∀ θ ∈ Ψ, ∀ ε ∈ Ψ, iform θ ε ≠ 0 := by
     intro θ hθ ε hε hzero
     obtain ⟨w, hw, hwθ⟩ := exists_weyl_smul_eq_of_mem_componentRoots hτ hγ' hθ
@@ -218,7 +215,7 @@ private theorem j4d_exists_orthogonal_of_ncard
     have hle := Set.ncard_le_ncard hsubset (Set.toFinite _)
     omega
   have hδr : IsRoot τ δ := hΨ.isRoot δ hδ
-  have hselfδ : iform δ δ = 2 := iform_self_eq_two_of_simplyLaced' hτ hδr
+  have hselfδ : iform δ δ = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hδr
   have hγneδ : γ ≠ δ := fun h => hδne h.symm
   have hγnenδ : γ ≠ -δ := by
     intro h
@@ -239,7 +236,7 @@ private theorem j4d_exists_orthogonal_of_ncard
       ring
     · exact ⟨δ, hδ, h⟩
   have hδr : IsRoot τ δ := hΨ.isRoot δ hδ
-  have hselfδ : iform δ δ = 2 := iform_self_eq_two_of_simplyLaced' hτ hδr
+  have hselfδ : iform δ δ = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hδr
   have hγneδ : γ ≠ δ := by
     intro h
     have h' : iform γ δ = 2 := by rw [h]; exact hselfδ
@@ -275,12 +272,12 @@ private theorem j4d_exists_orthogonal_of_ncard
       intro h
       exact hεS (by rw [h]; simp)
     have hεr : IsRoot τ ε := hΨ.isRoot ε hε
-    have hselfε : iform ε ε = 2 := iform_self_eq_two_of_simplyLaced' hτ hεr
+    have hselfε : iform ε ε = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hεr
     have key : ∀ β : Fin τ.rank → ℤ, β ∈ Ψ → IsRoot τ β → ε ≠ β → ε ≠ -β →
         iform ε β = 1 ∨ iform ε β = -1 := by
       intro β hβΨ hβ h1 h2
       have hsq := iform_sq_lt hεr hβ h1 h2
-      rw [hselfε, iform_self_eq_two_of_simplyLaced' hτ hβ] at hsq
+      rw [hselfε, HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hβ] at hsq
       have h1' : iform ε β ≤ 1 := by nlinarith
       have h2' : -1 ≤ iform ε β := by nlinarith
       have hne0 : iform ε β ≠ 0 := hno ε hε β hβΨ

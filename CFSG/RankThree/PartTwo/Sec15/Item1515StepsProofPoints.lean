@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS18MultProof
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofTools
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +21,7 @@ theorem thetaComponentsAt_eq_of_zpowers_eq {c c' : G}
     (h : Subgroup.zpowers c' = Subgroup.zpowers c) :
     thetaComponentsAt 3 c' = thetaComponentsAt 3 c := by
   rw [thetaComponentsAt_eq_thetaComponentsIn, thetaComponentsAt_eq_thetaComponentsIn,
-    centralizer_singleton_eq_of_zpowers_eq h]
+    centralizer_eq_of_zpowers_eq h]
 
 theorem eq_of_mem_lA_of_zpowers_eq {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     (h3 : 3 ∣ Nat.card L) {c' : G} (hcc : Subgroup.zpowers c' = Subgroup.zpowers c)
@@ -82,7 +83,7 @@ theorem multFree_J2 :
 theorem multFree_of_isLThreePi
     {S : Type} [Group S] (hS : IsLThreePi S) : MultFree S :=
   fun X _ _ Z _ hX hZc hcop ⟨e⟩ =>
-    KFacts.KS14.ks18Mult_lThreePi X Z hX hZc hcop (isLThreePi_of_mulEquiv e hS)
+    KFacts.KS14.ks18Mult_lThreePi X Z hX hZc hcop (Sec14.isLThreePi_of_mulEquiv148 e hS)
 
 theorem nonempty_quot_pCore_two_equiv_of_multFree {A Y : Subgroup G}
     {LB : Subgroup G → Subgroup G} (hY : Y ∈ scriptY4 A LB) {S : Type} [Mul S]

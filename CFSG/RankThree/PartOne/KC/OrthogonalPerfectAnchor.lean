@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalNonsingStab
 public import CFSG.Mathlib.LinearAlgebra.PerfectCentralizer
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentComp
 import CFSG.LieType.SeitzGeneration.OrthEx
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -13,46 +15,6 @@ open Module QuadraticMap CFSG.RankThree.Classical2 CFSG.ClassicalGroups.Orthogon
 
 variable {K V : Type} [Field K] [Finite K] [CharP K 2]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-omit [Finite K] [CharP K 2] in
-private theorem apply_mem_of_commute_fixedFree_supported
-    {W : Submodule K V} (hW : (polarBilin (Q.comp W.subtype)).Nondegenerate)
-    {ρ g : V ≃ₗ[K] V} (hρ : ρ ∈ supportedDerived Q W)
-    (hρfix : ∀ z ∈ W, ρ z = z → z = 0) (hcomm : Commute g ρ) :
-    ∀ w ∈ W, g w ∈ W := by
-  have hWon : PolarNondegOn Q W := polarNondegOn_of_nondegenerate hW
-  have hdisp : ∀ x : V, ρ x - x ∈ W := by
-    intro x
-    obtain ⟨w, hw, p, hp, hwpx⟩ := suppExists_add_of_isCompl (isCompl_suppPerp hWon) x
-    have hρp : ρ p = p := supportedDerived_apply_perp hρ hp
-    have hρw : ρ w ∈ W := supportedDerived_apply_mem hρ hw
-    have hx : ρ x - x = ρ w - w := by
-      rw [← hwpx, map_add, hρp]
-      abel
-    rw [hx]
-    exact Submodule.sub_mem W hρw hw
-  let d : W →ₗ[K] W := ((ρ : V →ₗ[K] V) - 1).restrict (p := W) (q := W) fun x _ => hdisp x
-  have hdker : ∀ x : W, d x = 0 → x = 0 := by
-    intro x hx
-    have hval : ρ (x : V) - (x : V) = 0 := by
-      have h := congrArg Subtype.val hx
-      simpa [d] using h
-    exact Subtype.ext (hρfix (x : V) x.2 (sub_eq_zero.mp hval))
-  have hdinj : Function.Injective d := by
-    intro x y hxy
-    exact sub_eq_zero.mp (hdker (x - y) (by rw [map_sub, hxy, sub_self]))
-  have hdsurj : Function.Surjective d := LinearMap.surjective_of_injective hdinj
-  intro w hw
-  obtain ⟨y, hy⟩ := hdsurj ⟨w, hw⟩
-  have hyval : ρ (y : V) - (y : V) = w := by
-    have h := congrArg Subtype.val hy
-    simpa [d] using h
-  have hρcomm : g (ρ (y : V)) = ρ (g (y : V)) :=
-    congrArg (fun e : V ≃ₗ[K] V => e (y : V)) hcomm.eq
-  have hstep : g w = ρ (g (y : V)) - g (y : V) := by
-    rw [← hyval, map_sub, hρcomm]
-  rw [hstep]
-  exact hdisp (g (y : V))
 
 theorem apply_eq_of_perfect_commute_supportedDerived_nonsingular_basis
     {W : Submodule K V} (hW : (polarBilin (Q.comp W.subtype)).Nondegenerate)
@@ -76,7 +38,7 @@ theorem apply_eq_of_perfect_commute_supportedDerived_nonsingular_basis
     have hQ : Q (ρ (b 0 : V)) = Q (b 0 : V) :=
       TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hρO (b 0 : V)
     have hc2 : c ^ 2 = 1 := by
-      rw [heq, map_smul_eq_sq] at hQ
+      rw [heq, ClassicalGroups.Orthogonal.map_smul_eq_sq] at hQ
       exact mul_right_cancel₀ hQ0 (by simpa using hQ)
     have hc1 : c = 1 := CharTwo.sq_inj.mp (by simpa using hc2)
     have hfix : ρ (b 0 : V) = b 0 := by rw [heq, hc1, one_smul]
@@ -102,7 +64,7 @@ private theorem exists_nonsingular_basis_of_hypPair
   have hv : R v = 1 := by
     simp only [v, QuadraticMap.map_add R, P.Q_e, P.Q_f, P.polar_ef, zero_add]
   have hw : R w = μ := by
-    simp only [w, QuadraticMap.map_add R, P.Q_e, map_smul_eq_sq, P.Q_f,
+    simp only [w, QuadraticMap.map_add R, P.Q_e, ClassicalGroups.Orthogonal.map_smul_eq_sq, P.Q_f,
       polar_smul_right_eq, P.polar_ef, mul_zero, mul_one, zero_add]
   have hw0 : w ≠ 0 := by
     intro h

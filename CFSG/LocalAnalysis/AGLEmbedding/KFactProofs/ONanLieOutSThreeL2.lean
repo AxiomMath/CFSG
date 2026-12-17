@@ -17,28 +17,6 @@ section Coordinate
 
 variable {F : Type} [Field F]
 
-theorem translation_mul_translation (a b : F) :
-    translation F a * translation F b = translation F (a + b) := by
-  ext x
-  cases x with
-  | none => rfl
-  | some x => simp [Equiv.Perm.mul_apply, add_assoc, add_comm a b]
-
-theorem translation_zero_eq_one : translation F 0 = 1 := by
-  ext x
-  cases x <;> simp
-
-theorem inversion_mul_inversion : inversion F * inversion F = 1 := by
-  ext x
-  cases x with
-  | none => simp [Equiv.Perm.mul_apply]
-  | some x =>
-    by_cases hx : x = 0
-    · subst hx
-      simp [Equiv.Perm.mul_apply]
-    · have hx' : -x⁻¹ ≠ 0 := neg_ne_zero.2 (inv_ne_zero hx)
-      simp [Equiv.Perm.mul_apply, inversion_nonzero F x hx, inversion_nonzero F _ hx']
-
 theorem sThree_apply_none : (translation F 1 * inversion F) none = some 1 := by
   simp [Equiv.Perm.mul_apply]
 

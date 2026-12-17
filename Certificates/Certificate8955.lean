@@ -12,40 +12,40 @@ namespace CertificateChecks.Batch8955
 
 open CFSG.Monster.VisCert CFSG.Sporadic.SmallF2.Native CFSG.Monster.Existence.Co1Bridge
 
-private theorem transposeRows_rowsA_0 :
+public theorem transposeRows_rowsA_0 :
     transposeRows 24 CFSG.Sporadic.Co1.Native.co1Data.rowsA = atRows := by
   decide +kernel
 
-private theorem transposeRows_rowsB_0 :
+public theorem transposeRows_rowsB_0 :
     transposeRows 24 CFSG.Sporadic.Co1.Native.co1Data.rowsB = btRows := by
   decide +kernel
 
-private theorem rowsA_sq_0 : mulRows 24 CFSG.Sporadic.Co1.Native.co1Data.rowsA
+public theorem rowsA_sq_0 : mulRows 24 CFSG.Sporadic.Co1.Native.co1Data.rowsA
     CFSG.Sporadic.Co1.Native.co1Data.rowsA = idRows 24 := by
   decide +kernel
 
-private theorem rowsB_cube_0 : mulRows 24 CFSG.Sporadic.Co1.Native.co1Data.rowsB
+public theorem rowsB_cube_0 : mulRows 24 CFSG.Sporadic.Co1.Native.co1Data.rowsB
     (mulRows 24 CFSG.Sporadic.Co1.Native.co1Data.rowsB CFSG.Sporadic.Co1.Native.co1Data.rowsB) =
       idRows 24 := by
   decide +kernel
 
-private theorem mulRows_e_eInv_0 : mulRows 24 eRows eInvRows = idRows 24 := by
+public theorem mulRows_e_eInv_0 : mulRows 24 eRows eInvRows = idRows 24 := by
   decide +kernel
 
-private theorem mulRows_eInv_e_0 : mulRows 24 eInvRows eRows = idRows 24 := by
+public theorem mulRows_eInv_e_0 : mulRows 24 eInvRows eRows = idRows 24 := by
   decide +kernel
 
-private theorem xWord_lt_0 : ∀ g ∈ xWord, g < 15 := by
+public theorem xWord_lt_0 : ∀ g ∈ xWord, g < 15 := by
   decide +kernel
 
-private theorem yWord_lt_0 : ∀ g ∈ yWord, g < 15 := by
+public theorem yWord_lt_0 : ∀ g ∈ yWord, g < 15 := by
   decide +kernel
 
-private theorem xCheck_0 : ∀ i < 24, actWord frameMatrices xWord (vecMulN 24 eRows (1 <<< i)) =
+public theorem xCheck_0 : ∀ i < 24, actWord frameMatrices xWord (vecMulN 24 eRows (1 <<< i)) =
     vecMulN 24 eRows (vecMulN 24 atRows (1 <<< i)) := by
   decide +kernel
 
-private theorem yCheck_0 : ∀ i < 24, actWord frameMatrices yWord (vecMulN 24 eRows (1 <<< i)) =
+public theorem yCheck_0 : ∀ i < 24, actWord frameMatrices yWord (vecMulN 24 eRows (1 <<< i)) =
     vecMulN 24 eRows (vecMulN 24 btRows (1 <<< i)) := by
   decide +kernel
 

@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec15.Lempken155L3NotLeLeK
 import CFSG.RankThree.PartTwo.Sec15.Lempken155L3NotLeO2
 import CFSG.RankThree.PartTwo.Sec15.Gagen155R1L3L34
 import CFSG.RankThree.PartTwo.Sec15.Gagen155R1L3Route
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -61,7 +62,7 @@ theorem res1L112InPt_l3Even_of_cover
   have hKeq : K = L ⊔ CFSG.Open.pCoreOf 2 K := by
     rw [inf_eq_right.mpr hLleK] at hKL
     exact hKL
-  have hLq := Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423
+  have hLq := Sec18.quasisimple_of_mem_thetaComponentsIn
     (M := Subgroup.centralizer ({c} : Set G)) hR.toSec13Data.mem_thetaComponentsAt
   have hθ : aschbacherSolvableCore 3 ↥L = CFSG.pCore 2 ↥L :=
     @Proof1515.theta_eq_pCore_two_of_multFree (↥L)

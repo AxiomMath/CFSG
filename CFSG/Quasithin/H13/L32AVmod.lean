@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32ARuOne
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -27,10 +29,6 @@ theorem exists_sl3_pair (y₁ y₂ : Fin 3 → ZMod 2) (h₁ : y₁ ≠ 0) (h₂
         (A : Matrix (Fin 3) (Fin 3) (ZMod 2)).mulVec e₂ = y₂ :=
   exists_sl3_pair' (y₁, y₂) h₁ h₂ h
 
-theorem card_SL_three_two' : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three]
-
 variable {G : Type} [Group G]
 
 @[expose] noncomputable def mulAutOfSL {V : Subgroup G} (e : ↥V ≃* Multiplicative (Fin 3 → ZMod 2))
@@ -45,7 +43,7 @@ theorem mulAutOfSL_apply {V : Subgroup G} (e : ↥V ≃* Multiplicative (Fin 3 �
   have h1 : Vol2.Ch10.SecA.mulAutPiEquivGL 3 (MulAut.congr e (mulAutOfSL e A)) =
       Matrix.SpecialLinearGroup.toGL A :=
     MulEquiv.apply_symm_apply ((MulAut.congr e).trans (Vol2.Ch10.SecA.mulAutPiEquivGL 3)) _
-  have h2 := mulAutPiEquivGL_mulVec 3 (MulAut.congr e (mulAutOfSL e A))
+  have h2 := ASVolI.ChIJK.RuType.BridgeOne.mulAutPiEquivGL_mulVec 3 (MulAut.congr e (mulAutOfSL e A))
     (Multiplicative.toAdd (e v))
   rw [h1, MulAut.congr_apply] at h2
   simp only [ofAdd_toAdd, MulEquiv.trans_apply, MulEquiv.symm_apply_apply] at h2
@@ -69,7 +67,7 @@ theorem exists_conj_eq_pair [Finite G] {T L V : Subgroup G} (h : Hyp1281One G T 
   have hA : autOn L V = ⊤ := autOn_eq_top_of_hyp1281One h
   have : IsMulCommutative ↥V := ⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩
   obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-    Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+    nonempty_mulEquiv_vec
       (fun x => Subtype.ext (by simpa using hsq x x.2)) hcard
   have hne0 : ∀ {u : G} (hu : u ∈ V), u ≠ 1 → Multiplicative.toAdd (e ⟨u, hu⟩) ≠ 0 := by
     intro u hu hu1 h0

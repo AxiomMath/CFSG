@@ -17,11 +17,6 @@ theorem fixedSub_compHom {H G : Type*} [Group H] [Group G] {M : Type*} [AddCommG
   simp only [mem_fixedSub, Set.forall_mem_image]
   rfl
 
-theorem injective_sl2Upper {E : Type*} [Field E] : Function.Injective (sl2Upper E) := by
-  intro s t h
-  have := congrArg (fun g : SL(2, E) => (g : Matrix (Fin 2) (Fin 2) E) 0 1) h
-  simpa using this
-
 theorem injective_sl2Lower {E : Type*} [Field E] : Function.Injective (sl2Lower E) := by
   intro s t h
   have := congrArg (fun g : SL(2, E) => (g : Matrix (Fin 2) (Fin 2) E) 1 0) h

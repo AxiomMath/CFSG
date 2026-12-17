@@ -27,8 +27,8 @@ theorem stripMat_mul_ne_of_strip {Ws Ds : List (List Nat)} {A C : List Nat}
   rw [stripMat_eq, stripMat_eq] at e
   have hPQ := stripMatG_inj (stripShape_of_wf wP) (stripShape_of_wf wQ) e
   have ej := congrArg (fun L : List Nat => L.getD j 0) hPQ
-  rw [getD_map_of_lt (by rw [(wf_bit hA).1]; exact hj),
-    getD_map_of_lt (by rw [(wf_bit hC).1]; exact hj)] at ej
+  rw [LQT.BC.Pf.getD_map_lt (by rw [(wf_bit hA).1]; exact hj),
+    LQT.BC.Pf.getD_map_lt (by rw [(wf_bit hC).1]; exact hj)] at ej
   rw [ej, Nat.beq_refl] at h
   exact absurd h (by decide)
 
@@ -36,7 +36,7 @@ theorem stripMat_ne_one_of_strip {A : List Nat} (hA : wfMat A = true) {j : Nat} 
     (h : notB (Nat.beq (A.getD j 0) (idS j)) = true) : stripMat A ≠ 1 := by
   intro e
   have e2 : idStrips.getD j 0 = idS j := by
-    rw [idStrips_eq, getD_map_of_lt (by simpa using hj), List.getD_eq_getElem?_getD,
+    rw [idStrips_eq, LQT.BC.Pf.getD_map_lt (by simpa using hj), List.getD_eq_getElem?_getD,
       List.getElem?_range hj]
     rfl
   rw [← e2] at h

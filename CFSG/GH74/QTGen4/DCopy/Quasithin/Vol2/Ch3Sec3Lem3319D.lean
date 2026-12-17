@@ -33,7 +33,7 @@ theorem exists_data_F4 (h14 : Stmt3_3_14_F4) (hGA : CFSG.Open.GriessAllModelsSta
     rw [Nat.card_congr e.toEquiv, Ln2.card_specialLinear 5 (Or.inr rfl)]
     rfl
   have hπb : Function.Bijective π := Function.Surjective.bijective_of_nat_card_le hr.1 (by
-    rw [CFSG.Quasithin.card_statedSL_five_zmod1527d, hcardL])
+    rw [Open.StatedAPI.card_statedSL_five_zmod_two, hcardL])
   set πe := MulEquiv.ofBijective π hπb with hπe
   obtain ⟨β₀, hβs, hβk, hβe⟩ := FFModel.RealizesVia.coord rfl rfl hr
   let β : ↥(commV Lb) →* Multiplicative (⋀[ZMod 2]^2 (Fin 5 → ZMod 2)) := β₀

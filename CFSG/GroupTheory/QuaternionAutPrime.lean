@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,12 +29,6 @@ theorem eq_eight_of_dvd_eight_of_two_le_of_modEq {r c : ℕ} (hr : r.Prime) (hr5
     have hrle : r ≤ 4 := Nat.le_of_dvd (by norm_num) hdiv
     omega
   · norm_num
-
-theorem isPGroup_zpowers_of_pow_eq_one_of_prime {G : Type*} [Group G] {r : ℕ}
-    (hr : r.Prime) {σ : G} (hσ : σ ^ r = 1) : IsPGroup r (Subgroup.zpowers σ) := by
-  rcases (Nat.dvd_prime hr).mp (orderOf_dvd_of_pow_eq_one hσ) with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem mem_fixedPoints_zpowers_of_smul_eq_self {G α : Type*} [Group G] [Group α]
     [MulDistribMulAction G α] {σ : G} {a : α} (h : σ • a = a) :

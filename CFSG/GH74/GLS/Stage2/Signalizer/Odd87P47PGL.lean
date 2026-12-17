@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt43E
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47PGLCent
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -103,8 +105,8 @@ theorem not_le_centralizer_sylow2_C43d1 {A : Type} [Group A] [Finite A] {k : Kin
   intro hc
   obtain ⟨-, h3, ⟨F, _, _, hF4, ⟨e⟩⟩, -⟩ := hX
   have : (ncl X).Normal := by unfold ncl; infer_instance
-  have h2 := char_two_of_card_four hF4
-  have hcube := cube_eq_one_of_card_four hF4
+  have h2 := two_eq_zero_of_card_four hF4
+  have hcube := unit_pow_three hF4
   have hV : (vSub F).map (embedPGL e) ≤ ⁅ncl X, ncl X⁆ := by
     rw [← map_commutator_embedPGL e]
     exact Subgroup.map_mono (vSub_le_commutator hF4)

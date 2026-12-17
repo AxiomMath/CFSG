@@ -25,7 +25,7 @@ theorem Lin2Data.U_elem : IsElemAbelian 2 (blockU L) := by
 
 theorem Lin2Data.D₀_le_U : blockD S L ≤ blockU L := by
   rw [dat.D₀_eq_Z h]
-  exact blockZ_le_blockU L
+  exact H13.Ch4.G2Ru.blockZ_le_blockU L
 
 theorem Lin2Data.R_eq_U_sup {x : G} (hx : x ∈ T) (hxS : x ∉ S) :
     thompsonJ S = blockU L ⊔ conjR (blockU L) x := by
@@ -99,7 +99,7 @@ theorem Lin2Data.exists_W {x : G} (hx : x ∈ T) (hxS : x ∉ S) :
     have := Subgroup.relIndex_mul_card (H := pCoreOf 2 H) (K := thompsonJ S)
     rw [inf_eq_left.mpr (dat.Q_le_R h), dat.RQ_index, hQU] at this
     exact this.symm
-  have hc := card_sup_mul_card_inf (dat.U_le_normalizer_conjU h hx)
+  have hc := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (dat.U_le_normalizer_conjU h hx)
   rw [← dat.R_eq_U_sup h hx hxS, card_conjR, hRcard] at hc
   have hUpos : 0 < Nat.card (blockU L) := Nat.card_pos
   have hcard' : Nat.card (blockU L ⊓ conjR (blockU L) x : Subgroup G) = Nat.card W := by

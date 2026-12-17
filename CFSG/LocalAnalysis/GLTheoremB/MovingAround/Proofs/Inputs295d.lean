@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs295c2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Action.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -121,14 +124,10 @@ section Conj
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem fromBlocks_eq_neg_J :
-    (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = -Matrix.J (Fin n) K := by
-  simp [Matrix.J, fromBlocks_neg]
-
 theorem mem_statedSp_iff_J {g : GL (Fin n ⊕ Fin n) K} :
     g ∈ StatedSp n K ↔ (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * Matrix.J (Fin n) K *
       (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = Matrix.J (Fin n) K := by
-  rw [StatedAPI.mem_statedSp_iff, fromBlocks_eq_neg_J, Matrix.mul_neg, Matrix.neg_mul, neg_inj]
+  rw [StatedAPI.mem_statedSp_iff, ClassicalGroups.Symplectic.blueprintGram_eq_neg_J, Matrix.mul_neg, Matrix.neg_mul, neg_inj]
 
 @[expose] noncomputable def jForm (n : ℕ) (K : Type) [Field K] :
     BilinForm K (Fin n ⊕ Fin n → K) :=
@@ -156,7 +155,7 @@ theorem matrix_of_basis_mem_J (b : Module.Basis (Fin n ⊕ Fin n) K (Fin n ⊕ F
   rw [← hcol x, ← hcol y] at h1
   have h2 := congrArg (fun B => B (Pi.single x 1) (Pi.single y 1))
     (Matrix.toBilin'_comp (Matrix.J (Fin n) K) P P)
-  simp only [LinearMap.BilinForm.comp_apply, Matrix.toBilin'_single, Matrix.toLin'_apply] at h2
+  simp only [LinearMap.BilinForm.comp_apply, Matrix.toBilin'_single, Matrix.mulVecLin_apply] at h2
   rw [← h2]
   exact h1
 
@@ -179,7 +178,7 @@ theorem exists_conj_blkGL (h3 : (3 : K) ≠ 0) (g : GL (Fin n ⊕ Fin n) K) (hg 
     exact h
   have hgl3 : ∀ x, gl (gl (gl x)) = x := by
     intro x
-    simp only [hgl, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+    simp only [hgl, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     rw [hgm3, Matrix.one_mulVec]
   obtain ⟨m, b, hb, hadapt⟩ :=
     CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.Sp6.exists_adapted_symplectic_basis
@@ -206,14 +205,14 @@ theorem exists_conj_blkGL (h3 : (3 : K) ≠ 0) (g : GL (Fin n ⊕ Fin n) K) (hg 
     ext r c
     rcases c with i | i
     · have e1 : (gm * P) r (Sum.inl i) = (gl (b (Sum.inl i))) r := by
-        simp [Matrix.mul_apply, hgl, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, hP]
+        simp [Matrix.mul_apply, hgl, Matrix.toLin'_apply', Matrix.mulVec, dotProduct, hP]
       have e2 : (P * blkMat M') r (Sum.inl i) =
           (s i • b (Sum.inl i) + t i • b (Sum.inr i)) r := by
         simp [Matrix.mul_apply, Fintype.sum_sum_type, blkMat, hP, Matrix.diagonal_apply, hM',
           mul_comm]
       rw [e1, e2, h1 i]
     · have e1 : (gm * P) r (Sum.inr i) = (gl (b (Sum.inr i))) r := by
-        simp [Matrix.mul_apply, hgl, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, hP]
+        simp [Matrix.mul_apply, hgl, Matrix.toLin'_apply', Matrix.mulVec, dotProduct, hP]
       have e2 : (P * blkMat M') r (Sum.inr i) =
           (u i • b (Sum.inl i) + v i • b (Sum.inr i)) r := by
         simp [Matrix.mul_apply, Fintype.sum_sum_type, blkMat, hP, Matrix.diagonal_apply, hM',
@@ -423,7 +422,7 @@ theorem three_le_pRank_fixSubgroup_projSp {r : ℕ} (hr : 3 ≤ r) {F : Type} [F
     have hord : orderOf β = 3 := orderOf_eq_prime hβ hne1
     obtain ⟨-, σ, hσ, h, -, hβeq⟩ := hO.descent 3 Nat.prime_three β hE hD hord
     have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
-    rw [hβeq, Inputs295c.fixSubgroup_conj]
+    rw [hβeq, GLTheoremA.LevelLieG2E.fixSubgroup_conj_map]
     exact (hr.trans (le_pRank_fixSubgroup_fieldAut_sp (by omega) hσ3)).trans
       (CFSG.SectionRank.pRank_le_map (by norm_num) _ h.injective _)
 
@@ -437,7 +436,7 @@ theorem outer295At_of_projSp {d : TauCeti.ValidLieTypeIndex} {r : ℕ} (hr : 3 �
   have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; exact pow_ne_zero _ hℓ.ne_zero)
   have hβ := three_le_pRank_fixSubgroup_projSp hr hℓ hf hF (MulAut.congr φ α)
     (congr_pow_three_eq_one φ hα) (congr_not_mem_range_conj φ hout)
-  rw [Inputs295c.fixSubgroup_congr, pRank_map_mulEquiv] at hβ
+  rw [Inputs256d.fixSubgroup_congr, pRank_map_mulEquiv] at hβ
   exact Or.inr (Or.inl hβ)
 
 theorem inner295At_of_projSp {d : TauCeti.ValidLieTypeIndex} {r : ℕ} (hr : 4 ≤ r)
@@ -463,7 +462,7 @@ theorem at_typeB_even {r : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeI
   · obtain ⟨-, F, _, _, hF, hf⟩ :=
       CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r q hv hp2 hr e
     exact ⟨F, inferInstance, inferInstance,
-      Inputs295c.three_ne_zero_of_card q.prime_p (by omega) hF, hf⟩
+      lbid4_three_ne_zero q.prime_p (by omega) hF, hf⟩
 
 theorem at_typeC {r : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.C r q).Valid)
     (hp3 : q.p ≠ 3) :
@@ -477,7 +476,7 @@ theorem at_typeC {r : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.
     exact ⟨F, inferInstance, q.p, q.exponent, q.prime_p, q.exponent_pos, hF, hf⟩
   · obtain ⟨-, F, _, _, hF, hf⟩ :=
       CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv e
-    exact ⟨F, inferInstance, inferInstance, Inputs295c.three_ne_zero_of_card q.prime_p hp3 hF, hf⟩
+    exact ⟨F, inferInstance, inferInstance, lbid4_three_ne_zero q.prime_p hp3 hF, hf⟩
 
 end Symplectic
 
@@ -577,7 +576,7 @@ theorem quadHom_injective (t₁ t₂ t₃ t₄ : G) (h₁ : t₁ ^ 3 = 1) (h₂ 
     refine eq_zero_of_pow_smul h₁ n₁ (hval a) ?_
     have := congrArg (fun k : G => k • x₁) habcd
     simp only [mul_smul, one_smul] at this
-    rwa [pow_smul_eq_self' f₁₄, pow_smul_eq_self' f₁₃, pow_smul_eq_self' f₁₂] at this
+    rwa [pow_smul_eq_self f₁₄, pow_smul_eq_self f₁₃, pow_smul_eq_self f₁₂] at this
   have hrest : cubeHom t₂ t₃ t₄ h₂ h₃ h₄ c₂₃ c₂₄ c₃₄ (b, c, d) = 1 := by
     rw [cubeHom_apply]
     rw [ha] at habcd
@@ -751,7 +750,7 @@ theorem inner295At_typeD {r : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTy
   obtain ⟨hnd, hT⟩ := regular_quadPlus (K := F) (n := r) (by omega)
   exact ⟨Fin r ⊕ Fin r, inferInstance, inferInstance, F, inferInstance, inferInstance,
     CFSG.LieType.Universal.Spin.quadPlus r F, StatedQuadPlus r F,
-    Inputs295c.three_ne_zero_of_card q.prime_p hp3 hF,
+    lbid4_three_ne_zero q.prime_p hp3 hF,
     CFSG.LieType.Universal.Spin.coe_quadPlus r F, hnd, hT, by simp; omega, hf⟩
 
 theorem inner295At_typeTwistedD {r : ℕ} {q : TauCeti.PrimePower}
@@ -763,7 +762,7 @@ theorem inner295At_typeTwistedD {r : ℕ} {q : TauCeti.PrimePower}
   obtain ⟨hnd, hT⟩ := regular_quadMinus (K := F) (n := r) (b := b) (c := c) (by omega) hirr
   exact ⟨Fin (r - 1) ⊕ Fin (r - 1) ⊕ Fin 2, inferInstance, inferInstance, F, inferInstance,
     inferInstance, CFSG.LieType.Universal.Spin.quadMinus r F b c, StatedQuadMinus r F b c,
-    Inputs295c.three_ne_zero_of_card q.prime_p hp3 hF,
+    lbid4_three_ne_zero q.prime_p hp3 hF,
     CFSG.LieType.Universal.Spin.coe_quadMinus r F b c, hnd, hT, by simp; omega, hf⟩
 
 theorem inner295At_typeB_odd {r : ℕ} {q : TauCeti.PrimePower}
@@ -780,7 +779,7 @@ theorem inner295At_typeB_odd {r : ℕ} {q : TauCeti.PrimePower}
   obtain ⟨hnd, hT⟩ := regular_quadOdd (K := F) (n := r) h2 (by omega)
   exact ⟨Fin r ⊕ Fin r ⊕ Unit, inferInstance, inferInstance, F, inferInstance, inferInstance,
     CFSG.LieType.Universal.Spin.quadOdd r F, StatedQuadOdd r F,
-    Inputs295c.three_ne_zero_of_card q.prime_p hp3 hF,
+    lbid4_three_ne_zero q.prime_p hp3 hF,
     CFSG.LieType.Universal.Spin.coe_quadOdd r F, hnd, hT, by simp; omega, hf⟩
 
 end Orthogonal
@@ -824,14 +823,14 @@ theorem exists_torusHom_rank4 (hσ : IsUnitaryInvolution σ) (hp : p.Prime) (hp5
     have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) hs
     simpa [hsM] using this
   have hSp : (Matrix.toLin' sM) ^ p = 1 := by
-    rw [← Matrix.toLin'_pow, hspow, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hspow, Matrix.mulVecLin_one]
     rfl
   have hS : ∀ x y, herm σ (Matrix.toLin' sM x) (Matrix.toLin' sM y) = herm σ x y := by
     intro x y
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
-  obtain ⟨b, u, hb, hu⟩ := exists_orthonormal_eigenbasis hσ hζ hp.pos hp0 hσζ hSp hS
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
+  obtain ⟨b, u, hb, hu⟩ := RankFourTheoremC.TorusU.exists_orthonormal_eigenbasis hσ hζ hp.pos hp0 hσζ hSp hS
   have hu' : ∀ i, sM *ᵥ b i = u i • b i := fun i => by
-    rw [← Matrix.toLin'_apply]
+    rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply']
     exact hu i
   have hP : conjTr σ (colMatrix b) * colMatrix b = 1 := conjTr_colMatrix_mul_self hb
   have hsP : sM * colMatrix b = colMatrix b * diagonal u := mul_colMatrix hu'
@@ -968,7 +967,7 @@ theorem three_le_pRank_top_projSU {K : Type} [Field K] [Finite K] {Q n : ℕ}
   have := hchar
   have hσ : IsUnitaryInvolution (unitaryInvolution K r f) :=
     isUnitaryInvolution_unitaryInvolution hK
-  have hq : 1 < r ^ f := one_lt_pow_of_card hK
+  have hq : 1 < r ^ f := ClassicalGroups.Unitary.one_lt_pow_of_card hK
   have h1S : (1 : StatedSU n (r ^ f) K) ^ 3 = 1 := one_pow 3
   have hsiso : conjTr (unitaryInvolution K r f)
       ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * ((1 : GL (Fin n) K) :
@@ -995,7 +994,7 @@ theorem three_le_pRank_top_projSU {K : Type} [Field K] [Finite K] {Q n : ℕ}
     exact h.trans (CFSG.SectionRank.pRank_mono (by norm_num) le_top)
   rcases hn with ⟨h3, hn4⟩ | ⟨h3, hn6⟩
   · have hcard : 3 ∣ Nat.card Kˣ := by
-      rw [card_units_of_card hK, sq_sub_one_eq _ hq.le]
+      rw [ClassicalGroups.Unitary.card_units_of_card hK, sq_sub_one_eq _ hq.le]
       exact Dvd.dvd.mul_right h3 _
     obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_three hcard
     have hσζ : unitaryInvolution K r f ζ = ζ⁻¹ := by
@@ -1011,7 +1010,7 @@ theorem three_le_pRank_top_projSU {K : Type} [Field K] [Finite K] {Q n : ℕ}
       exact (hfin F hFi hFs).trans' (by norm_num)
   · obtain ⟨m, hm⟩ : ∃ m, r ^ f = 3 * m + 1 := ⟨(r ^ f) / 3, by omega⟩
     have hcard : 3 ∣ Nat.card Kˣ := by
-      rw [card_units_of_card hK, sq_sub_one_eq _ hq.le]
+      rw [ClassicalGroups.Unitary.card_units_of_card hK, sq_sub_one_eq _ hq.le]
       exact Dvd.dvd.mul_left (by omega) _
     obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_three hcard
     have hσζ : unitaryInvolution K r f ζ = ζ := by
@@ -1022,7 +1021,7 @@ theorem three_le_pRank_top_projSU {K : Type} [Field K] [Finite K] {Q n : ℕ}
       have h1 := pow_gcd_eq_one.2 ⟨hc3, hcq⟩
       rwa [((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3).gcd_eq_one, pow_one] at h1
     have hSp : (Matrix.toLin' ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) ^ 3 = 1 := by
-      rw [Units.val_one, Matrix.toLin'_one, ← Module.End.one_eq_id, one_pow]
+      rw [Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, ← Module.End.one_eq_id, one_pow]
     have hS : ∀ x y, herm (unitaryInvolution K r f)
         (Matrix.toLin' ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) x)
         (Matrix.toLin' ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) y) =
@@ -1033,11 +1032,6 @@ theorem three_le_pRank_top_projSU {K : Type} [Field K] [Finite K] {Q n : ℕ}
     obtain ⟨F, hFi, -, hFs⟩ := exists_torusHom_pairs hσ.invol hζ hnorm
       (1 : GL (Fin n) K) hsiso hs hpairs
     exact hfin F hFi hFs
-
-theorem mod_three_cube (q₀ : ℕ) : q₀ ^ 3 % 3 = q₀ % 3 := by
-  have h := Nat.mod_lt q₀ (by norm_num : 0 < 3)
-  rw [Nat.pow_mod]
-  interval_cases hq : q₀ % 3 <;> norm_num
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne.KCUnitaryModel in
@@ -1094,7 +1088,7 @@ theorem three_le_pRank_fixSubgroup_primeFormP {ℓ f n : ℕ} {K : Type} [Field 
   have hq0 : ℓ ^ f = (ℓ ^ (f / 3)) ^ 3 := by
     rw [← pow_mul, Nat.div_mul_cancel hpf]
   have hmod3 : (ℓ ^ (f / 3) + 1) % 3 = (ℓ ^ f + 1) % 3 := by
-    have := mod_three_cube (ℓ ^ (f / 3))
+    have := pow_three_mod_three (ℓ ^ (f / 3))
     rw [hq0]
     omega
   have hQ3 : ¬ 3 ∣ ℓ ^ (f / 3) := fun hd => hℓ3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three
@@ -1111,7 +1105,7 @@ theorem three_le_pRank_fixSubgroup_primeFormP {ℓ f n : ℕ} {K : Type} [Field 
     rw [hrange]
     intro y hy
     exact hy
-  rw [hβeq, Inputs295c.fixSubgroup_conj]
+  rw [hβeq, GLTheoremA.LevelLieG2E.fixSubgroup_conj_map]
   refine hrk'.trans ((CFSG.SectionRank.pRank_le_map (by norm_num) _ hinj ⊤).trans ?_)
   rw [← MonoidHom.range_eq_map]
   exact (CFSG.SectionRank.pRank_mono (by norm_num) hrange_le).trans
@@ -1131,7 +1125,7 @@ theorem outer295At_typeTwistedA {r : ℕ} {q : TauCeti.PrimePower}
   have hβ := three_le_pRank_fixSubgroup_primeFormP h hp3 (by rwa [← hqc]) (by
       rw [← hqc]
       omega) (MulAut.congr θ α) (congr_pow_three_eq_one θ hα) (congr_not_mem_range_conj θ hout)
-  rw [Inputs295c.fixSubgroup_congr, pRank_map_mulEquiv] at hβ
+  rw [Inputs256d.fixSubgroup_congr, pRank_map_mulEquiv] at hβ
   exact Or.inr (Or.inl hβ)
 
 end Unitary

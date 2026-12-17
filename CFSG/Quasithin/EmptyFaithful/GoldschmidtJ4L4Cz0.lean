@@ -21,7 +21,6 @@ public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -34,7 +33,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -43,9 +41,7 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -69,8 +65,9 @@ public import CFSG.Sporadic.J4.QT2LocFixMain
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -85,7 +82,7 @@ theorem card_centralizer_of_order_five
     Nat.card ↥(Subgroup.centralizer ({g} : Set J)) = 6720 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hF : J4Facts := j4Facts
-  have : Finite J := CFSG.Quasithin.H13.J4.finite_J'
+  have : Finite J := CertificateChecks.KernelJ4Hub.finite_J
   rw [card_centralizer_eq_of_order_prime CFSG.Sporadic.J4.QT2.card_J_factorization_five
     (CFSG.Sporadic.J4.QT2.orderOf_fiveElt hF.mat) hg]
   exact CFSG.Sporadic.J4.QT2.card_centralizer_fiveElt hF
@@ -94,7 +91,7 @@ theorem card_le_of_centralizes_five
     {g : J} (hg : orderOf g = 5)
     {K : Subgroup J} (hK : IsPGroup 2 K) (hKc : K ≤ Subgroup.centralizer ({g} : Set J)) :
     Nat.card K ≤ 64 := by
-  have : Finite J := CFSG.Quasithin.H13.J4.finite_J'
+  have : Finite J := CertificateChecks.KernelJ4Hub.finite_J
   obtain ⟨n, hn⟩ := hK.exists_card_eq
   have hdvd : Nat.card K ∣ 6720 := card_centralizer_of_order_five hg ▸ Subgroup.card_dvd_of_le hKc
   rw [hn] at hdvd ⊢
@@ -118,12 +115,12 @@ theorem isTypeJ4Centralizer_of_fixed
     IsTypeJ4Centralizer J z := by
   have hF : J4Facts := j4Facts
   have hM := hF.mat
-  have : Finite J := finite_J'
+  have : Finite J := CertificateChecks.KernelJ4Hub.finite_J
   have : Finite NativeSporadic.J4 := (fam_j4_simplicity).1
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [sq]; exact Eg_sq (elem_uJ hM) hzE) hz1
   let S : Sylow 2 J := Sylow.ofCard P0 (by rw [card_P0 hM hF, card_J_factorization hF])
   have hzS : z ∈ (Subgroup.center (S : Subgroup J)).map (S : Subgroup J).subtype := by
-    rw [mem_center_map_iff, Sylow.coe_ofCard]
+    rw [SteinbergBQ.mem_map_center_subtype, Sylow.coe_ofCard]
     exact ⟨Eg_le_P0 hzE, fun y hy => hfix y hy⟩
   obtain ⟨hord, S', hS'⟩ := @twoCentral_of_mulEquiv J NativeSporadic.J4 (Subgroup.toGroup J)
     Units.instGroup _ z ((seedEquiv hM).symm z) S hzS (seedEquiv hM).symm rfl
@@ -140,7 +137,7 @@ theorem false_of_le_centralizer
     (hf : Function.Surjective f) (hker : ∀ x : B, f x = 1 → ∃ k : ℕ, x ^ 2 ^ k = 1) : False := by
   obtain ⟨-, -, -, hX, -⟩ := isTypeJ4Centralizer_of_fixed hzE hz1 hfix
   obtain ⟨Z, hZn, hZ3, -⟩ := hX
-  have : Finite J := CFSG.Quasithin.H13.J4.finite_J'
+  have : Finite J := CertificateChecks.KernelJ4Hub.finite_J
   set C : Subgroup J := Subgroup.centralizer ({z} : Set J) with hC
   have hP : IsPGroup 2 (QuotientGroup.mk' (CFSG.pCore 2 ↥C)).ker := by
     rw [QuotientGroup.ker_mk']

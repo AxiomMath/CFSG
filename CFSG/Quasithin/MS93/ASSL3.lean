@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinearGroup
 public import CFSG.Quasithin.MS93.ASIrr
 public import CFSG.Quasithin.MS93.SkConcl
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -27,9 +29,9 @@ theorem statedSL3_normal_isPGroup_eq_bot (K : Type) [Field K] [Finite K]
     (N : Subgroup ↥(StatedSL 3 K)) (hN : N.Normal) (h2 : IsPGroup 2 N) : N = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq : CFSG.IsQuasisimple ↥(StatedSL 3 K) :=
-    EmptyFaithfulMultiple.FFL.isQuasisimple_statedSL (m := 2) le_rfl K
+    Open.StatedAPI.isQuasisimple_statedSL_of_two_le (m := 2) le_rfl K
   have hq' : CFSG.Open.IsQuasisimple ↥(StatedSL 3 K) := ⟨Group.isPerfect_def.1 hq.1, hq.2.1⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq' N with hc | ht
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq' N with hc | ht
   · obtain ⟨k, hk⟩ := h2.exists_card_eq
     have hd : Nat.card N ∣ 3 := (Subgroup.card_dvd_of_le hc).trans (card_center_statedSL3_dvd K)
     rw [hk] at hd
@@ -96,7 +98,7 @@ theorem isModO2Surj_of_case11 {M T L : Subgroup G} (h : PUHyp M T L)
   exact Subtype.ext (eq_one_of_odd_of_commute h.charTwo h.L_le ℓ.2 hodd' hV)
 
 omit [Finite G] in
-private theorem frattiniIn_le (V : Subgroup G) : frattiniIn V ≤ V := Subgroup.map_subtype_le _
+public theorem frattiniIn_le (V : Subgroup G) : frattiniIn V ≤ V := Subgroup.map_subtype_le _
 
 theorem isModO2Surj_of_case13 {M T L : Subgroup G} (h : PUHyp M T L)
     (h13 : MS93Case13 (Vq M L) T L) :
@@ -142,19 +144,6 @@ theorem center_statedSL3_two_eq_bot : Subgroup.center ↥(StatedSL 3 (ZMod 2)) =
     exact le_antisymm hle Nat.card_pos
   exact Subgroup.eq_bot_of_card_eq _ hc
 
-theorem eq_bot_of_perfect_of_isPGroup {L : Subgroup G} (hperf : ⁅L, L⁆ = L)
-    (h2 : IsPGroup 2 L) : L = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hperf
-  have hsub : Subsingleton ↥L := by
-    by_contra hns
-    rw [not_subsingleton_iff_nontrivial] at hns
-    exact Group.IsPerfect.not_isNilpotent ↥L h2.isNilpotent
-  refine eq_bot_iff.mpr fun x hx => ?_
-  have := Subsingleton.elim (⟨x, hx⟩ : ↥L) 1
-  rw [Subgroup.mem_bot]
-  exact congrArg Subtype.val this
-
 theorem isModO2Surj_of_case8 {M T L : Subgroup G} (h : PUHyp M T L) (h8 : MS93Case8 M T L) :
     ∃ α : ↥L →* ↥(StatedSL 3 (ZMod 2)), IsModO2Surj L α ∧
       IsSumOfNaturalModulesVia L (Vq M L) (Vq M L ⊓ Subgroup.centralizer (M : Set G)) α false
@@ -171,7 +160,7 @@ theorem isModO2Surj_of_case8 {M T L : Subgroup G} (h : PUHyp M T L) (h8 : MS93Ca
   have hk := ker_le_pCore_of_natural h hZL hn'
   have hsurj : Function.Surjective α' := by
     have hq : CFSG.IsQuasisimple ↥(StatedSL 3 (ZMod 2)) :=
-      EmptyFaithfulMultiple.FFL.isQuasisimple_statedSL (m := 2) le_rfl (ZMod 2)
+      Open.StatedAPI.isQuasisimple_statedSL_of_two_le (m := 2) le_rfl (ZMod 2)
     have hq' : CFSG.Open.IsQuasisimple ↥(StatedSL 3 (ZMod 2)) :=
       ⟨Group.isPerfect_def.1 hq.1, hq.2.1⟩
     have hLn : (L.subgroupOf M).Normal :=
@@ -182,7 +171,7 @@ theorem isModO2Surj_of_case8 {M T L : Subgroup G} (h : PUHyp M T L) (h8 : MS93Ca
       ext x
       simp [Subgroup.mem_subgroupOf]
     have hN : α'.range.Normal := hrange ▸ Subgroup.Normal.map hLn α hα
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq' α'.range
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq' α'.range
       with hc | ht
     · exfalso
       rw [center_statedSL3_two_eq_bot, le_bot_iff, MonoidHom.range_eq_bot_iff] at hc
@@ -193,7 +182,7 @@ theorem isModO2Surj_of_case8 {M T L : Subgroup G} (h : PUHyp M T L) (h8 : MS93Ca
         have hP := isPGroup_cfsgPCore ↥L
         have : (⊤ : Subgroup ↥L) ≤ CFSG.pCore 2 ↥L := htop ▸ hk
         exact (hP.to_le this).of_equiv Subgroup.topEquiv
-      exact h.L_ne_bot (eq_bot_of_perfect_of_isPGroup h.perfect h2)
+      exact h.L_ne_bot (eq_bot_of_perfect_two h.perfect h2)
     · exact MonoidHom.range_eq_top.mp ht
   exact ⟨α', ⟨hsurj, le_antisymm hk (pCore_le_ker_of_statedSL3 α' hsurj)⟩, hn'⟩
 

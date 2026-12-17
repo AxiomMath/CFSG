@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeULift
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeUModel
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -41,20 +43,13 @@ theorem exists_pair_lift {H : Type*} [Group H] [Finite H] {v₁ v₂ : H ⧸ pPr
     have hmem : (⟨v, hv⟩ : ↥V) ∈ (R : Subgroup ↥P).map f := by rw [htop]; exact mem_top _
     obtain ⟨r, hr, hrv⟩ := mem_map.mp hmem
     exact ⟨(r : H), mem_map_of_mem P.subtype hr, congrArg Subtype.val hrv⟩
-  obtain ⟨u₁, hu₁S, hu₁⟩ := hlift v₁ (mem_sup_left (mem_zpowers v₁))
-  obtain ⟨u₂, hu₂S, hu₂⟩ := hlift v₂ (mem_sup_right (mem_zpowers v₂))
+  obtain ⟨u₁, hu₁S, hu₁⟩ := hlift v₁ (Subgroup.mem_sup_left (mem_zpowers v₁))
+  obtain ⟨u₂, hu₂S, hu₂⟩ := hlift v₂ (Subgroup.mem_sup_right (mem_zpowers v₂))
   have hinj := GSThmB.OddQuot.injOn_of_isPGroup hSp
   refine ⟨u₁, u₂, ?_, ?_, ?_, hu₁, hu₂⟩
   · exact hinj (mul_mem hu₁S hu₁S) (one_mem S) (by rw [map_mul, hu₁, h₁, map_one])
   · exact hinj (mul_mem hu₂S hu₂S) (one_mem S) (by rw [map_mul, hu₂, h₂, map_one])
   · exact hinj (mul_mem hu₁S hu₂S) (mul_mem hu₂S hu₁S) (by rw [map_mul, map_mul, hu₁, hu₂, hc])
-
-theorem mul_mul_self_eq_one {H : Type*} [Group H] {u₁ u₂ : H} (h₁ : u₁ * u₁ = 1)
-    (h₂ : u₂ * u₂ = 1) (hc : u₁ * u₂ = u₂ * u₁) : u₁ * u₂ * (u₁ * u₂) = 1 := by
-  calc u₁ * u₂ * (u₁ * u₂) = u₁ * (u₂ * u₁) * u₂ := by group
-    _ = u₁ * (u₁ * u₂) * u₂ := by rw [hc]
-    _ = (u₁ * u₁) * (u₂ * u₂) := by group
-    _ = 1 := by rw [h₁, h₂, one_mul]
 
 
 theorem exists_four_layers {H : Type} [Group H] [Finite H]
@@ -193,7 +188,7 @@ theorem exists_four_layers_in {X : Type} [Group X] [Finite X] {a : X} {L : Subgr
     rw [← hcomap] at ht
     exact ht
   exact ⟨T, hTL, hTLw.trans (inf_le_inf_right _ hLa), hT2,
-    LieType.CurtisTits.lieModel_of_mulEquiv eZ hT't, hmem _ hZ₁, hmem _ hZ₂⟩
+    Blueprint.LieModel.of_mulEquiv eZ hT't, hmem _ hZ₁, hmem _ hZ₂⟩
 
 end HeU
 

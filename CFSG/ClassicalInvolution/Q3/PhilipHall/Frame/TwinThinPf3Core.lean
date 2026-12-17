@@ -438,3 +438,12 @@ theorem fix_core (σ : ↥e29Sub →* ↥e29Sub) (hσ : ∃ a : ℕ, ∀ r, σ^[
 end Core
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf.P3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf.P3
+
+public theorem hwm_P2 : ∀ l ∈ masksN, l.length = 8 ∧ ∀ a ∈ l, a < 2 := by
+  decide +kernel
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf.P3

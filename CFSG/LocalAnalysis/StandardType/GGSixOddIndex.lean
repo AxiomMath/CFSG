@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceSix
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,14 +46,6 @@ theorem ggSix_inf_centralizer_le_normalizer (H : Subgroup G) (s : G) :
         _ = s * z := by rw [hs']
   simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
   exact ⟨fun h => ⟨h1.mp h.1, h2.mp h.2⟩, fun h => ⟨h1.mpr h.1, h2.mpr h.2⟩⟩
-
-theorem ggSix_isPGroup_zpowers_of_orderOf_eq_two {b : G} (hb : orderOf b = 2) :
-    IsPGroup 2 (Subgroup.zpowers b) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb, pow_one])
-
-theorem ggSix_orderOf_conj (g r : G) : orderOf (g * r * g⁻¹) = orderOf r := by
-  have ho := MulEquiv.orderOf_eq (MulAut.conj g) r
-  rwa [MulAut.conj_apply] at ho
 
 end Elementary
 
@@ -114,8 +109,8 @@ theorem ggSix_relIndex_odd_of_outerInvolution (hKG : GGOuterInvolutionInput) {G 
     ⟨haG₀, Subgroup.mem_centralizer_singleton_iff.mpr has⟩ har haodd ha1
   · exact G₀.mul_mem (G₀.mul_mem hgG₀ hrG₀) (G₀.inv_mem hgG₀)
   · exact Subgroup.mem_centralizer_singleton_iff.mpr hsr.symm
-  · exact ggSix_isPGroup_zpowers_of_orderOf_eq_two
-      ((ggSix_orderOf_conj g r).trans hch.rootInvolution.1)
+  · exact isPGroup_zpowers_of_two
+      ((ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g r).trans hch.rootInvolution.1)
 
 theorem ggSixStepThreeCInput_of_inputs (hKG : GGOuterInvolutionInput)
     (hF4 : GGSixStepThreeCFourInput) : GGSixStepThreeCInput := by

@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitElemAb
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFooteF
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitNormalFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -23,7 +28,7 @@ theorem footeME_conjugate
     fun hXY => map_mono hXY
   apply le_antisymm
   · refine iSup₂_le fun e' he' => iSup_le fun he'1 => ?_
-    rw [mem_conjugate_iff] at he'
+    rw [SolAltLit.mem_conjugate_iff_conj] at he'
     have he1 : g * e' * g⁻¹ ≠ 1 := fun h => he'1 (by
       calc e' = g⁻¹ * (g * e' * g⁻¹) * g := by group
         _ = 1 := by rw [h]; group)
@@ -39,7 +44,7 @@ theorem footeME_conjugate
     rw [e1]
     refine iSup₂_le fun e he => iSup_le fun he1 => ?_
     rw [← footeF_conj huniq]
-    have he' : g⁻¹ * e * g ∈ conjugate E g := conj_mem_conjugate he g
+    have he' : g⁻¹ * e * g ∈ conjugate E g := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc he g
     have he'1 : g⁻¹ * e * g ≠ 1 := fun h => he1 (by
       calc e = g * (g⁻¹ * e * g) * g⁻¹ := by group
         _ = 1 := by rw [h]; group)
@@ -72,20 +77,6 @@ theorem mem_coreActionKernel_footeF (h : FooteSec4 G L) {z : G} {A : Subgroup G}
   obtain ⟨hB, -, -, -, hfix⟩ := footeF_spec h hAmax hAF hb hbA
   rw [← hfix] at hB ⊢
   exact mem_coreActionKernel_footeFixed hxb hxA hB
-
-theorem exists_involution_central {S : Subgroup G} (hS : IsPGroup 2 S) (hS1 : S ≠ ⊥) :
-    ∃ e ∈ S, orderOf e = 2 ∧ ∀ x ∈ S, x * e = e * x := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial S := (nontrivial_iff_ne_bot S).mpr hS1
-  have hlt := hS.bot_lt_center
-  have hZ : IsPGroup 2 (center S) := hS.to_subgroup _
-  have hZ1 : Nontrivial (center S) := (nontrivial_iff_ne_bot _).mpr hlt.ne'
-  obtain ⟨n, hn0, hn⟩ := hZ.nontrivial_iff_card.mp hZ1
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' 2 (hn ▸ dvd_pow_self 2 (by omega))
-  refine ⟨((c : S) : G), (c : S).2, ?_, fun x hx => ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hc]
-  · have h1 := mem_center_iff.mp c.2 ⟨x, hx⟩
-    exact congrArg Subtype.val h1
 
 theorem exists_normal_four_le {Q E : Subgroup G} (hQ : IsPGroup 2 Q) (hEQ : E ≤ Q)
     (hE2 : ∀ x ∈ E, x ^ 2 = 1) (hE8 : Nat.card E = 8) :
@@ -136,9 +127,9 @@ theorem eq_sup_zpowers_of_isKleinFour {U : Subgroup G} (hU : IsKleinFour U) {u�
     (hu₁ : u₁ ∈ U) (hu₂ : u₂ ∈ U) (hu₂1 : u₂ ≠ 1) (hu₂₁ : u₂ ≠ u₁) (hu₁1 : u₁ ≠ 1) :
     zpowers u₁ ⊔ zpowers u₂ = U := by
   have hle : zpowers u₁ ⊔ zpowers u₂ ≤ U := sup_le (zpowers_le.mpr hu₁) (zpowers_le.mpr hu₂)
-  have hX := isKleinFour_sup_zpowers (sq_eq_one_of_isKleinFour hU hu₁)
-    (sq_eq_one_of_isKleinFour hU hu₂) hu₁1 hu₂1 hu₂₁
-    (commute_of_sq_eq_one (fun x hx => sq_eq_one_of_isKleinFour hU hx) hu₁ hu₂)
+  have hX := isKleinFour_sup_zpowers (kleinFour_sq hU hu₁)
+    (kleinFour_sq hU hu₂) hu₁1 hu₂1 hu₂₁
+    (commute_of_sq_eq_one (fun x hx => kleinFour_sq hU hx) hu₁ hu₂)
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hX.card_four, hU.card_four])
 
 theorem eq_of_eight_subgroups_of_isPGroup {α : Type*} (𝓜 : Subgroup G → α) {R Q E : Subgroup G}
@@ -220,13 +211,13 @@ theorem foote_lemma_4_5_core (h : FooteSec4 G L) {e : G} (he : orderOf e = 2)
     eq_of_eight_subgroups_of_isPGroup (footeME L) h𝓜 hQp hQK hEQ hE2 hE8
   have hNQ : normalizer (Q : Set G) ≤ normalizer (M : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conjugate_eq
+    apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
     rw [← footeME_conjugate h.huniq]
     refine hall _ ?_ ?_ ?_
     · rw [← conjugate_eq_of_mem_normalizer hg]
       exact map_mono hEQ
     · intro x hx
-      rw [mem_conjugate_iff] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj] at hx
       have h1 := hE2 _ hx
       calc x ^ 2 = g⁻¹ * (g * x * g⁻¹) ^ 2 * g := by rw [sq, sq]; group
         _ = 1 := by rw [h1]; group
@@ -261,9 +252,9 @@ theorem foote_lemma_4_5_sylow (h : FooteSec4 G L) {z : G} {A E : Subgroup G}
   have hEK : E ≤ coreActionKernel K := fun x hx =>
     mem_coreActionKernel_footeF h hAmax hAF he (hEA heE) (commute_of_sq_eq_one hE2 heE hx)
       (hEA hx)
-  obtain ⟨Q, hQ, hEQ⟩ := exists_isSylowOf_ge_of_le hEK hEp
+  obtain ⟨Q, hQ, hEQ⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hEK hEp
   obtain ⟨hKM, -, hallQ, -, hQM⟩ := foote_lemma_4_5_core h he hKmax hKF hE2 hE8 heE hQ hEQ
-  obtain ⟨S, hS, hQS⟩ := exists_isSylowOf_ge_of_le hQM hQ.isPGroup
+  obtain ⟨S, hS, hQS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hQM hQ.isPGroup
   have hSp : IsPGroup 2 S := hS.isPGroup
   have hSNK : S ⊓ normalizer (K : Set G) = Q := by
     refine hQ.eq_of_le (le_inf hQS (hQ.le.trans fun x hx => hx.1)) ?_ (hSp.to_le inf_le_left)
@@ -274,7 +265,7 @@ theorem foote_lemma_4_5_sylow (h : FooteSec4 G L) {z : G} {A E : Subgroup G}
     rw [le_bot_iff] at h2
     rw [h2, card_bot] at hE8
     omega
-  obtain ⟨e', he'S, he', he'Z⟩ := exists_involution_central hSp hS1
+  obtain ⟨e', he'S, he', he'Z⟩ := exists_central_involution_of_ne_bot hSp hS1
   have hKN : centralizer ({e} : Set G) ≤ normalizer (K : Set G) :=
     le_normalizer_of_mem_footeFamilyOf h.huniq hKmax.1 hKF
   have he'Q : e' ∈ Q := by
@@ -295,7 +286,7 @@ theorem foote_lemma_4_5_sylow (h : FooteSec4 G L) {z : G} {A E : Subgroup G}
   have hSK' : S ≤ coreActionKernel K' := fun x hx =>
     mem_coreActionKernel_of_le hK'M (hK'N (mem_centralizer_singleton_iff.mpr (he'Z x hx)))
       (hS.le hx)
-  obtain ⟨Q', hQ', hSQ'⟩ := exists_isSylowOf_ge_of_le hSK' hSp
+  obtain ⟨Q', hQ', hSQ'⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hSK' hSp
   obtain ⟨hK'M', hsup', hallQ', hNQ', hQ'M⟩ :=
     foote_lemma_4_5_core h he' hK'max hK'F hF'2 hF'8 he'F' hQ' (hF'Q.trans (hQS.trans hSQ'))
   rw [hMF'] at hK'M' hsup' hallQ' hNQ' hQ'M

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXSeed
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142MThree
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcomp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -23,31 +26,9 @@ section Transport
 
 variable {A B : Type} [Group A] [Group B]
 
-private theorem nonempty_centerQuot_equiv (e : A ≃* B) :
-    Nonempty (A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B) :=
-  ⟨QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)⟩
-
 end Transport
 
 section CentralCover
-
-theorem perfect_cover {J D : Type*} [Group J] [Group D] (hJ : commutator J = ⊤)
-    (hD : CFSG.Open.IsQuasisimple D) (π : J →* D) (hπ : Function.Surjective π)
-    (hker : π.ker ≤ Subgroup.center J) :
-    CFSG.Open.IsQuasisimple J ∧ Nonempty (J ⧸ Subgroup.center J ≃* D ⧸ Subgroup.center D) := by
-  have : Group.IsPerfect J := ⟨hJ⟩
-  have hcomap := CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel π hπ hker
-  let ψ : J →* D ⧸ Subgroup.center D := (QuotientGroup.mk' (Subgroup.center D)).comp π
-  have hψsurj : Function.Surjective ψ := (QuotientGroup.mk'_surjective _).comp hπ
-  have hψker : ψ.ker = Subgroup.center J := by
-    rw [← hcomap]
-    ext x
-    simp [ψ, MonoidHom.mem_ker, QuotientGroup.eq_one_iff]
-  have he : J ⧸ Subgroup.center J ≃* D ⧸ Subgroup.center D :=
-    (QuotientGroup.quotientMulEquivOfEq hψker).symm.trans
-      (QuotientGroup.quotientKerEquivOfSurjective ψ hψsurj)
-  have : IsSimpleGroup (D ⧸ Subgroup.center D) := hD.2
-  exact ⟨⟨hJ, he.isSimpleGroup⟩, ⟨he⟩⟩
 
 end CentralCover
 
@@ -56,18 +37,6 @@ section Lift
 open scoped commutatorElement
 
 variable {G T : Type} [Group G] [Group T]
-
-private theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
-private theorem commutator_mul_central {a b z₁ z₂ : G} (h₁ : z₁ ∈ Subgroup.center G)
-    (h₂ : z₂ ∈ Subgroup.center G) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ :=
-  CFSG.HardMathSupport.Solomon.Coordinator.commutatorElement_mul_mul'
-    (Commute.symm (Subgroup.mem_center_iff.1 h₁ b))
-    (Commute.symm (Subgroup.mem_center_iff.1 h₁ z₂))
-    (Commute.symm (Subgroup.mem_center_iff.1 h₂ a))
 
 private theorem lift_component (σ : G →* T) (hσ : Function.Surjective σ)
     (hker : σ.ker ≤ Subgroup.center G) (l : G) {JT : Subgroup T}
@@ -92,14 +61,14 @@ private theorem lift_component (σ : G →* T) (hσ : Function.Surjective σ)
     rw [MonoidHom.mem_ker, map_mul, map_inv]
     change (σ a)⁻¹ * σ g = 1
     rw [haeq, inv_mul_cancel]
-  have hJ₀H : (⁅H, H⁆ : Subgroup G) ≤ H := commutator_self_le H
+  have hJ₀H : (⁅H, H⁆ : Subgroup G) ≤ H := sd_commutator_self_le H
   have hJ₀perf : ⁅(⁅H, H⁆ : Subgroup G), ⁅H, H⁆⁆ = ⁅H, H⁆ := by
-    refine le_antisymm (commutator_self_le _) ?_
+    refine le_antisymm (sd_commutator_self_le _) ?_
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂
     obtain ⟨a₁, ha₁, z₁, hz₁, rfl⟩ := hdecomp g₁ hg₁
     obtain ⟨a₂, ha₂, z₂, hz₂, rfl⟩ := hdecomp g₂ hg₂
-    rw [commutator_mul_central hz₁ hz₂]
+    rw [sd_commutator_mul_central hz₁ hz₂]
     exact Subgroup.commutator_mem_commutator ha₁ ha₂
   have hfix : ∀ g ∈ H, σ g ∈ CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
       (MulAut.conj (σ l)) := by
@@ -325,77 +294,6 @@ theorem map_centerQuotHom_ne_bot (hp : p.Prime) (hp2 : p ≠ 2) {S S₁ : Subgro
   rw [h2, Subgroup.map_bot] at h1
   exact h1.symm
 
-private theorem mem_sup_of_commute' {G : Type*} [Group G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {g : G} (hg : g ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, g = h * k := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-        have := hc h₂ hh₂ k₁ hk₁
-        calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-          _ = h₁ * (h₂ * k₁) * k₂ := by rw [this]
-          _ = h₁ * h₂ * (k₁ * k₂) := by group
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        exact Commute.mul_inv (hc h hh k hk) }
-  exact (sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by simp⟩)
-    (fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩) : H ⊔ K ≤ S) hg
-
-private theorem centFix_zpowers_eq {X : Type*} [Group X] (β : MulAut X) :
-    CFSG.LocalAnalysis.GLTheoremA.I142.centFix (Subgroup.zpowers β) =
-      CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β := by
-  ext x
-  rw [CFSG.LocalAnalysis.GLTheoremA.I142.mem_centFix,
-    CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup]
-  constructor
-  · intro h
-    exact h β (Subgroup.mem_zpowers β)
-  · intro hx e he
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-    have hβs : β ∈ MulAction.stabilizer (MulAut X) x := MulAction.mem_stabilizer_iff.2 hx
-    exact MulAction.mem_stabilizer_iff.1 ((MulAction.stabilizer (MulAut X) x).zpow_mem hβs k)
-
-private theorem fixSubgroup_conj_eq {X : Type*} [Group X] (r : X) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj r) =
-      Subgroup.centralizer ({r} : Set X) := by
-  ext y
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup,
-    Subgroup.mem_centralizer_singleton_iff]
-  change r * y * r⁻¹ = y ↔ y * r = r * y
-  rw [mul_inv_eq_iff_eq_mul, eq_comm]
-
-private theorem center_eq_bot_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases (Subgroup.center X).normal_of_le_center le_rfl |>.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have : a ∈ Subgroup.center X := by rw [h]; trivial
-    exact hab (Subgroup.mem_center_iff.1 this b).symm
-
-private theorem rawDatum_twD_two_iff (n : ℕ) (Q : CFSG.Assembly.LargeEvenRawCont) :
-    CFSG.Assembly.LargeEvenRawDatum ⟨.twD, 2, n⟩ Q ↔
-      CFSG.Assembly.LargeEvenRawDatum ⟨.A, 1, 2 * n⟩ Q := by
-  have h : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
-  simp only [CFSG.Assembly.LargeEvenRawDatum, CFSG.Assembly.LargeEvenRecipeLinear, h]
-  rfl
-
-private theorem inLambda2_A_two_mul (n : ℕ) (hn : 1 ≤ n) :
-    CFSG.Assembly.LargeEvenInLambda2 ⟨.A, 1, 2 * n⟩ := by
-  refine ⟨by simp only; omega, ?_⟩
-  simp only
-  exact ⟨le_rfl, fun _ => by omega⟩
-
-private theorem two_le_rank_of_twD {lab : CFSG.Assembly.LargeEvenLabel}
-    (hlam : CFSG.Assembly.LargeEvenInLambda2 lab) (htag : lab.tag = .twD) : 2 ≤ lab.rank := by
-  have := hlam.2
-  rw [htag] at this
-  exact this
-
 theorem exists_markedInnDiag {S : Subgroup Ω} {x : Ω} (hp : p.Prime)
     (hSq : CFSG.Open.IsQuasisimple ↥S) (hdvd : p ∣ Nat.card (↥S ⧸ Subgroup.center ↥S))
     (hInn : InnDiagOn p (Subgroup.zpowers x) S) : ∃ lab : GLALabel, MarkedInnDiag S x lab := by
@@ -406,33 +304,6 @@ theorem exists_markedInnDiag {S : Subgroup Ω} {x : Ω} (hp : p.Prime)
   refine CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw
   rintro R' _ I' F' ⟨hs', hna', θ', -, hind'⟩
   exact ⟨hs', hna', θ', rfl, hind' x (Subgroup.mem_zpowers x)⟩
-
-private theorem rawDatum_twD_two_one_iff (Q : CFSG.Assembly.LargeEvenRawCont) :
-    CFSG.Assembly.LargeEvenRawDatum ⟨.twD, 2, 1⟩ Q ↔ ∃ (K : Type) (_ : Field K) (_ : Finite K),
-      Nat.card K = 4 ∧ Q (CFSG.Assembly.LargeEvenProj (CFSG.Assembly.LargeEvenSLGroup (Fin 2) K))
-        (CFSG.Assembly.LargeEvenMatConjImage (CFSG.Assembly.LargeEvenProjMk _) Set.univ)
-        (CFSG.Assembly.LargeEvenMatFieldImage (CFSG.Assembly.LargeEvenProjMk _)) := Iff.rfl
-
-private theorem card_proj_sl_two_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    Nat.card (CFSG.Assembly.LargeEvenProj (CFSG.Assembly.LargeEvenSLGroup (Fin 2) K)) = 60 := by
-  have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := K) (n := 2)
-    (by norm_num)
-  rw [hK] at h
-  have hEq : CFSG.Assembly.LargeEvenSLGroup (Fin 2) K = CFSG.Open.StatedSL 2 K :=
-    (CFSG.Open.StatedAPI.statedSL_eq_ker_det 2 K).symm
-  rw [hEq]
-  refine h.trans ?_
-  decide
-
-theorem card_centerQuot_of_label_twD {J : Type} [Group J]
-    {lab : CFSG.Assembly.LargeEvenLabel} (hlab : lab = ⟨.twD, 2, 1⟩)
-    (hraw : CFSG.Assembly.LargeEvenRawDatum lab fun R _ _ _ =>
-      IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧ ∃ _ : J ⧸ Subgroup.center J ≃* R, lab.n = 1) :
-    Nat.card (J ⧸ Subgroup.center J) = 60 := by
-  subst hlab
-  obtain ⟨K, _, _, hK, -, -, θ, -⟩ := (rawDatum_twD_two_one_iff _).1 hraw
-  rw [Nat.card_congr θ.toEquiv]
-  exact card_proj_sl_two_four hK
 
 end Setup
 
@@ -504,7 +375,7 @@ theorem selCompCore_of_component (hp : p.Prime) (hp2 : p ≠ 2) {S B₀ T' : Sub
     rwa [hCeq, hmapC] at this
   have hJq : CFSG.Open.IsQuasisimple ↥(J₀.map S.subtype) :=
     CFSG.Open.IsQuasisimple.of_mulEquiv ρ.symm hJ₀q
-  obtain ⟨ε₁⟩ := nonempty_centerQuot_equiv ρ.symm
+  obtain ⟨ε₁⟩ := psimple_equiv ρ.symm
   have ε := ε₁.trans hJ₀e
   refine ⟨J₀.map S.subtype, ⟨⟨hJX, hJsub, hJq⟩, ?_, ?_, ?_, ?_⟩⟩
   · rw [Nat.card_congr ε.toEquiv]
@@ -529,8 +400,8 @@ theorem selCompCore_of_component (hp : p.Prime) (hp2 : p ≠ 2) {S B₀ T' : Sub
     have hmem : σ ⟨s, hsS⟩ ∈ JT ⊔ (Subgroup.centralizer ({σ l₀} : Set T) ⊓
         Subgroup.centralizer (JT : Set T)) :=
       hJTP (Subgroup.mem_map_of_mem σ (show (⟨s, hsS⟩ : ↥S) ∈ S₁' from hs))
-    obtain ⟨b, hb, c, hc, hbc⟩ := mem_sup_of_commute' (H := JT)
-      (K := Subgroup.centralizer ({σ l₀} : Set T) ⊓ Subgroup.centralizer (JT : Set T))
+    obtain ⟨b, hb, c, hc, hbc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := JT)
+      (R := Subgroup.centralizer ({σ l₀} : Set T) ⊓ Subgroup.centralizer (JT : Set T))
       (fun a ha c hc => Subgroup.mem_centralizer_iff.1 hc.2 a ha) hmem
     rw [← hJ₀map] at hb
     obtain ⟨j, hj, rfl⟩ := hb
@@ -559,7 +430,7 @@ theorem selCompCore_of_component (hp : p.Prime) (hp2 : p ≠ 2) {S B₀ T' : Sub
       have : IsSimpleGroup (↥S ⧸ Subgroup.center ↥S) := hSq.2
       exact e.symm.isSimpleGroup
     have hTnc : ∃ a b : T, a * b ≠ b * a := by
-      obtain ⟨a, b, hab⟩ := (native_of_open_dx hSq).2.2
+      obtain ⟨a, b, hab⟩ := (SeitzReduction.isQuasisimple_native_of_open hSq).2.2
       exact ⟨e a, e b, fun h => hab (e.injective (by rwa [map_mul, map_mul]))⟩
     have hβp : (MulAut.conj (σ l₀)) ^ p = 1 := by rw [← map_pow, hrp, map_one]
     have hβ1 : MulAut.conj (σ l₀) ≠ 1 := by
@@ -573,15 +444,15 @@ theorem selCompCore_of_component (hp : p.Prime) (hp2 : p ≠ 2) {S B₀ T' : Sub
           simpa [MulAut.conj_apply] using this
         rw [mul_inv_eq_iff_eq_mul] at h1
         exact h1.symm
-      rw [center_eq_bot_of_simple hTs hTnc] at hz
+      rw [sd_center_eq_bot_of_simple hTs hTnc] at hz
       exact Subgroup.mem_bot.1 hz
     have hcomp : IsComponentOf JT (CFSG.LocalAnalysis.GLTheoremA.I142.centFix
         (Subgroup.zpowers (MulAut.conj (σ l₀)))) := by
-      rw [centFix_zpowers_eq, fixSubgroup_conj_eq]
+      rw [I142.centFix_zpowers, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
       exact hJTc
-    exact isChevSimple_of_equiv ε.symm
+    exact t263_isChevSimple_congr ε.symm
       (CFSG.LocalAnalysis.GLTheoremA.I142M.Three.chevCompTypes_holds T hTs hTnc
-        (isChevSimple_of_equiv e hSc) p hp hp2 _ hβp hβ1 JT hcomp)
+        (t263_isChevSimple_congr e hSc) p hp hp2 _ hβp hβ1 JT hcomp)
 
 private theorem selCompCore_of_modelSel (hp : p.Prime) (hp2 : p ≠ 2) {S B₀ T' : Subgroup Ω} {x : Ω}
     (hSq : CFSG.Open.IsQuasisimple ↥S) (hSp : GLAPPrimeCore p ↥S = ⊥)

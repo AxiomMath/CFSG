@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeCentralOdd
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterKlein
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -69,7 +70,7 @@ theorem gLAPPrimeCoreOf_B_eq_bot_of_three_central_four (hL : BTwoBLocalThree) {s
     (hab : BabyInv 1 (a * b)) :
     GLAPPrimeCoreOf 3 (Subgroup.centralizer ({s} : Set B)) = ⊥ := by
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   have hsq : ∀ t : B, BabyInv 1 t → t * t = 1 := fun t ht => by
     have := pow_orderOf_eq_one t
     rwa [ht.1, sq] at this

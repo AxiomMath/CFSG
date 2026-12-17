@@ -8,19 +8,11 @@ namespace CFSG.StandardType.HdRo7SU
 
 open CFSG.StandardType.HdRo7C
 
-theorem hdRo7SUReduceUAux_coord_ones' {p : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (i : Fin m) :
-    b.coord i (SUOnes p b) = 1 := by
-  unfold SUOnes
-  rw [map_sum]
-  simp only [Module.Basis.coord_apply, Module.Basis.repr_self_apply]
-  simp
-
 theorem hdRo7SUReduceUAux_sum_ones {p : ℕ} {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) :
     (∑ i, b.coord i) (SUOnes p b) = (m : ZMod p) := by
   rw [LinearMap.sum_apply]
-  simp_rw [hdRo7SUReduceUAux_coord_ones']
+  simp_rw [hdRo7SUNormAux_coord_ones]
   simp
 
 theorem hdRo7SUReduceUAux_ones_ne_zero {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]

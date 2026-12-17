@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzEightModel
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -94,7 +95,7 @@ theorem exists_E8Normalized (hF : Nat.card F = 2 ^ (2 * 1 + 1)) {z : suzukiGroup
   let Pu : Sylow 2 (suzukiGroup 1 F) :=
     Sylow.ofCard (suzukiU 1 F) (CFSG.RankThree.card_suzukiU_eq hF)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (suzukiGroup 1 F) Pu P
-  rw [← hg, CFSG.RankThree.mem_smul_sylow_iff] at hzP
+  rw [← hg, mem_sylow_smul_iff_inv_mul_mul_mem] at hzP
   have hzU : g⁻¹ * z * g ∈ suzukiU 1 F := hzP
   have hz2 : (g⁻¹ * z * g) ^ 2 = 1 := by
     rw [show g⁻¹ * z * g = (MulAut.conj g⁻¹) z by simp, ← map_pow, ← hz, pow_orderOf_eq_one,

@@ -71,7 +71,7 @@ theorem card_centralizerPerfectCore_std_swap [Finite K] [CharP K 2] {t : G}
   obtain ⟨P, hinj, hrange⟩ := exists_swapParam_nonsplit_F4_two hw e hXJ hcyc hX₀ hS
   have hYD : subgroupToG e (stdX K) ≤ subgroupToG e (C3Levi K) :=
     Subgroup.map_mono (Subgroup.map_mono (twoStdPairFacts_std K hK2).xPP_le)
-  rw [subgroupToG_sup, P.centralizerPerfectCore_sup_eq hinj hrange hYD]
+  rw [subgroupToG_sup_q2p, P.centralizerPerfectCore_sup_eq hinj hrange hYD]
   have hO : perfectCore (subgroupToG e (C3Levi K) ⊓
       centralizer (subgroupToG e (stdX K) : Set G)) =
       subgroupToG e (stdOverlap K (stdX K)) := by

@@ -22,7 +22,8 @@ import CFSG.ClassicalInvolution.Asc77.AscE184Cent
 import CFSG.ClassicalInvolution.Asc77.AscP1SevenRep
 import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonBasic
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
-import CFSG.ClassicalInvolution.AschTight.Sec7L714D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -148,7 +149,7 @@ variable [Finite G]
 theorem eq_of_inv_mul_mem {P N : Subgroup G} (hP : IsPGroup 2 P) (hN : Odd (Nat.card N))
     {x y : G} (hx : x ∈ P) (hy : y ∈ P) (h : x⁻¹ * y ∈ N) : x = y :=
   inv_mul_eq_one.mp
-    (Sec13.L94T.eq_one_of_isPGroup_of_odd hP hN (P.mul_mem (P.inv_mem hx) hy) h)
+    (eq_one_of_two_odd hP hN (P.mul_mem (P.inv_mem hx) hy) h)
 
 theorem conj_comm_of_mod {Q N : Subgroup G} (hQ : IsPGroup 2 Q) (hN : Odd (Nat.card N))
     (hQN : Q ≤ Subgroup.normalizer (N : Set G)) {a b m : G} (hm : m ∈ N)
@@ -182,7 +183,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem isPGroup_closure_three {a b c : G} (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
     (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
     IsPGroup 2 (Subgroup.closure ({a, b, c} : Set G)) := by
-  have hsq := F7I.closure_sq_of_comm (X := ({a, b, c} : Set G))
+  have hsq := sq_closure (X := ({a, b, c} : Set G))
     (by rintro x (rfl | rfl | rfl); exacts [ha, hb, hc])
     (by
       rintro x (rfl | rfl | rfl) y (rfl | rfl | rfl)
@@ -202,14 +203,14 @@ theorem exists_sylow_comm_pair {J V : Subgroup G} (hV2 : IsPGroup 2 V)
       (∀ r ∈ R', r * a = a * r) ∧ ∀ r ∈ R', r * b = b * r := by
   obtain ⟨T, hT, hVT⟩ := Asc77.IsSylow2In.exists_ge hV2 (le_sup_right : V ≤ J ⊔ V)
   have hTJ : IsSylow2In (T ⊓ J) J :=
-    Asc77.isSylow2In_inf_of_le_normalizer hT le_sup_left (sup_le Subgroup.le_normalizer hVN)
+    Sec7.isSylow2In_inf_of_normal hT le_sup_left (sup_le Subgroup.le_normalizer hVN)
   have hcomm : ∀ x ∈ V, CentMod J x → ∀ r ∈ T ⊓ J, r * x = x * r := by
     intro x hxV hx r hr
     have hxT : x ∈ T := hVT hxV
     have hrT : r ∈ T := hr.1
     have hcT : x * r * x⁻¹ * r⁻¹ ∈ T :=
       T.mul_mem (T.mul_mem (T.mul_mem hxT hrT) (T.inv_mem hxT)) (T.inv_mem hrT)
-    have h1 := Sec13.L94T.eq_one_of_isPGroup_of_odd hT.2.1 (odd_natCard_oddCoreOf J) hcT
+    have h1 := eq_one_of_two_odd hT.2.1 (Asc77.oddCoreOf_odd_natCard J) hcT
       (hx r hr.2)
     have := congrArg (· * (r * x)) h1
     simp only [one_mul] at this
@@ -246,7 +247,7 @@ theorem exists_D_conj' {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {W : Subgr
   have hJo : conjSub o⁻¹ J ∈ Ω := hΩ.conjInvariant o⁻¹ J hJ
   have hQJo : IsSylow2In Q (conjSub o⁻¹ J) := hR'.conj o⁻¹
   have hzo : IsUniqueInvolution (conjSub o⁻¹ J) (o⁻¹ * z * o⁻¹⁻¹) :=
-    TwinPerpV3.A6jB.isUniqueInvolution_conjSub hz o⁻¹
+    IsUniqueInvolution.conj hz o⁻¹
   have hzoW : o⁻¹ * z * o⁻¹⁻¹ ∈ W := F7G.inv_mem_W hΩ hW hQD hJo hQJo hzo
   have hzR' : z ∈ R' := Q3CP.mem_of_isSylow2In_of_isUniqueInvolution hz hR'
   have hzE : z ∈ E := hR'E hzR'
@@ -258,8 +259,8 @@ theorem exists_D_conj' {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {W : Subgr
     have e : z⁻¹ * (o⁻¹ * z * o⁻¹⁻¹) = (z⁻¹ * o⁻¹ * z⁻¹⁻¹) * o := by group
     rw [e]
     exact (oddCoreOf E).mul_mem h1 ho
-  have hd := Sec13.L94T.eq_one_of_isPGroup_of_odd (Asc77.Thompson.isPGroup_of_mem_WSet hW)
-    (odd_natCard_oddCoreOf E) hd1 hd2
+  have hd := eq_one_of_two_odd (Asc77.Thompson.isPGroup_of_mem_WSet hW)
+    (Asc77.oddCoreOf_odd_natCard E) hd1 hd2
   have hoz : o⁻¹ * z = z * o⁻¹ := by
     have h := congrArg (z * ·) hd
     simp only [mul_one, mul_inv_cancel_left] at h
@@ -267,7 +268,7 @@ theorem exists_D_conj' {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {W : Subgr
       _ = z * o⁻¹ := by rw [h]
   have hodd : Odd (orderOf o⁻¹) := by
     rw [orderOf_inv]
-    exact Odd.of_dvd_nat (odd_natCard_oddCoreOf E) (Subgroup.orderOf_dvd_natCard _ ho)
+    exact Odd.of_dvd_nat (Asc77.oddCoreOf_odd_natCard E) (Subgroup.orderOf_dvd_natCard _ ho)
   have hfixJ := hfix o⁻¹ hoz hodd
   exact ⟨o, ho, hQD, hfixJ ▸ hQJo⟩
 
@@ -292,7 +293,7 @@ theorem p23E7W714_proved : P23E7W714 n := by
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
   have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hc.std.hK'
   have hzg : IsUniqueInvolution (conjSub g (tightCore R)) (u * e) := by
-    have := TwinPerpV3.A6jB.isUniqueInvolution_conjSub hz g
+    have := IsUniqueInvolution.conj hz g
     rwa [hd.hgt] at this
   have hperp : KPerp (Om R) (tightCore R) = {tightCore R, K'} :=
     hc.std.perp.perp.trans (twinSet_eq_pair hc.std.two hc.std.hK' hc.std.hne)
@@ -332,7 +333,7 @@ theorem p23E7W714_proved : P23E7W714 n := by
       exact hinv hz' (by rw [← h'']; exact hzg)
   set E := rLayer (Om R) e with hEdef
   have hEc : E ≤ oddCoreOf E ⊔ (E ⊓ Subgroup.normalizer (W : Set Y)) := hE
-  have hNodd : Odd (Nat.card (oddCoreOf E)) := odd_natCard_oddCoreOf E
+  have hNodd : Odd (Nat.card (oddCoreOf E)) := Asc77.oddCoreOf_odd_natCard E
   have hEN : E ≤ Subgroup.normalizer ((oddCoreOf E : Subgroup Y) : Set Y) :=
     Sec7.le_normalizer_oddCoreOf E
   have hCeN : ∀ x : Y, x * e = e * x →

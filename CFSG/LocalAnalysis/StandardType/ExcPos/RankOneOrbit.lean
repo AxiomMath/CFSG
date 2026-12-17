@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RootSpanMap
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart14
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieEngine
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Frames
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -109,7 +110,7 @@ theorem root_eq_or_neg_of_fixed_family_bruhat
     rfl
   have hU : rootSpan τ L (CFSG.StandardType.LieCore.ratOrbit ρ (componentRoots χ i)) = H ⊔ H₂ := by
     rw [ratOrbit_eq_union_of_two_period ρ _ hperiod,
-      CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.rootSpan_union_eq]
+      RankThree.PartOne.KE.rootSpan_union_eq]
     rw [← FrobRootMap.map_rootSpan hρ (componentRoots χ i) (fun δ hδ => hδ.1.1)]
     rfl
   have hKsup : K ≤ H ⊔ H₂ := by simpa only [hU] using hK
@@ -180,7 +181,7 @@ theorem root_eq_or_neg_of_fixed_family_bruhat
       (congrArg (rootSpan τ L) hpair).trans (CFSG.LieType.HighestRoot.rootSpan_pair_eq γ)
     let e : SL2 L ≃* H := (rootSL2Equiv hγ).trans (MulEquiv.subgroupCongr hHpair.symm)
     rw [← Subgroup.map_center_eq e,
-      CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot_of_two_eq_zero CharTwo.two_eq_zero,
+      center_sl2_eq_bot_of_two_eq_zero CharTwo.two_eq_zero,
       Subgroup.map_bot]
   have hji : j = i := by
     by_contra hji

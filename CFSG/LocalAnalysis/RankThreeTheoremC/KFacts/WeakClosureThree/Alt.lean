@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Dispa
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Wreath
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.GlueGroup
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AltBlocksOrder
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,31 +16,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
 open scoped commutatorElement
 
 namespace AltThree
-
-theorem exists_injective_pi_alt {k m n : ℕ} (h : k * m ≤ n) :
-    ∃ φ : (Fin k → alternatingGroup (Fin m)) →* alternatingGroup (Fin n),
-      Function.Injective φ := by
-  classical
-  let ψ : (Fin k → Perm (Fin m)) →* Perm (Fin k × Fin m) :=
-    { toFun := fun σ => Equiv.prodCongrRight σ
-      map_one' := Equiv.ext fun _ => rfl
-      map_mul' := fun _ _ => Equiv.ext fun _ => rfl }
-  have hψ : Function.Injective ψ := fun σ τ hστ => funext fun a => Equiv.ext fun b => by
-    have := congrArg (fun f : Perm (Fin k × Fin m) => (f (a, b)).2) hστ
-    simpa [ψ] using this
-  obtain ⟨ι⟩ : Nonempty (Fin k × Fin m ↪ Fin n) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using h)
-  let χ : (Fin k → alternatingGroup (Fin m)) →* Perm (Fin n) :=
-    (viaEmbeddingHom ι).comp (ψ.comp ((alternatingGroup (Fin m)).subtype.compLeft (Fin k)))
-  have hχ : ∀ x, χ x ∈ alternatingGroup (Fin n) := fun x => by
-    rw [mem_alternatingGroup]
-    simp only [χ, MonoidHom.comp_apply, viaEmbeddingHom_apply, viaEmbedding, sign_extendDomain]
-    change sign (Equiv.prodCongrRight _) = 1
-    rw [sign_prodCongrRight]
-    exact Finset.prod_eq_one fun i _ => (x i).2
-  refine ⟨χ.codRestrict _ hχ, (MonoidHom.injective_codRestrict _ _ _).mpr ?_⟩
-  refine (viaEmbeddingHom_injective ι).comp (hψ.comp fun x y hxy => funext fun i => ?_)
-  exact Subtype.ext (congrFun hxy i)
 
 theorem exists_injective_nine {n : ℕ} (h : 9 ≤ n) :
     ∃ φ : alternatingGroup (Fin 9) →* alternatingGroup (Fin n), Function.Injective φ := by
@@ -222,7 +198,7 @@ theorem dichThreeAt_alt_of_twelve_le {n : ℕ} (hn : 12 ≤ n) :
   have hEcard : Nat.card E = 3 ^ 4 :=
     (Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv).symm.trans hcard4
   have h4 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (alternatingGroup (Fin n))) :=
-    le_pRank_of_elemAbelian (by norm_num) le_top hE hEcard
+    le_pRank_of_isElemAbelian' (by norm_num) le_top hE hEcard
   exact ⟨Or.inr (Or.inr (Or.inl h4)),
     Or.inl (SylowDichotomyAt.of_elemAbelian Nat.prime_three hE hEcard le_rfl)⟩
 

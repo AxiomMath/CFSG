@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Inner
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyE
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcMonomial
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcToralityFive
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 set_option linter.unusedSectionVars false
-
-theorem ringChar_algebraicClosure (K : Type) [Field K] : ringChar (AlgebraicClosure K) = ringChar K := by
-  have : CharP (AlgebraicClosure K) (ringChar K) :=
-    charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective _
-  exact ringChar.eq (AlgebraicClosure K) (ringChar K)
 
 
 theorem lieCompExport_inner_untw (hres : ExcRationalLieTypes) {τ : Tag}
@@ -50,7 +46,7 @@ theorem lieCompExport_inner_untw (hres : ExcRationalLieTypes) {τ : Tag}
   · obtain ⟨S, a, ι, -, -, hT, hap, h1, hinj, hrange, hconj⟩ :=
       exists_langSetup_of_inner_untw hτ Nat.prime_three hpK hq hmon hperf β h hhL hβ hp1 hh1
     exact lieCompExport_of_langSetup hres S ι hinj hrange β hconj hT hap h1
-      (langSetup_hTame S hT hap h1) hlayer hAC
+      (LieSemisimple.langSetup_tame S hT hap h1) hlayer hAC
   · have hK1 : 0 < Nat.card K := Nat.card_pos
     have h5K : ¬ 5 ∣ Nat.card K := fun h5 => by
       have := Nat.le_of_dvd hK1 h5
@@ -59,7 +55,7 @@ theorem lieCompExport_inner_untw (hres : ExcRationalLieTypes) {τ : Tag}
       exists_langSetup_of_inner_untw_of_prime hτ Nat.prime_three hpK Nat.prime_five h5K
         (Or.inl le_rfl) hmon hperf β h hhL hβ hp1 hh1
     exact lieCompExport_of_langSetup hres S ι hinj hrange β hconj hT hap h1
-      (langSetup_hTame_of_prime S Nat.prime_three (natCast_ne_zero_algebraicClosure Nat.prime_three hpK)
+      (LieSemisimple.langSetup_tame_of_prime S Nat.prime_three (natCast_ne_zero_algebraicClosure Nat.prime_three hpK)
         (fun hG2' => (hq (hsmall hG2')).elim) hT hap h1) hlayer hAC
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

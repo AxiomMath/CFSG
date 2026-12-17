@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.P4InspSpBasic
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.Quasithin.Background.RonanG1015Transport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,12 +19,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 
 variable {U : Type} [AddCommGroup U] [Module (ZMod 2) U] {f : LinearMap.BilinForm (ZMod 2) U}
-
-theorem zmodTwo_ringEquiv_apply (σ : ZMod 2 ≃+* ZMod 2) (x : ZMod 2) : σ x = x := by
-  have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  rcases h x with rfl | rfl
-  · exact map_zero σ
-  · exact map_one σ
 
 theorem proj_injective_zmod_two (m : ℕ) : Function.Injective (proj m (ZMod 2)) := by
   rw [← MonoidHom.ker_eq_bot_iff]

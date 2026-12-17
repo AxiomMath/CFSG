@@ -2,6 +2,7 @@ module
 
 public import CFSG.FeitThompson.Foundations.HallContainsNormalPrimeSupport
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -21,7 +22,7 @@ theorem isPiNumber_and_isPiNumber_compl_iff {π : Set ℕ} {n : ℕ} (hn : n ≠
 theorem natCard_eq_mul_of_mul_eq_of_inf_eq_bot {N H K : Subgroup G}
     (hprod : (N : Set G) * (H : Set G) = (K : Set G)) (hdisj : N ⊓ H = ⊥) :
     Nat.card K = Nat.card N * Nat.card H := by
-  have h := natCard_mul_mul_natCard_inf N H
+  have h := card_setMul_mul_card_inf N H
   rw [hdisj, Subgroup.card_bot, mul_one, hprod] at h
   simpa using h
 

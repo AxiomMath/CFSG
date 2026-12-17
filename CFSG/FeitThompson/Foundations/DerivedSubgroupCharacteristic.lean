@@ -33,7 +33,4 @@ theorem normal_closure_setOf_inv_mul_inv_mul_mul :
   have := characteristic_closure_setOf_inv_mul_inv_mul_mul G
   Subgroup.normal_of_characteristic _
 
-theorem isMulCommutative_quotient_commutator : IsMulCommutative (G ⧸ commutator G) :=
-  Subgroup.Normal.quotient_commutative_iff_commutator_le.mpr le_rfl
-
 end CFSG.FeitThompson

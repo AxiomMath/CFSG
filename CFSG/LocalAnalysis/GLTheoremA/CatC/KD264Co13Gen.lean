@@ -1,20 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264Co15Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
-
-theorem isQuasisimple_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hp, hs⟩ := hA
-  have hc : (Subgroup.center A).map (e : A →* B) = Subgroup.center B := Subgroup.map_center_eq e
-  refine ⟨?_, (QuotientGroup.congr _ _ e hc).symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : A →* B) e.surjective, ← Subgroup.map_commutator, hp]
 
 theorem glaPComponent_subgroupOf {G : Type} [Group G] (P : Subgroup G) [Finite ↥P] {p : ℕ}
     (hp : p.Prime) (S : Set ↥P) {J : Subgroup G} (hJP : J ≤ P)
@@ -29,7 +23,7 @@ theorem glaPComponent_subgroupOf {G : Type} [Group G] (P : Subgroup G) [Finite �
     intro s hs
     exact Subtype.ext (hJC _ (Subgroup.mem_subgroupOf.1 hl) s hs).symm
   refine CFSG.HardMathSupport.Dickson.I271.glaPComponent_of_normal hp
-    (isQuasisimple_of_equiv eJ.symm hq) (by rw [Nat.card_congr eJ.toEquiv]; exact hpJ) hle ?_
+    (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eJ.symm hq) (by rw [Nat.card_congr eJ.toEquiv]; exact hpJ) hle ?_
   refine ⟨fun e he g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at he ⊢
   have hg : ∀ s ∈ S, ((g : ↥P) : G) * (s : G) = (s : G) * ((g : ↥P) : G) := fun s hs =>
@@ -104,7 +98,7 @@ theorem kd264RowData_of_uniq {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
     KD264RowData p G := by
   intro A hA hmax k hk1 hk2 _
   have hEA : Nat.card E ≤ Nat.card A := hmax _ hE
-  obtain ⟨g, hg⟩ := exists_conj_le_of_full hQ (isPGroup_of_isElemAbelian hA)
+  obtain ⟨g, hg⟩ := exists_conj_le_of_full hQ (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA)
   have hA'el : IsElemAbelian p (A.map (MulAut.conj g).toMonoidHom) := hA.map _
   have hA'card : Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
@@ -127,7 +121,7 @@ theorem kd264RowData_of_uniq {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
     rw [e]
     exact ha
   · rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hF0c]
-  · rw [← HN3.map_conj_centralizer_sub]
+  · rw [← map_conj_centralizer_sub]
     exact CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv (Fact.out : p.Prime)
       (MulAut.conj g⁻¹) hJ
 
@@ -136,12 +130,6 @@ theorem card_closure_pair_subtype {G : Type} [Group G] (P : Subgroup G) (a b : �
       Nat.card ↥(Subgroup.closure ({(a : G), (b : G)} : Set G)) := by
   rw [← Subgroup.card_map_of_injective (f := P.subtype) P.subtype_injective,
     MonoidHom.map_closure, Set.image_pair]
-  rfl
-
-theorem map_conj_closure_pair {T : Type*} [Group T] (g a b : T) :
-    (Subgroup.closure ({a, b} : Set T)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.closure ({g * a * g⁻¹, g * b * g⁻¹} : Set T) := by
-  rw [MonoidHom.map_closure, Set.image_pair]
   rfl
 
 theorem conj_plane_facts {T : Type} [Group T] [Finite T] {E : Subgroup T}
@@ -189,13 +177,13 @@ theorem comps_conj {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime) (n x
     ∃ J : Subgroup T, GLAPComponent p (Subgroup.centralizer
       ((Subgroup.closure ({n⁻¹ * xA * n, n⁻¹ * zA * n} : Set T) : Subgroup T) : Set T)) J := by
   refine ⟨⟨K.map (MulAut.conj n⁻¹).toMonoidHom, ?_⟩, ⟨K.map (MulAut.conj n⁻¹).toMonoidHom, ?_⟩⟩
-  · rw [Seven.centralizer_zpowers_eq, show n⁻¹ * xA * n = n⁻¹ * xA * n⁻¹⁻¹ by rw [inv_inv],
-      ← Seven.map_conj_centralizer]
+  · rw [centralizer_zpowers_om, show n⁻¹ * xA * n = n⁻¹ * xA * n⁻¹⁻¹ by rw [inv_inv],
+      ← map_conj_cen]
     exact CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp (MulAut.conj n⁻¹) hK1
   · have e : Subgroup.closure ({n⁻¹ * xA * n, n⁻¹ * zA * n} : Set T) =
         (Subgroup.closure ({xA, zA} : Set T)).map (MulAut.conj n⁻¹).toMonoidHom := by
       rw [map_conj_closure_pair, inv_inv]
-    rw [e, ← HN3.map_conj_centralizer_sub, Subgroup.centralizer_closure]
+    rw [e, ← map_conj_centralizer_sub, Subgroup.centralizer_closure]
     exact CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp (MulAut.conj n⁻¹) hK2
 
 theorem kd264RowData_three_of_plane {T : Type} [Group T] [Finite T] {Q E : Subgroup T}

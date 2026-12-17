@@ -134,7 +134,7 @@ theorem exists_of_kfF (h131 : Item131) (h46 : Sec4.Item4_6) (h41 : Sec4.Item4_1L
     le_centralizer_of_mem_thetaComponentsAt hLb.1
   set H := Subgroup.normalizer (Subgroup.zpowers b : Set G) with hHdef
   set R := pPrimeCoreOf 3 H with hRdef
-  have hCH : Subgroup.centralizer ({b} : Set G) ≤ H := centralizer_singleton_le_normalizer_zpowers b
+  have hCH : Subgroup.centralizer ({b} : Set G) ≤ H := ggCentralizer_le_normalizer_zpowers b
   have hHR : H ≤ Subgroup.normalizer (R : Set G) := le_normalizer_pPrimeCoreOf 3 H
   have hAb : A ≤ Subgroup.centralizer ({b} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (h.toSec13Data.commute ha hbA)
@@ -145,13 +145,13 @@ theorem exists_of_kfF (h131 : Item131) (h46 : Sec4.Item4_6) (h41 : Sec4.Item4_1L
   have hWLR : W ≤ Lb ⊔ R := inf_le_right
   have hWC : W ≤ C := inf_le_left
   have hLbR : A ≤ Subgroup.normalizer ((Lb ⊔ R : Subgroup G) : Set G) :=
-    le_normalizer_sup hLb.2.1 ((hAb.trans hCH).trans hHR)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hLb.2.1 ((hAb.trans hCH).trans hHR)
   have hAW : A ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.inf_normalizer_le_normalizer_inf ⟨hY.2 ha, Subgroup.le_normalizer (hAb ha)⟩,
         hLbR ha⟩
   have hCLbR : C ≤ Subgroup.normalizer ((Lb ⊔ R : Subgroup G) : Set G) := fun y hy =>
-    le_normalizer_sup (A := C) (fun z hz => hCL hz.2) (fun z hz => hHR (hCH hz.2)) hy
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := C) (fun z hz => hCL hz.2) (fun z hz => hHR (hCH hz.2)) hy
   have hCW : C ≤ Subgroup.normalizer (W : Set G) := fun y hy =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hy, hCLbR hy⟩
   have hQW : Q ≤ W ⊓ Subgroup.centralizer (B : Set G) := by

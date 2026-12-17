@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd5UL
 public import CFSG.Quasithin.EmptyFaithful.SBd6Tw
 public import CFSG.Quasithin.EmptyFaithful.SBd2L3Branch2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,17 +18,6 @@ section Module
 
 variable {G : Type} [Group G]
 
-omit [Group G] in
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {F : Type} [Field F]
-    (g : CFSG.Assembly.LowTwoRank.StatedSL n F) :
-    ((g : GL (Fin n) F) : Matrix (Fin n) (Fin n) F).det = 1 := by
-  obtain ⟨x, hx⟩ := g
-  rw [CFSG.Assembly.LowTwoRank.statedSL_eq_range_toGL] at hx
-  obtain ⟨A, hA⟩ := hx
-  show (x : Matrix (Fin n) (Fin n) F).det = 1
-  rw [← hA]
-  exact A.2
-
 theorem comm_mem_pCore_of_module [Finite G] {L Z C : Subgroup G} {k n : ℕ} (hk0 : 0 < k) {F : Type}
     [Field F] [Fintype F] (hFc : Fintype.card F = 2 ^ n)
     {α : ↥L →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)} (hα : IsModO2Surj L α)
@@ -40,7 +30,7 @@ theorem comm_mem_pCore_of_module [Finite G] {L Z C : Subgroup G} {k n : ℕ} (hk
   obtain ⟨hLZ, -, β, hβs, hβk, hβe⟩ := hZ
   let act : ↥L → Matrix (Fin 3) (Fin 3) F := fun a =>
     ((α a : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)
-  have hdet : ∀ l, (act l).det = 1 := fun l => det_eq_one_of_mem_statedSL (α l)
+  have hdet : ∀ l, (act l).det = 1 := fun l => B5.P5.det_statedSL (α l)
   have hker : ∀ (u : ↥Z) (hu : r * u * r⁻¹ ∈ Z), β ⟨r * u * r⁻¹, hu⟩ = 1 ↔ β u = 1 := by
     intro u hu
     have h1 : ∀ v : ↥Z, β v = 1 ↔ (v : G) ∈ C := by
@@ -205,7 +195,7 @@ theorem comm_le_of_decomp {G : Type} [Group G] {V Vc Vn YL : Subgroup G}
   refine Subgroup.commutator_le.mpr fun v hv y hy => ?_
   have hVcV : Vc ≤ V := hsup ▸ le_sup_left
   have hVnV : Vn ≤ V := hsup ▸ le_sup_right
-  obtain ⟨a, ha, b, hb, rfl⟩ := SBd2.exists_mul_of_mem_sup'
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup'
     (fun a ha b hb => hVab a (hVcV ha) b (hVnV hb)) (hsup ▸ hv)
   have hya : y * a = a * y := (Subgroup.mem_centralizer_iff.mp (hYLc hy) a ha).symm
   have h1 : y * b * y⁻¹ ∈ Vn := (Subgroup.mem_normalizer_iff.mp (hYLn hy) b).mp hb

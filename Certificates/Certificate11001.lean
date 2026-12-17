@@ -10,10 +10,10 @@ namespace CertificateChecks.Batch11001
 
 open CFSG CFSG.ComponentClassification CFSG.ComponentClassification.M12Cover CFSG.ComponentClassification.M12Cover.InternalSylow CFSG.ComponentClassification.CentralCover
 
-private theorem centerCheck_R_0 : centerCheckN 128 starN = true := by
+public theorem centerCheck_R_0 : centerCheckN 128 starN = true := by
   decide +kernel
 
-private theorem rootCounts_R_check_1 : ((List.range 128).countP fun x => starN x x == 27) = 0 ∧
+public theorem rootCounts_R_check_1 : ((List.range 128).countP fun x => starN x x == 27) = 0 ∧
     ((List.range 128).countP fun x => starN (starN x x) (starN x x) == 27) = 0 ∧
     ((List.range 128).countP fun x => starN x x == 64) = 24 ∧
     ((List.range 128).countP fun x => starN (starN x x) (starN x x) == 64) = 0 ∧
@@ -23,12 +23,12 @@ private theorem rootCounts_R_check_1 : ((List.range 128).countP fun x => starN x
     (List.range 128).countP isCentralLabel = 4 := by
   decide +kernel
 
-private theorem centerCheck_T_2 : ∀ ε : ZMod 2, centerCheckN 256 (tmulN ε.val) = true := by
+public theorem centerCheck_T_2 : ∀ ε : ZMod 2, centerCheckN 256 (tmulN ε.val) = true := by
   intro ε
   fin_cases ε <;>
     decide +kernel
 
-private theorem rootCounts_T0_check_3 : ((List.range 256).countP fun x => tmulN 0 x x == 27) = 0 ∧
+public theorem rootCounts_T0_check_3 : ((List.range 256).countP fun x => tmulN 0 x x == 27) = 0 ∧
     ((List.range 256).countP fun x => tmulN 0 (tmulN 0 x x) (tmulN 0 x x) == 27) = 0 ∧
     ((List.range 256).countP fun x => tmulN 0 x x == 64) = 24 ∧
     ((List.range 256).countP fun x => tmulN 0 (tmulN 0 x x) (tmulN 0 x x) == 64) = 32 ∧
@@ -36,7 +36,7 @@ private theorem rootCounts_T0_check_3 : ((List.range 256).countP fun x => tmulN 
     ((List.range 256).countP fun x => tmulN 0 (tmulN 0 x x) (tmulN 0 x x) == 91) = 32 := by
   decide +kernel
 
-private theorem rootCounts_T1_check_4 : ((List.range 256).countP fun x => tmulN 1 x x == 27) = 16 ∧
+public theorem rootCounts_T1_check_4 : ((List.range 256).countP fun x => tmulN 1 x x == 27) = 16 ∧
     ((List.range 256).countP fun x => tmulN 1 (tmulN 1 x x) (tmulN 1 x x) == 27) = 0 ∧
     ((List.range 256).countP fun x => tmulN 1 x x == 64) = 40 ∧
     ((List.range 256).countP fun x => tmulN 1 (tmulN 1 x x) (tmulN 1 x x) == 64) = 32 ∧
@@ -44,7 +44,7 @@ private theorem rootCounts_T1_check_4 : ((List.range 256).countP fun x => tmulN 
     ((List.range 256).countP fun x => tmulN 1 (tmulN 1 x x) (tmulN 1 x x) == 91) = 32 := by
   decide +kernel
 
-private theorem squares_T_check_5 : ∀ ε : ZMod 2, tmulN ε.val 27 27 = 0 ∧ tmulN ε.val 64 64 = 0 ∧ tmulN ε.val 91 91 = 0 ∧ (List.range 256).countP isCentralLabel = 4 := by
+public theorem squares_T_check_5 : ∀ ε : ZMod 2, tmulN ε.val 27 27 = 0 ∧ tmulN ε.val 64 64 = 0 ∧ tmulN ε.val 91 91 = 0 ∧ (List.range 256).countP isCentralLabel = 4 := by
   intro ε
   fin_cases ε <;>
     decide +kernel

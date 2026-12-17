@@ -99,25 +99,6 @@ open CFSG.LieType.SeitzGeneration.ExcWideThree (twE6RootSubgroup twE6LongRootPar
 open CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot
 open CFSG.HardMathSupport.Timmesfeld.Tables.T1b (e6Idx)
 
-private theorem l10st6i_mem_normalizer_of_map_eq {G : Type*} [Group G] {X : Subgroup G} {g : G}
-    (h : X.map (MulAut.conj g).toMonoidHom = X) : g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : (MulAut.conj g) x ∈ X.map (MulAut.conj g).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [h] at h1
-    simpa only [MulAut.conj_apply] using h1
-  · intro hx
-    have h1 : g * x * g⁻¹ ∈ X.map (MulAut.conj g).toMonoidHom := by
-      rw [h]; exact hx
-    rw [Subgroup.mem_map_equiv] at h1
-    have h2 : (MulAut.conj g).symm (g * x * g⁻¹) = x := by
-      rw [← MulAut.inv_apply, MulAut.conj_inv_apply]
-      group
-    rwa [h2] at h1
-
 private noncomputable def l10st6i_sigma {k : Type} [Field k] [Finite k] (θ : k →+* k) :
     k ≃+* k :=
   RingEquiv.ofBijective θ
@@ -141,7 +122,7 @@ private theorem l10st6i_normalActor_mem_rootSubgroup
       twistedE6RootGroup K σ) : ModGL TwistTag.E6.tag K) =
       pinnedX TwistTag.E6.tag K e6HighestRoot (δ c) := by
     rw [coe_fieldActor, ← hc,
-      CFSG.HardMathSupport.Timmesfeld.LangTorus.entrywise_pinnedX_units]
+      RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX]
     rfl
   have hmain : (((compatDiagAutHom TwistTag.E6 K σ.toRingHom u *
       fieldActor (t := TwistTag.E6) σ δ) (x : twistedE6RootGroup K σ) :
@@ -641,8 +622,8 @@ private theorem l10st6i_beta_fixes_A_one
     induction hx using Subgroup.closure_induction with
     | mem z hz =>
         rcases hz with ⟨c, rfl⟩ | ⟨c, rfl⟩
-        · rw [CFSG.HardMathSupport.Timmesfeld.LangTorus.entrywise_pinnedX_units, hfixk]
-        · rw [CFSG.HardMathSupport.Timmesfeld.LangTorus.entrywise_pinnedX_units, hfixk]
+        · rw [RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, hfixk]
+        · rw [RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, hfixk]
     | one => simp
     | mul a b _ _ ha hb => rw [map_mul, ha, hb]
     | inv a _ ha => rw [map_inv, ha]
@@ -722,7 +703,7 @@ private theorem l10st6i_inner_highest
     refine Subgroup.eq_of_le_of_card_ge hconj_le ?_
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
   have hgmem : g ∈ twE6LongRootParabolic (twE6RootSubgroup K σ e6HighestRoot) :=
-    l10st6i_mem_normalizer_of_map_eq hconj_eq
+    mem_normalizer_of_map_conj_eq' hconj_eq
   have hgP : (g : ModGL TwistTag.E6.tag K) ∈
       graphFixedParabolic TwistTag.E6 K σ.toRingHom J0 :=
     (mem_twE6LongRootParabolic_iff σ g).1 hgmem

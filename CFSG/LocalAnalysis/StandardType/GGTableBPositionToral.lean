@@ -16,7 +16,7 @@ theorem exists_elemAbelian_of_forall_inner {R : Type} [Group R] (hZ : Subgroup.c
     (hinn : ∀ e : E, ggLAut L' θ ⟨e, hE e.2⟩ ∈ (MulAut.conj : R →* MulAut R).range) :
     ∃ E_R : Subgroup R, IsElemAbelian p E_R ∧ Nat.card E_R = Nat.card (ggLAutImage L' θ E) ∧
       ∀ e : E, ∃ x ∈ E_R, ggLAut L' θ ⟨e, hE e.2⟩ = MulAut.conj x := by
-  have hφinj : Function.Injective (MulAut.conj : R →* MulAut R) := mulAut_conj_injective hZ
+  have hφinj : Function.Injective (MulAut.conj : R →* MulAut R) := conj_injective_of_center_bot hZ
   have hĒelem : IsElemAbelian p (ggLAutImage L' θ E) :=
     (hEl.subgroupOf (Subgroup.normalizer (L' : Set M))).map (ggLAut L' θ)
   have hle : ggLAutImage L' θ E ≤ (MulAut.conj : R →* MulAut R).range := by

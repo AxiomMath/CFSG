@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingFusionCorrBr
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.ComponentClassification.Helpers
 
 public section
 
@@ -40,7 +41,7 @@ theorem w1369_fstar_eq_of_centralizer_le {M : Type} [Group M] [Finite M] {Y L : 
   classical
   set Q : Subgroup ↥Y := L.subgroupOf Y with hQ
   have hq' : CFSG.IsQuasisimple ↥L :=
-    (CFSG.ComponentClassification.UnbalancingLocal.isQuasisimple_open_iff ↥L).mp hq
+    (RankThreeTheoremC.isQuasisimple_iff_cfsg ↥L).mp hq
   have hQq : CFSG.IsQuasisimple Q :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hLY).symm hq'

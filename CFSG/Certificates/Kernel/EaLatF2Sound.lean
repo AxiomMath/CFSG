@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.EaLatF2
 public import CFSG.Certificates.Kernel.AxisPlane.Pop
 public import CFSG.Certificates.Kernel.Misc.Spec.F2Mat
 public import CFSG.Sporadic.HS.SmallF2Spec
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Data.Nat.Init_2
 
 public section
 
@@ -14,27 +18,16 @@ namespace CFSG.KC.EaLat.F2
 open CFSG.KC.EaLat CFSG.KC.Misc.Spec CFSG.Sporadic.SmallF2 CFSG.KC.AxisPlane
 open scoped Matrix
 
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by cases y <;> rfl
-
-theorem shl1 (l : ℕ) : Nat.shiftLeft (nat_lit 1) l = 2 ^ l :=
-  (Nat.shiftLeft_eq 1 l).trans (Nat.one_mul _)
-
-theorem sub1 (N : ℕ) : Nat.sub N (nat_lit 1) = N - 1 := rfl
-
-theorem natRec_succ {z : ℕ} {s : ℕ → ℕ → ℕ} (m : ℕ) :
-    (Nat.rec (motive := fun _ => ℕ) z s (m + 1) : ℕ) = s m (Nat.rec (motive := fun _ => ℕ) z s m) :=
-  rfl
-
 theorem full2048_eq : full2048 = 2 ^ 2048 - 1 := by
   unfold full2048
-  rw [shl1, sub1]
+  rw [bmS_shl, nsub_one]
 
 theorem testBit_full (q : ℕ) : full2048.testBit q = decide (q < 2048) := by
   rw [full2048_eq, Nat.testBit_two_pow_sub_one]
 
 theorem bit_eq (m i : ℕ) : bit m i = m.testBit i := by
   unfold bit
-  rw [shl1, Bool.eq_iff_iff, Nat.blt_eq]
+  rw [bmS_shl, Bool.eq_iff_iff, Nat.blt_eq]
   change 0 < m &&& 2 ^ i ↔ _
   rw [Nat.and_two_pow]
   cases m.testBit i <;> simp
@@ -59,7 +52,7 @@ theorem testBit_planeK {l : ℕ} (hl : l < 11) (q : ℕ) :
     (planeK l).testBit q = (decide (q < 2048) && q.testBit l) := by
   have hb : planeK l = ((2 ^ 2 ^ l - 1) <<< 2 ^ l) * (full2048 / (2 ^ (2 ^ l + 2 ^ l) - 1)) := by
     unfold planeK
-    rw [letN_eq, shl1, shl1, shl1]
+    rw [letN_eq, bmS_shl, bmS_shl, bmS_shl]
     rfl
   have hc : (2 ^ 2 ^ l - 1) <<< 2 ^ l < 2 ^ (2 ^ l + 2 ^ l) := by
     rw [Nat.shiftLeft_eq, pow_add]
@@ -166,7 +159,7 @@ theorem testBit_lowK {s : ℕ} (hs : s < 11) (q : ℕ) :
     (lowK s).testBit q = (decide (q < 2048) && decide (q % (2 ^ s + 2 ^ s) < 2 ^ s)) := by
   have hb : lowK s = (2 ^ 2 ^ s - 1) * (full2048 / (2 ^ (2 ^ s + 2 ^ s) - 1)) := by
     unfold lowK
-    rw [letN_eq, shl1, shl1, shl1]
+    rw [letN_eq, bmS_shl, bmS_shl, bmS_shl]
     rfl
   rw [hb, full2048_eq, CFSG.KC.Benes.testBit_mul_div (by positivity) (w_eq hs) (lt_pow_dbl _),
     Nat.testBit_two_pow_sub_one]
@@ -288,7 +281,7 @@ theorem popR_lanes {x : ℕ} (hx : x < 2 ^ 2048) : ∀ s, s ≤ 11 →
   | 0, _ => lanes0 hx
   | s + 1, hs => by
     refine (natRec_succ s).trans ?_
-    rw [letN_eq, letN_eq, shl1, popR_lanes hx s (by omega)]
+    rw [letN_eq, letN_eq, bmS_shl, popR_lanes hx s (by omega)]
     have e : 2 ^ (11 - s) = 2 * 2 ^ (11 - (s + 1)) := by
       rw [← Nat.pow_succ']
       congr 1

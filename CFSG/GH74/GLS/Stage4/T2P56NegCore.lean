@@ -102,7 +102,7 @@ theorem exists_J_core_neg_of_shape (hL : SDWreathedLayer) (hL3 : LU.Local.L3Cove
   have hSL₂ : HasSL2Model ↥K₂ (fun q' => q' = p ^ n) :=
     ⟨F₂, inferInstance, hSet.finite₂, hSet.card₂.trans hn,
       ⟨e₂.trans (specialLinearGroupEquivStatedSL 2 F₂)⟩⟩
-  have hK' := hasSL2Model_subgroupOf hK₂X hSL₂
+  have hK' := hasSL2Model_subgroupOf' hK₂X hSL₂
   have hCK' : ∀ c : ↥X, c * z' = z' * c → ∀ k ∈ K₂.subgroupOf X, c * k * c⁻¹ ∈ K₂.subgroupOf X :=
     fun c hc k hk => (hnormK (c : G) (congrArg Subtype.val hc)).2 (k : G) hk
   have hfus' : ∃ a' : ↥X, a' * z' * a'⁻¹ ≠ z' ∧ (a' * z' * a'⁻¹) * z' = z' * (a' * z' * a'⁻¹) := by

@@ -3,7 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveCoreAbstract
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveCoreWords
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveStar
-public import Certificates.Certificate9553
+import Certificates.Kernel.Sporadic.Fi22.B9551Final
+import Certificates.Kernel.Sporadic.Fi22.Cent9552
+import Certificates.Kernel.Sporadic.Fi22.Cent9553
 
 public section
 
@@ -11,9 +13,6 @@ namespace CFSG.AGLEmbedding.KFactProofs.Fi22Five
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
   CFSG.Sporadic.FischerOddCore CFSG.Certificates
-
-theorem star5_check : star5Check = true :=
-  Certificates.certificate9553
 
 @[expose] def nbrCent5 (X : Equiv.Perm (Fin 3510)) : Subgroup (Equiv.Perm (Fin 3510)) where
   carrier := {σ | NbrInv fi22Nbr σ ∧ σ * X = X * σ}
@@ -36,8 +35,8 @@ theorem centralizer_closure_facts
       L = Subgroup.closure ({x.1, y.1, H} : Set (Equiv.Perm (Fin 3510))) ∧ Nat.card L = 600 ∧
       (∀ v : fi22P, v ∈ Subgroup.centralizer {x} → v.1 ∈ L) ∧
       ∀ g ∈ L, ∃ i < centClosure.1.size, Rep 3510 centClosure.1[i]! g := by
-  have hB := bound_check
-  have hC := cent_check
+  have hB := CertificateChecks.KernelSpor.B9551.bound
+  have hC := CertificateChecks.KernelSpor.Fi22Cent8.cent
   unfold boundCheck at hB
   unfold centCheck centGensOK centClosureOK centStarOK at hC
   simp only [Bool.and_eq_true, and_assoc, beq_iff_eq] at hB hC
@@ -72,7 +71,7 @@ theorem centralizer_closure_facts
   let Gs : ℕ → Equiv.Perm (Fin 3510) := fun k => [x.1, y.1, H].getD k 1
   have hgens : ∀ k < gens3.size, Rep 3510 gens3[k]! (Gs k) := by
     intro k hk
-    have hk3 : k < 3 := by rwa [gens3_size] at hk
+    have hk3 : k < 3 := by rwa [CertificateChecks.KernelSpor.Fi22Cent.gens3_size] at hk
     interval_cases k
     · rw [gens3_zero]
       exact hx
@@ -82,7 +81,7 @@ theorem centralizer_closure_facts
       exact hH
   have hgenK : ∀ k < gens3.size, Gs k ∈ nbrCent5 x.1 ⊓ fi22P := by
     intro k hk
-    have hk3 : k < 3 := by rwa [gens3_size] at hk
+    have hk3 : k < 3 := by rwa [CertificateChecks.KernelSpor.Fi22Cent.gens3_size] at hk
     interval_cases k
     · exact ⟨⟨hnbrP _ hXP, rfl⟩, hXP⟩
     · exact ⟨⟨hnbrP _ hYP, congrArg Subtype.val hD.comm.symm⟩, hYP⟩
@@ -100,15 +99,15 @@ theorem centralizer_closure_facts
     unfold gensClosure
     refine congrArg Subgroup.closure (Set.ext fun g => ⟨?_, ?_⟩)
     · rintro ⟨k, hk, rfl⟩
-      have hk3 : k < 3 := by rwa [gens3_size] at hk
+      have hk3 : k < 3 := by rwa [CertificateChecks.KernelSpor.Fi22Cent.gens3_size] at hk
       interval_cases k
       · exact Or.inl rfl
       · exact Or.inr (Or.inl rfl)
       · exact Or.inr (Or.inr rfl)
     · rintro (rfl | rfl | rfl)
-      · exact ⟨0, by rw [gens3_size]; norm_num, rfl⟩
-      · exact ⟨1, by rw [gens3_size]; norm_num, rfl⟩
-      · exact ⟨2, by rw [gens3_size]; norm_num, rfl⟩
+      · exact ⟨0, by rw [CertificateChecks.KernelSpor.Fi22Cent.gens3_size]; norm_num, rfl⟩
+      · exact ⟨1, by rw [CertificateChecks.KernelSpor.Fi22Cent.gens3_size]; norm_num, rfl⟩
+      · exact ⟨2, by rw [CertificateChecks.KernelSpor.Fi22Cent.gens3_size]; norm_num, rfl⟩
   refine ⟨H, hH, gensClosure gens3 Gs, hLeq, hLcard, fun v hv => ?_, fun g hg =>
     exists_rep_of_mem_closure hgens hcl hg⟩
   rw [hL]
@@ -128,7 +127,7 @@ theorem star5_part
     Star5Data x y := by
   intro V hV hVx hVy
   obtain ⟨L, hL600, hVL, hrepL⟩ := centralizer_facts hx hy hD
-  have hS := star5_check
+  have hS := CertificateChecks.KernelSpor.Fi22Cent.star5
   have hV24 : ∀ g ∈ V, g ^ 24 = 1 := by
     intro g hg
     have h1 : orderOf g ∣ 600 := by

@@ -2,6 +2,11 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_6
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.Basic
 
 namespace CFSG
 end CFSG
@@ -149,110 +154,6 @@ public theorem theorem_6_7_degree_nat_of_irreducible
   rw [hψeq]
   simp [Representation.character]
 
-theorem theorem_6_7_character_one_ne_zero_of_irreducible
-    {G : Type u} [Group G] [Finite G]
-    {ψ : Section1.ClassFunction G}
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ) :
-    ψ 1 ≠ 0 := by
-  rcases hψ with ⟨n, ρ, hρ, hψeq⟩
-  have : Representation.IsIrreducible ρ := hρ
-  have : Nontrivial (Fin n → ℂ) := Theory.Character.irreducible_nontrivial (ρ := ρ)
-  have hdim_pos : 0 < Module.finrank ℂ (Fin n → ℂ) :=
-    (Module.finrank_pos_iff (R := ℂ) (M := Fin n → ℂ)).2 inferInstance
-  have hdim_ne : ((Module.finrank ℂ (Fin n → ℂ) : ℂ) ≠ 0) := by
-    exact_mod_cast Nat.ne_of_gt hdim_pos
-  rw [hψeq]
-  simpa [Representation.character] using hdim_ne
-
-theorem theorem_6_7_conjClass_one_eq_one
-    {G : Type u} [Group G] {x : (ConjClasses.mk (1 : G)).carrier} :
-    (x : G) = 1 := by
-  have hxmk : ConjClasses.mk (x : G) = ConjClasses.mk (1 : G) :=
-    (ConjClasses.mem_carrier_iff_mk_eq).1 x.2
-  rw [ConjClasses.mk_eq_mk_iff_isConj] at hxmk
-  rcases isConj_iff.mp hxmk with ⟨g, hg⟩
-  have h := congrArg (fun t : G => g⁻¹ * t * g) hg
-  simpa [mul_assoc] using h
-
-theorem theorem_6_7_card_conjClass_one
-    {G : Type u} [Group G] [Finite G] :
-    Nat.card (ConjClasses.mk (1 : G)).carrier = 1 := by
-  classical
-  let c : ConjClasses G := ConjClasses.mk (1 : G)
-  have : Unique c.carrier :=
-    { default := ⟨1, (ConjClasses.mem_carrier_iff_mk_eq).2 rfl⟩
-      uniq := by
-        intro x
-        apply Subtype.ext
-        exact theorem_6_7_conjClass_one_eq_one (x := x) }
-  rw [Nat.card_eq_fintype_card]
-  exact Fintype.card_unique
-
-theorem theorem_6_7_classSumScalar_eq_alpha
-    {G : Type u} {V : Type*} [Group G] [Finite G]
-    [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (ρ : Representation ℂ G V) [Representation.IsIrreducible ρ]
-    {Z : Subgroup G} {ψ : Section1.ClassFunction G} {α : ℂ}
-    (hψeq : ψ = ρ.character)
-    (halpha : theorem_6_7_alphaData Z ψ α)
-    {s : ConjClasses G} (hs : conjugacyClassMeetsPuncturedSubgroup s Z) :
-    Theory.Character.classSumScalar (ρ := ρ) s = α := by
-  rcases halpha s hs with ⟨z, hzs, _hzZ, _hzne, hα⟩
-  have hscalar := Theory.Character.classSumScalar_eq_card_mul_character_div
-    (ρ := ρ) s hzs
-  rw [hψeq] at hα
-  exact hscalar.trans hα.symm
-
-theorem theorem_6_7_classSumScalar_one
-    {G : Type u} {V : Type*} [Group G] [Finite G]
-    [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (ρ : Representation ℂ G V) [Representation.IsIrreducible ρ] :
-    Theory.Character.classSumScalar (ρ := ρ) (ConjClasses.mk (1 : G)) = 1 := by
-  have hmem : (1 : G) ∈ (ConjClasses.mk (1 : G)).carrier :=
-    (ConjClasses.mem_carrier_iff_mk_eq).2 rfl
-  have hscalar := Theory.Character.classSumScalar_eq_card_mul_character_div
-    (ρ := ρ) (ConjClasses.mk (1 : G)) hmem
-  have : Nontrivial V := Theory.Character.irreducible_nontrivial (ρ := ρ)
-  have hdim_pos : 0 < Module.finrank ℂ V :=
-    (Module.finrank_pos_iff (R := ℂ) (M := V)).2 inferInstance
-  have hchar_ne : ρ.character 1 ≠ 0 := by
-    have hdim_ne : ((Module.finrank ℂ V : ℂ) ≠ 0) := by
-      exact_mod_cast Nat.ne_of_gt hdim_pos
-    simpa [Representation.character] using hdim_ne
-  rw [hscalar, theorem_6_7_card_conjClass_one]
-  field_simp [hchar_ne]
-  norm_num
-
-theorem theorem_6_7_not_meets_conjClass_one
-    {G : Type u} [Group G] (Z : Subgroup G) :
-    ¬ conjugacyClassMeetsPuncturedSubgroup (ConjClasses.mk (1 : G)) Z := by
-  rintro ⟨z, hzclass, _hzZ, hzne⟩
-  have hz1 : z = 1 := by
-    exact theorem_6_7_conjClass_one_eq_one (x := ⟨z, hzclass⟩)
-  exact hzne hz1
-
-theorem theorem_6_7_conjClass_disjoint_of_not_one_not_meets
-    {G : Type u} [Group G] (Z : Subgroup G) {s : ConjClasses G}
-    (hsone : s ≠ ConjClasses.mk (1 : G))
-    (hsnot : ¬ conjugacyClassMeetsPuncturedSubgroup s Z) :
-    conjugacyClassDisjointFromSubgroup s Z := by
-  intro z hzclass hzZ
-  by_cases hz1 : z = 1
-  · have hmk : ConjClasses.mk z = s :=
-      (ConjClasses.mem_carrier_iff_mk_eq).1 hzclass
-    apply hsone
-    rw [← hmk, hz1]
-  · exact hsnot ⟨z, hzclass, hzZ, hz1⟩
-
-theorem theorem_6_7_value_isIntegral_of_irreducible
-    {G : Type u} [Group G] [Finite G]
-    {ψ : Section1.ClassFunction G}
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ) (g : G) :
-    IsIntegral ℤ (ψ g) := by
-  rcases hψ with ⟨_n, ρ, _hρ, hψeq⟩
-  rw [hψeq]
-  exact Theory.Character.representation_character_isIntegral (ρ := ρ) g
-
 theorem theorem_6_7_restriction_sum_eq
     {G : Type u} [Group G] [Finite G]
     (Z : Subgroup G) {ψ : Section1.ClassFunction G}
@@ -352,139 +253,11 @@ theorem theorem_6_7_value_mem_int
     (z : Z) (hz : z ≠ 1) :
     ψ z ∈ Set.range (fun n : ℤ => (n : ℂ)) := by
   rcases theorem_6_7_value_rat_of_constant_on_nonidentity Z hψ hconst z hz with ⟨q, hq⟩
-  rcases Theory.Character.isaacs_lemma_3_2_core
-      (theorem_6_7_value_isIntegral_of_irreducible hψ (z : G)) ⟨q, hq⟩ with
+  rcases isaacs_lemma_3_2_core
+      (BenderSuzuki.PFAppendixIV.step7_value_isIntegral_of_irreducible hψ (z : G)) ⟨q, hq⟩ with
     ⟨n, hn⟩
   exact ⟨n, hn.symm⟩
 
-theorem theorem_6_7_algebraicIntegerCongruentModNat_nat_zero_of_dvd
-    {n m : ℕ} (hdiv : n ∣ m) :
-    algebraicIntegerCongruentModNat n (m : ℂ) 0 := by
-  rcases hdiv with ⟨k, rfl⟩
-  unfold algebraicIntegerCongruentModNat
-  constructor
-  · exact_mod_cast
-      (isIntegral_algebraMap (R := ℤ) (A := ℂ) (x := ((n * k : ℕ) : ℤ)))
-  constructor
-  · exact_mod_cast (isIntegral_algebraMap (R := ℤ) (A := ℂ) (x := (0 : ℤ)))
-  · by_cases hn : n = 0
-    · subst n
-      simp
-      exact_mod_cast (isIntegral_algebraMap (R := ℤ) (A := ℂ) (x := (0 : ℤ)))
-    · have hnC : (n : ℂ) ≠ 0 := by exact_mod_cast hn
-      convert (isIntegral_algebraMap (R := ℤ) (A := ℂ) (x := (k : ℤ))) using 1
-      field_simp [hnC]
-      norm_num [Nat.cast_mul]
-
-theorem theorem_6_7_algebraicIntegerCongruentModNat_refl
-    {n : ℕ} {α : ℂ} (hα : IsIntegral ℤ α) :
-    algebraicIntegerCongruentModNat n α α := by
-  unfold algebraicIntegerCongruentModNat
-  constructor
-  · exact hα
-  constructor
-  · exact hα
-  · simpa using (isIntegral_zero : IsIntegral ℤ (0 : ℂ))
-
-theorem theorem_6_7_algebraicIntegerCongruentModNat_mul_right
-    {n : ℕ} {α β γ : ℂ}
-    (h : algebraicIntegerCongruentModNat n α β)
-    (hγ : IsIntegral ℤ γ) :
-    algebraicIntegerCongruentModNat n (α * γ) (β * γ) := by
-  rcases h with ⟨hα, hβ, hq⟩
-  unfold algebraicIntegerCongruentModNat
-  constructor
-  · exact hα.mul hγ
-  constructor
-  · exact hβ.mul hγ
-  · have hqγ : IsIntegral ℤ (((α - β) / (n : ℂ)) * γ) := hq.mul hγ
-    convert hqγ using 1
-    ring
-
-
-theorem theorem_6_7_algebraicIntegerCongruentModNat_sum
-    {n : ℕ} {ι : Type*} (s : Finset ι) (α β : ι → ℂ)
-    (h : ∀ i ∈ s, algebraicIntegerCongruentModNat n (α i) (β i)) :
-    algebraicIntegerCongruentModNat n (s.sum α) (s.sum β) := by
-  classical
-  unfold algebraicIntegerCongruentModNat
-  constructor
-  · exact IsIntegral.sum (s := s) (fun i => α i) (fun i hi => (h i hi).1)
-  constructor
-  · exact IsIntegral.sum (s := s) (fun i => β i) (fun i hi => (h i hi).2.1)
-  · have hq : IsIntegral ℤ (s.sum fun i => (α i - β i) / (n : ℂ)) :=
-      IsIntegral.sum (s := s) (fun i => (α i - β i) / (n : ℂ))
-        (fun i hi => (h i hi).2.2)
-    convert hq using 1
-    rw [← Finset.sum_sub_distrib, Finset.sum_div]
-
-theorem theorem_6_7_algebraicIntegerCongruentModNat_trans
-    {n : ℕ} {α β γ : ℂ}
-    (h₁ : algebraicIntegerCongruentModNat n α β)
-    (h₂ : algebraicIntegerCongruentModNat n β γ) :
-    algebraicIntegerCongruentModNat n α γ := by
-  rcases h₁ with ⟨hα, _hβ, hq₁⟩
-  rcases h₂ with ⟨_hβ', hγ, hq₂⟩
-  unfold algebraicIntegerCongruentModNat
-  constructor
-  · exact hα
-  constructor
-  · exact hγ
-  · have hq : IsIntegral ℤ (((α - β) / (n : ℂ)) + ((β - γ) / (n : ℂ))) :=
-      hq₁.add hq₂
-    convert hq using 1
-    ring
-
-theorem theorem_6_7_algebraicIntegerCongruentModNat_symm
-    {n : ℕ} {α β : ℂ}
-    (h : algebraicIntegerCongruentModNat n α β) :
-    algebraicIntegerCongruentModNat n β α := by
-  rcases h with ⟨hα, hβ, hq⟩
-  unfold algebraicIntegerCongruentModNat
-  refine ⟨hβ, hα, ?_⟩
-  convert hq.neg using 1
-  ring
-
-theorem theorem_6_7_algebraicIntegerCongruentModNat_cancel_nat_mul_left
-    {n C : ℕ} (hn : n ≠ 0) (hcop : Nat.Coprime C n)
-    {α β : ℂ} (hα : IsIntegral ℤ α) (hβ : IsIntegral ℤ β)
-    (h : algebraicIntegerCongruentModNat n ((C : ℂ) * α) ((C : ℂ) * β)) :
-    algebraicIntegerCongruentModNat n α β := by
-  rcases h with ⟨_hCα, _hCβ, hq⟩
-  rcases hcop.isCoprime with ⟨u, v, huv⟩
-  have hbez : (u : ℂ) * (C : ℂ) + (v : ℂ) * (n : ℂ) = 1 := by
-    exact_mod_cast huv
-  unfold algebraicIntegerCongruentModNat
-  refine ⟨hα, hβ, ?_⟩
-  have hu_int : IsIntegral ℤ (u : ℂ) := by
-    exact_mod_cast (isIntegral_algebraMap (R := ℤ) (A := ℂ) (x := u))
-  have hv_int : IsIntegral ℤ (v : ℂ) := by
-    exact_mod_cast (isIntegral_algebraMap (R := ℤ) (A := ℂ) (x := v))
-  have hlin : IsIntegral ℤ
-      ((u : ℂ) * (((C : ℂ) * α - (C : ℂ) * β) / (n : ℂ)) +
-        (v : ℂ) * (α - β)) :=
-    (hu_int.mul hq).add (hv_int.mul (hα.sub hβ))
-  have hrewrite : (α - β) / (n : ℂ) =
-      (u : ℂ) * (((C : ℂ) * α - (C : ℂ) * β) / (n : ℂ)) +
-        (v : ℂ) * (α - β) := by
-    have hnC : (n : ℂ) ≠ 0 := by exact_mod_cast hn
-    field_simp [hnC]
-    nth_rewrite 1 [← one_mul (α - β)]
-    rw [← hbez]
-    ring
-  rw [hrewrite]
-  exact hlin
-
-theorem theorem_6_7_algebraicIntegerCongruentModNat_cancel_add_right
-    {n : ℕ} {α β γ : ℂ}
-    (hα : IsIntegral ℤ α) (hβ : IsIntegral ℤ β)
-    (h : algebraicIntegerCongruentModNat n (α + γ) (β + γ)) :
-    algebraicIntegerCongruentModNat n α β := by
-  rcases h with ⟨_hαγ, _hβγ, hq⟩
-  unfold algebraicIntegerCongruentModNat
-  refine ⟨hα, hβ, ?_⟩
-  convert hq using 1
-  ring
 
 public theorem theorem_6_7_int_difference_of_congruent_mod_nat
     {n : ℕ} {α β : ℂ}
@@ -509,42 +282,6 @@ public theorem theorem_6_7_int_difference_of_congruent_mod_nat
     (a : ℂ) - (b : ℂ) = ((a - b : ℤ) : ℂ) := by norm_num
     _ = ((n : ℤ) * k : ℤ) := hcast
     _ = (n : ℂ) * (k : ℂ) := by norm_num
-
-theorem theorem_6_7_natCard_actor_dvd_card_of_fixedPointFree
-    {A Ω : Type*} [Group A] [Finite A] [Finite Ω] [MulAction A Ω]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ x : Ω, a • x = x → False) :
-    Nat.card A ∣ Nat.card Ω := by
-  classical
-  have hstab : ∀ x : Ω, MulAction.stabilizer A x = ⊥ := by
-    intro x
-    rw [eq_bot_iff]
-    intro a ha
-    have hax : a • x = x := by simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha_not_bot
-    have ha_ne : a ≠ 1 := by
-      intro ha1
-      apply ha_not_bot
-      simp [ha1]
-    exact hfree a ha_ne x hax
-  have hcard_equiv := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  rw [Nat.card_prod] at hcard_equiv
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A Ω)), by
-    rw [mul_comm]
-    exact hcard_equiv⟩
-
-theorem theorem_6_7_conj_mem_conjClass
-    {G : Type u} [Group G] {c : ConjClasses G} {x : G}
-    (hx : x ∈ c.carrier) (g : G) :
-    g * x * g⁻¹ ∈ c.carrier := by
-  rw [ConjClasses.mem_carrier_iff_mk_eq] at hx ⊢
-  rw [← hx]
-  rw [ConjClasses.mk_eq_mk_iff_isConj, isConj_iff]
-  refine ⟨g⁻¹, ?_⟩
-  simp [mul_assoc]
-
-theorem theorem_6_7_conj_product_eq {G : Type u} [Group G] (g u v : G) :
-    (g * u * g⁻¹) * (g * v * g⁻¹) = g * (u * v) * g⁻¹ := by
-  simp [mul_assoc]
 
 def theorem_6_7_classProductPairEquiv {G : Type u} [Group G] [Finite G]
     (i j s : ConjClasses G) :
@@ -623,18 +360,18 @@ def theorem_6_7_classProductFiberConjEquiv
   have hg : g * x * g⁻¹ = y := Classical.choose_spec (isConj_iff.mp hxy)
   refine
     { toFun := fun p =>
-        ⟨(⟨g * p.1.1.1 * g⁻¹, theorem_6_7_conj_mem_conjClass p.1.1.2 g⟩,
-          ⟨g * p.1.2.1 * g⁻¹, theorem_6_7_conj_mem_conjClass p.1.2.2 g⟩), ?_⟩
+        ⟨(⟨g * p.1.1.1 * g⁻¹, step7_conj_mem_conjClass p.1.1.2 g⟩,
+          ⟨g * p.1.2.1 * g⁻¹, step7_conj_mem_conjClass p.1.2.2 g⟩), ?_⟩
       invFun := fun p =>
-        ⟨(⟨g⁻¹ * p.1.1.1 * (g⁻¹)⁻¹, theorem_6_7_conj_mem_conjClass p.1.1.2 g⁻¹⟩,
-          ⟨g⁻¹ * p.1.2.1 * (g⁻¹)⁻¹, theorem_6_7_conj_mem_conjClass p.1.2.2 g⁻¹⟩), ?_⟩
+        ⟨(⟨g⁻¹ * p.1.1.1 * (g⁻¹)⁻¹, step7_conj_mem_conjClass p.1.1.2 g⁻¹⟩,
+          ⟨g⁻¹ * p.1.2.1 * (g⁻¹)⁻¹, step7_conj_mem_conjClass p.1.2.2 g⁻¹⟩), ?_⟩
       left_inv := ?_
       right_inv := ?_ }
-  · rw [theorem_6_7_conj_product_eq, p.2, hg]
+  · rw [conj_mul_conj_inv, p.2, hg]
   · have hg' : g⁻¹ * y * (g⁻¹)⁻¹ = x := by
       rw [← hg]
       simp [mul_assoc]
-    rw [theorem_6_7_conj_product_eq, p.2, hg']
+    rw [conj_mul_conj_inv, p.2, hg']
   · intro p
     apply Subtype.ext
     rcases p with ⟨p, _hp⟩
@@ -818,10 +555,10 @@ theorem theorem_6_7_1
     { smul := fun q w =>
         ⟨((q : G) * w.1.1 * (q : G)⁻¹, (q : G) * w.1.2 * (q : G)⁻¹), by
           rcases w.2 with ⟨hu, hv, hprod⟩
-          exact ⟨theorem_6_7_conj_mem_conjClass hu (q : G),
-            theorem_6_7_conj_mem_conjClass hv (q : G), by
-              rw [theorem_6_7_conj_product_eq]
-              exact theorem_6_7_conj_mem_conjClass hprod (q : G)⟩⟩
+          exact ⟨step7_conj_mem_conjClass hu (q : G),
+            step7_conj_mem_conjClass hv (q : G), by
+              rw [conj_mul_conj_inv]
+              exact step7_conj_mem_conjClass hprod (q : G)⟩⟩
       one_smul := by
         intro w
         apply Subtype.ext
@@ -888,11 +625,11 @@ theorem theorem_6_7_1
       theorem_6_7_mem_Z_of_mem_P_mem_class_meets p P L Z hbase hvP hv hj
     exact hs (u * v) hprod (Z.mul_mem huZ hvZ)
   have hdiv : Nat.card (P : Subgroup G) ∣ Nat.card Ω :=
-    theorem_6_7_natCard_actor_dvd_card_of_fixedPointFree
-      (A := (P : Subgroup G)) (Ω := Ω) hfree
+    step7_card_actor_dvd_of_fixedPointFree
+      (A := (P : Subgroup G)) (Omega := Ω) hfree
   have hcard : Nat.card Ω = a i j s * Nat.card s.carrier :=
     theorem_6_7_classProductPair_card hdata i j s
-  exact theorem_6_7_algebraicIntegerCongruentModNat_nat_zero_of_dvd (by
+  exact BenderSuzuki.PFAppendixIV.step7_congr_zero_of_dvd (by
     rw [← hcard]
     exact hdiv)
 
@@ -937,14 +674,10 @@ theorem theorem_6_7_disjoint_classSumScalar_term_congr_zero
         ((a i j s * Nat.card s.carrier : ℕ) : ℂ) 0 :=
     theorem_6_7_1 p P L Z a hbase hdata i j s hi hj hs
   have hxint : IsIntegral ℤ (ψ x) :=
-    theorem_6_7_value_isIntegral_of_irreducible hψ x
+    BenderSuzuki.PFAppendixIV.step7_value_isIntegral_of_irreducible hψ x
   have hmul :=
-    theorem_6_7_algebraicIntegerCongruentModNat_mul_right hcoeff hxint
+    BenderSuzuki.PFAppendixIV.step7_congr_mul_right hcoeff hxint
   simpa [hterm] using hmul
-
-theorem theorem_6_7_natCast_isIntegral (m : ℕ) :
-    IsIntegral ℤ (m : ℂ) := by
-  exact_mod_cast (isIntegral_algebraMap (R := ℤ) (A := ℂ) (x := (m : ℤ)))
 
 def theorem_6_7_elementCentralizerEquivStabilizer
     {G : Type u} [Group G] (z : G) :
@@ -1101,19 +834,6 @@ theorem theorem_6_7_not_isConj_inv_of_mem_Z
     simpa [zL] using congrArg (fun x : L => (x : G)) hzL_one
   exact hz (Subtype.ext hzG_one)
 
-theorem theorem_6_7_inv_mem_conjClass_inv
-    {G : Type u} [Group G] {z u : G}
-    (hu : u ∈ (ConjClasses.mk z).carrier) :
-    u⁻¹ ∈ (ConjClasses.mk z⁻¹).carrier := by
-  have hmk : ConjClasses.mk u = ConjClasses.mk z :=
-    (ConjClasses.mem_carrier_iff_mk_eq).1 hu
-  rw [ConjClasses.mem_carrier_iff_mk_eq]
-  rw [ConjClasses.mk_eq_mk_iff_isConj] at hmk ⊢
-  rcases isConj_iff.mp hmk with ⟨g, hg⟩
-  refine isConj_iff.mpr ⟨g, ?_⟩
-  rw [← hg]
-  simp [mul_assoc]
-
 theorem theorem_6_7_a_self_self_one_eq_zero
     {G : Type u} [Group G] [Finite G]
     {a : ConjClasses G → ConjClasses G → ConjClasses G → ℕ}
@@ -1135,7 +855,7 @@ theorem theorem_6_7_a_self_self_one_eq_zero
       have h := congrArg (fun t : G => u⁻¹ * t) huv
       simpa [mul_assoc] using h
     have hu_inv_z : u⁻¹ ∈ (ConjClasses.mk z⁻¹).carrier :=
-      theorem_6_7_inv_mem_conjClass_inv hu
+      step7_inv_mem_conjClass_inv hu
     have hu_inv_z' : u⁻¹ ∈ (ConjClasses.mk z).carrier := by
       simpa [hv_eq] using hv
     have hmk₁ : ConjClasses.mk (u⁻¹) = ConjClasses.mk z :=
@@ -1143,59 +863,6 @@ theorem theorem_6_7_a_self_self_one_eq_zero
     have hmk₂ : ConjClasses.mk (u⁻¹) = ConjClasses.mk z⁻¹ :=
       (ConjClasses.mem_carrier_iff_mk_eq).1 hu_inv_z
     exact (ConjClasses.mk_eq_mk_iff_isConj).1 (hmk₁.symm.trans hmk₂)⟩
-
-theorem theorem_6_7_a_self_inv_one_eq_card
-    {G : Type u} [Group G] [Finite G]
-    {a : ConjClasses G → ConjClasses G → ConjClasses G → ℕ}
-    (hdata : classProductCoefficientData a) (z : G) :
-    a (ConjClasses.mk z) (ConjClasses.mk z⁻¹) (ConjClasses.mk (1 : G)) =
-      Nat.card (ConjClasses.mk z).carrier := by
-  have hcoeff := hdata (ConjClasses.mk z) (ConjClasses.mk z⁻¹)
-    (ConjClasses.mk (1 : G)) (1 : G) ((ConjClasses.mem_carrier_iff_mk_eq).2 rfl)
-  rw [hcoeff]
-  let e : (ConjClasses.mk z).carrier ≃
-      {p : (ConjClasses.mk z).carrier × (ConjClasses.mk z⁻¹).carrier //
-        p.1.1 * p.2.1 = (1 : G)} :=
-    { toFun := fun u =>
-        ⟨(u, ⟨(u : G)⁻¹, theorem_6_7_inv_mem_conjClass_inv u.2⟩), by simp⟩
-      invFun := fun p => ⟨p.1.1.1, p.1.1.2⟩
-      left_inv := by
-        intro u
-        apply Subtype.ext
-        change (u : G) = (u : G)
-        rfl
-      right_inv := by
-        intro p
-        apply Subtype.ext
-        let u : G := p.1.1.1
-        let v : G := p.1.2.1
-        have hp : u * v = 1 := p.2
-        have hv_eq : v = u⁻¹ := by
-          have h := congrArg (fun t : G => u⁻¹ * t) hp
-          simpa [mul_assoc] using h
-        apply Prod.ext
-        · apply Subtype.ext
-          change u = u
-          rfl
-        · apply Subtype.ext
-          change u⁻¹ = v
-          exact hv_eq.symm }
-  exact (Nat.card_congr e).symm
-
-set_option backward.isDefEq.respectTransparency false in
-theorem theorem_6_7_principalCharacter_irreducible
-    {G : Type u} [Group G] [Finite G] :
-    Section1.IsIrreducibleCharacterOnGroup (Section1.principalCharacter G) := by
-  let T : Representation ℂ G (Fin 1 → ℂ) := Representation.trivial ℂ G (Fin 1 → ℂ)
-  refine ⟨1, T, ?_, ?_⟩
-  · rw [Representation.irreducible_iff_isSimpleModule_asModule, isSimpleModule_iff]
-    refine is_simple_module_of_finrank_eq_one
-      (K := ℂ) (A := MonoidAlgebra ℂ G)
-      (V := T.asModule) ?_
-    change Module.finrank ℂ (Fin 1 → ℂ) = 1
-    simp
-  · ext g
-    simp [T, Section1.principalCharacter, Representation.character, Representation.trivial]
 
 theorem theorem_6_7_conjClass_card_coprime_sylow
     {G : Type u} [Group G] [Finite G]
@@ -1269,9 +936,9 @@ theorem theorem_6_7_2
         ψ 1 * ((a i j s : ℂ) * α)
       else 0
   have hci : Theory.Character.classSumScalar (ρ := ρ) i = α :=
-    theorem_6_7_classSumScalar_eq_alpha (ρ := ρ) hψeq halpha hi
+    BenderSuzuki.PFAppendixIV.step7_classSumScalar_eq_alpha (rho := ρ) hψeq halpha hi
   have hcj : Theory.Character.classSumScalar (ρ := ρ) j = α :=
-    theorem_6_7_classSumScalar_eq_alpha (ρ := ρ) hψeq halpha hj
+    BenderSuzuki.PFAppendixIV.step7_classSumScalar_eq_alpha (rho := ρ) hψeq halpha hj
   have hscalar_mul := Theory.Character.classSumScalar_mul_eq_sum_of_coefficients
     (ρ := ρ) a hdata i j
   have hscalar_eq :
@@ -1284,11 +951,11 @@ theorem theorem_6_7_2
     dsimp [f]
     rw [Finset.mul_sum]
   have hψ1_int : IsIntegral ℤ (ψ 1) :=
-    theorem_6_7_value_isIntegral_of_irreducible hψIrred 1
+    BenderSuzuki.PFAppendixIV.step7_value_isIntegral_of_irreducible hψIrred 1
   have hf_int (s : ConjClasses G) : IsIntegral ℤ (f s) := by
     dsimp [f]
     exact hψ1_int.mul
-      ((theorem_6_7_natCast_isIntegral (a i j s)).mul
+      ((step7_natCast_isIntegral (a i j s)).mul
         (Theory.Character.classSumScalar_isIntegral (ρ := ρ) s))
   have hpoint : ∀ s ∈ C, algebraicIntegerCongruentModNat (Nat.card (P : Subgroup G))
       (f s) (g s) := by
@@ -1296,24 +963,24 @@ theorem theorem_6_7_2
     by_cases hsone : s = c0
     · subst s
       have hnot_meets : ¬ conjugacyClassMeetsPuncturedSubgroup c0 Z := by
-        simpa [c0] using theorem_6_7_not_meets_conjClass_one (Z := Z)
-      simpa [f, g, c0, hnot_meets, theorem_6_7_classSumScalar_one (ρ := ρ),
+        simpa [c0] using BenderSuzuki.PFAppendixIV.step7_not_meets_conjClass_one (Z := Z)
+      simpa [f, g, c0, hnot_meets, BenderSuzuki.PFAppendixIV.step7_classSumScalar_one (rho := ρ),
         mul_assoc] using
-          theorem_6_7_algebraicIntegerCongruentModNat_refl
+          BenderSuzuki.PFAppendixIV.step7_congr_refl
             (n := Nat.card (P : Subgroup G)) (hf_int c0)
     · by_cases hsmeet : conjugacyClassMeetsPuncturedSubgroup s Z
       · have hsα : Theory.Character.classSumScalar (ρ := ρ) s = α :=
-          theorem_6_7_classSumScalar_eq_alpha (ρ := ρ) hψeq halpha hsmeet
+          BenderSuzuki.PFAppendixIV.step7_classSumScalar_eq_alpha (rho := ρ) hψeq halpha hsmeet
         simpa [f, g, c0, hsone, hsmeet, hsα, mul_assoc] using
-          theorem_6_7_algebraicIntegerCongruentModNat_refl
+          BenderSuzuki.PFAppendixIV.step7_congr_refl
             (n := Nat.card (P : Subgroup G)) (hf_int s)
       · have hsdisj : conjugacyClassDisjointFromSubgroup s Z :=
-          theorem_6_7_conjClass_disjoint_of_not_one_not_meets Z hsone hsmeet
+          BenderSuzuki.PFAppendixIV.step7_conjClass_disjoint_of_not_one_not_meets Z hsone hsmeet
         simpa [f, g, c0, hsone, hsmeet] using
           theorem_6_7_disjoint_classSumScalar_term_congr_zero
             p P L Z ψ ρ a hbase hψIrred hψeq hdata hi hj hsdisj
   have hsum_congr :=
-    theorem_6_7_algebraicIntegerCongruentModNat_sum C f g hpoint
+    BenderSuzuki.PFAppendixIV.step7_congr_sum C f g hpoint
   have hsum_g :
       C.sum g =
         ψ 1 * ((a i j c0 : ℂ) + (theorem_6_7_aij Z a i j : ℂ) * α) := by
@@ -1369,7 +1036,7 @@ theorem theorem_6_7_3
     simpa [α, C, i] using
       theorem_6_7_alphaData_of_mem_Z p P L Z hbase hconst z hz
   have hψ1_ne : ψ 1 ≠ 0 :=
-    theorem_6_7_character_one_ne_zero_of_irreducible hψ
+    BenderSuzuki.PFAppendixIV.step7_character_one_ne_zero_of_irreducible hψ
   have hnot : ¬ IsConj (z : G) ((z : G)⁻¹) :=
     theorem_6_7_not_isConj_inv_of_mem_Z p P L Z hbase z hz
   have ha110 : a i i c0 = 0 := by
@@ -1377,7 +1044,7 @@ theorem theorem_6_7_3
       theorem_6_7_a_self_self_one_eq_zero (hdata := hdata) (z := (z : G)) hnot
   have ha120 : a i j c0 = C := by
     simpa [a, i, j, c0, C] using
-      theorem_6_7_a_self_inv_one_eq_card (hdata := hdata) (z := (z : G))
+      BenderSuzuki.PFAppendixIV.step7_a_self_inv_one_eq_card (hdata := hdata) (z := (z : G))
   have hii := theorem_6_7_2 p P L Z ψ a α
     ⟨hbase, hψ, hconst⟩ hdata halpha i i hi hi
   have hij := theorem_6_7_2 p P L Z ψ a α
@@ -1385,13 +1052,13 @@ theorem theorem_6_7_3
   have hψ_left : algebraicIntegerCongruentModNat (Nat.card (P : Subgroup G))
       (ψ 1 * ((A11 : ℂ) * α)) (ψ 1 * α ^ 2) := by
     simpa [A11, c0, ha110] using
-      theorem_6_7_algebraicIntegerCongruentModNat_symm hii
+      BenderSuzuki.PFAppendixIV.step7_congr_symm hii
   have hψ_right : algebraicIntegerCongruentModNat (Nat.card (P : Subgroup G))
       (ψ 1 * α ^ 2) (ψ 1 * ((C : ℂ) + (A12 : ℂ) * α)) := by
     simpa [A12, c0, ha120] using hij
   have hψ_cmp₀ : algebraicIntegerCongruentModNat (Nat.card (P : Subgroup G))
       (ψ 1 * ((A11 : ℂ) * α)) (ψ 1 * ((C : ℂ) + (A12 : ℂ) * α)) :=
-    theorem_6_7_algebraicIntegerCongruentModNat_trans hψ_left hψ_right
+    BenderSuzuki.PFAppendixIV.step7_congr_trans hψ_left hψ_right
   have hψ_left_eq :
       ψ 1 * ((A11 : ℂ) * α) = (C : ℂ) * ((A11 : ℂ) * ψ z) := by
     dsimp [α]
@@ -1407,27 +1074,27 @@ theorem theorem_6_7_3
       theorem_6_7_conjClass_card_coprime_sylow p P L Z hbase (z := (z : G)) z.2
   have hnP : Nat.card (P : Subgroup G) ≠ 0 := Nat.card_pos.ne'
   have hz_int : IsIntegral ℤ (ψ z) :=
-    theorem_6_7_value_isIntegral_of_irreducible hψ (z : G)
+    BenderSuzuki.PFAppendixIV.step7_value_isIntegral_of_irreducible hψ (z : G)
   have h1_int : IsIntegral ℤ (ψ 1) :=
-    theorem_6_7_value_isIntegral_of_irreducible hψ (1 : G)
+    BenderSuzuki.PFAppendixIV.step7_value_isIntegral_of_irreducible hψ (1 : G)
   have hA11_int : IsIntegral ℤ (A11 : ℂ) :=
-    theorem_6_7_natCast_isIntegral A11
+    step7_natCast_isIntegral A11
   have hA12_int : IsIntegral ℤ (A12 : ℂ) :=
-    theorem_6_7_natCast_isIntegral A12
+    step7_natCast_isIntegral A12
   have hψ_left_int : IsIntegral ℤ ((A11 : ℂ) * ψ z) :=
     hA11_int.mul hz_int
   have hψ_right_int : IsIntegral ℤ (ψ 1 + (A12 : ℂ) * ψ z) :=
     h1_int.add (hA12_int.mul hz_int)
   have hψ_cmp : algebraicIntegerCongruentModNat (Nat.card (P : Subgroup G))
       ((A11 : ℂ) * ψ z) (ψ 1 + (A12 : ℂ) * ψ z) :=
-    theorem_6_7_algebraicIntegerCongruentModNat_cancel_nat_mul_left
+    BenderSuzuki.PFAppendixIV.step7_congr_cancel_nat_mul_left
       hnP hCcop hψ_left_int hψ_right_int hψ_cmp₀
   let ι : Section1.ClassFunction G := Section1.principalCharacter G
   have hιconst : constantOnNonidentitySubgroup Z ι := by
     intro z1 z2 _hz1 _hz2
     simp [ι]
   have hι : theorem_6_7_hypothesis p P L Z ι :=
-    ⟨hbase, theorem_6_7_principalCharacter_irreducible, hιconst⟩
+    ⟨hbase, Section3.principalCharacter_isIrreducibleCharacterOnGroup, hιconst⟩
   let α0 : ℂ := (C : ℂ)
   have halpha0 : theorem_6_7_alphaData Z ι α0 := by
     simpa [α0, C, i, ι, Section1.principalCharacter] using
@@ -1438,32 +1105,32 @@ theorem theorem_6_7_3
       ((C : ℂ) * (A11 : ℂ)) ((C : ℂ) ^ 2) := by
     simpa [ι, α0, A11, c0, ha110, C, Section1.principalCharacter,
       pow_two, mul_assoc, mul_left_comm, mul_comm] using
-        theorem_6_7_algebraicIntegerCongruentModNat_symm hpii
+        BenderSuzuki.PFAppendixIV.step7_congr_symm hpii
   have hp_right : algebraicIntegerCongruentModNat (Nat.card (P : Subgroup G))
       ((C : ℂ) ^ 2) ((C : ℂ) * ((1 : ℂ) + (A12 : ℂ))) := by
     simpa [ι, α0, A12, c0, ha120, C, Section1.principalCharacter,
       pow_two, mul_add, mul_assoc, mul_left_comm, mul_comm] using hpij
   have hp_cmp₀ : algebraicIntegerCongruentModNat (Nat.card (P : Subgroup G))
       ((C : ℂ) * (A11 : ℂ)) ((C : ℂ) * ((1 : ℂ) + (A12 : ℂ))) :=
-    theorem_6_7_algebraicIntegerCongruentModNat_trans hp_left hp_right
+    BenderSuzuki.PFAppendixIV.step7_congr_trans hp_left hp_right
   have hcoef_right_int : IsIntegral ℤ ((1 : ℂ) + (A12 : ℂ)) := by
-    simpa [Nat.cast_add] using theorem_6_7_natCast_isIntegral (1 + A12)
+    simpa [Nat.cast_add] using step7_natCast_isIntegral (1 + A12)
   have hcoef_cmp : algebraicIntegerCongruentModNat (Nat.card (P : Subgroup G))
       (A11 : ℂ) ((1 : ℂ) + (A12 : ℂ)) :=
-    theorem_6_7_algebraicIntegerCongruentModNat_cancel_nat_mul_left
+    BenderSuzuki.PFAppendixIV.step7_congr_cancel_nat_mul_left
       hnP hCcop hA11_int hcoef_right_int hp_cmp₀
   have hcoef_mul : algebraicIntegerCongruentModNat (Nat.card (P : Subgroup G))
       ((A11 : ℂ) * ψ z) (((1 : ℂ) + (A12 : ℂ)) * ψ z) :=
-    theorem_6_7_algebraicIntegerCongruentModNat_mul_right hcoef_cmp hz_int
+    BenderSuzuki.PFAppendixIV.step7_congr_mul_right hcoef_cmp hz_int
   have hmain₀ : algebraicIntegerCongruentModNat (Nat.card (P : Subgroup G))
       (((1 : ℂ) + (A12 : ℂ)) * ψ z) (ψ 1 + (A12 : ℂ) * ψ z) :=
-    theorem_6_7_algebraicIntegerCongruentModNat_trans
-      (theorem_6_7_algebraicIntegerCongruentModNat_symm hcoef_mul) hψ_cmp
+    BenderSuzuki.PFAppendixIV.step7_congr_trans
+      (BenderSuzuki.PFAppendixIV.step7_congr_symm hcoef_mul) hψ_cmp
   have hleft_common :
       ((1 : ℂ) + (A12 : ℂ)) * ψ z = ψ z + (A12 : ℂ) * ψ z := by
     ring
   rw [hleft_common] at hmain₀
-  exact theorem_6_7_algebraicIntegerCongruentModNat_cancel_add_right
+  exact BenderSuzuki.PFAppendixIV.step7_congr_cancel_add_right
     hz_int h1_int hmain₀
 
 public theorem theorem_6_7

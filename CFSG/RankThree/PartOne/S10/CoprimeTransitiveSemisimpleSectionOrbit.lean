@@ -18,27 +18,11 @@ open scoped commutatorElement
 
 namespace CoprimeSemisimpleOrbit
 
-theorem coordSubgroup_normal {I : Type} [DecidableEq I] (T : I → Type) [∀ i, Group (T i)]
-    (i : I) : (coordSubgroup T i).Normal :=
-  ⟨fun n hn g => by
-    obtain ⟨s, rfl⟩ := hn
-    refine ⟨g i * s * (g i)⁻¹, funext fun j => ?_⟩
-    by_cases hj : j = i
-    · subst hj
-      simp
-    · simp [Pi.mulSingle_eq_of_ne hj]⟩
-
 theorem eq_mulSingle_of_mem_coordSubgroup {I : Type} [DecidableEq I] {T : I → Type}
     [∀ i, Group (T i)] {i : I} {y : ∀ i, T i} (hy : y ∈ coordSubgroup T i) :
     y = Pi.mulSingle i (y i) := by
   obtain ⟨t, rfl⟩ := hy
   simp [MonoidHom.mulSingle_apply]
-
-theorem map_subtype_commutator {K : Type*} [Group K] (U : Subgroup K) :
-    (commutator ↥U).map U.subtype = ⁅U, U⁆ := by
-  have h : (⊤ : Subgroup U).map U.subtype = U := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [_root_.commutator_def, Subgroup.map_commutator, h]
 
 theorem exists_component_family {J : Type*} [Group J] [Finite J] (K : Subgroup J) [K.Normal]
     {I : Type} [Fintype I] [DecidableEq I] (T : I → Type) [∀ i, Group (T i)]
@@ -89,7 +73,7 @@ theorem exists_component_family {J : Type*} [Group J] [Finite J] (K : Subgroup J
   let L : I → Subgroup J := fun i => (⁅U i, U i⁆ : Subgroup K).map K.subtype
   have hLiso : ∀ i, ↥(commutator ↥(U i)) ≃* ↥(L i) := fun i =>
     ((commutator ↥(U i)).equivMapOfInjective (U i).subtype (U i).subtype_injective).trans
-      ((MulEquiv.subgroupCongr (map_subtype_commutator (U i))).trans
+      ((MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator (U i))).trans
         ((⁅U i, U i⁆ : Subgroup K).equivMapOfInjective K.subtype K.subtype_injective))
   have hcomp : ∀ i, IsComponent (L i) := by
     intro i
@@ -124,7 +108,7 @@ theorem exists_component_family {J : Type*} [Group J] [Finite J] (K : Subgroup J
     obtain ⟨t, ht⟩ := exists_ne (1 : T i)
     obtain ⟨c, hc⟩ := (hder i).2 t
     have hcK : ((c : ↥(U i)) : K) ∈ (⁅U i, U i⁆ : Subgroup K) := by
-      rw [← map_subtype_commutator]
+      rw [← Subgroup.map_subtype_commutator]
       exact ⟨c, c.2, rfl⟩
     have := hUn j
     have hcj : ((c : ↥(U i)) : K) ∈ U j := Subgroup.commutator_le_left _ _ (hLk ▸ hcK)

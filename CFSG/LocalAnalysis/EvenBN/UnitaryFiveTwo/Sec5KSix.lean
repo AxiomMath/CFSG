@@ -205,19 +205,19 @@ theorem mat_q₉ : mat q₉ = q₉Mat := by
 
 theorem mem_K₃sub_of_ZX₁ {g : SU52} (hg : g ∈ ZX₁sub) : g ∈ K₃sub := by
   unfold K₃sub
-  exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left hg))))
+  exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left hg))))
 
 theorem mem_K₃sub_of_ZX₄ {g : SU52} (hg : g ∈ ZX₄sub) : g ∈ K₃sub := by
   unfold K₃sub
-  exact mem_sup_left (mem_sup_left (mem_sup_right hg))
+  exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right hg))
 
 theorem uSU_mem_K₃sub : uSU ∈ K₃sub := by
   unfold K₃sub
-  exact mem_sup_left (mem_sup_right (mem_zpowers uSU))
+  exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers uSU))
 
 theorem vSU_mem_K₃sub : vSU ∈ K₃sub := by
   unfold K₃sub
-  exact mem_sup_right (mem_zpowers vSU)
+  exact Subgroup.mem_sup_right (mem_zpowers vSU)
 
 theorem p₉_mem : p₉ ∈ K₃sub ⊓ CfldSub := by
   have hz : x₁SU 0 1 (by decide) ∈ K₃sub := mem_K₃sub_of_ZX₁

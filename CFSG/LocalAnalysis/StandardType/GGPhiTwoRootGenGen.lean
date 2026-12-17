@@ -46,38 +46,12 @@ private theorem symmetrizedCartan_apply_free
   case G2 | F4 => fin_cases i <;> fin_cases j <;> rfl
   all_goals simp [Tag.symmetrizedCartan, Tag.symmetrizer]
 
-private theorem iform_single_left_free
-    {τ : Tag} (i : Fin τ.rank) (y : Fin τ.rank → ℤ) :
-    iform (Pi.single i 1) y = τ.symmetrizer i i * ∑ j, τ.cartan i j * y j := by
-  simp only [iform, Pi.single_apply, ite_mul, one_mul, zero_mul]
-  rw [Finset.sum_eq_single i (fun b _ hb => by simp [hb]) (by simp)]
-  simp only [ite_true, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [symmetrizedCartan_apply_free]
-  ring
-
-private theorem iform_single_self_E
-    {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (i : Fin τ.rank) :
-    iform (Pi.single i 1) (Pi.single i 1) = 2 := by
-  rw [iform_single_left_free, CFSG.StandardType.AutSt.sum_cartan_mul_single_self]
-  rcases hτ with rfl | rfl | rfl <;> simp [Tag.symmetrizer]
-
 private theorem iform_single_eq_neg_one
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {i j : Fin τ.rank}
     (hij : i ≠ j) (h : τ.cartan i j = -1) :
     iform (Pi.single i 1) (Pi.single j 1) = -1 := by
-  rw [iform_single_left_free, CFSG.StandardType.AutSt.sum_cartan_mul_single]
+  rw [LieType.Steinberg.Adjoint.iform_single_left, LieType.Chevalley.sum_cartan_mul_pi_single]
   rcases hτ with rfl | rfl | rfl <;> simp [h, Tag.symmetrizer]
-
-private theorem symmetrizer_E
-    {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (i : Fin τ.rank) :
-    τ.symmetrizer i i = 1 := by
-  rcases hτ with rfl | rfl | rfl <;> simp [Tag.symmetrizer]
-
-private theorem cartan_symm_E
-    {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (i j : Fin τ.rank) :
-    τ.cartan i j = τ.cartan j i := by
-  rcases hτ with rfl | rfl | rfl <;> fin_cases i <;> fin_cases j <;> decide
 
 private theorem iform_comm_E
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (x y : Fin τ.rank → ℤ) :
@@ -86,46 +60,25 @@ private theorem iform_comm_E
   ( simp only [iform, Tag.symmetrizedCartan, Tag.symmetrizer, Matrix.one_mul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    rw [cartan_symm_E (by simp) i j]
+    rw [LieType.Chevalley.cartan_symm_of_E (by simp) i j]
     ring )
 
 private theorem iform_single_right_E
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (x : Fin τ.rank → ℤ)
     (i : Fin τ.rank) :
     iform x (Pi.single i 1) = ∑ j, τ.cartan i j * x j := by
-  rw [iform_comm_E hτ, iform_single_left_free, symmetrizer_E hτ, one_mul]
-
-private theorem iform_add_left_free
-    {τ : Tag} (x x' y : Fin τ.rank → ℤ) :
-    iform (x + x') y = iform x y + iform x' y := by
-  simp [iform, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
-private theorem iform_smul_left_free
-    {τ : Tag} (c : ℤ) (x y : Fin τ.rank → ℤ) :
-    iform (c • x) y = c * iform x y := by
-  simp only [iform, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
-
-private theorem iform_sub_left_free
-    {τ : Tag} (x x' y : Fin τ.rank → ℤ) :
-    iform (x - x') y = iform x y - iform x' y := by
-  rw [sub_eq_add_neg, iform_add_left_free, ← neg_one_smul ℤ x', iform_smul_left_free]
-  ring
+  rw [iform_comm_E hτ, LieType.Steinberg.Adjoint.iform_single_left, GGK0LQ.lqKindA_symm_one hτ, one_mul]
 
 private theorem iform_sub_right_E
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (x y y' : Fin τ.rank → ℤ) :
     iform x (y - y') = iform x y - iform x y' := by
-  rw [iform_comm_E hτ x (y - y'), iform_sub_left_free, iform_comm_E hτ y x,
+  rw [iform_comm_E hτ x (y - y'), LieType.Steinberg.Adjoint.iform_sub_left, iform_comm_E hτ y x,
     iform_comm_E hτ y' x]
 
 private theorem iform_smul_right_E
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (c : ℤ)
     (x y : Fin τ.rank → ℤ) : iform x (c • y) = c * iform x y := by
-  rw [iform_comm_E hτ x (c • y), iform_smul_left_free, iform_comm_E hτ y x]
+  rw [iform_comm_E hτ x (c • y), LieType.Steinberg.Adjoint.iform_smul_left, iform_comm_E hτ y x]
 
 private theorem iform_reflect_E
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (i : Fin τ.rank)
@@ -133,10 +86,10 @@ private theorem iform_reflect_E
     iform (reflect τ i x) (reflect τ i y) = iform x y := by
   have hx : reflect τ i x = x - (∑ j, τ.cartan i j * x j) • Pi.single i 1 := rfl
   have hy : reflect τ i y = y - (∑ j, τ.cartan i j * y j) • Pi.single i 1 := rfl
-  rw [hx, hy, iform_sub_left_free, iform_sub_right_E hτ, iform_sub_right_E hτ,
-    iform_smul_left_free, iform_smul_left_free, iform_smul_right_E hτ, iform_smul_right_E hτ,
-    iform_single_self_E hτ i, iform_single_right_E hτ, iform_single_left_free,
-    symmetrizer_E hτ]
+  rw [hx, hy, LieType.Steinberg.Adjoint.iform_sub_left, iform_sub_right_E hτ, iform_sub_right_E hτ,
+    LieType.Steinberg.Adjoint.iform_smul_left, LieType.Steinberg.Adjoint.iform_smul_left, iform_smul_right_E hτ, iform_smul_right_E hτ,
+    iform_single_self_E hτ i, iform_single_right_E hτ, LieType.Steinberg.Adjoint.iform_single_left,
+    GGK0LQ.lqKindA_symm_one hτ]
   ring
 
 private theorem iform_smul_free_E
@@ -155,12 +108,12 @@ private theorem corootPair_smul_single_E
       ∑ k, τ.cartan j k * (w⁻¹ • v) k := by
   have e1 : iform (w • (Pi.single j 1 : Fin τ.rank → ℤ))
       (w • (Pi.single j 1 : Fin τ.rank → ℤ)) = 2 * τ.symmetrizer j j := by
-    rw [iform_smul_free_E hτ, iform_single_self_E hτ, symmetrizer_E hτ]
+    rw [iform_smul_free_E hτ, iform_single_self_E hτ, GGK0LQ.lqKindA_symm_one hτ]
     norm_num
   have e2 : iform (w • (Pi.single j 1 : Fin τ.rank → ℤ)) v =
       τ.symmetrizer j j * ∑ k, τ.cartan j k * (w⁻¹ • v) k := by
-    rw [← smul_inv_smul w v, iform_smul_free_E hτ, iform_single_left_free, inv_smul_smul]
-  rw [corootPair, e1, e2, symmetrizer_E hτ]
+    rw [← smul_inv_smul w v, iform_smul_free_E hτ, LieType.Steinberg.Adjoint.iform_single_left, inv_smul_smul]
+  rw [corootPair, e1, e2, GGK0LQ.lqKindA_symm_one hτ]
   simp only [one_mul, mul_one]
   exact Int.mul_ediv_cancel_left _ (by norm_num)
 
@@ -300,7 +253,7 @@ theorem exists_isRoot_smul_ne
       rw [eq_neg_add_of_add_eq h]
       simp only [neg_smul, two_smul, neg_add]
     have h8 : iform ε ε = 8 := by
-      rw [hεeq, iform_smul_left_free, iform_smul_right_E hτ, hifδδ]
+      rw [hεeq, LieType.Steinberg.Adjoint.iform_smul_left, iform_smul_right_E hτ, hifδδ]
       norm_num
     rw [h8] at hifεε
     norm_num at hifεε

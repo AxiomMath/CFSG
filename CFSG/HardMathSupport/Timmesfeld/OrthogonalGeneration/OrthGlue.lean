@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.LiftGen
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.HyperEichler
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.IndexGen
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,11 +43,6 @@ end Quot
 section Main
 
 variable {X : Type*} [Group X] [Finite X] {p : ℕ}
-
-private theorem natCast_ne_zero_zmod_two (hp : p.Prime) (hp2 : p ≠ 2) : (p : ZMod 2) ≠ 0 := by
-  rw [Ne, ZMod.natCast_eq_zero_iff]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h).symm
 
 theorem le_centGenI_of_orthGeometry (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup X}
     (hK : commutator ↥K = ⊤) (hZ : Odd (Nat.card (Subgroup.center ↥K)))

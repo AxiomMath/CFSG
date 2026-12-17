@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueRelativeBFixedComponents
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSmallOrders
 public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -49,7 +50,7 @@ theorem simple_generalizedFitting_center_eq_bot {G : Type*} [Group G] [Finite G]
 
 theorem quotient_solvable_of_index_le_two {G : Type*} [Group G] [Finite G]
     (N : Subgroup G) [N.Normal] (hindex : N.index ≤ 2) : Group.IsSolvable (G ⧸ N) := by
-  apply CatalogueSchreierAlternating.solvable_of_card_le_four
+  apply solvable_of_card_le_four
   rw [← Subgroup.index_eq_card]
   omega
 
@@ -105,7 +106,7 @@ theorem normal_fixed_components_of_model {G M : Type*} [Group G] [Finite G]
       (fixedSubgroupEquivalence equivalence automorphism))
   have htransport := (TwoComponentTransport.equiv_iff fixedEquivalence L).mpr hL
   have hquasisimple := hmodel modelAutomorphism hinvolutive _ htransport
-  exact Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (L.equivMapOfInjective fixedEquivalence.toMonoidHom fixedEquivalence.injective)
     hquasisimple
 

@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuProfile
 public import CFSG.LieType.Ree.TitsSylowLocalSchreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -14,45 +16,6 @@ variable {G : Type*} [Group G]
 
 theorem mem_subgroupOf_iff {H K : Subgroup G} (x : H) : x ∈ K.subgroupOf H ↔ (x : G) ∈ K :=
   Subgroup.mem_subgroupOf
-
-theorem normalizer_subgroupOf {P K : Subgroup G} (hK : K ≤ P) :
-    Subgroup.normalizer ((K.subgroupOf P : Subgroup P) : Set P) =
-      (Subgroup.normalizer (K : Set G)).subgroupOf P := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h g
-    constructor
-    · intro hg
-      have := (h ⟨g, hK hg⟩).1 (Subgroup.mem_subgroupOf.2 hg)
-      exact Subgroup.mem_subgroupOf.1 this
-    · intro hg
-      have hgP : g ∈ P := by
-        have h1 : (x : G) * g * (x : G)⁻¹ ∈ P := hK hg
-        have : g = (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * x := by group
-        rw [this]
-        exact P.mul_mem (P.mul_mem (P.inv_mem x.2) h1) x.2
-      have := (h ⟨g, hgP⟩).2 (Subgroup.mem_subgroupOf.2 hg)
-      exact Subgroup.mem_subgroupOf.1 this
-  · intro h g
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact h g
-
-theorem centralizer_subgroupOf {P K : Subgroup G} (hK : K ≤ P) :
-    Subgroup.centralizer ((K.subgroupOf P : Subgroup P) : Set P) =
-      (Subgroup.centralizer (K : Set G)).subgroupOf P := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h g hg
-    exact congrArg Subtype.val (h ⟨g, hK hg⟩ (Subgroup.mem_subgroupOf.2 hg))
-  · intro h g hg
-    exact Subtype.ext (h g (Subgroup.mem_subgroupOf.1 hg))
-
-theorem inf_subgroupOf {P A B : Subgroup G} :
-    (A ⊓ B).subgroupOf P = A.subgroupOf P ⊓ B.subgroupOf P := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
 
 abbrev ruSP : Subgroup ruP := ruS.subgroupOf ruP
 
@@ -81,14 +44,14 @@ theorem ruSP_center :
 theorem ruCP_eq :
     ruC.subgroupOf ruP = Subgroup.centralizer
     (((Subgroup.center (ruSP : Subgroup ruP)).map ruSP.subtype : Subgroup ruP) : Set ruP) := by
-  rw [ruSP_center, centralizer_subgroupOf ((Subgroup.zpowers_le).2 ruZ_mem),
-    Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, ruC_eq_centralizer, inf_subgroupOf,
+  rw [ruSP_center, subgroupOf_centralizer_eq ((Subgroup.zpowers_le).2 ruZ_mem),
+    Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, ruC_eq_centralizer, FeitThompson.subgroupOf_inf,
     Subgroup.subgroupOf_self, top_inf_eq]
 
 theorem ruNP_eq :
     ruN.subgroupOf ruP =
     Subgroup.normalizer ((ruK.subgroupOf ruP : Subgroup ruP) : Set ruP) := by
-  rw [normalizer_subgroupOf ruK_le, ruN_eq_normalizer, inf_subgroupOf, Subgroup.subgroupOf_self,
+  rw [normalizer_subgroupOf ruK_le, ruN_eq_normalizer, FeitThompson.subgroupOf_inf, Subgroup.subgroupOf_self,
     top_inf_eq]
 
 theorem isSolvable_mulAut_ruSP :
@@ -112,12 +75,12 @@ theorem AT_Ru_permutation_Schreier :
     exact (Subgroup.normal_subgroupOf_iff ruJ_leC).1 ruJ_normal h k hh hk
   · intro x hx
     obtain ⟨hxC, hxJ⟩ := Subgroup.mem_inf.1 hx
-    rw [centralizer_subgroupOf ruJ_le, mem_subgroupOf_iff] at hxJ
+    rw [subgroupOf_centralizer_eq ruJ_le, mem_subgroupOf_iff] at hxJ
     rw [mem_subgroupOf_iff] at hxC ⊢
     exact ruCentralizer_J ⟨hxC, hxJ⟩
   · intro x hx
     obtain ⟨hxN, hxK⟩ := Subgroup.mem_inf.1 hx
-    rw [centralizer_subgroupOf ruK_le, mem_subgroupOf_iff] at hxK
+    rw [subgroupOf_centralizer_eq ruK_le, mem_subgroupOf_iff] at hxK
     rw [mem_subgroupOf_iff] at hxN ⊢
     exact ruCentralizer_K ⟨hxN, hxK⟩
   · rw [← Subgroup.subgroupOf_sup ruC_le ruN_le, ← ruP_eq_sup, Subgroup.subgroupOf_self]

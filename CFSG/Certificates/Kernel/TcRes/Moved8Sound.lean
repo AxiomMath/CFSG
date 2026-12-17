@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.TcRes.TransSound
 public import Certificates.Data.Kernel.TcRes.C2Moved
 public import CFSG.Certificates.Kernel.TcRes.PlaneSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -33,8 +37,8 @@ theorem gather16 {b k : ℕ} (hb : b < 16) (hk : k < 4) :
     (((spread16 b * 281483566907400) >>> 48) &&& 15).testBit k =
       (spread16 b).testBit (16 * k) := by
   have h := Lane.allLt_iff.1 (Lane.allLt_iff.1 gather16B b hb) k hk
-  rw [Lane.beq_eq_true] at h
-  simp only [Lane.nmod, Lane.ndiv, Lane.nland, Lane.nshr, Lane.nmul, Lane.npow] at h
+  rw [beq_eq_true] at h
+  simp only [CFSG.nmod_eq, CFSG.ndiv_eq, CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_mul, Lane.npow] at h
   rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq, h]
 
 theorem gather16_lt (y : ℕ) : ((y * 281483566907400) >>> 48) &&& 15 < 2 ^ 4 :=
@@ -51,13 +55,13 @@ theorem testBit_gather16 {y : ℕ} (hy : y < 2 ^ 64) (hl : ∀ k < 4, fld y 16 k
   have hs := Lane.allLt_iff.1 (Lane.allLt_iff.1 (Lane.allLt_iff.1 (Lane.allLt_iff.1 spread16_eq _
     (by omega : fld y 16 0 < 2)) _ (by omega : fld y 16 1 < 2)) _ (by omega : fld y 16 2 < 2))
     _ (by omega : fld y 16 3 < 2)
-  rw [Lane.beq_eq_true] at hs
+  rw [beq_eq_true] at hs
   have h := gather16 (b := Nat.add (fld y 16 0) (Nat.add (Nat.mul 2 (fld y 16 1))
     (Nat.add (Nat.mul 4 (fld y 16 2)) (Nat.mul 8 (fld y 16 3)))))
-    (by simp only [Lane.nadd, Lane.nmul]; omega) hk
+    (by simp only [CFSG.r_add, CFSG.r_mul]; omega) hk
   have hS : Nat.add (fld y 16 0) (Nat.add (Nat.mul 65536 (fld y 16 1))
       (Nat.add (Nat.mul 4294967296 (fld y 16 2)) (Nat.mul 281474976710656 (fld y 16 3)))) = y := by
-    simp only [Lane.nadd, Lane.nmul]
+    simp only [CFSG.r_add, CFSG.r_mul]
     omega
   rw [hs, hS] at h
   exact h
@@ -78,8 +82,8 @@ theorem squash16_rec {x : ℕ} (hl : ∀ k < 240, fld x 16 k ≤ 1) : ∀ n ≤ 
           (Nat.mul 4 i))) n) fun a => Nat.lor a (Nat.shiftLeft
         (Nat.land (Nat.shiftRight (Nat.mul (fld x 64 n) 281483566907400) 48) 15)
           (Nat.mul 4 n))).testBit j = _
-    rw [Lane.strictN_eq, Lane.nlor, Nat.testBit_or, ih (by omega) j]
-    simp only [Lane.nshl, Lane.nmul, Lane.nland, Lane.nshr]
+    rw [Lane.strictN_eq, raw_lor, Nat.testBit_or, ih (by omega) j]
+    simp only [CFSG.r_shl, CFSG.r_mul, CFSG.raw_land, Nat.shiftRight_eq]
     rw [Nat.testBit_shiftLeft]
     have hy : fld x 64 n < 2 ^ 64 := Lane.fld_lt _ _ _
     have hyl : ∀ k < 4, fld (fld x 64 n) 16 k ≤ 1 := fun k hk => by
@@ -145,7 +149,7 @@ theorem andRec_spec (f : ℕ → ℕ) : ∀ n, (∀ k, fld (Nat.rec (motive := f
       ∀ d < 240, (strictN (Nat.rec (motive := fun _ => ℕ) LOW16
       (fun m ih => strictN ih fun a => Nat.land a (f m)) n) fun a => Nat.land a (f n)).testBit
         (16 * d) = true ↔ ∀ m < n + 1, (f m).testBit (16 * d) = true
-    rw [Lane.strictN_eq, Lane.nland]
+    rw [Lane.strictN_eq, raw_land]
     refine ⟨fun k => ?_, fun d hd => ?_⟩
     · rw [Lane.fld_land]
       exact Nat.and_le_left.trans (ih.1 k)
@@ -174,7 +178,7 @@ theorem pos8_iff {V POS g : ℕ} (hvec : vec = vecOf 8 V) (h : pos8OK V POS g = 
       decide
     exact key _ _ h
   rw [e, Lane.allLt_iff, hvec]
-  simp only [Lane.ble_eq_true, vecOf, Nat.reduceMul]
+  simp only [ble_gl, vecOf, Nat.reduceMul]
   constructor
   · intro h m
     have := h m m.2
@@ -203,10 +207,10 @@ theorem dec8_iff (hD : DatumRaw Tag.E8 240 vec (fun g v => fld (RTs g) 8 v) adj 
     rw [Lane.eq_sum_lanes 16 240 (QS m) (hQb m hm), Lane.eq_sum_lanes 16 240 (lsum _) (lsum_lt hb)]
     refine Finset.sum_congr rfl fun i hi => ?_
     have := hq i (Finset.mem_range.1 hi)
-    simp only [qOK, Lane.strictB_eq, Lane.allLt_iff, Lane.beq_eq_true] at this
+    simp only [qOK, Lane.strictB_eq, Lane.allLt_iff, beq_eq_true] at this
     rw [this m hm, fld_lsum hb, ite_eq_left (Finset.mem_range.1 hi)]
   have h := hdec g hg
-  simp only [dec8OK, Lane.strictB_eq, Lane.andB_eq_true, Lane.beq_eq_true] at h
+  simp only [dec8OK, Lane.strictB_eq, Lane.andB_eq_true, beq_eq_true] at h
   obtain ⟨-, hrow⟩ := h
   set P := posL QS with hP
   set G := Nat.rec (motive := fun _ => ℕ) LOW16
@@ -224,9 +228,9 @@ theorem dec8_iff (hD : DatumRaw Tag.E8 240 vec (fun g v => fld (RTs g) 8 v) adj 
     have e : ∀ m < 8, (Nat.land (Nat.shiftRight (Nat.add (QS m) (Nat.mul 9 LOW16)) 4)
         LOW16).testBit (16 * d) = decide (7 ≤ fld (fld V 128 d) 16 m) := by
       intro m hm
-      rw [Lane.nland, Nat.testBit_and, low16_testBit hd, Bool.and_true, Lane.nshr,
-        Nat.testBit_shiftRight, show 4 + 16 * d = 16 * d + 4 by ring, testBit4_lane, Lane.nadd,
-        Lane.nmul, hQ m hm, low16_eq, mul_lsum, lsum_add,
+      rw [raw_land, Nat.testBit_and, low16_testBit hd, Bool.and_true, Nat.shiftRight_eq,
+        Nat.testBit_shiftRight, show 4 + 16 * d = 16 * d + 4 by ring, testBit4_lane, r_add,
+        r_mul, hQ m hm, low16_eq, mul_lsum, lsum_add,
         fld_lsum (fun i hi => by have := hVl i hi m hm; omega), ite_eq_left hd, mul_one,
         bit4_add9 _ (hVl d hd m hm)]
     constructor
@@ -249,9 +253,9 @@ theorem dec8_iff (hD : DatumRaw Tag.E8 240 vec (fun g v => fld (RTs g) 8 v) adj 
         decide (fld (fld V 128 d) 16 m ≤ fld (fld V 128 g) 16 m) := by
       intro m hm
       have hvg := hVl g hg m hm
-      rw [Lane.nland, Nat.testBit_and, low16_testBit hd, Bool.and_true, Lane.nshr,
-        Nat.testBit_shiftRight, show 4 + 16 * d = 16 * d + 4 by ring, testBit4_lane, Lane.nsub,
-        Lane.nmul, Lane.nadd, hQ m hm, low16_eq, mul_lsum,
+      rw [raw_land, Nat.testBit_and, low16_testBit hd, Bool.and_true, Nat.shiftRight_eq,
+        Nat.testBit_shiftRight, show 4 + 16 * d = 16 * d + 4 by ring, testBit4_lane, r_sub,
+        r_mul, r_add, hQ m hm, low16_eq, mul_lsum,
         lsum_sub (fun i hi => by have := hVl i hi m hm; omega),
         fld_lsum (fun i hi => by have := hVl i hi m hm; omega), ite_eq_left hd, mul_one,
         bit4_sub _ hvg _ (hVl d hd m hm)]
@@ -276,9 +280,9 @@ theorem dec8_iff (hD : DatumRaw Tag.E8 240 vec (fun g v => fld (RTs g) 8 v) adj 
     · intro h
       exact ⟨hd, by rw [ite_eq_left (by omega)]⟩
   rw [hrow, Lane.bit_iff, testBit_squash16 (fun k _ => ?_), decide_eq_true hd, Bool.true_and,
-    Lane.nland, Lane.nland, Nat.testBit_and, Nat.testBit_and, Bool.and_eq_true, Bool.and_eq_true]
+    raw_land, raw_land, Nat.testBit_and, Nat.testBit_and, Bool.and_eq_true, Bool.and_eq_true]
   rotate_left
-  · rw [Lane.nland, Lane.fld_land]
+  · rw [raw_land, Lane.fld_land]
     exact Nat.and_le_left.trans (hPs.1 k)
   change P.testBit (16 * d) = true ∧ (mvf MVS g 3).testBit (16 * d) = true ∧
     G.testBit (16 * d) = true ↔ _
@@ -305,7 +309,7 @@ theorem ent8_zero (rest : ℕ) : ent8 rest 0 = rest &&& 255 := by
   simp [ent8]
 
 theorem ent8_succ (rest i : ℕ) : ent8 (Nat.shiftRight rest 16) i = ent8 rest (i + 1) := by
-  simp only [ent8, Lane.nshr, ← Nat.shiftRight_add]
+  simp only [ent8, Nat.shiftRight_eq, ← Nat.shiftRight_add]
   congr 2
   ring
 
@@ -422,14 +426,14 @@ theorem treeM8_walk (ADJ Φ : ℕ) : ∀ c rest C NB rt k, TInv8 ADJ Φ C NB rt 
       change strictN (Nat.land NB Φ) (fun A => Bool.rec (motive := fun _ => ℕ)
         (Nat.shiftLeft 1 240) C (CFSG.TcRes.TK.andB (Nat.blt 0 C) (Nat.beq (Nat.land A C) A))) = _
       rw [Lane.strictN_eq, key]
-    rw [Lane.andB_eq_true, Lane.beq_eq_true] at key
+    rw [Lane.andB_eq_true, beq_eq_true] at key
     rw [hR]
     refine ⟨hI.mem, hI.rt_mem, fun y hy x hx hΦ => ?_, by simp [hI.card], fun x => ?_,
       fun i hi => absurd hi (Nat.not_lt_zero _), fun i hi => absurd hi (Nat.not_lt_zero _)⟩
     · have hA : (Nat.land (Nat.land NB Φ) C).testBit x = true := by
-        rw [key.2, Lane.nland, Nat.testBit_and, hI.nb y hy x hx, hΦ]
+        rw [key.2, raw_land, Nat.testBit_and, hI.nb y hy x hx, hΦ]
         rfl
-      rw [Lane.nland, Nat.testBit_and, Bool.and_eq_true] at hA
+      rw [raw_land, Nat.testBit_and, Bool.and_eq_true] at hA
       exact hA.2
     · constructor
       · exact Or.inl
@@ -439,7 +443,7 @@ theorem treeM8_walk (ADJ Φ : ℕ) : ∀ c rest C NB rt k, TInv8 ADJ Φ C NB rt 
   | succ c ih =>
     intro rest C NB rt k hI h
     have hC0 : Nat.beq C 0 = false := by
-      rw [Lane.beq_eq_false]
+      rw [beqF_iff]
       intro h0
       have := hI.rt_mem
       rw [h0, Nat.zero_testBit] at this
@@ -460,28 +464,28 @@ theorem treeM8_walk (ADJ Φ : ℕ) : ∀ c rest C NB rt k, TInv8 ADJ Φ C NB rt 
       have hglt : g < 256 := lt_of_le_of_lt Nat.and_le_right (by norm_num)
       have hI' : TInv8 ADJ Φ (Nat.lor C (Nat.shiftLeft 1 g)) (Nat.lor NB (fld ADJ 240 g)) rt (k + 1) := by
         have hsub : ∀ y, C.testBit y = true → (Nat.lor C (Nat.shiftLeft 1 g)).testBit y = true :=
-          fun y hy => by rw [Lane.nlor, Lane.nshl, testBit_or_pow, hy, Bool.true_or]
+          fun y hy => by rw [raw_lor, r_shl, testBit_or_pow, hy, Bool.true_or]
         refine ⟨hsub _ hI.rt_mem, fun x hx => ?_, fun y hy x hx => ?_, ?_, fun x hx => ?_⟩
-        · rw [Lane.nlor, Lane.nshl, testBit_or_pow, Bool.or_eq_true, decide_eq_true_eq] at hx
+        · rw [raw_lor, r_shl, testBit_or_pow, Bool.or_eq_true, decide_eq_true_eq] at hx
           rcases hx with hx | rfl
           · exact ⟨(hI.mem x hx).1, (hI.mem x hx).2.mono hsub⟩
           · refine ⟨hΦg, Relation.ReflTransGen.tail ((hI.mem _ hCpa).2.mono hsub)
               ⟨hsub _ hCpa, ?_, hag⟩⟩
-            rw [Lane.nlor, Lane.nshl, testBit_or_pow]
+            rw [raw_lor, r_shl, testBit_or_pow]
             simp
-        · rw [Lane.nlor, Nat.testBit_or, Bool.or_eq_true]
-          rw [Lane.nlor, Lane.nshl, testBit_or_pow, Bool.or_eq_true, decide_eq_true_eq] at hy
+        · rw [raw_lor, Nat.testBit_or, Bool.or_eq_true]
+          rw [raw_lor, r_shl, testBit_or_pow, Bool.or_eq_true, decide_eq_true_eq] at hy
           rcases hy with hy | rfl
           · exact Or.inl (hI.nb y hy x hx)
           · exact Or.inr hx
-        · rw [Lane.nlor, Lane.nshl, walk_fin_card hglt hCg, hI.card]
-        · rw [Lane.nlor, Lane.nshl, testBit_or_pow, Bool.or_eq_true, decide_eq_true_eq] at hx
+        · rw [raw_lor, r_shl, walk_fin_card hglt hCg, hI.card]
+        · rw [raw_lor, r_shl, testBit_or_pow, Bool.or_eq_true, decide_eq_true_eq] at hx
           rcases hx with hx | rfl
           · exact hI.lt x hx
           · exact hglt
       obtain ⟨r1, r2, r3, r4, r5, r6, r7⟩ := ih _ _ _ _ _ hI' h
       refine ⟨r1, r2, r3, by rw [r4]; ring, fun x => ?_, fun i hi => ?_, fun i hi j hj hij => ?_⟩
-      · rw [r5, Lane.nlor, Lane.nshl, testBit_or_pow, Bool.or_eq_true, decide_eq_true_eq]
+      · rw [r5, raw_lor, r_shl, testBit_or_pow, Bool.or_eq_true, decide_eq_true_eq]
         simp only [ent8_succ]
         constructor
         · rintro ((hx | rfl) | ⟨i, hi, rfl⟩)
@@ -497,11 +501,11 @@ theorem treeM8_walk (ADJ Φ : ℕ) : ∀ c rest C NB rt k, TInv8 ADJ Φ C NB rt 
         · rw [ent8_zero]
           exact hCg
         · have := r6 i (by omega)
-          rw [ent8_succ, Lane.nlor, Lane.nshl, testBit_or_pow, Bool.or_eq_false_iff] at this
+          rw [ent8_succ, raw_lor, r_shl, testBit_or_pow, Bool.or_eq_false_iff] at this
           exact this.1
       · have hne : ∀ i < c, ent8 rest (i + 1) ≠ g := fun i hi he => by
           have := r6 i hi
-          rw [ent8_succ, he, Lane.nlor, Lane.nshl, testBit_or_pow] at this
+          rw [ent8_succ, he, raw_lor, r_shl, testBit_or_pow] at this
           simp at this
         rcases i with _ | i <;> rcases j with _ | j
         · rfl
@@ -620,7 +624,7 @@ theorem code8_dec {e r c ks d : ℕ} (he : e < 16) (hr : r < 16) (hc : c < 256)
   subst hd
   have l15 : ∀ x, Nat.land x 15 = x % 16 := fun x => Nat.and_two_pow_sub_one_eq_mod x 4
   have l255 : ∀ x, Nat.land x 255 = x % 256 := fun x => Nat.and_two_pow_sub_one_eq_mod x 8
-  simp only [dE, dR, CFSG.TcRes.TK.dN, dKs, l15, l255, Lane.nadd, Lane.nmul]
+  simp only [dE, dR, CFSG.TcRes.TK.dN, dKs, l15, l255, CFSG.r_add, CFSG.r_mul]
   norm_num
   refine ⟨by omega, by omega, by omega, by omega⟩
 
@@ -628,12 +632,12 @@ theorem land_eq_zero_iff (a b : ℕ) : Nat.land a b = 0 ↔ ∀ x, b.testBit x =
   constructor
   · intro h x hb
     have := congrArg (fun n => n.testBit x) h
-    simp only [Lane.nland, Nat.testBit_and, hb, Bool.and_true, Nat.zero_testBit] at this
+    simp only [raw_land, Nat.testBit_and, hb, Bool.and_true, Nat.zero_testBit] at this
     exact this
   · intro h
     apply Nat.eq_of_testBit_eq
     intro x
-    rw [Lane.nland, Nat.testBit_and, Nat.zero_testBit]
+    rw [raw_land, Nat.testBit_and, Nat.zero_testBit]
     cases hb : b.testBit x
     · simp
     · simp [h x hb]

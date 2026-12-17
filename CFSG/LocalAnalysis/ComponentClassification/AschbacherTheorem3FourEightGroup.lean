@@ -107,17 +107,6 @@ theorem false_of_relIndex_two_mul_odd {G T N : Subgroup X} (hT : IsPGroup 2 T)
   rw [htop, Subgroup.index_top] at hM₂idx
   omega
 
-theorem isSylowOf_exists_conj_mem {p : ℕ} [Fact p.Prime] {P K H : Subgroup X}
-    (hP : IsSylowOf p P K) (hHK : H ≤ K) (hH : IsPGroup p H) :
-    ∃ k ∈ K, ∀ h ∈ H, k⁻¹ * h * k ∈ P := by
-  have hH' : IsPGroup p (H.subgroupOf K) := hH.comap_subtype
-  obtain ⟨Q, hQ⟩ := hH'.exists_le_sylow
-  have hQs : IsSylowOf p ((Q : Subgroup K).map K.subtype) K := ⟨Q, rfl⟩
-  obtain ⟨k, hk, hkey⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hP hQs
-  refine ⟨k, hk, fun h hh => ?_⟩
-  apply (hkey h).mp
-  exact ⟨⟨h, hHK hh⟩, hQ hh, rfl⟩
-
 theorem isSylowOf_rightConjugate {p : ℕ} [Fact p.Prime] {P K : Subgroup X}
     (hP : IsSylowOf p P K) {y : X} (hy : y ∈ K) :
     IsSylowOf p (AschbacherTightEmbedding.rightConjugate P y) K := by

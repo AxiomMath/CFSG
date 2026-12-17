@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Local.TypePFieldInnerComplementOrder
 import CFSG.FeitThompson.Local.TypePReducibleInnerActionOrder
 import CFSG.FeitThompson.Local.OddFrobeniusComplementPrimeSubgroupsNormal
 import CFSG.FeitThompson.OddOrder.LocalTypesConjugationInvariant
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 namespace CFSG.FeitThompson
 

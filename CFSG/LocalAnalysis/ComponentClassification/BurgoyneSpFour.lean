@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpThree
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthThree
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSplit
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -39,7 +43,7 @@ theorem eq_one_of_commute_leg [Finite K] (h3 : Nat.card K = 3) (hr : 2 ≤ r)
     (hxS : x * conjProjH (StatedSp r K) S = conjProjH (StatedSp r K) S * x) : x = 1 := by
   have : Fintype K := Fintype.ofFinite K
   have hp3 : (Nat.card K).Prime := by rw [h3]; norm_num
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_three h3
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three h3
   have hK : ringChar K ≠ 2 := fun h => h2 (by
     have := ringChar.spec K 2
     exact_mod_cast (this.2 (by rw [h])))
@@ -59,7 +63,7 @@ theorem eq_one_of_commute_leg [Finite K] (h3 : Nat.card K = 3) (hr : 2 ≤ r)
   have h2' := pow_orderOf_succ_commute (by omega) he hSS' hxS hodd
   obtain ⟨m, hm⟩ := hcomm _ h1 h2'
   rw [map_pow, conjAut_pow_orderOf_succ] at hm
-  exact UnbalancedCatalog.SpChain.eq_one_of_odd_orderOf hodd hm
+  exact eq_one_of_odd_orderOf hodd hm
 
 theorem oddCoreIn_eq_bot_of_four [Finite K] (h3 : Nat.card K = 3) (hr : 2 ≤ r)
     {B : Subgroup (MulAut (StatedProj (StatedSp r K)))}
@@ -183,7 +187,7 @@ theorem conjAut_pow_eight_of_commute_fourMat [Finite K] (h3 : Nat.card K = 3) (k
       fromBlocks (fourMat K k) 0 0 (fourMat K k) = fromBlocks (fourMat K k) 0 0 (fourMat K k) *
         ((D : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) :
     conjAut 2 K (D ^ 2 ^ 3) = 1 := by
-  have h2 := two_ne_zero_of_three h3
+  have h2 := two_ne_zero_of_card_three h3
   set M := ((D : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) with hM
   have hblk := fromBlocks_of_commute_stdSkew h2 hDA
   have hdet : M.det ≠ 0 :=

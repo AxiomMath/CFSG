@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.NDBTA3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -145,7 +146,7 @@ theorem exists_lInvariant_triangle {Ω : Set (Subgroup G)} {z : G} (C : Asc77.XC
   have hoC : o ∈ Cz := oddCoreIn_le Cz hoO
   set n₁ : G := o * n * o⁻¹ with hn₁def
   have hn₁l : n₁ * l = l * n₁ := (hoF l (Subgroup.mem_zpowers l)).symm
-  have hoz : o * z * o⁻¹ = z := Bootstrap.conj_eq_of_mem_centralizer_singleton hoC
+  have hoz : o * z * o⁻¹ = z := t_conj_of_mem_C hoC
   have hN₁ : conjSub o N ∈ tqMembers Ω z := conjSub_mem_tqMembers hΩ hoC hN
   have hn₁ : IsClassicalMember p f (conjSub o N) n₁ := hn.conj o
   have hn₁z : n₁ ≠ z := by

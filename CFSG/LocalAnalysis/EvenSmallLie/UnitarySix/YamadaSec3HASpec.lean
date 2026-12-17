@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3HAFacts
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Elt3606
 
 public noncomputable section
 
@@ -25,7 +27,7 @@ theorem c10Wit_spec {k d : Array ℕ} {Y : Equiv.Perm (Fin 693)}
   rw [hgw, Bool.not_eq_true'] at hgf
   obtain ⟨P, hP⟩ := exists_of_not_allLt hgf
   have hG := rep_wA_gens gensOK_chA1 hwm
-  have hz : Rep 693 gz (gP 14) := rep_gA tabs_check (by norm_num)
+  have hz : Rep 693 gz (gP 14) := rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (by norm_num)
   simp only [rep_get hG P, rep_get hG, hY, rep_get hz, Bool.or_eq_false_iff,
     beq_eq_false_iff_ne, ne_eq, Fin.val_inj] at hP
   refine ⟨w, hwm, fun hmem => ?_⟩
@@ -37,7 +39,7 @@ theorem c10_spec {k : Equiv.Perm (Fin 693)} (hk : k ∈ chK1.grp) {i j : ℕ} (h
     (hj : j < 2) (h : ∀ w ∈ chA1.gens, k * (dP ^ i * sP ^ j) * wP w *
       (k * (dP ^ i * sP ^ j))⁻¹ * (wP w)⁻¹ ∈ chZ.grp) :
     k = 1 ∧ i = 0 ∧ j = 0 := by
-  obtain ⟨a, hK, hc0⟩ := c10_check k hk
+  obtain ⟨a, hK, hc0⟩ := CertificateChecks.KernelU6.Sec3.c10_k' k hk
   unfold c10At at hc0
   have hD := rep_dArr' hi hj
   have hc := allLt_spec hc0 (show i + 3 * j < 6 by omega)
@@ -69,7 +71,7 @@ theorem c8_spec {k : Equiv.Perm (Fin 693)} (hk : k ∈ chK1.grp) {i j : ℕ} (hi
     (hj : j < 2) (hij : i = 0 ∨ j = 1) (h : ∀ w ∈ chK1.gens, k * (dP ^ i * sP ^ j) * wP w *
       (k * (dP ^ i * sP ^ j))⁻¹ * (wP w)⁻¹ ∈ chA1.grp) :
     k = 1 ∧ i = 0 ∧ j = 0 := by
-  obtain ⟨a, hK, hc0⟩ := c8_check k hk
+  obtain ⟨a, hK, hc0⟩ := CertificateChecks.KernelU6.Sec3.c8_k' k hk
   unfold c8At at hc0
   have hD := rep_dArr' hi hj
   have hc := allLt_spec hc0 (show i + 3 * j < 6 by omega)

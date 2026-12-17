@@ -17,12 +17,6 @@ namespace CFSG.ComponentClassification.BMCase
 
 open CFSG.ComponentClassification.OuterAutomorphisms CFSG.Monster.Generated
 
-theorem gmat_automorphisms_inner_unconditional :
-    ∀ α : MulAut Gmat, ∃ g : Gmat, α = MulAut.conj g :=
-  gmat_automorphisms_inner (Monster.Existence.Hmat_perfect_and_inner_of_Co1_inner
-      (Sporadic.Co1Schreier.full_automorphisms_inner_of_inputs
-          Sporadic.Co2Schreier.CTUC_Co2_full_automorphisms_inner)).2
-
 theorem native_M_visible_centralizer_schreier_unconditional :
     Group.IsSolvable (Outer Hmat) ∧ (Qmat.subgroupOf Hmat).Characteristic ∧
       (∀ α : MulAut Hmat, ∃ g : Hmat, ∃ r ∈ quotKerAut (Qmat.subgroupOf Hmat),

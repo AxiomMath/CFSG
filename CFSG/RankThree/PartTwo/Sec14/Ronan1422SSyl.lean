@@ -4,6 +4,14 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SRK
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Rank
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SDefs
+import CFSG.Mathlib.Algebra.CharZero.Quotient
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -24,7 +32,7 @@ theorem comm_of_mem (h : Pt A c L) {a b : G} (ha : a ∈ A) (hb : b ∈ A) : a *
   congrArg Subtype.val (h.std.mem_partTwoF.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 theorem three_dvd_card_L (h : Pt A c L) : 3 ∣ Nat.card L :=
-  Proof1413Res3.three_dvd_card_of_card_inf h.card_B
+  CFSG.three_dvd_card_L h.card_B
 
 theorem normalizer_zpowers_le (h : Pt A c L) :
     Subgroup.normalizer (Subgroup.zpowers c : Set G) ≤ Subgroup.normalizer (L : Set G) := by
@@ -35,7 +43,7 @@ theorem normalizer_zpowers_le (h : Pt A c L) :
   have hdvd : 3 ∣ Nat.card (L.map (MulAut.conj w).toMonoidHom) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj w).injective]
     exact h.three_dvd_card_L
-  exact CFSG.RankThree.PartTwo.Sec14.mem_normalizer_of_map_conj_eq
+  exact mem_normalizer_of_map_conj_eq_self
     ((h.std.chosen136.2 c h.std.zpowers_mem_omegaA L h.std.mem_lA).2 _ hmem hdvd)
 
 theorem mem_A_of_centralizes (h : Pt A c L) {z : G} (hzA : ∀ a ∈ A, a * z = z * a)
@@ -44,139 +52,6 @@ theorem mem_A_of_centralizes (h : Pt A c L) {z : G} (hzA : ∀ a ∈ A, a * z = 
   exact (h.std.mem_partTwoF.2.1 B hB hAB).le
 
 end Pt
-
-omit [Finite G] in
-theorem mem_sup_of_forall_commute {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x)
-    {z : G} : z ∈ H ⊔ K ↔ ∃ x ∈ H, ∃ y ∈ K, x * y = z := by
-  refine ⟨fun hz => ?_, fun ⟨x, hx, y, hy, e⟩ => by
-    rw [← e]; exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)⟩
-  let S : Subgroup G :=
-    { carrier := {z | ∃ x ∈ H, ∃ y ∈ K, x * y = z}
-      mul_mem' := by
-        rintro _ _ ⟨x₁, hx₁, y₁, hy₁, rfl⟩ ⟨x₂, hx₂, y₂, hy₂, rfl⟩
-        refine ⟨x₁ * x₂, H.mul_mem hx₁ hx₂, y₁ * y₂, K.mul_mem hy₁ hy₂, ?_⟩
-        calc x₁ * x₂ * (y₁ * y₂) = x₁ * (x₂ * y₁) * y₂ := by group
-          _ = x₁ * (y₁ * x₂) * y₂ := by rw [hc x₂ hx₂ y₁ hy₁]
-          _ = x₁ * y₁ * (x₂ * y₂) := by group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨x, hx, y, hy, rfl⟩
-        refine ⟨x⁻¹, H.inv_mem hx, y⁻¹, K.inv_mem hy, ?_⟩
-        have h' := congrArg (fun t => t⁻¹) (hc x hx y hy)
-        simp only [mul_inv_rev] at h' ⊢
-        exact h'.symm }
-  obtain ⟨x, hx, y, hy, e⟩ := (sup_le (fun x hx => ⟨x, hx, 1, K.one_mem, mul_one x⟩)
-    (fun y hy => ⟨1, H.one_mem, y, hy, one_mul y⟩) : H ⊔ K ≤ S) hz
-  exact ⟨x, hx, y, hy, e⟩
-
-omit [Finite G] in
-theorem mul_inv_eq_inv_mul_of_mul_eq {a b : G} (h : a * b = b * a) : a * b⁻¹ = b⁻¹ * a := by
-  calc a * b⁻¹ = b⁻¹ * (b * a) * b⁻¹ := by group
-    _ = b⁻¹ * (a * b) * b⁻¹ := by rw [h]
-    _ = b⁻¹ * a := by group
-
-omit [Finite G] in
-theorem conj_eq_of_pow_prime_pow {c g : G} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1) {k : ℕ}
-    (hgk : g ^ 3 ^ k = 1) (hgc : g * c * g⁻¹ ∈ Subgroup.zpowers c) : g * c * g⁻¹ = c := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord : orderOf c = 3 := orderOf_eq_prime hc3 hc1
-  have hcyc : ∀ t ∈ Subgroup.zpowers c, t = 1 ∨ t = c ∨ t = c⁻¹ := by
-    intro t ht
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-    have hm := zpow_mod_orderOf c m
-    rw [hord, Nat.cast_ofNat] at hm
-    have h2 : c ^ (2 : ℤ) = c⁻¹ := by
-      have : c ^ (2 : ℤ) = c ^ 2 := by norm_cast
-      rw [this]
-      exact (inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hc3)).symm
-    have h3 : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
-    rcases h3 with h3 | h3 | h3
-    · left
-      rw [h3, zpow_zero] at hm
-      exact hm.symm
-    · right; left
-      rw [h3, zpow_one] at hm
-      exact hm.symm
-    · right; right
-      rw [h3, h2] at hm
-      exact hm.symm
-  have hd1 : g * c * g⁻¹ ≠ 1 := fun h1 => hc1 (by
-    have := congrArg (fun t => g⁻¹ * t * g) h1
-    simpa [mul_assoc] using this)
-  rcases hcyc _ hgc with h1 | h1 | h1
-  · exact absurd h1 hd1
-  · exact h1
-  · exfalso
-    have hsq : g ^ 2 * c * (g ^ 2)⁻¹ = c := by
-      calc g ^ 2 * c * (g ^ 2)⁻¹ = g * (g * c * g⁻¹) * g⁻¹ := by
-              rw [sq, mul_inv_rev]; group
-        _ = g * c⁻¹ * g⁻¹ := by rw [h1]
-        _ = (g * c * g⁻¹)⁻¹ := by group
-        _ = c := by rw [h1, inv_inv]
-    have hodd : ∀ n : ℕ, g ^ (2 * n + 1) * c * (g ^ (2 * n + 1))⁻¹ = c⁻¹ := by
-      intro n
-      induction n with
-      | zero => simpa using h1
-      | succ n ih =>
-        calc g ^ (2 * (n + 1) + 1) * c * (g ^ (2 * (n + 1) + 1))⁻¹
-            = g ^ 2 * (g ^ (2 * n + 1) * c * (g ^ (2 * n + 1))⁻¹) * (g ^ 2)⁻¹ := by
-              rw [show 2 * (n + 1) + 1 = 2 + (2 * n + 1) by ring, pow_add]; group
-          _ = g ^ 2 * c⁻¹ * (g ^ 2)⁻¹ := by rw [ih]
-          _ = (g ^ 2 * c * (g ^ 2)⁻¹)⁻¹ := by group
-          _ = c⁻¹ := by rw [hsq]
-    obtain ⟨n, hn⟩ : Odd (3 ^ k) := Odd.pow ⟨1, rfl⟩
-    have h4 := hodd n
-    rw [← hn, hgk, one_mul, inv_one, mul_one] at h4
-    have hcc : c * c = 1 := by
-      have := congrArg (fun t => c * t) h4
-      simpa using this
-    have h5 : c ^ 3 = c := by rw [pow_three, hcc, mul_one]
-    exact hc1 (by rw [← h5]; exact hc3)
-
-theorem exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {Q A : Subgroup G}
-    (hQ : IsPGroup p Q) (hAQ : A ≤ Q) (hne : A ≠ Q) :
-    ∃ x ∈ Q, x ∈ Subgroup.normalizer (A : Set G) ∧ x ∉ A := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hsub : A.subgroupOf Q < ⊤ := lt_top_iff_ne_top.mpr fun htop =>
-    hne (le_antisymm hAQ (Subgroup.subgroupOf_eq_top.mp htop))
-  have hnc : NormalizerCondition Q := Group.normalizerCondition_of_isNilpotent
-  obtain ⟨x0, hx0N, hx0A⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ hsub)
-  refine ⟨(x0 : G), x0.2, ?_, fun hx => hx0A (Subgroup.mem_subgroupOf.mpr hx)⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  by_cases hgQ : g ∈ Q
-  · have h1 := Subgroup.mem_normalizer_iff.mp hx0N ⟨g, hgQ⟩
-    simpa [Subgroup.mem_subgroupOf] using h1
-  · constructor
-    · intro hgA
-      exact absurd (hAQ hgA) hgQ
-    · intro hxg
-      exfalso
-      apply hgQ
-      have e : g = (x0 : G)⁻¹ * ((x0 : G) * g * (x0 : G)⁻¹) * (x0 : G) := by group
-      rw [e]
-      exact Q.mul_mem (Q.mul_mem (Q.inv_mem x0.2) (hAQ hxg)) x0.2
-
-omit [Finite G] in
-theorem map_conj_mul_map (X : Subgroup G) (a b : G) :
-    X.map (MulAut.conj (a * b)).toMonoidHom =
-      (X.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev]
-  group
-
-omit [Finite G] in
-theorem map_conj_map_conj_inv (X : Subgroup G) (a : G) :
-    (X.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have h1 : (MulAut.conj a⁻¹).toMonoidHom.comp (MulAut.conj a).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MonoidHom.id_apply,
-      MulAut.conj_apply, inv_inv]
-    group
-  rw [h1, Subgroup.map_id]
 
 omit [Finite G] in
 theorem eq_or_eq_of_pair_mem {α : Type*} {S : Set α} {P Q R Y Z : α} (hS : S = {P, Q})
@@ -212,17 +87,6 @@ theorem map_subtype_map_aut {X : Subgroup L} {σ : MulAut L} {u : G}
   congr 1
   ext x
   exact hσ x
-
-omit [Finite G] in
-theorem map_subtype_conj_subgroupOf {X : Subgroup G} (hX : X ≤ L) (l : L) :
-    ((X.subgroupOf L).map (MulAut.conj l).toMonoidHom).map L.subtype =
-      X.map (MulAut.conj (l : G)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  have hcomp : L.subtype.comp (MulAut.conj l).toMonoidHom =
-      (MulAut.conj (l : G)).toMonoidHom.comp L.subtype := by
-    ext x
-    rfl
-  rw [hcomp, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hX]
 
 theorem map_normalizerMonoidHom_subgroupOf {B : Subgroup G} (_hBL : B ≤ L) {u : G}
     (hu : u ∈ Subgroup.normalizer (L : Set G)) (hB : B.map (MulAut.conj u).toMonoidHom = B) :
@@ -408,7 +272,7 @@ theorem cube_mem_zpowers (h : Pt A c L) {y : G} (hyA : ∀ a ∈ A, a * y = y * 
     intro a ha
     rw [hzdef]
     calc a * (b⁻¹ * y) = (a * b⁻¹) * y := by simp only [mul_assoc]
-      _ = (b⁻¹ * a) * y := by rw [mul_inv_eq_inv_mul_of_mul_eq (hbA a ha)]
+      _ = (b⁻¹ * a) * y := by rw [comm_inv (hbA a ha)]
       _ = b⁻¹ * (a * y) := by simp only [mul_assoc]
       _ = b⁻¹ * (y * a) := by rw [hyA a ha]
       _ = (b⁻¹ * y) * a := by simp only [mul_assoc]
@@ -445,13 +309,13 @@ theorem eq_of_isPGroup_three (h : Pt A c L) {Q : Subgroup G} (hQ : IsPGroup 3 Q)
     intro hc
     rw [hc, Subgroup.zpowers_one_eq_bot, Subgroup.card_bot] at hcard
     norm_num at hcard
-  obtain ⟨x, hxQ, hxN, hxA⟩ := exists_mem_normalizer_not_mem hQ hAQ (Ne.symm hne)
+  obtain ⟨x, hxQ, hxN, hxA⟩ := k891hgammao3_exists_normalizer_grows hQ hAQ (Ne.symm hne)
   obtain ⟨k, hxk⟩ : ∃ k : ℕ, x ^ 3 ^ k = 1 := by
     obtain ⟨k, hk⟩ := hQ ⟨x, hxQ⟩
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩
   have hxcN : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := hQN hxQ
   have hxc : x * c * x⁻¹ = c :=
-    conj_eq_of_pow_prime_pow hc3 hc1 hxk
+    conj_eq_of_mem_zpowers hc3 hc1 hxk
       ((Subgroup.mem_normalizer_iff.mp hxcN c).mp (Subgroup.mem_zpowers c))
   have hxL : x ∈ Subgroup.normalizer (L : Set G) := h.normalizer_zpowers_le hxcN
   have hxB : x ∈ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) := by
@@ -476,7 +340,7 @@ theorem eq_of_isPGroup_three (h : Pt A c L) {Q : Subgroup G} (hQ : IsPGroup 3 Q)
     intro a ha
     rw [hzdef]
     calc a * (b⁻¹ * x) = (a * b⁻¹) * x := by simp only [mul_assoc]
-      _ = (b⁻¹ * a) * x := by rw [mul_inv_eq_inv_mul_of_mul_eq (h.comm_of_mem ha hbB.1)]
+      _ = (b⁻¹ * a) * x := by rw [comm_inv (h.comm_of_mem ha hbB.1)]
       _ = b⁻¹ * (a * x) := by simp only [mul_assoc]
       _ = b⁻¹ * (x * a) := by rw [← hxA' a ha]
       _ = (b⁻¹ * x) * a := by simp only [mul_assoc]
@@ -760,7 +624,7 @@ theorem exists_conj_eq (h : Pt A c L) {g : G} (hgL : g ∈ Subgroup.normalizer (
     rw [Subgroup.card_map_of_injective (MulAut.conj l).injective, hBg9, h.card_B_L]
   refine ⟨(l : G), l.2, ?_⟩
   have := congrArg (Subgroup.map L.subtype) hlc
-  rw [map_subtype_conj_subgroupOf hBgL, Subgroup.map_subgroupOf_eq_of_le hBL] at this
+  rw [LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.map_conj_map_subtype hBgL, Subgroup.map_subgroupOf_eq_of_le hBL] at this
   exact this
 
 theorem exists_inverting (hA6 : KF1422AutA6) (h : Pt A c L) {R : Subgroup G}
@@ -783,11 +647,11 @@ theorem exists_inverting (hA6 : KF1422AutA6) (h : Pt A c L) {R : Subgroup G}
       _ = (l : G) * c⁻¹ * (l : G)⁻¹ := by rw [hg]
       _ = c⁻¹ := by rw [← (hlc.inv_left).eq, mul_inv_cancel_right]
   have hu₁B : (A ⊓ L).map (MulAut.conj ((l : G) * g)).toMonoidHom = A ⊓ L := by
-    rw [map_conj_mul_map, hlB]
+    rw [conj_map_mul, hlB]
   have hu₁A : A.map (MulAut.conj ((l : G) * g)).toMonoidHom = A :=
     h.map_A_eq (by rw [hu₁c, Subgroup.zpowers_inv]) hu₁B
   have hu₁N : (l : G) * g ∈ Subgroup.normalizer (A : Set G) :=
-    CFSG.RankThree.PartTwo.Sec14.mem_normalizer_of_map_conj_eq hu₁A
+    mem_normalizer_of_map_conj_eq_self hu₁A
   have hBu₁ : ((A ⊓ L).subgroupOf L).map
       (L.normalizerMonoidHom ⟨(l : G) * g, hu₁L⟩).toMonoidHom = (A ⊓ L).subgroupOf L :=
     map_normalizerMonoidHom_subgroupOf inf_le_right hu₁L hu₁B
@@ -806,7 +670,7 @@ theorem exists_inverting (hA6 : KF1422AutA6) (h : Pt A c L) {R : Subgroup G}
         (u := (l : G) * g) (fun x => rfl), Subgroup.map_subgroupOf_eq_of_le hRL] at this
       exact this
     exact ⟨(l : G) * g, Subgroup.mem_inf.mpr
-      ⟨hu₁N, CFSG.RankThree.PartTwo.Sec14.mem_normalizer_of_map_conj_eq hRu⟩, hu₁c⟩
+      ⟨hu₁N, mem_normalizer_of_map_conj_eq_self hRu⟩, hu₁c⟩
   ·
     have hRu : R.map (MulAut.conj ((l : G) * g)).toMonoidHom =
         R.map (MulAut.conj (n : G)).toMonoidHom := by
@@ -818,7 +682,7 @@ theorem exists_inverting (hA6 : KF1422AutA6) (h : Pt A c L) {R : Subgroup G}
       exact this
     have hBn' : (A ⊓ L).map (MulAut.conj (n : G)).toMonoidHom = A ⊓ L := by
       have := congrArg (Subgroup.map L.subtype) hBn
-      rw [map_subtype_conj_subgroupOf inf_le_right, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.map_conj_map_subtype inf_le_right, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
         at this
       exact this
     have hnc : Commute c (n : G) :=
@@ -826,12 +690,12 @@ theorem exists_inverting (hA6 : KF1422AutA6) (h : Pt A c L) {R : Subgroup G}
     have hncc : (n : G) * c * (n : G)⁻¹ = c := by
       rw [← hnc.eq, mul_inv_cancel_right]
     have hnA : (n : G) ∈ Subgroup.normalizer (A : Set G) :=
-      CFSG.RankThree.PartTwo.Sec14.mem_normalizer_of_map_conj_eq
+      mem_normalizer_of_map_conj_eq_self
         (h.map_A_eq (by rw [hncc]) hBn')
     refine ⟨(n : G)⁻¹ * ((l : G) * g), Subgroup.mem_inf.mpr
       ⟨mul_mem (inv_mem hnA) hu₁N, ?_⟩, ?_⟩
-    · apply CFSG.RankThree.PartTwo.Sec14.mem_normalizer_of_map_conj_eq
-      rw [map_conj_mul_map, hRu, map_conj_map_conj_inv]
+    · apply mem_normalizer_of_map_conj_eq_self
+      rw [conj_map_mul, hRu, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
     · calc (n : G)⁻¹ * ((l : G) * g) * c * ((n : G)⁻¹ * ((l : G) * g))⁻¹
           = (n : G)⁻¹ * (((l : G) * g) * c * ((l : G) * g)⁻¹) * (n : G) := by group
         _ = (n : G)⁻¹ * c⁻¹ * (n : G) := by rw [hu₁c]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapPair
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OuterTwoExceptional
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueFieldFix
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,24 +20,6 @@ section Graph
 
 
 variable {K : Type} [Field K]
-
-theorem exists_twoSubgroup_le_centralizer_F4_of_finite [Finite K] [CharP K 2]
-    {w : adjointGroup .F4 K} (hw : orderOf w = 2) :
-    ∃ Q : Subgroup (adjointGroup .F4 K), Q ≤ centralizer ({w} : Set (adjointGroup .F4 K)) ∧
-      IsPGroup 2 Q ∧ Nat.card Q = Nat.card K ^ 20 := by
-  obtain ⟨g, hg⟩ := F4Pilot.ClassReps.exists_conj_mem_frameReps hw
-  have hU := F4Pilot.u0_subgroupOf_le_centralizer_frameRep hg
-  refine ⟨((F4Pilot.ClassReps.u0 K).subgroupOf (adjointGroup .F4 K)).map
-      (MulAut.conj g⁻¹).toMonoidHom, ?_, F4Pilot.isPGroup_u0_subgroupOf.map _, by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective,
-      F4Pilot.natCard_u0_subgroupOf]⟩
-  rintro _ ⟨x, hx, rfl⟩
-  have h := mem_centralizer_singleton_iff.1 (hU hx)
-  rw [mem_centralizer_singleton_iff]
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-  calc g⁻¹ * x * g * w = g⁻¹ * (x * (g * w * g⁻¹)) * g := by group
-    _ = g⁻¹ * ((g * w * g⁻¹) * x) * g := by rw [h]
-    _ = w * (g⁻¹ * x * g) := by group
 
 theorem exists_twoSubgroup_le_graphFixed_centralizer_E6_of_finite [Finite K] [CharP K 2] :
     ∃ R : Subgroup (adjointGroup TwistTag.E6.tag K), IsPGroup 2 R ∧
@@ -54,7 +38,7 @@ theorem exists_twoSubgroup_le_graphFixed_centralizer_E6_of_finite [Finite K] [Ch
       ← orderOf_pinnedX_one_adjointGroup (τ := TwistTag.E6.tag) (K := K) e6HighestRoot,
       Subgroup.orderOf_mk]
   have hw : orderOf (Ψ ⟨_, htΓ⟩) = 2 := by rw [MulEquiv.orderOf_eq, hxr]
-  obtain ⟨R, hRw, hR, hRcard⟩ := exists_twoSubgroup_le_centralizer_F4_of_finite hw
+  obtain ⟨R, hRw, hR, hRcard⟩ := F4Pilot.ClassReps.exists_isPGroup_le_centralizer hw
   set ι : adjointGroup Tag.F4 K →* adjointGroup TwistTag.E6.tag K :=
     (Subgroup.inclusion hΓC).comp Ψ.symm.toMonoidHom with hι
   have hιinj : Function.Injective ι :=
@@ -106,8 +90,8 @@ theorem le_factorization_card_fixedSubgroup_E6_two (hK : Nat.card K = 2)
     {θ : MulAut (adjointGroup .E6 K)} (hθ : θ * θ = 1) (hθ1 : θ ≠ 1) :
     20 ≤ (Nat.card (fixedSubgroup θ)).factorization 2 := by
   have hK' : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK'
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK'
+  have := finite_of_card_eq_two_pow hK'
+  have := charTwo_of_natCard_eq_two_pow hK'
   have : Finite (adjointGroup .E6 K) := by
     have : Finite (ModGL Tag.E6 K) := finite_modGL
     infer_instance
@@ -134,7 +118,7 @@ theorem le_factorization_card_fixedSubgroup_E6_two (hK : Nat.card K = 2)
       have hwo : orderOf w = 2 := orderOf_eq_prime (by rw [sq]; exact hw2) hw1
       have hdvd := two_pow_dvd_card_centralizer_E6 hK' hwo
       change 2 ^ 20 ∣ Nat.card (fixedSubgroup (MulAut.conj w))
-      rw [E8Pilot.fixedSubgroup_conj_eq_centralizer]
+      rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
       exact (pow_dvd_pow 2 (by norm_num)).trans hdvd
     · have hθ2 : θ ^ 2 = 1 := by rw [sq]; exact hθ
       have hgraph : ∀ β₀ : MulAut (adjointGroup .E6 K),
@@ -155,8 +139,8 @@ theorem le_factorization_card_fixedSubgroup_E6_two (hK : Nat.card K = 2)
 theorem factorization_two_mul_card_mulAut_E6_two_le (hK : Nat.card K = 2) :
     (2 * Nat.card (MulAut (adjointGroup .E6 K))).factorization 2 ≤ 38 := by
   have hK' : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK'
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK'
+  have := finite_of_card_eq_two_pow hK'
+  have := charTwo_of_natCard_eq_two_pow hK'
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (adjointGroup .E6 K) := by
     have : Finite (ModGL Tag.E6 K) := finite_modGL
@@ -181,7 +165,7 @@ theorem factorization_two_mul_card_mulAut_E6_two_le (hK : Nat.card K = 2) :
     have : Finite (MulAut (adjointGroup .E6 K)) := inferInstance
     exact Nat.card_pos.ne' h0
   have h5 := (Nat.factorization_le_iff_dvd hA0 (mul_ne_zero (by norm_num) hC0)).2 h4 2
-  rw [Nat.factorization_mul (by norm_num) hC0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hC0, add_apply,
     factorization_card_adjointGroup hK', CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_E6,
     show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same] at h5

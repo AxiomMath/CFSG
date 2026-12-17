@@ -27,7 +27,7 @@ def tableFun (T : Table) (i : Fin 693) : Fin 693 :=
 
 theorem involOK_spec {T : Table} (h : involOK T = true) {i : ℕ} (hi : i < 693) :
     ap T i < 693 ∧ ap T (ap T i) = i := by
-  simp only [involOK, Bool.and_eq_true, invoOK, allIn_eq_true, decide_eq_true_eq,
+  simp only [involOK, Bool.and_eq_true, invoOK, KS.PK.mth_allIn_iff, decide_eq_true_eq,
     beq_iff_eq] at h
   exact ⟨h.1 i (Nat.zero_le _) hi, h.2 i (Nat.zero_le _) hi⟩
 

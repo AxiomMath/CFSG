@@ -28,7 +28,7 @@ theorem ThreeNat.eight_mul_card_fixV_le (h : ThreeNat A L T) {t : MulAut W} (ht 
   have hcard := Subgroup.card_ker_mul_card_range (commHom t)
   have hrange8 : 8 ≤ Nat.card (commHom t).range := by
     have htN : t ∈ Subgroup.normalizer (L : Set (MulAut W)) := h.normal ht
-    have htZ : (fixV L).map t.toMonoidHom = fixV L := s16t3_inv_map_fixV_normalizer htN
+    have htZ : (fixV L).map t.toMonoidHom = fixV L := Quasithin.d321d_map_fixV htN
     obtain ⟨I, hZI, hind, hsup, hnat⟩ := s16t3_inv_exists_family h.sum
     by_cases hcaseA : ∃ i : Fin 3, ¬ I i ≤ (I i).map t.toMonoidHom
     · obtain ⟨i, hi⟩ := hcaseA

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinThreeBlocks
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinThreeCuts
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

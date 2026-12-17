@@ -27,18 +27,18 @@ theorem valsOK_sound {G E : List ℕ} {Ws : List (List ℕ)} {σ : ℕ → Equiv
     E.length = Ws.length ∧ ∀ i < E.length, (∀ a ∈ Ws.getD i [], a < G.length) ∧
       PRep (getN E i) (wordP σ (Ws.getD i [])) := by
   unfold valsOK at h
-  rw [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, lenN_eq, lenW_eq] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, lenN_eq, lenW_eq] at h
   obtain ⟨hl, h⟩ := h
   refine ⟨hl, fun i hi => ?_⟩
   have hi' := allN_spec h i hi
-  rw [bAnd_eq, Bool.and_eq_true, letOK_iff, lenN_eq, getW_eq] at hi'
+  rw [KC.C690.gcBA, Bool.and_eq_true, letOK_iff, lenN_eq, getW_eq] at hi'
   exact ⟨hi'.1, prep_of_eq hi'.2 (wordN_rep hG hi'.1)⟩
 
 theorem invsOK_sound {E Ei : List ℕ} {X Y : ℕ → Equiv.Perm (Fin 315)}
     (hE : ∀ i < E.length, PRep (getN E i) (X i)) (hEi : ∀ i < Ei.length, PRep (getN Ei i) (Y i))
     (h : invsOK E Ei = true) : Ei.length = E.length ∧ ∀ i < E.length, Y i = (X i)⁻¹ := by
   unfold invsOK at h
-  rw [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, lenN_eq, lenN_eq] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, lenN_eq, lenN_eq] at h
   refine ⟨h.1, fun i hi => ?_⟩
   have e := allN_spec h.2 i hi
   have := (prep_eq (prep_pm (hE i hi) (hEi i (by rw [h.1]; exact hi))) prep_one).1 e
@@ -48,7 +48,7 @@ theorem cubeOK_sound {E Ei : List ℕ} {X : ℕ → Equiv.Perm (Fin 315)}
     (hE : ∀ i < E.length, PRep (getN E i) (X i)) (h : cubeOK E Ei = true) :
     ∀ i < E.length, PRep (getN Ei i) (X i * (X i * X i)) := by
   unfold cubeOK at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true] at h
   intro i hi
   have e := allN_spec h.2 i (by rw [lenN_eq]; exact hi)
   exact prep_of_eq e (prep_pm (hE i hi) (prep_pm (hE i hi) (hE i hi)))
@@ -61,7 +61,7 @@ theorem normOK_sound {H Q : List ℕ} {nh : ℕ} {W nI : List (List ℕ)}
     ∀ g < nh, ∀ k < Q.length, ∃ q < W.length, η g * ρ k = wordP ρ (W.getD q []) * η g := by
   intro g hg k hk
   have e := allN_spec (allN_spec h g hg) k (by rw [lenN_eq]; exact hk)
-  rw [strictB_eq', bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at e
+  rw [CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at e
   obtain ⟨hq, e⟩ := e
   rw [lenW_eq] at hq
   exact ⟨_, hq, (prep_eq (prep_pm (hH g hg) (hQ k hk)) (prep_pm (hW _ hq) (hH g hg))).1 e⟩
@@ -71,7 +71,7 @@ theorem shapeOK_sound : ∀ {R : List (ℕ × List ℕ)}, shapeOK R = true →
   | [], _ => by simp
   | (k, w) :: R, h => by
     have e : shapeOK ((k, w) :: R) = bAnd(shapeW w, shapeOK R) := rfl
-    rw [e, bAnd_eq, Bool.and_eq_true] at h
+    rw [e, KC.C690.gcBA, Bool.and_eq_true] at h
     intro r hr
     rcases List.mem_cons.1 hr with rfl | hr
     · obtain ⟨hw, -⟩ := h
@@ -80,7 +80,7 @@ theorem shapeOK_sound : ∀ {R : List (ℕ × List ℕ)}, shapeOK R = true →
       | cons c hs =>
         have e2 : shapeW (c :: hs) =
             bAnd(Nat.ble 2 c, bAnd(Nat.blt c 14, letOK 2 hs)) := rfl
-        rw [e2, bAnd_eq, bAnd_eq] at hw
+        rw [e2, KC.C690.gcBA, KC.C690.gcBA] at hw
         simp only [Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, letOK_iff] at hw
         exact ⟨c, hs, rfl, hw.1, hw.2.1, hw.2.2⟩
     · exact shapeOK_sound h.2 r hr
@@ -110,8 +110,8 @@ theorem genL_rep {Q Qi : List ℕ} {ρ : ℕ → Equiv.Perm (Fin 315)} {r ri : �
 theorem genP_mem {ρ : ℕ → Equiv.Perm (Fin 315)} {R : Equiv.Perm (Fin 315)}
     {K : Subgroup (Equiv.Perm (Fin 315))} (hK : ∀ k < 4, ρ k ∈ K) :
     ∀ i < 10, genP ρ R i ∈ K ⊔ zpowers R := by
-  have hl : ∀ k < 4, ρ k ∈ K ⊔ zpowers R := fun k hk => mem_sup_left (hK k hk)
-  have hR : R ∈ K ⊔ zpowers R := mem_sup_right (mem_zpowers R)
+  have hl : ∀ k < 4, ρ k ∈ K ⊔ zpowers R := fun k hk => Subgroup.mem_sup_left (hK k hk)
+  have hR : R ∈ K ⊔ zpowers R := Subgroup.mem_sup_right (mem_zpowers R)
   intro i hi
   interval_cases i
   · exact hl 0 (by norm_num)
@@ -136,7 +136,7 @@ theorem genOK_sound {a b y yi : ℕ} {C Ci Q Qi : List ℕ} {aw bw : List (List 
       B ∈ K ⊔ zpowers ((κ (2 + j))⁻¹ * Y * κ (2 + j)) := by
   intro j hj
   have e := allN_spec h j hj
-  rw [strictB_eq', strictB_eq', bAnd_eq, bAnd_eq, bAnd_eq] at e
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA] at e
   simp only [Bool.and_eq_true, letOK_iff] at e
   obtain ⟨hla, hlb, ea, eb⟩ := e
   have hj12 : j < 12 := hj
@@ -174,7 +174,7 @@ theorem orbOK_cover {G Gi : List ℕ} {x : ℕ} {ps : List ℕ} {R : List (ℕ �
       k⁻¹ * X * k = (wordP σ r.2)⁻¹ * X * wordP σ r.2 := by
   classical
   unfold orbOK at h
-  rw [bAnd_eq, Bool.and_eq_true, strictB_eq', Nat.beq_eq, lenR_eq] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, CFSG.KS.PF.strictB_eqP, Nat.beq_eq, lenR_eq] at h
   obtain ⟨hc, h⟩ := h
   rw [conjOK, lenN_eq] at h
   obtain ⟨h1, h2⟩ := conjGo_spec R 0 h

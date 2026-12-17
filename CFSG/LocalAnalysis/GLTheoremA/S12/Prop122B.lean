@@ -15,40 +15,23 @@ namespace S12
 
 variable {G : Type} [Group G] [Finite G] {m p : ℕ} {B : Subgroup G} {x : G} {L D K : Subgroup G} {y : G} {J : Subgroup G}
 
-omit [Finite G] in
-theorem layer_le_self (p : ℕ) (H : Subgroup G) : GLAPLayer p H ≤ H :=
-  sSup_le fun _ hJ => hJ.1
-
 theorem layer_up (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {E Y : Subgroup G} (hE : IsE3 p B E)
     (hDE : D ≤ E) (hKY : K ≤ Y) (hne : GLAPLayer p (K ⊓ cs E) ≠ ⊥) : GLAPLayer p (Y ⊓ cs E) ≠ ⊥ := by
   have hp := h.prime
   have hEel : IsElemAbelian p E := hE.2.1
-  have hbal := hin.bal hp h.ctx.ctx.ctx.kProper D E (isPGroup_of_isElemAbelian h.elem)
-    (isPGroup_of_isElemAbelian hEel) (fun d hd e he => isElemAbelian_commute hEel (hDE hd) he)
+  have hbal := hin.bal hp h.ctx.ctx.ctx.kProper D E (RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.elem)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel) (fun d hd e he => RankThreeUC.S15.tiPair_comm hEel (hDE hd) he)
   rw [std_layer h hin, inf_eq_right.2 (Subgroup.centralizer_le (show (D : Set G) ⊆ E from hDE))] at hbal
   have hLE : GLAPLayer p (cs E) ≤ GLAPLayer p (Y ⊓ cs E) := by
     refine sSup_le fun P hP => ?_
     have hPL : P ≤ GLAPLayer p (cs E) := le_sSup hP
     have hPY : P ≤ Y ⊓ cs E := by
       rw [← hbal] at hPL
-      exact hPL.trans ((layer_le_self p _).trans (inf_le_inf_right _ hKY))
+      exact hPL.trans ((HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _).trans (inf_le_inf_right _ hKY))
     exact le_sSup (glaPComponent_of_le hp hP hPY inf_le_right)
   intro hbot
   rw [hbot, le_bot_iff, ← hbal] at hLE
   exact hne hLE
-
-theorem inf_primeCore_le (hp : p.Prime) {K Y : Subgroup G} (hKY : K ≤ Y) :
-    K ⊓ GLAPPrimeCoreOf p Y ≤ GLAPPrimeCoreOf p K := by
-  have h := CFSG.HardMathSupport.Solomon.LocalBalance.gLAPPrimeCoreOf_inf_le hp Y K
-  rw [inf_eq_right.2 hKY] at h
-  rwa [inf_comm]
-
-theorem twoRank_pQuot_le (hp : p.Prime) (hp2 : p ≠ 2) (J : Subgroup G) :
-    GLATwoLocalRank p (PQuot p J) ≤ GLATwoLocalRank p ↥J := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hN : ¬ p ∣ Nat.card (GLAPPrimeCore p ↥J) :=
-    (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
-  exact glaTwoLocalRank_quotient_le hp hp2 (GLAPPrimeCore p ↥J) hN
 
 theorem isS0_of_gstar {B J : Subgroup G} {y : G} (hS : IsSTriple p B y J) (hG : IsGStar p B J) : IsS0 p B y J := by
   refine ⟨hS, ?_⟩
@@ -59,7 +42,7 @@ theorem isS0_of_gstar {B J : Subgroup G} {y : G} (hS : IsSTriple p B y J) (hG : 
   have h2 : dLevel G p ≤ 5 := by
     refine csSup_le' ?_
     rintro j ⟨B', x', L', -, rfl⟩
-    exact tripleLevel_le_five' p B' L'
+    exact tripleLevel_le_five p B' L'
   omega
 
 omit [Finite G] in
@@ -74,7 +57,7 @@ theorem not_nGen_le (hp : p.Prime) {B J K T : Subgroup G} {y : G} (hKJ : K ≤ c
     ¬ nGen B (closureIn J B) ≤ GLAPPrimeCoreOf p (Subgroup.centralizer ({y} : Set G)) := by
   intro hle
   have hT : T ≤ nGen B (closureIn J B) := le_iSup₂_of_le T ⟨hTK.trans hKJ, hT2, hTB⟩ le_rfl
-  exact hTO fun t ht => inf_primeCore_le hp hKy ⟨hTK ht, hle (hT ht)⟩
+  exact hTO fun t ht => HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp hKy ⟨hTK ht, hle (hT ht)⟩
 
 theorem m_le_five (h : Cfg12 G m 3 B x L D K) (hin : I102InnAt G)
     (hL : catalogIs (PSimple 3 L) (fun i => S9.isD4two i ∨ S9.isU5two i ∨ S9.isU6two i))
@@ -138,7 +121,7 @@ theorem chev2_of_A8 (h : NbrCfg G m p B x L D K y J) (hin : Inputs122 G p) (hp3 
   have hBJ := nbr_norm h hin
   have hKJ : K ≤ J := by
     rw [← hJ]
-    exact le_closureIn_self K _
+    exact T173S.le_closureIn_self K _
   have hKcy : K ≤ Subgroup.centralizer ({y} : Set G) :=
     h.cfg.K_le_cs.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.2 h.y_mem_D))
   obtain ⟨⟨T, hTK, hT2, hTB, hTc, hT8, hTO⟩, E, hE, hDE, hEne⟩ :=
@@ -194,7 +177,7 @@ theorem chev2_of_U42 (h : NbrCfg G m p B x L D K y J) (hin : Inputs122 G p) (hp3
   have hBJ := nbr_norm h hin
   have hKJ : K ≤ J := by
     rw [← hJ]
-    exact le_closureIn_self K _
+    exact T173S.le_closureIn_self K _
   have hKcy : K ≤ Subgroup.centralizer ({y} : Set G) :=
     h.cfg.K_le_cs.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.2 h.y_mem_D))
   obtain ⟨T₀, hT₀c, hT₀2, hT₀B, hT₀ne, hT₀O⟩ := u42_T0 h.cfg.ctx h.cfg.tri.star hd2

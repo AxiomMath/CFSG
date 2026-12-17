@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153LNdD8
 public import CFSG.Quasithin.Background.S1549EA
 public import CFSG.Quasithin.Background.FLcLnSetup
 public import CFSG.Quasithin.EmptyFaithful.S151ZQ
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +25,7 @@ theorem lnSumNatDual_holds (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8
   obtain ⟨iso⟩ := hiso
   have hL : Nat.card ↥L = 20160 := by
     rw [Nat.card_congr iso.toEquiv]
-    exact card_statedSL_four_zmod1527d
+    exact Open.StatedAPI.card_statedSL_four_zmod_two
   obtain ⟨D, hBP₀, hP₀L, x₀, hx₀, hx₀P, hx₀u⟩ := FLc.ln_setup (n := 4) (by norm_num)
     (iso.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 (ZMod 2)).symm)
     hLX hLn hS hpar hP₀n
@@ -51,7 +52,7 @@ theorem lnSumNatDual_holds (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8
     rw [← D.card_model hP₀L, hmodel, hcuts, ← h1]
   have hLP₀ : ∀ g ∈ L, g ∈ P₀ ⊔ S → g ∈ P₀ := by
     intro l hl hlPS
-    obtain ⟨p, hp, t, ht, rfl⟩ := FLc.mem_sup_prod_of_conj hP₀n l hlPS
+    obtain ⟨p, hp, t, ht, rfl⟩ := mem_sup_prod_of_conj hP₀n l hlPS
     have htL : t ∈ L := by
       have := L.mul_mem (L.inv_mem (hP₀L hp)) hl
       simpa [mul_assoc] using this
@@ -106,7 +107,7 @@ theorem lnSumNatDual_holds (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8
       obtain ⟨π, hπ⟩ := FFC.BinaryNaturalSL.exists_zmod h
       rw [hZ] at hπ
       have := card_eq_of_nat_realizes1527d hπ
-      rw [hL, card_statedSL_five_zmod1527d] at this
+      rw [hL, Open.StatedAPI.card_statedSL_five_zmod_two] at this
       omega
     ·
       obtain ⟨H, hHL, hHu, hH⟩ := d8_stab hL le_rfl (hA8 V hV L hirr h) h u huU
@@ -120,7 +121,7 @@ theorem lnSumNatDual_holds (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8
       · have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).1 hbot
         have : Nat.card ↥(StatedSL 5 (ZMod 2)) = Nat.card ↥L :=
           Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)
-        rw [card_statedSL_five_zmod1527d] at this
+        rw [Open.StatedAPI.card_statedSL_five_zmod_two] at this
         omega
       · have hsub : Subsingleton ↥L := ⟨fun a b => by
           obtain ⟨x, rfl⟩ := hπ.1 a
@@ -142,7 +143,7 @@ theorem lnSumNatDual_holds (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8
     · exfalso
       obtain ⟨-, π, U₁, U₂, -, h₁, -⟩ := hsum
       have := card_eq_of_nat_realizes1527d h₁
-      rw [hL, card_statedSL_five_zmod1527d] at this
+      rw [hL, Open.StatedAPI.card_statedSL_five_zmod_two] at this
       omega
   ·
     exfalso
@@ -151,7 +152,7 @@ theorem lnSumNatDual_holds (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8
     · exact hnat hdir hu
     · obtain ⟨I, π, -, -, -, hreal⟩ := hdir
       have := card_eq_of_nat_realizes1527d (hreal ⟨0, by omega⟩)
-      rw [hL, card_statedSL_five_zmod1527d] at this
+      rw [hL, Open.StatedAPI.card_statedSL_five_zmod_two] at this
       omega
 
 end S153L

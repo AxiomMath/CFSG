@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20q
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20s
+import CFSG.Blueprint.LieModelAPI
 
 public section
 
@@ -29,7 +30,7 @@ theorem uc22p20t_r1_refined (hG : Global22f) {X : Type} [Group X] [Finite X]
     rcases uc22p20q_tag_cases hn hadm with hex | hno | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨t, m, n, hex, hM⟩)))
     · have hz := hG.center X hq hodd t m n hno hM
-      have hMX := uc22p20p_lieModel_of_center_bot hz hM
+      have hMX := GH74.E2.lieModel_of_center_bot hz hM
       obtain ⟨-, -, hadm'⟩ := hadm
       rcases hno with ⟨-, h⟩ | ⟨h2, -⟩ | ⟨h1, -⟩
       · rcases h with ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩ | rfl | rfl | rfl | rfl | ⟨rfl, rfl | rfl⟩ |
@@ -96,7 +97,7 @@ theorem uc22p20t_s20_7ref_of (hG : Global22f) (hB : ListBNonabelian) (hQ : Quasi
     · exact Or.inr (Or.inr hC)
     · exact (uc22p20o_excl_false_one hG hB D h20_1 h1930 hL hK hodd (Or.inl hex) hM).elim
     · exact (h20_6 h1930 L hL
-        (uc22p20p_isAlt_of_center_bot (hG.a9 (Bar2 L) hq hodd hAlt).1 hAlt)).elim
+        (PartTwo.s15k_schur_isAlt_of_center_bot (hG.a9 (Bar2 L) hq hodd hAlt).1 hAlt)).elim
   ·
     obtain ⟨A₁, A₂, hcomm, hsup, ⟨e₁⟩, ⟨e₂⟩⟩ := uc22p20p_two_setup D hL hK hK₂ hne hLK2 hK₂t
     have hq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2

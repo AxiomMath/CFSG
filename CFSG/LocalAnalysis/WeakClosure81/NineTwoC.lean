@@ -16,17 +16,17 @@ theorem nine_two_two_R (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V K S X p)
     ∃ r ∈ pCoreOf 2 K, B' = conjSubgroup B r := by
   obtain ⟨a, hBa, -, hBO⟩ := mem_omegaSet.mp hB.1
   obtain ⟨a', hB'a, -, hB'O⟩ := mem_omegaSet.mp hB'.1
-  obtain ⟨b, hb, hbR⟩ := IsConcreteLE.not_le_iff_exists.mp hBO
-  obtain ⟨b', hb', hb'R⟩ := IsConcreteLE.not_le_iff_exists.mp hB'O
+  obtain ⟨b, hb, hbR⟩ := not_le_iff_exists_mem_notMem.mp hBO
+  obtain ⟨b', hb', hb'R⟩ := not_le_iff_exists_mem_notMem.mp hB'O
   have hbS : b ∈ S := hB.2 hb
   have hb'S : b' ∈ S := hB'.2 hb'
   have hbK : b ∈ K := h.base.sylowTwo.le hbS
   have hb'K : b' ∈ K := h.base.sylowTwo.le hb'S
   have hb2 : b * b = 1 := by
-    have h := (isElemAbelian_of_mem_omegaSet hV.1 hB.1).2 b hb
+    have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hV.1 hB.1).2 b hb
     rwa [pow_two] at h
   have hb'2 : b' * b' = 1 := by
-    have h := (isElemAbelian_of_mem_omegaSet hV.1 hB'.1).2 b' hb'
+    have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hV.1 hB'.1).2 b' hb'
     rwa [pow_two] at h
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_left hb2
   have hb'inv : b'⁻¹ = b' := inv_eq_of_mul_eq_one_left hb'2

@@ -6,10 +6,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3A8Data
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3A8Data
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallConfChecks2
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallConfA8Inputs
-public import Certificates.Certificate2008
-public import Certificates.Certificate2007
-public import Certificates.Certificate2013
-public import Certificates.Certificate2014
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.Census.CatFacts.C2008
+import Certificates.Kernel.Census.CatFacts.C2008K1
+import Certificates.Kernel.Census.CatFacts.C2008K2
+import Certificates.Kernel.Census.CatFacts.C2008K4
+import Certificates.Kernel.Census.CatFacts.C2014
 
 public section
 
@@ -30,16 +34,12 @@ theorem cfQ_mem {q : PX} (hq : q ∈ q0gens) : q ∈ QQ8.originalSubgroup := by
 
 theorem cfCoset_ok : (elemsT QS8).all (fun x => !(q0gens.all fun q =>
     QQ8.sift (x * q * x⁻¹) 0) || QQ8.sift x 0 || QQ8.sift (g08⁻¹ * x) 0) = true :=
-  Certificates.certificate2008.1
-
-theorem cfComm_ok : (q0gens.all fun q => decide (q * cfTau = cfTau * q) &&
-    decide (q * cfZ = cfZ * q)) = true ∧ g08⁻¹ * cfZ * g08 = cfZ :=
-  Certificates.certificate2008.2.1
+  CertificateChecks.KernelCatFacts.facts2008.1
 
 theorem cfTau_Q : ∀ q ∈ QQ8.originalSubgroup, cfTau * q = q * cfTau := by
   intro q hq
   have h := mem_centralizer_of_gens cfQ_closure (x := cfTau) fun g hg => by
-    have := List.all_eq_true.1 cfComm_ok.1 g hg
+    have := List.all_eq_true.1 CertificateChecks.KernelCatFacts.cfComm2008K.1 g hg
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this.1
   exact ((mem_centralizer_iff.1 h) q hq).symm
@@ -47,7 +47,7 @@ theorem cfTau_Q : ∀ q ∈ QQ8.originalSubgroup, cfTau * q = q * cfTau := by
 theorem cfZ_Q : ∀ q ∈ QQ8.originalSubgroup, cfZ * q = q * cfZ := by
   intro q hq
   have h := mem_centralizer_of_gens cfQ_closure (x := cfZ) fun g hg => by
-    have := List.all_eq_true.1 cfComm_ok.1 g hg
+    have := List.all_eq_true.1 CertificateChecks.KernelCatFacts.cfComm2008K.1 g hg
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this.2
   exact ((mem_centralizer_iff.1 h) q hq).symm
@@ -55,15 +55,13 @@ theorem cfZ_Q : ∀ q ∈ QQ8.originalSubgroup, cfZ * q = q * cfZ := by
 theorem cfZ_ok : (elemsT QQ8).all (fun w => !QL8.sift w 0 || !decide (w * w = 1) ||
     decide (w = 1) || decide (w = cfZ) ||
     (elemsT QQ8).any (fun v => QL8.sift v 0 && !decide (w * v = v * w))) = true :=
-  Certificates.certificate2008.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.1
 
 theorem cfQH_valid : cfQH.check = true ∧ cfQH.orderCertificate = 64 :=
-  Certificates.certificate2008.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.1
 
 theorem cfQR_valid : cfQR.check = true ∧ cfQR.orderCertificate = 128 :=
-  Certificates.certificate2008.2.2.2.2.1
-
-theorem cfQH_ok : ValidSchreier cfQH := cfQH_valid.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.1
 
 theorem cfQR_ok : ValidSchreier cfQR := cfQR_valid.1
 
@@ -76,19 +74,19 @@ theorem cfQR_closure : cfQR.originalSubgroup = closure {g | g ∈ cfRgens} := by
     List.map_id]
 
 theorem card_cfQH : Nat.card cfQH.originalSubgroup = 64 := by
-  rw [card_group cfQH cfQH_ok, cfQH_valid.2]
+  rw [card_group cfQH CertificateChecks.KernelCatFacts.cfQH_ok', cfQH_valid.2]
 
 theorem card_cfQR : Nat.card cfQR.originalSubgroup = 128 := by
   rw [card_group cfQR cfQR_ok, cfQR_valid.2]
 
 theorem cfNorm_ok : (elemsT QS8).all (fun x => !(cfHgens.all fun h =>
     cfQH.sift (x * h * x⁻¹) 0) || cfQR.sift x 0) = true :=
-  Certificates.certificate2008.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.1
 
 theorem cfR_unique : ∀ R' : Subgroup PX, R' ≤ QS8.originalSubgroup → Nat.card R' = 128 →
     QQ8.originalSubgroup ≤ R' → g08 ∈ R' → R' = cfQR.originalSubgroup := by
   intro R' hR'A hcard hQR hgR
-  refine eq_of_normalizer_check QS8_ok cfQH_ok cfQR_ok cfQH_closure cfNorm_ok R' hR'A ?_
+  refine eq_of_normalizer_check QS8_ok CertificateChecks.KernelCatFacts.cfQH_ok' cfQR_ok cfQH_closure cfNorm_ok R' hR'A ?_
     (by rw [hcard, card_cfQH]) (by rw [card_cfQR, hcard])
   rw [cfQH_closure, closure_le]
   intro h hh
@@ -102,7 +100,7 @@ theorem cfR_ok : (cfRgens.all fun x => QS8.sift x 0 &&
     (elemsT cfQR).all (fun x => !(cfRgens.all fun g => decide (g * x = x * g)) ||
       decide (x = 1) || decide (x = cfTau * cfZ)) = true ∧
     cfQR.sift (cfTau * cfZ) 0 = true ∧ (cfTau * cfZ) * (cfTau * cfZ) = 1 :=
-  Certificates.certificate2008.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.1
 
 theorem cfR_le : cfQR.originalSubgroup ≤ QS8.originalSubgroup ⊓
     centralizer ({cfTau * cfZ} : Set PX) := by
@@ -131,7 +129,7 @@ theorem cfZ_R : (center cfQR.originalSubgroup).map cfQR.originalSubgroup.subtype
     have hall : (cfRgens.all fun g => decide (g * x = x * g)) = true :=
       List.all_eq_true.2 fun g hg => decide_eq_true (hc' g hg)
     simp only [hall, Bool.not_true, Bool.false_or, Bool.or_eq_true, decide_eq_true_eq] at h
-    exact (mem_zpowers_involution h4).2 h
+    exact (mem_zpowers_iff_of_mul_self h4).2 h
 
 theorem cfCard_ok : ((elemsT QQ8).filter fun x => QL8.sift x 0).length = 8 ∧
     ((elemsT QL8).filter fun x => decide (x * cfTau = cfTau * x)).length = 24 ∧
@@ -139,7 +137,7 @@ theorem cfCard_ok : ((elemsT QQ8).filter fun x => QL8.sift x 0).length = 8 ∧
       2 ^ 7 * 3 ∧
     ((elemsT cfQR).filter fun x => decide (x * cfZ = cfZ * x)).length = 64 ∧
     ((elemsT QS8).filter fun x => decide (x * cfZ = cfZ * x)).length = 2 ^ 6 * 3 :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.1
 
 theorem cfCard_D : Nat.card ↥(QQ8.originalSubgroup ⊓ QL8.originalSubgroup) = 8 := by
   rw [card_inf_eq_length QQ8 QQ8_ok QL8.originalSubgroup (fun x => QL8.sift x 0)
@@ -168,7 +166,7 @@ theorem cfCard_Cz :
 theorem cfQeq_ok : (q0gens.all fun q => QL8.sift q 0 || QL8.sift (q * cfTau⁻¹) 0 ||
     QL8.sift (q * s8⁻¹) 0 || QL8.sift (q * s8⁻¹ * cfTau⁻¹) 0) = true ∧
     QQ8.sift cfTau 0 = true ∧ QQ8.sift s8 0 = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.1
 
 theorem cfQ_eq : QQ8.originalSubgroup = QQ8.originalSubgroup ⊓ QL8.originalSubgroup ⊔
     zpowers cfTau ⊔ zpowers s8 :=
@@ -178,7 +176,7 @@ theorem cfQ_eq : QQ8.originalSubgroup = QQ8.originalSubgroup ⊓ QL8.originalSub
 theorem cfElt_ok : cfQR.sift cfTzu 0 = true ∧ cfQR.sift cfTzv 0 = true ∧
     cfTzu * cfTzv * cfTzu⁻¹ * cfTzv⁻¹ = cfTau * cfZ ∧ QA8.sift cfK0 0 = true ∧
     cfK0⁻¹ * cfZ * cfK0 = cfTau :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.1
 
 theorem cfTz_comm : cfTau * cfZ ∈ ⁅cfQR.originalSubgroup, cfQR.originalSubgroup⁆ := by
   rw [← cfElt_ok.2.2.1, ← commutatorElement_def]
@@ -190,7 +188,7 @@ theorem cfZ_tau : ∃ k ∈ QA8.originalSubgroup, k⁻¹ * cfZ * k = cfTau :=
 
 theorem cfQD_valid : cfQD1.check = true ∧ cfQD1.orderCertificate = 8 ∧ cfQD2.check = true ∧
     cfQD2.orderCertificate = 8 ∧ cfQD12.check = true ∧ cfQD12.orderCertificate = 64 :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfQD1_eq : cfQD1.originalSubgroup = closure ({cfR1, cfS1} : Set PX) := by
   rw [cfQD1, certificate_originalSubgroup]
@@ -223,7 +221,7 @@ theorem cfD_ok : orderIs cfR1 4 = true ∧ orderIs cfR2 4 = true ∧ cfS1 * cfS1
       (x = 1 ∨ x = cfZ))) = true ∧
     (elemsT cfQD2).all (fun x => decide ((cfR2 * x = x * cfR2 ∧ cfS2 * x = x * cfS2) ↔
       (x = 1 ∨ x = cfTau))) = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfR0_mem : ∀ x ∈ [cfR1, cfS1, cfR2, cfS2],
     x ∈ cfQR.originalSubgroup ⊓ centralizer ({cfZ} : Set PX) := fun x hx => by
@@ -297,7 +295,7 @@ theorem cfR0_decomp : ∃ D₁ D₂ : Subgroup PX,
 theorem cfQF_valid : cfQF1.check = true ∧ cfQF1.orderCertificate = 16 ∧ cfQF2.check = true ∧
     cfQF2.orderCertificate = 16 ∧ cfQF3.check = true ∧ cfQF3.orderCertificate = 16 ∧
     cfQRz.check = true ∧ cfQRz.orderCertificate = 64 :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfQF1_eq : cfQF1.originalSubgroup = closure {g | g ∈ cfF1} := by
   rw [cfQF1, certificate_originalSubgroup, show (tab : PX → PX) = id from funext tab_eq,
@@ -327,7 +325,7 @@ theorem cfF_ok : (cfFgens.all fun x => cfQR.sift x 0 && decide (x * cfZ = cfZ * 
       true ∧
     (elemsT cfQRz).all (fun x => decide (x * x = 1) || decide (x * x = cfZ) ||
       decide (x * x = cfTau) || decide (x * x = cfZ * cfTau)) = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfRz_eq : cfQRz.originalSubgroup =
     cfQR.originalSubgroup ⊓ centralizer ({cfZ} : Set PX) := by
@@ -415,21 +413,19 @@ theorem cfR0_center : (center ↥(cfQR.originalSubgroup ⊓ centralizer ({cfZ} :
       exact sup_le (zpowers_le.2 h1) (zpowers_le.2 h2)
 
 theorem cfQE_valid : cfQE.check = true ∧ cfQE.orderCertificate = 16 :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem cfQE_ok : ValidSchreier cfQE := cfQE_valid.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfQE_eq : cfQE.originalSubgroup = closure {g | g ∈ cfEgens} := by
   rw [cfQE, certificate_originalSubgroup, show (tab : PX → PX) = id from funext tab_eq,
     List.map_id]
 
 theorem card_cfQE : Nat.card cfQE.originalSubgroup = 16 := by
-  rw [card_group cfQE cfQE_ok, cfQE_valid.2]
+  rw [card_group cfQE CertificateChecks.KernelCatFacts.cfQE_ok', cfQE_valid.2]
 
 theorem cfE_ok : (cfEgens.all fun x => cfQR.sift x 0 && QA8.sift x 0) = true ∧
     (elemsT cfQE).all (fun x => decide (x * x = 1)) = true ∧ cfQE.sift cfZ 0 = true ∧
     cfQE.sift cfTau 0 = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfE_le : cfQE.originalSubgroup ≤ cfQR.originalSubgroup ⊓ QA8.originalSubgroup := by
   rw [cfQE_eq, closure_le]
@@ -438,17 +434,17 @@ theorem cfE_le : cfQE.originalSubgroup ≤ cfQR.originalSubgroup ⊓ QA8.origina
   simp only [Bool.and_eq_true] at h
   exact ⟨(mem_iff_sift cfQR cfQR_ok x).2 h.1, (mem_iff_sift QA8 QA8_ok x).2 h.2⟩
 
-theorem cfE_sq : Cat8.IsElemAb2 cfQE.originalSubgroup := elemAb_of_check cfQE_ok cfE_ok.2.1
+theorem cfE_sq : Cat8.IsElemAb2 cfQE.originalSubgroup := elemAb_of_check CertificateChecks.KernelCatFacts.cfQE_ok' cfE_ok.2.1
 
 theorem cfE_uniq_ok : ((elemsT cfQR).filter fun x => QA8.sift x 0).all (fun x =>
     !decide (x * x = 1) || cfQE.sift x 0 || decide ((((elemsT cfQR).filter fun x =>
       QA8.sift x 0).filter fun y => decide (y * y = 1) && decide (y * x = x * y)).length <
         16)) = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfE_cent_ok : (elemsT QS8).all (fun x => !(cfEgens.all fun e =>
     decide (e * x = x * e)) || cfQE.sift x 0) = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfE_cent : QS8.originalSubgroup ⊓ centralizer (cfQE.originalSubgroup : Set PX) =
     cfQE.originalSubgroup := by
@@ -459,19 +455,19 @@ theorem cfE_cent : QS8.originalSubgroup ⊓ centralizer (cfQE.originalSubgroup :
       List.all_eq_true.2 fun e he => decide_eq_true ((mem_centralizer_iff.1 hxc) e
         (by rw [cfQE_eq]; exact Subgroup.subset_closure he))
     rw [h2, Bool.not_true, Bool.false_or] at h
-    exact (mem_iff_sift cfQE cfQE_ok x).2 h
+    exact (mem_iff_sift cfQE CertificateChecks.KernelCatFacts.cfQE_ok' x).2 h
   · intro x hx
-    exact ⟨cfR_leA (cfE_le hx).1, mem_centralizer_iff.2 fun y hy => mul_comm_of_sq cfE_sq hy hx⟩
+    exact ⟨cfR_leA (cfE_le hx).1, mem_centralizer_iff.2 fun y hy => comm_of_sq cfE_sq hy hx⟩
 
 theorem cfN_iff (x : PX) : x ∈ normalizer (cfQE.originalSubgroup : Set PX) ↔
     (cfEgens.all fun e => cfQE.sift (x * e * x⁻¹) 0) = true := by
   constructor
   · intro hx
-    refine List.all_eq_true.2 fun e he => (mem_iff_sift cfQE cfQE_ok _).1 ?_
+    refine List.all_eq_true.2 fun e he => (mem_iff_sift cfQE CertificateChecks.KernelCatFacts.cfQE_ok' _).1 ?_
     exact (mem_normalizer_iff.1 hx e).1 (by rw [cfQE_eq]; exact Subgroup.subset_closure he)
   · intro h
     exact mem_normalizer_of_gens cfQE_eq fun e he =>
-      (mem_iff_sift cfQE cfQE_ok _).2 (List.all_eq_true.1 h e he)
+      (mem_iff_sift cfQE CertificateChecks.KernelCatFacts.cfQE_ok' _).2 (List.all_eq_true.1 h e he)
 
 theorem cfOrb_ok : (cfOz.all fun p => decide (p.2⁻¹ * cfZ * p.2 = p.1) && QS8.sift p.2 0 &&
       (cfEgens.all fun e => cfQE.sift (p.2 * e * p.2⁻¹) 0)) = true ∧
@@ -481,14 +477,14 @@ theorem cfOrb_ok : (cfOz.all fun p => decide (p.2⁻¹ * cfZ * p.2 = p.1) && QS8
     (elemsT cfQE).all (fun w => decide (w = 1) || decide (w ∈ cfOz.map Prod.fst) ||
       decide (w ∈ cfOzt.map Prod.fst)) = true ∧
     (cfOz.all fun p => cfQE.sift p.1 0) = true ∧ (cfOzt.all fun p => cfQE.sift p.1 0) = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfOrb_ok2 : (elemsT QS8).all (fun x => !(cfEgens.all fun e =>
       cfQE.sift (x * e * x⁻¹) 0) || (decide (x⁻¹ * cfZ * x ∈ cfOz.map Prod.fst) &&
       decide (x⁻¹ * (cfZ * cfTau) * x ∈ cfOzt.map Prod.fst))) = true ∧
     ((elemsT QS8).filter fun x => cfEgens.all fun e => cfQE.sift (x * e * x⁻¹) 0).length =
       1152 :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfOrb_iff (L : List (PX × PX)) (w₀ : PX)
     (hL : (L.all fun p => decide (p.2⁻¹ * w₀ * p.2 = p.1) && QS8.sift p.2 0 &&
@@ -529,10 +525,6 @@ theorem cfN_card :
     cfQE.sift (x * e * x⁻¹) 0) (fun x _ => cfN_iff x)]
   exact cfOrb_ok2.2
 
-theorem cfEwit_ok : (cfEgens.all fun x => (cfOz.map Prod.fst).any fun u =>
-    (cfOz.map Prod.fst).any fun v => decide (x = u * v)) = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem cfDisj :
     (Nat.card ↥(QS8.originalSubgroup ⊓ normalizer (cfQE.originalSubgroup : Set PX)) = 1920 ∧
         Nat.card (Cat8.conjOrbit (QS8.originalSubgroup ⊓ normalizer (cfQE.originalSubgroup : Set
@@ -559,7 +551,7 @@ theorem cfDisj :
   · have hmem : ∀ u ∈ cfOz.map Prod.fst, u ∈ cfQE.originalSubgroup := by
       intro u hu
       obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hu
-      exact (mem_iff_sift cfQE cfQE_ok _).2 (List.all_eq_true.1 cfOrb_ok.2.2.2.2.2.1 p hp)
+      exact (mem_iff_sift cfQE CertificateChecks.KernelCatFacts.cfQE_ok' _).2 (List.all_eq_true.1 cfOrb_ok.2.2.2.2.2.1 p hp)
     apply le_antisymm
     · rw [closure_le]
       rintro y ⟨u, hu, v, hv, rfl⟩
@@ -568,7 +560,7 @@ theorem cfDisj :
     · refine le_trans (le_of_eq cfQE_eq) ?_
       rw [closure_le]
       intro x hx
-      have h := List.all_eq_true.1 cfEwit_ok x hx
+      have h := List.all_eq_true.1 CertificateChecks.KernelCatFacts.cfEwit2008K x hx
       simp only [List.any_eq_true, decide_eq_true_eq] at h
       obtain ⟨u, hu, v, hv, huv⟩ := h
       exact Subgroup.subset_closure ⟨u, (cfOz_iff u).2 hu, v, (cfOz_iff v).2 hv, huv⟩
@@ -606,7 +598,7 @@ theorem cfNormal_ok : (elemsT cfQR).all (fun w => !decide (w * w = 1) || QA8.sif
       !(fun y => decide (y ∈ cfCls1C)) y &&
       (elemsT cfQR).all fun r => decide (y * (r * w * r⁻¹) = r * w * r⁻¹ * y)).length < 16)) =
       true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfMisc_ok : (elemsT cfQE).all (fun e => decide (e * s8 * e⁻¹ * s8⁻¹ = 1) ||
       decide (e * s8 * e⁻¹ * s8⁻¹ = cfCE)) = true ∧ s8 * s8 = 1 ∧
@@ -616,18 +608,18 @@ theorem cfMisc_ok : (elemsT cfQE).all (fun e => decide (e * s8 * e⁻¹ * s8⁻�
     (cfEgens.all fun g => decide (g * cfEe = cfEe * g)) = false ∧ QS8.sift cfEn1 0 = true ∧
     QS8.sift cfEn2 0 = true ∧ (cfEgens.all fun e => cfQE.sift (cfEn1 * e * cfEn1⁻¹) 0) = true ∧
     (cfEgens.all fun e => cfQE.sift (cfEn2 * e * cfEn2⁻¹) 0) = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfOuter_ok : (elemsT QS8).all (fun y => !decide (y * y = 1) || QA8.sift y 0 ||
     decide (y ∈ cfCls1C) || decide (y ∈ cfCls2C)) = true ∧
     (elemsT QA8).all (fun y => !decide (y * y = 1) || decide (y = 1) ||
       decide (y ∈ cfICls1C) || decide (y ∈ cfICls2C)) = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem cfE32_ok : (elemsT cfQR).all (fun x => !decide (x * x = 1) || decide (x = 1) ||
     decide (x ∈ cfB) || decide (((elemsT cfQR).filter fun y => decide (y * y = 1) &&
       decide (y * x = x * y)).length < 32)) = true :=
-  Certificates.certificate2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  CertificateChecks.KernelCatFacts.facts2008.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 theorem cfE0 : ∃ E₀ : Subgroup PX,
     E₀ ≤ cfQR.originalSubgroup ⊓ QA8.originalSubgroup ∧ Cat8.IsElemAb2 E₀ ∧
@@ -662,14 +654,14 @@ theorem cfE0 : ∃ E₀ : Subgroup PX,
         QS8.originalSubgroup ⊓ normalizer (E₀ : Set PX)⁆ ∧
       e * e = 1 ∧ e ∉ centralizer (E₀ : Set PX) := by
   have hunique := fun E' hE' h2 h16 =>
-    unique_E16_of_check cfQR_ok QA8_ok cfQE_ok cfE_uniq_ok card_cfQE E' hE' h2 h16
+    unique_E16_of_check cfQR_ok QA8_ok CertificateChecks.KernelCatFacts.cfQE_ok' cfE_uniq_ok card_cfQE E' hE' h2 h16
   obtain ⟨hc1, hs2, he1, hce, hcc, hc1', heR, heP, hen, hee, henc, hn1A, hn2A, hn1N, hn2N⟩ :=
     cfMisc_ok
   refine ⟨cfQE.originalSubgroup, cfE_le, cfE_sq, card_cfQE, hunique,
-    (mem_iff_sift cfQE cfQE_ok _).2 cfE_ok.2.2.1, (mem_iff_sift cfQE cfQE_ok _).2 cfE_ok.2.2.2,
+    (mem_iff_sift cfQE CertificateChecks.KernelCatFacts.cfQE_ok' _).2 cfE_ok.2.2.1, (mem_iff_sift cfQE CertificateChecks.KernelCatFacts.cfQE_ok' _).2 cfE_ok.2.2.2,
     cfE_cent, ?_, cfDisj, ?_, ?_, ?_⟩
   · intro w hw
-    have h := List.all_eq_true.1 cfOrb_ok.2.2.2.2.1 w ((mem_elemsT cfQE cfQE_ok w).2 hw)
+    have h := List.all_eq_true.1 cfOrb_ok.2.2.2.2.1 w ((mem_elemsT cfQE CertificateChecks.KernelCatFacts.cfQE_ok' w).2 hw)
     simp only [Bool.or_eq_true, decide_eq_true_eq] at h
     rcases h with (h | h) | h
     · exact Or.inl h
@@ -683,10 +675,10 @@ theorem cfE0 : ∃ E₀ : Subgroup PX,
       obtain ⟨k, hk, hkw⟩ := cfCls_conj rfl (of_decide_eq_true hwc)
       exact Or.inr ⟨w, hw, k, cfCls_mem k (List.mem_append_left _ hk), hkw⟩
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [commutator_zpowers_eq hs2 (fun e he => ?_) ((mem_iff_sift cfQE cfQE_ok _).2 he1) hce,
+    rw [commutator_zpowers_eq hs2 (fun e he => ?_) ((mem_iff_sift cfQE CertificateChecks.KernelCatFacts.cfQE_ok' _).2 he1) hce,
       Nat.card_zpowers]
     · exact orderOf_eq_prime (by rw [pow_two]; exact hcc) hc1'
-    · have h := List.all_eq_true.1 hc1 e ((mem_elemsT cfQE cfQE_ok e).2 he)
+    · have h := List.all_eq_true.1 hc1 e ((mem_elemsT cfQE CertificateChecks.KernelCatFacts.cfQE_ok' e).2 he)
       simp only [Bool.or_eq_true, decide_eq_true_eq] at h
       rcases h with h | h
       · rw [h]; exact one_mem _
@@ -768,7 +760,7 @@ noncomputable def cfConfData {K₀ : Type} [Group K₀] (e : K₀ ≃* alternati
           simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
             decide_eq_false_iff_not]
           exact ⟨hxo ▸ pow_orderOf_eq_one x, fun h1 => by rw [h1, orderOf_one] at hxo; omega⟩
-        obtain ⟨k, hk, hks⟩ := exists_conj_of_admCheck QA8_ok adm_ok
+        obtain ⟨k, hk, hks⟩ := exists_conj_of_admCheck QA8_ok CertificateChecks.KernelCatFacts.adm2014
           ((mem_elemsT QS8 QS8_ok s).2 hs) hs2 hsP hx5 (mem_centralizer_singleton_iff.1 hx.2)
         exact ⟨k, admConj_mem k hk, hks⟩
       L := QL8.originalSubgroup
@@ -802,7 +794,7 @@ noncomputable def cfConfData {K₀ : Type} [Group K₀] (e : K₀ ≃* alternati
       card_D := ⟨cfCard_D, card_cfQR⟩
       Q_eq := cfQ_eq
       fix_τ := cfFix_tau
-      g_z := cfComm_ok.2
+      g_z := CertificateChecks.KernelCatFacts.cfComm2008K.2
       z_Q := cfZ_Q
       T₀ := cfQR.originalSubgroup
       T_le := by rw [hA]; exact cfR_le

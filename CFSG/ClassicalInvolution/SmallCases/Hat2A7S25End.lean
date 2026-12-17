@@ -51,7 +51,7 @@ theorem three_le_twoRank_of_hyp25 [IsSimpleGroup G]
   have hR'S : R' ≤ (S : Subgroup G) := h.hR'.2.2
   obtain ⟨hu1R, hu4, -⟩ := h.hu₁
   have hRK : IsSylow2In R K := hT.hRsyl
-  have hu1sq : u₁ * u₁ = z := T7A.sq_eq_of_orderOf_four hz (hRK.1 hu1R) hu4
+  have hu1sq : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz (hRK.1 hu1R) hu4
   set u' : G := t' * u₁ * t'⁻¹ with hu'
   have hu'R' : u' ∈ R' := by
     have := conj_mem_conjSub (n := t') hu1R
@@ -119,11 +119,11 @@ theorem three_le_twoRank_of_hyp25 [IsSimpleGroup G]
   have hzv : z * v = v * z := (h.hzS v hvS).symm
   have hzN : z ∈ Subgroup.normalizer (R : Set G) := by
     rw [mem_normalizer_iff_conjSub_eq]
-    exact T7F2.conjSub_eq_of_centralizes fun r hr => h.hzS r (hRS hr)
+    exact Asc77.conjSub_eq_of_forall_commute fun r hr => h.hzS r (hRS hr)
   have hvN : v ∈ Subgroup.normalizer (R : Set G) := by
     rw [mem_normalizer_iff_conjSub_eq, hv, conjSub_mul]
     have h1 : conjSub u' R = R :=
-      T7F2.conjSub_eq_of_centralizes fun r hr => hcomm r hr u' hu'R'
+      Asc77.conjSub_eq_of_forall_commute fun r hr => hcomm r hr u' hu'R'
     rw [h1, conjSub_eq_self_of_mem hu1R]
   have hcA : t' ∉ Subgroup.closure ({z, v} : Set G) := by
     intro hmem
@@ -188,5 +188,14 @@ theorem a7C25_5_proved : A7C25_5 := by
   exact Hat2A7M.Asc77.T7T.c25_5_proved G Ω K K' W S R R' z t u₁ u₂ hyp.toMirror A hzA hAS hAnorm hZ
 
 end Assembly
+
+end CFSG.ClassicalInvolution.Hat2A7S
+
+end
+
+namespace CFSG.ClassicalInvolution.Hat2A7S
+
+public theorem Eps.c25_11_mirror (h11 : A7C25_11) : Hat2A7M.Asc77.C25_11 :=
+  fun G _ _ _ Ω K K' W S R R' z t u₁ u₂ h => h11 G Ω K K' W S R R' z t u₁ u₂ (Hyp25A7.of_mirror h)
 
 end CFSG.ClassicalInvolution.Hat2A7S

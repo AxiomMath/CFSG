@@ -1,6 +1,10 @@
 module
 
 public import Certificates.Kernel.W4Row.HS119Ind
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -19,7 +23,7 @@ theorem letOK_cases {PA : ℕ → ℕ} {gout : ℕ} {inn : Bool} {c : ℕ} (h : 
   cases hb : Nat.blt c 2048
   · rw [hb] at h'
     exact Or.inr h'
-  · rw [hb, impB_iff, beq_iff] at h'
+  · rw [hb, impB_iff, beq_eq_true] at h'
     exact Or.inl ⟨Nat.blt_eq.mp hb, h'⟩
 
 theorem witsOK_spec {Le : ℕ → ℕ → ℕ} {PA II : ℕ → ℕ} {gout b5 : ℕ} {inn : Bool} {X L W V : ℕ}
@@ -39,11 +43,11 @@ theorem witAt_spec {Le : ℕ → ℕ → ℕ} {PA II : ℕ → ℕ} {gout b5 : �
       eq5 b5 (fun x => evW Le W (Le (II (Nat.land (fd 18 V (i + 1)) 255)) x))
         (fun x => Le (Nat.shiftRight (fd 18 V (i + 1)) 8) (evW Le W x)) = true := by
   unfold witAt at h
-  rw [letB_eq, letB_eq, letB_eq, andB_iff, andB_iff, andB_iff, andB_iff, andB_iff, letB_eq,
+  rw [KC.Misc.E6Std.letB_eq', KC.Misc.E6Std.letB_eq', KC.Misc.E6Std.letB_eq', andB_iff, andB_iff, andB_iff, andB_iff, andB_iff, KC.Misc.E6Std.letB_eq',
     bitB_iff, impB_iff, impB_iff] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  refine ⟨blt_iff.1 h1, h2, blt_iff.1 h3, fun hi => beq_iff.1 (h4 hi),
-    fun hi => blt_iff.1 (h5 (blt_iff.2 hi)), h6⟩
+  refine ⟨blt_eq_true.1 h1, h2, blt_eq_true.1 h3, fun hi => beq_eq_true.1 (h4 hi),
+    fun hi => blt_eq_true.1 (h5 (blt_eq_true.2 hi)), h6⟩
 
 theorem certAt_spec {Le : ℕ → ℕ → ℕ} {PA II A CH CW CV CY : ℕ → ℕ} {gout b5 : ℕ} {inn₀ : Bool}
     {s X L : ℕ} (h : certAt Le PA II A CH CW CV CY gout b5 inn₀ s X L = true) :
@@ -55,12 +59,12 @@ theorem certAt_spec {Le : ℕ → ℕ → ℕ} {PA II A CH CW CV CY : ℕ → �
       ∀ t < 2, genOK Le PA II A CW gout b5 (bitB (CH s) 3) s (Nat.land (CH s) 7) X
         (CY (Nat.add (Nat.mul 2 s) t)) t = true := by
   unfold certAt at h
-  rw [letB_eq, letB_eq, andB_iff, andB_iff, andB_iff, andB_iff, impB_iff, allN_iff,
+  rw [KC.Misc.E6Std.letB_eq', KC.Misc.E6Std.letB_eq', andB_iff, andB_iff, andB_iff, andB_iff, impB_iff, allN_iff,
     allN_iff] at h
   obtain ⟨-, -, h3, h4, h5⟩ := h
   refine ⟨h3, fun i hi => ?_, h5⟩
   have h4' := h4 i hi
-  rw [letB_eq, andB_iff] at h4'
+  rw [KC.Misc.E6Std.letB_eq', andB_iff] at h4'
   exact h4'
 
 theorem genOK_spec {Le : ℕ → ℕ → ℕ} {PA II A CW : ℕ → ℕ} {gout b5 : ℕ} {inn : Bool}
@@ -78,8 +82,8 @@ theorem tokOK_lo {PA : ℕ → ℕ} {gout : ℕ} {inn : Bool} {m X tok : ℕ}
       (andB (Nat.blt tok 2048) (andB (Nat.blt (Nat.shiftRight (Nat.sub tok 1024) 8) m)
         (andB (Nat.blt (Nat.land tok 255) 192) (bitB X (Nat.land tok 255)))))
       (impB inn (Nat.beq (parK PA gout 9 tok) 0)) (Nat.blt tok 1024) = true := h
-  rw [blt_iff.2 ht, impB_iff] at h'
-  exact fun hi => beq_iff.1 (h' hi)
+  rw [blt_eq_true.2 ht, impB_iff] at h'
+  exact fun hi => beq_eq_true.1 (h' hi)
 
 theorem tokOK_hi {PA : ℕ → ℕ} {gout : ℕ} {inn : Bool} {m X tok : ℕ}
     (h : tokOK PA gout inn m X tok = true) (ht : ¬ tok < 1024) :
@@ -89,7 +93,7 @@ theorem tokOK_hi {PA : ℕ → ℕ} {gout : ℕ} {inn : Bool} {m X tok : ℕ}
       (andB (Nat.blt tok 2048) (andB (Nat.blt (Nat.shiftRight (Nat.sub tok 1024) 8) m)
         (andB (Nat.blt (Nat.land tok 255) 192) (bitB X (Nat.land tok 255)))))
       (impB inn (Nat.beq (parK PA gout 9 tok) 0)) (Nat.blt tok 1024) = true := h
-  rw [blt_false (Nat.le_of_not_lt ht), andB_iff, andB_iff, andB_iff, blt_iff, blt_iff, blt_iff,
+  rw [blt_f (Nat.le_of_not_lt ht), andB_iff, andB_iff, andB_iff, blt_eq_true, blt_eq_true, blt_eq_true,
     bitB_iff] at h'
   exact h'
 
@@ -97,7 +101,7 @@ theorem tokE_lo {Le : ℕ → ℕ → ℕ} {II CW : ℕ → ℕ} {s tok : ℕ} (
     tokE Le II CW s tok = Le tok := by
   funext x
   change Bool.rec (motive := fun _ => ℕ) _ (Le tok x) (Nat.blt tok 1024) = _
-  rw [blt_iff.2 ht]
+  rw [blt_eq_true.2 ht]
 
 theorem tokE_hi {Le : ℕ → ℕ → ℕ} {II CW : ℕ → ℕ} {s tok : ℕ} (ht : ¬ tok < 1024) :
     tokE Le II CW s tok = fun x =>
@@ -109,7 +113,7 @@ theorem tokE_hi {Le : ℕ → ℕ → ℕ} {II CW : ℕ → ℕ} {s tok : ℕ} (
     (letN (CW (Nat.add (Nat.mul 4 s) (Nat.shiftRight (Nat.sub tok 1024) 8))) fun W =>
       letN (II (Nat.land tok 255)) fun ea => evW Le W (Le ea (evWI Le W x)))
     (Le tok x) (Nat.blt tok 1024) = _
-  rw [blt_false (Nat.le_of_not_lt ht), letN_eq, letN_eq]
+  rw [blt_f (Nat.le_of_not_lt ht), letN_eq, letN_eq]
 
 theorem hasOut_of {PA II : ℕ → ℕ} {gout L : ℕ}
     (h : ∃ i < fd 8 L 0, parK PA gout 9 (II (fd 8 L (i + 1))) ≠ 0) : hasOut PA II gout L = true := by
@@ -117,7 +121,7 @@ theorem hasOut_of {PA II : ℕ → ℕ} {gout L : ℕ}
   rw [anyN_iff]
   obtain ⟨i, hi, h⟩ := h
   refine ⟨i, hi, ?_⟩
-  rw [notB_iff, beq_iff]
+  rw [notB_iff, beq_eq_true]
   exact h
 
 theorem strict_inj {a : ℕ → ℕ} {n : ℕ} (h : ∀ i, i + 1 < n → a i < a (i + 1)) :

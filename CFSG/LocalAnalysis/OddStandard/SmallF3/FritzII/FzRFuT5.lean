@@ -11,11 +11,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-theorem fzr_exists_conj_t_mul [IsSimpleGroup G] (h : Ctx t L S x₁ x₂ lam rho tau)
-    (hK : Nat.card (twoCore t) = 2) {z : G} (hz : z ∈ fourGrp x₁ x₂) :
-    ∃ n ∈ fzN2 t x₁ x₂, n * t * n⁻¹ = t * z :=
-  fzl_exists_swap h hK hz
-
 theorem fzr_conj_t_mem_W (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCore t) = 2)
     {g : G} (hw : g * t * g⁻¹ ∈ ctxW t x₁ x₂) :
     ∃ z ∈ fourGrp x₁ x₂, g * t * g⁻¹ = t * z := by

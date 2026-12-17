@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Dyadic.Lattice
 public import CFSG.Monster.B.Dyadic.FixedLine
+import Certificates.Kernel.BabyMonster.Facts3101
 
 public section
 
@@ -170,7 +171,7 @@ theorem fbar_fixed
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [← Finset.sum_smul]
       rfl
-    rw [e1, key, fvec_fixed g]
+    rw [e1, key, CertificateChecks.KernelBM.Fix.fvec_fixed g]
   have hle : Subgroup.closure (Set.range gens) ≤ H := (Subgroup.closure_le H).2 hgens
   rw [hgen] at hle
   exact hle (Subgroup.mem_top s)
@@ -262,7 +263,7 @@ theorem quotEnd_mk
     rw [← LinearMap.toMatrix'_id]
     congr 1
     refine LinearMap.ext fun x => ?_
-    simp only [betaLin, LinearMap.comp_apply, map_one, one_apply_eq_self, LinearEquiv.coe_coe,
+    simp only [betaLin, LinearMap.comp_apply, map_one, one_apply_eq_self, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply, LinearMap.id_apply]
   map_mul' a b := by
     show LinearMap.toMatrix' (betaLin R ρ hΛ hf (a * b)) =
@@ -270,7 +271,7 @@ theorem quotEnd_mk
     rw [← LinearMap.toMatrix'_comp]
     congr 1
     refine LinearMap.ext fun x => ?_
-    simp only [betaLin, LinearMap.comp_apply, map_mul, mul_apply_eq_comp, LinearEquiv.coe_coe,
+    simp only [betaLin, LinearMap.comp_apply, map_mul, mul_apply_eq_comp, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
 
 @[expose] noncomputable def beta
@@ -306,7 +307,7 @@ theorem beta_of_basis
   rw [coe_beta, Matrix.transpose_apply, Matrix.of_apply]
   change LinearMap.toMatrix' (betaLin R ρ hΛ hf s) i j = _
   rw [LinearMap.toMatrix'_apply, betaLin, LinearMap.comp_apply, LinearMap.comp_apply]
-  simp only [LinearEquiv.coe_coe]
+  simp only [LinearEquiv.coe_toLinearMap]
   rw [coordQ_symm_single]
   change coordQ R (quotEnd R ρ hΛ hf s (Submodule.Quotient.mk (bb R (pIdx.succAbove j)))) i = _
   rw [quotEnd_mk, coordQ_mk, Phi_apply, h, equivFun_sum]

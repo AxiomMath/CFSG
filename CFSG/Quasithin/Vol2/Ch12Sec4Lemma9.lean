@@ -7,6 +7,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Vocab
 public import CFSG.Timmesfeld.Final.Simple
 public import CFSG.Quasithin.Vol2.Ch12Sec4Lemma1
 public import CFSG.Quasithin.Vol2.Ch12Sec4Pre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,37 +21,14 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff_mul_mem {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H :=
-  mem_conjSubgroup_iff
-
-theorem card_conjugate_eq (H : Subgroup G) (g : G) : Nat.card (CFSG.conjugate H g) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-theorem conjugate_conjugate_inv' (H : Subgroup G) (g : G) :
-    CFSG.conjugate (CFSG.conjugate H g) g⁻¹ = H := by
-  show conjSubgroup (conjSubgroup H g) g⁻¹ = H
-  rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
-
-theorem conjugate_inv_conjugate' (H : Subgroup G) (g : G) :
-    CFSG.conjugate (CFSG.conjugate H g⁻¹) g = H := by
-  show conjSubgroup (conjSubgroup H g⁻¹) g = H
-  rw [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]
-
-theorem conjugate_eq_of_mem_normalizer' {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : CFSG.conjugate H g = H := by
-  ext x
-  rw [mem_conjugate_iff_mul_mem]
-  exact (Subgroup.mem_normalizer_iff.1 hg x).symm
-
 theorem conjugate_le_normalizer_conjugate {H K : Subgroup G}
     (hHK : H ≤ Subgroup.normalizer (K : Set G)) (g : G) :
     CFSG.conjugate H g ≤ Subgroup.normalizer (CFSG.conjugate K g : Set G) := by
   intro x hx
   rw [Subgroup.mem_normalizer_iff]
   intro y
-  rw [mem_conjugate_iff_mul_mem, mem_conjugate_iff_mul_mem]
-  have h1 := Subgroup.mem_normalizer_iff.1 (hHK (mem_conjugate_iff_mul_mem.1 hx)) (g * y * g⁻¹)
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+  have h1 := Subgroup.mem_normalizer_iff.1 (hHK (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx)) (g * y * g⁻¹)
   rw [show g * (x * y * x⁻¹) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ by group]
   exact h1
 
@@ -55,15 +36,15 @@ theorem conjugate_inf_centralizer (H K : Subgroup G) (g : G) :
     CFSG.conjugate (H ⊓ Subgroup.centralizer (K : Set G)) g =
       CFSG.conjugate H g ⊓ Subgroup.centralizer (CFSG.conjugate K g : Set G) := by
   ext x
-  rw [Subgroup.mem_inf, mem_conjugate_iff_mul_mem, mem_conjugate_iff_mul_mem, Subgroup.mem_inf,
+  rw [Subgroup.mem_inf, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, Subgroup.mem_inf,
     Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
   refine and_congr_right fun _ => ⟨fun hx y hy => ?_, fun hx k hk => ?_⟩
-  · have h1 := hx _ (mem_conjugate_iff_mul_mem.1 hy)
+  · have h1 := hx _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy)
     rw [show g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ by group,
       show g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ by group] at h1
     exact mul_left_cancel (mul_right_cancel h1)
   · have hk' : g⁻¹ * k * g ∈ CFSG.conjugate K g := by
-      rw [mem_conjugate_iff_mul_mem, show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
       exact hk
     have h1 := hx _ hk'
     calc k * (g * x * g⁻¹) = g * (g⁻¹ * k * g * x) * g⁻¹ := by group
@@ -76,8 +57,8 @@ theorem conjugate_le_centralizer_conjugate {H K : Subgroup G}
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  have h1 := Subgroup.mem_centralizer_iff.1 (hHK (mem_conjugate_iff_mul_mem.1 hx)) _
-    (mem_conjugate_iff_mul_mem.1 hy)
+  have h1 := Subgroup.mem_centralizer_iff.1 (hHK (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx)) _
+    (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy)
   rw [show g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ by group,
     show g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ by group] at h1
   exact mul_left_cancel (mul_right_cancel h1)
@@ -109,14 +90,10 @@ theorem autOn_le_normalizer_autOn_of_le {L V M : Subgroup G}
     autOn M V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
   CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hML
 
-theorem isElemAbelian2_autOn' {X V : Subgroup G} [IsMulCommutative ↥V]
-    (hX : IsElemAbelian 2 X) : IsElemAbelian2 (autOn X V) :=
-  CFSG.Quasithin.AutOn.isElemAbelian2_autOn hX
-
 theorem mem_commutator_of_fixV_le {V X : Subgroup G} [IsMulCommutative ↥V]
     (hXV : X ≤ Subgroup.normalizer (V : Set G)) {z : G} (hzV : z ∈ V)
     (hz : (⟨z, hzV⟩ : ↥V) ∈ commV (autOn X V)) : z ∈ ⁅V, X⁆ := by
-  rw [← map_commV_autOn hXV]
+  rw [← NQRigid.commV_autOn_map hXV]
   exact ⟨_, hz, rfl⟩
 
 theorem mem_commutator_of_l3 {L V X : Subgroup G} [IsMulCommutative ↥V]
@@ -144,11 +121,11 @@ theorem mem_commutator_of_l3 {L V X : Subgroup G} [IsMulCommutative ↥V]
   have h1 := fixV_le_commV_zpowers_of_normalizes hW hV16 hnat hcomm
     (fun φ => conj_mem_autOn_iff (hXL hxX) (hXV hxX) φ) ha1 ha2
   have hzfix : (⟨z, hzV⟩ : ↥V) ∈ fixV (autOn L V) := by
-    rw [fixV_autOn_eq hLV]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV]
     exact hzL
   have haX : a ∈ autOn X V := Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hxX)
   exact mem_commutator_of_fixV_le hXV hzV
-    (commV_le_of_le (Subgroup.zpowers_le.2 haX) (h1 hzfix))
+    (GroupTheory.commV_mono_g7m (Subgroup.zpowers_le.2 haX) (h1 hzfix))
 
 theorem mem_commutator_of_g2 (hB46 : B46OffenderCommEqFix) [Finite G] {L V M X : Subgroup G}
     [IsMulCommutative ↥V] (hsq : ∀ v ∈ V, v ^ 2 = 1) (hLM : L ≤ M)
@@ -173,17 +150,17 @@ theorem mem_commutator_of_g2 (hB46 : B46OffenderCommEqFix) [Finite G] {L V M X :
   have hr : Nat.card ↥V ≤ Nat.card (autOn X V) * Nat.card (fixV (autOn X V)) := by
     have h1 : Nat.card (autOn X V) * Nat.card ↥(X ⊓ Subgroup.centralizer (V : Set G)) =
         Nat.card X := by
-      rw [card_autOn_eq_relIndex hXV]
+      rw [AutOn.card_autOn_eq_relIndex hXV]
       have h := Subgroup.relIndex_mul_card (X ⊓ Subgroup.centralizer (V : Set G)) X
       rwa [inf_eq_left.2 (inf_le_left : X ⊓ Subgroup.centralizer (V : Set G) ≤ X)] at h
     have h2 : Nat.card (fixV (autOn X V)) = Nat.card ↥(V ⊓ Subgroup.centralizer (X : Set G)) := by
-      rw [fixV_autOn_eq hXV, card_subgroupOf_eq_card_inf]
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hXV, uc22p22w_card_subgroupOf]
     rw [h2, ← hXcard, ← h1]
     exact Nat.mul_le_mul_left _ hle
   have h1 := fixV_le_commV_of_g2 hB46 hW (A4.autOn_mono hLM) (autOn_le_normalizer_autOn_of_le hML)
     hMC hcomm hnat hA hr
   have hzfix : (⟨z, hzV⟩ : ↥V) ∈ fixV (autOn M V) := by
-    rw [fixV_autOn_eq hMV]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hMV]
     exact hzM
   exact mem_commutator_of_fixV_le hXV hzV (h1 hzfix)
 
@@ -226,14 +203,14 @@ theorem lemma12_4_9_of
   have hzZ : z ∈ V ⊓ Subgroup.centralizer (L : Set G) := hzeq ▸ Subgroup.mem_zpowers z
   have hZ2 : Nat.card ↥(V ⊓ Subgroup.centralizer (L : Set G)) = 2 := by
     rw [hzeq, Nat.card_zpowers, hz2]
-  have hcommGr : commV (autOn L V) = ⊤ := commV_autOn_eq_top hLV hcomm
+  have hcommGr : commV (autOn L V) = ⊤ := Vol2.Ch11.SecB.BK4.commV_autOn_top hLV hcomm
   have hfixGr : Nat.card (fixV (autOn L V)) = 2 := by
-    rw [fixV_autOn_eq hLV, card_subgroupOf_eq_card_inf, hZ2]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV, uc22p22w_card_subgroupOf, hZ2]
   have hweak : ∀ h : G, z ∈ CFSG.conjugate V h → h ∈ Subgroup.normalizer (V : Set G) := by
     intro h hzh
     have h1 : (h⁻¹)⁻¹ * z * h⁻¹ ∈ V := by
       rw [inv_inv]
-      exact mem_conjugate_iff_mul_mem.1 hzh
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hzh
     obtain ⟨l, hl, hle⟩ := h1247 G T L V hcx hq z hzZ.1 h⁻¹ h1
     have hlz : l⁻¹ * z * l = z := by
       have h2 := Subgroup.mem_centralizer_iff.1 hzZ.2 l hl
@@ -248,8 +225,8 @@ theorem lemma12_4_9_of
     exact hhz
   have hAel : IsElemAbelian 2 (CFSG.conjugate V g) := E3.isElemAbelian_conjSubgroup hVel g
   have hBel : IsElemAbelian 2 (CFSG.conjugate V g⁻¹) := E3.isElemAbelian_conjSubgroup hVel g⁻¹
-  have hAcard : Nat.card (CFSG.conjugate V g) = Nat.card V := card_conjugate_eq V g
-  have hBcard : Nat.card (CFSG.conjugate V g⁻¹) = Nat.card V := card_conjugate_eq V g⁻¹
+  have hAcard : Nat.card (CFSG.conjugate V g) = Nat.card V := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card V g
+  have hBcard : Nat.card (CFSG.conjugate V g⁻¹) = Nat.card V := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card V g⁻¹
   have hBN : CFSG.conjugate V g⁻¹ ≤ Subgroup.normalizer (V : Set G) := by
     have h1 := conjugate_le_normalizer_conjugate hVA g⁻¹
     rwa [conjugate_conjugate_inv'] at h1
@@ -265,11 +242,11 @@ theorem lemma12_4_9_of
     exact hneA (Subgroup.le_centralizer_iff.1 h1)
   have hcB1 : Nat.card ↥(CFSG.conjugate V g⁻¹ ⊓ Subgroup.centralizer (V : Set G)) =
       Nat.card ↥(V ⊓ Subgroup.centralizer (CFSG.conjugate V g : Set G)) := by
-    rw [← card_conjugate_eq (V ⊓ Subgroup.centralizer (CFSG.conjugate V g : Set G)) g⁻¹,
+    rw [← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card (V ⊓ Subgroup.centralizer (CFSG.conjugate V g : Set G)) g⁻¹,
       conjugate_inf_centralizer, conjugate_conjugate_inv']
   have hcB2 : Nat.card ↥(V ⊓ Subgroup.centralizer (CFSG.conjugate V g⁻¹ : Set G)) =
       Nat.card ↥(CFSG.conjugate V g ⊓ Subgroup.centralizer (V : Set G)) := by
-    rw [← card_conjugate_eq (CFSG.conjugate V g ⊓ Subgroup.centralizer (V : Set G)) g⁻¹,
+    rw [← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card (CFSG.conjugate V g ⊓ Subgroup.centralizer (V : Set G)) g⁻¹,
       conjugate_inf_centralizer, conjugate_conjugate_inv']
   have hside : ∀ X : Subgroup G, IsElemAbelian 2 X → X ≤ Subgroup.normalizer (V : Set G) →
       ¬ X ≤ Subgroup.centralizer (V : Set G) → Nat.card X = Nat.card V →
@@ -309,7 +286,7 @@ theorem lemma12_4_9_of
       exact mem_commutator_of_l3 hsq hV16 hLV hnat hcommGr hzZ.1 hzZ.2 hXN hXL hXel hXne
     ·
       have hsU : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
-        CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU
+        Evidence.isSimpleGroup_of_lieModel hU
       obtain ⟨eA⟩ := nonempty_autOn_mulEquiv_quotient hLV hO2 hsU hnc
       have hGrs : IsSimpleGroup (autOn L V) := eA.isSimpleGroup
       have hZL : autOn L V ⊓ Subgroup.centralizer (autOn L V : Set (MulAut ↥V)) = ⊥ := by
@@ -356,7 +333,7 @@ theorem lemma12_4_9_of
         have h1 := (h12210 G T L V hyp).1
         exact h1.trans hZL
       have hnat : G2NaturalDerived (autOn L V) ⊤ (fixV (autOn L V)) 1 := by
-        rw [fixV_autOn_eq hLV]
+        rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV]
         exact hcases.2.1 hU
       have hzM : z ∈ Subgroup.centralizer
           ((Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (V : Set G) : Subgroup G) :
@@ -375,15 +352,15 @@ theorem lemma12_4_9_of
     · have hz := hside _ hAel hAN hneA hAcard hle
       have h1 : ⁅V, CFSG.conjugate V g⁆ ≤ CFSG.conjugate V g := by
         rw [Subgroup.commutator_comm]
-        exact commutator_le_of_le_normalizer hVA
+        exact commutator_le_left_of_le_normalizer hVA
       exact hweak g (h1 hz)
     · have hz := hside _ hBel hBN hneB hBcard (by rw [hcB1, hcB2]; exact hle)
       have h1 : ⁅V, CFSG.conjugate V g⁻¹⁆ ≤ CFSG.conjugate V g⁻¹ := by
         rw [Subgroup.commutator_comm]
-        exact commutator_le_of_le_normalizer hVB
+        exact commutator_le_left_of_le_normalizer hVB
       simpa using inv_mem (hweak g⁻¹ (h1 hz))
   apply hne
-  rw [conjugate_eq_of_mem_normalizer' hgN]
+  rw [CFSG.Quasithin.SteinbergBS.conjugate_of_mem_normalizer hgN]
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 hab
 
 end CFSG.Quasithin.H13

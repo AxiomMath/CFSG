@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P43fBurn
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -69,8 +70,8 @@ theorem isConj_tt_x_of_not_mem_R [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std 
   have hne : conjugate (T ⊓ CxK x K) a⁻¹ ≠ V' := fun h => huR (h ▸ huV')
   have hsides := F.klein_sides hR hV' hne hrR hr1 hrz huV' hu1 huz
   have hτ := F.tau_cases hG hs e7 hP2 hQ4 hw hwR
-  have hdich : (psi u * psi (a⁻¹ * w * a)).support.card = (psi (a⁻¹ * w * a)).support.card ∨
-      (psi r * psi (a⁻¹ * w * a)).support.card = (psi (a⁻¹ * w * a)).support.card := by
+  have hdich : (psi u * psi (a⁻¹ * w * a)).supportFinset.card = (psi (a⁻¹ * w * a)).supportFinset.card ∨
+      (psi r * psi (a⁻¹ * w * a)).supportFinset.card = (psi (a⁻¹ * w * a)).supportFinset.card := by
     rcases hsides with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact (dichotomy_perm h1 h2 hτ).symm
     · exact dichotomy_perm h2 h1 hτ
@@ -95,8 +96,8 @@ theorem isConj_x_or_v_of_involution_T [Finite G] (hG : C3Hyp G) {y : G} (hs : Th
     IsConj x t ∨ IsConj (z * x) t := by
   have ht' : t ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ ht
   obtain ⟨u, hu, q, hq, htq⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj ht'
-  have hwP : a * q * a⁻¹ ∈ T ⊓ K := mem_conjugate_iff'.1 hq
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj ht'
+  have hwP : a * q * a⁻¹ ∈ T ⊓ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hq
   have hcomm : u * q = q * u := F.core.comm_P_conj u hu q hq
   have hsq : (u * u) * (q * q) = 1 * 1 := by
     calc (u * u) * (q * q) = u * (u * q) * q := by group

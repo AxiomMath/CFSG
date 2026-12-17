@@ -1,12 +1,20 @@
 module
 
-public import CFSG.RankThree.Native.ONSevenCheck
 public import CFSG.RankThree.Native.ONSevenCheckBound
 public import CFSG.RankThree.Native.ONSevenCheckKernel
 public import CFSG.RankThree.Native.ONSevenRestrict
 public import CFSG.RankThree.Native.PrimeLines
 public import CFSG.Monster.B.Mathieu.SylowSound
 public import CFSG.RankThree.Native.ONSevenDefs
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.ONSeven.RFactsC0
+import Certificates.Kernel.ONSeven.RFactsC1
+import Certificates.Kernel.ONSeven.RFactsC2
+import Certificates.Kernel.ONSeven.RFactsC34
+import Certificates.Kernel.ONSeven.RFactsQ
+public import Certificates.Certificate8133
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
+import CFSG.Shared.Mathlib.Order.SuccPred.Nat_2
 
 public noncomputable section
 
@@ -29,24 +37,11 @@ theorem onSeven_letters :
 
 theorem onSevenLineWords_size : onSevenLineWords.size = 57 := by decide
 
-theorem onSeven_getElem!_append_left {a b : Array (Array ℕ)} {k : ℕ} (hk : k < a.size) :
-    (a ++ b)[k]! = a[k]! := by
-  rw [getElem!_pos (a ++ b) k (by simp; omega), getElem!_pos a k hk,
-    Array.getElem_append_left hk]
-
 theorem onSeven_getElem!_append_right {a b : Array (Array ℕ)} {k : ℕ} (hk : k < b.size) :
     (a ++ b)[a.size + k]! = b[k]! := by
   rw [getElem!_pos (a ++ b) _ (by simp; omega), getElem!_pos b k hk,
     Array.getElem_append_right (by omega)]
   simp
-
-theorem onSeven_getElem!_push_lt {a : Array (Array ℕ)} {x : Array ℕ} {k : ℕ} (hk : k < a.size) :
-    (a.push x)[k]! = a[k]! := by
-  rw [getElem!_pos (a.push x) k (by simp; omega), getElem!_pos a k hk, Array.getElem_push_lt hk]
-
-theorem onSeven_getElem!_push_eq {a : Array (Array ℕ)} {x : Array ℕ} :
-    (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
 
 theorem onSevenResOK_spec {R : Array ℕ} {gs : Array (Array ℕ)} (h : onSevenResOK R gs = true) :
     pointsOK nPts R (posArr nPts R) = true ∧ 3 ≤ R.size ∧ R[0]! = 0 ∧ R[1]! = 227759 ∧
@@ -63,8 +58,8 @@ theorem onSevenRes_of_append {R : Array ℕ} {ws : Array (List ℤ)} {extra : Ar
   have hsz : (ws.map onSevenArr).size = ws.size := by simp
   refine ⟨⟨h1, h2, h3, h4, h5, hl, fun k hk => ?_⟩, fun k hk => ?_⟩
   · have := h6 k (by simp; omega)
-    rwa [onSeven_getElem!_append_left (by rw [hsz]; exact hk),
-      getElem!_map_onSeven _ _ hk] at this
+    rwa [CertificateChecks.Batch75337.getElem!_append_left (by rw [hsz]; exact hk),
+      getElem!_map_of_lt _ _ hk] at this
   · have := h6 ((ws.map onSevenArr).size + k) (by simp; omega)
     rwa [onSeven_getElem!_append_right hk] at this
 
@@ -76,7 +71,7 @@ theorem onSevenRes_of_push {R : Array ℕ} {ws : Array (List ℤ)} {x : Array �
   have hsz : (ws.map onSevenArr).size = ws.size := by simp
   refine ⟨⟨h1, h2, h3, h4, h5, hl, fun k hk => ?_⟩, ?_⟩
   · have := h6 k (by simp; omega)
-    rwa [onSeven_getElem!_push_lt (by rw [hsz]; exact hk), getElem!_map_onSeven _ _ hk] at this
+    rwa [KC.SuzOut.push_get_lt (by rw [hsz]; exact hk), getElem!_map_of_lt _ _ hk] at this
   · have := h6 (ws.map onSevenArr).size (by simp)
     rwa [onSeven_getElem!_push_eq] at this
 
@@ -86,11 +81,11 @@ theorem onSevenRes_of_map {R : Array ℕ} {ws : Array (List ℤ)}
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := onSevenResOK_spec h
   refine ⟨h1, h2, h3, h4, h5, hl, fun k hk => ?_⟩
   have := h6 k (by simp; omega)
-  rwa [getElem!_map_onSeven _ _ hk] at this
+  rwa [getElem!_map_of_lt _ _ hk] at this
 
 theorem onSevenLineArrs_get {j : ℕ} (hj : j < 57) :
     onSevenLineArrs[j]! = onSevenArr onSevenLineWords[j]! :=
-  getElem!_map_onSeven _ _ (by rw [onSevenLineWords_size]; exact hj)
+  getElem!_map_of_lt _ _ (by rw [onSevenLineWords_size]; exact hj)
 
 theorem prep_onSevenLine (j : Fin 57) : PRep N onSevenLineArrs[j.val]! (onSevenLine j) := by
   rw [onSevenLineArrs_get j.isLt]
@@ -121,7 +116,7 @@ structure ONSevenQFacts : Prop where
     onSevenQCert.pts.toList.any (eqA onSevenQR.size onSevenLineTabs[j]!)) = true
 
 theorem onSeven_Q_facts : ONSevenQFacts := by
-  have h := onSeven_Q_check
+  have h := CertificateChecks.KernelSpor.ONR.q_check
   simp only [onSevenQCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hR, hE⟩, hS⟩, hL⟩, hP⟩, hC⟩, hD⟩, hX⟩ := h
   exact ⟨hR, hE, hS, hL, hP, hC, hD, hX⟩
@@ -139,7 +134,7 @@ theorem card_onSevenQ : Nat.card onSevenQ = 343 :=
 
 theorem onSevenLineTabs_get {j : ℕ} (hj : j < 57) :
     onSevenLineTabs[j]! = onSevenTab onSevenQR onSevenLineArrs[j]! :=
-  getElem!_map_onSeven _ _ (by simp [onSevenLineArrs, onSevenLineWords_size, hj])
+  getElem!_map_of_lt _ _ (by simp [onSevenLineArrs, onSevenLineWords_size, hj])
 
 theorem onSevenLine_restrict (j : Fin 57) :
     restrictOK onSevenLineArrs[j.val]! onSevenQR onSevenLineTabs[j.val]! = true := by
@@ -217,7 +212,7 @@ theorem exponent_onSevenQ : Monoid.exponent onSevenQ = 7 := by
 
 theorem factorization_card_Pv_seven : (Nat.card Pv).factorization 7 = 3 := by
   rw [card_Pv, show (460815505920 : ℕ) = 7 ^ 3 * 1343485440 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 7), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -334,7 +329,7 @@ theorem onSevenC_spec {r : ℕ} (hr : r < 5) {sz good : ℕ} {useScan : Bool}
     intro g hg
     obtain ⟨k, hk, rfl⟩ := mem_evalList_iff.1 hg
     have hck := allBelowN_spec hcomm (by simpa [onSevenCArrs] using hk)
-    rw [onSevenCArrs, getElem!_map_onSeven _ _ hk] at hck
+    rw [onSevenCArrs, getElem!_map_of_lt _ _ hk] at hck
     exact Subgroup.mem_centralizer_singleton_iff.2 (eq_of_peq
       (prep_pcomp (hD.prep_gen hk) (prep_onSevenRepArr hr))
       (prep_pcomp (prep_onSevenRepArr hr) (hD.prep_gen hk)) hck)
@@ -388,8 +383,8 @@ theorem onSevenF_spec {r : ℕ} (hr : r < 3) {sz : ℕ}
       evalS (onSevenNormalWords[r]!)[l]! ∈ onSevenC ⟨r, hr5⟩ := by
     intro l hl
     have hany := allLt_spec hFC (by rw [hFsize]; exact hl)
-    rw [onSevenFTabs, getElem!_map_onSeven _ _ (by simpa [onSevenFArrs] using hl), onSevenFArrs,
-      getElem!_map_onSeven _ _ hl] at hany
+    rw [onSevenFTabs, getElem!_map_of_lt _ _ (by simpa [onSevenFArrs] using hl), onSevenFArrs,
+      getElem!_map_of_lt _ _ hl] at hany
     exact hDC.mem_of_any henumC (evalS_mem _) (hDF.prep_gen hl) (hDF.res l hl) hany
   have hFC' : onSevenF ⟨r, hr⟩ ≤ onSevenC ⟨r, hr5⟩ := by
     rw [onSevenF, Subgroup.closure_le]
@@ -415,8 +410,8 @@ theorem onSevenF_spec {r : ℕ} (hr : r < 3) {sz : ℕ}
       rwa [show ONSevenRes.gen onSevenCentWords[r]! k = sC from
         Subtype.ext (ONSevenRes.gen_val hk)] at h
     have htrep : CFSG.Monster.B.Co2.Rep (onSevenCR r).size (onSevenFTabs r)[l]! (hDC.rho tC) := by
-      rw [onSevenFTabs, getElem!_map_onSeven _ _ (by simpa [onSevenFArrs] using hl), onSevenFArrs,
-        getElem!_map_onSeven _ _ hl]
+      rw [onSevenFTabs, getElem!_map_of_lt _ _ (by simpa [onSevenFArrs] using hl), onSevenFArrs,
+        getElem!_map_of_lt _ _ hl]
       exact hDC.prep_rho (G := tC) (hDF.prep_gen hl) (hDF.res l hl)
     have hconj : CFSG.Monster.B.Co2.Rep (onSevenCR r).size
         (conjA (onSevenCR r).size (onSevenCTabs r)[k]! (onSevenFTabs r)[l]!)
@@ -443,8 +438,8 @@ theorem onSevenF_spec {r : ℕ} (hr : r < 3) {sz : ℕ}
           ⟨evalS (onSevenNormalWords[r]!)[l]!, hfgen l hl'⟩
         have htrep : CFSG.Monster.B.Co2.Rep (onSevenCR r).size (onSevenFTabs r)[l]!
             (hDC.rho tC) := by
-          rw [onSevenFTabs, getElem!_map_onSeven _ _ (by simpa [onSevenFArrs] using hl'),
-            onSevenFArrs, getElem!_map_onSeven _ _ hl']
+          rw [onSevenFTabs, getElem!_map_of_lt _ _ (by simpa [onSevenFArrs] using hl'),
+            onSevenFArrs, getElem!_map_of_lt _ _ hl']
           exact hDC.prep_rho (G := tC) (hDF.prep_gen hl') (hDF.res l hl')
         rw [commA_iff hgi htrep, ← map_mul, ← map_mul]
         congr 1
@@ -493,25 +488,25 @@ theorem onSeven_coverage :
 theorem onSevenC_eq (r : Fin 5) :
     onSevenC r = Subgroup.centralizer {onSevenLine (onSevenRep r)} ⊓ Pv := by
   fin_cases r
-  · exact (onSevenC_spec (r := 0) (by norm_num) onSeven_C_check_0 onSeven_bound_check_0
+  · exact (onSevenC_spec (r := 0) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check0 onSeven_bound_check_0
       (by norm_num)).1
-  · exact (onSevenC_spec (r := 1) (by norm_num) onSeven_C_check_1 onSeven_bound_check_1
+  · exact (onSevenC_spec (r := 1) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check1 onSeven_bound_check_1
       (by norm_num)).1
-  · exact (onSevenC_spec (r := 2) (by norm_num) onSeven_C_check_2 onSeven_bound_check_2
+  · exact (onSevenC_spec (r := 2) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check2 onSeven_bound_check_2
       (by norm_num)).1
-  · exact (onSevenC_spec (r := 3) (by norm_num) onSeven_C_check_3 onSeven_bound_check_3
+  · exact (onSevenC_spec (r := 3) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check3 onSeven_bound_check_3
       (by norm_num)).1
-  · exact (onSevenC_spec (r := 4) (by norm_num) onSeven_C_check_4 onSeven_bound_check_4
+  · exact (onSevenC_spec (r := 4) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check4 onSeven_bound_check_4
       (by norm_num)).1
 
 theorem card_onSevenC_low (r : Fin 3) :
     Nat.card (onSevenC (Fin.castLE (by norm_num) r)) = 1372 := by
   fin_cases r
-  · exact (onSevenC_spec (r := 0) (by norm_num) onSeven_C_check_0 onSeven_bound_check_0
+  · exact (onSevenC_spec (r := 0) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check0 onSeven_bound_check_0
       (by norm_num)).2
-  · exact (onSevenC_spec (r := 1) (by norm_num) onSeven_C_check_1 onSeven_bound_check_1
+  · exact (onSevenC_spec (r := 1) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check1 onSeven_bound_check_1
       (by norm_num)).2
-  · exact (onSevenC_spec (r := 2) (by norm_num) onSeven_C_check_2 onSeven_bound_check_2
+  · exact (onSevenC_spec (r := 2) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check2 onSeven_bound_check_2
       (by norm_num)).2
 
 theorem card_onSevenC_high (r : Fin 5) (hr : 3 ≤ r.val) : Nat.card (onSevenC r) = 49 := by
@@ -519,9 +514,9 @@ theorem card_onSevenC_high (r : Fin 5) (hr : 3 ≤ r.val) : Nat.card (onSevenC r
   · exact absurd hr (by norm_num)
   · exact absurd hr (by norm_num)
   · exact absurd hr (by norm_num)
-  · exact (onSevenC_spec (r := 3) (by norm_num) onSeven_C_check_3 onSeven_bound_check_3
+  · exact (onSevenC_spec (r := 3) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check3 onSeven_bound_check_3
       (by norm_num)).2
-  · exact (onSevenC_spec (r := 4) (by norm_num) onSeven_C_check_4 onSeven_bound_check_4
+  · exact (onSevenC_spec (r := 4) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check4 onSeven_bound_check_4
       (by norm_num)).2
 
 theorem onSevenF_facts (r : Fin 3) :
@@ -533,11 +528,11 @@ theorem onSevenF_facts (r : Fin 3) :
         Subgroup.zpowers (onSevenLine (onSevenRep (Fin.castLE (by norm_num) r))) ∧
       onSevenLine (onSevenRep (Fin.castLE (by norm_num) r)) ∈ onSevenF r := by
   fin_cases r
-  · exact onSevenF_spec (r := 0) (by norm_num) onSeven_C_check_0 onSeven_F_check_0
+  · exact onSevenF_spec (r := 0) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check0 CertificateChecks.KernelSpor.ONR.f_check0
       (onSevenC_eq 0)
-  · exact onSevenF_spec (r := 1) (by norm_num) onSeven_C_check_1 onSeven_F_check_1
+  · exact onSevenF_spec (r := 1) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check1 CertificateChecks.KernelSpor.ONR.f_check1
       (onSevenC_eq 1)
-  · exact onSevenF_spec (r := 2) (by norm_num) onSeven_C_check_2 onSeven_F_check_2
+  · exact onSevenF_spec (r := 2) (by norm_num) CertificateChecks.KernelSpor.ONR.c_check2 CertificateChecks.KernelSpor.ONR.f_check2
       (onSevenC_eq 2)
 
 theorem onSevenTransporters_spec (r : Fin 5) :

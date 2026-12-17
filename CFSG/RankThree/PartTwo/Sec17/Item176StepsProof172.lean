@@ -9,6 +9,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
 import CFSG.RankThree.PartTwo.Sec17.Item17ParaS
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -70,20 +74,6 @@ theorem mem_of_three_element_sup {L J : Subgroup G}
     Subgroup.mem_subgroupOf] at h3
   exact h3
 
-omit [Finite G] in
-theorem oPrimeResidualOf_eq_bot {D : Subgroup G} (hD : ¬ 3 ∣ Nat.card D) :
-    oPrimeResidualOf 3 D = ⊥ := by
-  rw [eq_bot_iff, oPrimeResidualOf_eq_closure 3 D, Subgroup.closure_le]
-  rintro y ⟨hyD, k, hyk⟩
-  have hcop : Nat.Coprime (3 ^ k) (Nat.card D) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hD)
-  have h1 : orderOf y = 1 := by
-    have := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hyk) (Subgroup.orderOf_dvd_natCard D hyD)
-    rwa [hcop.gcd_eq_one, Nat.dvd_one] at this
-  rw [orderOf_eq_one_iff] at h1
-  rw [SetLike.mem_coe, Subgroup.mem_bot]
-  exact h1
-
 theorem not_three_dvd_card_sup {A : Subgroup G} {a : G}
     (hAa : Subgroup.centralizer (A : Set G) ≤ Subgroup.centralizer ({a} : Set G)) :
     ¬ 3 ∣ Nat.card (pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔
@@ -97,11 +87,6 @@ theorem not_three_dvd_card_sup {A : Subgroup G} {a : G}
   exact Sec6.not_dvd_card_sup Nat.prime_three hON
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _))
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _))
-
-theorem mem_normalizer_of_map_le {X : Subgroup G} {g : G}
-    (h : X.map (MulAut.conj g).toMonoidHom ≤ X) : g ∈ Subgroup.normalizer (X : Set G) := by
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge h ?_)
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 end Proof176Steps
 
@@ -123,7 +108,7 @@ theorem map_xb172_c_le (h142 : Item142R) {A : Subgroup G} {c : G} {L Y₀ : Subg
   set H := Subgroup.normalizer (Subgroup.zpowers c : Set G) with hH
   set Nc := pPrimeCoreOf 3 C with hNc
   set D := delta A (lB A) C with hD
-  have hCH : C ≤ H := centralizer_singleton_le_normalizer_zpowers c
+  have hCH : C ≤ H := ggCentralizer_le_normalizer_zpowers c
   have hDH : D ≤ delta A (lB A) H := Sec14.delta_mono hCH
   have hHD : delta A (lB A) H ≤ D := Proof171Steps.delta_normalizer_le hcA hc
   obtain ⟨Qs, hQs⟩ := maxInvariantPiSubgroups_nonempty H A (piCompl 3)
@@ -179,15 +164,15 @@ theorem map_xb172_c_le (h142 : Item142R) {A : Subgroup G} {c : G} {L Y₀ : Subg
     have hX : xb172 A c = Nc ⊔ L := le_antisymm (sup_le_sup_left hRL _) (sup_le_sup_left hLR _)
     have hgc : Subgroup.zpowers (g * c * g⁻¹) = Subgroup.zpowers c := by
       have h1 : (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers c :=
-        Late.map_conj_eq_of_mem_normalizer hg
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg
       rw [MonoidHom.map_zpowers] at h1
       exact h1
     have hCg : C.map (MulAut.conj g).toMonoidHom = C := by
-      rw [hC, map_centralizer_singleton (MulAut.conj g) c]
-      exact centralizer_singleton_eq_of_zpowers_eq hgc
+      rw [hC, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj g) c]
+      exact centralizer_eq_of_zpowers_eq hgc
     have hNg : Nc.map (MulAut.conj g).toMonoidHom = Nc := by
       rw [hNc, map_pPrimeCoreOf 3 (MulAut.conj g), hCg]
-    have hLg : L.map (MulAut.conj g).toMonoidHom = L := Late.map_conj_eq_of_mem_normalizer (hHL hg)
+    have hLg : L.map (MulAut.conj g).toMonoidHom = L := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hHL hg)
     rw [hX, Subgroup.map_sup, hNg, hLg]
 
 end Point
@@ -209,12 +194,12 @@ theorem step172Perm_of (h142 : Item142R) (h175 : Item175R) (hbal : Step143Balanc
     ·
       have hXb : xb172 A b = pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)) :=
         sup_eq_left.mpr hsp
-      rw [hXb, map_pPrimeCoreOf 3 (MulAut.conj g), map_centralizer_singleton (MulAut.conj g) b]
+      rw [hXb, map_pPrimeCoreOf 3 (MulAut.conj g), Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj g) b]
       exact le_sup_left.trans (hle _ hgb hgb1)
     · by_cases hcp : omegaA A = {Subgroup.zpowers c} ∧ Subgroup.zpowers b = Subgroup.zpowers c
       ·
         obtain ⟨hΩ, hbc⟩ := hcp
-        have hCbc := centralizer_singleton_eq_of_zpowers_eq hbc
+        have hCbc := centralizer_eq_of_zpowers_eq hbc
         have hXbc : xb172 A b = xb172 A c := by
           rw [xb172, xb172, hCbc]
         have hcB : c ∈ B := (Subgroup.zpowers_le.mpr hbB) (hbc ▸ Subgroup.mem_zpowers c)
@@ -224,7 +209,7 @@ theorem step172Perm_of (h142 : Item142R) (h175 : Item175R) (hbal : Step143Balanc
           have hle' : (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom ≤
               Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
             rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
-            exact Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer
+            exact mem_normalizer_zpowers_uc6b
               (h.toSec13Data.A_le_centralizer (hB.1 hgcB))
           exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr
             (h175 G A c L h.toSec15R hΩ g hle')

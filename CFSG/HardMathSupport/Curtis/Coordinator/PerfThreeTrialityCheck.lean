@@ -9,8 +9,8 @@ namespace CFSG.HardMathSupport.Curtis.Coordinator
 
 open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Fischer CFSG.RankThree.Native
 open CFSG.EvenSmallLie.OmegaEight (genArrs)
-open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord wordPerm rep_posWord getElem!_map'
-  letters_of_all mapWord_rep digitsOf)
+open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord wordPerm rep_posWord letters_of_all
+  mapWord_rep digitsOf)
 
 structure TriData where
   qW : Array (List ℕ)

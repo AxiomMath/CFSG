@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1YLayer
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1Basic
 import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Family
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1XBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,20 +29,6 @@ theorem k631a_index_sup_dvd {N O : Subgroup G} (hON : O ≤ normalizer (N : Set 
   rw [h1]
   exact (Subgroup.relIndex_dvd_card _ _).trans
     (dvd_of_eq (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOA).toEquiv))
-
-omit [Finite G] in
-theorem k631a_mem_of_mem_sup_odd {N O : Subgroup G} (hON : O ≤ normalizer (N : Set G))
-    (hO : Odd (Nat.card O)) {y : G} (hy : y ∈ N ⊔ O) {m : ℕ} (hym : y ^ 2 ^ m = 1) : y ∈ N := by
-  have hNA : N ≤ N ⊔ O := le_sup_left
-  have : (N.subgroupOf (N ⊔ O)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNA).2 (sup_le Subgroup.le_normalizer hON)
-  have h1 : y ^ (N.subgroupOf (N ⊔ O)).index ∈ N := by
-    have h2 := Subgroup.pow_index_mem (N.subgroupOf (N ⊔ O)) (⟨y, hy⟩ : ↥(N ⊔ O))
-    exact Subgroup.mem_subgroupOf.1 h2
-  have hodd : Odd (N.subgroupOf (N ⊔ O)).index := hO.of_dvd_nat (k631a_index_sup_dvd hON)
-  have hcop : Nat.Coprime (N.subgroupOf (N ⊔ O)).index (2 ^ m) :=
-    (Nat.coprime_two_right.mpr hodd).pow_right m
-  exact k631a_mem_of_pow_mem hcop h1 (by rw [hym]; exact N.one_mem)
 
 theorem k631a_core_le_normalizer_layer (f : ℕ) (X : Subgroup G) :
     GLAPPrimeCoreOf f X ≤ normalizer (GLAPLayer f X : Set G) := by

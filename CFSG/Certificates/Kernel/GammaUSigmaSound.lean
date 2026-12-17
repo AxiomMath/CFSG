@@ -8,6 +8,10 @@ public import CFSG.Certificates.Kernel.IdxFourCosetSound
 public import CFSG.Certificates.Kernel.IdxFourSiftSound
 public import CFSG.GF2Type.Smith1979.GammaU.SigmaFacts
 public import CFSG.GF2Type.Smith1979.GammaU.SigmaBase
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -49,7 +53,7 @@ theorem sigmaFacts_of (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 n) (hO : O.pr
     exact hrows _ (List.getElem_mem hl)
   have hNGl : ∀ l < (n2Gens i).length, nthD 0 NG l = CFSG.KC.IF4R.packR (n2Gens i)[l]! := by
     intro l hl
-    rw [hNG, nthD_map _ _ _ #[] hl, getD_of_lt _ hl, getElem!_pos _ l hl]
+    rw [hNG, nthD_map _ _ _ #[] hl, Mtx.getD_of_lt _ hl, getElem!_pos _ l hl]
   have hgen : ∀ l < (n2Gens i).length, ∃ U ∈ genGrp (n2Gens i), IsP U (nthD 0 NG l) ∧
       IsP U⁻¹ (look NI l) ∧ ∀ v, U v = linOfRows (n2Gens i)[l]! v := by
     intro l hl
@@ -93,7 +97,7 @@ theorem sigmaFacts_of (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 n) (hO : O.pr
         (look NI ((commPairs i).getD a (0, 0)).1) := by
     intro a ha
     refine ⟨?_, ?_, ?_⟩
-    · rw [getD_of_lt _ ha]
+    · rw [Mtx.getD_of_lt _ ha]
       exact List.getElem_mem ha
     · rw [hPG, pgP, nthD_map _ _ _ (0, 0) ha]
     · rw [hPI, pgI, nthD_map _ _ _ (0, 0) ha]
@@ -229,7 +233,7 @@ theorem sigmaFacts_of (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 n) (hO : O.pr
       exists_noncentral := ?_ }, hP0⟩
   · obtain ⟨y, hy, hyx⟩ := List.mem_iff_getElem.1 (hSOL x hx)
     obtain ⟨U, hU, hUa⟩ := hreachOL y hy
-    exact ⟨U, hU, by rw [hUa, getD_of_lt _ hy, hyx]⟩
+    exact ⟨U, hU, by rw [hUa, Mtx.getD_of_lt _ hy, hyx]⟩
   · have hle : spanOf (sigmaBasis i) ≤ (spanOf (sigmaBasis i)).comap theta0 :=
       Submodule.span_le.2 fun _ ⟨b, hb, hbv⟩ => by
         rw [← hbv]
@@ -264,7 +268,7 @@ theorem sigmaFacts_of (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 n) (hO : O.pr
         rw [Subgroup.closure_le]
         intro U hU
         obtain ⟨l, hl, rfl⟩ := hgenSet U hU
-        refine mem_normalizer_of_conj fun x hx => ?_
+        refine mem_normalizer_of_forall fun x hx => ?_
         rw [genGrp] at hx
         induction hx using Subgroup.closure_induction with
         | mem x hx =>
@@ -336,7 +340,7 @@ theorem sigmaFacts_of (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 n) (hO : O.pr
       obtain ⟨hlt, hweq⟩ := hw a (hlenPG ▸ ha)
       obtain ⟨V, hV, hVP⟩ := wordG_isP hDG _ hlt
       obtain ⟨-, h1, -⟩ := hPGa a ha
-      rw [hweq, ← nthD_eq, h1, getD_of_lt _ ha, hpa] at hVP
+      rw [hweq, ← nthD_eq, h1, Mtx.getD_of_lt _ ha, hpa] at hVP
       exact ((hcomm _ (hcp p hp).1 _ (hcp p hp).2).1.inj hVP) ▸ hV
   ·
     have hmem : CFSG.KC.IF4R.packR thetaRows ∈ TG := by

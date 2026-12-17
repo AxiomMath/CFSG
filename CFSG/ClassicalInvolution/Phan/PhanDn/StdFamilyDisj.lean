@@ -537,12 +537,6 @@ private theorem chainIota_eq_one_of_fork_last {m : ℕ} (hm : 3 ≤ m) (a b : Su
     fin_cases i <;> fin_cases j <;> simp [hA00', hA01', hA10', hA11']
   rw [ha, map_one]
 
-theorem edgeD_lt_of {n : ℕ} (hn : 4 ≤ n) {i j : Fin n} (h : edgeD n i j) : i < j := by
-  rw [edgeD_iff_of_four_le hn] at h
-  rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Fin.lt_def.mpr (by omega)
-  · exact Fin.lt_def.mpr (by omega)
-
 theorem stdThetaAt_eq_chainTheta {m : ℕ} {i : Fin (m + 1)} {j' : Fin m}
     (h : i.val + 1 = j'.val) (hi : i.val < m) :
     stdThetaAt (F := F) (K := K) (f := f) m i j' =
@@ -562,7 +556,7 @@ theorem stdFamilyV_θ_inj (E : QuadExt F K (unitaryInvolution K 2 f)) {m : ℕ} 
       rcases (ggCoxeterMatrixD_eq_three_iff (by omega : 4 ≤ m + 1) i
         (Fin.castSucc j')).1 hM with h | h
       · exact h
-      · exact absurd (edgeD_lt_of (by omega) h) (not_lt.mpr (le_of_lt hij))
+      · exact absurd (CFSG.ClassicalInvolution.PhanDn.edgeD_lt (by omega) h) (not_lt.mpr (le_of_lt hij))
     rw [edgeD_iff_of_four_le (by omega)] at hE
     rcases hE with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · simp only [Fin.val_castSucc] at h1

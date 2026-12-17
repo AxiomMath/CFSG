@@ -147,7 +147,7 @@ theorem isNilpotent_of_le_centralizer_layer_pCores {p : ℕ} (hp : p.Prime)
       rw [← Subgroup.zpowers_le, Subgroup.le_centralizer_iff, CFSG.generalizedFitting.eq_sup]
       exact sup_le (Subgroup.le_centralizer_iff.mp hzF) (Subgroup.le_centralizer_iff.mp hzE)
     exact mem_centralizer_of_mem_fittingSubgroup_of_coprime h2
-      (CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup Q hyFstar) hyp
+      (Quasithin.G8.centralizer_generalizedFitting_le_fitting Q hyFstar) hyp
   let π : ↥Y →* ↥Y ⧸ Subgroup.center ↥Y := QuotientGroup.mk' (Subgroup.center ↥Y)
   have hpq : IsPGroup p (↥Y ⧸ Subgroup.center ↥Y) := by
     intro z

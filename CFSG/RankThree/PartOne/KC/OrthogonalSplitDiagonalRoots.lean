@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalDerivedCentralizer
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryRankOne
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

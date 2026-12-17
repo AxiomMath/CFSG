@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnormal
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltEnd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -13,17 +15,10 @@ open scoped commutatorElement
 variable {V : Type} [CommGroup V] [Finite V]
 
 omit [Finite V] in
-private theorem cbc_isSimpleGroup_alt {X : Subgroup (MulAut V)} {k : ℕ} (hk : 5 ≤ k)
-    (θ : ↥X ≃* alternatingGroup (Fin k)) : IsSimpleGroup ↥X := by
-  have : IsSimpleGroup (alternatingGroup (Fin k)) :=
-    alternatingGroup.isSimpleGroup (by simpa using hk)
-  exact θ.isSimpleGroup
-
-omit [Finite V] in
 theorem cbc_isQuasisimple_alt {X : Subgroup (MulAut V)} {k : ℕ} (hk : 5 ≤ k)
     (θ : ↥X ≃* alternatingGroup (Fin k)) : CFSG.GorensteinWalter.IsQuasisimple ↥X := by
   have hk' : 5 ≤ Nat.card (Fin k) := by simpa using hk
-  have hS : IsSimpleGroup ↥X := cbc_isSimpleGroup_alt hk θ
+  have hS : IsSimpleGroup ↥X := cbs_isSimple hk θ
   have hperf : commutator ↥X = ⊤ := by
     have : Group.IsPerfect (alternatingGroup (Fin k)) :=
       Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top hk')
@@ -85,7 +80,7 @@ omit [Finite V] in
 theorem cbc_le_of_subnormal_meet {H X X' Y : Subgroup (MulAut V)} (hXH : X ≤ H)
     (hX' : (X'.subgroupOf H).IsSubnormal) {k : ℕ} (hk : 5 ≤ k)
     (θ : ↥X ≃* alternatingGroup (Fin k)) (hYX : Y ≤ X) (hYX' : Y ≤ X') (hY : Y ≠ ⊥) : X ≤ X' :=
-  cbc_le_of_simple (cbc_isSimpleGroup_alt hk θ)
+  cbc_le_of_simple (cbs_isSimple hk θ)
     (CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hXH hX') hYX hYX' hY
 
 omit [Finite V] in
@@ -96,91 +91,14 @@ theorem cbc_le_of_normalizes {X X' Y : Subgroup (MulAut V)} {k : ℕ} (hk : 5 �
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simpa using hnorm g g.2 n hn
-  exact cbc_le_of_simple (cbc_isSimpleGroup_alt hk θ) hN.isSubnormal hYX hYX' hY
-
-private theorem cbc_exists_comm_involutions (m : ℕ) (hm : 6 ≤ m) :
-    ∃ a₁ a₂ : alternatingGroup (Fin m), a₁ ^ 2 = 1 ∧ a₂ ^ 2 = 1 ∧ a₁ ≠ 1 ∧ a₂ ≠ 1 ∧
-      a₁ ≠ a₂ ∧ a₁ * a₂ = a₂ * a₁ := by
-  have hcomm : ∀ {a b c d : Fin m}, a ≠ c → a ≠ d → b ≠ c → b ≠ d →
-      Commute (swap a b) (swap c d) := by
-    intro a b c d hac had hbc hbd
-    have : (swap a b).Disjoint (swap c d) := by
-      intro x
-      by_cases hx : x = a ∨ x = b
-      · right
-        apply swap_apply_of_ne_of_ne
-        · rcases hx with rfl | rfl <;> assumption
-        · rcases hx with rfl | rfl <;> assumption
-      · left
-        simp only [not_or] at hx
-        exact swap_apply_of_ne_of_ne hx.1 hx.2
-    exact this.commute
-  let p : ℕ → Fin m := fun i => if h : i < m then ⟨i, h⟩ else ⟨0, by omega⟩
-  have hp : ∀ i j, i < m → j < m → i ≠ j → p i ≠ p j := fun i j hi hj hij h => by
-    simp only [p, hi, hj, dite_true, Fin.mk.injEq] at h
-    exact hij h
-  have h01 := hp 0 1 (by omega) (by omega) (by omega)
-  have h23 := hp 2 3 (by omega) (by omega) (by omega)
-  have h45 := hp 4 5 (by omega) (by omega) (by omega)
-  have hsq : ∀ {a b : Fin m}, a ≠ b → swap a b * swap a b = 1 := fun _ => swap_mul_self _ _
-  have c01_23 := hcomm (a := p 0) (b := p 1) (c := p 2) (d := p 3) (hp 0 2 (by omega) (by omega)
-    (by omega)) (hp 0 3 (by omega) (by omega) (by omega)) (hp 1 2 (by omega) (by omega) (by omega))
-    (hp 1 3 (by omega) (by omega) (by omega))
-  have c01_45 := hcomm (a := p 0) (b := p 1) (c := p 4) (d := p 5) (hp 0 4 (by omega) (by omega)
-    (by omega)) (hp 0 5 (by omega) (by omega) (by omega)) (hp 1 4 (by omega) (by omega) (by omega))
-    (hp 1 5 (by omega) (by omega) (by omega))
-  have c23_45 := hcomm (a := p 2) (b := p 3) (c := p 4) (d := p 5) (hp 2 4 (by omega) (by omega)
-    (by omega)) (hp 2 5 (by omega) (by omega) (by omega)) (hp 3 4 (by omega) (by omega) (by omega))
-    (hp 3 5 (by omega) (by omega) (by omega))
-  have mem1 : swap (p 0) (p 1) * swap (p 2) (p 3) ∈ alternatingGroup (Fin m) := by
-    rw [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap h01,
-      Equiv.Perm.sign_swap h23]
-    decide
-  have mem2 : swap (p 0) (p 1) * swap (p 4) (p 5) ∈ alternatingGroup (Fin m) := by
-    rw [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap h01,
-      Equiv.Perm.sign_swap h45]
-    decide
-  refine ⟨⟨_, mem1⟩, ⟨_, mem2⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply Subtype.ext
-    show (swap (p 0) (p 1) * swap (p 2) (p 3)) ^ 2 = 1
-    rw [c01_23.mul_pow, pow_two, pow_two, hsq h01, hsq h23, mul_one]
-  · apply Subtype.ext
-    show (swap (p 0) (p 1) * swap (p 4) (p 5)) ^ 2 = 1
-    rw [c01_45.mul_pow, pow_two, pow_two, hsq h01, hsq h45, mul_one]
-  · intro h
-    have := congrArg (fun f : alternatingGroup (Fin m) => (f : Perm (Fin m)) (p 0)) h
-    simp only [Perm.mul_apply, OneMemClass.coe_one, Perm.coe_one, id_eq] at this
-    rw [swap_apply_of_ne_of_ne (hp 0 2 (by omega) (by omega) (by omega))
-      (hp 0 3 (by omega) (by omega) (by omega)), swap_apply_left] at this
-    exact h01 this.symm
-  · intro h
-    have := congrArg (fun f : alternatingGroup (Fin m) => (f : Perm (Fin m)) (p 0)) h
-    simp only [Perm.mul_apply, OneMemClass.coe_one, Perm.coe_one, id_eq] at this
-    rw [swap_apply_of_ne_of_ne (hp 0 4 (by omega) (by omega) (by omega))
-      (hp 0 5 (by omega) (by omega) (by omega)), swap_apply_left] at this
-    exact h01 this.symm
-  · intro h
-    have := congrArg (fun f : alternatingGroup (Fin m) => (f : Perm (Fin m)) (p 2)) h
-    simp only [Perm.mul_apply] at this
-    rw [swap_apply_left, swap_apply_of_ne_of_ne (hp 2 4 (by omega) (by omega) (by omega))
-      (hp 2 5 (by omega) (by omega) (by omega)),
-      swap_apply_of_ne_of_ne (hp 2 0 (by omega) (by omega) (by omega))
-        (hp 2 1 (by omega) (by omega) (by omega)),
-      swap_apply_of_ne_of_ne (hp 3 0 (by omega) (by omega) (by omega))
-        (hp 3 1 (by omega) (by omega) (by omega))] at this
-    exact h23.symm this
-  · apply Subtype.ext
-    show (swap (p 0) (p 1) * swap (p 2) (p 3)) * (swap (p 0) (p 1) * swap (p 4) (p 5)) =
-      (swap (p 0) (p 1) * swap (p 4) (p 5)) * (swap (p 0) (p 1) * swap (p 2) (p 3))
-    exact ((Commute.refl (swap (p 0) (p 1))).mul_right c01_45 |>.mul_left
-      (c01_23.symm.mul_right c23_45 |>.symm.symm)).eq
+  exact cbc_le_of_simple (cbs_isSimple hk θ) hN.isSubnormal hYX hYX' hY
 
 omit [Finite V] in
 private theorem cbc_exists_comm_in {Z : Subgroup (MulAut V)} {k : ℕ} (hk : 6 ≤ k)
     (θ : ↥Z ≃* alternatingGroup (Fin k)) :
     ∃ z₁ z₂ : MulAut V, z₁ ∈ Z ∧ z₂ ∈ Z ∧ z₁ ^ 2 = 1 ∧ z₂ ^ 2 = 1 ∧ z₁ ≠ 1 ∧ z₂ ≠ 1 ∧
       z₁ ≠ z₂ ∧ z₁ * z₂ = z₂ * z₁ := by
-  obtain ⟨a₁, a₂, ha1, ha2, ha1n, ha2n, ha12, hac⟩ := cbc_exists_comm_involutions k hk
+  obtain ⟨a₁, a₂, ha1, ha2, ha1n, ha2n, ha12, hac⟩ := cbp_exists_comm_involutions k hk
   have hsq : ∀ a : alternatingGroup (Fin k), a ^ 2 = 1 →
       ((θ.symm a : ↥Z) : MulAut V) ^ 2 = 1 := by
     intro a ha
@@ -385,5 +303,39 @@ theorem EndCfg4.eq_of_alt_le_normalizer {G T Y : Subgroup (MulAut V)} (h2 : Alt2
   have hle : Z ≤ Y := cbc_le_of_normalizes h5 e inf_le_left inf_le_right hmeet hZN
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [Nat.card_congr e.toEquiv, Nat.card_congr θ.toEquiv]
+
+end CFSG.CGT.PushingUpLit.CGT6
+
+end
+
+namespace CFSG.CGT.PushingUpLit.CGT6
+open CFSG
+open Equiv
+variable {V : Type} [CommGroup V] [Finite V]
+
+public theorem _root_.CFSG.CGT.PushingUpLit.CGT6.EndCfg4.normalizes_of_subnormal {G T Y : Subgroup (MulAut V)} (h2 : Alt2Rank1)
+    (h : EndCfg4 G T Y) (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} (hm : 7 ≤ m) (hodd : Odd m)
+    (hY : YAlt Y m) {H : Subgroup (MulAut V)} (hHG : H ≤ G) (hYH : Y ≤ H)
+    (hsub : (Y.subgroupOf H).IsSubnormal) : ∀ x ∈ H, ∀ y ∈ Y, x * y * x⁻¹ ∈ Y := by
+  intro x hx y hy
+  obtain ⟨ε⟩ := hY
+  let e : ↥Y ≃* ↥(Y.map (MulAut.conj x).toMonoidHom) :=
+    Subgroup.equivMapOfInjective Y (MulAut.conj x).toMonoidHom (MulAut.conj x).injective
+  have hY'H : Y.map (MulAut.conj x).toMonoidHom ≤ H := by
+    rintro _ ⟨y', hy', rfl⟩
+    exact H.mul_mem (H.mul_mem hx (hYH hy')) (H.inv_mem hx)
+  have hsub' := cbc_map_conj_subnormal hx hsub
+  rcases cbc_le_or_commute hYH hY'H hsub hsub' (k := m) (by omega) ε with hle | hcomm
+  · have heq : Y = Y.map (MulAut.conj x).toMonoidHom :=
+      Subgroup.eq_of_le_of_card_ge hle (Nat.card_congr e.toEquiv).ge
+    have hmem : x * y * x⁻¹ ∈ Y.map (MulAut.conj x).toMonoidHom :=
+      ⟨y, hy, by simp [MulAut.conj_apply]⟩
+    rwa [← heq] at hmem
+  · exfalso
+    refine h.not_alt_le_centralizer h2 hV hm hodd ⟨ε⟩ (k := m) (by omega) (e.symm.trans ε)
+      (hY'H.trans hHG) fun z hz y' hy' => ?_
+    have hle : Y ≤ Subgroup.centralizer (Y.map (MulAut.conj x).toMonoidHom : Set (MulAut V)) :=
+      Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
+    exact Subgroup.mem_centralizer_iff.mp (hle hy') z hz
 
 end CFSG.CGT.PushingUpLit.CGT6

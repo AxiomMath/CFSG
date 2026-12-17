@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2SporRows3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2SporVacuous3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2SporDatum3
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MonsterD2PRank
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -32,7 +33,7 @@ theorem k1Core_false_of_m11 {R : Sylow 3 X} {A X₀ K : Subgroup X}
     have := Nat.le_of_dvd hpos h3
     omega
   exact hRA (k1Core_sylow_eq_of_le h.toD2Reduced (h.sylow_le_of_not_dvd_card_outer hout)
-    (by rw [Nat.card_congr e'.toEquiv, CFSG.Sporadic.Schreier.m11_card]; norm_num))
+    (by rw [Nat.card_congr e'.toEquiv, CFSG.Sporadic.Mathieu.card_M11]; norm_num))
 
 end M11
 

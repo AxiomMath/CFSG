@@ -140,11 +140,11 @@ theorem ratAll_of_pairing (h : SpanHyp σ k R) (h2 : (2 : K) ≠ 0) {y : RootMod
 
 @[expose] def ratAllSub (k : Subfield K) : Submodule k (RootModule d4 K) where
   carrier := {y | RatAll k y}
-  add_mem' := fun {x y} hx hy l => by rw [Finsupp.add_apply]; exact k.add_mem (hx l) (hy l)
+  add_mem' := fun {x y} hx hy l => by rw [add_apply]; exact k.add_mem (hx l) (hy l)
   zero_mem' := fun l => by simp [k.zero_mem]
   smul_mem' := fun a x hx l => by
     have : a • x = (a : K) • x := rfl
-    rw [this, Finsupp.smul_apply, smul_eq_mul]
+    rw [this, smul_apply, smul_eq_mul]
     exact k.mul_mem a.2 (hx l)
 
 theorem ratAll_of_long (h : SpanHyp σ k R) (h2 : (2 : K) ≠ 0) (g : adjointGroup d4 K)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecOE4D
 public import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,14 +32,14 @@ theorem sup_le_normalizer_iP (hTD : T ≤ normalizer (D : Set G)) :
 theorem vOf_iP_le (hTD : T ≤ normalizer (D : Set G)) : vIP T D p ≤ iP D p := by
   show ⁅omegaOneCenterOf (pCoreOf 2 (iP D p ⊔ T)), iP D p⁆ ≤ iP D p
   rw [commutator_comm]
-  exact Subgroup.le_normalizer_iff_commutator_le_left.mp ((omegaOneCenterOf_le _).trans
+  exact Subgroup.le_normalizer_iff_commutator_le_left.mp ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans
     ((pCoreOf_le 2 _).trans (sup_le_normalizer_iP hTD)))
 
 theorem sup_le_normalizer_vOf_iP (hTD : T ≤ normalizer (D : Set G)) :
     iP D p ⊔ T ≤ normalizer (vIP T D p : Set G) := fun _ hg =>
   show _ ∈ normalizer
     ((⁅omegaOneCenterOf (pCoreOf 2 (iP D p ⊔ T)), iP D p⁆ : Subgroup G) : Set G) from
-  A4.mem_normalizer_commutator
+  mem_normalizer_commutator'
     (EmptyFaithfulMultiple.L3213.sup_le_normalizer_omegaOneCenterOf T (iP D p) hg)
     (sup_le_normalizer_iP hTD hg)
 
@@ -153,7 +156,7 @@ theorem inf_centralizer_vIP_pow (h : HomData T D p e)
   have hTI : T ≤ normalizer (iP D p : Set G) :=
     h.le_normalizer.trans (normalizer_le_normalizer_iP D p)
   have hTC : T ≤ normalizer ((iP D p ⊓ centralizer (V : Set G) : Subgroup G) : Set G) :=
-    OE1.le_normalizer_inf hTI (hTV.trans (OE1.normalizer_le_normalizer_centralizer V))
+    le_normalizer_inf' hTI (hTV.trans (normalizer_le_normalizer_CE V))
   have hOC : pCoreOf 2 (iP D p) ≤ iP D p ⊓ centralizer (V : Set G) :=
     le_inf (pCoreOf_le 2 _) (pCoreOf_iP_le_centralizer_vOf h.le_normalizer)
   rcases le_pow_or_le_of_invariant h.sylow h.le_normalizer h.perfect h.prime h.five_le h.one_le φ
@@ -176,7 +179,7 @@ theorem inf_centralizer_vIP_pow (h : HomData T D p e)
   have hxpu : x ^ p ^ e * u * (x ^ p ^ e)⁻¹ = u := by
     rw [mem_centralizer_of_mem_omegaOneCenterOf hu
       (pCoreOf_iP_le_pCoreOf_sup h.le_normalizer (h.pow_mem_pCoreOf hx)), mul_inv_cancel_right]
-  have hc2 : c ^ 2 = 1 := sq_eq_one_of_mem_omegaOneCenterOf
+  have hc2 : c ^ 2 = 1 := A4.sq_eq_one_of_mem_omegaOneCenterOf
     (EmptyFaithfulMultiple.L3213.vOf_le_omegaOneCenterOf T (iP D p) hcV)
   have hcop : Nat.Coprime (p ^ e) 2 := Nat.Coprime.pow_left e
     ((Nat.coprime_primes h.prime Nat.prime_two).mpr h.prime_ne_two)
@@ -266,7 +269,7 @@ theorem pCoreOf_autOn_vIP_eq_bot (h : HomData T D p e)
   have hxhQ : xh ∈ Q ⊔ Ts := by
     have e' : xh = conjAct V g * th⁻¹ := by rw [hqe]; group
     rw [e']
-    exact mul_mem (mem_sup_left hq) (mem_sup_right
+    exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right
       (inv_mem ⟨⟨t, hTVN ht⟩, mem_subgroupOf.mpr ht, rfl⟩))
   obtain ⟨k, hk⟩ := hQTs ⟨xh, hxhQ⟩
   have hk' : xh ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
@@ -348,7 +351,7 @@ theorem pCoreOf_sup_eq_inf_centralizer (h : HomData T D p e)
   · rintro t ⟨ht, htV⟩
     refine mem_pCoreOf_sup_of_commutator_mem h hI ht fun x hx => ?_
     have h1 : x * t⁻¹ * x⁻¹ ∈ centralizer (V : Set G) :=
-      (mem_normalizer_iff.mp (A4.mem_normalizer_centralizer
+      (mem_normalizer_iff.mp (RankThree.GF2n.mem_normalizer_centralizer
         (hXTV (le_sup_left (b := T) hx))) t⁻¹).mp (inv_mem htV)
     have e' : t * x * t⁻¹ * x⁻¹ = t * (x * t⁻¹ * x⁻¹) := by group
     rw [e']

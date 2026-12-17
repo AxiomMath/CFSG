@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.UnipotentRank
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.PrimeCritical
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.NormalChain
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15418Triple
 public import CFSG.Quasithin.Background.B2FactorizationSolvable
 public import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.Lemma15419
 
 public section
 
@@ -13,13 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 section General
 
 variable {G : Type*} [Group G]
-
-theorem commutator_le_right_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) : ⁅A, B⁆ ≤ B := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact B.mul_mem ((Subgroup.mem_normalizer_iff.mp (h ha) b).mp hb) (B.inv_mem hb)
 
 variable [Finite G]
 
@@ -42,7 +38,7 @@ theorem charTwo_of_isSolvable_of_oddCoreIn_eq_bot {I : Subgroup G} (hsolv : Grou
       CFSG.ComponentClassification.SolvableKernelContainment.perfect_solvable_subsingleton
     exact Subgroup.eq_bot_of_subsingleton _
   have hc := CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot ↥I 2 hcore hlayer
-  rw [charTwo_iff_internal]
+  rw [F6.charTwo_iff_centralizer_le]
   exact hc
 
 theorem isSolvable_of_commutator_le {I S : Subgroup G} (hS : IsSylowTwoOf S I)
@@ -326,8 +322,8 @@ theorem false_of_isSolvable (hsolv : Group.IsSolvable ↥c.I) : False := by
     intro z hz
     have hz' : z ∈ quasithinOmegaOneCenter (baum T) := by
       obtain ⟨hzT, hzC, hz2⟩ := mem_quasithinOmegaOneCenter_iff.mp hz
-      refine mem_quasithinOmegaOneCenter_iff.mpr ⟨(omegaOneCenter_le_eOf' T).trans
-        (eOf_le_baum T) hz, Subgroup.centralizer_le
+      refine mem_quasithinOmegaOneCenter_iff.mpr ⟨(omegaOneCenter_le_eOf T).trans
+        (L15420.eOf_le_baum T) hz, Subgroup.centralizer_le
           (SetLike.coe_subset_coe.mpr inf_le_left) hzC, hz2⟩
     have := mem_conjClosure (Z := quasithinOmegaOneCenter (baum T)) (Subgroup.one_mem c.I) hz'
     simp only [one_mul, inv_one, mul_one] at this
@@ -354,14 +350,14 @@ theorem false_of_isSolvable (hsolv : Group.IsSolvable ↥c.I) : False := by
     rw [hY]
     refine (Subgroup.commutator_mono le_rfl (le_inf ((thompsonJ_le_self _).trans c.baum_le_I)
       hJ)).trans ?_
-    exact commutator_le_right_of_le_normalizer (c.Y_le_I.trans hIK)
+    exact commutator_le_of_le_normalizer_right (c.Y_le_I.trans hIK)
   ·
     have hJI : ∀ W : Subgroup G, W ≤ c.I → W = ⁅W, thompsonJ (baum T)⁆ →
         W ≤ thompsonJ c.I := by
       intro W hW hWJ
       rw [hWJ]
       refine (Subgroup.commutator_mono le_rfl (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT)).trans ?_
-      refine commutator_le_right_of_le_normalizer (hW.trans ?_)
+      refine commutator_le_of_le_normalizer_right (hW.trans ?_)
       exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ c.I)
     have hA : ∀ L ∈ 𝓘, ∃ g ∈ L, (∀ x ∈ L, x ^ 2 ∈ Subgroup.zpowers g) ∧
         ∀ x ∈ L, ∀ y ∈ L, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.zpowers g := by
@@ -392,7 +388,7 @@ theorem false_of_isSolvable (hsolv : Group.IsSolvable ↥c.I) : False := by
     have hXN : c.X₁ ≤ Subgroup.normalizer ((c.Y ⊔ K : Subgroup G) : Set G) := by
       intro x hx
       have hle : (c.Y ⊔ K).map (MulAut.conj x).toMonoidHom ≤ c.Y ⊔ K := by
-        rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hIK (c.X₁_le_I hx))]
+        rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' (hIK (c.X₁_le_I hx))]
         refine sup_le ?_ le_sup_right
         rintro _ ⟨w, hw, rfl⟩
         have e : (MulAut.conj x).toMonoidHom w = (x * w * x⁻¹ * w⁻¹) * w := by

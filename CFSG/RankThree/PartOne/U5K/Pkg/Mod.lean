@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.U5K.Pkg.Rel
 public import CFSG.RankThree.PartOne.S12.Sec153Defs
 import CFSG.RankThree.PartOne.S12.TerminalWeylPerm
 public import CFSG.RankThree.PartOne.U5K.Pkg.Rows
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_psi_k (h15 : Sec15Hyp G p A c L E) (hF : Sec12Facts G p A c L E)
         ((ψ.symm σ : ↥(reflectionGroup p E)) : MulAut E) ∈ torusImage E L) := by
   obtain ⟨h24, -, -⟩ := rows h15 hF hout
   obtain ⟨f₀, -, -, -, ⟨ψ⟩, -⟩ := hout
-  have hLX := torusImage_le_reflectionGroup hF
+  have hLX := K1320.torusImage_le_reflectionGroup hF
   set H : Subgroup (Equiv.Perm (Fin 5)) :=
     ((torusImage E L).subgroupOf (reflectionGroup p E)).map ψ.toMonoidHom with hH
   have hS : Nat.card H = 24 := by
@@ -88,8 +89,8 @@ theorem span_of_five (h15 : Sec15Hyp G p A c L E) (hF : Sec12Facts G p A c L E)
     obtain ⟨m, hm, rfl⟩ := hb
     have hwN : w ∈ Subgroup.normalizer (E : Set G) := hw.2
     have hmem : conjAut E w hwN ∈ reflectionGroup p E :=
-      torusImage_le_reflectionGroup hF (conjAut_mem_torusImage hwN hw.1)
-    exact ⟨conjAut E w hwN m, hN _ hmem m hm, coe_conjAut_apply hwN m⟩
+      K1320.torusImage_le_reflectionGroup hF (Sec138Trans.conjAut_mem_torusImage hwN hw.1)
+    exact ⟨conjAut E w hwN m, hN _ hmem m hm, Equivariance.coe_conjAut hwN m⟩
   have hc' : c ∈ N' := ⟨_, hcN, rfl⟩
   by_cases hNE : N' = E
   · left

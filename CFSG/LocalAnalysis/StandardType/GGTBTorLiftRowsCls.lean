@@ -54,7 +54,7 @@ theorem ggTBTorLift_aDep {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : LargeEv
     have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hM'
     refine ⟨K, inferInstance, inferInstance, hK, hQ', ?_⟩
     rw [show l - 1 - 0 = l + 1 - 2 by omega]
-    exact TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    exact TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TypeA.ggTorusLift_sub_two hp hpK (by omega) (TypeA.slHasSections_of_five_le (by omega)))
   · have hpq : p ∣ 2 ^ lab.n + 1 := by simpa [ggTorM, htag] using hM
     have hrank : lab.rank - 1 - ggTorEnn p lab = ggUnitaryTorusRank p (lab.rank + 1) := by
@@ -82,7 +82,7 @@ theorem ggTBTorLift_aInd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : LargeEv
     have : CharP K 2 := charP_two_of_card hK
     have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hM'
     refine ⟨K, inferInstance, inferInstance, hK, hQ',
-      TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K) ?_⟩
+      TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K) ?_⟩
     rcases Nat.lt_or_ge l 2 with hl1 | hl2
     · obtain rfl : l = 1 := by omega
       exact TypeA.ggTorusLift_two_split hp hp2 hpK
@@ -122,7 +122,7 @@ theorem ggTBTorLift_relA5 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : LargeE
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     obtain ⟨K, _, _, hK, hQ'⟩ := hQ
     have : CharP K 2 := charP_two_of_card hK
-    exact ⟨K, inferInstance, inferInstance, hK, hQ', TypeA.ggTorusLift_of_mulEquiv
+    exact ⟨K, inferInstance, inferInstance, hK, hQ', TableBF4.ggTorusLift_of_mulEquiv
       (TypeA.recipeEquiv (5 + 1) K)
       (TypeA.ggTorusLift_six_nonsplit hp hp2 (by rw [hK]; exact hpn))⟩
   · intro Q hQ
@@ -167,7 +167,7 @@ private theorem ggTBTorLift_twD_two {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   split_ifs at hQ ⊢ with h2
   · obtain ⟨K, _, _, hK, hQ'⟩ := hQ
     have : CharP K 2 := charP_two_of_card (m := n * 2) (by rw [hK, pow_mul])
-    exact ⟨K, inferInstance, inferInstance, hK, hQ', TypeA.ggTorusLift_of_mulEquiv
+    exact ⟨K, inferInstance, inferInstance, hK, hQ', TableBF4.ggTorusLift_of_mulEquiv
       (TypeA.recipeEquiv 2 K)
       (TypeA.ggTorusLift_two_split hp hp2 (by rw [hK]; exact OrthRest.dvd_sq_sub_one hpn))⟩
   all_goals exact absurd rfl h2
@@ -190,7 +190,7 @@ theorem ggTBTorLift_d {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : LargeEvenL
       · obtain ⟨K, _, _, hK, hQ'⟩ := hQ
         have : CharP K 2 := charP_two_of_card hK
         have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpn
-        exact ⟨K, inferInstance, inferInstance, hK, hQ', TypeA.ggTorusLift_of_mulEquiv
+        exact ⟨K, inferInstance, inferInstance, hK, hQ', TableBF4.ggTorusLift_of_mulEquiv
           (TypeA.recipeEquiv 4 K) (TypeA.ggTorusLift_coprime hp hpK (by norm_num)
             (coprime_four hp hp2) (slHasSections_of_four_le hp hpK le_rfl))⟩
       · exact absurd rfl h3
@@ -229,7 +229,7 @@ theorem ggTBTorLift_relD {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : LargeEv
       split_ifs at hQ ⊢ with h3
       · obtain ⟨K, _, _, hK, hQ'⟩ := hQ
         have : CharP K 2 := charP_two_of_card hK
-        exact ⟨K, inferInstance, inferInstance, hK, hQ', TypeA.ggTorusLift_of_mulEquiv
+        exact ⟨K, inferInstance, inferInstance, hK, hQ', TableBF4.ggTorusLift_of_mulEquiv
           (TypeA.recipeEquiv 4 K)
           (TypeA.ggTorusLift_four_nonsplit hp hp2 (by rw [hK]; exact hpn))⟩
       · exact absurd rfl h3

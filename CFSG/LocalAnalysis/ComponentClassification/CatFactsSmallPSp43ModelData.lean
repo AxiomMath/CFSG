@@ -50,3 +50,44 @@ theorem tauFun_tauFun (i j : Fin 45) : tauFun i (tauFun i j) = j := by
   [([false, true], 9), ([false, true, true], 12), ([false, true, false, true, true], 6)]
 
 end CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+end
+
+namespace CertificateChecks.KernelU42Ten
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+public theorem y45_ne_one : y45 ≠ 1 := by decide +kernel
+
+end CertificateChecks.KernelU42Ten
+
+namespace CertificateChecks.KernelU42Ten
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+public theorem y45_pow_five : y45 ^ 5 = 1 := by decide +kernel
+
+end CertificateChecks.KernelU42Ten
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+open scoped commutatorElement
+
+public theorem f45_mul_self : f45 * f45 = 1 := by decide +kernel
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CertificateChecks.KernelU42Ten
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+public theorem orderOf_y45 : orderOf y45 = 5 := by
+  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  exact orderOf_eq_prime y45_pow_five y45_ne_one
+
+end CertificateChecks.KernelU42Ten
+
+namespace CFSG.Quasithin.H13.F431.U42Aut
+open CFSG.ComponentClassification.CatFactsSmall.PSp43 (QA45 QP45 f45)
+
+public theorem f45_inv : f45⁻¹ = f45 := inv_eq_of_mul_eq_one_right RankThree.GF2n.Parrott.f45_mul_self
+
+end CFSG.Quasithin.H13.F431.U42Aut

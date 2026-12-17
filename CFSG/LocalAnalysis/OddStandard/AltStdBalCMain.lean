@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdBalBig
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalCPerm
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalCCore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.WeakClosure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -30,7 +32,7 @@ theorem false_of_hall (h : Setting G L n) (S : Sylow 2 (centralizer (L : Set G))
   have hW : WeaklyClosedInNormalizer (zpowers x) :=
     weaklyClosed_zpowers h.isStandard S hcyc hall hxK hx4
   have hx2z : x ^ 2 = z :=
-    CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977.eq_of_orderOf_eq_two_of_isCyclic d.cyclic
+    LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic d.cyclic
       (pow_mem hxQ 2) d.mem (orderOf_eq_two_of_isConj hx4 (IsConj.refl (x ^ 2))) d.order
   obtain ⟨g, -, hcomm, haK, -⟩ := exists_partner h d
   have haC : g⁻¹ * z * g ∈ centralizer ({z} : Set G) := mem_centralizer_singleton_iff.2 hcomm

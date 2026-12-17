@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLocCore
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLocV
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutGenC
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSStdTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,10 +49,10 @@ theorem f431Local_un_of_std {U P P' : Subgroup C} {z t : C} {V4 V Uc R K : Subgr
     rw [← map_mul, ← map_mul, SL.comm]
   have hTD : A.TD = U.map ε.symm.toMonoidHom := (map_symm_eq_of_map_eq ε hU).symm
   have hcent : (Subgroup.centralizer ({t} : Set C)).map ε.symm.toMonoidHom =
-      Subgroup.centralizer ({ε.symm t} : Set D) := map_centralizer_singleton ε.symm t
+      Subgroup.centralizer ({ε.symm t} : Set D) := lmap_centralizer ε.symm t
   have hsyl0 : IsSylowTwoOf (A.TD ⊓ Subgroup.centralizer ({ε.symm t} : Set D))
       (Subgroup.centralizer ({ε.symm t} : Set D)) := by
-    have := isSylowTwoOf_map_inj ε.symm.toMonoidHom ε.symm.injective SL.sylow_t
+    have := HardMathSupport.Meierfrankenfeld.AGL81.I56.isSylowTwoOf_map ε.symm.toMonoidHom ε.symm.injective SL.sylow_t
     rwa [Subgroup.map_inf _ _ _ ε.symm.injective, ← hTD, hcent] at this
   have hSylt := sylow_cent_K A hgen hcen hodd hsyl0
   have hV4T := lamK_V4_le A hgen ε SV hU

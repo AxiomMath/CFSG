@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitTools
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerIsoCorrSylowGrowth
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public noncomputable section
 
@@ -93,13 +95,6 @@ theorem rangeRestrict_ne_one_of_not_trivial [Finite X] {Y H : Subgroup X} (hYH :
   have h3 := h2 ⟨y, hYH hy⟩ hy
   rwa [mem_zStarIn_subgroupOf_iff hYH] at h3
 
-theorem exists_ne_comm_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ s t : B, s * t ≠ t * s) : ∃ s t : A, s * t ≠ t * s := by
-  obtain ⟨s, t, hst⟩ := h
-  refine ⟨e.symm s, e.symm t, fun h1 => hst ?_⟩
-  have h2 := congrArg e h1
-  rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at h2
-
 theorem hull_data [Finite X] {b a : X} {Y E : Subgroup X} (hC : IsUnbalancingConfig b a Y E)
     [hYn : (Y.subgroupOf (hull Y a E)).Normal] (hodd : OddLieType (Y ⧸ Open.fusionZStar Y))
     (hnot : ∀ p f : ℕ, p.Prime → p ≠ 2 → ¬ LieModel (Y ⧸ Open.fusionZStar Y) .PSL 2 p f) :
@@ -131,14 +126,14 @@ theorem hull_data [Finite X] {b a : X} {Y E : Subgroup X} (hC : IsUnbalancingCon
   let e : GeneralizedFitting.subgroup (conjQuotAction (Y.subgroupOf (hull Y a E))
       (centralPreimage (pPrimeCore 2 (Y.subgroupOf (hull Y a E))))).range ≃*
       Y ⧸ Open.fusionZStar Y := eF.trans (hullSectionEquiv (le_hull_left Y a E))
-  refine ⟨hq, hZ, ⟨eF.isSimpleGroup, ?_, oddLieType_of_mulEquiv e.symm hodd,
-    fun p f hp hp2 hm => hnot p f hp hp2 (LieType.CurtisTits.lieModel_of_mulEquiv e hm), ?_⟩,
+  refine ⟨hq, hZ, ⟨eF.isSimpleGroup, ?_, RankTwoOddLie.oddLieType_of_equiv e.symm hodd,
+    fun p f hp hp2 hm => hnot p f hp hp2 (LieModel.of_mulEquiv e hm), ?_⟩,
     ?_, ?_⟩
-  · exact exists_ne_comm_of_mulEquiv eF hS.2
+  · exact nonabelian_of_mulEquiv eF hS.2
   · refine ⟨MonoidHom.rangeRestrict _ ⟨a, mem_hull_elem Y a E⟩, ?_, ?_⟩
     · rw [← orderOf_injective _ (MonoidHom.range _).subtype_injective]
       exact hαa
-    · rw [oddCore_eq_pPrimeCore_two]
+    · rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
       exact ne_bot_of_le_map_subtype hE1 hEcore
   · rw [← orderOf_injective _ (MonoidHom.range _).subtype_injective]
     exact hαa

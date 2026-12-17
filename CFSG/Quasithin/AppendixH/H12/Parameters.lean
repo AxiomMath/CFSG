@@ -39,7 +39,7 @@ private theorem mem_fixV_of_model {c : List ℕ} (hc : ValidN 12 c)
     · intro h
       apply Multiplicative.toAdd.injective
       rw [hθ w, hwadd, decN_mulVec hc.1, h]
-  rw [CFSG.Quasithin.H.mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+  rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
   exact ((θ.injective.eq_iff).symm).trans (key.trans beq_iff_eq.symm)
 
 private def w3 : List ℕ := [1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0]
@@ -187,7 +187,7 @@ theorem betaH_eq_eight
   have haM : a ∈ ρ.range := Subgroup.map_le_range ρ L (ψ gy).2
   have haU : a ∈ centSub U := by
     intro u hu
-    exact (CFSG.Quasithin.H.mem_fixV_zpowers_iff (x := a)).mp hu
+    exact (mem_fixV_zpowers_iff_apply (g := a)).mp hu
   have hres : twoResidual (ρ.range ⊓ centSub U) ≠ ⊥ := by
     intro hbot
     have hpg : IsPGroup 2 ↥(ρ.range ⊓ centSub U) := twoResidual_eq_bot_iff.mp hbot

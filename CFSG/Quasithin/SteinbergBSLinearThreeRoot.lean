@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOvergroup
 public import CFSG.Quasithin.SteinbergBSCubicPair
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -170,18 +175,6 @@ theorem mem_projCenter_iff {g : projectiveSL 3 F} :
     rw [hx, hz]
     exact mem_map_of_mem _ (mem_uniCenter.2 ⟨y, rfl⟩)
 
-theorem exists_formula_of_not_mem_semilinear [Finite F] {r : MulAut (projectiveSL 3 F)}
-    (hr : r ∉ semilinearAutGroup 3 F) :
-    ∃ (D : GL (Fin 3) F) (σ : F ≃+* F), r = conjAut 3 F D * fieldAut 3 F σ * dualAut 3 F := by
-  obtain ⟨-, hgen⟩ := automorphism_generation (K := F) (n := 3) (by norm_num)
-  obtain ⟨D, σ, ε, hε, hrε⟩ := hgen r
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hε with rfl | rfl
-  · refine absurd ?_ hr
-    rw [hrε, pow_zero, mul_one]
-    exact mul_mem (linearAutGroup_le_semilinearAutGroup (conjAut_mem_linearAutGroup D))
-      (fieldAut_mem_semilinearAutGroup σ)
-  · exact ⟨D, σ, by rw [hrε, pow_one]⟩
-
 @[expose] noncomputable def gammaZero (F : Type) [Field F] [CharP F 2] :
     MulAut (projectiveSL 3 F) :=
   conjAut 3 F (SpecialLinearGroup.toGL (wJ : SL(3, F))) * dualAut 3 F
@@ -287,7 +280,7 @@ theorem upperTriangular_of_semilinear_normalizes {A : GL (Fin 3) F} {σ : F ≃+
     have hmap : (projStabilizer (flagSpace 3 F d)).map
         (conjAut 3 F A * fieldAut 3 F σ).toMonoidHom =
         projStabilizer ((flagSpace 3 F d).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) F))) := by
-      rw [CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul, h8,
+      rw [map_mulAut_mul, h8,
         CFSG.QuasithinUnique.Setup.X7Sec.coordImage_flagSpace, h7]
     have hle : projUnitriangular 3 F ≤
         projStabilizer ((flagSpace 3 F d).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) F))) := by
@@ -295,7 +288,7 @@ theorem upperTriangular_of_semilinear_normalizes {A : GL (Fin 3) F} {σ : F ≃+
       exact CFSG.QuasithinUnique.Setup.X7Sec.projUnitriangular_le_projStabilizer_flag d
     obtain ⟨m, hm, hW⟩ := eq_flagSpace_of_invariant
       (CFSG.QuasithinUnique.Setup.X7Sec.invariant_of_projUnitriangular_le hle)
-    have hdim := CFSG.QuasithinUnique.Setup.Family.finrank_map_mulVecLin_gl A (flagSpace 3 F d)
+    have hdim := finrank_map_mulVecLin_gl A (flagSpace 3 F d)
     rw [hW, finrank_flagSpace hm, finrank_flagSpace hd] at hdim
     rw [hW, hdim]
   intro i j hij
@@ -329,13 +322,6 @@ theorem map_projUnitriangular_gammaZero [CharP F 2] :
     show gammaZero F _ = _
     rw [gammaZero_apply, add_assoc, CharTwo.add_self_eq_zero, add_zero]
 
-theorem map_inv_eq_of_map_eq {G : Type*} [Group G] {X : Subgroup G} {e : MulAut G}
-    (h : X.map e.toMonoidHom = X) : X.map e⁻¹.toMonoidHom = X := by
-  conv_lhs => rw [← h]
-  rw [← CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul, inv_mul_cancel]
-  ext x
-  simp
-
 theorem exists_eq_semilinear_mul_gammaZero [Finite F] [CharP F 2]
     {α : MulAut (projectiveSL 3 F)}
     (hαU : (projUnitriangular 3 F).map α.toMonoidHom = projUnitriangular 3 F)
@@ -356,8 +342,8 @@ theorem exists_eq_semilinear_mul_gammaZero [Finite F] [CharP F 2]
     exact mul_mem hAσ (inv_mem (linearAutGroup_le_semilinearAutGroup
       (conjAut_mem_linearAutGroup _)))
   have hβU : (projUnitriangular 3 F).map β.toMonoidHom = projUnitriangular 3 F := by
-    rw [hβ, CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul,
-      map_inv_eq_of_map_eq map_projUnitriangular_gammaZero, hαU]
+    rw [hβ, map_mulAut_mul,
+      map_inv_of_map_eq map_projUnitriangular_gammaZero, hαU]
   obtain ⟨B, τ, hβeq⟩ := mem_semilinearAutGroup_iff.1 hβs
   rw [hβeq] at hβU
   refine ⟨B, τ, upperTriangular_of_semilinear_normalizes hβU, ?_⟩
@@ -544,20 +530,6 @@ theorem projUpperTriangular_ne_top : projUpperTriangular 3 F ≠ ⊤ := by
   rw [h1]
   infer_instance
 
-theorem finrank_coordImage {n : ℕ} (σ : F ≃+* F) (W : Submodule F (Fin n → F)) :
-    Module.finrank F (coordImage σ W) = Module.finrank F W := by
-  let j : W ≃+ coordImage σ W :=
-    { toFun := fun w => ⟨fun i => σ (w.1 i), coord_mem_coordImage w.2⟩
-      invFun := fun v => ⟨fun i => σ.symm (v.1 i), v.2⟩
-      left_inv := fun w => by ext i; simp
-      right_inv := fun v => by ext i; simp
-      map_add' := fun v w => by ext i; simp }
-  have h := rank_eq_of_equiv_equiv (σ : F → F) j σ.bijective (fun r w => by
-    refine Subtype.ext (funext fun i => ?_)
-    show σ (((r • w : W) : Fin n → F) i) = (σ r • (j w : coordImage σ W) : Fin n → F) i
-    simp [j])
-  rw [Module.finrank, Module.finrank, h]
-
 theorem map_projStabilizer_of_typeExchanging (D : GL (Fin 3) F) (σ : F ≃+* F)
     (W : Submodule F (Fin 3 → F)) :
     (projStabilizer W).map (conjAut 3 F D * fieldAut 3 F σ * dualAut 3 F).toMonoidHom =
@@ -577,9 +549,9 @@ theorem map_projStabilizer_of_typeExchanging (D : GL (Fin 3) F) (σ : F ≃+* F)
       (projStabilizer W).map (dualAut 3 F).toMonoidHom = projStabilizer (dotOrth W) :=
     fun W => htrans.2.2.2.2.2.2.2.2.1 W
   refine ⟨?_, ?_⟩
-  · rw [CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul,
-      CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul, h9, h8, h7]
-  · rw [CFSG.QuasithinUnique.Setup.Family.finrank_map_mulVecLin_gl, finrank_coordImage,
+  · rw [map_mulAut_mul,
+      map_mulAut_mul, h9, h8, h7]
+  · rw [finrank_map_mulVecLin_gl, HardMathSupport.Curtis.UnitaryLevi.LinA.finrank_coordImage',
       finrank_dotOrth]
 
 end Parabolics
@@ -588,17 +560,12 @@ section Inner
 
 variable {G : Type*} [Group G]
 
-theorem aut_mul_conj_mul_inv (s : MulAut G) (x : G) :
-    s * MulAut.conj x * s⁻¹ = MulAut.conj (s x) := by
-  ext m
-  simp [MulAut.conj_apply]
-
 theorem apply_mem_of_mem_normalizer_conj
     (hι : Function.Injective (MulAut.conj : G →* MulAut G)) {X : Subgroup G} {e : MulAut G}
     (he : e ∈ normalizer ((X.map (MulAut.conj : G →* MulAut G) : Subgroup (MulAut G)) :
       Set (MulAut G))) {x : G} (hx : x ∈ X) : e x ∈ X := by
   have h1 := (mem_normalizer_iff.1 he (MulAut.conj x)).1 (mem_map_of_mem _ hx)
-  rw [aut_mul_conj_mul_inv] at h1
+  rw [Fischer.mul_conj_mul_inv] at h1
   exact (mem_map_iff_mem hι).1 h1
 
 theorem map_eq_of_mem_normalizer_conj
@@ -612,30 +579,6 @@ theorem map_eq_of_mem_normalizer_conj
     refine ⟨e⁻¹ x, apply_mem_of_mem_normalizer_conj hι (inv_mem he) hx, ?_⟩
     show e (e⁻¹ x) = x
     rw [← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply]
-
-theorem mem_normalizer_of_map_conj_eq {X : Subgroup G} {g : G}
-    (h : X.map (MulAut.conj g).toMonoidHom = X) : g ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-    have h2 : y = x := by simpa using h1
-    rwa [← h2]
-
-theorem map_conj_map_conj (X : Subgroup G) (k : G) :
-    (X.map (MulAut.conj : G →* MulAut G)).map (MulAut.conj (MulAut.conj k)).toMonoidHom =
-      (X.map (MulAut.conj k).toMonoidHom).map (MulAut.conj : G →* MulAut G) := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  refine MonoidHom.ext fun u => ?_
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, map_mul, map_inv]
 
 theorem forall_mem_map_iff_central {H : Type*} [Group H] {Z U : Subgroup G}
     (h : ∀ x, x ∈ Z ↔ x ∈ U ∧ ∀ y ∈ U, x * y = y * x) (f : G →* H)
@@ -653,13 +596,6 @@ theorem forall_mem_map_iff_central {H : Type*} [Group H] {Z U : Subgroup G}
     rw [← map_mul, ← map_mul] at h1
     exact h1
 
-theorem map_conj_inv_map_conj (Y : Subgroup G) (c : G) :
-    (Y.map (MulAut.conj c⁻¹).toMonoidHom).map (MulAut.conj c).toMonoidHom = Y := by
-  rw [← CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul, ← map_mul, mul_inv_cancel,
-    map_one]
-  ext y
-  simp
-
 theorem config_map_conj [Finite G] {I A R B : Subgroup G} [I.Normal] {x : G} (hxA : x ∈ A)
     (hKR : I ⊔ R = A) (hR : IsSylowOf 2 R A) (hRB : R ≤ B) (hBA : B < A)
     (hBmax : ∀ Y : Subgroup G, R ≤ Y → Y < A → Y ≤ B) :
@@ -672,7 +608,7 @@ theorem config_map_conj [Finite G] {I A R B : Subgroup G} [I.Normal] {x : G} (hx
   have hinj : Function.Injective (MulAut.conj x).toMonoidHom := (MulAut.conj x).injective
   have hinv : ∀ Y : Subgroup G,
       (Y.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x)⁻¹.toMonoidHom = Y := fun Y => by
-    rw [← CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul, inv_mul_cancel]
+    rw [← map_mulAut_mul, inv_mul_cancel]
     ext y
     simp
   have hmapN : ∀ {N : Subgroup G} {g : G}, g ∈ normalizer (N : Set G) →
@@ -707,7 +643,7 @@ theorem config_map_conj [Finite G] {I A R B : Subgroup G} [I.Normal] {x : G} (hx
       rw [← hAφ']
       exact (map_lt_map_iff_of_injective (MulAut.conj x)⁻¹.injective).2 hYA
     have h3 := map_mono (f := (MulAut.conj x).toMonoidHom) (hBmax _ h1 h2)
-    rwa [← CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul, mul_inv_cancel,
+    rwa [← map_mulAut_mul, mul_inv_cancel,
       show Y.map (1 : MulAut G).toMonoidHom = Y by ext y; simp] at h3
 
 end Inner
@@ -722,7 +658,7 @@ theorem le_normalizer_inf_inner {S X : Subgroup (MulAut (projectiveSL 3 F))}
     (hSX : S ≤ normalizer (X : Set (MulAut (projectiveSL 3 F)))) :
     S ≤ normalizer ((X ⊓ inner (projectiveSL 3 F) : Subgroup _) :
       Set (MulAut (projectiveSL 3 F))) :=
-  le_normalizer_of_forall_conj_mem fun s hs y hy =>
+  LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun s hs y hy =>
     mem_inf.2 ⟨(mem_normalizer_iff.1 (hSX hs) y).1 (mem_inf.1 hy).1,
       (inner_normal _).conj_mem y (mem_inf.1 hy).2 s⟩
 
@@ -745,21 +681,6 @@ theorem exists_typeExchanging_mem [Finite F] [CharP F 2]
   have h6 := sup_le (hBmax Y₁ h1 h3) (hBmax Y₂ h2 h4)
   rw [h5] at h6
   exact lt_irrefl A (lt_of_le_of_lt h6 hBA)
-
-theorem isSylowOf_exists_map_conj {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P P' D : Subgroup G} (hP : IsSylowOf p P D) (hP' : IsSylowOf p P' D) :
-    ∃ x ∈ D, P' = P.map (MulAut.conj x).toMonoidHom := by
-  obtain ⟨Q, rfl⟩ := hP
-  obtain ⟨Q', rfl⟩ := hP'
-  obtain ⟨d, hd⟩ := MulAction.exists_smul_eq D Q Q'
-  refine ⟨d, d.2, ?_⟩
-  rw [← hd, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-  ext y
-  constructor
-  · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-    exact ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-  · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-    exact ⟨_, ⟨z, hz, rfl⟩, rfl⟩
 
 theorem standard_position_confinement [Finite F] [CharP F 2]
     {A R B : Subgroup (MulAut (projectiveSL 3 F))}
@@ -789,7 +710,7 @@ theorem standard_position_confinement [Finite F] [CharP F 2]
   have hBorelN : (projUpperTriangular 3 F).map MulAut.conj ≤ normalizer
       (((projUnitriangular 3 F).map MulAut.conj : Subgroup (MulAut (projectiveSL 3 F))) :
         Set (MulAut (projectiveSL 3 F))) := by
-    refine le_normalizer_of_forall_conj_mem ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
     rintro _ ⟨b, hb, rfl⟩ _ ⟨u, hu, rfl⟩
     rw [← hNU] at hb
     refine ⟨b * u * b⁻¹, (mem_normalizer_iff.1 hb u).1 hu, ?_⟩
@@ -804,7 +725,7 @@ theorem standard_position_confinement [Finite F] [CharP F 2]
         Subgroup (MulAut (projectiveSL 3 F))) : Set (MulAut (projectiveSL 3 F))) := by
       rw [h]
       exact hKA ⟨p, rfl⟩
-    exact mem_normalizer_of_map_conj_eq (map_eq_of_mem_normalizer_conj hι (mem_inf.1 h1).2)
+    exact mem_normalizer_of_map_conj_eq' (map_eq_of_mem_normalizer_conj hι (mem_inf.1 h1).2)
   have hBI : B ⊓ inner (projectiveSL 3 F) < inner (projectiveSL 3 F) := by
     refine lt_of_le_of_ne inf_le_right fun h => ?_
     have h1 : A ≤ B := by
@@ -914,7 +835,7 @@ theorem standard_position_confinement [Finite F] [CharP F 2]
     show MulAut.conj (e u * u⁻¹) ∈ E ⊓ inner (projectiveSL 3 F)
     have hcomm : MulAut.conj (e u * u⁻¹) =
         e * (MulAut.conj u * e⁻¹ * (MulAut.conj u)⁻¹) := by
-      rw [map_mul, map_inv, ← aut_mul_conj_mul_inv]
+      rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv]
       group
     have huR : MulAut.conj u ∈ R := by
       have h1 : MulAut.conj u ∈ R ⊓ inner (projectiveSL 3 F) := by
@@ -984,7 +905,7 @@ theorem qrc_linear_three_diagram_actors_confine_normal_elementary_subgroups_to_t
     rwa [← MonoidHom.range_eq_map] at h2
   obtain ⟨x, hxI, hx⟩ := isSylowOf_exists_map_conj hUI hRI
   obtain ⟨k, rfl⟩ := hxI
-  refine ⟨k, hx.trans (map_conj_map_conj _ k), ?_⟩
+  refine ⟨k, hx.trans (g5_conj_conj_map _ k), ?_⟩
   set c : MulAut (projectiveSL 3 F) := MulAut.conj k with hc
   have hcA : c⁻¹ ∈ A := inv_mem (hKA ⟨k, rfl⟩)
   obtain ⟨hKR', hR', hRB', hBA', hBmax'⟩ :=
@@ -1015,23 +936,23 @@ theorem qrc_linear_three_diagram_actors_confine_normal_elementary_subgroups_to_t
   have hU' : R.map (MulAut.conj c⁻¹).toMonoidHom ⊓ inner (projectiveSL 3 F) =
       (projUnitriangular 3 F).map MulAut.conj := by
     conv_lhs => rw [← hIc c⁻¹]
-    rw [← map_inf_eq _ _ _ (hinjc _), hx, ← CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul,
+    rw [← map_inf_eq _ _ _ (hinjc _), hx, ← map_mulAut_mul,
       ← map_mul, inv_mul_cancel, map_one]
     ext y
     simp
   obtain ⟨hB', hBI', hE'⟩ := standard_position_confinement hKR' hR' hRB' hBA' hBmax' hU'
   have hback : ∀ Y : Subgroup (MulAut (projectiveSL 3 F)),
       (Y.map (MulAut.conj c⁻¹).toMonoidHom).map (MulAut.conj c).toMonoidHom = Y :=
-    fun Y => map_conj_inv_map_conj Y c
+    fun Y => conj_inv_conj Y c
   have hZk : (((uniCenter F).map (proj 3 F)).map MulAut.conj).map (MulAut.conj c).toMonoidHom =
       (((uniCenter F).map (proj 3 F)).map (MulAut.conj k).toMonoidHom).map MulAut.conj :=
-    map_conj_map_conj _ k
+    g5_conj_conj_map _ k
   refine ⟨?_, ?_, ?_, fun E hER hRE hE => ?_⟩
   ·
     rw [← hback B, hB', map_inf_eq _ _ _ (hinjc c), hAc,
       Subgroup.map_equiv_normalizer_eq _ (MulAut.conj c), hx]
   ·
-    rw [← map_conj_map_conj, ← hBI', map_inf_eq _ _ _ (hinjc c), hback B, hIc c]
+    rw [← g5_conj_conj_map, ← hBI', map_inf_eq _ _ _ (hinjc c), hback B, hIc c]
   ·
     intro y
     rw [← hZk, hx]

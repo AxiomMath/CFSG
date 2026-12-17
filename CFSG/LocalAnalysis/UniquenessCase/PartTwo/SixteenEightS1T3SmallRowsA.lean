@@ -110,7 +110,7 @@ private theorem s16t3_exists_good_vector_omegaMinus6 (h : S16gRowCtx D V₀ V L 
       simpa using h3.symm
   have hXp : IsPGroup 3 (B.map D.M.subtype) := hBp.map D.M.subtype
   have hXc : ¬ IsCyclic (B.map D.M.subtype) :=
-    SpLift.not_isCyclic_map D.M.subtype D.M.subtype_injective hBc
+    not_isCyclic_map D.M.subtype D.M.subtype_injective hBc
   have hXM : B.map D.M.subtype ≤ D.M := Subgroup.map_subtype_le B
   have hXx : B.map D.M.subtype ≤ Subgroup.centralizer ({x.val} : Set G) := by
     rintro z ⟨b, hb, rfl⟩
@@ -139,7 +139,7 @@ theorem S16gRowCtx.false_of_omegaMinus6_Z7 (h : S16gRowCtx D V₀ V L hV)
     exact absurd (Nat.prime_three.dvd_of_dvd_pow h3dvd) (by norm_num)
   have hKnc : ¬ IsMulCommutative ↥(lBar V₀ V hV L) := by
     intro hc
-    exact CFSG.LocalAnalysis.GLTheoremA.SFM12.not_all_commute_of_quasisimple h.quasi
+    exact GLTheoremA.S11.y10xD_not_comm h.quasi
       (fun a b => hc.is_comm.comm a b)
   have hz : Odd (Nat.card (Subgroup.center ↥(lBar V₀ V hV L))) := by
     rw [TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hKnc, Subgroup.card_bot]

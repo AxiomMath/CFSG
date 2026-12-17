@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148LRowF4
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LRowU4
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LRowSzTits
 import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -34,7 +35,7 @@ theorem rowU419_D4 (hq : IsQuasisimple X) {f : ℕ}
   have hs : IsSimpleGroup X := by
     have := hsimp
     exact e.isSimpleGroup
-  obtain ⟨hfm, hout⟩ := Ronan148L.rowU3_D4 hs (Census.exists_ne_of_isQuasisimple hq) hm
+  obtain ⟨hfm, hout⟩ := Ronan148L.rowU3_D4 hs (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq) hm
     hc.pow_three hc.ne_one hc.le_autFix hc.isSubnormal hc.odd hc.one_lt π hπ hker
   subst hfm
   refine Or.inr ⟨K, inferInstance, inferInstance, hK, σ, hσ, e, ?_⟩
@@ -44,7 +45,7 @@ theorem rowU419_D4 (hq : IsQuasisimple X) {f : ℕ}
 
 theorem rowsU419Six : RowsU419Six := by
   intro X _ _ hq hZ hX
-  have hna := Census.exists_ne_of_isQuasisimple hq
+  have hna := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
   rcases hX with (⟨n, hn, ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩⟩ |
       ⟨f, hm | hm | hm | hm | hm⟩) | ⟨n, hn, hX⟩
   ·
@@ -63,7 +64,7 @@ theorem rowsU419Six : RowsU419Six := by
     apply NoCfgU419.rowU419
     rcases (show n = 1 ∨ 2 ≤ n by omega) with rfl | hn2
     · refine noCfgU419_of_two_pow_nine (M := 720) ?_ (by decide)
-      rw [Nat.card_congr φ.toEquiv, Sec8.Item812Res2.card_projSp_two_one]
+      rw [Nat.card_congr φ.toEquiv, PGLModel.card_projSp_two_two]
     · have hs : IsSimpleGroup X := by
         have := Sec21.isSimpleGroup_projSp_two hn2
         exact φ.isSimpleGroup

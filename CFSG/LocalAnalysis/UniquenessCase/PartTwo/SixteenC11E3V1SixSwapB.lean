@@ -12,7 +12,7 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {W W' : Type} [CommGroup W] [Finite W] [CommGroup W'] [Finite W']
   {M L : Subgroup (MulAut W)} {L' : Subgroup (MulAut W')} {κ : W →* W'} {e : ↥L' →* ↥L}
 
-private theorem s1611e3_fixV_map (h : SixHyp M L L' κ e) {n : MulAut W} (hn : n ∈ M)
+public theorem s1611e3_fixV_map (h : SixHyp M L L' κ e) {n : MulAut W} (hn : n ∈ M)
     {w : W} (hw : w ∈ fixV L) : n w ∈ fixV L := by
   rw [mem_fixV] at hw ⊢
   intro ℓ hℓ

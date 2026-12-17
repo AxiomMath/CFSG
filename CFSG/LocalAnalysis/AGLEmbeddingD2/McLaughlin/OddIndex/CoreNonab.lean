@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreComb
 public import CFSG.RankThree.PartOne.MB3.FixedPoint
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -372,22 +373,6 @@ theorem le_U_of_all_fix {S : Subgroup G} (hS : S ∈ C.𝒮)
       _ = C.a * x := by group
   exact C.mem_U (C.le_M S hS hxS) (a_mem_conjClass C.Y C.a) hcomm
 
-theorem comm_aux {s t P P' : G} (h1 : P * t = t * P) (h2 : P' * s = s * P')
-    (h3 : P * P' = P' * P) :
-    (s * P) * (t * P') * (s * P)⁻¹ * (t * P')⁻¹ = s * t * s⁻¹ * t⁻¹ := by
-  have e1 : (s * P) * (t * P') = s * t * (P * P') := by
-    calc s * P * (t * P') = s * (P * t) * P' := by group
-      _ = s * (t * P) * P' := by rw [h1]
-      _ = s * t * (P * P') := by group
-  have e2 : (t * P') * (s * P) = t * s * (P * P') := by
-    calc t * P' * (s * P) = t * (P' * s) * P := by group
-      _ = t * (s * P') * P := by rw [h2]
-      _ = t * s * (P' * P) := by group
-      _ = t * s * (P * P') := by rw [h3]
-  calc (s * P) * (t * P') * (s * P)⁻¹ * (t * P')⁻¹
-      = ((s * P) * (t * P')) * ((t * P') * (s * P))⁻¹ := by group
-    _ = s * t * s⁻¹ * t⁻¹ := by rw [e1, e2]; group
-
 theorem false_of_orbits {S : Subgroup G} (hS : S ∈ C.𝒮) {b b' : G}
     (hb : b ∈ conjClass C.Y C.a) (hb' : b' ∈ conjClass C.Y C.a)
     (hbne : cj b S ≠ S) (hb'ne : cj b' S ≠ S) (hU : ∀ x ∈ S, x ∈ C.U → x = 1)
@@ -441,7 +426,7 @@ theorem false_of_orbits {S : Subgroup G} (hS : S ∈ C.𝒮) {b b' : G}
       unfold kap; group
     have hk2 : kap b' y = y * ((b' * y * b'⁻¹) * (b' * (b' * y * b'⁻¹) * b'⁻¹)) := by
       unfold kap; group
-    have hcomm := comm_aux hPy hP'x hPP
+    have hcomm := commutator_mul_mul_eq hPy hP'x hPP
     rw [← hk1, ← hk2] at hcomm
     have hmemU : x * y * x⁻¹ * y⁻¹ ∈ C.U := by
       rw [← hcomm]

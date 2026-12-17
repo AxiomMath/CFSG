@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofCasesTools
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -25,27 +29,17 @@ theorem mem_center_pCoreOf_of_mem_zTwenty_core {A M L N : Subgroup G} {c : G} {T
   have hF : CFSG.generalizedFitting ↥(kTwenty M c ⊔ T) = CFSG.pCore 2 ↥(kTwenty M c ⊔ T) := by
     obtain ⟨P, hP, hP2, hMP⟩ := hT.mem_scriptM.1.1
     exact generalizedFitting_eq_of_pCoreOf_le hT.charTwoType ⟨P, hP, hP2, hMP⟩ hXM
-      ((pCoreOf_le_of_isSylowOf hT.sylow).trans le_sup_right)
+      ((CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow).trans le_sup_right)
   have hTKT : CFSG.ABGLocalTools.IsSylowOf 2 T (kTwenty M c ⊔ T) :=
     hT.sylow.of_le le_sup_right hXM
   obtain ⟨w, hw, rfl⟩ := omegaZOf_le_omegaZOf_pCoreOf hF hTKT hz
-  rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff] at hw
+  rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff] at hw
   refine ⟨w.2, fun o ho => ?_⟩
   have h := congrArg Subtype.val (Subgroup.mem_center_iff.mp hw.1 ⟨o, ho⟩)
   simp only [Subgroup.coe_mul] at h
   show (w : G) * o * (w : G)⁻¹ = o
   rw [← h]
   group
-
-omit [Finite G] in
-theorem commutator_le_left_of_le_normalizer {H K : Subgroup G}
-    (hKH : K ≤ Subgroup.normalizer (H : Set G)) : ⁅H, K⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  rw [commutatorElement_def]
-  have : k * h⁻¹ * k⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hKH hk) _).mp (H.inv_mem hh)
-  rw [show h * k * h⁻¹ * k⁻¹ = h * (k * h⁻¹ * k⁻¹) by group]
-  exact H.mul_mem hh this
 
 @[expose] noncomputable def toSL {K : Subgroup G} {F : Type} [Field F]
     (α : ↥K →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)) :
@@ -161,14 +155,10 @@ theorem false_of_module_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   exact false_of_sTwenty_eq_core hT hTN hS hcore
 
 omit [Finite G] in
-theorem mem_pCore_iff_mem_pCoreOf_two {K : Subgroup G} (x : ↥K) :
-    x ∈ CFSG.pCore 2 ↥K ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff x).symm
-
-omit [Finite G] in
 theorem toSL_eq_one_iff_mem {K : Subgroup G} {F : Type} [Field F]
     {α : ↥K →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)} (hαk : α.ker = CFSG.pCore 2 ↥K)
     (k : ↥K) : toSL α k = 1 ↔ (k : G) ∈ CFSG.Open.pCoreOf 2 K := by
-  rw [toSL_eq_one_iff, ← MonoidHom.mem_ker, hαk, mem_pCore_iff_mem_pCoreOf_two]
+  rw [toSL_eq_one_iff, ← MonoidHom.mem_ker, hαk, Quasithin.szN4_mem_pCore_iff]
 
 theorem commutator_mem_c134Q_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     (hT : Ctx20 G A M L N c T) {z k : G} (hz : z ∈ zTwenty T) (hk : k ∈ kTwenty M c) :

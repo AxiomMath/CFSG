@@ -45,6 +45,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -71,12 +72,6 @@ theorem trialityKappa_mul_perm_mul : trialityKappa * TwistTag.D4.perm * triality
     TwistTag.D4.perm.symm := by
   decide
 
-theorem cartan_perm_mul {τ : Tag} {π π' : Equiv.Perm (Fin τ.rank)}
-    (hπ : ∀ i j, τ.cartan (π i) (π j) = τ.cartan i j)
-    (hπ' : ∀ i j, τ.cartan (π' i) (π' j) = τ.cartan i j) (i j : Fin τ.rank) :
-    τ.cartan ((π * π') i) ((π * π') j) = τ.cartan i j := by
-  rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hπ, hπ']
-
 variable (K : Type) [Field K]
 
 @[expose] def trialityTransposition : ModGL TwistTag.D4.tag K :=
@@ -95,7 +90,7 @@ theorem trialityTranspositionAut_apply (g : ModGL TwistTag.D4.tag K) :
 theorem trialityTransposition_mul_self :
     trialityTransposition K * trialityTransposition K = 1 := by
   rw [trialityTransposition, permModuleMap_mul trialityKappa_cartan K trialityKappa_cartan
-      (cartan_perm_mul trialityKappa_cartan trialityKappa_cartan)]
+      (HardMathSupport.Dickson.DefCharOuter.Export.cartan_mul_perm trialityKappa_cartan trialityKappa_cartan)]
   exact (permModuleMap_congr _ K trialityKappa_mul_self fun i j => rfl).trans
     (permModuleMap_one K _)
 
@@ -123,14 +118,14 @@ theorem trialityTranspositionAut_diagramMap :
       permModuleMap hρ K := by
     rw [trialityTransposition, diagramMap_eq_permModuleMap,
       permModuleMap_mul trialityKappa_cartan K TwistTag.D4.cartan_perm
-        (cartan_perm_mul trialityKappa_cartan TwistTag.D4.cartan_perm),
+        (HardMathSupport.Dickson.DefCharOuter.Export.cartan_mul_perm trialityKappa_cartan TwistTag.D4.cartan_perm),
       permModuleMap_mul _ K trialityKappa_cartan
-        (cartan_perm_mul (cartan_perm_mul trialityKappa_cartan TwistTag.D4.cartan_perm)
+        (HardMathSupport.Dickson.DefCharOuter.Export.cartan_mul_perm (HardMathSupport.Dickson.DefCharOuter.Export.cartan_mul_perm trialityKappa_cartan TwistTag.D4.cartan_perm)
           trialityKappa_cartan)]
     exact permModuleMap_congr _ K trialityKappa_mul_perm_mul hρ
   have h2 : diagramMap TwistTag.D4 K * permModuleMap hρ K = 1 := by
     rw [diagramMap_eq_permModuleMap, permModuleMap_mul TwistTag.D4.cartan_perm K hρ
-        (cartan_perm_mul TwistTag.D4.cartan_perm hρ)]
+        (HardMathSupport.Dickson.DefCharOuter.Export.cartan_mul_perm TwistTag.D4.cartan_perm hρ)]
     exact (permModuleMap_congr _ K (mul_inv_cancel TwistTag.D4.perm) fun i j => rfl).trans
       (permModuleMap_one K _)
   rw [trialityTranspositionAut_apply, trialityTransposition_inv, h1]
@@ -234,7 +229,7 @@ theorem trialityTranspositionAut_yUnit (i : Fin TwistTag.D4.tag.rank) (c : K) :
 theorem trialityTranspositionAut_trialityOuterTorus (σ : K ≃+* K) (hσ : σ ^ 3 = 1) (a : Kˣ) :
     trialityTranspositionAut K (trialityOuterTorus K σ a) = trialityOuterTorus K (σ ^ 2) a := by
   have h3 : ∀ x : K, σ (σ (σ x)) = x := fun x => by
-    rw [← ringEquiv_pow_three_apply, hσ]
+    rw [← iter_three, hσ]
     rfl
   have h4 : Units.map (σ ^ 2).toRingHom.toMonoidHom (Units.map (σ ^ 2).toRingHom.toMonoidHom a) =
       Units.map σ.toRingHom.toMonoidHom a := Units.ext (by
@@ -272,7 +267,7 @@ theorem mem_orbitField_sq_iff (σ : K ≃+* K) (hσ : σ ^ 3 = 1) (a : Fin Twist
     c ∈ orbitField TwistTag.D4 K (σ ^ 2).toRingHom a ↔
       c ∈ orbitField TwistTag.D4 K σ.toRingHom a := by
   have h3 : ∀ x : K, σ (σ (σ x)) = x := fun x => by
-    rw [← ringEquiv_pow_three_apply, hσ]
+    rw [← iter_three, hσ]
     rfl
   obtain ⟨n, hn⟩ := a
   have hn' : n < 2 := hn
@@ -301,7 +296,7 @@ theorem trialityTranspositionAut_orbitX (σ : K ≃+* K) (hσ : σ ^ 3 = 1)
     trialityTranspositionAut K (orbitX TwistTag.D4 K σ.toRingHom a ⟨c, hc⟩) =
       orbitX TwistTag.D4 K (σ ^ 2).toRingHom a ⟨c, hc'⟩ := by
   have h3 : ∀ x : K, σ (σ (σ x)) = x := fun x => by
-    rw [← ringEquiv_pow_three_apply, hσ]
+    rw [← iter_three, hσ]
     rfl
   rw [coe_orbitX, coe_orbitX, map_list_prod, List.map_map]
   obtain ⟨n, hn⟩ := a
@@ -340,7 +335,7 @@ theorem trialityTranspositionAut_orbitY (σ : K ≃+* K) (hσ : σ ^ 3 = 1)
     trialityTranspositionAut K (orbitY TwistTag.D4 K σ.toRingHom a ⟨c, hc⟩) =
       orbitY TwistTag.D4 K (σ ^ 2).toRingHom a ⟨c, hc'⟩ := by
   have h3 : ∀ x : K, σ (σ (σ x)) = x := fun x => by
-    rw [← ringEquiv_pow_three_apply, hσ]
+    rw [← iter_three, hσ]
     rfl
   rw [coe_orbitY, coe_orbitY, map_list_prod, List.map_map]
   obtain ⟨n, hn⟩ := a

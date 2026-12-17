@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item187NFixOrder
 public import CFSG.GroupTheory.ABGLocalTools.FrobeniusFixedPoints
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,10 +60,6 @@ private theorem sum_conj_eq {M : Type*} [AddCommMonoid M] (F : Subgroup H) [Fint
     simpa using congrArg Subtype.val hab
   exact Fintype.sum_bijective _ (Finite.injective_iff_bijective.mp hinj) _ _ (fun _ => rfl)
 
-private theorem nsmul_eq_self_of_odd {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {n : ℕ}
-    (hn : Odd n) (x : M) : n • x = x := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2), ZMod.natCast_eq_one_iff_odd.mpr hn, one_smul]
-
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 private noncomputable def fixProj (ρ : Representation (ZMod 2) H V) (F : Subgroup H)
@@ -83,7 +81,7 @@ private theorem fixProj_mul_self (ρ : Representation (ZMod 2) H V) (F : Subgrou
     _ = ∑ _f : F, fixProj ρ F := Finset.sum_congr rfl fun f _ => fixProj_mul_of_mem ρ F f.2
     _ = fixProj ρ F := by
         rw [Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card]
-        exact nsmul_eq_self_of_odd hodd _
+        exact odd_nsmul_eq_self hodd _
 
 private theorem fixProj_apply_of_fixed (ρ : Representation (ZMod 2) H V) (F : Subgroup H)
     [Fintype F] (hodd : Odd (Nat.card F)) {v : V} (hv : ∀ f : F, ρ (f : H) v = v) :
@@ -92,7 +90,7 @@ private theorem fixProj_apply_of_fixed (ρ : Representation (ZMod 2) H V) (F : S
   rw [LinearMap.sum_apply]
   simp only [hv, Finset.sum_const, Finset.card_univ]
   rw [← Nat.card_eq_fintype_card]
-  exact nsmul_eq_self_of_odd hodd v
+  exact odd_nsmul_eq_self hodd v
 
 private theorem fixProj_apply_mem (ρ : Representation (ZMod 2) H V) (F : Subgroup H)
     [Fintype F] {f : H} (hf : f ∈ F) (v : V) : ρ f (fixProj ρ F v) = fixProj ρ F v := by

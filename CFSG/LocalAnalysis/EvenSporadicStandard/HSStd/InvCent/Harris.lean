@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.InnEquiv
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.LemmaR
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.NormalClosure
 import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,7 +19,7 @@ theorem harris311_of_cat (h : CatHarrisAS) : Harris311 := by
   intro G _ _ hK hO t ht ⟨e⟩
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hnab : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a :=
-    exists_noncommute_of_center_eq_bot (alternatingGroup.center_eq_bot (by simp))
+    exists_ne_comm_of_center_eq_bot (alternatingGroup.center_eq_bot (by simp))
   have hR := rhyp_mulAut hnab
   have hL : centralizerDerived t =
       (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))).range.map

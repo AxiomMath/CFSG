@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81P5
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -185,7 +188,7 @@ theorem exists_y (h3 : ∀ c : H, c⁻¹ * (h.a * d.sigma) * c ≠ d.sigma)
       _ = h.a := by rw [h2, mul_one]
   obtain ⟨y₁, hy₁U, hy₁⟩ := exists_U_conj_of_orbit hv I F hne1 ⟨n₁, hn₁N, hn₁⟩
     (fun m hm => conj_sigma_cases hv I F h3 hm)
-  rw [Eight.conj_mul_distrib] at hy₂
+  rw [conj_mul_distrib] at hy₂
   rcases conj_a_cases I.sy I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 I.c F (hUN hy₂U) with
     ha2 | ha2
   ·
@@ -206,10 +209,10 @@ theorem exists_y (h3 : ∀ c : H, c⁻¹ * (h.a * d.sigma) * c ≠ d.sigma)
         (conj_z_of_conj_a hv I F (hUN hy₁U)).1 ha1, hy₁⟩
     · have hz1 := (conj_z_of_conj_a hv I F (hUN hy₁U)).2 ha1
       have hya : (y₁ * y₂)⁻¹ * h.a * (y₁ * y₂) = h.a := by
-        rw [Eight.conj_mul_right, ha1, hz2]
+        rw [conj_mul_right, ha1, hz2]
       refine ⟨y₁ * y₂, mem_S_of_mem_U hv (mul_mem hy₁U hy₂U) hya, hya, ?_, ?_⟩
-      · rw [Eight.conj_mul_right, hz1, ha2]
-      · rw [Eight.conj_mul_right, hy₁, Eight.conj_mul_distrib, Eight.conj_mul_distrib, ha2, hz2,
+      · rw [conj_mul_right, hz1, ha2]
+      · rw [conj_mul_right, hy₁, conj_mul_distrib, conj_mul_distrib, ha2, hz2,
           hσ2, ← d.z_comm_a]
 
 omit hv in
@@ -244,7 +247,7 @@ theorem y_nontrivial_D (hDg : CF81Diag) {y : H} (hyS : y ∈ h.S)
       rwa [inv_inv] at this
   have hwN : rhoS hyS ∈ normalizer ((Seven.rhoImg h.J h.D : Subgroup _) :
       Set (MulAut (h.J ⧸ pPrimeCore 2 h.J))) := by
-    refine Eight.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine StandardType.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨⟨e, heN⟩, he, rfl⟩ := hx
     have heD := mem_subgroupOf.mp he
     have h1 : (rhoS hyS)⁻¹ * Eight.oddBarAction h.J ⟨e, heN⟩ * rhoS hyS =

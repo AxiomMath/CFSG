@@ -92,3 +92,29 @@ theorem even_small_lie_of_children (h1 : ChildG2F4) (h2 : Child2E6) (h3 : ChildS
   · exact (h9 G L hset hc hD).elim
 
 end CFSG.EvenSmallLie
+
+end
+
+namespace CFSG.EvenSmallLie.OmegaEight.Stage1
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem exists_involution_mem_centralizer (hset : StandardSetting G L) :
+    ∃ t ∈ centralizer (L : Set G), orderOf t = 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := centralizer (L : Set G)) 2
+    (even_iff_two_dvd.mp hset.standard.2.1)
+  exact ⟨c, c.2, by rwa [orderOf_coe]⟩
+
+end CFSG.EvenSmallLie.OmegaEight.Stage1
+
+namespace CFSG.ComponentClassification.StandardRecognition.CatalogRoute
+open CFSG.Blueprint
+open CFSG.Blueprint.NativeSporadic
+open CFSG.Blueprint.Recognition
+
+public theorem catalog_of_evenSporadicOutcome {X : Type} [Group X] (h : EvenSporadicOutcome X) :
+    Catalog X := by
+  rcases h with h | h | h | h | h | h | h <;> exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
+
+end CFSG.ComponentClassification.StandardRecognition.CatalogRoute

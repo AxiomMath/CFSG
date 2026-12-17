@@ -77,9 +77,4 @@ theorem cutHom_cutEmb {b : ℕ} (hb : b ∈ I) (A : GL (Fin (b - spFlagPrev I b)
     rw [coe_spFlagCutHom]
     exact spFlagCutMat_spFlagCutEmb _ _ _ A)
 
-include htI in
-theorem resHom_resEmb (hmax : ∀ c ∈ I, c ≤ t) (c : StatedSp (r - t) K) :
-    spFlagResHom hI htI ⟨spFlagResEmb t c, spFlagResEmb_mem hI hmax c⟩ = c :=
-  spFlagResHom_resEmb hI htI hmax c
-
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Sp

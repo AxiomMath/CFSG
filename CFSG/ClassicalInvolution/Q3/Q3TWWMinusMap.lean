@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TWWMinus
 public import CFSG.ClassicalInvolution.Q3.Q3TWInputs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_twistedLayer_three {b c : GaloisField 3 1}
     intro h
     have : (3 : ℕ) ∣ 2 := (CharP.cast_eq_zero_iff (GaloisField 3 1) 3 2).mp (by exact_mod_cast h)
     omega
-  obtain ⟨inst, ⟨D⟩⟩ := exists_kleinData_free (p := 3) (f := 1) (by norm_num) (by norm_num) hirr
+  obtain ⟨inst, ⟨D⟩⟩ := WeakCT.SU4.exists_kleinData (p := 3) (f := 1) (by norm_num) (by norm_num) hirr
   have hcardK : Nat.card (GaloisField 3 (2 * 1)) = (3 ^ 1) ^ 2 := by
     rw [GaloisField.card 3 (2 * 1) (by norm_num)]
     norm_num

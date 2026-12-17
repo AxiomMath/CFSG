@@ -15,8 +15,8 @@ theorem lieOther_of_mulEquiv (p : ℕ) (S S' : Type) [Group S] [Group S'] (e : S
     (h : (∃ r : ℕ, r ≠ p ∧ LieChar r S) ∧ ¬ LieChar p S) :
     (∃ r : ℕ, r ≠ p ∧ LieChar r S') ∧ ¬ LieChar p S' := by
   obtain ⟨⟨r, hrp, ⟨τ, n, f, hm⟩⟩, hL⟩ := h
-  exact ⟨⟨r, hrp, ⟨τ, n, f, GSThmB.OddQuot.lieModel_of_equiv e hm⟩⟩, fun ⟨τ', n', f', hm'⟩ =>
-    hL ⟨τ', n', f', GSThmB.OddQuot.lieModel_of_equiv e.symm hm'⟩⟩
+  exact ⟨⟨r, hrp, ⟨τ, n, f, Blueprint.LieModel.of_mulEquiv e hm⟩⟩, fun ⟨τ', n', f', hm'⟩ =>
+    hL ⟨τ', n', f', Blueprint.LieModel.of_mulEquiv e.symm hm'⟩⟩
 
 section Certified
 

@@ -186,7 +186,7 @@ theorem inf_eq_bot_or_exists_conj_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠
         L₂ = (blockEmb K p f n 2 1 (by omega)).range.map (MulAut.conj g).toMonoidHom ∧
         i₁ = g * blockEmb K p f n 2 0 (by omega) (negOneSU K p f) * g⁻¹ ∧
         i₂ = g * blockEmb K p f n 2 1 (by omega) (negOneSU K p f) * g⁻¹ := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hcc : suMat i₁ * suMat i₂ = suMat i₂ * suMat i₁ := by
     rw [← suMat_mul, ← suMat_mul, hc.eq]
   rcases inf_eq_bot_or_exists_su_frame hK h2 hn3 h₁.coe_mul_self h₂.coe_mul_self hcc
@@ -217,7 +217,7 @@ theorem lemma_6_5_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {hn : 2 ≤ 
       (i₂ ∉ Subgroup.centralizer (L₁ : Set (Su K p f n)) ∧
         ∃ θ : Su K p f 3 →* Su K p f n, Function.Injective θ ∧ θ.range = L₁ ⊔ L₂ ∧
           (B12 K p f).map θ = L₁ ∧ (B23 K p f).map θ = L₂) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hcc : suMat i₁ * suMat i₂ = suMat i₂ * suMat i₁ := by
     rw [← suMat_mul, ← suMat_mul, hc.eq]
   rcases inf_eq_bot_or_exists_conj_su hK hp hn3 h₁ h₂ hc hne with hV | ⟨g, e₁, e₂, -, hi₂⟩
@@ -256,7 +256,7 @@ theorem lemma_6_5_su_involutions (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) 
       (B12 K p f).map θ = L₁ ∧ (B23 K p f).map θ = L₂ ∧
       θ (embSUid (unitaryInvolution K p f) 2 (negOneSU K p f)) = i₁ ∧
       θ (embSUid (unitaryInvolution K p f) 0 (negOneSU K p f)) = i₂ := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hcc : suMat i₁ * suMat i₂ = suMat i₂ * suMat i₁ := by
     rw [← suMat_mul, ← suMat_mul, hc.eq]
   rcases inf_eq_bot_or_exists_conj_su hK hp hn3 h₁ h₂ hc hne with hV | ⟨g, e₁, e₂, hi₁, hi₂⟩
@@ -317,7 +317,7 @@ theorem exists_isLongRootSU2_third (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2
     (hc : Commute i₁ i₂) (hne : i₁ ≠ i₂)
     (hnot : i₂ ∉ Subgroup.centralizer (L₁ : Set (Su K p f n))) :
     ∃ L₃ : Subgroup (Su K p f n), IsLongRootSU2 K p f hn L₃ (i₁ * i₂) ∧ L₃ ≤ L₁ ⊔ L₂ := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hcc : suMat i₁ * suMat i₂ = suMat i₂ * suMat i₁ := by
     rw [← suMat_mul, ← suMat_mul, hc.eq]
   rcases inf_eq_bot_or_exists_conj_su hK hp hn3 h₁ h₂ hc hne with hV | ⟨g, e₁, e₂, hi₁, hi₂⟩
@@ -401,21 +401,6 @@ theorem commute_or_unitaryBlockStandardPair (hK : Nat.card K = (p ^ f) ^ 2) (hp 
   · exact Or.inl ((mem_centralizer_iff_forall_comm_su hK hp hn3 h₁ h₂ hc hne).mp hmem)
   · exact Or.inr ⟨hmem, unitaryBlockStandardPair_of_not_mem_centralizer hK hp hn3 h₁ h₂ hc hne
       hmem⟩
-
-theorem unitaryBlockStandardPair_map {X Y : Type} [Group X] [Group Y] {W U V : Subgroup X}
-    (h : UnitaryBlockStandardPair K p f W U V) (φ : X →* Y) (hφ : Function.Injective φ) :
-    UnitaryBlockStandardPair K p f (W.map φ) (U.map φ) (V.map φ) := by
-  obtain ⟨θ, c, hrange, hker, h'⟩ := h
-  refine ⟨φ.comp θ, c, ?_, ?_, ?_⟩
-  · rw [MonoidHom.range_comp, hrange]
-  · rwa [MonoidHom.ker_comp_of_injective θ φ hφ]
-  · rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · left
-      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
-      exact ⟨rfl, rfl⟩
-    · right
-      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
-      exact ⟨rfl, rfl⟩
 
 end Main
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarSquareEigen
 public import Mathlib.LinearAlgebra.Dual.Lemmas
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -58,7 +59,7 @@ theorem exists_bilin_split_equiv (h2 : (2 : K) ≠ 0) (hB : B.IsAlt) (hBnd : B.N
   obtain ⟨A', hA'⟩ : ∃ A' : Module.End K V, A' = (A : Module.End K V) := ⟨_, rfl⟩
   rw [← hA'] at hAA hTB ⊢
   have hc : IsCompl (eigenPlus l A') (eigenMinus l A') :=
-    isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA)
+    isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA)
   have horth : ∀ v ∈ eigenPlus l A', ∀ w ∈ eigenMinus l A', B v w = 0 :=
     fun v hv w hw => bilin_eq_zero_of_eigen_one h2 hTB hv hw
   have horth' : ∀ v ∈ eigenMinus l A', ∀ w ∈ eigenPlus l A', B v w = 0 :=
@@ -204,7 +205,7 @@ theorem exists_bilin_dual_action [FiniteDimensional K V] (hB : B.IsAlt) {W₁ W�
     fun y v => by rw [hθ]; exact hΨapp y _
   obtain ⟨gmap, hgmap⟩ : ∃ gmap : Module.End K W₂, gmap = e.symm.toLinearMap ∘ₗ θ := ⟨_, rfl⟩
   have hspec : ∀ (y : W₂) (v : W₁), B ((gmap y : W₂) : V) (v : V) = θ y v := fun y v => by
-    rw [← hΨapp, ← heΨ, hgmap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [← hΨapp, ← heΨ, hgmap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply]
   have hgmapinj : Function.Injective gmap := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -255,7 +256,7 @@ theorem exists_bilin_paired_equiv [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) (
   obtain ⟨A', hA'⟩ : ∃ A' : Module.End K V, A' = (A : Module.End K V) := ⟨_, rfl⟩
   rw [← hA'] at hAA hTB ⊢
   have hc : IsCompl (eigenPlus l A') (eigenMinus l A') :=
-    isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA)
+    isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA)
   have hisoP : ∀ v ∈ eigenPlus l A', ∀ w ∈ eigenPlus l A', B v w = 0 :=
     fun v hv w hw => bilin_eq_zero_of_eigen_neg_plus h2 hTB hv hw
   have hisoM : ∀ v ∈ eigenMinus l A', ∀ w ∈ eigenMinus l A', B v w = 0 :=

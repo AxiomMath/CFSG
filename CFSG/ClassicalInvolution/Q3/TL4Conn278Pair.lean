@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Lay
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -77,7 +78,7 @@ theorem hypOmegaGen_restrict_of (X : Subgroup G) (hLX : ∀ L ∈ Λ, L ≤ X)
     have hKJ : K ≠ J := fun h => hne (by rw [h])
     obtain ⟨h1', h2'⟩ := h4 K hK J hJ hKJ
     have hcard : Nat.card ↥(K.subgroupOf X ⊓ J.subgroupOf X) = Nat.card ↥(K ⊓ J) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKX)).toEquiv
     rw [hcard]
     refine ⟨h1', fun h => ?_⟩

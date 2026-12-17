@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NoncentralPoint
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -95,7 +96,7 @@ theorem degree64_central_point [Finite G] [FiniteDimensional (ZMod 2) V] {D₁ :
     rw [mul_assoc, inv_mul_eq_iff_eq_mul] at h1
     exact h1.symm
   have hLD : ∀ s, ptLevi he hb φ s ∈ normalizer (D₁ : Set G) := fun s =>
-    mem_normalizer_of_map_le (by
+    mem_normalizer_of_map_conj_le (by
       rintro _ ⟨d, hd, rfl⟩
       exact hD₁n _ (ptLevi_mem_normalizer he hb φ hzC hz s) d hd)
   set act : bilinIsometryGroup (b.restrict 𝔼) →* MulAut D₁ :=
@@ -114,7 +115,7 @@ theorem degree64_central_point [Finite G] [FiniteDimensional (ZMod 2) V] {D₁ :
       (ptQuad e) (polarBilin_ptQuad he) ((ptSub φ z hb e).subgroupOf D₁) θ hconj hsurj hfaith act
       hact
   have hmemC : ∀ {x : G}, x ∈ C.map D₁.subtype ↔ ∃ h : x ∈ D₁, (⟨x, h⟩ : D₁) ∈ C :=
-    mem_map_subtype_iff
+    mem_map_subtype_iff_exists_mem
   set τ₁ : G → 𝔼 × ZMod 2 := fun g => if h : g ∈ D₁ then τ ⟨g, h⟩ else 0 with hτ₁def
   have hτ₁ : ∀ (g : G) (h : g ∈ D₁), τ₁ g = τ ⟨g, h⟩ := fun g h => by
     simp only [hτ₁def, h, ↓reduceDIte]

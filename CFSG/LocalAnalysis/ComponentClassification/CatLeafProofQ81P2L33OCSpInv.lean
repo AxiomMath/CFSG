@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33OCSpLin
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33OCSp
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOddSymplectic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -170,7 +172,7 @@ theorem exists_fixed_odd_statedSp {K : Type} [Field K] [Finite K] (hK : ringChar
       ∃ T : Set (StatedProj (StatedSp r K)), (∀ t ∈ T, α t = t ∧ Odd (orderOf t)) ∧
         2 ∣ Nat.card (closure T) := fun β hβ ⟨T, hT, h2⟩ => by
     have hcongr : MulAut.congr (projectiveStatedEquiv hr1) α = β := MulEquiv.ext fun y => by
-      rw [congr_apply_eq, hβ, MulEquiv.apply_symm_apply]
+      rw [congr_apply', hβ, MulEquiv.apply_symm_apply]
     exact CatLeafProof.Q81P2.exists_odd_congr (projectiveStatedEquiv hr1) α
       (by rw [hcongr]; exact hT) h2
   obtain ⟨A, σ, hα', hσ2, ⟨d, hd⟩, hlin, -⟩ :=
@@ -202,7 +204,7 @@ theorem exists_fixed_odd_statedSp {K : Type} [Field K] [Finite K] (hK : ringChar
 theorem oddSpHigherRow : OddSpHigherRow := by
   intro Y _ _ hY _ _ a ha hP
   obtain ⟨n, p, f, hn, hp2, ⟨hp, hf, -⟩, K, _, _, hK, ⟨e⟩⟩ := hY
-  have : CharP K p := GSThmB.Cent516.charP_of_card hp hK
+  have : CharP K p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hK
   have hchar : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
   have : Finite (StatedProj (StatedSp n K)) := Finite.of_equiv _ e.toEquiv
   have hα2 : MulAut.congr e a ^ 2 = 1 := by

@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.Algebra.Group.PUnit
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -40,13 +41,6 @@ theorem derivedSeries_succ_eq_of_finite [Finite P] :
   calc Subgroup.derivedSeries P i = Subgroup.derivedSeries P j := hf
     _ ≤ Subgroup.derivedSeries P (i + 1) := Subgroup.derivedSeries_antitone P hlt
 
-theorem subgroup_eq_bot_of_perfect_of_solvable {D : Subgroup P} (hDD : ⁅D, D⁆ = D)
-    [Group.IsSolvable D] : D = ⊥ := by
-  by_contra hne
-  have : Nontrivial D := (Subgroup.bot_or_nontrivial D).resolve_left hne
-  have : Group.IsPerfect D := Subgroup.isPerfect_iff.mpr hDD
-  exact Group.IsPerfect.not_isSolvable D inferInstance
-
 theorem PerfectCoreThree.of_isSolvable [Group.IsSolvable P] : PerfectCoreThree P :=
   fun _ h => Or.inl (eq_bot_of_succ_eq h)
 
@@ -77,7 +71,7 @@ theorem perfectCoreThree_of_two {P A B : Type*} [Group P] [Group A] [Group B] (f
       have hDK : D ≤ f₁.ker ⊓ f₂.ker := le_inf hA0 hB0
       have : Group.IsSolvable D :=
         Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hDK)
-      exact subgroup_eq_bot_of_perfect_of_solvable hDD
+      exact eq_bot_of_perfect_of_isSolvable hDD
     · right
       rw [e₂] at hB3
       exact hB3.trans (Subgroup.card_map_dvd D f₂)

@@ -10,39 +10,13 @@ open scoped commutatorElement
 
 namespace CFSG.GH74.GLS.Stage1.Thm3.Sec6.P49H
 
-theorem oPrimeResidual_two_normal (X : Type*) [Group X] : (oPrimeResidual 2 X).Normal := by
-  constructor
-  intro n hn g
-  unfold oPrimeResidual at hn ⊢
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨k, hk⟩ := hx
-    apply Subgroup.subset_closure
-    refine ⟨k, ?_⟩
-    rw [conj_pow, hk]
-    group
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-    have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ha
-
 section Generic
 
 variable {Y : Type} [Group Y]
 
-theorem isPGroup_le_oPrimeResidual {H : Subgroup Y} (hH : IsPGroup 2 H) : H ≤ oPrimeResidual 2 Y := by
-  intro x hx
-  obtain ⟨k, hk⟩ := hH ⟨x, hx⟩
-  exact Subgroup.subset_closure ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem le_oPrimeResidual_of_quasisimple [Finite Y] {Kb : Subgroup Y} (hKq : IsQuasisimple ↥Kb) : Kb ≤ oPrimeResidual 2 Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (oPrimeResidual 2 Y).Normal := oPrimeResidual_two_normal Y
+  have : (oPrimeResidual 2 Y).Normal := Sec7.Leaf.oPrimeResidual_normal_two Y
   set M : Subgroup ↥Kb := (oPrimeResidual 2 Y).subgroupOf Kb with hM
   have : M.Normal := Subgroup.Normal.subgroupOf inferInstance Kb
   obtain ⟨S⟩ : Nonempty (Sylow 2 ↥Kb) := inferInstance
@@ -74,18 +48,10 @@ theorem le_oPrimeResidual_of_quasisimple [Finite Y] {Kb : Subgroup Y} (hKq : IsQ
   exact this
 
 
-theorem exists_sylow_eq_of_isSylowOf_top [Finite Y] {T : Subgroup Y} (hT : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤) :
-    ∃ P : Sylow 2 Y, (P : Subgroup Y) = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, hP, hdvd⟩ := (CFSG.ABGLocalTools.isSylowOf_iff (G := Y) (p := 2) (P := T) (K := ⊤)).1
-    (by convert hT)
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hP.toSylow hdvd, rfl⟩
-
 theorem exists_conj_mem_sylow [Finite Y] {T : Subgroup Y} (hT : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤) {g : Y}
     {k : ℕ} (hg : g ^ (2 ^ k) = 1) : ∃ y : Y, y * g * y⁻¹ ∈ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P0, hP0⟩ := exists_sylow_eq_of_isSylowOf_top hT
+  obtain ⟨P0, hP0⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hT
   have hz : IsPGroup 2 (zpowers g) :=
     IsPGroup.of_card_dvd_pow (n := k) (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one hg)
   obtain ⟨P', hP'⟩ := hz.exists_le_sylow
@@ -215,7 +181,7 @@ theorem card_inf_sup {Kb : Subgroup Y} (hKn : Kb.Normal) {T : Subgroup Y}
     have h1 : (Nat.card ↥(Kb ⊔ D) * 2).factorization 2 = (Nat.card ↥Kb * Nat.card ↥D).factorization 2 := by
       rw [hprod]
     rw [Nat.factorization_mul h0 two_ne_zero, Nat.factorization_mul hK0 hD0] at h1
-    simp only [Finsupp.add_apply, hvK, hvD, Nat.Prime.factorization_self Nat.prime_two] at h1
+    simp only [add_apply, hvK, hvD, Nat.Prime.factorization_self Nat.prime_two] at h1
     omega
   rw [hSN.card_eq, hv]
 

@@ -4,6 +4,9 @@ public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.Fixed
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity_2
 
 public section
 
@@ -71,17 +74,6 @@ end Map
 section Fixed
 
 variable {K : Type*} [Field K]
-
-theorem mem_fixedSubfield_iff (σ : K ≃+* K) (a : K) :
-    a ∈ FixedPoints.subfield (Subgroup.zpowers σ) K ↔ σ a = a := by
-  constructor
-  · intro h
-    exact h ⟨σ, Subgroup.mem_zpowers σ⟩
-  · intro h m
-    have hle : Subgroup.zpowers σ ≤ MulAction.stabilizer (RingAut K) a := by
-      rw [Subgroup.zpowers_le]
-      exact h
-    exact hle m.2
 
 theorem mem_zpowers_sq_of_odd {G : Type*} [Group G] {g : G} (hg : Odd (orderOf g)) :
     g ∈ Subgroup.zpowers (g ^ 2) := by
@@ -174,11 +166,6 @@ theorem card_fixedSubfield_galoisField {p f : ℕ} [Fact p.Prime] (hf : f ≠ 0)
 
 end Fixed
 
-theorem pow_mod_eight_of_odd {p f : ℕ} (hp : Odd p) (hf : Odd f) : p ^ f % 8 = p % 8 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod, sq_mod_eight_of_odd hp, one_pow]
-  simp
-
 section FourGroup
 
 variable {p f : ℕ} [Fact p.Prime]
@@ -200,7 +187,7 @@ theorem exists_kleinFour_fieldAut_fixed (hp : Odd p) (h8 : p ^ f % 8 = 3 ∨ p ^
     ∃ V : Subgroup PSL(2, GaloisField p f), IsKleinFour V ∧
       ∀ τ : GaloisField p f ≃+* GaloisField p f, ∀ v ∈ V, psl2FieldAut _ τ v = v := by
   have hp8 : p ^ 1 % 8 = 3 ∨ p ^ 1 % 8 = 5 := by
-    rw [pow_one, ← pow_mod_eight_of_odd hp (odd_of_pow_mod_eight hp h8)]
+    rw [pow_one, ← Semidihedral.FixedFieldData.odd_power_mod_eight hp (odd_of_pow_mod_eight hp h8)]
     exact h8
   have hZ : Nat.card (ZMod p) = p ^ 1 := by rw [Nat.card_zmod, pow_one]
   obtain ⟨P0⟩ : Nonempty (Sylow 2 PSL(2, ZMod p)) := inferInstance

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergBUF4A2Sextic
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicSixTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public noncomputable section
 
@@ -103,14 +105,14 @@ theorem cyclotomic_six_levi_fixed_data (K : Type) [Field K] [Finite K] [CharP K 
       ((simple Tag.F4 κ.i * simple Tag.F4 κ.j) ^ ε * w₀) =
         (weylElt Tag.F4 K₆ κ.i 1 * weylElt Tag.F4 K₆ κ.j 1) ^ ε *
           canonicalRep (coxeterSystem Tag.F4) K₆ w₀ := by
-    rw [EvenF4QPlus.canonicalRep_mul_of_charTwo, canonicalRep_simple_pair_zpow _ _ hε]
+    rw [StandardType.KG87B.canonicalRep_mul_two, canonicalRep_simple_pair_zpow _ _ hε]
   have hagree : ∀ g ∈ subsystemGroup Tag.F4 K₆ {κ.i, κ.j},
       twistedEntrywise (canonicalRep (coxeterSystem Tag.F4) K₆ v) σ.toRingHom g =
         twistedEntrywise ((weylElt Tag.F4 K₆ κ.i 1 * weylElt Tag.F4 K₆ κ.j 1) ^ ε *
           canonicalRep (coxeterSystem Tag.F4) K₆ w₀) σ.toRingHom g := by
     intro g hg
     have hσg : Units.map (entrywiseHom σ.toRingHom) g ∈ subsystemGroup Tag.F4 K₆ {κ.i, κ.j} := by
-      rw [units_map_entrywiseHom_eq_baseChangeGL_self]
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
       exact baseChangeGL_mem_subsystemGroup _ hg
     rw [twistedEntrywise_apply, twistedEntrywise_apply, canonicalRep_conj_eq_of_smul_single hv' hσg,
       hn']
@@ -136,7 +138,7 @@ theorem cyclotomic_six_levi_fixed_data (K : Type) [Field K] [Finite K] [CharP K 
   refine ⟨hSU, a, ha, hF₀.trans hF, ⟨e.trans e₀.symm, fun u => he u, fun g hg => ?_⟩, hq₀,
     levi_fixed_commutator_eq _ _ hp₀, fun z hzL hzc => ?_, fun z hz d hd => ?_, hodd, P,
     fun A => hF₀ ▸ hP A⟩
-  · rw [MulEquiv.trans_apply, mulEquiv_apply_mem_center_iff, hcen g hg, Nat.card_eq_fintype_card]
+  · rw [MulEquiv.trans_apply, mem_center_iff_equiv, hcen g hg, Nat.card_eq_fintype_card]
   · rw [← hcent]
     refine Subgroup.mem_inf.2 ⟨hzL, Subgroup.mem_centralizer_iff.2 fun r hr => hzc r ?_⟩
     rw [hF₀]
@@ -212,11 +214,11 @@ theorem cyclotomic_six_D_structure (K : Type) [Field K] [Finite K] [CharP K 2]
     · rintro ⟨z₀, hz₀, rfl⟩
       obtain ⟨hz₀Q, hz₀fix⟩ := Subgroup.mem_inf.1 hz₀
       refine Subgroup.mem_inf.2 ⟨⟨z₀, hz₀Q, rfl⟩, ?_⟩
-      exact (hΓ₁ z₀ (EvenF4QPlus.subsystemGroup_le_adjointGroup' _ hz₀Q)).2 hz₀fix
+      exact (hΓ₁ z₀ (subsystemGroup_le_adjointGroup_of_any _ hz₀Q)).2 hz₀fix
     · intro hz
       obtain ⟨⟨z₀, hz₀Q, rfl⟩, hzΓ⟩ := Subgroup.mem_inf.1 hz
       exact ⟨z₀, Subgroup.mem_inf.2 ⟨hz₀Q,
-        (hΓ₁ z₀ (EvenF4QPlus.subsystemGroup_le_adjointGroup' _ hz₀Q)).1 hzΓ⟩, rfl⟩
+        (hΓ₁ z₀ (subsystemGroup_le_adjointGroup_of_any _ hz₀Q)).1 hzΓ⟩, rfl⟩
   let e₂ := ((subsystemGroup .F4 K₆ {κ.i, κ.j} ⊓
       (twistedEntrywise (canonicalRep (coxeterSystem .F4) K₆ v) σ.toRingHom).eqLocus
         (MonoidHom.id _)).equivMapOfInjective _ hinj).trans (MulEquiv.subgroupCongr hRF.symm)
@@ -225,7 +227,7 @@ theorem cyclotomic_six_D_structure (K : Type) [Field K] [Finite K] [CharP K 2]
     have : Nontrivial (R ⧸ Subgroup.center R) := hRqs.2.1.toNontrivial
     have : Nontrivial R := (QuotientGroup.mk'_surjective (Subgroup.center R)).nontrivial
     exact (Subgroup.nontrivial_iff_ne_bot R).1 this
-  have hRD : R ≤ D := hR ▸ commutator_le_of_self D
+  have hRD : R ≤ D := hR ▸ Subgroup.commutator_le_self D
   have hZD : ∀ z ∈ D ⊓ Subgroup.centralizer (R : Set (ModGL .F4 Ω)),
       z ∈ (pairCharKernelTorus K₆ κ.i κ.j).map (baseChangeGL (algebraMap K₆ Ω)) := by
     intro z hz
@@ -258,11 +260,11 @@ theorem cyclotomic_six_D_structure (K : Type) [Field K] [Finite K] [CharP K 2]
     rw [e1]
     exact Odd.of_dvd_nat hodd e2
   refine ⟨hSU, a, ha, hRQ, hRF.trans (by rw [hF]), ⟨e.trans e₂, fun u => ?_, fun g hg => ?_⟩,
-    hRqs, hRqs.1, CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hRqs, hRbot, hcentD,
+    hRqs, hRqs.1, WholeGroup.layer_eq_top_of_isQuasisimple hRqs, hRbot, hcentD,
     hcenH, hoddD, P, fun A => ?_⟩
   · change baseChangeGL (algebraMap K₆ Ω) (e u : ModGL Tag.F4 K₆) = _
     rw [he u]
-  · rw [MulEquiv.trans_apply, mulEquiv_apply_mem_center_iff, hcen g hg]
+  · rw [MulEquiv.trans_apply, mem_center_iff_equiv, hcen g hg]
   · rw [hRF]
     exact ⟨_, hP A, rfl⟩
 

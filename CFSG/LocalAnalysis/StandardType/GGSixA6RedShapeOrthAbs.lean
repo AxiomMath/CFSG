@@ -32,7 +32,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Exc
 public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -44,6 +43,7 @@ public import CFSG.RankThree.PartOne.S11c.Sec66Sp
 public import CFSG.RankThree.PartOne.S11c.SuFiveD
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -100,7 +100,7 @@ theorem ggA6_shape_orthCentralizer_abs {K : Type} [Field K] [Finite K] [CharP K 
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   let G₀ := fixSp A ≃ₗ[K] fixSp A
   let G₁ := freeSp A ≃ₗ[K] freeSp A
   let φ : G₀ × G₁ →* (V ≃ₗ[K] V) := OrthSplit.split hA

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeMain
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,7 +25,7 @@ theorem false_of_sup [Finite G]
     (hcact : ∀ v, c * ψ v * c⁻¹ = ψ (toMat 6 6 (reflRows ε v₀) *ᵥ v))
     (hcent : centralizer ({t} : Set G) ⊓ centralizer (Q : Set G) ≤ Q ⊔ zpowers t) : False := by
   have hS : ShapeCPrime t L c := ShapeCPrime.of_sup ht hc hLN hNt htN hcN hH hodd
-  have hcQ : c ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_mem fun x hx => by
+  have hcQ : c ∈ normalizer (Q : Set G) := mem_normalizer_of_forall fun x hx => by
     obtain ⟨v, rfl⟩ := hR.mem_ψ x hx
     rw [hcact]
     exact hR.ψ_mem _

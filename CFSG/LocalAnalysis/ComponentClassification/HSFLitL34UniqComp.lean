@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvL2
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,19 +18,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem eq_one_of_mem_two_of_odd {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G} (hxQ : x ∈ Q)
-    (hx : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hxQ⟩
-  have h1 : orderOf x ∣ 2 ^ k := by
-    have := orderOf_dvd_of_pow_eq_one (congrArg Subtype.val hk)
-    simpa using this
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases j with _ | j
-  · simpa using hj
-  · rw [hj] at hx
-    exact absurd hx (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, by omega⟩))
-
 theorem exists_fourth_conjugate {S K : Subgroup G} (hS : IsPGroup 2 S) {s₂ s₃ : G} (hs₂ : s₂ ∈ S)
     (hs₃ : s₃ ∈ S) (h₂ : conjugate K s₂ ≠ K) (h₃ : conjugate K s₃ ≠ K)
     (h₂₃ : conjugate K s₃ ≠ conjugate K s₂) :
@@ -41,10 +29,10 @@ theorem exists_fourth_conjugate {S K : Subgroup G} (hS : IsPGroup 2 S) {s₂ s�
       one_smul := fun H => by
         show conjugate H ((1 : ↥S) : G)⁻¹ = H
         rw [OneMemClass.coe_one, inv_one]
-        exact conjugate_one H
+        exact LiteratureLocal.conjugate_one' H
       mul_smul := fun s s' H => by
         show conjugate H ((s * s' : ↥S) : G)⁻¹ = conjugate (conjugate H (s' : G)⁻¹) (s : G)⁻¹
-        rw [conjugate_conjugate'', Subgroup.coe_mul, mul_inv_rev] }
+        rw [GF2Type.CenterFour.cj_conj_conj, Subgroup.coe_mul, mul_inv_rev] }
   have hsmul : ∀ s : ↥S, s • K = conjugate K (s : G)⁻¹ := fun _ => rfl
   have hmem : ∀ g ∈ S, conjugate K g ∈ MulAction.orbit ↥S K := fun g hg =>
     MulAction.mem_orbit_iff.mpr ⟨⟨g⁻¹, inv_mem hg⟩, by rw [hsmul, inv_inv]⟩
@@ -110,20 +98,9 @@ theorem conj_component
   have hsN : s ∈ normalizer ((l34K L u : Subgroup G) : Set G) :=
     h54 (mem_inf.mpr ⟨hsu, mem_centralizer_singleton_iff.mpr (hZS s hs)⟩)
   have hle : conjugate K s ≤ l34K L u := by
-    rw [← conjugate_eq_self hsN]
+    rw [← CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hsN]
     exact map_mono (le_l34K hKu hKp hKn)
   exact ⟨h1, h2, not_commutator_le_of_le_l34K hle h1 h2⟩
-
-theorem le_coreActionKernel_of_ne {C K K' : Subgroup G} (hKC : K ≤ C) (hK'C : K' ≤ C)
-    (hK : IsPComponent 2 (K.subgroupOf C)) (hK' : IsPComponent 2 (K'.subgroupOf C))
-    (hne : K ≠ K') : K' ≤ coreActionKernel K := by
-  intro g hg
-  obtain ⟨-, hN⟩ := commutator_le_of_ne hKC hK'C hK hK' hne
-  have h1 := commutator_le_inf_oddIn hKC hK'C hK hK' hne
-  refine mem_coreActionKernel.mpr ⟨hN hg, fun j hj => ?_⟩
-  have h2 : ⁅j⁻¹, g⁻¹⁆ ∈ ⁅K, K'⁆ := commutator_mem_commutator (inv_mem hj) (inv_mem hg)
-  have h3 := (h1 h2).1
-  rwa [commutatorElement_def, inv_inv, inv_inv] at h3
 
 theorem commute_of_ne {C K K' S : Subgroup G} (hKC : K ≤ C) (hK'C : K' ≤ C)
     (hK : IsPComponent 2 (K.subgroupOf C)) (hK' : IsPComponent 2 (K'.subgroupOf C))
@@ -137,7 +114,7 @@ theorem commute_of_ne {C K K' S : Subgroup G} (hKC : K ≤ C) (hK'C : K' ≤ C)
   have hodd : Odd (Nat.card (oddIn K)) := by
     rw [oddIn, card_map_of_injective (subtype_injective _)]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
-  have h4 : ⁅x, y⁆ = 1 := eq_one_of_mem_two_of_odd hS h3
+  have h4 : ⁅x, y⁆ = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem hS h3
     (Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard _ h2))
   exact commutatorElement_eq_one_iff_mul_comm.mp h4
 

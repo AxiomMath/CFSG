@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGQ
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -52,7 +54,7 @@ theorem false_of_alt_ge_seven (c : KQCfg A p Kb Sb Bb Mb z) (hs : KQStrong A p M
   obtain ⟨T, Y, hTS, hT1, hzT, hST, hYTX, hzY, hYsec, hY3⟩ := h2024 A X Sb z n p hXiso
     (by omega) hp hp5 hpn hn c.z_order hzX hSX c.S_two c.S_ne hzS
   have hbT : b ∈ normalizer (T : Set A) :=
-    mem_normalizer_of_commute fun t ht => hbX t (hSX (hTS ht))
+    normalizer_of_commute fun t ht => hbX t (hSX (hTS ht))
   have hBT : Bb ≤ normalizer (T : Set A) := by
     rw [hBeq]
     exact sup_le (zpowers_le.mpr hzT) (zpowers_le.mpr hbT)
@@ -70,7 +72,7 @@ theorem false_of_alt_ge_seven (c : KQCfg A p Kb Sb Bb Mb z) (hs : KQStrong A p M
     mem_of_pow_mem c.S_le_K c.S_two (hYTX hyY).2 Nat.prime_three (by norm_num) hy3
   have hyP : IsPGroup 3 (zpowers (y' : A)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hyo, pow_one])
-  obtain ⟨F, hF, hyF⟩ := exists_isSylowOf_ge (f := 3) (L := Kb) (zpowers_le.mpr hyK) hyP
+  obtain ⟨F, hF, hyF⟩ := UniquenessCase.PartTwo.sylowOf_ge (p := 3) (K := Kb) (zpowers_le.mpr hyK) hyP
   have hFY : F ⊓ Y ≠ ⊥ := by
     intro h
     have hmem : (y' : A) ∈ F ⊓ Y := ⟨hyF (mem_zpowers _), hyY⟩

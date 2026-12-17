@@ -123,7 +123,7 @@ theorem isUnit_of_forall_algHom_ne_zero {D : Type} [CommRing D] [Algebra k D]
   obtain ⟨m, hm, hdm⟩ := Ideal.exists_le_maximal (Ideal.span {d})
     (by rwa [Ne, Ideal.span_singleton_eq_top])
   obtain ⟨z, hz⟩ := exists_algHom_ker_eq k D m
-  exact h z (by rw [← RingHom.mem_ker, hz]; exact hdm (Ideal.subset_span rfl))
+  exact h z (by rw [← hz] at hdm; exact hdm (Ideal.subset_span rfl))
 
 theorem IsDomainImage.isPointConstructible [Algebra.FiniteType k A] {S : Set (A →ₐ[k] k)}
     (h : IsDomainImage k S) : IsPointConstructible k S := by
@@ -264,16 +264,16 @@ theorem mem_vanishingIdeal {S : Set (ZariskiGL ι k)} {P : MvPolynomial (ι × �
   rfl
 
 theorem vanishingIdeal_eq_comap (S : Set (ZariskiGL ι k)) :
-    vanishingIdeal S = (pointsIdeal (pt '' S)).comap glMk := by
+    vanishingIdeal S = (pointsIdeal (pt '' S)).comap glMk.toRingHom := by
   ext P
   rw [mem_vanishingIdeal, Ideal.mem_comap, mem_pointsIdeal, Set.forall_mem_image]
-  simp only [pt_glMk]
+  simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, pt_glMk]
 
 theorem isPrime_vanishingIdeal_iff (S : Set (ZariskiGL ι k)) :
     (vanishingIdeal S).IsPrime ↔ (pointsIdeal (pt '' S)).IsPrime := by
   rw [vanishingIdeal_eq_comap]
   refine ⟨fun h => ?_, fun h => Ideal.comap_isPrime _ _⟩
-  rw [← Ideal.map_comap_of_surjective _ glMk_surjective (pointsIdeal (pt '' S))]
+  rw [← Ideal.map_comap_of_surjective glMk.toRingHom glMk_surjective (pointsIdeal (pt '' S))]
   refine Ideal.map_isPrime_of_surjective glMk_surjective ?_
   intro P hP
   rw [Ideal.mem_comap, RingHom.mem_ker.1 hP]

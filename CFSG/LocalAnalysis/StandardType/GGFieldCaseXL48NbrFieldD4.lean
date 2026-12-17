@@ -73,7 +73,7 @@ theorem ggInndiagComm_le_sup_closure
   rw [commutatorElement_def]
   refine commutator_mem_of_eq_mul T (Set.range (AutOm.fieldAutP (K := K) 4)) ?_ ?_ ?_ a b
   · rintro _ ⟨σ, rfl⟩ _ ⟨τ, rfl⟩
-    rw [← map_mul, ← map_mul, ringEquiv_mul_comm_of_finite]
+    rw [← map_mul, ← map_mul, ComponentClassification.UnbalancedCatalog.ringAut_commute]
   · rintro _ ⟨σ, rfl⟩ d hd
     have hle : T ≤ T.comap (MulAut.conj (AutOm.fieldAutP 4 σ)).toMonoidHom := by
       refine sup_le (fun ι hι => ?_) ?_

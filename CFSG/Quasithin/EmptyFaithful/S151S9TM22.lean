@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151S9TCen
 public import CFSG.Quasithin.Background.HSporLatMathieu
 public import CFSG.Quasithin.Background.A3StructureDefs
 import all CFSG.Quasithin.Background.HSporLatMathieu
+import Certificates.Kernel.LocalQT.Base.C4075
 
 public section
 
@@ -43,7 +44,7 @@ theorem m22F_centre (h : m22FactsK) :
     rw [m22_ta, m22_tb]
     exact m22_cert
   obtain ⟨z₀, hz2, hZ, htab⟩ := centre_of_baseCertS (m22CtxF h) (show 0 < 7 by norm_num) m22a
-    m22b m22Prog m22_valid m22Qp 163 205 209 207 211 m22Enum.1 m22Enum.2.1 m22Enum.2.2 7 hcert rfl
+    m22b m22Prog KD.LQT.C4075.v22 m22Qp 163 205 209 207 211 m22Enum.1 m22Enum.2.1 m22Enum.2.2 7 hcert rfl
   refine ⟨z₀, hz2, hZ, ?_⟩
   rw [htab, m22_ta, m22_tb]
   rfl

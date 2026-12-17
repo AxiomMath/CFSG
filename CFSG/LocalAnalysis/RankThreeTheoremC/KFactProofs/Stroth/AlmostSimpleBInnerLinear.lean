@@ -68,7 +68,7 @@ theorem oddPCoreInClosure_centralizer_slGL_of_squarefree {p : ℕ} (hp : p.Prime
       refine Units.ext ?_
       change LinearMap.det ((slGL n k g : LinearMap.GeneralLinearGroup k (Fin n → k)) :
         Module.End k (Fin n → k)) = 1
-      rw [coe_slGL, LinearMap.det_toLin']
+      rw [coe_slGL, Matrix.toLin'_apply', Matrix.det_mulVecLin]
       exact g.1.2
     have hDz : D (z : LinearMap.GeneralLinearGroup k (Fin n → k)) = 1 := by
       have : (z : LinearMap.GeneralLinearGroup k (Fin n → k)) =

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1Parts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.BlockB.OuterThree.LieTwo
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnToral
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,19 +31,6 @@ section Generic
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem pRank_eq_of_card {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : IsElemAbelian p E)
-    {k : ℕ} (hk : Nat.card E = p ^ k) : CFSG.Open.pRank p E = k := by
-  unfold CFSG.Open.pRank
-  have hbdd : ∀ j ∈ {k : ℕ | ∃ E' : Subgroup G, E' ≤ E ∧ IsElemAbelian p E' ∧
-      Nat.card E' = p ^ k}, j ≤ k := by
-    rintro j ⟨E', hE'le, -, hcard⟩
-    have hle : Nat.card E' ≤ Nat.card E := Subgroup.card_le_of_le hE'le
-    rw [hcard, hk] at hle
-    exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hle
-  apply le_antisymm
-  · exact csSup_le' (fun j hj => hbdd j hj)
-  · exact le_csSup ⟨k, fun j hj => hbdd j hj⟩ ⟨E, le_rfl, hE, hk⟩
-
 theorem pRank_le_of_le {p : ℕ} (hp : p.Prime) {E H : Subgroup G} (h : E ≤ H) :
     CFSG.Open.pRank p E ≤ CFSG.Open.pRank p H := by
   unfold CFSG.Open.pRank
@@ -56,90 +47,7 @@ theorem pRank_le_of_le {p : ℕ} (hp : p.Prime) {E H : Subgroup G} (h : E ≤ H)
   obtain ⟨E', hE'le, hE', hcard⟩ := hj
   exact le_csSup hbdd ⟨E', hE'le.trans h, hE', hcard⟩
 
-theorem exists_card_eq_pow {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : IsElemAbelian p E) :
-    ∃ k : ℕ, Nat.card E = p ^ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hP : IsPGroup p E := by
-    intro g
-    refine ⟨1, ?_⟩
-    apply Subtype.ext
-    rw [pow_one]
-    exact hE.2 g.1 g.2
-  exact hP.exists_card_eq
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {E E' : Subgroup G} (h : E' ≤ E) (hE : IsElemAbelian p E) :
-    IsElemAbelian p E' := by
-  obtain ⟨hcomm, hexp⟩ := hE
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hexp x (h hx)⟩
-  have hc : a.1 * b.1 = b.1 * a.1 :=
-    congrArg Subtype.val (hcomm.is_comm.comm (⟨a.1, h a.2⟩ : E) ⟨b.1, h b.2⟩)
-  exact Subtype.ext hc
-
-theorem center_eq_bot_of_simple_nonabelian {H : Type*} [Group H] [IsSimpleGroup H]
-    (hnc : ∃ a b : H, a * b ≠ b * a) : Subgroup.center H = ⊥ := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center H) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have ha : a ∈ Subgroup.center H := by rw [h]; exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha) b).symm
-
-omit [Finite G] in
-theorem centralizer_map_mulEquiv {H : Type*} [Group H] (e : G ≃* H) (F : Subgroup G) :
-    (Subgroup.centralizer (F : Set G)).map (e : G →* H) =
-      Subgroup.centralizer ((F.map (e : G →* H) : Subgroup H) : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hx
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨z, hz, rfl⟩
-    have := hx z hz
-    simp only [← map_mul, this]
-  · intro hy
-    rw [Subgroup.mem_centralizer_iff] at hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro z hz
-    have h1 := hy (e z) ⟨z, hz, rfl⟩
-    apply e.injective
-    simp only [map_mul]
-    simpa using h1
-
-theorem card_quotient_center_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (K : Subgroup A) :
-    Nat.card (↥K ⧸ Subgroup.center ↥K) =
-      Nat.card (↥(K.map (e : A →* B)) ⧸ Subgroup.center ↥(K.map (e : A →* B))) := by
-  have hc := Subgroup.map_center_eq (MulEquiv.subgroupMap e K)
-  exact Nat.card_congr (QuotientGroup.congr _ _ (MulEquiv.subgroupMap e K) hc).toEquiv
-
-omit [Finite G] in
-theorem isElemAbelian_of_map_injective {H : Type*} [Group H] {p : ℕ} (f : G →* H)
-    (hf : Function.Injective f) {E : Subgroup G} (h : IsElemAbelian p (E.map f)) :
-    IsElemAbelian p E := by
-  obtain ⟨hcomm, hexp⟩ := h
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply hf
-    have hc : f a.1 * f b.1 = f b.1 * f a.1 := by
-      have := hcomm.is_comm.comm (⟨f a.1, Subgroup.mem_map_of_mem f a.2⟩ :
-        ↥(E.map f)) ⟨f b.1, Subgroup.mem_map_of_mem f b.2⟩
-      exact congrArg Subtype.val this
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact hc
-  · apply hf
-    rw [map_pow, map_one]
-    exact hexp (f x) (Subgroup.mem_map_of_mem f hx)
-
 end Generic
-
-theorem mulAut_pow_apply {S : Type*} [Group S] (f : MulAut S) (n : ℕ) (x : S) :
-    (f ^ n) x = (⇑f)^[n] x := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ, MulAut.mul_apply, ih, Function.iterate_succ_apply]
 
 theorem linear_good_of_core (hcore : KD264X1LinCore) {S : Type} [Group S] [Finite S] {N : ℕ}
     (hN : 5 ≤ N) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
@@ -152,7 +60,7 @@ theorem linear_good_of_core (hcore : KD264X1LinCore) {S : Type} [Group S] [Finit
   have hsimp : IsSimpleGroup (projectiveSL N K) :=
     CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.isSimpleGroup_projectiveSL (by omega)
   have hZG : Subgroup.center (projectiveSL N K) = ⊥ :=
-    center_eq_bot_of_simple_nonabelian
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
       (CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.exists_noncomm_projectiveSL (by omega))
   have hZS : Subgroup.center S = ⊥ := by
     rw [eq_bot_iff]
@@ -182,7 +90,7 @@ theorem linear_good_of_core (hcore : KD264X1LinCore) {S : Type} [Group S] [Finit
     obtain ⟨a, ha⟩ := hinner f 1 (fun x => by
       have h1 := congrArg (fun φ : MulAut S => φ x) hf3
       simp only [MulAut.one_apply] at h1
-      rw [mulAut_pow_apply] at h1
+      rw [om_mulAut_pow_apply] at h1
       exact h1)
     refine ⟨a, MulEquiv.ext fun x => ?_⟩
     show MulAut.conj a x = f x
@@ -198,19 +106,19 @@ theorem linear_good_of_core (hcore : KD264X1LinCore) {S : Type} [Group S] [Finit
     · intro hf
       obtain ⟨s, rfl⟩ := hsurj f hf
       exact ⟨s, Subgroup.mem_comap.2 hf, rfl⟩
-  have hEel : IsElemAbelian 3 E := isElemAbelian_of_map_injective ρ hρinj (by rw [hEmap]; exact hA)
+  have hEel : IsElemAbelian 3 E := om_isElemAbelian_of_map_injective ρ hρinj (by rw [hEmap]; exact hA)
   have hEcard : Nat.card E = Nat.card A := by
     have h1 := Subgroup.card_map_of_injective (K := E) hρinj
     rw [hEmap] at h1
     exact h1.symm
-  obtain ⟨kA, hkA⟩ := exists_card_eq_pow hp hA
-  have hpA : CFSG.Open.pRank 3 A = kA := pRank_eq_of_card hp hA hkA
+  obtain ⟨kA, hkA⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hA
+  have hpA : CFSG.Open.pRank 3 A = kA := HardMathSupport.Solomon.Coordinator.i224_pRank_eq hp hA hkA
   have hEGel : IsElemAbelian 3 (E.map (ψ : S →* projectiveSL N K)) :=
     isElemAbelian_of_map 3 ψ hEel
   have hEGcard : Nat.card (E.map (ψ : S →* projectiveSL N K)) = 3 ^ kA := by
     rw [Subgroup.card_map_of_injective ψ.injective, hEcard, hkA]
   have hpEG : CFSG.Open.pRank 3 (E.map (ψ : S →* projectiveSL N K)) = kA :=
-    pRank_eq_of_card hp hEGel hEGcard
+    HardMathSupport.Solomon.Coordinator.i224_pRank_eq hp hEGel hEGcard
   have hmax : ∀ E' : Subgroup (projectiveSL N K), IsElemAbelian 3 E' →
       CFSG.Open.pRank 3 E' ≤ CFSG.Open.pRank 3 (E.map (ψ : S →* projectiveSL N K)) := by
     intro E' _
@@ -246,7 +154,7 @@ theorem linear_good_of_core (hcore : KD264X1LinCore) {S : Type} [Group S] [Finit
       _ = A := hEmap
   have hFA_el : IsElemAbelian 3
       ((FG.map (ψ.symm : projectiveSL N K →* S)).map (MulAut.conj : S →* MulAut S)) :=
-    isElemAbelian_mono hA hFA_le
+    GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA hFA_le
   have hFA_card : Nat.card ((FG.map (ψ.symm : projectiveSL N K →* S)).map
       (MulAut.conj : S →* MulAut S)) = Nat.card FG := by
     rw [Subgroup.card_map_of_injective hρinj, hFt_card]
@@ -266,14 +174,14 @@ theorem linear_good_of_core (hcore : KD264X1LinCore) {S : Type} [Group S] [Finit
     exact Nat.eq_of_mul_eq_mul_left (by norm_num) h3
   have hFA_pRank : CFSG.Open.pRank 3
       ((FG.map (ψ.symm : projectiveSL N K →* S)).map (MulAut.conj : S →* MulAut S)) = k' :=
-    pRank_eq_of_card hp hFA_el (by rw [hFA_card, hFG_pow])
+    HardMathSupport.Solomon.Coordinator.i224_pRank_eq hp hFA_el (by rw [hFA_card, hFG_pow])
   have hLS_sub : CFSG.Open.IsSubnormal (LG.map (ψ.symm : projectiveSL N K →* S))
       ((Subgroup.centralizer (FG : Set (projectiveSL N K))).map
         (ψ.symm : projectiveSL N K →* S)) :=
     CFSG.SignalizerFunctorTheorem.TransportA.isSubnormal_map ψ.symm hLsub
-  rw [centralizer_map_mulEquiv ψ.symm FG, ← iInf_fixSubgroup_conj] at hLS_sub
+  rw [om_centralizer_map_mulEquiv ψ.symm FG, ← iInf_fixSubgroup_conj] at hLS_sub
   have hLS_q : CFSG.Open.IsQuasisimple ↥(LG.map (ψ.symm : projectiveSL N K →* S)) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (MulEquiv.subgroupMap ψ.symm LG) hLq
   have hLS_d : 3 ∣ Nat.card (↥(LG.map (ψ.symm : projectiveSL N K →* S)) ⧸
       Subgroup.center ↥(LG.map (ψ.symm : projectiveSL N K →* S))) := by

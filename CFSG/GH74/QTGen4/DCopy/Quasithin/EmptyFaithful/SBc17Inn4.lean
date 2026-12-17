@@ -22,8 +22,8 @@ theorem inner_facts_F4 (hC27 : ASC27Statement_F4 G) {H R M J : Subgroup G} (hyp 
         pCoreOf 2 J ≤ Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 (J ⊔ R)) : Set G) := by
   have hcJ : CharTwo J := charTwo_of_mem_cComp hH hJc
   have h1 := (hC27 H R M J (omegaOneCenterOf (pCoreOf 2 (J ⊔ R))) hyp hJc hq hcJ hJM hR rfl).1
-  exact ⟨le_normalizer_V J R, inf_centralizer_le_oTwoZIn h1.2.1, fun x hx =>
-    (h1.1 (pCoreOf_le_pCoreOf_sup hR hx)).2⟩
+  exact ⟨H13.Sec77.le_normalizer_omegaOneCenterOf_sup J R, inf_centralizer_le_oTwoZIn h1.2.1, fun x hx =>
+    (h1.1 (pCoreOf_le_pCoreOf_sup_of_normalizer hR hx)).2⟩
 
 end SBc17
 

@@ -67,7 +67,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Shape
 public import CFSG.LocalAnalysis.WeakClosure81.InFSqPrimeTwoGroup
 public import CFSG.LocalAnalysis.WeakClosure81.SevenThree
 public import CFSG.LocalAnalysis.WeakClosure81.W19Min
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.C124Core
 public import CFSG.Quasithin.Background.C124L2PClass
 public import CFSG.Quasithin.Background.C124Z3Class
@@ -117,7 +116,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFactsDelta
 public import CFSG.Quasithin.Vol2.Ch11SecAViN13
 public import CFSG.Quasithin.Vol2.Ch11SecBNPCaseS
 public import CFSG.Quasithin.Vol2.Ch11SecBTCIso
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD556C
 public import CFSG.Quasithin.Vol2.Ch11SecSMain
 public import CFSG.Quasithin.Vol2.Ch11SecSShape2
@@ -130,7 +128,6 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.Quasithin.Vol2.Ch6Defs
 public import CFSG.RankThree.Holt.Basic
 public import CFSG.RankThree.PartOne.KC.LinearPrimeFieldActorSolvableCore
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res5ProofCenter
@@ -150,6 +147,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -197,13 +195,6 @@ theorem nineteen_seven_case_one_gamma15_eq_rk_wTil (D : Data G) {V₀ V : Subgro
     rw [hsub]
   show rk ↥(wStar D.M V₀ V hV L) = rk ↥(wTil V₀ V hV L)
   exact hkey (v1Sub D.M V₀ V hV L) (v1Sub_of_ne_bot D.M V₀ V hV L h0)
-
-theorem nineteen_seven_case_one_isSimpleGroup_of_isAlt {X : Type} [Group X]
-    (h : CFSG.LocalAnalysis.UniquenessCase.UC22.IsAlt X 5) : IsSimpleGroup X := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-    alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 5))
-  exact e.isSimpleGroup
 
 theorem nineteen_seven_case_one_normal_left_aux {X : Type*} [Group X]
     {A B : Subgroup (MulAut X)} (hcomm : ⁅A, B⁆ = ⊥) :
@@ -586,7 +577,7 @@ theorem nineteen_seven_hyp154_third_intersection_eq_bot (D : Data G) {V₀ V : S
     s15_Tools_conj_wSub_le D hS.ctx.hyp.hyp125 hV hmx
   have hYV : conjSubgroup (wSub V₀ V hV L) my ≤ V :=
     s15_Tools_conj_wSub_le D hS.ctx.hyp.hyp125 hV hmy
-  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le hS.ctx.hyp.hyp125 hV
+  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le hS.ctx.hyp.hyp125 hV
   have hXYV : conjSubgroup (wSub V₀ V hV L) mx ⊔
       conjSubgroup (wSub V₀ V hV L) my ⊔ v1Sub D.M V₀ V hV L ≤ V :=
     sup_le (sup_le hXV hYV) hV1V
@@ -621,7 +612,7 @@ theorem nineteen_seven_four_le_gamma15 (D : Data G) {V₀ V : Subgroup G} {p : �
   have hy5' : (x : MulAut (Vtil V₀ V hV)) ^ 5 = 1 := by
     rw [← hy5]
     exact pow_orderOf_eq_one _
-  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hsq' : ∀ w : ↥(wTil V₀ V hV L), w * w = 1 := fun w => by
     apply Subtype.ext
     show ((w : Vtil V₀ V hV) * (w : Vtil V₀ V hV)) = 1
@@ -660,7 +651,7 @@ theorem nineteen_seven_four_le_gamma15 (D : Data G) {V₀ V : Subgroup G} {p : �
   have hcard : 16 ≤ Nat.card ↥(wTil V₀ V hV L) :=
     CFSG.QuasithinUnique.B42A57.card_ge_sixteen_of_order_five hsq' _ hpsi5 hpsine
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1
-    (CFSG.QuasithinUnique.B42A57.isPGroup_two (W := ↥(wTil V₀ V hV L)) hsq')
+    (H13.L32A.HeisMod.isPGroup_two (W := ↥(wTil V₀ V hV L)) hsq')
   rw [rk, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hk] at hcard
   by_contra h

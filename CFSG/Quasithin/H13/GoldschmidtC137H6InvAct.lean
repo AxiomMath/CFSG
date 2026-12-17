@@ -114,7 +114,7 @@ theorem inv_action {g₀ w r : G} (hg₀X : g₀ ∈ X) (hN₀ : g₀ ∈ normal
   have hk₁ : t * w * t⁻¹ * w⁻¹ ∈ pCoreOf 2 L :=
     h.comm_Q_L htQ (o2Z_le_gc L hw)
   have hk₃ : (l * d) * w * (l * d)⁻¹ * w⁻¹ ∈ pCoreOf 2 L := by
-    have h1 := (pCoreOf 2 L).inv_mem (comm_o2Z_gc hw hy)
+    have h1 := (pCoreOf 2 L).inv_mem (A6.comm_mem_of_mem_o2Z hw hy)
     have : (l * d) * w * (l * d)⁻¹ * w⁻¹ = (w * (l * d) * w⁻¹ * (l * d)⁻¹)⁻¹ := by group
     rw [this]
     exact h1

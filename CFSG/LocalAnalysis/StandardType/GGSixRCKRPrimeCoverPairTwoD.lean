@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeCoverPairTwoDReferen
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeCarrierTwoDModel
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1ILongRootConj
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeShapeLeaves
+import CFSG.Shared.LocalAnalysis.StandardType.GGInterfaceDefs
 
 public section
 
@@ -61,7 +62,7 @@ theorem rckTwoD_pair_of_canonicalData
   have hγ : IsRoot τ γ := (isRootComponent_componentRoots i).isRoot γ hγΨ
   intro β _hβ hlong
   have hlongβ : IsLongestRoot M.D β :=
-    RCKK1I.rckK1Ilrc_isLongestRoot_of_longRoot hirr hdiv hlong
+    rckTw_isLongestRoot_of_longRoot hirr hdiv hlong
   obtain ⟨u, hu, hu'⟩ := exists_map_conj_rankOne_of_isLongest hct hirr hratio hlong0 hlongβ
   obtain ⟨z, hzad, hstab, hstab', hfix, hfix'⟩ :=
     rckPair_assemble S σ P.z P.z_mem hzstep M.D.rootGroup P.φ hφmodel hφspan hγ

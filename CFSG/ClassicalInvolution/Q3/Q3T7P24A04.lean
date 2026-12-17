@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7C2RFive
 public import CFSG.ClassicalInvolution.Asc77.AscS24BDefs
 public import CFSG.ClassicalInvolution.Asc77.AscS24BFrame
 import CFSG.ClassicalInvolution.Q3.Q3T7P24EngC
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_conj_xy (hs : Hyp23Setting Ω K K' z) {u : G} (hu : u ∈ K ⊔ K
   have hu'mem : m * u * m⁻¹ ∈ R₁ ⊔ R₂ := by
     rw [← hmV]
     exact conj_mem_conjSub (huV (Subgroup.mem_zpowers u))
-  obtain ⟨a, ha, b, hb, hab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc hu'mem
+  obtain ⟨a, ha, b, hb, hab⟩ := ModelFacts.TG3.mem_sup_of_commutes hc hu'mem
   have hmz : m * z * m⁻¹ = z := by
     have := Subgroup.mem_centralizer_singleton_iff.mp (hMC hmM)
     calc m * z * m⁻¹ = (z * m) * m⁻¹ := by rw [this]
@@ -123,8 +124,8 @@ theorem exists_conj_xy (hs : Hyp23Setting Ω K K' z) {u : G} (hu : u ∈ K ⊔ K
     have h1 : b * b = z⁻¹ := eq_inv_of_mul_eq_one_right (by rwa [haa] at hsq)
     rw [h1]
     exact inv_eq_of_mul_eq_one_right hzL.sq
-  have hx2 : x * x = z := T7B.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
-  have hy2 : y * y = z := T7B.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
+  have hx2 : x * x = z := Uniform.U4.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
+  have hy2 : y * y = z := Uniform.U4.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
 
   obtain ⟨k, hkL, hk⟩ := T7B.exists_conj_of_sq_eq hs.stand.modU hLΩ hzL haL (hR₁.1 hx) haa hx2
   set b₁ := k * b * k⁻¹ with hb₁
@@ -145,7 +146,7 @@ theorem exists_conj_xy (hs : Hyp23Setting Ω K K' z) {u : G} (hu : u ∈ K ⊔ K
   obtain ⟨ℓ, hℓL', hℓ⟩ := T7B.exists_conj_of_sq_eq hs.stand.modU hL'Ω hzL' hb₁L' (hR₂.1 hy) hb₁2 hy2
 
   obtain ⟨ℓ', hℓ'L', hℓ'b, hℓ'x⟩ := T7B.exists_centralizing_conj hΩ hLΩ hL'Ω hne hzL hzL'
-    (hR₁.1 hx) (T7B.isPGroup_zpowers_of_orderOf_four ox) hℓL' hxb₁ hxy hℓ
+    (hR₁.1 hx) (isPGroup_zpowers_of_orderOf_four ox) hℓL' hxb₁ hxy hℓ
 
   have hLM : L ≤ K ⊔ K' := hM ▸ le_sup_left
   have hL'M : L' ≤ K ⊔ K' := hM ▸ le_sup_right
@@ -172,8 +173,8 @@ theorem exists_conj_of_involution (hs : Hyp23Setting Ω K K' z) {u₁ u₂ : G}
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hs.hz hs.hK'
   obtain ⟨R, R', hR, hR', hc, hu⟩ :=
     T7A.exists_sylow_pair_of_mem hΩ hK hK'Ω hs.hne hs.hz hzK' h₁ h₁2 h₁1
-  obtain ⟨x, hx, ox⟩ := Q3T7P25.exists_orderOf_eq_four_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hK hR)
-  obtain ⟨y, hy, oy⟩ := Q3T7P25.exists_orderOf_eq_four_of_mem_RSet hΩ
+  obtain ⟨x, hx, ox⟩ := T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hK hR)
+  obtain ⟨y, hy, oy⟩ := T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ
     (mem_RSet_of_isSylow2In hK'Ω hR')
   have hKt : K ∈ twinSet Ω K := mem_twinSet_self hK hs.hz
   obtain ⟨c₁, hc₁, e₁⟩ := exists_conj_xy hs h₁ h₁1 h₁z h₁2 hKt hs.hK' hs.hne hR hR' hc hx hy ox oy
@@ -235,7 +236,7 @@ theorem exists_g0 [IsSimpleGroup G] {K K' W : Subgroup G} {S : Sylow 2 G} {R R' 
   rcases T7E.involution_cases hs hRsyl hR'syl hd.hR.2.2 hd.hR'.2.2 hbR hb'R' ob ob' huK
     (hd.hWS huW) hu2 hu1 huz (hWab u huW b hbKW.2) (hWab u huW b' hb'KW.2) with h | h
   · exact T7D.c24_2_of_frame hs hd hbKW hb'KW ob ob' h
-  · have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hbKW.1 ob
+  · have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hbKW.1 ob
     have hbinv : b⁻¹ = z * b :=
       (eq_inv_of_mul_eq_one_left (by rw [mul_assoc, hbb, hz.sq])).symm
     refine T7D.c24_2_of_frame hs hd (b := b⁻¹) ⟨K.inv_mem hbKW.1, W.inv_mem hbKW.2⟩ hb'KW
@@ -448,7 +449,7 @@ theorem twoSubgroupsFourGenerated_of_le_MGrp [IsSimpleGroup G] {K K' W : Subgrou
     (hSM : (S : Subgroup G) ≤ MGrp Ω W) : TwoSubgroupsFourGenerated G := by
   intro P hP
   obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow Q S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow Q S
   have hle : conjSub g P ≤ (S : Subgroup G) := hg ▸ conjSub_mono hPQ
   have h4 := GenLE.conj (genLE_four_of_le_MGrp hs hd h8 hSM hle) g⁻¹
   have hP' : (conjSub g P).map (MulAut.conj g⁻¹).toMonoidHom = P := conjSub_inv_conjSub g P

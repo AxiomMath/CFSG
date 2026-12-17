@@ -23,7 +23,7 @@ private def uc22s2343_Pq (D : Data G) (q : ℕ) : Subgroup G :=
   barPreimage D.M (CFSG.pCore q (Bar2 D.M))
 
 private theorem uc22s2343_Pq_le_M (D : Data G) (q : ℕ) : uc22s2343_Pq D q ≤ D.M :=
-  uc22p21c_barPreimage_le D.M _
+  PartTwo.s13_barPreimage_le D.M _
 
 private theorem uc22s2343_Pq_normalizes (D : Data G) (q : ℕ) :
     D.M ≤ normalizer ((uc22s2343_Pq D q : Subgroup G) : Set G) := by
@@ -68,7 +68,7 @@ private theorem uc22s2343_Pq_eq_sup (D : Data G) {q : ℕ} (hq : q.Prime) (hq2 :
   obtain ⟨y, hyQ0, hyx⟩ := uc22p21c_mem_barImage.1 hxbar
   have ho : x * (y : G)⁻¹ ∈ pCoreOf 2 D.M := by
     change ((⟨x, hxM⟩ * (y : ↥D.M)⁻¹ : ↥D.M) : G) ∈ pCoreOf 2 D.M
-    rw [CFSG.mem_openPCoreOf_iff]
+    rw [RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
     exact (QuotientGroup.eq_one_iff (⟨x, hxM⟩ * (y : ↥D.M)⁻¹)).1 (by
       change uc22p21cPi D.M (⟨x, hxM⟩ * (y : ↥D.M)⁻¹) = 1
       rw [map_mul, map_inv, hyx, mul_inv_cancel])
@@ -96,7 +96,7 @@ private theorem uc22s2343_T_eq_sup (D : Data G) {q : ℕ} (hq : q.Prime) (hq2 : 
       _ = pCoreOf 2 D.M ⊔ (D.M ⊓ Subgroup.normalizer (Q0 : Set G)) := by
         rw [sup_eq_right.mpr (le_inf hQ0M (show Q0 ≤ Subgroup.normalizer (Q0 : Set G) from
           Subgroup.le_normalizer))]
-  have hOT : pCoreOf 2 D.M ≤ D.T := uc22p22e_pCoreOf_le_T D
+  have hOT : pCoreOf 2 D.M ≤ D.T := uc22p22c_pCoreOf_le_T D
   have hMnormO : D.M ≤ Subgroup.normalizer (pCoreOf 2 D.M : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M
   set O : Subgroup G := pCoreOf 2 D.M with hO
@@ -202,7 +202,7 @@ private theorem uc22s2343_coprime_card_Pq (D : Data G) {q p : ℕ} (hq : q.Prime
         rw [← Subgroup.orderOf_coe w]
         exact hxG
       obtain ⟨n, hn⟩ :=
-        (IsPGroup.iff_orderOf.1 (uc22p21c_isPGroup_pCoreOf D.M)) w
+        (IsPGroup.iff_orderOf.1 (Quasithin.H13.I1277.pcore_isPGroup D.M)) w
       have hp2' : p = 2 ^ n := by rw [← hword, hn]
       cases n with
       | zero => exact hp.ne_one (by simpa using hp2')

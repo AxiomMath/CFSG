@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.ThreePart
 import CFSG.GroupTheory.SupCommute
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 import CFSG.GH74.Uniqueness.Bender.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -356,7 +357,7 @@ private lemma elemAbelian_card_27_of_chain
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
     exact Commute.zpow_left hax₀ i
   have hE0 := CFSG.Quasithin.exists_elemAbelian_sup_zpowers (p := 3)
-    (CFSG.Open.isElemAbelian_zpowers ha3) hx₀ord hcomm_a_x₀ hx₀_not
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3) hx₀ord hcomm_a_x₀ hx₀_not
   have hE0card : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers x₀ : Subgroup X) = 9 := by
     rw [hE0.2, Nat.card_zpowers, haord]
   have hE0_x₁ : ∀ e ∈ (Subgroup.zpowers a ⊔ Subgroup.zpowers x₀ : Subgroup X),
@@ -609,7 +610,7 @@ private lemma false_of_cyclic_center_shape
   have hcardz : Nat.card ↥(Subgroup.zpowers zP) = 3 := by
     rw [Nat.card_zpowers, hzPord]
   have heq : A.subgroupOf P = Subgroup.zpowers zP :=
-    CFSG.GH74.Uniqueness.Bender.eq_of_card_eq_of_cyclic hcyc hAle hzle
+    eq_of_le_of_isCyclic hcyc hAle hzle
       (by rw [hcardA, hcardz])
   have hzPA : zP ∈ A.subgroupOf P := by
     rw [heq]

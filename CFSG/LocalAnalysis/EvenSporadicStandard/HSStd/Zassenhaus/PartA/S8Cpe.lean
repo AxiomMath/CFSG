@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8E1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Fix
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Fields
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem centralizes_orbit {t : Γ} (ht : t * t = 1) {K : Subgroup Γ} (hK : IsCo
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have hK' := isComponent_cj t hK
   have hcomm : ∀ x ∈ K, ∀ y ∈ cj t K, x * y = y * x := fun x hx y hy =>
-    (Subgroup.mem_centralizer_iff.1 (le_centralizer_of_ne hK hK' hne.symm hx) y hy).symm
+    (Subgroup.mem_centralizer_iff.1 (GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK hK' hne.symm hx) y hy).symm
   have hKp : commutator ↥K = ⊤ := Group.isPerfect_def.mp hK.1.1
   have hKp' : commutator ↥(cj t K) = ⊤ := Group.isPerfect_def.mp hK'.1.1
   refine ⟨centralizes_of_fixed hKp hcomm g hgK hgK' (fun k hk => ⟨t * k * t⁻¹, ⟨k, hk, rfl⟩,
@@ -47,9 +49,9 @@ theorem centralizes_sup_orbit {t : Γ} (_ht : t * t = 1) {K : Subgroup Γ} (hK :
     (h2 : ∀ y ∈ cj t K, g * y * g⁻¹ = y) : ∀ x ∈ K ⊔ cj t K, g * x * g⁻¹ = x := by
   have hK' := isComponent_cj t hK
   have hcomm : ∀ x ∈ K, ∀ y ∈ cj t K, x * y = y * x := fun x hx y hy =>
-    (Subgroup.mem_centralizer_iff.1 (le_centralizer_of_ne hK hK' hne.symm hx) y hy).symm
+    (Subgroup.mem_centralizer_iff.1 (GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK hK' hne.symm hx) y hy).symm
   intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   calc g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
     _ = a * b := by rw [h1 a ha, h2 b hb]
 
@@ -186,7 +188,7 @@ theorem sw_u1_centralizes (hd : a.dcase = DCase.d8) :
     have h1' : t * a.u₁ * (x' : G) = (x' : G) * (t * a.u₁) := congrArg Subtype.val h1
     have hF0 : a.u₁ ∈ a.F₀ := by
       obtain ⟨-, -, -, -, hF, -⟩ := a.d8_props hd
-      rw [hF]; exact mem_sup_right (mem_zpowers _)
+      rw [hF]; exact Subgroup.mem_sup_right (mem_zpowers _)
     have h2 : a.u₁ * (x' : G) = (x' : G) * a.u₁ :=
       (Subgroup.mem_centralizer_iff.1 (a.E₁_cent_F₀ he) a.u₁ hF0)
     have hsq := u1_sq a hd

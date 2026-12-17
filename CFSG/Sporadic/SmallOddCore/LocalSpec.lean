@@ -43,7 +43,7 @@ theorem tp_wordTbl_mem (hn : n < 2 ^ 32) {gs : List Table} (hg : ∀ g ∈ gs, p
     {w : List ℕ} (hw : ∀ l ∈ w, 1 ≤ l ∧ l ≤ gs.length) (hp : permOK n (wordTbl n gs w) = true) :
     tp n (wordTbl n gs w) ∈ genOf n gs := by
   obtain ⟨x, hx, hrep⟩ := rep_wordTbl hn hg w hw
-  rwa [rep_unique (rep_tp hp) hrep]
+  rwa [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hp) hrep]
 
 theorem enumOK_spec (hn : n < 2 ^ 32) {cap m : ℕ} {gs : List Table}
     (hg : ∀ g ∈ gs, permOK n g = true) (h : enumOK n cap m gs = true) :

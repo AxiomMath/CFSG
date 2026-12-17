@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Class
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -37,7 +38,7 @@ theorem thm4Case1_of_normalizer_eq_top (hND : normalizer (linkedLayer Q : Set G)
       ((odd_card_oddCoreIn _).of_dvd_nat (card_dvd_of_le inf_le_right))) ?_
     · exact (le_inf le_normalizer (le_top.trans
         (normalIn_le_normalizer (oddCoreIn_normalIn ⊤)))).trans
-        (inf_normalizer_le_normalizer_inf _ _)
+        (normalizer_inf_le_normalizer_inf _ _)
     · exact le_inf (oddCoreIn_le K)
         ((oddCoreIn_le_of_normalIn hKD).trans (oddCoreIn_le_of_normalIn hDG))
   have hKsub : (quotImage ⊤ K).IsSubnormal :=

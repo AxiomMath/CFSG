@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151S9E
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtZPInvD4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.S63K.I21111
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,11 +33,11 @@ theorem Cent3Data.of_mulEquiv {Γ Γ' : Type} [Group Γ] [Group Γ'] (h : Cent3D
     ext x
     simp
   have hc : centerOf P' = (centerOf (P'.map φ.symm.toMonoidHom)).map φ.toMonoidHom := by
-    rw [← centerOf_map_equiv φ, hmap]
+    rw [← R3c11.centerOf_map φ, hmap]
   refine ⟨?_, ?_⟩
   · rw [hc, Subgroup.card_map_of_injective φ.injective]
     exact h1
-  · rw [hc, centralizer_map_equiv φ, Subgroup.card_map_of_injective φ.injective]
+  · rw [hc, fiCentralizer_map_mulEquiv φ, Subgroup.card_map_of_injective φ.injective]
     exact h3
 
 theorem exists_involution_centerOf {Γ : Type} [Group Γ] {P : Subgroup Γ} [Finite P]
@@ -67,7 +70,7 @@ theorem exists_involution_centerOf {Γ : Type} [Group Γ] {P : Subgroup Γ} [Fin
 theorem cent3Data_trialityGroup8 :
     Cent3Data trialityGroup8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite trialityGroup8 := d4_finite
+  have : Finite trialityGroup8 := CertificateChecks.KernelS63.I21111.finite_d4
   intro P hP hPi
   have hcard := d4_card_sylow hP hPi
   have : Nontrivial ↥P := Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)
@@ -106,7 +109,7 @@ theorem cent3Data_trialityGroup8 :
   ·
     have hLle : d4L.map (MulAut.conj g).toMonoidHom ≤
         Subgroup.centralizer (centerOf P : Set trialityGroup8) := by
-      rw [hcen, centralizer_zpowers_eq]
+      rw [hcen, centralizer_zpowers']
       rintro _ ⟨l, hl, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff, hg]
       have h := Subgroup.mem_centralizer_singleton_iff.mp (d4L_le_centralizer hl)

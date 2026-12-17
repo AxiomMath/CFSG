@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_13
+import CFSG.Mathlib.Data.Nat.ChineseRemainder
 
 namespace CFSG
 end CFSG
@@ -64,19 +65,6 @@ public theorem section13_geom_quotient_dvd_of_mod_eq_one
         simpa [Nat.succ_eq_add_one] using ih.add hpow1
   exact Nat.modEq_zero_iff_dvd.mp ((hsum_mod q).trans Nat.modulus_modEq_zero)
 
-public theorem section13_geom_sum_modEq_card_of_modEq_one
-    {p q r : ℕ} (hpmod : p ≡ 1 [MOD r]) :
-    (∑ i ∈ Finset.range q, p ^ i) ≡ q [MOD r] := by
-  induction q with
-  | zero =>
-      simp [Nat.ModEq]
-  | succ q ih =>
-      rw [Finset.sum_range_succ]
-      have hpow : p ^ q ≡ 1 ^ q [MOD r] := Nat.ModEq.pow q hpmod
-      have hpow1 : p ^ q ≡ 1 [MOD r] := by
-        simpa using hpow
-      simpa [Nat.succ_eq_add_one] using ih.add hpow1
-
 public theorem section13_prime_not_dvd_p_sub_one_of_dvd_geom_quotient
     {p q r : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q)
     (hpmod_ne : p % q ≠ 1) (hr : Nat.Prime r)
@@ -87,7 +75,7 @@ public theorem section13_prime_not_dvd_p_sub_one_of_dvd_geom_quotient
     have h1p : 1 ≡ p [MOD r] := (Nat.modEq_iff_dvd' hp.one_le).mpr hrdvd_sub
     exact h1p.symm
   have hsum_mod : (∑ i ∈ Finset.range q, p ^ i) ≡ q [MOD r] :=
-    section13_geom_sum_modEq_card_of_modEq_one hpmod_r
+    sum_range_pow_modEq_card hpmod_r
   have hsum_dvd : r ∣ ∑ i ∈ Finset.range q, p ^ i := by
     simpa [Nat.geomSum_eq hp.two_le q] using hrdvd
   have hsum_zero : (∑ i ∈ Finset.range q, p ^ i) ≡ 0 [MOD r] :=

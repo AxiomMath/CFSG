@@ -70,7 +70,7 @@ theorem classify4 (hirr : ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈
       simp [he0] at h2
     refine exists_coreEquiv ι hirr hfix hv0 fun b => ?_
     have := hψ b e0
-    rw [blkOf_one hi1, lin_one hd] at this
+    rw [CFSG.Quasithin.B42Alt6.blkOf_one hi1, HardMathSupport.Meierfrankenfeld.AGL81.I542.lin_one_of_dim hd] at this
     exact this.symm
   interval_cases i
   · exact Or.inr (exists_four_block ι hirr hcard false hψi hψ)

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Misc.PermFuse
 public import CFSG.Certificates.Kernel.Misc.PermClosWSound
 public import Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -83,9 +84,9 @@ theorem orb_tree {n w : ℕ} (hw : n < 2 ^ w) (hn : n < 2 ^ 32) (gs : List (Perm
             CFSG.KC.LQT.P.letB (Nat.shiftRight r 24) fun l =>
               CFSG.KC.Ord.andB (Nat.blt p (k + 1)) (CFSG.KC.Ord.andB (Nat.blt l gs.length)
                 (Nat.beq (E (k + 1)) (conjM n w (E p) (G l))))) = true := ht (k + 1) hk
-      rw [letB_eq, letB_eq, letB_eq] at h
-      obtain ⟨hp, h⟩ := andB_eq_true h
-      obtain ⟨hl, h⟩ := andB_eq_true h
+      rw [E6Std.letB_eq', E6Std.letB_eq', E6Std.letB_eq'] at h
+      obtain ⟨hp, h⟩ := KS.Mat3.andB_true3 h
+      obtain ⟨hl, h⟩ := KS.Mat3.andB_true3 h
       have hp' := Nat.blt_eq.mp hp
       have hl' := Nat.blt_eq.mp hl
       obtain ⟨t, htm, hte⟩ := ih _ hp' (by omega)

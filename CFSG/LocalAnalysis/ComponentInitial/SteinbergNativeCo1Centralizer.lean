@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Visible.Irreducible
 public import CFSG.Monster.VisQuot.Simple
 public import CFSG.LinearAlgebra.IrreducibleBinaryCentralizerField
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -71,10 +72,6 @@ theorem pow_three_eq_one (a : LinearMap.GeneralLinearGroup (ZMod 2) (Additive Vi
     · have ha1 : a = 1 := by simpa using orderOf_dvd_iff_pow_eq_one.1 hord
       rw [ha1, one_pow]
     · exact orderOf_dvd_iff_pow_eq_one.1 hord
-
-theorem isPGroup_three_of_pow {G : Type*} [Group G] (hsub : ∀ g : G, g ^ 3 = 1) :
-    IsPGroup 3 G :=
-  fun g => ⟨1, by rw [Nat.pow_one]; exact hsub g⟩
 
 theorem eq_bot_of_pow_three {G : Type*} [Group G] (hsub : ∀ g : G, g ^ 3 = 1) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (P : Subgroup G) (hP : IsPGroup p P) : P = ⊥ := by

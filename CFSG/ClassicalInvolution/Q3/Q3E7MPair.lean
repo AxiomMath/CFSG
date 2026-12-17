@@ -41,14 +41,14 @@ theorem exists_frame_adj_e7_3 {u₂ : ModGL .E7 (GaloisField 3 1)}
       (iform thetaE7 γ = 1 ∨ iform thetaE7 γ = -1) ∧ w ∈ adjointGroup .E7 (GaloisField 3 1) ∧
       w * dθ = dθ * w ∧ (Lθ).map (MulAut.conj (w * u₂)).toMonoidHom = rootRankOneGroup .E7 _ γ := by
   have hF : ringChar (GaloisField 3 1) ≠ 2 := ringChar_galoisField_ne_two (by norm_num)
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hcard : Nat.card (GaloisField 3 1) = 3 ^ 1 := GaloisField.card 3 1 (by norm_num)
   have hdθ : dθ = ρθ (HSL (-1)) := (rootTorusSL2_thetaE7 (-1)).symm
   have hdG : dθ ∈ adjointGroup .E7 (GaloisField 3 1) := by
     rw [hdθ]
     exact LieType.Chevalley.rootSL2_mem_adjointGroup _ _
   have hd2 : dθ * dθ = 1 := by
-    rw [hdθ, ← map_mul, HSL_neg_one_mul_self, map_one]
+    rw [hdθ, ← map_mul, HardMathSupport.Timmesfeld.Tables.Census.HSL_neg_one_sq, map_one]
   set c := u₂ * dθ * u₂⁻¹ with hc
   have hcG : c ∈ adjointGroup .E7 (GaloisField 3 1) := mul_mem (mul_mem hu₂ hdG) (inv_mem hu₂)
   have hc2 : c * c = 1 := by
@@ -156,7 +156,7 @@ theorem e7_frame_core_3 (θW : SL(3, GaloisField 3 1) →* M₇)
         (iform thetaE7 γ = 1 ∨ iform thetaE7 γ = -1) ∧
         conjSub x R₂ = stdRankOne D₇ γ := by
   have hF : ringChar (GaloisField 3 1) ≠ 2 := ringChar_galoisField_ne_two (by norm_num)
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hadm : StatedLieAdmissible .E7 0 3 1 :=
     ⟨Nat.prime_three, le_rfl, rfl⟩
   have hcard : Nat.card (GaloisField 3 1) = 3 ^ 1 := GaloisField.card 3 1 (by norm_num)
@@ -193,7 +193,7 @@ theorem e7_frame_core_3 (θW : SL(3, GaloisField 3 1) →* M₇)
     have h3 : ι₁ (uSL (-t)) = ι₁ (uSL t) := by
       rw [← hrconj_u t, mul_inv_eq_iff_eq_mul]
       exact hc
-    have h4 := uSL_injective_of_field (hι₁ h3)
+    have h4 := LeviE6.uSL_injective_E6 (hι₁ h3)
     have : (2 : GaloisField 3 1) * t = 0 := by linear_combination -h4
     exact (mul_eq_zero.1 this).resolve_left h2ne
   set Ψ : Multiplicative (GaloisField 3 1) →* ModGL .E7 (GaloisField 3 1) :=
@@ -255,13 +255,13 @@ theorem e7_frame_core_3 (θW : SL(3, GaloisField 3 1) →* M₇)
     have h3 : ι₁ (uSL (-1)) = ι₁ (uSL 1) := by
       rw [← hrconj_u 1, mul_inv_eq_iff_eq_mul]
       exact hcen.symm
-    have h4 := uSL_injective_of_field (hι₁ h3)
+    have h4 := LeviE6.uSL_injective_E6 (hι₁ h3)
     exact h2ne (by linear_combination -h4)
   set dθ := rootDiagUnit .E7 (thetaDiag thetaE7 (-1 : (GaloisField 3 1)ˣ)) with hdθdef
   have hdθ : dθ = rootSL2 .E7 (GaloisField 3 1) thetaE7 (HSL (-1)) :=
     (rootTorusSL2_thetaE7 (-1)).symm
   have hdθL : dθ ∈ rootRankOneGroup .E7 (GaloisField 3 1) thetaE7 := ⟨HSL (-1), hdθ.symm⟩
-  have hd2 : dθ * dθ = 1 := by rw [hdθ, ← map_mul, HSL_neg_one_mul_self, map_one]
+  have hd2 : dθ * dθ = 1 := by rw [hdθ, ← map_mul, HardMathSupport.Timmesfeld.Tables.Census.HSL_neg_one_sq, map_one]
   have hdne : dθ ≠ 1 := by
     rw [hdθdef, ← rootTorusSL2_thetaE7]
     exact rootTorusSL2_neg_one_ne_one hF thetaE7

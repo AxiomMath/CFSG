@@ -9,6 +9,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCFPrimeFieldG2LocalCores
 public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityCommon
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -19,7 +20,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
 open CFSG.LieType.AlgebraicGroups
 open CFSG.LieType.Simplicity (titsData isSimpleGroup_quotient_center_reeFixed_F4)
-open CFSG.RankThree.PartTwo.KFacts.KS14 (center_commutator_reeFixed_tits_eq_bot)
 open CFSG.ComponentClassification.UnbalancedCatalog
   (large_Ree_full_inner_field_automorphism_normal_form ringAut_commute)
 
@@ -72,7 +72,7 @@ theorem fieldCoreAt_reeGamma_F4 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [F
       rw [← Nat.card_eq_fintype_card, hkcard]
       rfl)
   have hinj : Function.Injective (MulAut.conj : Γ →* MulAut Γ) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   let eC : J ≃* ReeTag.F4.reeGamma k b :=
     (((J).equivMapOfInjective Γ.subtype Γ.subtype_injective).trans
@@ -110,7 +110,7 @@ theorem fieldCoreAt_reeGamma_F4 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [F
       have hk2 : Nat.card k = 2 := by simpa using hkcard
       set D := commutator R with hDdef
       have : IsSimpleGroup (D ⧸ Subgroup.center D) := ((titsData k hk2).isQuasisimple hk2).2.1
-      have hZD : Subgroup.center D = ⊥ := center_commutator_reeFixed_tits_eq_bot hk2
+      have hZD : Subgroup.center D = ⊥ := LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hk2
       have hs : IsSimpleGroup D :=
         ((QuotientGroup.quotientMulEquivOfEq hZD).trans
           QuotientGroup.quotientBot).symm.isSimpleGroup
@@ -149,7 +149,7 @@ theorem fieldCoreAt_reeGamma_F4 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [F
         · exact h
       let eD : commutator R ≃* R := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
       refine ⟨eD.isSimpleGroup, ?_, ?_⟩
-      · exact exists_noncomm_of_mulEquiv eD.symm hRna
+      · exact exists_noncomm_of_mulEquiv' eD.symm hRna
       · rw [Nat.card_congr eD.toEquiv, ← hRcard]
         exact hdvd
   let eT : commutator J ≃* commutator R :=
@@ -158,7 +158,7 @@ theorem fieldCoreAt_reeGamma_F4 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [F
         (CFSG.ComponentClassification.CatalogueBSmallRee.map_commutator_mulEquiv eJR))
   have hSJ : IsSimpleGroup (commutator J) := eT.isSimpleGroup
   have hNAJ : ∃ x y : commutator J, x * y ≠ y * x := by
-    exact exists_noncomm_of_mulEquiv eT.symm hNAD
+    exact exists_noncomm_of_mulEquiv' eT.symm hNAD
   have hpJ : ¬ Nat.Coprime p (Nat.card (commutator J)) := by
     refine fun hc => (Nat.Prime.coprime_iff_not_dvd hp).1 hc ?_
     rw [Nat.card_congr eT.toEquiv]

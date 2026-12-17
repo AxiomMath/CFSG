@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFifteenSetup
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFifteenCentral
 public import CFSG.LocalAnalysis.WeakClosure81.ThreeTwo
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -45,28 +47,6 @@ theorem mem_centerMod_iff {K I : Subgroup G} {z : G} :
     z ∈ centerMod K I ↔ z ∈ K ∧ z ∈ Subgroup.normalizer (I : Set G) ∧ ∀ k ∈ K, ⁅z, k⁆ ∈ I :=
   Iff.rfl
 
-private theorem mem_normalizer_of_conj_le_aux {A : Subgroup G} {b : G}
-    (h : ∀ a ∈ A, b⁻¹ * a * b ∈ A) : b ∈ Subgroup.normalizer (A : Set G) := by
-  have hle : A.map (MulAut.conj b⁻¹).toMonoidHom ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply] using h a ha
-  have hcard : Nat.card A ≤ Nat.card (A.map (MulAut.conj b⁻¹).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj b⁻¹).injective]
-  have heq := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have hy' : y ∈ A.map (MulAut.conj b⁻¹).toMonoidHom := by rw [heq]; exact hy
-    obtain ⟨a, ha, hay⟩ := hy'
-    have : b * y * b⁻¹ = a := by
-      rw [← hay]; simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply]
-      group
-    rw [this]; exact ha
-  · intro hy
-    have := h _ hy
-    simpa [mul_assoc] using this
-
 theorem exists_complement_normalized_by_involution {V H E Q : Subgroup G}
     (hV : IsElemAbelian 2 V) (hTI : IsTI V) (hE : IsMulCommutative E)
     (hEH : E ≤ H) (hEnorm : (E.subgroupOf H).Normal)
@@ -89,7 +69,7 @@ theorem exists_complement_normalized_by_involution {V H E Q : Subgroup G}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQK).mp hQnorm
   have hVK : V ≤ kSub V H E := le_kSub hVΩ
   have hIe : IsElemAbelian 2 (iSub V H E) := seven_two_iSub_isElemAbelian_uncond hV hTI hE hOmH
-  have hvv : v * v = 1 := elemAbelian_mul_self hV hv
+  have hvv : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV hv
   have hvN : v ∈ normalizer (iSub V H E : Set G) := hHI (hKH (hVK hv))
   have hVv : V ≤ zpowers v ⊔ iSub V H E :=
     (le_zpowers_sup_of_relIndex_eq_two inf_le_left hindex hv (fun h => hvI h.2)).trans
@@ -100,7 +80,7 @@ theorem exists_complement_normalized_by_involution {V H E Q : Subgroup G}
   have hxH : x ∈ H := hQH hxQ
   have hxI : x ∈ normalizer (iSub V H E : Set G) := hHI hxH
   have hxN : x ∈ normalizer ((V ⊔ iSub V H E : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_le_aux
+    apply uc611_fus_mem_normalizer_of_conj_le
     intro t ht
     have hiv : x⁻¹ * v * x = (x⁻¹ * (v * x * v⁻¹)) * v := by group
     have hIV : iSub V H E ≤ V ⊔ iSub V H E := le_sup_right
@@ -137,7 +117,7 @@ theorem exists_complement_normalized_by_involution {V H E Q : Subgroup G}
     have := (Subgroup.mem_normalizer_iff.mp (hHI hmH) _).mp h
     simpa [mul_assoc] using this
   have hw : v⁻¹ * (m⁻¹ * v * m) ∈ V ⊓ iSub V H E :=
-    inv_mul_mem_of_relIndex_eq_two (A := V ⊓ iSub V H E) (B := V) hindex hv hcV
+    inv_mul_mem_of_relIndex_two (H := V ⊓ iSub V H E) (K := V) hindex hv hcV
       (fun h => hvI h.2) (fun h => hcI h.2)
   obtain ⟨a, haI, hac⟩ := exists_commutator_eq_of_mem_inf_iSub hV hTI hEH hEnorm hOmH hVΩ hN hv hvI
     _ hw
@@ -212,7 +192,7 @@ theorem seven_fifteen {V H E Q : Subgroup G} {p : ℕ} [Fact p.Prime] (hp : p �
     obtain ⟨g, -, -, hnot⟩ := mem_omegaSet.mp hVΩ
     exact hnot (h.trans hIO)
   obtain ⟨v, hvV, hvI⟩ := Set.not_subset.mp hVnI
-  have hv : v * v = 1 := elemAbelian_mul_self hV hvV
+  have hv : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV hvV
   have hVv : V ≤ zpowers v ⊔ iSub V H E :=
     (le_zpowers_sup_of_relIndex_eq_two inf_le_left hindex hvV (fun h => hvI h.2)).trans
       (sup_le_sup_left inf_le_right _)

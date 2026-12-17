@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.Th.Spec.DceClass
 public import CFSG.Certificates.Kernel.Th.Spec.Rank24
 public import CFSG.Certificates.Kernel.DceTwEq
 public import CFSG.Sporadic.Th.KernelInputsBase
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Certificates.Kernel.DceLoops
 
 public section
 
@@ -44,7 +46,7 @@ theorem stab_sem_mat {EB : ℕ → ℕ} {D SG m Y1 : ℕ} {Cs Ce : List ℕ}
       rw [rc_one φ, mul_one, mul_inv_cancel]
       exact N.one_mem
     obtain ⟨J, hJ⟩ := hi k hk0 hk
-    obtain ⟨e1, e2⟩ := andB_iff.1 hJ
+    obtain ⟨e1, e2⟩ := stAndB.1 hJ
     have hp : bits J 0 17 < k := Nat.blt_eq.mp e1
     have he : mat EB k = mul24 (mat EB (bits J 0 17))
         (DceS.stabGen FB sh wd NF D SG (bits J 17 5)) := Nat.eq_of_beq_eq_true e2
@@ -86,28 +88,10 @@ theorem mDG_cosetOrder : ∀ D : Fin 11, D ≠ 0 →
     mDG 5669277530485510631759370250422092589367217792282136242055806976 (cosetOrder D) =
       CFSG.Sporadic.Th.Kernel.mD D := by decide +kernel
 
-theorem mem_map_conj_inv {G : Type*} [Group G] (N : Subgroup G) (w x : G) :
-    x ∈ N.map (MulAut.conj w⁻¹).toMonoidHom ↔ w * x * w⁻¹ ∈ N := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    convert hy using 1
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-  · intro h
-    refine ⟨w * x * w⁻¹, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-
 theorem card_stabK {G : Type*} [Group G] (N : Subgroup G) (w : G) :
     Nat.card ↥(N ⊓ N.map (MulAut.conj w⁻¹).toMonoidHom) =
       Nat.card {n : G // n ∈ N ∧ w * n * w⁻¹ ∈ N} :=
-  Nat.card_congr (Equiv.subtypeEquivRight fun x => by rw [Subgroup.mem_inf, mem_map_conj_inv])
-
-theorem card_filter_add (P : ℕ → Prop) [DecidablePred P] (a b : ℕ) :
-    ((Finset.range (a + b)).filter P).card =
-      ((Finset.range a).filter P).card + ((Finset.range b).filter fun i => P (a + i)).card := by
-  rw [Finset.card_filter, Finset.card_filter, Finset.card_filter, Finset.sum_range_add]
+  Nat.card_congr (Equiv.subtypeEquivRight fun x => by rw [Subgroup.mem_inf, ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff])
 
 theorem sum_countA (EB : ℕ → ℕ) {c hi : ℕ} (hc : c ≤ 64 * hi) : ∀ n,
     ((Finset.range (c * n)).filter fun j => OutS.invRank 6 (mat EB j) = true).card =
@@ -533,7 +517,7 @@ theorem struct_core (D : DceStructData) (h : dceStructChk D = true)
         ∃ j, j ∈ (Finset.range m).filter (fun j => OutS.invRank 6 (mat EB j) = true) ∧
           rc φ (mat EB j) = x.1 := by
       rintro ⟨k, hk1, g, hg, rfl⟩
-      rw [Subgroup.mem_inf, mem_map_conj_inv] at hk1
+      rw [Subgroup.mem_inf, ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff] at hk1
       obtain ⟨j, hj, hje⟩ := hex _ hk1.1 hk1.2
       refine ⟨j, Finset.mem_filter.2 ⟨Finset.mem_range.2 hj, ?_⟩, hje⟩
       obtain ⟨m', rfl⟩ := hNφ g hg
@@ -707,7 +691,7 @@ theorem struct_core (D : DceStructData) (h : dceStructChk D = true)
     have := Nat.card_le_card_of_injective f hf
     rwa [Nat.card_sum, Nat.card_fin, Nat.card_fin] at this
   · intro s hs hbs
-    rw [Subgroup.mem_inf, mem_map_conj_inv] at hs hbs
+    rw [Subgroup.mem_inf, ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff] at hs hbs
     have hcard6 := hstabc 6 (hA' 6 (by norm_num)) (by norm_num)
     rw [g6] at hcard6
     have hex := stab_exhaust hφinj hcard6

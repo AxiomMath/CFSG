@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTStmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSp4Kind
 public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Odd
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -126,13 +127,13 @@ theorem psp4_bad {k : Kind} (hk : IsClassicalKind k) {F0 : Type} [Field F0] [Fin
     · exact Or.inr (Or.inl ⟨by omega, le_rfl⟩)
     · exact Or.inl (Or.inr h)
   have hlie : LieModel (StatedProj (StatedSp 2 F0)) .PSp 2 p e :=
-    CFSG.GH74.lieModel_of_statedClassicalModel (by decide)
+    Filter.lieModel_of_classical (by decide)
       ⟨⟨hp, he, le_rfl, fun h => by
         have h' : p ^ e = 2 := congrArg Prod.snd h
         omega⟩, F0, inferInstance, inferInstance, hcard, ⟨MulEquiv.refl _⟩⟩
   have hFSp4 : FSp4 (StatedProj (StatedSp 2 F0)) := ⟨p, e, hp, he, hp2, hlie⟩
   refine ⟨hsimple, fun hsol => ?_, fun hkfa => ?_⟩
-  · obtain ⟨ψ, hψ⟩ := exists_quaternion_psp4 (ringChar_ne_two_of_card_psp4 hp hp2 hcard)
+  · obtain ⟨ψ, hψ⟩ := exists_quaternion_psp4 (ringChar_ne_two_of_card hp hp2 hcard)
     have hcomm := (IsSimpleGroup.comm_iff_isSolvable).mpr hsol
     apply (show ¬ ∀ a b : QuaternionGroup 2, a * b = b * a by decide)
     intro a b
@@ -197,7 +198,7 @@ theorem linear_of_admAut {k : Kind} (hk : IsClassicalKind k) {p f : ℕ} (hp : p
     (hp2 : p ≠ 2) (hf : 1 ≤ f) (hcard : Nat.card F = p ^ f)
     {u : MulAut (StatedProj (StatedSp 2 F))} (hu2 : u * u = 1) (hu1 : u ≠ 1)
     (hadm : AdmAut k u) : ∃ A : gsp 2 F, u = conjAut 2 F A := by
-  have hodd : ringChar F ≠ 2 := ringChar_ne_two_of_card_psp4 hp hp2 hcard
+  have hodd : ringChar F ≠ 2 := ringChar_ne_two_of_card hp hp2 hcard
   obtain ⟨A, σ, hueq⟩ := psp4_odd_automorphism_normal_form hodd u
   by_cases hσ : σ = 1
   · refine ⟨A, ?_⟩

@@ -17,7 +17,7 @@ theorem qdGen45_base (e : L ≃* S24) (hAL : A ≤ L)
     (he : ∀ x : L, (x : G) ∈ A ↔ e x ∈ m24E1l) :
     Subgroup.closure {x : G | x ∈ A ∧ x ∈ egOrb L A (qdIota e qdA1) ∧
       qdIota e qdA1 * x ∈ egOrb L A (qdIota e qdA1)} = A := by
-  obtain ⟨hgs, hA1, hA1l, hX, hcov⟩ := Certificates.certificate24847
+  obtain ⟨hgs, hA1, hA1l, hX, hcov⟩ := CertificateChecks.Batch24847.qdGen45Data_0
   have hnorm : ∀ g ∈ qdGens, QdNorm g := fun g hg => (hgs g hg).norm
   have horb : ∀ y ∈ qdReach qdGens qdA1 qdDepth, qdIota e y ∈ egOrb L A (qdIota e qdA1) := by
     intro y hy
@@ -89,7 +89,7 @@ theorem gen45_of_type
       Subgroup.closure {x : G | x ∈ A ∧ x ∈ egOrb L A a₁ ∧ a₁ * x ∈ egOrb L A a₁} = A := by
   obtain ⟨hAL, e, he⟩ := h
   obtain ⟨-, hgens, ⟨h1m, h11, hr1⟩, ⟨h2m, h21, hr2⟩, hl1, hl2, hne, hcover, -⟩ :=
-    Certificates.certificate24841
+    CertificateChecks.Batch24841.sxtData_0
   obtain ⟨-, hnd, -⟩ := m24_e1_check
   have hι := sxtIota_injective e
   have o1 := sxt_egOrb_eq e hAL he h1m h11 hgens hr1

@@ -374,3 +374,574 @@ theorem gaschutz [Finite G] {p : ℕ} [Fact p.Prime] {V : Subgroup G} [V.Normal]
     exact ⟨D, hVD, hsupD⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem w183four_le_normalizer {L T H : Subgroup G} (hLT : L ⊔ T = H)
+    (h : ∀ t ∈ T, conjSubgroup L t = L) : H ≤ Subgroup.normalizer (L : Set G) := by
+  rw [← hLT]
+  refine sup_le Subgroup.le_normalizer ?_
+  intro t ht
+  rw [Subgroup.mem_set_normalizer_iff]
+  intro l
+  have h1 : l ∈ conjSubgroup L t ↔ t * l * t⁻¹ ∈ L := mem_conjSubgroup_iff
+  rw [h t ht] at h1
+  exact h1
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s16c167_n19_conjSubgroup_centralizer_singleton {g u m : G}
+    (hm : m = g * u * g⁻¹) :
+    conjSubgroup (Subgroup.centralizer ({m} : Set G)) g =
+      Subgroup.centralizer ({u} : Set G) := by
+  ext x
+  rw [mem_conjSubgroup_iff, Subgroup.mem_centralizer_singleton_iff,
+    Subgroup.mem_centralizer_singleton_iff]
+  constructor
+  · intro h
+    have h2 : g * (x * u) * g⁻¹ = g * (u * x) * g⁻¹ := by
+      calc g * (x * u) * g⁻¹ = (g * x * g⁻¹) * (g * u * g⁻¹) := by group
+        _ = (g * u * g⁻¹) * (g * x * g⁻¹) := by rw [← hm]; exact h
+        _ = g * (u * x) * g⁻¹ := by group
+    exact mul_left_cancel (mul_right_cancel h2)
+  · intro h
+    rw [hm]
+    calc (g * x * g⁻¹) * (g * u * g⁻¹) = g * (x * u) * g⁻¹ := by group
+      _ = g * (u * x) * g⁻¹ := by rw [h]
+      _ = (g * u * g⁻¹) * (g * x * g⁻¹) := by group
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.E3
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem conjSubgroup_commutator (A B : Subgroup G) (g : G) :
+    conjSubgroup ⁅A, B⁆ g = ⁅conjSubgroup A g, conjSubgroup B g⁆ := by
+  unfold conjSubgroup
+  exact Subgroup.map_commutator A B _
+
+end CFSG.Quasithin.E3
+
+namespace CFSG.Quasithin.E3
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem relIndex_conjSubgroup (A B : Subgroup G) (g : G) :
+    (conjSubgroup A g).relIndex (conjSubgroup B g) = A.relIndex B :=
+  Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom) A B
+    (MulEquiv.injective (MulAut.conj g⁻¹))
+
+end CFSG.Quasithin.E3
+
+namespace CFSG.Quasithin.E3
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem conjSubgroup_conj_inv (A : Subgroup G) (g : G) :
+    conjSubgroup (conjSubgroup A g) g⁻¹ = A := by
+  rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
+
+end CFSG.Quasithin.E3
+
+namespace CFSG.QuasithinUnique.C5
+open CFSG.Quasithin
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.E3.conjSubgroup_inv_conj (A : Subgroup G) (g : G) :
+    conjSubgroup (conjSubgroup A g⁻¹) g = A := by
+  rw [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]
+
+end CFSG.QuasithinUnique.C5
+
+namespace CFSG.Quasithin.H13.S127
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.nineThree_conjSubgroup_eq_self {V : Subgroup G} {l : G}
+    (hl : l ∈ Subgroup.normalizer (V : Set G)) : conjSubgroup V l = V :=
+  conjSubgroup_eq_iff_mem_normalizer.2 hl
+
+end CFSG.Quasithin.H13.S127
+
+namespace CFSG.GH74.GLS.C3.Layer1.P34
+open Subgroup
+open CFSG.Quasithin
+open scoped Pointwise
+variable {X : Type} [Group X]
+
+public theorem _root_.CFSG.Quasithin.H13.Sec1217.card_conj1217 (A : Subgroup X) (e : X) :
+    Nat.card ↥(conjSubgroup A e) = Nat.card ↥A := by
+  unfold conjSubgroup
+  exact Subgroup.card_map_of_injective (MulAut.conj e⁻¹).injective
+
+end CFSG.GH74.GLS.C3.Layer1.P34
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conj_inf_centralizer {V : Subgroup G} {m xr : G}
+    (hm : m ∈ Subgroup.normalizer (V : Set G)) :
+    V ⊓ centralizer ({m⁻¹ * xr * m} : Set G) =
+      conjSubgroup (V ⊓ centralizer ({xr} : Set G)) m := by
+  ext s
+  rw [Subgroup.mem_inf, mem_conjSubgroup_iff, Subgroup.mem_inf]
+  constructor
+  · rintro ⟨hsV, hsC⟩
+    refine ⟨(Subgroup.mem_normalizer_iff.1 hm s).1 hsV, ?_⟩
+    rw [Subgroup.mem_centralizer_iff]
+    intro t ht
+    rw [Set.mem_singleton_iff] at ht
+    rw [ht]
+    have hcomm : (m⁻¹ * xr * m) * s = s * (m⁻¹ * xr * m) :=
+      hsC (m⁻¹ * xr * m) (Set.mem_singleton _)
+    calc xr * (m * s * m⁻¹) = m * ((m⁻¹ * xr * m) * s) * m⁻¹ := by group
+      _ = m * (s * (m⁻¹ * xr * m)) * m⁻¹ := by rw [hcomm]
+      _ = (m * s * m⁻¹) * xr := by group
+  · rintro ⟨hsV, hsC⟩
+    refine ⟨(Subgroup.mem_normalizer_iff.1 hm s).2 hsV, ?_⟩
+    rw [Subgroup.mem_centralizer_iff]
+    intro t ht
+    rw [Set.mem_singleton_iff] at ht
+    rw [ht]
+    have hcomm : xr * (m * s * m⁻¹) = (m * s * m⁻¹) * xr :=
+      hsC xr (Set.mem_singleton _)
+    have key : m * ((m⁻¹ * xr * m) * s) * m⁻¹ = m * (s * (m⁻¹ * xr * m)) * m⁻¹ := by
+      calc m * ((m⁻¹ * xr * m) * s) * m⁻¹ = xr * (m * s * m⁻¹) := by group
+        _ = (m * s * m⁻¹) * xr := hcomm
+        _ = m * (s * (m⁻¹ * xr * m)) * m⁻¹ := by group
+    exact mul_left_cancel (mul_right_cancel key)
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.EvenSmallLie.OmegaEight
+open Subgroup
+open CFSG.Quasithin
+variable {G : Type*} [Group G]
+
+public theorem sq_eq_one_of_mem_conjSubgroup {A : Subgroup G} (hA : ∀ a ∈ A, a ^ 2 = 1) (g : G) :
+    ∀ b ∈ conjSubgroup A g, b ^ 2 = 1 := by
+  intro b hb
+  rw [mem_conjSubgroup_iff] at hb
+  have h := hA _ hb
+  rw [conj_pow] at h
+  have h' := congrArg (fun x => g⁻¹ * x * g) h
+  simpa [mul_assoc] using h'
+
+end CFSG.EvenSmallLie.OmegaEight
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+
+public lemma spUFix_conjSubgroup_map {L L' : Type} [Group L] [Group L'] (φ : L ≃* L')
+    (K : Subgroup L) (g : L) :
+    conjSubgroup (K.map φ.toMonoidHom) (φ g) = (conjSubgroup K g).map φ.toMonoidHom := by
+  have hhom : (MulAut.conj ((φ g)⁻¹)).toMonoidHom.comp φ.toMonoidHom
+      = φ.toMonoidHom.comp (MulAut.conj (g⁻¹)).toMonoidHom := by
+    ext y
+    simp
+  unfold conjSubgroup
+  simp only [Subgroup.map_map]
+  rw [hhom]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+variable {G : Type} {Q : Type} [Group G] [Group Q]
+
+public lemma spUCitedParQuot_conjSubgroup_map (π : G →* Q) (K : Subgroup G) (g : G) :
+    (conjSubgroup K g).map π = conjSubgroup (K.map π) (π g) := by
+  have hhom : (MulAut.conj ((π g)⁻¹)).toMonoidHom.comp π
+      = π.comp (MulAut.conj (g⁻¹)).toMonoidHom := by
+    ext y
+    simp
+  unfold conjSubgroup
+  simp only [Subgroup.map_map]
+  rw [hhom]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjSubgroup_eq_conjSubgroup_iff_mul_inv_mem {K : Subgroup G} {x y : G} :
+    conjSubgroup K x = conjSubgroup K y ↔ x * y⁻¹ ∈ Subgroup.normalizer (K : Set G) := by
+  rw [← conjSubgroup_eq_iff_mem_normalizer]
+  constructor
+  · intro hxy
+    calc conjSubgroup K (x * y⁻¹) = conjSubgroup (conjSubgroup K x) y⁻¹ :=
+          (CFSG.Quasithin.conjSubgroup_conjSubgroup K x y⁻¹).symm
+      _ = conjSubgroup (conjSubgroup K y) y⁻¹ := by rw [hxy]
+      _ = K := by
+          rw [CFSG.Quasithin.conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
+  · intro hK
+    calc conjSubgroup K x = conjSubgroup (conjSubgroup K (x * y⁻¹)) y := by
+          rw [CFSG.Quasithin.conjSubgroup_conjSubgroup, inv_mul_cancel_right]
+      _ = conjSubgroup K y := by rw [hK]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.conjSubgroup_inf_eq (g : G) (U V : Subgroup G) :
+    conjSubgroup (U ⊓ V) g = conjSubgroup U g ⊓ conjSubgroup V g :=
+  Subgroup.map_inf_eq U V (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.Quasithin.E3
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem isPGroup_conjSubgroup {p : ℕ} {A : Subgroup G} (hA : IsPGroup p A) (g : G) :
+    IsPGroup p (conjSubgroup A g) := by
+  have := hA.map (MulAut.conj g⁻¹).toMonoidHom
+  exact this
+
+end CFSG.Quasithin.E3
+
+namespace CFSG.EvenSmallLie.UnitarySix.SolomonWong
+open CFSG.Quasithin
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.S153E.card_conjSubgroup153 (E : Subgroup G) (g : G) : Nat.card (conjSubgroup E g) = Nat.card E :=
+  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
+
+end CFSG.EvenSmallLie.UnitarySix.SolomonWong
+
+namespace CFSG.LocalAnalysis.WeakClosure81.OddCoreLiftF
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.W183L34.w183finL34map_conjSubgroup_map {G H : Type*} [Group G] [Group H] (f : G →* H) (A : Subgroup G)
+    (g : G) : (conjSubgroup A g).map f = conjSubgroup (A.map f) (f g) := by
+  unfold conjSubgroup
+  rw [Subgroup.map_map, Subgroup.map_map]
+  congr 1
+  ext x
+  simp
+
+end CFSG.LocalAnalysis.WeakClosure81.OddCoreLiftF
+
+namespace CFSG.GH74.GLS.C3.Layer1.P34
+open Subgroup
+open scoped Pointwise
+variable {X : Type} [Group X]
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.nineThree_conj_sup (A B : Subgroup X) (e : X) :
+    CFSG.Quasithin.conjSubgroup (A ⊔ B) e =
+      CFSG.Quasithin.conjSubgroup A e ⊔ CFSG.Quasithin.conjSubgroup B e :=
+  Subgroup.map_sup _ _ _
+
+end CFSG.GH74.GLS.C3.Layer1.P34
+
+namespace CFSG.Quasithin.Vol2.Ch11.G2Q8
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer {G : Type*} [Group G] {U V : Subgroup G} (hUV : U ≤ V) {y : G}
+    (hy : y ∈ Subgroup.normalizer (V : Set G)) : conjSubgroup U y ≤ V := fun z hz =>
+  (Subgroup.mem_normalizer_iff.mp hy z).mpr (hUV (mem_conjSubgroup_iff.mp hz))
+
+end CFSG.Quasithin.Vol2.Ch11.G2Q8
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+
+public theorem w183_conjSubgroup_map {G G' : Type*} [Group G] [Group G'] (ψ : G →* G')
+    (A : Subgroup G) (g : G) :
+    conjSubgroup (A.map ψ) (ψ g) = (conjSubgroup A g).map ψ := by
+  unfold conjSubgroup
+  rw [Subgroup.map_map, Subgroup.map_map]
+  congr 1
+  ext x
+  simp [map_mul, map_inv]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem w16q_conjSubgroup_comm {A B : Subgroup G}
+    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (x : G) :
+    ∀ a ∈ conjSubgroup A x, ∀ b ∈ conjSubgroup B x, a * b = b * a := by
+  intro a ha b hb
+  have ha' : x * a * x⁻¹ ∈ A := mem_conjSubgroup_iff.mp ha
+  have hb' : x * b * x⁻¹ ∈ B := mem_conjSubgroup_iff.mp hb
+  have hcomm := h (x * a * x⁻¹) ha' (x * b * x⁻¹) hb'
+  calc a * b = x⁻¹ * ((x * a * x⁻¹) * (x * b * x⁻¹)) * x := by group
+    _ = x⁻¹ * ((x * b * x⁻¹) * (x * a * x⁻¹)) * x := by rw [hcomm]
+    _ = b * a := by group
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.nineThree_conj_mono {A B : Subgroup G} (h : A ≤ B) (g : G) :
+    conjSubgroup A g ≤ conjSubgroup B g :=
+  Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) h
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81.W19Aux
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjSubgroup_eq_self_of_mem {M : Subgroup G} {y : G} (hy : y ∈ M) :
+    conjSubgroup M y = M := by
+  ext x
+  rw [mem_conjSubgroup_iff]
+  constructor
+  · intro h
+    have := M.mul_mem (M.mul_mem (M.inv_mem hy) h) hy
+    simpa [mul_assoc] using this
+  · intro hx
+    exact M.mul_mem (M.mul_mem hy hx) (M.inv_mem hy)
+
+end CFSG.LocalAnalysis.WeakClosure81.W19Aux
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem c23a_centralizer_singleton_conj (w g : G) :
+    conjSubgroup (Subgroup.centralizer ({g * w * g⁻¹} : Set G)) g =
+      Subgroup.centralizer ({w} : Set G) := by
+  ext x
+  rw [mem_conjSubgroup_iff, Subgroup.mem_centralizer_singleton_iff,
+    Subgroup.mem_centralizer_singleton_iff]
+  constructor
+  · intro h
+    have h' : g * (x * w) * g⁻¹ = g * (w * x) * g⁻¹ := by
+      calc g * (x * w) * g⁻¹ = (g * x * g⁻¹) * (g * w * g⁻¹) := by group
+        _ = (g * w * g⁻¹) * (g * x * g⁻¹) := h
+        _ = g * (w * x) * g⁻¹ := by group
+    exact mul_left_cancel (mul_right_cancel h')
+  · intro h
+    calc (g * x * g⁻¹) * (g * w * g⁻¹) = g * (x * w) * g⁻¹ := by group
+      _ = g * (w * x) * g⁻¹ := by rw [h]
+      _ = (g * w * g⁻¹) * (g * x * g⁻¹) := by group
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.conjSubgroup_commutator' (A B : Subgroup G) (g : G) :
+    conjSubgroup ⁅A, B⁆ g = ⁅conjSubgroup A g, conjSubgroup B g⁆ := by
+  unfold conjSubgroup
+  rw [Subgroup.map_commutator]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.Quasithin.S152Z6
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.QuasithinUnique.AppD.mem_normalizer_conj_of {V : Subgroup G} {h a : G}
+    (ha : h * a * h⁻¹ ∈ Subgroup.normalizer (V : Set G)) :
+    a ∈ Subgroup.normalizer ((conjSubgroup V h : Subgroup G) : Set G) := by
+  rw [Subgroup.mem_set_normalizer_iff] at ha ⊢
+  intro x
+  simp only [SetLike.mem_coe, mem_conjSubgroup_iff]
+  have h1 := ha (h * x * h⁻¹)
+  have e : h * a * h⁻¹ * (h * x * h⁻¹) * (h * a * h⁻¹)⁻¹ = h * (a * x * a⁻¹) * h⁻¹ := by group
+  rw [e] at h1
+  exact h1
+
+end CFSG.Quasithin.S152Z6
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c1_conjSubgroup_inf (A B : Subgroup G) (g : G) :
+    conjSubgroup (A ⊓ B) g = conjSubgroup A g ⊓ conjSubgroup B g := by
+  unfold conjSubgroup
+  exact Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.EvenSmallLie.OmegaEight.Stage1
+open Subgroup
+open CFSG.Quasithin
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.EvenSmallLie.OmegaEight.Stage2.pResidual_eq_top_of_simple [Finite G] (hG : IsSimpleGroup G)
+    (hnab : ∃ a b : G, a * b ≠ b * a) : pResidual 2 G = ⊤ := by
+  refine eq_top_iff.2 (le_iInf fun N => le_iInf fun hN => le_iInf fun hp => ?_)
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
+  · exfalso
+    have h2 : IsPGroup 2 G := fun x => by
+      obtain ⟨k, hk⟩ := hp x
+      rw [h, mem_bot] at hk
+      exact ⟨k, hk⟩
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have hc : Nontrivial (center G) := h2.center_nontrivial
+    rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with hz | hz
+    · rw [hz] at hc
+      obtain ⟨x, y, hxy⟩ := hc
+      exact hxy (Subsingleton.elim x y)
+    · obtain ⟨a, b, hab⟩ := hnab
+      exact hab (mem_center_iff.mp (hz ▸ mem_top a : a ∈ center G) b).symm
+  · rw [h]
+
+end CFSG.EvenSmallLie.OmegaEight.Stage1
+
+namespace CFSG.Quasithin.G6
+
+public theorem exists_pow_mem_pResidual {Y : Type*} [Group Y] [Finite Y] (p : ℕ) (y : Y) :
+    ∃ m : ℕ, y ^ p ^ m ∈ pResidual p Y := by
+  classical
+  set 𝒮 : Set (Subgroup Y) := {N | N.Normal ∧ ∀ x : Y, ∃ k : ℕ, x ^ p ^ k ∈ N} with h𝒮
+  have htop : (⊤ : Subgroup Y) ∈ 𝒮 := ⟨inferInstance, fun x => ⟨0, trivial⟩⟩
+  obtain ⟨N₀, hN₀, hmin⟩ := (wellFounded_lt (α := Subgroup Y)).has_min 𝒮 ⟨⊤, htop⟩
+  have hnorm : N₀.Normal := hN₀.1
+  have hle : pResidual p Y ≤ N₀ := pResidual_le hN₀.2
+  have hge : N₀ ≤ pResidual p Y := by
+    refine le_iInf fun N => le_iInf fun hN => le_iInf fun hp => ?_
+    have hmem : N ⊓ N₀ ∈ 𝒮 := by
+      refine ⟨inferInstance, fun x => ?_⟩
+      obtain ⟨k₁, hk₁⟩ := hp x
+      obtain ⟨k₂, hk₂⟩ := hN₀.2 x
+      refine ⟨k₁ + k₂, Subgroup.mem_inf.2 ⟨?_, ?_⟩⟩
+      · rw [pow_add, pow_mul]
+        exact N.pow_mem hk₁ _
+      · rw [pow_add, mul_comm, pow_mul]
+        exact N₀.pow_mem hk₂ _
+    have heq : N ⊓ N₀ = N₀ := by
+      by_contra hne
+      exact hmin _ hmem (lt_of_le_of_ne inf_le_right hne)
+    calc N₀ = N ⊓ N₀ := heq.symm
+      _ ≤ N := inf_le_left
+  obtain ⟨m, hm⟩ := hN₀.2 y
+  exact ⟨m, (le_antisymm hle hge).symm ▸ hm⟩
+
+end CFSG.Quasithin.G6
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.Ctx23L
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.s716C_conjSubgroup_le {H X : Subgroup G} (hXH : X ≤ H) {h : G} (hh : h ∈ H) :
+    conjSubgroup X h ≤ H := by
+  intro y hy
+  rw [CFSG.Quasithin.mem_conjSubgroup_iff] at hy
+  rw [← show (h : G)⁻¹ * (h * y * h⁻¹) * h = y by group]
+  exact H.mul_mem (H.mul_mem (H.inv_mem hh) (hXH hy)) hh
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.Ctx23L
+
+namespace CFSG.LocalAnalysis.WeakClosure81.OddCoreLiftF
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise
+
+public theorem conjSubgroup_zpowers {G : Type*} [Group G] (x g : G) :
+    conjSubgroup (Subgroup.zpowers x) g = Subgroup.zpowers (g⁻¹ * x * g) := by
+  unfold conjSubgroup
+  rw [MonoidHom.map_zpowers]
+  simp
+
+end CFSG.LocalAnalysis.WeakClosure81.OddCoreLiftF
+
+namespace CFSG.Quasithin.S143
+open scoped commutatorElement
+variable {A : Type*} [Group A] {Ω : Subgroup A} {K : Subgroup A}
+
+public theorem conj_mem_of_relIndex_two (hle : Ω ≤ K) (h : Ω.relIndex K = 2) {x y : A} (hx : x ∈ K)
+    (hy : y ∈ Ω) : x * y * x⁻¹ ∈ Ω := by
+  have hn : (Ω.subgroupOf K).Normal := Subgroup.normal_of_index_eq_two h
+  have := hn.conj_mem ⟨y, hle hy⟩ (Subgroup.mem_subgroupOf.mpr hy) ⟨x, hx⟩
+  exact Subgroup.mem_subgroupOf.mp this
+
+end CFSG.Quasithin.S143
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecF.O2
+open CFSG.Quasithin
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] {V : Subgroup G} [IsMulCommutative ↥V]
+
+omit [IsMulCommutative ↥V] in
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecO1b.conjSubgroup_le {V₁ : Subgroup G} (hV₁ : V₁ ≤ V) {z : G}
+    (hz : z ∈ Subgroup.normalizer (V : Set G)) : conjSubgroup V₁ z ≤ V := by
+  intro x hx
+  have h1 := CFSG.Quasithin.mem_conjSubgroup_iff.mp hx
+  have h3 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hz) _).mp (hV₁ h1)
+  simpa [mul_assoc] using h3
+
+end CFSG.Quasithin.Vol2.Ch11.SecF.O2
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.L97
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isPGroup_subgroupOf {M X : Subgroup G} (hX : IsPGroup 2 X) :
+    IsPGroup 2 (X.subgroupOf M) := by
+  rintro ⟨g, hg⟩
+  obtain ⟨k, hk⟩ := hX ⟨g.1, Subgroup.mem_subgroupOf.1 hg⟩
+  exact ⟨k, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hk))⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.L97

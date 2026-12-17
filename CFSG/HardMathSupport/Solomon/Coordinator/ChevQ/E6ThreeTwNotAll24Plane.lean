@@ -24,7 +24,7 @@ theorem exists_plane_through {H : Type*} [Group H] {E I : Subgroup H}
     (hE : CFSG.Open.IsElemAbelian 3 E) (hEI : ¬ E ≤ I) {c : H} (hcE : c ∈ E) (hcI : c ∈ I)
     (hc1 : c ≠ 1) :
     ∃ F : Subgroup H, F ≤ E ∧ Nat.card F = 3 ^ 2 ∧ c ∈ F ∧ ¬ F ≤ I := by
-  obtain ⟨d, hdE, hdI⟩ := IsConcreteLE.not_le_iff_exists.1 hEI
+  obtain ⟨d, hdE, hdI⟩ := not_le_iff_exists_mem_notMem.1 hEI
   have hdc : d ∉ Subgroup.zpowers c := fun h => hdI ((Subgroup.zpowers_le.2 hcI) h)
   have hcomm : Commute c d := congrArg Subtype.val (hE.1.is_comm.comm ⟨c, hcE⟩ ⟨d, hdE⟩)
   refine ⟨Subgroup.zpowers c ⊔ Subgroup.zpowers d,
@@ -88,7 +88,7 @@ theorem twE6NotAll24Gen_of_plane
   intro K _ _ σ q hK3 hσ hKq h3 hq2 E hE hEc hED hEi hER hnot
   classical
   obtain ⟨F, hFE, hFc, hFfix⟩ := hP K σ q hK3 hσ hKq h3 hq2 E hE hEc hED hEi hER hnot
-  obtain ⟨hp, f, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hKq (by omega)
+  obtain ⟨hp, f, hf, hqf⟩ := LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K q hKq (by omega)
   let qp : TauCeti.PrimePower := ⟨ringChar K, f, hp, by omega⟩
   have hqp : qp.card = q := by
     rw [TauCeti.PrimePower.card_def]

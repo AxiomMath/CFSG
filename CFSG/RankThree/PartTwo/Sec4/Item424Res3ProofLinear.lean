@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res7ProofField
 import CFSG.RankThree.PartTwo.Sec4.Item424Res3ProofLinFix
 import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.RankThree.PartTwo.KFacts.K71Item119
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,16 +16,11 @@ open CFSG.GH74.GLS.IVK (fixedField fixedField_card_pow)
 
 namespace Item424Res3
 
-theorem two_pow_mod_three_of_odd {k : ℕ} (hk : Odd k) : 2 ^ k % 3 = 2 := by
-  obtain ⟨j, rfl⟩ := hk
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem isFieldCent424_of_sl {X : Type} [Group X] {F : Type} [Field F] [Finite F] {m : ℕ}
     (hm : Odd m) (hF : Nat.card F = 2 ^ (3 * m)) (e : X ≃* Matrix.SpecialLinearGroup (Fin 3) F) :
     IsFieldCent424 X := by
   have hm1 : 1 ≤ m := hm.pos
-  have h3m : 2 ^ (3 * m) % 3 = 2 := two_pow_mod_three_of_odd ((by decide : Odd 3).mul hm)
+  have h3m : 2 ^ (3 * m) % 3 = 2 := two_pow_mod_three_odd ((by decide : Odd 3).mul hm)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK : Nat.card (GaloisField 2 (3 * m)) = 2 ^ (3 * m) := GaloisField.card 2 (3 * m) (by omega)
   let φ : F ≃+* GaloisField 2 (3 * m) :=
@@ -67,7 +63,7 @@ theorem k424FieldCentLinear : K424FieldCentLinear := by
       rw [← fixedField_card_pow σ, hσ3, hm, ← pow_mul, mul_comm]
     have hF3 : Nat.card F % 3 = 2 := by
       rw [hFcard]
-      exact two_pow_mod_three_of_odd ((by decide : Odd 3).mul hmo)
+      exact two_pow_mod_three_odd ((by decide : Odd 3).mul hmo)
     exact isFieldCent424_of_sl hmo hFcard (e.trans (MulEquiv.ofBijective (proj 3 F)
       ⟨KFacts.proj_three_injective hF3, proj_surjective 3 F⟩).symm)
   ·

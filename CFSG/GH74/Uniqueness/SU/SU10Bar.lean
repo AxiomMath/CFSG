@@ -18,6 +18,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Walter.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -47,13 +48,9 @@ theorem map_inf_comap_eq {φ : A →* B} {R : Subgroup A} {E : Subgroup B} (hE :
     exact mem_map_of_mem φ (mem_inf.mpr ⟨hx, hz⟩)
 
 omit [Finite A] [Finite B] in
-theorem isElemAbelian_map {φ : A →* B} {E : Subgroup A} (hE : Open.IsElemAbelian 2 E) :
-    Open.IsElemAbelian 2 (E.map φ) := CFSG.Open.IsElemAbelian.map hE _
-
-omit [Finite A] [Finite B] in
 theorem isElemAbelian_of_injOn {φ : A →* B} {P E : Subgroup A} (h : Set.InjOn φ P) (hEP : E ≤ P)
     (hE : Open.IsElemAbelian 2 (E.map φ)) : Open.IsElemAbelian 2 E := by
-  rw [SU1.isElemAbelian_iff] at hE ⊢
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hE ⊢
   obtain ⟨hc, hp⟩ := hE
   refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
   · apply h (P.mul_mem (hEP ha) (hEP hb)) (P.mul_mem (hEP hb) (hEP ha))
@@ -78,7 +75,7 @@ theorem pRank_map_of_injOn {φ : A →* B} {P : Subgroup A} (h : Set.InjOn φ P)
     exact SU1.le_pRank (by norm_num) hEP hel hcardE
   · obtain ⟨E, hEP, hE, hcard⟩ := SU1.exists_pRank (p := 2) (by norm_num) P
     have hinj : Set.InjOn φ E := fun x hx y hy hxy => h (hEP hx) (hEP hy) hxy
-    exact SU1.le_pRank (by norm_num) (map_mono hEP) (isElemAbelian_map hE)
+    exact SU1.le_pRank (by norm_num) (map_mono hEP) (ASVolI.burnsideB46_p3_isElemAbelian_map hE)
       ((card_map_of_injOn hinj).trans hcard)
 
 end InjOn
@@ -91,19 +88,6 @@ local notation "π" => QuotientGroup.mk' (pPrimeCore 2 Y)
 
 theorem coprime_card_pPrimeCore : Nat.Coprime 2 (Nat.card (pPrimeCore 2 Y)) :=
   pPrimeCore_coprime_card
-
-theorem inf_pPrimeCore_eq_bot {R : Subgroup Y} (hR : IsPGroup 2 R) :
-    R ⊓ pPrimeCore 2 Y = ⊥ :=
-  SU0.eq_bot_of_isPGroup_of_coprime hR.to_inf_left inf_le_right coprime_card_pPrimeCore
-
-theorem injOn_of_isPGroup {R : Subgroup Y} (hR : IsPGroup 2 R) : Set.InjOn π R := by
-  intro x hx y hy hxy
-  have h1 : x⁻¹ * y ∈ R ⊓ pPrimeCore 2 Y := by
-    refine mem_inf.mpr ⟨mul_mem (inv_mem hx) hy, ?_⟩
-    rw [← QuotientGroup.ker_mk' (pPrimeCore 2 Y), MonoidHom.mem_ker, map_mul, map_inv, hxy,
-      inv_mul_cancel]
-  rw [inf_pPrimeCore_eq_bot hR, mem_bot] at h1
-  exact inv_mul_eq_one.mp h1
 
 theorem normalizer_map_eq {E : Subgroup Y} (hE : IsPGroup 2 E) :
     normalizer ((E.map π : Subgroup (Y ⧸ pPrimeCore 2 Y)) : Set (Y ⧸ pPrimeCore 2 Y)) =
@@ -121,7 +105,7 @@ theorem coe_sylowMap (P : Sylow 2 Y) :
 
 theorem pRank_map_pPrimeCore {P : Subgroup Y} (hP : IsPGroup 2 P) :
     Open.pRank 2 (P.map π) = Open.pRank 2 P :=
-  pRank_map_of_injOn (injOn_of_isPGroup hP)
+  pRank_map_of_injOn (Semidihedral.FixedCoreNontrivial.injOn_mk_of_isPGroup hP)
 
 end Quot
 

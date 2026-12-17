@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3WrC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,13 +12,6 @@ open Subgroup CFSG.EvenSporadicStandard.M22Std.S6Check
 
 variable {X : Type} [Group X] [Finite X] {zb : X} {f : X →* Wr} {E : Subgroup X}
 
-theorem card_units_int : Nat.card ℤˣ = 2 := by
-  rw [Nat.card_eq_two_iff]
-  refine ⟨1, -1, by decide, ?_⟩
-  ext z
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-  exact Int.units_eq_one_or z
-
 theorem int_units_eq_of_mul_eq_one {a b : ℤˣ} (h : a * b = 1) : a = b := by
   rcases Int.units_eq_one_or a with rfl | rfl <;> rcases Int.units_eq_one_or b with rfl | rfl <;>
     simp_all
@@ -24,7 +19,7 @@ theorem int_units_eq_of_mul_eq_one {a b : ℤˣ} (h : a * b = 1) : a = b := by
 theorem WrSit.base_large (h : WrSit X zb f E) {q : X}
     (hq : (f q).e = false) (hq2 : q * q = 1) : 128 ∣ Nat.card (centralizer ({q} : Set X)) := by
   classical
-  have hcheck := of_decide_eq_true (Certificates.certificate25910)
+  have hcheck := of_decide_eq_true (CertificateChecks.Batch25910.check_0)
   have hsq : f q * f q = 1 := by rw [← map_mul, hq2, map_one]
   obtain ⟨u, v, hfq⟩ : ∃ u v, f q = ⟨u, v, false⟩ :=
     ⟨(f q).a, (f q).b, Wr.ext rfl rfl hq⟩
@@ -53,7 +48,7 @@ theorem WrSit.base_large (h : WrSit X zb f E) {q : X}
       show Equiv.Perm.sign c * Equiv.Perm.sign (1 : Equiv.Perm (Fin 6)) = -1
       rw [hcs, map_one, mul_one]
   have hr2 : Nat.card ψ.range = 2 := by
-    rw [hrange, Subgroup.card_top, card_units_int]
+    rw [hrange, Subgroup.card_top, lyCardUnitsInt]
   have h1 := Subgroup.card_ker_mul_card_range ψ
   rw [hKcard, hr2] at h1
   set Λ0 : Subgroup (Equiv.Perm (Fin 6) × Equiv.Perm (Fin 6)) := ψ.ker.map K.subtype with hΛ0

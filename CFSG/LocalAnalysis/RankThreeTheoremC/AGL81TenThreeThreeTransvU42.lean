@@ -4,9 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81SylNormW
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvU42Check
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21HU42
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
-public import Certificates.Certificate2012
 public import Certificates.Certificate26121
-public import Certificates.Certificate26122
 import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.SpTwo
 import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutU42Aut
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsPLType
@@ -15,11 +13,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsom
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbDefs
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+import Certificates.Kernel.U42NoFifteen.Glue
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -50,7 +51,7 @@ theorem not_orderOf_fifteen_u42
     orderOf y ≠ 15 := by
   obtain ⟨e⟩ := equiv_of_lieModel (lieModel_PSp_two_three_of_lieModel_PSU_four_two h)
   intro hy
-  refine noElemOrder_of_check QP45_ok (by norm_num : 0 < 15) Certificates.certificate26122
+  refine noElemOrder_of_check QP45_ok (by norm_num : 0 < 15) KD.U42NF.check
     (e y).2 ?_
   rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
   exact hy

@@ -136,8 +136,8 @@ theorem exists_A₂sub_not_comm (hf : 2 ≤ f) {a : hypSU h 2 1} (ha : a ∈ A�
         exact ⟨0, ω / h.bar β, 0, by field_simp; ring⟩
     · have : h.bar c ≠ 0 := (map_ne_zero h.bar).2 hc0
       exact ⟨ω / h.bar c, 0, 0, by field_simp; ring⟩
-  have := Data.finite_fixedField h
-  have := Data.charP_fixedField h
+  have := ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have hK2 : 2 < Nat.card h.fixedField := by
     rw [h.card_fixedField]
     have : 4 ≤ 2 ^ f := (Nat.pow_le_pow_right two_pos hf).trans_eq' (by norm_num)

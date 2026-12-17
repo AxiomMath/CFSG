@@ -108,18 +108,13 @@ theorem card_mul_card_fixV_lt {A : Subgroup (MulAut WMod)} (hAN : A ≤ norm)
   calc Nat.card A * Nat.card ↥(fixV A) ≤ 8 * 32 := Nat.mul_le_mul hA8 h32
     _ < 2 ^ 9 := by norm_num
 
-theorem fixV_bot {V : Type*} [CommGroup V] : fixV (⊥ : Subgroup (MulAut V)) = ⊤ := by
-  refine eq_top_iff.mpr fun v _ x hx => ?_
-  rw [Subgroup.mem_bot.mp hx]
-  rfl
-
 theorem not_isFFStarOffender_of_tensorPair {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)}
     (hreal : (tensorPairModel SL32 SL32).RealizesMod H) (A : Subgroup (MulAut V)) :
     ¬ IsFFStarOffender (Subgroup.normalizer (H : Set (MulAut V))) A := by
   rintro ⟨hAN, hAne, hAel, hmax⟩
   obtain ⟨e, he⟩ := exists_model hreal
   have hV := hmax ⊥ bot_le
-  rw [Subgroup.card_bot, one_mul, fixV_bot, Subgroup.card_top] at hV
+  rw [Subgroup.card_bot, one_mul, S146zU.UF0.fixV_bot, Subgroup.card_top] at hV
   have hN : A.map (congrHom e) ≤ L3Wr.norm := by
     have h3 : (Subgroup.normalizer (H : Set (MulAut V))).map (congrHom e) =
         Subgroup.normalizer ((H.map (congrHom e) : Subgroup (MulAut WMod)) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.Cbar.LocalAux
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated CFSG.Monster.B.Short
 
 theorem coordOf_zQ' : coordOf zQ = 0 :=
-  (congrArg coordOf (mul_one zQ).symm).trans ((coordOf_zQ_mul 1).trans coordOf_one')
+  (congrArg coordOf (mul_one zQ).symm).trans ((coordOf_zQ_mul 1).trans CFSG.Monster.Parity.coordOf_one')
 
 theorem zQ_ne_rStar : zQ ≠ rStar := by
   intro h
@@ -23,21 +24,12 @@ theorem zQ_ne_rStar : zQ ≠ rStar := by
 
 theorem xmat_ne_tStar : xmat ≠ tStar := fun h => zQ_ne_rStar (rhoEquiv_injective h)
 
-theorem spinΩC_ne_zero : Spin.ΩC ≠ 0 := by
-  intro h
-  have h1 := congrArg (fun c : C => (c : Fin 24 → ZMod 2) 0) h
-  simp [Code.Ω] at h1
-
-theorem coordOf_wQ_fst : (coordOf wQ).1 = Spin.ΩC := by
-  change (spinEquiv.symm wQ).a = Spin.ΩC
-  rw [symm_wQ]
-
 theorem rStar_ne_wQ : rStar ≠ wQ := by
   intro h
   have h1 : (0 : C) = Spin.ΩC :=
     (congrArg Prod.fst coordOf_rStar).symm.trans
       ((congrArg (fun r => (coordOf r).1) h).trans coordOf_wQ_fst)
-  exact spinΩC_ne_zero h1.symm
+  exact CFSG.Monster.Griess.TwoCoordInvariance.ΩC_ne_zero h1.symm
 
 theorem rStar_ne_zQ_mul_wQ : rStar ≠ zQ * wQ := by
   intro h
@@ -45,7 +37,7 @@ theorem rStar_ne_zQ_mul_wQ : rStar ≠ zQ * wQ := by
     (congrArg Prod.fst coordOf_rStar).symm.trans
       ((congrArg (fun r => (coordOf r).1) h).trans
         ((congrArg Prod.fst (coordOf_zQ_mul wQ)).trans coordOf_wQ_fst))
-  exact spinΩC_ne_zero h1.symm
+  exact CFSG.Monster.Griess.TwoCoordInvariance.ΩC_ne_zero h1.symm
 
 theorem tStar_not_mem_Vmat : tStar ∉ Vmat := by
   intro h
@@ -234,22 +226,6 @@ theorem orderOf_taubar : orderOf taubar = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact orderOf_eq_prime taubar_pow_three taubar_ne_one
 
-theorem conj_conj_eq_sq {G : Type*} [Group G] (t x : G) :
-    t * (t * x * t⁻¹) * t⁻¹ = t ^ 2 * x * (t ^ 2)⁻¹ := by
-  rw [pow_two, mul_inv_rev]
-  simp only [mul_assoc]
-
-theorem conj_sq_eq_of_pow_three {G : Type*} [Group G] {t : G} (ht : t ^ 3 = 1) (x : G) :
-    t * (t ^ 2 * x * (t ^ 2)⁻¹) * t⁻¹ = x := by
-  have h : t * t ^ 2 = 1 := (pow_succ' t 2).symm.trans ht
-  calc t * (t ^ 2 * x * (t ^ 2)⁻¹) * t⁻¹ = t * t ^ 2 * x * (t * t ^ 2)⁻¹ := by group
-    _ = x := by rw [h, one_mul, inv_one, mul_one]
-
-theorem inv_conj_eq_of_conj_eq {G : Type*} [Group G] {t a b : G} (h : t * a * t⁻¹ = b) :
-    t⁻¹ * b * t = a := by
-  rw [← h]
-  group
-
 theorem taubar_conj_xbar : taubar * xbar * taubar⁻¹ = ybar := by
   have h : tauC * xC * tauC⁻¹ = yC := Subtype.ext rfl
   rw [taubar, xbar, ybar, ← map_inv, ← map_mul, ← map_mul, h]
@@ -274,9 +250,9 @@ theorem taubar_inv_conj_mem_Vbar {e : Cbar} (he : e ∈ Vbar) : taubar⁻¹ * e 
   rcases (mem_Vbar_iff e).1 he with rfl | rfl | rfl | rfl
   · rw [mul_one, inv_mul_cancel]
     exact Vbar.one_mem
-  · rw [inv_conj_eq_of_conj_eq taubar_conj_zbar]; exact zbar_mem_Vbar
-  · rw [inv_conj_eq_of_conj_eq taubar_conj_xbar]; exact xbar_mem_Vbar
-  · rw [inv_conj_eq_of_conj_eq taubar_conj_ybar]; exact ybar_mem_Vbar
+  · rw [inv_conj_of_conj taubar_conj_zbar]; exact zbar_mem_Vbar
+  · rw [inv_conj_of_conj taubar_conj_xbar]; exact xbar_mem_Vbar
+  · rw [inv_conj_of_conj taubar_conj_ybar]; exact ybar_mem_Vbar
 
 theorem taubar_conj_ne {e : Cbar} (he : e ∈ Vbar) (he1 : e ≠ 1) : taubar * e * taubar⁻¹ ≠ e := by
   rcases (mem_Vbar_iff e).1 he with rfl | rfl | rfl | rfl
@@ -289,15 +265,15 @@ theorem taubar_inv_conj_ne {e : Cbar} (he : e ∈ Vbar) (he1 : e ≠ 1) :
     taubar⁻¹ * e * taubar ≠ e := by
   rcases (mem_Vbar_iff e).1 he with rfl | rfl | rfl | rfl
   · exact absurd rfl he1
-  · rw [inv_conj_eq_of_conj_eq taubar_conj_zbar]; exact zbar_ne_xbar
-  · rw [inv_conj_eq_of_conj_eq taubar_conj_xbar]; exact xbar_ne_ybar
-  · rw [inv_conj_eq_of_conj_eq taubar_conj_ybar]; exact ybar_ne_zbar
+  · rw [inv_conj_of_conj taubar_conj_zbar]; exact zbar_ne_xbar
+  · rw [inv_conj_of_conj taubar_conj_xbar]; exact xbar_ne_ybar
+  · rw [inv_conj_of_conj taubar_conj_ybar]; exact ybar_ne_zbar
 
 theorem xC_mul_zC : xC * zC = zC * xC :=
   Subtype.ext (mul_comm_of_mem_fourGroupB xC_mem_Vmat zC_mem_Vmat)
 
 theorem taubar_inv_conj_xbar : taubar⁻¹ * xbar * taubar = zbar :=
-  inv_conj_eq_of_conj_eq taubar_conj_zbar
+  inv_conj_of_conj taubar_conj_zbar
 
 theorem xbar_commute_taubar_inv_conj :
     xbar * (taubar⁻¹ * xbar * taubar) = (taubar⁻¹ * xbar * taubar) * xbar := by

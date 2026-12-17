@@ -2,6 +2,12 @@ module
 
 public import CFSG.Certificates.Kernel.H9Four.Masks
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
 
 public section
 
@@ -79,18 +85,6 @@ theorem pkMat_zero : pkMat 4 0 = 0 := by
 
 theorem pkMat_colV_ne : ∀ v < 16, 0 < v → pkMat 4 (colV v) ≠ 0 := by decide +kernel
 
-theorem beq_false_of_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.beq_eq.mp hb) h
-
-theorem elems_cons' (g : Elt) (gs : List Elt) :
-    elems (g :: gs) = elems gs ++ (elems gs).map (Elt.mul g) := rfl
-
-theorem getD_eq' {α : Type} (l : List α) (d : α) {i : ℕ} (hi : i < l.length) :
-    l.getD i d = l[i] := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
-
 theorem gensK_cons (p : ℕ × ℕ × Bool) (gs : List (ℕ × ℕ × Bool)) :
     gensK (p :: gs) = mkE p.1 p.2.1 (Bool.rec 0 1 p.2.2) :: gensK gs := rfl
 
@@ -128,7 +122,7 @@ theorem elemsK_spec : ∀ G : List ℕ, (elemsK G).map decE = elems (G.map decE)
     have e : elemsK (g :: G) = appL (elemsK G) (mapL (mulE g) (elemsK G)) := rfl
     rw [e, appL_eq, mapL_eq]
     refine ⟨?_, ?_⟩
-    · rw [List.map_cons, elems_cons', List.map_append, ih1, List.map_map, ← ih1, List.map_map]
+    · rw [List.map_cons, Quasithin.H13.H9Four.elems_cons, List.map_append, ih1, List.map_map, ← ih1, List.map_map]
       congr 1
       exact List.map_congr_left fun t _ => decE_mulE g t
     · intro t ht
@@ -211,7 +205,7 @@ theorem pin_spec {R : List (List (ℕ × ℕ × Bool))} {RG RX : List (List ℕ)
   rw [allN_iff, lenLL_eq, repsK_length] at h4
   refine ⟨rfl, h3, fun i hi => ⟨?_, ?_⟩⟩
   · refine (canonR_iff R).mp h1 _ ?_
-    rw [getD_eq' _ _ hi]
+    rw [getD_lt _ _ hi]
     exact List.getElem_mem hi
   · have h5 := h4 i hi
     rwa [nthK_eq, nthK_eq, repsK_getD] at h5
@@ -275,7 +269,7 @@ theorem memX_iff (x : ℕ) (X : List ℕ) : memX x X = true ↔ x ∈ X.map eltX
 
 theorem fa_mulE (s t : ℕ) : fa (mulE s t) = aMul s t := by
   unfold mulE aMul
-  simp only [letN_eq]
+  simp only [KS.PK.letN_eq]
   cases Nat.beq (fb s) 1
   · exact fa_mkE (mul4_lt _ _) _ _
   · exact fa_mkE (mul4_lt _ _) _ _
@@ -318,13 +312,6 @@ theorem repsOf_getD (R : List (List (ℕ × ℕ × Bool))) (i : ℕ) :
     | zero => rfl
     | succ i => exact ih i
 
-theorem elems_length (es : List Elt) : (elems es).length = 2 ^ es.length := by
-  induction es with
-  | nil => rfl
-  | cons g es ih =>
-    rw [elems_cons', List.length_append, List.length_map, ih, List.length_cons, pow_succ]
-    ring
-
 theorem walk_sound (L : List ℕ) (S : List (ℕ × ℕ))
     (h : ∀ c < 16, walkK L S (Nat.mul 4096 c) 4096 = true) :
     (∀ A : Fin 4 → Fin 4 → ZMod 2, Matrix.of A * Matrix.of A = 1 → Matrix.of A ≠ 1 →
@@ -337,7 +324,7 @@ theorem walk_sound (L : List ℕ) (S : List (ℕ × ℕ))
     unfold walkK at h1
     rw [allN_iff] at h1
     have h2 := h1 (k % 4096) (Nat.mod_lt _ (by norm_num))
-    rw [letB_eq] at h2
+    rw [KS.PK.letB_eq] at h2
     have e : Nat.add (Nat.mul 4096 (k / 4096)) (k % 4096) = k := by
       change 4096 * (k / 4096) + k % 4096 = k
       omega
@@ -350,11 +337,11 @@ theorem walk_sound (L : List ℕ) (S : List (ℕ × ℕ))
     have hsq : Nat.beq (mul4 k k) one4 = true := by
       rw [Nat.beq_eq, ← pkMat_eq_iff (mul4_lt _ _) one4_lt, pkMat_mul4, pkMat_one4, hkA]
       exact h1
-    have hne : Nat.beq k one4 = false := beq_false_of_ne fun h3 => h2 (by rw [← hkA, h3, pkMat_one4])
+    have hne : Nat.beq k one4 = false := nbeqF fun h3 => h2 (by rw [← hkA, h3, pkMat_one4])
     have hs1 := hs.1
     rw [hsq, hne] at hs1
     have hm : memN k L = true := hs1
-    exact ⟨k, (memN_iff k L).mp hm, by rw [toMatrix_ofCode, hkA]⟩
+    exact ⟨k, (GL62.memN_gl k L).mp hm, by rw [toMatrix_ofCode, hkA]⟩
   · obtain ⟨k, hk, hkA⟩ := exists_code A
     have hs := hstep k hk
     unfold stepK at hs
@@ -447,7 +434,7 @@ theorem rep_sound (R : List (List (ℕ × ℕ × Bool))) (RG RX : List (List ℕ
   intro es hes
   obtain ⟨gs, hgs, rfl⟩ := List.mem_map.mp hes
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hgs
-  have hg : R.getD i [] = R[i] := getD_eq' _ _ hi
+  have hg : R.getD i [] = R[i] := getD_lt _ _ hi
   obtain ⟨hc, hok⟩ := hR i hi
   rw [hg] at hc hok
   obtain ⟨h1, h2, h3, -⟩ := repOK_sound hc hok
@@ -505,7 +492,7 @@ theorem clos_sound (L : List ℕ) (S : List (ℕ × ℕ)) (I : List ℕ) (R : Li
         exact Bool.noConfusion h1
   obtain ⟨ent, hent⟩ := closRow_walk _ _ hrow x hx hlive
   unfold entK at hent
-  simp only [letB_eq, andB_eq, Bool.and_eq_true, allL_iff, nthK_eq, Nat.beq_eq] at hent
+  simp only [KS.PK.letB_eq, andB_eq, Bool.and_eq_true, allL_iff, nthK_eq, Nat.beq_eq] at hent
   obtain ⟨hv, hlen, hmem⟩ := hent
   set j := Nat.land ent 255
   set c := Nat.shiftRight ent 8
@@ -516,7 +503,7 @@ theorem clos_sound (L : List ℕ) (S : List (ℕ × ℕ)) (I : List ℕ) (R : Li
     by_contra hj
     have hd : RX.getD j [] = [] := by
       simp [List.getD_eq_getElem?_getD, show RX.length ≤ j by omega]
-    rw [hd, lenK, lenN_eq, lenK, lenN_eq, hXlen] at hlen
+    rw [hd, lenK, KS.PK.lenN_misc_eq, lenK, KS.PK.lenN_misc_eq, hXlen] at hlen
     have := Nat.two_pow_pos gs.length
     change 0 = 2 * 2 ^ gs.length at hlen
     omega
@@ -527,7 +514,7 @@ theorem clos_sound (L : List ℕ) (S : List (ℕ × ℕ)) (I : List ℕ) (R : Li
     rw [← List.length_map (f := eltX), hXj, ← List.length_map (f := decE), (elemsK_spec _).1, hGj1,
       elems_length, List.length_map]
   refine ⟨j, hj, decE c, by rw [← validE_iff]; exact hv, ?_, ?_⟩
-  · rw [lenK, lenN_eq, lenK, lenN_eq, hXjlen, hXlen] at hlen
+  · rw [lenK, KS.PK.lenN_misc_eq, lenK, KS.PK.lenN_misc_eq, hXjlen, hXlen] at hlen
     change 2 ^ (R.getD j []).length = 2 * 2 ^ gs.length at hlen
     rw [← pow_succ'] at hlen
     rw [repsOf_getD, List.length_map, List.length_map]
@@ -556,7 +543,7 @@ theorem rank_sound (R : List (List (ℕ × ℕ × Bool))) (RG RX : List (List �
     induction es with
     | nil => rfl
     | cons g es ih =>
-      rw [elems_cons', List.length_append, List.length_map, ih, List.length_cons, pow_succ]
+      rw [Quasithin.H13.H9Four.elems_cons, List.length_append, List.length_map, ih, List.length_cons, pow_succ]
       ring
   have hg : ∀ gs : List (ℕ × ℕ × Bool), (gensK gs).length = gs.length := by
     intro gs
@@ -572,7 +559,7 @@ theorem rank_sound (R : List (List (ℕ × ℕ × Bool))) (RG RX : List (List �
       | cons G L ih =>
         intro hL
         change andB (Nat.ble (lenN G) 4) (allLL L _) = true at hL
-        rw [andB_eq, Bool.and_eq_true, Nat.ble_eq, lenN_eq] at hL
+        rw [andB_eq, Bool.and_eq_true, Nat.ble_eq, KS.PK.lenN_misc_eq] at hL
         exact List.forall_mem_cons.mpr ⟨hL.1, ih hL.2⟩
     exact h1 _ h
   unfold rankCheckOf repsOf
@@ -623,18 +610,15 @@ theorem notb_decE (t : ℕ) : (!(decE t).b) = Nat.beq (fb t) 0 := by
   change (!(Nat.beq (fb t) 1)) = _
   rcases lt_two (fb_lt t) with h | h <;> rw [h] <;> rfl
 
-theorem allL_eq_all (l : List ℕ) (f : ℕ → Bool) : allL l f = l.all f := by
-  rw [Bool.eq_iff_iff, allL_iff, List.all_eq_true]
-
 theorem inL_eq {G : List ℕ} {es : List Elt} (h : G.map decE = es) : inL es = inLK G := by
-  rw [inL, inLK, ← h, List.all_map, allL_eq_all]
-  exact all_congr' fun g _ => notb_decE g
+  rw [inL, inLK, ← h, List.all_map, GL62.allL_gl]
+  exact all_eq_of fun g _ => notb_decE g
 
 theorem mask1_eq {x y : ℕ} (h : fixPts₁ [decE x] = fixPts₁ [decE y]) :
     Nat.land (fixK x) w1M = Nat.land (fixK y) w1M := by
   apply Nat.eq_of_testBit_eq
   intro n
-  rw [land_eq, land_eq, Nat.testBit_and, Nat.testBit_and, testBit_w1M]
+  rw [raw_land, raw_land, Nat.testBit_and, Nat.testBit_and, testBit_w1M]
   by_cases hn : n < 16
   · have e1 := mem_fixPts₁ x (show n < 256 by omega)
     have e2 := mem_fixPts₁ y (show n < 256 by omega)
@@ -649,7 +633,7 @@ theorem mask2_eq {x y : ℕ} (h : fixPts₂ [decE x] = fixPts₂ [decE y]) :
     Nat.land (fixK x) w2M = Nat.land (fixK y) w2M := by
   apply Nat.eq_of_testBit_eq
   intro n
-  rw [land_eq, land_eq, Nat.testBit_and, Nat.testBit_and, testBit_w2M]
+  rw [raw_land, raw_land, Nat.testBit_and, Nat.testBit_and, testBit_w2M]
   by_cases hn : n < 256 ∧ n % 16 = 0
   · have e1 := mem_fixPts₂ x hn.1
     have e2 := mem_fixPts₂ y hn.1
@@ -759,7 +743,7 @@ theorem span_gam3 {X : List ℕ} (hc : ∀ v ∈ X, Canon (eltX v) ∧ maskX v =
   spanList_length (closure_eq_of_mem fun _ hu => mem_gam3 hc hu) (isMask_spanM _)
 
 theorem lenK_eq {X : List ℕ} {E : List Elt} (h : (X.map eltX).map decE = E) : lenK X = E.length := by
-  rw [lenK, lenN_eq, ← h, List.length_map, List.length_map]
+  rw [lenK, KS.PK.lenN_misc_eq, ← h, List.length_map, List.length_map]
 
 theorem invar_one {X G : List ℕ} {es : List Elt} (hE : (X.map eltX).map decE = elems es)
     (hc : ∀ v ∈ X, Canon (eltX v) ∧ maskX v = fixK (eltX v)) (hG : G.map decE = es)
@@ -777,7 +761,7 @@ theorem invar_one {X G : List ℕ} {es : List Elt} (hE : (X.map eltX).map decE =
     rw [← hG]
     exact fixPts_length G
   have hinL := inL_eq hG
-  have hGlen : lenN G = es.length := by rw [lenN_eq, ← hG, List.length_map]
+  have hGlen : lenN G = es.length := by rw [KS.PK.lenN_misc_eq, ← hG, List.length_map]
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold ffK at h1
     simp only [orB_eq, andB_eq, Bool.or_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at h1
@@ -846,7 +830,7 @@ theorem invar_sound (R : List (List (ℕ × ℕ × Bool))) (RG RX : List (List �
     obtain ⟨gs, hgs, rfl⟩ := List.mem_map.mp hes
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hgs
     have h1 := hP i hi
-    rwa [getD_eq' _ _ hi] at h1
+    rwa [getD_lt _ _ hi] at h1
   exact ⟨key _ fun i hi => (hone i hi).1, key _ fun i hi => (hone i hi).2.1,
     key _ fun i hi => (hone i hi).2.2.1, key _ fun i hi => (hone i hi).2.2.2⟩
 
@@ -856,7 +840,7 @@ theorem e16_sound (R : List (List (ℕ × ℕ × Bool))) (RG RX : List (List ℕ
       true) : e16CheckOf R = true := by
   obtain ⟨hRG, -, -⟩ := pin_spec hpin
   unfold e16K at h
-  simp only [letB_eq, andB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [KS.PK.letB_eq, andB_eq, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨⟨h0f, h0s⟩, ⟨h1f, h1s⟩, ⟨h2f, h2s⟩, h2a, hp1, hp2⟩ := h
   have hlen : 28 < R.length := by
     by_contra hc
@@ -886,7 +870,7 @@ theorem e16_sound (R : List (List (ℕ × ℕ × Bool))) (RG RX : List (List ℕ
         decide (128 ≤ pop256 (spanM (gam3K X)))) = true := by
     intro X hc hX
     unfold e16PairK at hX
-    simp only [andB_eq, Bool.and_eq_true, anyL_iff, Nat.ble_eq] at hX
+    simp only [andB_eq, Bool.and_eq_true, Lines.anyL_iff', Nat.ble_eq] at hX
     obtain ⟨⟨v, hv, hv1⟩, ⟨u, hu, hu1⟩, h3⟩ := hX
     simp only [notB_eq, Bool.not_eq_true', Nat.beq_eq] at hv1 hu1
     rw [List.map_map, List.any_map, List.any_map]
@@ -917,7 +901,7 @@ theorem e16_sound (R : List (List (ℕ × ℕ × Bool))) (RG RX : List (List ℕ
     · exact Or.inl h1
     · refine Or.inr ?_
       obtain ⟨u, hu⟩ := exists_testBit_of_pos h1
-      rw [land_eq, xor_eq, Nat.testBit_and, Nat.testBit_xor, testBit_fullM, Bool.and_eq_true] at hu
+      rw [raw_land, raw_xor, Nat.testBit_and, Nat.testBit_xor, testBit_fullM, Bool.and_eq_true] at hu
       obtain ⟨hu1, hu2⟩ := hu
       have hu256 : u < 256 := by
         by_contra hc

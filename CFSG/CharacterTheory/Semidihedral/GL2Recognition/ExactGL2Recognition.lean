@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.ExactGL2CentralizerOrderAlternatives
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.ExactGL2RecognitionSupport
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.Order7920FourTransitiveAction
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public section
 
@@ -25,14 +26,14 @@ theorem exact_GL2_three_involution_centralizer_recognition
   obtain ⟨φ⟩ := hC
   obtain ⟨basisH⟩ := finiteIrreducibleCharacterBasis_exists (G := G23)
   obtain ⟨-, -, -, -, φ', -, -, hφ'val, -⟩ := GL2_three_ordinary_character_table_construction
-    basisH a0 GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 GL2ScaledOrders.orderOf_U
-    GL2ScaledOrders.orderOf_C GL2ScaledOrders.C_not_mem_center
+    basisH a0 GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 CFSG.Semidihedral.GL2ThreeStructure.U_order
+    CFSG.Semidihedral.GL2ThreeStructure.C_order GL2ScaledOrders.C_not_mem_center
   let φc : Fin 8 → G23 → ℂ := fun i => (basisH.representation (φ' i)).character
   have hφirr : ∀ i, φc i ∈ CFSG.BlocksIrr G23 := fun i =>
     GL2Columns.label_mem_blocksIrr basisH (φ' i)
   obtain ⟨hperf, hxor⟩ := exact_GL2_centralizer_produces_order_alternatives hinv t ht φ a0
-    GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 GL2ScaledOrders.orderOf_U
-    GL2ScaledOrders.orderOf_C GL2ScaledOrders.C_not_mem_center φc hφirr hφ'val
+    GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 CFSG.Semidihedral.GL2ThreeStructure.U_order
+    CFSG.Semidihedral.GL2ThreeStructure.C_order GL2ScaledOrders.C_not_mem_center φc hφirr hφ'val
   refine ⟨hperf, ?_⟩
   rcases hxor with ⟨⟨hG, -⟩, -⟩ | ⟨⟨hG, hmodel, -⟩, -⟩
   ·

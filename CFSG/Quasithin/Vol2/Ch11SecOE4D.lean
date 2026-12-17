@@ -70,11 +70,11 @@ theorem le_pow_or_le_of_invariant {T D : Subgroup G}
     change π (D.normalizerMonoidHom ⟨(d : G), le_normalizer hdD⟩ ⟨(y : G), hyD⟩) =
       π ⟨(y : G), hyD⟩ at hfix
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      H13.NQBlock.mem_pCore_iff_mem_pCoreOf] at hfix
+      szN4_mem_pCore_iff] at hfix
     show (QuotientGroup.mk ((H13.nqPrimeResidualX D p).normalizerMonoidHom d y) :
       ↥(H13.nqPrimeResidualX D p) ⧸ CFSG.pCore 2 ↥(H13.nqPrimeResidualX D p)) =
         QuotientGroup.mk y
-    rw [QuotientGroup.eq, H13.NQBlock.mem_pCore_iff_mem_pCoreOf, ← hcan.inf_pCore]
+    rw [QuotientGroup.eq, szN4_mem_pCore_iff, ← hcan.inf_pCore]
     exact ⟨SetLike.coe_mem _, hfix⟩
   have hTJs : QuasithinUnique.IsSylowTwoOf T (normalizer (D : Set G)) :=
     isSylowTwoOf_of_quasithinIsSylowTwo hT hTD

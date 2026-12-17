@@ -37,7 +37,7 @@ theorem exists_involution_lift {a : Y} (ha : orderOf a = 2) {b : barQ Y} (hb : o
     rw [← ker_barMk, MonoidHom.mem_ker, map_pow, hcb']
     exact hb2
   have hk : Odd (orderOf (c ^ 2)) :=
-    Odd.of_dvd_nat (odd_card_pPrimeCore Y) (Subgroup.orderOf_dvd_natCard _ hc2)
+    Odd.of_dvd_nat (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore Y) (Subgroup.orderOf_dvd_natCard _ hc2)
   have hsq : (c ^ orderOf (c ^ 2)) ^ 2 = 1 := by
     rw [← pow_mul, mul_comm, pow_mul]
     exact pow_orderOf_eq_one _

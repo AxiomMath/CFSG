@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GH72.Sec5CKbar
 public import CFSG.LocalAnalysis.GH72.Sec5Eighteen
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -25,7 +29,7 @@ theorem commutator_commutator_eq_bot_of_le_centralizer {t : ℕ} (ht : t.Prime) 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsKleinFour Y := hY
   have hY2 : IsPGroup 2 Y := IsPGroup.of_card (n := 2) (by rw [hY.card_four]; norm_num)
-  have hYc : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a := fun a ha b hb => mul_comm_of_mem_kleinFour hY ha hb
+  have hYc : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a := fun a ha b hb => kleinFour_mul_comm hY ha hb
   set C₀ : Subgroup G := T ⊓ centralizer (Y : Set G) with hC₀def
   set N : Subgroup G := ⨆ y : {y : G // y ∈ Y ∧ y ≠ 1}, ⁅T ⊓ C (y : G), Y⁆ with hNdef
   have hYTy : ∀ y ∈ Y, Y ≤ normalizer ((T ⊓ C y : Subgroup G) : Set G) := fun y hy b hb =>
@@ -38,12 +42,12 @@ theorem commutator_commutator_eq_bot_of_le_centralizer {t : ℕ} (ht : t.Prime) 
     refine h1.trans (sup_le_sup (le_iSup (fun y : {y : G // y ∈ Y ∧ y ≠ 1} =>
       (⁅T ⊓ C (y : G), Y⁆ : Subgroup G)) y) ?_)
     exact inf_le_inf_right _ inf_le_left
-  have hTodd : Odd (Nat.card T) := odd_card_of_isPGroup ht ht2 hT
+  have hTodd : Odd (Nat.card T) := ABGTheoremB.odd_card_of_isPGroup_of_ne_two ht ht2 hT
   obtain ⟨y₁, hy₁, hy₁1⟩ := exists_ne_one_of_isKleinFour hY
   obtain ⟨y₂, hy₂, hy₂1, hy₂₁⟩ := exists_mem_kleinFour_ne hY hy₁
   have hy₃ : y₁ * y₂ ∈ Y := mul_mem hy₁ hy₂
   have hy₃1 : y₁ * y₂ ≠ 1 := fun e => hy₂₁ (by
-    have h1 : y₁ * y₁ = 1 := by rw [← pow_two]; exact sq_eq_one_of_mem_kleinFour hY hy₁
+    have h1 : y₁ * y₁ = 1 := by rw [← pow_two]; exact kleinFour_sq hY hy₁
     calc y₂ = y₁ * y₁ * y₂ := by rw [h1, one_mul]
       _ = y₁ * (y₁ * y₂) := by rw [mul_assoc]
       _ = y₁ := by rw [e, mul_one])
@@ -66,21 +70,21 @@ theorem commutator_commutator_eq_bot_of_le_centralizer {t : ℕ} (ht : t.Prime) 
     rw [mem_normalizer_iff_map_conj_eq]
     change N.map (MulAut.conj g).toMonoidHom = N
     rw [hNdef, Subgroup.map_iSup]
-    exact iSup_congr fun y => map_conj_eq_of_mem_normalizer (hg y)
+    exact iSup_congr fun y => map_conj_eq_self (hg y)
   have hC₀N : C₀ ≤ normalizer (N : Set G) := fun c hc => hNn c fun y =>
-    le_normalizer_commutator (H := T ⊓ C (y : G)) (K := Y) (L := C₀)
+    Quasithin.H13.A5.le_normalizer_commutator (A := T ⊓ C (y : G)) (B := Y) (N := C₀)
       (fun c' hc' => le_normalizer ⟨hc'.1, mem_centralizer_singleton_iff.mpr
         ((mem_centralizer_iff.mp hc'.2 y y.2.1)).symm⟩)
       (fun c' hc' => centralizer_le_normalizer _ hc'.2) hc
   have hYN : Y ≤ normalizer (N : Set G) := fun b hb => hNn b fun y =>
-    le_normalizer_commutator (hYTy y y.2.1) le_normalizer hb
+    Quasithin.H13.A5.le_normalizer_commutator (hYTy y y.2.1) le_normalizer hb
   have hTYN : ⁅T, Y⁆ ≤ N := by
     rw [commutator_le]
     intro g hg y hy
     have hg' : g ∈ ((N ⊔ C₀ : Subgroup G) : Set G) := hTN hg
     rw [coe_mul_of_right_le_normalizer_left N C₀ hC₀N] at hg'
     obtain ⟨n, hn, c, hc, rfl⟩ := Set.mem_mul.mp hg'
-    rw [commutatorElement_mul_of_commute (mem_centralizer_iff.mp hc.2 y hy).symm]
+    rw [OddStandard.SmallF3.Omega.commutatorElement_mul_left_central (mem_centralizer_iff.mp hc.2 y hy).symm]
     rw [commutatorElement_def]
     have h1 : y * n⁻¹ * y⁻¹ ∈ N := (mem_normalizer_iff.mp (hYN hy) n⁻¹).mp (inv_mem hn)
     have := mul_mem hn h1
@@ -111,7 +115,7 @@ theorem commutator_T_X_le : ⁅𝔱.T, ρ.X⁆ ≤ 𝔱.T := by
   exact le_normalizer_iff_commutator_le_right.mp 𝔱.X_le_normalizer_T
 
 theorem A_le_normalizer_E : A ≤ normalizer ((⁅𝔱.T, ρ.X⁆ : Subgroup G) : Set G) :=
-  le_normalizer_commutator 𝔱.A_le_normalizer_T (ρ.A_le_normalizer_of_le ρ.X_le_A)
+  Quasithin.H13.A5.le_normalizer_commutator 𝔱.A_le_normalizer_T (ρ.A_le_normalizer_of_le ρ.X_le_A)
 
 theorem A_le_C_x₁ : A ≤ C 𝔱.x₁ := fun _ ha =>
   mem_centralizer_singleton_iff.mpr (ρ.comm (ρ.X_le_A 𝔱.hx₁.1) ha).symm
@@ -124,7 +128,7 @@ theorem O_C_x₁_inf_centralizer_X_le :
   refine G5d.le_O_of_le_normalizer inf_le_right (fun m hm => ?_)
     ((card_O_odd _).of_dvd_nat (card_dvd_of_le inf_le_left))
   exact inf_normalizer_le_normalizer_inf
-    ⟨le_normalizer_O _ (𝔱.M_le_C_x₁ hm), le_normalizer hm⟩
+    ⟨G4c.le_normalizer_O _ (𝔱.M_le_C_x₁ hm), le_normalizer hm⟩
 
 theorem not_le_centralizer_E
     (h : 𝔠.Q ⊓ centralizer ((⁅𝔱.T, ρ.X⁆ : Subgroup G) : Set G) = ⊥) :
@@ -161,7 +165,7 @@ theorem lemma_5_16_of
     set D : Subgroup G := ⁅𝔱.T ⊓ C y, ρ.Y⁆ with hDdef
     have hDO : D ≤ O (C y) :=
       le_sup_left.trans (h411.2 y hy hy1 (𝔱.T ⊓ C y) inf_le_right
-        ((odd_card_of_isPGroup ht ht2 𝔱.isPGroup_T).of_dvd_nat (card_dvd_of_le inf_le_left))
+        ((ABGTheoremB.odd_card_of_isPGroup_of_ne_two ht ht2 𝔱.isPGroup_T).of_dvd_nat (card_dvd_of_le inf_le_left))
         hTy)
     have hDT : D ≤ 𝔱.T := by
       rw [hDdef, commutator_comm]
@@ -171,9 +175,9 @@ theorem lemma_5_16_of
             le_normalizer (hAy (ρ.Y_le_A hb))⟩)).trans
         inf_le_left
     have hAD : A ≤ normalizer (D : Set G) :=
-      le_normalizer_commutator hTy (ρ.A_le_normalizer_of_le ρ.Y_le_A)
+      Quasithin.H13.A5.le_normalizer_commutator hTy (ρ.A_le_normalizer_of_le ρ.Y_le_A)
     obtain ⟨T', hT', hDT', hAT'⟩ := CFSG.ABGTheoremB.exists_isSylowOf_normalized_ge_of_odd ht
-      ρ.isPGroup_A (hAy.trans (le_normalizer_O _)) (card_O_odd _) hDO
+      ρ.isPGroup_A (hAy.trans (G4c.le_normalizer_O _)) (card_O_odd _) hDO
       (𝔱.isPGroup_T.to_le hDT) hAD
     exact ⟨y, hy, hy1, T', hT', hAT', fun hXT' => hX
       (hXT'.trans (centralizer_le fun _ hx => hDT' hx))⟩
@@ -199,7 +203,7 @@ theorem lemma_5_14
     G5d.le_normalizer_commutator_of_mul_comm hXP 𝔱.hT.2.2.2.2
   have hXE : ρ.X ≤ normalizer (E : Set G) := ρ.X_le_A.trans 𝔱.A_le_normalizer_E
   have hXCx : ρ.X ≤ normalizer (O (C 𝔱.x₁) : Set G) :=
-    (ρ.X_le_A.trans 𝔱.A_le_C_x₁).trans (le_normalizer_O _)
+    (ρ.X_le_A.trans 𝔱.A_le_C_x₁).trans (G4c.le_normalizer_O _)
   have hTsE : 𝔱.Tstar ≤ E := by
     rw [← 𝔱.hTstar.2.2.2.1, hEdef]
     exact commutator_mono 𝔱.hT.1 le_rfl
@@ -209,11 +213,11 @@ theorem lemma_5_14
       (inf_le_right.trans (centralizer_le fun _ hx => hTsE hx))
   have hOMn := ρ.M₀_le_normalizer_O_M
   have hMcov : Covers ρ.M ρ.M₀ (O ρ.M) := fun m hm =>
-    mem_sup_left ⟨ρ.M₀_le hm, hm⟩
+    Subgroup.mem_sup_left ⟨ρ.M₀_le hm, hm⟩
   have hNT : Covers (normalizer (𝔱.T : Set G)) ρ.M₀ (O ρ.M) :=
     covers_normalizer_of_isSylowOf ht ρ.isPGroup_two_X hXCx (card_O_odd _) 𝔱.hT.2.1
       𝔱.X_le_normalizer_T hMcov
-      (fun m hm => le_normalizer_O _ (𝔱.M_le_C_x₁ hm.1)) (fun m hm => hm.1)
+      (fun m hm => G4c.le_normalizer_O _ (𝔱.M_le_C_x₁ hm.1)) (fun m hm => hm.1)
       𝔱.O_C_x₁_inf_centralizer_X_le le_sup_right hOMn
   set Γ : Subgroup G := O (C 𝔱.x₁) ⊓ centralizer (E : Set G) with hΓdef
   have hQO : 𝔠.Q ≤ O (C 𝔱.x₁) := hQ.le
@@ -243,11 +247,11 @@ theorem lemma_5_14
     · intro m hm
       have hmM : m ∈ ρ.M := ρ.M₀_le hm.2
       have hmE : m ∈ normalizer (E : Set G) :=
-        le_normalizer_commutator (H := 𝔱.T) (K := ρ.X) (L := normalizer (𝔱.T : Set G) ⊓ ρ.M₀)
+        Quasithin.H13.A5.le_normalizer_commutator (A := 𝔱.T) (B := ρ.X) (N := normalizer (𝔱.T : Set G) ⊓ ρ.M₀)
           (fun g hg => hg.1)
           (fun g hg => centralizer_le_normalizer _ (ρ.M₀_le hg.2)) hm
       exact inf_normalizer_le_normalizer_inf
-        ⟨le_normalizer_O _ (𝔱.M_le_C_x₁ hmM), normalizer_le_normalizer_centralizer _ hmE⟩
+        ⟨G4c.le_normalizer_O _ (𝔱.M_le_C_x₁ hmM), normalizer_le_normalizer_centralizer _ hmE⟩
     · exact (inf_le_inf_right _ inf_le_left).trans 𝔱.O_C_x₁_inf_centralizer_X_le
   have hAQs : A ≤ normalizer (Qs : Set G) := fun a ha =>
     inf_normalizer_le_normalizer_inf

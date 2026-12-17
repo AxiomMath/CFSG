@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma103
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
 
 public section
 
@@ -73,8 +74,8 @@ theorem lemma104_i_of_lemma101_i (h101i : Lemma101_iStatement) : Lemma104_iState
     le_centralizer_of_comm' hAel inf_le_right
   obtain ⟨x, hxC, S, hSp, -, hES, hAxS⟩ :=
     exists_conj_le_pGroup' (K := Subgroup.centralizer ((E ⊓ A : Subgroup G) : Set G))
-      (X := E) (Y := A) hEC (isPGroup_of_isElemAbelian' hEel) hAC
-      (isPGroup_of_isElemAbelian' hAel)
+      (X := E) (Y := A) hEC (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel) hAC
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel)
   have hxM : x ∈ M := hCM hxC
   have hA' : inDp p M (GLBConj x A) := (h101i h hxM hEinD hAinDp).2
   have hcomm : ∀ a ∈ E ⊓ A, x * a * x⁻¹ = a := by
@@ -117,7 +118,7 @@ theorem lemma104_vi_of_lemma104_v (h104v : Lemma104_vStatement) : Lemma104_viSta
   obtain ⟨A₁, hA₁A, hA₁e, hA₁c⟩ :=
     exists_elemAbelian_card_pow_of_le_pRank' (p := p) (k := 4) (H := A) (by omega)
   obtain ⟨R, hR, hA₁R⟩ :=
-    exists_sylowIn_above (X := M) (hA₁A.trans hAsc.1) (isPGroup_of_isElemAbelian' hA₁e)
+    exists_sylowIn_above (X := M) (hA₁A.trans hAsc.1) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA₁e)
   have hEk : IsEkIn p 4 R A₁ := ⟨hA₁R, hA₁e, hA₁c⟩
   obtain ⟨-, -, A₂, hA₂D, hA₁A₂⟩ := (h104v h hEA (Or.inl h3E) hR).1 A₁ hEk
   have hrank4 : 4 ≤ CFSG.Open.pRank p (A₂ ⊓ A) :=

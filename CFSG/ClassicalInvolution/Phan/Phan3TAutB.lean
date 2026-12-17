@@ -18,7 +18,7 @@ variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
     have hu := (mem_normOne (unitaryInvolution K p f)).1 u.2
     rw [mem_normOne]
     show unitaryInvolution K p f (φ ((u : Kˣ) : K)) * φ ((u : Kˣ) : K) = 1
-    rw [← map_unitaryInvolution, ← map_mul, hu, map_one]⟩
+    rw [← HardMathSupport.Solomon.Coordinator.sigma_comm_bar, ← map_mul, hu, map_one]⟩
 
 theorem coe_normOneMap (φ : K ≃+* K) (u : normOne (unitaryInvolution K p f)) :
     (((normOneMap φ u : normOne (unitaryInvolution K p f)) : Kˣ) : K) =

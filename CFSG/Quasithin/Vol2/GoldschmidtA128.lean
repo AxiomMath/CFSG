@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.Quasithin.Vol2.GoldschmidtA128Rank
 public import CFSG.Quasithin.Vol2.GoldschmidtA128Loc
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

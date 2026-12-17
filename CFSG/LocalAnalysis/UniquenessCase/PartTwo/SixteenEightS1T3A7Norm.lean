@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG.Quasithin Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s16t3_commutator_le_of_subgroupOf {X C : Subgroup G} (hCX : C ≤ X)
-    (h : ⁅(⊤ : Subgroup ↥X), ⊤⁆ ≤ C.subgroupOf X) : ⁅X, X⁆ ≤ C := by
-  have hmap := Subgroup.map_mono (f := Subgroup.subtype X) h
-  rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype,
-    Subgroup.map_subgroupOf_eq_of_le hCX] at hmap
-  exact hmap
 
 theorem s16t3_normal_of_cover_of_isSolvable {M C X Y : Subgroup G}
     (hCM : (C.subgroupOf M).Normal) (hXM : X ≤ M) (hXN : (X.subgroupOf M).Normal)
@@ -133,7 +126,7 @@ theorem s16t3_normal_of_cover_of_isSolvable {M C X Y : Subgroup G}
       have htop : ⁅(⊤ : Subgroup ↥X), ⊤⁆ ≤ C.subgroupOf X := by
         rw [hsupY1, hsupY] at hmain
         exact hmain
-      exact hXab (s16t3_commutator_le_of_subgroupOf hCX htop)
+      exact hXab (close16_commutator_le_of_subgroupOf hCX htop)
     · have : Group.IsPerfect ↥Y := (Subgroup.isPerfect_iff (H := Y)).mpr hYperf
       have : ((Y ⊓ Y₁).subgroupOf Y).Normal :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_left : Y ⊓ Y₁ ≤ Y)).mpr

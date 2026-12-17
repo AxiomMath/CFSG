@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3WTwoRank
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3SNbr
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3WBase
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3WInt
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -94,7 +95,7 @@ theorem mem_Zv_of_swap_at_A (hU : Nat.card (conjClosure V B) = 16)
     have e := h.Theta_smul g' a t
     rw [hg'a] at e
     rw [e, mem_conjSub]
-    rw [inv_mul_mul_of_mul_mul_inv hgc]
+    rw [conj_inv_of_cent hgc]
     exact hc
   have h1 : c ∈ Vv V t := h.Theta_le_Vv ha hat hc
   have h2 : c ∈ Vv V (g' • t) := h.Theta_le_Vv ha hadj hc'
@@ -123,7 +124,7 @@ theorem mem_Zv_of_swap_at_B (hU : Nat.card (conjClosure V B) = 16)
   have hga_t : vtype (g' • a) = false := by rwa [vtype_smul]
   have hadj2 : (graph (A ⊔ B) A B).Adj (g' • a) (g' • t) := (smul_adj g').mpr hat
   have hc' : c ∈ Theta z V (g' • a) (g' • t) := by
-    rw [h.Theta_smul g' a t, mem_conjSub, inv_mul_mul_of_mul_mul_inv hgc]
+    rw [h.Theta_smul g' a t, mem_conjSub, conj_inv_of_cent hgc]
     exact hc
   have h1 : c ∈ Vv V t := h.Theta_le_Vv ha hat hc
   have h2 : c ∈ Vv V (g' • t) := h.Theta_le_Vv hga_t hadj2 hc'
@@ -152,7 +153,7 @@ theorem exists_comm_elt :
   have hdm : CosetGeom.dist (p 0) (p m) + 1 ≤ m + 1 := by
     rw [c.dist_eq (Nat.zero_le _) (by omega)]
     omega
-  obtain ⟨x₀, hx₀V, hx₀Q⟩ := IsConcreteLE.not_le_iff_exists.1 (c.crit' h)
+  obtain ⟨x₀, hx₀V, hx₀Q⟩ := not_le_iff_exists_mem_notMem.1 (c.crit' h)
   have hx₀b : x₀ ∈ stab (p (m + 1)) :=
     h.Vv_le_stab_A hb h0 (by rw [c.dist_eq (Nat.zero_le _) le_rfl]; omega) hx₀V
   have hx₀m : x₀ ∈ ballStab 1 (p m) := h.Vv_le_ballStab_one_of_dist hb h0 hdm hx₀V

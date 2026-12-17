@@ -4,7 +4,7 @@ module
 public import Certificates.Kernel.IdxFour.OrbitOK
 public import CFSG.Certificates.Kernel.IdxFourOrbitTreeSound
 public import CFSG.GF2Type.Smith1979.IdxFourModelOrbitBase
-public import Certificates.Certificate17600
+import Certificates.Kernel.IdxFour.M0Coset
 
 public section
 
@@ -67,7 +67,7 @@ theorem M0_inv_378 {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ M0) {v : V12} (hv : 
         rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hE1w, ← h3,
           inv_apply_apply, h2]
   have hdvd := Subgroup.index_dvd_card (MulAction.stabilizer M0 (vecOf 3))
-  rw [MulAction.index_stabilizer, horb, ncard_sing, Certificates.certificate17600] at hdvd
+  rw [MulAction.index_stabilizer, horb, ncard_sing, IF4M.card_M0] at hdvd
   norm_num at hdvd
 
 theorem M0_inv_1701 {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ M0) {v : V12} (hv : inO1701 v) :

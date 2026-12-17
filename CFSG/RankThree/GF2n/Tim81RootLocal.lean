@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim81RootCore
 public import CFSG.RankThree.GF2n.Tim78S45Aux
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 

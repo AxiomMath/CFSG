@@ -21,25 +21,6 @@ section Gram
 
 variable {τ : Tag}
 
-theorem iform_add_left' (x y z : Fin τ.rank → ℤ) :
-    iform (x + y) z = iform x z + iform y z := by
-  simp only [iform, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
-theorem iform_add_right' (x y z : Fin τ.rank → ℤ) :
-    iform x (y + z) = iform x y + iform x z := by
-  simp only [iform, Pi.add_apply, mul_add, Finset.sum_add_distrib]
-
-theorem iform_neg_right' (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  simp only [iform, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
-
-theorem iform_comm' (x y : Fin τ.rank → ℤ) :
-    iform x y = iform y x := by
-  unfold iform
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [symmetrizedCartan_symm]
-  ring
-
 end Gram
 
 section FrameGram
@@ -51,15 +32,15 @@ theorem iform_sigma_next (h : IsSLFrame ρ σ) {κ : ℤ}
     (hnorm : ∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * κ) {a b c : Fin ν} (hab : a ≠ b)
     (hbc : b ≠ c) (hac : a ≠ c) : iform (σ a b) (σ b c) = -κ := by
   have h1 := hnorm a c hac
-  rw [← h.add a b c, iform_add_left', iform_add_right', iform_add_right', hnorm a b hab,
-    hnorm b c hbc, iform_comm' (σ b c) (σ a b)] at h1
+  rw [← h.add a b c, LieType.Steinberg.Adjoint.iform_add_left, LieType.Steinberg.Adjoint.iform_add_right, LieType.Steinberg.Adjoint.iform_add_right, hnorm a b hab,
+    hnorm b c hbc, CFSG.LieType.Steinberg.Adjoint.iform_comm (σ b c) (σ a b)] at h1
   linarith
 
 theorem iform_sigma_prev (h : IsSLFrame ρ σ) {κ : ℤ}
     (hnorm : ∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * κ) {a b c : Fin ν} (hab : a ≠ b)
     (hbc : b ≠ c) (hac : a ≠ c) : iform (σ a b) (σ c b) = κ := by
   have h1 := iform_sigma_next h hnorm hab hbc hac
-  rw [h.neg b c, iform_neg_right', h1]
+  rw [h.neg b c, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h1]
   ring
 
 theorem iform_sigma_disjoint (h : IsSLFrame ρ σ) {κ : ℤ}
@@ -67,66 +48,9 @@ theorem iform_sigma_disjoint (h : IsSLFrame ρ σ) {κ : ℤ}
     (_hkl : k ≠ l) (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k) (hjl : j ≠ l) :
     iform (σ i j) (σ k l) = 0 := by
   have e : σ k l = σ k j + σ j l := (h.add k j l).symm
-  rw [e, iform_add_right', iform_sigma_prev h hnorm hij hjk hik,
+  rw [e, LieType.Steinberg.Adjoint.iform_add_right, iform_sigma_prev h hnorm hij hjk hik,
     iform_sigma_next h hnorm hij hjl hil]
   ring
-
-theorem sigma_injective (h : IsSLFrame ρ σ) {κ : ℤ} (hκ : κ ≠ 0)
-    (hnorm : ∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * κ) {i j k l : Fin ν} (hij : i ≠ j)
-    (hkl : k ≠ l) (he : σ i j = σ k l) : i = k ∧ j = l := by
-  by_contra hno
-  have hself : iform (σ i j) (σ k l) = 2 * κ := by rw [← he]; exact hnorm i j hij
-  by_cases hik : i = k
-  · have hjl : j ≠ l := fun hjl => hno ⟨hik, hjl⟩
-    obtain rfl := hik
-    have e : σ i l = σ i j + σ j l := (h.add i j l).symm
-    have h1 : iform (σ i j) (σ i l) = κ := by
-      rw [e, iform_add_right', hnorm i j hij, iform_sigma_next h hnorm hij hjl hkl]; ring
-    rw [h1] at hself; apply hκ; linarith
-  · by_cases hjl : j = l
-    · obtain rfl := hjl
-      have h1 : iform (σ i j) (σ k j) = κ := iform_sigma_prev h hnorm hij hkl.symm hik
-      rw [h1] at hself; apply hκ; linarith
-    · by_cases hjk : j = k
-      · obtain rfl := hjk
-        by_cases hil : i = l
-        · obtain rfl := hil
-          have h2 : σ j i = -σ i j := h.neg i j
-          rw [h2, iform_neg_right', hnorm i j hij] at hself
-          apply hκ; linarith
-        · have h1 : iform (σ i j) (σ j l) = -κ := iform_sigma_next h hnorm hij hkl hil
-          rw [h1] at hself; apply hκ; linarith
-      · by_cases hil : i = l
-        · obtain rfl := hil
-          have h1 : iform (σ k i) (σ i j) = -κ := iform_sigma_next h hnorm hkl hij (Ne.symm hjk)
-          rw [iform_comm' (σ i j) (σ k i), h1] at hself
-          apply hκ; linarith
-        · have h1 := iform_sigma_disjoint h hnorm hij hkl hik hil hjk hjl
-          rw [h1] at hself; apply hκ; linarith
-
-theorem ncard_frameRoots (h : IsSLFrame ρ σ) {κ : ℤ} (hκ : κ ≠ 0)
-    (hnorm : ∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * κ) :
-    (frameRoots σ).ncard = ν * (ν - 1) := by
-  classical
-  have himg : frameRoots σ = (fun p : Fin ν × Fin ν => σ p.1 p.2) ''
-      ((Finset.univ : Finset (Fin ν)).offDiag : Set (Fin ν × Fin ν)) := by
-    ext r
-    constructor
-    · rintro ⟨i, j, hij, rfl⟩
-      exact ⟨(i, j), by simp [hij], rfl⟩
-    · rintro ⟨⟨i, j⟩, hp, rfl⟩
-      simp only [Finset.coe_offDiag, Set.mem_offDiag, Finset.coe_univ, Set.mem_univ, true_and]
-        at hp
-      exact ⟨i, j, hp, rfl⟩
-  have hinj : Set.InjOn (fun p : Fin ν × Fin ν => σ p.1 p.2)
-      ((Finset.univ : Finset (Fin ν)).offDiag : Set (Fin ν × Fin ν)) := by
-    rintro ⟨i, j⟩ hp ⟨k, l⟩ hq hpq
-    simp only [Finset.coe_offDiag, Set.mem_offDiag, Finset.coe_univ, Set.mem_univ, true_and]
-      at hp hq
-    have := sigma_injective h hκ hnorm hp hq hpq
-    exact Prod.ext this.1 this.2
-  rw [himg, Set.InjOn.ncard_image hinj, Set.ncard_coe_finset, Finset.offDiag_card,
-    Finset.card_univ, Fintype.card_fin, Nat.mul_sub, mul_one]
 
 end FrameGram
 

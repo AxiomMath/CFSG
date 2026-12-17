@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpH1
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -162,12 +163,12 @@ theorem four_le_pRank_centralizer
     4 ≤ pRank 2 ↥(centralizer ({x} : Set G)) := by
   have hq : CFSG.IsQuasisimple (kBar K) := hU2.1
   have hcen : center (kBar K) = ⊥ := center_kBar_eq_bot hL34 hG hpair hU2
-  have hZ := eq_one_of_forall_comm hcen
+  have hZ := center_trivial_of_center_eq_bot hcen
   obtain ⟨V, hVel, hV4⟩ := LocalAnalysis.ComponentInitial.exists_four_group_of_two_le_pRank
     (LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hq
       (by rw [hcen, Subgroup.card_bot]; exact odd_one))
   have hVsq : ∀ v ∈ V, v * v = 1 := fun v hv => by
-    have := (isElemAbelian_iff.1 hVel).2 v hv
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hVel).2 v hv
     rwa [sq] at this
   obtain ⟨B, hBle, hBea, hBcard⟩ := exists_elemAbelian_card_pRank (CxK x K)
   obtain ⟨m, Q, hm, hQsq, hQcard, hQle⟩ :=

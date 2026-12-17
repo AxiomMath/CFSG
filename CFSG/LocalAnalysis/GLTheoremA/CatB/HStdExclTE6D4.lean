@@ -53,12 +53,12 @@ private theorem two_pow_twelve_dvd_of_inner {τ : Tag} {L : Type} [Field L] [IsA
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hfin : (componentRoots (rootCharHom a) i).Finite :=
     (finite_setOf_isRoot τ).subset fun γ hγ => hΨ.isRoot γ hγ
-  have h2N := ncard_eq_two_mul_ncard_posRoots hΨ hfin
+  have h2N := LangRat.ncard_eq_two_mul_posRoots hΨ hfin
   have hN : (posRoots (componentRoots (rootCharHom a) i)).ncard = 12 := by omega
   have hdvd := pow_card_dvd_centerQuotient_of_uniEmbed uniEmbed_holds (rootCharHom a) i
     (fixSubfield D.σ) g hg hgk hperf
   rw [hN] at hdvd
-  obtain ⟨k, hk1, hkcard⟩ := LayerExcThree.exists_card_eq_two_pow (fixSubfield D.σ)
+  obtain ⟨k, hk1, hkcard⟩ := spHomTriv_card (fixSubfield D.σ)
   rw [hkcard] at hdvd
   rw [← pow_mul] at hdvd
   exact (Nat.pow_dvd_pow 2 (by omega : 12 ≤ k * 12)).trans hdvd
@@ -70,29 +70,6 @@ section Kac
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6UniqAbs
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn
 
-private theorem kc_single24 : ∀ m0 m1 m2 m3 m4 m5 : Fin 4,
-    (m0.val + 2 * m1.val + 2 * m2.val + 3 * m3.val + 2 * m4.val + m5.val ≤ 3) →
-    ∀ x ∈ zlC m0 m1 m2 m3 m4 m5, szF (zlC m0 m1 m2 m3 m4 m5) x = 24 →
-      cntB m0.val m1.val m2.val m3.val m4.val m5.val = 24 := by
-  decide +kernel
-
-
-private theorem kernelRoots_subset_of_ncard24 {L : Type} [Field L] [IsAlgClosed L]
-    (h3 : ((3 : ℕ) : L) ≠ 0) {a : Fin Tag.E6.rank → Lˣ} (hap : ∀ j, a j ^ 3 = 1)
-    (i : KernelComponent (rootCharHom a)) (hc : (componentRoots (rootCharHom a) i).ncard = 24) :
-    kernelRoots (rootCharHom a) ⊆ componentRoots (rootCharHom a) i := by
-  obtain ⟨ζ, w, m0, m1, m2, m3, m4, m5, hζ, hsum, hchar, hcl⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6UniqAbs.kac_class_data h3 hap
-  obtain ⟨x, hx, -, hncard, -, -⟩ := hcl i
-  have hcnt :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.ncard_kernelRoots_eq_cntB
-      hζ w hchar
-  have h24 := kc_single24 m0 m1 m2 m3 m4 m5 hsum x hx (hncard.symm.trans hc)
-  have hk : (kernelRoots (rootCharHom a)).ncard = 24 := hcnt.trans h24
-  have hle : componentRoots (rootCharHom a) i ⊆ kernelRoots (rootCharHom a) := fun γ hγ => hγ.1
-  have hfin : (kernelRoots (rootCharHom a)).Finite :=
-    (finite_setOf_isRoot Tag.E6).subset fun γ hγ => hγ.1
-  exact (Set.eq_of_subset_of_ncard_le hle (by rw [hk, hc]) hfin).ge
 
 end Kac
 
@@ -131,7 +108,7 @@ theorem e6TwoD4NotSmall_holds : E6TwoD4NotSmall := by
         have h := hy z hz
         rwa [KacData.Adj, extRoot_eq_extRootOf] at h)
       ⟨none, by decide⟩ (lt_of_eq_of_lt kacCount_far_E6 (by decide)) hT
-      (rootDiagUnit_pow_eq_one_of_forall hap) i hrank hcard
+      (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap) i hrank hcard
     have hs := componentOrbitLength_eq_one hfin hρ'
     rw [hs, Function.iterate_one] at hinner
     have hsub := kernelRoots_subset_of_ncard24 h3L hap i hcard

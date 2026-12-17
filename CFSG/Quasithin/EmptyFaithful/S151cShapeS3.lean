@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S151cOne
 public import CFSG.Quasithin.EmptyFaithful.S151cGrp
 public import CFSG.Quasithin.EmptyFaithful.S151cS3
 public import CFSG.Quasithin.EmptyFaithful.S151cCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -129,7 +132,7 @@ theorem rk_commV_zpowers_eq_two_of_isOmegaFourPlus {Y : Subgroup (MulAut V)}
   have hord : orderOf c = 2 := orderOf_eq_prime hc2 hc1
   have hA : IsA2 (S152O4.rhoV c₀).range (Subgroup.zpowers c) :=
     ⟨Subgroup.zpowers_le.mpr hcY, fun h => hc1 (Subgroup.zpowers_eq_bot.mp h),
-      isElemAbelian2_zpowers151c hc2⟩
+      StabLat.isElemAbelian2_zpowers hc2⟩
   have hcard2 : Nat.card (Subgroup.zpowers c) = 2 := by rw [Nat.card_zpowers, hord]
   have hrA := S151cOm4.rAV_of_card_two c₀ hA hcard2
   have hrk1 : rk (Subgroup.zpowers c) = 1 := by
@@ -140,30 +143,6 @@ theorem rk_commV_zpowers_eq_two_of_isOmegaFourPlus {Y : Subgroup (MulAut V)}
   rw [hrk1, rkIdx_fixV_zpowers] at hrA
   have h2 : ((rk (commV (Subgroup.zpowers c)) : ℕ) : ℚ) = 2 := by simpa using hrA
   exact_mod_cast h2
-
-theorem nonempty_mulEquiv_prod_of_commute_inf_bot {G : Type*} [Group G] {X A B : Subgroup G}
-    (hAX : A ≤ X) (hBX : B ≤ X) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥)
-    (hgen : ∀ x ∈ X, ∃ a ∈ A, ∃ b ∈ B, x = a * b) : Nonempty (↥X ≃* ↥A × ↥B) := by
-  let φ : ↥A × ↥B →* ↥X := (Subgroup.inclusion hAX).noncommCoprod (Subgroup.inclusion hBX)
-    (fun a b => Subtype.ext (hcomm a a.2 b b.2))
-  have hφ : ∀ p : ↥A × ↥B, ((φ p : ↥X) : G) = (p.1 : G) * (p.2 : G) := fun p => rfl
-  have hinj : Function.Injective φ := by
-    rw [injective_iff_map_eq_one]
-    intro p hp
-    have h1 : (p.1 : G) * (p.2 : G) = 1 := by
-      rw [← hφ p, hp]
-      rfl
-    have h2 : (p.1 : G) = (p.2 : G)⁻¹ := eq_inv_of_mul_eq_one_left h1
-    have h3 : (p.1 : G) ∈ A ⊓ B := ⟨p.1.2, by rw [h2]; exact B.inv_mem p.2.2⟩
-    rw [hinf] at h3
-    have h4 : (p.1 : G) = 1 := Subgroup.mem_bot.mp h3
-    have h5 : (p.2 : G) = 1 := by rwa [h4, one_mul] at h1
-    exact Prod.ext (Subtype.ext h4) (Subtype.ext h5)
-  have hsurj : Function.Surjective φ := by
-    intro x
-    obtain ⟨a, ha, b, hb, hx⟩ := hgen x x.2
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext (by rw [hφ]; exact hx.symm)⟩
-  exact ⟨(MulEquiv.ofBijective φ ⟨hinj, hsurj⟩).symm⟩
 
 theorem shape_S3 (B : OneBlock151c X Tb Xc J r) (e : Nonempty (↥J ≃* DihedralGroup 3))
     (hr : r = 2) (hrk : rk V = 4) : (ACase1 X J ∨ ACase2 X J) ∧ TwoNilpAut X := by
@@ -244,12 +223,12 @@ theorem shape_S3 (B : OneBlock151c X Tb Xc J r) (e : Nonempty (↥J ≃* Dihedra
       hcommJY a (fittingOf_le J ha) b hb
     have hNodd : Odd (Nat.card ↥(fittingOf J ⊔ (X ⊓ C))) := by
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 3)).mp (isPGroup_sup_of_commute151c hK3 hN3 hcommFY)
+      obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 3)).mp (GH74.GLS.IVK.isPGroup_sup_of_commute hK3 hN3 hcommFY)
       rw [hn]
       exact Odd.pow (by decide)
     refine ⟨fittingOf J ⊔ (X ⊓ C), sup_le ((fittingOf_le J).trans B.le) inf_le_left, ?_, hNodd, ?_⟩
     · intro g hg y hy
-      obtain ⟨f, hf, d', hd', rfl⟩ := mem_sup_of_commute216 hcommFY hy
+      obtain ⟨f, hf, d', hd', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommFY hy
       have h : g * (f * d') * g⁻¹ = (g * f * g⁻¹) * (g * d' * g⁻¹) := by group
       rw [h]
       exact Subgroup.mul_mem_sup (hconjF g hg f hf) (hconjY g hg d' hd')
@@ -275,7 +254,7 @@ theorem shape_S3 (B : OneBlock151c X Tb Xc J r) (e : Nonempty (↥J ≃* Dihedra
     have hinf : J ⊓ (X ⊓ C) = ⊥ := by
       rw [eq_bot_iff, ← hJC]
       exact inf_le_inf_left J inf_le_right
-    obtain ⟨eX⟩ := nonempty_mulEquiv_prod_of_commute_inf_bot (X := X) (A := J) (B := X ⊓ C)
+    obtain ⟨eX⟩ := exists_mulEquiv_prod (X := X) (A := J) (B := X ⊓ C)
       B.le inf_le_left hcommJY hinf hdecomp
     exact ⟨hcard, ⟨e⟩, ⟨eX.trans (MulEquiv.prodCongr e eY)⟩⟩
 

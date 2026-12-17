@@ -28,13 +28,6 @@ theorem exists_dihPair {K : Type} [Group K] [Finite K] {G : Type*} [Group G] (PM
     IsDihPair.of_map (Q : Subgroup K).subtype Subtype.val_injective h2
   exact (h3.map φ.toMonoidHom φ.injective).map ψ.toMonoidHom ψ.injective
 
-theorem conj_mem_P {K G : Type*} [Group K] [Group G] (M : AutModel K G) {g : G} (hg : g ∈ M.A)
-    {c : G} (hc : c ∈ M.P) : g * c * g⁻¹ ∈ M.P := by
-  have h := M.spec (M.Φ.symm ⟨g, hg⟩) (M.e.symm ⟨c, hc⟩)
-  simp only [MulEquiv.apply_symm_apply] at h
-  rw [← h]
-  exact (M.e _).2
-
 theorem comm_conj {G : Type*} [Group G] {a b g : G} (h : b * (g * a * g⁻¹) = g * a * g⁻¹ * b) :
     a * (g⁻¹ * b * g) = g⁻¹ * b * g * a :=
   calc a * (g⁻¹ * b * g) = g⁻¹ * (g * a * g⁻¹ * b) * g := by group
@@ -82,7 +75,7 @@ theorem iSup_fix_eq_top {K : Type} [Group K] {n : ℕ} (M : AutModel K (Equiv.Pe
     rw [dihInvs_map] at ht
     obtain ⟨τ, hτ, rfl⟩ := List.mem_map.1 ht
     have hc' : (g : Equiv.Perm (Fin n))⁻¹ * c * g ∈ M.P := by
-      have := conj_mem_P M (M.A.inv_mem g.2) hc
+      have := CatFactsSmall.conj_mem_P_of_mem_A M (M.A.inv_mem g.2) hc
       rwa [inv_inv] at this
     rw [hf] at hct
     have hcomm := comm_conj hct
@@ -101,7 +94,7 @@ theorem iSup_fix_eq_top {K : Type} [Group K] {n : ℕ} (M : AutModel K (Equiv.Pe
   have hPX : M.P ≤ X := hgen (f u) (hconj u hu) (f v) (hconj v hv) (huv.map f hfinj) X hcX
   rw [eq_top_iff]
   intro y _
-  have hw := conj_mem_P M g.2 (modelEmb_mem M y)
+  have hw := CatFactsSmall.conj_mem_P_of_mem_A M g.2 (modelEmb_mem M y)
   obtain ⟨z, ⟨y', hy'H, rfl⟩, hz⟩ := hPX hw
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_left_inj, mul_right_inj] at hz
   rwa [← modelEmb_injective M hz]
@@ -109,7 +102,7 @@ theorem iSup_fix_eq_top {K : Type} [Group K] {n : ℕ} (M : AutModel K (Equiv.Pe
 theorem factorization_two_of_eq {N k r : ℕ} (hN : N = 2 ^ k * r) (hr : r % 2 = 1) :
     N.factorization 2 = k := by
   subst hN
-  rw [Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) (by omega), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by omega), add_zero]
 

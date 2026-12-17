@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBNPCase
 public import CFSG.Quasithin.Background.E1ElevenIso
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,20 +16,6 @@ open CFSG.Open
     IsSylowIn 2 (B ⊓ (MulAut.conj : X →* MulAut X).range) (MulAut.conj : X →* MulAut X).range →
     E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) ≤ (n : ℕ∞)
 
-theorem map_range_conj_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    (MulAut.conj : A →* MulAut A).range.map (MulAut.congr e).toMonoidHom =
-      (MulAut.conj : B →* MulAut B).range := by
-  ext φ
-  constructor
-  · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-    refine ⟨e a, ?_⟩
-    ext x
-    simp [MulAut.congr_apply, MulAut.conj_apply]
-  · rintro ⟨b, rfl⟩
-    refine ⟨MulAut.conj (e.symm b), ⟨e.symm b, rfl⟩, ?_⟩
-    ext x
-    simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem isoInv_e111Prop (n : ℕ) : IsoInv (E111Prop n) := by
   intro A B _ _ e hB hA BA hBA hsyl
   have : Finite B := Finite.of_equiv A e.toEquiv
@@ -36,7 +24,7 @@ theorem isoInv_e111Prop (n : ℕ) : IsoInv (E111Prop n) := by
   have : Finite (MulAut B) := Finite.of_injective (fun φ : MulAut B => (φ : B → B))
     fun _ _ h => MulEquiv.ext (congrFun h)
   set c := MulAut.congr e with hc
-  have hInn := map_range_conj_congr e
+  have hInn := map_congr_inn e
   have hsyl' : IsSylowIn 2 (BA.map c.toMonoidHom ⊓ (MulAut.conj : B →* MulAut B).range)
       (MulAut.conj : B →* MulAut B).range := by
     rw [← hInn, ← Subgroup.map_inf _ _ _ c.injective]
@@ -44,17 +32,6 @@ theorem isoInv_e111Prop (n : ℕ) : IsoInv (E111Prop n) := by
   have h1 := hB inferInstance (BA.map c.toMonoidHom) (hBA.map _) hsyl'
   rw [← hInn, ← Subgroup.map_sup, E1.Eleven.nParam_map_mulEquiv] at h1
   exact h1
-
-theorem open_isSubnormal_top {Y : Type*} [Group Y] {M : Subgroup Y} (h : M.IsSubnormal) :
-    CFSG.Open.IsSubnormal M ⊤ :=
-  CFSG.Open.IsSubnormal.of_mathlib h
-
-theorem nonabelian_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : B, a * b ≠ b * a) : ∃ a b : A, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e.symm a, e.symm b, fun h' => hab ?_⟩
-  have := congrArg e h'
-  simpa using this
 
 theorem e111Hyp_iff_secAll {G : Type} [Group G] [Finite G] (n : ℕ) :
     ASInputs.E111Hyp G n ↔ SecAll G (E111Prop n) := by
@@ -72,12 +49,12 @@ theorem e111Hyp_iff_secAll {G : Type} [Group G] [Finite G] (n : ℕ) :
     have : (K.subgroupOf H₁).Normal := by rw [hKN]; infer_instance
     let e : (↥H₁ ⧸ N) ≃* (↥H₁ ⧸ K.subgroupOf H₁) := QuotientGroup.quotientMulEquivOfEq hKN.symm
     have hs' : IsSimpleGroup (↥H₁ ⧸ K.subgroupOf H₁) := (MulEquiv.isSimpleGroup_congr e).mp hs
-    have hnab' := nonabelian_of_mulEquiv e.symm hnab
+    have hnab' := exists_noncomm_of_mulEquiv e.symm hnab
     have hP : E111Prop n (↥H₁ ⧸ K.subgroupOf H₁) := fun _ B hB hBI =>
-      h H₁ K hKH (open_isSubnormal_top hsn) hs' hnab' B hB hBI
+      h H₁ K hKH (IsSubnormal.of_mathlib hsn) hs' hnab' B hB hBI
     exact isoInv_e111Prop n _ _ e hP
   · intro h H K hKH _ hsn hs hnab B hB hBI
-    exact h H (K.subgroupOf H) (isSubnormal_of_open hsn Subgroup.IsSubnormal.top) hs hnab
+    exact h H (K.subgroupOf H) (LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open hsn Subgroup.IsSubnormal.top) hs hnab
       inferInstance B hB hBI
 
 theorem secAll_quotient {Q : Type} [Group Q] {P : GrpPred} (hP : IsoInv P) (N : Subgroup Q)
@@ -95,7 +72,7 @@ theorem secAll_quotient {Q : Type} [Group Q] {P : GrpPred} (hP : IsoInv P) (N : 
   have hψs : Function.Surjective ψ := (QuotientGroup.mk'_surjective Nb).comp hρs
   let e : ↥H ⧸ ψ.ker ≃* ↥Hb ⧸ Nb := QuotientGroup.quotientKerEquivOfSurjective ψ hψs
   have hs' : IsSimpleGroup (↥H ⧸ ψ.ker) := (MulEquiv.isSimpleGroup_congr e).mpr hs
-  exact hP _ _ e.symm (h H ψ.ker hHsn hs' (nonabelian_of_mulEquiv e hnab))
+  exact hP _ _ e.symm (h H ψ.ker hHsn hs' (exists_noncomm_of_mulEquiv e hnab))
 
 theorem secAll_subgroup_of_isSubnormal {Q : Type} [Group Q] {P : GrpPred} (hP : IsoInv P)
     {S : Subgroup Q} (hS : S.IsSubnormal) (h : SecAll Q P) : SecAll ↥S P := by
@@ -107,7 +84,7 @@ theorem secAll_subgroup_of_isSubnormal {Q : Type} [Group Q] {P : GrpPred} (hP : 
   have : N₂.Normal := Subgroup.Normal.map inferInstance _ ι.surjective
   let e : ↥H₁ ⧸ N₁ ≃* ↥H₂ ⧸ N₂ := QuotientGroup.congr N₁ N₂ ι rfl
   have hs' : IsSimpleGroup (↥H₂ ⧸ N₂) := (MulEquiv.isSimpleGroup_congr e).mp hs
-  exact hP _ _ e (h H₂ N₂ hH₂sn hs' (nonabelian_of_mulEquiv e.symm hnab))
+  exact hP _ _ e (h H₂ N₂ hH₂sn hs' (exists_noncomm_of_mulEquiv e.symm hnab))
 
 @[expose] def interEquiv {Y : Type} [Group Y] (H₁ N : Subgroup Y) :
     ↥(N.subgroupOf H₁) ≃* ↥(H₁.subgroupOf N) where
@@ -158,7 +135,7 @@ theorem secAll_of_normal_of_two_pow {Y : Type} [Group Y] [Finite Y] {P : GrpPred
     let e₂ : ↥D ⧸ ψ.ker ≃* ↥H₁ ⧸ N₁ := QuotientGroup.quotientKerEquivOfSurjective ψ hψs
     let e : ↥H₁ ⧸ N₁ ≃* ↥H₃ ⧸ N₃ := e₂.symm.trans e₁
     have hs' : IsSimpleGroup (↥H₃ ⧸ N₃) := (MulEquiv.isSimpleGroup_congr e).mp hs
-    exact hP _ _ e (h H₃ N₃ hH₃sn hs' (nonabelian_of_mulEquiv e.symm hnab))
+    exact hP _ _ e (h H₃ N₃ hH₃sn hs' (exists_noncomm_of_mulEquiv e.symm hnab))
 
 theorem secAll_sup_of_normal {Q : Type} [Group Q] [Finite Q] {P : GrpPred} (hP : IsoInv P)
     {N T : Subgroup Q} [N.Normal] (hT : IsPGroup 2 T) (h : SecAll Q P) : SecAll ↥(N ⊔ T) P := by

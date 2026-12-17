@@ -38,7 +38,7 @@ theorem component_facts (h : Sec17Std G A c L Y₀) {X : Subgroup G}
   intro K hK
   have hXtop : X ≠ ⊤ := hX.1.1.1
   have hKH : CFSG.IsKGroup (↥X ⧸ CFSG.pCore 2 ↥X) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient
+    IsKGroup.quotient
       ((h.toTheoremFourHyp.sectionFourHyp hXtop).kGroup) (CFSG.pCore 2 ↥X)
   have h3 : ¬ 3 ∣ Nat.card (↥X ⧸ CFSG.pCore 2 ↥X) := fun h3 =>
     hX3 (h3.trans (Subgroup.card_quotient_dvd_card _))
@@ -99,7 +99,7 @@ theorem pCore_eq_and_subset_of_mem_thetaComponentsIn (h : Sec17Std G A c L Y₀)
     h.toTheoremFourHyp hX.1.1.1 hX3 hK
   have h1 := rank3II_16_6_1_of h step166Theta hgen hnosz hX.1.1 hX.2 hK ⟨n, hn⟩
   exact ⟨h1.1, h1.2,
-    ⟨n, suzukiModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq h1.1) hn⟩⟩
+    ⟨n, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv (QuotientGroup.quotientMulEquivOfEq h1.1) hn⟩⟩
 
 theorem le_normalizer_of_mem_thetaComponentsIn_of_three (h : Sec17Std G A c L Y₀)
     {X : Subgroup G} (hX : X ∈ scriptY3 A (lB A)) (hX3 : ¬ 3 ∣ Nat.card X)

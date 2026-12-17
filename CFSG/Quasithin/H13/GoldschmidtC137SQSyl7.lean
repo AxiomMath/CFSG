@@ -10,7 +10,7 @@ theorem card_sylow_seven {Y : Type} [Group Y] [Finite Y] (hcard : Nat.card Y = 6
     (P : Sylow 7 Y) : Nat.card P = 7 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   rw [Sylow.card_eq_multiplicity, hcard, show (6048 : ℕ) = 7 * 864 by rfl,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num

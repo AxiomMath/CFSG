@@ -10,6 +10,7 @@ import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Symplectic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Ctx
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -124,7 +125,7 @@ private theorem le_finrank_range_sub_one_of_statedSp_of_two_le {K : Type} [Field
   have heq : Module.finrank (ZMod 2) (LinearMap.range ((ρ.comp φ) t - 1)) =
       Module.finrank (ZMod 2) (LinearMap.range (ρ y - 1)) := by
     rw [MonoidHom.comp_apply, hφt]
-    exact CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.finrank_range_rep_conj_sub_one ρ g y
+    exact finrank_range_rep_conj_sub_one ρ g y
   rwa [heq] at hB
 
 theorem le_finrank_range_sub_one_of_statedSp {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -154,7 +155,7 @@ theorem w135c2_sp_inner_le_mQuot
     (ht2 : orderOf t = 2) {n f : ℕ} (hlie : LieModel (↥L ⧸ Subgroup.center ↥L) .PSp n 2 f) :
     f ≤ E3.mQuot ⊤ (fixV (Subgroup.zpowers t)) := by
   have hZ : Subgroup.center ↥L = ⊥ := w135c2_center_eq_bot_of_lieModel_psp hctx hlie
-  have hL' : LieModel ↥L .PSp n 2 f := LieModel.of_quotient_center hZ hlie
+  have hL' : LieModel ↥L .PSp n 2 f := GH74.E2.lieModel_of_center_bot hZ hlie
   obtain ⟨F, instF, instFin, hF, ⟨e⟩⟩ := w135c2_nonempty_equiv_statedSp_of_lieModel_psp hL'
   let hField : Field F := instF
   let hFinite : Finite F := instFin

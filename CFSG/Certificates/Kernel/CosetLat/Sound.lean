@@ -4,20 +4,16 @@ public import Certificates.Data.Kernel.CosetLat.Defs
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Group
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
 namespace CFSG.KC.CosetLat
 
 open CFSG.KC.Ord CFSG.KC.LQT.P
-open CFSG.KC.Misc.Clos (ClosEnc clos_card treeAt sortAt closedAt letB_eq allN_iff andB_eq_true)
+open CFSG.KC.Misc.Clos (ClosEnc clos_card treeAt sortAt closedAt allN_iff)
 
 variable {Γ : Type*} [Group Γ] {enc : Γ → ℕ} {M : ℕ → ℕ → ℕ} {one : ℕ}
-
-theorem notB_eq_true {b : Bool} (h : notB b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by simp [notB])
 
 theorem getD_mem_closure (gens : List Γ) {j : ℕ} (hj : j < gens.length) :
     gens.getD j 1 ∈ Subgroup.closure {g | g ∈ gens} := by
@@ -33,7 +29,7 @@ theorem wordG_mem (henc : ClosEnc enc M one) (gens : List Γ) {A : ℕ → ℕ}
   | nil => exact ⟨1, Subgroup.one_mem _, henc.enc_one⟩
   | cons l w ih =>
     have hw' : andB (Nat.blt l gens.length) (lettersG gens.length w) = true := hw
-    obtain ⟨hl, hw''⟩ := andB_eq_true hw'
+    obtain ⟨hl, hw''⟩ := KS.Mat3.andB_true3 hw'
     obtain ⟨g, hg, hge⟩ := ih hw''
     have hl' := Nat.blt_eq.mp hl
     refine ⟨gens.getD l 1 * g, Subgroup.mul_mem _ (getD_mem_closure gens hl') hg, ?_⟩
@@ -44,7 +40,7 @@ theorem mem_of_wordAt (henc : ClosEnc enc M one) (gens : List Γ) {A : ℕ → �
     (hA : ∀ a < gens.length, A a = enc (gens.getD a 1)) {w : List ℕ} {x : Γ}
     (h : wordAt M one A gens.length w (enc x) = true) :
     x ∈ Subgroup.closure {g | g ∈ gens} := by
-  obtain ⟨h1, h2⟩ := andB_eq_true h
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
   obtain ⟨g, hg, hge⟩ := wordG_mem henc gens hA h1
   rwa [henc.inj (hge.trans (Nat.eq_of_beq_eq_true h2))] at hg
 
@@ -66,10 +62,10 @@ theorem ctab_sound [Finite Γ] (henc : ClosEnc enc M one) (gens : List Γ) {G : 
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hy
       have hci := hc i hi
       unfold ctabAt at hci
-      have h := (allN_iff _ _).1 hci j hj
-      rw [letB_eq, letB_eq, letB_eq] at h
-      obtain ⟨hk, h⟩ := andB_eq_true h
-      obtain ⟨hv, h⟩ := andB_eq_true h
+      have h := (CFSG.KC.Misc.Clos.allN_iff _ _).1 hci j hj
+      rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
+      obtain ⟨hk, h⟩ := KS.Mat3.andB_true3 h
+      obtain ⟨hv, h⟩ := KS.Mat3.andB_true3 h
       obtain ⟨t', ht', ht'e⟩ := hT _ (Nat.blt_eq.mp hk)
       obtain ⟨u', hu'⟩ := hU _ (Nat.blt_eq.mp hv)
       have hgj : G j = enc gens[j] := by
@@ -117,9 +113,9 @@ theorem trans_sound (henc : ClosEnc enc M one) {ρ : ℕ → Γ} {RC : ℕ → �
   intro i hi
   have h' := h i hi
   unfold transAt at h'
-  rw [letB_eq, letB_eq, letB_eq] at h'
-  obtain ⟨ha, h'⟩ := andB_eq_true h'
-  obtain ⟨he, h'⟩ := andB_eq_true h'
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h'
+  obtain ⟨ha, h'⟩ := KS.Mat3.andB_true3 h'
+  obtain ⟨he, h'⟩ := KS.Mat3.andB_true3 h'
   obtain ⟨e, heT, hee⟩ := hT _ (Nat.blt_eq.mp he)
   refine ⟨_, Nat.blt_eq.mp ha, e, heT, ?_⟩
   rw [henc.enc_mul, hR _ (Nat.blt_eq.mp ha), hee]
@@ -150,7 +146,7 @@ theorem notIn_sound (henc : ClosEnc enc M one) {T B : Subgroup Γ} {nT nU : ℕ}
   intro hx
   obtain ⟨t, ht, i, hi, u, hu, rfl⟩ := hBc x hx
   obtain ⟨k, hk, hke⟩ := hTx t ht
-  have hk' := notB_eq_true ((allN_iff _ _).1 (h i hi) k hk)
+  have hk' := SlpM.chk_notB ((CFSG.KC.Misc.Clos.allN_iff _ _).1 (h i hi) k hk)
   rw [← hke, ← hu, ← henc.enc_mul, Nat.beq_refl] at hk'
   exact absurd hk' (by simp)
 

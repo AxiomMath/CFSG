@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExclusionsOdd
 public import CFSG.LieType.Steinberg.CentralExt.PSLMultiplier
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
 public import CFSG.Quasithin.EmptyFaithful.S1421QA24Borel
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -69,7 +71,7 @@ theorem three_and_card {G : Type} [Group G] [Finite G] {T K : Subgroup G}
   obtain ⟨k, hk⟩ := hπs (c : OTwoQuot K)
   have hOle : pCoreOf 2 K ≤ T ⊓ K := F7.isSylowTwoOf_pCoreOf_le hsyl
   have hkN : (k : G) ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := by
-    refine CFSG.RankThree.PartOne.mem_normalizer_of_conj_subset fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hxK : x ∈ K := hx.2
     have hxP : (⟨x, hxK⟩ : ↥K) ∈ (T ⊓ K).subgroupOf K := hx
     have h1 : QuotientGroup.mk' (CFSG.Open.pCore 2 ↥K) (k * ⟨x, hxK⟩ * k⁻¹) ∈
@@ -109,47 +111,6 @@ theorem three_and_card {G : Type} [Group G] [Finite G] {T K : Subgroup G}
     Subgroup.card_map_of_injective K.subtype_injective
   rw [← hcardA, card_eq_mul_card_map _ hNA, himg, hcardN, mul_comm]
 
-theorem le_normalizer_commutator {G : Type} [Group G] {P Q L : Subgroup G}
-    (hQ : P ≤ Subgroup.normalizer (Q : Set G)) (hL : P ≤ Subgroup.normalizer (L : Set G)) :
-    P ≤ Subgroup.normalizer ((⁅Q, L⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ P, ∀ x ∈ ⁅Q, L⁆, g * x * g⁻¹ ∈ ⁅Q, L⁆ := by
-    intro g hg
-    have hle : ⁅Q, L⁆ ≤ (⁅Q, L⁆).comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro q hq l hl
-      rw [Subgroup.mem_comap]
-      have h1 : g * q * g⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hQ hg) q).mp hq
-      have h2 : g * l * g⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hL hg) l).mp hl
-      have e : (MulAut.conj g).toMonoidHom ⁅q, l⁆ = ⁅g * q * g⁻¹, g * l * g⁻¹⁆ :=
-        map_commutatorElement (MulAut.conj g).toMonoidHom q l
-      rw [e]
-      exact Subgroup.commutator_mem_commutator h1 h2
-    intro x hx
-    exact hle hx
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key g hg x
-  · intro hx
-    have h := key g⁻¹ (P.inv_mem hg) _ hx
-    have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [e] at h
-
-theorem le_of_sup_dsFrattini_eq {G : Type} [Group G] [Finite G] {Q M : Subgroup G}
-    (hM : M ≤ Q) (h : M ⊔ dsFrattini Q = Q) : Q ≤ M := by
-  have hA : M.subgroupOf Q ⊔ frattini ↥Q = ⊤ := by
-    apply Subgroup.map_injective (f := Q.subtype) Q.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hM,
-      ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    exact h
-  have hAtop : M.subgroupOf Q = ⊤ := frattini_nongenerating hA
-  intro x hx
-  have hmem : (⟨x, hx⟩ : ↥Q) ∈ M.subgroupOf Q := by
-    rw [hAtop]
-    exact Subgroup.mem_top _
-  exact Subgroup.mem_subgroupOf.mp hmem
-
 end DSBA5
 
 theorem leafDSBA5Vertex (hSylowS : DSLeaf LeafSylowS) (hM2 : DSLeaf LeafM2)
@@ -179,7 +140,7 @@ theorem leafDSBA5Vertex (hSylowS : DSLeaf LeafSylowS) (hM2 : DSLeaf LeafM2)
   have hΦQ : dsFrattini Q ≤ Q := Subgroup.map_subtype_le (frattini ↥Q)
   have hX : ⁅Q, L1⁆ ⊔ dsFrattini Q ≤ Q := sup_le (hcomm.trans inf_le_left) hΦQ
   have hPX : P ≤ Subgroup.normalizer ((⁅Q, L1⁆ ⊔ dsFrattini Q : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (DSBA5.le_normalizer_commutator hQN hLN) hchief.norm_K
+    A1a.le_normalizer_sup (le_normalizer_commutator_of hQN hLN) hchief.norm_K
   have hQL : Q ≤ L1 := by
     rcases hchief.irred _ le_sup_right hX hPX with hK | hE
     · exfalso

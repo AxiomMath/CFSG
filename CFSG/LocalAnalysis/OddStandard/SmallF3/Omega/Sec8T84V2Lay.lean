@@ -63,12 +63,6 @@ theorem sec8t84v_adjust {G : Type} [Group G] {L : Subgroup G} {γ l c : G} (hγ2
   calc l * w * γ = (γ * (l * w) * γ⁻¹) * γ := by rw [this]
     _ = γ * (l * w) := by group
 
-private theorem sec8t84v_odd_card_oddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 private theorem sec8t84v_odd_orderOf_of_mem_centralizer {G : Type} [Group G] [Finite G]
     {L : Subgroup G} (hL : IsOm6M L) {x : G} (hxL : x ∈ L) (hxc : x ∈ centralizer (L : Set G)) :
     Odd (orderOf x) := by
@@ -82,7 +76,7 @@ private theorem sec8t84v_odd_orderOf_of_mem_centralizer {G : Type} [Group G] [Fi
   have hdvd : orderOf (⟨x, hxL⟩ : ↥L) ∣ Nat.card (oddCore ↥L) :=
     (oddCore ↥L).orderOf_dvd_natCard hxO
   have hodd : Odd (orderOf (⟨x, hxL⟩ : ↥L)) :=
-    (sec8t84v_odd_card_oddCore ↥L).of_dvd_nat hdvd
+    (ff_odd_card_oddCore ↥L).of_dvd_nat hdvd
   rwa [Subgroup.orderOf_mk x hxL] at hodd
 
 private theorem sec8t84v_oddCoreIn_le {G : Type} [Group G] [Finite G] {L : Subgroup G}

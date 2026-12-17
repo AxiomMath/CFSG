@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.LayerCube
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.SeriesTrivial
 public import CFSG.Quasithin.MS93.S36Frat
 public import CFSG.Quasithin.EmptyFaithful.SBd7Case3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +33,7 @@ theorem cube_centralizes_c134Q {L S : Subgroup G} (hq : IsLnTwoQuot L 3)
       (Stellmacher.CD.L3YC.comm_self_of_case4Corr h4)
   have hzQ : z ∈ Subgroup.normalizer ((c134Q (L ⊔ S) L : Subgroup G) : Set G) := by
     rw [hQeq]
-    exact SBd5.mem_normalizer_commutator_of (normalizer_le_normalizer_pCoreOf 2 L hz.1) hz.1
+    exact mem_normalizer_commutator_of_mem (normalizer_le_normalizer_pCoreOf 2 L hz.1) hz.1
   have hzC : z ∈ Subgroup.normalizer ((c134CQ (L ⊔ S) L : Subgroup G) : Set G) :=
     Stellmacher.CD.L3YC.normalizer_le_normalizer_c134CQ_of_case4 hSL h4 hz.1
   obtain ⟨⟨n, F, _, _, α, hFc, hα, hE2, hZc, hCU, hU, hΦ, hK, hQ'⟩, -⟩ := h4
@@ -46,21 +49,21 @@ theorem cube_centralizes_c134Q {L S : Subgroup G} (hq : IsLnTwoQuot L 3)
     simp [Subgroup.mem_bot]
   have hzZ : z ∈ Subgroup.normalizer ((centerOf Q : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hzQ, S153F.mem_normalizer_centralizer_of_mem_normalizer hzQ⟩
+      ⟨hzQ, mem_normalizer_centralizer_of_mem_normalizer hzQ⟩
   have hzΦ : z ∈ Subgroup.normalizer ((frattiniIn Q : Subgroup G) : Set G) :=
     (MS93.S36.le_normalizer_frattiniIn (M := Subgroup.zpowers z) (P := Q)
       (Subgroup.zpowers_le.mpr hzQ)) (Subgroup.mem_zpowers z)
   have hzK : z ∈ Subgroup.normalizer
       ((Q ⊓ Subgroup.centralizer (frattiniIn Q : Set G) : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hzQ, S153F.mem_normalizer_centralizer_of_mem_normalizer hzΦ⟩
+      ⟨hzQ, mem_normalizer_centralizer_of_mem_normalizer hzΦ⟩
   have hzU : z ∈ Subgroup.normalizer ((⁅centerOf Q, L⁆ : Subgroup G) : Set G) :=
-    SBd5.mem_normalizer_commutator_of hzZ hz.1
+    mem_normalizer_commutator_of_mem hzZ hz.1
   have hlU := layer_cube_trivial hF (by norm_num) α hα false hU hz.1 hzU hbotN hz.2 hzm
   have hlΦ := layer_cube_trivial hF (by norm_num) α hα true hΦ hz.1 hzΦ hzZ hz.2 hzm
   have hlK := layer_cube_trivial hF (by norm_num) α hα true hK hz.1 hzK hzΦ hz.2 hzm
   have hlQ := layer_cube_trivial hF (by norm_num) α hα false hQ' hz.1 hzQ hzK hz.2 hzm
-  obtain ⟨hC4', hCsq'⟩ := isE2_card_sq hE2
+  obtain ⟨hC4', hCsq'⟩ := H13.C45.isE2_card_sq hE2
   have hC4 : Nat.card ↥(c134CQ (L ⊔ S) L) = 4 := by rw [hC4']; norm_num
   have hCsq : ∀ c ∈ c134CQ (L ⊔ S) L, c * c = 1 := fun c hc =>
     congrArg Subtype.val (hCsq' ⟨c, hc⟩)
@@ -78,7 +81,7 @@ theorem cube_centralizes_c134Q {L S : Subgroup G} (hq : IsLnTwoQuot L 3)
   have hZfix : ∀ x ∈ centerOf Q, z ^ 3 * x * (z ^ 3)⁻¹ = x := by
     intro x hx
     have hx' : x ∈ c134CQ (L ⊔ S) L ⊔ ⁅centerOf Q, L⁆ := hZc.le hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := SBd2.exists_mul_of_mem_sup'
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup'
       (fun a ha b hb => (Subgroup.mem_centralizer_iff.mp (hVcZ ha).2 b (hUZ hb).1).symm) hx'
     calc z ^ 3 * (a * b) * (z ^ 3)⁻¹
         = (z ^ 3 * a * (z ^ 3)⁻¹) * (z ^ 3 * b * (z ^ 3)⁻¹) := by group
@@ -90,7 +93,7 @@ theorem cube_centralizes_c134Q {L S : Subgroup G} (hq : IsLnTwoQuot L 3)
     (hQ2.to_le inf_le_left) (pow_mem hzΦ 3) hgm hZfix hlΦ
   have s2 := fixes_of_fixes_sub_and_quotient (N := frattiniIn Q)
     (H := Q ⊓ Subgroup.centralizer (frattiniIn Q : Set G)) hK.2.1
-    (hQ2.to_le (MS93.S36.frattiniIn_le Q)) (pow_mem hzK 3) hgm s1 hlK
+    (hQ2.to_le (MS93.frattiniIn_le Q)) (pow_mem hzK 3) hgm s1 hlK
   have s3 := fixes_of_fixes_sub_and_quotient
     (N := Q ⊓ Subgroup.centralizer (frattiniIn Q : Set G)) (H := Q) hQ'.2.1
     (hQ2.to_le inf_le_left) (pow_mem hzQ 3) hgm s2 hlQ

@@ -350,7 +350,7 @@ theorem oddCore_C_inf_L₀_inverted (hW : IsWModel σ φ) :
   have h2 := iota_injective b m hm heven Sigma hSigma h1
   have h3 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F =>
     (M : Matrix (Fin 2) (Fin 2) F) 0 0) h2
-  simp only [minusIdentity_coe] at h3
+  simp only [CentralSL2.minusIdentity_val] at h3
   have h4 : (-1 : F) = 1 := by simpa using h3
   have h5 : (2 : F) = 0 := by linear_combination -h4
   exact hW.two_ne_zero h5

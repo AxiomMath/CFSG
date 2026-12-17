@@ -100,7 +100,7 @@ theorem isFFStarOffender_iff_eqFix (A : Subgroup (MulAut V)) :
           rcases ((hA g).1 hg).2 with rfl | ⟨hg2, hgfix⟩
           · rfl
           · have : v ∈ fixV (Subgroup.zpowers g) := by rw [hgfix]; exact hv
-            exact mem_fixV_zpowers_iff.mp this
+            exact mem_fixV_zpowers_iff_apply.mp this
       have hFc : Nat.card (fixV A) = 4 := by rw [hFeq]; exact H.FF a haG ha1 ha2
       rw [hEc, hFc]
       by_cases hB1 : B = ⊥
@@ -125,7 +125,7 @@ theorem fixV_eq_of_isEqFixGroup {a : MulAut V} {E : Subgroup (MulAut V)} (haG : 
     rcases ((hE g).1 hg).2 with rfl | ⟨hg2, hgfix⟩
     · rfl
     · have : v ∈ fixV (Subgroup.zpowers g) := by rw [hgfix]; exact hv
-      exact mem_fixV_zpowers_iff.mp this
+      exact mem_fixV_zpowers_iff_apply.mp this
 
 include H in
 theorem qOf_eq_one (hex : ∃ a ∈ G, a ≠ 1 ∧ a ^ 2 = 1) : qOf G = 1 := by

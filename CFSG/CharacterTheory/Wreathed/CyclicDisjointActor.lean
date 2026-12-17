@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CyclicDisjointActorSupport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,9 +42,9 @@ theorem maximal_cyclic_disjoint_actor_forces_cyclic_kernel_or_full_wreath (n : �
   have hgord : orderOf g = 2 ^ (k + 1) := by rw [← Nat.card_zpowers, hg, hAcard]
   have hgU : g ∈ U (2 ^ (k + 1)) := by
     by_contra hgU
-    obtain ⟨p, q, e, rfl⟩ := exists_element g
+    obtain ⟨p, q, e, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element g
     rw [U_eq, element_mem_base] at hgU
-    have he : e = 1 := (swap_exponent_cases e).resolve_left hgU
+    have he : e = 1 := (zmod2_cases e).resolve_left hgU
     subst he
     apply hxA
     rw [← hg]
@@ -105,11 +106,11 @@ theorem maximal_cyclic_disjoint_actor_forces_cyclic_kernel_or_full_wreath (n : �
     rw [hmem, orderOf_one] at hwo
     omega
   obtain ⟨b, hbX, hbU⟩ := Set.not_subset.mp hXU
-  obtain ⟨p, q, eb, rfl⟩ := exists_element b
+  obtain ⟨p, q, eb, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element b
   rw [U_eq, SetLike.mem_coe, element_mem_base] at hbU
-  have heb : eb = 1 := (swap_exponent_cases eb).resolve_left hbU
+  have heb : eb = 1 := (zmod2_cases eb).resolve_left hbU
   subst heb
-  obtain ⟨i, j, eg, rfl⟩ := exists_element g
+  obtain ⟨i, j, eg, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element g
   rw [U_eq, element_mem_base] at hgU
   subst hgU
   have hpij := parity_of_generator hgord (hg ▸ hxA)

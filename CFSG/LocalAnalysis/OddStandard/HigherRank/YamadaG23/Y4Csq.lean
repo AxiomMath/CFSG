@@ -14,12 +14,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L}
   {e : Setting3.Ext s}
 
-private theorem y4c_phi_inv {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e)
-    {y : G} (hy : y ∈ f3Y s) : f3phi s y⁻¹ = (f3phi s y)⁻¹ := by
-  have h := f3_phi_mul hH y hy y⁻¹ (inv_mem hy)
-  rw [mul_inv_cancel, show f3phi s (1 : G) = 1 by simp [f3phi]] at h
-  exact eq_inv_of_mul_eq_one_right h.symm
-
 theorem y4_exists_c_sq (c : Ctx4 s e) :
     ∃ y ∈ s.C₂, f3phi s y ≠ 1 ∧ y ^ 2 ∈ s.fr.B := by
   have hH : F33Hyp s e := c.toF33
@@ -58,7 +52,7 @@ theorem y4_exists_c_sq (c : Ctx4 s e) :
   have hc₀Y : c₀ ∈ f3Y s := f3_C₂_le_Y hH hc₀C
   have hphic0 : f3phi s c₀ = s.fr.z := by
     have hmul := f3_phi_mul hH y₀ hy₀Y q⁻¹ (inv_mem hqY)
-    rw [y4c_phi_inv hH hqY, hphiq] at hmul
+    rw [f3_phi_inv hH hqY, hphiq] at hmul
     have hwinv : (f3phi s y₀)⁻¹ = f3phi s y₀ := inv_eq_of_mul_eq_one_right hww
     have hzinv : s.fr.z⁻¹ = s.fr.z := inv_eq_of_mul_eq_one_right hz2
     calc f3phi s c₀ = f3phi s (y₀ * q⁻¹) := by rw [hc0]
@@ -95,7 +89,7 @@ theorem y4_exists_c_sq (c : Ctx4 s e) :
     rw [huconj]
     group
   have hphi_t2 : f3phi s (c₀ * u⁻¹) = 1 := by
-    rw [f3_phi_mul hH c₀ hc₀Y u⁻¹ (inv_mem huY), hphic0, y4c_phi_inv hH huY, hphiu]
+    rw [f3_phi_mul hH c₀ hc₀Y u⁻¹ (inv_mem huY), hphic0, f3_phi_inv hH huY, hphiu]
     exact mul_inv_cancel s.fr.z
   have ht2X0 : c₀ * u⁻¹ ∈ f3X0 s :=
     (f3_phi_eq_one hH (c₀ * u⁻¹) (mul_mem hc₀Y (inv_mem huY))).mp hphi_t2

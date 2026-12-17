@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L2AbsDefs
 import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L2Y
 import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L2Frat
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -57,7 +59,7 @@ theorem res1L2A_l2_conj_injective {n : ℕ} (e : Y ≃* ↥(CFSG.PGLModel.projSL
     intro g
     obtain ⟨g', rfl⟩ := φ.surjective g
     rw [← map_mul, ← map_mul, hc g']
-  rw [CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.sl2_center_eq_bot,
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot,
     Subgroup.mem_bot] at hmem
   exact φ.injective (by rw [hmem, map_one])
 

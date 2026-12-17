@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.NatModGrp
 public import CFSG.GH74.GLS.IVK.Proofs2.NatModZ
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,12 +18,6 @@ open Subgroup CFSG.SL2MinimalFaithful
 section Fix
 
 variable {F : Type} [Field F] [Finite F] {p n : ℕ}
-
-theorem two_ne_zero_zmod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h')
 
 theorem exists_sylow_fixes (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ n)
     (hD : OddSylowStmt F) {V : Type} [AddCommGroup V] [Module (ZMod p) V] [Finite V]

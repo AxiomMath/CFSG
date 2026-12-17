@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -55,10 +56,6 @@ variable {X L₁ L₂ : Type} [Group X] [Group L₁] [Group L₂]
 
 theorem mem_fibre {π₁ : L₁ →* X} {π₂ : L₂ →* X} {p : L₁ × L₂} :
     p ∈ fibre π₁ π₂ ↔ π₁ p.1 = π₂ p.2 := Iff.rfl
-
-theorem commutator_le_self {G : Type} [Group G] (F : Subgroup G) : ⁅F, F⁆ ≤ F :=
-  commutator_le.2 fun _ ha _ hb => F.mul_mem (F.mul_mem (F.mul_mem ha hb) (F.inv_mem ha))
-    (F.inv_mem hb)
 
 theorem commutator_mul_central {G : Type} [Group G] {k k' d d' : G}
     (hk : ∀ g, k * g = g * k) (hk' : ∀ g, k' * g = g * k') :
@@ -84,7 +81,7 @@ theorem exists_mulEquiv_of_double_covers [Finite L₁] [Finite L₂]
     ∃ e : L₁ ≃* L₂, ∀ a, π₂ (e a) = π₁ a := by
   set F := fibre π₁ π₂ with hF
   set D : Subgroup (L₁ × L₂) := ⁅F, F⁆ with hD
-  have hDF : D ≤ F := commutator_le_self F
+  have hDF : D ≤ F := sd_commutator_self_le F
   have lift : ∀ x : X, ∃ p ∈ F, π₁ p.1 = x := fun x => by
     obtain ⟨a, rfl⟩ := h₁ x
     obtain ⟨b, hb⟩ := h₂ (π₁ a)
@@ -117,7 +114,7 @@ theorem exists_mulEquiv_of_double_covers [Finite L₁] [Finite L₂]
     have h2 : π₂ k.2 = 1 := by rw [← mem_fibre.1 hk, h1]
     exact Prod.ext (mem_center_iff.1 (hz₁ h1) g.1).symm (mem_center_iff.1 (hz₂ h2) g.2).symm
   have hDperf : ⁅D, D⁆ = D := by
-    refine le_antisymm (commutator_le_self D) ?_
+    refine le_antisymm (sd_commutator_self_le D) ?_
     rw [hD]
     have dec : ∀ f ∈ F, ∃ k ∈ F, π₁ k.1 = 1 ∧ ∃ d ∈ D, f = k * d := by
       intro f hf

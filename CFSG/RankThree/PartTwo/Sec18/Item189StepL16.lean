@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec18.Item189StepL16SL2
 import CFSG.RankThree.PartTwo.Sec18.Item189StepProofOddL2
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec18.Item189StepsProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -142,7 +144,7 @@ theorem step189L16_of (h186 : Item186H) (h187 : Item187)
       rw [hinv']
       rw [hinv'] at h1
       exact h1
-    exact mem_normalizer_zpowers189 (by rw [h1]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _))
+    exact mem_normalizer_zpowers_of_conj (by rw [h1]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _))
       (by rw [h2]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _))
   have hy'J : (y' : SKAlpha189 M H c) ∈ J := by
     refine hJc ⟨y'.2, ?_⟩
@@ -154,7 +156,7 @@ theorem step189L16_of (h186 : Item186H) (h187 : Item187)
       rw [hcomm, mul_inv_cancel_right]
     have h2 : (y' : SKAlpha189 M H c)⁻¹ * cb * (y' : SKAlpha189 M H c) = cb := by
       rw [mul_assoc, ← hcomm, inv_mul_cancel_left]
-    exact mem_normalizer_zpowers189 (by rw [h1]; exact Subgroup.mem_zpowers _)
+    exact mem_normalizer_zpowers_of_conj (by rw [h1]; exact Subgroup.mem_zpowers _)
       (by rw [h2]; exact Subgroup.mem_zpowers _)
   obtain ⟨E, hEK, hEC, hE4, hE2⟩ :=
     exists_le_centralizer_omega_sl2_sixteen189 φ hC (isPGroup_sAlpha189 M H c)

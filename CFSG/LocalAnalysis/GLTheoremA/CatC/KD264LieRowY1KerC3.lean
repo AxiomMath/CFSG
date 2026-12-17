@@ -67,7 +67,7 @@ theorem KD264Y1KerC3_holds : KD264Y1KerC3 := by
       Nat.le_self_pow (Nat.pos_iff_ne_zero.1 q.exponent_pos) q.p
     omega
   let φ := CFSG.QuasithinUnique.SQTK.typeCGroupEquivStatedProj 3 q hd1
-  have hE' : CFSG.Open.IsElemAbelian 3 (E.map φ.toMonoidHom) := isElemAbelian_map φ hE
+  have hE' : CFSG.Open.IsElemAbelian 3 (E.map φ.toMonoidHom) := isElemAbelian_three_map φ hE
   have hc' : Nat.card (E.map φ.toMonoidHom) = 27 := by
     rw [Subgroup.card_map_of_injective φ.injective, hc]
   have hK := kerConcl_sp3 ↥(ValidLieTypeIndex.fixedField ⟨.C 3 q, hd1⟩) hK3 h4

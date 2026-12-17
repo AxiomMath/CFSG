@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU7Claim
 public import CFSG.GH74.Uniqueness.SU.SU7L191
 public import CFSG.GH74.Uniqueness.SU.SU7Gen3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.Uniqueness.SU.SU7Stmts
 
 public section
 
@@ -68,17 +70,6 @@ theorem mem_R_iff (hc : Ctx19 S U M V x z A B R) {r : G} (hr : r ∈ (S : Subgro
       refine (hc.c19.R_four r hord).2 ⟨hr, ?_⟩
       rw [pow_two]; exact h
 
-omit [Finite G] in
-theorem cent_comm {g : G} (hg : g ∈ centralizer ({z} : Set G)) : g * z = z * g :=
-  (mem_centralizer_iff.1 hg z (Set.mem_singleton z)).symm
-
-theorem exists_u₀ (hc : Ctx19 S U M V x z A B R) : ∃ u ∈ U, u ≠ 1 ∧ u ≠ z := by
-  have hU4 : Nat.card U = 4 := by rw [hc.hyp.four.2.2]; norm_num
-  obtain ⟨t₁, ht₁, ht₁1, t₂, ht₂, ht₂1, ht₂₁⟩ := Gen.exists_two_ne_one_of_card_four hU4
-  by_cases h : t₁ = z
-  · exact ⟨t₂, ht₂, ht₂1, by rw [h] at ht₂₁; exact ht₂₁⟩
-  · exact ⟨t₁, ht₁, ht₁1, h⟩
-
 theorem U_cases (hc : Ctx19 S U M V x z A B R) {u : G} (hu : u ∈ U) (hu1 : u ≠ 1) (huz : u ≠ z) :
     ∀ p ∈ U, p = 1 ∨ p = z ∨ p = u ∨ p = z * u := by
   have hU4 : Nat.card U = 4 := by rw [hc.hyp.four.2.2]; norm_num
@@ -92,7 +83,7 @@ theorem I_conj (hc : Ctx19 S U M V x z A B R) {u₀ : G} (hu₀U : u₀ ∈ U) (
     ∃ g : G, g * z = z * g ∧ g⁻¹ * r * g = u₀ := by
   have hord : orderOf r = 2 := orderOf_eq_prime (by rw [pow_two]; exact hr2) hr1
   have hJ := Base.j2facts hc.hyp hc.conf hc.concl
-  have hxS := Base.x_mem_S hc.conf
+  have hxS := Conf18H.x_mem_S hc.conf
   have hxT : x ∉ Tsub S U := hJ.x_not_mem
   have hx2 := hc.conf.hx
   have hl191 := lemma191 G S U M V x z A B R hc
@@ -103,14 +94,14 @@ theorem I_conj (hc : Ctx19 S U M V x z A B R) {u₀ : G} (hu₀U : u₀ ∈ U) (
     · exact ⟨1, by simp, by rw [h]; simp⟩
     · obtain ⟨g₁, hg₁C, hg₁⟩ := hl191 x hxS hxT hx2 r hrU hr1 hrz
       obtain ⟨g₂, hg₂C, hg₂⟩ := hl191 x hxS hxT hx2 u₀ hu₀U hu₀1 hu₀z
-      have hg₁z : Commute g₁ z := cent_comm hg₁C
-      have hg₂z : Commute g₂ z := cent_comm hg₂C
+      have hg₁z : Commute g₁ z := commute_t_of_mem_C hg₁C
+      have hg₂z : Commute g₂ z := commute_t_of_mem_C hg₂C
       refine ⟨g₁⁻¹ * g₂, (hg₁z.inv_left.mul_left hg₂z).eq, ?_⟩
       have h1 : g₁ * r * g₁⁻¹ = x := by rw [← hg₁]; group
       calc (g₁⁻¹ * g₂)⁻¹ * r * (g₁⁻¹ * g₂) = g₂⁻¹ * (g₁ * r * g₁⁻¹) * g₂ := by group
         _ = u₀ := by rw [h1]; exact hg₂
   · obtain ⟨g, hgC, hg⟩ := hl191 r hrS hrT hord u₀ hu₀U hu₀1 hu₀z
-    exact ⟨g, cent_comm hgC, hg⟩
+    exact ⟨g, commute_t_of_mem_C hgC, hg⟩
 
 theorem sc (hKI3 : K.KI3) (hc : Ctx19 S U M V x z A B R) {r h : G} (hr : r ∈ R)
     (hhz : h * z = z * h) (hy : h⁻¹ * r * h ∈ (S : Subgroup G)) : h⁻¹ * r * h ∈ R := by
@@ -144,7 +135,7 @@ theorem sc (hKI3 : K.KI3) (hc : Ctx19 S U M V x z A B R) {r h : G} (hr : r ∈ R
             group
         · obtain ⟨g₁, hg₁C, hg₁⟩ := lemma191 G S U M V x z A B R hc r hrS hrT hord u₀ hu₀U hu₀1
             hu₀z
-          have hg₁z : Commute g₁ z := cent_comm hg₁C
+          have hg₁z : Commute g₁ z := commute_t_of_mem_C hg₁C
           refine Claim.claim hKI3 hc.hyp hc.conf hc.concl hyT hyy (g₀ := h⁻¹ * g₁) (u := u₀)
             (hhc.inv_left.mul_left hg₁z).eq ?_ hu₀U hu₀1 hu₀z
           calc (h⁻¹ * g₁)⁻¹ * (h⁻¹ * r * h) * (h⁻¹ * g₁) = g₁⁻¹ * r * g₁ := by group
@@ -226,7 +217,7 @@ theorem I_gen (hc : Ctx19 S U M V x z A B R) :
   have hzgen := (Base.emb_zgen hc.hyp hc.conf hc.concl).2
   have hz1 := Base.z_ne_one hc.conf
   have hz2 := Base.z_mul_self hc.conf
-  have hxS := Base.x_mem_S hc.conf
+  have hxS := Conf18H.x_mem_S hc.conf
   have hxT : x ∉ Tsub S U := hJ.x_not_mem
   have hx2 := Base.x_mul_self hc.conf
   have hUT : U ≤ Tsub S U := Base.U_le_T hc.hyp hc.conf hc.concl

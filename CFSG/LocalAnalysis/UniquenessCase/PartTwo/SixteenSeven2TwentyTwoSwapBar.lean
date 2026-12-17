@@ -42,13 +42,13 @@ theorem s16c167_twenty_two_family {M V : Subgroup G} (hV : IsElemAbelian 2 V)
   refine ⟨?_, ?_, ?_⟩
   · intro i h
     apply hne i
-    rw [← imgTil_preTil ⊥ V hV (F i), h, s16c167_twenty_two_imgTil_bot ⊥ V hV]
+    rw [← imgTil_preTil ⊥ V hV (F i), h, TwelveSeventeen.imgTil_bot ⊥ V hV]
   · intro i j hij
     obtain ⟨h1, h2⟩ := hpair i j hij
     refine ⟨?_, ?_⟩
-    · rw [← s16c167_twenty_two_preTil_inf, h1, preTil_bot]
+    · rw [← s16c167_preTil_inf, h1, preTil_bot]
       simp
-    · rw [← s16c167_twenty_two_preTil_sup, h2, preTil_top]
+    · rw [← TwelveSeventeen.preTil_sup, h2, preTil_top]
   · intro m i
     have hm : (m : G) ∈ stabTil ⊥ V := s16c167_mem_stabTil_bot (hM m.2)
     have hminv : (m : G)⁻¹ ∈ stabTil ⊥ V := (stabTil ⊥ V).inv_mem hm

@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.BMRows.M13L33Invol
 public import CFSG.HardMathSupport.Dickson.BMRows.M13Normal
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SimpleLeaf
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,12 +49,12 @@ theorem shapeRkAt_of_l33 {G : Type} [Group G] [Finite G] {x : G}
       Subgroup.centralizer (Q : Set G)) :=
     M13Normal.isPGroup_of_card_lt hxZ hx (m := 48) (N := 936) (by norm_num) hle (by norm_num)
   have hpQ : 13 ∣ Nat.card ↥Q := by rw [hQcard]; norm_num
-  have hZ' : Subgroup.center ↥Q = ⊥ := M13Normal.center_eq_bot_of_simple_nonab hnab
+  have hZ' : Subgroup.center ↥Q = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hLq : CFSG.Open.IsQuasisimple ↥Q :=
-    ⟨M13Normal.commutator_eq_top_of_simple_nonab hnab,
+    ⟨commutator_eq_top_of_simple hnab,
       ((QuotientGroup.quotientMulEquivOfEq hZ').trans QuotientGroup.quotientBot).isSimpleGroup⟩
   have hcore : CFSG.Open.GLAPPrimeCore 13 ↥Q = ⊥ :=
-    glaPPrimeCore_eq_bot_of_simple hp.out hpQ
+    LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp.out hpQ
   exact shapeRkAt_of_normal_quasisimple hp.out hQC hconj hLq hpQ hcent
     ⟨(pSimpleEquivSelf Q hcore hZ').trans e⟩ trivial
 

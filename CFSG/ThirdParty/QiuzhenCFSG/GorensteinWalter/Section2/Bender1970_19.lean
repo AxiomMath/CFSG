@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 import Mathlib.GroupTheory.Sylow
 import Mathlib.Basic.Nontrivial.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 namespace CFSG
 end CFSG
@@ -16,31 +17,7 @@ universe u
 
 noncomputable section
 
-private theorem isQuasisimple_mulEquiv
-    {G H : Type u} [Group G] [Group H]
-    (e : G ≃* H) (hG : IsQuasisimple G) :
-    IsQuasisimple H := by
-  have hNontriv : Nontrivial H := by
-    let : Nontrivial G := hG.1
-    exact e.toEquiv.injective.nontrivial
-  have hPerf : Group.IsPerfect H := by
-    let : Group.IsPerfect G := (Group.isPerfect_def).2 hG.2.1
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.toEquiv.surjective
-  have hSimple : IsSimpleGroup (H ⧸ Subgroup.center H) := by
-    have he : (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-      apply le_antisymm
-      · intro x hx
-        rcases hx with ⟨y, hy, rfl⟩
-        exact (Subgroup.centerCongr e ⟨y, hy⟩).2
-      · intro x hx
-        refine ⟨e.symm x, ?_, ?_⟩
-        · exact ((Subgroup.centerCongr e).symm ⟨x, hx⟩).2
-        · exact e.apply_symm_apply x
-    exact (MulEquiv.isSimpleGroup_congr
-      (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e he)).mp hG.2.2
-  exact ⟨hNontriv, (Group.isPerfect_def).1 hPerf, hSimple⟩
-
-private theorem isComponentOf_map_of_mulEquiv
+public theorem isComponentOf_map_of_mulEquiv
     {G H : Type u} [Group G] [Group H] (e : G ≃* H)
     {E : Subgroup G} (hE : IsComponentOf E (⊤ : Subgroup G)) :
     IsComponentOf (E.map e.toMonoidHom) (⊤ : Subgroup H) := by
@@ -56,7 +33,7 @@ private theorem isComponentOf_map_of_mulEquiv
   · exact isQuasisimple_mulEquiv (Subgroup.equivMapOfInjective E e.toMonoidHom e.injective)
       hE.2.2
 
-private theorem componentLayerOf_top_map_of_mulEquiv
+public theorem componentLayerOf_top_map_of_mulEquiv
     {G H : Type u} [Group G] [Group H] (e : G ≃* H) :
     (componentLayerOf (⊤ : Subgroup G)).map e.toMonoidHom =
       componentLayerOf (⊤ : Subgroup H) := by
@@ -90,49 +67,7 @@ private theorem componentLayerOf_top_map_of_mulEquiv
       rw [hid, Subgroup.map_id]
     exact hmap ▸ (Subgroup.map_mono (f := e.toMonoidHom) hleG)
 
-private theorem map_fittingSubgroup_le_of_surjective
-    {G H : Type u} [Group G] [Group H] [Finite G] [Finite H]
-    (f : G →* H) (hf : Function.Surjective f) :
-    (fittingSubgroup G).map f ≤ fittingSubgroup H := by
-  have hmap_normal : ((fittingSubgroup G).map f).Normal :=
-    Subgroup.Normal.map (H := fittingSubgroup G) inferInstance f hf
-  have hmap_nil : Group.IsNilpotent ↥((fittingSubgroup G).map f) := by
-    have : Group.IsNilpotent ↥(fittingSubgroup G) := by infer_instance
-    let ψ : fittingSubgroup G →* ↥((fittingSubgroup G).map f) :=
-      { toFun := fun g => ⟨f g, Subgroup.mem_map.mpr ⟨g.1, g.2, rfl⟩⟩
-        map_one' := by ext; simp
-        map_mul' := by intro a b; ext; simp [map_mul] }
-    have hψsurj : Function.Surjective ψ := by
-      intro x
-      rcases (Subgroup.mem_map).1 x.2 with ⟨g, hg, hx⟩
-      refine ⟨⟨g, hg⟩, ?_⟩
-      apply Subtype.ext
-      exact hx
-    exact Group.nilpotent_of_surjective ψ hψsurj
-  exact le_sSup ⟨hmap_normal, hmap_nil⟩
-
-private theorem map_fittingSubgroup_of_mulEquiv
-    {G H : Type u} [Group G] [Group H] [Finite G] [Finite H]
-    (e : G ≃* H) :
-    (fittingSubgroup G).map e.toMonoidHom = fittingSubgroup H := by
-  apply le_antisymm
-  · exact map_fittingSubgroup_le_of_surjective e.toMonoidHom e.surjective
-  · have hback : (fittingSubgroup H).map e.symm.toMonoidHom ≤ fittingSubgroup G :=
-      map_fittingSubgroup_le_of_surjective e.symm.toMonoidHom e.symm.surjective
-    have hmap : ((fittingSubgroup H).map e.symm.toMonoidHom).map e.toMonoidHom ≤
-        (fittingSubgroup G).map e.toMonoidHom :=
-      Subgroup.map_mono (f := e.toMonoidHom) hback
-    have hleft : ((fittingSubgroup H).map e.symm.toMonoidHom).map e.toMonoidHom =
-        fittingSubgroup H := by
-      rw [Subgroup.map_map]
-      have hcomp : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id H := by
-        ext x
-        simp
-      rw [hcomp, Subgroup.map_id]
-    rw [hleft] at hmap
-    exact hmap
-
-private theorem generalizedFittingSubgroupOf_top_map_of_mulEquiv
+public theorem generalizedFittingSubgroupOf_top_map_of_mulEquiv
     {G H : Type u} [Group G] [Group H] [Finite G] [Finite H]
     (e : G ≃* H) :
     (generalizedFittingSubgroupOf (⊤ : Subgroup G)).map e.toMonoidHom =
@@ -172,61 +107,6 @@ private theorem generalizedFittingSubgroupOf_top_map_of_mulEquiv
       _ = (fittingSubgroup (↥(⊤ : Subgroup H))).map (⊤ : Subgroup H).subtype := by rw [htopH]
   · exact componentLayerOf_top_map_of_mulEquiv e
 
-public theorem componentLayerOf_subgroup_top_eq
-    {G : Type u} [Group G] (C : Subgroup G) :
-    (componentLayerOf (⊤ : Subgroup (↥C))).map C.subtype = componentLayerOf C := by
-  classical
-  apply le_antisymm
-  · rw [componentLayerOf, componentLayerOf]
-    have hle : sSup {E : Subgroup (↥C) | IsComponentOf E (⊤ : Subgroup (↥C))} ≤
-        (sSup {E' : Subgroup G | IsComponentOf E' C}).comap C.subtype := by
-      refine sSup_le ?_
-      intro E hEcomp
-      have hE_leC : (E.map C.subtype : Subgroup G) ≤ C := Subgroup.map_subtype_le (H := C) E
-      have hE_sn : ((E.map C.subtype : Subgroup G).subgroupOf C).IsSubnormal := by
-        have hEq : ((E.map C.subtype : Subgroup G).subgroupOf C) = E := by
-          ext x
-          constructor
-          · intro hx
-            rw [Subgroup.mem_subgroupOf] at hx
-            rcases (Subgroup.mem_map).1 hx with ⟨y, hy, hyx⟩
-            have hyx' : (y : ↥C) = x := C.subtype_injective hyx
-            simpa [hyx'] using hy
-          · intro hx
-            rw [Subgroup.mem_subgroupOf]
-            exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-        have hE_sn_top : (E.subgroupOf (⊤ : Subgroup (↥C))).IsSubnormal := hEcomp.2.1
-        have hE_snC : E.IsSubnormal := by
-          have h' : ((E.subgroupOf (⊤ : Subgroup (↥C))).map (⊤ : Subgroup (↥C)).subtype).IsSubnormal :=
-            hE_sn_top.map (f := (⊤ : Subgroup (↥C)).subtype)
-              (by intro x; exact ⟨⟨x, trivial⟩, rfl⟩)
-          rwa [Subgroup.map_subgroupOf_eq_of_le (le_top : E ≤ (⊤ : Subgroup (↥C)))] at h'
-        rwa [hEq]
-      have hE_q : IsQuasisimple (E.map C.subtype : Subgroup G) := by
-        exact isQuasisimple_mulEquiv (Subgroup.equivMapOfInjective E C.subtype C.subtype_injective)
-          hEcomp.2.2
-      exact (Subgroup.map_le_iff_le_comap (K := E)
-        (H := (sSup {E' : Subgroup G | IsComponentOf E' C} : Subgroup G))
-        (f := C.subtype)).1
-        (le_sSup (s := {E' : Subgroup G | IsComponentOf E' C})
-          ⟨hE_leC, hE_sn, hE_q⟩)
-    exact (Subgroup.map_mono (f := C.subtype) hle).trans
-      (Subgroup.map_comap_le (f := C.subtype)
-        (H := (sSup {E' : Subgroup G | IsComponentOf E' C} : Subgroup G)))
-  · rw [componentLayerOf, componentLayerOf]
-    refine sSup_le ?_
-    intro E hE
-    let E0 : Subgroup (↥C) := E.subgroupOf C
-    have hE0_le : E0 ≤ (⊤ : Subgroup (↥C)) := le_top
-    have hE0_sn : (E0.subgroupOf (⊤ : Subgroup (↥C))).IsSubnormal := by
-      exact hE.2.1.subgroupOf (K := (⊤ : Subgroup (↥C)))
-    have hE0_q : IsQuasisimple E0 := by
-      exact isQuasisimple_mulEquiv (Subgroup.subgroupOfEquivOfLe hE.1).symm hE.2.2
-    have hE0_comp : IsComponentOf E0 (⊤ : Subgroup (↥C)) := ⟨hE0_le, hE0_sn, hE0_q⟩
-    have hmap : E0.map C.subtype = E := Subgroup.map_subgroupOf_eq_of_le hE.1
-    exact (le_of_eq hmap.symm).trans (Subgroup.map_mono (f := C.subtype)
-      (le_sSup (s := {E' : Subgroup (↥C) | IsComponentOf E' (⊤ : Subgroup (↥C))}) hE0_comp))
-
 public theorem generalizedFittingSubgroupOf_subgroup_top_eq
     {G : Type u} [Group G] [Finite G] (H : Subgroup G) :
     (generalizedFittingSubgroupOf (⊤ : Subgroup (↥H))).map H.subtype =
@@ -246,7 +126,7 @@ public theorem generalizedFittingSubgroupOf_subgroup_top_eq
       _ = ((fittingSubgroup (↥A)).map e.toMonoidHom).map H.subtype := by rw [hA]
       _ = (fittingSubgroup (↥H)).map H.subtype := by rw [map_fittingSubgroup_of_mulEquiv e]
       _ = fittingSubgroupOf H := by rfl
-  · exact componentLayerOf_subgroup_top_eq H
+  · exact componentLayer_top_map_eq_componentLayerOf_early H
 
 private theorem generalizedFittingSubgroupOf_map_of_equiv_subgroup
     {G H : Type u} [Group G] [Group H] [Finite G] [Finite H]
@@ -424,7 +304,7 @@ private theorem isPGroup_fittingSubgroup_of_extension
     let : Fact q.Prime := ⟨hqprime⟩
     have : (qCoreOf (⊤ : Subgroup G) q).Normal := by
       have h := qCoreOf_normal_in (⊤ : Subgroup G) q
-      exact (Subgroup.normalizer_eq_top_iff).mp (top_le_iff.mp (le_normalizer_of_isNormalIn h))
+      exact (Subgroup.normalizer_eq_top_iff).mp (top_le_iff.mp (le_normalizer_of_isNormalIn_local h))
     exact isPGroup_of_normal_nilpotent_of_extension p hp N hNnorm (qCoreOf (⊤ : Subgroup G) q)
       (inferInstance : (qCoreOf (⊤ : Subgroup G) q).Normal)
       (IsPGroup.isNilpotent (qCoreOf_isPGroup (⊤ : Subgroup G) q)) hN hQ
@@ -433,7 +313,7 @@ private theorem isPGroup_fittingSubgroup_of_extension
   have : ∀ q : ι, (qCoreOf (⊤ : Subgroup G) q.1.1).Normal := by
     intro q
     have h := qCoreOf_normal_in (⊤ : Subgroup G) q.1.1
-    exact (Subgroup.normalizer_eq_top_iff).mp (top_le_iff.mp (le_normalizer_of_isNormalIn h))
+    exact (Subgroup.normalizer_eq_top_iff).mp (top_le_iff.mp (le_normalizer_of_isNormalIn_local h))
   exact Sylow.iSup_of_normal (fun q : ι => qCoreOf (⊤ : Subgroup G) q.1.1)
     (fun q => hCoreP q.1.1 q.1.2)
 
@@ -450,7 +330,7 @@ public theorem generalizedFittingSubgroupOf_isPGroup_of_extension
   rw [generalizedFittingSubgroupOf, hE, sup_bot_eq]
   exact hF
 
-private theorem generalizedFittingSubgroupOf_map_subtype
+public theorem generalizedFittingSubgroupOf_map_subtype
     {G : Type u} [Group G] [Finite G]
     (H : Subgroup G) (C : Subgroup (↥H)) :
     (generalizedFittingSubgroupOf C).map H.subtype =
@@ -518,30 +398,6 @@ private theorem centralizer_subgroupOf_map
     apply Subtype.ext
     exact hxCw
 
-private theorem mem_sup_decompose_of_normalizer
-    {G : Type u} [Group G] {C W : Subgroup G}
-    (hWnormC : W ≤ Subgroup.normalizer (C : Set G)) {x : G} (hx : x ∈ C ⊔ W) :
-    ∃ c ∈ C, ∃ w ∈ W, c * w = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction'' ?_ ?_ ?_ ?_ hx
-  · intro y hy
-    rcases hy with hyC | hyW
-    · exact ⟨y, hyC, 1, W.one_mem, by simp⟩
-    · exact ⟨1, C.one_mem, y, hyW, by simp⟩
-  · intro y hy
-    rcases hy with hyC | hyW
-    · exact ⟨y⁻¹, C.inv_mem hyC, 1, W.one_mem, by simp⟩
-    · exact ⟨1, C.one_mem, y⁻¹, W.inv_mem hyW, by simp⟩
-  · exact ⟨1, C.one_mem, 1, W.one_mem, by simp⟩
-  · intro a b _ _ ha hb
-    rcases ha with ⟨c1, hc1, w1, hw1, rfl⟩
-    rcases hb with ⟨c2, hc2, w2, hw2, rfl⟩
-    have hw1c2 : w1 * c2 * w1⁻¹ ∈ C :=
-      (Subgroup.le_normalizer_iff.mp hWnormC w1 hw1) c2 hc2
-    refine ⟨c1 * (w1 * c2 * w1⁻¹), C.mul_mem hc1 hw1c2, w1 * w2,
-      W.mul_mem hw1 hw2, ?_⟩
-    simp [mul_assoc]
-
 private theorem bender1970_1_9_step
     {G : Type u} [Group G] [Finite G]
     (p : ℕ) (hp : p.Prime) (V U : Subgroup G)
@@ -574,7 +430,7 @@ private theorem bender1970_1_9_step
     refine ⟨hCH, ?_⟩
     intro h hh c hc
     change h ∈ C ⊔ W at hh
-    rcases mem_sup_decompose_of_normalizer hWnormC hh with ⟨c0, hc0, w, hw, hcw⟩
+    rcases linodd_mem_sup_decomp hWnormC hh with ⟨c0, hc0, w, hw, hcw⟩
     have hwC : w * c * w⁻¹ ∈ C := (Subgroup.le_normalizer_iff.mp hWnormC w hw) c hc
     have hc0C : c0 * (w * c * w⁻¹) * c0⁻¹ ∈ C :=
       C.mul_mem (C.mul_mem hc0 hwC) (C.inv_mem hc0)
@@ -622,7 +478,7 @@ private theorem bender1970_1_9_step
     rcases QuotientGroup.mk'_surjective N' q with ⟨h, rfl⟩
     have hhH : (h : G) ∈ H := h.2
     change (h : G) ∈ C ⊔ W at hhH
-    rcases mem_sup_decompose_of_normalizer hWnormC hhH with ⟨c, hc, w, hw, hcw⟩
+    rcases linodd_mem_sup_decomp hWnormC hhH with ⟨c, hc, w, hw, hcw⟩
     let w' : ↥W := ⟨w, hw⟩
     have hcW : (⟨w, hWH hw⟩ : ↥H)⁻¹ * h ∈ N' := by
       rw [Subgroup.mem_subgroupOf]
@@ -790,3 +646,14 @@ public theorem bender1970_1_9_centralizer_pGroup
 end
 
 end CFSG.GorensteinWalter
+
+namespace CFSG.SeitzReduction.OmegaPilot
+
+public theorem _root_.CFSG.SeitzReduction.SporadicRefine.orderOf_eq_two_of_conj_of_simple {S : Type} [Group S] (hS : IsSimpleGroup S)
+    (hna : ∃ a b : S, a * b ≠ b * a) {u : S} (hσ : orderOf (MulAut.conj u) = 2) :
+    orderOf u = 2 := by
+  have := hS
+  rw [← orderOf_injective _ (conj_injective_of_simple hna) u]
+  exact hσ
+
+end CFSG.SeitzReduction.OmegaPilot

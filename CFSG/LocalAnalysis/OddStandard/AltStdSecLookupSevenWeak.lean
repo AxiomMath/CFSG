@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSevenWeakDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSevenWeakSpor
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSevenLie
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

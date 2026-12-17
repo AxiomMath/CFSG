@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.KGLieNat
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

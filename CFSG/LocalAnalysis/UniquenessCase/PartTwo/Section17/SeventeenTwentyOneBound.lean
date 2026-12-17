@@ -57,9 +57,9 @@ theorem bBar_le_two_of_isSpor_HS {D : Data G} {V₀ V : Subgroup G} (hV : Hyp125
   have hsyl : CFSG.Quasithin.IsSylowIn 2 (barSub V₀ V hV' D.T)
       (barSub V₀ V hV' L ⊔ barSub V₀ V hV' D.T) := by
     have h := S17.isSylowIn_barSub_T_sup hV hLM
-    rwa [s16c7_barSub_sup V₀ V hV' hLstab
+    rwa [s16h_uelem_barSub_sup V₀ V hV' hLstab
       (D.sylowM.le.trans (le_stabTil hV.pairFacts.le_normalizer hV.pairFacts.le_normalizer₀))] at h
-  have hpow : ∀ w : Vtil V₀ V hV', w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV'
+  have hpow : ∀ w : Vtil V₀ V hV', w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV'
   have hfixne : fixV (barSub V₀ V hV' D.T) ≠
       fixV (barSub V₀ V hV' L ⊔ barSub V₀ V hV' D.T) :=
     fixV_ne_fixV_sup hpow hL1 hfix hsyl.isPGroup

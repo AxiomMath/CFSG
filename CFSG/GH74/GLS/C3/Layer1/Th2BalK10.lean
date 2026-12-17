@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2BalRows
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpCalc
 public import CFSG.GH74.GLS.Prop27.LocBalFinal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,12 +31,12 @@ theorem isLocallyKBalanced_of_locBal2 {K : Type} [Group K] [Finite K] (hc : cent
     rw [hInnDef]
     refine ⟨fun n hn g => ?_⟩
     obtain ⟨s, rfl⟩ := hn
-    exact ⟨g s, (Prop27.mul_conj_mul_inv g s).symm ▸ rfl⟩
+    exact ⟨g s, (Fischer.mul_conj_mul_inv g s).symm ▸ rfl⟩
   have hNn : (Inn.subgroupOf H).Normal := Subgroup.normal_subgroupOf
   have hiso : Nonempty (↥(Inn.subgroupOf H) ≃* K) := by
     refine ⟨(Subgroup.subgroupOfEquivOfLe hInnH).trans ?_⟩
     rw [hInnDef]
-    exact (MonoidHom.ofInjective (Prop27.conj_injective_of_center_bot hc)).symm
+    exact (MonoidHom.ofInjective (conj_injective_of_center_bot hc)).symm
   have hcent : centralizer ((Inn.subgroupOf H : Subgroup ↥H) : Set ↥H) = ⊥ := by
     rw [eq_bot_iff]
     intro φ hφ
@@ -48,8 +51,8 @@ theorem isLocallyKBalanced_of_locBal2 {K : Type} [Group K] [Finite K] (hc : cent
     have h2 : (MulAut.conj s) * (φ : MulAut K) = (φ : MulAut K) * MulAut.conj s :=
       congrArg Subtype.val h1
     have h3 : MulAut.conj ((φ : MulAut K) s) = MulAut.conj s := by
-      rw [← Prop27.mul_conj_mul_inv, ← h2, mul_assoc, mul_inv_cancel, mul_one]
-    have h4 := Prop27.conj_injective_of_center_bot hc h3
+      rw [← Fischer.mul_conj_mul_inv, ← h2, mul_assoc, mul_inv_cancel, mul_one]
+    have h4 := conj_injective_of_center_bot hc h3
     simpa using h4
   obtain ⟨f, hfF, hf1⟩ := exists_ne_one_of_two_pow_le hk hFk
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -127,7 +130,7 @@ theorem component_local
     have hS : Shapes7 ↥L :=
       shapes7_of_component hGKF hE2 (compData7_of_component hG.gen4 ha hC2 hno) hC2.2.2.1
     have hLB := locBal2_of_shapes7 prop27LocalBalance hS
-    have hc : center (↥L ⧸ center ↥L) = ⊥ := center_quotient_eq_bot hq
+    have hc : center (↥L ⧸ center ↥L) = ⊥ := LieType.CurtisTits.center_quotient_center_eq_bot_of_isQuasisimple hq
     exact ⟨isLocallyKBalanced_of_locBal2 hc hLB (by norm_num),
       fun hnot => absurd (isLocallyKBalanced_of_locBal2 hc hLB (by norm_num)) hnot⟩
 

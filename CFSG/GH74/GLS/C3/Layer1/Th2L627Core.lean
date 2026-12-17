@@ -6,6 +6,11 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2L627Z
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627Wr
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627Aut
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627Bal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Foundations.HigherElementaryThompson
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -16,17 +21,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1 CFSG
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_CxK_self {t : G} {J : Subgroup G} (hJC : J ≤ centralizer ({t} : Set G)) :
-    t ∈ CxK t J := by
-  refine ⟨mem_centralizer_singleton_iff.2 rfl, C3.Layer1.Back.mem_centralizerSection_of_centralizes ?_ ?_⟩
-  · intro k hk
-    exact (mem_centralizer_singleton_iff.1 (hJC hk)).symm
-  · unfold pPrimeCoreOf
-    intro z hz
-    obtain ⟨z', -, rfl⟩ := hz
-    exact z'.2
 
 theorem core_of_data
     (hG4 : pRank 2 G ≤ 4)
@@ -61,13 +55,13 @@ theorem core_of_data
     have := Th2Sig6.two_pow_le_card hB.2.1 hB.2.2
     simpa using this
   have hBC : B ≤ C := fun b hb =>
-    mem_centralizer_singleton_iff.2 (Th2Sig6.mul_comm_of_isElementaryAbelian hB.2.1 hb htB)
+    mem_centralizer_singleton_iff.2 (LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hB.2.1 hb htB)
   have hBu : ∀ b ∈ B, b * u = u * b := fun b hb =>
-    Th2Sig6.mul_comm_of_isElementaryAbelian hB.2.1 hb huB
-  obtain ⟨T, hTsyl, hBT⟩ := exists_isSylowOf_ge (CFSG.IsElementaryAbelian.isPGroup 2 ↥B) hBC
+    LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hB.2.1 hb huB
+  obtain ⟨T, hTsyl, hBT⟩ := Bk.exists_isSylowOf_ge_two (CFSG.IsElementaryAbelian.isPGroup 2 ↥B) hBC
   have hTp : IsPGroup 2 ↥T := hTsyl.isPGroup
   have hTC : T ≤ C := hTsyl.le
-  obtain ⟨S, hSsyl, hTS⟩ := exists_isSylowOf_ge hTp (le_top : T ≤ ⊤)
+  obtain ⟨S, hSsyl, hTS⟩ := Bk.exists_isSylowOf_ge_two hTp (le_top : T ≤ ⊤)
   have hSp : IsPGroup 2 ↥S := hSsyl.isPGroup
   have hTcard : Nat.card ↥T = twoPartCard C := (Th2.twoPartCard_eq_card_of_isSylowOf hTsyl).symm
   have hScard : Nat.card ↥S = twoPartCard (⊤ : Subgroup G) :=
@@ -76,7 +70,7 @@ theorem core_of_data
     rw [hTcard, hScard]
     exact lt_of_lt_of_le hgt (twoPartCard_mono le_top)
   have hTS' : T ≠ S := fun h => by rw [h] at hgtS; exact lt_irrefl _ hgtS
-  obtain ⟨a, haS, haN, haT, ha2⟩ := exists_normalizer_sq_mem hSp hTS hTS'
+  obtain ⟨a, haS, haN, haT, ha2⟩ := exists_normalizing_sq hSp hTS hTS'
   have hnormT : ∀ m ∈ T, ∀ l ∈ J, m * l * m⁻¹ ∈ J := fun m hm => hnorm m (hTC hm)
   set Q : Subgroup G := T ⊓ CxK t J with hQ
   have hT8 : Nat.card ↥T = 8 * Nat.card ↥Q := card_T_eq_eight_mul hnorm h8 hTsyl
@@ -100,20 +94,20 @@ theorem core_of_data
       simpa using this
     have hQaT : conjugate Q a ≤ T := by
       intro y hy
-      have h1 : a * y * a⁻¹ ∈ T := hQT (mem_conjugate_iff'.1 hy)
+      have h1 : a * y * a⁻¹ ∈ T := hQT (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy)
       have := haT'' _ h1
       have e : a⁻¹ * (a * y * a⁻¹) * a = y := by group
       rwa [e] at this
     have hQan : ∀ τ ∈ T, ∀ y ∈ conjugate Q a, τ * y * τ⁻¹ ∈ conjugate Q a := by
       intro τ hτ y hy
-      rw [mem_conjugate_iff'] at hy ⊢
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy ⊢
       have h1 := hQn (a * τ * a⁻¹) (haT' τ hτ) _ hy
       have e : a * τ * a⁻¹ * (a * y * a⁻¹) * (a * τ * a⁻¹)⁻¹ = a * (τ * y * τ⁻¹) * a⁻¹ := by group
       rwa [e] at h1
     have hcomm : ∀ p ∈ Q, ∀ g ∈ conjugate Q a, p * g = g * p := fun p hp g hg =>
       comm_of_normal_disjoint hQT hQaT hQn hQan hdisj hp hg
     have hcardsup : Nat.card ↥(Q ⊔ conjugate Q a) = Nat.card ↥Q * Nat.card ↥Q := by
-      rw [card_sup_of_commute_of_disjoint hcomm hdisj, card_conjugate']
+      rw [card_sup_of_commute_of_inf hcomm hdisj, Stage1.Thm3.Sec8.conjugate_card]
     have hsupT : Nat.card ↥(Q ⊔ conjugate Q a) ≤ Nat.card ↥T :=
       Subgroup.card_le_of_le (sup_le hQT hQaT)
     have hQp : IsPGroup 2 ↥Q := hTp.to_le hQT
@@ -146,11 +140,11 @@ theorem core_of_data
         have : q ∈ B ⊓ CxK t J := by rw [hQeq]; exact hq
         exact this.1
       exact e4_false hTp hcen hTC hnormT hD8 hT32 hQ4' hPJ huT
-        (fun q hq q' hq' => Th2Sig6.mul_comm_of_isElementaryAbelian hBel (hQB q hq) (hQB q' hq'))
+        (fun q hq q' hq' => LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hBel (hQB q hq) (hQB q' hq'))
         (fun q hq => hBu q (hQB q hq)) (hout huC) haN hdisj
     ·
       have hT64 : Nat.card ↥T = 64 := by rw [hT8, hQ8']
-      have hQa8 : Nat.card ↥(conjugate Q a) = 8 := by rw [card_conjugate', hQ8']
+      have hQa8 : Nat.card ↥(conjugate Q a) = 8 := by rw [Stage1.Thm3.Sec8.conjugate_card, hQ8']
       have hD8a : IsD8 (conjugate Q a) := by
         refine isD8_of_inj_range (Back.actHom hnormT) hD8 hQaT hQa8 ?_
         intro n hn h1
@@ -161,8 +155,8 @@ theorem core_of_data
         exact this
       have hQD8 : IsD8 Q := by
         have := hD8a.conjugate a⁻¹
-        rwa [conjugate_inv_conjugate'] at this
-      have htQ : t ∈ Q := ⟨htT, mem_CxK_self hJC⟩
+        rwa [Quasithin.H13.conjugate_conjugate_inv'] at this
+      have htQ : t ∈ Q := ⟨htT, Generic.BProg.mem_CxK_self hJC⟩
       have ht1 : t ≠ 1 := by
         intro h
         rw [h, orderOf_one] at ht2
@@ -201,7 +195,7 @@ theorem core_of_data
         rw [Nat.card_zpowers, ht'2]
         norm_num
       have hzC' : zpowers t' ≤ C' := zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)
-      obtain ⟨S', hS'syl, hzS'⟩ := exists_isSylowOf_ge hzt' hzC'
+      obtain ⟨S', hS'syl, hzS'⟩ := Bk.exists_isSylowOf_ge_two hzt' hzC'
       have ht'S' : t' ∈ S' := hzS' (mem_zpowers t')
       have hS'card : Nat.card ↥S' = Nat.card ↥S := by
         rw [hC'eq, ← Th2.twoPartCard_eq_card_of_isSylowOf hS'syl]
@@ -251,12 +245,12 @@ theorem core_of_data
     have hvB : v ∈ B := by
       have hcomm : ∀ b ∈ B, ∀ y ∈ zpowers v, b * y = y * b := by
         intro b hb y hy
-        rcases mem_zpowers_of_sq hv22 hy with rfl | rfl
+        rcases zpowers_cases hv22 hy with rfl | rfl
         · simp
         · exact hvc b (Subgroup.mem_sup_left (hBT hb))
       have hel : CFSG.IsElementaryAbelian 2 ↥(B ⊔ zpowers v) :=
         C3.Layer1.Bk.isElementaryAbelian_sup_of_commute hB.2.1
-          (isElementaryAbelian_zpowers_of_sq hv22) hcomm
+          (Thm1G33.elemAbelian_zpowers hv22) hcomm
       have hle16 := card_le_sixteen hG4 hel
       have heq : B = B ⊔ zpowers v := Subgroup.eq_of_le_of_card_ge le_sup_left (by omega)
       rw [heq]

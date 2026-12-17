@@ -58,15 +58,6 @@ theorem ind_injective : Function.Injective ind := by
 theorem hammingNorm_ind (s : Finset (Fin 23)) : hammingNorm (ind s) = s.card := by
   simp [hammingNorm, ind]
 
-theorem hammingNorm_add_le (v w : Word) :
-    hammingNorm (v + w) ≤ hammingNorm v + hammingNorm w := by
-  refine le_trans (Finset.card_le_card ?_) (Finset.card_union_le _ _)
-  intro i hi
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, Pi.add_apply] at hi ⊢
-  by_cases h : v i = 0
-  · exact Or.inr fun hw => hi (by rw [h, hw, add_zero])
-  · exact Or.inl h
-
 theorem word_sub_eq_add (v w : Word) : v - w = v + w := by
   ext i
   exact CharTwo.sub_eq_add _ _
@@ -82,7 +73,7 @@ theorem eq_of_ind_add_mem {s t : Finset (Fin 23)} (hs : s.card ≤ 3) (ht : t.ca
     have key : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
     exact key _ _ (congrFun h0 i)
   have h7 := le_hammingNorm_of_mem_golayCode _ h h0
-  have := hammingNorm_add_le (ind s) (ind t)
+  have := TwoFi22.hammingNorm_add_le (ind s) (ind t)
   rw [hammingNorm_ind, hammingNorm_ind] at this
   omega
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7S2b
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -45,7 +48,7 @@ theorem beta_inv {x : X} (hx : x ∈ C.D₁.Q₁) : C.beta x⁻¹ = (C.beta x)�
   exact C.tma_inv (C.Q₁_le_Tma_v' hx)
 
 theorem beta_of_mem_E0 {e : X} (he : e ∈ C.E₀) : C.beta e = 1 := by
-  rw [C.beta_def, conj_eq_of_comm (C.comm_v'_E0 he).symm, inv_mul_cancel]
+  rw [C.beta_def, conj_of_comm (C.comm_v'_E0 he).symm, inv_mul_cancel]
 
 theorem beta_eq_one_iff {x : X} : C.beta x = 1 ↔ x * C.v' = C.v' * x := by
   rw [C.beta_def]
@@ -278,11 +281,11 @@ theorem conj_E0_fix {n x₀ x₁ x₂ : X} (hn : n ∈ normalizer (C.D₁.Q₁ :
     rw [e, C.sq_of_coset (mul_mem C.v'_mem_Q₁ hx₂) (C.cong_def.mp (C.cong_mul hvQ hv h2)), s2]
   have hz : n * S.z * n⁻¹ = S.z := by
     have := hzk
-    rw [conj_mul_eq, hk] at this
+    rw [conj_mul_eq_mul_conj, hk] at this
     exact mul_right_cancel this
   have hy : n * C.F.yF * n⁻¹ = C.F.yF := by
     have := hyk
-    rw [conj_mul_eq, hk] at this
+    rw [conj_mul_eq_mul_conj, hk] at this
     exact mul_right_cancel this
   have hle : C.E₀ ≤ centralizer ({n} : Set X) := by
     show closure {S.z, C.F.yF, C.F.kF} ≤ _
@@ -354,7 +357,7 @@ theorem act_Q₁ {a r : X} (ha : a ∈ C.D₁.Q₁) (hr : r ∈ C.D₁.Q₁) :
 theorem mem_Q₁_of_fix {s : X} (hs : s ∈ C.S₂) (h0 : act s C.E₁ = C.E₁)
     (h2 : act s C.G₂ = C.G₂) : s ∈ C.D₁.Q₁ := by
   have hS₁ : s ∈ C.D₁.S₁ := by
-    rw [← C.S₂_inf]; exact ⟨hs, mem_normalizer_of_map_eq h0⟩
+    rw [← C.S₂_inf]; exact ⟨hs, mem_normalizer_of_map_conj_eq_self h0⟩
   rw [C.S₁_eq_sup] at hS₁
   rcases mem_or_of_mem_sup_zpowers C.u_normalizes
     (by rw [pow_two, C.u_mul_u]; exact one_mem _) hS₁ with h | h

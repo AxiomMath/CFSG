@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.FixVLatticeSup
 public import CFSG.Quasithin.Background.GoldschmidtE23FourFix
 public import CFSG.Quasithin.Background.C126A5ExtractFam
 public import CFSG.Quasithin.Background.C126Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -18,13 +19,6 @@ variable {G : Type} [Group G] [Finite G]
 section Comm
 
 variable {W : Type*} [CommGroup W]
-
-theorem commV_mono' {X Y : Subgroup (MulAut W)} (h : X ≤ Y) : commV X ≤ commV Y :=
-  Subgroup.closure_mono fun _ ⟨x, hx, v, hv⟩ => ⟨x, h hx, v, hv⟩
-
-theorem commV_biSup_le' (I : Finset (Subgroup (MulAut W))) :
-    commV (⨆ L ∈ I, L) ≤ ⨆ L ∈ I, commV L :=
-  CFSG.Quasithin.FixVLat.commV_biSup_le I
 
 theorem eq_one_of_mem_iSup_commV {I : Finset (Subgroup (MulAut W))}
     (hcard : I.card = 1 ∨ I.card = 2) {K : Subgroup (MulAut W)}
@@ -83,10 +77,10 @@ theorem not_le_centralizer_VZ_of_a5Case (hV : IsElemAbelian 2 V) (hmin : MinPara
   have hTt : IsPGroup 2 (autI hV T) := (B2F.isSylowTwoOf_autI hV hHN hT).2.1
   have hXJ : autI hV H ≤ Subgroup.normalizer
       (autI hV (thompsonJ H) : Set (MulAut (IntMod V hV))) :=
-    C126.A5.autI_le_normalizer_autI hV (B6.le_normalizer_thompsonJ H)
+    C124.L2.autI_le_normalizer_of_le_normalizer hV (B6.le_normalizer_thompsonJ H)
   have hXK : autI hV H ≤ Subgroup.normalizer
       (autI hV (twoResidual H) : Set (MulAut (IntMod V hV))) :=
-    C126.A5.autI_le_normalizer_autI hV (le_normalizer_twoResidual H)
+    C124.L2.autI_le_normalizer_of_le_normalizer hV (le_normalizer_twoResidual H)
   have hinv : ∀ t ∈ autI hV H, ∀ e ∈ commV (autI hV (thompsonJ H)),
       t e ∈ commV (autI hV (thompsonJ H)) := by
     intro t ht e he
@@ -115,7 +109,7 @@ theorem not_le_centralizer_VZ_of_a5Case (hV : IsElemAbelian 2 V) (hmin : MinPara
     have := congrArg (fun x : evenWeight 5 => (x : Fin 5 → ZMod 2) 0) h1
     simp at this
   have hne : (u₀ : IntMod V hV) ≠ 1 := fun h => hu₀ (Subtype.ext h)
-  have he₀ : (u₀ : IntMod V hV) ∈ commV (autI hV (thompsonJ H)) := commV_mono' hL₀J u₀.2
+  have he₀ : (u₀ : IntMod V hV) ∈ commV (autI hV (thompsonJ H)) := H13.Mat.commV_mono_mat hL₀J u₀.2
   have h2dvd : 2 ∣ Nat.card (commV (autI hV (thompsonJ H))) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hord : orderOf (u₀ : IntMod V hV) = 2 := orderOf_eq_prime (IntMod.sq_eq_one _) hne
@@ -126,7 +120,7 @@ theorem not_le_centralizer_VZ_of_a5Case (hV : IsElemAbelian 2 V) (hmin : MinPara
   have hwTfix : w ∈ fixV (autI hV T) := fun t ht => hwT t ht
   have hwC : w.val ∈ Subgroup.centralizer (T : Set G) := (mem_fixV_autI hV hTN w).1 hwTfix
   have hVT : V ≤ T :=
-    (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+    (A4.le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_le_of_isSylowTwoOf hT)
   have hw2 : w.val ^ 2 = 1 := by
     have := congrArg IntMod.val (IntMod.sq_eq_one w)
     simpa [pow_two] using this
@@ -157,7 +151,7 @@ theorem not_le_centralizer_VZ_of_a5Case (hV : IsElemAbelian 2 V) (hmin : MinPara
   have hwJ : w ∈ ⨆ L ∈ I, commV L := by
     have : commV (autI hV (thompsonJ H)) ≤ ⨆ L ∈ I, commV L := by
       rw [hJeq]
-      exact commV_biSup_le' I
+      exact FixVLat.commV_biSup_le I
     exact this hwE
   exact hw1 (eq_one_of_mem_iSup_commV hcard hinf hL hwJ hwK)
 

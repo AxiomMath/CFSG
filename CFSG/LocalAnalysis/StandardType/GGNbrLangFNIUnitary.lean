@@ -27,7 +27,7 @@ theorem kgFieldRestriction_unitaryRecipe {d n : ℕ} {K : Type} [Field K] [Finit
   intro f hf hord u hu hup _ J₀ hJ₀ f' hf'
   classical
   obtain ⟨τ, hτq, hτ⟩ := exists_frob_equiv hK
-  let h : UnitaryFieldData 2 n K := unitaryFieldData_of_card hn hK
+  let h : UnitaryFieldData 2 n K := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK
   obtain ⟨σ, hσ⟩ := hf
   obtain ⟨A₀, hA₀, hA₀u⟩ := hu
   obtain ⟨A, hA, hAeq⟩ := exists_heldGU_of_GUSet hτq hK hτ A₀ hA₀

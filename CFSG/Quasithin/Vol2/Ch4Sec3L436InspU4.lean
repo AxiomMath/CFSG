@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspNat
 public import CFSG.Quasithin.Background.C48SporImg
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspL3
 public import CFSG.Quasithin.H13.U4ParRecog
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -87,7 +88,7 @@ private theorem false_of_point_image {G : Type} [Group G] [Finite G]
         centerOf (C48Spor.img N (CFSG.Open.pCoreOf 2 (perfectCore P))) :=
       (C48Spor.img_mono hVZ).trans C48Spor.img_centerOf_le
     have hmap' := Subgroup.map_mono (f := e.toMonoidHom) hmap
-    rw [← centerOf_map_of_inj e.injective, hO] at hmap'
+    rw [← ASVolI.burnsideC56_tr_centerOf e.injective, hO] at hmap'
     exact hmap'
   obtain ⟨k, _, _, -, hnat⟩ := hnat
   apply G2A.false_of_natural_comm_inf hnat (le_refl (centerOf K))
@@ -113,14 +114,6 @@ private theorem false_of_point_image {G : Type} [Group G] [Finite G]
   have hmem : aK * vK * aK⁻¹ * vK⁻¹ ∈ N := by
     simpa only [QuotientGroup.eq_one_iff] using hmk
   exact mem_centerOf_of_mem_center hmem
-
-theorem normalizer_map_of_ker_le {X Y : Type} [Group X] [Group Y]
-    (f : X →* Y) (hf : Function.Surjective f) {S : Subgroup X} (hk : f.ker ≤ S) :
-    (Subgroup.normalizer (S : Set X)).map f =
-      Subgroup.normalizer (S.map f : Set Y) := by
-  apply Subgroup.comap_injective hf
-  rw [Subgroup.comap_map_eq_self (hk.trans Subgroup.le_normalizer),
-    Subgroup.comap_normalizer_eq_of_surjective _ hf, Subgroup.comap_map_eq_self hk]
 
 theorem exists_equiv_sylow {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]
     (e₀ : X ≃* Y) {U : Subgroup X} {S : Subgroup Y}

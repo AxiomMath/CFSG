@@ -18,14 +18,14 @@ theorem holds_two_of_mulEquiv_alternatingGroup_six {K : Type} [Group K] [Finite 
     (CFSG.LieType.BorelTits.HoldsTits.of_mulEquiv e.symm
       CFSG.LieType.ChevTwo.holdsTits_alternating_six) fun S => ?_
   simpa using CFSG.GroupTheory.PermSylowTwo.inf_normalizer_le_of_mulEquiv_alt le_rfl
-    (Subgroup.topEquiv.trans e) (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S)
+    (Subgroup.topEquiv.trans e) (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S)
 
 theorem gomiAtomGenerationTop_of_mulEquiv_alternatingGroup_six
     {K : Type} [Group K] [Finite K] (e : K ≃* alternatingGroup (Fin 6)) :
     GomiAtomGenerationTop K := by
   obtain ⟨_, P₁, P₂, h⟩ := CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.twoPar_alt_six
   obtain ⟨P₁', P₂', h'⟩ := h.exists_of_equiv e.symm
-    (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow (default : Sylow 2 K))
+    (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow (default : Sylow 2 K))
   exact gomiAtomGenerationTop_of_twoPar h'
 
 end CFSG.GroupTheory

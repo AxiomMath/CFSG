@@ -39,7 +39,7 @@ theorem neg_mem_kernelRoots {α : Fin τ.rank → ℤ} (hα : α ∈ kernelRoots
 
 theorem torus_sup_rootSpan_le_adjointGroup {L : Type} [Field L] (S : Set (Fin τ.rank → ℤ)) :
     torusGroup τ L ⊔ rootSpan τ L S ≤ adjointGroup τ L :=
-  sup_le CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' (rootSpan_le_adjointGroup L S)
+  sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L S)
 
 theorem canonicalRep_mem_torus_sup_rootSpan_kernelRoots {L : Type} [Field L]
     {y : WeylGroup τ}
@@ -77,8 +77,8 @@ theorem canonicalRep_mem_torus_sup_rootSpan_kernelRoots {L : Type} [Field L]
     show canonicalRep (coxeterSystem τ) L (rootReflection α) ∈ Mχ
     have hn := canonicalRep_rootReflection_mem (τ := τ) (K := L) hα.1
     have hsub : rootSubgroup τ L α ⊔ rootSubgroup τ L (-α) ≤ Mχ :=
-      sup_le ((rootSubgroup_le_rootSpan (τ := τ) (K := L) hα).trans le_sup_right)
-        ((rootSubgroup_le_rootSpan (τ := τ) (K := L) (neg_mem_kernelRoots hα)).trans
+      sup_le ((HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := τ) (K := L) hα).trans le_sup_right)
+        ((HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := τ) (K := L) (neg_mem_kernelRoots hα)).trans
           le_sup_right)
     exact (sup_le le_sup_left hsub) hn
   exact (Subgroup.closure_le R).2 (fun r hr => hgen r hr) hy

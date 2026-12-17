@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3319B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3319A
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,11 +33,11 @@ theorem autOn_inf_centralizer {V L S : Subgroup G} [IsMulCommutative ↥V]
       refine Subgroup.mem_centralizer_iff.mpr fun s hs => ?_
       have h1 := congrArg Subtype.val (hv (conjAct V ⟨s, hL (hSL hs)⟩)
         ⟨⟨s, hL (hSL hs)⟩, Subgroup.mem_subgroupOf.mpr hs, rfl⟩)
-      rw [conjAct_coe] at h1
+      rw [M22F.conjAct_apply_m22f] at h1
       calc s * (v : G) = (s * v * s⁻¹) * s := by group
         _ = v * s := by rw [h1]
     apply Subtype.ext
-    rw [conjAct_coe, ← Subgroup.mem_centralizer_iff.mp hn'.2 v ⟨v.2, hvS⟩, mul_inv_cancel_right]
+    rw [M22F.conjAct_apply_m22f, ← Subgroup.mem_centralizer_iff.mp hn'.2 v ⟨v.2, hvS⟩, mul_inv_cancel_right]
   · rintro ⟨⟨n, hn, rfl⟩, hfix⟩
     have hnL : (n : G) ∈ L := Subgroup.mem_subgroupOf.mp hn
     refine ⟨n, Subgroup.mem_subgroupOf.mpr ⟨hnL, Subgroup.mem_centralizer_iff.mpr ?_⟩, rfl⟩
@@ -43,22 +45,14 @@ theorem autOn_inf_centralizer {V L S : Subgroup G} [IsMulCommutative ↥V]
     have hzfix : (⟨z, hzV⟩ : ↥V) ∈ fixV (autOn S V) := by
       rintro _ ⟨s, hs, rfl⟩
       apply Subtype.ext
-      rw [conjAct_coe]
+      rw [M22F.conjAct_apply_m22f]
       have := Subgroup.mem_centralizer_iff.mp hzS s (Subgroup.mem_subgroupOf.mp hs)
       show (s : G) * z * (s : G)⁻¹ = z
       rw [this, mul_inv_cancel_right]
     have h1 := congrArg Subtype.val (hfix ⟨z, hzV⟩ hzfix)
-    rw [conjAct_coe] at h1
+    rw [M22F.conjAct_apply_m22f] at h1
     calc z * (n : G) = (n * z * (n : G)⁻¹) * n := by rw [h1]
       _ = n * z := by group
-
-omit [Finite G] in
-theorem commutator_eq_top_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : commutator Y = ⊤) : commutator X = ⊤ := by
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup Y) ⊤ e.symm.toMonoidHom
-  rw [Subgroup.map_top_of_surjective _ e.symm.surjective] at h1
-  rw [commutator_def, ← h1, ← commutator_def, hY,
-    Subgroup.map_top_of_surjective _ e.symm.surjective]
 
 theorem le_perfectCore_sup {X : Type} [Group X] [Finite X] {C R : Subgroup X}
     (hRn : (R.subgroupOf C).Normal)
@@ -164,10 +158,10 @@ theorem false_of_sumNatDual
   have hTH : T ≤ Subgroup.normalizer (H : Set G) := by
     intro t ht
     have hTTL : t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-      ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTL ht)
-    exact ChiefCount.mem_normalizer_inf (hTL ht)
-      (normalizer_le_normalizer_centralizer _ (ChiefCount.mem_normalizer_inf (hTV ht)
-        (normalizer_le_normalizer_centralizer _ hTTL)))
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (hTL ht)
+    exact mem_normalizer_inf_of_mem (hTL ht)
+      (normalizer_le_centralizer_normalizer _ (mem_normalizer_inf_of_mem (hTV ht)
+        (normalizer_le_centralizer_normalizer _ hTTL)))
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) :=
     hTH.trans (normalizer_le_normalizer_perfectCore H)
   have hZZ₀ : quasithinOmegaOneCenter T ≤ Z₀ := by
@@ -213,8 +207,8 @@ theorem false_of_sumNatDual
       exact autOn_le_autOn V le_sup_left
     · exact hRT₀.trans ((autOn_le_autOn V inf_le_left).trans (autOn_le_autOn V le_sup_right))
   have hCN : C ≤ Subgroup.normalizer ((K ⊓ autOn L V : Subgroup (MulAut ↥V)) : Set (MulAut ↥V)) :=
-    fun c hc => ChiefCount.mem_normalizer_inf
-      (autOn_le_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y ⊔ T)) (hCYT hc))
+    fun c hc => mem_normalizer_inf_of_mem
+      (autOn_le_normalizer_82 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y ⊔ T)) (hCYT hc))
       (Subgroup.le_normalizer (hCL hc))
   exact (le_inf hBK hBL).trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (hQT₀.trans hT₀C) hCN (hK2.to_le inf_le_left))

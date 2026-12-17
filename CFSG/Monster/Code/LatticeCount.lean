@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Code.LatticeShort
 public import CFSG.Monster.CodeLatticeUnimodular
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,8 +10,6 @@ namespace CFSG.Monster.Code
 
 open CFSG.Monster
 open scoped Finset
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 @[expose] def sgn (b : Bool) : ℤ := if b then -1 else 1
 
@@ -37,7 +36,7 @@ theorem card_fam₁Dom : fam₁Dom.card = 1104 := by
   rw [Finset.card_product, card_lt_pairs]
   decide +kernel
 
-private theorem fam₁Param_ne_zero_iff {p : (Fin 24 × Fin 24) × (Bool × Bool)}
+public theorem fam₁Param_ne_zero_iff {p : (Fin 24 × Fin 24) × (Bool × Bool)}
     (hp : p.1.1 < p.1.2) (k : Fin 24) : fam₁Param p k ≠ 0 ↔ k = p.1.1 ∨ k = p.1.2 := by
   have hne : p.1.1 ≠ p.1.2 := ne_of_lt hp
   have h1 := sgn_ne_zero p.2.1
@@ -153,9 +152,6 @@ theorem card_fam₃Dom : fam₃Dom.card = 98304 := by
   unfold fam₃Dom
   rw [Finset.card_product, card_CFin, Finset.card_univ, Fintype.card_fin]
 
-private theorem neg_one_pow_val (t : ZMod 2) : ((-1 : ℤ) ^ t.val) = 1 - 2 * bitLift t := by
-  rcases zmod2_cases t with rfl | rfl <;> rfl
-
 theorem oddMin_injective :
     Function.Injective fun p : Fin 24 × (Fin 24 → ZMod 2) => oddMin p.1 p.2 := by
   rintro ⟨i, d⟩ ⟨i', d'⟩ h
@@ -180,7 +176,7 @@ theorem oddMin_injective :
       rcases bitLift_zero_or_one (d j) with ha | ha <;>
         rcases bitLift_zero_or_one (d' j) with hb | hb <;> rw [ha, hb] at h1 ⊢ <;>
         split_ifs at h1 <;> norm_num at h1
-    rcases zmod2_cases (d j) with ha | ha <;> rcases zmod2_cases (d' j) with hb' | hb' <;>
+    rcases CFSG.zmod2_cases (d j) with ha | ha <;> rcases CFSG.zmod2_cases (d' j) with hb' | hb' <;>
       rw [ha, hb'] at hb ⊢ <;> (exact absurd hb (by decide))
   rw [hdd]
 
@@ -272,7 +268,7 @@ theorem fam₂Vec_injOn :
     funext i
     have h1 := congrFun h i
     simp only [fam₂Vec] at h1
-    rcases zmod2_cases (d i) with ha | ha <;> rcases zmod2_cases (d' i) with hb | hb <;>
+    rcases CFSG.zmod2_cases (d i) with ha | ha <;> rcases CFSG.zmod2_cases (d' i) with hb | hb <;>
       rw [ha, hb] at h1 ⊢ <;> (simp at h1; split_ifs at h1; norm_num at h1)
   subst hdd
   have hTT : T = T' := by
@@ -559,3 +555,15 @@ theorem mog_lattice_short_vectors :
       exact fun hv hvc => hc ⟨v, hv, hvc⟩
 
 end CFSG.Monster.Code
+
+end
+
+namespace CFSG.Monster.ScalarKernel
+open CFSG.Monster
+open CFSG.Monster.Code
+
+public theorem classOf_of_mem {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C) :
+    classOf u = Submodule.Quotient.mk (⟨u, hu⟩ : codeLatticeSubgroup allOnes_mem_C) := by
+  rw [classOf, dite_eq_left hu]
+
+end CFSG.Monster.ScalarKernel

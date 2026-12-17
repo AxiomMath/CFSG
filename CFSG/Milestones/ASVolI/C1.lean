@@ -23,6 +23,13 @@ public import CFSG.Quasithin.H13.A7Nat1236Final
 public import CFSG.Quasithin.H13.GoldschmidtC137SQA6
 public import CFSG.Quasithin.H13.GoldschmidtC137SQExt
 public import CFSG.Quasithin.H13.GoldschmidtC137SQRk
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.NativeKGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -226,18 +233,6 @@ theorem as_C_1_2 : C_1_2 := by
 
 section BurnsideC1a
 
-private theorem burnsideC1a_le_twoPrimeResidual {G : Type} [Group G] [Finite G] {H T : Subgroup G}
-    (hTH : T ≤ H) (hT : IsPGroup 2 T) :
-    T ≤ CFSG.Quasithin.twoPrimeResidual H := by
-  unfold CFSG.Quasithin.twoPrimeResidual
-  refine le_iInf₂ fun N hN => ?_
-  exact CFSG.Quasithin.B6.le_of_isPGroup_of_odd_relIndex hTH hT hN.1 hN.2.1 hN.2.2
-
-private theorem burnsideC1a_le_pCoreOf_of_isTwoReducedIn {G : Type} [Group G] {X V : Subgroup G}
-    (hV : CFSG.Quasithin.IsTwoReducedIn X V) : V ≤ pCoreOf 2 X := by
-  have hp : IsPGroup 2 V := fun v => ⟨1, Subtype.ext (by simpa using hV.2.2.1.2 v v.2)⟩
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hV.1 hV.2.1 hp
-
 end BurnsideC1a
 
 open CFSG.Quasithin CFSG.QuasithinUnique in
@@ -250,7 +245,7 @@ theorem as_C_1_4 : C_1_4 := by
   have hO : pCoreOf 2 X ≤ R := c2_1_pCore_le hR
   have hnotO : ¬ thompsonJ R ≤ pCoreOf 2 X := by
     intro hJ
-    have he : thompsonJ (pCoreOf 2 X) = thompsonJ R := B6.thompsonJ_eq_of_le hJ hO
+    have he : thompsonJ (pCoreOf 2 X) = thompsonJ R := GammaExtra.thompsonJ_eq_of_le hJ hO
     have hnorm : X ≤ Subgroup.normalizer (thompsonJ R : Set G) := by
       rw [← he]
       exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X).trans
@@ -260,14 +255,14 @@ theorem as_C_1_4 : C_1_4 := by
       (CFSG.QuasithinUnique.Setup.characteristic_thompsonJ R) hnorm
   refine ⟨hO, hnotO, fun V hV hcop => ?_⟩
   have hVe : IsElemAbelian 2 V := hV.2.2.1
-  have hVR : V ≤ R := (burnsideC1a_le_pCoreOf_of_isTwoReducedIn hV).trans hO
+  have hVR : V ≤ R := (C124.le_pCoreOf_of_reduced hV).trans hO
   have hJV : ¬ thompsonJ R ≤ Subgroup.centralizer (V : Set G) := by
     intro hJC
     have hJX : thompsonJ R ≤ X ⊓ Subgroup.centralizer (V : Set G) :=
       le_inf ((B6.thompsonJ_le R).trans hRX) hJC
     have hJp : IsPGroup 2 (thompsonJ R) := hRp.to_le (B6.thompsonJ_le R)
     have h2 : thompsonJ R ≤ twoPrimeResidual (X ⊓ Subgroup.centralizer (V : Set G)) :=
-      burnsideC1a_le_twoPrimeResidual hJX hJp
+      H13.F431.le_twoPrimeResidual_of_isPGroup hJX hJp
     rw [hcop] at h2
     exact hnotO h2
   refine ⟨hJV, hVe, ?_⟩
@@ -296,7 +291,7 @@ private theorem burnsideC1b_quot_quasisimple_or_three {G : Type} [Group G] [Fini
     unfold blockU
     refine Subgroup.commutator_le.2 fun g₁ hg₁ g₂ hg₂ => ?_
     rw [commutatorElement_def]
-    have h1 : g₁ ∈ X := CFSG.QuasithinUnique.C1.blockQ_le X hg₁
+    have h1 : g₁ ∈ X := Setup.Campbell.blockQ_le_self X hg₁
     exact X.mul_mem (X.mul_mem (X.mul_mem h1 hg₂) (X.inv_mem h1)) (X.inv_mem hg₂)
   have hN : ((blockU X).subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUX).2
@@ -310,8 +305,8 @@ private theorem burnsideC1b_quot_quasisimple_or_three {G : Type} [Group G] [Fini
     rw [hπdef, QuotientGroup.ker_mk', hNdef]
     intro x hx
     rw [Subgroup.mem_subgroupOf] at hx
-    exact (CFSG.QuasithinUnique.L246.mem_blockQ_iff x).1
-      (CFSG.QuasithinUnique.C1.blockU_le_blockQ hX hx)
+    exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff x).1
+      (H13.Ch4.G2Ru.blockU_le_blockQ hX hx)
   have hRn : (CFSG.pCore 2 ↥X).Normal := CFSG.pCore_normal
   obtain ⟨Z, hZdef⟩ : ∃ Z : Subgroup (↥X ⧸ N), Z = (CFSG.pCore 2 ↥X).map π := ⟨_, rfl⟩
   have hZn : Z.Normal := by
@@ -342,7 +337,7 @@ private theorem burnsideC1b_quot_quasisimple_or_three {G : Type} [Group G] [Fini
     intro a
     obtain ⟨k, rfl⟩ := hsurj a
     have hcomm : (⁅(r : G), (k : G)⁆ : G) ∈ blockU X :=
-      Subgroup.commutator_mem_commutator ((CFSG.QuasithinUnique.L246.mem_blockQ_iff r).2 hr) k.2
+      Subgroup.commutator_mem_commutator ((Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff r).2 hr) k.2
     have hc1 : (⁅r, k⁆ : ↥X) ∈ N := by
       rw [hNdef, Subgroup.mem_subgroupOf]
       have e : (((⁅r, k⁆ : ↥X)) : G) = ⁅(r : G), (k : G)⁆ := by
@@ -405,47 +400,6 @@ theorem as_C_1_9 : C_1_9 := by
       Y ≤ Subgroup.centralizer (X : Set G)
 
 section BurnsideC1d
-
-private theorem burnsideC1d_card_groupCohomology_one {G V : Type} [Group G] [AddCommGroup V]
-    [Module (ZMod 2) V] [Finite G] [Finite V] (ρ : Representation (ZMod 2) G V) :
-    Nat.card (groupCohomology (Rep.of ρ) 1) =
-      2 ^ Module.finrank (ZMod 2) (CFSG.Quasithin.JonesParshall.H1 ρ) := by
-  classical
-  set A := Rep.of ρ
-  have hZ : CFSG.Quasithin.JonesParshall.Z1 ρ = groupCohomology.cocycles₁ A := by
-    ext f
-    rw [groupCohomology.mem_cocycles₁_iff]
-    change (∀ g h, f (g * h) = f g + ρ g (f h)) ↔ _
-    constructor <;> intro h g k <;> rw [h g k, add_comm]
-  have hB : CFSG.Quasithin.JonesParshall.B1 ρ = groupCohomology.coboundaries₁ A := rfl
-  have hsurj : Function.Surjective (groupCohomology.H1π A) :=
-    (ModuleCat.epi_iff_surjective _).1 inferInstance
-  let φ := (groupCohomology.H1π A).hom
-  have hker : LinearMap.ker φ =
-      (groupCohomology.coboundaries₁ A).comap (groupCohomology.cocycles₁ A).subtype := by
-    ext x
-    rw [LinearMap.mem_ker, Submodule.mem_comap]
-    exact groupCohomology.H1π_eq_zero_iff x
-  let e1 : CFSG.Quasithin.JonesParshall.H1 ρ ≃ₗ[ZMod 2]
-      (↥(groupCohomology.cocycles₁ A) ⧸ LinearMap.ker φ) :=
-    Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ hZ) (by
-      rw [hker]
-      ext x
-      simp only [Submodule.mem_map, Submodule.mem_comap, Submodule.coe_subtype]
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        rw [← hB]
-        exact hy
-      · intro hx
-        refine ⟨(LinearEquiv.ofEq _ _ hZ).symm x, ?_, (LinearEquiv.ofEq _ _ hZ).apply_symm_apply x⟩
-        rw [hB]
-        exact hx)
-  let e2 := φ.quotKerEquivOfSurjective hsurj
-  have hfin : Finite (CFSG.Quasithin.JonesParshall.H1 ρ) :=
-    Finite.of_surjective (Submodule.mkQ _) (Submodule.mkQ_surjective _)
-  let := Fintype.ofFinite (CFSG.Quasithin.JonesParshall.H1 ρ)
-  rw [← Nat.card_congr (e1.trans e2).toEquiv, Nat.card_eq_fintype_card,
-    Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card]
 
 private theorem burnsideC1d_quotHas {G : Type} [Group G] {L N : Subgroup G} [(N.subgroupOf
     L).Normal]
@@ -559,7 +513,7 @@ open CFSG.QuasithinUnique in
 private theorem burnsideC1d_nontrivial {G : Type} [Group G] {X : Subgroup G}
     (hX : IsShort2 X) {W : Type} [AddCommGroup W] (β : ↥(blockU X) →* Multiplicative W)
     (hβk : β.ker = (blockZ X).subgroupOf (blockU X)) : Nontrivial W := by
-  obtain ⟨u, huU, huZ⟩ := _root_.IsConcreteLE.exists_of_lt hX.2.2.2.2.1
+  obtain ⟨u, huU, huZ⟩ := _root_.exists_mem_notMem_of_lt hX.2.2.2.2.1
   refine ⟨⟨Multiplicative.toAdd (β ⟨u, huU⟩), 0, fun h => huZ ?_⟩⟩
   have h1 : β ⟨u, huU⟩ = 1 := by
     have := congrArg Multiplicative.ofAdd h
@@ -615,7 +569,7 @@ private theorem burnsideC1d_irr {G : Type} [Group G] {X : Subgroup G} (hX : IsSh
     obtain ⟨u, hu, rfl⟩ := (hmem g).1 hg
     have hxU : x * (u : G) * x⁻¹ ∈ blockU X :=
       (Subgroup.mem_normalizer_iff.mp
-        (CFSG.Quasithin.ASInputs.C113.L_le_normalizer_blockU X hx) u).mp u.2
+        (C1GN.le_normalizer_blockU' X hx) u).mp u.2
     refine (hmem _).2 ⟨⟨_, hxU⟩, ?_, rfl⟩
     rw [hβa ⟨x, hx⟩ u ⟨_, hxU⟩ rfl]
     exact hV ⟨x, hx⟩ _ hu
@@ -702,10 +656,10 @@ private theorem burnsideC1d_acts_trivially {G : Type} [Group G] [Finite G] {H X 
   have hyQ : ∀ y ∈ Y, y ∈ Subgroup.normalizer ((blockQ X : Subgroup G) : Set G) := fun y hy =>
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X (hyN y hy)
   have hyUN : ∀ y ∈ Y, y ∈ Subgroup.normalizer ((blockU X : Subgroup G) : Set G) := fun y hy =>
-    CFSG.Quasithin.ASInputs.C113.mem_normalizer_commutator (hyQ y hy) (hyN y hy)
+    mem_normalizer_commutator_of_mem (hyQ y hy) (hyN y hy)
   have hyZN : ∀ y ∈ Y, y ∈ Subgroup.normalizer ((blockZ X : Subgroup G) : Set G) := fun y hy =>
-    CFSG.Quasithin.ASInputs.C113.mem_normalizer_inf' (hyUN y hy)
-      (CFSG.Quasithin.ASInputs.C113.mem_normalizer_centralizer' (hyN y hy))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hyUN y hy)
+      (mem_normalizer_centralizer_of_mem_normalizer (hyN y hy))
   have hyU : ∀ y ∈ Y, ∀ u ∈ blockU X, y * u * y⁻¹ ∈ blockU X := fun y hy u hu =>
     (Subgroup.mem_normalizer_iff.mp (hyUN y hy) u).mp hu
   have hyZ : ∀ y ∈ Y, ∀ z ∈ blockZ X, y * z * y⁻¹ ∈ blockZ X := fun y hy z hz =>
@@ -742,7 +696,7 @@ private theorem burnsideC1d_acts_trivially {G : Type} [Group G] [Finite G] {H X 
   have heq : ∀ (γ : ↥Y) (x : ↥X) w, e γ (ρ x w) = ρ x (e γ w) := by
     intro γ x w
     obtain ⟨u, rfl⟩ := hw w
-    have hxN := CFSG.Quasithin.ASInputs.C113.L_le_normalizer_blockU X x.2
+    have hxN := C1GN.le_normalizer_blockU' X x.2
     have hxu : (x : G) * u * (x : G)⁻¹ ∈ blockU X := (Subgroup.mem_normalizer_iff.mp hxN u).mp u.2
     have hγu := hyU γ γ.2 u u.2
     have hγxu := hyU γ γ.2 _ hxu
@@ -856,7 +810,7 @@ private theorem burnsideC1d_centralizes_U {G : Type} [Group G] [Finite G] {X : S
       have := (pCoreOf 2 X).inv_mem (hsec x hx)
       simpa [mul_assoc] using this
     have hcomm : ∀ a b, a ∈ blockU X → b ∈ blockU X → Commute a b := fun a b ha hb =>
-      (CFSG.Quasithin.ASInputs.C113.blockU_comm hX ha hb : a * b = b * a)
+      (AppC.blockU_comm_blockU hX ha hb : a * b = b * a)
     have hmain := burnsideC1d_conj_comm (y := y) (u := u) (x := x)
       (d := y * u * y⁻¹ * u⁻¹) (e := y * x * y⁻¹ * x⁻¹) (by group) (by group)
       (hcomm _ _ hdU hu)
@@ -877,7 +831,7 @@ private theorem burnsideC1d_odd_centralizes {G : Type} [Group G] {X : Subgroup G
   intro x hx
   have hdU := hcomm x hx
   have hd2 : (y * x * y⁻¹ * x⁻¹) * (y * x * y⁻¹ * x⁻¹) = 1 :=
-    CFSG.Quasithin.ASInputs.C113.blockU_sq hX hdU
+    H13.Omega4.blockU_mul_self hX hdU
   have hyd : y * (y * x * y⁻¹ * x⁻¹) * y⁻¹ = y * x * y⁻¹ * x⁻¹ := hU _ hdU
   generalize hd : y * x * y⁻¹ * x⁻¹ = d at hd2 hyd
   have hyx : y * x * y⁻¹ = d * x := by rw [← hd]; group
@@ -1052,7 +1006,7 @@ theorem as_C_1_13 : C_1_13 := by
     have : Finite W := by
       have : Finite (Multiplicative W) := Finite.of_surjective β hβs
       exact Finite.of_equiv _ Multiplicative.toAdd
-    rw [burnsideC1d_card_groupCohomology_one ρ]
+    rw [burnsideB4b_card_groupCohomology_one ρ]
     exact hb.1 W ρ β hβs hβk hβa
   · intro hq
     obtain ⟨hN, f, hf⟩ := hb.2.1 hq
@@ -1062,12 +1016,12 @@ theorem as_C_1_13 : C_1_13 := by
     obtain ⟨hQ, hUC, -, h4, h5, hcen⟩ := hc m hm hA
     have hZ : CFSG.QuasithinUnique.blockZ L = ⊥ := by
       rcases hm with rfl | rfl
-      · exact CFSG.Quasithin.H13.VolI.blockZ_eq_bot_of_alt3 hL hA
+      · exact L246C127.Deg.blockZ_eq_bot_of_alt3 hL hA
       · exact CFSG.QuasithinUnique.AppC.blockZ_eq_bot_of_alt5 hL hA
     refine ⟨⟨hQ, hUC, fun u hu c hc' => ?_⟩, hZ, h4, fun h5' => ?_, hcen⟩
     · have huL : u ∈ L :=
-        (CFSG.QuasithinUnique.C1.blockQ_le L)
-          ((CFSG.QuasithinUnique.C1.blockU_le_blockQ hL) hu)
+        (Setup.Campbell.blockQ_le_self L)
+          ((H13.Ch4.G2Ru.blockU_le_blockQ hL) hu)
       exact (Subgroup.mem_centralizer_iff.mp hc'.2 u huL).symm
     · obtain ⟨hN, h⟩ := h5 h5'
       rcases h with h | ⟨h, hc2⟩
@@ -1082,7 +1036,7 @@ open CFSG.Quasithin CFSG.QuasithinUnique in
 theorem as_C_1_15 : C_1_15 := by
   intro G _ _ X V T h hJ
   have hVT : V ≤ T :=
-    (burnsideC1a_le_pCoreOf_of_isTwoReducedIn h.reduced).trans
+    (C124.le_pCoreOf_of_reduced h.reduced).trans
       (CFSG.QuasithinUnique.IsSylowTwoOf.pCoreOf_le h.sylow)
   obtain ⟨A, hA, hAV⟩ : ∃ A : Subgroup G, IsMaxElemAbelian T A ∧
       ¬ A ≤ Subgroup.centralizer (V : Set G) := by
@@ -1712,10 +1666,10 @@ private theorem burnsideC124_g0_cycleType :
     isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)
   have h3ct : (swap (0 : ZMod 7) 1 * swap 0 2).cycleType = {3} := h3
   have h34 : (swap (3 : ZMod 7) 4).cycleType = {2} := by
-    rw [(isCycle_swap (by decide)).cycleType, support_swap (by decide)]
+    rw [(isCycle_swap (by decide)).cycleType, supportFinset_swap (by decide)]
     decide
   have h56 : (swap (5 : ZMod 7) 6).cycleType = {2} := by
-    rw [(isCycle_swap (by decide)).cycleType, support_swap (by decide)]
+    rw [(isCycle_swap (by decide)).cycleType, supportFinset_swap (by decide)]
     decide
   rw [burnsideC124_disj2.cycleType_mul, burnsideC124_disj1.cycleType_mul, h3ct, h34, h56]
   decide
@@ -1815,7 +1769,7 @@ private theorem burnsideC124_isKGroupCat_168 {M : Subgroup (Perm (ZMod 7))}
     CFSG.SectionRank.IsKGroupCat ↥M := by
   classical
   by_cases hsolv : Group.IsSolvable ↥M
-  · exact CFSG.Quasithin.H13.U3.GC137.SQ.isKGroupCat_of_solvable hsolv
+  · exact E2.isKGroupCat_of_solvable hsolv
   · have hnt : Nontrivial ↥M := Finite.one_lt_card_iff_nontrivial.1 (by
       have : 0 < Nat.card M := Nat.card_pos
       omega)
@@ -1909,7 +1863,7 @@ private theorem burnsideC124_isKGroupCat_transitive {M : Subgroup (Perm (ZMod 7)
   · push Not at h2
     have hle := burnsideC124_card_le_of_free hc
       (fun g hg hg1 x y hxy hx hy => h2 g hg hg1 x y hxy hx hy)
-    exact CFSG.Quasithin.H13.U3.GC137.SQ.isKGroupCat_of_solvable
+    exact E2.isKGroupCat_of_solvable
       (CFSG.GroupTheory.groups_order_below_sixty_solvable (by omega))
 
 open Equiv Equiv.Perm Subgroup in
@@ -1964,7 +1918,7 @@ private theorem burnsideC124_isKGroupCat_of_small_orbit
     have := congrArg (fun a : MulAction.stabilizer (alternatingGroup (Fin 7)) b =>
       ((a : alternatingGroup (Fin 7)) : Perm (Fin 7))) h
     exact Subtype.ext (Subtype.ext (Subtype.ext this))
-  · refine CFSG.Quasithin.H13.U3.GC137.SQ.isKGroupCat_of_solvable
+  · refine E2.isKGroupCat_of_solvable
       (CFSG.GroupTheory.groups_order_below_sixty_solvable ?_)
     rw [Nat.card_perm]
     have : (Nat.card (MulAction.orbit H b)).factorial ≤ Nat.factorial 3 := Nat.factorial_le hO
@@ -2077,21 +2031,6 @@ private theorem burnsideC124_card_ker_dvd {E : Type} [Group E]
   · rwa [hopfMultiplier_alternatingGroup_seven.2] at hdvd
 
 open CFSG.Quasithin.H13.U3.GC137.SQ CFSG.RankThree.PerfectCover CFSG.Alternating.Multipliers CFSG.RankThree.PartTwo in
-private theorem burnsideC124_card_alt {m : ℕ} (hm : m = 5 ∨ m = 6 ∨ m = 7) :
-    Nat.card (alternatingGroup (Fin m)) = 60 ∨ Nat.card (alternatingGroup (Fin m)) = 360 ∨
-      Nat.card (alternatingGroup (Fin m)) = 2520 := by
-  rcases hm with rfl | rfl | rfl
-  · left
-    have := nat_card_alternatingGroup_fin 3
-    simpa [Nat.factorial] using this
-  · right; left
-    have := nat_card_alternatingGroup_fin 4
-    simpa [Nat.factorial] using this
-  · right; right
-    have := nat_card_alternatingGroup_fin 5
-    simpa [Nat.factorial] using this
-
-open CFSG.Quasithin.H13.U3.GC137.SQ CFSG.RankThree.PerfectCover CFSG.Alternating.Multipliers CFSG.RankThree.PartTwo in
 private theorem burnsideC124_card_dvd {E : Type} [Group E] [Finite E]
     [Group.IsPerfect E] {m : ℕ} (hm : m = 5 ∨ m = 6 ∨ m = 7)
     (q : E →* alternatingGroup (Fin m)) (hq : Function.Surjective q)
@@ -2104,7 +2043,7 @@ private theorem burnsideC124_card_dvd {E : Type} [Group E] [Finite E]
   refine ⟨hcard, ?_⟩
   rw [hcard]
   have hA : Nat.card (alternatingGroup (Fin m)) ∣ 2520 := by
-    rcases burnsideC124_card_alt hm with h | h | h <;> rw [h] <;> norm_num
+    rcases C124.card_alt_five_six_seven hm with h | h | h <;> rw [h] <;> norm_num
   exact (Nat.mul_dvd_mul hA hK).trans (by norm_num)
 
 open CFSG.Quasithin.H13.U3.GC137.SQ CFSG.RankThree.PerfectCover CFSG.Alternating.Multipliers CFSG.RankThree.PartTwo in
@@ -2136,7 +2075,7 @@ private theorem burnsideC124_rankLeTwo {E : Type} [Group E]
   · subst hp3
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨n, hn⟩ :=
-      (CFSG.Quasithin.H13.U3.GC137.SQ.isPGroup_of_isElemAbelian (p := 3) hF).exists_card_eq
+      (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian (p := 3) hF).exists_card_eq
     have hFdvd : 3 ^ n ∣ Nat.card E := hn ▸ Subgroup.card_subgroup_dvd_card F
     have hn3 : n ≤ 3 := by
       by_contra h
@@ -2151,13 +2090,13 @@ private theorem burnsideC124_rankLeTwo {E : Type} [Group E]
         rw [hcard] at h27
         have hk6 : Nat.card q.ker ≤ 6 := Nat.le_of_dvd (by norm_num) hK
         have hkpos : 0 < Nat.card q.ker := Nat.card_pos
-        rcases burnsideC124_card_alt hm with h | h | h <;> rw [h] at h27 <;>
+        rcases C124.card_alt_five_six_seven hm with h | h | h <;> rw [h] at h27 <;>
           interval_cases hk : Nat.card q.ker <;> omega
       obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := q.ker) 3 h3K
       have hzo : orderOf (x : E) = 3 := by rw [Subgroup.orderOf_coe]; exact hx
       have hzc : (x : E) ∈ Subgroup.center E := hker x.2
       have hFab : ∀ a b : F, a * b = b * a := fun a b => hF.1.is_comm.comm a b
-      have hpow := KFacts.KS14.pow_index_eq_one_of_isPerfect F hFab hzc
+      have hpow := pow_index_eq_one_of_central_of_perfect F hFab hzc
       have hmul := F.card_mul_index
       rw [hn] at hmul
       have h81 : ¬ 3 ∣ F.index := by
@@ -2174,27 +2113,16 @@ private theorem burnsideC124_rankLeTwo {E : Type} [Group E]
   · exact card_le_of_cube_free hp (burnsideC124_not_cube_dvd hdvd hp hp2 hp3) hF
 
 open CFSG.Quasithin.H13.U3.GC137.SQ CFSG.Blueprint CFSG.SectionRank in
-private theorem burnsideC124_card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have := CFSG.Alternating.Multipliers.nat_card_alternatingGroup_fin 3
-  simpa [Nat.factorial] using this
-
-open CFSG.Quasithin.H13.U3.GC137.SQ CFSG.Blueprint CFSG.SectionRank in
-private theorem burnsideC124_five_le_of_dvd_factorial {k : ℕ} (h : 60 ∣ k.factorial) : 5 ≤ k := by
-  by_contra hk
-  have : k ≤ 4 := by omega
-  interval_cases k <;> simp [Nat.factorial] at h
-
-open CFSG.Quasithin.H13.U3.GC137.SQ CFSG.Blueprint CFSG.SectionRank in
-private theorem burnsideC124_isKGroupCat_alt5 : IsKGroupCat (alternatingGroup (Fin 5)) := by
+public theorem burnsideC124_isKGroupCat_alt5 : IsKGroupCat (alternatingGroup (Fin 5)) := by
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   refine isKGroupCat_of_simple (Or.inr (Or.inl ⟨5, le_rfl, ⟨MulEquiv.refl _⟩⟩))
     fun H hH N _ hs hnab => ?_
   exfalso
   have hdvd := card_dvd_factorial_index hH
-  rw [burnsideC124_card_alt_five] at hdvd
-  have h5 := burnsideC124_five_le_of_dvd_factorial hdvd
+  rw [card_alternatingGroup_fin_five] at hdvd
+  have h5 := burnsideC1h_five_le_of_dvd_factorial hdvd
   have hmul := H.card_mul_index
-  rw [burnsideC124_card_alt_five] at hmul
+  rw [card_alternatingGroup_fin_five] at hmul
   obtain ⟨h60, hle⟩ := sixty_le_card_section N hs hnab
   have hH12 : Nat.card H ≤ 12 := by
     by_contra h
@@ -2256,7 +2184,7 @@ private theorem burnsideC124_sqtkGroup
   have hq := isPGroup_quotient_of_prod hT hprod hLX
   have hO : IsPGroup 2 (CFSG.pCore 2 ↥L) := CFSG.pCore_isPGroup
   obtain ⟨ψ, hψ, hψker⟩ := burnsideC124_exists_hom halt
-  have hLperf : Group.IsPerfect ↥L := C124.isPerfect_of_comm_eq (perfect_of_mem_cComp hL)
+  have hLperf : Group.IsPerfect ↥L := isPerfect_of_comm_eq (perfect_of_mem_cComp hL)
   have hperf : Group.IsPerfect (↥L ⧸ CFSG.pCore 2 ↥L) := inferInstance
   have hKm : IsKGroupCat (alternatingGroup (Fin m)) := by
     rcases hm with rfl | rfl | rfl
@@ -2265,7 +2193,7 @@ private theorem burnsideC124_sqtkGroup
     · exact burnsideC124_isKGroupCat_alt7
   have hK : IsKGroupCat (↥L ⧸ CFSG.pCore 2 ↥L) := by
     refine isKGroupCat_of_ker ψ ?_ hKm
-    refine isKGroupCat_of_solvable (Group.isSolvable_of_comm fun a b => Subtype.ext ?_)
+    refine E2.isKGroupCat_of_solvable (Group.isSolvable_of_comm fun a b => Subtype.ext ?_)
     exact (Subgroup.mem_center_iff.1 (hψker a.2) b.1).symm
   have hR : RankLeTwo (↥L ⧸ CFSG.pCore 2 ↥L) := burnsideC124_rankLeTwo hm ψ hψ hψker
   exact ⟨stronglyQuasithin_of_rankLeTwo (rankLeTwo_of_hom (Subgroup.inclusion hLX)
@@ -2463,9 +2391,9 @@ private theorem burnsideA38b_exists_chiBlock {G : Type} [Group G] [Finite G]
       · exact h
       · exact absurd (hKL.trans (C1GN.le_of_isExceptionalA7Block h123 hX hSQT h38 hT hM hLblock hexc))
           hKM
-    have hNL : ⁅L, thompsonJ T⁆ ≤ L := C1GN.commutator_le_of_le_normalizer hJN
+    have hNL : ⁅L, thompsonJ T⁆ ≤ L := commutator_le_left_of_le_normalizer hJN
     have hLN : L ≤ Subgroup.normalizer ((⁅L, thompsonJ T⁆ : Subgroup G) : Set G) :=
-      A3.le_normalizer_commutator_left L (thompsonJ T)
+      Subgroup.normalizer_commutator_ge_left L (thompsonJ T)
     have hEq : ⁅L, thompsonJ T⁆ = L :=
       C1GN.isShort2_eq_of_isAltQuotient hLblock.1 hm hm3 hmL hNL hLN hnotLJ
     exact ⟨L, hLchi, hEq, hKL, fun hLM => hKM (hKL.trans hLM)⟩
@@ -2545,7 +2473,7 @@ private theorem burnsideA38b_c128_set {G : Type} [Group G] [Finite G] {C₁ C₂
   have hC1 : C₁ T ≤ quasithinOmegaOneCenter T := h1Z
   have hNC₂ : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (C₂ T : Set G) :=
     (normalizer_le_normalizer_baum T).trans
-      (normalizer_le_normalizer_of_characteristic_subgroupOf hC₂B hC₂char)
+      (CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf hC₂B hC₂char)
   have hTM : T ≤ M := fun t ht =>
     hM (Subgroup.mem_sup_right ⟨hT.1 ht, hNC₂ (Subgroup.le_normalizer ht)⟩)
   have hNTM : X ⊓ Subgroup.normalizer (T : Set G) ≤ M := fun x hx =>
@@ -2657,7 +2585,7 @@ theorem as_C_1_28
   ·
     left
     refine le_antisymm (fun h hh => ?_) hM₀X
-    have hO : pCoreOf 2 X ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    have hO : pCoreOf 2 X ≤ T := Quasithin.pCoreOf_le_of_isSylowTwoOf hT
     rw [hT0, le_bot_iff] at hO
     have hmem : h ∈ X ⊓ Subgroup.centralizer (pCoreOf 2 X : Set Ω) := by
       refine ⟨hh, ?_⟩

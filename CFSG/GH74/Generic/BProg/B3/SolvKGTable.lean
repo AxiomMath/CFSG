@@ -27,7 +27,6 @@ public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceGlue
 public import CFSG.ClassicalInvolution.Balance.Theorem5Models
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8G2
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 public import CFSG.GH74.GLS.Balance.OResidual
 public import CFSG.GH74.GLS.Bg.Rank
 public import CFSG.GH74.GLS.IVK.Lifted.GroupAux
@@ -92,7 +91,11 @@ public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.ThSchreier.AutCore
-public import CFSG.Walter.PSL2Facts
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public import Certificates.Certificate9310
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -112,7 +115,7 @@ theorem kgAut_of_xform {T : Type} [Group T] [Finite T] (hs : IsSimpleGroup T)
       centralizer (S : Set X) = ⊥ → ∀ t : X, orderOf t = 2 →
         CFSG.oddCore ↥(centralizer ({t} : Set X)) = ⊥) : KGAut T :=
   kgAut_of_oddCoreIn_eq_bot fun B hB t htB ht =>
-    oddCoreIn_eq_bot_of_xform (center_eq_bot_of_simple hs hna) hY B hB t htB ht
+    oddCoreIn_eq_bot_of_xform (center_eq_bot_of_simple' hs hna) hY B hB t htB ht
 
 theorem eq_top_of_allInner {X : Type} [Group X] (S : Subgroup X) [S.Normal]
     (hA : ∀ φ : MulAut S, ∃ g : S, φ = MulAut.conj g) (hC : centralizer (S : Set X) = ⊥) :
@@ -165,7 +168,7 @@ theorem oddCoreCyclic_alternating {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6) :
   have hcore := ComponentClassification.SymmetricLocal.involution_permutation_centralizer_odd_core
     hAH ht'2
   have hle : pPrimeCore 2 ↥C ≤ CFSG.oddCore ↥C :=
-    CFSG.ABGLocalTools.le_oddCore_of_normal pPrimeCore_normal
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal pPrimeCore_normal
       (Nat.coprime_two_left.1 pPrimeCore_coprime_card)
   have hcyc : IsCyclic ↥(CFSG.oddCore ↥C) := by
     by_cases h3 : Nat.card {ω // t' ω = ω} = 3
@@ -238,7 +241,7 @@ theorem kgAut_d4
 
 theorem kgAut_ree
     {T : Type} [Group T] [Finite T] (hF : FRee T) : KGAut T := by
-  obtain ⟨f, hRee⟩ := reeTitsModel_of_FRee hF
+  obtain ⟨f, hRee⟩ := Stage2.Signalizer.Ivk8.kn_ree_model hF
   obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ :=
     CFSG.RankThree.Chevalley.exists_mulEquiv_reeGamma_G2_of_reeTitsModel hRee
   exact kgAut_of_mulEquiv e.symm (kgAut_of_oddCoreCyclic (oddCoreCyclic_ree ha hK))
@@ -352,8 +355,8 @@ theorem kgAut_linear_two
   refine kgAut_of_xform hs hna (xform_of_fitting hs hna fun X _ _ _ hnonab hFY t ht => ?_)
   obtain ⟨e⟩ := hFY
   have hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel (CFSG.generalizedFitting X) .PSL 2 2 f :=
-    LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   obtain ⟨-, hiff, -⟩ :=
     ComponentClassification.UnbalancedCatalog.even_linear_two_almost_simple_unbalanced_outcome
       hnonab hmodel
@@ -366,8 +369,8 @@ theorem kgAut_unitary_three_four {T : Type} [Group T] [Finite T] (hs : IsSimpleG
   refine kgAut_of_xform hs hna (xform_of_fitting hs hna fun X _ _ _ hnonab hFY t ht => ?_)
   obtain ⟨e⟩ := hFY
   have hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel (CFSG.generalizedFitting X) .PSU 3 2 2 :=
-    LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   exact (ComponentClassification.UnbalancedCatalog.even_unitary_almost_simple_odd_core_vanishing
     hnonab hmodel).2 t ht
 

@@ -28,7 +28,7 @@ theorem primeField_of_fieldKind {K : Type} [Group K] [Finite K] (hq : CFSG.Open.
       GLAPrimeField 3 lab I F (GLAInduces θ fun x y => α x = y) := by
   have hcen := center_centerQuot_eq_bot hq
   have hβ3 : centerQuotAut K α ^ 3 = 1 := by rw [← map_pow, hα, map_one]
-  have h' := FP.canon_marking_and_labelAll_simple' (P' := FP.TransportFacts 3)
+  have h' := I2015.largeEvenMarking_and_all (P' := FP.TransportFacts 3)
     (fun lab hlab => FP.canonTransportFacts Nat.prime_three (by norm_num) hlab) h
   obtain ⟨hK, lab, hlam, hraw⟩ := h'
   refine ⟨hq.1, lab, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw⟩

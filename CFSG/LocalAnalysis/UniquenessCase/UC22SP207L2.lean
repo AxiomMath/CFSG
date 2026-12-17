@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Coxeter
 import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Datum
 import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Transfer
 import CFSG.Milestones.ASVolI.I2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,7 +18,7 @@ theorem uc22sp207_hasCentralLongest_L2 {X : Type} [Group X] {n : ℕ} (h : IsL2 
   obtain ⟨⟨hp, hf, -, -⟩, K, hKf, hKfin, hcard, ⟨e⟩⟩ :=
     CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
   have : Fact (Nat.Prime 2) := ⟨hp⟩
-  have : CharP K 2 := burnsideI2BN_charP_of_card hp hf hcard
+  have : CharP K 2 := ASVolI.burnsideTA11_charP_of_card hp hf hcard
   have hsub : Subsingleton (Fin (SpecialLinear.rootDatum 1 K).rank) :=
     inferInstanceAs (Subsingleton (Fin 1))
   have hSL : HasCentralLongest (SpecialLinearGroup (Fin 2) K) :=

@@ -27,10 +27,10 @@ theorem isSylowOf_centralizer_V₀ (hm : MType (R ⊔ T) P) (hP64 : Nat.card P =
     IsSylowOf 2 P (centralizer (V₀ : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPC₀ : P ≤ centralizer (V₀ : Set G) := fun p hp => (mem_transvGroup.mp (hP.le hp)).2.1
-  obtain ⟨Q, hQ, hPQ⟩ := exists_isSylowOf_le hPC₀ hP.isPGroup
+  obtain ⟨Q, hQ, hPQ⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hPC₀ hP.isPGroup
   by_contra hne
   have hlt : P < Q := lt_of_le_of_ne hPQ fun he => hne (he ▸ hQ)
-  obtain ⟨n, hn, hnP⟩ := IsConcreteLE.exists_of_lt (lt_inf_normalizer hQ.isPGroup hlt)
+  obtain ⟨n, hn, hnP⟩ := exists_mem_notMem_of_lt (CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux hQ.isPGroup hlt)
   obtain ⟨hnQ, hnN⟩ := mem_inf.mp hn
   have hnV : n ∈ normalizer ((R ⊔ T : Subgroup G) : Set G) := by
     have hPn : rightConjugate P n = P := (rightConjugate_eq_self_iff _ n).mpr hnN
@@ -51,7 +51,7 @@ theorem isSylowOf_centralizer_V₀ (hm : MType (R ⊔ T) P) (hP64 : Nat.card P =
   have hsup : P ⊔ zpowers (n * p) = P :=
     hP.eq_of_le le_sup_left (sup_le hP.le (zpowers_le.mpr hmT))
       (hQ.isPGroup.to_le (sup_le hPQ (zpowers_le.mpr hmQ)))
-  have hmP : n * p ∈ P := hsup ▸ mem_sup_right (mem_zpowers _)
+  have hmP : n * p ∈ P := hsup ▸ Subgroup.mem_sup_right (mem_zpowers _)
   apply hnP
   have := mul_mem hmP (inv_mem hp)
   rwa [mul_inv_cancel_right] at this
@@ -66,10 +66,10 @@ theorem mul_self_mem_of_centralizer (hm : MType (R ⊔ T) P) (hP64 : Nat.card P 
     have := congrArg Subtype.val hn
     simpa using this
   have hu'2 : IsPGroup 2 (zpowers (y * u * y⁻¹)) := by
-    apply isPGroup_zpowers_of_pow_eq_one (n := n)
+    apply HSFLit.Sec8.isPGroup_zpowers_of_pow (a := n)
     rw [conj_pow, hn']
     group
-  obtain ⟨S, hS, hSu⟩ := exists_isSylowOf_le (zpowers_le.mpr hu) hu'2
+  obtain ⟨S, hS, hSu⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (zpowers_le.mpr hu) hu'2
   obtain ⟨c, hc, hSc⟩ :=
     Lemma22.exists_conj_eq_of_isSylowOf (h.isSylowOf_centralizer_V₀ hP hPC hm hP64) hS
   have hmem : y * u * y⁻¹ ∈ Lemma34.conj P c := hSc ▸ hSu (mem_zpowers _)

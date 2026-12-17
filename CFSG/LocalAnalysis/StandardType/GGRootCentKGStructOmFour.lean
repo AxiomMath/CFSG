@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.StandardType.GGRootCentKGSummand
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGMarking
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.Quasithin.Background.SzG11G94Solv
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -105,7 +109,7 @@ theorem exists_kgPieces_frame_four {K V : Type} [Field K] [Finite K] [CharP K 2]
   set BG := Φ σ φ (omFix Q (framePair F j t) (smulPair (framePair F i s) hc)) with hBGdef
   have hx' : σ x = eichler Q (framePair F j t).e (smulPair (framePair F i s) hc).e := hx
   have hC₀X : C₀ = QG ⊔ AG ⊔ BG := by
-    rw [hC₀def, hr, ← hφr, RCSTSp.range_inf_centralizer_of_injective hφ x,
+    rw [hC₀def, hr, ← hφr, ggRCQL_range_inf_centralizer hφ x,
       centralizer_eq_comap hσ hσE x, hx', centralizer_inf_elementaryGroup_eq h₁₂]
     change Φ σ φ _ = _
     rw [Φ_sup hσ φ (sup_le hRE hL₁E) hL₂E, Φ_sup hσ φ hRE hL₁E]
@@ -123,7 +127,7 @@ theorem exists_kgPieces_frame_four {K V : Type} [Field K] [Finite K] [CharP K 2]
   have eA : ↥AG ≃* SL(2, K) := (Φ_equiv hσ φ hφ hL₁E).trans (leviFixEquiv _ _ h₁₂ hEich)
   rcases card_eq_two_or_four_le K with hK | hK
   ·
-    obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := K) hK
+    obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK
     have hAGcard : Nat.card AG = 6 := by
       rw [Nat.card_congr (eA.trans e3).toEquiv, card_perm_three]
     have hBGdvd : Nat.card BG ∣ Nat.card (TauCeti.QuadraticMap.orthogonalGroup
@@ -202,7 +206,7 @@ theorem exists_kgPieces_frame_four {K V : Type} [Field K] [Finite K] [CharP K 2]
           leviFix (elementaryGroup Q) (framePair F k true) (flipPair (framePair F l true)) := by
       refine le_antisymm (fun g hg => ?_) (sup_le hLa hLb)
       obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_card_le hLa hLb hab hdisj hcard' g hg
-      exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
     have hLaE : leviFix (elementaryGroup Q) (framePair F k true) (framePair F l true) ≤
         σ.range := hσE ▸ fun g hg => (mem_leviFix.mp hg).1
     have hLbE : leviFix (elementaryGroup Q) (framePair F k true)
@@ -235,22 +239,22 @@ theorem exists_kgPieces_frame_four {K V : Type} [Field K] [Finite K] [CharP K 2]
       have h := Φ_mono (σ := σ) φ (rootRadical_le_commutator_sl h₁₂ h₁₃ h₁₄ h₂₃ h₂₄ h₃₄ hspan₁
         (H := rootRadical Q _ _ ⊔ leviFix (elementaryGroup Q) (framePair F k true)
           (framePair F l true)) le_sup_left
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄ hEich t).1)
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄ hEich t).2))
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄ hEich t).1)
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄ hEich t).2))
       rwa [Φ_commutator hσ φ (sup_le hRE hLaE) (sup_le hRE hLaE), Φ_sup hσ φ hRE hLaE] at h
     have hQB2 : QG ≤ ⁅QG ⊔ B2G, QG ⊔ B2G⁆ := by
       have h := Φ_mono (σ := σ) φ (rootRadical_le_commutator_sl h₁₂ h₁₃ h₁₄' h₂₃ h₂₄' h₃₄'
         hspan₂ (H := rootRadical Q _ _ ⊔ leviFix (elementaryGroup Q) (framePair F k true)
           (flipPair (framePair F l true))) le_sup_left
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄' hEich t).1)
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄' hEich t).2))
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄' hEich t).1)
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄' hEich t).2))
       rwa [Φ_commutator hσ φ (sup_le hRE hLbE) (sup_le hRE hLbE), Φ_sup hσ φ hRE hLbE] at h
     have hSL : CFSG.IsQuasisimple SL(2, K) :=
       CFSG.SeitzReduction.LinearPilot.isQuasisimple_specialLinearGroup_of_le le_rfl (Or.inr hK)
     have qz : ∀ L : Subgroup G, (↥L ≃* SL(2, K)) → CFSG.IsQuasisimple L ∧ center L = ⊥ :=
       fun L e => ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hSL, by
         rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e.symm,
-          center_SL2_eq_bot_of_charTwo, Subgroup.map_bot]⟩
+          ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]⟩
     obtain ⟨hAq, hAZ⟩ := qz AG eA
     obtain ⟨hB1q, hB1Z⟩ := qz B1G eB1
     obtain ⟨hB2q, hB2Z⟩ := qz B2G eB2

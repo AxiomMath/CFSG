@@ -7,6 +7,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedBlock
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerGL
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -60,12 +62,6 @@ theorem mem_omegaGroup_of_pow_eq_one (hQ : (QuadraticMap.polarBilin Q).Nondegene
     ZMod.natCast_eq_zero_iff_even] at hz
   exact hz
 
-theorem mem_orthDerived_of_pow_eq_one (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) {p : ℕ} (hodd : Odd p)
-    {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hgp : g ^ p = 1) :
-    g ∈ orthDerived Q :=
-  omegaGroup_le_orthDerived hQ hT (mem_omegaGroup_of_pow_eq_one hQ hodd hg hgp)
-
 omit [Finite K] [CharP K 2] in
 theorem nontrivial_of_threeSingular (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
     Nontrivial V := by
@@ -110,13 +106,13 @@ theorem two_le_pRank_of_repeated (hQ : (QuadraticMap.polarBilin Q).Nondegenerate
     intro j
     rw [← map_pow, ← Pi.mulSingle_pow, hh₀p, Pi.mulSingle_one, map_one]
   have hgΩ : ∀ j, F (Pi.mulSingle j h₀) ∈ orthDerived Q := fun j =>
-    mem_orthDerived_of_pow_eq_one hQ hT hodd (hgO j) (hgp j)
+    SeitzReduction.SymplecticPilot.nm_mem_orthDerived_of_pow_eq_one hQ hT hodd (hgO j) (hgp j)
   let ρ : orthDerived Q →* ProjOrthDerived Q :=
     QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q))
   have hcomm' : Commute (Pi.mulSingle i₀ h₀ : Fin m → (W ≃ₗ[K] W)) (Pi.mulSingle i₁ h₀) :=
     Pi.mulSingle_commute (f := fun _ : Fin m => W ≃ₗ[K] W) h01 h₀ h₀
   have hcomm : Commute (F (Pi.mulSingle i₀ h₀)) (F (Pi.mulSingle i₁ h₀)) := hcomm'.map F
-  refine two_le_pRank_of_two_elements hp (e₁ := ρ ⟨F (Pi.mulSingle i₀ h₀), hgΩ i₀⟩)
+  refine two_le_pRank_of_commute_independent hp (e₁ := ρ ⟨F (Pi.mulSingle i₀ h₀), hgΩ i₀⟩)
     (e₂ := ρ ⟨F (Pi.mulSingle i₁ h₀), hgΩ i₁⟩) ?_ ?_ ?_ ?_
   · exact Commute.map (Subtype.ext hcomm.eq : Commute
       (⟨F (Pi.mulSingle i₀ h₀), hgΩ i₀⟩ : orthDerived Q) ⟨F (Pi.mulSingle i₁ h₀), hgΩ i₁⟩) ρ
@@ -205,28 +201,6 @@ theorem eq_one_of_two_pow_eq_one_of_finrank_lt_two {E W : Type*} [Field E] [AddC
     refine ih (eq_one_of_sq_eq_one_of_finrank_lt_two h2 hW _ ?_)
     rw [← pow_mul, ← pow_succ]
     exact hu
-
-theorem commute_of_finrank_le_one {E W : Type*} [Field E] [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] (hW : Module.finrank E W ≤ 1) (u u' : LinearMap.GeneralLinearGroup E W) :
-    Commute u u' := by
-  rcases Nat.lt_or_ge (Module.finrank E W) 1 with h0 | h1
-  · have : Subsingleton W := (Module.finrank_zero_iff (R := E)).mp (by omega)
-    exact Units.ext (LinearMap.ext fun w => Subsingleton.elim _ _)
-  · have hfr : Module.finrank E W = 1 := by omega
-    obtain ⟨v, hv0, hv⟩ := finrank_eq_one_iff'.mp hfr
-    obtain ⟨a, ha⟩ := hv ((u : Module.End E W) v)
-    obtain ⟨b, hb⟩ := hv ((u' : Module.End E W) v)
-    have hu : ∀ t : E, (u : Module.End E W) (t • v) = (t * a) • v := fun t => by
-      rw [map_smul, ← ha, smul_smul]
-    have hu' : ∀ t : E, (u' : Module.End E W) (t • v) = (t * b) • v := fun t => by
-      rw [map_smul, ← hb, smul_smul]
-    refine Units.ext (LinearMap.ext fun w => ?_)
-    obtain ⟨c, rfl⟩ := hv w
-    change (u : Module.End E W) ((u' : Module.End E W) (c • v)) =
-      (u' : Module.End E W) ((u : Module.End E W) (c • v))
-    rw [hu', hu, hu, hu']
-    congr 1
-    ring
 
 end LinGp
 

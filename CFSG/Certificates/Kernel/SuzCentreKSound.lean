@@ -24,10 +24,6 @@ theorem _root_.CFSG.KC.BfsPin.PP_of_permOK' {n w p q : Nat} (hsz : szOK n w = tr
   refine ⟨hc, ⟨fun i hi => (h3 i hi).1, fun a ha b hb e => ?_⟩⟩
   rw [← (h3 a ha).2, ← (h3 b hb).2, e]
 
-theorem comp_eq_compA (n : Nat) (p q : Array Nat) : comp n p q = compA n p q := rfl
-
-theorem idTab_eq_idA (n : Nat) : idTab n = idA n := rfl
-
 theorem wordC_unpack {g : Nat} {G : Nat → Nat} (hsz : szOK 1782 11 = true)
     (hG : ∀ k < g, PP 1782 11 (G k)) :
     ∀ w : List Nat, (∀ j ∈ w, j < g) →
@@ -41,7 +37,7 @@ theorem wordC_unpack {g : Nat} {G : Nat → Nat} (hsz : szOK 1782 11 = true)
         comp 1782 (Array.ofFn (n := g) fun k => unpack 1782 11 (G k.val))[j]!
           (wordC (Array.ofFn (n := g) fun k => unpack 1782 11 (G k.val)) w) := by
       simp only [wordC, List.foldr_cons]
-    have e2 : wordK G (j :: w) = mul 1782 11 (G j) (wordK G w) := strictN_eq' _ _
+    have e2 : wordK G (j :: w) = mul 1782 11 (G j) (wordK G w) := CFSG.KS.PF.strictN_eqP _ _
     rw [e1, e2, ih1, getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn, comp_eq_compA,
       compA_PP (hG j hj) ih2]
     exact ⟨rfl, (hG j hj).mul ih2⟩
@@ -51,21 +47,21 @@ theorem allL_eq (l : List Nat) (f : Nat → Bool) : allL l f = l.all f := by
   | nil => rfl
   | cons x l ih =>
     change CFSG.KLie.CT.andB (f x) (allL l f) = _
-    rw [ih, andB_eq, List.all_cons]
+    rw [ih, CertificateChecks.KernelCo1B.andB_eq_and, List.all_cons]
 
 theorem anyL_eq (l : List Nat) (f : Nat → Bool) : anyL l f = l.any f := by
   induction l with
   | nil => rfl
   | cons x l ih =>
     change CFSG.KLie.CT.orB (f x) (anyL l f) = _
-    rw [ih, orB_eq, List.any_cons]
+    rw [ih, HeAutK.oB_eq, List.any_cons]
 
 theorem cntL_eq (l : List Nat) (f : Nat → Bool) : cntL l f = (l.filter f).length := by
   induction l with
   | nil => rfl
   | cons x l ih =>
     change strictN (cntL l f) (fun c => Bool.rec (motive := fun _ => Nat) c (Nat.succ c) (f x)) = _
-    rw [strictN_eq', ih]
+    rw [CFSG.KS.PF.strictN_eqP, ih]
     cases hx : f x <;> simp [hx]
 
 theorem lenL_eq (l : List Nat) : lenL l = l.length := by
@@ -95,7 +91,7 @@ theorem nodupL_rec (l : List Nat) : ∀ acc : Nat,
   | cons x l ih =>
     intro acc h
     change CFSG.KLie.CT.andB _ _ = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     obtain ⟨h1, h2⟩ := h
     obtain ⟨hn, hb⟩ := ih _ h2
     have hx : acc.testBit x = false := by
@@ -133,7 +129,7 @@ theorem lettersK_spec {g : Nat} {ws : List (List Nat)} (h : lettersK g ws = true
   | nil => simp
   | cons w ws ih =>
     change CFSG.KLie.CT.andB _ _ = true at h
-    rw [andB_eq, Bool.and_eq_true, allL_eq, List.all_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, allL_eq, List.all_eq_true] at h
     intro v hv j hj
     rcases List.mem_cons.1 hv with rfl | hv
     · exact Nat.blt_eq.mp (h.1 j hj)
@@ -153,7 +149,7 @@ theorem basesK_spec {O : List Nat} {Ls : List CentreLevel} (h : basesK O Ls = tr
   | nil => simp
   | cons L Ls ih =>
     change CFSG.KLie.CT.andB _ _ = true at h
-    rw [andB_eq, Bool.and_eq_true, anyL_eq, List.any_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, anyL_eq, List.any_eq_true] at h
     intro L' hL
     rcases List.mem_cons.1 hL with rfl | hL
     · obtain ⟨x, hx, e⟩ := h.1
@@ -180,7 +176,7 @@ theorem getElem!_map_toArray {hs : List Nat} {f : Nat → Array Nat} {k : Nat}
 theorem treeK_sound {hs : List Nat} {L : CentreLevel} (h : treeK hs L = true) :
     treeOK (hs.map (unpack 1782 11)).toArray L = true := by
   unfold treeK at h
-  simp only [strictB_eq', andB_eq, orB_eq, lenL_eq, getL_eq, pgC_eq, allL_eq, allN_eq',
+  simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, lenL_eq, getL_eq, pgC_eq, allL_eq, allN_eq',
     Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.blt_eq, List.all_eq_true,
     List.mem_range] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
@@ -207,7 +203,7 @@ theorem levelsK_sound (hsz : szOK 1782 11 = true) (hp : ∀ k < g, PP 1782 11 (G
   | L :: Ls, B, B', hB, h => by
     change CFSG.KLie.CT.andB (lettersK g L.ws) (CFSG.KLie.CT.andB (allL (wordsK G L.ws) fun t => fixAllK t B)
       (CFSG.KLie.CT.andB (treeK (wordsK G L.ws) L) (levelsK g G Ls (L.b :: B)))) = true at h
-    simp only [andB_eq, Bool.and_eq_true] at h
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     obtain ⟨h1, h2, h3, h4⟩ := h
     have hl := lettersK_spec h1
     have hgens : levelGens (Array.ofFn (n := g) fun k => unpack 1782 11 (G k.val)) L =
@@ -255,15 +251,15 @@ theorem centreK_sound {gs : Array Tab} {g : Nat} {G : Nat → Nat}
   · exact absurd h Bool.false_ne_true
   change centreBody g G zw (L0 :: L1 :: rest) N L0 L1 = true at h
   unfold centreBody at h
-  rw [strictB_eq'] at h
-  simp only [andB_eq, notB_eq, Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_eq_true] at h
   obtain ⟨hlev, hprod, horb, hbase, hcnt, hzw, hcomm, hmove⟩ := h
   rw [allL_eq, List.all_eq_true] at hzw
   have hzw' : ∀ j ∈ zw, j < g := fun j hj => Nat.blt_eq.mp (hzw j hj)
   obtain ⟨ez, pz⟩ := wordC_unpack hsz hp zw hzw'
   have hl1 := lettersK_spec (by
     change CFSG.KLie.CT.andB (lettersK g L0.ws) (CFSG.KLie.CT.andB _ (CFSG.KLie.CT.andB _ (CFSG.KLie.CT.andB (lettersK g L1.ws) _))) = true at hlev
-    simp only [andB_eq, Bool.and_eq_true] at hlev
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hlev
     exact hlev.2.2.2.1)
   simp only [centreOK, Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨levelsK_sound hsz hp _ [] [] (fun _ => Iff.rfl) hlev, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩,

@@ -27,7 +27,7 @@ theorem sec11_cdata [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z :
     Sec11CData t z L S K1 K2 T := by
   obtain ⟨ht2, hz2, htzc, -, hz1, -, htS, hzS, -⟩ := sec11L114_data hp hctx
   have hQc := sec11L114_cent_Q hp hctx
-  exact ⟨hctx.sylowT.1, sec11_A_le_T hp hctx, ht2, hz2, htzc, hz1, mem_sup_right (mem_zpowers t),
+  exact ⟨hctx.sylowT.1, sec11_A_le_T hp hctx, ht2, hz2, htzc, hz1, Subgroup.mem_sup_right (mem_zpowers t),
     ⟨hQc.1, hctx.S_le htS⟩, ⟨hQc.2, hctx.S_le hzS⟩⟩
 
 theorem sec11_cTQ_comm {K1 K2 T : Subgroup G} {c : G} (hc : c ∈ secCTQ K1 K2 T) :
@@ -47,11 +47,11 @@ theorem cent_le_pair (hm : Sec11Model t L S z K1 K2 T Alt φ) (hTM : T ≤ secM 
   · rw [h1]
     exact one_mem _
   · rw [h1]
-    exact mem_sup_left (mem_zpowers t)
+    exact Subgroup.mem_sup_left (mem_zpowers t)
   · rw [h1]
-    exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right (mem_zpowers z))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right (mem_zpowers z))
   · rw [h1]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem cent_A6 (hm : Sec11Model t L S z K1 K2 T Alt φ) (hd : Sec11CData t z L S K1 K2 T)
     (hAlt : Alt = alternatingGroup (Fin 6)) : secCTQ K1 K2 T = zpowers t ⊔ zpowers z := by
@@ -129,7 +129,7 @@ theorem cent_finish (hm : Sec11Model t L S z K1 K2 T Alt φ) (hd : Sec11CData t 
       _ = (t * t) * z := by rw [hrt]; group
       _ = z := by rw [hd.t2, one_mul]
   have htr : t * r ∈ zpowers t ⊔ zpowers r :=
-    mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right (mem_zpowers r))
+    mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right (mem_zpowers r))
   have hz : z ∈ zpowers t ⊔ zpowers r := by
     rw [← hsq, pow_two]
     exact mul_mem htr htr
@@ -143,9 +143,9 @@ theorem cent_finish (hm : Sec11Model t L S z K1 K2 T Alt φ) (hd : Sec11CData t 
     · rw [h]
       exact one_mem _
     · rw [h]
-      exact mem_sup_left (mem_zpowers t)
+      exact Subgroup.mem_sup_left (mem_zpowers t)
     · rw [h]
-      exact mul_mem (mem_sup_left (mem_zpowers t)) hz
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) hz
     · rw [h]
       exact hz
   have hC : secCTQ K1 K2 T = zpowers t ⊔ zpowers r := by
@@ -155,7 +155,7 @@ theorem cent_finish (hm : Sec11Model t L S z K1 K2 T Alt φ) (hd : Sec11CData t 
     · have hcr : c * r ∈ secCTQ K1 K2 T := (secCTQ K1 K2 T).mul_mem hc hrC
       have hρcr : hm.perm.rho (c * r) = 1 := by
         rw [hm.perm.rho_mul (hd.TM hc.2) hrM, h, hρ, Equiv.swap_mul_self]
-      have hmem := mul_mem (hker _ hcr hρcr) (mem_sup_right (mem_zpowers r))
+      have hmem := mul_mem (hker _ hcr hρcr) (Subgroup.mem_sup_right (mem_zpowers r))
       rwa [mul_assoc, hr2, mul_one] at hmem
   refine ⟨orderOf_eq_prime (by rw [pow_two]; exact hr2) hr1, hC, ?_, hconj⟩
   rw [hC]

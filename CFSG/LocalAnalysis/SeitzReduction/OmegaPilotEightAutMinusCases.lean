@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusUniqueBounds
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIOrthogonal
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -47,7 +51,7 @@ theorem involution_cases_omegaPlus_minusForm_of_mem_image (hn : 4 ≤ n) {σ : F
         matrixProjectiveDerived (coordinateQuadMinus n F (by omega) b c),
       MulAut.congr Θ β = fieldAutT (coordinateQuadMinus n F (by omega) b c) σ
         (coordinateQuadMinus_fieldMap_of_fixed (by omega) hb hc)) := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := F)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n F (by omega)
   have hE := commutator_coordinateQuadPlus n F (by omega)
   obtain ⟨-, -, -, huniq, Fm, hFm, hker, hinjκ, hinv⟩ :=
@@ -167,11 +171,6 @@ theorem inv_mul_mul_eq_congr {X : Type*} [Group X] (ψ β : MulAut X) :
     ψ⁻¹ * β * ψ = MulAut.congr ψ⁻¹ β :=
   MulEquiv.ext fun _ => rfl
 
-theorem congr_trans_apply {X Y Z : Type*} [Group X] [Group Y] [Group Z] (e₁ : X ≃* Y)
-    (e₂ : Y ≃* Z) (β : MulAut X) :
-    MulAut.congr (e₁.trans e₂) β = MulAut.congr e₂ (MulAut.congr e₁ β) :=
-  MulEquiv.ext fun _ => rfl
-
 theorem involution_cases_omegaPlus_minusForm_four {σ : F ≃+* F} (hσ : orderOf σ = 2) {b c : F}
     (hb : σ b = b) (hc : σ c = c) (hirr : ∀ s : F, σ s = s → s ^ 2 + b * s + c ≠ 0)
     {β : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 F))} (hβ : β * β = 1) :
@@ -184,7 +183,7 @@ theorem involution_cases_omegaPlus_minusForm_four {σ : F ≃+* F} (hσ : orderO
         matrixProjectiveDerived (coordinateQuadMinus 4 F (by omega) b c),
       MulAut.congr Θ β = fieldAutT (coordinateQuadMinus 4 F (by omega) b c) σ
         (coordinateQuadMinus_fieldMap_of_fixed (by omega) hb hc)) := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := F)
   have hβ2 : IsPGroup 2 (zpowers β) := by
     have hdvd : orderOf β ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [_root_.sq]; exact hβ)
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h2
@@ -200,7 +199,7 @@ theorem involution_cases_omegaPlus_minusForm_four {σ : F ≃+* F} (hσ : orderO
   have hββ' : MulAut.congr ψ⁻¹ β * MulAut.congr ψ⁻¹ β = 1 := by
     rw [← map_mul, hβ, map_one]
   have hcard : Nat.card (fixedSubgroup (MulAut.congr ψ⁻¹ β)) = Nat.card (fixedSubgroup β) := by
-    rw [ExcSelector.fixedSubgroup_congr, Subgroup.card_map_of_injective (ψ⁻¹).injective]
+    rw [CatFC.fixedSubgroup_congr_eq, Subgroup.card_map_of_injective (ψ⁻¹).injective]
   rcases involution_cases_omegaPlus_minusForm_of_mem_image le_rfl hσ hb hc hirr hββ' hβ'im with
     ⟨s, hss, hsβ⟩ | ⟨g, hg, hFg, hdg⟩ | ⟨Θ, hΘ⟩
   · exact Or.inl ⟨s, hss, by rw [hsβ, hcard]⟩
@@ -226,17 +225,17 @@ theorem not_dvd_two_mul_card_mulAut_minus_of_isometry_four
     ¬ Nat.card (fixedSubgroup (matrixProjectiveConjugationHom _ (matrixIsometryInclusion _ s))) ∣
       2 * Nat.card (MulAut (matrixProjectiveDerived (coordinateQuadMinus 4 K (by omega) b c))) := by
   intro hdvd
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hF : Nat.card F = 2 ^ (2 * f) := by rw [hFK, hK, ← pow_mul, mul_comm]
   have := finite_mulAut_matrixProjectiveDerived (coordinateQuadMinus 4 K (by omega) b c)
   have hAut := factorization_two_card_mulAut_coordinateMinus hf hK (le_refl 4) hirr
   have h2A := factorization_two_two_mul_le
     (Nat.card (MulAut (matrixProjectiveDerived (coordinateQuadMinus 4 K (by omega) b c))))
   have hvf : f.factorization 2 < f := Nat.factorization_lt 2 (by omega)
-  have hle := factorization_two_le_of_dvd_ne_zero hdvd (mul_ne_zero two_ne_zero Nat.card_pos.ne')
+  have hle := factorization_two_le_of_dvd hdvd (mul_ne_zero two_ne_zero Nat.card_pos.ne')
   by_cases hs1 : s = 1
   · subst hs1
-    rw [map_one, map_one, fixedSubgroup_one_eq_top, Subgroup.card_top,
+    rw [map_one, map_one, Sporadic.ONOddCore.fixedSubgroup_one, Subgroup.card_top,
       card_coordinatePlus (by omega) hF (le_refl 4), factorization_two_ordD (by omega) (by omega)]
       at hle
     have e12 : (4 : ℕ) * (4 - 1) = 12 := rfl
@@ -258,8 +257,8 @@ theorem omegaMinusInvolutionCentralizerInput_four (hlin : OmegaPlusFourLinearTwo
   set Y := MulAut.congr E B with hY
   have hYY : Y * Y = 1 := by rw [hY, ← map_mul, hBB, map_one]
   have hCY : Nat.card (fixedSubgroup Y) = Nat.card (fixedSubgroup B) := by
-    rw [hY, ExcSelector.fixedSubgroup_congr, Subgroup.card_map_of_injective E.injective]
-  obtain ⟨f, hf, hKf⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+    rw [hY, CatFC.fixedSubgroup_congr_eq, Subgroup.card_map_of_injective E.injective]
+  obtain ⟨f, hf, hKf⟩ := spFlag_card_eq_two_pow (K := K)
   have hF : Nat.card F = 2 ^ (2 * f) := by rw [hFK, hKf, ← pow_mul, mul_comm]
   rcases involution_cases_omegaPlus_minusForm_four hσ hβ hγ hirrF hYY with
     ⟨s, hss, hsY⟩ | ⟨g, hg, hFg, hdg⟩ | ⟨Θ, hΘ⟩

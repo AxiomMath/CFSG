@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelA2BlockA
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelA2BlockD
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -19,16 +20,6 @@ open Matrix
 
 
 section Helpers
-
-private theorem frobenius_algebraMap {K Ω : Type} [Field K] [Finite K] [Field Ω] [Algebra K Ω]
-    {Fr : Ω →+* Ω} (hFr : ∀ c, Fr c = c ^ Nat.card K) (c : K) :
-    Fr (algebraMap K Ω c) = algebraMap K Ω c := by
-  rw [hFr, ← map_pow]
-  have hpow : c ^ Nat.card K = c := by
-    have : Fintype K := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card]
-    exact FiniteField.pow_card c
-  rw [hpow]
 
 private theorem frobE6_baseChangeGL_apply {K Ω : Type} [Field K] [Finite K] [Field Ω]
     [Algebra K Ω] {Fr : Ω →+* Ω} (hFr : ∀ c : Ω, Fr c = c ^ Nat.card K)
@@ -70,12 +61,12 @@ private theorem mapRange_smul {K Ω : Type} [Field K] [Field Ω] (ι : K →+* �
     Finsupp.mapRange ι ι.map_zero ((c : K) • v) =
       (Units.map ι.toMonoidHom c : Ω) • Finsupp.mapRange ι ι.map_zero v := by
   ext b
-  simp [Finsupp.mapRange_apply, Finsupp.smul_apply, Units.coe_map]
+  simp [Finsupp.mapRange_apply, smul_apply, Units.coe_map]
 
 private theorem mapRange_rootVec {K Ω : Type} [Field K] [Field Ω] (ι : K →+* Ω)
     {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) :
     Finsupp.mapRange ι ι.map_zero (rootVec Tag.E6 K β) = rootVec Tag.E6 Ω β := by
-  rw [rootVec_eq_single_of_isRoot hβ, rootVec_eq_single_of_isRoot hβ]
+  rw [Chevalley.rootVec_eq_basisVec_of_isRoot hβ, Chevalley.rootVec_eq_basisVec_of_isRoot hβ]
   ext b
   simp
 
@@ -85,8 +76,8 @@ private theorem mapsRootLines_baseChangeGL {K Ω : Type} [Field K] [Field Ω] (�
   intro α hα
   obtain ⟨c, hc⟩ := hg α hα
   refine ⟨Units.map ι.toMonoidHom c, ?_⟩
-  rw [rootVec_eq_single_of_isRoot hα, baseChangeGL_apply_single,
-    ← rootVec_eq_single_of_isRoot hα, hc, mapRange_smul,
+  rw [Chevalley.rootVec_eq_basisVec_of_isRoot hα, baseChangeGL_apply_single,
+    ← Chevalley.rootVec_eq_basisVec_of_isRoot hα, hc, mapRange_smul,
     mapRange_rootVec ι (IsRoot.smul hα w)]
 
 private theorem mem_xHat_baseChangeGL {K Ω : Type} [Field K] [Field Ω] (ι : K →+* Ω)
@@ -100,7 +91,7 @@ private theorem mem_xHat_baseChangeGL {K Ω : Type} [Field K] [Field Ω] (ι : K
     obtain ⟨n, hn, a, rfl⟩ := hxM
     refine ⟨baseChangeGL ι n, baseChangeGL_mem_monomialSubgroup ι hn,
       fun i => Units.map ι.toMonoidHom (a i), ?_⟩
-    rw [map_mul, baseChangeGL_rootDiagUnit]
+    rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   refine mem_xHat.mpr ⟨hxMΩ, ?_⟩
   rw [psiHat_eq hmaps]
   exact hxψ
@@ -171,7 +162,7 @@ private theorem a2BlockSplit_i2 {K : Type} [Field K] [Finite K] [CharP K 2]
       exact hv
     have hnat : baseChangeGL ι (rootDiagUnit Tag.E6 (zetaVec ζ hζ v)) =
         rootDiagUnit Tag.E6 (zetaVec (Units.map ι.toMonoidHom ζ) hζ' v) := by
-      rw [baseChangeGL_rootDiagUnit]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       congr 1
       exact zetaVec_unitsMap ι hζ hζ' v
     exact baseChangeGL_injective ι (hbc.trans hnat.symm)

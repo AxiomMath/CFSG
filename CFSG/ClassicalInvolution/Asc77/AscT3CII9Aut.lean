@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CII9Eps
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -183,7 +187,7 @@ theorem slFieldAut_mul (σ τ : F ≃+* F) :
 omit [Finite F] in
 theorem slFieldAut_comm_conj (σ : F ≃+* F) (x : SL(2, F)) (hx : slFieldAut F σ x = x) :
     slFieldAut F σ * MulAut.conj x = MulAut.conj x * slFieldAut F σ := by
-  have h := mul_mulAutConj_mul_inv (slFieldAut F σ) x
+  have h := Fischer.mul_conj_mul_inv (slFieldAut F σ) x
   rw [hx] at h
   calc slFieldAut F σ * MulAut.conj x
       = (slFieldAut F σ * MulAut.conj x * (slFieldAut F σ)⁻¹) * slFieldAut F σ := by group
@@ -335,14 +339,6 @@ theorem false_of_three_involutions [Finite H] {P : Subgroup H} {β : H}
       have := hU h12 h13 hsq12 hsq13 hne12 hne13
       exact d₂₃ (mul_left_cancel this)
 
-theorem conj_eq_one_iff' {g x : H} : g * x * g⁻¹ = 1 ↔ x = 1 := by
-  constructor
-  · intro h
-    have := congrArg (fun y => g⁻¹ * y * g) h
-    simpa [mul_assoc] using this
-  · rintro rfl
-    group
-
 theorem conj_inj' {g x y : H} : g * x * g⁻¹ = g * y * g⁻¹ ↔ x = y := by
   constructor
   · intro h
@@ -350,9 +346,6 @@ theorem conj_inj' {g x y : H} : g * x * g⁻¹ = g * y * g⁻¹ ↔ x = y := by
     simpa [mul_assoc] using this
   · rintro rfl
     rfl
-
-theorem conj_mul_conj (g x y : H) : (g * x * g⁻¹) * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by
-  group
 
 end Generic
 
@@ -390,47 +383,11 @@ section Closure
 
 variable {H : Type*} [Group H]
 
-theorem isPGroup_two_closure_of_comm_sq {S : Set H} (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (hs : ∀ x ∈ S, x * x = 1) : IsPGroup 2 (Subgroup.closure S) := by
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    exact Subgroup.mem_centralizer_iff.mpr fun h hh => hc h hh x hx
-  have hcomm : ∀ y ∈ Subgroup.closure S, ∀ y' ∈ Subgroup.closure S, y' * y = y * y' := by
-    intro y hy y' hy'
-    have h1 : y ∈ Subgroup.centralizer (Subgroup.closure S : Set H) := by
-      rw [Subgroup.centralizer_closure]
-      exact hle hy
-    exact Subgroup.mem_centralizer_iff.mp h1 y' hy'
-  have hsq : ∀ y ∈ Subgroup.closure S, y * y = 1 := by
-    intro y hy
-    induction hy using Subgroup.closure_induction with
-    | mem x hx => exact hs x hx
-    | one => simp
-    | mul x y hx hy hx2 hy2 =>
-      have hc' := hcomm x hx y hy
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [hc']
-        _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [hx2, hy2, one_mul]
-    | inv x hx hx2 =>
-      calc x⁻¹ * x⁻¹ = (x * x)⁻¹ := by group
-        _ = 1 := by rw [hx2, inv_one]
-  intro g
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simpa [pow_two] using hsq g g.2
-
 end Closure
 
 section Card
 
 variable {F : Type*} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem finite_ringAut (F : Type*) [Field F] [Finite F] : Finite (F ≃+* F) :=
-  Finite.of_injective (fun e : F ≃+* F => (e : F → F))
-    (fun _ _ h => RingEquiv.ext (congrFun h))
 
 theorem two_mul_natCard_le_of_le_inn (hF : Odd (Nat.card F)) (Q : Sylow 2 SL(2, F))
     {U : Subgroup (MulAut SL(2, F))}
@@ -471,7 +428,7 @@ theorem two_mul_natCard_le_of_le_gamma (hF : Odd (Nat.card F)) (hK : IsOddPrimeP
   have h2 := two_mul_natCard_le_of_le_inn hF Q hKrle hKr2
   have hcard : Nat.card Kr = Nat.card φ.ker := Subgroup.card_map_of_injective P.subtype_injective
   have h3 : Nat.card φ.range ≤ Nat.card (Γ.map (slRho F)) := by
-    have := finite_ringAut F
+    have := instFiniteRingEquiv F
     apply Subgroup.card_le_of_le
     rintro _ ⟨x, rfl⟩
     exact ⟨x, hPΓ x.2, rfl⟩
@@ -496,7 +453,7 @@ theorem slEps_ne_one_of_orderOf (hF : Odd (Nat.card F)) (hK : IsOddPrimePower (N
     (hβ2 : IsInnerAut (β * β)) (hord : 2 * orderOf β = Nat.card Q) : slEps F hK β ≠ 1 := by
   intro hε
   have h2 : (2 : F) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hF
-  have := finite_ringAut F
+  have := instFiniteRingEquiv F
   have := finite_mulAut_sl2 F
   obtain ⟨-, hρ2⟩ := (slEps_slRho_eq_one_iff F hK h4 (β * β)).mpr hβ2
   set σ : F ≃+* F := slRho F β with hσ
@@ -560,7 +517,7 @@ theorem slEps_ne_one_of_orderOf (hF : Odd (Nat.card F)) (hK : IsOddPrimePower (N
       omega
     have hPB : P ≤ Subgroup.zpowers β := Subgroup.relIndex_eq_one.mp hrel1
     have hE₀2 : IsPGroup 2 (Subgroup.closure ({x₁, x₂} : Set (MulAut SL(2, F)))) := by
-      apply isPGroup_two_closure_of_comm_sq
+      apply isPGroup_closure_of_commute
       · intro x hx y hy
         rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
           first | rfl | assumption | exact hx₁₂.symm
@@ -571,16 +528,16 @@ theorem slEps_ne_one_of_orderOf (hF : Odd (Nat.card F)) (hK : IsOddPrimePower (N
       intro x hx
       rcases hx with rfl | rfl <;> assumption
     obtain ⟨P', hP', hE₀P'⟩ := IsSylow2In.exists_ge hE₀2 hE₀Γ
-    obtain ⟨g, -, hgP⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hP' hP
+    obtain ⟨g, -, hgP⟩ := Thompson.exists_conj_of_isSylow2In hP' hP
     have hy : ∀ x ∈ Subgroup.closure ({x₁, x₂} : Set (MulAut SL(2, F))), g * x * g⁻¹ ∈ P :=
       fun x hx => hgP ▸ conj_mem_conjSub (hE₀P' hx)
     have hy₁ := hy x₁ (Subgroup.subset_closure (by simp))
     have hy₂ := hy x₂ (Subgroup.subset_closure (by simp))
     refine false_of_two_involutions hPB hy₁ hy₂ ?_ ?_ ?_ ?_ ?_
-    · rw [conj_mul_conj, hx₁sq]; group
-    · rw [conj_mul_conj, hx₂sq]; group
-    · exact fun h => hn₁ (conj_eq_one_iff'.mp h)
-    · exact fun h => hn₂ (conj_eq_one_iff'.mp h)
+    · rw [conj_mul_conj_inv, hx₁sq]; group
+    · rw [conj_mul_conj_inv, hx₂sq]; group
+    · exact fun h => hn₁ (_root_.conj_eq_one_iff.mp h)
+    · exact fun h => hn₂ (_root_.conj_eq_one_iff.mp h)
     · exact fun h => hd₁₂ (conj_inj'.mp h)
   · have hσord : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hσ2) hσ1
     set f : MulAut SL(2, F) := slFieldAut F σ with hf
@@ -597,7 +554,7 @@ theorem slEps_ne_one_of_orderOf (hF : Odd (Nat.card F)) (hK : IsOddPrimePower (N
       have := congrArg (slRho F) h
       rwa [map_mul, map_mul, hρ₁, hρ₂, hρf, one_mul, one_mul, map_one] at this)
     have hE₁2 : IsPGroup 2 (Subgroup.closure ({x₁, x₂, f} : Set (MulAut SL(2, F)))) := by
-      apply isPGroup_two_closure_of_comm_sq
+      apply isPGroup_closure_of_commute
       · intro x hx y hy
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
         rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
@@ -611,7 +568,7 @@ theorem slEps_ne_one_of_orderOf (hF : Odd (Nat.card F)) (hK : IsOddPrimePower (N
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
       rcases hx with rfl | rfl | rfl <;> assumption
     obtain ⟨P', hP', hE₁P'⟩ := IsSylow2In.exists_ge hE₁2 hE₁Γ
-    obtain ⟨g, -, hgP⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hP' hP
+    obtain ⟨g, -, hgP⟩ := Thompson.exists_conj_of_isSylow2In hP' hP
     have hy : ∀ x ∈ Subgroup.closure ({x₁, x₂, f} : Set (MulAut SL(2, F))), g * x * g⁻¹ ∈ P :=
       fun x hx => hgP ▸ conj_mem_conjSub (hE₁P' hx)
     have hy₁ := hy x₁ (Subgroup.subset_closure (by simp))
@@ -619,20 +576,20 @@ theorem slEps_ne_one_of_orderOf (hF : Odd (Nat.card F)) (hK : IsOddPrimePower (N
     have hy₃ := hy f (Subgroup.subset_closure (by simp))
     refine false_of_three_involutions (β := β) (hrelle.trans hσord.le) hy₁ hy₂ hy₃ ?_ ?_ ?_ ?_ ?_ ?_
       ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    · rw [conj_mul_conj, conj_mul_conj, hx₁₂]
-    · rw [conj_mul_conj, conj_mul_conj, hf₁.symm]
-    · rw [conj_mul_conj, conj_mul_conj, hf₂.symm]
-    · rw [conj_mul_conj, hx₁sq]; group
-    · rw [conj_mul_conj, hx₂sq]; group
-    · rw [conj_mul_conj, hfsq]; group
-    · exact fun h => hn₁ (conj_eq_one_iff'.mp h)
-    · exact fun h => hn₂ (conj_eq_one_iff'.mp h)
-    · exact fun h => hnf (conj_eq_one_iff'.mp h)
+    · rw [conj_mul_conj_inv, conj_mul_conj_inv, hx₁₂]
+    · rw [conj_mul_conj_inv, conj_mul_conj_inv, hf₁.symm]
+    · rw [conj_mul_conj_inv, conj_mul_conj_inv, hf₂.symm]
+    · rw [conj_mul_conj_inv, hx₁sq]; group
+    · rw [conj_mul_conj_inv, hx₂sq]; group
+    · rw [conj_mul_conj_inv, hfsq]; group
+    · exact fun h => hn₁ (_root_.conj_eq_one_iff.mp h)
+    · exact fun h => hn₂ (_root_.conj_eq_one_iff.mp h)
+    · exact fun h => hnf (_root_.conj_eq_one_iff.mp h)
     · exact fun h => hd₁₂ (conj_inj'.mp h)
     · exact fun h => hd₁f (conj_inj'.mp h)
     · exact fun h => hd₂f (conj_inj'.mp h)
-    · rw [conj_mul_conj, conj_mul_conj]
-      exact fun h => hprod (conj_eq_one_iff'.mp h)
+    · rw [conj_mul_conj_inv, conj_mul_conj_inv]
+      exact fun h => hprod (_root_.conj_eq_one_iff.mp h)
 
 end A2
 

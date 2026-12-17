@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K713SCatalog
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldForms
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
 public import CFSG.LocalAnalysis.GL83PartI.I713.Orthogonal
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Basic.Finite.Prod_2
 
 public section
 
@@ -24,7 +26,7 @@ theorem outLift_of_orthogonalGates {K : Type} [Field K] [Finite K] {d : ℕ}
     (hH : (Nat.card (K ≃+* K)).factorization ℓ ≤ (Nat.card H).factorization ℓ)
     (σ₀ : H →* similarityPairs Q) (hσ₀ : ∀ σ : H, (σ₀ σ).val.right = σ.1)
     [Finite (matrixProjectiveDerived Q)] : OutLift ℓ (matrixProjectiveDerived Q) := by
-  have := finite_ringAut K
+  have := Quasithin.Vol2.Ch10Reselect.finite_ringAut K
   obtain ⟨-, ⟨ψ, hψ1, hψk, -⟩, ⟨hID, k, hk⟩, -⟩ := hg
   have hDE : (linearConjugationHom Q).range ≤ matrixProjectiveImage Q := by
     rintro _ ⟨g, rfl⟩
@@ -54,9 +56,9 @@ theorem outLift_of_orthogonalGates {K : Type} [Field K] [Finite K] {d : ℕ}
     have h4 : (Nat.card (Outer (matrixProjectiveDerived Q))).factorization ℓ =
         (Nat.card ψ.range).factorization ℓ := by
       rw [hout, Nat.factorization_mul (Nat.mul_ne_zero (pow_ne_zero _ two_ne_zero)
-          Nat.card_pos.ne') Subgroup.index_ne_zero_of_finite, Finsupp.add_apply,
+          Nat.card_pos.ne') Subgroup.index_ne_zero_of_finite, add_apply,
         Nat.factorization_eq_zero_of_not_dvd hE, add_zero,
-        Nat.factorization_mul (pow_ne_zero _ two_ne_zero) Nat.card_pos.ne', Finsupp.add_apply,
+        Nat.factorization_mul (pow_ne_zero _ two_ne_zero) Nat.card_pos.ne', add_apply,
         Nat.factorization_eq_zero_of_not_dvd hn1, zero_add]
     rw [h4]
     exact (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2

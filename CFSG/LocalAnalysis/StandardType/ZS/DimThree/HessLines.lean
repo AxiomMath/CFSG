@@ -13,6 +13,8 @@ public import Mathlib.Algebra.Algebra.Subalgebra.Rank
 import CFSG.RankThree.PartOne.N1322.CoreHyp
 import CFSG.RankThree.PartOne.N1322.Mono
 import Mathlib
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -36,7 +38,7 @@ theorem exists_pow_three_eq_one_not_mem_center {E : Type*} [Group E] (h27 : Nat.
         rw [CFSG.RankThree.SubgroupLists.mul_pow_eq_class_two hclass x y 3,
           show (∑ i ∈ Finset.range 3, i) = 3 from by decide,
           N1322.ext27_center_cube hE _
-            (CFSG.RankThree.SubgroupLists.commutatorElement_mem_center hclass y x), mul_one]) }
+            (central_of_class hclass y x), mul_one]) }
   have hcardker : Nat.card f.ker * Nat.card f.range = 27 := by
     rw [Subgroup.card_ker_mul_card_range f, h27]
   have hdvd : Nat.card f.range ∣ 3 := by
@@ -134,7 +136,7 @@ theorem translate_eigenspace_le_of_inv_conj_eq_smul {x g : GL (Fin 3) (ZMod p)} 
   intro u hu
   obtain ⟨w, hw, rfl⟩ := CFSG.RankThree.SubgroupLists.mem_translate.mp hu
   rw [Module.End.mem_eigenspace_iff] at hw ⊢
-  rw [Matrix.toLin'_apply] at hw ⊢
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
   have hxg : (x : Matrix (Fin 3) (Fin 3) (ZMod p)) * (g : Matrix (Fin 3) (Fin 3) (ZMod p)) =
       c • ((g : Matrix (Fin 3) (Fin 3) (ZMod p)) *
         (x : Matrix (Fin 3) (Fin 3) (ZMod p))) := by
@@ -344,7 +346,7 @@ theorem exists_eigenlines_of_inv_conj_eq_smul {x y : GL (Fin 3) (ZMod p)} {c : Z
     have hmat3 : ((x : Matrix (Fin 3) (Fin 3) (ZMod p))) ^ 3 = 1 := by
       simpa using congrArg (fun w : GL (Fin 3) (ZMod p) =>
         (w : Matrix (Fin 3) (Fin 3) (ZMod p))) hx3
-    rw [← Matrix.toLin'_pow, hmat3, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hmat3, Matrix.mulVecLin_one]
     exact Module.End.one_eq_id.symm
   obtain ⟨l, hlcase, hlne⟩ := exists_eigen_l_zl hc1 hc3 hx3'
   have hl3 : l ^ 3 = 1 := by

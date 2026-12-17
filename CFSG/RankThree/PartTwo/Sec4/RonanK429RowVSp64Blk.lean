@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalGroups.Symplectic.Simple
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.Chevalley.LangRootArithmetic
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple

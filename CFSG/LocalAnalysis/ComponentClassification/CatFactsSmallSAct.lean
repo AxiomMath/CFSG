@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bAction
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -9,26 +11,6 @@ namespace CFSG.ComponentClassification.CatFactsSmall
 
 open CFSG Subgroup CFSG.ComponentClassification.GSThmB
 open CFSG.ComponentClassification.UnbalancedLayer
-
-theorem mem_normalizer_of_conj_le {G : Type*} [Group G] {E : Subgroup G} [Finite E] {x : G}
-    (h : ∀ g ∈ E, x * g * x⁻¹ ∈ E) : x ∈ normalizer (E : Set G) := by
-  have hle : E.map (MulAut.conj x).toMonoidHom ≤ E := by
-    rintro _ ⟨g, hg, rfl⟩
-    exact h g hg
-  have heq : E.map (MulAut.conj x).toMonoidHom = E :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj x).injective])
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact hle ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨w, hw, hwy⟩ := hy
-    have : w = y := by
-      have h2 : x * w * x⁻¹ = x * y * x⁻¹ := hwy
-      simpa using h2
-    rwa [← this]
 
 variable {H : Type} [Group H] [Finite H] (h : Hyp52 H)
 
@@ -55,15 +37,6 @@ theorem oddBarConj_one_of_mem_kernel {L : Subgroup H} {g : ↥(normalizer (L : S
   simp only [coe_mul, coe_inv]
   group
 
-omit [Finite H] in
-theorem oddBarConj_of_mem {L : Subgroup H} (k : L) (hk : (k : H) ∈ normalizer (L : Set H)) :
-    oddBarConj L ⟨k, hk⟩ = MulAut.conj (k : L ⧸ pPrimeCore 2 L) := by
-  ext y
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-  rw [oddBarConj_apply_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-  rfl
-
 theorem sAct_eq_one_iff (s : h.S) : sAct h s = 1 ↔ (s : H) ∈ h.P :=
   ⟨fun hs => ⟨s.2, mem_coreActionKernel_of_oddBarConj_eq_one hs⟩,
     fun hs => oddBarConj_one_of_mem_kernel hs.2⟩
@@ -71,13 +44,6 @@ theorem sAct_eq_one_iff (s : h.S) : sAct h s = 1 ↔ (s : H) ∈ h.P :=
 theorem sAct_of_mem_J (s : h.S) (hs : (s : H) ∈ h.J) :
     sAct h s = MulAut.conj ((⟨s, hs⟩ : h.J) : OddBar h.J) :=
   oddBarConj_of_mem (L := h.J) ⟨s, hs⟩ (hyp_S_le_N h s.2)
-
-theorem isPGroup_S : IsPGroup 2 h.S := by
-  obtain ⟨R, hR⟩ := h.S_sylow
-  have hle : h.S ≤ centralizer ({h.a} : Set H) ⊓ normalizer (h.J : Set H) := h.S_le
-  have h1 : IsPGroup 2 (h.S.subgroupOf (centralizer ({h.a} : Set H) ⊓
-      normalizer (h.J : Set H))) := hR ▸ R.isPGroup
-  exact h1.of_equiv (subgroupOfEquivOfLe hle)
 
 theorem exists_sylow_D : ∃ T : Sylow 2 ↥h.J, (T : Subgroup h.J) = h.D.subgroupOf h.J := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -135,8 +101,8 @@ theorem mem_D_sup_P_iff_inner (hZ : center (OddBar h.J) = ⊥) (s : h.S) :
         h.S.mul_mem (h.S.mul_mem s.2 ht.1) (h.S.inv_mem s.2)
       exact mem_inf.2 ⟨h1, (mem_normalizer_iff.1 (hyp_S_le_N h s.2) t).1 t.2⟩
     have hxN : x ∈ normalizer ((Tb : Subgroup (OddBar h.J)) : Set (OddBar h.J)) :=
-      mem_normalizer_of_conj_le hxT
-    obtain ⟨k, hk⟩ := isPGroup_S h s
+      StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hxT
+    obtain ⟨k, hk⟩ := Hyp52.isPGroup_S h s
     have hxk : x ^ 2 ^ k = 1 := by
       have h2 : MulAut.conj (x ^ 2 ^ k) = 1 := by rw [map_pow, hx, ← map_pow, hk, map_one]
       have h3 : x ^ 2 ^ k ∈ center (OddBar h.J) := by
@@ -156,7 +122,7 @@ theorem mem_D_sup_P_iff_inner (hZ : center (OddBar h.J) = ⊥) (s : h.S) :
       have hsup : IsPGroup 2 ↥((Tb : Subgroup (OddBar h.J)) ⊔ zpowers x) :=
         IsPGroup.to_sup_of_normal_left' Tb.isPGroup hx2 (zpowers_le.2 hxN)
       have heq := Tb.maximal_isPGroup.le_of_ge hsup le_sup_left
-      exact heq (mem_sup_right (mem_zpowers x))
+      exact heq (Subgroup.mem_sup_right (mem_zpowers x))
     rw [hTb] at hxD
     obtain ⟨d, hd, rfl⟩ := hxD
     rw [SetLike.mem_coe, mem_subgroupOf] at hd
@@ -168,7 +134,7 @@ theorem mem_D_sup_P_iff_inner (hZ : center (OddBar h.J) = ⊥) (s : h.S) :
     have hs : (s : H) = ((s * dS⁻¹ : h.S) : H) * d := by
       simp [dS]
     rw [hs]
-    exact mul_mem (mem_sup_right hP) (mem_sup_left hd)
+    exact mul_mem (Subgroup.mem_sup_right hP) (Subgroup.mem_sup_left hd)
   · intro hs
     have hle : (h.D ⊔ h.P).subgroupOf h.S ≤
         (MulAut.conj : OddBar h.J →* MulAut (OddBar h.J)).range.comap (sAct h) := by

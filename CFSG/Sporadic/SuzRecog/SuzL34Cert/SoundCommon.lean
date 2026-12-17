@@ -5,6 +5,10 @@ public import CFSG.Sporadic.SuzRecog.SuzL34Cert.ChecksBase
 public import CFSG.Monster.B.Co2.IsInvA
 public import CFSG.Sporadic.SuzRecog.C1ModelT0
 public import CFSG.Sporadic.SuzRecog.ModelGroupsKit
+import CFSG.Init.Data.Array.Basic
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.SuzClF
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -17,7 +21,7 @@ theorem permOK_of_tabRep {n : ℕ} {t : Tab} {g : Equiv.Perm (Fin n)} (ht : TabR
     permOK n t = true := by
   have hrep : CFSG.Monster.B.Co2.Rep n t g := ht.2
   have hinv : CFSG.Monster.B.Co2.Rep n (CFSG.Monster.B.Co2.Native.invCand n t) g⁻¹ :=
-    CFSG.Sporadic.SuzRecog.ModelGroups.rep_invCand hrep
+    KS.Raw.rep_invCand hrep
   rw [permOK, ht.1]
   simp only [beq_self_eq_true, Bool.true_and]
   unfold CFSG.Monster.B.Co2.Native.isInvA
@@ -29,11 +33,6 @@ theorem permOK_of_tabRep {n : ℕ} {t : Tab} {g : Equiv.Perm (Fin n)} (ht : TabR
     exact (g ⟨i, hi⟩).isLt
   · rw [hrep.apply hi, hinv.apply (g ⟨i, hi⟩).isLt]
     simp
-
-theorem fixedCard_eq_filter (p : Equiv.Perm (Fin 1782)) :
-    fixedCard p = (Finset.univ.filter fun x : Fin 1782 => p x = x).card := by
-  rw [fixedCard, Nat.card_eq_fintype_card]
-  exact Fintype.card_subtype _
 
 theorem tabRep_eq_idTab {t : Tab} {g : Equiv.Perm (Fin 1782)} (ht : TabRep t g) :
     t = idTab 1782 ↔ g = 1 :=
@@ -164,27 +163,6 @@ theorem found_indexOf_of_mem {T : Array Tab} {x : Tab} (hx : x ∈ T.toList) :
   rw [decide_eq_true_eq.mpr hkey.1, beq_iff_eq.mpr hkey.2]
   rfl
 
-theorem mem_set_normalizer_of_finite {G : Type*} [Group G] {S : Set G} {g : G}
-    (hfin : S.Finite) (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) :
-    g ∈ Subgroup.normalizer S := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro x
-  constructor
-  · exact h x
-  · intro hx
-    let f : G ↪ G :=
-      ⟨fun y => g * y * g⁻¹, fun a b hab => by
-        have := congrArg (fun z => g⁻¹ * z * g) hab
-        simpa [mul_assoc] using this⟩
-    have hsub : (f '' S) ⊆ S := by
-      rintro _ ⟨y, hy, rfl⟩
-      exact h y hy
-    have heq : f '' S = S := Set.map_eq_of_subset hsub hfin
-    have hx' : f x ∈ f '' S := by rw [heq]; exact hx
-    obtain ⟨y, hy, hyx⟩ := hx'
-    have : y = x := f.injective hyx
-    rwa [this] at hy
-
 private def tbarInvs : Array Tab :=
   #[#[0, 1, 5, 4, 3, 2, 6, 7, 9, 8, 12, 13, 10, 11, 15, 14],
     #[0, 1, 4, 5, 2, 3, 6, 7, 15, 14, 11, 10, 13, 12, 9, 8]]
@@ -257,7 +235,7 @@ private theorem l1TabsClosure_parts :
       (l1Tabs ()).toList.Nodup ∧
       (allBelow (l1Tabs ()).size
         (fun k => found (indexOf (l1Tabs ())) (l1Tabs ()) (l1Tabs ())[k]!) = true) := by
-  have h := l1TabsClosureCheck_holds
+  have h := CertificateChecks.KernelSpor.SuzClF.l1TabsClosureCheck_true
   simpa only [l1TabsClosureCheck, Bool.and_eq_true, and_assoc, decide_eq_true_eq] using h
 
 instance : L1TabsClosure where
@@ -431,10 +409,6 @@ theorem enumerates_decSubgroup
   change Enumerates (tabSubgroup (decs l)) E.tabs.toList at hcl
   rwa [← decSubgroup_eq_tabSubgroup hbridge] at hcl
 
-theorem getElem!_ofFn_gen {α : Type} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos _ _ (by simpa using hi), Array.getElem_ofFn]
-
 theorem tabRep_basis_l1
     {k : Nat} (hk : k < (decs l1Decs).size) :
     TabRep (decs l1Decs)[k]! (permC 1782 (decs l1Decs)[k]!) :=
@@ -483,11 +457,11 @@ theorem l1Tabs_getElem! {i : Nat} (hi : i < (l1Tabs ()).size) :
     (l1Tabs ())[i]! = bitProd (decs l1Decs) i := by
   have hi16 : i < 16 := by simpa [l1Tabs_size] using hi
   unfold l1Tabs
-  rw [getElem!_ofFn_gen (fun i : Fin 16 => bitProd (decs l1Decs) i.val) hi16]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun i : Fin 16 => bitProd (decs l1Decs) i.val) hi16]
 
 private theorem l1Tabs_two_pow (k : Nat) (hk : k < 4) :
     (l1Tabs ())[2 ^ k]! = (decs l1Decs)[k]! := by
-  have := allBelow_eq_true.mp (L1TabsClosure.two_pow (self := inferInstance)) k hk
+  have := KS.BfsReplay.allBelow_iff.mp (L1TabsClosure.two_pow (self := inferInstance)) k hk
   rwa [beq_iff_eq] at this
 
 private theorem l1Tabs_permOK : allBelow (l1Tabs ()).size
@@ -496,7 +470,7 @@ private theorem l1Tabs_permOK : allBelow (l1Tabs ()).size
 
 private theorem l1Tabs_tabRep (k : Nat) (hk : k < (l1Tabs ()).size) :
     TabRep (l1Tabs ())[k]! (permC 1782 (l1Tabs ())[k]!) :=
-  tabRep_of_permOK (allBelow_eq_true.mp l1Tabs_permOK k hk)
+  tabRep_of_permOK (KS.BfsReplay.allBelow_iff.mp l1Tabs_permOK k hk)
 
 private theorem l1Tabs_has_id : anyBelow (l1Tabs ()).size
     (fun k => (l1Tabs ())[k]! == idTab 1782) = true :=
@@ -524,7 +498,7 @@ private theorem l1Tabs_found :
 theorem enumerates_l1Tabs :
     Enumerates (decSubgroup l1Decs) (l1Tabs ()).toList := by
   have hid : ∃ t ∈ (l1Tabs ()).toList, TabRep t (1 : Equiv.Perm (Fin 1782)) := by
-    obtain ⟨k, hk, hkEq⟩ := anyBelow_eq_true.mp l1Tabs_has_id
+    obtain ⟨k, hk, hkEq⟩ := KS.MaxD2.anyBelow_iff.mp l1Tabs_has_id
     rw [beq_iff_eq] at hkEq
     exact ⟨(l1Tabs ())[k]!, getElem!_mem hk, by rw [hkEq]; exact TabRep.idTab⟩
   refine ⟨?_, ?_, l1Tabs_nodup⟩
@@ -549,13 +523,13 @@ theorem enumerates_l1Tabs :
       obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem hta
       obtain ⟨j, hj, rfl⟩ := exists_getElem!_of_mem htb
       obtain ⟨k, hk, hkEq⟩ :=
-        anyBelow_eq_true.mp (allBelow_eq_true.mp (allBelow_eq_true.mp l1Tabs_mul i hi) j hj)
+        KS.MaxD2.anyBelow_iff.mp (KS.BfsReplay.allBelow_iff.mp (KS.BfsReplay.allBelow_iff.mp l1Tabs_mul i hi) j hj)
       rw [beq_iff_eq] at hkEq
       exact ⟨(l1Tabs ())[k]!, getElem!_mem hk, by
         rw [hkEq]; exact hra.comp hrb⟩
     · rintro a _ ⟨ta, hta, hra⟩
       obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem hta
-      obtain ⟨k, hk, hkEq⟩ := anyBelow_eq_true.mp (allBelow_eq_true.mp l1Tabs_inv i hi)
+      obtain ⟨k, hk, hkEq⟩ := KS.MaxD2.anyBelow_iff.mp (KS.BfsReplay.allBelow_iff.mp l1Tabs_inv i hi)
       rw [beq_iff_eq] at hkEq
       refine ⟨(l1Tabs ())[k]!, getElem!_mem hk, ?_⟩
       have hcomp : TabRep (comp 1782 (l1Tabs ())[i]! (l1Tabs ())[k]!)
@@ -576,7 +550,7 @@ theorem found_l1Tabs_of_mem
   obtain ⟨t', ht', hrep'⟩ := enumerates_l1Tabs.complete g hg
   have htt : t = t' := hrep.tab_eq hrep'
   obtain ⟨k, hk, hk'eq⟩ := exists_getElem!_of_mem ht'
-  have hf := allBelow_eq_true.mp l1Tabs_found k hk
+  have hf := KS.BfsReplay.allBelow_iff.mp l1Tabs_found k hk
   rwa [hk'eq, ← htt] at hf
 
 theorem mem_of_found_l1Tabs

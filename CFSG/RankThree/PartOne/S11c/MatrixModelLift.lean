@@ -9,13 +9,6 @@ namespace CFSG.RankThree.PartOne
 open CFSG CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 
-theorem center_eq_bot_of_isQuasisimple {X : Type*} [Group X] (hX : CFSG.IsQuasisimple X) :
-    Subgroup.center (X ⧸ Subgroup.center X) = ⊥ := by
-  obtain ⟨-, hsimple, a, b, hab⟩ := hX
-  rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center (X ⧸ Subgroup.center X)) with h | h
-  · exact h
-  · exact absurd ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b)) a) hab
-
 theorem le_inner_of_not_dvd_outer {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime)
     {m : ℕ} (hout : Nat.card (Outer T) ∣ m) (hpm : ¬ p ∣ m) {E : Subgroup (MulAut T)}
     (hE : IsPGroup p E) : E ≤ inner T := by
@@ -30,12 +23,6 @@ theorem le_inner_of_not_dvd_outer {T : Type} [Group T] [Finite T] {p : ℕ} (hp 
   have h3 : orderOf (π β) = 1 := (Nat.Coprime.coprime_dvd_left h1 hcop).eq_one_of_dvd h2
   rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h3
   exact h3
-
-theorem not_dvd_card_scalarKernel {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (M : Subgroup (GL ι K)) [Finite M] {d p : ℕ} (hp : p.Prime) (hpd : ¬ p ∣ d)
-    (hd : ∀ c : Kˣ, Matrix.GeneralLinearGroup.scalar ι c ∈ M → c ^ d = 1) :
-    ¬ p ∣ Nat.card ((StatedScalars ι K).subgroupOf M) :=
-  CFSG.Open.StatedAPI.not_dvd_card_statedScalars_subgroupOf M hp hpd hd
 
 theorem planeCentralizes_of_matrix_model {T : Type} [Group T] [Finite T]
     (hZ : Subgroup.center T = ⊥) {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
@@ -72,7 +59,7 @@ theorem planeCentralizes_of_matrix_model {T : Type} [Group T] [Finite T]
     exact Subgroup.mem_center_iff.1 hcen (y : GL ι K)
   have hpk : ¬ p ∣ Nat.card π.ker := by
     rw [hπker]
-    exact not_dvd_card_scalarKernel M hp hpd hd
+    exact Open.StatedAPI.not_dvd_card_statedScalars_subgroupOf M hp hpd hd
   refine planeCentralizes_of_central_lift hZ hplane hE π hπ hker hpk ?_
   intro F' U' hF'el hF'card hU'2 hnorm
   have hF''el : IsElementaryAbelian p (F'.map M.subtype) :=

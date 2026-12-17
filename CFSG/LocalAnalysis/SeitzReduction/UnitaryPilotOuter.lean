@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitaryS
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 
 public section
 
@@ -19,36 +21,7 @@ variable {f : ℕ} {K : Type} [Field K] {n : ℕ}
 
 section PrimeForm
 
-theorem odd_two_pow_add_one (hf : 1 ≤ f) : Odd (2 ^ f + 1) :=
-  (Nat.even_pow.2 ⟨even_two, by omega⟩).add_one
-
 variable (h : UnitaryFieldData 2 f K)
-
-theorem mem_inner_of_mem_primeFormD_of_pow (C : GL (Fin n) K)
-    {β : MulAut (primeFormP h (C : Matrix (Fin n) (Fin n) K))}
-    (hβD : β ∈ primeFormD h (C : Matrix (Fin n) (Fin n) K)) {k : ℕ} (hβk : β ^ 2 ^ k = 1) :
-    β ∈ inner (primeFormP h (C : Matrix (Fin n) (Fin n) K)) := by
-  set D := primeFormD h (C : Matrix (Fin n) (Fin n) K) with hD
-  set I := (inner (primeFormP h (C : Matrix (Fin n) (Fin n) K))).subgroupOf D with hI
-  set x : D ⧸ I := ((⟨β, hβD⟩ : D) : D ⧸ I) with hx
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (by
-    rw [hx, ← QuotientGroup.mk_pow]
-    have : (⟨β, hβD⟩ : D) ^ 2 ^ k = 1 := Subtype.ext (by
-      rw [SubgroupClass.coe_pow, hβk, OneMemClass.coe_one])
-    rw [this, QuotientGroup.mk_one])
-  have h2 : orderOf x ∣ 2 ^ f + 1 :=
-    (orderOf_dvd_natCard x).trans (card_primeFormD_quotient_dvd h C)
-  have hcop : Nat.Coprime (2 ^ k) (2 ^ f + 1) :=
-    Nat.Coprime.pow_left _ ((Nat.coprime_two_left).2 (odd_two_pow_add_one h.one_le))
-  have h3 : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
-  rw [orderOf_eq_one_iff, hx, QuotientGroup.eq_one_iff, hI, mem_subgroupOf] at h3
-  exact h3
-
-theorem inner_le_primeFormD (C : Matrix (Fin n) (Fin n) K) :
-    inner (primeFormP h C) ≤ primeFormD h C := by
-  intro α hα
-  obtain ⟨s, rfl⟩ := (mem_inner_primeFormP h C α).1 hα
-  exact ⟨_, rfl⟩
 
 include h in
 theorem isCyclic_ringAut : IsCyclic (K ≃+* K) := by
@@ -65,7 +38,7 @@ theorem isCyclic_map_outer_primeFormP (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 
     ker_primeFormFieldFactor h hC hn hq
   have hinn : inner P ≤ F.ker := by
     rw [hker]
-    exact inner_le_primeFormD h _
+    exact Quasithin.U31521.inner_le_primeFormD_aux h _
   set Fbar : Outer P →* (K ≃+* K) := QuotientGroup.lift (inner P) F hinn with hFbar
   set I := B.map (QuotientGroup.mk' (inner P)) with hI
   have := isCyclic_ringAut h
@@ -91,21 +64,6 @@ theorem isCyclic_map_outer_primeFormP (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 
   exact hβi
 
 end PrimeForm
-
-theorem isCyclic_map_outer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : ∀ B : Subgroup (MulAut Y), IsPGroup 2 B → IsCyclic (B.map (QuotientGroup.mk' (inner Y))))
-    (B : Subgroup (MulAut X)) (hB : IsPGroup 2 B) :
-    IsCyclic (B.map (QuotientGroup.mk' (inner X))) := by
-  set I := B.map (QuotientGroup.mk' (inner X)) with hI
-  set J := (B.map (MulAut.congr e).toMonoidHom).map (QuotientGroup.mk' (inner Y)) with hJ
-  have e1 : I.map (equivalence e).toMonoidHom = J := by
-    rw [hI, hJ, map_map, map_map]
-    rfl
-  have hcyc : IsCyclic J := hY _ (hB.map (MulAut.congr e).toMonoidHom)
-  have hcyc' : IsCyclic (I.map (equivalence e).toMonoidHom) := by rw [e1]; exact hcyc
-  exact @isCyclic_of_injective _ _ _ _ hcyc'
-    (I.equivMapOfInjective (equivalence e).toMonoidHom (equivalence e).injective).toMonoidHom
-    (MulEquiv.injective _)
 
 variable (h : UnitaryFieldData 2 f K)
 

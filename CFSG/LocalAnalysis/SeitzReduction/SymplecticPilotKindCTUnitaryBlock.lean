@@ -42,37 +42,16 @@ theorem submatrix_blockExt (he : Function.Injective e) (M : Matrix (Fin r) (Fin 
   ext i j
   rw [submatrix_apply, blockExt_apply_apply]
 
-theorem eq_of_isBlkOn_of_submatrix_eq {M M' : Matrix (Fin n) (Fin n) F} (hM : IsBlkOn e M)
-    (hM' : IsBlkOn e M') (h : M.submatrix e e = M'.submatrix e e) : M = M' := by
-  ext a b
-  by_cases hab : a ∈ Set.range e ∧ b ∈ Set.range e
-  · obtain ⟨⟨i, rfl⟩, ⟨j, rfl⟩⟩ := hab
-    exact congrFun (congrFun h i) j
-  · rw [not_and_or] at hab
-    rw [hM a b hab, hM' a b hab]
-
-theorem isBlkOn_mul {M M' : Matrix (Fin n) (Fin n) F} (hM : IsBlkOn e M) (hM' : IsBlkOn e M') :
-    IsBlkOn e (M * M') := by
-  intro a b hab
-  rw [Matrix.mul_apply]
-  rcases hab with ha | hb
-  · rw [Finset.sum_eq_single a (fun c _ hca => by
-      rw [hM a c (Or.inl ha), one_apply_ne (Ne.symm hca), zero_mul]) (by simp),
-      hM a a (Or.inl ha), one_apply_eq, one_mul, hM' a b (Or.inl ha)]
-  · rw [Finset.sum_eq_single b (fun c _ hcb => by
-      rw [hM' c b (Or.inr hb), one_apply_ne hcb, mul_zero]) (by simp),
-      hM' b b (Or.inr hb), one_apply_eq, mul_one, hM a b (Or.inr hb)]
-
 theorem blockExt_mul (he : Function.Injective e) (M M' : Matrix (Fin r) (Fin r) F) :
     blockExt he (M * M') = blockExt he M * blockExt he M' := by
-  refine eq_of_isBlkOn_of_submatrix_eq (isBlkOn_blockExt he _)
-    (isBlkOn_mul (isBlkOn_blockExt he M) (isBlkOn_blockExt he M')) ?_
+  refine LieType.Steinberg.CentralExt.SUOddFieldThree.isBlkOn_ext (isBlkOn_blockExt he _)
+    (LieType.Steinberg.CentralExt.SUOddFieldThree.isBlkOn_mul (isBlkOn_blockExt he M) (isBlkOn_blockExt he M')) ?_
   rw [submatrix_blockExt, submatrix_mul_of_isBlkOn he (isBlkOn_blockExt he M), submatrix_blockExt,
     submatrix_blockExt]
 
 theorem blockExt_one (he : Function.Injective e) :
     blockExt he (1 : Matrix (Fin r) (Fin r) F) = 1 := by
-  refine eq_of_isBlkOn_of_submatrix_eq (isBlkOn_blockExt he _) (fun _ _ _ => rfl) ?_
+  refine LieType.Steinberg.CentralExt.SUOddFieldThree.isBlkOn_ext (isBlkOn_blockExt he _) (fun _ _ _ => rfl) ?_
   rw [submatrix_blockExt, submatrix_one _ he]
 
 theorem det_blockExt (he : Function.Injective e) (M : Matrix (Fin r) (Fin r) F) :

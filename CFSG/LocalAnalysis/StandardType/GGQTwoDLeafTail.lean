@@ -7,16 +7,18 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphClassify
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphScaled
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphCommon
 public import CFSG.LocalAnalysis.StandardType.GGQTwoScalarStable
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoLin
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
-
-private lemma lr7tl_neg_one : (-1 : ZMod 3) = 2 := by decide
-
-private lemma lr7tl_one_ne_zero : (1 : ZMod 3) ≠ 0 := by decide
 
 private lemma lr7tl_scalar (D : GGQ2Lin 3) (xV : D.V)
     (hxα : ∀ j : {k // k ≠ D.a}, D.root j xV = 0)
@@ -42,7 +44,8 @@ private lemma lr7tl_scalar (D : GGQ2Lin 3) (xV : D.V)
 
 theorem ggQ2_dLeaf_stablePlane (D : GGQ2Lin 3) (hbas : D.Basis) {k : ℕ} (hk : 3 ≤ k)
     (f : Fin (2 * k) ≃ {i // i ≠ D.a})
-    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D (2 * k) i j) (xV : D.V) (hx0 : xV ≠ 0)
+    (hf : ∀ i j, D.cartan (f i) (f j) =
+        (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) (xV : D.V) (hx0 : xV ≠ 0)
     (hfix : ∀ v, (∀ g ∈ D.parab {k | k ≠ D.a}, g v = v) ↔ v ∈ Submodule.span (ZMod 3) {xV})
     (hV : Submodule.span (ZMod 3)
       (insert xV (Set.range fun i : {k // k ≠ D.a} => D.coroot i)) = ⊤)
@@ -59,10 +62,10 @@ theorem ggQ2_dLeaf_stablePlane (D : GGQ2Lin 3) (hbas : D.Basis) {k : ℕ} (hk : 
         w' (T v) ∈ Submodule.span (ZMod 3) {xV, z}) := by
   classical
   have hxα : ∀ j : {k // k ≠ D.a}, D.root j xV = 0 :=
-    ggQ2g_alpha_fixed rfl D D.a xV hfix
+    ggQ2gc_alpha_xV rfl D D.a xV hfix
   obtain ⟨π, c, hc0, hπ, w, hw, hTw⟩ := hnorm T hT hTx
   have hScaled : D.ScaledAut D.a π (fun _ => 1) :=
-    ⟨fun _ => lr7tl_one_ne_zero, fun i j => by simp [hπ i j]⟩
+    ⟨fun _ => zmod3_one_ne_zero, fun i j => by simp [hπ i j]⟩
   let Tl : D.V →ₗ[ZMod 3] D.V := T.toLinearMap
   have hTwl : ∀ i : {k // k ≠ D.a}, Tl (D.coroot i) = c • w (D.coroot (π i)) :=
     fun i => by simpa [Tl] using hTw i
@@ -77,7 +80,8 @@ theorem ggQ2_dLeaf_stablePlane (D : GGQ2Lin 3) (hbas : D.Basis) {k : ℕ} (hk : 
   ·
     let e' : Fin (2 * k + 1) ≃ D.ι := e
     have hecart' : ∀ i j : Fin (2 * k + 1),
-        D.cartan (e' i) (e' j) = CartanMatrix.D (2 * k + 1) i j := hecart
+        D.cartan (e' i) (e' j) =
+            (CartanMatrix.D (2 * k + 1)).submatrix Fin.rev Fin.rev i j := hecart
     have hcox' : D.coxeter = (ggCoxeterMatrixD (2 * k + 1)).reindex e' := hcox
     have he0' : D.a = e' ⟨0, by omega⟩ := he0
     let σf : Fin (2 * k) → {i : D.ι // i ≠ D.a} := fun i =>
@@ -99,10 +103,12 @@ theorem ggQ2_dLeaf_stablePlane (D : GGQ2Lin 3) (hbas : D.Basis) {k : ℕ} (hk : 
         have hσfj : (σf j : D.ι) = e' j.succ := rfl
         exact ⟨j, Subtype.ext (by rw [hσfj, hj])⟩
     let σ : Fin (2 * k) ≃ {i : D.ι // i ≠ D.a} := Equiv.ofBijective σf hσf_bij
-    have hσ : ∀ i j, D.cartan (σ i) (σ j) = CartanMatrix.D (2 * k) i j := by
+    have hσ : ∀ i j, D.cartan (σ i) (σ j) =
+        (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j := by
       intro i j
       have h1 := hecart' i.succ j.succ
-      change D.cartan (e' i.succ) (e' j.succ) = CartanMatrix.D (2 * k) i j
+      change D.cartan (e' i.succ) (e' j.succ) =
+          (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j
       rw [h1, ggQ2xa_D_succ_succ (by omega : 2 ≤ k) i j]
     obtain ⟨π', μ', hμ'0, hrel, hπσ, hμσ⟩ := ggQ2g_transport D D.a σ hσ hScaled
     obtain ⟨hμc, hπc⟩ := ggQ2g_scaledD (2 * k) (by omega : 6 ≤ 2 * k) π' μ' hμ'0 hrel
@@ -189,11 +195,11 @@ theorem ggQ2_dLeaf_stablePlane (D : GGQ2Lin 3) (hbas : D.Basis) {k : ℕ} (hk : 
         apply T.injective
         rw [← ht_eq, zero_smul, map_zero]
       have ht : t = 1 ∨ t = 2 := by
-        rcases CFSG.LinearAlgebra.zmod_three_eq_one_or_neg_one t ht0 with h | h
+        rcases omm_sign_eq t ht0 with h | h
         · exact Or.inl h
         · exact Or.inr (by rw [h]; exact lr7tl_neg_one)
       have hs : c = 1 ∨ c = 2 := by
-        rcases CFSG.LinearAlgebra.zmod_three_eq_one_or_neg_one c hc0 with h | h
+        rcases omm_sign_eq c hc0 with h | h
         · exact Or.inl h
         · exact Or.inr (by rw [h]; exact lr7tl_neg_one)
       have hΨy : (w⁻¹ * T) xV = t • xV := by

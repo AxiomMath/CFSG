@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Main
 public import CFSG.GH74.GLS.Stage2.Local.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,19 +15,6 @@ variable {G : Type} [Group G]
 @[expose] def vv (a b b' t : G) : G := a * (b * b' * t)
 
 @[expose] def Tcompl (a b b' t : G) : Subgroup G := zpowers (vv a b b' t) ⊔ zpowers t
-
-theorem not_mem_zpowers_of_inv_conj {v t : G} (hv : t * v * t⁻¹ = v⁻¹) (hv2 : v * v ≠ 1) :
-    t ∉ zpowers v := by
-  intro hmem
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
-  have hc : v ^ k * v = v * v ^ k := ((Commute.refl v).zpow_left k).eq
-  rw [hk] at hc
-  have h2 : t * v * t⁻¹ = v := by
-    rw [hc]; group
-  rw [h2] at hv
-  apply hv2
-  calc v * v = v * v⁻¹ := by rw [← hv]
-    _ = 1 := mul_inv_cancel v
 
 namespace Rel
 
@@ -82,7 +70,7 @@ theorem orderOf_vv (h : Rel a b a' b' t M) : orderOf (vv a b b' t) = 2 * (2 * M)
     omega
 
 theorem t_not_mem_vv (h : Rel a b a' b' t M) : t ∉ zpowers (vv a b b' t) := by
-  refine not_mem_zpowers_of_inv_conj h.t_vv ?_
+  refine not_mem_zpowers_of_inv h.t_vv ?_
   rw [h.vv_sq]
   intro e
   have h1 := h.orderOf_dl1
@@ -96,7 +84,7 @@ theorem v_pow_order (h : Rel a b a' b' t M) : vv a b b' t ^ (2 * (2 * M)) = 1 :=
 theorem D1_le_Tcompl (h : Rel a b a' b' t M) : D1 a a' t ≤ Tcompl a b b' t := by
   refine sup_le ?_ ?_
   · rw [zpowers_le, ← h.vv_sq]
-    exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_left (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_left (mem_zpowers _))
   · exact le_sup_right
 
 theorem mem_Tcompl_iff (h : Rel a b a' b' t M) {g : G} :
@@ -132,7 +120,7 @@ theorem Tcompl_inf_D2 (h : Rel a b a' b' t M) :
         rw [hg] at this
         simpa [mul_assoc] using this
       have hm : ((a * a'⁻¹) ^ j)⁻¹ * ((a * a'⁻¹) ^ j * a) ∈ D1 a a' t ⊔ D2 a a' b b' t :=
-        mul_mem (mem_sup_left (Subgroup.inv_mem _ (hd1 j))) (mem_sup_right h1)
+        mul_mem (Subgroup.mem_sup_left (Subgroup.inv_mem _ (hd1 j))) (Subgroup.mem_sup_right h1)
       have e : ((a * a'⁻¹) ^ j)⁻¹ * ((a * a'⁻¹) ^ j * a) = a := by group
       rw [e] at hm
       exact hm
@@ -153,8 +141,8 @@ theorem Tcompl_inf_D2 (h : Rel a b a' b' t M) :
         simpa [mul_assoc] using this
       have hm : (t * (a * a'⁻¹) ^ j)⁻¹ * ((t * (a * a'⁻¹) ^ j) * a) ∈
           D1 a a' t ⊔ D2 a a' b b' t :=
-        mul_mem (mem_sup_left (Subgroup.inv_mem _ (mul_mem (t_mem_D1 a a' t) (hd1 j))))
-          (mem_sup_right h1)
+        mul_mem (Subgroup.mem_sup_left (Subgroup.inv_mem _ (mul_mem (t_mem_D1 a a' t) (hd1 j))))
+          (Subgroup.mem_sup_right h1)
       have e : (t * (a * a'⁻¹) ^ j)⁻¹ * ((t * (a * a'⁻¹) ^ j) * a) = a := by group
       rw [e] at hm
       exact hm
@@ -176,9 +164,9 @@ theorem D2_sup_Tcompl (h : Rel a b a' b' t M) :
     · rw [zpowers_le]
       have : a = vv a b b' t * (b * b' * t)⁻¹ := by unfold vv; group
       have hv : vv a b b' t ∈ D2 a a' b b' t ⊔ Tcompl a b b' t :=
-        mem_sup_right (mem_sup_left (mem_zpowers _))
+        Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))
       have hs : (b * b' * t)⁻¹ ∈ D2 a a' b b' t ⊔ Tcompl a b b' t :=
-        mem_sup_left (Subgroup.inv_mem _ hs2)
+        Subgroup.mem_sup_left (Subgroup.inv_mem _ hs2)
       have hm := mul_mem hv hs
       rw [← this] at hm
       exact hm

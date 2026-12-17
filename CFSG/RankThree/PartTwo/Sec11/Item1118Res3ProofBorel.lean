@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofKFacts
 public import CFSG.RankThree.Asc83Table.E9
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -26,13 +29,6 @@ theorem pow_val_sub_six {ρ : Y} (hρ : ρ ^ 6 = 1) (i j : ZMod 6) :
   have h : ρ ^ (j - i).val * ρ ^ i.val = ρ ^ j.val := by
     rw [← pow_val_add_six hρ, sub_add_cancel]
   rw [eq_inv_mul_iff_mul_eq, ← h, ← pow_add, ← pow_add, add_comm]
-
-theorem conj_pow_of_inv {s ρ : Y} (hs : s * s = 1) (hsρ : s * ρ * s = ρ⁻¹) (k : ℕ) :
-    s * ρ ^ k * s = (ρ ^ k)⁻¹ := by
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have h : (s * ρ * s⁻¹) ^ k = s * ρ ^ k * s⁻¹ := conj_pow
-  rw [hsi, hsρ, inv_pow] at h
-  exact h.symm
 
 theorem dihedralSixLift_mul {s ρ : Y} (hs : s * s = 1) (hρ : ρ ^ 6 = 1)
     (hsρ : s * ρ * s = ρ⁻¹) (x y : DihedralGroup 6) :
@@ -86,15 +82,6 @@ end Dihedral
 section Pair
 
 variable {X : Type} [Group X]
-
-theorem conj_mul_eq (g x y : X) : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by
-  group
-
-theorem conj_inv_eq (g x : X) : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by
-  group
-
-theorem conj_conj_eq (g h x : X) : g * h * x * (g * h)⁻¹ = g * (h * x * h⁻¹) * g⁻¹ := by
-  group
 
 theorem mem_normalizer_of_conj_mem [Finite X] {D : Subgroup X} {c d g : X}
     (hgen : Subgroup.closure ({c, d} : Set X) = D) (hc : g * c * g⁻¹ ∈ D)
@@ -161,27 +148,6 @@ theorem mulAut_ext_of_config (h : InnerConfig424 X D c d K) {φ ψ : MulAut D}
   rw [hgen] at hle
   exact MulEquiv.ext fun x => hle (Subgroup.mem_top x)
 
-theorem c_not_mem_zpowers_d (h : InnerConfig424 X D c d K) : c ∉ Subgroup.zpowers d := by
-  have hDe := h.maximal.prop
-  have hc3 : c ^ 3 = 1 := hDe.2 c h.c_mem
-  rintro ⟨k, hk⟩
-  apply h.d_not_mem
-  change d ^ k = c at hk
-  have hd3 : d ^ 3 = 1 := hDe.2 d h.d_mem
-  have hk3 : ¬ (3 : ℤ) ∣ k := by
-    rintro ⟨m, rfl⟩
-    apply h.c_ne_one
-    rw [← hk, zpow_mul, zpow_ofNat, hd3, one_zpow]
-  refine ⟨k, ?_⟩
-  change c ^ k = d
-  rw [← hk, ← zpow_mul]
-  have hkk : k * k % 3 = 1 := by
-    have h1 : k % 3 = 1 ∨ k % 3 = 2 := by omega
-    rcases h1 with h1 | h1 <;> rw [Int.mul_emod, h1] <;> norm_num
-  rw [zpow_eq_zpow_emod' (k * k) hd3]
-  push_cast
-  rw [hkk, zpow_one]
-
 theorem card_autIn_le_twelve (h : InnerConfig424 X D c d K) :
     Nat.card (autIn (⊤ : Subgroup X) D) ≤ 12 := by
   classical
@@ -196,7 +162,7 @@ theorem card_autIn_le_twelve (h : InnerConfig424 X D c d K) :
     exact Subgroup.one_mem _
   have hcd : c' ∉ Subgroup.zpowers d' := by
     rintro ⟨k, hk⟩
-    exact c_not_mem_zpowers_d h ⟨k, by simpa using congrArg Subtype.val hk⟩
+    exact Res424Seven.c_not_mem_zpowers_of_config h ⟨k, by simpa using congrArg Subtype.val hk⟩
   have key : ∀ σ ∈ autIn (⊤ : Subgroup X) D, σ d' ∈ Subgroup.zpowers d' := by
     intro σ hσ
     obtain ⟨g, hN, -, rfl⟩ := mem_autIn_iff.mp hσ
@@ -207,7 +173,7 @@ theorem card_autIn_le_twelve (h : InnerConfig424 X D c d K) :
     change d ^ k = g * d * g⁻¹ at hk
     refine ⟨k, Subtype.ext ?_⟩
     simp only [SubgroupClass.coe_zpow]
-    rw [normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact hk
   have hval : ∀ σ ∈ autIn (⊤ : Subgroup X) D, σ c' ∉ Subgroup.zpowers d' ∧
       (σ d' = d' ∨ σ d' = d'⁻¹) := by
@@ -285,13 +251,6 @@ theorem card_autIn_le_twelve (h : InnerConfig424 X D c d K) :
   rw [Nat.card_prod, hC, hb] at hcard
   exact hcard
 
-omit [Finite X] in
-theorem normalizerMonoidHom_pow_apply {g : X} (hN : g ∈ Subgroup.normalizer (D : Set X))
-    (k : ℕ) (x : D) :
-    (((D.normalizerMonoidHom ⟨g, hN⟩ ^ k) x : D) : X) = g ^ k * x * (g ^ k)⁻¹ := by
-  rw [← map_pow]
-  rfl
-
 theorem nonempty_autIn_dihedral_of_borel (h : InnerConfig424 X D c d K) {a b t : X}
     (ha : a * d * a⁻¹ = d⁻¹ ∧ a * c * a⁻¹ = c) (hb : b * d * b⁻¹ = d ∧ b * c * b⁻¹ = c⁻¹)
     (ht : t * d * t⁻¹ = d ∧ t * c * t⁻¹ = c * d) :
@@ -307,9 +266,9 @@ theorem nonempty_autIn_dihedral_of_borel (h : InnerConfig424 X D c d K) {a b t :
   have hcdi : d⁻¹ * c⁻¹ = c⁻¹ * d⁻¹ := by rw [← mul_inv_rev, ← mul_inv_rev, hcd]
   set r := a * b * t with hr
   have hr_d : r * d * r⁻¹ = d⁻¹ := by
-    rw [hr, conj_conj_eq, ht.1, conj_conj_eq, hb.1, ha.1]
+    rw [hr, fzb_conj_mul, ht.1, fzb_conj_mul, hb.1, ha.1]
   have hr_c : r * c * r⁻¹ = c⁻¹ * d⁻¹ := by
-    rw [hr, conj_conj_eq, ht.2, conj_mul_eq, conj_conj_eq, conj_conj_eq, hb.2, hb.1, conj_inv_eq,
+    rw [hr, fzb_conj_mul, ht.2, conj_mul_eq_mul_conj, fzb_conj_mul, fzb_conj_mul, hb.2, hb.1, conj_inv',
       ha.2, ha.1]
   clear_value r
   have hr2_c : r ^ 2 * c * (r ^ 2)⁻¹ = d * c * d :=
@@ -375,7 +334,7 @@ theorem nonempty_autIn_dihedral_of_borel (h : InnerConfig424 X D c d K) {a b t :
   set c' : D := ⟨c, h.c_mem⟩
   set d' : D := ⟨d, h.d_mem⟩
   have hvA : ∀ x : D, ((sA x : D) : X) = a * x * a⁻¹ := fun x =>
-    normalizerMonoidHom_apply_coe haN x
+    StandardType.GGRootNorm.coe_normalizerMonoidHom haN x
   have hvR : ∀ (k : ℕ) (x : D), ((sR ^ k) x : X) = r ^ k * x * (r ^ k)⁻¹ := fun k x =>
     normalizerMonoidHom_pow_apply hrN k x
   have hsA2 : sA * sA = 1 := by
@@ -387,7 +346,7 @@ theorem nonempty_autIn_dihedral_of_borel (h : InnerConfig424 X D c d K) {a b t :
     · change ((sA (sA d') : D) : X) = d
       rw [hvA, hvA]
       change a * (a * d * a⁻¹) * a⁻¹ = d
-      rw [ha.1, conj_inv_eq, ha.1, inv_inv]
+      rw [ha.1, conj_inv', ha.1, inv_inv]
   have hr6_c : r ^ 6 * c * (r ^ 6)⁻¹ = c :=
     calc r ^ 6 * c * (r ^ 6)⁻¹ = r ^ 3 * (r ^ 3 * c * (r ^ 3)⁻¹) * (r ^ 3)⁻¹ := by
           rw [show r ^ 6 = r ^ 3 * r ^ 3 by rw [← pow_add], mul_inv_rev]; simp only [mul_assoc]
@@ -435,9 +394,9 @@ theorem nonempty_autIn_dihedral_of_borel (h : InnerConfig424 X D c d K) {a b t :
       simp only [map_mul, hsA, hsR]
     rw [e]
     refine mulAut_ext_of_config h (Subtype.ext ?_) (Subtype.ext ?_)
-    · rw [normalizerMonoidHom_apply_coe]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact hw_c
-    · rw [normalizerMonoidHom_apply_coe]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact hw_d
   set G := autIn (⊤ : Subgroup X) D
   set S' : G := ⟨sA, hsAm⟩

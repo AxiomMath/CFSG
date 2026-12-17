@@ -90,7 +90,7 @@ theorem twistedE6_level_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ
     have hσc : σ c = c := twistedE6_sigma_eq_of_fixed σ hJ' hi hu (hyeq ▸ hyΓ)
     have hxC : pinnedX TwistTag.E6.tag K (Pi.single i 1) c ∈ graphFixedRootGroup TwistTag.E6 K σ :=
       pinnedX_mem_graphFixedRootGroup_of_fixed σ (isRoot_single _ i)
-        (by rw [twistedE6_permLattice_single, hi]) hσc
+        (by rw [twKill_perm_single, hi]) hσc
     have huΓ : u ∈ twistedFixedGroup TwistTag.E6 K σ := by
       have : u = (pinnedX TwistTag.E6.tag K (Pi.single i 1) c)⁻¹ * y := by rw [hyeq]; group
       rw [this]
@@ -144,7 +144,7 @@ theorem twistedE6_level_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ
     have hpair : twistedE6PairX σ (Pi.single i 1) c =
         pinnedX TwistTag.E6.tag K (Pi.single i 1) c *
           pinnedX TwistTag.E6.tag K (Pi.single (TwistTag.E6.perm i) 1) c' := by
-      rw [twistedE6PairX, twistedE6_permLattice_single, hc']
+      rw [twistedE6PairX, twKill_perm_single, hc']
     have hyeq'' : y = twistedE6PairX σ (Pi.single i 1) c * u' := by rw [hyeq', hpair]
     have hPC : twistedE6PairX σ (Pi.single i 1) c ∈ graphFixedRootGroup TwistTag.E6 K σ :=
       twistedE6PairX_mem_graphFixedRootGroup hσσ (isRoot_single _ i) c
@@ -173,7 +173,7 @@ theorem twistedE6_level_step [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ
       Set.sdiff_subset hp))) hnG, mul_mem (mul_mem hn'C hpC) hnC, Or.inr ⟨c, hc, z, hzP,
       mul_mem (mul_mem (hΓC hn'C) hu''Γ) (inv_mem (hΓC hn'C)), ?_⟩⟩
     have e1 : n' * twistedE6PairX σ (Pi.single i 1) c * n'⁻¹ = twistedE6PairX σ γ c := by
-      rw [twistedE6PairX, twistedE6PairX, twistedE6_permLattice_single,
+      rw [twistedE6PairX, twistedE6PairX, twKill_perm_single,
         show n' * (pinnedX TwistTag.E6.tag K (Pi.single i 1) c *
             pinnedX TwistTag.E6.tag K (Pi.single (TwistTag.E6.perm i) 1) (σ c)) * n'⁻¹ =
           (n' * pinnedX TwistTag.E6.tag K (Pi.single i 1) c * n'⁻¹) *

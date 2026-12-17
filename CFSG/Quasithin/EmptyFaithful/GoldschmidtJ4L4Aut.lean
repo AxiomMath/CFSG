@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4L4Alt8
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -29,17 +32,13 @@ theorem card_mulAut_le {V : Type*} [Group V] [Finite V] (a b c : V)
   calc Nat.card (MulAut V) ≤ Nat.card V * (Nat.card V * Nat.card V) := this
     _ = Nat.card V ^ 3 := by ring
 
-theorem finite_mulAut {V : Type*} [Group V] [Finite V] : Finite (MulAut V) :=
-  Finite.of_injective (fun φ : MulAut V => (φ : V → V)) fun _ _ h => MulEquiv.ext fun x =>
-    congrFun h x
-
 theorem surjective_comp_inclusion_centralizer {G : Type*} [Group G] [Finite G]
     {V B : Subgroup G} (hV : Nat.card (MulAut V) < 20160)
     (hB : B ≤ Subgroup.normalizer (V : Set G)) (f : ↥B →* A₈) (hf : Function.Surjective f) :
     Function.Surjective (f.comp (Subgroup.inclusion
       (inf_le_left : B ⊓ Subgroup.centralizer (V : Set G) ≤ B))) := by
   have hsimple : IsSimpleGroup A₈ := alternatingGroup.isSimpleGroup (by simp)
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := finite_mulAut_82
   let ρ : ↥B →* MulAut ↥V := V.normalizerMonoidHom.comp (Subgroup.inclusion hB)
   have hkerρ : ∀ x : ↥B, x ∈ ρ.ker ↔ (x : G) ∈ Subgroup.centralizer (V : Set G) := by
     intro x

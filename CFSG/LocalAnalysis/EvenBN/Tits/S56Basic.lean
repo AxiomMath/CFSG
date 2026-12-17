@@ -104,7 +104,7 @@ theorem s56_centralizer_A_le_M (d : Data G) : centralizer (d.A : Set G) ≤ d.M 
 theorem s56_subgroupOf_ne_top : titsD.subgroupOf titsA ≠ ⊤ := by
   intro h
   have h5 : Model.parrottV 5 ∈ titsA :=
-    Model.twoF4H_le_titsA (Model.twoF4S_le_twoF4H (Model.parrottV_five.1))
+    Model.twoF4H_le_titsA (CFSG.Quasithin.twoF4S_le_twoF4H (Model.parrottV_five.1))
   have : (⟨Model.parrottV 5, h5⟩ : titsA) ∈ titsD.subgroupOf titsA := h ▸ mem_top _
   exact Model.parrottV_five.2.1 (mem_subgroupOf.1 this)
 
@@ -118,18 +118,18 @@ theorem Hyp.s56_centralizer_A (hd : d.Hyp) :
   · rw [hC]
     exact ⟨IsPGroup.of_card (n := 6) hA64, Or.inl ⟨hr, hA64⟩⟩
   · have h5 : Model.parrottV 5 ∈ titsA :=
-      Model.twoF4H_le_titsA (Model.twoF4S_le_twoF4H (Model.parrottV_five.1))
+      Model.twoF4H_le_titsA (CFSG.Quasithin.twoF4S_le_twoF4H (Model.parrottV_five.1))
     have hmem : (⟨Model.parrottV 5, h5⟩ : titsA) ∈ d.ρ.range := hr ▸ mem_top _
     obtain ⟨y, hy⟩ := hmem
     have hyρ : (d.ρ y : Equiv.Perm (Fin 1755)) = Model.parrottV 5 := congrArg Subtype.val hy
     have hCy : centralizer (d.A : Set G) = d.A ⊔ zpowers (y : G) := hC y y.2 hyρ
     have hycent : (y : G) ∈ centralizer (d.A : Set G) := by
       rw [hCy]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     have hycomm : ∀ a ∈ d.A, a * (y : G) = (y : G) * a := fun a ha =>
       mem_centralizer_iff.1 hycent a ha
     have hzA : d.z ∈ d.A := (hd.orbits_A).1.2
-    have htA : d.t ∈ d.A := mem_sup_right (mem_zpowers _)
+    have htA : d.t ∈ d.A := Subgroup.mem_sup_right (mem_zpowers _)
     have hy2C : (y : G) * (y : G) ∈ centralizer ({d.t} : Set G) := mul_mem y.2 y.2
     have hρy2 : (d.ρ ⟨(y : G) * (y : G), hy2C⟩ : Equiv.Perm (Fin 1755)) = titsZ := by
       have : (⟨(y : G) * (y : G), hy2C⟩ : centralizer ({d.t} : Set G)) = y * y := rfl

@@ -8,10 +8,10 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominato
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorSuzukiIrreducibleAction
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearFrobenius
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -75,7 +75,7 @@ theorem BenderType.suzuki_derangement_type
       rw [h0]
       exact hdiv
     have hC : (centralizer ({x} : Set K)).map ε.toMonoidHom = centralizer ({ε x} : Set _) :=
-      map_centralizer_singleton ε x
+      map_centralizer_singleton_eq ε x
     obtain ⟨hcyc, hodd⟩ := suzuki_degree_divisor_centralizer_cyclic_odd a ha (ε x) hy1 hydiv
     have hcard := suzuki_degree_divisor_entire_centralizer_exact_order a ha (ε x) hy1 hydiv
     have hder : suzukiDerangement a (ε x) := suzuki_degree_divisor_derangement a (ε x) hy1 hydiv

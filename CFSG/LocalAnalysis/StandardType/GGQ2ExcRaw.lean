@@ -209,3 +209,45 @@ open ExcRaw in
 end
 
 end CFSG.StandardType.GGQ2Frame
+
+end
+
+namespace CFSG.StandardType.GGQ2Frame.ExcRaw
+
+public theorem root_reflection (m : Fin 6) (t u : Root m) (v : V m) :
+    root m t (reflection m u v) = root m t v - (pairing m t u : ZMod 3) * root m u v := by
+  rw [reflection_apply, map_sub, map_smul, pairing_eq, smul_eq_mul,
+    mul_comm ((root m u) v) ((pairing m t u : ZMod 3))]
+
+end CFSG.StandardType.GGQ2Frame.ExcRaw
+
+namespace CFSG.ExcExtK
+open CFSG.StandardType.GGQ2Frame
+open CFSG.StandardType.GGQ2Frame.ExcRaw
+variable {m : Fin 6}
+
+public theorem ls_refl_refl (u : Root m) (v : V m) : reflection m u (reflection m u v) = v :=
+  Module.involutive_reflection (root_coroot m u) v
+
+end CFSG.ExcExtK
+
+namespace CFSG.StandardType.GGQ2Frame
+
+public theorem ker_rootMap_le_cent (m : Fin 6) (c : Finset (ExcRaw.Root m)) :
+    LinearMap.ker (ExcRaw.rootMap m c) ≤ ExcRaw.cent m c := by
+  intro v hv
+  simp only [ExcRaw.cent, Submodule.mem_iInf, LinearMap.mem_ker]
+  intro i hi
+  have h := congrFun (LinearMap.mem_ker.mp hv) i
+  simpa [ExcRaw.rootMap, hi] using h
+
+end CFSG.StandardType.GGQ2Frame
+
+namespace CFSG.StandardType.GGQ2Frame.ExcRaw
+variable {m : Fin 6}
+
+public theorem mem_cent_iff {c : Finset (Root m)} {w : V m} :
+    w ∈ cent m c ↔ ∀ i ∈ c, root m i w = 0 := by
+  simp only [cent, Submodule.mem_iInf, LinearMap.mem_ker]
+
+end CFSG.StandardType.GGQ2Frame.ExcRaw

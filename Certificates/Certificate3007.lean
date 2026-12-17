@@ -18,6 +18,6 @@ theorem certificate3007 : (∀ u ∈ extraWs,
         bFive = List.replicate 5 (1, true))
     ∧ (∀ p ∈ deltaWalks,
       PresentedGroup.mk {r : FreeGroup (Fin 2) | r ∈ coverWs.map FreeGroup.mk} (FreeGroup.mk p.1) ∈
-        genSub {r : FreeGroup (Fin 2) | r ∈ coverWs.map FreeGroup.mk} (subsetOf 2 [1])) := ⟨relations, words, delta⟩
+        genSub {r : FreeGroup (Fin 2) | r ∈ coverWs.map FreeGroup.mk} (subsetOf 2 [1])) := ⟨CertificateChecks.KernelL34H.relations, words, delta⟩
 
 end Certificates

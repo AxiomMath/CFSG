@@ -5,8 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTypeRank
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedL34
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitReduction
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -54,12 +52,16 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2022
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -112,16 +114,6 @@ theorem not_commute_mod_of_not_mem_zStarIn {C K : Subgroup G} (hKC : K ≤ C) {k
     simp
   rw [e]
   exact hy
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers' {x y : G} (hx : x * x = 1) (hy : y ∈ zpowers x) :
-    y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hx, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hx, one_zpow, one_mul, zpow_one]
 
 theorem exists_involution_of_swap {C K : Subgroup G} {t z k : G} (hKC : K ≤ C)
     (hK : IsPComponent 2 (K.subgroupOf C)) (hK'C : conjugate K t ≤ C)
@@ -184,7 +176,7 @@ theorem exists_involution_of_swap {C K : Subgroup G} {t z k : G} (hKC : K ≤ C)
       omega
     rw [hmo] at hr2odd
     obtain ⟨j, hj⟩ := hr2odd
-    refine ⟨r ^ m, pow_mem (mul_mem (mem_sup_left hkK) (mem_sup_right hk'K')) m, ?_, ?_, ?_⟩
+    refine ⟨r ^ m, pow_mem (mul_mem (Subgroup.mem_sup_left hkK) (Subgroup.mem_sup_right hk'K')) m, ?_, ?_, ?_⟩
     · rw [← pow_add, ← hm, pow_orderOf_eq_one]
     · have h1 : t * r ^ m * t⁻¹ = (r ^ m)⁻¹ := by
         rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply, htr, inv_pow]
@@ -196,7 +188,7 @@ theorem exists_involution_of_swap {C K : Subgroup G} {t z k : G} (hKC : K ≤ C)
       obtain ⟨i, h, hh, hwh⟩ := mem_zpowers_sup (fun y hy => by
         obtain ⟨l, rfl⟩ := mem_zpowers_iff.mp hy
         exact (Commute.zpow_right (show Commute t z from (hzC t htC).symm) l).eq) hw
-      rcases eq_one_or_eq_of_mem_zpowers' ht (zpow_mem (mem_zpowers t) i) with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht (zpow_mem (mem_zpowers t) i) with h1 | h1
       ·
         rw [h1, one_mul] at hwh
         apply hrP
@@ -205,7 +197,7 @@ theorem exists_involution_of_swap {C K : Subgroup G} {t z k : G} (hKC : K ≤ C)
           group
         rw [hrm]
         refine mul_mem ?_ (pow_mem (inv_mem (hOP _ hr2)) j)
-        rcases eq_one_or_eq_of_mem_zpowers' hz hh with h2 | h2
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz hh with h2 | h2
         · rw [hwh, h2]
           exact one_mem _
         · rw [hwh, h2]
@@ -215,14 +207,14 @@ theorem exists_involution_of_swap {C K : Subgroup G} {t z k : G} (hKC : K ≤ C)
         apply hne
         have hK'N := (commutator_le_of_ne hKC hK'C hK hK' hne).2
         have hzN : z ∈ normalizer (K : Set G) :=
-          mem_normalizer_of_commute fun y hy => hzC y (hKC hy)
+          sec35_mem_normalizer_of_comm fun y hy => hzC y (hKC hy)
         have hrN : r ^ m ∈ normalizer (K : Set G) :=
           pow_mem (mul_mem (le_normalizer hkK) (hK'N hk'K')) m
         have htN : t ∈ normalizer (K : Set G) := by
           have : t = r ^ m * h⁻¹ := by rw [hwh]; group
           rw [this]
           exact mul_mem hrN (inv_mem ((zpowers_le.mpr hzN) hh))
-        exact (conjugate_eq_self htN).symm
+        exact (CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer htN).symm
   ·
     exfalso
     apply hrP
@@ -231,15 +223,6 @@ theorem exists_involution_of_swap {C K : Subgroup G} {t z k : G} (hKC : K ≤ C)
         pow_orderOf_eq_one, one_mul]
     rw [hrr]
     exact hOP _ (pow_mem hr2 _)
-
-omit [Finite G] in
-theorem mem_four_of_mem_sup {t z x : G} (ht : t * t = 1) (hz : z * z = 1) (htz : t * z = z * t)
-    (hx : x ∈ zpowers t ⊔ zpowers z) : x = 1 ∨ x = t ∨ x = z ∨ x = t * z := by
-  obtain ⟨i, h, hh, rfl⟩ := mem_zpowers_sup (fun y hy => by
-    obtain ⟨l, rfl⟩ := mem_zpowers_iff.mp hy
-    exact (Commute.zpow_right (show Commute t z from htz) l).eq) hx
-  rcases eq_one_or_eq_of_mem_zpowers' ht (zpow_mem (mem_zpowers t) i) with h1 | h1 <;>
-    rcases eq_one_or_eq_of_mem_zpowers' hz hh with h2 | h2 <;> rw [h1, h2] <;> simp
 
 theorem exists_four_le_of_two_le_pRank {K : Subgroup G} (h : 2 ≤ pRank 2 ↥K) :
     ∃ W ≤ K, IsElemTwo W ∧ Nat.card W = 4 := by
@@ -258,7 +241,7 @@ theorem l2_type_facts {C K : Subgroup G} (hKC : K ≤ C) (hK : IsPComponent 2 (K
     (h : Blueprint.LieModel (K ⧸ pPrimeCore 2 K) .PSL 2 p f) :
     (∀ x ∈ K, x * x = 1 → x ∈ zStarIn K → x = 1) ∧ pRank 2 ↥K = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hs : IsSimpleGroup (K ⧸ pPrimeCore 2 K) := isSimpleGroup_of_lieModel_psl_two h
+  have hs : IsSimpleGroup (K ⧸ pPrimeCore 2 K) := Blueprint.LieModel.isSimpleGroup_psl_two h
   obtain ⟨-, -, hq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K C hKC).mp hK
   obtain ⟨-, -, a, b, hab⟩ := id hq
   have hnab : ∃ x y : K ⧸ pPrimeCore 2 K, x * y ≠ y * x := by
@@ -272,7 +255,7 @@ theorem l2_type_facts {C K : Subgroup G} (hKC : K ≤ C) (hK : IsPComponent 2 (K
       exact absurd ((mem_center_iff.mp (h1 ▸ mem_top x)) y).symm hxy
   refine ⟨fun x hxK hx2 hxZ => ?_, ?_⟩
   · obtain ⟨x', hx', rfl⟩ := hxZ
-    rw [Sol78.fusionZStar_eq_comap, SetLike.mem_coe, mem_comap, hcen, mem_bot,
+    rw [GrS4.fusionZStar_eq_comap_pPrimeCore, SetLike.mem_coe, mem_comap, hcen, mem_bot,
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx'
     have hodd : Odd (orderOf x') :=
       (Nat.coprime_two_left.mp pPrimeCore_coprime_card).of_dvd_nat
@@ -354,16 +337,9 @@ theorem exists_involution_of_two_le_pRank {K : Subgroup G} {t z : G} (ht : t * t
   · exact ⟨w₀, hw₀K, hw₀2, hw₀t, hw₀⟩
 
 omit [Finite G] in
-theorem conjugate_conjugate_self {K : Subgroup G} {t : G} (ht : t * t = 1) :
-    conjugate (conjugate K t) t = K := by
-  rw [conjugate_conjugate'', ht]
-  ext y
-  simp [conjugate]
-
-omit [Finite G] in
 theorem mem_coreActionKernel_of_commute {L : Subgroup G} {c : G} (h : ∀ l ∈ L, c * l = l * c) :
     c ∈ coreActionKernel L := by
-  refine mem_coreActionKernel.mpr ⟨mem_normalizer_of_commute h, fun j hj => ?_⟩
+  refine mem_coreActionKernel.mpr ⟨sec35_mem_normalizer_of_comm h, fun j hj => ?_⟩
   rw [show j⁻¹ * c⁻¹ * j * c = j⁻¹ * c⁻¹ * (j * c) by group, ← h j hj]
   rw [show j⁻¹ * c⁻¹ * (c * j) = 1 by group]
   exact one_mem _
@@ -426,7 +402,7 @@ theorem false_of_ne_of_setting (hS : SchreierFor Blueprint.Catalog)
     intro hzt w hw hw2 hwt hwn
     have htn : t ∉ zpowers z := by
       intro h
-      rcases eq_one_or_eq_of_mem_zpowers' hz2 h with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 h with h1 | h1
       · exact ht1 h1
       · exact hzt h1.symm
     obtain ⟨hB, hBc⟩ := elemTwo_zpowers_sup ht2 (isElemTwo_zpowers hz2) (fun y hy => by
@@ -457,7 +433,7 @@ theorem false_of_ne_of_setting (hS : SchreierFor Blueprint.Catalog)
     have hKt : ∀ k ∈ K, k * t = t * k := fun k hk => by
       rw [← hzt]
       exact mem_centralizer_singleton_iff.mp (hKz hk)
-    have hKker : K ≤ coreActionKernel L := fun k hk => hker k (mem_sup_left hk) (hKt k hk)
+    have hKker : K ≤ coreActionKernel L := fun k hk => hker k (Subgroup.mem_sup_left hk) (hKt k hk)
     rcases htype with ⟨p, f, hp, hp2, hf, hL⟩ | hL
     · obtain ⟨hinv, hrank⟩ := l2_type_facts hKz hKp hp hp2 hf hL
       obtain ⟨W, hWK, hW, hW4⟩ := exists_four_le_of_two_le_pRank hrank.ge
@@ -475,15 +451,15 @@ theorem false_of_ne_of_setting (hS : SchreierFor Blueprint.Catalog)
       exact hE8 E hE (hEK.trans hKker)
   by_cases hKt : conjugate K t = K
   ·
-    have htN : t ∈ normalizer (K : Set G) := mem_normalizer_of_conjugate_eq hKt
+    have htN : t ∈ normalizer (K : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hKt
     rcases htype with ⟨p, f, hp, hp2, hf, hL⟩ | hL
     · obtain ⟨hinv, hrank⟩ := l2_type_facts hKz hKp hp hp2 hf hL
       have hzK' : z ∉ K := fun h => hz1 (hinv z h hz2 (hzZK h))
       obtain ⟨w, hwK, hw2, hwt, hwn⟩ :=
         exists_involution_of_two_le_pRank ht2 hz2 htz htN hzK' hzcK hrank.ge
-      exact hfin hzt w (mem_sup_left hwK) hw2 hwt hwn
+      exact hfin hzt w (Subgroup.mem_sup_left hwK) hw2 hwt hwn
     · obtain ⟨w, hwK, hw2, hwt, hwZ, hwk⟩ := hL34 G K t hperf hL ht2 htN
-      refine hfin hzt w (mem_sup_left hwK) hw2 hwt fun hw => ?_
+      refine hfin hzt w (Subgroup.mem_sup_left hwK) hw2 hwt fun hw => ?_
       have hzk : z ∈ coreActionKernel K := mem_coreActionKernel_of_commute hzcK
       rcases mem_four_of_mem_sup ht2 hz2 htz hw with h | h | h | h
       · exact hwZ (h ▸ one_mem _)
@@ -538,7 +514,7 @@ theorem isPComponent_eq_of_setting (hS : SchreierFor Blueprint.Catalog)
   set T₀ := gsFixedLayer L z with hT₀
   obtain ⟨eT⟩ := nonempty_fusionZStar_equiv_of_quotient_equiv φ
   have htypeT : IsL34Type (T₀ ⧸ Open.fusionZStar T₀) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eT.symm htypeL
+    Blueprint.LieModel.of_mulEquiv eT.symm htypeL
   obtain ⟨M, hMz, hMp, hTMM, hTMpc⟩ :=
     UGSChain.exists_orbit_component_of_le_pLayer hto htz hTtz hTpc hTE
   have hTK : T₀ ≤ (M ⊔ conjugate M t) ⊓ centralizer ({t} : Set G) :=
@@ -559,7 +535,7 @@ theorem isPComponent_eq_of_setting (hS : SchreierFor Blueprint.Catalog)
     · exfalso
       obtain ⟨-, hrank⟩ := l2_type_facts hKz hKp hp hp2 hf hL
       have h3 := three_le_pRank_of_l34 htypeT
-      have h4 := pRank_le_of_le hTK'
+      have h4 := GH74.GLS.C3.Layer1.Back.pRank_mono' hTK'
       omega
     · exact hL
   have hTKK : T₀ ≤ (K ⊔ conjugate K t) ⊓ centralizer ({t} : Set G) := by
@@ -592,7 +568,7 @@ theorem isPComponent_eq_of_setting (hS : SchreierFor Blueprint.Catalog)
     have e : K ≃* conjugate K g := K.equivMapOfInjective _ (MulAut.conj g⁻¹).injective
     obtain ⟨e'⟩ := nonempty_fusionZStar_equiv_of_mulEquiv' e
     have htypeKg : IsL34Type (conjugate K g ⧸ Open.fusionZStar (conjugate K g)) :=
-      LieType.CurtisTits.lieModel_of_mulEquiv e' htypeK
+      Blueprint.LieModel.of_mulEquiv e' htypeK
     exact false_of_ne_of_setting hS hU hheld hSol hGW hMax hL34 hset' hzQ hz hKz hKp hTK' hKgz
       hKgp (Or.inr htypeKg) hne hKt
   set N₀ := ⨆ (g : G) (_ : g ∈ centralizer ({z} : Set G)), conjugate T₀ g with hN₀
@@ -608,13 +584,13 @@ theorem isPComponent_eq_of_setting (hS : SchreierFor Blueprint.Catalog)
     rw [Subgroup.map_iSup]
     refine iSup_le fun hg => le_iSup_of_le (g * c) (le_iSup_of_le (mul_mem hg hc) ?_)
     show conjugate (conjugate T₀ g) c ≤ conjugate T₀ (g * c)
-    rw [conjugate_conjugate'']
+    rw [GF2Type.CenterFour.cj_conj_conj]
   have hN₀N : ∀ c ∈ centralizer ({z} : Set G), c ∈ normalizer (N₀ : Set G) := by
     intro c hc
-    apply mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     refine le_antisymm (hCN₀ c hc) ?_
     calc N₀ = conjugate (conjugate N₀ c⁻¹) c := by
-          rw [conjugate_conjugate'', inv_mul_cancel]
+          rw [GF2Type.CenterFour.cj_conj_conj, inv_mul_cancel]
           ext y
           simp [conjugate]
       _ ≤ conjugate N₀ c := map_mono (hCN₀ c⁻¹ (inv_mem hc))

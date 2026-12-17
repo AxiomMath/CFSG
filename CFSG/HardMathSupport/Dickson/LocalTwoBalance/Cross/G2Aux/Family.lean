@@ -68,7 +68,7 @@ theorem localTwoCrossFamCat_G2_of_inner {p : ℕ} (hp : p.Prime) (hp35 : p = 3 �
           (card_fixSubfield_cast q.prime_p q.exponent_pos hK' hp hσp).symm hd6
       have hdvd : ∀ σ : K ≃+* K, orderOf σ = p →
           ¬ Nat.Coprime p (Nat.card (adjointGroup Tag.G2 (fixSubfield σ))) :=
-        fun σ hσp => not_coprime_card_adjointG2_of_dvd_pow_six (fixSubfield σ) hp (hdf σ hσp)
+        fun σ hσp => Timmesfeld.LocalTwo.not_coprime_card_adjointG2_of_dvd_pow_six (fixSubfield σ) hp (hdf σ hσp)
       by_cases h2 : q.p = 2
       · have hK2 : Nat.card K = 2 ^ q.exponent := by rw [hK', h2]
         have hf2 : 2 ≤ q.exponent := by
@@ -112,7 +112,7 @@ theorem localTwoCrossFamCat_G2_of_inner {p : ℕ} (hp : p.Prime) (hp35 : p = 3 �
               hK' .G2 (Or.inr ⟨rfl, h3⟩)).1
           exact fieldCoreAt_of_oddInnerField q.prime_p h2 q.exponent_pos K hK' hNF hp hdvd
             hxord hxo
-    · exact Or.inl (elemAbelian_card_eq_one_of_not_dvd hp (not_dvd_card_adjointG2 K hp hpK hd6))
+    · exact Or.inl (elemAbelian_card_eq_one_of_not_dvd hp (Timmesfeld.LocalTwo.not_dvd_card_adjointG2 K hp hpK hd6))
   exact isLocallyBalancedAbs_two_of_model e hp hinj hin' hout
 
 end CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.G2Aux

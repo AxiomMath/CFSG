@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Plane
 public import CFSG.HardMathSupport.Foote.Proving.PSL4FivePart
 public import CFSG.LieType.Chevalley.GraphFixedOrbitCollection
 public import CFSG.LieType.Chevalley.SylowOpposition
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -123,7 +124,7 @@ theorem closure_centralizers_eq_top_of_frame {τ : Tag} {K : Type} [Field K] [Fi
     exact ((hcomm' a a).zpow_left i).zpow_right j
   have heE' := heE
   rw [hEg] at heE'
-  obtain ⟨_, ⟨i, hi0⟩, _, ⟨j, hj0⟩, hce⟩ := exists_mul_of_mem_sup_of_commute hzc heE'
+  obtain ⟨_, ⟨i, hi0⟩, _, ⟨j, hj0⟩, hce⟩ := s16c1610_mem_sup_of_commute hzc heE'
   simp only at hi0 hj0
   rw [← hi0, ← hj0] at hce
   have hi : orderOf (a ^ i) = p := by

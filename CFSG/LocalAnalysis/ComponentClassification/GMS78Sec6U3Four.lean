@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6U3FourCases
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveReduce
 import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6QuasiC
 import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6NotNormalC
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -52,7 +54,7 @@ theorem exists_setting310_sup
     infer_instance
   have heven : Even (Nat.card (centralizer (A : Set X) ⊓ H : Subgroup X)) := by
     have hR1 : R ≠ ⊥ :=
-      AS76b.isSylowOf_ne_bot_of_even hR (AS76b.tightlyEmbedded_centralizer hstd).1
+      AS76b.isSylowOf_ne_bot_of_even hR (standardComponentIsStandard.tightlyEmbedded_centralizer hstd).1
     have h2R : 2 ∣ Nat.card R := by
       rcases hR.isPGroup.card_eq_or_dvd with h | h
       · exact absurd (Subgroup.card_eq_one.mp h) hR1
@@ -74,7 +76,7 @@ theorem exists_setting310_sup
       rw [le_antisymm hAX (subgroupOf_eq_top.mp h)]
       infer_instance
   have hrank₁ : 2 ≤ Open.pRank 2 (centralizer ((A.subgroupOf H : Subgroup ↥H) : Set ↥H)) := by
-    obtain ⟨U, hUK, hU, hU4⟩ := RankTwoSporadic.exists_four_le_of_two_le_pRank hH.rank
+    obtain ⟨U, hUK, hU, hU4⟩ := Asc75.exists_card_four hH.rank
     obtain ⟨c, -, hcU⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hR
       (fun v => ⟨1, Subtype.ext (by simpa using hU.2 v v.2)⟩) hUK
     have hEG₁ : rightConjugate U c ≤ H := hcU.trans hRG₁
@@ -184,7 +186,7 @@ theorem false_of_four_of_standard
   have hT₀2 : IsPGroup 2 ((T ⊓ centralizer (L : Set G)).subgroupOf (centralizer (K : Set G))) :=
     (h3.sylow.isPGroup.to_le inf_le_left).comap_subtype
   obtain ⟨Rb, hR, hTR⟩ :=
-    AS76b.exists_isSylowOf_le oddQuotImageC_T₀_le_centralizer (hT₀2.map (QuotientGroup.mk' _))
+    RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge oddQuotImageC_T₀_le_centralizer (hT₀2.map (QuotientGroup.mk' _))
   have hno : ∀ x : u3G₁Bar K, ¬ rightConjugate Rb x ≤ Xb := by
     intro x hx
     obtain ⟨E, hET, -, hE4⟩ := h3.exists_four_le

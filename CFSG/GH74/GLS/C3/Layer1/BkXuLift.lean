@@ -29,7 +29,7 @@ theorem mem_sup_of_actHom_mem_range {L M : Subgroup G} (hLM : L ≤ M)
   rw [Back.actHom_ker hLn, Subgroup.mem_subgroupOf] at h2
   have e : u = (u * (l : G)⁻¹) * l := by group
   rw [e]
-  exact (L ⊔ CMK M L).mul_mem (mem_sup_right h2) (mem_sup_left l.2)
+  exact (L ⊔ CMK M L).mul_mem (Subgroup.mem_sup_right h2) (Subgroup.mem_sup_left l.2)
 
 theorem not_le_centralizerSection_of_xu {x u : G} {K M : Subgroup G}
     (hCM : centralizer ({x} : Set G) ≤ M) (hLn : ∀ m ∈ M, ∀ k ∈ K, m * k * m⁻¹ ∈ K)
@@ -124,9 +124,9 @@ theorem not_le_centralizerSection_of_xu {x u : G} {K M : Subgroup G}
         exact absurd hodd' (by decide)
     have hk1 : (QuotientGroup.mk k : kBar K) = 1 := orderOf_eq_one_iff.1 h1
     have hkO : (k : G) ∈ pPrimeCoreOf 2 K :=
-      Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨k.2, (QuotientGroup.eq_one_iff _).1 hk1⟩
+      Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨k.2, (QuotientGroup.eq_one_iff _).1 hk1⟩
     have hodd2 : Odd (orderOf (k : G)) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) (Subgroup.orderOf_dvd_natCard _ hkO)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) (Subgroup.orderOf_dvd_natCard _ hkO)
     rw [hkg, hg2] at hodd2
     exact absurd hodd2 (by decide)
   have hDle : D ≤ pPrimeCoreOf 2 (centralizer ({x, u} : Set G)) :=
@@ -136,7 +136,7 @@ theorem not_le_centralizerSection_of_xu {x u : G} {K M : Subgroup G}
   have hcent : ∀ y : kBar K, (QuotientGroup.mk c : kBar K) * y = y * QuotientGroup.mk c := by
     intro y
     induction y using QuotientGroup.induction_on with | H l => ?_
-    obtain ⟨_, hc⟩ := Back.Setup91.mem_pPrimeCoreOf_iff.1 (hcomm l l.2)
+    obtain ⟨_, hc⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 (hcomm l l.2)
     have h2 : (⁅(l : G), (c : G)⁆) = ((⁅l, c⁆ : ↥K) : G) := rfl
     have h4 : ⁅(QuotientGroup.mk' (pPrimeCore 2 ↥K)) l, (QuotientGroup.mk' (pPrimeCore 2 ↥K)) c⁆
         = 1 := by

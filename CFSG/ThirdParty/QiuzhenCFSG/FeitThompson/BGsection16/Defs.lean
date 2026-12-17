@@ -428,3 +428,101 @@ public structure CFSG.Section16SupportData (G : Type*) [Group G] where
   ∃ P : Section16SupportData G, P ∈ support ∧ section16TypeII P.M P.H
 
 end Notation
+
+namespace CFSG.Section12
+universe u
+
+public theorem theorem_12_10_centralizer_le_of_tiWithNormalizer
+    {G : Type u} [Group G]
+    {X : Set G} {N : Subgroup G} {y : G}
+    (hTI : section16TISubsetWithNormalizer X N)
+    (hyX : y ∈ X) (hyne : y ≠ 1) :
+    Subgroup.centralizer ({y} : Set G) ≤ N := by
+  intro c hc
+  rcases hTI with ⟨hTI, hNorm⟩
+  have hyConj : y ∈ section16ConjugateSet X c := by
+    refine ⟨y, hyX, ?_⟩
+    have hcomm : c * y = y * c :=
+      Subgroup.mem_centralizer_singleton_iff.mp hc
+    have hfix : c * y * c⁻¹ = y := by
+      rw [hcomm]
+      simp [mul_assoc]
+    exact hfix.symm
+  have hcNorm : c ∈ Subgroup.normalizer X := by
+    rcases hTI c with hsame | hsmall
+    · change ∀ z : G, z ∈ X ↔ c * z * c⁻¹ ∈ X
+      intro z
+      constructor
+      · intro hz
+        have hzConj : c * z * c⁻¹ ∈ section16ConjugateSet X c :=
+          ⟨z, hz, rfl⟩
+        rw [hsame] at hzConj
+        exact hzConj
+      · intro hz
+        rw [← hsame] at hz
+        rcases hz with ⟨w, hw, hwz⟩
+        have hzw : z = w := by
+          calc
+            z = c⁻¹ * (c * z * c⁻¹) * c := by group
+            _ = c⁻¹ * (c * w * c⁻¹) * c := by rw [hwz]
+            _ = w := by group
+        simpa [hzw] using hw
+    · have hyOne : y ∈ ({1} : Set G) := hsmall ⟨hyX, hyConj⟩
+      exact False.elim (hyne (by simpa using hyOne))
+  simpa [hNorm] using hcNorm
+
+end CFSG.Section12
+
+namespace CFSG.Section8
+universe u
+
+public theorem sourceTypeP_left_isHall_of_right_hall
+    {G : Type u} [Group G] [Finite G]
+    {M H K : Subgroup G}
+    (hcomp : section12ComplementIn M H K)
+    (hHnormal : (H.subgroupOf M).Normal)
+    (hKHall : section16HallSubgroupOf K M) :
+    IsHallSubgroup (subgroupPrimeSet H) (H.subgroupOf M) := by
+  classical
+  let : (H.subgroupOf M).Normal := hHnormal
+  have hcomp' : (K.subgroupOf M).IsComplement' (H.subgroupOf M) :=
+    section8ComplementIn_isComplement'_subgroupOf
+      (M := M) (K := H) (L := K) hcomp
+  rcases hcomp with ⟨hHM, _hKM, _hsup, _hdisj⟩
+  rcases hKHall with ⟨_hKM, hKHallSub⟩
+  refine isHallSubgroup_of (G := M) (π := subgroupPrimeSet H)
+    (H := H.subgroupOf M) ?_ ?_
+  · intro p hpH
+    have hcardH : Nat.card (H.subgroupOf M) = Nat.card H :=
+      rankThree_card_subgroupOf_eq H M hHM
+    simpa [subgroupPrimeSet, hcardH] using hpH
+  · intro p hpH hpidxH
+    have hpKcard : p.val ∣ Nat.card (K.subgroupOf M) := by
+      simpa [hcomp'.index_eq_card] using hpidxH
+    have hpKπ : p ∈ subgroupPrimeSet K :=
+      hKHallSub.p_in_pi_of_p_dvd_card p hpKcard
+    have hpHcard : p.val ∣ Nat.card (H.subgroupOf M) := by
+      have hcardH : Nat.card (H.subgroupOf M) = Nat.card H :=
+        rankThree_card_subgroupOf_eq H M hHM
+      simpa [subgroupPrimeSet, hcardH] using hpH
+    have hpKidx : p.val ∣ (K.subgroupOf M).index := by
+      simpa [hcomp'.symm.index_eq_card] using hpHcard
+    exact (hKHallSub.p_in_pi_of_p_dvd_index p hpKidx) hpKπ
+
+end CFSG.Section8
+
+namespace CFSG.Section10
+universe u
+
+public theorem nat_prime_card_of_section16HasPrimeOrder
+    {G : Type u}
+    [Group G]
+    [Finite G]
+    {H : Subgroup G}
+    (h : section16HasPrimeOrder H) :
+    Nat.Prime (Nat.card H) := by
+  rcases h with ⟨p, hp⟩
+  rw [hp]
+  exact p.property
+
+end CFSG.Section10

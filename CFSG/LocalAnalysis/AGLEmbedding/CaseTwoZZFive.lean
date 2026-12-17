@@ -16,17 +16,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.PreuniquenessRankFour.Helpers
 open CFSG.RankThreeCoreUniqueness.Helpers
 
-private theorem eq_bot_of_commutator_eq_of_isSolvable {Y : Type*} [Group Y] {J : Subgroup Y}
-    (hJ : ⁅J, J⁆ = J) (hs : Group.IsSolvable J) : J = ⊥ := by
-  have : Group.IsPerfect J := Subgroup.isPerfect_iff.mpr hJ
-  obtain ⟨n, hn⟩ := hs.solvable
-  rw [Group.IsPerfect.derivedSeries_eq_top] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : (⟨x, hx⟩ : J) ∈ (⊤ : Subgroup J) := Subgroup.mem_top _
-  rw [hn, Subgroup.mem_bot] at h1
-  exact (Subgroup.mem_bot).mpr (congrArg Subtype.val h1)
-
 section Data
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subgroup G}
@@ -55,7 +44,7 @@ theorem D1CaseTwoDataAt.coprime_card_of_perfect (hAut : KFactCycAut) (hS : KFact
     hd.cfg.red.isSimpleGroup_of_isCyclic hd.cfg.catalog hL₁ (hd.cyclic L₁ hL₁)
   obtain ⟨hUP, -, hloc⟩ := hKL p L₁ hiso
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL₁.2.1
+    (IsSubnormal.mathlib hL₁.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨t, ht, htp, -⟩ :=
     exists_mem_sylow_inf_component hp hd.cfg.red.ne_two hd.cfg.red.core_eq_bot Rbar hL₁

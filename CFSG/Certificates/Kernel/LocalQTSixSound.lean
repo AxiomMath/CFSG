@@ -44,16 +44,6 @@ theorem s4051 (G0 Ga Gb R : List P6) {n0 na nb m k0 ka kb : ℕ} {C0 Ca Cb CR : 
           (Gb.map R6.enc).all (conjIn (R6.enc τ) Lb) = true) := by
   exact s4051k rankOK_true G0 Ga Gb R h0 ha hb hr hk
 
-open CFSG.QuasithinUnique.A5.Aut6 in
-theorem s4035 (T : List (ℕ × List Bool)) (R : List (List Bool)) {LA LY : List ℕ}
-    {LXs : List (List ℕ)} {CA CB : ℕ} (ha : code ga = CA) (hb : code gb = CB)
-    (hk : c4035 T R LA LXs LY CA CB = true)
-    (hp : ∀ i < LXs.length, p4035 T R LA LXs LY CA CB i = true) :
-    let w := fun g : Perm (Fin 6) => (List.lookup (key g) T).getD []
-    (∀ x y : A6, IsCand w x y → IsInv w x y → ¬ IsConj w x y → HasFix w x y)
-    ∧ (∀ g : A6, ev ga gb (w (g : Perm (Fin 6))) = (g : Perm (Fin 6))) := by
-  exact s4035k T R ha hb hk hp
-
 end CFSG.KC.LQT.X6
 
 end

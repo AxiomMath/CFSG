@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3E9List
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Group
 import CFSG.Quasithin.Background.A3Structure36AQuasi
 public import CFSG.Quasithin.Background.A3Structure37Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Quasithin.Background.A3Structure36AQuasi
 
 public section
 
@@ -12,19 +14,6 @@ namespace CFSG.Quasithin.P134
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Blueprint
 open CFSG.Quasithin.EmptyFaithfulMultiple CFSG.QuasithinUnique.Vol2Native
 open scoped commutatorElement
-
-theorem card_center_of_a36Common {X : Type} [Group X] (hq : CFSG.IsQuasisimple X)
-    (h : A36Common X) :
-    Nat.card (Subgroup.center X) = 1 ∨ Nat.card (Subgroup.center X) = 3 := by
-  obtain ⟨-, -, hbr, -⟩ := id h
-  rcases hbr with ⟨hFF, -⟩ | ⟨hFZ, -, hc⟩
-  · exact absurd hFF (A36A.generalizedFitting_ne_fittingSubgroup hq (A37.fitting_le_center hq h))
-  · rwa [← hFZ]
-
-theorem le_normalizer_inf {Γ : Type*} [Group Γ] {N A B : Subgroup Γ}
-    (hA : N ≤ Subgroup.normalizer (A : Set Γ)) (hB : N ≤ Subgroup.normalizer (B : Set Γ)) :
-    N ≤ Subgroup.normalizer ((A ⊓ B : Subgroup Γ) : Set Γ) :=
-  fun _ hn => Subgroup.inf_normalizer_le_normalizer_inf ⟨hA hn, hB hn⟩
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
@@ -43,19 +32,19 @@ theorem normal_case (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat Γ) (hC : T
     exact le_top
   set Z := (Subgroup.center ↥L).map L.subtype with hZ
   have hnZ : ∀ K : Subgroup Γ, K ≤ Subgroup.normalizer (Z : Set Γ) := fun K =>
-    (hnL K).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    (hnL K).trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hZC : Z ≤ Subgroup.centralizer (L : Set Γ) := by
     rintro _ ⟨z, hz, rfl⟩
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨l, hl⟩))
   have hZ1 : Subgroup.center ↥L = ⊥ := by
-    rcases card_center_of_a36Common hL.1 (h36 L hLc).2.1 with h1 | h3
+    rcases SBc13.card_center_of_quasisimple hL.1 (h36 L hLc).2.1 with h1 | h3
     · exact Subgroup.card_eq_one.mp h1
     · exfalso
       have hcardZ : Nat.card Z = 3 := by
         rw [hZ, Subgroup.card_map_of_injective L.subtype_injective, h3]
-      rcases hirr (P ⊓ Z) inf_le_left (le_normalizer_inf hNP (hnZ N)) with h | h
+      rcases hirr (P ⊓ Z) inf_le_left (le_normalizer_inf_of_le hNP (hnZ N)) with h | h
       · exact false_of_normalizes hrank hP9 hexp (hnZ P) h (Nat.dvd_of_mod_eq_zero (by rw [hcardZ]))
       · exact hLP (h ▸ inf_le_right.trans hZC)
   have hLZ : L ⊓ Subgroup.centralizer (L : Set Γ) = ⊥ := by
@@ -79,7 +68,7 @@ theorem normal_case (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat Γ) (hC : T
   have hsqtk : CFSG.SectionRank.IsSQTKCat ↥L :=
     CFSG.SectionRank.IsSQTKCat.subgroup ⟨hyp.sqt, hyp.kgroup⟩ L
   have hlist := hC ↥L hnab hsqtk
-  have hPL : P ⊓ L = ⊥ ∨ P ⊓ L = P := hirr (P ⊓ L) inf_le_left (le_normalizer_inf hNP (hnL N))
+  have hPL : P ⊓ L = ⊥ ∨ P ⊓ L = P := hirr (P ⊓ L) inf_le_left (le_normalizer_inf_of_le hNP (hnL N))
   rcases dispatch hF (P := P) (T := T) hlist with ⟨f, hsz⟩ | ⟨h3, hout⟩
   ·
     exfalso
@@ -89,7 +78,7 @@ theorem normal_case (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat Γ) (hC : T
     have hnD : ∀ K : Subgroup Γ, K ≤ Subgroup.normalizer (D : Set Γ) := fun K => by
       rw [Subgroup.normalizer_eq_top]
       exact le_top
-    rcases hirr (P ⊓ D) inf_le_left (le_normalizer_inf hNP (hnD N)) with h | h
+    rcases hirr (P ⊓ D) inf_le_left (le_normalizer_inf_of_le hNP (hnD N)) with h | h
     ·
       have hcen : ∀ n ∈ N, ∀ a ∈ P, n * a * n⁻¹ = a := by
         intro n hn a ha

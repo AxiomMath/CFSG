@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHypThreeSixteenFlatMarking
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyNineDefs
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneSix
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -97,7 +98,7 @@ theorem ggStepTwoComponentInput_of_kgroupLayerFlat (h313 : GGLemmaThreeThirteenI
   have hnorm : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ Subgroup.normalizer (K : Set G) :=
     h313 G p hp hp2 (Subgroup.centralizer {b}) (ggM p B x L D J ⊓ Subgroup.centralizer {b}) _
       (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1
-        (ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1))
+        (centralizer_ne_top hctx.1.2.1 hpair.2.1))
       hE0el hE0card (hfusE.inf_in hEC) K hK (fun h => hKM (h.trans inf_le_left))
   have hEM : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ ggM p B x L D J := hfusE.1
   have hH₀C : D.map (MulAut.conj m⁻¹).toMonoidHom ⊔ (K ⊓ ggM p B x L D J) ≤
@@ -107,7 +108,7 @@ theorem ggStepTwoComponentInput_of_kgroupLayerFlat (h313 : GGLemmaThreeThirteenI
   have hlayer := ggAutK_layer_ne_bot hpair.isComponentOf_inf hLK hpair.le_ggM hH₀C π hker
   have hWle : ggAutKW D K m ≤ Subgroup.centralizer {b} := sup_le hEC hK.1
   have hWne : ggAutKW D K m ≠ ⊤ := fun h =>
-    ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1 (top_le_iff.mp (h ▸ hWle))
+    centralizer_ne_top hctx.1.2.1 hpair.2.1 (top_le_iff.mp (h ▸ hWle))
   have hKW : CFSG.Open.IsKGroup W' :=
     (CFSG.ComponentClassification.CatalogueKProper.proper_subgroup_open_isKGroup hctx.1.2.2.1 _
       hWne).of_surjective π hπ

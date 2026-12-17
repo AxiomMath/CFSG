@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSqClass
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsJModel
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -39,7 +40,7 @@ theorem harrisHyp_of {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F
     exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by omega)).mp h16'
 
 theorem HarrisHyp.two_ne_zero (hH : HarrisHyp F) : (2 : F) ≠ 0 :=
-  two_ne_zero_of_isOddPrimePower hH.odd
+  GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hH.odd
 
 omit [Finite F] in
 theorem units_eq_one_or_neg_one {u : Fˣ} (hu : u ^ 2 = 1) : u = 1 ∨ u = -1 := by

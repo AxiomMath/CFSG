@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.S45.LQData
 public import CFSG.GH74.Generic.S45.LRed
 public import CFSG.GH74.Generic.S45.LMod8
 public import CFSG.GH74.Generic.S45.LAltCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -118,7 +119,7 @@ theorem Hyp1310.quot_bridge {K : Type} [Group K] [Finite K] {y : MulAut K} {L : 
     exact hqcard
   · intro P hP
     obtain ⟨p, f, hp, hf, hP', hL⟩ := hmodel P hP
-    exact ⟨p, f, hp, hf, hP', CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eL hL⟩
+    exact ⟨p, f, hp, hf, hP', LieModel.of_mulEquiv eL hL⟩
   · exact hmodel
 
 

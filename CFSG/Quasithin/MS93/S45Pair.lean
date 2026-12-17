@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S45Br
 public import CFSG.Quasithin.MS93.S46LastAbs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -105,9 +106,9 @@ theorem commutator_eq_bot_of_isSum {K V₁ Z₁ V₂ Z₂ : Subgroup 𝔾}
     have hz₁' := hZ₁ _ hz₁
     have hz₂' := hZ₂ y (hx _) _ hz₂
     have e1 : ⁅y * (y⁻¹ * x'), v'⁆ = ⁅y, v'⁆ := by
-      rw [S46.commutatorElement_mul_left_conj, hz₁' v' hv', mul_one, mul_inv_cancel, one_mul]
+      rw [commutatorElement_mul_left', hz₁' v' hv', mul_one, mul_inv_cancel, one_mul]
     have e2 : ⁅y, w * (w⁻¹ * v')⁆ = ⁅y, w⁆ := by
-      rw [S46.commutatorElement_mul_right_conj, hz₂', mul_one, mul_inv_cancel, mul_one]
+      rw [cmE_mul_right, hz₂', mul_one, mul_inv_cancel, mul_one]
     rw [ex, e1, ev, e2]
   set f : (Fin 3 → F) → (Fin 3 → F) → 𝔾 := fun a b => ⁅x a, v b⁆ with hf
   have hcen : ∀ a b, ∀ g ∈ K ⊔ V₁ ⊔ V₂, g * f a b = f a b * g := fun a b g hg =>
@@ -118,7 +119,7 @@ theorem commutator_eq_bot_of_isSum {K V₁ Z₁ V₂ Z₂ : Subgroup 𝔾}
     have := hwd _ hxx _ (hv b)
     rw [N₁.coord_mul (hx a) (hx a'), hxc, hxc, hvc] at this
     show ⁅x (a + a'), v b⁆ = ⁅x a, v b⁆ * ⁅x a', v b⁆
-    rw [← this, S46.commutatorElement_mul_left_conj]
+    rw [← this, commutatorElement_mul_left']
     have h1 : x a * ⁅x a', v b⁆ * (x a)⁻¹ = ⁅x a', v b⁆ := by
       rw [hcen a' b _ (hV1 (hx a)), mul_inv_cancel_right]
     rw [h1]
@@ -133,7 +134,7 @@ theorem commutator_eq_bot_of_isSum {K V₁ Z₁ V₂ Z₂ : Subgroup 𝔾}
     have := hwd _ (hx a) _ hvv
     rw [N₂.coord_mul (hv b) (hv b'), hxc, hvc, hvc] at this
     show ⁅x a, v (b + b')⁆ = ⁅x a, v b⁆ * ⁅x a, v b'⁆
-    rw [← this, S46.commutatorElement_mul_right_conj]
+    rw [← this, cmE_mul_right]
     have h1 : v b * ⁅x a, v b'⁆ * (v b)⁻¹ = ⁅x a, v b'⁆ := by
       rw [hcen a b' _ (hV2 (hv b)), mul_inv_cancel_right]
     rw [h1]

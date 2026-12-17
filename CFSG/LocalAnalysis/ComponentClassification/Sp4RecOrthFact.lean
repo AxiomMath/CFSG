@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthWit
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthFour
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalLowDimensionFrontiers
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecPGL
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -17,7 +18,7 @@ theorem exists_plane_reflection (hodd : Odd (Nat.card K)) {Q : QuadraticForm K W
     (hQ : Q.polarBilin.Nondegenerate) (hW : 3 ≤ finrank K W) :
     ∃ t ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆,
       t * t = 1 ∧ ∃ v₁ v₂ : W, v₁ ≠ 0 ∧ v₂ ≠ 0 ∧ t v₁ = -v₁ ∧ t v₂ = v₂ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : K) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hsymm : LinearMap.BilinForm.IsSymm Q.polarBilin :=
     ⟨fun x y => QuadraticMap.polar_comm Q x y⟩
   obtain ⟨hval, hbas⟩ :=
@@ -46,7 +47,7 @@ theorem exists_plane_reflection (hodd : Odd (Nat.card K)) {Q : QuadraticForm K W
     ?_, e i₀, e i₂, e.ne_zero _, e.ne_zero _, ?_, ?_⟩
   · rw [show reflect Q (e i₀) * reflect Q (e i₁) * (reflect Q (e i₀) * reflect Q (e i₁)) =
       reflect Q (e i₀) * (reflect Q (e i₁) * reflect Q (e i₀)) * reflect Q (e i₁) by group,
-      ← OddClassSelector.reflect_comm_of_polar_eq_zero (horth i₀ i₁ h01)]
+      ← GSThmB.Cent516.reflect_comm' (horth i₀ i₁ h01)]
     rw [show reflect Q (e i₀) * (reflect Q (e i₀) * reflect Q (e i₁)) * reflect Q (e i₁) =
       (reflect Q (e i₀) * reflect Q (e i₀)) * (reflect Q (e i₁) * reflect Q (e i₁)) by group,
       reflect_mul_self, reflect_mul_self, one_mul]
@@ -106,7 +107,7 @@ theorem orth_pComponent_cases (hodd : Odd (Nat.card K)) {Q : QuadraticForm K W}
     M = commutator (TauCeti.QuadraticMap.orthogonalGroup Q) ∨
       (finrank K W = 4 ∧ ∃ j ∈ commutator (TauCeti.QuadraticMap.orthogonalGroup Q),
         (∀ v, (j : W ≃ₗ[K] W) ((j : W ≃ₗ[K] W) v) = -v) ∧ ∀ u ∈ M, u * j = j * u) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : K) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hq2 : Nat.card K ≠ 2 := fun h => by rw [h] at hodd; exact absurd hodd (by decide)
   have hleft : IsQuasisimple (commutator (TauCeti.QuadraticMap.orthogonalGroup Q)) →
       M = commutator (TauCeti.QuadraticMap.orthogonalGroup Q) := fun hq =>
@@ -144,7 +145,7 @@ theorem orth_pComponent_cases (hodd : Odd (Nat.card K)) {Q : QuadraticForm K W}
           (CatalogueBAlternating.pComponent_map_equiv 2 e _ hM) with hl | hr
       · refine ⟨e.symm (CatalogueBOrthogonalFourSplit.specialRho (1, J₀⁻¹)), ?_, ?_, ?_⟩
         · rw [hsup]
-          exact mem_sup_right ⟨_, ⟨J₀⁻¹, rfl⟩, rfl⟩
+          exact Subgroup.mem_sup_right ⟨_, ⟨J₀⁻¹, rfl⟩, rfl⟩
         · intro v
           rw [hval, hval, MulEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply,
             CatalogueBOrthogonalFourSplit.specialRho_apply,
@@ -160,7 +161,7 @@ theorem orth_pComponent_cases (hodd : Odd (Nat.card K)) {Q : QuadraticForm K W}
           exact LocalAnalysis.ComponentInitial.determinantFactors_commute hu' ⟨J₀⁻¹, rfl⟩
       · refine ⟨e.symm (CatalogueBOrthogonalFourSplit.specialRho (J₀, 1)), ?_, ?_, ?_⟩
         · rw [hsup]
-          exact mem_sup_left ⟨_, ⟨J₀, rfl⟩, rfl⟩
+          exact Subgroup.mem_sup_left ⟨_, ⟨J₀, rfl⟩, rfl⟩
         · intro v
           rw [hval, hval, MulEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply,
             CatalogueBOrthogonalFourSplit.specialRho_apply,

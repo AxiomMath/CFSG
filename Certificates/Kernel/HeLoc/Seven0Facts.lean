@@ -8,6 +8,9 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.RankThree.Native.ChainCentralizerOrb
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.Schreier.PairHeClasses
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -45,9 +48,9 @@ theorem commA_R {t u : Array Nat} {x y : Equiv.Perm (Fin 8330)} {f f' : Nat → 
 theorem cgens_eq (k : Nat) (hk : k < 3) : heSevenC0Gens[k]! = unpack 8330 14 (A (59 + k)) := by
   rw [heSevenC0Gens]
   interval_cases k
-  · exact (lit3_0 _ _ _).trans (arr_eq 59 (by norm_num))
-  · exact (lit3_1 _ _ _).trans (arr_eq 60 (by norm_num))
-  · exact (lit3_2 _ _ _).trans (arr_eq 61 (by norm_num))
+  · exact (CFSG.lit3_0 _ _ _).trans (arr_eq 59 (by norm_num))
+  · exact (CFSG.lit3_1 _ _ _).trans (arr_eq 60 (by norm_num))
+  · exact (CFSG.lit3_2 _ _ _).trans (arr_eq 61 (by norm_num))
 
 theorem cgs : ∀ k < 3, Rep 8330 heSevenC0Gens[k]! (gpC k) := fun k hk => by
   rw [cgens_eq k hk]
@@ -66,7 +69,7 @@ theorem hmulR : ∀ a ∈ heAutGroup, ∀ b ∈ heAutGroup, (a * b ∈ heP ↔ (
 
 theorem ctree : TreeOK 3 2058 C0.P C0.L := treeOK_of fun i hi h0 => by
   have h := allN_spec kCTree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem cedges : ∀ i < 2058, ∀ k < 3, CE i k < 2058 ∧
     treeArr 8330 heSevenC0Gens C0.P C0.L (CE i k) =
@@ -113,9 +116,9 @@ theorem c_mem {k : Nat} (hk : k < 2058) : treePerm gpC C0.P C0.L k ∈ heAutGrou
 theorem agens_eq (k : Nat) (hk : k < 3) : heSevenA0Gens[k]! = unpack 8330 14 (A (62 + k)) := by
   rw [heSevenA0Gens]
   interval_cases k
-  · exact (lit3_0 _ _ _).trans (arr_eq 62 (by norm_num))
-  · exact (lit3_1 _ _ _).trans (arr_eq 63 (by norm_num))
-  · exact (lit3_2 _ _ _).trans (arr_eq 64 (by norm_num))
+  · exact (CFSG.lit3_0 _ _ _).trans (arr_eq 62 (by norm_num))
+  · exact (CFSG.lit3_1 _ _ _).trans (arr_eq 63 (by norm_num))
+  · exact (CFSG.lit3_2 _ _ _).trans (arr_eq 64 (by norm_num))
 
 theorem ags : ∀ k < 3, Rep 8330 heSevenA0Gens[k]! (gpA k) := fun k hk => by
   rw [agens_eq k hk]
@@ -135,7 +138,7 @@ theorem ag_inP : ∀ k < 3, gpA k ∈ heP := by
 
 theorem atree : TreeOK 3 343 A0.P A0.L := treeOK_of fun i hi h0 => by
   have h := allN_spec kATree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem aedges : ∀ i < 343, ∀ k < 3, AE i k < 343 ∧
     treeArr 8330 heSevenA0Gens A0.P A0.L (AE i k) =
@@ -178,13 +181,6 @@ theorem a_inP {k : Nat} (hk : k < 343) : treePerm gpA A0.P A0.L k ∈ heP :=
   (trQ_spec atree hmulP ag_inP (fun k hk => iff_of_true (ag_inP k hk) rfl) (fun _ _ => by decide)
     343 k hk.le hk).1
 
-theorem any_mem {c : CFSG.Monster.B.Fischer.ArrCert} {t : Array Nat} {k : Nat}
-    (hk : k < c.pts.size) (h : eqA 8330 t c.pts[k]! = true) : c.pts.toList.any (eqA 8330 t) = true := by
-  rw [List.any_eq_true]
-  refine ⟨c.pts[k]!, ?_, h⟩
-  rw [getElem!_pos c.pts k hk]
-  exact Array.getElem_mem_toList _
-
 theorem x0_rep : Rep 8330 heSevenLines[0]! (lp 0) := rep_line 0 (by norm_num)
 
 theorem x0_repF : RepF 8330 x0 (lp 0) := repF_ln 0 (by norm_num)
@@ -196,9 +192,6 @@ theorem lp0_eq : lp 0 = gp 59 := by
   rfl
 
 theorem x0_mem : lp 0 ∈ heAutGroup := heP_le_heAutGroup x0_inP
-
-theorem eqOnL_symm {l : List Nat} {f g : Nat → Nat} (h : eqOnL l f g = true) : eqOnL l g f = true :=
-  (eqOnL_iff _ _ _).2 fun b hb => ((eqOnL_iff _ _ _).1 h b hb).symm
 
 theorem faith0 : CFSG.Sporadic.Schreier.BaseFaithful heAutGroup heSevenKeys ∧
     ∀ j < heSevenCase0Arrs.size, permOfArr 8330 heSevenCase0Arrs[j]! ∈ heAutGroup :=
@@ -225,22 +218,7 @@ theorem key_faith {a b : Array Nat} {A B : Equiv.Perm (Fin 8330)} (ha : Rep 8330
     exact Fin.ext (hpt x hx)
   exact (inv_mul_eq_one.1 h1).symm
 
-theorem sk_lt {SK SKI : Nat → Nat} {N : Nat}
-    (h : ∀ j < N, SKI j < N ∧ SK (SKI j) = j) : ∀ j < N, SK j < N := by
-  have hinj : Set.InjOn SKI (Finset.range N : Set Nat) := fun a ha b hb e => by
-    rw [← (h a (by simpa using ha)).2, ← (h b (by simpa using hb)).2, e]
-  have himg : (Finset.range N).image SKI = Finset.range N := Finset.eq_of_subset_of_card_le
-    (fun y hy => by
-      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hy
-      exact Finset.mem_range.2 (h a (by simpa using ha)).1)
-    (by rw [Finset.card_image_of_injOn hinj])
-  intro j hj
-  have : j ∈ (Finset.range N).image SKI := by rw [himg]; simpa using hj
-  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 this
-  rw [(h a (by simpa using ha)).2]
-  simpa using ha
-
-theorem csk_lt : ∀ j < 2058, C0.SK j < 2058 := sk_lt fun j hj => by
+theorem csk_lt : ∀ j < 2058, C0.SK j < 2058 := CFSG.sk_lt fun j hj => by
   have h := allN_spec kCSort j hj
   unfold sortAtK at h
   rw [bAnd_iff, bAnd_iff, Nat.blt_eq] at h
@@ -312,7 +290,7 @@ theorem tail0 : ptailOK 8330 (rawLevels 8330 heSevenCase0Arrs heSevenCase0BaseAr
     unfold ckey cv at e
     rw [← keyA_treeArr ctree cg cgs keys_lt hm, ← c_get hm] at e
     have he := key_faith ha (c_rep hm) hR (c_mem hm).1 e
-    exact any_mem (by rw [c_size]; exact hm) ((eqA_iff ha (c_rep hm)).2 he)
+    exact FiveL.any_mem (by rw [c_size]; exact hm) ((eqA_iff ha (c_rep hm)).2 he)
   obtain ⟨hc', -, -, -⟩ := caseChainOK3_parts chain0
   have hF := chainCheckFacts hc'
   obtain ⟨Q, hA⟩ : ∃ Q : RawSchreierDatum 8330, ChainArrays Q (heSevenCase0Arrs.extract 0 3)
@@ -420,9 +398,9 @@ theorem normal0 : normalOKP 7 8330 heSevenC0Gens heSevenA0Gens heSevenKeys heSev
     have h := allN_spec kAinC l hl3
     simp only [bAnd_iff, Nat.blt_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
-    refine any_mem (by rw [c_size]; exact h1) ?_
+    refine FiveL.any_mem (by rw [c_size]; exact h1) ?_
     exact eqA_P (ags l hl3) (c_rep h1) (ag l hl3) (c_repF h1) (ag_inP l hl3)
-      ((c_mem h1).2.2 (Nat.eq_of_beq_eq_true h2)) (eqOnL_symm h3)
+      ((c_mem h1).2.2 (Nat.eq_of_beq_eq_true h2)) (FiveL.eqOnL_symm h3)
   · have hk3 : k < 3 := hk
     intro l hl
     have hl3 : l < 3 := hl
@@ -431,7 +409,7 @@ theorem normal0 : normalOKP 7 8330 heSevenC0Gens heSevenA0Gens heSevenKeys heSev
       show Nat.mod (3 * k + l) 3 = l by change (3 * k + l) % 3 = l; omega] at h
     rw [bAnd_iff, Nat.blt_eq] at h
     obtain ⟨h1, h2⟩ := h
-    refine any_mem (by rw [a_size]; exact h1) ?_
+    refine FiveL.any_mem (by rw [a_size]; exact h1) ?_
     have hc := rep_conjA (CFSG.RankThree.Native.F2.validA_of_rep (cgs k hk3)) (ags l hl3)
     rw [CFSG.RankThree.Native.permOfArr_eq_of_rep (cgs k hk3)] at hc
     have hcf : RepF 8330 (fun y => gC k (gA l (pi (Nat.add 59 k) y)))
@@ -444,7 +422,7 @@ theorem normal0 : normalOKP 7 8330 heSevenC0Gens heSevenA0Gens heSevenKeys heSev
       have := hn.conj_mem ⟨gpA l, heP_le_heAutGroup (ag_inP l hl3)⟩
         (by rw [Subgroup.mem_subgroupOf]; exact ag_inP l hl3) ⟨gpC k, cg_mem k hk3⟩
       rwa [Subgroup.mem_subgroupOf] at this
-    exact eqA_P hc (a_rep h1) hcf (a_repF h1) hP (a_inP h1) (eqOnL_symm h2)
+    exact eqA_P hc (a_rep h1) hcf (a_repF h1) hP (a_inP h1) (FiveL.eqOnL_symm h2)
   · have hl3 : l < 3 := hl
     rw [show heLevels = rawLevels 8330 heStrongArrs heBase.toArray from rfl,
       mem_heP_iff_siftA (ags l hl3)]
@@ -455,13 +433,13 @@ theorem zcent0 : zCentOKP 7 8330 heSevenA0Gens heSevenC0Cert heSevenA0Cert heSev
   simp only [zCentOKP, Bool.and_eq_true, allLt_iff]
   have hx := kXinA
   rw [bAnd_iff, Nat.blt_eq] at hx
-  refine ⟨any_mem (by rw [a_size]; exact hx.1)
-    (eqA_P x0_rep (a_rep hx.1) x0_repF (a_repF hx.1) x0_inP (a_inP hx.1) (eqOnL_symm hx.2)),
+  refine ⟨FiveL.any_mem (by rw [a_size]; exact hx.1)
+    (eqA_P x0_rep (a_rep hx.1) x0_repF (a_repF hx.1) x0_inP (a_inP hx.1) (FiveL.eqOnL_symm hx.2)),
     fun c hc => ?_⟩
   rw [c_size] at hc
   have hz := allN_spec kZ c hc
   unfold zAt at hz
-  rw [CFSG.KS.SporSch.strictB_val] at hz
+  rw [CFSG.KS.PF.strictB_eqP] at hz
   rw [Bool.or_eq_true]
   by_cases hw : ZW0.getD c 0 < 100
   · rw [show Nat.blt (ZW0.getD c 0) 100 = true from Nat.blt_eq.mpr hw] at hz
@@ -487,7 +465,6 @@ theorem zcent0 : zCentOKP 7 8330 heSevenA0Gens heSevenC0Cert heSevenA0Cert heSev
     exact eqA_P (c_rep hc) (rep_powArr x0_rep _) (c_repF hc) (RepF.powF x0_repF _)
       ((c_mem hc).2.2 (Nat.eq_of_beq_eq_true h2)) (heP.pow_mem x0_inP _) h3
 
-open Certificates in
 open CFSG.RankThree.PartOne CFSG.Sporadic.HeldB CFSG.Monster.B.Co2.Native in
 theorem facts0 :
     caseChainOK3 8330 heSevenCase0Arrs heSevenCase0BaseArr heSevenCase0Words (heGen 0) (heGen 1)

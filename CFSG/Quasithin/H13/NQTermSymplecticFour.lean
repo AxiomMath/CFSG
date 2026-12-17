@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.NQTermAmbientQuotient
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualSp
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
 public import CFSG.Quasithin.H13.LocDblMatrix
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -49,13 +52,13 @@ theorem pow_four_eq_one_of_height {n R : Type*} [Fintype n] [DecidableEq n] [Non
 theorem isQuasisimple_quotient_pCore_two {X : Type*} [Group X] [Finite X]
     (hq : CFSG.IsQuasisimple X) : CFSG.IsQuasisimple (X ⧸ CFSG.pCore 2 X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
+  rcases LocalCores.quasisimple_normal_subgroups hq
       (CFSG.pCore_normal (p := 2) (G := X)) with h | h
   · exfalso
     have hP2 : IsPGroup 2 (CFSG.pCore 2 X) := CFSG.pCore_isPGroup
     rw [h] at hP2
     have : Group.IsNilpotent X := (hP2.of_equiv Subgroup.topEquiv).isNilpotent
-    exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq inferInstance
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq inferInstance
   · exact (CFSG.LocalAnalysis.ComponentInitial.quasisimple_central_quotient hq h).1
 
 theorem isQuasisimple_pCore_quotient_of_GL_two {k : Type} [Field k] [Finite k] [CharP k 2]
@@ -78,7 +81,7 @@ theorem isQuasisimple_pCore_quotient_of_GL_two {k : Type} [Field k] [Finite k] [
     have : Group.IsNilpotent σ.ker := hker.isNilpotent
     infer_instance
   have : Finite (LinearMap.GeneralLinearGroup k (Fin 2 → k)) :=
-    CFSG.Quasithin.H13.LocDbl.finite_GL
+    finite_GL
   have hJ := map_mem_cComp_of_isSolvable_ker σ hsolv hX
   rw [← MonoidHom.range_eq_map] at hJ
   have hJq := (CFSG.Quasithin.H13.LocDbl.cComp_quasisimple_and_subsingleton_of_finrank_two
@@ -109,21 +112,6 @@ theorem spMat_mulVec_mem {W : Submodule k (Fin 2 ⊕ Fin 2 → k)} {g : StatedSp
     (hg : g ∈ stabilizer 2 k W) {v : Fin 2 ⊕ Fin 2 → k} (hv : v ∈ W) : spMat g *ᵥ v ∈ W := by
   rw [← mem_stabilizer.mp hg]
   exact ⟨v, hv, rfl⟩
-
-theorem single_inl_zero_mem_flag_one :
-    (Pi.single (Sum.inl 0) (1 : k) : Fin 2 ⊕ Fin 2 → k) ∈ flag 2 k 1 := by
-  rw [mem_flag_of_le (by norm_num), mem_isoFlag]
-  refine ⟨fun j => by simp, fun j hj => ?_⟩
-  have hj0 : j ≠ 0 := by
-    rintro rfl
-    simp at hj
-  simp [hj0]
-
-theorem single_inl_mem_flag_two (j : Fin 2) :
-    (Pi.single (Sum.inl j) (1 : k) : Fin 2 ⊕ Fin 2 → k) ∈ flag 2 k 2 := by
-  rw [mem_flag_of_le le_rfl, mem_isoFlag]
-  refine ⟨fun i => by simp, fun i hi => ?_⟩
-  exact absurd i.isLt (by omega)
 
 theorem spMat_eq_zero_of_mem_stabilizer_one {g : StatedSp 2 k}
     (hg : g ∈ stabilizer 2 k (flag 2 k 1)) {x : Fin 2 ⊕ Fin 2} (hx : x ≠ Sum.inl 0) :
@@ -176,7 +164,7 @@ theorem spMat_line_row_eq_zero {g : StatedSp 2 k} (hg : g ∈ stabilizer 2 k (fl
 theorem spMat_eq_zero_of_mem_stabilizer_two {g : StatedSp 2 k}
     (hg : g ∈ stabilizer 2 k (flag 2 k 2)) (a b : Fin 2) :
     spMat g (Sum.inr a) (Sum.inl b) = 0 := by
-  have h := spMat_mulVec_mem hg (single_inl_mem_flag_two b)
+  have h := spMat_mulVec_mem hg (AGLEmbedding.KlingenSpFour.single_inl_mem_flag_two b)
   rw [spMat_mulVec_single, mem_flag_of_le le_rfl, mem_isoFlag] at h
   exact h.1 a
 

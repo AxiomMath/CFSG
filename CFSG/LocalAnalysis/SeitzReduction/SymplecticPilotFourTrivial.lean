@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamNormalize
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwistSp4
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR8RootTorus
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -34,17 +36,17 @@ theorem simpleRootHom_sl2Upper_mul_inv (j : Fin n) (a b : F) :
       simpleRootHom F j (sl2Upper (a - b)) := by
   have hinv : (sl2Upper b)⁻¹ = sl2Upper (-b) :=
     inv_eq_of_mul_eq_one_right (by
-      rw [← E8Pilot.sl2Upper_add, add_neg_cancel, E8Pilot.sl2Upper_zero])
-  rw [← map_inv, ← map_mul, hinv, ← E8Pilot.sl2Upper_add, ← sub_eq_add_neg]
+      rw [← ClassicalInvolution.Balance.steinberg_sl2Upper_add, add_neg_cancel, E8Pilot.sl2Upper_zero])
+  rw [← map_inv, ← map_mul, hinv, ← ClassicalInvolution.Balance.steinberg_sl2Upper_add, ← sub_eq_add_neg]
 
 theorem orderOf_simpleRootHom_sl2Upper [CharP F 2] (j : Fin n) {c : F} (hc : c ≠ 0) :
     orderOf (simpleRootHom F j (sl2Upper c)) = 2 := by
   refine orderOf_eq_prime ?_ ?_
-  · rw [sq, ← map_mul, ← E8Pilot.sl2Upper_add, CharTwo.add_self_eq_zero, E8Pilot.sl2Upper_zero,
+  · rw [sq, ← map_mul, ← ClassicalInvolution.Balance.steinberg_sl2Upper_add, CharTwo.add_self_eq_zero, E8Pilot.sl2Upper_zero,
       map_one]
   · intro h
     rw [← map_one (simpleRootHom F j), ← E8Pilot.sl2Upper_zero] at h
-    exact hc (E8Pilot.sl2Upper_injective (simpleRootHom_injective j h))
+    exact hc (ComponentClassification.RankTwoClassical.sl2Upper_injective (simpleRootHom_injective j h))
 
 end Model
 
@@ -146,7 +148,7 @@ theorem mk_mem_center_of_siegel_normal (hset : SeitzSetting G L) {f : ℕ}
     QuotientGroup.mk' (oddCore (centralizer (modelToG e (siegelTorus K n) : Set G))) ⟨t, htX⟩ ∈
       center (centralizer (modelToG e (siegelTorus K n) : Set G) ⧸
         oddCore (centralizer (modelToG e (siegelTorus K n) : Set G))) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   obtain ⟨-, hsyl, -⟩ := neighbour_standard_siegelTorus_of_seitzSetting
@@ -179,7 +181,7 @@ theorem false_of_fieldNeighbourParam_of_siegel_normal (hset : SeitzSetting G L) 
       (centralizer (modelToG e (siegelTorus K n) : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer
           (modelToG e (siegelTorus K n) : Set G))))).Normal) : False := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
@@ -196,7 +198,7 @@ theorem false_of_swapNeighbourParam_of_siegel_normal (hset : SeitzSetting G L) {
       (centralizer (modelToG e (siegelTorus K n) : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer
           (modelToG e (siegelTorus K n) : Set G))))).Normal) : False := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   exact P.false_of_mk_mem_center hq hkj (fun _ => hk1) htX

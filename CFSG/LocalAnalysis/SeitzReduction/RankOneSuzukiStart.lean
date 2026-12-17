@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiStageZero
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStart
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneKernel
 public import CFSG.GH74.Uniqueness.Bender.SuzukiAut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Blueprint.LieModelAPI
 
 public section
 
@@ -26,11 +28,11 @@ theorem szT₁_le_right (L T : Subgroup G) : szT₁ L T ≤ L := inf_le_right
 theorem szA₁_le_szA (L T : Subgroup G) (t : G) : szA₁ (szT₁ L T) ≤ szA L T t := le_sup_left
 
 theorem mem_szA_right (L T : Subgroup G) (t : G) : t ∈ szA L T t :=
-  mem_sup_right (mem_zpowers t)
+  Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem exists_benderType_of_lieModel_twistedB2 {X : Type} [Group X] {f : ℕ}
     (h : LieModel X .twistedB2 0 2 f) : ∃ a : ℕ, 1 ≤ a ∧ f = 2 * a + 1 ∧ BenderType X f 2 1 := by
-  obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := suzukiModel_of_lieModel_twistedB2 h
+  obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := RankThree.GF2n.suzukiModel_of_lieModel h
   exact ⟨a, ha, rfl, BenderType.suzuki a ha (e.trans ((MulEquiv.subgroupCongr
     (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a K)).trans
     ((CFSG.ShultStronglyClosedTI.glaSzEquivNative a ha hK).trans
@@ -147,7 +149,7 @@ theorem facts_of_card_sylow (h : SzStart G L f t T)
   obtain ⟨hTeq, hdisj, hT₁syl⟩ := h.eq_sup_of_card_sylow hS2
   have hcentA := h.centralizer_szA_le_of_card_sylow hS2
   have htC₁ := h.mem_centralizer_szT₁
-  obtain ⟨-, a, ha, K, _, _, hfa, hK₀, ⟨e⟩⟩ := suzukiModel_of_lieModel_twistedB2 h.model
+  obtain ⟨-, a, ha, K, _, _, hfa, hK₀, ⟨e⟩⟩ := RankThree.GF2n.suzukiModel_of_lieModel h.model
   have hK : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK₀, hfa]
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
@@ -213,7 +215,7 @@ theorem exists_torusCoords_of_card_sylow (h : SzStart G L f t T)
         ∀ w : K, w ≠ 0 → ∃ m : ℕ, (κ ^ (2 ^ (a + 1) + 1)) ^ m = w := by
   classical
   obtain ⟨-, -, hT₁syl⟩ := h.eq_sup_of_card_sylow hS2
-  obtain ⟨-, a, ha, K, _, _, hfa, hK₀, ⟨e⟩⟩ := suzukiModel_of_lieModel_twistedB2 h.model
+  obtain ⟨-, a, ha, K, _, _, hfa, hK₀, ⟨e⟩⟩ := RankThree.GF2n.suzukiModel_of_lieModel h.model
   have hK : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK₀, hfa]
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic

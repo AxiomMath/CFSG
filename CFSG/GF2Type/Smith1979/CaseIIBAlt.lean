@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Dual.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,14 +40,6 @@ private theorem forall_eq_zero_of_sorted {ι R : Type*} [LinearOrder ι] [Zero R
         exact hii _ _
       · rw [h23, h12, h23]
         exact hs k j i hkj hji
-
-private theorem zmod2_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert a b
-  decide
-
-private theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 
@@ -304,7 +297,7 @@ private theorem T_eq_wedge (T : W →ₗ[ZMod 2] W →ₗ[ZMod 2] W →ₗ[ZMod 
   have hMxx : ∀ x z, wedge (T x₀) α x x z = 0 := by
     intro x z
     simp only [wedge_apply, h2 x₀ x, hsymm z x, zero_mul, zero_add]
-    exact zmod2_add_self _
+    exact two_add_self _
   have hM0 : ∀ y z, wedge (T x₀) α x₀ y z = T x₀ y z := by
     intro y z
     simp only [wedge_apply, h1 x₀ y, hαx₀, trilinear_swap_right T h2 x₀ z x₀, h1 x₀ z]

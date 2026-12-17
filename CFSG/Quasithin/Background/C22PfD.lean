@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.Quasithin.Background.C22PfB
 public import CFSG.Quasithin.Background.C2Seven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,19 +15,6 @@ open scoped Pointwise
 namespace C22Pf
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem pow_mem_of_mul {N : Subgroup G} {a n : G} (ha : a ∈ Subgroup.normalizer (N : Set G))
-    (hn : n ∈ N) (m : ℕ) : (a ^ m)⁻¹ * (a * n) ^ m ∈ N := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have e : (a ^ (m + 1))⁻¹ * (a * n) ^ (m + 1) =
-        a⁻¹ * ((a ^ m)⁻¹ * (a * n) ^ m) * a⁻¹⁻¹ * n := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact N.mul_mem ((Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ha) _).mp ih) hn
 
 theorem asc22One_of (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Statement Y) :
     ASC22One G := by
@@ -88,9 +76,9 @@ theorem asc22One_of (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Statement
       obtain ⟨k, hk⟩ := hA2 ⟨a, ha⟩
       have hk' : a ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
       refine ⟨k, Y.pow_mem hy _, ?_⟩
-      have h1 := pow_mem_of_mul (hAC ha) hc' (2 ^ k)
+      have h1 := inv_pow_mul_pow_mem (hAC ha) hc' (2 ^ k)
       rwa [hk', inv_one, one_mul, hac] at h1
-    obtain ⟨S, hS, hZS⟩ := EscapingLocal.exists_isSylowTwoOf_ge (le_sup_right : Z ≤ Y) hZ2
+    obtain ⟨S, hS, hZS⟩ := Loc442Q.exists_sylowTwo_ge (le_sup_right : Z ≤ Y) hZ2
     have hZ'n : (Z'.subgroupOf Y).Normal := by
       refine ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢

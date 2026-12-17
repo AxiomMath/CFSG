@@ -4,6 +4,10 @@ public import Certificates.Kernel.U43CentPlus.Plus
 public import CFSG.LieType.Multipliers.U43Action
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,10 +23,6 @@ open CFSG.KC.Enum CFSG.KC.U43Mod CFSG.KC.U43CentPlus CFSG.KS CFSG.KS.Raw CFSG.KS
 section Generic
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem comm_of_bot {A B : Subgroup G} (hc : ⁅A, B⁆ = ⊥) {a b : G} (ha : a ∈ A) (hb : b ∈ B) :
-    b * a = a * b :=
-  mem_centralizer_iff.1 ((commutator_eq_bot_iff_le_centralizer.1 hc) ha) b hb
 
 theorem plus_map (f : G →* G') (hf : Function.Injective f) {Q₁ Q₂ : Subgroup G}
     (h₁ : Nonempty (↥Q₁ ≃* QuaternionGroup 2)) (h₂ : Nonempty (↥Q₂ ≃* QuaternionGroup 2))
@@ -60,12 +60,12 @@ theorem exists_common {Q₁ Q₂ : Subgroup G} (e₁ : Q₁ ≃* QuaternionGroup
       subst hyy
       rfl
     have h := Nat.card_le_card_of_injective f hf
-    rw [Nat.card_prod, card_of_equiv e₁, card_of_equiv e₂, hcard] at h
+    rw [Nat.card_prod, CFSG.card_of_equiv e₁, CFSG.card_of_equiv e₂, hcard] at h
     norm_num at h
   have hq : QuaternionGroup.a 1 * QuaternionGroup.a 1 ≠ (1 : QuaternionGroup 2) := by decide
   have hy1 := sq_ne_one_of_equiv_symm e₁ hq
   have hyK := (e₁.symm (QuaternionGroup.a 1)).2
-  have hwy := central_eq_sq e₁ hw1 (fun u hu => comm_of_bot hc hu hw2) hw hyK hy1
+  have hwy := central_eq_sq e₁ hw1 (fun u hu => CFSG.comm_of_bot hc hu hw2) hw hyK hy1
   refine ⟨w, hw1, hw2, hw, ?_⟩
   rw [hwy]
   exact fourth_eq_one e₁ hyK
@@ -74,34 +74,6 @@ theorem map_conj_le {K H : Subgroup G} {x : G} (hx : x ∈ H) (hK : K ≤ H) :
     K.map (MulAut.conj x).toMonoidHom ≤ H := by
   rintro _ ⟨q, hq, rfl⟩
   exact H.mul_mem (H.mul_mem hx (hK hq)) (H.inv_mem hx)
-
-theorem map_conj_mul (K : Subgroup G) (a b : G) :
-    (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      K.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-theorem map_conj_hom (f : G →* G') (K : Subgroup G) (g : G) :
-    (K.map (MulAut.conj g).toMonoidHom).map f = (K.map f).map (MulAut.conj (f g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
-
-theorem map_conj_inv {M N : Subgroup G} {x : G} (h : M.map (MulAut.conj x).toMonoidHom = N) :
-    M = N.map (MulAut.conj x⁻¹).toMonoidHom := by
-  rw [← h, map_conj_mul, inv_mul_cancel]
-  ext z
-  constructor
-  · intro hz
-    exact mem_map.2 ⟨z, hz, by simp⟩
-  · intro hz
-    obtain ⟨w, hw, e⟩ := mem_map.1 hz
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_one, one_mul, mul_one] at e
-    rwa [← e]
 
 end Generic
 
@@ -112,7 +84,7 @@ theorem exists_conj_le_S1 {R : Subgroup (Equiv.Perm (Fin 820))} (hR2 : IsPGroup 
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe S1_le_H4).toEquiv, card_S1]
   have hfacC : (Nat.card H4).factorization 2 = 7 := by
     rw [show Nat.card H4 = 2 ^ 7 * 9 by rw [card_H4]; norm_num]
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 9)]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -153,7 +125,7 @@ theorem plus_conj_Q0 {Q₁ Q₂ : Subgroup (Equiv.Perm (Fin 820))} (hP : Q₁ �
   obtain ⟨e₁⟩ := h₁
   obtain ⟨e₂⟩ := h₂
   obtain ⟨w, hw1, hw2, hw, hww⟩ := exists_common e₁ e₂ hc hcard
-  obtain ⟨y, hy, hyw⟩ := mem_conjClass.1 (invol_mem_classA (hP (mem_sup_left hw1)) hww hw)
+  obtain ⟨y, hy, hyw⟩ := mem_conjClass.1 (invol_mem_classA (hP (Subgroup.mem_sup_left hw1)) hww hw)
   let f₁ := (MulAut.conj y⁻¹).toMonoidHom
   obtain ⟨hR₁, hR₂, hRc, hRcard⟩ := plus_map f₁ (MulAut.conj y⁻¹).injective ⟨e₁⟩ ⟨e₂⟩ hc hcard
   have hfw : f₁ w = CP 0 := by
@@ -167,8 +139,8 @@ theorem plus_conj_Q0 {Q₁ Q₂ : Subgroup (Equiv.Perm (Fin 820))} (hP : Q₁ �
     exact map_conj_le (P.inv_mem hy) hP
   have hRH : Q₁.map f₁ ⊔ Q₂.map f₁ ≤ H4 := by
     refine sup_le (fun r hr => ?_) (fun r hr => ?_)
-    · exact mem_H4 (hRP (mem_sup_left hr)) (comm_of_bot hRc hr ha₂).symm
-    · exact mem_H4 (hRP (mem_sup_right hr)) (comm_of_bot hRc ha₁ hr)
+    · exact mem_H4 (hRP (Subgroup.mem_sup_left hr)) (CFSG.comm_of_bot hRc hr ha₂).symm
+    · exact mem_H4 (hRP (Subgroup.mem_sup_right hr)) (CFSG.comm_of_bot hRc ha₁ hr)
   have hR2 : IsPGroup 2 ↥(Q₁.map f₁ ⊔ Q₂.map f₁) :=
     IsPGroup.of_card (n := 5) (by rw [hRcard]; norm_num)
   obtain ⟨c, hcS⟩ := exists_conj_le_S1 hR2 hRH
@@ -189,7 +161,7 @@ theorem plus_conj_Q0 {Q₁ Q₂ : Subgroup (Equiv.Perm (Fin 820))} (hP : Q₁ �
   have hQ0 := plus_eq_Q0 e₁' e₂' hTc hTcard hTS hb₁ hb₂
   refine ⟨(c : Equiv.Perm (Fin 820))⁻¹ * y⁻¹, P.mul_mem (P.inv_mem (H4_le_P c.2)) (P.inv_mem hy),
     ?_⟩
-  rw [← map_conj_mul, ← hQ0, ← Subgroup.map_sup, ← Subgroup.map_sup]
+  rw [← CFSG.szz_map_conj_mul, ← hQ0, ← Subgroup.map_sup, ← Subgroup.map_sup]
 
 theorem cent_plus_perm {Q₁ Q₂ : Subgroup (Equiv.Perm (Fin 820))} (hP : Q₁ ⊔ Q₂ ≤ P)
     (h₁ : Nonempty (↥Q₁ ≃* QuaternionGroup 2)) (h₂ : Nonempty (↥Q₂ ≃* QuaternionGroup 2))
@@ -266,7 +238,7 @@ theorem x0_conj (Q₁ Q₂ Q₃ Q₄ : Subgroup X₀) (h₁ : Nonempty (↥Q₁ 
     exact P.mul_mem (P.inv_mem hx') hx
   obtain ⟨g, hg⟩ := hz
   refine ⟨g, map_injective psi_injective ?_⟩
-  rw [map_conj_hom, hg, ← map_conj_mul, hQ, map_conj_inv hQ']
+  rw [CFSG.Timmesfeld.RankOne.map_map_conj, hg, ← CFSG.szz_map_conj_mul, hQ, CFSG.eq_map_conj_inv_of_map_conj_eq hQ']
 
 end CertificateChecks.KernelU43CentPlus
 

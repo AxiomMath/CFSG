@@ -53,7 +53,7 @@ theorem isSolvable_centralizer_of_trace_eq_zero {K : Type} [Field K] [Finite K] 
     refine sSup_le fun Q hQ => ?_
     obtain ⟨i, hi, -⟩ := LieComp.components_of_langSetup S Nat.prime_three ι hinj hrange
       (MulAut.conj x) hconj hT hap h1 hTame hQ
-    exact absurd (hsol i) (not_isSolvable_of_isQuasisimple hi)
+    exact absurd (hsol i) (GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hi)
   have hlayer := LieSemisimple.perfectInLayer_of_langSetup_of_prime S Nat.prime_three ι hinj
     hrange (MulAut.conj x) hconj hT hap h1 hTame
   have hfix : Subgroup.centralizer ({x} : Set (adjointGroup .F4 K)) =

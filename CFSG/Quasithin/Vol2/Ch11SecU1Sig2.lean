@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecU1Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldCentPGL
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2DihedralProjection
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSubfield
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,18 +21,6 @@ theorem commute_inr_iff (σ : F ≃+* F) (x : PSL2 F) :
       x ∈ fieldCent σ := by
   rw [commute_incl_iff, semilinearAction_inr]
   rfl
-
-theorem exists_mul_ne_of_perfect {X : Type*} [Group X] [Nontrivial X] [hX : Group.IsPerfect X] :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have h1 : commutator X = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact h y x
-  exact bot_ne_top (h1.symm.trans hX.commutator_eq_top)
 
 theorem sigmaFacts_inr {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hF : Nat.card F = p ^ 2) {σ : F ≃+* F} (hσ : orderOf σ = 2) :
@@ -132,7 +121,7 @@ theorem sigmaFacts_inr {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
       rw [incl_apply, SemidirectProduct.right_inl, SemidirectProduct.right_inr] at h1
       exact hσ1 h1.symm
   refine ⟨ι.range, le_inf hL₀L hL₀C, e.symm.isSimpleGroup, ?_, hN, hCL⟩
-  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_perfect (X := PSL2 K₀)
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_isPerfect (X := PSL2 K₀)
   exact ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul, h]))⟩
 
 end CFSG.Quasithin.Vol2.Ch11.SecU1.Sig

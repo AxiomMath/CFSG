@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInne
 import CFSG.GroupTheory.PRankMapOfKerPrimeNotDvd
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.ParNMinimal
 import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -125,21 +126,6 @@ theorem map_ncl_eq_normalClosure {N B' K J : Subgroup G} [(J.subgroupOf N).Norma
   · have : (normalClosure ((QuotientGroup.mk' (J.subgroupOf N)) ''
         ((B'.subgroupOf N : Subgroup ↥N) : Set ↥N))).Normal := Subgroup.normalClosure_normal
     exact Subgroup.normalClosure_le_normal h2
-
-omit [Finite G] in
-theorem commutator_map_mk'_eq {N K J : Subgroup G} [(J.subgroupOf N).Normal] (hKN : K ≤ N)
-    (hK : ⁅K, K⁆ = K) :
-    ⁅(K.subgroupOf N).map (QuotientGroup.mk' (J.subgroupOf N)),
-        (K.subgroupOf N).map (QuotientGroup.mk' (J.subgroupOf N))⁆ =
-      (K.subgroupOf N).map (QuotientGroup.mk' (J.subgroupOf N)) := by
-  have hKK : ⁅K.subgroupOf N, K.subgroupOf N⁆ = K.subgroupOf N := by
-    refine Subgroup.map_subtype_inj.mp ?_
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hKN, hK]
-  calc ⁅(K.subgroupOf N).map (QuotientGroup.mk' (J.subgroupOf N)),
-        (K.subgroupOf N).map (QuotientGroup.mk' (J.subgroupOf N))⁆
-      = (⁅K.subgroupOf N, K.subgroupOf N⁆).map (QuotientGroup.mk' (J.subgroupOf N)) :=
-        (Subgroup.map_commutator _ _ _).symm
-    _ = (K.subgroupOf N).map (QuotientGroup.mk' (J.subgroupOf N)) := by rw [hKK]
 
 omit [Finite G] in
 private theorem card_subgroupOf_inf_dvd {K J : Subgroup G} :

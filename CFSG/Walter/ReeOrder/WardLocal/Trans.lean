@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -19,12 +23,6 @@ variable {G : Type} [Group G] [Fintype G] {K : Type} [Field K] [Fintype K] [Deci
   {Q : Subgroup G} {g : G} (hQ : ∀ x, x ∈ Q ↔ g⁻¹ * x * g ∈ P)
 
 namespace Block
-
-include hQ in
-omit [Fintype G] [Fintype K] [DecidableEq K] [CharP K 3] in
-theorem mem_normalizer_Q {n : G} : n ∈ Subgroup.normalizer (Q : Set G) ↔
-    g⁻¹ * n * g ∈ Subgroup.normalizer (P : Set G) :=
-  mem_normalizer_of_conj hQ
 
 include hq hPc hQ in
 omit [Fintype G] [Fintype K] [DecidableEq K] [CharP K 3] in
@@ -118,15 +116,6 @@ theorem card_fixedBy_involution {t : G} (ht : orderOf t = 2) :
     Nat.card (MulAction.fixedBy (G ⧸ Subgroup.normalizer (Q : Set G)) t) = q + 1 :=
   B.card_fixedBy hq hK hG hP1P hPc hPn hN1c hQ (by rw [B.xi3_involution ht]; push_cast; ring)
 
-omit [Fintype G] in
-theorem conj_smul_eq_of_mem_normalizer {H : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.normalizer (H : Set G)) : MulAut.conj c • H = H := by
-  ext x
-  rw [mem_conj_smul_iff]
-  have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hc) x)
-  rw [inv_inv] at this
-  exact this.symm
-
 include B hq hK hG hP1P hPc hPn hN1c hQ in
 theorem inf_conj (c : G) : Q ⊓ (MulAut.conj c • Q) = ⊥ ∨ Q ⊓ (MulAut.conj c • Q) = Q := by
   by_cases h : Q ⊓ (MulAut.conj c • Q) = ⊥
@@ -140,11 +129,11 @@ theorem inf_conj (c : G) : Q ⊓ (MulAut.conj c • Q) = ⊥ ∨ Q ⊓ (MulAut.c
   have hcard := B.card_fixedBy_three hq hK hG hP1P hPc hPn hN1c hQ h3
   have hf1 : ((1 : G) : G ⧸ Subgroup.normalizer (Q : Set G)) ∈
       MulAction.fixedBy (G ⧸ Subgroup.normalizer (Q : Set G)) x := by
-    rw [MulAction.mem_fixedBy, smul_mk_eq_iff]
+    rw [MulAction.mem_fixedBy, EvenSporadicStandard.RuStd.smul_mk_eq_iff]
     simpa using Subgroup.le_normalizer hxQ
   have hfc : (c : G ⧸ Subgroup.normalizer (Q : Set G)) ∈
       MulAction.fixedBy (G ⧸ Subgroup.normalizer (Q : Set G)) x := by
-    rw [MulAction.mem_fixedBy, smul_mk_eq_iff]
+    rw [MulAction.mem_fixedBy, EvenSporadicStandard.RuStd.smul_mk_eq_iff]
     exact Subgroup.le_normalizer hxc
   have : Subsingleton (MulAction.fixedBy (G ⧸ Subgroup.normalizer (Q : Set G)) x) :=
     (Nat.card_eq_one_iff_unique.mp hcard).1
@@ -189,7 +178,7 @@ theorem eq_one_or_involution' {s : G}
   have hs'N : s' ∈ Subgroup.normalizer (Q : Set G) := by
     have h1 : s' • ((1 : G) : G ⧸ Subgroup.normalizer (Q : Set G)) = (1 : G) := by
       rw [← hg₀, hs', mul_smul, mul_smul, inv_smul_smul, ha]
-    rw [smul_mk_eq_iff] at h1
+    rw [EvenSporadicStandard.RuStd.smul_mk_eq_iff] at h1
     simpa using h1
   have hcard : Nat.card (MulAction.fixedBy (G ⧸ Subgroup.normalizer (Q : Set G)) s') =
       Nat.card (MulAction.fixedBy (G ⧸ Subgroup.normalizer (Q : Set G)) s) := by

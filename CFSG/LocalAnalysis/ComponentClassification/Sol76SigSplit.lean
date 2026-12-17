@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigBalance
 public import CFSG.GH74.GLS.TwoThin.Rank
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalKernel
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigThird
+import CFSG.Adapters.StatedPSLTwo
 
 public section
 
@@ -19,7 +20,7 @@ theorem three_le_pRank_inf_inf_of_three_le (hK : K ∈ kStarComponents N)
     (hfQ : f ∈ coreActionKernel K) (hf2 : orderOf f = 2) (hfe : f * e = e * f) :
     3 ≤ CFSG.Open.pRank 2 (K ⊓ centralizer ({e} : Set G) ⊓ centralizer ({f} : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2
+  have hperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2
   have hcomm : commutator ↥K = ⊤ := by
     apply Subgroup.map_injective K.subtype_injective
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, range_subtype, hperf]
@@ -59,7 +60,7 @@ theorem three_le_pRank_inf_inf_of_three_le (hK : K ∈ kStarComponents N)
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hf2, pow_one])
   have hsup := inf_centralizer_sup_oddCoreIn_eq hP2 (zpowers_le.mpr hfQL)
   have hle := pRank_le_of_sup_oddCoreIn inf_le_left hsup
-  rw [Sig.centralizer_zpowers_eq] at hle
+  rw [centralizer_zpowers'] at hle
   exact hCe.trans hle
 
 
@@ -87,7 +88,7 @@ theorem isSolomonI_of_aNine {X : Type} [Group X]
 
 theorem center_eq_bot_of_pslTwoSeven {X : Type} [Group X] (hX : IsQuasisimple X)
     (h : CFSG.Open.StatedClassicalModel X .PSL 2 7 1) : center X = ⊥ := by
-  have hs : IsSimpleGroup X := UnbalancedCorr.isSimpleGroup_of_statedClassicalModel_psl_two h
+  have hs : IsSimpleGroup X := Open.StatedAPI.isSimpleGroup_of_statedClassicalModel_psl_two h
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h1 | h1
   · exact h1
   · exfalso

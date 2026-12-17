@@ -7,6 +7,10 @@ public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.Quasithin.H13.A7CentralCoverGen
 public import CFSG.Quasithin.H13.A7NaturalLocal
 public import CFSG.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -170,7 +174,7 @@ theorem exists_borel (T : Sylow 2 G) {K : Subgroup G}
   have hP2 : (P2 : Subgroup (alternatingGroup (Fin 5))) = (S.subgroupOf K).map (kHom eK) := by
     rw [Sylow.coe_mapSurjective, hP1]
   have hP2card : Nat.card P2 = 4 :=
-    nat_card_sylow_two_of_card_sixty SteinbergCB.nat_card_alternating_five P2
+    card_sylow_two_of_card_sixty card_alternatingGroup_fin_five P2
   set Sp : Subgroup (Perm (Fin 5)) := (P2 : Subgroup _).map (alternatingGroup (Fin 5)).subtype
   have hSpA : Sp ≤ alternatingGroup (Fin 5) := map_subtype_le _
   have hSpcard : Nat.card Sp = 4 := by
@@ -288,7 +292,7 @@ theorem exists_borel (T : Sylow 2 G) {K : Subgroup G}
     rcases hsimple.eq_bot_or_eq_top_of_normal ((S.subgroupOf K).map (kHom eK)) with h | h
     · rw [h, card_bot] at hc4
       exact absurd hc4 (by norm_num)
-    · rw [h, card_top, SteinbergCB.nat_card_alternating_five] at hc4
+    · rw [h, card_top, card_alternatingGroup_fin_five] at hc4
       exact absurd hc4 (by norm_num)
 
 theorem normalizer_inf_le_of_hStar (T : Sylow 2 G) {M H K : Subgroup G}
@@ -307,7 +311,7 @@ theorem card_quot_of_alternating_seven {Q : Type*} [Group Q] [Finite Q]
     Nat.card Q = 2520 * Nat.card (center Q) := by
   obtain ⟨f⟩ := hA7
   rw [card_eq_card_quotient_mul_card_subgroup (center Q), Nat.card_congr f.toEquiv,
-    nat_card_alternating_seven]
+    card_alt7]
 
 theorem mem_of_three_element (h1228 : Stmt12_2_8) {T L V : Subgroup G} (hyp : Hyp1223 G T L V)
     (hA7 : Nonempty ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ center (↥L ⧸ CFSG.pCore 2 ↥L) ≃*
@@ -321,11 +325,11 @@ theorem mem_of_three_element (h1228 : Stmt12_2_8) {T L V : Subgroup G} (hyp : Hy
   · exfalso
     rcases h with he | h
     · obtain ⟨e⟩ := he
-      rw [Nat.card_congr e.toEquiv, SteinbergCB.nat_card_alternating_five] at hQ
+      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hQ
       omega
     · obtain ⟨e⟩ := CFSG.LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 h
       rw [Nat.card_congr e.toEquiv,
-        CFSG.LocalAnalysis.ComponentInitial.card_GL_three_zmod_two] at hQ
+        card_gl32] at hQ
       omega
   · rw [h]
     exact subset_closure ⟨hxM, orderOf_eq_prime hx3 hx1⟩

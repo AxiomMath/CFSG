@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.StandardType.FS81.S7Fusion
 import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 import CFSG.LocalAnalysis.StandardType.GGFrameRouteE7Models
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerSymplecticOrth
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -105,7 +108,7 @@ theorem exists_centralizer_eq_of_recOutTwD7 {G : Type} [Group G] [Finite G] {b�
   have hKN : Subgroup.normalizer (Subgroup.zpowers b₀ : Set G) ≤
       Subgroup.normalizer (K : Set G) := by
     have hA3 : IsPGroup 3 ↥(E ⊓ K) :=
-      CFSG.StandardType.TableB.isPGroup_of_isElemAbelian hmax.2.1
+      LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hmax.2.1
     have hAnc : ¬ IsCyclic ↥(E ⊓ K) := by
       refine CFSG.StandardType.TableB.not_isCyclic_of_card (p := 3) (by norm_num) hmax.2.1.2 ?_
       rw [hE1card]
@@ -207,12 +210,12 @@ theorem exists_threePrime_core_twD7 {G : Type} [Group G] [Finite G] {b₀ : G}
     have hxC : x ∈ Subgroup.centralizer ({b₀} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.mp hxE b₀ hb₀E).symm
-    obtain ⟨r, hr, s, hs, rfl⟩ := fs81Sp_mem_sup_of_commute hcommR (hCeq ▸ hxC)
+    obtain ⟨r, hr, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_comm hcommR (hCeq ▸ hxC)
     have hsE : s ∈ Subgroup.centralizer (E : Set G) := by
       have : s = r⁻¹ * (r * s) := by group
       rw [this]
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (hR₀E hr)) hxE
-    obtain ⟨z, hz, k, hk, rfl⟩ := fs81Sp_mem_sup_of_commute hcommK hs
+    obtain ⟨z, hz, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hcommK hs
     have hzE : z ∈ E := (Subgroup.zpowers_le.mpr hb₀E) hz
     have hzC : z ∈ Subgroup.centralizer (E : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -380,7 +383,7 @@ theorem centralizer_inf_eq_of_mul_mem {G : Type} [Group G] [Finite G] {b₀ : G}
   have hout := centralizer_eq_sup_of_recOutTwD7 hstd hB hrec
   have hdec : ∀ c ∈ Subgroup.centralizer ({b₀} : Set G), ∃ k ∈ K, ∃ d ∈
       Subgroup.centralizer ({b₀} : Set G) ⊓ Subgroup.centralizer (K : Set G), c = k * d :=
-    fun c hc => fs81Sp_mem_sup_of_commute (A := K)
+    fun c hc => exists_mul_of_mem_sup_of_comm (A := K)
       (B := Subgroup.centralizer ({b₀} : Set G) ⊓ Subgroup.centralizer (K : Set G))
       (fun a ha b hb => Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hb).2 a ha)
       (hout ▸ hc)
@@ -427,7 +430,7 @@ theorem centralizer_inf_eq_of_mul_mem {G : Type} [Group G] [Finite G] {b₀ : G}
     rw [← hB.1]
     exact hrec.1
   obtain ⟨ι, hι, hιY⟩ := exists_injective_hom_range_eq_of_isEm_eight hY8
-  have hge := le_natCard_ggAutomizer_range_of_card_E8 natCard_galoisField_two_one ι hι
+  have hge := le_natCard_ggAutomizer_range_of_card_E8 card_galoisField_two_one ι hι
     (hιY.symm ▸ hEY) hEmax.2.1 hEcard.ge
   rw [hιY] at hge
   have hAutY : Nat.card (ggAutomizer Y E) = Nat.card (ggAutomizer ⊤ E) :=

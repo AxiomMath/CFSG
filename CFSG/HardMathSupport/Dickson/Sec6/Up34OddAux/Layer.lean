@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Transport
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Aux.Descent
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafLieOrder
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -67,18 +68,18 @@ theorem noL34_of_simple_normal_comm {P : Type} [Group P] [Finite P] (ψ : MulAut
     (hcomm : ⁅fixSubgroup ψ, fixSubgroup ψ⁆ ≤ S) (hs : IsSimpleGroup ↥S)
     (hnab : ∃ a b : ↥S, a * b ≠ b * a) (hL34 : ¬ IsLThreeFour ↥S) : NoL34Layer ψ := by
   intro A hA hT
-  have hq : CFSG.Open.IsQuasisimple ↥S := isQuasisimple_of_simple hnab
+  have hq : CFSG.Open.IsQuasisimple ↥S := Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hAD : A ≤ fixSubgroup ψ := hA.1
   have hAS : A ≤ S := by
     have hperf := glaPComponent_perfect hA
     calc A = ⁅A, A⁆ := hperf.symm
       _ ≤ ⁅fixSubgroup ψ, fixSubgroup ψ⁆ := Subgroup.commutator_mono hAD hAD
       _ ≤ S := hcomm
-  have hsn : IsSubnormal A S := isSubnormal_of_le_of_le hA.2.1 hAS hSle
+  have hsn : IsSubnormal A S := Quasithin.A3.subnormal_of_le_of_le hA.2.1 hAS hSle
   have hAeq : A = S :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hq hsn (glaPComponent_perfect hA)
-      (glaPComponent_ne_bot hA)
-  have hAq := isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+      (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
+  have hAq := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   subst hAeq
   have hcore : GLAPPrimeCore 3 ↥A = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 ↥A) with h | h
@@ -98,7 +99,7 @@ theorem noL34_of_simple_normal_comm {P : Type} [Group P] [Finite P] (ψ : MulAut
       exact (not_nontrivial_iff_subsingleton.2 hs2) hAq.2.toNontrivial
   have e : barOf 3 A ≃* ↥A :=
     (QuotientGroup.quotientMulEquivOfEq hcore).trans (QuotientGroup.quotientBot (G := ↥A))
-  exact hL34 (IsLThreeFour.of_mulEquiv e hT)
+  exact hL34 (I28_8.isLThreeFour_of_equiv e hT)
 
 theorem not_isLThreeFour_of_lieModel_odd (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput)
     {X : Type} [Group X] {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (hp2 : p ≠ 2)
@@ -116,7 +117,7 @@ theorem noL34Layer_of_fixed_equiv {P : Type} [Group P] [Finite P] (ψ : MulAut P
   · obtain ⟨a, b, hab⟩ := hnab
     exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by simpa using h))⟩
   · intro h
-    exact hL34 (IsLThreeFour.of_mulEquiv e h)
+    exact hL34 (I28_8.isLThreeFour_of_equiv e h)
 
 @[expose] def NoL34OuterAt
     (Fam : CFSG.Assembly.LowTwoRank.StatedLieTag → ℕ → ℕ → ℕ → Prop) : Prop :=

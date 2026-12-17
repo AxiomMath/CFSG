@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Chevalley.WeylRootTransport
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -74,12 +76,6 @@ theorem isRoot_nu : IsRoot .G2 ![-1, -1] := isRoot_of_reflect isRoot_nr reflect_
 @[expose] def IsShort (γ : Fin Tag.G2.rank → ℤ) : Prop :=
   γ = ![0, 1] ∨ γ = ![1, 1] ∨ γ = ![1, 2] ∨ γ = ![0, -1] ∨ γ = ![-1, -1] ∨ γ = ![-1, -2]
 
-theorem eq_one_of_mul_self_eq_one {K : Type} [Field K] [CharP K 2] {ε : K} (h : ε * ε = 1) :
-    ε = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (ε - 1) * (ε - 1) = 0 := by linear_combination h + (1 - ε) * h2
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp this)
-
 variable {K : Type} [Field K]
 
 theorem weylElt_conj_pinnedX [CharP K 2] (i : Fin Tag.G2.rank) {γ : Fin Tag.G2.rank → ℤ}
@@ -87,7 +83,7 @@ theorem weylElt_conj_pinnedX [CharP K 2] (i : Fin Tag.G2.rank) {γ : Fin Tag.G2.
     weylElt Tag.G2 K i 1 * pinnedX Tag.G2 K γ s * (weylElt Tag.G2 K i 1)⁻¹ =
       pinnedX Tag.G2 K (reflect Tag.G2 i γ) s := by
   obtain ⟨ε, hε, h⟩ := weylElt_mul_pinnedX_mul_inv K i hγ
-  rw [h s, eq_one_of_mul_self_eq_one hε, one_mul]
+  rw [h s, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε, one_mul]
 
 theorem torusElt_conj_pinnedX_c (t : Kˣ) (s : K) :
     torusElt Tag.G2 K iA t * pinnedX Tag.G2 K ![2, 3] s * (torusElt Tag.G2 K iA t)⁻¹ =

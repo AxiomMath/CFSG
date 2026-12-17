@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPoi
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelMaximal
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelSylow
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbitTransport
+import CFSG.Mathlib.Data.Set.Card
 
 public noncomputable section
 
@@ -220,12 +221,6 @@ theorem coordinate_plus_pointFamilyAut_eq_top [Finite K] (hn : 5 ≤ n) :
   rw [stated_pointFamily_fixed hn alpha, plusCoordinate_pointFamily] at key
   exact key.symm
 
-theorem ncard_triple_le {α : Type*} (a b c : α) : ({a, b, c} : Set α).ncard ≤ 3 := by
-  have h1 := Set.ncard_insert_le a ({b, c} : Set α)
-  have h2 := Set.ncard_insert_le b ({c} : Set α)
-  rw [Set.ncard_singleton] at h2
-  omega
-
 theorem coordinate_plus_pointFamily_orbit_subset [Finite K] (hn : n = 4) :
     MulAction.orbit (MulAut (CatalogueBOrthogonalSemilinear.matrixProjectiveDerived
         (CatalogueBOrthogonalPointData.coordinateQuadPlus n K)))
@@ -283,8 +278,8 @@ theorem orthogonal_geometry_plus_point_family_orbit {G : Type} [Group G] {p f : 
     fun L => (hc.2.2 L).1, fun h5 => coordinate_plus_pointFamilyAut_eq_top h5,
     fun hn4 => ?_⟩
   · have hsub := stated_pointFamily_orbit_subset (K := K) hn4
-    exact ⟨hsub, (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_triple_le _ _ _)⟩
+    exact ⟨hsub, (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_le_three _ _ _)⟩
   · have hsub := coordinate_plus_pointFamily_orbit_subset (K := K) hn4
-    exact ⟨hsub, (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_triple_le _ _ _)⟩
+    exact ⟨hsub, (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_le_three _ _ _)⟩
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbit

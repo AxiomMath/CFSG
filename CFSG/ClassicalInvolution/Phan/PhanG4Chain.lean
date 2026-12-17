@@ -97,7 +97,7 @@ theorem isQuasisimple_su_four (hK : Nat.card K = (p ^ f) ^ 2) : IsQuasisimple (S
     intro h
     have : (4 : ℕ) = 3 := (Prod.mk.inj h).1
     omega)).1
-  exact isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK 4)).symm h
+  exact LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK 4)).symm h
 
 theorem PhanChain.injective (hK : Nat.card K = (p ^ f) ^ 2) (hg : GoodFamily S)
     (h2 : (2 : K) ≠ 0) (hch : PhanChain S e ψ) : Function.Injective ψ := by

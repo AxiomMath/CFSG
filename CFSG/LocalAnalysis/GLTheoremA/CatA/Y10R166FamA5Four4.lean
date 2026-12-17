@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Build
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Label
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Mult
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -177,16 +178,16 @@ private theorem blockDiag_of_commute_e2 (hF : Nat.card F = 4) {ω : Fˣ} (hω : 
       have hd5 : (phiUnits 1 ω (ω ^ 2) 1 5 : F) = 1 := by
         have h : (ω * ω ^ 2 * 1 : Fˣ) = 1 := by
           rw [mul_one, mul_comm, ← pow_succ, show (2 + 1 : ℕ) = 3 by norm_num,
-            omega_pow_three hω]
+            pow_three_of_orderOf_three hω]
         rw [phiUnits_five, h]
         simp
       have h2 : (phiUnits 1 ω (ω ^ 2) 1 2 : F) = (ω : F) := by rw [phiUnits_two]
       have h3 : (phiUnits 1 ω (ω ^ 2) 1 3 : F) = ((ω ^ 2 : Fˣ) : F) := by
         rw [phiUnits_three]
       rcases hi' with rfl | rfl <;> rcases hj' with rfl | rfl
-      · rw [hd4, h2]; intro h; exact omega_ne_one hω (Units.ext h).symm
+      · rw [hd4, h2]; intro h; exact StandardType.omega_ne_one hω (Units.ext h).symm
       · rw [hd4, h3]; intro h; exact omega_sq_ne_one hω (Units.ext h).symm
-      · rw [hd5, h2]; intro h; exact omega_ne_one hω (Units.ext h).symm
+      · rw [hd5, h2]; intro h; exact StandardType.omega_ne_one hω (Units.ext h).symm
       · rw [hd5, h3]; intro h; exact omega_sq_ne_one hω (Units.ext h).symm
   · have hj45 : j ∈ I45 := by
       by_contra h
@@ -206,16 +207,16 @@ private theorem blockDiag_of_commute_e2 (hF : Nat.card F = 4) {ω : Fˣ} (hω : 
       have hd5 : (phiUnits 1 ω (ω ^ 2) 1 5 : F) = 1 := by
         have h : (ω * ω ^ 2 * 1 : Fˣ) = 1 := by
           rw [mul_one, mul_comm, ← pow_succ, show (2 + 1 : ℕ) = 3 by norm_num,
-            omega_pow_three hω]
+            pow_three_of_orderOf_three hω]
         rw [phiUnits_five, h]
         simp
       have h2 : (phiUnits 1 ω (ω ^ 2) 1 2 : F) = (ω : F) := by rw [phiUnits_two]
       have h3 : (phiUnits 1 ω (ω ^ 2) 1 3 : F) = ((ω ^ 2 : Fˣ) : F) := by
         rw [phiUnits_three]
       rcases hj' with rfl | rfl <;> rcases hi' with rfl | rfl
-      · rw [h2, hd4]; intro h; exact omega_ne_one hω (Units.ext h)
+      · rw [h2, hd4]; intro h; exact StandardType.omega_ne_one hω (Units.ext h)
       · rw [h3, hd4]; intro h; exact omega_sq_ne_one hω (Units.ext h)
-      · rw [h2, hd5]; intro h; exact omega_ne_one hω (Units.ext h)
+      · rw [h2, hd5]; intro h; exact StandardType.omega_ne_one hω (Units.ext h)
       · rw [h3, hd5]; intro h; exact omega_sq_ne_one hω (Units.ext h)
 
 private theorem L_normal_in_H (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω = 3) :
@@ -247,8 +248,6 @@ private theorem L_normal_in_H (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω
     exact Subgroup.mem_map_of_mem _ hconj
   exact hproj
 
-private theorem i45 : (4 : Fin 6) ≠ 5 := by decide
-
 private theorem phi_one_one_one_mem_I45 (hF : Nat.card F = 4) (ω : Fˣ) :
     phi hF 1 1 1 ω ∈ blockSpecialLinear I45 := by
   rw [mem_blockSpecialLinear]
@@ -264,7 +263,7 @@ private theorem phi_one_one_one_mem_I45 (hF : Nat.card F = 4) (ω : Fˣ) :
 
 omit [Finite F] in
 private theorem transvection_i45_mem (_hF : Nat.card F = 4) :
-    SpecialLinearGroup.transvection i45 (1 : F) ∈ blockSpecialLinear I45 := by
+    SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 (1 : F) ∈ blockSpecialLinear I45 := by
   rw [mem_blockSpecialLinear]
   intro i j hij
   rw [SpecialLinearGroup.transvection_coe]
@@ -281,29 +280,29 @@ private theorem g_not_mem_center (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf
     (⟨psi hF (1, 1, 1, ω), hg⟩ : ↥(blockSL (K := F) I45)) ∉
       Subgroup.center ↥(blockSL (K := F) I45) := by
   intro hz
-  have htL : LinearFlag.proj 6 F (SpecialLinearGroup.transvection i45 1) ∈ blockSL (K := F) I45 :=
+  have htL : LinearFlag.proj 6 F (SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1) ∈ blockSL (K := F) I45 :=
     Subgroup.mem_map_of_mem _ (transvection_i45_mem hF)
   have hcommP : LinearFlag.proj 6 F (phi hF 1 1 1 ω) *
-      LinearFlag.proj 6 F (SpecialLinearGroup.transvection i45 1) =
-        LinearFlag.proj 6 F (SpecialLinearGroup.transvection i45 1) *
+      LinearFlag.proj 6 F (SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1) =
+        LinearFlag.proj 6 F (SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1) *
           LinearFlag.proj 6 F (phi hF 1 1 1 ω) := by
     have h := congrArg Subtype.val
       ((Subgroup.mem_center_iff.mp hz) ⟨LinearFlag.proj 6 F
-        (SpecialLinearGroup.transvection i45 1), htL⟩)
+        (SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1), htL⟩)
     simpa [psi] using h.symm
-  have hmem : phi hF 1 1 1 ω * SpecialLinearGroup.transvection i45 1 *
-      (phi hF 1 1 1 ω)⁻¹ * (SpecialLinearGroup.transvection i45 1)⁻¹ ∈
+  have hmem : phi hF 1 1 1 ω * SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1 *
+      (phi hF 1 1 1 ω)⁻¹ * (SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1)⁻¹ ∈
         LinearFlag.scalars 6 F := by
     rw [← LinearFlag.proj_eq_one_iff]
-    show LinearFlag.proj 6 F (phi hF 1 1 1 ω * SpecialLinearGroup.transvection i45 1 *
-      (phi hF 1 1 1 ω)⁻¹ * (SpecialLinearGroup.transvection i45 1)⁻¹) = 1
+    show LinearFlag.proj 6 F (phi hF 1 1 1 ω * SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1 *
+      (phi hF 1 1 1 ω)⁻¹ * (SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1)⁻¹) = 1
     rw [map_mul, map_mul, map_mul, map_inv, map_inv]
     rw [hcommP]
     group
   obtain ⟨c, -, hc⟩ := LinearFlag.mem_scalars.mp hmem
-  have hconj : phi hF 1 1 1 ω * SpecialLinearGroup.transvection i45 1 *
-      (phi hF 1 1 1 ω)⁻¹ = SpecialLinearGroup.transvection i45 ((ω : F) ^ 2) := by
-    have h := diagSL_conj_transvection (F := F) hF (prod_phiUnits hF 1 1 1 ω) i45 (1 : F)
+  have hconj : phi hF 1 1 1 ω * SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1 *
+      (phi hF 1 1 1 ω)⁻¹ = SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 ((ω : F) ^ 2) := by
+    have h := diagSL_conj_transvection (F := F) hF (prod_phiUnits hF 1 1 1 ω) RankThree.PartTwo.Sec4.RonanK432.l62_ne45 (1 : F)
     rw [show phi hF 1 1 1 ω = diagSL (fun k => (phiUnits 1 1 1 ω k : F))
         (prod_phiUnits hF 1 1 1 ω) from rfl, h]
     congr 1
@@ -315,22 +314,22 @@ private theorem g_not_mem_center (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf
       congr 1
       rw [pow_two]
     exact hcoe
-  have hprod : phi hF 1 1 1 ω * SpecialLinearGroup.transvection i45 1 *
-      (phi hF 1 1 1 ω)⁻¹ * (SpecialLinearGroup.transvection i45 1)⁻¹ =
-        SpecialLinearGroup.transvection i45 (((ω : F) ^ 2 - 1)) := by
-    rw [hconj, Matrix.SpecialLinearGroup.transvection_inv i45 (1 : F), ← SpecialLinearGroup.transvection_add]
+  have hprod : phi hF 1 1 1 ω * SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1 *
+      (phi hF 1 1 1 ω)⁻¹ * (SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1)⁻¹ =
+        SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 (((ω : F) ^ 2 - 1)) := by
+    rw [hconj, Matrix.SpecialLinearGroup.transvection_inv RankThree.PartTwo.Sec4.RonanK432.l62_ne45 (1 : F), ← SpecialLinearGroup.transvection_add]
     congr 1
     ring
-  have hentry : (((SpecialLinearGroup.transvection i45 (ω ^ 2 - 1) :
+  have hentry : (((SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 (ω ^ 2 - 1) :
       SpecialLinearGroup (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) 4 5) =
         ((ω : F) ^ 2 - 1) := by
     rw [SpecialLinearGroup.transvection_coe]
-    simp [Matrix.add_apply, i45]
-  have hcmat : (((phi hF 1 1 1 ω * SpecialLinearGroup.transvection i45 1 *
-      (phi hF 1 1 1 ω)⁻¹ * (SpecialLinearGroup.transvection i45 1)⁻¹ :
+    simp [Matrix.add_apply, RankThree.PartTwo.Sec4.RonanK432.l62_ne45]
+  have hcmat : (((phi hF 1 1 1 ω * SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1 *
+      (phi hF 1 1 1 ω)⁻¹ * (SpecialLinearGroup.transvection RankThree.PartTwo.Sec4.RonanK432.l62_ne45 1)⁻¹ :
         SpecialLinearGroup (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) 4 5) = 0 := by
     rw [hc]
-    simp [Matrix.scalar_apply, i45]
+    simp [Matrix.scalar_apply, RankThree.PartTwo.Sec4.RonanK432.l62_ne45]
   rw [hprod, hentry] at hcmat
   have hsq : ((ω : F) ^ 2) = 1 := sub_eq_zero.mp hcmat
   have h2 : (ω ^ 2 : Fˣ) = 1 := Units.ext (by simpa using hsq)
@@ -348,7 +347,7 @@ private theorem three_dvd_card_center_quotient_L (hF : Nat.card F = 4) {ω : Fˣ
     rw [← map_pow]
     rw [show ((1, 1, 1, ω) : Fˣ × Fˣ × Fˣ × Fˣ) ^ 3 =
       (1 ^ 3, 1 ^ 3, 1 ^ 3, ω ^ 3) from tuple_pow_three 1 1 1 ω]
-    rw [omega_pow_three hω]
+    rw [pow_three_of_orderOf_three hω]
     simp only [one_pow]
     exact map_one (psi hF)
   have hg1 : (⟨psi hF (1, 1, 1, ω), hgmem⟩ : ↥(blockSL (K := F) I45)) ≠ 1 := by
@@ -357,7 +356,7 @@ private theorem three_dvd_card_center_quotient_L (hF : Nat.card F = 4) {ω : Fˣ
     have hp := (psi_eq_one_iff hF (1, 1, 1, ω)).1 h'
     have h4 := congrArg (fun p : Fˣ × Fˣ × Fˣ × Fˣ => p.2.2.2) hp
     have h4' : ω = 1 := by simpa using h4
-    exact omega_ne_one hω h4'
+    exact StandardType.omega_ne_one hω h4'
   have hgcenter : (⟨psi hF (1, 1, 1, ω), hgmem⟩ : ↥(blockSL (K := F) I45)) ∉
       Subgroup.center ↥(blockSL (K := F) I45) :=
     g_not_mem_center hF hω hgmem
@@ -398,7 +397,7 @@ private theorem e3_layer (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω = 3)
 omit [Finite F] in
 private theorem center_P_eq_bot :
     Subgroup.center (LinearFlag.projectiveSL 6 F) = ⊥ :=
-  CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)
+  SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)
 
 omit [Finite F] in
 private theorem quasisimple_P : CFSG.IsQuasisimple (LinearFlag.projectiveSL 6 F) :=
@@ -518,7 +517,7 @@ theorem exists_concl166S_projectiveSL_six (hF : Nat.card F = 4) :
   obtain ⟨ω, hω⟩ := exists_units_order_three hF
   have heP : evenRank (LinearFlag.projectiveSL 6 F) = 4 := evenRank_P hF
   have hGA : CFSG.Open.GriessAllModelsStatement :=
-    CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+    CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   obtain ⟨⟨hZJ, hTMJ⟩, hoddJ, hm2J, hdvdJ⟩ :=
     linearFourFour_mult (J := ↥(blockSL (K := F) I01ᶜ)) (hasLabel_J hF) hGA
   refine ⟨3, Bs hF, xw hF ω, J (F := F), ?_⟩

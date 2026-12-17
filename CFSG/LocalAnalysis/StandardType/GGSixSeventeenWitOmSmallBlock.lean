@@ -43,7 +43,7 @@ theorem fixed_case_small_odd (hx : OddOrderIsometry Q p a)
   have hTq : CFSG.IsQuasisimple T := CFSG.LocalCores.isQuasisimple_of_mulEquiv eLT hLq
   have hTs : CFSG.Assembly.IsSubnormal T OW := by
     have h1 : CFSG.Assembly.IsSubnormal L F :=
-      ggSubnormal_mono hL.2.1 hLF (supportedBlock_le_isometryCentralizer _)
+      ggIsSubnormal_of_le_of_le hL.2.1 hLF (supportedBlock_le_isometryCentralizer _)
     have h2 := ggSubnormal_comap F.subtype h1
     rw [show F.comap F.subtype = ⊤ from Subgroup.subgroupOf_self F] at h2
     have h3 := ggSubnormal_map ρ h2
@@ -245,7 +245,7 @@ theorem two_le_primaryMultiplicity (hx : OddOrderIsometry Q p x) {h : K[X]}
   have hbot : ∀ g : ↥(specialBlock Q x h), g = 1 := fun g => Subtype.ext (by
     have h2 : (g : V ≃ₗ[K] V) ∈ (⊥ : Subgroup (V ≃ₗ[K] V)) := h1 ▸ g.2
     exact Subgroup.mem_bot.mp h2)
-  obtain ⟨u, u', huu⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hq
+  obtain ⟨u, u', huu⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
   exact huu (by rw [hbot u, hbot u'])
 
 end SelfDual

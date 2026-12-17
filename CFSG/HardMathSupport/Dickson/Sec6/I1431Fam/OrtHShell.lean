@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.LiftShell
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem t6orth_component_eq_of_le_sup_subnormal {ι : Type*} (M : ι → Subgrou
       (hMn i) with h | h
     · exfalso
       rcases hMq i with hbot | hq
-      · exact ne_bot_of_isComponentOf hK (le_bot_iff.1 (hbot ▸ h))
+      · exact AGLEmbedding.ne_bot_of_component hK (le_bot_iff.1 (hbot ▸ h))
       · have h1 : CFSG.Assembly.IsComponentOf K ⊤ := CFSG.Assembly.isComponentOf_iff_open.2 hK
         have h2 := CFSG.Assembly.IsComponentOf.of_le_of_le h1 h le_top
         have h3 : Open.IsComponentOf K (M i) := CFSG.Assembly.isComponentOf_iff_open.1 h2
@@ -37,7 +38,7 @@ theorem t6orth_component_eq_of_le_sup_subnormal {ι : Type*} (M : ι → Subgrou
     · exact (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
         (by rw [Subgroup.commutator_comm]; exact h))
   have hKc : K ≤ Subgroup.centralizer (K : Set Q) := hKM.trans (iSup_le hcomm)
-  exact not_le_centralizer_of_isQuasisimple hK.2.2 hKc
+  exact EvenSmallLie.UnitarySix.YamadaEnd.not_le_centralizer_self_of_quasisimple hK.2.2 hKc
 
 end Quotient
 
@@ -143,7 +144,7 @@ theorem t6orth_isTypeL2_of_barX_eq {X J N : Subgroup G} (hJ : GLAPComponent 3 X 
     exact h1
   have hnt : Nontrivial ↥(barX 3 X N) := by
     rw [← hbar]
-    exact nontrivial_of_isQuasisimple' ((isQuasisimple_barX_iff Nat.prime_three hJ.2.1).2 hJQ)
+    exact ComponentClassification.Quasisimple.nontrivial ((isQuasisimple_barX_iff Nat.prime_three hJ.2.1).2 hJQ)
   have hρs : Function.Surjective (barXHom 3 hNX) := barXHom_surjective 3 hNX
   have hcentral : (barXHom 3 hNX).ker ≤ Subgroup.center ↥N := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hNq (barXHom 3 hNX).normal_ker with h | h
@@ -202,7 +203,7 @@ theorem t6orth_s1431_false_of_lift_blocks_sn (π : Xs →* T) (hπ : Function.Su
   have hπa1 : π a ≠ 1 := by rw [hax]; exact hx1
   set X := Subgroup.centralizer ({π a} : Set T) with hX
   have hψX : fixSub ψ = X := by
-    rw [← hx, ← hax, fixSub_conj_eq_centralizer]
+    rw [← hx, ← hax, d4_fixSub_conj_eq_centralizer]
   have hJ : GLAPComponent 3 X J := hψX ▸ c.comp
   have hbX : y ∈ X := by
     rw [hX, Subgroup.mem_centralizer_singleton_iff, hax]
@@ -243,7 +244,7 @@ theorem t6orth_s1431_false_of_lift_blocks_sn (π : Xs →* T) (hπ : Function.Su
     refine CFSG.LocalCores.isQuasisimple_map (hNq i) π fun hle => ?_
     have hle' : N i ≤ Subgroup.centralizer (N i : Set Xs) := fun g hg =>
       (Subgroup.mem_centralizer_iff).2 fun h hh => (Subgroup.mem_center_iff.mp (hker (hle hg)) h)
-    exact not_le_centralizer_of_isQuasisimple (isQuasisimple_open (hNq i)) hle'
+    exact EvenSmallLie.UnitarySix.YamadaEnd.not_le_centralizer_self_of_quasisimple (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (hNq i)) hle'
   have hk' : ∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥X k, (g : T) ∈ ⨆ i, N' i := by
     obtain ⟨k, hk⟩ := hk
     refine ⟨k, fun g hg => ?_⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec12.Item128Bar125
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -25,7 +26,7 @@ theorem item125BarC9_of (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12NormalizerMoves)
   have hL := h.mem_thetaComponentsAt
   have hZ : Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 := by
     rcases hty with hSL | hA6 | hA7 | hM22
-    · exact card_center_eq_three_of_isSLThreePi hSL
+    · exact Sec13.card_center_of_isSLThreePi hSL
     · exact hA6.1
     · exact hA7.1
     · exact hM22.1

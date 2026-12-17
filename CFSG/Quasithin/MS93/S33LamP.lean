@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S33LamM
 public import CFSG.Quasithin.MS93.S33Main
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,13 +21,13 @@ theorem relIndex_centralizer_Z0q_le (h : PUHyp M T L) {t : G} (ht : t ∈ T) :
     (Subgroup.centralizer ({t} : Set G)).relIndex (Z0q M T) ≤
       (Subgroup.centralizer ({t} : Set G)).relIndex (Uq M T L) := by
   refine relIndex_le_of_mul (Uq_le_Z0q h.L_le) fun z hz => ?_
-  have hcomm := isMulCommutative_subgroup_iff.mp h.isElemAbelian_Z0q.1
+  have hcomm := wsup_isMulCommutative_iff.mp h.isElemAbelian_Z0q.1
   rw [h.Z0q_eq_sup, sup_comm] at hz
-  obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup (U := Uq M T L) (W := omegaOneCenterOf T)
+  obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm (A := Uq M T L) (B := omegaOneCenterOf T)
     (fun u hu w hw => hcomm u (Uq_le_Z0q h.L_le hu) w (omegaOneCenterOf_le_Z0q M T h.le hw)) hz
   refine ⟨u, hu, w, ?_, rfl⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact (Subgroup.mem_centralizer_iff.mp ((PU.omegaOneCenterOf_le_centerOf T hw).2) t ht).symm
+  exact (Subgroup.mem_centralizer_iff.mp ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hw).2) t ht).symm
 
 variable {F : Type} [Field F] [Fintype F] {A : Subgroup G} {α : ↥A →* ↥(StatedSp 2 F)}
   {β : ↥(Uq M T L) →* Multiplicative (Fin 1 → MSP.V4 F)}
@@ -156,7 +159,7 @@ theorem lam_pair (hq : Nat.card F = 2) {E : Subgroup G} (hEA : E ≤ A) (hET : E
       obtain ⟨a, b, hab⟩ := exists_eq_of_mem_sup hv0 hv'0 hvv hmem
       have hpow : ∀ (w : MSP.V4 F) (z : F), ∃ n : ℕ, MSP.transv w z = MSP.transv w 1 ^ n := by
         intro w z
-        rcases MSP.eq_zero_or_eq_one_of_card_two hq z with rfl | rfl
+        rcases eq_zero_or_eq_one_of_card hq z with rfl | rfl
         · exact ⟨0, by rw [MSP.transv_zero, pow_zero]⟩
         · exact ⟨1, (pow_one _).symm⟩
       obtain ⟨n, hn⟩ := hpow v a

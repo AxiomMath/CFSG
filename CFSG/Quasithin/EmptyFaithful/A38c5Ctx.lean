@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.A38c5Core
 public import CFSG.Quasithin.EmptyFaithful.A38c5Ker
 public import CFSG.Quasithin.EmptyFaithful.S153H32
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,44 +16,6 @@ namespace CFSG.Quasithin.A38c5
 section Context
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
-
-omit [Finite G] in
-theorem isElemAbelian_of_le' {E X : Subgroup G} (hE : IsElemAbelian 2 E) (hXE : X ≤ E) :
-    IsElemAbelian 2 X := CFSG.Open.IsElemAbelian.mono hE hXE
-
-omit [Finite G] in
-theorem mem_normalizer_commutator' {A B : Subgroup G} {s : G}
-    (hA : s ∈ Subgroup.normalizer (A : Set G)) (hB : s ∈ Subgroup.normalizer (B : Set G)) :
-    s ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
-theorem omegaOneCenter_le_S (h : Hyp15310 G T Mc M V₁ V₂ Yp t) :
-    quasithinOmegaOneCenter T ≤ quasithinOmegaOneCenter (Sgp153 T V₁) := by
-  unfold quasithinOmegaOneCenter
-  refine Subgroup.closure_mono fun z hz => ?_
-  have hzV : z ∈ VZ T M := le_conjClosure _ _ (Subgroup.subset_closure hz)
-  have hSsub : (Sgp153 T V₁ : Set G) ⊆ (T : Set G) := fun _ hx => hx.1
-  have hzcent : z ∈ Subgroup.centralizer (Sgp153 T V₁ : Set G) :=
-    Subgroup.centralizer_le hSsub hz.1.2
-  exact ⟨⟨S153D.VZ_le_Sgp153 h hzV, hzcent⟩, hz.2⟩
-
-theorem commutator_eq_top_of_mulEquiv {G₁ G₂ : Type*} [Group G₁] [Group G₂] (e : G₁ ≃* G₂)
-    (h : commutator G₁ = ⊤) : commutator G₂ = ⊤ := by
-  have hs : (⊤ : Subgroup G₁).map e.toMonoidHom = ⊤ := Subgroup.map_top_of_surjective _ e.surjective
-  have h1 : (commutator G₁).map e.toMonoidHom = commutator G₂ := by
-    show (⁅(⊤ : Subgroup G₁), (⊤ : Subgroup G₁)⁆ : Subgroup G₁).map e.toMonoidHom =
-      ⁅(⊤ : Subgroup G₂), (⊤ : Subgroup G₂)⁆
-    rw [Subgroup.map_commutator, hs]
-  rw [← h1, h, hs]
-
-omit [Finite G] in
-theorem commutator_subgroup_eq_map {H : Subgroup G} :
-    ⁅H, H⁆ = (commutator ↥H).map H.subtype := by
-  have h1 : (⊤ : Subgroup ↥H).map H.subtype = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  show ⁅H, H⁆ = (⁅(⊤ : Subgroup ↥H), (⊤ : Subgroup ↥H)⁆ : Subgroup ↥H).map H.subtype
-  rw [Subgroup.map_commutator, h1]
 
 theorem core_of_ctx (hFM : FiniteFactS8)
     (hPre : Preamble32 T V₁ I L) (c : Ctx15332 T Mc M V₁ V₂ Yp I L t)
@@ -72,7 +35,7 @@ theorem core_of_ctx (hFM : FiniteFactS8)
   have hIL : I ≤ Subgroup.normalizer (L : Set G) := c.c27.normal
   have hIU : I ≤ Subgroup.normalizer (UI153 T I : Set G) := le_normalizer_conjClosure _ I
   obtain ⟨hle, hel⟩ := conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2
-    c25.ctx.charTwo (omegaOneCenter_le_S hyp)
+    c25.ctx.charTwo (SBc5.omegaOneCenter_le_Sgp hyp)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUIpc : UI153 T I ≤ pCoreOf 2 I := hle.trans inf_le_left
   have hUIc : pCoreOf 2 I ≤ Subgroup.centralizer (UI153 T I : Set G) := fun x hx =>
@@ -80,10 +43,10 @@ theorem core_of_ctx (hFM : FiniteFactS8)
       (Subgroup.mem_centralizer_iff.mp (hle hu).2 x hx).symm
   have hUUI : UL153 T I L ≤ UI153 T I :=
     (Subgroup.le_normalizer_iff_commutator_le_left (H := L) (K := UI153 T I)).mp (hLI.trans hIU)
-  have hUe : IsElemAbelian 2 (UL153 T I L) := isElemAbelian_of_le' hel hUUI
+  have hUe : IsElemAbelian 2 (UL153 T I L) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hel hUUI
   have hUS : UL153 T I L ≤ Sgp153 T V₁ := hUUI.trans (hUIpc.trans (S153D.pCoreOf_le_Sgp153' hF))
   have hIN : I ≤ Subgroup.normalizer (UL153 T I L : Set G) := fun i hi =>
-    mem_normalizer_commutator' (hIU hi) (hIL hi)
+    mem_normalizer_commutator_of_mem (hIU hi) (hIL hi)
   have hSN : Sgp153 T V₁ ≤ Subgroup.normalizer (UL153 T I L : Set G) := fun s hs => hIN (hSI hs)
   obtain ⟨-, hb, hc⟩ := hPre
   have hCS : I ⊓ Subgroup.centralizer (UL153 T I L : Set G) ≤ Sgp153 T V₁ :=

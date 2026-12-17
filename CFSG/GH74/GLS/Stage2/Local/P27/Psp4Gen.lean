@@ -46,7 +46,7 @@ theorem gen_rr_mem_S (h : Data S P₁ P₂ z t a) {p q : G} (hp : p ∈ P₁) (h
 
 theorem gen_rr_mul_z_left (h : Data S P₁ P₂ z t a) {p q : G} (hp : p ∈ P₁) (hq : q ∈ P₁) :
     rr t p q * z = rr t (z * p) q := by
-  rw [← h.z_cent' (h.gen_rr_mem_S hp hq), z_mul_rr_left]
+  rw [← h.z_cent' (h.gen_rr_mem_S hp hq), L4.z_mul_rr_left]
 
 theorem gen_conj_t_σ (h : Data S P₁ P₂ z t a) {g q : G} (hg : g ∈ P₁) (hq : q ∈ P₁) :
     (g * t * g⁻¹) * q * (g * t * g⁻¹)⁻¹ = t * (g⁻¹ * q * g) * t⁻¹ := by
@@ -81,7 +81,7 @@ theorem gen_conj_t (h : Data S P₁ P₂ z t a) {g : G} (hg : g ∈ P₁) : Data
   t_not := by
     intro hmem
     apply h.t_not
-    have hgR : g ∈ P₁ ⊔ P₂ := mem_sup_left hg
+    have hgR : g ∈ P₁ ⊔ P₂ := Subgroup.mem_sup_left hg
     have e : t = g⁻¹ * (g * t * g⁻¹) * g := by group
     rw [e]
     exact mul_mem (mul_mem (inv_mem hgR) hmem) hgR
@@ -116,7 +116,7 @@ theorem gen_Xc_conj_t (h : Data S P₁ P₂ z t a) {g : G} (hg : g ∈ P₁) :
     calc g * t * g⁻¹ * z = g * t * (g⁻¹ * z) := by group
       _ = g * t * (z * g⁻¹) := by rw [hz]
       _ = g * (t * z) * g⁻¹ := by group
-  rw [e, gen_conj_class_eq (mem_sup_left hg)]
+  rw [e, gen_conj_class_eq (Subgroup.mem_sup_left hg)]
 
 end Data
 
@@ -342,7 +342,7 @@ theorem exists_canon_of_uhyp [Finite G] (h : Data S P₁ P₂ z t a) {u : G} (hu
   · have hg : b₀⁻¹ ∈ P₁ := inv_mem hb
     have hC' : Canon S P₁ P₂ z (b₀⁻¹ * t * b₀⁻¹⁻¹) a a₀ b₀ M :=
       ⟨h.gen_conj_t hg, ha, hb, hM1, hN, hqg, hspan⟩
-    refine ⟨b₀⁻¹ * t * b₀⁻¹⁻¹, a₀, b₀, M, hC', ?_, gen_Zc_conj_t (mem_sup_left hg),
+    refine ⟨b₀⁻¹ * t * b₀⁻¹⁻¹, a₀, b₀, M, hC', ?_, gen_Zc_conj_t (Subgroup.mem_sup_left hg),
       h.gen_Xc_conj_t hg⟩
     have hcP : a₀ ^ M ∈ P₁ := hC.c_mem
     have e1 : b₀ * (a₀ ^ M)⁻¹ * b₀⁻¹ = z * (a₀ ^ M)⁻¹ := by

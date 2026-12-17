@@ -66,7 +66,7 @@ theorem part2 : ∀ e₁ e₂ : SE, SE.predE e₁ → SE.predE e₂ → e₁ * S
       e₁⁻¹ * e₂ * SE.invRep 1 = SE.invRep 1 * (e₁⁻¹ * e₂) := by
   intro e₁ e₂ h1 h2 h3 h4
   have hP : ∀ s : SE, (SE.predE s ∧ s * SE.invRep 1 ≠ SE.invRep 1 * s) → nE s.enc = true :=
-    fun s hs => band2 ((predE_iff s).1 hs.1) (bnot_of (mt (cent_iff s).2 hs.2))
+    fun s hs => Bool.and_intro ((predE_iff s).1 hs.1) (bnot_of (mt (cent_iff s).2 hs.2))
   exact pair_of (R := fun s t => s⁻¹ * t * SE.invRep 1 = SE.invRep 1 * (s⁻¹ * t))
     (r := fun a b => cent (mulT (invK a) b)) (p := nE) (q := nE) hP hP
     (fun s t h => (cent_iff _).2 (by rw [enc_quo]; exact h)) chk2_ok e₁ e₂ ⟨h1, h3⟩ ⟨h2, h4⟩
@@ -88,7 +88,7 @@ theorem part4 : ∀ e₁ e₂ : SE, SE.predF e₁ → SE.predF e₂ → e₁ * S
       e₁⁻¹ * e₂ * SE.invRep 1 = SE.invRep 1 * (e₁⁻¹ * e₂) := by
   intro e₁ e₂ h1 h2 h3 h4
   have hP : ∀ s : SE, (SE.predF s ∧ s * SE.invRep 1 ≠ SE.invRep 1 * s) → nF s.enc = true :=
-    fun s hs => band2 ((predF_iff s).1 hs.1) (bnot_of (mt (cent_iff s).2 hs.2))
+    fun s hs => Bool.and_intro ((predF_iff s).1 hs.1) (bnot_of (mt (cent_iff s).2 hs.2))
   exact pair_of (R := fun s t => s⁻¹ * t * SE.invRep 1 = SE.invRep 1 * (s⁻¹ * t))
     (r := fun a b => cent (mulT (invK a) b)) (p := nF) (q := nF) hP hP
     (fun s t h => (cent_iff _).2 (by rw [enc_quo]; exact h)) chk4_ok e₁ e₂ ⟨h1, h3⟩ ⟨h2, h4⟩

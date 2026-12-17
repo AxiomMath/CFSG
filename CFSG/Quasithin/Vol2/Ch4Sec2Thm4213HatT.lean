@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Irr
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213KG
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -170,7 +172,7 @@ theorem card_sylow_ge_of_isHatA6Block {B S : Subgroup G} (h : CFSG.Quasithin.IsH
     exact Nat.card_congr (Subgroup.equivMapOfInjective _ B.subtype B.subtype_injective).toEquiv.symm
   have hB : Nat.card B = 1080 * Nat.card (CFSG.pCore 2 ↥B) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥B),
-      C489.card_of_isHat_alt6 hhat]
+      card_hat_six hhat]
   have h512 : 512 ∣ Nat.card B := by
     rw [hB, ← hQcard]
     obtain ⟨k, hk⟩ := hQ64

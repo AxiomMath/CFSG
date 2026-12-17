@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
 public import CFSG.LieType.Chevalley.OddToralInvolutionComponents
 public import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem map_conj_canonicalRep_toralCentralizer
   have hd := (rootDiagUnit_eq_conj_canonicalRep_iff a b w).2 h
   have hn := canonicalRep_mem_adjointGroup (coxeterSystem τ) K w
   rw [toralCentralizer, toralCentralizer, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn), map_centralizer_singleton,
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn), map_centralizer_singleton_apply,
     MulAut.conj_apply, ← hd]
 
 @[expose] def bitsTuple (b : Fin τ.rank → Bool) : Fin τ.rank → Kˣ :=

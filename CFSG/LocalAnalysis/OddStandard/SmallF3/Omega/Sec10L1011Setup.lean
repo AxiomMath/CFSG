@@ -50,7 +50,7 @@ theorem sec1011_exists_g [Finite G] (h105 : Asc82Lemma105) {t : G} {L S : Subgro
     exact h
   have hS2 : IsPGroup 2 S := hctx.sylow.2.1
   have hSsyl : IsSylow2Of S (centralizer ({t * z} : Set G)) := by
-    obtain ⟨P, hPsyl, hSP⟩ := exists_isSylow2Of_ge hS2 hST
+    obtain ⟨P, hPsyl, hSP⟩ := sec68_exists_sylow_ge hS2 hST
     obtain ⟨c1, -, hc1⟩ := IsSylow2Of.exists_conj_mem hS1syl hPsyl
     have hmap : P.map (MulAut.conj c1⁻¹).toMonoidHom = CFSG.conjugate S g0 := by
       apply le_antisymm
@@ -82,15 +82,15 @@ theorem sec1011_exists_g [Finite G] (h105 : Asc82Lemma105) {t : G} {L S : Subgro
     Subgroup.mem_centralizer_singleton_iff.mp hcT
   have hg_conj : CFSG.conjugate S g = S := by
     ext x
-    have h1 : x ∈ CFSG.conjugate S g ↔ g * x * g⁻¹ ∈ S := mem_conjugate_iff'
+    have h1 : x ∈ CFSG.conjugate S g ↔ g * x * g⁻¹ ∈ S := ASVolI.ChIJK.burnsideI2BN_mem_conjugate
     have h2 : g * x * g⁻¹ = g0 * (c⁻¹ * x * c) * g0⁻¹ := by
       rw [hgdef]; group
     have h3 : g0 * (c⁻¹ * x * c) * g0⁻¹ ∈ S ↔
         c⁻¹ * x * c ∈ CFSG.conjugate S g0 :=
-      (mem_conjugate_iff' (H := S) (g := g0) (x := c⁻¹ * x * c)).symm
+      (ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := S) (g := g0) (x := c⁻¹ * x * c)).symm
     rw [h1, h2, h3]
     exact (hcsc x).symm
-  have hgN : g ∈ normalizer (S : Set G) := mem_normalizer_of_conjugate_eq hg_conj
+  have hgN : g ∈ normalizer (S : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hg_conj
   have hg_t : g⁻¹ * t * g = t * z := by
     calc g⁻¹ * t * g = c * (g0⁻¹ * t * g0) * c⁻¹ := by rw [hgdef]; group
       _ = c * (t * z) * c⁻¹ := by rw [hg0]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInvL2OddSmallAlg
 public import CFSG.Quasithin.Background.F7TwoInvL2OddNonsplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -63,13 +64,13 @@ theorem exists_mem_invXiAut_order_four_nine [Finite K] (hK : IsOddPrimePower (Na
   set B : SL(2, K) := matA9' ν i hν0 * (matA9 i)⁻¹ with hB
   have hB00 : (B : Matrix (Fin 2) (Fin 2) K) 0 0 = -ν := by
     rw [hB]
-    simp [mul_apply_SL]
+    simp [sl_mul_apply]
   have hB01 : (B : Matrix (Fin 2) (Fin 2) K) 0 1 = -(ν * i) := by
     rw [hB]
-    simp [mul_apply_SL]
+    simp [sl_mul_apply]
   have hB11 : (B : Matrix (Fin 2) (Fin 2) K) 1 1 = -ν⁻¹ + i * i := by
     rw [hB]
-    simp [mul_apply_SL]
+    simp [sl_mul_apply]
   have hu : ν * ν⁻¹ = 1 := mul_inv_cancel₀ hν0
   have ht : (-ν - ν⁻¹ - 1) ^ 2 = (-ν - ν⁻¹ - 1) + 1 := by
     linear_combination (ν⁻¹ ^ 2) * hν4 + (-ν ^ 2 * (ν * ν⁻¹ + 1) + 2) * hu + (ν + ν⁻¹ + 1) * h3
@@ -102,7 +103,7 @@ theorem exists_mem_invXiAut_order_four_nine [Finite K] (hK : IsOddPrimePower (Na
     exact pow_four_eq_neg_one_of_mul_self hCHA hi2
   have hA2 : (matA9 i ^ 2 : SL(2, K)) ≠ 1 ∧ (matA9 i ^ 2 : SL(2, K)) ≠ -1 := by
     have e : ((matA9 i ^ 2 : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) 0 1 = i := by
-      simp [pow_two, mul_apply_SL]
+      simp [pow_two, sl_mul_apply]
     constructor
     · intro h
       rw [h] at e

@@ -115,11 +115,11 @@ theorem pairSetRep_ne_apply {σ : Perm Ω} (q q' : PairSet σ) : pairSetRep q �
   exact pairSetRep_ne q h.symm
 
 theorem card_support_eq_two_mul_card_pairSet [Fintype Ω] [DecidableEq Ω] {σ : Perm Ω}
-    (hσ : σ * σ = 1) : σ.support.card = 2 * Fintype.card (PairSet σ) := by
-  have hsupp : σ.support = Finset.univ.image (pairSetRep (σ := σ)) ∪
+    (hσ : σ * σ = 1) : σ.supportFinset.card = 2 * Fintype.card (PairSet σ) := by
+  have hsupp : σ.supportFinset = Finset.univ.image (pairSetRep (σ := σ)) ∪
       Finset.univ.image fun q : PairSet σ => σ (pairSetRep q) := by
     ext y
-    simp only [Perm.mem_support, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
     constructor
     · intro hy
       have hq : (Quotient.mk _ y : CycleSet σ) ∈ MovedCyc σ := (mk_mem_MovedCyc_iff y).2 hy

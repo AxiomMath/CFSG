@@ -11,19 +11,12 @@ namespace CFSG.CGT.M24R
 
 open CFSG.Blueprint CFSG.CosetTable
 
-theorem m24Enum_eq_true :
-    n8Sub.FiniteIndex ∧ n8Sub.index ≤ 759 :=
-  Certificates.certificate21190
-
-theorem m24TabCheck_eq_true : m24TabCheck = true :=
-  Certificates.certificate21191
-
 theorem exists_mulEquiv_m24_of_relations_of_certificate
     (hN8 : N8Bound) {G : Type*}
     [Group G] (e : Fin 11 → G) (hp : ∀ r ∈ m24Rels, FreeGroup.lift e (FreeGroup.mk r) = 1)
     (hK : Subgroup.closure (Set.range e) ≠ ⊥) :
     Nonempty (Subgroup.closure (Set.range e) ≃* NativeSporadic.M24) :=
-  exists_mulEquiv_m24_of_relations m24Enum_eq_true m24TabCheck_eq_true hN8 e hp hK
+  exists_mulEquiv_m24_of_relations Certificates.certificate21190 CertificateChecks.Batch21191.m24TabCheck_0 hN8 e hp hK
 
 theorem r24Statement_of_certificate
     (hN8 : N8Bound) :

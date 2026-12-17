@@ -7,6 +7,10 @@ import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLiftSchur
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,8 +23,6 @@ open CFSG.EvenSmallLie
 open CFSG.Quasithin (perfectCore)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.SeitzReduction.F4Pilot (QuadraticFrobenius centralizerPerfectCore)
-open CFSG.ComponentClassification.M12Cover.CyclicKernel
-  (eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two)
 open CFSG.LieType.Steinberg.Minuscule (e7Data_valid)
 
 
@@ -39,8 +41,8 @@ theorem exists_mem_inv_mul_mem_zpowers_E8 [Finite G] {f : ℕ} (hKc : Nat.card K
     (hcX : c ∈ centralizer (X : Set G)) (hct : c * t = t * c)
     (hcD : c ∈ centralizer (D : Set G)) :
     ∃ y ∈ (Y.map e.symm.toMonoidHom).map L.subtype, y⁻¹ * c ∈ zpowers t := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   set XC : Subgroup (adjointGroup .E8 K) := (X.subgroupOf L).map e.toMonoidHom with hXCdef
   have hcN : c ∈ normalizer (L : Set G) :=
     CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard hL htC ht
@@ -116,8 +118,8 @@ theorem mem_map_of_mem_oddCore_of_commute_E8 [Finite G] {f : ℕ} (hKc : Nat.car
     (hD : D = inSubgroup layer (L ⊓ centralizer (X : Set G)))
     {c : centralizer (X : Set G)} (hc : c ∈ oddCore (centralizer (X : Set G)))
     (hct : c * ⟨t, htX⟩ = ⟨t, htX⟩ * c) : (c : G) ∈ (Y.map e.symm.toMonoidHom).map L.subtype := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hOodd : Odd (Nat.card (oddCore (centralizer (X : Set G)))) :=
     CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd
   have hLt : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
@@ -138,7 +140,7 @@ theorem mem_map_of_mem_oddCore_of_commute_E8 [Finite G] {f : ℕ} (hKc : Nat.car
     rw [hY', card_map_of_injective L.subtype_injective,
       card_map_of_injective e.symm.injective]
     exact hYodd
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht hyc with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hyc with h1 | h1
   · have hcy : (c : G) = y := by
       calc (c : G) = y * (y⁻¹ * c) := by group
         _ = y := by rw [h1, mul_one]
@@ -172,8 +174,8 @@ theorem mem_center_of_mem_oddCore_of_commute_highTorusLine_E8 [Finite G] {f : �
     (e : L ≃* adjointGroup .E8 K) (htX : t ∈ centralizer (rootTorusG e : Set G)) :
     ∀ c ∈ oddCore (centralizer (rootTorusG e : Set G)), c * ⟨t, htX⟩ = ⟨t, htX⟩ * c →
       c ∈ center (centralizer (rootTorusG e : Set G)) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := by
     rw [hKc]
     calc 4 = 2 ^ 2 := by norm_num
@@ -233,10 +235,6 @@ end Closure
 
 section Transport
 
-theorem baseChangeGL_mem_adjointGroup_E7 {K K' : Type} [Field K] [Field K'] (ε : K →+* K')
-    (g : adjointGroup .E7 K) : baseChangeGL ε (g : ModGL .E7 K) ∈ adjointGroup .E7 K' :=
-  map_baseChangeGL_adjointGroup_le ε ⟨g, g.2, rfl⟩
-
 @[expose] noncomputable def adjointGroupE7RingEquiv {K K' : Type} [Field K] [Field K']
     (ε : K ≃+* K') : adjointGroup .E7 K ≃* adjointGroup .E7 K' where
   toFun g := ⟨baseChangeGL (ε : K →+* K') g, baseChangeGL_mem_adjointGroup_E7 _ g⟩
@@ -271,8 +269,8 @@ theorem nonempty_adjointGroupE7_mulEquiv_neighbourCore_high {t : G} {f : ℕ}
     (hw : E8Work L K t f) (hf : 2 ≤ f) (e : L ≃* adjointGroup .E8 K) (hX : HR8FieldE8 e t f) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ (2 * f) ∧
       Nonempty (adjointGroup .E7 F ≃* neighbourCore e .high) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hKt := hw.inf_eq e
@@ -305,7 +303,7 @@ theorem nonempty_adjointGroupE7_mulEquiv_neighbourCore_high {t : G} {f : ℕ}
     hw.orderOf_eq hKt hf hw.card_eq e (X := X) rfl htX (D := D) rfl
   obtain ⟨-, F, _, _, hF, ⟨eF⟩⟩ :=
     exists_mulEquiv_adjointQuotient_of_lieModel (.inr (.inr (.inl rfl))) hov.2.2.1
-  have : CharP F 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   have hF5 : 5 ≤ Nat.card F := by
     rw [hF]
     calc 5 ≤ 2 ^ 4 := by norm_num

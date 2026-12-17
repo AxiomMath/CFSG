@@ -121,10 +121,10 @@ theorem herm_core_facts {D : Type} [Field D] [Finite D] [CharP D 2] {d : ℕ}
       CFSG.LocalCores.isQuasisimple_of_mulEquiv eG.symm hqSU
     have hSU' : gramSU hE Hm ≤ matUnitary hT := fun g hg => (hU g).mpr hg.1
     have hGS : gramSU hE Hm ≤ S :=
-      le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hqG) hSU' hkS
+      le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqG) hSU' hkS
     have hSG : S ≤ gramSU hE Hm := by
       intro g hg
-      have hg' : g ∈ ⁅S, S⁆ := by rw [LayerFacts.ggCommutator_eq_of_isQuasisimple hq]; exact hg
+      have hg' : g ∈ ⁅S, S⁆ := by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq]; exact hg
       have hgdet : g ∈ (Matrix.GeneralLinearGroup.det : GL (Fin d) D →* Dˣ).ker :=
         ((Subgroup.commutator_mono le_top le_top).trans
           (Group.Abelianization.commutator_le_ker _)) hg'

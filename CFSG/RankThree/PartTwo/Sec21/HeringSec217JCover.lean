@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeTools
 public import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217JBasic
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res3ProofON
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem j217_exists_conj_of_sq {X Y : Type*} [Group X] [Finite X] [Group.IsPerfe
       Subgroup.center X := fun τ => Subgroup.map_center_eq τ
   have hout : Nat.card (Outer (X ⧸ Subgroup.center X)) ≤ 2 := by
     rwa [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
-  have := KFacts.OutFixCentralThree.finite_outer (X ⧸ Subgroup.center X)
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer (X ⧸ Subgroup.center X)
   set σ' := KFacts.OutFixCentralThree.quotientAut (Subgroup.center X) hN σ with hσ'
   have hq1 : (σ' : Outer (X ⧸ Subgroup.center X)) ^ 2 = 1 := by
     have hc := pow_card_eq_one' (x := (σ' : Outer (X ⧸ Subgroup.center X)))
@@ -100,7 +101,7 @@ theorem j217_le_and_center_le_cover
   have hκker : κ.ker = (Subgroup.center (lBar J)).subgroupOf K := by
     ext ⟨k, hk⟩
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    exact conj_eq_one_iff_mem_center (k := k)
+    exact conj_eq_one_iff_mem_center (x := k)
   have hκrange : κ.range = ρ.range := by
     ext σ
     constructor
@@ -147,7 +148,7 @@ theorem j217_le_and_center_le_cover
     intro x hx
     obtain ⟨y, hy3, hyA, hyx⟩ :=
       Item211Res3Proof.exists_lift_of_fixed hAe hAN (hKe.2 x hx) (hfix x hx)
-    have hyA' : (y : G) ∈ A := Item211Res3Proof.mem_of_commute_of_maximal hAe hmax hy3 hyA
+    have hyA' : (y : G) ∈ A := Item233Res3Proof.mem_of_commute_of_max hAe hmax hy3 hyA
     have hxy : x ∈ Subgroup.zpowers ((y : J) : lBar J) := hyx ▸ Subgroup.mem_zpowers x
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hxy
     refine ⟨y ^ m, Subgroup.mem_subgroupOf.mpr ?_, ?_⟩
@@ -156,7 +157,7 @@ theorem j217_le_and_center_le_cover
     · rw [map_zpow]
       exact hm
   have hP3 : IsPGroup 3 (A.subgroupOf J) := hA3.comap_subtype
-  have hcardmap := Item211Res3Proof.card_map_of_injOn _ _
+  have hcardmap := card_subgroup_map_eq_of_injOn _ _
     (CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hP3)
   have hle := Subgroup.card_le_of_le hlift
   rw [hcardmap, hK81] at hle
@@ -186,9 +187,9 @@ theorem j217_false_of_cover
   have hinj : Set.InjOn π (A.subgroupOf J : Set J) :=
     CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hA3.comap_subtype
   have hFe : IsElemAbelian 3 F :=
-    Sec4.Item462Proof.isElemAbelian_map' π (Item211Res3Proof.isElemAbelian_subgroupOf J hAe)
+    StandardType.ExcFrames.isElemAbelian_map_frame π (Item211Res3Proof.isElemAbelian_subgroupOf J hAe)
   have hF81 : Nat.card F = 3 ^ 4 := by
-    rw [hF, Item211Res3Proof.card_map_of_injOn π _ hinj,
+    rw [hF, card_subgroup_map_eq_of_injOn π _ hinj,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAJ').toEquiv, h81]
   set j : A →* F := (π.comp (Subgroup.inclusion hAJ')).codRestrict F
     (fun a => ⟨⟨(a : G), hAJ' a.2⟩, Subgroup.mem_subgroupOf.mpr a.2, rfl⟩) with hjdef

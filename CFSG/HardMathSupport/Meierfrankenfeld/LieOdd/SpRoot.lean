@@ -25,7 +25,7 @@ variable {K : Type} [Field K] {r : ℕ}
         rw [fromBlocks_multiply]
         simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, ← transpose_mul,
           Units.inv_mul, transpose_one, fromBlocks_one]⟩, by
-      rw [mem_statedSp_iff]
+      rw [Open.StatedAPI.mem_statedSp_iff]
       simp only [fromBlocks_transpose, transpose_zero, transpose_transpose,
         fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, Matrix.mul_one,
         Matrix.mul_neg, Matrix.neg_mul, ← transpose_mul, Units.inv_mul, transpose_one,
@@ -39,10 +39,10 @@ theorem mat_leviGL (A : GL (Fin r) K) :
 
 @[expose] noncomputable def levGL : GL (Fin r) K →* StatedSp r K where
   toFun := leviGL
-  map_one' := ext_mat (by
+  map_one' := RankThree.GF2n.Tim79a.tim79a_spMat_inj (by
     simp only [mat_leviGL, inv_one, Units.val_one, transpose_one, fromBlocks_one]
     rfl)
-  map_mul' A B := ext_mat (by
+  map_mul' A B := RankThree.GF2n.Tim79a.tim79a_spMat_inj (by
     simp only [map_mul, mat_leviGL, fromBlocks_multiply, _root_.mul_inv_rev, Units.val_mul,
       transpose_mul, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add])
 
@@ -58,7 +58,7 @@ theorem levGL_conj_lower (A : GL (Fin r) K) {S S' : Matrix (Fin r) (Fin r) K} (h
       ((A⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K)) :
     levGL A * lower S hS * (levGL A)⁻¹ = lower S' hS' := by
   subst h
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [← map_inv, map_mul, map_mul, mat_levGL, mat_levGL, mat_lower, mat_lower, inv_inv,
     fromBlocks_multiply, fromBlocks_multiply]
   simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, Matrix.mul_one,
@@ -76,10 +76,10 @@ theorem mat_rootEl (a : F) :
 
 @[expose] noncomputable def rootHom : Multiplicative F →* StatedSp r K where
   toFun a := rootEl β a.toAdd
-  map_one' := ext_mat (by
+  map_one' := RankThree.GF2n.Tim79a.tim79a_spMat_inj (by
     rw [mat_rootEl, toAdd_one, gram_zero, fromBlocks_one]
     rfl)
-  map_mul' a b := ext_mat (by
+  map_mul' a b := RankThree.GF2n.Tim79a.tim79a_spMat_inj (by
     rw [toAdd_mul, map_mul, mat_rootEl, mat_rootEl, mat_rootEl, gram_add, fromBlocks_multiply]
     simp [add_comm])
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CZA
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CE22C
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CU
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CW
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem exists_odd_mem_inf_KC {H T X K : Subgroup G} (hmin : MinParabolic H T X)
     exact ⟨⟨(x : G), hx⟩, Subtype.ext rfl⟩
   have hle : CFSG.pCore 2 ↥K ≤ ψ.ker := by
     intro k hk
-    have h1 : (k : G) ∈ pCoreOf 2 K := (SecB.C10P34.mem_pCoreOf_iff k.2).mpr hk
+    have h1 : (k : G) ∈ pCoreOf 2 K := (LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff k.2).mpr hk
     have h2 : (k : G) ∈ kerIn X H := hmin.pCoreOf_le_kerIn
       (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_subnormal 2
         (subnormal_of_mem_cComp hKc) h1)
@@ -152,8 +153,8 @@ theorem exists_ctxC
   have hHK' : H = K' ⊔ T := by
     have h1 : (K ⊔ T).map (MulAut.conj t).toMonoidHom = K ⊔ T := by
       rw [← hHK]
-      exact map_conj_eq_self (hTH ht)
-    rw [Subgroup.map_sup, map_conj_eq_self ht] at h1
+      exact ggRCS_map_conj_eq_of_mem (hTH ht)
+    rw [Subgroup.map_sup, ggRCS_map_conj_eq_of_mem ht] at h1
     rw [hK', h1]
     exact hHK
   have hK'F : ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ^ k ∧

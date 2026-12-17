@@ -132,14 +132,6 @@ theorem simple_injective
     Pi.single_eq_same] at this
   omega
 
-theorem orderOf_simple
-    (i : Fin τ.rank) : orderOf (simple τ i) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine orderOf_eq_prime ((coxeterSystem τ).simple_sq i) fun h => ?_
-  have := (coxeterSystem τ).length_simple i
-  rw [show (coxeterSystem τ).simple i = 1 from h, (coxeterSystem τ).length_one] at this
-  exact zero_ne_one this
-
 theorem borelSub_sup_monomialSub
     : borelSub τ K ⊔ monomialSub τ K = ⊤ := by
   refine eq_top_iff.2 fun g _ => ?_
@@ -239,17 +231,17 @@ theorem weylElt_mul_xUnit_mul_inv_not_mem
     rw [height_neg, height_single]
     omega
   have h0 := hup _ _ hprec
-  rw [← rootVec_eq_single_of_isRoot (isRoot_single τ i), coe_yUnit,
+  rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), coe_yUnit,
     yOp_apply_rootVec_single] at h0
-  simp only [rootVec_eq_single_of_isRoot (isRoot_single τ i),
-    rootVec_eq_single_of_isRoot (isRoot_neg_single τ i), hVec, Finsupp.add_apply,
-    Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul] at h0
+  simp only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ i),
+    Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_neg_single τ i), hVec, add_apply,
+    smul_apply, Finsupp.single_eq_same, smul_eq_mul] at h0
   rw [Finsupp.single_eq_of_ne, Finsupp.single_eq_of_ne] at h0
   · norm_num at h0
   · exact fun h => by simp at h
   · intro h
     simp only [Sum.inr.injEq, Subtype.mk.injEq] at h
-    exact pi_single_ne_neg_pi_single i h.symm
+    exact CFSG.Blueprint.Chevalley.single_ne_neg_single i h.symm
 
 theorem not_weylRep_conj_subset
     (i : Fin τ.rank) :

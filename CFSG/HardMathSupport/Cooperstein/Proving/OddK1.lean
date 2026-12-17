@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Proving.CharTwoCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Shared.Assembly.Defs_2
 
 public section
 
@@ -12,9 +13,6 @@ open Subgroup
 open CFSG.Open (pCoreOf)
 
 variable {G : Type} [Group G]
-
-theorem pCoreOf_eq (X : Subgroup G) : pCoreOf 2 X = (CFSG.pCore 2 ↥X).map X.subtype :=
-  CFSG.openPCoreOf_eq_map_pCore 2 X
 
 theorem comm_of_normal {B P Q : Subgroup G} (hBP : B ≤ P) (hBn : (B.subgroupOf P).Normal)
     (hBQ : B ⊓ Q = ⊥) (hQn : ∀ x ∈ P, ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) {b q : G} (hb : b ∈ B)
@@ -125,24 +123,13 @@ theorem normal_of_chain {B Y Q : Subgroup G} (hBQ : B ⊓ Q = ⊥)
 
 theorem pCoreOf_conj_mem {X : Subgroup G} {x q : G} (hx : x ∈ X) (hq : q ∈ pCoreOf 2 X) :
     x * q * x⁻¹ ∈ pCoreOf 2 X := by
-  rw [pCoreOf_eq] at hq ⊢
+  rw [Quasithin.C2A3Orbits.pCoreOf_eq_map_pCore] at hq ⊢
   obtain ⟨y, hy, hyq⟩ := Subgroup.mem_map.1 hq
   have hN : (CFSG.pCore 2 ↥X).Normal := CFSG.pCore_normal
   refine Subgroup.mem_map.2 ⟨(⟨x, hx⟩ : X) * y * (⟨x, hx⟩ : X)⁻¹,
     hN.conj_mem y hy ⟨x, hx⟩, ?_⟩
   rw [← hyq]
   simp
-
-theorem pCoreOf_two_pow {X : Subgroup G} {q : G} (hq : q ∈ pCoreOf 2 X) :
-    ∃ k : ℕ, q ^ 2 ^ k = 1 := by
-  rw [pCoreOf_eq] at hq
-  obtain ⟨y, hy, hyq⟩ := Subgroup.mem_map.1 hq
-  obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) ⟨y, hy⟩
-  refine ⟨k, ?_⟩
-  have hk' : y ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  rw [← hyq, ← map_pow, hk', map_one]
 
 theorem eq_bot_of_K1 {X B Y : Subgroup G} (hX : CFSG.QuasithinUnique.CharTwo X) (hBX : B ≤ X)
     (hYX : Y ≤ X) (hBY : B ≤ Y) (hQY : pCoreOf 2 X ≤ Y)

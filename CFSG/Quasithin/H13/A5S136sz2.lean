@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.H13.A5S136sz0
 public import CFSG.Quasithin.H13.A5S136sz1
 public import CFSG.Quasithin.H13.A5S136ab8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -17,23 +24,6 @@ theorem perm_fix_E12_pow_six : ∀ σ : Equiv.Perm (Fin 5), pact σ E12 = E12 �
 namespace ConfSz
 
 variable {G : Type} [Group G]
-
-theorem eq_or_eq_of_ncard_two {α : Type*} {s : Set α} (h : s.ncard = 2) {a b c : α} (ha : a ∈ s)
-    (hb : b ∈ s) (hab : a ≠ b) (hc : c ∈ s) : c = a ∨ c = b := by
-  obtain ⟨x, y, hxy, rfl⟩ := Set.ncard_eq_two.mp h
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb hc
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;> simp_all
-
-theorem mem_map_conj {K : Subgroup G} {s x : G} :
-    x ∈ K.map (MulAut.conj s).toMonoidHom ↔ s⁻¹ * x * s ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem map_conj_mul (K : Subgroup G) (s t : G) :
-    K.map (MulAut.conj (s * t)).toMonoidHom =
-      (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj s).toMonoidHom := by
-  ext x
-  rw [mem_map_conj, mem_map_conj, mem_map_conj]
-  simp [mul_assoc]
 
 theorem mem_of_two_pow [Finite G] {P K : Subgroup G} (hP : IsSylowTwoOf P K) {x : G}
     (hxK : x ∈ K) (hxN : x ∈ Subgroup.normalizer (P : Set G)) {k : ℕ} (hx : x ^ 2 ^ k = 1) :
@@ -50,14 +40,6 @@ theorem mem_of_two_pow [Finite G] {P K : Subgroup G} (hP : IsSylowTwoOf P K) {x 
   have heq := hP.eq_of_le le_sup_left (sup_le hP.1 ((Subgroup.zpowers_le).2 hxK)) hQ
   have hmem : x ∈ P ⊔ Subgroup.zpowers x := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   rwa [heq] at hmem
-
-theorem le_of_isPGroup [Finite G] {P K R : Subgroup G} (hP : IsSylowTwoOf P K) (hRK : R ≤ K)
-    (hR : IsPGroup 2 R) (hPR : P ≤ Subgroup.normalizer (R : Set G)) : R ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQ : IsPGroup 2 ↥(P ⊔ R) := hP.2.1.to_sup_of_normal_right' hR hPR
-  have heq := hP.eq_of_le le_sup_left (sup_le hP.1 hRK) hQ
-  rw [← heq]
-  exact le_sup_right
 
 theorem mem_of_parts [Finite G] {H : Subgroup G} {b : G}
     (hodd : ∀ x ∈ Subgroup.zpowers b, Odd (orderOf x) → x ∈ H)
@@ -87,34 +69,6 @@ theorem mem_of_parts [Finite G] {H : Subgroup G} {b : G}
   rw [← hM, pow_add]
   exact H.pow_mem (H.mul_mem hb1 hb2) M
 
-theorem mem_normalizer_inf {A B : Subgroup G} {s : G} (hA : s ∈ Subgroup.normalizer (A : Set G))
-    (hB : s ∈ Subgroup.normalizer (B : Set G)) :
-    s ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
-
-theorem mem_normalizer_centralizer {V : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (V : Set G), ∀ x ∈ Subgroup.centralizer (V : Set G),
-      g * x * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro v hv
-    have hv' : g⁻¹ * v * g ∈ V := SzPair.conj_inv_mem_of_mem_normalizer hg hv
-    have e := hx _ hv'
-    calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [e]
-      _ = g * x * g⁻¹ * v := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key g hg x
-  · intro hx
-    have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-    simpa [mul_assoc] using this
-
 end ConfSz
 
 namespace Setting
@@ -142,7 +96,7 @@ theorem compFacts_of_isSz
   have hqs : CFSG.IsQuasisimple ↥K :=
     (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
       (Subgroup.subgroupOfEquivOfLe hK.1)).1 hK.2.1
-  have hZ := ConfAB.center_eq_bot_of_simple hqs (ConfSz.isSimpleGroup hSz)
+  have hZ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hqs (ConfSz.isSimpleGroup hSz)
   refine ⟨hsyl, ?_, ?_, ?_, ?_⟩
   · intro x hx hc
     have hxZ : (⟨x, hx⟩ : ↥K) ∈ Subgroup.center ↥K :=
@@ -200,13 +154,13 @@ theorem comm_mem_cLT {y b : G} (hy : y ∈ S.Lv) (hbN : b ∈ Subgroup.normalize
   have hyV : y ∈ Subgroup.normalizer (V : Set G) := S.frame.L_le hyL
   refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_left ?_, ?_⟩
   · have h1 : b * y⁻¹ * b⁻¹ ∈ L :=
-      SzPair.conj_mem_of_mem_normalizer (S.NV_le_M hbN) (L.inv_mem hyL)
+      conj_mem_of_mem_normalizer' (S.NV_le_M hbN) (L.inv_mem hyL)
     have : y * b * y⁻¹ * b⁻¹ = y * (b * y⁻¹ * b⁻¹) := by group
     rw [this]
     exact L.mul_mem hyL h1
   · rw [Subgroup.mem_centralizer_iff]
     intro v hv
-    have hv' : y⁻¹ * v * y ∈ V := SzPair.conj_inv_mem_of_mem_normalizer hyV hv
+    have hv' : y⁻¹ * v * y ∈ V := conj_inv_mem_of_mem_normalizer hyV hv
     have e1 : y⁻¹ * v * y * b = b * (y⁻¹ * v * y) := Subgroup.mem_centralizer_iff.mp hbC _ hv'
     have e2 : v * b = b * v := Subgroup.mem_centralizer_iff.mp hbC v hv
     calc v * (y * b * y⁻¹ * b⁻¹) = y * ((y⁻¹ * v * y) * b) * y⁻¹ * b⁻¹ := by group
@@ -219,9 +173,9 @@ theorem mem_normalizer_Tv_inf {K : Subgroup G} (hsyl : IsSylowTwoOf (S.Tv ⊓ K)
     (h3 : ¬ 3 ∣ Nat.card K) {y : G} (hy : y ∈ S.Lv) (hyN : y ∈ Subgroup.normalizer (K : Set G)) :
     y ∈ Subgroup.normalizer ((S.Tv ⊓ K : Subgroup G) : Set G) := by
   have hLvK : S.Lv ⊓ K ≤ S.Tv ⊓ K := by
-    refine ConfSz.le_of_isPGroup hsyl inf_le_right (S.isPGroup_Lv_inf h3) fun s hs => ?_
+    refine SBc.le_of_le_normalizer_isSylowTwoOf hsyl inf_le_right (S.isPGroup_Lv_inf h3) fun s hs => ?_
     obtain ⟨hsT, hsK⟩ := Subgroup.mem_inf.mp hs
-    exact ConfSz.mem_normalizer_inf (S.Tv_le_normalizer_Lv hsT) (Subgroup.le_normalizer hsK)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (S.Tv_le_normalizer_Lv hsT) (Subgroup.le_normalizer hsK)
   have key : ∀ y' ∈ S.Lv, y' ∈ Subgroup.normalizer (K : Set G) → ∀ s ∈ S.Tv ⊓ K,
       y' * s * y'⁻¹ ∈ S.Tv ⊓ K := by
     intro y' hy' hy'N s hs
@@ -229,10 +183,10 @@ theorem mem_normalizer_Tv_inf {K : Subgroup G} (hsyl : IsSylowTwoOf (S.Tv ⊓ K)
     have h1 : y' * s * y'⁻¹ * s⁻¹ ∈ S.Lv ⊓ K := by
       refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · have h2 : s * y'⁻¹ * s⁻¹ ∈ S.Lv :=
-          SzPair.conj_mem_of_mem_normalizer (S.Tv_le_normalizer_Lv hsT) (S.Lv.inv_mem hy')
+          conj_mem_of_mem_normalizer' (S.Tv_le_normalizer_Lv hsT) (S.Lv.inv_mem hy')
         rw [show y' * s * y'⁻¹ * s⁻¹ = y' * (s * y'⁻¹ * s⁻¹) by group]
         exact S.Lv.mul_mem hy' h2
-      · exact K.mul_mem (SzPair.conj_mem_of_mem_normalizer hy'N hsK) (K.inv_mem hsK)
+      · exact K.mul_mem (conj_mem_of_mem_normalizer' hy'N hsK) (K.inv_mem hsK)
     rw [show y' * s * y'⁻¹ = (y' * s * y'⁻¹ * s⁻¹) * s by group]
     exact (S.Tv ⊓ K).mul_mem (hLvK h1) hs
   rw [Subgroup.mem_normalizer_iff]
@@ -285,9 +239,9 @@ theorem comm_mem_of_odd (h1222 : Stmt12_2_2)
   have hbC := S.frame.mem_centralizer_of_rho ⟨b, hbV⟩ hρ
   have hc := S.comm_mem_cLT hy hbV hbC
   have hcK : y * b * y⁻¹ * b⁻¹ ∈ K :=
-    K.mul_mem (SzPair.conj_mem_of_mem_normalizer hyN hbK) (K.inv_mem hbK)
+    K.mul_mem (conj_mem_of_mem_normalizer' hyN hbK) (K.inv_mem hbK)
   have hR : K ⊓ ((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) ≤ S.Tv ⊓ K := by
-    refine ConfSz.le_of_isPGroup hCK.syl inf_le_left ?_ fun s hs => ?_
+    refine SBc.le_of_le_normalizer_isSylowTwoOf hCK.syl inf_le_left ?_ fun s hs => ?_
     · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have h1 : IsPGroup 2 ↥((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) := by
         rw [S.cLT]
@@ -295,9 +249,9 @@ theorem comm_mem_of_odd (h1222 : Stmt12_2_2)
       exact h1.to_le inf_le_right
     · obtain ⟨hsTv, hsK⟩ := Subgroup.mem_inf.mp hs
       have hsT : s ∈ T := (Subgroup.mem_inf.mp hsTv).1
-      exact ConfSz.mem_normalizer_inf (Subgroup.le_normalizer hsK)
-        (ConfSz.mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_sup_right hsT))
-          (ConfSz.mem_normalizer_centralizer (S.frame.T_le hsT)))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hsK)
+        (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_sup_right hsT))
+          (mem_normalizer_centralizer_of_mem_normalizer (S.frame.T_le hsT)))
   exact hR (Subgroup.mem_inf.mpr ⟨hcK, hc⟩)
 
 theorem comm_mem_of_mem_normalizer (h1222 : Stmt12_2_2)
@@ -313,14 +267,14 @@ theorem comm_mem_of_mem_normalizer (h1222 : Stmt12_2_2)
     { carrier := {x | x ∈ Subgroup.normalizer (P : Set G) ∧ y * x * y⁻¹ * x⁻¹ ∈ P}
       mul_mem' := fun {a c} ha hc => by
         refine ⟨Subgroup.mul_mem _ ha.1 hc.1, ?_⟩
-        have h1 := P.mul_mem ha.2 (SzPair.conj_mem_of_mem_normalizer ha.1 hc.2)
+        have h1 := P.mul_mem ha.2 (conj_mem_of_mem_normalizer' ha.1 hc.2)
         rw [show y * a * y⁻¹ * a⁻¹ * (a * (y * c * y⁻¹ * c⁻¹) * a⁻¹) =
           y * (a * c) * y⁻¹ * (a * c)⁻¹ by group] at h1
         exact h1
       one_mem' := ⟨Subgroup.one_mem _, by simp [P.one_mem]⟩
       inv_mem' := fun {a} ha => by
         refine ⟨Subgroup.inv_mem _ ha.1, ?_⟩
-        have h1 := SzPair.conj_inv_mem_of_mem_normalizer ha.1 (P.inv_mem ha.2)
+        have h1 := conj_inv_mem_of_mem_normalizer ha.1 (P.inv_mem ha.2)
         rw [show a⁻¹ * (y * a * y⁻¹ * a⁻¹)⁻¹ * a = y * a⁻¹ * y⁻¹ * a⁻¹⁻¹ by group] at h1
         exact h1 }
   have hb : b ∈ H₀ := by
@@ -331,7 +285,7 @@ theorem comm_mem_of_mem_normalizer (h1222 : Stmt12_2_2)
     · have hxK : x ∈ K := (Subgroup.zpowers_le.mpr hbK) hx
       have hxN : x ∈ Subgroup.normalizer (P : Set G) := (Subgroup.zpowers_le.mpr hbN) hx
       have hxP : x ∈ P := ConfSz.mem_of_two_pow hCK.syl hxK hxN hk
-      exact ⟨hxN, P.mul_mem (SzPair.conj_mem_of_mem_normalizer hyP hxP) (P.inv_mem hxP)⟩
+      exact ⟨hxN, P.mul_mem (conj_mem_of_mem_normalizer' hyP hxP) (P.inv_mem hxP)⟩
   exact hb.2
 
 end Setting
@@ -367,7 +321,7 @@ theorem elim1366SzPair_of
       (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf
         hK₁comp.1).1 hK₁comp⟩
   have hSz₁ : IsSz n ↥K₁ :=
-    suzukiModel_of_mulEquiv (K.equivMapOfInjective _ (MulAut.conj t).injective).symm hSz
+    EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv (K.equivMapOfInjective _ (MulAut.conj t).injective).symm hSz
   have hcomm : ∀ x ∈ K, ∀ y ∈ K₁, x * y = y * x := by
     rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hKcomp hK₁comp
       with h | h
@@ -381,17 +335,17 @@ theorem elim1366SzPair_of
   have hK₁mem : K₁ ∈ conjSubgroupsBy Gv K := ⟨t, htG, rfl⟩
   have key : ∀ (M : Subgroup G) (s x : G),
       x ∈ M ↔ s * x * s⁻¹ ∈ M.map (MulAut.conj s).toMonoidHom := fun M s x => by
-    rw [ConfSz.mem_map_conj]
+    rw [mem_conj_map]
     simp [mul_assoc]
   have hPair : SzPair.PairFacts S.Tv K K₁ := by
     refine ⟨hne, hcomm, fun s hs hsN x => ?_, fun s hs hsN x => ?_⟩
-    · have hX := (ConfSz.eq_or_eq_of_ncard_two hcard hKmem hK₁mem hne (hmem s hs)).resolve_left
+    · have hX := (eq_or_eq_of_ncard_two hcard hKmem hK₁mem hne (hmem s hs)).resolve_left
         fun h => hsN (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h)
       rw [← hX]
       exact key K s x
     · have hX1 : K₁.map (MulAut.conj s).toMonoidHom ∈ conjSubgroupsBy Gv K :=
-        ⟨s * t, Gv.mul_mem (S.Tv_le_Gv hs) htG, (ConfSz.map_conj_mul K s t).symm⟩
-      have hX := (ConfSz.eq_or_eq_of_ncard_two hcard hKmem hK₁mem hne hX1).resolve_right
+        ⟨s * t, Gv.mul_mem (S.Tv_le_Gv hs) htG, (conj_map_mul K s t).symm⟩
+      have hX := (eq_or_eq_of_ncard_two hcard hKmem hK₁mem hne hX1).resolve_right
         fun h => hsN (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h)
       rw [← hX]
       exact key K₁ s x
@@ -402,7 +356,7 @@ theorem elim1366SzPair_of
   have hyodd : Odd (orderOf y) := hconf.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hyz := hconf.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have hy3 : y ^ 3 = 1 := S.pow_three_eq_one_of_mem_Lv hyLv hyodd
-  have h3 := ConfSz.three_not_dvd_card hSz
+  have h3 := A6.SzCase.not_three_dvd_of_isSz hSz
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS2 : IsPGroup 2 ((S.Tv ⊓ K).subgroupOf K) :=
     hCK.syl.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hCK.syl.le).symm
@@ -418,7 +372,7 @@ theorem elim1366SzPair_of
         Subtype.ext (by simpa using hy3)
       rw [this, map_one]
     · rw [hP, hαapp]
-      exact SzPair.conj_mem_of_mem_normalizer hyP ((hP s).1 hs)
+      exact conj_mem_of_mem_normalizer' hyP ((hP s).1 hs)
     · have hbN : (b : G) ∈ Subgroup.normalizer ((S.Tv ⊓ K : Subgroup G) : Set G) := by
         rw [Subgroup.mem_normalizer_iff]
         intro x
@@ -428,7 +382,7 @@ theorem elim1366SzPair_of
           exact h1
         · have h1 : x ∉ S.Tv ⊓ K := fun h => hx (Subgroup.mem_inf.mp h).2
           have h2 : (b : G) * x * (b : G)⁻¹ ∉ S.Tv ⊓ K := fun h => hx (by
-            have := SzPair.conj_inv_mem_of_mem_normalizer (Subgroup.le_normalizer b.2)
+            have := conj_inv_mem_of_mem_normalizer (Subgroup.le_normalizer b.2)
               (Subgroup.mem_inf.mp h).2
             simpa [mul_assoc] using this)
           exact iff_of_false h1 h2

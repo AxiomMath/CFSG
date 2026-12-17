@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48Setup
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48Rank
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48Emb
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -10,23 +11,11 @@ namespace CFSG.AGLEmbedding.KFactProofs.Sp48
 
 open CFSG.Quasithin CFSG.Open
 
-theorem isElemAbelian_comap_of_inj {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {E : Subgroup H} {p : ℕ} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := by
-  refine ⟨IsMulCommutative.of_comm ?_, fun x hx => ?_⟩
-  · rintro ⟨a, ha⟩ ⟨b, hb⟩
-    apply Subtype.ext
-    apply hf
-    have := hE.1.is_comm.comm ⟨f a, ha⟩ ⟨f b, hb⟩
-    simpa using congrArg Subtype.val this
-  · apply hf
-    rw [map_pow, hE.2 _ hx, map_one]
-
 theorem elem_le_nine_sp8 (hcard : Nat.card Sp8 = 3 ^ 4 * 13045760) (F : Subgroup Sp8)
     (hF : IsElemAbelian 3 F) : Nat.card F ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hc : Nat.card spT0 = 3 ^ (Nat.card Sp8).factorization 3 := by
-    rw [card_spT0, hcard, factorization_three]
+    rw [card_spT0, hcard, factorization_sp48]
     norm_num
   let S0 : Sylow 3 Sp8 := Sylow.ofCard spT0 hc
   have hpg : IsPGroup 3 F := fun g => ⟨1, Subtype.ext (by simpa using hF.2 g g.2)⟩

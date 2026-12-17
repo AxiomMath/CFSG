@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.B1ChiefCount
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312B
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,7 +16,7 @@ open CFSG.Open CFSG.QuasithinUnique
 theorem sl2_involution_eq {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
     {x y : Matrix.SpecialLinearGroup (Fin 2) (ZMod p)} (hx : x * x = 1) (hy : y * y = 1)
     (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  have h2 := CFSG.SectionRank.Ccomm.two_ne_zero_zmod hp
+  have h2 := two_ne_zero_of_ne_two hp
   have key : ∀ w : Matrix.SpecialLinearGroup (Fin 2) (ZMod p), w * w = 1 → w ≠ 1 →
       (w : Matrix (Fin 2) (Fin 2) (ZMod p)) = -1 := by
     intro w hw hw1
@@ -46,13 +48,6 @@ theorem inv_mul_mem_of_isSL2 {O : Subgroup Q} [O.Normal] {p : ℕ} [Fact p.Prime
   exact this
 
 omit [Finite Q] in
-theorem conj_apply_eq (d : MulAut Q) (x : Q) :
-    MulAut.conj (d x) = d * MulAut.conj x * d⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
-  rw [map_mul, map_mul, MulEquiv.apply_symm_apply, map_inv]
-
-omit [Finite Q] in
 theorem fix_z (hZodd : Odd (Nat.card (Subgroup.center Q))) {O : Subgroup Q} [O.Characteristic]
     (hOodd : Odd (Nat.card O))
     (huniq : ∀ t t' : Q, t * t = 1 → t' * t' = 1 → t ∉ O → t' ∉ O → t'⁻¹ * t ∈ O)
@@ -69,7 +64,7 @@ theorem fix_z (hZodd : Odd (Nat.card (Subgroup.center Q))) {O : Subgroup Q} [O.C
   set o := (d z)⁻¹ * z with ho
   have hoO : o ∈ O := huniq z (d z) hz2 hdz2 hzO hdzO
   have hdzS : MulAut.conj (d z) ∈ S := by
-    rw [conj_apply_eq]
+    rw [StandardType.conj_apply_mulAut]
     exact (Subgroup.mem_normalizer_iff.mp hd _).mp hzS
   have hoS : MulAut.conj o ∈ S := by
     rw [ho, map_mul, map_inv]
@@ -129,7 +124,7 @@ theorem conj_mem_of_fix {A S : Subgroup (MulAut Q)}
   set c := MulAut.conj z with hc
   have hc2 : c * c = 1 := by rw [hc, ← map_mul, hz2, map_one]
   have hcS : ∀ s ∈ S, s * c * s⁻¹ = c := fun s hs => by
-    rw [hc, ← conj_apply_eq, hSz s hs]
+    rw [hc, ← StandardType.conj_apply_mulAut, hSz s hs]
   have hz : IsPGroup 2 ↥(Subgroup.zpowers c) := by
     rintro ⟨g, hg⟩
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg

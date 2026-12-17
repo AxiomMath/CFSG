@@ -44,7 +44,7 @@ theorem pinv_rho {c : ℕ} (hc : c < 48) {y : ℕ} (hy : y < 12) :
 theorem nat_w {c : ℕ} (hc : c < 48) :
     peq 12 (pword 12 HNNat.natS (pinvs 12 HNNat.natS) FAData.wHWord[c]!)
       (natArr FAData.wNat[c]!) = true :=
-  HNNat.peq_maps fun x hx => by
+  KernelSpor.ON.peq_of fun x hx => by
     rw [HNNat.natWord_pt (letters_H c hc) hx, (nat_facts c hc).2.1 x hx]
 
 theorem nat_inv {c : ℕ} (hc : c < 48) :
@@ -61,7 +61,7 @@ theorem tripleArr_get {k y : ℕ} (hy : y < 12) : (tripleArr k)[y]! = trip k y :
 theorem nat_conj {c : ℕ} (hc : c < 48) :
     peq 12 (pcomp 12 (pcomp 12 (natArr SylowData.rho[c]!) (tripleArr FAData.wCycles[c]!))
       (pinvCand 12 (natArr SylowData.rho[c]!))) (natArr FAData.wNat[c]!) = true :=
-  HNNat.peq_maps fun x hx => by
+  KernelSpor.ON.peq_of fun x hx => by
     obtain ⟨-, -, -, ht⟩ := nat_facts c hc
     obtain ⟨h1, h2, h3⟩ := ht x hx
     rw [CFSG.KS.PW.pcomp_get' hx, pinv_rho hc hx, CFSG.KS.PW.pcomp_get' h1, tripleArr_get h1, h3]

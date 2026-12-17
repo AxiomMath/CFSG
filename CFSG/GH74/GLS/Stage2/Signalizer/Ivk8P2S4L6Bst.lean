@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L6Star
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L4Aux
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Gen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,11 +19,6 @@ open scoped commutatorElement
 section YLevel
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem conj_apply_aut' {Z : Type} [Group Z] (α : MulAut Z) (y : Z) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext z
-  simp [MulAut.conj_apply]
 
 omit [Finite Y] in
 theorem conj_injective_of_simple (hs : IsSimpleGroup Y) (hns : ¬ Group.IsSolvable Y) :
@@ -76,7 +74,7 @@ theorem eq_map_conj_of_normalized (hinj : Function.Injective (MulAut.conj : Y �
     intro h hh
     rw [Set.mem_singleton_iff] at hh
     subst hh
-    have h1 : h * MulAut.conj e * h⁻¹ = MulAut.conj (h e) := conj_apply_aut' h e
+    have h1 : h * MulAut.conj e * h⁻¹ = MulAut.conj (h e) := mul_conj_mul_inv h e
     have h2 : h e = e := (mem_fixSub).mp (hEle he)
     rw [h2] at h1
     calc h * MulAut.conj e = (h * MulAut.conj e * h⁻¹) * h := by group
@@ -147,7 +145,7 @@ theorem bst_noncyclic [Finite G] (hstar : KStarL34) (hkb : KB813) (hno3 : KNoOrd
   have hPp : IsPGroup p ↥P := hOp.to_le inf_le_left
   have hPz : ∀ x ∈ P, z * x = x * z := fun x hx => hOz x hx.1
   have hPnorm : ∀ y ∈ J, y * z = z * y → y ∈ normalizer (P : Set G) := fun y hy hyz =>
-    mem_normalizer_inf' (hOnorm y hy hyz) (Subgroup.le_normalizer (Subgroup.le_normalizer hy))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hOnorm y hy hyz) (Subgroup.le_normalizer (Subgroup.le_normalizer hy))
   obtain ⟨hp3, hU, h9, -⟩ := star_J hstar hq hLie hZ hzN hz2 hJz hp hp2 hPN hPp hOnc hPz hPnorm
   obtain ⟨hα2, hα1, hPbp, hPb1, hcomm, hnorm⟩ :=
     pbar_data hq hZ hzN hz2 hJz hPN hPp hOnc hPz hPnorm
@@ -258,7 +256,7 @@ theorem bst_noncyclic [Finite G] (hstar : KStarL34) (hkb : KB813) (hno3 : KNoOrd
   intro hcyc
   have : IsCyclic ↥(Pbar J (O ⊓ J)) := hcyc
   have : IsCyclic ↥(E₀.map (MulAut.conj : (↥J ⧸ center ↥J) →* MulAut (↥J ⧸ center ↥J))) :=
-    P2S4.isCyclic_of_le hsub
+    kaL3_isCyclic_of_le hsub
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard
     (α := ↥(E₀.map (MulAut.conj : (↥J ⧸ center ↥J) →* MulAut (↥J ⧸ center ↥J))))
   have hcard9 : Nat.card ↥(E₀.map (MulAut.conj : (↥J ⧸ center ↥J) →* MulAut (↥J ⧸ center ↥J))) =

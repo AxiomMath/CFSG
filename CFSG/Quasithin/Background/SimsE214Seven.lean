@@ -54,7 +54,7 @@ theorem e214_seven
     have hkk : k = k' := eq_of_nParam_eq hk (nParam_eq_of_isPSL hY)
     subst hkk
     obtain ⟨F, _, _, hF, he, r, hr2, hrkr, hsum⟩ :=
-      l2_case h hc hTI hI hg hIV hZ1 hP hZ hk (exists_statedSL_of_isPSL hY) hq
+      l2_case h hc hTI hI hg hIV hZ1 hP hZ hk (RonanF918.isPSL_two_equiv_statedSL hY) hq
     have hVB := relIndex_V_of_psl_or_sz h hTI hI hg hIV hZ1 (by omega) (Or.inl hY)
     have hr : r = 2 := by
       have h1 : k * r ≤ k * 2 := by rw [← hrkr]; omega
@@ -153,7 +153,7 @@ theorem e214_eight
     have hkk : 2 = k' := eq_of_nParam_eq hk (nParam_eq_of_isPSL hY)
     subst hkk
     obtain ⟨F, _, _, hF, he, r, hr2, hrkr, hsum⟩ :=
-      l2_case h hc hTI hI hg hIV hZ1 hP hZ hk (exists_statedSL_of_isPSL hY) hq
+      l2_case h hc hTI hI hg hIV hZ1 hP hZ hk (RonanF918.isPSL_two_equiv_statedSL hY) hq
     have hVB := relIndex_V_of_psl_or_sz h hTI hI hg hIV hZ1 le_rfl (Or.inl hY)
     refine ⟨hY, r, by omega, by omega, ?_⟩
     rw [hmQ 2 hVB, hrkr]

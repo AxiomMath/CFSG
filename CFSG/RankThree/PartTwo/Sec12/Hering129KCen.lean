@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KFix
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -79,7 +80,7 @@ theorem gap127TwoCfgPlus_of (h : Gap127TwoCfg) (hD4 : Gap127D4Even)
       · exact le_inf cfg.hIK (((Subgroup.map_subtype_le _ :
           inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) ≤ _)).trans
             (inf_le_left.trans hLc))
-      · exact Sec6.isPerfect_inSubgroup_perfectResidual _
+      · exact PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     exact hle hcI
   set N : Subgroup K := CFSG.pCore 2 K with hNdef
   have hN3 : ¬ 3 ∣ Nat.card N := not_three_dvd_card_pCore_two K

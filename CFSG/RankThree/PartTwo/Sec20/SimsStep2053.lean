@@ -10,6 +10,9 @@ import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.RankThree.PartTwo.Late.Item2010
 public import CFSG.RankThree.PartTwo.Sec19.Item194Inputs
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -52,18 +55,13 @@ section Sylow
 
 variable {H : Type*} [Group H] [Finite H] {Lb Sb Nb : Subgroup H} {n : ℕ}
 
-private theorem isSylowOf_inf_normal (hL : Lb.Normal) (hS : IsSylowOf 2 Sb ⊤) :
-    IsSylowOf 2 (Sb ⊓ Lb) Lb := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact hS.inf_of_le_normalizer le_top (Subgroup.normalizer_eq_top_iff.mpr hL).ge
-
 private theorem normalizer_ne_top (hn : 2 ≤ n) (hL : Lb.Normal)
     (e : Lb ≃* projSL 2 (GaloisField 2 n)) (hS : IsSylowOf 2 Sb ⊤) :
     Subgroup.normalizer ((Sb ⊓ Lb : Subgroup H) : Set H) ≠ ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro htop
   have hUn : (Sb ⊓ Lb).Normal := Subgroup.normalizer_eq_top_iff.mp htop
-  have hSL := isSylowOf_inf_normal hL hS
+  have hSL := ComponentClassification.HarrisLit.L415.IsProd.isSylowOf_inf_E hL hS
   rw [CFSG.ABGLocalTools.isSylowOf_iff] at hSL
   exact false_of_normal_sylow_psl2 hn e (hUn.subgroupOf Lb) hSL.2.1.comap_subtype hSL.2.2
 
@@ -72,7 +70,7 @@ private theorem eq_top_or_le_normalizer (hn : 0 < n) (hL : Lb.Normal)
     (hSN : Sb ≤ Nb) :
     Nb = ⊤ ∨ Nb ≤ Subgroup.normalizer ((Sb ⊓ Lb : Subgroup H) : Set H) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (isSylowOf_inf_normal hL hS).exists_sylow_eq_subgroupOf
+  obtain ⟨Q, hQ⟩ := (ComponentClassification.HarrisLit.L415.IsProd.isSylowOf_inf_E hL hS).exists_sylow_eq_subgroupOf
   have hUR : (Q : Subgroup Lb) ≤ (Nb ⊓ Lb).subgroupOf Lb := by
     rw [hQ]
     exact Subgroup.comap_mono (inf_le_inf_right Lb hSN)
@@ -128,7 +126,7 @@ private theorem cgsIn_sup_ne {K T : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
   have hKX : K ≤ X := le_sup_left
   have hTXle : T ≤ X := le_sup_right
   have hXK : X ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hTK
-  have hQT : CFSG.Open.pCoreOf 2 X ≤ T := pCoreOf_le_of_isSylowOf hTX
+  have hQT : CFSG.Open.pCoreOf 2 X ≤ T := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hTX
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥X) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   set J := K.subgroupOf X with hJ
@@ -142,7 +140,7 @@ private theorem cgsIn_sup_ne {K T : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
   have hker : φ.ker = CFSG.pCore 2 ↥K := by
     ext k
     rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, ← CFSG.mem_openPCoreOf_iff, ← CFSG.mem_openPCoreOf_iff,
+      QuotientGroup.eq_one_iff, ← Sec17.PropU.pu_mem_pCoreOf_iff, ← Sec17.PropU.pu_mem_pCoreOf_iff,
       ← Res6.inf_pCoreOf_sup_eq hTK]
     exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
   let eL : Lb ≃* projSL 2 (GaloisField 2 n) :=
@@ -166,7 +164,7 @@ private theorem cgsIn_sup_ne {K T : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     have hSN : Sb ≤ Nc.map π :=
       Subgroup.map_mono (fun t ht => hTC (Subgroup.mem_subgroupOf.mp ht))
     have hkerN : CFSG.pCore 2 ↥X ≤ Nc := fun x hx =>
-      hTC (hQT ((CFSG.mem_openPCoreOf_iff x).mpr hx))
+      hTC (hQT ((Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx))
     rcases eq_top_or_le_normalizer (by omega) hLn eL hSbS hLS hSN with htop | hle
     · exfalso
       have hNtop : Nc = ⊤ := by
@@ -195,20 +193,6 @@ private theorem cgsIn_sup_ne {K T : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
 
 end CGS
 
-private theorem isSubnormal_inf_normal {G : Type*} [Group G] {A B N : Subgroup G}
-    (h : CFSG.Open.IsSubnormal A B) (hNB : N ≤ B) (hN : (N.subgroupOf B).Normal) :
-    CFSG.Open.IsSubnormal (A ⊓ N) N := by
-  induction h with
-  | refl A =>
-    rw [inf_eq_right.mpr hNB]
-    exact CFSG.Open.IsSubnormal.refl _
-  | step hAM hn _ ih =>
-    refine CFSG.Open.IsSubnormal.step (inf_le_inf_right N hAM) ?_ (ih hNB hN)
-    rw [Subgroup.normal_subgroupOf_iff hAM] at hn
-    rw [Subgroup.normal_subgroupOf_iff (inf_le_inf_right N hAM)]
-    intro x g hx hg
-    exact ⟨hn x g hx.1 hg.1, N.mul_mem (N.mul_mem hg.2 hx.2) (N.inv_mem hg.2)⟩
-
 end SimsStep2053
 
 theorem step2053L2_of_localCGT (h316 : Sec19.Item316) :
@@ -231,12 +215,12 @@ theorem step2053L2_of_localCGT (h316 : Sec19.Item316) :
     obtain ⟨P, hP, hP2, hMP⟩ := hMloc.1
     exact ⟨P, hP, hP2, hMP⟩
   have hMtop : M ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot hT.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hMloc)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hT.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hMloc)
   have hXtop : X ≠ ⊤ := fun h => hMtop (top_le_iff.mp (h ▸ hXM))
   have hKgrp : CFSG.Open.IsKGroup ↥X :=
-    CFSG.KCore.KProperNonab.kGroupNonab CFSG.Open.isCatalogGroup_isoInvariant hT.kProper X hXtop
+    CFSG.KCore.KProperNonab.kGroupNonab LocalAnalysis.GLTheoremA.H248.isoInvariant_isCatalogGroup hT.kProper X hXtop
   have hTX : IsSylowOf 2 T X := hT.sylow.of_le le_sup_right hXM
-  have hOMX : CFSG.Open.pCoreOf 2 M ≤ X := (pCoreOf_le_of_isSylowOf hT.sylow).trans le_sup_right
+  have hOMX : CFSG.Open.pCoreOf 2 M ≤ X := (CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow).trans le_sup_right
   have hchar : CFSG.QuasithinUnique.CharTwo X := by
     have h1 : CFSG.Open.pCoreOf 2 M ≤ CFSG.Open.pCoreOf 2 X :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hOMX
@@ -257,7 +241,7 @@ theorem step2053L2_of_localCGT (h316 : Sec19.Item316) :
     refine Subgroup.subgroupOf_eq_top.mp (hYblock.1.1 (K.subgroupOf Y) ?_)
     intro q
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨a, ha⟩ := Res6.exists_pow_mem_of_sup hT2 hTK (hYX y.2)
+    obtain ⟨a, ha⟩ := exists_two_pow_mem_of_mem_sup hT2 hTK (hYX y.2)
     refine ⟨a, ?_⟩
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf,
       Subgroup.coe_pow]

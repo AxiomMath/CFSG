@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,54 +24,6 @@ theorem conjSubgroup_mul (g h : G) (T : Subgroup G) :
 theorem conjSubgroup_one (T : Subgroup G) : conjSubgroup 1 T = T := by
   ext x
   simp [mem_conjSubgroup]
-
-theorem conjSubgroup_eq_self_iff {g : G} {T : Subgroup G} :
-    conjSubgroup g T = T ↔ g ∈ normalizer (T : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  rfl
-
-theorem card_conjSubgroup (g : G) (T : Subgroup G) :
-    Nat.card (conjSubgroup g T) = Nat.card T :=
-  card_map_of_injective (MulAut.conj g).injective
-
-theorem mem_normalizer_inf' {E F : Subgroup G} {g : G} (hE : g ∈ normalizer (E : Set G))
-    (hF : g ∈ normalizer (F : Set G)) : g ∈ normalizer ((E ⊓ F : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hE hF ⊢
-  rw [map_inf_eq _ _ _ (MulAut.conj g).injective, hE, hF]
-
-theorem le_normalizer_of_comm' {X N : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ N, x * y = y * x) :
-    X ≤ normalizer (N : Set G) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [h x hx y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have h1 := h x hx _ hy
-    have : y = x * y * x⁻¹ := by
-      calc y = x⁻¹ * ((x * y * x⁻¹) * x) := by group
-        _ = x⁻¹ * (x * (x * y * x⁻¹)) := by rw [← h1]
-        _ = x * y * x⁻¹ := by group
-    rw [this]
-    exact hy
-
-theorem exists_mul_of_mem_sup' {V U : Subgroup G} (hUV : U ≤ normalizer (V : Set G)) {x : G}
-    (hx : x ∈ V ⊔ U) : ∃ v ∈ V, ∃ u ∈ U, x = v * u := by
-  have hx' : x ∈ (V : Set G) * (U : Set G) := by
-    rw [← coe_mul_of_right_le_normalizer_left V U hUV]
-    exact hx
-  obtain ⟨v, hv, u, hu, rfl⟩ := hx'
-  exact ⟨v, hv, u, hu, rfl⟩
-
-theorem comm_of_sq {T : Subgroup G} (hT : ∀ a ∈ T, a * a = 1) {a b : G} (ha : a ∈ T)
-    (hb : b ∈ T) : a * b = b * a := by
-  have hab := hT _ (mul_mem ha hb)
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hT a ha)
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hT b hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b * a := by rw [mul_inv_rev, hainv, hbinv]
 
 @[expose] def IsTIIn (T X : Subgroup G) : Prop :=
   ∀ x ∈ X, T ⊓ conjSubgroup x T ≠ ⊥ → conjSubgroup x T = T
@@ -225,7 +181,7 @@ theorem Ab_ne : Ab ≠ A := by
 
 theorem mul_mem_M {l lb : G} (hl : l ∈ L) (hlb : lb ∈ Lb) : l * lb ∈ M := by
   rw [S.hM]
-  exact mul_mem (mem_sup_left hl) (mem_sup_right hlb)
+  exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hlb)
 
 theorem L_le_M : L ≤ M := S.hM ▸ le_sup_left
 
@@ -240,11 +196,11 @@ theorem inf_eq_bot : A ⊓ Ab = ⊥ := by
 
 theorem mem_Lb_of_commute {c a : G} (hc : c ∈ Ab) (ha : a ∈ A) (ha1 : a ≠ 1)
     (hca : c * a = a * c) : c ∈ Lb :=
-  S.mem_Lb.mpr ⟨hc, mem_normalizer_of_commute_of_isTIIn S.tiA (mem_sup_right hc) ha ha1 hca⟩
+  S.mem_Lb.mpr ⟨hc, mem_normalizer_of_commute_of_isTIIn S.tiA (Subgroup.mem_sup_right hc) ha ha1 hca⟩
 
 theorem mem_L_of_commute {c a : G} (hc : c ∈ A) (ha : a ∈ Ab) (ha1 : a ≠ 1)
     (hca : c * a = a * c) : c ∈ L :=
-  S.mem_L.mpr ⟨hc, mem_normalizer_of_commute_of_isTIIn S.tiAb (mem_sup_left hc) ha ha1 hca⟩
+  S.mem_L.mpr ⟨hc, mem_normalizer_of_commute_of_isTIIn S.tiAb (Subgroup.mem_sup_left hc) ha ha1 hca⟩
 
 theorem commutator_mem_L {a lb : G} (ha : a ∈ A) (hlb : lb ∈ Lb) :
     a * lb * a⁻¹ * lb⁻¹ ∈ L := by
@@ -271,7 +227,7 @@ theorem comm_L_Lb {l lb : G} (hl : l ∈ L) (hlb : lb ∈ Lb) : l * lb = lb * l 
 
 theorem exists_mul_of_mem_M {x : G} (hx : x ∈ M) : ∃ l ∈ L, ∃ lb ∈ Lb, x = l * lb := by
   rw [S.hM] at hx
-  exact exists_mul_of_mem_sup' (le_normalizer_of_comm' fun a ha b hb => (S.comm_L_Lb hb ha).symm)
+  exact exists_mul_of_sup (shift_le_normalizer_of_comm fun a ha b hb => (S.comm_L_Lb hb ha).symm)
     hx
 
 theorem sq_M {x : G} (hx : x ∈ M) : x * x = 1 := by
@@ -412,7 +368,7 @@ theorem conj_mem_of_commutator_mem {g t a : G} (hgX : g ∈ A ⊔ Ab) (ht : t �
       rw [this]
       exact one_mem _
     have htNT : t ∈ normalizer (conjSubgroup g⁻¹ A : Set G) :=
-      mem_normalizer_of_commute_of_isTIIn hTTI (mem_sup_left ht) hτT hτ1 htτ
+      mem_normalizer_of_commute_of_isTIIn hTTI (Subgroup.mem_sup_left ht) hτT hτ1 htτ
     have hUe : ∀ x ∈ conjSubgroup g⁻¹ A ⊓ M, x * x = 1 := fun x hx => S.sq_M hx.2
     have hU1 : conjSubgroup g⁻¹ A ⊓ M ≠ ⊥ := by
       obtain ⟨⟨l, hl⟩, hl1'⟩ := ne_bot_iff_exists_ne_one.mp S.ne_bot
@@ -429,7 +385,7 @@ theorem conj_mem_of_commutator_mem {g t a : G} (hgX : g ∈ A ⊔ Ab) (ht : t �
       calc l = g * (g⁻¹ * l * g) * g⁻¹ := by group
         _ = 1 := by rw [hmem]; group
     have htNU : t ∈ normalizer ((conjSubgroup g⁻¹ A ⊓ M : Subgroup G) : Set G) :=
-      mem_normalizer_inf' htNT (S.A_le_normalizer_M ht)
+      mem_normalizer_inf_of_mem htNT (S.A_le_normalizer_M ht)
     obtain ⟨x, hxU, hx1, htx⟩ := exists_ne_one_commute hUe hU1 htNU ht2
     have hxL : x ∈ L := S.mem_L_of_commute_M ht htL hxU.2 htx
     exact hsuff x (S.L_le hxL) hxU.1 hx1

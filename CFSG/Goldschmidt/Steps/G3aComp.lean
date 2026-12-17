@@ -68,15 +68,6 @@ section PGroup
 variable {Q : Type*} [Group Q] [Finite Q]
 
 omit [Finite Q] in
-theorem le_sylow_of_le_normalizer (P : Sylow 2 Q) {N : Subgroup Q} (hN : IsPGroup 2 N)
-    (hNP : N ≤ Subgroup.normalizer ((P : Subgroup Q) : Set Q)) : N ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp := hN.to_sup_of_normal_right' P.isPGroup hNP
-  have := P.maximal_isPGroup.eq_of_ge hp le_sup_right
-  rw [← this]
-  exact le_sup_left
-
-omit [Finite Q] in
 theorem le_sylow_of_normal (P : Sylow 2 Q) {N : Subgroup Q} [N.Normal] (hN : IsPGroup 2 N) :
     N ≤ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -84,11 +75,6 @@ theorem le_sylow_of_normal (P : Sylow 2 Q) {N : Subgroup Q} [N.Normal] (hN : IsP
   have := P.maximal_isPGroup.eq_of_ge hp le_sup_right
   rw [← this]
   exact le_sup_left
-
-omit [Finite Q] in
-theorem pCore_le_sylow (P : Sylow 2 Q) : CFSG.Open.pCore 2 Q ≤ P := by
-  have := CFSG.RankThreeCoreUniqueness.Helpers.pCore_normal (G := Q) 2
-  exact le_sylow_of_normal P (CFSG.RankThreeCoreUniqueness.Helpers.pCore_isPGroup 2)
 
 end PGroup
 
@@ -396,22 +382,6 @@ theorem mem_sylow_of_act {a ℓ : Q} (ha : a ∈ (P : Subgroup Q)) (hℓ : ℓ �
     exact ⟨Subgroup.mem_zpowers ℓ', hN⟩
   exact (hmemPL ℓ').mp hmem.2
 
-omit [Finite Q] hc in
-theorem exists_mul_ne : ∃ a b : L, a * b ≠ b * a := by
-  by_contra hab
-  push Not at hab
-  have hZ : Subgroup.center L = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact hab y x
-  have : IsSimpleGroup (L ⧸ Subgroup.center L) := hL.2.2.2
-  have hsub : Subsingleton (L ⧸ Subgroup.center L) := by
-    rw [hZ]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact not_subsingleton _ hsub
-
 theorem typeII_facts (hII : IsGoldTypeII L) : Subgroup.center L = ⊥ ∧
     (∀ t ∈ (P : Subgroup Q) ⊓ L, t ^ 2 = 1) ∧ ∃ t ∈ (P : Subgroup Q) ⊓ L, t ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -434,7 +404,7 @@ theorem typeII_facts (hII : IsGoldTypeII L) : Subgroup.center L = ⊥ ∧
       exact ⟨hexp, by omega⟩
     · have hJR' : CFSG.Walter.IsTypeJR L := CFSG.Walter.IsTypeJR.of_mulEquiv
         (CFSG.QuasithinUnique.RankOneRecog.mulEquivOfCenterEqBot hZ (MulEquiv.refl _)).symm hJR
-      obtain ⟨hel, hcard⟩ := hJR'.sylow_two_of_nonabelian (exists_mul_ne hL) PL
+      obtain ⟨hel, hcard⟩ := hJR'.sylow_two_of_nonabelian (glue_nonabelian hL) PL
       refine ⟨fun t ht => ?_, by omega⟩
       have h1 : (⟨t, ht⟩ : (PL : Subgroup L)) ^ 2 = 1 := by
         apply orderOf_dvd_iff_pow_eq_one.mp

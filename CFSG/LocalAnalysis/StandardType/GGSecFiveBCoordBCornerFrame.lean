@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveU52Root
 public import CFSG.ClassicalGroups.Symplectic.ComponentCartanRank
 public import CFSG.RankThree.GF2n.Tim79a34SpFacts
 public import CFSG.ClassicalGroups.Symplectic.DiagonalTorusRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -63,8 +64,8 @@ private theorem ycode_zero_mulEquiv_commutator {K : Type} [Field K] [Finite K] [
     (hK : Nat.card K = 2) (hζ : Function.Injective ζ) {S : Finset (Fin m)} (hS : S.Nonempty) :
     Nonempty (↥(Ycode ζ m (.zero S)) ≃* ↥(commutator (StatedSp S.card K))) := by
   obtain ⟨e⟩ := nonempty_blockGroup_zero_mulEquiv ζ m hK hζ hS
-  obtain ⟨c₁⟩ := nonempty_commutator_subgroup_equiv (blockGroup ζ m (.zero S))
-  obtain ⟨c₂⟩ := nonempty_commutator_equiv e
+  obtain ⟨c₁⟩ := commutator_subgroup_equiv (blockGroup ζ m (.zero S))
+  obtain ⟨c₂⟩ := nonempty_commutator_mulEquiv e
   exact ⟨c₁.trans c₂⟩
 
 private theorem ycode_extension_mulEquiv_four {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -78,9 +79,9 @@ private theorem ycode_extension_mulEquiv_four {K : Type} [Field K] [Finite K] [C
   let : Field E := hEfield
   let : Finite E := hEfin
   let : CharP E 2 := hEchar
-  obtain ⟨c₁⟩ := nonempty_commutator_subgroup_equiv (blockGroup ζ m (.extension e))
-  obtain ⟨c₂⟩ := nonempty_commutator_equiv e₂
-  obtain ⟨c₃⟩ := nonempty_commutator_subgroup_equiv
+  obtain ⟨c₁⟩ := commutator_subgroup_equiv (blockGroup ζ m (.extension e))
+  obtain ⟨c₂⟩ := nonempty_commutator_mulEquiv e₂
+  obtain ⟨c₃⟩ := commutator_subgroup_equiv
     (ClassicalBlocks.GUFull (PlaneRaw.Code.extSupport e).card 2 E)
   have hSU : ⁅ClassicalBlocks.GUFull (PlaneRaw.Code.extSupport e).card 2 E,
       ClassicalBlocks.GUFull (PlaneRaw.Code.extSupport e).card 2 E⁆ =
@@ -157,19 +158,6 @@ private theorem seven_dvd_component_zero {G : Type} [Group G] [Finite G] {H E : 
   rw [hcard]
   exact SpRootBig.seven_dvd_card_statedSp K hS
 
-private theorem axis_of_fixed {G : Type} [Group G] {Bs L : Subgroup G} {n : ℕ}
-    (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod 3))) {i0 : Fin n}
-    (hb : (ggAutomizer L Bs).map (MulAut.congr eta).toMonoidHom = bCoordinateBlock n 3 i0)
-    {b : ↥Bs} (hfix : ∀ ψ ∈ ggAutomizer L Bs, ψ b = b) :
-    ∀ k, k ≠ i0 → eta b k = 1 := by
-  have haxis : ∀ u ∈ (ggAutomizer L Bs).map (MulAut.congr eta).toMonoidHom,
-      u (eta b) = eta b := by
-    rintro u hu
-    obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hu
-    rw [show (MulAut.congr eta).toMonoidHom v (eta b) = eta (v b) by simp, hfix v hv]
-  rw [hb] at haxis
-  exact (forall_bCoordinateBlock_fix_iff (p := 3) (by norm_num) (by norm_num) i0 (eta b)).mp haxis
-
 private theorem inf_centralizer_eq_zpowers {G : Type} [Group G] [Finite G] {B Bs : Subgroup G}
     {x : G}
     {L : Subgroup G} {n : ℕ} (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod 3))) {i0 : Fin n}
@@ -209,21 +197,6 @@ private theorem inf_centralizer_eq_zpowers {G : Type} [Group G] [Finite G] {B Bs
     rwa [show Nat.card (Multiplicative (ZMod 3)) = 3 by
       rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]] at hle
 
-private theorem card_subgroupOf_eq {G : Type} [Group G] (Bs L : Subgroup G) :
-    Nat.card ↥(Bs.subgroupOf L) = Nat.card ↥(Bs ⊓ L) := by
-  have h := Subgroup.card_subtype L (Bs.subgroupOf L)
-  rw [Subgroup.subgroupOf_map_subtype] at h
-  exact h.symm
-
-
-private theorem corner_x_mem_centralizer {G : Type} [Group G] [Finite G] {B Bs : Subgroup G}
-    {x : G}
-    {L D J : Subgroup G}
-    (hC : GGConfig 3 B Bs x L D J) : x ∈ Subgroup.centralizer (L : Set G) := by
-  obtain ⟨-, -, -, hcomp, -⟩ := hC.1.2.2.2.2.2.2.1
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  exact ((Subgroup.mem_centralizer_iff.mp (hcomp.1 hl)) x (Set.mem_singleton x)).symm
 
 private theorem corner_center_eq_bot
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
@@ -247,7 +220,7 @@ private theorem corner_center_eq_bot
     exact ⟨g, Subtype.ext hg⟩
   let e : CFSG.Open.StatedSp (n - 1) (ZMod 2) ≃* ↥L := MulEquiv.ofBijective ψ ⟨hψinj, hψsurj⟩
   have h := Subgroup.map_center_eq e
-  rw [CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := n - 1)
+  rw [Timmesfeld.Transvection.center_statedSp_eq_bot (n := n - 1)
     (by omega), Subgroup.map_bot] at h
   exact h.symm
 
@@ -349,21 +322,8 @@ private theorem corner_card_subgroupOf {G : Type} [Group G] [Finite G] {B Bs : S
     have h3n : 3 ^ n = 3 ^ (n - 1) * 3 := by
       rw [← pow_succ, Nat.sub_add_cancel (by omega)]
     exact mul_right_cancel₀ (by norm_num : (3 : ℕ) ≠ 0) (h.symm.trans h3n)
-  rw [card_subgroupOf_eq, hcardBL]
+  rw [natCard_subgroupOf_eq_inf, hcardBL]
 
-
-private theorem center_top_eq_bot {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Subgroup.center ↥(⊤ : Subgroup G) = ⊥ := by
-  refine le_bot_iff.mp ?_
-  intro y hy
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  have hy' : (y : G) ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨g, Subgroup.mem_top g⟩)
-  rw [hZ] at hy'
-  simpa using hy'
 
 
 

@@ -16,23 +16,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G}
 
 omit [Finite G] in
-private theorem mul_self_eq_one_of_parrottHyp (h : Tim79a.ParrottHyp z) : z * z = 1 := by
-  have hz := pow_orderOf_eq_one z
-  rwa [h.1, pow_two] at hz
-
-omit [Finite G] in
-private theorem ne_one_of_parrottHyp (h : Tim79a.ParrottHyp z) : z ≠ 1 := by
-  intro hz
-  have hordz : orderOf z = 2 := h.1
-  rw [hz, orderOf_one] at hordz
-  exact absurd hordz (by norm_num)
-
-omit [Finite G] in
-private theorem mul_comm_of_mem_centerIn_J (h : Tim79a.ParrottHyp z) {z₁ : G}
-    (hz₁ : z₁ ∈ centerIn (J z)) : z * z₁ = z₁ * z :=
-  (Subgroup.mem_centralizer_iff.mp (z_centralizes_H h) z₁ (J_le_H hz₁.1)).symm
-
-omit [Finite G] in
 private theorem orbit23_facts {W : Subgroup G} {O : Fin 7 → Finset G}
     (hW2 : ∀ a ∈ W, a * a = 1)
     (hOW : ∀ i, ∀ a ∈ O i, a ∈ W ∧ a ≠ 1)
@@ -87,7 +70,7 @@ private theorem mul_z_mem_J_not_centerIn [DecidableEq G] (h : Tim79a.ParrottHyp 
     {a : G} (haO : a ∈ O 2 ∨ a ∈ O 3) (ha1 : a ≠ 1) (hnot0 : a ∉ O 0)
     (hnot1 : a ∉ O 1) (hzz₁ : z * z₁ = z₁ * z) :
     a * z ∈ J z ∧ a * z ∉ centerIn (J z) := by
-  have hzz : z * z = 1 := mul_self_eq_one_of_parrottHyp h
+  have hzz : z * z = 1 := z_mul_self h
   refine ⟨?_, ?_⟩
   · rcases haO with h2 | h3
     · exact hJ 2 (by norm_num) (a * z) (hO2z a h2)
@@ -193,7 +176,7 @@ private theorem centerIn_S₀_conj_z_eq (h : Tim79a.ParrottHyp z) {σ : G}
   intro e he hconj
   rcases hZS₀ e he with h1 | h1 | h1 | h1
   · exfalso
-    exact ne_one_of_parrottHyp h (isConj_one_left.mp (h1 ▸ hconj))
+    exact z_ne_one_of_parrottHyp h (isConj_one_left.mp (h1 ▸ hconj))
   · exact h1
   · exfalso
     obtain ⟨n, hnN, hnz⟩ :=

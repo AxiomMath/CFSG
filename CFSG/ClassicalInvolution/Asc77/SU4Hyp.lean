@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.Blocks
+import CFSG.Mathlib.Algebra.Module.Basic
 
 public section
 
@@ -12,29 +13,6 @@ open Matrix CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary
 variable {K : Type} [Field K] (σ : K ≃+* K)
 
 section Plane
-
-private theorem exists_smul_of_det_eq_zero {p r : Fin 2 → K} (hp : p ≠ 0)
-    (h : p 0 * r 1 - p 1 * r 0 = 0) : ∃ l : K, r = l • p := by
-  by_cases h0 : p 0 = 0
-  · have h1 : p 1 ≠ 0 := fun h1 => hp (by
-      funext i
-      fin_cases i <;> simp [h0, h1])
-    have hr0 : r 0 = 0 := by
-      rw [h0] at h
-      have : p 1 * r 0 = 0 := by linear_combination -h
-      exact (mul_eq_zero.1 this).resolve_left h1
-    refine ⟨r 1 / p 1, ?_⟩
-    funext i
-    fin_cases i
-    · simp [hr0, h0]
-    · simp [h1]
-  · refine ⟨r 0 / p 0, ?_⟩
-    funext i
-    fin_cases i
-    · simp [h0]
-    · simp only [Fin.mk_one, Pi.smul_apply, smul_eq_mul]
-      field_simp
-      linear_combination h
 
 theorem exists_hyperbolic_eigenpair (h2 : (2 : K) ≠ 0) {a : K} (ha : σ a * a = -1)
     {B : Matrix (Fin 2) (Fin 2) K} (hiso : conjTr σ B * B = 1)

@@ -11,45 +11,45 @@ namespace CertificateChecks.Batch17018
 
 open CFSG CFSG.Quasithin Subgroup Equiv
 
-private theorem W1_ok_0 :  ∀ σ ∈ W1, Equiv.Perm.sign σ = 1 ∧ NormDb σ = true  := by
+public theorem W1_ok_0 :  ∀ σ ∈ W1, Equiv.Perm.sign σ = 1 ∧ NormDb σ = true  := by
   decide +kernel
 
-private theorem W2_ok_1 :  ∀ σ ∈ W2, Equiv.Perm.sign σ = 1 ∧ NormEb σ = true  := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-private theorem KP_D_2 :  ∀ σ : Perm (Fin 6), Equiv.Perm.sign σ = 1 → NormDb σ = true → InKP (actD σ)  := by
+public theorem W2_ok_1 :  ∀ σ ∈ W2, Equiv.Perm.sign σ = 1 ∧ NormEb σ = true  := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-private theorem KP_E_3 :  ∀ σ : Perm (Fin 6), Equiv.Perm.sign σ = 1 → NormEb σ = true → InKP (actE σ)  := by
+public theorem KP_D_2 :  ∀ σ : Perm (Fin 6), Equiv.Perm.sign σ = 1 → NormDb σ = true → InKP (actD σ)  := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-private theorem KP_mem1_4 :  ∀ σ ∈ W1, (actD σ).1 ∈ D6l ∧ (actD σ).2 ∈ D6l ∧
+public theorem KP_E_3 :  ∀ σ : Perm (Fin 6), Equiv.Perm.sign σ = 1 → NormEb σ = true → InKP (actE σ)  := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+public theorem KP_mem1_4 :  ∀ σ ∈ W1, (actD σ).1 ∈ D6l ∧ (actD σ).2 ∈ D6l ∧
     (actD σ).1 * ((actD σ).2 * (actD σ).2) ∈ D6l  := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-private theorem KP_mem2_5 :  ∀ σ ∈ W2, (actE σ).1 ∈ D6l ∧ (actE σ).2 ∈ D6l ∧
+public theorem KP_mem2_5 :  ∀ σ ∈ W2, (actE σ).1 ∈ D6l ∧ (actE σ).2 ∈ D6l ∧
     (actE σ).1 * ((actE σ).2 * (actE σ).2) ∈ D6l  := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-private theorem KP_conj1_6 :  ∀ σ ∈ W1,
+public theorem KP_conj1_6 :  ∀ σ ∈ W1,
     InKP (fAct x6 bv (actD σ).1, fAct x6 bv ((actD σ).1 * ((actD σ).2 * (actD σ).2)))  := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-private theorem KP_conj2_7 :  ∀ σ ∈ W2,
+public theorem KP_conj2_7 :  ∀ σ ∈ W2,
     InKP (fAct x6 bv (actE σ).1, fAct x6 bv ((actE σ).1 * ((actE σ).2 * (actE σ).2)))  := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-private theorem KP_not_v_8 :  ¬ InKP (x6, bv)  := by
+public theorem KP_not_v_8 :  ¬ InKP (x6, bv)  := by
   decide +kernel
 
-private theorem D6_sign_norm_9 :  ∀ d ∈ D6l, Equiv.Perm.sign d = 1 ∧ NormDb d = true  := by
+public theorem D6_sign_norm_9 :  ∀ d ∈ D6l, Equiv.Perm.sign d = 1 ∧ NormDb d = true  := by
   decide +kernel
 
 end CertificateChecks.Batch17018

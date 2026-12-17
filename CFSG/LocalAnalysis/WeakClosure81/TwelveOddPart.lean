@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.Twelve
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,12 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Open Subgroup
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-omit [Finite V] in
-private theorem b12_TwelveOddPart_add_self_eq_zero (x : V) : x + x = 0 := by
-  have h := two_smul (ZMod 2) x
-  rw [show (2 : ZMod 2) = 0 by decide, zero_smul] at h
-  exact h.symm
 
 omit [Finite V] in
 private theorem b12_TwelveOddPart_exists_fixMod_aux (k : ℕ) :
@@ -56,8 +52,8 @@ private theorem b12_TwelveOddPart_exists_fixMod_aux (k : ℕ) :
             ((w ^ 2) s - s) - (w s + w s) + (s + s) := by
           rw [map_sub, pow_two, mul_apply_eq_comp]
           abel
-        rw [key, b12_TwelveOddPart_add_self_eq_zero (w s),
-          b12_TwelveOddPart_add_self_eq_zero s, sub_zero, add_zero]
+        rw [key, add_self_V (w s),
+          add_self_V s, sub_zero, add_zero]
         exact hs2
 
 omit [Finite V] in

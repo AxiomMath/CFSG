@@ -10,6 +10,7 @@ public import CFSG.LieType.Steinberg.CentralExt.GriessUnitaryOdd
 public import CFSG.LieType.Steinberg.CentralExt.GriessOmegaEightTwo
 public import CFSG.LieType.Steinberg.CentralExt.GriessOmegaSevenThree
 import CFSG.Models.Blueprint
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -20,27 +21,6 @@ namespace CFSG.LieType.Steinberg.CentralExt.GriessAll
 abbrev GriessRow (X : Type) [Group X] (t : StatedLieTag) (n p f : ℕ) : Prop :=
   commutator X = ⊤ ∧
     Nonempty (CFSG.Open.griessHopfMultiplier X ≃* generic t n p f × exceptional t n p f)
-
-theorem eq_of_pow_eq_prime {p f q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : p ^ f = q) :
-    p = q ∧ f = 1 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at h
-    exact hq.one_lt.ne h
-  have hpq : p ∣ q := h ▸ dvd_pow_self p hf
-  have hpq' : p = q := (Nat.prime_dvd_prime_iff_eq hp hq).1 hpq
-  subst hpq'
-  exact ⟨rfl, Nat.pow_right_injective hp.two_le (show p ^ f = p ^ 1 by rw [h, pow_one])⟩
-
-theorem eq_of_pow_eq_four {p f : ℕ} (hp : p.Prime) (h : p ^ f = 4) : p = 2 ∧ f = 2 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at h
-    omega
-  have hp2 : p ∣ 2 ^ 2 := by rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← h]; exact dvd_pow_self p hf
-  have hp2' : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hp2)
-  subst hp2'
-  exact ⟨rfl, Nat.pow_right_injective le_rfl (show 2 ^ f = 2 ^ 2 by rw [h])⟩
 
 theorem classical_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
     (h : CFSG.Models.LieModel X t n p f) (ht : t = .PSL ∨ t = .PSU ∨ t = .PSp ∨
@@ -110,7 +90,7 @@ theorem griess_all_models_of_remaining
         have : n = 3 := by omega
         subst this
         exact GriessClassical.pomegaOdd_three_three_row hmodel
-      · exact absurd (eq_of_pow_eq_four hp h4).1 hp2
+      · exact absurd (LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.prime_pow_eq_four hp h4).1 hp2
       · exact absurd (eq_of_pow_eq_prime hp Nat.prime_two h2).1 hp2
   | POmegaPlus =>
     have hn : 4 ≤ n := hadm.2.2
@@ -131,7 +111,7 @@ theorem griess_all_models_of_remaining
       rcases hq' with h3 | h4
       · obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_three h3
         exact hG23 X hmodel
-      · obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_four hp h4
+      · obtain ⟨rfl, rfl⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.prime_pow_eq_four hp h4
         exact hG24 X hmodel
   | F4 =>
     have hn0 : n = 0 := hadm.2.2

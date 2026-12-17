@@ -4,6 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3BRBar
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step14
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -79,9 +87,6 @@ theorem isSylowOf_twoLift_comap {W M : Subgroup (H ⧸ N)} (hWM : IsSylowOf 2 W 
 
 end Generic
 
-theorem isElemAbelian_map {H G' : Type} [Group H] [Group G'] (f : H →* G') {X : Subgroup H}
-    (hX : IsElemAbelian 2 X) : IsElemAbelian 2 (X.map f) := CFSG.SectionRank.isElemAbelian_map hX _
-
 section Center
 
 variable {H : Type} [Group H] [Finite H]
@@ -144,7 +149,7 @@ theorem centerIn_eq_of_normal {T Q : Subgroup H} {z : H} (hT : IsPGroup 2 T)
     rw [← map_center_eq_centerIn]
     exact ⟨⟨w, hwT⟩, hwc, rfl⟩
   rw [hz] at hwZ
-  have hwz : w = z := eq_of_mem_zpowers hz2 hwZ (fun h => hw1 (Subtype.ext (Subtype.ext h)))
+  have hwz : w = z := OddTranspositions.PartFour.ListFive.eq_of_mem_zpowers_of_ne_one hz2 hwZ (fun h => hw1 (Subtype.ext (Subtype.ext h)))
   have hzQ : z ∈ Q := hwz ▸ hwQ
   refine centerIn_eq_zpowers hQ ⟨hzQ, mem_centralizer_iff.mpr fun q hq => ?_⟩ ?_
   · have hzc : z ∈ centerIn T := by rw [hz]; exact mem_zpowers z
@@ -156,22 +161,9 @@ theorem centerIn_eq_of_normal {T Q : Subgroup H} {z : H} (hT : IsPGroup 2 T)
 end Center
 
 
-theorem isElemAbelian_subgroupOf' {H : Type} [Group H] {V X : Subgroup H}
-    (hV : IsElemAbelian 2 V) : IsElemAbelian 2 (V.subgroupOf X) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hV X
-
 theorem isPGroup_sec2P {H : Type} [Group H] [Finite H] (E : Subgroup H) : IsPGroup 2 (sec2P E) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact CFSG.pCore_isPGroup.map _
-
-theorem sec2P_le_normalizer {H : Type} [Group H] (E : Subgroup H) :
-    sec2P E ≤ normalizer (E : Set H) :=
-  ABGTheoremB.pCoreIn_le 2 _
-
-theorem normalizer_le_normalizer_sec2P {H : Type} [Group H] (E : Subgroup H) :
-    normalizer (E : Set H) ≤ normalizer (sec2P E : Set H) := by
-  have := CFSG.pCore_normal (p := 2) (G := ↥(normalizer (E : Set H)))
-  exact ABGTheoremB.le_normalizer_map_subtype _ _
 
 theorem exists_sec2P_mem_rightConjugate
     (h11 : Step11) {d : L34E16Cert}
@@ -205,7 +197,7 @@ theorem exists_sec2P_mem_rightConjugate
   have hRa : rightConjugate R a ≤ E := by
     intro w hw
     rw [mem_rightConjugate_iff] at hw
-    have h1 := (mem_normalizer_iff.mp (inv_mem (sec2P_le_normalizer E ha)) _).mp
+    have h1 := (mem_normalizer_iff.mp (inv_mem (Sec2.sec2P_le E ha)) _).mp
       (hS2.frame.R_le_E hw)
     simpa [mul_assoc] using h1
   rw [hn', ← rightConjugate_mul, ← rightConjugate_mul,
@@ -213,7 +205,7 @@ theorem exists_sec2P_mem_rightConjugate
   rw [mem_rightConjugate_iff] at heQ
   have hoe : o * e * o⁻¹ = e := by
     have h1 := mem_centralizer_iff.mp
-      ((AS76b.oddCoreIn_le (centralizer (E : Set H))) ho) e he
+      ((Asc76X.oddCoreIn_le (centralizer (E : Set H))) ho) e he
     rw [← h1, mul_inv_cancel_right]
   rwa [hoe] at heQ
 
@@ -345,7 +337,7 @@ theorem frame_lift (hS : Sec3Pre G A A₁ R x) {K : Subgroup G} {N : Subgroup �
     intro hkA
     apply hFr.not_mem
     have hkx : (k : G) ∈ centralizer ((zpowers x : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers]
+      rw [centralizer_zpowers']
       exact hKx k.2
     have h1 := AS76b.normalizer_inf_le_normalizer_layerCentralizer A (zpowers x)
       (mem_inf.mpr ⟨hkA, hkx⟩)
@@ -382,8 +374,8 @@ theorem frame_lift (hS : Sec3Pre G A A₁ R x) {K : Subgroup G} {N : Subgroup �
   ·
     rw [← hRmap, ← hRlift]
     exact map_mono (twoLift_mono hNc hNo (hR2.map _) hFr.R_le_F)
-  · exact isElemAbelian_map _ (isElemAbelian_twoLift hNc hNo hFr.elemE)
-  · exact isElemAbelian_map _ (isElemAbelian_twoLift hNc hNo hFr.elemF)
+  · exact Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _ (isElemAbelian_twoLift hNc hNo hFr.elemE)
+  · exact Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _ (isElemAbelian_twoLift hNc hNo hFr.elemF)
   · rw [card_map_of_injective hinj, card_twoLift hNc hNo hE2, hFr.cardE]
   · rw [card_map_of_injective hinj, card_twoLift hNc hNo hF2, hFr.cardF]
   ·
@@ -410,7 +402,7 @@ theorem isQ8Cube_twoLift {K : Subgroup G} {N : Subgroup ↥K} [N.Normal]
   let e : ↥((twoLift N Qb).map K.subtype) ≃* ↥Qb :=
     ((twoLift N Qb).equivMapOfInjective _ K.subtype_injective).symm.trans
       (twoLiftEquiv hNc hNo hQ2)
-  refine ⟨LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv e.symm hQ.1, ?_, ?_⟩
+  refine ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e.symm hQ.1, ?_, ?_⟩
   · rw [Nat.card_congr e.toEquiv, hQ.2.1]
   · rintro ⟨U, hUQ, hU, hU16⟩
     apply hQ.2.2
@@ -418,8 +410,8 @@ theorem isQ8Cube_twoLift {K : Subgroup G} {N : Subgroup ↥K} [N.Normal]
     have hUQ' : U.subgroupOf K ≤ twoLift N Qb := fun u hu => by
       obtain ⟨v, hv, hvu⟩ := hUQ (mem_subgroupOf.mp hu)
       rwa [show v = u from Subtype.ext hvu] at hv
-    refine ⟨(U.subgroupOf K).map (QuotientGroup.mk' N), ?_, isElemAbelian_map _
-      (isElemAbelian_subgroupOf' hU), ?_⟩
+    refine ⟨(U.subgroupOf K).map (QuotientGroup.mk' N), ?_, Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _
+      (LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf hU), ?_⟩
     · rw [← map_twoLift hNc hNo hQ2]
       exact map_mono hUQ'
     · rw [AS81.card_map_mk'_of_le (isPGroup_twoLift hNc hNo hQ2) hNo hUQ',
@@ -445,7 +437,7 @@ theorem isQ8Cube_map_of_le {K : Subgroup G} {N : Subgroup ↥K} [N.Normal]
       ⟨fun a b h => hinj (congrArg Subtype.val h), MonoidHom.rangeRestrict_surjective _⟩).trans
       (MulEquiv.subgroupCongr (by
         rw [MonoidHom.range_eq_map, ← map_map, ← MonoidHom.range_eq_map, range_subtype]))
-  refine ⟨LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv (e₁.trans e₂) hX.1, ?_, ?_⟩
+  refine ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (e₁.trans e₂) hX.1, ?_, ?_⟩
   · rw [← Nat.card_congr (e₁.trans e₂).toEquiv, hX.2.1]
   · rintro ⟨U, hUX, hU, hU16⟩
     apply hX.2.2
@@ -456,7 +448,7 @@ theorem isQ8Cube_map_of_le {K : Subgroup G} {N : Subgroup ↥K} [N.Normal]
         twoLift_mono hNc hNo hU2 hUX
       rwa [twoLift_map hNc hNo ((isPGroup_twoLift hNc hNo hW).to_le hXW)] at h1
     refine ⟨(twoLift N U).map K.subtype, map_mono hlift,
-      isElemAbelian_map _ (isElemAbelian_twoLift hNc hNo hU), ?_⟩
+      Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _ (isElemAbelian_twoLift hNc hNo hU), ?_⟩
     rw [card_map_of_injective K.subtype_injective, card_twoLift hNc hNo hU2, hU16]
 
 theorem twoLift_inf_map {H : Type} [Group H] [Finite H] {N : Subgroup H} [N.Normal]
@@ -536,7 +528,7 @@ theorem sec3Suz_of_sec2 (hS : Sec3Pre G A A₁ R x) (h21 : Step21) (h24 : Step24
       rintro kb ⟨-, hkb⟩
       obtain ⟨k', rfl⟩ := QuotientGroup.mk'_surjective N kb
       refine ⟨k', mem_subgroupOf.mpr ?_, rfl⟩
-      refine mem_of_odd_of_mem_sup (isPGroup_R hS) hRB (hKdef ▸ k'.2) ?_
+      refine odd_mem_of_mem_sup_normalizer (isPGroup_R hS) hRB (hKdef ▸ k'.2) ?_
       rw [Subgroup.orderOf_coe]
       have h1 : k' ^ orderOf (QuotientGroup.mk' N k') ∈ (QuotientGroup.mk' N).ker := by
         rw [MonoidHom.mem_ker, map_pow, pow_orderOf_eq_one]
@@ -590,7 +582,7 @@ theorem sec3Suz_of_sec2 (hS : Sec3Pre G A A₁ R x) (h21 : Step21) (h24 : Step24
   have hy₁Q : y₁ ∈ normalizer ((twoLift N Qb : Subgroup ↥K) : Set ↥K) :=
     mem_normalizer_twoLift hNc hNo hQ2 (hy₁ ▸ hyQ)
   have hP2b : IsPGroup 2 (sec2P Eb) := isPGroup_sec2P Eb
-  have hPNb : sec2P Eb ≤ normalizer (Eb : Set (↥K ⧸ N)) := sec2P_le_normalizer Eb
+  have hPNb : sec2P Eb ≤ normalizer (Eb : Set (↥K ⧸ N)) := Sec2.sec2P_le Eb
   have hPlift : pCoreOf 2 (sec3B A₁ x ⊓ normalizer
       (((twoLift N Eb).map K.subtype : Subgroup G) : Set G)) ≤
       (twoLift N (sec2P Eb)).map K.subtype := by
@@ -677,7 +669,7 @@ theorem sec3Suz_of_sec2 (hS : Sec3Pre G A A₁ R x) (h21 : Step21) (h24 : Step24
         rw [← map_twoLift hNc hNo hE2]
         exact le_normalizer_map _ ⟨_, hNK ⟨n, hnK⟩ hn.2, rfl⟩
       have hnPb : QuotientGroup.mk' N ⟨n, hnK⟩ ∈ normalizer (sec2P Eb : Set (↥K ⧸ N)) :=
-        normalizer_le_normalizer_sec2P Eb hnEb
+        Sec2.normalizer_le_normalizer_sec2P Eb hnEb
       exact le_normalizer_map K.subtype ⟨⟨n, hnK⟩, mem_normalizer_twoLift hNc hNo hP2b hnPb, rfl⟩
   have hPeq : pCoreOf 2 (sec3B A₁ x ⊓ normalizer
       (((twoLift N Eb).map K.subtype : Subgroup G) : Set G)) =
@@ -807,7 +799,7 @@ theorem sec3Suz_of_sec2 (hS : Sec3Pre G A A₁ R x) (h21 : Step21) (h24 : Step24
     · rintro _ ⟨hp, hpc⟩
       obtain ⟨p', hp', rfl⟩ := hPeq ▸ hp
       have hpb : QuotientGroup.mk' N p' ∈ (sec2P Eb ⊔ Fb) ⊓ centralizer (Eb : Set (↥K ⧸ N)) := by
-        refine mem_inf.mpr ⟨mem_sup_left (mk_mem_of_mem_twoLift hNc hNo hP2b hp'), ?_⟩
+        refine mem_inf.mpr ⟨Subgroup.mem_sup_left (mk_mem_of_mem_twoLift hNc hNo hP2b hp'), ?_⟩
         rw [mem_centralizer_iff]
         intro eb heb
         obtain ⟨e', he', rfl⟩ := exists_mem_twoLift hNc hNo hE2 heb
@@ -844,7 +836,7 @@ theorem sec3Suz_of_sec2 (hS : Sec3Pre G A A₁ R x) (h21 : Step21) (h24 : Step24
         Eb ⊓ (A₁.subgroupOf K).map (QuotientGroup.mk' N) := by
       have hpb := mk_mem_of_mem_twoLift hNc hNo hP2b hp'
       have hqb := mk_mem_of_mem_twoLift hNc hNo hP2b hq'
-      have h1 := ((hcm.ge (mem_sup_left (inv_mem hqb))).2.2) _ (inv_mem hpb)
+      have h1 := ((hcm.ge (Subgroup.mem_sup_left (inv_mem hqb))).2.2) _ (inv_mem hpb)
       simp only [inv_inv] at h1
       simpa only [map_mul, map_inv] using h1
     obtain ⟨e', he', he'c⟩ := exists_mem_twoLift hNc hNo hE2 hcb.1
@@ -871,11 +863,11 @@ theorem sec3Suz_of_sec2 (hS : Sec3Pre G A A₁ R x) (h21 : Step21) (h24 : Step24
         ((R.subgroupOf K).map (QuotientGroup.mk' N)) Eb Fb = sec2P Eb ⊔ Fb := by
       refine le_antisymm (sup_le le_sup_left (sup_le le_sup_right ?_))
         (sup_le_sup_left le_sup_left _)
-      exact fun w hw => mem_sup_left (mem_centralizerMod.mp hw).1
+      exact fun w hw => Subgroup.mem_sup_left (mem_centralizerMod.mp hw).1
     have hPF2 : IsPGroup 2 ↥(sec2P Eb ⊔ Fb) := hT2.to_le (hPS' ▸ hPST)
     have hNb : sec2T Eb T₀b ≤ normalizer ((sec2P Eb ⊔ Fb : Subgroup (↥K ⧸ N)) : Set (↥K ⧸ N)) := by
       rw [← hPS']
-      exact fun t ht => mem_normalizer_sup (hT₀P (mem_inf.mp ht).1) (hT₀syl.le (mem_inf.mp ht).1)
+      exact fun t ht => mem_normalizer_sup_of_mem (hT₀P (mem_inf.mp ht).1) (hT₀syl.le (mem_inf.mp ht).1)
     have hlift : (twoLift N (sec2P Eb ⊔ Fb)).map K.subtype = pCoreOf 2 (sec3B A₁ x ⊓
         normalizer (((twoLift N Eb).map K.subtype : Subgroup G) : Set G)) ⊔
           (twoLift N Fb).map K.subtype := by
@@ -887,7 +879,7 @@ theorem sec3Suz_of_sec2 (hS : Sec3Pre G A A₁ R x) (h21 : Step21) (h24 : Step24
   ·
     rintro _ ⟨t, ht, rfl⟩
     exact le_normalizer_map _ ⟨t, mem_normalizer_twoLift hNc hNo hQ2
-      (hHTQ (mem_sup_right (mk_mem_of_mem_twoLift hNc hNo hT2 ht))), rfl⟩
+      (hHTQ (Subgroup.mem_sup_right (mk_mem_of_mem_twoLift hNc hNo hT2 ht))), rfl⟩
   ·
     obtain ⟨hPOK, hidx, -⟩ := h211 _ _ _ _ _ _ hS2
     have hKN : sec2K Eb ≤ normalizer (sec2P Eb : Set (↥K ⧸ N)) := by
@@ -926,7 +918,7 @@ theorem sec3Suz_of_sec2 (hS : Sec3Pre G A A₁ R x) (h21 : Step21) (h24 : Step24
     have hfac : (Nat.card (sec2K Eb)).factorization 2 = 13 := by
       rw [hcardK, Nat.factorization_mul (by positivity) (by
           intro h
-          exact hodd (h ▸ dvd_zero 2)), Finsupp.add_apply,
+          exact hodd (h ▸ dvd_zero 2)), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd hodd]
     rw [card_map_of_injective hinj, card_twoLift hNc hNo hT2, hTsyl.card_eq, hfac]
@@ -976,7 +968,7 @@ theorem step3Suz_of
     rwa [card_map_of_injective (sec3K A₁ R x).subtype_injective, Nat.card_zpowers,
       hS.order_x] at h1
   exact sec3Suz_of_sec2 hS h21 h24 h27 h211 h212 hLQ (oddCore_sec3K_le_center hS hBc hBp hBs)
-    RankTwoSporadic.odd_card_standardComponentOddCore (oddCore_le_A₁ hS hBc hBp hBs) hN3 rfl
+    GMS78.odd_card_standardComponentOddCore' (oddCore_le_A₁ hS hBc hBp hBs) hN3 rfl
     (sec3K_le_centralizer hS) (R_le_sec3K.trans (sec3K_le_normalizer hS)) hS2
     (fun e he heA => exists_sec2P_mem_rightConjugate h11 hE16 h21 hS2 he heA) hBc hBp hBs
 

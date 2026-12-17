@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourRigid
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwo
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TwistedE6Base
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyStep
+import CFSG.LieType.Chevalley.TwistedE6FieldTwoRelativeRoots
 
 public section
 
@@ -23,15 +24,6 @@ theorem e6RhoFour_eq_twistPerm : e6RhoFour = TwistTag.E6.perm := by
   ext i
   fin_cases i <;> rfl
 
-theorem twistPerm_symm_E6 : TwistTag.E6.perm.symm = TwistTag.E6.perm := by
-  ext i
-  fin_cases i <;> rfl
-
-theorem twistPerm_symm_symm_apply_E6 (i : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.perm.symm (TwistTag.E6.perm.symm i) = i := by
-  rw [twistPerm_symm_E6]
-  fin_cases i <;> rfl
-
 noncomputable abbrev twE6W0 : WeylGroup TwistTag.E6.tag := e6W0Four
 
 theorem twE6W0_smul (z : Fin TwistTag.E6.tag.rank → ℤ) :
@@ -40,14 +32,9 @@ theorem twE6W0_smul (z : Fin TwistTag.E6.tag.rank → ℤ) :
   rw [e6RhoFour_eq_twistPerm] at h
   exact h
 
-theorem permLattice_twistPerm_twistPerm (z : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm z) = z := by
-  have h := permLattice_symm_permLattice TwistTag.E6.perm z
-  rwa [twistPerm_symm_E6] at h
-
 theorem twE6W0_smul_permLattice (z : Fin TwistTag.E6.tag.rank → ℤ) :
     twE6W0 • permLattice TwistTag.E6.perm z = -z := by
-  rw [twE6W0_smul, permLattice_twistPerm_twistPerm]
+  rw [twE6W0_smul, Dickson.I271.TabBThreeL1.permLattice_perm_perm]
 
 theorem twE6W0_smul_smul (z : Fin TwistTag.E6.tag.rank → ℤ) : twE6W0 • twE6W0 • z = z := by
   rw [twE6W0_smul z, smul_neg, twE6W0_smul_permLattice, neg_neg]
@@ -72,12 +59,12 @@ theorem twE6Two_twFrob_rootDiagUnit {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ 2)
   have hi : (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ) =
       permLattice TwistTag.E6.perm (Pi.single (TwistTag.E6.perm.symm i) 1) := by
     rw [permLattice_single, Equiv.apply_symm_apply]
-  rw [weylTuple, twE6W0_inv_smul, hi, twE6W0_smul_permLattice, rootChar_neg_vec_E6Four,
+  rw [weylTuple, twE6W0_inv_smul, hi, twE6W0_smul_permLattice, ClassicalInvolution.G2D4Models.rootChar_neg_inv,
     rootChar, Finset.prod_eq_single (TwistTag.E6.perm.symm i) (fun j _ hj => by
       rw [Pi.single_eq_of_ne hj, zpow_zero]) (fun h => absurd (Finset.mem_univ _) h)]
   simp only [Pi.single_eq_same, zpow_one]
   ext1
-  simp [hFr, Pi.pow_apply, twistPerm_symm_symm_apply_E6]
+  simp [hFr, Pi.pow_apply, E6SignedGraph.perm_symm_symm]
 
 theorem exists_twE6Two_twFrob_rootSL2 (Fr : L →+* L) {α : Fin TwistTag.E6.tag.rank → ℤ}
     (hα : IsRoot TwistTag.E6.tag α) :
@@ -123,7 +110,7 @@ theorem exists_twE6TwoF_rootSL2 {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag
 
 theorem twE6Two_dV_mem_model [IsAlgClosed L] {ω : Lˣ} (hω3 : ω ^ 3 = 1)
     (x : Fin Tag.E6.rank → ZMod 3) : dV ω x ∈ twE6TwoModel L := by
-  refine ⟨torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _), ?_⟩
+  refine ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _), ?_⟩
   change twE6TwoF L (rootDiagUnit Tag.E6 (torV ω x)) = dV ω x
   rw [twE6TwoF_rootDiagUnit]
   have h3 := dV_pow_three (τ := Tag.E6) hω3 x

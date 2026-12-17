@@ -53,7 +53,7 @@ theorem reflectionWordProd_map_eq_of_mem_fun
     obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hy
     have haO : a ∈ O := Finset.mem_toList.1 ha
     have hbO : b ∈ O := Finset.mem_toList.1 hb
-    exact rootReflection_commute_of_iform_eq_zero
+    exact LieType.Chevalley.rootReflection_commute
       (hOroot (θ a) (hOθ a haO)) (hOroot (θ b) (hOθ b hbO))
       (hOorth (θ a) (hOθ a haO) (θ b) (hOθ b hbO) (fun e => hxy (by rw [e])))
   exact list_prod_map_eq_of_mem_iff hnd₁ hnd₂ hmem rootReflection hcomm
@@ -142,7 +142,7 @@ theorem reeB2Pair_data
     linarith [hqαk]
   have hγroot : IsRoot ReeTag.F4.tag γ := IsRoot.smul hαroot (rootReflection β)
   have hcommαγ : Commute (rootReflection α) (rootReflection γ) :=
-    rootReflection_commute_of_iform_eq_zero hαroot hγroot hαγ0
+    LieType.Chevalley.rootReflection_commute hαroot hγroot hαγ0
   have hx2 : x * x = 1 := by
     calc (rootReflection α * rootReflection γ) * (rootReflection α * rootReflection γ)
         = rootReflection α * (rootReflection γ * rootReflection α) * rootReflection γ := by

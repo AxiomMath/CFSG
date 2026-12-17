@@ -279,14 +279,11 @@ theorem epsMat_mulVec (e w x : Fin 2 ⊕ Fin 2 → K) :
     vecMulVec_mulVec, op_smul_eq_smul, op_smul_eq_smul, spForm_eq_dotProduct, spForm_eq_dotProduct,
     dotProduct_comm (spGram 2 K *ᵥ e) x, dotProduct_comm (spGram 2 K *ᵥ w) x]
 
-theorem spForm_neg_left (x y : Fin 2 ⊕ Fin 2 → K) : spForm 2 K y x = - spForm 2 K x y := by
-  rw [← LinearMap.BilinForm.IsAlt.neg_eq spForm_isAlt]
-
 theorem epsMat_mul_neg {e w : Fin 2 ⊕ Fin 2 → K} (h : spForm 2 K e w = 0) :
     epsMat e w * epsMat e (-w) = 1 := by
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
   have h' : spForm 2 K w e = 0 := by rw [spForm_neg_left, h, neg_zero]
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, epsMat_mulVec, map_add, map_smul,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, epsMat_mulVec, map_add, map_smul,
     map_neg, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.neg_apply, spForm_self, h, h',
     smul_eq_mul, mul_zero, add_zero, Matrix.one_mulVec]
   module
@@ -414,9 +411,6 @@ theorem spForm_act (x : StatedSp 2 K) (v w : Fin 2 ⊕ Fin 2 → K) :
 theorem act_ext {x y : StatedSp 2 K} (h : ∀ v, act x v = act y v) : x = y :=
   Subtype.ext (gl_ext_mulVec h)
 
-theorem eq_zero_of_forall_spForm {y : Fin 2 ⊕ Fin 2 → K} (h : ∀ v, spForm 2 K v y = 0) : y = 0 :=
-  spForm_separatingLeft y fun v => spForm_isRefl _ _ (h v)
-
 @[expose] def HP (P : Submodule K (Fin 2 ⊕ Fin 2 → K)) : Subgroup (StatedSp 2 K) where
   carrier := {h | ∀ v ∈ orth P, act h v = v}
   one_mem' := fun v _ => act_one v
@@ -455,3 +449,23 @@ theorem sq_eq_one_of_proj_eq_one {s : StatedSp 2 K} (h : proj 2 K s = 1) : s ^ 2
   exact hsc
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1.Sp4
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1.Sp4.HPSL2
+open CFSG.Assembly.LowTwoRank
+open CFSG.RankThree.SubgroupLists
+variable {K : Type} [Field K]
+
+public theorem act_mem_HP {P : Submodule K (Fin 2 ⊕ Fin 2 → K)} {h : StatedSp 2 K} (hh : h ∈ HP P)
+    {w : Fin 2 ⊕ Fin 2 → K} (hw : w ∈ P) : act h w ∈ P := by
+  rw [← orth_orth P, mem_orth]
+  intro z hz
+  have h1 : spForm 2 K (act h w) z = 0 := by
+    have := spForm_act h w z
+    rw [hh z hz] at this
+    rw [this]
+    exact (mem_orth.mp hz) w hw
+  exact spForm_isRefl _ _ h1
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1.Sp4.HPSL2

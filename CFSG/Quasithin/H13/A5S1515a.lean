@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.H13.A5S132
 public import CFSG.Quasithin.H13.A5S135
 public import CFSG.Quasithin.H13.A5S1514
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,34 +24,6 @@ theorem perm3_inv_conj : ∀ σ : Equiv.Perm (Fin 3), σ ^ 2 = 1 → σ ≠ 1 �
       (σ * (finRotate 3 * σ * (finRotate 3)⁻¹)) ^ 3 = 1 := by
   decide +kernel
 
-theorem perm3_sq_of_two_pow {σ : Equiv.Perm (Fin 3)} {k : ℕ} (h : σ ^ 2 ^ k = 1) : σ ^ 2 = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨j, hj, hjeq⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  have h2 : orderOf σ ∣ 6 := by
-    have := orderOf_dvd_card (x := σ)
-    rwa [Fintype.card_perm, Fintype.card_fin] at this
-  rw [hjeq] at h2
-  have hj1 : j ≤ 1 := by
-    by_contra hj1
-    have : 2 ^ 2 ∣ 2 ^ j := Nat.pow_dvd_pow 2 (by omega)
-    have := this.trans h2
-    norm_num at this
-  rw [← orderOf_dvd_iff_pow_eq_one, hjeq]
-  exact Nat.pow_dvd_pow 2 hj1
-
-theorem perm3_normal_pgroup_eq_bot (N : Subgroup (Equiv.Perm (Fin 3))) [N.Normal]
-    (hN : IsPGroup 2 N) : N = ⊥ := by
-  rw [eq_bot_iff]
-  intro σ hσ
-  rw [Subgroup.mem_bot]
-  by_contra h1
-  have hsq : ∀ τ ∈ N, τ ^ 2 = 1 := fun τ hτ => by
-    obtain ⟨k, hk⟩ := hN ⟨τ, hτ⟩
-    exact perm3_sq_of_two_pow (k := k) (by simpa using congrArg Subtype.val hk)
-  have hc : finRotate 3 * σ * (finRotate 3)⁻¹ ∈ N := Subgroup.Normal.conj_mem σ hσ (finRotate 3)
-  have hprod := hsq _ (N.mul_mem hσ hc)
-  exact (perm3_inv_conj σ (hsq σ hσ) h1).1 hprod
-
 theorem exists_even_moving_four :
     (Equiv.swap (0 : Fin 5) 4 * Equiv.swap 1 2 : Equiv.Perm (Fin 5)).sign = 1 ∧
       (Equiv.swap (0 : Fin 5) 4 * Equiv.swap 1 2 : Equiv.Perm (Fin 5)) 4 ≠ 4 := by
@@ -57,10 +32,6 @@ theorem exists_even_moving_four :
 section BaerSuzuki
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem subgroupOf_pCoreOf (H : Subgroup G) :
-    (pCoreOf 2 H).subgroupOf H = CFSG.pCore 2 ↥H := CFSG.openPCoreOf_subgroupOf 2 H
 
 theorem exists_not_isPGroup_mod_of_not_mem {H : Subgroup G} {x : G} (hxH : x ∈ H)
     (hx2 : x ^ 2 = 1) (hxQ : x ∉ pCoreOf 2 H) :
@@ -72,7 +43,7 @@ theorem exists_not_isPGroup_mod_of_not_mem {H : Subgroup G} {x : G} (hxH : x ∈
   have hmem : ∀ (a : ↥H) (n : ℕ),
       (a : ↥H ⧸ CFSG.pCore 2 ↥H) ^ n = 1 ↔ (a : G) ^ n ∈ pCoreOf 2 H := by
     intro a n
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf,
+    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf]
     rfl
   have hpg : ∀ gb : ↥H ⧸ CFSG.pCore 2 ↥H, IsPGroup 2 ↥(Subgroup.closure
@@ -113,23 +84,6 @@ theorem exists_not_isPGroup_mod_of_not_mem {H : Subgroup G} {x : G} (hxH : x ∈
   apply hxQ
   have := (hmem ⟨x, hxH⟩ 1).1 (by rw [pow_one]; exact hBS)
   simpa using this
-
-omit [Finite G] in
-theorem le_normalizer_commutator {A B X : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ h ∈ X, ∀ y ∈ ⁅A, B⁆, h * y * h⁻¹ ∈ ⁅A, B⁆ := by
-    intro h hh y hy
-    have hmap := Subgroup.map_commutator A B (MulAut.conj h).toMonoidHom
-    rw [map_conj_eq_of_mem_normalizer (hA hh), map_conj_eq_of_mem_normalizer (hB hh)] at hmap
-    rw [← hmap]
-    exact ⟨y, hy, rfl⟩
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key h hh y, fun hy => ?_⟩
-  have := key h⁻¹ (X.inv_mem hh) _ hy
-  simpa [mul_assoc] using this
 
 end BaerSuzuki
 
@@ -213,7 +167,7 @@ theorem F956_data (h1323 : Input1323Two) (h1326 : Input1326Two) (h1336 : Input13
       (V ⊔ conjSub h⁻¹ V) ⊓ pCoreOf 2 H = S.V3 ⊔ conjSub h⁻¹ S.V3 := by
   have hF := S.hypF91 h1323 hH
   have hV := S.not_V_le_QH h1323 hH hna
-  obtain ⟨v, hvV, hvQ⟩ := IsConcreteLE.not_le_iff_exists.1 hV
+  obtain ⟨v, hvV, hvQ⟩ := not_le_iff_exists_mem_notMem.1 hV
   obtain ⟨g, hgH, y, hy, hyQ⟩ :=
     exists_not_isPGroup_mod_of_not_mem (hF.V_le_H hvV) (S.elemAbelian_V.2 v hvV) hvQ
   have hcl : Subgroup.closure ({v, g * v * g⁻¹} : Set G) ≤ V ⊔ conjSub (g⁻¹)⁻¹ V := by
@@ -278,7 +232,7 @@ theorem I_data (h1323 : Input1323Two) (hG248 : StmtG248) {H : Subgroup G} (hH : 
           have : ((((CFSG.Open.pCore 2 ↥I).map
               (QuotientGroup.mk' ((pCoreOf 2 H).subgroupOf I))).map e.toMonoidHom)).Normal :=
             Subgroup.Normal.map hnorm _ e.surjective
-          exact perm3_normal_pgroup_eq_bot _ (hpg.map _)
+          exact normal_isPGroup_perm_three_eq_bot _ (hpg.map _)
         rw [Subgroup.map_eq_bot_iff_of_injective _ e.injective] at h1
         exact h1
       rintro _ ⟨x, hx, rfl⟩

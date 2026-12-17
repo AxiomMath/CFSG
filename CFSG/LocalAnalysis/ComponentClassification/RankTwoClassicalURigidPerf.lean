@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidEich
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUTypes
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -35,7 +36,7 @@ theorem eich_zero_mem_commutator [CharP K 2] (hε : 1 ≤ ε) {d : K}
     eich h hd ∈ ⁅stabE (ε := ε) h, stabE (ε := ε) h⁆ := by
   have hdσ : h.bar d = d := by
     simp only [Pi.zero_apply, map_zero, mul_zero, Finset.sum_const_zero] at hd
-    exact (eq_of_add_eq_zero_two hd).symm
+    exact (eq_of_add_eq_zero_char_two hd).symm
   obtain ⟨s, hs⟩ := exists_add_bar_eq h hdσ
   set k₀ : Fin ε := ⟨0, hε⟩
   obtain ⟨c₁, hc₁⟩ := exists_valid h (Pi.single k₀ 1)
@@ -78,7 +79,7 @@ theorem exists_single_mem_commutator [CharP K 2] (hε : 2 ≤ ε) (k : Fin ε) (
   have hCinv : (((C : GL (Fin ε) K)⁻¹ : GL (Fin ε) K) : Matrix (Fin ε) (Fin ε) K) =
       ((C : GL (Fin ε) K).val.map h.bar)ᵀ := Units.inv_eq_of_mul_eq_one_left hCu
   set s := t / (ζ + 1) with hs
-  have hζ1' : ζ + 1 ≠ 0 := fun h' => hζ1 (eq_of_add_eq_zero_two h')
+  have hζ1' : ζ + 1 ≠ 0 := fun h' => hζ1 (eq_of_add_eq_zero_char_two h')
   obtain ⟨c, hc⟩ := exists_valid h (Pi.single k s)
   have hmem := Subgroup.commutator_mem_commutator (blkZHom_mem_stabE h C) (eich_mem_stabE h hc)
   have key : (((⁅blkZHom h C, eich h hc⁆ : hypSU h 1 ε) : GL (HypIndex 1 ε) K) :

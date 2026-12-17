@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.Quasithin.Background.A1bPGroups
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,29 +19,6 @@ namespace A1c
 section Prelim
 
 variable {L : Type*} [Group L]
-
-theorem mem_centerOf_iff {P : Subgroup L} {z : L} :
-    z ∈ centerOf P ↔ z ∈ P ∧ ∀ y ∈ P, y * z = z * y := by
-  constructor
-  · rintro ⟨hz, hc⟩
-    exact ⟨hz, fun y hy => Subgroup.mem_centralizer_iff.1 hc y hy⟩
-  · rintro ⟨hz, hc⟩
-    exact ⟨hz, Subgroup.mem_centralizer_iff.2 hc⟩
-
-theorem centerOf_eq_map_center (P : Subgroup L) :
-    centerOf P = (Subgroup.center ↥P).map P.subtype := by
-  ext z
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hz
-    rw [mem_centerOf_iff] at hz
-    refine ⟨⟨z, hz.1⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hz.2 g g.2)
-  · rintro ⟨z', hz', rfl⟩
-    rw [mem_centerOf_iff]
-    exact ⟨z'.2, fun y hy => congrArg Subtype.val (Subgroup.mem_center_iff.1 hz' ⟨y, hy⟩)⟩
 
 theorem card_centerOf {p : ℕ} [Fact p.Prime] {P : Subgroup L} (hP : CFSG.IsExtraspecial p ↥P) :
     Nat.card (centerOf P) = p := by
@@ -61,34 +42,10 @@ theorem commutator_mem_centerOf {p : ℕ} [Fact p.Prime] {P : Subgroup L}
   rw [hcomm]
   group
 
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} {a : G} (h : a ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers a) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
 theorem zpowers_eq_of_card_eq_prime [Finite L] {p : ℕ} {Z : Subgroup L} (hZ : Nat.card Z = p)
     {ζ : L} (hζ : ζ ∈ Z) (hζo : orderOf ζ = p) : Subgroup.zpowers ζ = Z := by
   refine Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).2 hζ) ?_
   rw [Nat.card_zpowers, hζo, hZ]
-
-theorem commutatorElement_mul_of_commute_right {x y z : L} (h : Commute z y) :
-    ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have h' : z * y * z⁻¹ = y := by rw [h.eq]; group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * z * y * (x * z)⁻¹ * y⁻¹ = x * (z * y * z⁻¹) * x⁻¹ * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h']
-
-theorem commutatorElement_mul_of_commute_left {x y z : L} (h : Commute z x) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  have h' : z * x⁻¹ * z⁻¹ = x⁻¹ := by
-    have := h.inv_right
-    rw [this.eq]; group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * (z * x⁻¹ * z⁻¹) * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h']
 
 theorem commutatorElement_inv_inv_eq {a b : L} (ha : Commute ⁅a, b⁆ a) (hb : Commute ⁅a, b⁆ b) :
     ⁅a⁻¹, b⁻¹⁆ = ⁅a, b⁆ := by
@@ -148,7 +105,7 @@ theorem two_lt_pRank_of_inverting_element (hp2 : p ≠ 2) {P : Subgroup L} [P.No
   have hxpow : x ^ p = 1 := hxp ▸ pow_orderOf_eq_one x
   have hxZ : ∀ z ∈ Z, x * z = z * x := by
     obtain ⟨ζ, hζZ, hζo, hζc⟩ := exists_orderOf_eq_of_isPGroup_normalizer
-      (isPGroup_zpowers_of_pow_eq_one hxpow) (fun g _ => hZnormalizer g) (by rw [hZcard])
+      (isPGroup_zpowers_four hxpow) (fun g _ => hZnormalizer g) (by rw [hZcard])
     have hZeq : Subgroup.zpowers ζ = Z := zpowers_eq_of_card_eq_prime hZcard hζZ hζo
     intro z hz
     rw [← hZeq] at hz
@@ -192,9 +149,9 @@ theorem two_lt_pRank_of_inverting_element (hp2 : p ≠ 2) {P : Subgroup L} [P.No
         = (t * a * t⁻¹) * (t * b * t⁻¹) * (t * a * t⁻¹)⁻¹ * (t * b * t⁻¹)⁻¹ := by group
       _ = ⁅z₁ * a⁻¹, z₂ * b⁻¹⁆ := by rw [ea, eb, commutatorElement_def]
       _ = ⁅a⁻¹ * z₁, z₂ * b⁻¹⁆ := by rw [c1a.eq]
-      _ = ⁅a⁻¹, z₂ * b⁻¹⁆ := commutatorElement_mul_of_commute_right (c12.mul_right c1b)
+      _ = ⁅a⁻¹, z₂ * b⁻¹⁆ := F112R.St84.commutatorElement_mul_left_of_commute (c12.mul_right c1b)
       _ = ⁅a⁻¹, b⁻¹ * z₂⁆ := by rw [c2b.eq]
-      _ = ⁅a⁻¹, b⁻¹⁆ := commutatorElement_mul_of_commute_left c2a
+      _ = ⁅a⁻¹, b⁻¹⁆ := Walter.commutatorElement_mul_right_of_commute c2a
       _ = ⁅a, b⁆ := commutatorElement_inv_inv_eq cca ccb
       _ = a * b * a⁻¹ * b⁻¹ := commutatorElement_def a b
   have htZ : ∀ z ∈ Z, t * z = z * t := by
@@ -209,7 +166,7 @@ theorem two_lt_pRank_of_inverting_element (hp2 : p ≠ 2) {P : Subgroup L} [P.No
   have hPg : IsPGroup p ↥P := CFSG.IsExtraspecial.isPGroup p ↥P
   have hPmapp : IsPGroup p (P.map π) := hPg.map π
   have hxbarP : IsPGroup p (Subgroup.zpowers (π x)) :=
-    isPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hxpow, map_one])
+    isPGroup_zpowers_four (by rw [← map_pow, hxpow, map_one])
   have hPmapn : (P.map π).Normal := Subgroup.Normal.map ‹P.Normal› π (QuotientGroup.mk'_surjective Z)
   have hnorm' : Subgroup.zpowers (π x) ≤ Subgroup.normalizer ((P.map π : Subgroup (L ⧸ Z)) : Set (L ⧸ Z)) := by
     intro g _
@@ -297,7 +254,7 @@ theorem two_lt_pRank_of_inverting_element (hp2 : p ≠ 2) {P : Subgroup L} [P.No
     exact hy'Z (hcomm_mem x (hE1P hxE) y' hy')
   obtain ⟨hE2, hE2card⟩ := exists_elemAbelian_sup_zpowers hE1 hxp
     (fun e he => (Subgroup.mem_centralizer_iff.1 (hE1C he) x (Set.mem_singleton x)).symm) hxP
-  have h3 := le_pRank (Fact.out : p.Prime) (le_top : (Z ⊔ Subgroup.zpowers y) ⊔ Subgroup.zpowers x ≤ ⊤)
+  have h3 := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank (Fact.out : p.Prime) (le_top : (Z ⊔ Subgroup.zpowers y) ⊔ Subgroup.zpowers x ≤ ⊤)
     hE2 (k := 3) (by rw [hE2card, hE1card, hZcard]; ring)
   omega
 

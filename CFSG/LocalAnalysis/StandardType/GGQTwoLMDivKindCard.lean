@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivKindFrame
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivKindConj
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivKindGrp
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -233,7 +234,7 @@ private theorem qTwoLMDivKindCard_map_diag_le {B Bs L : Subgroup G} (hBs : GGBst
     obtain ⟨u, hu, hwu⟩ := Subgroup.mem_map.mp hw
     have hw3 : w ^ 3 = 1 := by
       rw [← hwu, ← map_pow, qTwoLMDivKind_pow_three_of_mem_diag hF hu, map_one]
-    obtain ⟨t, ht3, hct⟩ := qTwoLMDivKind_exists_lift_cube c hc_surj hc_two hw3
+    obtain ⟨t, ht3, hct⟩ := exists_pow_three_lift_of_surj c hc_surj hc_two hw3
     have htBs : (t : G) ∈ Bs :=
       qTwoLMDivKind_mem_of_cube hBs hN c hc_ker hc_two πSU ρ hdiag hρ ht3 hu
         (hwu.trans hct.symm)

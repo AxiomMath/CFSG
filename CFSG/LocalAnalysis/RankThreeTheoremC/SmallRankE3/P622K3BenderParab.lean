@@ -19,7 +19,7 @@ theorem false_of_bender_parabolic {A : Type} [Group A] [Finite A]
     (hSyl : ∀ V : Subgroup A, CFSG.ABGLocalTools.IsSylowOf 2 V K₀ →
       ¬ V ≤ CFSG.Open.rankThreePrimeCore 3 K₀) : False := by
   obtain ⟨_, _, _, hBT⟩ := Bender.isBenderGroup_iff_exists_benderType.mp
-    (CFSG.GH74.isBenderGroup_of_fusionIsBenderGroup hB)
+    (Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup hB)
   obtain ⟨Q, hQ⟩ := hUK.exists_sylow_eq_subgroupOf
   have hUN : U ≤ Subgroup.normalizer (U : Set A) := Subgroup.le_normalizer
   have hUK₀ : U ≤ K₀ := fun u hu =>

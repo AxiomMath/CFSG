@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S9RACaseC
 public import CFSG.LargeExtraspecial.S9ThreeMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -62,7 +64,7 @@ theorem conj_eq_t_of_typeII (h4 : finrank (ZMod 2) (Vt S g t) = 4)
       exact hm
     rw [nqMk_eq_zero_iff] at hz
     have hz' : y * t * y⁻¹ ∈ zpowers t := hz
-    rcases S8.eq_one_or_eq_of_mem_zpowers htt hz' with h1 | h1
+    rcases mem_zpowers_involution htt hz' with h1 | h1
     · exfalso
       apply ht1
       calc t = y⁻¹ * (y * t * y⁻¹) * y := by group

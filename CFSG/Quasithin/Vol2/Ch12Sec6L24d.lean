@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L24c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,7 +50,7 @@ theorem inHz_G1 (h1222 : Stmt12_2_2) (h1221 : Lemma12_6_21) (F : Frame126 T L V)
     intro w hw
     by_cases hw1 : w = 1
     · rw [hw1, one_mul, mul_one]
-    · rw [S126L23d.eq_of_card_two hcard hw hz1 hw1 hzne]
+    · rw [eq_of_card_two_subgroup hcard hw hz1 hw1 hzne]
       exact (Subgroup.mem_centralizer_singleton_iff.1 hx).symm
 
 theorem le_pCoreOf_normalizer_closure (F : Frame126 T L V) (hH : Hyp126 G T L V)
@@ -95,7 +97,7 @@ theorem le_pCoreOf_normalizer_closure (F : Frame126 T L V) (hH : Hyp126 G T L V)
   have hCX1 : Subgroup.centralizer (X : Set G) ≤ Subgroup.normalizer (F.V1 : Set G) :=
     fun x hx => Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le hV1X hx)
   have hV5C : F.V5 ≤ Subgroup.centralizer (X : Set G) := fun v hv =>
-    Subgroup.mem_centralizer_iff.2 fun x hx => S126L1b.comm_of_mem (hXV hx) (preV_le F W5 hv)
+    Subgroup.mem_centralizer_iff.2 fun x hx => comm_of_mem_M₁ (hXV hx) (preV_le F W5 hv)
   have hY : pCoreOf 2 (Subgroup.normalizer (F.V1 : Set G)) ⊓ Subgroup.centralizer (X : Set G) ≤
       pCoreOf 2 (Subgroup.centralizer (X : Set G)) :=
     le_pCoreOf_of_le_normalizer 2 inf_le_right
@@ -147,7 +149,7 @@ theorem part5 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : Theorem12_6_2)
   by_cases hgV : g ∈ Subgroup.normalizer (V : Set G)
   · rw [conjSubgroup_eq_iff_mem_normalizer.2 hgV, sup_idem]
     exact hV2
-  obtain ⟨u, hu, hu1⟩ := IsConcreteLE.exists_of_lt hg
+  obtain ⟨u, hu, hu1⟩ := exists_mem_notMem_of_lt hg
   obtain ⟨zv, hzv⟩ := F.β_surj e0123
   have hz1 : (zv : G) ∈ F.V1 := (mem_preV zv.2).2 (hzv ▸ e0123_mem_W1)
   have hu1' : u ≠ 1 := fun h => hu1 (h ▸ F.V1.one_mem)
@@ -221,7 +223,7 @@ theorem lemma12_6_25_of (h1224 : Lemma12_6_24) :
       (IsMulCommutative ↥(conjClosure Z H) ↔ IsElemAbelian 2 (conjClosure Z H)) := by
     intro Z hZ2
     refine ⟨fun hc => ?_, fun h => h.1⟩
-    refine F7.isElemAbelian_closure _ (fun x hx y hy => ?_) ?_
+    refine ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ (fun x hx y hy => ?_) ?_
     · have hx' : x ∈ conjClosure Z H := Subgroup.subset_closure hx
       have hy' : y ∈ conjClosure Z H := Subgroup.subset_closure hy
       have := hc

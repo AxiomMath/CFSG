@@ -31,8 +31,6 @@ section Certified
 
 private theorem s19_shape_PSU3 : IsChar2LieShape .PSU 3 := by
   unfold IsChar2LieShape; simp
-private theorem s19_shape_PSU5 : IsChar2LieShape .PSU 5 := by
-  unfold IsChar2LieShape; simp
 
 private theorem false_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n f : ℕ}
     (h : LieModel X t n 2 f) (hshape : IsChar2LieShape t n)
@@ -123,7 +121,7 @@ theorem conjClosure_eq_and_shape_of_R17_67 {D : Data G} {V₀ V : Subgroup G} {p
       have hXL := conjClosure_eq_of_simple hV.hL (simple_bar2_of_isU5 h1)
       exfalso
       rw [← hXL] at hU4
-      exact absurd (false_of_lieModel (t := .PSU) (n := 5) (f := 2) h1 s19_shape_PSU5 hU4
+      exact absurd (false_of_lieModel (t := .PSU) (n := 5) (f := 2) h1 S18.isChar2LieShape_PSU_five hU4
         (by rintro ⟨-, h⟩; omega)) (by simp)
     ·
       obtain ⟨m, hpow, hU4m⟩ := h2
@@ -239,7 +237,7 @@ theorem not_isStronglyPEmbedded_of_normalizerQuotient {D : Data G} {V₀ V : Sub
   have hA9 : 9 ≤ Nat.card A := by
     rw [← hE9card]
     exact Subgroup.card_le_of_le hE9leA
-  have hAnc : ¬ IsCyclic A := uc22p22n_not_isCyclic_of_card Nat.prime_three hAel hA9
+  have hAnc : ¬ IsCyclic A := s16k_not_isCyclic_of_elemAbelian Nat.prime_three hAel hA9
   have hAp : IsPGroup 3 A := hAel.isPGroup
   let B : Subgroup ↥Y := Subgroup.normalizer (Sg : Set ↥Y)
   let Ssub : Subgroup B := (Sg : Subgroup ↥Y).subgroupOf B

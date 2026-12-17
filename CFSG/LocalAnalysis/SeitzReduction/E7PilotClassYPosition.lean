@@ -84,7 +84,7 @@ theorem exists_conj_map_suCornerSL_eq_pinnedX {L : Type} [Field L] [IsAlgClosed 
     CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X2E6.T.iform_sigma_disjoint hψ (κ := 1)
       (fun a b hab => by
         rw [mul_one]
-        exact CFSG.ClassicalInvolution.ModelFacts.Levi.iform_self_isRoot_E7 (hψ.isRoot a b hab))
+        exact HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 (hψ.isRoot a b hab))
       h01 h23 h02 h03 h12 h13
   obtain ⟨w₁, hw₁₀, hw₁₁⟩ := exists_weyl_smul_orthPair hσ₀ hσ₁ hσ₀₁
   obtain ⟨w₂, hw₂₀, hw₂₁⟩ := exists_weyl_smul_orthPair hα hβ hαβ

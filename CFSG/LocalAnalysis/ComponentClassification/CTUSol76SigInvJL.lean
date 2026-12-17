@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL39Bal
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitL34PTriv
 public import CFSG.Sporadic.Schreier.J1Outer
 public import CFSG.Sporadic.Schreier.J1OddCore
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -29,41 +31,13 @@ theorem involutionOddCore_one_eq_bot_of_simple [IsSimpleGroup L] (heven : Even (
     rw [ht, Subgroup.card_top] at hOodd
     exact (Nat.not_even_iff_odd.mpr hOodd) heven
 
-theorem center_eq_bot_of_simple_of_two_dvd [IsSimpleGroup L] (h2 : 2 ∣ Nat.card L)
-    (hne : Nat.card L ≠ 2) : center L = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center L) with hb | ht
-  · exact hb
-  · exfalso
-    obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 h2
-    have hn : (zpowers g).Normal := ⟨fun n _ k => by
-      have hk : k ∈ center L := ht ▸ mem_top k
-      rwa [← mem_center_iff.mp hk n, mul_inv_cancel_right]⟩
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (zpowers g) with hb | ht'
-    · rw [zpowers_eq_bot] at hb
-      rw [hb, orderOf_one] at hg
-      norm_num at hg
-    · have h1 := Nat.card_zpowers g
-      rw [ht', Subgroup.card_top, hg] at h1
-      exact hne h1
-
-omit [Finite L] in
-theorem exists_mul_ne_of_center_eq_bot [Nontrivial L] (hZ : center L = ⊥) :
-    ∃ a b : L, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  obtain ⟨a, ha⟩ := exists_ne (1 : L)
-  have : a ∈ center L := mem_center_iff.mpr fun b => h b a
-  rw [hZ, mem_bot] at this
-  exact ha this
-
 theorem isInvolutionCoreFree_of_forall_inner (hZ : center L = ⊥)
     (hinner : ∀ φ : MulAut L, ∃ g : L, φ = MulAut.conj g)
     (hO : ∀ x : L, x * x = 1 → Assembly.Dichotomy.involutionOddCore x = ⊥) :
     IsInvolutionCoreFree L := by
   intro H hH x hx2
   have : Finite (MulAut L) := inferInstance
-  have hinj := GrSLit.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   let ι : L →* H := (MulAut.conj : L →* MulAut L).codRestrict H fun l => hH ⟨l, rfl⟩
   have hιinj : Function.Injective ι := fun a b hab => hinj (congrArg Subtype.val hab)
   have hιsurj : Function.Surjective ι := fun h => by
@@ -74,7 +48,7 @@ theorem isInvolutionCoreFree_of_forall_inner (hZ : center L = ⊥)
   have ha2 : (⟨MulAut.conj x, hH ⟨x, rfl⟩⟩ : H) * ⟨MulAut.conj x, hH ⟨x, rfl⟩⟩ = 1 := by
     rw [← hex, ← map_mul, hx2, map_one]
   have hle := ClassicalInvolution.Balance.map_involutionOddCore_le e.symm.toMonoidHom
-    e.symm.surjective (ClassicalInvolution.Balance.isPGroup_zpowers_of_mul_self_eq_one ha2)
+    e.symm.surjective (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ha2)
   have h1 : e.symm.toMonoidHom ⟨MulAut.conj x, hH ⟨x, rfl⟩⟩ = x := by
     rw [← hex]
     exact e.symm_apply_apply x
@@ -91,7 +65,7 @@ theorem isInvolutionCoreFree_J1 :
   have hcard := CFSG.Sporadic.J1.card_J1
   have : Finite Blueprint.NativeSporadic.J1 := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hZ : center Blueprint.NativeSporadic.J1 = ⊥ :=
-    center_eq_bot_of_simple_of_two_dvd (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
+    center_eq_bot_of_simple_card (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
   refine isInvolutionCoreFree_of_forall_inner hZ CFSG.Sporadic.Schreier.at_j1_schreier.2.1
     fun x hx2 => ?_
   by_cases hx1 : x = 1
@@ -121,7 +95,7 @@ theorem isInvolutionCoreFree_of_psl34
   have hs : IsSimpleGroup L := @MulEquiv.isSimpleGroup _ _ _ _ TBLit.L34P.isSimpleGroup_S eS
   have hcard : Nat.card L = 20160 := (Nat.card_congr eS.toEquiv).trans card_S
   have hZ : center L = ⊥ :=
-    center_eq_bot_of_simple_of_two_dvd (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
+    center_eq_bot_of_simple_card (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
   have hnab : ∃ a b : L, a * b ≠ b * a := exists_mul_ne_of_center_eq_bot hZ
   intro H hH x hx2
   by_cases hx1 : x = 1
@@ -134,10 +108,10 @@ theorem isInvolutionCoreFree_of_psl34
     obtain ⟨eF⟩ := GrSLit.nonempty_generalizedFitting_equiv hnab hH
     have hmodelL : Blueprint.LieModel L .PSL 3 2 2 := Or.inl ⟨by decide, h⟩
     have hmodel : Blueprint.LieModel (GeneralizedFitting.subgroup H) .PSL 3 2 2 :=
-      LieType.CurtisTits.lieModel_of_mulEquiv eF.symm hmodelL
+      Blueprint.LieModel.of_mulEquiv eF.symm hmodelL
     obtain ⟨ψ, hinj, hR, hF, hS⟩ := GrSLit.exists_psl34Embedding hsF hnabF hmodel
     set a : H := ⟨MulAut.conj x, hH ⟨x, rfl⟩⟩ with ha
-    have hinjc := GrSLit.conj_injective_of_center_eq_bot hZ
+    have hinjc := conj_inj_of_center_bot hZ
     have ha2 : orderOf a = 2 := by
       refine orderOf_eq_prime ?_ ?_
       · rw [sq]

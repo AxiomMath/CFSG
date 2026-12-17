@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.KGFactAutSylowM11
 public import CFSG.Quasithin.Vol2.KGFactAutSylowM22
 public import CFSG.Quasithin.Vol2.KGFactAutSylowM23
 public import CFSG.Quasithin.Vol2.KGFactAutSylowJ4
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -27,7 +28,7 @@ theorem inspA312F618_of (hK : KGInputs) (hE : ExclInputs) : InspA312F618 := by
     · exact Or.inr (radQuot_of_c7 hK h)
     · rcases h with ⟨p, hp, hp3, -, hL⟩ | ⟨hB, -⟩
       · exact Or.inr (radQuot_of_c8_left hK hp hp3 hL)
-      · exact (false_of_c8_right hE hC hB).elim
+      · exact (InspA312.false_of_isAlt_five hE hC hB).elim
     · exact Or.inr (radQuot_of_c9 hK h)
     · exact Or.inr (radQuot_of_c10 hK h)
     · exact Or.inr (radQuot_of_c11 hK h)
@@ -58,7 +59,7 @@ theorem sporSimple_of {s : TauCeti.SporadicName}
       IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier s))
     (hp : ¬ (Nat.card (CFSG.Blueprint.NativeSporadic.Carrier s)).Prime) : SporSimple s :=
   have := h.1
-  ⟨h.2.2, CFSG.Quasithin.A314.exists_noncomm_of_simple h.2.2 hp⟩
+  ⟨h.2.2, nonab_of_simple h.2.2 hp⟩
 
 theorem kgInputs_holds :
     KGInputs where

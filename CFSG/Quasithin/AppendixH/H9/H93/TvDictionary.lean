@@ -93,7 +93,7 @@ theorem isTvElt_iff_cycleType (ψ : ↥(Mg 4) ≃* Equiv.Perm (Fin 8)) {g : MulA
   obtain ⟨hsq, hne, hsgn⟩ := psiExt_isTvElt_sq ψ hg₀
   have h2 : (psiExt ψ g₀).cycleType = {2, 2, 2, 2} :=
     cycleType_eq_two_two_two_two_of_ncard_class_le hsq hne hsgn
-      ((ncard_isTvElt_eq_ncard_cycleType ψ hg₀).symm.trans_le ncard_isTvElt_le)
+      ((ncard_isTvElt_eq_ncard_cycleType ψ hg₀).symm.trans_le CFSG.ASVolI.ChH.ncard_isTvElt_le_105)
   rw [← h2]
   exact isTvElt_iff_cycleType_eq ψ hg₀ hg
 

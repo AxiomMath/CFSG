@@ -42,22 +42,6 @@ private theorem mul_inv_mem_ker_of_isVecOf {e f : PM24} {v : V}
   have heq : e⁻¹ * f = e * f⁻¹ := by simp [inv24_eq]
   rwa [heq] at hmem'
 
-private theorem eY_mul_eq_pair (X Y : Finset (Fin 24)) : eY X * eY Y = eY (symmDiff X Y) := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_mul, Pi.add_apply, toAdd_eY, Finset.mem_symmDiff]
-  by_cases hx : i ∈ X <;> by_cases hy : i ∈ Y <;> simp [hx, hy]; decide
-
-private theorem ker_eq_of_ne22 (hd : d ≠ 22) :
-    (mathModel false d a b Γ).ker = golayC := by
-  unfold mathModel FFModel.golaySec
-  exact ite_eq_right hd
-
-private theorem ker_eq_of_eq22 (hd : d = 22) :
-    (mathModel false d a b Γ).ker = golayC ⊔ Subgroup.zpowers (pairVec a b) := by
-  unfold mathModel FFModel.golaySec
-  exact ite_eq_left hd
-
 private theorem fin8_eq_zero_or_one_of_not_two_le {p : Fin 8} (hp : ¬ 2 ≤ p.val) :
     p = 0 ∨ p = 1 := by
   have h : p.val = 0 ∨ p.val = 1 := by omega
@@ -102,8 +86,8 @@ theorem pair_stab (hM : MCtx false d a b O Tr S B T₀ Γ ρ β) {g : ↥Γ} {p 
       have hprod' : (eY U * eY W) * pairVec a b ∈ golayC := hprod
       have hcases : eY Tset ∈ golayC := by
         dsimp only [Tset]
-        rwa [eY_mul_eq_pair U W, pairVec_eq_eY_pair a b hM.cfg.ne,
-          eY_mul_eq_pair (symmDiff U W) ({a, b} : Finset (Fin 24))] at hprod'
+        rwa [eY_mul_eq U W, pairVec_eq_eY_pair a b hM.cfg.ne,
+          eY_mul_eq (symmDiff U W) ({a, b} : Finset (Fin 24))] at hprod'
       have hsub : Tset ⊆ U ∪ W ∪ ({a, b} : Finset (Fin 24)) := by
         intro x hx
         dsimp only [Tset] at hx

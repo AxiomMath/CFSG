@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2U5Fam
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2I163
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2TwARigid
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs117
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -23,8 +24,8 @@ theorem rk2_card_le_mul_inf {J B : Subgroup G} {x : G} {q : ℕ}
     Subgroup.zpowers_le.2 (Subgroup.centralizer_le_normalizer _ hx)
   have hJC : J ⊔ Subgroup.zpowers x ≤ Subgroup.normalizer (J : Set G) :=
     sup_le Subgroup.le_normalizer hC
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (hBJ.trans hJC)
-  have h2 := card_sup_mul_card_inf_of_le_normalizer hC
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hBJ.trans hJC)
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hC
   have h3 : Nat.card ↥(J ⊔ B) ≤ Nat.card ↥(J ⊔ Subgroup.zpowers x) :=
     Subgroup.card_le_of_le (sup_le le_sup_left hBJ)
   have h4 : Nat.card ↥(J ⊔ Subgroup.zpowers x) ≤ Nat.card J * Nat.card (Subgroup.zpowers x) := by
@@ -43,7 +44,7 @@ theorem rk2_le_pRank_top_of_le {J A : Subgroup G} {q j : ℕ} (hq : q.Prime) (hA
     (hA : IsElemAbelian q A) (hcard : Nat.card A = q ^ j) :
     j ≤ CFSG.Open.pRank q (⊤ : Subgroup ↥J) :=
   CFSG.SectionRank.le_pRank_of_injective hq.one_lt
-    (fun a b => Subtype.ext (isElemAbelian_commute hA a.2 b.2))
+    (fun a b => Subtype.ext (RankThreeUC.S15.tiPair_comm hA a.2 b.2))
     (fun a => Subtype.ext (by simpa using hA.2 a a.2)) hcard (Subgroup.inclusion hAJ)
     (Subgroup.inclusion_injective hAJ) (H := ⊤) le_top
 
@@ -67,8 +68,8 @@ theorem u5CaseAt_holds (G : Type) [Group G] [Finite G] : U5CaseAt G := by
         rw [Nat.card_zpowers, orderOf_eq_prime hxq hC.ne_one]
       have hcard := rk2_card_le_mul_inf h7 hxJ hxcard.le
       rw [hC.rank_B, he4] at hcard
-      have hA : IsElemAbelian q (J ⊓ B') := isElemAbelian_mono hC.elem inf_le_right
-      obtain ⟨j, hj⟩ := exists_card_eq_pow_of_isElemAbelian hq hA
+      have hA : IsElemAbelian q (J ⊓ B') := MovingAround.l1110_isElemAbelian_of_le hC.elem inf_le_right
+      obtain ⟨j, hj⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hq hA
       have hj3 : 3 ≤ j := by
         rw [hj] at hcard
         have h1 : q ^ 4 ≤ q ^ (j + 1) := hcard.trans (pow_succ' q j).symm.le

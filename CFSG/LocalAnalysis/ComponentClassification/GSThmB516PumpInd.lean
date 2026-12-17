@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516PumpSq
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB51
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,10 +30,10 @@ theorem pumpUpAt_of_sq (hS : SchreierFor Blueprint.Catalog) (hInv : CF516PumpUpI
   have hLβM : L ⊓ centralizer ({β} : Set Y) ≤ M :=
     inf_le_inf_left _ (centralizer_le_centralizer_sq β)
   have hKM : K ≤ M := hKLC.trans hLβM
-  have hβM : β ∈ normalizer (M : Set Y) := mem_normalizer_inf hN (le_normalizer hβγ)
+  have hβM : β ∈ normalizer (M : Set Y) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hN (le_normalizer hβγ)
   set X₀ := M ⊔ zpowers β with hX₀
   have hMX : M ≤ X₀ := le_sup_left
-  have hβX : β ∈ X₀ := mem_sup_right (mem_zpowers β)
+  have hβX : β ∈ X₀ := Subgroup.mem_sup_right (mem_zpowers β)
   have hX₀N : X₀ ≤ normalizer (M : Set Y) := sup_le le_normalizer (zpowers_le.mpr hβM)
   have hX₀γ : X₀ ≤ centralizer ({β ^ 2} : Set Y) := sup_le inf_le_right (zpowers_le.mpr hβγ)
   have hX₀K : SectionRank.IsKGroupCat X₀ := hY.subgroup X₀
@@ -60,13 +62,13 @@ theorem pumpUpAt_of_sq (hS : SchreierFor Blueprint.Catalog) (hInv : CF516PumpUpI
     have heq : L ⊓ centralizer ({β} : Set Y) = M ⊓ centralizer ({β} : Set Y) := by
       rw [hM, inf_assoc, inf_eq_right.mpr (centralizer_le_centralizer_sq β)]
     rw [heq]
-    exact mem_normalizer_inf (hX₀N (mem_inf.mp hx).1) (le_normalizer (mem_inf.mp hx).2)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hX₀N (mem_inf.mp hx).1) (le_normalizer (mem_inf.mp hx).2)
   have hK1 := UnbalancedCorr.isPComponent_subgroupOf_of_isSubnormal hKLC hLβX hn1.isSubnormal hK
   have hKC' : K.subgroupOf X₀ ≤ centralizer ({β'} : Set X₀) := by
-    rw [← centralizer_subgroupOf_eq hβX]
+    rw [← subgroupOf_centralizer_singleton hβX]
     exact fun x hx => (mem_inf.mp (hKLC hx)).2
   have hK' : IsPComponent 2 ((K.subgroupOf X₀).subgroupOf (centralizer ({β'} : Set X₀))) := by
-    rw [← centralizer_subgroupOf_eq hβX, ← inf_subgroupOf_left (centralizer ({β} : Set Y)) X₀]
+    rw [← subgroupOf_centralizer_singleton hβX, ← inf_subgroupOf_left (centralizer ({β} : Set Y)) X₀]
     exact (UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_left 2
       Nat.prime_two).mpr hK1
   have htX : t ∈ X₀ := hMX (hKM htK)
@@ -86,14 +88,14 @@ theorem pumpUpAt_of_sq (hS : SchreierFor Blueprint.Catalog) (hInv : CF516PumpUpI
   have hn2 : ((M ⊓ centralizer ({t} : Set Y)).subgroupOf
       (X₀ ⊓ centralizer ({t} : Set Y))).Normal :=
     (normal_subgroupOf_iff_le_normalizer hDX).mpr fun x hx =>
-      mem_normalizer_inf (hX₀N (mem_inf.mp hx).1) (le_normalizer (mem_inf.mp hx).2)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hX₀N (mem_inf.mp hx).1) (le_normalizer (mem_inf.mp hx).2)
   have hJ'X := UnbalancedCorr.isPComponent_subgroupOf_of_isSubnormal hJ'D hDX hn2.isSubnormal
     hJ'2
   have hJ'C' : J'.subgroupOf X₀ ≤ centralizer ({t'} : Set X₀) := by
-    rw [← centralizer_subgroupOf_eq htX]
+    rw [← subgroupOf_centralizer_singleton htX]
     exact fun x hx => (mem_inf.mp (hJ'D hx)).2
   have hJ'' : IsPComponent 2 ((J'.subgroupOf X₀).subgroupOf (centralizer ({t'} : Set X₀))) := by
-    rw [← centralizer_subgroupOf_eq htX, ← inf_subgroupOf_left (centralizer ({t} : Set Y)) X₀]
+    rw [← subgroupOf_centralizer_singleton htX, ← inf_subgroupOf_left (centralizer ({t} : Set Y)) X₀]
     exact (UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_left 2
       Nat.prime_two).mpr hJ'X
   have hJBX : JB ≤ X₀ := fun x hx => hMX (hKM (mem_inf.mp (hJBJK hx)).2)
@@ -110,7 +112,7 @@ theorem pumpUpAt_of_sq (hS : SchreierFor Blueprint.Catalog) (hInv : CF516PumpUpI
       (B5a.isPerfect_of_isPComponent_subgroupOf hJLC hJ)
     have hodd : Odd (Nat.card ↥(oddCoreIn J)) := by
       rw [oddCoreIn, card_map_of_injective J.subtype_injective]
-      exact OddQuot.odd_card_pPrimeCore
+      exact Burgoyne.C.odd_card_pPrimeCore
     have h1 := eq_bot_of_perfect_of_le_odd hJp hJO hodd
     have := B5a.nontrivial_of_isPComponent_subgroupOf hJLC hJ
     rw [h1] at this
@@ -146,7 +148,7 @@ theorem pumpUpAt_of_sq (hS : SchreierFor Blueprint.Catalog) (hInv : CF516PumpUpI
     · exact Or.inr ⟨h4, F, i1, hF, ⟨eK.trans e⟩⟩
   have hJt' : Blueprint.LieModel (↥(J'.subgroupOf X₀) ⧸ pPrimeCore 2 ↥(J'.subgroupOf X₀))
       .PSL 2 p (2 * f) :=
-    OddQuot.lieModel_of_equiv (((UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+    Blueprint.LieModel.of_mulEquiv (((UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (subgroupOfEquivOfLe hJ'Xle)).trans eJ).symm) hJt
   obtain ⟨N₀, hN₀, hKN₀, hN₀K⟩ := exists_pComponent_of_pumpUp hXS hAt hβ2 ht2' (one_mem _) hKC'
     hK' hJ'C' hJ'' htK' hto hJBK' hJBJ'' hJBp' hJB1' hJsup' hβJ'' hp hp2 hf hKt' hJt'
@@ -174,7 +176,7 @@ theorem pumpUpAt_of_sq (hS : SchreierFor Blueprint.Catalog) (hInv : CF516PumpUpI
     have hoN : o ∈ N := by
       have := mul_mem (inv_mem (hKN hk)) hx
       rwa [inv_mul_cancel_left] at this
-    exact mul_mem (mem_sup_left hk) (mem_sup_right (Over516.inf_oddCoreIn_le hNX ⟨hoN, ho⟩))
+    exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right (Over516.inf_oddCoreIn_le hNX ⟨hoN, ho⟩))
   have hNt : (p ^ f % 4 = 3 ∧ ∃ (F : Type) (_ : Field F) (_ : Fintype F),
         Fintype.card F = p ^ f ∧ Nonempty (↥N ⧸ pPrimeCore 2 ↥N ≃* StatedProj (StatedSL 4 F))) ∨
       (p ^ f % 4 = 1 ∧ ∃ (F : Type) (_ : Field F), UnitaryFieldData p f F ∧

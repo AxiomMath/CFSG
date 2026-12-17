@@ -60,7 +60,7 @@ theorem perfect_core_centralization_extend {G : Type u} [Group G]
       Subgroup.comap_map_eq_self_of_injective larger.subtype_injective _
     rw [heq]
     exact pCore_normal larger prime
-  have hcoreLe := pCoreOf_le prime larger
+  have hcoreLe := RankThreeCoreUniqueness.Helpers.pCoreOf_le prime larger
   have hmiddleNormalizes := (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hnormal
   have hcoreNormalizes := (Subgroup.normal_subgroupOf_iff_le_normalizer hcoreLe).mp hcoreNormal
   let intersection := middle ⊓ pCoreOf prime larger
@@ -74,7 +74,7 @@ theorem perfect_core_centralization_extend {G : Type u} [Group G]
         element helement.2⟩
   have hintersectionPGroup : IsPGroup prime intersection :=
     (pCoreOf_isPGroup prime larger).to_inf_right
-  have hintersectionCore := normal_pSubgroup_le_pCoreOf prime intersection middle
+  have hintersectionCore := RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf prime intersection middle
     hintersectionLe hintersectionNormal hintersectionPGroup
   have hcommutatorMiddle : ⁅middle, pCoreOf prime larger⁆ ≤ middle :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp

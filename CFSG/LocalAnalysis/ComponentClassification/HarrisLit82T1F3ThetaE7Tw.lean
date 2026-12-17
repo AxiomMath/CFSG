@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Beta
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7CoreRows
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Transfer
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaExc
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -45,7 +47,7 @@ theorem eq_one_of_pow_three_twisted_three {f : ℕ} {K : Type} [Field K]
     (hy : y ∈ oddCoreIn B (MulAut.conj g * rootDiagAut .E7 K a)) (hy3 : y ^ 3 = 1) : y = 1 := by
   classical
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hk := isAlgebraic_zmod_of_isAlgClosure 3 K L
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' 3 K L
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   have hodd : Odd (Nat.card K) := by
     rw [hK]
@@ -103,7 +105,7 @@ theorem eq_one_of_pow_three_twisted_three {f : ℕ} {K : Type} [Field K]
       rw [← this]
       exact hc'
   have hMG : torusGroup .E7 L ⊔ rootSpan .E7 L (kernelRoots (signMaskChar .E7 r.mask)) ≤
-      adjointGroup .E7 L := sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)
+      adjointGroup .E7 L := sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)
   have huG : u ∈ adjointGroup .E7 L := hMG hu
   set C' := D.orbitGroup.map (MulAut.conj u).toMonoidHom with hC'
   have hZ : center (adjointGroup .E7 K) = ⊥ := center_adjointGroup_eq_bot_field .E7 K
@@ -165,7 +167,7 @@ theorem eq_one_of_pow_three_twisted_three {f : ℕ} {K : Type} [Field K]
     calc Ψ c = u * (u⁻¹ * Ψ c * u) * u⁻¹ := by group
       _ = u * rootDiagUnit .E7 b * u⁻¹ := by rw [← hb]
       _ = rootDiagUnit .E7 b := by rw [← hbu]; group
-  have hc3 : c ^ 3 = 1 := conj_injective hZ (by rw [map_pow, hy3, map_one])
+  have hc3 : c ^ 3 = 1 := conj_inj_of_center_bot hZ (by rw [map_pow, hy3, map_one])
   have hb3 : b ^ 3 = 1 := by
     apply rootDiagUnit_injective (τ := .E7)
     rw [← rootDiagUnit_pow, ← hΨb, ← map_pow, hc3, map_one, rootDiagUnit_one]

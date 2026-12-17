@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152YE
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -14,12 +15,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 section CGS
-
-omit [Finite G] in
-theorem normalizer_le_CGS' {R C : Subgroup G} (hC : C ≤ R) (hC1 : C ≠ ⊥)
-    (hchar : (C.subgroupOf R).Characteristic) : Subgroup.normalizer (C : Set G) ≤ CGS R := by
-  unfold CGS
-  exact le_iSup_of_le C (le_iSup_of_le hC (le_iSup_of_le hC1 (le_iSup_of_le hchar le_rfl)))
 
 omit [Finite G] in
 theorem cgsIn_le_of_CGS_le' {I R M : Subgroup G} (h : CGS R ≤ M) : cgsIn I R ≤ M ⊓ I := by
@@ -101,7 +96,7 @@ theorem isSylowTwoOf_centralizerSection_i1 (S : Setting146 G T M) (hsyl : IsSylo
   have hTIsylM : IsSylowTwoOf (T ⊓ I) (M ⊓ I) := A4.isSylowTwoOf_mono hsyl hTIM inf_le_right
   have hTIsylI₁ : IsSylowTwoOf (T ⊓ I) (i1Of1469 T M I) :=
     A4.isSylowTwoOf_mono hsyl (hI₁def ▸ le_sup_right) hI₁I
-  have hR₁TI : pCoreOf 2 (i1Of1469 T M I) ≤ T ⊓ I := B6.pCoreOf_two_le_of_isSylowTwoOf hTIsylI₁
+  have hR₁TI : pCoreOf 2 (i1Of1469 T M I) ≤ T ⊓ I := pCoreOf_le_of_isSylowTwoOf hTIsylI₁
   have hR₁MI : pCoreOf 2 (i1Of1469 T M I) ≤ M ⊓ I := (pCoreOf_le 2 _).trans hI₁M
   have hLI₁ : lI T M I ≤ i1Of1469 T M I := hI₁def ▸ le_sup_left
   have hLIR : lI T M I ≤ Subgroup.normalizer (pCoreOf 2 (i1Of1469 T M I) : Set G) :=
@@ -172,7 +167,7 @@ theorem c23_of_facts (c : Facts14610 T M H u I I₂) (hsyl : IsSylowTwoOf (T ⊓
   have hLn : ((lI T M I).subgroupOf (M ⊓ I)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer lI_le_inf).mpr (inf_le_normalizer_lI T M I)
   obtain ⟨hsylD, hrad⟩ :=
-    c1_2_four (oTwoUpper_oTwoUpper _).symm lI_le_inf hLn hsylC hR1
+    c1_2_four (S15221.oTwoUpper_idem_eq _).symm lI_le_inf hLn hsylC hR1
   refine ⟨⟨(pCoreOf_le 2 _).trans ((i1Of1469_le_inf S).trans inf_le_right), hR1, ?_⟩, hsylD⟩
   have hINM : I ⊓ Subgroup.normalizer (pCoreOf 2 (i1Of1469 T M I) : Set G) ≤ M ⊓ I :=
     (inf_normalizer_le_cgsIn hR1).trans (cgsIn_le_of_CGS_le' c.c1)

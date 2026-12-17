@@ -86,7 +86,7 @@ private theorem rckRPgb_toLin_vecMulVec {ι F : Type} [Fintype ι] [DecidableEq 
     Matrix.toLin' (Matrix.vecMulVec v φ) = (rckRPgb_dot φ).smulRight v := by
   apply LinearMap.ext
   intro m
-  rw [Matrix.toLin'_apply, LinearMap.smulRight_apply, rckRPgb_dot_apply,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.smulRight_apply, rckRPgb_dot_apply,
     Matrix.vecMulVec_mulVec]
   simp
 
@@ -109,7 +109,7 @@ private theorem rckRPgb_ker_smul_vecMulVec {ι F : Type} [Fintype ι] [Decidable
     {v φ : ι → F} {c : F} (hc : c ≠ 0) (hv : v ≠ 0) :
     LinearMap.ker (Matrix.toLin' (c • Matrix.vecMulVec v φ)) = (rckRPgb_dot φ).ker := by
   ext m
-  rw [LinearMap.mem_ker, LinearMap.mem_ker, Matrix.toLin'_apply,
+  rw [LinearMap.mem_ker, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     rckRPgb_smul_vecMulVec_mulVec, rckRPgb_dot_apply]
   constructor
   · intro h
@@ -168,7 +168,7 @@ private theorem rckRPgb_range_pair_smul {ι F : Type} [Fintype ι] [DecidableEq 
       Submodule.span F ({v, w} : Set (ι → F)) := by
   apply le_antisymm
   · rintro y ⟨m, rfl⟩
-    rw [Matrix.toLin'_apply, rckRPgb_pair_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, rckRPgb_pair_mulVec]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
       (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
   · rw [Submodule.span_le]
@@ -176,7 +176,7 @@ private theorem rckRPgb_range_pair_smul {ι F : Type} [Fintype ι] [DecidableEq 
     · obtain ⟨i, j, hd⟩ := hminor
       obtain ⟨m, hm1, hm2⟩ := rckRPgb_exists_coeff_v hd
       refine ⟨α⁻¹ • m, ?_⟩
-      rw [Matrix.toLin'_apply, rckRPgb_pair_mulVec]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, rckRPgb_pair_mulVec]
       have h1 : a ⬝ᵥ (α⁻¹ • m) = α⁻¹ := by
         rw [dotProduct_smul, hm1, smul_eq_mul, mul_one]
       have h2 : b ⬝ᵥ (α⁻¹ • m) = 0 := by
@@ -185,7 +185,7 @@ private theorem rckRPgb_range_pair_smul {ι F : Type} [Fintype ι] [DecidableEq 
     · obtain ⟨i, j, hd⟩ := hminor
       obtain ⟨m, hm1, hm2⟩ := rckRPgb_exists_coeff_w hd
       refine ⟨β⁻¹ • m, ?_⟩
-      rw [Matrix.toLin'_apply, rckRPgb_pair_mulVec]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, rckRPgb_pair_mulVec]
       have h1 : a ⬝ᵥ (β⁻¹ • m) = 0 := by
         rw [dotProduct_smul, hm1, smul_zero]
       have h2 : b ⬝ᵥ (β⁻¹ • m) = β⁻¹ := by
@@ -199,7 +199,7 @@ private theorem rckRPgb_ker_pair_smul {ι F : Type} [Fintype ι] [DecidableEq ι
       (rckRPgb_dot a).ker ⊓ (rckRPgb_dot b).ker := by
   ext m
   rw [LinearMap.mem_ker, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.mem_ker,
-    Matrix.toLin'_apply, rckRPgb_pair_mulVec, rckRPgb_dot_apply, rckRPgb_dot_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, rckRPgb_pair_mulVec, rckRPgb_dot_apply, rckRPgb_dot_apply]
   constructor
   · intro h
     obtain ⟨h1, h2⟩ := hli.eq_zero_of_pair (by simpa using h)
@@ -221,12 +221,6 @@ private theorem rckRPgb_exists_minor_of_ne_smul {ι F : Type} [Fintype ι] [Deci
     _ = a j * b i := hij
     _ = b i * a j := mul_comm _ _
 
-private theorem rckRPgb_matTransv_mul_zero {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {v φ : ι → F} (hvφ : φ ⬝ᵥ v = 0) (c d : F) :
-    (c • Matrix.vecMulVec v φ) * (d • Matrix.vecMulVec v φ) = 0 := by
-  rw [smul_mul_smul, Matrix.vecMulVec_mul_vecMulVec, hvφ]
-  simp
-
 private theorem rckRPgb_matTransvGroup_mem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {v φ : ι → F} (hvφ : φ ⬝ᵥ v = 0) {x : GL ι F} :
     x ∈ matTransvGroup v φ ↔
@@ -238,12 +232,6 @@ private theorem rckRPgb_matTransvGroup_mem {ι F : Type} [Fintype ι] [Decidable
     (rckRPgb_matTransv_mul_zero hvφ)
   simpa [matTransvGroup] using h
 
-private theorem rckRPgb_unitTransv_mul_zero {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {v a : ι → F} (ha : a ⬝ᵥ v = 0) (c d : F) :
-    (c • Matrix.vecMulVec v a) * (d • Matrix.vecMulVec v a) = 0 := by
-  rw [smul_mul_smul, Matrix.vecMulVec_mul_vecMulVec, ha]
-  simp
-
 private theorem rckRPgb_unitTransvGroup_mem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {σ : F →+* F} {G : Matrix ι ι F} {v : ι → F}
     (hiso : Matrix.vecMul (fun i => σ (v i)) G ⬝ᵥ v = 0) {x : GL ι F} :
@@ -254,7 +242,7 @@ private theorem rckRPgb_unitTransvGroup_mem {ι F : Type} [Fintype ι] [Decidabl
     (by simp) (by intro c d hc hd; rw [map_add, hc, hd])
     (by intro c hc; rw [map_neg, hc])
     (by simp) (by intro c d; rw [add_smul])
-    (rckRPgb_unitTransv_mul_zero hiso)
+    (rckRPgb_matTransv_mul_zero hiso)
   simpa [unitTransvGroup] using h
 
 private theorem rckRPgb_unitTransv_fun_ne_zero {ι F : Type} [Fintype ι] [DecidableEq ι]

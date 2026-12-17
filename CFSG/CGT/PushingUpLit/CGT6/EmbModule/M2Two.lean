@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M2One
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.DualNat
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

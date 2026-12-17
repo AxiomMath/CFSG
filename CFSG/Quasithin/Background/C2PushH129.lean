@@ -63,7 +63,7 @@ theorem layer_le_imageOTwoQuot_h129_used {T Mc M H R : Subgroup G} (h : quasithi
     (h129 : ASC129StatementUsed G) : CFSG.layer (OTwoQuot M) ≤ imageOTwoQuot M H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcharM : CharTwo M := charTwo_of_inM h hM
-  have hsolv : Group.IsSolvable (CFSG.Open.pCore 2 ↥M) := isSolvable_pCore_two M
+  have hsolv : Group.IsSolvable (CFSG.Open.pCore 2 ↥M) := LocalAnalysis.UniquenessCase.UC22.uc22p20d_pCore_solvable M
   simp only [CFSG.layer.eq_sSup]
   refine sSup_le fun K hK => ?_
   have hKc : K ∈ cComp (⊤ : Subgroup (OTwoQuot M)) := mem_cComp_top_of_isComponent hK
@@ -111,13 +111,13 @@ theorem stageLemma14113_of_inputs_h129_used (h110 : StageLemma14110)
       rintro _ ⟨z, hz, rfl⟩
       exact mem_of_mk_mem_imageOTwoQuot hOH (hgen hz)
     refine ⟨hFs, ?_⟩
-    have := a4_4_1 (pCoreOf_le_oTwoFstarIn M) (le_inf (oTwoFstarIn_le M) hFs)
+    have := a4_4_1 (pCoreOf_le_oTwoFstarIn M) (le_inf (C2ThirteenStep.oTwoFstarIn_le M) hFs)
       (a44Hyp_oTwoFstarIn M)
     rwa [inf_eq_right.mpr hHM] at this
   ·
     right
     have hFchar : CharTwo (oTwoFIn M) :=
-      CFSG.Quasithin.CT.CharTwo.of_normal (charTwo_of_inM h hM) C2Six.oTwoFIn_le
+      CharTwo.of_normal (charTwo_of_inM h hM) C2Six.oTwoFIn_le
         C2Six.normal_oTwoFIn_subgroupOf
     obtain ⟨r, Lb, hLb, hprod⟩ := c2_6_two_thompson_solv hyp hFchar
     have hr : 0 < r := by

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUFourBar
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotFourOrth
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignFourRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,7 +56,7 @@ theorem spUnitaryEvenFourOrthInput_of_clauses
     (hcat : LinearPilot.SLmCatalogueClausesAt 4) (hdet : LinearPilot.SLmEvenTypeDetAt 4) :
     SpUnitaryEvenFourOrthInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hP
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨K', _, h, _, C₀, hC, hC₀, ι', ⟨U⟩⟩ := hP 3
   have : Finite K' := h.finite
   have : CharP K' 2 := h.charP
@@ -71,7 +73,7 @@ theorem spUnitaryOddFourOrthInput_of_clauses
     (hcat : LinearPilot.SLmCatalogueClausesAt 4) (hdet : LinearPilot.SLmEvenTypeDetAt 4) :
     SpUnitaryOddFourOrthInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hP
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨K', _, h, _, C₀, hC, hC₀, hβ⟩ := hP 3
   have : Finite K' := h.finite
   have : CharP K' 2 := h.charP

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S4FiveMain
 public import CFSG.LargeExtraspecial.S12DWCount
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -82,7 +83,7 @@ theorem orbit_eq_diff (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
   · rintro h0
     obtain ⟨x, hx, rfl⟩ := hv
     rw [Set.mem_singleton_iff] at h0
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne ((LinearEquiv.map_eq_zero_iff _).mp h0)
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne ((LinearEquiv.map_eq_zero_iff _).mp h0)
   · obtain ⟨hvV, hv0⟩ := hv
     refine htr ⟨v, hvV⟩ fun h0 => hv0 ?_
     rw [Set.mem_singleton_iff]
@@ -118,7 +119,7 @@ theorem ncard_zero_quadratic_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have hc : Nat.card V = 4 ^ k := S12DW.natCard_eq_four_pow hk
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have h2 := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic Q
-    (S12DW.polar_eq_zero_imp hQ) hc
+    (polar_eq_zero_imp hQ) hc
   have h3 := S12DW.ncard_eq_zero_eq Q
   rw [hc] at h3
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩

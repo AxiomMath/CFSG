@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SmallSylowCentralCover
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -29,18 +30,12 @@ theorem isPGroup_two_ker_of_cyclic_odd_sylow {X G : Type*} [Group X] [Finite X]
   exact CFSG.ShultStronglyClosedTI.central_cover_cyclic_sylow_kernel_eq_bot φ hφ hZ C Q
     (hcyc r hr hr2 Q)
 
-theorem ker_mk_comp_mulEquiv {X J : Type*} [Group X] [Group J] (Z : Subgroup X) [Z.Normal]
-    (e : X ⧸ Z ≃* J) : (e.toMonoidHom.comp (QuotientGroup.mk' Z)).ker = Z := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
 theorem isPGroup_two_of_mulEquiv_cyclic_odd_sylow {X J : Type*} [Group X] [Finite X]
     [Group.IsPerfect X] [Group J] (Z : Subgroup X) [Z.Normal] (hZ : Z ≤ Subgroup.center X)
     (e : X ⧸ Z ≃* J)
     (hcyc : ∀ r : ℕ, r.Prime → r ≠ 2 → ∀ [Fact r.Prime] (Q : Sylow r J),
       IsCyclic (Q : Subgroup J)) : IsPGroup 2 Z := by
-  have hker := ker_mk_comp_mulEquiv Z e
+  have hker := ker_mulEquiv_comp_mk Z e
   have h := isPGroup_two_ker_of_cyclic_odd_sylow (e.toMonoidHom.comp (QuotientGroup.mk' Z))
     (e.surjective.comp (QuotientGroup.mk'_surjective Z)) (hker.le.trans hZ) hcyc
   rwa [hker] at h

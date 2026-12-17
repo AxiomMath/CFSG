@@ -12,12 +12,6 @@ section Prod
 
 variable {A : Type*} [Group A]
 
-theorem eq_one_of_forall_mul_comm_of_center_eq_bot (hZ : Subgroup.center A = ⊥) :
-    ∀ a : A, (∀ b : A, a * b = b * a) → a = 1 := fun a ha => by
-  have h : a ∈ Subgroup.center A := Subgroup.mem_center_iff.2 fun b => (ha b).symm
-  rw [hZ] at h
-  exact h
-
 theorem apply_one_left_of_fix_diag (θ : MulAut (A × A)) (hdiag : ∀ a : A, θ (a, a) = (a, a))
     (b : A) : θ (1, b) = (b, b) * θ (b⁻¹, 1) := by
   have h : ((1 : A), b) = (b, b) * (b⁻¹, 1) := by ext <;> simp

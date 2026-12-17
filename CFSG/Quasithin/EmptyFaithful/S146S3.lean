@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421L2
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -36,14 +40,6 @@ theorem psiOf_eq_one_iff {X : Subgroup G} (e : OTwoQuot X ≃* Equiv.Perm (Fin 3
     rw [h1, map_one]
 
 omit [Finite G] in
-theorem sign_eq_one_of_odd_orderOf' {g : Equiv.Perm (Fin 3)} (h : Odd (orderOf g)) :
-    Equiv.Perm.sign g = 1 := by
-  have h1 : (Equiv.Perm.sign g) ^ orderOf g = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign g) with h2 | h2
-  · exact h2
-  · rw [h2, Odd.neg_one_pow h] at h1; exact absurd h1 (by decide)
-
-omit [Finite G] in
 theorem sign_psiOf_eq_one_of_oTwoUpper {X : Subgroup G} (e : OTwoQuot X ≃* Equiv.Perm (Fin 3))
     {B : Subgroup G} (hBX : B ≤ X) (hB : oTwoUpper B = B) {x : G} (hx : x ∈ B) :
     Equiv.Perm.sign (psiOf e ⟨x, hBX hx⟩) = 1 := by
@@ -51,7 +47,7 @@ theorem sign_psiOf_eq_one_of_oTwoUpper {X : Subgroup G} (e : OTwoQuot X ≃* Equ
     intro x hx'
     induction hx' using Subgroup.closure_induction with
     | mem y hy =>
-      refine ⟨hBX hy.1, sign_eq_one_of_odd_orderOf' ?_⟩
+      refine ⟨hBX hy.1, sign_eq_one_of_odd_orderOf ?_⟩
       have hdvd : orderOf (psiOf e ⟨y, hBX hy.1⟩) ∣ orderOf (⟨y, hBX hy.1⟩ : ↥X) :=
         orderOf_map_dvd (psiOf e) _
       rw [Subgroup.orderOf_mk] at hdvd
@@ -74,24 +70,6 @@ theorem sign_psiOf_eq_one_of_oTwoUpper {X : Subgroup G} (e : OTwoQuot X ≃* Equ
   obtain ⟨hx2, hs⟩ := hP x (by rw [hB]; exact hx)
   exact hs
 
-omit [Finite G] in
-theorem perm3_alt_pow' : ∀ g h : Equiv.Perm (Fin 3), Equiv.Perm.sign g = 1 →
-    Equiv.Perm.sign h = 1 → h ≠ 1 → ∃ k : Fin 3, h ^ (k : ℕ) = g := by decide
-
-omit [Finite G] in
-theorem perm3_three_cycle_not_two_group' :
-    ∃ c : Equiv.Perm (Fin 3), ∀ k : ℕ, c ^ 2 ^ k ≠ 1 := by
-  refine ⟨Equiv.swap 0 1 * Equiv.swap 1 2, fun k hk => ?_⟩
-  have h3 : (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2) ^ 3 = 1 := by decide
-  have hne : (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2) ≠ 1 := by decide
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord := orderOf_eq_prime h3 hne
-  have hdvd : orderOf (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one hk
-  rw [hord] at hdvd
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
-  omega
-
 theorem nonempty_quot_perm3_of_surjective {X : Type*} [Group X] [Finite X]
     (ψ : X →* Equiv.Perm (Fin 3)) (hψ : Function.Surjective ψ) (hker : IsPGroup 2 ψ.ker) :
     Nonempty (X ⧸ CFSG.Open.pCore 2 X ≃* Equiv.Perm (Fin 3)) := by
@@ -101,7 +79,7 @@ theorem nonempty_quot_perm3_of_surjective {X : Type*} [Group X] [Finite X]
     · have hN : ((CFSG.Open.pCore 2 X).map ψ).Normal :=
         Subgroup.Normal.map (CFSG.LieType.BorelTits.pCore_normal 2) ψ hψ
       have hbot : (CFSG.Open.pCore 2 X).map ψ = ⊥ :=
-        S1421.perm3_no_normal_two _ ((CFSG.LieType.BorelTits.pCore_isPGroup 2).map ψ)
+        normal_isPGroup_perm_three_eq_bot _ ((CFSG.LieType.BorelTits.pCore_isPGroup 2).map ψ)
       exact (Subgroup.map_eq_bot_iff _).mp hbot
     · exact CFSG.LieType.BorelTits.le_pCore 2 (MonoidHom.normal_ker ψ) hker
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hO).trans
@@ -112,7 +90,7 @@ omit [Finite G] in
 theorem false_of_le_ker_sup {X K Tb : Subgroup G} (e : OTwoQuot X ≃* Equiv.Perm (Fin 3))
     (hKX : K ≤ X) (hTbX : Tb ≤ X) (hTb : IsPGroup 2 Tb)
     (hK : ∀ (k : G) (hk : k ∈ K), psiOf e ⟨k, hKX hk⟩ = 1) (hX : X ≤ K ⊔ Tb) : False := by
-  obtain ⟨c, hc⟩ := perm3_three_cycle_not_two_group'
+  obtain ⟨c, hc⟩ := perm3_three_cycle_not_two_group
   obtain ⟨x, hx⟩ := psiOf_surjective e c
   let φ : Subgroup (Equiv.Perm (Fin 3)) := (Tb.subgroupOf X).map (psiOf e)
   let R : Subgroup G := (φ.comap (psiOf e)).map X.subtype
@@ -147,7 +125,7 @@ theorem nonempty_oTwoQuot_of_exists {X Y : Subgroup G} (e : OTwoQuot X ≃* Equi
   have hsurj : Function.Surjective ψ := by
     intro g
     by_cases hg : Equiv.Perm.sign g = 1
-    · obtain ⟨k, hk⟩ := perm3_alt_pow' g (psiOf e ⟨a, hYX ha⟩) hg hsa hna
+    · obtain ⟨k, hk⟩ := perm3_alt_pow g (psiOf e ⟨a, hYX ha⟩) hg hsa hna
       refine ⟨(⟨a, ha⟩ : ↥Y) ^ (k : ℕ), ?_⟩
       rw [map_pow, hψa, hk]
     · have hsg : Equiv.Perm.sign (g * (psiOf e ⟨b, hYX hb⟩)⁻¹) = 1 := by
@@ -157,7 +135,7 @@ theorem nonempty_oTwoQuot_of_exists {X Y : Subgroup G} (e : OTwoQuot X ≃* Equi
         rcases Int.units_eq_one_or (Equiv.Perm.sign (psiOf e ⟨b, hYX hb⟩)) with h2 | h2
         · exact absurd h2 hsb
         rw [h1, h2]; decide
-      obtain ⟨k, hk⟩ := perm3_alt_pow' (g * (psiOf e ⟨b, hYX hb⟩)⁻¹) (psiOf e ⟨a, hYX ha⟩)
+      obtain ⟨k, hk⟩ := perm3_alt_pow (g * (psiOf e ⟨b, hYX hb⟩)⁻¹) (psiOf e ⟨a, hYX ha⟩)
         hsg hsa hna
       refine ⟨(⟨a, ha⟩ : ↥Y) ^ (k : ℕ) * ⟨b, hb⟩, ?_⟩
       rw [map_mul, map_pow, hψa, hψb, hk]
@@ -187,15 +165,6 @@ theorem eq_or_eq_of_relIndex_prime {A B C : Subgroup G} {p : ℕ} (hp : p.Prime)
       have hp0 : 0 < p := hp.pos
       exact Nat.eq_of_mul_eq_mul_left hp0 (by rw [hmul, mul_one])
     exact Or.inr (le_antisymm hBC (Subgroup.relIndex_eq_one.mp this))
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_le_of_le' {P A C : Subgroup G} (hP : IsSylowTwoOf P A) (hPC : P ≤ C)
-    (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.2.1, fun h2 => hP.2.2 ?_⟩
-  have hmul := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  show 2 ∣ P.relIndex A
-  rw [← hmul]
-  exact Dvd.dvd.mul_right h2 _
 
 
 theorem relIndex_eq_three_of_isSylowTwoOf {X S : Subgroup G}

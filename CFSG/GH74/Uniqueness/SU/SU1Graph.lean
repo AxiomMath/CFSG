@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,7 +51,7 @@ theorem ig10_20_i (hp : p.Prime) {P : Subgroup G} {x : G} (hx : IsHalfCentral p 
   set r := Open.pRank p P with hr
   by_cases hAQ : A ≤ Q
   · exact le_pRank hp.one_lt hAQ hA hAcard
-  have hAcomm := (isElemAbelian_iff.mp hA).1
+  have hAcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hA).1
   have hxA : x ∉ A := by
     intro hx'
     apply hAQ
@@ -54,7 +60,7 @@ theorem ig10_20_i (hp : p.Prime) {P : Subgroup G} {x : G} (hx : IsHalfCentral p 
   have hxQ : x ∈ Q := ⟨Subgroup.mem_centralizer_singleton_iff.mpr rfl, hxP⟩
   have hQP : Q.relIndex P = (centralizer ({x} : Set G)).relIndex P := by
     rw [hQ, Subgroup.inf_relIndex_right]
-  have hne0 : Q.relIndex P ≠ 0 := relIndex_ne_zero_of_finite Q P
+  have hne0 : Q.relIndex P ≠ 0 := relIndex_ne_zero_of_finite' Q P
   have hrel : Q.relIndex A ≤ p := by
     calc Q.relIndex A ≤ Q.relIndex P := Subgroup.relIndex_le_of_le_right hAP hne0
       _ = (centralizer ({x} : Set G)).relIndex P := hQP
@@ -90,8 +96,8 @@ theorem ig10_20_i (hp : p.Prime) {P : Subgroup G} {x : G} (hx : IsHalfCentral p 
     rw [hr', pow_succ'] at hmulc
     exact Nat.eq_of_mul_eq_mul_left hp.pos hmulc
   have hel : Open.IsElemAbelian p ((Q ⊓ A) ⊔ zpowers x) := by
-    refine IsElemAbelian.sup (IsElemAbelian.mono inf_le_right hA)
-      (isElemAbelian_zpowers (by rw [← hxo]; exact pow_orderOf_eq_one x)) ?_
+    refine Open.IsElemAbelian.sup_of_commute (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_right hA)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hxo]; exact pow_orderOf_eq_one x)) ?_
     rintro b hb s ⟨m, rfl⟩
     have hbx : b * x = x * b := Subgroup.mem_centralizer_singleton_iff.mp hb.1.1
     exact (Commute.zpow_right (show Commute b x from hbx) m).eq
@@ -100,8 +106,8 @@ theorem ig10_20_i (hp : p.Prime) {P : Subgroup G} {x : G} (hx : IsHalfCentral p 
     have hxm : x ∈ (Q ⊓ A) ⊔ zpowers x := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
     rw [← h] at hxm
     exact hxm.2
-  have hcl := card_lt_of_lt hlt
-  obtain ⟨t, ht⟩ := IsElemAbelian.exists_card hp hel
+  have hcl := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
+  obtain ⟨t, ht⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hel
   rw [hc, ht] at hcl
   have hrt : r' < t := (Nat.pow_lt_pow_iff_right hp.one_lt).mp hcl
   have hBQ : (Q ⊓ A) ⊔ zpowers x ≤ Q :=
@@ -114,7 +120,7 @@ theorem ig10_20_ii (hp : p.Prime) {P U : Subgroup G} (hP : IsPGroup p P) (hU : I
       Open.pRank p (centralizer (U : Set G) ⊓ P) = Open.pRank p P := by
   obtain ⟨hUP, hUn, hUel, hUcard⟩ := hU
   have hconj := conj_mem_of_le_normalizer hUn
-  have hUel' := isElemAbelian_iff.mp hUel
+  have hUel' := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hUel
   have hhalf : ∀ u ∈ U, u ≠ 1 → IsHalfCentral p P u := by
     intro u hu hu1
     have := Fact.mk hp
@@ -178,7 +184,7 @@ theorem ig10_21_i (hp : p.Prime) {P : Subgroup G} (hrk : Open.pRank p P ≤ 2) :
   rintro A B ⟨hne, hcomm⟩
   have hne' : A.1 ≠ B.1 := fun h => hne (Subtype.ext h)
   obtain ⟨hel, h3⟩ := sup_isElemAbelian_card hp A.2.2.1 A.2.2.2 B.2.2.1 B.2.2.2 hne' hcomm
-  obtain ⟨k, hk⟩ := IsElemAbelian.exists_card hp hel
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hel
   have hk3 : 3 ≤ k := (Nat.pow_le_pow_iff_right hp.one_lt).mp (hk ▸ h3)
   have := le_pRank hp.one_lt (sup_le A.2.1 B.2.1) hel hk
   omega
@@ -229,7 +235,7 @@ theorem isIsolated_of_not_reachable (hp : p.Prime) {P U : Subgroup G} (hP : IsPG
   obtain ⟨hel, h3⟩ := sup_isElemAbelian_card hp A.2.2.1 A.2.2.2 B.2.2.1 B.2.2.2 hne' hcomm
   have hCP : A.1 ⊔ B.1 ≤ P := sup_le A.2.1 B.2.1
   have hrelC : (centralizer (U : Set G)).relIndex (A.1 ⊔ B.1) ≤ p :=
-    (Subgroup.relIndex_le_of_le_right hCP (relIndex_ne_zero_of_finite _ _)).trans hrel
+    (Subgroup.relIndex_le_of_le_right hCP (relIndex_ne_zero_of_finite' _ _)).trans hrel
   have hmul := Subgroup.relIndex_mul_card (H := centralizer (U : Set G)) (K := A.1 ⊔ B.1)
   have hD : p ^ 2 ≤ Nat.card ↥(centralizer (U : Set G) ⊓ (A.1 ⊔ B.1)) := by
     by_contra hcon
@@ -241,7 +247,7 @@ theorem isIsolated_of_not_reachable (hp : p.Prime) {P U : Subgroup G} (hP : IsPG
       Nat.mul_lt_mul_of_pos_left h1 hp.pos
     have h5 : p * p ^ 2 = p ^ 3 := by ring
     omega
-  obtain ⟨W, hWle, hW, hWcard⟩ := exists_vertex_le hp (IsElemAbelian.mono inf_le_right hel) hD
+  obtain ⟨W, hWle, hW, hWcard⟩ := exists_vertex_le hp (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_right hel) hD
   have hWC : W ≤ A.1 ⊔ B.1 := hWle.trans inf_le_right
   have hWU : W ≤ centralizer (U : Set G) := hWle.trans inf_le_left
   let Wv : Ep2Vertex p P := ⟨W, hWC.trans hCP, hW, hWcard⟩
@@ -252,7 +258,7 @@ theorem isIsolated_of_not_reachable (hp : p.Prime) {P U : Subgroup G} (hP : IsPG
     rw [hUv] at ha
     exact Subgroup.mem_centralizer_iff.mp (hWU hb) a ha
   · intro w hw a ha
-    exact (isElemAbelian_iff.mp hel).1 w (hWC hw) a (Subgroup.mem_sup_left ha)
+    exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).1 w (hWC hw) a (Subgroup.mem_sup_left ha)
 
 theorem ig10_21_ii (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P) (hrk : 3 ≤ Open.pRank p P)
     (hU : ∃ U, IsNormalEp2 p P U) :

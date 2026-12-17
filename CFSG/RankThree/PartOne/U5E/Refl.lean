@@ -8,7 +8,6 @@ public import CFSG.RankThree.PartOne.S12.Sec153Inn
 public import CFSG.RankThree.PartOne.S13K.KFLiftRows
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Certificates.WordSubgroupRel
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.Multipliers.ProductKernel
 public import CFSG.LieType.Multipliers.U42Bridge
@@ -16,7 +15,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
@@ -29,7 +27,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryDescent
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -60,7 +57,6 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
@@ -70,30 +66,16 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.Walter.Defs
 public import CFSG.YGroups.Y322Central
-public import Certificates.Certificate1
 public import Certificates.Certificate10005
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -104,6 +86,15 @@ public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 
@@ -171,22 +162,18 @@ theorem autFixed_ne_aux {a b x y : Fin 5} (hab : a ≠ b) (hxy : x ≠ y) (hxa :
       have hw1 := eq_of_sq_eq hp hp2 (hpow _) (hpow 1) hw2
       exact five_v_ne M hxy.symm (mul_inv_eq_one.1 hw1)
 
-theorem fiveT_comm' (x y : Fin 5) : fiveT M x y = fiveT M y x := by
-  unfold fiveT
-  rw [Equiv.swap_comm]
-
 theorem autFixed_ne_of_ne {a b c d : Fin 5} (hab : a ≠ b) (hcd : c ≠ d)
     (h : ¬ (a = c ∧ b = d) ∧ ¬ (a = d ∧ b = c)) :
     autFixed E (fiveT M a b) ≠ autFixed E (fiveT M c d) := by
   by_cases h1 : c ≠ a ∧ c ≠ b
   · exact autFixed_ne_aux M hab hcd h1.1 h1.2
   by_cases h2 : d ≠ a ∧ d ≠ b
-  · rw [fiveT_comm' M c d]
+  · rw [S15K.fiveT_comm M c d]
     exact autFixed_ne_aux M hab hcd.symm h2.1 h2.2
   by_cases h3 : a ≠ c ∧ a ≠ d
   · exact (autFixed_ne_aux M hcd hab h3.1 h3.2).symm
   by_cases h4 : b ≠ c ∧ b ≠ d
-  · rw [fiveT_comm' M a b]
+  · rw [S15K.fiveT_comm M a b]
     exact (autFixed_ne_aux M hcd hab.symm h4.1 h4.2).symm
   exfalso
   have key : ∀ a b c d : Fin 5, a ≠ b → c ≠ d → ¬ (a = c ∧ b = d) → ¬ (a = d ∧ b = c) →
@@ -205,7 +192,7 @@ theorem exists_involution_of_model_psl_two {X : Type} [Group X] {f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 2 2 f) :
     ∃ s : X, s ≠ 1 ∧ s ^ 2 = 1 := by
   obtain ⟨hadm, K, hK, hKfin, hcard, ⟨e⟩⟩ := h
-  have hch : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hcard
+  have hch : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   obtain ⟨e'⟩ := CFSG.RankThree.PartOne.KFU.nonempty_SL2_mulEquiv_statedProj (F := K)
   let s₀ : Matrix.SpecialLinearGroup (Fin 2) K := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero

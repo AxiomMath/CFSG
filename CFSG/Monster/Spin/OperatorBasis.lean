@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Monster.Spin.Extraspecial
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -11,12 +14,8 @@ namespace CFSG.Monster.Spin
 
 open CFSG.Monster.Code Matrix
 
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem eq_one_of_ne_zero' : ∀ c : ZMod 2, c ≠ 0 → c = 1 := by decide
-
 theorem eq_of_add_eq_zero_C {a b : C} (h : a + b = 0) : a = b := by
-  calc a = a + (b + b) := by rw [add_self_C', add_zero]
+  calc a = a + (b + b) := by rw [Code.add_self_C, add_zero]
     _ = (a + b) + b := (add_assoc _ _ _).symm
     _ = b := by rw [h, zero_add]
 
@@ -31,7 +30,7 @@ variable {k : Type*} [Field k]
 
 theorem sum_sgnR_pair_eq_zero (h2 : (2 : k) ≠ 0) {δ : Cocode} {x₀ : C₀}
     (hx₀ : pair x₀ δ ≠ 0) : ∑ x : C₀, sgnR k (pair x δ) = 0 := by
-  have h1 : pair x₀ δ = 1 := eq_one_of_ne_zero' _ hx₀
+  have h1 : pair x₀ δ = 1 := zmod2_eq_one _ hx₀
   have hS : ∑ x : C₀, sgnR k (pair x δ) = -∑ x : C₀, sgnR k (pair x δ) := by
     calc ∑ x : C₀, sgnR k (pair x δ)
         = ∑ x : C₀, sgnR k (pair ((x + x₀ : C₀) : C) δ) :=
@@ -67,7 +66,7 @@ theorem trace_qmatR (h2 : (2 : k) ≠ 0) (s : ZMod 2) (a : C) (δ : Cocode) :
     simp only [hperm, ite_true]
     rw [Fintype.sum_prod_type]
     simp only [qSign, hsh]
-    rcases zmod2_cases (μ₀ a) with hμ | hμ
+    rcases CFSG.zmod2_cases (μ₀ a) with hμ | hμ
     · have ha : a = 0 := eq_of_π₀_μ₀ (by rw [hπ, map_zero]) (by rw [hμ, map_zero])
       simp only [hμ, mul_zero, add_zero, sgnR_add, ← Finset.mul_sum, sum_sgnR_pair h2,
         Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
@@ -123,7 +122,7 @@ theorem trace_transpose_TDR_mul (h2 : (2 : k) ≠ 0) (p q : C × Cocode) :
   rw [TDR_eq_qmatR, TDR_eq_qmatR, qmatR_transpose, qmatR_mul, trace_qmatR h2]
   by_cases hpq : p = q
   · subst hpq
-    rw [add_self_C', add_self_cocode, ite_eq_left ⟨rfl, rfl⟩, ite_eq_left rfl, zero_add,
+    rw [Code.add_self_C, add_self_cocode, ite_eq_left ⟨rfl, rfl⟩, ite_eq_left rfl, zero_add,
       add_zero, zmod2_add_self, sgnR_zero, one_mul]
   · have h : ¬(p.1 + q.1 = 0 ∧ p.2 + q.2 = 0) := fun h =>
       hpq (Prod.ext (eq_of_add_eq_zero_C h.1) (eq_of_add_eq_zero_cocode h.2))
@@ -270,7 +269,7 @@ theorem reduceQ_irreducible {k : Type*} [Field k] (hk : ringChar k ≠ 2)
 
 theorem TDR_rat (p : C × Cocode) : TDR ℚ p = Tmat p.1 * Dmat p.2 := rfl
 
-private theorem two_ne_zero_rat : (2 : ℚ) ≠ 0 := two_ne_zero
+public theorem two_ne_zero_rat : (2 : ℚ) ≠ 0 := two_ne_zero
 
 theorem exists_scalar_of_commute_Q {M : Matrix SpinIdx SpinIdx ℚ}
     (hM : ∀ g ∈ Q, (g : Matrix SpinIdx SpinIdx ℚ) * M = M * g) :
@@ -317,3 +316,23 @@ theorem spin_full_operator_basis :
     reduceQ_eq_map k, reduceQ_irreducible hk⟩
 
 end CFSG.Monster.Spin
+
+end
+
+namespace CFSG.Monster.B.Rep4371
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+
+public theorem spinCoord_conj (x y : SpinCoord) :
+    x⁻¹ * y * x = ⟨y.s + pair y.a x.δ + pair x.a y.δ, y.a, y.δ⟩ := by
+  refine SpinCoord.ext ?_ ?_ ?_
+  · simp only [SpinCoord.mul_s, SpinCoord.inv_s, SpinCoord.mul_δ, SpinCoord.inv_δ,
+      pair_add_right]
+    linear_combination (x.s + pair x.a x.δ) * zmod_two_two
+  · simp only [SpinCoord.mul_a, SpinCoord.inv_a]
+    rw [add_comm x.a y.a, add_assoc, add_self_C, add_zero]
+  · simp only [SpinCoord.mul_δ, SpinCoord.inv_δ]
+    rw [add_comm x.δ y.δ, add_assoc, add_self_cocode, add_zero]
+
+end CFSG.Monster.B.Rep4371

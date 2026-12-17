@@ -37,7 +37,7 @@ theorem exists_fpf_three_of_setting_F4 (h526 : Stmt5_2_6_F4)
       norm_num
     exact (hβs.bijective_of_nat_card_le hc).1
   have h2 : (2 : F) = 0 := by
-    have h4 := FiniteField.cast_card_eq_zero F
+    have h4 := Nat.cast_card_eq_zero F
     rw [hF] at h4
     have h4' : (2 : F) ^ 2 = 0 := by exact_mod_cast h4
     exact pow_eq_zero_iff (by norm_num) |>.mp h4'
@@ -51,7 +51,7 @@ theorem exists_fpf_three_of_setting_F4 (h526 : Stmt5_2_6_F4)
       rw [← hαk]
       exact h1'
     have h4 : (k : G) ∈ pCoreOf 2 (oTwoUpper H) := by
-      rw [CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore] at h3'
+      rw [GH74.QTGen4.Recog.G23.open_pCore_eq] at h3'
       exact ⟨_, h3', rfl⟩
     rw [hQeq] at h4
     obtain ⟨e, he⟩ := hU2 ⟨k, h4⟩

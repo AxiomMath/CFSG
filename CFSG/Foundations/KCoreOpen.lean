@@ -24,9 +24,6 @@ theorem isCatalogGroup_isoTransfer :
     KCore.IsoTransfer.{u, v} @IsCatalogGroup @IsCatalogGroup :=
   fun e ⟨i, ⟨f⟩⟩ => ⟨i, ⟨e.symm.trans f⟩⟩
 
-theorem isCatalogGroup_isoInvariant : KCore.IsoInvariant.{u} @IsCatalogGroup :=
-  fun e h => isCatalogGroup_isoTransfer e.symm h
-
 theorem isKProperByOrder_iff_kProperNonab {G : Type u} [Group G] :
     IsKProperByOrder G ↔ KCore.KProperNonab (fun S _ => Nat.card S ∈ knownSimpleOrders) G :=
   Iff.rfl
@@ -70,10 +67,10 @@ theorem of_injective (hY : IsKGroup Y) (f : X →* Y) (hf : Function.Injective f
     ((QuotientGroup.mk'_surjective _).comp e.symm.surjective)
 
 theorem subgroup (hX : IsKGroup X) (H : Subgroup X) : IsKGroup H :=
-  KCore.KGroupNonab.subgroup isCatalogGroup_isoInvariant hX H
+  KCore.KGroupNonab.subgroup LocalAnalysis.GLTheoremA.H248.isoInvariant_isCatalogGroup hX H
 
 theorem quotient (hX : IsKGroup X) (M : Subgroup X) [M.Normal] : IsKGroup (X ⧸ M) :=
-  KCore.KGroupNonab.quotient isCatalogGroup_isoInvariant hX M
+  KCore.KGroupNonab.quotient LocalAnalysis.GLTheoremA.H248.isoInvariant_isCatalogGroup hX M
 
 theorem of_le {G : Type u} [Group G] {H L : Subgroup G} (hH : IsKGroup H) (hLH : L ≤ H) :
     IsKGroup L :=
@@ -83,6 +80,26 @@ end IsKGroup
 
 theorem IsKProper.isKGroup {G : Type u} [Group G] (hG : IsKProper G) (H : Subgroup G)
     (hH : H ≠ ⊤) : IsKGroup H :=
-  KCore.KProperNonab.kGroupNonab isCatalogGroup_isoInvariant hG H hH
+  KCore.KProperNonab.kGroupNonab LocalAnalysis.GLTheoremA.H248.isoInvariant_isCatalogGroup hG H hH
 
 end CFSG.Open
+
+end
+
+namespace CFSG.AGLEmbedding.AscEightFour
+open CFSG.Open
+variable {G : Type} [Group G]
+
+public theorem isKGroup_mono {X H : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X) (hHX : H ≤ X) :
+    CFSG.Open.IsKGroup ↥H :=
+  hX.of_le hHX
+
+end CFSG.AGLEmbedding.AscEightFour
+
+namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710
+
+public theorem isKGroup_of_surjective {H X : Type*} [Group H] [Group X] (f : H →* X)
+    (hf : Function.Surjective f) (hH : CFSG.Open.IsKGroup H) : CFSG.Open.IsKGroup X :=
+  hH.of_surjective f hf
+
+end CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710

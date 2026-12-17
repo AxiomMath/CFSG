@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.KGFactAutSylowM11
 public import CFSG.Quasithin.Vol2.KGFactAutSylowM12
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
+import Certificates.Kernel.M11Dc.Final
+import Certificates.Kernel.M12Dc.O2
 
 public section
 
@@ -23,7 +25,7 @@ theorem noFiveOver_M11 :
     norm_num
   exact noFiveOver_of_rows CFSG.Quasithin.H13.KGSporLat.m11Mems hcard (by decide) (by decide)
     (by decide)
-    (fun S H hS hSH => CFSG.Quasithin.H13.KGSporLat.m11_overgroups ⟨MulEquiv.refl _⟩ hS hSH)
+    (fun S H hS hSH => KD.M11Dc.m11K_overgroups ⟨MulEquiv.refl _⟩ hS hSH)
 
 theorem noFiveOver_M12 :
     NoFiveOver (Carrier .M12) := by
@@ -34,7 +36,7 @@ theorem noFiveOver_M12 :
     norm_num
   exact noFiveOver_of_rows CFSG.Quasithin.H13.KGSporLat.m12Mems hcard (by decide) (by decide)
     (by decide)
-    (fun S H hS hSH => CFSG.Quasithin.H13.KGSporLat.m12_overgroups ⟨MulEquiv.refl _⟩ hS hSH)
+    (fun S H hS hSH => KD.M12Dc.m12K_overgroups ⟨MulEquiv.refl _⟩ hS hSH)
 
 theorem noFiveOver_M24 :
     NoFiveOver (Carrier .M24) := by

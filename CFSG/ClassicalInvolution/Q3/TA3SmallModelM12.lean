@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SmallConcrete
 public import CFSG.GH74.Generic.S45.LEvSporM12Spec
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -16,9 +17,9 @@ theorem smallSimpleLeaf_of_exactModel {M : Type} [Group M] {P R : Subgroup M}
     SmallSimpleLeaf Pr := by
   intro Y _ _ _ hY hnab hG hF R' S t hd hc hE2
   obtain ⟨θ⟩ := hshape _ hF
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hinj := hA.embed_injective (genFittingFStar Y) θ
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab)
+    (centralizer_genFittingFStar_eq_bot hnab)
   refine tightExOrGood_of_map_equiv (MonoidHom.ofInjective hinj) hd hc hE2
     fun S' hd' hc' hE2' => hC _ ?_ ?_ _ S' _ hd' hc' hE2'
   · intro p hp

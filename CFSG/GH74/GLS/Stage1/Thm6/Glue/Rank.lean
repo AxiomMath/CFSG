@@ -18,14 +18,6 @@ theorem isElementaryAbelian_of_isEA {X : Type*} [Group X] {E : Subgroup X}
             have := (hE g g.2).1
             exact Subtype.ext (by simpa [pow_two] using this)) }
 
-theorem le_pRank_of_card {X : Type*} [Group X] [Finite X] {A : Subgroup X}
-    (hA : IsElementaryAbelian 2 ↥A) {r : ℕ} (hr : Nat.card A = 2 ^ r) : r ≤ pRank 2 X := by
-  refine le_csSup ⟨Nat.card X, ?_⟩ ⟨A, hA, hr⟩
-  rintro s ⟨B, -, hB⟩
-  calc s ≤ 2 ^ s := (Nat.lt_pow_self (by norm_num)).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card X := Subgroup.card_le_card_group B
-
 theorem rank2Le_of_pRank_le [Finite G] (x : G) (h : pRank 2 ↥(Cx x) ≤ 3) : Rank2Le (Cx x) 3 := by
   intro E hEC hE
   have hE' : ∀ a ∈ E.subgroupOf (Cx x), a * a = 1 ∧ ∀ b ∈ E.subgroupOf (Cx x), a * b = b * a :=

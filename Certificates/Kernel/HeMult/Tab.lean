@@ -7,6 +7,8 @@ public import Certificates.Kernel.HeMult.TabR1
 public import Certificates.Kernel.HeMult.TabR2
 public import Certificates.Kernel.He27143.Final
 import CFSG.Certificates.Kernel.Spor.VOrbSound
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -20,11 +22,11 @@ theorem slice_all {p : Nat → Bool} (h : ∀ c < 9, slice p c = true) : ∀ x <
   have hs := h (x / 1000) (by omega)
   unfold slice at hs
   have h3 := allN_spec hs (x % 1000) (Nat.mod_lt _ (by norm_num))
-  rw [strictB_eq] at h3
+  rw [PackFld.strictB_eqP] at h3
   have ei : Nat.add (Nat.mul 1000 (x / 1000)) (x % 1000) = x := Nat.div_add_mod x 1000
   rw [ei] at h3
   have hx' : Nat.blt x (nat_lit 8330) = true := by rw [Nat.blt_eq]; exact hx
-  exact CFSG.KS.HeVO.bIf_of h3 hx'
+  exact bIf_of h3 hx'
 
 theorem famR_all : ∀ c < 9, famR c = true := by
   intro c hc

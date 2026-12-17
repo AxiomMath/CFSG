@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.ExcOuter
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.LayerTransport
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.ReeF4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,7 +51,7 @@ theorem Up34Chev2.noL34Layer_reeGammaFieldAut_F4 {a b : ℕ} (F : Type) [Field F
     obtain ⟨cc⟩ := nonempty_commutator_mulEquiv eC
     have : Nontrivial titsD := titsD_simple.toNontrivial
     refine noL34Layer_of_fixed_commutator_equiv _ (cc.trans c) titsD_simple
-      (exists_noncomm_of_center_bot titsD_center) fun h => ?_
+      (exists_ne_comm_of_center_eq_bot titsD_center) fun h => ?_
     have h1 := card_eq_of_isLThreeFour h
     rw [card_titsD] at h1
     exact absurd h1 (by norm_num)
@@ -67,7 +68,7 @@ theorem Up34Chev2.noL34Layer_reeGammaFieldAut_F4 {a b : ℕ} (F : Type) [Field F
     have hX : LieModel ↥(ReeTag.F4.reeGamma (fixSubfield σ) b) .twistedF4 0 2 (2 * b + 1) :=
       Or.inr (Or.inr (Or.inl ⟨rfl, by decide, hrel⟩))
     have : Nontrivial ↥(ReeTag.F4.reeGamma (fixSubfield σ) b) := hsimp.toNontrivial
-    exact noL34Layer_of_fixed_equiv _ eC hsimp (exists_noncomm_of_center_bot hZ) fun h =>
+    exact noL34Layer_of_fixed_equiv _ eC hsimp (exists_ne_comm_of_center_eq_bot hZ) fun h =>
       not_isLThreeFour_of_lieModel_two hX (by decide) h
 
 theorem Up34Chev2.noL34Layer_reeGamma_F4 {a : ℕ} (ha : 1 ≤ a) (F : Type) [Field F] [Finite F]
@@ -98,7 +99,7 @@ theorem Up34Chev2.noL34Layer_reeGamma_F4 {a : ℕ} (ha : 1 ≤ a) (F : Type) [Fi
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK Nat.prime_three
     β hβord β' hβ3 ⟨x, hxβ⟩
   obtain ⟨b, hbp, hbcard, hfix⟩ :=
-    largeRee_fixed_data_of_odd hK Nat.prime_three (by norm_num) β hβord
+    SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK Nat.prime_three (by norm_num) β hβord
   refine noL34Layer_of_conj_pow (r := 1) (j := 1) (δ := (MulAut.conj g)⁻¹) (by simp) ?_
     (Up34Chev2.noL34Layer_reeGammaFieldAut_F4 F β hbcard hfix)
   rw [pow_one, hg]

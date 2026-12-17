@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1ME8
 import CFSG.ClassicalInvolution.Q3.TL4VecAddSelfEng
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,8 +24,8 @@ theorem eq_zero_of_e8Coord_eq_one (he : E8Basis E e) {v : Fin 3 → ZMod 2}
   obtain ⟨h2a, h2b, h2c, h2d⟩ := he.ne2
   have m := he.mem
   unfold e8Coord at hv
-  rcases zmod_two_cases (v 0) with h0 | h0 <;> rcases zmod_two_cases (v 1) with h1 | h1 <;>
-    rcases zmod_two_cases (v 2) with h2 | h2 <;>
+  rcases zmod2_cases (v 0) with h0 | h0 <;> rcases zmod2_cases (v 1) with h1 | h1 <;>
+    rcases zmod2_cases (v 2) with h2 | h2 <;>
     rw [h0, h1, h2] at hv <;>
     simp only [ZMod.val_zero, ZMod.val_one, pow_zero, pow_one, one_mul, mul_one] at hv
   · funext i
@@ -37,16 +39,13 @@ theorem eq_zero_of_e8Coord_eq_one (he : E8Basis E e) {v : Fin 3 → ZMod 2}
   · exact absurd (eq_of_mul_eq_one_of_mem he.sq (m 1) hv).symm h1b
   · exact absurd (eq_of_mul_eq_one_of_mem he.sq (m 2) hv).symm h2d
 
-theorem vec_add_self (v : Fin 3 → ZMod 2) : v + v = 0 :=
-  CFSG.ClassicalInvolution.Q3.TL4.vec_add_self_gen v
-
 theorem e8Coord_injective (he : E8Basis E e) : Function.Injective (e8Coord e) := by
   intro u v huv
   have h : e8Coord e (u + v) = 1 := by
     rw [e8Coord_add he, huv]
     exact he.sq _ (e8Coord_mem he v)
   have h0 := eq_zero_of_e8Coord_eq_one he h
-  calc u = u + v + v := by rw [add_assoc, vec_add_self, add_zero]
+  calc u = u + v + v := by rw [add_assoc, add_self_v, add_zero]
     _ = v := by rw [h0, zero_add]
 
 theorem exists_e8Coord_eq [Finite G] (he : E8Basis E e) {x : G} (hx : x ∈ E) :
@@ -82,7 +81,7 @@ noncomputable def conjMat [Finite G] (he : E8Basis E e) (x : G) : Matrix (Fin 3)
 
 theorem e8Coord_smul (a : ZMod 2) (v : Fin 3 → ZMod 2) :
     e8Coord e (a • v) = e8Coord e v ^ a.val := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · rw [zero_smul, ZMod.val_zero, pow_zero, e8Coord_zero]
   · rw [one_smul, ZMod.val_one, pow_one]
 

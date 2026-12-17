@@ -21,9 +21,7 @@ import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 import CFSG.Combinatorics.OuterLayerPredecessors
 import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount

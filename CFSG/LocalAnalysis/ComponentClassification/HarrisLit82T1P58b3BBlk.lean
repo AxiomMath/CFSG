@@ -7,13 +7,15 @@ public import CFSG.GroupTheory.ConjugatePairSubnormality
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOJ
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOSign
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthCore
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthArith
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOFormEven
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10RecConf
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -293,7 +295,7 @@ theorem eq_one_of_mem_tBlockP_of_card_le_two [Finite K] (h3 : Nat.card K = 3)
   rw [hk0, pow_zero] at hk
   exact orderOf_eq_one_iff.1 hk
 
-open Burgoyne.PSL (isoOrthGL trans_commutator isQuasisimple_trans map_commutator_mulEquiv)
+open Burgoyne.PSL (isoOrthGL trans_commutator isQuasisimple_trans)
 open CFSG.LocalAnalysis.ComponentInitial
   (orthogonal_low_dimensional_fixed_derived_component_coverage)
 
@@ -301,7 +303,7 @@ omit hw in
 theorem isQuasisimple_omegaR_of_five_le [Finite K] (hK : ringChar K ≠ 2) {n : ℕ} (hn : 5 ≤ n)
     (R : GL (Fin n) K) (hR : (R : Matrix (Fin n) (Fin n) K)ᵀ = R) :
     IsQuasisimple (Burgoyne.C.omegaR R) := by
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   set Q := CatalogueBLinearHigherB.matrixQuadraticForm R with hQ
   have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hK R hR

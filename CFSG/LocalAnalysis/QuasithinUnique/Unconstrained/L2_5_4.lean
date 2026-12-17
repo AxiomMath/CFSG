@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.NotationAPI
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,17 +15,6 @@ namespace CFSG.QuasithinUnique
 open CFSG.Open CFSG.Quasithin
 
 namespace Unc25G2
-
-theorem eq_one_of_pow_eq_one_of_two_pow {G : Type*} [Group G] {x : G} {p k : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hx : x ^ p = 1) (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ p := orderOf_dvd_of_pow_eq_one hx
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime p (2 ^ k) :=
-    Nat.Coprime.pow_right k ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
-  have h4 : Nat.gcd p (2 ^ k) = 1 := hcop
-  have h3 := Nat.dvd_gcd h1 h2
-  rw [h4] at h3
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
 
 theorem conj_comm_aux {G : Type*} [Group G] {z s k : G} (h : s * z = z * s) :
     z⁻¹ * (s⁻¹ * k * s) * z = s⁻¹ * (z⁻¹ * k * z) * s := by
@@ -93,11 +86,11 @@ theorem inducesInner_conjugate (hin : Ch1.InducesInner N.z N.K) {s : G} (hsS : s
   obtain ⟨l, hl, hlact⟩ := hin
   have hsz := N.comm_z_of_mem_S hsS
   refine ⟨s⁻¹ * l * s, ?_, fun x hx => ?_⟩
-  · rw [BenderBranch.mem_conjugate_iff]
+  · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have e : s * (s⁻¹ * l * s) * s⁻¹ = l := by group
     rw [e]
     exact hl
-  · have hxK : s * x * s⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hx
+  · have hxK : s * x * s⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hx
     have := hlact _ hxK
     calc N.z⁻¹ * x * N.z = N.z⁻¹ * (s⁻¹ * (s * x * s⁻¹) * s) * N.z := by group
       _ = s⁻¹ * (N.z⁻¹ * (s * x * s⁻¹) * N.z) * s := Unc25G2.conj_comm_aux hsz
@@ -139,18 +132,18 @@ theorem shape (hin : Ch1.InducesInner N.z N.K) :
           fun h => ht2 h.symm
       obtain ⟨p, hp, hp2, hpd⟩ := Unc25G2.exists_odd_prime_dvd_card N.isComp
       have hd₂ : p ∣ Nat.card (CFSG.conjugate N.K s₀) := by
-        rwa [BenderBranch.card_conjugate]
+        rwa [LocalAnalysis.GorensteinLyons.card_conjugate_wc]
       have hd₃ : p ∣ Nat.card (CFSG.conjugate N.K t) := by
-        rwa [BenderBranch.card_conjugate]
+        rwa [LocalAnalysis.GorensteinLyons.card_conjugate_wc]
       have hZ₁ : ∀ x ∈ N.K, (∀ y ∈ N.K, y * x = x * y) → x ^ p = 1 → x = 1 := by
         intro x hx hxc hxp
         obtain ⟨k, hk⟩ := hcen x hx hxc
-        exact Unc25G2.eq_one_of_pow_eq_one_of_two_pow hp hp2 hxp hk
+        exact eq_one_of_two_pow_of_exp hp hp2 hxp hk
       have hZ₂ : ∀ x ∈ CFSG.conjugate N.K s₀,
           (∀ y ∈ CFSG.conjugate N.K s₀, y * x = x * y) → x ^ p = 1 → x = 1 := by
         intro x hx hxc hxp
         obtain ⟨k, hk⟩ := (hcen.conjugate s₀) x hx hxc
-        exact Unc25G2.eq_one_of_pow_eq_one_of_two_pow hp hp2 hxp hk
+        exact eq_one_of_two_pow_of_exp hp hp2 hxp hk
       obtain ⟨E, hEle, hE, hEcard⟩ := Unc25G2.exists_elemAbelian_card_cube_of_commuting hp
         h₁₂ h₁₃ h₂₃ hZ₁ hZ₂ hpd hd₂ hd₃
       have hEH : E ≤ N.H := hEle.trans (sup_le (sup_le N.K_le_H hK₂.1) hK₃.1)
@@ -177,8 +170,8 @@ theorem K0_centre_two (hin : Ch1.InducesInner N.z N.K) :
     exact hcen u hu huc
   · rw [hK0] at hu huc
     have hc : ∀ a ∈ N.K, ∀ b ∈ CFSG.conjugate N.K s₀, a * b = b * a := fun a ha b hb =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
-    obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp hu
+      commute_of_commutator_eq_bot hcomm ha hb
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).mp hu
     have haK : ∀ w ∈ N.K, w * a = a * w := by
       intro w hw
       have h1 := huc w (Subgroup.mem_sup_left hw)
@@ -214,13 +207,13 @@ theorem exists_inner_K0 (hin : Ch1.InducesInner N.z N.K) :
     obtain ⟨l, hl, hlact⟩ := hin
     obtain ⟨l', hl', hlact'⟩ := hin'
     have hc : ∀ a ∈ N.K, ∀ b ∈ CFSG.conjugate N.K s₀, a * b = b * a := fun a ha b hb =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+      commute_of_commutator_eq_bot hcomm ha hb
     refine ⟨l * l', ?_, ?_⟩
     · rw [hK0]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hl')
     · intro x hx
       rw [hK0] at hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp hx
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).mp hx
       have hA : N.z⁻¹ * a * N.z = (l * l')⁻¹ * a * (l * l') := by
         rw [hlact a ha]
         have h1 : l' * (l⁻¹ * a * l) = (l⁻¹ * a * l) * l' :=
@@ -275,7 +268,7 @@ theorem SC_eq : N.SC = pCoreOf 2 N.H := by
 theorem SC_sylow : IsSylowTwoOf N.SC (N.H ⊓ Subgroup.centralizer (N.K0 : Set G)) := by
   have hn : N.H ≤ Subgroup.normalizer
       ((N.H ⊓ Subgroup.centralizer (N.K0 : Set G) : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf N.H N.H _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le N.H N.H _
       Subgroup.le_normalizer
       (N.H_le_normalizer_K0.trans
         (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer _))

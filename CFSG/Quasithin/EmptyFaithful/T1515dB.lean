@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Background.B69Num
 public import CFSG.Quasithin.Background.B69SL2
 public import CFSG.Quasithin.Vol2.KGNatG2Order
 import CFSG.Adapters.StatedClassicalOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,34 +19,10 @@ open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
 section Orders
 
-theorem card_statedSL1527d {F : Type} [Field F] [Finite F] {d : ℕ} (hd : 1 ≤ d) :
-    Nat.card ↥(StatedSL d F) =
-      Nat.card F ^ (d * (d - 1) / 2) * ∏ j ∈ Finset.Icc 2 d, (Nat.card F ^ j - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_eq_prod hd
-
-theorem card_statedSL_two1527d {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
-theorem card_statedSL_three1527d {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 3 F) = Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three F
-
-theorem card_statedSL_four_zmod1527d : Nat.card ↥(StatedSL 4 (ZMod 2)) = 20160 :=
-  CFSG.Open.StatedAPI.card_statedSL_four_zmod_two
-
-theorem card_statedSL_five_zmod1527d : Nat.card ↥(StatedSL 5 (ZMod 2)) = 9999360 :=
-  CFSG.Open.StatedAPI.card_statedSL_five_zmod_two
-
-theorem card_alternatingGroup1527d (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card ↥(alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-
 theorem ne_card_sl2_1527d {F : Type} [Field F] [Finite F] {N : ℕ} (hN : N = 20160 ∨ N = 9999360) :
     Nat.card ↥(StatedSL 2 F) ≠ N := by
   intro h
-  rw [card_statedSL_two1527d] at h
+  rw [GH74.GLS.Stage4.Rest.ng_card_statedSL] at h
   have hq : 1 ≤ Nat.card F := Nat.card_pos
   refine CFSG.Quasithin.B69.cubic_no (Nat.card F) 1 (by norm_num) (by norm_num) N hN ?_
   have h1 : 1 ≤ Nat.card F ^ 2 := Nat.one_le_pow _ _ hq
@@ -80,12 +58,6 @@ theorem ne_card_sp4_1527d {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.ca
       rw [← h]
       norm_num)
     rcases hN with rfl | rfl <;> omega
-
-theorem card_quasithinG2_1527d {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
-    Nat.card ↥(CFSG.Open.quasithinG2 F) = Nat.card F ^ 6 * ((Nat.card F ^ 6 - 1) * (Nat.card F ^ 2 - 1)) := by
-  have := FFC.charP_two_of_card_pow hF
-  rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup]
-  exact CFSG.Quasithin.Vol2.KGNat.card_cayleyGroup
 
 end Orders
 
@@ -123,7 +95,7 @@ theorem card_eq_of_nat_realizes1527d {ι : Type} [Fintype ι] [DecidableEq ι] {
     {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)} {π : ↥Γ →* ↥K}
     (h : (FFModel.nat Γ).RealizesVia K U Z π) : Nat.card ↥K = Nat.card ↥Γ :=
   (Nat.card_congr (Equiv.ofBijective π
-    ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful Γ) h, h.1⟩)).symm
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful Γ) h, h.1⟩)).symm
 
 theorem not_binaryNaturalSL_two1527d (hN : Nat.card ↥K = 20160 ∨ Nat.card ↥K = 9999360) {n : ℕ}
     (h : BinaryNaturalSL K U Z 2 n) : False := by
@@ -144,9 +116,9 @@ theorem not_g2Natural1527d (hN : Nat.card ↥K = 20160 ∨ Nat.card ↥K = 99993
     (h : G2Natural K U Z n) : False := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := h
   have hcard : Nat.card ↥K = Nat.card ↥(CFSG.Open.quasithinG2 F) := by
-    have := FFC.charP_two_of_card_pow hF
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     exact (Nat.card_congr (Equiv.ofBijective π
-      ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
   rw [card_quasithinG2_1527d hF, hF] at hcard
   exact ne_g2_num1527d (n := n) (N := Nat.card ↥K) hN hcard.symm
 
@@ -175,7 +147,7 @@ theorem not_alternatingNatural1527d {n : ℕ} (hn : 2 ≤ n) (hlt : n.factorial 
   obtain ⟨π, hπ⟩ := h
   have h1 : Nat.card ↥K ≤ Nat.card ↥(alternatingGroup (Fin n)) :=
     Nat.card_le_card_of_surjective π hπ.1
-  rw [card_alternatingGroup1527d n hn] at h1
+  rw [Vol2.Ch10.SecA.card_alt n hn] at h1
   omega
 
 theorem not_a7Four1527d (hN : Nat.card ↥K = 20160 ∨ Nat.card ↥K = 9999360) (h : A7Four K U Z) :
@@ -183,7 +155,7 @@ theorem not_a7Four1527d (hN : Nat.card ↥K = 20160 ∨ Nat.card ↥K = 9999360)
   obtain ⟨α, π, hπ⟩ := h
   have h1 : Nat.card ↥K ≤ Nat.card ↥(alternatingGroup (Fin 7)) :=
     Nat.card_le_card_of_surjective π hπ.1
-  rw [card_alternatingGroup1527d 7 (by norm_num)] at h1
+  rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
   rcases hN with h | h <;> norm_num [Nat.factorial] at h1 <;> omega
 
 theorem not_tripleA6Six1527d (hN : Nat.card ↥K = 20160 ∨ Nat.card ↥K = 9999360)
@@ -192,7 +164,7 @@ theorem not_tripleA6Six1527d (hN : Nat.card ↥K = 20160 ∨ Nat.card ↥K = 999
   have h1 : Nat.card ↥K ≤ Nat.card ↥Γ₀ := Nat.card_le_card_of_surjective π hπ.1
   have h2 : Nat.card ↥Γ₀ = 1080 :=
     card_of_isHat1527d hhat (by
-      rw [card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       norm_num [Nat.factorial])
   rw [h2] at h1
   rcases hN with h | h <;> omega
@@ -229,7 +201,7 @@ theorem zbot_of_extSq_five1527d (hN : Nat.card ↥K = 20160 ∨ Nat.card ↥K = 
     · have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).1 hbot
       have : Nat.card ↥(StatedSL 5 (ZMod 2)) = Nat.card ↥K :=
         Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)
-      rw [card_statedSL_five_zmod1527d] at this
+      rw [Open.StatedAPI.card_statedSL_five_zmod_two] at this
       omega
     · have hsub : Subsingleton ↥K := ⟨fun a b => by
         obtain ⟨x, rfl⟩ := hπ.1 a
@@ -312,3 +284,17 @@ theorem alt15127_of_b51 (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8)
   · exact Or.inr (Or.inr (Or.inr hiv.2))
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.A5
+
+public theorem three_dvd_card_statedSL_three {F : Type} [Field F] [Finite F] {m : ℕ}
+    (hF : Nat.card F = 2 ^ m) : 3 ∣ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) := by
+  rw [card_statedSL_three1527d, hF]
+  refine Dvd.dvd.mul_left (Dvd.dvd.mul_right ?_ _) _
+  rw [← pow_mul, mul_comm, pow_mul]
+  have h := Nat.sub_dvd_pow_sub_pow 4 1 m
+  simpa using h
+
+end CFSG.Quasithin.H13.A5

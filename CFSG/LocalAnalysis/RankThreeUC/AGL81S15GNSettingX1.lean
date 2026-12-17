@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15FactorX1
 public import CFSG.Quasithin.H13.NQS1312H
 public import CFSG.Quasithin.H13.LocDblCriterion
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRSetup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -19,10 +20,10 @@ theorem gnSetting_borelPre_of_noXBlock (hX : GNSetting X T) {Ls : Subgroup (X �
     (hNB : ∀ Y : Subgroup (borelPre T Ls), IsSubnormal Y ⊤ → InClassXBlock Y → False) :
     GNSetting (borelPre T Ls) (T.subgroupOf (borelPre T Ls)) where
   kGroup := CFSG.IsKGroup.subgroup hX.kGroup (borelPre T Ls)
-  sylow := CFSG.Quasithin.H13.LocDbl.isSylowTwoOf_subgroupOf_top
-    (CFSG.Quasithin.H13.U3.NLine.isSylowTwoOf_of_le_top hX.sylow (t_le_borelPre hX))
+  sylow := Quasithin.isSylowTwoOf_subgroupOf_top''
+    (Fin257.isSylowTwoOf_of_le hX.sylow (t_le_borelPre hX))
   charTwo := charTwo_top_of_le hX.charTwo
-    ((CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow).trans (t_le_borelPre hX))
+    ((Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow).trans (t_le_borelPre hX))
     le_top
   noXBlock := hNB
 

@@ -45,16 +45,6 @@ section Step
 variable
   {τ : Tag} {L : Type} [Field L] [CharP L 2]
 
-theorem conj_pinnedX_charTwo (w : WeylGroup τ) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (c : L) :
-    canonicalRep (coxeterSystem τ) L w * pinnedX τ L γ c * (canonicalRep (coxeterSystem τ) L w)⁻¹ =
-      pinnedX τ L (w • γ) c := by
-  obtain ⟨ε, hε, hεc⟩ := exists_canonicalRep_mul_pinnedX_mul_inv L w hγ
-  have hε1 : ε = 1 := by
-    have h2 : (2 : L) = 0 := CharTwo.two_eq_zero
-    have : (ε - 1) * (ε - 1) = 0 := by linear_combination hε + (1 - ε) * h2
-    exact sub_eq_zero.1 (mul_self_eq_zero.1 this)
-  rw [hεc, hε1, one_mul]
-
 theorem step_pinnedX_one (D : LangDatum τ L) (Fr : L →+* L)
     (hΦ : D.Φ = Units.map (entrywiseHom Fr)) (w : WeylGroup τ)
     (hn : D.n = canonicalRep (coxeterSystem τ) L w) (hw : ∀ v : Fin τ.rank → ℤ, w • v = -v)
@@ -63,7 +53,7 @@ theorem step_pinnedX_one (D : LangDatum τ L) (Fr : L →+* L)
       D.step (pinnedX τ L (-γ) 1) = pinnedX τ L γ 1 := by
   have key : ∀ {δ : Fin τ.rank → ℤ}, IsRoot τ δ →
       D.step (pinnedX τ L δ 1) = pinnedX τ L (-δ) 1 := fun {δ} hδ => by
-    have h := conj_pinnedX_charTwo (L := L) w hδ 1
+    have h := QuasithinUnique.K1.canonicalRep_conj_charTwo (K := L) w hδ 1
     rw [hw] at h
     change D.n * D.Φ (pinnedX τ L δ 1) * D.n⁻¹ = _
     rw [hΦ, units_map_entrywiseHom_pinnedX, map_one, hn]

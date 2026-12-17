@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16QCfg
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellElem
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -18,20 +19,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace KTCfg16
 
 variable {U V₀ V I K T Q : Subgroup G}
-
-omit [Finite G] in
-private lemma w16q_mem_sup_of_comm {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hA : A ≤ Subgroup.centralizer (B : Set G) :=
-    fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb => (hc a ha b hb).symm
-  have hN : A ≤ Subgroup.normalizer (B : Set G) :=
-    le_trans hA (Subgroup.centralizer_le_normalizer (B : Set G))
-  have hcoe := Subgroup.coe_mul_of_left_le_normalizer_right A B hN
-  have hx' : x ∈ (A : Set G) * (B : Set G) := by
-    rw [← hcoe]
-    exact hx
-  exact Set.mem_mul.mp hx'
 
 omit [Finite G] in
 private lemma w16q_commutator_mem_centralizer (h : KTCfg16 U V₀ V I K T Q) {x y : G}
@@ -140,7 +127,7 @@ theorem card_mul_le_of_offender (h : KTCfg16 U V₀ V I K T Q) {A : Subgroup G}
     Nat.card I * Nat.card ↥(A ⊓ Q) ≤ Nat.card A * Nat.card ↥(U ⊔ V₀) := by
   obtain ⟨hA_le_T, hA_el, hA_card⟩ := mem_elemFamilyIn.mp hA
   have hA_comm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a :=
-    (CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff.mp hA_el).1
+    (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hA_el).1
   obtain ⟨a, haA, haQ⟩ := Set.not_subset.mp hAQ
   have haT : a ∈ T := hA_le_T haA
   obtain ⟨v, hvV, hvqQ⟩ := h.exists_mul a haT
@@ -176,7 +163,7 @@ theorem card_mul_le_of_offender (h : KTCfg16 U V₀ V I K T Q) {A : Subgroup G}
   have hAQ_el : IsElementaryAbelian 2 ↥(A ⊓ Q) :=
     CFSG.Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left hA_el
   have hI_el : IsElementaryAbelian 2 I :=
-    CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff.mpr
+    RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr
       ⟨h.comm_I, fun x hx => by simpa [pow_two] using h.sq_I x hx⟩
   have hI_le_cent : I ≤ Subgroup.centralizer ((A ⊓ Q : Subgroup G) : Set G) := by
     intro i hi
@@ -184,7 +171,7 @@ theorem card_mul_le_of_offender (h : KTCfg16 U V₀ V I K T Q) {A : Subgroup G}
     intro x hx
     exact (Subgroup.mem_centralizer_iff.mp (h.Q_le hx.2) i hi).symm
   have hB_el : IsElementaryAbelian 2 ↥((A ⊓ Q) ⊔ I) :=
-    isElementaryAbelian_sup_of_le_centralizer hAQ_el hI_el hI_le_cent
+    SteinbergBT.isElementaryAbelian_sup_of_centralizes hAQ_el hI_el hI_le_cent
   have hB_le_T : (A ⊓ Q) ⊔ I ≤ T :=
     sup_le (le_trans inf_le_left hA_le_T) (le_trans h.I_le_Q h.Q_le_T)
   have hB_card : Nat.card ↥((A ⊓ Q) ⊔ I) ≤ Nat.card A := by
@@ -241,7 +228,7 @@ theorem inf_le_centralizer_of_offender (h : KTCfg16 U V₀ V I K T Q) {A : Subgr
     (hA : A ∈ elemFamilyIn 2 T) (hAQ : ¬ A ≤ Q) : A ⊓ Q ≤ centralizer (V : Set G) := by
   have hA_le_T : A ≤ T := (mem_elemFamilyIn.mp hA).1
   have hA_comm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a :=
-    (CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff.mp (mem_elemFamilyIn.mp hA).2.1).1
+    (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp (mem_elemFamilyIn.mp hA).2.1).1
   have hAnorm : A ≤ Subgroup.normalizer (Q : Set G) := hA_le_T.trans h.T_le
   have hsup : A ⊔ Q = T := sup_eq_of_offender h hA hAQ
   intro x hx

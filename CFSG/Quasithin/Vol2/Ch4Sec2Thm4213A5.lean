@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Nat
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.StatedAPI
 
 public section
 
@@ -96,15 +98,6 @@ theorem slHom_symm_apply (γ : ↥(StatedSL 2 GF4)) (i : Fin 5) :
     (slHom γ).symm i =
       act (((γ : Matrix.GeneralLinearGroup (Fin 2) GF4)) : Matrix (Fin 2) (Fin 2) GF4) i := rfl
 
-theorem det_eq_one (γ : ↥(StatedSL 2 GF4)) :
-    (((γ : Matrix.GeneralLinearGroup (Fin 2) GF4)) : Matrix (Fin 2) (Fin 2) GF4).det = 1 := by
-  obtain ⟨x, hx⟩ := γ
-  rw [statedSL_eq_range_toGL] at hx
-  obtain ⟨A, hA⟩ := hx
-  change ((x : Matrix.GeneralLinearGroup (Fin 2) GF4) : Matrix (Fin 2) (Fin 2) GF4).det = 1
-  rw [← hA]
-  exact A.2
-
 theorem eq_one_of_act_eq : ∀ A : Matrix (Fin 2) (Fin 2) GF4, A 0 0 * A 1 1 - A 0 1 * A 1 0 = 1 →
     (∀ i, act A i = i) → A = 1 := by
   decide +kernel
@@ -116,7 +109,7 @@ theorem slHom_injective : Function.Injective slHom := by
       Matrix (Fin 2) (Fin 2) GF4) i = i := fun i => by
     rw [← slHom_symm_apply, hγ]
     rfl
-  have h2 := eq_one_of_act_eq _ (by rw [← Matrix.det_fin_two]; exact det_eq_one γ) h1
+  have h2 := eq_one_of_act_eq _ (by rw [← Matrix.det_fin_two]; exact LocalAnalysis.UniquenessCase.PartTwo.s16h_det_mem_statedSL γ) h1
   exact Subtype.ext (Units.ext h2)
 
 theorem card_statedSL : Nat.card ↥(StatedSL 2 GF4) = 60 := by
@@ -459,14 +452,10 @@ theorem binaryOrthogonalFour_of_altNatural {G : Type} [Group G] {A V : Subgroup 
     show twistAct 1 (StatedSL 2 GF4) γ (fV u).1 = twistAct 1 (StatedSL 2 GF4) γ m.1
     rw [hum']
 
-theorem sum_pair :
-    ∀ a b : Fin 5, ∑ i, ((Pi.single a 1 + Pi.single b 1 : Fin 5 → ZMod 2)) i = 0 := by
-  decide +kernel
-
 @[expose] def pairVec (a b : Fin 5) : ↥(evenWeight 5) :=
   ⟨(Pi.single a 1 + Pi.single b 1 : Fin 5 → ZMod 2), by
     simp only [evenWeight, AddMonoidHom.mem_ker, AddMonoidHom.mk'_apply]
-    exact sum_pair a b⟩
+    exact sec7l78_pair_even a b⟩
 
 theorem three_cycle_add : ∀ (x : Fin 5 → ZMod 2) (i j k : Fin 5), i ≠ j → j ≠ k → i ≠ k →
     x i = 1 → x k = 1 → x j = 0 → ∀ m : Fin 5,

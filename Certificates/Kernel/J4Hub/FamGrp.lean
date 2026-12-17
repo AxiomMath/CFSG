@@ -93,12 +93,6 @@ theorem word_eq_feJ {l : List (ℕ × Bool)} (hl : ∀ x ∈ l, x.1 < 3) {r : �
   apply φJ_injective
   rw [word_val hl, Nat.eq_of_beq_eq_true h, φJ_apply, feJ_val h0 h1]
 
-theorem nthRel_eq : ∀ (l : List (List (ℕ × Bool))) (k : ℕ) (hk : k < l.length),
-    nthRel l k = l[k]
-  | [], _, hk => absurd hk (Nat.not_lt_zero _)
-  | _ :: _, 0, _ => rfl
-  | _ :: l, k + 1, hk => nthRel_eq l k (by simpa using hk)
-
 theorem fam_rels_eq : CertificateChecks.KernelBounds.J4.rels = CFSG.KD.FamJ4.rels :=
   CertificateChecks.KernelBounds.J4.rels_eq.symm.trans CFSG.KD.FamJ4.rels_eq
 
@@ -115,7 +109,7 @@ theorem rel_holds {r : ℕ} (hr : r < 12)
   apply φJ_injective
   rw [word_val hl, map_one]
   have h2 := (andB_true h).2
-  rw [nthRel_eq _ _ (by rw [fam_rels_len]; exact hr)] at h2
+  rw [CFSG.KS.Ord.nthRel_eq _ _ (by rw [fam_rels_len]; exact hr)] at h2
   rw [Nat.eq_of_beq_eq_true h2]
   exact (one_sound' (hnb := rfl) CFSG.KD.FamJ4.consts).2
 

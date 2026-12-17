@@ -14,11 +14,6 @@ open CFSG.KS.SporSch.MBT CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNativ
 open CFSG.Sporadic.Schreier.PairMcL CertificateChecks.KernelSporSch
 open CertificateChecks.KernelSporSch.McLSylChk
 
-theorem base_nodup : CFSG.Sporadic.Schreier.PairMcL.baseArr.toList.Nodup := by decide
-
-private theorem count_eq {N : Nat} (h : 22275 * N * 11 = 898128000 * 22) : N = 80640 := by
-  omega
-
 theorem facts2285 :
     countPair PairMcL.bs 5 PairMcL.wA CFSG.Sporadic.SmallOddCore.mclWConds PairMcL.blocks =
       80640 := by
@@ -29,7 +24,7 @@ theorem facts2285 :
     rw [Nat.eq_of_beq_eq_true McL2285.dc0]
   have hO := elems_of_slices (c := McLZC.clsD.c) (nb := 88)
     (by rw [Nat.eq_of_beq_eq_true McL2285.dc0]; norm_num) McLZOrbS.all
-  have h := pair11_sem sz McL2285.chainS base_nodup (by decide)
+  have h := pair11_sem sz CertificateChecks.KernelSporSch.McLCent.mclChainS CertificateChecks.KernelSporSch.McLCent.mcl_base_nodup (by decide)
     (allN_spec PMcLCheck.perm 0 (by decide)) (allN_spec PMcLCheck.perm 1 (by decide)) cA oA hN
     (bs := bs) (by decide) (groups := groups) (by decide) pZ pG cZ cG sZ sG oZ rel bZZ bZZi
     (d := McLZC.clsD) McLZOrb.sem (rest := McLBT.wConds.tail) (by decide) hc hO McLZOrb.hr
@@ -42,7 +37,7 @@ theorem facts2285 :
   have e3 : blocksOf 275 (CFSG.Certificates.Native.rawLevels 275 mclStrongArrs PairMcL.baseArr)
       groups = blocks := rfl
   rw [e2, e3] at h
-  exact count_eq h
+  exact McLSylK.tot2246 h
 
 end CertificateChecks.KernelSporSch.McL2285K
 

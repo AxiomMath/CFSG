@@ -180,7 +180,7 @@ public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 public import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -219,7 +219,7 @@ private theorem sl2_comm_apply_one {F : Type} [Field F] :
 private theorem sl2_comm_not_mem_center {F : Type} [Field F] :
     ⁅sl2U F, sl2L F⁆ ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
   intro h
-  have h' := (CFSG.ABGLocalTools.sl2_mem_center_iff (F := F)
+  have h' := (mem_center_specialLinearGroup_two_iff (F := F)
     (A := ⁅sl2U F, sl2L F⁆)).mp h
   rcases h' with h1 | h1
   · have h01 := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) F =>
@@ -242,7 +242,7 @@ theorem aSet_eq_empty_of_not_l2_not_ree {W : Type} [CommGroup W] [Finite W]
   classical
   rw [Set.eq_empty_iff_forall_notMem]
   intro A hA
-  have hAp : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hAp : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   obtain ⟨P₀, hP₀⟩ := (hAp.comap_subtype (K := Y)).exists_le_sylow
   let T : Subgroup (MulAut W) := (P₀ : Subgroup ↥Y).map Y.subtype
   have hTle : T ≤ Y := Subgroup.map_subtype_le _

@@ -6,6 +6,9 @@ import CFSG.CGT.Foote82.EF2
 import CFSG.LocalAnalysis.WeakClosure81.Eleven
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTI
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -41,7 +44,7 @@ theorem lt_inf_normalizer {P T : Subgroup G} (hPT : P < T) (hT : IsPGroup 2 T) :
       have : (⟨t, ht⟩ : ↥T) ∈ P.subgroupOf T := h ▸ Subgroup.mem_top _
       exact this)
   have hn := Group.normalizerCondition_of_isNilpotent (G := ↥T) _ hlt
-  obtain ⟨t, htN, htP⟩ := _root_.IsConcreteLE.exists_of_lt hn
+  obtain ⟨t, htN, htP⟩ := _root_.exists_mem_notMem_of_lt hn
   refine lt_of_le_of_ne (le_inf hPT.le Subgroup.le_normalizer) fun he => htP ?_
   have htN' : (t : G) ∈ Subgroup.normalizer (P : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -125,19 +128,6 @@ theorem blockU_le_core {N K : Subgroup G} (hK : IsFooteBlock K K) (hKN : K ≤ N
   · exact hU.trans inf_le_right
 
 omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {K : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.normalizer (K : Set G)) : K.map (MulAut.conj c).toMonoidHom = K := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hc y).mp hy
-  · intro hx
-    refine ⟨c⁻¹ * x * c, ?_, by group⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hc) x).mp hx
-    simpa using this
-
-omit [Finite G] in
 theorem le_normalizer_of_commutator_le {K P : Subgroup G} (hQP : blockQ K ≤ P)
     (hc : ⁅P, K⁆ ≤ blockQ K) : K ≤ Subgroup.normalizer (P : Set G) := by
   have key : ∀ k ∈ K, ∀ p ∈ P, k * p * k⁻¹ ∈ P := by
@@ -166,26 +156,19 @@ theorem exists_maximal_ef1Class {K N : Subgroup G} (_hK : IsFooteBlock K K)
   have hQ2 : IsPGroup 2 (blockQ K) := C1.blockQ_isPGroup K
   have hQC : blockQ K ≤ centralizerModTwoCore K := by
     intro q hq
-    refine mem_centralizerModTwoCore_iff.mpr ⟨Subgroup.le_normalizer (C1.blockQ_le K hq),
+    refine mem_centralizerModTwoCore_iff.mpr ⟨Subgroup.le_normalizer (Setup.Campbell.blockQ_le_self K hq),
       fun y hy => ?_⟩
     have hq' : q * y * q⁻¹ ∈ K := by
-      have hqK := C1.blockQ_le K hq
+      have hqK := Setup.Campbell.blockQ_le_self K hq
       exact K.mul_mem (K.mul_mem hqK hy) (K.inv_mem hqK)
     have : q * y * q⁻¹ * y⁻¹ = q * (y * q⁻¹ * y⁻¹) := by group
     rw [this]
     exact (blockQ K).mul_mem hq ((Subgroup.mem_normalizer_iff.mp
       (C1.le_normalizer_blockQ K hy) _).mp ((blockQ K).inv_mem hq))
-  have hKQ : K ⊔ blockQ K = K := sup_eq_left.mpr (C1.blockQ_le K)
+  have hKQ : K ⊔ blockQ K = K := sup_eq_left.mpr (Setup.Campbell.blockQ_le_self K)
   have h0 : EF1Class K (blockQ K) := ⟨hQ2, le_rfl, hQC, N, hN, by rw [hKQ]; exact hKN, hsub⟩
   obtain ⟨P, -, hPmax⟩ := Set.Finite.exists_le_maximal (Set.toFinite {P | EF1Class K P}) h0
   exact ⟨P, hPmax.1, fun P' hP' hPP' => (le_antisymm (hPmax.2 hP' hPP') hPP')⟩
-
-theorem blockU_le_blockQ (K : Subgroup G) : blockU K ≤ blockQ K := by
-  refine (Subgroup.commutator_le).mpr fun q hq k hk => ?_
-  have e : ⁅q, k⁆ = q * (k * q⁻¹ * k⁻¹) := by rw [commutatorElement_def]; group
-  rw [e]
-  exact (blockQ K).mul_mem hq ((Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockQ K hk) _).mp
-    ((blockQ K).inv_mem hq))
 
 namespace EF1Class
 
@@ -208,9 +191,9 @@ theorem K_le_normalizer : K ≤ Subgroup.normalizer (P : Set G) :=
 
 theorem ne_bot (hK : IsFooteBlock K K) : P ≠ ⊥ := by
   intro hbot
-  obtain ⟨u, hu, hz⟩ := _root_.IsConcreteLE.exists_of_lt hK.chief.1
+  obtain ⟨u, hu, hz⟩ := _root_.exists_mem_notMem_of_lt hK.chief.1
   have hu1 : u = 1 := by
-    have := hP.2.1 (blockU_le_blockQ K hu)
+    have := hP.2.1 (blockU_le_blockQ_aux K hu)
     rw [hbot] at this
     exact (Subgroup.mem_bot).mp this
   exact hz (hu1 ▸ Subgroup.one_mem _)
@@ -228,7 +211,7 @@ theorem ef1_isSubnormal_normalizer {K P : Subgroup G} (hKB : InFooteB K) (hP : E
     obtain ⟨c, hcC, hPc⟩ := hS.exists_conj hT
     have hcK : c ∈ Subgroup.normalizer (K : Set G) := (mem_centralizerModTwoCore_iff.mp hcC).1
     have h1 := CFSG.Open.IsSubnormal.map (MulAut.conj c).toMonoidHom hSK.subnormal
-    rwa [map_conj_eq_of_mem_normalizer hcK, Subgroup.map_equiv_normalizer_eq, ← hPc] at h1
+    rwa [CFSG.map_conj_eq_self hcK, Subgroup.map_equiv_normalizer_eq, ← hPc] at h1
   · have hlt : P < T := lt_of_le_of_ne hPT hPeq
     have hPstar := lt_inf_normalizer hlt hT.isPGroup
     set Pst := T ⊓ Subgroup.normalizer (P : Set G) with hPst
@@ -254,7 +237,7 @@ theorem mem_centralizerModTwoCore_of_isFooteBlock {X L N : Subgroup G} (hL : IsF
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 N
   have hhN : h ∈ N := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 N hhH
   have hKh := isFooteBlock_map hL (MulAut.conj h)
-  rw [map_conj_eq_of_mem_normalizer hhX] at hKh
+  rw [CFSG.map_conj_eq_self hhX] at hKh
   by_cases hne : L = L.map (MulAut.conj h).toMonoidHom
   ·
     have hhK : h ∈ Subgroup.normalizer (L : Set G) := by
@@ -315,7 +298,7 @@ theorem mem_centralizerModTwoCore_of_isFooteBlock {X L N : Subgroup G} (hL : IsF
       exact Subtype.ext hxy
     have hperf : ⁅hatIn N L, hatIn N L⁆ = hatIn N L := by
       have := isPerfect_of_block hK
-      exact commutator_eq_of_isPerfect (Group.IsPerfect.ofSurjective (hatMap_surjective hLN))
+      exact Sec6.commutator_self_eq_of_isPerfect (Group.IsPerfect.ofSurjective (hatMap_surjective hLN))
     have hbot : hatIn N L = ⊥ := by
       rw [← hperf, Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro a ha

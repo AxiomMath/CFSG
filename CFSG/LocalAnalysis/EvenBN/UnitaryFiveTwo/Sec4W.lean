@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4Y
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckW
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -244,7 +245,7 @@ theorem W_inf_H
   · rintro _ ⟨ζ, hζ, rfl⟩
     have hF : d.ι ζ ∈ d.F := d.ZX₄_le_F ⟨ζ, hζ, rfl⟩
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨h.Y_eq_E₂ ▸ h.F_le_E₂ hF, ?_⟩,
-      h.withT_F_le_H (mem_sup_left hF)⟩
+      h.withT_F_le_H (Subgroup.mem_sup_left hF)⟩
     rintro _ ⟨σ, hσ, rfl⟩
     rw [← map_mul, ← map_mul, ZX₄sub_comm hζ hσ]
 

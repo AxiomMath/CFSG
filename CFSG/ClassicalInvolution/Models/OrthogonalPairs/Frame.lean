@@ -3,6 +3,7 @@ module
 public import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Transvection
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -451,3 +452,122 @@ theorem map_La (F : Frame Q) {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMa
 end Frame
 
 end CFSG.ClassicalInvolution.Models.OrthogonalPairs
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.Gaps
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open QuadraticMap
+open scoped commutatorElement MatrixGroups
+variable {K : Type} {V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
+
+omit [Finite K] [FiniteDimensional K V] in
+public theorem mem_perp_frame_iff (F : Models.OrthogonalPairs.Frame Q) {x : V} :
+    x ∈ F.perp ↔ polar Q x F.e₁ = 0 ∧ polar Q x F.f₁ = 0 ∧ polar Q x F.e₂ = 0 ∧
+      polar Q x F.f₂ = 0 := by
+  rw [Frame.mem_perp_iff, Frame.coords_apply]
+  constructor
+  · intro h
+    have h00 := congrFun (congrFun h 0) 0
+    have h01 := congrFun (congrFun h 0) 1
+    have h10 := congrFun (congrFun h 1) 0
+    have h11 := congrFun (congrFun h 1) 1
+    simp at h00 h01 h10 h11
+    exact ⟨h11, h00, h10, h01⟩
+  · rintro ⟨h1, h2, h3, h4⟩
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [h1, h2, h3, h4]
+
+end CFSG.ClassicalInvolution.RouteD.Gaps
+
+namespace CFSG.LieType.HighestRoot
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open scoped MatrixGroups
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem swap_La_incl (fr : Frame Q) (A : SL(2, K)) (X : Matrix (Fin 2) (Fin 2) K) :
+    fr.swap.La A (fr.incl X) = fr.incl (X * sigmaLin (A : Matrix (Fin 2) (Fin 2) K)) := by
+  rw [Frame.La_swap_apply, Frame.embLin_apply_eq, Frame.coords_incl, sub_self, add_zero]
+  rfl
+
+end CFSG.LieType.HighestRoot
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open scoped MatrixGroups
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
+
+public theorem Frame.e₁_eq_incl (fr : Frame Q) : fr.e₁ = fr.incl !![1, 0; 0, 0] := by
+  simp [Frame.incl_apply]
+
+end CFSG.ClassicalInvolution.ModelFacts
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.T7O
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open scoped MatrixGroups
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V} (fr : Frame Q)
+
+public theorem La_fix_perp (A : SL(2, F)) {r : V} (hr : r ∈ fr.perp) : fr.La A r = r :=
+  Frame.La_apply_of_coords_eq_zero fr A ((Frame.mem_perp_iff fr).mp hr)
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.T7O
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.O264
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open scoped MatrixGroups
+set_option autoImplicit false
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} (F : Frame Q)
+
+public theorem swap_La_of_mem_perp (A : SL(2, K)) {v : V} (hv : v ∈ F.perp) : F.swap.La A v = v := by
+  rw [← F.perp_swap] at hv
+  exact F.swap.La_apply_of_coords_eq_zero A (F.swap.mem_perp_iff.mp hv)
+
+end CFSG.ClassicalInvolution.Q3.TL4.O264
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.T7O
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open scoped MatrixGroups
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V} (fr : Frame Q)
+
+public theorem La_mem_span (A : SL(2, F)) {s : V} (hs : s ∈ fr.span) : fr.La A s ∈ fr.span := by
+  obtain ⟨X, rfl⟩ := hs
+  rw [Frame.La_apply_incl]
+  exact ⟨_, rfl⟩
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.T7O
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.T7O
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open scoped MatrixGroups
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V} (fr : Frame Q)
+
+public theorem swap_La_mem_span (A : SL(2, F)) {s : V} (hs : s ∈ fr.span) :
+    fr.swap.La A s ∈ fr.span := by
+  have := La_mem_span fr.swap A (by rwa [Frame.span_eq_swap_span])
+  rwa [Frame.span_eq_swap_span] at this
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.T7O
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open Matrix
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem sigmaLin_one : sigmaLin (1 : Matrix (Fin 2) (Fin 2) F) = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [sigmaLin_apply]
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15
+
+namespace CFSG.ClassicalInvolution.Balance.Bootstrap
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open scoped MatrixGroups
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
+
+public theorem La_neg_one_of_mem_perp (fr : Frame Q) {x : V} (hx : x ∈ fr.perp) :
+    fr.La (-1) x = x := by
+  rw [Frame.La_neg_one_apply, (Frame.mem_perp_iff fr).mp hx]
+  simp
+
+end CFSG.ClassicalInvolution.Balance.Bootstrap

@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.J2Cover.M22LamN
 public import Certificates.Kernel.J2Cover.M22Tr
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Bool
+import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -14,28 +17,14 @@ open CFSG.KC.Enum CFSG.KS CFSG.KC.J2Models
 open CFSG.Monster.B.Co2.Native
 open CFSG.ComponentClassification.J2Cover.Models
 
-private theorem strictN_lam (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem strictB_lam (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bAnd_lam {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
 private theorem brec_ite (c : Bool) :
     Bool.rec (motive := fun _ => Nat) (nat_lit 0) (nat_lit 128) c = if c = true then 128 else 0 := by
   cases c <;> rfl
 
-theorem mask_pow (w : Nat) : mask w = 2 ^ w - 1 := by
-  change (1 <<< w) - 1 = 2 ^ w - 1
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
 theorem testBit_pg {w P x c : Nat} (hc : c < w) :
     (pg w (mask w) P x).testBit c = P.testBit (w * x + c) := by
   change ((P >>> (w * x)) &&& mask w).testBit c = _
-  rw [mask_pow, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
+  rw [CFSG.KC.L34Syl.SB.mask_eq, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
   simp [hc]
 
 theorem testBit_fld1 (x o : Nat) : (Nat.land (Nat.shiftRight x o) (nat_lit 1)).testBit 0 = x.testBit o := by
@@ -63,9 +52,6 @@ theorem lane_hi {v : Nat} (c : Bool) (hv : v < 128) :
     rw [h1]
     rfl
 
-theorem testBit_nxor (x y i : Nat) : (Nat.xor x y).testBit i = (x.testBit i ^^ y.testBit i) :=
-  Nat.testBit_xor x y i
-
 theorem mtK_lt (a d : Nat) : mtK a d < 128 := by
   unfold mtK
   cases Nat.blt a 128
@@ -81,8 +67,8 @@ theorem bi_spec {a : Nat} (ha : a < 128) :
       fld(LTP 3, Nat.shiftLeft a (nat_lit 3), nat_lit 255) = itK a ∧ itK a < 128 := by
   have h := CFSG.KC.Co3Bfs.cover_of_blocks (by norm_num) (by norm_num) ch10022BI.all a ha
   unfold fBIP fBI at h
-  obtain ⟨h1, h⟩ := bAnd_lam h
-  obtain ⟨h2, h3⟩ := bAnd_lam h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h
   have e2 := Nat.eq_of_beq_eq_true h2
   refine ⟨Nat.eq_of_beq_eq_true h1, e2, ?_⟩
   rw [← e2]
@@ -95,8 +81,8 @@ theorem si_spec {i : Nat} (hi : i < 4725) :
           else 0 := by
   have h := CFSG.KC.Co3Bfs.cover_of_blocks (by norm_num) (by norm_num) ch10022SI.all i hi
   unfold fSIP fSI at h
-  rw [strictB_lam, strictB_lam] at h
-  obtain ⟨h1, h2⟩ := bAnd_lam h
+  rw [Raw.strictB_eq, Raw.strictB_eq] at h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   have hs : pg 13 (mask 13) ACP i < 128 := Nat.le_of_ble_eq_true h1
   refine ⟨hs, ?_⟩
   rw [(bi_spec hs).2.1, brec_ite] at h2
@@ -136,7 +122,7 @@ theorem lt_spec {x y : Nat} (hx : x < 128) (hy : y < 128) :
   unfold fLTP fLT at h
   rw [e1, e2, e3] at h
   beta_reduce at h
-  rw [strictB_lam, (bi_spec hy).1, brec_ite] at h
+  rw [Raw.strictB_eq, (bi_spec hy).1, brec_ite] at h
   exact Nat.eq_of_beq_eq_true h
 
 theorem stL_bit {i p : Nat} (q : Nat) (hi : i < 4725) (hp : p < 128) :
@@ -149,9 +135,9 @@ theorem stL_bit {i p : Nat} (q : Nat) (hi : i < 4725) (hp : p < 128) :
   have hc := ac_lt q
   have hh := mtK_lt (itK (pg 13 (mask 13) ACP i)) (btK p)
   unfold stL
-  rw [strictN_lam]
-  rw [hS, lane_lo _ hsi, strictN_lam]
-  rw [lt_spec hsi hp, lane_lo _ hh, testBit_nxor, testBit_nxor, lane_hi _ hsi, lane_hi _ hh,
+  rw [QMdlK.strictN_q]
+  rw [hS, lane_lo _ hsi, QMdlK.strictN_q]
+  rw [lt_spec hsi hp, lane_lo _ hh, CFSG.testBit_nxor, CFSG.testBit_nxor, lane_hi _ hsi, lane_hi _ hh,
     testBit_fld1]
   have e : Nat.add (Nat.shiftLeft (mtK (itK (pg 13 (mask 13) ACP i)) (btK p)) (nat_lit 7))
       (pg 13 (mask 13) ACP q) = 128 * mtK (itK (pg 13 (mask 13) ACP i)) (btK p) +

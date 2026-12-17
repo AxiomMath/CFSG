@@ -203,3 +203,14 @@ theorem isEmpty_quotient_wreath {P : Type*} [Group P] [Finite P] {a c d : P}
   omega
 
 end CFSG.RankThree.PartTwo.Sec11
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
+
+public theorem vec_sum : ∀ v : Fin 3 → ZMod 3,
+    (v 0).val • (Pi.single 0 1 : Fin 3 → ZMod 3) + (v 1).val • (Pi.single 1 1 : Fin 3 → ZMod 3) +
+      (v 2).val • (Pi.single 2 1 : Fin 3 → ZMod 3) = v := by
+  decide
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK432

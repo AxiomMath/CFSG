@@ -44,21 +44,6 @@ section Projective
 
 variable {T : Type*} [Group T]
 
-theorem conj_injective_of_center_eq_bot (h : Subgroup.center T = ⊥) :
-    Function.Injective (MulAut.conj : T →* MulAut T) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ Subgroup.center T := by
-    rw [Subgroup.mem_center_iff]
-    intro t
-    have h1 := DFunLike.congr_fun hg t
-    rw [MulAut.conj_apply] at h1
-    have h2 : g * t * g⁻¹ = t := h1
-    calc t * g = (g * t * g⁻¹) * g := by rw [h2]
-      _ = g * t := by group
-  rw [h] at hmem
-  exact hmem
-
 variable {B : Subgroup (MulAut T)}
 
 theorem conj_mem_inf_centralizer (hB : (MulAut.conj : T →* MulAut T).range ≤ B) {a n : T}

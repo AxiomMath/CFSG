@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Prop121.Rec6
 public import CFSG.GH74.GLS.C3.Prop121.Rec5Abs
 public import CFSG.GH74.GLS.C3.Prop121.Rec5Ord8
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

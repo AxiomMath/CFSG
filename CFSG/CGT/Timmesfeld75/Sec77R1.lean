@@ -80,7 +80,7 @@ theorem Sec6Ctx.mul_mem_classD_of_data (h66 : Sec66) (h62 : Sec62) (h63 : Sec63)
     have h4 : a * a' * t * (a * a')⁻¹ = t := congrArg Subtype.val h3
     calc a * a' * t = (a * a' * t * (a * a')⁻¹) * (a * a') := by group
       _ = t * (a * a') := by rw [h4]
-  have htt : t * t = 1 := elemAbelian_mul_self hTab htT
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab htT
   have hab2 : (a * b) ^ 2 = a * a' * t := by
     have e1 : (a * b) ^ 2 = a * (b * a * b) := by
       rw [pow_two]

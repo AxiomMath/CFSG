@@ -2,6 +2,8 @@ module
 
 import CFSG.Goldschmidt.Steps.Sec84b
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -72,7 +74,7 @@ theorem card_le_sq {P E : Subgroup G} {p : ℕ} (hp : p.Prime) {b t : G}
     (hc₂ : IsCyclic (P ⊓ Subgroup.centralizer ({b * t} : Set G) : Subgroup G))
     (hEP : E ≤ P) (hE : ∀ x ∈ E, x ^ p = 1) : Nat.card E ≤ p ^ 2 := by
   have hbP : b ∈ Subgroup.normalizer (P : Set G) :=
-    mem_normalizer_of_conj_le fun x hx => by
+    uc611_fus_mem_normalizer_of_conj_le fun x hx => by
       have h := hb x hx
       have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
       rw [hbi] at h ⊢

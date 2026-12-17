@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.BaseActionAlternatives
 public import CFSG.Dihedral.DihedralFusionStepReplacement
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -68,7 +69,7 @@ theorem modelBaseNormalizer_order_two_step_replacement [Finite G]
     apply IsPGroup.of_card (n := 1)
     rw [← Nat.card_congr (modelBaseNormalizerQuotientEquiv S e).toEquiv, hcard]
     rfl
-  obtain ⟨s, hs, hsg⟩ := CFSG.GorensteinWalter.hom_to_pGroup_image_on_sylow
+  obtain ⟨s, hs, hsg⟩ := image_on_sylow_of_pGroup
     htwo f.rangeRestrict (modelBaseNormalizerSylow S e) ⟨g, hg⟩
   have hsS : s.val ∈ (S : Subgroup G) := by
     rw [modelBaseNormalizerSylow_coe] at hs

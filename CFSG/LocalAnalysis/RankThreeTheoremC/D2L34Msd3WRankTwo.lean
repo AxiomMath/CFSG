@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WFusion
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WY
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WNoncycD
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WThompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -93,7 +98,7 @@ theorem D2L34SideCtx3.hasGoodE9_closure_pair (h : D2L34SideCtx3 G d P M A H R Rb
         exact (mem_preAutM hU hMN).2 ⟨hx₂M, Subgroup.mem_iSup_of_mem L₂
           (Subgroup.mem_iSup_of_mem h₂ hL₂)⟩)
   exact h.hasGoodE9_of_le_preAutM_iSup hMN hI hcard hC3 hYn hXM
-    (isPGroup_three_closure_pair hcomm ho₁ ho₂) hXY
+    (RankThree.PartTwo.Sec11.Item1115Bypass.isPGroup_closure_pair hcomm ho₁ ho₂) hXY
     (not_isCyclic_closure_pair hMN hI h₁ h₂ hne hx₁M hx₂M hcomm ho₁ ho₂ hL₁ hL₂ h₁1 h₂1)
 
 end Ctx
@@ -217,8 +222,8 @@ theorem center3_of_pairData3W
     omega
   have hEUp : IsPGroup 3 (E ⊓ U : Subgroup G) := hWp.to_le (inf_le_right.trans hUW)
   have hEUel : IsElemAbelian 3 (E ⊓ U : Subgroup G) :=
-    CFSG.AGLEmbeddingD2.Tits.MsidePrelim.isElemAbelian_of_le hEel inf_le_left
-  obtain ⟨E₁, hE₁le, hE₁el, hE₁9⟩ := exists_E9_le_of_not_isCyclic hEUp
+    IsElemAbelian.mono hEel inf_le_left
+  obtain ⟨E₁, hE₁le, hE₁el, hE₁9⟩ := SmallRankE3.p622_exists_elemAbelian_nine hEUp
     (not_isCyclic_of_isElemAbelian hEUel (by rw [show (3 : ℕ) ^ 2 = 9 by norm_num]; exact hEU))
   have hgoodU : HasGoodE9 M U :=
     ctx.hasGoodE9_of_le_E27 (hE₁le.trans inf_le_right) (hE₁le.trans inf_le_left) hE₁el hE₁9
@@ -278,12 +283,12 @@ theorem center3_of_coprime_centralizer3W
     obtain ⟨C₁, C₂, hdat⟩ := exists_ffPairData3_free hN ffGroupStep3Free ctx hT hNT hU' I hMN'
       hcard hJM hSyl hperm hI
     obtain ⟨hle, -, -⟩ := conjClosure_isTwoReducedIn_of_charTwo hT hF (le_refl _)
-    have hVT : V ≤ T := hle.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT))
+    have hVT : V ≤ T := hle.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT))
     have hBS : autI hU' (baum T) ≤ autI hU' (thompsonJ M) :=
       autI_baum_le_autI_thompsonJ hMN' hT hVT hI hJM (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT)
         hperm
     have hSylB : IsSylowTwoOf (autI hU' (baum T)) (autI hU' (thompsonJ M)) :=
-      isSylowTwoOf_of_le_of_le hSyl (autI_mono hU' (thompsonJ_le_baum T)) hBS
+      H13.F431.D4q.StdLoc.syl_of_le hSyl (autI_mono hU' (C1GN.thompsonJ_le_baum T)) hBS
         (isPGroup_autI hU' (hT.2.1.to_le (C1GN.baum_le T)))
     exact center3_of_pairData3W ctx hR9 hT hNT hMN' hI hcard hSylB hJM hC3 hdat
 

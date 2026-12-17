@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
 import CFSG.FeitThompson.Local.NormalSubgroupCentralPrimeTorsion
 import CFSG.FeitThompson.Foundations.CentralExtensionNilpotent
 import CFSG.FeitThompson.Foundations.HallLiftThroughNormalPi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 open Subgroup
 
@@ -58,7 +60,7 @@ theorem le_torsionBy {H K : Subgroup P} [IsMulCommutative H] (hHK : K ≤ H)
 
 theorem natCard_of_mulEquiv_pi {E : Subgroup P}
     (e : ↥E ≃* (Fin d → Multiplicative (ZMod p))) : Nat.card E = p ^ d := by
-  rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod]
+  rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame]
 
 theorem pow_eq_one_of_mulEquiv_pi {E : Subgroup P}
     (e : ↥E ≃* (Fin d → Multiplicative (ZMod p))) {x : P} (hx : x ∈ E) : x ^ p = 1 := by
@@ -157,7 +159,7 @@ theorem exists_controlled_normal_plane (hp : p.Prime) (hP : Nat.card P = p ^ a) 
     have hBD : comap f Qbar ≤ torsionBy A p :=
       calc comap f Qbar ≤ comap f (map f (torsionBy A p)) := comap_mono hQD
         _ = torsionBy A p := comap_map_eq_self (by rw [hker]; exact hZD)
-    refine ⟨comap f Qbar, hBD.trans hDA, (normal_of_le_center hQcen).comap f, ?_,
+    refine ⟨comap f Qbar, hBD.trans hDA, (Subgroup.normal_of_le_center hQcen).comap f, ?_,
       Or.inr ⟨hZcard, ?_⟩⟩
     · refine nonempty_mulEquiv_pi_of_le_of_card (A := A) hp (hBD.trans hDA)
         (fun x hx => hDexp x (hBD hx)) ?_
@@ -169,7 +171,7 @@ theorem exists_controlled_normal_plane (hp : p.Prime) (hP : Nat.card P = p ^ a) 
       (n := 2) (by rw [hk]; exact pow_dvd_pow p hk2)
     refine ⟨map (torsionBy (center P) p).subtype K,
       (map_subtype_le K).trans ((torsionBy_le (center P) p).trans hcenterA),
-      normal_of_le_center ((map_subtype_le K).trans (torsionBy_le (center P) p)), ?_,
+      Subgroup.normal_of_le_center ((map_subtype_le K).trans (torsionBy_le (center P) p)), ?_,
       Or.inl (map_subtype_le K)⟩
     refine nonempty_mulEquiv_pi_of_le_of_card (A := A) hp
       ((map_subtype_le K).trans ((torsionBy_le (center P) p).trans hcenterA))

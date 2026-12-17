@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3FiveMat
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicExc
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3FiveR3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -232,7 +233,7 @@ theorem locE1_of_shapeE5 (D : Subgroup (MulAut (LinearFlag.projectiveSL 3 K5))) 
     have h2 : 2 ≤ pRank 2 ↥E := by omega
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ pRank 2 ↥E := Nat.pow_le_pow_right (by norm_num) h2
-  obtain ⟨t, ht, s, hs, ht1, hs1, hts⟩ := GenLocBasic.exists_two_ne_one h4
+  obtain ⟨t, ht, s, hs, ht1, hs1, hts⟩ := exists_ne_one_of_two_lt h4
   have hpow : ∀ x ∈ fixedIn (LinearFlag.projectiveSL 3 K5) (E.map D.subtype), x ^ 8 = 1 := by
     intro x hx
     rw [mem_fixedIn] at hx

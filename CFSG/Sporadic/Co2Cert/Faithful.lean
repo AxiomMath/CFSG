@@ -4,10 +4,10 @@ module
 public import CFSG.Sporadic.Co2Cert.FaithfulBase
 import all CFSG.Sporadic.Co2Cert.FaithfulBase
 
-public import CFSG.Sporadic.Co2Cert.FaithfulCheck
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.SpanningLinearAction
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.Sporadic.Co2.FaithfulK
 
 public section
 
@@ -21,11 +21,11 @@ open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster
 open scoped Matrix
 
 theorem co2A1_sq : co2A1 * co2A1 = 1 := by
-  have h := congrArg (rowsMatrix 22) co2Faithful_check.2.2.2.2.2.2.1
+  have h := congrArg (rowsMatrix 22) CertificateChecks.KernelSpor.Co2Faith.facts.2.2.2.2.2.2.1
   rwa [rowsMatrix_mulRows, rowsMatrix_idRows, rowsMatrix_co2RowsA] at h
 
 theorem co2A2_pow : co2A2 ^ 5 = 1 := by
-  have h := congrArg (rowsMatrix 22) co2Faithful_check.2.2.2.2.2.2.2
+  have h := congrArg (rowsMatrix 22) CertificateChecks.KernelSpor.Co2Faith.facts.2.2.2.2.2.2.2
   rwa [rowsMatrix_powRows, rowsMatrix_idRows, rowsMatrix_co2RowsB] at h
 
 theorem det_co2A1_ne_zero : co2A1.det ≠ 0 := by
@@ -43,7 +43,7 @@ theorem det_co2A2_ne_zero : co2A2.det ≠ 0 := by
 theorem co2Packed_facts {i : ℕ} (hi : i < 2300) :
     co2PackedVecs[i]! < 2 ^ 22 ∧ co2PackedVecs[i]! ≠ 0 ∧
       ∀ j < 2300, co2PackedVecs[i]! = co2PackedVecs[j]! → i = j :=
-  co2Faithful_check.2.1 i hi
+  CertificateChecks.KernelSpor.Co2Faith.facts.2.1 i hi
 
 theorem co2Vec_ne_zero
     {i : ℕ} (hi : i < 2300) : co2Vec i ≠ 0 := by
@@ -61,13 +61,13 @@ theorem rowsMatrix_co2BasisRows_row
     (t : Fin 22) :
     (rowsMatrix 22 co2BasisRows).row t = co2Vec (co2BasisList.getD t 0) := by
   funext j
-  have hs : (t : ℕ) < co2BasisRows.size := by rw [co2Faithful_check.2.2.1]; exact t.2
+  have hs : (t : ℕ) < co2BasisRows.size := by rw [CertificateChecks.KernelSpor.Co2Faith.facts.2.2.1]; exact t.2
   rw [Matrix.row_apply, rowsMatrix_apply, co2Vec_eq (co2BasisList_lt t t.2),
     ← co2BasisRows_get t.2, Array.getElem?_eq_getElem hs, Option.getD_some,
     getElem!_pos co2BasisRows (t : ℕ) hs]
 
 theorem co2Basis_isUnit : IsUnit (rowsMatrix 22 co2BasisRows) := by
-  have h := congrArg (rowsMatrix 22) co2Faithful_check.2.2.2.1
+  have h := congrArg (rowsMatrix 22) CertificateChecks.KernelSpor.Co2Faith.facts.2.2.2.1
   rw [rowsMatrix_mulRows, rowsMatrix_idRows] at h
   exact IsUnit.of_mul_eq_one_right _ h
 
@@ -91,13 +91,13 @@ theorem co2X_span :
 
 theorem co2A1_mulVec
     (i : Fin 2300) : co2A1 *ᵥ co2Vec i = co2Vec (co2Gen 0 i) := by
-  rw [co2Vec_eq i.2, ← rowsMatrix_co2RowsA, rowsMatrix_mulVec, co2Faithful_check.2.2.2.2.1 i i.2,
+  rw [co2Vec_eq i.2, ← rowsMatrix_co2RowsA, rowsMatrix_mulVec, CertificateChecks.KernelSpor.Co2Faith.facts.2.2.2.2.1 i i.2,
     rep_co2Gen (k := 0) (by norm_num) i, ← co2Vec_eq (co2Gen 0 i).2]
 
 theorem co2A2_mulVec
     (i : Fin 2300) : co2A2 *ᵥ co2Vec i = co2Vec (co2Gen 1 i) := by
   rw [co2Vec_eq i.2, ← rowsMatrix_co2RowsB, rowsMatrix_mulVec,
-    co2Faithful_check.2.2.2.2.2.1 i i.2, rep_co2Gen (k := 1) (by norm_num) i,
+    CertificateChecks.KernelSpor.Co2Faith.facts.2.2.2.2.2.1 i i.2, rep_co2Gen (k := 1) (by norm_num) i,
     ← co2Vec_eq (co2Gen 1 i).2]
 
 @[expose] noncomputable def co2GL1 : GL (Fin 22) (ZMod 2) :=

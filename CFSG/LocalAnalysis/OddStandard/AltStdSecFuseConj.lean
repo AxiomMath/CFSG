@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFuseOpen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,17 +15,6 @@ namespace FuseConj
 section PermCore
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
-
-omit [Fintype α] in
-theorem swap_mul_comm_of_mul_self_eq_one {σ : Perm α} (hσ : σ * σ = 1) (a : α) :
-    swap a (σ a) * σ = σ * swap a (σ a) := by
-  have h1 : σ (σ a) = a := by
-    have := congrArg (fun f : Perm α => f a) hσ
-    simpa using this
-  have h2 := swap_apply_apply σ a (σ a)
-  rw [h1, swap_comm] at h2
-  rw [eq_mul_inv_iff_mul_eq] at h2
-  exact h2
 
 omit [Fintype α] [DecidableEq α] in
 theorem mul_self_eq_one_of_orderOf_eq_two {σ : Perm α} (hσ : orderOf σ = 2) : σ * σ = 1 := by
@@ -47,7 +38,7 @@ theorem exists_even_conj_eq {σ : Perm α} (hσ : orderOf σ = 2) (π : Perm α)
   · refine ⟨π * swap a (σ a), ?_, ?_⟩
     · rw [Perm.sign_mul, h, Perm.sign_swap (Ne.symm ha)]
       decide
-    · have hc := swap_mul_comm_of_mul_self_eq_one hσσ a
+    · have hc := swap_mul_comm_of_involution hσσ a
       have hs : swap a (σ a) * σ * (swap a (σ a))⁻¹ = σ := by
         rw [mul_inv_eq_iff_eq_mul, hc]
       calc π * swap a (σ a) * σ * (π * swap a (σ a))⁻¹
@@ -55,12 +46,12 @@ theorem exists_even_conj_eq {σ : Perm α} (hσ : orderOf σ = 2) (π : Perm α)
         _ = π * σ * π⁻¹ := by rw [hs]
 
 theorem natCard_fixedPoints_eq (σ : Perm α) :
-    Nat.card (Function.fixedPoints σ) = Fintype.card α - σ.support.card := by
+    Nat.card (Function.fixedPoints σ) = Fintype.card α - σ.supportFinset.card := by
   rw [Nat.card_eq_fintype_card, Perm.card_fixedPoints, Perm.sum_cycleType]
 
 theorem natCard_fixedPoints_conj (σ π : Perm α) :
     Nat.card (Function.fixedPoints (π * σ * π⁻¹)) = Nat.card (Function.fixedPoints σ) := by
-  rw [natCard_fixedPoints_eq, natCard_fixedPoints_eq, Perm.card_support_conj]
+  rw [natCard_fixedPoints_eq, natCard_fixedPoints_eq, Perm.card_supportFinset_conj]
 
 theorem isConj_of_orderOf_eq_two {σ τ : Perm α} (hσ : orderOf σ = 2) (hτ : orderOf τ = 2)
     (h : Nat.card (Function.fixedPoints σ) = Nat.card (Function.fixedPoints τ)) :
@@ -74,8 +65,8 @@ theorem isConj_of_orderOf_eq_two {σ τ : Perm α} (hσ : orderOf σ = 2) (hτ :
   have e2 : τ.cycleType.sum = τ.cycleType.card * 2 := by rw [h2]; simp
   rw [natCard_fixedPoints_eq, natCard_fixedPoints_eq] at h
   rw [Perm.sum_cycleType] at e1 e2
-  have hσle := Finset.card_le_univ σ.support
-  have hτle := Finset.card_le_univ τ.support
+  have hσle := Finset.card_le_univ σ.supportFinset
+  have hτle := Finset.card_le_univ τ.supportFinset
   have hcard : σ.cycleType.card = τ.cycleType.card := by omega
   rw [Perm.isConj_iff_cycleType_eq]
   calc σ.cycleType = Multiset.replicate σ.cycleType.card 2 := h1
@@ -97,10 +88,10 @@ theorem natCard_fixedPoints_eq_mod_four {σ : Perm α} (hσ : orderOf σ = 2)
   rw [hs] at e1
   have he : Even ((Fintype.card α - Fintype.card (Function.fixedPoints σ)) / 2) :=
     (neg_one_pow_eq_one_iff_even (by decide)).1 e1.symm
-  have hd := Perm.two_dvd_card_support hσ2
+  have hd := Perm.two_dvd_card_supportFinset hσ2
   have hc := Perm.card_fixedPoints σ
   rw [Perm.sum_cycleType] at hc
-  have hle := Finset.card_le_univ σ.support
+  have hle := Finset.card_le_univ σ.supportFinset
   rw [Nat.card_eq_fintype_card] at h4 ⊢
   obtain ⟨k, hk⟩ := he
   omega
@@ -108,9 +99,9 @@ theorem natCard_fixedPoints_eq_mod_four {σ : Perm α} (hσ : orderOf σ = 2)
 theorem le_natCard_fixedPoints {σ : Perm α} (X : Finset α) (hX : ∀ i ∉ X, σ i = i) :
     Fintype.card α - X.card ≤ Nat.card (Function.fixedPoints σ) := by
   rw [natCard_fixedPoints_eq]
-  have hsub : σ.support ⊆ X := fun i hi => by
+  have hsub : σ.supportFinset ⊆ X := fun i hi => by
     by_contra hiX
-    exact (Perm.mem_support.1 hi) (hX i hiX)
+    exact (Perm.mem_supportFinset_iff.1 hi) (hX i hiX)
   have := Finset.card_le_card hsub
   omega
 
@@ -148,14 +139,6 @@ section PermFour
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-omit [Fintype α] [DecidableEq α] in
-theorem perm_inv_apply_self (π : Perm α) (x : α) : π⁻¹ (π x) = x := π.symm_apply_apply x
-
-theorem sign_swap_mul_swap {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) :
-    Perm.sign (swap a b * swap c d) = 1 := by
-  rw [Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  decide
-
 omit [Fintype α] in
 theorem swap_mul_swap_apply_of_ne {a b c d x : α} (hxa : x ≠ a) (hxb : x ≠ b) (hxc : x ≠ c)
     (hxd : x ≠ d) : (swap a b * swap c d) x = x := by
@@ -180,27 +163,6 @@ omit [Fintype α] in
 theorem swap_mul_swap_apply_fourth {a b c d : α} (hca : c ≠ a) (hcb : c ≠ b) :
     (swap a b * swap c d) d = c := by
   rw [Perm.mul_apply, swap_apply_right, swap_apply_of_ne_of_ne hca hcb]
-
-omit [Fintype α] in
-theorem swap_mul_swap_mul_self {a b c d : α} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : (swap a b * swap c d) * (swap a b * swap c d) = 1 := by
-  have hcomm : Commute (swap a b) (swap c d) := by
-    refine Perm.Disjoint.commute (fun x => ?_)
-    by_cases hx : x = a ∨ x = b
-    · right
-      rcases hx with rfl | rfl
-      · exact swap_apply_of_ne_of_ne hac had
-      · exact swap_apply_of_ne_of_ne hbc hbd
-    · left
-      push Not at hx
-      exact swap_apply_of_ne_of_ne hx.1 hx.2
-  rw [← pow_two, hcomm.mul_pow, pow_two, pow_two, swap_mul_self, swap_mul_self, mul_one]
-
-omit [Fintype α] in
-theorem conj_swap_mul_swap (τ : Perm α) (a b c d : α) :
-    τ * (swap a b * swap c d) * τ⁻¹ = swap (τ a) (τ b) * swap (τ c) (τ d) := by
-  rw [swap_apply_apply, swap_apply_apply]
-  group
 
 theorem exists_far_decomp {σ : Perm α} (hσ : orderOf σ = 2) (hs : Perm.sign σ = 1)
     (hF : Nat.card (Function.fixedPoints σ) < 4) {a b c d : α} (hab : a ≠ b) (hac : a ≠ c)
@@ -229,13 +191,13 @@ theorem exists_far_decomp {σ : Perm α} (hσ : orderOf σ = 2) (hs : Perm.sign 
   have hπ3 : π (σ r) = d := by simpa using hπ 3
   obtain ⟨τ, hτ⟩ : ∃ τ : Perm α, τ = π * σ * π⁻¹ := ⟨_, rfl⟩
   have hτa : τ a = b := by
-    rw [hτ, Perm.mul_apply, Perm.mul_apply, ← hπ0, perm_inv_apply_self, hπ1]
+    rw [hτ, Perm.mul_apply, Perm.mul_apply, ← hπ0, pinv_apply_self, hπ1]
   have hτb : τ b = a := by
-    rw [hτ, Perm.mul_apply, Perm.mul_apply, ← hπ1, perm_inv_apply_self, hσσ', hπ0]
+    rw [hτ, Perm.mul_apply, Perm.mul_apply, ← hπ1, pinv_apply_self, hσσ', hπ0]
   have hτc : τ c = d := by
-    rw [hτ, Perm.mul_apply, Perm.mul_apply, ← hπ2, perm_inv_apply_self, hπ3]
+    rw [hτ, Perm.mul_apply, Perm.mul_apply, ← hπ2, pinv_apply_self, hπ3]
   have hτd : τ d = c := by
-    rw [hτ, Perm.mul_apply, Perm.mul_apply, ← hπ3, perm_inv_apply_self, hσσ', hπ2]
+    rw [hτ, Perm.mul_apply, Perm.mul_apply, ← hπ3, pinv_apply_self, hσσ', hπ2]
   have hττ : τ * τ = 1 := by
     calc τ * τ = π * (σ * σ) * π⁻¹ := by rw [hτ]; group
       _ = 1 := by rw [hσσ]; group
@@ -245,13 +207,13 @@ theorem exists_far_decomp {σ : Perm α} (hσ : orderOf σ = 2) (hs : Perm.sign 
   have hτF : Nat.card (Function.fixedPoints τ) < 4 := by
     rw [hτ, natCard_fixedPoints_conj]
     exact hF
-  have hww := swap_mul_swap_mul_self hac had hbc hbd
+  have hww := swap_swap_sq hac had hbc hbd
   have hcomm : τ * (swap a b * swap c d) = (swap a b * swap c d) * τ := by
     have h1 := conj_swap_mul_swap τ a b c d
     rw [hτa, hτb, hτc, hτd, swap_comm b a, swap_comm d c] at h1
     exact mul_inv_eq_iff_eq_mul.1 h1
   refine ⟨τ * (swap a b * swap c d), ?_, ?_, ?_, ?_, ?_⟩
-  · rw [Perm.sign_mul, hτs, sign_swap_mul_swap hab hcd, mul_one]
+  · rw [Perm.sign_mul, hτs, GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinAltW.sign_swap_mul_swap hab hcd, mul_one]
   · calc τ * (swap a b * swap c d) * (τ * (swap a b * swap c d))
         = τ * ((swap a b * swap c d) * τ) * (swap a b * swap c d) := by group
       _ = τ * (τ * (swap a b * swap c d)) * (swap a b * swap c d) := by rw [← hcomm]
@@ -302,20 +264,6 @@ theorem exists_conj_perm {y : G} (hy : y ∈ L) {g : Perm (Fin n)} (hg : Perm.si
   rw [h1, map_mul, map_mul, map_inv, ha, MulEquiv.apply_symm_apply]
   rfl
 
-theorem commute_of_perm_commute {x y : G} (hx : x ∈ L) (hy : y ∈ L)
-    (h : ((e ⟨x, hx⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) *
-      ((e ⟨y, hy⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) =
-      ((e ⟨y, hy⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) *
-        ((e ⟨x, hx⟩ : alternatingGroup (Fin n)) : Perm (Fin n))) : x * y = y * x := by
-  have h1 : (⟨x * y, mul_mem hx hy⟩ : L) = ⟨y * x, mul_mem hy hx⟩ := by
-    apply e.injective
-    apply Subtype.ext
-    have e1 : (⟨x * y, mul_mem hx hy⟩ : L) = ⟨x, hx⟩ * ⟨y, hy⟩ := rfl
-    have e2 : (⟨y * x, mul_mem hy hx⟩ : L) = ⟨y, hy⟩ * ⟨x, hx⟩ := rfl
-    rw [e1, e2, map_mul, map_mul]
-    exact h
-  exact congrArg Subtype.val h1
-
 theorem mem_centralizer_rootGroup {x : G} (hx : x ∈ L) (S : Finset (Fin n))
     (hfix : ∀ i ∈ S, ((e ⟨x, hx⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) i = i) :
     x ∈ centralizer (rootGroup e S : Set G) := by
@@ -323,7 +271,7 @@ theorem mem_centralizer_rootGroup {x : G} (hx : x ∈ L) (S : Finset (Fin n))
   intro h hh
   have hh' : h ∈ corr (X := G) e (altSub S) := hh
   obtain ⟨hhL, hhS⟩ := mem_corr.1 hh'
-  refine commute_of_perm_commute e hhL hx ?_
+  refine comm_of_perm_comm e hhL hx ?_
   refine Perm.Disjoint.commute (fun i => ?_)
   by_cases hi : i ∈ S
   · exact Or.inr (hfix i hi)
@@ -372,8 +320,8 @@ theorem rootCover : RootCover := by
   obtain ⟨b, c, d, hbc, hbd, hcd, rfl⟩ := Finset.card_eq_three.1 hT
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at haT
   obtain ⟨hab, hac, had⟩ := haT
-  have hww := swap_mul_swap_mul_self hac had hbc hbd
-  have hws := sign_swap_mul_swap hab hcd
+  have hww := swap_swap_sq hac had hbc hbd
+  have hws := GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinAltW.sign_swap_mul_swap hab hcd
   have hw1 : swap a b * swap c d ≠ 1 := by
     intro h
     have h1 := congrArg (fun f : Perm (Fin n) => f a) h

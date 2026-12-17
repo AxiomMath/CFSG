@@ -413,28 +413,6 @@ theorem componentRoots_eq_rootsOf (hK : K.Facts) {p : ℕ} (hp : 0 < p) {μ : Fi
     obtain ⟨hγk, e⟩ := hmem γ hγC
     exact ⟨hγk, e.trans hβ₀cls.symm⟩
 
-theorem componentRoots_smul_of_isCharConj {χ χ' : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {t : WeylGroup τ} (h : IsCharConj χ χ' t) (i : KernelComponent χ) :
-    ∃ i' : KernelComponent χ', componentRoots χ i = (fun α => t⁻¹ • α) '' componentRoots χ' i' := by
-  obtain ⟨⟨β, hβ⟩, rfl⟩ := Quotient.exists_rep i
-  have htβ : t • β ∈ kernelRoots χ' := (kernelRoots_iff_of_isCharConj h).2 (by
-    rwa [inv_smul_smul])
-  refine ⟨⟦⟨t • β, htβ⟩⟧, ?_⟩
-  ext α
-  constructor
-  · rintro ⟨hα, hαi⟩
-    have htα : t • α ∈ kernelRoots χ' := (kernelRoots_iff_of_isCharConj h).2 (by
-      rwa [inv_smul_smul])
-    refine ⟨t • α, ⟨htα, ?_⟩, inv_smul_smul t α⟩
-    rw [mk_eq_mk_iff_of_isCharConj h htα htβ]
-    simp only [inv_smul_smul]
-    exact hαi
-  · rintro ⟨γ, ⟨hγ, hγi⟩, rfl⟩
-    have hk := (kernelRoots_iff_of_isCharConj h).1 hγ
-    refine ⟨hk, ?_⟩
-    have := (mk_eq_mk_iff_of_isCharConj h hγ htβ).1 hγi
-    simpa only [inv_smul_smul] using this
-
 end Classes
 
 section Normal
@@ -511,44 +489,13 @@ theorem rootsOf_eq_parabolicRoots {C : Set (Option (Fin τ.rank))} (hC : none �
       exact ⟨n, hn, Or.inr (by rw [← e, neg_neg])⟩
 
 omit K in
-theorem even_iform_self (x : Fin τ.rank → ℤ) : Even (iform x x) := by
-  classical
-  have key : ∀ s : Finset (Fin τ.rank),
-      Even (iform (∑ k ∈ s, x k • (Pi.single k 1 : Fin τ.rank → ℤ))
-        (∑ k ∈ s, x k • (Pi.single k 1 : Fin τ.rank → ℤ))) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty =>
-      simp only [Finset.sum_empty]
-      exact ⟨0, by simp [iform]⟩
-    | insert k s hk ih =>
-      rw [Finset.sum_insert hk]
-      set y := ∑ k ∈ s, x k • (Pi.single k 1 : Fin τ.rank → ℤ)
-      rw [iform_add_left, iform_add_right, iform_add_right, iform_smul_left, iform_smul_right,
-        iform_smul_left, iform_smul_right, iform_single_single, iform_comm y]
-      obtain ⟨m, hm⟩ := ih
-      exact ⟨m + x k * iform (Pi.single k 1) y + x k * x k * τ.symmetrizer k k, by
-        rw [hm]; ring⟩
-  have hx : x = ∑ k, x k • (Pi.single k 1 : Fin τ.rank → ℤ) := by
-    funext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  rw [hx]
-  exact key Finset.univ
-
-omit K in
-theorem eq_zero_of_iform_self {x : Fin τ.rank → ℤ} (h : iform x x = 0) : x = 0 := by
-  by_contra hx
-  have := iform_self_pos hx
-  omega
-
-omit K in
 theorem eq_zero_or_eq_zero_of_simplyLaced (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {c₁ c₂ : Fin τ.rank → ℤ} (h0 : iform c₁ c₂ = 0) (hr : IsRoot τ (c₁ + c₂)) :
     c₁ = 0 ∨ c₂ = 0 := by
-  have h2 := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hr
+  have h2 := Dickson.Sec6.I1431.excOth_iform_self hτ hr
   rw [iform_add_left, iform_add_right, iform_add_right, h0, iform_comm c₂ c₁, h0] at h2
-  obtain ⟨m₁, hm₁⟩ := even_iform_self c₁
-  obtain ⟨m₂, hm₂⟩ := even_iform_self c₂
+  obtain ⟨m₁, hm₁⟩ := StandardType.ExcFramesHalf.even_iform_self_local c₁
+  obtain ⟨m₂, hm₂⟩ := StandardType.ExcFramesHalf.even_iform_self_local c₂
   have hn₁ : 0 ≤ iform c₁ c₁ := by
     by_cases h : c₁ = 0
     · rw [h]; simp [iform]
@@ -558,8 +505,8 @@ theorem eq_zero_or_eq_zero_of_simplyLaced (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = 
     · rw [h]; simp [iform]
     · exact (iform_self_pos h).le
   rcases (by omega : iform c₁ c₁ = 0 ∨ iform c₂ c₂ = 0) with h | h
-  · exact Or.inl (eq_zero_of_iform_self h)
-  · exact Or.inr (eq_zero_of_iform_self h)
+  · exact Or.inl (StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h)
+  · exact Or.inr (StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h)
 
 theorem split_of_simplyLaced (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     (S₁ S₂ : Set (Option (Fin τ.rank))) (hS : ∀ x ∈ S₁, ∀ y ∈ S₂, x ≠ y ∧ ¬ K.Adj x y)
@@ -700,8 +647,8 @@ theorem split_F4 (S₁ S₂ : Set (Option (Fin Tag.F4.rank)))
   rw [iform_add_left, iform_add_right, iform_add_right, h0, iform_comm c₂ c₁, h0] at hβ
   have hp₁ := iform_self_pos hc₁
   have hp₂ := iform_self_pos hc₂
-  obtain ⟨m₁, hm₁⟩ := even_iform_self c₁
-  obtain ⟨m₂, hm₂⟩ := even_iform_self c₂
+  obtain ⟨m₁, hm₁⟩ := StandardType.ExcFramesHalf.even_iform_self_local c₁
+  obtain ⟨m₂, hm₂⟩ := StandardType.ExcFramesHalf.even_iform_self_local c₂
   have e₁ : iform c₁ c₁ = 2 := by omega
   have e₂ : iform c₂ c₂ = 2 := by omega
   set s2 : Option (Fin Tag.F4.rank) := some ⟨2, by decide⟩

@@ -129,7 +129,7 @@ theorem tim79aIdentConnectedStatement_of_inputs (hL2 : CFSG.RankThree.GF2n.Tim81
     exact hab (h.is_comm.comm a b)
   have hZ : Subgroup.center (XbarZ V H) = ⊥ :=
     TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnab'
-  have hP : pCore 2 (XbarZ V H) = ⊥ := CFSG.CGT.PushingUp.pCore_eq_bot_of_isSimpleGroup hnab
+  have hP : pCore 2 (XbarZ V H) = ⊥ := CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hnab
   have hΔ := transvectionHyp_of_connected hL2 hsetup hP hZ hms hconn
   set Δ : Set (Subgroup (XbarZ V H)) :=
     {A | ∃ d ∈ Dtilde V H, A = Subgroup.closure (rootSet (Dtilde V H) d)} with hΔdef

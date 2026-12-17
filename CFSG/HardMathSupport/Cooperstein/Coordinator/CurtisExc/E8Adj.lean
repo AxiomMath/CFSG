@@ -128,7 +128,7 @@ theorem span_all_roots {α : Fin Tag.E8.rank → ℤ} (hα : IsRoot .E8 α) :
 theorem span_hVec (i : Fin Tag.E8.rank) : hVec .E8 F i ∈ spanθ F := by
   have h1 := orbitSpan_stable (adjRep F) (rootVec .E8 F e8Theta) (yC .E8 (ZMod 2) i 1)
     (span_all_roots (isRoot_single .E8 i))
-  rw [adjRep_yC, map_one, yOp_rootVec_single_eq] at h1
+  rw [adjRep_yC, map_one, LieType.Chevalley.yOp_apply_rootVec_single] at h1
   have h2 := span_all_roots (F := F) (isRoot_single .E8 i)
   have h3 := span_all_roots (F := F) (isRoot_neg_single .E8 i)
   have := sub_mem (sub_mem h1 h2) h3
@@ -140,7 +140,7 @@ theorem orbitSpan_adj : spanθ F = ⊤ := by
     (fun c _ h => Submodule.smul_mem _ c h) span_hVec (fun α => ?_) v
   by_cases hα : IsRoot .E8 α
   · exact span_all_roots hα
-  · rw [rootVec_eq_zero hα]; exact zero_mem _
+  · rw [Blueprint.Chevalley.rootVec_of_not_isRoot hα]; exact zero_mem _
 
 end Span
 
@@ -154,10 +154,10 @@ theorem isSimpleRep_adj : IsSimpleRep (adjRep F) :=
 
 omit [CharP F 2] in
 theorem rootVec_theta_ne_zero : rootVec .E8 F e8Theta ≠ 0 := by
-  rw [rootVec_eq_single isRoot_theta]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot isRoot_theta]
   intro h
   have := congrArg (fun v : AdjMod F => v (Sum.inr ⟨e8Theta, isRoot_theta⟩)) h
-  rw [Finsupp.single_eq_same, Finsupp.zero_apply] at this
+  rw [Finsupp.single_eq_same, zero_apply] at this
   exact one_ne_zero this
 
 theorem rootVec_theta_mem_fixU : rootVec .E8 F e8Theta ∈ e8Datum.fixU (adjRep F) := by
@@ -205,7 +205,7 @@ theorem heckeT_adj_theta_of_ne {i : Fin Tag.E8.rank} (hi : i ≠ n8) :
     e8Datum.heckeT (adjRep F) i (rootVec .E8 F e8Theta) = 0 := by
   rw [heckeT_adj, weylElt_one_rootVec i isRoot_theta, reflect_theta_of_ne i hi,
     xOp_one_rootVec_of_ne i isRoot_theta (theta_ne_single i) (theta_ne_neg_single i),
-    rootVec_eq_zero (not_isRoot_theta_add i), add_zero]
+    Blueprint.Chevalley.rootVec_of_not_isRoot (not_isRoot_theta_add i), add_zero]
   exact rootVec_add_self _
 
 theorem heckeT_adj_theta_n8 :

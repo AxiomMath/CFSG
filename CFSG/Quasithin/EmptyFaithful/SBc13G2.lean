@@ -155,8 +155,8 @@ theorem g_mem_g2_of_theta_shapeTwo (S : Setting146 G T M) {PQ : Subgroup G} (hp5
   have hle := core_shapeTwo S hp hred hdec hK₁ hK₂ hK'le hK'perf hz'U hz'Z hcent'
   have heq : conjSub (g : G)⁻¹ K₂ = K₂ := by
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [card_conjSub']
-  have := CosetGeom.mem_normalizer_of_conjSub_eq heq
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]
+  have := mem_normalizer_of_conjSub_eq_self heq
   exact (Subgroup.inv_mem_iff _).mp this
 
 end SBc13

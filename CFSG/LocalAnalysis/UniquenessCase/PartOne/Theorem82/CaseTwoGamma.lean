@@ -8,6 +8,7 @@ import CFSG.LieType.BorelTits.Basic
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.RankThree.PartOne.S11d.OutCentral
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorSupLeOfCommutatorLeAndNormalize
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

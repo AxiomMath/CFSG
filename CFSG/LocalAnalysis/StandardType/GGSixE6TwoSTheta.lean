@@ -17,7 +17,6 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.SeitzReduction.CrossCharInputs
@@ -36,7 +35,6 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.B1MoreElevenD
 import CFSG.Quasithin.Background.B1MoreElevenF
@@ -44,7 +42,6 @@ import CFSG.Quasithin.Background.B1MoreNineG
 import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -57,20 +54,17 @@ import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
-import Certificates.Certificate3085Base
+import CFSG.Sporadic.Presentation.LyInputs
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -230,7 +224,7 @@ theorem exists_zpow_conj_eq_xr_highRoot {s : EC} (hs : s ∈ sTheta) (h2 : order
     rw [orderOf_xr_highRoot] at h
     simpa [pow_two] using h
   obtain ⟨m, hm | hm⟩ :=
-    CFSG.GroupTheory.mem_closure_pair_of_conj_eq_inv hk2 xr_highRoot_mul_zE_mul_inv hs
+    ComponentClassification.CentralCover.exists_zpow_of_mem_closure_pair hk2 xr_highRoot_mul_zE_mul_inv hs
   · exfalso
     have hdiv : orderOf s ∣ 3 := by
       rw [hm]

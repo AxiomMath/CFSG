@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1517B
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Bridge13
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,7 +30,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem normalSimple_of_hyp1754 (D : Data G) {p : ℕ} (hThin : ThinList13)
     (hp : Hyp1754 D p) : s13_NormalSimple (Bar2 D.M) := by
   intro J hJ
-  obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hJ
+  obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJ
   refine ⟨s13_barImage_normal (hp.2 L hL).1, ?_⟩
   obtain ⟨e⟩ := s13_bar_equiv hL
   rcases (hp.2 L hL).2 with hthin | ⟨n, hU⟩ | hL3
@@ -41,7 +42,7 @@ theorem normalSimple_of_hyp1754 (D : Data G) {p : ℕ} (hThin : ThinList13)
 theorem calC_of_calC_Lp (D : Data G) {p : ℕ} {K : Subgroup G}
     (hK : K ∈ calC (Lp D p)) : K ∈ calC D.M := by
   refine ⟨?_, hK.2.1, hK.2.2⟩
-  exact hK.1.trans (CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf (Lp_le_M D p)
+  exact hK.1.trans (Quasithin.A3.subnormal_of_normal (Lp_le_M D p)
     (s13_Lp_normal D.M p))
 
 theorem not_three_dvd_card_pCoreOf_two (D : Data G) :
@@ -114,7 +115,7 @@ theorem exists_conj_sup_isElemAbelian_permutes {D : Data G} {E₁ E₂ : Subgrou
         (by norm_num) E₂ n
     omega
   · show Permutes (E₁ ⊔ E₂') D.T
-    have hnT : n ∈ D.T := CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf
+    have hnT : n ∈ D.T := Quasithin.F53Push.pCoreOf_le_of_sylow
       (CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mpr D.sylowM) hnO
     have hTn : (D.T.map (MulAut.conj n).toMonoidHom : Subgroup G) = D.T :=
       CFSG.LieType.Steinberg.map_conj_of_mem hnT
@@ -168,8 +169,8 @@ theorem card_normalizer_inf_sylow_of_isL3 {D : Data G} {K : Subgroup G}
   have hKfac : (Nat.card ↥K).factorization 2 = 6 + m := by
     rw [hKcard, show (2:ℕ) ^ 6 * 3 ^ 2 * 5 * 7 * 2 ^ m
         = 2 ^ (6 + m) * (3 ^ 2 * (5 * 7)) by ring]
-    rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+    rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, smul_eq_mul,
       Nat.Prime.factorization Nat.prime_two, Finsupp.single_eq_same, mul_one,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3 ^ 2 * (5 * 7)), add_zero]
   have hScard : Nat.card ↥S = 2 ^ 6 * Nat.card ↥OK := by
@@ -180,7 +181,7 @@ theorem card_normalizer_inf_sylow_of_isL3 {D : Data G} {K : Subgroup G}
   have hOle : OK ≤ S₁ := by
     intro y hy
     rw [Subgroup.mem_subgroupOf]
-    exact CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf hSyl
+    exact Quasithin.F53Push.pCoreOf_le_of_sylow hSyl
       (Subgroup.mem_map_of_mem K.subtype (by simpa [hOKdef] using hy))
   have hS₁eq : S₁ = Sstar.comap π := by
     have hker : π.ker ≤ S₁ := by
@@ -287,28 +288,6 @@ theorem card_normalizer_inf_sylow_of_isL3 {D : Data G} {K : Subgroup G}
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBK).toEquiv).symm
   rw [hBcard, hB₁card]
   rw [hS₁S]
-
-theorem one_le_pRank_three_of_three_dvd_card {B : Subgroup G} (h3 : 3 ∣ Nat.card B) :
-    1 ≤ CFSG.Open.pRank 3 B := by
-  obtain ⟨x, hxord⟩ := exists_prime_orderOf_dvd_card' (G := ↥B) 3 h3
-  have hx3 : (x : ↥B) ^ 3 = 1 := by
-    rw [← hxord]
-    exact pow_orderOf_eq_one _
-  have hzx : IsElemAbelian 3 (Subgroup.zpowers (x : G)) := by
-    rw [Subgroup.zpowers_eq_closure]
-    refine IsElemAbelian.closure_of_commute ?_ ?_
-    · intro a ha b hb
-      rw [Set.mem_singleton_iff] at ha hb
-      rw [ha, hb]
-    · intro a ha
-      rw [Set.mem_singleton_iff] at ha
-      rw [ha]
-      simpa using congrArg Subtype.val hx3
-  have hzxcard : Nat.card ↥(Subgroup.zpowers (x : G)) = 3 := by
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hxord]
-  have hmem : 1 ∈ {k : ℕ | ∃ E : Subgroup G, E ≤ B ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k} :=
-    ⟨Subgroup.zpowers (x : G), Subgroup.zpowers_le.mpr x.2, hzx, by rw [hzxcard]; norm_num⟩
-  exact le_csSup (CFSG.SectionRank.pRank_bddAbove (by norm_num) B) hmem
 
 theorem exists_elemAbelian_permutes_of_isL3 {D : Data G} {K : Subgroup G}
     (hKM : K ≤ D.M) (hKn : (K.subgroupOf D.M).Normal) (hshape : IsL3 (Bar2 K) 2) :
@@ -422,7 +401,7 @@ theorem subgroupOf_sylow_eq_comap_map {D : Data G} {K : Subgroup G}
     intro y hy
     rw [QuotientGroup.ker_mk'] at hy
     rw [Subgroup.mem_subgroupOf]
-    exact CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf hSyl
+    exact Quasithin.F53Push.pCoreOf_le_of_sylow hSyl
       (Subgroup.mem_map_of_mem K.subtype (by simpa using hy))
   exact (Subgroup.comap_map_eq_self hker).symm
 
@@ -446,7 +425,7 @@ theorem subgroupOf_inf_normalizer_map_eq {D : Data G} {K : Subgroup G}
     rw [show (K ⊓ Subgroup.normalizer ((D.T ⊓ K : Subgroup G) : Set G)).subgroupOf K =
         Subgroup.normalizer (S₁ : Set ↥K) from by
       rw [hS₁def]
-      exact CFSG.Quasithin.RonanE611.subgroupOf_normalizer_eq hSK]
+      exact g211s_T0_subgroupOf hSK]
     conv_lhs => rw [hS₁]
     exact (Subgroup.comap_normalizer_eq_of_surjective (H := S₁.map π)
       (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥K))).symm
@@ -475,7 +454,7 @@ theorem card_inf_normalizer_eq_card_normalizer_bar_mul {D : Data G} {K : Subgrou
   have hOle : CFSG.pCore 2 ↥K ≤ S₁ := by
     intro y hy
     rw [hS₁def, Subgroup.mem_subgroupOf]
-    exact CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf hSyl
+    exact Quasithin.F53Push.pCoreOf_le_of_sylow hSyl
       (Subgroup.mem_map_of_mem K.subtype (by simpa using hy))
   have hSB : D.T ⊓ K ≤ K ⊓ Subgroup.normalizer ((D.T ⊓ K : Subgroup G) : Set G) :=
     le_inf hSK Subgroup.le_normalizer
@@ -662,7 +641,7 @@ theorem exists_elemAbelian_permutes_of_isL2_even {D : Data G} {K : Subgroup G}
   have hPSL : CFSG.Quasithin.IsPSL 2 2 a ↥(⊤ : Subgroup (Bar2 K)) :=
     CFSG.Quasithin.IsPSL.of_mulEquiv Subgroup.topEquiv.symm hPSLbar
   obtain ⟨-, -, hcardB, -, hcommstar, -, -⟩ :=
-    CFSG.Quasithin.H13.P31X.l2BorelFacts_holds a (s13_two_le_of_isL2 hshape)
+    CFSG.Quasithin.H13.P31X.l2BorelFacts_holds a (UC22.two_le_of_isL2 hshape)
       (Bar2 K) (⊤) Sstar hPSL hSstarSyl
   have h3 : 3 ∣ Nat.card ↥(Subgroup.normalizer (Sstar : Set (Bar2 K))) := by
     have hB := hcardB

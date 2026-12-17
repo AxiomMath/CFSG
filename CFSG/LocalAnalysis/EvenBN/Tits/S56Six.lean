@@ -77,7 +77,7 @@ theorem Hyp.s56_orderOf_z (hd : d.Hyp) : orderOf d.z = 2 := by
   exact orderOf_eq_prime (by rw [pow_two]; exact hd.s56_z_sq) hd.s56_z_ne_one
 
 theorem Hyp.s56_mem_zpowers_z (hd : d.Hyp) {w : G} (hw : w ∈ zpowers d.z) : w = 1 ∨ w = d.z :=
-  (Model.mem_zpowers_of_orderOf_two hd.s56_orderOf_z).1 hw
+  (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hd.s56_orderOf_z).1 hw
 
 theorem s56_pv7_conj_pv8 (d : Data G) : d.pv 7 * d.pv 8 * (d.pv 7)⁻¹ = d.pv 8 * d.z := by
   have h7 : Model.parrottV 7 ∈ titsD := Model.parrottF_le_titsD (Model.parrottV_mem_parrottF
@@ -231,7 +231,7 @@ theorem Hyp.s56_comm_pv7_mem_C_iff (h49 : d.Thm49Statement) (hd : d.Hyp) {q : G}
 
 theorem Hyp.s56_eps_mem_F_of_mem_N (hd : d.Hyp) {q : G} (hqM : q ∈ d.M) (hqN : q ∈ d.N) :
     d.s56Eps q ∈ d.F := by
-  have htB : d.t ∈ d.B := mem_sup_right (mem_zpowers _)
+  have htB : d.t ∈ d.B := Subgroup.mem_sup_right (mem_zpowers _)
   have h1 : q * d.t * q⁻¹ ∈ d.B := (mem_normalizer_iff.1 hqN _).1 htB
   rw [hd.s56_conj_t q] at h1
   have h2 : d.s56Eps q ∈ d.B := by

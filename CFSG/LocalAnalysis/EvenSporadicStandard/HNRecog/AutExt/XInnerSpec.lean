@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XSetup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XInnerAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -82,7 +83,7 @@ theorem exists_conj_of_relA {N H : Subgroup (Equiv.Perm (Fin 1408))}
   · exfalso
     have hinv : g⁻¹ = g * g := inv_eq_of_mul_eq_one_right (by rw [← pow_three]; exact h3)
     have hxi : Rep 1408 (compT 1408 x x) g⁻¹ := by rw [hinv]; exact Rep.compT hx hx
-    have := (tblEq_iff_eq (rep_relAT hC1 hc1i hx hxi) hA).2 hrel
+    have := (KS.Tbl.tblEq_iff_eq (rep_relAT hC1 hc1i hx hxi) hA).2 hrel
     rw [this] at hb
     exact Bool.false_ne_true hb.symm
   · obtain ⟨c, hc, hgc⟩ := exists_conj_of_memT H hg hC2 hT hx hb
@@ -100,7 +101,7 @@ theorem mem_derivedOf_of_commTab (hg : gensOK = true) {wp wq wc : List ℕ}
   have rq := rep_elemW_of_gensOK hg hq
   have rc := rep_elemW_of_gensOK hg hc
   have hcomm := rep_commTab rp (Rep.inv_of_invOK rp hpi) rq (Rep.inv_of_invOK rq hqi)
-  rw [(tblEq_iff_eq rc hcomm).1 he]
+  rw [(KS.Tbl.tblEq_iff_eq rc hcomm).1 he]
   exact mem_derivedOf_comm (mem_XP_of_commTT hg hp hpZ) (mem_XP_of_commTT hg hq hqZ)
 
 theorem mem_conj_pair {S : Set (Equiv.Perm (Fin 1408))} {Nl : Array Table}
@@ -163,7 +164,7 @@ theorem xInner_facts (hX : ClassSpec classz elemZ) (h : xInnerOK () = true) : XN
   have hAc : ∀ x ∈ XP, x * elemA = elemA * x := by
     intro x hx
     rw [← closure_xU hX] at hx
-    refine commute_of_mem_closure ?_ hx
+    refine mul_comm_of_mem_closure ?_ hx
     intro y hy
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with rfl | rfl
@@ -208,7 +209,7 @@ theorem xInner_facts (hX : ClassSpec classz elemZ) (h : xInnerOK () = true) : XN
   have rC2i : Rep 1408 (compT 1408 (tabW xC2) (tabW xC2)) (elemW xC2)⁻¹ := by
     rw [hc2inv]; exact Rep.compT rC2 rC2
   have hrelA : relA (elemW xC1) (elemW xC2) = elemA :=
-    (tblEq_iff_eq (rep_relAT rC1 rC1i rC2 rC2i) rA).1 hrel
+    (KS.Tbl.tblEq_iff_eq (rep_relAT rC1 rC1i rC2 rC2i) rA).1 hrel
   obtain ⟨gg1, hgg1⟩ := gens_two rU1 rU1i rU2 rU2i hU1X hU2X
   have hF1' : ∀ y ∈ derivedOf XP, y ^ 5 = 1 → y ≠ 1 → ∃ k ∈ XP, k * elemW xC1 * k⁻¹ = y :=
     fun y hy => exists_conj_of_order5 (N := closure ({elemW xC1, elemW xC2} :

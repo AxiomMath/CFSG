@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Background.C1PackC129Solv
 public import CFSG.Quasithin.Background.F6Amalgams
 public import CFSG.CharacterTheory.Burnside
 import CFSG.Foundations.KCoreClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.NativeKGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -17,48 +22,11 @@ section Normalizer
 
 variable {D : Type*} [Group D]
 
-theorem mem_normalizer_centralizer_of_mem_normalizer {A : Subgroup D} {g : D}
-    (hA : g ∈ Subgroup.normalizer (A : Set D)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (A : Set D) : Set D) := by
-  have hA' : g⁻¹ ∈ Subgroup.normalizer (A : Set D) := Subgroup.inv_mem _ hA
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx a ha
-    have hga : g⁻¹ * a * g ∈ A := by
-      simpa using (Subgroup.mem_normalizer_iff.mp hA' a).mp ha
-    have h1 := hx _ hga
-    calc a * (g * x * g⁻¹) = g * ((g⁻¹ * a * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * a := by group
-  · intro hx a ha
-    have h1 := hx (g * a * g⁻¹) ((Subgroup.mem_normalizer_iff.mp hA a).mp ha)
-    calc a * x = g⁻¹ * ((g * a * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * a * g⁻¹)) * g := by rw [h1]
-      _ = x * a := by group
-
 end Normalizer
 
 section NormalizerFinite
 
 variable {D : Type*} [Group D] [Finite D]
-
-omit [Finite D] in
-theorem mem_normalizer_zpowers_of_commute {s g : D} (h : g * s = s * g) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers s : Set D) := by
-  have hc : g * s * g⁻¹ = s := by rw [h, mul_inv_cancel_right]
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  exact congrArg Subgroup.zpowers hc
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup D} {g : D} (hg : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set D) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact hg a ha
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
 
 end NormalizerFinite
 
@@ -125,13 +93,6 @@ theorem card_le_two_mul_of_inv_mul_mem {H K : Subgroup D}
     have := Subgroup.card_le_of_le (show K ≤ H from hex)
     omega
 
-omit [Finite D] in
-theorem conj_mul_conj_comm {x y : D} (g : D) (hxy : x * y = y * x) :
-    (g * x * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * x * g⁻¹) := by
-  calc (g * x * g⁻¹) * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
-    _ = g * (y * x) * g⁻¹ := by rw [hxy]
-    _ = (g * y * g⁻¹) * (g * x * g⁻¹) := by group
-
 theorem eq_one_or_eq_of_commute_of_card_eq_four {P V : Subgroup D} (hV : Nat.card V = 4)
     (hself : ∀ y ∈ P, (∀ v ∈ V, y * v = v * y) → y ∈ V) {z : D} (hzV : z ∈ V) (hz1 : z ≠ 1)
     (hzc : ∀ y ∈ P, y * z = z * y) {x : D} (hxP : x ∈ P) (hxV : x ∉ V) {v : D} (hvV : v ∈ V)
@@ -156,7 +117,7 @@ theorem eq_one_or_eq_of_commute_of_card_eq_four {P V : Subgroup D} (hV : Nat.car
       have h0 := Subgroup.eq_bot_of_card_eq C (by simpa using hmC)
       rw [h0, Subgroup.mem_bot] at hzC
       exact hz1 hzC
-    · exact absurd (eq_of_card_eq_two (by simpa using hmC) hvC hzC hne.1 hz1) hne.2
+    · exact absurd (LieType.Multipliers.L34Upper.eq_of_card_two (by simpa using hmC) hvC hzC hne.1 hz1) hne.2
     · simpa using hmC
   have hCeq : C = V := Subgroup.eq_of_le_of_card_ge hCV (by rw [hV, hC4])
   have hwC : w ∈ C := hCeq ▸ hw
@@ -244,21 +205,11 @@ theorem mem_normalizer_of_card_eq_eight {P V : Subgroup D} (hVP : V ≤ P) (hP :
         calc b * u = (b * u)⁻¹ := (inv_eq_of_mul_eq_one_right h3).symm
           _ = u * b := by rw [mul_inv_rev, hbinv, huinv]
       exact h2 (by rw [he', mul_assoc, ← hbu, ← mul_assoc])
-  exact mem_normalizer_of_conj_mem key
+  exact mem_normalizer_of_forall key
 
 end Generic
 
 section SQTK
-
-theorem isSolvable_of_card_eq_two_pow_mul_three {Y : Type*} [Group Y] [Finite Y] {n : ℕ}
-    (h : Nat.card Y = 2 ^ n * 3) : Group.IsSolvable Y := by
-  let _ : Fintype Y := Fintype.ofFinite Y
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := n) (b := 1)
-    Nat.prime_two Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, h, pow_one])
-
-theorem isKGroupCat_of_isSolvable {Y : Type} [Group Y] [Finite Y] (hY : Group.IsSolvable Y) :
-    CFSG.SectionRank.IsKGroupCat Y :=
-  CFSG.KCore.KGroupAllSimple.of_isSolvable CFSG.SectionRank.catalog_containsAbelianSimple hY
 
 theorem stronglyQuasithin_of_card_eq_two_pow_mul_three {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     (h : Nat.card Y = 2 ^ n * 3) : SQTKTauCeti.StronglyQuasithin Y := by
@@ -277,7 +228,7 @@ theorem stronglyQuasithin_of_card_eq_two_pow_mul_three {Y : Type} [Group Y] [Fin
 theorem isSQTKIn_of_card_eq_two_pow_mul_three {G : Type} [Group G] [Finite G] {Y : Subgroup G}
     {n : ℕ} (h : Nat.card Y = 2 ^ n * 3) : IsSQTKIn Y :=
   ⟨stronglyQuasithin_of_card_eq_two_pow_mul_three h,
-    isKGroupCat_of_isSolvable (isSolvable_of_card_eq_two_pow_mul_three h)⟩
+    E2.isKGroupCat_of_solvable (zb_isSolvable_of_card h)⟩
 
 end SQTK
 

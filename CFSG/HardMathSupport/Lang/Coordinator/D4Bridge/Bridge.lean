@@ -101,7 +101,7 @@ theorem nonempty_adjointQuotient_D4_equiv (q : PrimePower) (hv : (LieTypeIndex.D
     [Finite F] (hF : Nat.card F = q.card) :
     Nonempty (AdjointQuotient Tag.D4 F ≃* ValidLieTypeIndex.Group ⟨.D 4 q, hv⟩) := by
   have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hL : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) = q.card := by
     rw [ValidLieTypeIndex.card_fixedField]
     simp [ValidLieTypeIndex.fieldOrder]
@@ -118,3 +118,27 @@ theorem nonempty_adjointQuotient_D4_equiv (q : PrimePower) (hv : (LieTypeIndex.D
           hv).symm))⟩
 
 end CFSG.HardMathSupport.Lang.Coordinator.D4Bridge
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+
+public theorem isSimpleGroup_adjointGroup_D4 (K : Type) [Field K] [Finite K] :
+    IsSimpleGroup ↥(adjointGroup Tag.D4 K) := by
+  have hq : CFSG.IsQuasisimple ↥(adjointGroup Tag.D4 K) := by
+    refine CFSG.LieType.CurtisTits.isQuasisimple_of_surjective
+      (CFSG.LieType.Universal.Spin.isQuasisimple_statedOmega_quadPlus (K := K)
+        (by norm_num : 3 ≤ 4))
+      (CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.thetaOmega_surjective K) ?_
+    obtain ⟨c, hc⟩ := CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.exists_ne_one_adjointGroup_D4 K
+    obtain ⟨x, rfl⟩ := CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.thetaOmega_surjective K c
+    exact ⟨x, hc⟩
+  have hZ : Subgroup.center ↥(adjointGroup Tag.D4 K) = ⊥ := center_adjointGroup_eq_bot
+  exact CFSG.LieType.Simplicity.isSimpleGroup_of_mulEquiv hq
+    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree

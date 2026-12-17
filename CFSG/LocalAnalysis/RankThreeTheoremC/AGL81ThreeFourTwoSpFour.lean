@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenSp4LocalModel
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenSp4LocalTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAssembly
 import CFSG.LieType.Simplicity.Classical
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -48,7 +49,7 @@ theorem threeFourTwoSpFour_inf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨eK⟩ := hKX
   obtain ⟨ψ⟩ := nonempty_mulEquiv_psp4 hp2 (statedClassicalModel_of_spFourIndex d hd eK)
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   obtain ⟨S, hS⟩ := exists_sylow_projUnipotent (K := ZMod p) p (r := 2) (by norm_num)
   obtain ⟨Φ, hΦ⟩ := exists_mulEquiv_map_eq_sylow ψ S.isPGroup S.not_dvd_index T
   set ι : PSp4 p →* Y := K.subtype.comp Φ.toMonoidHom with hιdef

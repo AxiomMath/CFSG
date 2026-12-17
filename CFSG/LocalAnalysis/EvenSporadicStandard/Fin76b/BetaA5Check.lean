@@ -52,3 +52,20 @@ open CFSG.Sporadic.SmallOddCore CFSG.EvenSporadicStandard.HypOne
     tblEq 6156 (j3BetaTbl 6) (j3BetaTbl 7) && tblEq 6156 (j3BetaTbl 0) (j3BetaTbl 8)
 
 end CFSG.EvenSporadicStandard.Fin76b.Beta
+
+end
+
+namespace CertificateChecks.KernelSpor.B24601
+open CFSG.EvenSporadicStandard.Fin76b.Beta
+open CFSG.Sporadic.Th.Native
+set_option maxRecDepth 400000
+
+public theorem treeImg_eq (pg : Array Table) (par lab : Array ℕ) (m : ℕ) :
+    treeImg pg par lab m = (List.range' 1 (m - 1)).foldl
+      (fun r j => r.push (compT 6 r[par[j]!]! pg[lab[j]!]!)) #[idT 6] := by
+  unfold treeImg
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.div_one,
+    Nat.add_sub_cancel, List.forIn_pure_yield_eq_foldl, bind_pure]
+  rfl
+
+end CertificateChecks.KernelSpor.B24601

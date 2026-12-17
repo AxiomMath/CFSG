@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.T1515dE
 public import CFSG.Quasithin.EmptyFaithful.T1515cE
 public import CFSG.Quasithin.EmptyFaithful.T1515dA
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -39,7 +41,7 @@ theorem lemma15127_core1527d (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16Cover
   obtain ⟨hdiag1, hdiag2⟩ := hS.diagonal hsmall hnot7
   have hZ2V : Z₂ ≤ V154 T Mc M := hS.z2_le_V
   have hVe : IsElemAbelian 2 (V154 T Mc M) := hS.V_isElemAbelian hq hM
-  have hZ2e : IsElemAbelian 2 Z₂ := isElemAbelian_mono151 hZ2V hVe
+  have hZ2e : IsElemAbelian 2 Z₂ := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hZ2V hVe
   have hZ2T : Z₂ ≤ T := hZ2V.trans (hS.V_le_T hq hM)
   have hZ2S : Z₂ ≤ S := by
     intro z hz

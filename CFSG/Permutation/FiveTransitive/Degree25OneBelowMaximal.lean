@@ -29,7 +29,7 @@ private theorem alternatingGroup_le_of_one_below_maximal_sylow
     (A : Subgroup (Equiv.Perm X))
     (hAcard : Nat.card A = p ^ (d + 1))
     (hAsmall :
-      ∀ w : Equiv.Perm X, w ∈ A → w.support.card ≤ 7) :
+      ∀ w : Equiv.Perm X, w ∈ A → w.supportFinset.card ≤ 7) :
     alternatingGroup X ≤ P := by
   classical
   let : Fact (Nat.Prime p) := ⟨hp⟩
@@ -136,18 +136,18 @@ private theorem alternatingGroup_le_of_one_below_maximal_sylow
     w.prop.1
   have hw₀A : w₀ ∈ A :=
     w.prop.2
-  have hw₀support : w₀.support.card ≤ 7 :=
+  have hw₀support : w₀.supportFinset.card ≤ 7 :=
     hAsmall w₀ hw₀A
   rw [Subgroup.mem_smul_pointwise_iff_exists] at hw₀R'
   obtain ⟨r, hrR, hrw⟩ := hw₀R'
   have hrSupport :
-      r.support.card = w₀.support.card := by
+      r.supportFinset.card = w₀.supportFinset.card := by
     rw [← hrw]
     change
-      r.support.card =
-        (q * r * q⁻¹).support.card
-    rw [Equiv.Perm.card_support_conj]
-  have hrSupportLe : r.support.card ≤ 7 := by
+      r.supportFinset.card =
+        (q * r * q⁻¹).supportFinset.card
+    rw [Equiv.Perm.card_supportFinset_conj]
+  have hrSupportLe : r.supportFinset.card ≤ 7 := by
     rwa [hrSupport]
   have hw₀Ne : w₀ ≠ 1 := by
     intro h
@@ -200,13 +200,13 @@ theorem alternatingGroup_le_of_sylow_three_card_nineteen_thousand
         norm_num
   have hAsmall :
       ∀ w : Equiv.Perm X,
-        w ∈ A → w.support.card ≤ 7 := by
+        w ∈ A → w.supportFinset.card ≤ 7 := by
     intro w hw
     obtain ⟨a, rfl⟩ := hw
     change
       (e.symm.permCongr
         ((MulAction.toPermHom
-          TwoThreeBase TwoThreePoints) a)).support.card ≤ 7
+          TwoThreeBase TwoThreePoints) a)).supportFinset.card ≤ 7
     rw [Degree20.card_support_permCongr]
     exact (twoThreeBase_support_le_six a).trans (by omega)
   have hmax :
@@ -217,7 +217,7 @@ theorem alternatingGroup_le_of_sylow_three_card_nineteen_thousand
       rw [show (25 : ℕ).factorial =
           3 ^ 10 * 262683704098816000000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 3 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -261,13 +261,13 @@ theorem alternatingGroup_le_of_sylow_two_card_two_million
         norm_num
   have hAsmall :
       ∀ w : Equiv.Perm X,
-        w ∈ A → w.support.card ≤ 7 := by
+        w ∈ A → w.supportFinset.card ≤ 7 := by
     intro w hw
     obtain ⟨a, rfl⟩ := hw
     change
       (e.symm.permCongr
         ((MulAction.toPermHom
-          TwoTwoBase TwoTwoPoints) a)).support.card ≤ 7
+          TwoTwoBase TwoTwoPoints) a)).supportFinset.card ≤ 7
     rw [Degree20.card_support_permCongr]
     exact (twoTwoBase_support_le_four a).trans (by omega)
   have hmax :
@@ -278,7 +278,7 @@ theorem alternatingGroup_le_of_sylow_two_card_two_million
       rw [show (25 : ℕ).factorial =
           2 ^ 22 * 3698160658676859375 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -322,13 +322,13 @@ theorem alternatingGroup_le_of_sylow_two_card_one_million
         norm_num
   have hAsmall :
       ∀ w : Equiv.Perm X,
-        w ∈ A → w.support.card ≤ 7 := by
+        w ∈ A → w.supportFinset.card ≤ 7 := by
     intro w hw
     obtain ⟨a, rfl⟩ := hw
     change
       (e.symm.permCongr
         ((MulAction.toPermHom
-          ThreeTwoBase ThreeTwoPoints) a)).support.card ≤ 7
+          ThreeTwoBase ThreeTwoPoints) a)).supportFinset.card ≤ 7
     rw [Degree20.card_support_permCongr]
     exact (threeTwoBase_support_le_six a).trans (by omega)
   have hmax :
@@ -339,7 +339,7 @@ theorem alternatingGroup_le_of_sylow_two_card_one_million
       rw [show (25 : ℕ).factorial =
           2 ^ 22 * 3698160658676859375 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -383,13 +383,13 @@ theorem alternatingGroup_le_of_sylow_two_card_half_million
         norm_num
   have hAsmall :
       ∀ w : Equiv.Perm X,
-        w ∈ A → w.support.card ≤ 7 := by
+        w ∈ A → w.supportFinset.card ≤ 7 := by
     intro w hw
     obtain ⟨a, rfl⟩ := hw
     change
       (e.symm.permCongr
         ((MulAction.toPermHom
-          FourTwoBase FourTwoPoints) a)).support.card ≤ 7
+          FourTwoBase FourTwoPoints) a)).supportFinset.card ≤ 7
     rw [Degree20.card_support_permCongr]
     exact (fourTwoBase_support_le_six a).trans (by omega)
   have hmax :
@@ -400,7 +400,7 @@ theorem alternatingGroup_le_of_sylow_two_card_half_million
       rw [show (25 : ℕ).factorial =
           2 ^ 22 * 3698160658676859375 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]

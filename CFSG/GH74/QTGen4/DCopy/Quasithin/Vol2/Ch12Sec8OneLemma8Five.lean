@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma8Five
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneL1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma8
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -96,7 +98,7 @@ theorem lemma12_8_8_five_of_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4)
       (hG₁L₁.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
       (LieType.BorelTits.pCoreOf_isPGroup 2 _)
   have h84 := lemma12_8_4_four_F4 h1222 h37 h38 h39 G T L V n h V₁ _ hV₁
-    (isHzOne_normalizer_F4 h12213 h hV₁)
+    (GH74.QTGen4.Leaves.isHzOne_normalizer_F4 h12213 h hV₁)
   have hinv : ∀ σ ∈ lOne L V₁, ∀ v ∈ V, ∀ w ∈ V,
       ⁅σ * v * σ⁻¹, d * (σ * w * σ⁻¹) * d⁻¹⁆ = ⁅v, d * w * d⁻¹⁆ := by
     intro σ hσ v hv w hw
@@ -147,7 +149,7 @@ theorem lemma12_8_8_five_of_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4)
     intro x y hx hy hxV₁ hxy hmem'
     obtain ⟨p, hp, q, hq, hpq⟩ := Submodule.mem_sup.1 hmem'
     obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 hq
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [zero_smul, add_zero] at hpq
       exact hxV₁ (by have := (hmem p).1 hp; rwa [hpq] at this)
     · rw [one_smul] at hpq
@@ -163,7 +165,7 @@ theorem lemma12_8_8_five_of_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4)
       Module.finrank (ZMod 2) ↥(S ⊔ (ZMod 2) ∙ x) ≤ Module.finrank (ZMod 2) S + 1 := by
     intro S x
     exact (Submodule.finrank_add_le_finrank_add_finrank S _).trans
-      (Nat.add_le_add_left (finrank_span_singleton_le' x) _)
+      (Nat.add_le_add_left (finrank_span_singleton_le_one x) _)
 
   have hrot : ∀ c ∈ V, ∀ w ∈ V, c ∉ V₁ → w ∉ V₁ → w * c⁻¹ ∉ V₁ → ⁅c, d * w * d⁻¹⁆ = 1 := by
     intro c hc w hw hcV₁ hwV₁ hwc
@@ -180,7 +182,7 @@ theorem lemma12_8_8_five_of_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4)
       intro hmem'
       obtain ⟨p, hp, q, hq, hpq⟩ := Submodule.mem_sup.1 hmem'
       obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 hq
-      rcases zmod_two_cases t with rfl | rfl
+      rcases zmod2_cases t with rfl | rfl
       · rw [zero_smul, add_zero] at hpq
         exact ha (hpq ▸ hp)
       · rw [one_smul] at hpq

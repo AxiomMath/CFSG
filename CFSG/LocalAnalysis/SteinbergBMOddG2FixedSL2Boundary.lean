@@ -10,12 +10,15 @@ import CFSG.LieType.Ree.G2ExceptionalCosetInvolutions
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 import CFSG.RankThree.GroupTheory.SteinbergBMVanishingFullPerfectSupplement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
 namespace CFSG.LocalAnalysis.SteinbergBM
 
-open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog (map_eq_one_of_commutator_eq_top)
 open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.LieType.Ree (ReeTag)
@@ -155,16 +158,6 @@ theorem eq_three_of_two_pow_mul_eq {n : ℕ} (h : 2 ^ n * ((2 ^ n) ^ 2 - 1) = 50
     omega
   interval_cases n <;> first | rfl | norm_num at h
 
-theorem odd_card_and_three_le {k : Type*} [Field k] [Finite k] (hk : ringChar k ≠ 2) :
-    Odd (Nat.card k) ∧ 3 ≤ Nat.card k := by
-  have : Fintype k := Fintype.ofFinite k
-  have hodd : Odd (Nat.card k) := by
-    rw [Nat.card_eq_fintype_card, ← Nat.not_even_iff_odd]
-    exact fun h => hk (FiniteField.even_card_iff_char_two.2 (Nat.even_iff.1 h))
-  have h1 : 1 < Nat.card k := Finite.one_lt_card_iff_nontrivial.mpr inferInstance
-  obtain ⟨m, hm⟩ := hodd
-  exact ⟨⟨m, hm⟩, by omega⟩
-
 theorem not_SL_two_of_quadratic
     {F : Type} [Field F] [Finite F] (hF2 : ringChar F ≠ 2)
     {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hFe : Nat.card F = (p ^ e) ^ 2) (δ : F ≃+* F)
@@ -209,7 +202,7 @@ theorem not_SL_two_of_quadratic
       (fixedFieldImage .G2 δ).subgroupOf (entrywiseFixedGroup .G2 δ)) :=
     Group.isSolvable_of_comm hab
   have : Group.IsPerfect S₁ :=
-    CFSG.RankThree.GroupTheory.SteinbergBM.isPerfect_of_isSimpleGroup_of_noncomm hS₁nab
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hS₁nab
   have hS₁J : S₁ ≤ (fixedFieldImage .G2 δ).subgroupOf (entrywiseFixedGroup .G2 δ) :=
     fun x hx => by
       have h := map_eq_one_of_commutator_eq_top
@@ -316,7 +309,7 @@ theorem exceptional_coset_SL_two
       eΓ.injective).trans (MulEquiv.subgroupCongr hDmap)
   have : IsSimpleGroup (commutator (ReeTag.G2.finiteReeFixedGroup F a)) := eD.isSimpleGroup
   have : Group.IsPerfect (S.map ι.toMonoidHom) :=
-    CFSG.RankThree.GroupTheory.SteinbergBM.isPerfect_of_isSimpleGroup_of_noncomm hS₁nab
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hS₁nab
   have hS₁D : S.map ι.toMonoidHom ≤ commutator (ReeTag.G2.finiteReeFixedGroup F a) := by
     have h1 : ⁅S.map ι.toMonoidHom, S.map ι.toMonoidHom⁆ = S.map ι.toMonoidHom :=
       Subgroup.commutator_eq_self

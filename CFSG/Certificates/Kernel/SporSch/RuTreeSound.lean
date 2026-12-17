@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SporSch.RuTreeK
 public import CFSG.Certificates.Kernel.BenesSound
 import Mathlib.Data.Nat.Find
+import CFSG.Init.Prelude
 
 public section
 
@@ -15,14 +16,6 @@ theorem andB_iff' {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
 
 theorem orB_iff' {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
   cases a <;> cases b <;> decide
-
-theorem bnat (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bbool (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
 
 theorem rngK_spec {a n : Nat} {f : Nat → Bool} (h : rngK a n f = true) :
     ∀ c, a ≤ c → c < a + n → f c = true := by
@@ -61,7 +54,7 @@ theorem iterN_zero (c : Nat) (f : Nat → Nat → Nat) (hf : ∀ s, f s 0 = 0) :
 
 theorem mv_zero (N0 N1 e : Nat) : mv N0 N1 e 0 = 0 := by
   unfold mv applyNW
-  rw [bnat]
+  rw [nIf_eq]
   split <;> exact iterN_zero _ _ (fun s => stage_zero _ _)
 
 variable {N0 N1 F0 : Nat} {PL FC T D : Nat → Nat} {M B N : Nat} {G : Nat → Nat → Prop}
@@ -75,7 +68,7 @@ theorem udK_good (hG0 : G 0 F0) (hpar : ∀ c, 1 ≤ c → c < N → PL c >>> 4 
     intro c _ h
     change Bool.rec (motive := fun _ => Nat) (nat_lit 0) F0 (Nat.beq c (nat_lit 0)) ≠ 0 at h
     change G c (Bool.rec (motive := fun _ => Nat) (nat_lit 0) F0 (Nat.beq c (nat_lit 0)))
-    rw [bnat] at h ⊢
+    rw [nIf_eq] at h ⊢
     split at h
     · rename_i hc
       simp only [hc, ↓reduceIte]
@@ -90,7 +83,7 @@ theorem udK_good (hG0 : G 0 F0) (hpar : ∀ c, 1 ≤ c → c < N → PL c >>> 4 
     change G c (Bool.rec (motive := fun _ => Nat)
       ((fun pl => mv N0 N1 pl (udK N0 N1 F0 PL f (Nat.shiftRight pl (nat_lit 4)))) (PL c)) F0
       (Nat.beq c (nat_lit 0)))
-    rw [bnat] at h ⊢
+    rw [nIf_eq] at h ⊢
     split at h
     · rename_i h0
       simp only [h0, ↓reduceIte]
@@ -235,7 +228,7 @@ theorem mv_eq (N0 N1 e x : Nat) :
   unfold mv
   change Bool.rec (motive := fun _ => Nat) (applyNW N0 R2 x) (applyNW N1 R2 x)
     (Nat.beq (e &&& 1) 1) = _
-  rw [bnat, show e &&& 1 = e % 2 from Nat.and_two_pow_sub_one_eq_mod e 1]
+  rw [nIf_eq, show e &&& 1 = e % 2 from Nat.and_two_pow_sub_one_eq_mod e 1]
   by_cases h : e % 2 = 1
   · rw [h]
     rfl

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8LnModel
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1SpStruct
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -22,23 +27,23 @@ theorem linear_rank_bounds {N : ℕ} (hN : 3 ≤ N) {K : Type} [Field K] [Finite
         CFSG.Open.pRank 3 E + 1 ≤ CFSG.Open.pRank 3 A)
     (hnot : ¬ A ≤ innAutDerived (projectiveSL N K)) : 4 ≤ N ∧ N ≤ 7 := by
   classical
-  have := finite_mulAut' (P := projectiveSL N K)
-  obtain ⟨b, hbA, hbout⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  have := finite_mulAut_82 (G := projectiveSL N K)
+  obtain ⟨b, hbA, hbout⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hb3 : b ^ 3 = 1 := hA.2 b hbA
   obtain ⟨ι, hιinj, hιfix, hιnorm, hι3⟩ := exists_descent hN hK b hb3 hbout
   have hZ := center_projectiveSL_eq_bot (K := K) hN
-  have hconjinj := conj_injective' hZ
+  have hconjinj := conj_injective_of_center_bot hZ
   have hbnotinn : b ∉ (MulAut.conj : projectiveSL N K →* MulAut (projectiveSL N K)).range :=
     fun h => hbout (inner_le_innAutDerived _ h)
   obtain ⟨E0, hE0, hE0card⟩ := exists_elemAb_card (Fin N → ZMod 2) N (Module.finrank_fin_fun _)
   have hbound : N / 2 + 1 ≤ CFSG.Open.pRank 3 A := by
-    have hE0ab : IsElemAbelian 3 (E0.map ι) := isElemAbelian_map_gen ι hE0
+    have hE0ab : IsElemAbelian 3 (E0.map ι) := StandardType.ExcFrames.isElemAbelian_map_frame ι hE0
     have hc : Nat.card (E0.map ι) = 3 ^ (N / 2) := by
       rw [Subgroup.card_map_of_injective hιinj, hE0card]
     have h1 := hout b hbA hbnotinn (E0.map ι) (by
       rintro _ ⟨v, -, rfl⟩
       exact mem_fixSubgroup.2 (hιfix v)) hE0ab
-    rwa [pRank_eq_of_card' Nat.prime_three hE0ab hc] at h1
+    rwa [HardMathSupport.Solomon.Coordinator.i224_pRank_eq Nat.prime_three hE0ab hc] at h1
   refine ⟨?_, by omega⟩
   by_contra hN4
   have hN3 : N = 3 := by omega
@@ -69,13 +74,13 @@ theorem linear_rank_bounds {N : ℕ} (hN : 3 ≤ N) {K : Type} [Field K] [Finite
         _ ≤ 3 * Nat.card Ebar := Nat.mul_le_mul_left _ h1
     omega
   have hEbar_ab : IsElemAbelian 3 Ebar := by
-    refine isElemAbelian_of_map_injective _ hconjinj ?_
-    exact isElemAbelian_of_le (by rw [hEbar_map]; exact inf_le_right) hA
+    refine om_isElemAbelian_of_map_injective _ hconjinj ?_
+    exact GorensteinLyons.isElemAbelian_of_le_elem (by rw [hEbar_map]; exact inf_le_right) hA
   have hEbar_fix : ∀ x ∈ Ebar, b x = x := by
     intro x hx
     have hcomm : Commute b (MulAut.conj x) := kd264F8_commute hA hbA hx
     have h1 : MulAut.conj (b x) = MulAut.conj x := by
-      rw [← mulAut_conj_conj, hcomm.eq]
+      rw [← Fischer.mul_conj_mul_inv, hcomm.eq]
       group
     exact hconjinj h1
   have hEbar_ι : Ebar ≤ ι.range := by
@@ -91,7 +96,7 @@ theorem linear_rank_bounds {N : ℕ} (hN : 3 ≤ N) {K : Type} [Field K] [Finite
     rw [← Subgroup.card_map_of_injective (K := Et) hιinj, hEt_map]
     exact hcardEbar
   have hEt_ab : IsElemAbelian 3 Et :=
-    isElemAbelian_of_map_injective ι hιinj (by rw [hEt_map]; exact hEbar_ab)
+    om_isElemAbelian_of_map_injective ι hιinj (by rw [hEt_map]; exact hEbar_ab)
   have : Fintype Et := Fintype.ofFinite Et
   have hle := CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Sp.card_le_three_pow_half Et hEt_ab
   have h9 : 9 ≤ 3 ^ (Module.finrank (ZMod 2) (Fin N → ZMod 2) / 2) :=

@@ -9,6 +9,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Kernel.OmegaEight.E4O8CentGlue
 public import Certificates.Kernel.OmegaEight.Roots127KB
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,37 +23,6 @@ namespace CertificateChecks.KernelO8.Q125
 
 open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.EvenSmallLie.OmegaEight
 open CertificateChecks.KernelO8
-
-theorem q125sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem q125sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem q125bIfT {c t e : Bool} (hc : c = true) :
-    Bool.rec (motive := fun _ => Bool) e t c = t := by
-  subst hc; rfl
-
-theorem q125bIfF {c t e : Bool} (hc : c = false) :
-    Bool.rec (motive := fun _ => Bool) e t c = e := by
-  subst hc; rfl
-
-theorem q125nIfT {c : Bool} {t e : Nat} (hc : c = true) :
-    Bool.rec (motive := fun _ => Nat) e t c = t := by
-  subst hc; rfl
-
-theorem q125nIfF {c : Bool} {t e : Nat} (hc : c = false) :
-    Bool.rec (motive := fun _ => Nat) e t c = e := by
-  subst hc; rfl
-
-theorem q125beqT {a b : Nat} (h : a = b) : Nat.beq a b = true := by
-  subst h; exact Nat.beq_refl a
-
-theorem q125beqF {a b : Nat} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)
-
-theorem q125bAnd {a b : Bool} : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem q125blt {a b : Nat} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
 
 theorem q125shift_or {a r : Nat} (hr : r < 2097152) :
     Nat.lor (Nat.shiftLeft a 21) r = a * 2097152 + r := by
@@ -114,11 +88,11 @@ theorem q125_fold (g : Nat → Nat) : ∀ l : List Nat, (∀ i ∈ l, g i < 2097
       q125Pk (q125Nz g l)
   | [], _ => rfl
   | i :: l, h => by
-    rw [List.foldr_cons, q125sN, q125_fold g l (fun j hj => h j (by simp [hj]))]
+    rw [List.foldr_cons, CFSG.KS.PF.strictN_eqP, q125_fold g l (fun j hj => h j (by simp [hj]))]
     by_cases h0 : g i = 0
-    · rw [q125nIfT (q125beqT h0)]
+    · rw [CFSG.nIf_true (CFSG.beq_t h0)]
       simp only [q125Nz, ite_eq_left h0]
-    · rw [q125nIfF (q125beqF h0), q125shift_or (h i (by simp))]
+    · rw [CFSG.nIf_false (CFSG.nbeqF h0), q125shift_or (h i (by simp))]
       simp only [q125Nz, ite_eq_right h0, q125Pk]
 
 theorem q125_recsJ : ∀ R : List Q125E, (∀ e ∈ R, e.1 < 8192 ∧ e.2.1 < 64) →
@@ -127,7 +101,7 @@ theorem q125_recsJ : ∀ R : List Q125E, (∀ e ∈ R, e.1 < 8192 ∧ e.2.1 < 64
   | e :: R, h => by
     have he := h e (by simp)
     change strictN (recsJ R) (fun a => Nat.lor (q125RecE e) (Nat.shiftLeft a 21)) = _
-    rw [q125sN, q125_recsJ R (fun x hx => h x (by simp [hx]))]
+    rw [CFSG.KS.PF.strictN_eqP, q125_recsJ R (fun x hx => h x (by simp [hx]))]
     have hr : q125RecE e < 2097152 := by unfold q125RecE; omega
     change q125RecE e ||| _ <<< 21 = _
     rw [Nat.lor_comm]
@@ -147,7 +121,7 @@ theorem q125_lk_le (s : Nat) : ∀ n L, Nat.rec (motive := fun _ => Nat → Nat)
     cases Nat.beq L (nat_lit 0)
     · cases Nat.beq (fld(L, nat_lit 6, nat_lit 18446744073709551615)) s
       · change strictN _ _ ≤ 64
-        rw [q125sN]
+        rw [CFSG.KS.PF.strictN_eqP]
         exact q125_lk_le s n _
       · exact Nat.succ_le_succ Nat.and_le_right
     · exact Nat.zero_le _
@@ -159,14 +133,14 @@ theorem q125_rec0At (SC PT LT L i : Nat) : rec0At SC PT LT L i =
     if parK PT LT i = 0 then
       1048576 + 128 * i + 2 * (lookL L (matMulK (saAtK SC i) (saAtK SC i)) - 1) else 0 := by
   unfold rec0At
-  rw [q125sN, q125sN]
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   by_cases h1 : lookL L (matMulK (saAtK SC i) (saAtK SC i)) = 0
-  · rw [q125nIfT (q125beqT h1), ite_eq_left h1]
-  · rw [q125nIfF (q125beqF h1), ite_eq_right h1]
+  · rw [CFSG.nIf_true (CFSG.beq_t h1), ite_eq_left h1]
+  · rw [CFSG.nIf_false (CFSG.nbeqF h1), ite_eq_right h1]
     by_cases h2 : parK PT LT i = 0
-    · rw [q125nIfT (q125beqT h2), ite_eq_left h2]
+    · rw [CFSG.nIf_true (CFSG.beq_t h2), ite_eq_left h2]
       rfl
-    · rw [q125nIfF (q125beqF h2), ite_eq_right h2]
+    · rw [CFSG.nIf_false (CFSG.nbeqF h2), ite_eq_right h2]
 
 @[expose] noncomputable def q125L1 : Nat := tyLK (ycK saCodes yIdxT) q125Ty 1
 
@@ -177,7 +151,7 @@ theorem q125_allRoots {f : Q125E → Bool} : ∀ {R : List Q125E}, allRoots R f 
   | [], _, _, he => absurd he List.not_mem_nil
   | a :: R, h, e, he => by
     change bAnd(f a, allRoots R f) = true at h
-    obtain ⟨h1, h2⟩ := q125bAnd.1 h
+    obtain ⟨h1, h2⟩ := CFSG.band_true.1 h
     rcases List.mem_cons.1 he with rfl | he
     · exact h1
     · exact q125_allRoots h2 e he
@@ -186,8 +160,8 @@ theorem q125_range : ∀ e ∈ roots, e.1 < 8192 ∧ e.2.1 < 64 := by
   intro e he
   have h := q125_allRoots kRange125 e he
   obtain ⟨i, k, r, c, pl⟩ := e
-  obtain ⟨a1, a2⟩ := q125bAnd.1 h
-  exact ⟨q125blt.1 a1, q125blt.1 a2⟩
+  obtain ⟨a1, a2⟩ := CFSG.band_true.1 h
+  exact ⟨CFSG.blt_eq_true.1 a1, CFSG.blt_eq_true.1 a2⟩
 
 theorem q125_R0_lt {i : Nat} (hi : i < 8192) : q125R0 i < 2097152 := by
   unfold q125R0
@@ -197,7 +171,7 @@ theorem q125_R0_lt {i : Nat} (hi : i < 8192) : q125R0 i < 2097152 := by
 
 theorem q125_roots_map : roots.map q125RecE = q125Nz q125R0 (List.range 8192) := by
   have h := kRoots125
-  rw [q125sB, q125sB] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e := Nat.eq_of_beq_eq_true h
   unfold roots0K at e
   rw [CFSG.KC.Pack.foldN_eq] at e
@@ -285,23 +259,15 @@ theorem q125_nodup : (roots.map Prod.fst).Nodup := by
 theorem q125_look {k : Nat} (hk : k < 38) (ht : q125Ty k = 1) :
     lookL q125L1 (saAtK (ycK saCodes yIdxT) k) = k + 1 := by
   have h := kLook125
-  rw [q125sB, q125sB] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have h' := CFSG.KC.Pack.allN_spec h k hk
-  rw [q125bIfT (q125beqT ht)] at h'
+  rw [CFSG.q125bIfT (CFSG.beq_t ht)] at h'
   exact Nat.eq_of_beq_eq_true h'
-
-theorem q125_and_two_pow (m p : Nat) : m &&& 2 ^ p = if m.testBit p then 2 ^ p else 0 := by
-  refine Nat.eq_of_testBit_eq fun j => ?_
-  rw [Nat.testBit_and, Nat.testBit_two_pow]
-  by_cases hj : p = j
-  · subst hj
-    cases h : m.testBit p <;> simp
-  · cases h : m.testBit p <;> simp [hj]
 
 theorem q125_bitK {m p : Nat} (h : bitK m p = true) : m.testBit p = true := by
   unfold bitK at h
   change Nat.blt 0 (m &&& 1 <<< p) = true at h
-  rw [Nat.one_shiftLeft, q125_and_two_pow] at h
+  rw [Nat.one_shiftLeft, CFSG.land_two_pow] at h
   cases e : m.testBit p
   · simp [e, Nat.blt_eq] at h
   · rfl
@@ -314,16 +280,16 @@ theorem q125_repsJ : ∀ {R : List Q125E} {x : Nat}, (repsJ R).testBit x = true 
   | (i, k, r, c, pl) :: R, x, h => by
     change (strictN (repsJ R) fun a => nIf(Nat.beq r i, Nat.lor a (Nat.shiftLeft 1 i), a)).testBit x
       = true at h
-    rw [q125sN] at h
+    rw [CFSG.KS.PF.strictN_eqP] at h
     by_cases hri : r = i
-    · rw [q125nIfT (q125beqT hri)] at h
+    · rw [CFSG.nIf_true (CFSG.beq_t hri)] at h
       change (repsJ R ||| 1 <<< i).testBit x = true at h
       rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true] at h
       rcases h with h | h
       · obtain ⟨e', he', h1⟩ := q125_repsJ h
         exact ⟨e', List.mem_cons_of_mem _ he', h1⟩
       · exact ⟨(i, k, r, c, pl), by simp, hri, of_decide_eq_true h⟩
-    · rw [q125nIfF (q125beqF hri)] at h
+    · rw [CFSG.nIf_false (CFSG.nbeqF hri)] at h
       obtain ⟨e', he', h1⟩ := q125_repsJ h
       exact ⟨e', List.mem_cons_of_mem _ he', h1⟩
 
@@ -335,22 +301,22 @@ theorem q125_class {e : Q125E} (he : e ∈ roots) :
       matMulK (saAtK saCodes e.2.2.2.1) (saAtK (ycK saCodes yIdxT) e.2.1) =
         matMulK (saAtK (ycK saCodes yIdxT) e.2.1) (saAtK saCodes e.2.2.2.1) := by
   have h := kClass125
-  rw [q125sB, q125sB] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have h1 := q125_allRoots h e he
   obtain ⟨i, k, r, c, pl⟩ := e
   change bAnd(bitK (repsJ roots) r, bAnd(Nat.blt c 8192, bAnd(Nat.beq (parK saParT saLabT c) 0,
     strictB (saAtK saCodes c) fun C => strictB (saAtK (ycK saCodes yIdxT) k) fun y =>
       bAnd(Nat.beq (matMulK C (saAtK saCodes i)) (matMulK (saAtK saCodes r) C),
         Nat.beq (matMulK C y) (matMulK y C))))) = true at h1
-  rw [q125sB, q125sB] at h1
-  obtain ⟨a1, a2, a3, a4⟩ := (by simpa only [q125bAnd] using h1 :
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1
+  obtain ⟨a1, a2, a3, a4⟩ := (by simpa only [CFSG.band_true] using h1 :
     bitK (repsJ roots) r = true ∧ Nat.blt c 8192 = true ∧ Nat.beq (parK saParT saLabT c) 0 = true ∧
       (Nat.beq (matMulK (saAtK saCodes c) (saAtK saCodes i))
         (matMulK (saAtK saCodes r) (saAtK saCodes c)) = true ∧
       Nat.beq (matMulK (saAtK saCodes c) (saAtK (ycK saCodes yIdxT) k))
         (matMulK (saAtK (ycK saCodes yIdxT) k) (saAtK saCodes c)) = true))
   obtain ⟨e', he', h2, h3⟩ := q125_repsJ (q125_bitK a1)
-  exact ⟨⟨e', he', h3, h2⟩, q125blt.1 a2, Nat.eq_of_beq_eq_true a3,
+  exact ⟨⟨e', he', h3, h2⟩, CFSG.blt_eq_true.1 a2, Nat.eq_of_beq_eq_true a3,
     Nat.eq_of_beq_eq_true a4.1, Nat.eq_of_beq_eq_true a4.2⟩
 
 theorem q125_cntK (SC k R ry : Nat) : ∀ R0 : List Q125E, cntK SC R0 k R ry =
@@ -359,7 +325,7 @@ theorem q125_cntK (SC k R ry : Nat) : ∀ R0 : List Q125E, cntK SC R0 k R ry =
   | (j, k', r, c, pl) :: R0 => by
     change strictN (cntK SC R0 k R ry) (fun a => nIf(bAnd(Nat.beq k' k, antiQK R ry (saAtK SC j)),
       Nat.succ a, a)) = _
-    rw [q125sN, q125_cntK SC k R ry R0, List.countP_cons]
+    rw [CFSG.KS.PF.strictN_eqP, q125_cntK SC k R ry R0, List.countP_cons]
     cases bAnd(Nat.beq k' k, antiQK R ry (saAtK SC j)) <;> rfl
 
 theorem q125_plK_cons (SC PT LT : Nat) (Ls : List (List Nat)) (C0 D0 C1 D1 C2 D2 k y R ry : Nat)
@@ -384,7 +350,7 @@ theorem q125_plK {SC PT LT : Nat} {Ls : List (List Nat)} {C0 D0 C1 D1 C2 D2 k y 
     change 1 = n at h
     exact ⟨h.symm, List.nodup_nil, fun p hp => absurd hp List.not_mem_nil⟩
   | (v, tag) :: pl, lo, n, h, hn => by
-    rw [q125_plK_cons, q125sN] at h
+    rw [q125_plK_cons, CFSG.KS.PF.strictN_eqP] at h
     cases hc : bAnd(Nat.blt lo v, bAnd(Nat.blt v (nat_lit 8192),
         bAnd(Nat.beq (parK PT LT v) (nat_lit 0),
         bAnd(Nat.beq (matMulK (saAtK SC v) (saAtK SC v)) y, bAnd(antiQK R ry (saAtK SC v),
@@ -394,17 +360,17 @@ theorem q125_plK {SC PT LT : Nat} {Ls : List (List Nat)} {C0 D0 C1 D1 C2 D2 k y 
     · rw [hc] at h
       change strictN (plK SC PT LT Ls C0 D0 C1 D1 C2 D2 k y R ry pl v)
         (fun n => nIf(Nat.beq n (nat_lit 0), nat_lit 0, Nat.succ n)) = n at h
-      rw [q125sN] at h
-      obtain ⟨c1, c2, c3, c4, c5, c6⟩ := (by simpa only [q125bAnd] using hc :
+      rw [CFSG.KS.PF.strictN_eqP] at h
+      obtain ⟨c1, c2, c3, c4, c5, c6⟩ := (by simpa only [CFSG.band_true] using hc :
         Nat.blt lo v = true ∧ Nat.blt v 8192 = true ∧ Nat.beq (parK PT LT v) 0 = true ∧
         Nat.beq (matMulK (saAtK SC v) (saAtK SC v)) y = true ∧
         antiQK R ry (saAtK SC v) = true ∧
         tagOK SC Ls C0 D0 C1 D1 C2 D2 k y R (saAtK SC v) tag = true)
       set m := plK SC PT LT Ls C0 D0 C1 D1 C2 D2 k y R ry pl v with hm
       by_cases hm0 : m = 0
-      · rw [q125nIfT (q125beqT hm0)] at h
+      · rw [CFSG.nIf_true (CFSG.beq_t hm0)] at h
         exact absurd h.symm hn
-      · rw [q125nIfF (q125beqF hm0)] at h
+      · rw [CFSG.nIf_false (CFSG.nbeqF hm0)] at h
         obtain ⟨e1, e2, e3⟩ := q125_plK pl v m rfl hm0
         refine ⟨by rw [← h, e1]; rfl, ?_, fun p hp => ?_⟩
         · rw [List.map_cons]
@@ -412,10 +378,10 @@ theorem q125_plK {SC PT LT : Nat} {Ls : List (List Nat)} {C0 D0 C1 D1 C2 D2 k y 
           obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hv
           exact absurd (e3 p hp).1 (Nat.lt_irrefl _)
         · rcases List.mem_cons.1 hp with rfl | hp
-          · exact ⟨q125blt.1 c1, q125blt.1 c2, Nat.eq_of_beq_eq_true c3,
+          · exact ⟨CFSG.blt_eq_true.1 c1, CFSG.blt_eq_true.1 c2, Nat.eq_of_beq_eq_true c3,
               Nat.eq_of_beq_eq_true c4, c5, c6⟩
           · obtain ⟨d1, d2⟩ := e3 p hp
-            exact ⟨(q125blt.1 c1).trans d1, d2⟩
+            exact ⟨(CFSG.blt_eq_true.1 c1).trans d1, d2⟩
 
 theorem q125_partner {k R ry : Nat} {pl : List (Nat × Nat)} {Ls : List (List Nat)}
     {C0 D0 C1 D1 C2 D2 : Nat} (hk : k < 38) (ht : q125Ty k = 1)
@@ -440,7 +406,7 @@ theorem q125_partner {k R ry : Nat} {pl : List (Nat × Nat)} {Ls : List (List Na
     intro w hw hpw hsw haw
     obtain ⟨e, he, rfl, hek⟩ := q125_exists_entry hw hpw (by rw [hsw, q125_look hk ht])
     refine List.mem_map.2 ⟨e, List.mem_filter.2 ⟨he, ?_⟩, rfl⟩
-    exact q125bAnd.2 ⟨q125beqT hek, haw⟩
+    exact CFSG.band_true.2 ⟨CFSG.beq_t hek, haw⟩
   have hsub : (pl.map Prod.fst).toFinset ⊆ ((roots.filter P).map Prod.fst).toFinset := by
     intro w hw
     rw [List.mem_toFinset] at hw ⊢
@@ -476,15 +442,15 @@ theorem q125_pairs_at {e : Q125E} (he : e ∈ roots) (hr : e.2.2.1 = e.1) :
     · exact ⟨4096, 6144, kPairs125_2, by omega, h2⟩
     · exact ⟨6144, 8192, kPairs125_3, by omega, hlt⟩
   unfold q125Pairs at h
-  simp only [q125sB] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   have h1 := q125_allRoots h e he
   obtain ⟨i, k, r, c, pl⟩ := e
   dsimp only at hr hlo hhi h1 ⊢
   simp only [pairsOK, rootB] at h1
   have hc : bAnd(Nat.beq r i, bAnd(Nat.ble lo i, Nat.blt i hi)) = true :=
-    q125bAnd.2 ⟨q125beqT hr, q125bAnd.2 ⟨by rw [Nat.ble_eq]; exact hlo, q125blt.2 hhi⟩⟩
-  rw [q125bIfT hc] at h1
-  simp only [q125sB] at h1
+    CFSG.band_true.2 ⟨CFSG.beq_t hr, CFSG.band_true.2 ⟨by rw [Nat.ble_eq]; exact hlo, CFSG.blt_eq_true.2 hhi⟩⟩
+  rw [CFSG.q125bIfT hc] at h1
+  simp only [CFSG.KS.PF.strictB_eqP] at h1
   exact Nat.eq_of_beq_eq_true h1
 
 section Acts
@@ -492,13 +458,6 @@ section Acts
 
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Q3.TL4 CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native CFSG.KC.PCent
-
-theorem q125_fldE (q o r : Nat) :
-    Nat.land (Nat.shiftRight q o) (2 ^ r - 1) = q / 2 ^ o % 2 ^ r := by
-  change (q >>> o) &&& (2 ^ r - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
-theorem q125_saAt (i : Nat) : saAtK saCodes i = saMat i := q125_fldE saCodes (64 * i) 64
 
 theorem q125_YP_lt (k : Nat) : saAtK (ycK saCodes yIdxT) k < 2 ^ 64 := by
   change Nat.land _ 18446744073709551615 < 2 ^ 64
@@ -513,42 +472,11 @@ theorem q125_acts_mul {g h : Equiv.Perm (Fin 360)} {A B : Nat} (hg : Acts g A) (
   rw [matMulK_eq]
   exact acts_mul hg hh
 
-theorem q125_acts_rep {k : Nat} (hk : k < 38) :
-    Acts (repPerm k) (saAtK (ycK saCodes yIdxT) k) := by
-  have h := kY127
-  rw [q125sB] at h
-  have hix : ix13 yIdxT k = yIdx k := q125_fldE yIdxT (13 * k) 13
-  rw [Nat.eq_of_beq_eq_true (CFSG.KC.Pack.allN_spec h k hk), hix, q125_saAt]
-  exact acts_of_rep (repPerm_spec hk).1 (sa_facts.reps k hk).2
-
-theorem q125_eqΩ {u v : Equiv.Perm (Fin 360)} (hu : u ∈ omegaT) (hv : v ∈ omegaT) {M : ℕ}
-    (au : Acts u M) (av : Acts v M) : u = v := by
-  have h : omegaRes ⟨u, hu⟩ = omegaRes ⟨v, hv⟩ := by
-    refine Equiv.ext fun j => Fin.ext ?_
-    rw [omegaRes_apply_val, omegaRes_apply_val]
-    exact (au j j.2).2.trans (av j j.2).2.symm
-  exact congrArg Subtype.val (omegaRes_injective h)
-
 theorem q125_acts_pk {P M : Nat} (hP : CFSG.KC.BfsPin.PP 360 9 P)
     (h : actsK NSP NIP P M = true) : Acts (toPerm 360 9 P) M := by
   have hpm : pm P = true := CFSG.KC.Misc.ArrEnum.permB_of_pp hP
   rw [E4C.e4c_toPerm (CFSG.KC.Misc.ArrEnum.permB_of_pp hP)]
   exact acts_of_rep (rep_permOfArr (isInvA_of hpm)).1 (acts_of h)
-
-theorem q125_rep_pc {p q : ℕ} {g h : Equiv.Perm (Fin 360)} (hp : cn p = true)
-    (hq : cn q = true) (rp : Rep 360 (unpack 360 9 p) g) (rq : Rep 360 (unpack 360 9 q) h) :
-    Rep 360 (unpack 360 9 (pc p q)) (g * h) := by
-  rw [← compA_pc hp hq]
-  exact rep_compA rp rq
-
-theorem q125_rep_main {t : ℕ} (ht : t < 5) :
-    Rep 360 (unpack 360 9 (mainK t)) (mainPerm t) := by
-  rw [← (main_ok ht).1]
-  exact (mainPerm_spec ht).1
-
-theorem q125_main0 : mainPerm 0 = repPerm 10 := by
-  rw [mainPerm, repPerm, mainArrs_getD (by norm_num), repArrs_getD (by norm_num)]
-  rfl
 
 theorem q125_memK {x : Nat} : ∀ {L : List Nat}, memK x L = true → x ∈ L
   | [], h => by
@@ -566,7 +494,7 @@ theorem q125_subK {L : List Nat} : ∀ {xs : List Nat}, subK xs L = true → ∀
   | [], _, _, hx => absurd hx List.not_mem_nil
   | a :: xs, h, x, hx => by
     change bAnd(memK a L, subK xs L) = true at h
-    obtain ⟨h1, h2⟩ := q125bAnd.1 h
+    obtain ⟨h1, h2⟩ := CFSG.band_true.1 h
     rcases List.mem_cons.1 hx with rfl | hx
     · exact q125_memK h1
     · exact q125_subK h2 x hx

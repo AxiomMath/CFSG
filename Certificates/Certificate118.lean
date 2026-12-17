@@ -13,11 +13,11 @@ namespace CertificateChecks.Batch118
 
 open CFSG CFSG.LieType CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint
 
-private theorem e6AdjData_checkTables : e6AdjData.checkTables = true := by decide +kernel
+public theorem e6AdjData_checkTables : e6AdjData.checkTables = true := by decide +kernel
 
-private theorem e6AdjData_checkSimple : e6AdjData.checkSimple = true := by decide +kernel
+public theorem e6AdjData_checkSimple : e6AdjData.checkSimple = true := by decide +kernel
 
-private theorem e6AdjData_checkPairNorm : e6AdjData.checkPairNorm = true := by decide +kernel
+public theorem e6AdjData_checkPairNorm : e6AdjData.checkPairNorm = true := by decide +kernel
 
 end CertificateChecks.Batch118
 

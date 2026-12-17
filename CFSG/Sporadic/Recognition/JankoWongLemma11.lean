@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Recognition.JankoWongBSStep
 public import CFSG.Sporadic.Recognition.JankoWongCHa
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -193,10 +194,10 @@ theorem hBS_Kg : (QuotientGroup.mk c.zK : ↥c.Kg ⧸ CFSG.oddCore ↥c.Kg) ∈
   exact (CFSG.Adapters.brauer_suzuki 3 (by norm_num) T ⟨eT⟩ c.zK hzT c.orderOf_zK).2
 
 theorem card_centralizer_zK : Nat.card (centralizer ({c.zK} : Set ↥c.Kg)) = 360 := by
-  rw [card_centralizer_subtype c.zK]
+  rw [card_centralizer_singleton c.zK]
   have h1 : Nat.card ↥(c.Kg ⊓ centralizer ({S.z} : Set G)) = Nat.card ↥(S.H ⊓ c.Kg) := by
     rw [inf_comm]
-  have h2 := card_centralizer_subtype (C := S.H) c.a
+  have h2 := card_centralizer_singleton (C := S.H) c.a
   have h3 := S.cover.card_centralizer_type3 c.ha3 c.cycleType_a
   show Nat.card ↥(c.Kg ⊓ centralizer ({S.z} : Set G)) = 360
   rw [h1, ← h3, h2]

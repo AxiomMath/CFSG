@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyHex
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodRankOne
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSL
 public import CFSG.RankThree.PartOne.KGD.D4A2Frame
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -67,8 +68,8 @@ theorem exists_d4_signedFrame {L : Type} [Field L] {γ δ : Fin Tag.D4.rank → 
       ∀ (i j : Fin 3) (hij : i ≠ j), ∃ ε : L, ε * ε = 1 ∧ ∀ t : L,
         ρ' (Matrix.SpecialLinearGroup.transvection hij t) = pinnedX Tag.D4 L (σ i j) (ε * t) := by
   have hsl : SimplyLacedTag Tag.D4 := Or.inl rfl
-  have hγγ := iform_self_eq_two_of_simplyLaced hsl hγ
-  have hδδ := iform_self_eq_two_of_simplyLaced hsl hδ
+  have hγγ := Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hsl hγ
+  have hδδ := Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hsl hδ
   have hne1 : γ ≠ δ := by
     intro e
     rw [← e, hγγ] at h
@@ -76,7 +77,7 @@ theorem exists_d4_signedFrame {L : Type} [Field L] {γ δ : Fin Tag.D4.rank → 
   have hne2 : γ ≠ -δ := by
     intro e
     have : iform γ δ = iform (-δ) δ := by rw [← e]
-    rw [iform_neg_left', hδδ] at this
+    rw [Timmesfeld.CrossChar.iform_neg_fst, hδδ] at this
     omega
   have he0 : IsRoot Tag.D4 (Pi.single 0 1 : Fin Tag.D4.rank → ℤ) := IsRoot.basis 0
   have he2 : IsRoot Tag.D4 (Pi.single 2 1 : Fin Tag.D4.rank → ℤ) := IsRoot.basis 2

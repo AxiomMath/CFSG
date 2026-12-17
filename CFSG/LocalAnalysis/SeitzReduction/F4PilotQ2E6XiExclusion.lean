@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6XiStep3
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiPartnerClass
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,7 +48,7 @@ theorem commutator_fixSubgroup_xi_E6_two {K' : Type} [Field K'] [Finite K']
       E6Pilot.fixSubgroup (MulAut.conj (⟨_, hx⟩ : adjointGroup TwistTag.E6.tag K') * η)⁆ =
     E6Pilot.fixSubgroup (MulAut.conj (⟨_, hx⟩ : adjointGroup TwistTag.E6.tag K') * η) := by
   have hK1 : Nat.card K' = 2 ^ 1 := by rw [hK', pow_one]
-  have := charP_two_of_natCard_eq_two_pow hK1
+  have := charTwo_of_natCard_eq_two_pow hK1
   have hM' : Nat.card (GaloisField 2 (2 * 1)) = (2 ^ 1) ^ 2 := by
     rw [GaloisField.card 2 (2 * 1) (by omega)]
     norm_num
@@ -137,7 +138,7 @@ theorem false_of_xi_partner_inner_of_conj {G : Type} [Group G] [Finite G] {L : S
     rw [this]
     exact mul_mem hnN hg'N
   have hMeq : CFSG.conjugate G₀ g⁻¹ = G₀ := by
-    rw [conjugate_inv_eq_map]
+    rw [OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj]
     exact (mem_normalizer_iff_map_conj_eq.1 hgN)
   exact hMC (by rw [hMeq]; exact h₀)
 

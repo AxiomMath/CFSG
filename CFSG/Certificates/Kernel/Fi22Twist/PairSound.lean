@@ -3,6 +3,13 @@ module
 public import Certificates.Data.Kernel.Fi22Twist.Pairs
 public import CFSG.Certificates.Kernel.E27Lie.SoundRep
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Mathlib.Data.Fintype.EquivFin
 
 public section
 
@@ -21,13 +28,7 @@ theorem testBit_qpE (r t u : ℕ) :
   have e : qpE r t = (r >>> (16 * t)) &&& (2 ^ 16 - 1) := rfl
   rw [e, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
 
-theorem testBit_full (n i : ℕ) : ((1 <<< n) - 1).testBit i = decide (i < n) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one]
-
-theorem testBit_qpFull (i : ℕ) : qpFull.testBit i = decide (i < 729) := testBit_full 729 i
-
-theorem testBit_shl1 (k i : ℕ) : (1 <<< k).testBit i = decide (k = i) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
+theorem testBit_qpFull (i : ℕ) : qpFull.testBit i = decide (i < 729) := full_testBit 729 i
 
 theorem testBit_one_ne {i : ℕ} (h : i ≠ 0) : (1 : ℕ).testBit i = false := by
   have e : (1 : ℕ) = 1 <<< 0 := rfl
@@ -73,13 +74,6 @@ theorem key96_eq {r r' : ℕ} (h : ∀ l < 6, qpE r (2 + l) = qpE r' (2 + l)) :
     rw [this]
   · simp [hj]
 
-theorem allBlk0_spec {f : ℕ → Bool} {len : ℕ} (h : allBlk 0 f len = true) :
-    ∀ l < len, f l = true := by
-  intro l hl
-  have e := CFSG.KS.allBlk_spec h l hl
-  have e0 : Nat.add 0 l = l := Nat.zero_add l
-  rwa [e0] at e
-
 theorem allBlk0_intro {f : ℕ → Bool} : ∀ {len : ℕ}, (∀ l < len, f l = true) →
     allBlk 0 f len = true
   | 0, _ => rfl
@@ -91,47 +85,17 @@ theorem allBlk0_intro {f : ℕ → Bool} : ∀ {len : ℕ}, (∀ l < len, f l = 
 theorem qpMul_spec {p R S : ℕ} (h : qpMul p R S = true) :
     ∀ l < 6, qpE R (2 + l) = ap p (qpE S (2 + l)) := by
   intro l hl
-  exact beq_of (allBlk0_spec h l hl)
+  exact Nat.eq_of_beq_eq_true (Co1Row26683.allBlk0 h l hl)
 
 theorem qp_sortC_spec {key s : ℕ → ℕ} {n m : ℕ} (h : sortC key s n m = true) :
     s m < n ∧ (m + 1 < n → key (s m) < key (s (m + 1))) := by
   unfold sortC at h
-  rw [sB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  refine ⟨blt_of h1, fun hm => ?_⟩
+  refine ⟨lt_of_blt h1, fun hm => ?_⟩
   have hb : Nat.blt (Nat.succ m) n = true := Eq.mpr Nat.blt_eq hm
-  rw [bRec_eq, ite_eq_left hb, sB_eq] at h2
-  exact blt_of h2
-
-theorem qp_inj_of_sorted {key s : ℕ → ℕ} {n : ℕ} (hs : ∀ m < n, s m < n)
-    (hlt : ∀ m, m + 1 < n → key (s m) < key (s (m + 1))) :
-    ∀ i < n, ∀ k < n, key i = key k → i = k := by
-  have mono : ∀ m₁ m₂, m₁ < m₂ → m₂ < n → key (s m₁) < key (s m₂) := by
-    intro m₁ m₂ h12 h2
-    induction m₂ with
-    | zero => omega
-    | succ m ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 h12 with h | rfl
-      · exact lt_trans (ih h (by omega)) (hlt m h2)
-      · exact hlt _ h2
-  have inj : ∀ m₁ < n, ∀ m₂ < n, key (s m₁) = key (s m₂) → m₁ = m₂ := by
-    intro m₁ h1 m₂ h2 e
-    rcases lt_trichotomy m₁ m₂ with h | h | h
-    · exact absurd e (ne_of_lt (mono _ _ h h2))
-    · exact h
-    · exact absurd e (ne_of_gt (mono _ _ h h1))
-  have surj : ∀ i < n, ∃ m < n, s m = i := by
-    intro i hi
-    obtain ⟨m, hm, e⟩ := Finset.surj_on_of_inj_on_of_card_le (s := Finset.range n)
-      (t := Finset.range n) (fun m _ => s m)
-      (fun m hm => Finset.mem_range.2 (hs m (Finset.mem_range.1 hm)))
-      (fun m₁ m₂ h1 h2 e => inj m₁ (Finset.mem_range.1 h1) m₂ (Finset.mem_range.1 h2)
-        (by rw [e])) le_rfl i (Finset.mem_range.2 hi)
-    exact ⟨m, Finset.mem_range.1 hm, e.symm⟩
-  intro i hi k hk e
-  obtain ⟨m₁, h1, rfl⟩ := surj i hi
-  obtain ⟨m₂, h2, rfl⟩ := surj k hk
-  rw [inj m₁ h1 m₂ h2 e]
+  rw [ON.bIfE, ite_eq_left hb, PackFld.strictB_eqP] at h2
+  exact lt_of_blt h2
 
 variable {G : Type*} [Group G]
 
@@ -182,12 +146,12 @@ theorem xc_spec {K X : ℕ → ℕ} {x : ℕ} (h : qpXC K X x = true) :
       sortC (fun i => fld(X i, nat_lit 32, nat_lit 79228162514264337593543950335))
         (fun q => qpE (X q) 1) 729 x = true := by
   unfold qpXC at h
-  rw [sB_eq, sB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h2, h3⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
-  rw [sB_eq] at h2
+  rw [PackFld.strictB_eqP] at h2
   obtain ⟨h4, h5⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
-  exact ⟨fun l hl => beq_of (allBlk0_spec h1 l hl), blt_of h4, h5, h3⟩
+  exact ⟨fun l hl => Nat.eq_of_beq_eq_true (Co1Row26683.allBlk0 h1 l hl), lt_of_blt h4, h5, h3⟩
 
 namespace PairTab
 
@@ -211,8 +175,8 @@ theorem base_eq (P : PairTab ψ e T K M X V) {g h : G} (hg : g ∈ T) (hh : h �
   obtain ⟨k, hk, rfl⟩ := (P.mem h).1 hh
   have hs : ∀ q < 729, sortC (fun i => fld(X i, nat_lit 32, nat_lit 79228162514264337593543950335))
       (fun q => qpE (X q) 1) 729 q = true := fun q hq => (xc_spec (P.xc q hq)).2.2.2
-  have := qp_inj_of_sorted
-    (key := fun i => fld(X i, nat_lit 32, nat_lit 79228162514264337593543950335))
+  have := KC.Co2SmithS.inj_of_sort
+    (T := fun i => fld(X i, nat_lit 32, nat_lit 79228162514264337593543950335))
     (fun m hm => (qp_sortC_spec (hs m hm)).1)
     (fun m hm => (qp_sortC_spec (hs m (by omega))).2 hm) i hi k hk
     (key96_eq (r := X i) (r' := X k) fun l hl => by rw [P.img hi l hl, P.img hk l hl, hb l hl])
@@ -235,9 +199,9 @@ theorem oc_spec (P : PairTab ψ e T K M X V) {b : ℕ} (hb : b < 729) (hb0 : b �
   have h := P.oc b hb
   unfold qpOC at h
   have hb' : (Nat.beq b 0 = true) = False := by simp only [Nat.beq_eq, hb0]
-  rw [bRec_eq, ite_eq_right (by rw [hb']; exact id), bRec_eq] at h
+  rw [ON.bIfE, ite_eq_right (by rw [hb']; exact id), ON.bIfE] at h
   by_contra hq
-  rw [ite_eq_right hq, sB_eq, sB_eq, notB_eq, Bool.not_eq_true'] at h
+  rw [ite_eq_right hq, PackFld.strictB_eqP, PackFld.strictB_eqP, KC.LQT.Cov.Parse.notB_eq', Bool.not_eq_true'] at h
   have hall : allBlk 0 (fun l => Nat.beq (ap (K b) (ap (K b) (qpE (X b) (2 + l)))) (bp l)) 6 =
       true := by
     refine allBlk0_intro fun l hl => ?_
@@ -263,21 +227,21 @@ theorem cc_parts (P : PairTab ψ e T K M X V) {x : ℕ} (hx : x < 729)
       (qpFull ^^^ (1 ||| (1 <<< x ||| 1 <<< qpE (X x) 0)))) = 0 := by
   have h := P.cc x hx
   unfold qpCC at h
-  rw [bRec_eq, ite_eq_left hxO, sB_eq, sB_eq, sB_eq, sB_eq] at h
+  rw [ON.bIfE, ite_eq_left hxO, PackFld.strictB_eqP, PackFld.strictB_eqP, PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   obtain ⟨hA, hB⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  rw [sB_eq] at hB
+  rw [PackFld.strictB_eqP] at hB
   obtain ⟨hB1, hB2⟩ := (CFSG.KS.bAnd_iff _ _).1 hB
-  refine ⟨fun b hb hm => ?_, fun t ht => ?_, beq_of hB2⟩
+  refine ⟨fun b hb hm => ?_, fun t ht => ?_, Nat.eq_of_beq_eq_true hB2⟩
   · have h1 := CFSG.KS.allN_spec hA b hb
-    rw [bRec_eq] at h1
+    rw [ON.bIfE] at h1
     split_ifs at h1 with hc
-    · rw [sB_eq, sB_eq, notB_eq, Bool.not_eq_true'] at h1
+    · rw [PackFld.strictB_eqP, PackFld.strictB_eqP, KC.LQT.Cov.Parse.notB_eq', Bool.not_eq_true'] at h1
       exact h1
     · exact absurd hm hc
   · have h2 := CFSG.KS.allN_spec hB1 t ht
-    rw [sB_eq] at h2
+    rw [PackFld.strictB_eqP] at h2
     obtain ⟨h3, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
-    exact ⟨blt_of h3, h4⟩
+    exact ⟨lt_of_blt h3, h4⟩
 
 theorem cc_comm (P : PairTab ψ e T K M X V) {x b : ℕ} (hx : x < 729)
     (hxO : qpBit (M 0) x = true) (hb : b < 729) (hbO : qpBit (M 0) b = true)
@@ -332,28 +296,28 @@ theorem vc_spec (P : PairTab ψ e T K M X V) {r : ℕ} (hr : r < 517) :
       ∃ u < qpE (V r) 9, qpBit (M (730 + qpE (V r) (10 + u))) i = true) := by
   have h := P.vc r hr
   unfold qpVC at h
-  rw [sB_eq, sB_eq, sB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   obtain ⟨h0, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨hlt, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨haO, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨hbO, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  rw [sB_eq, sB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   obtain ⟨hch, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨ha2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨hb2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨hab, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  rw [sB_eq, sB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   obtain ⟨hrec, hcov⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   set w := fun t => qpE (V r) t with hw
-  have hw' : ∀ t < 9, w t < 729 := fun t ht => blt_of (CFSG.KS.allN_spec hlt t ht)
-  have hw0 : w 0 = 0 := beq_of h0
+  have hw' : ∀ t < 9, w t < 729 := fun t ht => lt_of_blt (CFSG.KS.allN_spec hlt t ht)
+  have hw0 : w 0 = 0 := Nat.eq_of_beq_eq_true h0
   have hB : ∀ t, 1 ≤ t → t < 3 → e (w t) = e (w 1) * e (w (t - 1)) := by
     intro t ht1 ht3
     have h1 := CFSG.KS.allN_spec hch t (by change t < 9; omega)
     have hn0 : ¬ (Nat.beq t 0 = true) := by
       rw [Nat.beq_eq]
       omega
-    rw [bRec_eq, ite_eq_left (Eq.mpr Nat.blt_eq ht3), bRec_eq, ite_eq_right hn0] at h1
+    rw [ON.bIfE, ite_eq_left (Eq.mpr Nat.blt_eq ht3), ON.bIfE, ite_eq_right hn0] at h1
     exact P.mul_spec (hw' 1 (by norm_num)) (hw' t (by omega)) (hw' _ (by omega)) h1
   have hA : ∀ t, 3 ≤ t → t < 9 → e (w t) = e (w 3) * e (w (t - 3)) := by
     intro t ht3 ht9
@@ -361,7 +325,7 @@ theorem vc_spec (P : PairTab ψ e T K M X V) {r : ℕ} (hr : r < 517) :
     have hn3 : ¬ (Nat.blt t 3 = true) := by
       rw [Nat.blt_eq]
       omega
-    rw [bRec_eq, ite_eq_right hn3] at h1
+    rw [ON.bIfE, ite_eq_right hn3] at h1
     exact P.mul_spec (hw' 3 (by norm_num)) (hw' t ht9) (hw' _ (by omega)) h1
   have he0 : e (w 0) = 1 := by rw [hw0, P.one]
   have hpow : ∀ t < 9, e (w t) = e (w 3) ^ (t / 3) * e (w 1) ^ (t % 3) := by
@@ -395,10 +359,10 @@ theorem vc_spec (P : PairTab ψ e T K M X V) {r : ℕ} (hr : r < 517) :
     (qpVM_bit _ _).2 ⟨t, ht, rfl⟩
   refine ⟨hw', haO, hbO, hpow, ha3, hb3, hcomm, fun u hu => ?_, fun i hi hia hib hn => ?_⟩
   · have h1 := CFSG.KS.allN_spec hrec u hu
-    rw [sB_eq] at h1
+    rw [PackFld.strictB_eqP] at h1
     obtain ⟨h2, h3⟩ := (CFSG.KS.bAnd_iff _ _).1 h1
-    have h4 : qpVM (V r) &&& (qpFull ^^^ M (730 + w (10 + u))) = 0 := beq_of h3
-    refine ⟨blt_of h2, fun t ht => ?_⟩
+    have h4 : qpVM (V r) &&& (qpFull ^^^ M (730 + w (10 + u))) = 0 := Nat.eq_of_beq_eq_true h3
+    refine ⟨lt_of_blt h2, fun t ht => ?_⟩
     have h5 := congrArg (fun z => z.testBit (w t)) h4
     simp only [Nat.testBit_and, Nat.testBit_xor, testBit_qpFull, hvm t ht, hw' t ht,
       decide_true, Bool.true_and, Bool.true_xor, Nat.zero_testBit, Bool.not_eq_false'] at h5
@@ -406,7 +370,7 @@ theorem vc_spec (P : PairTab ψ e T K M X V) {r : ℕ} (hr : r < 517) :
     simpa using h5
   · have h4 : (M (w 3 + 1) &&& M (w 1 + 1)) &&& ((qpFull ^^^ qpVM (V r)) &&&
         (qpFull ^^^ foldN (w 9) (fun t s => Nat.lor s (M (730 + w (10 + t)))) 0)) = 0 :=
-      beq_of hcov
+      Nat.eq_of_beq_eq_true hcov
     have h5 := congrArg (fun z => z.testBit i) h4
     have hvi : (qpVM (V r)).testBit i = false := by
       by_contra hc
@@ -424,14 +388,6 @@ theorem vc_spec (P : PairTab ψ e T K M X V) {r : ℕ} (hr : r < 517) :
     exact ⟨u, hu, (qpBit_iff _ _).2 hui⟩
 
 end PairTab
-
-theorem pow_mod3 {g : G} (h : g ^ 3 = 1) (i : ℕ) : g ^ (i % 3) = g ^ i := by
-  conv_rhs => rw [← Nat.div_add_mod i 3, pow_add, pow_mul, h, one_pow, one_mul]
-
-theorem inv_pow3 {g : G} (h : g ^ 3 = 1) (i : ℕ) : (g ^ i)⁻¹ = g ^ (2 * i) := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  have e3 : i + 2 * i = 3 * i := by ring
-  rw [← pow_add, e3, pow_mul, h, one_pow]
 
 theorem closure_pair [Finite G] {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab : a * b = b * a) :
     (∀ g ∈ closure ({a, b} : Set G), ∃ i j : ℕ, a ^ i * b ^ j = g) ∧
@@ -459,7 +415,7 @@ theorem closure_pair [Finite G] {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab
     | inv g _ ih =>
       obtain ⟨i, j, rfl⟩ := ih
       refine ⟨2 * i, 2 * j, ?_⟩
-      rw [mul_inv_rev, inv_pow3 ha, inv_pow3 hb, ← (hc.pow_pow _ _).eq]
+      rw [mul_inv_rev, pow_inv_of_pow_three ha, pow_inv_of_pow_three hb, ← (hc.pow_pow _ _).eq]
   refine ⟨hS, ?_⟩
   have haV : a ∈ closure ({a, b} : Set G) := subset_closure (by simp)
   have hbV : b ∈ closure ({a, b} : Set G) := subset_closure (by simp)

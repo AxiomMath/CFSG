@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering611S3QUni
 public import CFSG.RankThree.PartTwo.Sec8.Hering611S3QOrd
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCShort
 import CFSG.Quasithin.Vol2.Ch12Sec8Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -38,7 +41,7 @@ private theorem q_conj_fix_card_four {M : Type*} [Group M] (R : Subgroup M) [Fin
   have hrt : r ≠ t := fun h => hne (ht.symm.trans h.symm)
   have exh : ∀ x ∈ R, x = 1 ∨ x = z ∨ x = r ∨ x = t := by
     intro x hx
-    rcases CFSG.Quasithin.eq_or_eq_or_eq_or_eq_of_card_four hR (a := (⟨1, R.one_mem⟩ : R))
+    rcases eq_or_eq_or_eq_or_eq_of_card_four hR (a := (⟨1, R.one_mem⟩ : R))
         (b := ⟨z, hzR⟩)
         (c := ⟨r, hr⟩) (d := ⟨t, htR⟩)
         (fun h => hz1 (congrArg Subtype.val h).symm)
@@ -91,19 +94,6 @@ private theorem q_card_fpf {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3 
     card_mod_three_of_fpf hβ3 hβIR (fun r hr h => hfix r (Subgroup.mem_inf.mp hr).2 h)
   have hmR : Nat.card ↥R % 3 = 1 := card_mod_three_of_fpf hβ3 hRβ hfix
   exact q_arith_card _ _ _ hdvd hm1 hidx hmul.symm hmR
-
-private theorem q_mem_normalizer {M : Type*} [Group M] {Q : Subgroup M} {δ : M}
-    (hδ3 : δ ^ 3 = 1) (hδQ : ∀ q ∈ Q, δ * q * δ⁻¹ ∈ Q) :
-    δ ∈ Subgroup.normalizer (Q : Set M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hδQ h hh, fun hh => ?_⟩
-  have e : δ * (δ * (δ * h * δ⁻¹) * δ⁻¹) * δ⁻¹ = h := by
-    calc δ * (δ * (δ * h * δ⁻¹) * δ⁻¹) * δ⁻¹ = δ ^ 3 * h * (δ ^ 3)⁻¹ := by
-          rw [pow_three']; group
-      _ = h := by rw [hδ3]; group
-  have h2 := hδQ _ (hδQ _ hh)
-  rwa [e] at h2
 
 theorem theoremQ {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3 ^ 6) (hK3 : ringChar K = 3)
     {u : PSL2 K} (hu3 : u ^ 3 = 1) (hu1 : u ≠ 1) {δ : MulAut (PSL2 K)} (hδ3 : δ ^ 3 = 1)
@@ -168,7 +158,7 @@ theorem theoremQ {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3 ^ 6) (hK3 
     · exact h
   have hfixδ : ∀ r ∈ Q ⊓ (pglAction K).range, δ * r * δ⁻¹ = r :=
     q_conj_fix_card_four _ hcard hδ3 hQ1δ hzR hz1 hzδ
-  have hδN : δ ∈ Subgroup.normalizer (Q : Set (MulAut (PSL2 K))) := q_mem_normalizer hδ3 hQδ
+  have hδN : δ ∈ Subgroup.normalizer (Q : Set (MulAut (PSL2 K))) := mem_normalizer_of_pow_three hδ3 hQδ
   have hDN : Subgroup.zpowers δ ≤ Subgroup.normalizer (Q : Set (MulAut (PSL2 K))) :=
     Subgroup.zpowers_le.mpr hδN
   have hQD : ⁅Q, Subgroup.zpowers δ⁆ ≤ Q ⊓ (pglAction K).range := by

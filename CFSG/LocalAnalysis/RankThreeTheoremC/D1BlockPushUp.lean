@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeConfig
 public import CFSG.LocalAnalysis.AGLEmbedding.TheoremZAux
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.NoXBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,25 +15,9 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.AGLEmbedding CFSG.AGLEmb
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_sup_mul_card_inf_of_le_normalizer {X : Type*} [Group X] {A N : Subgroup X}
-    (hAN : A ≤ Subgroup.normalizer (N : Set X)) :
-    Nat.card (A ⊔ N : Subgroup X) * Nat.card (A ⊓ N : Subgroup X) = Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup X) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 theorem index_sup_eq_index_inf {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     (T.subgroupOf (L ⊔ T)).index = ((L ⊓ T).subgroupOf L).index := by
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hTL
+  have hprod := card_sup_mul_card_inf_of_normalizes hTL
   rw [sup_comm, inf_comm] at hprod
   have h1 : Nat.card T * (T.subgroupOf (L ⊔ T)).index = Nat.card (L ⊔ T : Subgroup G) := by
     rw [← Subgroup.card_mul_index (T.subgroupOf (L ⊔ T)),
@@ -52,41 +39,6 @@ theorem not_two_dvd_index_sup_of_inf {L T : Subgroup G}
   rwa [index_sup_eq_index_inf hTL]
 
 omit [Finite G] in
-theorem isSubnormal_inf_of_normal {A B N : Subgroup G} (h : IsSubnormal A B) (hNB : N ≤ B)
-    (hN : (N.subgroupOf B).Normal) : IsSubnormal (A ⊓ N) N := by
-  induction h with
-  | refl A =>
-    rw [inf_eq_right.mpr hNB]
-    exact IsSubnormal.refl _
-  | step hAM hn _ ih =>
-    refine IsSubnormal.step (inf_le_inf_right N hAM) ?_ (ih hNB hN)
-    rw [Subgroup.normal_subgroupOf_iff hAM] at hn
-    rw [Subgroup.normal_subgroupOf_iff (inf_le_inf_right N hAM)]
-    intro x g hx hg
-    exact ⟨hn x g hx.1 hg.1, N.mul_mem (N.mul_mem hg.2 hx.2) (N.inv_mem hg.2)⟩
-
-omit [Finite G] in
-theorem normal_subgroupOf_sup_of_le_normalizer_left {L T : Subgroup G}
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) : (L.subgroupOf (L ⊔ T)).Normal := by
-  have h := Subgroup.normal_subgroupOf_sup_of_le_normalizer hTL
-  rwa [sup_comm] at h
-
-omit [Finite G] in
-theorem mul_pow_mul_inv_pow_mem {L : Subgroup G} {l t : G} (hl : l ∈ L)
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) (n : ℕ) : (l * t) ^ n * (t ^ n)⁻¹ ∈ L := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have htn : t ^ n ∈ Subgroup.normalizer (L : Set G) := Subgroup.pow_mem _ ht n
-    have hconj : t ^ n * l * (t ^ n)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp htn l).mp hl
-    have e : (l * t) ^ (n + 1) * (t ^ (n + 1))⁻¹ =
-        ((l * t) ^ n * (t ^ n)⁻¹) * (t ^ n * l * (t ^ n)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact L.mul_mem ih hconj
-
-omit [Finite G] in
 theorem le_of_le_sup_of_isShort2 {L T Y : Subgroup G} (hT2 : IsPGroup 2 T)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hYD : Y ≤ L ⊔ T)
     (hY : ∀ (N : Subgroup Y) [N.Normal], IsPGroup 2 (Y ⧸ N) → N = ⊤) : Y ≤ L := by
@@ -98,7 +50,7 @@ theorem le_of_le_sup_of_isShort2 {L T Y : Subgroup G} (hT2 : IsPGroup 2 T)
     obtain ⟨k, hk⟩ := hT2 ⟨t, ht⟩
     have htk : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     refine ⟨k, ?_⟩
-    have h := mul_pow_mul_inv_pow_mem hl (hTL ht) (2 ^ k)
+    have h := mul_pow_mul_inv_mem hl (hTL ht) (2 ^ k)
     rwa [htk, inv_one, mul_one] at h
   set N : Subgroup Y := L.subgroupOf Y with hN
   have hNn : N.Normal := by
@@ -148,9 +100,9 @@ theorem le_of_normal_block_of_local (hglob : AGLGlobal G) (hCGT : AschbacherLoca
     obtain ⟨Y, hYD, hYsub, hYX, -⟩ := hCGT G D T hK hchar ⟨le_sup_right, hT2, hTD⟩ hne
     have hYL : Y ≤ L := le_of_le_sup_of_isShort2 hT2 hTL hYD hYX.1.1
     have hYsubL : IsSubnormal Y L := by
-      have h := isSubnormal_inf_of_normal hYsub le_sup_left hLnD
+      have h := RankThreeUC.S15.GN15.isSubnormal_inf_normal hYsub le_sup_left hLnD
       rwa [inf_eq_left.mpr hYL] at h
-    exact hD2 M Y hM (hYL.trans hLM) (isSubnormal_of_isSubnormal_of_normal hYsubL hLM hLn) hYX
+    exact hD2 M Y hM (hYL.trans hLM) (StandardType.TableCRes.isSubnormal_of_normal_trans hYsubL hLM hLn) hYX
   calc L ≤ D := le_sup_left
     _ = cgsIn D T := hcgs.symm
     _ ≤ H := iSup_le fun C => iSup_le fun hCT => iSup_le fun hC => iSup_le fun hchC =>

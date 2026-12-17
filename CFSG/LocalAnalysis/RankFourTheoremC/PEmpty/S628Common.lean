@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Faithful
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yBasic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Strong
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -98,7 +99,7 @@ theorem normalizer_zpowers_le' (c : S62Config p P M x z T) :
   normalizer_zpowers_le c.situation c.central
 
 theorem centralizer_le_M (c : S62Config p P M x z T) : centralizer ({z} : Set G) ≤ M :=
-  (CFSG.LocalAnalysis.RankThreeTheoremC.sr628_centralizer_le_normalizer_zpowers z).trans
+  (ggCentralizer_le_normalizer_zpowers z).trans
     c.normalizer_zpowers_le'
 
 theorem pCoreOf_two_le_T (c : S62Config p P M x z T) : pCoreOf 2 M ≤ T := by
@@ -106,7 +107,7 @@ theorem pCoreOf_two_le_T (c : S62Config p P M x z T) : pCoreOf 2 M ≤ T := by
   have hT := c.sylowTwo
   have hN2 : IsPGroup 2 (pCoreOf 2 M) :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 M
-  have hNM : pCoreOf 2 M ≤ M := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 M
+  have hNM : pCoreOf 2 M ≤ M := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M
   have hnorm : ((pCoreOf 2 M).subgroupOf M).Normal :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 M M le_rfl
       (by rw [Subgroup.subgroupOf_self]; infer_instance)

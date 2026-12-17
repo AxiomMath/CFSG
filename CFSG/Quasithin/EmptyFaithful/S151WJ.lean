@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinAbs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S151ZC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -150,7 +152,7 @@ theorem rank2Lat_of_data {G : Type} [Group G] [Finite G] {L B : Subgroup G} (hB 
           rw [← hker]
           exact h1
         have h3 : x ∈ pCoreOf 2 L := zn_mem_pCoreOf.mpr ⟨hxL, h2⟩
-        exact zb_not_mem_of_orderOf_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) h3 hx3
+        exact false_of_orderOf_three_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) h3 hx3
       have hax : orderOf (α x₀) = 3 := orderOf_eq_prime hax3 hax1
       have hcomm : ∀ v ∈ pCoreOf 2 Z, α x₀ * v = v * α x₀ := by
         intro v hv
@@ -171,7 +173,7 @@ theorem rank2Lat_of_data {G : Type} [Group G] [Finite G] {L B : Subgroup G} (hB 
         exact (commutatorElement_eq_one_iff_mul_comm.mp h3).symm
       have hmem : α x₀ ∈ pCoreOf 2 Z :=
         hchZ ⟨hxZ, Subgroup.mem_centralizer_iff.mpr fun v hv => (hcomm v hv).symm⟩
-      exact zb_not_mem_of_orderOf_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Z) hmem hax
+      exact false_of_orderOf_three_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Z) hmem hax
   refine ⟨hNB, fun M' hM' hBM' => ?_⟩
   obtain ⟨hYm, hYD⟩ := hmax_of M' hM' hBM'
   have hM'eq := pre_map_eq α hkerB hBM' hM'.1.le
@@ -182,24 +184,6 @@ theorem rank2Lat_of_data {G : Type} [Group G] [Finite G] {L B : Subgroup G} (hB 
   · refine ⟨pre α Q₁, ?_⟩
     rw [← hM'eq, hY]
     exact build Q₂ Q₁ hm₁ hD₁ hne.symm (fun K hK hKD => (honly K hK hKD).symm) hc₁ hch₁
-
-theorem wj_sylow_of_top {X : Type} [Group X] [Finite X] {P : Subgroup X} (h : IsSylowTwoOf P ⊤) :
-    ∃ S : Sylow 2 X, (S : Subgroup X) = P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hi : ¬ 2 ∣ P.index := by
-    have h2 := h.2.2
-    change ¬ 2 ∣ P.relIndex ⊤ at h2
-    rwa [Subgroup.relIndex_top_right] at h2
-  exact ⟨h.2.1.toSylow hi, h.2.1.toSylow_coe hi⟩
-
-theorem wj_map_conj_map_conj_inv {X : Type} [Group X] (g : X) (U : Subgroup X) :
-    (U.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id X := by
-    ext x
-    simp [MulAut.conj_apply]
-    group
-  rw [this, Subgroup.map_id]
 
 theorem rank2Lat_of_sylow_data {G : Type} [Group G] [Finite G] {L B : Subgroup G}
     (hB : IsSylowTwoOf B L) {X : Type} [Group X] [Finite X] (α : ↥L →* X)

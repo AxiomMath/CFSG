@@ -5,6 +5,7 @@ public import CFSG.Quasithin.MS93.S36Inputs
 public import CFSG.Quasithin.MS93.S33LamW
 public import CFSG.Quasithin.MS93.S36SpRed
 public import CFSG.Quasithin.MS93.S36SpSide
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,23 +18,6 @@ open CFSG.Quasithin.MS93.S36
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
-
-theorem centralizer_conj {K : Type*} [Group K] (g t : K) :
-    Subgroup.centralizer ({(MulAut.conj g).toMonoidHom t} : Set K) =
-      (Subgroup.centralizer ({t} : Set K)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · intro hx
-    calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx]
-      _ = t * (g⁻¹ * x * g) := by group
-  · intro hx
-    calc x * (g * t * g⁻¹) = g * ((g⁻¹ * x * g) * t) * g⁻¹ := by group
-      _ = g * (t * (g⁻¹ * x * g)) * g⁻¹ := by rw [hx]
-      _ = g * t * g⁻¹ * x := by group
 
 theorem S33iiW_smul (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
     {g : (puAmalgam h.le).Universal} (hg : g • baseA (puAmalgam h.le) = baseA _)
@@ -68,7 +52,7 @@ theorem S33iiW_smul (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
           (Subgroup.centralizer ({(MulAut.conj g).toMonoidHom t} :
             Set (puAmalgam h.le).Universal)).relIndex (ZM (puAmalgam h.le) (g • α')) = 2 := by
         intro t ht'
-        rw [centralizer_conj, hZ', Subgroup.relIndex_map_map_of_injective _ _ hinj]
+        rw [centralizer_singleton_conj, hZ', Subgroup.relIndex_map_map_of_injective _ _ hinj]
         exact hrel t ht'
       rcases ht with rfl | rfl
       · exact hrel' t₁ (Or.inl rfl)
@@ -80,37 +64,6 @@ theorem S33iiW_smul (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
   · right
     rw [hQ', hZA, Subgroup.relIndex_map_map_of_injective _ _ hinj]
     exact h2
-
-theorem relIndex_centralizer_imM (h : PUHyp M T L) (m : ↥M) {E : Subgroup G} (hE : E ≤ M) :
-    (Subgroup.centralizer ({(puAmalgam h.le).ofA m} : Set (puAmalgam h.le).Universal)).relIndex
-        (imM h.le E) = (Subgroup.centralizer ({(m : G)} : Set G)).relIndex E := by
-  have e : Subgroup.centralizer ({(puAmalgam h.le).ofA m} : Set (puAmalgam h.le).Universal) ⊓
-      imM h.le E = imM h.le (Subgroup.centralizer ({(m : G)} : Set G) ⊓ E) := by
-    ext x
-    rw [Subgroup.mem_inf]
-    constructor
-    · rintro ⟨hx, hxE⟩
-      obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hxE
-      refine Subgroup.mem_map.2 ⟨y, ?_, rfl⟩
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-      refine ⟨?_, hy⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      have hx' : (puAmalgam h.le).ofA y * (puAmalgam h.le).ofA m =
-          (puAmalgam h.le).ofA m * (puAmalgam h.le).ofA y := hx
-      rw [← map_mul, ← map_mul] at hx'
-      exact congrArg Subtype.val ((puAmalgam h.le).ofA_injective hx')
-    · intro hx
-      obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hy
-      refine ⟨?_, Subgroup.mem_map.2 ⟨y, hy.2, rfl⟩⟩
-      have hy1 : (y : G) * (m : G) = (m : G) * (y : G) :=
-        Subgroup.mem_centralizer_singleton_iff.1 hy.1
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      show (puAmalgam h.le).ofA y * (puAmalgam h.le).ofA m =
-        (puAmalgam h.le).ofA m * (puAmalgam h.le).ofA y
-      rw [← map_mul, ← map_mul]
-      exact congrArg _ (Subtype.ext hy1)
-  rw [← Subgroup.inf_relIndex_right, e, S33.relIndex_imM h.le hE, Subgroup.inf_relIndex_right]
 
 theorem s33iiW_inr (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 2) (ψ : MulAut ↥T)
     (hc : IsCritical (puAmalgam h.le) (baseA _)
@@ -131,7 +84,7 @@ theorem s33iiW_inr (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 2) (ψ : 
   have hZM : Z0q M T ≤ M := Z0q_le M T
   have hψZM : tImage ψ (Z0q M T) ≤ M := (tImage_le _ _).trans h.le
   have hψQM : tImage ψ (pCoreOf 2 M) ≤ M := (tImage_le _ _).trans h.le
-  have hQα' : Qv X α' = imM h.le (tImage ψ (pCoreOf 2 M)) := qv_inr h ψ
+  have hQα' : Qv X α' = imM h.le (tImage ψ (pCoreOf 2 M)) := S36.qv_inr h ψ
   have hZα' : ZM X α' = imM h.le (tImage ψ (Z0q M T)) := zm_inr h ψ
   have hZα : ZM X (baseA X) = imM h.le (Z0q M T) := puAmalgam.zm_baseA h.le
   rcases hcase with ⟨hk1, t₁, ht₁, t₂, ht₂, hrel, hne, hsup⟩ | h2
@@ -151,12 +104,12 @@ theorem s33iiW_inr (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 2) (ψ : 
     have hm₂T : (m₂ : G) ∈ T := hm₂
     refine ⟨m₁, hm₁T, m₂, hm₂T, ?_, ?_, ?_, ?_⟩
     · have := hrel _ (Or.inl rfl)
-      rwa [hZα', relIndex_centralizer_imM h m₁ hψZM] at this
+      rwa [hZα', S33.relIndex_centralizer_ofA h m₁ hψZM] at this
     · have := hrel _ (Or.inr rfl)
-      rwa [hZα', relIndex_centralizer_imM h m₂ hψZM] at this
+      rwa [hZα', S33.relIndex_centralizer_ofA h m₂ hψZM] at this
     · intro hmem
       apply hne
-      rw [hQα', ← map_inv, ← map_mul, S33.ofA_mem_imM_iff]
+      rw [hQα', ← map_inv, ← map_mul, S512N.ofA_mem_imM_iff]
       simpa using hmem
     · have hcl : Subgroup.closure ({(m₁ : G), (m₂ : G)} : Set G) ≤ M := by
         rw [Subgroup.closure_le]
@@ -206,7 +159,7 @@ theorem s36Sp4Excl_of_end (h32 : S32) (hEnd : S36SpEnd) :
     hψ ▸ S33iiW_smul h hg' hW
   obtain ⟨hZψ, hψZ⟩ := not_le_of_isCritical_inr h ψ hcψ
   obtain ⟨hZψ', hψZ'⟩ := not_le_of_isCritical_inr h ψ⁻¹ (isCritical_inr_inv h ψ hcψ)
-  have hZT := S36.Z0q_le_T h
+  have hZT := PUHyp.Z0q_le_T h
   obtain ⟨k, hsp4, hcase⟩ := s33iiW_inr h hb ψ hcψ hWψ
   obtain ⟨d, hdk⟩ : ∃ d : SpFrame h, d.k = k := by
     rcases hsp4 with ⟨hk1, N, hA⟩ | ⟨hk2, F, _, _, α, hF, hsurj, hnat⟩
@@ -216,7 +169,7 @@ theorem s36Sp4Excl_of_end (h32 : S32) (hEnd : S36SpEnd) :
         rcases hcase with ⟨-, m₁, hm₁, m₂, hm₂, hc₁, -, -, -⟩ | h2
         · refine ⟨((ψ⁻¹ ⟨m₁, hm₁⟩ : ↥T) : G), (ψ⁻¹ ⟨m₁, hm₁⟩).2, ?_, ?_⟩ <;>
             have hcs := relIndex_centralizer_tImage ψ⁻¹ hm₁ (tImage_le ψ (Z0q M T)) <;>
-            rw [S36SP.tImage_inv_tImage ψ hZT, hc₁] at hcs
+            rw [S36.tImage_inv_tImage ψ hZT, hc₁] at hcs
           · intro hsQ
             have : Z0q M T ≤ Subgroup.centralizer ({((ψ⁻¹ ⟨m₁, hm₁⟩ : ↥T) : G)} : Set G) :=
               fun z hz => Subgroup.mem_centralizer_singleton_iff.2

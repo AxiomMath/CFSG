@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.Ctx
 import CFSG.LocalAnalysis.RankThreeUC.Focal
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CStrongEmb
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -51,7 +52,7 @@ theorem no_normal_index_p_of_ctx_gen {G : Type} [Group G] [Finite G] {M T : Subg
     (ctx : CFSG.LocalAnalysis.AGL81TheoremCD.Section15.S15CtxGen G M T T₁ T₂) {p : ℕ}
     (hp : p ∈ sigmaM G M) (N : Subgroup ↥M) [N.Normal] : N.index ≠ p := by
   have := ctx.cstar.simple
-  exact no_normal_index_p_of_strong (commutator_eq_top_of_standing ctx.cstar.nonab)
+  exact no_normal_index_p_of_strong (commutator_eq_top_of_nonabelian ctx.cstar.nonab)
     (sigmaA_prime p hp.1) (ctx.strong p hp) N
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,33 +10,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
-
-theorem eq_of_mem_closure_two {x y : G} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hxy : x * y = y * x)
-    {e : G} (he : e ∈ Subgroup.closure ({x, y} : Set G)) : e = 1 ∨ e = x ∨ e = y ∨ e = x * y := by
-  have hxx : x * x = 1 := by simpa [pow_two] using hx
-  have hyy : y * y = 1 := by simpa [pow_two] using hy
-  have hx1 : ∀ z, x * (x * z) = z := fun z => by rw [← mul_assoc, hxx, one_mul]
-  have hy1 : ∀ z, y * (y * z) = z := fun z => by rw [← mul_assoc, hyy, one_mul]
-  have hyxy : y * (x * y) = x := by rw [hxy, hy1]
-  have hxyx : x * y * x = y := by rw [mul_assoc, ← hxy, hx1]
-  have hxyy : x * y * y = x := by rw [mul_assoc, hyy, mul_one]
-  have hxyxy : x * y * (x * y) = 1 := by rw [mul_assoc, hyxy, hxx]
-  induction he using Subgroup.closure_induction with
-  | mem z hz =>
-    rcases hz with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul a b _ _ ha hb =>
-    rcases ha with rfl | rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl | rfl <;>
-      simp [hx1, hyxy, hxyx, hxyy, hxyxy, hxx, hyy, hxy.symm]
-  | inv a _ ha =>
-    rcases ha with rfl | rfl | rfl | rfl
-    · simp
-    · exact Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hxx))
-    · exact Or.inr (Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hyy)))
-    · right; right; right
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hxx, inv_eq_of_mul_eq_one_right hyy, hxy]
 
 theorem eq_of_mem_closure_three {x y t : G} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (ht : t ^ 2 = 1)
     (hxy : x * y = y * x) (hxt : x * t = t * x) (hyt : y * t = t * y) {e : G}

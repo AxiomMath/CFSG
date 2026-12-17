@@ -4,6 +4,9 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -17,14 +20,6 @@ open Subgroup
 
 variable {Y : Type} [Group Y]
 
-omit [Group Y] in
-theorem isPGroup_zpowers_of_mul_self_eq_one {Y : Type} [Group Y] {z : Y} (hz : z * z = 1) :
-    IsPGroup 2 (zpowers z) := by
-  by_cases h1 : z = 1
-  · exact IsPGroup.of_card (n := 0) (by simp [h1])
-  · have h2 : orderOf z = 2 := orderOf_eq_prime (by rwa [pow_two]) h1
-    exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h2, pow_one])
-
 variable [Finite Y]
 
 theorem mem_sylow_of_forall_comm (P : Sylow 2 Y) {z : Y} (hz : z * z = 1)
@@ -33,7 +28,7 @@ theorem mem_sylow_of_forall_comm (P : Sylow 2 Y) {z : Y} (hz : z * z = 1)
     rw [zpowers_le]
     have hz' : z ∈ centralizer ((P : Subgroup Y) : Set Y) := mem_centralizer_iff.2 hc
     exact centralizer_le_normalizer (P : Subgroup Y) hz'
-  have hsup := (isPGroup_zpowers_of_mul_self_eq_one hz).to_sup_of_normal_right'
+  have hsup := (isPGroup_zpowers_of_mul_self hz).to_sup_of_normal_right'
     (P.isPGroup : IsPGroup 2 (P : Subgroup Y)) hnorm
   obtain ⟨Q, hQ⟩ := hsup.exists_le_sylow
   have hPQ : (P : Subgroup Y) ≤ Q := le_trans le_sup_right hQ
@@ -45,7 +40,7 @@ theorem mem_sylow_of_forall_comm (P : Sylow 2 Y) {z : Y} (hz : z * z = 1)
 
 theorem exists_mem_sylow_conj (P : Sylow 2 Y) {a : Y} (ha : a * a = 1) :
     ∃ g : Y, ∃ p ∈ (P : Subgroup Y), g * p * g⁻¹ = a := by
-  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_mul_self_eq_one ha).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_mul_self ha).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y P Q
   have haQ : a ∈ (Q : Subgroup Y) := hQ (mem_zpowers a)
   rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at haQ
@@ -99,11 +94,6 @@ theorem exists_involution_mem_center_sylow (P : Sylow 2 Y) (hY : 2 ∣ Nat.card 
   · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]
     exact hx
 
-omit [Finite Y] in
-theorem mul_self_eq_one_of_orderOf_eq_two' {x : Y} (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← hx]
-  exact pow_orderOf_eq_one x
-
 theorem involutionsCommute_aux (P : Sylow 2 Y) {z r r' : Y}
     (hzc : ∀ p ∈ (P : Subgroup Y), p * z = z * p) (hzr : IsConj z r)
     (hcov : ∀ x : Y, orderOf x = 2 → IsConj x r ∨ IsConj x r') {u a : Y}
@@ -112,7 +102,7 @@ theorem involutionsCommute_aux (P : Sylow 2 Y) {z r r' : Y}
   by_cases hu' : IsConj u z
   · obtain ⟨c, hc⟩ := isConj_iff.1 hu'
     obtain ⟨h₁, hh₁⟩ :=
-      exists_conj_commute_of_mem_sylow P hzc (mul_self_eq_one_of_orderOf_eq_two' ha)
+      exists_conj_commute_of_mem_sylow P hzc (mul_self_eq_one_of_orderOf_eq_two ha)
     refine ⟨h₁ * c, ?_⟩
     have e : h₁ * c * u * (h₁ * c)⁻¹ = h₁ * z * h₁⁻¹ := by
       rw [← hc]; group
@@ -121,7 +111,7 @@ theorem involutionsCommute_aux (P : Sylow 2 Y) {z r r' : Y}
   by_cases ha' : IsConj a z
   · obtain ⟨c, hc⟩ := isConj_iff.1 ha'
     obtain ⟨h₂, hh₂⟩ := exists_conj_commute_of_le_centralizer P (a := z) hzc
-      (mul_self_eq_one_of_orderOf_eq_two' hu)
+      (mul_self_eq_one_of_orderOf_eq_two hu)
     refine ⟨c⁻¹ * h₂, ?_⟩
     have ea : a = c⁻¹ * z * c := by rw [← hc]; group
     have e : c⁻¹ * h₂ * u * (c⁻¹ * h₂)⁻¹ = c⁻¹ * (h₂ * u * h₂⁻¹) * c := by group

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatchGlue
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearCover
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearFlag
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearCyc
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,11 +44,6 @@ theorem exists_compat_of_center_eq_bot {L : Type} [Group L] (hZ : Subgroup.cente
   rw [← CFSG.GH74.Generic.centralQuotientMap_apply]
   exact φ.apply_symm_apply (proj n K g)
 
-theorem gcd_two_two_pow_pred_eq_one {f : ℕ} (hf : 1 ≤ f) : Nat.gcd 2 (2 ^ f - 1) = 1 := by
-  have hodd : Odd (2 ^ f - 1) :=
-    Nat.Even.sub_odd (Nat.one_le_two_pow) ((Nat.even_pow' (by omega)).mpr even_two) odd_one
-  exact Nat.coprime_two_left.mpr hodd
-
 theorem exists_cover_comap_eq_flagStabilizer
     (hGA : GriessAllModelsStatement) {Y : Type} [Group Y]
     [Finite Y] {L J : Subgroup Y} (hCP : CompParab L J)
@@ -70,7 +67,7 @@ theorem exists_cover_comap_eq_flagStabilizer
     · have : Fintype (GaloisField 2 f) := Fintype.ofFinite _
       have hdvd := oddCenterLinear_of_griess hGA Y L hCP.comp hCP.odd n (GaloisField 2 f) ⟨e⟩
       rw [show n = 2 by omega, ← Nat.card_eq_fintype_card, hcard,
-        gcd_two_two_pow_pred_eq_one hf, Nat.dvd_one] at hdvd
+        gcd_two_two_pow_sub_one hf, Nat.dvd_one] at hdvd
       obtain ⟨ρ, hρ⟩ := exists_compat_of_center_eq_bot (Subgroup.eq_bot_of_card_eq _ hdvd) e
       obtain ⟨hs, hk⟩ := surjective_and_ker_le_of_compat hq.1 e ρ hρ
       exact ⟨ρ, hs, hk, hρ⟩
@@ -93,7 +90,7 @@ theorem exists_eq_cover_mul_of_mem_sup (hρs : Function.Surjective ρ) {u : Y}
     (hu : u ∈ L ⊔ Subgroup.centralizer (L : Set Y)) :
     ∃ t : G, ∃ c ∈ Subgroup.centralizer (L : Set Y), u = (ρ t : Y) * c := by
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-    (le_normalizer_centralizer L)] at hu
+    (le_normalizer_cent L)] at hu
   obtain ⟨l, hl, c, hc, rfl⟩ := hu
   obtain ⟨t, ht⟩ := hρs ⟨l, hl⟩
   exact ⟨t, c, hc, by rw [ht]⟩
@@ -168,7 +165,7 @@ theorem exists_eq_mul_of_mem_perfectJoin_sup (hρs : Function.Surjective ρ)
     ∃ t ∈ perfectJoin ((J.subgroupOf L).comap ρ),
       ∃ c ∈ Subgroup.centralizer (L : Set Y), u = (ρ t : Y) * c := by
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-    (((perfectJoin_le J).trans hJL).trans (le_normalizer_centralizer L))] at hu
+    (((perfectJoin_le J).trans hJL).trans (le_normalizer_cent L))] at hu
   obtain ⟨j, hj, c, hc, rfl⟩ := hu
   rw [SetLike.mem_coe, ← map_perfectJoin_comap_subgroupOf hρs hker hJL] at hj
   obtain ⟨t, ht, rfl⟩ := hj

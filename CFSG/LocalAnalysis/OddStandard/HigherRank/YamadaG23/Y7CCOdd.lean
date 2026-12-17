@@ -82,7 +82,7 @@ theorem y7c_odd_false (c : Ctx7 G L) (hb : B7Std c) (r : ℕ) (z : y7cGam c.s) (
     simpa using congrArg Subtype.val h
   obtain ⟨K0, Q, -, hK0K, hK0n, hK0c, hK0Q, hSyl, hQt, hQM, hQ1⟩ :=
     y7c_odd_Q (M3 c.s) (K7 c.s) c.s.t (g' : G) r hr2 hM2 (y7c_M3_comm c hb) hMK
-      (y7c_M3_le_K7 c hb) (y7c_t_sq c.s) htM htK hI hg₀K hg₀c hg₀r hg₀f
+      (y7c_M3_le_K7 c hb) (y54_t_sq c.s) htM htK hI hg₀K hg₀c hg₀r hg₀f
   have hQK0 : Q ≤ K0 := hSyl.1
   have hFr : ∀ k ∈ K7 c.s, ∃ m ∈ M3 c.s, ∃ n ∈ K7 c.s,
       (∀ q ∈ Q, n * q * n⁻¹ ∈ Q) ∧ k = m * n := by
@@ -98,7 +98,7 @@ theorem y7c_odd_false (c : Ctx7 G L) (hb : B7Std c) (r : ℕ) (z : y7cGam c.s) (
     exact h1
   have hsplit : SplitsOver (JF c.s) c.s.fr.F :=
     y7c_odd_splits (M3 c.s) (K7 c.s) (JF c.s) c.s.fr.F Q c.s.t hMK (y7c_M3_le_K7 c hb)
-      (y7c_t_sq c.s) htM htK hFM (y7c_F_le_JF hb.hH) (y7c_JF_le_K7 c.s) (y7c_JF_comm_t c.s)
+      (y54_t_sq c.s) htM htK hFM (y7c_F_le_JF hb.hH) (y7c_JF_le_K7 c.s) (y7c_JF_comm_t c.s)
       hcent (hQK0.trans hK0K) hQ1 (fun q hq k hk => hK0c q (hQK0 hq) k hk) hQt hQM hFr
   have h5c : ¬ SplitsOver (normIn L c.s.fr.F) c.s.fr.F := hb.hH.hLF.fact18.2.2.2.2.2.1
   rw [y7c_NLF_eq_JF hb.hH] at h5c

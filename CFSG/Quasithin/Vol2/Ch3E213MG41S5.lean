@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41S4
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,16 +41,13 @@ theorem single_add_single : ∀ i j : Fin 6, i ≠ j →
     (Pi.single i 1 + Pi.single j 1 : Fin 6 → ZMod 2) = pairVec i j := by
   decide
 
-theorem exists_third : ∀ i j : Fin 6, ∃ l : Fin 6, l ≠ i ∧ l ≠ j := by
-  decide
-
 theorem swap_pairVec_ne : ∀ i j l : Fin 6, i ≠ j → l ≠ i → l ≠ j → ∀ c : ZMod 2,
     (fun m => pairVec i l (Equiv.swap i j m) - pairVec i l m) ≠ fun _ => c := by
   decide
 
 theorem heartRep_swap_ne_one {i j : Fin 6} (hij : i ≠ j) : heartRep 6 (Equiv.swap i j) ≠ 1 := by
   intro h1
-  obtain ⟨l, hil, hjl⟩ := exists_third i j
+  obtain ⟨l, hil, hjl⟩ := exists_ne_ne_fin_six i j
   let w' : sumZero 6 := ⟨pairVec i l, mem_sum6.mpr (pairVec_sum i l (Ne.symm hil))⟩
   have hfix := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) (sumZero 6 ⧸ onesLine 6) =>
     (g : (sumZero 6 ⧸ onesLine 6) →ₗ[ZMod 2] (sumZero 6 ⧸ onesLine 6))

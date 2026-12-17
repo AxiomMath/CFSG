@@ -77,12 +77,6 @@ theorem j1WordUnit_mem (w : List (ℕ × Bool)) : j1WordUnit w ∈ properTwoGenC
 @[expose] def j1WordMat (w : List (ℕ × Bool)) : Matrix (Fin 7) (Fin 7) (ZMod 11) :=
   (w.map j1LetterMat).prod
 
-theorem j1_first_unit_inv : j1_first_unit⁻¹ = j1_first_unit :=
-  inv_eq_of_mul_eq_one_right (by rw [← sq]; exact Units.pow_ofPowEqOne _ _)
-
-theorem j1_second_unit_inv : j1_second_unit⁻¹ = j1_second_unit ^ 2 :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact Units.pow_ofPowEqOne _ _)
-
 theorem val_j1WordUnit (w : List (ℕ × Bool)) :
     ((j1WordUnit w : GL (Fin 7) (ZMod 11)) : Matrix (Fin 7) (Fin 7) (ZMod 11)) = j1WordMat w := by
   induction w with
@@ -94,9 +88,9 @@ theorem val_j1WordUnit (w : List (ℕ × Bool)) :
     obtain ⟨i, s⟩ := l
     unfold j1Gen j1LetterMat
     by_cases hi : i = 0 <;> cases s
-    · simp only [hi, ↓reduceIte, Bool.false_eq_true, j1_first_unit_inv]; rfl
+    · simp only [hi, ↓reduceIte, Bool.false_eq_true, Sporadic.Bridge.J1.first_unit_inv]; rfl
     · simp only [hi, ↓reduceIte]; rfl
-    · simp only [hi, ↓reduceIte, Bool.false_eq_true, j1_second_unit_inv,
+    · simp only [hi, ↓reduceIte, Bool.false_eq_true, Sporadic.Bridge.J1.second_unit_inv,
         Units.val_pow_eq_pow_val]; rfl
     · simp only [hi, ↓reduceIte]; rfl
 

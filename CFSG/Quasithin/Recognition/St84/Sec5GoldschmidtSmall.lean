@@ -9,6 +9,10 @@ import CFSG.Quasithin.Background.F9Basic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.ThetaAssembly
 import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22FullBasic
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cQ8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -17,16 +21,6 @@ namespace CFSG.Quasithin.St84
 open CFSG.Open
 
 open scoped commutatorElement
-
-private theorem isMulCommutative_of_card_le_two {G : Type*} [Group G] [Finite G]
-    (h : Nat.card G ≤ 2) : IsMulCommutative G := by
-  have h2 : Nat.card G ∣ 2 := by
-    have hpos : 0 < Nat.card G := Nat.card_pos
-    rcases (by omega : Nat.card G = 1 ∨ Nat.card G = 2) with h1 | h2
-    · rw [h1]; norm_num
-    · rw [h2]
-  have := isCyclic_of_card_dvd_prime (p := 2) h2
-  infer_instance
 
 private theorem relIndex_inf_le_two {G : Type*} [Group G] {H K L : Subgroup G}
     (hH : H ≤ L) (hKL : K.relIndex L = 2) : (H ⊓ K).relIndex H ≤ 2 := by
@@ -66,40 +60,11 @@ private theorem card_eq_one_or_two_or_four_or_eight {G : Type*} [Group G] {Q : S
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp h1
   interval_cases k <;> simp_all
 
-private theorem not_mem_of_isPGroup_two {G : Type*} [Group G] {P : Subgroup G}
-    (hP : IsPGroup 2 P) {x : G} (hx : orderOf x = 3) : x ∉ P := by
-  intro hxP
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have hk' : x ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  rw [hx] at h1
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h1)
-  omega
-
-private theorem centerOf_eq_map_center {G : Type*} [Group G] (S : Subgroup G) :
-    centerOf S = (Subgroup.center ↥S).map S.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hxS, hxc⟩
-    refine Subgroup.mem_map.mpr ⟨⟨x, hxS⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    exact hxc y y.2
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨z, hz⟩)
-
 private theorem le_normalizer_centerOf {G : Type*} [Group G] {Q J : Subgroup G}
     (hJN : J ≤ Subgroup.normalizer (Q : Set G)) :
     J ≤ Subgroup.normalizer ((centerOf Q : Subgroup G) : Set G) := by
   show J ≤ Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G)
-  exact F7.le_normalizer_inf hJN (hJN.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hJN (hJN.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer
     (Subgroup.centralizer_le_normalizer _)).mp
     (Subgroup.normal_subgroupOf_centralizer_normalizer _)))
 
@@ -545,7 +510,7 @@ private theorem isMulCommutative_of_card_le_eight {G : Type*} [Group G]
   · exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by rw [h4]; norm_num)
   · by_contra hnon
     have hZcard : Nat.card ↥(centerOf Qs) = 2 := by
-      rw [centerOf_eq_map_center, Subgroup.card_map_of_injective Qs.subtype_injective]
+      rw [A1c.centerOf_eq_map_center, Subgroup.card_map_of_injective Qs.subtype_injective]
       exact CFSG.GH74.GLS.Stage2.Signalizer.Odd87.card_center_eq_two_of_card_eight
         h8q fun h => hnon (isMulCommutative_iff.mpr h)
     have hcardQ' : Nat.card ↥Qs' = 8 := by
@@ -572,7 +537,7 @@ private theorem isMulCommutative_of_card_le_eight {G : Type*} [Group G]
       have hle : Qs ≤ Qs' := by rw [← heq]; exact inf_le_right
       exact hQne (Subgroup.eq_of_le_of_card_ge hle (le_of_eq (hcardQ'.trans h8q.symm)))
     have hZcard' : Nat.card ↥(centerOf Qs') = 2 := by
-      rw [centerOf_eq_map_center, Subgroup.card_map_of_injective Qs'.subtype_injective]
+      rw [A1c.centerOf_eq_map_center, Subgroup.card_map_of_injective Qs'.subtype_injective]
       exact CFSG.GH74.GLS.Stage2.Signalizer.Odd87.card_center_eq_two_of_card_eight
         hcardQ' fun h => hnon' (isMulCommutative_iff.mpr h)
     have hA4 : Nat.card ↥(Qs ⊓ Qs') = 4 := card_inf_eq_four hQsSt hi' h8q hAne
@@ -709,7 +674,7 @@ private theorem isElemAbelian_of_card_eq_four_of_inf_centralizer_eq_bot {G : Typ
       have hdvd3 : orderOf (MulAut.conj d y) ∣ 2 := orderOf_dvd_of_pow_eq_one hpow
       rw [hword] at hdvd3
       norm_num at hdvd3
-    exact CFSG.Quasithin.F6.eq_of_card_eq_two
+    exact LieType.Multipliers.L34Upper.eq_of_card_two
       (by rw [Nat.card_zpowers, hy2ord]) hmem2 hmem1 hne2 hne1
   have hconj : d * (y * y) * d⁻¹ =
       (MulAut.conj d y) * (MulAut.conj d y) := by
@@ -729,7 +694,7 @@ private theorem isMulCommutative_of_center_relIndex_le_two {G : Type*} [Group G]
     {S : Subgroup G} [Finite ↥S] (h : (centerOf S).relIndex S ≤ 2) :
     IsMulCommutative ↥S := by
   have hZ : (centerOf S).subgroupOf S = Subgroup.center ↥S := by
-    rw [centerOf_eq_map_center]
+    rw [A1c.centerOf_eq_map_center]
     exact Subgroup.comap_map_eq_self_of_injective S.subtype_injective _
   have hidx : (Subgroup.center ↥S).index ≤ 2 := by
     rw [← hZ]
@@ -787,7 +752,7 @@ private theorem exists_mul_of_mem_sup_of_orderOf_eq_three {G : Type*} [Group G]
     (sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hdN)) hd3 a ha
   have hi0 : i ≠ 0 := by
     intro h0
-    exact not_mem_of_isPGroup_two hQ2 ha3 (by rw [h0, zpow_zero, mul_one]; exact hq)
+    exact not_mem_of_orderOf_eq_three hQ2 ha3 (by rw [h0, zpow_zero, mul_one]; exact hq)
   rcases hi with h0 | h1 | h2
   · exact absurd h0 hi0
   · exact ⟨q, hq, Or.inl (by rw [h1, zpow_one])⟩
@@ -870,7 +835,7 @@ private theorem centerOf_card_le_four {G : Type*} [Group G]
   have hStK : St ≤ J ⊓ Subgroup.centralizer (Qs : Set G) := le_inf hStJ hStC
   have hJNK : J ≤ Subgroup.normalizer
       ((J ⊓ Subgroup.centralizer (Qs : Set G) : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hQ.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer
         (Subgroup.centralizer_le_normalizer _)).mp
         (Subgroup.normal_subgroupOf_centralizer_normalizer _)))
@@ -1438,7 +1403,7 @@ private theorem eq_sup_zpowers_conj {G : Type*} [Group G] {J J' St : Subgroup G}
   have hd'3 : orderOf d' = 3 := by
     have h1 : d' = (MulAut.conj g).toMonoidHom d := by rw [hd'def]; rfl
     rw [h1, orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective, hd3]
-  have hd'notSt : d' ∉ St := not_mem_of_isPGroup_two hp hd'3
+  have hd'notSt : d' ∉ St := not_mem_of_orderOf_eq_three hp hd'3
   have hKle : St ⊔ Subgroup.zpowers d' ≤ J' :=
     sup_le hSt_le_J' (Subgroup.zpowers_le.mpr hd'J')
   have htower := Subgroup.relIndex_mul_relIndex (H := St) (K := St ⊔ Subgroup.zpowers d')
@@ -1470,7 +1435,7 @@ private theorem card_le_two_of_commute {G : Type*} [Group G]
       J' ≤ Subgroup.normalizer (X : Set G) → X = ⊥)
     (hcomm : ∀ q ∈ Qs, q * d = d * q) : Nat.card ↥Qs ≤ 2 := by
   have hStNA : St ≤ Subgroup.normalizer ((Qs ⊓ Qs' : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf hStNQs hStNQs'
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hStNQs hStNQs'
   have hd_cent : d ∈ Subgroup.centralizer ((Qs ⊓ Qs' : Subgroup G) : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     rintro a ⟨haQ, -⟩
@@ -1622,7 +1587,7 @@ theorem goldschmidt_small {G₀ : Type*} [Group G₀] {J J' Qs Qs' St : Subgroup
   have hQs2 : IsPGroup 2 ↥Qs := hp.to_le hQsSt
   have hZ_ne_bot : centerOf St ≠ ⊥ := by
     intro hbot
-    rw [centerOf_eq_map_center] at hbot
+    rw [A1c.centerOf_eq_map_center] at hbot
     have hcenter : Subgroup.center ↥St = ⊥ :=
       (Subgroup.map_eq_bot_iff_of_injective (H := Subgroup.center ↥St)
         St.subtype_injective).mp hbot

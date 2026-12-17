@@ -66,17 +66,17 @@ theorem dblHom_comm {D : Type*} [Group D] (ι : D →* Perm N) (ζ : Perm N) (h�
   · simp [dblHom, dblSq, dblRoot, Perm.mul_apply, this]
 
 theorem card_support_dblSq [Fintype N] [DecidableEq N] (ζ : Perm N) :
-    (dblSq ζ).support.card = 2 * ζ.support.card := by
-  have : (dblSq ζ).support = ζ.support ×ˢ Finset.univ := by
+    (dblSq ζ).supportFinset.card = 2 * ζ.supportFinset.card := by
+  have : (dblSq ζ).supportFinset = ζ.supportFinset ×ˢ Finset.univ := by
     ext ⟨x, i⟩
-    simp [Perm.mem_support, dblSq]
+    simp [Perm.mem_supportFinset_iff, dblSq]
   rw [this, Finset.card_product, Finset.card_univ, Fintype.card_fin, mul_comm]
 
 end Doubling
 
 theorem two_mul_le_card_support_of_doubleCover {f : ℕ} (hf : 5 ≤ f) {D : Type} [Group D]
     (hD : IsDoubleCoverOfAlt D f) {N : Type*} [Fintype N] [DecidableEq N] (ι : D →* Perm N)
-    {z : D} (hz : z ∈ center D) (hιz : ι z ≠ 1) : 2 * f ≤ (ι z).support.card := by
+    {z : D} (hz : z ∈ center D) (hιz : ι z ≠ 1) : 2 * f ≤ (ι z).supportFinset.card := by
   have hz2 : z * z = 1 := by
     have h1 : (⟨z, hz⟩ : center D) ^ Nat.card (center D) = 1 := pow_card_eq_one'
     rw [hD.2.1, pow_two] at h1

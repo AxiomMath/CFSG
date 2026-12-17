@@ -20,6 +20,6 @@ theorem theorem_5_15_e
   refine ⟨hX.1 hx, fun J hJ => ?_⟩
   have hJA : J ∈ lcalA G A := (lcalA_eq_lcal_of_kDown_eq_bot h hKA).symm ▸ hJ
   have hJM : J ∈ mcalA G A := ⟨(mcal_eq_lcal_of_sol_eq_bot hsol).symm ▸ hJ, hJA.2⟩
-  exact theorem_5_15_b h hX hJM hK hx
+  exact T515ab.normalizer_of_mem_mcalA h hX hJM hK hx
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv

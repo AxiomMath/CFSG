@@ -8,10 +8,10 @@ public import CFSG.Quasithin.Background.A3ComponentsBasic
 public meta import Certificates.Data.CFSGNative.Mathieu.Check
 public meta import CFSG.Quasithin.Background.HMathieuCent
 public meta import CFSG.Monster.Code.Basis
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import CFSG.Quasithin.Background.HMathieuM21Inputs
 public import Certificates.Certificate7064
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.MathieuFam.Checks7064
 
 public section
 
@@ -48,7 +48,7 @@ theorem rep_m21b : Rep 21 m21Data.tB m21b := by
   decide
 
 theorem m21_hyp : Hyp M21nat m21Data m21a m21b :=
-  ⟨by norm_num, closure_pair_eq_top rfl _ _, rep_m21a, rep_m21b, m21_check⟩
+  ⟨by norm_num, closure_pair_top rfl _ _, rep_m21a, rep_m21b, m21_check⟩
 
 theorem card_M21nat : Nat.card M21nat = 20160 := by
   rw [card_eq m21_hyp]
@@ -115,10 +115,6 @@ theorem psi21_a_arr : HasArr (psi21 m21gA) m21AArr :=
 theorem psi21_b_arr : HasArr (psi21 m21gB) m21BArr :=
   hasArr_psi21 rfl rfl rfl (by decide)
 
-theorem m21_arrs_ok :
-    inAutOK m21AArr = true ∧ inAutOK m21BArr = true :=
-  Certificates.certificate7064.2
-
 abbrev mog21 : Subgroup (Equiv.Perm (Fin 24)) := mog22 ⊓ stab 2
 
 theorem mog21_le_mog22 : mog21 ≤ mog22 := inf_le_left
@@ -180,8 +176,8 @@ theorem map_psi21_M21nat :
     rw [M21nat, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨g, hg, rfl⟩
     rcases hg with rfl | rfl
-    · exact mem_mog21_of_hasArr psi21_a_arr m21_arrs_ok.1 rfl rfl rfl
-    · exact mem_mog21_of_hasArr psi21_b_arr m21_arrs_ok.2 rfl rfl rfl
+    · exact mem_mog21_of_hasArr psi21_a_arr CertificateChecks.KernelMathieuFam.m21ArrsK.1 rfl rfl rfl
+    · exact mem_mog21_of_hasArr psi21_b_arr CertificateChecks.KernelMathieuFam.m21ArrsK.2 rfl rfl rfl
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [card_mog21, Subgroup.card_map_of_injective psi21_injective, card_M21nat]
 

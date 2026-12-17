@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2414a
 public import CFSG.Quasithin.EmptyFaithful.S143HC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -58,9 +60,9 @@ theorem Counter.swapData_of_involution {t s : G} (htT : t ∈ T) (htRQ : t ∉ r
       V_norm := fun x hx => ?_
       inf_eq := c.Ac_inf_conj hrW hrV hr2 htT htRQ
       U_ab := fun a ha b hb =>
-        mul_comm_of_sq_eq_one (fun z hz => c.sq_Ac hrW hrV hr2 hz) ha hb
+        comm_of_sq (fun z hz => c.sq_Ac hrW hrV hr2 hz) ha hb
       V_ab := fun a ha b hb =>
-        mul_comm_of_sq_eq_one (fun z hz => c.sq_conjAc hrW hrV hr2 hz) ha hb
+        comm_of_sq (fun z hz => c.sq_conjAc hrW hrV hr2 hz) ha hb
       U_sq := fun a ha => c.sq_Ac hrW hrV hr2 ha
       V_sq := fun a ha => c.sq_conjAc hrW hrV hr2 ha
       tU := fun u hu => ?_
@@ -70,7 +72,7 @@ theorem Counter.swapData_of_involution {t s : G} (htT : t ∈ T) (htRQ : t ∉ r
   ·
     have htR : ∀ y ∈ rOf T M, t * y * t⁻¹ ∈ rOf T M := fun y hy =>
       (Subgroup.mem_normalizer_iff.mp (c.T_le_normalizer_rOf' htT) y).mp hy
-    refine mem_normalizer_of_conj_mem (fun a ha => ?_) (fun a ha => ?_)
+    refine mem_normalizer_of_both (fun a ha => ?_) (fun a ha => ?_)
     · rw [hq] at ha ⊢
       have := hAN _ (htR x hx) _ ha
       have e : t * (x * a * x⁻¹) * t⁻¹ = (t * x * t⁻¹) * (t * a * t⁻¹) * (t * x * t⁻¹)⁻¹ := by group
@@ -92,7 +94,7 @@ theorem Counter.swapData_of_involution {t s : G} (htT : t ∈ T) (htRQ : t ∉ r
     exact (Subgroup.mem_normalizer_iff.mp (hRQN hst) (t * v * t⁻¹)).mp hv
   ·
     have hcl : ∀ y ∈ Subgroup.zpowers x, y = 1 ∨ y = x := fun y hy =>
-      mem_zpowers_of_mul_self_eq_one hx2 hy
+      eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hy
     have hBe : IsElemAbelian 2 (Subgroup.zpowers x) := by
       refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
       · rcases hcl a a.2 with ha | ha <;> rcases hcl b b.2 with hb | hb <;> simp [ha, hb]

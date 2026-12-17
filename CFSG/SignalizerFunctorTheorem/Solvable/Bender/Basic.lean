@@ -30,7 +30,7 @@ theorem iSup_hyperplanes_inf_centralizer {p : ℕ} (hp : p.Prime) {A T : Subgrou
     (⨆ B ∈ Coprime.hyperplanes p A, T ⊓ Subgroup.centralizer (B : Set G)) = T := by
   have := Fact.mk hp
   obtain ⟨n, hn⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA).exists_card_eq
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA).exists_card_eq
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := by
     rcases n with _ | m
     · rw [pow_zero] at hn

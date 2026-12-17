@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4WylD6
 import CFSG.ClassicalInvolution.Asc77.AscT8YC7Eng
+import CFSG.ClassicalInvolution.Q3.Q3CLWylA
+import CFSG.ClassicalInvolution.Q3.Q3CLWylB
 
 public section
 
@@ -17,11 +19,6 @@ open CFSG.ClassicalInvolution.Asc77.T8YY (FrameData)
 namespace Wyl
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W K J : Subgroup G} {z t : G}
-
-omit [Finite G] in
-theorem omegaNbr_ncard_conj (hΩ : ConjInvariant Ω) (L : Subgroup G) (g : G) :
-    (omegaNbr Ω (conjSub g L)).ncard = (omegaNbr Ω L).ncard := by
-  exact CFSG.ClassicalInvolution.Asc77.T8YY.omegaNbr_ncard_conjE hΩ L g
 
 omit [Finite G] in
 theorem ncard_others (F : FrameData Ω W K J z t) (i : Fin 4) :
@@ -59,7 +56,7 @@ theorem TightStd8R.wyl_neighbours_of_frame (hs : TightStd8R r n Rd Sd z J S R T 
   intro i M hM
   obtain ⟨g, hg⟩ := hs.trans (F.ρ i).K (F.ρ i).hK
   have hcard : (omegaNbr (CoreAssembly.conjClass (tightCore Rd)) (F.ρ i).K).ncard = 3 := by
-    rw [← hg, Wyl.omegaNbr_ncard_conj hcl, hK3]
+    rw [← hg, T8YY.omegaNbr_ncard_conjE hcl, hK3]
   have hsub : {L | ∃ j, j ≠ i ∧ L = (F.ρ j).K} ⊆
       omegaNbr (CoreAssembly.conjClass (tightCore Rd)) (F.ρ i).K := by
     rintro _ ⟨j, hj, rfl⟩
@@ -112,12 +109,12 @@ theorem TightStd8R.wyl_false_of_singleFrame (hB : TightBenderEndR) (hH : TightHy
     by_cases h0 : i = 0
     · rw [h0, F.h0]
       exact Relation.ReflTransGen.refl
-    · exact T8.mem_dComp_of_mem_omegaNbr (Wyl.frame_mem_omegaNbr F h0)
+    · exact T7A.mem_dComp_of_mem_omegaNbr (Wyl.frame_mem_omegaNbr F h0)
   have hN : sigmaNorm (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) ≤
       Subgroup.normalizer (Wyl.vGrp F : Set Y) := by
     intro g hg
     have hKg := (T8.mem_sigmaNorm_iff hcl hK).mp hg
-    have hdeq := T8.dComp_eq_of_mem hK hKg
+    have hdeq := T7A.dComp_eq_of_mem hK hKg
     have hperm : ∀ i, ∃ j, conjSub g (F.ρ i).K = (F.ρ j).K := by
       intro i
       have h1 := mem_dComp_conjSub hcl (hFm i) g
@@ -128,7 +125,7 @@ theorem TightStd8R.wyl_false_of_singleFrame (hB : TightBenderEndR) (hH : TightHy
       ((F.hz i).conj g).eq (by rw [hπ i]; exact F.hz (π i))
     refine Thompson.mem_normalizer_of_conjSub_le ?_
     unfold Wyl.vGrp
-    rw [T7A.conjSub_closure_pair, Subgroup.closure_le]
+    rw [Asc77.conjSub_closure_pair, Subgroup.closure_le]
     have hconj : ∀ i j, g * (F.zz i * F.zz j) * g⁻¹ = F.zz (π i) * F.zz (π j) := by
       intro i j
       rw [← hzπ i, ← hzπ j]
@@ -143,8 +140,8 @@ theorem TightStd8R.wyl_false_of_singleFrame (hB : TightBenderEndR) (hH : TightHy
         Subgroup.normalizer (Wyl.vGrp F : Set Y) := by
     intro M hM s hs'
     obtain ⟨g, S', R', T', hstd⟩ := TightLargeHypR.exists_std8_of_wset hs.large hM hs' hs.hW.1
-    obtain ⟨F'⟩ := Wyl.exists_frameData hstd.toStd8Core (muIsoWylD4_conjSub hs.hyp hμ g)
-      (Wyl.not_dbarConnected_of_ne hstd.toStd8Core hne)
+    obtain ⟨F'⟩ := Q3CL.Wyl.exists_frameData hstd.toStd8Core (muIsoWylD4_conjSub hs.hyp hμ g)
+      (Q3CL.Wyl.not_dbarConnected_of_ne hstd.toStd8Core hne)
     have c' := Q3CL.T8.ctxOf (partIHyp_of_std8 hstd.toStd8Core) hstd.hW.1
     have hmemF' : ∀ j, ∃ i, (F'.ρ j).K = (F.ρ i).K := by
       intro j
@@ -220,7 +217,7 @@ theorem TightStd8R.wyl_false_of_pureB (hB : TightBenderEndR) (hF : TightAlphaFra
       IsUniqueInvolution M s → alphaOf (Subgroup.closure ({s, z} : Set Y)) = ⊥ :=
     fun M hM s hs' => (hA M hM J hs.hJ s t hs' hs.ht).trans hα
   obtain ⟨F⟩ :=
-    Wyl.exists_frameData hs.toStd8Core hμ (Wyl.not_dbarConnected_of_ne hs.toStd8Core hne)
+    Q3CL.Wyl.exists_frameData hs.toStd8Core hμ (Q3CL.Wyl.not_dbarConnected_of_ne hs.toStd8Core hne)
   exact hs.wyl_false_of_singleFrame hB hH hT4 hS hμ hne huni hα F
     (hs.wyl_neighbours_of_frame F (hs.wyl_singleFrame0 hS hH hμ hne huni hαall F))
 

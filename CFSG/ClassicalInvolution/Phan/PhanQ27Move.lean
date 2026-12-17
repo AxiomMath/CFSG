@@ -120,7 +120,7 @@ theorem resolved_of_bT (h2 : (2 : K) ≠ 0) (hq2 : 2 ≤ Nat.card F)
     rw [B8_comm]
     exact hbT
   have hQ : Q8 (b + T) = 0 := by
-    rw [Q8_add', Fr.hbf.1, hQT, hbT]
+    rw [Q8_add_B8, Fr.hbf.1, hQT, hbT]
     ring
   have hct : B8 c (b + T) = 0 := by
     rw [B8_add_right, hcT]

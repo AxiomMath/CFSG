@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOutL
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L3Aut
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -35,22 +38,6 @@ theorem conjAut_mem_range_of_det (A : GL (Fin n) K) (μ : Kˣ)
     rfl
   rw [hg']
   conv_rhs => rw [hAB, map_mul, conjAut_scalar, one_mul]
-
-theorem det_map (σ : K ≃+* K) (B : GL (Fin n) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.map (σ : K →+* K) B) =
-      Units.map (σ : K →* K) (GeneralLinearGroup.det B) := by
-  refine Units.ext ?_
-  rw [GeneralLinearGroup.val_det_apply, Units.coe_map, GeneralLinearGroup.val_det_apply]
-  change Matrix.det ((σ : K →+* K).mapMatrix (B : Matrix (Fin n) (Fin n) K)) = _
-  rw [← RingHom.map_det]
-  rfl
-
-theorem det_inverseTranspose (B : GL (Fin n) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.inverseTranspose B) =
-      (GeneralLinearGroup.det B)⁻¹ := by
-  refine Units.ext ?_
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_inverseTranspose, det_transpose,
-    ← GeneralLinearGroup.val_det_apply, map_inv]
 
 variable [Finite K]
 
@@ -90,7 +77,7 @@ theorem exists_det_zpow (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n) (α : MulAut (projec
           = conjAut n K A * (fieldAut n K σ * conjAut n K B * (fieldAut n K σ)⁻¹) *
             (conjAut n K A)⁻¹ := by group
         _ = _ := by rw [hfc, hconjA]
-    · rw [map_mul, map_mul, map_inv, det_map, hσm, mul_comm, ← mul_assoc, inv_mul_cancel,
+    · rw [map_mul, map_mul, map_inv, det_map_gl, hσm, mul_comm, ← mul_assoc, inv_mul_cancel,
         one_mul]
   · refine ⟨-m, hm.neg, fun B => ⟨A * GeneralLinearGroup.map (σ : K →+* K)
       (GeneralLinearGroup.inverseTranspose B) * A⁻¹, ?_, ?_⟩⟩
@@ -100,7 +87,7 @@ theorem exists_det_zpow (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n) (α : MulAut (projec
           = conjAut n K A * (fieldAut n K σ * (dualAut n K * conjAut n K B * dualAut n K) *
             (fieldAut n K σ)⁻¹) * (conjAut n K A)⁻¹ := by group
         _ = _ := by rw [hδc, hfc, hconjA]
-    · rw [map_mul, map_mul, map_inv, det_map, hσm, det_inverseTranspose, mul_comm, ← mul_assoc,
+    · rw [map_mul, map_mul, map_inv, det_map_gl, hσm, det_inverseTranspose, mul_comm, ← mul_assoc,
         inv_mul_cancel, one_mul, _root_.inv_zpow']
 
 theorem outTwoNilp_l4 (h2 : (2 : K) ≠ 0) : OutTwoNilp (projectiveSL 4 K) := by

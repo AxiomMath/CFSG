@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc17BlkSpec
 public import CFSG.Quasithin.EmptyFaithful.SBc13J1Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 namespace SBc17
 
 namespace Blk
-
-theorem charP_two {F : Type} [Field F] [Fintype F] {n : ℕ} (h : Fintype.card F = 2 ^ n) :
-    CharP F 2 :=
-  charP_of_card_eq_prime_pow h
 
 theorem four_le_card {F : Type} [Fintype F] {n : ℕ} (hn : 1 < n) (h : Fintype.card F = 2 ^ n) :
     4 ≤ Fintype.card F := by
@@ -109,14 +106,10 @@ theorem mem_blockZ_iff {G : Type} [Group G] {L : Subgroup G} {x : G} :
   rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   rfl
 
-theorem commutator_mem_blockU {G : Type} [Group G] {L : Subgroup G} {z ℓ : G}
-    (hz : z ∈ blockQ L) (hℓ : ℓ ∈ L) : z * ℓ * z⁻¹ * ℓ⁻¹ ∈ blockU L :=
-  Subgroup.commutator_mem_commutator hz hℓ
-
 noncomputable def commCocycle {G : Type} [Group G] {F : Type} [Field F] (L : Subgroup G)
     (β : blockU L →* Multiplicative (Fin 2 → F)) {z : G} (hz : z ∈ blockQ L) (ℓ : ↥L) :
     Fin 2 → F :=
-  Multiplicative.toAdd (β ⟨z * (ℓ : G) * z⁻¹ * (ℓ : G)⁻¹, commutator_mem_blockU hz ℓ.2⟩)
+  Multiplicative.toAdd (β ⟨z * (ℓ : G) * z⁻¹ * (ℓ : G)⁻¹, ASInputs.C113.commutator_mem_blockU hz ℓ.2⟩)
 
 theorem commCocycle_mul {G : Type} [Group G] {F : Type} [Field F] {L : Subgroup G}
     (α : ↥L →* SL2 F) (β : blockU L →* Multiplicative (Fin 2 → F))
@@ -126,10 +119,10 @@ theorem commCocycle_mul {G : Type} [Group G] {F : Type} [Field F] {L : Subgroup 
     {z : G} (hz : z ∈ blockQ L) (ℓ ℓ' : ↥L) :
     commCocycle L β hz (ℓ * ℓ') = commCocycle L β hz ℓ +
       (α ℓ : Matrix (Fin 2) (Fin 2) F).mulVec (commCocycle L β hz ℓ') := by
-  let a : blockU L := ⟨z * (ℓ : G) * z⁻¹ * (ℓ : G)⁻¹, commutator_mem_blockU hz ℓ.2⟩
-  let u : blockU L := ⟨z * (ℓ' : G) * z⁻¹ * (ℓ' : G)⁻¹, commutator_mem_blockU hz ℓ'.2⟩
+  let a : blockU L := ⟨z * (ℓ : G) * z⁻¹ * (ℓ : G)⁻¹, ASInputs.C113.commutator_mem_blockU hz ℓ.2⟩
+  let u : blockU L := ⟨z * (ℓ' : G) * z⁻¹ * (ℓ' : G)⁻¹, ASInputs.C113.commutator_mem_blockU hz ℓ'.2⟩
   let ab : blockU L :=
-    ⟨z * ((ℓ * ℓ' : ↥L) : G) * z⁻¹ * ((ℓ * ℓ' : ↥L) : G)⁻¹, commutator_mem_blockU hz (ℓ * ℓ').2⟩
+    ⟨z * ((ℓ * ℓ' : ↥L) : G) * z⁻¹ * ((ℓ * ℓ' : ↥L) : G)⁻¹, ASInputs.C113.commutator_mem_blockU hz (ℓ * ℓ').2⟩
   have hv : ((a⁻¹ * ab : blockU L) : G) = ℓ * (u : G) * ℓ⁻¹ := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, a, ab, u]
     group
@@ -143,7 +136,7 @@ theorem commCocycle_mul {G : Type} [Group G] {F : Type} [Field F] {L : Subgroup 
 theorem commCocycle_eq_zero_of_commute {G : Type} [Group G] {F : Type} [Field F] {L : Subgroup G}
     (β : blockU L →* Multiplicative (Fin 2 → F)) {z : G} (hz : z ∈ blockQ L) {ℓ : ↥L}
     (h : (ℓ : G) * z = z * ℓ) : commCocycle L β hz ℓ = 0 := by
-  have h1 : (⟨z * (ℓ : G) * z⁻¹ * (ℓ : G)⁻¹, commutator_mem_blockU hz ℓ.2⟩ : blockU L) = 1 := by
+  have h1 : (⟨z * (ℓ : G) * z⁻¹ * (ℓ : G)⁻¹, ASInputs.C113.commutator_mem_blockU hz ℓ.2⟩ : blockU L) = 1 := by
     apply Subtype.ext
     simp only [OneMemClass.coe_one]
     rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
@@ -169,7 +162,7 @@ theorem commutator_mem_blockZ (hCoc : CocycleStatement) {G : Type} [Group G] {L 
     intro q hq ℓ
     have hq' : (q : G) ∈ blockQ L := by
       have h := hq
-      rw [hαk, ← SBc13.pCoreOf_subgroupOf_eq_pCore_J1, Subgroup.mem_subgroupOf] at h
+      rw [hαk, ← KGC31.Hex.pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at h
       exact h
     have hq1 : α q = 1 := hq
     have hU : ((ℓ * q * ℓ⁻¹ * q⁻¹ : ↥L) : G) ∈ blockU L := by
@@ -189,7 +182,7 @@ theorem commutator_mem_blockZ (hCoc : CocycleStatement) {G : Type} [Group G] {L 
     obtain ⟨x, hx, hαx, hxz⟩ := hbor g hg
     exact ⟨⟨x, hx⟩, hαx, commCocycle_eq_zero_of_commute β hz hxz⟩
   intro ℓ hℓ
-  have h1 : (⟨z * ℓ * z⁻¹ * ℓ⁻¹, commutator_mem_blockU hz hℓ⟩ : blockU L) ∈ β.ker := by
+  have h1 : (⟨z * ℓ * z⁻¹ * ℓ⁻¹, ASInputs.C113.commutator_mem_blockU hz hℓ⟩ : blockU L) ∈ β.ker := by
     rw [MonoidHom.mem_ker]
     exact toAdd_eq_zero.mp (hall ⟨ℓ, hℓ⟩)
   rw [hβk, Subgroup.mem_subgroupOf] at h1
@@ -241,7 +234,7 @@ theorem centralizer_block_of_borel (hStd : StdPositionStatement) (hCoc : Cocycle
     B ⊓ Subgroup.centralizer (B : Set G) ≤ Subgroup.centralizer (L : Set G) := by
   classical
   obtain ⟨F, instF, instFin, hcard, α, hαs, hαk, β, -, hβk, hβ⟩ := hlin
-  have : CharP F 2 := Blk.charP_two hcard
+  have : CharP F 2 := charP_two_of_card_eq_pow hcard
   have h4 : 4 ≤ Fintype.card F := Blk.four_le_card hn hcard
   obtain ⟨g₀, hg₀, hconjL, hbor⟩ := hStd h4 α hαs hαk hB
   intro z hz
@@ -274,7 +267,7 @@ theorem centralizer_block_of_borel (hStd : StdPositionStatement) (hCoc : Cocycle
     exact Subtype.ext hxz.symm
   have hz'Q : g₀⁻¹ * z * g₀ ∈ blockQ L := by
     have h : (⟨g₀⁻¹ * z * g₀, hz'L⟩ : ↥L) ∈ α.ker := hα1
-    rw [hαk, ← SBc13.pCoreOf_subgroupOf_eq_pCore_J1, Subgroup.mem_subgroupOf] at h
+    rw [hαk, ← KGC31.Hex.pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at h
     exact h
   have hcent := Blk.commute_of_commutator_mem_blockZ hshort
     (Blk.commutator_mem_blockZ hCoc hshort h4 α hαs hαk β hβk hβ hz'Q hbor')

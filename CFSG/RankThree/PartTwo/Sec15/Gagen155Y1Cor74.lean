@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 import CFSG.RankThree.PartTwo.Sec14.Item148HJProofPoint
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,25 +13,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14
 variable {G : Type} [Group G] [Finite G]
 
 namespace Gagen155Y1
-
-omit [Finite G] in
-private lemma eq_one_of_sq_eq_one_of_pow_three_eq_one {x : G} (h2 : x ^ 2 = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  have h6 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one h2
-  have h7 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have h8 : orderOf x = 1 := Nat.dvd_one.mp (by simpa using Nat.dvd_gcd h6 h7)
-  exact orderOf_eq_one_iff.mp h8
-
-omit [Finite G] in
-private lemma conj_zpow_eq {s x : G} (h : s * x * s⁻¹ = x⁻¹) (j : ℤ) :
-    s * x ^ j * s⁻¹ = x ^ (-j) := by
-  have hconj : (MulAut.conj s) x = x⁻¹ := by
-    rw [MulAut.conj_apply]
-    exact h
-  calc s * x ^ j * s⁻¹ = (MulAut.conj s) (x ^ j) := by rw [MulAut.conj_apply]
-    _ = ((MulAut.conj s) x) ^ j := map_zpow _ _ j
-    _ = (x⁻¹) ^ j := by rw [hconj]
-    _ = x ^ (-j) := by rw [inv_zpow, zpow_neg]
 
 omit [Finite G] in
 private lemma exists_mul_zpow_of_mem_sup {A B : Subgroup G} [IsMulCommutative A] {u x : G}
@@ -68,7 +50,7 @@ theorem mem_zpowers_of_conj_eq_inv {A B : Subgroup G} (hA : CFSG.Assembly.IsElem
     rw [← h, mul_assoc, mul_inv_cancel, mul_one]
   have hscs : s * c * s⁻¹ = b * a ^ (-k) := by
     rw [← hbt, ← MulAut.conj_apply, map_mul, MulAut.conj_apply, MulAut.conj_apply, hsb,
-      conj_zpow_eq hsa k]
+      ClassicalInvolution.Asc77.C5O.conj_zpow_of_inv hsa k]
   have hmem : s * c * s⁻¹ ∈ Subgroup.zpowers c :=
     (Subgroup.mem_normalizer_iff.mp hsc c).mp (Subgroup.mem_zpowers c)
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
@@ -97,7 +79,7 @@ theorem mem_zpowers_of_conj_eq_inv {A B : Subgroup G} (hA : CFSG.Assembly.IsElem
       rw [show (a ^ k) ^ 3 = (a ^ k) ^ (((3 : ℕ) : ℤ)) by rw [zpow_natCast]]
       rw [← zpow_mul, show k * (((3 : ℕ) : ℤ)) = (((3 : ℕ) : ℤ)) * k by ring, zpow_mul,
         zpow_natCast, ha3, one_zpow]
-    have h5 : a ^ k = 1 := eq_one_of_sq_eq_one_of_pow_three_eq_one h3 h4
+    have h5 : a ^ k = 1 := stepA_eq_one_of_sq_cube h3 h4
     exact (hcB (by rw [← hbt, h5, mul_one]; exact hbB)).elim
   ·
     have hc2 : c ^ (2 : ℤ) = c⁻¹ := by
@@ -116,7 +98,7 @@ theorem mem_zpowers_of_conj_eq_inv {A B : Subgroup G} (hA : CFSG.Assembly.IsElem
     have h4 : b ^ 2 = 1 := by
       have h := congrArg (fun y => b * y) h3
       simpa [pow_two] using h
-    have h5 : b = 1 := eq_one_of_sq_eq_one_of_pow_three_eq_one h4 (hA.2 b hbA)
+    have h5 : b = 1 := stepA_eq_one_of_sq_cube h4 (hA.2 b hbA)
     rw [← hbt, h5, one_mul]
     exact Subgroup.zpow_mem (Subgroup.zpowers a) (Subgroup.mem_zpowers a) k
 
@@ -141,7 +123,7 @@ theorem eq_of_conj_eq_inv {A B D : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian
       rw [← h, mul_assoc, mul_inv_cancel, mul_one]
     have hsx : s * x * s⁻¹ = b * c ^ (-j) := by
       rw [← hbt, ← MulAut.conj_apply, map_mul, MulAut.conj_apply, MulAut.conj_apply, hsb,
-        conj_zpow_eq hsc j]
+        ClassicalInvolution.Asc77.C5O.conj_zpow_of_inv hsc j]
     have hsxD : s * x * s⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp hsD x).mp hxD
     have hprodD : x * (s * x * s⁻¹)⁻¹ ∈ D := D.mul_mem hxD (D.inv_mem hsxD)
     have hcomm : b * c ^ (2 * j) = c ^ (2 * j) * b :=

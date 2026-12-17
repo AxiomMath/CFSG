@@ -174,7 +174,7 @@ theorem hasArr_cocEvalW : ∀ w : List CocL,
 theorem cocEvalW_relWords {w : List CocL} (hw : w ∈ cocRelWords) : cocEvalW w = 1 := by
   have h1 : HasArr ((cocEvalW w : ↥sextStab) : S24) (cocRelArr w) := hasArr_cocEvalW w
   rw [cocRelArr_eq_idArr hw] at h1
-  exact Subtype.ext (perm_eq_of_hasArr h1 hasArr_one)
+  exact Subtype.ext (CFSG.Quasithin.H.Mathieu.eq_of_hasArr h1 hasArr_one)
 
 theorem cocCertA_spec {x : ℕ} (hx : x < 2048) (hN : cocMaskVal x 0 cocAFive = 0) :
     cocCobMask cocArrAi (cocTabA.getD x 0) = x := by
@@ -312,7 +312,7 @@ theorem coboundary_gA (w : ℕ) :
   unfold coboundary
   rw [show (rho11 sextStab sextStab_le gA)⁻¹ = rho11 sextStab sextStab_le gA⁻¹ from
     (_root_.map_inv (rho11 sextStab sextStab_le) gA).symm]
-  rw [rho11_toW sextStab sextStab_le gA⁻¹ hasArr_gA_inv w, W11_inv, ← toW_xor]
+  rw [rho11_toW sextStab sextStab_le gA⁻¹ hasArr_gA_inv w, W11_inv_eq_self, ← toW_xor]
   rfl
 
 theorem coboundary_gB (w : ℕ) :
@@ -320,7 +320,7 @@ theorem coboundary_gB (w : ℕ) :
   unfold coboundary
   rw [show (rho11 sextStab sextStab_le gB)⁻¹ = rho11 sextStab sextStab_le gB⁻¹ from
     (_root_.map_inv (rho11 sextStab sextStab_le) gB).symm]
-  rw [rho11_toW sextStab sextStab_le gB⁻¹ hasArr_gB_inv w, W11_inv, ← toW_xor]
+  rw [rho11_toW sextStab sextStab_le gB⁻¹ hasArr_gB_inv w, W11_inv_eq_self, ← toW_xor]
   rfl
 
 theorem mulAut_cobMul {M : Type*} [CommGroup M] (f : M ≃* M) (w v : M) :
@@ -375,7 +375,7 @@ theorem sextStabCocycle_of_closure
   have hD'A : D' gA = 1 := by
     rw [hD']
     show D gA * coboundary sextStab sextStab_le w0 gA = 1
-    rw [← hxm, hcobA, W11_mul_self]
+    rw [← hxm, hcobA, EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self]
   obtain ⟨ym', hym'_lt, hym'⟩ := toW_surj 11 (D' gB)
   have hym'_lt : ym' < 2048 := by simpa using hym'_lt
   have hconstr' : cocRelWords.all (fun w => cocMaskVal 0 ym' w == 0) = true := by
@@ -412,7 +412,7 @@ theorem sextStabCocycle_of_closure
       · rw [h]; exact hFB)
   have hDs : D s = D' s * coboundary sextStab sextStab_le w0 s := by
     rw [hD']
-    rw [mul_assoc, W11_mul_self, mul_one]
+    rw [mul_assoc, EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self, mul_one]
   rw [hDs, ← hFD' s]
   exact mul_coboundary_comm (toW 11 (cocWitW ym')) w0 (cocChar χ (cocWitAlpha ym') s)
     (cocBeta (cocWitBeta ym') s) s

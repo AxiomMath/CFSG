@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinTwoTBData
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinTwoTvMain
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,7 +35,7 @@ theorem wtGL_mulAut (hK : Nat.card K = 2) (hd : 3 ≤ d) (φ : MulAut (GL (Fin d
     exact h1
   obtain ⟨Θ, hΘw, hΘ⟩ := exists_rank_pres_hom hK hd (MulAut.congr ρ φ)
   have h1 : conjAut d K (φ B) = conjAut d K (Θ B) := by
-    rw [← hΘ B, hρconj B, hρconj (φ B), TorusData.mulAut_conj_conj]
+    rw [← hΘ B, hρconj B, hρconj (φ B), Fischer.mul_conj_mul_inv]
     simp [MulAut.congr_apply]
   have h2 : φ B = Θ B := TwoThree.conjAut_injective hK (by omega) h1
   rw [h2, hΘw]
@@ -66,13 +68,13 @@ theorem exists_move_invol (g : K[X]) [Fact (Irreducible g)] {n s r : ℕ}
         LinearMap.id := LinearMap.ext hff
     rw [h1, LinearMap.toMatrix'_id]
   · intro k k' hk
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, hM₀, Matrix.toLin'_toMatrix']
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, hM₀, LinearMap.mulVecLin_toMatrix']
     refine LinearMap.ext fun v => ?_
     obtain ⟨x, rfl⟩ := (frameCoords g ε).surjective v
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
       nsMat_mulVec_frameCoords]
-    simp only [hf, LinearEquiv.coe_coe, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
+    simp only [hf, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
     rw [nsMat_mulVec_frameCoords]
     congr 1
     refine Prod.ext (funext fun i => ?_) rfl
@@ -117,7 +119,7 @@ theorem exists_torusData_with_rank_bound {E : Subgroup (GL (Fin d) K)} (hE : IsE
   classical
   have hchar : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hK)
   have hp3 : ((3 : ℕ) : K) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   obtain ⟨g, hg, hgd⟩ := LineL2.exists_irreducible_factor_cyclotomic_three K
   have : Fact (Irreducible g) := ⟨hg⟩
   have hnsplit : ¬ 3 ∣ Nat.card K - 1 := by rw [hK]; decide

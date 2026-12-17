@@ -40,7 +40,7 @@ theorem E6_E7_model_actual_central_cover_odd_rank_four {X : Type} [Group X] [Fin
         4 ≤ localRank r X ∧ 4 ≤ CFSG.twoLocalOddRank X := by
     intro t ht hc hm
     obtain ⟨K, _, _, hK, φ, hφ, hker⟩ := exists_surj_adjointGroup_of_model hm
-    have hchar : CharP K ℓ := ringChar.of_eq (ringChar_eq_of_card hℓ hf hK)
+    have hchar : CharP K ℓ := ringChar.of_eq (ComponentClassification.CatLeafProof.ringChar_eq_of_card hℓ hf hK)
     have : Fact ℓ.Prime := ⟨hℓ⟩
     by_cases hℓ2 : ℓ = 2
     · subst hℓ2
@@ -69,7 +69,7 @@ theorem E8_small_field_actual_central_cover_three_rank_four {X : Type} [Group X]
   have hℓp : ℓ.Prime := hmod.1.1
   have hf : 1 ≤ f := hmod.1.2.1
   obtain ⟨K, _, _, hK, φ, hφ, hker⟩ := exists_surj_adjointGroup_of_model hmod.2
-  have hchar : CharP K ℓ := ringChar.of_eq (ringChar_eq_of_card hℓp hf hK)
+  have hchar : CharP K ℓ := ringChar.of_eq (ComponentClassification.CatLeafProof.ringChar_eq_of_card hℓp hf hK)
   rcases hℓ with rfl | rfl
   · exact fourRankPackage_of_inverterData Y φ hφ hker.le Nat.prime_three (by norm_num)
       (isInverterData_of_isEvenFourRootData

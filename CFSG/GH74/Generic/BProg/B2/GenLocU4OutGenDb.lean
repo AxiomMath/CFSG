@@ -228,7 +228,7 @@ theorem outDbGen
     (K : Type) [Field K] [Finite K] (p f : ℕ) : OutDbGen K p f := by
   intro hp hp2 hK hq4 Γ H1 H2 _ H4 _ H6 H7
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hq : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have hq0 : p ^ f ≠ 0 := hq.pos.ne'
   have hP : (((1 : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map (· ^ (p ^ f)))ᵀ *

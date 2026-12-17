@@ -108,38 +108,6 @@ theorem le_center_of_normal_ne_top (hq : CFSG.Assembly.IsQuasisimple G) {K : Sub
     have htopK : (⊤ : Subgroup G) ≤ K := by rw [← hq.1]; exact hle
     exact hK (le_antisymm le_top htopK)
 
-theorem commutator_quotient_eq_top (h : commutator G = ⊤) (K : Subgroup G) [K.Normal] :
-    commutator (G ⧸ K) = ⊤ := by
-  have : Group.IsPerfect G := Group.isPerfect_def.mpr h
-  exact Group.IsPerfect.commutator_eq_top
-
-theorem exists_mem_center_of_mem_center_quotient (hq : CFSG.Assembly.IsQuasisimple G)
-    {K : Subgroup G} [K.Normal] (hK : K ≤ Subgroup.center G) {z : G ⧸ K}
-    (hz : z ∈ Subgroup.center (G ⧸ K)) :
-    ∃ g ∈ Subgroup.center G, (g : G ⧸ K) = z := by
-  have : Group.IsPerfect G := Group.isPerfect_def.mpr hq.1
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective K z
-  refine ⟨g, ?_, ?_⟩
-  · have hgz : (QuotientGroup.mk' (Subgroup.center G)) g ∈
-        Subgroup.center (G ⧸ Subgroup.center G) := by
-      rw [Subgroup.mem_center_iff]
-      intro y
-      obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center G) y
-      rw [← map_mul, ← map_mul]
-      simp only [QuotientGroup.mk'_apply]
-      rw [QuotientGroup.eq]
-      have hcomm : (QuotientGroup.mk' K) (h * g) = (QuotientGroup.mk' K) (g * h) := by
-        have hc := (Subgroup.mem_center_iff.mp hz) (QuotientGroup.mk' K h)
-        rwa [← map_mul, ← map_mul] at hc
-      have hcomm' : ((h * g : G) : G ⧸ K) = ((g * h : G) : G ⧸ K) := by
-        simpa only [QuotientGroup.mk'_apply] using hcomm
-      exact hK (QuotientGroup.eq.mp hcomm')
-    rw [Group.IsPerfect.center_quotient_center_eq_bot G] at hgz
-    rw [Subgroup.mem_bot] at hgz
-    rw [← QuotientGroup.ker_mk' (Subgroup.center G), MonoidHom.mem_ker]
-    exact hgz
-  · exact (QuotientGroup.mk'_apply K g).symm
-
 theorem nonempty_quotient_center_mulEquiv (hq : CFSG.Assembly.IsQuasisimple G)
     {K : Subgroup G} [K.Normal] (hK : K ≤ Subgroup.center G) :
     Nonempty (((G ⧸ K) ⧸ Subgroup.center (G ⧸ K)) ≃* (G ⧸ Subgroup.center G)) := by

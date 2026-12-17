@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp4F1
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp4E
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem kdLieRowSp4EightField_holds : KDLieRowSp4EightField := by
     rw [hfix]
     exact glaPComponent_map_mulEquiv Nat.prime_three eT hI
   have hlev := fieldT_level (MulAut.congr eT α) hβ3 hβin hIβ
-  obtain ⟨eP⟩ := pSimple_map_equiv' 3 eT I
+  obtain ⟨eP⟩ := LevelLieU.pSimple_map_equiv 3 eT I
   rw [← kLevel_congr 3 eP]
   exact hlev
 
@@ -85,9 +86,9 @@ theorem kdLieRowSp4EightFreeBlock_of_FPF (hL : KDLieRowSp4EightFPFLayer) :
   have h3 : 3 ∣ Nat.card ↥N := by
     rw [Nat.card_congr eN.toEquiv, nat_card_SL2 (K := GaloisField 2 3) card_F8]
     norm_num
-  obtain ⟨eP⟩ := pSimple_equiv_of_simple' N hnc h3
+  obtain ⟨eP⟩ := LevelLieU4E.pSimple_equiv_of_simple N hnc h3
   rw [kLevel_congr 3 eP, kLevel_congr 3 eN]
-  exact kLevel_le_two_of_k2' (catalog_SL2 (K := GaloisField 2 3) card_F8)
+  exact i1412L_kLevel_le_two (catalog_SL2 (K := GaloisField 2 3) card_F8)
 
 theorem kdLieRowSp4Eight_of_FPFLayer (hL : KDLieRowSp4EightFPFLayer) : KDLieRowSp4Eight :=
   kdLieRowSp4Eight_of_residuals kdLieRowSp4EightField_holds (kdLieRowSp4EightFreeBlock_of_FPF hL)

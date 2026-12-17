@@ -33,7 +33,7 @@ theorem typeLayer_entrywise_exc (hD : LieSOutType T tm tf tN) {τ : Tag} {t : St
     (hs : IsSimpleGroup ↥(adjointGroup τ (fixSubfield σ)))
     (hZ : Subgroup.center ↥(adjointGroup τ (fixSubfield σ)) = ⊥) :
     TypeLayer T (entrywiseAdjointAut τ σ) False :=
-  typeLayer_entrywise σ hs (exists_noncomm_of_center_bot hZ) fun h =>
+  typeLayer_entrywise σ hs (exists_ne_comm_of_center_eq_bot hZ) fun h =>
     ht (hD.det h hX).1
 
 theorem typeLayer_entrywise_G2 (hD : LieSOutType T tm tf tN) {K : Type} [Field K] [Finite K]
@@ -97,7 +97,7 @@ theorem lieSOut_exc_setup {S : Type} [Group S] [Finite S] {τ : Tag} {q : ℕ}
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (θ : S ≃* ↥(adjointGroup τ F)),
       Nat.card F = q ∧ MulAut.congr θ α ^ 3 = 1 ∧
         MulAut.congr θ α ∉ inner ↥(adjointGroup τ F) := by
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   refine ⟨F, hFf, hFin, θ, hFcard, ?_, fun hin => ?_⟩
   · rw [← map_pow, hp.1, map_one]
   · exact not_mem_range_conj_of_not_mem_innAutDerived hα

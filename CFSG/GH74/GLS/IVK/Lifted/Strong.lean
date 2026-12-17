@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Out
 public import CFSG.GH74.GLS.IVK.Lifted.SwapNorm
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,26 +17,6 @@ open scoped commutatorElement
 section CmapLemmas
 
 variable {G : Type} [Group G]
-
-theorem cmap_eq_iff_normalizer (K : Subgroup G) (g : G) :
-    cmap g K = K ↔ g ∈ normalizer (K : Set G) := by
-  rw [← Subgroup.inv_mem_iff (x := g) (H := normalizer (K : Set G)), Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    have := SetLike.ext_iff.1 h x
-    rw [mem_cmap] at this
-    simpa using this.symm
-  · intro h
-    ext x
-    rw [mem_cmap]
-    have := h x
-    simpa using this.symm
-
-theorem mem_cSec_cmap {K : Subgroup G} {x : G} (hx : x ∈ cSec K) (c : G) :
-    c * x * c⁻¹ ∈ cSec (cmap c K) := by
-  have h1 := cmap_mem_centralizerSection hx c
-  rw [← pPrimeCoreOf_cmap] at h1
-  exact h1
 
 theorem std4_perm_cmap [Finite G] {z : G} {S K₁ K₂ : Subgroup G} (h : Std4 G z S K₁ K₂) {c : G}
     (hc : c ∈ centralizer ({z} : Set G)) :
@@ -147,7 +128,7 @@ theorem ivk_3_2a_strong_of_II4 (h44 : II4_44) (h2A7 : II4_2A7) : IVK_3_2a_strong
       rw [hN1, one_pow]
     have hM2 : Oz z ≤ M := by
       intro o ho
-      have hoC : o ∈ Cz z := TwoThin.pPrimeCoreOf_le (Cz z) ho
+      have hoC : o ∈ Cz z := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z) ho
       have h1 : (⟨o, ho⟩ : ↥(Oz z)) ^ m = 1 := pow_card_eq_one'
       have h2 : o ^ m = 1 := by simpa using congrArg Subtype.val h1
       have hoC₁ : o ∈ C₁ := by

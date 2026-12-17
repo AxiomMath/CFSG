@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJOmDefs
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedBlocks
 public import CFSG.RankThree.PartOne.KC.OrthogonalPrimarySummands
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedBlock
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -52,20 +55,6 @@ private lemma omorb_coeff_zero_ne_of_dvd_X_pow_sub_one {f : K[X]} {n : ℕ} (hn 
   have h := congrArg (fun q : K[X] => q.coeff 0) hg
   simp only [coeff_sub, coeff_X_pow, coeff_one, mul_coeff_zero, h0] at h
   simp [hn.symm] at h
-
-omit [Finite K] [CharP K 2] in
-private lemma omorb_reciprocalPolynomial_X_add_C {a : K} (ha : a ≠ 0) :
-    reciprocalPolynomial (X + C a : K[X]) = X + C a⁻¹ := by
-  have h0 : (X + C a : K[X]).coeff 0 = a := by simp
-  have hX : (X : K[X]).reverse = 1 := by
-    have := reverse_mul_X (1 : K[X])
-    rw [one_mul] at this
-    rw [this, show (1 : K[X]) = C 1 from C_1.symm, reverse_C]
-  have h1 : (X + C a : K[X]).reverse = 1 + C a * X := by
-    rw [reverse_add_C, hX, natDegree_X, pow_one]
-  unfold reciprocalPolynomial
-  rw [h0, h1, mul_add, ← mul_assoc, ← C_mul, inv_mul_cancel₀ ha, C_1, one_mul, mul_one]
-  ring
 
 omit [Finite K] in
 private theorem omorb_block_decomp {D : Type} [AddCommGroup D] [Module K D]
@@ -152,7 +141,7 @@ private theorem omorb_block_decomp {D : Type} [AddCommGroup D] [Module K D]
       have hform : h = X + C (h.coeff 0) := hmon.eq_X_add_C hdeg1
       have hrecip : reciprocalPolynomial h = X + C (h.coeff 0)⁻¹ := by
         conv_lhs => rw [hform]
-        exact omorb_reciprocalPolynomial_X_add_C hh0
+        exact HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_X_add_C hh0
       have hCa : (C (h.coeff 0) : K[X]) = C ((h.coeff 0)⁻¹) := by
         have h1 : X + C (h.coeff 0) = X + C ((h.coeff 0)⁻¹) := by
           calc X + C (h.coeff 0) = h := hform.symm
@@ -215,10 +204,6 @@ private theorem omorb_block_decomp {D : Type} [AddCommGroup D] [Module K D]
     rw [htop]
     exact Submodule.mem_top
 
-private lemma omorb_toAdd_piMul (f : Fin r → Multiplicative (ZMod p)) (j : Fin r) :
-    toAdd (piMul r p f) j = toAdd (f j) := by
-  rw [piMul_apply, toAdd_ofAdd]
-
 omit [Finite K] [FiniteDimensional K V] in
 private lemma omorb_oddOrderIsometry (Δ : TBJOmData Q p A r) (hp : p.Prime) (hp2 : p ≠ 2)
     (hQ : (polarBilin Q).Nondegenerate) (hA : A ≤ orthDerived Q)
@@ -245,7 +230,7 @@ private lemma omorb_le_fixedSpace_of_toAdd_eq_zero (Δ : TBJOmData Q p A r)
     (f₀ : Fin r → Multiplicative (ZMod p)) (j : Fin r) (hj : toAdd (f₀ j) = 0) :
     Δ.F.U j ≤ fixedSpace (Δ.τ f₀) := by
   rw [Δ.τ_eq]
-  exact Δ.F.le_fixedSpace (s := piMul r p f₀) (by simpa [omorb_toAdd_piMul] using hj)
+  exact Δ.F.le_fixedSpace (s := piMul r p f₀) (by simpa [FrameRoute.FS81.toAdd_piMul_apply] using hj)
 
 omit [Finite K] [CharP K 2] in
 private lemma omorb_reciprocal_ne_X_sub_one {x : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p x)
@@ -296,7 +281,7 @@ private lemma omorb_orbitSpace_le_othersSpace {x : V ≃ₗ[K] V} (hx : OddOrder
   exact sup_le h1 h4
 
 omit [Finite K] in
-private lemma omorb_isCompl_orthogonal (Δ : TBJOmData Q p A r) (j : Fin r) :
+public lemma omorb_isCompl_orthogonal (Δ : TBJOmData Q p A r) (j : Fin r) :
     IsCompl (Δ.F.U j) (LinearMap.BilinForm.orthogonal (polarBilin Q) (Δ.F.U j)) := by
   have hrefl : (polarBilin Q).IsRefl := fun x y h => by
     rw [polarBilin_apply_apply] at h ⊢
@@ -318,16 +303,6 @@ private lemma omorb_isCompl_orthogonal (Δ : TBJOmData Q p A r) (j : Fin r) :
       simpa [polarBilin_apply_apply, polar_comm] using h
   exact LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate hrefl hnd
 
-private lemma omorb_neg_eq (K : Type) [Field K] [CharP K 2] {V : Type} [AddCommGroup V]
-    [Module K V] (x : V) : -x = x := by
-  have h : (-1 : K) • x = x := by rw [CharTwo.neg_eq (1 : K), one_smul]
-  simpa using h
-
-private lemma omorb_add_self (K : Type) [Field K] [CharP K 2] {V : Type} [AddCommGroup V]
-    [Module K V] (x : V) : x + x = 0 := by
-  calc x + x = x + -x := by rw [omorb_neg_eq K x]
-    _ = 0 := add_neg_cancel x
-
 omit [Finite K] in
 private lemma omorb_exists_decomp (Δ : TBJOmData Q p A r)
     (f₀ : Fin r → Multiplicative (ZMod p)) (v : V) :
@@ -347,7 +322,7 @@ private lemma omorb_exists_decomp (Δ : TBJOmData Q p A r)
     rw [sub_eq_iff_eq_add, ← huv k, hsum]
     symm
     calc (b k + T) + (u k + T) = (b k + u k) + (T + T) := by abel
-      _ = (b k + u k) + 0 := by rw [omorb_add_self K]
+      _ = (b k + u k) + 0 := by rw [vec_add_self K]
       _ = u k + b k := by rw [add_zero, add_comm]
   have h1 : QuadraticMap.polar Q w (b k) = 0 := by
     have h := (LinearMap.BilinForm.mem_orthogonal_iff.mp (hb k)) w hw
@@ -389,9 +364,9 @@ private lemma omorb_block_data (Δ : TBJOmData Q p A r) (hp : p.Prime) (hp2 : p 
       rw [← Δ.θ_range j]
       exact LinearMap.mem_range.mpr ⟨d, rfl⟩
     have hact : Δ.F.ι (piMul r p f₀) (Δ.θ j d) = Δ.θ j d := by
-      rw [Δ.θ_act, omorb_toAdd_piMul, ← hy, hd]
+      rw [Δ.θ_act, FrameRoute.FS81.toAdd_piMul_apply, ← hy, hd]
     have h0 : Δ.θ j d = 0 :=
-      Δ.F.fpf (piMul r p f₀) j (by rw [omorb_toAdd_piMul]; exact hj) (Δ.θ j d) hθ hact
+      Δ.F.fpf (piMul r p f₀) j (by rw [FrameRoute.FS81.toAdd_piMul_apply]; exact hj) (Δ.θ j d) hθ hact
     exact Δ.θ_inj j (by rw [h0, map_zero])
   obtain ⟨T, hT⟩ := Δ.c_twist
   have hTy : T * y * T⁻¹ = y⁻¹ := by
@@ -402,7 +377,7 @@ private lemma omorb_block_data (Δ : TBJOmData Q p A r) (hp : p.Prime) (hp2 : p 
     omorb_block_decomp Δ.finrank_D hp hpK y hyp hfix T hTy
   have hcommθ : ∀ d : Δ.D, Δ.θ j (y d) = Δ.τ f₀ (Δ.θ j d) := by
     intro d
-    rw [Δ.τ_eq, hy, Δ.θ_act, omorb_toAdd_piMul]
+    rw [Δ.τ_eq, hy, Δ.θ_act, FrameRoute.FS81.toAdd_piMul_apply]
   have hTransθ : ∀ (g : K[X]) (d : Δ.D),
       Δ.θ j (aeval y.toLinearMap g d) = aeval (Δ.τ f₀).toLinearMap g (Δ.θ j d) :=
     fun g d => omorb_aeval_map_eq (Δ.θ j) y.toLinearMap (Δ.τ f₀).toLinearMap hcommθ g d

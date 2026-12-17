@@ -44,7 +44,7 @@ theorem Setting146.tvData (S : Setting146 G T M) {H : Subgroup G} (hH : IsHTM T 
     rw [← hstab]
     exact h1.trans ((pCoreOf_le 2 _).trans inf_le_right)
   have hUγ : F8.Uγ (VZ T M) H (g : G) = conjSub (g : G) (conjClosure (VZ T M) H) := rfl
-  refine ⟨?_, ?_, ?_, ?_, (card_conjSub _ _).trans S.card_Z, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, (Loc442Q.card_conjSub_eq _ _).trans S.card_Z, ?_⟩
   · intro hg
     obtain ⟨z, hz, hz1⟩ := S.exists_ne_one_Z
     apply S.conj_not_mem_Z hH hs hz hz1

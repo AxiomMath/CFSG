@@ -67,7 +67,7 @@ theorem eight_sl_corB {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : EightCt
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at this
     exact this
   have hel : CFSG.Open.IsElemAbelian 2 (J.map π) := by
-    refine isElemAbelian_of_forall' ?_ ?_
+    refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       exact hπcomm x y (hcomm x hx y hy)
     · rintro _ ⟨x, hx, rfl⟩
@@ -114,7 +114,7 @@ theorem eight_sl_corB {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : EightCt
       rw [this]
     · intro heq x hx y hy
       rw [heq] at hy
-      exact isElemAbelian_comm' hel hx hy
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hel hx hy
 
 end Ten
 

@@ -70,7 +70,7 @@ private theorem corner_hasLabel_C_J {G : Type} [Group G] {Bs L J : Subgroup G} {
       (Subgroup.map_center_eq _)
   have h1 : GGHasLabel ⟨.C, n - 2, 1⟩
       (↥(A.map L.subtype) ⧸ Subgroup.center ↥(A.map L.subtype)) :=
-    ggHasLabel_of_mulEquiv hquot hlabC
+    ggTP_hasLabel_of_mulEquiv hquot hlabC
   subst hJ
   exact h1
 

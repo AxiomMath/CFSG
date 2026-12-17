@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.G2TwoChev
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Ree
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -36,7 +38,7 @@ theorem compsFine_adjointGroup_G2 {k : Type} [Field k] [Finite k] {ℓ : ℕ} (h
   have : Finite (ModGL .G2 k) := finite_modGL
   have : Finite ↥(adjointGroup .G2 k) := Subtype.finite
   by_cases hk2 : Nat.card k = 2
-  · obtain ⟨hDs, hDcard⟩ := ExcCopy.g2Two_derived_exc hk2
+  · obtain ⟨hDs, hDcard⟩ := QuasithinUnique.Id2519.g2Two_derived hk2
     obtain ⟨q, hqp, hqcard⟩ := exists_primePower_card_field hℓ
     have hℓ2 : ℓ = 2 := by
       have h1 : ℓ ^ q.exponent = 2 := by
@@ -56,7 +58,7 @@ theorem compsFine_adjointGroup_G2 {k : Type} [Field k] [Finite k] {ℓ : ℕ} (h
       exact absurd hp (by norm_num)
     have hZ : Subgroup.center ↥(commutator ↥(adjointGroup .G2 k)) = ⊥ :=
       b3Lie_center_eq_bot hDnc
-    refine compsFine_of_commutator (LieSemisimple.isQuasisimple_of_isSimpleGroup hDs hDnc)
+    refine compsFine_of_commutator (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hDs hDnc)
       ⟨_, inferInstance, inferInstance,
         lieFactorData_of_simple hDnc (isChevSimple_two_derived_G2 hk2), MonoidHom.id _,
         Function.surjective_id, by simp⟩ ?_

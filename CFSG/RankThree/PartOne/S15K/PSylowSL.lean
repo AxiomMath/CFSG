@@ -177,7 +177,7 @@ theorem psylowSub_specialLinear (hp : p.Prime) {ζ : E} (hζ : IsPrimitiveRoot �
       have hw : w ∈ U := htop ▸ Submodule.mem_top
       have := (hUmem w).1 hw
       rw [hTapp] at this
-      simpa [Matrix.toLin'_apply] using this
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have hdet : ξ ^ m = 1 := by
       have h1 := g₀.2
       rw [hscal, Matrix.det_smul, Matrix.det_one, Fintype.card_fin, mul_one] at h1

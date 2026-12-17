@@ -13,12 +13,6 @@ namespace CFSG.KC.PtOrb
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem bitP_eq (s x : Nat) : bitP s x = s.testBit x := by
   change Nat.beq ((s >>> x) &&& 1) 1 = _
   rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq, Bool.eq_iff_iff,
@@ -98,7 +92,7 @@ theorem testBit_roundF (f : Nat → Nat → Nat) (k n s y : Nat) :
 
 theorem closeF_succ (f : Nat → Nat → Nat) (k n r s : Nat) :
     closeF f k n (r + 1) s = closeF f k n r (roundF f k n s) :=
-  strictN_eq' _ _
+  CFSG.KS.PF.strictN_eqP _ _
 
 theorem closeF_inv (f : Nat → Nat → Nat) (k n : Nat) (P : Nat → Prop)
     (hP : ∀ j < k, ∀ z < n, P z → P (f j z)) (r : Nat) :
@@ -139,7 +133,7 @@ theorem bitsIs_spec {S n : Nat} {t : Nat → Bool} (h : bitsIs S n t = true) :
     ∀ y < n, S.testBit y = t y := by
   intro y hy
   unfold bitsIs at h
-  rw [strictB_eq', allF_iff] at h
+  rw [CFSG.KS.PF.strictB_eqP, allF_iff] at h
   have h1 := h y hy
   rw [bitP_eq] at h1
   cases e1 : S.testBit y <;> cases e2 : t y <;> simp_all
@@ -158,7 +152,7 @@ theorem card_bits (S n : Nat) : Nat.card {y : Fin n | S.testBit y = true} = popF
 
 theorem popIs_spec {S n c : Nat} (h : popIs S n c = true) : popF S n = c := by
   unfold popIs at h
-  rw [strictB_eq', Nat.beq_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, Nat.beq_eq] at h
   exact h
 
 variable {n : Nat}
@@ -170,7 +164,7 @@ theorem mem_orbit_iff {k : Nat} {f : Nat → Nat → Nat} {G : Subgroup (Equiv.P
     y ∈ MulAction.orbit G (⟨x, hx⟩ : Fin n) ↔
       (closeF f k n r (Nat.shiftLeft 1 x)).testBit y = true := by
   unfold orbClosed at hc
-  rw [strictB_eq'] at hc
+  rw [CFSG.KS.PF.strictB_eqP] at hc
   set S := closeF f k n r (Nat.shiftLeft 1 x) with hS
   have hx1 : (Nat.shiftLeft 1 x).testBit x = true := by
     change (1 <<< x).testBit x = true
@@ -229,7 +223,7 @@ theorem arrGen_gens {w k : Nat} {O : Array (Array Nat)} {Q QI : Nat → Nat} (hO
       ∀ j < k, ∀ x : Fin n, pg w (mask w) (Q j) x = CFSG.Monster.B.Co2.permOfArr n O[j]! x := by
   refine ⟨by rw [CFSG.Sporadic.HNOddCore.arrGen, hO], fun j hj x => ?_⟩
   have hr := (CFSG.Monster.B.Co2.rep_permOfArr (Orb.isInvA_unpack (hp j hj))).1 x
-  rw [hQ j hj, ← hr, Orb.unpack_get x.2]
+  rw [hQ j hj, ← hr, SporSch.unpack_getT x.2]
 
 theorem mem_orbit_arrGen_iff {w k : Nat} {O : Array (Array Nat)} {Q QI : Nat → Nat}
     (hO : O.size = k) (hQ : ∀ j < k, O[j]! = unpack n w (Q j))

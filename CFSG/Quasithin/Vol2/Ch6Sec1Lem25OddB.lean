@@ -49,14 +49,6 @@ theorem isPSL_two_two_two_of_psl_two_five {X : Type} [Group X]
   exact isPSL_two_two_two_of_alt_five
     (e.trans ((projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans e5))
 
-theorem exists_projectiveSL_of_psl_two_one {n : ℕ} (hm : StatedClassicalModel S .PSL n 2 1) :
-    ∃ (k : Type) (_ : Field k) (_ : Finite k), Nat.card k = 2 ∧
-      Nonempty (S ≃* LinearFlag.projectiveSL n k) := by
-  obtain ⟨-, K, hF, hfin, hK, ⟨e⟩⟩ := hm
-  exact ⟨K, hF, hfin, by rw [hK, pow_one], ⟨e.trans
-    ((projectiveSpecialLinearGroupEquivStatedProj n K).symm.trans
-      (LinearCover.projectiveSpecialLinearEquivProjectiveSL n K))⟩⟩
-
 theorem false_of_small [Finite S] (hS : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a)
     {P : Subgroup S} (hP : IsSylowTwoOf P ⊤) {d : MulAut S} {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (hd : orderOf d = r) (hdP : P.map d.toMonoidHom = P) (hx : ∃ x ∈ P, d x ≠ x)

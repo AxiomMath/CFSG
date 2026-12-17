@@ -90,7 +90,7 @@ theorem actL_sub_support (L : List (Fin (Tag.rank .E7) → ℤ)) (hL : ∀ γ �
         (e7Rep56 (ZMod 2) (pinnedElt .E7 γ 1) (actL L w) - actL L w) + (actL L w - w) := by
       rw [actL_cons]
       abel
-    rw [e, Finsupp.add_apply] at hc
+    rw [e, add_apply] at hc
     by_cases h1 : (e7Rep56 (ZMod 2) (pinnedElt .E7 γ 1) (actL L w) - actL L w) c = 0
     · rw [h1, zero_add] at hc
       obtain ⟨γ', hγ', h⟩ := ih (fun x hx => hL x (List.mem_cons_of_mem _ hx)) hc

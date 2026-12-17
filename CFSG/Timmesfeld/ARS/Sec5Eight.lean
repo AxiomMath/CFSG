@@ -2,6 +2,9 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec5Conj
 public import CFSG.Timmesfeld.ARS.Sec5Seven
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -72,7 +75,7 @@ theorem commute_commutatorElement {ℓ : Subgroup G} (hℓ : Commuting ℓ ℓ) 
       _ = ⁅y * v * y⁻¹, z⁆ := by rw [hconj, commutatorElement_def]
   have h2 : ⁅⁅y, v⁆, z⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_centralizer_iff.1 hz _ hyv)
-  rw [conj_eq_commutator_mul y v, Plane.commutatorElement_mul_left_of_commute (hℓ _ hyv _ hvz), h2,
+  rw [conj_eq_commutator_mul y v, Quasithin.F112R.St84.commutatorElement_mul_left_eq (hℓ _ hyv _ hvz), h2,
     mul_one] at h1
   have := congrArg (· * y) h1
   simp only [inv_mul_cancel_right] at this
@@ -100,7 +103,7 @@ theorem exists_commuting_not_le_sup (hΔ' : IsWeakTI R Δ') {A B : Subgroup G} (
   have hnA : ¬ axis Δ' B ≤ A := fun h => by
     have := Subgroup.card_le_of_le h
     nlinarith
-  obtain ⟨x, hx, hxA⟩ := IsConcreteLE.not_le_iff_exists.1 hnA
+  obtain ⟨x, hx, hxA⟩ := not_le_iff_exists_mem_notMem.1 hnA
   have hx1 : x ≠ 1 := fun h => hxA (h ▸ A.one_mem)
   obtain ⟨C, hC, hCax, hxC⟩ := exists_mem_le_axis hR hiso hnd hΩ hΔ' hA hB hBΔ hx hx1
   have hCA : C ≠ A := fun e => hxA (e ▸ hxC)
@@ -109,7 +112,7 @@ theorem exists_commuting_not_le_sup (hΔ' : IsWeakTI R Δ') {A B : Subgroup G} (
     have h2 := card_sup_le_of_commuting (commuting_of_mem hR hiso hnd hΔ' hA hC)
     rw [hR.card_eq (hΔ'.1 hC) hAR] at h2
     nlinarith
-  obtain ⟨y, hy, hyAC⟩ := IsConcreteLE.not_le_iff_exists.1 hnAC
+  obtain ⟨y, hy, hyAC⟩ := not_le_iff_exists_mem_notMem.1 hnAC
   have hy1 : y ≠ 1 := fun h => hyAC (h ▸ Subgroup.one_mem _)
   obtain ⟨C', hC', hC'ax, hyC'⟩ := exists_mem_le_axis hR hiso hnd hΩ hΔ' hA hB hBΔ hy hy1
   refine ⟨C, hC, hCA, (le_axis_iff hC).1 hCax, C', hC', fun e => hyAC ?_,
@@ -144,7 +147,7 @@ theorem false_of_commuting {Δ₁ Δ₂ Δ₃ : Set (Subgroup G)} (hΔ₁ : IsWe
     have hcardC := card_gen_eq hR hiso hnd hΩ hΔ₁ hA₁ hCl hCΔ₁
     rw [card_gen_eq hR hiso hnd hΩ hΔ₁ hA₁ hBl hBΔ₁] at hcardC
     exact (Nat.eq_of_mul_eq_mul_left Nat.card_pos hcardC).le
-  obtain ⟨x, hx, hxB⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨x, hx, hxB⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hx1 : x ≠ 1 := fun h => hxB (h ▸ Subgroup.one_mem _)
   obtain ⟨P, hP, hPC, hxP⟩ := exists_mem_le_axis hR hiso hnd hΩ hΔ₁ hA₁ hCl hCΔ₁ hx hx1
   have hPB : ¬ Commuting P B := fun h => hxB ((le_axis_iff hP).2 h hxP)

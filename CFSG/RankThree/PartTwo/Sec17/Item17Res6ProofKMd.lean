@@ -6,6 +6,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS44OutSz
 public import CFSG.RankThree.PartTwo.Sec13.Notation
 public import CFSG.RankThree.PartTwo.Sec15.Notation
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem le_centralizer_sup_theta {c : G} (hc3 : c ^ 3 = 1) {X : Subgroup G}
   have hθc : θ.Characteristic :=
     (solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three).2.1
   have : θ.Normal := Subgroup.normal_of_characteristic _
-  have hcp : IsPGroup 3 (Subgroup.zpowers c) := Proof171.isPGroup_zpowers_of_pow_three hc3
+  have hcp : IsPGroup 3 (Subgroup.zpowers c) := isPGroup_three_zpowers hc3
   have hN : Subgroup.zpowers c ≤ Subgroup.normalizer (X : Set G) := Subgroup.zpowers_le.mpr hcX
   set f : ↥X →* ↥X ⧸ θ := QuotientGroup.mk' θ with hf
   have hker : ¬ 3 ∣ Nat.card f.ker := by

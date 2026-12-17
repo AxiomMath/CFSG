@@ -139,7 +139,7 @@ private theorem card_fixedSubgroup_reeGamma_seven (a : ℕ) (ha : 1 ≤ a) (F : 
       Nat.prime_three (by omega) hkb
   have hcard1 : Nat.card (fixedSubgroup α) = Nat.card (fixedSubgroup
       (ReeTag.G2.reeGammaFieldAut F a σ)) :=
-    CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_eq_of_intertwine δ α _ fun x => by
+    UCK.SzFix.card_fixed_eq_of_intertwine δ α _ fun x => by
       rw [← hδ, MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self]
   have hcard2 : Nat.card (fixedSubgroup (ReeTag.G2.reeGammaFieldAut F a σ)) =
       Nat.card (ReeTag.G2.reeGamma (CFSG.LieType.Chevalley.fixSubfield σ) b) := by
@@ -153,7 +153,7 @@ private theorem card_fixedSubgroup_reeGamma_seven (a : ℕ) (ha : 1 ≤ a) (F : 
     rw [hfix, h2] at h1
     exact h1.symm
   exact ⟨b, by rw [hd, hb], by
-    rw [hcard1, hcard2, CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq hkb]⟩
+    rw [hcard1, hcard2, SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 hkb]⟩
 
 private theorem reeGamma_outer_seven_fixed (a : ℕ) (ha : 1 ≤ a) (F : Type) [Field F]
     [Finite F] [CharP F ReeTag.G2.prime] (hF : Nat.card F = 3 ^ (2 * a + 1))
@@ -216,7 +216,7 @@ theorem ree_outer_seven_fixed
   have ha : 1 ≤ a := by omega
   have hF' : Nat.card F = 3 ^ (2 * a + 1) := hfa ▸ hF
   obtain ⟨e₂⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.nonempty_derivedCentralQuotient_reeGamma_G2
+    AGLEmbedding.ReeModel.nonempty_derivedCentralQuotient_reeGamma
       (K := F) ha hF'
   let e : G ≃* ReeTag.G2.reeGamma F a := e₁.trans e₂
   let β : MulAut (ReeTag.G2.reeGamma F a) := MulAut.congr e α
@@ -227,7 +227,7 @@ theorem ree_outer_seven_fixed
       (ReeTag.G2.reeGamma F a) := by
     show MulAut.congr e α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner _
     exact fun hin => hαout
-      ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e α).mp hin)
+      ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   obtain ⟨d, hd, hdodd, hcard, hpart⟩ :=
     reeGamma_outer_seven_fixed a ha F hF' β hβ hβout
   refine ⟨d, hfa.trans hd, hdodd, ?_, ?_⟩

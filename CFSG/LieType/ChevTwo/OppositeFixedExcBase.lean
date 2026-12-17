@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.ChevTwo.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -69,18 +70,6 @@ theorem oppositeFixed_of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃*
   fun p hp hp2 _R hR Q =>
     oppositeFixedAt_of_map_congr e (h p hp hp2 _ (hR.map _) (Q.map e.toMonoidHom))
 
-theorem eq_of_le_of_inf_normalizer_le {G : Type} [Group G] [Finite G] {A Q : Subgroup G}
-    (hA : IsPGroup 2 A) (hQA : Q ≤ A) (h : A ⊓ Subgroup.normalizer (Q : Set G) ≤ Q) :
-    Q = A := by
-  have : Group.IsNilpotent ↥A := hA.isNilpotent
-  have hself : Subgroup.normalizer ((Q.subgroupOf A : Subgroup ↥A) : Set ↥A) = Q.subgroupOf A := by
-    refine le_antisymm (fun x hx => ?_) Subgroup.le_normalizer
-    rw [← Subgroup.subgroupOf_normalizer_eq hQA, Subgroup.mem_subgroupOf] at hx
-    exact Subgroup.mem_subgroupOf.2 (h ⟨x.2, hx⟩)
-  have htop := normalizerCondition_iff_only_full_group_self_normalizing.1
-    Group.normalizerCondition_of_isNilpotent _ hself
-  exact le_antisymm hQA (Subgroup.subgroupOf_eq_top.1 htop)
-
 theorem std_position {K : Type} [Group K] [Finite K] {Q PJ QJ : Subgroup K} (g : K)
     (hcore : pCoreOf 2 (Subgroup.normalizer (Q : Set K)) = Q)
     (hQJ2 : IsPGroup 2 QJ) (hPJ : PJ ≤ Subgroup.normalizer (QJ : Set K))
@@ -114,7 +103,7 @@ theorem std_position {K : Type} [Group K] [Finite K] {Q PJ QJ : Subgroup K} (g :
     have hxN := Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer hx) y
     simp only [Subgroup.mem_inf]
     rw [hxJ, hxN]
-  have hEq := eq_of_le_of_inf_normalizer_le hQJ2 hQ'le hinf
+  have hEq := eq_of_inf_normalizer_le hQJ2 hQ'le hinf
   refine ⟨hEq, le_antisymm ?_ hPJ⟩
   rw [← hEq]
   exact hNle

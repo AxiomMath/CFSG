@@ -16,40 +16,6 @@ open scoped commutatorElement
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-omit [Finite Ω] in
-private theorem ker_chevQuotHom_le_center' {p : ℕ} {S : Subgroup Ω}
-    (hcore : GLAPPrimeCore p ↥S = ⊥) : (chevQuotHom p S).ker ≤ Subgroup.center ↥S := by
-  intro x hx
-  rw [Subgroup.mem_center_iff]
-  intro s
-  have hx' : pQuotHom p S x ∈ Subgroup.center (PQuot p S) := by
-    rw [MonoidHom.mem_ker] at hx
-    have h : (QuotientGroup.mk' (Subgroup.center (PQuot p S))) (pQuotHom p S x) = 1 := hx
-    rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-  have hc : pQuotHom p S (s * x * s⁻¹ * x⁻¹) = 1 := by
-    rw [map_mul, map_mul, map_mul, map_inv, map_inv,
-      Subgroup.mem_center_iff.1 hx' (pQuotHom p S s)]
-    group
-  have hk : s * x * s⁻¹ * x⁻¹ ∈ (pQuotHom p S).ker := hc
-  rw [ker_pQuotHom, hcore, Subgroup.mem_bot] at hk
-  calc s * x = s * x * s⁻¹ * x⁻¹ * x * s := by group
-    _ = x * s := by rw [hk]; group
-
-private theorem comp_ne_bot {G : Type} [Group G] {p : ℕ} {X L : Subgroup G}
-    (h : GLAPComponent p X L) : L ≠ ⊥ := by
-  intro hL
-  have h3 := h.2.2.1
-  subst hL
-  have hbot : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊥ := by
-    rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
-    Quotient.instSubsingletonQuotient _
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
-
 theorem glaPLayer_inf_cx_ne_bot_of_fix {p : ℕ} (hp : p.Prime) {S : Subgroup Ω}
     (hcore : GLAPPrimeCore p ↥S = ⊥) {a c : Ω} (ha : a ∈ Subgroup.normalizer (S : Set Ω))
     (hc : c ∈ Subgroup.normalizer (S : Set Ω))
@@ -102,7 +68,7 @@ theorem glaPLayer_inf_cx_ne_bot_of_fix {p : ℕ} (hp : p.Prime) {S : Subgroup Ω
   intro hbot
   have hle : J.map S.subtype ≤ GLAPLayer p (S ⊓ cx a ⊓ cx c) := le_sSup hJΩ
   rw [hbot, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective] at hle
-  apply comp_ne_bot hA
+  apply glaPComponent_ne_bot' hA
   rw [← hJA, hle, Subgroup.map_bot]
 
 theorem exists_e3_of_layer {p : ℕ} (hp : p.Prime) {B S : Subgroup Ω} {x b e : Ω}

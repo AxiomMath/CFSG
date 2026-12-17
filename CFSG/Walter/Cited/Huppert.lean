@@ -128,7 +128,7 @@ theorem huppertMetacyclicTheorem : JT.HuppertMetacyclicTheorem := by
     apply hnab
     have : IsCyclic (P : Subgroup X) := h ▸ hDcyc
     exact this.isMulCommutative
-  obtain ⟨x, hxP, hxD⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hDP hDne)
+  obtain ⟨x, hxP, hxD⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hDP hDne)
   have hxX' : x ∉ commutator X := fun h =>
     hxD (hfocal ⟨hxP, by
       change x ∈ commutator X

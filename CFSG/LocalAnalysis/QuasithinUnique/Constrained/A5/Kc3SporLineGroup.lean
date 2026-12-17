@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3SporLineDelta
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -304,10 +305,6 @@ theorem gE_xor (hsq : ∀ t, f t * f t = 1) (hc : ∀ s t, f s * f t = f t * f s
     ite_testBit_xor 2 (f' 2) (hsq' 2), ite_testBit_xor 3 (f' 3) (hsq' 3)]
   ac_rfl
 
-theorem xor_lt_16 {a b : ℕ} (ha : a < 16) (hb : b < 16) : a ^^^ b < 16 := by
-  have := Nat.xor_lt_two_pow (n := 4) (x := a) (y := b) (by simpa using ha) (by simpa using hb)
-  simpa using this
-
 theorem gE_self_mul (hsq : ∀ t, f t * f t = 1) (hc : ∀ s t, f s * f t = f t * f s) (a : ℕ) :
     gE f a * gE f a = 1 := by
   rw [← gE_xor f hsq hc, Nat.xor_self, gE_zero]
@@ -327,7 +324,7 @@ theorem exists_gE (hsq : ∀ t, f t * f t = 1) (hc : ∀ s t, f s * f t = f t * 
   | mul x y _ _ ihx ihy =>
     obtain ⟨a, ha, rfl⟩ := ihx
     obtain ⟨b, hb, rfl⟩ := ihy
-    exact ⟨a ^^^ b, xor_lt_16 ha hb, gE_xor f hsq hc a b⟩
+    exact ⟨a ^^^ b, xor_lt_sixteen ha hb, gE_xor f hsq hc a b⟩
   | inv x _ ih =>
     obtain ⟨a, ha, rfl⟩ := ih
     exact ⟨a, ha, (inv_eq_of_mul_eq_one_right (gE_self_mul f hsq hc a)).symm⟩

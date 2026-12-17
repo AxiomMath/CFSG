@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrBalancePumpup
 public import CFSG.LocalAnalysis.StandardType.GGPumpupBalance
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 public import CFSG.LocalAnalysis.StandardType.Marking
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -84,7 +85,7 @@ theorem marking_of_surjective {A C : Type} [Group A] [Group C]
   have hnc : ∃ a b : A ⧸ center A, a * b ≠ b * a :=
     ⟨θ.symm u, θ.symm v, fun h' => huv (by simpa [map_mul] using congrArg θ h')⟩
   have : IsSimpleGroup (A ⧸ center A) := (MulEquiv.isSimpleGroup_congr θ).2 hRs
-  have hZ : center (A ⧸ center A) = ⊥ := center_eq_bot_of_noncomm hnc
+  have hZ : center (A ⧸ center A) = ⊥ := center_eq_bot_of_nonabelian hnc
   obtain ⟨e⟩ := quotCenter_equiv_of_surjective f hf hker hZ
   refine ⟨?_, lab, hlab, CFSG.StandardType.largeEvenRawDatum_mono ?_ hraw⟩
   · have h1 := congrArg (Subgroup.map f) hA

@@ -51,18 +51,18 @@ theorem survivor10Loc_core (st : Setting1427 T M H K1)
       exact hlt this
     have : 2 ^ 8 ∣ 1920 := (pow_dvd_pow 2 hn8).trans hdvd
     norm_num at this
-  have hMc : K1 = mcOf T := eq_mcOf_of_card hyp (K1_le_mcOf st) hQ8' hK1c hT128
+  have hMc : K1 = mcOf T := eq_mcOf_of_card hyp (S1421.K1_le_mcOf st) hQ8' hK1c hT128
   have hHM : H = mcOf T :=
     le_antisymm (le_mcOf_of_isHStar hyp st.hStar)
       (hMc ▸ st.notation_.le_K.trans (oTwoUpper_le H))
   refine ⟨z, hzz, hz1, ?_, ?_, ?_, ?_⟩
   · rw [hC]
-    exact charTwo_mcOf hyp
+    exact S1421QA18.charTwo_mcOf hyp
   · rw [hC]
     exact hQ8'
   · rw [hC, ← hMc]
     exact nonempty_mulEquiv_alt5_of_isL2Quot_two hL4
-  · obtain ⟨y, hyY, hyN⟩ := IsConcreteLE.not_le_iff_exists.mp
+  · obtain ⟨y, hyY, hyN⟩ := not_le_iff_exists_mem_notMem.mp
       (S1421.not_y_le_normalizer_Z hyp st.facts)
     have hyM : y ∈ M := yOfL22_le T M hyY
     have hmem : y * z * y⁻¹ ∈ VZ T M := mem_conjClosure hyM hzZ
@@ -88,7 +88,7 @@ theorem false_of_survivor11Loc (hR : AutJ2OuterInvolution) (st : Setting1427 T M
   have hQ8' : IsQ8D8 ↥(pCoreOf 2 (mcOf T)) := by rw [hQ]; exact hQ8
   have hQK : pCoreOf 2 (mcOf T) ≤ K1 := hQ ▸ pCoreOf_le 2 K1
   obtain ⟨hXeq, θ, hker, hrange, hMc3840⟩ :=
-    mcOf_eq_sup_of_s5 hyp (K1_le_mcOf st) hQ8' hQK hS5
+    mcOf_eq_sup_of_s5 hyp (S1421.K1_le_mcOf st) hQ8' hQK hS5
   have hK1c : K1 ∈ cComp (K1 ⊔ S1421.sOf T K1) := st.notation_.cComp_mem
   have hns : ¬ K1 ≤ pCoreOf 2 (mcOf T) := by
     intro hle
@@ -101,16 +101,16 @@ theorem false_of_survivor11Loc (hR : AutJ2OuterInvolution) (st : Setting1427 T M
   have hn : mcOf T ≤ Subgroup.normalizer (K1 : Set G) :=
     hXeq ▸ sup_le Subgroup.le_normalizer hTN
   have hK1card : Nat.card K1 = 1920 :=
-    card_eq_of_perfect_normal_s5 θ hker hrange hQ8'.1 (K1_le_mcOf st) hQK hn
+    card_eq_of_perfect_normal_s5 θ hker hrange hQ8'.1 (S1421.K1_le_mcOf st) hQK hn
       (perfect_of_mem_cComp hK1c) hns
   have hsylMc : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_T_mcOf hyp
   have hT256 : Nat.card T = 256 := by
     rw [hsylMc.card_eq]
-    exact (twoPart_eq_of_card (n := 8) (m := 15) (by norm_num) (by rw [hMc3840]; norm_num)).trans
+    exact (H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 8) (m := 15) (by norm_num) (by rw [hMc3840]; norm_num)).trans
       (by norm_num)
   have hK1T : Nat.card ↥(T ⊓ K1) = 128 := by
     rw [st.notation_.sylow.card_eq]
-    exact (twoPart_eq_of_card (n := 7) (m := 15) (by norm_num) (by rw [hK1card]; norm_num)).trans
+    exact (H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 15) (by norm_num) (by rw [hK1card]; norm_num)).trans
       (by norm_num)
   have hcard : Nat.card T = 2 * Nat.card ↥(T ⊓ K1) := by rw [hT256, hK1T]
   have : Finite Y := by
@@ -145,10 +145,10 @@ theorem false_of_survivor11Loc (hR : AutJ2OuterInvolution) (st : Setting1427 T M
         (S1421.sOf T K1)) := hsylP.card_eq
     exact isSylowTwoOf_of_card_eq le_top hP2 (by omega)
   obtain ⟨z, hzZ, hz1, hzz, hall⟩ := exists_central_involution hyp
-  have hzT : z ∈ T := (quasithinOmegaOneCenter_le_center T hzZ).1
+  have hzT : z ∈ T := (SzF53B2.B2Base.zb_le_S T hzZ).1
   have hzc : ∀ t ∈ T, t * z = z * t := fun t ht =>
-    Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T hzZ).2 t ht
-  exact false_of_residual hR hyp.nonabelian hY hψ hTM (K1_le_mcOf st)
+    Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hzZ).2 t ht
+  exact false_of_residual hR hyp.nonabelian hY hψ hTM (S1421.K1_le_mcOf st)
     (isSylowTwoOf_of_isSylowTwo hyp.sylow le_top) hzT hz1 hzz hzc
     (centralizer_eq_mcOf hzZ hall) (perfect_of_mem_cComp hK1c) hcard hYS
 

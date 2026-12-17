@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Std
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Cond
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowSL8
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
@@ -10,6 +9,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowSL8A
 
 public section
 
@@ -40,9 +40,9 @@ theorem s16h_sl28_sa2b_exists_E_of_ne_three_seven (D : Data G) (S : s16h_Std D) 
   have hV := h.hyp151.isElemAbelian
   have hqp := D.sig_prime q hq
   have hc : s16h_H5Cfg (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
   have hBB : s16h_BlockBound (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L) q 1 :=
-    s16h_H5_row_SL2_eight_one hc hrow hqp.1 hqp.2 h3 h7
+    s16h_H5_row_SL2_eight_one_aux hc hrow hqp.1 hqp.2 h3 h7
   exact s16h_exists_Eb_of_blockBound_one_two D h (le_of_eq hs2) hq
     (S.hx.three_le q hq) hBB
 

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2PlaneChainData
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosWeylSys
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallE8
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallRankDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -191,7 +192,7 @@ private theorem tbnpz_datum_B (k : PlaneRaw.PlaneKind) (t n : ℕ) (S : Finset (
             cartan := CartanMatrix.B (m + 1)
             coroot := PlaneRaw.chainCorootB t (1 : PlaneRaw.V t) c
             root := PlaneRaw.chainRootB t (1 : PlaneRaw.V t) c
-            isWeyl := CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_B (m + 1) (by omega)
+            isWeyl := TypeBDatum.tbT_isWeyl_B (m + 1) (by omega)
             isCartan := ggIntCartan_B (m + 1)
             pairing := fun i j => PlaneRaw.chainB_pairing hc hone i j
             refl := PlaneRaw.chainReflB t (1 : PlaneRaw.V t) c
@@ -257,7 +258,7 @@ private theorem tbnpz_datum_D (k : PlaneRaw.PlaneKind) (t n : ℕ) (S : Finset (
   have hone : ∀ κ : Fin (m + 2), (1 : PlaneRaw.V t) (c κ) ≠ 0 := fun _ => one_ne_zero
   refine ⟨{ ι := Fin (m + 2)
             coxeter := ggCoxeterMatrixD (m + 2)
-            cartan := CartanMatrix.D (m + 2)
+            cartan := (CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev
             coroot := PlaneRaw.chainCorootD t (1 : PlaneRaw.V t) c
             root := PlaneRaw.chainRootD t (1 : PlaneRaw.V t) c
             isWeyl := CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_D (m + 2) (by omega)
@@ -267,7 +268,8 @@ private theorem tbnpz_datum_D (k : PlaneRaw.PlaneKind) (t n : ℕ) (S : Finset (
             refl_apply := fun i v => by
               have hpair : PlaneRaw.chainRootD t (1 : PlaneRaw.V t) c i
                   (PlaneRaw.chainCorootD t (1 : PlaneRaw.V t) c i) = 2 := by
-                rw [PlaneRaw.chainD_pairing hc hone i i, CartanMatrix.D_diag]
+                rw [PlaneRaw.chainD_pairing hc hone i i, Matrix.submatrix_apply,
+                  CartanMatrix.D_diag]
                 norm_num
               rw [← PlaneRaw.reflection_chainD (e := (1 : PlaneRaw.V t)) (c := c) hone i hpair]
               exact Module.reflection_apply v hpair
@@ -289,14 +291,6 @@ private theorem tbnpz_datum_D (k : PlaneRaw.PlaneKind) (t n : ℕ) (S : Finset (
                 exact h (c κ) (by
                   rw [← himage]
                   exact Finset.mem_image.mpr ⟨κ, Finset.mem_univ _, rfl⟩) }⟩
-
-private theorem tbnpz_cartanD3_swap (i j : Fin 3) :
-    CartanMatrix.D 3 (Equiv.swap (0 : Fin 3) 1 i) (Equiv.swap (0 : Fin 3) 1 j) =
-      CartanMatrix.A 3 i j := by
-  fin_cases i <;> fin_cases j <;> decide
-
-private theorem tbnpz_cartanA3_diag (i : Fin 3) : CartanMatrix.A 3 i i = 2 := by
-  fin_cases i <;> decide
 
 private theorem tbnpz_range_comp_swapD {t : ℕ} (s : Fin 3 → Fin t) :
     Set.range (fun i : Fin 3 =>
@@ -331,7 +325,7 @@ private theorem tbnpz_datum_A3 (k : PlaneRaw.PlaneKind) (t : ℕ) (S : Finset (F
               (Equiv.swap (0 : Fin 3) 1 i)
             isWeyl := Or.inl ⟨3, Equiv.refl _, by norm_num,
               Or.inl (CoxeterMatrix.ext (Matrix.ext fun i j => by
-                simp [CoxeterMatrix.reindex_apply]))⟩
+                simp))⟩
             isCartan := ggIntCartan_A 3
             pairing := fun i j => by
               rw [PlaneRaw.chainD_pairing hs hone (Equiv.swap (0 : Fin 3) 1 i)
@@ -345,7 +339,7 @@ private theorem tbnpz_datum_A3 (k : PlaneRaw.PlaneKind) (t : ℕ) (S : Finset (F
                     (Equiv.swap (0 : Fin 3) 1 i)) = 2 := by
                 rw [PlaneRaw.chainD_pairing hs hone (Equiv.swap (0 : Fin 3) 1 i)
                   (Equiv.swap (0 : Fin 3) 1 i), tbnpz_cartanD3_swap i i]
-                norm_num [tbnpz_cartanA3_diag i]
+                norm_num [ggResII_diag_A3 i]
               rw [← PlaneRaw.reflection_chainD (e := (1 : PlaneRaw.V t)) (c := s) hone
                 (Equiv.swap (0 : Fin 3) 1 i) hpair]
               exact Module.reflection_apply v hpair

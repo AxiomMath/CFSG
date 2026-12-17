@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.LocalAnalysis.RankThreeEvenClassification.LocalRank
 import CFSG.LocalAnalysis.RankThreeEvenClassification.Helpers
 import CFSG.RankThree.PartTwo.Sec5.Hyp
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -349,9 +350,9 @@ theorem card_le_two_of_le_centralizer (h : UnitaryFieldData 3 1 F)
     have ham4 := pow_four_eq_one_of_smul h hm2 hsm ham
     have hdet : ap ^ 2 * am ^ 2 = 1 := by
       have := det_eq_pow_mul_pow_of_isCompl hc (f := Matrix.toLin' M⟦x⟧)
-        (fun v hv => by rw [Matrix.toLin'_apply]; exact hap v hv)
-        (fun v hv => by rw [Matrix.toLin'_apply]; exact ham v hv)
-      rw [LinearMap.det_toLin', det_eq_one x h, hp2, hm2] at this
+        (fun v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hap v hv)
+        (fun v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact ham v hv)
+      rw [Matrix.toLin'_apply', Matrix.det_mulVecLin, det_eq_one x h, hp2, hm2] at this
       exact this.symm
     have hsq : am ^ 2 = ap ^ 2 := by
       calc am ^ 2 = (ap ^ 2 * am ^ 2) * ap ^ 2 := by
@@ -400,7 +401,7 @@ theorem localRank_three_le_two_of {H : Type} [Group H] [Finite H]
   change CFSG.Assembly.pRank 3 L = localRank 3 H at hLr
   obtain ⟨E, hEL, hE, hEc⟩ : ∃ E : Subgroup H, E ≤ L ∧ IsElemAbelian 3 E ∧
       Nat.card E = 3 ^ CFSG.Assembly.pRank 3 L :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3 Nat.prime_three L
+    PreuniquenessRankFour.Helpers.pRank_attained 3 Nat.prime_three L
   obtain ⟨P, hP, hP2, rfl⟩ := hL
   have hcomp : Nat.Coprime 3 (Nat.card P) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

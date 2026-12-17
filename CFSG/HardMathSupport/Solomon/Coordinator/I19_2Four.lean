@@ -40,7 +40,7 @@ theorem delta_inf_centralizer_le_of_commutator {p : ℕ} (hp : p.Prime) {D : Sub
       simp only [GLADelta, Subgroup.mem_iInf] at hyΔ
       exact hyΔ e₀ he₀D he₀1
     have hyCe : y ∈ Subgroup.centralizer ({e₀} : Set G) := Subgroup.map_subtype_le _ hye
-    exact inf_glaPPrimeCoreOf_le (H := H ⊓ Subgroup.centralizer ({e₀} : Set G))
+    exact Lemma55Ns.inf_gLAPPrimeCoreOf_le (H := H ⊓ Subgroup.centralizer ({e₀} : Set G))
       (A := Subgroup.centralizer ({e₀} : Set G)) hp inf_le_right
       (Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hyH, hyCe⟩, hye⟩)
   have hSbar : barX p H S = ⊥ := by
@@ -93,7 +93,7 @@ theorem input19_2_4Pos_holds :
     rw [h1] at h2
     have : 1 < p ^ k := Nat.one_lt_pow (by omega) hp.one_lt
     omega
-  exact delta_inf_centralizer_le_of_commutator hp (hD.1.trans (i192_le_centralizer hB hx)) hD.2.1
+  exact delta_inf_centralizer_le_of_commutator hp (hD.1.trans (LocalAnalysis.EvenBN.TrialityD4.le_centralizer_of_isElemAbelian_D4 hB hx)) hD.2.1
     hD1 (hcomm D hD x hx hx1)
 
 end CFSG.HardMathSupport.Solomon.Coordinator

@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.H13.A6S13227
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3C137Five
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L15A
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -18,20 +24,20 @@ theorem stmt13_2_2_7_holds_F4 (h1332 : Stmt13_3_2_F4)
   obtain ⟨-, -, -, hab, hmod⟩ := hall V hV
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := hV.2.2.1
   have hO : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) := by
-    refine (pCoreOf_le_pCoreOf_sup hTL).trans ?_
+    refine (U3.pCoreOf_le_pCoreOf_sup_of_le hTL).trans ?_
     intro k hk
     exact Subgroup.mem_centralizer_iff.2 fun v hv =>
       ((U3.mem_reducedAggregate' (hV.1 hv)).2.1 k hk).symm
   have := hab
   obtain ⟨e6⟩ := hA6
-  have hdvd := card_autOn_dvd_quot hLV hO
-  rw [Nat.card_congr e6.toEquiv, card_alt6] at hdvd
+  have hdvd := U3.card_autOn_dvd hLV hO
+  rw [Nat.card_congr e6.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hdvd
   have h6 : AlternatingNatural (V := ↥V) (autOn L V) ⊤ ⊥ 6 := by
     rcases hmod with ⟨hn5, -⟩ | ⟨hn6, -⟩ | ⟨-, hc2, -⟩ | ⟨hl, -, -⟩ | ⟨hu, -, -⟩
     · exfalso
-      obtain ⟨e5⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) hn5
+      obtain ⟨e5⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) hn5
       have h1 := Nat.card_congr (e6.symm.trans e5).toEquiv
-      rw [card_alt6] at h1
+      rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
       have h2 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
         rw [nat_card_alternatingGroup]; simp [Nat.factorial]
       exact absurd (h1.trans h2) (by norm_num)
@@ -40,11 +46,11 @@ theorem stmt13_2_2_7_holds_F4 (h1332 : Stmt13_3_2_F4)
       rw [hZV, Subgroup.card_bot] at hc2
       omega
     · exfalso
-      obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel hl
-      rw [Nat.card_congr e3.toEquiv, HSType.card_SL_three_two] at hdvd
+      obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two hl
+      rw [Nat.card_congr e3.toEquiv, E9P2.FinL3.card_sl3] at hdvd
       norm_num at hdvd
     · exfalso
-      rw [card_of_lieModel_PSU_three_three hu] at hdvd
+      rw [LieModel.card_psu_three_three hu] at hdvd
       norm_num at hdvd
   obtain ⟨S⟩ := U3.setting4_of_case_b_F4 h1332 hH hV hZV h6
   have hcharL : CharTwo L := A5.charTwo_of_faithful hH.qtke.2.1 hH.sylow hH.faithful
@@ -54,8 +60,8 @@ theorem stmt13_2_2_7_holds_F4 (h1332 : Stmt13_3_2_F4)
   have htype := U3.a6_or_hatA6_of_isA6On hLV hO h5 ⟨e6⟩
   have hVL : ⁅V, L⁆ ≠ ⊥ := by rw [hV.2.2.2.1]; exact hV.2.1
   have hL32 : ¬ LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1 := fun hl => by
-    obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel hl
-    rw [Nat.card_congr e3.toEquiv, HSType.card_SL_three_two] at hdvd
+    obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two hl
+    rw [Nat.card_congr e3.toEquiv, E9P2.FinL3.card_sl3] at hdvd
     norm_num at hdvd
   have hM := S.L1T_eq_NLTV1
   by_cases hhat : IsHatA6 L

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinL42
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinNotAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2WM22
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedW
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -84,7 +85,7 @@ theorem lemma252_of_inputsW (h237 : Lemma2_3_9_7W) (hB : BenderBorelFacts)
         exact pow_orderOf_eq_one x
       have := congrArg (fun w : ↥(Subgroup.center ↥L) => ((w : ↥L) : G)) h3
       simpa using this
-    have h1 := Unc25G2.eq_one_of_pow_eq_one_of_two_pow Nat.prime_three (by norm_num) hx3 hk
+    have h1 := eq_one_of_two_pow_of_exp Nat.prime_three (by norm_num) hx3 hk
     have hx1 : x = 1 := by
       apply Subtype.ext
       apply Subtype.ext

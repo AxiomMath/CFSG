@@ -16,36 +16,8 @@ section Linear
 
 variable {τ : Tag} {p : ℕ}
 
-theorem pReflect_add (i : Fin τ.rank) (a b : Fin τ.rank → ZMod p) :
-    pReflect i (a + b) = pReflect i a + pReflect i b := by
-  funext j
-  simp only [pReflect, Pi.add_apply]
-  ring
-
-theorem pReflect_smul (i : Fin τ.rank) (c : ZMod p) (a : Fin τ.rank → ZMod p) :
-    pReflect i (c • a) = c • pReflect i a := by
-  funext j
-  simp only [pReflect, Pi.smul_apply, smul_eq_mul]
-  ring
-
-theorem pAct_add (ω : List (Fin τ.rank)) (a b : Fin τ.rank → ZMod p) :
-    pAct ω (a + b) = pAct ω a + pAct ω b := by
-  induction ω with
-  | nil => rfl
-  | cons i ω ih =>
-    show pReflect i (pAct ω (a + b)) = pReflect i (pAct ω a) + pReflect i (pAct ω b)
-    rw [ih, pReflect_add]
-
-theorem pAct_smul (ω : List (Fin τ.rank)) (c : ZMod p) (a : Fin τ.rank → ZMod p) :
-    pAct ω (c • a) = c • pAct ω a := by
-  induction ω with
-  | nil => rfl
-  | cons i ω ih =>
-    show pReflect i (pAct ω (c • a)) = c • pReflect i (pAct ω a)
-    rw [ih, pReflect_smul]
-
 theorem pAct_zero (ω : List (Fin τ.rank)) : pAct ω (0 : Fin τ.rank → ZMod p) = 0 := by
-  have h := pAct_smul ω (0 : ZMod p) (0 : Fin τ.rank → ZMod p)
+  have h := E8FiveFour.pAct_smul ω (0 : ZMod p) (0 : Fin τ.rank → ZMod p)
   simpa using h
 
 theorem pPairing_smul_left (c : ZMod p) (a : Fin τ.rank → ZMod p) (v : Fin τ.rank → ℤ) :

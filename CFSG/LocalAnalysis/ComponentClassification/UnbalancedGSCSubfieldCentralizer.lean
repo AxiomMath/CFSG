@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.ProjectiveNonsquareInvolutions
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.LinearAlgebra.LinearGroups.QuadraticFrobenius
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public noncomputable section
 
@@ -17,34 +18,6 @@ universe u
 
 variable {K : Type u} [Field K]
 
-
-theorem pgl_map_injective {k : Type u} {F : Type*} [Field k] [Field F]
-    (i : k →+* F) : Function.Injective (Matrix.ProjGenLinGroup.map (n := Fin 2) i) := by
-  apply (MonoidHom.ker_eq_bot_iff _).mp
-  rw [Subgroup.eq_bot_iff_forall]
-  intro g hg
-  induction g using Matrix.ProjGenLinGroup.induction_on with
-  | mk U =>
-    rw [MonoidHom.mem_ker, Matrix.ProjGenLinGroup.map_mk,
-      Matrix.ProjGenLinGroup.mk_eq_one,
-      Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar] at hg
-    obtain ⟨c, hc⟩ := hg
-    apply Matrix.ProjGenLinGroup.mk_eq_one.mpr
-    apply Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mpr
-    refine ⟨U.val 0 0, Matrix.ext fun a b => i.injective ?_⟩
-    have h00 : c = i (U.val 0 0) := by
-      have hh := congrArg (fun M : Matrix (Fin 2) (Fin 2) F => M 0 0) hc
-      simpa only [Matrix.scalar_apply, Matrix.diagonal_apply, ite_true,
-        Matrix.GeneralLinearGroup.map_apply] using hh
-    have hab : (if a = b then c else 0) = i (U.val a b) := by
-      have hh := congrArg (fun M : Matrix (Fin 2) (Fin 2) F => M a b) hc
-      simpa only [Matrix.scalar_apply, Matrix.diagonal_apply,
-        Matrix.GeneralLinearGroup.map_apply] using hh
-    by_cases h : a = b
-    · simpa only [Matrix.scalar_apply, Matrix.diagonal_apply, ite_eq_left h] using
-        h00.symm.trans (by simpa only [ite_eq_left h] using hab)
-    · simpa only [Matrix.scalar_apply, Matrix.diagonal_apply, ite_eq_right h, map_zero] using
-        (by simpa only [ite_eq_right h] using hab : 0 = i (U.val a b))
 
 @[expose] noncomputable def upperGL (t : K) : GL (Fin 2) K :=
   GeneralLinearGroup.mkOfDetNeZero !![1, t; 0, 1] (by simp [det_fin_two])
@@ -76,33 +49,6 @@ theorem coordinateGLAction_invGL : coordinateGLAction K invGL = inversion K := b
       rw [coordinateGLAction_finite_denominator_zero K _ 0 (by simp [invGL]), inversion_zero]
     · rw [coordinateGLAction_finite K _ x (by simp [invGL, hx]), inversion_nonzero K x hx]
       simp [invGL, neg_div]
-
-theorem fieldExtension_mul_translation (τ : K ≃+* K) (b : K) :
-    fieldExtension K τ * translation K b = translation K (τ b) * fieldExtension K τ := by
-  apply Equiv.ext
-  intro x
-  cases x with
-  | none => rfl
-  | some x =>
-    change fieldExtension K τ (translation K b (some x)) =
-      translation K (τ b) (fieldExtension K τ (some x))
-    simp
-
-theorem fieldExtension_mul_inversion (τ : K ≃+* K) :
-    fieldExtension K τ * inversion K = inversion K * fieldExtension K τ := by
-  apply Equiv.ext
-  intro x
-  change fieldExtension K τ (inversion K x) = inversion K (fieldExtension K τ x)
-  cases x with
-  | none => simp
-  | some x =>
-    by_cases hx : x = 0
-    · subst hx
-      simp
-    · have hx' : τ x ≠ 0 := by simpa using hx
-      rw [inversion_nonzero K x hx, fieldExtension_some, fieldExtension_some,
-        inversion_nonzero K _ hx']
-      simp
 
 theorem fieldExtension_mul_coordinatePGLAction [Finite K] (τ : K ≃+* K) (g : PGL2 K) :
     fieldExtension K τ * coordinatePGLAction K g =

@@ -29,7 +29,7 @@ theorem suborbitFacts_tableX :
     rw [hKe] at h1
     exact h1
   obtain ⟨Ψ, hΨ, hΨx⟩ := exists_labelled_iso_at_z h hf hd hx
-  have h1 := TableXData.congr pA_mem_center' hΨ.b_conj hΨ.z₁_conj (tableX_P hP hK)
+  have h1 := TableXData.congr pA_mem_center hΨ.b_conj hΨ.z₁_conj (tableX_P hP hK)
   rw [← hΨx, ← hΨ.a_eq] at h1
   exact TableXData.of_map Ψ h1
 

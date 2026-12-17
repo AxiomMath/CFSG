@@ -5,6 +5,7 @@ public import Certificates.Kernel.MaxD2.HSU35E.Checks
 public import Certificates.Kernel.MaxD2.HSU35E.HeisGlue
 public import CFSG.Certificates.Kernel.MaxD2.HeisEqSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveOvergroupsBase
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -23,9 +24,9 @@ theorem zz_canon : Cn 100 7 zz :=
 theorem zz_ne_one {z : Equiv.Perm (Fin 100)} (hz : TabRep (unpack 100 7 zz) z) : z ≠ 1 := by
   rintro rfl
   have t2 : TabRep (unpack 100 7 (pidn 100 7)) (1 : Equiv.Perm (Fin 100)) := by
-    rw [← id_u HSU.k_sz]
+    rw [← PEnum.idTab_unpack CertificateChecks.KernelMaxD2.HSP.k_sz]
     exact TabRep.idTab
-  have e := u_inj zz_canon (pidn_canon HSU.k_sz) (hz.tab_eq t2)
+  have e := u_inj zz_canon (pidn_canon CertificateChecks.KernelMaxD2.HSP.k_sz) (hz.tab_eq t2)
   have h := ch19831_mv
   unfold mvK at h
   rw [Bool.and_eq_true] at h
@@ -114,7 +115,7 @@ theorem hsP_heisEq : CFSG.AGLEmbedding.MaxD2.HeisDataEq 5 2 3 12 hs100P hsOR0 �
       have hm := (PK.allN_iff.1 hmvA.2) i' (by omega)
       obtain ⟨tg, tgi⟩ := gP_tab (i := i' + 1) (by omega)
       have hc := c_rep_perm HSP.hypsC (i := i' + 1) (by change i' + 1 < 20; omega)
-      exact movesK_perm HSU.k_sz hc.1 hc.2 zz_canon tg tgi hzT hm k hk)
+      exact movesK_perm CertificateChecks.KernelMaxD2.HSP.k_sz hc.1 hc.2 zz_canon tg tgi hzT hm k hk)
   have h := CFSG.AGLEmbedding.MaxD2.heisDataEq_of_parts (S := [hs100A, hs100B])
     (D := hsFiveDataP) hsFiveDataP_hS hgi hp
     ⟨4, 0, by change (2000 : ℕ) = 5 ^ 3 * (2 ^ 4 * 3 ^ 0); norm_num⟩
@@ -206,7 +207,7 @@ theorem hsR_heisEq : CFSG.AGLEmbedding.MaxD2.HeisDataEq 5 2 3 12 hs100R hsOR0 �
       have hm := (PK.allN_iff.1 hmvA.2) i' (by omega)
       obtain ⟨tg, tgi⟩ := gR_tab (i := i' + 1) (by omega)
       have hc := rep_perm HSOver.hypsM (i := i' + 1) (by change i' + 1 < 15; omega)
-      exact movesK_perm HSU.k_sz hc.1 hc.2 zz_canon tg tgi hzT hm k hk)
+      exact movesK_perm CertificateChecks.KernelMaxD2.HSP.k_sz hc.1 hc.2 zz_canon tg tgi hzT hm k hk)
   have h := CFSG.AGLEmbedding.MaxD2.heisDataEq_of_parts (S := [hs100A, hs100B, hs100U])
     (D := hsFiveDataR) hsFiveDataR_hS hgi hp
     ⟨5, 0, by change (4000 : ℕ) = 5 ^ 3 * (2 ^ 5 * 3 ^ 0); norm_num⟩

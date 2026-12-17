@@ -21,7 +21,7 @@ structure PairKind where
 @[expose] def linKind (F : Type) [Field F] : PairKind where
   Pair := fun {X : Type} [Group X] (W U V : Subgroup X) =>
     CFSG.ClassicalInvolution.WeakCT.LinearBlockStandardPair F W U V
-  pair_map := fun h φ hφ => linearBlockStandardPair_map' h φ hφ
+  pair_map := fun h φ hφ => ClassicalInvolution.Models.linearBlockStandardPair_map h φ hφ
   Chain := fun {X : Type} [Group X] (U : Fin 3 → Subgroup X) (W : Fin 3 → Fin 3 → Subgroup X) =>
     CFSG.ClassicalInvolution.WeakCT.WeakCTSystem F 3 U W
   chain_map := fun h e => weakCTSystem_map_equiv h e
@@ -29,7 +29,7 @@ structure PairKind where
 @[expose] def uniKind (F : Type) [Field F] [Finite F] (p f : ℕ) [Fact p.Prime] [CharP F p] : PairKind where
   Pair := fun {X : Type} [Group X] (W U V : Subgroup X) =>
     CFSG.ClassicalInvolution.Phan.UnitaryBlockStandardPair F p f W U V
-  pair_map := fun h φ hφ => unitaryBlockStandardPair_map' h φ hφ
+  pair_map := fun h φ hφ => ClassicalInvolution.Models.unitaryBlockStandardPair_map h φ hφ
   Chain := fun {X : Type} [Group X] (U : Fin 3 → Subgroup X) (W : Fin 3 → Fin 3 → Subgroup X) =>
     CFSG.ClassicalInvolution.Phan.WeakPhanA F p f 3 U W
   chain_map := fun h e => weakPhanA_map_equiv h e

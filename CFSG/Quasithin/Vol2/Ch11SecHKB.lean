@@ -13,26 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin.InternalSec
 
 variable {G : Type} [Group G]
 
-theorem conjAct_apply_coe (W : Subgroup G) (x : ↥(Subgroup.normalizer (W : Set G))) (w : ↥W) :
-    ((conjAct W x w : ↥W) : G) = (x : G) * w * (x : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe W _ w
-
-theorem conjAct_eq_one_iff (W : Subgroup G) (x : ↥(Subgroup.normalizer (W : Set G))) :
-    conjAct W x = 1 ↔ (x : G) ∈ Subgroup.centralizer (W : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h w hw
-    have := congrArg (fun φ : MulAut ↥W => ((φ ⟨w, hw⟩ : ↥W) : G)) h
-    simp only [conjAct_apply_coe, MulAut.one_apply] at this
-    calc w * (x : G) = ((x : G) * w * (x : G)⁻¹) * x := by rw [this]
-      _ = x * w := by group
-  · intro h
-    ext w
-    rw [conjAct_apply_coe, MulAut.one_apply, ← h w w.2, mul_inv_cancel_right]
-
-theorem comm_of_isElemAbelian {V : Subgroup G} (hV : IsElemAbelian 2 V) {a b : G} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hV ha hb
-
 variable [Finite G]
 
 namespace Data
@@ -63,7 +43,7 @@ theorem fpf (i : Inp32) {v : G} (hv : v ∈ fsuV T I)
     (hc : y * v * y⁻¹ * v⁻¹ ∈ Subgroup.centralizer (VZ T H : Set G)) :
     v ∈ Subgroup.centralizer (VZ T H : Set G) := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := d.kStar
-  have hHN := SecC.le_normalizer_VZ T H
+  have hHN := le_normalizer_VZ T H
   set N := Subgroup.normalizer (VZ T H : Set G)
   have hyN : y ∈ N := hHN d.yH
   have hvN : v ∈ N := hHN (d.c.V_le_H hv)
@@ -90,13 +70,13 @@ theorem fpf (i : Inp32) {v : G} (hv : v ∈ fsuV T I)
   have hodd : Odd (orderOf ys) := d.yodd.of_dvd_nat
     ((orderOf_map_dvd (conjAct (VZ T H)) _).trans (by rw [Subgroup.orderOf_mk]))
   have hys1 : ys ≠ 1 := fun h1 =>
-    d.y_not_mem_centralizer i ((conjAct_eq_one_iff (VZ T H) ⟨y, hyN⟩).mp h1)
+    d.y_not_mem_centralizer i ((U3.GC137.conjAct_eq_one_iff_gc (VZ T H) ⟨y, hyN⟩).mp h1)
   have hvs : conjAct (VZ T H) ⟨v, hvN⟩ ∈ autOn (fsuV T I) (VZ T H) :=
     ⟨⟨v, hvN⟩, Subgroup.mem_subgroupOf.mpr hv, rfl⟩
   have hcN : y * v * y⁻¹ * v⁻¹ ∈ N := N.mul_mem (N.mul_mem (N.mul_mem hyN hvN)
     (N.inv_mem hyN)) (N.inv_mem hvN)
   have h1 : conjAct (VZ T H) ⟨y * v * y⁻¹ * v⁻¹, hcN⟩ = 1 :=
-    (conjAct_eq_one_iff (VZ T H) _).mpr hc
+    (U3.GC137.conjAct_eq_one_iff_gc (VZ T H) _).mpr hc
   have hcomm : ys * conjAct (VZ T H) ⟨v, hvN⟩ * ys⁻¹ = conjAct (VZ T H) ⟨v, hvN⟩ := by
     have h2 : (⟨y * v * y⁻¹ * v⁻¹, hcN⟩ : ↥N) = ⟨y, hyN⟩ * ⟨v, hvN⟩ * ⟨y, hyN⟩⁻¹ * ⟨v, hvN⟩⁻¹ :=
       rfl
@@ -106,7 +86,7 @@ theorem fpf (i : Inp32) {v : G} (hv : v ∈ fsuV T I)
           conjAct (VZ T H) ⟨v, hvN⟩ := by group
       _ = conjAct (VZ T H) ⟨v, hvN⟩ := by rw [h1, one_mul]
   have := fpf_of_sylow i.hKF6 d.c.two_le hF e d.sylow hysK hysN hodd hys1 hvs hcomm
-  exact (conjAct_eq_one_iff (VZ T H) ⟨v, hvN⟩).mp this
+  exact (U3.GC137.conjAct_eq_one_iff_gc (VZ T H) ⟨v, hvN⟩).mp this
 
 theorem exists_decomp (i : Inp32) {v : G} (hv : v ∈ fsuV T I) :
     ∃ k ∈ fsuV T I ⊓ oTwoUpper H, ∃ b ∈ fsuV T I ⊓ pCoreOf 2 H, v = k * b := by
@@ -123,7 +103,7 @@ theorem exists_decomp (i : Inp32) {v : G} (hv : v ∈ fsuV T I) :
       map_mul' := fun a b => by
         ext
         simp only [Subgroup.coe_mul]
-        have hcm := comm_of_isElemAbelian hVab (hf b b.2) ((fsuV T I).inv_mem a.2)
+        have hcm := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVab (hf b b.2) ((fsuV T I).inv_mem a.2)
         calc y * (a * b) * y⁻¹ * ((a : G) * b)⁻¹ =
             y * a * y⁻¹ * ((y * b * y⁻¹ * (b : G)⁻¹) * (a : G)⁻¹) := by group
           _ = y * a * y⁻¹ * ((a : G)⁻¹ * (y * b * y⁻¹ * (b : G)⁻¹)) := by rw [hcm]
@@ -133,7 +113,7 @@ theorem exists_decomp (i : Inp32) {v : G} (hv : v ∈ fsuV T I) :
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     have : ((z * x * z⁻¹ : ↥(fsuV T I)) : G) = x := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      rw [comm_of_isElemAbelian hVab z.2 x.2, mul_inv_cancel_right]
+      rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVab z.2 x.2, mul_inv_cancel_right]
     rw [this]
     exact hx
   let F' := (QuotientGroup.mk' ((fsuV T I ⊓ pCoreOf 2 H).subgroupOf (fsuV T I))).comp f

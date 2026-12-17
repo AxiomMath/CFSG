@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Three
 public import Certificates.Certificate17332
+import Certificates.Kernel.Co1ThreeK.GlueNodes
 
 public section
 
@@ -47,9 +48,9 @@ theorem tabCo1_threeE_census (t : ↥GA) (ht : t ∈ eSplit.T) (ht1 : t ≠ 1) :
   obtain ⟨g, hg⟩ := Certificates.certificate17332 t ht ht1
   rcases hg with h | h | h
   · exact ⟨g⁻¹, root 0, @eq_conj_of_conj ↥GA (Subgroup.toGroup GA) _ _ _ h,
-      Or.inl (wordL_rep _)⟩
+      Or.inl (CertificateChecks.KernelCo1ThreeK.wordL_repK _)⟩
   · exact ⟨g⁻¹, root 1, @eq_conj_of_conj ↥GA (Subgroup.toGroup GA) _ _ _ h,
-      Or.inr (Or.inl (wordL_rep _))⟩
+      Or.inr (Or.inl (CertificateChecks.KernelCo1ThreeK.wordL_repK _))⟩
   · refine ⟨g⁻¹, eltG aGA [0, 1, 0, 0, 1, 1], @eq_conj_of_conj ↥GA (Subgroup.toGroup GA) _ _ _ h,
       Or.inr (Or.inr ?_)⟩
     rw [coe_eltG_threeA]

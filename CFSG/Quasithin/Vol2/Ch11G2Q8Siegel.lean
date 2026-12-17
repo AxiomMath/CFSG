@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11G2Q8SiegelM
 public import CFSG.Quasithin.Vol2.Ch11G2Q8CartanW
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Stmts
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,21 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParsha
   CFSG.Quasithin.Vol2.KGNat Matrix
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem tL_zero : tL (0 : K) = 1 :=
-  cayley_eq_one fun w => by
-    rw [q6_eta w, g2Act_tL]
-    simp
-
-theorem tL_mul_self (s : K) : tL s * tL s = 1 := by
-  rw [tL_mul, CharTwo.add_self_eq_zero, tL_zero]
-
-theorem tL_one_ne_one : tL (1 : K) ≠ 1 := by
-  intro h
-  have h1 := congrArg (fun y => g2Act y (q6 (0 : K) 0 1 0 0 0)) h
-  simp only [g2Act_tL, map_one] at h1
-  have h2 := congrFun h1 (.inl 0)
-  simp [q6] at h2
 
 theorem inC_of_tL_fix {s : K} (hs : s ≠ 0) {x : Ix3 → K} (h : g2Act (tL s) x = x) : InC x := by
   have h1 := h
@@ -51,19 +37,12 @@ theorem exists_tL_sub_eq {s : K} (hs : s ≠ 0) {x : Ix3 → K} (hx : x ∈ stdF
   funext j
   rcases j with j | j <;> fin_cases j <;> simp [q6] <;> field_simp
 
-omit [CharP K 2] in
-theorem sq_ne_one_of_ne_one [CharP K 2] {a : K} (ha : a ≠ 1) : a * a ≠ 1 := by
-  intro h
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (a - 1) ^ 2 = 0 := by linear_combination h + (1 - a) * h2
-  exact ha (sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3))
-
 theorem exists_d0_sub_C {a : Kˣ} (ha : (a : K) ≠ 1) {x : Ix3 → K} (hx : InC x) :
     ∃ y, InC y ∧ g2Act (g2T (torHom2 K a)) y - y - x ∈ stdF K 2 := by
-  have hai : (a : K)⁻¹ * (a : K)⁻¹ ≠ 1 := sq_ne_one_of_ne_one (fun h => ha (inv_eq_one.mp h))
+  have hai : (a : K)⁻¹ * (a : K)⁻¹ ≠ 1 := mul_self_ne_one (fun h => ha (inv_eq_one.mp h))
   have haa : ((a : K)⁻¹ * (a : K)⁻¹)⁻¹ ≠ 1 := by
     rw [mul_inv, inv_inv]
-    exact sq_ne_one_of_ne_one ha
+    exact mul_self_ne_one ha
   obtain ⟨c1, c2⟩ := hx
   refine ⟨q6 0 (x (.inl 1) / ((a : K)⁻¹ * (a : K)⁻¹ - 1)) 0 0
     (x (.inr 1) / (((a : K)⁻¹ * (a : K)⁻¹)⁻¹ - 1)) 0, ⟨rfl, rfl⟩, ?_⟩
@@ -258,7 +237,7 @@ theorem factSiegelG2_holds : FactSiegelG2 := by
   intro K _ _ n hn hK W _ _ hW H Z π hπ hZ _ P hP U₂ hU₂
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU : Ch11.SecA.IsFlagW H P Z (Nat.card K) 2 U₂ := by rw [hK]; exact hU₂
@@ -280,7 +259,7 @@ theorem factSiegelG2_holds : FactSiegelG2 := by
     have hs'0 : s' ≠ 0 := by
       rintro rfl
       rw [tL_zero, mul_inv_eq_one, mul_eq_left] at hs'
-      exact tL_one_ne_one hs'
+      exact B42G2F.tL_one_ne_one hs'
     have hkv : psiG hc0 hc1 π g γ v ∈ (commHom (psiG hc0 hc1 π g (tL s'))).range := by
       obtain ⟨w, rfl⟩ := hv
       refine ⟨psiG hc0 hc1 π g γ w, ?_⟩

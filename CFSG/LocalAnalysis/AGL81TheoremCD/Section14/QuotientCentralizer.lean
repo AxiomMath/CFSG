@@ -8,6 +8,7 @@ public import CFSG.Permutation.FiveTransitive.CharacteristicAutomorphism
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.Quasithin.Background.PRankCommuteMod
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -63,11 +64,6 @@ theorem conjQuotAction_apply_mem (N L : Subgroup G) (Q : Subgroup ↥L) [Q.Chara
   rw [conjQuotAction_apply_mk, MulAut.conj_apply, ← map_mul, ← map_inv]
   rfl
 
-omit [Finite G] in
-private theorem mem_map_subtype_iff {L : Subgroup G} {Q : Subgroup ↥L} {y : ↥L} :
-    (y : G) ∈ Q.map L.subtype ↔ y ∈ Q :=
-  ⟨fun ⟨z, hz, hzy⟩ => (Subtype.ext hzy : z = y) ▸ hz, fun hy => ⟨y, hy, rfl⟩⟩
-
 noncomputable def quotientCentralizer (N L : Subgroup G) (Q : Subgroup ↥L) [Q.Characteristic]
     (hLN : L ≤ N) (hNL : N ≤ Subgroup.normalizer (L : Set G)) : Subgroup G :=
   (conjQuotAction N L Q hLN hNL).ker.map N.subtype
@@ -98,7 +94,7 @@ theorem map_le_quotientCentralizer (N L : Subgroup G) (Q : Subgroup ↥L) [Q.Cha
   have hqL : q ∈ L := Subgroup.map_subtype_le Q hq
   have hqN : q ∈ N := hLN hqL
   have hqQ : (⟨q, hqL⟩ : ↥L) ∈ Q :=
-    (mem_map_subtype_iff (L := L) (Q := Q)).mp hq
+    (CGT.PushingUpLit.SolK.mem_map_subtype_iff (X := L) (K := Q)).mp hq
   refine (mem_quotientCentralizer Q hLN hNL).mpr ⟨⟨q, hqN⟩, rfl, ?_⟩
   apply MulEquiv.ext
   intro y
@@ -135,10 +131,10 @@ theorem commutator_mem_map_of_mem_quotientCentralizer {N L : Subgroup G}
         (Subgroup.mem_normalizer_iff.mp (hNL n.2) l).mp hl⟩ : ↥L) ∈ Q :=
     QuotientGroup.eq.mp hone.symm
   have hmemG : (l : G)⁻¹ * (n : G) * l * (n : G)⁻¹ ∈ Q.map L.subtype := by
-    simpa [mul_assoc] using mem_map_subtype_iff.mpr hmem
+    simpa [mul_assoc] using CGT.PushingUpLit.SolK.mem_map_subtype_iff.mpr hmem
   have hLQ : L ≤ Subgroup.normalizer ((Q.map L.subtype : Subgroup G) : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic Q)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map Q)
   have hconj : (l : G) * ((l : G)⁻¹ * (n : G) * l * (n : G)⁻¹) * (l : G)⁻¹ ∈
       Q.map L.subtype :=
     (Subgroup.mem_normalizer_iff.mp (hLQ hl) _).mp hmemG
@@ -174,7 +170,7 @@ theorem quotientCentralizer_inf_le {N L : Subgroup G} (Q : Subgroup ↥L) [Q.Cha
         _ = QuotientGroup.mk' Q l * z := by rw [h1']
     exact h2.symm
   rw [hcenter, Subgroup.mem_bot] at hz
-  exact mem_map_subtype_iff.mpr ((QuotientGroup.eq_one_iff _).mp hz)
+  exact CGT.PushingUpLit.SolK.mem_map_subtype_iff.mpr ((QuotientGroup.eq_one_iff _).mp hz)
 
 omit [Finite G] in
 theorem perfect_le_sup_quotientCentralizer {N L K : Subgroup G} (Q : Subgroup ↥L)
@@ -189,7 +185,7 @@ theorem perfect_le_sup_quotientCentralizer {N L K : Subgroup G} (Q : Subgroup �
     (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner
       (↥L ⧸ Q))).comp (conjQuotAction N L Q hLN hNL)
   have hψK : ψ.comp (Subgroup.inclusion hKN) = 1 :=
-    CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one _
+    hom_eq_one _
   intro k hk
   have hincl : (Subgroup.inclusion hKN) ⟨k, hk⟩ = ⟨k, hKN hk⟩ :=
     Subtype.ext (Subgroup.coe_inclusion hKN ⟨k, hk⟩)
@@ -283,7 +279,7 @@ theorem inf_le_pCoreOf_of_quasisimple {N L K : Subgroup G} (hKN : K ≤ N)
       rwa [hqdef, QuotientGroup.ker_mk'] at h
     intro x hx
     have hx' : (⟨x, hx.1⟩ : ↥K) ∈ M₀ := Subgroup.mem_subgroupOf.mpr hx
-    exact mem_map_subtype_iff.mpr (hM₀le hx')
+    exact CGT.PushingUpLit.SolK.mem_map_subtype_iff.mpr (hM₀le hx')
 
 theorem exists_elemAbelian_nine_le_quotientCentralizer {N L E : Subgroup G}
     (Q : Subgroup ↥L) [Q.Characteristic] (hLN : L ≤ N)
@@ -437,12 +433,12 @@ theorem four_le_pRank_of_quotientCentralizer {N L F B : Subgroup G}
   have hQ'L : Q' ≤ L := Subgroup.map_subtype_le Q
   have hQ'N : Q' ≤ N := hQ'L.trans hLN
   have hNQ' : N ≤ Subgroup.normalizer (Q' : Set G) :=
-    hNL.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic Q)
+    hNL.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map Q)
   have hFQ' : F ≤ Subgroup.normalizer (Q' : Set G) :=
     (hFX.trans (quotientCentralizer_le N L Q hLN hNL)).trans hNQ'
   have hBQ' : B ≤ Subgroup.normalizer (Q' : Set G) :=
     hBL.trans (Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic Q))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map Q))
   have hcomm : ⁅F, B⁆ ≤ Q' := by
     rw [Subgroup.commutator_le]
     intro f hf b hb

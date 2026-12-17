@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim79Model
 import CFSG.RankThree.GF2n.Tim79CentL
 import CFSG.RankThree.GF2n.Tim79Quad
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -77,7 +78,7 @@ theorem Hyp79.commute_L_of_fixed (H : Hyp79 M V Q) {g : G} (hgV : conjSubgroup g
   have hnorm : Q ⊓ Subgroup.centralizer (classGroup V Q D.γ : Set G) ≤
       Subgroup.normalizer (classGroup V Q D.γ : Set G) :=
     fun w hw => Subgroup.centralizer_le_normalizer _ hw.2
-  obtain ⟨y, hy, y', hy', hl₁eq⟩ := exists_mul_of_mem_sup hnorm (hQF.le hl₁.1)
+  obtain ⟨y, hy, y', hy', hl₁eq⟩ := exists_mul_of_sup hnorm (hQF.le hl₁.1)
   subst hl₁eq
   have hyQ : y ∈ Q := classGroup_le hC.V_le hy
   have hy'cent : ∀ z ∈ classGroup V Q D.γ, z * y' = y' * z :=
@@ -105,7 +106,7 @@ theorem Hyp79.commute_L_of_fixed (H : Hyp79 M V Q) {g : G} (hgV : conjSubgroup g
     exact Subgroup.mul_mem _ hy' (Subgroup.inv_mem _ hA'mem)
   have hzV : y⁻¹ * w⁻¹ * (τ * y * τ⁻¹) ∈ V := by
     refine hC.center_le _ hzC.1 fun w' hw' => ?_
-    obtain ⟨y₂, hy₂, y₂', hy₂', rfl⟩ := exists_mul_of_mem_sup hnorm (hQF.le hw')
+    obtain ⟨y₂, hy₂, y₂', hy₂', rfl⟩ := exists_mul_of_sup hnorm (hQF.le hw')
     have h1 : y₂ * (y⁻¹ * w⁻¹ * (τ * y * τ⁻¹)) = (y⁻¹ * w⁻¹ * (τ * y * τ⁻¹)) * y₂ :=
       (Subgroup.mem_centralizer_iff.mp hzC.2 y₂ hy₂)
     have h2 : (y⁻¹ * w⁻¹ * (τ * y * τ⁻¹)) * y₂' = y₂' * (y⁻¹ * w⁻¹ * (τ * y * τ⁻¹)) :=

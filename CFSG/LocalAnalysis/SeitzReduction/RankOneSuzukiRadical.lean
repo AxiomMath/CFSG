@@ -4,6 +4,11 @@ public import Mathlib.RingTheory.Trace.Basic
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Algebra.ZMod
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Trace
 
 public section
 
@@ -37,19 +42,6 @@ section Powers
 
 variable [Fintype K] {a : ℕ}
 
-theorem pow_theta_pow_sigma (hK : Fintype.card K = 2 ^ (2 * a + 1)) (z : K) :
-    (z ^ 2 ^ (a + 1)) ^ 2 ^ a = z := by
-  rw [← pow_mul, ← pow_add, show a + 1 + a = 2 * a + 1 by ring, ← hK, FiniteField.pow_card]
-
-theorem pow_sigma_pow_theta (hK : Fintype.card K = 2 ^ (2 * a + 1)) (z : K) :
-    (z ^ 2 ^ a) ^ 2 ^ (a + 1) = z := by
-  rw [← pow_mul, ← pow_add, show a + (a + 1) = 2 * a + 1 by ring, ← hK, FiniteField.pow_card]
-
-theorem pow_theta_pow_theta (hK : Fintype.card K = 2 ^ (2 * a + 1)) (z : K) :
-    (z ^ 2 ^ (a + 1)) ^ 2 ^ (a + 1) = z ^ 2 := by
-  rw [← pow_mul, ← pow_add, show a + 1 + (a + 1) = (2 * a + 1) + 1 by ring, pow_succ, pow_mul,
-    ← hK, FiniteField.pow_card]
-
 theorem exists_pow_sigma_eq (hK : Fintype.card K = 2 ^ (2 * a + 1)) (w : K) :
     ∃ z : K, z ^ 2 ^ a = w :=
   ⟨w ^ 2 ^ (a + 1), pow_theta_pow_sigma hK w⟩
@@ -64,59 +56,9 @@ theorem eq_zero_or_eq_one_of_pow_theta_eq (hK : Fintype.card K = 2 ^ (2 * a + 1)
 
 end Powers
 
-theorem two_pow_ne_zero (k : ℕ) : (2 : ℕ) ^ k ≠ 0 := pow_ne_zero _ two_ne_zero
-
-theorem frob_add [CharP K 2] (u v : K) (k : ℕ) : (u + v) ^ 2 ^ k = u ^ 2 ^ k + v ^ 2 ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, pow_mul, ih, pow_mul, pow_mul, add_sq, show (2 : K) = 0 from CharTwo.two_eq_zero,
-      zero_mul, zero_mul, add_zero]
-
 section Trace
 
 variable [Fintype K] [Algebra (ZMod 2) K]
-
-theorem trace_pow_two_pow [CharP K 2] (x : K) (m : ℕ) :
-    Algebra.trace (ZMod 2) K (x ^ 2 ^ m) = Algebra.trace (ZMod 2) K x := by
-  let f : K ≃+* K := iterateFrobeniusEquiv K 2 m
-  let fA : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv (f := f) (fun y => by
-    have hcomp : f.toRingHom.comp (algebraMap (ZMod 2) K) = algebraMap (ZMod 2) K :=
-      Subsingleton.elim _ _
-    exact DFunLike.congr_fun hcomp y)
-  have h := Algebra.trace_eq_of_algEquiv fA x
-  have hx : fA x = x ^ 2 ^ m := iterateFrobeniusEquiv_def K 2 m x
-  rwa [hx] at h
-
-theorem eq_zero_of_forall_trace_mul_eq_zero {c : K}
-    (h : ∀ y, Algebra.trace (ZMod 2) K (c * y) = 0) : c = 0 := by
-  by_contra hc
-  obtain ⟨y₀, hy₀⟩ := Algebra.trace_surjective (ZMod 2) K 1
-  have := h (y₀ / c)
-  rw [mul_div_cancel₀ _ hc, hy₀] at this
-  exact one_ne_zero this
-
-theorem exists_eq_trace_mul (f : K →ₗ[ZMod 2] ZMod 2) :
-    ∃ δ : K, ∀ y, f y = Algebra.trace (ZMod 2) K (δ * y) := by
-  obtain ⟨δ, hδ⟩ :=
-    ((Algebra.traceForm (ZMod 2) K).toDual (traceForm_nondegenerate (ZMod 2) K)).surjective f
-  refine ⟨δ, fun y => ?_⟩
-  have := LinearMap.congr_fun hδ y
-  simpa [LinearMap.BilinForm.toDual_def] using this.symm
-
-theorem exists_ne_zero_trace_mul_eq_zero_of_ne_top {H : AddSubgroup K} (hH : H ≠ ⊤) :
-    ∃ β : K, β ≠ 0 ∧ ∀ y ∈ H, Algebra.trace (ZMod 2) K (β * y) = 0 := by
-  let p : Submodule (ZMod 2) K := AddSubgroup.toZModSubmodule 2 H
-  have hp : p < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => hH (eq_top_iff.mpr fun y _ => ?_)
-    have hy : y ∈ p := h ▸ Submodule.mem_top
-    exact hy
-  obtain ⟨f, hf0, hpf⟩ := Submodule.exists_le_ker_of_lt_top p hp
-  obtain ⟨β, hβ⟩ := exists_eq_trace_mul f
-  refine ⟨β, fun h0 => hf0 (LinearMap.ext fun y => ?_), fun y hy => ?_⟩
-  · rw [hβ, h0, zero_mul, map_zero, LinearMap.zero_apply]
-  · rw [← hβ]
-    exact hpf (show y ∈ p from hy)
 
 end Trace
 
@@ -130,11 +72,11 @@ theorem szCommMap_add_right (γ : K) (x y y' : K × K × K) :
     szCommMap a γ x (y + y') = szCommMap a γ x y + szCommMap a γ x y' := by
   simp only [szCommMap, Prod.fst_add, Prod.snd_add]
   have h1 : (y.1 + y'.1) ^ 2 ^ (a + 1) = y.1 ^ 2 ^ (a + 1) + y'.1 ^ 2 ^ (a + 1) :=
-    SzRadical.frob_add _ _ _
+    frob_add _ _ _
   have h2 : (x.1 * (y.2.1 + y'.2.1)) ^ 2 ^ a = (x.1 * y.2.1) ^ 2 ^ a + (x.1 * y'.2.1) ^ 2 ^ a := by
-    rw [mul_add, SzRadical.frob_add]
+    rw [mul_add, frob_add]
   have h3 : ((y.1 + y'.1) * x.2.1) ^ 2 ^ a = (y.1 * x.2.1) ^ 2 ^ a + (y'.1 * x.2.1) ^ 2 ^ a := by
-    rw [add_mul, SzRadical.frob_add]
+    rw [add_mul, frob_add]
   rw [h1, h2, h3]
   ring
 
@@ -156,8 +98,8 @@ theorem eq_zero_of_forall_szCommMap_eq_zero [Fintype K] (ha : 1 ≤ a)
     (hK : Fintype.card K = 2 ^ (2 * a + 1)) {γ : K} {x : K × K × K}
     (h : ∀ y ∈ szCoordSpace K, szCommMap a γ x y = 0) : x = 0 := by
   classical
-  have z1 : (0 : K) ^ 2 ^ (a + 1) = 0 := zero_pow (SzRadical.two_pow_ne_zero _)
-  have z2 : (0 : K) ^ 2 ^ a = 0 := zero_pow (SzRadical.two_pow_ne_zero _)
+  have z1 : (0 : K) ^ 2 ^ (a + 1) = 0 := zero_pow (two_pow_ne_zero _)
+  have z2 : (0 : K) ^ 2 ^ a = 0 := zero_pow (two_pow_ne_zero _)
   obtain ⟨x₁, x₂, x₃⟩ := x
   have hx₂ : x₂ = 0 := by
     have := h (0, 0, 1) (Or.inr rfl)
@@ -350,7 +292,7 @@ theorem exists_trace_of_isSzRad {a : ℕ} {γ : K} {x : K × K × K} (hx : IsSzR
     have hw' : w ∈ f.range := htop ▸ AddSubgroup.mem_top w
     obtain ⟨y, hy⟩ := hw'
     exact hw y y.2 hy
-  obtain ⟨μ, hμ, hμH⟩ := exists_ne_zero_trace_mul_eq_zero_of_ne_top hne
+  obtain ⟨μ, hμ, hμH⟩ := ComponentClassification.GMS78.VLike.exists_ne_zero_trace_mul_eq_zero_of_ne_top hne
   exact ⟨μ, hμ, fun y hy => hμH _ ⟨⟨y, hy⟩, rfl⟩⟩
 
 theorem trace_szCommMap_vOne {a : ℕ} (hK : Fintype.card K = 2 ^ (2 * a + 1))

@@ -28,7 +28,7 @@ theorem subcaseII
   obtain ⟨hinf, hκ⟩ := S.inf_conjSub_eq_W₀ hTp hST D
   obtain ⟨hab, hsq⟩ := S.elem_conjSub (δ := δ)
   obtain ⟨e, he1, he2, he3⟩ := S.exists_equiv_unip_of_split hle
-    (isElemAbelian_of_forall_two hab hsq) hinf hκ
+    (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of hab hsq) hinf hκ
   have E : SplitEq W S₀ κ δ e := ⟨he1, he2, he3⟩
   have hhat : hat D = T := S.hat_eq hTp hST hle hκ D hinf E
   let ρ := conjAutHom e (hat D) (S.hat_norm_S₀ D hle hκ)

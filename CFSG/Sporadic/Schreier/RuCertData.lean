@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.RuCheckBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -53,17 +54,13 @@ theorem slotRun_mem {G : Type*} [Group G] {H : Subgroup G} (rows : List SlotRow)
     · exact h₂
   exact ⟨hread _ (hfold rows _ h0) 1, hread _ (hfold rows _ h0) 2⟩
 
-theorem ruA0_mem : ruA0 ∈ ruP := Subgroup.subset_closure (Set.mem_insert _ _)
+theorem ruC0_mem : ruC0 ∈ ruP := (slotRun_mem ruCProg EvenSporadicStandard.Induction.TMemRu.tmA0_mem EvenSporadicStandard.Induction.TMemRu.tmA1_mem).1
 
-theorem ruA1_mem : ruA1 ∈ ruP := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
+theorem ruC1_mem : ruC1 ∈ ruP := (slotRun_mem ruCProg EvenSporadicStandard.Induction.TMemRu.tmA0_mem EvenSporadicStandard.Induction.TMemRu.tmA1_mem).2
 
-theorem ruC0_mem : ruC0 ∈ ruP := (slotRun_mem ruCProg ruA0_mem ruA1_mem).1
+theorem ruN0_mem : ruN0 ∈ ruP := (slotRun_mem ruNProg EvenSporadicStandard.Induction.TMemRu.tmA0_mem EvenSporadicStandard.Induction.TMemRu.tmA1_mem).1
 
-theorem ruC1_mem : ruC1 ∈ ruP := (slotRun_mem ruCProg ruA0_mem ruA1_mem).2
-
-theorem ruN0_mem : ruN0 ∈ ruP := (slotRun_mem ruNProg ruA0_mem ruA1_mem).1
-
-theorem ruN1_mem : ruN1 ∈ ruP := (slotRun_mem ruNProg ruA0_mem ruA1_mem).2
+theorem ruN1_mem : ruN1 ∈ ruP := (slotRun_mem ruNProg EvenSporadicStandard.Induction.TMemRu.tmA0_mem EvenSporadicStandard.Induction.TMemRu.tmA1_mem).2
 
 theorem ruZ_mem : ruZ ∈ ruP := ruP.pow_mem ruC0_mem 10
 
@@ -76,7 +73,7 @@ theorem pair_mem {G : Type*} [Group G] {H : Subgroup G} {g₀ g₁ : G} (h₀ : 
   · exact h₁
 
 theorem ruH_mem : ruH ∈ ruP := by
-  have hw : ruW ∈ ruP := evalSigned_mem (pair_mem ruA0_mem ruA1_mem) _
+  have hw : ruW ∈ ruP := evalSigned_mem (pair_mem EvenSporadicStandard.Induction.TMemRu.tmA0_mem EvenSporadicStandard.Induction.TMemRu.tmA1_mem) _
   have hz0 : ruZ0 ∈ ruP := evalSigned_mem (pair_mem ruN0_mem ruN1_mem) _
   exact ruP.mul_mem (ruP.pow_mem (ruP.mul_mem (ruP.mul_mem (ruP.mul_mem hw hz0)
     (ruP.inv_mem hw)) ruZ_mem) 3) hw
@@ -84,14 +81,6 @@ theorem ruH_mem : ruH ∈ ruP := by
 theorem ruNs0_mem : ruNs0 ∈ ruP := ruP.mul_mem (ruP.mul_mem ruH_mem ruN0_mem) (ruP.inv_mem ruH_mem)
 
 theorem ruNs1_mem : ruNs1 ∈ ruP := ruP.mul_mem (ruP.mul_mem ruH_mem ruN1_mem) (ruP.inv_mem ruH_mem)
-
-theorem closure_pair_le {G : Type*} [Group G] {H : Subgroup G} {g₀ g₁ : G} (h₀ : g₀ ∈ H)
-    (h₁ : g₁ ∈ H) : Subgroup.closure {g₀, g₁} ≤ H := by
-  rw [Subgroup.closure_le]
-  intro g hg
-  rcases hg with rfl | rfl
-  · exact h₀
-  · exact h₁
 
 theorem closure_list_le {G : Type*} [Group G] {H : Subgroup G} {l : List G}
     (h : ∀ g ∈ l, g ∈ H) : Subgroup.closure {g | g ∈ l} ≤ H := by

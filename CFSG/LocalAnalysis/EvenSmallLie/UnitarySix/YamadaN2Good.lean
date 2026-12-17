@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2H1
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Adapt
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_good_coords18 (π : Γ →* (W →ₗ[ZMod 2] W)) (θ : SL3 →* 
   · rw [matOfN_shear, he₀, matOfN_tau, tMN, blkN_mul, blkN_mul]
     simp only [one_mul, mul_one]
     congr 1
-    rw [show X + (1 + X) = (X + X) + 1 by abel, matN_add_self, zero_add]
+    rw [show X + (1 + X) = (X + X) + 1 by abel, mat_add_self, zero_add]
   · set e := e₀.trans (shearEquivN X) with he
     have hgens : ∀ s, matOfN e (π (θ (gen3 s))) = rhoN (rhoA (gen3 s)) := by
       intro s

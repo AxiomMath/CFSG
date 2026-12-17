@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.BGLUTMain
 public import CFSG.RankThree.PartTwo.Sec19.SeitzFieldTwoU8Core
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -23,28 +25,11 @@ variable {F : Type} [Field F]
 
 section Field
 
-theorem exists_eq_frobenius_pow [Finite F] [CharP F 2] (φ : F ≃+* F) :
-    ∃ k : ℕ, ∀ c : F, φ c = c ^ 2 ^ k := by
-  classical
-  let : Algebra (ZMod 2) F := ZMod.algebra _ _
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : FiniteDimensional (ZMod 2) F := Module.Finite.of_finite
-  let φa : F ≃ₐ[ZMod 2] F := AlgEquiv.ofRingEquiv (f := φ) (fun x => by
-    have := RingHom.ext_zmod ((φ : F →+* F).comp (algebraMap (ZMod 2) F)) (algebraMap (ZMod 2) F)
-    exact DFunLike.congr_fun this x)
-  obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod 2) F).2 φa
-  refine ⟨n.1, fun c => ?_⟩
-  have h1 : (FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) F ^ n.1) c = φa c := by
-    rw [← hn]
-  have h2 : φ c = φa c := rfl
-  rw [h2, ← h1, AlgEquiv.coe_pow, FiniteField.coe_frobeniusAlgEquivOfAlgebraic_iterate]
-  simp
-
 theorem frob_cases (h : UnitaryFieldData 2 3 F) {σ : F ≃+* F} (hσ : orderOf σ = 3) :
     (∀ c, σ c = c ^ 4) ∨ ∀ c, σ c = c ^ 16 := by
   have := h.finite
   have : CharP F 2 := h.charP
-  obtain ⟨k, hk⟩ := exists_eq_frobenius_pow σ
+  obtain ⟨k, hk⟩ := exists_frob_pow σ
   have h64 : ∀ c : F, c ^ 64 = c := by
     intro c
     have := Fintype.ofFinite F
@@ -109,15 +94,6 @@ theorem frob_cases (h : UnitaryFieldData 2 3 F) {σ : F ≃+* F} (hσ : orderOf 
       _ = ((c ^ 2 ^ 5) ^ 2 ^ 5) ^ 2 ^ 5 := by ring
       _ = c := this
 
-theorem prime_pow_eq_eight {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (h : p ^ e = 8) :
-    p = 2 ∧ e = 3 := by
-  have h2 : p ∣ 2 ^ 3 := by
-    rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← h]
-    exact dvd_pow_self p (by omega)
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h2)
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective (le_refl 2) (show 2 ^ e = 2 ^ 3 by norm_num [h])⟩
-
 end Field
 
 section Model
@@ -131,7 +107,7 @@ theorem top_le_fixJoin_four (h : UnitaryFieldData 2 3 F) {σ : F ≃+* F} (hσ4 
   have := h.finite
   have hq : (2 : ℕ) ^ 3 = 8 := by norm_num
   have hK3 : 3 ∣ Nat.card F - 1 := by rw [h.card]; norm_num
-  obtain ⟨ω, hω⟩ := CFSG.RankThree.PartTwo.Sec19.Item19Res5Proof.exists_isPrimitiveRoot_three hK3
+  obtain ⟨ω, hω⟩ := LocalAnalysis.UniquenessCase.UC22.InS3.UC326.SL3G.exists_primitiveRoot_three hK3
   obtain ⟨ι, hι, hιω⟩ := exists_ringHom_omega (L := Q8) h (by norm_num)
     (by rw [card_q8]; norm_num) CFSG.RankThree.PartTwo.Sec19.U38F.isPrimitiveRoot_w0 hω
   have hσω : σ (ι w0) = ι w0 := by
@@ -329,7 +305,7 @@ theorem bglOffEpsU38_holds : BGLOffEpsU38 := by
     bglu_data hK ⟨F0, hF0, hfin0, 8, hcard0, ⟨e0⟩⟩ hf hf1 hf3 hx
   have h8 : 8 = p ^ e := bglu_q_eq ⟨F0, hF0, hfin0, hcard0, ⟨e0⟩⟩
     ⟨F, hFf, hF.finite, hF.card_eq_sq, ⟨η.trans (psuO hF)⟩⟩
-  obtain ⟨rfl, rfl⟩ := prime_pow_eq_eight hF.prime hF.one_le h8.symm
+  obtain ⟨rfl, rfl⟩ := prime_pow_eq_eight_u38 hF.prime hF.one_le h8.symm
   have hcomm : psuConj hF A * psuField hF σ = psuField hF σ * psuConj hF A := by
     have := congrArg (fun z : MulAut K => MulAut.congr η (centerDescend K z)) hfx
     simp only [map_mul] at this

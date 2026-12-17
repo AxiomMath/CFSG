@@ -214,3 +214,43 @@ theorem IsApproxTo.refl (G : Type) [Group G] [Finite G] : IsApproxTo G G :=
   ⟨SameCentralizerOfInvolutionPattern.refl G, fun _ => rfl⟩
 
 end CFSG.GH74.GLS
+
+end
+
+namespace CFSG.GH74.GLS.IVK.Proofs2.Lemma118
+variable {K : Type} [Group K]
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer (u : K) :
+    fixedSubgroup K (MulAut.conj u) = Subgroup.centralizer {u} := by
+  ext y
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  show u * y * u⁻¹ = y ↔ y * u = u * y
+  rw [mul_inv_eq_iff_eq_mul, eq_comm]
+
+end CFSG.GH74.GLS.IVK.Proofs2.Lemma118
+
+namespace CFSG.GH74.GLS.Stage1.Main
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem zbar_central (z : G) (y : CentralizerBar z) : y * zBar z = zBar z * y := by
+  obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective y
+  show (QuotientGroup.mk c) * (QuotientGroup.mk (zElt z)) = (QuotientGroup.mk (zElt z)) * (QuotientGroup.mk c)
+  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+  congr 1
+  apply Subtype.ext
+  exact (Subgroup.mem_centralizer_singleton_iff.1 c.2)
+
+end CFSG.GH74.GLS.Stage1.Main
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65.AbsHyp
+
+public theorem mem_fixedSubgroup_iff {Q : Type*} [Group Q] {φ : MulAut Q} {x : Q} :
+    x ∈ fixedSubgroup Q φ ↔ φ x = x := Iff.rfl
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65.AbsHyp

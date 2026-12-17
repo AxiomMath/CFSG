@@ -34,7 +34,7 @@ theorem frobGL_pinnedX_algebraMap_fixed
     (σ : Ω ≃+* Ω) (hσ : ∀ c, σ c = c ^ Nat.card k) (α : Fin Tag.F4.rank → ℤ) (t : k) :
     frobGL σ (pinnedX Tag.F4 Ω α (algebraMap k Ω t)) =
       pinnedX Tag.F4 Ω α (algebraMap k Ω t) := by
-  rw [frobGL_pinnedX_native, frobenius_algebraMap_fixed σ hσ t]
+  rw [HardMathSupport.Timmesfeld.LangTorus.frobGL_pinnedX, frobenius_algebraMap_fixed σ hσ t]
 
 theorem inner_conj_pinnedX_mem_model
     {Ω : Type} [Field Ω] [IsAlgClosed Ω] [CharP Ω 2]

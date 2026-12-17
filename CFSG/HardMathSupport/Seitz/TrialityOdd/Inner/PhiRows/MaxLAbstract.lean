@@ -188,20 +188,9 @@ theorem commute_transfer {m : X} {g : ℤ → ℤ} (hm : ActsPos 6 root m g) {q�
   exact this
 
 include R in
-theorem actsPos_rot_two : ActsPos 6 root (r₂ * r₁) (fun q => q - 2) ∧
-    ActsPos 6 root (r₂ * r₁)⁻¹ (fun q => q + 2) := by
-  have a₁ := actsPos_r₁' R
-  have a₁' := actsPos_r₁_inv' R
-  have a₂ := actsPos_r₂' R
-  have a₂' := actsPos_r₂_inv' R
-  refine ⟨ActsPos.of_eq (ActsPos.mul a₂ a₁) fun q => by ring, ?_⟩
-  rw [mul_inv_rev]
-  exact ActsPos.of_eq (ActsPos.mul a₁' a₂') fun q => by ring
-
-include R in
 theorem actsPos_rot_six :
     ActsPos 6 root ((r₂ * r₁) * ((r₂ * r₁) * (r₂ * r₁))) (fun q => q - 6) := by
-  obtain ⟨h, -⟩ := actsPos_rot_two R
+  obtain ⟨h, -⟩ := actsPos_rot R
   exact ActsPos.of_eq (ActsPos.mul h (ActsPos.mul h h)) fun q => by ring
 
 theorem exists_pos_of_isRoot {k : ℤ} (hk : IsRoot 6 k) : ∃ q : ℤ, Rt 6 q = k := by

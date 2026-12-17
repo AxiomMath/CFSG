@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.ML1.A5Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.ML1.CoreHyp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,29 +15,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.EvenSporadicStandard.HNRecog.ML1
 
 variable {C : Type} [Group C] {Q : Subgroup C} [Q.Normal]
-
-private lemma centralizer_map_eq_inf_range {H G : Type*} [Group H] [Group G]
-    (ι : H →* G) (hι : Function.Injective ι) (s : H) :
-    (Subgroup.centralizer ({s} : Set H)).map ι =
-      Subgroup.centralizer ({ι s} : Set G) ⊓ ι.range := by
-  ext x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_map] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hy' : Commute y s := Subgroup.mem_centralizer_singleton_iff.mp hy
-    refine ⟨?_, ⟨y, hyx⟩⟩
-    change x ∈ Subgroup.centralizer ({ι s} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hyx]
-    exact hy'.map ι
-  · rintro ⟨hx, y, hyx⟩
-    rw [Subgroup.mem_map]
-    refine ⟨y, ?_, hyx⟩
-    change x ∈ Subgroup.centralizer ({ι s} : Set G) at hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    have hx' : Commute (ι y) (ι s) := by rwa [← hyx] at hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Commute.eq (hι (by simpa only [map_mul] using hx'.eq))
 
 private noncomputable def centralizerInfRangeEquiv {H G : Type*} [Group H] [Group G]
     (ι : H →* G) (hι : Function.Injective ι) (s : H) :

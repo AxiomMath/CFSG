@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,7 +34,7 @@ theorem exists_isBenderNormal [Finite K] [Finite Ω] [FaithfulSMul K Ω] [IsPret
     ⟨M, N, hM, hN, hMN, -, hModd, hNodd, hB⟩
   · exact absurd hcq (not_forall_sylow_cyclic_or_quaternion hV hV2)
   have hMbot : M = ⊥ := eq_bot_of_normal_of_odd_card hinv hV hV2 hM hModd
-  have hVN : V ≤ N := le_of_isPGroup_of_odd_index hNodd (isPGroup_of_sq_eq_one hV2)
+  have hVN : V ≤ N := le_of_isPGroup_of_odd_index hNodd (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hV2)
   have hNtrans : IsPretransitive N Ω := isPretransitive_of_normal hN hvo (hVN hvV) (hinv v hvo)
   have hinvN : ∀ g : N, orderOf g = 2 → ∃! ω : Ω, g • ω = ω := fun g hg =>
     hinv g (by rwa [Subgroup.orderOf_coe])
@@ -48,7 +50,7 @@ theorem exists_isBenderNormal [Finite K] [Finite Ω] [FaithfulSMul K Ω] [IsPret
   have hsub : M.subgroupOf N = CFSG.oddCore N := by
     rw [hMbot, Subgroup.bot_subgroupOf, hcore]
   have hBN : fusionIsBenderGroup (N ⧸ CFSG.oddCore N) :=
-    CFSG.RankThree.PartTwo.Sec21.fusionIsBenderGroup_of_mulEquiv
+    QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq hsub) hB
   let ι : N ≃* N ⧸ CFSG.oddCore N := MulEquiv.ofBijective (QuotientGroup.mk' (CFSG.oddCore N))
     ⟨(MonoidHom.ker_eq_bot_iff _).mp (by rw [QuotientGroup.ker_mk', hcore]),

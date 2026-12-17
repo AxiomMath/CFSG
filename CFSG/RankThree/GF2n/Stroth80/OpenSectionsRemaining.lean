@@ -25,7 +25,7 @@ theorem strothOpenSectionsOT_of_remaining (h716 : Stroth716TypeStatement)
   have h51 : Stroth51Statement := stroth51Statement_unconditional
   have h53 : Stroth53Statement := stroth53Statement_unconditional
   have h54 : Stroth54Statement := stroth54Statement_holds
-  have hA : Sec8AExistsStatement := sec8AExistsStatement_holds
+  have hA : Sec8AExistsStatement := CFSG.RankThree.GF2n.Stroth80.sec8AExistsStatement_unconditional
   have hPts : Sec5NatPointsSpStatement := sec5NatPointsSpStatement_unconditional
   have hge : Stroth6NbarGeStatement := stroth6NbarGeStatement_holds
   have h310chi : Stroth310ChiStatement := stroth310Chi_of_34 h34

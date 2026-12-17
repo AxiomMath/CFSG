@@ -558,7 +558,7 @@ theorem ggResExactTwoOrthFixLeaf_of_omega (h : GGResExactTwoOrthFixOmega) :
 private theorem ggResX2TrAux_card_le_three {X : Type} [Group X] {A : Subgroup X} [Finite ↥A]
     (hX : IsElemAbelian 3 A) (h9 : ¬ 9 ≤ Nat.card ↥A) : Nat.card ↥A ≤ 3 := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hX)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hX)
   have hn1 : n ≤ 1 := by
     by_contra h
     push Not at h

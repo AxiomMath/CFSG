@@ -23,6 +23,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22InE229KThin
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.R76Sig
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846h
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34L3E2Inner3
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -43,12 +44,12 @@ theorem s21_12aFR34L3E2_dataOfSetup4_of_inner3 {G : Type} [Group G] [Finite G]
   have hB3 : BadNoStrongThree := PartOne.Section7.badNoStrongThree_holds
   have hG3 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hK3 : StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSQ : StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   have hKF7 := kf7Use_dataOfSetup4 hSQ hSE hK3 hB3 hS hU S hMS
   obtain ⟨h207, h211⟩ := s20_7_s21_1_dataOfSetup4 hS hU S hMS hPart
@@ -70,7 +71,7 @@ theorem s21_12aFR34L3E2_dataOfSetup4_of_inner3 {G : Type} [Group G] [Finite G]
         (by have := hS.rank; omega) (fun _ _ hp => UC6.four_le_pRank_of_sigma hp) hUse.1 h614
         (fun p hp hsp => h76 p hp ((UC6.dataOfSetup4 hS hU S).sig_prime p hp).2 hsp))
   exact s21_12aFR34L3E2_of_inner3 kFieldAutOdd_holds kFunSplit_holds
-    CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+    CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
     (UC6S846.sigmaStd_dataOfSetup4 hS hU S) hKF7
     (uc22p20g_hn3_of uc22p20g_excFacts _ _ h207) h5 h82 h211 (fun _ _ h => h) hG1
 
@@ -80,12 +81,12 @@ theorem s21_12aFR34L3E2_dataOfSetup4_holds {G : Type} [Group G] [Finite G]
     S21_12aFR34L3E2 (UC6.dataOfSetup4 hS hU S) (Choice214U (UC6.dataOfSetup4 hS hU S)) := by
   have hG3 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hK3 : StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSQ : StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   exact s21_12aFR34L3E2_dataOfSetup4_of_inner3 hS hU S hMS hPart
     (s21_12aFR34L3E2Inner3_of_kf7 (kf7Use_dataOfSetup4 hSQ

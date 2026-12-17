@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,13 +19,6 @@ theorem exists_slPi_of_isSLThreePiAt {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ 
   obtain ⟨K, _, _, ⟨hK, hq, ⟨e⟩⟩ | ⟨hK, hq, ⟨e⟩⟩⟩ := hX
   · exact ⟨true, K, inferInstance, ⟨Nat.prime_two, by omega, hK⟩, hq, ⟨e⟩⟩
   · exact ⟨false, K, inferInstance, ⟨Nat.prime_two, by omega, hK⟩, hq, ⟨e⟩⟩
-
-theorem mem_center_of_mulEquiv {X M : Type*} [Group X] [Group M] (e : X ≃* M) {x : X}
-    (hx : x ∈ Subgroup.center X) : e x ∈ Subgroup.center M := by
-  rw [Subgroup.mem_center_iff] at hx ⊢
-  intro m
-  obtain ⟨y, rfl⟩ := e.surjective m
-  rw [← map_mul, ← map_mul, hx y]
 
 theorem nine_dvd_qSubPi {π : Bool} {n : ℕ} (hq : ModThree π (2 ^ (3 * n))) :
     9 ∣ qSubPi π (2 ^ (3 * n)) := by
@@ -53,12 +49,6 @@ theorem torusHom_self_eq_scalar {ζ : Kˣ} (hζ : ζ ^ 3 = 1) :
   funext i
   fin_cases i <;> rfl
 
-theorem scalar_mem_slPi_of_pow_three (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {ζ : Kˣ}
-    (hζ : ζ ^ 3 = 1) : GeneralLinearGroup.scalar (Fin 3) ζ ∈ slPi π 3 (p ^ f) K := by
-  rw [← torusHom_self_eq_scalar hζ]
-  exact torusHom_mem_slPi hK (mem_rootsOfUnity_qSubPi_of_pow_three hq hζ)
-    (mem_rootsOfUnity_qSubPi_of_pow_three hq hζ)
-
 theorem exists_scalar_of_mem_center (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     {z : slPi π 3 (p ^ f) K} (hz : z ∈ Subgroup.center (slPi π 3 (p ^ f) K)) :
     ∃ ζ : Kˣ, ζ ^ 3 = 1 ∧ (z : GL (Fin 3) K) = GeneralLinearGroup.scalar (Fin 3) ζ := by
@@ -74,7 +64,7 @@ theorem card_center_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ f)) :
     Nat.card (Subgroup.center (slPi π 3 (p ^ f) K)) = 3 := by
   have := hK.finite
   let φ : rootsOfUnity 3 K → Subgroup.center (slPi π 3 (p ^ f) K) := fun ζ =>
-    ⟨⟨GeneralLinearGroup.scalar (Fin 3) (ζ : Kˣ), scalar_mem_slPi_of_pow_three hK hq
+    ⟨⟨GeneralLinearGroup.scalar (Fin 3) (ζ : Kˣ), HardMathSupport.Solomon.Coordinator.L3Model.scalar_mem_sl hK hq
       ((mem_rootsOfUnity _ _).mp ζ.2)⟩, Subgroup.mem_center_iff.mpr fun g =>
         Subtype.ext (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar (ζ : Kˣ)
           (g : GL (Fin 3) K)).eq⟩
@@ -260,12 +250,12 @@ theorem exists_uvt_of_isSLThreePiAt {X : Type} [Group X] [Finite X] {n : ℕ} (h
       t ≠ 1 ∧ t ^ 2 = 1 ∧ t * v = v * t := by
   obtain ⟨π, K, _, hK, hq, ⟨e⟩⟩ := exists_slPi_of_isSLThreePiAt hn hX
   obtain ⟨u, v, t, hu, hv, huv, hc, ht1, ht2, htv⟩ := exists_uvt_slPi hK hq
-    (mem_center_of_mulEquiv e hz) (fun h => hz1 (e.injective (h.trans (map_one e).symm)))
+    (mem_center_map e hz) (fun h => hz1 (e.injective (h.trans (map_one e).symm)))
   refine ⟨e.symm u, e.symm v, e.symm t, ?_, ?_, ?_, fun i j hij => hc i j ?_, ?_, ?_, ?_⟩
   · rw [← map_pow, hu, map_one]
   · rw [← map_pow, hv, MulEquiv.symm_apply_apply]
   · rw [← map_mul, ← map_mul, huv]
-  · have := mem_center_of_mulEquiv e hij
+  · have := mem_center_map e hij
     rwa [map_mul, map_pow, map_pow, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
   · intro h
     exact ht1 (e.symm.injective (h.trans (map_one e.symm).symm))
@@ -273,3 +263,23 @@ theorem exists_uvt_of_isSLThreePiAt {X : Type} [Group X] [Finite X] {n : ℕ} (h
   · rw [← map_mul, ← map_mul, htv]
 
 end CFSG.RankThree.PartTwo.KFacts
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec13.Res5Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {X : Type} [Group X]
+
+public theorem card_center_of_isSLThreePiAt {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e)
+    (hX : Sec4.IsSLThreePiAt X (p ^ e)) : Nat.card (Subgroup.center X) = 3 := by
+  obtain ⟨K, _, _, ⟨hK, hq, ⟨φ⟩⟩ | ⟨hK, hq, ⟨φ⟩⟩⟩ := hX
+  · have hK' : Sec4.PiField true p e K := ⟨hp, he, hK⟩
+    rw [Nat.card_congr (Subgroup.centerCongr φ).toEquiv]
+    exact KFacts.card_center_slPi (π := true) hK' hq
+  · have hK' : Sec4.PiField false p e K := ⟨hp, he, hK⟩
+    rw [Nat.card_congr (Subgroup.centerCongr φ).toEquiv]
+    exact KFacts.card_center_slPi (π := false) hK' hq
+
+end CFSG.RankThree.PartTwo.Sec13.Res5Proof

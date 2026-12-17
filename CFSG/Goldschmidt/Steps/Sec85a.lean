@@ -12,6 +12,8 @@ import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterGeneri
 import CFSG.Walter.Bender1970.S3.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_17iii
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,12 +61,6 @@ theorem commutator_le_centralizer_of_isCyclic {C K : Subgroup G} [IsCyclic C]
   calc c * ⁅k₁, k₂⁆ = ⁅k₁, k₂⁆ * c * ⁅k₁, k₂⁆⁻¹ * ⁅k₁, k₂⁆ := by rw [key]
     _ = ⁅k₁, k₂⁆ * c := by group
 
-omit [Finite G] in
-theorem commutator_self_le (K : Subgroup G) : ⁅K, K⁆ ≤ K :=
-  Subgroup.commutator_le.mpr fun g hg h hh => by
-    rw [commutatorElement_def]
-    exact K.mul_mem (K.mul_mem (K.mul_mem hg hh) (K.inv_mem hg)) (K.inv_mem hh)
-
 theorem commutator_eq_bot_of_le_centralizer_fitting {L X : Subgroup G}
     (hX : Group.IsSolvable X) (hLX : L ≤ Subgroup.normalizer (X : Set G)) (hLL : ⁅L, L⁆ = L)
     (hLF : L ≤ Subgroup.centralizer (CFSG.fittingSubgroupOf X : Set G)) : ⁅L, X⁆ = ⊥ := by
@@ -108,28 +104,12 @@ theorem mem_qCoreOf_two_of_eq {H : Subgroup G} {a : G} (ha2 : a ^ 2 = 1) (ha1 : 
   have hle : Subgroup.zpowers a ≤ H :=
     Subgroup.zpowers_le.mpr (hHa ▸ Subgroup.mem_centralizer_singleton_iff.mpr rfl)
   have hN : IsNormalIn (Subgroup.zpowers a) H := ⟨hle, fun h hh y hy => by
-    have hc := mem_centralizer_zpowers (hHa ▸ hh : h ∈ Subgroup.centralizer ({a} : Set G))
+    have hc := mem_centralizer_zpowers_of (hHa ▸ hh : h ∈ Subgroup.centralizer ({a} : Set G))
     rw [← Subgroup.mem_centralizer_iff.mp hc y hy, mul_inv_cancel_right]
     exact hy⟩
   have hp : IsPGroup 2 (Subgroup.zpowers a) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, orderOf_eq_prime ha2 ha1, pow_one])
   exact le_qCoreOf_of_isNormalIn_pGroup H _ 2 Nat.prime_two hle hN hp (Subgroup.mem_zpowers a)
-
-theorem exists_involution {K : Subgroup G} (hK : IsPGroup 2 K) (hK1 : K ≠ ⊥) :
-    ∃ t ∈ K, t ≠ 1 ∧ t ^ 2 = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hK.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hK1 (Subgroup.card_eq_one.mp (by simpa using hk))
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 (hk ▸ dvd_pow_self 2 hk0)
-  refine ⟨x, x.2, fun h => ?_, ?_⟩
-  · have h1 : x = 1 := Subtype.ext h
-    rw [h1, orderOf_one] at hx
-    exact absurd hx (by norm_num)
-  · have := pow_orderOf_eq_one x
-    rw [hx] at this
-    simpa using congrArg Subtype.val this
 
 omit [Finite G] in
 theorem eq_of_mem_omega1 [Finite G] {P : Subgroup G} {a t : G} (ha1 : a ≠ 1) (ha2 : a ^ 2 = 1)
@@ -140,14 +120,14 @@ theorem eq_of_mem_omega1 [Finite G] {P : Subgroup G} {a t : G} (ha1 : a ≠ 1) (
     exact Subgroup.subset_closure ⟨htP, ht2⟩
   have h2 : Nat.card (Subgroup.zpowers a) = 2 := by
     rw [Nat.card_zpowers, orderOf_eq_prime ha2 ha1]
-  exact (mem_two h2 (Subgroup.mem_zpowers a) ha1 htz).resolve_left ht1
+  exact (CFSG.eq_one_or_eq_of_card_eq_two h2 (Subgroup.mem_zpowers a) ha1 htz).resolve_left ht1
 
 theorem qCoreOf_two_le_centralizer (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     {H : Subgroup G} (hAH : A ≤ H) : qCoreOf H 2 ≤ Subgroup.centralizer (A : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hR : IsPGroup 2 (A ⊔ qCoreOf H 2 : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' (S.isPGroup.to_le hset.le) (qCoreOf_isPGroup H 2)
-      (hAH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H 2)))
+      (hAH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H 2)))
   exact le_sup_right.trans (pGroup_le_centralizer hset h4 hR le_sup_left)
 
 theorem false_of_four (hset : GoldSetting G S A) (h4 : Nat.card A = 4) {a : G} (ha : a ∈ A)
@@ -180,7 +160,7 @@ theorem false_of_four (hset : GoldSetting G S A) (h4 : Nat.card A = 4) {a : G} (
   have hgen := RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane 2
     Nat.prime_two V (oddCoreOf (Subgroup.centralizer ({b} : Set G))) hV2
     (by rw [IsKleinFour.card_four]; norm_num) (odd_card_oddCoreOf _).not_two_dvd_nat
-    (hVb.trans (le_normalizer_oddCoreOf _))
+    (hVb.trans (Completion.le_normalizer_oddCoreOf _))
   rw [hgen]
   refine iSup₂_le fun v hv => inf_le_right.trans (hC v v.2 (fun h => hv (Subtype.ext h)) ?_)
   simpa using congrArg Subtype.val (hV2 v)
@@ -206,6 +186,6 @@ theorem zpowers_eq_omega1 (h81 : S_G81) (h84 : S_G84) (hset : GoldSetting G S A)
     rw [Nat.card_zpowers, orderOf_eq_prime hv2 hv1]
     exact Nat.prime_two
   refine le_trans (fun y hy => ?_) (h84 G S A hset h4 a ha ha1 H hH _ hvF hcard)
-  exact Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers hy)
+  exact Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_of hy)
 
 end CFSG.Goldschmidt.Sec8

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx65
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -34,7 +37,7 @@ theorem L_norm (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) :
   intro c hc l hl
   have hM := hf.m4 hII
   obtain ⟨n, hn, o, ho, rfl⟩ :=
-    Basic.mem_sup_of_le_normalizer' (le_normalizer_Oz (hf.K₁₂_le_C hII)) hl
+    mem_sup_of_normalizer (le_normalizer_Oz (hf.K₁₂_le_C hII)) hl
   have e : c * (n * o) * c⁻¹ = (c * n * c⁻¹) * (c * o * c⁻¹) := by group
   rw [e]
   exact mul_mem (Subgroup.mem_sup_left (hM.C_norm_K hc hn)) (Subgroup.mem_sup_right (Oz_conj hc ho))
@@ -45,7 +48,7 @@ theorem S_inf_L (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) :
   obtain ⟨N, hN⟩ : ∃ N : Subgroup G, N = K₁ ⊔ K₂ := ⟨_, rfl⟩
   have hNC : N ≤ Cz z := hN ▸ hf.K₁₂_le_C hII
   have hOnorm : Oz z ≤ normalizer (N : Set G) := fun o ho =>
-    hN ▸ hf.C_mem_normalizer_N hII (TwoThin.pPrimeCoreOf_le (Cz z) ho)
+    hN ▸ hf.C_mem_normalizer_N hII (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z) ho)
   have hPz : Pz S z = S ⊓ N := by rw [Pz_eq hf.std, hN]; rfl
   rw [hPz, ← hN]
   apply le_antisymm
@@ -59,9 +62,9 @@ theorem S_inf_L (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) :
     have hP'C : P' ≤ Cz z := hP'S.trans (hf.S_le_C hII)
     have hP'norm : P' ≤ normalizer (N : Set G) := fun x hx => hN ▸ hf.C_mem_normalizer_N hII (hP'C hx)
     have hP'2 : IsPGroup 2 ↥P' := (hf.S_pgroup hII).to_le hP'S
-    have h1 := Basic.card_sup_mul_card_inf' (A := N) (B := Oz z) hOnorm
+    have h1 := M.card_sup_mul_card_inf (A := N) (B := Oz z) hOnorm
     rw [← hL] at h1
-    have hr := Basic.card_mul_relIndex_of_le hNL
+    have hr := ComponentClassification.AutL2Facts.card_mul_relIndex hNL
     have hposN : 0 < Nat.card ↥N := Nat.card_pos
     have hodd : Odd (N.relIndex L) := by
       have : N.relIndex L * Nat.card ↥(N ⊓ Oz z) = Nat.card ↥(Oz z) := by
@@ -75,8 +78,8 @@ theorem S_inf_L (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) :
     have htower := Subgroup.relIndex_mul_relIndex N (N ⊔ P') L le_sup_left hNP
     have hodd' : Odd (N.relIndex (N ⊔ P')) :=
       Odd.of_dvd_nat hodd (Dvd.intro _ htower)
-    have h2 := Basic.card_sup_mul_card_inf' (A := N) (B := P') hP'norm
-    have hr' := Basic.card_mul_relIndex_of_le (le_sup_left : N ≤ N ⊔ P')
+    have h2 := M.card_sup_mul_card_inf (A := N) (B := P') hP'norm
+    have hr' := ComponentClassification.AutL2Facts.card_mul_relIndex (le_sup_left : N ≤ N ⊔ P')
     have h3 : N.relIndex (N ⊔ P') * Nat.card ↥(N ⊓ P') = Nat.card ↥P' := by
       apply Nat.eq_of_mul_eq_mul_left hposN
       calc Nat.card ↥N * (N.relIndex (N ⊔ P') * Nat.card ↥(N ⊓ P'))
@@ -108,9 +111,9 @@ theorem map_L (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) :
   · rintro _ ⟨y, hy, rfl⟩
     have hy' : (y : G) ∈ K₁ ⊔ K₂ ⊔ Oz z := hy
     obtain ⟨n, hn, o, ho, hno⟩ :=
-      Basic.mem_sup_of_le_normalizer' (le_normalizer_Oz (hf.K₁₂_le_C hII)) hy'
+      mem_sup_of_normalizer (le_normalizer_Oz (hf.K₁₂_le_C hII)) hy'
     have hnC : n ∈ Cz z := hf.K₁₂_le_C hII hn
-    have hoC : o ∈ Cz z := TwoThin.pPrimeCoreOf_le (Cz z) ho
+    have hoC : o ∈ Cz z := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z) ho
     have e : y = ⟨n, hnC⟩ * ⟨o, hoC⟩ := Subtype.ext hno
     rw [e, map_mul]
     have h1 : piC z ⟨o, hoC⟩ = 1 := (hatMk_eq_one_iff (Cz z) ⟨o, hoC⟩).2 ho

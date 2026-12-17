@@ -91,8 +91,8 @@ theorem suTypeK_of_pure {X : Type} [Group X] [Finite X] {K B : Subgroup X}
     exact hbe y
   have hJ' : GLAPComponent 3 (Subgroup.centralizer ({e} : Set ↥K)) (J.subgroupOf K) := by
     have h1 := glaPComponent_fixSubgroup Nat.prime_three haN hJ
-    rwa [hα, fixSubgroup_conj_eq'] at h1
-  exact Bal209F4Aux.isLieQuot_mulEquiv (Subgroup.subgroupOfEquivOfLe hJK) (hall _ hJ')
+    rwa [hα, b3Lie_fixSubgroup_conj] at h1
+  exact Dickson.Bal207.Glue.isLieQuot_congr (Subgroup.subgroupOfEquivOfLe hJK) (hall _ hJ')
 
 theorem f4SU3Rank3P_of_pure (hCnt : F4InnerPartCount) (hPR : F4EightPureRank)
     (hOut : KSF4Rank.F4OutStatement) (hFix : Bal209F4Aux.F4Fixed)
@@ -137,9 +137,9 @@ theorem f4SU3Rank3P_of_pure (hCnt : F4InnerPartCount) (hPR : F4EightPureRank)
     exact hakc y y.2
   have hJ' : GLAPComponent 3 (Subgroup.centralizer ({k} : Set ↥K)) (J.subgroupOf K) := by
     have h1 := glaPComponent_fixSubgroup Nat.prime_three haN hJ
-    rwa [hα, fixSubgroup_conj_eq'] at h1
+    rwa [hα, b3Lie_fixSubgroup_conj] at h1
   have hJ'L : IsLieQuot ↥(J.subgroupOf K) KSF4SU3.IsU3EightIndexTwo :=
-    Bal209F4Aux.isLieQuot_mulEquiv (Subgroup.subgroupOfEquivOfLe hJK).symm hJL
+    Dickson.Bal207.Glue.isLieQuot_congr (Subgroup.subgroupOfEquivOfLe hJK).symm hJL
   have hpureE : ∀ e ∈ innerPart hBN, e ≠ 1 → SUTypeK e := fun e he he1 =>
     suTypeK_of_pure hBN hZ hpure he he1
   have h9 := hPR ↥K hK.2.2 hLie k hk3 (J.subgroupOf K) hJ' hJ'L (innerPart hBN) hEel hkE

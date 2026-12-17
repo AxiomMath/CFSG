@@ -71,56 +71,6 @@ section Quotient
 
 variable [Finite K]
 
-omit [Finite K] in
-theorem center_quot_eq_bot (hKq : CFSG.Open.IsQuasisimple K) :
-    Subgroup.center (K ⧸ Subgroup.center K) = ⊥ := by
-  have := hKq.2
-  rcases (inferInstance : (Subgroup.center (K ⧸ Subgroup.center K)).Normal).eq_bot_or_eq_top with
-    h | h
-  · exact h
-  · exfalso
-    have hle : commutator K ≤ Subgroup.center K := by
-      rw [commutator, Subgroup.commutator_le]
-      intro g _ k _
-      rw [← QuotientGroup.eq_one_iff, commutatorElement_def, QuotientGroup.mk_mul,
-        QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_inv]
-      have hc := Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top (k : K ⧸ Subgroup.center K))
-        (g : K ⧸ Subgroup.center K)
-      rw [hc]
-      group
-    rw [hKq.1] at hle
-    obtain ⟨a, b, hab⟩ := exists_pair_ne (K ⧸ Subgroup.center K)
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    apply hab
-    rw [QuotientGroup.eq]
-    exact hle (Subgroup.mem_top _)
-
-omit [Finite K] in
-theorem center_quotient_eq (hKq : CFSG.Open.IsQuasisimple K) {W : Subgroup K} [W.Normal]
-    (hWZ : W ≤ Subgroup.center K) :
-    Subgroup.center (K ⧸ W) = (Subgroup.center K).map (QuotientGroup.mk' W) := by
-  apply le_antisymm
-  · intro g hg
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective W g
-    refine ⟨x, ?_, rfl⟩
-    have hxZ : (x : K ⧸ Subgroup.center K) ∈ Subgroup.center (K ⧸ Subgroup.center K) := by
-      rw [Subgroup.mem_center_iff]
-      intro y
-      obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective y
-      have hk := Subgroup.mem_center_iff.mp hg (QuotientGroup.mk' W k)
-      rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-        QuotientGroup.eq] at hk
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-      exact hWZ hk
-    rw [center_quot_eq_bot hKq, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hxZ
-    exact hxZ
-  · rintro _ ⟨z, hz, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective W g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz k]
-
 end Quotient
 
 end S127.L34C
@@ -153,7 +103,7 @@ theorem l34CoverFact_of (hKG : KG82CoverL34) (hB : L34E16Parabolic) : L34CoverFa
     rw [Subgroup.mem_center_iff.mp (hWZ hw) g, mul_inv_cancel_right]
     exact hw⟩
   set φ := QuotientGroup.mk' W with hφ
-  have hcen := center_quotient_eq hKq hWZ
+  have hcen := LocalAnalysis.GLTheoremB.MovingAround.l119_center_quot_map hKq hWZ
   have hmapZ : Nat.card ↥(Z.map φ) * Nat.card ↥W = Nat.card ↥Z := by
     set f : ↥Z →* K ⧸ W := φ.comp Z.subtype with hf
     have hker : f.ker = W.subgroupOf Z := by
@@ -297,7 +247,7 @@ theorem l34CoverFact_of (hKG : KG82CoverL34) (hB : L34E16Parabolic) : L34CoverFa
           rw [mul_inv_rev, mul_assoc e c p₀, hcz p₀]
           group
       _ = _ := rfl
-  obtain ⟨z₁, hz₁Z, hz₁W⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hWZ fun h => by
+  obtain ⟨z₁, hz₁Z, hz₁W⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hWZ fun h => by
     rw [h] at hZW
     omega)
   have hz₁ : φ z₁ ∈ pCoreOf 2 P := by

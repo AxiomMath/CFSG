@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2K.FourFourA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,14 +20,14 @@ theorem mem_normalizer_conj_iff' {X : Subgroup G} {g t : G} :
   constructor
   · intro hq x
     have h1 := hq (g⁻¹ * x * g)
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [mem_conj_map_iff, mem_conj_map_iff]
     have e2 : g⁻¹ * (t * x * t⁻¹) * g = (g⁻¹ * t * g) * (g⁻¹ * x * g) * (g⁻¹ * t * g)⁻¹ := by
       group
     rw [e2]
     exact h1
   · intro hq x
     have h1 := hq (g * x * g⁻¹)
-    rw [mem_map_conj_iff, mem_map_conj_iff] at h1
+    rw [mem_conj_map_iff, mem_conj_map_iff] at h1
     have e1 : g⁻¹ * (g * x * g⁻¹) * g = x := by group
     have e2 : g⁻¹ * (t * (g * x * g⁻¹) * t⁻¹) * g = (g⁻¹ * t * g) * x * (g⁻¹ * t * g)⁻¹ := by
       group

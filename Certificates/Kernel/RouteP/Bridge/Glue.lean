@@ -143,6 +143,8 @@ theorem eW_replicate {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {z : ℤ} 
     rw [List.replicate_succ, List.cons_append, eW_cons, eW_replicate hz hw ht k hN,
       hz _ (eW_lt _ hl hN), List.replicate_succ, List.flatten_cons, List.append_assoc, eW_append NW KA KB w]
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 1000000 in
 theorem lokU3 {z : ℤ} (hz : z.natAbs - 1 < 43) : LOK NWU3 KAU3 KBU3 z := by
   by_cases h : z.natAbs - 1 = 42
   · have e : uckU3 20 = andB (CFSG.KC.Fi24Net.netOK (NWU3 42)) (kapOK KAU3 KBU3 42) := rfl
@@ -466,6 +468,8 @@ theorem ap_genTabs (hm : Rep 920808 (mTabs ())[0]! (gP 0) ∧ Rep 920808 (mTabs 
     {i x : Nat} (hi : i < 22) (hx : x < 920808) : ap (genTabs ())[i]! x = (gq i ⟨x, hx⟩).val := by
   rw [genTabs_rep_of hm i hi x hx, idx_of_lt _ hx, Perm.smul_def]
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 1000000 in
 theorem fixOK_of (hm : Rep 920808 (mTabs ())[0]! (gP 0) ∧ Rep 920808 (mTabs ())[1]! (gP 1)) :
     fixOK (genTabs ()) = true := by
   unfold fixOK

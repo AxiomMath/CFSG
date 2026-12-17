@@ -6,7 +6,7 @@ public import TauCeti.Algebra.AlgebraicGroup.Unipotent.Reduced
 public import TauCeti.Algebra.AlgebraicGroup.Representation.JordanDecomposition.Naturality
 public import TauCeti.Algebra.AlgebraicGroup.Dynamic.Parabolic
 public import TauCeti.RingTheory.FiniteType.FiniteRange
-public import TauCeti.Algebra.AlgebraicGroup.Smooth.AlgebraicallyClosed
+public import TauCeti.Algebra.AlgebraicGroup.Smooth.PerfectField
 
 public noncomputable section
 open WithConv CategoryTheory
@@ -26,7 +26,7 @@ theorem eq_augmentation_of_reductive_normal_unipotent
   let Q := TauCeti.FiniteTypeCommHopfAlgCat.quotient M I
   have hsm : Algebra.Smooth k Q := by
     exact (TauCeti.smoothCommHopfAlgProperty_iff Q.obj).mp
-      ((TauCeti.smoothCommHopfAlgProperty_iff_isReduced_of_isAlgClosed k Q.obj).mpr hred)
+      ((TauCeti.smoothCommHopfAlgProperty_iff_isReduced_of_perfectField k Q.obj).mpr hred)
   have hU : TauCeti.smoothUnipotentCommHopfAlgProperty k Q :=
     (TauCeti.smoothUnipotentCommHopfAlgProperty.iff_smooth_and_forall_isUnipotentPoint
       (A := Q) k).mpr ⟨hsm, hu⟩

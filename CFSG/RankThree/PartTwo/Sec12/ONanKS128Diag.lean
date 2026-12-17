@@ -10,26 +10,6 @@ open CFSG.RankThree.PartTwo.Sec4 Matrix
 
 variable {K : Type} [Field K]
 
-theorem diagUnits_one : diagUnits (1 : Kˣ) 1 1 = (1 : GL (Fin 3) K) := by
-  apply Units.ext
-  rw [coe_diagUnits]
-  have h : (![((1 : Kˣ) : K), ((1 : Kˣ) : K), ((1 : Kˣ) : K)] : Fin 3 → K) = fun _ => 1 := by
-    funext i
-    fin_cases i <;> simp
-  rw [h, diagonal_one]
-  rfl
-
-theorem diagUnits_inv (a b c : Kˣ) :
-    (diagUnits a b c : GL (Fin 3) K)⁻¹ = diagUnits a⁻¹ b⁻¹ c⁻¹ :=
-  inv_eq_of_mul_eq_one_right (by
-    rw [diagUnits_mul, mul_inv_cancel, mul_inv_cancel, mul_inv_cancel, diagUnits_one])
-
-theorem diagUnits_pow (a b c : Kˣ) (n : ℕ) :
-    (diagUnits a b c : GL (Fin 3) K) ^ n = diagUnits (a ^ n) (b ^ n) (c ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, pow_zero, pow_zero, diagUnits_one]
-  | succ n ih => rw [pow_succ, ih, diagUnits_mul, pow_succ, pow_succ, pow_succ]
-
 theorem diagUnits_eq_iff {a b c a' b' c' : Kˣ} :
     (diagUnits a b c : GL (Fin 3) K) = diagUnits a' b' c' ↔ a = a' ∧ b = b' ∧ c = c' := by
   constructor
@@ -44,19 +24,6 @@ theorem diagUnits_eq_iff {a b c a' b' c' : Kˣ} :
   · rintro ⟨rfl, rfl, rfl⟩
     rfl
 
-theorem diagUnits_comm (a b c a' b' c' : Kˣ) :
-    (diagUnits a b c : GL (Fin 3) K) * diagUnits a' b' c' =
-      diagUnits a' b' c' * diagUnits a b c := by
-  rw [diagUnits_mul, diagUnits_mul, mul_comm a, mul_comm b, mul_comm c]
-
-theorem scalar_eq_diagUnits (c : Kˣ) :
-    GeneralLinearGroup.scalar (Fin 3) c = (diagUnits c c c : GL (Fin 3) K) := by
-  apply Units.ext
-  rw [GeneralLinearGroup.coe_scalar, coe_diagUnits, Matrix.scalar_apply]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
 @[expose] def unitMap (τ : K ≃+* K) : Kˣ →* Kˣ := Units.map (τ : K →* K)
 
 theorem coe_unitMap (τ : K ≃+* K) (a : Kˣ) : ((unitMap τ a : Kˣ) : K) = τ a := rfl
@@ -69,12 +36,6 @@ theorem frobGL_diagUnits (τ : K ≃+* K) (a b c : Kˣ) :
   funext i
   fin_cases i <;> rfl
 
-theorem frobGL_cycThree (τ : K ≃+* K) : frobGL τ (cycThree : GL (Fin 3) K) = cycThree := by
-  apply Units.ext
-  rw [coe_frobGL, coe_cycThree]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem cocycle_value (τ : K ≃+* K) (c₀ c₁ c₂ α₀ α₁ α₂ : Kˣ) :
     diagUnits c₀ c₁ c₂ * frobGL τ (diagUnits α₀ α₁ α₂ * cycThree) * (diagUnits c₀ c₁ c₂)⁻¹ *
         (diagUnits α₀ α₁ α₂ * cycThree)⁻¹ =
@@ -82,19 +43,19 @@ theorem cocycle_value (τ : K ≃+* K) (c₀ c₁ c₂ α₀ α₁ α₂ : Kˣ) 
         (c₂ * unitMap τ α₂ * c₁⁻¹ * α₂⁻¹) : GL (Fin 3) K) := by
   have h1 : (cycThree : GL (Fin 3) K) * (diagUnits c₀ c₁ c₂)⁻¹ * cycThree⁻¹ =
       diagUnits c₂⁻¹ c₀⁻¹ c₁⁻¹ := by
-    rw [diagUnits_inv]
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv]
     exact cycThree_conj_diagUnits _ _ _
   calc _ = diagUnits c₀ c₁ c₂ * diagUnits (unitMap τ α₀) (unitMap τ α₁) (unitMap τ α₂) *
         (cycThree * (diagUnits c₀ c₁ c₂)⁻¹ * cycThree⁻¹) * (diagUnits α₀ α₁ α₂)⁻¹ := by
-        rw [map_mul, frobGL_diagUnits, frobGL_cycThree, _root_.mul_inv_rev]
+        rw [map_mul, frobGL_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.frobGL_cycThree, _root_.mul_inv_rev]
         group
     _ = _ := by
-        rw [h1, diagUnits_inv, diagUnits_mul, diagUnits_mul, diagUnits_mul]
+        rw [h1, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, diagUnits_mul, diagUnits_mul, diagUnits_mul]
 
 theorem cycThree_conj_frame {a ω : Kˣ} (hω3 : ω ^ 3 = 1) :
     (cycThree : GL (Fin 3) K) * diagUnits a (a * ω) (a * ω ^ 2) * cycThree⁻¹ =
       GeneralLinearGroup.scalar (Fin 3) (ω ^ 2) * diagUnits a (a * ω) (a * ω ^ 2) := by
-  rw [cycThree_conj_diagUnits, scalar_eq_diagUnits, diagUnits_mul]
+  rw [cycThree_conj_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, diagUnits_mul]
   have hω3' : (ω : K) ^ 3 = 1 := by
     have := congrArg Units.val hω3
     simpa using this
@@ -174,7 +135,7 @@ theorem diagUnits_geometric (a ω t : Kˣ) (e : ℕ) :
     (diagUnits t (ω ^ e * t) (ω ^ (2 * e) * t) : GL (Fin 3) K) =
       diagUnits a (a * ω) (a * ω ^ 2) ^ e *
         GeneralLinearGroup.scalar (Fin 3) (t * (a ^ e)⁻¹) := by
-  rw [diagUnits_pow, scalar_eq_diagUnits, diagUnits_mul, diagUnits_eq_iff]
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, diagUnits_mul, diagUnits_eq_iff]
   have ha := a.ne_zero
   refine ⟨?_, ?_, ?_⟩
   · apply Units.ext

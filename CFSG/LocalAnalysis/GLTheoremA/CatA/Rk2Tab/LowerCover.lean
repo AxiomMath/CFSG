@@ -53,7 +53,7 @@ theorem le_twoLocalPrimeRank_of_map {S K : Type} [Group S] [Group K] [Finite K]
   have hXE' : E.map α ≤ Subgroup.normalizer (X.map α : Set K) :=
     (Subgroup.map_mono hXE).trans (X.le_normalizer_map α)
   have h1 : k ≤ CFSG.Open.pRank r (Subgroup.normalizer (X.map α : Set K)) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove r hr _)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove r hr _)
       ⟨E.map α, hXE', hE', hEcard'⟩
   have h2 : CFSG.Open.pRank r (Subgroup.normalizer (X.map α : Set K)) ≤
       CFSG.Open.twoLocalPrimeRank r K :=

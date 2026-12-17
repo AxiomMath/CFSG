@@ -6,6 +6,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection7.theorem_7_2
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection9.corollary_9_2
+import CFSG.Mathlib.GroupTheory.PGroup
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -184,7 +186,7 @@ public theorem hkt_factorization_lt_normalizerIn_sylow_of_lt_sylow
       (S := (S : Subgroup Q)) (p := q)
       (hS := by simpa using S.isPGroup) (K := K) hKlt
   have hcardK : Nat.card K = Nat.card U :=
-    natCard_subgroupOf_eq U (S : Subgroup Q) hUS.le
+    rankThree_card_subgroupOf_eq U (S : Subgroup Q) hUS.le
   simpa [K, hcardK] using hlt
 
 /-- The normalizer of `U` inside the fixed Sylow subgroup maps into the ambient
@@ -1892,7 +1894,7 @@ public theorem huppert_III_7_6b_isCyclic_of_isMulCommutative_unique_order_two
   have hquot_card_le_two : Nat.card (A ⧸ frattini A) ≤ 2 := by
     have hΩ_card_eq_quot : Nat.card Ω = Nat.card (A ⧸ frattini A) := by
       simpa [Ω] using
-        section9_c92_omega1_card_eq_card_quotient_frattini_of_commutative (p := 2) A
+        omega₁_card_eq_card_quotient_frattini_of_commutative_local (p := 2) A
     simpa [hΩ_card_eq_quot] using hΩ_card_le_two
   have hquot_elem : IsElementaryAbelian 2 (A ⧸ frattini A) := by
     exact isElementaryAbelian_quotient_frattini (R := A) (p := 2)
@@ -1939,7 +1941,7 @@ private theorem huppert_III_7_5b_abelian_branch
     hN_rank_ge_two.trans (generatorRank_le_generatorRank_quotient_frattini (p := 2) N)
   have hΩN_card_eq : Nat.card ΩN = Nat.card (N ⧸ frattini N) := by
     simpa [ΩN] using
-      section9_c92_omega1_card_eq_card_quotient_frattini_of_commutative (p := 2) N
+      omega₁_card_eq_card_quotient_frattini_of_commutative_local (p := 2) N
   have hΩN_card_ge : 2 ^ 2 ≤ Nat.card ΩN := by
     have hquot_elem : IsElementaryAbelian 2 (N ⧸ frattini N) :=
       isElementaryAbelian_quotient_frattini (R := N) (p := 2)
@@ -1947,7 +1949,7 @@ private theorem huppert_III_7_5b_abelian_branch
     have hpow_le : 2 ^ 2 ≤ 2 ^ generatorRank (N ⧸ frattini N) :=
       Nat.pow_le_pow_right (by decide : 0 < 2) hquot_rank_ge_two
     have hcard_ge : 2 ^ generatorRank (N ⧸ frattini N) ≤ Nat.card (N ⧸ frattini N) :=
-      section9_c92_elementaryAbelian_card_ge_pow_generatorRank (p := 2) (N ⧸ frattini N)
+      elementaryAbelian_card_ge_pow_generatorRank_local (p := 2) (N ⧸ frattini N)
     simpa [hΩN_card_eq] using hpow_le.trans hcard_ge
   let Ω : Subgroup G := ΩN.map N.subtype
   have hΩ_normal : Ω.Normal := by
@@ -2025,7 +2027,7 @@ private theorem huppert_III_7_5b_cyclic_quotient_branch
     QuotientGroup.map qN.ker (Subgroup.center N) (MonoidHom.id N) (by simpa using hker_le_centerN)
   have hπ_surj : Function.Surjective π := by
     intro y
-    refine Quotient.inductionOn' y ?_
+    refine Quotient.inductionOn y ?_
     intro n
     exact ⟨(QuotientGroup.mk' qN.ker n), rfl⟩
   have hcenter_quot_cyclic : IsCyclic (N ⧸ Subgroup.center N) := by
@@ -2033,31 +2035,6 @@ private theorem huppert_III_7_5b_cyclic_quotient_branch
     exact isCyclic_of_surjective π hπ_surj
   have hNcomm : IsMulCommutative N := lemma_4_1 (G := N) hcenter_quot_cyclic
   exact huppert_III_7_5b_abelian_branch (G := G) hGp N hNnorm hNcomm hN_noncyclic
-/-- In a finite `p`-group, a subgroup of prime index is maximal and normal. -/
-private theorem huppert_III_7_5b_covby_top_of_index_eq_prime
-    {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (h : IsPGroup p G) {H : Subgroup G} (h_idx : H.index = p) :
-    CovBy H ⊤ ∧ H.Normal := by
-  have hp : p.Prime := Fact.out
-  have (a b : Prop) : a ∧ b ↔ a ∧ (a → b) := by tauto
-  rw [this]
-  constructor
-  · refine ⟨Ne.lt_top (fun htop => ?_), fun K hHK hKtop => ?_⟩
-    · have hp_one : p = 1 := by
-        simpa [htop] using h_idx.symm
-      exact hp.ne_one hp_one
-    · have hrel := Subgroup.relIndex_mul_index hHK.le
-      have hprime : (H.relIndex K * K.index).Prime := by rwa [hrel, h_idx]
-      rcases Nat.prime_mul_iff.mp hprime with ⟨_, hindex_one⟩ | ⟨_, hrel_one⟩
-      · rw [Subgroup.index_eq_one] at hindex_one
-        simp [hindex_one] at hKtop
-      · rw [Subgroup.relIndex_eq_one] at hrel_one
-        exact hHK.not_ge hrel_one
-  · intro hmax
-    simp only [covBy_top_iff] at hmax
-    have hnil : Group.IsNilpotent G := IsPGroup.isNilpotent (p := p) h
-    exact Subgroup.NormalizerCondition.normal_of_coatom H
-      (Group.normalizerCondition_of_isNilpotent (G := G)) hmax
 
 /-- In a finite `2`-group, any subgroup whose index divides `2` contains the Frattini subgroup. -/
 private theorem huppert_III_7_5b_frattini_le_of_index_dvd_two
@@ -2076,7 +2053,7 @@ private theorem huppert_III_7_5b_frattini_le_of_index_dvd_two
     simp [htop]
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hcov :=
-      huppert_III_7_5b_covby_top_of_index_eq_prime (p := 2) (G := G) hGp hidx_two
+      covby_top_of_index_eq_prime (p := 2) (G := G) hGp hidx_two
     exact frattini_le_coatom (by simpa [covBy_top_iff] using hcov.1)
 /-- The final order-eight branch in Huppert III.7.5(b).  This is the point where
 Huppert uses the Frattini condition: a noncommutative lifted subgroup of order
@@ -2160,7 +2137,7 @@ private theorem huppert_III_7_5b_noncomm_order_eight_branch
       QuotientGroup.map LM (Subgroup.center M) (MonoidHom.id M) (by simpa using hLM_le_center)
     have hπ_surj : Function.Surjective π := by
       intro y
-      refine Quotient.inductionOn' y ?_
+      refine Quotient.inductionOn y ?_
       intro m
       exact ⟨QuotientGroup.mk' LM m, rfl⟩
     have hcenter_quot_cyclic : IsCyclic (M ⧸ Subgroup.center M) := by
@@ -2501,7 +2478,7 @@ private theorem huppert_III_7_6b_index_eq_two_of_maximal_normal_abelian
       have hbB_not_A_B : bB ∉ A_B := by
         intro hbA
         exact hb_not_A hbA
-      have hA_B_card : Nat.card A_B = Nat.card A := natCard_subgroupOf_eq A B hA_le_B
+      have hA_B_card : Nat.card A_B = Nat.card A := rankThree_card_subgroupOf_eq A B hA_le_B
       have hB_card : Nat.card B = 4 * k := by
         calc
           Nat.card B = Nat.card A_B * A_B.index := (Subgroup.card_mul_index A_B).symm

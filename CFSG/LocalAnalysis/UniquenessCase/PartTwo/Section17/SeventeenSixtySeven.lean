@@ -75,7 +75,7 @@ theorem seventeen_sixtyseven_of_mem_calL5Star
   intro _ _ _ _ _ _ _ hX5
   obtain ⟨e⟩ := hX5.2
   exact Or.inr (Or.inr (Or.inr (Or.inr
-    ⟨2, ⟨1, by norm_num⟩, Or.inl (CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e)⟩)))
+    ⟨2, ⟨1, by norm_num⟩, Or.inl (OddStandard.Seitz77.lieModel_of_alt e)⟩)))
 
 theorem seventeen_sixtyseven_of_mem_calLjStar_of_two_le
     {D : Data G} {V₀ V : Subgroup G} (h42 : R17_42At D V₀ V) :

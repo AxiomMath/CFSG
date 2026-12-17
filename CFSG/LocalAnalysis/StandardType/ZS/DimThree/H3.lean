@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.DimThree.Inner
 public import CFSG.LocalAnalysis.StandardType.ZS.ReflFrame
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,29 +14,9 @@ open CFSG.RankThree.PartOne.LIT (autGL)
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
 
-private lemma a5_orderOf_le_five_z5 (x : alternatingGroup (Fin 5)) : orderOf x ≤ 5 := by
-  have h : ∀ y : alternatingGroup (Fin 5),
-      y ^ 1 = 1 ∨ y ^ 2 = 1 ∨ y ^ 3 = 1 ∨ y ^ 4 = 1 ∨ y ^ 5 = 1 := by
-    decide +kernel
-  rcases h x with h1 | h2 | h3 | h4 | h5
-  · exact (orderOf_le_of_pow_eq_one (by norm_num) h1).trans (by norm_num)
-  · exact (orderOf_le_of_pow_eq_one (by norm_num) h2).trans (by norm_num)
-  · exact (orderOf_le_of_pow_eq_one (by norm_num) h3).trans (by norm_num)
-  · exact (orderOf_le_of_pow_eq_one (by norm_num) h4).trans (by norm_num)
-  · exact orderOf_le_of_pow_eq_one (by norm_num) h5
-
 private lemma a5_pair_z5 :
     ∃ a b : alternatingGroup (Fin 5), a * a = 1 ∧ a ≠ 1 ∧ b * b = 1 ∧ b ≠ 1 ∧
       (a * b) ^ 5 = 1 ∧ a * b ≠ 1 := by
-  decide +kernel
-
-private lemma a5_involution_conj_z5 :
-    ∀ x y : alternatingGroup (Fin 5), x * x = 1 → x ≠ 1 → y * y = 1 → y ≠ 1 →
-      ∃ g : alternatingGroup (Fin 5), g * x * g⁻¹ = y := by
-  decide +kernel
-
-private lemma a5_noncomm_z5 :
-    ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
   decide +kernel
 
 private lemma a5_hatt_z5 :
@@ -43,10 +25,6 @@ private lemma a5_hatt_z5 :
   obtain ⟨a, b, ha, ha1, hb, hb1, hpow, hne⟩ := a5_pair_z5
   let : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   exact ⟨a, b, ha, ha1, hb, hb1, orderOf_eq_prime hpow hne⟩
-
-private lemma a5_ambivalent_z5 :
-    ∀ x : alternatingGroup (Fin 5), ∃ y, y * x * y⁻¹ = x⁻¹ := by
-  decide +kernel
 
 theorem excData_of_alternatingFive (hp : p ≠ 2) (e : U ≃ₗ[ZMod p] (Fin 3 → ZMod p))
     {A : Subgroup (U ≃ₗ[ZMod p] U)} (hR : ReflGen p A) (hI : AbsIrred p A)
@@ -72,16 +50,16 @@ theorem excData_of_alternatingFive (hp : p ≠ 2) (e : U ≃ₗ[ZMod p] (Fin 3 �
   have hleK : ∀ a b : alternatingGroup (Fin 5), a * a = 1 → a ≠ 1 → b * b = 1 → b ≠ 1 →
       orderOf (a * b) ≤ ExcRow.H3.dmax := by
     intro a b _ _ _ _
-    simpa [ExcRow.dmax] using a5_orderOf_le_five_z5 (a * b)
+    simpa [ExcRow.dmax] using orderOf_le_five_alternating_five (a * b)
   have hdec' : ∀ t ∈ A.map (autGL e).toMonoidHom, N1322.IsRefl t →
       ∃ h ∈ H, ∃ z : GL (Fin 3) (ZMod p), (∀ x ∈ H, z * x = x * z) ∧ t = h * z := by
     intro t ht _
     obtain ⟨h, hh, z, _, hzc, htz⟩ := hdec t ht
     exact ⟨h, hh, z, fun x hx => hzc x (hHG hx), htz⟩
   exact excData_of_inner_of_mulEquiv hp e hR hI hHG hirr hdec' e5 ExcRow.H3 hp5 rfl
-    hcardK hZK hcenK a5_noncomm_z5 hleK a5_hatt_z5
+    hcardK hZK hcenK RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian hleK a5_hatt_z5
     (fun a b ha ha1 hb hb1 => by
-      obtain ⟨g, hg⟩ := a5_involution_conj_z5 a b ha ha1 hb hb1
+      obtain ⟨g, hg⟩ := a5_involution_conj a b ha ha1 hb hb1
       exact isConj_iff.mpr ⟨g, hg⟩)
 
 private def rfr_a5v0 : alternatingGroup (Fin 5) :=
@@ -205,7 +183,7 @@ theorem h3Frame_of_alternatingFive (hp : p ≠ 2) (e : U ≃ₗ[ZMod p] (Fin 3 �
   let : Group.IsPerfect H :=
     Group.IsPerfect.ofSurjective (f := e5.symm.toMonoidHom) e5.symm.surjective
   have hnc : ∃ a ∈ H, ∃ b ∈ H, a * b ≠ b * a := by
-    obtain ⟨x, y, hxy⟩ := a5_noncomm_z5
+    obtain ⟨x, y, hxy⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     refine ⟨(e5.symm x : GL (Fin 3) (ZMod p)), (e5.symm x).2,
       (e5.symm y : GL (Fin 3) (ZMod p)), (e5.symm y).2, fun h => hxy ?_⟩
     have h' : (e5.symm x : H) * (e5.symm y : H) = (e5.symm y : H) * (e5.symm x : H) :=
@@ -298,7 +276,7 @@ theorem isConj_inv_of_alternatingFive (hp : p ≠ 2) (e : U ≃ₗ[ZMod p] (Fin 
   obtain ⟨a, haA, haz, ha2⟩ := preimage_central_pow_two_z5 e hcen hzG hzcomm
   have hzz : z * z = 1 := by
     rw [← haz, ← map_mul, ha2, map_one]
-  obtain ⟨y, hy⟩ := a5_ambivalent_z5 (e5 ⟨h, hhH⟩)
+  obtain ⟨y, hy⟩ := a5ob_conj_inv (e5 ⟨h, hhH⟩)
   have hk₀H : (e5.symm y : GL (Fin 3) (ZMod p)) ∈ H := (e5.symm y).2
   have hk₀ : (e5.symm y : GL (Fin 3) (ZMod p)) * h * (e5.symm y : GL (Fin 3) (ZMod p))⁻¹
       = h⁻¹ := by

@@ -6,6 +6,9 @@ import CFSG.FeitThompson.Local.FixedFreeComplementNilpotentSections
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
 import CFSG.FeitThompson.Foundations.AbelianSolvable
 import CFSG.FeitThompson.Local.NilpotentAbelianizationSamePrimes
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,8 +29,8 @@ private noncomputable abbrev mkComp (H : Subgroup L) [H.Normal] : ↥H →* L �
 noncomputable def quotientFactorCommutatorSelfMulEquiv (H : Subgroup L) [H.Normal] :
     Group.Abelianization ↥H ≃* ↥(quotientFactor H ⁅H, H⁆) :=
   (QuotientGroup.quotientMulEquivOfEq
-    (by rw [← commutator_self_subgroupOf_self (H := H),
-      ← ker_mk'_comp_subtype_eq_subgroupOf H ⁅H, H⁆] :
+    (by rw [← commutator_self_subgroupOf_self (S := H),
+      ← ker_mk'_comp_subtype_of_normal H ⁅H, H⁆] :
       _root_.commutator ↥H = (mkComp H).ker)).trans
     ((QuotientGroup.quotientKerEquivRange (mkComp H)).trans
       (MulEquiv.subgroupCongr (range_mk'_comp_subtype_eq_quotientFactor H ⁅H, H⁆)))
@@ -38,11 +41,11 @@ theorem coe_quotientFactorCommutatorSelfMulEquiv_of [H.Normal] (x : ↥H) :
 
 instance isMulCommutative_quotientFactor_commutator_self [H.Normal] :
     IsMulCommutative ↥(quotientFactor H ⁅H, H⁆) :=
-  isMulCommutative_of_mulEquiv (quotientFactorCommutatorSelfMulEquiv H).symm
+  Proofs.isMulComm_of_mulEquiv (quotientFactorCommutatorSelfMulEquiv H).symm
 
 instance isSolvable_quotientFactor_commutator_self [H.Normal] :
     Group.IsSolvable ↥(quotientFactor H ⁅H, H⁆) :=
-  isSolvable_of_isMulCommutative
+  Group.instIsSolvableOfIsMulCommutative
 
 theorem natCard_quotientFactor_commutator_self [H.Normal] :
     Nat.card ↥(quotientFactor H ⁅H, H⁆) = (_root_.commutator ↥H).index := by
@@ -109,18 +112,18 @@ include hL hH hC hHE hbd
 
 theorem nontrivial_quotientFactor_commutator_self_of_isComplement' :
     Nontrivial ↥(quotientFactor H ⁅H, H⁆) := by
-  rw [index_eq_natCard_of_isComplement' hHE] at hbd
+  rw [index_eq_card_of_isComplement' hHE] at hbd
   exact nontrivial_quotientFactor_commutator_self (E := E) hL hH hC hbd
 
 theorem eq_bot_of_normal_lt_quotientFactor_commutator_self_of_isComplement'
     (K : Subgroup (L ⧸ ⁅H, H⁆)) (hK : K.Normal) (hKlt : K < quotientFactor H ⁅H, H⁆) : K = ⊥ := by
-  rw [index_eq_natCard_of_isComplement' hHE] at hbd
+  rw [index_eq_card_of_isComplement' hHE] at hbd
   exact eq_bot_of_normal_lt_quotientFactor_commutator_self (E := E) hL hH hC hbd K hK hKlt
 
 theorem exists_prime_pow_natCard_nonempty_mulEquiv_quotientFactor_of_isComplement' :
     ∃ p a d : ℕ, p.Prime ∧ 1 ≤ a ∧ 1 ≤ d ∧ Nat.card ↥H = p ^ a ∧
       Nonempty (↥(quotientFactor H ⁅H, H⁆) ≃* Multiplicative (Fin d → ZMod p)) := by
-  rw [index_eq_natCard_of_isComplement' hHE] at hbd
+  rw [index_eq_card_of_isComplement' hHE] at hbd
   exact exists_prime_pow_natCard_nonempty_mulEquiv_quotientFactor_commutator_self
     (E := E) hL hH hC hbd
 

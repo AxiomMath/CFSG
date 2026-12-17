@@ -23,7 +23,7 @@ variable {τ : Tag} {K : Type} [Field K]
 theorem inner_ofLattice_eq_sum
     (l : RootWeightSpace τ) (v : Fin τ.rank → ℤ) :
     ⟪ofLattice v, l⟫ = ∑ i, (v i : ℝ) * ⟪ofLattice (Pi.single i 1 : Fin τ.rank → ℤ), l⟫ := by
-  have h := congrArg (innerHom l) (eq_sum_smul_single v)
+  have h := congrArg (innerHom l) (HardMathSupport.Timmesfeld.Tables.T1b.eq_sum_single v)
   rw [map_sum] at h
   refine h.trans (Finset.sum_congr rfl fun i _ => ?_)
   rw [map_zsmul, zsmul_eq_mul]

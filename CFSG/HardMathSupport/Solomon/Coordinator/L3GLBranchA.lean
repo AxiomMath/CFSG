@@ -40,7 +40,7 @@ theorem l3gl_hasOrderThreeLift_branchA (h31 : Lemma31) (h59 : Lemma59) {m : ℕ}
   have hL34' : IsLThreeFour (barOf 3 L ⧸ Subgroup.center (barOf 3 L)) :=
     isLThreeFour_barOf_center hLC hL34
   have hL34'' : IsLThreeFour (barOf 3 L) :=
-    UniquenessMaximal.IsLThreeFour.of_mulEquiv
+    I28_8.isLThreeFour_of_equiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hL34'
   obtain ⟨K, _, _, hK4, ⟨θ₀⟩⟩ := hL34''
   let θ : barOf 3 L ≃* CFSG.Assembly.LowTwoRank.StatedProj

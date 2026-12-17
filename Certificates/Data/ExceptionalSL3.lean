@@ -12,8 +12,6 @@ namespace Glauberman.Dickson
 open Matrix
 open QuadraticAlgebra
 
-instance : Fact (Nat.Prime 3) := ⟨by decide⟩
-
 abbrev ExceptionalSL3 :=
   Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)
 

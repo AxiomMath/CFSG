@@ -141,7 +141,7 @@ private theorem exists_real_bridge_low_family
   ·
     rw [isOrthogonal_iff, hβη, ite_eq_right hj₀]
 
-private theorem reciprocalTypeThreeLowFamilyBound_residual
+public theorem reciprocalTypeThreeLowFamilyBound_residual
     (_h₁ : _root_.CFSG.FeitThompson.Statements.FCH_type_p_actual_bridge_remainder.{u})
     (_h₂ : _root_.CFSG.FeitThompson.Statements.FNI_type_p_elementary_core_structure.{u})
     (_h₃ : _root_.CFSG.FeitThompson.Statements.FNI_type_p_prime_factors.{u})
@@ -174,20 +174,6 @@ end CFSG.FeitThompson
 namespace CFSG.FeitThompson.Proofs
 
 universe u
-
-theorem FPF_reciprocal_type_three_low_family_bound
-    (h₁ : Statements.FCH_type_p_actual_bridge_remainder.{u})
-    (h₂ : Statements.FNI_type_p_elementary_core_structure.{u})
-    (h₃ : Statements.FNI_type_p_prime_factors.{u})
-    (h₄ : Statements.FPF_type_iii_full_support_ti_induction.{u})
-    (h₅ : Statements.FPF_type_iii_iv_core_elementary_chief_kernel_trivial.{u})
-    (h₆ : Statements.FPF_type_iii_iv_second_derived_fitting.{u})
-    (h₇ : Statements.FPF_type_iii_v_extended_dade_support.{u})
-    (h₈ : Statements.FPF_type_iii_v_induced_family_noncoherence.{u})
-    (h₉ : Statements.FPF_type_iii_v_second_factor_prime.{u}) :
-    Statements.FPF_reciprocal_type_three_low_family_bound.{u} :=
-  CFSG.FeitThompson.reciprocalTypeThreeLowFamilyBound_residual
-    h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉
 
 end CFSG.FeitThompson.Proofs
 

@@ -12,16 +12,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
 
 section Pure
 
-theorem map_conj_eq_of_mem {G : Type*} [Group G] (H : Subgroup G) {g : G} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact H.mul_mem (H.mul_mem hg hy) (H.inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem map_conj_pCoreOf_eq {G : Type*} [Group G] (P : Subgroup G) (p : ℕ) {g : G} (hg : g ∈ P) :
     ((CFSG.pCore p P).map P.subtype).map (MulAut.conj g).toMonoidHom =
       (CFSG.pCore p P).map P.subtype := by
@@ -112,7 +102,7 @@ theorem twE6DiagRegularGen_of_longRoot (hQ1 : TwE6LongRootParabolicStructure)
   have hMnorm : ∀ g ∈ twE6LongRootLevi X Xm ⊔ twE6LongRootTorus X Xm,
       (H ⊓ twE6LongRootRadical X).map (MulAut.conj g).toMonoidHom = H ⊓ twE6LongRootRadical X := by
     intro g hg
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_eq_of_mem H (hJTH hg)]
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, GH74.GLS.TwoThin.map_conj_eq_of_mem H (hJTH hg)]
     congr 1
     exact map_conj_pCoreOf_eq (twE6LongRootParabolic X) (ringChar K) (hJTP hg)
   have hXM : X ≤ H ⊓ twE6LongRootRadical X := le_inf (hXS.trans hSH) hXQ

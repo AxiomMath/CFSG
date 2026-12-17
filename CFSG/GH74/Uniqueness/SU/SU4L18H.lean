@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU4L185
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,10 +13,6 @@ namespace CFSG.GH74.Uniqueness.SU.SU4
 open Subgroup
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem orderOf_conj' {G : Type} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
 
 theorem conjSub_bot (g : G) : conjSub g (⊥ : Subgroup G) = ⊥ := by
   ext y
@@ -32,18 +32,6 @@ theorem conjSub_zpowers (g x : G) : conjSub g (zpowers x) = zpowers (g * x * g�
   rw [MonoidHom.map_zpowers]
   rfl
 
-theorem closure_pair_eq (a b : G) : Subgroup.closure ({a, b} : Set G) = zpowers a ⊔ zpowers b := by
-  apply le_antisymm
-  · refine (Subgroup.closure_le _).mpr ?_
-    intro y hy
-    rcases hy with rfl | hy
-    · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
-    · rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-  · exact sup_le (Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)))
-      (Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)))
-
 section Finite
 
 variable [Finite G]
@@ -53,8 +41,8 @@ theorem Conf181.conj {X V S K : Subgroup G} {x z : G} (h : Conf181 X V x z S K) 
     Conf181 X (conjSub m V) (m * x * m⁻¹) (m * z * m⁻¹) (conjSub m S) (conjSub m K) where
   x_mem := mem_conjSub_of_mem h.x_mem
   z_mem := mem_conjSub_of_mem h.z_mem
-  hx := by rw [orderOf_conj']; exact h.hx
-  hz := by rw [orderOf_conj']; exact h.hz
+  hx := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact h.hx
+  hz := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact h.hz
   gen := by rw [h.gen, conjSub_sup, conjSub_zpowers, conjSub_zpowers]
   syl := by
     have := h.syl.conj m
@@ -128,7 +116,7 @@ theorem Conf18H.of_conf181 {S : Sylow 2 G} {M V K : Subgroup G} {x z : G}
     (hc : Conf181 M V x z (S : Subgroup G) K) : Conf18H S M V x z where
   S_le := hSM
   iso := hV
-  gen := by rw [closure_pair_eq]; exact hc.gen
+  gen := by rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]; exact hc.gen
   hx := hc.hx
   hz := hc.hz
   K_ex := ⟨K, hc.K_le, hc.K_inf, hc.K_sup, hc.z_K, hc.K_inv⟩

@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7EndNormal
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailSylow
 public import CFSG.GroupTheory.TISylowLocal
 public import CFSG.LargeExtraspecial.S111SHCor3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -35,7 +36,7 @@ private theorem exists_sylow_bar_LB_le_normalizer [(Q.subgroupOf M).Normal]
   intro s hs
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) s
   have hyN : (y : G) ∈ Subgroup.normalizer (LB M Q B : Set G) :=
-    mem_normalizer_of_mk_mem_normalizer_bar (le_sup_left : Q ≤ LB M Q B) hc.LB_le_M y (hSN hs)
+    mem_normalizer_of_mk_mem_normalizer (le_sup_left : Q ≤ LB M Q B) hc.LB_le_M y (hSN hs)
   have hyX : (y : G) ∈ Subgroup.normalizer (X : Set G) :=
     IsSaturated101.mem_normalizer_of_mem_normalizer_LB H hX hsat (IsRootB.self (M := M)) hBX
       y.2 hyN
@@ -64,7 +65,7 @@ theorem IsSaturated101.exists_central_O2 [(Q.subgroupOf M).Normal] (h34 : Stroth
     exact IsSaturated101.bar_LB_inf_pCore_ne_bot h34 H hX hsat hBX
   have hSA : (S : Subgroup (Mbar M Q)) ≤ Subgroup.normalizer (A : Set (Mbar M Q)) := by
     intro s hs
-    exact CFSG.RankThree.GroupTheory.SteinbergBY.mem_normalizer_inf (hSN hs)
+    exact mem_normalizer_inf_of_mem (hSN hs)
       ((CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 2
         (bar M Q (M ⊓ Subgroup.normalizer (X : Set G)))) (Subgroup.le_normalizer (hSX hs)))
   obtain ⟨t, htA, ht1, htS, htcc⟩ := endg_exists_sylow_central hA2 hA1 S hSA
@@ -211,7 +212,7 @@ private theorem wclSet_subset_pCore_centralizer [(Q.subgroupOf M).Normal]
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) m
   rcases IsSaturated101.inf_eq hc hX.1 hsat g.2 with hZ | hXg
   · exact (false_of_inf_eq_Z h34 H hX hsat hBX ht ht1 g hZ hym).elim
-  · have hgN : (g : G) ∈ Subgroup.normalizer (X : Set G) := conjSubgroup_eq_self_iff.mp hXg
+  · have hgN : (g : G) ∈ Subgroup.normalizer (X : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hXg
     refine ⟨conj_mem_pCore_of_mem_normalizer g hgN htO, ?_⟩
     refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
     exact conj_centralizes_pCore_of_mem_normalizer hOS htc g hgN hz

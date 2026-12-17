@@ -6,6 +6,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.L2SecDim
 import CFSG.Quasithin.EmptyFaithful.S1421QA19Stage
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P1Gen
 public import CFSG.GH74.QTGen4.DSGen4.Statements
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -127,7 +128,7 @@ private theorem false_of_trivial_on_quotients {V Z W L : Subgroup G} {m : ℕ}
   let q : ↥L →* X := QuotientGroup.mk' (CFSG.pCore 2 ↥L)
   have hNmap : (N.map q).Normal := hNnormal.map q (QuotientGroup.mk'_surjective _)
   have hXsimple : IsSimpleGroup X :=
-    CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot (by omega) hquot
+    Stroth.Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot (by omega) hquot
   rcases hXsimple.eq_bot_or_eq_top_of_normal (N.map q) with hbot | htop
   ·
     have hsqX : ∀ y : X, y ^ 2 = 1 := by
@@ -139,7 +140,7 @@ private theorem false_of_trivial_on_quotients {V Z W L : Subgroup G} {m : ℕ}
       have h1 : q (x ^ 2) = 1 := Subgroup.mem_bot.mp hx2
       rwa [map_pow] at h1
     have hcomm : IsMulCommutative X :=
-      CFSG.BenderSuzuki.isMulCommutative_of_forall_sq_one hsqX
+      isMulCommutative_of_forall_sq_one hsqX
     have hprime : (Nat.card X).Prime := (Group.is_simple_iff_prime_card).mp hXsimple
     exact CFSG.Quasithin.QA19.not_prime_card_isL2Quot hm hquot hprime
   ·

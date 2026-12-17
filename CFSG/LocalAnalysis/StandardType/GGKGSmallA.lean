@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGKGTag
 public import CFSG.LocalAnalysis.StandardType.GGKGOrd
 public import CFSG.LocalAnalysis.StandardType.GGTCJHolds
 import all CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011LabUniq
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -19,13 +21,6 @@ private theorem kgsa_two_adic {N a m b : ℕ} (hN : N = 2 ^ a * m) (hm : Odd m)
   have h2 : 2 ^ b ∣ 2 ^ a := hcop.dvd_of_dvd_mul_right hb
   exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp h2
 
-private theorem kgsa_odd_two_pow_sub_one {f : ℕ} (hf : 0 < f) : Odd (2 ^ f - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow
-    (even_iff_two_dvd.mpr (dvd_pow_self 2 hf.ne')) odd_one
-
-private theorem kgsa_odd_two_pow_add_one {f : ℕ} (hf : 0 < f) : Odd (2 ^ f + 1) :=
-  Even.add_odd (even_iff_two_dvd.mpr (dvd_pow_self 2 hf.ne')) odd_one
-
 private theorem kgsa_ordSuzuki_eq (n : ℕ) :
     ordSuzuki (2 ^ n) = 2 ^ (2 * n) * ((2 ^ (2 * n) + 1) * (2 ^ n - 1)) := by
   rw [ordSuzuki]
@@ -38,16 +33,6 @@ private theorem kgsa_ordG2_eq (n : ℕ) :
   have h6 : (2 ^ n) ^ 6 = 2 ^ (6 * n) := by rw [← pow_mul, Nat.mul_comm n 6]
   have h2 : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, Nat.mul_comm n 2]
   rw [h6, h2, mul_assoc]
-
-private theorem kgsa_g2der_eq {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab)
-    (hg : lab.tag = .G2der) : lab = ⟨.G2der, 0, 1⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  dsimp only at hg
-  subst hg
-  simp only [LargeEvenInLambda2] at hl
-  obtain ⟨-, hr, hn⟩ := hl
-  subst hr hn
-  rfl
 
 theorem kgSmallA_holds :
     KGSimpleOn fun lab : GLALabel =>
@@ -86,7 +71,7 @@ theorem kgSmallA_holds :
         2 ^ (2 * lab.n) * ((2 ^ (2 * lab.n) + 1) * (2 ^ lab.n - 1)) := by
       rw [hcardSbot, hcardZ, kgsa_ordSuzuki_eq]
     have hodd : Odd ((2 ^ (2 * lab.n) + 1) * (2 ^ lab.n - 1)) :=
-      (kgsa_odd_two_pow_add_one (by omega)).mul (kgsa_odd_two_pow_sub_one (by omega))
+      (ggoOddTwoPowAddOne (by omega)).mul (Timmesfeld.Orders.odd_two_pow_sub_one (by omega))
     have hb := kgsa_two_adic hN hodd hdvdS
     have hk2 : 9 ≤ k ^ 2 := by
       have h := Nat.pow_le_pow_left hk 2
@@ -111,7 +96,7 @@ theorem kgSmallA_holds :
         2 ^ (6 * lab.n) * ((2 ^ (6 * lab.n) - 1) * (2 ^ (2 * lab.n) - 1)) := by
       rw [hcardSbot, hcardZ, kgsa_ordG2_eq]
     have hodd : Odd ((2 ^ (6 * lab.n) - 1) * (2 ^ (2 * lab.n) - 1)) :=
-      (kgsa_odd_two_pow_sub_one (by omega)).mul (kgsa_odd_two_pow_sub_one (by omega))
+      (Timmesfeld.Orders.odd_two_pow_sub_one (by omega)).mul (Timmesfeld.Orders.odd_two_pow_sub_one (by omega))
     have hb := kgsa_two_adic hN hodd hdvdS
     have hk2 : 9 ≤ k ^ 2 := by
       have h := Nat.pow_le_pow_left hk 2
@@ -120,10 +105,10 @@ theorem kgSmallA_holds :
     have h9 : lab.n * 9 ≤ f * k ^ 2 := Nat.mul_le_mul hnlef hk2
     omega
   ·
-    have hlab_eq : lab = ⟨.G2der, 0, 1⟩ := kgsa_g2der_eq hlab hG2der
+    have hlab_eq : lab = ⟨.G2der, 0, 1⟩ := TableCRes.tcDict_label_G2der hlab hG2der
     have hM' : MarkedModel (⟨.G2der, 0, 1⟩ : LargeEvenLabel) (S ⧸ Subgroup.center S) := by
       simpa [hlab_eq] using hM
-    have hcardZ : Nat.card (S ⧸ Subgroup.center S) = 6048 := card_of_G2der hM'
+    have hcardZ : Nat.card (S ⧸ Subgroup.center S) = 6048 := TableCRes.tcDict_card_G2der hM'
     have h5K : 5 ∣ Nat.card (K ⧸ Subgroup.center K) := kg_five_dvd_card_C hk hlabK
     have h5S : 5 ∣ Nat.card S :=
       h5K.trans ((Subgroup.card_quotient_dvd_card (Subgroup.center K)).trans

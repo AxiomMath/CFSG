@@ -12,6 +12,9 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.QuaternionEightCentralizer
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentLinUnitParabGroup
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -24,11 +27,6 @@ section General
 
 variable {X : Type*} [Group X] [Finite X]
 
-private theorem exists_involution_of_even_card {L : Subgroup X} (hL : Even (Nat.card L)) :
-    ∃ t ∈ L, orderOf t = 2 := by
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := L) 2 (even_iff_two_dvd.mp hL)
-  exact ⟨t, t.2, (Subgroup.orderOf_coe t).trans ht⟩
-
 private theorem le_of_conj_commute_of_mem_stronglyEmbedded {H' L : Subgroup X}
     (hH' : fusionStronglyEmbedded H') {t : X} (htH' : t ∈ H') (htL : t ∈ L)
     (ht : orderOf t = 2) (hL : Even (Nat.card L)) {g0 : X}
@@ -38,7 +36,7 @@ private theorem le_of_conj_commute_of_mem_stronglyEmbedded {H' L : Subgroup X}
   have hLg0even : Even (Nat.card (L.map (MulAut.conj g0).toMonoidHom)) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g0).injective]
     exact hL
-  obtain ⟨u, huLg, huord⟩ := exists_involution_of_even_card hLg0even
+  obtain ⟨u, huLg, huord⟩ := exists_involution_mem_of_even hLg0even
   have hLC : L ≤ Subgroup.centralizer ((L.map (MulAut.conj g0).toMonoidHom : Subgroup X) : Set X) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp (hcomm g0 hg0)
   have hLgC : L.map (MulAut.conj g0).toMonoidHom ≤ Subgroup.centralizer (L : Set X) :=
@@ -66,7 +64,7 @@ private theorem exists_stronglyEmbedded_conj_le {H L : Subgroup X}
     {g0 : X} (hg0 : L.map (MulAut.conj g0).toMonoidHom ≠ L) :
     ∃ H' : Subgroup X, fusionStronglyEmbedded H' ∧ ∃ t : X, t ∈ H' ∧ t ∈ L ∧
       orderOf t = 2 ∧ L ≤ H' := by
-  obtain ⟨t, htL, ht⟩ := exists_involution_of_even_card hL
+  obtain ⟨t, htL, ht⟩ := exists_involution_mem_of_even hL
   obtain ⟨S⟩ : Nonempty (Sylow 2 H) := inferInstance
   obtain ⟨P, hP⟩ := (CFSG.StronglyEmbedded.SteinbergBK.strongly_embedded_sylow_inheritance
     (show CFSG.IsStronglyEmbedded H from hH)).1 S
@@ -284,26 +282,10 @@ private theorem exists_two_involutions_of_four_group {A : Subgroup X}
   · exact orderOf_eq_prime (by simpa [pow_two] using hA2 a) ha1
   · exact orderOf_eq_prime (by simpa [pow_two] using hA2 b) hb1
 
-private theorem eq_of_orderOf_eq_two_of_isCyclic {S : Type*} [Group S] [Finite S] [IsCyclic S]
-    {x y : S} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  let Hx : Subgroup S := Subgroup.zpowers x
-  let Hy : Subgroup S := Subgroup.zpowers y
-  have hcardx : Nat.card Hx = 2 := by rw [Nat.card_zpowers, hx]
-  have hcardy : Nat.card Hy = 2 := by rw [Nat.card_zpowers, hy]
-  have heq : Hx = Hy := (IsCyclic.subgroup_eq_iff_card_eq).mpr (hcardx.trans hcardy.symm)
-  have hxmem : x ∈ Hy := by rw [← heq]; exact Subgroup.mem_zpowers x
-  have hx1 : x ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hx
-    omega
-  rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hy).mp hxmem with h | h
-  · exact absurd h hx1
-  · exact h
-
 private theorem eq_of_orderOf_eq_two_of_quaternion {n : ℕ} [NeZero n]
     {x y : QuaternionGroup n} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  rw [CFSG.BrauerSuzuki.Helpers.quat_unique_order_two hx,
-    CFSG.BrauerSuzuki.Helpers.quat_unique_order_two hy]
+  rw [quaternionGroup_eq_a_of_orderOf_eq_two hx,
+    quaternionGroup_eq_a_of_orderOf_eq_two hy]
 
 private theorem false_of_sylow_cyclic_or_quaternion {S : Sylow 2 X}
     (hS : IsCyclic (S : Subgroup X) ∨
@@ -311,7 +293,7 @@ private theorem false_of_sylow_cyclic_or_quaternion {S : Sylow 2 X}
     {x y : S} (hx : orderOf x = 2) (hy : orderOf y = 2) (hxy : x ≠ y) : False := by
   rcases hS with hcyc | ⟨r, -, ⟨eQ⟩⟩
   · have : IsCyclic (S : Subgroup X) := hcyc
-    exact hxy (eq_of_orderOf_eq_two_of_isCyclic hx hy)
+    exact hxy (eq_of_orderOf_two_of_isCyclic hx hy)
   · have hN0 : 2 ^ (r - 2) ≠ 0 := pow_ne_zero _ (by norm_num)
     have : NeZero (2 ^ (r - 2)) := ⟨hN0⟩
     have hx' : orderOf (eQ x) = 2 := by rw [MulEquiv.orderOf_eq]; exact hx
@@ -376,7 +358,7 @@ private theorem twoElements_not_le_center {L : Subgroup X} [L.Normal]
     (hO : ∀ K : Subgroup X, K.Normal → IsPGroup 2 K → K = ⊥)
     (hle : twoElements L ≤ Subgroup.center L) : False := by
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨tX, htXL, htXord⟩ := exists_involution_of_even_card hLeven
+  obtain ⟨tX, htXL, htXord⟩ := exists_involution_mem_of_even hLeven
   let t : ↥L := ⟨tX, htXL⟩
   have htord : orderOf t = 2 := by
     change orderOf (⟨tX, htXL⟩ : ↥L) = 2
@@ -410,7 +392,7 @@ private theorem twoElements_eq_top_of_isQuasisimple {L : Subgroup X} [L.Normal]
     (hO : ∀ K : Subgroup X, K.Normal → IsPGroup 2 K → K = ⊥) : twoElements L = ⊤ := by
   have hLopen : CFSG.Open.IsQuasisimple L :=
     ⟨@Group.IsPerfect.commutator_eq_top L _ hL.1, hL.2.1⟩
-  rcases CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.LinUnitParab.normal_eq_top_or_le_center
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal
     hLopen (twoElements_normal L) with htop | hle
   · exact htop
   · exact False.elim (twoElements_not_le_center hL hLeven hO hle)
@@ -547,7 +529,7 @@ private theorem inf_le_center_map_of_normal {L M : Subgroup X} [L.Normal] [M.Nor
   have hnormal : (M.subgroupOf L).Normal :=
     Subgroup.Normal.subgroupOf (inferInstance : M.Normal) L
   have hcase : M.subgroupOf L = ⊤ ∨ M.subgroupOf L ≤ Subgroup.center L :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.LinUnitParab.normal_eq_top_or_le_center
+    LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal
       hLopen hnormal
   have hmaple : (M.subgroupOf L).map L.subtype ≤ (Subgroup.center L).map L.subtype := by
     rcases hcase with htop | hle
@@ -601,23 +583,15 @@ private theorem le_center_of_le_centralizer_of_eq_top {L M : Subgroup X}
     exact Subgroup.map_center_eq (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X)
   rwa [hmap] at hMleZmap
 
-private theorem exists_not_commute_of_perfect {G : Type*} [Group G] [Nontrivial G]
-    (hperf : Group.IsPerfect G) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let : IsMulCommutative G := ⟨⟨fun a b => h a b⟩⟩
-  have : Group.IsPerfect G := hperf
-  exact (Group.IsPerfect.not_isMulCommutative G) inferInstance
-
 private theorem center_le_of_fusionIsBenderGroup {M : Subgroup X} [M.Normal]
     (hB : fusionIsBenderGroup (X ⧸ M)) (hperf : Group.IsPerfect (X ⧸ M)) :
     Subgroup.center X ≤ M := by
   have hsimple : IsSimpleGroup (X ⧸ M) :=
     CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
   have hnc : ∃ a b : X ⧸ M, a * b ≠ b * a :=
-    exists_not_commute_of_perfect hperf
+    exists_ne_comm_of_isPerfect hperf
   have hcenterbot : Subgroup.center (X ⧸ M) = ⊥ :=
-    CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnc
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
   have hmaple : Subgroup.map (QuotientGroup.mk' M) (Subgroup.center X) ≤
       Subgroup.center (X ⧸ M) := by
     rintro y ⟨z, hz, rfl⟩

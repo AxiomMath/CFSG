@@ -16,11 +16,6 @@ private lemma comap_le_of_le_map_E01 {G G' : Type} [Group G] [Group G'] (f : G �
   rw [← hf hyx]
   exact hy
 
-private lemma isSLn_of_mulEquiv_E01 {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsSLn X n a) : IsSLn Y n a := by
-  obtain ⟨K, hKf, hKfin, hcard, ⟨e'⟩⟩ := h
-  exact ⟨K, hKf, hKfin, hcard, ⟨e.symm.trans e'⟩⟩
-
 private lemma kAdjData_comap_E01 {G G' : Type} [Group G] [Group G'] (f : G →* G')
     (hf : Function.Injective f) {t : G} {r m : ℕ} {X' : Subgroup G'} (hX' : X' ≤ f.range)
     (h : IsSLn ↥X' 2 m ∧ f t ∈ Subgroup.normalizer (X' : Set G') ∧
@@ -33,7 +28,7 @@ private lemma kAdjData_comap_E01 {G G' : Type} [Group G] [Group G'] (f : G →* 
   have hiso : ↥(X'.comap f) ≃* ↥X' :=
     (Subgroup.equivMapOfInjective (X'.comap f) f hf).trans
       (MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self hX'))
-  refine ⟨isSLn_of_mulEquiv_E01 hiso.symm hSL, ?_, ?_⟩
+  refine ⟨isSLn_of_mulEquiv_A01 hiso.symm hSL, ?_, ?_⟩
   · rw [Subgroup.mem_normalizer_iff]
     intro x
     rw [Subgroup.mem_comap, Subgroup.mem_comap]

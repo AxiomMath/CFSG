@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611Def
 public import Certificates.Data.Kernel.Fin76bAutTab
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma69Def
+import CFSG.Init.Core
 
 public section
 
@@ -53,15 +54,15 @@ theorem eCnt_eq_card (n : ℕ) (f : ℕ → Bool) :
 theorem eKind_iff {ET : ℕ → ℕ} {s k : ℕ} :
     eKind ET s k = true ↔ eMul ET k k = s ∧ k ≠ 0 ∧ k ≠ 21 := by
   unfold eKind
-  rw [bAnd_eq, Bool.and_eq_true, beq_t, bIf_eq, bIf_eq]
+  rw [bAnd_eq, Bool.and_eq_true, beq_eq_true, bIf_eq, bIf_eq]
   by_cases h0 : k = 0
-  · rw [ite_eq_left (beq_t.2 h0)]
+  · rw [ite_eq_left (beq_eq_true.2 h0)]
     simp [h0]
-  · rw [ite_eq_right (by rw [beq_t]; exact h0)]
+  · rw [ite_eq_right (by rw [beq_eq_true]; exact h0)]
     by_cases h21 : k = 21
-    · rw [ite_eq_left (beq_t.2 h21)]
+    · rw [ite_eq_left (beq_eq_true.2 h21)]
       simp [h21]
-    · rw [ite_eq_right (by rw [beq_t]; exact h21)]
+    · rw [ite_eq_right (by rw [beq_eq_true]; exact h21)]
       simp [h0, h21]
 
 theorem eNcm_iff {ET : ℕ → ℕ} {y x : ℕ} : eNcm ET y x = true ↔ eMul ET y x ≠ eMul ET x y := by
@@ -79,9 +80,9 @@ theorem eAnti_iff {ET : ℕ → ℕ} {a b : ℕ} :
   rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, bIf_eq]
   by_cases hc : Nat.beq (eMul ET a b) (eMul ET b a) = true
   · rw [ite_eq_left hc]
-    simp [beq_t.1 hc]
+    simp [beq_eq_true.1 hc]
   · rw [ite_eq_right hc]
-    have hc' : eMul ET a b ≠ eMul ET b a := fun e => hc (beq_t.2 e)
+    have hc' : eMul ET a b ≠ eMul ET b a := fun e => hc (beq_eq_true.2 e)
     simp [hc']
 
 theorem e69TabK_spec {ET : ℕ → ℕ} (h : e69TabK ET = true) :
@@ -92,11 +93,11 @@ theorem e69TabK_spec {ET : ℕ → ℕ} (h : e69TabK ET = true) :
           eCnt 32 (fun y => Nat.beq (eMul ET y y) 21 && eNcm ET y x) = 8 := by
   unfold e69TabK at h
   rw [bAnd_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, allN_iff,
-    allN_iff, beq_t, beq_t] at h
+    allN_iff, beq_eq_true, beq_eq_true] at h
   obtain ⟨hz, h10, h20, hx⟩ := h
   refine ⟨hz, h10, h20, fun x hx32 hk => ?_⟩
   have h1 := hx x hx32
-  rw [bIf_eq, ite_eq_left hk, bAnd_eq, Bool.and_eq_true, beq_t, beq_t] at h1
+  rw [bIf_eq, ite_eq_left hk, bAnd_eq, Bool.and_eq_true, beq_eq_true, beq_eq_true] at h1
   simpa only [bAnd_eq] using h1
 
 section Sq
@@ -108,7 +109,7 @@ theorem sq_hit {ψ : MulAut H} {p : ℕ} (hψ : ∀ a < 32, sg R ψ a = eG p a) 
     (h : eSqHit p c k = true) : (ψ * ψ) (elt c) = elt k := by
   have e1 : sg R ψ (sg R ψ c) = k := by
     rw [hψ _ hc, hψ _ (by rw [← hψ _ hc]; exact sg_lt R ψ _)]
-    exact beq_t.1 h
+    exact beq_eq_true.1 h
   rw [← sg_elt R (ψ * ψ) c, sg_mul, e1]
 
 theorem orbit_of_root {A : Subgroup (MulAut H)} {c : ℕ} {p : ℕ → Prop}
@@ -143,7 +144,7 @@ theorem ePairK_spec {np : ℕ} {PA PB PI : ℕ → ℕ} (h : ePairK ET cnt T np 
       (q + 1 < np → 32 * PA q + PB q < 32 * PA (q + 1) + PB (q + 1)) ∧ PI q < cnt ∧
       eSqHit (T (PI q)) (PA 0) (PA q) = true ∧ eSqHit (T (PI q)) (PB 0) (PB q) = true := by
   unfold ePairK at h
-  rw [bAnd_eq, Bool.and_eq_true, beq_t, allN_iff] at h
+  rw [bAnd_eq, Bool.and_eq_true, beq_eq_true, allN_iff] at h
   refine ⟨h.1, fun q hq => ?_⟩
   have h1 := h.2 q hq
   simp only [strictB_eq, bAnd_eq, Bool.and_eq_true] at h1
@@ -319,7 +320,7 @@ theorem mem_of_gen {S k f : ℕ} (hS : ∀ j < k, eG S j < 32) (hgen : eGenK ET 
       change Good (strictN (eGenReach ET S k f) (fun X => eGenStep ET S k X))
       rw [strictN_eq]
       exact hstep _ ih
-  have hfull : eGenReach ET S k f = 2 ^ 32 - 1 := beq_t.1 hgen
+  have hfull : eGenReach ET S k f = 2 ^ 32 - 1 := beq_eq_true.1 hgen
   intro a ha
   refine (hreach f a ?_).2
   rw [hfull, Nat.testBit_two_pow_sub_one]
@@ -360,7 +361,7 @@ theorem eFacts69_of_checks {T W2 W4 : ℕ → ℕ} {c2 c4 : ℕ} (hrec : RecOK.{
     exact ncard_label hL (P := fun e => e * e = 1 ∧ e ≠ 1 ∧ e ≠ t) fun k hk => lab_two hL hET hk
   · rw [← h20, eCnt_eq_length]
     exact ncard_label hL (P := fun e => e * e = t) fun k hk =>
-      (lab_sq_t hL hET hk).trans beq_t.symm
+      (lab_sq_t hL hET hk).trans beq_eq_true.symm
   · obtain ⟨k, hk, rfl⟩ := hL.surj x hx
     rw [← (hanti k hk ((lab_two hL hET hk).1 ⟨hx1, hx2, hx3⟩)).1, eCnt_eq_length]
     refine ncard_label hL
@@ -370,7 +371,7 @@ theorem eFacts69_of_checks {T W2 W4 : ℕ → ℕ} {c2 c4 : ℕ} (hrec : RecOK.{
   · obtain ⟨k, hk, rfl⟩ := hL.surj x hx
     rw [← (hanti k hk ((lab_two hL hET hk).1 ⟨hx1, hx2, hx3⟩)).2, eCnt_eq_length]
     refine ncard_label hL (P := fun e => e * e = t ∧ e * eltE k ≠ eltE k * e) fun j hj => ?_
-    rw [Bool.and_eq_true, beq_t, ← lab_sq_t hL hET hj, ← lab_ncm hL hET hj hk]
+    rw [Bool.and_eq_true, beq_eq_true, ← lab_sq_t hL hET hj, ← lab_ncm hL hET hj hk]
   · obtain ⟨a, ha, rfl⟩ := R.surj x
     obtain ⟨b, hb, rfl⟩ := R.surj y
     rw [helt a ha] at hx1 hx2 hx3

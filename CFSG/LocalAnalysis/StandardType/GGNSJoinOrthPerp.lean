@@ -6,6 +6,7 @@ public import TauCeti.LinearAlgebra.QuadraticForm.Witt.Extension
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesDecomp
 public import TauCeti.LinearAlgebra.QuadraticForm.Witt.Decomposition
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Radical
 
 public section
 
@@ -19,40 +20,6 @@ open TauCeti
 open QuadraticMap
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem nsPerp_radical_restrict_polar {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V} {W : Submodule (ZMod 3) V} {x : W}
-    (hx : x ∈ (Q.restrict W).radical) (y : W) : polar Q (x : V) (y : V) = 0 := by
-  have hx1 : Q (x : V) = 0 := (QuadraticMap.mem_radical_iff'.mp hx).1
-  have hkey : Q ((x : V) + (y : V)) = Q (y : V) :=
-    (QuadraticMap.mem_radical_iff'.mp hx).2 y
-  rw [QuadraticMap.map_add Q (x : V) (y : V), hx1, zero_add] at hkey
-  have h : Q (y : V) + polar Q (x : V) (y : V) = Q (y : V) + 0 := by rw [hkey, add_zero]
-  exact add_left_cancel h
-
-private theorem nsPerp_restrict_nondegenerate_isotropic_pair {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V} {x u : V} (hqx : Q x = 0)
-    (hpol : polar Q x u ≠ 0) :
-    (Q.restrict (Submodule.span (ZMod 3) ({x, u} : Set V))).Nondegenerate := by
-  rw [QuadraticMap.nondegenerate_iff_radical_eq_bot]
-  rw [Submodule.eq_bot_iff]
-  intro z hz
-  obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp z.2
-  have hzx : polar Q x (z : V) = 0 := by
-    rw [polar_comm]
-    exact nsPerp_radical_restrict_polar hz ⟨x, Submodule.subset_span (by simp)⟩
-  have hb : b = 0 := by
-    have h : polar Q x (z : V) = 0 := hzx
-    rw [← hab, polar_add_right, polar_smul_right, polar_smul_right, polar_self, hqx] at h
-    simp only [smul_zero, mul_zero, zero_add, smul_eq_mul] at h
-    exact (mul_eq_zero.mp h).resolve_right hpol
-  have hzu : polar Q (z : V) u = 0 :=
-    nsPerp_radical_restrict_polar hz ⟨u, Submodule.subset_span (by simp)⟩
-  have ha : a = 0 := by
-    rw [← hab, hb, zero_smul, add_zero, polar_smul_left, smul_eq_mul] at hzu
-    exact (mul_eq_zero.mp hzu).resolve_right hpol
-  apply Subtype.ext
-  simp [← hab, ha, hb]
 
 private theorem nsPerp_linearIndependent_isotropic_pair {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V} {x u : V} (hx : x ≠ 0)

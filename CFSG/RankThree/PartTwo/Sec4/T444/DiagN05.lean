@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagRankI22
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem ys03_N05_three_dvd_center_J {G : Type} [Group G] [Finite G] {A M H : Sub
   have hXY : ∀ x ∈ L.map (starQuot G), ∀ y ∈ J.map (starQuot G), Commute x y := by
     rcases CFSG.LocalCores.distinct_components_commute hLc hJc with hEq | hcomm
     · exact absurd (le_of_eq hEq.symm) hJL
-    · exact ys03_I22_commute_of_bot hcomm
+    · exact i2_commute_of_bot hcomm
   obtain ⟨x, hx⟩ : ∃ x : ↥(Subgroup.center ↥(L.map (starQuot G))), orderOf x = 3 :=
     exists_prime_orderOf_dvd_card' 3 (dvd_of_eq hZ3.symm)
   have hyJ : x.1.1 ∈ J.map (starQuot G) :=

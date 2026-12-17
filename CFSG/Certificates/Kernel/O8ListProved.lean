@@ -2,14 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.O8EnumDefs
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitNative
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
 namespace CFSG.KC.O8
 
 open CFSG.EvenSmallLie.OmegaEight.Stage2 CFSG.EvenSmallLie.OmegaEight.N3Split CFSG.KLie.CT
-
-private theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
 
 private theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
@@ -31,15 +30,6 @@ private theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ 
     · intro h
       exact ⟨h n (by omega), fun i hi => h i (by omega)⟩
 
-private theorem nbeq_eq (a b : ℕ) : (a == b) = decide (a = b) := by
-  rw [Bool.eq_iff_iff]
-  simp
-
-private theorem card_filter_range (n : ℕ) (p : ℕ → Prop) [DecidablePred p] :
-    ((Finset.range n).filter p).card = ((List.range n).filter fun i => decide (p i)).length := by
-  rw [Finset.card_def, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card]
-
 theorem decE_toList_proved (D : Nat → Nat) (m : Nat) :
     (decE D m).keys.toList = (List.range m).map (enKey D) := by
   apply List.ext_getElem
@@ -57,13 +47,13 @@ theorem contains_decE_eq_proved (D : Nat → Nat) (m k : Nat) :
     apply Bool.eq_false_iff.2
     intro h
     have := allN_iff.1 h i (List.mem_range.1 hi)
-    simp [notB_eq] at this
+    simp [PA.ctNotB_eq] at this
   · intro h
     by_contra hne
     apply Bool.eq_false_iff.1 h
     apply allN_iff.2
     intro i hi
-    rw [notB_eq, Bool.not_eq_true']
+    rw [PA.ctNotB_eq, Bool.not_eq_true']
     apply Bool.eq_false_iff.2
     intro he
     exact hne ⟨i, List.mem_range.2 hi, Nat.eq_of_beq_eq_true he⟩
@@ -76,15 +66,15 @@ theorem contains_decE_proved {D : Nat → Nat} {m k : Nat} (h : enNotMemK D m k 
 theorem commCount_eq_proved (E : Enum) (s : ℕ) : commCount E s =
     ((List.range E.keys.size).filter fun i =>
       mulK (E.keys.getD i 0) s == mulK s (E.keys.getD i 0)).length := by
-  rw [commCount, card_filter_range]
-  simp only [nbeq_eq]
+  rw [commCount, card_filter_range']
+  simp only [beq_dec]
 
 theorem kerOn_eq_proved (E : Enum) (s : ℕ) (vs : List ℕ) : kerOn E s vs =
     ((List.range E.keys.size).filter fun i =>
       mulK (E.keys.getD i 0) s == mulK s (E.keys.getD i 0) &&
         fixesOn vs (E.keys.getD i 0)).length := by
-  rw [kerOn, card_filter_range]
-  simp only [nbeq_eq, Bool.decide_and, Bool.decide_eq_true]
+  rw [kerOn, card_filter_range']
+  simp only [beq_dec, Bool.decide_and, Bool.decide_eq_true]
 
 theorem candB_false_of_zfix_proved {E : Enum} {s : ℕ} {vs : List ℕ} (hlen : 3 ≤ vs.length)
     (hnd : vs.Nodup) (hfix : vs.all (fun v => decide (v < 4096) && mulVecK s v == v) = true)

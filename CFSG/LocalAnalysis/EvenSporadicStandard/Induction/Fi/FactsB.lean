@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.FactsRow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.EngRowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.NoUp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Even
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -58,7 +60,7 @@ theorem reachRow_fi22K (pf : FiPinned) (hyp12 : Hyp12Fi)
   K_not_sporadic := fun X _ hX s hs hXs => by
     rcases hSU s hs with rfl | rfl
     · exact not_isSporadic_of_card_ne (k3_card_cq hX) pinCard23 (by norm_num) hXs
-    · exact not_isSporadic_of_card_ne (k3_card_cq hX) pinCard24 (by norm_num) hXs
+    · exact not_isSporadic_of_card_ne (k3_card_cq hX) fi24_card (by norm_num) hXs
   K_odd_lo := fun X _ hX hodd _ _ => absurd hodd (Nat.not_odd_iff_even.2 (k3_even_center hX))
   lo := Or.inl fun s hs X Y _ _ hX hY => by
     rcases List.mem_singleton.1 hs with rfl
@@ -76,7 +78,7 @@ theorem reachRow_fi22K (pf : FiPinned) (hyp12 : Hyp12Fi)
   rank := fun X _ _ hq hR hodd => by
     rcases hR with h | h | h
     · have hev22 : Even (Nat.card (X ⧸ center X)) := by
-        rw [card_of_isSporadic pinCard22 h]
+        rw [card_of_isSporadic fi22_card h]
         exact ⟨32280875827200, by norm_num⟩
       exact three_le_pRank_of_fixesElem (by norm_num) (hfix X hq.1 h) hev22
     · exfalso

@@ -4,12 +4,6 @@ public section
 
 namespace CFSG.KC.NatBuckets
 
-theorem beqN (a b : Nat) : (a == b) = Nat.beq a b := by
-  cases h : Nat.beq a b
-  · have : a ≠ b := fun e => by rw [e, Nat.beq_refl] at h; exact Bool.noConfusion h
-    simpa using this
-  · simpa using Nat.eq_of_beq_eq_true h
-
 @[expose] noncomputable def memN (l : List Nat) (x : Nat) : Bool := l.any fun a => Nat.beq x a
 
 @[expose] noncomputable def memB (B : List (List Nat)) (y : Nat) : Bool := memN (B.getD (Nat.mod y 37) []) y
@@ -18,10 +12,6 @@ theorem beqN (a b : Nat) : (a == b) = Nat.beq a b := by
   B.set (Nat.mod y 37) (y :: B.getD (Nat.mod y 37) [])
 
 @[expose] noncomputable def bucketsOf (l : List Nat) : List (List Nat) := l.foldl insB (List.replicate 37 [])
-
-theorem beq_comm' (a b : Nat) : Nat.beq a b = Nat.beq b a := by
-  rw [← beqN, ← beqN, Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq]
-  exact eq_comm
 
 theorem getD_set' (l : List (List Nat)) {n : Nat} (m : Nat) (a : List Nat) (h : n < l.length) :
     (l.set n a).getD m [] = if n = m then a else l.getD m [] := by

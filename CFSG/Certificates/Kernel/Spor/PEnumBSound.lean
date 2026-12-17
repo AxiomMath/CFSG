@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.J2ModelsSound
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic_2
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 public section
 
@@ -117,11 +119,6 @@ theorem penumB_mem (hF : BaseFaith n w bs M) {k cnt cap : Nat} {GI T PL POS SRT 
       rw [e]
       exact hF.comp _ _ (ih _ hp (by omega)) (hGI _ hl)
 
-theorem allN_congr {k : Nat} {f g : Nat → Bool} (h : ∀ j < k, f j = g j) : allN k f = allN k g := by
-  apply Bool.eq_iff_iff.2
-  rw [CFSG.KS.Raw.Orb.allN_iff, CFSG.KS.Raw.Orb.allN_iff]
-  exact ⟨fun h' j hj => (h j hj) ▸ h' j hj, fun h' j hj => (h j hj).symm ▸ h' j hj⟩
-
 theorem penumPtK_eq_B (hF : BaseFaith n w bs M) {k cnt i : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     (hT : ∀ x < cnt, M (T x)) (hGI : ∀ j < k, M (GI j)) (hG : ∀ j < k, G j = pidn n w)
     (hi : i < cnt) :
@@ -143,10 +140,10 @@ theorem penumPtK_eq_B (hF : BaseFaith n w bs M) {k cnt i : Nat} {G GI T PL POS S
               (GI (labOf PL i)) := rfl
         have e : stepK n w (mask w) true G GI (labOf PL i) (T (parOf PL i)) =
             pcomp n w (mask w) (T (parOf PL i)) (GI (labOf PL i)) := by
-          rw [e0, hG _ hl', CFSG.KC.J2Models.pcomp_idL (hF.canon _ (hT _ (by omega)))]
+          rw [e0, hG _ hl', MulH.pidn_pcomp_canon (hF.canon _ (hT _ (by omega)))]
         rw [e]
   · congr 1
-    apply allN_congr
+    apply KC.U43Case.allN_congr
     intro j hj
     cases hq : Nat.blt (r32 POS (Nat.add (Nat.mul i k) j)) cnt
     · simp
@@ -154,7 +151,7 @@ theorem penumPtK_eq_B (hF : BaseFaith n w bs M) {k cnt i : Nat} {G GI T PL POS S
       have e0 : stepK n w (mask w) true G GI j (T i) =
           pcomp n w (mask w) (pcomp n w (mask w) (G j) (T i)) (GI j) := rfl
       have e : stepK n w (mask w) true G GI j (T i) = pcomp n w (mask w) (T i) (GI j) := by
-        rw [e0, hG _ hj, CFSG.KC.J2Models.pcomp_idL (hF.canon _ (hT i hi))]
+        rw [e0, hG _ hj, MulH.pidn_pcomp_canon (hF.canon _ (hT i hi))]
       rw [e, hF.agreeC_eq (hT _ hq') (hT i hi) (hGI j hj)]
 
 theorem penumPtK_of_B (hF : BaseFaith n w bs M) {k cnt cap : Nat}

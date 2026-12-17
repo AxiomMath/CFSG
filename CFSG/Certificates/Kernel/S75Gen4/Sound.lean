@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.S75Gen4.Check
 public import CFSG.Certificates.Kernel.S5Ext.Sound
 public import CFSG.Certificates.Kernel.S5Ext.Group
 public import CFSG.LocalAnalysis.OddStandard.Solomon75T11bGen4Lift
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -239,11 +240,6 @@ theorem getD_mem {α : Type} {l : List α} {i : ℕ} {d : α} (h : i < l.length)
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
   exact List.getElem_mem h
 
-theorem exists_getD {α : Type} {l : List α} {a : α} (d : α) (h : a ∈ l) :
-    ∃ i, i < l.length ∧ l.getD i d = a := by
-  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 h
-  exact ⟨i, hi, by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]⟩
-
 @[expose] def RepP (n TAB i : ℕ) (σ : Perm (Fin n)) : Prop :=
   ∀ x : Fin n, pt (lP n TAB i) x.val = (σ x).val
 
@@ -263,9 +259,9 @@ theorem RepP.lane_eq {i j : ℕ} {σ : Perm (Fin n)} (h1 : RepP n TAB i σ) (h2 
 
 omit [NeZero n] in
 theorem suppC_card {i : ℕ} {σ : Perm (Fin n)} (h : RepP n TAB i σ) :
-    suppC n (lP n TAB i) = σ.support.card := by
+    suppC n (lP n TAB i) = σ.supportFinset.card := by
   rw [suppC_eq, ← Fin.sum_univ_eq_sum_range (fun i' => if pt (lP n TAB i) i' = i' then 0 else 1) n,
-    Equiv.Perm.support, Finset.card_filter]
+    Equiv.Perm.supportFinset, Finset.card_filter]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [h x]
   by_cases hx : (σ x : ℕ) = x
@@ -326,7 +322,7 @@ theorem gen_rep {k : ℕ} (hk : k < GI.length) :
 theorem gen_of_mem {τ : Perm (Fin n)} (hτ : τ ∈ genPerms n) :
     ∃ g ∈ GI, g < 128 ∧ RepP n TAB g τ := by
   obtain ⟨sw, hsw, rfl⟩ := List.mem_map.1 hτ
-  obtain ⟨k, hk, rfl⟩ := exists_getD [] hsw
+  obtain ⟨k, hk, rfl⟩ := mem_getD [] hsw
   have hk' : k < GI.length := (sw_spec C.sw).1 ▸ hk
   obtain ⟨hlt, hlane⟩ := (sw_spec C.sw).2 k hk'
   refine ⟨GI.getD k 0, getD_mem hk', hlt, fun x => ?_⟩
@@ -341,7 +337,7 @@ theorem exists_rep : ∀ v, v < 128 → ∃ σ ∈ P0 n, RepP n TAB v σ := by
     rw [Nat.eq_of_beq_eq_true C.treeAll]
     exact tb_FULL hv
   · rintro p g ⟨hp, σ, hσ, hrep⟩ hg
-    obtain ⟨k, hk, rfl⟩ := exists_getD 0 hg
+    obtain ⟨k, hk, rfl⟩ := mem_getD 0 hg
     obtain ⟨hg128, τ, hτ, hτrep⟩ := C.gen_rep hk
     exact ⟨lM_lt MP _ _, σ * τ, mul_mem hσ (Subgroup.subset_closure hτ),
       C.rep_mul hp hg128 hrep hτrep⟩

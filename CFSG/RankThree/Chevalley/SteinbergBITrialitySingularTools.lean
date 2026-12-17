@@ -11,17 +11,6 @@ open Matrix
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (blockSL)
 open scoped MatrixGroups
 
-theorem mem_center_iff_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (y : G) :
-    y ∈ Subgroup.center G ↔ e y ∈ Subgroup.center H := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro h z
-    obtain ⟨w, rfl⟩ := e.surjective z
-    rw [← map_mul, ← map_mul, h w]
-  · intro h w
-    apply e.injective
-    rw [map_mul, map_mul, h (e w)]
-
 theorem mem_center_SL_iff {k : Type*} [Field k] (A : SL(3, k)) :
     A ∈ Subgroup.center (SL(3, k)) ↔
       ∃ c : k, (A : Matrix (Fin 3) (Fin 3) k) = scalar (Fin 3) c := by

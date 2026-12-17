@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.L32NItems144
 public import CFSG.Quasithin.H13.L32NQ8Pow
 public import CFSG.Quasithin.H13.L32NModule
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma4Four
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Blueprint HSType
 open scoped IsMulCommutative
-
-theorem card_SL_four_two : Nat.card (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) = 20160 := by
-  rw [card_SL_zmod_two_eq_card_GL, Matrix.card_GL_field, ZMod.card]
-  decide
 
 theorem card_le_of_isPGroup_two_of_dvd {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P)
     (hdvd : Nat.card P ∣ 20160) : Nat.card P ≤ 64 := by
@@ -68,13 +65,13 @@ theorem fsuU_le_pCoreOf (h : Hyp14310One G T L V) (h13322 : Stmt13_3_2_two)
     fsuU T V ≤ pCoreOf 2 (l32nH T V) := by
   have h2 := (h1284 G T L V 3 (h.hyp1281One h13322 hV) (fsuV1 T V) (l32nH T V)
     (h.isTSub_fsuV1 hV) (h.isHzOne_l32nH h13322 hV h1283)).2.1.1
-  exact le_of_tildeOf_le (h.fsuU_le_l32nH hV) h.fsuV1_le_pCoreOf
+  exact L1233.le_of_tildeOf_le (h.fsuU_le_l32nH hV) h.fsuV1_le_pCoreOf
     (h2.trans ((Subgroup.closure_le _).mpr fun _ hx => hx.1.1))
 
 theorem fsuU_le (h : Hyp14310One G T L V) (h13322 : Stmt13_3_2_two) (hV : StmtL32NModule)
     (h1283 : Lemma12_8_3) (h1284 : Lemma12_8_4) : fsuU T V ≤ T :=
   (h.fsuU_le_pCoreOf h13322 hV h1283 h1284).trans
-    (pCoreOf_two_le_of_isSylowTwoOf (h.isSylowTwoOf_l32nH hV))
+    (F53Push.pCoreOf_le_of_sylow (h.isSylowTwoOf_l32nH hV))
 
 end Hyp14310One
 

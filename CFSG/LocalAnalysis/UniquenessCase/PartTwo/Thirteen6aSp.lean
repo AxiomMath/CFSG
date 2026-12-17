@@ -41,7 +41,7 @@ private theorem s136a_comm_of_isCyclic {M P : Subgroup G} (hPM : P ≤ M)
   have hO2M : pCoreOf 2 M ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
   have hBM : P ⊔ pCoreOf 2 M ≤ M := sup_le hPM hO2M
   have hcomm : ⁅barImage M (P ⊔ pCoreOf 2 M), barImage M (P ⊔ pCoreOf 2 M)⁆ = ⊥ := by
-    rw [s13_barImage_sup hPM hO2M, uc22p22u_barImage_pCore, sup_bot_eq,
+    rw [UC22.u4x_barImage_sup hPM hO2M, uc22p22u_barImage_pCore, sup_bot_eq,
       Subgroup.commutator_eq_bot_iff_le_centralizer,
       Subgroup.le_centralizer_iff_isMulCommutative]
     exact IsCyclic.isMulCommutative
@@ -80,14 +80,14 @@ theorem s136a_exists_permutes_of_Sp {D : Data G} {V₀ V : Subgroup G} (hV : Hyp
     (s136a_comm_of_isCyclic (s13_Sp_le D.M p)
       (s136a_isCyclic_barImage_Sp hV hThin hCyc hS h638 h332 h22 h23 hp))
     le_sup_right
-    (CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf
+    (Quasithin.F53Push.pCoreOf_le_of_sylow
       (CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mpr D.sylowM))
     (hTM.trans ((normal_subgroupOf_iff_le_normalizer hBM).mp hBn)) (hTM.trans hMn) hpp hp2
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 D.M)
   obtain ⟨s, hs, hso⟩ := s13_exists_orderOf_of_pElementSubgroup_ne_bot hpp hSp
   have hB1 : 1 ≤ CFSG.Open.pRank p (F13.Sp D.M p ⊔ pCoreOf 2 D.M) := by
     refine s13_one_le_pRank_of_dvd _ hpp ?_
-    have h := Subgroup.orderOf_dvd_natCard (F13.Sp D.M p ⊔ pCoreOf 2 D.M) (mem_sup_left hs)
+    have h := Subgroup.orderOf_dvd_natCard (F13.Sp D.M p ⊔ pCoreOf 2 D.M) (Subgroup.mem_sup_left hs)
     rwa [hso] at h
   refine ⟨E, hEB, hE, s13_one_le_pRank_of_dvd E hpp ?_, hEperm⟩
   rw [hEcard]

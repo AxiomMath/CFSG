@@ -15,6 +15,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusNine
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K1Cover
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K3Holds
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineCatThreeSporGenInputs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -72,8 +75,8 @@ private theorem conj_unitary_injective
     (hXq : CFSG.Open.IsQuasisimple X) (hXs : IsSimpleGroup X) :
     Function.Injective ((MulAut.conj : K →* MulAut K).comp (Subgroup.inclusion hXK)) := by
   have hZX : Subgroup.center X = ⊥ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple
-      hXs (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.exists_noncomm_of_quasisimple hXq)
+    center_eq_bot_of_simple'
+      hXs (uc22p20g_nonab_of_quasisimple hXq)
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro x hx
   have hx1 : MulAut.conj (Subgroup.inclusion hXK x) = 1 := hx
@@ -103,7 +106,7 @@ theorem plane_generation_of_quotient_inner_planeGen
     (MulAut.conj : K →* MulAut K).comp (Subgroup.inclusion hXK)
   have hψ : Function.Injective ψ := conj_unitary_injective hXK hXq hXs
   let F := E.subgroupOf X
-  have hF : IsElemAbelian 3 F := CFSG.SectionRank.isElemAbelian_subgroupOf hE X
+  have hF : IsElemAbelian 3 F := HardMathSupport.Timmesfeld.Tables.T1b.isElemAbelian_subgroupOf hE X
   have hFc : Nat.card F = 3 ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEX).toEquiv, hEc]
   let A : Subgroup (MulAut K) := F.map ψ
@@ -121,7 +124,7 @@ theorem plane_generation_of_quotient_inner_planeGen
     rintro _ ⟨f, hf, rfl⟩
     obtain ⟨x, hx, rfl⟩ := hf
     refine ⟨QuotientGroup.mk (Subgroup.inclusion hXK x), ?_⟩
-    exact (CFSG.LieType.SeitzGeneration.QuasiHigh.quotientCenterAut'_conj
+    exact (GLTheoremB.MovingAround.Inputs123b.quotientCenterAut'_conj
       (Subgroup.inclusion hXK x)).symm
   have hbarGen : PlaneGen (A.map β) :=
     hQ (A.map β) hbarA hbarAc hinner
@@ -166,8 +169,8 @@ theorem quotient_center_inclusion_injective
     Function.Injective ((QuotientGroup.mk' (Subgroup.center K)).comp
       (Subgroup.inclusion hXK)) := by
   have hZX :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple
-      hXs (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.exists_noncomm_of_quasisimple hXq)
+    center_eq_bot_of_simple'
+      hXs (uc22p20g_nonab_of_quasisimple hXq)
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro x hx
   have hxZ : Subgroup.inclusion hXK x ∈ Subgroup.center K :=
@@ -321,9 +324,9 @@ theorem three_le_pRank_of_unitary_three_center
   obtain ⟨E, hEP, hE, hEc⟩ := exists_unitary_plane_le_sylow hX hP
   have hEX : E ≤ X := hEP.trans hP.le
   have hZX :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple
+    center_eq_bot_of_simple'
       (hX.isSimpleGroup_of_mem_classicalTags (by simp [CFSG.Blueprint.classicalTags]))
-      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.exists_noncomm_of_quasisimple hXq)
+      (uc22p20g_nonab_of_quasisimple hXq)
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 3 hZ
   let zG : G := (z : K)
   have hzorder : orderOf zG = 3 := by

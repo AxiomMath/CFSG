@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec16.Item169StepsProofHess
 import CFSG.RankThree.PartTwo.KFacts.KSL3PiOrder3TypeC
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,23 +16,7 @@ open CFSG.Assembly.LowTwoRank (StatedScalars)
 open CFSG.Assembly.RankThreeEven (projImage)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 
-theorem not_two_pow_mod_nine {n : ℕ} (hn3 : ¬ 3 ∣ n) : ¬ (2 ^ n % 9 = 1 ∨ 2 ^ n % 9 = 8) := by
-  have h6 : 2 ^ n % 9 = 2 ^ (n % 6) % 9 := by
-    conv_lhs => rw [← Nat.div_add_mod n 6, pow_add, pow_mul]
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have : n % 6 = 1 ∨ n % 6 = 2 ∨ n % 6 = 4 ∨ n % 6 = 5 := by omega
-  rcases this with h | h | h | h <;> rw [h6, h] <;> norm_num
-
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
-
-theorem det_inv_mul_mul (g x : GL (Fin 3) K) :
-    ((g⁻¹ * x * g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (x : Matrix (Fin 3) (Fin 3) K).det := by
-  have h := congrArg Units.val (show GeneralLinearGroup.det (g⁻¹ * x * g) =
-      GeneralLinearGroup.det x by
-    rw [map_mul, map_mul, map_inv, mul_comm, ← mul_assoc, mul_inv_cancel, one_mul])
-  simpa only [GeneralLinearGroup.val_det_apply] using h
 
 theorem type1_of_lift (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (h9 : ¬ 9 ∣ Nat.card K - 1) {y : GL (Fin 3) K} (hy : y ∈ slPi π 3 (p ^ f) K)
@@ -43,7 +30,7 @@ theorem type1_of_lift (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   have hdet : (y : Matrix (Fin 3) (Fin 3) K).det = 1 := ((mem_slPi_iff hπ).mp hy).2
   have hyH : y ∈ glPi π 3 (p ^ f) K := slPi_le_glPi hπ hy
   have hyZ : y ∉ zPi π 3 (p ^ f) K := fun hz => hy1
-    (KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_mem_zPi hK hq hτ hτ1 hz))
+    (Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_mem_zPi hK hq hτ hτ1 hz))
   rcases type123_exhaust hK hq hyH hyZ (by rw [hy3']; exact one_mem _) with h1 | h2 | h3'
   · exact h1
   · exfalso
@@ -51,11 +38,11 @@ theorem type1_of_lift (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     obtain ⟨ξ, -, rfl⟩ := exists_scalar_of_mem_zPi hK hq hτ hτ1 hz
     have he1' : (e : K) ≠ 1 := fun h => he1 (Units.ext h)
     have hdetD := congrArg (fun x : GL (Fin 3) K => (x : Matrix (Fin 3) (Fin 3) K).det) hD
-    rw [det_inv_mul_mul, Units.val_mul, det_mul, hdet, one_mul, KFacts.det_scalar_eq, coe_diagE,
+    rw [det_inv_mul_mul, Units.val_mul, det_mul, hdet, one_mul, det_scalar_val, coe_diagE,
       det_diagonal, Fin.prod_univ_three] at hdetD
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
       Matrix.tail_cons, mul_one] at hdetD
-    exact not_cube_of_not_nine_dvd h9 he3 he1' (ξ : K) hdetD
+    exact pow_three_ne h9 he3 he1' (ξ : K) hdetD
   · exfalso
     obtain ⟨-, -, hirr⟩ := h3'
     have hys : ∀ c : K, (y : Matrix (Fin 3) (Fin 3) K) ≠ c • 1 := by
@@ -66,7 +53,7 @@ theorem type1_of_lift (hK : PiField π p f K) (hq : ModThree π (p ^ f))
         rw [zero_smul] at hc
         rw [hc, det_zero] at hdet
         exact zero_ne_one hdet
-      exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_eq_smul hc hc0)
+      exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_eq_smul hc hc0)
     have hy3m : (y : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
       rw [← Units.val_pow_eq_pow_val, hy3', Units.val_one]
     obtain ⟨P, j, hP, hPD⟩ := exists_normal_form_det_one hτ hτ1 h3 hy3m hdet hys
@@ -108,7 +95,7 @@ theorem exists_heis_scalar (hK : PiField π p f K) (hq : ModThree π (p ^ f))
       rw [zero_smul] at hc
       rw [hc, det_zero] at hdet₁
       exact zero_ne_one hdet₁
-    exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_eq_smul hc hc0)
+    exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_eq_smul hc hc0)
   have hy₁3m : (y₁ : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hy₁3, Units.val_one]
   obtain ⟨P, j, hP, hPD⟩ := exists_normal_form_det_one hτ hτ1 h3 hy₁3m hdet₁ hy₁s
@@ -175,13 +162,13 @@ theorem exists_heis_scalar (hK : PiField π p f K) (hq : ModThree π (p ^ f))
           (((y₁ ^ i)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by
         rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
       rw [Units.val_mul, hy₂eq, Matrix.smul_mul, ← Units.val_pow_eq_pow_val, hinv]
-    have hmk := KFacts.mk_eq_one_iff_mem_statedScalars'.mpr hsc
+    have hmk := Sec4.mk_eq_one_iff_mem_statedScalars.mpr hsc
     rw [map_mul, map_inv, mul_inv_eq_one] at hmk
     rw [hmk, map_pow]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) i
   set w := y₁ * y₂ * y₁⁻¹ * y₂⁻¹ with hw
   have hwsc : w ∈ StatedScalars (Fin 3) K := by
-    rw [← KFacts.mk_eq_one_iff_mem_statedScalars', hw, map_mul, map_mul, map_mul, map_inv,
+    rw [← Sec4.mk_eq_one_iff_mem_statedScalars, hw, map_mul, map_mul, map_mul, map_inv,
       map_inv, hcomm_bar]
     group
   obtain ⟨ζ, hζ⟩ := hwsc

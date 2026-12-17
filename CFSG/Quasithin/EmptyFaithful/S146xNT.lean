@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146F22
 public import CFSG.Quasithin.EmptyFaithful.S146D5
 public import CFSG.Quasithin.EmptyFaithful.S146C5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -29,7 +31,7 @@ theorem input14624NotTwoGroup_proof : Input14624NotTwoGroup := by
     intro hu
     apply hunc
     exact (Subgroup.commutator_mono (Subgroup.zpowers_le.mpr hu) le_rfl).trans
-      (S145.commutator_le_of_le_normalizer hSec.KZ)
+      (commutator_le_left_of_le_normalizer hSec.KZ)
   have hU₁card : Nat.card U₁ = 16 := by
     have h := Subgroup.relIndex_mul_card (quasithinOmegaOneCenter T) U₁
     rw [inf_eq_left.mpr hSec.le, hSec.card, S.card_Z] at h

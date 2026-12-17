@@ -78,7 +78,7 @@ private theorem s4L_sign : s4L.map sign = List.replicate 24 1 := by
 private theorem s3L_sign : s3L.map sign = [1, -1, 1, -1, -1, 1] := by
   decide +kernel
 
-private theorem HL_len_true_0 : decide (HL.length = 1152) = true := by
+public theorem HL_len_true_0 : decide (HL.length = 1152) = true := by
   apply decide_eq_true
   rw [HL, ← List.countP_eq_length_filter, H0, countP_sign_triple, flipsL_sign, s4L_sign,
     s3L_sign]
@@ -93,7 +93,7 @@ private theorem s4L_comm : s4L.all (fun f => decide (f * Y11 = Y11 * f)) = true 
 private theorem s3L_comm : s3L.all (fun f => decide (f * Y11 = Y11 * f)) = true := by
   decide +kernel
 
-private theorem hp_of_mem_HL (σ : P11) (hσ : σ ∈ HL) : Hp σ := by
+public theorem hp_of_mem_HL (σ : P11) (hσ : σ ∈ HL) : Hp σ := by
   rw [HL, List.mem_filter, H0_eq_map, List.mem_map] at hσ
   obtain ⟨⟨⟨f, s, t⟩, hm, rfl⟩, hsg⟩ := hσ
   simp only [List.mem_product] at hm
@@ -103,7 +103,7 @@ private theorem hp_of_mem_HL (σ : P11) (hσ : σ ∈ HL) : Hp σ := by
   exact ⟨of_decide_eq_true hsg,
     ((Commute.mul_left (a := f) (b := s) hf hs).mul_left (b := t) ht).eq⟩
 
-private theorem HL_hp_true_2 : (HL.all fun σ => decide (Hp σ)) = true :=
+public theorem HL_hp_true_2 : (HL.all fun σ => decide (Hp σ)) = true :=
   List.all_eq_true.2 fun σ hσ => decide_eq_true (hp_of_mem_HL σ hσ)
 
 private def key3 (σ : P11) : ℕ := (σ 8).val * 121 + (σ 9).val * 11 + (σ 10).val
@@ -178,7 +178,7 @@ private theorem H0_nodup : H0.Nodup := by
   subst hss
   rw [mul_right_cancel h1]
 
-private theorem HL_nodup_true_1 : decide HL.Nodup = true :=
+public theorem HL_nodup_true_1 : decide HL.Nodup = true :=
   decide_eq_true (H0_nodup.filter _)
 
 end CertificateChecks.Batch5080

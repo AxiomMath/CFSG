@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptBasis
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -62,7 +63,7 @@ theorem sq_scalar_of_involutory (hf : 1 ≤ f) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f
     ∃ a : GaloisField p (2 * f), (g : Matrix (Fin 6) (Fin 6) (GaloisField p (2 * f))) *
       (g : Matrix (Fin 6) (Fin 6) (GaloisField p (2 * f))) =
         a • (1 : Matrix (Fin 6) (Fin 6) (GaloisField p (2 * f))) := by
-  have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := card_galoisField_two_mul_eq hq
+  have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := card_K hq
   refine eq_smul_one_of_commute (unitaryFieldData_te6 hf) hp2 (by norm_num : 3 ≤ 6) _ ?_
   intro y hy
   set x : Su (GaloisField p (2 * f)) p f 6 :=
@@ -324,7 +325,7 @@ theorem map_zEltU_eq {c : UCtx p f 5 Ω K z} {nd : UNodes c}
       (hΘ.ker_le (MonoidHom.mem_ker.mpr h1))
   have hord : orderOf (Θ (zEltU (GaloisField p (2 * f)) p f (nodePair 5 a ha))) = 2 :=
     orderOf_eq_prime (by rwa [pow_two]) hne
-  exact eq_of_mem_of_orderOf_eq_two (two_ne_zero_of_charP_ne_two c.hp2)
+  exact eq_of_mem_of_orderOf_eq_two (RankThree.PartOne.Census3.two_ne_zero_of_charP c.hp2)
     (c.hex (nd.j a) (nd.mem a ha).1) (nd.isCl a ha) hmem hord
 
 omit [Finite G] in

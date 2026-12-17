@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S5f
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S5k
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0i
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -41,7 +42,7 @@ theorem case_non (ha : Ctx4P t L S x₁ x₂ lam rho tau) {B : Subgroup G} {ω :
     exact Subgroup.closure_mono (by intro a ha; simp at ha ⊢; tauto)
   have hωN : ω ∈ ctxN ω x₁ x₂ := Subgroup.subset_closure (by simp)
   refine ⟨hNle, fun g hg k hk => ?_⟩
-  refine conj_mem_closure (S := ({ω, x₁ ^ 2, (x₁ * x₂) ^ 2} : Set G)) (g := g) ?_ k hk
+  refine fh7_closure_conj (S := ({ω, x₁ ^ 2, (x₁ * x₂) ^ 2} : Set G)) (m := g) ?_ k hk
   intro s hs
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
   rcases hs with hs | hs | hs

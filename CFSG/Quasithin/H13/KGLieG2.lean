@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.KGLieNat
 public import CFSG.Quasithin.H13.KGLieSec
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResSwap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSK
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSA6Aut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -18,9 +21,9 @@ theorem swap_or_card_prod6
       (n₂ = 360 ∨ n₂ = 8 ∨ n₂ = 24 ∨ n₂ = 10) ∧ Nat.card {g // α g = g} = n₁ * n₂) := by
   have hnt : ∃ s : alternatingGroup (Fin 6), s ≠ 1 := by
     have : Nontrivial (alternatingGroup (Fin 6)) :=
-      Finite.one_lt_card_iff_nontrivial.1 (by rw [card_alt6]; norm_num)
+      Finite.one_lt_card_iff_nontrivial.1 (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
     exact exists_ne 1
-  rcases ProdAut.mulAut_prod_cases alt6_hsimple (fun _ => alt6_central) hnt α with
+  rcases ProdAut.mulAut_prod_cases alt6_hsimple (fun _ => eq_one_of_forall_commute_alternatingGroup_six) hnt α with
     ⟨hp1, hp2⟩ | ⟨hs1, hs2⟩
   · right
     obtain ⟨f₁, f₂, hf⟩ := ProdAut.exists_prod_preserve α hp1 hp2
@@ -57,7 +60,7 @@ theorem swap_or_card_prod6
         β (1, b)) hα
       simpa [MulAut.mul_apply, hf] using (Prod.ext_iff.1 this).2
     refine ⟨f₁, f₂, hf, hf21, ?_⟩
-    rw [← card_alt6]
+    rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     refine Nat.card_congr
       { toFun := fun g => g.1.2
         invFun := fun b => ⟨(f₁ b, b), by rw [hf, hf21]⟩
@@ -130,7 +133,7 @@ theorem swap
   have hGOZ : GO ≤ Zk φ := by
     refine hY.odd_le_Zk inf_le_left (fun γ hγ n hn => ⟨Gam.mul_mem (Gam.mul_mem hγ hn.1)
       (Gam.inv_mem hγ), (inferInstance : (fusionOddCore Y).Normal).conj_mem n hn.2 γ⟩) ?_
-    exact Odd.of_dvd_nat (odd_natCard_fusionOddCore Y) (Subgroup.card_dvd_of_le inf_le_right)
+    exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore Y) (Subgroup.card_dvd_of_le inf_le_right)
   have hGOcard : Nat.card GO = 1 ∨ Nat.card GO = 3 := by
     have h : Nat.card GO ∣ 3 := hY.card_Zk ▸ Subgroup.card_dvd_of_le hGOZ
     exact (Nat.dvd_prime Nat.prime_three).1 h

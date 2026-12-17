@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RE
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RRes
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -10,15 +15,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1
 open CFSG Subgroup QuadraticMap CliffordAlgebra CFSG.LieType.Universal.Spin
   CFSG.ClassicalInvolution.Models.OrthogonalPairs
 open scoped MatrixGroups
-
-theorem card_SL2_spin (K : Type) [Field K] [Finite K] :
-    Nat.card SL(2, K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  let := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, _root_.sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
 
 theorem comm_left_of_comm {G : Type*} [Group G] {a b c y : G} (hb : b * y = y * b)
     (hc : c * y = y * c) (h : a * b * c * y = y * (a * b * c)) : a * y = y * a := by
@@ -127,7 +123,7 @@ theorem commute_of_mem_of_pPrimeCore_eq_bot {G : Type*} [Group G] [Finite G] {C 
 theorem card_range_sl2 {K : Type} [Field K] [Finite K] {G : Type*} [Group G]
     (ρ : SL(2, K) →* G) (hρ : Function.Injective ρ) :
     Nat.card ρ.range = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  rw [← card_SL2_spin K]
+  rw [← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two K]
   exact (Nat.card_congr (MonoidHom.ofInjective hρ).toEquiv).symm
 
 theorem sl2_facts_spin {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) {Y : Type}
@@ -138,10 +134,6 @@ theorem sl2_facts_spin {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p 
   exact ⟨h1, h2, h4⟩
 
 variable {K : Type} [Field K]
-
-theorem finite_spinSeven [Finite K] (h2 : (2 : K) ≠ 0) : Finite (spinGroup (quadOdd 3 K)) := by
-  have : Invertible (2 : K) := invertibleOfNonzero h2
-  exact LieType.Steinberg.finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadOdd h2)
 
 theorem isSLTwoOver_range_sl2_spin [Finite K] {q : ℕ} (hK : Nat.card K = q) {G : Type}
     [Group G] (ρ : SL(2, K) →* G) (hρ : Function.Injective ρ) : IsSLTwoOver q ↥ρ.range := by
@@ -179,7 +171,7 @@ theorem normal_spinJ :
     ((spinJ₁ K).subgroupOf (centralizer {tSeven K})).Normal ∧
       ((spinJ₂ K).subgroupOf (centralizer {tSeven K})).Normal ∧
         ((spinJ₃ K).subgroupOf (centralizer {tSeven K})).Normal := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   have h4 := four_le_card_spin hK h5
   have hQ : quadOdd 3 K ≠ 0 := (nondegenerate_quadOdd 3 K).ne_zero
@@ -199,7 +191,7 @@ theorem isSLTwoOver_spinJ :
 theorem pPrimeCore_spinJ :
     pPrimeCore 2 ↥(spinJ₁ K) = ⊥ ∧ pPrimeCore 2 ↥(spinJ₂ K) = ⊥ ∧
       pPrimeCore 2 ↥(spinJ₃ K) = ⊥ := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   obtain ⟨h1, h2, h3⟩ := isSLTwoOver_spinJ (K := K) hK
   exact ⟨(sl2_facts_spin hp hp2 h5 h1).2.2, (sl2_facts_spin hp hp2 h5 h2).2.2,
     (sl2_facts_spin hp hp2 h5 h3).2.2⟩
@@ -222,7 +214,7 @@ theorem card_ker_spinMul : Nat.card (spinMul (four_le_card_spin hK h5)).ker = 2 
     · rintro (rfl | rfl)
       · exact one_mem _
       · exact mem_zpowers _
-    · exact eq_one_or_eq_of_mem_zpowers_of_mul_self hww
+    · exact mem_zpowers_involution hww
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [hker, Nat.card_zpowers]
   exact orderOf_eq_prime (by rw [pow_two]; exact hww) hw1
@@ -248,8 +240,8 @@ theorem normal_spinE : ((spinE K).subgroupOf (centralizer {tSeven K})).Normal :=
   exact Subgroup.sup_normal _ _
 
 theorem index_spinE_dvd : ((spinE K).subgroupOf (centralizer {tSeven K})).index ∣ 2 ^ 4 := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
-  have hC := card_centralizer_tSeven_dvd (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
+  have hC := card_centralizer_tSeven_dvd (two_ne_zero_of_card_eq hp hp2 hK)
   have hE := card_spinE hp hp2 hK h5
   have hEC := card_mul_index ((spinE K).subgroupOf (centralizer {tSeven K}))
   rw [Nat.card_congr (subgroupOfEquivOfLe (spinE_le_centralizer hp hp2 hK)).toEquiv] at hEC
@@ -262,13 +254,13 @@ theorem index_spinE_dvd : ((spinE K).subgroupOf (centralizer {tSeven K})).index 
 
 theorem le_spinE_of_isPerfect {P : Subgroup (spinGroup (quadOdd 3 K))}
     (hPC : P ≤ centralizer {tSeven K}) (hP : Group.IsPerfect ↥P) : P ≤ spinE K := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   exact le_of_isPerfect_of_index_dvd (normal_spinE hp hp2 hK h5) (index_spinE_dvd hp hp2 hK h5)
     hPC hP
 
 theorem le_spinE_of_coprime {P : Subgroup (spinGroup (quadOdd 3 K))}
     (hPC : P ≤ centralizer {tSeven K}) (hP : Nat.Coprime 2 (Nat.card P)) : P ≤ spinE K := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   exact le_of_coprime_of_index_dvd (normal_spinE hp hp2 hK h5) (index_spinE_dvd hp hp2 hK h5)
     hPC hP
 
@@ -298,17 +290,17 @@ theorem mul_self_eq_one_of_commute {x : spinGroup (quadOdd 3 K)} (hx : x ∈ spi
     comm_right_of_comm (commute_spinJ₁_spinJ₃ ha hc') (commute_spinJ₂_spinJ₃ h4 hb hc')
       (h3 c' hc')
   have ha2 : a * a = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz
+    rcases mem_zpowers_involution hzz
       (mem_zpowers_of_commute_spinJ₁ hp hp2 hK h5 ha hac) with rfl | rfl
     · exact mul_one 1
     · exact hzz
   have hb2 : b * b = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt
+    rcases mem_zpowers_involution htt
       (mem_zpowers_of_commute_spinJ₂ hp hp2 hK h5 hb hbc) with rfl | rfl
     · exact mul_one 1
     · exact htt
   have hc2 : c * c = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hztzt
+    rcases mem_zpowers_involution hztzt
       (h3eq ▸ mem_zpowers_of_commute_spinJ₃ hp hp2 hK h5 hc hcc) with rfl | rfl
     · exact mul_one 1
     · exact hztzt
@@ -320,7 +312,7 @@ theorem mul_self_eq_one_of_commute {x : spinGroup (quadOdd 3 K)} (hx : x ∈ spi
 
 theorem pPrimeCore_centralizer_tSeven :
     pPrimeCore 2 ↥(centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))) = ⊥ := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   obtain ⟨l1, l2, l3⟩ := spinJ_le_centralizer (K := K) hp hp2 hK
   obtain ⟨n1, n2, n3⟩ := normal_spinJ (K := K) hp hp2 hK h5
   obtain ⟨o1, o2, o3⟩ := pPrimeCore_spinJ (K := K) hp hp2 hK h5

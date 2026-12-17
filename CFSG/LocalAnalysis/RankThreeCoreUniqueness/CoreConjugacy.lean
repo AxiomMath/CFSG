@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreEmbedding
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -39,11 +41,6 @@ theorem aschProduct_map_automorphism (ambient generator : Subgroup G) (automorph
           Subgroup.centralizer (generator.map automorphism.toMonoidHom : Set G)) := by
   rw [Subgroup.map_sup, Subgroup.map_inf _ _ _ automorphism.injective,
     centralizer_map_automorphism]
-
-theorem map_automorphism_symm_map (subgroup : Subgroup G) (automorphism : MulAut G) :
-    (subgroup.map automorphism.toMonoidHom).map automorphism.symm.toMonoidHom = subgroup := by
-  rw [Subgroup.map_equiv_eq_comap_symm']
-  exact Subgroup.comap_map_eq_self_of_injective automorphism.injective subgroup
 
 theorem twoLocal_map_automorphism (localGroup : Subgroup G) (hlocal : IsTwoLocal localGroup)
     (automorphism : MulAut G) : IsTwoLocal (localGroup.map automorphism.toMonoidHom) := by
@@ -108,7 +105,55 @@ theorem aschCoreLocal_iff_one_sylow_per_prime (threshold : ℕ) :
       twoLocal_map_automorphism localGroup hlocal (MulAut.conj conjugator), ?_⟩
     have himage := Subgroup.map_mono (f := (MulAut.conj conjugator).toMonoidHom) hcore
     rw [aschCore_map_automorphism threshold prime (sigmaA_prime prime hselected).one_lt,
-      ← sylow_conjugate_eq_map, hconjugator] at himage
+      ← sylow_smul_subgroup_eq, hconjugator] at himage
     exact himage
 
 end CFSG.RankThreeCoreUniqueness.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem p65r2_pRank_centralizer_conj {p : ℕ} (hp : p.Prime) (g y : G) :
+    Open.pRank p (centralizer ({g * y * g⁻¹} : Set G)) =
+      Open.pRank p (centralizer ({y} : Set G)) := by
+  have hcz : ∀ w : G,
+      centralizer ({w} : Set G) = centralizer ((zpowers w : Subgroup G) : Set G) := fun w => by
+    rw [zpowers_eq_closure, centralizer_closure]
+  have hz : zpowers (g * y * g⁻¹) = (zpowers y).map (MulAut.conj g).toMonoidHom := by
+    rw [MonoidHom.map_zpowers]
+    rfl
+  have hC : centralizer ({g * y * g⁻¹} : Set G) =
+      (centralizer ({y} : Set G)).map (MulAut.conj g).toMonoidHom := by
+    rw [hcz (g * y * g⁻¹), hcz y, hz, centralizer_map_automorphism]
+  rw [hC]
+  exact pRank_map_automorphism p hp.one_lt _ _
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem rk2_pRank_centralizer_conj (g y : G) :
+    CFSG.Open.pRank 3 (centralizer ({g * y * g⁻¹} : Set G)) =
+      CFSG.Open.pRank 3 (centralizer ({y} : Set G)) := by
+  have hcz : ∀ w : G,
+      centralizer ({w} : Set G) = centralizer ((zpowers w : Subgroup G) : Set G) := fun w => by
+    rw [zpowers_eq_closure, centralizer_closure]
+  have hz : zpowers (g * y * g⁻¹) = (zpowers y).map (MulAut.conj g).toMonoidHom := by
+    rw [MonoidHom.map_zpowers]
+    rfl
+  have hC : centralizer ({g * y * g⁻¹} : Set G) =
+      (centralizer ({y} : Set G)).map (MulAut.conj g).toMonoidHom := by
+    rw [hcz (g * y * g⁻¹), hcz y, hz, centralizer_map_automorphism]
+  rw [hC]
+  exact pRank_map_automorphism 3 (by norm_num) _ _
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

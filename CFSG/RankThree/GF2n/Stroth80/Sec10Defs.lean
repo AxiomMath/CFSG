@@ -74,7 +74,7 @@ theorem SLMNat.card_Vt {hc : Ctx M Q Z B} {t : G} {m : ℕ} (h : SLMNat hc t m) 
       Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin,
       ← Nat.card_eq_fintype_card (α := K)]
   have h2 : Nat.card (Z.subgroupOf (Vt M (LB M Q B) B Z t)) = Nat.card Z :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (sec39_Z_le_Vt (M := M) (L := LB M Q B)
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (aux_Z_le_Vt (M := M) (L := LB M Q B)
       (B := B) (Z := Z) (t := t))).toEquiv
   have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Z.subgroupOf (Vt M (LB M Q B) B Z t))

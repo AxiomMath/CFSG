@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma9Para
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -38,7 +42,7 @@ theorem eq_or_eq_of_lOne_le_normalizer [Finite G] {T L V : Subgroup G} {n : ℕ}
     intro hmem
     obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 hmem
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hz
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, add_zero] at hyz
       exact haV₁ (mem_subOf.1 (hyz ▸ hy))
     · rw [one_smul] at hyz
@@ -133,7 +137,7 @@ theorem le_centralizer_of_commutator_le_lOne [Finite G] {T L V : Subgroup G} {n 
     exact Subgroup.mem_centralizer_iff.1
       (le_centralizer_normalizer_of_card_eq_two hV₁2 hx) y (hYN hy)
   have hWN : lOne L V₁ ≤ Subgroup.normalizer (W : Set G) := by
-    refine LinearS3.le_normalizer_of_conj_mem fun l hl w hw => ⟨?_, ?_⟩
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun l hl w hw => ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.1 (hLV (hlOne hl).1) w).1 hw.1
     · show l * w * l⁻¹ ∈ Subgroup.centralizer ({y} : Set G)
       rw [Subgroup.mem_centralizer_iff]

@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedSignalizer
 import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedEmbeddingCover
 public import CFSG.RankThree.PartOne.TCB.SchreierFinal
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSetup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -17,22 +21,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit
 open CFSG.ComponentClassification.Sol76.Sig
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem exists_mem_ne_one_of_isKleinFour {V : Subgroup G} (hV : IsKleinFour V) :
-    ∃ v : G, v ∈ V ∧ v ≠ 1 := by
-  have hcard : Nat.card V = 4 := hV.card_four
-  by_contra h
-  push Not at h
-  have hsub : V ≤ (⊥ : Subgroup G) := by
-    intro x hx
-    rw [Subgroup.mem_bot]
-    by_contra hx1
-    exact hx1 (h x hx)
-  have hdvd : Nat.card V ∣ Nat.card (⊥ : Subgroup G) := Subgroup.card_dvd_of_le hsub
-  rw [Subgroup.card_bot] at hdvd
-  have hle := Nat.le_of_dvd (by norm_num) hdvd
-  omega
 
 omit [Finite G] in
 private theorem exists_mem_ne_one_ne_of_isKleinFour {V : Subgroup G} (hV : IsKleinFour V)
@@ -60,7 +48,7 @@ private theorem centralizer_inf_centralizer_le_normalizer {E : Subgroup G} {v : 
   intro g hg
   rw [hH, hW]
   have hgv : g ∈ centralizer ((zpowers v : Subgroup G) : Set G) := by
-    rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+    rw [UnbalancedLayer.centralizer_zpowers_eq]
     exact hg.2
   exact le_normalizer_wGroup
     (Subgroup.centralizer_le_normalizer (E : Set G) hg.1)
@@ -87,11 +75,11 @@ private theorem oddCoreIn_centralizer_le_of_conj {H : Subgroup G} {s t g : G}
   have hconj : centralizer ({s} : Set G) =
       CFSG.conjugate (centralizer ({t} : Set G)) g⁻¹ := by
     rw [hs]
-    simpa using (centralizer_singleton_conjugate t g⁻¹).symm
+    simpa using (QuasithinUnique.BenderBranch.conjugate_centralizer_singleton t g⁻¹).symm
   calc oddCoreIn (centralizer ({s} : Set G))
       = CFSG.conjugate (oddCoreIn (centralizer ({t} : Set G))) g⁻¹ := by
         rw [hconj, ← oddCoreIn_conjugate]
-    _ ≤ H := CFSG.ComponentClassification.FooteMarked.conjugate_le_of_mem h (H.inv_mem hg)
+    _ ≤ H := UnbalancedCorr.conjugate_le_of_mem h (H.inv_mem hg)
 
 private theorem base_centralizer_le_of_conj {H : Subgroup G} {s t g : G}
     (hg : g ∈ H) (hst : g⁻¹ * s * g = t)
@@ -101,11 +89,11 @@ private theorem base_centralizer_le_of_conj {H : Subgroup G} {s t g : G}
   have hconj : centralizer ({s} : Set G) =
       CFSG.conjugate (centralizer ({t} : Set G)) g⁻¹ := by
     rw [hs]
-    simpa using (centralizer_singleton_conjugate t g⁻¹).symm
+    simpa using (QuasithinUnique.BenderBranch.conjugate_centralizer_singleton t g⁻¹).symm
   calc base (centralizer ({s} : Set G))
       = CFSG.conjugate (base (centralizer ({t} : Set G))) g⁻¹ := by
         rw [hconj, ← base_conjugate]
-    _ ≤ H := CFSG.ComponentClassification.FooteMarked.conjugate_le_of_mem h (H.inv_mem hg)
+    _ ≤ H := UnbalancedCorr.conjugate_le_of_mem h (H.inv_mem hg)
 
 
 theorem allPure_markedComponents
@@ -177,7 +165,7 @@ theorem allPure_markedComponents
       rw [hWEF]
       refine wGroup_eq_of_theta_collapse (fun e he he1 => ?_)
       exact hSeress Kj hKj F hF4 (hFKi.trans hKiCoreKj) e (hEKj he)
-        (orderOf_eq_two_of_isKleinFour hE4 he he1) (hEF he) v hv hv1
+        (Walter.Bender44.orderOf_eq_two_of_isKleinFour hE4 he he1) (hEF he) v hv hv1
     exact centralizer_inf_centralizer_le_normalizer hWv hHdef
   have hCFe : ∀ e ∈ E, e ≠ 1 →
       centralizer (F : Set G) ⊓ centralizer ({e} : Set G) ≤ H := by
@@ -186,7 +174,7 @@ theorem allPure_markedComponents
       rw [hWFE]
       refine wGroup_eq_of_theta_collapse (fun v hv hv1 => ?_)
       exact hSeress Ki hKi E hE4 (hEKj.trans hKjCoreKi) v (hFKi hv)
-        (orderOf_eq_two_of_isKleinFour hF4 hv hv1)
+        (Walter.Bender44.orderOf_eq_two_of_isKleinFour hF4 hv hv1)
         (Subgroup.mem_centralizer_iff.mpr
           (fun x hx => ((Subgroup.mem_centralizer_iff.mp (hEF hx)) v hv).symm))
         e he he1
@@ -195,7 +183,7 @@ theorem allPure_markedComponents
       oddCoreIn (centralizer ({e} : Set G)) ≤ H ∧
       base (centralizer ({e} : Set G)) ≤ H := by
     intro e he he1
-    have he2 : orderOf e = 2 := orderOf_eq_two_of_isKleinFour hE4 he he1
+    have he2 : orderOf e = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE4 he he1
     have heCore : e ∈ coreActionKernel Ki := hKjCoreKi (hEKj he)
     have hOe : oddCoreIn (centralizer ({e} : Set G)) ≤ H := hAll' e (hEcent e he he1) he2
     obtain ⟨J, hJ, hJH⟩ := exists_fixedShadowHull_le_of_source_le
@@ -206,7 +194,7 @@ theorem allPure_markedComponents
       exact fun y hy => Subgroup.mem_centralizer_singleton_iff.mpr (hEF he y hy)
     have hJX : IsTwoComponentIn J (centralizer ({e} : Set G)) := by
       have h := hJ.isTwoComponentIn
-      rwa [CFSG.GroupTheory.centralizer_zpowers_eq] at h
+      rwa [UnbalancedLayer.centralizer_zpowers_eq] at h
     have hCent : centralizer ({e} : Set G) ⊓ centralizer (F : Set G) ≤ H := by
       simpa [inf_comm] using hCFe e he he1
     exact ⟨hOe, hDonor (centralizer ({e} : Set G)) H J F hJX hJH hOe hF4 hFJ hCent⟩
@@ -214,7 +202,7 @@ theorem allPure_markedComponents
       oddCoreIn (centralizer ({v} : Set G)) ≤ H ∧
       base (centralizer ({v} : Set G)) ≤ H := by
     intro v hv hv1
-    have hv2 : orderOf v = 2 := orderOf_eq_two_of_isKleinFour hF4 hv hv1
+    have hv2 : orderOf v = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF4 hv hv1
     have hvCore : v ∈ coreActionKernel Kj := hKiCoreKj (hFKi hv)
     have hOv : oddCoreIn (centralizer ({v} : Set G)) ≤ H := hAll' v (hFcent v hv hv1) hv2
     obtain ⟨J, hJ, hJH⟩ := exists_fixedShadowHull_le_of_source_le
@@ -226,7 +214,7 @@ theorem allPure_markedComponents
         ((Subgroup.mem_centralizer_iff.mp (hEF hy)) v hv).symm
     have hJX : IsTwoComponentIn J (centralizer ({v} : Set G)) := by
       have h := hJ.isTwoComponentIn
-      rwa [CFSG.GroupTheory.centralizer_zpowers_eq] at h
+      rwa [UnbalancedLayer.centralizer_zpowers_eq] at h
     have hCent : centralizer ({v} : Set G) ⊓ centralizer (E : Set G) ≤ H := by
       simpa [inf_comm] using hCEv v hv hv1
     exact ⟨hOv, hDonor (centralizer ({v} : Set G)) H J E hJX hJH hOv hE4 hEJ hCent⟩
@@ -244,8 +232,8 @@ theorem allPure_markedComponents
   by_cases hKiK : K = Ki
   ·
     rw [hKiK] at hK htK
-    obtain ⟨f, hfF, hf1⟩ := exists_mem_ne_one_of_isKleinFour hF4
-    have hf2 : orderOf f = 2 := orderOf_eq_two_of_isKleinFour hF4 hfF hf1
+    obtain ⟨f, hfF, hf1⟩ := exists_ne_one_of_isKleinFour hF4
+    have hf2 : orderOf f = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF4 hfF hf1
     have hfKi : f ∈ Ki := hFKi hfF
     have hY := hConjIn hK
     have htk : orderOf (⟨t, htK⟩ : ↥Ki) = 2 := by
@@ -263,8 +251,8 @@ theorem allPure_markedComponents
   · by_cases hKjK : K = Kj
     ·
       rw [hKjK] at hK htK
-      obtain ⟨e, heE, he1⟩ := exists_mem_ne_one_of_isKleinFour hE4
-      have he2 : orderOf e = 2 := orderOf_eq_two_of_isKleinFour hE4 heE he1
+      obtain ⟨e, heE, he1⟩ := exists_ne_one_of_isKleinFour hE4
+      have he2 : orderOf e = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE4 heE he1
       have heKj : e ∈ Kj := hEKj heE
       have hY := hConjIn hK
       have htk : orderOf (⟨t, htK⟩ : ↥Kj) = 2 := by
@@ -324,7 +312,7 @@ theorem allPure_markedComponents
       have hOt' : oddCoreIn (centralizer ({t'} : Set G)) ≤ H := hAll' t' ht'C ht'2
       have hKCoreKi_t' : t' ∈ coreActionKernel Ki := hKCoreKi ht'K
       obtain ⟨e, heE, he1, hene⟩ := exists_mem_ne_one_ne_of_isKleinFour hE4 ht'2
-      have he2 : orderOf e = 2 := orderOf_eq_two_of_isKleinFour hE4 heE he1
+      have he2 : orderOf e = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE4 heE he1
       have heCore : e ∈ coreActionKernel Ki := hKjCoreKi (hEKj heE)
       have hU4 : IsKleinFour ↥(zpowers e ⊔ zpowers t') :=
         CFSG.Goldschmidt75.isKleinFour_sup he2 ht'2 hene
@@ -336,9 +324,9 @@ theorem allPure_markedComponents
         intro v hv _
         rw [CFSG.GroupTheory.centralizer_sup_eq_inf_centralizer]
         refine ⟨?_, ?_⟩
-        · rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+        · rw [UnbalancedLayer.centralizer_zpowers_eq]
           exact Subgroup.mem_centralizer_singleton_iff.mpr (hEF heE v hv)
-        · rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+        · rw [UnbalancedLayer.centralizer_zpowers_eq]
           exact Subgroup.mem_centralizer_singleton_iff.mpr
             (ht'C v (Subgroup.mem_sup_right hv))
       have hvE : ∀ v ∈ F, v ≠ 1 → v ∈ centralizer (E : Set G) := by
@@ -349,18 +337,18 @@ theorem allPure_markedComponents
         intro v hv hv1
         have h1 : theta E v = theta (zpowers e) v :=
           hSeress Ki hKi E hE4 (hEKj.trans hKjCoreKi) v (hFKi hv)
-            (orderOf_eq_two_of_isKleinFour hF4 hv hv1) (hvE v hv hv1)
+            (Walter.Bender44.orderOf_eq_two_of_isKleinFour hF4 hv hv1) (hvE v hv hv1)
             e heE he1
         have h2 : theta (zpowers e ⊔ zpowers t') v = theta (zpowers e) v :=
           hSeress Ki hKi (zpowers e ⊔ zpowers t') hU4 hUcore v (hFKi hv)
-            (orderOf_eq_two_of_isKleinFour hF4 hv hv1) (hvU v hv hv1)
+            (Walter.Bender44.orderOf_eq_two_of_isKleinFour hF4 hv hv1) (hvU v hv hv1)
             e (Subgroup.mem_sup_left (Subgroup.mem_zpowers e)) he1
         exact h1.trans h2.symm
       have htheta2 : ∀ v ∈ F, v ≠ 1 →
           theta (zpowers e ⊔ zpowers t') v = theta (zpowers t') v := by
         intro v hv hv1
         exact hSeress Ki hKi (zpowers e ⊔ zpowers t') hU4 hUcore v (hFKi hv)
-          (orderOf_eq_two_of_isKleinFour hF4 hv hv1) (hvU v hv hv1)
+          (Walter.Bender44.orderOf_eq_two_of_isKleinFour hF4 hv hv1) (hvU v hv hv1)
           t' (Subgroup.mem_sup_right (Subgroup.mem_zpowers t')) ht'1
       have hWt' : W = wGroup F (zpowers t') := by
         rw [hWFE]
@@ -377,7 +365,7 @@ theorem allPure_markedComponents
           (ht'C y (Subgroup.mem_sup_right hy))
       have hJX : IsTwoComponentIn J (centralizer ({t'} : Set G)) := by
         have h := hJ.isTwoComponentIn
-        rwa [CFSG.GroupTheory.centralizer_zpowers_eq] at h
+        rwa [UnbalancedLayer.centralizer_zpowers_eq] at h
       have hCent : centralizer ({t'} : Set G) ⊓ centralizer (F : Set G) ≤ H := by
         simpa [inf_comm] using hCFt'
       have hBaseT' : base (centralizer ({t'} : Set G)) ≤ H :=
@@ -432,11 +420,11 @@ theorem original_local_core_and_all_pure_containment
       base (centralizer ({e} : Set G)) ≤ normalizer (W : Set G) := by
     intro e he he1
     rw [← hHdef]
-    exact (hPure Kj hKj e (hEKj he) (orderOf_eq_two_of_isKleinFour hE4 he he1)).2
-  obtain ⟨f, hf, hf1⟩ := exists_mem_ne_one_of_isKleinFour hF4
+    exact (hPure Kj hKj e (hEKj he) (Walter.Bender44.orderOf_eq_two_of_isKleinFour hE4 he he1)).2
+  obtain ⟨f, hf, hf1⟩ := exists_ne_one_of_isKleinFour hF4
   have hbaseF : base (centralizer ({f} : Set G)) ≤ normalizer (W : Set G) := by
     rw [← hHdef]
-    exact (hPure Ki hKi f (hFKi hf) (orderOf_eq_two_of_isKleinFour hF4 hf hf1)).2
+    exact (hPure Ki hKi f (hFKi hf) (Walter.Bender44.orderOf_eq_two_of_isKleinFour hF4 hf hf1)).2
   obtain ⟨hcore, hpoint⟩ := oddCoreIn_normalizer_eq_wGroup_of_originalW _hWodd hE4
     (isPGroup_of_isKleinFour hF4) hEH hFH hEF hWEF hbaseE hf hbaseF
   rw [← hHdef] at hcore hpoint
@@ -540,7 +528,7 @@ theorem original_core_recovery
       theta F b ⊓ centralizer ({v} : Set G) ≤
         oddCoreIn (centralizer ({v} : Set G)) := by
     intro b hb hb1 v hv hv1
-    have hb2 : orderOf b = 2 := orderOf_eq_two_of_isKleinFour hE4 hb hb1
+    have hb2 : orderOf b = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE4 hb hb1
     have hFb : F ≤ centralizer ({b} : Set G) := fun w hw =>
       mem_centralizer_singleton_iff.mpr
         ((mem_centralizer_iff.mp (_hBF (_hEB hb))) w hw)
@@ -551,7 +539,7 @@ theorem original_core_recovery
       theta E v ⊓ centralizer ({b} : Set G) ≤
         oddCoreIn (centralizer ({b} : Set G)) := by
     intro v hv hv1 b hb hb1
-    have hv2 : orderOf v = 2 := orderOf_eq_two_of_isKleinFour hF4 hv hv1
+    have hv2 : orderOf v = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF4 hv hv1
     have hEv : E ≤ centralizer ({v} : Set G) := fun e he =>
       mem_centralizer_singleton_iff.mpr
         ((mem_centralizer_iff.mp (_hBF (_hEB he))) v hv).symm
@@ -569,8 +557,8 @@ theorem original_core_recovery
     exact Nat.coprime_two_left.mp
       (wGroup_spec_of_isomorphicFamily hFam hKi.2 hKj.2 hE4 hF4 _hEB _hBF _hB
         hFKi hEKj hBKi hFKj h8).1
-  obtain ⟨e, heE, he1⟩ := exists_mem_ne_one_of_isKleinFour hE4
-  have he2 : orderOf e = 2 := orderOf_eq_two_of_isKleinFour hE4 heE he1
+  obtain ⟨e, heE, he1⟩ := exists_ne_one_of_isKleinFour hE4
+  have he2 : orderOf e = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE4 heE he1
   have hHproper : H < ⊤ := by
     rw [hHdef]
     exact lt_top_iff_ne_top.mpr
@@ -621,7 +609,7 @@ theorem original_core_recovery
       · have hzH : Subgroup.zpowers v ≤ H := Subgroup.zpowers_le.mpr hvH
         exact hHproper.ne (top_unique (htopz ▸ hzH))
     have hKG : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({v} : Set G)) :=
-      CFSG.KCore.KProperNonab.kGroupNonab CFSG.Open.isCatalogGroup_isoInvariant
+      CFSG.KCore.KProperNonab.kGroupNonab LocalAnalysis.GLTheoremA.H248.isoInvariant_isCatalogGroup
         _hKproper (Subgroup.centralizer ({v} : Set G)) hCentNeTop
     exact CFSG.ComponentClassification.LBalance.SchreierSections.of_isKGroup
       (fun X _ _ _ hnonab hcat =>
@@ -694,7 +682,7 @@ theorem original_markedLayer_normalizer
   have hEJj : E ≤ Jj := hEKj.trans hKjJj_le
   have hFJi : F ≤ Ji := hFKi.trans hKiJi_le
   have hFea : CFSG.Open.IsElemAbelian 2 F :=
-    CFSG.ComponentClassification.Sol76.Sig.isElemAbelian_of_isKleinFour hF4
+    GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hF4
   have hFne : F ≠ ⊥ := by
     intro hbot
     have hcard := hF4.card_four
@@ -734,22 +722,22 @@ theorem original_markedLayer_normalizer
     have hF4g : IsKleinFour (CFSG.conjugate F g) :=
       CFSG.GorensteinWalter.isKleinFour_map_mulEquiv_cross F hF4 φ
     have hFeag : CFSG.Open.IsElemAbelian 2 (CFSG.conjugate F g) :=
-      CFSG.ComponentClassification.Sol76.Sig.isElemAbelian_of_isKleinFour hF4g
+      GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hF4g
     have hFneg : CFSG.conjugate F g ≠ ⊥ := by
       intro hbot
       have hcard := hF4g.card_four
       rw [hbot, Subgroup.card_bot] at hcard
       norm_num at hcard
     have hEJjg : CFSG.conjugate E g ≤ CFSG.conjugate Jj g :=
-      CFSG.GroupTheory.conjugate_mono g hEJj
+      LiteratureLocal.conjugate_mono' g hEJj
     have hFJig : CFSG.conjugate F g ≤ CFSG.conjugate Ji g :=
-      CFSG.GroupTheory.conjugate_mono g hFJi
+      LiteratureLocal.conjugate_mono' g hFJi
     have hFEg : CFSG.conjugate F g ≤
         centralizer ((CFSG.conjugate E g : Subgroup G) : Set G) := by
       have hmono : CFSG.conjugate F g ≤
           CFSG.conjugate (centralizer (E : Set G)) g :=
-        CFSG.GroupTheory.conjugate_mono g hFE
-      simpa [centralizer_conjugate] using hmono
+        LiteratureLocal.conjugate_mono' g hFE
+      simpa [GSLit.conjugate_centralizer] using hmono
     have hrecg := hrec (CFSG.conjugate Jj g) (CFSG.conjugate Ji g)
       (CFSG.conjugate E g) (CFSG.conjugate F g)
       hJjg hJig hJjJig hE4g hEJjg hFeag hFneg hFJig hFEg

@@ -100,7 +100,7 @@ theorem sec10C_Zdata [Finite G] (h3 : Asc82Sec3Res10) (h : Asc82Res10a) (hf : As
     hf.factsC.sw G L hpsp z K1 K2 hz hctx.pocket1 hctx.pocket2 hctx.ne r (hctx.central r hrS) hrty
   have hz'A2 : z' ∈ secA2 t r K1 K2 := by
     rw [← hconj]
-    refine mem_conjugate_iff'.mpr ?_
+    refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_
     rw [hgz'x]
     exact Subgroup.mem_sup_left hxB
   have hswap : CFSG.conjugate K1 z' = K2 :=

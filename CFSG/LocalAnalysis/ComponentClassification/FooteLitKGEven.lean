@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGA5
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,22 +19,18 @@ theorem noFooteComponent_of_not_three_dvd {G : Type} [Group G] [Finite G]
   obtain ⟨hsm, hdvd⟩ := isSmallOrder_card_quot hfam
   exact h t ht2 ((three_dvd_of_isSmallOrder hsm).trans (hdvd.trans (Subgroup.card_dvd_of_le hLC)))
 
-theorem statedClassicalModel_of_lieModel_psl {X : Type} [Group X] {n p f : ℕ}
-    (h : LieModel X .PSL n p f) : StatedClassicalModel X .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 theorem not_three_dvd_of_lieModel_psl_two_two {G : Type} [Group G] [Finite G] {e : ℕ}
     (hm : LieModel G .PSL 2 2 e) (t : G) (ht : orderOf t = 2) :
     ¬ 3 ∣ Nat.card ↥(centralizer ({t} : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hadm, K, _, _, hK, ⟨φ⟩⟩ := statedClassicalModel_of_lieModel_psl hm
+  obtain ⟨hadm, K, _, _, hK, ⟨φ⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   let ψ : G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 e) :=
     φ.trans (ClassicalModels.statedLinearModelEquivGaloisPSL K 2 2 e hadm.2.1 hK)
   have hψ : orderOf (ψ t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht
   have hP := Walter.psl2_centralizer_isPGroup_of_charTwo hψ
   have e₁ : ↥(centralizer ({t} : Set G)) ≃* ↥(centralizer ({ψ t} : Set _)) :=
     ((centralizer ({t} : Set G)).equivMapOfInjective ψ.toMonoidHom ψ.injective).trans
-      (MulEquiv.subgroupCongr (map_centralizer_equiv ψ t))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq ψ t))
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (hP.of_equiv e₁.symm)
   rw [hk]
   intro h3
@@ -75,7 +72,7 @@ theorem map_conj_inf_centralizer_l34 {c : Equiv.Perm (Fin 42)}
 theorem card_centralizer_of_lieModel_l34 {G : Type} [Group G]
     (hm : LieModel G .PSL 3 2 2) (t : G) (ht : orderOf t = 2) :
     Nat.card ↥(centralizer ({t} : Set G)) = 64 := by
-  obtain ⟨θ⟩ := PSL3Four.nonempty_equiv_of_stated G (statedClassicalModel_of_lieModel_psl hm)
+  obtain ⟨θ⟩ := PSL3Four.nonempty_equiv_of_stated G (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm)
   obtain ⟨-, -, -, -, -, hinv, -, -, -, -, -, -, hout, hC1, -⟩ := PSL3Four.involution_enumeration
   set y : Equiv.Perm (Fin 42) := ((θ t : PSL3Four.S) : Equiv.Perm (Fin 42)) with hydef
   have hyS : y ∈ PSL3Four.S := (θ t).2
@@ -87,7 +84,7 @@ theorem card_centralizer_of_lieModel_l34 {G : Type} [Group G]
   have hc : Nat.card ↥(centralizer ({t} : Set G)) =
       Nat.card ↥(PSL3Four.S ⊓ centralizer ({y} : Set (Equiv.Perm (Fin 42)))) := by
     rw [← Subgroup.card_map_of_injective (f := θ.toMonoidHom) θ.injective,
-      map_centralizer_equiv θ t,
+      map_centralizer_singleton_eq θ t,
       ← Subgroup.card_map_of_injective (f := PSL3Four.S.subtype) PSL3Four.S.subtype_injective,
       map_centralizer_subtype]
     rfl
@@ -106,16 +103,6 @@ theorem footeKnownSmall_L34 (G : Type) [Group G] [Finite G]
   FooteKnownSmall.of_no (noFooteComponent_of_not_three_dvd fun t ht => by
     rw [card_centralizer_of_lieModel_l34 hm t ht]
     norm_num)
-
-theorem card_of_lieModel_sz8 {G : Type} [Group G]
-    (hm : LieModel G .twistedB2 0 2 3) : Nat.card G = 29120 := by
-  rcases hm with ⟨ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, -, -, a, -, K, _, _, hf, hK, ⟨e⟩⟩
-  · simp [classicalTags] at ht
-  · simp [chevalleyExceptionalTags] at ht
-  · simp [reeTitsTags] at ht
-  · have hK' : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK, hf]
-    rw [Nat.card_congr e.toEquiv, LieType.Ree.suzuki_order hK', ← hf]
-    norm_num
 
 theorem footeKnownSmall_Sz8 (G : Type) [Group G] [Finite G]
     (hm : LieModel G .twistedB2 0 2 3) : FooteKnownSmall G :=

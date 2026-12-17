@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStage
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -18,7 +20,7 @@ theorem translations_inf_normalizer (h : SmallRootStage R X U P n) :
         normalizer (R : Set D) = U ⊔ R := by
   have hC := h.normalizer_inf_centralizer
   refine le_antisymm (fun x hx => ?_) (le_inf (le_inf le_normalizer fun v hv =>
-    mem_centralizer_iff.mpr fun u hu => gms_comm_V h.1 u (mem_sup_left hu) v hv) ?_)
+    mem_centralizer_iff.mpr fun u hu => gms_comm_V h.1 u (Subgroup.mem_sup_left hu) v hv) ?_)
   · rw [← hC]
     exact mem_inf.mpr ⟨(mem_inf.mp hx).2, (mem_inf.mp (mem_inf.mp hx).1).2⟩
   · intro v hv
@@ -68,7 +70,7 @@ theorem card_translations (h : SmallRootStage R X U P n) {t : D}
       exact Subtype.ext h1
   have hVW : U ⊔ R ≤ W := hS.V_le_tr
   have hVcard : Nat.card (U ⊔ R : Subgroup D) = 2 ^ n * 2 := by
-    rw [SteinbergBT.card_sup_of_centralizes (gms_R_le_centralizer_U h.1) hS.inf_eq_bot, hUcard,
+    rw [card_sup_of_commute (gms_R_le_centralizer_U h.1) hS.inf_eq_bot, hUcard,
       h.card_eq_two]
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hsurj).toEquiv, hker,
@@ -99,7 +101,7 @@ theorem normalizer_V_eq_sup {t : D} (hS : GMS28.Setup R R X U P n t)
     mul_mem (inv_mem (mem_inf.mp hτ).1) hx
   have e : x = τ * (τ⁻¹ * x) := by group
   rw [e]
-  exact mul_mem (mem_sup_left hτ) (mem_sup_right (mem_inf.mpr ⟨hyV, hyR⟩))
+  exact mul_mem (Subgroup.mem_sup_left hτ) (Subgroup.mem_sup_right (mem_inf.mpr ⟨hyV, hyR⟩))
 
 end SmallRootStage
 

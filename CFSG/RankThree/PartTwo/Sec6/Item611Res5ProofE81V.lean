@@ -5,6 +5,7 @@ public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporMcL9Lift
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res5ProofL43Cent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -149,58 +150,13 @@ theorem four_le_card_omegaOneIn [Finite G] {F : Subgroup G} (A : Subgroup F)
   have := congrArg (fun u : omegaOneIn A hA => (u : G)) hxy
   exact Subtype.ext (Subtype.ext (Subtype.ext this))
 
-theorem centralizer_eq_normalizer_zpowers {t : G} (ht : orderOf t = 2) :
-    Subgroup.centralizer ({t} : Set G) = Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
-  apply le_antisymm
-  · intro g hg
-    refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy => ?_)
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp hg) n).eq.symm
-  · intro g hg
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 : g * t * g⁻¹ ∈ Subgroup.zpowers t :=
-      (Subgroup.mem_normalizer_iff.mp hg t).mp (Subgroup.mem_zpowers t)
-    have ht2 : t ^ 2 = 1 := by rw [← ht, pow_orderOf_eq_one]
-    have hmem : ∀ x ∈ Subgroup.zpowers t, x = 1 ∨ x = t := by
-      intro x hx
-      obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      rw [← zpow_mod_orderOf, ht]
-      have : n % (2 : ℕ) = 0 ∨ n % (2 : ℕ) = 1 := by omega
-      rcases this with h | h <;> rw [h]
-      · left; exact zpow_zero t
-      · right; exact zpow_one t
-    rcases hmem _ h1 with h | h
-    · exfalso
-      have : t = 1 := by
-        calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
-          _ = 1 := by rw [h]; group
-      rw [this, orderOf_one] at ht
-      exact absurd ht (by norm_num)
-    · calc g * t = (g * t * g⁻¹) * g := by group
-        _ = t * g := by rw [h]
-
-theorem isTwoLocal_centralizer {t : G} (ht : orderOf t = 2) :
-    CFSG.Assembly.IsTwoLocal (Subgroup.centralizer ({t} : Set G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨Subgroup.zpowers t, fun h => ?_, IsPGroup.of_card (n := 1) (by
-    rw [Nat.card_zpowers, ht, pow_one]), centralizer_eq_normalizer_zpowers ht⟩
-  have h1 : t ∈ (⊥ : Subgroup G) := h ▸ Subgroup.mem_zpowers t
-  rw [Subgroup.mem_bot] at h1
-  rw [h1, orderOf_one] at ht
-  exact absurd ht (by norm_num)
-
-theorem le_normalizer_inSubgroup_pCore (C : Subgroup G) :
-    C ≤ Subgroup.normalizer (inSubgroup (CFSG.pCore 2) C : Set G) :=
-  (Subgroup.le_normalizer).trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 C))
-
 theorem le_normalizer_omegaOneIn {C : Subgroup G} (A : Subgroup (inSubgroup (CFSG.pCore 2) C))
     (hA : IsMulCommutative A) [hAc : A.Characteristic] :
     C ≤ Subgroup.normalizer (omegaOneIn A hA : Set G) := by
   intro g hg
   have hgF : (inSubgroup (CFSG.pCore 2) C).map (MulAut.conj g).toMonoidHom =
       inSubgroup (CFSG.pCore 2) C := by
-    have h := le_normalizer_inSubgroup_pCore C hg
+    have h := Item462Proof.le_normalizer_inSubgroup_pCore C hg
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h
     exact h
   let ψ : inSubgroup (CFSG.pCore 2) C ≃* inSubgroup (CFSG.pCore 2) C :=

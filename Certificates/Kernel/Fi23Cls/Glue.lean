@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23Pts
 import Certificates.Kernel.Fi23Cls.Scan
 import Certificates.Kernel.Fi23Cls.Scan1
 import Certificates.Kernel.Fi23Cls.Chk
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -49,7 +50,7 @@ theorem cls_of {g : CFSG.Sporadic.Fi23.J} {w : List Nat} {p N V : Nat} {L S : Li
     rw [← hfx r, ← hL, List.mem_filter, List.mem_range]
     exact ⟨fun h => h.2, fun h => ⟨r.2, h⟩⟩
   have hcard : Nat.card {r : Fin 31671 // g • r = r} = L.length := by
-    rw [← hL, ← List.countP_eq_length_filter, ← card_fin_subtype_eq_countP']
+    rw [← hL, ← List.countP_eq_length_filter, ← CFSG.card_fin_subtype_eq_countP']
     exact Nat.card_congr (Equiv.subtypeEquivRight fun r => (hfx r).symm)
   obtain ⟨q, rfl⟩ : ∃ q : Fin 31671, q.val = p := ⟨⟨p, hp⟩, rfl⟩
   have hq : g • q = q := (hfx q).1 (by rw [Nat.beq_eq]; exact hpf)
@@ -70,7 +71,7 @@ theorem cls_of {g : CFSG.Sporadic.Fi23.J} {w : List Nat} {p N V : Nat} {L S : Li
         Fintype.card_fin]
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact orderOf_eq_prime hg3 hg1
-  · rw [← hval, ← hL, List.countP_filter, ← card_fin_subtype_eq_countP']
+  · rw [← hval, ← hL, List.countP_filter, ← CFSG.card_fin_subtype_eq_countP']
     refine Nat.card_congr (Equiv.subtypeEquivRight fun r => ?_)
     rw [Bool.and_eq_true, valF_iff, cmK_iff hp r.2, hfx r]
     constructor

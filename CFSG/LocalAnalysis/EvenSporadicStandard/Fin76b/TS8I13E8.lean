@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13E8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8I13Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

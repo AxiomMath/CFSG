@@ -2,7 +2,6 @@
 module
 
 public import CFSG.Sporadic.Schreier.PairJ3Order
-public import CFSG.Sporadic.Schreier.PairJ3CountBase
 public import CFSG.Sporadic.Schreier.Outer
 public import CFSG.Sporadic.Schreier.PairOuter
 public import CFSG.Sporadic.Schreier.PairSimple

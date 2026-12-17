@@ -54,17 +54,15 @@ import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.SmallActionData
 import Certificates.Certificate14953
 import Certificates.Certificate16041
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
-import Certificates.Certificate2246
-import Certificates.Certificate2274
 import Certificates.Certificate2323
 import Certificates.Certificate5133
-import Certificates.Certificate7233Base
 import Certificates.Certificate8166
 import Certificates.Certificate8169
+import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
+import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+meta import Certificates.Certificate2097
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 

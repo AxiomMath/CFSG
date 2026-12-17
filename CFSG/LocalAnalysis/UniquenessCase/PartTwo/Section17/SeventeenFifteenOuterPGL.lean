@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.PCore.InfPCoreOf
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Q8Psl2
 import CFSG.GroupTheory.PGL2Basic
 import CFSG.LocalAnalysis.WeakClosure81.CFAutAlmostSimple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Quasithin.Background.F6SQTK
 
 public section
 
@@ -63,7 +65,7 @@ theorem pCoreOf_eq_centSection {L N : Subgroup G} (hLN : L ≤ N)
       rw [← hlk]
       rw [← map_mul, ← map_mul]
       apply QuotientGroup.eq_iff_div_mem.mpr
-      apply (CFSG.mem_openPCoreOf_iff _).mp
+      apply (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp
       have hcommQ : x * (l : G) * x⁻¹ * (l : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 N :=
         (CFSG.GroupTheory.pCoreOf_le_pCoreOf_of_le_normalizer 2 hLN hNnorm)
           (hxcent (l : G) (Subgroup.mem_subgroupOf.mp hl))
@@ -115,9 +117,9 @@ theorem bar2_sup_data {L R : Subgroup G} (hR2 : IsPGroup 2 R)
       obtain ⟨-, F, _, _, hFcard, ⟨eF⟩⟩ := hsc
       let e' : Bar2 L ≃* CFSG.GorensteinWalter.PSL2 F :=
         eF.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
-      exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e'
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv e'
         (CFSG.GorensteinWalter.psl2_center_eq_bot F)
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv eK.symm hbarZ
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv eK.symm hbarZ
   have htopN : L.subgroupOf N ⊔ R.subgroupOf N = ⊤ := by
     apply Subgroup.map_injective N.subtype_injective
     rw [Subgroup.map_sup, Subgroup.map_top, Subgroup.range_subtype,

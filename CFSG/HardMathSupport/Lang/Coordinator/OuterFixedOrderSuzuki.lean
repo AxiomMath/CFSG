@@ -30,7 +30,7 @@ theorem outerFixedOrderBoundAt_twistedB2 : OuterFixedOrderBoundAt .twistedB2 := 
   set β := MulAut.congr e α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ inner (suzukiGroup a F) :=
-    fun hin => hαin ((congr_mem_inner_iff e α).mp hin)
+    fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (inner (suzukiGroup a F)).one_mem)
   have : Fact p.Prime := ⟨hp⟩
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
@@ -39,7 +39,7 @@ theorem outerFixedOrderBoundAt_twistedB2 : OuterFixedOrderBoundAt .twistedB2 := 
   rw [← card_fixedSubgroup_congr e α]
   set γ : MulAut (suzukiGroup a F) := szFieldAut a F σ with hγ
   have hcard1 : Nat.card (fixedSubgroup β) = Nat.card (fixedSubgroup γ) :=
-    card_fixedSubgroup_eq_of_intertwine (MulAut.conj h) β γ fun x => by
+    LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (MulAut.conj h) β γ fun x => by
       rw [← hconj]
       rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self]
   have hcard2 : Nat.card (fixedSubgroup γ) = Nat.card (suzukiGroup b k) := by

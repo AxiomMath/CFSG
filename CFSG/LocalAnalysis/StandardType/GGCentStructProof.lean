@@ -42,25 +42,11 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem s6_map_mul {G : Type*} [Group G] (H : Subgroup G) (f g : MulAut G) :
-    H.map (f * g).toMonoidHom = (H.map g.toMonoidHom).map f.toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-
-private theorem s6_map_one {G : Type*} [Group G] (H : Subgroup G) :
-    H.map (MulEquiv.toMonoidHom (1 : MulAut G)) = H := by
-  rw [show MulEquiv.toMonoidHom (1 : MulAut G) = MonoidHom.id G from rfl, Subgroup.map_id]
-
 private theorem s6_conj_mul {G : Type*} [Group G] (x y : G) :
     MulAut.conj (x * y) = MulAut.conj x * MulAut.conj y := by
   ext z
   simp only [MulAut.mul_apply, MulAut.conj_apply]
   group
-
-private theorem s6_map_conj_mul {G : Type*} [Group G] (H : Subgroup G) (x y : G) :
-    H.map (MulAut.conj (x * y)).toMonoidHom =
-      (H.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [s6_conj_mul, s6_map_mul]
 
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three in
 private theorem s6_three
@@ -209,7 +195,7 @@ theorem langNontoralStructure_holds
           = (((componentRootSpan L (rootCharHom a) (τ i)).map
                 (MulAut.conj C⁻¹).toMonoidHom).map (MulAut.conj n).toMonoidHom).map
               (MulAut.conj C).toMonoidHom := by
-            rw [← hCn, s6_map_conj_mul, s6_map_conj_mul]
+            rw [← hCn, map_conj_mul_eq, map_conj_mul_eq]
         _ = ((componentRootSpan L (rootCharHom a) i).map
                 (MulAut.conj n).toMonoidHom).map (MulAut.conj C).toMonoidHom := by
             rw [hCinv i]
@@ -242,15 +228,15 @@ theorem langNontoralStructure_holds
       | zero =>
           intro i
           simp only [pow_zero, Equiv.Perm.one_apply]
-          exact s6_map_one _
+          exact LieType.Chevalley.map_mulAut_one _
       | succ k ih =>
           intro i
-          rw [pow_succ, s6_map_mul, hσ i, ih, pow_succ, Equiv.Perm.mul_apply]
+          rw [pow_succ, map_mul_toMonoidHom, hσ i, ih, pow_succ, Equiv.Perm.mul_apply]
     ext i
     exact (hYinj i (((σ : Equiv.Perm _) ^ 3) i) (by
       have h := hiter 3 i
       rw [hconj3] at h
-      rwa [s6_map_one] at h)).symm
+      rwa [LieType.Chevalley.map_mulAut_one] at h)).symm
   ·
     intro i j hij
     obtain ⟨ρb, hρb, hρspan⟩ := ntpS4_frobPerm S a hT

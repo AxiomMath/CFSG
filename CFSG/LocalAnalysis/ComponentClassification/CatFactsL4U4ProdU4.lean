@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4ProdL4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3T
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIProdDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem cfL4U4Prod_U4 {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Prime)
       ∃ p' n : ℕ, ∃ _ : Fact p'.Prime, p' ≠ 2 ∧ 0 < n ∧
         Nonempty (↥N ⧸ pPrimeCore 2 ↥N ≃* SL(2, GaloisField p' n)) ∧ p' ^ n = p ^ f := by
   classical
-  obtain ⟨-, K, _, _, hK', ⟨e⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+  obtain ⟨-, K, _, _, hK', ⟨e⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK', ← pow_mul, mul_comm]⟩
   have : Finite K := h.finite
   have ht2 : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
@@ -166,7 +167,7 @@ theorem cfL4U4Prod_U4 {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Prime)
   have hF'n : Nat.card h.fixedField = p ^ f := h.card_fixedField
   obtain ⟨hpc, p', n, hp', hp'2, hn, he, hpn⟩ := ProdL4U4.exists_of_isSubnormal_sl2_card htw2
     htw1 h₁ hs₁ htwX hF2
-    (by rw [hF'n]; exact (ProdL4U4.five_le_pow hp hp2 hf hq3).trans' (by norm_num)) e₁
+    (by rw [hF'n]; exact (five_le_pow_of_ne_three_one hp hp2 hf hq3).trans' (by norm_num)) e₁
   exact ⟨X₁, h₁, hpc, htwX, p', n, hp', hp'2, hn, he, hpn.trans hF'n⟩
 
 theorem cfL4U4ProdCard : CFL4U4ProdCard := by

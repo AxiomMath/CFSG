@@ -66,7 +66,7 @@ theorem ggF4N2OmegaK_J_native_positions
   let eJQ := QuotientGroup.congr _ _ eJ (Subgroup.map_center_eq eJ)
   have hJ' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective
     hJC θ.toMonoidHom θ.injective
-  rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv] at hJ'
+  rw [Walter.map_centralizer_singleton_mulEquiv] at hJ'
   have hm := CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus (by norm_num : 1 ≤ 4) hbc
   have ha5 : (θ a) ^ 5 = 1 := by rw [← map_pow, ← haO, pow_orderOf_eq_one a, map_one]
   have ha1 : θ a ≠ 1 := by
@@ -112,7 +112,7 @@ theorem ggF4N2OmegaK_J_layer
       LargeEvenLayer (Subgroup.centralizer ({a} : Set K)) := by
     apply Subgroup.map_injective (f := θ.toMonoidHom) θ.injective
     rw [← largeEvenLayer_map_of_injective _ θ.injective,
-      CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv]
+      Walter.map_centralizer_singleton_mulEquiv]
     exact hJlayer
   have hcent : (K ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf K =
       Subgroup.centralizer ({a} : Set K) := by

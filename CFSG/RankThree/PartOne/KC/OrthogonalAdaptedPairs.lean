@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Classical.SteinbergBJCharacterSpaces
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailWittFlags
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

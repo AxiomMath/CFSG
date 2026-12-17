@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Criteria
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -9,20 +10,6 @@ namespace CFSG.RankThree.PartTwo.Census
 open CFSG.Assembly CFSG.Assembly.RankThreeEven
 
 variable {H : Type} [Group H]
-
-theorem card_map_mk_of_inf_eq_bot (N : Subgroup H) [N.Normal] {E : Subgroup H} (hEN : E ⊓ N = ⊥) :
-    Nat.card (E.map (QuotientGroup.mk' N)) = Nat.card E := by
-  have hinj : Function.Injective ((QuotientGroup.mk' N).comp E.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff] at hx
-    have : (x : H) ∈ E ⊓ N := Subgroup.mem_inf.mpr ⟨x.2, hx⟩
-    rw [hEN, Subgroup.mem_bot] at this
-    exact (Subgroup.mem_bot).mpr (Subtype.ext this)
-  have hrange : E.map (QuotientGroup.mk' N) = ((QuotientGroup.mk' N).comp E.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
 
 theorem orderOf_mk_eq_two (N : Subgroup H) [N.Normal] {t : H} (htN : t ∉ N) (ht2 : t ^ 2 ∈ N) :
     orderOf (QuotientGroup.mk' N t) = 2 := by

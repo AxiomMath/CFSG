@@ -115,3 +115,80 @@ theorem all_root_subgroup_structure (τ : Tag) :
   exact orderOf_eq_of_mem_rootSubgroup hg hg1
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped MatrixGroups commutatorElement
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {L : Type} [Field L]
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+namespace CFSG.SeitzReduction.F4Pilot
+open Subgroup
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K]
+
+public theorem rootSpan_le_adjointGroup_F4 (S : Set (Fin (Tag.rank .F4) → ℤ)) :
+    rootSpan .F4 K S ≤ adjointGroup .F4 K :=
+  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk47
+open Subgroup
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem posUnipotent_le_adjointGroup'
+    (τ : Tag) (K : Type) [Field K] : posUnipotent τ K ≤ adjointGroup τ K :=
+  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
+
+end CFSG.GH74.GLS.IVK.Proofs2.Ivk47
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open scoped MatrixGroups commutatorElement
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem negUnipotent_le_adjointGroup
+    : negUnipotent τ K ≤ adjointGroup τ K :=
+  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.RankThree.Lattice
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+
+public theorem e6RootSpan_le_adjointGroup {Ω : Type} [Field Ω] (S : Set (Fin Tag.E6.rank → ℤ)) :
+    rootSpan Tag.E6 Ω S ≤ adjointGroup Tag.E6 Ω :=
+  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
+
+end CFSG.RankThree.Lattice
+
+namespace CFSG.SignalizerFunctorTheorem.NonLocalExc
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem xUnit_mem_rootSubgroup
+    (i : Fin τ.rank) (c : K) :
+    xUnit τ K i c ∈ rootSubgroup τ K (Pi.single i 1) :=
+  mem_rootSubgroup.2 ⟨c, pinnedX_single τ K i c⟩
+
+end CFSG.SignalizerFunctorTheorem.NonLocalExc
+
+namespace CFSG.StandardType.KG82
+open CFSG.Blueprint.Chevalley
+
+public theorem pinnedX_mem_posUnipotent
+    {K : Type} [Field K] {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E6.tag α)
+    (hp : 0 < height α) (c : K) : pinnedX TwistTag.E6.tag K α c ∈ posUnipotent TwistTag.E6.tag K :=
+  Subgroup.mem_iSup_of_mem α (Subgroup.mem_iSup_of_mem ⟨hα, hp⟩ (mem_rootSubgroup.2 ⟨c, rfl⟩))
+
+end CFSG.StandardType.KG82

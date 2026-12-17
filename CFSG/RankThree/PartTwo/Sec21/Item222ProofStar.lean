@@ -1,18 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item222KLeProof
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.Item222Proof
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-theorem perm_three_cases : ∀ g : Equiv.Perm (Fin 3),
-    g = 1 ∨ g = Equiv.swap 0 1 ∨ g = Equiv.swap 1 2 ∨ g = Equiv.swap 0 1 * Equiv.swap 1 2 ∨
-      g = Equiv.swap 1 2 * Equiv.swap 0 1 ∨
-      g = Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 0 1 := by
-  decide
 
 theorem dihedral_four_cases : ∀ g : DihedralGroup 4,
     g = 1 ∨ g = DihedralGroup.sr 0 ∨ g = DihedralGroup.sr 1 ∨
@@ -79,7 +74,7 @@ theorem exists_generators_perm_three {S : Subgroup M} (e : S ≃* Equiv.Perm (Fi
     · intro g hg
       have hcl : ∀ a : Equiv.Perm (Fin 3), ι a ∈ Subgroup.closure ({y₁, y₂} : Set M) := by
         intro a
-        rcases perm_three_cases a with rfl | rfl | rfl | rfl | rfl | rfl
+        rcases perm_words a with rfl | rfl | rfl | rfl | rfl | rfl
         · rw [map_one]
           exact Subgroup.one_mem _
         · exact h1
@@ -263,11 +258,6 @@ theorem eq_sup_zpowers [Finite P] (hP3 : ∀ a : P, a ^ 3 = 1) {B : Subgroup P}
     have := Nat.le_of_dvd (by norm_num) hdvd
     interval_cases h : Nat.card J <;> simp_all
   exact (Subgroup.eq_of_le_of_card_ge hJB (by rw [hB, hJ9])).symm
-
-theorem centralizer_zpowers_eq (g : G) :
-    Subgroup.centralizer ((Subgroup.zpowers g : Subgroup G) : Set G) =
-      Subgroup.centralizer ({g} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem inf_centralizer_eq {A L : Subgroup G} {B : Subgroup A} {c d : A}
     (hB : B = Subgroup.zpowers c ⊔ Subgroup.zpowers d)

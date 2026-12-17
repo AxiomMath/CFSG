@@ -22,7 +22,7 @@ theorem s168e3_row_z3_four {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbel
   have hLA : lBar V₀ V hV L ≤ Mbar D.M V₀ V hV := hW₀.le
   have hwtop : wTil V₀ V hV L = ⊤ := wTil_eq_top_of_case163_2 c.conc hs
   have hWL : commSub ⊤ (lBar V₀ V hV L) = ⊤ := by simpa only [wTil, lBar] using hwtop
-  have hT : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hT : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hrk4 : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) = 4 := by
     rw [← hwtop]
     exact hrk
@@ -57,7 +57,7 @@ theorem s168e3_row_z7_six {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbeli
   have hLA : lBar V₀ V hV L ≤ Mbar D.M V₀ V hV := hW₀.le
   have hwtop : wTil V₀ V hV L = ⊤ := wTil_eq_top_of_case163_2 c.conc hs
   have hWL : commSub ⊤ (lBar V₀ V hV L) = ⊤ := by simpa only [wTil, lBar] using hwtop
-  have hT : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hT : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hrk6 : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) = 6 := by
     rw [← hwtop]
     exact hrk

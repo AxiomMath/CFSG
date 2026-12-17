@@ -27,10 +27,6 @@ theorem cart_eq (i k : Fin Tag.E8.rank) : cart i k = Tag.cartan .E8 i k := by
   change cart i k = Tag.cartanE 8 i k
   fin_cases i <;> fin_cases k <;> rfl
 
-theorem symmetrizedCartan_E8 (i k : Fin Tag.E8.rank) :
-    Tag.symmetrizedCartan .E8 i k = Tag.cartan .E8 i k := by
-  simp [Tag.symmetrizedCartan, Tag.symmetrizer]
-
 theorem sum_ofFn_eq (f : Fin Tag.E8.rank → ℤ) :
     (List.ofFn fun k : Fin 8 => f k).sum = ∑ k : Fin Tag.E8.rank, f k := by
   rw [List.sum_ofFn]
@@ -50,7 +46,7 @@ theorem ip_toL (u v : L8) : ip (toL u) (toL v) = iform u v := by
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [getD_toL u i, pair_toL, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [symmetrizedCartan_E8]
+  rw [KC.TcRes.e8_sym]
   ring
 
 theorem pair_toL_eq_iform (i : Fin Tag.E8.rank) (v : L8) :
@@ -182,9 +178,6 @@ theorem iform_eb (i j : Fin Tag.E8.rank) : iform (eb i) (eb j) = Tag.cartan .E8 
   rw [iform_single_left]
   simp [Tag.symmetrizer, Pi.single_apply]
 
-theorem cartan_symm (i j : Fin Tag.E8.rank) : Tag.cartan .E8 i j = Tag.cartan .E8 j i := by
-  rw [← iform_eb, ← iform_eb, iform_comm]
-
 theorem cartan_off (i j : Fin Tag.E8.rank) (h : i ≠ j) :
     Tag.cartan .E8 j i = 0 ∨ Tag.cartan .E8 j i = -1 := by
   revert h
@@ -233,7 +226,7 @@ theorem code_conj (j : Fin Tag.E8.rank) (w : W8) :
         ← simple_smul]
     · have hip : ip (rootsL.getD ((code w).getD i 0) []) (rootsL.getD ((code w).getD j 0) []) =
           -1 := by
-        rw [col_code, col_code, ip_toL, iform_smul, iform_eb, cartan_symm, h1]
+        rw [col_code, col_code, ip_toL, iform_smul, iform_eb, StandardType.TableBExc.Three.cartan_symm_E8, h1]
       have hsum : IsRoot .E8 (w • eb i + w • eb j) := by
         have e : reflect .E8 j (eb i) = eb i + eb j := by
           rw [← simple_smul, simple_smul_eb, h1, neg_one_smul, sub_neg_eq_add]

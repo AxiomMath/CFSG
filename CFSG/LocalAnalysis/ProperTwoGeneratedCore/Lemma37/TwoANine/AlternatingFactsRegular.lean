@@ -70,7 +70,7 @@ structure IsRegularTriple (x y z : Perm (Fin 9)) : Prop where
   comm : ∀ v w : Fin 8,
     tripleWord x y z v * tripleWord x y z w = tripleWord x y z w * tripleWord x y z v
   sq : ∀ v : Fin 8, tripleWord x y z v ^ 2 = 1
-  card_support : ∀ v : Fin 8, v ≠ 0 → #(tripleWord x y z v).support = 2 * 4
+  card_support : ∀ v : Fin 8, v ≠ 0 → #(tripleWord x y z v).supportFinset = 2 * 4
   apply_eight : ∀ v : Fin 8, tripleWord x y z v 8 = 8
   transitive : ∀ i j : Fin 9, i ≠ 8 → j ≠ 8 → ∃ v : Fin 8, tripleWord x y z v i = j
   free : ∀ v : Fin 8, ∀ i : Fin 9, i ≠ 8 → tripleWord x y z v i = i → v = 0

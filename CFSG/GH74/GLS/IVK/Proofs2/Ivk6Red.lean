@@ -45,39 +45,6 @@ theorem exists_inndiag_involution_of_klein (hF : L2Field F) (e : K ≃* L2 F)
   refine ⟨b, b.2, fun h => hb2 ?_, (mem_innDiagSub_iff e b).2 hb1⟩
   exact Subtype.ext (Subtype.ext h)
 
-theorem exists_equiv_pgl2_fixedSubgroup (hF : L2Field F) (e : K ≃* L2 F) (N : L2Notation e)
-    {y : MulAut K} (hy2 : y ^ 2 = 1) (hyD : y ∉ innDiagSub e) :
-    ∃ (F₀ : Type) (_ : Field F₀) (_ : Finite F₀), Nat.card F₀ ^ 2 = Nat.card F ∧
-      Nonempty (↥(fixedSubgroup K y) ≃* PGL2 F₀) := by
-  have hyInn : y ∉ innAut K := fun h => hyD (innAut_le_innDiagSub e h)
-  obtain ⟨g, hg, hyg⟩ := fieldAutHom_fieldProj_mul e y
-  have hσ1 : fieldProj e y ≠ 1 := fun h => hyD ((mem_innDiagSub_iff e y).2 h)
-  have hσ2 : fieldProj e y ^ 2 = 1 := by rw [← map_pow, hy2, map_one]
-  have hσo : orderOf (fieldProj e y) = 2 := orderOf_eq_prime hσ2 hσ1
-  have hf1 : fieldAutHom e (fieldProj e y) ≠ 1 := fun h =>
-    hσ1 (fieldAutHom_injective e (h.trans (map_one _).symm))
-  have hf2 : fieldAutHom e (fieldProj e y) ^ 2 = 1 := by rw [← map_pow, hσ2, map_one]
-  have hfo : orderOf (fieldAutHom e (fieldProj e y)) = 2 := orderOf_eq_prime hf2 hf1
-  have hfF : fieldAutHom e (fieldProj e y) ∈ fieldAutSub e := ⟨_, rfl⟩
-  have hfT : fieldAutHom e (fieldProj e y) ∈ (N.T : Subgroup (MulAut K)) := by
-    have hP : IsPGroup 2 ↥(zpowers (fieldAutHom e (fieldProj e y))) :=
-      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hfo]; norm_num)
-    have h1 := hP.inf_normalizer_sylow N.T
-    have h2 : fieldAutHom e (fieldProj e y) ∈
-        zpowers (fieldAutHom e (fieldProj e y)) ⊓ normalizer (N.T : Set (MulAut K)) :=
-      ⟨mem_zpowers _, N.T_inv hfF⟩
-    rw [h1] at h2
-    exact h2.2
-  have hyo : orderOf (g * fieldAutHom e (fieldProj e y)) = 2 := by
-    rw [← hyg]
-    exact orderOf_eq_prime hy2 (fun h => hyInn (by rw [h]; exact one_mem _))
-  obtain ⟨a, -, hay⟩ := ivk_1_2h_c F hF K e N _ ⟨hfT, hfF⟩ hfo g hg hyo
-  rw [← hyg] at hay
-  obtain ⟨F₀, i1, i2, hF₀, ⟨φ⟩⟩ :=
-    (ivk_1_4a F hF K e (fieldProj e y)).2.2 (by rw [hσo]; exact even_two)
-  rw [hσo] at hF₀
-  exact ⟨F₀, i1, i2, hF₀, ⟨(fixedSubgroupEquivOfConj hay).trans φ⟩⟩
-
 theorem card_fixedSubgroup_outer (hF : L2Field F) (e : K ≃* L2 F) (N : L2Notation e)
     {y : MulAut K} (hy2 : y ^ 2 = 1) (hyD : y ∉ innDiagSub e) :
     ∃ q₀ : ℕ, q₀ ^ 2 = Nat.card F ∧ Nat.card ↥(fixedSubgroup K y) = q₀ * (q₀ ^ 2 - 1) := by

@@ -20,7 +20,7 @@ theorem omegaModel_conj_mem_aux {K : Type} [Field K] {n : ℕ} (Q : QuadraticFor
   have h := hy (matrixLinearEquiv (H⁻¹) v)
   simp only [QuadraticMap.comp_apply] at h
   have e1 : ∀ x, (Matrix.toLin' (H : Matrix (Fin n) (Fin n) K)) x = matrixLinearEquiv H x := fun x => by
-    rw [Matrix.toLin'_apply, matrixLinearEquiv_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, matrixLinearEquiv_apply]
   have e2 : matrixLinearEquiv H (matrixLinearEquiv H⁻¹ v) = v := by
     rw [← mul_apply_eq_comp, ← matrixLinearEquiv_mul, mul_inv_cancel]
     simp [matrixLinearEquiv]
@@ -59,21 +59,6 @@ theorem omegaModelConj_apply_val {K : Type} [Field K] {n : ℕ} (Q : QuadraticFo
       (H * (y : GL (Fin n) K) * H⁻¹) * (γ : GL (Fin n) K) * (H * (y : GL (Fin n) K) * H⁻¹)⁻¹ :=
   CFSG.RankThree.PartOne.AUTSL.conjAct_inclusion_val
     ⟨H * (y : GL (Fin n) K) * H⁻¹, omegaModel_conj_mem_aux Q H y.2⟩ γ
-
-private lemma cM1_exists_Q_ne_zero {K : Type} [Field K] {d : ℕ} (hd : 0 < d)
-    (Q : QuadraticForm K (Fin d → K)) (hnd : (polarBilin Q).Nondegenerate) :
-    ∃ v, Q v ≠ 0 := by
-  by_contra h
-  simp only [not_exists, not_ne_iff] at h
-  let i : Fin d := ⟨0, hd⟩
-  have hx : (Pi.single i (1 : K) : Fin d → K) ≠ 0 := by
-    intro hz
-    have h1 := congrFun hz i
-    rw [Pi.single_eq_same, Pi.zero_apply] at h1
-    exact one_ne_zero h1
-  refine hx (hnd.1 (Pi.single i (1 : K)) fun z => ?_)
-  rw [polarBilin_apply_apply]
-  simp [polar, h]
 
 theorem omegaModel_conj_injective {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n)
     (Q : QuadraticForm K (Fin (2 * n) → K)) (hnd : (polarBilin Q).Nondegenerate)
@@ -272,7 +257,7 @@ theorem omegaModel_sigma_conj {K : Type} [Field K] {n : ℕ} (Q : QuadraticForm 
   have hyy'_gl : (y' : GL (Fin (2 * n)) K) =
       glFieldAut (Fin (2 * n)) K σ₀ (y : GL (Fin (2 * n)) K) := by
     apply Units.ext
-    rw [CFSG.StandardType.RecipeFieldOmega.glFieldAut_apply_val]
+    rw [AGLEmbedding.ParabAutIrr.glFieldAut_val]
     exact hyy'
   have hfval : ∀ δ : ↥(matrixDerived Q),
       ((CFSG.RankThree.PartOne.AUTSL.conjAct Q S δ : ↥(matrixDerived Q)) :
@@ -309,7 +294,7 @@ private lemma cM5_inner_mem_range {K : Type} [Field K] {n : ℕ}
     rw [mem_matrixIsometries_iff]
     intro v
     have e1 : ∀ u, (Matrix.toLin' (H : Matrix (Fin n) (Fin n) K)) u = matrixLinearEquiv H u :=
-      fun u => by rw [Matrix.toLin'_apply, matrixLinearEquiv_apply]
+      fun u => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, matrixLinearEquiv_apply]
     have hHx : H * x = (r : GL (Fin n) K) * H := by
       change H * (H⁻¹ * (r : GL (Fin n) K) * H) = (r : GL (Fin n) K) * H
       group
@@ -367,7 +352,7 @@ theorem omegaModel_E0_lift {K : Type} [Field K] [Finite K] [CharP K 2] {n p : �
           Matrix (Fin (2 * n)) (Fin (2 * n)) K) =
         ((e : GL (Fin (2 * n)) K) :
           Matrix (Fin (2 * n)) (Fin (2 * n)) K).map σ₀ :=
-      CFSG.StandardType.RecipeFieldOmega.glFieldAut_apply_val σ₀ (e : GL (Fin (2 * n)) K)
+      AGLEmbedding.ParabAutIrr.glFieldAut_val σ₀ (e : GL (Fin (2 * n)) K)
     have hconj := omegaModel_sigma_conj Q H σ₀ S hSr hAH e e' hyy'
     have hfix : CFSG.RankThree.PartOne.AUTSL.conjAct Q S * omegaModelConj Q H e *
         (CFSG.RankThree.PartOne.AUTSL.conjAct Q S)⁻¹ = omegaModelConj Q H e := by
@@ -510,41 +495,6 @@ theorem omegaModel_sat_translate {K : Type} [Field K] [Finite K] [CharP K 2] {n 
   exact Submodule.subset_span
     ⟨⟨(y : GL (Fin (2 * n)) K), Subgroup.mem_map.mpr ⟨y, hyE, rfl⟩⟩, rfl⟩
 
-private theorem cM8_vec_eq_of_dotProduct_eq {K : Type} [Field K] {d : ℕ}
-    {u v : Fin d → K} (h : ∀ x, x ⬝ᵥ u = x ⬝ᵥ v) : u = v := by
-  funext i
-  have := h (Pi.single i (1 : K))
-  simpa [single_one_dotProduct] using this
-
-private theorem cM8_mat_eq_of_mulVec_eq {K : Type} [Field K] {d : ℕ}
-    {M N : Matrix (Fin d) (Fin d) K} (h : ∀ v, M *ᵥ v = N *ᵥ v) : M = N := by
-  ext i j
-  have := congrFun (h (Pi.single j (1 : K))) i
-  simpa [Matrix.mulVec_single_one] using this
-
-private theorem cM8_mat_eq_of_dotProduct_eq {K : Type} [Field K] {d : ℕ}
-    {M N : Matrix (Fin d) (Fin d) K}
-    (h : ∀ x y, x ⬝ᵥ (M *ᵥ y) = x ⬝ᵥ (N *ᵥ y)) : M = N := by
-  apply cM8_mat_eq_of_mulVec_eq
-  intro y
-  apply cM8_vec_eq_of_dotProduct_eq
-  intro x
-  exact h x y
-
-private theorem cM8_isElemAbelian_map {G G' : Type*} [Group G] [Group G'] {p : ℕ}
-    {E : Subgroup G} (hE : IsElemAbelian p E) (f : G →* G') (_hf : Function.Injective f) :
-    IsElemAbelian p (E.map f) := by
-  have := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx, hax⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨z, hz, hbz⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    change (a : G') * b = b * a
-    rw [← hax, ← hbz, ← map_mul, ← map_mul]
-    exact congrArg (fun w : E => f w) (mul_comm' (⟨x, hx⟩ : E) ⟨z, hz⟩)
-  · obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-    rw [← map_pow, hE.2 x hx, map_one]
-
 private theorem cM8_sigma_single {K : Type} [Field K] {d : ℕ} (σ : K ≃+* K) (i : Fin d) :
     ∀ j, σ ((Pi.single i (1 : K) : Fin d → K) j) =
       (Pi.single i (1 : K) : Fin d → K) j := by
@@ -599,7 +549,7 @@ private theorem cM8_formAdj_mul_eq_one {K : Type} [Field K] {d : ℕ}
       ((g : Matrix (Fin d) (Fin d) K) *ᵥ y) = polar Q x y :=
     fun x y => CFSG.RankThree.PartOne.AUTSL.polar_mulVec_of_mem hg x y
   have hmat : (g : Matrix (Fin d) (Fin d) K)ᵀ * G * (g : Matrix (Fin d) (Fin d) K) = G := by
-    apply cM8_mat_eq_of_dotProduct_eq
+    apply cO1_mat_eq_of_dotProduct_eq
     intro x y
     have hkey : x ⬝ᵥ (((g : Matrix (Fin d) (Fin d) K)ᵀ * G *
         (g : Matrix (Fin d) (Fin d) K)) *ᵥ y) =

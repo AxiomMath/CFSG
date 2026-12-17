@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.PCore.PCoreOfMulEquiv
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIISpSurvivor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -60,16 +61,16 @@ theorem k2At_of_mulEquiv
     (h : pCoreOf 2 (Subgroup.centralizer ({e ⟨r, hrK⟩} : Set U)) ≤
       Subgroup.normalizer ((V.subgroupOf K).map e.toMonoidHom : Set U)) : K2At K V r := by
   intro y hy
-  have hyK : y ∈ K := (GGRootNorm.pCoreOf_le _ hy).1
+  have hyK : y ∈ K := (rckGL1_pCoreOf_le _ hy).1
   have heY : e ⟨y, hyK⟩ ∈ pCoreOf 2
       (Subgroup.centralizer ({e ⟨r, hrK⟩} : Set U)) := by
     rw [← CFSG.GroupTheory.map_pCoreOf_inf_centralizer_mulEquiv e hrK]
     exact Subgroup.mem_map.mpr ⟨⟨y, hyK⟩, hy, rfl⟩
   have hyN : (⟨y, hyK⟩ : K) ∈ Subgroup.normalizer (V.subgroupOf K : Set K) := by
     have hN := h heY
-    rw [GGRootNorm.normalizer_map_mulEquiv e, Subgroup.mem_map_equiv] at hN
+    rw [normalizer_map_equiv e, Subgroup.mem_map_equiv] at hN
     simpa using hN
-  exact (GGRootNorm.mem_normalizer_subgroupOf_iff hVK ⟨y, hyK⟩).mp hyN
+  exact (mem_normalizer_subgroupOf_iff_coe_mem hVK ⟨y, hyK⟩).mp hyN
 
 theorem k2At_of_pure_sp_model
     {X : Type} [Group X] {K V : Subgroup X} {r : X} {m : ℕ}

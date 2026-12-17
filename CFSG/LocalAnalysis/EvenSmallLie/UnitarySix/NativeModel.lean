@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeModelBase1
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeModelBase
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.UnitarySix.Beta3010
+import Certificates.Kernel.UnitarySix.ChainFacts
+import Certificates.Kernel.UnitarySix.KQFacts
 
 public section
 
@@ -17,7 +21,7 @@ open scoped Pointwise
 
 theorem letter_eq
     (k : ℕ) (hk : k < 46) : letter k hk = t46G ((k : ℤ) + 1) :=
-  rep_unique (rep_letter k hk) (rep_t46G _)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_letter k hk) (rep_t46G _)
 
 theorem letter_mem
     (k : ℕ) (hk : k < 46) : letter k hk ∈ T46 := by
@@ -157,34 +161,26 @@ theorem chains_facts :
       kQ.orderCertificate = 20160 ∧ ValidSchreier pQ ∧ pQ.orderCertificate = 10321920 ∧
       ValidSchreier sQ ∧ sQ.orderCertificate = 32768 ∧ ValidSchreier tQ ∧
       tQ.orderCertificate = 64 := by
-  have h := chains_check
+  have h := CertificateChecks.KernelU6.chains3010
   simp only [chainsCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
 
-theorem aQ_valid
-    : ValidSchreier aQ := chains_facts.1
-theorem kQ_valid
-    : ValidSchreier kQ := chains_facts.2.2.1
-theorem pQ_valid
-    : ValidSchreier pQ := chains_facts.2.2.2.2.1
-theorem sQ_valid
-    : ValidSchreier sQ := chains_facts.2.2.2.2.2.2.1
 theorem card_uA
     : Nat.card uA = 512 := by
-  rw [← aQ.orderCertificate_eq_card aQ_valid, chains_facts.2.1]
+  rw [← aQ.orderCertificate_eq_card CertificateChecks.KernelU6.AQ.valid, chains_facts.2.1]
 
 theorem card_uK
     : Nat.card uK = 20160 := by
-  rw [← kQ.orderCertificate_eq_card kQ_valid, chains_facts.2.2.2.1]
+  rw [← kQ.orderCertificate_eq_card CertificateChecks.KernelU6.KQ.valid, chains_facts.2.2.2.1]
 
 theorem card_uP
     : Nat.card uP = 10321920 := by
-  rw [← pQ.orderCertificate_eq_card pQ_valid, chains_facts.2.2.2.2.2.1]
+  rw [← pQ.orderCertificate_eq_card CertificateChecks.KernelU6.PQ.valid, chains_facts.2.2.2.2.2.1]
 
 theorem card_uS
     : Nat.card uS = 32768 := by
-  rw [← sQ.orderCertificate_eq_card sQ_valid, chains_facts.2.2.2.2.2.2.2.1]
+  rw [← sQ.orderCertificate_eq_card CertificateChecks.KernelU6.SQ.valid, chains_facts.2.2.2.2.2.2.2.1]
 
 theorem structure_facts :
     (∀ x ∈ aGens, orderOf x = 2 ∧ ∀ y ∈ aGens, x * y = y * x) ∧
@@ -314,7 +310,7 @@ theorem index_uP :
     (uP.subgroupOf T46).index = 891 := by
   have h := (uP.subgroupOf T46).card_mul_index
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe uP_le_T46).toEquiv, card_uP,
-    card_T46_eq] at h
+    CFSG.Fischer.card_T46] at h
   omega
 
 theorem stabilizer_eq_uP :
@@ -365,8 +361,8 @@ theorem beta_facts :
     (∀ i < 42, beta[i]! < 693) ∧ beta.toList.Nodup ∧ beta.size = 42 ∧
       ∀ p ∈ List.zip (kGens.map toTable) [CFSG.PSL3Four.Native.g₁T, CFSG.PSL3Four.Native.g₂T,
         CFSG.PSL3Four.Native.g₃T], ∀ i < 42, ap p.1 beta[i]! = beta[p.2[i]!]! := by
-  have h := beta_check
-  simp only [betaCheck, Bool.and_eq_true, beq_iff_eq, allIn_eq_true, decide_eq_true_eq,
+  have h := CertificateChecks.KernelU6.beta3010
+  simp only [betaCheck, Bool.and_eq_true, beq_iff_eq, KS.PK.mth_allIn_iff, decide_eq_true_eq,
     List.all_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨fun i hi => h2 i (Nat.zero_le _) hi, h3, h1, fun p hp i hi => h4 p hp i (Nat.zero_le _) hi⟩

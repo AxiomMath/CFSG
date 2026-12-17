@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11BigCls
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -88,46 +89,12 @@ theorem s16c11_big_fix_fixed_iff_closure {n : ℕ} {c₁ c₂ : Equiv.Perm (Fin 
     intro σ hσ
     exact hle hσ
 
-theorem s16c11_big_fix_pow_three_closure {G : Type*} [Group G] {c₁ c₂ : G}
-    (hcomm : c₁ * c₂ = c₂ * c₁) (h1 : c₁ ^ 3 = 1) (h2 : c₂ ^ 3 = 1) :
-    ∀ x ∈ Subgroup.closure ({c₁, c₂} : Set G), x ^ 3 = 1 := by
-  set B : Subgroup G := Subgroup.closure ({c₁, c₂} : Set G) with hB
-  have hle : B ≤ Subgroup.centralizer (B : Set G) := by
-    rw [hB, Subgroup.centralizer_closure, Subgroup.closure_le]
-    intro x hx
-    change x ∈ Subgroup.centralizer ({c₁, c₂} : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · rfl
-    · exact hcomm.symm
-    · exact hcomm
-    · rfl
-  have hcommB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := by
-    intro x hx y hy
-    exact ((Subgroup.mem_centralizer_iff.mp (hle hx)) y hy).symm
-  intro x hx
-  rw [hB] at hx
-  refine Subgroup.closure_induction (k := ({c₁, c₂} : Set G)) ?_ ?_ ?_ ?_ hx
-  · intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl
-    · exact h1
-    · exact h2
-  · simp
-  · intro x y hx hy hpx hpy
-    have hxy : Commute x y := hcommB x (by rw [hB]; exact hx) y (by rw [hB]; exact hy)
-    rw [hxy.mul_pow 3, hpx, hpy, mul_one]
-  · intro x hx hpx
-    rw [inv_pow, hpx, inv_one]
-
 theorem s16c11_big_fix_isPGroup_closure {G : Type*} [Group G] {c₁ c₂ : G}
     (hcomm : c₁ * c₂ = c₂ * c₁) (h1 : c₁ ^ 3 = 1) (h2 : c₂ ^ 3 = 1) :
     IsPGroup 3 ↥(Subgroup.closure ({c₁, c₂} : Set G)) := by
   refine fun x => ⟨1, ?_⟩
   apply Subtype.ext
-  simpa using s16c11_big_fix_pow_three_closure hcomm h1 h2 x x.2
+  simpa using cdP3_closure_cube hcomm h1 h2 x x.2
 
 theorem s16c11_big_fix_closure_le_alternating {α : Type*} [Fintype α] [DecidableEq α]
     {c₁ c₂ : Equiv.Perm α} (h1 : c₁.IsThreeCycle) (h2 : c₂.IsThreeCycle) :
@@ -175,13 +142,10 @@ theorem s16c11_big_fix_not_isCyclic_closure {G : Type*} [Group G] [Finite G]
     obtain ⟨g, hg⟩ := isCyclic_iff_exists_orderOf_eq_natCard.mp hcyc
     have hg3 : g ^ 3 = 1 := by
       apply Subtype.ext
-      simpa using s16c11_big_fix_pow_three_closure hcomm h1 h2 g g.2
+      simpa using cdP3_closure_cube hcomm h1 h2 g g.2
     have hdvd : orderOf g ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hg3
     rw [← hg]
     rcases (Nat.dvd_prime (by norm_num)).mp hdvd with h | h <;> omega
   omega
-
-theorem s16c11_big_fix_zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  decide +revert
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

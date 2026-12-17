@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.ChevTwo.OppositeFixedExcTwCore
 public import CFSG.LieType.ChevTwo.OppositeFixedExcE6
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -232,10 +234,6 @@ theorem coe_mulAut_conj {τ : Tag} {H : Subgroup (ModGL τ K)} (g x : ↥H) :
     ((MulAut.conj g x : ↥H) : ModGL τ K) = (g : ModGL τ K) * (x : ModGL τ K) * (g : ModGL τ K)⁻¹ :=
   rfl
 
-theorem conj_assoc_auxTw {M : Type*} [Group M] (g D X : M) :
-    g * (D * X * D⁻¹) * g⁻¹ = g * D * X * (g * D)⁻¹ := by
-  group
-
 theorem coe_normalActor [Finite K] (σ : K ≃+* K)
     (u : (a : Fin TwistTag.E6.foldedTag.rank) → (orbitField TwistTag.E6 K σ.toRingHom a)ˣ)
     (δ : K ≃+* K) (h : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) :
@@ -264,7 +262,7 @@ theorem exists_rootDiagUnit_eq_compatDiag_of_conj_mem {t : TwistTag} {σ : K →
   have hC : (graphFixedRootGroup t K σ).map
       (MulAut.conj (canonicalRep (coxeterSystem t.tag) K w₀)).toMonoidHom =
         graphFixedRootGroup t K σ :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)
   have e : graphFixedRootGroup t K σ ⊓
       Subgroup.normalizer (graphFixedNegUnipotent t K σ : Set (ModGL t.tag K)) =
         (graphFixedRootBorel t K σ).map
@@ -309,7 +307,7 @@ theorem eq_one_of_conjAct_eq_self [Finite K] {f : ℕ} (hf : 1 ≤ f) (σ : K �
     have h1 := hfix h h.2
     rw [conjAct_apply, hsl] at h1
     rw [MulAut.mul_apply, coe_mulAut_conj, coe_normalActor, MulAut.one_apply]
-    exact (conj_assoc_auxTw _ _ _).trans h1
+    exact (conj_id_two _ _ _).trans h1
   have hδ : s.right = 1 :=
     delta_eq_of_normalForm_eq_E6
       (g := (⟨g, hg'⟩ : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom))) (g' := 1) (u := u)
@@ -361,7 +359,7 @@ theorem exists_lift_twE6 [Finite K] {f : ℕ} (hf : 1 ≤ f) (σ : K ≃+* K)
     mem_gamTw.2 ⟨g, g.2, _, ⟨compatDiag TwistTag.E6 σ.toRingHom u, compatDiag_perm u, rfl⟩, rfl⟩,
     fun h => ?_⟩
   rw [MulAut.mul_apply, coe_mulAut_conj, coe_normalActor, conjAct_apply]
-  exact conj_assoc_auxTw _ _ _
+  exact conj_id_two _ _ _
 
 section LiftTw
 
@@ -485,7 +483,7 @@ theorem exists_conj_into_levi_diagFix [Finite K] [CharP K 2] (σ₀ : RingAut K)
   · refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨hxQ, hxM⟩ := Subgroup.mem_inf.1 hx
     obtain ⟨m, hm, d, ⟨b, hb, rfl⟩, hxmd⟩ := mem_leviGD.1 hxM
-    have hx1 : x = 1 := eq_one_of_mem_parabolicRadical_of_preservesT (Subgroup.mem_inf.1 hxQ).1
+    have hx1 : x = 1 := Chevalley.eq_one_of_mem_parabolicRadical_of_preserves (Subgroup.mem_inf.1 hxQ).1
       fun d' x' hx' => by
         rw [hxmd, Units.val_mul, mul_apply_eq_comp, coe_rootDiagUnitT]
         exact parabolicLevi_preserves (Subgroup.mem_inf.1 hm).1 d' (rootDiag_mem_gradedT b hx')
@@ -654,7 +652,7 @@ theorem oppositeFixed_C0_T [Finite K] [CharP K 2] {σ₀ : RingAut K}
     obtain ⟨g, hg, J, hP, hQJ⟩ := exists_optimal_radical_fixed TwistTag.E6 σ₀ hσ₀'
       (Subgroup.map_subtype_le Q) (hQ2.map (C0 σ₀).subtype) hQ₀ne
     refine ⟨⟨g, hg⟩, J, fun x hx => Subgroup.mem_subgroupOf.2
-      (hP x x.2 (mem_normalizer_map_subtype hx)), fun q hq =>
+      (hP x x.2 (coe_mem_normalizer_map hx)), fun q hq =>
       Subgroup.mem_subgroupOf.2 (hQJ q ⟨q, hq, rfl⟩)⟩
   · exact autCentralizer_inf_rad0_eq_bot_T hσ₀ hU J hp hp2 hR (fun α _ => hlift α) hQR hNQ hC
 
@@ -675,7 +673,7 @@ theorem oppositeFixed_of_twistedChevalleyModel_E6 {S : Type} [Group S] {f : ℕ}
   have hK : Nat.card K = (2 ^ f) ^ 2 := hcard
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields TwistTag.E6 Nat.prime_two hf K hK
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   have hperf := (finite_fixed_root_group_perfect TwistTag.E6 Nat.prime_two hf K hK σ hσ).2.2.1
   have hZ := exceptional_fixed_center_trivial TwistTag.E6 K σ'
   rw [hσσ'] at hZ

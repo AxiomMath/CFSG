@@ -16,13 +16,6 @@ open scoped MatrixGroups
 
 attribute [local irreducible] tvIdxTab tvTab tvImg tvList planePtsArr flagArr wtArr maskArr annArr
 
-theorem decode_two_pow (t : Fin 20) : decode (2 ^ t.val) = fun j => if t = j then 1 else 0 := by
-  funext j
-  rw [CFSG.LargeExtraspecial.SMod20.decode_apply, Nat.testBit_two_pow]
-  by_cases h : t = j
-  · simp [h]
-  · simp [h, Fin.val_ne_of_ne h]
-
 theorem span_eq_top_of_units {ws : List ℕ} (h : ∀ t < 20, ∃ m, trXorSel ws m = 2 ^ t) :
     Submodule.span (ZMod 2) {u | ∃ w ∈ ws, u = decode w} = ⊤ := by
   rw [eq_top_iff]
@@ -30,7 +23,7 @@ theorem span_eq_top_of_units {ws : List ℕ} (h : ∀ t < 20, ∃ m, trXorSel ws
   rw [pi_eq_sum_univ v]
   refine Submodule.sum_mem _ fun t _ => Submodule.smul_mem _ _ ?_
   obtain ⟨m, hm⟩ := h t.val t.2
-  rw [← decode_two_pow, ← hm]
+  rw [← S14.SMK.decode_two_pow_smk, ← hm]
   refine decode_trXorSel_mem ws (fun w hw => ?_) m
   have hw' : decode w ∈ {u : V | ∃ w' ∈ ws, u = decode w'} := ⟨w, hw, rfl⟩
   exact Submodule.subset_span hw'

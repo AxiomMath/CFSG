@@ -67,8 +67,8 @@ theorem X₁sub_le_A₁sub_sup_conj_X₂sub :
     X₁sub ≤ A₁sub ⊔ X₂sub.map (MulAut.conj vSU).toMonoidHom := by
   have ha₀ : a₀SU ∈ A₁sub ⊔ X₂sub.map (MulAut.conj vSU).toMonoidHom := by
     unfold a₀SU
-    exact mul_mem (mem_sup_left (X₂sub_le_A₁sub (x₂SU_mem 1)))
-      (mem_sup_right (Subgroup.mem_map_of_mem (MulAut.conj vSU).toMonoidHom (x₂SU_mem 1)))
+    exact mul_mem (Subgroup.mem_sup_left (X₂sub_le_A₁sub (x₂SU_mem 1)))
+      (Subgroup.mem_sup_right (Subgroup.mem_map_of_mem (MulAut.conj vSU).toMonoidHom (x₂SU_mem 1)))
   intro g hg
   obtain ⟨c, d, hm⟩ := mem_X₁sub.1 hg
   have h : c * bar c = d + bar d := x₁_coord_rel hm
@@ -76,7 +76,7 @@ theorem X₁sub_le_A₁sub_sup_conj_X₂sub :
     rw [← x₁SU_eq_conj_x₄SU c d h]
     exact ext_mat (by rw [mat_x₁SU, hm])
   rw [hg']
-  exact mul_mem (mul_mem ha₀ (mem_sup_left (X₄sub_le_A₁sub' (x₄SU_mem c d h)))) (inv_mem ha₀)
+  exact mul_mem (mul_mem ha₀ (Subgroup.mem_sup_left (X₄sub_le_A₁sub' (x₄SU_mem c d h)))) (inv_mem ha₀)
 
 theorem A₂sub_sup_K₂sub_eq :
     A₂sub ⊔ K₂sub = A₁sub ⊔ X₂sub.map (MulAut.conj vSU).toMonoidHom := by
@@ -140,23 +140,18 @@ theorem mem_A₁sub_of_comm_mod_ZX₄sub {s : SU52} (hs : s ∈ Ssub)
     exact key a₁ hv
   exact mem_A₁sub.2 ⟨hs, by rw [h21, ha₁], hS31⟩
 
-theorem mat_pow_gen (g : SU52) (n : ℕ) : mat (g ^ n) = mat g ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, mat_one]
-  | succ n ih => rw [pow_succ, pow_succ, mat_mul, ih]
-
 theorem exists_orderOf_eleven : ∃ x ∈ A₂sub ⊔ K₂sub ⊔ zpowers uSU, orderOf x = 11 := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   refine ⟨uSU * vSU * x₁SU 1 F4.ω one_omega_rel * x₃SU F4.ω, ?_, ?_⟩
   · refine mul_mem (mul_mem (mul_mem ?_ ?_) ?_) ?_
-    · exact mem_sup_right (mem_zpowers uSU)
-    · exact mem_sup_left (mem_sup_right vSU_mem_K₂sub)
-    · exact mem_sup_left (mem_sup_left (X₁sub_le_A₂sub (x₁SU_mem _ _ _)))
-    · exact mem_sup_left (mem_sup_left
+    · exact Subgroup.mem_sup_right (mem_zpowers uSU)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right vSU_mem_K₂sub)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (X₁sub_le_A₂sub (x₁SU_mem _ _ _)))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left
         ((le_sup_right.trans le_sup_left : X₃sub ≤ A₂sub) (x₃SU_mem _)))
   · apply orderOf_eq_prime
     · apply ext_mat
-      rw [mat_pow_gen, mat_one]
+      rw [mat_npow, mat_one]
       simp only [mat_mul, mat_uSU, mat_vSU, mat_x₁SU, mat_x₃SU]
       decide +kernel
     · intro h
@@ -230,8 +225,8 @@ theorem commutator_Fsub_K₂sub : ⁅Fsub, K₂sub⁆ = Fsub := by
       mem_x₁Sub.2 ⟨0, 1, rfl, mat_x₁SU 0 1 zero_one_rel⟩
     have hz₄Z : x₄SU 0 1 zero_one_rel ∈ ZX₄sub :=
       mem_x₄Sub.2 ⟨0, 1, rfl, mat_x₄SU 0 1 zero_one_rel⟩
-    have hz₁Fs : x₁SU 0 1 zero_one_rel ∈ Fsub := mem_sup_left (mem_sup_left hz₁Z)
-    have hz₄Fs : x₄SU 0 1 zero_one_rel ∈ Fsub := mem_sup_right hz₄Z
+    have hz₁Fs : x₁SU 0 1 zero_one_rel ∈ Fsub := Subgroup.mem_sup_left (Subgroup.mem_sup_left hz₁Z)
+    have hz₄Fs : x₄SU 0 1 zero_one_rel ∈ Fsub := Subgroup.mem_sup_right hz₄Z
     have hX₃K : X₃sub ≤ ⁅Fsub, K₂sub⁆ := by
       intro x hx
       obtain ⟨c, hc⟩ := mem_X₃sub.1 hx

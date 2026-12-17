@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1565L14
 public import CFSG.Quasithin.EmptyFaithful.S1565L12
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -69,7 +70,7 @@ theorem typesFive_core
       (orbSup (autIH V₁ I H T) (subM V₁ (conjClosure I H) I)) (autIH V₁ I H T) := hIT
   have hnt := hnt_of_irrSec hF hIU hirr'.1.2.2.2.1
   obtain ⟨S, hS⟩ := exists_sylow_borel_acting hF M I hIU hnt hker hshape hB
-  have hsimple := isSimpleGroup_of_psl2_or_sz hshape
+  have hsimple := E2.isSimpleGroup_of_psl_or_sz hshape
   have hne : autIH V₁ I H K ≠ ⊥ := by
     rw [autIH_eq_map hF hKH]
     exact map_K_ne_bot hF hIU hnt

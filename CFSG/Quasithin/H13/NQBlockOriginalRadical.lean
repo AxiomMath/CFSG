@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.NQBlockRadicalSylow
 public import CFSG.Quasithin.H13.NQBlockResidualBar
 public import CFSG.Quasithin.H13.NQBlockResidualSupplement
 public import CFSG.Quasithin.SteinbergCCPrimeWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,15 +41,6 @@ theorem exists_quotientCentralizer {B : Type*} [Group B] (L N : Subgroup B) [hL 
               rw [e]
               exact inv_mem h1 }, fun _ => Iff.rfl⟩
 
-theorem map_subtype_normalizer_eq (B : Subgroup G) (X : Subgroup B) :
-    (normalizer (X : Set B)).map B.subtype =
-      B ⊓ normalizer ((X.map B.subtype : Subgroup G) : Set G) := by
-  have hX : (X.map B.subtype).subgroupOf B = X :=
-    comap_map_eq_self_of_injective B.subtype_injective X
-  have h := subgroupOf_normalizer_eq (map_subtype_le X)
-  rw [hX] at h
-  rw [← h, subgroupOf_map_subtype, inf_comm]
-
 theorem map_radical_subgroupOf {L B : Subgroup G} (hLB : L ≤ B) :
     ((CFSG.solvableRadical (L.subgroupOf B)).map (L.subgroupOf B).subtype).map B.subtype =
       (CFSG.solvableRadical L).map L.subtype := by
@@ -74,18 +67,6 @@ theorem map_subtype_mem_cComp_of_mem [Finite G] {B : Subgroup G} {K X : Subgroup
     rw [he, ← Subgroup.map_map, map_subgroupOf_eq_of_le hKX]
   rwa [h3] at h2
 
-theorem le_pCoreOf_of_subgroupOf_normal {p : ℕ} {X R : Subgroup G} (hRX : R ≤ X)
-    (hn : (R.subgroupOf X).Normal) (hR : IsPGroup p R) : R ≤ pCoreOf p X := by
-  have h1 : R.subgroupOf X ≤ CFSG.Open.pCore p X := by
-    exact SteinbergCC.le_pCore_of_normal_of_isPGroup hn hR.comap_subtype
-  have h2 := map_mono (f := X.subtype) h1
-  rwa [map_subgroupOf_eq_of_le hRX] at h2
-
-theorem exists_maxTwoLocal_ge_of_isTwoLocal [Finite G] {H : Subgroup G} (hH : IsTwoLocal H) :
-    ∃ M : Subgroup G, quasithinIsMaxTwoLocal M ∧ H ≤ M := by
-  obtain ⟨M, hHM, hM⟩ := Finite.exists_le_maximal (p := IsTwoLocal) hH
-  exact ⟨M, ⟨hM.1, fun K hK hMK => le_antisymm (hM.2 hK hMK) hMK⟩, hHM⟩
-
 end Transport
 
 variable {G : Type} [Group G] [Finite G]
@@ -95,7 +76,7 @@ theorem exists_originalCentralizer {T L : Subgroup G} (hTL : T ≤ normalizer (L
   have hchar := (CFSG.QuasithinUnique.Setup.Offender.solvableRadical_characterization L).1
   have hTN : ∀ t ∈ T, ∀ n ∈ (CFSG.solvableRadical L).map L.subtype,
       t * n * t⁻¹ ∈ (CFSG.solvableRadical L).map L.subtype := fun t ht n hn =>
-    (mem_normalizer_iff.mp (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    (mem_normalizer_iff.mp (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.solvableRadical L) (hTL ht)) n).mp hn
   refine ⟨{ carrier := nqOriginalCentralizer T L
             one_mem' := ⟨one_mem T, fun l _ => by
@@ -203,7 +184,7 @@ theorem original_radical_supplement {T L : Subgroup G} (hT2 : IsPGroup 2 T)
         exact hz
   have hNRmap : (normalizer (R' : Set ↥(L ⊔ T))).map (L ⊔ T).subtype =
       (L ⊔ T) ⊓ normalizer (R : Set G) := by
-    rw [map_subtype_normalizer_eq, hRmap]
+    rw [subgroup_normalizer_map, hRmap]
   have hAmap : A'.map (L ⊔ T).subtype = L ⊓ normalizer (R : Set G) := by
     rw [hA', map_inf_eq _ _ _ (L ⊔ T).subtype_injective, hNRmap, map_subgroupOf_eq_of_le hLB,
       ← inf_assoc, inf_eq_left.mpr hLB]
@@ -246,7 +227,7 @@ theorem original_radical_supplement {T L : Subgroup G} (hT2 : IsPGroup 2 T)
     have h1 : normalizer (R' : Set ↥(L ⊔ T)) ≤ normalizer (K' : Set ↥(L ⊔ T)) :=
       (normal_subgroupOf_iff_le_normalizer h14).mp h15
     have h := map_mono (f := (L ⊔ T).subtype) (hTR'.trans h1)
-    rw [hT'map, map_subtype_normalizer_eq, hKmap] at h
+    rw [hT'map, subgroup_normalizer_map, hKmap] at h
     exact h.trans inf_le_right
   have hKc : nqOriginalK T L ∈ cComp (nqOriginalK T L ⊔ T) := by
     have h1 := map_subtype_mem_cComp (mem_cComp_top_iff_isCComponent.mpr h18)
@@ -302,7 +283,7 @@ theorem original_radical_normalizer_local_and_Thompson_failure {T L M : Subgroup
     rw [commutatorElement_def, show l * j * l⁻¹ * j⁻¹ = l * (j * l⁻¹ * j⁻¹) by group]
     exact mul_mem hl hjl
   have hDn : L ≤ normalizer ((⁅L, (CFSG.elemThompson T 2).map T.subtype⁆ : Subgroup G) : Set G) :=
-    fun z hz => mem_normalizer_of_conj_mem
+    fun z hz => mem_normalizer_of_both
       (fun c hc => SteinbergCC.conj_mem_commutator_left hz hc)
       (fun c hc => by simpa using SteinbergCC.conj_mem_commutator_left (inv_mem hz) hc)
   have hDN : ⁅L, (CFSG.elemThompson T 2).map T.subtype⁆ ≤
@@ -331,7 +312,7 @@ theorem original_radical_normalizer_local_and_Thompson_failure {T L M : Subgroup
       normalizer ((CFSG.elemThompson T 2).map T.subtype : Set G) := by
     have : (CFSG.elemThompson R 2).Characteristic := BlueprintB2.elemThompson_characteristic _ 2
     rw [← hJeq]
-    exact hKTR.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    exact hKTR.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   refine ⟨hJR, hJeq, hJne, hKTJ, ?_⟩
   rintro ⟨-, -, huniq⟩
   obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge_of_isTwoLocal

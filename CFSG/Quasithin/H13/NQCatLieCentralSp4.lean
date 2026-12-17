@@ -82,7 +82,7 @@ theorem centralIndex_sp4 [Finite F] (hF : 4 ≤ Nat.card F) : CentralIndex (Stat
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := exists_sylow_unipotent (K := F) 2 2
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (unipotent 2 F) ⊤ :=
-    hQ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Q
+    hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   refine centralIndex_of_sylow hU fun x hx hidx => ?_
   obtain ⟨t, ht, htx⟩ := exists_ne_zero_commute_of_hom xBHom xBHom_injective
     (fun a => xB_mem _) (by omega) hidx

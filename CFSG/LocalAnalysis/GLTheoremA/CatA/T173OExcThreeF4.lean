@@ -32,7 +32,7 @@ private theorem exists_conj_le_C3Levi_or_B3Levi_of_stdElt (hF : Nat.card F = 2)
   have : CharP F 2 := charP_of_card_eq_prime_pow (p := 2) (f := 1) (by
     rw [← Nat.card_eq_fintype_card, hF]; norm_num)
   have hK : stdLayer d ≤ Subgroup.normalizer (T : Set ↥(adjointGroup .F4 F)) :=
-    (CFSG.LocalAnalysis.GLTheoremA.S9.Cl.le_closureIn_self (stdLayer d)
+    (T173S.le_closureIn_self (stdLayer d)
       (Subgroup.normalizer (A : Set ↥(adjointGroup .F4 F)))).trans (le_sup_left.trans hTN)
   have hAN : A ≤ Subgroup.normalizer (T : Set ↥(adjointGroup .F4 F)) := le_sup_right.trans hTN
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (hA27.trans (by norm_num))

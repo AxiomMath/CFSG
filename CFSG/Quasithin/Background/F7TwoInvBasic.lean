@@ -87,19 +87,4 @@ theorem mem_closure_invXi_of_inverted {y : Γ} (hy : y ∈ L) (hodd : Odd (order
     exact orderOf_eq_one_iff.mp ((hodd.coprime_two_right.pow_right (n + 1)).eq_one_of_dvd hd)
   simpa using Subgroup.inv_mem _ (Subgroup.subset_closure hmem)
 
-theorem conj_mem_closure_of_forall {S : Set Γ} {c : Γ}
-    (h : ∀ x ∈ S, c * x * c⁻¹ ∈ Subgroup.closure S) {x : Γ} (hx : x ∈ Subgroup.closure S) :
-    c * x * c⁻¹ ∈ Subgroup.closure S := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : c * (x * y) * c⁻¹ = (c * x * c⁻¹) * (c * y * c⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have e : c * x⁻¹ * c⁻¹ = (c * x * c⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ hx
-
 end CFSG.Quasithin.F7Two

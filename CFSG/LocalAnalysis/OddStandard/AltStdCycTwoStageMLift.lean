@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenLiftB
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,24 +15,6 @@ open Subgroup AltStdSec
 section Conj
 
 variable {N : Type*} [Group N]
-
-private theorem exists_conj_of_involutions {P : Subgroup N} (hP : ∀ x ∈ P, Odd (orderOf x))
-    {u v : N} (hu : u * u = 1) (hv : v * v = 1) (huv : v * u ∈ P) :
-    ∃ r ∈ P, r * u * r⁻¹ = v := by
-  have hv1 : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
-  have hu1 : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hvvu : v * (v * u) = u := by rw [← mul_assoc, hv, one_mul]
-  have hinv : v * (v * u) * v⁻¹ = (v * u)⁻¹ := by
-    rw [hvvu, mul_inv_rev, hu1, hv1]
-  obtain ⟨r, hr, hrr, hvr⟩ := exists_sq_root_inverted (hP _ huv) hinv
-  have hrP : r ∈ P := (zpowers_le.2 huv) hr
-  have hvr' : v * r = r⁻¹ * v := mul_inv_eq_iff_eq_mul.1 hvr
-  refine ⟨r, hrP, ?_⟩
-  calc r * u * r⁻¹ = r * (v * (v * u)) * r⁻¹ := by rw [hvvu]
-    _ = r * (v * (r * r)) * r⁻¹ := by rw [hrr]
-    _ = r * ((v * r) * r) * r⁻¹ := by group
-    _ = r * ((r⁻¹ * v) * r) * r⁻¹ := by rw [hvr']
-    _ = v := by group
 
 private theorem comm_mul_of_commute {w₁ w₂ a c : N} (h1c : Commute w₁ c) (h12 : Commute w₁ w₂)
     (h2a : Commute w₂ a) :
@@ -74,7 +59,7 @@ theorem sq_eq_one_and_exists_conj {O : Subgroup N} [O.Normal]
       calc (c : N ⧸ O) * (a * a) = (a * a) * ((a * a)⁻¹ * c) * (a * a) := by group
         _ = (a * a) * ((c : N ⧸ O) * (a * a)⁻¹) * (a * a) := by rw [← h3]
         _ = (a * a) * c := by group
-    rw [center_eq_bot_of_alt hm eK] at hcen
+    rw [center_eq_bot_of_mulEquiv_alt hm eK] at hcen
     exact congrArg Subtype.val (Subgroup.mem_bot.1 hcen)
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
   obtain ⟨g₀, hg₀⟩ := QuotientGroup.mk_surjective a
@@ -125,7 +110,7 @@ theorem sq_eq_one_and_exists_conj {O : Subgroup N} [O.Normal]
         _ = b * (z * b) * (g₁ * z * g₁⁻¹) := by group
         _ = b * (b * z) * (g₁ * z * g₁⁻¹) := by rw [hzb]
         _ = b * ((b * z) * (g₁ * z * g₁⁻¹)) := by group
-  obtain ⟨r, hrP, hr⟩ := exists_conj_of_involutions (P := O ⊓ centralizer ({b} : Set N))
+  obtain ⟨r, hrP, hr⟩ := AltStdSec.exists_conj_of_involutions_of_mul_mem (P := O ⊓ centralizer ({b} : Set N))
     (fun x hx => hO x (Subgroup.mem_inf.1 hx).1) hu2 hv2 hvu
   have hrb : r * b = b * r := mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hrP).2
   refine ⟨ha2, r * g₁, ?_, ?_⟩
@@ -459,7 +444,7 @@ theorem exists_wreath_lift_weak {O B : Subgroup N} [O.Normal] (hOodd : Odd (Nat.
       apply Subtype.ext
       show (k : N ⧸ O) * π g = π g * k
       rw [← hqk, ← map_mul, ← map_mul, hQQz q hq g hgz]
-    rw [center_eq_bot_of_alt (by omega : 4 ≤ m) eK] at hcen
+    rw [center_eq_bot_of_mulEquiv_alt (by omega : 4 ≤ m) eK] at hcen
     have h1 : π g = 1 := congrArg Subtype.val (Subgroup.mem_bot.1 hcen)
     have hgO : g ∈ O := (QuotientGroup.eq_one_iff g).1 h1
     have : g ∈ Q ⊓ O := ⟨hgQ, hgO⟩
@@ -511,7 +496,7 @@ theorem exists_wreath_lift_weak {O B : Subgroup N} [O.Normal] (hOodd : Odd (Nat.
         calc (g : N ⧸ O) * k = k * ((k : N ⧸ O)⁻¹ * g) * k := by group
           _ = k * ((g : N ⧸ O) * (k : N ⧸ O)⁻¹) * k := by rw [← h3]
           _ = k * g := by group
-      rw [center_eq_bot_of_alt (by omega : 4 ≤ m) eK] at hcen
+      rw [center_eq_bot_of_mulEquiv_alt (by omega : 4 ≤ m) eK] at hcen
       exact hcen
     have : δ (a⁻¹ * b) = 1 := by rw [map_mul, map_inv, hab, inv_mul_cancel]
     exact inv_mul_eq_one.1 (hker _ this)

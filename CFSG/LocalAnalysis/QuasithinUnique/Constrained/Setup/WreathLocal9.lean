@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLocal8
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Sel2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLocal6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLocal7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -80,7 +83,7 @@ theorem A3_family_exists (hchar : CharTwo (⊤ : Subgroup H)) (hnoChar : NoCharN
     obtain ⟨hEq, hU4, -, -, -⟩ := short_order_three_is_alternating_four hshort hcard3
     exact hP.blockQ_odd_eq (by rw [hEq]; exact hU4)
   have hSt : ∀ t ∈ R, S.map (MulAut.conj t).toMonoidHom = S := fun t ht =>
-    GammaExtra.map_conj_eq_self_of_mem_normalizer (le_normalizer_elemBaumannIn R ht)
+    map_conj_eq_of_mem_normalizer' (le_normalizer_elemBaumannIn R ht)
   have hUW : (⨆ j, blockQ (Lf j) : Subgroup H) = W := by
     apply le_antisymm
     · refine iSup_le fun j => ?_
@@ -173,9 +176,9 @@ theorem A3_family_exists (hchar : CharTwo (⊤ : Subgroup H)) (hnoChar : NoCharN
       normal_QN := fun l => hnormal (eqv.symm l)
       QN_normal := by
         refine Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp fun g _ => ?_)
-        exact mem_normalizer_sup'
-          (C1.mem_normalizer_blockQ (WreathHyp.normal_le_normalizer' hNSn ⊤ (Subgroup.mem_top g)))
-          (WreathHyp.normal_le_normalizer' hNn ⊤ (Subgroup.mem_top g))
+        exact conj_sup_mem
+          (C1.mem_normalizer_blockQ (normal_le_normalizer' hNSn ⊤ (Subgroup.mem_top g)))
+          (normal_le_normalizer' hNn ⊤ (Subgroup.mem_top g))
       chi0 := fun l => (hblk (eqv.symm l)).2.1
       permuted := fun t ht l => by
         obtain ⟨j, hj⟩ := hperm t ht (eqv.symm l)

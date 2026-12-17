@@ -10,43 +10,20 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
   CFSG.OddStandard.HigherRank.G2Three.Sec1
 
-private theorem pCoreOf_top_eq (X : Type) [Group X] :
-    pCoreOf 2 (⊤ : Subgroup X) = pCore 2 X := by
-  rw [pCoreOf,
-    show (⊤ : Subgroup X).subtype = (Subgroup.topEquiv (G := X)).toMonoidHom from rfl]
-  exact CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Subgroup.topEquiv (G := X))
-
 private theorem pCoreOf_top_normal (X : Type) [Group X] :
     (pCoreOf 2 (⊤ : Subgroup X)).Normal := by
-  rw [pCoreOf_top_eq X]
+  rw [ASVolI.burnsideB2d_pCoreOf_top X]
   exact CFSG.LieType.BorelTits.pCore_normal 2
 
 private theorem pCoreOf_top_map_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
     (pCoreOf 2 (⊤ : Subgroup X)).map e.toMonoidHom = pCoreOf 2 (⊤ : Subgroup Y) := by
-  rw [pCoreOf_top_eq X, pCoreOf_top_eq Y]
+  rw [ASVolI.burnsideB2d_pCoreOf_top X, ASVolI.burnsideB2d_pCoreOf_top Y]
   exact CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e
-
-private theorem map_centralizer_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (S : Subgroup X) :
-    (centralizer (S : Set X)).map e.toMonoidHom =
-      centralizer ((S.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-  apply le_antisymm
-  · rw [Subgroup.coe_map e.toMonoidHom S]
-    exact map_centralizer_le_centralizer_image (S : Set X) e.toMonoidHom
-  · intro y hy
-    rw [Subgroup.mem_map]
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro s hs
-    apply e.injective
-    simp only [map_mul, e.apply_symm_apply]
-    rw [Subgroup.mem_centralizer_iff] at hy
-    exact hy (e s) (Subgroup.mem_map_of_mem e.toMonoidHom hs)
 
 private theorem centralizer_map_eq {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     {S : Subgroup X} {T : Subgroup Y} (hST : S.map e.toMonoidHom = T)
     (hS : centralizer (S : Set X) = S) : centralizer (T : Set Y) = T := by
-  rw [← hST, ← map_centralizer_mulEquiv e S, hS]
+  rw [← hST, ← map_centralizer_subgroup e S, hS]
 
 private noncomputable def topQuotEquiv {X : Type} [Group X] (N : Subgroup X) [N.Normal] :
     (↥(⊤ : Subgroup X) ⧸ N.subgroupOf ⊤) ≃* (X ⧸ N) :=
@@ -85,10 +62,10 @@ theorem y7n_ext26_of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X] [Finit
     exact ⟨(QuotientGroup.congr (pCoreOf 2 (⊤ : Subgroup X))
       (pCoreOf 2 (⊤ : Subgroup Y)) e hmap).symm.trans f⟩
   · have h3' : centralizer ((pCore 2 X : Subgroup X) : Set X) = pCore 2 X := by
-      rwa [pCoreOf_top_eq X] at h3
+      rwa [ASVolI.burnsideB2d_pCoreOf_top X] at h3
     have hmap' : (pCore 2 X).map e.toMonoidHom = pCore 2 Y := by
-      rwa [pCoreOf_top_eq X, pCoreOf_top_eq Y] at hmap
-    rw [pCoreOf_top_eq Y]
+      rwa [ASVolI.burnsideB2d_pCoreOf_top X, ASVolI.burnsideB2d_pCoreOf_top Y] at hmap
+    rw [ASVolI.burnsideB2d_pCoreOf_top Y]
     exact centralizer_map_eq e hmap' h3'
 
 theorem y7n_nonsplit_of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]

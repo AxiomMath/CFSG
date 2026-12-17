@@ -126,14 +126,6 @@ private theorem isCoordBlockOn_weylMatrix_conj (h : UnitaryFieldData ℓ f K) {n
     simp [weylSign_mul_self]
   · simp [hij', (Equiv.swap b c).injective.eq_iff]
 
-private theorem isCoordBlockOn_comm {n : ℕ} {a b : Fin n} {g : Matrix (Fin n) (Fin n) K}
-    (hg : IsCoordBlockOn a b g) : IsCoordBlockOn b a g := by
-  intro i j hij
-  exact hg i j (by
-    rcases hij with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact Or.inl ⟨h2, h1⟩
-    · exact Or.inr ⟨h2, h1⟩)
-
 theorem unitarySU_le_of_blocks_ne (h : UnitaryFieldData ℓ f K) (hq : 4 ≤ ℓ ^ f) {n : ℕ}
     (hn : 3 ≤ n) (a₀ b₀ : Fin n) (M : Subgroup (GL (Fin n) K))
     (hM : ∀ a b : Fin n, a ≠ b → ¬ (a = a₀ ∧ b = b₀) → ¬ (a = b₀ ∧ b = a₀) →
@@ -149,7 +141,7 @@ theorem unitarySU_le_of_blocks_ne (h : UnitaryFieldData ℓ f K) (hq : 4 ≤ ℓ
       · exact hab.symm
     have hblk₀ : IsCoordBlockOn a₀ b₀ (g : Matrix (Fin n) (Fin n) K) := by
       rcases hplane with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      exacts [hblk, isCoordBlockOn_comm hblk]
+      exacts [hblk, HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis.isCoordBlockOn_comm hblk]
     have hlt : ({a₀, b₀} : Finset (Fin n)).card <
         (Finset.univ : Finset (Fin n)).card := by
       rw [Finset.card_univ, Fintype.card_fin]

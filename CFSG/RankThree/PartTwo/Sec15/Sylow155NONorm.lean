@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6A6Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,46 +15,22 @@ open scoped commutatorElement
 variable {Q : Type} [Group Q] [Finite Q]
 
 omit [Finite Q] in
-private theorem card_sup_mul_card_inf_aux {H K : Subgroup Q}
-    (hHK : H ≤ Subgroup.normalizer (K : Set Q)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have h1 := Subgroup.normal_subgroupOf_of_le_normalizer hHK
-  have h2 := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHK
-  let e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hHK
-  have hq : Nat.card (↥(H ⊔ K) ⧸ K.subgroupOf (H ⊔ K)) = Nat.card (↥H ⧸ K.subgroupOf H) :=
-    (Nat.card_congr e.toEquiv).symm
-  have hs : Nat.card (K.subgroupOf (H ⊔ K)) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show K ≤ H ⊔ K from le_sup_right)).toEquiv
-  have hs' : Nat.card (K.subgroupOf H) = Nat.card ↥(H ⊓ K) := by
-    rw [← Subgroup.inf_subgroupOf_left K H]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf (H ⊔ K)), hs, hq,
-    Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf H), hs']
-  ring
-
-omit [Finite Q] in
-private theorem le_normalizer_of_commutator_eq_bot_aux {J₁ J₂ : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = ⊥) :
-    J₁ ≤ Subgroup.normalizer (J₂ : Set Q) :=
-  (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hJ).trans
-    (Subgroup.centralizer_le_normalizer _)
-
-omit [Finite Q] in
-private theorem sup_le_normalizer_left_aux {J₁ J₂ : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = ⊥) :
+public theorem sup_le_normalizer_left_aux {J₁ J₂ : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = ⊥) :
     J₁ ⊔ J₂ ≤ Subgroup.normalizer (J₁ : Set Q) :=
   sup_le Subgroup.le_normalizer
-    (le_normalizer_of_commutator_eq_bot_aux (by rw [Subgroup.commutator_comm, hJ]))
+    (le_normalizer_of_commutator_eq_bot (by rw [Subgroup.commutator_comm, hJ]))
 
 omit [Finite Q] in
 private theorem sup_le_normalizer_right_aux {J₁ J₂ : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = ⊥) :
     J₁ ⊔ J₂ ≤ Subgroup.normalizer (J₂ : Set Q) :=
-  sup_le (le_normalizer_of_commutator_eq_bot_aux hJ) Subgroup.le_normalizer
+  sup_le (le_normalizer_of_commutator_eq_bot hJ) Subgroup.le_normalizer
 
 omit [Finite Q] in
 private theorem exists_mul_of_mem_sup_aux {J₁ J₂ : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = ⊥) {g : Q}
     (hg : g ∈ J₁ ⊔ J₂) : ∃ y ∈ J₁, ∃ v ∈ J₂, g = y * v := by
   have h : g ∈ ((J₁ ⊔ J₂ : Subgroup Q) : Set Q) := hg
   rw [Subgroup.coe_mul_of_right_le_normalizer_left J₁ J₂
-    (le_normalizer_of_commutator_eq_bot_aux (by rw [Subgroup.commutator_comm, hJ]))] at h
+    (le_normalizer_of_commutator_eq_bot (by rw [Subgroup.commutator_comm, hJ]))] at h
   obtain ⟨y, hy, v, hv, rfl⟩ := h
   exact ⟨y, hy, v, hv, rfl⟩
 
@@ -125,8 +103,8 @@ theorem eq_or_eq_of_le_normalizer {J₁ J₂ W : Subgroup Q} (hJ : ⁅J₁, J₂
     · exfalso
       have hsup : J₁ ⊔ J₂ ≤ (J₁ ⊓ J₂) ⊔ W :=
         sup_le (le_sup_of_cover_aux hU₁.ge hA) (le_sup_of_cover_aux hU₂.ge hB)
-      have h1 := card_sup_mul_card_inf_aux (le_normalizer_of_commutator_eq_bot_aux hJ)
-      have h2 := card_sup_mul_card_inf_aux
+      have h1 := nfCard_sup_mul_card_inf (le_normalizer_of_commutator_eq_bot hJ)
+      have h2 := nfCard_sup_mul_card_inf
         (show J₁ ⊓ J₂ ≤ Subgroup.normalizer (W : Set Q) from inf_le_left.trans hn₁)
       have h4 := Subgroup.card_le_of_le hsup
       have h5 : 0 < Nat.card ↥((J₁ ⊓ J₂) ⊓ W) := Nat.card_pos

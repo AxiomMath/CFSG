@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11d.FixedFactsE6Tw
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -89,11 +90,11 @@ theorem twistedE6_descent {T : Type} [Group T] [Finite T] {p f₀ : ℕ} (hp : p
   obtain ⟨κ, hκdef⟩ : ∃ κ, φ ^ (2 * f') = κ := ⟨_, rfl⟩
   have hκ : ∀ c, κ c = c ^ 2 ^ (2 * f') := fun c => by
     rw [← hκdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   obtain ⟨T₁, hTdef⟩ : ∃ T₁, φ ^ f' = T₁ := ⟨_, rfl⟩
   have hT : ∀ c, T₁ c = c ^ 2 ^ f' := fun c => by
     rw [← hTdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   set σ₀ : fixSubfield κ ≃+* fixSubfield κ := fixSubfieldRestrict T₁ κ with hσ₀def
   have hσ₀ : ∀ c : fixSubfield κ, (σ₀ c : K) = (c : K) ^ 2 ^ f' := fun c => by
     rw [hσ₀def, coe_fixSubfieldRestrict, hT]

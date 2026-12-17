@@ -5,6 +5,10 @@ public import Certificates.Kernel.SmithD6Wt.Math
 public import Certificates.Kernel.SmithD6Trees.Facts
 public import CFSG.Certificates.Kernel.SmithD6KcSound
 public import Certificates.Data.SmithD6Kc
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -40,7 +44,7 @@ theorem pbC_chunk_length {c : ℕ} (hc : c < 37) :
   have hc' : c < J.wt64C.length := by rw [hl]; exact hc
   obtain ⟨-, hlen, -⟩ := chunkOK_sound hc' (SmithD6Wt.wt64Chunks_ok c hc)
   obtain ⟨h1, h2, -⟩ := SmithD6Wt.planes c hc
-  rw [getD_eq hc'] at h1 h2
+  rw [CFSG.KC.U6Three.getD_lt hc'] at h1 h2
   refine ⟨?_, by rw [h1, h2]⟩
   rw [h1]
   split_ifs at hlen ⊢ <;> omega
@@ -91,7 +95,7 @@ theorem zipWith_eq_map_range {f : Array ℕ → Array ℕ → ℕ} {L1 L2 : List
   apply List.ext_getElem (by simp [h1, h2])
   intro i hi hi'
   simp only [List.getElem_zipWith, List.getElem_map, List.getElem_range]
-  rw [getD_eq (by simp at hi'; omega), getD_eq (by simp at hi'; omega)]
+  rw [CFSG.KC.U6Three.getD_lt (by simp at hi'; omega), CFSG.KC.U6Three.getD_lt (by simp at hi'; omega)]
 
 theorem chkKcThrough_of_pinned (hpb : ∀ i < 75735, pbArr[i]! = J.pbC.flatten.getD i #[])
     (hpp : ∀ i < 75735, ppArr[i]! = J.ppC.flatten.getD i #[]) : chkKcThrough = true := by
@@ -103,7 +107,7 @@ theorem chkKcThrough_of_pinned (hpb : ∀ i < 75735, pbArr[i]! = J.pbC.flatten.g
     have hc : c < 37 := by simpa [hl.2] using h1
     simp only [List.getElem_map]
     have := (pbC_chunk_length hc).2
-    rw [getD_eq (by omega), getD_eq (by omega)] at this
+    rw [CFSG.KC.U6Three.getD_lt (by omega), CFSG.KC.U6Three.getD_lt (by omega)] at this
     exact this
   have hsum := thrAll_ok
   rw [kcThrAll, kcThrC_eq J.pbC J.ppC (by rw [hl.1, hl.2]) fun c hc =>
@@ -125,12 +129,6 @@ theorem and63_xor (a b : ℕ) : (a ^^^ b) &&& 63 = (a &&& 63) ^^^ (b &&& 63) := 
   intro i
   simp only [Nat.testBit_and, Nat.testBit_xor]
   cases a.testBit i <;> cases b.testBit i <;> simp
-
-theorem card_filter_range_eq (p : ℕ → Bool) (n : ℕ) :
-    ((Finset.range n).filter fun d => p d = true).card = ((List.range n).filter p).length := by
-  rw [Finset.card_def, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card]
-  congr 1
 
 theorem four_distinct {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
     ∀ t t' : Fin 4, (![0, a, b, a ^^^ b] : Fin 4 → ℕ) t = ![0, a, b, a ^^^ b] t' → t = t' := by
@@ -220,12 +218,12 @@ theorem meet_le {j : ℕ} (hj : j < 75735) (hj0 : j ≠ 0) :
   obtain ⟨k, hk6, rfl⟩ := List.getElem_of_mem hx
   obtain ⟨l, hl6, rfl⟩ := List.getElem_of_mem hy
   have ek : B[k]! = B.toList[k] := by
-    rw [getElem!_eq_getD_toList, getD_eq hk6]
+    rw [CFSG.KC.LQT.BW.Pf.arr_getN, CFSG.KC.U6Three.getD_lt hk6]
   have el : B[l]! = B.toList[l] := by
-    rw [getElem!_eq_getD_toList, getD_eq hl6]
+    rw [CFSG.KC.LQT.BW.Pf.arr_getN, CFSG.KC.U6Three.getD_lt hl6]
   have h16 := card_le_sixteen (B := B) (k := k) (l := l) (by omega) (by omega) (by rw [ek]; exact hx0)
     (by rw [el]; exact hy0) (by rw [ek, el]; exact hxy)
-  rw [← card_filter_range_eq]
+  rw [← CFSG.card_range_filter_eq]
   refine le_trans (Finset.card_le_card_of_injOn (fun d => coefOf P (64 * d)) ?_ ?_) h16
   · intro d hd
     obtain ⟨hd64, hm⟩ := Finset.mem_filter.1 hd
@@ -278,7 +276,7 @@ theorem chkSpanW_of_pinned (hwt : ∀ j (hj : j < J.wtC.flatten.length), wt j = 
     intro m h1 h2
     have hm : m < 32 := by simpa using h2
     have hf := hs m (by omega)
-    rw [Nat.zero_add, getD_eq (by omega)] at hf
+    rw [Nat.zero_add, CFSG.KC.U6Three.getD_lt (by omega)] at hf
     obtain ⟨hv, hx⟩ := SmithD6Trees.wt_facts.2.2.2 _ _ hf
     simp only [List.getElem_map, List.getElem_range]
     have e := hwt _ hv

@@ -23,7 +23,7 @@ theorem false_row9 {H S L L₁ : Subgroup G} (hS : IsSylowTwoOf S H) (hLH : L �
     (h : IsPSLEps3 s 7 1 ↥(modO2Image H L₁) ∨ IsSLEps3 s 7 ↥(modO2Image H L₁)) : False := by
   obtain ⟨e⟩ := h9
   have hqs : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) (ZMod 7)) :=
-    CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le (by rw [Nat.card_zmod]; norm_num)
+    LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (by rw [Nat.card_zmod]; norm_num)
   have hq : CFSG.IsQuasisimple ↥(modO2Image H L) :=
     (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).2 hqs
   have hn : ¬ IsPGroup 2 (↥(modO2Image H L) ⧸ Subgroup.center ↥(modO2Image H L)) := by

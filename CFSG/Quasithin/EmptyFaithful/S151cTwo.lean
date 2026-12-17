@@ -132,7 +132,7 @@ theorem genTop_of_not_S3Block (h : Setting151c X Tb Xc) {r : ℚ}
     exact resHom_conj_mem_autSub' (hTs t htT) (fun k hk => by
       have := mem_conjBy_of_mem (g := (t : MulAut V)) hk
       rwa [hT₀n t htT] at this) hy
-  have hUne : commV L ≠ ⊥ := fun e => hI.ne_bot L hL (eq_bot_of_commV_eq_bot e)
+  have hUne : commV L ≠ ⊥ := fun e => hI.ne_bot L hL (FixVLat.eq_bot_of_commV_eq_bot e)
   have hrkpos : 0 < rk ↥(commV L) := by
     rcases Nat.eq_zero_or_pos (rk ↥(commV L)) with h0 | h0
     · exfalso
@@ -144,7 +144,7 @@ theorem genTop_of_not_S3Block (h : Setting151c X Tb Xc) {r : ℚ}
       exact hu
     · exact h0
   have hfix : fixV (autSub T₀ (commV L)) ≠ ⊥ := by
-    have := rk_fixV_pos_of_isPGroup_two hUsq hH2 hrkpos
+    have := SmithD321.rk_fixV_pos hUsq hH2 hrkpos
     intro hbot
     rw [hbot, rk_bot] at this
     exact lt_irrefl _ this
@@ -245,8 +245,8 @@ theorem pair_le_closure (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r 
           _ = σ c * c := by rw [map_mul, hssc, hsc]
           _ = c * σ c := mul_comm _ _
     have hzU : c * σ c ∈ commV (L ⊔ L') :=
-      Subgroup.mul_mem _ (commV_mono216 (le_sup_left : L ≤ L ⊔ L') hc.2)
-        (commV_mono216 (le_sup_right : L' ≤ L ⊔ L') hσcU')
+      Subgroup.mul_mem _ (H13.Mat.commV_mono_mat (le_sup_left : L ≤ L ⊔ L') hc.2)
+        (H13.Mat.commV_mono_mat (le_sup_right : L' ≤ L ⊔ L') hσcU')
     have hfixl : l (σ c) = σ c := (hI.triv L' hL' L hL hne hσcU') l hl
     have hz_mem : c * σ c ∈ Q :=
       Subgroup.subset_closure ⟨1, (L ⊔ L').one_mem, c * σ c, ⟨hzfix, hzU⟩, rfl⟩
@@ -303,7 +303,7 @@ theorem pair_le_closure (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r 
       have hfn : f = a ^ n := by
         have := congrArg Subtype.val hn
         simpa [Subgroup.coe_zpow, ha] using this.symm
-      have hmem : (u : V) ∈ fixV (Subgroup.zpowers a) := mem_fixV_zpowers_iff.mpr hau
+      have hmem : (u : V) ∈ fixV (Subgroup.zpowers a) := mem_fixV_zpowers_iff_apply.mpr hau
       rw [hfn]
       exact hmem (a ^ n) (Subgroup.zpow_mem_zpowers a n)
     rw [hs.autSub_fittingOf, fixV_fittingOf_eq_bot hUsq hH.o2 hH.comm_fitting] at hfix'
@@ -344,11 +344,6 @@ theorem iSup_pair151c {α : Type*} [CompleteLattice α] (f : Subgroup (MulAut V)
         (by simp))
       (le_iSup₂ (f := fun L (_ : L ∈ ({a, b} : Finset (Subgroup (MulAut V)))) => f L) b
         (by simp))
-
-omit [Finite V] in
-theorem commV_sup_le151c (L₁ L₂ : Subgroup (MulAut V)) :
-    commV (L₁ ⊔ L₂) ≤ commV L₁ ⊔ commV L₂ :=
-  CFSG.Quasithin.FixVLat.commV_sup_le L₁ L₂
 
 theorem S3Block_of_conj {L L' : Subgroup (MulAut V)} {x : MulAut V} (hLL' : conjBy x L = L')
     (hS : S3Block L) : S3Block L' := by

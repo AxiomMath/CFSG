@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCentralPreimage
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -48,19 +49,6 @@ theorem exists_noncentral_lifted_fixed {G : Type*} [Group G] [Finite G]
     exact hne (hlift.symm.trans hone)
   · change PerfectAutomorphisms.onCenterQuotient automorphism (projection lift) = projection lift
     rwa [hlift]
-
-theorem fixed_card_mod_two {I : Type*} [Finite I] (permutation : Equiv.Perm I)
-    (hinvolutive : Function.Involutive permutation) :
-    Nat.card {member : I // permutation member = member} % 2 = Nat.card I % 2 := by
-  classical
-  let : Fintype I := Fintype.ofFinite I
-  have hcongruence := Equiv.Perm.card_fixedPoints_modEq
-    (f := (fun member : I => permutation member)) (p := 2) (n := 1) (by
-      funext member
-      exact hinvolutive member)
-  have heq : Fintype.card I % 2 = Fintype.card {member : I // permutation member = member} % 2 := by
-    exact hcongruence
-  simpa only [Nat.card_eq_fintype_card] using heq.symm
 
 theorem exists_fixed_involution {G : Type*} [Group G] [Finite G]
     (heven : 2 ∣ Nat.card G) (automorphism : MulAut G)

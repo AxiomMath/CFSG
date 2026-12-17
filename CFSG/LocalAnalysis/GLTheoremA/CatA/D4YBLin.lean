@@ -22,10 +22,6 @@ theorem cube_apply {X : V ≃ₗ[K] V} (hX3 : X ^ 3 = 1) (v : V) : X (X (X v)) =
   have := congrArg (fun f : V ≃ₗ[K] V => f v) hX3
   simpa [pow_succ] using this
 
-theorem comm_apply {X Y : V ≃ₗ[K] V} (hXY : X * Y = Y * X) (v : V) : X (Y v) = Y (X v) := by
-  have := congrArg (fun f : V ≃ₗ[K] V => f v) hXY
-  simpa using this
-
 @[expose] def pjv (T : V ≃ₗ[K] V) (v : V) : V := v + T v + T (T v)
 
 theorem pjv_mem_fixSp {T : V ≃ₗ[K] V} (hT3 : T ^ 3 = 1) (v : V) : pjv T v ∈ fixSp T := by

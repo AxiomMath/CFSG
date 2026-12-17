@@ -6,16 +6,6 @@ public section
 
 namespace CFSG.GH74.GLS.Stage2.Local.P27.QId
 
-private theorem isOddPrimePower_of_odd {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) :
-    GorensteinWalter.IsOddPrimePower (Nat.card F) := by
-  let : Fintype F := Fintype.ofFinite F
-  obtain ⟨p, _, n, hp, hcard⟩ := FiniteField.card' F
-  have hpodd : Odd p := h.of_dvd_nat (by
-    rw [Nat.card_eq_fintype_card, hcard]
-    exact dvd_pow_self p (by have := n.pos; omega))
-  exact ⟨p, n, hp, hpodd, by have := n.pos; omega, by
-    simpa only [Nat.card_eq_fintype_card] using hcard⟩
-
 private theorem half_formula (m : ℕ) :
     (2 * m + 1) * ((2 * m + 1) ^ 2 - 1) / 2 = (2 * m + 1) * (2 * (m * (m + 1))) := by
   have h : (2 * m + 1) ^ 2 - 1 = 4 * (m * (m + 1)) := by
@@ -39,7 +29,7 @@ theorem card_isL2 {X : Type} [Group X] {q : ℕ} (hq : Odd q) (h : IVK.IsL2 X (f
     Nat.card X = q * (q ^ 2 - 1) / 2 := by
   obtain ⟨F₀, _, _, hF, ⟨e⟩⟩ := h
   have hF' : Nat.card F₀ = q := hF
-  have hpp := isOddPrimePower_of_odd (F := F₀) (hF' ▸ hq)
+  have hpp := RankThree.PartTwo.Sec18.isOddPrimePower189 (F := F₀) (hF' ▸ hq)
   rw [Nat.card_congr (e.toEquiv.trans (IVK.L2.equivPSL F₀).toEquiv),
     GorensteinWalter.psl2_card_formula F₀ hpp, hF']
 

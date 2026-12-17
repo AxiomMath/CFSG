@@ -27,7 +27,6 @@ import Certificates.Kernel.Sporadic.BrChain
 public import Certificates.Kernel.Sporadic.Fi24Br.Prog
 import CFSG.Blueprint.MatrixSeedIdentification
 import CFSG.Certificates.SchreierStabilizerGenerators
-import CFSG.Sporadic.Fi24.CertificateBase
 
 public section
 
@@ -108,22 +107,12 @@ theorem hregs : RegsInG (Canon3 609961) (mat3 781 609961) 11 RB 25 := by
   · exact ⟨WC 0, goodS 0 (by decide), hA.2.2.2⟩
   · exact ⟨WC 12, goodS 12 (by decide), hB.2.2.2⟩
 
-theorem seed3_sound1 {d f N LO RM CI ONE UP lb len M St : Nat} {F : Nat → Nat}
-    {cs : List Char} {Cs : List Nat}
-    (hr : Nat.beq (decRun3 F lb len d N RM M Cs (nat_lit 1)) St = true)
-    (hd : seedDone d (valid3 N LO) M St = true)
-    (hc : consts3OK d f N LO RM CI ONE UP = true)
-    (hb : CFSG.KS.Bytes.bytesEqK cs F lb len = true)
-    (hCs : Cs = List.range ((len + lb - 1) / lb)) :
-    CFSG.Blueprint.NativeSporadic.decode 3 d 1 (String.ofList cs) = mat3 d N M :=
-  CFSG.KS.Dec3.seed3_sound hc hb hCs hr hd
-
 theorem mA_eq : CFSG.Blueprint.NativeSporadic.decode 3 781 1
     CFSG.Blueprint.NativeSporadic.Fi24primeSeed1 = mat3 781 609961 (RB 23) := by
   have hr := BrChain.run_chain_to (run := decRun3 P1 256 617792 781 609961 RM (RB 23)) (fun _ => rfl)
       (fun l₁ l₂ s => CFSG.KS.Dec3.decRun3_append _ _ _ _ _ _ _ l₁ l₂ s) dL (fun k => DA1.getD k 0) 10
       (nat_lit 1) (nat_lit 2439847) rfl rfl D1.all
-  have h := seed3_sound1 hr d1_end consts (CFSG.KS.Bytes.bytesEqK_of_runF (by decide) seed1_run)
+  have h := KernelFi23M.seed3_sound1 hr d1_end consts (CFSG.KS.Bytes.bytesEqK_of_runF (by decide) seed1_run)
     (by decide +kernel)
   rw [← CFSG.Sporadic.Fi24.seedA_eq, SA.eq, h]
 
@@ -132,12 +121,9 @@ theorem mB_eq : CFSG.Blueprint.NativeSporadic.decode 3 781 1
   have hr := BrChain.run_chain_to (run := decRun3 P2 256 617792 781 609961 RM (RB 24)) (fun _ => rfl)
       (fun l₁ l₂ s => CFSG.KS.Dec3.decRun3_append _ _ _ _ _ _ _ l₁ l₂ s) dL (fun k => DA2.getD k 0) 10
       (nat_lit 1) (nat_lit 2439847) rfl rfl D2.all
-  have h := seed3_sound1 hr d2_end consts (CFSG.KS.Bytes.bytesEqK_of_runF (by decide) seed2_run)
+  have h := KernelFi23M.seed3_sound1 hr d2_end consts (CFSG.KS.Bytes.bytesEqK_of_runF (by decide) seed2_run)
     (by decide +kernel)
   rw [← CFSG.Sporadic.Fi24.seedB_eq, SB.eq, h]
-
-theorem gens_eq : TauCeti.Sporadic.fi24PrimePresentation.generatorCount = 11 :=
-  TauCeti.Sporadic.fi24PrimePresentation_generatorCount
 
 theorem le_range : ∃ φ : TauCeti.Sporadic.fi24PrimePresentation.Group →* GL (Fin 781) (ZMod 3),
     ∀ g : GL (Fin 781) (ZMod 3),
@@ -145,7 +131,7 @@ theorem le_range : ∃ φ : TauCeti.Sporadic.fi24PrimePresentation.Group →* GL
           CFSG.Blueprint.NativeSporadic.Fi24primeSeed1 ∨
         g.val = CFSG.Blueprint.NativeSporadic.decode 3 781 1
           CFSG.Blueprint.NativeSporadic.Fi24primeSeed2 → g ∈ φ.range :=
-  le_range_of_homG _ hs CFSG.KD.OrdFi24p.rels_eq gens_eq hroot hinv relB hrel hregs
+  le_range_of_homG _ hs CFSG.KD.OrdFi24p.rels_eq TauCeti.Sporadic.fi24PrimePresentation_generatorCount hroot hinv relB hrel hregs
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) mA_eq mB_eq
 
 end CertificateChecks.KernelSpor.Fi24Rels

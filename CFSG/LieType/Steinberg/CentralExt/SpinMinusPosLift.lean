@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.PosLiftSplit
 public import CFSG.LieType.Steinberg.CentralExt.SpinOddCentrallyClosed
 public import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -118,20 +119,12 @@ theorem tor_conj_elt (p : TorIdx (n - 1) K) {γ : Fin (n - 1) → ℤ}
       ring
     · rfl
 
-theorem planeRefl_smul_left {r : K} (hr : r ≠ 0) (a q : Fin 2 → K) :
-    planeRefl b c (r • a) q = planeRefl b c a q := by
-  by_cases ha : planeNorm b c a = 0
-  · simp only [planeRefl, planeNorm_smul, ha, mul_zero, div_zero, zero_smul]
-  · simp only [planeRefl, planeNorm_smul, polarPlane_smul_right, smul_smul]
-    congr 2
-    field_simp
-
 theorem spinAction_shortTorusElt_planeVec_smul (i : Fin (n - 1)) {r : K} (hr : r ≠ 0)
     (w : Fin 2 → K) :
     spinAction (quadMinus n K b c) (shortTorusElt n hirr i (r • planeOne)) (planeVec n w) =
       planeVec n w := by
   rw [spinAction_shortTorusElt_planeVec n hirr i (smul_ne_zero hr planeOne_ne_zero),
-    planeRefl_smul_left hr, planeRefl_planeRefl planeNorm_planeOne_ne_zero]
+    StandardType.PsiDiag.SpinM.planeRefl_smul hr, planeRefl_planeRefl planeNorm_planeOne_ne_zero]
 
 theorem tor_conj_short (p : TorIdx (n - 1) K) {γ : Fin (n - 1) → ℤ} {k : Fin (n - 1)}
     {u : Bool} (h : toStdB (n - 1) γ = Pi.single k (boolSign u)) (w : Fin 2 → K) :
@@ -295,9 +288,6 @@ theorem pow_eq_one_of_mem_iSup {G : Type*} [Group G] {ι : Type*} {H : ι → Su
       ⟨Subgroup.mul_mem _ hx hy, by rw [(hc2 x hx y hy).mul_pow, hx', hy', one_mul]⟩
   exact key.2
 
-theorem card_shortField : Nat.card (ShortField b c) = Nat.card K ^ 2 := by
-  rw [Nat.card_congr (QuadraticAlgebra.equivProd (-c) b), Nat.card_prod, pow_two]
-
 theorem pow_eq_one_of_mem_minusTorus [Finite K] (k : Fin (n - 1))
     {g : spinGroup (quadMinus n K b c)} (hg : g ∈ minusTorus n hirr k) :
     g ^ (Nat.card (ShortField b c) - 1) = 1 := by
@@ -314,7 +304,7 @@ theorem pow_eq_one_of_mem_minusTorus [Finite K] (k : Fin (n - 1))
       rw [Units.val_pow_eq_pow_val, Units.val_one, Nat.card_eq_fintype_card]
       exact FiniteField.pow_card_sub_one_eq_one (τ : K) τ.ne_zero)
     have hdvd : Nat.card K - 1 ∣ Nat.card (ShortField b c) - 1 := by
-      rw [card_shortField]
+      rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
       exact ⟨Nat.card K + 1, by
         rw [pow_two]
         zify [Nat.one_le_iff_ne_zero.2 (Nat.mul_pos Nat.card_pos Nat.card_pos).ne', hK1]
@@ -353,10 +343,10 @@ theorem coprime_card_torus [Finite K] {p : ℕ} [hp : Fact p.Prime] [CharP K p] 
     rw [Nat.card_eq_fintype_card, hm]
     exact dvd_pow_self p (PNat.ne_zero m)
   have hpF : p ∣ Nat.card (ShortField b c) := by
-    rw [card_shortField]
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
     exact dvd_pow hpK two_ne_zero
   have hF1 : 1 ≤ Nat.card (ShortField b c) := by
-    rw [card_shortField]
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
     exact Nat.one_le_pow _ _ Nat.card_pos
   have h1 := Nat.dvd_sub hpF hdvd'
   rw [show Nat.card (ShortField b c) - (Nat.card (ShortField b c) - 1) = 1 by omega] at h1
@@ -395,7 +385,7 @@ include hcen in
 theorem commPairing_eq_zero_long (hn : 4 ≤ n) {γ : Fin (n - 1) → ℤ}
     (hl : IsLong (toStdB (n - 1) γ)) : TorusLift.commPairing hcen hπ (x_add hirr γ) = 0 := by
   obtain ⟨i, j, hij, s, t, he⟩ := hl
-  obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne (show 3 ≤ n - 1 by omega) i j
+  obtain ⟨m, hmi, hmj⟩ := exists_ne_ne (show 3 ≤ n - 1 by omega) i j
   set F := (minusFrame n b c).toHypFrame
   have hl : IsLong (toStdB (n - 1) γ) := he ▸ isLong_single_add_single hij s t
   refine AddMonoidHom.ext fun c' => AddMonoidHom.ext fun d => ?_
@@ -471,7 +461,7 @@ theorem spinMinus_exists_section_of_pKernel [Finite K] (hn : 4 ≤ n) (hK : 4 �
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadMinus hirr)
   obtain ⟨w, hw⟩ := SpinTorus.exists_unit_sq_ne_one (F := K) hK
   have h16 : 16 ≤ Nat.card (ShortField b c) := by
-    rw [card_shortField]
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
     nlinarith
   have hspec : ∀ γ ∈ PosLift.posRoots (minusDatum n hirr), IsRootLift hirr π γ (X hirr π γ) := by
     intro γ hγ

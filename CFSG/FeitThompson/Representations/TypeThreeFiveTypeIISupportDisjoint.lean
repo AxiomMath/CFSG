@@ -37,8 +37,6 @@ theorem mem_conjClosure_iff' {S : Set G} {x : G} :
 theorem conjClosure_eq_iUnion (S : Set G) :
     conjClosure S = ⋃ g : G, (fun x => g⁻¹ * x * g) '' S := (rfl)
 
-theorem hallCoreIn_eq_hallCoreOf (N : Subgroup G) : hallCoreIn N = hallCoreOf N := (rfl)
-
 theorem centralizerIn_zpowers_eq (X : Subgroup G) (a : G) :
     centralizerIn X (zpowers a) = X ⊓ centralizer ({a} : Set G) := by
   rw [_root_.CFSG.FeitThompson.Prep05.centralizerIn_eq,

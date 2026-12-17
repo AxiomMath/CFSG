@@ -105,7 +105,7 @@ theorem IsInnerInConf417.mem_zpowers_of_mem_center (h : IsInnerInConf417 L A E c
   have hz3' : (z : G) ^ 3 = 1 := by
     have := congrArg Subtype.val hz3
     simpa using this
-  have hab := Sec15.isElemAbelian_sup_zpowers hAmax.prop hz3' hcomm
+  have hab := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hAmax.prop hz3' hcomm
   have hle := hAmax.2 hab le_sup_left
   have hzA : (z : G) ∈ A := hle (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
   have hzC : (z : G) ∈ Subgroup.centralizer (L : Set G) := by

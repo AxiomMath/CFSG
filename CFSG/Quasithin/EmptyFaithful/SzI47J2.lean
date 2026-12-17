@@ -13,7 +13,7 @@ namespace CFSG.Quasithin
 
 theorem j2Recognition_holds :
     J2Recognition :=
-  j2Recognition_of_five j2KernelAlt_holds j2KernelComplementExists_holds
+  j2Recognition_of_five CFSG.Quasithin.SzI47J2M.kernelAlt CFSG.Quasithin.SzI47J2M.kernelComplementExists
     (j2CardAlt4_of_counts j2PairCountZ_holds j2PairCountT_holds) j2CardNe51840_holds
     j2ConfigOfAlt5_holds
 

@@ -51,7 +51,7 @@ theorem Abs15.four_lt (a : Abs15 H z y) {V : Subgroup G} (hV : IsSylowOf 2 V H) 
     (hucomm w (normal_le_sylow hV hOpH hOpN (isPGroup_Op 2 H) hw)).symm
   have hJ1 : Em H ≠ ⊥ := a.em_ne_bot hN2
   have hPJ := sylow_inf_Em hV
-  have heven := even_card_of_perfect hJp hJ1
+  have heven := LocalAnalysis.RankThreeTheoremC.k631m_two_dvd_card_of_perfect hJp hJ1
   have hP1 : V ⊓ Em H ≠ ⊥ := ne_bot_of_isSylowOf_even hPJ heven
   by_cases hVJ : V ≤ Em H
   · have hzJ : z ∈ Em H := hVJ hzV
@@ -151,7 +151,7 @@ theorem Abs15.jside (a : Abs15 H z y) (huJ : y * z ∈ Em H) :
   by_contra hno'
   push Not at hno'
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact no_unique_involution (H := H) (J := Em H) (Em_le H) (fun h hh j hj => Em_conj_mem hh hj) (Em_perfect H)
+  exact no_unique_involution (H := H) (J := Em H) (Bender.Thm1.Em_le H) (fun h hh j hj => Em_conj_mem hh hj) (Em_perfect H)
     (Em_comm_pPrimeCore H) huJ hu2 hu1 a.hO (P := V ⊓ Em H) inf_le_right ⟨V.mul_mem hyV hzV, huJ⟩
     hVp.to_inf_left (isSylowOf_iff.mp (sylow_inf_Em hV)).2.2
     (fun s hs hs1 hs2 => by

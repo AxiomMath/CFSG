@@ -39,6 +39,10 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.QuotientGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_8
 
 public section
 
@@ -108,19 +112,6 @@ theorem nthD_codes {pool : List (List ℕ)} (h : ∀ w ∈ pool, ∀ c ∈ w, ok
     exact absurd hc List.not_mem_nil
   · exact h _ e
 
-theorem blt_t {a b : ℕ} (h : a < b) : Nat.blt a b = true := Nat.blt_eq.mpr h
-
-theorem blt_f {a b : ℕ} (h : b ≤ a) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · have := Nat.blt_eq.mp e
-    omega
-
-theorem beq_f {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem okC_iff (c : ℕ) : okC c = true ↔ c < 37 ∧ c ≠ 34 := by
   unfold okC
   rcases Nat.lt_or_ge c 37 with h | h
@@ -128,7 +119,7 @@ theorem okC_iff (c : ℕ) : okC c = true ↔ c < 37 ∧ c ≠ 34 := by
     by_cases h34 : c = 34
     · subst h34
       exact ⟨fun e => absurd e (by decide), fun e => absurd rfl e.2⟩
-    · rw [beq_f h34]
+    · rw [nbeqF h34]
       exact ⟨fun _ => ⟨h, h34⟩, fun _ => rfl⟩
   · rw [blt_f h]
     exact ⟨fun e => absurd e Bool.false_ne_true, fun e => absurd e.1 (by omega)⟩
@@ -189,34 +180,11 @@ section Check
 
 variable {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {Can : ℕ → Prop} {ev : ℕ → G}
 
-private theorem andB_t {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-private theorem orB_t {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
-private theorem sB_eq' (y : ℕ) (k : ℕ → Bool) : sB y k = k y := by cases y <;> rfl
-
-private theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem mapS_eq' {α : Type} (f : α → ℕ) :
-    ∀ (l : List α) (k : List ℕ → Bool), mapS f l k = k (l.map f)
-  | [], _ => rfl
-  | a :: l, k => by
-    change sB (f a) (fun x => mapS f l fun xs => k (x :: xs)) = _
-    rw [sB_eq', mapS_eq' f l]
-    rfl
-
 private theorem allL_t {α : Type} {p : α → Bool} :
     ∀ {l : List α}, allL p l = true → ∀ a ∈ l, p a = true
   | [], _, _, ha => absurd ha List.not_mem_nil
   | _ :: _, h, a, ha => by
-    obtain ⟨h1, h2⟩ := andB_t h
+    obtain ⟨h1, h2⟩ := KC.HNClsL.andB_trueH h
     rcases List.mem_cons.1 ha with rfl | ha
     · exact h1
     · exact allL_t h2 a ha
@@ -225,7 +193,7 @@ private theorem anyL_t {α : Type} {p : α → Bool} :
     ∀ {l : List α}, anyL p l = true → ∃ a ∈ l, p a = true
   | [], h => absurd h Bool.false_ne_true
   | b :: _, h => by
-    rcases orB_t h with h | h
+    rcases KC.Hall82K.orB_eq_true82 h with h | h
     · exact ⟨b, List.mem_cons_self, h⟩
     · obtain ⟨a, ha, h⟩ := anyL_t h
       exact ⟨a, List.mem_cons_of_mem _ ha, h⟩
@@ -248,7 +216,7 @@ private theorem memN_of_mem {x : ℕ} : ∀ {l : List ℕ}, x ∈ l → memN x l
 private theorem nodupN_t : ∀ {l : List ℕ}, nodupN l = true → l.Nodup
   | [], _ => List.nodup_nil
   | x :: xs, h => by
-    obtain ⟨h1, h2⟩ := andB_t h
+    obtain ⟨h1, h2⟩ := KC.HNClsL.andB_trueH h
     refine List.nodup_cons.2 ⟨fun hx => ?_, nodupN_t h2⟩
     rw [memN_of_mem hx] at h1
     exact absurd h1 Bool.false_ne_true
@@ -256,7 +224,7 @@ private theorem nodupN_t : ∀ {l : List ℕ}, nodupN l = true → l.Nodup
 private theorem allBelow_t {f : ℕ → Bool} : ∀ {n : ℕ}, allBelow n f = true → ∀ i < n, f i = true
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | n + 1, h, i, hi => by
-    obtain ⟨h1, h2⟩ := andB_t h
+    obtain ⟨h1, h2⟩ := KC.HNClsL.andB_trueH h
     by_cases e : i = n
     · rw [e]
       exact h1
@@ -266,17 +234,6 @@ private theorem lenL_eq {α : Type} : ∀ l : List α, lenL l = l.length
   | [] => rfl
   | _ :: l => congrArg Nat.succ (lenL_eq l)
 
-private theorem nthD_eq' {α : Type} (d : α) : ∀ (l : List α) (i : ℕ), nthD d l i = l.getD i d
-  | [], i => by
-    rw [List.getD_nil]
-    rfl
-  | a :: l, 0 => by
-    rw [List.getD_cons_zero]
-    rfl
-  | a :: l, i + 1 => by
-    rw [List.getD_cons_succ]
-    exact nthD_eq' d l i
-
 private theorem nthD_map' {α β : Type} (f : α → β) (d : α) :
     ∀ (l : List α) (i : ℕ), nthD (f d) (l.map f) i = f (nthD d l i)
   | [], _ => rfl
@@ -285,17 +242,17 @@ private theorem nthD_map' {α β : Type} (f : α → β) (d : α) :
 
 private theorem nthD_mem' {α : Type} {d : α} {l : List α} {i : ℕ} (hi : i < l.length) :
     nthD d l i ∈ l := by
-  rw [nthD_eq', List.getD_eq_getElem _ _ hi]
+  rw [KC.HNClsL.nthD_eqH, List.getD_eq_getElem _ _ hi]
   exact List.getElem_mem hi
 
 private theorem mem_nthD' {α : Type} {d : α} {l : List α} {a : α} (ha : a ∈ l) :
     ∃ i < l.length, nthD d l i = a := by
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 ha
-  exact ⟨i, hi, by rw [nthD_eq', List.getD_eq_getElem _ _ hi]⟩
+  exact ⟨i, hi, by rw [KC.HNClsL.nthD_eqH, List.getD_eq_getElem _ _ hi]⟩
 
 private theorem nthD_map_get {F : ℕ → ℕ} {gens : List ℕ} {l : ℕ} (hl : l < gens.length) :
     nthD 0 (gens.map F) l = F gens[l] := by
-  rw [nthD_eq', List.getD_eq_getElem _ _ (by rw [List.length_map]; exact hl), List.getElem_map]
+  rw [KC.HNClsL.nthD_eqH, List.getD_eq_getElem _ _ (by rw [List.length_map]; exact hl), List.getElem_map]
 
 private theorem okC_invC {c : ℕ} (hc : okC c = true) : ∀ d ∈ invC c, okC d = true := by
   obtain ⟨h37, h34⟩ := (okC_iff c).1 hc
@@ -346,7 +303,7 @@ private theorem ne_one_of (hM : Model mul ONE Can ev) {a : ℕ} (ha : Can a)
 
 private theorem wordGo_cons (R : ℕ → ℕ) (c : ℕ) (cs : List ℕ) (acc : ℕ) :
     wordGo mul R (c :: cs) acc = wordGo mul R cs (mul acc (R c)) :=
-  strictN_eq' _ _
+  Ord.strictN_eqO _ _
 
 private theorem wordGo_ev (hM : Model mul ONE Can ev) {L : ℕ → ℕ}
     (hL : ∀ c, okC c = true → Can (L c)) :
@@ -434,7 +391,7 @@ private theorem WM_ev (hM : Model mul ONE Can ev) {lt : ℕ → G} {pool : List 
       ev (nthD ONE (wl.map (specM mul ONE F)) i) = sp lt pool (wl.getD i []) := by
   have e : nthD ONE (wl.map (specM mul ONE F)) i = specM mul ONE F (nthD [] wl i) :=
     nthD_map' (specM mul ONE F) [] wl i
-  rw [e, ← nthD_eq']
+  rw [e, ← KC.HNClsL.nthD_eqH]
   exact specM_ev hM hF _
 
 private def Proc (mul : ℕ → ℕ → ℕ) (GM : List ℕ) (ng : ℕ) (ks : List ℕ) (n h l : ℕ) : Prop :=
@@ -478,18 +435,18 @@ private theorem treeGo_sound {GM : List ℕ} {ng : ℕ} (Q : ℕ → Prop)
       ∃ ks' : List ℕ, k ks' ks'.length = true ∧ (∀ a ∈ ks', Q a) ∧ (∀ a ∈ ks, a ∈ ks') ∧
         ∀ a ∈ ks', ∀ l' < ng, mul (nthD 0 GM l') a ∈ ks'
   | [], ks, n, h, l, k, hc, hlen, hQs, hp => by
-    obtain ⟨h1, hc⟩ := andB_t hc
-    obtain ⟨h2, hc⟩ := andB_t hc
+    obtain ⟨h1, hc⟩ := KC.HNClsL.andB_trueH hc
+    obtain ⟨h2, hc⟩ := KC.HNClsL.andB_trueH hc
     have e1 : h = n := Nat.eq_of_beq_eq_true h1
     have e2 : l = 0 := Nat.eq_of_beq_eq_true h2
     rw [e1, e2] at hp
     refine ⟨ks, by rw [hlen]; exact hc, hQs, fun a ha => ha, proc_final hlen hp⟩
   | t :: tr, ks, n, h, l, k, hc, hlen, hQs, hp => by
-    obtain ⟨h1, hc⟩ := andB_t hc
-    obtain ⟨h2, hc⟩ := andB_t hc
+    obtain ⟨h1, hc⟩ := KC.HNClsL.andB_trueH hc
+    obtain ⟨h2, hc⟩ := KC.HNClsL.andB_trueH hc
     have hhn : h < n := Nat.blt_eq.mp h1
     have hln : l < ng := Nat.blt_eq.mp h2
-    rw [sB_eq'] at hc
+    rw [KC.HNClsL.sB_eqH] at hc
     have hkm : nthD 0 ks (n - 1 - h) ∈ ks := nthD_mem' (by omega)
     have hQx : Q (mul (nthD 0 GM l) (nthD 0 ks (n - 1 - h))) := hQ _ _ (hQs _ hkm) hln
     have hnx : ∀ (ks' : List ℕ) (n' : ℕ),
@@ -521,8 +478,8 @@ private theorem treeGo_sound {GM : List ℕ} {ng : ℕ} (Q : ℕ → Prop)
       · intro h' hh'
         rw [show n + 1 - 1 - h' = (n - 1 - h') + 1 by omega]
         rfl
-    · obtain ⟨h3, hc⟩ := andB_t hc
-      obtain ⟨h4, hc⟩ := andB_t hc
+    · obtain ⟨h3, hc⟩ := KC.HNClsL.andB_trueH hc
+      obtain ⟨h4, hc⟩ := KC.HNClsL.andB_trueH hc
       have ht : t + 1 ≤ n := Nat.le_of_ble_eq_true h3
       have hxe : mul (nthD 0 GM l) (nthD 0 ks (n - 1 - h)) = nthD 0 ks (n - (t + 1)) :=
         Nat.eq_of_beq_eq_true h4
@@ -544,13 +501,13 @@ private theorem linesGo_sound (hM : Model mul ONE Can ev) {lt : ℕ → G} {pool
         (∀ n < lines.length, LR Can ev lt pool (lines.getD n []) (pks.getD n [])) ∧ k pks = true
   | [], _, hc => ⟨[], rfl, fun n hn => absurd hn (Nat.not_lt_zero n), hc⟩
   | s :: lines, k, hc => by
-    obtain ⟨he, hc⟩ := andB_t hc
-    rw [sB_eq'] at hc
-    rw [sB_eq'] at hc
-    rw [sB_eq'] at hc
-    rw [sB_eq'] at hc
-    obtain ⟨h5, hc⟩ := andB_t hc
-    obtain ⟨h1, hc⟩ := andB_t hc
+    obtain ⟨he, hc⟩ := KC.HNClsL.andB_trueH hc
+    rw [KC.HNClsL.sB_eqH] at hc
+    rw [KC.HNClsL.sB_eqH] at hc
+    rw [KC.HNClsL.sB_eqH] at hc
+    rw [KC.HNClsL.sB_eqH] at hc
+    obtain ⟨h5, hc⟩ := KC.HNClsL.andB_trueH hc
+    obtain ⟨h1, hc⟩ := KC.HNClsL.andB_trueH hc
     obtain ⟨pks, hlen, hLR, hk⟩ := linesGo_sound hM hF lines _ hc
     obtain ⟨c1, e1⟩ := specM_ev hM hF s
     obtain ⟨c2, e2⟩ := hM.mul c1 c1
@@ -603,13 +560,13 @@ private theorem fuseOK_sound {pool : List (List ℕ)} {F : ℕ → ℕ} {nw : �
   | [], _ :: _, hc, _, _ => absurd hc Bool.false_ne_true
   | _ :: _, [], hc, _, _ => absurd hc Bool.false_ne_true
   | f :: fuse, p :: ps, hc, n, hn => by
-    obtain ⟨h1, hc⟩ := andB_t hc
-    obtain ⟨h2, hc⟩ := andB_t hc
-    obtain ⟨h3, hc⟩ := andB_t hc
-    obtain ⟨h4, hc⟩ := andB_t hc
-    rw [sB_eq'] at hc
-    obtain ⟨h5, hc⟩ := andB_t hc
-    obtain ⟨h6, hc⟩ := andB_t hc
+    obtain ⟨h1, hc⟩ := KC.HNClsL.andB_trueH hc
+    obtain ⟨h2, hc⟩ := KC.HNClsL.andB_trueH hc
+    obtain ⟨h3, hc⟩ := KC.HNClsL.andB_trueH hc
+    obtain ⟨h4, hc⟩ := KC.HNClsL.andB_trueH hc
+    rw [KC.HNClsL.sB_eqH] at hc
+    obtain ⟨h5, hc⟩ := KC.HNClsL.andB_trueH hc
+    obtain ⟨h6, hc⟩ := KC.HNClsL.andB_trueH hc
     cases n with
     | zero =>
       rw [List.getD_cons_zero]
@@ -632,10 +589,10 @@ private theorem conjGo_sound (hM : Model mul ONE Can ev) {lt : ℕ → G} {pool 
     ⟨fun _ hs => absurd hs List.not_mem_nil, acc, hc,
       by rw [List.map_nil, List.prod_nil, mul_one]; exact he, h⟩
   | s :: gs, acc, a, k, hc, he, h => by
-    obtain ⟨hev, h⟩ := andB_t h
-    rw [sB_eq'] at h
-    obtain ⟨hcm, h⟩ := andB_t h
-    rw [sB_eq'] at h
+    obtain ⟨hev, h⟩ := KC.HNClsL.andB_trueH h
+    rw [KC.HNClsL.sB_eqH] at h
+    obtain ⟨hcm, h⟩ := KC.HNClsL.andB_trueH h
+    rw [KC.HNClsL.sB_eqH] at h
     obtain ⟨cg, eg⟩ := specM_ev hM hF s
     obtain ⟨ci, ei⟩ := specI_ev hM hG s
     obtain ⟨c1, e1⟩ := hM.mul cg hY.1
@@ -668,13 +625,13 @@ private theorem witsOK_sound (hM : Model mul ONE Can ev) {lt : ℕ → G} {pool 
   | [], _ :: _, hc, _, _ => absurd hc Bool.false_ne_true
   | _ :: _, [], hc, _, _ => absurd hc Bool.false_ne_true
   | w :: wits, s :: wl, hc, i, hi => by
-    obtain ⟨he, hc⟩ := andB_t hc
+    obtain ⟨he, hc⟩ := KC.HNClsL.andB_trueH hc
     have hW := specM_ev hM hF s
     obtain ⟨hgs, P, cP, eP, hk⟩ :=
       conjGo_sound hM hF hG (hF 0) hW w.1 (F 0) _ _ (hF 0).1 (hF 0).2 hc
-    rw [sB_eq'] at hk
-    obtain ⟨hq1, hk⟩ := andB_t hk
-    obtain ⟨hq5, hk⟩ := andB_t hk
+    rw [KC.HNClsL.sB_eqH] at hk
+    obtain ⟨hq1, hk⟩ := KC.HNClsL.andB_trueH hk
+    obtain ⟨hq5, hk⟩ := KC.HNClsL.andB_trueH hk
     cases i with
     | zero =>
       rw [List.getD_cons_zero]
@@ -720,9 +677,9 @@ theorem wordP_flat (hM : Model mul ONE Can ev) {lt : ℕ → G} {L : ℕ → ℕ
   exact ⟨h1, by rw [h2, hM.one.2, one_mul]⟩
 
 private theorem gdL_t {c k : ℕ} (h : gdL c k = true) : okC c = true ∨ (37 ≤ c ∧ c < 37 + k) := by
-  rcases orB_t h with h | h
+  rcases KC.Hall82K.orB_eq_true82 h with h | h
   · exact Or.inl h
-  · obtain ⟨h1, h2⟩ := andB_t h
+  · obtain ⟨h1, h2⟩ := KC.HNClsL.andB_trueH h
     exact Or.inr ⟨Nat.le_of_ble_eq_true h1, Nat.blt_eq.mp h2⟩
 
 theorem slp_ev (hM : Model mul ONE Can ev) {lt : ℕ → G} {L : ℕ → ℕ} {E : ℕ → List ℕ}
@@ -743,9 +700,9 @@ theorem slp_ev (hM : Model mul ONE Can ev) {lt : ℕ → G} {L : ℕ → ℕ} {E
     rcases Nat.lt_or_ge c (37 + n) with h3 | h3
     · exact ih (fun k hk => hR k (by omega)) c (Or.inr ⟨h1, h3⟩)
     obtain rfl : c = 37 + n := by omega
-    obtain ⟨ga, h⟩ := andB_t (hR n (by omega))
-    obtain ⟨gb, h⟩ := andB_t h
-    obtain ⟨hm, he⟩ := andB_t h
+    obtain ⟨ga, h⟩ := KC.HNClsL.andB_trueH (hR n (by omega))
+    obtain ⟨gb, h⟩ := KC.HNClsL.andB_trueH h
+    obtain ⟨hm, he⟩ := KC.HNClsL.andB_trueH h
     have IH := ih (fun k hk => hR k (by omega))
     obtain ⟨ca, ea⟩ := IH _ (gdL_t ga)
     obtain ⟨cb, eb⟩ := IH _ (gdL_t gb)
@@ -781,10 +738,10 @@ theorem raw_of_rest {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {Can : ℕ → Prop}
     (h : restK mul ONE pool gens nQ lines fuse wl wits tr F Gf = true) :
     Raw (fun c => ev (L c)) pool gens nQ lines wl := by
   unfold restK at h
-  simp only [mapS_eq', sB_eq'] at h
+  simp only [KC.HNClsL.mapS_eqH, KC.HNClsL.sB_eqH] at h
   have hcodes : ∀ w ∈ pool, ∀ c ∈ w, okC c = true := fun w hw => allL_t (allL_t hcod w hw)
-  obtain ⟨ha1, ha2⟩ := andB_t hal
-  obtain ⟨ha2, ha3⟩ := andB_t ha2
+  obtain ⟨ha1, ha2⟩ := KC.HNClsL.andB_trueH hal
+  obtain ⟨ha2, ha3⟩ := KC.HNClsL.andB_trueH ha2
   have hLc : ∀ c, c < 37 → c ≠ 34 → Can (L c) := fun c h1 h2 => hL c ((okC_iff c).2 ⟨h1, h2⟩)
   have alph : (∀ j < 17, ev (L j) * ev (L (17 + j)) = 1) ∧
       ev (L 35) * (ev (L 35) * ev (L 35)) = 1 ∧ ev (L 36) * ev (L 36) = 1 := by
@@ -797,7 +754,7 @@ theorem raw_of_rest {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {Can : ℕ → Prop}
       rwa [e] at e'
     · exact ev_one hM (hLc 36 (by omega) (by omega)) (hLc 36 (by omega) (by omega))
         (Nat.eq_of_beq_eq_true ha3)
-  obtain ⟨hgen, h⟩ := andB_t h
+  obtain ⟨hgen, h⟩ := KC.HNClsL.andB_trueH h
   set S : Set G := {x : G | ∃ j ∈ gens, x = pw (fun c => ev (L c)) pool j} with hS
   have hQ : ∀ a l, (Can a ∧ ev a ∈ Submonoid.closure S) → l < lenL gens →
       (Can (mul (nthD 0 (gens.map F) l) a) ∧
@@ -815,14 +772,14 @@ theorem raw_of_rest {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {Can : ℕ → Prop}
         rw [List.mem_singleton.1 ha]
         exact ⟨hM.one.1, by rw [hM.one.2]; exact Submonoid.one_mem _⟩)
       proc_init
-  obtain ⟨hn, hk⟩ := andB_t hk
-  obtain ⟨hnd, hk⟩ := andB_t hk
+  obtain ⟨hn, hk⟩ := KC.HNClsL.andB_trueH hk
+  obtain ⟨hnd, hk⟩ := KC.HNClsL.andB_trueH hk
   obtain ⟨pks, hplen, hLR, hk⟩ := linesGo_sound hM hF lines _ hk
-  obtain ⟨hcov, hk⟩ := andB_t hk
-  obtain ⟨hfu, hwi⟩ := andB_t hk
+  obtain ⟨hcov, hk⟩ := KC.HNClsL.andB_trueH hk
+  obtain ⟨hfu, hwi⟩ := KC.HNClsL.andB_trueH hk
   refine ⟨alph, hcodes, ?_, ?_, ?_, ?_, witsOK_sound hM hF hG wits wl hwi⟩
   · intro j hj
-    obtain ⟨h1, h2⟩ := andB_t (allL_t hgen j hj)
+    obtain ⟨h1, h2⟩ := KC.HNClsL.andB_trueH (allL_t hgen j hj)
     refine ⟨h1, ?_⟩
     have e := ev_eq hM (hF j).1 (hF 0).1 (hF 0).1 (hF j).1 (Nat.eq_of_beq_eq_true h2)
     rwa [(hF j).2, (hF 0).2] at e
@@ -842,7 +799,7 @@ theorem raw_of_rest {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {Can : ℕ → Prop}
       exact (hQs a ha).2
     · intro g hg
       obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hg
-      rcases orB_t (allL_t hcov a ha) with h1 | h1
+      rcases KC.Hall82K.orB_eq_true82 (allL_t hcov a ha) with h1 | h1
       · left
         rw [Nat.eq_of_beq_eq_true h1, hM.one.2]
       · right
@@ -898,9 +855,9 @@ theorem chk_raw {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {Can : ℕ → Prop} {ev
     (h : chk mul ONE L pool gens nQ lines fuse wl wits tr = true) :
     Raw (fun c => ev (L c)) pool gens nQ lines wl := by
   unfold chk at h
-  obtain ⟨hal, h⟩ := andB_t h
-  obtain ⟨hcod, h⟩ := andB_t h
-  rw [mapS_eq'] at h
+  obtain ⟨hal, h⟩ := KC.HNClsL.andB_trueH h
+  obtain ⟨hcod, h⟩ := KC.HNClsL.andB_trueH h
+  rw [KC.HNClsL.mapS_eqH] at h
   have hcodes : ∀ w ∈ pool, ∀ c ∈ w, okC c = true := fun w hw => allL_t (allL_t hcod w hw)
   refine raw_of_rest hM hL hal hcod (F := nthD ONE (List.map (wordP mul ONE L) pool))
     (Gf := fun j => wordP mul ONE L (invW (nthD [] pool j))) (fun j => ?_)
@@ -983,29 +940,20 @@ theorem closure_left_closed' [Finite G] (S T : Set G) (h1 : (1 : G) ∈ T)
   | one => exact h1
   | mul_left s hs x _ ih => exact hT s hs x ih
 
-theorem zpowers_eq_of_mem [Finite G] {a b : G} (h : a ∈ Subgroup.zpowers b)
-    (ho : orderOf a = orderOf b) : Subgroup.zpowers a = Subgroup.zpowers b := by
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 h) ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers, ho]
-
-theorem orderOf_five {x : G} (h5 : x ^ 5 = 1) (h1 : x ≠ 1) : orderOf x = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact orderOf_eq_prime h5 h1
-
 theorem orderOf_pow_five [Finite G] {x : G} (h5 : x ^ 5 = 1) (h1 : x ≠ 1) {e : ℕ} (he1 : 1 ≤ e)
     (he4 : e ≤ 4) : orderOf (x ^ e) = 5 := by
-  have hx := orderOf_five h5 h1
+  have hx := KC.U42Syl.orderOf_five h5 h1
   have hcop : Nat.Coprime (orderOf x) e := by rw [hx]; interval_cases e <;> decide
   rw [Nat.Coprime.orderOf_pow hcop, hx]
 
 theorem zpowers_pow [Finite G] {x : G} (h5 : x ^ 5 = 1) (h1 : x ≠ 1) {e : ℕ} (he1 : 1 ≤ e)
     (he4 : e ≤ 4) : Subgroup.zpowers (x ^ e) = Subgroup.zpowers x :=
   zpowers_eq_of_mem (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) e)
-    (by rw [orderOf_pow_five h5 h1 he1 he4, orderOf_five h5 h1])
+    (by rw [orderOf_pow_five h5 h1 he1 he4, KC.U42Syl.orderOf_five h5 h1])
 
 theorem five_dvd_orderOf [Finite G] {P : G} {ex : ℕ} (h1 : P ^ ex ≠ 1) (h5 : (P ^ ex) ^ 5 = 1) :
     5 ∣ orderOf P := by
-  have ho := orderOf_five h5 h1
+  have ho := KC.U42Syl.orderOf_five h5 h1
   rw [← ho]
   apply orderOf_dvd_of_pow_eq_one
   rw [← pow_mul, Nat.mul_comm, pow_mul, pow_orderOf_eq_one, one_pow]

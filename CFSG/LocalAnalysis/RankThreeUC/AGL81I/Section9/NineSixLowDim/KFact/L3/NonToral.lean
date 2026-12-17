@@ -16,24 +16,14 @@ public import CFSG.Adapters.StatedSLPerfect
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineSixLowDim.Defs
 public import CFSG.RankThree.PartOne.N1322.Mono
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact
 
 open Matrix CFSG.RepresentationTheory
-
-private theorem natCast_ne_zero_of_prime {q n : ℕ} [Fact q.Prime] (hn : n.Prime) (hnq : n ≠ q) :
-    (n : ZMod q) ≠ 0 := by
-  rw [Ne, ZMod.natCast_eq_zero_iff]
-  exact fun h => hnq ((Nat.prime_dvd_prime_iff_eq Fact.out hn).mp h).symm
-
-private theorem five_le_of_mod_three {q : ℕ} [hq : Fact q.Prime] (hq3 : q % 3 = 1) : 5 ≤ q := by
-  have hp := hq.out
-  have := hp.two_le
-  by_contra h
-  push Not at h
-  interval_cases q <;> first | omega | norm_num at hp
 
 private theorem ne_bot_of_irr {F : Type} [Field F] {H : Subgroup (GL (Fin 3) F)}
     (hirr : IsIrreducibleMatrixRep H.subtype) : H ≠ ⊥ := by
@@ -57,17 +47,6 @@ private theorem ne_bot_of_irr {F : Type} [Field F] {H : Subgroup (GL (Fin 3) F)}
       exact Submodule.mem_top
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 h1
     simpa using congrFun hc 1
-
-private theorem isPerfect_gl_three_two : Group.IsPerfect (GL (Fin 3) (ZMod 2)) := by
-  have : Group.IsPerfect (SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
-  refine Group.IsPerfect.ofSurjective (f := SpecialLinearGroup.toGL) fun g => ?_
-  have hdet : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
-    have hu : IsUnit (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det :=
-      (Matrix.isUnit_iff_isUnit_det _).1 g.isUnit
-    generalize (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = d at hu
-    revert d; decide
-  exact ⟨⟨g, hdet⟩, Units.ext rfl⟩
 
 private theorem false_of_noElemSq {q : ℕ} [Fact q.Prime] {A : Subgroup (GL (Fin 3) (ZMod q))}
     (hA : IsElemModScalars 3 A) {ω μ : (ZMod q)ˣ} (hω : ω ≠ 1) (hω3 : ω ^ 3 = 1)
@@ -105,9 +84,9 @@ theorem closure_fixSetThree_of_normalForm (hB : CFSG.RankThree.PartOne.ExtBloomM
     Subgroup.closure (fixSetThree 3 A) = CFSG.Open.StatedSL 3 (ZMod q) := by
   have h5 := five_le_of_mod_three hq3
   have hF2 : (2 : ZMod q) ≠ 0 := by
-    simpa using natCast_ne_zero_of_prime (q := q) Nat.prime_two (by omega)
+    simpa using natCast_ne_zero_of_prime_ne (q := q) Nat.prime_two (by omega)
   have hF3 : (3 : ZMod q) ≠ 0 := by
-    simpa using natCast_ne_zero_of_prime (q := q) Nat.prime_three (by omega)
+    simpa using natCast_ne_zero_of_prime_ne (q := q) Nat.prime_three (by omega)
   refine le_antisymm (closure_fixSetThree_le A) ?_
   obtain ⟨H, hHle, hHn, hHirr, hcases⟩ := hB q (by omega)
     (isIrreducible_of_mem hω hω3 (Subgroup.mem_sup_right ha) (Subgroup.mem_sup_right hb) :
@@ -132,7 +111,7 @@ theorem closure_fixSetThree_of_normalForm (hB : CFSG.RankThree.PartOne.ExtBloomM
       ⟨commutator_alternatingGroup_eq_top (by simp)⟩
     exact (false_of_noElemSq hA hω hω3 ha hb hHirr hnA e
       (noElemSq_alt_five Nat.prime_three (by norm_num))).elim
-  · have := isPerfect_gl_three_two
+  · have := ComponentInitial.BinarySymplecticSix.isPerfect_GL_three_zmod_two
     exact (false_of_noElemSq hA hω hω3 ha hb hHirr hnA e
       (noElemSq_gl_three_two Nat.prime_three (by norm_num))).elim
   · exact (diagSign_ne_one hF2 0

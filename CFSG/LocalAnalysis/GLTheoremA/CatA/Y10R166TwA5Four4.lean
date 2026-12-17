@@ -145,7 +145,7 @@ theorem diagFiveLast_mem_fiveLineSubgroup {h : UnitaryFieldData 2 2 F} {ζu : F�
     diagFiveLast h (ζu : Fˣ) (norm_zeta hζu) ∈ fiveLineSubgroup h := by
   have hz5 : (((ζu : Fˣ) : F)) ^ 5 = 1 := by
     simpa [Units.val_pow_eq_pow_val] using
-      congrArg (fun u : Fˣ => (u : F)) (zeta_pow_five hζu)
+      congrArg (fun u : Fˣ => (u : F)) (RankFourTheoremC.PEmpty.KD309M.pow_five_of_orderOf hζu)
   have hxJ : diagFiveLast h (ζu : Fˣ) (norm_zeta hζu) ∈
       unitaryBlock h ({0, 1, 2, 3, 4} : Finset (Fin 6)) := by
     rw [mem_unitaryBlock]

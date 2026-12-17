@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDvdField
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -58,7 +59,7 @@ theorem ggBstarBoundInnR_unitary_dvd (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤
   have := Fact.mk hp
   have : NeZero p := ⟨hp.ne_zero⟩
   have : CharP K 2 := h.charP
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -95,7 +96,7 @@ theorem ggBstarBoundInnR_unitary_dvd (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤
     card_frameWeights hK hd hdq hp hpq fun e he => hfr e (hEbE₀ he)
   have hWbWh : Wb ≤ Wh := fun σ ⟨h0, hp', hn', e, he, hfrσ⟩ => ⟨h0, hp', hn', e, hEbE₀ he, hfrσ⟩
   obtain ⟨V, hV1, hV2, hEbV⟩ := hV
-  have hcinj := mulAut_conj_injective (TableBUE.center_proj_eq_bot hK hd hdq)
+  have hcinj := conj_injective_of_center_bot (TableBUE.center_proj_eq_bot hK hd hdq)
   set φ₀ := (MulAut.conj : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)) →* MulAut _).comp
     (frameMk h Q hQ) with hφ₀
   have hkerφ₀ : φ₀.ker ≤ Subgroup.center ↥(unitarySU 2 n K d) := by

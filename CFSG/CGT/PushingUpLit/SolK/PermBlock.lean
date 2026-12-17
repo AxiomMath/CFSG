@@ -10,12 +10,6 @@ open CFSG.Quasithin CFSG.Quasithin.G6 CFSG.CGT.PushingUpLit.BHS Equiv Equiv.Perm
 
 variable {d : ℕ}
 
-theorem cyc_mem_altOn_of_mem {B : Finset (Fin d)} {i j k : Fin d} (hi : i ∈ B) (hj : j ∈ B)
-    (hk : k ∈ B) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) : cyc i j k ∈ altOn B := by
-  rw [mem_altOn]
-  refine ⟨fun m hm => cyc_apply_of_ne ?_ ?_ ?_, (cyc_isThreeCycle hij hik hjk).sign⟩ <;>
-    rintro rfl <;> contradiction
-
 theorem apply_eq_of_pow_odd {σ : Perm (Fin d)} (h2 : ∃ j : ℕ, σ ^ (2 ^ j) = 1) {m : ℕ}
     (hm : Odd m) {x : Fin d} (hx : (σ ^ m) x = x) : σ x = x := by
   obtain ⟨j, hj⟩ := h2
@@ -56,7 +50,7 @@ theorem eq_one_of_mem_altOn {B : Finset (Fin d)} (hN2 : IsPGroup 2 N)
     · exfalso
       obtain ⟨x, y, z, hxB, hyB, hzB, hxy, hxz, hyz⟩ :=
         Finset.two_lt_card_iff.1 (by omega : 2 < B.card)
-      have hτA : cyc x y z ∈ altOn B := cyc_mem_altOn_of_mem hxB hyB hzB hxy hxz hyz
+      have hτA : cyc x y z ∈ altOn B := BHS6.cyc_mem_altOn hxB hyB hzB hxy hxz hyz
       have hτN : cyc x y z ∈ N := by
         have : (⟨cyc x y z, hτA⟩ : ↥(altOn B)) ∈ N.subgroupOf (altOn B) :=
           htop ▸ Subgroup.mem_top _
@@ -102,7 +96,7 @@ theorem fixes_of_commute {B : Finset (Fin d)} (hB : 5 ≤ B.card ∨ B.card = 3)
   have key : ∀ {x y z : Fin d}, x ∈ B → y ∈ B → z ∈ B → x ≠ y → x ≠ z → y ≠ z →
       σ x = x ∨ σ x = y ∨ σ x = z := by
     intro x y z hx hy hz hxy hxz hyz
-    have hcomm := hc _ (cyc_mem_altOn_of_mem hx hy hz hxy hxz hyz)
+    have hcomm := hc _ (BHS6.cyc_mem_altOn hx hy hz hxy hxz hyz)
     have h1 : σ z = cyc x y z (σ x) := by
       have := congrArg (fun f : Perm (Fin d) => f x) hcomm
       simpa [Perm.mul_apply, cyc_apply_first hxz hyz] using this
@@ -129,7 +123,7 @@ theorem fixes_of_commute {B : Finset (Fin d)} (hB : 5 ≤ B.card ∨ B.card = 3)
     have hx : x ∈ ({x, y, z} : Finset (Fin d)) := by simp
     have hy : y ∈ ({x, y, z} : Finset (Fin d)) := by simp
     have hz : z ∈ ({x, y, z} : Finset (Fin d)) := by simp
-    have hcomm := hc _ (cyc_mem_altOn_of_mem hx hy hz hxy hxz hyz)
+    have hcomm := hc _ (BHS6.cyc_mem_altOn hx hy hz hxy hxz hyz)
     have hτx : cyc x y z x = z := cyc_apply_first hxz hyz
     have hτy : cyc x y z y = x := cyc_apply_second hxy hyz
     have hτz : cyc x y z z = y := cyc_apply_third x y z

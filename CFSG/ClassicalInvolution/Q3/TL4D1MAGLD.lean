@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAGLC
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -107,7 +110,7 @@ theorem agl32_normal_not_two {Q : Subgroup (Equiv.Perm (Fin 8))} (hQ : Q ≤ agl
       rw [aperm_mul, mul_one]
       congr 1
       rw [mulVec_add, mulVec_mulVec, mulVec_mulVec, mul_inv_val, one_mulVec, one_mulVec,
-        add_comm b' b, add_assoc, two_smul_zero, add_zero]
+        add_comm b' b, add_assoc, add_self_v, add_zero]
     rw [this]
     exact Q.mul_mem hq (htr _)
 

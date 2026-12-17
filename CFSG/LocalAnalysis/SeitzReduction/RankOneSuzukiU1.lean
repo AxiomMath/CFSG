@@ -136,7 +136,7 @@ theorem sq_mem_R₂_of_sq_eq_one (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ 
     obtain ⟨x, hx, hxw⟩ := hls ((φ y).1 / Sq 1)
     have h1 : (φ y).1 = (φ (x ^ 2)).1 := by
       rw [hSq' x hx, hxw, hlin ((φ y).1 / Sq 1), mul_comm, div_mul_cancel₀ _ hf]
-    have h2 := (h.layerOne_heq hS hc ha hK y (mem_sup_left hy) _ (hsqH x hx)).mp h1
+    have h2 := (h.layerOne_heq hS hc ha hK y (Subgroup.mem_sup_left hy) _ (hsqH x hx)).mp h1
     refine ⟨x, hx, (x ^ 2)⁻¹ * y, ?_, by group⟩
     have h3 := inv_mem h2
     rwa [mul_inv_rev, inv_inv] at h3
@@ -278,12 +278,12 @@ theorem inf_centralizer_U₁_eq_of_sq_eq_one (hS : SzR2 T₁ R₂ t d)
       obtain ⟨t₂, ht₂, -, hDA⟩ := h.exists_mem_T₁_conj_not_mem hS hc ha hK hγ hU hinv
         (hU.U₁_le hzU₁) hzR
       apply hDA
-      have hc2 : t₂ * z = z * t₂ := mem_centralizer_iff.mp hzC t₂ (hHU₁ (mem_sup_left ht₂))
+      have hc2 : t₂ * z = z * t₂ := mem_centralizer_iff.mp hzC t₂ (hHU₁ (Subgroup.mem_sup_left ht₂))
       have h1 : z⁻¹ * t₂ * z = t₂ := by rw [mul_assoc, hc2, inv_mul_cancel_left]
       rw [h1, inv_mul_cancel]
       exact one_mem _
   · intro r hr
-    refine mem_inf.mpr ⟨hHU₁ (mem_sup_right hr), mem_centralizer_iff.mpr fun x hx => ?_⟩
+    refine mem_inf.mpr ⟨hHU₁ (Subgroup.mem_sup_right hr), mem_centralizer_iff.mpr fun x hx => ?_⟩
     have h1 := hconj x hx r hr
     calc x * r = x * r * x⁻¹ * x := by group
       _ = r * x := by rw [h1]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -12,12 +15,6 @@ open scoped commutatorElement Pointwise
 section InGroup
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem mem_normalizer_sup_of_mem {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 theorem not_mem_sup_conjugate_of_ne {K : Subgroup X} {a : X} (hK : IsPComponent 2 K)
     (hne : conjugate K a ≠ K) : a ∉ K ⊔ conjugate K a ⊔ pPrimeCore 2 X := by

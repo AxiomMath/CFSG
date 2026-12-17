@@ -57,7 +57,7 @@ theorem ggExcAdjOddLayerCentre_holds
   have hinj : Function.Injective (adjointGroup τ K).subtype := (adjointGroup τ K).subtype_injective
   have hperfS : ⁅E, E⁆ = E :=
     Subgroup.isPerfect_iff.mp (CFSG.LocalAnalysis.GLTheoremA.glaLayer_perfect X)
-  have hEXS : E ≤ X := CFSG.LocalAnalysis.GLTheoremA.I142N.GLALayer_le X
+  have hEXS : E ≤ X := HardMathSupport.Solomon.Coordinator.i25_layer_le X
   have hEnS : ∀ x ∈ X, ∀ e ∈ E, x * e * x⁻¹ ∈ E := by
     intro x hx e he
     exact CFSG.LocalAnalysis.GLTheoremA.glaLayer_conj_le X hx ⟨e, he, rfl⟩
@@ -158,9 +158,9 @@ theorem ggExcAdjOddLayerCentre_holds
       have hN0 := adjointGroup_inf_normalizer_parabolicRadical (τ := τ) (K := K) J
       set P : Subgroup (ModGL τ K) := (parabolicSubgroup τ K J).map φ with hP
       set M : Subgroup (ModGL τ K) := (parabolicLevi τ K J).map φ with hM
-      have hSφ : (adjointGroup τ K).map φ = (adjointGroup τ K) := GGTwoSig.map_conj_eq (Subgroup.le_normalizer hgS)
+      have hSφ : (adjointGroup τ K).map φ = (adjointGroup τ K) := map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hgS)
       have hPeq : (adjointGroup τ K) ⊓ normalizer (R : Set (ModGL τ K)) = P := by
-        rw [hP, ← hN0, GGTwoSig.map_conj_inf, hSφ, GGTwoSig.map_conj_normalizer, ← hRJ]
+        rw [hP, ← hN0, burnsideJ4NP_map_conj_inf, hSφ, GGTwoSig.map_conj_normalizer, ← hRJ]
       have hAP : A.map (adjointGroup τ K).subtype ≤ P := by
         rw [← hPeq]
         rintro _ ⟨a, ha, rfl⟩
@@ -174,7 +174,7 @@ theorem ggExcAdjOddLayerCentre_holds
         rw [← hPeq]; exact inf_le_right
       have hMP : M ≤ P := Subgroup.map_mono hMP0
       have hQM : R ⊓ M = ⊥ := by
-        rw [hRJ, hM, ← GGTwoSig.map_conj_inf, hQM0, Subgroup.map_bot]
+        rw [hRJ, hM, ← burnsideJ4NP_map_conj_inf, hQM0, Subgroup.map_bot]
       have hdecP : ∀ x ∈ P, ∃ u ∈ R, ∃ m ∈ M, x = u * m := by
         rintro _ ⟨p, hp, rfl⟩
         obtain ⟨⟨q, m⟩, ⟨hq, hm, hpqm⟩, -⟩ := huniq0 p hp

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
 public import CFSG.Foundations.MaxCardThompson
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,12 +22,6 @@ theorem map_subtype_mem_thompsonAbelianSubgroups {S : Subgroup G} {A : Subgroup 
     (hA : IsMaxCardAbelian A) : A.map S.subtype ∈ thompsonAbelianSubgroups S :=
   map_subtype_mem_ambientMaxCardAbelianFamily hA
 
-theorem exists_mem_thompsonAbelianSubgroups_of_finite (S : Subgroup G) [Finite S] :
-    ∃ A : Subgroup G, A ∈ thompsonAbelianSubgroups S := by
-  obtain ⟨B, hB⟩ := thompsonAbelianSubgroups_nonempty (G := S) ⊤
-  rw [thompsonAbelianSubgroups_top_eq_setOf_isMaxCardAbelian] at hB
-  exact ⟨B.map S.subtype, map_subtype_mem_thompsonAbelianSubgroups hB⟩
-
 theorem thompsonSubgroup_eq_map_maxCardThompson (S : Subgroup G) :
     thompsonSubgroup S = (maxCardThompson S).map S.subtype :=
   ambientMaxCardThompson_eq_map S
@@ -44,14 +39,6 @@ theorem thompsonCenter_top_eq_maxCardZJ :
 theorem thompsonCenter_eq_map_maxCardZJ (S : Subgroup G) :
     thompsonCenter S = (maxCardZJ S).map S.subtype :=
   ambientMaxCardZJ_eq_map S
-
-theorem normalizer_le_normalizer_thompsonSubgroup_of_bounded (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (thompsonSubgroup S : Set G) :=
-  normalizer_le_normalizer_ambientMaxCardThompson S
-
-theorem normalizer_le_normalizer_thompsonCenter_of_bounded (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (thompsonCenter S : Set G) :=
-  normalizer_le_normalizer_ambientMaxCardZJ S
 
 section Injective
 

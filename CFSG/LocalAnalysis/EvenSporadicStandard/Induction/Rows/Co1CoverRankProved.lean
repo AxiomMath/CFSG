@@ -24,7 +24,7 @@ theorem three_le_pRank_of_central_quotient {X : Type} [Group X] [Finite X] {Q : 
     fun A hA _ => (Subgroup.card_le_of_le hA).trans hZ
   obtain ⟨A, hA, k, hk3, hAk⟩ := exists_elementaryAbelian_of_quotient π hπ hker hr V hV
     (t := 3) (by intro k hk; omega)
-  exact hk3.trans (CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num) A hA hAk)
+  exact hk3.trans (RankThree.PartOne.le_pRank_of_elementaryAbelian (by norm_num) A hA hAk)
 
 theorem three_le_pRank_of_quotient_co1
     (hSM : CFSG.RankThree.PartTwo.Sec4.Census.SporadicMultipliers) {X : Type} [Group X] [Finite X]
@@ -88,7 +88,7 @@ theorem three_le_pRank_of_quotient_g2
     rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
     rfl
   let V : Subgroup (X ⧸ center X) := Φ.range
-  have hVE : IsElementaryAbelian 2 V := isElementaryAbelian_of_sq_eq_one V
+  have hVE : IsElementaryAbelian 2 V := GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq V
     (by
       rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
       rw [← map_mul, ← map_mul, mul_comm a b])

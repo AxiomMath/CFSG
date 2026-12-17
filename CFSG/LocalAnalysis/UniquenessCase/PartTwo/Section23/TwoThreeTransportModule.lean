@@ -21,7 +21,7 @@ namespace Ctx23L
 
 variable {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
 
-private theorem N_le_stabTil {A : Subgroup G} (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) :
+public theorem N_le_stabTil {A : Subgroup G} (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) :
     c.N ≤ stabTil ⊥ A :=
   le_inf hAN (by rw [Subgroup.normalizer_eq_top]; exact le_top)
 
@@ -147,7 +147,7 @@ theorem o2Trivial_barSub {A : Subgroup G} (hA : IsElemAbelian 2 A) (hAV : A ≤ 
   have := nontrivial_vtil hA hAne
   have hfixne : fixV P ≠ ⊥ :=
     CFSG.Quasithin.H13.A6.A6S20.fixV_ne_bot_of_two_group
-      (s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) A hA) hP2
+      (PartTwo.s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) A hA) hP2
   have hfixstab : StableUnder (barSub ⊥ A hA c.N) (fixV P) := by
     intro y hy u hu
     rw [mem_fixV] at hu ⊢
@@ -207,7 +207,7 @@ theorem Hinf_subgroupOf_of_le {X : Type} [Group X] [Finite X] {L A : Subgroup X}
   have : Finite ↥L := inferInstance
   apply Subgroup.map_subtype_inj.mp
   rw [Hinf_map, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le ((uc22p21c_Hinf_le A).trans hA)]
+    Subgroup.map_subgroupOf_eq_of_le ((uc22s209_hinf_le A).trans hA)]
 
 theorem isParabolicTwo_barSub {A P : Subgroup G} (hA : IsElemAbelian 2 A)
     (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) (hP : ParabolicOf c.L P) :
@@ -227,15 +227,15 @@ theorem Hinf_barSub {A P : Subgroup G} (hA : IsElemAbelian 2 A)
   have hmap := barSubHom_map_subgroupOf (X := c.L) (P := P) hA hPL hLstab
   have hH := Hinf_map (barSubHom hA c.L hLstab) (P.subgroupOf c.L)
   rw [hmap, Hinf_subgroupOf_of_le hPL] at hH
-  have hHinfle : Hinf P ≤ c.L := (uc22p21c_Hinf_le P).trans hPL
+  have hHinfle : Hinf P ≤ c.L := (uc22s209_hinf_le P).trans hPL
   have hmapH := barSubHom_map_subgroupOf (X := c.L) (P := Hinf P) hA hHinfle hLstab
   have hHsub : Hinf ((barSub ⊥ A hA P).subgroupOf (barSub ⊥ A hA c.L)) =
       (Hinf (barSub ⊥ A hA P)).subgroupOf (barSub ⊥ A hA c.L) :=
     Hinf_subgroupOf_of_le (barSub_mono ⊥ A hA hPL)
   rw [hmapH, hHsub] at hH
   have hEqInf := Subgroup.subgroupOf_inj.mp hH
-  rw [inf_eq_left.mpr (barSub_mono ⊥ A hA ((uc22p21c_Hinf_le P).trans hPL))] at hEqInf
-  rw [inf_eq_left.mpr ((uc22p21c_Hinf_le (barSub ⊥ A hA P)).trans
+  rw [inf_eq_left.mpr (barSub_mono ⊥ A hA ((uc22s209_hinf_le P).trans hPL))] at hEqInf
+  rw [inf_eq_left.mpr ((uc22s209_hinf_le (barSub ⊥ A hA P)).trans
     (barSub_mono ⊥ A hA hPL))] at hEqInf
   exact hEqInf.symm
 

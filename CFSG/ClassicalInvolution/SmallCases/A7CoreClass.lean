@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreQuasi
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -27,14 +30,14 @@ theorem exists_classical_of_twin_pairs {K K' : Subgroup F} {z : F} (hK : IsClass
   have hK'M : K' ≤ M := le_sup_right
   set N : Subgroup F := oddCoreOf M with hN
   have hMN : ∀ m ∈ M, m ∈ Subgroup.normalizer (N : Set F) := fun m hm =>
-    AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hm)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hm)
   have hOK : oddCoreOf K ≤ N := by
-    refine AscFusion.le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self K).trans hKM) ?_
+    refine Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self K).trans hKM) ?_
       (oddCoreOf_odd_natCard K)
     refine sup_le ?_ ?_
     · exact fun m hm =>
-        AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hm)
-    · exact fun m hm => AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (hK'N hm)
+        Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hm)
+    · exact fun m hm => Asc77.mem_normalizer_oddCore_of_mem_normalizer (hK'N hm)
   have hcN : ∀ u ∈ K, ∀ w ∈ K', ⁅u, w⁆ ∈ N := fun u hu w hw => by
     rw [← commutatorElement_inv]
     exact N.inv_mem (hOK (commutator_mem_of_twin hK hK' hne hw u hu))
@@ -98,9 +101,9 @@ theorem exists_classical_of_twin_pairs {K K' : Subgroup F} {z : F} (hK : IsClass
     calc y * y = x * ((κ * κ') * (κ * κ')) * x⁻¹ := by rw [hy]; group
       _ = 1 := by rw [hδ2]; group
   have hxt : IsPGroup 2 (Subgroup.zpowers (a * b)) :=
-    AscFusion.isPGroup_zpowers_of_sq_sq (by rw [hab2]; group)
+    isPGroup_zpowers_of_sq_sq (by rw [hab2]; group)
   have hyt : IsPGroup 2 (Subgroup.zpowers y) :=
-    AscFusion.isPGroup_zpowers_of_sq_sq (by rw [hy2]; group)
+    isPGroup_zpowers_of_sq_sq (by rw [hy2]; group)
   obtain ⟨h, -, hh⟩ := AscFusion.exists_conj_of_odd_coset (oddCoreOf_odd_natCard M) hxt hyt
     (hMN (a * b) (M.mul_mem haM hbM)) hxy
   refine ⟨conjSub (x⁻¹ * h) J, ?_⟩
@@ -123,7 +126,7 @@ theorem exists_twin_product {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K 
   have ht2 : t * t = 1 := hJt.sq
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
   have hv2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_four hv4
-  have hvv : v * v = t := mul_self_eq_of_orderOf_four hJt hvJ hv4
+  have hvv : v * v = t := Uniform.U4.mul_self_eq_of_orderOf_four hJt hvJ hv4
   have htK : t ∈ Subgroup.normalizer (K : Set F) := hvv ▸ hvK
   have htz : t * z = z * t := by
     rw [← hvv]
@@ -154,8 +157,8 @@ theorem exists_twin_product {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K 
   obtain ⟨a₀, ⟨ha₀R, ha₀K⟩, ha₀2, hta₀⟩ :=
     exists_fixed_of_inner hK hR2 hRK htR ht2 htK hkK hkact hnc
   have ha₀pg : IsPGroup 2 (Subgroup.zpowers a₀) := AscFusion.isPGroup_zpowers_of_sq_eq hz2 ha₀2
-  have ha₀ord : orderOf a₀ = 4 := AscFusion.orderOf_eq_four_of_sq_eq hz2 hKz.ne_one ha₀2
-  have hzv : v⁻¹ * z * v = z := conj_eq_of_comm hvz
+  have ha₀ord : orderOf a₀ = 4 := orderOf_eq_four_of_sq_eq hz2 hKz.ne_one ha₀2
+  have hzv : v⁻¹ * z * v = z := conj_eq_of_commute hvz
   set a₀' : F := v⁻¹ * a₀ * v with ha₀'
   obtain ⟨ha₀'R, ha₀'K'⟩ := hRinv a₀ ⟨ha₀R, ha₀K⟩
   have ha₀cm : a₀ * a₀' = a₀' * a₀ := hRcomm a₀ ⟨ha₀R, ha₀K⟩ a₀' ⟨ha₀'R, ha₀'K'⟩
@@ -263,7 +266,7 @@ theorem deltaClassical {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z) {J
     rwa [inv_inv] at this
   have hκ'2 : (v⁻¹ * κ * v) * (v⁻¹ * κ * v) = z := by
     calc (v⁻¹ * κ * v) * (v⁻¹ * κ * v) = v⁻¹ * (κ * κ) * v := by group
-      _ = z := by rw [hκ2, conj_eq_of_comm hvz]
+      _ = z := by rw [hκ2, conj_eq_of_commute hvz]
   have hJab : IsClassical2A7 ⊤ J (a * b) := by rw [hat]; exact hJ
   exact exists_classical_of_twin_pairs hK hK'mem hvK''.symm haK hκK hbK' hκ'K' ha2 hb2 hab hκ2
     hκ'2 hcomm hJab

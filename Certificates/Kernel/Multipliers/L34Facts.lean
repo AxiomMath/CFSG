@@ -42,7 +42,7 @@ theorem wR : CFSG.KBRoute.XL34R.T1.words = [encW [((1 : Fin 2), true)]] := by de
 theorem pR : (List.replicate 5 [((1 : Fin 2), true)]).flatten ∈ rels := by decide +kernel
 
 theorem cyclic_card_le : Finite (PG 2 rels) ∧ Nat.card (PG 2 rels) ≤ 20160 := by
-  have h := CertificateChecks.KernelMiscCoset.XL34R.t1
+  have h := CFSG.KBRoute.XL34R.t1
   unfold CFSG.KBRoute.XL34R.T1.ok at h
   have hi := zpowers_index_le_of_tableOk rels tR h (by norm_num) CFSG.KBRoute.XL34R.top _ wR
   exact card_le_of_zpowers_index rels _ (by norm_num) pR hi
@@ -53,7 +53,7 @@ theorem tB : (restrictWords (subsetOf 2 [1]) coverWs).map encW = CFSG.KBRoute.XL
 theorem restrict_card_le :
     Finite (PG (subsetOf 2 [1]).length (restrictWords (subsetOf 2 [1]) coverWs)) ∧
       Nat.card (PG (subsetOf 2 [1]).length (restrictWords (subsetOf 2 [1]) coverWs)) ≤ 5 := by
-  have h := CertificateChecks.KernelMiscCoset.XL34B.t1
+  have h := CFSG.KBRoute.XL34B.t1
   unfold CFSG.KBRoute.XL34B.T1.ok at h
   exact card_le_of_tableOk _ tB h (by decide) CFSG.KBRoute.XL34B.top rfl
 
@@ -67,7 +67,7 @@ theorem cover_index_walks :
         (subsetOf 2 [1])).index ≤ 193536 ∧
       ∀ p ∈ walkWords, p.2 ∣ orderOf (PresentedGroup.mk
         {r : FreeGroup (Fin 2) | r ∈ coverWs.map FreeGroup.mk} (FreeGroup.mk p.1)) := by
-  have h := CertificateChecks.KernelMiscCoset.XL34C.t1
+  have h := CFSG.KBRoute.XL34C.t1
   unfold CFSG.KBRoute.XL34C.T1.ok at h
   obtain ⟨hfi, hidx⟩ := genSub_index_le_of_tableOk coverWs tC h (by norm_num)
     CFSG.KBRoute.XL34C.top _ wC

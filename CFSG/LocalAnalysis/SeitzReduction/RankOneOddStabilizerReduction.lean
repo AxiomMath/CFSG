@@ -41,17 +41,4 @@ theorem eq_of_card_eq_168 {Ω : Type*} [Finite Ω] {N S : Subgroup (Perm Ω)}
   have hN168 : Nat.card N = 168 := by rw [hN, h21]
   exact ⟨Subgroup.eq_of_le_of_card_ge hSN (by rw [hN168, hS]), h21, hN168⟩
 
-theorem commutator_eq_self_of_isSimpleGroup_of_exists_mul_ne {G : Type*} [Group G]
-    {N : Subgroup G} (hs : IsSimpleGroup N) (hnab : ∃ a b : N, a * b ≠ b * a) : ⁅N, N⁆ = N := by
-  have htop : ⁅(⊤ : Subgroup N), (⊤ : Subgroup N)⁆ = ⊤ := by
-    rcases hs.eq_bot_or_eq_top_of_normal ⁅(⊤ : Subgroup N), (⊤ : Subgroup N)⁆ with h | h
-    · obtain ⟨a, b, hab⟩ := hnab
-      have hle := Subgroup.commutator_eq_bot_iff_le_centralizer.1 h
-      exact (hab (Subgroup.mem_centralizer_iff.1 (hle (Subgroup.mem_top b)) a
-        (Subgroup.mem_top a))).elim
-    · exact h
-  have hmap : (⊤ : Subgroup N).map N.subtype = N := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [← hmap, ← Subgroup.map_commutator, htop]
-
 end CFSG.SeitzReduction.RankOne

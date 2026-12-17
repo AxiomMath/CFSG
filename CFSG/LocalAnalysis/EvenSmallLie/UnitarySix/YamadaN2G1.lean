@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2G1Fac
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,65 +14,16 @@ open Subgroup CFSG.ABGLocalTools CFSG.EvenSmallLie.UnitarySix.YamadaEnd
   CFSG.EvenSmallLie.UnitarySix.YamadaPar
 open scoped MatrixGroups commutatorElement
 
-theorem normalizer_commutator_self {G : Type*} [Group G] {X : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (X : Set G)) : g ∈ normalizer ((⁅X, X⁆ : Subgroup G) : Set G) := by
-  have hmap : X.map (MulAut.conj g).toMonoidHom = X := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (mem_normalizer_iff.mp hg y).mp hy
-    · intro hx
-      refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply]; group⟩
-      have := (mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-      simpa using this
-  rw [mem_normalizer_iff]
-  intro y
-  have h1 : (⁅X, X⁆ : Subgroup G).map (MulAut.conj g).toMonoidHom = ⁅X, X⁆ := by
-    rw [Subgroup.map_commutator, hmap]
-  constructor
-  · intro hy
-    rw [← h1]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← h1] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have : z = y := by
-      have := congrArg (fun w => g⁻¹ * w * g) hzy
-      simpa [MulAut.conj_apply, mul_assoc] using this
-    rw [← this]
-    exact hz
-
-theorem normalizer_centralizer {G : Type*} [Group G] {X : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (X : Set G)) :
-    g ∈ normalizer ((centralizer (X : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g' ∈ normalizer (X : Set G), ∀ y ∈ centralizer (X : Set G),
-      g' * y * g'⁻¹ ∈ centralizer (X : Set G) := by
-    intro g' hg' y hy
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro x hx
-    have hx' : g'⁻¹ * x * g' ∈ X := by
-      have := (mem_normalizer_iff.mp (inv_mem hg') x).mp hx
-      simpa using this
-    have := hy _ hx'
-    calc x * (g' * y * g'⁻¹) = g' * ((g'⁻¹ * x * g') * y) * g'⁻¹ := by group
-      _ = g' * (y * (g'⁻¹ * x * g')) * g'⁻¹ := by rw [this]
-      _ = g' * y * g'⁻¹ * x := by group
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨key g hg y, fun h => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ h
-  simpa [mul_assoc] using this
-
 theorem normalizer_D₂_of {G : Type*} [Group G] {D₁ D₂ : Subgroup G} {p : G}
     (h416a : ⁅D₁ ⊔ D₂, D₁ ⊔ D₂⁆ = D₁ ⊓ D₂)
     (h416b : (D₁ ⊔ D₂) ⊓ centralizer ((D₁ ⊓ D₂ : Subgroup G) : Set G) = D₂)
     (hp : p ∈ normalizer ((D₁ ⊔ D₂ : Subgroup G) : Set G)) :
     p ∈ normalizer (D₂ : Set G) := by
-  have h1 := normalizer_commutator_self hp
+  have h1 := mem_normalizer_commutator_self hp
   rw [h416a] at h1
-  have h2 := normalizer_centralizer h1
+  have h2 := mem_normalizer_centralizer_of_mem h1
   rw [← h416b]
-  exact mem_normalizer_inf hp h2
+  exact mem_normalizer_inf_of_mem hp h2
 
 section Main
 
@@ -120,7 +75,7 @@ theorem Y13Hyp.P_facts [Finite G] (h : Y13Hyp t D₁ V₁ A₁ K₁ D₂ θ ιG)
   have hDP : Db ≤ Pb := Subgroup.map_mono fun x hx => sup_le hD₁P hD₂P hx
   have hDc : ∀ x ∈ Db, ∀ y ∈ Db, x * y = y * x := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, mkG_eq_iff']
+    rw [← map_mul, ← map_mul, Y13Hyp.mkG_eq_iff]
     have hc := Subgroup.commutator_mem_commutator (inv_mem (Subgroup.mem_subgroupOf.mp hy))
       (inv_mem (Subgroup.mem_subgroupOf.mp hx))
     rw [h416a] at hc

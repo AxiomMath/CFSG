@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64L
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem normal_form
 theorem bar_r_conj_zpow (i : ℤ) : bar 𝕏(K, J) d.r_mem_Y * bar 𝕏(K, J) d.rho_mem_Y ^ i *
     (bar 𝕏(K, J) d.r_mem_Y)⁻¹ = (bar 𝕏(K, J) d.rho_mem_Y ^ i)⁻¹ := by
   rw [d.bar_rho]
-  exact dihedral_conj_zpow d.bar_r_sq d.bar_t_sq i
+  exact conj_zpow_mul_pair d.bar_r_sq d.bar_t_sq i
 
 theorem exists_of_conj_z {y : G} (hy : y ∈ pairNormalizers K J z j) (hyz : y * z * y⁻¹ = z) :
     ∃ k : ℤ, bar 𝕏(K, J) hy = bar 𝕏(K, J) d.rho_mem_Y ^ (3 * k) ∨

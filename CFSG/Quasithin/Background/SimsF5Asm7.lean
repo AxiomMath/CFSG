@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SimsF5Asm
 public import CFSG.Quasithin.Background.SimsF5Model7
 public import CFSG.Quasithin.Background.SimsF5USTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,8 +20,6 @@ open CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion
 
 theorem a7_M0Dot_le_MDot : M0Dot ≤ MDot := inf_le_left
 
-theorem a7_M1Dot_le_MDot : M1Dot ≤ MDot := inf_le_left
-
 theorem a7_M2Dot_le_MDot : M2Dot ≤ MDot := inf_le_left
 
 
@@ -30,7 +31,7 @@ theorem model_hsup : MulAction.stabilizer ↥MDot xDot ⊔ HDot = ⊤ := by
     rw [modelCtx_toG]
     exact lamA_fhatA
   have hA : (aOf (M2Dot.subgroupOf MDot) (modelCtx.iso.toG fhB)).map MDot.subtype = ADot M2Dot := by
-    rw [aOf, ← br_pCoreOf_map hinj, tr_map_inf hinj, cenOf, tr_map_centralizer_singleton hinj,
+    rw [aOf, ← br_pCoreOf_map hinj, tr_map_inf hinj, cenOf, map_cen_eq hinj,
       MDot.range_subtype, Subgroup.subtype_apply, hf, Subgroup.subgroupOf_map_subtype,
       inf_eq_left.2 a7_M2Dot_le_MDot, ← inf_assoc,
       inf_eq_left.2 a7_M2Dot_le_MDot]
@@ -44,8 +45,8 @@ theorem model_hsup : MulAction.stabilizer ↥MDot xDot ⊔ HDot = ⊤ := by
       Subgroup.normalizer (aOf (M2Dot.subgroupOf MDot) (modelCtx.iso.toG fhB) : Set ↥MDot)).map
         MDot.subtype = M0Dot ⊔ (MDot ⊓ MulAction.stabilizer GL6 V3plus) := by
     rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.subgroupOf_map_subtype,
-      Subgroup.subgroupOf_map_subtype, tr_map_normalizer hinj, MDot.range_subtype, hA,
-      ← f57Model.2.2.2.2, inf_eq_left.2 a7_M1Dot_le_MDot,
+      Subgroup.subgroupOf_map_subtype, map_nor_eq hinj, MDot.range_subtype, hA,
+      ← f57Model.2.2.2.2, inf_eq_left.2 CFSG.Quasithin.SimsF5.cnt_M1Dot_le_MDot,
       inf_eq_left.2 a7_M2Dot_le_MDot, M1Dot_sup_M2Dot]
   rw [← h56]
   apply Subgroup.map_injective hinj

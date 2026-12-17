@@ -15,6 +15,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.CategoryTheory.Category.Init
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,7 +50,7 @@ theorem fittingNormalizer_commutator_le_of_fixed {X : Type u} [Group X] [Finite 
   have hRnormD : R ≤ Subgroup.normalizer (D : Set X) := inf_le_right
   have hUnormF : U ≤ Subgroup.normalizer (F : Set X) := Subgroup.le_normalizer_of_normal
   have hUnormCU : U ≤ Subgroup.normalizer (Subgroup.centralizer (U : Set X) : Set X) :=
-    U.le_normalizer.trans (normalizer_le_normalizer_centralizer_subgroup U)
+    U.le_normalizer.trans (normalizer_le_centralizer_normalizer U)
   have hUnormD : U ≤ Subgroup.normalizer (D : Set X) :=
     (le_inf hUnormF hUnormCU).trans Subgroup.inf_normalizer_le_normalizer_inf
   have htCent : t ∈ Subgroup.centralizer ({t} : Set X) :=
@@ -56,7 +59,7 @@ theorem fittingNormalizer_commutator_le_of_fixed {X : Type u} [Group X] [Finite 
   have htnormF : t ∈ Subgroup.normalizer (F : Set X) :=
     (Subgroup.le_normalizer_of_normal (H := F) (K := (⊤ : Subgroup X))) (by simp)
   have htnormCU : t ∈ Subgroup.normalizer (Subgroup.centralizer (U : Set X) : Set X) :=
-    (normalizer_le_normalizer_centralizer_subgroup U) htnormU
+    (normalizer_le_centralizer_normalizer U) htnormU
   have htnormD : t ∈ Subgroup.normalizer (D : Set X) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨htnormF, htnormCU⟩
   have hUnormR : U ≤ Subgroup.normalizer (R : Set X) := by
@@ -79,7 +82,7 @@ theorem fittingNormalizer_commutator_le_of_fixed {X : Type u} [Group X] [Finite 
   have : P.Characteristic := by dsimp [P]; infer_instance
   have : K.Characteristic := by dsimp [K]; infer_instance
   have htop : (⊤ : Subgroup R) ≤ P ⊔ K := by
-    simpa [P, K] using (nilpotent_top_le_pCore_sup_pPrimeCore (Q := R) (p := 2) hRnil)
+    simpa [P, K] using (GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := R) (p := 2) hRnil)
   have hRle : R ≤ PX ⊔ KX := by
     intro x hxR
     have hxint : (⟨x, hxR⟩ : R) ∈ P ⊔ K := htop trivial
@@ -89,11 +92,11 @@ theorem fittingNormalizer_commutator_le_of_fixed {X : Type u} [Group X] [Finite 
   have hKXleR : KX ≤ R := by
     simpa [KX, K] using (Subgroup.map_subtype_le (H := R) (pPrimeCore 2 R))
   have hUnormKX : U ≤ Subgroup.normalizer (KX : Set X) :=
-    hUnormR.trans (section9_normalizer_le_normalizer_map_subtype_of_characteristic (G := X) R K)
+    hUnormR.trans (normalizer_le_normalizer_map_characteristic (G := X) R K)
   have htnormPX : t ∈ Subgroup.normalizer (PX : Set X) :=
-    (section9_normalizer_le_normalizer_map_subtype_of_characteristic (G := X) R P) htnormR
+    (normalizer_le_normalizer_map_characteristic (G := X) R P) htnormR
   have htnormKX : t ∈ Subgroup.normalizer (KX : Set X) :=
-    (section9_normalizer_le_normalizer_map_subtype_of_characteristic (G := X) R K) htnormR
+    (normalizer_le_normalizer_map_characteristic (G := X) R K) htnormR
   have hPXtwo : IsPGroup 2 PX := by
     simpa [PX, P] using (IsPGroup.map (pCore_isPGroup (G := R) (p := 2)) R.subtype)
   have hPXcent : PX ≤ Subgroup.centralizer ({t} : Set X) :=

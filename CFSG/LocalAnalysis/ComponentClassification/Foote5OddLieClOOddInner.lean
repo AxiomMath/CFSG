@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOPlane
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOOddInner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOOddSlice
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieCore
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,7 +43,7 @@ theorem ClO.conj_injective_of_mulEquiv {T T' : Type} [Group T] [Group T'] (e : T
       exact mem_center_iff.1 hz (e y)
     rw [hZ, mem_bot] at hz'
     simpa using congrArg e hz'
-  exact conj_injective hZ'
+  exact conj_inj_of_center_bot hZ'
 
 variable {K : Type} [Field K] {d : ℕ} [Finite K]
 

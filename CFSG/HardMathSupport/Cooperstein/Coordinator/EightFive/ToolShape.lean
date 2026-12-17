@@ -23,7 +23,7 @@ theorem natShape_of_natVia {X : Type} [CommGroup X] {K : Subgroup (MulAut X)}
   refine ⟨commV K ⊓ fixV (altPre κ), commV K, inf_le_left, fun g v hv => ?_, fun g v => ?_, π,
     hπ, hker, fun g u v huv => ?_⟩
   · exact hv.2 _ (coe_mem_altPre_iff.2 (by rw [hr]; exact hα g))
-  · exact mul_inv_mem_commV (r g).2 v
+  · exact H13.M338.gen_mem_commV (r g).2 v
   · rw [heq (r g) u v huv, hr]
 
 section Rho

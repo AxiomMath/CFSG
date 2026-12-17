@@ -6,6 +6,7 @@ public import CFSG.GH74.Filter.Orthogonal.EvenEichler
 public import CFSG.ClassicalGroups.Orthogonal.Simple
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeV4InputsLinear
 public import CFSG.CharacterTheory.Wreathed.OddFieldFixedTorusDerivedCentralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,7 +51,7 @@ theorem d3AbelianSix_holds : D3AbelianSix := by
   intro K _ _ n hK
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : CharP K 3 :=
-    CFSG.Wreathed.OriginalAllPrime.V4InputsW.charP_of_card_eq_pow Nat.prime_three hK
+    UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow Nat.prime_three hK
   let e0 : D4Model K ≃* StatedProj (StatedOmega (StatedQuadPlus 4 K)) :=
     (statedProjectiveReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K)).symm
   have h := d3_le_pRank_statedProj_statedOmega_char (p := 3) hK (coe_quadPlus 4 K)

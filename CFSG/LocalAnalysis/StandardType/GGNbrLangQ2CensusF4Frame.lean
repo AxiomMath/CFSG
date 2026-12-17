@@ -123,7 +123,7 @@ theorem q2cF4_no_frame_five {σ : Fin 5 → Fin 5 → Fin Tag.F4.rank → ℤ} {
     ring
   have hfact : (5 * κ.natAbs ^ 4).factorization 5 = 1 + 4 * κ.natAbs.factorization 5 := by
     rw [Nat.factorization_mul (by norm_num) (pow_ne_zero 4 hna), Nat.factorization_pow]
-    simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+    simp only [add_apply, smul_apply, smul_eq_mul]
     rw [Nat.Prime.factorization_self Nat.prime_five]
   rw [hnatAbs, hfact] at h5
   obtain ⟨m, hm⟩ := h5

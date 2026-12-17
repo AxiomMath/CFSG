@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.PushUpCover
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.TwoOfThree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.PermuteNine
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem D2L34BetaConf3.toL34Ctx (hc : D2L34BetaConf3 d P M A H R Rbar K) :
     refine ⟨e.symm a, e.symm b, fun hba => hab ?_⟩
     simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e hba
   · exact CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-      (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hcomp.2.1
+      (IsSubnormal.mathlib hcomp.2.1
         Subgroup.IsSubnormal.top)
   · intro h
     have hle : (A.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) 3)) ≤ ⊥ :=
@@ -324,13 +325,13 @@ theorem D2L34BetaConf3.exists_quaternion_le_autIn_of_map_eq
         ⟨u, huH⟩ * (⟨t, htH⟩ * ⟨b, hBH b.2⟩ * (⟨t, htH⟩ : H)⁻¹) * (⟨u, huH⟩ : H)⁻¹ := by
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv,
-        CFSG.RankThree.PartTwo.Sec4.normalizerMonoidHom_apply_coe]
+        StandardType.GGRootNorm.coe_normalizerMonoidHom]
       group
     rw [e, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv]
   rw [hL1, hcomm u hu.2 _ hy1, mul_inv_cancel_right]
   show _ = ((Abar.normalizerMonoidHom ⟨π ⟨t, htH⟩ * a, hkN⟩ (φ b) : Abar) :
     H ⧸ primeComplementCore (G := H) 3)
-  rw [CFSG.RankThree.PartTwo.Sec4.normalizerMonoidHom_apply_coe, hφ]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hφ]
   have hbA : π ⟨b, hBH b.2⟩ ∈ Abar := (φ b).2
   rw [mul_inv_rev, show π ⟨t, htH⟩ * a * π ⟨b, hBH b.2⟩ * (a⁻¹ * (π ⟨t, htH⟩)⁻¹) =
     π ⟨t, htH⟩ * (a * π ⟨b, hBH b.2⟩ * a⁻¹) * (π ⟨t, htH⟩)⁻¹ by group,
@@ -388,9 +389,9 @@ theorem D2L34BetaConf3.two_of_three_normalized_of_map_eq
       le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 H) (hO2W.trans hc.esc.primeCore_le)
     have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hO2HM
       (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)) hO2p
-    exact hle.trans (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+    exact hle.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
   have hchar : CharTwo (T ⊔ B) :=
-    charTwo_of_le_of_pCoreOf_le (sup_le hTH hBH) hHc (hO2.trans le_sup_left)
+    H13.charTwo_of_le_ch615 (sup_le hTH hBH) hHc (hO2.trans le_sup_left)
   exact CFSG.AGLEmbeddingD2.Tits.MsidePrelim.two_of_three_normalized hT.2.1 hBel hB9 inf_le_left
     hBU hTBU hchar
     (hc.exists_quaternion_le_autIn_of_map_eq hT hBH hBA hB9 hBU hTBU)

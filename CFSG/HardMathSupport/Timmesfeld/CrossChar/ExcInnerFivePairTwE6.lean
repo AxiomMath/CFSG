@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFivePairFrame
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveTwRigidLang
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -23,7 +24,7 @@ section Roots
 theorem twE6PhiOneWeyl_smul_perm (x : Fin TwistTag.E6.tag.rank → ℤ) :
     twE6PhiOneWeyl • permLattice TwistTag.E6.perm x =
       toMat TwistTag.E6.tag.rank twE6OneMat *ᵥ x := by
-  rw [twE6PhiOneWeyl_smul, permLattice_E6_perm_perm]
+  rw [twE6PhiOneWeyl_smul, Dickson.I271.TabBThreeL1.permLattice_perm_perm]
 
 theorem twE6PhiOneWeyl_smul_perm_single_of_mem {i : Fin TwistTag.E6.tag.rank}
     (hi : i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4) :
@@ -208,7 +209,7 @@ theorem exists_rigid_frame_twistedE6_one {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
         (t := TwistTag.E6) rfl (K := K) hFr (by omega) hK hg0C hg0 (isRoot_single _ i) hww h0
         hpr hmr
       exact ⟨Y, hYΓ, hYp, hYspan, fun p hp hp2 hpq => hYord p hp hp2
-        (hpq.trans (sub_one_dvd_sq_sub_one _)), hYcomm, fun h => absurd h hi⟩
+        (hpq.trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)), hYcomm, fun h => absurd h hi⟩
   choose Z hZΓ hZp hZspan hZord hZcomm hZtor using hpieces
   refine ⟨Z, hZΓ, hZp, hZspan, fun p hp hp2 hpq i => hZord i p hp hp2 hpq, fun δ hδ => ?_⟩
   have hΦ : D.Φ = twistHom TwistTag.E6 L Fr := rfl

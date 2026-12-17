@@ -65,25 +65,4 @@ theorem mem_of_mul_odd {N : Subgroup G} {θ n t : G} (hθ : θ ∈ Subgroup.norm
   exact mem_of_mul_coprime hθ hn
     (Nat.Coprime.coprime_dvd_right h2 (Nat.Coprime.pow_right _ hodd.coprime_two_right)) ht
 
-theorem le_normalizer_of_conj_mem {A H : Subgroup G} (h : ∀ g ∈ A, ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    A ≤ Subgroup.normalizer (H : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have := h g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_of_conj_cube {H : Subgroup G} {g : G} (hg3 : g ^ 3 = 1)
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  have h3 : g * g * g = 1 := by rw [← pow_three']; exact hg3
-  have e : g * (g * (g * x * g⁻¹) * g⁻¹) * g⁻¹ = x := by
-    calc g * (g * (g * x * g⁻¹) * g⁻¹) * g⁻¹ = (g * g * g) * x * (g * g * g)⁻¹ := by group
-      _ = x := by rw [h3]; simp
-  have := h _ (h _ hx)
-  rwa [e] at this
-
 end HeringU38

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFourteenSixNCoprime
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20a
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_2
 
 public section
 
@@ -220,7 +222,7 @@ theorem Hyp146N.exists_perfect_of_barThree (h : Hyp146N N T A r)
   let D := K ⊓ Lpre
   have hDH : D ≤ H := inf_le_right.trans (Subgroup.map_subtype_le _)
   have hHinfDH : UC22.Hinf D ≤ H := (Subgroup.map_subtype_le _).trans hDH
-  have hAH : A ≤ H := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ H := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hAK : A ≤ K := le_sup_left.trans hATK
   have hAN : A ≤ normalizer (H : Set G) :=
     h.le.trans (UC22.uc22p22v_le_normalizer_conjClosure N A)

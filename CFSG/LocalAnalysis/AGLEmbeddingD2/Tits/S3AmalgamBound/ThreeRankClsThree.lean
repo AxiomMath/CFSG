@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankProj
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -41,7 +42,7 @@ theorem two_le_pRank_statedProj_of_commute_mod {ι : Type} [Fintype ι] [Decidab
     have h2 : (⟨x, hxH⟩ * ⟨y, hyH⟩ : H) = ⟨y, hyH⟩ * ⟨x, hxH⟩ * ⟨c, hcH⟩ :=
       Subtype.ext hxyc
     rw [← map_mul, ← map_mul, h2, map_mul, h1, mul_one]
-  refine CFSG.QuasithinUnique.Lin2.OddRank.two_le_pRank_of_gens (hpow x hxH hx) (hpow y hyH hy)
+  refine SectionRank.two_le_pRank_top_of_commute (hpow x hxH hx) (hpow y hyH hy)
     hcomm (fun h => hx1 ?_) (fun n h => ?_)
   · have := hmem _ _ (h.trans (map_one π).symm)
     simpa using this
@@ -172,22 +173,9 @@ theorem psu_three_two_le_pRank_three_of_cube_root [Finite K] {q : ℕ} (hq : q �
       fin_cases i <;> fin_cases j <;> simp [cycMat, zero_pow hq]
     rw [hmap, cycMat_transpose, ← pow_succ, cycMat_pow_three]
 
-theorem exists_cube_root_of_three_dvd [Finite K] (h : 3 ∣ Nat.card K - 1) :
-    ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rwa [Nat.card_units])
-  refine ⟨ζ, ?_, ?_⟩
-  · have := pow_orderOf_eq_one ζ
-    rw [hζ] at this
-    exact congrArg Units.val this |>.trans (by simp)
-  · intro h1
-    have : ζ = 1 := Units.ext h1
-    rw [this, orderOf_one] at hζ
-    omega
-
 theorem psl_three_two_le_pRank_three [Finite K] (h : Nat.card K % 3 = 1) :
     2 ≤ pRank 3 (⊤ : Subgroup (StatedProj (StatedSL 3 K))) := by
-  obtain ⟨ω, h3, h1⟩ := exists_cube_root_of_three_dvd (K := K) (by
+  obtain ⟨ω, h3, h1⟩ := rcfa_cube_root (K' := K) (by
     have : 0 < Nat.card K := Nat.card_pos
     omega)
   exact psl_three_two_le_pRank_three_of_cube_root h3 h1
@@ -196,7 +184,7 @@ theorem psu_three_two_le_pRank_three [Finite K] {q : ℕ} (hK : Nat.card K = q ^
     (hq : q % 3 = 2) : 2 ≤ pRank 3 (⊤ : Subgroup (StatedProj (StatedSU 3 q K))) := by
   have hq0 : q ≠ 0 := by omega
   have h3q : 3 ∣ q + 1 := by omega
-  obtain ⟨ω, h3, h1⟩ := exists_cube_root_of_three_dvd (K := K) (by
+  obtain ⟨ω, h3, h1⟩ := rcfa_cube_root (K' := K) (by
     rw [hK]
     obtain ⟨k, hk⟩ := h3q
     refine ⟨k * (q - 1), ?_⟩

@@ -46,13 +46,13 @@ theorem seitzFour_oddLieType_of_families :
           (PSpOuter.seitzFourSp4DiagAniso_of_quat PSpOuter.seitzFourSp4DiagQuat_holds))
         L E hLn hLs hnab ⟨n, p, f, hadm.1, hp, hm⟩ hC hE h4 hx
   | POmegaOdd =>
-    exact seitzFour_of_inner_outer OSeitz.seitzFourInner_orthogonal hO L E hLn hLs hnab
+    exact seitzFour_of_inner_outer OSeitz.seitzFourInner_orthogonal_of_res7 hO L E hLn hLs hnab
       ⟨n, p, f, hp, Or.inl hm⟩ hC hE h4 hx
   | POmegaPlus =>
-    exact seitzFour_of_inner_outer OSeitz.seitzFourInner_orthogonal hO L E hLn hLs hnab
+    exact seitzFour_of_inner_outer OSeitz.seitzFourInner_orthogonal_of_res7 hO L E hLn hLs hnab
       ⟨n, p, f, hp, Or.inr (Or.inl hm)⟩ hC hE h4 hx
   | POmegaMinus =>
-    exact seitzFour_of_inner_outer OSeitz.seitzFourInner_orthogonal hO L E hLn hLs hnab
+    exact seitzFour_of_inner_outer OSeitz.seitzFourInner_orthogonal_of_res7 hO L E hLn hLs hnab
       ⟨n, p, f, hp, Or.inr (Or.inr hm)⟩ hC hE h4 hx
   | G2 =>
     obtain rfl := hadm.1

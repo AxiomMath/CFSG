@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2PCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -26,22 +29,18 @@ theorem mem_normalizer_of_map_eq {x : G} (h : L.map (MulAut.conj x).toMonoidHom 
   by_contra hx
   exact hP.ne (h.symm.trans (hP.map_conj_of_not_mem hx).1)
 
-omit hP in
-theorem inv_not_mem {g : G} (hg : g ∉ normalizer (L : Set G)) : g⁻¹ ∉ normalizer (L : Set G) :=
-  fun h => hg (by simpa using inv_mem h)
-
 theorem normalizer_normal : (normalizer (L : Set G)).Normal := by
   refine ⟨fun x hx g => hP.mem_normalizer_of_map_eq ?_⟩
   have hx' := hP.map_conj_of_mem hx
-  rw [map_conj_mul, map_conj_mul]
+  rw [conj_map_mul, conj_map_mul]
   by_cases hg : g ∈ normalizer (L : Set G)
   · rw [(hP.map_conj_of_mem (inv_mem hg)).1, hx'.1, (hP.map_conj_of_mem hg).1]
-  · rw [(hP.map_conj_of_not_mem (IsPair.inv_not_mem hg)).1, hx'.2, (hP.map_conj_of_not_mem hg).2]
+  · rw [(hP.map_conj_of_not_mem (ComponentClassification.GrSLit.L34Tw.Map.inv_not_mem hg)).1, hx'.2, (hP.map_conj_of_not_mem hg).2]
 
 theorem inv_mul_mem {g h : G} (hg : g ∉ normalizer (L : Set G))
     (hh : h ∉ normalizer (L : Set G)) : g⁻¹ * h ∈ normalizer (L : Set G) := by
   refine hP.mem_normalizer_of_map_eq ?_
-  rw [map_conj_mul, (hP.map_conj_of_not_mem hh).1, (hP.map_conj_of_not_mem (IsPair.inv_not_mem hg)).2]
+  rw [conj_map_mul, (hP.map_conj_of_not_mem hh).1, (hP.map_conj_of_not_mem (ComponentClassification.GrSLit.L34Tw.Map.inv_not_mem hg)).2]
 
 end IsPair
 
@@ -67,7 +66,7 @@ theorem IsPair.apply_mem_sup_map (hP : IsPair L L₂) {U : Submodule (ZMod 2) V}
     rw [mul_inv_cancel_left] at this
     exact add_mem (Submodule.mem_sup_left (hU g hg a ha)) (Submodule.mem_sup_right this)
   · have h2 : g * g₀ ∈ normalizer (L : Set G) := by
-      simpa using hP.inv_mul_mem (IsPair.inv_not_mem hg) hg₀
+      simpa using hP.inv_mul_mem (ComponentClassification.GrSLit.L34Tw.Map.inv_not_mem hg) hg₀
     have := hmap _ (hP.inv_mul_mem hg₀ hg) a ha
     rw [mul_inv_cancel_left] at this
     exact add_mem (Submodule.mem_sup_right this) (Submodule.mem_sup_left (hU _ h2 b hb))
@@ -100,7 +99,7 @@ theorem IsPair.isMinInv_commOn (hP : IsPair L L₂) (hirr : ρ.IsIrreducible)
     rwa [h0, Submodule.mem_bot, sub_eq_zero] at this
   · obtain ⟨g₀, hg₀⟩ := hP.exists_not_mem_normalizer
     have htop : C ⊔ C.map (ρ g₀) = ⊤ := by
-      rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2 _
+      rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).2 _
           (fun g v hv => hP.apply_mem_sup_map hC hg₀ g hv) with h | h
       · exact absurd (eq_bot_iff.mpr (le_sup_left.trans h.le)) hC0
       · exact h
@@ -141,7 +140,7 @@ theorem case_fixSub_ne_bot {G V : Type} [Group G] [Finite G] [AddCommGroup V] [M
     rw [hFn]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have : IsSimpleGroup SL(2, F) := P22y.isSimpleGroup_sl2 h4
+  have : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo h4
   have : IsSimpleGroup ↥L := e.isSimpleGroup
   have hnt : ∃ l ∈ L, ρ l ≠ 1 := by
     obtain ⟨g, hg⟩ := exists_ne (1 : SL(2, F))

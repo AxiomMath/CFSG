@@ -14,6 +14,7 @@ import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
 import CFSG.GroupTheory.CenterlessInnerCentralizer
 import CFSG.Foundations.QuasisimpleMulEquiv
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -21,13 +22,6 @@ namespace CFSG.StandardType.SCFourCover
 
 open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Ree
-
-private theorem center_eq_bot_twF4Cell {R : Type} [Group R] (hs : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  have := hs
-  obtain ⟨a, b, hab⟩ := hna
-  exact (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R)).resolve_right fun h =>
-    hab (Subgroup.mem_center_iff.mp (by rw [h]; exact Subgroup.mem_top b) a)
 
 private theorem not_ggOutsideInndiag_of_conj_twF4Cell {R : Type} [Group R] {J : Subgroup R}
     {t : MulAut R} {P : LargeEvenMarkProp ↥J} (hM : LargeEvenMarking ↥J P) {z : R} (hz : z ∈ J)
@@ -48,32 +42,12 @@ private theorem not_ggOutsideInndiag_of_conj_twF4Cell {R : Type} [Group R] {J : 
   obtain ⟨_, _, _, _, -, -, _, hPQ⟩ := largeEvenRawDatum_exists hraw'
   exact hPQ.2 hPQ.1
 
-private theorem ggFix_conj_eq_centralizer_twF4Cell {G : Type*} [Group G] (x : G) :
-    ggFix (MulAut.conj x) = Subgroup.centralizer {x} := by
-  ext h
-  rw [mem_ggFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff,
-    mul_inv_eq_iff_eq_mul, eq_comm, commute_iff_eq]
-
-private theorem map_centralizer_twF4Cell {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (x : G) : (Subgroup.centralizer {x}).map e.toMonoidHom = Subgroup.centralizer {e x} := by
-  ext g
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    rw [commute_iff_eq] at h ⊢
-    simpa using congrArg e h
-  · intro h
-    rw [commute_iff_eq] at h ⊢
-    apply e.injective
-    simpa using h
-
 private theorem isQuasisimple_ggFix_of_mulEquiv_twF4Cell {G G' : Type*} [Group G] [Group G']
     (e : G ≃* G') {x : G} (h : CFSG.IsQuasisimple ↥(Subgroup.centralizer ({e x} : Set G'))) :
     CFSG.IsQuasisimple ↥(ggFix (MulAut.conj x)) :=
   CFSG.IsQuasisimple.of_mulEquiv (((MulEquiv.subgroupCongr
-    (ggFix_conj_eq_centralizer_twF4Cell x)).trans (e.subgroupMap _)).trans
-      (MulEquiv.subgroupCongr (map_centralizer_twF4Cell e x))) h
+    (ggFix_conj_eq_centralizer_aux x)).trans (e.subgroupMap _)).trans
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e x))) h
 
 private theorem isQuasisimple_centralizer_reeGamma_twF4Cell {a : ℕ} (ha : 1 ≤ a) {K : Type}
     [Field K] [Finite K] [CharP K ReeTag.F4.prime] (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -112,7 +86,7 @@ theorem ggInndiagOnCompAt_twF4 {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2
     (largeEvenLabelAll_isQuasisimple_ggFix_twF4Cell hlab htag)).mono
     fun R _ I _ ⟨hinn, hq⟩ hR hna _ _ _ _ hs3 hs1 _ hst hsI htI _ J₁ hJ₁ hmark => ?_
   have hI : I ⊆ LargeEvenInnSet R := hinn hR hna
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot (center_eq_bot_twF4Cell hR hna)
+  have hinj := conj_injective_of_center_bot (center_eq_bot_of_simple' hR hna)
   obtain ⟨x, rfl⟩ := hI hsI
   obtain ⟨w, rfl⟩ := hI htI
   have hx3 : x ^ 3 = 1 := hinj (by rw [map_pow, hs3, map_one])

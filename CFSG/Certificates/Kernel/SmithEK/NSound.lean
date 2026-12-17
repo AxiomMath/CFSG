@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.SmithEKN
 public import CFSG.Certificates.Kernel.SmithEK.OSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -11,18 +14,6 @@ open CFSG.KC.Misc.O73 CFSG.KS.PK CFSG.KC.Misc
 
 @[expose] noncomputable def ivUnpack (p : Nat) : Array Nat :=
   Array.ofFn (n := 21) fun k => at' 5 p k.val
-
-theorem recAll2_iff (p q : Nat → Bool) (n : Nat) :
-    Nat.rec (motive := fun _ => Bool) true (fun k acc => acc && p k && q k) n = true ↔
-      ∀ k < n, p k = true ∧ q k = true := by
-  have e : ∀ n, Nat.rec (motive := fun _ => Bool) true (fun k acc => acc && p k && q k) n =
-      Nat.rec (motive := fun _ => Bool) true (fun k acc => acc && (p k && q k)) n := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => exact (congrArg (fun b => b && p n && q n) ih).trans (Bool.and_assoc _ _ _)
-  rw [e, recAll_iff]
-  simp only [Bool.and_eq_true]
 
 theorem recAll_false (p : Nat → Bool) (n : Nat) :
     Nat.rec (motive := fun _ => Bool) true (fun k acc => acc && p k) n = false ↔
@@ -86,13 +77,6 @@ theorem ivLow_eq (m : Nat) : ivLow m = ((List.range 21).find? fun z => m.testBit
       cases m.testBit (20 - n) <;> rfl
   unfold ivLow
   rw [key 21 (Nat.le_refl 21), List.range_eq_range']
-
-theorem ivFind_congr {p q : Nat → Bool} : ∀ {l : List Nat}, (∀ x ∈ l, p x = q x) →
-    l.find? p = l.find? q
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.find?_cons, List.find?_cons, h x List.mem_cons_self,
-      ivFind_congr fun y hy => h y (List.mem_cons_of_mem _ hy)]
 
 theorem ivLm_sound {CP S2 LI LM : Nat} (h : ivLm CP S2 LI LM = true) {a b : Nat} (ha : a < 21)
     (hb : b < 21) : at' 6 LI (21 * a + b) < 42 ∧
@@ -180,29 +164,6 @@ theorem ivBack_of_inv {l : List Nat} (h : ∀ k < 21, l.getD (l.getD k 0) 0 = k)
   simp only [ivGet_eq, h 0 (by omega), h 1 (by omega), h 4 (by omega), h 10 (by omega),
     h 3 (by omega), Nat.beq_refl, Bool.and_self]
 
-theorem testBit_orRec (f : Nat → Nat) (n j : Nat) :
-    (Nat.rec (motive := fun _ => Nat) 0
-      (fun k acc => Nat.lor acc (Nat.shiftLeft 1 (f k))) n).testBit j = true ↔
-      ∃ k < n, f k = j := by
-  induction n with
-  | zero =>
-    change (0 : Nat).testBit j = true ↔ _
-    simp
-  | succ n ih =>
-    change ((Nat.rec (motive := fun _ => Nat) 0
-      (fun k acc => Nat.lor acc (Nat.shiftLeft 1 (f k))) n) ||| (1 <<< f n)).testBit j
-      = true ↔ _
-    rw [Nat.testBit_or, Bool.or_eq_true, ih, Nat.one_shiftLeft, Nat.testBit_two_pow,
-      decide_eq_true_iff]
-    constructor
-    · rintro (⟨k, hk, h⟩ | h)
-      · exact ⟨k, by omega, h⟩
-      · exact ⟨n, by omega, h⟩
-    · rintro ⟨k, hk, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-      · exact Or.inl ⟨k, hk, h⟩
-      · exact Or.inr h
-
 theorem ivInv_iff {CP : Nat} {l : List Nat} (hlt : ∀ x ∈ l, x < 21) :
     ivInv CP (ivPack l) = true ↔ (∀ k < 21, l.getD (l.getD k 0) 0 = k) ∧
       (∃ k < 21, l.getD k 0 ≠ k) ∧
@@ -231,9 +192,9 @@ theorem ivInv_iff {CP : Nat} {l : List Nat} (hlt : ∀ x ∈ l, x < 21) :
     have e : (2097151 : Nat) = 2 ^ 21 - 1 := by decide
     rw [e, Nat.testBit_two_pow_sub_one]
     by_cases hj : j < 21
-    · rw [decide_eq_true hj, testBit_orRec]
+    · rw [decide_eq_true hj, KS.PK.testBit_orPow]
       exact ⟨l.getD j 0, hlt' j hj, h1 j hj⟩
-    · rw [decide_eq_false hj, Bool.eq_false_iff, Ne, testBit_orRec]
+    · rw [decide_eq_false hj, Bool.eq_false_iff, Ne, KS.PK.testBit_orPow]
       rintro ⟨k, hk, rfl⟩
       exact hj (hlt' k hk)
 
@@ -269,3 +230,16 @@ theorem ivGrp_eq (CP LI LM MP y0 : Nat) : ivGrp CP LI LM MP y0 [] =
   simp only [letLN_eq, ivGrp_leaf, ivBits_app', List.append_nil]
 
 end CFSG.SmithE.K
+
+end
+
+namespace CertificateChecks.KernelSmithEK
+open CFSG.SmithE
+open CFSG.SmithE.K
+open CFSG.KC.Misc.O73
+
+public theorem xUnpack_get {p k : Nat} (hk : k < 21) : (ivUnpack p)[k]! = at' 5 p k := by
+  unfold ivUnpack
+  rw [getElem!_pos _ k (by rw [Array.size_ofFn]; exact hk), Array.getElem_ofFn]
+
+end CertificateChecks.KernelSmithEK

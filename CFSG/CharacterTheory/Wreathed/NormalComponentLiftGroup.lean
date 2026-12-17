@@ -37,27 +37,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.Wreathed.NormalComponentLift
 
 variable {N : Type*} [Group N]
-
-theorem commute_of_inf_eq_bot {J R : Subgroup N} [J.Normal] [R.Normal] (h : J ⊓ R = ⊥)
-    {j r : N} (hj : j ∈ J) (hr : r ∈ R) : j * r = r * j := by
-  have h1 : j * r * j⁻¹ * r⁻¹ ∈ J := by
-    have := (inferInstance : J.Normal).conj_mem j⁻¹ (J.inv_mem hj) r
-    have h2 := J.mul_mem hj this
-    simpa [mul_assoc] using h2
-  have h2 : j * r * j⁻¹ * r⁻¹ ∈ R :=
-    R.mul_mem ((inferInstance : R.Normal).conj_mem r hr j) (R.inv_mem hr)
-  have h3 : j * r * j⁻¹ * r⁻¹ = 1 := by
-    have hm : j * r * j⁻¹ * r⁻¹ ∈ J ⊓ R := ⟨h1, h2⟩
-    rw [h, Subgroup.mem_bot] at hm
-    exact hm
-  calc j * r = (j * r * j⁻¹ * r⁻¹) * (r * j) := by group
-    _ = r * j := by rw [h3, one_mul]
 
 theorem mk_injOn_of_inf_eq_bot {J R : Subgroup N} [R.Normal] (h : J ⊓ R = ⊥) {a b : N}
     (ha : a ∈ J) (hb : b ∈ J) (hab : (QuotientGroup.mk' R a) = QuotientGroup.mk' R b) :
@@ -102,7 +88,7 @@ theorem mem_of_pow_two_pow [Finite N] {J R : Subgroup N} [J.Normal] [R.Normal] (
     simpa [mul_assoc] using R.inv_mem h4
   set r := g * j⁻¹ with hrdef
   have hg' : g = r * j := by rw [hrdef, inv_mul_cancel_right]
-  have hcomm : Commute r j := (commute_of_inf_eq_bot h hj hr).symm
+  have hcomm : Commute r j := (commute_of_normal_inf_eq_bot h hj hr).symm
   have hpow : r ^ 2 ^ k * j ^ 2 ^ k = 1 := by
     rw [← hcomm.mul_pow, ← hg', hk]
   have hrJ : r ^ 2 ^ k ∈ J := by

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34BigB
 public import CFSG.RankThree.GF2n.Tim79a34BigAlpha
 public import CFSG.RankThree.GF2n.Tim79a34BigAssembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem bigDelta_noncomm [Finite G] (hc : MinCex M V Q P H)
   simp only [OneMemClass.coe_one, one_mul, inv_one, mul_one, map_one, Matrix.one_mulVec] at h1
   have h2 : v * ψG β * v⁻¹ = ψG β := by rw [hcomm]; group
   rw [h2] at h1
-  have h3 := bigRW_psi_injective h1
+  have h3 := bigRI_psi_injective h1
   have h4 : (μ * CaseM.spForm a β) • a = 0 := by
     have := congrArg (fun y => y - β) h3
     simpa using this.symm
@@ -127,7 +129,7 @@ theorem bigDelta_eq_one_of_centralizes {M V W B : Subgroup G}
     (hnc : ∀ v ∈ V, v ∉ W → ∀ b ∈ B, b ≠ 1 → v * b ≠ b * v)
     {g z : G} (hg : g ∈ M) (hzB : z ∈ conjSubgroup g B)
     (hz : ∀ v ∈ V, z * v = v * z) : z = 1 := by
-  obtain ⟨v₀, hv₀V, hv₀W⟩ := IsConcreteLE.not_le_iff_exists.mp hVW
+  obtain ⟨v₀, hv₀V, hv₀W⟩ := not_le_iff_exists_mem_notMem.mp hVW
   have hbB : g⁻¹ * z * g ∈ B := mem_conjSubgroup.mp hzB
   by_contra hz1
   have hb1 : g⁻¹ * z * g ≠ 1 := by
@@ -283,7 +285,7 @@ theorem bigDelta_comm_conj [Finite G] {M V Q P H B : Subgroup G} (hc : MinCex M 
   have hw' : w ∈ (P ⊓ wOf V H) ⊔ B := by
     rw [hBsup]
     exact hw
-  obtain ⟨f, hf, b₁, hb₁, rfl⟩ := CFSG.RankThree.GF2n.Tim79a.exists_mul_of_mem_sup
+  obtain ⟨f, hf, b₁, hb₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun s hs t ht => hc.wOf_comm (Subgroup.mem_inf.mp hs).2 (hBW ht)) hw'
   calc z * (f * b₁) = (z * f) * b₁ := by group
     _ = (f * z) * b₁ := by rw [hF f hf z hz]
@@ -379,12 +381,12 @@ theorem bigDelta_decompose [Finite G] {M V Q P H B C : Subgroup G} (hc : MinCex 
   have hQM : Q ≤ M := by
     rw [hc.hQ]
     exact (inSubgroup_pCore_two M).2.1
-  obtain ⟨q₁, hq₁, w₀, hw₀, hxqw⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup
-    (V := Q) (U := wOf V H) (fun w hw => hMQ (hWM hw)) hx
+  obtain ⟨q₁, hq₁, w₀, hw₀, hxqw⟩ := exists_mul_of_sup
+    (N := Q) (H := wOf V H) (fun w hw => hMQ (hWM hw)) hx
   have hw₀' : w₀ ∈ (P ⊓ wOf V H) ⊔ B := by
     rw [hBsup]
     exact hw₀
-  obtain ⟨f₀, hf₀, b₀, hb₀, hwfb⟩ := CFSG.RankThree.GF2n.Tim79a.exists_mul_of_mem_sup
+  obtain ⟨f₀, hf₀, b₀, hb₀, hwfb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun s hs t ht => hc.wOf_comm (Subgroup.mem_inf.mp hs).2 (hBW ht)) hw₀'
   have hf₀P : f₀ ∈ P := (Subgroup.mem_inf.mp hf₀).1
   obtain ⟨q', hq'Q, hxq⟩ : ∃ q' ∈ Q, x = q' * b₀ :=
@@ -397,7 +399,7 @@ theorem bigDelta_decompose [Finite G] {M V Q P H B C : Subgroup G} (hc : MinCex 
   have hq'PC : q' ∈ P ⊔ C := by
     rw [hPCQ]
     exact hq'Q
-  obtain ⟨p, hp, c, hcC, hq'pc⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup hCN hq'PC
+  obtain ⟨p, hp, c, hcC, hq'pc⟩ := exists_mul_of_sup hCN hq'PC
   exact ⟨p, hp, c, hcC, b₀, hb₀, hb₀1, by rw [hxq, hq'pc]⟩
 
 theorem bigDelta_split [Finite G] {M V Q P H B C : Subgroup G} (hc : MinCex M V Q P H)
@@ -558,7 +560,7 @@ theorem bigDelta_assemble [Finite G] {M V Q P H B : Subgroup G} (hc : MinCex M V
   have hw' : w ∈ (P ⊓ wOf V H) ⊔ B := by
     rw [hBsup]
     exact hw
-  obtain ⟨f, hf, b, hb, rfl⟩ := CFSG.RankThree.GF2n.Tim79a.exists_mul_of_mem_sup
+  obtain ⟨f, hf, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun s hs t ht => hc.wOf_comm (Subgroup.mem_inf.mp hs).2 (hBW ht)) hw'
   have hfP : f ∈ P := (Subgroup.mem_inf.mp hf).1
   have hgf : g * f * g⁻¹ ∈ P :=

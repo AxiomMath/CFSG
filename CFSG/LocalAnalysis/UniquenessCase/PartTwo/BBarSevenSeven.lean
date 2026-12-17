@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.BarSubISup
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.Basic
 public import CFSG.GroupTheory.CommutingConjugatePair
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Defs_2
 
 public section
 
@@ -128,7 +130,7 @@ theorem aCandidate_bounds_of_inGq (h106 : Inputs1719.W4Lem10_6Q)
       _root_.GL83.I243.pCore_le_center Nat.prime_two hLq
     have hle : P.subgroupOf (Fstar c.Y) ≤ Subgroup.center ↥(Fstar c.Y) := hpc.trans hcent
     have hbot : P.subgroupOf (Fstar c.Y) = ⊥ := by
-      have h := _root_.CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hP2' hoddF
+      have h := RankThree.OddKernel.inf_eq_bot_of_odd hP2' hoddF
       rwa [inf_eq_left.mpr hle] at h
     rw [← Subgroup.map_subgroupOf_eq_of_le hP, hbot, Subgroup.map_bot]
   have hInTarget : Inputs1719.InGq
@@ -255,7 +257,7 @@ theorem bBar_conjClosure_le_of_candidate_bound_of_hyp125 {D : Data G} {V₀ V L 
     exact hm g n hn
   show bParam (barSub V₀ V hV (UC22.conjClosure D.M L)) (Mbar D.M V₀ V hV) ≤ m
   exact bParam_le_of_isComponentOf
-    (s15_Infra_vtil_sq_eq_one V₀ V hV) h77 hcomp hX hbound
+    (s15_LP_vtil_sq_eq_one V₀ V hV) h77 hcomp hX hbound
 
 theorem bBar_conjClosure_le_of_candidate_bound {D : Data G} {V₀ V L : Subgroup G} {r q : ℕ}
     (hC : S17.Ctx17_6 D V₀ V L r q) (h77 : Inputs1719.W4Lem7_7)

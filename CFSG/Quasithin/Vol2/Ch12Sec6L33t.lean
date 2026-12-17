@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33a
 public import CFSG.Quasithin.Vol2.Ch12Sec6Fin126f
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
 
 public section
 
@@ -66,35 +68,6 @@ section Three
 
 variable {T L V H K : Subgroup G} [IsMulCommutative ↥V]
 
-omit [Finite G] in
-omit [Finite G] in
-theorem conjSub_mem_cComp {H K : Subgroup G} (hK : K ∈ cComp H) {g : G} (hg : g ∈ H) :
-    conjSub g K ∈ cComp H := by
-  have h := cComp_map_mulEquiv (MulAut.conj g) hK
-  have hH : H.map (MulAut.conj g).toMonoidHom = H := by
-    ext x
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact H.mul_mem (H.mul_mem hg hz) (H.inv_mem hg)
-    · intro hx
-      refine ⟨g⁻¹ * x * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩
-      simp [MulAut.conj_apply, mul_assoc]
-  rwa [hH] at h
-
-omit [Finite G] in
-theorem mem_normalizer_of_conjSub_eq {g : G} {K : Subgroup G} (h : conjSub g K = K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact mul_mem_conjSub hx
-  · intro hx
-    rw [← h] at hx
-    have := mem_conjSub.1 hx
-    simpa [mul_assoc] using this
-
 theorem a5_pow_three : ∀ a : ↥(alternatingGroup (Fin 5)), a ^ 9 = 1 → a ^ 3 = 1 := by
   decide +kernel
 
@@ -117,7 +90,7 @@ theorem exists_three_elt (F : Frame126 T L V) (hH : Hyp126 G T L V)
   set K₂ := conjSub t⁻¹ K with hK₂
   have hK₂c : K₂ ∈ cComp H := conjSub_mem_cComp hKc (H.inv_mem htH)
   have hne : K ≠ K₂ := fun he => htK (by
-    have h1 : t⁻¹ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSub_eq he.symm
+    have h1 : t⁻¹ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSub_eq152 he.symm
     simpa using Subgroup.inv_mem _ h1)
   obtain ⟨-, ⟨e₁⟩, ⟨e₀⟩, -, hcardH, -⟩ := h2
   have hA5 : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
@@ -157,10 +130,10 @@ theorem exists_three_elt (F : Frame126 T L V) (hH : Hyp126 G T L V)
         exact this
       exact Subtype.ext (hcomm a a.2 b hb)
   have hc60 : Nat.card ↥(S126.star H K) = 60 := by
-    rw [Nat.card_congr e₁.toEquiv, S126.card_alternatingGroup_five]
+    rw [Nat.card_congr e₁.toEquiv, card_alternatingGroup_fin_five]
   have hc60' : Nat.card ↥(S126.star H K₂) = 60 := by rw [← Nat.card_congr e₂.toEquiv, hc60]
   have hc3600 : Nat.card ↥(S126.star H (conjClosure K T)) = 3600 := by
-    rw [Nat.card_congr e₀.toEquiv, Nat.card_prod, S126.card_alternatingGroup_five]
+    rw [Nat.card_congr e₀.toEquiv, Nat.card_prod, card_alternatingGroup_fin_five]
   have hKK₀ : K ≤ conjClosure K T := le_conjClosure K T
   have hK₂K₀ : K₂ ≤ conjClosure K T := by
     rintro _ ⟨k, hk, rfl⟩
@@ -169,7 +142,7 @@ theorem exists_three_elt (F : Frame126 T L V) (hH : Hyp126 G T L V)
     fun hXY => Subgroup.map_mono fun x hx => hXY hx
   have hsup : S126.star H K ⊔ S126.star H K₂ = S126.star H (conjClosure K T) :=
     Subgroup.eq_of_le_of_card_ge (sup_le (hstar_mono hKK₀) (hstar_mono hK₂K₀)) (by
-      rw [card_sup_of_commute hcomm hi, hc60, hc60', hc3600])
+      rw [OddStandard.card_sup_of_commute hcomm hi, hc60, hc60', hc3600])
   have hK₀n : (S126.star H (conjClosure K T)).Normal := by
     have : ((conjClosure K T).subgroupOf H).Normal := ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢

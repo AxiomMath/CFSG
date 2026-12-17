@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigH
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -39,7 +40,7 @@ theorem le_normalizer_wGroup_of_ne (h32 : Lemma32FullFor 𝒜) (hG : 𝒜 G)
     (hB8 : Nat.card B = 8) {K'' : Subgroup G} (hK'' : K'' ∈ kStarComponents N)
     (hK''K : K'' ≠ K) (hK''K' : K'' ≠ K') :
     K'' ≤ normalizer (wGroup B V : Set G) := by
-  have hB2 : IsPGroup 2 B := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 B hB
+  have hB2 : IsPGroup 2 B := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 B hB
   have hV2 := isPGroup_of_isKleinFour hV
   have hS2 := isPGroup_sup_of_le_centralizer hB2 hV2 hBV
   have hSQ : B ⊔ V ≤ coreActionKernel K'' :=

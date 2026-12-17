@@ -36,7 +36,7 @@ theorem c291373_rels :
   quickRfl
 
 theorem c291373_count : TauCeti.SporadicName.Fi23.presentation.generatorCount = 10 :=
-  CFSG.KBRoute.Fi23Alt.gens_eq
+  TauCeti.Sporadic.fi23Presentation_generatorCount
 
 theorem c291373_relators :
     ModelNative.relatorsOK 31671 y432FArrays t23Words = true := by

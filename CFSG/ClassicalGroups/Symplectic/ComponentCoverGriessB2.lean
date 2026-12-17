@@ -26,7 +26,7 @@ theorem exists_mulEquiv_statedSp_of_component_B2
     CFSG.Adapters.CatalogueFieldBridges.nonempty_mulEquiv_lie_B2_of_statedProj
       (q := Q) hv hcardF
   have hcenter : (StatedScalars (Fin 2 ⊕ Fin 2) F).subgroupOf (StatedSp 2 F) = ⊥ := by
-    have h := center_statedSp_eq_bot_of_charP_two (m := 2) (F := F) (by norm_num)
+    have h := Timmesfeld.Transvection.center_statedSp_eq_bot (n := 2) (K := F) (by norm_num)
     rwa [show Subgroup.center (StatedSp 2 F) =
         (StatedScalars (Fin 2 ⊕ Fin 2) F).subgroupOf (StatedSp 2 F) from by
       rw [show StatedSp 2 F = TauCeti.GLSymplectic (Fin 2) F from

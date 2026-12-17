@@ -1,6 +1,5 @@
 module
 
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.theorem_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section9Lemma98
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Permutation
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.PStabilityReduction
@@ -10,6 +9,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.theorem
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.Algebra.Ring.MinimalAxioms
 import Mathlib.Algebra.CharP.CharAndCard
+public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.theorem_1c
+public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.theorem_1d
+public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.theorem_1e_scalar_coordinates
 
 namespace CFSG
 end CFSG
@@ -128,14 +130,13 @@ private theorem heringF8_ringEquiv_eq_frobenius
     (theta : HeringF8 ≃+* HeringF8) :
     ∃ i : Fin 3, ∀ x : HeringF8, theta x = x ^ (2 ^ (i : ℕ)) := by
   let thetaAlg : HeringF8 ≃ₐ[ZMod 2] HeringF8 :=
-    { theta with
-      commutes' := by
+    AlgEquiv.ofCommutes theta (by
         intro c
         fin_cases c
         · change theta 0 = 0
           exact theta.map_zero
         · change theta 1 = 1
-          exact theta.map_one }
+          exact theta.map_one)
   have hsurj : Function.Surjective
       (fun i : Fin 3 =>
         FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) HeringF8 ^ (i : ℕ)) := by

@@ -9,6 +9,8 @@ import CFSG.Permutation.FiveTransitive.OrbitComplementCardBound
 import CFSG.ThirdParty.OddOrder.Isaacs.PermutationGroups.PCycleJordan
 import CFSG.Permutation.FiveTransitive.LargePrimeCyclePrimitive
 import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -114,7 +116,7 @@ private theorem not_section_psu_three_eight {L : Type} [Group L]
 private theorem not_section_alt9
     (D : Subgroup (Equiv.Perm (Fin 9))) (N : Subgroup D) [N.Normal]
     (x : D) (hc : (x : Equiv.Perm (Fin 9)).IsCycle)
-    (hsupp : (x : Equiv.Perm (Fin 9)).support.card = 5)
+    (hsupp : (x : Equiv.Perm (Fin 9)).supportFinset.card = 5)
     (htrans : MulAction.IsPretransitive D (Fin 9))
     (hQcard : Nat.card (D ⧸ N) = 20160) (hDle : Nat.card D ≤ 362880)
     (hDmul : Nat.card D = 20160 * Nat.card N) : False := by
@@ -299,7 +301,7 @@ theorem not_nonempty_mulEquiv_quotient_perm_fin_nine_L34_or_U38 {L : Type} [Grou
   rintro ⟨e⟩
   rcases hL with hL | hL
   · obtain ⟨K, _, _, hK, ⟨φL⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+      ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
     have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
     have hLcard : Nat.card L = 20160 :=
       (Nat.card_congr φL.toEquiv).trans (CFSG.RankThree.PartTwo.KFacts.L34.card_projectiveSL hK4)
@@ -323,24 +325,24 @@ theorem not_nonempty_mulEquiv_quotient_perm_fin_nine_L34_or_U38 {L : Type} [Grou
       apply Equiv.Perm.isCycle_of_prime_order
       · rw [hg]; norm_num
       · rw [hg]
-        have h9 : (x : Equiv.Perm (Fin 9)).support.card ≤ 9 := by
-          simpa using Finset.card_le_univ (x : Equiv.Perm (Fin 9)).support
+        have h9 : (x : Equiv.Perm (Fin 9)).supportFinset.card ≤ 9 := by
+          simpa using Finset.card_le_univ (x : Equiv.Perm (Fin 9)).supportFinset
         omega
-    have hsupp : (x : Equiv.Perm (Fin 9)).support.card = 5 := hc.orderOf.symm.trans hg
+    have hsupp : (x : Equiv.Perm (Fin 9)).supportFinset.card = 5 := hc.orderOf.symm.trans hg
     obtain ⟨p, hp⟩ := Finset.card_pos.mp (by rw [hsupp]; norm_num)
     set o : ℕ := Nat.card (MulAction.orbit D p) with ho_def
     have hle : Nat.card D ≤ Nat.factorial o * Nat.factorial (9 - o) := by
       have hthis := CFSG.FiveTransitive.OrbitComplementCardBound.card_le_factorials D p
       simpa [← ho_def, Nat.card_fin] using hthis
-    have hsub : ((x : Equiv.Perm (Fin 9)).support : Set (Fin 9)) ⊆ MulAction.orbit D p := by
+    have hsub : ((x : Equiv.Perm (Fin 9)).supportFinset : Set (Fin 9)) ⊆ MulAction.orbit D p := by
       intro q hq
-      have hp' : (x : Equiv.Perm (Fin 9)) p ≠ p := Equiv.Perm.mem_support.mp hp
-      have hq' : (x : Equiv.Perm (Fin 9)) q ≠ q := Equiv.Perm.mem_support.mp hq
+      have hp' : (x : Equiv.Perm (Fin 9)) p ≠ p := Equiv.Perm.mem_supportFinset_iff.mp hp
+      have hq' : (x : Equiv.Perm (Fin 9)) q ≠ q := Equiv.Perm.mem_supportFinset_iff.mp hq
       obtain ⟨i, hi⟩ := hc.exists_pow_eq hp' hq'
       rw [← hi]
       exact MulAction.mem_orbit_iff.mpr ⟨(x : D) ^ i, rfl⟩
     have hOge5 : 5 ≤ o := by
-      have h1 : ((x : Equiv.Perm (Fin 9)).support : Set (Fin 9)).ncard ≤
+      have h1 : ((x : Equiv.Perm (Fin 9)).supportFinset : Set (Fin 9)).ncard ≤
           (MulAction.orbit D p).ncard := Set.ncard_le_ncard hsub
       rw [Set.ncard_coe_finset, hsupp] at h1
       have h2 : o = (MulAction.orbit D p).ncard := by rw [ho_def, Nat.card_coe_set_eq]

@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.NoncommCoprod
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -28,20 +30,6 @@ theorem exists_card_eq_pow_pRank [Finite X] {p : ℕ} (hp : 1 < p) :
   have hne : {r : ℕ | ∃ B : Subgroup X, CFSG.IsElementaryAbelian p B ∧
       Nat.card B = p ^ r}.Nonempty := ⟨0, ⊥, hbot, by rw [card_bot, pow_zero]⟩
   exact Nat.sSup_mem hne (bddAbove_pRank_set hp)
-
-theorem card_sup_of_commute {U U' : Subgroup X} (hcomm : U' ≤ centralizer (U : Set X))
-    (hdisj : U ⊓ U' = ⊥) : Nat.card (U ⊔ U' : Subgroup X) = Nat.card U * Nat.card U' := by
-  have hc : ∀ (m : U) (n : U'), Commute (U.subtype m) (U'.subtype n) := fun m n =>
-    (mem_centralizer_iff.mp (hcomm n.2)) m m.2
-  have hinj : Function.Injective (U.subtype.noncommCoprod U'.subtype hc) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨U.subtype_injective, U'.subtype_injective, ?_⟩
-    rw [range_subtype, range_subtype, disjoint_iff]
-    exact hdisj
-  have hrange : (U.subtype.noncommCoprod U'.subtype hc).range = U ⊔ U' := by
-    rw [MonoidHom.noncommCoprod_range, range_subtype, range_subtype]
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 theorem centerless_component_rank_forces_normality [Finite X] {p : ℕ} (hp : p.Prime)
     {A : Subgroup X} (hA : CFSG.IsComponent A) (hZ : center A = ⊥)
@@ -83,7 +71,7 @@ theorem centerless_component_rank_forces_normality [Finite X] {p : ℕ} (hp : p.
   have hWe : CFSG.IsElementaryAbelian p (U₀ ⊔ U₁ : Subgroup X) :=
     CFSG.IsElementaryAbelian.sup_of_le_centralizer hcomm
   have hWcard : Nat.card (U₀ ⊔ U₁ : Subgroup X) = p ^ (2 * r) := by
-    rw [card_sup_of_commute hcomm hdisj, hU₀card, hU₁card, ← pow_add, two_mul]
+    rw [CFSG.card_sup_of_commute hcomm hdisj, hU₀card, hU₁card, ← pow_add, two_mul]
   have hle : 2 * r ≤ CFSG.pRank p X :=
     le_csSup (bddAbove_pRank_set hp.one_lt) ⟨_, hWe, hWcard⟩
   omega

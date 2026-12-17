@@ -145,3 +145,13 @@ theorem burnside_normal_complement (P : Sylow p G)
     rw [← map_mul, ← map_mul, hPcomm]
 
 end CFSG.GroupTheory
+
+end
+
+namespace CertificateChecks.KernelSmallSpor.M12
+
+public theorem getD_map_lt {α β : Type*} [Inhabited β] (ws : List α) (f : α → β) (d : α) (b : β)
+    {j : Nat} (hj : j < ws.length) : (ws.map f).getD j b = f (ws.getD j d) := by
+  rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map, List.getD_eq_getElem _ _ hj]
+
+end CertificateChecks.KernelSmallSpor.M12

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OExcF4
 public import CFSG.LocalAnalysis.SteinbergCEPfaffianFour
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -152,7 +153,7 @@ def f4PosRoots : List (Fin Tag.F4.rank → ℤ) :=
 theorem dot4Z_cofactorZ (x a b c : Fin Tag.F4.rank → ℤ) :
     dot4Z (cofactorZ a b c) x =
       (Matrix.of ![x, a, b, c] : Matrix (Fin 4) (Fin 4) ℤ).det := by
-  rw [CFSG.LocalAnalysis.det_four]
+  rw [det_four]
   change ∑ i : Fin 4, cofactorZ a b c i * x i = _
   simp [Fin.sum_univ_four, cofactorZ, minorDetZ, det3Z, Fin.succAbove]
   ring

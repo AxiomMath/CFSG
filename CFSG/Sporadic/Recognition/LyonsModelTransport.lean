@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Recognition.LyonsLocalNormalizerA3
 public import CFSG.Sporadic.Recognition.LyonsLocalEdge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,16 +15,6 @@ variable {G : Type*} [Group G]
 
 abbrev inNormX {X₁ : G} (X₂ : G) (h : X₂ ∈ NormX X₁) : ↥(NormX X₁) := ⟨X₂, h⟩
 
-theorem subgroupOf_zpowers_of_mem {B : Subgroup G} {g : G} (hg : g ∈ B) :
-    (zpowers g).subgroupOf B = zpowers (⟨g, hg⟩ : B) := by
-  ext b
-  rw [mem_subgroupOf, mem_zpowers_iff, mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp⟩
-
 theorem subgroupOf_closure_triple_of_mem {B : Subgroup G} {a b c : G} (ha : a ∈ B) (hb : b ∈ B)
     (hc : c ∈ B) :
     (closure ({a, b, c} : Set G)).subgroupOf B =
@@ -33,10 +25,6 @@ theorem subgroupOf_closure_triple_of_mem {B : Subgroup G} {a b c : G} (ha : a �
   apply map_injective B.subtype_injective
   rw [map_subgroupOf_eq_of_le hle, MonoidHom.map_closure]
   simp [Set.image_insert_eq]
-
-theorem subgroupOf_inf_eq_inf (H K B : Subgroup G) :
-    (H ⊓ K).subgroupOf B = H.subgroupOf B ⊓ K.subgroupOf B :=
-  comap_inf H K B.subtype
 
 theorem closure_triple_eq_of_eq_or_inv {Γ : Type*} [Group Γ] {x y w y' w' : Γ}
     (hy : y' = y ∨ y' = y⁻¹) (hw : w' = w ∨ w' = w⁻¹) :
@@ -76,7 +64,7 @@ theorem map_subgroupOf_normalizer_zpowers {B : Subgroup G} {g : G} (hg : g ∈ B
     [Group Γ] (φ : B ≃* Γ) :
     ((normalizer (zpowers g : Set G)).subgroupOf B).map φ.toMonoidHom =
       normalizer (zpowers (φ ⟨g, hg⟩) : Set Γ) := by
-  rw [map_subgroupOf_normalizer_eq (zpowers_le.2 hg), subgroupOf_zpowers_of_mem hg,
+  rw [map_subgroupOf_normalizer_eq (zpowers_le.2 hg), zpowers_subgroupOf_eq hg,
     MonoidHom.map_zpowers]
   rfl
 
@@ -122,7 +110,7 @@ theorem map_normalizers_of_mulEquiv {X₁ X₂ X₃ : G} (h₁ : X₁ ∈ NormX 
       rw [A3, map_subgroupOf_closure_triple h₁ h₂ h₃ φ, hx]
       exact closure_triple_eq_of_eq_or_inv hy hw
     rw [map_subgroupOf_normalizer_eq hle φ, e]
-  · rw [NN, subgroupOf_inf_eq_inf, subgroupOf_inf_eq_inf, map_inf_eq _ _ _ φ.injective,
+  · rw [NN, inf_subgroupOf, inf_subgroupOf, map_inf_eq _ _ _ φ.injective,
       map_inf_eq _ _ _ φ.injective, e₁, e₂, e₃]
 
 end CFSG.Sporadic.Recognition.LyonsSims

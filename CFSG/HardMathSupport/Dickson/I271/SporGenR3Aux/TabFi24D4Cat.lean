@@ -3,6 +3,11 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi24D4
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
+import CFSG.Shared.ClassicalInvolution.WeakCT.Standard
 
 public section
 
@@ -46,13 +51,13 @@ theorem d4_recognition_catalog {Y : Type} [Group Y] (x y : Fin 4 → Y)
   set N : Subgroup Y := d4Group x y with hNdef
   have hUN : ∀ a, U a ≤ N := fun a => le_iSup U a
   have hgen : ⨆ a, (U a).subgroupOf N = ⊤ :=
-    CFSG.ClassicalInvolution.Generic.iSup_subgroupOf_self U
+    iSup_subgroupOf_self U
   have hcomm' : ∀ i j : Fin 4, i ≠ j → ¬ edgeD 4 i j → ¬ edgeD 4 j i →
       ∀ a ∈ (U i).subgroupOf N, ∀ b ∈ (U j).subgroupOf N, a * b = b * a := by
     intro i j hij h1 h2 a ha b hb
     exact Subtype.ext (d4_closure_commute (hcomm i j hij h1 h2) a.1 ha b.1 hb)
   have hp3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨e3⟩ := d4_ringEq
+  obtain ⟨e3⟩ := nonempty_ringEquiv_galoisField_three
   have hpair : ∀ i j : Fin 4, edgeD 4 i j → ∃ W, LinearBlockStandardPair (GaloisField 3 1) W
       ((U i).subgroupOf N) ((U j).subgroupOf N) := by
     intro i j hij
@@ -72,7 +77,7 @@ theorem d4_recognition_catalog {Y : Type} [Group Y] (x y : Fin 4 → Y)
       Nat.card (Subgroup.center (spinGroup (Spin.quadPlus 4 (GaloisField 3 1)))) := by
     rw [hZ]
     exact Subgroup.card_map_dvd _ Ψ
-  have hquot : Nat.card (↥N ⧸ Subgroup.center ↥N) = 4952179814400 := d4_card_pomegaPlus hmodel
+  have hquot : Nat.card (↥N ⧸ Subgroup.center ↥N) = 4952179814400 := OddStandard.SmallF3.card_lieModel_POmegaPlus_4_3 hmodel
   have hcardN : Nat.card ↥N = 4952179814400 * Nat.card (Subgroup.center ↥N) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥N), hquot]
   have hZdvd3 : Nat.card (Subgroup.center ↥N) ∣ 3 := by

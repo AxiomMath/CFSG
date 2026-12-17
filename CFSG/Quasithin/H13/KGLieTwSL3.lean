@@ -71,7 +71,7 @@ theorem fix_uMat [Finite F] {a : ℕ} (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 *
   have x10 : X 1 0 = 0 := by
     have h3 : X 1 0 * (θ + θ ^ 2 ^ a) = 0 := by
       linear_combination b00 - (θ * θ ^ 2 ^ a) * x11 - θ ^ 2 ^ a * x01
-    exact (mul_eq_zero.mp h3).resolve_right (trc_ne_zero hθ)
+    exact (mul_eq_zero.mp h3).resolve_right (B45Sp4.add_frob_ne_zero hθ)
   ext i j
   fin_cases i <;> fin_cases j <;> simp [unitM, x11, x12, x21, x20, x22, x02,
     x01, x10]
@@ -143,7 +143,7 @@ theorem chi_uMat [Finite F] {a : ℕ} (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 *
     rw [twist_x12_off12, hc, hadd _ _ (hO 1 2 θ) (isHerm_smul (frob_trc hF θ) (hE 1)),
       hsmul _ (frob_trc hF θ) _ (hE 1)] at h
     have h' : trc a θ * χ (unitM 1) = 0 := by linear_combination h
-    exact (mul_eq_zero.mp h').resolve_left (trc_ne_zero hθ)
+    exact (mul_eq_zero.mp h').resolve_left (B45Sp4.add_frob_ne_zero hθ)
   have hoff : ∀ (i j k : Fin 3) (p q r t : F), χ (unitM k) = 0 → χ (unitM i) = 0 →
       twist a (uMat p q r) (unitM k) = unitM k + nrm a t • unitM i + hermOff a i j t →
       χ (hermOff a i j t) = 0 := by
@@ -209,13 +209,6 @@ theorem not_dvd_index_usl3 [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [usl3, Subgroup.index_map_of_bijective (specialLinearGroupEquivStatedSL 3 F).bijective]
   exact not_dvd_index_Usl hF hn
-
-omit [CharP F 2] in
-theorem det_stated3 (γ : ↥(StatedSL 3 F)) :
-    ((γ : Matrix.GeneralLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 := by
-  obtain ⟨A, rfl⟩ := (specialLinearGroupEquivStatedSL 3 F).surjective γ
-  rw [specialLinearGroupEquivStatedSL_coe]
-  exact A.2
 
 theorem fix_usl3 [Finite F] {a : ℕ} (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * a))
     (X : Matrix (Fin 3) (Fin 3) F) (hX : IsHerm a X)

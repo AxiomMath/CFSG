@@ -11,6 +11,11 @@ import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3Defs
 import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie3K
 import CFSG.RankThree.PartTwo.Sec19.Item19ResProofAutCent
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -75,20 +80,6 @@ theorem pow_three_eq_one_of_fix_tau (hK : Nat.card K = 2 ^ 6) {τ : K} (hτ : τ
   · exact absurd hσ (by rw [show (2 : ℕ) ^ 3 = 3 * 2 + 2 by rfl, hτpow]; exact hτ2)
   · rw [← pow_mul, show 4 * 3 = 6 * 2 by rfl, pow_mul, hσ6, one_pow]
   · exact absurd hσ (by rw [show (2 : ℕ) ^ 5 = 3 * 10 + 2 by rfl, hτpow]; exact hτ2)
-
-theorem eq_or_eq_sq_of_ringEquiv {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (σ : K ≃+* K) :
-    σ τ = τ ∨ σ τ = τ ^ 2 := by
-  have hs : τ ^ 2 + τ + 1 = 0 := by
-    have hne : τ - 1 ≠ 0 := sub_ne_zero.mpr hτ1
-    have : (τ - 1) * (τ ^ 2 + τ + 1) = 0 := by linear_combination hτ
-    exact (mul_eq_zero.mp this).resolve_left hne
-  have hσs : σ τ ^ 2 + σ τ + 1 = 0 := by
-    have := congrArg σ hs
-    simpa using this
-  have key : (σ τ - τ) * (σ τ - τ ^ 2) = 0 := by linear_combination hσs - (σ τ) * hs + hτ
-  rcases mul_eq_zero.mp key with h | h
-  · exact Or.inl (sub_eq_zero.mp h)
-  · exact Or.inr (sub_eq_zero.mp h)
 
 variable (h : UnitaryFieldData 2 3 K) {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
 
@@ -165,7 +156,7 @@ theorem pow_three_eq_one_of_fix_psu {dU cU : unitarySU 2 3 K 3}
     have hc3 : (cU : unitaryPSU h 3) ^ 3 = 1 := by
       rw [← QuotientGroup.mk_pow]
       have : cU ^ 3 = 1 := Subtype.ext (by
-        rw [Subgroup.coe_pow, hcU, cycThree_pow_three, OneMemClass.coe_one])
+        rw [Subgroup.coe_pow, hcU, Sec13.RonanItem137PGL.cycThree_cube, OneMemClass.coe_one])
       rw [this, QuotientGroup.mk_one]
     have hhb3 : hb ^ 3 = 1 := by
       rw [hhb, ((Commute.pow_pow hdc m j)).mul_pow, ← pow_mul, ← pow_mul, mul_comm m,
@@ -292,7 +283,7 @@ theorem ks142U38Alpha : KS142U38Alpha := by
   intro X _ _ hiso E hEe hE9 htr Y hInn
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model (by norm_num : 1 ≤ 3) hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi (by norm_num : 1 ≤ 3) hiso
   have hπ : π = false := by
     cases π
     · rfl
@@ -308,10 +299,10 @@ theorem ks142U38Alpha : KS142U38Alpha := by
   have hZ : Subgroup.center X = ⊥ := by
     rcases hiso with ⟨hq', -⟩ | ⟨hq', ⟨φ⟩⟩
     · norm_num at hq'
-    · exact Sec19.Item19ResProof.center_eq_bot_of_mulEquiv φ
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ
         (Sec13.isPerfect_center_projSU 2 3 (by norm_num) hq' (by norm_num)).2
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    Sec17.Proof17Res7.conj_injective_of_center hZ
+    conj_injective_of_center_bot hZ
   have hEψ : CFSG.Assembly.IsElemAbelian 3 (E.map ψ.toMonoidHom) :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 ψ.toMonoidHom E hEe
   have hEψ9 : Nat.card (E.map ψ.toMonoidHom) = 9 := by
@@ -337,7 +328,7 @@ theorem ks142U38Alpha : KS142U38Alpha := by
     rw [hq9] at hdvd
     have hcard : Nat.card (Subgroup.centralizer ({e} : Set X)) =
         Nat.card (Subgroup.centralizer ({ψ e} : Set (projImage (slPi false 3 (2 ^ 3) K)))) := by
-      rw [← CFSG.RankThree.PartTwo.map_centralizer_singleton ψ e,
+      rw [← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv ψ e,
         Subgroup.card_map_of_injective ψ.injective]
     rw [← hcard] at hdvd
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
@@ -374,8 +365,8 @@ theorem ks142U38Alpha : KS142U38Alpha := by
       rfl
     set C := Subgroup.centralizer ({b} : Set Y) with hC
     set R := inSubgroup (aschbacherSolvableCore 3) C with hR
-    have hR3 := not_dvd_card_inSubgroup_theta C
-    have hRC : R ≤ C := inSubgroup_theta_le C
+    have hR3 := Sec11.not_three_dvd_card_inSubgroup_theta C
+    have hRC : R ≤ C := Sec13.RonanStep131b.s1gen_theta_le C
     have hRN : C ≤ Subgroup.normalizer (R : Set Y) :=
       CFSG.RankThree.PartOne.Vanish.le_normalizer_inSubgroup_aschbacherSolvableCore 3 C
     rw [eq_bot_iff]
@@ -385,7 +376,7 @@ theorem ks142U38Alpha : KS142U38Alpha := by
     have hρe : ρ e = e := by
       have hrb : r * b = b * r := Subgroup.mem_centralizer_singleton_iff.mp (hRC hr)
       have h1 : MulAut.conj (ρ e) = MulAut.conj e := by
-        rw [Sec17.Proof17Res7.conj_apply_eq]
+        rw [conj_apply_eq]
         have := congrArg (fun z : Y => (z : MulAut X)) hrb
         simp only [Subgroup.coe_mul] at this
         rw [← hbe, ← hρ] at this
@@ -409,7 +400,7 @@ theorem ks142U38Alpha : KS142U38Alpha := by
         exact mul_mem hr h1
       have hkval : ((r * cx * r⁻¹ * cx⁻¹ : Y) : MulAut X) = MulAut.conj (ρ x * x⁻¹) := by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, hcx]
-        rw [map_mul, map_inv, Sec17.Proof17Res7.conj_apply_eq]
+        rw [map_mul, map_inv, conj_apply_eq]
       have hρxC : ρ x * x⁻¹ ∈ Subgroup.centralizer ({e} : Set X) := by
         refine mul_mem ?_ (inv_mem hx)
         rw [Subgroup.mem_centralizer_singleton_iff, ← hρe]

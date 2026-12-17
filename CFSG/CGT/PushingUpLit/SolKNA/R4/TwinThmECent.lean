@@ -4,6 +4,10 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.QuatAlg
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf4Cent
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmQ8CentEng
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEBase
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.ClassicalInvolution.Q3.TL4ExitTwoSt0C
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -37,7 +41,7 @@ theorem exists_commutator_of_quat (hr : 3 ≤ r) {P : Subgroup G}
           ↥P) : G) := by
       simp only [commutatorElement_def, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
     rw [h1, hc]
-    have := QSub.Alg.a_n_mul_self (n := 2 ^ (r - 2))
+    have := a_n_mul_self (n := 2 ^ (r - 2))
     rw [← Subgroup.coe_mul, ← map_mul, this, map_one, Subgroup.coe_one]
   · have h1 : (⁅(e.symm (QuaternionGroup.a k) : G), (e.symm (QuaternionGroup.xa 0) : G)⁆ : G) =
         ((e.symm ⁅(QuaternionGroup.a k : QuaternionGroup (2 ^ (r - 2))), QuaternionGroup.xa 0⁆ :
@@ -49,7 +53,7 @@ theorem exists_commutator_of_quat (hr : 3 ≤ r) {P : Subgroup G}
       Subtype.ext h
     have h3 : (QuaternionGroup.a ((2 ^ (r - 2) : ℕ) : ZMod (2 * 2 ^ (r - 2))) :
         QuaternionGroup (2 ^ (r - 2))) = 1 := by simpa using h2
-    exact QSub.Alg.a_n_ne_one h3
+    exact TL4.LinkDisc.B2b.quat_a_n_ne_one h3
 
 theorem eq_of_map_cent (hr : 3 ≤ r) (hΩ : HypOmegaGen Ω)
     (hq : ∀ L ∈ Ω, ∃ P : Subgroup G, IsSylow2In P L ∧
@@ -82,7 +86,7 @@ theorem eq_of_map_cent (hr : 3 ≤ r) (hΩ : HypOmegaGen Ω)
   have hzJ : z ∈ J := by
     have : ⁅r₁, r₂⁆ = ⁅j₁, j₂⁆ := by
       rw [hr₁e, hr₂e]
-      exact AscE186.commutator_mul_central hν₁ hν₂
+      exact sd_commutator_mul_central hν₁ hν₂
     rw [← hzz, this]
     simp only [commutatorElement_def]
     exact J.mul_mem (J.mul_mem (J.mul_mem hj₁ hj₂) (J.inv_mem hj₁)) (J.inv_mem hj₂)
@@ -90,7 +94,7 @@ theorem eq_of_map_cent (hr : 3 ≤ r) (hΩ : HypOmegaGen Ω)
   have hcommKJ := Sec6Gen.comm_le_oddCore_of_twin hΩ hK hJ hKJ hz (hzt ▸ ht)
   have hzO : z ∈ oddCoreOf K := by
     have h1 : ⁅r₁, r₂⁆ = ⁅j₁, r₂⁆ := by
-      have := AscE186.commutator_mul_central (a := j₁) (b := r₂) (c := ν₁) (d := 1) hν₁
+      have := sd_commutator_mul_central (y := j₁) (y' := r₂) (k := ν₁) (k' := 1) hν₁
         (Subgroup.one_mem _)
       rw [mul_one] at this
       rw [hr₁e]
@@ -100,7 +104,7 @@ theorem eq_of_map_cent (hr : 3 ≤ r) (hΩ : HypOmegaGen Ω)
       exact Subgroup.commutator_mem_commutator hj₁ hr₂K
     rw [← hzz, h1]
     exact (hcommKJ h2).1
-  have hz1 := eq_one_of_isPGroup_of_mem_odd (odd_natCard_oddCoreOf K) hzO
+  have hz1 := eq_one_of_isPGroup_of_mem_odd (Asc77.oddCoreOf_odd_natCard K) hzO
     (isPGroup_zpowers_of_involution hz.ne_one hz.sq)
   exact hz.ne_one hz1
 
@@ -202,7 +206,7 @@ theorem MinCex.cent_quot_stand [PrintedQuotCent r] (_hr : 3 ≤ r) (c : MinCex r
     { hyp := hc.hyp'
       cls := hcls'
       quat := hq'
-      two := TwinThmE.two_quot_cent c.stand.two hc.meet
+      two := TL4.ExitTwo.two_quot_cent c.stand.two hc.meet
       ih := EIH.mono (natCard_quotient_le N) c.stand.ih
       mem := map_mem_quotFamily hK
       aEmpty := hc.aEmpty_quotFamily hAΩ _ (map_mem_quotFamily hK)
@@ -237,7 +241,7 @@ theorem MinCex.eq_bot_of_central [PrintedQuotCent r] (hr : 3 ≤ r) (c : MinCex 
   by_contra hne
   have hc : CentQuot Ω N := centQuot hr c.stand.hyp c.stand.quat hNc hN2 hmeet
   obtain ⟨Sb, Rb, Wb, hst, hCb⟩ := c.cent_quot_stand hr hc hNH
-  have h1 := c.minimal (G ⧸ N) (AscE186.natCard_quotient_lt hne) (quotFamily Ω N)
+  have h1 := c.minimal (G ⧸ N) (card_quotient_lt hne) (quotFamily Ω N)
     (K.map (QuotientGroup.mk' N)) Sb Rb Wb (H.map (QuotientGroup.mk' N)) hst
     ⟨c.cent_quot_trans hc, hCb⟩
   exact c.proper (AscE186.eq_top_of_map_eq_top hNH h1)

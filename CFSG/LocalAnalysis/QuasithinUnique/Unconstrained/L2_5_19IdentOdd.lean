@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentOrd
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.UnitaryKernelsRootCenter
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -56,19 +59,19 @@ theorem tabIdentFor_l2Odd
     exact hncH fun a b => mul_comm a b
   ·
     have : NeZero z := ⟨by omega⟩
-    have : Group.IsSolvable (DihedralGroup z) := CFSG.ProperTwoGeneratedCore.UnitaryKernels.isSolvable_dihedralGroup z
+    have : Group.IsSolvable (DihedralGroup z) := isSolvable_dihedralGroup z
     exact hsolv (Group.isSolvable_of_surjective (f := ed.symm.toMonoidHom) ed.symm.surjective)
   ·
     have := hHcard ▸ Nat.card_congr eA4.toEquiv
-    rw [card_alternatingFour'] at this
+    rw [card_alternatingGroup_four] at this
     omega
   ·
     have := hHcard ▸ Nat.card_congr eS4.toEquiv
-    rw [card_permFour] at this
+    rw [card_perm_four] at this
     omega
   ·
     have := hHcard ▸ Nat.card_congr eA5.toEquiv
-    rw [card_alternatingFive'] at this
+    rw [card_alternatingGroup_fin_five] at this
     omega
   ·
     have := hE

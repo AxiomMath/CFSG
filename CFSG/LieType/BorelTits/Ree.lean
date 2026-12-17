@@ -37,7 +37,7 @@ theorem holds_of_reeTitsModel {G : Type} [Group G]
     subst hp
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hmodel
     have : Fact (Nat.Prime 3) := ⟨by decide⟩
-    have hc : CharP K 3 := charP_of_natCard_eq hK
+    have hc : CharP K 3 := SectionRank.charP_of_natCard_eq_pow hK
     have : CharP K ReeTag.G2.prime := hc
     exact (holds_reeDerivedQuotient .G2 K a (by omega) (by rw [hK, hf]; rfl)).of_mulEquiv e.symm
   ·
@@ -45,7 +45,7 @@ theorem holds_of_reeTitsModel {G : Type} [Group G]
     subst hp
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hmodel
     have : Fact (Nat.Prime 2) := ⟨by decide⟩
-    have hc : CharP K 2 := charP_of_natCard_eq hK
+    have hc : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
     have : CharP K ReeTag.F4.prime := hc
     exact (holds_reeDerivedQuotient .F4 K a (by omega) (by rw [hK, hf]; rfl)).of_mulEquiv e.symm
   · exact absurd rfl ht

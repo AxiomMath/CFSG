@@ -117,7 +117,7 @@ theorem ShapeADict.kerInvolutionFree_three (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {�
   have hc : Commutes L L' := by
     refine (commutes_iff_locImg hΩ hP1 hL hL').mpr ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes d.ψ
+    exact commutes_map_hom d.ψ
       (commutes_Lc_of_disjoint h2 (nodePair_disjoint (by omega) (by omega) (by omega)))
   rw [hL'L] at hc
   exact not_commutes_self_of_isClassicalMember hw hc

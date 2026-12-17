@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.L46EAutCModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -231,9 +232,6 @@ section Main
 
 variable {F : Type} [Field F]
 
-theorem k1_det_ne_zero (A : GL (Fin 3) F) : Matrix.det (A : Matrix (Fin 3) (Fin 3) F) ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero
-
 theorem k1_coprime_card_sub_one [Finite F] {p : ℕ} (hp : p.Prime) (hpF : p ∣ Nat.card F) (k : ℕ) :
     Nat.Coprime (p ^ k) (Nat.card F - 1) := by
   refine Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd hp).2 fun h => ?_)
@@ -254,7 +252,7 @@ theorem k1_pow_card_sub_one [Finite F] (A : GL (Fin 3) F)
         (A : Matrix (Fin 3) (Fin 3) F) 2 2 := by
     rw [Matrix.det_fin_three]
     simp [h01, h02, h10, h12, h20, h21, h11]
-  have hne := k1_det_ne_zero A
+  have hne := det_ne_zero_GL A
   rw [hdet] at hne
   have ha : (A : Matrix (Fin 3) (Fin 3) F) 0 0 ≠ 0 := fun h => hne (by simp [h])
   have hc : (A : Matrix (Fin 3) (Fin 3) F) 2 2 ≠ 0 := fun h => hne (by simp [h])
@@ -296,7 +294,7 @@ theorem k1_eps0 [Finite F] (p : ℕ) [Fact p.Prime] [CharP F p] (hpF : p ∣ Nat
         (A : Matrix (Fin 3) (Fin 3) F) 2 2 := by
     rw [Matrix.det_fin_three]
     simp [h01, h02, h10, h12, h20, h21, h11]
-  have hne := k1_det_ne_zero A
+  have hne := det_ne_zero_GL A
   rw [hdet] at hne
   have ha : (A : Matrix (Fin 3) (Fin 3) F) 0 0 ≠ 0 := fun h => hne (by simp [h])
   have hσ : σ = 1 := by
@@ -335,7 +333,7 @@ theorem k1_eps1_false [Finite F] (p : ℕ) [Fact p.Prime] [CharP F p] (h2 : (2 :
         (A : Matrix (Fin 3) (Fin 3) F) 2 2 := by
     rw [Matrix.det_fin_three]
     simp [h00, h02, h20, h11, h12, h21, h10]
-  have hne := k1_det_ne_zero A
+  have hne := det_ne_zero_GL A
   rw [hdet] at hne
   have ha : (A : Matrix (Fin 3) (Fin 3) F) 0 1 ≠ 0 := fun h => hne (by simp [h])
   have hc : (A : Matrix (Fin 3) (Fin 3) F) 2 2 ≠ 0 := fun h => hne (by simp [h])

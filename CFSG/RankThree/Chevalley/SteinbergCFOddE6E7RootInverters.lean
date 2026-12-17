@@ -73,7 +73,7 @@ theorem isFourRootInverterData_of_check {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 
     rw [torusElt_rootVec t (-1) (isRoot_single τ s), hsum,
       show ((-1 : Kˣ) ^ (-1 : ℤ)) = -1 by simp, Units.val_neg, Units.val_one, neg_one_smul]
   have hv0 : rootVec τ K (Pi.single s 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single τ s)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ s)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have hzv : (torusElt τ K t (-1) : Module.End K (RootModule τ K)) (rootVec τ K (Pi.single s 1)) ≠
       rootVec τ K (Pi.single s 1) := by

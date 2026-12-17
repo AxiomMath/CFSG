@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.HSType129a
 public import CFSG.Quasithin.Recognition.HSTypeL12g
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -114,7 +116,7 @@ theorem exists_invol_centralizer_three [Finite G] (h : HSSetting z V) {x : G}
     group
   have hwz : w ∉ Subgroup.zpowers z := by
     intro hw
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hw with e | e
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hw with e | e
     · exact hw1 e
     · exact hwz' e
   let := qAction z

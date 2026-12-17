@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Eichler
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -14,32 +21,12 @@ open TauCeti.QuadraticMap (orthogonalGroup)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}
 
-theorem orthogonal_sup_eq (B : LinearMap.BilinForm (ZMod 2) V) (X W : Submodule (ZMod 2) V) :
-    B.orthogonal (X ⊔ W) = B.orthogonal X ⊓ B.orthogonal W := by
-  ext v
-  simp only [Submodule.mem_inf, LinearMap.BilinForm.mem_orthogonal_iff]
-  constructor
-  · intro h
-    exact ⟨fun x hx => h x (Submodule.mem_sup_left hx),
-      fun w hw => h w (Submodule.mem_sup_right hw)⟩
-  · rintro ⟨hX, hW⟩ y hy
-    obtain ⟨x, hx, w, hw, rfl⟩ := Submodule.mem_sup.mp hy
-    have h1 := hX x hx
-    have h2 := hW w hw
-    rw [map_add, LinearMap.add_apply, h1, h2, add_zero]
-
-theorem polar_eq_zero_of_forall_eq_zero {W : Submodule (ZMod 2) V} (hW : ∀ w ∈ W, q w = 0)
-    {w w' : V} (hw : w ∈ W) (hw' : w' ∈ W) : polar q w w' = 0 := by
-  have h := map_add_eq q w w'
-  rw [hW _ (W.add_mem hw hw'), hW w hw, hW w' hw', zero_add, zero_add] at h
-  exact h.symm
-
 theorem le_orthogonal_of_forall_eq_zero {W : Submodule (ZMod 2) V} (hW : ∀ w ∈ W, q w = 0) :
     W ≤ LinearMap.BilinForm.orthogonal q.polarBilin W := fun w hw => by
   rw [LinearMap.BilinForm.mem_orthogonal_iff]
   intro w' hw'
   rw [polarBilin_apply_apply]
-  exact polar_eq_zero_of_forall_eq_zero hW hw' hw
+  exact polar_eq_zero_of_mem hW hw' hw
 
 theorem polar_eq_zero_of_mem_orthogonal {W : Submodule (ZMod 2) V} {w u : V} (hw : w ∈ W)
     (hu : u ∈ LinearMap.BilinForm.orthogonal q.polarBilin W) : polar q w u = 0 := by
@@ -51,10 +38,6 @@ theorem map_add_of_mem_orthogonal {W : Submodule (ZMod 2) V} (hW : ∀ w ∈ W, 
     {w p : V} (hw : w ∈ W) (hp : p ∈ LinearMap.BilinForm.orthogonal q.polarBilin W) :
     q (w + p) = q p := by
   rw [map_add_eq, hW w hw, zero_add, polar_eq_zero_of_mem_orthogonal hw hp, add_zero]
-
-theorem zmod2_eq_one_of_eq (c : ZMod 2) (h : (1 : ZMod 2) = 1 + 1 + c) : c = 1 := by
-  revert c
-  decide
 
 theorem false_of_three_anisotropic {u₁ u₂ u₃ : V} (h1 : q u₁ = 1) (h2 : q u₂ = 1) (h3 : q u₃ = 1)
     (h12 : q (u₁ + u₂) = 1) (h13 : q (u₁ + u₃) = 1) (h23 : q (u₂ + u₃) = 1)
@@ -109,15 +92,15 @@ theorem false_of_anisotropic_of_witt (hq : q.polarBilin.Nondegenerate) {n : ℕ}
   have hu₁0 : u₁ ≠ 0 := fun h => by rw [h, map_zero] at hq₁; exact zero_ne_one hq₁
   have hu₂0 : u₂ ≠ 0 := fun h => by rw [h, map_zero] at hq₂; exact zero_ne_one hq₂
   have hu₁₂ : u₁ ≠ u₂ := fun h => by
-    rw [h, vec_add_self, map_zero] at hq₁₂
+    rw [h, f2_add_self, map_zero] at hq₁₂
     exact zero_ne_one hq₁₂
   have hli : LinearIndependent (ZMod 2) ![u₁, u₂] :=
     linearIndependent_pair_iff.mpr ⟨hu₁0, hu₂0, hu₁₂⟩
   have hPq : ∀ p ∈ P, p ≠ 0 → q p = 1 := by
     intro p hp hp0
     obtain ⟨c₁, c₂, rfl⟩ := Submodule.mem_span_pair.mp hp
-    rcases zmod2_eq_zero_or_eq_one c₁ with rfl | rfl <;>
-      rcases zmod2_eq_zero_or_eq_one c₂ with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c₁ with rfl | rfl <;>
+      rcases A2Mod.zmodTwo_eq_zero_or_one c₂ with rfl | rfl
     · simp at hp0
     · simpa using hq₂
     · simpa using hq₁

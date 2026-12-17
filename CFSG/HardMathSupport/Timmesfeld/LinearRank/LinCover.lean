@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LinearRank.ProjRank
 public import CFSG.HardMathSupport.Timmesfeld.LinearRank.TorusRank
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem pRank_statedProj_le [Finite K] {p f n r : ℕ} (hp : p.Prime) (hp2 : p �
         rw [h1] at hK
         simp at hK
         exact absurd hK (Nat.card_pos (α := K)).ne'
-      rw [hK, sq_sub_one_eq hq]
+      rw [hK, sq_sub_one_eq_3a hq]
       exact Dvd.dvd.mul_right hd _
   refine CFSG.SectionRank.pRank_le hp.one_lt fun E _ hE => ?_
   refine card_le_of_scalar_kernel hp hp2 hpK hn H
@@ -65,7 +66,7 @@ theorem rank_of_cover_succ [Finite K] {L : Type} [Group L] [Finite L]
     · exact Or.inr ⟨h1, h2⟩
   have hHperf := isPerfect_linUni hp hn hHK
   set D := (StatedScalars (Fin n) K).subgroupOf H with hD
-  have hDc : D ≤ Subgroup.center H := scalars_le_center H
+  have hDc : D ≤ Subgroup.center H := LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center H
   let α : H →* StatedProj H := QuotientGroup.mk' D
   have hα : Function.Surjective α := QuotientGroup.mk'_surjective D
   have hαk : α.ker = D := QuotientGroup.ker_mk' D

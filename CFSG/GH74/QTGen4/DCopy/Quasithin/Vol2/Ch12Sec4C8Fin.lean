@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8Fin
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4C8Stmt
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -35,8 +37,8 @@ theorem sixteen_le_card_V_F4
       refine ⟨e.isSimpleGroup, ?_⟩
       rw [card_quot_of_sl_three ⟨e⟩]
       norm_num
-    · refine ⟨CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU, ?_⟩
-      rw [card_of_lieModel_psu_three_three hU]
+    · refine ⟨Evidence.isSimpleGroup_of_lieModel hU, ?_⟩
+      rw [LieModel.card_psu_three_three hU]
       norm_num
   have h4 := four_lt_relIndex_of_simple hLV hf.commutator hf.notCent hf.pCore hs h24
   have h1 := Subgroup.relIndex_mul_card (V ⊓ Subgroup.centralizer (L : Set G)) V
@@ -85,7 +87,7 @@ theorem oddFinal1248_of_F4
   have hcent := a126_one hLH (C2Nine.opResidual_eq_of_perfect hLp) hVH hVp hf.commutator hrank
     (C2Nine.frattiniIn_eq_bot_of_isElemAbelian hVel)
   have hPO : P ≤ fusionOddCoreOf (Subgroup.normalizer (P : Set G)) :=
-    E6.le_oddCoreIn_of_odd Subgroup.le_normalizer le_rfl hPodd
+    QuasithinUnique.Out21.le_oddCoreIn' Subgroup.le_normalizer le_rfl hPodd
   exact hcent.trans (Subgroup.centralizer_le hPO)
 
 end

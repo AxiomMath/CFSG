@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscS24BHCent
 import CFSG.ClassicalInvolution.Q3.Q3T7P24EngH2
 public import CFSG.ClassicalInvolution.Asc77.AscT7L4
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24A06
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,7 +66,7 @@ theorem centralizer_z_le_gamma2 :
   refine Subgroup.mul_mem _ ((sup_le hK hK') hq) ?_
   have hcz : z * c₀ = c₀ * z := (Subgroup.mem_centralizer_singleton_iff.mp hc₀).symm
   exact T7K.le_gamma2 H.closure_jz_le_B H.closure_jz
-    ⟨hc₀, T7B.mem_centralizer_closure_pair hcomm.symm hcz⟩
+    ⟨hc₀, mem_centralizer_closure_pair hcomm.symm hcz⟩
 
 theorem alphaOf_eq_bot (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
     (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] :
@@ -166,7 +168,7 @@ theorem kPerp_J : KPerp Ω H.C.D.F.ρ₃.K = {H.C.D.F.ρ₃.K, H.Js} := by
   have h8 := hΩ.eight_le_of_mem_RSet hTR
   have hTN := hΩ.le_normalizer_of_le_centralizer H.C.D.F.ρ₃.hK H.Js_mem
     H.Js_ne.symm H.C.hjJ H.Ts_syl.1 H.Ts_syl.2.1 (by omega)
-    (H.Ts_syl.1.trans (le_centralizer_of_unique H.hjJs))
+    (H.Ts_syl.1.trans (PhilipHall.Frame.le_centralizer_of_unique H.hjJs))
   have hnbr : H.Js ∈ omegaNbr Ω H.C.D.F.ρ₃.K := ⟨H.Js_mem, H.Js_ne, H.Ts, hTR, H.Ts_syl.1, hTN⟩
   have hmem : H.Js ∈ KPerp Ω H.C.D.F.ρ₃.K := Set.mem_insert_of_mem _ hnbr
   rw [h1] at hmem
@@ -198,7 +200,7 @@ include H in
 theorem not_mem_K' {y : G} (hy : y ∈ K) (oy : orderOf y = 4) : y ∉ K' := by
   intro hy'
   have hΩ : HypOmegaModT Ω := H.C.hs.stand.modU
-  have h2 : IsPGroup 2 ↥(Subgroup.zpowers y) := T7A.isPGroup_zpowers_of_orderOf_four oy
+  have h2 : IsPGroup 2 ↥(Subgroup.zpowers y) := isPGroup_zpowers_of_orderOf_four oy
   have h4 : 4 ≤ Nat.card ↥(Subgroup.zpowers y) := by rw [Nat.card_zpowers, oy]
   exact H.C.hs.hne (hΩ.eq_of_le_of_le H.C.hs.stand.mem H.C.hs.hK'.1 h2 h4
     (Subgroup.zpowers_le.mpr hy) (Subgroup.zpowers_le.mpr hy')).symm
@@ -232,8 +234,8 @@ theorem third_le (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51Ver
     F.hn₂ F.hn₁' F.hn₂' F.hz F.hz' F.hj hbK hb'K ob ob'
   have hbKK : x₁ ^ m ∈ K := hFK ▸ hbK.1
   have hb'KK : x₂ ^ m ∈ K' := hFK' ▸ hb'K.1
-  have hbb : x₁ ^ m * x₁ ^ m = z := hFz ▸ T7A.sq_eq_of_orderOf_four F.hz hbK.1 ob
-  have hb'b' : x₂ ^ m * x₂ ^ m = z := hFz ▸ T7A.sq_eq_of_orderOf_four F.hz' hb'K.1 ob'
+  have hbb : x₁ ^ m * x₁ ^ m = z := hFz ▸ Uniform.U4.mul_self_eq_of_orderOf_four F.hz hbK.1 ob
+  have hb'b' : x₂ ^ m * x₂ ^ m = z := hFz ▸ Uniform.U4.mul_self_eq_of_orderOf_four F.hz' hb'K.1 ob'
   have hcomm₁₂ : x₁ ^ m * x₂ ^ m = x₂ ^ m * x₁ ^ m := c.comm_W _ hbK.2 _ hb'K.2
 
   obtain ⟨y, hyK, hyW, hyy, hyc, rfl⟩ : ∃ y, y ∈ K ∧ y ∈ W₁ ∧ y * y = z ∧
@@ -417,7 +419,7 @@ theorem false_of (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51Ver
   have htop : (⨆ J ∈ Ω, J) ≤ Subgroup.centralizer ({H.a} : Set G) := iSup₂_le hall
   rw [hst.gen] at htop
   apply H.ha1
-  refine T7B.eq_one_of_central (T7C.exists_not_commute_of_stand hst) fun g => ?_
+  refine T7A.eq_one_of_central (T7C.exists_not_commute_of_stand hst) fun g => ?_
   exact Subgroup.mem_centralizer_singleton_iff.mp (htop (Subgroup.mem_top g))
 end HCtx
 

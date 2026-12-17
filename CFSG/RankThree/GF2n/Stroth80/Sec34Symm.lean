@@ -69,3 +69,19 @@ theorem Ctx.conj_le_QB_of_card_Spure (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q 
     exact hc.hyp.le_QB_of_le_QB ⟨g, hg⟩ hC (Ne.symm hCB) hBC
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.GF2n.Stroth80.Ctx.comm_mem_Q_left (hc : Ctx M Q Z B) {s x : G} (hsM : s ∈ M) (hxQ : x ∈ Q) :
+    ⁅s, x⁆ ∈ Q := by
+  have e2 : ⁅s, x⁆ = (s * x * s⁻¹) * x⁻¹ := rfl
+  rw [e2]
+  exact Q.mul_mem ((hc.conj_mem_Q_of_mem_M hsM).1 x hxQ) (Q.inv_mem hxQ)
+
+end CFSG.RankThree.GF2n.Stroth80

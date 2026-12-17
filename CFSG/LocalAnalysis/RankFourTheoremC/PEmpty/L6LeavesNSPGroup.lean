@@ -4,23 +4,13 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesDeltaCyc
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesNS
 
 open Subgroup CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6Delta
-
-theorem normal_zpowers_of_central {G : Type} [Group G] {c : G} (hc : ∀ g : G, g * c = c * g) :
-    (zpowers c).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-  have h : g * c ^ k * g⁻¹ = c ^ k := by
-    have hcm : Commute g (c ^ k) := Commute.zpow_right (hc g) k
-    rw [hcm.eq]
-    group
-  rw [h]
-  exact Subgroup.zpow_mem_zpowers _ _
 
 theorem sylow_centralizer_x_abelian {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) {Q B : Subgroup G} {x : G} (hQ : IsPGroup p Q) (hxQ : x ∈ Q)

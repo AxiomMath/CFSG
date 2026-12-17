@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldCyclic
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOtherUnitary
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -65,7 +66,7 @@ theorem coe_recIU [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 1 ≤ d) :
 
 theorem conj_mem_recIU (hd : 1 ≤ d) (r : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))) :
     MulAut.conj r ∈ recIU d h hd := by
-  rw [mem_recIU_iff, mulAut_congr_conj]
+  rw [mem_recIU_iff, congr_conj_eq]
   obtain ⟨s, hs⟩ := QuotientGroup.mk_surjective (projEquiv h hd r)
   rw [← hs]
   exact ⟨⟨s, s.2.1⟩, primeFormConjHom_eq_conj h _ s⟩
@@ -124,7 +125,7 @@ theorem ggRawFieldCentral_unitary :
   obtain ⟨Θ, -, hker, -⟩ := exists_fieldFactor h hd hq
   rw [← coe_recIU h hK hd1]
   refine ggRawFieldCentral_of_commutator_mem fun α β => (hker _).mp ?_
-  rw [map_mul, map_mul, map_mul, map_inv, map_inv, ringEquiv_mul_comm_of_finite (Θ α)]
+  rw [map_mul, map_mul, map_mul, map_inv, map_inv, ComponentClassification.UnbalancedCatalog.ringAut_commute (Θ α)]
   group
 
 theorem ggRawPCyclic_unitary {p : ℕ} :
@@ -193,22 +194,39 @@ theorem largeEvenLabelAll_unitary {lab : LargeEvenLabel} (hlab : LargeEvenInLamb
     simp only [h32, ↓reduceIte] at hQ ⊢
     exact recipeUnitary_and (fun K _ _ hK => hP 4 n K hn (by norm_num) (by omega) hK) hQ
 
-theorem unitaryFieldData_of_card {n : ℕ} {K : Type} [Field K] (hn : 1 ≤ n)
-    (hK : Nat.card K = (2 ^ n) ^ 2) : UnitaryFieldData 2 n K :=
-  ⟨Nat.prime_two, hn, by rw [hK, ← pow_mul, mul_comm]⟩
-
 theorem ggRawInnFieldOn_unitary : GGRawInnFieldOn GGInndiagUnitaryLabel :=
   fun _ hp _ _ hlab hS => largeEvenLabelAll_unitary hlab hS fun _ _ _ _ _ hn hd hq hK =>
-    ggRawInnField_unitary (unitaryFieldData_of_card hn hK) hK hd hq hp.one_lt.ne'
+    ggRawInnField_unitary (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK) hK hd hq hp.one_lt.ne'
 
 theorem ggRawFieldCentralOn_unitary : GGRawFieldCentralOn GGInndiagUnitaryLabel :=
   fun _ hlab hS => largeEvenLabelAll_unitary hlab hS fun _ _ _ _ _ hn hd hq hK =>
-    ggRawFieldCentral_unitary (unitaryFieldData_of_card hn hK) hK hd hq
+    ggRawFieldCentral_unitary (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK) hK hd hq
 
 theorem ggRawPCyclicOn_unitary : GGRawPCyclicOn fun _ => GGInndiagUnitaryLabel :=
   fun _ _ _ _ hlab hS => largeEvenLabelAll_unitary hlab hS fun _ _ _ _ _ hn hd hq hK =>
-    ggRawPCyclic_unitary (unitaryFieldData_of_card hn hK) hK hd hq
+    ggRawPCyclic_unitary (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK) hK hd hq
 
 end CFSG.StandardType
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Assembly
+open CFSG.StandardType
+
+public theorem fieldOrder_unitary {K : Type} [Field K] [Finite K] {d n : ℕ}
+    (h : LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K) (hd : 1 ≤ d) (hn : 1 ≤ n)
+    (hK : Nat.card K = (2 ^ n) ^ 2)
+    {φ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))}
+    (hφ : φ ∈ LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))) :
+    φ ^ (2 * n) = 1 := by
+  obtain ⟨σ, hσ⟩ := RecipeFieldSU.congr_field_eq h hd hφ
+  have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
+  obtain ⟨-, -, -, -, hcard, -⟩ :=
+    LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality Nat.prime_two
+      (by omega) hK'
+  have hσm : σ ^ (2 * n) = 1 := hcard ▸ pow_card_eq_one'
+  apply (MulAut.congr (InndiagSU.projEquiv h hd)).injective
+  rw [map_pow, hσ, ← map_pow, hσm, map_one, map_one]
+
+end CFSG.LocalAnalysis.GLTheoremA

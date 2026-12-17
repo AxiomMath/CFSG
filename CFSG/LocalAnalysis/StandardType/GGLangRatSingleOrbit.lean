@@ -40,13 +40,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -61,7 +59,6 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
@@ -72,6 +69,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -82,26 +81,6 @@ open CFSG CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 open scoped commutatorElement
-
-private theorem normal_subgroupOf_of_perfect_max {G : Type} [Group G] {X E : Subgroup G}
-    (hEX : E ≤ X) (hperf : ⁅E, E⁆ = E)
-    (hmax : ∀ P : Subgroup G, P ≤ X → ⁅P, P⁆ = P → P ≤ E) :
-    (E.subgroupOf X).Normal := by
-  refine Subgroup.Normal.mk ?_
-  intro n hn g
-  have hnE : (n : G) ∈ E := hn
-  set P : Subgroup G := E.map (MulAut.conj (g : G)).toMonoidHom with hP
-  have hPperf : ⁅P, P⁆ = P := by
-    rw [hP, ← Subgroup.map_commutator, hperf]
-  have hPX : P ≤ X := by
-    rintro _ ⟨e, he, rfl⟩
-    have hge : (g : G) ∈ X := g.2
-    have heX : e ∈ X := hEX he
-    show (g : G) * e * (g : G)⁻¹ ∈ X
-    exact X.mul_mem (X.mul_mem hge heX) (X.inv_mem hge)
-  have h1 : P ≤ E := hmax P hPX hPperf
-  have h2 : (g : G) * (n : G) * (g : G)⁻¹ ∈ P := ⟨n, hnE, by simp [MulAut.conj_apply]⟩
-  exact h1 h2
 
 
 theorem perfect_le_rationalComponent_of_single_orbit
@@ -182,7 +161,7 @@ theorem ggLayerOf_langCentralizer_of_single_orbit
       (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   have hmax := perfect_le_rationalComponent_of_single_orbit S hp hT hap i hone
   have hle := (langSubnormal_of_mem_torus S hT i).1
-  exact ⟨hle, normal_subgroupOf_of_perfect_max hle (Subgroup.isPerfect_iff.mp hqs.1) hmax, hqs,
+  exact ⟨hle, normal_of_perfect_max hle (Subgroup.isPerfect_iff.mp hqs.1) hmax, hqs,
     hmax⟩
 
 end CFSG.StandardType.LangRat

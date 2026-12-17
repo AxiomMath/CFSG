@@ -36,7 +36,7 @@ theorem displacement_mem_of_fix_submodule_of_det_one {k V : Type} [Field k] [Add
   intro v
   have hv := congrArg (fun l : (V ⧸ S) →ₗ[k] (V ⧸ S) => l (Submodule.Quotient.mk v)) hq
   have he : (Submodule.Quotient.mk (T v) : V ⧸ S) = Submodule.Quotient.mk v := by
-    simpa only [q,Submodule.mapQ_apply,LinearMap.id_apply,f,LinearEquiv.coe_coe] using hv
+    simpa only [q,Submodule.mapQ_apply,LinearMap.id_apply,f,LinearEquiv.coe_toLinearMap] using hv
   exact (Submodule.Quotient.eq S).mp he
 
 theorem det_eq_of_scalar_quotient_of_fix_plane {k V : Type} [Field k] [AddCommGroup V] [Module k V]
@@ -72,7 +72,7 @@ theorem det_eq_of_scalar_quotient_of_fix_plane {k V : Type} [Field k] [AddCommGr
     intro v hv
     exact F.smul_mem _ (hTF hv)
   have hscaleY : (c⁻¹ • T.toLinearMap) y = c⁻¹ • y := by
-    simp only [LinearMap.smul_apply,LinearEquiv.coe_coe,hTy]
+    simp only [LinearMap.smul_apply,LinearEquiv.coe_toLinearMap,hTy]
   have hscaleMove : ∀ v ∈ F,
       (c⁻¹ • T.toLinearMap) v - v ∈ Submodule.span k {y} := by
     intro v hv
@@ -86,7 +86,7 @@ theorem det_eq_of_scalar_quotient_of_fix_plane {k V : Type} [Field k] [AddCommGr
     rw [← hv12]
     have heq : (c⁻¹ • T.toLinearMap) (r • y + t • z) - (r • y + t • z) =
         (c⁻¹ * r + c⁻¹ * t * A - r) • y := by
-      simp only [LinearMap.smul_apply,map_add,map_smul,LinearEquiv.coe_coe,hTy,hTz,
+      simp only [LinearMap.smul_apply,map_add,map_smul,LinearEquiv.coe_toLinearMap,hTy,hTz,
         smul_add,smul_smul]
       rw [show c⁻¹ * (t * c) = t by field_simp]
       module

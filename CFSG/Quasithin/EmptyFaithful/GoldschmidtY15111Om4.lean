@@ -34,7 +34,7 @@ theorem om4_free_three [Finite V] {X : Subgroup (MulAut V)} (hX : IsOmegaFourPlu
   have hfree' : ∀ v : V, v ≠ 1 → rhoV c a v ≠ v := by
     intro v hv h
     refine hfree (c v) (fun h1 => hv (c.injective (by rw [h1, map_one]))) ?_
-    rw [← rhoV_apply_of, h]
+    rw [← S152O4.rhoV_apply, h]
   refine ⟨rhoV c a, rhoV_mem c hc a, ?_, ?_, hfree', ?_, ?_⟩
   · rw [← map_pow, ha3, map_one]
   · exact fun h => ha1 (rhoV_injective c (by rw [h, map_one]))

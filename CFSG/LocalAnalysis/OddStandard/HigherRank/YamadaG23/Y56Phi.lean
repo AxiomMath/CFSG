@@ -14,10 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem y56_conj_t (s : Setting3 G L) (y : G) : y * s.t * y⁻¹ = f3phi s y * s.t := by
-  unfold f3phi
-  group
-
 theorem y56_phi_mem {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ∀ y ∈ e4Y s, f3phi s y ∈ s.fr.E := by
   intro y hy
@@ -39,9 +35,9 @@ theorem y56_phi_mul {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     (y56_E_comm hH (f3phi s y) hφy (f3phi s y') hφy').symm
   calc f3phi s (y * y')
       = y * (y' * s.t * y'⁻¹) * y⁻¹ * s.t⁻¹ := by unfold f3phi; group
-    _ = y * (f3phi s y' * s.t) * y⁻¹ * s.t⁻¹ := by rw [y56_conj_t s y']
+    _ = y * (f3phi s y' * s.t) * y⁻¹ * s.t⁻¹ := by rw [f3_conj_eq s y']
     _ = (y * f3phi s y' * y⁻¹) * (y * s.t * y⁻¹) * s.t⁻¹ := by group
-    _ = (y * f3phi s y' * y⁻¹) * (f3phi s y * s.t) * s.t⁻¹ := by rw [y56_conj_t s y]
+    _ = (y * f3phi s y' * y⁻¹) * (f3phi s y * s.t) * s.t⁻¹ := by rw [f3_conj_eq s y]
     _ = f3phi s y' * f3phi s y := by rw [hcomm]; group
     _ = f3phi s y * f3phi s y' := hab
 
@@ -242,5 +238,24 @@ theorem y56_phi_surj (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
       refine ⟨n * y₀ * n⁻¹, y56_N_norm_Y hH n hnN y₀ (y56_y0_mem_Y hH hy₀), ?_⟩
       rw [y56_phi_conj hH n hnN, y56_phi_y0 hy₀]
       exact hnz
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public lemma y56_phi_inv {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {y : G}
+    (hy : y ∈ e4Y s) : f3phi s y⁻¹ = (f3phi s y)⁻¹ := by
+  have h := y56_phi_mul hH y hy y⁻¹ ((e4Y s).inv_mem hy)
+  have h1 : f3phi s (y * y⁻¹) = 1 := by
+    rw [mul_inv_cancel]
+    simp [f3phi]
+  rw [h1] at h
+  exact eq_inv_of_mul_eq_one_right h.symm
 
 end CFSG.OddStandard.HigherRank.YamadaG23

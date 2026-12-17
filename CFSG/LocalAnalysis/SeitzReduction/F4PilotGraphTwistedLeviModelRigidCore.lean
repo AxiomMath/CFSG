@@ -57,7 +57,7 @@ omit
 theorem mat_uEmbed6_sU (c : h.fixedField) :
     (((uEmbed6 h (CFSG.LieType.Steinberg.Sp.x 3 h.fixedField (Pi.single 1 1) c) : uGroup6 h) :
       GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) = rgU (c : F) (c : F) := by
-  have := CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   rw [coe_uEmbed6, sp6ToSL6_x_single_one_eq, coe_rgUSL, rgU_map']
   rfl
 
@@ -67,7 +67,7 @@ omit
 theorem mat_uEmbed6_sUm (c : h.fixedField) :
     (((uEmbed6 h (CFSG.LieType.Steinberg.Sp.x 3 h.fixedField (-Pi.single 1 1) c) : uGroup6 h) :
       GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) = rgUm (c : F) (c : F) := by
-  have := CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   rw [coe_uEmbed6, sp6ToSL6_x_neg_single_one_eq, coe_rgUmSL, rgUm_map']
   rfl
 

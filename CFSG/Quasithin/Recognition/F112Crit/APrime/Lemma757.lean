@@ -109,7 +109,7 @@ theorem ConfigA.critDist_ne_one (hA : ConfigA G₀ G₁ G₂ T L E)
         le_normalizer_pCoreOf 2 (stab δ) hy_stabδ
       have hy_normH : (y' : G) ∈ Subgroup.normalizer (H : Set G) := by
         rw [hH_def]
-        exact F7.mem_normalizer_inf hy_normE hy_normQ
+        exact ABGLocalTools.mem_normalizer_inf hy_normE hy_normQ
       have hv_centH : (v : G) ∈ Subgroup.centralizer (H : Set G) := hVδ_C_H hvV
       have hv_normH : (v : G) ∈ Subgroup.normalizer (H : Set G) :=
         Subgroup.centralizer_le_normalizer (H : Set G) hv_centH
@@ -248,7 +248,7 @@ theorem ConfigA.critDist_ne_one (hA : ConfigA G₀ G₁ G₂ T L E)
       refine ⟨he_stabδ, ?_, ?_⟩
       · rw [Subgroup.mem_centralizer_iff]
         intro h hh
-        exact isElemAbelian_comm hA.hypV.elemAbelian (hH_le_E hh) heE
+        exact StandardType.a8nr_comm_of_mem hA.hypV.elemAbelian (hH_le_E hh) heE
       · intro q hq
         have hqG₁ : q ∈ G₁ := hQδ_le_G₁ hq
         have hnormqE : q ∈ Subgroup.normalizer (E : Set G) := hA.hypV.normalizes hqG₁
@@ -283,7 +283,7 @@ theorem ConfigA.critDist_ne_one (hA : ConfigA G₀ G₁ G₂ T L E)
   have hgE : conjSub (g : G) E = Vv E μ' := by
     rw [← hgγ₀, Vv_smul_γ₀ hA.hypV.normalizes g]
   have hgQ : conjSub (g : G) (pCoreOf 2 (stab δ)) = pCoreOf 2 (stab δ) :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 (stab δ) hg_stab)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 (stab δ) hg_stab)
   have hH'_eq : H' = Vv E μ' ⊓ pCoreOf 2 (stab δ) := by
     rw [hH'_def, hH_def, conjSub_inf, hgE, hgQ]
   have hH'_not_Qγ₀ : ¬ H' ≤ pCoreOf 2 (stab (γ₀ G₀ G₁ G₂)) := by

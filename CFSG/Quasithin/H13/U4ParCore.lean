@@ -13,10 +13,6 @@ open CFSG.Quasithin (perfectCore perfectCore_le perfectCore_le_derivedSeriesOf
 
 variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
 
-theorem charP_fixedField : CharP h.fixedField 2 := by
-  have := h.charP
-  exact RingHom.charP h.fixedField.subtype Subtype.val_injective 2
-
 theorem center_sl2_eq_bot :
     Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) h.fixedField) = ⊥ := by
   have := charP_fixedField h

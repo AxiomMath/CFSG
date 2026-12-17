@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBlk4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2412g
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBlk1
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -31,7 +32,7 @@ theorem blockV_conj (hLU : ∀ ℓ ∈ L, ∀ u ∈ blockU L, ℓ * u * ℓ⁻¹
 
 theorem blockZf_le :
     blockZ L ⊓ Subgroup.centralizer ({f} : Set G) ≤ blockU L ⊓ Subgroup.centralizer ({f} : Set G) :=
-  inf_le_inf_right _ (blockZ_le_blockU L)
+  inf_le_inf_right _ (H13.Ch4.G2Ru.blockZ_le_blockU L)
 
 theorem blockZf_comm : ∀ c ∈ L ⊓ Subgroup.centralizer ({f} : Set G),
     ∀ z ∈ blockZ L ⊓ Subgroup.centralizer ({f} : Set G), c * z = z * c :=
@@ -82,7 +83,7 @@ theorem lin2_of_blockData {m : ℕ} (hm : 2 ≤ m) {F : Type} [Field F] [Fintype
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
     omega
   have hVel' : IsElemAbelian 2 (blockU L ⊓ Subgroup.centralizer ({f} : Set G)) :=
-    IsElemAbelian.mono inf_le_left hVel
+    Fan86.Sigma3.elem_mono inf_le_left hVel
   have hVn := blockV_conj (f := f) hLU
   have hαk' : ∀ c : ↥(L ⊓ Subgroup.centralizer ({f} : Set G)),
       α c = 1 ↔ (c : G) ∈ blockU L ⊓ Subgroup.centralizer ({f} : Set G) := fun c => by
@@ -123,7 +124,7 @@ theorem perm_of_blockData [Finite G] {F : Type} [Field F] [Fintype F]
       pCoreOf 2 (L ⊓ Subgroup.centralizer ({f} : Set G)) =
         blockU L ⊓ Subgroup.centralizer ({f} : Set G) := by
   have hVel' : IsElemAbelian 2 (blockU L ⊓ Subgroup.centralizer ({f} : Set G)) :=
-    IsElemAbelian.mono inf_le_left hVel
+    Fan86.Sigma3.elem_mono inf_le_left hVel
   have hVn := blockV_conj (f := f) hLU
   have hαk' : ∀ c : ↥(L ⊓ Subgroup.centralizer ({f} : Set G)),
       α c = 1 ↔ (c : G) ∈ blockU L ⊓ Subgroup.centralizer ({f} : Set G) := fun c => by

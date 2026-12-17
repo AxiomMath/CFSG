@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveE6
 public import CFSG.LieType.SeitzGeneration.ExcTorusCatTw
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -61,11 +62,11 @@ theorem factorization_five_card_twistedE6_of_dvd_add_one {ℓ f : ℕ} (hℓ : �
   simp only [degreesE, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
   rw [hlte 2 (by norm_num), hlte 5 (by norm_num), hlte 6 (by norm_num), hlte 8 (by norm_num),
     hlte 9 (by norm_num), hlte 12 (by norm_num),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 2),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 6),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 8),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 9),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 12),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 2),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 6),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 8),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 9),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 12),
     Nat.Prime.factorization_self Nat.prime_five, hQ1] at h
   refine Nat.pow_right_injective (by norm_num : 2 ≤ 5) ?_
   change 5 ^ _ = 5 ^ _
@@ -184,3 +185,24 @@ theorem crossCharInnerAt_twistedE6_five_of_lang
 end Catalogue
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.StandardType.ExcFrames
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.LieType.SeitzGeneration
+open CFSG.RankThree.Lattice
+
+public theorem twE6PhiTwoWeyl_smul_neg' (x : Fin TwistTag.E6.tag.rank → ℤ) :
+    twE6PhiTwoWeyl • x = -permLattice TwistTag.E6.perm x := by
+  have htomat : toMat TwistTag.E6.tag.rank twE6TwoMat =
+      (-1 : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  rw [twE6PhiTwoWeyl_smul, htomat, Matrix.neg_mulVec, Matrix.one_mulVec]
+
+end CFSG.StandardType.ExcFrames

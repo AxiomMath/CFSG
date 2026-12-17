@@ -3,6 +3,9 @@ module
 public import CFSG.LieType.ChevTwo.OppCl.D4Lift
 public import CFSG.LieType.ChevTwo.OppositeFixedExcTri
 public import CFSG.LieType.Chevalley.ParabolicRadicalNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 set_option linter.unusedSectionVars false
 
@@ -100,7 +103,7 @@ theorem mem_parG_of_unipotentPair {J : Set (Fin Tag.D4.rank)} {g : adjointGroup 
     rw [hSU] at hxn
     exact hxn s
   have hUle : posUnipotent Tag.D4 K ≤ adjointGroup Tag.D4 K := posUnipotent_le_adjointGroup
-  have hN1 := mem_normalizer_map_subtype hnorm
+  have hN1 := coe_mem_normalizer_map hnorm
   rw [hUC, Subgroup.map_subgroupOf_eq_of_le hUle] at hN1
   have hB := (borel_self_normalizers (τ := Tag.D4) (K := K)).1
   have hxg : ((x⁻¹ * g : adjointGroup Tag.D4 K) : ModGL Tag.D4 K) ∈
@@ -199,15 +202,6 @@ theorem d4_stable_of_pow {J : Set (Fin Tag.D4.rank)} {ε : ℕ} (hε : ε % 3 �
   have := hfwd _ (hfwd _ hi)
   rwa [h3] at this
 
-
-theorem d4_le_normalizer_of_conj_mem {G : Type*} [Group G] {Z R : Subgroup G}
-    (h : ∀ z ∈ Z, ∀ r ∈ R, z * r * z⁻¹ ∈ R) : Z ≤ Subgroup.normalizer (R : Set G) := by
-  intro z hz
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  refine ⟨h z hz r, fun hr => ?_⟩
-  have := h z⁻¹ (Z.inv_mem hz) _ hr
-  simpa [mul_assoc] using this
 
 theorem d4P_mem_normalizer_radical {J : Set (Fin Tag.D4.rank)}
     (hJ : ∀ i, d4Rho i ∈ J ↔ i ∈ J) :
@@ -341,7 +335,7 @@ theorem exists_conj_into_levi_P (J : Set (Fin Tag.D4.rank)) (hJ : ∀ i, d4Rho i
       Subgroup.normalizer (parabolicRadical Tag.D4 K J : Set (ModGL Tag.D4 K)) :=
     sup_le (parabolicSubgroup_le_normalizer_parabolicRadical J) (Subgroup.zpowers_le.2 hPQ)
   have hPparN : Ppar ≤ Subgroup.normalizer (Qrad : Set (GamL Tag.D4 K)) := by
-    refine d4_le_normalizer_of_conj_mem fun s hs y hy => ?_
+    refine le_normalizer_of_forall_conj fun s hs y hy => ?_
     obtain ⟨q, hq, rfl⟩ := hy
     rw [conj_inl]
     refine ⟨conjAct Tag.D4 K s q, ?_, rfl⟩

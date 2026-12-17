@@ -31,7 +31,6 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.RankThree.Lattice.SteinbergBIOrbitQuotFull
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.K128.D4Arith
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.A2Family
 public import CFSG.RankThree.PartOne.KE.A2Shape
 public import CFSG.RankThree.PartOne.KLR.Master
@@ -41,6 +40,10 @@ public import CFSG.RankThree.PartOne.N143X.KF64WSimple
 public import CFSG.RankThree.PartOne.S12K.Rigidity
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,56 +57,17 @@ section Abstract
 
 variable {X : Type*} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem ggF4_eq_three_or_five_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p = 3 ∨ 5 ≤ p := by
-  have h2 := hp.two_le
-  have h4 : p ≠ 4 := by
-    rintro rfl
-    exact absurd hp (by decide)
-  omega
-
-omit [Finite X] in
-theorem ggF4_isPGroup_of_pow_eq_one {p : ℕ} (hp : p.Prime) {A : Subgroup X}
-    (hA : ∀ a ∈ A, a ^ p = 1) : IsPGroup p A := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [IsPGroup.iff_orderOf]
-  intro g
-  have h1 : orderOf g ∣ p := orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hA g.1 g.2))
-  rcases (Nat.dvd_prime hp).1 h1 with h2 | h2
-  · exact ⟨0, by rw [h2]; simp⟩
-  · exact ⟨1, by rw [h2]; simp⟩
-
-theorem ggF4_card_le_sq_of_exponent {p e : ℕ} (hp : p.Prime)
-    (H : Subgroup (Fin 2 → Multiplicative (ZMod (p ^ e)))) (hH : ∀ h ∈ H, h ^ p = 1) :
-    Nat.card H ≤ p ^ 2 := by
-  classical
-  have : NeZero (p ^ e) := ⟨pow_ne_zero e hp.ne_zero⟩
-  let _ : Fintype (Multiplicative (ZMod (p ^ e))) := Fintype.ofFinite _
-  have hcyc : Nat.card {a : Multiplicative (ZMod (p ^ e)) // a ^ p = 1} ≤ p := by
-    have := IsCyclic.card_pow_eq_one_le (α := Multiplicative (ZMod (p ^ e))) hp.pos
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    exact this
-  let ι : H → (Fin 2 → {a : Multiplicative (ZMod (p ^ e)) // a ^ p = 1}) := fun h i =>
-    ⟨(h : Fin 2 → Multiplicative (ZMod (p ^ e))) i, by simpa using congrFun (hH h h.2) i⟩
-  have hι : Function.Injective ι := fun x y hxy =>
-    Subtype.ext (funext fun i => congrArg Subtype.val (congrFun hxy i))
-  calc Nat.card H ≤ Nat.card (Fin 2 → {a : Multiplicative (ZMod (p ^ e)) // a ^ p = 1}) :=
-        Nat.card_le_card_of_injective ι hι
-    _ = (Nat.card {a : Multiplicative (ZMod (p ^ e)) // a ^ p = 1}) ^ 2 := by
-        rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 2), Fintype.card_fin]
-    _ ≤ p ^ 2 := Nat.pow_le_pow_left hcyc 2
-
 theorem ggF4_card_le_sq_of_sylowShape {p e : ℕ} (hp : p.Prime)
     (hs : CFSG.RankThree.PartOne.K1214.SylowShape p 2 e X) (A : Subgroup X)
     (hA : ∀ a ∈ A, a ^ p = 1) : Nat.card A ≤ p ^ 2 := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨S, hAS⟩ := (ggF4_isPGroup_of_pow_eq_one hp hA).exists_le_sylow
+  obtain ⟨S, hAS⟩ := (isPGroup_of_exp hp hA).exists_le_sylow
   obtain ⟨φ⟩ := hs (S : Subgroup X) S.isPGroup S.not_dvd_index
   have hcard : Nat.card ((A.subgroupOf S).map φ.toMonoidHom) = Nat.card A := by
     rw [Subgroup.card_map_of_injective φ.injective]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAS).toEquiv
   rw [← hcard]
-  refine ggF4_card_le_sq_of_exponent hp _ ?_
+  refine card_le_sq_of_exponent hp _ ?_
   rintro _ ⟨a, ha, rfl⟩
   have hap : a ^ p = 1 := Subtype.ext (by simpa using hA a (Subgroup.mem_subgroupOf.1 ha))
   rw [← map_pow, hap, map_one]
@@ -112,7 +76,7 @@ theorem ggF4_card_le_of_pRank_le_one {p : ℕ} (hp : p.Prime) (h : CFSG.pRank p 
     (A : Subgroup X) (hA : ∀ a ∈ A, a ^ p = 1) (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) :
     Nat.card A ≤ p := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨j, hj⟩ := (IsPGroup.iff_card).1 (ggF4_isPGroup_of_pow_eq_one hp hA)
+  obtain ⟨j, hj⟩ := (IsPGroup.iff_card).1 (isPGroup_of_exp hp hA)
   have hel : CFSG.IsElementaryAbelian p A :=
     { is_comm := ⟨fun a b => Subtype.ext (hAc a.1 a.2 b.1 b.2)⟩
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one (fun g =>
@@ -134,7 +98,7 @@ theorem ggF4_card_le_of_pRank_le_one {p : ℕ} (hp : p.Prime) (h : CFSG.pRank p 
 theorem ggF4_card_eq_one_of_not_dvd {p : ℕ} (hp : p.Prime) (h : ¬ p ∣ Nat.card X)
     (A : Subgroup X) (hA : ∀ a ∈ A, a ^ p = 1) : Nat.card A = 1 := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨j, hj⟩ := (IsPGroup.iff_card).1 (ggF4_isPGroup_of_pow_eq_one hp hA)
+  obtain ⟨j, hj⟩ := (IsPGroup.iff_card).1 (isPGroup_of_exp hp hA)
   have hdvd : Nat.card A ∣ Nat.card X := Subgroup.card_subgroup_dvd_card A
   rw [hj] at hdvd
   rcases Nat.eq_zero_or_pos j with hj0 | hj0
@@ -207,7 +171,7 @@ theorem ggF4_ree_card_le_of_exponent_three {a : ℕ} (hK : Nat.card K = 2 ^ (2 *
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have horder := (large_Ree_exact_native_order_and_prime_factor_exhaustion a K hK).1
   have hmod3 : (2 ^ (2 * a + 1)) % 3 = 2 := by
-    rcases CFSG.RankThree.PartOne.BRANCH.two_pow_mod_three (2 * a + 1) with ⟨-, h⟩ | ⟨h, -⟩
+    rcases l3u3_inn_two_pow_mod_three (2 * a + 1) with ⟨-, h⟩ | ⟨h, -⟩
     · exact absurd h (by simp)
     · exact h
   have hQ2 : 2 ≤ 2 ^ (2 * a + 1) := by
@@ -264,7 +228,7 @@ theorem ggF4_graphField_rank_le_cube :
         ∀ E : Subgroup G, E ≤ G₀ ⊓ Subgroup.centralizer {s} → IsElemAbelian p E →
           Nat.card E ≤ p ^ 3 := by
   intro G _ _ n f ψ G₀ hcfg hf p hp hp2 s hs hsG hs2 E hEY hE
-  rcases ggF4_eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · exact ggF4_graphField_card_le
       (fun K _ _ _ m hK A hA _ => ggF4_ree_card_le_of_exponent_three hK A hA)
       hcfg hf hs hsG hs2 hEY hE

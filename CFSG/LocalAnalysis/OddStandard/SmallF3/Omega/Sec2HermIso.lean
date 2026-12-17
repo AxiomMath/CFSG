@@ -28,7 +28,7 @@ theorem exists_frame_iso (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
   set E0 := e.orthogonalGroupCongr with hE0
   have hp : E0 (omegaOrth 4) * E0 (omegaOrth 4) = piOrth Q := by
     rw [← map_mul, omegaOrth_mul_self, hE0, orthogonalGroupCongr_piOrth]
-  obtain ⟨c, hc⟩ := isConj_iff.mp (isConj_of_mul_self_eq_piOrth hQ hp hy)
+  obtain ⟨c, hc⟩ := isConj_iff.mp (aux_isConj hQ hp hy)
   refine ⟨E0.trans (MulAut.conj c), ?_, fun g => ?_⟩
   · exact hc
   · have hΩ := mem_omegaGroup_orthogonalGroupCongr_iff (hermForm_nondegenerate 4) hQ h2 e g

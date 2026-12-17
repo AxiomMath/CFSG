@@ -142,12 +142,6 @@ section Fix
 
 variable {L : Type} [Field L] {ν : ℕ}
 
-theorem conjSLn_injective (W : GL (Fin ν) L) : Function.Injective (conjSLn W) := by
-  intro X Y h
-  have := congrArg (conjSLn W⁻¹) h
-  rwa [← conjSLn_mul_apply, ← conjSLn_mul_apply, inv_mul_cancel, conjSLn_one_apply,
-    conjSLn_one_apply] at this
-
 theorem commutator_fix_of_conj {F' τ : SL(ν, L) →* SL(ν, L)} (W : GL (Fin ν) L)
     (hW : ∀ X, F' (conjSLn W X) = conjSLn W (τ X)) {C K : Subgroup SL(ν, L)}
     (hC : ∀ X, X ∈ C ↔ τ X = X) (hK : ∀ Y, Y ∈ K ↔ F' Y = Y) (hCperf : ⁅C, C⁆ = C) :
@@ -157,10 +151,10 @@ theorem commutator_fix_of_conj {F' τ : SL(ν, L) →* SL(ν, L)} (W : GL (Fin �
     constructor
     · intro hY
       refine ⟨conjSLn W⁻¹ Y, (hC _).2 ?_, ?_⟩
-      · apply conjSLn_injective W
-        rw [← hW, ← conjSLn_mul_apply, mul_inv_cancel, conjSLn_one_apply]
+      · apply Seitz.TrialityOdd.Inner.conjSLn_injective W
+        rw [← hW, ← RankThree.Classical2.conjSLn_mul, mul_inv_cancel, RankThree.Classical2.conjSLn_one]
         exact (hK Y).1 hY
-      · rw [← conjSLn_mul_apply, mul_inv_cancel, conjSLn_one_apply]
+      · rw [← RankThree.Classical2.conjSLn_mul, mul_inv_cancel, RankThree.Classical2.conjSLn_one]
     · rintro ⟨Z, hZ, rfl⟩
       rw [hK, hW, (hC Z).1 hZ]
   rw [hKC, ← Subgroup.map_commutator, hCperf]
@@ -274,7 +268,7 @@ theorem unitary_class_quasisimple {ta : Fin Tag.E6.rank → Lˣ}
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom ta) i :=
     le_antisymm (hf2 hCq.1) hf1
   rw [← hRf]
-  exact CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_range_of_ker_le_center hCq f hfker
+  exact GH74.Generic.S1.isQuasisimple_range_of_ker hCq f hfker
 
 end Class
 

@@ -8,16 +8,9 @@ public section
 namespace CFSG.GH74.GLS.C3.Layer1.Back
 
 open Subgroup CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1.U1a
-open CFSG.GH74.GLS.C3.Layer1.Back.Setup91 (mem_pPrimeCoreOf_iff)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {L M : Subgroup G}
-
-theorem inducedQuotAut_mk (K : Subgroup G) (N : Subgroup ↥K) [N.Characteristic]
-    (x : normalizer (K : Set G)) (k : ↥K) :
-    inducedQuotAut K N x (QuotientGroup.mk k) =
-      QuotientGroup.mk ⟨(x : G) * k * (x : G)⁻¹, (mem_normalizer_iff.1 x.2 k).1 k.2⟩ :=
-  rfl
 
 @[expose] noncomputable def actHom (hLM : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L) :
     ↥M →* MulAut (kBar L) where
@@ -57,12 +50,12 @@ theorem actHom_eq_one_iff_commutator_mem (hLM : ∀ m ∈ M, ∀ l ∈ L, m * l 
   · intro h k hk
     have h1 := actHom_mk hLM m ⟨k, hk⟩
     rw [h, MulAut.one_apply, QuotientGroup.eq_iff_div_mem, hdiv] at h1
-    exact mem_pPrimeCoreOf_iff.2 ⟨_, h1⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨_, h1⟩
   · intro h
     ext x
     induction x using QuotientGroup.induction_on with | H l => ?_
     rw [actHom_mk, MulAut.one_apply, eq_comm, QuotientGroup.eq_iff_div_mem, hdiv]
-    obtain ⟨_, hc⟩ := mem_pPrimeCoreOf_iff.1 (h l l.2)
+    obtain ⟨_, hc⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 (h l l.2)
     exact hc
 
 theorem actHom_ker (hLM : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L) :

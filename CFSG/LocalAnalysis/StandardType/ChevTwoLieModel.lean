@@ -73,11 +73,6 @@ theorem blueprintLieModel_of_modelsLieModel {S : Type} [Group S] {t : StatedLieT
   · exact .inl ⟨ht, h⟩
   · exact absurd hd (not_namesTag_of_mem_classicalTags ht)
 
-theorem card_galoisField_two {f : ℕ} (hf : f ≠ 0) :
-    Nat.card (GaloisField 2 f) = 2 ^ f := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact GaloisField.card 2 f hf
-
 section Exceptional
 
 
@@ -87,7 +82,7 @@ theorem untwistedChevalleyModel_of_bridge {S : Type} [Group S] {τ : Tag}
     (e : S ≃* ValidLieTypeIndex.Group ⟨c q, hv⟩) :
     UntwistedChevalleyModel S τ (2 ^ q.exponent) := by
   have hK : Nat.card (GaloisField 2 q.exponent) = 2 ^ q.exponent :=
-    card_galoisField_two q.exponent_pos.ne'
+    RankThree.PartTwo.Sec13.KF135Chev2.card_galoisField_two q.exponent_pos.ne'
   obtain ⟨b⟩ := hB q hv (GaloisField 2 q.exponent) (by rw [hK, PrimePower.card_def, hp])
   exact ⟨GaloisField 2 q.exponent, inferInstance, inferInstance, hK, ⟨e.trans b.symm⟩⟩
 
@@ -100,7 +95,7 @@ theorem twistedChevalleyModel_of_bridge {S : Type} [Group S] {t : TwistTag}
   have hto : 0 < t.order := by cases t <;> decide
   let K := GaloisField 2 (q.exponent * t.order)
   have hK : Nat.card K = (2 ^ q.exponent) ^ t.order := by
-    rw [card_galoisField_two (Nat.mul_ne_zero q.exponent_pos.ne' hto.ne'), pow_mul]
+    rw [RankThree.PartTwo.Sec13.KF135Chev2.card_galoisField_two (Nat.mul_ne_zero q.exponent_pos.ne' hto.ne'), pow_mul]
   let σ : K →+* K := iterateFrobenius K 2 q.exponent
   have hσ : ∀ x : K, σ x = x ^ (2 ^ q.exponent) := fun _ => rfl
   obtain ⟨b⟩ := hB q hv K (by rw [hK, PrimePower.card_def, hp]) σ
@@ -111,7 +106,7 @@ theorem suzukiModel_of_valid {S : Type} [Group S] (m : ℕ) (hv : (LieTypeIndex.
     (e : S ≃* ValidLieTypeIndex.Group ⟨.suzuki m, hv⟩) : SuzukiModel S 2 (2 * m + 1) := by
   have hm : 1 ≤ m := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
   have hK : Nat.card (GaloisField 2 (2 * m + 1)) = 2 ^ (2 * m + 1) :=
-    card_galoisField_two (by omega)
+    RankThree.PartTwo.Sec13.KF135Chev2.card_galoisField_two (by omega)
   exact ⟨rfl, m, hm, GaloisField 2 (2 * m + 1), inferInstance, inferInstance, rfl, hK,
     ⟨e.trans ((CFSG.BenderSuzuki.Catalog.groupEquivSuzukiMatrixGroup hv).trans
       (CFSG.ShultStronglyClosedTI.SuzukiModel.suzukiGroupEquivSuzukiMatrixGroup hK).symm)⟩⟩
@@ -120,14 +115,14 @@ theorem reeTitsModel_of_reeF4 {S : Type} [Group S] (a : ℕ) (hv : (LieTypeIndex
     (e : S ≃* ValidLieTypeIndex.Group ⟨.reeF4 a, hv⟩) : ReeTitsModel S .twistedF4 2 (2 * a + 1) := by
   have ha : 1 ≤ a := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
   let K := GaloisField 2 (2 * a + 1)
-  have hK : Nat.card K = 2 ^ (2 * a + 1) := card_galoisField_two (by omega)
-  have : CharP K 2 := CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow hK
+  have hK : Nat.card K = 2 ^ (2 * a + 1) := RankThree.PartTwo.Sec13.KF135Chev2.card_galoisField_two (by omega)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hhalf : (ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent = a :=
     SuzukiReeIndex.halfExponent_reeF4 a hv
   have hcard : Nat.card K =
       2 ^ (2 * (ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent + 1) := by
     rw [hhalf, hK]
-  obtain ⟨e₁⟩ := CFSG.TauCetiBridge.reeF4_candidate_equiv_of_card (ReeF4LieIndex.of a hv) hcard
+  obtain ⟨e₁⟩ := RankThree.PartOne.KF132.nonempty_candidate_equiv_reeF4_of_card (ReeF4LieIndex.of a hv) hcard
   rw [hhalf] at e₁
   have e₂ : S ≃* CFSG.Blueprint.DerivedCentralQuotient
       (reeFixedGroup .F4 K reeF4Perm fun i => if i ∈ reeF4Long then 2 ^ a else 2 ^ (a + 1)) :=

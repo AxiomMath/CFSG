@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQCoreA3TransitiveCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245BaumannA3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBaumann
 public import CFSG.Quasithin.Background.C1GNNotation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -70,7 +71,7 @@ theorem two_local_rank_actual_A3_pushing_family_common_normal_subgroup
     · exact (hcent k i (Ne.symm hik)).trans ((centralizer_le
         (SetLike.coe_subset_coe.mpr (hdata i).2.1)).trans (centralizer_le_normalizer _))
   have hRU : R ≤ normalizer (U : Set G) := by
-    refine LieType.Steinberg.le_normalizer_of_map_conj_le fun t ht => ?_
+    refine le_normalizer_of_forall_map_conj_le fun t ht => ?_
     rw [hUdef, Subgroup.map_iSup]
     refine iSup_le fun i => ?_
     obtain ⟨j, hj⟩ := hperm t⁻¹ (inv_mem (hRT ht)) i
@@ -82,7 +83,7 @@ theorem two_local_rank_actual_A3_pushing_family_common_normal_subgroup
     exact le_iSup (fun i => blockQ (Kf i)) j
   have hUKR : U ≤ (⨆ i, Kf i) ⊔ R := (iSup_mono fun i => (hdata i).2.1).trans le_sup_left
   have hU2 : IsPGroup 2 U := fun x => ⟨1, Subtype.ext (by simpa using hUe.2 x x.2)⟩
-  have hUR : U ≤ R := (le_pCoreOf_of_normalizes hUKR (sup_le (iSup_le hKU) hRU) hU2).trans
+  have hUR : U ≤ R := (GroupTheory.le_pCoreOf_of_le_normalizer' hUKR (sup_le (iSup_le hKU) hRU) hU2).trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hRsyl)
   have hJeq : Setup.Campbell.elemThompsonIn 2 R = thompsonJ R :=
     elemThompson_map_subtype_eq_thompsonJ R
@@ -112,7 +113,7 @@ theorem two_local_rank_actual_A3_pushing_family_common_normal_subgroup
       exact (mem_centralizer_iff.mp (hcent i j (Ne.symm hij) ha) b hb').symm
   have hSR : Setup.Campbell.elemBaumannIn 2 R ≤ R := Setup.Campbell.elemBaumannIn_le 2 R
   have hSM : M ≤ normalizer (Setup.Campbell.elemBaumannIn 2 R : Set G) := by
-    refine hRM.trans (normalizer_le_normalizer_of_characteristic hSR ?_)
+    refine hRM.trans (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hSR ?_)
     rw [hSeq]
     exact C1GN.characteristic_baum R
   obtain ⟨hr2, -, hR1, hRe, hRS, hN⟩ := two_local_rank_transitive_A3_family_common_normal_core

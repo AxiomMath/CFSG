@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTriD4TwoRow.FieldComp
 public import CFSG.LocalAnalysis.StandardType.GGIrred937CompLemmas
 public import CFSG.LocalAnalysis.StandardType.GGTriD4KnownInputsModel
 public import CFSG.Mathlib.GroupTheory.SylowConj
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -192,7 +193,7 @@ theorem ggTriD4TwoModelFacts_holds :
     GGTriD4TwoModelFacts := by
   intro K _ _ hK hs hna
   obtain ⟨e⟩ := nonempty_triD4Two_equiv_d4P hK
-  have hZR := center_eq_bot_of_simple hs hna
+  have hZR := center_eq_bot_of_simple' hs hna
   have hZP : Subgroup.center d4P = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -212,7 +213,7 @@ theorem ggTriD4TwoModelFacts_holds :
     (MulAut.congr ε.symm).bijective.comp (d4G_conjNormal_bijective hZP)
   have hI : GGTriD4ID 1 K = Set.range (MulAut.conj : GGTriD4R 1 K →* MulAut (GGTriD4R 1 K)) :=
     ggTriD4InnDiagInput_holds 1 le_rfl K hK hs
-  have hrkR := ggTriD4_card_le_of_isElemAbelian 1 le_rfl K hK hs
+  have hrkR := ggTriD4_card_le_of_isElemAbelian_aux 1 le_rfl K hK hs
   have hrk : ∀ E : Subgroup (Equiv.Perm (Fin 2457)), E ≤ d4P → IsElemAbelian 3 E →
       Nat.card E ≤ 9 := by
     intro E hEP hE

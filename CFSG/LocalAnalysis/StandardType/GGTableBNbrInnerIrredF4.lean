@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylExcPlusLargeF4
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylFrameIrredF
 import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylPlusLiftSL2
 import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTwE6Split
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.Chevalley.RankOneGaussian
 
 public section
 
@@ -18,22 +20,6 @@ private theorem moveTableF4_connected :
   decide +kernel
 
 section Main
-
-private theorem exists_conj_rho_F4_move
-    {K : Type} [Field K] [CharP K 2] (i : Fin 4) :
-    ∃ g : adjointGroup .F4 K, ∀ A : SL2 K,
-      g * TableBF4Two.rho K i A * g⁻¹ =
-        TableBF4Two.rho K (ExcPlusLargeF4.moveTableF4 i).1 A := by
-  obtain ⟨hne, hroot⟩ := ExcPlusLargeF4.moveTableF4_spec i
-  refine ⟨⟨wordRep .F4 K (ExcPlusLargeF4.moveTableF4 i).2, ?_⟩, fun A => ?_⟩
-  · refine Subgroup.list_prod_mem _ fun x hx => ?_
-    obtain ⟨k, -, rfl⟩ := List.mem_map.1 hx
-    exact weylElt_mem_adjointGroup k 1
-  · apply Subtype.ext
-    have h := wordRep_conj_rootSL2 (τ := .F4) (L := K)
-      (TableBF4Two.isRoot_orthRoot i) (ExcPlusLargeF4.moveTableF4 i).2 A
-    rw [CFSG.LieType.Chevalley.wordProd_smul, hroot] at h
-    simpa [TableBF4Two.coe_rho] using h
 
 theorem ggSCWeylIrred_F4Plus_largePrime
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
@@ -60,7 +46,7 @@ theorem ggSCWeylIrred_F4Plus_largePrime
     · exact hp2 rfl
     · exact hp3 rfl
   have := TableBF4.finite_recipeGroup (K := K)
-  have he := ExcFramesHalf.orderOf_eq_two_of_dvd_add_one hp hp2 hpq
+  have he := orderOf_natCast_eq_two_of_dvd_add_one hp hp2 hpq
   set e := TableBF4.recipeEquiv K with he_def
   have hT : SylowTorus (TableBF4.RecipeGroup K) p 4 :=
     (OrdPInnerExc.sylowTorus_F4_two K hp hp3' he).of_mulEquiv e.symm
@@ -76,7 +62,7 @@ theorem ggSCWeylIrred_F4Plus_largePrime
     rw [← pow_succ', Nat.sub_add_cancel hp.one_le, ← hs]
     exact pow_orderOf_eq_one s
   have hZ : Disjoint (Subgroup.zpowers s) (Subgroup.center (SL2 K)) := by
-    rw [ggSL2Center_eq_bot_of_charTwo]
+    rw [ComponentClassification.AS81.center_SL2_eq_bot_of_charTwo]
     exact disjoint_bot_right
   refine ggSCWeylIrred_of_sylowTorus_frameF hp (-1) hu s n hs hn' hZ hT
     (fun i => e.symm.toMonoidHom.comp (TableBF4Two.rho K i)) (fun i => ?_)

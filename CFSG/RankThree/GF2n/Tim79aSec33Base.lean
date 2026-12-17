@@ -66,15 +66,6 @@ theorem commute_conj_of_mem_Ycomm (hc : MinCex M V Q P H) {y : G} (hy : y ∈ Yc
 
 end MinCex
 
-theorem card_aof_eq {V H : Subgroup G} {y : G} (hy : y ∈ H) :
-    Nat.card ↥(Aof V H y) = Nat.card ↥(V ⊓ wOf V H) := by
-  have hW : conjSubgroup y (wOf V H) = wOf V H :=
-    mem_normalizer_iff_conjSubgroup_eq.mp (H_le_normalizer_wOf V H hy)
-  have e : Aof V H y = conjSubgroup y (V ⊓ wOf V H) := by
-    rw [conjSubgroup_inf, hW]
-    rfl
-  rw [e, card_conjSubgroup]
-
 namespace MinCex
 
 variable {M V Q P H : Subgroup G} [Finite G]
@@ -106,7 +97,7 @@ theorem aof_le_P (hs : Sec3Setup M V Q P H) {y : G} (hy : y ∈ Ycomm V H) : Aof
   have hc : MinCex M V Q P H := hs.setup.mc.toMinCex
   obtain ⟨g, hgX, hg⟩ := hc.exists_noncomm_conj hs.setup.data
   have hdec := (hs.concl.1 g hgX hg).2.1
-  obtain ⟨v, hvV, hvW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨v, hvV, hvW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   intro α hα
   exact hc.mem_P_of_commute_of_dec hg hdec v hvV hvW α hα.2
     (hc.commute_conj_of_mem_Ycomm hy v hvV α hα.1)

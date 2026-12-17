@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotBlocks
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotTorus
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.LieType.CurtisTits.SpecialLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -23,7 +25,7 @@ theorem largeEvenLayer_eq_of_commutator_mem {H D : Subgroup G} (hDH : D ≤ H)
     (hcomm : ∀ g ∈ H, ∀ h ∈ H, g * h * g⁻¹ * h⁻¹ ∈ D) (hD : CFSG.IsQuasisimple D) :
     LargeEvenLayer H = D ∧ IsComponentOf D H := by
   have hcompD : IsComponentOf D H := by
-    refine ⟨hDH, IsSubnormal.step hDH ?_ (IsSubnormal.refl H), (isQuasisimple_iff _).mpr hD⟩
+    refine ⟨hDH, IsSubnormal.step hDH ?_ (IsSubnormal.refl H), (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hD⟩
     rw [Subgroup.normal_subgroupOf_iff hDH]
     intro d g hd hg
     have h1 := hcomm g hg d (hDH hd)
@@ -32,7 +34,7 @@ theorem largeEvenLayer_eq_of_commutator_mem {H D : Subgroup G} (hDH : D ≤ H)
     exact D.mul_mem h1 hd
   have hle : ∀ K' : Subgroup G, IsComponentOf K' H → K' ≤ D := by
     intro K' hK'
-    have hK'q : CFSG.IsQuasisimple K' := (isQuasisimple_iff _).mp hK'.2.2
+    have hK'q : CFSG.IsQuasisimple K' := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK'.2.2
     have hK'perf : ⁅K', K'⁆ = K' := Subgroup.isPerfect_iff.1 hK'q.1
     rw [← hK'perf, Subgroup.commutator_le]
     intro g hg h hh
@@ -60,7 +62,7 @@ theorem spTorusSt_eq_diagSp (hζ : ζ ^ p = 1) (f : Fin n → Multiplicative (ZM
     spTorusSt (K := K) hζ f = diagSp K n (fun i => zmodPowHom hζ (f i)) := by
   apply CFSG.LieType.Universal.Symplectic.SpExtras.mat_injective
   rw [mat_diagSp, CFSG.LieType.Universal.Symplectic.SpExtras.mat_apply, coe_spTorusSt,
-    spTorusGL_apply, TauCeti.diagGL_coe]
+    spTorusGL_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   funext x
   rcases x with i | i <;> rfl
@@ -125,22 +127,6 @@ open CFSG.SeitzReduction.SymplecticPilot CFSG.Assembly.LowTwoRank
 
 variable {K : Type} [Field K]
 
-theorem map_centralizer_singleton {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set H) := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
-    show e z * e x = e x * e z
-    rw [← map_mul, ← map_mul, hz]
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, hy]
-
 theorem four_le_card_of_dvd [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card K - 1) : 4 ≤ Nat.card K := by
   have h3 : 3 ≤ p := lt_of_le_of_ne hp.two_le (Ne.symm hp2)
@@ -176,7 +162,7 @@ theorem ggEndNodeElt_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) 
     rw [hA₁, ← Nat.card_congr ((A.map e.toMonoidHom).equivMapOfInjective
       _ (LargeEvenSpGroup K (n + 1)).subtype_injective).toEquiv,
       ← Nat.card_congr (A.equivMapOfInjective _ e.injective).toEquiv]
-  obtain ⟨P, hP, hconj⟩ := exists_conj_eq_range_spTorusGL hp2 (natCast_ne_zero_of_charTwo hp hp2)
+  obtain ⟨P, hP, hconj⟩ := exists_conj_eq_range_spTorusGL hp2 (natCast_ne_zero_of_odd hp hp2)
     hζo hζ (Subgroup.map_subtype_le _) hA₁e (hcard₁ ▸ hr)
   set Pg : LargeEvenSpGroup K (n + 1) := ⟨P, hP⟩ with hPg
   set Φ : LargeEvenProj (LargeEvenSpGroup K (n + 1)) ≃* StatedSp (n + 1) K :=
@@ -227,7 +213,7 @@ theorem ggEndNodeElt_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) 
     (isQuasisimple_complSp hK4 hn 0)
   have hCa : Subgroup.centralizer ({a} : Set (LargeEvenProj (LargeEvenSpGroup K (n + 1)))) =
       (Subgroup.centralizer ({t₁} : Set (StatedSp (n + 1) K))).map Φ.symm.toMonoidHom := by
-    rw [map_centralizer_singleton, ← hΦa, MulEquiv.symm_apply_apply]
+    rw [map_centralizer_singleton_eq, ← hΦa, MulEquiv.symm_apply_apply]
   have hLa : LargeEvenLayer (Subgroup.centralizer ({a} : Set (LargeEvenProj (LargeEvenSpGroup K
       (n + 1))))) = (complSp K (0 : Fin (n + 1))).map Φ.symm.toMonoidHom := by
     rw [hCa, largeEvenLayer_map_of_injective _ Φ.symm.injective, hlay]
@@ -238,7 +224,7 @@ theorem ggEndNodeElt_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) 
     rw [h3, orderOf_one] at hζo
     exact hp.one_lt.ne hζo
   · rw [hLa, hCa]
-    exact isComponentOf_map_of_injective _ Φ.symm.injective hcompS
+    exact E6ThreeModel.isComponentOf_map_of_injective _ Φ.symm.injective hcompS
   · rw [hLa]
     constructor
     · intro hcomm

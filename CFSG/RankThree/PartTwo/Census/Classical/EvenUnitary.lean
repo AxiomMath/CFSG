@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenFlags
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -26,7 +27,7 @@ theorem coprime_card_two_of_pow_three {G : Type*} [Group G] [Finite G]
 theorem det_natRep_statedSU (h : UnitaryFieldData 2 f K) {n : ℕ} (g : StatedSU n (2 ^ f) K) :
     LinearMap.det (natRep (StatedSU n (2 ^ f) K) g) = 1 := by
   change LinearMap.det (Matrix.toLin' ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) = 1
-  rw [LinearMap.det_toLin']
+  rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
   exact ((mem_unitarySU_iff h).mp g.2).1
 
 theorem exists_natRep_eq_smul {n : ℕ} {H : Subgroup (GL (Fin n) K)} {z : H}
@@ -36,17 +37,6 @@ theorem exists_natRep_eq_smul {n : ℕ} {H : Subgroup (GL (Fin n) K)} {z : H}
   rw [natRep_apply, ← hc, GeneralLinearGroup.coe_scalar, scalar_apply]
   funext i
   simp [mulVec_diagonal]
-
-theorem statedScalars_subgroupOf_le_center {n : ℕ} (H : Subgroup (GL (Fin n) K)) :
-    (StatedScalars (Fin n) K).subgroupOf H ≤ Subgroup.center H := by
-  intro z hz
-  obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.mp hz
-  have hcen : (z : GL (Fin n) K) ∈ Subgroup.center (GL (Fin n) K) := by
-    rw [GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨c, hc⟩
-  rw [Subgroup.mem_center_iff]
-  intro g
-  exact Subtype.ext ((Subgroup.mem_center_iff.mp hcen) g)
 
 theorem pow_eq_one_of_mem_statedScalars (h : UnitaryFieldData 2 f K) {n : ℕ}
     {z : StatedSU n (2 ^ f) K}
@@ -117,7 +107,7 @@ theorem localRank_three_statedSU_three_le [Finite K] (h : UnitaryFieldData 2 f K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := StatedSU 3 (2 ^ f) K
   set Z := (StatedScalars (Fin 3) K).subgroupOf H
-  have hZc : Z ≤ Subgroup.center H := statedScalars_subgroupOf_le_center H
+  have hZc : Z ≤ Subgroup.center H := LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center H
   have hZ3 : Nat.Coprime (Nat.card Z) 2 :=
     coprime_card_two_of_pow_three fun z => Subtype.ext (pow_eq_one_of_mem_statedScalars h z.2)
   refine localRank_quotient_le_of_central Z hZc hZ3 Nat.prime_three

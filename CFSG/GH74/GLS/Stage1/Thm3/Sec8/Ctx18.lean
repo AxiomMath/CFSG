@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx17
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx15
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -27,7 +30,7 @@ theorem card_A (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity
     exact this
   have hVc : Nat.card ↥(conjugate (Vof S K₁ W₂) h) = 2 ^ k := by rw [conjugate_card, hk]
   have h1 := M.card_sup_mul_card_inf (A := Vof S K₁ W₂) (B := conjugate (Vof S K₁ W₂) h)
-    (M.le_normalizer_of_commute (hs.V₁V_comm hII hq hrec))
+    (le_normalizer_of_elementwise_commute (hs.V₁V_comm hII hq hrec))
   rw [hVV, Subgroup.card_bot, mul_one, hk, hVc] at h1
   exact h1
 
@@ -93,7 +96,7 @@ theorem relIndex_W₀_S1 (hII : II4_4_4_center) (hq : II4_4_quat)
   refine Basic.relIndex_eq_two_of_mul (s₀ := y₁) hy₁S1 (fun h' => hy₁W h'.1) ?_
   intro b hb hbW
   have hbW' : b ∉ Wsub S U := fun h' => hbW ⟨h', hb⟩
-  exact ⟨hs.not_mem_W_mul hII (S1_le_S hb) hy₁P.1 hbW' hy₁W, mul_mem hb hy₁S1⟩
+  exact ⟨hs.not_mem_W_mul hII (Sec7.Cfg7.S1_le_S hb) hy₁P.1 hbW' hy₁W, mul_mem hb hy₁S1⟩
 
 theorem card_S1_e1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (he : (Pz S z).relIndex (S1 S K₁) = 2) {k : ℕ}
@@ -116,13 +119,13 @@ theorem A_relIndex_W₀ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_re
     (Aof S K₁ W₂ h).relIndex (Wsub S U ⊓ S1 S K₁) = 2 := by
   have hr2 := hs.relIndex_W₀_S1 hII hq hy₁P hy₁inv
   have hmul : Nat.card ↥(Wsub S U ⊓ S1 S K₁) * (Wsub S U ⊓ S1 S K₁).relIndex (S1 S K₁) =
-      Nat.card ↥(S1 S K₁) := Basic.card_mul_relIndex_of_le inf_le_right
+      Nat.card ↥(S1 S K₁) := ComponentClassification.AutL2Facts.card_mul_relIndex inf_le_right
   rw [hr2, hs.card_S1_e1 hII hq hrec he hk] at hmul
   have hAc := hs.card_A hII hq hrec hk
   have hAW : Aof S K₁ W₂ h ≤ Wsub S U ⊓ S1 S K₁ :=
     le_inf (hs.A_le_W hII hq hrec hk2 hk) (hs.A_le_S1 hII hq hrec)
   have h2 : Nat.card ↥(Aof S K₁ W₂ h) * (Aof S K₁ W₂ h).relIndex (Wsub S U ⊓ S1 S K₁) =
-      Nat.card ↥(Wsub S U ⊓ S1 S K₁) := Basic.card_mul_relIndex_of_le hAW
+      Nat.card ↥(Wsub S U ⊓ S1 S K₁) := ComponentClassification.AutL2Facts.card_mul_relIndex hAW
   have hpos : 0 < 2 ^ k := by positivity
   have hWc : Nat.card ↥(Wsub S U ⊓ S1 S K₁) = 2 * (2 ^ k * 2 ^ k) := by
     nlinarith

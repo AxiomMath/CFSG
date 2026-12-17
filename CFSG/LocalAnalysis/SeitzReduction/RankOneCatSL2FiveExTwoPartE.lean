@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExTwoPart
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddTriality
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -43,10 +46,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 
 namespace FiveEx
 
-theorem commutator_self_le {M : Type} [Group M] (H : Subgroup M) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun _ h₁ _ h₂ =>
-    H.mul_mem (H.mul_mem (H.mul_mem h₁ h₂) (H.inv_mem h₁)) (H.inv_mem h₂)
-
 end FiveEx
 
 section Proofs
@@ -62,7 +61,7 @@ theorem two_pow_six_dvd_card_fixed_E6_or_graph {K : Type} [Field K] [Finite K] {
             diagramMap TwistTag.E6 K * (h : ModGL TwistTag.E6.tag K) *
               (diagramMap TwistTag.E6 K)⁻¹ * (rootDiagUnit TwistTag.E6.tag a)⁻¹ *
                 (g : ModGL TwistTag.E6.tag K)⁻¹ := by
-  have hf := one_le_of_card hK
+  have hf := one_le_of_card_eq_pow hK
   have hβ2 : β ^ 2 = 1 := hβ ▸ pow_orderOf_eq_one β
   have hKodd := odd_card hp hp2 hK
   have h1 : ∀ x : ModGL Tag.E6 K, Units.map (entrywiseHom (1 : K ≃+* K).toRingHom) x = x :=
@@ -131,14 +130,14 @@ theorem two_pow_six_dvd_card_fixed_E6_or_graph {K : Type} [Field K] [Finite K] {
           σ.toRingHom, hσc, ⟨MulEquiv.refl _⟩⟩)
       exact ((two_pow_six_dvd_card_of_lieModel (by decide) hp2 hL).trans
         (Subgroup.card_quotient_dvd_card _)).trans
-          (Subgroup.card_dvd_of_le (FiveEx.commutator_self_le _))
+          (Subgroup.card_dvd_of_le (sd_commutator_self_le _))
 
 open FiveEx in
 theorem involutionTwoPart_E7 {K : Type} [Field K] [Finite K] {p f k : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) (hk : k ≤ 6) (hinner : E7InnerTwoPartInput p f k) :
     InvolutionTwoPart (adjointGroup .E7 K) k := by
   intro β hβ
-  have hf := one_le_of_card hK
+  have hf := one_le_of_card_eq_pow hK
   have hβ2 : β ^ 2 = 1 := hβ ▸ pow_orderOf_eq_one β
   have h1 : ∀ x : ModGL Tag.E7 K, Units.map (entrywiseHom (1 : K ≃+* K).toRingHom) x = x :=
     fun x => Units.ext (entrywise_id _)
@@ -170,7 +169,7 @@ theorem two_pow_six_dvd_card_fixed_trialityD4_outer {J : Type} [Group J] {p f : 
     (hp : p.Prime) (hp2 : p ≠ 2) (hm : LieModel J .trialityD4 0 p f) (α : MulAut J)
     (hα : orderOf α = 2) (hαo : α ∉ (MulAut.conj : J →* MulAut J).range) :
     2 ^ 6 ∣ Nat.card (fixedSubgroup α) := by
-  have hadm := SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hm
+  have hadm := LieModel.admissible hm
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel J .D4 (p ^ f) := by
     rcases hm with ⟨ht, -⟩ | ⟨-, -, h⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
@@ -185,7 +184,7 @@ theorem two_pow_six_dvd_card_fixed_trialityD4_outer {J : Type} [Group J] {p f : 
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβo : β ∉ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∉ ComponentClassification.OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨-, hex, ⟨Θ, hΘ, -, hker, hinv⟩, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf M hM σ hσ
@@ -240,7 +239,7 @@ theorem two_pow_six_dvd_card_fixed_trialityD4_outer {J : Type} [Group J] {p f : 
       (fixSubfieldRestrict σ δ).toRingHom) ≃* ↥(trialityFieldImage σ δ) :=
     (graphFixedRootGroup TwistTag.D4 (fixSubfield δ)
       (fixSubfieldRestrict σ δ).toRingHom).equivMapOfInjective _ (baseChangeGL_injective _)
-  have hY := LieType.CurtisTits.lieModel_of_mulEquiv e₁
+  have hY := LieModel.of_mulEquiv e₁
     (ComponentClassification.CatLeafProof.lieModel_graphFixedRootGroup_trialityD4_odd hp hp2 he1
       hk' (fixSubfieldRestrict σ δ) (Or.inr hσ₀))
   rw [Nat.card_congr Ψ.toEquiv]

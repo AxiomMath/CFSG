@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7L5j
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5k
 public import CFSG.Quasithin.EmptyFaithful.S1421QA12Aut
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5i
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_13
 
 public section
 
@@ -63,7 +64,7 @@ theorem lemma12_7_5K31_of
   have hZ := isPGroup_center h31.2.2.2.2.1
   have h3 : 2 ≤ CFSG.pRank 3 (↥K ⧸ Subgroup.center ↥K) := by
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-    exact QA12.two_le_pRank_psl34 hpsl
+    exact Ch4.L4316.two_le_pRank_three_of_isPSL hpsl
   have hN := le_normalizer_of_isComponentOf (d.pRank_le_two (hV2 t ht)) hK hZ h3
   have hKt := d.conjClosure_eq hK hN hLK
   have hZeq := d.centerOf_eq hL34 hV2 hKq hZ hpsl hLK hVt

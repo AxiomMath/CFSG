@@ -10,6 +10,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.proposition_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.lemma_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.V.Semidirect
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 namespace CFSG
 end CFSG
@@ -655,7 +656,7 @@ private theorem proposition_2_induction_context_obligation
   let N : Subgroup G := R.map L.subtype
   have hNnormal : N.Normal := by
     dsimp [N]
-    exact External.hkt_map_characteristic_of_normal_normal L R
+    exact normal_map_subtype_of_characteristic L R
   let : N.Normal := hNnormal
   have hoddN : Odd (Nat.card (G ⧸ N)) := by
     have hRindex : Odd R.index := by

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -86,18 +87,6 @@ theorem IsSection.card_dvd [Finite B] (h : IsSection Y B) : Nat.card Y ∣ Nat.c
   obtain ⟨U, φ, hφ⟩ := h
   exact (Subgroup.card_dvd_of_surjective hφ).trans (Subgroup.card_subgroup_dvd_card U)
 
-theorem commutator_eq_top_of_simple [IsSimpleGroup Y] (hns : ¬ Group.IsSolvable Y) :
-    commutator Y = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Y) with h | h
-  · exfalso
-    apply hns
-    refine IsSimpleGroup.comm_iff_isSolvable.mp fun a b => ?_
-    have : ⁅a, b⁆ ∈ commutator Y :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h] at this
-    exact commutatorElement_eq_one_iff_mul_comm.mp (by simpa using this)
-  · exact h
-
 theorem exists_perfect_section [Finite B] [IsSimpleGroup Y] (hns : ¬ Group.IsSolvable Y)
     (h : IsSection Y B) : ∃ P : Subgroup B, Group.IsPerfect ↥P ∧ IsSection Y ↥P := by
   classical
@@ -105,7 +94,7 @@ theorem exists_perfect_section [Finite B] [IsSimpleGroup Y] (hns : ¬ Group.IsSo
     obtain ⟨U, φ, hφ⟩ := h
     exact ⟨_, U, rfl, φ, hφ⟩
   obtain ⟨U₀, hU₀, φ₀, hφ₀⟩ := Nat.find_spec hex
-  have hY := commutator_eq_top_of_simple hns
+  have hY := s12_commutator_eq_top_of_simple hns
   let C₀ : Subgroup ↥U₀ := commutator ↥U₀
   have hmap : C₀.map φ₀ = commutator Y := by
     have h1 := Subgroup.map_commutator (⊤ : Subgroup ↥U₀) ⊤ φ₀
@@ -131,3 +120,21 @@ theorem exists_perfect_section [Finite B] [IsSimpleGroup Y] (hns : ¬ Group.IsSo
   exact ⟨⊤, φ₀.comp (⊤ : Subgroup ↥U₀).subtype, hφ₀.comp (fun u => ⟨⟨u, trivial⟩, rfl⟩)⟩
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.K0
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open scoped commutatorElement
+
+public theorem isSection_of_injective {Y D B : Type*} [Group Y] [Group D] [Group B] (g : D →* B)
+    (hg : Function.Injective g) (h : IsSection Y D) : IsSection Y B := by
+  obtain ⟨U, φ, hφ⟩ := h
+  exact ⟨U.map g, φ.comp (U.equivMapOfInjective g hg).symm.toMonoidHom,
+    hφ.comp (U.equivMapOfInjective g hg).symm.surjective⟩
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.K0

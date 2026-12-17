@@ -23,22 +23,6 @@ open S35.Std S35.Fin
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 omit [Finite G] in
-theorem inf_eq_bot_of_card_two {Z V : Subgroup G} (hZ : Nat.card Z = 2) (h : ¬ Z ≤ V) :
-    Z ⊓ V = ⊥ := by
-  have : Fact (Nat.Prime (Nat.card Z)) := ⟨hZ ▸ Nat.prime_two⟩
-  rcases Subgroup.eq_bot_or_eq_top_of_prime_card ((Z ⊓ V).subgroupOf Z) with h1 | h1
-  · rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hx.1⟩ : ↥Z) ∈ (Z ⊓ V).subgroupOf Z := hx
-    rw [h1] at this
-    have h2 := Subgroup.mem_bot.mp this
-    have : x = 1 := congrArg Subtype.val h2
-    simp [this]
-  · exact absurd (fun x hx => by
-      have : (⟨x, hx⟩ : ↥Z) ∈ (Z ⊓ V).subgroupOf Z := by rw [h1]; trivial
-      exact (Subgroup.mem_inf.mp this).2) h
-
-omit [Finite G] in
 theorem relIndex_sup_eq_of_comm {A C Z : Subgroup G} (hA : IsMulCommutative A) (hC : C ≤ A)
     (hZ : Z ≤ A) : Z.relIndex (C ⊔ Z) = Z.relIndex C := by
   have : ((Z.subgroupOf A)).Normal := S34.normal_subgroupOf_of_comm hA Z
@@ -78,12 +62,6 @@ theorem zc_mul_self {D : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8) :
   calc g * zStd * g⁻¹ * (g * zStd * g⁻¹) = g * (zStd * zStd) * g⁻¹ := by group
     _ = 1 := by rw [h2]; group
 
-theorem relIndex_le_card' (X Y : Subgroup G) : X.relIndex Y ≤ Nat.card Y := by
-  have h := Subgroup.card_mul_index (X.subgroupOf Y)
-  have h1 : 0 < Nat.card (X.subgroupOf Y) := Nat.card_pos
-  unfold Subgroup.relIndex
-  nlinarith
-
 theorem card_bar_eq (hS : Sit H M S) {δ : Geo H M} (c : Ch.Chart δ) (hδ : vtype δ = false)
     {A : Subgroup G} (hA : A ≤ stab δ) : Nat.card (c.bar A) = (Qv δ).relIndex A := by
   have := Subgroup.relIndex_ker (K := A.subgroupOf (stab δ)) c.θ
@@ -103,7 +81,7 @@ theorem four_le_relIndex_Qv (hS : Sit H M S) {β α' : Geo H M} (hp : S34.PD β 
         ⟨⁅v, (u1 : G)⁆, hmem _ u1.2⟩ * ⟨⁅v, (u2 : G)⁆, hmem _ u2.2⟩ := by
       apply Subtype.ext
       show ⁅v, (u1 : G) * u2⁆ = ⁅v, (u1 : G)⁆ * ⁅v, (u2 : G)⁆
-      have hab := F7.isElemAbelian_comm (Vn_isElemAbelian hS α') u1.2 (hmem _ u2.2)
+      have hab := StandardType.a8nr_comm_of_mem (Vn_isElemAbelian hS α') u1.2 (hmem _ u2.2)
       calc ⁅v, (u1 : G) * u2⁆ = ⁅v, (u1 : G)⁆ * ((u1 : G) * ⁅v, (u2 : G)⁆ * (u1 : G)⁻¹) := by
             simp only [commutatorElement_def]; group
         _ = ⁅v, (u1 : G)⁆ * ⁅v, (u2 : G)⁆ := by rw [hab]; simp

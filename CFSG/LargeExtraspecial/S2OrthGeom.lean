@@ -2,6 +2,13 @@ module
 
 public import CFSG.LargeExtraspecial.OrthoF2Radical
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.LargeExtraspecial.OrthoF2Eichler
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -127,7 +134,7 @@ variable [FiniteDimensional (ZMod 2) V]
 
 theorem sup_perp_eq_top {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) :
     F ⊔ perp q F = ⊤ :=
-  ((LinearMap.BilinForm.isCompl_orthogonal_iff_disjoint (isRefl_polarBilin q)).mpr
+  ((LinearMap.BilinForm.isCompl_orthogonal_iff_disjoint (omegaA2_isRefl q)).mpr
     (disjoint_iff.mpr hF)).sup_eq_top
 
 theorem exists_mem_perp_sub_mem {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) (x : V) :
@@ -151,7 +158,7 @@ theorem exists_mem_perp_polar_eq_one (hq : q.polarBilin.Nondegenerate)
   obtain ⟨y, hy, hyv⟩ := exists_mem_perp_polar_eq hF x
   refine ⟨y, hy, ?_⟩
   rw [hyv v hv, polar_comm]
-  exact zmod2_eq_one_of_ne_zero hx
+  exact zmod_two_eq_one hx
 
 theorem exists_mem_perp_polar_eq_one_polar_eq_zero (hq : q.polarBilin.Nondegenerate)
     {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) {v w : V} (hv : v ∈ perp q F)
@@ -182,8 +189,8 @@ theorem exists_mem_perp_map_eq_one (hq : q.polarBilin.Nondegenerate)
   by_cases hqy : q y = 1
   · exact ⟨y, hy, hqy⟩
   refine ⟨v + y, Submodule.add_mem _ hv hy, ?_⟩
-  have hv' : q v = 0 := (zmod2_eq_zero_or_eq_one _).resolve_right hqv
-  have hy' : q y = 0 := (zmod2_eq_zero_or_eq_one _).resolve_right hqy
+  have hv' : q v = 0 := (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right hqv
+  have hy' : q y = 0 := (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right hqy
   rw [map_add_eq, hv', hy', polar_comm, hyv]
   decide
 
@@ -375,7 +382,7 @@ theorem eq_one_of_mem_pointRadical_of_apply_eq (hq : q.polarBilin.Nondegenerate)
   obtain ⟨u, hpu, rfl⟩ := (mem_pointRadical_iff hq hp0 hp).mp ht
   rw [eichler_apply_of_polar_eq_one hp hpu hpp₁, add_assoc, add_eq_left] at htp₁
   refine (eichler_eq_one_iff hq hp0 hp hpu).mpr ?_
-  rw [add_eq_zero_iff_eq_neg, vec_neg] at htp₁
+  rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at htp₁
   rw [htp₁]
   exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self p)
 
@@ -384,15 +391,6 @@ theorem pointRadical_inf_eq_bot (hq : q.polarBilin.Nondegenerate) {p p₁ : V} (
   rw [eq_bot_iff]
   rintro t ⟨ht, ht₁⟩
   exact (Subgroup.mem_bot).mpr (eq_one_of_mem_pointRadical_of_apply_eq hq hp0 hp hpp₁ ht ht₁.2.1)
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem eichler_comm {p p' : V} (hp : q p = 0) (hp' : q p' = 0) (hpp' : polar q p p' = 0) :
-    eichler q p p' = eichler q p' p := by
-  have hp'p : polar q p' p = 0 := by rw [polar_comm, hpp']
-  ext x
-  rw [eichler_apply_zmod2 hp hpp', eichler_apply_zmod2 hp' hp'p, hp, hp']
-  simp only [zero_mul, add_zero]
-  abel
 
 theorem mem_pointRadical_inf_of_orthogonal (hq : q.polarBilin.Nondegenerate) {p p' : V}
     (hp0 : p ≠ 0) (hp'0 : p' ≠ 0) (hpp' : p ≠ p') (hp : q p = 0) {t : V ≃ₗ[ZMod 2] V}
@@ -407,12 +405,12 @@ theorem mem_pointRadical_inf_of_orthogonal (hq : q.polarBilin.Nondegenerate) {p 
   rcases mem_span_singleton_iff.mp h with h0 | h0
   · left
     refine (eichler_eq_one_iff hq hp0 hp hpu).mpr ?_
-    rw [add_eq_zero_iff_eq_neg, vec_neg] at h0
+    rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at h0
     rw [h0]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self p)
   · right
     have hu : u = p' + (polar q x u + q u) • p := by
-      rw [← h0, add_assoc, vec_add_self, add_zero]
+      rw [← h0, add_assoc, f2_add_self, add_zero]
     rw [hu, CFSG.ClassicalGroups.Orthogonal.eichler_add_smul_self hp]
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -420,9 +418,23 @@ theorem eichler_mem_pointRadical_inf {p p' : V} (hp : q p = 0) (hp' : q p' = 0)
     (hpp' : polar q p p' = 0) : eichler q p p' ∈ pointRadical q p ⊓ pointRadical q p' := by
   have hp'p : polar q p' p = 0 := by rw [polar_comm, hpp']
   refine ⟨eichler_mem_pointRadical hp hpp', ?_⟩
-  rw [eichler_comm hp hp' hpp']
+  rw [GF2Type.Smith1980Orth.eichler_comm_of_singular hp hp' hpp']
   exact eichler_mem_pointRadical hp' hp'p
 
 end S2
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.GF2Type.Smith1979.W4Insp.OmegaA
+open Module
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.S2
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}
+
+public theorem mem_perp_bot (v : V) : v ∈ perp q (⊥ : Submodule (ZMod 2) V) := by
+  rw [perp_bot]
+  exact Submodule.mem_top
+
+end CFSG.GF2Type.Smith1979.W4Insp.OmegaA

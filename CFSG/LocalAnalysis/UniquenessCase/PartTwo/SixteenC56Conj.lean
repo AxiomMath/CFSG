@@ -50,7 +50,7 @@ theorem oDual_iff_oFirst_inv (n : ℕ) (M V₀ V : Subgroup G) (g : G) :
     rw [E3.conjSubgroup_conj_inv] at this
     exact this.symm
   have h3 : conjSubgroup V₀ g ⊓ M ≠ ⊥ ↔ V₀ ⊓ conjSubgroup M g⁻¹ ≠ ⊥ := by
-    rw [ne_eq, ne_eq, ← conjSubgroup_eq_bot_iff (g := g⁻¹), E3.conjSubgroup_inf,
+    rw [ne_eq, ne_eq, ← Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff (g := g⁻¹), E3.conjSubgroup_inf,
       E3.conjSubgroup_conj_inv]
   rw [h1, h2]
   simp only [h3]
@@ -89,10 +89,6 @@ theorem oneDual_iff_oneFirst_inv [Finite G] (M V₀ V : Subgroup G) (g : G) :
     E3.conjSubgroup_conj_inv, E3.conjSubgroup_centralizer, E3.conjSubgroup_inf,
     E3.conjSubgroup_conj_inv, cTilde_conjSubgroup, E3.conjSubgroup_conj_inv]
 
-private theorem conjSubgroup_sup (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊔ B) g = conjSubgroup A g ⊔ conjSubgroup B g :=
-  Subgroup.map_sup A B _
-
 theorem inCalO2_inv {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h : InCalO2 n M V₀ V g) :
     InCalO2 n M V₀ V g⁻¹ := by
   obtain ⟨⟨hF, hD⟩, hTF, hTD, hnp⟩ := h
@@ -107,7 +103,7 @@ theorem inCalO2_inv {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h : InCalO2 n M V
     have h1 : IsPGroup 2 ↥(conjSubgroup (V ⊔ conjSubgroup V g⁻¹) g) :=
       E3.isPGroup_conjSubgroup hp g
     have h2 : conjSubgroup (V ⊔ conjSubgroup V g⁻¹) g = V ⊔ conjSubgroup V g := by
-      rw [conjSubgroup_sup, E3.conjSubgroup_inv_conj, sup_comm]
+      rw [WeakClosure81.nineThree_conj_sup, E3.conjSubgroup_inv_conj, sup_comm]
     rwa [h2] at h1
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

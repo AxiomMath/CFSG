@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.ComponentExclusion
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.OffenderClosure
 public import CFSG.HardMathSupport.Meierfrankenfeld.Coordinator.FStar
 public import CFSG.Quasithin.H13.NQCatSubnormalCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -95,7 +98,7 @@ theorem exists_not_commute_pCore_three
       intro y hy
       by_cases hp2 : p = 2
       · subst hp2
-        have hle := CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal' (p := 2)
+        have hle := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2)
           (Subgroup.Normal.isSubnormal hDtn)
         rw [hO2'] at hle
         have hy1 : y = 1 := by simpa using hle hy
@@ -162,18 +165,6 @@ theorem le_centralizer_layer_of_forall_component {Γ : Type*} [Group Γ] {S : Su
   intro s hs
   exact (h K hK s hs k hk).symm
 
-theorem eq_one_of_isPGroup_two_of_odd {Γ : Type*} [Group Γ] {Q F : Subgroup Γ}
-    (hQ : IsPGroup 2 Q) (hF : Odd (Nat.card F)) {c : Γ} (hcQ : c ∈ Q) (hcF : c ∈ F) : c = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨c, hcQ⟩
-  have h1 : c ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h2 : orderOf c ∣ Nat.card F := by
-    have := orderOf_dvd_natCard (⟨c, hcF⟩ : F)
-    rwa [Subgroup.orderOf_mk] at this
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card F) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hF)
-  exact orderOf_eq_one_iff.mp
-    (Nat.Coprime.eq_one_of_dvd (hcop.coprime_dvd_left (orderOf_dvd_of_pow_eq_one h1)) h2)
-
 theorem exists_solvable_le_of_isFFStarOffender
     [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {X : Subgroup (MulAut W)} (hKX : CFSG.Open.IsKGroup ↥X)
@@ -221,7 +212,7 @@ theorem exists_solvable_le_of_isFFStarOffender
   have hFtsolv : Group.IsSolvable ↥Ft := by
     have := (CFSG.LocalCores.fitting_nilpotent (G := ↥X)).1
     infer_instance
-  have hFDsolv : Group.IsSolvable ↥(Ft ⊔ Dt) := CFSG.ABGLocalTools.isSolvable_sup_of_normal Ft Dt
+  have hFDsolv : Group.IsSolvable ↥(Ft ⊔ Dt) := isSolvable_sup_of_normal Ft Dt
   have hFDn : (Ft ⊔ Dt).Normal := inferInstance
   have hYtsolv : Group.IsSolvable ↥((Ft ⊔ Dt) ⊔ At) :=
     CFSG.Quasithin.B19Aux.isSolvable_sup_of_le_normalizer
@@ -275,7 +266,7 @@ theorem exists_solvable_le_of_isFFStarOffender
         have hc1 : (qX * f * qX⁻¹ * f⁻¹ : ↥X) = 1 := by
           have hFodd' : Odd (Nat.card (Ft.map X.subtype)) := by
             rwa [Subgroup.card_map_of_injective X.subtype_injective]
-          exact Subtype.ext (eq_one_of_isPGroup_two_of_odd hQ2 hFodd' hcQ ⟨_, hcF', rfl⟩)
+          exact Subtype.ext (eq_one_of_mem_of_isPGroup_of_odd hQ2 hFodd' hcQ ⟨_, hcF', rfl⟩)
         have : qX * f * qX⁻¹ = f := by
           calc qX * f * qX⁻¹ = qX * f * qX⁻¹ * f⁻¹ * f := by group
             _ = f := by rw [hc1, one_mul]

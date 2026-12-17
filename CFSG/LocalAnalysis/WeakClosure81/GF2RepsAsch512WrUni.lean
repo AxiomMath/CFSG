@@ -199,10 +199,10 @@ theorem wrModel_quotient_of_wreath (D : Subgroup S) [D.Normal] {u v τ c : S} {s
             simp only [_root_.mul_inv_rev, mul_assoc]
       rw [this]
       exact h2
-    have hcH : π c ∈ H := mem_sup_right (le_normalizer_map π (mem_map_of_mem π hcN))
+    have hcH : π c ∈ H := Subgroup.mem_sup_right (le_normalizer_map π (mem_map_of_mem π hcN))
     have hBH : ∀ g ∈ B, π g ∈ H := by
       intro g hg
-      refine mem_sup_left (centralizer_le_normalizer _ (centralizer_le
+      refine Subgroup.mem_sup_left (centralizer_le_normalizer _ (centralizer_le
         (SetLike.coe_subset_coe.mpr hZ) ?_))
       have hgc0 : Commute (u * v) g := (mem_centralizer_singleton_iff.mp (hB hg)).symm
       have hgc : Commute (π (u * v)) (π g) := hgc0.map π
@@ -320,7 +320,7 @@ theorem wrModel_psu (hU : UnitaryFieldData p f K) (hp2 : p ≠ 2) (h3 : p ^ f % 
   have hdet : (1 : Matrix (Fin 3) (Fin 3) K).det ≠ 0 := by rw [Matrix.det_one]; exact one_ne_zero
   obtain ⟨-, -, -, ⟨-, hQ2⟩, h3part, -⟩ :=
     odd_unitary_three_exact_coordinate_and_Sylow_models hU hp2 (G₀ := 1)
-      (CFSG.GH74.KGroups.L3Eps.bar_one_apply' hU) hdet D le_rfl
+      (Quasithin.SteinbergCD.bar_one_apply hU) hdet D le_rfl
   obtain ⟨⟨l, hl, hlo⟩, hall⟩ := h3part h3
   have hP1 : ctr hU.bar ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * 1 *
       ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by

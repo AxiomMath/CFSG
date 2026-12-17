@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.J4.QT2ASyl
+import Certificates.Kernel.J4Q.C4000
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -30,7 +32,7 @@ theorem chkWit_parts :
     (∀ k < 4, nocomm (qR 0) (powRows (y5R ()) (k + 1)) = true) ∧
     (∀ k < 6, nocomm (qR 0) (powRows (y7R ()) (k + 1)) = true) ∧
     (∀ k < 10, nocomm (qR 0) (powRows (y11R ()) (k + 1)) = true) := by
-  have h := chkWit_true
+  have h := CertificateChecks.KernelJ4Q.wit_ok
   unfold chkWit at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   obtain ⟨⟨⟨⟨hw, h1⟩, h2⟩, h3⟩, h4⟩ := h
@@ -45,7 +47,7 @@ variable (hM : MatFacts)
 include hM
 
 theorem yJ_notMem_Qz {n : ℕ} (hn : n < 27) (hn0 : n ≠ 0) : yJ n ∉ Qz := by
-  have h := chkNotQzY_true
+  have h := CertificateChecks.KernelJ4Q.notQzY_ok
   unfold chkNotQzY at h
   have h1 := List.all_eq_true.1 h n (List.mem_range.2 hn)
   rcases Bool.or_eq_true_iff.1 h1 with h2 | h2
@@ -75,7 +77,7 @@ theorem isPGroup_two_of_sylows
   ·
     refine not_dvd_card_of_sylow_sub 3 Cz Ycl M (Ycl_le_Cz hM) hMC
       (IsPGroup.of_card (n := 3) (by rw [card_Ycl hM]; norm_num)) ?_ hMn h3 hrM
-    have h := relIndex_mul_card_of_le (Ycl_le_Cz hM)
+    have h := FeitThompson.relIndex_mul_natCard (Ycl_le_Cz hM)
     rw [card_Ycl hM, hC] at h
     have : Ycl.relIndex Cz = 807403520 := by omega
     rw [this]
@@ -85,7 +87,7 @@ theorem isPGroup_two_of_sylows
     refine not_dvd_card_of_sylow_sub 5 Cz (Subgroup.zpowers y5J) M ?_ hMC ?_ ?_ hMn ?_ hrM
     · rw [Subgroup.zpowers_le]; exact hy.1
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy.2, pow_one])
-    · have h := relIndex_mul_card_of_le (C := Cz) (Y := Subgroup.zpowers y5J)
+    · have h := FeitThompson.relIndex_mul_natCard (A := Cz) (B := Subgroup.zpowers y5J)
         (by rw [Subgroup.zpowers_le]; exact hy.1)
       rw [Nat.card_zpowers, hy.2, hC] at h
       have : (Subgroup.zpowers y5J).relIndex Cz = 4359979008 := by omega
@@ -100,7 +102,7 @@ theorem isPGroup_two_of_sylows
     refine not_dvd_card_of_sylow_sub 7 Cz (Subgroup.zpowers y7J) M ?_ hMC ?_ ?_ hMn ?_ hrM
     · rw [Subgroup.zpowers_le]; exact hy.1
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy.2, pow_one])
-    · have h := relIndex_mul_card_of_le (C := Cz) (Y := Subgroup.zpowers y7J)
+    · have h := FeitThompson.relIndex_mul_natCard (A := Cz) (B := Subgroup.zpowers y7J)
         (by rw [Subgroup.zpowers_le]; exact hy.1)
       rw [Nat.card_zpowers, hy.2, hC] at h
       have : (Subgroup.zpowers y7J).relIndex Cz = 3114270720 := by omega
@@ -115,7 +117,7 @@ theorem isPGroup_two_of_sylows
     refine not_dvd_card_of_sylow_sub 11 Cz (Subgroup.zpowers y11J) M ?_ hMC ?_ ?_ hMn ?_ hrM
     · rw [Subgroup.zpowers_le]; exact hy.1
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy.2, pow_one])
-    · have h := relIndex_mul_card_of_le (C := Cz) (Y := Subgroup.zpowers y11J)
+    · have h := FeitThompson.relIndex_mul_natCard (A := Cz) (B := Subgroup.zpowers y11J)
         (by rw [Subgroup.zpowers_le]; exact hy.1)
       rw [Nat.card_zpowers, hy.2, hC] at h
       have : (Subgroup.zpowers y11J).relIndex Cz = 1981808640 := by omega

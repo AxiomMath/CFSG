@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79CentBasic
+public import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -87,7 +90,7 @@ theorem classGroup_ne_of_mem [Finite G] (hU : U ∈ classOf V Q γ) : classGroup
   intro h
   apply hUV
   have hle : U ≤ V := h ▸ le_classGroup_of_mem hU
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [hg, card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [hg, Stroth80.natCard_conjSubgroup])
 
 theorem classGroup_le (hVQ : V ≤ Q) : classGroup V Q γ ≤ Q := by
   refine (Subgroup.closure_le _).mpr ?_
@@ -98,17 +101,9 @@ theorem classGroup_le (hVQ : V ≤ Q) : classGroup V Q γ ≤ Q := by
 
 end Class
 
-theorem mem_iff_conj_of_normalizer {S : Subgroup G} {τ : G}
-    (h : τ ∈ Subgroup.normalizer (S : Set G)) (x : G) : x ∈ S ↔ τ * x * τ⁻¹ ∈ S :=
-  Subgroup.mem_normalizer_iff.mp h x
-
 theorem mem_iff_conj_inv_of_normalizer {S : Subgroup G} {τ : G}
     (h : τ ∈ Subgroup.normalizer (S : Set G)) (x : G) : x ∈ S ↔ τ⁻¹ * x * τ ∈ S := by
   simpa using Subgroup.mem_normalizer_iff.mp (inv_mem h) x
-
-theorem eq_one_of_conj_inv_eq_one {τ a : G} (h : τ⁻¹ * a * τ = 1) : a = 1 := by
-  calc a = τ * (τ⁻¹ * a * τ) * τ⁻¹ := by group
-    _ = 1 := by rw [h]; group
 
 namespace MulData
 
@@ -177,7 +172,7 @@ theorem natCard_V (D : MulData V U Q K) : Nat.card V = Nat.card K := by
     eq_one_of_conj_inv_eq_one (D.γ_inj _ ((mem_iff_conj_inv_of_normalizer hV a).mp ha) h)
   γ_surj := fun s => by
     obtain ⟨b, hb, hs⟩ := D.γ_surj s
-    refine ⟨τ * b * τ⁻¹, (mem_iff_conj_of_normalizer hV b).mp hb, ?_⟩
+    refine ⟨τ * b * τ⁻¹, (conclC_conj_mem hV b).mp hb, ?_⟩
     show D.γ (τ⁻¹ * (τ * b * τ⁻¹) * τ) = s
     rw [show τ⁻¹ * (τ * b * τ⁻¹) * τ = b by group]
     exact hs
@@ -200,7 +195,7 @@ theorem natCard_V (D : MulData V U Q K) : Nat.card V = Nat.card K := by
       ((mem_iff_conj_inv_of_normalizer hQ b).mp hb)
   t_surj := fun s => by
     obtain ⟨b, hb, hs⟩ := D.t_surj s
-    refine ⟨τ * b * τ⁻¹, (mem_iff_conj_of_normalizer hQ b).mp hb, ?_⟩
+    refine ⟨τ * b * τ⁻¹, (conclC_conj_mem hQ b).mp hb, ?_⟩
     show D.t (τ⁻¹ * (τ * b * τ⁻¹) * τ) = s
     rw [show τ⁻¹ * (τ * b * τ⁻¹) * τ = b by group]
     exact hs
@@ -269,14 +264,14 @@ theorem conjSubgroup_mem_classOf (hV : τ ∈ Subgroup.normalizer (V : Set G))
   refine ⟨⟨τ * g, by rw [hg, conjSubgroup_mul]⟩, ?_, ?_, D.conjData hV hQ, c * σ a⁻¹, σ, ?_, ?_⟩
   · intro x hx
     have h1 : τ⁻¹ * x * τ ∈ U := mem_conjSubgroup.mp hx
-    have h2 : τ * (τ⁻¹ * x * τ) * τ⁻¹ ∈ Q := (mem_iff_conj_of_normalizer hQ _).mp (hUQ h1)
+    have h2 : τ * (τ⁻¹ * x * τ) * τ⁻¹ ∈ Q := (conclC_conj_mem hQ _).mp (hUQ h1)
     rwa [show τ * (τ⁻¹ * x * τ) * τ⁻¹ = x by group] at h2
   · intro h
     apply hUV
     have h1 : conjSubgroup τ⁻¹ (conjSubgroup τ U) = U := by
       rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
     have h2 : conjSubgroup τ⁻¹ V = V :=
-      conjSubgroup_eq_self_iff.mpr (inv_mem hV)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (inv_mem hV)
     rw [← h1, h, h2]
   · exact mul_ne_zero hc (by simpa using ha)
   · intro v hv
@@ -291,7 +286,7 @@ theorem conj_mem_classGroup (hV : τ ∈ Subgroup.normalizer (V : Set G))
   induction hx using Subgroup.closure_induction with
   | mem x hx =>
     rcases hx with hx | hx
-    · exact V_le_classGroup ((mem_iff_conj_of_normalizer hV x).mp hx)
+    · exact V_le_classGroup ((conclC_conj_mem hV x).mp hx)
     · obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.mp hx
       refine le_classGroup_of_mem (conjSubgroup_mem_classOf hV hQ ha hγ hU) ?_
       exact mem_conjSubgroup.mpr
@@ -306,15 +301,6 @@ theorem conj_mem_classGroup (hV : τ ∈ Subgroup.normalizer (V : Set G))
 
 end Conj
 
-private theorem exists_ringEquiv_of_natCard_eq {K K' : Type} [Field K] [Field K'] [Finite K]
-    [Finite K'] (h : Nat.card K = Nat.card K') : Nonempty (K ≃+* K') := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype K' := Fintype.ofFinite K'
-  refine ⟨FiniteField.ringEquivOfCardEq ?_⟩
-  rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
-  exact h
-
 theorem Hyp79.commute_of_not_class [Finite G] {M V Q : Subgroup G}
     (H : Hyp79 M V Q) {n : ℕ} {U₀ : Subgroup G} (D₀ : MulData V U₀ Q (GaloisField 2 n))
     {U : Subgroup G} (hU : U ∈ classOf V Q D₀.γ) {U' : Subgroup G}
@@ -326,7 +312,7 @@ theorem Hyp79.commute_of_not_class [Finite G] {M V Q : Subgroup G}
   obtain ⟨-, hUQ, -, D, hD⟩ := hU
   obtain ⟨g', rfl⟩ := hU'g
   obtain ⟨n', -, ⟨D'⟩⟩ := H.exists_mulData hU'V hU'Q
-  obtain ⟨e⟩ := exists_ringEquiv_of_natCard_eq (K := GaloisField 2 n') (K' := GaloisField 2 n)
+  obtain ⟨e⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq (F := GaloisField 2 n') (F' := GaloisField 2 n)
     (D'.natCard_V.symm.trans D.natCard_V)
   obtain ⟨c, σ, hc, hcσ⟩ := MulData.compat_of_noncomm hUQ hU'Q D (D'.mapRingEquiv e)
     ⟨a, ha, b, hb, hab⟩

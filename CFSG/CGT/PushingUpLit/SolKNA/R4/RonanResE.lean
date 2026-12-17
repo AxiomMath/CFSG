@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinD2Leaves2
 public import CFSG.ClassicalInvolution.Q3.TL4LinkE2Hyp
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResOcta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem isPGroup {L : Subgroup X} (hL : L ∈ Φ) : IsPGroup 2 ↥L := by
   exact LinkE2.isPGroup_of_inO2_typeR h.typeR h.odd hL hu hQn hQ2 huQ
 
 theorem card_eq {L : Subgroup X} (hL : L ∈ Φ) : Nat.card ↥L = 2 ^ r := by
-  obtain ⟨e⟩ := h.typeR.quat L hL L (AlphaFr.E2A.isSylow2In_self (h.isPGroup hL))
+  obtain ⟨e⟩ := h.typeR.quat L hL L (Sec13.e15b_isSylow2In_self (h.isPGroup hL))
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   obtain ⟨k, hk⟩ : ∃ k, r = k + 2 := ⟨r - 2, by have := h.four_le; omega⟩
   rw [hk, Nat.add_sub_cancel, pow_add]
@@ -123,7 +124,7 @@ theorem cyc2_eq {K U U' : Subgroup X} (hK : K ∈ Φ) (hU : Cyc2 K U) (hU' : Cyc
     (h.sixteen_le hK)
 
 theorem cyc2_mem_USet {K U : Subgroup X} (hK : K ∈ Φ) (hU : Cyc2 K U) : U ∈ USet Φ :=
-  mem_USet_of_natCard hK (AlphaFr.E2A.isSylow2In_self (h.isPGroup hK)) hU.le hU.cyclic hU.card
+  mem_USet_of_natCard hK (Sec13.e15b_isSylow2In_self (h.isPGroup hK)) hU.le hU.cyclic hU.card
 
 theorem cyc2_comm {J K U V : Subgroup X} (hJ : J ∈ Φ) (hK : K ∈ Φ) (hU : Cyc2 J U)
     (hV : Cyc2 K V) {x y : X} (hx : x ∈ U) (hy : y ∈ V) : x * y = y * x := by
@@ -131,7 +132,7 @@ theorem cyc2_comm {J K U V : Subgroup X} (hJ : J ∈ Φ) (hK : K ∈ Φ) (hU : C
   · subst hJK
     have := h.cyc2_eq hJ hU hV
     subst this
-    exact AscL62.cyclic_comm hU.cyclic hx hy
+    exact mul_comm_of_isCyclic hU.cyclic hx hy
   · have hUS := h.cyc2_mem_USet hJ hU
     have hVS := h.cyc2_mem_USet hK hV
     have h1 : U ≤ Subgroup.normalizer (V : Set X) :=
@@ -213,7 +214,7 @@ theorem conj (g : Gen K z U u b) (n : X) :
   inv := g.inv.conj n
   cyc :=
     ⟨conjSub_mono g.cyc.le, AscL62.isCyclic_conjSub n g.cyc.cyclic, by
-      rw [AscL62.natCard_conjSub, AscL62.natCard_conjSub]; exact g.cyc.card⟩
+      rw [NDB.NDBG.card_conjSub, NDB.NDBG.card_conjSub]; exact g.cyc.card⟩
   zp := by
     have := MonoidHom.map_zpowers (MulAut.conj n).toMonoidHom u
     rw [g.zp] at this
@@ -251,7 +252,7 @@ theorem exists_gen {K : Subgroup X} (hK : K ∈ Φ) : ∃ z U u b, Gen K z U u b
     rw [e] at this
     have hpos : 0 < Nat.card ↥K := Nat.card_pos
     omega)
-  obtain ⟨b, hbK, hbU⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hbK, hbU⟩ := _root_.exists_mem_notMem_of_lt hlt
   exact ⟨z, U, u, b, ⟨hz, hU, hzp, hbK, hbU⟩⟩
 
 theorem commutator_mem {K U : Subgroup X} {z : X} {u b : X} (hK : K ∈ Φ) (g : Gen K z U u b)
@@ -568,7 +569,7 @@ theorem refl_z_of_not_nc {J K : Subgroup X} {zJ zK : X} {UJ UK : Subgroup X}
     bJ * zK * bJ⁻¹ = zK := by
   by_cases hJK : J = K
   · subst hJK
-    have := AscL62.uniqueInvolution_comm gK.inv gJ.b_mem
+    have := Sec13.comm_uniqueInvolution gK.inv gJ.b_mem
     calc bJ * zK * bJ⁻¹ = zK * bJ * bJ⁻¹ := by rw [this]
       _ = zK := by group
   · have hc : Commutes J K := by
@@ -816,7 +817,7 @@ theorem le_centralizer_of_not_nc {i j : ↥Φ} (hnc : ¬ NC i.1 j.1) :
   rw [Subgroup.mem_centralizer_singleton_iff]
   by_cases hij : i.1 = j.1
   · have hx' : x ∈ i.1 := hij ▸ hx
-    exact AscL62.uniqueInvolution_comm (h.gen_spec i).inv hx'
+    exact Sec13.comm_uniqueInvolution (h.gen_spec i).inv hx'
   · have hc : Commutes i.1 j.1 := by
       by_contra hc'
       exact hnc ⟨hij, hc'⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN4a
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -10,28 +12,6 @@ namespace CFSG.Quasithin.H13.GM22
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.E3 CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hB : B ≤ Subgroup.normalizer (A : Set G))
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [← Subgroup.closure_eq A, ← Subgroup.closure_eq B, ← Subgroup.closure_union] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ihx
-    obtain ⟨a', ha', b', hb', rfl⟩ := ihy
-    refine ⟨a * (b * a' * b⁻¹), A.mul_mem ha ((Subgroup.mem_normalizer_iff.mp (hB hb) a').mp ha'),
-      b * b', B.mul_mem hb hb', ?_⟩
-    group
-  | inv x _ ih =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ih
-    refine ⟨b⁻¹ * a⁻¹ * b, ?_, b⁻¹, B.inv_mem hb, by group⟩
-    have := (Subgroup.mem_normalizer_iff.mp (hB (B.inv_mem hb)) a⁻¹).mp (A.inv_mem ha)
-    simpa [mul_assoc] using this
 
 namespace PsiData
 
@@ -48,10 +28,10 @@ theorem oTwoUpper_normalizer_eq (hZ : Nat.card (quasithinOmegaOneCenter T) = 2)
     · exact exists_pow_mem_oTwoUpper L hx
   rw [P.normalizer_eq_sup h hZ h621 h629 h6210 h6212]
   refine (eq_oTwoUpper_of_pow_mem le_sup_left (fun x hx => ?_) hLO).symm
-  obtain ⟨l, hl, t, ht, rfl⟩ := exists_mul_of_mem_sup hTL hx
+  obtain ⟨l, hl, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTL hx
   obtain ⟨m, hm⟩ := h.sylow.1 ⟨t, ht⟩
   have hm' : t ^ 2 ^ m = 1 := congrArg Subtype.val hm
-  obtain ⟨x', hx', hxx⟩ := A4.exists_pow_mul_eq hl (hTL ht) (2 ^ m)
+  obtain ⟨x', hx', hxx⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hl (hTL ht) (2 ^ m)
   exact ⟨m, by rw [hxx, hm', mul_one]; exact hx'⟩
 
 include P h in
@@ -70,7 +50,7 @@ theorem pCoreOf_normalizer_eq (hZ : Nat.card (quasithinOmegaOneCenter T) = 2)
   refine le_antisymm ?_ (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQN hNQ hQp)
   set O := pCoreOf 2 N with hO
   have hOp : IsPGroup 2 O := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   have hVO : V ≤ O :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hV2
   have hON : O ≤ Subgroup.normalizer (V : Set G) := CFSG.LieType.BorelTits.pCoreOf_le 2 N

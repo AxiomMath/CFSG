@@ -5,6 +5,8 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,24 +18,15 @@ section Perfect
 
 variable {G : Type*} [Group G]
 
-theorem perfect_subgroupOf {K P : Subgroup G} (hPK : P ≤ K) (hP : ⁅P, P⁆ = P) :
-    ⁅P.subgroupOf K, P.subgroupOf K⁆ = P.subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hPK, hP]
-
 theorem eq_bot_of_perfect_of_le_solvable {R H : Subgroup G} (hR : Group.IsSolvable R) (hHR : H ≤ R)
     (hH : ⁅H, H⁆ = H) : H = ⊥ := by
-  have hperf := perfect_subgroupOf hHR hH
+  have hperf := commutator_subgroupOf_self hHR hH
   have hbot : H.subgroupOf R = ⊥ := by
     by_contra hne
     exact (Group.IsSolvable.commutator_lt_of_ne_bot hne).ne hperf
   have := Subgroup.map_subgroupOf_eq_of_le hHR
   rw [hbot, Subgroup.map_bot] at this
   exact this.symm
-
-theorem le_normalizer_of_conj_mem [Finite G] {N K : Subgroup G}
-    (hKN : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N) : K ≤ Subgroup.normalizer (N : Set G) :=
-  fun k hk => Subgroup.mem_normalizer_fintype fun n hn => hKN k hk n hn
 
 theorem le_of_perfect_of_solvable [Finite G] {N K P : Subgroup G} (hK : Group.IsSolvable K)
     (hKN : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N) (hPNK : ∀ p ∈ P, ∃ n ∈ N, ∃ k ∈ K, p = n * k)
@@ -67,7 +60,7 @@ theorem le_of_perfect_of_solvable [Finite G] {N K P : Subgroup G} (hK : Group.Is
       exact hn
     rw [h1, one_mul]
   have hperf : ⁅P'.map π, P'.map π⁆ = P'.map π := by
-    rw [← Subgroup.map_commutator, perfect_subgroupOf hPnorm hP]
+    rw [← Subgroup.map_commutator, commutator_subgroupOf_self hPnorm hP]
   have hbot := eq_bot_of_perfect_of_le_solvable hR hPR hperf
   intro p hp
   have hmem : π ⟨p, hPnorm hp⟩ ∈ P'.map π := ⟨⟨p, hPnorm hp⟩, hp, rfl⟩
@@ -93,29 +86,6 @@ theorem eq_of_perfect_lifts [Finite G] {K B B₀ : Subgroup G} (hK : Group.IsSol
       have := B₀.mul_mem (B₀.inv_mem (h1 hb)) hx
       simpa using this
     exact ⟨b, hb, k, ⟨hkB₀, hk⟩, rfl⟩
-
-theorem mem_sup_iff_of_conj {N K : Subgroup G} (hKN : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N) {x : G} :
-    x ∈ N ⊔ K ↔ ∃ n ∈ N, ∃ k ∈ K, x = n * k := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ n ∈ N, ∃ k ∈ K, x = n * k}
-        mul_mem' := by
-          rintro _ _ ⟨n₁, hn₁, k₁, hk₁, rfl⟩ ⟨n₂, hn₂, k₂, hk₂, rfl⟩
-          refine ⟨n₁ * (k₁ * n₂ * k₁⁻¹), Subgroup.mul_mem _ hn₁ (hKN k₁ hk₁ n₂ hn₂), k₁ * k₂,
-            Subgroup.mul_mem _ hk₁ hk₂, ?_⟩
-          group
-        one_mem' := ⟨1, Subgroup.one_mem _, 1, Subgroup.one_mem _, by simp⟩
-        inv_mem' := by
-          rintro _ ⟨n, hn, k, hk, rfl⟩
-          refine ⟨k⁻¹ * n⁻¹ * k⁻¹⁻¹, hKN k⁻¹ (Subgroup.inv_mem _ hk) n⁻¹
-            (Subgroup.inv_mem _ hn), k⁻¹, Subgroup.inv_mem _ hk, ?_⟩
-          group }
-    have hle : N ⊔ K ≤ S := sup_le (fun n hn => ⟨n, hn, 1, Subgroup.one_mem _, by simp⟩)
-      (fun k hk => ⟨1, Subgroup.one_mem _, k, hk, by simp⟩)
-    exact hle hx
-  · rintro ⟨n, hn, k, hk, rfl⟩
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right hk)
 
 end Perfect
 

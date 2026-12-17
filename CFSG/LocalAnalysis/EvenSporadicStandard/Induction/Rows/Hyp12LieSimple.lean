@@ -8,6 +8,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Prelim
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

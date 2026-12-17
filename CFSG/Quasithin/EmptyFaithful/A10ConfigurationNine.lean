@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationEightGz
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationNineModel
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,19 +27,6 @@ theorem oTwoUpper_top_eq_top (hG : IsSimpleGroup G) {c : G} (hc3 : c ^ 3 = 1) (h
     rw [h, Subgroup.mem_bot] at hc
     exact hc1 hc
   · exact h
-
-theorem zpow_involution {g : G} (hg : g * g = 1) (m : ℤ) : g ^ m = 1 ∨ g ^ m = g := by
-  have h2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hg
-  have hm : m = 2 * (m / 2) + m % 2 := by omega
-  have hr : m % 2 = 0 ∨ m % 2 = 1 := Int.emod_two_eq_zero_or_one m
-  rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rcases hr with h | h
-  · left
-    rw [h]
-    simp
-  · right
-    rw [h]
-    simp
 
 namespace Emb
 
@@ -104,7 +93,7 @@ theorem exists_conj_mem_T₀ [Finite G] (hOT : oTwoUpper (⊤ : Subgroup G) = �
   have hnot := not_mem_oTwoUpper_of_transfer (X := ⊤) (H := T) (K := E.T₀) le_top hT.1
     (by rw [Subgroup.relIndex_top_right]; exact hT.2) E.T₀_le_T E.T_conj_T₀ E.comm_T_le_T₀ hg hgn
     (fun m a _ ha => by
-      rcases zpow_involution hg2 m with h | h
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hg2 m with h | h
       · rw [h] at ha ⊢
         simp only [inv_one, mul_one, inv_mul_cancel]
         exact one_mem _

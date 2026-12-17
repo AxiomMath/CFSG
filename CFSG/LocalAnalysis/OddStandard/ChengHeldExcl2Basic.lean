@@ -2,9 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2Open
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2Img
-public import Certificates.Certificate6137
-public import Certificates.Certificate6138
-public import Certificates.Certificate6139
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelNormalizer
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec1Basic
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSetupZStar
@@ -141,7 +138,7 @@ theorem fuse_aux {z g₀ x : G}
   have hzx' : g₀ * (z * x) * g₀⁻¹ = d.q * (g₀ * x * g₀⁻¹) := by
     calc g₀ * (z * x) * g₀⁻¹ = (g₀ * z * g₀⁻¹) * (g₀ * x * g₀⁻¹) := by group
       _ = d.q * (g₀ * x * g₀⁻¹) := by rw [hq']
-  have hqx'QS : d.q * (g₀ * x * g₀⁻¹) ∈ d.QS := mul_mem (mem_sup_left K.q_mem_Q) hx'
+  have hqx'QS : d.q * (g₀ * x * g₀⁻¹) ∈ d.QS := mul_mem (Subgroup.mem_sup_left K.q_mem_Q) hx'
   have hqx'2 : (d.q * (g₀ * x * g₀⁻¹)) * (d.q * (g₀ * x * g₀⁻¹)) = 1 := by
     have hc : (g₀ * x * g₀⁻¹) * d.q = d.q * (g₀ * x * g₀⁻¹) := K.q_comm_X hx'X
     calc (d.q * (g₀ * x * g₀⁻¹)) * (d.q * (g₀ * x * g₀⁻¹))

@@ -50,3 +50,13 @@ theorem suzuki_ovoid_weyl_action
     fin_cases i <;> simp [hinv, Units.smul_def, mul_div_cancel₀ _ ht, ht]
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.Quasithin.H13.KGSz
+open Matrix
+open CFSG.Blueprint
+open CFSG.LieType.Ree
+variable {K : Type} [Field K]
+
+end CFSG.Quasithin.H13.KGSz

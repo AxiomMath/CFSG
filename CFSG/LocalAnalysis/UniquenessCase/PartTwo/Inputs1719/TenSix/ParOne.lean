@@ -24,7 +24,7 @@ private theorem inf_centralizer_eq_bot {W : Type} [CommGroup W] [Finite W]
   set P : Subgroup (MulAut W) := A ⊓ Subgroup.centralizer (L : Set (MulAut W))
   have hPL : P ≤ L := fun x hx =>
     W4Row.mem_of_mem_centralizer_of_fstar_eq hLY hF (hAY hx.1) hx.2
-  have hP2 : IsPGroup 2 P := (E3.isPGroup_of_isElemAbelian2 hAab).to_inf_left
+  have hP2 : IsPGroup 2 P := (IsElemAbelian2.isPGroup hAab).to_inf_left
   have hPZ : P.subgroupOf L ≤ Subgroup.center ↥L := by
     rw [← Subgroup.comap_map_eq_self_of_injective L.subtype_injective (Subgroup.center ↥L)]
     intro x hx
@@ -56,7 +56,7 @@ theorem false_of_mem_aSet_two_of_normalizes {W : Type} [CommGroup W] [Finite W]
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hAp : Nat.Coprime (Nat.card A) p := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2) (G := ↥A)).mp
-      (E3.isPGroup_of_isElemAbelian2 hAab)
+      (IsElemAbelian2.isPGroup hAab)
     rw [hn]
     exact (Nat.coprime_two_left.mpr hpodd).pow_left n
   obtain ⟨hRR, hBT⟩ := radRigid_holdsTits_of_lieModel (S := ↥L ⧸ Subgroup.center ↥L)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Tau
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -34,7 +35,7 @@ theorem tauS_inter_01 (S : Finset (Fin 4)) :
 
 theorem fixV_Yg_inf_one (γ : Finset (Fin 4)) :
     fixV (D.Yg γ) ⊓ commV D.K₁ = fixV (D.Yg γ ⊓ D.P₁) ⊓ commV D.K₁ := by
-  refine le_antisymm (inf_le_inf_right _ (fixV_le_fixV inf_le_left)) ?_
+  refine le_antisymm (inf_le_inf_right _ (B1.fixV_le_fixV inf_le_left)) ?_
   rintro w ⟨hw, hw₁⟩
   refine ⟨?_, hw₁⟩
   rintro _ ⟨S, hS, rfl⟩

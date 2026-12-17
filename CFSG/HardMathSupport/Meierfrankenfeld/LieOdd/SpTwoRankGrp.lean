@@ -40,24 +40,13 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
 namespace CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
 
 open MulAction
-
-theorem ncard_four_le {G : Type*} (a b c d : G) : ({a, b, c, d} : Set G).ncard ≤ 4 := by
-  classical
-  have : ({a, b, c, d} : Set G) = ↑({a, b, c, d} : Finset G) := by simp
-  rw [this, Set.ncard_coe_finset]
-  exact Finset.card_le_four
-
-theorem ncard_two_le {G : Type*} (a b : G) : ({a, b} : Set G).ncard ≤ 2 := by
-  classical
-  have : ({a, b} : Set G) = ↑({a, b} : Finset G) := by simp
-  rw [this, Set.ncard_coe_finset]
-  exact Finset.card_le_two
 
 theorem card_le_of_stabilizer {G α : Type*} [Group G] [MulAction G α] [Finite G] (a : α)
     {T : Set α} (hT : ∀ g : G, g • a ∈ T) (hTfin : T.Finite) {m n : ℕ} (hm : T.ncard ≤ m)
@@ -79,7 +68,7 @@ theorem card_le_eight {G : Type*} [Group G] [Finite G] (z : G) (hz1 : z ≠ 1) (
       rcases hall g with h | h <;> simp [h]
     have h2 : (Set.univ : Set G).ncard ≤ ({1, z} : Set G).ncard :=
       Set.ncard_le_ncard this (Set.toFinite _)
-    have h3 : ({1, z} : Set G).ncard ≤ 2 := ncard_two_le 1 z
+    have h3 : ({1, z} : Set G).ncard ≤ 2 := ncard_pair_le 1 z
     rw [Set.ncard_univ] at h2
     omega
   · push Not at hall
@@ -144,7 +133,7 @@ theorem card_le_eight {G : Type*} [Group G] [Finite G] (z : G) (hz1 : z ≠ 1) (
       · right
         calc h * g * h⁻¹ = (h * g * h⁻¹ * g⁻¹) * g := by group
           _ = z * g := by rw [e]
-    have hT2 : ({g, z * g} : Set G).ncard ≤ 2 := ncard_two_le _ _
+    have hT2 : ({g, z * g} : Set G).ncard ≤ 2 := ncard_pair_le _ _
     have hcc : Nat.card (ConjAct G) = Nat.card G := Nat.card_congr ConjAct.ofConjAct.toEquiv
     have : Finite (ConjAct G) := Finite.of_equiv G ConjAct.toConjAct.toEquiv
     rw [← hcc]

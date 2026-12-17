@@ -27,15 +27,6 @@ theorem smul_eq_mapM (g : J) (W : Pts) : g • W = mapM (𝕄 g⁻¹) W := by
   conv_lhs => rw [← inv_inv g]
   exact inv_smul_eq g⁻¹ W
 
-theorem mat_mul' (g h : J) : 𝕄 (g * h) = 𝕄 g * 𝕄 h := by
-  rw [Subgroup.coe_mul, Units.val_mul]
-
-theorem mat_mul_inv (g : J) : 𝕄 g * 𝕄 g⁻¹ = 1 := by
-  rw [← mat_mul', mul_inv_cancel, Subgroup.coe_one, Units.val_one]
-
-theorem mat_inv_mul (g : J) : 𝕄 g⁻¹ * 𝕄 g = 1 := by
-  rw [← mat_mul', inv_mul_cancel, Subgroup.coe_one, Units.val_one]
-
 structure Ctx (D : DempData) (O : OrbData) (J : Subgroup (GL (Fin 248) (ZMod 2))) where
   d₀ : J
   d₁ : J
@@ -99,13 +90,13 @@ theorem chainProd_smul_iff (P : ℕ) (y : Coords) :
   have e : chainProd C.t y = A * B := by
     simp only [chainProd, A, B, mul_assoc]
   have hA : A⁻¹ • sp P = sp (xP D P y) := by
-    rw [inv_smul_eq, mat_mul', mat_mul', C.mat 5 (by omega) _ (C.y5_lt y),
+    rw [inv_smul_eq, CFSG.KC.Th.Spec.FwdRel.mat_mul, CFSG.KC.Th.Spec.FwdRel.mat_mul, C.mat 5 (by omega) _ (C.y5_lt y),
       C.mat 4 (by omega) _ (C.y4_lt y), C.mat 3 (by omega) _ (C.y3_lt y), mapM_mul, mapM_mul,
       xP, sp_mulB, sp_mulB, sp_mulB]
   have hB : B • sp P = sp (yP O P y) := by
     rw [smul_eq_mapM]
     simp only [B, mul_inv_rev]
-    rw [mat_mul', mat_mul', ← C.inv 0 (by omega) _ (C.y0_lt y), ← C.inv 1 (by omega) _ (C.y1_lt y),
+    rw [CFSG.KC.Th.Spec.FwdRel.mat_mul, CFSG.KC.Th.Spec.FwdRel.mat_mul, ← C.inv 0 (by omega) _ (C.y0_lt y), ← C.inv 1 (by omega) _ (C.y1_lt y),
       ← C.inv 2 (by omega) _ (C.y2_lt y), mapM_mul, mapM_mul, yP, sp_mulB, sp_mulB, sp_mulB]
   rw [e, mul_smul, smul_eq_iff_eq_inv_smul, hA, hB, eq_comm]
 
@@ -132,12 +123,12 @@ theorem card_stabilizer_eq (P : ℕ) :
 theorem T_inv {l i : ℕ} (hl : l < 6) (hi : i < D.oszL l) :
     pkMat (D.T l i) * 𝕄 (C.t l i)⁻¹ = 1 := by
   rw [← C.mat l hl i hi]
-  exact mat_mul_inv _
+  exact CFSG.KC.Th.Spec.FwdRel.mat_mul_inv _
 
 theorem TI_inv {l i : ℕ} (hl : l < 3) (hi : i < D.oszL l) :
     pkMat (O.TI l i) * 𝕄 (C.t l i) = 1 := by
   rw [C.inv l hl i hi]
-  exact mat_inv_mul _
+  exact CFSG.KC.Th.Spec.FwdRel.mat_inv_mul _
 
 include C in
 theorem lil_xP {P : ℕ} (hP : LIL (rowsOf (2 ^ 248 - 1) P)) (y : Coords) :
@@ -188,7 +179,7 @@ theorem yPt_idx (P : ℕ) (y : Coords) : yPt (yBat D O P) (idx y).2 = yP O P y :
 
 theorem xD_ofIdx (P : ℕ) {a b : ℕ} (ha : a < 12288) (hb : b < 26040) :
     xD D P a = xP D P (ofIdx a b ha hb) := by
-  simp only [xD, xD3, xD2, xD1, mul5L, strictN_eq]
+  simp only [xD, xD3, xD2, xD1, mul5L, KS.Ord.strictN_eqO]
   unfold xP
   rw [hrm]
   simp only [cR_eq, mulCol_eq]
@@ -196,7 +187,7 @@ theorem xD_ofIdx (P : ℕ) {a b : ℕ} (ha : a < 12288) (hb : b < 26040) :
 
 theorem yD_ofIdx (P : ℕ) {a b : ℕ} (ha : a < 12288) (hb : b < 26040) :
     yD D O P b = yP O P (ofIdx a b ha hb) := by
-  simp only [yD, yD3, yD2, yD1, mul5L, strictN_eq]
+  simp only [yD, yD3, yD2, yD1, mul5L, KS.Ord.strictN_eqO]
   unfold yP
   rw [hrm]
   simp only [cR_eq, mulCol_eq]
@@ -269,13 +260,13 @@ theorem not_mem_orbit_pt {i j : ℕ} (hc : ∀ y3 < 24, crossChk D O i j y3 = tr
     rw [← e, hy]
     exact hxe
   have hA : A⁻¹ • sp (pt D O i) = sp (xP D (pt D O i) y) := by
-    rw [inv_smul_eq, mat_mul', mat_mul', C.mat 5 (by omega) _ (C.y5_lt y),
+    rw [inv_smul_eq, CFSG.KC.Th.Spec.FwdRel.mat_mul, CFSG.KC.Th.Spec.FwdRel.mat_mul, C.mat 5 (by omega) _ (C.y5_lt y),
       C.mat 4 (by omega) _ (C.y4_lt y), C.mat 3 (by omega) _ (C.y3_lt y), mapM_mul, mapM_mul,
       xP, sp_mulB, sp_mulB, sp_mulB]
   have hB : B • sp (pt D O j) = sp (yP O (pt D O j) y) := by
     rw [smul_eq_mapM]
     simp only [B, mul_inv_rev]
-    rw [mat_mul', mat_mul', ← C.inv 0 (by omega) _ (C.y0_lt y), ← C.inv 1 (by omega) _ (C.y1_lt y),
+    rw [CFSG.KC.Th.Spec.FwdRel.mat_mul, CFSG.KC.Th.Spec.FwdRel.mat_mul, ← C.inv 0 (by omega) _ (C.y0_lt y), ← C.inv 1 (by omega) _ (C.y1_lt y),
       ← C.inv 2 (by omega) _ (C.y2_lt y), mapM_mul, mapM_mul, yP, sp_mulB, sp_mulB, sp_mulB]
   rw [mul_smul, smul_eq_iff_eq_inv_smul, hB, hA] at hxe'
   have hkey := Act.keyL_eq (C.lil_xP hPi y) (C.lil_yP hPj y) hxe'.symm

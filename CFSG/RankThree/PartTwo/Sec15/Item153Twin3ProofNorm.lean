@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.CGT.PushingUp.TwoLocals
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -227,7 +228,7 @@ theorem pPrimeCoreOf_le_of_mem_thetaComponentsIn {M Y : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Y', hY', rfl⟩ := hY
   rw [pPrimeCoreOf_map_of_injective 3 M.subtype M.subtype_injective]
-  exact Subgroup.map_mono (Proof153Twin2.map_pPrimeCore_le_of_isSubnormal' hY'.2.1)
+  exact Subgroup.map_mono (Sec16.ProofDeltaSz166.map_pPrimeCore_le_pPrimeCore_of_isSubnormal hY'.2.1)
 
 variable {A M : Subgroup G} [(ker148 A M).Normal]
 
@@ -266,7 +267,7 @@ theorem img_subgroupOf_ne_bot {Z D : Subgroup G} (hZD : Z ≤ D) (hDM : D ≤ M 
   have hxO : x ∈ pPrimeCoreOf 3 M := Subgroup.mem_subgroupOf.mp hy1
   have h3 : ¬ 3 ∣ Nat.card (pPrimeCoreOf 3 M) := fun h =>
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 M) h
-  exact hx1 (eq_one_of_mem_of_pow_three h3 hxO hx3)
+  exact hx1 (eq_one_of_pow_three_of_not_dvd h3 hxO hx3)
 
 omit [Finite G] in
 theorem isSubnormal_img_subgroupOf {Z D : Subgroup G} (hAM : A ≤ M)
@@ -339,7 +340,7 @@ theorem normalizer_map_conj_le
     have h1 : m⁻¹ * y * m ∈ Subgroup.normalizer (Y : Set G) :=
       (hconj m⁻¹ (M.inv_mem hm)).trans hX₀N ⟨y, hy, by simp⟩
     have h2 : Y.map (MulAut.conj (m⁻¹ * y * m)).toMonoidHom = Y :=
-      Late.map_conj_eq_of_mem_normalizer h1
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 h1
     have h3 : Y₁.map (MulAut.conj y).toMonoidHom = Y₁ := by
       rw [hY₁, Late.map_conj_map_conj]
       calc Y.map (MulAut.conj (y * m)).toMonoidHom
@@ -373,12 +374,12 @@ theorem normalizer_map_conj_le
   set Yn := Y.map (MulAut.conj n).toMonoidHom with hYn
   have hYθ₁ : Y ∈ thetaComponentsIn M₁ := mem_thetaComponentsIn_of_item152 h h152 hY hM₁m
   have hYnθ₁ : Yn ∈ thetaComponentsIn M₁ :=
-    map_conj_mem_thetaComponentsIn (Subgroup.le_normalizer hnM₁) hYθ₁
+    Proof1423.map_conj_mem_thetaComponentsIn1423 (Subgroup.le_normalizer hnM₁) hYθ₁
   have hYYn : Y ≠ Yn := fun he =>
     hnY (Subgroup.mem_normalizer_iff_map_conj_eq.mpr he.symm)
   have hYθ : Y ∈ thetaComponentsIn M := mem_thetaComponentsIn_of_item152 h h152 hY hM
   have hY₁θ : Y₁ ∈ thetaComponentsIn M :=
-    map_conj_mem_thetaComponentsIn (Subgroup.le_normalizer hm) hYθ
+    Proof1423.map_conj_mem_thetaComponentsIn1423 (Subgroup.le_normalizer hm) hYθ
   obtain ⟨heq149, -, -⟩ := h149 M₁ hM₁2.1
   have hX₁D : oPrimeResidualOf 3 (delta A (lB A) M₁) ≤ deltaZero A (lB A) M₁ := by
     rw [heq149]
@@ -412,14 +413,14 @@ theorem normalizer_map_conj_le
         (Subgroup.le_normalizer_iff_commutator_le_left.mp hY₁N)
     have h2 : (aschbacherSolvableCore 3 ↥M).map M.subtype ⊓ Y ≤ pPrimeCoreOf 3 Y := by
       refine Sec14.le_pPrimeCoreOf inf_le_right
-        (Late.le_normalizer_inf (hYM.trans hθN) Subgroup.le_normalizer) ?_
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hYM.trans hθN) Subgroup.le_normalizer) ?_
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 =>
         hθ3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
     exact (h1.trans h2).trans (pPrimeCoreOf_le_of_mem_thetaComponentsIn hYθ₁)
   have hcYnY₁ : ⁅Yn, Y₁⁆ ≤ pPrimeCoreOf 3 M₁ := by
-    have hY₁n : Y₁.map (MulAut.conj n).toMonoidHom = Y₁ := Late.map_conj_eq_of_mem_normalizer hn
+    have hY₁n : Y₁.map (MulAut.conj n).toMonoidHom = Y₁ := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hn
     have hOn : (pPrimeCoreOf 3 M₁).map (MulAut.conj n).toMonoidHom = pPrimeCoreOf 3 M₁ :=
-      Late.map_conj_eq_of_mem_normalizer (Sec14.le_normalizer_pPrimeCoreOf 3 M₁ hnM₁)
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Sec14.le_normalizer_pPrimeCoreOf 3 M₁ hnM₁)
     rw [hYn, ← hY₁n, ← Subgroup.map_commutator, ← hOn]
     exact Subgroup.map_mono hcYY₁
   have hYp : Group.IsPerfect ↥Y := isPerfect_of_mem_scriptY4 hY.prop.1

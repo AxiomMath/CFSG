@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.Degree19FiveNormalizer
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -206,7 +207,7 @@ private theorem card_fixedPoints_sylowFive_four_embeddings_eq_twentyFour
         Subgroup.orderOf_coe _
       _ = 5 := huorderS
   have husupport :
-      ((u : P) : Equiv.Perm X).support.card = 15 :=
+      ((u : P) : Equiv.Perm X).supportFinset.card = 15 :=
     support_card_eq_fifteen_of_order_five_of_not_alternating
       X P hcard h5 hnotAlt (u : P) huorderP
   have hfixedX :
@@ -401,11 +402,11 @@ theorem sylow_five_card_eq_five_of_card_eq_fifteen_mul
       Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hh),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 5 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hh,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hnotFive]
     norm_num

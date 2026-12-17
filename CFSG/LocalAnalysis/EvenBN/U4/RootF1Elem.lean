@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootT1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -8,8 +10,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (card_sup_mul_card_inf_eq mem_normalizer_inf
-  mem_normalizer_sup)
 open scoped commutatorElement
 
 namespace Setting
@@ -109,7 +109,7 @@ theorem mem_Q_of_fieldFactor_eq_one (hS : Setting h L η t Q T) {y : G} (hyT : y
     rw [← hS.T_inf_L]
     exact ⟨hlT, hl⟩
   rw [hS.Q_eq, hy']
-  exact mul_mem (mem_sup_left hlP) (mem_sup_right hct)
+  exact mul_mem (Subgroup.mem_sup_left hlP) (Subgroup.mem_sup_right hct)
 
 theorem card_T_le (hS : Setting h L η t Q T) : Nat.card T ≤ 2 * f * Nat.card Q := by
   let σT : T →* (K ≃+* K) := hS.fieldFactor.comp (Subgroup.inclusion hS.T_le)
@@ -156,7 +156,7 @@ theorem F1_inf_PG (hS : Setting h L η t Q T) :
 theorem card_P1 (hS : Setting h L η t Q T) :
     Nat.card (miyamotoF1G h L η t ⊔ miyamotoPG h L η : Subgroup G) = (2 ^ f) ^ 10 := by
   have : CharP K 2 := h.charP
-  have key := card_sup_mul_card_inf_eq hS.PG_le_normalizer_F1
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hS.PG_le_normalizer_F1
   rw [hS.F1_inf_PG, hS.card_F1, card_miyamotoA1G,
     card_miyamotoPull h L η (miyamotoUnipotent_le_SU h false false), card_miyamotoP] at key
   have : Nat.card (miyamotoF1G h L η t ⊔ miyamotoPG h L η : Subgroup G) * (2 ^ f) ^ 4 =
@@ -165,7 +165,7 @@ theorem card_P1 (hS : Setting h L η t Q T) :
 
 theorem T_le_normalizer_P1 (hS : Setting h L η t Q T) :
     T ≤ normalizer ((miyamotoF1G h L η t ⊔ miyamotoPG h L η : Subgroup G) : Set G) :=
-  fun _ hx => mem_normalizer_sup
+  fun _ hx => BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes
     ((hS.T_le_normalizer_B1.trans hS.normalizer_B1_le_normalizer_F1) hx) (hS.T_le_normalizer_P hx)
 
 theorem T1_le_normalizer_P1 (hS : Setting h L η t Q T) :
@@ -188,7 +188,7 @@ theorem card_Q1_le (hS : Setting h L η t Q T) :
     rw [hS.Q_eq, sup_assoc]
   have htN : zpowers t ≤ normalizer ((miyamotoF1G h L η t ⊔ miyamotoPG h L η : Subgroup G) :
       Set G) := zpowers_le.2 (hS.T_le_normalizer_P1 hS.t_mem_T)
-  have key := card_sup_mul_card_inf_eq htN
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf htN
   rw [← hQ1, Nat.card_zpowers, hS.t_two] at key
   have hpos : 0 < Nat.card ((miyamotoF1G h L η t ⊔ miyamotoPG h L η) ⊓ zpowers t : Subgroup G) :=
     Nat.card_pos
@@ -202,7 +202,7 @@ theorem card_Q1_le (hS : Setting h L η t Q T) :
 theorem card_mul_le_of_le_normalizer {B X Y : Subgroup G} (hBY : B ≤ Y) (hXY : X ≤ Y)
     (hBX : B ≤ normalizer (X : Set G)) :
     Nat.card B * Nat.card X ≤ Nat.card Y * Nat.card (B ⊓ X : Subgroup G) := by
-  have key := card_sup_mul_card_inf_eq hBX
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBX
   rw [inf_comm] at key
   rw [mul_comm (Nat.card B), ← key]
   exact Nat.mul_le_mul_right _ (card_le_of_le (sup_le hXY hBY))
@@ -238,7 +238,7 @@ theorem eq_F1_of_commute (hS : Setting h L η t Q T) {B : Subgroup G}
   ·
     obtain ⟨x, hxB, hxP1, hxF⟩ := hA
     obtain ⟨f₀, hf₀, p, hp, rfl⟩ :=
-      exists_mul_of_mem_sup_of_le_normalizer' hS.PG_le_normalizer_F1 hxP1
+      exists_mul_of_sup hS.PG_le_normalizer_F1 hxP1
     have hpA : p ∉ miyamotoA1G h L η := fun hpA => hxF (mul_mem hf₀ (hS.A1_le_F1 hpA))
     have hpt : p * t = t * p := mem_centralizer_singleton_iff.1 (hS.PG_le_C hp)
     have h1 := hS.card_F1_inf_centralizer_le hpt
@@ -263,8 +263,8 @@ theorem eq_F1_of_commute (hS : Setting h L η t Q T) {B : Subgroup G}
   by_cases hB : ∃ x ∈ B, x ∉ Q₁
   ·
     obtain ⟨x, hxB, hxQ⟩ := hB
-    obtain ⟨f₀, hf₀, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hTF (hBT hxB)
-    have hyQ : y ∉ Q := fun hyQ => hxQ (mul_mem (mem_sup_left hf₀) (mem_sup_right hyQ))
+    obtain ⟨f₀, hf₀, y, hy, rfl⟩ := exists_mul_of_sup hTF (hBT hxB)
+    have hyQ : y ∉ Q := fun hyQ => hxQ (mul_mem (Subgroup.mem_sup_left hf₀) (Subgroup.mem_sup_right hyQ))
     have hσ : hS.fieldFactor ⟨y, hS.T_le hy⟩ ≠ 1 := fun e =>
       hyQ (hS.mem_Q_of_fieldFactor_eq_one hy e)
     have hyt : y * t = t * y := mem_centralizer_singleton_iff.1 (hS.T_le hy)
@@ -292,7 +292,7 @@ theorem eq_F1_of_commute (hS : Setting h L η t Q T) {B : Subgroup G}
     exact hBF fun x hx => hA x hx (hcon x hx)
   have htN : zpowers t ≤ normalizer (P₁ : Set G) := zpowers_le.2 (hS.T_le_normalizer_P1 hS.t_mem_T)
   have hQ1 : Q₁ = P₁ ⊔ zpowers t := by rw [hQ₁, hP₁, hS.Q_eq, sup_assoc]
-  obtain ⟨w, hw, u, hu, hwu⟩ := exists_mul_of_mem_sup_of_le_normalizer' htN
+  obtain ⟨w, hw, u, hu, hwu⟩ := exists_mul_of_sup htN
     (show x ∈ P₁ ⊔ zpowers t by rw [← hQ1]; exact hB x hxB)
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hu
   have hkt : t ^ k = t := by
@@ -305,7 +305,7 @@ theorem eq_F1_of_commute (hS : Setting h L η t Q T) {B : Subgroup G}
     refine (hS.crossed_eq_one_iff_E heE).1 ?_
     have hex : e * x = x * e := hcomm e heB x hxB
     obtain ⟨f₁, hf₁, p, hp, rfl⟩ :=
-      exists_mul_of_mem_sup_of_le_normalizer' hS.PG_le_normalizer_F1 hw
+      exists_mul_of_sup hS.PG_le_normalizer_F1 hw
     have hef : e * f₁ = f₁ * e := hS.F1_comm (hS.E_le_F1 heE) hf₁
     have hep : e * p = p * e := hS.E_comm_PG heE hp
     have hew : e * (f₁ * p) = (f₁ * p) * e := by
@@ -321,7 +321,7 @@ theorem eq_F1_of_commute (hS : Setting h L η t Q T) {B : Subgroup G}
     mem_normalizer_fintype fun b hb => by
       rw [hS.F1_comm (hS.E_le_F1 he) (mem_inf.1 hb).2, mul_inv_cancel_right]
       exact hb
-  have key := card_sup_mul_card_inf_eq hEN
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hEN
   have hsupF : Nat.card ((B ⊓ F₁) ⊔ miyamotoEG h L η Q : Subgroup G) ≤ (2 ^ f) ^ 8 := by
     rw [← hS.card_F1]
     exact card_le_of_le (sup_le inf_le_right hS.E_le_F1)
@@ -373,7 +373,7 @@ theorem conj_mul_mem_A1 (hS : Setting h L η t Q T) {x : G} (hx : x ∈ miyamoto
 theorem exists_E_conj_mul_ne_one (hS : Setting h L η t Q T) :
     ∃ e ∈ miyamotoEG h L η Q, t * e * t⁻¹ * e ≠ 1 := by
   have : CharP K 2 := h.charP
-  obtain ⟨ω, hω⟩ := exists_add_bar_eq_one h
+  obtain ⟨ω, hω⟩ := ASVolI.burnsideF429a_U4_exists_trace_one h
   have hx₀A : miyamotoXGL h 1 0 ω ω ∈ miyamotoA2 h := (miyamotoXGL_mem_A2 h).2 ⟨rfl, by
     rw [map_one, one_mul, one_mul]
     calc ω + h.bar ω + h.bar ω + ω = (ω + ω) + (h.bar ω + h.bar ω) := by ring
@@ -390,7 +390,7 @@ theorem exists_E_conj_mul_ne_one (hS : Setting h L η t Q T) :
     obtain ⟨-, -, -, e3⟩ := e2
     rw [map_one, one_mul, one_mul, hω] at e3
     exact one_ne_zero e3
-  obtain ⟨g, -, hg⟩ := hS.C0_surj a₀ (mem_sup_right ha₀A)
+  obtain ⟨g, -, hg⟩ := hS.C0_surj a₀ (Subgroup.mem_sup_right ha₀A)
   refine ⟨_, hg, fun h1 => ha₀2 ?_⟩
   set e := a₀⁻¹ * (t⁻¹ * (g * t * g⁻¹)) with he
   have hat : a₀ * t = t * a₀ :=
@@ -497,13 +497,13 @@ theorem card_le_of_le_normalizer_B1 (hS : Setting h L η t Q T) {X : Subgroup G}
   have hYle : X ⊔ miyamotoD1 h L η t ≤ miyamotoD1 h L η t ⊔ W := fun y hy => by
     obtain ⟨c, hc, d, hd, rfl⟩ := hS.normalizer_B1_eq_mul (hYN hy)
     have hcY : c ∈ X ⊔ miyamotoD1 h L η t := by
-      have := mul_mem hy (inv_mem (mem_sup_right hd : d ∈ X ⊔ miyamotoD1 h L η t))
+      have := mul_mem hy (inv_mem (Subgroup.mem_sup_right hd : d ∈ X ⊔ miyamotoD1 h L η t))
       rwa [mul_inv_cancel_right] at this
-    exact mul_mem (mem_sup_right (mem_inf.2 ⟨hcY, (mem_inf.1 hc).2⟩)) (mem_sup_left hd)
+    exact mul_mem (Subgroup.mem_sup_right (mem_inf.2 ⟨hcY, (mem_inf.1 hc).2⟩)) (Subgroup.mem_sup_left hd)
   have hinf : miyamotoD1 h L η t ⊓ W = miyamotoB1 h L η t := by
     rw [hW, ← inf_assoc, inf_eq_left.2 (le_sup_right : miyamotoD1 h L η t ≤ X ⊔ _),
       hS.D1_inf_C]
-  have key := card_sup_mul_card_inf_eq hWD
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hWD
   rw [hinf, hS.card_B1, hS.card_D1] at key
   have hXY : Nat.card X ≤ Nat.card (miyamotoD1 h L η t ⊔ W : Subgroup G) :=
     card_le_of_le (le_sup_left.trans hYle)
@@ -529,7 +529,7 @@ theorem F1_mul_self (hS : Setting h L η t Q T) : ∀ f ∈ miyamotoF1G h L η t
   have hB2 : ∀ b ∈ miyamotoB1 h L η t, b * b = 1 := fun b hb => by
     rw [← sq]
     exact CFSG.elemPow_eq_one_of_isElementaryAbelian b hb
-  have hAB : miyamotoA1G h L η ≤ miyamotoB1 h L η t := fun a ha => mem_sup_right ha
+  have hAB : miyamotoA1G h L η ≤ miyamotoB1 h L η t := fun a ha => Subgroup.mem_sup_right ha
   have hinvD : ∀ d ∈ miyamotoD1 h L η t, d * d = 1 → d ∈ miyamotoB1 h L η t := by
     intro d hd hdd
     rcases hS.mem_F1_or_of_mem_D1 hd with hdF | ⟨e, he, rfl⟩
@@ -544,7 +544,7 @@ theorem F1_mul_self (hS : Setting h L η t Q T) : ∀ f ∈ miyamotoF1G h L η t
     sup_le (hS.F1_le_D1.trans hS.D1_le_normalizer_B1) hS.T_le_normalizer_B1
   have hDT : miyamotoD1 h L η t ≤ miyamotoF1G h L η t ⊔ T := by
     rw [← hS.F1_sup_zpowers]
-    exact sup_le le_sup_left (zpowers_le.2 (mem_sup_right hS.t_mem_T))
+    exact sup_le le_sup_left (zpowers_le.2 (Subgroup.mem_sup_right hS.t_mem_T))
   have hNT : normalizer ((miyamotoF1G h L η t ⊔ T : Subgroup G) : Set G) ≤
       normalizer (miyamotoB1 h L η t : Set G) := by
     intro g hg
@@ -553,7 +553,7 @@ theorem F1_mul_self (hS : Setting h L η t Q T) : ∀ f ∈ miyamotoF1G h L η t
         (by
           rintro _ ⟨x, hx, rfl⟩
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-          exact (mem_normalizer_iff.1 hg x).1 (mem_sup_left hx))
+          exact (mem_normalizer_iff.1 hg x).1 (Subgroup.mem_sup_left hx))
         (by
           rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -605,7 +605,7 @@ theorem F1_mul_self (hS : Setting h L η t Q T) : ∀ f ∈ miyamotoF1G h L η t
       exact mem_subgroupOf.1 this
     exact absurd (card_le_of_le hle) (not_le.2 hcard)
   have : Group.IsNilpotent (S₀ : Subgroup G) := S₀.isPGroup.isNilpotent
-  obtain ⟨y, hyN, hyT⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨y, hyN, hyT⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyN' : (y : G) ∈ normalizer ((miyamotoF1G h L η t ⊔ T : Subgroup G) : Set G) :=
     mem_normalizer_fintype fun n hn =>
       mem_subgroupOf.1 ((mem_normalizer_iff.1 hyN ⟨n, hTS₀ hn⟩).1 (mem_subgroupOf.2 hn))
@@ -618,7 +618,7 @@ theorem F1_mul_self (hS : Setting h L η t Q T) : ∀ f ∈ miyamotoF1G h L η t
   have h1 := hS.card_le_of_le_normalizer_B1 hXp hXN
   rw [← hS.card_T1] at h1
   have heq := eq_of_le_of_card_ge (le_sup_left : miyamotoF1G h L η t ⊔ T ≤ _) h1
-  exact hyT' (by rw [heq]; exact mem_sup_right (mem_zpowers _))
+  exact hyT' (by rw [heq]; exact Subgroup.mem_sup_right (mem_zpowers _))
 
 end Setting
 

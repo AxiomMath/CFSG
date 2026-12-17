@@ -28,9 +28,9 @@ theorem b_even_select_of_leaves
         Fintype.card_fin]
       decide
     have h60 : Nat.card ↥K = ordA 1 (p ^ f) := card_of_lieModel_psl2' hL
-    have h5' : ordA 1 5 = 60 := by simpa using PumpClass.ordA_one_odd 2
+    have h5' : ordA 1 5 = 60 := by simpa using ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd 2
     have hq : p ^ f = 5 :=
-      eq_of_ordA_one_eq (hp.odd_of_ne_two hp2).pow (by decide)
+      ComponentClassification.GSThmB.Catalog7Std.Om8.eq_of_ordA_one_eq_odd (hp.odd_of_ne_two hp2).pow (by decide)
         ((h60.symm.trans hcard).trans h5'.symm)
     exact hbad (Or.inl hq)
   · exact hnB hB

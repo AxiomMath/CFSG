@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentPQ
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentStepZero
 import Certificates.Kernel.Sporadic.Fi22.C2068
 import Certificates.Kernel.Sporadic.Fi22.C3151
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -25,7 +26,7 @@ theorem eq_one_of_pow_two_pow_eq_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x
     (h2 : x ^ (2 ^ k) = 1) (hpe : x ^ (p ^ e) = 1) : x = 1 := by
   have hcop : Nat.Coprime (2 ^ k) (p ^ e) :=
     Nat.Coprime.pow k e ((Nat.coprime_primes Nat.prime_two hp).mpr hp2.symm)
-  have h := mem_of_pow_mem_of_coprime' (H := ⊥) hcop (by rw [h2]; exact Subgroup.one_mem _)
+  have h := mem_of_pow_mem_of_pow_mem (H := ⊥) hcop (by rw [h2]; exact Subgroup.one_mem _)
     (by rw [hpe]; exact Subgroup.one_mem _)
   exact Subgroup.mem_bot.mp h
 
@@ -73,11 +74,11 @@ theorem pow_eq_one_of_conj_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {H : Subg
   have hzp : (b ^ (2 * i)) ^ p ∈ H := by
     rw [← pow_mul, mul_comm, pow_mul, ← hbo, pow_orderOf_eq_one, one_pow]
     exact H.one_mem
-  have hz : b ^ (2 * i) ∈ H := mem_of_pow_mem_of_coprime' hm hzm hzp
+  have hz : b ^ (2 * i) ∈ H := mem_of_pow_mem_of_pow_mem hm hzm hzp
   have hdvd : p ∣ 2 * i := by
     by_contra hnd
     have hcop : Nat.Coprime (2 * i) p := (Nat.coprime_comm.mp ((hp.coprime_iff_not_dvd).mpr hnd))
-    refine hbH (mem_of_pow_mem_of_coprime' hcop hz ?_)
+    refine hbH (mem_of_pow_mem_of_pow_mem hcop hz ?_)
     rw [← hbo, pow_orderOf_eq_one]
     exact H.one_mem
   rcases (Nat.Prime.dvd_mul hp).mp hdvd with h2 | hi
@@ -168,7 +169,7 @@ theorem caseTwo_conj_range {K : Type} [Group K] (hZ : Subgroup.center K = ⊥)
       (p = 5 ∧ ∃ d : TauCeti.ValidLieTypeIndex, d.1 = .suzuki 2 ∧
         Nonempty (↥(MulAut.conj : K →* MulAut K).range ≃* (TauCeti.CFSGIndex.lie d).Group)) := by
   obtain ⟨d, hd, ⟨e⟩⟩ := h
-  have e' := (MonoidHom.ofInjective (conj_injective_of_center hZ)).symm.trans e
+  have e' := (MonoidHom.ofInjective (conj_inj_of_center_bot hZ)).symm.trans e
   rcases hd with ⟨h3, q, hq2, hq3, hdq⟩ | ⟨h5, hd5⟩
   · exact Or.inl ⟨h3, d, q, hq2, hq3, hdq, ⟨e'⟩⟩
   · exact Or.inr ⟨h5, d, hd5, ⟨e'⟩⟩
@@ -213,7 +214,7 @@ theorem exists_inv_mod_core (hFld : KFactFieldAutInvert) (hKc : IsCaseTwoGroup p
   have hψc : orderOf (ψ c') = p := by
     refine orderOf_eq_prime (by rw [← map_pow, hc'p, map_one]) fun h1 => ?_
     rw [RankOneSylow.act_eq_conj hc'K, ← (MulAut.conj : ↥KH →* MulAut ↥KH).map_one] at h1
-    have h2 := congrArg Subtype.val (conj_injective_of_center hZ h1)
+    have h2 := congrArg Subtype.val (conj_inj_of_center_bot hZ h1)
     have hcore : c' ∈ O := (QuotientGroup.eq_one_iff c').mp h2
     have hc1 := eq_one_of_mem_core hcore (n := 1) (by rw [pow_one]; exact hc'p)
     rw [hc1, orderOf_one] at hc'o

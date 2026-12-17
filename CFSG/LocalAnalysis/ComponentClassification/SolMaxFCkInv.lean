@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32E
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,19 +13,6 @@ open scoped Pointwise
 
 variable {X : Type} [Group X]
 
-private theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {u v : X} (hu : u * u = 1)
-    (hv : v ∈ zpowers u) : v = 1 ∨ v = u := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hv
-  have h2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two, hu]
-  have hk : u ^ k = u ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    rw [hk, h, zpow_one]
-
 theorem exists_sylow_two_normalized_of_mul_self [Finite X] {L : Subgroup X} {t : X}
     (ht2 : t * t = 1) (htN : t ∈ normalizer (L : Set X)) :
     ∃ P : Sylow 2 ↥L, ∀ y : ↥L, y ∈ (P : Subgroup ↥L) →
@@ -33,7 +22,7 @@ theorem exists_sylow_two_normalized_of_mul_self [Finite X] {L : Subgroup X} {t :
   let φ : ↥(zpowers t) →* MulAut ↥L :=
     L.normalizerMonoidHom.comp (Subgroup.inclusion (zpowers_le.mpr htN))
   let _ : MulDistribMulAction ↥(zpowers t) ↥L := MulDistribMulAction.compHom ↥L φ
-  have h2 : IsPGroup 2 (zpowers t) := isPGroup_zpowers_of_mul_self ht2
+  have h2 : IsPGroup 2 (zpowers t) := isPGroup_two_zpowers_of_mul_self ht2
   obtain ⟨P, hP⟩ := h2.nonempty_fixed_point_of_prime_not_dvd_card (Sylow 2 ↥L)
     (not_dvd_card_sylow (p := 2) (G := ↥L))
   refine ⟨P, fun y hy => ?_⟩
@@ -107,9 +96,9 @@ theorem false_of_isPComponent_of_uniqueInvolution [Finite X] {C L K : Subgroup X
       exact hPt y hy
   set T : Subgroup X := zpowers t ⊔ PX with hTdef
   have hT2 : IsPGroup 2 T :=
-    (isPGroup_zpowers_of_mul_self ht2).to_sup_of_normal_right' hPX2 htPX
+    (isPGroup_two_zpowers_of_mul_self ht2).to_sup_of_normal_right' hPX2 htPX
   have hTK : T ≤ K := sup_le (zpowers_le.mpr htK) (hPXL.trans hLK)
-  have hunT := huniq T hTK hT2 (mem_sup_left (mem_zpowers t))
+  have hunT := huniq T hTK hT2 (Subgroup.mem_sup_left (mem_zpowers t))
   have hPne : (P : Subgroup ↥L) ≠ ⊥ := P.ne_bot_of_dvd_card hev
   have h2P : 2 ∣ Nat.card (P : Subgroup ↥L) := by
     rcases P.isPGroup.card_eq_or_dvd with h | h
@@ -128,7 +117,7 @@ theorem false_of_isPComponent_of_uniqueInvolution [Finite X] {C L K : Subgroup X
     have h1 : u = 1 := Subtype.ext (Subtype.ext h)
     rw [h1, orderOf_one] at hu2
     exact absurd hu2 (by norm_num)
-  have hut : ((u : ↥L) : X) = t := hunT _ (mem_sup_right ⟨u, u.2, rfl⟩) hu1 huu
+  have hut : ((u : ↥L) : X) = t := hunT _ (Subgroup.mem_sup_right ⟨u, u.2, rfl⟩) hu1 huu
   have htL : t ∈ L := hut ▸ (u : ↥L).2
   set t' : ↥L := ⟨t, htL⟩ with ht'def
   have ht'P : t' ∈ (P : Subgroup ↥L) := by
@@ -142,7 +131,7 @@ theorem false_of_isPComponent_of_uniqueInvolution [Finite X] {C L K : Subgroup X
   have ht'2 : t' * t' = 1 := Subtype.ext ht2
   obtain ⟨N, hNn, hNodd, hN⟩ :=
     ZStar.BrauerSuzukiShortcut.zStarConclusion_of_perfect_uniqueInvolution_brauerSuzuki ht'1
-      ht'2 P ht'P (fun y hy hy1 hy2 => Subtype.ext (hunT (y : X) (mem_sup_right ⟨y, hy, rfl⟩)
+      ht'2 P ht'P (fun y hy hy1 hy2 => Subtype.ext (hunT (y : X) (Subgroup.mem_sup_right ⟨y, hy, rfl⟩)
         (fun h => hy1 (Subtype.ext h)) (by rw [← Subgroup.coe_mul, hy2]; rfl))) hperf
   have hNO : N ≤ pPrimeCore 2 ↥L := le_sSup ⟨hNn, Nat.coprime_two_left.mpr hNodd⟩
   have hcomm : ⁅L, zpowers t⁆ ≤ OC := by

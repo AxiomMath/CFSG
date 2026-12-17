@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGBstarLIDTwDFieldUni
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthLTwD
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailFinal
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRest
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -23,10 +24,6 @@ namespace LIDTwDF
 section Labels
 
 
-theorem not_dvd_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 4 := fun h4 => hp2 (by
-  have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
-  exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1))
-
 theorem largeEvenLabelAll_twD3_data {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (htag : lab.tag = .twD) (hl : lab.rank = 3)
     (hpq : p ∣ 2 ^ lab.n + 1) :
@@ -36,8 +33,8 @@ theorem largeEvenLabelAll_twD3_data {p : ℕ} (hp : p.Prime) {lab : LargeEvenLab
   dsimp only at htag hl hpq
   subst htag hl
   have hn : 1 ≤ n := hlab.1
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
-  have hp4 := not_dvd_four hp hp2
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp4 := SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -76,12 +73,6 @@ theorem largeEvenLabelAll_twDrest_data (hΩ : GGTwDOmegaFieldInnR) {p : ℕ} (hp
     ggOrthRestTorusLiftInput_holds.1 K n (l - 1) p b c hK (by omega) hp hpq hbc,
     hΩ K n (l - 1) p b c hK (by omega) hp hpq hbc⟩,
     ggOutdiagOdd_of_prime OrthRest.ggOutdiagPrime_inn⟩
-
-theorem data_torus {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
-    (h : (∃ r, 2 ≤ r ∧ GGTorusLift p r R ∧ GGFieldInnR p r R I) ∧ GGOutdiagOdd p R I) :
-    (∃ r, 2 ≤ r ∧ GGTorusLift p r R) ∧ GGOutdiagOdd p R I := by
-  obtain ⟨⟨r, hr, hlift, -⟩, hO⟩ := h
-  exact ⟨⟨r, hr, hlift⟩, hO⟩
 
 theorem largeEvenLabelAll_twDField_data (hΩ : GGTwDOmegaFieldInnR) {p : ℕ} (hp : p.Prime)
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) (h : GGOrthLTwDFieldLabel p lab) :

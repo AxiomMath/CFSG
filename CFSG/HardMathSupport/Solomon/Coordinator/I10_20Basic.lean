@@ -13,27 +13,6 @@ section ElemAbelian
 
 variable {G : Type*} [Group G]
 
-theorem i1020_isElemAbelian_closure {q : ℕ} {s : Set G}
-    (hcomm : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) (hpow : ∀ a ∈ s, a ^ q = 1) :
-    IsElemAbelian q (closure s) := by
-  have hc : IsMulCommutative (closure s) :=
-    isMulCommutative_closure fun a ha b hb _ => hcomm a ha b hb
-  refine ⟨hc, fun x hx => ?_⟩
-  induction hx using closure_induction with
-  | mem x hx => exact hpow x hx
-  | one => exact one_pow q
-  | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := setLike_mul_comm hx hy
-    rw [hxy.mul_pow, ihx, ihy, one_mul]
-  | inv x _ ihx => rw [inv_pow, ihx, inv_one]
-
-theorem i1020_isElemAbelian_sup {q : ℕ} {A B : Subgroup G} (hA : IsElemAbelian q A)
-    (hB : IsElemAbelian q B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian q (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hAB
-
-theorem i1020_isElemAbelian_zpowers {q : ℕ} {x : G} (hx : x ^ q = 1) :
-    IsElemAbelian q (zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
-
 theorem i1020_card_sup_zpowers [Finite G] {q : ℕ} (hq : q.Prime) {E : Subgroup G} {x : G}
     (hx : orderOf x = q) (hxE : x ∉ E) (hcomm : ∀ e ∈ E, e * x = x * e) :
     Nat.card (E ⊔ zpowers x : Subgroup G) = Nat.card E * q := by
@@ -66,7 +45,7 @@ theorem i1020_adjoin [Finite G] {q : ℕ} (hq : q.Prime) {E : Subgroup G} (hE : 
     {m : ℕ} (hcard : Nat.card E = q ^ m) {x : G} (hx : orderOf x = q) (hxE : x ∉ E)
     (hcomm : ∀ e ∈ E, e * x = x * e) :
     IsElemAbelian q (E ⊔ zpowers x) ∧ Nat.card (E ⊔ zpowers x : Subgroup G) = q ^ (m + 1) := by
-  refine ⟨i1020_isElemAbelian_sup hE (i1020_isElemAbelian_zpowers (hx ▸ pow_orderOf_eq_one x))
+  refine ⟨IsElemAbelian.sup_of_commute hE (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hx ▸ pow_orderOf_eq_one x))
     ?_, ?_⟩
   · intro a ha b hb
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
@@ -86,7 +65,7 @@ theorem i1020_family [Finite G] {q : ℕ} {ι : Type*} [Fintype ι] (y : ι → 
     exact Commute.zpow_zpow (hcomm i j hij) k l
   refine ⟨?_, ?_⟩
   · rw [iSup_eq_closure]
-    refine i1020_isElemAbelian_closure ?_ ?_
+    refine IsElemAbelian.closure_of_commute ?_ ?_
     · intro a ha b hb
       obtain ⟨i, hi⟩ := Set.mem_iUnion.1 ha
       obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hb
@@ -156,7 +135,7 @@ theorem i1020_coprime_lift [Finite G] {G' : Type*} [Group G'] {p : ℕ} [hp : Fa
   have hc0 : Nat.card (A ⊓ π.ker : Subgroup G) ≠ 0 := Nat.card_pos.ne'
   have hEcard : Nat.card E = p ^ k := by
     rw [hEdef, card_map_of_injective P.subtype_injective, Sylow.card_eq_multiplicity, hPcard,
-      Nat.factorization_mul hc0 (pow_ne_zero _ hp.out.ne_zero), Finsupp.add_apply,
+      Nat.factorization_mul hc0 (pow_ne_zero _ hp.out.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hA, Nat.Prime.factorization_pow hp.out,
       Finsupp.single_eq_same, zero_add]
   have hcop : Nat.Coprime (p ^ k) (Nat.card (A ⊓ π.ker : Subgroup G)) :=

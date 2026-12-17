@@ -100,3 +100,18 @@ end FrameData
     ψ.ker ≤ Subgroup.center L' → commutator L' = ⊤ → ∃ k : ℕ, Nat.card ψ.ker ∣ 2 ^ k * 3
 
 end CFSG.StandardType.E6ThreeModel
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.StandardType.E6ThreeModel
+open CFSG.Blueprint.Chevalley
+
+public lemma ad_injective {R : Type} [Group R] (D : FrameData R) (hD : D.Good) :
+    Function.Injective D.ad := by
+  intro x y h
+  have h' : Multiplicative.ofAdd x = Multiplicative.ofAdd y := hD.faithful h
+  exact Multiplicative.ofAdd.injective h'
+
+end CFSG.StandardType

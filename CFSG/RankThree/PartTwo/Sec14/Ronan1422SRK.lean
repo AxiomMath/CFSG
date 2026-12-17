@@ -130,7 +130,7 @@ theorem Pt.R_kp4 (h : Pt A c L) (hR : R ∈ scriptQPiStar A (lB A) L (piOf 2)) :
   rw [← KFacts.KP4.m22_maxInvariant_threePrime_eq_two h.m22 h.card_B_L] at hmem
   obtain ⟨hel, h16, a, b, haB, hbB, -, hRa, hRb, hinf, -⟩ :=
     KFacts.KP4.m22_maxInvariant_structure h.m22 h.card_B_L hmem
-  obtain ⟨hcomm, hsq⟩ := CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.mp hel
+  obtain ⟨hcomm, hsq⟩ := PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hel
   have hab : ∀ x ∈ R, x * (a : G) = a * x → x * (b : G) = b * x → x = 1 := by
     intro x hxR hxa' hxb'
     have hxL : x ∈ L := hRL hxR
@@ -209,19 +209,6 @@ omit [Finite G] in
 theorem B_le_K (hAR : A ≤ Subgroup.normalizer (R : Set G)) :
     A ⊓ L ≤ L ⊓ Subgroup.normalizer (R : Set G) :=
   fun _ hb => ⟨hb.2, hAR hb.1⟩
-
-omit [Finite G] in
-theorem mem_normalizer_normalizer {X : Subgroup G} {a : G}
-    (ha : a ∈ Subgroup.normalizer (X : Set G)) :
-    a ∈ Subgroup.normalizer ((Subgroup.normalizer (X : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact mul_mem (mul_mem ha hx) (inv_mem ha)
-  · intro hx
-    have := mul_mem (mul_mem (inv_mem ha) hx) ha
-    simpa [mul_assoc] using this
 
 end R
 

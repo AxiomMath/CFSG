@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Defs
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,27 +15,6 @@ theorem innAutOf_normal (L₀ : Type) [Group L₀] : (innAutOf L₀).Normal wher
     rintro _ ⟨x, rfl⟩ φ
     refine ⟨φ x, MulEquiv.ext fun y => ?_⟩
     simp [MulAut.conj_apply, MulAut.mul_apply]
-
-theorem eq_one_of_forall_commute_conj {L₀ : Type} [Group L₀] (hZ : center L₀ = ⊥)
-    {φ : MulAut L₀} (h : ∀ s : L₀, φ * MulAut.conj s = MulAut.conj s * φ) : φ = 1 := by
-  refine MulEquiv.ext fun s => ?_
-  have hc : ∀ y : L₀, φ s * y * (φ s)⁻¹ = s * y * s⁻¹ := by
-    intro y
-    have h1 := congrArg (fun f : MulAut L₀ => f (φ.symm y)) (h s)
-    simp only [MulAut.mul_apply, MulAut.conj_apply, MulEquiv.apply_symm_apply] at h1
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, map_inv] at h1
-    exact h1
-  have hcen : s⁻¹ * φ s ∈ center L₀ := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have := hc y
-    calc y * (s⁻¹ * φ s) = s⁻¹ * (s * y * s⁻¹) * φ s := by group
-      _ = s⁻¹ * (φ s * y * (φ s)⁻¹) * φ s := by rw [this]
-      _ = s⁻¹ * φ s * y := by group
-  rw [hZ, Subgroup.mem_bot] at hcen
-  rw [MulAut.one_apply]
-  calc φ s = s * (s⁻¹ * φ s) := by group
-    _ = s := by rw [hcen, mul_one]
 
 theorem centralizer_innAutOf_subgroupOf_eq_bot {L₀ : Type} [Group L₀] (hZ : center L₀ = ⊥)
     {A : Subgroup (MulAut L₀)} (hA : innAutOf L₀ ≤ A) :

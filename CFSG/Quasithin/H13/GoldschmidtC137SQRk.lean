@@ -17,14 +17,11 @@ theorem stronglyQuasithin_of_rankLeTwo {X : Type} [Group X] [Finite X] (h : Rank
     SQTKTauCeti.StronglyQuasithin X :=
   fun p hp hp2 => pRank_le hp.one_lt fun E _ hE => h p hp hp2 E hE
 
-theorem isPGroup_of_isElemAbelian {Y : Type} [Group Y] {p : ℕ} {E : Subgroup Y}
-    (hE : IsElemAbelian p E) : IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
 theorem card_le_of_cube_free {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime)
     (hnd : ¬ p ^ 3 ∣ Nat.card Y) {E : Subgroup Y} (hE : IsElemAbelian p E) :
     Nat.card E ≤ p ^ 2 := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨n, hn⟩ := (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).exists_card_eq
   have hdvd : p ^ n ∣ Nat.card Y := hn ▸ Subgroup.card_subgroup_dvd_card E
   have hn2 : n ≤ 2 := by
     by_contra h

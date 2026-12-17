@@ -11,16 +11,6 @@ namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
 
-private theorem weylMatrix_nonempty {ι : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M) :
-    Nonempty ι := by
-  rcases h with ⟨n, e, hn, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩
-  · exact ⟨e ⟨0, by omega⟩⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-
 private theorem closure_reflections_eq_of_mulEquiv {ι : Type} {M : CoxeterMatrix ι}
     {A : Subgroup (U ≃ₗ[ZMod p] U)} (f : M.Group ≃* A)
     {u : ι → U} {φ : ι → Module.Dual (ZMod p) U} (hφ : ∀ i, φ i (u i) = 2)
@@ -181,7 +171,7 @@ private theorem linWeyl_case_D (hp : p ≠ 2) {ι : Type} {n : ℕ} (hn : 4 ≤ 
     (hker : (⨅ i, LinearMap.ker (φ i)) = ⊥)
     {A : Subgroup (U ≃ₗ[ZMod p] U)}
     (hA : A = Subgroup.closure (Set.range fun i => Module.reflection (hφ i))) :
-    IsCartanModel p (CartanMatrix.D n) A :=
+    IsCartanModel p ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) A :=
   isCartanModel_of_reindex_data e hp (ggIntCartan_D n) (SecFiveRootRefl.entries_D n)
     (SecFiveRootRefl.cartanTree_D n hn) hφ hord hspan hker hA
 
@@ -261,7 +251,7 @@ private theorem linWeyl_cases [Module.Finite (ZMod p) U] (hp : p ≠ 2)
     (∃ ℓ : ℕ, IsCartanModel p (CartanMatrix.A ℓ) A ∧ ∃ T : Equiv.Perm (Fin (ℓ + 1)) ≃* A,
         ∀ k : Fin ℓ, IsRefl p (T (Equiv.swap k.castSucc k.succ) : U ≃ₗ[ZMod p] U)) ∨
       (∃ ℓ : ℕ, 2 ≤ ℓ ∧ IsCartanModel p (CartanMatrix.B ℓ) A) ∨
-      (∃ ℓ : ℕ, 4 ≤ ℓ ∧ IsCartanModel p (CartanMatrix.D ℓ) A) ∨
+      (∃ ℓ : ℕ, 4 ≤ ℓ ∧ IsCartanModel p ((CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev) A) ∨
       (IsCartanModel p (CartanMatrix.E 6) A ∧ Nonempty (CoxeterMatrix.E₆.Group ≃* A)) ∨
       (IsCartanModel p (CartanMatrix.E 7) A ∧ Nonempty (CoxeterMatrix.E₇.Group ≃* A)) ∨
       (IsCartanModel p (CartanMatrix.E 8) A ∧ Nonempty (CoxeterMatrix.E₈.Group ≃* A)) ∨
@@ -299,7 +289,7 @@ theorem isCartanModel_cases_typed_of_linWeyl [Module.Finite (ZMod p) U] (hp : p 
     (∃ ℓ : ℕ, IsCartanModel p (CartanMatrix.A ℓ) A ∧ ∃ T : Equiv.Perm (Fin (ℓ + 1)) ≃* A,
         ∀ k : Fin ℓ, IsRefl p (T (Equiv.swap k.castSucc k.succ) : U ≃ₗ[ZMod p] U)) ∨
       (∃ ℓ : ℕ, 2 ≤ ℓ ∧ IsCartanModel p (CartanMatrix.B ℓ) A) ∨
-      (∃ ℓ : ℕ, 4 ≤ ℓ ∧ IsCartanModel p (CartanMatrix.D ℓ) A) ∨
+      (∃ ℓ : ℕ, 4 ≤ ℓ ∧ IsCartanModel p ((CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev) A) ∨
       (IsCartanModel p (CartanMatrix.E 6) A ∧ Nonempty (CoxeterMatrix.E₆.Group ≃* A)) ∨
       (IsCartanModel p (CartanMatrix.E 7) A ∧ Nonempty (CoxeterMatrix.E₇.Group ≃* A)) ∨
       (IsCartanModel p (CartanMatrix.E 8) A ∧ Nonempty (CoxeterMatrix.E₈.Group ≃* A)) ∨
@@ -315,7 +305,7 @@ theorem isCartanModel_cases_of_linWeyl [Module.Finite (ZMod p) U] (hp : p ≠ 2)
     (∃ ℓ : ℕ, IsCartanModel p (CartanMatrix.A ℓ) A ∧ ∃ T : Equiv.Perm (Fin (ℓ + 1)) ≃* A,
         ∀ k : Fin ℓ, IsRefl p (T (Equiv.swap k.castSucc k.succ) : U ≃ₗ[ZMod p] U)) ∨
       (∃ ℓ : ℕ, 2 ≤ ℓ ∧ IsCartanModel p (CartanMatrix.B ℓ) A) ∨
-      (∃ ℓ : ℕ, 4 ≤ ℓ ∧ IsCartanModel p (CartanMatrix.D ℓ) A) ∨
+      (∃ ℓ : ℕ, 4 ≤ ℓ ∧ IsCartanModel p ((CartanMatrix.D ℓ).submatrix Fin.rev Fin.rev) A) ∨
       IsCartanModel p (CartanMatrix.E 6) A ∨ IsCartanModel p (CartanMatrix.E 7) A ∨
       IsCartanModel p (CartanMatrix.E 8) A ∨ IsCartanModel p CartanMatrix.F₄ A := by
   rcases isCartanModel_cases_typed_of_linWeyl hp h3 hirr h with

@@ -15,9 +15,9 @@ theorem claimA_of_centralizer_le [Finite X] {M : Subgroup X} {r : ℕ}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin r)} (hρ : IsPermAction θ ρ) (hr : 6 ≤ r)
     {H : Subgroup X} (hMH : M ≤ H) (hHN : H ≤ normalizer (M : Set X))
     (hker : ∀ g ∈ H, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g)) {x₀ : X}
-    (hx₀H : x₀ ∈ H) (hx₀2 : x₀ * x₀ = 1) (hx₀4 : (ρ ⟨x₀, hHN hx₀H⟩).support.card = 4)
+    (hx₀H : x₀ ∈ H) (hx₀2 : x₀ * x₀ = 1) (hx₀4 : (ρ ⟨x₀, hHN hx₀H⟩).supportFinset.card = 4)
     (hC : centralizer ({x₀} : Set X) ≤ H) :
-    ∀ (x : X) (hx : x ∈ H), x * x = 1 → (ρ ⟨x, hHN hx⟩).support.card = 4 →
+    ∀ (x : X) (hx : x ∈ H), x * x = 1 → (ρ ⟨x, hHN hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ H := by
   intro x hx hx2 hx4
   obtain ⟨c, hcH, hc⟩ := hρ.exists_conj_of_four hr hMH hker (hHN hx₀H) (hHN hx) hx₀H hx hx₀2 hx2
@@ -33,13 +33,13 @@ variable [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : ℕ}
 include S
 
 theorem card_support_coreImage_E {x : X} (hxE : x ∈ E) (hx1 : x ≠ 1) :
-    (coreImage e (S.le hxE)).support.card = 4 := by
+    (coreImage e (S.le hxE)).supportFinset.card = 4 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsub : (coreImage e (S.le hxE)).support ⊆ D := by
+  have hsub : (coreImage e (S.le hxE)).supportFinset ⊆ D := by
     intro ω hω
     by_contra hωD
-    exact (Perm.mem_support.mp hω) (S.supp ⟨x, S.le hxE⟩ hxE ω hωD)
+    exact (Perm.mem_supportFinset_iff.mp hω) (S.supp ⟨x, S.le hxE⟩ hxE ω hωD)
   refine le_antisymm ((Finset.card_le_card hsub).trans S.card.le) ?_
   have hx2 : x * x = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 x hxE
   refine four_le_card_support_of_mem_alternatingGroup (coreImage_mem e (S.le hxE)) ?_ ?_
@@ -67,7 +67,7 @@ theorem card_support_of_mem_E {M : Subgroup X} {m : ℕ} (htM : t ∈ normalizer
     (hJM : J ≤ M) (hnm : n < m) (hm6 : m ≠ 6) {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin m)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin m)} (hρ : IsPermAction θ ρ) {x : X}
     (hxE : x ∈ E) (hx1 : x ≠ 1) :
-    (ρ ⟨x, le_normalizer (hJM (S.le hxE))⟩).support.card = 4 := by
+    (ρ ⟨x, le_normalizer (hJM (S.le hxE))⟩).supportFinset.card = 4 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn9 := S.nine_le
@@ -99,7 +99,7 @@ theorem card_support_of_mem_E {M : Subgroup X} {m : ℕ} (htM : t ∈ normalizer
     GSThmB.B5a.isPComponent_subgroupOf_of_le (le_inf hJM hJC) inf_le_right hJpc
   obtain ⟨τ, hτk, ψ, hψ⟩ := exists_image_equiv (by omega) hnm.le hm6 θ hρ hJN
     (primeResidual_eq_top_of_isPComponent hJC hJpc)
-    (UnbalancedCorr.commutator_eq_of_isPComponent hJC hJpc) (Fintype.card_fin n) e hne
+    (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJpc) (Fintype.card_fin n) e hne
     (Or.inr ⟨t, htM, ht2, hJM, hJC, hpc⟩)
   have h1 := card_support_of_le_fixAlt (by omega) hτk le_rfl (Fintype.card_fin n) (e.symm.trans ψ)
     (e ((⟨x, S.le hxE⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J))

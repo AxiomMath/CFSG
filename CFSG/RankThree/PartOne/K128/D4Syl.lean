@@ -26,7 +26,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -35,7 +34,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolutio
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -72,22 +70,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -97,6 +84,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public section
 
@@ -181,7 +175,7 @@ theorem ordProj_triality_split {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 
   refine CTTw.ordProj_eq_of_int_cofactor hn₀
     (R := (q : ℤ) ^ 12 * ((q : ℤ) + 1) ^ 2 * ((q : ℤ) ^ 2 + q + 1) ^ 2 *
       ((q : ℤ) ^ 2 - q + 1) ^ 2 * ((q : ℤ) ^ 4 - (q : ℤ) ^ 2 + 1)) ?_ ?_
-  · simp only [Nat.cast_mul, CTTw.cast_pow_sub_one hq1, Nat.cast_add, Nat.cast_pow, Nat.cast_one,
+  · simp only [Nat.cast_mul, cast_pow_sub_one hq1, Nat.cast_add, Nat.cast_pow, Nat.cast_one,
       Nat.cast_sub hq1]
     ring
   · intro hR
@@ -254,7 +248,7 @@ theorem sylowShape_D4_36 {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : Type
     have h := d4T36_ordProj hε hp hp3 hq2 hpd
     rw [← hCcard] at h
     have h2 := Nat.pow_right_injective hp.two_le h
-    rw [h2, Nat.factorization_mul hd0 hd0, Finsupp.add_apply]
+    rw [h2, Nat.factorization_mul hd0 hd0, add_apply]
     ring
   have hexp : ∀ x : Lˣ, x ^ (((ℓ ^ f : ℕ) : ℤ) ^ 2 + ε * ((ℓ ^ f : ℕ) : ℤ) + 1) = 1 ↔
       x ^ (d4T36d ε (ℓ ^ f)) = 1 := fun x => by
@@ -310,7 +304,7 @@ theorem sylowShape_D4_qplus {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : T
     have h := d4Q_ordProj hp (by omega) hq2 hpq'
     rw [← hCcard] at h
     have h2 := Nat.pow_right_injective hp.two_le h
-    rw [h2, Nat.factorization_mul hd1 hd3, Finsupp.add_apply, hv3]
+    rw [h2, Nat.factorization_mul hd1 hd3, add_apply, hv3]
     ring
   refine sylowShape_of_embeds (L := L) (m₁ := (ℓ ^ f) ^ 3 + 1) (m₂ := ℓ ^ f + 1) hp hord ?_
     (Nat.pow_succ_factorization_not_dvd hd1 hp) ?_
@@ -356,7 +350,7 @@ theorem sylowShape_D4_split {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : T
     have h := ordProj_triality_split hp hp5 hq2 hpq
     rw [← hCcard] at h
     have h2 := Nat.pow_right_injective hp.two_le h
-    rw [h2, Nat.factorization_mul hq1 hq1, Finsupp.add_apply]
+    rw [h2, Nat.factorization_mul hq1 hq1, add_apply]
     ring
   have hq3 : ∀ c : K, c ^ ((ℓ ^ f) ^ 3) = c := fun c => by
     have : Fintype K := Fintype.ofFinite K
@@ -444,12 +438,12 @@ theorem pRank_le_one_D4_twelve {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (
 theorem kf128SylTag_trialityD4 : KF128SylTag .trialityD4 := by
   intro J _ _ hq he T _ _ π hπ hker p hp hp5 hZ hLR2 n f₀ hf₀ hM α hαp hinn hLRA hFix hF hrk
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := LieModel.admissible hM
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hm1 : 1 ≤ p * f₀ := hadm.2.1
   have hp2 : p ≠ 2 := by omega
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hM
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hM
   obtain ⟨K, hKf, hKfin, σ, hK, hσ, ⟨eT⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hm1 hch.2
   have hK3 : Nat.card K = (2 ^ (p * f₀)) ^ 3 := hK
@@ -457,7 +451,7 @@ theorem kf128SylTag_trialityD4 : KF128SylTag .trialityD4 := by
     rcases hFix with h | ⟨ht, -⟩
     · exact h
     · exact absurd ht (by decide)
-  have hch' := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodN
+  have hch' := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodN
   obtain ⟨K', hK'f, hK'fin, σ', hK', hσ', ⟨e'⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hf₀ hch'.2
   have hK'3 : Nat.card K' = (2 ^ f₀) ^ 3 := hK'

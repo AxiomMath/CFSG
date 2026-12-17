@@ -109,7 +109,7 @@ section Family
 theorem ggOrdPInnerConjPOmegaPlusNonsplit_holds : GGOrdPInnerConjPOmegaPlusNonsplit := by
   intro G _ _ p Bs G₀ n f
   by_cases hn : 3 ≤ n
-  · rw [ggU_POmegaPlus_eq hn]
+  · rw [ggU_pOmegaPlus hn]
     intro ψ hS _ _ y _ hyo hy
     exact OrdPNsOm.exists_conj_mem_centralizer_plus hn hS (hyo ▸ pow_orderOf_eq_one y) hy
   · rw [show ggU .POmegaPlus n f = trivialUniversal from dite_eq_right hn]

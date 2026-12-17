@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Good
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21Bridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -103,7 +105,7 @@ theorem Lv2520.charTwo_K_inf_centralizer_conj (h : Lv2520 N t zK) {g : G}
     (Subgroup.zpowers_le.mpr (N.tuple.center_le hzT |> fun hzS => hs.setting.le (N.S_le_T hzS)))
   have hCharz : CharTwo (Subgroup.centralizer ({N.z} : Set G)) := by
     have := hs.setting.charTwo.inf_centralizer hzM hzpow2
-    rwa [centralizer_zpowers_eq, inf_eq_right.mpr hCzM] at this
+    rwa [centralizer_zpowers_om, inf_eq_right.mpr hCzM] at this
   have hCharu : CharTwo (Subgroup.centralizer ({u} : Set G)) := by
     rw [hu, centralizer_conj_singleton]
     exact (charTwo_map_equiv_iff (MulAut.conj g⁻¹) _).mpr hCharz
@@ -115,7 +117,7 @@ theorem Lv2520.charTwo_K_inf_centralizer_conj (h : Lv2520 N t zK) {g : G}
   have hChartu : CharTwo (Subgroup.centralizer ({u} : Set G) ⊓
       Subgroup.centralizer ({t} : Set G)) := by
     have := hCharu.inf_centralizer htC htpow2
-    rwa [centralizer_zpowers_eq] at this
+    rwa [centralizer_zpowers_om] at this
   have hGt : Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (N.K : Set G) := by
     rw [h.concl2518.2.1]
     refine sup_le (sup_le ?_ ?_) ?_
@@ -133,7 +135,7 @@ theorem Lv2520.charTwo_K_inf_centralizer_conj (h : Lv2520 N t zK) {g : G}
     fun k hk => ⟨hk.2, hKt hk.1⟩
   have hYnorm : Y ≤ Subgroup.normalizer ((N.K ⊓ Subgroup.centralizer ({u} : Set G) : Subgroup G) :
       Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
       (inf_le_right.trans hGt) (inf_le_left.trans Subgroup.le_normalizer)
   exact CharTwo.of_normal hChartu hKuY
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hKuY).mpr hYnorm)

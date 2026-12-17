@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc15C2Dec
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -108,7 +109,7 @@ theorem imageOTwoQuot_sup_eq_top (S : Setting146 G T M) {PQ : Subgroup G}
 theorem card_OTwoQuot_K (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p = 5)
     (hred : IsRedCE T M H PQ p) (h : IsDecP T M H p H₀ H₁ H₂ t) :
     Nat.card (OTwoQuot (oTwoUpper H)) = 25 := by
-  have h1 := SBc15.card_sup_eq_mul_of_commute (commute_imageOTwoQuot_K h)
+  have h1 := RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint (commute_imageOTwoQuot_K h)
     (disjoint_imageOTwoQuot_K h)
   rw [imageOTwoQuot_sup_eq_top S hred h, Subgroup.card_top, card_imageOTwoQuot_K hred h,
     card_imageOTwoQuot_K hred h.swap, hp5] at h1

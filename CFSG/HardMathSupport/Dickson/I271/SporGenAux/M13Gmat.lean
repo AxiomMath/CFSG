@@ -3,10 +3,15 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.M13Pure
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.M13Planes
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.M13Conj
-public import Certificates.Certificate17421
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.D13Core
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteenA
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import Certificates.Kernel.KDenseP.M13
+import Certificates.Kernel.KDenseP.MW
+public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.M13Inputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -25,13 +30,13 @@ theorem m13_facts :
     gw genD13W3 * gw genD13W1 = gw genD13W1 ^ 6 * gw genD13W3 ∧
     gw genD13W4 * gw genD13W1 = gw genD13W1 * gw genD13W4 ∧
     gw censusGW * gw genD13W1 = gw thirteenZ ^ 12 * gw censusGW := by
-  have h := Certificates.certificate17421
+  have h := CertificateChecks.KernelKDenseP.MW.c17421
   unfold m13Check at h
   have hp := agreeAll_sound h
   have p0 := hp (genD13W1 ++ genD13W3, genD13W3 ++ powL 6 genD13W1) (by simp [m13Pairs])
   have p1 := hp (genD13W1 ++ genD13W4, genD13W4 ++ genD13W1) (by simp [m13Pairs])
   have p2 := hp (genD13W1 ++ censusGW, censusGW ++ powL 12 thirteenZ) (by simp [m13Pairs])
-  simp only [gw_append, gw_powL13] at p0 p1 p2
+  simp only [gw_append, MON11_13.gw_powL] at p0 p1 p2
   exact ⟨p0, p1, p2⟩
 
 section Pure
@@ -117,11 +122,6 @@ section LineConj
 
 variable {G : Type*} [Group G]
 
-theorem conj_pow_of {a c u : G} (h : a * c = u * a) (α : ℕ) : a * c ^ α = u ^ α * a := by
-  have h1 : a * c * a⁻¹ = u := mul_inv_eq_iff_eq_mul.2 h
-  have h2 : a * c ^ α * a⁻¹ = u ^ α := by rw [← conj_pow, h1]
-  exact mul_inv_eq_iff_eq_mul.1 h2
-
 theorem comp_c {T G' X c t : G} {δ m : ℕ} (hX : X * c = c ^ δ * X) (hG : G' * c = c * G')
     (hT : T * c = t ^ m * T) : (T * (G' * X)) * c = t ^ (m * δ) * (T * (G' * X)) := by
   have hGp : G' * c ^ δ = c ^ δ * G' := ((Commute.pow_right (show Commute G' c from hG) δ)).eq
@@ -166,7 +166,7 @@ theorem line_conj_c (e : CensusLine) :
   refine ⟨δ, hδ, ?_⟩
   have hG : gw (powL e.j (if e.corrG then genD13W0 else genD13W2)) * gw genD13W1 =
       gw genD13W1 * gw (powL e.j (if e.corrG then genD13W0 else genD13W2)) := by
-    rw [gw_powL13]
+    rw [MON11_13.gw_powL]
     cases e.corrG
     · exact ((show Commute (gw genD13W2) (gw genD13W1) from hcd.symm).pow_left e.j).eq
     · exact ((show Commute (gw genD13W0) (gw genD13W1) from hcg.symm).pow_left e.j).eq
@@ -190,7 +190,7 @@ theorem line_plane_conj (e : CensusLine) (he : e ∈ censusLines) (μ : ℕ) (h�
       else Subgroup.zpowers (gw thirteenX) ⊔ Subgroup.zpowers (gw thirteenZ) := by
   obtain ⟨hg13, hd13, hc13, hcg, hcd, hdg, hc1, -⟩ := d13_gw_facts
   have hplane := PlaneData.of_heis hd13 hc13 hc1 hcg hcd hdg
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hlines⟩ := thirteen_a_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hlines⟩ := Certificates.certificate16959
   obtain ⟨hx, -, hcomm, hz, hzx, -⟩ := thirteen_gw_facts
   obtain ⟨δ, hδ, hWc⟩ := line_conj_c e
   have hWrep := hlines e he
@@ -201,7 +201,7 @@ theorem line_plane_conj (e : CensusLine) (he : e ∈ censusLines) (μ : ℕ) (h�
     simp only [Bool.and_eq_true, bne_iff_ne, ne_eq] at h1
     exact h1.2
   have hrep : gw (lineRepW e) = gw genD13W0 ^ e.a * gw genD13W2 ^ e.b := by
-    rw [lineRepW, gw_append, gw_powL13, gw_powL13]
+    rw [lineRepW, gw_append, MON11_13.gw_powL, MON11_13.gw_powL]
   have hco : orderOf (gw genD13W1) = 13 := orderOf_eq_prime hc13 hc1
   have hdo : orderOf (gw genD13W2) = 13 := by
     have : Fact (Nat.Prime 13) := ⟨by norm_num⟩

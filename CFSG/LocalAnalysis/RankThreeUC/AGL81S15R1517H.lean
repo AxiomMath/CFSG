@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -13,56 +15,20 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 open CFSG.Open KFactsPair
 
-theorem not_isUFourOdd_of_bad_aux_odd_sub {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  have h2 : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  rw [Nat.odd_iff]
-  omega
-
-theorem not_isUFourOdd_of_bad_aux_odd_add {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k + 1) := by
-  have h2 : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-  rw [Nat.odd_iff]
-  omega
-
-theorem not_isUFourOdd_of_bad_aux_two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd u) (hw : Odd w)
-    (h : 2 ^ a * u = 2 ^ b * w) : a = b := by
-  have hu0 : u ≠ 0 := hu.pos.ne'
-  have hw0 : w ≠ 0 := hw.pos.ne'
-  have h2u : ¬ 2 ∣ u := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.mpr hu
-  have h2w : ¬ 2 ∣ w := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.mpr hw
-  have := congrArg (fun n => multiplicity 2 n) h
-  rw [Nat.multiplicity_mul (by positivity) hu0, Nat.multiplicity_mul (by positivity) hw0,
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd h2u,
-    multiplicity_eq_zero_of_not_dvd h2w] at this
-  simpa using this
-
-theorem not_isUFourOdd_of_bad_aux_toNat_even {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i - 1 := by
-  rw [hi.neg_one_pow]
-  have : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  have e : ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) := by push_cast [Nat.cast_sub this]; ring
-  rw [e]; exact Int.toNat_natCast _
-
-theorem not_isUFourOdd_of_bad_aux_toNat_odd {q i : ℕ} (hi : Odd i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i + 1 := by
-  rw [hi.neg_one_pow]
-  have e : ((q : ℤ) ^ i - -1) = ((q ^ i + 1 : ℕ) : ℤ) := by push_cast; ring
-  rw [e]; exact Int.toNat_natCast _
-
 theorem not_isUFourOdd_of_bad_aux_ordU4 {n : ℕ} (hn : 1 ≤ n) :
     ordTwistedA 3 (2 ^ n) =
       2 ^ (6 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) + 1) * (2 ^ (4 * n) - 1)) := by
   have hq : 1 ≤ 2 ^ n := Nat.one_le_two_pow
   have hg : Nat.gcd 4 (2 ^ n + 1) = 1 := by
     have h2 : Nat.Coprime 2 (2 ^ n + 1) :=
-      Nat.coprime_two_left.2 (not_isUFourOdd_of_bad_aux_odd_add hn)
+      Nat.coprime_two_left.2 (odd_two_pow_add_one_of_pos hn)
     simpa using Nat.Coprime.pow_left 2 h2
   unfold ordTwistedA
   rw [show 3 * (3 + 1) / 2 = 6 by rfl, show Finset.Icc 2 (3 + 1) = {2, 3, 4} by rfl]
   rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton]
-  rw [not_isUFourOdd_of_bad_aux_toNat_even hq (by decide),
-    not_isUFourOdd_of_bad_aux_toNat_odd (by decide),
-    not_isUFourOdd_of_bad_aux_toNat_even hq (by decide)]
+  rw [toNat_even hq (by decide),
+    toNat_odd (by decide),
+    toNat_even hq (by decide)]
   rw [show (3 + 1 : ℕ) = 4 from rfl, hg, Nat.div_one]
   simp only [← pow_mul]
   ring_nf
@@ -71,7 +37,7 @@ theorem not_isUFourOdd_of_bad_aux_ordSp6 {m : ℕ} (hm : 1 ≤ m) :
     ordBC 3 (2 ^ m) =
       2 ^ (9 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1) * (2 ^ (6 * m) - 1)) := by
   have hg : Nat.gcd 2 (2 ^ m - 1) = 1 :=
-    Nat.coprime_two_left.2 (not_isUFourOdd_of_bad_aux_odd_sub hm)
+    Nat.coprime_two_left.2 (odd_two_pow_sub_one' hm)
   unfold ordBC
   rw [show Finset.Icc 1 3 = {1, 2, 3} by rfl]
   rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton]
@@ -86,7 +52,7 @@ theorem not_isUFourOdd_of_bad_aux_ordO8m {m : ℕ} (hm : 1 ≤ m) :
   have hg : Nat.gcd 4 ((2 ^ m) ^ 4 + 1) = 1 := by
     have h2 : Nat.Coprime 2 ((2 ^ m) ^ 4 + 1) := by
       rw [← pow_mul]
-      exact Nat.coprime_two_left.2 (not_isUFourOdd_of_bad_aux_odd_add (by omega))
+      exact Nat.coprime_two_left.2 (odd_two_pow_add_one_of_pos (by omega))
     simpa using Nat.Coprime.pow_left 2 h2
   unfold ordTwistedD
   rw [show 4 - 1 = 3 by rfl, show Finset.Icc 1 3 = {1, 2, 3} by rfl]
@@ -97,25 +63,25 @@ theorem not_isUFourOdd_of_bad_aux_ordO8m {m : ℕ} (hm : 1 ≤ m) :
 
 theorem not_isUFourOdd_of_bad_aux_odd_U4 {n : ℕ} (hn : 1 ≤ n) :
     Odd ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) + 1) * (2 ^ (4 * n) - 1)) :=
-  (((not_isUFourOdd_of_bad_aux_odd_sub (by omega)).mul
-    (not_isUFourOdd_of_bad_aux_odd_add (by omega))).mul
-    (not_isUFourOdd_of_bad_aux_odd_sub (by omega)))
+  (((odd_two_pow_sub_one' (by omega)).mul
+    (odd_two_pow_add_one_of_pos (by omega))).mul
+    (odd_two_pow_sub_one' (by omega)))
 
 theorem not_isUFourOdd_of_bad_aux_odd_Sp6 {m : ℕ} (hm : 1 ≤ m) :
     Odd ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1) * (2 ^ (6 * m) - 1)) :=
-  (((not_isUFourOdd_of_bad_aux_odd_sub (by omega)).mul
-    (not_isUFourOdd_of_bad_aux_odd_sub (by omega))).mul
-    (not_isUFourOdd_of_bad_aux_odd_sub (by omega)))
+  (((odd_two_pow_sub_one' (by omega)).mul
+    (odd_two_pow_sub_one' (by omega))).mul
+    (odd_two_pow_sub_one' (by omega)))
 
 theorem not_isUFourOdd_of_bad_aux_odd_O8m {m : ℕ} (hm : 1 ≤ m) :
     Odd ((2 ^ (4 * m) + 1) * ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1) * (2 ^ (6 * m) - 1))) :=
-  (not_isUFourOdd_of_bad_aux_odd_add (by omega)).mul (not_isUFourOdd_of_bad_aux_odd_Sp6 hm)
+  (odd_two_pow_add_one_of_pos (by omega)).mul (not_isUFourOdd_of_bad_aux_odd_Sp6 hm)
 
 theorem not_isUFourOdd_of_bad_aux_ne_L6 {n : ℕ} (hn : 1 ≤ n) :
     ordTwistedA 3 (2 ^ n) ≠ ordA 5 2 := by
   intro h
   rw [not_isUFourOdd_of_bad_aux_ordU4 hn, show ordA 5 2 = 2 ^ 15 * 615195 by decide] at h
-  have := not_isUFourOdd_of_bad_aux_two_pow_mul_odd_inj
+  have := eq_of_pow_mul_odd
     (not_isUFourOdd_of_bad_aux_odd_U4 hn) (by decide) h
   omega
 
@@ -123,7 +89,7 @@ theorem not_isUFourOdd_of_bad_aux_ne_L7 {n : ℕ} (hn : 1 ≤ n) :
     ordTwistedA 3 (2 ^ n) ≠ ordA 6 2 := by
   intro h
   rw [not_isUFourOdd_of_bad_aux_ordU4 hn, show ordA 6 2 = 2 ^ 21 * 78129765 by decide] at h
-  have := not_isUFourOdd_of_bad_aux_two_pow_mul_odd_inj
+  have := eq_of_pow_mul_odd
     (not_isUFourOdd_of_bad_aux_odd_U4 hn) (by decide) h
   omega
 
@@ -132,7 +98,7 @@ theorem not_isUFourOdd_of_bad_aux_ne_O8m {n m : ℕ} (hn : Odd n) (hm : 1 ≤ m)
   intro h
   have hn1 : 1 ≤ n := hn.pos
   rw [not_isUFourOdd_of_bad_aux_ordU4 hn1, not_isUFourOdd_of_bad_aux_ordO8m hm] at h
-  have := not_isUFourOdd_of_bad_aux_two_pow_mul_odd_inj
+  have := eq_of_pow_mul_odd
     (not_isUFourOdd_of_bad_aux_odd_U4 hn1) (not_isUFourOdd_of_bad_aux_odd_O8m hm) h
   obtain ⟨k, hk⟩ := hn
   omega
@@ -152,7 +118,7 @@ theorem not_isUFourOdd_of_bad_aux_ne_Sp6 {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ 
     ordTwistedA 3 (2 ^ n) ≠ ordBC 3 (2 ^ m) := by
   intro h
   rw [not_isUFourOdd_of_bad_aux_ordU4 hn, not_isUFourOdd_of_bad_aux_ordSp6 hm] at h
-  have h69 := not_isUFourOdd_of_bad_aux_two_pow_mul_odd_inj
+  have h69 := eq_of_pow_mul_odd
     (not_isUFourOdd_of_bad_aux_odd_U4 hn) (not_isUFourOdd_of_bad_aux_odd_Sp6 hm) h
   rw [h69] at h
   have h' := Nat.eq_of_mul_eq_mul_left (by positivity) h

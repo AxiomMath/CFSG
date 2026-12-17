@@ -97,7 +97,7 @@ theorem Jg_ne_one'
   fun h1 => by
     have := congrArg (fun z => R.act (some (1, 0, 0)) z) h1
     simp only [act_J, act_one, Option.some.injEq, Prod.mk.injEq] at this
-    exact two_ne_zero' (by linear_combination -this.1)
+    exact two_ne_zero_of_charThree (by linear_combination -this.1)
 
 theorem conj_invol {G : Type} [Group G] {x c : G} (hx : x * x = 1) (hx1 : x ≠ 1) :
     c⁻¹ * x * c * (c⁻¹ * x * c) = 1 ∧ c⁻¹ * x * c ≠ 1 := by

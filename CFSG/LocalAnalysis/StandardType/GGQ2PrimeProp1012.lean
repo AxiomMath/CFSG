@@ -116,18 +116,13 @@ open Classical in
     QuotientGroup.mk (⟨g, hg⟩ : centralizer ({x * zn⁻¹} : Set G))
   else 1
 
-theorem elemAbelian_comm {G : Type} [Group G]
-    {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 theorem o1pp_B_le_H {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup G} {x zn : G}
     (h : O1ppData B x zn L X Xk Tk) : B ≤ centralizer ({x * zn⁻¹} : Set G) := by
   obtain ⟨hBab, hxB, -⟩ := ggThmIHyp_unpack h.hyp
   have hd : x * zn⁻¹ ∈ B := mul_mem hxB (inv_mem h.zn_mem)
   intro b hb
   rw [mem_centralizer_singleton_iff]
-  exact elemAbelian_comm hBab hb hd
+  exact LocalAnalysis.RankThreeUC.S15.tiPair_comm hBab hb hd
 
 theorem o1ppMk_of_mem {G : Type} [Group G] {x zn : G}
     {g : G} (hg : g ∈ centralizer ({x * zn⁻¹} : Set G)) :
@@ -219,13 +214,9 @@ theorem o1pp_X_comp_cent {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup
   have hnc : ∃ a b : X, a * b ≠ b * a := exists_noncomm_of_simple Nat.prime_three h3
     (fun h' => by rw [h'] at h2; omega)
   have : IsSimpleGroup (O1ppXBar x zn X) := (MulEquiv.isSimpleGroup_congr e).1 hXs
-  refine CFSG.GH74.GLS.PU3.Thm5.isQuasisimple_of_simple ?_
+  refine HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple ?_
   obtain ⟨a, b, hab⟩ := hnc
   exact ⟨e a, e b, fun h' => hab (e.injective (by simpa [map_mul] using h'))⟩
-
-theorem le_normalizer_of_commute {Y : Type*} [Group Y] {A C : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) : A ≤ normalizer (C : Set Y) :=
-  fun a ha => centralizer_le_normalizer _ (mem_centralizer_iff.2 fun c hc => (h a ha c hc).symm)
 
 theorem o1pp_d_center {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup G} {x zn : G}
     (_h : O1ppData B x zn L X Xk Tk) :
@@ -271,7 +262,7 @@ theorem o1pp_rank {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup G} {x 
   have hdc := o1pp_d_center h
   have hd3 := (o1pp_d_facts h).1
   have hFd : IsElemAbelian 3 (F ⊔ zpowers d) :=
-    hF.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hd3)
+    hF.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hd3)
       (fun a _ b hb => mem_center_iff.1 ((zpowers_le (H := center _)).2 hdc hb) a)
   have hFdN : F ⊔ zpowers d ≤ normalizer (P : Set (O1ppBar x zn)) :=
     sup_le hFP ((zpowers_le).2 (center_le_normalizer _ hdc))

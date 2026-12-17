@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPT
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTypes
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoInvolutionPerm
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPTwoThreePerm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -75,11 +79,11 @@ theorem card_centralizer_eq_of_mem {v : J} (hv : proj e v = tbar) {x : J}
   have hd1 : d * x * d⁻¹ ≠ 1 := fun h => hx1 (by
     rw [← mul_inv_eq_one, mul_inv_eq_iff_eq_mul, one_mul] at h
     simpa using h)
-  rw [← card_centralizer_conj_eq d x]
-  rcases eq_or_eq_inv_of_mem_zpowers (hJ.orderOf_liftOdd_sbar₂ e) hd hd1 with h | h <;>
+  rw [← natCard_centralizer_conj d x]
+  rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three (hJ.orderOf_liftOdd_sbar₂ e) hd hd1 with h | h <;>
     rw [h]
   · exact hJ.card_centralizer_liftOdd_sbar₂ e
-  · rw [centralizer_inv_eq]
+  · rw [centralizer_inv_singleton]
     exact hJ.card_centralizer_liftOdd_sbar₂ e
 
 end JankoInvolution
@@ -113,7 +117,7 @@ theorem card_centralizer_involution (hz : orderOf z = 2) :
   obtain ⟨e⟩ := hH.nonempty_mulEquiv
   obtain ⟨c, hc⟩ := exists_conj_eq_someLift_tbar hH hz e hu hu2 huz
   rw [show u = ((⟨u, hu⟩ : centralizer ({z} : Set G)) : G) from rfl, card_centralizer_inf_eq,
-    ← card_centralizer_conj_eq c, hc]
+    ← natCard_centralizer_conj c, hc]
   exact card_centralizer_of_proj_eq_tbar hH e (proj_someLift e tbar)
 
 theorem type_s₂_of_involution (hz : orderOf z = 2) :
@@ -137,7 +141,7 @@ theorem type_s₂_of_involution (hz : orderOf z = 2) :
   have hx1' : c * x' * c⁻¹ ≠ 1 := fun h => hx1 (by
     have : x' = 1 := by simpa using h
     exact congrArg Subtype.val this)
-  rw [show x = (x' : G) from rfl, card_centralizer_inf_eq, ← card_centralizer_conj_eq c]
+  rw [show x = (x' : G) from rfl, card_centralizer_inf_eq, ← natCard_centralizer_conj c]
   exact card_centralizer_eq_of_mem hH e (proj_someLift e tbar) hcx hx3' hx1'
 
 end Janko

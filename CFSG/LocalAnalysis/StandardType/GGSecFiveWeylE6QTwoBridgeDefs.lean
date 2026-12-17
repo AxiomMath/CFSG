@@ -9,7 +9,6 @@ public import CFSG.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 public import CFSG.Blueprint.Catalog
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import CFSG.LargeExtraspecial.BridgeSetting
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S14Claims
 public import CFSG.LargeExtraspecial.S4EightA
 public import CFSG.LargeExtraspecial.S4EightB

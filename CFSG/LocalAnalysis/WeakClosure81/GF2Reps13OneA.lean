@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem w16g_conj_zpow_inv {A : Type*} [Group A] {t x : A}
-    (h : t * x * t⁻¹ = x⁻¹) (n : ℤ) : t * x ^ n * t⁻¹ = (x ^ n)⁻¹ := by
-  have hconj : MulAut.conj t x = x⁻¹ := by rw [MulAut.conj_apply, h]
-  calc t * x ^ n * t⁻¹ = MulAut.conj t (x ^ n) := (MulAut.conj_apply t (x ^ n)).symm
-    _ = (MulAut.conj t x) ^ n := map_zpow (MulAut.conj t) x n
-    _ = (x⁻¹) ^ n := by rw [hconj]
-    _ = (x ^ n)⁻¹ := by rw [inv_zpow]
 
 theorem exists_mem_ne_one_inverted {A : Type*} [Group A] {t : A} (ht : t * t = 1)
     {P : Subgroup A} (hn : ∀ x ∈ P, t * x * t⁻¹ ∈ P) (hc : ⁅P, Subgroup.zpowers t⁆ ≠ ⊥) :
@@ -83,7 +76,7 @@ theorem exists_inverted_orderOf_eq_prime {A : Type*} [Group A] [Finite A] {t : A
   have hxinv : t * x * t⁻¹ = x⁻¹ := by
     dsimp only [x]
     rw [← zpow_natCast]
-    exact w16g_conj_zpow_inv hzinv _
+    exact inverts_zpow hzinv _
   exact ⟨x, P.pow_mem hzP _, hxord, hxinv⟩
 
 theorem eq_bot_of_isPGroup_two_of_comm_eq_self {A : Type*} [Group A] [Finite A] {t : A}
@@ -235,7 +228,7 @@ theorem le_seven_of_comm_eq_self (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W} (ht 
     intro y hy
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← hk]
-    exact w16g_conj_zpow_inv hxinv k
+    exact inverts_zpow hxinv k
   have hbridge := n_mul_dihedralDeg_le_two_mul_rk hW ht hp hp2 Nat.one_pos hX hinvX
   have hsix := six_lt_dihedralDeg_of_seven_lt hp h8
   have : dihedralDeg p ≤ 6 := by

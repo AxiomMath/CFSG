@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B1MoreTwelveF
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -48,19 +49,6 @@ theorem isInnerDirectProduct_comap_top (E : A →* Γ) (hE : Function.Injective 
     rw [this]
     exact hx'
 
-theorem nonempty_comap_mulEquiv (E : A →* Γ) (hE : Function.Injective E) (S : Subgroup Γ)
-    (hS : S ≤ E.range) : Nonempty (↥(S.comap E) ≃* ↥S) := by
-  let f : ↥(S.comap E) →* ↥S := (E.comp (S.comap E).subtype).codRestrict S fun x => x.2
-  have hf : Function.Bijective f := by
-    constructor
-    · intro x y hxy
-      have h1 : E (x : A) = E (y : A) := congrArg Subtype.val hxy
-      exact Subtype.ext (hE h1)
-    · intro s
-      obtain ⟨a, ha⟩ : (s : Γ) ∈ E.range := hS s.2
-      exact ⟨⟨a, by rw [Subgroup.mem_comap, ha]; exact s.2⟩, Subtype.ext ha⟩
-  exact ⟨MulEquiv.ofBijective f hf⟩
-
 end Abstract
 
 section ModuleM
@@ -90,7 +78,7 @@ theorem inf_pCoreOf_le_pCoreOf {M H : Subgroup (MulAut V)} (hMH : M ≤ H) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn : ((M ⊓ pCoreOf 2 H).subgroupOf M).Normal := by
     refine (Subgroup.normal_subgroupOf_iff inf_le_left).2 fun d m hd hm => ?_
-    exact ⟨M.mul_mem (M.mul_mem hm hd.1) (M.inv_mem hm), conj_mem_pCoreOf_gen (hMH hm) hd.2⟩
+    exact ⟨M.mul_mem (M.mul_mem hm hd.1) (M.inv_mem hm), EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (hMH hm) hd.2⟩
   exact CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left hn
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_right)
 
@@ -124,7 +112,7 @@ theorem TwelveHyp.ker_twelveRes (h : TwelveHyp T K) {𝓗 : Finset (Subgroup (Mu
       refine (Subgroup.normal_subgroupOf_iff hQmJ).2 fun q j hq hj => ?_
       have hjM : j ∈ autSub (twelveM T K) 𝐔 := (h.autSub_twelveM_eq hB).symm ▸ hj
       exact autSub_conj_mem (X := twelveM T K) (Y := pCoreOf 2 (twelveM T K))
-        (fun a ha b hb => conj_mem_pCoreOf_gen ha hb) hjM hq
+        (fun a ha b hb => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj ha hb) hjM hq
     have hQm2 : IsPGroup 2 ↥(autSub (pCoreOf 2 (twelveM T K)) 𝐔) := by
       intro y
       obtain ⟨g, hgN, hg⟩ := mem_autSub.1 y.2

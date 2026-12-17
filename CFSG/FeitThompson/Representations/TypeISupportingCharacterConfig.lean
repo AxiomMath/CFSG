@@ -14,6 +14,8 @@ import CFSG.FeitThompson.Representations.TypeIFrobeniusCoherentFamily
 import CFSG.FeitThompson.Representations.TypeISecondWitnessComparison
 import CFSG.FeitThompson.OddOrder.TypeIIntersectionInSupportingKernel
 import CFSG.FeitThompson.Local.SupportingFrobeniusComplementShape
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -66,15 +68,6 @@ theorem isDadeData_sdiff_hallCoreOf
   simp only [mul_one, inv_mul_cancel] at h2
   exact h2.symm
 
-theorem isDadeData_fixedSet
-    (h₇ : _root_.CFSG.FeitThompson.Statements.FTS_type_I_dade_support.{u})
-    (hG : IsMinimalSimpleOdd G) {M : Subgroup G} (hM : IsCoatom M) (hIM : IsTypeI M) :
-    IsDadeData M (fixedSet M (hallCoreOf M)) (sigSignalizer M) := by
-  have hG09 : Prep09.IsMinimalSimpleOddOrder G :=
-    ⟨hG.odd_natCard, hG.isSimpleGroup, hG.not_isMulCommutative, hG.isSolvable_of_ne_top⟩
-  obtain ⟨-, -, -, -, -, hdade, -, -, -⟩ := h₇ G hG09 M hM hIM
-  rw [sigSignalizer_eq_sigmaSignalizerOn, fixedSet_eq_coreFixedSet]; exact hdade
-
 theorem isClassFun_rhoHallCore
     (h₇ : _root_.CFSG.FeitThompson.Statements.FTS_type_I_dade_support.{u})
     (hG : IsMinimalSimpleOdd G) {M : Subgroup G} (hM : IsCoatom M) (hIM : IsTypeI M)
@@ -98,29 +91,6 @@ theorem rhoHallCore_apply_eq_rhoHall_apply (M : Subgroup G) (Ψ : G → ℂ) {k 
     dadeAverage_apply_of_mem (A := (hallCoreOf M : Set G) \ {1}) ⟨hk, hk1⟩,
     dadeAverage_apply_of_mem (A := fixedSet M (hallCoreOf M))
       (mem_fixedSet_of_mem_hallCoreOf hk hk1)]
-
-theorem fixedSet_eq_sdiff_of_frobenius {N E : Subgroup G}
-    (hsemi : FreeCore.IsInternalSemidirectProduct N (hallCoreOf N) E)
-    (hfree : IsFixedPointFreeOn (hallCoreOf N) E) :
-    fixedSet N (hallCoreOf N) = (hallCoreOf N : Set G) \ {1} := by
-  have _ : ((hallCoreOf N).subgroupOf N).Normal := normal_subgroupOf_hallCoreOf N
-  have hfreeG : ∀ u ∈ E, u ≠ 1 → hallCoreOf N ⊓ centralizer ({u} : Set G) = ⊥ :=
-    fun u hu hu1 => inf_centralizer_singleton_eq_bot_of_isFixedPointFreeOn hfree hu hu1
-  ext a
-  simp only [mem_fixedSet, Set.mem_sdiff, Set.mem_singleton_iff, SetLike.mem_coe,
-    centralizerIn_eq, centralizer_coe_zpowers]
-  constructor
-  · rintro ⟨haN, ha1, hcent⟩
-    refine ⟨?_, ha1⟩
-    by_contra hnot
-    exact hcent (inf_centralizer_singleton_eq_bot_of_mem_of_notMem hsemi.coe_eq_mul.symm
-      hsemi.inf_eq_bot hfreeG haN hnot)
-  · rintro ⟨haH, ha1⟩
-    refine ⟨hallCoreOf_le N haH, ha1, fun hbot => ha1 ?_⟩
-    have hmem : a ∈ hallCoreOf N ⊓ centralizer ({a} : Set G) :=
-      ⟨haH, mem_centralizer_singleton_iff.2 rfl⟩
-    rw [hbot] at hmem
-    simpa using hmem
 
 theorem isSetup_of_frobenius
     (h₇ : _root_.CFSG.FeitThompson.Statements.FTS_type_I_dade_support.{u})
@@ -212,7 +182,7 @@ theorem isTypeI_alternatives {N E : Subgroup G} (hIN : IsTypeI N) (hEN : E ≤ N
           (fun x => g⁻¹ * x * g) '' ((hallCoreOf N : Set G) \ {1}) = ∅) ∨
       IsMulCommutative ↥(hallCoreOf N) ∨
       ∀ p : ℕ, p.Prime → p ∣ Nat.card ↥(hallCoreOf N) → Monoid.exponent ↥E ∣ p - 1 := by
-  have hsub : (hallCoreOf N).subgroupOf N = hallCore ↥N := subgroupOf_hallCoreOf N
+  have hsub : (hallCoreOf N).subgroupOf N = hallCore ↥N := hallCoreOf_subgroupOf N
   have hsharp : hallCoreSharp N = (hallCoreOf N : Set G) \ {1} := by
     rw [hallCoreSharp_eq, hallCoreOf_eq]
   obtain ⟨E₀, hFrob, halt⟩ := hIN.exists_isFrobeniusType
@@ -253,7 +223,7 @@ theorem exists_mem_hallIndFam_degree
     ∃ ζ : ↥N → ℂ, ζ ∈ hallIndFam N ∧ ζ ∈ Irr ↥N ∧ ζ 1 = (Nat.card ↥E : ℂ) := by
   classical
   let _ : Fintype ↥N := Fintype.ofFinite _
-  have hsub : (hallCoreOf N).subgroupOf N = hallCore ↥N := subgroupOf_hallCoreOf N
+  have hsub : (hallCoreOf N).subgroupOf N = hallCore ↥N := hallCoreOf_subgroupOf N
   have hK : ((hallCoreOf N).subgroupOf N).Normal := normal_subgroupOf_hallCoreOf N
   have hsolv : Group.IsSolvable ↥((hallCoreOf N).subgroupOf N) :=
     hsub ▸ (inferInstance : Group.IsSolvable ↥(hallCore ↥N))
@@ -313,31 +283,9 @@ theorem exists_mem_hallIndFam_isCoherentAt
     have hz : (⟨(f : ↥N → ℂ), hcast _ f.2⟩ : Submodule.span ℤ hc.family)
         = Submodule.inclusion (charSpanZero_le hc.family) ⟨(f : ↥N → ℂ), hf0⟩ := rfl
     rw [hz, hν₀.eq_on_zero, hc.coe_tau, tauHall,
-      fixedSet_eq_sdiff_of_frobenius hsemi hfree, extendZero_eq_extendByZero]
+      fixedSet_eq_sdiff_of_free hsemi hfree, extendZero_eq_extendByZero]
     exact dadeMapFun_eq_dadeSupportExtension hc.isDadeData
       (hc.mem_dadeDomain_of_mem_charSpanZero hc.family_subset_indFam_Irr hf0)
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers (x : G) :
-    centralizer ({x} : Set G) ≤ normalizer ((zpowers x : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  have hgx : Commute g x := mem_centralizer_singleton_iff.1 hg
-  have key : ∀ k : ℤ, g * x ^ k * g⁻¹ = x ^ k := by
-    intro k; rw [(hgx.zpow_right k).eq]; group
-  have key2 : ∀ k : ℤ, g⁻¹ * x ^ k * g = x ^ k := by
-    intro k
-    calc g⁻¹ * x ^ k * g = g⁻¹ * (g * x ^ k * g⁻¹) * g := by rw [key k]
-      _ = x ^ k := by group
-  intro n
-  refine ⟨?_, ?_⟩
-  · rintro ⟨k, rfl⟩; exact ⟨k, by rw [key k]⟩
-  · rintro ⟨k, hk⟩
-    have hk' : x ^ k = g * n * g⁻¹ := hk
-    refine ⟨k, ?_⟩
-    change x ^ k = n
-    have hn : n = g⁻¹ * (x ^ k) * g := by rw [hk']; group
-    rw [hn, key2 k]
 
 theorem zpowers_pow_eq {p a : ℕ} (hp : p.Prime) {x : G} (hxord : orderOf x = p)
     (ha1 : 1 ≤ a) (ha2 : a ≤ p - 1) : zpowers (x ^ a) = zpowers x := by
@@ -442,10 +390,10 @@ theorem dadeAverage_apply_eq_zeta
   have hfin : Finite ↥(hallIndFam N) := (finite_hallIndFam N).to_subtype
   have hACC : ambientCoreCentralizerSupport ((hallCoreOf N).subgroupOf N)
       = fixedSet N (hallCoreOf N) := by
-    rw [fixedSet_eq_ambientCoreCentralizerSupport, subgroupOf_hallCoreOf]
+    rw [fixedSet_eq_ambientCoreCentralizerSupport, hallCoreOf_subgroupOf]
   have hD : IsDadeData N (ambientCoreCentralizerSupport ((hallCoreOf N).subgroupOf N))
       (sigSignalizer N) := by
-    rw [hACC]; exact isDadeData_fixedSet h₇ hG hN hIN
+    rw [hACC]; exact isDadeData_fixedSet_hallCoreOf h₇ hG hN hIN
   have hAP : ambientPuncturedCore ((hallCoreOf N).subgroupOf N)
       = (hallCoreOf N : Set G) \ {1} :=
     (ambientPuncturedCore_eq_image hD rfl).trans (sdiff_eq_image_subgroupOf N).symm
@@ -565,18 +513,18 @@ theorem coherentImage_apply_mul_eq_of_cross_maximal
     rw [hb] at hxzp
     exact hx1 (by simpa using hxzp)
   have hcentyx : centralizer ({x ^ a} : Set G) = centralizer ({x} : Set G) := by
-    rw [← centralizer_coe_zpowers, ← centralizer_coe_zpowers, hzp]
+    rw [← centralizer_zpowers_om, ← centralizer_zpowers_om, hzp]
   have hcy : ¬ centralizer ({x ^ a} : Set G) ≤ N := by rw [hcentyx]; exact hcent
   have hcM : centralizer ({x ^ a} : Set G) ≤ M := by
     rw [hcentyx]
-    exact le_trans (centralizer_le_normalizer_zpowers x) hnorm
+    exact le_trans (ggSix_centralizer_le_normalizer_zpowers x) hnorm
   have hyM : x ^ a ∈ M := pow_mem hxM a
   have hyK : x ^ a ∉ hallCoreOf M := fun hcon => hxK ((Subgroup.zpowers_le).2 hcon hxzp)
   have hsig := sigSignalizer_eq_inf h₇ hG hN hIN hM hyJ hy1 hcy hcM
   have hsigne := sigSignalizer_ne_bot h₇ hG hN hIN hyJ hy1 hcy
   have hyfix : x ^ a ∈ fixedSet M (hallCoreOf M) := by
     refine mem_fixedSet.2 ⟨hyM, hy1, ?_⟩
-    rw [centralizerIn_eq, centralizer_coe_zpowers, ← hsig]
+    rw [centralizerIn_eq, centralizer_zpowers_om, ← hsig]
     exact hsigne
   have hconst : ∀ r ∈ sigSignalizer N (x ^ a), Ψ (r * (x ^ a)) = Ψ (x ^ a) := by
     intro r hr
@@ -612,7 +560,7 @@ theorem one_sub_div_le_cfIP_rhoHallCore
   let _ : Fintype G := Fintype.ofFinite G
   let _ : Fintype ↥N := Fintype.ofFinite _
   have hHn : ((hallCoreOf N).subgroupOf N).Normal := normal_subgroupOf_hallCoreOf N
-  have hsub : (hallCoreOf N).subgroupOf N = hallCore ↥N := subgroupOf_hallCoreOf N
+  have hsub : (hallCoreOf N).subgroupOf N = hallCore ↥N := hallCoreOf_subgroupOf N
   have hD : IsDadeData N ((hallCoreOf N : Set G) \ {1}) (sigSignalizer N) :=
     isDadeData_sdiff_hallCoreOf h₇ hG hN hIN
   have hA : ((hallCoreOf N : Set G) \ {1})
@@ -655,7 +603,7 @@ theorem one_sub_div_le_cfIP_rhoHallCore
       hν.eq_tau ⟨(f : ↥N → ℂ), hcast _ hmem.1⟩ hmem.2
     change (ν ⟨(f : ↥N → ℂ), _⟩ : G → ℂ) = _
     rw [h0, coe_dadeMap hD F, ← hfF, tauHall_eq_dadeMapFun,
-      fixedSet_eq_sdiff_of_frobenius hsemi hfree]
+      fixedSet_eq_sdiff_of_free hsemi hfree]
   have hnp : nonprincipalIrr ↥((hallCoreOf N).subgroupOf N)
       = Irr ↥((hallCoreOf N).subgroupOf N) \ {1} := by
     ext χ

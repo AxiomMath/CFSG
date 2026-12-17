@@ -18,34 +18,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem wc819pp_cGrp_normal {V H T A L K : Subgroup G} {i : ℕ}
-    (h : Sit813 V H T i A L K) : ((cGrp H T).subgroupOf K).Normal := by
-  have hCH : cGrp H T ≤ H := h.concl813.comp.2.1.trans h.concl813.comp.2.2.1
-  have hKH : K ≤ H := h.concl813.sub_L.trans h.concl813.comp.2.2.1
-  have hHnorm : H ≤ Subgroup.normalizer (cGrp H T : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hCH).mp h.concl813.comp.1
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer h.concl813.ge_C).mpr (hKH.trans hHnorm)
-
-omit [Finite G] in
-private theorem wc819pp_le_oTwoMod_self {N K : Subgroup G} (hNK : N ≤ K)
-    (hN : (N.subgroupOf K).Normal) : N ≤ oTwoMod N K :=
-  le_iSup₂ (f := fun W (_ : W ∈ {W : Subgroup G | N ≤ W ∧ W ≤ K ∧
-    (W.subgroupOf K).Normal ∧ ∀ w ∈ W, ∃ k : ℕ, w ^ (2 ^ k) ∈ N}) => W) N
-    ⟨le_rfl, hNK, hN, fun w hw => ⟨0, by simpa using hw⟩⟩
-
-omit [Finite G] in
-private theorem wc819pp_oTwoMod_le_self {N K : Subgroup G} : oTwoMod N K ≤ K :=
-  iSup₂_le fun _ hW => hW.2.1
-
-omit [Finite G] in
-private theorem wc819pp_conjClosure_le_self {L H : Subgroup G} (hLH : L ≤ H) :
-    conjClosure L H ≤ H :=
-  conjClosure_le fun _a ha _z hz => H.mul_mem (H.mul_mem ha (hLH hz)) (H.inv_mem ha)
-
-private theorem wc819pp_sylow_two_sup {J T : Subgroup G} (hTJ : T ≤ normalizer (J : Set G))
-    (hT : IsPGroup 2 ↥T) (hS : IsSylowIn 2 (T ⊓ J) J) : IsSylowIn 2 T (J ⊔ T) :=
-  CFSG.Quasithin.E1.isSylowIn_two_of_sup_inf hTJ hT hS
-
 private theorem wc819pp_frattini {J D Y : Subgroup G} (hJD : J ≤ D)
     (hDJ : D ≤ normalizer (J : Set G)) (hY : IsSylowIn 3 Y J) :
     D = J ⊔ (D ⊓ normalizer (Y : Set G)) := by
@@ -70,7 +42,7 @@ theorem exists_isSylowIn_three_trans {J T : Subgroup G} (hTJ : T ≤ normalizer 
     rw [← inf_assoc, inf_of_le_left (le_sup_right : T ≤ J ⊔ T)]
   refine ⟨Y, hY, fun t ht => ?_⟩
   obtain ⟨n, hn, j, hj, rfl⟩ := eq_inf_mul_inf_of_isSylowIn hJD hDJ hN
-    (wc819pp_frattini hJD hDJ hY) (wc819pp_sylow_two_sup hTJ hT hS) (by rw [hTN]; exact hTY) t ht
+    (wc819pp_frattini hJD hDJ hY) (wc819sa_isSylowIn_two_of_sup_inf hTJ hT hS) (by rw [hTN]; exact hTY) t ht
   exact ⟨n, ⟨hn.1, (Subgroup.mem_inf.mp hn.2).2⟩, j, hj, rfl⟩
 
 theorem isSylowIn_three_inf_normalizer {J K V Y : Subgroup G} (hY : IsSylowIn 3 Y J)
@@ -121,7 +93,7 @@ theorem Sit813.isSylowIn_two_inf_conjClosure (h : Sit813 V H T i A L K) :
     IsSylowIn 2 (T ⊓ (conjClosure L H ⊓ normalizer (V : Set G)))
       (conjClosure L H ⊓ normalizer (V : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJH : conjClosure L H ≤ H := wc819pp_conjClosure_le_self h.concl813.comp.2.2.1
+  have hJH : conjClosure L H ≤ H := conjClosure_le_of_le_H h.concl813.comp.2.2.1
   have hJnorm : ((conjClosure L H).subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hJH).mpr (le_normalizer_conjClosure L H)
   have hTH : IsSylowIn 2 T H := isSylowIn_of_isCalH h.calH0.1 h.minCex.hyp.sylow
@@ -141,11 +113,11 @@ theorem Sit813.cShape_barSub (h : Sit813 V H T i A L K) {Q : Type} [Group Q] {φ
       (fun X _ => CFSG.LocalAnalysis.UniquenessCase.UC22.IsL2 X 2) := by
   have hCH : cGrp H T ≤ H := inf_le_left
   have hKH : K ≤ H := h.concl813.sub_L.trans h.concl813.comp.2.2.1
-  have hCnorm : ((cGrp H T).subgroupOf K).Normal := wc819pp_cGrp_normal h
-  have hCN : cGrp H T ≤ oTwoMod (cGrp H T) K := wc819pp_le_oTwoMod_self h.concl813.ge_C hCnorm
-  have hNK : oTwoMod (cGrp H T) K ≤ K := wc819pp_oTwoMod_le_self
+  have hCnorm : ((cGrp H T).subgroupOf K).Normal := Sit813.cGrp_normal h
+  have hCN : cGrp H T ≤ oTwoMod (cGrp H T) K := le_oTwoMod h.concl813.ge_C hCnorm
+  have hNK : oTwoMod (cGrp H T) K ≤ K := oTwoMod_le
   have hshape := hasQuotShape_barSub hφ hCN hNK hKH h.concl813.c_shape
-  have hpre : barPre H φ (barSub H φ K) = K := barPre_barSub hφ h.concl813.ge_C hKH
+  have hpre : barPre H φ (barSub H φ K) = K := wc813pbar_barPre_barSub hφ h.concl813.ge_C hKH
   have h2 : oTwoMod (cGrp H T) K =
       barPre H φ (oTwoMod (⊥ : Subgroup Q) (barSub H φ K)) := by
     calc oTwoMod (cGrp H T) K
@@ -177,9 +149,9 @@ theorem Sit813.conjClosure_inf_le_normalizer (h5_11 : Asch5_11AS)
     Cfg813.inf_layer_inf_B_le_normalizer hF0 hF1 hF2 hF3 hcfg hLB hKL
       (Sit813.cShape_barSub h hφ) (Sit813.isSylowIn_barSub h hφ)
       (Sit813.caseAB_barSub h hφ hAB)
-  have hJH : conjClosure L H ≤ H := wc819pp_conjClosure_le_self h.concl813.comp.2.2.1
+  have hJH : conjClosure L H ≤ H := conjClosure_le_of_le_H h.concl813.comp.2.2.1
   have hKpre : barPre H φ (barSub H φ K) = K :=
-    barPre_barSub hφ h.concl813.ge_C (h.concl813.sub_L.trans h.concl813.comp.2.2.1)
+    wc813pbar_barPre_barSub hφ h.concl813.ge_C (h.concl813.sub_L.trans h.concl813.comp.2.2.1)
   intro y hy
   obtain ⟨hyJ, hyM⟩ := Subgroup.mem_inf.mp hy
   have hyH : y ∈ H := hJH hyJ

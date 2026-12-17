@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item233RootsL44
 public import CFSG.RankThree.PartTwo.Sec21.Hering233iE16Groups
 import CFSG.RankThree.PartTwo.Sec6.Item63
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -182,8 +184,8 @@ theorem exists_E16_of_model {I H : Subgroup G} (Φ : I ≃* M) {C : Subgroup M}
       simpa using hEC he
     exact Subgroup.mem_subgroupOf.mp
       ((Subgroup.mem_map_iff_mem (f := Φ.toMonoidHom) Φ.injective).mp hy)
-  · exact CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map
-      (CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map hE₀ _) _
+  · exact Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom
+      (Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hE₀ _) _
   · rw [Subgroup.card_map_of_injective I.subtype_injective,
       Subgroup.card_map_of_injective Φ.symm.injective, hcard]
 
@@ -212,7 +214,7 @@ theorem exists_std_pos {I A : Subgroup G} (hAI : A ≤ I) (Φ₁ : I ≃* M)
   rcases hσ with h | h
   · refine ⟨Φ₁.trans (reindexSL σ), i, b, hbI, rfl, ?_, hΦA⟩
     rw [hΦσ, h, res_ext]
-  · refine ⟨Φ₁.trans (reindexSL σ), i, b ^ 2, Subgroup.pow_mem I hbI 2, zpowers_sq hb3, ?_,
+  · refine ⟨Φ₁.trans (reindexSL σ), i, b ^ 2, Subgroup.pow_mem I hbI 2, zpowers_sq_eq hb3, ?_,
       hΦA⟩
     have hsq : (⟨b ^ 2, Subgroup.pow_mem I hbI 2⟩ : I) = ⟨b, hbI⟩ ^ 2 := rfl
     rw [hsq, map_pow, hΦσ, h, res_ext, δ_two_smul, ← pow_mul]
@@ -225,7 +227,7 @@ theorem terminalE16L44 : TerminalE16L44 := by
   intro G _ _ I A hAI hAe hT B hBA hB3 X hX
   obtain ⟨⟨e⟩, hA⟩ := hT
   obtain ⟨Φ₁, hΦ₁A⟩ := exists_Phi hAI hAe e hA
-  obtain ⟨b, hbB, hb1, hBb⟩ := exists_gen_of_card_three hB3
+  obtain ⟨b, hbB, hb1, hBb⟩ := AGLEmbeddingD2.exists_eq_zpowers_of_card_three hB3
   have hbA : b ∈ A := hBA hbB
   obtain ⟨Φ, i, b₀, hb₀I, hzp, hΦb₀, -⟩ := exists_std_pos hAI Φ₁ hΦ₁A hAe hbA hb1
   have hBb₀ : B = Subgroup.zpowers b₀ := hBb.trans hzp.symm
@@ -259,7 +261,7 @@ theorem terminalE16L44 : TerminalE16L44 := by
       rwa [Subgroup.comap_map_eq_self_of_injective (thetaC hHI Φ hΦH).injective] at this
     exact ⟨E, fun g hg => (hEH hg).1, hEab, hEcard,
       fun g hg => Subgroup.centralizer_le_normalizer _ (hEH hg).2,
-      fun g hg => Sec6.le_normalizer_map_subtype X (hEH hg)⟩
+      fun g hg => burnsideA315y_le_normalizer_map X (hEH hg)⟩
 
 end Model
 

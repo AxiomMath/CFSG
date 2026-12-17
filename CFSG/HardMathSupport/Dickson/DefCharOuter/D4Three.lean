@@ -12,11 +12,6 @@ namespace CFSG.HardMathSupport.Dickson.DefCharOuter
 open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Blueprint.Chevalley
 
-private theorem mulAut_congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 
 theorem lieDefCharOuter_D4_three (h1 : D4ThreeGraphOuter) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.D 4 q).Valid)
@@ -47,7 +42,7 @@ theorem lieDefCharOuter_D4_three (h1 : D4ThreeGraphOuter) (q : TauCeti.PrimePowe
     rintro ⟨y, hy⟩
     apply hout (φ.symm y)
     apply (MulAut.congr φ).injective
-    rw [mulAut_congr_conj, φ.apply_symm_apply]
+    rw [congr_conj_eq, φ.apply_symm_apply]
     exact hy
   rcases D4ThreeAux.perfectInLayer_or_core_adjointD4_three h1 q.exponent_pos
       (GaloisField q.p q.exponent) hK3 (MulAut.congr φ β) hβ' hout' with h | h

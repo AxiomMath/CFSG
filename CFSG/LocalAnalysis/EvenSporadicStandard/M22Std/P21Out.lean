@@ -2,26 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Simple
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Cent
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M22Std
 
 open Subgroup CFSG.Open CFSG.EvenSporadicStandard.M24Std CFSG.EvenSporadicStandard.M23Std
-
-theorem natCard_centralizer_congr {U E : Type*} [Group U] [Group E] (e : U ≃* E) (u : U) :
-    Nat.card (centralizer ({u} : Set U)) = Nat.card (centralizer ({e u} : Set E)) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨e x.1, ?_⟩
-      invFun := fun y => ⟨e.symm y.1, ?_⟩
-      left_inv := fun x => Subtype.ext (by simp)
-      right_inv := fun y => Subtype.ext (by simp) }
-  · have := mem_centralizer_singleton_iff.1 x.2
-    simpa [mem_centralizer_singleton_iff] using this.map e
-  · have := mem_centralizer_singleton_iff.1 y.2
-    rw [mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, this]
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
@@ -50,6 +37,6 @@ theorem prop21_simple_case (hz : orderOf z = 2)
   exact not_mem_sup_centralizer_of_table hz c U hZ hbigU fun u hu hu1 => by
     have := hTab (e u) (by rw [← map_mul, hu, map_one])
       (fun h => hu1 (e.injective (by rw [h, map_one])))
-    rwa [← natCard_centralizer_congr e u] at this
+    rwa [← card_centralizer_congr e u] at this
 
 end CFSG.EvenSporadicStandard.M22Std

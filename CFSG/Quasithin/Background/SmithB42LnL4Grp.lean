@@ -8,21 +8,21 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -367,25 +367,22 @@ theorem entry_inv_lo {g : G4} (hg : g ∈ L4) (s : Fin 3) :
     rw [Matrix.SpecialLinearGroup.coe_mul, entry_mul_lo ha.1 hb.1, ha.2, hb.2, add_zero]⟩
   inv_mem' {g} hg := ⟨L4.inv_mem hg.1, by rw [entry_inv_lo hg.1, hg.2]⟩
 
-theorem zmod2_eq (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c with h | h <;> simp [h]
-
 theorem conj_mem_Us4 {s : Fin 3} {u v : G4} (hu : u ∈ U4) (hv : v ∈ Us4 s) :
     u * v * u⁻¹ ∈ Us4 s := by
   refine ⟨U4.mul_mem (U4.mul_mem hu hv.1) (U4.inv_mem hu), ?_⟩
   rw [Matrix.SpecialLinearGroup.coe_mul, entry_mul_up (U4.mul_mem hu hv.1) (U4.inv_mem hu),
     Matrix.SpecialLinearGroup.coe_mul, entry_mul_up hu hv.1, hv.2, entry_inv_up hu, add_zero]
-  rcases zmod2_eq ((u : 𝕄₄) s.castSucc s.succ) with h | h <;> rw [h] <;> decide
+  rcases zmod2_cases ((u : 𝕄₄) s.castSucc s.succ) with h | h <;> rw [h] <;> decide
 
 theorem conj_mem_Qs4 {s : Fin 3} {l q : G4} (hl : l ∈ L4) (hq : q ∈ Qs4 s) :
     l * q * l⁻¹ ∈ Qs4 s := by
   refine ⟨L4.mul_mem (L4.mul_mem hl hq.1) (L4.inv_mem hl), ?_⟩
   rw [Matrix.SpecialLinearGroup.coe_mul, entry_mul_lo (L4.mul_mem hl hq.1) (L4.inv_mem hl),
     Matrix.SpecialLinearGroup.coe_mul, entry_mul_lo hl hq.1, hq.2, entry_inv_lo hl, add_zero]
-  rcases zmod2_eq ((l : 𝕄₄) s.succ s.castSucc) with h | h <;> rw [h] <;> decide
+  rcases zmod2_cases ((l : 𝕄₄) s.succ s.castSucc) with h | h <;> rw [h] <;> decide
 
 theorem U4_eq (s : Fin 3) {u : G4} (hu : u ∈ U4) : ∃ x ∈ X4 s, ∃ v ∈ Us4 s, u = x * v := by
-  rcases zmod2_eq ((u : 𝕄₄) s.castSucc s.succ) with h | h
+  rcases zmod2_cases ((u : 𝕄₄) s.castSucc s.succ) with h | h
   · exact ⟨1, Or.inl rfl, u, ⟨hu, h⟩, (one_mul u).symm⟩
   · refine ⟨x4 s, Or.inr rfl, x4 s * u, ⟨U4.mul_mem (x4_mem s) hu, ?_⟩, ?_⟩
     · rw [Matrix.SpecialLinearGroup.coe_mul, entry_mul_up (x4_mem s) hu, h, coe_x4,
@@ -394,7 +391,7 @@ theorem U4_eq (s : Fin 3) {u : G4} (hu : u ∈ U4) : ∃ x ∈ X4 s, ∃ v ∈ U
     · rw [← mul_assoc, x4_mul_self, one_mul]
 
 theorem L4_eq (s : Fin 3) {l : G4} (hl : l ∈ L4) : l ∈ Qs4 s ∨ y4 s * l ∈ Qs4 s := by
-  rcases zmod2_eq ((l : 𝕄₄) s.succ s.castSucc) with h | h
+  rcases zmod2_cases ((l : 𝕄₄) s.succ s.castSucc) with h | h
   · exact Or.inl ⟨hl, h⟩
   · refine Or.inr ⟨L4.mul_mem (y4_mem s) hl, ?_⟩
     rw [Matrix.SpecialLinearGroup.coe_mul, entry_mul_lo (y4_mem s) hl, h, coe_y4, yM4_entry]
@@ -492,7 +489,7 @@ theorem prod_x4_mem (l : List (Fin 3)) :
 theorem closure_L4_x4 : Subgroup.closure ((L4 : Set G4) ∪ Set.range x4) = ⊤ := by
   refine JonesParshall.closure_eq_top_of_transvection fun t => ?_
   obtain ⟨i, j, hij, c⟩ := t
-  rcases zmod2_eq c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [TransvectionStruct.toSpecialLinearGroup_mk, SpecialLinearGroup.transvection_coeff_zero]
     exact Subgroup.one_mem _
   · rw [TransvectionStruct.toSpecialLinearGroup_mk]

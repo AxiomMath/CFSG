@@ -116,13 +116,6 @@ theorem wY_list_sum [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) {ι : Typ
   | cons i l ih =>
     simp only [List.map_cons, List.sum_cons, List.prod_cons, hS.wY_add hZ hW2, ih]
 
-omit hS hZ in
-theorem mulVec_eq_sum (M : Mat6) (y : V6) :
-    M *ᵥ y = ((List.finRange 6).map fun j => y j • fun r => M r j).sum := by
-  rw [← Fin.sum_univ_def]
-  ext r
-  simp [mulVec, dotProduct, Finset.sum_apply, mul_comm]
-
 theorem conj_wY [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (i : Fin 6) (y : V6) :
     p i * hS.wY hZ y * (p i)⁻¹ = ψ (hS.kapG hZ i *ᵥ y) * hS.wY hZ (genMat ε i *ᵥ y) := by
   have hconj : p i * hS.wY hZ y * (p i)⁻¹ =
@@ -144,19 +137,19 @@ theorem conj_wY [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (i : Fin 6) (
   rw [hconj, List.map_congr_left fun j _ => hsplit j,
     prod_map_mul_of_comm (fun x hx y hy => hS.Wsub_comm hZ hx hy)]
   · congr 1
-    · rw [mulVec_eq_sum, hS.ψ_list_sum]
+    · rw [CFSG.EvenSmallLie.OmegaEight.Stage1.Setup.mulVec_eq_sum, hS.ψ_list_sum]
       refine congrArg List.prod (List.map_congr_left fun j _ => ?_)
       rcases (show ∀ c : ZMod 2, c = 0 ∨ c = 1 by decide) (y j) with h | h
       · simp [h, hS.rad.ψ_zero, show ¬ (0 : ZMod 2) = 1 by decide]
       · simp [h]
-    · rw [mulVec_eq_sum (genMat ε i), hS.wY_list_sum hZ hW2]
+    · rw [CFSG.EvenSmallLie.OmegaEight.Stage1.Setup.mulVec_eq_sum (genMat ε i), hS.wY_list_sum hZ hW2]
       refine congrArg List.prod (List.map_congr_left fun j _ => ?_)
       rcases (show ∀ c : ZMod 2, c = 0 ∨ c = 1 by decide) (y j) with h | h
       · simp [h, hS.wY_zero hZ, show ¬ (0 : ZMod 2) = 1 by decide]
       · simp only [h, ite_true, one_smul]
         congr 1
         ext r
-        rw [mulVec_basisVec]
+        rw [CFSG.EvenSmallLie.OmegaEight.Stage1.Setup.mulVec_basisVec]
   · intro j
     split_ifs
     · exact hS.Q_le_Wsub hZ (hS.rad.ψ_mem _)
@@ -189,13 +182,6 @@ theorem conj_wY_word [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (w : Lis
           rw [hS.rad.p_act, hS.conj_wY hZ hW2, ← mul_assoc, ← hS.rad.ψ_add]
           simp only [urMat6, extC, hs, dite_true, add_mulVec, mulVec_mulVec]
 
-omit hS hZ in
-theorem urMat6_fst_eq (C : ℕ → Mat6) (w : List ℕ) :
-    (urMat6 ε C w).1 = toMat 6 6 (wordRows ε w) := by
-  induction w with
-  | nil => exact toMat_id6'.symm
-  | cons s w ih => rw [urMat6, wordRows, toMat_bmul, ih]; rfl
-
 theorem lin_wordElt_mat [Finite G] (w : List ℕ) (v : V6) :
     lin ψ (wordElt p w) v = (urMat6 ε (extC (hS.kapG hZ)) w).1 *ᵥ v := by
   induction w generalizing v with
@@ -213,7 +199,7 @@ theorem urMat6_rel [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) {r : List 
     obtain ⟨k, hk, hkr⟩ := List.getElem_of_mem hr
     exact extRels_lt ε (k := k) (by rw [List.getD_eq_getElem _ _ hk, hkr]; exact hs)
   have hM : (urMat6 ε (extC (hS.kapG hZ)) r).1 = 1 := by
-    rw [urMat6_fst_eq]
+    rw [CFSG.EvenSmallLie.OmegaEight.Stage1.Setup.urMat6_fst_eq]
     have h := (cohChecks ε).1
     simp only [relCheck6, Bool.and_eq_true, List.all_eq_true] at h
     exact toMat_eq_one_of_bIsId (h.2 r hr)
@@ -234,7 +220,7 @@ theorem urMat6_rel [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) {r : List 
     rw [hS.rad.ψ_zero]
     exact (mul_eq_right.1 h1.symm)
   have h3 := congrFun (hS.rad.ψ_inj h2) i
-  rw [mulVec_basisVec] at h3
+  rw [CFSG.EvenSmallLie.OmegaEight.Stage1.Setup.mulVec_basisVec] at h3
   exact h3
 
 theorem exists_X [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) :
@@ -257,7 +243,7 @@ theorem rY_add [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (X : Mat6) (u 
 
 theorem tauD_rY [Finite G] (X : Mat6) (u : V6) : tauD t ψ (hS.rY hZ X u) = u := by
   rw [rY, hS.tauD_mul hZ (hS.Q_le_D (hS.rad.ψ_mem _)) (hS.Wsub_le_D hZ (hS.wY_mem hZ u)),
-    (hS.tauD_eq_zero_iff hZ (hS.Q_le_D (hS.rad.ψ_mem _))).2 (mem_sup_left (hS.rad.ψ_mem _)),
+    (hS.tauD_eq_zero_iff hZ (hS.Q_le_D (hS.rad.ψ_mem _))).2 (Subgroup.mem_sup_left (hS.rad.ψ_mem _)),
     zero_add, hS.tauD_wY]
 
 @[expose] noncomputable def rHom [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (X : Mat6) :
@@ -289,7 +275,7 @@ theorem inf_Rsub [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (X : Mat6) :
   obtain ⟨u, rfl⟩ := (hS.mem_Rsub hZ).1 hrR
   have h0 : u = 0 := by
     rw [← hS.tauD_rY hZ X u]
-    exact (hS.tauD_eq_zero_iff hZ (hS.Q_le_D hrQ)).2 (mem_sup_left hrQ)
+    exact (hS.tauD_eq_zero_iff hZ (hS.Q_le_D hrQ)).2 (Subgroup.mem_sup_left hrQ)
   rw [h0, rY, mulVec_zero, hS.rad.ψ_zero, hS.wY_zero hZ, mul_one]
   exact one_mem _
 
@@ -308,7 +294,7 @@ theorem sup_Rsub [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (X : Mat6) :
     exact h2.symm
   have : w = w * r⁻¹ * r := by group
   rw [this]
-  exact mul_mem (mem_sup_left hq) (mem_sup_right hrR)
+  exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hrR)
 
 theorem conj_rY_gen [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) {X : Mat6}
     (hX : ∀ i : Fin 6, hS.kapG hZ i = genMat ε i * X + X * genMat ε i) (i : Fin 6) (u : V6) :

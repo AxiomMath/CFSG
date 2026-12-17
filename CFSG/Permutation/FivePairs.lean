@@ -787,8 +787,8 @@ theorem iSup_pairParabolic : ⨆ k, pairParabolic k = ⊤ := by
       (Subgroup.inv_mem _ (pairSwap_mem_pairParabolic j j))
 
 private lemma ten_notMem_support_pairSwap (j : Fin 5) :
-    (10 : Fin 11) ∉ (pairSwap j).support := by
-  rw [pairSwap, Equiv.Perm.support_swap (pairFst_ne_pairSnd j)]
+    (10 : Fin 11) ∉ (pairSwap j).supportFinset := by
+  rw [pairSwap, Equiv.Perm.supportFinset_swap (pairFst_ne_pairSnd j)]
   intro h
   simp only [Finset.mem_insert, Finset.mem_singleton] at h
   rcases h with h | h
@@ -798,28 +798,28 @@ private lemma ten_notMem_support_pairSwap (j : Fin 5) :
 theorem swap_mem_pairGroup_of_commute {τ : Equiv.Perm (Fin 11)} (hτ : τ.IsSwap)
     (hcomm : ∀ k, Commute τ (pairSwap k)) : τ ∈ pairGroup := by
   obtain ⟨p, q, hpq, rfl⟩ := hτ
-  have hpres : ∀ k : Fin 5, ∀ x : Fin 11, x ∈ (pairSwap k).support →
-      Equiv.swap p q x ∈ (pairSwap k).support := by
+  have hpres : ∀ k : Fin 5, ∀ x : Fin 11, x ∈ (pairSwap k).supportFinset →
+      Equiv.swap p q x ∈ (pairSwap k).supportFinset := by
     intro k x hx
-    exact (Equiv.Perm.mem_support_iff_of_commute (hcomm k) x).mpr hx
-  have hten_of_supp : ∀ (j : Fin 5), (10 : Fin 11) ∈ (pairSwap j).support → False :=
+    exact (Equiv.Perm.mem_supportFinset_iff_of_commute (hcomm k) x).mpr hx
+  have hten_of_supp : ∀ (j : Fin 5), (10 : Fin 11) ∈ (pairSwap j).supportFinset → False :=
     fun j => ten_notMem_support_pairSwap j
   have hp_ne_ten : p ≠ 10 := by
     intro hp10
     have hq_ne : q ≠ 10 := fun h => hpq (hp10.trans h.symm)
     obtain ⟨j, hqj | hqj⟩ := exists_pair_eq_of_ne_ten hq_ne
-    · have hq_supp : q ∈ (pairSwap j).support := by
-        rw [pairSwap, Equiv.Perm.support_swap (pairFst_ne_pairSnd j), hqj]
+    · have hq_supp : q ∈ (pairSwap j).supportFinset := by
+        rw [pairSwap, Equiv.Perm.supportFinset_swap (pairFst_ne_pairSnd j), hqj]
         exact Finset.mem_insert_self _ _
-      have hten : (10 : Fin 11) ∈ (pairSwap j).support := by
+      have hten : (10 : Fin 11) ∈ (pairSwap j).supportFinset := by
         have := hpres j q hq_supp
         have hτq : Equiv.swap p q q = 10 := by rw [hp10, Equiv.swap_apply_right]
         rwa [hτq] at this
       exact hten_of_supp j hten
-    · have hq_supp : q ∈ (pairSwap j).support := by
-        rw [pairSwap, Equiv.Perm.support_swap (pairFst_ne_pairSnd j), hqj]
+    · have hq_supp : q ∈ (pairSwap j).supportFinset := by
+        rw [pairSwap, Equiv.Perm.supportFinset_swap (pairFst_ne_pairSnd j), hqj]
         exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-      have hten : (10 : Fin 11) ∈ (pairSwap j).support := by
+      have hten : (10 : Fin 11) ∈ (pairSwap j).supportFinset := by
         have := hpres j q hq_supp
         have hτq : Equiv.swap p q q = 10 := by rw [hp10, Equiv.swap_apply_right]
         rwa [hτq] at this
@@ -828,43 +828,43 @@ theorem swap_mem_pairGroup_of_commute {τ : Equiv.Perm (Fin 11)} (hτ : τ.IsSwa
     intro hq10
     have hp_ne : p ≠ 10 := fun h => hpq (h.trans hq10.symm)
     obtain ⟨j, hpj | hpj⟩ := exists_pair_eq_of_ne_ten hp_ne
-    · have hp_supp : p ∈ (pairSwap j).support := by
-        rw [pairSwap, Equiv.Perm.support_swap (pairFst_ne_pairSnd j), hpj]
+    · have hp_supp : p ∈ (pairSwap j).supportFinset := by
+        rw [pairSwap, Equiv.Perm.supportFinset_swap (pairFst_ne_pairSnd j), hpj]
         exact Finset.mem_insert_self _ _
-      have hten : (10 : Fin 11) ∈ (pairSwap j).support := by
+      have hten : (10 : Fin 11) ∈ (pairSwap j).supportFinset := by
         have := hpres j p hp_supp
         have hτp : Equiv.swap p q p = 10 := by rw [Equiv.swap_apply_left, hq10]
         rwa [hτp] at this
       exact hten_of_supp j hten
-    · have hp_supp : p ∈ (pairSwap j).support := by
-        rw [pairSwap, Equiv.Perm.support_swap (pairFst_ne_pairSnd j), hpj]
+    · have hp_supp : p ∈ (pairSwap j).supportFinset := by
+        rw [pairSwap, Equiv.Perm.supportFinset_swap (pairFst_ne_pairSnd j), hpj]
         exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-      have hten : (10 : Fin 11) ∈ (pairSwap j).support := by
+      have hten : (10 : Fin 11) ∈ (pairSwap j).supportFinset := by
         have := hpres j p hp_supp
         have hτp : Equiv.swap p q p = 10 := by rw [Equiv.swap_apply_left, hq10]
         rwa [hτp] at this
       exact hten_of_supp j hten
   obtain ⟨j, hpj | hpj⟩ := exists_pair_eq_of_ne_ten hp_ne_ten
-  · have hp_supp : p ∈ (pairSwap j).support := by
-      rw [pairSwap, Equiv.Perm.support_swap (pairFst_ne_pairSnd j), hpj]
+  · have hp_supp : p ∈ (pairSwap j).supportFinset := by
+      rw [pairSwap, Equiv.Perm.supportFinset_swap (pairFst_ne_pairSnd j), hpj]
       exact Finset.mem_insert_self _ _
-    have hq_supp : q ∈ (pairSwap j).support := by
+    have hq_supp : q ∈ (pairSwap j).supportFinset := by
       have := hpres j p hp_supp
       rwa [show Equiv.swap p q p = q from Equiv.swap_apply_left p q] at this
-    rw [pairSwap, Equiv.Perm.support_swap (pairFst_ne_pairSnd j)] at hq_supp
+    rw [pairSwap, Equiv.Perm.supportFinset_swap (pairFst_ne_pairSnd j)] at hq_supp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq_supp
     have hq : q = pairSnd j := by
       rcases hq_supp with h | h
       · exact absurd (h.trans hpj.symm).symm hpq
       · exact h
     simpa [pairSwap, hpj, hq] using pairSwap_mem_pairGroup j
-  · have hp_supp : p ∈ (pairSwap j).support := by
-      rw [pairSwap, Equiv.Perm.support_swap (pairFst_ne_pairSnd j), hpj]
+  · have hp_supp : p ∈ (pairSwap j).supportFinset := by
+      rw [pairSwap, Equiv.Perm.supportFinset_swap (pairFst_ne_pairSnd j), hpj]
       exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-    have hq_supp : q ∈ (pairSwap j).support := by
+    have hq_supp : q ∈ (pairSwap j).supportFinset := by
       have := hpres j p hp_supp
       rwa [show Equiv.swap p q p = q from Equiv.swap_apply_left p q] at this
-    rw [pairSwap, Equiv.Perm.support_swap (pairFst_ne_pairSnd j)] at hq_supp
+    rw [pairSwap, Equiv.Perm.supportFinset_swap (pairFst_ne_pairSnd j)] at hq_supp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq_supp
     have hq : q = pairFst j := by
       rcases hq_supp with h | h

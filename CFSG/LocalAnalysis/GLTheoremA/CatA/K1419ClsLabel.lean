@@ -12,13 +12,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA.Y10F (HasLabel)
 open CFSG.LocalAnalysis.GLTheoremA.Y10GField (FamExc)
 
-private theorem exists_label_of_marking_aux {X : Type} [Group X] {P : GLALabel → Prop}
-    (h : HasLabel X P) : ∃ lab : GLALabel, P lab ∧ HasLabel X (· = lab) := by
-  obtain ⟨hX, lab, hlam, hraw⟩ := h
-  obtain ⟨_, _, _, _, -, -, -, hS⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
-  exact ⟨lab, hS, hX, lab, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono
-    (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, rfl⟩) hraw⟩
-
 private theorem not_famExc_of_markTag_classical {lab : GLALabel} {t : StatedLieTag}
     (ht : t ∈ CFSG.Blueprint.classicalTags) (h : CFSG.StandardType.markTag lab = t)
     (hc : CFSG.StandardType.markChar lab = 2) : ¬ FamExc lab := by
@@ -116,7 +109,7 @@ section Label
 theorem k1419ClsClassLabel_holds : K1419ClsClassLabelFact := by
   intro X _ hX hcat
   obtain ⟨d, hv, hP, ⟨e⟩⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.K144I.exists_lieIndex_of_catalogIs_onLie hcat
+    CatB.exists_lieIndex hcat
   obtain ⟨t, n, f, ht, hm⟩ := exists_classical_lieModel ⟨d, hv⟩ hP.1 hP.2 e
   have hmark : HasLabel X (fun lab : GLALabel =>
       CFSG.StandardType.markTag lab = t ∧ CFSG.StandardType.markRank lab = n ∧
@@ -158,7 +151,7 @@ theorem k1419ClsL3U3Label_holds : K1419ClsL3U3LabelFact := by
       · subst hr
         obtain ⟨hp2, hmod⟩ :
             q.p = 2 ∧ (q.exponent % 6 = 1 ∨ q.exponent % 6 = 5) := hi
-        have hm := lieModel_twistedA' 2 q hv e
+        have hm := lieModel_twistedA_pp 2 q hv e
         rw [hp2] at hm
         have hmark : HasLabel X (fun lab : GLALabel =>
             CFSG.StandardType.markTag lab = .PSU ∧

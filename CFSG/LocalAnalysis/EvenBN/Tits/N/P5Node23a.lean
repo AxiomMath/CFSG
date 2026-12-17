@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Odd
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Five
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Perm
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5JStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -92,9 +94,6 @@ theorem commutes_of_star_mem (hWg : img d (Wg d z₀) = Ws d) {g v : G} (hg : g 
     _ = (v * w) * (w⁻¹ * g) := by rw [h2]
     _ = v * g := by group
 
-theorem Zz_le_V (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) : Zz d z₀ ≤ d.s56V :=
-  sup_le (zpowers_le.2 (hd.s56_E_le_V h49 hd.s56_z_mem_E)) (zpowers_le.2 hz.mem_V)
-
 theorem Zz_eq_inf_centralizer (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
     (hCV : d.s56V ⊓ centralizer ((Ug d : Subgroup G) : Set G) = Zz d z₀)
     (hWg : img d (Wg d z₀) = Ws d) (hUW : Us d ≤ Ws d)
@@ -102,7 +101,7 @@ theorem Zz_eq_inf_centralizer (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z
     Zz d z₀ = d.s56V ⊓ centralizer ((Wg d z₀ : Subgroup G) : Set G) := by
   apply le_antisymm
   · intro v hv
-    refine ⟨Zz_le_V h49 hd hz hv, mem_centralizer_iff.2 fun w hw => ?_⟩
+    refine ⟨P6b.Z_le_V h49 hd hz hv, mem_centralizer_iff.2 fun w hw => ?_⟩
     have hwz₀ : w * z₀ = z₀ * w := mem_centralizer_singleton_iff.1 hw.2
     have hwK : w ∈ Kg d :=
       preIn_mono d.s56V (CFSG.LieType.BorelTits.pCoreOf_le 2 (Ks d)) hw.1
@@ -171,11 +170,11 @@ theorem Zz_card_four (hd : d.Hyp) (hz : d.S56Z0 z₀) (hinv : d.S56Z0Inv) :
   have hdisj : Disjoint (zpowers d.z) (zpowers z₀) := by
     rw [disjoint_iff, eq_bot_iff]
     rintro a ⟨haz, haz0⟩
-    rcases mem_zpowers_sq_one hz02 haz0 with h1 | h1
+    rcases mem_zpowers_involution hz02 haz0 with h1 | h1
     · rw [h1]; exact one_mem _
     · exfalso
       rw [h1] at haz
-      rcases mem_zpowers_sq_one hzsq haz with h2 | h2
+      rcases mem_zpowers_involution hzsq haz with h2 | h2
       · exact hz1 h2
       · exact hzz0 h2
   have hn : zpowers z₀ ≤ normalizer ((zpowers d.z : Subgroup G) : Set G) :=
@@ -185,7 +184,7 @@ theorem Zz_card_four (hd : d.Hyp) (hz : d.S56Z0 z₀) (hinv : d.S56Z0Inv) :
 
 theorem t_not_mem_H0 (hd : d.Hyp) (hz : d.S56Z0 z₀) : d.t ∉ H0 d z₀ := by
   intro h
-  have h1 : z₀ * d.t = d.t * z₀ := mem_centralizer_iff.1 h.2 z₀ (mem_sup_right (mem_zpowers z₀))
+  have h1 : z₀ * d.t = d.t * z₀ := mem_centralizer_iff.1 h.2 z₀ (Subgroup.mem_sup_right (mem_zpowers z₀))
   exact t_not_comm_z0 hd hz h1.symm
 
 theorem Hg_quotient_perm (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
@@ -208,7 +207,7 @@ theorem Hg_quotient_perm (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z�
     intro h
     rw [hρ, actFun_eq_one_iff _ (hle htH)] at h
     exact t_not_comm_z0 hd hz
-      (mem_centralizer_iff.1 h z₀ (mem_sup_right (mem_zpowers z₀))).symm
+      (mem_centralizer_iff.1 h z₀ (Subgroup.mem_sup_right (mem_zpowers z₀))).symm
   have ht2 : (⟨d.t, htH⟩ : ↥(Hg d)) * ⟨d.t, htH⟩ = 1 := Subtype.ext hd.t_mul_self
   refine ⟨hn, ?_⟩
   rcases quotient_equiv_perm_of_mulAut (Zz_card_four hd hz hinv) ρ ht ht2 with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
@@ -257,7 +256,7 @@ theorem step23a_holds : Step23a := by
   have hxO : ∀ o ∈ oddCoreSub (Hs d), star d d.x₅ * o = o * star d d.x₅ :=
     centralizes_of_inverted (O := oddCoreSub (Hs d)) (Hs := Hs d)
       (fun h hh o ho => oddCoreSub_conj hh ho) htHs hinvO hg hgx hxHs hx5
-  obtain ⟨S, hTS, hS⟩ := exists_le_fusionIsSylowIn_two (p09_sylow hd).2.1 hTI
+  obtain ⟨S, hTS, hS⟩ := Goldschmidt.TICrit.exists_fusionIsSylowIn (p09_sylow hd).2.1 hTI
   have hN := (h22 S ⟨hS, hTS⟩).2.2
   have hWn : ∀ h ∈ Hs d, ∀ w ∈ Ws d, h * w * h⁻¹ ∈ Ws d :=
     normalizes_of_sup_odd hWab (oddCoreSub_odd (d := d)) (Ws_centralizes_oddCore h49 hd hxO) hN
@@ -277,7 +276,7 @@ theorem step23a_holds : Step23a := by
   have hJC := Js_inf_centralizer h10 hWab hWg hZ hJZ hSylW hWJ
   refine ⟨hinvO, ⟨hWn, ?_⟩, ⟨hZ, hZn⟩, t_not_mem_H0 hd hz, Hg_quotient_perm h49 hd hz hinv hZn, hWJ,
     Js_quotient hxH hWn hJC h21⟩
-  rw [img_Xg h49 hd]
+  rw [P4.img_Xg h49 hd]
   exact zpowers_le.2 (mem_centralizer_iff.2 fun o ho => (hxO o ho).symm)
 
 end CFSG.LocalAnalysis.EvenBN.Tits.N.P5

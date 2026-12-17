@@ -7,6 +7,7 @@ public import CFSG.FeitThompson.Local.SmallRankLineInMaximalPlane
 import CFSG.FeitThompson.Local.MaximalPlaneDerivedNormalComplement
 import CFSG.FeitThompson.Local.OddNoncyclicNormalPlane
 import CFSG.FeitThompson.Local.RankThreeNormalAbelianSelfCentralizing
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -37,7 +38,7 @@ theorem isCyclic_or_maximal_plane_of_isPNarrow {P : Type*} [Group P] [Finite P] 
         (isElementaryAbelian_of_nonempty_mulEquiv_pi hE)
     have hEcard : Nat.card E = p ^ 2 := by
       obtain ⟨f⟩ := hE
-      rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+      rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
     obtain ⟨B, hEB, hB⟩ := exists_maximal_isElementaryAbelianSubgroup_ge hEea
     obtain ⟨d, hd⟩ := hB.prop.isPGroup.exists_card_eq
     have hd2 : d ≤ 2 :=

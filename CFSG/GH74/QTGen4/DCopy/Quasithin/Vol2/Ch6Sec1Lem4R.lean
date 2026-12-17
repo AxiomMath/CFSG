@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4R
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem one_lt_rParam_orth_ch6_F4 (h432 : Stmt4_3_2_F4) (hH11 : Ch6InH11) (hE610
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV := h.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hTI := h.isTISetIn_of_orth_ch6 horth (by norm_num)
   have hE := stmt6_1_3_one_F4 h432 h hTI
   have hNV : Subgroup.normalizer (V : Set G) ≤ M := hE.normalizer_le
@@ -105,7 +106,7 @@ theorem one_lt_rParam_orth_ch6_F4 (h432 : Stmt4_3_2_F4) (hH11 : Ch6InH11) (hE610
   have hv₁H : v₁ ∈ hermA 2 F := twist_mem 2 hσ v₀.2 _
   obtain ⟨t₀, ht₀0, ht₀v, ht₀Y⟩ := exists_unip_fix_ch6 hF' hv₁H hg11
 
-  obtain ⟨ℓN, hℓL, hℓ⟩ := mem_autOn_iff.mp (ψ.symm g).2
+  obtain ⟨ℓN, hℓL, hℓ⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm g).2
   have hℓV : (ℓN : G) ∈ Subgroup.normalizer (V : Set G) := ℓN.2
   have hℓM : (ℓN : G) ∈ M := h.L_le hℓL
   set U'' := U.map (MulAut.conj (ℓN : G)).toMonoidHom with hU''
@@ -133,7 +134,7 @@ theorem one_lt_rParam_orth_ch6_F4 (h432 : Stmt4_3_2_F4) (hH11 : Ch6InH11) (hE610
       rw [Subgroup.coe_inv, ← hℓ, map_inv]
     have hxw : (((((ψ.symm g)⁻¹ : ↥(autOn L V)) : MulAut ↥V) w : ↥V) : G) =
         (ℓN : G)⁻¹ * w * (ℓN : G) := by
-      rw [hx, conjAct_apply_coe]
+      rw [hx, Ch4.G2Ru.conjAct_apply_coe]
       simp
     have he' : e ⟨(ℓN : G)⁻¹ * w * (ℓN : G), hw'⟩ =
         e ((((ψ.symm g)⁻¹ : ↥(autOn L V)) : MulAut ↥V) w) := by
@@ -153,7 +154,7 @@ theorem one_lt_rParam_orth_ch6_F4 (h432 : Stmt4_3_2_F4) (hH11 : Ch6InH11) (hE610
   have hu : (CFSG.Quasithin.Vol2.Ch10.SecA.unipSL t₀ : SL2 F) = uMat t₀ := Subtype.ext rfl
   have hsP : ((ψ.symm (CFSG.Quasithin.Vol2.Ch10.SecA.unipSL t₀) : ↥(autOn L V)) : MulAut ↥V) ∈
       autOn (T ⊓ L) V := (hP _).mpr ⟨t₀, MulEquiv.apply_symm_apply _ _⟩
-  obtain ⟨sN, hsS, hs⟩ := mem_autOn_iff.mp hsP
+  obtain ⟨sN, hsS, hs⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hsP
   have hsV : (sN : G) ∈ Subgroup.normalizer (V : Set G) := sN.2
   have hes : ∀ w : ↥V, ∀ hw : (sN : G) * w * (sN : G)⁻¹ ∈ V,
       (e ⟨(sN : G) * w * (sN : G)⁻¹, hw⟩ : Matrix (Fin 2) (Fin 2) F) =
@@ -163,7 +164,7 @@ theorem one_lt_rParam_orth_ch6_F4 (h432 : Stmt4_3_2_F4) (hH11 : Ch6InH11) (hE610
     have hw' : (⟨(sN : G) * w * (sN : G)⁻¹, hw⟩ : ↥V) =
         ((ψ.symm (CFSG.Quasithin.Vol2.Ch10.SecA.unipSL t₀) : ↥(autOn L V)) : MulAut ↥V) w := by
       apply Subtype.ext
-      rw [← hs, conjAct_apply_coe]
+      rw [← hs, Ch4.G2Ru.conjAct_apply_coe]
     rw [hw', hact, MulEquiv.apply_symm_apply, hu]
   have hpair_s : ∀ w : ↥V, ∀ hw : (sN : G) * w * (sN : G)⁻¹ ∈ V,
       detPolarCh6 v₁ (e ⟨(sN : G) * w * (sN : G)⁻¹, hw⟩) = detPolarCh6 v₁ (e w) := by
@@ -286,7 +287,7 @@ theorem one_lt_rParam_orth_ch6_F4 (h432 : Stmt4_3_2_F4) (hH11 : Ch6InH11) (hE610
     exact M.mul_mem (M.mul_mem (M.inv_mem hℓM) hm) hℓM
   have hmQ'' : mQuot V U'' = 1 := by
     have hVmap : V.map (MulAut.conj (ℓN : G)).toMonoidHom = V :=
-      map_conj_eq_of_mem_normalizer_ch6 hℓV
+      map_conj_eq_self hℓV
     have h1 : U''.relIndex V = U.relIndex V := by
       have := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj (ℓN : G)).toMonoidHom) U V
         (MulAut.conj (ℓN : G)).injective

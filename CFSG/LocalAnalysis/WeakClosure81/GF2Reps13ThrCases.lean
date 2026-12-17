@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrCasesD
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrSetup
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrIso
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrNU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -64,15 +65,15 @@ theorem s13_case_four_N (h : Cfg133 A t 3)
   have hOnT : ∀ y ∈ Subgroup.zpowers t, ∀ x ∈ P, y * x * y⁻¹ ∈ P := fun y hy x hx =>
     (Subgroup.mem_normalizer_iff.mp (Subgroup.zpowers_le.mpr ht_norm hy) x).mp hx
   have hPmap : P.map (MulAut.conj t).toMonoidHom = P :=
-    s13_map_conj_eq_of_normalizes hOnT (Subgroup.mem_zpowers t)
+    s16t_ten_map_conj_eq hOnT (Subgroup.mem_zpowers t)
   have hKt_le : K.map (MulAut.conj t).toMonoidHom ≤ P := by
     have h := Subgroup.map_mono hKP (f := (MulAut.conj t).toMonoidHom)
     rwa [hPmap] at h
   have hKt_ext : IsPOnePlusTwo 3 ↥(K.map (MulAut.conj t).toMonoidHom) :=
-    w16g_isPOnePlusTwo_of_mulEquiv
+    W16GTwoCB.w16g_isPOnePlusTwo_of_iso
       (Subgroup.equivMapOfInjective K (MulAut.conj t).toMonoidHom (MulAut.conj t).injective) hKext
   have hKt_rk : rk ↥(commSub ⊤ (K.map (MulAut.conj t).toMonoidHom)) = 6 := by
-    have hmap := CFSG.Quasithin.Asc81c.commSub_map_conj K t
+    have hmap := UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj K t
     have hcard : Nat.card ↥((commSub ⊤ K).map t.toMonoidHom) = Nat.card ↥(commSub ⊤ K) :=
       Subgroup.card_map_of_injective (K := commSub ⊤ K) (f := t.toMonoidHom) t.injective
     have hsame : rk ↥((commSub ⊤ K).map t.toMonoidHom) = rk ↥(commSub ⊤ K) := by
@@ -90,15 +91,15 @@ theorem s13_case_four_N (h : Cfg133 A t 3)
   have hOK : ∀ n ∈ O, K.map (MulAut.conj n).toMonoidHom = K := by
     intro n hn
     have hPn : P.map (MulAut.conj n).toMonoidHom = P :=
-      s13_map_conj_eq_of_normalizes hOn hn
+      s16t_ten_map_conj_eq hOn hn
     have hKn_le : K.map (MulAut.conj n).toMonoidHom ≤ P := by
       have h := Subgroup.map_mono hKP (f := (MulAut.conj n).toMonoidHom)
       rwa [hPn] at h
     have hKn_ext : IsPOnePlusTwo 3 ↥(K.map (MulAut.conj n).toMonoidHom) :=
-      w16g_isPOnePlusTwo_of_mulEquiv
+      W16GTwoCB.w16g_isPOnePlusTwo_of_iso
         (Subgroup.equivMapOfInjective K (MulAut.conj n).toMonoidHom (MulAut.conj n).injective) hKext
     have hKn_rk : rk ↥(commSub ⊤ (K.map (MulAut.conj n).toMonoidHom)) = 6 := by
-      have hmap := CFSG.Quasithin.Asc81c.commSub_map_conj K n
+      have hmap := UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj K n
       have hcard : Nat.card ↥((commSub ⊤ K).map n.toMonoidHom) = Nat.card ↥(commSub ⊤ K) :=
         Subgroup.card_map_of_injective (K := commSub ⊤ K) (f := n.toMonoidHom) n.injective
       have hsame : rk ↥((commSub ⊤ K).map n.toMonoidHom) = rk ↥(commSub ⊤ K) := by

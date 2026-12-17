@@ -5,6 +5,12 @@ public import Certificates.Kernel.SporSch.Ly.R3E2187
 public import Certificates.Kernel.SporSch.Ly.Cover2184
 public import CFSG.Certificates.Kernel.SporSch.LySylSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.SporSch.LyRunB
+import CFSG.Certificates.Kernel.SporSch.LySylPBfs
+import CFSG.Certificates.Kernel.SporSch.LySylPDerived
+import CFSG.Certificates.Kernel.SporSch.LySylPTable
 
 public section
 
@@ -19,18 +25,10 @@ open CertificateChecks.KernelSporSch.LyBSF CertificateChecks.KernelSporSch.LyR3E
 
 local notation "U" X:max => unpackL 111 12 1332 X
 
-theorem chain_at {Q : Nat → Bool} {nG R : Nat}
-    (h : ∀ g < nG, ∀ r < R, Q (Nat.add (Nat.mul g R) r) = true) {t : Nat} (ht : t < nG * R) :
-    Q t = true := by
-  have hR : 0 < R := Nat.pos_of_ne_zero fun e => by simp [e] at ht
-  have e : Nat.add (Nat.mul (t / R) R) (t % R) = t := Nat.div_add_mod' t R
-  rw [← e]
-  exact h _ (Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm])) _ (Nat.mod_lt _ hR)
-
 theorem chain_atB {Q : Nat → Bool} {nG R : Nat}
     (h : ∀ g < nG, ∀ r < R, Q (Nat.add (Nat.mul g R) r) = true) {t B : Nat} (ht : t < B)
     (hB : B ≤ nG * R := by decide) : Q t = true :=
-  chain_at h (Nat.lt_of_lt_of_le ht hB)
+  CFSG.chain_at h (Nat.lt_of_lt_of_le ht hB)
 
 theorem lenLL_eq : ∀ L : List (List Nat), LySt.lenLL L = L.length
   | [] => rfl
@@ -60,22 +58,12 @@ theorem allLL_mem {n : Nat} : ∀ L : List (List Nat), LySt.allLL n L = true →
   | [], _ => by simp
   | E :: L, h => by
     have h' : bAnd(incL E, bAnd(CFSG.KS.Mathieu.allLtN n E, LySt.allLL n L)) = true := h
-    obtain ⟨h1, h2⟩ := andOf h'
-    obtain ⟨h2, h3⟩ := andOf h2
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h'
+    obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h2
     intro E' hE'
     rcases List.mem_cons.mp hE' with rfl | hE'
     · exact ⟨h1, h2⟩
     · exact allLL_mem L h3 E' hE'
-
-theorem tm_lt (MT : Nat → Nat) (i j : Nat) : tmK MT i j < 256 := by
-  unfold tmK b8
-  exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
-
-theorem tbl_get {MT : Nat → Nat} {n i j : Nat} (hi : i < n) (hj : j < n) :
-    ((TBL MT n)[i]!)[j]! = tmK MT i j := by
-  unfold TBL
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn,
-    getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
 
 theorem ea_of {L L' : List (List Nat)} {NM CT : Nat → Nat} {nN nG R nG' R' : Nat}
     (hL : LySt.allLL 256 L = true)
@@ -88,14 +76,14 @@ theorem ea_of {L L' : List (List Nat)} {NM CT : Nat → Nat} {nN nG R nG' R' : N
   have e := Nat.eq_of_beq_eq_true hlen
   have eC := Nat.eq_of_beq_eq_true hCn
   rw [lenLL_eq] at e eC
-  refine nextEA_sound (NM := NM) (by decide) (fun _ _ _ _ => tm_lt _ _ _) (allLL_mem L hL)
+  refine nextEA_sound (NM := NM) (by decide) (fun _ _ _ _ => SporSch.LyGLQ.tmK_lt _ _ _) (allLL_mem L hL)
     (fun t ht => ?_)
     (Nat.eq_of_beq_eq_true hC0) eC hnN e (fun j hj => ?_)
-  · have c := chain_at hr (t := t) (by omega)
+  · have c := CFSG.chain_at hr (t := t) (by omega)
     unfold LySt.eaQ at c
     rw [lenLL_eq, bl ht, getL_eq] at c
     exact Nat.eq_of_beq_eq_true c
-  · have c := chain_at hm (t := j) (by omega)
+  · have c := CFSG.chain_at hm (t := j) (by omega)
     unfold LySt.nmQ at c
     rw [bl hj, getL_eq] at c
     exact c
@@ -146,7 +134,7 @@ theorem wordR_congr {G GI G' GI' : Nat → Nat} : ∀ (w : List Int) (X : Nat),
   | l :: w, X, h => by
     have e : ∀ (a b : Nat → Nat) (Y : Nat), wordR 5 12 1332 111 8 L H CM RM a b Y (l :: w) =
         wordR 5 12 1332 111 8 L H CM RM a b (mulR 5 12 1332 111 8 L H CM RM Y (letterR a b l)) w :=
-      fun a b Y => strictN_val _ (fun X => wordR 5 12 1332 111 8 L H CM RM a b X w)
+      fun a b Y => QMdlK.strictN_q _ (fun X => wordR 5 12 1332 111 8 L H CM RM a b X w)
     rw [e, e, h l (by simp)]
     exact wordR_congr w _ fun l' hl' => h l' (by simp [hl'])
 
@@ -244,16 +232,16 @@ theorem local_ok : localOK (U B4) (cStarArr (U B4)) (sylowGens (cStarArr (U B4))
   have hw : evalWordM seedM (seedMInv (U B4)) (fusionWord ()) = U LySL.WW :=
     (word_of hg hgi hG hGI [1, 2]).1
   have hwi : invM 5 111 (U LySL.WW) = U LySL.WI :=
-    invM_eq Nat.prime_five consts (hv vw) (hv vwi) LySL.wwi
+    CFSG.KS.SporSch.LyM.invM_eqL Nat.prime_five consts (hv vw) (hv vwi) LySL.wwi
   have hx : mulM 5 111 (mulM 5 111 (U LySL.WW) (U A)) (U LySL.WI) = U LySL.X := by
     rw [mulE vw vA, mulE (mulV vw vA) vwi]
     rfl
   have hzx : mulM 5 111 (U A) (U LySL.X) = U LySL.ZX := (mulE vA vx).trans rfl
   have hxf : mulM 5 111 (U LySL.X) (U (LySy.E 113)) = U LySL.XF := (mulE vx vF).trans rfl
-  have p7 := powM_eq consts (hv vxf) 7
-  have p4 := powM_eq consts (hv vzx) 4
-  have p9 := powM_eq consts (hv vzx) 9
-  have p15 := powM_eq consts (hv vxf) 15
+  have p7 := CFSG.KS.SporSch.LyM.powM_eqL consts (hv vxf) 7
+  have p4 := CFSG.KS.SporSch.LyM.powM_eqL consts (hv vzx) 4
+  have p9 := CFSG.KS.SporSch.LyM.powM_eqL consts (hv vzx) 9
+  have p15 := CFSG.KS.SporSch.LyM.powM_eqL consts (hv vxf) 15
   have hgg : mulM 5 111 (powM 5 111 (U LySL.XF) 7) (powM 5 111 (U LySL.ZX) 4) = U LySL.GG := by
     rw [p7.1, p4.1, mulE p7.2 p4.2]
     rfl
@@ -292,7 +280,7 @@ theorem local_ok : localOK (U B4) (cStarArr (U B4)) (sylowGens (cStarArr (U B4))
     exact c'
   · rw [mulE vc vc, mulE vc (mulV vc vc), beqE (mulV vc (mulV vc vc)) vOne]
     exact LySL.h3
-  · rw [diffMod5_eq consts (hv vc) (hv vOne)]
+  · rw [SporSch.LyRB.diffMod5_eqL consts (hv vc) (hv vOne)]
     exact LySL.hne
   · rw [← Array.all_toList, List.all_eq_true]
     intro q hq
@@ -346,7 +334,7 @@ theorem local_ok : localOK (U B4) (cStarArr (U B4)) (sylowGens (cStarArr (U B4))
 
 theorem facts : sylowCertificate () = true := by
   have hpl : ∀ j < 256, plOK LySy.W LySt.PL 256 j = true := fun j hj => allN_spec LySt.plAll j hj
-  have hB := bfs_sound (kg := 6) (c := 256) (cap := 256) (nS := 32) (Hh := 8) (UG := LySy.UG)
+  have hB := SporSch.LySylP.Bfs.bfs_sound (kg := 6) (c := 256) (cap := 256) (nS := 32) (Hh := 8) (UG := LySy.UG)
     (E := LySy.E) (W := LySy.W) (PL := LySt.PL) (SO := LySy.ST) (SOI := LySy.SIT) (C := LySy.C)
     consts (fun k hk => hv (vUGk hk)) (fun i hi => hv (vEi hi)) (Nat.eq_of_beq_eq_true LySy.e0)
     (by decide) (fun i hi => allN_spec LySy.srt i hi) rfl rfl rfl (Nat.eq_of_beq_eq_true LySy.c0)
@@ -360,10 +348,10 @@ theorem facts : sylowCertificate () = true := by
     have c : LySt.rowQ i = true := chain_atB LySt.rowAll hi
     unfold LySt.rowQ rowOK at c
     rw [CFSG.KS.Raw.strictB_eq] at c
-    exact ⟨(andOf c).1, fun j _ => tm_lt _ _ _⟩
-  have hD := derived_sound (n := 256) (nC := LySt.nC) (nD := LySt.nD) (nS := 16) (len := 4096)
+    exact ⟨(SporSch.Pf.band_t c).1, fun j _ => SporSch.LyGLQ.tmK_lt _ _ _⟩
+  have hD := SporSch.LySylP.Derived.derived_sound (n := 256) (nC := LySt.nC) (nD := LySt.nD) (nS := 16) (len := 4096)
     (MT := LySt.MT) (CM := LySt.CM) (DT := LySt.DT) (ST := LySt.ST) (IV := LySt.IV) (by decide)
-    (by decide) (fun i hi => (andOf (chain_atB LySt.chkAll hi)).1) hrows rfl
+    (by decide) (fun i hi => (SporSch.Pf.band_t (chain_atB LySt.chkAll hi)).1) hrows rfl
     (Nat.eq_of_beq_eq_true LySt.st0)
     (fun s hs => Nat.eq_of_beq_eq_true (chain_atB LySt.cmAll hs))
     (Nat.eq_of_beq_eq_true LySt.nCk) (Nat.blt_eq.mp LySt.nClt) (Nat.eq_of_beq_eq_true dt0)
@@ -403,7 +391,7 @@ theorem facts : sylowCertificate () = true := by
     simp only []
     rw [matA_eq, beqE (vEi (by omega)) vA]
     exact e6
-  · exact table_sound rfl (fun i hi => chain_atB LySt.chkAll hi)
+  · exact SporSch.LySylP.Table.table_sound rfl (fun i hi => chain_atB LySt.chkAll hi)
       (fun i hi => (hrows i hi).2) LySt.dCk LySt.l4eq LySt.e0 LySt.e1 LySt.q E1.2 E2.2 E3.2 E4.2
 
 end CertificateChecks.KernelSporSch.LySyF

@@ -127,12 +127,6 @@ theorem Hyp167.closure_le_centralizer_of_ne_bot (h1 : W16One G) (hS : Std15 G)
 
 end Certified
 
-private theorem w16pThirteenC_conjSubgroup_le_centralizer_V (h1 : W16One G) (hS : Std15 G)
-    (hX : Hyp167 M V₀ V U S H g X T) :
-    conjSubgroup V g ≤ Subgroup.centralizer (V : Set G) :=
-  (E3.le_wClos (E3.mem_gammaSet_iff.mpr ⟨hX.le_S, g, le_rfl, E3.mQuot_self _⟩)).trans
-    (hX.cex.wClos_le_centralizer h1 hS)
-
 theorem Hyp167.V₀_le_A (_hMult : SchurMultiplierInput)
     (hS : Std15 G) (_h152 : Thm152 G) (h1 : W16One G) (hX : Hyp167 M V₀ V U S H g X T)
     (hVO : V ≤ pCoreOf 2 H) {Y : Subgroup G} {k : ℕ} (hAY : conjSubgroup V g ≤ Y)
@@ -146,7 +140,7 @@ theorem Hyp167.V₀_le_A (_hMult : SchurMultiplierInput)
     hYX.trans (le_normalizer_conjClosure V₀ X)
   obtain ⟨MD⟩ := exists_modDataE hFabelian hYN
   have hAc : conjSubgroup V g ≤ Subgroup.centralizer (V : Set G) :=
-    w16pThirteenC_conjSubgroup_le_centralizer_V h1 hS hX
+    w16pLa_conjSubgroup_le_centralizer_V h1 hS hX
   have hAc₀ : conjSubgroup V g ≤ Subgroup.centralizer (V₀ : Set G) :=
     hAc.trans (Subgroup.centralizer_le hX.cex.hyp.h6.le)
   have hAab : IsElemAbelian 2 (conjSubgroup V g) :=
@@ -156,7 +150,7 @@ theorem Hyp167.V₀_le_A (_hMult : SchurMultiplierInput)
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact B2F.isElemAbelian_comm hAab hb ha
+    exact RankThreeTheoremC.parity_comm hAab hb ha
   have hFAcomm : ⁅conjClosure V₀ X, conjSubgroup V g⁆ ≤ conjSubgroup V g := by
     rw [Subgroup.commutator_le]
     intro f hf a ha
@@ -248,7 +242,7 @@ theorem Hyp167.conj_V_le_centralizer_B (hS : Std15 G) (_h152 : Thm152 G) (h1 : W
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hgM : g ∉ M := Hyp167.not_mem_M h1 hS hX hVO
   have hAc : conjSubgroup V g ≤ Subgroup.centralizer (V : Set G) :=
-    w16pThirteenC_conjSubgroup_le_centralizer_V h1 hS hX
+    w16pLa_conjSubgroup_le_centralizer_V h1 hS hX
   have hBle : conjSubgroup V₀ g ≤ conjSubgroup V g :=
     E3.conjSubgroup_mono_left g hX.cex.hyp.h6.le
   intro x hx
@@ -364,7 +358,7 @@ theorem Hyp167.conj_V_le_centralizer_B (hS : Std15 G) (_h152 : Thm152 G) (h1 : W
       (E3.conjSubgroup_mono_left g⁻¹ hV₀A).trans (le_of_eq (E3.conjSubgroup_conj_inv V g))
     have hrk : rk ↥(conjSubgroup V₀ g⁻¹ ⊓ V) = mSub V₀ := by
       rw [inf_eq_left.mpr hV₀g']
-      simp only [mSub, rk, E3.card_conjSubgroup]
+      simp only [mSub, rk, S153E.card_conjSubgroup153]
     have hquot : E3.mQuot V (V ⊓ Subgroup.centralizer ({t} : Set G)) ≤
         E3.mQuot V (U ⊔ V₀) :=
       E3.mQuot_mono (le_inf (sup_le hX.cex.le hX.cex.hyp.h6.le) hCt)

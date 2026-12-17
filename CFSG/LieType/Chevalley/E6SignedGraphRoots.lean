@@ -42,11 +42,6 @@ abbrev E6Vec : Type :=
 @[expose] def vecOf (α : E6Vec) : E6Vec :=
   if rho α = α then 2 • α else α + rho α
 
-theorem perm_symm_symm (j : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.perm.symm (TwistTag.E6.perm.symm j) = j := by
-  revert j
-  decide
-
 theorem rho_rho (v : E6Vec) : rho (rho v) = v := by
   funext j
   simp only [rho, permLattice, Function.comp_apply]

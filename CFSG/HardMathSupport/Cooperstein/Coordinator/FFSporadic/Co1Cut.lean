@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSection
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HeisLift
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBinary
 public import CFSG.Quasithin.Background.D2Offenders
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,32 +61,6 @@ theorem mem_centralizer_conj {g x y : G} :
     calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
       _ = g * (x * y) * g⁻¹ := by rw [h]
       _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-
-theorem gen_conj {u v : G} (h : Subgroup.centralizer {u} ⊔ Subgroup.centralizer {v} = ⊤)
-    (g : G) :
-    Subgroup.centralizer {g * u * g⁻¹} ⊔ Subgroup.centralizer {g * v * g⁻¹} = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  have hx : g⁻¹ * x * g ∈ Subgroup.centralizer {u} ⊔ Subgroup.centralizer {v} := by
-    rw [h]; trivial
-  have key : ∀ y : G, y ∈ Subgroup.centralizer {u} ⊔ Subgroup.centralizer {v} →
-      g * y * g⁻¹ ∈ Subgroup.centralizer {g * u * g⁻¹} ⊔ Subgroup.centralizer {g * v * g⁻¹} := by
-    intro y hy
-    refine sup_induction' (p := fun y : G => g * y * g⁻¹ ∈ Subgroup.centralizer {g * u * g⁻¹} ⊔
-      Subgroup.centralizer {g * v * g⁻¹}) hy ?_ ?_ ?_ ?_ ?_
-    · intro y hy
-      exact Subgroup.mem_sup_left (mem_centralizer_conj.2 hy)
-    · intro y hy
-      exact Subgroup.mem_sup_right (mem_centralizer_conj.2 hy)
-    · simp
-    · intro a b ha hb
-      have := Subgroup.mul_mem _ ha hb
-      simpa [mul_assoc] using this
-    · intro a ha
-      have := Subgroup.inv_mem _ ha
-      simpa [mul_assoc] using this
-  have := key _ hx
-  simpa [mul_assoc] using this
 
 open scoped Classical in
 theorem exists_Q_of_base (a₀ : G) (Q₀ : Subgroup G)
@@ -386,16 +361,6 @@ theorem card_le_of_quadratic_cut {W : Type} [CommGroup W] [Finite W] [Nontrivial
       simp [this])
     exact hA k hk hk1 k.2 hmem
 
-theorem orderOf_two_zmod_five_cut : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
-theorem orderOf_two_zmod_thirteen_cut : orderOf (2 : ZMod 13) = 12 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 theorem index_ge_of_cut {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1)
     {L : Subgroup (MulAut W)} {G : Type} [Group G] (D : CutData G) (hirr : IsIrrOn L)
     (e : CQ L ≃* G) (φ : ↥L ≃* G) (hφ : ∀ x : ↥L, φ x = e (QuotientGroup.mk x)) {b : MulAut W}
@@ -431,12 +396,12 @@ theorem index_ge_of_cut {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w *
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     have h1 := two_pow_le_index_sq_of_heisCfg hW (p := 5) (n := 0) (by norm_num)
       (h.map f hfz) hb2 hinv
-    rw [orderOf_two_zmod_five_cut] at h1
+    rw [orderOf_two_zmod_five] at h1
     exact two_pow_le_of_pow_le (index_fixV_eq_two_pow hW _) h1 (by norm_num)
   · obtain ⟨c, hc⟩ := D.dihNonA t ht2 ht1 hA
     have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
     have h1 := two_pow_le_index_sq_of_dihedral hW e hb (p := 13) (by norm_num) c hc
-    rw [orderOf_two_zmod_thirteen_cut] at h1
+    rw [orderOf_two_zmod_thirteen] at h1
     exact two_pow_le_of_pow_le (index_fixV_eq_two_pow hW _) h1 (by norm_num)
 
 theorem noIrrFFOffender_of_cutData {G : Type} [Group G] (D : CutData G)
@@ -467,7 +432,7 @@ theorem noIrrFFOffender_of_cutData {G : Type} [Group G] (D : CutData G)
   have hπs : Function.Surjective π := e.surjective.comp (QuotientGroup.mk'_surjective _)
   let φ : ↥L ≃* G := MulEquiv.ofBijective π ⟨hπi, hπs⟩
   have hφ : ∀ x : ↥L, φ x = e (QuotientGroup.mk x) := fun _ => rfl
-  have hL : L ≠ ⊥ := ne_bot_of_isQuasisimple hq
+  have hL : L ≠ ⊥ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
   have hEL : E ≤ L := le_of_autInner hW hperf hirr hEN hel e hAut
   have hE32 : Nat.card E ≤ 2 ^ 5 := card_le_of_quadratic_cut hW D φ hirr hL hEL hel hquad
   obtain ⟨⟨b, hbE⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hE

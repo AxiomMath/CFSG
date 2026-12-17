@@ -35,7 +35,7 @@ theorem C0_le_invE : C0 ≤ invE 1 := fun _ hg => (mem_V0_iff.1 (C0_le_V0 hg)).2
 theorem pk_C0 {x : Equiv.Perm (Fin 1782)} (hx : x ∈ C0) : ∃ k < 16, ∀ p : Fin 1782,
     pg 11 (mask 11) (SuzC1EV.T (SuzC1EC.getD k 0)) p = x p := by
   obtain ⟨k, hk, hrep⟩ := enumerates_C0.exists_pos hx
-  rw [cent_c0Tabs] at hk
+  rw [SuzC1EV.c0_size] at hk
   refine ⟨k, hk, fun p => ?_⟩
   rw [← CFSG.KC.HeFixK.unpack_getElem! p.2, ← SuzC1EV.c0Tabs_get hk]
   exact hrep.2 p

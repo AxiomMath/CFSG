@@ -26,7 +26,7 @@ theorem exists_sylow_le_of_index_coprime [Finite E] (L : Subgroup E) (hL : L.ind
     have hLpos : Nat.card L ≠ 0 := Nat.card_pos.ne'
     have hipos : L.index ≠ 0 := index_ne_zero_of_finite
     have hnd : ¬ p ∣ L.index := (Nat.Prime.coprime_iff_not_dvd hp.out).1 hL.symm
-    rw [← h1, Nat.factorization_mul hLpos hipos, Finsupp.add_apply,
+    rw [← h1, Nat.factorization_mul hLpos hipos, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
   exact ⟨Sylow.ofCard _ hcard, by rw [Sylow.coe_ofCard]; exact map_subtype_le _⟩
 

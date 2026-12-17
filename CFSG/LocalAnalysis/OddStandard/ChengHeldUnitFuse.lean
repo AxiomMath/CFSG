@@ -62,7 +62,7 @@ theorem Chart4.isConj_q_pi_unitary
       _ = 1 := by rw [hz2]; group
   have hz'q : IsConj d.q (y * x) := hzq.trans (isConj_of_cj_eq hcj)
   have hz'QS : y * x ∉ d.QS := fun hmem => hyQS (by
-    have := d.QS.mul_mem hmem (d.QS.inv_mem (mem_sup_left hx : x ∈ d.QS))
+    have := d.QS.mul_mem hmem (d.QS.inv_mem (Subgroup.mem_sup_left hx : x ∈ d.QS))
     simpa using this)
   have hz'act := c.act_mul_Q Kind.unitary hx hyact
   obtain ⟨g, hgq, hgX⟩ := d.exists_conj_config h hz'q

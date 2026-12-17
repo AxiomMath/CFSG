@@ -4,19 +4,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Group
 public import CFSG.GroupTheory.PCore.CommutingBalance
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.McLStd.Input
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction.Balance
 
 open Subgroup CFSG CFSG.EvenSporadicStandard CFSG.EvenSporadicStandard.McLStd
-
-theorem pPrimeCore_eq_bot_of_standardComponentOddCore_eq_bot {X : Type*} [Group X]
-    (hO : CFSG.Open.standardComponentOddCore X = ⊥) : CFSG.pPrimeCore 2 X = ⊥ := by
-  rw [eq_bot_iff]
-  refine sSup_le fun N hN => ?_
-  rw [← hO]
-  exact le_sSup ⟨hN.1, Nat.coprime_two_left.mp hN.2⟩
 
 theorem pPrimeCore_eq_bot_of_isSubnormal {G : Type} [Group G] [Finite G] {K H : Subgroup G}
     (hKH : K ≤ H) (hsub : (K.subgroupOf H).IsSubnormal) (hH : CFSG.pPrimeCore 2 ↥H = ⊥) :
@@ -31,55 +25,11 @@ theorem isQuasisimple_of_pPrimeCore_eq_bot {G : Type} [Group G] {K : Subgroup G}
     (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.oddCore ↥K)) (hO : CFSG.pPrimeCore 2 ↥K = ⊥) :
     CFSG.IsQuasisimple ↥K := by
   have hO' : CFSG.oddCore ↥K = ⊥ := by
-    rw [Solomon78.oddCore_eq_pPrimeCore_two']
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hO
   let e : ↥K ⧸ CFSG.oddCore ↥K ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hO').trans QuotientGroup.quotientBot
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq
-
-theorem isPGroup_center_of_pPrimeCore_eq_bot {K : Type*} [Group K] [Finite K]
-    (hO : CFSG.pPrimeCore 2 K = ⊥) : IsPGroup 2 ↥(center K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [IsPGroup.iff_orderOf]
-  intro z
-  have hz0 : orderOf (z : K) ≠ 0 := (orderOf_pos _).ne'
-  obtain ⟨a, m, hm, hdecomp⟩ := Nat.exists_eq_two_pow_mul_odd hz0
-  refine ⟨a, ?_⟩
-  set w : K := (z : K) ^ (2 ^ a) with hw
-  have hwo : orderOf w = m := by
-    rw [hw, orderOf_pow_of_dvd (pow_ne_zero a two_ne_zero) ⟨m, hdecomp⟩, hdecomp]
-    exact Nat.mul_div_cancel_left m (pow_pos two_pos a)
-  have hwc : w ∈ center K := Subgroup.pow_mem _ z.2 _
-  have hnorm : (zpowers w).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hn
-    have hc : Commute g w := Subgroup.mem_center_iff.1 hwc g
-    rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-    exact mem_zpowers_iff.2 ⟨k, rfl⟩
-  have hcop : Nat.Coprime 2 (Nat.card (zpowers w)) := by
-    rw [Nat.card_zpowers, hwo]
-    exact Nat.coprime_two_left.2 hm
-  have hle : zpowers w ≤ CFSG.pPrimeCore 2 K := le_sSup ⟨hnorm, hcop⟩
-  rw [hO, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
-  have hm1 : m = 1 := by rw [← hwo, hle, orderOf_one]
-  rw [← Subgroup.orderOf_coe, hdecomp, hm1, mul_one]
-
-theorem catalog_center_quotient_of_kProper {G : Type} [Group G]
-    (hK : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G) {K : Subgroup G} (hKtop : K ≠ ⊤)
-    (hq : CFSG.IsQuasisimple ↥K) : CFSG.Blueprint.Catalog (↥K ⧸ center ↥K) := by
-  set Z : Subgroup G := (center ↥K).map K.subtype with hZ
-  have hZK : Z ≤ K := Subgroup.map_subtype_le _
-  have hsub : Z.subgroupOf K = center ↥K :=
-    Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-  have hnormZ : (Z.subgroupOf K).Normal := by
-    rw [hsub]
-    infer_instance
-  let e : ↥K ⧸ Z.subgroupOf K ≃* ↥K ⧸ center ↥K := QuotientGroup.quotientMulEquivOfEq hsub
-  obtain ⟨-, hsimple, a, b, hab⟩ := hq
-  have hsimple' : IsSimpleGroup (↥K ⧸ Z.subgroupOf K) := e.isSimpleGroup
-  have hcat := hK K Z hKtop hZK hsimple'
-    ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-  exact CFSG.SectionRank.catalog_of_mulEquiv e.symm hcat
 
 variable {G : Type} [Group G] {L : Subgroup G}
 
@@ -117,7 +67,7 @@ theorem eq_one_or_eq_of_center_card_two {B : Subgroup G} {u z : G} (hB : Nat.car
     have h2 : (⟨⟨u, huB⟩, hu⟩ : ↥(center ↥B)) ≠ 1 := fun h => hu1 (by
       have := congrArg (fun x : ↥(center ↥B) => ((x : ↥B) : G)) h
       simpa using this)
-    have := congrArg (fun x : ↥(center ↥B) => ((x : ↥B) : G)) (eq_of_card_two hB h1 h2)
+    have := congrArg (fun x : ↥(center ↥B) => ((x : ↥B) : G)) (eq_of_ne_one_of_card_two hB h1 h2)
     simpa using this
 
 end CFSG.EvenSporadicStandard.Induction.Balance

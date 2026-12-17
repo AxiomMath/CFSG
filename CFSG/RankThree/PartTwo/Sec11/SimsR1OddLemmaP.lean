@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116ResidueT
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.Classical.EvenSurvivingScalarRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -417,7 +418,7 @@ theorem eq_bot_of_normalized_by_elemAbelian (h : ResidueConfig G A c L a R Y d) 
     by_contra hn3
     have := Nat.pow_lt_pow_right hp'.one_lt (not_le.mp hn3)
     omega
-  have h1 := Sec5.le_pRank_of_elemAbelian hp' hEX hE hn
+  have h1 := HardMathSupport.Solomon.Proving.le_pRank_of hp' hEX hE hn
   have h2 := CFSG.RankThree.Classical.pRank_le_localRank hp'.one_lt hX2
   have h4 := h.localRank_lt p hp' (by omega)
   omega

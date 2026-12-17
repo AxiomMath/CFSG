@@ -149,3 +149,13 @@ theorem Mb2_eq :
     exact ⟨y, hy, rfl⟩
 
 end CFSG.Quasithin.H13.F431.U42
+
+end
+
+namespace CFSG.Quasithin.H13.F431.U42
+
+public theorem conj_injective :
+    Function.Injective (MulAut.conj : Y →* MulAut Y) := fun _ _ h =>
+  toG0_injective (Gv_injective h)
+
+end CFSG.Quasithin.H13.F431.U42

@@ -12,6 +12,8 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -326,7 +328,7 @@ theorem kd264LiftNoMult_holds {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2)
   have : Fact p.Prime := ⟨hp⟩
   have hperf : Group.IsPerfect ↥K := ⟨hq.1⟩
   have hZp : IsPGroup p (Subgroup.center ↥K) :=
-    isPGroup_center_of_pPrimeCore_eq_bot hp hcore
+    HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center hp hcore
   have hZ : Subgroup.center ↥K = ⊥ := by
     by_contra hne
     exact hnotmult (hMult ↥K hq d ⟨eK⟩ hpchar hZp hne)
@@ -540,7 +542,7 @@ private theorem mrj_C'_card {K B C : Subgroup Y} {p : ℕ} (hp : p.Prime)
         (Subgroup.centralizer (JY : Set Y)).zpow_mem hbJY n⟩
   have hdisj : Disjoint C (Subgroup.zpowers (b : Y)) := by
     rw [disjoint_iff]
-    have h := CFSG.RankThree.zpowers_inf_eq_bot_of_not_mem hp
+    have h := RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot hp
       (orderOf_eq_prime hbpow hb1) (S := C) hbC
     rwa [inf_comm] at h
   have hnorm : Subgroup.zpowers (b : Y) ≤ Subgroup.normalizer (C : Set Y) := by

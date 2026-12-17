@@ -59,7 +59,7 @@ theorem eight_facts (hnd : Q.polarBilin.Nondegenerate) (hd : d ≤ 8)
     have := congrArg Fin.val h
     simpa [hi] using this))
   have hB : ∀ v, polB Q v v = 0 := fun v =>
-    CFSG.ComponentClassification.UnbalancedCatalog.polar_self_charTwo Q v
+    polar_self_char_two Q v
   have h2 : ∀ a, 2 ≤ finrank K (U a) := fun a => two_le_finrank hB (hUnd a) (hUne a)
   have hsupnd : ∀ a b, a ≠ b → NondegOn (polB Q) (U a ⊔ U b) := fun a b hab =>
     nondegOn_sup (hUnd a) (hUnd b) fun u hu v hv => ⟨horth b a (Ne.symm hab) u hu v hv,
@@ -177,7 +177,7 @@ theorem eight_facts (hnd : Q.polarBilin.Nondegenerate) (hd : d ≤ 8)
       intro k l
       by_cases hkl : k = l
       · subst hkl
-        exact CFSG.ComponentClassification.UnbalancedCatalog.polar_self_charTwo Q (x k)
+        exact polar_self_char_two Q (x k)
       · exact horth _ _ (hine k l hkl) _ (hxU k) _ (hxU l)
     set T := Submodule.span K (Set.range x) with hT
     have hpT1 : ∀ u ∈ T, ∀ k, polar Q (x k) u = 0 := by

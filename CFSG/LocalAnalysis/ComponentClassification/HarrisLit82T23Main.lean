@@ -9,16 +9,11 @@ namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup
 
-theorem harris82Theorem2SLTwo_of_theorem1 (hT1 : Harris82Theorem1KProper)
-    (hGA : TBLit.GriessMultipliersAllModels) (hID : Harris81Lemma35IdentFact) :
-    Harris82Theorem2SLTwo :=
-  T23.harris82Theorem2SLTwo_holds hT1 hGA hID
-
 theorem harris82Theorem3SLTwo_of_theorem1
     (hT1 : Harris82Theorem1KProper) (hGA : TBLit.GriessMultipliersAllModels)
     (hID : Harris81Lemma35IdentFact) (hCI : GSLit.ClassicalInvolutionInput) :
     Harris82Theorem3SLTwo :=
-  T23.harris82Theorem3SLTwo_of hCI hGA (harris82Theorem2SLTwo_of_theorem1 hT1 hGA hID)
+  T23.harris82Theorem3SLTwo_of hCI hGA (CFSG.ComponentClassification.HarrisLit.T23.harris82Theorem2SLTwo_holds hT1 hGA hID)
 
 namespace L35
 

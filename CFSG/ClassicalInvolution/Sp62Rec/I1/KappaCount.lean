@@ -285,7 +285,7 @@ theorem exists_conj_A64 {P At : Subgroup (Wr 6)} (hPW : P ≤ Wsub) (hP : Nat.ca
     have h2 := (hconj (g * ⟨a, A64_le_Wsub ha⟩ * g⁻¹)).mpr ⟨_, h1, rfl⟩
     exact Subgroup.mem_subgroupOf.mp h2
   have hE64 : IsE64 (A64.map (MulAut.conj (g : Wr 6)).toMonoidHom) :=
-    isE64_map_of_injective (MulAut.conj (g : Wr 6)).injective ⟨A64_comm, A64_sq, card_A64⟩
+    I1.isE64_map (MulAut.conj (g : Wr 6)).injective ⟨A64_comm, A64_sq, card_A64⟩
   have heq := hu _ hle hE64
   refine ⟨(g : Wr 6), fun x => ?_⟩
   rw [← heq]
@@ -337,7 +337,7 @@ theorem atilde_facts {B T A : Subgroup G} (Ψ : ↥B →* Wr 6) (hΨ : Function.
   have hE64A : IsE64 (A.subgroupOf B) :=
     isE64_comap_of_injective B.subtype_injective P.e64
       (by rw [Subgroup.range_subtype]; exact hAB)
-  have hAtE : IsE64 At := isE64_map_of_injective hΨ hE64A
+  have hAtE : IsE64 At := I1.isE64_map hΨ hE64A
   have huniq : ∀ A' : Subgroup (Wr 6), A' ≤ Pt → IsE64 A' → A' = At := by
     intro A' hA'Pt hA'
     have hA'r : A' ≤ Ψ.range := hA'Pt.trans (by rintro _ ⟨b, -, rfl⟩; exact ⟨b, rfl⟩)
@@ -347,7 +347,7 @@ theorem atilde_facts {B T A : Subgroup G} (Ψ : ↥B →* Wr 6) (hΨ : Function.
       rw [← hΨ hbb']
       exact hb'
     have h2 : IsE64 (A'.comap Ψ) := isE64_comap_of_injective hΨ hA' hA'r
-    have h3 : IsE64 ((A'.comap Ψ).map B.subtype) := isE64_map_of_injective B.subtype_injective h2
+    have h3 : IsE64 ((A'.comap Ψ).map B.subtype) := I1.isE64_map B.subtype_injective h2
     have h4 : (A'.comap Ψ).map B.subtype ≤ T := by
       rintro _ ⟨b, hb, rfl⟩
       exact Subgroup.mem_subgroupOf.mp (h1 hb)
@@ -437,7 +437,7 @@ theorem I1Action.oddCoreIn_eq_bot (D : I1Action z e E B f Θ φ)
       have := D.normal_of_centralizer g⁻¹ (Subgroup.inv_mem _ hg) _ hy
       simpa [mul_assoc] using this
   have hsub : IsSubnormal E (Subgroup.centralizer ({e} : Set G)) :=
-    isSubnormal_of_normal_subgroupOf hEC ((Subgroup.normal_subgroupOf_iff_le_normalizer hEC).mpr hCN)
+    Quasithin.A3.subnormal_of_normal hEC ((Subgroup.normal_subgroupOf_iff_le_normalizer hEC).mpr hCN)
   have h1 := oddCoreIn_le_of_isSubnormal hsub
   rw [hodd] at h1
   exact le_bot_iff.mp h1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34OddF81
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsB
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -146,7 +147,7 @@ theorem hypF81_F4
     exact Subgroup.le_centralizer_iff.mp this
   have hHZ₁ : H ≤ Subgroup.normalizer (Z₁ : Set G) := by
     intro x hx
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     have : x * z * x⁻¹ = z := by
       have := Subgroup.mem_centralizer_iff.mp (hHZ hx) z hz.1
@@ -161,7 +162,7 @@ theorem hypF81_F4
     rw [commutatorElement_def]
     exact L.mul_mem ((Subgroup.mem_normalizer_iff.mp (hh.T_le_normalizer (s.le_T hv)) l).mp hl)
       (L.inv_mem hl)
-  have hV2 : IsPGroup 2 V := isPGroup_of_isElemAbelian s.elemAbelian
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' s.elemAbelian
   have hVO : V ≤ pCoreOf 2 L := le_pCoreOf_of_le_normalizer 2 hVL s.L_le_normalizer_V hV2
 
   have hHM : ¬ H ≤ M := s.hyp.hyp.hStar.2.1
@@ -286,7 +287,7 @@ theorem hypF81_F4
     have hε : c.ε ⟨(d : G) * w * (d : G)⁻¹, hdwV⟩ 1 = c.ε ⟨v, hv⟩ 1 := by
       have h1 : c.ε ⟨(d : G) * w * (d : G)⁻¹, hdwV⟩ = c.act d (c.ε ⟨w, hwV⟩) := by
         rw [c.act_ε]
-        exact congrArg c.ε (Subtype.ext (by rw [conjAct_apply_coe]))
+        exact congrArg c.ε (Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe]))
       rw [h1, hd, div_mul_cancel₀ _ hw1]
     have hq : v * ((d : G) * w * (d : G)⁻¹)⁻¹ ∈ W := by
       refine hW1 ((hmemZ₁ ⟨_, V.mul_mem hv (V.inv_mem hdwV)⟩).mpr ?_)
@@ -319,7 +320,7 @@ theorem hypF81_F4
     have hNV : ∀ y ∈ N, y ∈ Subgroup.normalizer (V : Set G) := by
       intro y hy
       obtain ⟨-, -, hyc⟩ := hNC hy
-      apply mem_normalizer_of_forall_conj_mem'
+      apply mem_normalizer_of_forall_conj_mem
       intro u hu
       have h1 : y * u * y⁻¹ = (y * u * y⁻¹ * u⁻¹) * u := by group
       rw [h1]
@@ -333,7 +334,7 @@ theorem hypF81_F4
       have hNKK : N ⊓ K ≤ K := inf_le_right
       have hKN : K ≤ Subgroup.normalizer ((N ⊓ K : Subgroup G) : Set G) := by
         intro k hk
-        apply mem_normalizer_of_forall_conj_mem'
+        apply mem_normalizer_of_forall_conj_mem
         intro x hx
         exact ⟨(Subgroup.mem_normalizer_iff.mp (hHN (Subgroup.mem_sup_left (hKH hk))) x).mp hx.1,
           K.mul_mem (K.mul_mem hk hx.2) (K.inv_mem hk)⟩
@@ -398,7 +399,7 @@ theorem hypF81_F4
       s.hyp.notation59.2.1.1.trans (hh.borelL_le_normalizer_T_of_odd hI s.odd)
     have hDH : D ≤ Subgroup.normalizer (H : Set G) := by
       intro d hd
-      apply mem_normalizer_of_forall_conj_mem'
+      apply mem_normalizer_of_forall_conj_mem
       intro x hx
       rw [hHeq] at hx ⊢
       have hx' : x ∈ (K : Set G) * (T : Set G) := by
@@ -437,7 +438,7 @@ theorem hypF81_F4
         rw [c.act_ε]
         set u' := conjAct V (tn * bn * dn) u with hu'
         have hu'c : ((u' * u⁻¹ : ↥V) : G) ∈ Z₁ := by
-          rw [Subgroup.coe_mul, Subgroup.coe_inv, hu', conjAct_apply_coe]
+          rw [Subgroup.coe_mul, Subgroup.coe_inv, hu', Ch4.G2Ru.conjAct_apply_coe]
           exact hyc
         have h1 := (hmemZ₁ (u' * u⁻¹)).mp hu'c
         rw [hεinv, Pi.sub_apply, sub_eq_zero] at h1

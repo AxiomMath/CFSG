@@ -5,7 +5,6 @@ public import Certificates.Data.CFSGNative.H13.J4Local
 public meta import Certificates.Data.CFSGNative.H13.J4Local
 public meta import Certificates.Data.CFSGNative.H13.J4Data
 public meta import CFSG.Quasithin.H13.J4Image
-public import CFSG.Quasithin.H13.J4OrderBase
 
 public noncomputable section
 

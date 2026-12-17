@@ -4,6 +4,8 @@ public import Certificates.Kernel.Sporadic.Fi22.Q450106K
 public import Certificates.Kernel.Sporadic.Fi22.Perf450108
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -52,16 +54,16 @@ theorem cQD {j : Nat} (hj : j < 10) : Fi22X.cn (QD j) = true := (q_parts.2.2.2 j
 theorem permCG : allN 10 (fun j => permOK 3510 12 (mask 12) (3510 * 12) (CG j) (CGI j)) = true :=
   allN_of_forall fun j hj => (q_parts.2.2.1 j hj).1
 
-theorem id_eq : idA 3510 = unpack 3510 12 ID := idA_eq Fi22W.szOK'
+theorem id_eq : idA 3510 = unpack 3510 12 ID := idA_eq KernelFi22Twist.szTX
 
 theorem t_eq : t1Arr = unpack 3510 12 T := Fi22E2067.ext_eq (L := 22) (by norm_num)
 
 theorem S_bind : S1.size = 10 ∧ ∀ j < 10, S1[j]! = unpack 3510 12 (CG j) := by
   refine ⟨by simp [S1], fun j hj => ?_⟩
-  rw [S1, Perf450108.get_ofFn _ hj]
+  rw [S1, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   have e : cl j = cLine j := by interval_cases j <;> rfl
   rw [CG, e]
-  exact N2070.cent_eq
+  exact CertificateChecks.KernelSpor.Fi22E2065.cent_eq
 
 theorem Si_eq : Si1 = rawInvs 3510 S1 := rfl
 
@@ -74,10 +76,10 @@ theorem Si_get {k : Nat} (hk : k < 10) : Si1[k]! = unpack 3510 12 (CGI k) := by
   exact (invEqK_sound (q_parts.2.2.1 k hk).1).1
 
 theorem qa_get {j : Nat} (hj : j < 10) : qa1[j]! = unpack 3510 12 (QD j) := by
-  rw [qa1, Perf450108.get_ofFn _ hj]
+  rw [qa1, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   change wordA 3510 S1 Si1 (qWords.getD j []) = _
   obtain ⟨hl, -, hb⟩ := q_parts.2.2.2 j hj
-  rw [Si_eq, Perf450108.wordG_eq S_bind permCG Fi22W.szOK' hl]
+  rw [Si_eq, Perf450108.wordG_eq S_bind permCG KernelFi22Twist.szTX hl]
   exact congrArg (unpack 3510 12) (Nat.eq_of_beq_eq_true hb)
 
 theorem tp_eq (b : Bool) : tPowA t1Arr b = unpack 3510 12 (tp b) ∧ Fi22X.cn (tp b) = true := by
@@ -104,11 +106,9 @@ theorem id_comp {a : Nat} (ha : Fi22X.cn a = true) :
     rw [idA, getElem!_pos _ _ (by simpa using hx), Array.getElem_ofFn]
     simp [CFSG.KS.Raw.unpack]
 
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem monL_cons (v i : Nat) (l : List Nat) : monL v (i :: l) =
     Bool.rec (motive := fun _ => Nat) (monL v l) (Fi22X.c (QD i) (monL v l)) (Nat.testBit v i) :=
-  sN (monL v l) (fun a => Bool.rec (motive := fun _ => Nat) a (Fi22X.c (QD i) a) (Nat.testBit v i))
+  CFSG.KS.PF.strictN_eqP (monL v l) (fun a => Bool.rec (motive := fun _ => Nat) a (Fi22X.c (QD i) a) (Nat.testBit v i))
 
 theorem monL_eq (v : Nat) : ∀ l : List Nat, (∀ i ∈ l, i < 10) →
     prodA (l.map fun i => if v.testBit i then qa1[i]! else idA 3510) = unpack 3510 12 (monL v l) ∧

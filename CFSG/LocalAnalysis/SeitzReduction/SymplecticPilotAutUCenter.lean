@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotBlocks
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagTriangular
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -158,9 +160,6 @@ theorem mul_single_mul_transpose_apply (B : Matrix (Fin m) (Fin m) K) (u v : Fin
     rw [Matrix.mul_single_apply_of_ne _ _ _ _ _ hw, zero_mul]
   · simp
 
-theorem fin_zero_ne_one : (0 : Fin (m + 2)) ≠ 1 := by
-  simp
-
 theorem fin_zero_lt_of_ne {x : Fin (m + 2)} (hx : x ≠ 0) : (0 : Fin (m + 2)) < x := by
   rw [Fin.lt_def, Fin.val_zero]
   rw [Ne, Fin.ext_iff, Fin.val_zero] at hx
@@ -187,7 +186,7 @@ theorem unitriangular_mul_twoCentralMat_mul_transpose {B : Matrix (Fin (m + 2)) 
     split_ifs with hx
     · rw [hx, hB.2]
     · exact hB.1 (fin_one_lt_of_ne hx0 hx)
-  have h01 := fin_zero_ne_one (m := m)
+  have h01 := Fin.zero_ne_one (n := m)
   ext x y
   simp only [twoCentralMat, Matrix.mul_add, Matrix.add_mul, Matrix.add_apply,
     mul_single_mul_transpose_apply, Matrix.single_apply, h0]
@@ -228,14 +227,6 @@ theorem spHighRootCenter_le_centralizer_unipotent :
     SymplecticFlag.blockMat_mul (by rw [det_one]; exact isUnit_one),
     SymplecticFlag.blockMat_mul hA.isUnit_det, unitriangular_mul_twoCentralMat_mul_transpose hA.inv]
   simp [add_comm]
-
-theorem eq_one_of_mul_self_eq_one_of_charTwo {x : K} (h : x * x = 1) : x = 1 := by
-  have h2 : (x + 1) * (x + 1) = 0 := by
-    have e : (x + 1) * (x + 1) = x * x + 1 + 2 * x := by ring
-    rw [e, h, CharTwo.two_eq_zero, zero_mul, add_zero, CharTwo.add_self_eq_zero]
-  have h3 : x + 1 = 0 := mul_self_eq_zero.1 h2
-  calc x = x + 1 + 1 := by rw [add_assoc, CharTwo.add_self_eq_zero, add_zero]
-    _ = 1 := by rw [h3, zero_add]
 
 omit [CharP K 2] in
 theorem isUnitriangular_one_add_single {i j : Fin m} (hij : i < j) :
@@ -286,7 +277,7 @@ theorem centralizer_unipotent_le :
     rw [Matrix.mul_apply, Finset.sum_eq_single i, Matrix.one_apply_eq] at h
     · simp only [Matrix.transpose_apply, toBlocks₁₁, toBlocks₂₂, of_apply] at h
       rw [← hdiag] at h
-      exact eq_one_of_mul_self_eq_one_of_charTwo h
+      exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h
     · intro k _ hk
       simp only [Matrix.transpose_apply, toBlocks₁₁, of_apply]
       rw [hcol i (Sum.inl k) (fun e => hk (Sum.inl_injective e)), zero_mul]
@@ -336,7 +327,7 @@ theorem centralizer_unipotent_le :
       Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, Matrix.add_apply,
       Matrix.single_mul_apply_same, Matrix.mul_single_apply_of_ne _ _ _ _ _ hy] at h2
     linear_combination h2
-  have h01 := fin_zero_ne_one (m := m)
+  have h01 := Fin.zero_ne_one (n := m)
   have hQ1 : ∀ y, y ≠ 0 → Q 1 y = 0 := fun y hy =>
     hzero 0 1 (fin_zero_lt_of_ne (Ne.symm h01)) y hy
   have hQx : ∀ x, x ≠ 0 → x ≠ 1 → ∀ y, Q x y = 0 := by

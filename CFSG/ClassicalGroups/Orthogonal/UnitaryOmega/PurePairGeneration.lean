@@ -6,6 +6,8 @@ public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Blocks
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.PureBlockDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniOmega
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightSwapGen
+import CFSG.Shared.ClassicalGroups.Orthogonal.UnitaryOmega.Blocks
+import CFSG.Shared.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 
 public section
 
@@ -266,43 +268,6 @@ section Model
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] [Finite K] [CharP K 2] {f : ℕ}
   (E : QuadExt F K (unitaryInvolution K 2 f))
-
-private theorem finrank_coordPlane_refl (E : QuadExt F K (unitaryInvolution K 2 f))
-    (n : ℕ) (i : Fin n) :
-    Module.finrank F (coordPlane (LinearEquiv.refl F ((F × F) × (Fin n → K))) i) = 2 := by
-  have hdim : Module.finrank F (coordPlane (LinearEquiv.refl F ((F × F) × (Fin n → K))) i) =
-      Module.finrank F K := by
-    let L : K →ₗ[F] (Fin n → K) := LinearMap.single F (fun _ => K) i
-    have hL : Function.Injective L := by
-      intro x y hxy
-      have h := congrFun hxy i
-      simpa [L] using h
-    have hinj : Function.Injective
-        ((LinearMap.inr F (F × F) (Fin n → K)).comp L) :=
-      LinearMap.inr_injective.comp hL
-    dsimp only [coordPlane]
-    exact LinearMap.finrank_range_of_inj hinj
-  rw [hdim, E.finrank_eq]
-
-private theorem normHypForm_coordPlane_anisotropic (n : ℕ) (i : Fin n) :
-    ∀ u ∈ coordPlane (LinearEquiv.refl F ((F × F) × (Fin n → K))) i,
-      normHypForm E n u = 0 → u = 0 := by
-  intro u hu hQu
-  obtain ⟨x, rfl⟩ := mem_coordPlane.mp hu
-  change normHypForm E n (((0, 0), Pi.single i x) : (F × F) × (Fin n → K)) = 0 at hQu
-  have hsum : (∑ j : Fin n, normQuad E ((Pi.single i x : Fin n → K) j)) = normQuad E x := by
-    rw [Finset.sum_eq_single i]
-    · simp
-    · intro j _ hji
-      rw [Pi.single_eq_of_ne hji, map_zero]
-    · intro hi
-      exact absurd (Finset.mem_univ i) hi
-  have hQx : normQuad E x = 0 := by
-    rw [normHypForm_apply_coord] at hQu
-    simpa [hypPlane_apply, hsum] using hQu
-  have hx : x = 0 := (normQuad_eq_zero_iff E).1 hQx
-  subst hx
-  simp
 
 theorem normPureBlock_pair_sup_pair (hq : 2 < Nat.card F) {n : ℕ} {i j k : Fin n}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :

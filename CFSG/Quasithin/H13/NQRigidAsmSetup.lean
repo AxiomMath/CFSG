@@ -106,7 +106,7 @@ theorem two_le_pRank_map_mk {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.P
     have hk' : orderOf ((y : X) : H) = p ^ k := by
       rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hk]
     exact Subtype.ext (Subtype.ext (NQTerm.eq_one_of_orderOf_dvd_prime_pow hp hCp hy' hk'.dvd))
-  have h1 : CFSG.pRank p (P₀ : Subgroup X) = 2 := by rw [pRank_congr hp.one_lt e₀, hrk]
+  have h1 : CFSG.pRank p (P₀ : Subgroup X) = 2 := by rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt e₀, hrk]
   have h2 : CFSG.pRank p (P₀ : Subgroup X) ≤ CFSG.pRank p (X.map (QuotientGroup.mk' C)) := by
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt ψ hψ
@@ -179,7 +179,7 @@ theorem exists_rigidEscape (hsing : FactWitnessSingleton)
   have hC2 : IsPGroup 2 (CFSG.pCore 2 H) := CFSG.pCore_isPGroup
   have hCn : (CFSG.pCore 2 H).Normal := CFSG.pCore_normal
   have hrk' : CFSG.pRank p (X' ⧸ CFSG.pCore 2 X') = 2 := by
-    rw [pRank_congr hp.one_lt (coreQuotEquivSubgroupOf hXH), hrk]
+    rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt (coreQuotEquivSubgroupOf hXH), hrk]
   have hrank2 := two_le_pRank_map_mk hp2 (isPGroup_coreQuot_subgroupOf hXH hXA) hrk'
     (CFSG.pCore 2 H) hC2
   obtain ⟨K, hKc, hKq, hKX, hJc, hJX, hKC⟩ :=
@@ -192,7 +192,7 @@ theorem exists_rigidEscape (hsing : FactWitnessSingleton)
   have hrkE : ∀ r : ℕ, r.Prime → r ≠ 2 → CFSG.pRank r (H ⧸ CFSG.pCore 2 H) ≤ 2 := by
     intro r hr hr2
     have : Fact r.Prime := ⟨hr⟩
-    have h1 := CFSG.SectionRank.pRank_quotient_two_group _ hC2 hr hr2
+    have h1 := Ch4.CentK.pRank_quotient_two_top _ hC2 hr hr2
     have h2 := hSQT r hr hr2
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h2 ⊢
     exact h1.trans_le h2

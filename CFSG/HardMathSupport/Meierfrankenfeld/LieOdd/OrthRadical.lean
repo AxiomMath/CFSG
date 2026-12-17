@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.OrthExt
+import Mathlib.Tactic.LinearCombination
 
 public section
 

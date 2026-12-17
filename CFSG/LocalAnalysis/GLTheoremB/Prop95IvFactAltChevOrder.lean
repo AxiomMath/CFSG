@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvFactAltChevBound
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Open.Defs_3
+import CFSG.Shared.Open.Defs_9
 
 public section
 
@@ -25,10 +28,6 @@ open CFSG.Open CFSG.EvenSmallLie.CatalogOrders CFSG.LocalAnalysis.GLTheoremB.Pro
   (∃ a : ℕ, 1 ≤ a ∧ m = ordSuzuki (2 ^ (2 * a + 1))) ∨
   (∃ a : ℕ, 1 ≤ a ∧ m = ordTwistedF4 (2 ^ (2 * a + 1))) ∨
   m = ordTits
-
-theorem two_le_two_pow {f : ℕ} (hf : 1 ≤ f) : 2 ≤ 2 ^ f := by
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
 
 theorem one_le_two_pow' (f : ℕ) : 1 ≤ 2 ^ f := Nat.one_le_two_pow
 
@@ -74,7 +73,7 @@ theorem fam_D {r f : ℕ} (hr : 4 ≤ r) (_hf : 1 ≤ f) :
     2 ^ (f * (r * (r - 1))) ∣ ordD r (2 ^ f) ∧
       ordD r (2 ^ f) ≤ 2 ^ (3 * (f * (r * (r - 1)))) := by
   refine ⟨?_, ?_⟩
-  · have hd := pow_dvd_ordD r (2 ^ f)
+  · have hd := AGLEmbedding.pow_dvd_ordD r (2 ^ f)
     rw [pow_mul]
     exact hd
   · calc ordD r (2 ^ f) ≤ (2 ^ f) ^ (3 * (r * (r - 1))) := ordD_le hr (one_le_two_pow' f)
@@ -84,7 +83,7 @@ theorem fam_twistedD {r f : ℕ} (hr : 4 ≤ r) (hf : 1 ≤ f) :
     2 ^ (f * (r * (r - 1))) ∣ ordTwistedD r (2 ^ f) ∧
       ordTwistedD r (2 ^ f) ≤ 2 ^ (3 * (f * (r * (r - 1)))) := by
   refine ⟨?_, ?_⟩
-  · have hd := pow_dvd_ordTwistedD r (2 ^ f)
+  · have hd := AGLEmbedding.pow_dvd_ordTwistedD r (2 ^ f)
     rw [pow_mul]
     exact hd
   · calc ordTwistedD r (2 ^ f) ≤ (2 ^ f) ^ (3 * (r * (r - 1))) :=
@@ -135,7 +134,7 @@ theorem fam_twistedE6 {f : ℕ} (hf : 1 ≤ f) :
     2 ^ (f * 36) ∣ ordTwistedE6 (2 ^ f) ∧ ordTwistedE6 (2 ^ f) ≤ 2 ^ (3 * (f * 36)) := by
   refine ⟨?_, ?_⟩
   · rw [pow_mul]
-    exact pow_dvd_ordTwistedE6 (2 ^ f)
+    exact StandardType.ggoPowDvdOrdTwistedE6 (2 ^ f)
   · calc ordTwistedE6 (2 ^ f) ≤ (2 ^ f) ^ (3 * 36) := ordTwistedE6_le (two_le_two_pow hf)
       _ = 2 ^ (3 * (f * 36)) := two_pow_pow f 3 36
 
@@ -221,11 +220,6 @@ theorem le_six_of_two_pow_dvd {k : ℕ} (h : 2 ^ k ∣ 181440) : k ≤ 6 := by
   by_contra hk
   have h7 : 2 ^ 7 ∣ 181440 := (pow_dvd_pow 2 (by omega)).trans h
   exact absurd h7 (by decide)
-
-theorem le_seven_of_two_pow_dvd {k : ℕ} (h : 2 ^ k ∣ 1814400) : k ≤ 7 := by
-  by_contra hk
-  have h8 : 2 ^ 8 ∣ 1814400 := (pow_dvd_pow 2 (by omega)).trans h
-  exact absurd h8 (by decide)
 
 theorem enumA_181440 : ∀ r < 7, ∀ f < 7, 1 ≤ r → 1 ≤ f →
     f * (r * (r + 1) / 2) ≤ 6 → ordA r (2 ^ f) ≠ 181440 := by

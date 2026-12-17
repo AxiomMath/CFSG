@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.B1MoreTenD
 public import CFSG.Quasithin.Background.B1MoreElevenC
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +40,7 @@ theorem B1_10_step (hV : ∀ v : V, v ^ 2 = 1) {G K A : Subgroup (MulAut V)}
   have hbotF : ∀ B : Subgroup (MulAut V), B ≤ F → IsElemAbelian2 B → B = ⊥ := by
     intro B hBF hB
     refine (Subgroup.eq_bot_iff_forall B).2 fun b hb => ?_
-    exact B19Aux.eq_one_of_odd_orderOf_of_pow (hFodd b (hBF hb)) (k := 1)
+    exact eq_one_of_odd_orderOf (hFodd b (hBF hb)) (n := 1)
       (by rw [pow_one]; exact hB.2 b hb)
   have hG1 : G ≤ F ⊔ (K ⊔ A) := le_sup_of_below hV ih hO2 hKG hA hKA hK le_rfl hFn hFK
   have hC : G ⊓ Subgroup.centralizer (F : Set (MulAut V)) ≤ F :=
@@ -108,14 +112,14 @@ theorem B1_10_step (hV : ∀ v : V, v ^ 2 = 1) {G K A : Subgroup (MulAut V)}
     exact this
   have hG2 : G ≤ E ⊔ (K ⊔ A) := le_sup_of_below hV ih hO2 hKG hA hKA hK hEF hEn hEK
   have hKnE : K ≤ Subgroup.normalizer (E : Set (MulAut V)) :=
-    le_normalizer_of_conj fun k hk e he => hEn k (hKG hk) e he
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun k hk e he => hEn k (hKG hk) e he
   have hAnEK : A ≤ Subgroup.normalizer ((E ⊔ K : Subgroup (MulAut V)) : Set (MulAut V)) :=
-    le_normalizer_of_conj fun a ha x hx =>
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha x hx =>
       conj_mem_sup_of_conj_mem hKnE (fun e he => hEn a (hAG ha) e he)
         (fun k hk => hAK a ha k hk) x hx
   have hG2' : G ≤ (E ⊔ K) ⊔ A := by rw [sup_assoc]; exact hG2
   have hF₀F : F₀ ≤ F :=
-    commutator_le_of_normalizes (le_normalizer_of_conj fun j hj f hf => hFn j (hJG hj) f hf)
+    comm_le_of_le_normalizer (LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun j hj f hf => hFn j (hJG hj) f hf)
   have hF₀EK : F₀ ≤ E ⊔ K := fun x hx =>
     mem_of_sq_mem_of_odd (sq_mem_of_mem_sup hAnEK hAel.2 x (hG2' (hFG (hF₀F hx))))
       (hFodd x (hF₀F hx))

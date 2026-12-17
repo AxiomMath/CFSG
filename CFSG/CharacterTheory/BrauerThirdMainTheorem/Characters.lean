@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.RingTheory.TotallySplit
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.NumberTheory.ClassNumber.Finite
 
 public section
 
@@ -110,30 +111,6 @@ theorem irr_linearIndependent (G : Type*) [Group G] [Finite G] :
 theorem irr_finite (G : Type*) [Group G] [Finite G] : (BlocksIrr G).Finite := by
   let : Fintype G := Fintype.ofFinite G
   exact (irr_linearIndependent G).setFinite
-
-theorem finiteOrder_trace_integral {space : Type*} [AddCommGroup space] [Module ℂ space]
-    [FiniteDimensional ℂ space] (endomorphism : Module.End ℂ space) {exponent : ℕ}
-    (hexponent : 0 < exponent) (hpow : endomorphism ^ exponent = 1) :
-    IsIntegral ℤ (LinearMap.trace ℂ space endomorphism) := by
-  rw [Module.End.trace_eq_sum_roots_charpoly_of_splits (IsAlgClosed.splits _)]
-  apply IsIntegral.multiset_sum
-  intro root hroot
-  have heigen : endomorphism.HasEigenvalue root :=
-    (Module.End.hasEigenvalue_iff_isRoot_charpoly endomorphism root).mpr
-      (Polynomial.mem_roots'.mp hroot).2
-  have heigenPow := heigen.pow exponent
-  rw [hpow] at heigenPow
-  obtain ⟨vector, hvector⟩ := heigenPow.exists_hasEigenvector
-  have hrootPow : root ^ exponent = 1 := by
-    have hequation := hvector.apply_eq_smul
-    have hvectorNe := hvector.2
-    change vector = (root ^ exponent) • vector at hequation
-    have hcancel : (1 : ℂ) • vector = (root ^ exponent) • vector := by
-      simpa only [one_smul] using hequation
-    exact ((smul_left_inj hvectorNe).mp hcancel).symm
-  apply IsIntegral.of_pow hexponent
-  rw [hrootPow]
-  exact isIntegral_one
 
 theorem irr_integral {G : Type*} [Group G] [Finite G] {character : G → ℂ}
     (hcharacter : character ∈ BlocksIrr G) (element : G) :

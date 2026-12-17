@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallM11
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallKCIn
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
 
 public section
 

@@ -74,7 +74,7 @@ theorem l17_le_sylow (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) :
 
 theorem l17_card_sylow (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) : Nat.card 𝒮 = 2 ^ 12 := by
   have hfac : (3 * 2 ^ 12).factorization 2 = 12 := by
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3),
       Nat.factorization_pow_self Nat.prime_two]
   rw [card_eq_of_isSylowIn hc.sylow, hc.card_K, hfac]
@@ -155,5 +155,25 @@ theorem l17_R_normalizes_Q (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
   intro r hr q hq
   exact hc.normal_Q.2 r
     (hc.R_le_O.trans (Subgroup.map_subtype_le (pCore 2 (ctxM t tau x₁ x₂))) hr) q hq
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} {om : G}
+
+public lemma t_cent_V (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
+    ∀ v ∈ fourGrp x₁ x₂, t * v = v * t := by
+  intro v hv
+  obtain ⟨htO, -, -⟩ := l17_mem_O hc
+  have hvCent : v ∈ centralizer ((ctxO t tau x₁ x₂ : Subgroup G) : Set G) := by
+    have hmem : v ∈ ctxO t tau x₁ x₂ ⊓
+        centralizer ((ctxO t tau x₁ x₂ : Subgroup G) : Set G) := by
+      rw [hc.center_O]; exact hv
+    exact hmem.2
+  exact Subgroup.mem_centralizer_iff.mp hvCent t htO
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

@@ -7,6 +7,7 @@ import CFSG.Certificates.Kernel.HMathieu.FixTabSound
 import CFSG.Certificates.Kernel.HMathieu.GreedyPSound
 import CFSG.Certificates.Kernel.HMathieu.PredSound
 public import CFSG.Certificates.Kernel.HMathieu.GreedySound
+import CFSG.Shared.Certificates.Kernel.HMathieu.T12
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.AS91K42
 public import CFSG.Certificates.Kernel.HJ12KTSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -52,12 +54,6 @@ theorem orbitList_eq {gs : List (Array ℕ)} {fs : List (ℕ → ℕ)} (hfs : gs
   rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
   by_cases h : v = k <;> simp [h]
 
-theorem all_range_congr {N : ℕ} {p q : ℕ → Bool} (h : ∀ n < N, p n = q n) :
-    (List.range N).all p = (List.range N).all q := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  exact ⟨fun hp n hn => (h n (List.mem_range.1 hn)) ▸ hp n hn,
-    fun hq n hn => (h n (List.mem_range.1 hn)).symm ▸ hq n hn⟩
-
 theorem orbitSetOK_of {gs : List (Array ℕ)} {fs : List (ℕ → ℕ)} (hfs : gs.map appN = fs)
     (hlt : ∀ g ∈ gs, ∀ n, appN g n < 4096) {v : ℕ} (hv : v < 4096) {P : ℕ → Bool} {Pm : ℕ}
     (hP : ∀ n < 4096, P n = bitQ Pm n) (h : orbOK fs v Pm = true) : orbitSetOK gs v P = true := by
@@ -67,7 +63,7 @@ theorem orbitSetOK_of {gs : List (Array ℕ)} {fs : List (ℕ → ℕ)} (hfs : g
   rw [orbitSetOK, orbitList_eq hfs]
   simp only [Std.HashSet.contains_ofList, contains_bitQ, hm', Bool.and_eq_true]
   refine ⟨(hP v hv).trans hpv, ?_⟩
-  rw [all_range_congr (q := fun n => !(bitQ Pm n) || (bitQ Pm n && fs.all fun f => bitQ Pm (f n)))
+  rw [CFSG.all_range_congr (g := fun n => !(bitQ Pm n) || (bitQ Pm n && fs.all fun f => bitQ Pm (f n)))
     fun n hn => ?_]
   · exact hall
   have e : (gs.all fun g => P (appN g n)) = fs.all fun f => bitQ Pm (f n) := by
@@ -103,7 +99,7 @@ theorem orbitOK42_of (hq : q0OK = true) (h1 : orbOK gamF 3 o1Mask = true)
   have e5 : ((List.range 4096).all fun n =>
       let k := ([q0b n, inO1b n, inO2b n].filter id).length
       if n == 0 then k == 0 else k == 1) = true := by
-    rw [inO1b_eq, inO2b_eq, all_range_congr fun n hn => by rw [hq' n hn]]
+    rw [inO1b_eq, inO2b_eq, CFSG.all_range_congr fun n hn => by rw [hq' n hn]]
     exact hp
   simp only [cntK, Bool.and_eq_true] at hc
   simp only [orbitOK42, Bool.and_eq_true]

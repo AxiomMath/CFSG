@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SwapPartner.AutProdLemmas
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -80,7 +81,7 @@ theorem card_le_four_of_card_le_eight {H : Type*} [Group H] [Finite H] (Z : Subg
   have hB : U ≤ (QuotientGroup.mk' Z).range := by
     rw [QuotientGroup.range_mk']; exact le_top
   have hcard : Nat.card (U.comap (QuotientGroup.mk' Z)) = Nat.card U * 2 := by
-    rw [card_comap_eq_of_le_range (QuotientGroup.mk' Z) U hB, QuotientGroup.ker_mk' Z, hZ2]
+    rw [card_comap_eq (QuotientGroup.mk' Z) U hB, QuotientGroup.ker_mk' Z, hZ2]
   have hleC : U.comap (QuotientGroup.mk' Z) ≤ centralizer (A : Set H) := by
     intro u hu
     rw [← comap_centralizer_map_eq Z hZ A hA]

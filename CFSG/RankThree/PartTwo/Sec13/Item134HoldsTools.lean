@@ -265,7 +265,7 @@ theorem orbitIn_eq_pointsOff (hA : CFSG.Assembly.IsElemAbelian 3 A) (h27 : Nat.c
     rw [hO3] at hmem
     have h1 := Sec12.mem_zpowers_subtype_iff.mp (hmem.2 ⟨x, hxA⟩)
     have hwx : w * x * w⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hwN x).mp hxA
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe] at h1
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     refine ⟨w * x * w⁻¹ * x⁻¹, h1, ?_⟩
     rw [MonoidHom.map_zpowers]
     congr 1
@@ -282,7 +282,7 @@ theorem orbitIn_eq_pointsOff (hA : CFSG.Assembly.IsElemAbelian 3 A) (h27 : Nat.c
     refine ⟨w, hwO, ?_⟩
     rw [MonoidHom.map_zpowers]
     congr 1
-    rw [Sec4.normalizerMonoidHom_apply_coe] at hσx
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at hσx
     change x * b = w * x * w⁻¹
     rw [hσx]
     exact hcomm x hxA b (Subgroup.zpowers_le.mpr hdA hb)

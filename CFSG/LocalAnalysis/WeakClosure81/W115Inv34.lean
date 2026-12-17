@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F7TwoInvSporM22
 public import CFSG.Quasithin.Background.SmithB45MatM22Rep
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitM22Fix
 public import Certificates.Certificate1037115
+import CFSG.Certificates.Kernel.F2Rank34.Sound
 
 public section
 
@@ -12,19 +13,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.W115
 open CFSG.Blueprint CFSG.CharacterTheory.SteinbergBY CFSG.Sporadic.Mathieu CFSG.Sporadic.Schreier
   CFSG.Quasithin.B45Mat CFSG.Quasithin.B45Mat.M22 CFSG.Quasithin.F7Two
   CFSG.OddStandard.HigherRank.YamadaG23 CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem w115_rank34_checks :
-    mulT (mulT w115PA (subIdT (tab34P w115HA))) w115QA = idT 24 ∧
-      mulT (mulT w115PD (subIdT (tab34P w115HD))) w115QD = idT 24 ∧
-      mulT (mulT w115PR (subIdT (tab34P w115HR))) w115QR = idT 24 :=
-  Certificates.certificate1037115
-
-theorem untab_subIdT {n : ℕ} (A : Vector (Vector (ZMod 2) n) n) :
-    untab (subIdT A) = untab A - 1 := by
-  ext i j
-  simp only [subIdT, untab_apply, Matrix.sub_apply, Matrix.one_apply, Fin.getElem_fin,
-    Vector.getElem_ofFn]
-  rfl
 
 theorem le_rank_of_mul_mul_eq_one {K : Type*} [Field K] {m n : ℕ}
     {P : Matrix (Fin m) (Fin n) K} {T : Matrix (Fin n) (Fin n) K} {Q : Matrix (Fin n) (Fin m) K}
@@ -91,7 +79,7 @@ section Rep
 
 theorem untab_subIdT_tab34P (g : G22) :
     untab (subIdT (tab34P (g : Equiv.Perm (Fin 22)))) = rep34 g - 1 := by
-  rw [untab_subIdT, show tab34P (g : Equiv.Perm (Fin 22)) = tab34 g from rfl, untab_tab34]
+  rw [KC.F2R34.untab_subIdT, show tab34P (g : Equiv.Perm (Fin 22)) = tab34 g from rfl, untab_tab34]
 
 theorem le_rank_rep34_sub_one {g : G22} {P : Vector (Vector (ZMod 2) 34) 24}
     {Q : Vector (Vector (ZMod 2) 24) 34}
@@ -140,16 +128,16 @@ theorem w115_exists_inv_rank34_of_rep {α : MulAut G22} {u r y c : Equiv.Perm (F
 theorem w115_exists_inv_rank34
     (α : MulAut G22) (hα2 : α * α = 1) (hα1 : α ≠ 1) :
     ∃ g : G22, orderOf g = 3 ∧ α g = g⁻¹ ∧ 24 ≤ (rep34 g - 1).rank := by
-  obtain ⟨hA, hD, hR⟩ := w115_rank34_checks
+  obtain ⟨hA, hD, hR⟩ := Certificates.certificate1037115
   by_cases hin : α ∈ inner NativeSporadic.M22
   · obtain ⟨u, hu2, huM, hαu⟩ :=
-      lit_inner_invol_conj NativeSporadic.M22 m22_center_eq_bot' α hα2 hα1 hin
+      lit_inner_invol_conj NativeSporadic.M22 Quasithin.H13.J4.center_M22 α hα2 hα1 hin
     obtain ⟨c, hc, huc⟩ := m22_inner_cover huM hu2
     rw [show m22Rep1 = m22gA by decide +kernel] at huc
     exact w115_exists_inv_rank34_of_rep (y := w115Y) hc hαu huc (by decide +kernel) w115HA_mem
       orderOf_w115HA (le_rank_rep34_sub_one (g := ⟨w115HA, w115HA_mem⟩) hA)
   · obtain ⟨u, hu2, huδ, hαu⟩ := lit_outer_invol_conj NativeSporadic.M22 m22Delta
-      m22_delta_normalizes m22_delta_sq m22_center_eq_bot' m22_delta_outer m22_mulAut_card α hα2
+      m22_delta_normalizes m22_delta_sq Quasithin.H13.J4.center_M22 m22_delta_outer m22_mulAut_card α hα2
       hin
     obtain ⟨r, hr, c, hc, huc⟩ := m22_outer_cover_conj u huδ hu2
     rcases hr with rfl | rfl

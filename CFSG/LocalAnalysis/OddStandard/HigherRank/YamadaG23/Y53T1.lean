@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y5Dihed
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y5Cosets
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -12,19 +14,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private theorem closure_pair_eq_sup_zpowers {Γ : Type} [Group Γ] (a b : Γ) :
-    closure ({a, b} : Set Γ) = zpowers a ⊔ zpowers b := by
-  have h : ({a, b} : Set Γ) = {a} ∪ {b} := by
-    ext x
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]
-  rw [h, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure]
-
-private theorem mem_zpowers_of_eq_one_or {Γ : Type} [Group Γ] {x h : Γ}
-    (hh : h = 1 ∨ h = x) : h ∈ Subgroup.zpowers x := by
-  rcases hh with h1 | hx
-  · rw [h1]; exact Subgroup.one_mem _
-  · rw [hx]; exact Subgroup.mem_zpowers x
 
 private theorem mem_zpowers_of_map_mem {Γ Δ : Type} [Group Γ] [Group Δ] (φ : Γ ≃* Δ)
     {Y X : Γ} (h : φ X ∈ Subgroup.zpowers (φ Y)) : X ∈ Subgroup.zpowers Y := by
@@ -106,14 +95,14 @@ theorem y5_T_eq_R_g {c : Ctx5 G L} (hH : F33Hyp c.s c.e) (hRT : c.s.R ≠ c.s.T)
 theorem y5_T1_eq_S_C0 {c : Ctx5 G L} (hH : F33Hyp c.s c.e) (hRT : c.s.R = c.s.T) :
     c.e.T₁ = c.s.fr.S ⊔ C0 c.e := by
   have hcd : C0 c.e = zpowers c.s.t ⊔ zpowers c.d := by
-    rw [c.intro5.gen, closure_pair_eq_sup_zpowers]
+    rw [c.intro5.gen, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
   rw [hcd, y5_T1_eq hH, ← hRT, y5_R_eq hH]
   ac_rfl
 
 theorem y5_T1_eq_Sg_C0 {c : Ctx5 G L} (hH : F33Hyp c.s c.e) (hRT : c.s.R ≠ c.s.T) :
     c.e.T₁ = (c.s.fr.S ⊔ zpowers c.g) ⊔ C0 c.e := by
   have hcd : C0 c.e = zpowers c.s.t ⊔ zpowers c.d := by
-    rw [c.intro5.gen, closure_pair_eq_sup_zpowers]
+    rw [c.intro5.gen, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
   rw [hcd, y5_T1_eq hH, y5_T_eq_R_g hH hRT, y5_R_eq hH]
   ac_rfl
 
@@ -212,7 +201,7 @@ theorem y5_C0_sq_Z {c : Ctx5 G L} (hH : F33Hyp c.s c.e) : ∀ x ∈ C0 c.e, x ^ 
     have h := d8_sq_aux (φ T) (φ D) (by rw [← map_pow, hT2, map_one])
       (by rw [← map_pow, hD2, map_one]) hnc' (φ X)
     rw [hY, ← map_pow] at h
-    exact mem_zpowers_of_eq_one_or h
+    exact deb_mem_zpowers_of h
   have hzpow : Subgroup.zpowers ((D * T) ^ 2) ≤
       (Subgroup.zpowers c.s.fr.z).comap (Subgroup.subtype (C0 c.e)) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_comap, hYval]
@@ -257,7 +246,7 @@ theorem y5_C0_comm_Z {c : Ctx5 G L} (hH : F33Hyp c.s c.e) :
     have hφ : φ ⁅X, Y⁆ = ⁅φ X, φ Y⁆ := by
       simp only [commutatorElement_def, map_mul, map_inv]
     rw [hφ]
-    exact mem_zpowers_of_eq_one_or h
+    exact deb_mem_zpowers_of h
   have hzpow : Subgroup.zpowers ((D * T) ^ 2) ≤
       (Subgroup.zpowers c.s.fr.z).comap (Subgroup.subtype (C0 c.e)) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_comap, hYval]

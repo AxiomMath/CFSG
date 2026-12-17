@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKLinPar
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212C
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -70,21 +73,21 @@ theorem exists_parabolicData' (c : Conf4212 G T M L I H K) {F : Type} [Field F]
   have hY₀ne : Y₀ ≠ ⊥ := by
     intro hbot
     apply ne_bot_of_mem_cComp c.LH_mem
-    apply eq_bot_of_perfect_of_isPGroup_two hLHperf
+    apply eq_bot_of_perfect_two hLHperf
     refine (pCoreOf_isPGroup 2 K).to_le ?_
     intro l hl
     have h1 : α' ⟨l, hLHK hl⟩ ∈ Y₀ := ⟨⟨l, hLHK hl⟩, hl, rfl⟩
     rw [hbot, Subgroup.mem_bot] at h1
     have h2 : (⟨l, hLHK hl⟩ : ↥K) ∈ α'.ker := h1
     rw [hkerα'] at h2
-    exact (mem_pCoreOf_iff' _).mpr h2
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
   have hPnorm : ∀ g : ↥(StatedSL 3 F),
       (∀ w ∈ W', ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec w ∈ W') →
         g ∈ Subgroup.normalizer ((Y₀ : Subgroup ↥(StatedSL 3 F)) : Set ↥(StatedSL 3 F)) := by
     intro g hg
     obtain ⟨k', rfl⟩ := hα' g
     have hk'V : (k' : G) ∈ Subgroup.normalizer (V₁ : Set G) := by
-      apply mem_normalizer_of_map_conj_le
+      apply mem_normalizer_of_map_le
       rintro _ ⟨v, hv, rfl⟩
       have hvW : v ∈ W := hV1W hv
       let vW : ↥W := ⟨v, hvW⟩
@@ -136,7 +139,7 @@ theorem exists_pCoreOf_LH_not_le (c : Conf4212 G T M L I H K) {F : Type} [Field 
     exact Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp hs).2
   have hLHP : LH ≤ Subgroup.normalizer (P : Set G) := by
     intro l hl
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨x, hx, rfl⟩
     obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hx
     have hlK : l ∈ K := hLHK hl
@@ -158,7 +161,7 @@ theorem exists_pCoreOf_LH_not_le (c : Conf4212 G T M L I H K) {F : Type} [Field 
     have hss : s * s ∈ CFSG.pCore 2 ↥K := by
       rw [← hkerα, MonoidHom.mem_ker, map_mul]
       exact hNsq _ hαs
-    have hgg : (s : G) * (s : G) ∈ pCoreOf 2 K := (mem_pCoreOf_iff' (s * s)).mpr hss
+    have hgg : (s : G) * (s : G) ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (s * s)).mpr hss
     obtain ⟨j, hj⟩ := pCoreOf_isPGroup 2 K ⟨(s : G) * (s : G), hgg⟩
     have hj' : ((s : G) * (s : G)) ^ 2 ^ j = 1 := by
       have := congrArg Subtype.val hj
@@ -178,7 +181,7 @@ theorem exists_pCoreOf_LH_not_le (c : Conf4212 G T M L I H K) {F : Type} [Field 
   have haN : α a ∈ N := by rw [hαa]; exact hnN
   have haS : a ∈ S := Subgroup.mem_inf.mpr ⟨Subgroup.mem_comap.mpr haN, haA⟩
   refine ⟨(a : G), hPPLH (hPmem a haS), fun hcore => ?_⟩
-  have hak : a ∈ CFSG.pCore 2 ↥K := (mem_pCoreOf_iff' a).mp hcore
+  have hak : a ∈ CFSG.pCore 2 ↥K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).mp hcore
   have hker : α a = 1 := by
     have : a ∈ α.ker := by rw [hkerα]; exact hak
     exact MonoidHom.mem_ker.mp this

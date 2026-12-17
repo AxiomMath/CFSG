@@ -12,6 +12,8 @@ import CFSG.FeitThompson.Local.FittingModuleFaithfulAction
 import CFSG.FeitThompson.Local.AveragingProjectionFixedVectors
 import CFSG.FeitThompson.OddOrder.SemidirectReassociation
 import CFSG.FeitThompson.Representations.PrimeComplementNoFixedVectorCentralizes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -57,7 +59,7 @@ theorem coprime_natCard_R0_P : (Nat.card ↥R0).Coprime (Nat.card ↥P) := by
 
 theorem not_dvd_natCard_sup_K_R0 : ¬ p ∣ Nat.card ↥(K ⊔ R0) := by
   have := Fact.mk hc.prime_p
-  rw [natCard_sup_eq_mul_of_le_normalizer (hc.admissible.le.trans hc.R_le_normalizer_K)
+  rw [inv_card_sup (hc.admissible.le.trans hc.R_le_normalizer_K)
     hc.inf_K_R0]
   intro hdvd
   rcases (Nat.Prime.dvd_mul hc.prime_p).1 hdvd with h | h
@@ -164,7 +166,7 @@ theorem inf_P_centralizer_R0_eq_bot : P ⊓ centralizer (R0 : Set G) = ⊥ := by
     rw [← hk]
     exact (Nat.card_congr (subgroupOfEquivOfLe (K := P) (H := Q) inf_le_left).toEquiv).symm
   have hsupcard : Nat.card ↥(E ⊔ Q) = p ^ (k + 1) := by
-    rw [natCard_sup_eq_mul_of_le_normalizer hQnorm hEQ, hEcard, hQcard, pow_succ, mul_comm]
+    rw [inv_card_sup hQnorm hEQ, hEcard, hQcard, pow_succ, mul_comm]
   have hPH : P ≤ H := hc.P_le_N.trans hc.N_le_H
   have hsuple : E ⊔ Q ≤ centralizer (R0 : Set G) ⊓ H :=
     sup_le hc.inf_V_centralizer_R0_le (le_inf inf_le_right (inf_le_left.trans hPH))

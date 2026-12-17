@@ -49,7 +49,7 @@ theorem famF4_rankThree_two
     Nat.pow_right_injective le_rfl (show 2 ^ e = 2 ^ 1 by rw [← hqe, hq2, pow_one])
   refine ⟨hQ, ?_⟩
   rcases hLie with ⟨-, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · exact ggHasLabel_C_of_statedClassicalModel h
+  · exact GGK0LQ.lqRecC_hasLabel_of_model h
   all_goals exact absurd h0 (by decide)
 
 theorem famF4_not_isQuasisimple_pair_two

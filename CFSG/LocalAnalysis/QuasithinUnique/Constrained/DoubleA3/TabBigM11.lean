@@ -6,7 +6,6 @@ import Mathlib.Tactic.Group
 public import Certificates.Certificate110
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
@@ -19,6 +18,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32B
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32S
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma37
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -140,7 +143,7 @@ theorem kleinSC_M11 : KleinSC ↥CFSG.Blueprint.NativeSporadic.M11 := by
   obtain ⟨t, htV, ht1, b, hbV, hb1, hbt⟩ := exists_two_ne_one_of_card_four hV2 hV4
   have ht2 : t * t = 1 := hV2 t htV
   obtain ⟨c, hc⟩ := CFSG.QuasithinUnique.Vol2Native.L239.M11Insp.exists_conj ht2 ht1
-  have hbtc : b * t = t * b := comm_of_sq_eq_one hV2 hbV htV
+  have hbtc : b * t = t * b := comm_of_sq hV2 hbV htV
   have hgt : g * t = t * g := hg t htV
   have hgb : g * b = b * g := hg b hbV
   have hu : c⁻¹ * t * c = gA := by rw [← hc]; group

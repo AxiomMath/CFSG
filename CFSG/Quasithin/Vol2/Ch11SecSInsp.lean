@@ -77,7 +77,7 @@ theorem inspData (hN : NatFacts) (h1102 : Stmt11_0_2) (h : StarHyp G T L I V₁ 
   have hSI : QuasithinUnique.IsSylowTwoOf (T ⊓ I₀) I₀ :=
     A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
       le_sup_left (sup_le Subgroup.le_normalizer hTI₀)
-  have hOI : pCoreOf 2 I₀ ≤ T := (pCoreOf_two_le_of_isSylowTwoOf hSI).trans inf_le_left
+  have hOI : pCoreOf 2 I₀ ≤ T := (F53Push.pCoreOf_le_of_sylow hSI).trans inf_le_left
   have hQs := isSolvable_pCoreOf_two I₀
   have hTL₂ := h.T_le_normalizer_L₂
   have hL₂p : ⁅LOf L V₂, LOf L V₂⁆ = LOf L V₂ := perfectCore_perfect _
@@ -116,9 +116,9 @@ theorem inspData (hN : NatFacts) (h1102 : Stmt11_0_2) (h : StarHyp G T L I V₁ 
       Subtype.ext (by simpa using pow_three_cartan cL hXN hbot hxX)
     rw [← map_pow, h3, map_one]
   obtain ⟨x₁, hx₁, hx₁1⟩ := (Subgroup.bot_or_exists_ne_one _).resolve_left hXK₀b
-  obtain ⟨x₂, hx₂, hx₂1⟩ := exists_ne_one_of_card_three cL.card₂
+  obtain ⟨x₂, hx₂, hx₂1⟩ := LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.exists_ne_one_of_card_three cL.card₂
   obtain ⟨x₃, hx₃, hx₃1⟩ := (Subgroup.bot_or_exists_ne_one _).resolve_left hX₁
-  obtain ⟨x₄, hx₄, hx₄1⟩ := exists_ne_one_of_card_three cL.cardX₂
+  obtain ⟨x₄, hx₄, hx₄1⟩ := LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.exists_ne_one_of_card_three cL.cardX₂
   exact ⟨isSylowTwoOf_modO2Image hSI, hne, modO2Image_ne_bot hK₀I₀ hK₀p hK₀ne,
     modO2Image_ne_bot hL₂I₀ hL₂p hL₂ne, modO2Image_perfect hK₀I₀ hK₀p,
     modO2Image_perfect hL₂I₀ hL₂p, modO2Image_le_normalizer (inf_le_left.trans hTK₀),

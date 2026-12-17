@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Spor.ONPwK
 public import CFSG.Certificates.Kernel.Spor.ONPvSound
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -49,17 +50,6 @@ abbrev PwItems (D : Nat → Nat) : Prop :=
 private theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 private theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-private theorem nbeq {a b : Nat} (h : Bool.not (Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
-
-private theorem bIf_or {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) b true a = true) :
-    a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
 
 theorem pw_eq {n : Nat} {f : Nat → Nat} {σ : Equiv.Perm (Fin n)}
     (hf : ∀ x : Fin n, f x = (σ x : Nat)) : ∀ (k : Nat) (x : Fin n), pw f k x = ((σ ^ k) x : Nat)
@@ -194,7 +184,7 @@ theorem pw_hd (hR : Rp TT UU g 7) (hP : PwItems D) (h : wHd TT UU D = true) :
   have hp : Nat.shiftRight (D 71) 2 < 245520 := Nat.blt_eq.mp h1
   have hj : Nat.land (D 71) 3 < 4 :=
     Nat.lt_of_le_of_lt (Nat.and_le_right : D 71 &&& 3 ≤ 3) (by decide)
-  refine ⟨⟨_, hj, fun hc => nbeq h2 ?_⟩, Nat.eq_of_beq_eq_true h3⟩
+  refine ⟨⟨_, hj, fun hc => ne_of_not_beq h2 ?_⟩, Nat.eq_of_beq_eq_true h3⟩
   have a1 : sT TT UU D 0 (kA TT UU D (Nat.land (D 71) 3) (Nat.shiftRight (D 71) 2)) =
       ((sI g D 0 * kp g D (Nat.land (D 71) 3)) ⟨_, hp⟩ : Nat) := by
     rw [kA_eq hR hP hj ⟨_, hp⟩, (hS 0 (by omega) _).1]
@@ -303,7 +293,7 @@ theorem rG_eq (hR : Rp TT UU g 7) (hP : PwItems D) (hBk : Blocks D Mg ρ)
   have hx : sT TT UU D j (blk D k 0) = (sI g D j ⟨blk D k 0, hBk.lt k k.isLt⟩ : Nat) :=
     (hS j (by omega) ⟨_, hBk.lt k k.isLt⟩).1
   have hρ := hBk.img _ (hM j hj) k
-  rcases bIf_or hm with h0 | h0 <;> have e0 := Nat.eq_of_beq_eq_true h0 <;> rw [hx] at e0 <;>
+  rcases MaxD2.bor_e hm with h0 | h0 <;> have e0 := Nat.eq_of_beq_eq_true h0 <;> rw [hx] at e0 <;>
     rcases hρ with h1 | h1
   · exact hBk.disj _ ht' _ (ρ (sI g D j) k).isLt 0 (by omega) 0 (by omega) (e0.symm.trans h1)
   · exact hBk.disj _ ht' _ (ρ (sI g D j) k).isLt 0 (by omega) 1 (by omega) (e0.symm.trans h1)

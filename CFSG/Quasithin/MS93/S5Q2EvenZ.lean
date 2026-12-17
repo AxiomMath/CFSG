@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S5Q2JOff
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -57,7 +60,7 @@ theorem zm_inf_xm_inf_centralizer_jOff_le_zm (hZ : Q2EvenZ) (hmin : PUMin M T L)
         (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) :
           Set (puAmalgam h.le).Universal) ≤
       ZM _ (baseA (puAmalgam h.le)) := by
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   by_cases hC : Zq M L ≤ Subgroup.centralizer (M : Set G)
   · exact (inf_le_left.trans inf_le_right).trans (xm_le_zm_of_le h hXU hC hα hαβ)
@@ -80,7 +83,7 @@ theorem zm_inf_xm_inf_centralizer_jOff_le_zm' (hZ : Q2EvenZ) (hmin : PUMin M T L
         (S5.jOff h.le L (2 ^ k) δ (baseB _) : Set (puAmalgam h.le).Universal) ≤ ZM _ δ := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (not_isMVtx_baseB _)
+  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (PU.not_isMVtx_baseB _)
   by_cases hC : Zq M L ≤ Subgroup.centralizer (M : Set G)
   · exact (inf_le_left.trans inf_le_right).trans (xm_le_zm_of_le h hXU hC hδM hβδ.symm)
   rcases Nat.lt_or_ge k 2 with hk | hk
@@ -103,7 +106,7 @@ theorem zm_inf_xm_inf_centralizer_jOff_le_zm' (hZ : Q2EvenZ) (hmin : PUMin M T L
         rw [hgβ'] at e
         rw [e]
         conv_lhs => rw [← hJg]
-        rw [map_conj_inv_map_conj]
+        rw [conj_conj_inv]
       have hβδ' : (puAmalgam h.le).treeGraph.Adj (baseB _) (g⁻¹ • baseA (puAmalgam h.le)) := by
         have := (adj_smul _ g⁻¹ (baseB (puAmalgam h.le)) (baseA _)).mpr
           (adj_baseA_baseB (puAmalgam h.le)).symm
@@ -114,7 +117,7 @@ theorem zm_inf_xm_inf_centralizer_jOff_le_zm' (hZ : Q2EvenZ) (hmin : PUMin M T L
       have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) key
       rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
         Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← zm_smul, ← xm_smul,
-        ← PU.centralizer_map_mulEquiv, hJg, ← zm_smul, smul_inv_smul, hgα] at h2
+        ← centralizer_map_mulEquiv_toMonoidHom, hJg, ← zm_smul, smul_inv_smul, hgα] at h2
       have e := S5B.jOff_smul h.le hLn 2 g (baseA (puAmalgam h.le)) (baseB _)
       rw [hgα, hgβ, hJg] at e
       simpa [e] using h2
@@ -133,7 +136,7 @@ theorem cX_inf_centralizer_inf_zm_le_stabCenter (hZ : Q2EvenZ) (h32 : S32)
         Subgroup.centralizer (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) :
           Set (puAmalgam h.le).Universal) ⊓ ZM _ δ ≤
       stabCenter _ (baseA (puAmalgam h.le)) := by
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hcent : Zq M L ≤ Subgroup.centralizer (M : Set G) →
       XM _ (baseA (puAmalgam h.le)) ⊓

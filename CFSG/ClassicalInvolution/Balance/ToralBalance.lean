@@ -29,7 +29,7 @@ theorem commute_of_mem_involutionOddCore_of_mem_centralizerLayer {f d x : X}
   have hsolv : Group.IsSolvable (componentClassificationOddCore ↥C) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (OddCore.odd_card ↥C)
   have hsub : IsSubnormal (componentClassificationOddCore ↥C) ⊤ :=
-    isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   have h := Layer.commutes_with_solvable_subnormal _ hsub
   have hmem : ⁅x', d'⁆ ∈ ⁅Layer.subgroup ↥C, componentClassificationOddCore ↥C⁆ :=
     Subgroup.commutator_mem_commutator hx' hd'
@@ -142,7 +142,7 @@ theorem deltaCore_eq_bot_of_normal_generated {N F : Subgroup X} [N.Normal]
   have hWC : N ⊓ Subgroup.centralizer ({f} : Set X) ≤ Subgroup.centralizer ({f} : Set X) :=
     inf_le_right
   refine layer_map_le_of_isSubnormal hWC ?_
-  refine isSubnormal_of_normal_subgroupOf hWC ?_
+  refine Quasithin.A3.subnormal_of_normal hWC ?_
   rw [Subgroup.inf_subgroupOf_right]
   exact Subgroup.normal_subgroupOf
 
@@ -206,7 +206,7 @@ theorem le_centralizerLayer_of_l2PrimeBalance (hLB : L2PrimeBalance) {L K A : Su
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
     exact Group.IsPerfect.commutator_eq_top
   have hKq' : CFSG.Open.IsQuasisimple (↥K' ⧸ componentClassificationOddCore K') :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore K') (componentClassificationOddCore K)
         e (OddCore.equiv_invariant e)) hKq
   have h1 : K' ≤ Layer.subgroup ↥W :=
@@ -246,7 +246,7 @@ theorem IsInvolutionMember.le_centralizerLayer (hLB : L2PrimeBalance) {Y : Type}
   have hcentz : Subgroup.centralizer ((Subgroup.zpowers z : Subgroup Y) : Set Y) =
       Subgroup.centralizer ({z} : Set Y) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  have hA : IsPGroup 2 (Subgroup.zpowers z) := isPGroup_zpowers_of_mul_self_eq_one hz2
+  have hA : IsPGroup 2 (Subgroup.zpowers z) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hz2
   have hzK' : Subgroup.zpowers z ≤ K := Subgroup.zpowers_le.mpr hzK
   have hKA : K ≤ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup Y) : Set Y) := by
     rw [hcentz]

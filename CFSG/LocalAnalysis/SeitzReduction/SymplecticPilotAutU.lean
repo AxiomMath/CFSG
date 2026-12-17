@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotAutUCenter
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHsyl
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSetup
 public import CFSG.LocalAnalysis.SeitzReduction.FusionGenericAutU2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -65,22 +67,6 @@ end Orbits
 
 section Classes
 
-theorem exists_conj_mem_sylow_of_isPGroup' {X : Type*} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] {P : Subgroup X} (hP : IsPGroup p P) (U : Sylow p X) :
-    ∃ x : X, ∀ y ∈ P, x * y * x⁻¹ ∈ (U : Subgroup X) := by
-  obtain ⟨U', hU'⟩ := hP.exists_le_sylow
-  obtain ⟨x, rfl⟩ := MulAction.exists_smul_eq X U' U
-  refine ⟨x, fun y hy => ?_⟩
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
-  simpa [mul_assoc] using hU' hy
-
-theorem isPGroup_unipotent [Finite K] [CharP K 2] (r : ℕ) : IsPGroup 2 (unipotent r K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := SymplecticFlag.exists_sylow_unipotent (K := K) 2 r
-  rw [← hP]
-  exact P.isPGroup
-
 theorem exists_perm_zero_one (n : ℕ) :
     ∃ π : Equiv.Perm (Fin (n + 3)), π 0 = 1 ∧ π 1 = 2 := by
   have h01 : (0 : Fin (n + 3)) ≠ 1 := by simp
@@ -104,7 +90,7 @@ theorem exists_conj_eq_spRep [Finite K] [CharP K 2] {n : ℕ} {z : StatedSp (n +
     (hzU : ∀ u ∈ (U : Subgroup (StatedSp (n + 3) K)), u * z = z * u) :
     ∃ (κ : SpTwoCentral) (c : StatedSp (n + 3) K), c * z * c⁻¹ = spRep n κ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow_of_isPGroup' (isPGroup_unipotent (K := K) (n + 3)) U
+  obtain ⟨g, hg⟩ := exists_conj_mem_sylow_of_isPGroup (LocalAnalysis.UniquenessCase.UC22.KAdjE.isPGroup_unipotent_C02 (K := K) (n + 3)) U
   have hz' : g⁻¹ * z * g ∈
       centralizer (unipotent (n + 1 + 2) K : Set (StatedSp (n + 1 + 2) K)) := by
     rw [mem_centralizer_iff]
@@ -166,7 +152,7 @@ theorem mem_range_conj_of_fix_sylow_sp [Finite K] [CharP K 2] {r : ℕ} (hr : 3 
     (hβ : ∀ u ∈ (U : Subgroup (StatedSp r K)), β u = u) :
     β ∈ (MulAut.conj : StatedSp r K →* MulAut (StatedSp r K)).range := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow_of_isPGroup' (isPGroup_unipotent (K := K) r) U
+  obtain ⟨g, hg⟩ := exists_conj_mem_sylow_of_isPGroup (LocalAnalysis.UniquenessCase.UC22.KAdjE.isPGroup_unipotent_C02 (K := K) r) U
   set i0 : Fin r := ⟨0, by omega⟩
   set β' := (MulAut.conj g)⁻¹ * β * MulAut.conj g with hβ'
   have hfix : ∀ c : K, β' (elt (.positiveLong i0) c) = elt (.positiveLong i0) c := by
@@ -227,7 +213,7 @@ theorem exists_conj_eq_mul_spRep_of_hnot (hset : SeitzSetting G L) {n : ℕ} [Fi
   have hz' : (⟨z, hzL⟩ : L) ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
   obtain ⟨κ, c, hc⟩ := exists_conj_eq_spRep_of_mulEquiv e hz' (U := U) fun u hu =>
     Subtype.ext (hU u hu)
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hct : (c : G) * t = t * c := (mem_centralizer_iff.1 htC _ c.2)
   refine ⟨g * (c : G)⁻¹, κ, ?_⟩
   have hc' : (c : G) * z * (c : G)⁻¹ = (e.symm (spRep n κ) : G) := by

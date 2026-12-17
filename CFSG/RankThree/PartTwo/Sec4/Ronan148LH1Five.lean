@@ -26,7 +26,6 @@ public import CFSG.ClassicalInvolution.Balance.QNineFuzzyFree
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceGlue
 public import CFSG.ClassicalInvolution.Balance.Theorem5Models
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Edge
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 public import CFSG.ClassicalInvolution.RouteD.MultiModelFactsFinal
 public import CFSG.ClassicalInvolution.WeakCT.SU4SpinMinusBridge
 public import CFSG.GH74.GLS.C3.Layer1.Back112Iv2
@@ -129,6 +128,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieSzTits
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowR27
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVRowsS
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLUsed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -158,7 +158,7 @@ theorem rowOf427_of_not_nine_dvd {X : Type} [Group X] (h9 : ¬ 9 ∣ Nat.card X)
   have hnaT : ∃ a b : T, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hna
     exact ⟨eT.symm a, eT.symm b, fun h => hab (by simpa using congrArg eT h)⟩
-  have hZ : Subgroup.center T = ⊥ := RonanK429H.center_eq_bot_of_simple_nonab hnaT
+  have hZ : Subgroup.center T = ⊥ := center_eq_bot_of_nonabelian hnaT
   intro J hJ hq hsn hX
   have h3Q : 3 ∣ Nat.card (↥J ⧸ Subgroup.center ↥J) := by
     rcases hX with h5 | hO
@@ -276,7 +276,7 @@ theorem rowOf427_of_not_nine_dvd {X : Type} [Group X] (h9 : ¬ 9 ∣ Nat.card X)
           rw [Nat.card_zpowers, Nat.card_zpowers, hxo, hso]
         have : s ∈ Subgroup.zpowers x := hzp ▸ Subgroup.mem_zpowers s
         exact (Subgroup.zpowers_le.mpr hxJ) this
-      have hcard := Ronan148R.card_sup_of_commute_of_inf hc hinf
+      have hcard := card_sup_of_commute_of_inf hc hinf
       rw [Nat.card_zpowers, hso] at hcard
       apply hT9
       refine Dvd.dvd.trans ?_ (Subgroup.card_subgroup_dvd_card (J ⊔ Subgroup.zpowers s))

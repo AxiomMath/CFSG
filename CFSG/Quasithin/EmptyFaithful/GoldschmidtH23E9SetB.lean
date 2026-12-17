@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9SetA
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23Six5D1Syl
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -57,7 +58,7 @@ theorem p_sub {Z : Subgroup G} (hZ : Z ≤ d.V₁) (hZne : Z ≠ ⊥)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ho
     have hga : g * a * g⁻¹ ∈ O := by
       rw [← hautL] at hg
-      obtain ⟨m, hmN, hmL, rfl⟩ := mem_autOn_iff_exists.mp hg
+      obtain ⟨m, hmN, hmL, rfl⟩ := FLc.mem_autOn_iff.mp hg
       have hmM : m ∈ M := hmL.1.1
       have hmV₁ : m ∈ Subgroup.normalizer (d.V₁ : Set G) :=
         Gen.centralizer_le_normalizer d hZ hZne ⟨hmM, hmL.2⟩
@@ -82,7 +83,7 @@ theorem p_sub {Z : Subgroup G} (hZ : Z ≤ d.V₁) (hZne : Z ≠ ⊥)
     rw [this]
     exact O.one_mem
   have hTR : T ≤ Subgroup.normalizer (R : Set G) :=
-    le_normalizer_inf_centralizer' (fun y hy => Subgroup.le_normalizer hy) d.hTN
+    le_normalizer_inf_centralizer_of_le (fun y hy => Subgroup.le_normalizer hy) d.hTN
   have hSR : S ≤ Subgroup.normalizer (R : Set G) := inf_le_left.trans hTR
   have hRS : R ≤ S := fun x hx => ⟨hx.1, hCV hx.2⟩
   have hSL : S ≤ L := le_inf (le_inf (inf_le_left.trans d.hTM) hSR) inf_le_right
@@ -115,11 +116,11 @@ theorem p_sub {Z : Subgroup G} (hZ : Z ≤ d.V₁) (hZne : Z ≠ ⊥)
   have hP_N : P ≤ Subgroup.normalizer (V : Set G) := hPL.trans hLN
   have hKP : (P ⊓ Subgroup.centralizer (V : Set G)).relIndex P = 5 := by
     have h5 : orderOf a = 5 := d.S.orderOf_a₂_five
-    have := card_autOn_eq_relIndex hP_N
+    have := AutOn.card_autOn_eq_relIndex hP_N
     rw [hautP, hO, Nat.card_zpowers, h5] at this
     exact this.symm
   have hMN_N : M ≤ Subgroup.normalizer (M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) :=
-    fun x hx => le_normalizer_inf_centralizer' (fun y hy => Subgroup.le_normalizer hy) d.hMN hx
+    fun x hx => le_normalizer_inf_centralizer_of_le (fun y hy => Subgroup.le_normalizer hy) d.hMN hx
   have hRM : IsSylowTwoOf R (M ⊓ Subgroup.centralizer (V : Set G)) := by
     have := A4.isSylowTwoOf_inf_normal d.hsyl inf_le_left hMN_N
     have hTM : T ⊓ (M ⊓ Subgroup.centralizer (V : Set G)) = R := by

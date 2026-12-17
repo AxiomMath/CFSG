@@ -20,6 +20,8 @@ public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import Certificates.Data.CFSGNative.Th.Certificate
 public import CFSG.Sporadic.Th.Max3.DataBase
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 @[expose] public section
 
@@ -77,22 +79,6 @@ theorem mem_of_card_eq {n : ℕ} {p : ℕ → Prop} [DecidablePred p] {l : List 
   rw [← heq, List.mem_toFinset] at hmx
   exact hmx
 
-theorem ncard_fin_mem {n : ℕ} {l : List ℕ} (hnd : l.Nodup) (hlt : ∀ x ∈ l, x < n) :
-    {i : Fin n | i.val ∈ l}.ncard = l.length := by
-  rw [← List.toFinset_card_of_nodup hnd, ← Set.ncard_coe_finset]
-  apply Set.ncard_congr (fun i _ => i.val)
-  · intro i hi
-    simpa using hi
-  · intro i j _ _ h
-    exact Fin.ext h
-  · intro x hx
-    rw [Finset.mem_coe, List.mem_toFinset] at hx
-    exact ⟨⟨x, hlt x hx⟩, hx, rfl⟩
-
-theorem getElem!_toArray_eq {l : List ℕ} {k : ℕ} (hk : k < l.length) :
-    l.toArray[k]! = l[k] := by
-  rw [getElem!_pos l.toArray k (by simpa using hk), List.getElem_toArray]
-
 theorem centImageKeys_getElem {k : ℕ} (hk : k < 120) :
     centImageKeys[k]! = ⟨v4OfNat (centImageRows.getD (2 * k) 0),
       v4OfNat (centImageRows.getD (2 * k + 1) 0)⟩ := by
@@ -109,13 +95,13 @@ theorem centFixed_sorted : centFixedIdx.Pairwise (· < ·) := by
   refine pairwise_lt_of_succ fun k hk => ?_
   have h := ScanFacts.fixedSorted hS k (by simpa [centFixedArr] using hk)
   rwa [show centFixedArr = centFixedIdx.toArray from rfl,
-    getElem!_toArray_eq (by omega : k < centFixedIdx.length), getElem!_toArray_eq hk] at h
+    GL33.toArray_getElem! (by omega : k < centFixedIdx.length), GL33.toArray_getElem! hk] at h
 
 omit hF in
 theorem centFixed_mem {x : ℕ} (hx : x ∈ centFixedIdx) : x < nX ∧ αIdx x = x := by
   obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hx
   have h := ScanFacts.fixedMem hS k (by simpa [centFixedArr] using hk)
-  rw [show centFixedArr[k]! = centFixedIdx[k] from getElem!_toArray_eq hk] at h
+  rw [show centFixedArr[k]! = centFixedIdx[k] from GL33.toArray_getElem! hk] at h
   exact h
 
 omit hF in
@@ -135,7 +121,7 @@ theorem centImage_sorted : centImageIdx.Pairwise (· < ·) := by
   refine pairwise_lt_of_succ fun k hk => ?_
   have h := ScanFacts.imageSorted hS k (by simpa [centImageArr] using hk)
   rwa [show centImageArr = centImageIdx.toArray from rfl,
-    getElem!_toArray_eq (by omega : k < centImageIdx.length), getElem!_toArray_eq hk] at h
+    GL33.toArray_getElem! (by omega : k < centImageIdx.length), GL33.toArray_getElem! hk] at h
 
 omit hF in
 theorem centImage_mem {k : ℕ} (hk : k < centImageIdx.length) :
@@ -143,7 +129,7 @@ theorem centImage_mem {k : ℕ} (hk : k < centImageIdx.length) :
       rowKeyOf (readKey thSt.keys centImageIdx[k]) = centImageKeys[k]! ∧
       inUA (centImageKeys[k]!).u = true ∧ inUA (centImageKeys[k]!).v = true := by
   have h := ScanFacts.imageMem hS k (by simpa [centImageArr] using hk)
-  rw [show centImageArr[k]! = centImageIdx[k] from getElem!_toArray_eq hk] at h
+  rw [show centImageArr[k]! = centImageIdx[k] from GL33.toArray_getElem! hk] at h
   exact h
 
 end Facts

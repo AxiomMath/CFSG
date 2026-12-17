@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.G2Three.Sec1Tab
 public import CFSG.Certificates.Kernel.G2Three.Sec1Group
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -46,7 +48,7 @@ theorem colC_eq (M v : ℕ) : colC M v =
         (Nat.xor (Bool.rec (motive := fun _ => ℕ) 0 (Nat.xor 0 (Nat.land (Nat.shiftRight M 0) 7))
           (v.testBit 0)) (Nat.land (Nat.shiftRight M 3) 7)) (v.testBit 1))
         (Nat.land (Nat.shiftRight M 6) 7)) (v.testBit 2) := by
-  rw [← blt_land_bit, ← blt_land_bit, ← blt_land_bit]
+  rw [← CoPair.blt_land_shiftLeft, ← CoPair.blt_land_shiftLeft, ← CoPair.blt_land_shiftLeft]
   rfl
 
 theorem colC_bit (M v : ℕ) {i : ℕ} (hi : i < 3) :
@@ -122,7 +124,7 @@ theorem m9_inj {a b : ℕ} (ha : a < 512) (hb : b < 512) (h : m9 a = m9 b) : a =
 theorem clos9_at {X G POS : ℕ → ℕ} {n k hi : ℕ} (h : clos9 X G POS n k hi = true)
     (hm : n * k ≤ 64 * hi) :
     ∀ i < n * k, POS i < n ∧ X (POS i) = MUL9 (X (i / k)) (G (i % k)) := fun i hi' => by
-  obtain ⟨h1, h2⟩ := bAnd_g2 (allBelow_g2 h hm i hi')
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t (allBelow_g2 h hm i hi')
   exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem clos9_card {X Gd POS PA PB : ℕ → ℕ} {n k : ℕ} (hn : 0 < n) (h0 : X 0 = 273)

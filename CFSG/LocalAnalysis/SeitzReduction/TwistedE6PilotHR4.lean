@@ -81,7 +81,7 @@ theorem diagramMap_conj_a2Gen (hσσ : ∀ c, σ (σ c) = c) {β : Fin TwistTag.
     diagramMap TwistTag.E6 K * (a2Gen σ β d : ModGL TwistTag.E6.tag K) *
         (diagramMap TwistTag.E6 K)⁻¹ = a2Gen σ β (σ d) := by
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  rw [E6Pilot.diagramMap_conj_eq_twistHom_id, E6Pilot.coe_a2Gen, map_mul,
+  rw [E6SignedGraph.conjP_eq_twistHom, E6Pilot.coe_a2Gen, map_mul,
     twistHom_pinnedX_eq_of_charTwo h2 (RingHom.id K) (E6Pilot.a2Roots_isRoot hβ).1,
     twistHom_pinnedX_eq_of_charTwo h2 (RingHom.id K) (E6Pilot.a2Roots_isRoot hβ).2,
     E6Pilot.perm_perm_a2Roots hβ, RingHom.id_apply, RingHom.id_apply, E6Pilot.coe_a2Gen, hσσ]
@@ -122,3 +122,42 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 end HR4
 
 end CFSG.SeitzReduction.TwistedE6Pilot
+
+end
+
+namespace CFSG.StandardType.TwE6OuterGen
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.SeitzReduction.TwistedE6Pilot
+
+public theorem etaAut_apply_eq_of_xiAut_apply_eq {f : ℕ} (hf : 1 ≤ f) {k K : Type} [Field k]
+    [Field K] [Algebra k K] [CharP K 2] (hk : Nat.card k = 2 ^ f)
+    (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K →+* K) (hσ : ∀ c, σ c = c ^ 2 ^ f)
+    (x : ↥(graphFixedRootGroup TwistTag.E6 K σ))
+    (hx : xiAut σ (apply_apply_eq hK hσ) x = x) :
+    etaAut σ (apply_apply_eq hK hσ) x = x := by
+  obtain ⟨-, -, -, -, -, ⟨e₂, -, -, hsec⟩⟩ :=
+    even_E6_twisted_E6_second_graph_fixed_subgroup f hf k K hk hK σ hσ
+  obtain ⟨htJ, hJC', η₀, hη₀, -, -, -, hfixξ, -, -, -, -⟩ := hsec
+  obtain ⟨-, ⟨⟨η', hη', -, -, hfixJ, -⟩, -, -⟩⟩ :=
+    even_E6_twisted_E6_canonical_graph_fixed_subgroup f hf k K hk hK σ hσ
+  have hη₀e : η₀ = etaAut σ (apply_apply_eq hK hσ) :=
+    MulEquiv.ext fun g => Subtype.ext (by rw [hη₀, coe_etaAut])
+  have hη'e : η' = etaAut σ (apply_apply_eq hK hσ) :=
+    MulEquiv.ext fun g => Subtype.ext (by rw [hη', coe_etaAut])
+  have hξe : MulAut.conj (⟨_, hJC' htJ⟩ : ↥(graphFixedRootGroup TwistTag.E6 K σ)) * η₀ =
+      xiAut σ (apply_apply_eq hK hσ) := by
+    rw [hη₀e]
+    rfl
+  have hxfix : (MulAut.conj (⟨_, hJC' htJ⟩ : ↥(graphFixedRootGroup TwistTag.E6 K σ)) *
+      η₀) x = x := by
+    rw [hξe]
+    exact hx
+  have hxJ : (x : ModGL TwistTag.E6.tag K) ∈
+      (twistedFixedGroup TwistTag.E6 k (RingHom.id k)).map (baseChangeGL (algebraMap k K)) :=
+    ((hfixξ x).1 hxfix).1
+  have hfix' : η' x = x := (hfixJ x).2 hxJ
+  rwa [hη'e] at hfix'
+
+end CFSG.StandardType.TwE6OuterGen

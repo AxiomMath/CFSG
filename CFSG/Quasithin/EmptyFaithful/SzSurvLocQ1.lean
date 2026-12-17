@@ -34,7 +34,7 @@ theorem qo2_survivor11Loc
   have hψ : Function.Injective (M₁.subtype.comp φ.toMonoidHom) :=
     Subtype.val_injective.comp φ.injective
   have hdvd := card_sup_dvd (M₁.subtype.comp φ.toMonoidHom) hψ
-  obtain ⟨j, hj⟩ := exists_card_sup_eq (isPGroup_sOf st) sOf_le_normalizer
+  obtain ⟨j, hj⟩ := exists_card_sup_eq (S1421.isPGroup_sOf st) sOf_le_normalizer
   rw [card_of_equiv_mulAut_quasithinJ2 hY, hj, card_K1_of_two hcK hQ8] at hdvd
   have h630 : 2 ^ j ∣ 630 := by
     have h : 1920 * 2 ^ j ∣ 1920 * 630 := by
@@ -49,7 +49,7 @@ theorem qo2_survivor11Loc
   have h120 : Nat.card (OTwoQuot (K1 ⊔ S1421.sOf T K1)) = 120 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
     decide
-  have hX := card_eq_card_oTwoQuot_mul (K1 ⊔ S1421.sOf T K1)
+  have hX := S1421QA17.card_eq_card_oTwoQuot_mul (K1 ⊔ S1421.sOf T K1)
   rw [hj, card_K1_of_two hcK hQ8, h120] at hX
   have hQX := Subgroup.card_le_of_le (pCoreOf_le_pCoreOf_sup (T := T) (K1 := K1))
   rw [hQ8.1] at hQX
@@ -90,14 +90,14 @@ theorem pCoreOf_mcOf_eq_of_q16IrredLoc (st : Setting1427 T M H K1)
   have hRQ : pCoreOf 2 (mcOf T) ≤ pCoreOf 2 K1 := (Q16.pCoreOf_mcOf_le_pCoreOf_sup st).trans hi
   have hinv : ∀ k ∈ K1, ∀ w ∈ pCoreOf 2 (mcOf T), k * w * k⁻¹ ∈ pCoreOf 2 (mcOf T) :=
     fun k hk w hw => (Subgroup.mem_normalizer_iff.mp
-      (le_normalizer_pCoreOf 2 (mcOf T) (Q9.k1_le_mcOf st hk)) w).mp hw
+      (le_normalizer_pCoreOf 2 (mcOf T) (S1421.K1_le_mcOf st hk)) w).mp hw
   rcases hirr _ (Q16.omegaOneCenter_le_pCoreOf_mcOf st) hRQ hinv with hRZ | hRQ'
   · exfalso
     have hcen : mcOf T ≤ Subgroup.centralizer (pCoreOf 2 (mcOf T) : Set G) := by
       rw [hRZ]
     have hMcR : mcOf T ≤ pCoreOf 2 (mcOf T) := fun x hx => Q16.charTwo_mcOf st ⟨hx, hcen hx⟩
     have hK1Z : K1 ≤ quasithinOmegaOneCenter T :=
-      (Q9.k1_le_mcOf st).trans (hMcR.trans hRZ.le)
+      (S1421.K1_le_mcOf st).trans (hMcR.trans hRZ.le)
     have h1 : Nat.card (OTwoQuot K1) ∣ Nat.card K1 := Subgroup.card_quotient_dvd_card _
     have h2 : Nat.card K1 ≤ 2 :=
       (Subgroup.card_le_of_le hK1Z).trans st.hyp.card_omegaOneCenter.le

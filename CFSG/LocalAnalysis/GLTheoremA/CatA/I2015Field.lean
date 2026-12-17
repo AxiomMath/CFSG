@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Defs
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Defs
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,18 +14,12 @@ section Field
 
 variable {G : Type} [Group G]
 
-theorem inv_mul_mul_mem_of_normalizer {J : Subgroup G} {d : G} (hd : d ∈ Subgroup.normalizer (J : Set G))
-    {x : G} (hx : x ∈ J) : d⁻¹ * x * d ∈ J := by
-  have hdi : d⁻¹ ∈ Subgroup.normalizer (J : Set G) := Subgroup.inv_mem _ hd
-  have := (Subgroup.mem_normalizer_iff.1 hdi x).1 hx
-  simpa using this
-
 @[expose] def conjAutOf (J : Subgroup G) (d : G) (hd : d ∈ Subgroup.normalizer (J : Set G)) :
     MulAut ↥J where
-  toFun x := ⟨d⁻¹ * x.1 * d, inv_mul_mul_mem_of_normalizer hd x.2⟩
+  toFun x := ⟨d⁻¹ * x.1 * d, inv_conj_mem_of_mem_normalizer hd x.2⟩
   invFun y := ⟨d * y.1 * d⁻¹, by
     have hdi : d⁻¹ ∈ Subgroup.normalizer (J : Set G) := Subgroup.inv_mem _ hd
-    have := inv_mul_mul_mem_of_normalizer hdi y.2
+    have := inv_conj_mem_of_mem_normalizer hdi y.2
     simpa using this⟩
   left_inv x := Subtype.ext (by group)
   right_inv y := Subtype.ext (by group)

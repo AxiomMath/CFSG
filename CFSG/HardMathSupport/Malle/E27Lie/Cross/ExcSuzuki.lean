@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.E27.Split
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.ExcCensus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -29,7 +30,7 @@ theorem false_of_suzuki (h : E27Config X K R T z) (hz : z ∈ K)
   refine false_of_not_dvd_card_K h hz ?_
   rw [Nat.card_congr (e.trans e₂).toEquiv, CFSG.LieType.Ree.suzuki_order hF]
   intro hd
-  exact CFSG.HardMathSupport.Timmesfeld.Tables.Census.not_three_dvd_suzuki_order' m
+  exact not_three_dvd_suzuki_order m
     (Nat.dvd_trans (by norm_num) hd)
 
 end CFSG.HardMathSupport.Malle.E27Lie

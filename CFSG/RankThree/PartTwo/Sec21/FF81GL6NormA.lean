@@ -8,12 +8,7 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF81.GL6
 
 open Matrix
 
-private theorem na_mulVec_mul (A B : G6) (v : Fin 6 → ZMod 2) :
-    ((A * B : G6) : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ v =
-      (A : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ ((B : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ v) := by
-  rw [Units.val_mul, Matrix.mulVec_mulVec]
-
-private theorem na_inv_mulVec (g : G6) (v : Fin 6 → ZMod 2) :
+public theorem na_inv_mulVec (g : G6) (v : Fin 6 → ZMod 2) :
     ((g⁻¹ : G6) : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ
       ((g : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ v) = v := by
   rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
@@ -33,7 +28,7 @@ theorem card_fix_conj (σ b : G6) :
           ((b : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ
             (((σ⁻¹ : G6) : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ w)) := by
     intro w
-    rw [na_mulVec_mul, na_mulVec_mul]
+    rw [b3_mulVec_mul, b3_mulVec_mul]
   let f : (Fin 6 → ZMod 2) ≃ (Fin 6 → ZMod 2) :=
     { toFun := fun w => ((σ⁻¹ : G6) : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ w
       invFun := fun w => (σ : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ w

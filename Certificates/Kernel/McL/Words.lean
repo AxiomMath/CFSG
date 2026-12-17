@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.McLDceSound
 public import CFSG.Certificates.Kernel.McL.TCBind
 public import CFSG.Certificates.Kernel.McL.Rels
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.LceSP.Base
 
 public section
 
@@ -22,7 +23,7 @@ theorem rec_acc_sound (f : Nat → Bool) : ∀ {n},
   | n + 1, hr, i, hi => by
     have hr' : andB (Nat.rec (motive := fun _ => Bool) true (fun i acc => andB acc (f i)) n)
       (f n) = true := hr
-    rw [andB_true_iff] at hr'
+    rw [Co1D.andB_iff] at hr'
     rcases Nat.lt_or_ge i n with hn | hn
     · exact rec_acc_sound f hr'.1 i hn
     · have : i = n := by omega
@@ -36,7 +37,7 @@ theorem smallTab_of {F : Nat → Nat} (h : McL.RangeX.smallTabB F = true) : smal
   have h1 := rec_acc_sound (fun c => andB (Nat.blt (McL.Sub.pn (F c)) (nat_lit 16))
     (Nat.blt (McL.Sub.pw (F c)) (Nat.shiftLeft (nat_lit 1) (Nat.mul (nat_lit 8)
       (McL.Sub.pn (F c)))))) (n := nat_lit 256) h c hc
-  rw [andB_true_iff, Nat.blt_eq, Nat.blt_eq] at h1
+  rw [Co1D.andB_iff, Nat.blt_eq, Nat.blt_eq] at h1
   refine ⟨h1.1, ?_⟩
   have e : Nat.shiftLeft (nat_lit 1) (Nat.mul (nat_lit 8) (McL.Sub.pn (F c))) =
       2 ^ (8 * McL.Sub.pn (F c)) := (Nat.shiftLeft_eq _ _).trans (Nat.one_mul _)
@@ -50,16 +51,6 @@ theorem entsBelow_sound {T : Nat → Nat} {nE b : Nat} (h : McL.RangeX.entsBelow
   have h2 := rec_acc_sound _ h1 i hi
   rw [Nat.blt_eq] at h2
   exact h2
-
-theorem relsNorm_sound {RT : Nat → Nat} {n : Nat} (h : relsNorm RT n = true) :
-    ∀ r < n, LceS.wWord (RT r) < 2 ^ (8 * LceS.wLen (RT r)) := by
-  intro r hr
-  have h1 := rec_andB_sound _ h r hr
-  rw [Nat.blt_eq] at h1
-  have e : Nat.shiftLeft (nat_lit 1) (Nat.mul (nat_lit 8) (LceS.wLen (RT r))) =
-      2 ^ (8 * LceS.wLen (RT r)) := (Nat.shiftLeft_eq _ _).trans (Nat.one_mul _)
-  rw [← e]
-  exact h1
 
 theorem relsOK_sound {RR : Nat → Nat} {NL NR : Nat} (h : McL.Dce.relsOK RR NL NR = true) :
     ∀ r < NR, ∀ i < LceS.wLen (RR r), wLet (LceS.wWord (RR r)) i < NL := by
@@ -97,7 +88,7 @@ theorem epWrap_sound {EP ED : Nat → Nat} {nE P : Nat} (h : McL.RangeX.epWrap E
   · rw [hb] at h4
     have h5 : andB (Nat.blt (Nat.mod e P) nE)
         (andB (Nat.beq (EP e) (EP (Nat.mod e P))) (Nat.beq (ED e) (ED (Nat.mod e P)))) = true := h4
-    rw [andB_true_iff, andB_true_iff, Nat.blt_eq, Nat.beq_eq, Nat.beq_eq] at h5
+    rw [Co1D.andB_iff, Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq, Nat.beq_eq] at h5
     exact Or.inr ⟨e % P, h5.1, h5.2.1, h5.2.2⟩
   · exact Or.inl (Nat.eq_of_beq_eq_true hb)
 

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -19,7 +23,7 @@ theorem ggNormalizer_le_normalizer_pPrimeCoreOf (p : ℕ) (A : Subgroup G) :
     Subgroup.normalizer (A : Set G) ≤
       Subgroup.normalizer (LargeEvenPPrimeCoreOf p A : Set G) := by
   intro g hg
-  apply mem_normalizer_of_map_conj_eq
+  apply mem_normalizer_of_map_conj_eq'
   rw [← largeEvenPPrimeCoreOf_map_conj, map_conj_eq_of_mem_normalizer hg]
 
 theorem ggPPrimeCoreOf_coprime {p : ℕ} [Fact p.Prime] (A : Subgroup G) :
@@ -96,7 +100,7 @@ theorem ggOdd_card_pPrimeCoreOf {p : ℕ} (hp : p.Prime) {X A K : Subgroup G}
     exact CFSG.LocalAnalysis.ComponentInitial.mem_normalizer_of_conjSub_le (key e he)
       (key e⁻¹ (E.inv_mem he))
   have hKKY : K ≤ Subgroup.normalizer ((K ⊔ Y : Subgroup G) : Set G) := fun k hk =>
-    ggMem_normalizer_sup (Subgroup.le_normalizer hk) (hKY hk)
+    mem_normalizer_sup_of_mem (Subgroup.le_normalizer hk) (hKY hk)
   have hAKY : A ≤ Subgroup.normalizer ((K ⊔ Y : Subgroup G) : Set G) := by
     rw [hAeq]
     exact sup_le hKKY hEKY
@@ -116,7 +120,7 @@ theorem ggOdd_card_pPrimeCoreOf {p : ℕ} (hp : p.Prime) {X A K : Subgroup G}
     exact hA.2.2.2 (K ⊔ Y) (lt_of_le_of_ne hKYA hne) hKYsn himg
   have hEKc : E ⊓ K ≤ Subgroup.centralizer (K : Set G) := by
     have hKn : K ≤ Subgroup.normalizer ((E ⊓ K : Subgroup G) : Set G) := fun k hk =>
-      mem_normalizer_inf (hAE (hKA hk)) (Subgroup.le_normalizer hk)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAE (hKA hk)) (Subgroup.le_normalizer hk)
     rcases ggLe_center_or_eq_of_normalized hK inf_le_right hKn with h | h
     · exact h
     · exfalso

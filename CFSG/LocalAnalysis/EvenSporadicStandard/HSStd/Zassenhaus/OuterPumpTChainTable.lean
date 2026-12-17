@@ -44,15 +44,6 @@ theorem alt_degree_unique {S : Type} [Group S] {a b : ℕ} (ha : 2 ≤ a) (hb : 
   have h2b : 2 ∣ b.factorial := Nat.dvd_factorial (by norm_num) hb
   exact (Nat.factorial_inj (by omega : 1 < a)).1 (by omega)
 
-theorem card_of_hs {S : Type} [Group S] (h : IsSporadic S .HS) : Nat.card S = 44352000 := by
-  obtain ⟨e⟩ := h
-  exact (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.HS.card_HS
-
-theorem card_of_mcl {S : Type} [Group S] (h : IsSporadic S .McL) :
-    Nat.card S = 898128000 := by
-  obtain ⟨e⟩ := h
-  exact (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.McL.card_McL
-
 theorem card_of_hn {S : Type} [Group S] (h : IsSporadic S .HN) :
     Nat.card S = 273030912000000 := by
   obtain ⟨e⟩ := h

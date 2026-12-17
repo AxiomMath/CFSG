@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleForms
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIYComponent
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenSymplecticSource
+public import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -21,36 +23,11 @@ open CFSG.ComponentClassification.SymmetricLocal
 
 variable {K : Type} [Field K]
 
-theorem ringEquiv_eq_one_of_card_two [Finite K] (hK : Nat.card K = 2) (φ : K ≃+* K) : φ = 1 := by
-  have h01 : ∀ x : K, x = 0 ∨ x = 1 := by
-    classical
-    have := Fintype.ofFinite K
-    intro x
-    have hu : ({0, 1} : Finset K) = Finset.univ :=
-      Finset.eq_univ_of_card _ (by
-        rw [Finset.card_pair zero_ne_one, ← Nat.card_eq_fintype_card, hK])
-    have hx : x ∈ ({0, 1} : Finset K) := hu ▸ Finset.mem_univ x
-    simpa using hx
-  refine RingEquiv.ext fun x => ?_
-  rcases h01 x with rfl | rfl
-  · simp
-  · simp
-
-theorem map_commutator_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (commutator G).map (e : G →* H) = commutator H := by
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-    map_top_of_surjective _ e.surjective]
-
 @[expose] noncomputable def commutatorEquivOfMulEquiv {W G : Type*} [Group W] [Group G]
     {N : Subgroup W} (e : N ≃* G) : (⁅N, N⁆ : Subgroup W) ≃* commutator G :=
   ((MulEquiv.subgroupCongr (map_subtype_commutator N).symm).trans
     ((commutator N).equivMapOfInjective N.subtype N.subtype_injective).symm).trans
-    ((e.subgroupMap (commutator N)).trans (MulEquiv.subgroupCongr (map_commutator_mulEquiv e)))
-
-theorem commutator_subgroupOf_self {W : Type*} [Group W] (N : Subgroup W) :
-    (⁅N, N⁆ : Subgroup W).subgroupOf N = commutator N := by
-  rw [← map_subtype_commutator N, Subgroup.subgroupOf,
-    Subgroup.comap_map_eq_self_of_injective N.subtype_injective]
+    ((e.subgroupMap (commutator N)).trans (MulEquiv.subgroupCongr (map_commutator_equiv e)))
 
 theorem eq_one_of_mem_centralizer_commutator {W G : Type*} [Group W] [Group G] {N : Subgroup W}
     (e : N ≃* G) (hG : centralizer (commutator G : Set G) = ⊥) {c : W} (hcN : c ∈ N)
@@ -58,10 +35,10 @@ theorem eq_one_of_mem_centralizer_commutator {W G : Type*} [Group W] [Group G] {
   have h1 : e ⟨c, hcN⟩ ∈ centralizer (commutator G : Set G) := by
     rw [mem_centralizer_iff]
     intro y hy
-    rw [← map_commutator_mulEquiv e] at hy
+    rw [← map_commutator_equiv e] at hy
     obtain ⟨x, hx, rfl⟩ := hy
     have hx' : (x : W) ∈ ⁅N, N⁆ := by
-      rw [← commutator_subgroupOf_self] at hx
+      rw [← subgroupOf_commutator_self] at hx
       exact hx
     have := mem_centralizer_iff.mp hc _ hx'
     change e x * e ⟨c, hcN⟩ = e ⟨c, hcN⟩ * e x
@@ -157,7 +134,7 @@ theorem rigidInvolution_dualAut_five_two [Finite K] (hK : Nat.card K = 2) :
     have hs' : s ∈ (centralizer {dualAut 5 K} : Set (MulAut (projectiveSL 5 K))) := hs
     rw [hM] at hs'
     obtain ⟨g, hg, φ, ε, hε, rfl⟩ := hs'
-    rw [ringEquiv_eq_one_of_card_two hK φ, map_one, mul_one] at hsL ⊢
+    rw [LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK φ, map_one, mul_one] at hsL ⊢
     have hδL : dualAut 5 K ^ ε ∈ centralizer (L : Set (MulAut (projectiveSL 5 K))) := by
       refine pow_mem ?_ ε
       rw [mem_centralizer_iff]

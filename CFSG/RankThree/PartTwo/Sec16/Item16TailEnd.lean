@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec3.TwoGroupPrimeFiveAction
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,42 +19,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (H : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hy z hz
-    have hz' : g⁻¹ * z * g ∈ H := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) z).mp hz
-      simpa using this
-    have hc := hy _ hz'
-    calc z * (g * y * g⁻¹) = g * ((g⁻¹ * z * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * z * g)) * g⁻¹ := by rw [hc]
-      _ = g * y * g⁻¹ * z := by group
-  · intro hy z hz
-    have hz' : g * z * g⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp hg z).mp hz
-    have hc := hy _ hz'
-    have h2 : g * (z * y) * g⁻¹ = g * (y * z) * g⁻¹ := by
-      calc g * (z * y) * g⁻¹ = (g * z * g⁻¹) * (g * y * g⁻¹) := by group
-        _ = (g * y * g⁻¹) * (g * z * g⁻¹) := hc
-        _ = g * (y * z) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h2)
-
-omit [Finite G] in
-theorem subgroupOf_le_normalizer_subgroupOf {H K N : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (K : Set G)) :
-    H.subgroupOf N ≤ Subgroup.normalizer ((K.subgroupOf N : Subgroup ↥N) : Set ↥N) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hxH : (x : G) ∈ H := Subgroup.mem_subgroupOf.mp hx
-  simpa [Subgroup.mem_subgroupOf] using Subgroup.mem_normalizer_iff.mp (h hxH) y
 
 theorem false_of_commutator_action
     (hloc : ∀ r : ℕ, r.Prime → 3 < r → CFSG.Assembly.RankThreeEven.localRank r G < 3)
@@ -69,7 +36,7 @@ theorem false_of_commutator_action
   have hK2 : IsPGroup 2 K := hU2.to_le hKU
   have hCN : ∀ {Y : Subgroup G}, Y ≤ Subgroup.normalizer (U : Set G) →
       Y ≤ Subgroup.normalizer (Q : Set G) → Y ≤ N := fun h1 h2 =>
-    le_normalizer_inf h1 (h2.trans (normalizer_le_normalizer_centralizer Q))
+    le_normalizer_inf' h1 (h2.trans (normalizer_le_normalizer_CE Q))
   have hUN : U ≤ N := hCN Subgroup.le_normalizer hUQ
   have hXN : X ≤ N := hCN hXU hXQ
   have hQN : Q ≤ N :=
@@ -176,7 +143,7 @@ theorem false_of_commutator_action
         (Subgroup.normalizer (Subgroup.zpowers ū : Set (↥N ⧸ K'))) := ⟨_, hT1, hT2, rfl⟩
     have hle : P' ⊓ Subgroup.centralizer ({ū} : Set _) ≤
         Subgroup.normalizer (Subgroup.zpowers ū : Set (↥N ⧸ K')) :=
-      inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers ū)
+      inf_le_right.trans (ggCentralizer_le_normalizer_zpowers ū)
     have h1 := CFSG.RankThreeEvenClassification.Helpers.pRank_mono q hq hle
     have h2 : CFSG.Open.pRank q (Subgroup.normalizer (Subgroup.zpowers ū : Set (↥N ⧸ K'))) ≤
         CFSG.Assembly.RankThreeEven.localRank q (↥N ⧸ K') :=
@@ -204,7 +171,7 @@ theorem pCore_two_thetaCen_eq_bot {d : G}
   have hΘC : Θ ≤ Subgroup.centralizer ({d} : Set G) := Subgroup.map_subtype_le _
   have hCT : Subgroup.centralizer ({d} : Set G) ≤ Subgroup.normalizer (T : Set G) :=
     (centralizer_le_normalizer_thetaCen _).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hT2 : IsPGroup 2 T := (CFSG.pCore_isPGroup (p := 2) (G := ↥Θ)).map _
   have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hTΘ.trans hΘC) hCT hT2
   rw [hO2, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ Θ.subtype_injective] at hle
@@ -245,7 +212,7 @@ theorem exists_prime_not_le_centralizer_pCore {Θ U : Subgroup G} (hs : Group.Is
     exact Subtype.ext this
   have hF := CFSG.subgroup_le_centralizer_fitting_of_le_centralizer_pCores hcent
   have hFF := hF.trans (CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hs)
-  have hle := CFSG.ABGLocalTools.le_pCore_of_isPGroup_of_le_fitting hU₀2 hFF
+  have hle := Quasithin.Ch1Sec3.le_pCore_of_le_fittingSubgroup hU₀2 hFF
   rw [hO2] at hle
   apply hU1
   rw [eq_bot_iff]

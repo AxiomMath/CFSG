@@ -98,7 +98,7 @@ theorem img_conjClosure_eq_img_L (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fift
     fun N hNO hNR hnc => eq_of_invariant_img h1 h5 h15 hS c Mo hn ht ht1 hOH hOodd hNO hNR hnc
   have hRt : ∀ r ∈ Mo.img R, r * t = t * r := by
     intro r hr
-    have hRM : R ≤ H ⊓ M := le_inf c.mem.1 (c.sylow.le.trans (cTilde_le_M M V₀ V))
+    have hRM : R ≤ H ⊓ M := le_inf c.mem.1 (c.sylow.le.trans (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V))
     exact img_commute_of_mem_inf h1 h5 h15 hS c Mo hn ((Mo.img_mono hRM) hr) ht
   have ht2 : t * t = 1 := by
     simpa [pow_two] using (Mo.isElemAbelian_img c.cex.hyp.h6.elemAbelian).2 t ht

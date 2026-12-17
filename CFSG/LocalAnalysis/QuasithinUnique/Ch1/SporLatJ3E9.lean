@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatJ3Dc
 public import CFSG.Quasithin.Background.E2TwoProofSporGen
 import CFSG.Certificates.Kernel.Common.Harness
+import Certificates.Kernel.J3Dc.Final
 
 public section
 
@@ -106,7 +107,7 @@ theorem e9y_act {p : ℕ} (hp : p < 6156) : act 6156 e9y p = e9F 1 p := e9_act h
 
 theorem e9B_lt : ∀ p ∈ e9B, p < 6156 := by decide
 
-theorem sep_eq_e9B : CFSG.KD.J3Dc.D.sep = e9B := facts.2.2.2.2.2.1
+theorem sep_eq_e9B : CFSG.KD.J3Dc.D.sep = e9B := KD.J3Dc.facts.2.2.2.2.2.1
 
 theorem eq_of_e9B {x y : ↥j3P} (h : ∀ p ∈ e9B, act 6156 x p = act 6156 y p) : x = y :=
   eq_of_act_eq_base e9B_lt (fun g hg => hsep g (by rw [sep_eq_e9B]; exact hg)) h

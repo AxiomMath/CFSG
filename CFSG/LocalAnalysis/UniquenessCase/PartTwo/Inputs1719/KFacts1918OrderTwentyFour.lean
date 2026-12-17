@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 import CFSG.Quasithin.Background.SmithC27RLieA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,16 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
-private lemma factorization_24_two : (24 : ℕ).factorization 2 = 3 := by
-  rw [show (24 : ℕ) = 2 ^ 3 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
-  simp [Nat.factorization_eq_zero_of_not_dvd]
-
-private lemma factorization_360_two : (360 : ℕ).factorization 2 = 3 := by
-  rw [show (360 : ℕ) = 2 ^ 3 * 45 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
-  simp [Nat.factorization_eq_zero_of_not_dvd]
-
 theorem card_pCore_of_card_eq_24 {H : Type} [Group H] [Finite H] (hH : Nat.card H = 24)
     (hP : ∀ P : Sylow 2 H, normalizer ((P : Subgroup H) : Set H) = P) :
     Nat.card (CFSG.pCore 2 H) = 4 ∧ ∃ a b : H, a * b * a⁻¹ * b⁻¹ ∉ CFSG.pCore 2 H := by
@@ -27,7 +20,7 @@ theorem card_pCore_of_card_eq_24 {H : Type} [Group H] [Finite H] (hH : Nat.card 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let P : Sylow 2 H := default
   have hQ8 : Nat.card (P : Subgroup H) = 8 := by
-    rw [Sylow.card_eq_multiplicity P, hH, factorization_24_two]
+    rw [Sylow.card_eq_multiplicity P, hH, factorization_twentyFour]
     norm_num
   have hQidx : (P : Subgroup H).index = 3 := by
     rw [Subgroup.index_eq_card_div, hQ8, hH]
@@ -42,7 +35,7 @@ theorem card_pCore_of_card_eq_24 {H : Type} [Group H] [Finite H] (hH : Nat.card 
     omega
   have hcoreEq : CFSG.pCore 2 H = (P : Subgroup H).normalCore := by
     refine le_antisymm ?_ ?_
-    · exact Subgroup.normal_le_normalCore.mpr (CFSG.fitting_pCore_le_sylow P)
+    · exact Subgroup.normal_le_normalCore.mpr (BenderSuzuki.External.hkt_pCore_le_sylow P)
     · exact le_sSup ⟨inferInstance, P.isPGroup.to_le (Subgroup.normalCore_le _)⟩
   have hcoreIdx : (P : Subgroup H).normalCore.index = 6 := by
     have hdvd1 : (P : Subgroup H).index ∣ (P : Subgroup H).normalCore.index :=
@@ -135,7 +128,7 @@ theorem normalizer_sylow_eq_of_le_alt6 {H : Subgroup (alternatingGroup (Fin 6))}
       have h := (Nat.factorization_le_iff_dvd Nat.card_pos.ne'
         (Nat.card_pos (α := alternatingGroup (Fin 6))).ne').mpr hdvd
       have h2 := (Finsupp.le_def.mp h) 2
-      rw [CFSG.QuasithinUnique.Setup.X3.card_alt6, factorization_360_two] at h2
+      rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, factorization_360] at h2
       exact h2
     have hfac : (Nat.card ↥H).factorization 2 = 3 := le_antisymm hle hge
     rw [hfac]
@@ -147,7 +140,7 @@ theorem normalizer_sylow_eq_of_le_alt6 {H : Subgroup (alternatingGroup (Fin 6))}
       rw [← hPcard]
       exact Nat.card_congr
         (P.equivMapOfInjective H.subtype H.subtype_injective).symm.toEquiv
-    rw [Subgroup.index_eq_card_div, hcardS, CFSG.QuasithinUnique.Setup.X3.card_alt6]
+    rw [Subgroup.index_eq_card_div, hcardS, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   have hSylTop : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤ := by
     refine ⟨le_top, P.isPGroup.map H.subtype, ?_⟩

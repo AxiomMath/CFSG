@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.CaseIIASp
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

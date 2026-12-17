@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78HPump
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigSwapB
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigExact
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36P
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,16 +24,6 @@ theorem card_le_two_pow_of_le [Finite X] {Y P : Subgroup X} (hPY : P ≤ Y) (hP 
         (Nat.card_congr (subgroupOfEquivOfLe hPY).toEquiv).symm
     _ ≤ Nat.card Q := Subgroup.card_le_of_le hQ
     _ = 2 ^ (Nat.card Y).factorization 2 := Q.card_eq_multiplicity
-
-theorem exists_mem_orderOf_eq_two_of_ne_bot [Finite X] {R : Subgroup X} (hR2 : IsPGroup 2 R)
-    (hR1 : R ≠ ⊥) : ∃ r ∈ R, orderOf r = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hdvd : 2 ∣ Nat.card R := by
-    rcases hR2.card_eq_or_dvd with h | h
-    · exact absurd ((Subgroup.card_eq_one).mp h) hR1
-    · exact h
-  obtain ⟨r, hr⟩ := exists_prime_orderOf_dvd_card' (G := ↥R) 2 hdvd
-  exact ⟨r, r.2, by rw [Subgroup.orderOf_coe]; exact hr⟩
 
 theorem exists_conj_le_of_card [Finite X] {Y F R : Subgroup X} (hFY : F ≤ Y)
     (hF : Nat.card F = 2 ^ (Nat.card Y).factorization 2) (hRY : R ≤ Y) (hR : IsPGroup 2 R) :
@@ -104,7 +96,7 @@ theorem card_two_eq_of_sup (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemm
     have hnil : Group.IsNilpotent ↥S₁ := hS₁2.isNilpotent
     have hZ := Group.IsNilpotent.inf_center_ne_bot_of_normal hK'1
     have hZ2 : IsPGroup 2 ↥(K' ⊓ center ↥S₁ : Subgroup ↥S₁) := hS₁2.to_subgroup _
-    obtain ⟨w, hw, hw2⟩ := exists_mem_orderOf_eq_two_of_ne_bot hZ2 hZ
+    obtain ⟨w, hw, hw2⟩ := exists_orderOf_eq_two_of_isPGroup hZ2 hZ
     obtain ⟨hwK, hwZ⟩ := mem_inf.mp hw
     refine ⟨w, w.2, ?_, by rw [Subgroup.orderOf_coe]; exact hw2, fun y hy => ?_⟩
     · rw [hK'def, mem_subgroupOf] at hwK
@@ -139,7 +131,7 @@ theorem card_two_eq_of_sup (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemm
   have hmax := S.pair.2.2.2.2.1 z Jz ⟨hz2, hJzC, hJzpc, ⟨θz⟩⟩
   have hS₁N : S₁ ≤ normalizer (Jz : Set X) := fun y hy =>
     GSLit.mem_normalizer_fixedLayer (hHN (hS₁H hy))
-      (mem_normalizer_zpowers_of_commute (hzc y hy).symm)
+      (mem_normalizer_zpowers_of_mul_eq_mul (hzc y hy).symm)
   have h1 : Nat.card S₁ ≤ 2 ^ (Nat.card (normalizer (Jz : Set X))).factorization 2 :=
     card_le_two_pow_of_le hS₁N hS₁2
   have h2 : 2 ^ (Nat.card (normalizer (Jz : Set X))).factorization 2 ≤
@@ -166,7 +158,7 @@ theorem centralizer_le_of_le_coreActionKernel (h33 : Sol78.BalanceLemmaInput)
   obtain ⟨S₀, hS₀H, hS₀C, -, hS₀card⟩ :=
     S.card_two_eq_of_sup h33 h35 hT13 hML hSch hMH hMpc hHN θ hsup
   obtain ⟨g, hgH, hg⟩ := exists_conj_le_of_card hS₀H hS₀card hRH hR2
-  obtain ⟨r, hrR, hr2⟩ := exists_mem_orderOf_eq_two_of_ne_bot hR2 hR1
+  obtain ⟨r, hrR, hr2⟩ := exists_orderOf_eq_two_of_isPGroup hR2 hR1
   set r' := g⁻¹ * r * g with hr'def
   have hr'S₀ : r' ∈ S₀ := hg r hrR
   have hr't : r' ∈ centralizer ({t} : Set X) := hS₀C hr'S₀

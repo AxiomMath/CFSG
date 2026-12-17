@@ -80,7 +80,7 @@ theorem mirror_of_symData (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
           intro σ hσ
           obtain ⟨g, hgN, hgP, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
           apply Subtype.ext
-          rw [Sec4.normalizerMonoidHom_apply_coe, hPx g hgP, mul_inv_cancel_right]
+          rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hPx g hgP, mul_inv_cancel_right]
         have hcx : c ∉ Subgroup.zpowers x := fun h =>
           hxc (mem_of_mem_zpowers_of_ne_one (orderOf_eq_prime hx3 hx1) h hc1
             (Subgroup.mem_zpowers c))

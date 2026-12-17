@@ -44,27 +44,20 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3044
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -72,7 +65,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -84,22 +76,13 @@ public import Certificates.Certificate3080
 public import Certificates.Certificate3081
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3122
 public import Certificates.Certificate3123
@@ -119,18 +102,12 @@ public import Certificates.Certificate16033
 public import Certificates.Certificate16035
 public import Certificates.Certificate16036
 public import Certificates.Certificate16040
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate3032
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
@@ -140,6 +117,8 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -281,13 +260,6 @@ theorem leviEmb_right_ne_one
   rw [h2, map_one] at h1
   exact hx h1
 
-theorem conj_commute {M : Type*} [Group M] {a b : M} (h : Commute a b) (g : M) :
-    Commute (g * a * g⁻¹) (g * b * g⁻¹) := by
-  change g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹)
-  calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-    _ = g * (b * a) * g⁻¹ := by rw [h.eq]
-    _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
-
 theorem exists_outer_inverting_star
     {t' : stdGroup}
     (ht' : t' ∈ CFSG.Monster.B.E6.StdF4.rootClass) :
@@ -310,7 +282,7 @@ theorem exists_outer_inverting_star
     rw [e]
     exact leviEmb_right_ne_one (by rw [phiL]; exact ofAdd_one_ne_one)
   · rw [ht]
-    exact conj_commute (hc phiL) g
+    exact Commute.conj (hc phiL) g
   · rw [conj_pow, ← map_pow, nuL_pow, map_one, mul_one, mul_inv_cancel]
   · intro h1
     apply nuL_ne_one
@@ -319,7 +291,7 @@ theorem exists_outer_inverting_star
     calc leviEmb nuL = g⁻¹ * (g * leviEmb nuL * g⁻¹) * g := by group
       _ = 1 := by rw [h1]; group
   · rw [ht]
-    exact conj_commute (hc nuL) g
+    exact Commute.conj (hc nuL) g
   · calc g * leviEmb phiL * g⁻¹ * (g * leviEmb nuL * g⁻¹) * (g * leviEmb phiL * g⁻¹)⁻¹ =
         g * (leviEmb (phiL * nuL * phiL⁻¹)) * g⁻¹ := by rw [map_mul, map_mul, map_inv]; group
       _ = (g * leviEmb nuL * g⁻¹)⁻¹ := by rw [phiL_conj_nuL, map_inv]; group
@@ -336,10 +308,6 @@ theorem map_xhatEam
   have h1 : ρ cV0 = 1 := (hρ.2.1 cV0).2 (by rw [coe_cV0, coe_clabelS]; exact mem_zpowers _)
   rw [h1, one_mul]
   exact hρ.2.2.2.2 ⟨cw0, cgraph_adj_cv0_cw0⟩ lamW0H rfl
-
-theorem cE'_mul_self :
-    cE' * cE' = 1 := by
-  rw [← sq, ← orderOf_cE', pow_orderOf_eq_one]
 
 theorem exists_outer_involution_inverting :
     ∃ e ν : Eam, e ∈ centralizer ({xhatEam} : Set Eam) ∧ ν ∈ centralizer ({xhatEam} : Set Eam) ∧
@@ -383,7 +351,7 @@ theorem exists_outer_involution_inverting :
     have e1 : (ν₀ * ν₀) ^ 11 = ν₀ ^ 11 * ν₀ ^ 11 := by rw [← sq, ← pow_mul, ← pow_add]
     rcases hker (ν₀ ^ 11) (by rw [map_pow, hν₀, hν11]) with h | h
     · rw [e1, h, mul_one]
-    · rw [e1, h, cE'_mul_self]
+    · rw [e1, h, EvenSporadicStandard.Induction.bFix_cE'_mul_cE']
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   refine ⟨e, ν₀ * ν₀, hcomm e (by rw [he]; exact hφt),
     hcomm _ (by rw [hν2]; exact hνt.mul_left hνt), ?_, ?_,
@@ -411,7 +379,7 @@ theorem exists_outer_involution_inverting :
       have e2 : (e * (ν₀ * ν₀) * e⁻¹) ^ 11 = 1 := by rw [conj_pow, h11, mul_one, mul_inv_cancel]
       rw [e1, (Commute.mul_pow (hc _).symm 11), inv_pow, h11, inv_one, mul_one] at e2
       apply cE'_ne_one
-      calc cE' = cE' * (cE' * cE') ^ 5 := by rw [cE'_mul_self, one_pow, mul_one]
+      calc cE' = cE' * (cE' * cE') ^ 5 := by rw [EvenSporadicStandard.Induction.bFix_cE'_mul_cE', one_pow, mul_one]
         _ = cE' ^ 11 := by rw [← sq, ← pow_mul, ← pow_succ']
         _ = 1 := e2
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupFixed
 public import Mathlib.RingTheory.Coalgebra.CoassocSimps
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,22 +13,18 @@ open CFSG.ClassicalGroups.Orthogonal QuadraticMap
 variable {K V V' : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup V'] [Module K V']
   {Q : QuadraticForm K V} {Q' : QuadraticForm K V'}
 
-private lemma polar_isometry_T2J4a (e : V ≃ₗ[K] V') (he : ∀ x, Q' (e x) = Q x) (x y : V) :
-    polar Q' (e x) (e y) = polar Q x y := by
-  simp only [polar, ← map_add, he]
-
 private lemma trans_eichler_T2J4a (e : V ≃ₗ[K] V') (he : ∀ x, Q' (e x) = Q x) (u w : V) :
     e.symm.trans ((eichler Q u w).trans e) = eichler Q' (e u) (e w) := by
   by_cases h : Q u = 0 ∧ polar Q u w = 0
   · have h' : Q' (e u) = 0 ∧ polar Q' (e u) (e w) = 0 :=
-      ⟨by rw [he, h.1], by rw [polar_isometry_T2J4a e he, h.2]⟩
+      ⟨by rw [he, h.1], by rw [polar_iso e he, h.2]⟩
     refine LinearEquiv.ext fun x' => ?_
     obtain ⟨x, rfl⟩ : ∃ x, e x = x' := ⟨e.symm x', e.apply_symm_apply x'⟩
     rw [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply, LinearEquiv.trans_apply,
       eichler_apply h.1 h.2, eichler_apply h'.1 h'.2]
-    simp only [map_sub, map_add, map_smul, polar_isometry_T2J4a e he, he]
+    simp only [map_sub, map_add, map_smul, polar_iso e he, he]
   · have h' : ¬(Q' (e u) = 0 ∧ polar Q' (e u) (e w) = 0) := fun hc =>
-      h ⟨(he u).symm.trans hc.1, (polar_isometry_T2J4a e he u w).symm.trans hc.2⟩
+      h ⟨(he u).symm.trans hc.1, (polar_iso e he u w).symm.trans hc.2⟩
     rw [eichler_of_not h, eichler_of_not h']
     refine LinearEquiv.ext fun x => ?_
     simp

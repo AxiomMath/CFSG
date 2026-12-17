@@ -25,7 +25,7 @@ theorem Case3D4L28.not_lieModel_two {T L V H : Subgroup G} {n : ℕ} (h : Case3D
   have c : ∀ {f : ℕ}, LieModel (O2Q (oTwoUpper H)) .PSL 2 2 f →
       Nat.card (O2Q (oTwoUpper H)) = ordA (2 - 1) (2 ^ f) := fun hf =>
     (CFSG.Timmesfeld.card_statedClassicalModel_two
-      (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hf)).1 rfl
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hf)).1 rfl
   have h8 := c h.1
   rw [c h4] at h8
   exact absurd h8 (by decide)

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBasic
 public import CFSG.GroupTheory.ConjugatePairSubnormality
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -25,26 +28,6 @@ variable {T : Type} [Group T]
     ∀ β : MulAut T, Odd (orderOf β) → α * β = β * α → (∀ x ∈ Q, β x = x) →
       (∀ s, β s ∈ S ↔ s ∈ S) ∧ ((∀ s ∈ S, β s = s) → β = 1)
 
-theorem mul_conj_mul_inv (α : MulAut T) (x : T) :
-    α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
-  ext y
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
-    map_inv, MulAut.apply_inv_self]
-
-theorem conj_injective (hZ : center T = ⊥) :
-    Function.Injective (MulAut.conj : T →* MulAut T) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgZ : g ∈ center T := by
-    rw [mem_center_iff]
-    intro x
-    have h := congrArg (fun φ : MulAut T => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc x * g = g * x * g⁻¹ * g := by rw [h]
-      _ = g * x := by group
-  rw [hZ, mem_bot] at hgZ
-  exact hgZ
-
 theorem mem_normalizer_map_conj {S : Subgroup T} {β : MulAut T} (hβ : ∀ s, β s ∈ S ↔ s ∈ S) :
     β ∈ normalizer ((S.map (MulAut.conj : T →* MulAut T) : Subgroup (MulAut T)) :
       Set (MulAut T)) := by
@@ -64,11 +47,6 @@ theorem mem_normalizer_map_conj {S : Subgroup T} {β : MulAut T} (hβ : ∀ s, �
     rw [inv_inv] at e2
     rw [e1]
     exact e2.symm
-
-theorem apply_eq_of_commute_conj (hZ : center T = ⊥) {β : MulAut T} {x : T}
-    (h : β * MulAut.conj x = MulAut.conj x * β) : β x = x := by
-  apply conj_injective hZ
-  rw [← mul_conj_mul_inv, h, mul_inv_cancel_right]
 
 theorem BurgTorusFor.congr {T' : Type} [Group T'] (e : T ≃* T') {α : MulAut T}
     (h : BurgTorusFor α) : BurgTorusFor (MulAut.congr e α) := by
@@ -219,7 +197,7 @@ theorem isSubnormal_map_conj {A N : Subgroup T} (hAN : A ≤ N) (hNA : N ≤ nor
     ((A.map (MulAut.conj : T →* MulAut T)).subgroupOf H).IsSubnormal := by
   have hle : A.map (MulAut.conj : T →* MulAut T) ≤ N.map (MulAut.conj : T →* MulAut T) :=
     map_mono hAN
-  refine GroupTheory.isSubnormal_subgroupOf_trans hle hNH ?_ hNn.isSubnormal
+  refine fj_isSubnormal_subgroupOf_trans hle hNH ?_ hNn.isSubnormal
   refine ((normal_subgroupOf_iff hle).2 ?_).isSubnormal
   rintro _ _ ⟨a, ha, rfl⟩ ⟨k, hk, rfl⟩
   exact ⟨k * a * k⁻¹, (mem_normalizer_iff.1 (hNA hk) a).1 ha, by
@@ -233,13 +211,13 @@ theorem propAConclusionIn_of_burgTorusFor [Finite T] (hZ : center T = ⊥)
   obtain ⟨Q, hQq, hQα, hQN, u, S, hu, hSq, hSu, hSN, ⟨p, n, hp, hp2, hn, ⟨eS⟩⟩, hZS, hαS,
     ⟨s₀, hs₀, hαs₀⟩, hβ⟩ := h
   set c : T →* MulAut T := MulAut.conj with hcdef
-  have hci : Function.Injective c := conj_injective hZ
+  have hci : Function.Injective c := conj_inj_of_center_bot hZ
   let eQ : Q ≃* Q.map c := Q.equivMapOfInjective c hci
   let eS' : S ≃* S.map c := S.equivMapOfInjective c hci
   have hQq' : IsQuasisimple (Q.map c) := LocalCores.isQuasisimple_of_mulEquiv eQ hQq
   have hSq' : IsQuasisimple (S.map c) := LocalCores.isQuasisimple_of_mulEquiv eS' hSq
-  have hQe : Even (Nat.card (Q.map c)) := even_card_of_isQuasisimple hQq'
-  have hSe : Even (Nat.card (S.map c)) := even_card_of_isQuasisimple hSq'
+  have hQe : Even (Nat.card (Q.map c)) := GH74.GLS.Prop27.even_card_of_quasisimple hQq'
+  have hSe : Even (Nat.card (S.map c)) := GH74.GLS.Prop27.even_card_of_quasisimple hSq'
   obtain ⟨hFH, hFn⟩ := normal_map_fixedSubgroup hB α
   have hQH : Q.map c ≤ B ⊓ centralizer ({α} : Set (MulAut T)) := (map_mono hQα).trans hFH
   have hQs : ((Q.map c).subgroupOf (B ⊓ centralizer ({α} : Set (MulAut T)))).IsSubnormal :=

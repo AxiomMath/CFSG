@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.K518HACore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15.K518H
   ∀ ψ : MulAut Λ, (∃ k : ℕ, orderOf ψ = p ^ k) →
     ψ ∉ (MulAut.conj : Λ →* MulAut Λ).range →
     2 ≤ CFSG.Open.pRank p ((MulAut.conj : Λ →* MulAut Λ).range ⊔ Subgroup.zpowers ψ)
-
-theorem congr_conj {Λ Λ' : Type*} [Group Λ] [Group Λ'] (e : Λ ≃* Λ') (g : Λ) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem RKGood.of_mulEquiv {Λ Λ' : Type} [Group Λ] [Finite Λ] [Group Λ'] [Finite Λ']
     (e : Λ ≃* Λ') {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : RKGood Λ' p) : RKGood Λ p := by
@@ -28,7 +25,7 @@ theorem RKGood.of_mulEquiv {Λ Λ' : Type} [Group Λ] [Finite Λ] [Group Λ'] [F
     apply (MulAut.congr e).injective
     rw [← hψ']
     change MulAut.conj g' = _ at hg'
-    rw [congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     exact hg'
   have h2 := h ψ' (hord ▸ hψp) hnot
   refine CFSG.LocalAnalysis.RankThreeUC.S15.two_le_pRank_of_map (MulAut.congr e).toMonoidHom hp hp2
@@ -41,11 +38,11 @@ theorem RKGood.of_mulEquiv {Λ Λ' : Type} [Group Λ] [Finite Λ] [Group Λ'] [F
     ext x
     constructor
     · rintro ⟨y, ⟨g, rfl⟩, rfl⟩
-      exact ⟨e g, (congr_conj e g).symm⟩
+      exact ⟨e g, (congr_conj_eq e g).symm⟩
     · rintro ⟨g', rfl⟩
       refine ⟨MulAut.conj (e.symm g'), ⟨e.symm g', rfl⟩, ?_⟩
       change MulAut.congr e (MulAut.conj (e.symm g')) = _
-      rw [congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply]
   rwa [hmap]
 
 section Act
@@ -134,12 +131,6 @@ private theorem actQuot_conj (J : Subgroup (MulAut Y)) (hJ : J ≤ stabSub R ⊓
 
 end Act
 
-theorem mulAut_mul_conj_mul_inv {Y : Type*} [Group Y] (c : MulAut Y) (y : Y) :
-    c * MulAut.conj y * c⁻¹ = MulAut.conj (c y) := by
-  ext z
-  change c (y * c.symm z * y⁻¹) = c y * z * (c y)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem autRK {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (R W : Subgroup Y) (hWR : W ≤ R) [hWn : (W.subgroupOf R).Normal]
     (hRK : RKGood (↥R ⧸ W.subgroupOf R) p)
@@ -176,11 +167,11 @@ theorem autRK {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime) (hp2 : p 
     intro g
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨c y, (hcR' y).2 hy, (mulAut_mul_conj_mul_inv c y).symm⟩
+      exact ⟨c y, (hcR' y).2 hy, (Fischer.mul_conj_mul_inv c y).symm⟩
     · rintro ⟨y, hy, hyg⟩
       have hcy : c⁻¹ y ∈ R := (((stabSub R).inv_mem hcR') y).2 hy
       refine ⟨c⁻¹ y, hcy, ?_⟩
-      have h1 := mulAut_mul_conj_mul_inv c⁻¹ y
+      have h1 := Fischer.mul_conj_mul_inv c⁻¹ y
       change MulAut.conj (c⁻¹ y) = g
       rw [← h1]
       have h2 : MulAut.conj y = c * g * c⁻¹ := hyg

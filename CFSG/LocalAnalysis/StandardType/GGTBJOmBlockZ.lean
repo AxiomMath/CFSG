@@ -11,6 +11,7 @@ import CFSG.RankThree.PartOne.S11d.OrthCaseN
 import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldCentralizer
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -84,15 +85,6 @@ private theorem tbjOmBlkZ_exists_third {P : Fin r → Prop} (h : 3 ≤ Nat.card 
   obtain ⟨l, hl⟩ := Finset.card_pos.mp hpos
   rw [Finset.mem_erase, Finset.mem_erase, Finset.mem_filter] at hl
   exact ⟨l, hl.2.1, hl.1, hl.2.2.2⟩
-
-private theorem tbjOmBlkZ_permAut_swap_apply {n : ℕ} {i k : Fin n}
-    {f : Fin n → Multiplicative (ZMod p)} (h : f i = f k) : permAut (Equiv.swap i k) f = f := by
-  funext j
-  rw [permAut_apply, Function.comp_apply, Equiv.swap_inv, Equiv.swap_apply_def]
-  split_ifs with h1 h2
-  · rw [h1, h]
-  · rw [h2, h]
-  · rfl
 
 private theorem tbjOmBlkZ_sgnAut_apply {n : ℕ} {i : Fin n} {f : Fin n → Multiplicative (ZMod p)}
     (h : f i = 1) : sgnAut i f = f := by
@@ -397,7 +389,7 @@ private theorem tbjOmBlkZ_swap [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TBJOmData Q 
   obtain ⟨w, hwΩ, hwfix, hwconj⟩ := Δ.swapMove i k hik
   have hwx : w * Δ.τ f₀ = Δ.τ f₀ * w := by
     have h := hwconj f₀
-    rw [tbjOmBlkZ_permAut_swap_apply (toAdd.injective (hi.trans hk.symm))] at h
+    rw [permAut_swap_eq_self (toAdd.injective (hi.trans hk.symm))] at h
     exact mul_inv_eq_iff_eq_mul.mp h
   refine ⟨w, tbjOmBlkZ_mem_supportedFixedDerived hx hp hQ h5 hwΩ hwx fun v hv => ?_, hwconj⟩
   exact hwfix v (fun u hu => hv u (TBJOmData.piece_le_fixedSpace Δ f₀ hi hu))
@@ -561,7 +553,7 @@ theorem TBJOmData.inactive_plane_of_minus [Fact p.Prime] (hp2 : p ≠ 2)
   have hWperp : polarPerp Q W = S := by
     rw [hWdef]
     simpa [polarPerp] using
-      (LinearMap.BilinForm.orthogonal_orthogonal hQ (isRefl_polarBilin Q) S)
+      (LinearMap.BilinForm.orthogonal_orthogonal hQ (QuadraticMap.isRefl_polarBilin Q) S)
   have hcompl : IsCompl W S := by
     have h := isCompl_polarPerp (Q := Q) (W := W) hWnd
     rwa [hWperp] at h
@@ -585,7 +577,7 @@ theorem TBJOmData.inactive_plane_of_minus [Fact p.Prime] (hp2 : p ≠ 2)
       simpa [polarBilin_apply_apply, QuadraticMap.polar_comm] using hxV y
     rw [polarBilin_comp_subtype_cent]
     exact LinearMap.BilinForm.nondegenerate_restrict_of_disjoint_orthogonal _
-      (isRefl_polarBilin Q) hdisjS
+      (QuadraticMap.isRefl_polarBilin Q) hdisjS
   have horth : ∀ a ∈ W, ∀ b ∈ S, QuadraticMap.polar Q a b = 0 := by
     intro a ha b hb
     rw [hWdef] at ha

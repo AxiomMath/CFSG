@@ -64,7 +64,7 @@ theorem exists_of_zip_all {α β : Type} {f : α → β → Bool} {L : List α} 
 theorem clsAt_of_low {k m z : ℕ} (hH : homK k m z = true) (hz : z < 65536) (hFz : FK k m z = z)
     {r : ℕ × ℕ} {d : ℕ × ℕ × ℕ × ℕ} (h : lowAt k m r d = true) : clsAt k m z r = true := by
   unfold lowAt at h
-  simp only [cen_strictB, FK_eqN, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq,
+  simp only [CFSG.KC.C690.gcSB, FK_eqN, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq,
     Bool.not_eq_true', Nat.add_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hr1, hd1⟩, hd2⟩, hr0⟩, hrr⟩, hF⟩, hi⟩, hj⟩, hpi⟩, hpj⟩, hcase⟩, hn⟩ := h
   have hr0' : r.1 ≠ 0 := Nat.ne_of_beq_eq_false hr0
@@ -76,11 +76,11 @@ theorem clsAt_of_low {k m z : ℕ} (hH : homK k m z = true) (hz : z < 65536) (hF
   have hE : ExtHyp ΦK (FK k m) z :=
     ⟨mulK_zero, fun _ => mulK_lt _ _, homK_mul hH, hz, hFz, hconj⟩
   obtain ⟨H, _, ⟨Φ₁⟩⟩ := exists_ext hE
-  have hinv1 := FHom.invOK_ext_of_conj ΦK invOK_K hFlt hz hconj
+  have hinv1 := FHom.invOK_ext_of_conj ΦK CertificateChecks.KernelO8.SB3872.kill_inv hFlt hz hconj
   have hG₁ : Gen (extMul 65536 mulK (FK k m) z) t1Gens (2 * 65536) :=
     gen_ext' ΦK mulK_zero (FK k m) z sGens_lt genK
   have hg₁ : ∀ g ∈ t1Gens, g < 2 * 65536 := by decide
-  obtain ⟨h1, h2, h3, h4⟩ := low_parts ΦK Φ₁ mulK_zero hFlt invOK_K sGens_lt genK hinv1 hg₁ hG₁
+  obtain ⟨h1, h2, h3, h4⟩ := low_parts ΦK Φ₁ mulK_zero hFlt CertificateChecks.KernelO8.SB3872.kill_inv sGens_lt genK hinv1 hg₁ hG₁
     cls_check ha hb hd2 hF hcase hn
   have hMK : MK k m z r.1 r.1 = mulK r.1 r.1 := by
     rw [MK, extMul, ite_eq_left hr1, ite_eq_left hr1]
@@ -107,10 +107,10 @@ theorem clsAt_of_low {k m z : ℕ} (hH : homK k m z = true) (hz : z < 65536) (hF
 theorem clsAt_of_U {k m z : ℕ} (hH : homK k m z = true) (hz : z < 65536) (hFz : FK k m z = z)
     (hw : wordsOK k m z = true) {r : ℕ × ℕ} (h : clsAtU k m z r = true) : clsAt k m z r = true := by
   unfold clsAtU at h
-  simp only [cen_strictB, MK_eqN, IK_eqN, Bool.and_eq_true, Nat.blt_eq] at h
+  simp only [CFSG.KC.C690.gcSB, MK_eqN, IK_eqN, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨hn, hchk⟩ := h
   unfold wordsOK at hw
-  simp only [cen_strictB, MK_eqN, Bool.and_eq_true, Nat.beq_eq] at hw
+  simp only [CFSG.KC.C690.gcSB, MK_eqN, Bool.and_eq_true, Nat.beq_eq] at hw
   obtain ⟨hw10, hwz⟩ := hw
   have hFlt : ∀ a < 65536, FK k m a < 65536 := fun a _ => mulK_lt _ _
   have hconj : ∀ y < 65536, mulK z y = mulK (FK k m (FK k m y)) z := fun y hy =>
@@ -118,7 +118,7 @@ theorem clsAt_of_U {k m z : ℕ} (hH : homK k m z = true) (hz : z < 65536) (hFz 
   have hE : ExtHyp ΦK (FK k m) z :=
     ⟨mulK_zero, fun _ => mulK_lt _ _, homK_mul hH, hz, hFz, hconj⟩
   obtain ⟨H, _, ⟨Φ₁⟩⟩ := exists_ext hE
-  have hinv1 := FHom.invOK_ext_of_conj ΦK invOK_K hFlt hz hconj
+  have hinv1 := FHom.invOK_ext_of_conj ΦK CertificateChecks.KernelO8.SB3872.kill_inv hFlt hz hconj
   have hG₁ : Gen (extMul 65536 mulK (FK k m) z) t1Gens (2 * 65536) :=
     gen_ext' ΦK mulK_zero (FK k m) z sGens_lt genK
   have hg₁ : ∀ g ∈ t1Gens, g < 2 * 65536 := by decide
@@ -209,7 +209,7 @@ theorem cenW1_shared {k m z : ℕ} {Q B Q0 B0 : List ℕ} (hQ : (Q == Q0) = true
   intro s hs
   rw [beq_iff_eq] at hQ hB
   subst hQ hB
-  simp only [cen_strictB, Nat.beq_eq]
+  simp only [CFSG.KC.C690.gcSB, Nat.beq_eq]
   have hQl : ∀ q ∈ Q, q < 65536 := fun q hq => by
     have := List.all_eq_true.1 hQ0 q hq
     rwa [Nat.blt_eq] at this

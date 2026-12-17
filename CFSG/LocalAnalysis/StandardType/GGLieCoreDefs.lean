@@ -21,13 +21,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -42,10 +40,11 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -154,3 +153,75 @@ theorem isExcTag (τ : Tag) : IsExcTag τ := by
         A.map (MulAut.conj g⁻¹).toMonoidHom ≤ twistedTorusOf (canonicalRep (coxeterSystem τ) L w) Φ
 
 end CFSG.StandardType.LieCore
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.ExcPos
+open CFSG.StandardType
+open CFSG.StandardType.LieCore
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem lk0xu7n_ratOrbit_eq_of_image_eq_self {τ : Tag}
+    {ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
+    (h : ρ '' Ψ = Ψ) : LieCore.ratOrbit ρ Ψ = Ψ := by
+  ext γ
+  constructor
+  · rintro ⟨k, δ, hδ, rfl⟩
+    induction k with
+    | zero => simpa using hδ
+    | succ k ih =>
+        rw [Function.iterate_succ_apply']
+        simpa [h] using Set.mem_image_of_mem ρ ih
+  · intro hγ
+    exact ⟨0, γ, hγ, rfl⟩
+
+end CFSG.StandardType.LieKnownR2.ExcPos
+
+namespace CFSG.StandardType.LieCore
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem ggLieCent_jointChar_apply {τ : Tag} {L : Type} [Field L]
+    (a₁ a₂ : Fin τ.rank → Lˣ) (v : Multiplicative (Fin τ.rank → ℤ)) :
+    jointChar a₁ a₂ v = (rootChar a₁ (Multiplicative.toAdd v),
+      rootChar a₂ (Multiplicative.toAdd v)) := rfl
+
+end CFSG.StandardType.LieCore
+
+namespace CFSG.StandardType.LieCore
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.StandardType
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix
+
+public lemma ggLieE6A_jointChar_ofAdd {τ : Tag} {L : Type} [Field L]
+    (a₁ a₂ : Fin τ.rank → Lˣ) (γ : Fin τ.rank → ℤ) :
+    jointChar a₁ a₂ (Multiplicative.ofAdd γ) = (rootChar a₁ γ, rootChar a₂ γ) := rfl
+
+end CFSG.StandardType.LieCore
+
+namespace CFSG.StandardType.LieKnownR2.ExcPos
+open CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+
+public theorem u1aO4_ratOrbit_eq_of_image_eq {τ : Tag}
+    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
+    (h : (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) '' Ψ = Ψ) :
+    LieCore.ratOrbit (fun u => ρ u) Ψ = Ψ := by
+  have hiter : ∀ k : ℕ, (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ))^[k] '' Ψ = Ψ := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih => rw [Function.iterate_succ', Set.image_comp, ih, h]
+  ext γ
+  constructor
+  · rintro ⟨k, δ, hδ, rfl⟩
+    rw [← hiter k]
+    exact Set.mem_image_of_mem _ hδ
+  · intro hγ
+    exact ⟨0, γ, hγ, rfl⟩
+
+end CFSG.StandardType.LieKnownR2.ExcPos

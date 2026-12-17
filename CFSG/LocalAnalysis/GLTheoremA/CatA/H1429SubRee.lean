@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SuzukiReeTits
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderSmallReeDescent
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1429SubRed
 public import CFSG.RankThree.Chevalley.SteinbergCFSmallReeComponentCores
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -80,7 +81,7 @@ theorem false_of_reeGamma {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite 
   have hβ'ord : orderOf β' = 3 := by rw [hβ'def, MulEquiv.orderOf_eq]; exact hβ
   have hβ'3 : β' ^ 3 = 1 := by rw [← hβ'ord]; exact pow_orderOf_eq_one β'
   have hβ'out : β' ∉ innerAut (ReeTag.G2.reeGamma K a) := fun hin =>
-    hout ((congr_mem_range_conj_iff θ β).1 hin)
+    hout ((congr_mem_range_iff θ β).1 hin)
   obtain ⟨-, δ, σ, hσ, hδ, -, -⟩ :=
     CFSG.HardMathSupport.Lang.Coordinator.small_Ree_odd_prime_field_descent a ha K hK
       Nat.prime_three (by norm_num) β' hβ'3 hβ'out
@@ -125,7 +126,7 @@ theorem i1429SubRee_holds : I1429SubLieAt SubIsRee := by
     CFSG.RankThree.Chevalley.exists_mulEquiv_reeGamma_G2_of_reeTitsModel
       (CFSG.RankThree.PartOne.CTP.reeTitsModel_reeG2 m ⟨hv, ⟨e⟩⟩)
   have : Finite (ModGL ReeTag.G2.tag K) := finite_modGL
-  exact false_of_reeGamma ha hK e' hord hout hI (I1431Z.card_eq_of_u4two hU)
+  exact false_of_reeGamma ha hK e' hord hout hI (CatB.U48.card_of_isU4two hU)
 
 end CFSG.LocalAnalysis.GLTheoremA
 

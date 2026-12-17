@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Center
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.Models.Transport
 public import CFSG.RankThree.PartOne.KE.TitsPlaneLocalCores
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -26,7 +27,7 @@ theorem k_catalogModels_holds :
       CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models hm'⟩
   · intro X _ s h
     obtain ⟨e⟩ := h
-    obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+    obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
     exact ⟨e.trans b.symm⟩
 
 section TitsOddPrimes

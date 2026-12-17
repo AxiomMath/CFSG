@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21LateProofThree
 import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 public import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.RankThree.PartTwo.Sec11.Item113
 
 public section
 
@@ -28,41 +30,6 @@ open CFSG.Assembly.RankThreeEven (projSU)
 namespace Item2130Res4Proof
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_theta_le_theta {Y I : Subgroup G} (hIY : I ≤ Y) :
-    inSubgroup (aschbacherSolvableCore 3) Y ⊓ I ≤ inSubgroup (aschbacherSolvableCore 3) I := by
-  obtain ⟨hθs, -, hθ3, -, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥Y) Nat.prime_three
-  obtain ⟨-, -, -, hmax, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥I) Nat.prime_three
-  set θY := inSubgroup (aschbacherSolvableCore 3) Y with hθY
-  set T := (θY ⊓ I).subgroupOf I with hT
-  have hmemθ : ∀ t : G, t ∈ θY → ∃ ht : t ∈ Y, (⟨t, ht⟩ : Y) ∈ aschbacherSolvableCore 3 Y := by
-    rintro _ ⟨t', ht', rfl⟩
-    exact ⟨t'.2, ht'⟩
-  let ι : T →* aschbacherSolvableCore 3 Y :=
-    { toFun := fun t => ⟨⟨((t : I) : G), (hmemθ _ t.2.1).1⟩, (hmemθ _ t.2.1).2⟩
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  have hι : Function.Injective ι := fun s t hst => by
-    apply Subtype.ext
-    apply Subtype.ext
-    have := congrArg (fun z : aschbacherSolvableCore 3 Y => ((z : Y) : G)) hst
-    exact this
-  have hTs : Group.IsSolvable T := by
-    have := hθs
-    exact Group.isSolvable_of_isSolvable_injective hι
-  have hT3 : ¬ 3 ∣ Nat.card T := fun h => hθ3 (h.trans (Subgroup.card_dvd_of_injective ι hι))
-  have hTn : T.Normal := by
-    refine ⟨fun t ht g => ?_⟩
-    rw [hT, Subgroup.mem_subgroupOf] at ht ⊢
-    refine ⟨?_, (I.mul_mem (I.mul_mem g.2 ht.2) (I.inv_mem g.2))⟩
-    have hgN := Sec6.le_normalizer_theta Y (hIY g.2)
-    exact (Subgroup.mem_normalizer_iff.mp hgN _).mp ht.1
-  have hle := hmax T hTn hTs hT3
-  intro t ht
-  have htT : (⟨t, ht.2⟩ : I) ∈ T := Subgroup.mem_subgroupOf.mpr ht
-  exact ⟨_, hle htT, rfl⟩
 
 theorem mem_lZeroUnion_of_two_subgroup {A I Y U' : Subgroup G} {b c x : G}
     (hAe : IsElemAbelian 3 A) (hbA : b ∈ A) (hcA : c ∈ A) (hxA : x ∈ A) (hb1 : b ≠ 1)
@@ -133,7 +100,7 @@ theorem mem_lZeroUnion_of_two_subgroup {A I Y U' : Subgroup G} {b c x : G}
     · exact Subgroup.zpowers_le.mpr (hcen b hbI)
     · exact Subgroup.zpowers_le.mpr hxU'
     · exact Subgroup.zpowers_le.mpr (hcen c hcI)
-  have hE'e : IsElemAbelian 3 E' := Sec4.isElemAbelian_of_le hAe hE'A
+  have hE'e : IsElemAbelian 3 E' := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAe hE'A
   have hE'E : E' ∈ partTwoE G := ⟨hE'e, hcardE', U', hU'1, hU'2, hE'N⟩
   have hbE' : b ∈ E' := (le_sup_left.trans le_sup_left : Subgroup.zpowers b ≤ E')
     (Subgroup.mem_zpowers b)
@@ -178,7 +145,7 @@ theorem false_of_cube (h45 : Sec4.Item4_5) (h1134 : Item1134Four) (hK : KSL3PiCu
     Sec6.le_centralizer_of_mem_thetaComponentsAt hYb
   have h3n : ∀ S : Subgroup G, IsPGroup 3 S → S ≤ Subgroup.centralizer ({b} : Set G) →
       S ≤ Subgroup.normalizer (Y : Set G) := fun S hS hSC =>
-    Item211Res3Proof.le_normalizer_of_isPGroup h45 hG hb3 hb1 hS hSC Y hYb
+    Sec11.le_normalizer_of_isPGroup_of_le_centralizer h45 hG hb3 hb1 hS hSC Y hYb
   have hQ : ∀ b' ∈ A ⊓ L, ∃ w, w ∈ Subgroup.normalizer (Y : Set G) ∧
       w ∈ Subgroup.normalizer (A : Set G) ∧ (∀ x ∈ A ⊓ L, w * x * w⁻¹ = x) ∧
         w * c * w⁻¹ = c * b' := by
@@ -186,7 +153,7 @@ theorem false_of_cube (h45 : Sec4.Item4_5) (h1134 : Item1134Four) (hK : KSL3PiCu
     have hBe : ∀ x ∈ A ⊓ L, x ^ 3 = 1 := fun x hx => hAe.2 x hx.1
     obtain ⟨w, hwW, hwB, hwc⟩ := hcfg.full b' hb'
     obtain ⟨k, hk3, hkc⟩ := exists_pow_conj_of_isPGroup hBe hb' hwB hwc
-    have hwkB := pow_conj_eq_of_conj_eq hwB k
+    have hwkB := opx3_pow_cent hwB k
     have hle : Subgroup.zpowers (w ^ k) ≤ Subgroup.centralizer ({b} : Set G) := by
       rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
       have h1 := hwkB b hbB
@@ -194,7 +161,7 @@ theorem false_of_cube (h45 : Sec4.Item4_5) (h1134 : Item1134Four) (hK : KSL3PiCu
         _ = b * w ^ k := by rw [h1]
     exact ⟨w ^ k, h3n _ hk3 hle (Subgroup.mem_zpowers _), Subgroup.pow_mem _ hwW k, hwkB, hkc⟩
   set D := A ⊓ Sec4.thetaQuotCentralizer Y with hD
-  have hbD : b ∈ D := ⟨hbA, Item211Res3Proof.mem_thetaQuotCentralizer_of_le_centralizer hYC⟩
+  have hbD : b ∈ D := ⟨hbA, Sec10.Item1015Proof.mem_thetaQuotCentralizer_of_le_centralizer hYC⟩
   have hAD : ¬ A ≤ D := fun hle =>
     Item211Res3Proof.not_le_thetaQuotCentralizer hY0 hAY fun x hx => (hle hx).2
   have hDQ : ∀ w, w ∈ Subgroup.normalizer (Y : Set G) → w ∈ Subgroup.normalizer (A : Set G) →

@@ -14,6 +14,8 @@ import CFSG.RankThree.Theta.PartTwoLocalQuotientAlphaNormalizer
 import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 import CFSG.LieType.BorelTits.Basic
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -155,7 +157,7 @@ theorem facts_of_quot {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L) {S : T
     have h1 := Subgroup.card_mul_index LN
     rw [hidx2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLN).toEquiv] at h1
     rw [← h1, mul_comm]
-  have h1 := Sec6.card_sup_mul_card_inf hAL
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAL
   rw [← hNdef, hcardN, hD.card_eq] at h1
   have hLpos : 0 < Nat.card L := Nat.card_pos
   have h2 : Nat.card L * (3 * Nat.card (A ⊓ L : Subgroup G)) = Nat.card L * 27 := by
@@ -192,7 +194,7 @@ theorem eq_of_eq_map_conj {F F' : Subgroup G} {w : G}
     (hF : F' = F.map (MulAut.conj w).toMonoidHom)
     (hw : w ∈ Subgroup.normalizer (F' : Set G)) : F = F' := by
   have h1 : F'.map (MulAut.conj w⁻¹).toMonoidHom = F := by
-    rw [hF, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+    rw [hF, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   have h2 : F'.map (MulAut.conj w⁻¹).toMonoidHom = F' :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (inv_mem hw)
   rw [← h1, h2]
@@ -205,7 +207,7 @@ theorem normalizer_le_sup_of_isSylowOf {B P : Subgroup G}
   intro x hx
   set CB := Subgroup.centralizer (B : Set G) with hCB
   have hxCB : CB.map (MulAut.conj x).toMonoidHom = CB := by
-    rw [hCB, map_conj_centralizer]
+    rw [hCB, burnsideMag568_map_conj_centralizer]
     congr 2
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mp hx
   have hPx : CFSG.ABGLocalTools.IsSylowOf 3 (P.map (MulAut.conj x).toMonoidHom) CB := by

@@ -65,16 +65,6 @@ private theorem sq_dvd_of {n : ℕ} {α s X : ℤ} (hα : Odd α)
   rw [hX]
   ring
 
-private theorem φρ_cab : (StrothTypeIndex.t100 m).action.φρ (Torus.ofInt _ ![1, 1, 1]) =
-    -Torus.ofInt _ ![1, 1, 0] := by
-  rw [t100_φρ_vec, t100_neg_vec, t100_vec_eq_iff]
-  exact ⟨⟨0, by ring⟩, ⟨0, by ring⟩, ⟨0, by ring⟩⟩
-
-private theorem φρ_ca : (StrothTypeIndex.t100 m).action.φρ (Torus.ofInt _ ![1, 1, 0]) =
-    Torus.ofInt _ ![1, 0, 1] := by
-  rw [t100_φρ_vec, t100_vec_eq_iff]
-  exact ⟨⟨0, by ring⟩, ⟨0, by ring⟩, ⟨0, by ring⟩⟩
-
 private theorem φρ_cb : (StrothTypeIndex.t100 m).action.φρ (Torus.ofInt _ ![1, 0, 1]) =
     -Torus.ofInt _ ![1, 1, 1] := by
   rw [t100_φρ_vec, t100_neg_vec, t100_vec_eq_iff]
@@ -129,7 +119,7 @@ private theorem t100_V0_unipotent {n : ℕ}
   have h31 : (4 : ℤ) ∣ α₃ - α₁ := four_dvd_of_dvd (y := r₂ + r₃ - r₁) (n := n)
     (by rw [← dvd_neg]; convert F1.2.2 using 1; ring)
   have F2 := hN (Torus.ofInt _ ![1, 1, 1])
-  simp only [φρ_cab, φρ_ca, φρ_cb, φρ_A, φρ_B, map_neg, map_add, map_zsmul, h₁, h₂, h₃, hθA,
+  simp only [Stroth32Normal.φρ_cab, Stroth32Normal.φρ_ca, φρ_cb, φρ_A, φρ_B, map_neg, map_add, map_zsmul, h₁, h₂, h₃, hθA,
     hθB] at F2
   simp only [t100_zsmul_vec, t100_add_vec, t100_neg_vec] at F2
   rw [t100_vec_eq_iff] at F2
@@ -202,7 +192,7 @@ theorem t100_V0 (hm : 2 ≤ m)
   have hU₂a : (2 : ℤ) ∣ Q₂ - P₃ := two_dvd_of_dvd_mul (by convert U₂.2.1 using 1; ring)
   have hU₂b : (2 : ℤ) ∣ P₂ - Q₃ := two_dvd_of_dvd_mul (by convert U₂.2.2 using 1; ring)
   have N₁ := hN (Torus.ofInt _ ![1, 1, 1])
-  simp only [φρ_cab, φρ_ca, φρ_cb, φρ_A, φρ_B, map_neg, map_add, map_zsmul, g₁, g₂, g₃, hθA,
+  simp only [Stroth32Normal.φρ_cab, Stroth32Normal.φρ_ca, φρ_cb, φρ_A, φρ_B, map_neg, map_add, map_zsmul, g₁, g₂, g₃, hθA,
     hθB] at N₁
   simp only [t100_zsmul_vec, t100_add_vec, t100_neg_vec] at N₁
   rw [t100_vec_eq_iff] at N₁

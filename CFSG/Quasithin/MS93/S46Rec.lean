@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S4AFSec
 public import CFSG.Quasithin.MS93.ML3RecBridge
 public import CFSG.Quasithin.MS93.M16Dual
 public import CFSG.Quasithin.MS93.ML3Aut
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,10 +23,6 @@ private theorem conj_mem_sup {A B : Subgroup (SL3 F)} {x : SL3 F}
   have h : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj x).toMonoidHom :=
     sup_le (fun a ha => by simpa using hA a ha) (fun b hb => by simpa using hB b hb)
   simpa using h hg
-
-private theorem conj_eq_commutator_mul (h g : SL3 F) : h * g * h⁻¹ = ⁅h, g⁆ * g := by
-  rw [commutatorElement_def]
-  group
 
 theorem rootElt12_conj_mem_qPt (c : F) {g : SL3 F} (hg : g ∈ (qPt : Subgroup (SL3 F))) :
     rootElt 1 2 c * g * (rootElt 1 2 c)⁻¹ ∈ (qPt : Subgroup (SL3 F)) := by
@@ -109,7 +106,7 @@ private def stabX (x : X) : Subgroup (SL3 F) where
   carrier := {g | ρ g x = x}
   mul_mem' := fun {g h} hg hh => by
     change ρ (g * h) x = x
-    rw [M16.rho_mul, hh, hg]
+    rw [ML3.rho_mul_apply, hh, hg]
   one_mem' := by
     change ρ 1 x = x
     rw [map_one, MulAut.one_apply]
@@ -126,7 +123,7 @@ theorem rho_mem_commV_map {A : Subgroup (SL3 F)} {x : SL3 F} (hx : ∀ g ∈ A, 
   | mem c hc =>
     obtain ⟨_, ⟨g, hg, rfl⟩, v, rfl⟩ := hc
     have e : ρ (x * g * x⁻¹) (ρ x v) * (ρ x v)⁻¹ = ρ x (ρ g v * v⁻¹) := by
-      rw [M16.rho_mul, M16.rho_mul, M16.rho_inv_rho, map_mul, map_inv]
+      rw [ML3.rho_mul_apply, ML3.rho_mul_apply, M16.rho_inv_rho, map_mul, map_inv]
     rw [← e]
     exact Subgroup.subset_closure ⟨_, ⟨_, hx g hg, rfl⟩, _, rfl⟩
   | one => rw [map_one]; exact Subgroup.one_mem _
@@ -168,12 +165,6 @@ theorem ptLevi_fix_of_card [Finite F] [Finite X]
       simp [htc]
   exact hle hg
 
-omit [Field F] in
-private theorem commutator_mem_of_mem {G : Type*} [Group G] {H : Subgroup G} {x y : G}
-    (hx : x ∈ H) (hy : y ∈ H) : ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
-
 omit [CommGroup X] in
 private theorem cyc2_conj (i j : Fin 3) (c : F) :
     (cyc * cyc) * rootElt i j c * (cyc * cyc)⁻¹ = rootElt (i + 1 + 1) (j + 1 + 1) c := by
@@ -190,7 +181,7 @@ theorem eq_one_of_lnLevi_fix [Finite F] [CharP F 2] [Finite X]
   have hconj : ∀ x : SL3 F, g₀ * x * g₀⁻¹ ∈ (lnLevi : Subgroup (SL3 F)) → x ∈ stabX ρ u := by
     intro x hx
     have h1 := hfix _ hx
-    rw [M16.rho_mul, M16.rho_mul] at h1
+    rw [ML3.rho_mul_apply, ML3.rho_mul_apply] at h1
     change ρ x u = u
     calc ρ x u = ρ g₀⁻¹ (ρ g₀ (ρ x u)) := (M16.rho_inv_rho ρ g₀ _).symm
       _ = ρ g₀⁻¹ v := by rw [hu, h1]
@@ -215,13 +206,13 @@ theorem eq_one_of_lnLevi_fix [Finite F] [CharP F 2] [Finite X]
     have hsSt : rootElt 0 1 a * rootElt 0 2 b ∈ stabX ρ u := hsu
     have hX02 : (∀ d : F, rootElt 0 2 d ∈ stabX ρ u) → ∀ d : F, rootElt 0 1 d ∈ stabX ρ u := by
       intro h d
-      have h1 := commutator_mem_of_mem (Subgroup.mul_mem _
+      have h1 := commutatorElement_mem (Subgroup.mul_mem _
         (show rootElt 0 1 (0 : F) ∈ stabX ρ u by rw [rootElt_zero]; exact Subgroup.one_mem _)
         (h 1)) (h21 d)
       rwa [commutator_qPt_rootElt21, one_mul] at h1
     have hX01 : (∀ d : F, rootElt 0 1 d ∈ stabX ρ u) → ∀ d : F, rootElt 0 2 d ∈ stabX ρ u := by
       intro h d
-      have h1 := commutator_mem_of_mem (Subgroup.mul_mem _ (h 1)
+      have h1 := commutatorElement_mem (Subgroup.mul_mem _ (h 1)
         (show rootElt 0 2 (0 : F) ∈ stabX ρ u by rw [rootElt_zero]; exact Subgroup.one_mem _))
         (h12 d)
       rwa [commutator_qPt_rootElt12, one_mul] at h1
@@ -233,12 +224,12 @@ theorem eq_one_of_lnLevi_fix [Finite F] [CharP F 2] [Finite X]
           rw [ha, rootElt_zero, rootElt_zero, one_mul]
         have h01 : ∀ d : F, rootElt 0 1 d ∈ stabX ρ u := by
           intro d
-          have h1 := commutator_mem_of_mem hsSt (h21 (b⁻¹ * d))
+          have h1 := commutatorElement_mem hsSt (h21 (b⁻¹ * d))
           rwa [commutator_qPt_rootElt21, ← mul_assoc, mul_inv_cancel₀ hb, one_mul] at h1
         exact ⟨h01, hX01 h01⟩
       · have h02 : ∀ d : F, rootElt 0 2 d ∈ stabX ρ u := by
           intro d
-          have h1 := commutator_mem_of_mem hsSt (h12 (a⁻¹ * d))
+          have h1 := commutatorElement_mem hsSt (h12 (a⁻¹ * d))
           rwa [commutator_qPt_rootElt12, ← mul_assoc, mul_inv_cancel₀ ha, one_mul] at h1
         exact ⟨hX02 h02, h02⟩
     have htop : stabX ρ u = ⊤ := by
@@ -269,12 +260,12 @@ theorem eq_one_of_lnLevi_fix [Finite F] [CharP F 2] [Finite X]
   have hf : Function.Injective f := by
     intro s s' h
     have h1 : ρ s u = ρ s' u := mul_right_cancel (congrArg Subtype.val h)
-    have h2 : ρ ((s' : SL3 F)⁻¹ * s) u = u := by rw [M16.rho_mul, h1, M16.rho_inv_rho]
+    have h2 : ρ ((s' : SL3 F)⁻¹ * s) u = u := by rw [ML3.rho_mul_apply, h1, M16.rho_inv_rho]
     have h3 := hfree _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ s'.2) s.2) h2
     rw [inv_mul_eq_one] at h3
     exact Subtype.ext h3.symm
   have hcard := (Nat.card_le_card_of_injective f hf).trans hR
-  rw [card_qPt] at hcard
+  rw [AS.card_qPt] at hcard
   have h2 : 1 < Nat.card F := Finite.one_lt_card
   have h3 : Nat.card F * Nat.card F ≤ Nat.card F * 1 := by rw [mul_one, ← sq]; exact hcard
   have h4 := Nat.le_of_mul_le_mul_left h3 (by omega)
@@ -411,7 +402,7 @@ theorem exists_dual_layer (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 
     rw [sq]
     exact ML3.qPt_elemAb.2 b hb
   have hqB : Nat.card F ≤ Nat.card (qPt : Subgroup (SL3 F)) := by
-    rw [card_qPt]
+    rw [AS.card_qPt]
     exact Nat.le_self_pow two_ne_zero _
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
   obtain ⟨hCP, -, -⟩ := S4A.F.dualOff_decomp h14 hSQ hsq hF' hX2 ρ' hnt' hB hB2
@@ -425,13 +416,13 @@ theorem exists_dual_layer (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 
     exact (Subgroup.mem_normalizer_iff.mp (hKN l.2) w).mp hwN
   have hKN₀ : K ≤ Subgroup.normalizer (N₀ : Set 𝔾) := by
     refine CFSG.LieType.Steinberg.le_normalizer_sup ?_ hKZ
-    refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun k hk => ?_
+    refine le_normalizer_of_forall_map_conj_le fun k hk => ?_
     rw [MonoidHom.map_closure]
     apply Subgroup.closure_mono
     rintro _ ⟨_, ⟨l, rfl⟩, rfl⟩
     exact ⟨⟨k, hk⟩ * l, by simp [mul_assoc]⟩
   have hwC : π ⟨w, hwN⟩ ∈ commV ρ'.range :=
-    G6.commV_mono (Subgroup.map_le_range ρ' _) hwR
+    H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ' _) hwR
   have hN₀C : N₀ ≤ S4A.F.pre π (commV ρ'.range) := by
     refine sup_le ?_ (S4A.F.le_pre hπk hZN _)
     rw [Subgroup.closure_le]

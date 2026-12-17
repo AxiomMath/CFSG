@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ON7Wrap
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.KF148ONA7.SevenCent
 public import Certificates.Certificate17390
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

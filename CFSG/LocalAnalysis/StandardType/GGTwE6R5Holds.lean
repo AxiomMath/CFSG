@@ -40,7 +40,7 @@ theorem ggTwE6ThreeNoRankSixInput_holds : GGTwE6ThreeNoRankSixInput := by
     ⟨RingEquiv.ofBijective (iterateFrobenius K 2 n) ⟨hinj, Finite.surjective_of_injective hinj⟩,
       fun c => iterateFrobenius_def 2 n c⟩
   obtain ⟨ε, -⟩ := TwE6DD2.exists_recipeEquiv hn hK σ hσ
-  have hc := CFSG.SeitzReduction.mulAut_conj_injective_of_center_eq_bot
+  have hc := conj_injective_of_center_bot
     (exceptional_fixed_center_trivial TwistTag.E6 K σ)
   have hE : Nat.card (T.map ε.symm.toMonoidHom) = 3 ^ 6 :=
     (Subgroup.card_map_of_injective (K := T) (f := ε.symm.toMonoidHom)

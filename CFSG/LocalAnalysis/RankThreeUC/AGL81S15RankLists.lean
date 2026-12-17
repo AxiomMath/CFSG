@@ -61,3 +61,14 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
     (RankOneList d ∨ RankTwoList d ∨ RankThreeList d ∨ 4 ≤ mRankChev d 3 z)
 
 end CFSG.LocalAnalysis.RankThreeUC.S15
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K517ChevGenQ
+open CFSG.AGLEmbedding
+
+public theorem classical_of_rankTwoPlus {d : TauCeti.LieTypeIndex} (h : IsRankTwoPlus d) :
+    IsClassicalOrG2Index d := by
+  cases d <;> first | exact h.1 | exact h
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K517ChevGenQ

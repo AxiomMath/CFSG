@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.TransitivityLocal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -84,15 +85,11 @@ theorem Ps_zero_le_of_mem_maximals (Δ : Data σ r) {R₁ : Subgroup G}
     rw [hR₁]
 
 omit [Finite G] in
-theorem C_le_normalizer_T : σ.C ≤ Subgroup.normalizer ((σ.T : Subgroup G) : Set G) :=
-  Subgroup.centralizer_le_normalizer _
-
-omit [Finite G] in
 theorem conjSub_mem_maximals_of_mem_C {c : G} (hc : c ∈ σ.C) {W : Subgroup G}
     (hW : W ∈ maximals (signalizersPerm ⊤ σ.T σ.C r)) :
     conjSub c W ∈ maximals (signalizersPerm ⊤ σ.T σ.C r) := by
-  have h := conjSub_mem_maximals (g := c) (conjSub_eq_self (C_le_normalizer_T hc))
-    (conjSub_eq_self (Subgroup.le_normalizer hc)) hW
+  have h := conjSub_mem_maximals (g := c) (Omnibus.conjSub_eq_self (DataConstruction.C_le_normalizer_T hc))
+    (Omnibus.conjSub_eq_self (Subgroup.le_normalizer hc)) hW
   rwa [conjSub_top] at h
 
 omit [Finite G] in
@@ -124,34 +121,6 @@ theorem inf_mem_signalizersPerm {U H : Subgroup G} {p : ℕ}
       exact H.mul_mem (H.mul_mem (hCH hc) hu.2) (H.inv_mem (hCH hc'))
     exact ⟨u', ⟨hu', hu'H⟩, c', hc', huc⟩
 
-theorem exists_mem_normalizer_not_mem_of_lt {p : ℕ} [Fact p.Prime] {A B : Subgroup G}
-    (hB : IsPGroup p B) (hAB : A < B) :
-    ∃ y ∈ B, y ∉ A ∧ y ∈ Subgroup.normalizer (A : Set G) := by
-  have : Group.IsNilpotent B := hB.isNilpotent
-  have hlt : A.subgroupOf B < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    apply hAB.ne
-    apply le_antisymm hAB.le
-    intro x hx
-    have : (⟨x, hx⟩ : B) ∈ A.subgroupOf B := h ▸ Subgroup.mem_top _
-    exact this
-  obtain ⟨y, hyN, hyA⟩ := IsConcreteLE.exists_of_lt
-    (Group.normalizerCondition_of_isNilpotent (A.subgroupOf B) hlt)
-  refine ⟨y, y.2, hyA, ?_⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  by_cases hg : g ∈ B
-  · have := (Subgroup.mem_normalizer_iff.mp hyN) ⟨g, hg⟩
-    simpa [Subgroup.mem_subgroupOf] using this
-  · have h1 : g ∉ A := fun h => hg (hAB.le h)
-    have h2 : (y : G) * g * (y : G)⁻¹ ∉ A := by
-      intro h
-      apply hg
-      have := B.mul_mem (B.mul_mem (B.inv_mem y.2) (hAB.le h)) y.2
-      simpa [mul_assoc] using this
-    exact ⟨fun h => absurd h h1, fun h => absurd h h2⟩
-
 theorem star_facts (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus Δ) {U : Subgroup G}
     (hU : U ∈ maximals (signalizersPerm ⊤ σ.T σ.C r)) (hU1 : U ≠ ⊥) :
     IsSylowOf r (U ⊓ σ.C) σ.C ∧ U = pCoreIn r (U ⊔ σ.C) ⊔ (U ⊓ σ.C) ∧
@@ -162,19 +131,19 @@ theorem star_facts (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus Δ) {U :
   have hO := homni (U ⊔ σ.C) le_sup_right U hU'
   obtain ⟨-, hUp, -, -, -⟩ := mem_signalizersPerm_iff.mp hU.1
   have hUO : U ≤ oddCoreIn (U ⊔ σ.C) :=
-    le_oddCoreIn_of_hasNormalPComplement hO.part_v.1 le_sup_left
+    Omnibus.le_oddCoreIn_of_hasNormalPComplement hO.part_v.1 le_sup_left
       (odd_card_of_isPGroup (odd_r Δ) hUp)
   have hOne : oddCoreIn (U ⊔ σ.C) ≠ ⊥ := fun h => hU1 (le_bot_iff.mp (h ▸ hUO))
   have heq := hO.part_iii_a hOne
   set Us := pCoreIn r (U ⊔ σ.C) with hUsdef
   have hNUs : ∀ {g : G}, g ∈ U ⊔ σ.C → g ∈ Subgroup.normalizer (Us : Set G) := fun hg =>
-    le_normalizer_pCoreIn r _ hg
+    Conjugacy.le_normalizer_pCoreIn r _ hg
   have hUsC : Us ⊓ σ.C = ⊥ := by
     rw [← le_bot_iff, ← Δ.Op_C]
     apply le_pCoreIn inf_le_right
     · intro c hc
       exact mem_normalizer_inf (hNUs (Subgroup.mem_sup_right hc)) (Subgroup.le_normalizer hc)
-    · exact (isPGroup_pCoreIn r _).to_le inf_le_left
+    · exact (Conjugacy.isPGroup_pCoreIn r _).to_le inf_le_left
   refine ⟨?_, heq, hUsC, ?_⟩
   · obtain ⟨R₀, hR₀, hR₀U⟩ := hO.part_ii_a
     have := hR₀.eq_of_le (le_inf hR₀U hR₀.le) inf_le_right (hUp.to_le inf_le_left)
@@ -221,7 +190,7 @@ theorem lt_inf_normalizer [Fact r.Prime] {U V P Us Rs : Subgroup G} (hUeq : U = 
     have h1 : Rs ≤ U ⊓ V := hUV ▸ le_sup_right
     have h2 : P ≤ U ⊓ V := hUV ▸ le_sup_left
     exact (sup_le h1 h2).trans inf_le_right
-  obtain ⟨y, hyUs, hyRs, hyN⟩ := exists_mem_normalizer_not_mem_of_lt hUs hlt
+  obtain ⟨y, hyUs, hyRs, hyN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hUs hlt
   have hyU : y ∈ U := by rw [hUeq]; exact Subgroup.mem_sup_left hyUs
   refine lt_of_le_of_ne hle fun h => hyRs (hUsUV y hyUs ?_)
   rw [h]
@@ -236,7 +205,7 @@ theorem no_common_overgroup (h92 : NotPGroupP σ r) {R₁ U V A B X : Subgroup G
         mu σ U' V' < mu σ U V → Good σ r U' V')
     (hAU : A ≤ U) (hBV : B ≤ V) (hA : U ⊓ V < A) (hB : U ⊓ V < B)
     (hX : X ∈ signalizersPerm ⊤ σ.T σ.C r) (hAX : A ≤ X) (hBX : B ≤ X) : False := by
-  obtain ⟨X', hX', hXX'⟩ := exists_mem_maximals_ge hX
+  obtain ⟨X', hX', hXX'⟩ := Conjugacy.exists_le_mem_maximals hX
   have hR₁X' : R₁ ≤ X' := (le_inf hR₁U hR₁V).trans (hA.le.trans (hAX.trans hXX'))
   have hUX : U ⊓ V < U ⊓ X' := lt_of_lt_of_le hA (le_inf hAU (hAX.trans hXX'))
   have hXV : U ⊓ V < X' ⊓ V := lt_of_lt_of_le hB (le_inf (hBX.trans hXX') hBV)
@@ -263,10 +232,10 @@ theorem no_common_overgroup (h92 : NotPGroupP σ r) {R₁ U V A B X : Subgroup G
       rcases hUX' with h | h
       · refine hbad (Or.inr (Or.inl (le_inf (h.trans inf_le_left) ?_)))
         rw [← hcXV, ← conjSub_Ps_of_mem_C r hc 1]
-        exact conjSub_mono (h.trans inf_le_right)
+        exact Conjugacy.conjSub_mono (h.trans inf_le_right)
       · refine hbad (Or.inr (Or.inr (le_inf (h.trans inf_le_left) ?_)))
         rw [← hcXV, ← conjSub_Ps_of_mem_C r hc 2]
-        exact conjSub_mono (h.trans inf_le_right)
+        exact Conjugacy.conjSub_mono (h.trans inf_le_right)
     · exact Or.inl h
     · exact Or.inr h
   have hP₁X : σ.Ps r 0 ≤ X' := hP₁R₁.trans hR₁X'
@@ -283,7 +252,7 @@ theorem no_common_overgroup (h92 : NotPGroupP σ r) {R₁ U V A B X : Subgroup G
 
 omit [Finite G] in
 theorem conjSub_lt_conjSub {g : G} {A B : Subgroup G} (h : A < B) : conjSub g A < conjSub g B :=
-  lt_of_le_of_ne (conjSub_mono h.le) fun he => h.ne (conjSub_injective g he)
+  lt_of_le_of_ne (Conjugacy.conjSub_mono h.le) fun he => h.ne (conjSub_injective g he)
 
 theorem not_conj_of_overgroups [Fact r.Prime] (h92 : NotPGroupP σ r)
     {R₁ U V P Rs X Y : Subgroup G} (hR₁ : R₁ ∈ maximals (signalizers σ.N σ.C r))
@@ -311,22 +280,22 @@ theorem not_conj_of_overgroups [Fact r.Prime] (h92 : NotPGroupP σ r)
     inf_le_right (hXp.to_le inf_le_left)
   have hYC : Y ⊓ σ.C = P := hPsyl.eq_of_le (le_inf ((hPUV.trans hB.le).trans hVY) hPsyl.le)
     inf_le_right (hYp.to_le inf_le_left)
-  have hcC : conjSub c σ.C = σ.C := conjSub_eq_self (Subgroup.le_normalizer hc)
+  have hcC : conjSub c σ.C = σ.C := Omnibus.conjSub_eq_self (Subgroup.le_normalizer hc)
   have hcP : conjSub c P = P := by
     calc conjSub c P = conjSub c (Y ⊓ σ.C) := by rw [hYC]
-      _ = X ⊓ σ.C := by rw [conjSub_inf, hcYX, hcC]
+      _ = X ⊓ σ.C := by rw [Conjugacy.conjSub_inf, hcYX, hcC]
       _ = P := hXC
-  have hcRs : conjSub c Rs = Rs := conjSub_eq_self (hCRs hc)
+  have hcRs : conjSub c Rs = Rs := Omnibus.conjSub_eq_self (hCRs hc)
   have hcH : conjSub c H = H := by
     rw [hH, conjSub_normalizer, hcRs]
-  have hcUV : conjSub c (U ⊓ V) = U ⊓ V := by rw [hUV, conjSub_sup, hcP, hcRs]
+  have hcUV : conjSub c (U ⊓ V) = U ⊓ V := by rw [hUV, Conjugacy.conjSub_sup, hcP, hcRs]
   have hV' := conjSub_mem_maximals_of_mem_C hc hV
   have hR₁V' : R₁ ≤ conjSub c V := by
-    rw [← conjSub_eq_self ((mem_signalizers_iff.mp hR₁.1).2.2.1 hc)]
-    exact conjSub_mono hR₁V
+    rw [← Omnibus.conjSub_eq_self ((mem_signalizers_iff.mp hR₁.1).2.2.1 hc)]
+    exact Conjugacy.conjSub_mono hR₁V
   have hbad' : ¬ Good σ r U (conjSub c V) := fun h => hbad (good_of_good_conjSub hc h)
   have hUVle : U ⊓ V ≤ U ⊓ conjSub c V :=
-    le_inf inf_le_left (hcUV ▸ conjSub_mono inf_le_right)
+    le_inf inf_le_left (hcUV ▸ Conjugacy.conjSub_mono inf_le_right)
   have hUV'C : U ⊓ conjSub c V ⊓ σ.C = U ⊓ V ⊓ σ.C := by
     apply le_antisymm
     · calc U ⊓ conjSub c V ⊓ σ.C ≤ U ⊓ σ.C := inf_le_inf_right _ inf_le_left
@@ -339,7 +308,7 @@ theorem not_conj_of_overgroups [Fact r.Prime] (h92 : NotPGroupP σ r)
     exact hbad' (IH U hU _ hV' hR₁U hR₁V' (mu_lt_of_le_of_lt (hUV'C ▸ le_rfl)
       (Subgroup.card_lt_of_lt hlt)))
   have hmu : mu σ U (conjSub c V) = mu σ U V := by unfold mu; rw [hUV'eq]
-  have hBc : conjSub c (V ⊓ H) = conjSub c V ⊓ H := by rw [conjSub_inf, hcH]
+  have hBc : conjSub c (V ⊓ H) = conjSub c V ⊓ H := by rw [Conjugacy.conjSub_inf, hcH]
   refine no_common_overgroup h92 hP₁R₁ hU hV' hR₁U hR₁V' hbad'
     (fun U' hU' V'' hV'' h1 h2 hlt => IH U' hU' V'' hV'' h1 h2 (hmu ▸ hlt))
     (inf_le_left : U ⊓ H ≤ U) (inf_le_left : conjSub c V ⊓ H ≤ conjSub c V)
@@ -347,7 +316,7 @@ theorem not_conj_of_overgroups [Fact r.Prime] (h92 : NotPGroupP σ r)
   · rw [hUV'eq, ← hcUV, ← hBc]
     exact conjSub_lt_conjSub hB
   · rw [← hBc, ← hcYX]
-    exact conjSub_mono hVY
+    exact Conjugacy.conjSub_mono hVY
 
 theorem exists_comp_not_mem (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus Δ)
     {R₁ X Y P Rs : Subgroup G} (hR₁ : R₁ ∈ maximals (signalizers σ.N σ.C r))
@@ -366,7 +335,7 @@ theorem exists_comp_not_mem (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus
     (odd_card_of_isPGroup (odd_r Δ) hRs)
   have hP₁R₁ := Ps_zero_le_of_mem_maximals Δ hR₁
   have hOne : O ≠ ⊥ := fun h =>
-    Ps_zero_ne_bot Δ (le_bot_iff.mp (h ▸ (hP₁R₁.trans (hR₁Rs.trans hRsO))))
+    Sec11.Ps_zero_ne_bot Δ (le_bot_iff.mp (h ▸ (hP₁R₁.trans (hR₁Rs.trans hRsO))))
   obtain ⟨hR₁N, hR₁p, hCR₁, hR₁C⟩ := mem_signalizers_iff.mp hR₁.1
   obtain ⟨hXH, hXp, hTX, -, -⟩ := mem_signalizersPerm_iff.mp hX.1
   have hXodd : Odd (Nat.card X) := odd_card_of_isPGroup (odd_r Δ) hXp
@@ -410,12 +379,12 @@ theorem exists_comp_not_mem (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus
   obtain ⟨m, hmMH, hm⟩ := hXO.part_iv hOne Y hY
   have hmO : conjSub m⁻¹ O = O := conjSub_oddCoreIn (H.inv_mem hmMH.2)
   have hYle : Y ≤ conjSub m⁻¹ P ⊔ O := by
-    rw [← hmO, ← conjSub_sup, ← conjSub_inv_conjSub m Y, hm]
-    exact conjSub_mono hXle
+    rw [← hmO, ← Conjugacy.conjSub_sup, ← conjSub_inv_conjSub m Y, hm]
+    exact Conjugacy.conjSub_mono hXle
   have hPO : P ⊔ O ≤ conjSub m⁻¹ P ⊔ O := sup_le (hPY.trans hYle) le_sup_right
   have hcard : Nat.card (conjSub m⁻¹ P ⊔ O : Subgroup G) = Nat.card (P ⊔ O : Subgroup G) := by
-    have e : conjSub m⁻¹ P ⊔ O = conjSub m⁻¹ (P ⊔ O) := by rw [conjSub_sup, hmO]
-    rw [e, card_conjSub]
+    have e : conjSub m⁻¹ P ⊔ O = conjSub m⁻¹ (P ⊔ O) := by rw [Conjugacy.conjSub_sup, hmO]
+    rw [e, Conjugacy.card_conjSub]
   have heq : P ⊔ O = conjSub m⁻¹ P ⊔ O := Subgroup.eq_of_le_of_card_ge hPO hcard.le
   have hYX : Y ≤ X ⊔ O := by
     rw [← heq] at hYle
@@ -435,7 +404,7 @@ theorem false_of_minimal (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data 
   have := fact_prime Δ
   have hodd := odd_r Δ
   have hP₁R₁ := Ps_zero_le_of_mem_maximals Δ hR₁
-  have hR₁ne : R₁ ≠ ⊥ := fun h => Ps_zero_ne_bot Δ (le_bot_iff.mp (h ▸ hP₁R₁))
+  have hR₁ne : R₁ ≠ ⊥ := fun h => Sec11.Ps_zero_ne_bot Δ (le_bot_iff.mp (h ▸ hP₁R₁))
   have hUne : U ≠ ⊥ := fun h => hR₁ne (le_bot_iff.mp (h ▸ hR₁U))
   have hVne : V ≠ ⊥ := fun h => hR₁ne (le_bot_iff.mp (h ▸ hR₁V))
   obtain ⟨hUsyl, hUeq, hUsC, hUcomm⟩ := star_facts hσ Δ homni hU hUne
@@ -447,10 +416,10 @@ theorem false_of_minimal (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data 
     obtain ⟨c, hcC, hc⟩ := exists_mem_conjSub_eq hVsyl hUsyl
     have hV' := conjSub_mem_maximals_of_mem_C hcC hV
     have hR₁V' : R₁ ≤ conjSub c V := by
-      rw [← conjSub_eq_self (hCR₁ hcC)]
-      exact conjSub_mono hR₁V
+      rw [← Omnibus.conjSub_eq_self (hCR₁ hcC)]
+      exact Conjugacy.conjSub_mono hR₁V
     have hV'C : conjSub c V ⊓ σ.C = U ⊓ σ.C := by
-      rw [← hc, conjSub_inf, conjSub_eq_self (Subgroup.le_normalizer hcC)]
+      rw [← hc, Conjugacy.conjSub_inf, Omnibus.conjSub_eq_self (Subgroup.le_normalizer hcC)]
     have hUV'C : U ⊓ conjSub c V ⊓ σ.C = U ⊓ σ.C := by
       rw [inf_assoc, hV'C, ← inf_assoc, inf_idem]
     have hge : Nat.card (U ⊓ σ.C : Subgroup G) ≤ Nat.card (U ⊓ V ⊓ σ.C : Subgroup G) := by
@@ -478,10 +447,10 @@ theorem false_of_minimal (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data 
   have hUsU : Us ≤ U := le_sup_left.trans hUeq.ge
   have hVsV : Vs ≤ V := le_sup_left.trans hVeq.ge
   have hRsUV : Rs ≤ U ⊓ V := inf_le_inf hUsU hVsV
-  have hRsp : IsPGroup r Rs := (isPGroup_pCoreIn r _).to_le inf_le_left
+  have hRsp : IsPGroup r Rs := (Conjugacy.isPGroup_pCoreIn r _).to_le inf_le_left
   have hCRs : σ.C ≤ Subgroup.normalizer (Rs : Set G) := fun c hc =>
-    mem_normalizer_inf (le_normalizer_pCoreIn r _ (Subgroup.mem_sup_right hc))
-      (le_normalizer_pCoreIn r _ (Subgroup.mem_sup_right hc))
+    mem_normalizer_inf (Conjugacy.le_normalizer_pCoreIn r _ (Subgroup.mem_sup_right hc))
+      (Conjugacy.le_normalizer_pCoreIn r _ (Subgroup.mem_sup_right hc))
   have hcommR : ∀ k ∈ U ⊓ V, ∀ t ∈ σ.T, k * t * k⁻¹ * t⁻¹ ∈ Rs := fun k hk t ht =>
     ⟨hUcomm k hk.1 t ht, hVcomm k hk.2 t ht⟩
   have hUVodd : Odd (Nat.card (U ⊓ V : Subgroup G)) :=
@@ -505,18 +474,18 @@ theorem false_of_minimal (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data 
   have hPRs : P ≤ H := hPC.trans hCRs
   have hTH : σ.T ≤ H := (σ.T_le_C hσ).trans hCRs
   have hUnV : ¬ U ≤ V := fun h =>
-    hbad (Or.inl ⟨1, σ.C.one_mem, by rw [conjSub_one]; exact (hU.2 V hV.1 h).symm⟩)
+    hbad (Or.inl ⟨1, σ.C.one_mem, by rw [Semidihedral.AllPrime.fi_conjSub_one]; exact (hU.2 V hV.1 h).symm⟩)
   have hVnU : ¬ V ≤ U := fun h =>
-    hbad (Or.inl ⟨1, σ.C.one_mem, by rw [conjSub_one]; exact hV.2 U hU.1 h⟩)
+    hbad (Or.inl ⟨1, σ.C.one_mem, by rw [Semidihedral.AllPrime.fi_conjSub_one]; exact hV.2 U hU.1 h⟩)
   have hVeq' : V = Vs ⊔ P := by rw [hPeq]; exact hVeq
   have hA : U ⊓ V < U ⊓ H := lt_inf_normalizer hUeq hPC hUsC inf_le_left hUVeq hPRs
-    (isPGroup_pCoreIn r _) hUnV
+    (Conjugacy.isPGroup_pCoreIn r _) hUnV
   have hB : U ⊓ V < V ⊓ H := by
     have := lt_inf_normalizer hVeq' hPC hVsC inf_le_right (by rw [inf_comm]; exact hUVeq) hPRs
-      (isPGroup_pCoreIn r _) hVnU
+      (Conjugacy.isPGroup_pCoreIn r _) hVnU
     rwa [inf_comm V U] at this
-  obtain ⟨X, hX, hUX⟩ := exists_mem_maximals_ge (inf_mem_signalizersPerm hU.1 hCRs hTH)
-  obtain ⟨Y, hY, hVY⟩ := exists_mem_maximals_ge (inf_mem_signalizersPerm hV.1 hCRs hTH)
+  obtain ⟨X, hX, hUX⟩ := Conjugacy.exists_le_mem_maximals (inf_mem_signalizersPerm hU.1 hCRs hTH)
+  obtain ⟨Y, hY, hVY⟩ := Conjugacy.exists_le_mem_maximals (inf_mem_signalizersPerm hV.1 hCRs hTH)
   have h106 := not_conj_of_overgroups h92 hR₁ hP₁R₁ hU hV hR₁U hR₁V hbad IH rfl hUsyl hUVeq
     hCRs hA hB hX.1 hY.1 hUX hVY
   have hXY : ¬ ∃ c ∈ σ.C, conjSub c X = Y := by

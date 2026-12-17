@@ -3,7 +3,14 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentCEStep2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4L0Gen
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.L0Prim
-public import Certificates.Certificate12620
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import Certificates.Kernel.J4Count.FiveM24Base
+import Certificates.Kernel.J4M2.C12620
+import Certificates.Kernel.J4Q.Mat
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4L0StructData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4L0StructData
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -21,30 +28,10 @@ set_option linter.unusedSectionVars false
 
 noncomputable abbrev LL : Subgroup J := Coordinator.L0
 
-theorem eq_one_of_mem_center_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hna : ∃ a b : S, a * b ≠ b * a) {s : S} (hs : s ∈ center S) : s = 1 := by
-  rcases (IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S)) with h | h
-  · rw [h] at hs; exact hs
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have : a ∈ center S := by rw [h]; trivial
-    exact hab ((mem_center_iff.1 this b).symm)
-
 theorem zpowers_le_centralizer_of_comm {G : Type*} [Group G] {w y : G} (h : y * w = w * y) :
     zpowers w ≤ centralizer ({y} : Set G) := by
   rw [zpowers_le]
   exact mem_centralizer_singleton_iff.2 h.symm
-
-theorem isPerfect_of_simple_nonabelian {S : Type*} [Group S] [IsSimpleGroup S]
-    (hna : ∃ a b : S, a * b ≠ b * a) : Group.IsPerfect S := by
-  rcases (IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S)) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator S := Subgroup.commutator_mem_commutator trivial trivial
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this
-  · exact Group.isPerfect_def.mpr h
 
 theorem isPerfect_of_central_cover {G : Type*} [Group G] (Z : Subgroup G) [Z.Normal] (hZc : Z ≤ center G)
     (hZ6 : ∀ x ∈ Z, x ^ 6 = 1) (hperf : Group.IsPerfect (G ⧸ Z))
@@ -112,14 +99,14 @@ theorem piL0_eq_one_iff (hF : J4Facts) (x : ↥LL) :
   (mem_Kgrp_iff_rho hF (x : J) (Coordinator.L0_le_M2 x.2)).symm
 
 theorem Kgrp_inf_cE_eq : Kgrp ⊓ Subgroup.centralizer ({cE} : Set J) = zpowers (z0 * cE) :=
-  centralizer_K_eq Qgrp cE z0 (cE_normalizes_Qgrp matFacts) (cE_pow_three matFacts)
-    (z0_mul_self matFacts) (z0_mem_Qgrp matFacts) z0_comm_cE
+  centralizer_K_eq Qgrp cE z0 (cE_normalizes_Qgrp CertificateChecks.KernelJ4Q.matFacts) (cE_pow_three CertificateChecks.KernelJ4Q.matFacts)
+    (z0_mul_self CertificateChecks.KernelJ4Q.matFacts) (z0_mem_Qgrp CertificateChecks.KernelJ4Q.matFacts) z0_comm_cE
     (fun _q hq hqc => centralizer_Qgrp_cE hq hqc)
 
 theorem card_zpowers_z0_cE : Nat.card ↥(zpowers (z0 * cE)) = 6 := by
   rw [← Kgrp_inf_cE_eq]
-  exact card_centralizer_K Qgrp cE z0 (cE_normalizes_Qgrp matFacts) (cE_pow_three matFacts)
-    (cE_ne_one matFacts) (z0_mul_self matFacts) (z0_ne_one matFacts) (z0_mem_Qgrp matFacts)
+  exact card_centralizer_K Qgrp cE z0 (cE_normalizes_Qgrp CertificateChecks.KernelJ4Q.matFacts) (cE_pow_three CertificateChecks.KernelJ4Q.matFacts)
+    (cE_ne_one CertificateChecks.KernelJ4Q.matFacts) (z0_mul_self CertificateChecks.KernelJ4Q.matFacts) (z0_ne_one CertificateChecks.KernelJ4Q.matFacts) (z0_mem_Qgrp CertificateChecks.KernelJ4Q.matFacts)
     z0_comm_cE (fun q hq hqc => centralizer_Qgrp_cE hq hqc)
 
 theorem z0_cE_mem_LL : z0 * cE ∈ LL := by
@@ -160,7 +147,7 @@ theorem ls_parts :
     eqRows (powRows (lsARows ()) 7) idRows = true ∧
     eqRows (powRows (lsBRows ()) 7) idRows = true ∧
     eqRows (powRows (mulRows (lsARows ()) (lsBRows ())) 7) cMat = true := by
-  have h := Certificates.certificate12620
+  have h := CertificateChecks.KernelJ4M2.ls_ok
   simp only [lsOK, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -168,16 +155,16 @@ theorem ls_parts :
 theorem gE13_pow_three : gE 13 ^ 3 = 1 := by
   apply Mx_injective
   have h := congrArg rowsMatrix (eqRows_iff.1 ls_parts.2.2.1)
-  rw [rowsMatrix_powRows, rowsMatrix_idRows, ← Mx_gE matFacts (by norm_num)] at h
+  rw [rowsMatrix_powRows, rowsMatrix_idRows, ← Mx_gE CertificateChecks.KernelJ4Q.matFacts (by norm_num)] at h
   rw [map_pow, map_one]
   exact h
 
 theorem sPerm_one_odd (hF : J4Facts) : Odd (orderOf (sPerm 1)) := by
-  have h13 : sPerm 1 = rho hF ⟨gE 13, gE_mem_M2 matFacts (by norm_num)⟩ :=
+  have h13 : sPerm 1 = rho hF ⟨gE 13, gE_mem_M2 CertificateChecks.KernelJ4Q.matFacts (by norm_num)⟩ :=
     (rho_gE_perm hF (n := 13) (by norm_num)).symm
   have hpow : sPerm 1 ^ 3 = 1 := by
     rw [h13, ← map_pow]
-    have : (⟨gE 13, gE_mem_M2 matFacts (by norm_num)⟩ : ↥M2) ^ 3 = 1 :=
+    have : (⟨gE 13, gE_mem_M2 CertificateChecks.KernelJ4Q.matFacts (by norm_num)⟩ : ↥M2) ^ 3 = 1 :=
       Subtype.ext (by simpa using gE13_pow_three)
     rw [this, map_one]
   exact Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one hpow)
@@ -262,21 +249,19 @@ noncomputable def quotEquivM22 (hF : J4Facts) :
 
 @[expose] noncomputable def gHit (i : ℕ) : J := gWord (lsHitWords.getD i [])
 
-theorem lsHit_lt : ∀ i < 6, ∀ n ∈ lsHitWords.getD i [], n < 32 := by decide +kernel
-
 theorem Mx_gHit {i : ℕ} (hi : i < 6) : Mx (gHit i) = rowsMatrix (lsHitRows i) :=
-  Mx_gWord _ (lsHit_lt i hi)
+  Mx_gWord _ (CertificateChecks.KernelJ4M2.words_lt i hi)
 
 theorem gHit_mem {i : ℕ} (hi : i < 6) : gHit i ∈ LL := by
   rw [Coordinator.mem_L0_iff]
-  have hM2 : gHit i ∈ M2 := gWord_mem_M2 _ (lsHit_lt i hi)
-  refine ⟨(cent_iff.1 hM2).symm, ?_⟩
+  have hM2 : gHit i ∈ M2 := gWord_mem_M2 _ (CertificateChecks.KernelJ4M2.words_lt i hi)
+  refine ⟨(CertificateChecks.KernelJ4Count.Five.centJ_iff.1 hM2).symm, ?_⟩
   have hat : lsHitAt i = true := List.all_eq_true.1 ls_parts.1 i (List.mem_range.2 hi)
   unfold lsHitAt at hat
   simp only [Bool.and_eq_true] at hat
   apply Mx_injective
   have h1 := congrArg rowsMatrix (eqRows_iff.1 hat.2)
-  rw [rowsMatrix_mulRows, rowsMatrix_mulRows, ← Mx_cE matFacts, ← Mx_gHit hi] at h1
+  rw [rowsMatrix_mulRows, rowsMatrix_mulRows, ← Mx_cE CertificateChecks.KernelJ4Q.matFacts, ← Mx_gHit hi] at h1
   rw [map_mul, map_mul]
   exact h1
 
@@ -329,7 +314,7 @@ theorem bJ_pow : bJ ^ 7 = 1 := by
 theorem ab_pow : (aJ * bJ) ^ 7 = cE := by
   apply Mx_injective
   have h := congrArg rowsMatrix (eqRows_iff.1 ls_parts.2.2.2.2.2)
-  rw [rowsMatrix_powRows, rowsMatrix_mulRows, ← aJ_spec.2, ← bJ_spec.2, ← Mx_cE matFacts] at h
+  rw [rowsMatrix_powRows, rowsMatrix_mulRows, ← aJ_spec.2, ← bJ_spec.2, ← Mx_cE CertificateChecks.KernelJ4Q.matFacts] at h
   rw [map_pow, map_mul]; exact h
 
 theorem cE_mem_LL : cE ∈ LL := by
@@ -380,7 +365,7 @@ theorem isPerfect_LL (hF : J4Facts) : Group.IsPerfect ↥LL := by
     have hs : IsSimpleGroup (↥LL ⧸ (piL0 hF).ker) := by
       have := simple_range hF
       exact MulEquiv.isSimpleGroup e
-    refine @isPerfect_of_simple_nonabelian _ _ hs ?_
+    refine @Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup _ _ hs ?_
     obtain ⟨a, b, hab⟩ := nonabelian_range hF
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     have := congrArg e h

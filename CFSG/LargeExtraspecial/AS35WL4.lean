@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35WL5U5
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InvClassLa
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

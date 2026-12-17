@@ -141,15 +141,13 @@ theorem LiftData.eRing_primaryProjectionR [DecidableEq (primaryFactors (idEnd x)
       exact primaryProjection_of_mem hsq j.2 v.2
     change LinearMap.toMatrixAlgEquiv (Module.finBasis _ _)
       (commutantEquivPi hsq (primaryProjectionR (idEnd x) (j : K[X])) j) = _
-    rw [h1, map_one]
-    simp
+    rw [h1, map_one, scalarPi_apply, Pi.single_eq_same, map_one]
   · have h1 : commutantEquivPi hsq (primaryProjectionR (idEnd x) (i : K[X])) j = 0 := by
       refine LinearMap.ext fun v => Subtype.ext ?_
       exact primaryProjection_of_mem_ne hsq i.2 j.2 (fun h => hji (Subtype.ext h)) v.2
     change LinearMap.toMatrixAlgEquiv (Module.finBasis _ _)
       (commutantEquivPi hsq (primaryProjectionR (idEnd x) (i : K[X])) j) = _
-    rw [h1, map_zero]
-    simp [Pi.single_eq_of_ne hji]
+    rw [h1, map_zero, scalarPi_apply, Pi.single_eq_of_ne hji, map_zero]
 
 include L in
 theorem LiftData.fixesIdempotents_of_proj [DecidableEq (primaryFactors (idEnd x))]

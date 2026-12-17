@@ -14,14 +14,6 @@ open Subgroup Module CFSG.LargeExtraspecial.S4
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G} {A : Subgroup G}
   {h k k' : G}
 
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem {H : Type*} [Group H] {N : Subgroup H} {x : H}
-    (h1 : ∀ n ∈ N, x * n * x⁻¹ ∈ N) (h2 : ∀ n ∈ N, x⁻¹ * n * x⁻¹⁻¹ ∈ N) :
-    x ∈ normalizer (N : Set H) := by
-  refine mem_normalizer_iff.mpr fun n => ⟨h1 n, fun hn => ?_⟩
-  have := h2 _ hn
-  rwa [show x⁻¹ * (x * n * x⁻¹) * x⁻¹⁻¹ = n by group] at this
-
 theorem Ebar_sup_le (S : Setting G) (k k' : G) :
     Ebar S k k' ⊔ Ebar S k' k ≤ S.Lbar k ⊔ S.Lbar k' :=
   sup_le (inf_le_left.trans le_sup_left) (inf_le_left.trans le_sup_right)
@@ -66,7 +58,7 @@ theorem comm_mem_Ebar {x f : S.O} (hx : x ∈ S.Lbar k) (hf : f ∈ Ebar S k' k)
     exact mul_mem hx hv
   have hcomm : x * f * x⁻¹ * f⁻¹ * f = f * (x * f * x⁻¹ * f⁻¹) := by
     rw [hfi, hxi]
-    have hvx : f * x * f * x = x * (f * x * f) := Lbar_comm S hkQ hv hx
+    have hvx : f * x * f * x = x * (f * x * f) := Setting.Lbar_comm S hkQ hv hx
     calc x * f * x * f * f = x * (f * x * f) * f := by simp only [mul_assoc]
       _ = f * x * f * x * f := by rw [← hvx]
       _ = f * (x * f * x * f) := by simp only [mul_assoc]
@@ -82,19 +74,19 @@ theorem conj_mem_EF_of_mem_Lbar {x : S.O} (hx : x ∈ S.Lbar k) {n : S.O}
       (Ebar S k k' ⊔ Ebar S k' k).comap (MulAut.conj x).toMonoidHom := by
     refine sup_le (fun e he => ?_) (fun f hf => ?_)
     · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      rw [Lbar_comm S P.memQ hx he.1, mul_inv_cancel_right]
-      exact mem_sup_left he
+      rw [Setting.Lbar_comm S P.memQ hx he.1, mul_inv_cancel_right]
+      exact Subgroup.mem_sup_left he
     · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [show x * f * x⁻¹ = x * f * x⁻¹ * f⁻¹ * f by group]
-      exact mul_mem (mem_sup_left (P.comm_mem_Ebar hx hf)) (mem_sup_right hf)
+      exact mul_mem (Subgroup.mem_sup_left (P.comm_mem_Ebar hx hf)) (Subgroup.mem_sup_right hf)
   have := hle hn
   simpa only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
 
 theorem le_normalizer_EF :
     S.Lbar k ⊔ S.Lbar k' ≤ normalizer ((Ebar S k k' ⊔ Ebar S k' k : Subgroup S.O) : Set S.O) := by
-  refine sup_le (fun x hx => mem_normalizer_of_conj_mem (fun n hn =>
+  refine sup_le (fun x hx => Quasithin.F134.LieOdd.mem_normalizer_of_conj (fun n hn =>
     P.conj_mem_EF_of_mem_Lbar hx hn) (fun n hn => P.conj_mem_EF_of_mem_Lbar (inv_mem hx) hn))
-    (fun y hy => mem_normalizer_of_conj_mem (fun n hn => ?_) (fun n hn => ?_))
+    (fun y hy => Quasithin.F134.LieOdd.mem_normalizer_of_conj (fun n hn => ?_) (fun n hn => ?_))
   · rw [sup_comm] at hn ⊢
     exact P.swap.conj_mem_EF_of_mem_Lbar hy hn
   · rw [sup_comm] at hn ⊢
@@ -107,7 +99,7 @@ theorem conj_mem_EF {x n : S.O} (hx : x ∈ S.Lbar k ⊔ S.Lbar k')
 theorem isPGroup_EF : IsPGroup 2 (Ebar S k k' ⊔ Ebar S k' k : Subgroup S.O) := by
   have hE : IsPGroup 2 (Ebar S k k') := (isPGroup_Lbar S P.memQ).to_le inf_le_left
   have hF : IsPGroup 2 (Ebar S k' k) := (isPGroup_Lbar S P.memQ').to_le inf_le_left
-  refine hE.to_sup_of_normal_left' hF fun f hf => mem_normalizer_of_conj_mem
+  refine hE.to_sup_of_normal_left' hF fun f hf => Quasithin.F134.LieOdd.mem_normalizer_of_conj
     (fun e he => ?_) (fun e he => ?_)
   · rw [← P.commute_of_mem_Ebar he hf, mul_inv_cancel_right]; exact he
   · rw [inv_inv, ← P.commute_of_mem_Ebar he (inv_mem hf), inv_mul_cancel_right]; exact he
@@ -142,7 +134,7 @@ theorem exists_not_mem_Ebar : ∃ x ∈ S.Lbar k, x ∉ Ebar S k k' := by
   have hle : S.Lbar k ≤ normalizer (S.Lbar k' : Set S.O) := fun x hx => (hcon x hx).2
   obtain ⟨m, hm, hmk⟩ := P.hy'.fusion k P.memQ P.ne
   have e1 : S.Lbar (m * k') = S.Lbar k :=
-    Lbar_eq_of_conj_eq S (by rw [mul_conj_z]; exact hmk)
+    Setting.Lbar_eq_of_conj_eq S (by rw [mul_conj_z]; exact hmk)
   have e2 := P.hy'.cons.weaklyClosed m hm (by rw [e1]; exact hle)
   rw [e1] at e2
   apply P.Lbar_ne_bot

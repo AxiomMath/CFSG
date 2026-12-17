@@ -43,7 +43,7 @@ private theorem not_isPGroup_two_of_isQuasisimple {Q : Type*} [Group Q] [Finite 
     (hQ : CFSG.Open.IsQuasisimple Q) : ¬ IsPGroup 2 Q := by
   intro h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial Q := nontrivial_of_isQuasisimple hQ
+  have : Nontrivial Q := CGT.Foote82.nontrivial_of_isQuasisimple_inh hQ
   have : Group.IsPerfect Q := Group.isPerfect_def.mpr hQ.1
   exact Group.IsPerfect.not_isNilpotent Q h2.isNilpotent
 
@@ -68,7 +68,7 @@ private theorem commutator_eq_bot_of_normal_twoGroup {X : Type*} [Group X] [Fini
     show (N.comap K.subtype).Normal from (inferInstance : N.Normal).comap K.subtype
   have hM2 : IsPGroup 2 (N.subgroupOf K) := hN.comap_subtype
   have hMK : N.subgroupOf K ≤ Subgroup.center ↥K := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy
         (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hK) (N.subgroupOf K) with hle | htop
     · exact hle
     · exfalso
@@ -124,7 +124,7 @@ private theorem exists_surjective_quotient_center_of_barImage_eq [Finite G]
   have : (P.map κ).Normal := hQnormal
   have hQcenter : P.map κ ≤ Subgroup.center ↥J := by
     rcases hJq with hq | hs
-    · rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple
+    · rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy
           (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hq) (P.map κ) with h | h
       · exact h
       · have hJ2 : IsPGroup 2 ↥J := by
@@ -186,7 +186,7 @@ theorem exists_surjective_single [Finite G] {L K : Subgroup G} (hK : K ∈ calC 
   · rcases hX with hs | hq
     · have := hs
       exact center_quotient_center_eq_bot_of_isSimpleGroup
-    · exact center_quotient_center_eq_bot hq
+    · exact HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hq
 
 theorem exists_surjective_sup [Finite G] {L K : Subgroup G} (hK : K ∈ calC L)
     {K₁ K₂ : Subgroup (Bar2 L)} (hsup : K₁ ⊔ K₂ = ⊤) (hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
@@ -252,7 +252,7 @@ theorem exists_surjective_sup [Finite G] {L K : Subgroup G} (hK : K ∈ calC L)
         MonoidHom.range_eq_top.mpr hρbar]
       simp
     have hMq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy
         (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hMq) M with hMcenter | hMtop
     · have hP₁center : P₁ ≤ Subgroup.center (Bar2 L ⧸ N) := by
         rw [← hP₁map]
@@ -305,7 +305,7 @@ theorem exists_surjective_sup [Finite G] {L K : Subgroup G} (hK : K ∈ calC L)
             _ ≤ ⁅K₁, K₂⁆ := Subgroup.commutator_mono hK₂le le_rfl
             _ = ⊥ := hcomm₁₂
         exact le_antisymm hle bot_le
-      obtain ⟨a, b, hab⟩ := (nontrivial_of_isQuasisimple h₂).exists_pair_ne
+      obtain ⟨a, b, hab⟩ := (CGT.Foote82.nontrivial_of_isQuasisimple_inh h₂).exists_pair_ne
       have : Subsingleton ↥K₂ := by
         rw [hK₂bot]
         infer_instance

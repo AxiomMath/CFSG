@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.Quasithin.EmptyFaithful.S146P7
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -238,7 +239,7 @@ theorem false_of_three_commuting_prime_A3 {p : ℕ} (hp : p.Prime)
       Subgroup Y) = p ^ 3 := by
     rw [hc₃, hc₂, hc₁, Subgroup.card_bot]
     ring
-  have h3 : 3 ≤ CFSG.Open.pRank p (⊤ : Subgroup Y) := le_pRank hp le_top hE₃ hcard
+  have h3 : 3 ≤ CFSG.Open.pRank p (⊤ : Subgroup Y) := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp le_top hE₃ hcard
   omega
 
 end Rank

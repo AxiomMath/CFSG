@@ -16,8 +16,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
 
 namespace OddCocode
 
-private theorem sgn_one' : sgn 1 = -1 := rfl
-
 theorem spinCoord_conj (δ : Cocode) (y : SpinCoord) :
     (⟨0, 0, δ⟩ : SpinCoord)⁻¹ * y * ⟨0, 0, δ⟩ = ⟨pair y.a δ, 0, 0⟩ * y := by
   ext
@@ -36,16 +34,9 @@ theorem symm_conj_DQ (δ : Cocode) (t : Q) :
   rw [map_mul, map_mul, map_inv, hD]
   exact spinCoord_conj δ (spinEquiv.symm t)
 
-private theorem coord_of_symm_eq {r r' : Q} {e : ZMod 2}
-    (h : spinEquiv.symm r' = ⟨e, 0, 0⟩ * spinEquiv.symm r) :
-    coordOf r' = coordOf r ∧ centralCoord r' = e + centralCoord r := by
-  unfold coordOf centralCoord
-  rw [h]
-  simp
-
 theorem Xlift_conj_DQ (δ : Cocode) (t : Q) :
     Xlift ((DQ δ)⁻¹ * t * DQ δ) = sgn (pair (coordOf t).1 δ) • Xlift t :=
-  have h := coord_of_symm_eq (symm_conj_DQ δ t)
+  have h := Visible.coord_of_symm_eq (symm_conj_DQ δ t)
   Xlift_eq_sgn_smul h.1 h.2
 
 theorem hCocode_Xlift (δ : Cocode) (t : Q) :
@@ -60,10 +51,6 @@ theorem hCocode_tensor_E (δ : Cocode) (η : ZMod 2) (c : C₀) (v : Fin 24 → 
       sgn (pair (c : C) δ) • E (η + pair ΩC δ) c := E_vecMul_Dmat δ η c
   rw [hCocode, rhoEquiv_tensor, h, tensor, tensor, smul_vecMulVec, Prod.smul_mk, Prod.smul_mk,
     smul_zero, smul_zero]
-
-theorem mk_zero_zero_smul (s : ℚ) (N : SpaceW) :
-    ((0 : symMat), (0 : SpaceX), s • N) = s • ((0 : symMat), (0 : SpaceX), N) := by
-  rw [Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero]
 
 variable {δ : Cocode}
 
@@ -87,20 +74,8 @@ theorem hCocode_Xlift_rMinus (δ : Cocode) (i j : Fin 24) :
 
 theorem hCocode_Xlift_rPlus (hδ : pair ΩC δ = 1) (i j : Fin 24) :
     hCocode δ (0, Xlift (rPlus i j), 0) = -((0 : symMat), Xlift (rPlus i j), (0 : SpaceW)) := by
-  rw [hCocode_Xlift, pair_coordOf_rPlus, hδ, sgn_one']
+  rw [hCocode_Xlift, pair_coordOf_rPlus, hδ, Spin.sgn_one']
   exact neg_one_smul ℚ ((0 : symMat), Xlift (rPlus i j), (0 : SpaceW))
-
-theorem tbasis_pair_one' (p : LtPair) :
-    tbasis (.inr (.inl (p, 1))) =
-      ((0 : symMat), Xlift (rMinus p.1.1 p.1.2), (0 : SpaceW)) -
-        ((0 : symMat), Xlift (rPlus p.1.1 p.1.2), (0 : SpaceW)) := by
-  rw [tbasis_pair_one, Prod.mk_sub_mk, Prod.mk_sub_mk, sub_zero, sub_zero]
-
-theorem tbasis_pair_two' (p : LtPair) :
-    tbasis (.inr (.inl (p, 2))) =
-      ((0 : symMat), Xlift (rMinus p.1.1 p.1.2), (0 : SpaceW)) +
-        ((0 : symMat), Xlift (rPlus p.1.1 p.1.2), (0 : SpaceW)) := by
-  rw [tbasis_pair_two, Prod.mk_add_mk, Prod.mk_add_mk, add_zero, add_zero]
 
 theorem hCocode_pair_zero (δ : Cocode) (p : LtPair) :
     hCocode δ (tbasis (.inr (.inl (p, 0)))) = tbasis (.inr (.inl (p, 0))) := by
@@ -109,12 +84,12 @@ theorem hCocode_pair_zero (δ : Cocode) (p : LtPair) :
 
 theorem hCocode_pair_one (hδ : pair ΩC δ = 1) (p : LtPair) :
     hCocode δ (tbasis (.inr (.inl (p, 1)))) = tbasis (.inr (.inl (p, 2))) := by
-  rw [tbasis_pair_one', tbasis_pair_two', map_sub, hCocode_Xlift_rMinus, hCocode_Xlift_rPlus hδ,
+  rw [SignCompat.tbasis_pair_one_eq, SignCompat.tbasis_pair_two_eq, map_sub, hCocode_Xlift_rMinus, hCocode_Xlift_rPlus hδ,
     sub_neg_eq_add]
 
 theorem hCocode_pair_two (hδ : pair ΩC δ = 1) (p : LtPair) :
     hCocode δ (tbasis (.inr (.inl (p, 2)))) = tbasis (.inr (.inl (p, 1))) := by
-  rw [tbasis_pair_one', tbasis_pair_two', map_add, hCocode_Xlift_rMinus, hCocode_Xlift_rPlus hδ,
+  rw [SignCompat.tbasis_pair_one_eq, SignCompat.tbasis_pair_two_eq, map_add, hCocode_Xlift_rMinus, hCocode_Xlift_rPlus hδ,
     ← sub_eq_add_neg]
 
 theorem hCocode_pair (hδ : pair ΩC δ = 1) (p : LtPair) (k : Fin 3) :
@@ -214,19 +189,6 @@ theorem tauB_symm_odd (c : C₀) (i : Fin 24) (k : Fin 3) :
       tbasis (.inr (.inr (.inl (c, i, k - 1)))) := by
   rw [LinearEquiv.symm_apply_eq, tauB_odd, sub_add_cancel]
 
-theorem tauMat_apply_oct_of_notMem (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) (y : TIdx)
-    (hy : y ∉ Set.range fun w : Octad.EvenQuot (octSupp d) => (.inr (.inr (.inr ⟨d, w⟩)) : TIdx)) :
-    tauMat y (.inr (.inr (.inr ⟨d, v⟩))) = 0 := by
-  rcases y with j | q | q | ⟨d', w⟩
-  · rfl
-  · rfl
-  · rfl
-  · have hd : d' ≠ d := by
-      rintro rfl
-      exact hy ⟨w, rfl⟩
-    simp only [tauMat, diag2_apply_inr_inr, octBlock]
-    exact blockDiagonal'_apply_ne _ _ _ hd
-
 theorem tauB_symm_oct (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) :
     tauB.symm (tbasis (.inr (.inr (.inr ⟨d, v⟩)))) =
       ∑ w, octHD d w v • tbasis (.inr (.inr (.inr ⟨d, w⟩))) := by
@@ -277,11 +239,8 @@ theorem DQ_mul_self (δ : Cocode) : DQ δ * DQ δ = 1 := by
     · simp [add_self_cocode]
   rw [DQ_eq, ← map_mul, h, map_one]
 
-theorem rhoEquiv_one : rhoEquiv 1 = 1 :=
-  (congrArg thetaEquiv (map_one rhoPair)).trans thetaEquiv_one
-
 theorem hCocode_mul_self (δ : Cocode) : hCocode δ * hCocode δ = 1 := by
-  rw [hCocode, ← rhoEquiv_mul, DQ_mul_self, rhoEquiv_one]
+  rw [hCocode, ← rhoEquiv_mul, DQ_mul_self, B.Short.rhoEquiv_one]
 
 theorem hCocode_mul_tauB_mul (hδ : pair ΩC δ = 1) : hCocode δ * tauB * hCocode δ = tauB⁻¹ := by
   rw [hCocode_mul_tauB hδ, mul_assoc, hCocode_mul_self, mul_one]
@@ -328,3 +287,20 @@ theorem odd_cocode_inverts_triality :
     hCocode_mul_conj pair_ΩC_mk_single, tauB_inv_mul_hCocode pair_ΩC_mk_single⟩
 
 end CFSG.Monster.Generated
+
+end
+
+namespace CFSG.Monster.AxisCount
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.Generated
+
+public theorem rhoEquiv_inv' (q : Q) : rhoEquiv q⁻¹ = (rhoEquiv q)⁻¹ :=
+  eq_inv_of_mul_eq_one_left
+    ((rhoEquiv_mul q q⁻¹).symm.trans ((congrArg rhoEquiv (mul_inv_cancel q)).trans
+      B.Short.rhoEquiv_one))
+
+end CFSG.Monster.AxisCount

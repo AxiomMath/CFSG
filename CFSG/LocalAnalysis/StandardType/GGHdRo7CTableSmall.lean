@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CTableSmallCaseA
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CTableSmallCaseB
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CTableSmallCaseC
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -25,7 +27,7 @@ theorem c2_tableSmall_holds : C2TableSmallLeaf := by
     rw [hkdef]
     exact Finset.card_pos.mpr ⟨i, (hS_mem i).mpr ⟨hi0, hic⟩⟩
   have hk' : b.coord 0 u = 2 - c * (k : ZMod 3) := (eq_sub_iff_add_eq).mpr hk
-  rcases hdRo7CSmallAux_zmod3_ne_zero hcne with hc1 | hcm1
+  rcases eq_one_or_of_ne_zero hcne with hc1 | hcm1
   · subst hc1
     have hk4 : k ≤ 4 := by
       by_contra h

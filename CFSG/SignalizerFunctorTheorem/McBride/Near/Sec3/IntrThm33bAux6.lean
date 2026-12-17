@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33bAux5
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33bAux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,13 +39,13 @@ theorem concl_step
   · have hX'X : kOf X ⊔ iThetaU A X Y ≤ X := sup_le (kOf_le X) iThetaU_le
     have hDX' : cenIn X (A : Set Γ) ≤ kOf X ⊔ iThetaU A X Y :=
       (dsub_le_iThetaU hP).trans le_sup_right
-    have hAK : Admits A (kOf X) := h.admits.trans (Thm211.normalizer_le_normalizer_kOf X)
+    have hAK : Admits A (kOf X) := h.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
     have hAX' : Admits A (kOf X ⊔ iThetaU A X Y) :=
       hAK.sup (le_sup_right.trans (admits_iThetaU (A := A) (X := X) (Y := Y)))
     have hnear' : NearAsolvAction p A (kOf X ⊔ iThetaU A X Y) :=
       Thm211.nearAsolvAction_of_le h hX'X hAX'
     have hcard : Nat.card ↥(kOf X ⊔ iThetaU A X Y) < Nat.card ↥X :=
-      Thm211.card_lt_of_ne hX'X hX'
+      card_lt_of_ne hX'X hX'
     have hP' : (X₁, X₂) ∈ iPairsY A (kOf X ⊔ iThetaU A X Y) Y := by
       rw [iPairsY_of_le hDX' hX'X]
       exact ⟨hP, (pair_le_iThetaU hP).trans le_sup_right⟩

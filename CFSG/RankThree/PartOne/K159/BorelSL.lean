@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.K159.BorelConj
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -128,7 +131,7 @@ omit [Finite K] in
 theorem diagSL_range_le_normalizer :
     (diagSL m K).range ≤
       Subgroup.normalizer (unitriangular m K : Set (SpecialLinearGroup (Fin m) K)) :=
-  le_normalizer_of_forall_conj_mem fun g hg u hu => by
+  le_normalizer_of_conj fun g hg u hu => by
     obtain ⟨d, rfl⟩ := hg
     exact diagSL_conj_mem_unitriangular d hu
 
@@ -346,15 +349,6 @@ end Centralizer
 section Main
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem odd_card_sub_one : Odd (Nat.card K - 1) := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [← Nat.card_eq_fintype_card] at hn
-  rw [hn]
-  have h1 : 1 ≤ 2 ^ (n : ℕ) := Nat.one_le_two_pow
-  obtain ⟨k, hk⟩ : Even (2 ^ (n : ℕ)) := Nat.even_pow.2 ⟨even_two, n.pos.ne'⟩
-  exact ⟨k - 1, by omega⟩
 
 theorem borelFactsGrp_specialLinear {p m : ℕ} (hp : p.Prime) (hpq : p ∣ Nat.card K - 1)
     (hm : 2 ≤ m) (hmp : m < p) : BorelFactsGrp p (SpecialLinearGroup (Fin m) K) := by

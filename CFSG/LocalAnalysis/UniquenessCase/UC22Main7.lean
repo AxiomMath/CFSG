@@ -20,6 +20,6 @@ theorem s22_1_of (D : Data G) (Ch : Choice2011 G) (h111 : F11.R111 D) (h112 : F1
   have hH := uc22p22c_hyp11 D (hW h1930 c) c.hU
   refine ⟨h111 ⊥ D.U hH, fun hne => ?_⟩
   have h := h112 ⊥ D.U hH hne
-  rwa [uc22p22c_cTilde_bot] at h
+  rwa [cTilde_bot] at h
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

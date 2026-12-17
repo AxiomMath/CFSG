@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Stages
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S13Aut
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +47,7 @@ theorem isConj_t_mul_of_pab (hb : PAB G L t E W z) {w : G} (hwL : w ∈ L) (hw2 
       intro y _
       rw [mem_centralizer_singleton_iff]
       simp
-    rw [this, inf_top_eq, card_eq_of_isSporadic_hs hL] at h3
+    rw [this, inf_top_eq, Outer.card_of_hs hL] at h3
     omega
   have hz2 : orderOf z = 2 := by
     have hzz : z ^ 2 = 1 := hb.E_ab.2 z hb.z_mem
@@ -69,7 +71,7 @@ theorem ncard_conjCommSet_le_gen (hb : PAB G L t E W z) {w : G} (hw2 : orderOf w
   have hc : ∀ a ∈ L, a * t = t * a := fun a ha => mem_centralizer_iff.1 hb.t_cent a ha
   have hsub : conjCommSet w t ⊆ {g : G | g ∈ L ∧ orderOf g = 2} := by
     rintro g ⟨hug, hgt⟩
-    have hord : orderOf g = 2 := (orderOf_eq_of_isConj' hug).symm.trans hw2
+    have hord : orderOf g = 2 := (HNRecog.Section3.orderOf_eq_of_isConj_five hug).symm.trans hw2
     have hg2 : g * g = 1 := mul_self_eq_one_of_orderOf_eq_two_fullness hord
     have hgC : g ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.2 hgt.eq
     rw [hb.inner] at hgC
@@ -307,7 +309,7 @@ theorem s13_full : StepS13Full := by
   have hCA : ∀ b : MulAut ↥a.L₁, b * b = 1 → b ≠ 1 →
       Nat.card (centralizer ({b} : Set (MulAut ↥a.L₁))) ≤ 48 := by
     intro b hb2 hb1
-    refine card_centralizer_le_of_equiv Φ 48 b (card_centralizer_le_of_involution (Φ b) ?_ ?_)
+    refine card_centralizer_le_of_equiv Φ 48 b (CFSG.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Invol.card_centralizer_aut_le (Φ b) ?_ ?_)
     · rw [← map_mul, hb2, map_one]
     · intro h
       exact hb1 (Φ.injective (h.trans (map_one Φ).symm))

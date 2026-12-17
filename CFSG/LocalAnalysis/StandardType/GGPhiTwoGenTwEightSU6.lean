@@ -13,6 +13,8 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwF4
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalModel
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormal
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -650,7 +652,7 @@ private theorem su6Cut_psi_eq_realize
       congr 1
       rw [show TwSU6.eTw (1 : K) t = 1 from by
         fin_cases t <;>
-          simp [TwSU6.eTw, CFSG.LieType.Chevalley.E6GraphLevi.neg_eq_self_of_two h2],
+          simp [TwSU6.eTw, sixTorus_neg_eq h2],
         one_mul]
     rw [hu, CFSG.LieType.Chevalley.E6GraphLevi.realize_x h2]
     rfl
@@ -662,7 +664,7 @@ private theorem su6Cut_psi_eq_realize
       congr 1
       rw [show TwSU6.eTw (1 : K) t = 1 from by
         fin_cases t <;>
-          simp [TwSU6.eTw, CFSG.LieType.Chevalley.E6GraphLevi.neg_eq_self_of_two h2]]
+          simp [TwSU6.eTw, sixTorus_neg_eq h2]]
       simp
     rw [hv, CFSG.LieType.Chevalley.E6GraphLevi.realize_y h2]
     rfl
@@ -680,11 +682,11 @@ private theorem su6Cut_rootSL2_frameLangSL2 {K : Type} [Field K] [CharP K 2] (h2
   simp only [map_mul, rootSL2_uSL_eq]
   have hsign : (pinnedData TwistTag.E6.tag β).2.2 • (ζ ^ 2) = ζ ^ 2 := by
     rcases CFSG.Blueprint.Chevalley.pinnedSign_eq TwistTag.E6.tag β with h | h <;> rw [h] <;>
-      simp [CFSG.LieType.Chevalley.E6GraphLevi.neg_eq_self_of_two h2]
+      simp [sixTorus_neg_eq h2]
   rw [hsign]
   obtain ⟨ε, hε, hv⟩ := exists_rootSL2_vSL_eq (K := K) hβ
   rw [hv]
-  have hε1 : ε = 1 := eq_one_of_mul_self_eq_one_of_two_eq_zero h2 hε
+  have hε1 : ε = 1 := eq_one_of_mul_self_eq_one_char_two h2 hε
   rw [hε1, one_mul]
 
 private theorem su6Cut_realize_pair {K : Type} [Field K] [CharP K 2] (h2 : (2 : K) = 0) {ζ : K}
@@ -708,7 +710,7 @@ private theorem su6Cut_rootSL2_uSL_eq {K : Type} [Field K] [CharP K 2] (h2 : (2 
       pinnedX TwistTag.E6.tag K β c := by
   rw [CFSG.LieType.Chevalley.rootSL2_uSL_eq]
   rcases CFSG.Blueprint.Chevalley.pinnedSign_eq TwistTag.E6.tag β with h | h <;>
-    simp [h, CFSG.LieType.Chevalley.E6GraphLevi.neg_eq_self_of_two h2]
+    simp [h, sixTorus_neg_eq h2]
 
 private theorem su6Cut_rootSL2_vSL_eq {K : Type} [Field K] [CharP K 2] (h2 : (2 : K) = 0)
     {β : Fin TwistTag.E6.tag.rank → ℤ} (hβ : IsRoot TwistTag.E6.tag β) (c : K) :
@@ -716,7 +718,7 @@ private theorem su6Cut_rootSL2_vSL_eq {K : Type} [Field K] [CharP K 2] (h2 : (2 
       pinnedX TwistTag.E6.tag K (-β) c := by
   obtain ⟨ε, hε, h⟩ := CFSG.LieType.Chevalley.exists_rootSL2_vSL_eq (K := K) hβ
   have hε1 : ε = 1 :=
-    CFSG.LieType.Chevalley.eq_one_of_mul_self_eq_one_of_two_eq_zero h2 hε
+    eq_one_of_mul_self_eq_one_char_two h2 hε
   rw [h, hε1, one_mul]
 
 private theorem su6Cut_realize_g {K : Type} [Field K] [CharP K 2] (h2 : (2 : K) = 0) {ζ : K}

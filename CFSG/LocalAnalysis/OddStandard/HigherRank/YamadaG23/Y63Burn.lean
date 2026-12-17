@@ -17,23 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-private lemma mem_conjugate_iff_cfsg {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    rw [← hyx]
-    have h1 : (MulAut.conj g⁻¹).toMonoidHom y = g⁻¹ * y * (g⁻¹)⁻¹ := rfl
-    rw [h1]
-    have : g * (g⁻¹ * y * (g⁻¹)⁻¹) * g⁻¹ = y := by group
-    rwa [this]
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    have h1 : (MulAut.conj g⁻¹).toMonoidHom (g * x * g⁻¹)
-        = g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ := rfl
-    rw [h1]
-    group
-
 private lemma mem_map_mk'_iff {X : Type} [Group X] {K U Z : Subgroup G}
     (π : ↥K →* X) (hker : π.ker = Z.subgroupOf K) (hZU : Z ≤ U) (u : ↥K) :
     π u ∈ (U.subgroupOf K).map π ↔ u ∈ U.subgroupOf K := by
@@ -101,7 +84,7 @@ private lemma conjugate_map_weaklyClosed {X : Type} [Group X]
   let U' : Subgroup ↥K := U.subgroupOf K
   have hUS_conj : CFSG.conjugate U (h : G) ≤ S := by
     intro y hy
-    rw [mem_conjugate_iff_cfsg] at hy
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     have hyK : y ∈ K := by
       have hyU : (h : G) * y * (h : G)⁻¹ ∈ U := hy
       have : y = (h : G)⁻¹ * ((h : G) * y * (h : G)⁻¹) * (h : G) := by group
@@ -109,7 +92,7 @@ private lemma conjugate_map_weaklyClosed {X : Type} [Group X]
       exact K.mul_mem (K.mul_mem (K.inv_mem h.2) (hUK hyU)) h.2
     let u : ↥K := ⟨y, hyK⟩
     have hmem_conj : π u ∈ CFSG.conjugate (U'.map π) (π h) := by
-      rw [mem_conjugate_iff_cfsg]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have heq : π h * π u * (π h)⁻¹ = π (h * u * h⁻¹) := by
         simp only [map_mul, map_inv]
       rw [heq]

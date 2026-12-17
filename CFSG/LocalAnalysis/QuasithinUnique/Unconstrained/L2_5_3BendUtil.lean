@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinBender
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRad
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +32,7 @@ theorem exists_ne_one_centralizer {L₀ Q : Subgroup G} (hQ : IsPGroup 2 ↥Q)
     RankOneRecog.isSylowTwoOf_inf_of_subnormal hP le_sup_left hnormal.isSubnormal
   have hS₁ne : P ⊓ L₀ ≠ ⊥ := hS _ hS₁
   have hPN : P ≤ Subgroup.normalizer ((P ⊓ L₀ : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf P P L₀
+    SignalizerFunctor.Helpers.normalizer_inf_of_le P P L₀
       Subgroup.le_normalizer (hP.1.trans hJN)
   have hQS₁ : Q ≤ Subgroup.normalizer ((P ⊓ L₀ : Subgroup G) : Set G) := hQP.trans hPN
   set S₁ : Subgroup G := P ⊓ L₀ with hS₁def
@@ -65,8 +69,8 @@ theorem eq_of_isSylowTwoOf_of_le {L P S S' : Subgroup G} (hBen : fusionIsBenderG
   obtain ⟨q, k, -, hBor⟩ := Unc25G2.BenderBorel.exists_borel_of_bender hBen
   have hSL : S ≤ L := hS.1
   have hS'L : S' ≤ L := hS'.1
-  have hS2 : IsPGroup 2 (S.subgroupOf L) := Unc25G2.BenderBorel.isPGroup_subgroupOf' L hS.2.1
-  have hS'2 : IsPGroup 2 (S'.subgroupOf L) := Unc25G2.BenderBorel.isPGroup_subgroupOf' L hS'.2.1
+  have hS2 : IsPGroup 2 (S.subgroupOf L) := isPGroup_subgroupOf' L hS.2.1
+  have hS'2 : IsPGroup 2 (S'.subgroupOf L) := isPGroup_subgroupOf' L hS'.2.1
   let Q : Sylow 2 ↥L := hS2.toSylow hS.2.2
   let Q' : Sylow 2 ↥L := hS'2.toSylow hS'.2.2
   have hQ : (Q : Subgroup ↥L) = S.subgroupOf L := rfl
@@ -100,7 +104,7 @@ theorem eq_of_isSylowTwoOf_of_le {L P S S' : Subgroup G} (hBen : fusionIsBenderG
       refine ⟨s, Subgroup.le_normalizer hs, ?_⟩
       simpa [inv_inv] using hsx
     have hP2 : IsPGroup 2 (P.subgroupOf L) :=
-      Unc25G2.BenderBorel.isPGroup_subgroupOf' L (hS.2.1.to_le hPS)
+      isPGroup_subgroupOf' L (hS.2.1.to_le hPS)
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hP2
     have hdvd : Nat.card ↥(P.subgroupOf L) ∣
         Nat.card ↥(B ⊓ B.map (MulAut.conj g⁻¹⁻¹).toMonoidHom) := Subgroup.card_dvd_of_le hle
@@ -183,7 +187,7 @@ omit [Finite G] in
 theorem le_of_projSub_eq_bot {A B P : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hPAB : P ≤ A ⊔ B) (h : projSub A B P hc = ⊥) : P ≤ B := by
   intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp (hPAB hx)
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).mp (hPAB hx)
   have : a ∈ projSub A B P hc := ⟨ha, b, hb, hx⟩
   rw [h, Subgroup.mem_bot] at this
   rw [this, one_mul]
@@ -215,7 +219,7 @@ theorem exists_sylow_normalized_single {L P W : Subgroup G} (hBen : fusionIsBend
     have := (Subgroup.mem_normalizer_iff.mp (hWP (W.inv_mem hh)) x).mp hx
     simpa using this
   have heq := eq_of_isSylowTwoOf_of_le hBen hS₀ hS' hP hPS hPS'
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   rw [heq]
   exact ⟨x, hx, rfl⟩
 
@@ -332,8 +336,8 @@ theorem exists_sylow_normalized_pair {L₁ L₂ P W : Subgroup G} (hB₁ : fusio
       · have : w * x * w⁻¹ ∈ S₂.map (MulAut.conj w).toMonoidHom := ⟨x, hx, rfl⟩
         rw [← e₂] at this
         exact this
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
-  obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm
     (fun a ha b hb => hc a (hS₁L ha) b (hS₂L hb))).mp hx
   have hconj : w * (a * b) * w⁻¹ = (w * a * w⁻¹) * (w * b * w⁻¹) := by group
   rw [hconj]

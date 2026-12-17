@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.lemma_10_4_b
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
 import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 namespace CFSG
 end CFSG
@@ -57,15 +59,6 @@ private theorem CFSG.section10_hasPLengthOne_of_primeRank_le_two
       ((p.property.coprime_iff_not_dvd).2 hp_mem)
 
 omit [IsMinCE G] in
-public theorem CFSG.section10_exists_maximalSubgroupsContaining_of_ne_top
-    {H : Subgroup G} (hHproper : H ≠ ⊤) :
-    ∃ M : Subgroup G, M ∈ section9MaximalSubgroupsContaining H := by
-  rcases eq_top_or_exists_le_coatom H with hHtop | ⟨M, hMcoatom, hHM⟩
-  · exact False.elim (hHproper hHtop)
-  · refine ⟨M, ?_⟩
-    exact ⟨hMcoatom, hHM⟩
-
-omit [IsMinCE G] in
 private theorem CFSG.section10_hasPLengthOne_of_le_hasPLengthOne
     {H M : Subgroup G} {p : Nat.Primes} (hHM : H ≤ M)
     (hMplen : HasPLengthOne p.val M) :
@@ -94,26 +87,6 @@ private theorem CFSG.section10_malpha_subgroupOf_eq
     exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_zpowers_subgroupOf_eq
-    {M : Subgroup G} {x : G} (hxM : x ∈ M) :
-    (Subgroup.zpowers x).subgroupOf M = Subgroup.zpowers (⟨x, hxM⟩ : M) := by
-  let xM : M := ⟨x, hxM⟩
-  ext y
-  constructor
-  · intro hy
-    have hyG : ((y : M) : G) ∈ Subgroup.zpowers x := by
-      simpa [Subgroup.mem_subgroupOf] using hy
-    rcases hyG with ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    apply Subtype.ext
-    simpa [xM] using hn
-  · intro hy
-    rcases hy with ⟨n, hn⟩
-    change ((y : M) : G) ∈ Subgroup.zpowers x
-    refine ⟨n, ?_⟩
-    simpa [xM] using congrArg (fun z : M => (z : G)) hn
-
-omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section10_isZGroup_malphaSubgroup_centralizer_zpowers_of_ambient
     {M : Subgroup G} {x : G} (hxM : x ∈ M)
     (hZ : IsZGroup ↥(elementCentralizerIn (section10Malpha M) x)) :
@@ -135,7 +108,7 @@ private theorem CFSG.section10_isZGroup_malphaSubgroup_centralizer_zpowers_of_am
     isZGroup_subgroupCentralizerIn_subgroupOf M (section10Malpha M) R hR_le_M
   have hRsub :
       R.subgroupOf M = Subgroup.zpowers (⟨x, hxM⟩ : M) := by
-    simpa [R] using section10_zpowers_subgroupOf_eq (M := M) hxM
+    simpa [R] using CFSG.zpowers_subgroupOf_eq (M := M) hxM
   have hZsub' := hZsub
   rw [section10_malpha_subgroupOf_eq M, hRsub] at hZsub'
   exact hZsub'
@@ -167,7 +140,7 @@ private theorem CFSG.section10_malpha_hasPLengthOne_of_high_primeRank
     IsMinCE.proper_subgroups_solvable M (lt_top_iff_ne_top.2 hM.1)
   let : Group.IsSolvable M := hMsolv
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   have hthree : 3 ≤ primeRank p.val M := by omega
   have hp_dvd_M : p.val ∣ Nat.card M :=
     section10_prime_dvd_card_of_three_le_primeRank_pre
@@ -193,7 +166,7 @@ private theorem CFSG.section10_malpha_hasPLengthOne_of_high_primeRank
     exact p.property.not_dvd_one (by simpa [hAcard] using hp_dvd_A)
   have hMalpha_ne : section10Malpha M ≠ ⊥ := by
     simpa [A, section10Malpha] using
-      section10_map_subtype_ne_bot_of_ne_bot (G := G) (M := M) (K := A) hA_ne_bot
+      CFSG.map_subtype_ne_bot_of_ne_bot (G := G) (L := M) (U := A) hA_ne_bot
   have hA_le_D : A ≤ derivedSubgroup M := by
     dsimp [A]
     exact (section10_malphaSubgroup_le_msigmaSubgroup hM).trans
@@ -390,14 +363,14 @@ public theorem CFSG.theorem_10_6
   classical
   have : Fact p.val.Prime := ⟨p.property⟩
   obtain ⟨M, hMcont⟩ :=
-    section10_exists_maximalSubgroupsContaining_of_ne_top (G := G) hHproper
+    CFSG.section9_exists_maximalSubgroupsContaining_of_ne_top (G := G) hHproper
   have hM : M ∈ section9MaximalSubgroups G := hMcont.1
   have hHM : H ≤ M := hMcont.2
   refine section10_hasPLengthOne_of_le_hasPLengthOne (p := p) hHM ?_
   have hMsolv : Group.IsSolvable M :=
     IsMinCE.proper_subgroups_solvable M (lt_top_iff_ne_top.2 hM.1)
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   by_cases hrank : primeRank p.val M ≤ 2
   · exact section10_hasPLengthOne_of_primeRank_le_two (p := p) hMsolv hModd hrank
   · have hαrank : 2 < primeRank p.val M := by omega

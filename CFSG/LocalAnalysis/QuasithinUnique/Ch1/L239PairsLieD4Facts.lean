@@ -56,12 +56,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -78,7 +76,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -86,13 +83,18 @@ public import CFSG.Quasithin.Background.E1Solv
 public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -118,14 +120,6 @@ theorem comm_sandwich {A y B g : G} (hA : Commute A g) (hB : Commute B g)
   have h2 : A * y * g * y⁻¹ * A⁻¹ * g⁻¹ = A * ⁅y, g⁆ * (g * A⁻¹ * g⁻¹) := by
     simp only [commutatorElement_def]; group
   rw [h1, e1, h2, e2, e3]
-
-theorem commute_of_add {M : Type*} [AddCommGroup M] (x : M → G)
-    (hadd : ∀ c d, x (c + d) = x c * x d) (a b : M) : Commute (x a) (x b) := by
-  rw [Commute, SemiconjBy, ← hadd, ← hadd, add_comm]
-
-theorem zero_of_add' {M : Type*} [AddCommGroup M] (x : M → G)
-    (hadd : ∀ c d, x (c + d) = x c * x d) : x 0 = 1 := by
-  simpa using hadd 0 0
 
 theorem comm_mem_of_left {Q R : Subgroup G} {m q : G} (hm : m ∈ R) (hq : q ∈ Q) :
     ⁅m, q⁆ ∈ ⁅Q, R⁆ := by
@@ -323,27 +317,27 @@ theorem ox₆_add
 
 include hσ3 in
 theorem ox₁_zero
-    : ox₁ σ 0 = 1 := zero_of_add' (ox₁ σ) (ox₁_add σ hσ3)
+    : ox₁ σ 0 = 1 := zero_of_add (ox₁ σ) (ox₁_add σ hσ3)
 
 include hσ3 in
 theorem ox₂_zero
-    : ox₂ σ 0 = 1 := zero_of_add' (ox₂ σ) (ox₂_add σ hσ3)
+    : ox₂ σ 0 = 1 := zero_of_add (ox₂ σ) (ox₂_add σ hσ3)
 
 include hσ3 in
 theorem ox₃_zero
-    : ox₃ σ 0 = 1 := zero_of_add' (ox₃ σ) (ox₃_add σ hσ3)
+    : ox₃ σ 0 = 1 := zero_of_add (ox₃ σ) (ox₃_add σ hσ3)
 
 include hσ3 in
 theorem ox₄_zero
-    : ox₄ σ 0 = 1 := zero_of_add' (ox₄ σ) (ox₄_add σ hσ3)
+    : ox₄ σ 0 = 1 := zero_of_add (ox₄ σ) (ox₄_add σ hσ3)
 
 include hσ3 in
 theorem ox₅_zero
-    : ox₅ σ 0 = 1 := zero_of_add' (ox₅ σ) (ox₅_add σ hσ3)
+    : ox₅ σ 0 = 1 := zero_of_add (ox₅ σ) (ox₅_add σ hσ3)
 
 include hσ3 in
 theorem ox₆_zero
-    : ox₆ σ 0 = 1 := zero_of_add' (ox₆ σ) (ox₆_add σ hσ3)
+    : ox₆ σ 0 = 1 := zero_of_add (ox₆ σ) (ox₆_add σ hσ3)
 
 include hσ3 in
 theorem ox₁_inj
@@ -849,20 +843,14 @@ theorem commutator_perfectCore_facts {G : Type*} [Group G] [Finite G] {P Q : Sub
     have : ⁅q, m⁆ = q * (m * q⁻¹ * m⁻¹) := by simp [commutatorElement_def, mul_assoc]
     rw [this]
     exact Q.mul_mem hq h1
-  · exact le_normalizer_commutator_of_le_normalizer P Q _ hPN
+  · exact normalizes_commutator_pair P Q _ hPN
       (Subgroup.le_normalizer.trans (CFSG.Quasithin.normalizer_le_normalizer_perfectCore P))
-
-theorem exists_units_ne_one'
-    {F : Type} [Field F] [Finite F] (hF4 : 4 ≤ Nat.card F) :
-    ∃ t : Fˣ, t ≠ 1 := by
-  obtain ⟨u, hu⟩ := CFSG.LieType.BorelTits.exists_units_sq_ne_one hF4
-  exact ⟨u, fun h => hu (by rw [h]; simp)⟩
 
 omit [Finite K] [CharP K 2] in
 include hσ3 in
 theorem pow_three_equiv : σ ^ 3 = 1 :=
   RingEquiv.ext fun c =>
-    (ringEquiv_pow_three_apply σ c).trans (ringHom_apply_apply_apply_of_pow_three hσ3 c)
+    (iter_three σ c).trans (ringHom_apply_apply_apply_of_pow_three hσ3 c)
 
 theorem singleton_ne_univ_fa0 : ({fa0} : Set (Fin TwistTag.D4.foldedTag.rank)) ≠ Set.univ :=
   fun h => absurd (Set.mem_singleton_iff.1 (h ▸ Set.mem_univ fa1)) (by decide)
@@ -892,7 +880,7 @@ theorem exists_weight_ne_one
     ∃ a : K, a ≠ 0 ∧ a ≠ σ a * σ (σ a) := by
   by_contra hcon
   push Not at hcon
-  obtain ⟨u, hu⟩ := exists_units_ne_one' hK4
+  obtain ⟨u, hu⟩ := exists_units_ne_one_of_four_le hK4
   have h3 : ∀ x : K, σ (σ (σ x)) = x := fun x => ringHom_apply_apply_apply_of_pow_three hσ3 x
   have hσne : ∀ x : K, x ≠ 0 → σ x ≠ 0 := fun x hx => (map_ne_zero σ).2 hx
   have h0 : (u : K) ≠ 0 := u.ne_zero
@@ -908,7 +896,7 @@ theorem exists_weight_ne_one
     rcases mul_eq_zero.1 h5 with h | h
     · exact absurd h h0
     · exact sub_eq_zero.1 h
-  have e5 : σ (u : K) = 1 := eq_one_of_sq_eq_one_charTwo e4
+  have e5 : σ (u : K) = 1 := gmb_eq_one_of_sq_eq_one e4
   have e6 : (u : K) = 1 := by
     have : σ (u : K) = σ 1 := by rw [e5, map_one]
     exact σ.injective this
@@ -1003,7 +991,7 @@ theorem generation_a0
     exact mul_mem (mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left (h2 b))
       (Subgroup.mem_sup_left (h3 c))) (Subgroup.mem_sup_left (h4 d)))
       (Subgroup.mem_sup_left (h5 e))) (Subgroup.mem_sup_right (h6 f))
-  have hsup : E ⊔ ⁅Q0 σ, Q0 σ⁆ = Q0 σ := le_antisymm (sup_le hEQ (commutator_self_le _)) hF
+  have hsup : E ⊔ ⁅Q0 σ, Q0 σ⁆ = Q0 σ := le_antisymm (sup_le hEQ (Subgroup.commutator_le_self _)) hF
   have hEeq : E = Q0 σ := eq_of_sup_commutator_eq (p := 2) hQ2 hEQ hsup
   exact hEeq.ge
 
@@ -1051,7 +1039,7 @@ theorem generation_a1
     rw [e]
     exact graphFixedRootBorel_le_graphFixedParabolic TwistTag.D4 K τ₀ {fa1}
       (graphFixedRootTorus_le_graphFixedRootBorel (orbitH_mem_graphFixedRootTorus TwistTag.D4 τ₀ fa0 _))
-  obtain ⟨b₀, hb₀⟩ := exists_units_ne_one' hk4
+  obtain ⟨b₀, hb₀⟩ := exists_units_ne_one_of_four_le hk4
   have hb₀K : ((b₀ : trialityFixedField K τ₀) : K) ≠ 1 := fun h =>
     hb₀ (Units.ext (Subtype.ext h))
   have h1 : ∀ c : K, ox₁ σ c ∈ E := fun c =>

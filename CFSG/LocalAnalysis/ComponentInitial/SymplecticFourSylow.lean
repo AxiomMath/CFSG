@@ -296,3 +296,36 @@ theorem unique_symplectic_four_Sylow_center (q : ℕ) (hq : Nat.card K = q) :
       rw [mul_assoc, hlam, ← mul_assoc, tau_comm hE (sym2_transpose b c 0), mul_assoc]
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticFour
+
+end
+
+namespace CFSG.Quasithin.Sp4Inf
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFour (sym2 sym2_transpose tau coe_tau lam coe_lam radical mem_unipotent_iff unitri card_radical radical_le_unipotent tau_congr eq_sym2 lam_zero)
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (unipotent)
+variable {K : Type} [Field K]
+
+public theorem coe_tau_mul_lam' {C : Matrix (Fin 2) (Fin 2) K} (hC : Cᵀ = C) (a : K) :
+    (((tau hC * lam a : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) :
+      Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
+      fromBlocks (unitri a) (C * (unitri (-a))ᵀ) 0 (unitri (-a))ᵀ := by
+  rw [Subgroup.coe_mul, Units.val_mul, coe_tau, coe_lam, fromBlocks_multiply]
+  simp
+
+end CFSG.Quasithin.Sp4Inf
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open CFSG.Open
+open Subgroup
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFour
+variable {K : Type} [Field K]
+
+public theorem tau_zero :
+    tau (C := (0 : Matrix (Fin 2) (Fin 2) K)) transpose_zero = 1 := by
+  apply CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.statedSp_ext
+  rw [coe_tau, fromBlocks_one]
+  rfl
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive

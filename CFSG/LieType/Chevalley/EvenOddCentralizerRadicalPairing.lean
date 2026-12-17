@@ -16,10 +16,10 @@ variable (τ K) in
     : LinearMap.BilinForm K (RootModule τ K) :=
   LinearMap.mk₂ K
     (fun x y => ∑ β : {v // IsRoot τ v}, x (Sum.inr β) * y (Sum.inr ⟨-β.1, IsRoot.neg β.2⟩))
-    (fun x x' y => by simp only [Finsupp.add_apply, add_mul, Finset.sum_add_distrib])
-    (fun c x y => by simp only [Finsupp.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc])
-    (fun x y y' => by simp only [Finsupp.add_apply, mul_add, Finset.sum_add_distrib])
-    (fun c x y => by simp only [Finsupp.smul_apply, smul_eq_mul, Finset.mul_sum, mul_left_comm])
+    (fun x x' y => by simp only [add_apply, add_mul, Finset.sum_add_distrib])
+    (fun c x y => by simp only [smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc])
+    (fun x y y' => by simp only [add_apply, mul_add, Finset.sum_add_distrib])
+    (fun c x y => by simp only [smul_apply, smul_eq_mul, Finset.mul_sum, mul_left_comm])
 
 theorem rootPairing_apply
     (x y : RootModule τ K) :
@@ -31,12 +31,12 @@ theorem rootVec_apply_inr (δ : Fin τ.rank → ℤ) (β : {v // IsRoot τ v}) :
     rootVec τ K δ (Sum.inr β) = if β.1 = δ then 1 else 0 := by
   classical
   by_cases hδ : IsRoot τ δ
-  · rw [rootVec_of_isRoot hδ, Finsupp.single_apply]
+  · rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hδ, Finsupp.single_apply]
     by_cases h : β.1 = δ
-    · rw [ite_eq_left (congrArg Sum.inr (Subtype.ext h.symm)), ite_eq_left h]
-    · rw [ite_eq_right fun h' => h (congrArg Subtype.val (Sum.inr_injective h')).symm,
+    · rw [ite_eq_left (congrArg Sum.inr (Subtype.ext h)), ite_eq_left h]
+    · rw [ite_eq_right fun h' => h (congrArg Subtype.val (Sum.inr_injective h')),
         ite_eq_right h]
-  · rw [rootVec_of_not hδ, ite_eq_right fun h : β.1 = δ => hδ (h ▸ β.2)]
+  · rw [Blueprint.Chevalley.rootVec_of_not_isRoot hδ, ite_eq_right fun h : β.1 = δ => hδ (h ▸ β.2)]
     rfl
 
 theorem rootPairing_rootVec_neg
@@ -55,7 +55,7 @@ theorem rootPairing_rootVec
     rootPairing τ K (rootVec τ K γ) (rootVec τ K δ) =
       if IsRoot τ γ ∧ γ + δ = 0 then 1 else 0 := by
   by_cases hγ : IsRoot τ γ
-  · rw [rootVec_of_isRoot hγ, rootPairing_apply,
+  · rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hγ, rootPairing_apply,
       Fintype.sum_eq_single (⟨γ, hγ⟩ : {v // IsRoot τ v})]
     · rw [Finsupp.single_eq_same, one_mul, rootVec_apply_inr]
       by_cases h : -γ = δ
@@ -63,7 +63,7 @@ theorem rootPairing_rootVec
       · rw [ite_eq_right h, ite_eq_right fun h' => h (neg_eq_of_add_eq_zero_right h'.2)]
     · intro β hβ
       rw [Finsupp.single_eq_of_ne fun h => hβ (Sum.inr_injective h), zero_mul]
-  · rw [ite_eq_right fun h => hγ h.1, rootVec_of_not hγ, map_zero, LinearMap.zero_apply]
+  · rw [ite_eq_right fun h => hγ h.1, Blueprint.Chevalley.rootVec_of_not_isRoot hγ, map_zero, LinearMap.zero_apply]
 
 theorem not_isRoot_two_smul
     (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)

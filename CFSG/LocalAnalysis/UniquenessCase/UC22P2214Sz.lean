@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Adapters.LieModelSimple
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -29,7 +30,7 @@ theorem isSz_bar2 (D : Data G) (Ch : Choice2011 G) (h17 : S21_17 D Ch) (hJ : J1N
     IsSz (Bar2 K) n := by
   have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hSz
   have hnab := CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_twistedB2 hSz
-  have hZb : Subgroup.center ↥(mbarImage D.M c.V K) = ⊥ := uc22p22a_center_eq_bot hnab
+  have hZb : Subgroup.center ↥(mbarImage D.M c.V K) = ⊥ := center_eq_bot_of_nonabelian hnab
   obtain ⟨⟨e⟩, -⟩ := uc22p22a_data D c hKC (uc22p22a_isQuasisimple_of_simple hnab)
   have hZ : Subgroup.center (Bar2 K) = ⊥ := by
     rcases h17 h1930 c.toCtx21 K hKC with heq | ⟨-, m, -, hL | hS⟩ | ⟨-, hj, -⟩
@@ -37,11 +38,11 @@ theorem isSz_bar2 (D : Data G) (Ch : Choice2011 G) (h17 : S21_17 D Ch) (hJ : J1N
       omega
     · have := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL)
         (by decide) hL
-      exact uc22p21k_center_eq_bot hKC.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hKC.2.2
     · have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hS
-      exact uc22p21k_center_eq_bot hKC.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hKC.2.2
     · exact (hJ _ hj).1
-  exact CFSG.Blueprint.LieModel.of_quotient_center hZ
+  exact GH74.E2.lieModel_of_center_bot hZ
     ((CFSG.Blueprint.LieModel.quotient_center hZb hSz).of_mulEquiv e.symm)
 
 theorem sz_cong_of_s21_15 (D : Data G) (Ch : Choice2011 G)

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.SylowThreeFrame
 import CFSG.RankThree.PartTwo.Sec11.Item116Coords
 import CFSG.LinearAlgebra.F3ConnectedPairingScalar
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Init.Data.Nat.Lemmas
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -13,7 +18,7 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem axis_le_AA (d : SylowThreeData G) (i : Fin 3) : d.A i ≤ d.AA := by
+public theorem axis_le_AA (d : SylowThreeData G) (i : Fin 3) : d.A i ≤ d.AA := by
   rw [d.A_eq_AA_inf_Lf i]
   exact inf_le_left
 
@@ -162,10 +167,6 @@ private theorem exists_smul_of_mem_zpowers {d : SylowThreeData G} (c : CoordMode
     hpow.symm.trans hm
   exact ⟨m, Multiplicative.ofAdd.injective (c.e.injective heq.symm)⟩
 
-private theorem fin_three_eq_or (i j k : Fin 3) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
-    (l : Fin 3) : l = i ∨ l = j ∨ l = k := by
-  decide +revert
-
 private theorem mem_plane_zpowers_iff {d : SylowThreeData G} (c : CoordModel d)
     {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
     (w : Fin 3 → ZMod 3) :
@@ -205,7 +206,7 @@ private theorem mem_plane_zpowers_iff {d : SylowThreeData G} (c : CoordModel d)
   · intro hk
     have hvec : w = (w i) • Pi.single i 1 + (w j) • Pi.single j 1 := by
       funext l
-      rcases fin_three_eq_or i j k hij hik hjk l with rfl | rfl | rfl
+      rcases fin3_cases3 i j k hij hik hjk l with rfl | rfl | rfl
       · simp [Pi.add_apply, Pi.smul_apply, hij]
       · simp [Pi.add_apply, Pi.smul_apply, hij]
       · simp [Pi.add_apply, Pi.smul_apply, hki, hkj, hk]
@@ -245,10 +246,6 @@ theorem exists_axis_coordinates {G : Type} [Group G] [Finite G]
   refine ⟨c.e, (fun i => axis_eq_zpowers c i), ?_⟩
   intro i j k hij hik hjk v
   exact mem_plane_iff c hij hik hjk v
-
-private theorem exists_fin_three_ne_ne (i j : Fin 3) (hij : i ≠ j) :
-    ∃ k, k ≠ i ∧ k ≠ j := by
-  decide +revert
 
 private noncomputable def line {d : SylowThreeData G} (c : CoordModel d) (t : Fin 2 × Fin 2) :
     Subgroup d.AA :=
@@ -294,7 +291,7 @@ private theorem line_not_in_plane {d : SylowThreeData G} (c : CoordModel d)
   have hmem : c.e (Multiplicative.ofAdd (v t)) ∈
       (d.A i).subgroupOf d.AA ⊔ (d.A j).subgroupOf d.AA :=
     hle (Subgroup.mem_zpowers _)
-  obtain ⟨k, hki, hkj⟩ := exists_fin_three_ne_ne i j hij
+  obtain ⟨k, hki, hkj⟩ := exists_third i j hij
   exact v_coord_ne_zero t k
     ((mem_plane_iff c hij (fun h => hki h.symm) (fun h => hkj h.symm) (v t)).mp hmem)
 
@@ -316,10 +313,6 @@ private theorem axis_injective {d : SylowThreeData G} (c : CoordModel d) :
   obtain ⟨m, hm⟩ := exists_smul_of_mem_zpowers c hmem
   have hcoord := congrFun hm j
   simp [Pi.smul_apply, Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hne)] at hcoord
-
-private theorem val_neg_one_zmod3 : ((-1 : ZMod 3)).val = 2 := by decide
-
-private theorem neg_one_ne_one_zmod_three : (-1 : ZMod 3) ≠ 1 := by decide
 
 private theorem conj_apply_of_sign {d : SylowThreeData G} (c : CoordModel d) {l : G}
     (hlN : l ∈ Subgroup.normalizer (d.AA : Set G)) {i : Fin 3}
@@ -399,10 +392,6 @@ private theorem line_map_sign {d : SylowThreeData G} (c : CoordModel d) {l : G}
   congr 1
   exact conj_apply_of_sign c hlN hsign (v t) (v_eq_one_or_neg_one t)
 
-private theorem exists_fin_three_pair_ne (k : Fin 3) :
-    ∃ i j : Fin 3, i ≠ j ∧ i ≠ k ∧ j ≠ k := by
-  decide +revert
-
 private theorem line_mem_iff {d : SylowThreeData G} (c : CoordModel d)
     (B : Subgroup d.AA) :
     (∃ t : Fin 2 × Fin 2, line c t = B) ↔
@@ -440,7 +429,7 @@ private theorem line_mem_iff {d : SylowThreeData G} (c : CoordModel d)
       exact hb_ne (Subtype.ext hb1)
     have hwnz : ∀ k, w k ≠ 0 := by
       intro k hk
-      obtain ⟨i, j, hij, hik, hjk⟩ := exists_fin_three_pair_ne k
+      obtain ⟨i, j, hij, hik, hjk⟩ := exists_complement k
       have hmem : c.e (Multiplicative.ofAdd w) ∈
           (d.A i).subgroupOf d.AA ⊔ (d.A j).subgroupOf d.AA :=
         (mem_plane_iff c hij hik hjk w).mpr hk
@@ -448,7 +437,7 @@ private theorem line_mem_iff {d : SylowThreeData G} (c : CoordModel d)
         rw [hBzp]
         exact Subgroup.zpowers_le.mpr hmem
       exact hno i j hij hle
-    have hw0 : w 0 = 1 ∨ w 0 = -1 := CFSG.LinearAlgebra.zmod_three_eq_one_or_neg_one _ (hwnz 0)
+    have hw0 : w 0 = 1 ∨ w 0 = -1 := omm_sign_eq _ (hwnz 0)
     let w' : Fin 3 → ZMod 3 := if w 0 = 1 then w else -w
     have hw'0 : w' 0 = 1 := by
       by_cases h : w 0 = 1
@@ -473,8 +462,8 @@ private theorem line_mem_iff {d : SylowThreeData G} (c : CoordModel d)
           exact map_inv c.e.toMonoidHom (Multiplicative.ofAdd w)
         rw [hBzp, hgen]
         exact (Subgroup.zpowers_inv (g := c.e (Multiplicative.ofAdd w))).symm
-    have hw'1 : w' 1 = 1 ∨ w' 1 = -1 := CFSG.LinearAlgebra.zmod_three_eq_one_or_neg_one _ (hw'nz 1)
-    have hw'2 : w' 2 = 1 ∨ w' 2 = -1 := CFSG.LinearAlgebra.zmod_three_eq_one_or_neg_one _ (hw'nz 2)
+    have hw'1 : w' 1 = 1 ∨ w' 1 = -1 := omm_sign_eq _ (hw'nz 1)
+    have hw'2 : w' 2 = 1 ∨ w' 2 = -1 := omm_sign_eq _ (hw'nz 2)
     let t : Fin 2 × Fin 2 :=
       (if w' 1 = 1 then 0 else 1, if w' 2 = 1 then 0 else 1)
     have hvt : v t = w' := by

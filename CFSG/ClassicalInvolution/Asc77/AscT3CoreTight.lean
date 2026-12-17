@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3CoreComp
 public import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51
 public import CFSG.ClassicalInvolution.Asc77.AscP1Strong
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Simple
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -130,23 +132,18 @@ theorem tightlyEmbedded_of_g2Section (hΩ : ConjInvariant Ω) (hK : K ∈ Ω)
   have := conjStab_le_normalizer_omegaGen (aStar Ω K) hmem
   rwa [show omegaGen (aStar Ω K) = H from hHdef] at this
 
-theorem layer_eq_top_of_quasisimple {M : Type*} [Group M] (hM : CFSG.IsQuasisimple M) :
-    CFSG.layer M = ⊤ :=
-  eq_top_iff.mpr (le_sSup (⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hM,
-    Subgroup.IsSubnormal.top⟩ : CFSG.IsComponent (⊤ : Subgroup M)))
-
 omit [Finite G] in
 theorem twoPrimeLayerIn_eq_self
     (hq : CFSG.IsQuasisimple (↥H ⧸ classicalInvolutionOddCore ↥H)) : twoPrimeLayerIn H = H := by
   unfold twoPrimeLayerIn
-  have h : CFSG.layer (↥H ⧸ CFSG.Assembly.oddCore ↥H) = ⊤ := layer_eq_top_of_quasisimple hq
+  have h : CFSG.layer (↥H ⧸ CFSG.Assembly.oddCore ↥H) = ⊤ := WholeGroup.layer_eq_top_of_isQuasisimple hq
   rw [h, Subgroup.comap_top, Subgroup.map_top, Subgroup.range_subtype]
 
 theorem not_mem_oddCoreIn (hz : IsUniqueInvolution K z) : z ∉ oddCoreIn H := by
   rintro ⟨w, hw, hwz⟩
   have hwz' : (w : G) = z := hwz
   have hw2 : w * w = 1 := Subtype.ext (by rw [Subgroup.coe_mul, hwz']; exact hz.sq)
-  have hw1 := eq_one_of_mul_self_of_mem_odd (N := classicalInvolutionOddCore ↥H)
+  have hw1 := eq_one_of_sq_eq_one_of_mem_odd (O := classicalInvolutionOddCore ↥H)
     (CFSG.ComponentClassification.OddCore.odd_card ↥H) hw hw2
   exact hz.ne_one (by rw [← hwz, hw1]; rfl)
 
@@ -176,34 +173,10 @@ theorem two_le_pRank_of_commuting {a b : G} (ha : a * a = 1) (hb : b * b = 1) (h
     _ ≤ Nat.card G := Subgroup.card_le_card_group E
 
 omit [Finite G] in
-theorem isQuasisimple_of_simple_nonabelian [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) :
-    CFSG.IsQuasisimple G := by
-  have hZ : Subgroup.center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  have hperf : Group.IsPerfect G := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact ⟨h⟩
-  let e : G ⧸ Subgroup.center G ≃* G :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnab
-  exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
-omit [Finite G] in
 theorem isSimpleGroup_generalizedFitting [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) :
     IsSimpleGroup (CFSG.generalizedFitting G) := by
   have hlay : CFSG.layer G = ⊤ :=
-    layer_eq_top_of_quasisimple (isQuasisimple_of_simple_nonabelian hnab)
+    WholeGroup.layer_eq_top_of_isQuasisimple (EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hnab)
   have htop : CFSG.generalizedFitting G = ⊤ :=
     eq_top_iff.mpr (hlay ▸ (le_sup_right : CFSG.layer G ≤ CFSG.fittingSubgroup G ⊔ CFSG.layer G))
   let e : ↥(CFSG.generalizedFitting G) ≃* G := (MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv

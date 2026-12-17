@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,66 +15,19 @@ variable {X : Type*} [Group X]
   ∀ g : X, A.map (MulAut.conj g).toMonoidHom ≤ normalizer (A : Set X) →
     A.map (MulAut.conj g).toMonoidHom = A
 
-private theorem map_conj_eq_of_mem_normalizer' {H : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (H : Set X)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    change g⁻¹ * x * g ∈ H
-    rw [mem_normalizer_iff.mp hg]
-    convert hx using 1
-    group
-
-private theorem mem_normalizer_of_map_conj_eq {H : Subgroup X} {g : X}
-    (hg : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set X) := by
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [← hg]
-    exact ⟨h, hh, rfl⟩
-  · intro hh
-    rw [← hg] at hh
-    obtain ⟨a, ha, hah⟩ := hh
-    have : a = h := by
-      have := congrArg (fun y => g⁻¹ * y * g) hah
-      simpa [mul_assoc] using this
-    rwa [← this]
-
-private theorem exists_mem_normalizer_not_mem_of_lt' [Finite X] {p : ℕ} [Fact p.Prime]
-    {P S₀ : Subgroup X} (hP : IsPGroup p P) (hlt : S₀ < P) :
-    ∃ x ∈ P, x ∉ S₀ ∧ x ∈ normalizer (S₀ : Set X) := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt' : S₀.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hlt.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : P) ∈ S₀.subgroupOf P := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt')
-  refine ⟨y, y.2, fun h => hyP (mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (normalizer (S₀ : Set X)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hlt.le]
-    exact hyN
-  exact mem_subgroupOf.mp hy
-
 theorem le_normalizer_of_isWeaklyClosed [Finite X] {p : ℕ} [Fact p.Prime] {A T : Subgroup X}
     (hw : IsWeaklyClosedInNormalizer A) (hT : IsPGroup p T) (hAT : A ≤ T) :
     T ≤ normalizer (A : Set X) := by
   set N := T ⊓ normalizer (A : Set X) with hN
   by_contra hTN
   have hlt : N < T := lt_of_le_of_ne inf_le_left fun h => hTN (h ▸ inf_le_right)
-  obtain ⟨y, hyT, hyN, hyNN⟩ := exists_mem_normalizer_not_mem_of_lt' hT hlt
+  obtain ⟨y, hyT, hyN, hyNN⟩ := S4.exists_mem_normalizer_not_mem_of_lt hT hlt
   have hAN : A ≤ N := le_inf hAT le_normalizer
   have hle : A.map (MulAut.conj y).toMonoidHom ≤ normalizer (A : Set X) := by
     calc A.map (MulAut.conj y).toMonoidHom ≤ N.map (MulAut.conj y).toMonoidHom := map_mono hAN
       _ = N := map_conj_eq_of_mem_normalizer' hyNN
       _ ≤ normalizer (A : Set X) := inf_le_right
-  exact hyN ⟨hyT, mem_normalizer_of_map_conj_eq (hw y hle)⟩
+  exact hyN ⟨hyT, mem_normalizer_of_map_conj_eq' (hw y hle)⟩
 
 theorem lemma_3_12 [Finite X] {p : ℕ} [Fact p.Prime] {A : Subgroup X} (hA : IsPGroup p A)
     (hw : IsWeaklyClosedInNormalizer A) {B : Set X} (hB : B ⊆ centralizer (A : Set X)) {g : X}
@@ -122,7 +76,7 @@ theorem lemma_3_12 [Finite X] {p : ℕ} [Fact p.Prime] {A : Subgroup X} (hA : Is
     simp [mul_assoc]
   have hcg : A.map (MulAut.conj ((c : X) * g)).toMonoidHom = A :=
     hw _ (hmap ▸ hcA'.trans hTN)
-  refine ⟨(c : X) * g, mem_normalizer_of_map_conj_eq hcg, fun b hb => ?_⟩
+  refine ⟨(c : X) * g, mem_normalizer_of_map_conj_eq' hcg, fun b hb => ?_⟩
   have hcb : (c : X) * (g * b * g⁻¹) = (g * b * g⁻¹) * c :=
     (mem_centralizer_iff.mp c.2 _ ⟨b, hb, rfl⟩).symm
   calc (c : X) * g * b * ((c : X) * g)⁻¹ = (c : X) * (g * b * g⁻¹) * (c : X)⁻¹ := by group

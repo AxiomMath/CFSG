@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31M24Det
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -8,28 +10,13 @@ namespace CFSG.Quasithin.KGC31.M24
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Blueprint CFSG.Quasithin.KGC31
 
-theorem prime_dvd_m24 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 244823040) :
-    p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 23 := by
-  have h' : p ∣ 2 ^ 10 * 3 ^ 3 * 5 * 7 * 11 * 23 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-      · rcases (Nat.Prime.dvd_mul hp).mp h3 with h4 | h4
-        · rcases (Nat.Prime.dvd_mul hp).mp h4 with h5 | h5
-          · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h5); omega
-          · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h5); omega
-        · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h4)
-      · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h3))
-    · exact Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h2)))
-  · exact Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1)))
-
 theorem sylow_of_order {x : G₀} {p : ℕ} [Fact p.Prime]
     (hx : orderOf x = p) (hpi : ¬ p ∣ 244823040 / p) :
     IsPGroup p (Subgroup.zpowers x) ∧ ¬ p ∣ (Subgroup.zpowers x).index := by
   have hcardx : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hx]
   refine ⟨IsPGroup.of_card (n := 1) (by rw [hcardx, pow_one]), ?_⟩
   have h := (Subgroup.zpowers x).card_mul_index
-  rw [hcardx, CFSG.Sporadic.Schreier.m24_card] at h
+  rw [hcardx, CFSG.Sporadic.Mathieu.card_M24] at h
   rw [← h, Nat.mul_div_cancel_left _ (Fact.out : p.Prime).pos] at hpi
   exact hpi
 
@@ -80,7 +67,7 @@ theorem inspC31SporadicAt_m24 :
   have hpd : p ∣ 244823040 := by
     by_contra hpd
     have : y₀ = 1 := eq_one_of_pow_of_not_dvd hp
-      (by rwa [CFSG.Sporadic.Schreier.m24_card]) ⟨k, hyk₀⟩
+      (by rwa [CFSG.Sporadic.Mathieu.card_M24]) ⟨k, hyk₀⟩
     exact hy1 (by rw [this, map_one])
   have key : ∀ (x : G₀), orderOf x = p → ¬ p ∣ 244823040 / p → ∃ g t₁ : G₀,
       (ι₀.comp (MulAut.conj g).toMonoidHom) x ∈ Subgroup.zpowers (ι₀ y₀) ∧
@@ -101,7 +88,7 @@ theorem inspC31SporadicAt_m24 :
     generalize g⁻¹ * y₀ * g = y₁ at hg hfy
     generalize g⁻¹ * t₀ * g = t₁ at hft
     have hy₁1 : y₁ ≠ 1 := fun h1 => hy1 (by rw [← hfy, h1, map_one])
-    have hxy : x ∈ Subgroup.zpowers y₁ := mem_zpowers_of_prime hp hx hg hy₁1
+    have hxy : x ∈ Subgroup.zpowers y₁ := mem_zpowers_of_ne_one' hp hx hg hy₁1
     have hmv₁ : y₁ * t₁ * y₁⁻¹ ≠ t₁ := fun h1 => hyt (by
       have := congrArg f h1
       rwa [map_mul, map_mul, map_inv, hfy, hft] at this)
@@ -116,7 +103,7 @@ theorem inspC31SporadicAt_m24 :
       exact Subgroup.zpow_mem_zpowers _ _
     · rw [← ht2, ← hft, orderOf_injective f hf]
     · rw [← hfy, ← hft, ← orbSub_map, orbSub_eq_of_zpowers hg hxy]
-  rcases prime_dvd_m24 hp hp5 hpd with rfl | rfl | rfl | rfl
+  rcases primes_M24 hp hp5 hpd with rfl | rfl | rfl | rfl
   ·
     obtain ⟨g, t₁, -, hmv, hord, hcm, hU⟩ := key x5 orderOf_x5 (by norm_num)
     have hf := hι.conj g

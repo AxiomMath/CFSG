@@ -23,7 +23,7 @@ theorem exists_mem_normalizer_not_mem_of_lt_three {J T : Subgroup G} (hT : IsPGr
       trivial
     exact Subgroup.mem_subgroupOf.mp hx'
   obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := T) _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := T) _ hlt)
   refine ⟨y, y.2, fun h => hyP (Subgroup.mem_subgroupOf.mpr h), ?_⟩
   have hy : y ∈ (Subgroup.normalizer (J : Set G)).subgroupOf T := by
     rw [Subgroup.subgroupOf_normalizer_eq hJT.le]
@@ -198,8 +198,8 @@ theorem relIndex_eq_of_cover3 {N A C S : Subgroup G} (hAN : A ≤ N) (hCS : C �
   have hF : Function.Bijective F := by
     constructor
     · intro x y
-      induction x using Quotient.inductionOn' with | _ a => ?_
-      induction y using Quotient.inductionOn' with | _ b => ?_
+      induction x using Quotient.inductionOn with | _ a => ?_
+      induction y using Quotient.inductionOn with | _ b => ?_
       intro hxy
       have h1 : Quotient.mk'' (⟨a, hAN a.2⟩ : ↥N) = (Quotient.mk'' (⟨b, hAN b.2⟩ : ↥N) :
           ↥N ⧸ (N ⊓ S).subgroupOf N) := hxy
@@ -210,7 +210,7 @@ theorem relIndex_eq_of_cover3 {N A C S : Subgroup G} (hAN : A ≤ N) (hCS : C �
       simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] at h2 ⊢
       exact ⟨A.mul_mem (A.inv_mem a.2) b.2, h2.2⟩
     · intro y
-      induction y using Quotient.inductionOn' with | _ n => ?_
+      induction y using Quotient.inductionOn with | _ n => ?_
       obtain ⟨a, haA, hc⟩ := hsurj n n.2
       refine ⟨Quotient.mk'' (⟨a, haA⟩ : ↥A), ?_⟩
       show Quotient.mk'' (⟨a, hAN haA⟩ : ↥N) = Quotient.mk'' n

@@ -60,7 +60,7 @@ omit [Finite G] in
 theorem card_Zv {y : CosetGeom G₀ G₁ G₂} (hy : vtype y = true) : Nat.card (Zv z y) = 2 := by
   obtain ⟨g, rfl⟩ := exists_smul_eq_γ₁ hy
   have hz2 : z ^ 2 = 1 := by rw [pow_two]; exact z_mul_self hC
-  rw [Zv_smul_γ₁ (G₂_le_normalizer_zpowers hC), card_conjSub, Nat.card_zpowers]
+  rw [Zv_smul_γ₁ (G₂_le_normalizer_zpowers hC), Loc442Q.card_conjSub_eq, Nat.card_zpowers]
   exact orderOf_eq_prime hz2 hC.klein.z_ne_one
 
 theorem pCoreOf_fixes_conj {c : G} (hc : c ∈ pCoreOf 2 G₂) (hcG : c ∈ G₂)
@@ -73,7 +73,7 @@ theorem pCoreOf_fixes_conj {c : G} (hc : c ∈ pCoreOf 2 G₂) (hcG : c ∈ G₂
   apply Subtype.ext
   show conjSub c U.1 = U.1
   have e : c * x = x * (x⁻¹ * c * x) := by group
-  rw [hU, ← conjSub_mul, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer hk]
+  rw [hU, ← conjSub_mul, e, conjSub_mul, OddAux.conjSub_eq_of_mem_normalizer' hk]
 
 theorem commutator_conjClosure_pCoreOf_le :
     ⁅conjClosure V G₂, pCoreOf 2 G₂⁆ ≤ Subgroup.zpowers z := by

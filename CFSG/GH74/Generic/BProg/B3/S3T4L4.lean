@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3T4H175
 public import CFSG.GH74.Generic.BProg.B3.S3T4L4G
 public import CFSG.GH74.Generic.BProg.B2.PuL4InnerSD
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 
 public section
 
@@ -87,7 +89,7 @@ theorem leaf514Fam_l4m : Leaf514Fam (fun X _ => B2.TA7.PuL4m X) := by
     rwa [hs.inv] at this
   obtain ⟨p, f, hp, hp2, hf, hq3, ⟨hq4, hL⟩ | ⟨hq4, hU⟩⟩ := hP
   ·
-    obtain ⟨F, _, _, hF, ⟨e⟩⟩ := B2.T4.T4OutCore.linear_model hL
+    obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
     have hF4 : Nat.card F % 4 = 3 := by rw [hF]; exact hq4
     have h5 : 5 ≤ Nat.card F := by rw [hF]; omega
     obtain ⟨k, hk, hkc⟩ : ∃ k : ℕ, Odd k ∧ Nat.card Fˣ = 2 * k := by

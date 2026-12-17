@@ -2,6 +2,8 @@ module
 
 public import CFSG.Fischer.TransvectionPoints
 public import CFSG.Fischer.HermitianEquiv
+import Certificates.Kernel.Misc.Polar
+import Certificates.Kernel.Misc.PolarMath
 
 public section
 
@@ -23,7 +25,7 @@ theorem F22.exists_psu_one (hF : F22 X E) {e : X} (he : e ∈ E) :
 theorem tvPsu_ne_one
     (m : Fin 693) : tvPsu m ≠ 1 := by
   intro h
-  apply tvP_ne_one m
+  apply KD.Misc.Polar.tvP_ne_one' m
   rw [← psuT46_tvPsu, h, map_one]
   rfl
 
@@ -87,7 +89,7 @@ theorem F22.exists_localPoints
       simp only [map_mul, Subgroup.coe_mul, hχ, psuT46_tvPsu]
       exact hc
   · apply tvP_injective
-    rw [← tvP_conj, ← psuT46_tvPsu, ← psuT46_tvPsu, ← psuT46_tvPsu, ← hχ, ← hχ, ← hχ]
+    rw [← KD.Misc.Polar.tvP_conj', ← psuT46_tvPsu, ← psuT46_tvPsu, ← psuT46_tvPsu, ← hχ, ← hχ, ← hχ]
     rw [starImage_conj f g h, map_mul, map_mul, map_mul, map_mul]
     rfl
 

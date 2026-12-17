@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.ModelTransport
 public import CFSG.RankThree.PartOne.S12.Hyp
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -20,14 +21,14 @@ theorem lieModel_projSL {G : Type} [Group G] {f : ℕ} (hf : 1 ≤ f)
   refine Or.inl ⟨by decide, ?_, ?_⟩
   · exact ⟨Nat.prime_two, hf, by norm_num, by simp, by simp⟩
   · exact ⟨GaloisField 2 f, inferInstance, inferInstance, GaloisField.card 2 f (by omega),
-      ⟨e.trans (statedProjEquivRefl (projImage_statedSL_eq_projSL 4 _)).symm⟩⟩
+      ⟨e.trans (statedProjEquivRefl (PGLModel.projImage_statedSL 4 _)).symm⟩⟩
 
 theorem lieModel_projSp {G : Type} [Group G] {f : ℕ} (hf : 1 ≤ f)
     (e : G ≃* projSp 3 (GaloisField 2 f)) : Blueprint.LieModel G .PSp 3 2 f := by
   refine Or.inl ⟨by decide, ?_, ?_⟩
   · exact ⟨Nat.prime_two, hf, by norm_num, by simp⟩
   · exact ⟨GaloisField 2 f, inferInstance, inferInstance, GaloisField.card 2 f (by omega),
-      ⟨e.trans (statedProjEquivRefl (projImage_statedSp_eq_projSp 3 _)).symm⟩⟩
+      ⟨e.trans (statedProjEquivRefl (PGLModel.projImage_statedSp 3 _)).symm⟩⟩
 
 theorem lieModel_projOmegaMinus {G : Type} [Group G] {f : ℕ} (hf : 1 ≤ f)
     {b c : GaloisField 2 f} (hbc : ∀ s : GaloisField 2 f, s ^ 2 + b * s + c ≠ 0)
@@ -35,7 +36,7 @@ theorem lieModel_projOmegaMinus {G : Type} [Group G] {f : ℕ} (hf : 1 ≤ f)
   refine Or.inl ⟨by decide, ?_, ?_⟩
   · exact ⟨Nat.prime_two, hf, by norm_num⟩
   · exact ⟨GaloisField 2 f, inferInstance, inferInstance, GaloisField.card 2 f (by omega), b, c, hbc,
-      ⟨e.trans (statedProjEquivRefl (projImage_statedOmegaMinus_eq_projOmegaMinus 4 _ b c)).symm⟩⟩
+      ⟨e.trans (statedProjEquivRefl (PGLModel.projImage_statedOmegaMinus 4 _ b c)).symm⟩⟩
 
 theorem lieModel_of_outcome {G : Type} [Group G] {p : ℕ} {E A I : Subgroup G}
     (h : Outcome152One p E A I ∨ Outcome152Two p E A I ∨ Outcome152Three p E A I ∨

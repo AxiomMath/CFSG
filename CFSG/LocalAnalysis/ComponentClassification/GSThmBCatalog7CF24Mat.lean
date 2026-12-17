@@ -1,7 +1,7 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7CF24Check
 public import CFSG.Sporadic.Recognition.SuzMultiplier
+public import Certificates.Certificate23002
 
 public section
 
@@ -14,10 +14,6 @@ section Eval
 
 variable (E Ei : ℕ → Array V)
 
-theorem cf24_mul_size (d : ℕ) (X Y : Array V) : (mul d X Y).size = X.size := by
-  unfold mul
-  exact Array.size_map
-
 theorem cf24EvalM_facts (hE : ∀ i : Fin gcS, (E i).size = 12 ∧ RowsWF (E i))
     (hEi : ∀ i : Fin gcS, (Ei i).size = 12 ∧ RowsWF (Ei i)) (w : List (Fin gcS × Bool)) :
     (cf24EvalM E Ei w).size = 12 ∧ RowsWF (cf24EvalM E Ei w) := by
@@ -29,7 +25,7 @@ theorem cf24EvalM_facts (hE : ∀ i : Fin gcS, (E i).size = 12 ∧ RowsWF (E i))
       split_ifs
       · exact hE l.1
       · exact hEi l.1
-    exact ⟨(cf24_mul_size 12 _ _).trans hl.1, RowsWF.mul _ 12 hl.2 ih.2⟩
+    exact ⟨(KS.ONOut.mul_size' 12 _ _).trans hl.1, RowsWF.mul _ 12 hl.2 ih.2⟩
 
 theorem toMat_cf24EvalM (g : Fin gcS → GL (Fin 12) (ZMod 3))
     (hE : ∀ i : Fin gcS, (E i).size = 12 ∧ RowsWF (E i))
@@ -71,20 +67,6 @@ theorem toMat_cf24EvalM (g : Fin gcS → GL (Fin 12) (ZMod 3))
 
 end Eval
 
-theorem cf24_toMat_ne {d : ℕ} {X Y : Array V} (hX : X.size = d) (h : eqM d X Y = false) :
-    canonM d X = true → canonM d Y = true → toMat d X ≠ toMat d Y := by
-  intro hXc hYc he
-  have := eq_of_canonM hXc hYc he
-  subst this
-  unfold eqM at h
-  simp only [Bool.and_eq_false_iff, beq_eq_false_iff_ne] at h
-  rcases h with (h | h) | h
-  · exact h hX
-  · exact h hX
-  · rw [Nat.all_eq_finRange_all, List.all_eq_false] at h
-    obtain ⟨i, -, hi⟩ := h
-    simp [V.beq] at hi
-
 theorem exists_hom_of_cf24MatCheckOf (E Ei : ℕ → Array V) (h : cf24MatCheckOf E Ei = true) :
     ∃ φ : SuzCover →* GL (Fin 12) (ZMod 3),
       φ suzZ = 1 ∧ φ (PresentedGroup.mk _ (FreeGroup.mk (suzW [6, 6]))) ≠ 1 ∧
@@ -123,7 +105,7 @@ theorem exists_hom_of_cf24MatCheckOf (E Ei : ℕ → Array V) (h : cf24MatCheckO
     have h3 := congrArg (fun x : GL (Fin 12) (ZMod 3) =>
       (x : Matrix (Fin 12) (Fin 12) (ZMod 3))) h1
     simp only [Units.val_one] at h3
-    exact cf24_toMat_ne (cf24EvalM_facts E Ei hE hEi w).1 hn hc (canonM_idM 12)
+    exact CFSG.Sporadic.VecOrbit.not_eqM_of_ne (cf24EvalM_facts E Ei hE hEi w).1 hn hc (canonM_idM 12)
       (((hval w).trans h3).trans (toMat_idM 12).symm)
   refine ⟨PresentedGroup.toGroup hrel, ?_, hne _ hDc hDne, hne _ hCc hCne⟩
   rw [suzZ, hmk]
@@ -134,6 +116,6 @@ theorem exists_hom_of_cf24MatCheck :
     ∃ φ : SuzCover →* GL (Fin 12) (ZMod 3),
       φ suzZ = 1 ∧ φ (PresentedGroup.mk _ (FreeGroup.mk (suzW [6, 6]))) ≠ 1 ∧
         φ (PresentedGroup.mk _ (FreeGroup.mk cf24C)) ≠ 1 :=
-  exists_hom_of_cf24MatCheckOf (fun i => cf24Es[i]!) (fun i => cf24Eis[i]!) cf24_mat_check
+  exists_hom_of_cf24MatCheckOf (fun i => cf24Es[i]!) (fun i => cf24Eis[i]!) CertificateChecks.KernelCF24M.cf24MatCheck_true
 
 end CFSG.ComponentClassification.GSThmB.CF24

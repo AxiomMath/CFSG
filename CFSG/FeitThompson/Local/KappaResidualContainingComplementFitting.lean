@@ -21,6 +21,9 @@ import CFSG.FeitThompson.Foundations.NormalNilpotentInFitting
 import CFSG.FeitThompson.Foundations.PiSubgroupInHallSolvable
 import CFSG.FeitThompson.Representations.NoInducedIrreducibleFixedOrbitOrder
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -71,7 +74,7 @@ theorem isSubnormal_subgroupOf_of_le_fittingOfNormal [Finite G] {K D : Subgroup 
   have h1 : K.subgroupOf D ≤ fittingRaw ↥D := by
     rw [← subgroupOf_fittingOfNormal D]; exact comap_mono hKF
   have : Group.IsNilpotent ↥(fittingRaw ↥D) := isNilpotent_of_le_fittingRaw le_rfl
-  exact Subgroup.IsSubnormal.trans h1 (isSubnormal_of_finite_of_isNilpotent _)
+  exact Subgroup.IsSubnormal.trans h1 (isSubnormal_of_isNilpotent _)
     (fittingRaw_normal ↥D).isSubnormal
 
 theorem FTS_kappa_residual_containing_complement_fitting

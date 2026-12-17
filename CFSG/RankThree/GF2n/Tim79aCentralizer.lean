@@ -147,7 +147,7 @@ theorem exists_noncomm_conj (hd : Sec23Data V H) :
     ∃ g ∈ xOf V H, ∃ u ∈ V, ∃ w ∈ conjSubgroup g V, ⁅u, w⁆ ∉ wOf V H := by
   by_contra hcon
   push Not at hcon
-  obtain ⟨d, hdV, hdW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨d, hdV, hdW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   set dd : ↥H := ⟨d, hc.V_le_H hdV⟩
   have hd1 : piBar V H dd ≠ 1 := fun h => hdW ((piBar_eq_one_iff _).1 h)
   have hdV' : piBar V H dd ∈ barOf V H V := mem_barOf_iff.mpr ⟨dd, hdV, rfl⟩

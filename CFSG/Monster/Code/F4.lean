@@ -19,10 +19,7 @@ namespace F4
 @[ext] theorem ext' {x y : F4} (h₁ : x.re = y.re) (h₂ : x.im = y.im) : x = y := by
   cases x; cases y; simp_all
 
-theorem ext_iff' {x y : F4} : x = y ↔ x.re = y.re ∧ x.im = y.im :=
-  ⟨fun h => h ▸ ⟨rfl, rfl⟩, fun h => ext' h.1 h.2⟩
-
-instance : DecidableEq F4 := fun _ _ => decidable_of_iff _ ext_iff'.symm
+instance : DecidableEq F4 := fun _ _ => decidable_of_iff _ CFSG.Monster.Code.F4.ext'_iff.symm
 
 private theorem ZMod2_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
 

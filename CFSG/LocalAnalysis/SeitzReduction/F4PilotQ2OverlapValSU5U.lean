@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapValSU5T
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapValSU4T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -155,7 +157,7 @@ theorem su5_blk_unitary {g : M5c} (hU : conjTr f4Frob g * (antidiag 5 : M5c) * g
   have e := congrFun (congrFun hU (Fin.castAdd 3 a)) (Fin.natAdd 3 b)
   rw [conjTr_mul_antidiag_mul_apply, Fin.sum_univ_five] at e
   rw [conjTr_mul_antidiag_mul_apply, Fin.sum_univ_two]
-  simp only [fin5_rev0, fin5_rev1, fin5_rev2, fin5_rev3, fin5_rev4, fin2_rev0, fin2_rev1] at e ⊢
+  simp only [CFSG.fin5_rev0, CFSG.fin5_rev1, CFSG.fin5_rev2, CFSG.fin5_rev3, CFSG.fin5_rev4, fin2_rev0, fin2_rev1] at e ⊢
   fin_cases a <;> fin_cases b <;> simp_all [su5Blk, antidiag]
 
 theorem su5_card_range_rhoU : Nat.card su5RhoU.range = 18 := by
@@ -305,8 +307,8 @@ theorem su5KUElt_surjective :
   have e23 := ex 2 3
   have e24 := ex 2 4
   have e34 := ex 3 4
-  simp only [Fin.sum_univ_five, fin5_rev0, fin5_rev1, fin5_rev2, fin5_rev3, fin5_rev4] at e23 e24
-  simp only [Fin.sum_univ_five, fin5_rev0, fin5_rev1, fin5_rev2, fin5_rev3, fin5_rev4] at e34
+  simp only [Fin.sum_univ_five, CFSG.fin5_rev0, CFSG.fin5_rev1, CFSG.fin5_rev2, CFSG.fin5_rev3, CFSG.fin5_rev4] at e23 e24
+  simp only [Fin.sum_univ_five, CFSG.fin5_rev0, CFSG.fin5_rev1, CFSG.fin5_rev2, CFSG.fin5_rev3, CFSG.fin5_rev4] at e34
   simp [antidiag, s32, s42, s33', s34', s43', s44', hdet] at e23 e24
   simp [antidiag, s33', s34', s43', s44'] at e34
   have r23 := f4c_eq_of_add_eq_zero _ _ e23
@@ -327,6 +329,6 @@ theorem su5_card_ker_rhoU : Nat.card su5RhoU.ker = 256 := by
 
 theorem su5_card_centralizer_u : Nat.card (Subgroup.centralizer ({su5U} : Set (SU f4Frob 5))) =
     4608 := by
-  rw [card_eq_card_ker_mul_card_range su5RhoU, su5_card_ker_rhoU, su5_card_range_rhoU]
+  rw [orth_card_eq_ker_mul_range su5RhoU, su5_card_ker_rhoU, su5_card_range_rhoU]
 
 end CFSG.SeitzReduction.F4Pilot

@@ -131,7 +131,7 @@ theorem sr629_centralizer_le_normalizer_F {p f : ℕ} (hp : p.Prime) (x : G) :
   have : Fact p.Prime := ⟨hp⟩
   intro g hg
   have h1 : g ∈ normalizer (smallRankD p x : Set G) :=
-    sr628_mem_normalizer_primeCore p (centralizer ({x} : Set G)) (Subgroup.le_normalizer hg)
+    SmallRankE3.fit3_mem_normalizer_primeCore p (centralizer ({x} : Set G)) (Subgroup.le_normalizer hg)
   have h2 : g ∈ normalizer (pCoreOf f (smallRankD p x) : Set G) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf f (smallRankD p x) h1
   exact sr629_mem_normalizer_smallRankOmega f (sr629_mem_normalizer_smallRankCenter h2)

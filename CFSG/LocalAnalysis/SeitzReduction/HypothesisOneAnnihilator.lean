@@ -45,10 +45,6 @@ theorem exists_list_prod_map_mul_annih {G ι : Type*} [Group G] {P M : Subgroup 
     rw [List.map_cons, List.prod_cons, hl, List.map_cons, List.prod_cons]
     group
 
-theorem height_add_annih {τ : Tag} (u v : Fin τ.rank → ℤ) :
-    height (u + v) = height u + height v := by
-  simp [height, Finset.sum_add_distrib]
-
 theorem heightSet_closed_annih {τ : Tag} (h : ℤ) :
     ∀ α ∈ {γ : Fin τ.rank → ℤ | IsRoot τ γ ∧ 0 < height γ ∧ h ≤ height γ},
       ∀ β ∈ {γ : Fin τ.rank → ℤ | IsRoot τ γ ∧ 0 < height γ ∧ h ≤ height γ},
@@ -436,7 +432,7 @@ theorem exists_mul_of_commute_annih {τ : Tag} {S A : Set (Fin τ.rank → ℤ)}
     by_cases hcond : γ ≠ δ ∧ IsRoot τ (γ + δ)
     · simp only [hlead]
       rw [ite_eq_left hcond]
-      exact pinnedX_mem_posUnipotent_annih hcond.2 (by rw [height_add_annih]; omega) _
+      exact pinnedX_mem_posUnipotent_annih hcond.2 (by rw [LieType.Chevalley.height_add]; omega) _
     · simp only [hlead]
       rw [ite_eq_right hcond]
       exact one_mem _
@@ -478,7 +474,7 @@ theorem exists_mul_of_commute_annih {τ : Tag} {S A : Set (Fin τ.rank → ℤ)}
     obtain ⟨hγL, hγ'⟩ := List.mem_filter.1 hγ
     rw [decide_eq_true_eq] at hγ'
     obtain ⟨-, -, h3⟩ := (hL γ).1 hγL
-    exact ⟨hγ'.2, by rw [height_add_annih]; omega⟩
+    exact ⟨hγ'.2, by rw [LieType.Chevalley.height_add]; omega⟩
   have hout : ∀ ε ∈ (L.filter fun γ => decide (γ ≠ δ ∧ IsRoot τ (γ + δ))).map fun γ => γ + δ,
       ε ∉ {γ : Fin τ.rank → ℤ | IsRoot τ γ ∧ 0 < height γ ∧ n + height δ + 1 ≤ height γ} :=
     fun ε hε => by
@@ -486,7 +482,7 @@ theorem exists_mul_of_commute_annih {τ : Tag} {S A : Set (Fin τ.rank → ℤ)}
     obtain ⟨hγL, -⟩ := List.mem_filter.1 hγ
     obtain ⟨-, -, h3⟩ := (hL γ).1 hγL
     rintro ⟨-, -, h⟩
-    rw [height_add_annih] at h
+    rw [LieType.Chevalley.height_add] at h
     omega
   have hzero := eq_zero_of_list_prod_mem_rootSpan_annih (K := K)
     (T := {γ : Fin τ.rank → ℤ | IsRoot τ γ ∧ 0 < height γ ∧ n + height δ + 1 ≤ height γ})

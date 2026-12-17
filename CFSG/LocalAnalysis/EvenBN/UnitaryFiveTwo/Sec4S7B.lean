@@ -13,12 +13,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {d : Data G} {K₀ : Subgroup G}
 
-theorem conj_conj_comm_of_commute {G : Type*} [Group G] {g g' : G} (hc : g * g' = g' * g)
-    (y : G) : g' * (g * y * g⁻¹) * g'⁻¹ = g * (g' * y * g'⁻¹) * g⁻¹ := by
-  calc g' * (g * y * g⁻¹) * g'⁻¹ = (g' * g) * y * (g' * g)⁻¹ := by group
-    _ = (g * g') * y * (g * g')⁻¹ := by rw [hc]
-    _ = g * (g' * y * g'⁻¹) * g⁻¹ := by group
-
 @[expose] noncomputable def Data.Cv₁ (h : d.Hyp) (hKU : d.KUnitary)
     (hf : d.IsUnitaryFactor K₀) : Subgroup G :=
   ModSplit.liftFixG d.D₂ d.Y (Data.Lam₁ h hKU hf)
@@ -105,7 +99,7 @@ theorem Data.Hyp.Lam₁_le_normalizer_Cv₂ :
         (h.tc_mono (Data.Lam₁_le_K₀ h hKU hf) hg')
       have e : g' * (g * x * g⁻¹) * g'⁻¹ * (g * x * g⁻¹)⁻¹ =
           g * (g' * x * g'⁻¹ * x⁻¹) * g⁻¹ := by
-        rw [conj_conj_comm_of_commute hc x]
+        rw [SignalizerFunctorTheorem.McBride.conj_comm_aux hc x]
         group
       rw [e]
       exact (mem_normalizer_iff.1 (h.Lam₁_le_normalizer_Y hKU hf hg) _).1 (hx'.2 g' hg')
@@ -121,7 +115,7 @@ theorem Data.Hyp.tcLam₁_le_normalizer_Cv₁ :
         (h.tc_mono (Data.Lam₁_le_K₀ h hKU hf) hg')
       have e : g * (g' * x * g'⁻¹) * g⁻¹ * (g' * x * g'⁻¹)⁻¹ =
           g' * (g * x * g⁻¹ * x⁻¹) * g'⁻¹ := by
-        rw [← conj_conj_comm_of_commute hc x]
+        rw [← SignalizerFunctorTheorem.McBride.conj_comm_aux hc x]
         group
       rw [e]
       exact (mem_normalizer_iff.1 (h.tcLam₁_le_normalizer_Y hKU hf hg') _).1 (hx'.2 g hg)

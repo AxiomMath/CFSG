@@ -12,6 +12,11 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
 public import CFSG.RankThree.PartOne.S12.Sec1511Y1
 public import CFSG.RankThree.PartOne.S12.Sec15Items
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -48,8 +53,8 @@ theorem Φ_sup {A B : Subgroup X} (hA : A ≤ σ.range) (hB : B ≤ σ.range) :
 theorem commutator_le_sup_self (A B : Subgroup X) : ⁅A, B⁆ ≤ A ⊔ B :=
   Subgroup.commutator_le.mpr fun a ha b hb => by
     rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right hb))
-      (inv_mem (mem_sup_left ha))) (inv_mem (mem_sup_right hb))
+    exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb))
+      (inv_mem (Subgroup.mem_sup_left ha))) (inv_mem (Subgroup.mem_sup_right hb))
 
 include hσ in
 theorem Φ_commutator {A B : Subgroup X} (hA : A ≤ σ.range) (hB : B ≤ σ.range) :
@@ -129,16 +134,6 @@ theorem card_eq_two_or_four_le (K : Type*) [Field K] [Finite K] [CharP K 2] :
   · right
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (k : ℕ) := Nat.pow_le_pow_right (by norm_num) h
-
-theorem card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem eq_three_of_dvd_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 6) : p = 3 := by
-  have h6 : p ∣ 2 * 3 := h
-  rcases (Nat.Prime.dvd_mul hp).mp h6 with h | h
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h) hp2
-  · exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h
 
 end Aux
 
@@ -249,7 +244,7 @@ theorem ggRCSLayer_frame {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [hX, sup_bot_eq, sup_assoc]
   rcases card_eq_two_or_four_le K with hK | hK
   ·
-    obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := K) hK
+    obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK
     have eS : ↥AG ≃* Equiv.Perm (Fin 3) := eA.trans e3
     have hO2 : CFSG.Assembly.pCoreOf 2 (ggRCSX φ.range (φ x)) = QG :=
       pCoreOf_eq_of_three_summands hX₃ hQ2 h1Q h2Q bot_le h12 (le_centralizer_bot _)
@@ -278,7 +273,7 @@ theorem ggRCSLayer_frame {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         hD eS hBq hBZ h3B
     · have hpA : ¬ p ∣ Nat.card AG := by
         rw [Nat.card_congr eS.toEquiv, card_perm_three]
-        exact fun h => hp3 (eq_three_of_dvd_six hp hp2 h)
+        exact fun h => hp3 (l6ke_prime_eq_three hp hp2 h)
       exact ggRCSLayer_of_three_summands hp hp2 hG₀M hM hQ2 hO2 (by rw [hX, sup_bot_eq]) h1Q
         h2Q bot_le h12 (le_centralizer_bot _) (le_centralizer_bot _) (fun h => absurd h hpA)
         (fun _ => ⟨hBq, hQB⟩) (ggRCSOmQuasiSummand_bot hp _)
@@ -287,7 +282,7 @@ theorem ggRCSLayer_frame {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       (CFSG.SeitzReduction.LinearPilot.isQuasisimple_specialLinearGroup_of_le le_rfl (Or.inr hK))
     have hAZ : center AG = ⊥ := by
       rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv eA.symm,
-        center_SL2_eq_bot_of_charTwo, Subgroup.map_bot]
+        ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]
     have hQA : QG ≤ ⁅QG ⊔ AG, QG ⊔ AG⁆ := by
       have h := Φ_mono (σ := σ) φ (rootRadical_le_commutator_leviFix h₁₂ h₁₃ h₂₃)
       rwa [Φ_commutator hσ φ (sup_le hRE hL₁E) (sup_le hRE hL₁E), Φ_sup hσ φ hRE hL₁E] at h

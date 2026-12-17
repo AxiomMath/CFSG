@@ -9,21 +9,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore
 
 open QuaternionGroup
 
-theorem exists_conj_mem_sylow_of_le {G : Type} [Group G] [Finite G] (S : Sylow 2 G)
-    {X D : Subgroup G} (hSX : (S : Subgroup G) ≤ X) (hDX : D ≤ X) (hD : IsPGroup 2 D) :
-    ∃ k ∈ X, ∀ d ∈ D, k * d * k⁻¹ ∈ (S : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 (D.subgroupOf X) := hD.of_equiv (Subgroup.subgroupOfEquivOfLe hDX).symm
-  obtain ⟨R, hR⟩ := hp.exists_le_sylow
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq X R (S.subtype hSX)
-  refine ⟨k, k.2, fun d hd => ?_⟩
-  have h1 : (⟨d, hDX hd⟩ : X) ∈ (R : Subgroup X) := hR (Subgroup.mem_subgroupOf.mpr hd)
-  have h2 : (k : X) * ⟨d, hDX hd⟩ * k⁻¹ ∈ ((S.subtype hSX : Sylow 2 X) : Subgroup X) := by
-    rw [← hk, Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ h1
-  rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf] at h2
-  simpa using h2
-
 namespace PartC
 
 variable {G : Type} [Group G] {T Q P₁ : Subgroup G} {e u y : G} {N : ℕ}

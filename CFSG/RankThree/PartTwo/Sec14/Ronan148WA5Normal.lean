@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148JNA6
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec4.Ronan148VL37
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,17 +29,6 @@ theorem noNormal3_congr {W W' : Type*} [Group W] [Group W'] (e : W ≃* W') (h :
     Subgroup.card_map_of_injective e.symm.injective
   have h0 := h _ hN' (by rwa [hc])
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.symm.injective).mp h0
-
-theorem eq_one_of_pow_three_of_not_dvd {W : Type*} [Group W] [Finite W] {N : Subgroup W}
-    (hN3 : ¬ 3 ∣ Nat.card N) {n : W} (hn : n ∈ N) (h3 : n ^ 3 = 1) : n = 1 := by
-  have hd : orderOf n ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exfalso
-    apply hN3
-    have h1 : orderOf (⟨n, hn⟩ : ↥N) = 3 := by rw [Subgroup.orderOf_mk, h]
-    rw [← h1]
-    exact orderOf_dvd_natCard _
 
 theorem card_normal_of_isTripleCover {W S : Type*} [Group W] [Group S] [Finite W]
     [IsSimpleGroup S] (h : Sec4.IsTripleCover W S) (N : Subgroup W) [hN : N.Normal] :
@@ -131,18 +124,6 @@ theorem noNormal3_of_commute_sup {W : Type*} [Group W] [Finite W] {K₁ K₂ : S
   refine eq_one_of_pow_three_of_not_dvd hN3 hn ?_
   rw [(Commute.mul_pow hxy 3), hx3, hy3, one_mul]
 
-theorem pow_three_eq_one_of_mem_center {W : Type*} [Group W]
-    (hZ : Nat.card (Subgroup.center W) = 3) {z : W} (hz : z ∈ Subgroup.center W) : z ^ 3 = 1 := by
-  have : Finite (Subgroup.center W) := Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
-  have h1 := orderOf_dvd_natCard (⟨z, hz⟩ : ↥(Subgroup.center W))
-  rw [hZ] at h1
-  have h2 := orderOf_dvd_iff_pow_eq_one.mp h1
-  simpa using congrArg Subtype.val h2
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
-  decide
-
 theorem noNormal3_of_isCentralProductA6Covers {W : Type*} [Group W] [Finite W]
     (h : IsCentralProductA6Covers W) : NoNormal3 W := by
   obtain ⟨U, V, hUn, hVn, hUV, hc, -, hU, hV⟩ := h
@@ -152,17 +133,17 @@ theorem noNormal3_of_isCentralProductA6Covers {W : Type*} [Group W] [Finite W]
     exact this
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have h3 : 3 ∣ Nat.card (alternatingGroup (Fin 6)) := by
-    rw [card_alternatingGroup_six]; norm_num
+    rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num
   exact noNormal3_of_commute_sup hUn hVn hUV hcomm (noNormal3_of_isTripleCover h3 hU)
-    (noNormal3_of_isTripleCover h3 hV) (fun z hz => pow_three_eq_one_of_mem_center hU.1 hz)
-    (fun z hz => pow_three_eq_one_of_mem_center hV.1 hz)
+    (noNormal3_of_isTripleCover h3 hV) (fun z hz => cover_cube_center hU.1 hz)
+    (fun z hz => cover_cube_center hV.1 hz)
 
 theorem noNormal3_alternating_five_sq :
     NoNormal3 (alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) := by
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 :=
     KFacts.KS14.card_alternatingGroup_five_seven_ten.1
-  have hZ := Ronan148J.center_alternatingGroup_five_eq_bot
+  have hZ := center_alt_five
   intro N hN hN3
   have hslice : ∀ f : alternatingGroup (Fin 5) →* alternatingGroup (Fin 5) ×
       alternatingGroup (Fin 5), Function.Injective f → N.comap f = ⊥ := by
@@ -224,7 +205,7 @@ theorem noNormal3_of_isTripleCover_ON {W : Type*} [Group W]
     [Finite W] (h : Sec4.IsTripleCover W CFSG.Blueprint.NativeSporadic.ON) : NoNormal3 W := by
   have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.ON := CFSG.Sporadic.ON.isSimpleGroup_ON
   refine noNormal3_of_isTripleCover ?_ h
-  rw [CFSG.Sporadic.ON.card_ON]
+  rw [CFSG.Sporadic.ON.card_ON_eq]
   norm_num
 
 theorem noNormal3_alternatingGroup_seven : NoNormal3 (alternatingGroup (Fin 7)) := by
@@ -266,3 +247,41 @@ theorem center_eq_bot_of_isSimpleGroup_of_nine_dvd {W : Type*} [Group W] [Finite
       norm_num at h9
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148W
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Liebeck1515
+open CFSG
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+open scoped commutatorElement
+
+public theorem noNormal3_of_isA6CoverTimesA5 {W : Type*} [Group W] [Finite W]
+    (h : IsA6CoverTimesA5 W) : Ronan148W.NoNormal3 W := by
+  obtain ⟨U, V, hUn, hVn, hint, hsup, hU, ⟨ψ⟩⟩ := h
+  have hcomm : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u := fun u hu v hv => by
+    have h1 : ⁅u, v⁆ ∈ U ⊓ V :=
+      (Subgroup.commutator_le_inf U V) (Subgroup.commutator_mem_commutator hu hv)
+    rw [hint, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
+    exact h1
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
+  have h3 : 3 ∣ Nat.card (alternatingGroup (Fin 6)) := by
+    rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
+    norm_num
+  have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 :=
+    KFacts.KS14.card_alternatingGroup_five_seven_ten.1
+  have hV : Ronan148W.NoNormal3 V :=
+    Ronan148W.noNormal3_congr ψ.symm
+      (Ronan148W.noNormal3_of_isSimpleGroup (by rw [h60]; norm_num))
+  have hcen : Subgroup.center V = ⊥ := by
+    have hmap := Subgroup.map_center_eq ψ
+    rw [center_alt_five] at hmap
+    exact (Subgroup.map_eq_bot_iff_of_injective _ ψ.injective).mp hmap
+  refine Ronan148W.noNormal3_of_commute_sup hUn hVn hsup hcomm
+    (Ronan148W.noNormal3_of_isTripleCover h3 hU) hV
+    (fun z hz => cover_cube_center hU.1 hz) fun z hz => ?_
+  rw [hcen, Subgroup.mem_bot] at hz
+  rw [hz, one_pow]
+
+end CFSG.RankThree.PartTwo.Sec15.Liebeck1515

@@ -31,6 +31,12 @@ public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.LinearAlgebra.GeneralLinearGroup.AlgEquiv
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.TensorProduct.Tower
+import CFSG.Mathlib.RepresentationTheory.Irreducible
+import CFSG.Mathlib.RepresentationTheory.Subrepresentation
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -79,16 +85,6 @@ public theorem CFSG.subgroupNormalizerIn_le_normalizer (U : Subgroup G) (H : Set
     subgroupNormalizerIn U H ≤ Subgroup.normalizer H := by
   intro x hx
   exact (mem_subgroupNormalizerIn.mp hx).1
-
-public theorem CFSG.subgroupNormalizerIn_le (U : Subgroup G) (H : Set G) :
-    subgroupNormalizerIn U H ≤ U := by
-  intro x hx
-  exact (mem_subgroupNormalizerIn.mp hx).2
-
-public theorem CFSG.le_subgroupNormalizerIn {U H : Subgroup G} (hHU : H ≤ U) :
-    H ≤ subgroupNormalizerIn U (H : Set G) := by
-  intro x hx
-  exact mem_subgroupNormalizerIn.mpr ⟨Subgroup.le_normalizer hx, hHU hx⟩
 
 public theorem CFSG.thompsonSubgroup_le (S : Subgroup G) :
     thompsonSubgroup (G := G) S ≤ S := by
@@ -167,35 +163,13 @@ public theorem CFSG.thompsonSubgroup_top_map_subtype (S : Subgroup G) :
       _ ≤ (thompsonSubgroup (G := S) (⊤ : Subgroup S)).map S.subtype := by
         exact Subgroup.map_mono (le_sSup hAin)
 
-public theorem CFSG.centerIn_top_map_subtype (S : Subgroup G) (H : Subgroup S) :
-    (centerIn (G := S) H).map S.subtype = centerIn (G := G) (H.map S.subtype) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hyH : y ∈ H := hy.1
-    have hyC : y ∈ Subgroup.centralizer (H : Set S) := hy.2
-    refine ⟨Subgroup.mem_map_of_mem S.subtype hyH, ?_⟩
-    show ∀ h ∈ (H.map S.subtype : Set G), h * S.subtype y = S.subtype y * h
-    intro z hz
-    rcases Subgroup.mem_map.mp hz with ⟨w, hw, rfl⟩
-    exact congrArg S.subtype ((Subgroup.mem_centralizer_iff.mp hyC) _ hw)
-  · intro hx
-    rcases Subgroup.mem_map.mp hx.1 with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr ⟨y, ⟨hy, ?_⟩, rfl⟩
-    have hxC : S.subtype y ∈ Subgroup.centralizer (H.map S.subtype : Set G) := hx.2
-    show ∀ h ∈ (H : Set S), h * y = y * h
-    intro z hz
-    have hzmap : S.subtype z ∈ H.map S.subtype := Subgroup.mem_map_of_mem S.subtype hz
-    exact S.subtype_injective <| by
-      simpa using (Subgroup.mem_centralizer_iff.mp hxC) _ hzmap
-
 public theorem CFSG.thompsonCenter_top_map_subtype (S : Subgroup G) :
     (thompsonCenter (G := S) (⊤ : Subgroup S)).map S.subtype = thompsonCenter (G := G) S := by
   calc
     (thompsonCenter (G := S) (⊤ : Subgroup S)).map S.subtype
         = (centerIn (G := S) (thompsonSubgroup (G := S) (⊤ : Subgroup S))).map S.subtype := rfl
     _ = centerIn (G := G) ((thompsonSubgroup (G := S) (⊤ : Subgroup S)).map S.subtype) :=
-      centerIn_top_map_subtype S (thompsonSubgroup (G := S) (⊤ : Subgroup S))
+      Glauberman.centerIn_top_map_subtype S (thompsonSubgroup (G := S) (⊤ : Subgroup S))
     _ = thompsonCenter (G := G) S := by
       rw [thompsonSubgroup_top_map_subtype]
       rfl
@@ -541,12 +515,6 @@ public theorem CFSG.thompsonSubgroup_eq_of_le [Finite G]
         thompsonAbelianSubgroups_mem_of_le (G := G) hR_le_P hA
           ((le_sSup hA).trans hJP_le_R)
 
-public theorem CFSG.thompsonCenter_eq_of_le [Finite G]
-    {P R : Subgroup G} (hR_le_P : R ≤ P)
-    (hJP_le_R : thompsonSubgroup (G := G) P ≤ R) :
-    thompsonCenter (G := G) R = thompsonCenter (G := G) P := by
-  rw [thompsonCenter, thompsonCenter, thompsonSubgroup_eq_of_le (G := G) hR_le_P hJP_le_R]
-
 public theorem CFSG.thompsonAbelianSubgroups_centralizer_eq [Finite G]
     {P A : Subgroup G} (hA : A ∈ thompsonAbelianSubgroups (G := G) P) :
     subgroupCentralizerIn P A = A := by
@@ -855,19 +823,6 @@ public theorem CFSG.thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot [F
         exact A.mul_mem hcomm hba
       simpa [mul_assoc] using this
 
-public theorem CFSG.commutator_lt_self_of_isSolvable_local (M : Subgroup G)
-    [Group.IsSolvable (↥M)] [Nontrivial (↥M)] : ⁅M, M⁆ < M := by
-  have hlt : commutator (↥M) < (⊤ : Subgroup (↥M)) :=
-    Group.IsSolvable.commutator_lt_top_of_nontrivial (G := ↥M)
-  have hlt' :
-      (commutator (↥M)).map M.subtype < (⊤ : Subgroup (↥M)).map M.subtype := by
-    exact
-      (Subgroup.map_subtype_lt_map_subtype (G' := M) (H := commutator (↥M))
-        (K := (⊤ : Subgroup (↥M)))).mpr hlt
-  have htop_map : (⊤ : Subgroup (↥M)).map M.subtype = M := by
-    simpa [MonoidHom.range_eq_map] using (M.range_subtype : M.subtype.range = M)
-  simpa [Subgroup.map_subtype_commutator, htop_map] using hlt'
-
 public theorem CFSG.replacementCommChain_two_ne_bot_of_not_normalizer [Finite G]
     {P B A : Subgroup G}
     (hA : A ∈ thompsonAbelianSubgroups (G := G) P) (hB_le_P : B ≤ P)
@@ -880,9 +835,6 @@ public theorem CFSG.replacementCommChain_two_ne_bot_of_not_normalizer [Finite G]
       (G := G) (P := P) (A := A) (B := B) hA hB_le_P).2 <| by
         simpa [replacementCommChain_succ, replacementCommChain_zero] using htwo_bot
 
-
-public lemma CFSG.card_odd_finite {G : Type*} (ho : Odd (Nat.card G)) : Finite G :=
-  Nat.finite_of_card_ne_zero (Nat.ne_of_odd_add ho)
 
 end
 
@@ -898,7 +850,7 @@ public def CFSG.HasQuadraticMinimalPolynomial (F V : Type*) [Field F]
     [AddCommGroup V] [Module F V] (T : V →ₗ[F] V) : Prop :=
   (minpoly F T).natDegree = 2
 
-private theorem CFSG.hasQuadraticMinimalPolynomial_conj
+public theorem CFSG.hasQuadraticMinimalPolynomial_conj
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     (e : V ≃ₗ[F] V) (T : V →ₗ[F] V) :
     HasQuadraticMinimalPolynomial F V (e.conj T) ↔
@@ -924,23 +876,6 @@ minimal polynomial. -/
     Function.Injective ρ → PStableRepresentation p ρ
 
 /-! ## Chapter 6, §2: coprime automorphisms and invariant Sylow subgroups -/
-
-private theorem CFSG.isPGroup_of_isHallSubgroup_singleton
-    {G : Type*} [Group G] [Finite G] {P : Subgroup G} {p : ℕ} [Fact p.Prime]
-    (hP : IsHallSubgroup ({⟨p, Fact.out⟩} : Set Nat.Primes) P) :
-    IsPGroup p P := by
-  -- Source: adapted from `FeitThompson/BGsection3/theorem_3_6.lean`.
-  rw [IsPGroup.iff_card]
-  have hcard_ne_zero : Nat.card P ≠ 0 := Nat.card_pos.ne'
-  refine ⟨(Nat.card P).primeFactorsList.length, ?_⟩
-  rw [← List.prod_replicate, ← List.eq_replicate_of_mem ?_,
-    Nat.prod_primeFactorsList hcard_ne_zero]
-  intro q hq
-  obtain ⟨hq_prime, hq_dvd⟩ := (Nat.mem_primeFactorsList hcard_ne_zero).mp hq
-  let q' : Nat.Primes := ⟨q, hq_prime⟩
-  have hq_mem : q' ∈ ({⟨p, Fact.out⟩} : Set Nat.Primes) :=
-    hP.p_in_pi_of_p_dvd_card q' hq_dvd
-  simpa [q'] using congrArg Subtype.val hq_mem
 
 public theorem CFSG.coprime_card_of_isPiGroup_compl
     {G A : Type*} [Group G] [Finite G] [Group A] [Finite A]
@@ -969,7 +904,7 @@ public theorem CFSG.exists_invariant_sylow_of_pi_complement_action
     exists_isHallSubgroup_isInvariant (G := G) (A := A) hGsolv hcoprime πp
   have hHp : IsPGroup p H := by
     simpa [πp] using
-      isPGroup_of_isHallSubgroup_singleton (G := G) (P := H) (p := p) hHhall
+      CFSG.isPGroup_of_isHallSubgroup_singleton (G := G) (P := H) (p := p) hHhall
   have hp_not_dvd_index : ¬ p ∣ H.index := by
     intro hp_dvd
     exact (hHhall.p_in_pi_of_p_dvd_index ⟨p, Fact.out⟩ hp_dvd) (by
@@ -1029,59 +964,6 @@ public instance CFSG.ChiefFactor.subgroupOfNormal {G : Type*} [Group G] (cf : Ch
     (cf.V.subgroupOf cf.U).Normal :=
   cf.isChief.normal_K.subgroupOf cf.U
 
-
-/-- Source: adapted from
-`FeitThompson/ChiefFactors/BaerCore.lean: chiefFactor_quotient_minimal`. -/
-public theorem CFSG.chiefFactor_quotient_minimal_local
-    {G : Type*} [Group G] (cf : ChiefFactor G) :
-    letI : cf.V.Normal := cf.isChief.normal_K
-    let π : G →* G ⧸ cf.V := QuotientGroup.mk' cf.V
-    let Uq : Subgroup (G ⧸ cf.V) := cf.U.map π
-    Uq.Normal ∧ Uq ≠ ⊥ ∧
-      (∀ K : Subgroup (G ⧸ cf.V), K.Normal → K ≤ Uq → K ≠ ⊥ → K = Uq) := by
-  classical
-  have : cf.V.Normal := cf.isChief.normal_K
-  let π : G →* G ⧸ cf.V := QuotientGroup.mk' cf.V
-  let Uq : Subgroup (G ⧸ cf.V) := cf.U.map π
-  have hUq_ne_bot : Uq ≠ ⊥ := by
-    intro hbot
-    have hle : cf.U ≤ π.ker := (Subgroup.map_eq_bot_iff (f := π) (H := cf.U)).1 hbot
-    have hle' : cf.U ≤ cf.V := by
-      simpa [π, QuotientGroup.ker_mk'] using hle
-    have : cf.U = cf.V := le_antisymm hle' cf.isChief.lt.le
-    exact (ne_of_lt cf.isChief.lt) this.symm
-  have : Uq.Normal := cf.isChief.normal_H.map π (QuotientGroup.mk'_surjective cf.V)
-  refine ⟨inferInstance, hUq_ne_bot, ?_⟩
-  intro K hKnorm hKUq hK_ne_bot
-  have hKcomap_norm : (K.comap π).Normal := hKnorm.comap π
-  have hV_le_comap : cf.V ≤ K.comap π := by
-    intro v hv
-    have hv1 : π v = 1 := (QuotientGroup.eq_one_iff (N := cf.V) v).2 hv
-    simp [hv1]
-  have hcomap_le_U : K.comap π ≤ cf.U := by
-    have : K.comap π ≤ Uq.comap π := Subgroup.comap_mono hKUq
-    have hUq_comap : Uq.comap π = cf.U := by
-      have : (cf.U.map π).comap π = cf.U ⊔ π.ker := Subgroup.comap_map_eq (f := π) (H := cf.U)
-      simpa [Uq, π, QuotientGroup.ker_mk', sup_eq_left.2 cf.isChief.lt.le] using this
-    simpa [hUq_comap] using this
-  rcases cf.isChief.is_maximal (K.comap π) hKcomap_norm hV_le_comap hcomap_le_U with hKV | hKU
-  · have hKbot : K = ⊥ := by
-      have hmap : (K.comap π).map π = K :=
-        Subgroup.map_comap_eq_self_of_surjective (f := π) (QuotientGroup.mk'_surjective cf.V) K
-      have hVmap_bot : cf.V.map π = ⊥ := by
-        apply (Subgroup.map_eq_bot_iff (f := π) (H := cf.V)).2
-        simp [π, QuotientGroup.ker_mk']
-      calc
-        K = (K.comap π).map π := by simp [hmap]
-        _ = cf.V.map π := by simp [hKV]
-        _ = ⊥ := hVmap_bot
-    exact (hK_ne_bot hKbot).elim
-  · have hmap : (K.comap π).map π = K :=
-      Subgroup.map_comap_eq_self_of_surjective (f := π) (QuotientGroup.mk'_surjective cf.V) K
-    calc
-      K = (K.comap π).map π := by simp [hmap]
-      _ = cf.U.map π := by simp [hKU]
-      _ = Uq := by simp [Uq]
 
 
 /-- Gorenstein, Chapter 6, Theorem 3.2, special case `O_{p'}(G)=1`: if `G` is finite
@@ -1531,7 +1413,7 @@ public theorem CFSG.eq_one_of_pStable_square_zero
     rw [hrpoly, hr_eq_two]
     simp [Polynomial.natDegree_pow, hXdeg]
 
-private theorem CFSG.square_zero_of_quadratic_pElement_representation
+public theorem CFSG.square_zero_of_quadratic_pElement_representation
     {F G V : Type*} [Field F] [Group G]
     [AddCommGroup V] [Module F V] {p : ℕ} [Fact p.Prime] [CharP F p]
     (ρ : Representation F G V) {g : G} (hg : IsPElement (p := p) g)
@@ -1552,7 +1434,7 @@ private theorem CFSG.square_zero_of_quadratic_pElement_representation
     simpa [hrpoly, hr_eq_two] using hroot
   simpa [Polynomial.aeval_sub, Polynomial.aeval_X, Polynomial.aeval_C, pow_two] using hroot'
 
-private theorem CFSG.hasQuadraticMinimalPolynomial_of_square_zero_of_ne_one
+public theorem CFSG.hasQuadraticMinimalPolynomial_of_square_zero_of_ne_one
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     (T : Module.End F V) (hSq : (T - 1) ^ 2 = 0) (hne : T ≠ 1) :
     HasQuadraticMinimalPolynomial F V T := by
@@ -1606,64 +1488,24 @@ private theorem CFSG.hasQuadraticMinimalPolynomial_of_square_zero_of_ne_one
   have hdeg_eq : (minpoly F T).natDegree = 2 := by omega
   exact hdeg_eq
 
-private theorem CFSG.square_zero_of_kerRepresentation
+public theorem CFSG.square_zero_of_kerRepresentation
     {F G V : Type*} [Field F] [Group G] [AddCommGroup V] [Module F V]
     (ρ : Representation F G V) (g : G) (hSq : (ρ g - 1) ^ 2 = 0) :
     ((Theory.Representation.kerRepresentation ρ) (QuotientGroup.mk' ρ.ker g) - 1) ^ 2 = 0 := by
   change (ρ g - 1) ^ 2 = 0
   exact hSq
 
-private theorem CFSG.square_zero_of_extendScalars
-    {F F' V : Type*} [Field F] [Field F'] [Algebra F F']
-    [AddCommGroup V] [Module F V] (T : Module.End F V)
-    (hSq : (T - 1) ^ 2 = 0) :
-    (T.baseChange F' - 1 : Module.End F' (F' ⊗[F] V)) ^ 2 = 0 := by
-  have hbase :
-      ((T - 1) ^ 2).baseChange F' =
-        (T.baseChange F' - 1 : Module.End F' (F' ⊗[F] V)) ^ 2 := by
-    rw [LinearMap.baseChange_pow, LinearMap.baseChange_sub, LinearMap.baseChange_one]
-  simpa [hbase] using congrArg (fun S : Module.End F V => S.baseChange F') hSq
 
-private theorem CFSG.square_zero_of_quotientRepresentation
-    {F G V : Type*} [Field F] [Group G] [AddCommGroup V] [Module F V]
-    (ρ : Representation F G V) (M : Subrepresentation ρ) (g : G)
-    (hSq : (ρ g - 1) ^ 2 = 0) :
-    ((Representation.quotient ρ M.toSubmodule M.apply_mem_toSubmodule) g - 1) ^ 2 = 0 := by
-  let τ : Representation F G (V ⧸ M.toSubmodule) :=
-    Representation.quotient ρ M.toSubmodule M.apply_mem_toSubmodule
-  have hle :
-      M.toSubmodule ≤ M.toSubmodule.comap (ρ g - 1) := by
-    intro v hv
-    change ρ g v - v ∈ M.toSubmodule
-    exact M.toSubmodule.sub_mem (M.apply_mem_toSubmodule g hv) hv
-  have hminus :
-      τ g - 1 = M.toSubmodule.mapQ M.toSubmodule (ρ g - 1) hle := by
-    ext v
-    simp [τ, Representation.quotient_apply, LinearMap.sub_apply]
-  rw [hminus, ← Submodule.mapQ_pow (p := M.toSubmodule) (f := ρ g - 1) (h := hle) (k := 2)]
-  simp [hSq]
-
-
-private theorem CFSG.square_zero_of_subrepresentation
-    {F G V : Type*} [Field F] [Group G] [AddCommGroup V] [Module F V]
-    (ρ : Representation F G V) (W : Subrepresentation ρ) (g : G)
-    (hSq : (ρ g - 1) ^ 2 = 0) :
-    ((W.toRepresentation : Representation F G W.toSubmodule) g - 1) ^ 2 = 0 := by
-  ext v
-  have hv := congrArg (fun T : Module.End F V => T (v : V)) hSq
-  simpa [Subrepresentation.toRepresentation, LinearMap.sub_apply,
-    Module.End.mul_eq_comp, pow_two] using hv
-
-private theorem CFSG.square_zero_of_subrepresentation_quotient
+public theorem CFSG.square_zero_of_subrepresentation_quotient
     {F G V : Type*} [Field F] [Group G] [AddCommGroup V] [Module F V]
     (ρ : Representation F G V) (W : Subrepresentation ρ)
     (M : Subrepresentation W.toRepresentation) (g : G)
     (hSq : (ρ g - 1) ^ 2 = 0) :
     ((Representation.quotient W.toRepresentation M.toSubmodule M.apply_mem_toSubmodule) g - 1) ^ 2 = 0 := by
-  exact square_zero_of_quotientRepresentation W.toRepresentation M g
-    (square_zero_of_subrepresentation ρ W g hSq)
+  exact CFSG.square_zero_of_quotientRepresentation W.toRepresentation M g
+    (CFSG.square_zero_of_subrepresentation ρ W g hSq)
 
-private theorem CFSG.isPGroup_of_closure_singleton_eq_top_of_isPElement
+public theorem CFSG.isPGroup_of_closure_singleton_eq_top_of_isPElement
     {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] {g : G}
     (hgen : Subgroup.closure ({g} : Set G) = ⊤) (hg : IsPElement (p := p) g) :
     IsPGroup p G := by
@@ -1680,394 +1522,6 @@ private theorem CFSG.isPGroup_of_closure_singleton_eq_top_of_isPElement
     exact dvd_trans hdiv_order (by simp [hk])
   rcases (Nat.dvd_prime_pow (Fact.out : Nat.Prime p)).1 hdiv_pow with ⟨m, _hmle, hm⟩
   exact ⟨m, hm⟩
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem CFSG.exists_visible_irreducible_subquotient_of_not_isPGroup
-    {F G V : Type*} [Field F] [IsAlgClosed F] [Group G] [Finite G]
-    {p : ℕ} [Fact p.Prime] [CharP F p]
-    [AddCommGroup V] [Module F V] [FiniteDimensional F V]
-    (ρ : Representation F G V) (hρ_faithful : Function.Injective ρ)
-    (hnot_pgroup : ¬ IsPGroup p G) :
-    ∃ (W : Subrepresentation ρ) (M : Subrepresentation W.toRepresentation) (g : G),
-      Representation.IsIrreducible
-        (Representation.quotient W.toRepresentation M.toSubmodule M.apply_mem_toSubmodule) ∧
-      (Representation.quotient W.toRepresentation M.toSubmodule M.apply_mem_toSubmodule) g ≠ 1 := by
-  -- Gorenstein's composition-factor choice.  Since `G` is not a `p`-group,
-  -- choose a prime-order element of order `q ≠ p`; over the algebraic closure
-  -- its action has a non-`1` eigenvalue on some vector.  The cyclic
-  -- subrepresentation generated by that vector has a maximal subrepresentation
-  -- avoiding the generator, and the corresponding simple quotient still sees
-  -- that prime-order element nontrivially.
-  classical
-  have hnot_orderOf :
-      ¬ ∀ g : G, ∃ k : ℕ, orderOf g = p ^ k := by
-    intro h
-    exact hnot_pgroup ((IsPGroup.iff_orderOf (p := p) (G := G)).2 h)
-  push Not at hnot_orderOf
-  rcases hnot_orderOf with ⟨g, hg_not_p_power⟩
-  have hg_visible : ρ g ≠ 1 := by
-    intro hgρ
-    have hg_eq_one : g = 1 := hρ_faithful (by simpa using hgρ)
-    exact hg_not_p_power 0 (by simp [hg_eq_one])
-  -- The remaining construction is the standard composition-factor step:
-  -- use an eigenvector of `ρ g` with eigenvalue different from `1`, take the
-  -- cyclic subrepresentation it generates, and then a simple quotient of that
-  -- cyclic module in which the generator survives.
-  have hcard_not_pow : ¬ ∃ n : ℕ, Nat.card G = p ^ n := by
-    intro hcard
-    exact hnot_pgroup ((IsPGroup.iff_card (p := p) (G := G)).2 hcard)
-  have hcard_ne_one : Nat.card G ≠ 1 := by
-    intro h1
-    apply hcard_not_pow
-    exact ⟨0, by simpa using h1⟩
-  have hexists_q_ne_p :
-      ∃ q : ℕ, q.Prime ∧ q ∣ Nat.card G ∧ q ≠ p := by
-    by_contra hcontra
-    push Not at hcontra
-    apply hcard_not_pow
-    refine ⟨(Nat.card G).primeFactorsList.length, ?_⟩
-    apply Nat.eq_prime_pow_of_unique_prime_dvd (Nat.card_pos.ne')
-    intro d hd_prime hd_dvd
-    exact hcontra d hd_prime hd_dvd
-  obtain ⟨q, hq_prime, hq_dvd_card, hq_ne_p⟩ := hexists_q_ne_p
-  let : Fintype G := Fintype.ofFinite G
-  let : Fact q.Prime := ⟨hq_prime⟩
-  obtain ⟨a, ha_order⟩ := exists_prime_orderOf_dvd_card q (by
-    simpa [Nat.card_eq_fintype_card] using hq_dvd_card)
-  have ha_visible : ρ a ≠ 1 := by
-    intro hρa
-    have ha_eq_one : a = 1 := hρ_faithful (by simpa using hρa)
-    have : q = 1 := by simpa [ha_eq_one] using ha_order.symm
-    exact hq_prime.ne_one this
-  have ha_pow : (ρ a) ^ q = 1 := by
-    simpa [ha_order, MonoidHom.map_pow] using congrArg ρ (pow_orderOf_eq_one a)
-  have hq_ne_zero : (q : F) ≠ 0 := by
-    exact CharP.cast_ne_zero_of_ne_of_prime (R := F) hq_prime (by simpa using hq_ne_p.symm)
-  let : NeZero (q : F) := ⟨hq_ne_zero⟩
-  have hρa_semisimple : Module.End.IsSemisimple (ρ a) := by
-    have h_sep : (Polynomial.X ^ q - (1 : Polynomial F)).Separable := by
-      rw [Polynomial.X_pow_sub_one_separable_iff]
-      exact hq_ne_zero
-    have h_aeval : Polynomial.aeval (ρ a) (Polynomial.X ^ q - (1 : Polynomial F)) = 0 := by
-      simp [ha_pow]
-    exact Module.End.isSemisimple_of_squarefree_aeval_eq_zero h_sep.squarefree h_aeval
-  have h_sub_semisimple : Module.End.IsSemisimple (ρ a - 1) := by
-    simpa using
-      (Module.End.isSemisimple_sub_algebraMap_iff (f := ρ a) (μ := (1 : F))).2 hρa_semisimple
-  have h_has_eigen_ne_one : ∃ μ : F, Module.End.HasEigenvalue (ρ a) μ ∧ μ ≠ 1 := by
-    by_contra hcontra
-    push Not at hcontra
-    have hsub_zero : ρ a - 1 = 0 := by
-      rw [Module.End.IsSemisimple.eq_zero_iff_forall_eigenvalue (f := ρ a - 1) h_sub_semisimple]
-      intro μ hμ
-      rcases hμ.exists_hasEigenvector with ⟨v, hv⟩
-      have hv_eq : (ρ a - 1) v = μ • v := hv.apply_eq_smul
-      have hρv : ρ a v = (μ + 1) • v := by
-        calc
-          ρ a v = (ρ a - 1) v + v := by
-            simp [LinearMap.sub_apply]
-          _ = μ • v + v := by rw [hv_eq]
-          _ = (μ + 1) • v := by
-            rw [add_smul, one_smul]
-      have hμp1 : Module.End.HasEigenvalue (ρ a) (μ + 1) := by
-        refine Module.End.hasEigenvalue_of_hasEigenvector (x := v) ?_
-        rw [Module.End.hasEigenvector_iff]
-        constructor
-        · rw [Module.End.mem_eigenspace_iff]
-          simpa using hρv
-        · exact (Module.End.hasEigenvector_iff.mp hv).2
-      have hμp1_eq_one : μ + 1 = 1 := hcontra (μ + 1) hμp1
-      have hμp1_eq_zero_add : μ + 1 = (0 : F) + 1 := by
-        simpa using hμp1_eq_one
-      exact add_right_cancel hμp1_eq_zero_add
-    have hρa_eq_one : ρ a = 1 := by
-      simpa using sub_eq_zero.mp hsub_zero
-    exact ha_visible hρa_eq_one
-  rcases h_has_eigen_ne_one with ⟨μ, hμ_eigen, hμ_ne_one⟩
-  rcases hμ_eigen.exists_hasEigenvector with ⟨v, hv_eigen⟩
-  have hv_ne_zero : v ≠ 0 := (Module.End.hasEigenvector_iff.mp hv_eigen).2
-  let vm : ρ.asModule := (ρ.asModuleEquiv.symm v)
-  let mCyc : Submodule (MonoidAlgebra F G) ρ.asModule := Submodule.span (MonoidAlgebra F G) {vm}
-  let W : Subrepresentation ρ := Subrepresentation.ofSubmodule' mCyc
-  let Wsub : Submodule (MonoidAlgebra F G) ρ.asModule :=
-    (Subrepresentation.subrepresentationSubmoduleOrderIso (ρ := ρ)) W
-  have hv_mem_W : vm ∈ W.asSubmodule := by
-    change vm ∈ mCyc
-    exact Submodule.subset_span (by simp [vm])
-  have hv_mem_W0 : v ∈ W.toSubmodule := by
-    have hvm : vm ∈ W.toSubmodule :=
-      Subrepresentation.mem_asSubmodule_iff.mp hv_mem_W
-    have hvm_eq : vm = v := by
-      rfl
-    rw [hvm_eq] at hvm
-    exact hvm
-  have hW_ne_bot : W ≠ ⊥ := by
-    intro hW_bot
-    have hvbot : v ∈ (⊥ : Subrepresentation ρ).toSubmodule := by
-      rw [← hW_bot]
-      exact hv_mem_W0
-    change v ∈ (⊥ : Submodule F V) at hvbot
-    exact hv_ne_zero (by simpa using hvbot)
-  let wv : W.toRepresentation.asModule :=
-    ⟨vm, Subrepresentation.mem_asSubmodule_iff.mp hv_mem_W⟩
-  let wv0 : W.toSubmodule := ⟨v, hv_mem_W0⟩
-  have hsmul_wv (c : MonoidAlgebra F G) :
-      ((W.toRepresentation.asModuleEquiv
-          (c • wv : W.toRepresentation.asModule) : W.toSubmodule) : V) =
-        ρ.asModuleEquiv (c • vm) := by
-    induction c using MonoidAlgebra.induction_linear with
-    | zero =>
-        simp [wv]
-    | add r s hr hs =>
-        rw [add_smul, add_smul]
-        simpa using congrArg₂ HAdd.hAdd hr hs
-    | single g a =>
-        rw [Representation.single_smul (ρ := W.toRepresentation)
-          (t := a) (g := g) (v := wv)]
-        rw [Representation.single_smul (ρ := ρ)
-          (t := a) (g := g) (v := vm)]
-        change a • (ρ g) vm = a • (ρ g) vm
-        rfl
-  have htop_eq_span_wv :
-      (⊤ : Submodule (MonoidAlgebra F G) W.toRepresentation.asModule) =
-        Submodule.span (MonoidAlgebra F G) ({wv} : Set W.toRepresentation.asModule) := by
-    rw [eq_comm, Submodule.span_singleton_eq_top_iff]
-    intro x
-    have hx :
-        (ρ.asModuleEquiv.symm ((W.toRepresentation.asModuleEquiv x : W.toSubmodule) : V) :
-          ρ.asModule) ∈
-          Submodule.span (MonoidAlgebra F G) ({vm} : Set ρ.asModule) := by
-      have hx : x.1 ∈ W.asSubmodule := x.2
-      have hxcast : ρ.asModuleEquiv.symm ↑(W.toRepresentation.asModuleEquiv x) = x.1 := by
-        rfl
-      rw [hxcast]
-      simp [W, mCyc]
-    rcases Submodule.mem_span_singleton.mp hx with ⟨c, hc⟩
-    refine ⟨c, ?_⟩
-    apply Subtype.ext
-    change ((W.toRepresentation.asModuleEquiv (c • wv) : W.toSubmodule) : V) =
-      ((W.toRepresentation.asModuleEquiv x : W.toSubmodule) : V)
-    calc
-      ((W.toRepresentation.asModuleEquiv (c • wv) : W.toSubmodule) : V)
-          = ρ.asModuleEquiv (c • vm) := hsmul_wv c
-      _ = ((W.toRepresentation.asModuleEquiv x : W.toSubmodule) : V) := by
-          have hc' := congrArg (fun z : ρ.asModule => ρ.asModuleEquiv z) hc
-          change ρ.asModuleEquiv (c • vm) =
-            ((W.toRepresentation.asModuleEquiv x : W.toSubmodule) : V) at hc'
-          exact hc'
-  let : Module.Finite (MonoidAlgebra F G) W.toRepresentation.asModule :=
-    have hfinite_top : Module.Finite (MonoidAlgebra F G)
-        (⊤ : Submodule (MonoidAlgebra F G) W.toRepresentation.asModule) :=
-      Module.Finite.of_fg (by
-      simpa [htop_eq_span_wv] using (Submodule.fg_span_singleton wv))
-    { fg_top := Module.Finite.iff_fg.mp hfinite_top }
-  obtain hWtop | ⟨Msub, hMsub_coatom, hMsub_le⟩ := eq_top_or_exists_le_coatom
-      (⊥ : Submodule (MonoidAlgebra F G) W.toRepresentation.asModule)
-  · exfalso
-    have hwv_zero : wv = 0 := by
-      have hwv_mem_bot : wv ∈ (⊥ : Submodule (MonoidAlgebra F G) W.toRepresentation.asModule) := by
-        rw [hWtop]
-        exact Submodule.mem_top
-      simpa using hwv_mem_bot
-    have hvm_zero : vm = 0 := by
-      simpa [wv] using congrArg Subtype.val hwv_zero
-    exact hv_ne_zero (by simpa [vm] using congrArg ρ.asModuleEquiv hvm_zero)
-  let M : Subrepresentation W.toRepresentation :=
-    (Subrepresentation.subrepresentationSubmoduleOrderIso (ρ := W.toRepresentation)).symm Msub
-  let : Module (MonoidAlgebra F G) W.toRepresentation.asModule :=
-    Representation.instModuleMonoidAlgebraAsModule (ρ := W.toRepresentation)
-  let : Module (MonoidAlgebra F G) W.toSubmodule :=
-    Representation.instModuleMonoidAlgebraAsModule (ρ := W.toRepresentation)
-  have hwv_not_mem_Msub : wv ∉ Msub := by
-    intro hvmM
-    have hspan_le : Submodule.span (MonoidAlgebra F G)
-        ({wv} : Set W.toRepresentation.asModule) ≤ Msub := by
-      simpa using (Submodule.span_singleton_le_iff_mem wv Msub).2 hvmM
-    have htop_le : (⊤ : Submodule (MonoidAlgebra F G) W.toRepresentation.asModule) ≤ Msub := by
-      rw [htop_eq_span_wv]
-      exact hspan_le
-    exact hMsub_coatom.1 (top_le_iff.mp htop_le)
-  refine ⟨W, M, a, ?_, ?_⟩
-  · let σ : Representation F G (W.toSubmodule ⧸ M.toSubmodule) :=
-        Representation.quotient W.toRepresentation M.toSubmodule M.apply_mem_toSubmodule
-    have hsimple :
-        IsSimpleModule (MonoidAlgebra F G) (W.toRepresentation.asModule ⧸ Msub) := by
-      exact (isSimpleModule_iff_isCoatom
-        (R := MonoidAlgebra F G)
-        (M := W.toRepresentation.asModule)
-        (m := Msub)).2 hMsub_coatom
-    let : Module (MonoidAlgebra F G) σ.asModule :=
-      Representation.instModuleMonoidAlgebraAsModule (ρ := σ)
-    let eσ : (W.toRepresentation.asModule ⧸ Msub) ≃ₗ[MonoidAlgebra F G] σ.asModule :=
-      { toFun := fun x => x
-        invFun := fun x => x
-        left_inv := by intro x; rfl
-        right_inv := by intro x; rfl
-        map_add' := by intro x y; rfl
-        map_smul' := by
-          intro c x
-          induction x using Submodule.Quotient.induction_on with
-          | H z =>
-              refine MonoidAlgebra.induction_linear c ?_ ?_ ?_
-              · simp
-              · intro r s hr hs
-                simp [add_smul, hr, hs]
-              · intro g a
-                rw [RingHom.id_apply]
-                calc
-                  MonoidAlgebra.single g a • (Submodule.Quotient.mk z) =
-                      (Submodule.Quotient.mk
-                        (MonoidAlgebra.single g a • z) :
-                        W.toRepresentation.asModule ⧸ Msub) := by
-                    rw [← Submodule.Quotient.mk_smul]
-                  _ =
-                      (Submodule.Quotient.mk
-                        (a • W.toRepresentation g
-                          (W.toRepresentation.asModuleEquiv z)) :
-                        W.toRepresentation.asModule ⧸ Msub) := by
-                    rw [Representation.single_smul]
-                  _ =
-                      a • (Submodule.Quotient.mk
-                        (W.toRepresentation g
-                          (W.toRepresentation.asModuleEquiv z)) :
-                        W.toRepresentation.asModule ⧸ Msub) := by
-                    rw [Submodule.Quotient.mk_smul]
-                  _ = _ := by
-                    simp only [Representation.asModuleEquiv, Representation.quotient, σ, Representation.single_smul]; rfl}
-    have hσ_simple : IsSimpleModule (MonoidAlgebra F G) σ.asModule := by
-      exact (LinearEquiv.isSimpleModule_iff eσ).1 hsimple
-    exact (Representation.irreducible_iff_isSimpleModule_asModule σ).2 hσ_simple
-  · intro ha_quot
-    have hμ_act_wv0 : W.toRepresentation a wv0 = μ • wv0 := by
-      apply Subtype.ext
-      simpa [Subrepresentation.toRepresentation, wv0] using hv_eigen.apply_eq_smul
-    have hquot_apply :
-        (Representation.quotient W.toRepresentation M.toSubmodule M.apply_mem_toSubmodule a)
-            (Submodule.Quotient.mk wv0) =
-          Submodule.Quotient.mk (W.toRepresentation a wv0) := by
-      simp [Representation.quotient]
-    have hfix :
-        (Submodule.Quotient.mk (W.toRepresentation a wv0) :
-            W.toSubmodule ⧸ M.toSubmodule) =
-          Submodule.Quotient.mk wv0 := by
-      have happ := congrArg (fun f : Module.End F (W.toSubmodule ⧸ M.toSubmodule) =>
-          f (Submodule.Quotient.mk wv0)) ha_quot
-      simpa [hquot_apply] using happ
-    have hzero :
-        (Submodule.Quotient.mk ((μ - 1) • wv0) :
-            W.toSubmodule ⧸ M.toSubmodule) = 0 := by
-      calc
-        (Submodule.Quotient.mk ((μ - 1) • wv0) :
-            W.toSubmodule ⧸ M.toSubmodule)
-            = Submodule.Quotient.mk (μ • wv0) -
-                Submodule.Quotient.mk wv0 := by
-                simp [sub_smul]
-        _ = Submodule.Quotient.mk (W.toRepresentation a wv0) -
-                Submodule.Quotient.mk wv0 := by
-              rw [hμ_act_wv0]
-        _ = 0 := by
-              rw [hfix]
-              simp
-    have hμ_sub_ne_zero : μ - 1 ≠ 0 := sub_ne_zero.mpr hμ_ne_one
-    have hwv0_zero_quot :
-        (Submodule.Quotient.mk wv0 :
-            W.toSubmodule ⧸ M.toSubmodule) = 0 := by
-      have hzero' :
-          (μ - 1) •
-            (Submodule.Quotient.mk wv0 : W.toSubmodule ⧸ M.toSubmodule) = 0 := by
-        simpa [Submodule.Quotient.mk_smul] using hzero
-      have hsmul_zero :
-          (1 / (μ - 1)) •
-            ((μ - 1) •
-              (Submodule.Quotient.mk wv0 : W.toSubmodule ⧸ M.toSubmodule)) = 0 := by
-        simp [hzero']
-      simpa [smul_smul, ← map_mul, hμ_sub_ne_zero] using hsmul_zero
-    have hwv0_mem_M : wv0 ∈ M.toSubmodule := by
-      simpa [Submodule.Quotient.mk_eq_zero] using hwv0_zero_quot
-    change wv ∈ Msub at hwv0_mem_M
-    exact hwv_not_mem_Msub hwv0_mem_M
-
-private theorem CFSG.not_isPGroup_of_faithful_irreducible_visible_quotient
-    {F G V : Type*} [Field F] [IsAlgClosed F] [Group G] [Finite G]
-    {p : ℕ} [Fact p.Prime] [CharP F p]
-    [AddCommGroup V] [Module F V] [FiniteDimensional F V]
-    (ρ : Representation F G V) (hρ_faithful : Function.Injective ρ)
-    (hρ_irreducible : Representation.IsIrreducible ρ)
-    (g : G) (hg_visible : ρ g ≠ 1) :
-    ¬ IsPGroup p G := by
-  -- Modular irreducible representations of finite `p`-groups in characteristic
-  -- `p` are trivial.  A faithful irreducible quotient with a visible
-  -- nontrivial element therefore cannot itself be a `p`-group.
-  classical
-  intro hG_p
-  by_cases hG_nontrivial : Nontrivial G
-  · have : Nontrivial G := hG_nontrivial
-    have : Representation.IsIrreducible ρ := hρ_irreducible
-    have : IsPGroup p G := hG_p
-    have : Nontrivial V := by
-      by_contra hV
-      let : Subsingleton V := not_nontrivial_iff_subsingleton.mp hV
-      exact hg_visible (by
-        ext v
-        exact Subsingleton.elim _ _)
-    have hcenter_nontrivial : Nontrivial (Subgroup.center G) :=
-      IsPGroup.center_nontrivial (p := p) (G := G) hG_p
-    obtain ⟨z, hz_center, hz_ne_one⟩ :=
-      Subgroup.exists_ne_one_of_nontrivial (Subgroup.center G)
-    have hz_center' : z ∈ Submonoid.center G := by
-      have hz_submonoid : z ∈ (Subgroup.center G).toSubmonoid := hz_center
-      rw [Subgroup.center_toSubmonoid] at hz_submonoid
-      exact hz_submonoid
-    let f : Representation.IntertwiningMap ρ ρ :=
-      Representation.IntertwiningMap.centralMul ρ z hz_center'
-    obtain ⟨a, ha⟩ :=
-      (Representation.IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed
-        (ρ := ρ)).2 f
-    have hz_scalar : ρ z = algebraMap F (Module.End F V) a := by
-      have hlin := congrArg
-        (fun φ : Representation.IntertwiningMap ρ ρ => φ.toLinearMap) ha.symm
-      change ρ z = a • (1 : Module.End F V) at hlin
-      exact hlin.trans (Algebra.algebraMap_eq_smul_one a).symm
-    rcases hG_p z with ⟨n, hz_pow⟩
-    have hρz_pow : (ρ z) ^ (p ^ n) = 1 := by
-      simpa [MonoidHom.map_pow] using congrArg ρ hz_pow
-    have ha_pow : a ^ (p ^ n) = 1 := by
-      have hmap :
-          algebraMap F (Module.End F V) (a ^ (p ^ n)) =
-            algebraMap F (Module.End F V) (1 : F) := by
-        calc
-          algebraMap F (Module.End F V) (a ^ (p ^ n))
-              = (algebraMap F (Module.End F V) a) ^ (p ^ n) := by
-                rw [map_pow]
-          _ = (ρ z) ^ (p ^ n) := by rw [hz_scalar]
-          _ = 1 := hρz_pow
-          _ = algebraMap F (Module.End F V) (1 : F) := by
-                rw [map_one]
-      exact (algebraMap F (Module.End F V)).injective hmap
-    have ha_eq_one : a = 1 := by
-      have hsub_pow :
-          (a - 1) ^ (p ^ n) = (0 : F) := by
-        calc
-          (a - 1) ^ (p ^ n) = a ^ (p ^ n) - (1 : F) ^ (p ^ n) := by
-            simpa using
-              (sub_pow_char_pow (x := a) (y := (1 : F)) (p := p) (n := n))
-          _ = 0 := by simp [ha_pow]
-      have hsub_zero : a - 1 = 0 := eq_zero_of_pow_eq_zero hsub_pow
-      exact sub_eq_zero.mp hsub_zero
-    have hz_trivial : ρ z = 1 := by
-      rw [hz_scalar, ha_eq_one, map_one]
-    have hz_eq_one : z = 1 := hρ_faithful (by simpa using hz_trivial)
-    exact hz_ne_one hz_eq_one
-  · have hG_subsingleton : Subsingleton G := not_nontrivial_iff_subsingleton.mp hG_nontrivial
-    have hg_eq_one : g = 1 := Subsingleton.elim g 1
-    exact hg_visible (by simp [hg_eq_one])
-
-private theorem CFSG.fact_prime_of_charP_odd
-    {F : Type*} [Field F] {p : ℕ} [CharP F p] (hpodd : Odd p) : Fact p.Prime := by
-  refine ⟨?_⟩
-  rcases CharP.char_is_prime_or_zero F p with hp | hp0
-  · exact hp
-  · exact False.elim (Nat.not_odd_zero (by simp [hp0] at hpodd))
 
 section
 
@@ -2097,31 +1551,7 @@ section ZModPrime
 variable {p : ℕ} [Fact p.Prime]
 
 
-private theorem CFSG.isSubnormal_of_normalizerCondition
-    {G : Type*} [Group G] [Finite G] (hnc : NormalizerCondition G)
-    (H : Subgroup G) :
-    Subgroup.IsSubnormal H := by
-  classical
-  let μ : Subgroup G → ℕ := fun H => Nat.card G - Nat.card H
-  refine (measure μ).wf.induction H ?_
-  intro H ih
-  by_cases htop : H = ⊤
-  · simp [htop]
-  · have hlt : H < Subgroup.normalizer (H : Set G) := hnc H (lt_top_iff_ne_top.mpr htop)
-    have hcard_lt : Nat.card H < Nat.card (Subgroup.normalizer (H : Set G)) := by
-      have hset : (H : Set G) ⊂ (Subgroup.normalizer (H : Set G) : Set G) := hlt
-      simpa using
-        (Set.Finite.card_lt_card
-          (Set.toFinite (Subgroup.normalizer (H : Set G) : Set G)) hset)
-    have hnorm_card_le : Nat.card (Subgroup.normalizer (H : Set G)) ≤ Nat.card G :=
-      Subgroup.card_le_card_group (H := Subgroup.normalizer (H : Set G))
-    have hnorm_subnormal : Subgroup.IsSubnormal (Subgroup.normalizer (H : Set G)) := by
-      exact ih (Subgroup.normalizer (H : Set G)) (by
-        change Nat.card G - Nat.card (Subgroup.normalizer (H : Set G)) < Nat.card G - Nat.card H
-        omega)
-    exact Subgroup.IsSubnormal.step H (Subgroup.normalizer (H : Set G)) hlt.le hnorm_subnormal inferInstance
-
-private theorem CFSG.exists_conjClass_mem_normalizer_closure_inter
+public theorem CFSG.exists_conjClass_mem_normalizer_closure_inter
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {C S : Set G} {D : Subgroup G} (hD_eq : D = Subgroup.closure S)
     (hC_conj : ∀ a ∈ C, ∀ g : G, g * a * g⁻¹ ∈ C)
@@ -2138,7 +1568,7 @@ private theorem CFSG.exists_conjClass_mem_normalizer_closure_inter
   have hDA_subnormal : Subgroup.IsSubnormal DA := by
     have : Group.IsNilpotent A :=
       IsPGroup.isNilpotent (G := A) (p := p) A.isPGroup
-    exact isSubnormal_of_normalizerCondition
+    exact CFSG.isSubnormal_of_normalizerCondition
       (G := (A : Subgroup G)) (Group.normalizerCondition_of_isNilpotent) DA
   rcases Subgroup.IsSubnormal.exists_chain hDA_subnormal with
     ⟨m, f, hmono, hnormal, hf0, hfm⟩
@@ -2604,7 +2034,7 @@ public theorem CFSG.gorenstein_3_8_2_conjugacy_class_le_pCore
         simpa [H] using hcore
       have hcard_lt : Nat.card (G ⧸ H) < n := by
         rw [← hcard]
-        exact natCard_quotient_lt_natCard_of_ne_bot H hH_ne_bot
+        exact CFSG.normal_quotient_card_strict H hH_ne_bot
       have hH_p : IsPGroup p H := by
         dsimp [H]
         exact pCore_isPGroup (p := p) (G := G)
@@ -2872,7 +2302,7 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_of_faithful_irreducible
   -- invariant subspace; irreducibility makes it the whole module.
   have hdim : Module.finrank F V = 2 := by
     classical
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     let A : Module.End F V := ρ x - 1
     let B : Module.End F V := ρ y - 1
     have hA_sq : A ^ 2 = 0 := by
@@ -3333,11 +2763,11 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_after_composition_factor
 
   -- Gorenstein first passes to an algebraically closed coefficient field.
   have hx'_quad : HasQuadraticMinimalPolynomial F' V' (ρ' x) := by
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     have hx_sq : (ρ x - 1) ^ 2 = 0 :=
       square_zero_of_quadratic_pElement_representation (p := p) ρ hx_p hx_quad
     have hx'_sq : (ρ' x - 1) ^ 2 = 0 := by
-      have h := square_zero_of_extendScalars (F' := F') (T := ρ x) hx_sq
+      have h := CFSG.square_zero_of_extendScalars (F' := F') (T := ρ x) hx_sq
       change (ρ' x - 1) ^ 2 = 0 at h
       exact h
     have hx'_ne : ρ' x ≠ 1 := by
@@ -3371,11 +2801,11 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_after_composition_factor
       exact hnot_quad hx_quad
     exact hasQuadraticMinimalPolynomial_of_square_zero_of_ne_one (ρ' x) hx'_sq hx'_ne
   have hy'_quad : HasQuadraticMinimalPolynomial F' V' (ρ' y) := by
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     have hy_sq : (ρ y - 1) ^ 2 = 0 :=
       square_zero_of_quadratic_pElement_representation (p := p) ρ hy_p hy_quad
     have hy'_sq : (ρ' y - 1) ^ 2 = 0 := by
-      have h := square_zero_of_extendScalars (F' := F') (T := ρ y) hy_sq
+      have h := CFSG.square_zero_of_extendScalars (F' := F') (T := ρ y) hy_sq
       change (ρ' y - 1) ^ 2 = 0 at h
       exact h
     have hy'_ne : ρ' y ≠ 1 := by
@@ -3411,9 +2841,9 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_after_composition_factor
 
   -- Next choose an irreducible composition factor on which the action is
   -- nontrivial.  This is Gorenstein's composition-factor step.
-  let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+  let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
   obtain ⟨W, M, g0, hM_irreducible, hg0_not_ker_M⟩ :=
-    exists_visible_irreducible_subquotient_of_not_isPGroup
+    CFSG.exists_visible_irreducible_subquotient_of_not_isPGroup
       (p := p) ρ' hρ'_faithful hnot_pgroup
   let σ := Representation.quotient (k := F') (G := H) (V := W.toSubmodule)
     W.toRepresentation M.toSubmodule M.apply_mem_toSubmodule
@@ -3433,7 +2863,7 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_after_composition_factor
   let yq : H ⧸ σ.ker := QuotientGroup.mk' σ.ker y
   have hxq_p : IsPElement (p := p) xq := by
     -- `p`-elementhood passes to quotients.
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     rcases hx_p with ⟨k, hk⟩
     have hdiv : orderOf xq ∣ p ^ k := by
       exact dvd_trans (orderOf_map_dvd (ψ := QuotientGroup.mk' σ.ker) x) (by simp [hk])
@@ -3441,7 +2871,7 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_after_composition_factor
     exact ⟨m, hm⟩
   have hyq_p : IsPElement (p := p) yq := by
     -- `p`-elementhood passes to quotients.
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     rcases hy_p with ⟨k, hk⟩
     have hdiv : orderOf yq ∣ p ^ k := by
       exact dvd_trans (orderOf_map_dvd (ψ := QuotientGroup.mk' σ.ker) y) (by simp [hk])
@@ -3477,12 +2907,12 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_after_composition_factor
     -- If this faithful irreducible quotient were a `p`-group, then Gorenstein's
     -- modular `p`-group argument would make its action trivial, contradicting
     -- the chosen composition factor where `g0` remains visible.
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     let g0q : H ⧸ σ.ker := QuotientGroup.mk' σ.ker g0
     have hg0q_visible : σq g0q ≠ 1 := by
       change σ g0 ≠ 1
       simpa [σ] using hg0_not_ker_M
-    exact not_isPGroup_of_faithful_irreducible_visible_quotient
+    exact CFSG.not_isPGroup_of_faithful_irreducible_visible_quotient
       (p := p) σq hσq_faithful hσq_irreducible g0q hg0q_visible
   have hxq_ne_one : σq xq ≠ 1 := by
     intro hxq_one
@@ -3492,7 +2922,7 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_after_composition_factor
       rw [← hq_gen]
       rw [hxq_eq_one]
       exact (Subgroup.closure_insert_one ({yq} : Set (H ⧸ σ.ker))).symm
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     exact hquot_not_pgroup
       (isPGroup_of_closure_singleton_eq_top_of_isPElement hclosure_singleton hyq_p)
   have hyq_ne_one : σq yq ≠ 1 := by
@@ -3508,13 +2938,13 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_after_composition_factor
         ext z
         simp [or_comm]
       simp [hset]
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     exact hquot_not_pgroup
       (isPGroup_of_closure_singleton_eq_top_of_isPElement hclosure_singleton hxq_p)
   have hxq_quad : HasQuadraticMinimalPolynomial F' _ (σq xq) := by
     -- Pass the square-zero operator `ρ' x - 1` to the chosen simple quotient,
     -- then through the faithful kernel quotient.
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     have hx'_sq : (ρ' x - 1) ^ 2 = 0 :=
       square_zero_of_quadratic_pElement_representation (p := p) ρ' hx_p hx'_quad
     have hxσ_sq : (σ x - 1) ^ 2 = 0 := by
@@ -3523,7 +2953,7 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_after_composition_factor
       simpa [σq, xq] using square_zero_of_kerRepresentation σ x hxσ_sq
     exact hasQuadraticMinimalPolynomial_of_square_zero_of_ne_one (σq xq) hxσq_sq hxq_ne_one
   have hyq_quad : HasQuadraticMinimalPolynomial F' _ (σq yq) := by
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     have hy'_sq : (ρ' y - 1) ^ 2 = 0 :=
       square_zero_of_quadratic_pElement_representation (p := p) ρ' hy_p hy'_quad
     have hyσ_sq : (σ y - 1) ^ 2 = 0 := by
@@ -3720,7 +3150,7 @@ private theorem CFSG.gorenstein_3_8_1_3_8_2_even_subquotient_of_not_pStable
       exact (hasQuadraticMinimalPolynomial_conj e (ρ x)).2 hx_quad
     have hyH_quad : HasQuadraticMinimalPolynomial F V (ρH yH) := by
       simpa [ρH, yH] using hy_quad
-    let : Fact p.Prime := fact_prime_of_charP_odd (F := F) hpodd
+    let : Fact p.Prime := CFSG.fact_prime_of_charP_odd (F := F) hpodd
     exact gorenstein_3_8_1_even_quotient_after_composition_factor
       (p := p) ρH (by
         exact hρ_faithful.comp H.subtype_injective)
@@ -3750,7 +3180,7 @@ public theorem CFSG.gorenstein_3_8_3_not_pStable_false
   have hH_dvd_G : Nat.card H ∣ Nat.card G :=
     Subgroup.card_subgroup_dvd_card H
   have hquot_odd : Odd (Nat.card (H ⧸ N)) :=
-    odd_of_card_dvd ho (hquot_dvd_H.trans hH_dvd_G)
+    Odd.of_dvd_nat ho (hquot_dvd_H.trans hH_dvd_G)
   exact (Nat.not_odd_iff_even.mpr h_even) hquot_odd
 
 omit [Fact p.Prime] in
@@ -4037,7 +3467,7 @@ public theorem CFSG.sylow_abelian_normal_le_op_pPrime_p_aux
     let : Group.IsSolvable Gb := hGb_solvable
     have hGb_odd : Odd (Nat.card Gb) := by
       dsimp [Gb]
-      exact odd_of_card_dvd ho (Subgroup.card_quotient_dvd_card (s := R))
+      exact Odd.of_dvd_nat ho (Subgroup.card_quotient_dvd_card (s := R))
     have hGb_pcore : pCore p Gb = ⊥ := by
       -- In the quotient by `O_p(G)`, the `p`-core is trivial.
       have hR_p : IsPGroup p R := by
@@ -4278,7 +3708,7 @@ public theorem CFSG.sylow_abelian_normal_le_op_pPrime_p
       infer_instance
     have hQ_odd : Odd (Nat.card (G ⧸ M)) := by
       dsimp [M]
-      exact odd_of_card_dvd ho (Subgroup.card_quotient_dvd_card (s := pPrimeCore p G))
+      exact Odd.of_dvd_nat ho (Subgroup.card_quotient_dvd_card (s := pPrimeCore p G))
     have hQ_core : pPrimeCore p (G ⧸ M) = ⊥ := by
       dsimp [M]
       exact pPrimeCore_quotient_pPrimeCore_eq_bot (G := G) (p := p)
@@ -4331,3 +3761,152 @@ public theorem CFSG.quotient_pPrimeCore_subgroupMap_injective
       rw [hx1]
       simp [q]
   exact (MonoidHom.ker_eq_bot_iff (q.comp H.subtype)).1 hker_bot
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem thompsonSubgroup_subgroupOf_eq_aux (S : Subgroup G) :
+    (CFSG.thompsonSubgroup S).subgroupOf S = CFSG.thompsonSubgroup (⊤ : Subgroup S) := by
+  apply Subgroup.map_injective S.subtype_injective
+  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (thompsonSubgroup_le S),
+    thompsonSubgroup_top_map_subtype]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.ABGTheoremB
+open scoped Pointwise
+universe u
+variable {G : Type u} [Group G] [Finite G]
+
+public theorem zjc_thompsonCenter_subgroupOf_map {Y P : Subgroup G} (hPY : P ≤ Y) :
+    (thompsonCenter (G := Y) (P.subgroupOf Y)).map Y.subtype = thompsonCenter (G := G) P := by
+  have h1 := thompsonCenter_top_map_subtype (G := Y) (P.subgroupOf Y)
+  have h2 := thompsonCenter_top_map_subtype (G := G) P
+  have h3 := thompsonCenter_top_map_mulEquiv (G := P.subgroupOf Y)
+    (Subgroup.subgroupOfEquivOfLe hPY)
+  rw [← h1, ← h2, ← h3, Subgroup.map_map, Subgroup.map_map]
+  rfl
+
+end CFSG.ABGTheoremB
+
+namespace CFSG.ABGTheoremB.RelativeZJ
+open CFSG
+open scoped Pointwise commutatorElement
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem rzj_normalizer_le_normalizer_thompsonCenter (S : Subgroup G) :
+    Subgroup.normalizer (S : Set G) ≤
+      Subgroup.normalizer (thompsonCenter (G := G) S : Set G) := by
+  classical
+  let J : Subgroup G := thompsonSubgroup (G := G) S
+  have hJ_map_eq :
+      ∀ g ∈ Subgroup.normalizer (S : Set G), J.map (MulAut.conj g).toMonoidHom = J := by
+    intro g hg
+    let e : G ≃* G := MulAut.conj g
+    have himage :
+        (MulEquiv.mapSubgroup e) '' thompsonAbelianSubgroups (G := G) S =
+          thompsonAbelianSubgroups (G := G) S := by
+      ext A
+      constructor
+      · rintro ⟨B, hB, rfl⟩
+        refine ⟨?_, ?_, ?_⟩
+        · intro x hx
+          rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
+          exact (Subgroup.mem_normalizer_iff.mp hg _).1 (hB.1 hy)
+        · let : IsMulCommutative B := hB.2.1
+          exact Subgroup.map_isMulCommutative (H := B) e.toMonoidHom
+        · intro C hC hCcomm
+          have hCpre_le : C.map e.symm.toMonoidHom ≤ S := by
+            intro x hx
+            rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
+            have hginv : g⁻¹ ∈ Subgroup.normalizer (S : Set G) :=
+              (Subgroup.normalizer (S : Set G)).inv_mem hg
+            simpa [e] using (Subgroup.mem_normalizer_iff.mp hginv _).1 (hC hy)
+          have hCpre_comm : IsMulCommutative (C.map e.symm.toMonoidHom) := by
+            let : IsMulCommutative C := hCcomm
+            exact Subgroup.map_isMulCommutative (H := C) e.symm.toMonoidHom
+          have hBmax := hB.2.2 (C.map e.symm.toMonoidHom) hCpre_le hCpre_comm
+          calc
+            Nat.card C = Nat.card (C.map e.symm.toMonoidHom) := by
+              symm
+              exact Subgroup.card_map_of_injective (K := C) e.symm.injective
+            _ ≤ Nat.card B := hBmax
+            _ = Nat.card (B.map e.toMonoidHom) := by
+              symm
+              exact Subgroup.card_map_of_injective (K := B) e.injective
+      · intro hA
+        refine ⟨A.map e.symm.toMonoidHom, ?_, ?_⟩
+        · refine ⟨?_, ?_, ?_⟩
+          · intro x hx
+            rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
+            have hginv : g⁻¹ ∈ Subgroup.normalizer (S : Set G) :=
+              (Subgroup.normalizer (S : Set G)).inv_mem hg
+            simpa [e] using (Subgroup.mem_normalizer_iff.mp hginv _).1 (hA.1 hy)
+          · let : IsMulCommutative A := hA.2.1
+            exact Subgroup.map_isMulCommutative (H := A) e.symm.toMonoidHom
+          · intro C hC hCcomm
+            have hCpre_le : C.map e.toMonoidHom ≤ S := by
+              intro x hx
+              rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
+              exact (Subgroup.mem_normalizer_iff.mp hg _).1 (hC hy)
+            have hCpre_comm : IsMulCommutative (C.map e.toMonoidHom) := by
+              let : IsMulCommutative C := hCcomm
+              exact Subgroup.map_isMulCommutative (H := C) e.toMonoidHom
+            have hAmax := hA.2.2 (C.map e.toMonoidHom) hCpre_le hCpre_comm
+            calc
+              Nat.card C = Nat.card (C.map e.toMonoidHom) := by
+                symm
+                exact Subgroup.card_map_of_injective (K := C) e.injective
+              _ ≤ Nat.card A := hAmax
+              _ = Nat.card (A.map e.symm.toMonoidHom) := by
+                symm
+                exact Subgroup.card_map_of_injective (K := A) e.symm.injective
+        · ext x
+          simp
+    calc
+      J.map (MulAut.conj g).toMonoidHom
+          = (MulEquiv.mapSubgroup e) (sSup (thompsonAbelianSubgroups (G := G) S)) := rfl
+      _ = sSup ((MulEquiv.mapSubgroup e) '' thompsonAbelianSubgroups (G := G) S) := by
+        simp
+      _ = J := by
+        simpa [J, thompsonSubgroup] using congrArg sSup himage
+  have hconj_mem :
+      ∀ g ∈ Subgroup.normalizer (S : Set G),
+        ∀ z ∈ thompsonCenter (G := G) S,
+          g * z * g⁻¹ ∈ thompsonCenter (G := G) S := by
+    intro g hg z hz
+    refine ⟨?_, ?_⟩
+    · have hzJ : z ∈ J := by
+        simpa [thompsonCenter, centerIn, J] using hz.1
+      have hzmap : g * z * g⁻¹ ∈ J.map (MulAut.conj g).toMonoidHom :=
+        Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hzJ
+      rwa [hJ_map_eq g hg] at hzmap
+    · exact Subgroup.mem_centralizer_iff.mpr <| by
+        intro y hy
+        have hy' : g⁻¹ * y * g ∈ J := by
+          have hymap :
+              g⁻¹ * y * g ∈ J.map (MulAut.conj g⁻¹).toMonoidHom := by
+            simpa [J] using
+              (Subgroup.mem_map_of_mem (MulAut.conj g⁻¹).toMonoidHom hy)
+          rwa [hJ_map_eq g⁻¹ ((Subgroup.normalizer (S : Set G)).inv_mem hg)] at hymap
+        have hzcent :
+            z ∈ Subgroup.centralizer (J : Set G) := by
+          simpa [thompsonCenter, centerIn, J] using hz.2
+        have hcomm := (Subgroup.mem_centralizer_iff.mp hzcent _ hy')
+        have hcomm' := congrArg (fun x : G => g * x * g⁻¹) hcomm
+        simpa [mul_assoc] using hcomm'
+  intro g hg
+  rw [Subgroup.mem_normalizer_iff]
+  intro z
+  constructor
+  · intro hz
+    exact hconj_mem g hg z hz
+  · intro hz
+    have hginv : g⁻¹ ∈ Subgroup.normalizer (S : Set G) :=
+      (Subgroup.normalizer (S : Set G)).inv_mem hg
+    have hz' := hconj_mem g⁻¹ hginv (g * z * g⁻¹) hz
+    simpa [mul_assoc] using hz'
+
+end CFSG.ABGTheoremB.RelativeZJ

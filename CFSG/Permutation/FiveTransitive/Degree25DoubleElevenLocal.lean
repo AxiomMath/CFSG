@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree25DoubleElevenLocalSupport
 public import CFSG.Permutation.FiveTransitive.Degree25StabilizerFinalFactor
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -94,11 +95,11 @@ theorem five_point_stabilizer_mod_eleven_cases
       Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hh),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 11 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hh,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hnotEleven]
     norm_num

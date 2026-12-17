@@ -17,7 +17,7 @@ theorem kFactStrongThreeSolv_of_gls3 (hSch : SchreierFor CFSG.Assembly.InCatalog
   obtain ⟨E, hEM, hE, hcard⟩ := exists_elemAbelian_coreImage hstr h2
   have D : CoreFree (coreImage N₀) E :=
     ⟨stronglyEmbedded_coreImage hstr, normalCore_coreImage, hEM, hE, hcard⟩
-  have hX := isKGroup_quotient hN N₀.normalCore
+  have hX := Open.IsKGroup.quotient hN N₀.normalCore
   have hbot : Y.map (coreMk N₀) = ⊥ := by
     refine perfect_eq_bot_of_coreFree hSch hG hX D (Subgroup.map_mono hYN₀) ?_
     rw [← Subgroup.map_commutator, hY]

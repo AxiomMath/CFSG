@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588D3
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,7 +15,7 @@ theorem two_pow_le_of_dvd_ordA_one {p N : ℕ} (hp : Odd p) (hp3 : 3 ≤ p)
   obtain ⟨a, rfl⟩ := hp
   rcases N with _ | N
   · simp
-  have h2 := CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one (q := 2 * a + 1) ⟨a, rfl⟩
+  have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one (Q := 2 * a + 1) ⟨a, rfl⟩
   have hsq : (2 * a + 1) ^ 2 - 1 = 2 * 2 * (a * (a + 1)) := by
     have : (2 * a + 1) ^ 2 = 2 * 2 * (a * (a + 1)) + 1 := by ring
     omega
@@ -42,7 +43,7 @@ theorem two_pow_le_of_dvd_ordA_one {p N : ℕ} (hp : Odd p) (hp3 : 3 ≤ p)
 
 theorem ordA_one_ge {p M : ℕ} (hp : Odd p) (hM : M ≤ p + 1) :
     (M - 1) * ((M - 1) ^ 2 - 1) ≤ 2 * ordA 1 p := by
-  rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hp]
+  rw [ComponentClassification.CatFactsL4U4.two_mul_ordA_one hp]
   have h1 : M - 1 ≤ p := by omega
   exact Nat.mul_le_mul h1 (Nat.sub_le_sub_right (Nat.pow_le_pow_left h1 2) 1)
 
@@ -66,27 +67,6 @@ theorem two_mul_lt_of_le {b M c : ℕ} (hb : b ≤ M * ((M - 1) * c)) (hc : 2 * 
     _ < (k + 2 - 1) * ((k + 2) * k) :=
         Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_pos_left (by omega) (by omega)) (by omega)
 
-theorem two_mul_pow_add_two_lt {q k m : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hkm : k + 2 ≤ m) :
-    2 * q ^ k + 2 < q ^ m := by
-  have h1 : q ^ k * q ^ 2 ≤ q ^ m := by
-    rw [← pow_add]
-    exact Nat.pow_le_pow_right (by omega) hkm
-  have h2 : 4 ≤ q ^ 2 := by nlinarith
-  have h3 : 2 ≤ q ^ k := le_trans hq (Nat.le_self_pow (by omega) q)
-  nlinarith
-
-theorem ordBC_two_two_pow {e : ℕ} (he : 1 ≤ e) :
-    ordBC 2 (2 ^ e) = (2 ^ e) ^ 4 * (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 4 - 1)) := by
-  have h : Nat.gcd 2 (2 ^ e - 1) = 1 :=
-    Nat.coprime_two_left.mpr (odd_two_pow_sub_one he)
-  unfold ordBC
-  rw [h, Nat.div_one, show 2 * 2 = 4 by rfl, show Finset.Icc 1 2 = {1, 2} by rfl,
-    Finset.prod_pair (by norm_num)]
-
-theorem two_part_ordBC_two {e : ℕ} (he : 1 ≤ e) :
-    ∃ r, Odd r ∧ ordBC 2 (2 ^ e) = 2 ^ (e * 4) * r :=
-  (profile_ordBC (n := 2) he).two
-
 theorem ordBC_two_small {e : ℕ} (he : 1 ≤ e) :
     2 * ordBC 2 (2 ^ e) < (2 ^ (e * 4) - 1) * ((2 ^ (e * 4) - 1) ^ 2 - 1) := by
   rw [ordBC_two_two_pow he, pow_mul]
@@ -95,11 +75,6 @@ theorem ordBC_two_small {e : ℕ} (he : 1 ≤ e) :
   refine two_mul_lt_of_le (c := q ^ 2) ?_ (two_mul_pow_add_two_lt hq2 (by norm_num) le_rfl)
   rw [mul_comm (q ^ 2 - 1)]
   exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.sub_le _ _))
-
-theorem two_part_ordTwistedA_two {e : ℕ} (he : 1 ≤ e) :
-    ∃ r, Odd r ∧ ordTwistedA 2 (2 ^ e) = 2 ^ (e * 3) * r := by
-  obtain ⟨r, hr, hm⟩ := (profile_ordTwistedA (n := 2) (by norm_num) he).two
-  exact ⟨r, hr, by simpa [show 2 * (2 + 1) / 2 = 3 by norm_num] using hm⟩
 
 private theorem ordTwistedA_two_le {q : ℕ} (hq : 1 ≤ q) :
     ordTwistedA 2 q ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by

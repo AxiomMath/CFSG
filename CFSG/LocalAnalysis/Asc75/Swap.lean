@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.Asc75.Helpers
 public import CFSG.LocalAnalysis.Asc75.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,25 +33,25 @@ theorem swap_dichotomy_disjoint (hdisj : A₁ ⊓ A₂ = ⊥) (hA₁ : A₁ ≠ 
       hle | hle
     · exfalso
       have h' : A₂ ≤ A₁ := by
-        have := conjugate_mono hle s⁻¹
+        have := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hle s⁻¹
         rwa [conjugate_inv_conjugate,
-          conjugate_of_mem_normalizer ((Subgroup.normalizer (A₁ : Set G)).inv_mem h1)] at this
+          Quasithin.SteinbergBS.conjugate_of_mem_normalizer ((Subgroup.normalizer (A₁ : Set G)).inv_mem h1)] at this
       apply hA₂
       rw [eq_bot_iff, ← hdisj]
       exact le_inf h' le_rfl
-    · exact mem_normalizer_of_conjugate_eq
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         (Subgroup.eq_of_le_of_card_ge hle (card_conjugate A₂ s).ge)
   · left
     refine ⟨?_, h2⟩
     rcases SubgroupClass.subset_union.1 (conjugate_subset_uSet hs (A := A₁) (Or.inl rfl)) with
       hle | hle
-    · exact mem_normalizer_of_conjugate_eq
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         (Subgroup.eq_of_le_of_card_ge hle (card_conjugate A₁ s).ge)
     · exfalso
       have h' : A₁ ≤ A₂ := by
-        have := conjugate_mono hle s⁻¹
+        have := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hle s⁻¹
         rwa [conjugate_inv_conjugate,
-          conjugate_of_mem_normalizer ((Subgroup.normalizer (A₂ : Set G)).inv_mem h2)] at this
+          Quasithin.SteinbergBS.conjugate_of_mem_normalizer ((Subgroup.normalizer (A₂ : Set G)).inv_mem h2)] at this
       apply hA₁
       rw [eq_bot_iff, ← hdisj]
       exact le_inf le_rfl h'
@@ -59,12 +61,12 @@ omit [Finite G] in
 theorem not_mem_uSet_of_swap (hdisj : A₁ ⊓ A₂ = ⊥) (hA₁ : A₁ ≠ ⊥) (hA₂ : A₂ ≠ ⊥) {t : G}
     (hswap : conjugate A₁ t = A₂ ∧ conjugate A₂ t = A₁) : t ∉ uSet A₁ A₂ := by
   rintro (ht | ht)
-  · have h1 : conjugate A₁ t = A₁ := conjugate_of_mem_normalizer (Subgroup.le_normalizer ht)
+  · have h1 : conjugate A₁ t = A₁ := Quasithin.SteinbergBS.conjugate_of_mem_normalizer (Subgroup.le_normalizer ht)
     rw [h1] at hswap
     apply hA₁
     rw [eq_bot_iff, ← hdisj]
     exact le_inf le_rfl hswap.1.le
-  · have h1 : conjugate A₂ t = A₂ := conjugate_of_mem_normalizer (Subgroup.le_normalizer ht)
+  · have h1 : conjugate A₂ t = A₂ := Quasithin.SteinbergBS.conjugate_of_mem_normalizer (Subgroup.le_normalizer ht)
     rw [h1] at hswap
     apply hA₂
     rw [eq_bot_iff, ← hdisj]
@@ -82,7 +84,7 @@ theorem Hyp.mem_conjugate_of_swap (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A₂
     (hv : v ∈ A₁) (hv2 : v * v = 1) : v ∈ conjugate H g := by
   have hK := h.conj g
   have hB : conjugate A₁ g ⊓ conjugate A₂ g = ⊥ := by
-    rw [← conjugate_inf, hdisj, conjugate_bot]
+    rw [← LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hdisj, ASVolI.burnsideJ4_conjugate_bot]
   set t : G := g⁻¹ * a * g with ht
   have ht2 : t * t = 1 := by
     rw [ht]
@@ -97,7 +99,7 @@ theorem Hyp.mem_conjugate_of_swap (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A₂
   have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
   have hcent : ∀ c : G, c * t = t * c → c ∈ conjugate H g := by
     intro c hc
-    rw [mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     refine h.mem_of_conj_eq ha ha1 ?_
     have hct : c⁻¹ * t * c = t := by
       calc c⁻¹ * t * c = c⁻¹ * (t * c) := by group
@@ -107,7 +109,7 @@ theorem Hyp.mem_conjugate_of_swap (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A₂
       _ = g * (c⁻¹ * t * c) * g⁻¹ := by rw [← ht]
       _ = a := by rw [hct, ht]; group
   have hvt : t⁻¹ * v * t ∈ A₂ := by
-    have := conj_mem_conjugate hv t
+    have := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hv t
     rwa [hswap.1] at this
   have hcomm : v * (t⁻¹ * v * t) = (t⁻¹ * v * t) * v := h.comm v hv _ hvt
   rw [htinv] at hcomm
@@ -138,8 +140,8 @@ theorem Hyp.mem_conjugate_of_swap (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A₂
   have hu₁k : k⁻¹ * u₁ * k ∈ conjugate S g := hk u₁ (Subgroup.subset_closure (by simp))
   have htB : t ∈ uSet (conjugate A₁ g) (conjugate A₂ g) := by
     rcases ha with ha | ha
-    · exact Or.inl (conj_mem_conjugate ha g)
-    · exact Or.inr (conj_mem_conjugate ha g)
+    · exact Or.inl (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc ha g)
+    · exact Or.inr (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc ha g)
   have htkU : k⁻¹ * t * k ∈ uSet (conjugate A₁ g) (conjugate A₂ g) :=
     hK.closed_H t htB k hkK htk
   have htk1 : k⁻¹ * t * k ≠ 1 := by
@@ -172,14 +174,14 @@ theorem Hyp.mem_conjugate_of_swap (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A₂
       have hfix := conj_eq_of_comm hcomm_k
       rcases htkU with htk' | htk'
       · have : k⁻¹ * t * k ∈ conjugate (conjugate A₁ g) (k⁻¹ * u₁ * k) := by
-          have := conj_mem_conjugate htk' (k⁻¹ * u₁ * k)
+          have := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc htk' (k⁻¹ * u₁ * k)
           rwa [hfix] at this
         rw [hs1] at this
         have h12 : k⁻¹ * t * k ∈ conjugate A₁ g ⊓ conjugate A₂ g := ⟨htk', this⟩
         rw [hB, Subgroup.mem_bot] at h12
         exact htk1 h12
       · have : k⁻¹ * t * k ∈ conjugate (conjugate A₂ g) (k⁻¹ * u₁ * k) := by
-          have := conj_mem_conjugate htk' (k⁻¹ * u₁ * k)
+          have := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc htk' (k⁻¹ * u₁ * k)
           rwa [hfix] at this
         rw [hs2] at this
         have h12 : k⁻¹ * t * k ∈ conjugate A₁ g ⊓ conjugate A₂ g := ⟨this, htk'⟩
@@ -206,8 +208,8 @@ theorem Hyp.swapper_not_conj (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A₂ = �
     have : g⁻¹ ∈ H := by
       refine hfix.2 g⁻¹ ?_
       intro y hy
-      have hy' : g⁻¹ * y * (g⁻¹)⁻¹ ∈ E := mem_conjugate_iff.1 hy
-      have := mem_conjugate_iff.1 (hEK hy')
+      have hy' : g⁻¹ * y * (g⁻¹)⁻¹ ∈ E := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
+      have := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (hEK hy')
       rwa [show g * (g⁻¹ * y * (g⁻¹)⁻¹) * g⁻¹ = y by group] at this
     simpa using H.inv_mem this
   have := h.closed_H a ha g hgH htS
@@ -226,9 +228,9 @@ theorem Hyp.fixedOnlyElt_of_involution (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓
     rw [hb]
     calc g⁻¹ * a * g * (g⁻¹ * a * g) = g⁻¹ * (a * a) * g := by group
       _ = 1 := by rw [ha2]; group
-  have hbord : orderOf b = 2 := orderOf_eq_two_of_mul_self_eq_one hb2 hb1
+  have hbord : orderOf b = 2 := orderOf_eq_two' hb2 hb1
   obtain ⟨k, hkH, hk⟩ := exists_conj_mem_sylow H h.sylowG h.S_le_H (Subgroup.zpowers b)
-    ((Subgroup.zpowers_le).2 hg) (isPGroup_zpowers_of_orderOf_eq_two hbord)
+    ((Subgroup.zpowers_le).2 hg) (isPGroup_zpowers_of_orderOf_two hbord)
   have hbk : k⁻¹ * b * k ∈ S := hk b (Subgroup.mem_zpowers b)
   have hgk : (g * k)⁻¹ * a * (g * k) = k⁻¹ * b * k := by rw [hb]; group
   have htS : (g * k)⁻¹ * a * (g * k) ∈ S := by rw [hgk]; exact hbk
@@ -249,7 +251,7 @@ theorem Hyp.fixedOnlyElt_of_involution (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓
 theorem Hyp.fixedOnlyElt (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A₂ = ⊥) {a : G}
     (ha : a ∈ uSet A₁ A₂) (ha1 : a ≠ 1) : FixedOnlyElt H a := by
   obtain ⟨n, hn⟩ := exists_pow_orderOf_two h.pgroup (h.mem_S_of_mem_uSet ha) ha1
-  have hn2 : a ^ n * a ^ n = 1 := mul_self_eq_one_of_orderOf_eq_two hn
+  have hn2 : a ^ n * a ^ n = 1 := mul_self_of_orderOf_eq_two hn
   have hn1 : a ^ n ≠ 1 := by
     intro e
     rw [e, orderOf_one] at hn

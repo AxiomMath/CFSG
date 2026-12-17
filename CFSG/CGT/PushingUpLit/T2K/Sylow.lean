@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.LLemmaBasic
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.CGT.PushingUpLit.T2K.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,28 +21,6 @@ theorem le_of_isPGroup_normal {N : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowO
     hN.to_sup_of_normal_left' hT.isPGroup (hT.le.trans hn)
   have h2 := hT.eq_of_le le_sup_right (sup_le hNM hT.le) h1
   exact le_sup_left.trans h2.le
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {V : Subgroup G} {m : G}
-    (hm : m ∈ Subgroup.normalizer (V : Set G)) :
-    m ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  have key : ∀ m ∈ Subgroup.normalizer (V : Set G), ∀ x ∈ Subgroup.centralizer (V : Set G),
-      m * x * m⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro m hm x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have hv' : m⁻¹ * v * m ∈ V := by
-      have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (V : Set G)).inv_mem hm) v).1 hv
-      simpa using this
-    have h1 := Subgroup.mem_centralizer_iff.1 hx _ hv'
-    calc v * (m * x * m⁻¹) = m * ((m⁻¹ * v * m) * x) * m⁻¹ := by group
-      _ = m * (x * (m⁻¹ * v * m)) * m⁻¹ := by rw [h1]
-      _ = m * x * m⁻¹ * v := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key m hm y, fun hy => ?_⟩
-  have := key m⁻¹ ((Subgroup.normalizer (V : Set G)).inv_mem hm) _ hy
-  simpa [mul_assoc] using this
 
 namespace NatBlock
 
@@ -63,7 +42,7 @@ theorem le_normalizer_centralizer (hMN : M ≤ Subgroup.normalizer (L : Set G)) 
   rw [Subgroup.mem_normalizer_iff]
   intro y
   have h1 := Subgroup.mem_normalizer_iff.1
-    (mem_normalizer_centralizer (le_normalizer_blockU_of_le hMN hm)) y
+    (LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (le_normalizer_blockU_of_le hMN hm)) y
   have h2 := Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer hm : m ∈ Subgroup.normalizer
     (M : Set G)) y
   simp only [Subgroup.mem_inf, h1, h2]
@@ -73,13 +52,13 @@ theorem blockU_le_sylow (hLM : L ≤ M)
     blockU L ≤ T := by
   refine le_of_isPGroup_normal hT ((blockU_le L).trans hLM)
     (le_normalizer_blockU_of_le hMN) ?_
-  exact (isPGroup_oTwoIn L).to_le (blockU_le_oTwoIn L)
+  exact (SixThree.isPGroup_oTwoIn L).to_le (blockU_le_oTwoIn L)
 
 theorem oTwoIn_le_sylow (hLM : L ≤ M) (hMN : M ≤ Subgroup.normalizer (L : Set G))
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) : oTwoIn L ≤ T := by
-  refine le_of_isPGroup_normal hT ((oTwoIn_le L).trans hLM) ?_ (isPGroup_oTwoIn L)
+  refine le_of_isPGroup_normal hT ((SixThree.oTwoIn_le L).trans hLM) ?_ (SixThree.isPGroup_oTwoIn L)
   intro m hm
-  exact normalizer_le_normalizer_oTwoIn L (hMN hm)
+  exact ThreeFromEight.normalizer_le_normalizer_oTwoIn L (hMN hm)
 
 theorem mem_of_mul_mem_centralizer (h : NatBlock L n) (hLM : L ≤ M)
     (hMN : M ≤ Subgroup.normalizer (L : Set G)) (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M)
@@ -95,19 +74,19 @@ theorem mem_of_mul_mem_centralizer (h : NatBlock L n) (hLM : L ≤ M)
     intro g
     obtain ⟨hgL, hgTU⟩ := g.2
     obtain ⟨t, ht, u, hu', hg⟩ :=
-      (CFSG.CGT.PushingUpLit.BHS.mem_sup_iff_of_le_normalizer hTn).1 hgTU
+      (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hTn).1 hgTU
     obtain ⟨i, hi⟩ := hT.isPGroup ⟨t, ht⟩
     have hti : t ^ 2 ^ i = 1 := congrArg Subtype.val hi
     have hu'' : t * u * t⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.1 (hTn ht) u).1 hu'
     have e : (g : G) = (t * u * t⁻¹) * t := by rw [hg]; group
-    obtain ⟨y, hy, hpow⟩ := SubTwo.exists_pow_mul_eq hUn hu'' (hT.le ht) (2 ^ i)
+    obtain ⟨y, hy, hpow⟩ := pow_mul_mem_mul_pow hUn hu'' (hT.le ht) (2 ^ i)
     have h1 : (g : G) ^ 2 ^ i = y := by rw [e, hpow, hti, mul_one]
     have h2 : y ∈ oTwoIn L := by
       rw [← h.inf_centralizer_blockU]
       refine Subgroup.mem_inf.2 ⟨?_, hy.2⟩
       rw [← h1]
       exact L.pow_mem hgL _
-    obtain ⟨j, hj⟩ := (isPGroup_oTwoIn L) ⟨y, h2⟩
+    obtain ⟨j, hj⟩ := (SixThree.isPGroup_oTwoIn L) ⟨y, h2⟩
     have hj' : y ^ 2 ^ j = 1 := congrArg Subtype.val hj
     refine ⟨i + j, Subtype.ext ?_⟩
     show (g : G) ^ 2 ^ (i + j) = 1
@@ -126,3 +105,18 @@ theorem mem_of_mul_mem_centralizer (h : NatBlock L n) (hLM : L ≤ M)
 end NatBlock
 
 end CFSG.CGT.PushingUpLit.T2K
+
+end
+
+namespace CFSG.CGT.PushingUpLit.A78One
+open CFSG.CGT.PushingUpLit.T2K
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem oTwoIn_le_of_isSylowOf {S : Subgroup G} (hS : CFSG.ABGLocalTools.IsSylowOf 2 S L) :
+    oTwoIn L ≤ S :=
+  le_of_isPGroup_normal hS (SixThree.oTwoIn_le L)
+    (fun _ hm => ThreeFromEight.normalizer_le_normalizer_oTwoIn L (Subgroup.le_normalizer hm))
+    (SixThree.isPGroup_oTwoIn L)
+
+end CFSG.CGT.PushingUpLit.A78One

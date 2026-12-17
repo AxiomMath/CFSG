@@ -3,31 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 
 public section
 
 namespace CFSG.StandardType
 
 section Module
-
-private lemma ggLinMove_smul_involution
-    {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
-    (r : V ≃ₗ[ZMod p] V) (hr : r * r = 1) :
-    ∀ x ∈ ggLinMove r, r x = -x := by
-  rintro x ⟨v, rfl⟩
-  have hr' : r (r v) = v := by
-    have h := congrArg (fun e : V ≃ₗ[ZMod p] V => e v) hr
-    simpa [mul_apply_eq_comp] using h
-  show r (r v - v) = -(r v - v)
-  rw [map_sub, hr']
-  abel
-
-private lemma two_ne_zero_zmod
-    {p : ℕ} [Fact p.Prime]
-    (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using h)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : Nat.Prime p) Nat.prime_two).mp hdvd)
 
 private structure ReflData
     {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
@@ -266,7 +249,7 @@ private lemma pair_relation_three
     (hind : LinearIndependent (ZMod p) ![d_r.e, d_s.e])
     (hp2 : p ≠ 2) (ho : orderOf (r * s) = 3) :
     d_r.φ d_s.e * d_s.φ d_r.e = 1 := by
-  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hre : r d_r.e = -d_r.e := ggLinMove_smul_involution r hr.1 d_r.e d_r.he
   have hse : s d_s.e = -d_s.e := ggLinMove_smul_involution s hs.1 d_s.e d_s.he
   set a : ZMod p := d_r.φ d_s.e with ha
@@ -348,7 +331,7 @@ private lemma pair_relation_four
     (hind : LinearIndependent (ZMod p) ![d_r.e, d_s.e])
     (hp2 : p ≠ 2) (ho : orderOf (r * s) = 4) :
     d_r.φ d_s.e * d_s.φ d_r.e = 2 := by
-  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hre : r d_r.e = -d_r.e := ggLinMove_smul_involution r hr.1 d_r.e d_r.he
   have hse : s d_s.e = -d_s.e := ggLinMove_smul_involution s hs.1 d_s.e d_s.he
   set a : ZMod p := d_r.φ d_s.e with ha
@@ -456,7 +439,7 @@ private lemma phi_zero_of_commute
     (hind : LinearIndependent (ZMod p) ![d_r.e, d_s.e])
     (hcomm : r * s = s * r) (hp2 : p ≠ 2) :
     d_r.φ d_s.e = 0 ∧ d_s.φ d_r.e = 0 := by
-  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   set a : ZMod p := d_r.φ d_s.e with ha
   set a' : ZMod p := d_s.φ d_r.e with ha'
   have hcomm_apply : ∀ v, r (s v) = s (r v) := by
@@ -494,7 +477,7 @@ private lemma four_sub_ne_zero
     (hp2 : p ≠ 2) {c1 c2 : ZMod p}
     (h1 : c1 = 1 ∨ c1 = 2) (h2 : c2 = 1 ∨ c2 = 2) (h : c1 = 1 ∨ c2 = 1) :
     (4 : ZMod p) - c1 - c2 ≠ 0 := by
-  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   rcases h with hc | hc
   · rcases h2 with h2 | h2
     · rw [hc, h2]
@@ -521,7 +504,7 @@ theorem ggLin_three_indep
     (hnotr : ∀ g ∈ Subgroup.closure ({r₁, r₂, r₃} : Set (V ≃ₗ[ZMod p] V)), g ≠ 1 →
       ¬ (Module.finrank (ZMod p) (ggLinMove g) = 1 ∧ ggLinMove g ≤ ggLinFix {g})) :
     3 ≤ Module.finrank (ZMod p) ↥(ggLinMove r₁ ⊔ ggLinMove r₂ ⊔ ggLinMove r₃) := by
-  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   let d₁ : ReflData r₁ h₁ := reflData r₁ h₁
   let d₂ : ReflData r₂ h₂ := reflData r₂ h₂
   let d₃ : ReflData r₃ h₃ := reflData r₃ h₃

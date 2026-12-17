@@ -141,7 +141,7 @@ theorem eq_top_toral_two (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2) (hn :
       mem_sesqUnitaryGroup.mp ((toLin_mem_sesqUnitaryGroup_iff z).mpr hz) u v
     have := hzB u w
     rw [Nonsplit.idForm_eq_herm h, Nonsplit.idForm_eq_herm h] at this
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   have hXU : ∀ u w, herm σ₀ (X *ᵥ u) (X *ᵥ w) = herm σ₀ u w := unitM x hx
   have hYU : ∀ u w, herm σ₀ (Y *ᵥ u) (Y *ᵥ w) = herm σ₀ u w := unitM y hy
   let x' : primeFormUnitary h (idGram K n) := ⟨x, hx⟩

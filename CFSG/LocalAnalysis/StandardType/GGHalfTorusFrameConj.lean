@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfStageADefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.StandardType
 open CFSG.LieType.Universal.SpecialLinear Matrix GGHalf
 
 variable {G : Type} [Group G]
-
-theorem ggHalf_range_comp_of_surjective {A B C : Type*} [Group A] [Group B] [Group C]
-    (ψ : B →* C) {f : A →* B} (hf : Function.Surjective f) : (ψ.comp f).range = ψ.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hf, ← MonoidHom.range_eq_map]
 
 theorem GGHalfTorusFrame.conj {Bs X : Subgroup G} {N : ℕ}
     {T : Subgroup (SpecialLinearGroup (Fin (N + 1)) F2)}

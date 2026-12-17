@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.GLBDefs
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,40 +11,6 @@ namespace CFSG.HardMathSupport.Malle.OvergroupTransport
 open CFSG.Open
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem le_pRank_of_elemAbelian {p : ℕ} (hp : 1 < p) {H E : Subgroup Y} {k : ℕ}
-    (hEH : E ≤ H) (hE : IsElemAbelian p E) (hcard : Nat.card E = p ^ k) : k ≤ pRank p H :=
-  CFSG.SectionRank.le_pRank hp hEH hE hcard
-
-omit [Finite Y] in
-theorem normalizer_le_normalizer_center (T : Subgroup Y) :
-    Subgroup.normalizer (T : Set Y) ≤
-      Subgroup.normalizer ((T ⊓ Subgroup.centralizer (T : Set Y) : Subgroup Y) : Set Y) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro z
-  constructor
-  · rintro ⟨hzT, hzC⟩
-    refine ⟨(hg z).1 hzT, ?_⟩
-    replace hzC := Subgroup.mem_centralizer_iff.mp hzC
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    intro h hh
-    have hh' : g⁻¹ * h * g ∈ T := by
-      refine (hg (g⁻¹ * h * g)).2 ?_
-      simpa [mul_assoc] using hh
-    have h1 := hzC _ hh'
-    calc h * (g * z * g⁻¹) = g * ((g⁻¹ * h * g) * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * h * g)) * g⁻¹ := by rw [h1]
-      _ = g * z * g⁻¹ * h := by group
-  · rintro ⟨hzT, hzC⟩
-    refine ⟨(hg z).2 hzT, ?_⟩
-    replace hzC := Subgroup.mem_centralizer_iff.mp hzC
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    intro h hh
-    have h1 := hzC (g * h * g⁻¹) ((hg h).1 hh)
-    calc h * z = g⁻¹ * ((g * h * g⁻¹) * (g * z * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * z * g⁻¹) * (g * h * g⁻¹)) * g := by rw [h1]
-      _ = z * h := by group
 
 theorem normalizer_center_le_weakCore {p : ℕ} {T : Subgroup Y}
     (h2 : 2 ≤ pRank p (T ⊓ Subgroup.centralizer (T : Set Y)))
@@ -63,7 +30,7 @@ theorem normalizer_center_le_weakCore {p : ℕ} {T : Subgroup Y}
 theorem normalizer_le_of_weakCore_le {p : ℕ} {T Y₀ : Subgroup Y}
     (h2 : 2 ≤ pRank p (T ⊓ Subgroup.centralizer (T : Set Y))) (h3 : 3 ≤ pRank p T)
     (hY₀ : GLBWeakCore p T ≤ Y₀) : Subgroup.normalizer (T : Set Y) ≤ Y₀ :=
-  (normalizer_le_normalizer_center T).trans
+  (normalizer_le_normalizer_inf_centralizer T).trans
     ((normalizer_center_le_weakCore h2 h3).trans hY₀)
 
 theorem conj_mem_of_normalizes_overgroup {p : ℕ} [Fact p.Prime] {T₀ M K : Subgroup Y}

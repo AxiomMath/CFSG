@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83G3Main
 public import CFSG.Quasithin.Recognition.Stroth.BenderQrc
 public import CFSG.Quasithin.Recognition.Stroth.Str83G3Frame2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -138,7 +139,7 @@ private theorem qrc_hsub
   have hle : (I ⊓ Subgroup.centralizer ({t} : Set G)).relIndex I ≤
       (Subgroup.centralizer (A : Set G) ⊓ I).relIndex I := by
     rw [inf_comm I]
-    refine Subgroup.relIndex_le_of_le_left ?_ (D15Proof.relIndex_ne_zero _ _)
+    refine Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero_of_finite' _ _)
     have hCA : Subgroup.centralizer (A : Set G) ≤ Subgroup.centralizer ({t} : Set G) := by
       intro x hx
       rw [Subgroup.mem_centralizer_iff] at hx ⊢
@@ -171,13 +172,13 @@ private theorem qrc_hV_of_disp
   have hEr : (E ⊓ Q2 L1 L2 S).relIndex E ≤ 2 ^ (2 * a + 1) := by
     rw [Subgroup.inf_relIndex_left]
     calc (Q2 L1 L2 S).relIndex E ≤ (Q2 L1 L2 S).relIndex S :=
-          Subgroup.relIndex_le_of_le_right hES (D15Proof.relIndex_ne_zero _ _)
+          Subgroup.relIndex_le_of_le_right hES (relIndex_ne_zero_of_finite' _ _)
       _ = 2 ^ (2 * a + 1) := by
           have h := str86_relIndex_q2_s (n := 2 * a + 1) hF hB (by omega) hL2
           simpa using h
   have hstep1 : (Subgroup.centralizer (Z2 L1 L2 S : Set G) ⊓ E).relIndex E ≤
       2 ^ (2 * a + 1) := by
-    refine (Subgroup.relIndex_le_of_le_left ?_ (D15Proof.relIndex_ne_zero _ _)).trans hEr
+    refine (Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero_of_finite' _ _)).trans hEr
     refine le_inf ?_ inf_le_left
     intro x hx
     exact SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S) hx.2
@@ -202,7 +203,7 @@ private theorem qrc_hV_of_disp
   have hmono : (Z2 L1 L2 S ⊓ Subgroup.centralizer ({f} : Set G)).relIndex
       (Z2 L1 L2 S) ≤
       (Subgroup.centralizer (E : Set G) ⊓ Z2 L1 L2 S).relIndex (Z2 L1 L2 S) := by
-    refine Subgroup.relIndex_le_of_le_left ?_ (D15Proof.relIndex_ne_zero _ _)
+    refine Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero_of_finite' _ _)
     calc Subgroup.centralizer (E : Set G) ⊓ Z2 L1 L2 S
         = Z2 L1 L2 S ⊓ Subgroup.centralizer (E : Set G) := inf_comm _ _
       _ ≤ Z2 L1 L2 S ⊓ Subgroup.centralizer ({f} : Set G) := inf_le_inf le_rfl hCE
@@ -249,7 +250,7 @@ private theorem qrc_false_of_disp
   have hz' : Z2 L1 L2 S ≤ pCoreOf 2 (L1 ⊔ S) := by rwa [hpCore1]
   exact hnot hz'
 
-private theorem qrc_false_of_not_ff
+public theorem qrc_false_of_not_ff
     (hF : F112HypW L1 L2 S) (hB : bigB L1 L2 S ≤ Subgroup.normalizer (S : Set G))
     (ha : 1 ≤ a) (hSz : Nonempty (oTwoQuot ↥L1 ≃* Sz a))
     (hL2 : IsL2Quot (2 * a + 1) (oTwoQuot ↥L2))
@@ -307,21 +308,6 @@ theorem str83_c_eq_two_false
     str83_relIndex_quadratic_le hF hB ha hSz hL2 hZI
   have hV := qrc_hV_of_disp hF hB ha hSz hL2 hSQ2 hdisp
   exact qrc_false_of_disp hF hB ha hSz hL2 hZI hJ hdisp hV hhab
-
-theorem str83_st8_false
-    {L1 L2 S : Subgroup G} {a : ℕ} (hF : F112HypW L1 L2 S)
-    (hB : bigB L1 L2 S ≤ Subgroup.normalizer (S : Set G)) (ha : 1 ≤ a)
-    (hSz : Nonempty (oTwoQuot ↥L1 ≃* Sz a))
-    (hL2 : IsL2Quot (2 * a + 1) (oTwoQuot ↥L2))
-    (hZI : L1 ⊔ Q1 L1 L2 S ≤ Subgroup.centralizer (Z1 L1 L2 S : Set G))
-    (hJ : ¬ thompsonJ S ≤ Q1 L1 L2 S)
-    (hV : QrcHV L1 L2 S)
-    (hnff : ¬ IsFFInt (L2 ⊔ S) (Z2 L1 L2 S)
-      (isElemAbelian_z2 (L1 := L1) (L2 := L2) (S := S)))
-    (hndual : ¬ IsDualFFInt (L2 ⊔ S) (Z2 L1 L2 S)
-      (isElemAbelian_z2 (L1 := L1) (L2 := L2) (S := S))) :
-    False :=
-  qrc_false_of_not_ff hF hB ha hSz hL2 hZI hJ hV hnff hndual
 
 end CFSG.Quasithin.Stroth
 

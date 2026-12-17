@@ -33,9 +33,9 @@ theorem exists_sp_model {F : Type} [Field F] {m : ℕ} (hm : 2 ≤ m) (i : Fin m
   have hE := Sp.chevalleyExtras hm O _ (Sp.commutatorFormula O)
   obtain ⟨phi, hinj, hU, hL⟩ := Sp.rankOne (n := m) (F := F) i
   have hroot : (Pi.single i 1 : Fin m → ℤ) ∈ (Symplectic.rootDatum m F).roots :=
-    single_mem_roots (D := Symplectic.rootDatum m F) i
+    AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := Symplectic.rootDatum m F) i
   have hroot' : (-Pi.single i 1 : Fin m → ℤ) ∈ (Symplectic.rootDatum m F).roots :=
-    neg_single_mem_roots (D := Symplectic.rootDatum m F) i
+    SeitzReduction.F4Pilot.neg_single_mem_roots (D := Symplectic.rootDatum m F) i
   have hp := Sp.isParametrization (n := m) (F := F) (Pi.single i 1) hroot
   have hp' := Sp.isParametrization (n := m) (F := F) (-Pi.single i 1) hroot'
   have hup : (sl2UpperUniSub F).map phi = (Symplectic.rootDatum m F).rootGroup (Pi.single i 1) := by
@@ -115,7 +115,7 @@ theorem map_rootGroup_jF4 {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ
   have hset : ((adjointGroup .F4 Ω).subtype.comp (AmbientAction.jF4 (K := K) (L := Ω))) ''
       ((f4Datum K).rootGroup γ : Set (adjointGroup .F4 K)) =
       Set.range (fun c : K => pinnedX .F4 Ω γ (algebraMap K Ω c)) := by
-    rw [RootBaseChange.f4Datum_rootGroup_eq K γ, RootBaseChange.rootGroup_of_isRoot_no117 hγ]
+    rw [RootBaseChange.f4Datum_rootGroup_eq K γ, Adjoint.rootGroup_of_isRoot hγ]
     ext g
     constructor
     · rintro ⟨u, hu, rfl⟩
@@ -149,9 +149,9 @@ theorem map_rankOne_jF4_le_range_conjIM (i : Fin 3) :
       B3Algebraic.pinnedFamilySign_eq_one_charTwo Ω (c3ToF4 γ), one_mul, one_mul, inv_one,
       mul_one]
   have hδ : (Pi.single i 1 : Fin 3 → ℤ) ∈ roots (isFiniteType_cartanC 3) ∅ :=
-    single_mem_roots (D := Symplectic.rootDatum 3 K) i
+    AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := Symplectic.rootDatum 3 K) i
   have hδ' : (-Pi.single i 1 : Fin 3 → ℤ) ∈ roots (isFiniteType_cartanC 3) ∅ :=
-    neg_single_mem_roots (D := Symplectic.rootDatum 3 K) i
+    SeitzReduction.F4Pilot.neg_single_mem_roots (D := Symplectic.rootDatum 3 K) i
   have h1 := hgen _ hδ
   have h2 := hgen _ hδ'
   rw [c3ToF4_single] at h1
@@ -176,9 +176,9 @@ theorem map_rankOne_jF4_le_range_conjBM (i : Fin 3) :
       refine ⟨Sp.x 3 Ω γ d, ?_⟩
       rw [conjBM_x_pinned (Ω := Ω) (n := 1) (hγ := hγ), he, hd, one_mul, inv_one, mul_one]
   have hδ : (Pi.single i 1 : Fin 3 → ℤ) ∈ roots (isFiniteType_cartanC 3) ∅ :=
-    single_mem_roots (D := Symplectic.rootDatum 3 K) i
+    AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := Symplectic.rootDatum 3 K) i
   have hδ' : (-Pi.single i 1 : Fin 3 → ℤ) ∈ roots (isFiniteType_cartanC 3) ∅ :=
-    neg_single_mem_roots (D := Symplectic.rootDatum 3 K) i
+    SeitzReduction.F4Pilot.neg_single_mem_roots (D := Symplectic.rootDatum 3 K) i
   have h1 := hgen _ hδ
   have h2 := hgen _ hδ'
   rw [dualRoot_c3ToF4_single] at h1
@@ -204,9 +204,9 @@ theorem exists_sp3Model_image_c3
             (MulAut.conj (z * n)).toMonoidHom := by
   obtain ⟨model', hU, hL, hR⟩ := exists_sp_model (F := GaloisField 2 f) (m := 3) (by norm_num) i
   have hδ : (Pi.single i 1 : Fin 3 → ℤ) ∈ roots (isFiniteType_cartanC 3) ∅ :=
-    single_mem_roots (D := Symplectic.rootDatum 3 (GaloisField 2 f)) i
+    AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := Symplectic.rootDatum 3 (GaloisField 2 f)) i
   have hδ' : (-Pi.single i 1 : Fin 3 → ℤ) ∈ roots (isFiniteType_cartanC 3) ∅ :=
-    neg_single_mem_roots (D := Symplectic.rootDatum 3 (GaloisField 2 f)) i
+    SeitzReduction.F4Pilot.neg_single_mem_roots (D := Symplectic.rootDatum 3 (GaloisField 2 f)) i
   have hup : ∀ t, η (lam (model'.phi (sl2Upper t))) = z * n *
       pinnedX .F4 Ω (c3ToF4 (Pi.single i 1)) (algebraMap (GaloisField 2 f) Ω t) * n⁻¹ * z⁻¹ := by
     intro t
@@ -245,9 +245,9 @@ theorem exists_sp3Model_image_b3 (hcomp : η.comp lam = PhiB (K := GaloisField 2
             (MulAut.conj (z * n)).toMonoidHom := by
   obtain ⟨model', hU, hL, hR⟩ := exists_sp_model (F := GaloisField 2 f) (m := 3) (by norm_num) i
   have hδ : (Pi.single i 1 : Fin 3 → ℤ) ∈ roots (isFiniteType_cartanC 3) ∅ :=
-    single_mem_roots (D := Symplectic.rootDatum 3 (GaloisField 2 f)) i
+    AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := Symplectic.rootDatum 3 (GaloisField 2 f)) i
   have hδ' : (-Pi.single i 1 : Fin 3 → ℤ) ∈ roots (isFiniteType_cartanC 3) ∅ :=
-    neg_single_mem_roots (D := Symplectic.rootDatum 3 (GaloisField 2 f)) i
+    SeitzReduction.F4Pilot.neg_single_mem_roots (D := Symplectic.rootDatum 3 (GaloisField 2 f)) i
   have hup : ∀ t, η (lam (model'.phi (sl2Upper t))) = z * n *
       pinnedX .F4 Ω (F4.dualRoot (c3ToF4 (Pi.single i 1)))
         (algebraMap (GaloisField 2 f) Ω t ^ (if i = 2 then 1 else 2)) * n⁻¹ * z⁻¹ := by

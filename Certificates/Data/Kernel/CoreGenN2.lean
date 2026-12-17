@@ -23,25 +23,17 @@ variable {V : Type} (O : Ops Nat V)
   runN2 O prog (initN O A B nregs) fun R => certN O R ⟨nregs, prog, D.facts⟩ &&
     O.eq (getN R D.rA) A && O.eq (getN R D.rB) B
 
-theorem forceB_eq2 (y : Nat) (k : Nat → Bool) : forceB y k = k y := by cases y <;> rfl
-
-theorem forceL_eq2 : ∀ (xs : List Nat) (k : List Nat → Bool), forceL xs k = k xs
-  | [], _ => rfl
-  | x :: xs, k => by
-    show forceB x (fun x' => forceL xs fun l => k (x' :: l)) = k (x :: xs)
-    rw [forceB_eq2, forceL_eq2 xs]
-
 theorem stepN_eq2 (R : List Nat) (k : List Nat → Bool) (op : Op) :
     stepN O R k op = stepN2 O R k op := by
   cases op with
   | mul i j t =>
     show forceB (O.mul (getN R i) (getN R j)) (fun a => forceL (R.set t a) k) =
       forceB (O.mul (getN R i) (getN R j)) (fun a => k (R.set t a))
-    simp only [forceL_eq2]
+    simp only [CertificateChecks.KernelCensus.W4Ly.lyForceL_eq]
   | pow e i t =>
     show forceB (powN O (Nat.succ e) (getN R i) e) (fun a => forceL (R.set t a) k) =
       forceB (powN O (Nat.succ e) (getN R i) e) (fun a => k (R.set t a))
-    simp only [forceL_eq2]
+    simp only [CertificateChecks.KernelCensus.W4Ly.lyForceL_eq]
 
 theorem runN_eq2 : ∀ (prog : List Op) (R : List Nat) (k : List Nat → Bool),
     runN O prog R k = runN2 O prog R k

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA03Twist
 public import CFSG.Quasithin.Vol2.Ch11SecA03Three
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -93,7 +95,7 @@ theorem stmt11_0_3_two (hTw : FactTwist) (h325 : Stmt3_2_5) (h1102 : Stmt11_0_2)
   · have hc : cVM T L I = ⊥ := by
       obtain ⟨-, h2⟩ := h324 G T L I h.fsu
       rw [fsuCVM_eq h, fsuL0_eq h, fsuM_eq h, hC] at h2
-      rw [h2, conjClosure_bot]
+      rw [h2, T325.conjClosure_bot]
     rw [hc, sup_bot_eq, sup_bot_eq]
     exact isXSectionIso₂_conjugate hTw h1102 h hC hm
   · have hV := fsuV_eq_VM_of_ne_bot h325 h hC
@@ -102,7 +104,7 @@ theorem stmt11_0_3_two (hTw : FactTwist) (h325 : Stmt3_2_5) (h1102 : Stmt11_0_2)
       exact le_normalizer_conjClosure _ _ hm
     have hVm : CFSG.conjugate (fsuV T I) m = fsuV T I := by
       ext x
-      rw [mem_conjugate']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       exact (Subgroup.mem_normalizer_iff.mp hmV x).symm
     rw [hVm]
     have hcV : cVM T L I ≤ fsuV T I := by
@@ -131,7 +133,7 @@ theorem stmt11_0_3_two (hTw : FactTwist) (h325 : Stmt3_2_5) (h1102 : Stmt11_0_2)
         rw [this, mul_inv_cancel_right] at hc
         exact hc
     · intro l hl
-      exact mem_normalizer_inf (le_normalizer_conjClosure _ _ (Subgroup.le_normalizer hl))
-        (mem_normalizer_centralizer (Subgroup.le_normalizer hl))
+      exact mem_normalizer_inf_C (le_normalizer_conjClosure _ _ (Subgroup.le_normalizer hl))
+        (mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hl))
 
 end CFSG.Quasithin.Vol2.Ch11.SecA

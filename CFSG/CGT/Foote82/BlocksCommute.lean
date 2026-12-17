@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Foote82.BlockBasics
 import CFSG.CGT.PushingUpLit.BlocksCommuteSchur
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCFooteBlocks
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.CGT.PushingUpLit.Defs_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks_3
 
 public section
 
@@ -100,7 +103,7 @@ theorem commutator_mem_of_schur {U Z A B : Subgroup G}
     exact ⟨fun h => by rw [h, map_one], fun h => (τ t).injective (by rw [h, map_one])⟩
   have hne : (⊥ : Subgroup (U ⧸ N)) ≠ ⊤ := by
     intro h
-    obtain ⟨u, huU, huZ⟩ := (IsConcreteLE.lt_iff_le_and_exists.1 hlt).2
+    obtain ⟨u, huU, huZ⟩ := (lt_iff_le_and_exists_mem_notMem.1 hlt).2
     have h1 : (QuotientGroup.mk (⟨u, huU⟩ : U) : U ⧸ N) ∈ (⊤ : Subgroup (U ⧸ N)) := trivial
     rw [← h, Subgroup.mem_bot, QuotientGroup.eq_one_iff, hmemN] at h1
     exact huZ h1
@@ -164,7 +167,7 @@ theorem commutator_mem_of_schur {U Z A B : Subgroup G}
       rw [e]
       exact hcomm _ s.2 _ t.2 _ (U.inv_mem hu')
   have hperf' : commutator ↥B = ⊤ := (Subgroup.isPerfect_iff.2 hperf).commutator_eq_top
-  have key := CFSG.CGT.PushingUpLit.schur_trivial_of_perfect (⊥ : Subgroup (U ⧸ N)) σ τ hσ' hτ'
+  have key := Quasithin.C1Pack.schur_perfect_trivial (⊥ : Subgroup (U ⧸ N)) σ τ hσ' hτ'
     hne hirr' hcomm' hperf'
   intro b hb u hu
   have h1 := key ⟨b, hb⟩ (QuotientGroup.mk ⟨u, hu⟩)
@@ -194,7 +197,7 @@ private theorem isComponent_map_pCore {Y : Type} [Group Y] [Finite Y] {L : Subgr
     · intro x hx
       rw [MonoidHom.mem_ker, hf, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
         QuotientGroup.eq_one_iff]
-      exact CFSG.CGT.PushingUpLit.oTwoIn_le_pCore hsn ⟨x, hx, rfl⟩
+      exact PushingUpLit.ThreeFromEight.oTwoIn_le_pCore_of_isSubnormal hsn ⟨x, hx, rfl⟩
   have hrange : f.range = L.map π := by
     rw [hf, MonoidHom.range_comp, Subgroup.range_subtype]
   exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv
@@ -309,79 +312,16 @@ private theorem inf_pCoreOf_le_blockQ {H K : Subgroup G} (hK : IsFooteBlock H K)
   exact (le_inf Subgroup.le_normalizer hKQ).trans Subgroup.inf_normalizer_le_normalizer_inf
 
 omit [Finite G] in
-private theorem mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
-omit [Finite G] in
-private theorem mem_normalizer_centralizer {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (K : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (K : Set G), ∀ c ∈ Subgroup.centralizer (K : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro k hk
-    have hk' : g⁻¹ * k * g ∈ K := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) k).1 hk
-      simpa using this
-    have h1 := hc _ hk'
-    calc k * (g * c * g⁻¹) = g * ((g⁻¹ * k * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * k * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * k := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  exact ⟨key g hg c, fun h => by simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ h⟩
-
-omit [Finite G] in
-private theorem mem_normalizer_blockU {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) : g ∈ Subgroup.normalizer (blockU K : Set G) :=
-  mem_normalizer_commutator (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K hg) hg
-
-omit [Finite G] in
 private theorem mem_normalizer_blockZ {K : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (K : Set G)) : g ∈ Subgroup.normalizer (blockZ K : Set G) :=
   Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨mem_normalizer_blockU hg, mem_normalizer_centralizer hg⟩
+    ⟨Quasithin.S153F.mem_normalizer_blockU hg, LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set hg⟩
 
 omit [Finite G] in
 private theorem mem_normalizer_center {K : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (K : Set G)) :
     g ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (K : Set G) : Subgroup G) : Set G) :=
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨hg, mem_normalizer_centralizer hg⟩
-
-omit [Finite G] in
-theorem three_subgroups_mod {X Y Z N : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (N : Set G)) (hY : Y ≤ Subgroup.normalizer (N : Set G))
-    (hZ : Z ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅X, Y⁆, Z⁆ ≤ N) (h2 : ⁅⁅Y, Z⁆, X⁆ ≤ N) :
-    ⁅⁅Z, X⁆, Y⁆ ≤ N := by
-  set K := Subgroup.normalizer (N : Set G)
-  have hN : (N.subgroupOf K).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
-  have hmap : ∀ A B C : Subgroup G, A ≤ K → B ≤ K → C ≤ K →
-      ⁅⁅A, B⁆, C⁆ = (⁅⁅A.subgroupOf K, B.subgroupOf K⁆, C.subgroupOf K⁆).map K.subtype := by
-    intro A B C hA hB hC
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hC]
-  have key : ∀ A B C : Subgroup G, A ≤ K → B ≤ K → C ≤ K →
-      (⁅⁅A, B⁆, C⁆ ≤ N ↔
-        ⁅⁅(A.subgroupOf K).map (QuotientGroup.mk' (N.subgroupOf K)),
-          (B.subgroupOf K).map (QuotientGroup.mk' (N.subgroupOf K))⁆,
-          (C.subgroupOf K).map (QuotientGroup.mk' (N.subgroupOf K))⁆ = ⊥) := by
-    intro A B C hA hB hC
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk', hmap A B C hA hB hC]
-    constructor
-    · intro h x hx
-      exact Subgroup.mem_subgroupOf.mpr (h ⟨x, hx, rfl⟩)
-    · rintro h _ ⟨x, hx, rfl⟩
-      exact Subgroup.mem_subgroupOf.mp (h hx)
-  rw [key X Y Z hX hY hZ] at h1
-  rw [key Y Z X hY hZ hX] at h2
-  rw [key Z X Y hZ hX hY]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
+  Subgroup.inf_normalizer_le_normalizer_inf ⟨hg, LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set hg⟩
 
 theorem blocks_commute {H J K : Subgroup G} (hJ : IsFooteBlock H J) (hK : IsFooteBlock H K)
     (hne : J ≠ K) : ⁅J, K⁆ = ⊥ := by
@@ -420,9 +360,9 @@ theorem blocks_commute {H J K : Subgroup G} (hJ : IsFooteBlock H J) (hK : IsFoot
     rw [← commutatorElement_inv]
     exact inv_mem h1
   have hZ : ∀ b ∈ J, ∀ u ∈ blockU K, ⁅b, u⁆ ∈ blockZ K :=
-    commutator_mem_of_schur (CFSG.RankThree.PartTwo.blockZ_le_blockU K) hKU
+    commutator_mem_of_schur (Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU K) hKU
       (fun g hg => mem_normalizer_blockZ (Subgroup.le_normalizer hg))
-      (fun g hg => mem_normalizer_blockU (hJK hg)) (fun g hg => mem_normalizer_blockZ (hJK hg))
+      (fun g hg => Quasithin.S153F.mem_normalizer_blockU (hJK hg)) (fun g hg => mem_normalizer_blockZ (hJK hg))
       (fun u hu v hv => IsFooteBlock.commutator_mem_blockZ hK hu hv) hK.chief.1 hK.chief.2 hcomm
       (IsFooteBlock.commutator_eq hJ)
   have hKJ2 : ⁅⁅K, J⁆, J⁆ ≤ K ⊓ Subgroup.centralizer (K : Set G) := by

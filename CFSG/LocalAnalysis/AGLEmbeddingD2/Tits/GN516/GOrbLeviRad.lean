@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbLeviSupp
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ParabLevi
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -92,36 +93,16 @@ private theorem comm_gens_nonadj (hext : SteinbergExtras D n H) {j k : Fin D.ran
   exact commutatorElement_eq_one_iff_mul_comm.1
     (Subgroup.mem_bot.1 (hbot (hext.commutator_mem γ hγr δ hδr hli x hx y hy)))
 
-private theorem commute_left_join {G : Type*} [Group G] {P P' : Subgroup G} {b : G}
-    (h : ∀ a ∈ P, a * b = b * a) (h' : ∀ a ∈ P', a * b = b * a) :
-    ∀ a ∈ P ⊔ P', a * b = b * a := by
-  have hle : P ⊔ P' ≤ Subgroup.centralizer ({b} : Set G) :=
-    sup_le (fun a ha => Subgroup.mem_centralizer_iff.2 fun g hg => by
-        rw [Set.mem_singleton_iff.1 hg]; exact (h a ha).symm)
-      (fun a ha => Subgroup.mem_centralizer_iff.2 fun g hg => by
-        rw [Set.mem_singleton_iff.1 hg]; exact (h' a ha).symm)
-  exact fun a ha => (Subgroup.mem_centralizer_iff.1 (hle ha) b (Set.mem_singleton b)).symm
-
-private theorem commute_right_join {G : Type*} [Group G] {Q Q' : Subgroup G} {a : G}
-    (h : ∀ b ∈ Q, a * b = b * a) (h' : ∀ b ∈ Q', a * b = b * a) :
-    ∀ b ∈ Q ⊔ Q', a * b = b * a := by
-  have hle : Q ⊔ Q' ≤ Subgroup.centralizer ({a} : Set G) :=
-    sup_le (fun b hb => Subgroup.mem_centralizer_iff.2 fun g hg => by
-        rw [Set.mem_singleton_iff.1 hg]; exact h b hb)
-      (fun b hb => Subgroup.mem_centralizer_iff.2 fun g hg => by
-        rw [Set.mem_singleton_iff.1 hg]; exact h' b hb)
-  exact fun b hb => Subgroup.mem_centralizer_iff.1 (hle hb) a (Set.mem_singleton a)
-
 private theorem commute_join_join {G : Type*} [Group G] {P P' Q Q' : Subgroup G}
     (h₁ : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) (h₂ : ∀ a ∈ P', ∀ b ∈ Q, a * b = b * a)
     (h₃ : ∀ a ∈ P, ∀ b ∈ Q', a * b = b * a) (h₄ : ∀ a ∈ P', ∀ b ∈ Q', a * b = b * a) :
     ∀ a ∈ P ⊔ P', ∀ b ∈ Q ⊔ Q', a * b = b * a := by
   have hQ : ∀ b ∈ Q, ∀ a ∈ P ⊔ P', a * b = b * a := fun b hb =>
-    commute_left_join (fun a ha => h₁ a ha b hb) (fun a ha => h₂ a ha b hb)
+    k2_comm_sup (fun a ha => h₁ a ha b hb) (fun a ha => h₂ a ha b hb)
   have hQ' : ∀ b ∈ Q', ∀ a ∈ P ⊔ P', a * b = b * a := fun b hb =>
-    commute_left_join (fun a ha => h₃ a ha b hb) (fun a ha => h₄ a ha b hb)
+    k2_comm_sup (fun a ha => h₃ a ha b hb) (fun a ha => h₄ a ha b hb)
   intro a ha
-  exact commute_right_join (fun b hb => hQ b hb a ha) (fun b hb => hQ' b hb a ha)
+  exact commutes_sup (fun b hb => hQ b hb a ha) (fun b hb => hQ' b hb a ha)
 
 variable (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
   (weylAction D.isFiniteType) D.roots D.rootGroup n H) (hext : SteinbergExtras D n H)
@@ -147,7 +128,7 @@ include hct hext in
 omit hct in
 theorem rankOne_commute {j k : Fin D.rank} (hjk : j ≠ k) (h : D.cartan j k = 0) {x y : K}
     (hx : x ∈ rankOne D.rootGroup j) (hy : y ∈ rankOne D.rootGroup k) : x * y = y * x := by
-  have hkj : D.cartan k j = 0 := D.isFiniteType.apply_eq_zero_symm h
+  have hkj : D.cartan k j = 0 := (D.isFiniteType.isGeneralizedCartan.zero_comm _ _).mp h
   have h₁ : ∀ a ∈ D.rootGroup (Pi.single j 1), ∀ b ∈ D.rootGroup (Pi.single k 1),
       a * b = b * a :=
     fun a ha b hb => comm_gens_nonadj hext hjk h hkj (Or.inl rfl) (Or.inl rfl) ha hb

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.WP3SCVTag
 public import CFSG.ClassicalInvolution.Asc77.WP3SCVOrthC
 import CFSG.ClassicalInvolution.Asc77.AscIH8Graph
 public import CFSG.ClassicalInvolution.Asc77.WP3SCVPart
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -59,7 +60,7 @@ theorem thirdZT_of_modAt (hs : ChainFrameSetting p f Ω K J K' z t z') (h : Thir
       _ = (z * t) * ((z * t) * w) * w := by rw [hztw]
       _ = ((z * t) * (z * t)) * (w * w) := by group
       _ = 1 := by rw [zt_sq hs, hw2, one_mul]
-  have hg := eq_one_of_sq_eq_one_of_mem_oddCoreIn hmod hg2
+  have hg := Q3.GlueLie.eq_one_of_mem_oddCoreIn_of_mul_self hmod hg2
   have hw' : w = z * t := by
     have h1 : w = (z * t)⁻¹ := eq_inv_of_mul_eq_one_right hg
     rw [h1]
@@ -161,7 +162,7 @@ theorem tagZT_at (hs : ChainFrameSetting p f Ω K J K' z t z')
   have hΩ := hs.hyp
   have hne : (tqMembers Ω (z * t)).Nonempty := ⟨K, zt_memK hs⟩
   have hnc : ¬ ({z * t} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hs.nonabelian (zt_ne_one hs)
+    not_subset_center_of_ne_one hs.nonabelian (zt_ne_one hs)
   obtain ⟨D⟩ := lieSystemAt_exactFamily hΩ.conjInvariant hΩ.classical (zt_hc2 hs) hs.below hnc hne
   refine ⟨D, fun j hmov => ?_⟩
   by_contra hno

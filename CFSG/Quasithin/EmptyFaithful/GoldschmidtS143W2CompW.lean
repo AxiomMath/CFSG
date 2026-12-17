@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2CompD
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,12 +14,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.QuasithinUnique.
 namespace S143
 
 namespace InspW2
-
-set_option maxRecDepth 100000 in
-theorem sl3_three_factors : ∀ g : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3),
-    ∃ a b c : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3),
-      a ^ 3 = 1 ∧ b ^ 3 = 1 ∧ c ^ 3 = 1 ∧ g = a * b * c := by
-  decide +kernel
 
 section Top
 

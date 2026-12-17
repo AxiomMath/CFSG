@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.PermCent.U43P1Grp
 public import Certificates.Kernel.PermCent.U43P1Cov
 public import Certificates.Kernel.PermCent.U43P1BindS
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -64,10 +66,10 @@ theorem gK_mem_or {l : List (ℕ × Bool)} {k₀ d₀ : ℕ} {ε₀ : Bool} (hs 
 theorem mem_sup_of_coset {H : Subgroup (Equiv.Perm (Fin 820))} {σ u : Equiv.Perm (Fin 820)}
     (h : σ ∈ H ∨ σ * u⁻¹ ∈ H) : σ ∈ H ⊔ zpowers u := by
   rcases h with h | h
-  · exact mem_sup_left h
+  · exact Subgroup.mem_sup_left h
   · have e : σ = σ * u⁻¹ * u := by group
     rw [e]
-    exact mul_mem (mem_sup_left h) (mem_sup_right (mem_zpowers u))
+    exact mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (mem_zpowers u))
 
 theorem enum_group {l : List (ℕ × Bool)} {ng N L K : ℕ} {G T E D S : ℕ → ℕ} {ps : List ℕ}
     (hG : gensOK l G = true) (hd : ∀ x ∈ l, detOf x.1 ≠ 0) (hng : ng = l.length)
@@ -103,7 +105,7 @@ theorem eq_conj_of_cls {c j : ℕ} (hc : c < 6) (hj : j < clsN c)
     ∃ h ∈ psi.range, σ = h * tRep c * h⁻¹ := by
   obtain ⟨-, hreach, -⟩ := cls_facts c hc
   obtain ⟨h, hh, hp⟩ := hreach j hj
-  exact ⟨h, hh, prep_eq hσ hp⟩
+  exact ⟨h, hh, Suz27216.suzPrep_eq hσ hp⟩
 
 theorem mul_self_of_orderOf {σ : Equiv.Perm (Fin 820)} (h : orderOf σ = 2) :
     σ * σ = 1 ∧ σ ≠ 1 := by
@@ -274,12 +276,12 @@ theorem d_facts : dK⁻¹ = eK cDmi false ∧ dK * uF * dK⁻¹ = eK cM1 true �
     have hp := prep_pc pd (prep_pc (prep_pk' cI_spec true) pdm)
     rw [Nat.eq_of_beq_eq_true h2] at hp
     rw [mul_assoc]
-    exact prep_eq hp (prep_pk' spec_cM1 true)
+    exact Suz27216.suzPrep_eq hp (prep_pk' spec_cM1 true)
   · rw [hinv]
     have hp := prep_pc pd (prep_pc (prep_pk' spec_cDi true) pdm)
     rw [Nat.eq_of_beq_eq_true h3] at hp
     rw [mul_assoc]
-    exact prep_eq hp (prep_pk' spec_cDmi true)
+    exact Suz27216.suzPrep_eq hp (prep_pk' spec_cDmi true)
 
 theorem uncode_six : uncode 6 = -1 := by decide
 
@@ -357,7 +359,7 @@ theorem cover_conj {U : Equiv.Perm (Fin 820)} {cs : List ℕ}
     have e : dK⁻¹ * σ * dK * U⁻¹ = dK⁻¹ * (σ * (dK * U * dK⁻¹)⁻¹) * dK⁻¹⁻¹ := by group
     rw [e]
     exact (mem_normalizer_iff.mp hdi _).mp hσ
-  obtain ⟨t, ht, g, hg, e⟩ := hrun _ (mem_sup_of_coset (Or.inr h1)) (by rw [orderOf_conj_inv, h2])
+  obtain ⟨t, ht, g, hg, e⟩ := hrun _ (mem_sup_of_coset (Or.inr h1)) (by rw [CFSG.orderOf_conj_inv, h2])
   refine ⟨_, conj_mem_repsAll_of hcs ht, dK * g * dK⁻¹,
     (mem_normalizer_iff.mp dK_mem_normalizer g).mp hg, ?_⟩
   have e2 : σ = dK * (dK⁻¹ * σ * dK) * dK⁻¹ := by group
@@ -375,7 +377,7 @@ theorem inv_cover {A : GL (Fin 4) F9} {ε : ℕ} (hε : ε ≤ 1)
   have hc2 : ∀ c ∈ [0, 3, 4], c < 6 := by decide
   have hc3 : ∀ c ∈ [0, 5], c < 6 := by decide
   rcases coset_cases hε hA (mul_self_of_orderOf h2).1 with h | h | h | h | h | h
-  · obtain ⟨t, ht, g, hg, e⟩ := hM1 _ (mem_sup_left h) h2
+  · obtain ⟨t, ht, g, hg, e⟩ := hM1 _ (Subgroup.mem_sup_left h) h2
     exact ⟨t, mem_repsAll_of hc1 ht, g, hg, e⟩
   · obtain ⟨t, ht, g, hg, e⟩ := hM1 _ (mem_sup_of_coset (Or.inr h)) h2
     exact ⟨t, mem_repsAll_of hc1 ht, g, hg, e⟩

@@ -95,7 +95,7 @@ theorem spPaired_linearData {r n p : ℕ} {K : Type} [Field K] [Finite K]
     fun M => CFSG.RankThree.CentralLift.det_toLin'_basis b M
   have hperf : Group.IsPerfect (blockGLDet (spEnd x) (h : K[X])).ker :=
     (isQuasisimple_ker_det hm
-      (Or.inr (CFSG.RankThree.PartOne.KCSpIsotypic.exists_finset_card_four_of_card hE4))).1
+      (Or.inr (exists_finset_card_four_of_le hE4))).1
   have hDcomm : kerImage F φ (blockGLDet (spEnd x) (h : K[X])) = ⁅F, F⁆ :=
     kerImage_eq_commutator F φ _ hperf
   have hεD : ∀ g : ↥F, (g : StatedSp r K) ∈ D ↔
@@ -158,7 +158,7 @@ theorem spPaired_linearData {r n p : ℕ} {K : Type} [Field K] [Finite K]
   have hq : CFSG.IsQuasisimple ↥D := by
     have hqSL : CFSG.IsQuasisimple ↥(blockGLDet (spEnd x) (h : K[X])).ker :=
       isQuasisimple_ker_det hm
-        (Or.inr (CFSG.RankThree.PartOne.KCSpIsotypic.exists_finset_card_four_of_card hE4))
+        (Or.inr (exists_finset_card_four_of_le hE4))
     obtain ⟨eKI⟩ := nonempty_kerImage_mulEquiv F φ (blockGLDet (spEnd x) (h : K[X]))
     have hq2 : CFSG.IsQuasisimple ↥(kerImage F φ (blockGLDet (spEnd x) (h : K[X]))) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv eKI.symm hqSL
@@ -220,7 +220,7 @@ theorem spPaired_pSimple_mulEquiv_largeEven_mk {r p a : ℕ} {K E : Type} [Field
       (Subgroup.map_center_eq eD)
   let e3 : (↥(StatedSL a E) ⧸ Subgroup.center ↥(StatedSL a E)) ≃*
       LargeEvenProj (StatedSL a E) :=
-    QuotientGroup.quotientMulEquivOfEq (CFSG.Quasithin.H13.S126P31.center_statedSL_eq a E)
+    QuotientGroup.quotientMulEquivOfEq (Quasithin.H13.A5.center_statedSL_eq_statedScalars a E)
   let e : PSimple p J ≃* LargeEvenProj (StatedSL a E) :=
     eJp.symm.trans (eP.symm.trans (e2.trans e3))
   refine ⟨e, ?_⟩

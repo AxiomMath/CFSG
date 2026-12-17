@@ -16,6 +16,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Main
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreAssembly
 public import CFSG.HardMathSupport.Solomon.Coordinator.D4Two
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop21Assembly
+public import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 

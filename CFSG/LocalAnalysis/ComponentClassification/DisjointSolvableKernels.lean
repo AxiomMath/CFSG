@@ -111,7 +111,7 @@ theorem inclusion {G H K : Type*}
       rfl
     have himageQuasisimple : IsQuasisimple image := by
       rw [show image = (component.map restriction).map targetNormalizer.subtype from himage]
-      exact Components.quasisimple_of_equiv
+      exact Open.IsQuasisimple.of_mulEquiv
         ((component.map restriction).equivMapOfInjective targetNormalizer.subtype
           targetNormalizer.subtype_injective).symm hquasisimple
     let firstRestriction := first.domRestrict ambientComponent

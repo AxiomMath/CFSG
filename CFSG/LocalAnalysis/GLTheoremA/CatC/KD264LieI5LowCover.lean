@@ -47,7 +47,7 @@ theorem pRank_ge_PSL (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [Grou
   have hr : r.Prime := hadm.1
   have hq0 : 1 ≤ r ^ f := hF ▸ Nat.card_pos
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSL N F)) .PSL N r f :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+    Quasithin.B69K.OddCovers.lieModel_of_stated
       ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
   have ha : p ∣ (genericOrders .PSL N r f).1 :=
     dvd_generic_of_dvd_center hGA hK e hmm (Or.inl rfl) hp hp2 hne hpZ
@@ -81,7 +81,7 @@ theorem pRank_ge_PSU (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [Grou
     have h1 : 1 ≤ (r ^ f) ^ 2 := hF ▸ Nat.card_pos
     exact Nat.one_le_iff_ne_zero.2 (fun h0 => by simp [h0] at h1)
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSU N (r ^ f) F)) .PSU N r f :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+    Quasithin.B69K.OddCovers.lieModel_of_stated
       ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
   have ha : p ∣ (genericOrders .PSU N r f).1 :=
     dvd_generic_of_dvd_center hGA hK e hmm (Or.inr (Or.inl rfl)) hp hp2 hne hpZ

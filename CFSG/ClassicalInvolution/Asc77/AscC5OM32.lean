@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM31
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM25
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM30
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -53,8 +55,8 @@ theorem om5TwinComm_proved : Om5TwinComm p f := by
     hγ₁A _ hγ₂A _ hδ₁A _ hδ₂A _ hγ hδ
   obtain ⟨fr₁, Φ₂', fr₂, θ, d, -, hθ, hrel⟩ := M.exists_setup hT
   have hp := hT.data₁.odd
-  have h2 := M.two_ne_zero_gf (p := p) f hp
-  have h5 := M.five_le_card_gf (p := p) (f := f) hT.data₁.five
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) f hp
+  have h5 := five_le_card_gf (p := p) (f := f) hT.data₁.five
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by omega
   have hF : ringChar (GaloisField p f) ≠ 2 := by
     rw [ringChar.eq (GaloisField p f) p]
@@ -128,7 +130,7 @@ theorem om5TwinComm_proved : Om5TwinComm p f := by
   have hdc : ∀ k, ((c₁ k : GL (Fin 2) (GaloisField p f)) :
       Matrix (Fin 2) (Fin 2) (GaloisField p f)).det =
       mu G₁ * σ₁ (mu N₁) * (τ₁ (mu G₁))⁻¹ * (mu N₁)⁻¹ := fun k => by
-    simp only [hc₁def, det_gl_mul, det_gl_inv, det_glm, hdg₁, hdn₁]
+    simp only [hc₁def, det_gl_mul, det_inv_gl, det_glm, hdg₁, hdn₁]
   obtain ⟨w₀, hw₀⟩ := exists_sl_smul hs0 ((hdc 0).trans hs)
   obtain ⟨w₁, hw₁⟩ := exists_sl_smul hs0 ((hdc 1).trans hs)
   have hg₂' : ∀ k, g₂ k = scl (ℓ k) * (d k * g₁ k * (glm σ₁ (d k))⁻¹) := fun k => by

@@ -7,6 +7,8 @@ public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.CompletionThreeDFive
 import CFSG.LieType.Universal.SpinOmega.IsometryRoots
 public import CFSG.ClassicalGroups.Orthogonal.PolarPairPlane
 import CFSG.RankThree.PartOne.KC.OrthogonalSupportCharts
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -45,9 +47,6 @@ private theorem d5PlaneVec_mem (i j : Fin 4) (a b : K) :
   rw [hsum]
   exact h
 
-omit [Finite K] in
-private theorem d5n_add_self (x : K) : x + x = 0 := CharTwo.add_self_eq_zero x
-
 omit [Finite K] [CharP K 2] in
 private theorem d5n_PlaneVec_add (i j : Fin 4) (a b c d : K) :
     d5PlaneVec i j a b + d5PlaneVec i j c d = d5PlaneVec i j (a + c) (b + d) := by
@@ -72,17 +71,9 @@ private theorem d5n_tau_sq_add_tau :
         d5Tau E + (d5Tau E + unitaryInvolution K 2 f (d5Tau E)) := by
           rw [d5Tau_add_sigma E]
       _ = (d5Tau E + d5Tau E) + unitaryInvolution K 2 f (d5Tau E) := by abel
-      _ = unitaryInvolution K 2 f (d5Tau E) := by rw [d5n_add_self, zero_add]
+      _ = unitaryInvolution K 2 f (d5Tau E) := by rw [add_self_K, zero_add]
   calc d5Tau E ^ 2 + d5Tau E = d5Tau E * (d5Tau E + 1) := by ring
     _ = d5Tau E * unitaryInvolution K 2 f (d5Tau E) := by rw [h1]
-
-private theorem d5n_sigma_tau :
-    unitaryInvolution K 2 f (d5Tau E) = 1 + d5Tau E := by
-  calc unitaryInvolution K 2 f (d5Tau E)
-      = (d5Tau E + d5Tau E) + unitaryInvolution K 2 f (d5Tau E) := by
-        rw [d5n_add_self, zero_add]
-    _ = (d5Tau E + unitaryInvolution K 2 f (d5Tau E)) + d5Tau E := by abel
-    _ = 1 + d5Tau E := by rw [d5Tau_add_sigma E]
 
 omit [Finite K] [CharP K 2] in
 private theorem d5n_smul_single (a : F) (i : Fin 4) (x : K) :
@@ -97,7 +88,7 @@ private theorem d5n_fun_CD (i j : Fin 4) :
     d5PlaneVec i j (d5Tau E) (d5Tau E) +
         d5PlaneVec i j (unitaryInvolution K 2 f (d5Tau E)) (d5Tau E) =
       Pi.single i (1 : K) := by
-  rw [d5n_PlaneVec_add, d5Tau_add_sigma E, d5n_add_self, d5PlaneVec]
+  rw [d5n_PlaneVec_add, d5Tau_add_sigma E, add_self_K, d5PlaneVec]
   simp
 
 private theorem d5n_fun_B_nA_i (i j : Fin 4) (n : F)
@@ -109,14 +100,14 @@ private theorem d5n_fun_B_nA_i (i j : Fin 4) (n : F)
   simp only [d5n_PlaneVec_add]
   have h1 : (d5Tau E + d5Tau E * unitaryInvolution K 2 f (d5Tau E)) +
       d5Tau E * unitaryInvolution K 2 f (d5Tau E) = d5Tau E := by
-    rw [add_assoc, d5n_add_self, add_zero]
+    rw [add_assoc, add_self_K, add_zero]
   have h2 : (d5Tau E + d5Tau E ^ 2) +
       d5Tau E * unitaryInvolution K 2 f (d5Tau E) = 0 := by
     rw [← d5n_tau_sq_add_tau E]
     have h : (d5Tau E + d5Tau E ^ 2) + (d5Tau E ^ 2 + d5Tau E) =
         (d5Tau E + d5Tau E) + (d5Tau E ^ 2 + d5Tau E ^ 2) := by abel
     rw [h]
-    simp only [d5n_add_self]
+    simp only [add_self_K]
   rw [h1, h2, d5PlaneVec]
   simp
 
@@ -127,9 +118,9 @@ private theorem d5n_fun_AD (i j : Fin 4) :
   simp only [d5n_PlaneVec_add]
   have h1 : (1 + d5Tau E) + unitaryInvolution K 2 f (d5Tau E) = 0 := by
     rw [add_assoc, d5Tau_add_sigma E]
-    simp only [d5n_add_self]
+    simp only [add_self_K]
   have h2 : (1 + d5Tau E) + d5Tau E = 1 := by
-    rw [add_assoc, d5n_add_self, add_zero]
+    rw [add_assoc, add_self_K, add_zero]
   rw [h1, h2, d5PlaneVec]
   simp
 
@@ -140,33 +131,15 @@ private theorem d5n_fun_B_nA_j (i j : Fin 4) (n : F)
   rw [d5n_PlaneVec_smul, mul_one, hn]
   simp only [d5n_PlaneVec_add]
   have h1 : d5Tau E * unitaryInvolution K 2 f (d5Tau E) +
-      d5Tau E * unitaryInvolution K 2 f (d5Tau E) = 0 := d5n_add_self _
+      d5Tau E * unitaryInvolution K 2 f (d5Tau E) = 0 := add_self_K _
   have h2 : d5Tau E ^ 2 + d5Tau E * unitaryInvolution K 2 f (d5Tau E) = d5Tau E := by
     rw [← d5n_tau_sq_add_tau E]
     have h : d5Tau E ^ 2 + (d5Tau E ^ 2 + d5Tau E) =
         (d5Tau E ^ 2 + d5Tau E ^ 2) + d5Tau E := by abel
     rw [h]
-    simp only [d5n_add_self, zero_add]
+    simp only [add_self_K, zero_add]
   rw [h1, h2, d5PlaneVec]
   simp
-
-private theorem d5n_basis_tau (x : K) :
-    ∃ a b : F, x = algebraMap F K a + algebraMap F K b * d5Tau E := by
-  have hfix : unitaryInvolution K 2 f (x + unitaryInvolution K 2 f x) =
-      x + unitaryInvolution K 2 f x := by
-    rw [map_add, E.isUnitary.invol]
-    exact add_comm _ _
-  obtain ⟨b, hb⟩ := E.exists_of_fix _ hfix
-  have hsigx : unitaryInvolution K 2 f x = x + algebraMap F K b := by
-    rw [hb, ← add_assoc, d5n_add_self, zero_add]
-  have hfix2 : unitaryInvolution K 2 f (x + algebraMap F K b * d5Tau E) =
-      x + algebraMap F K b * d5Tau E := by
-    rw [map_add, map_mul, E.fix, d5n_sigma_tau E, hsigx, mul_add, mul_one]
-    have h : (x + algebraMap F K b) + (algebraMap F K b + algebraMap F K b * d5Tau E) =
-        x + (algebraMap F K b + algebraMap F K b) + algebraMap F K b * d5Tau E := by abel
-    rw [h, d5n_add_self, add_zero]
-  obtain ⟨a, ha⟩ := E.exists_of_fix _ hfix2
-  exact ⟨a, b, by rw [ha, add_assoc, d5n_add_self, add_zero]⟩
 
 private theorem span_d5PlaneVecs {i j : Fin 4} (_hij : i ≠ j) :
     Submodule.span F {((0 : F × F), d5PlaneVec i j 1 1),
@@ -188,7 +161,7 @@ private theorem span_d5PlaneVecs {i j : Fin 4} (_hij : i ≠ j) :
     · intro v hv
       rw [mem_coordPlane] at hv
       obtain ⟨x, rfl⟩ := hv
-      obtain ⟨a, b, hab⟩ := d5n_basis_tau E x
+      obtain ⟨a, b, hab⟩ := d5_exists_decomp E x
       have hnfix : unitaryInvolution K 2 f (d5Tau E * unitaryInvolution K 2 f (d5Tau E)) =
           d5Tau E * unitaryInvolution K 2 f (d5Tau E) := by
         rw [map_mul, E.isUnitary.invol, mul_comm]
@@ -230,7 +203,7 @@ private theorem span_d5PlaneVecs {i j : Fin 4} (_hij : i ≠ j) :
     · intro v hv
       rw [mem_coordPlane] at hv
       obtain ⟨x, rfl⟩ := hv
-      obtain ⟨a, b, hab⟩ := d5n_basis_tau E x
+      obtain ⟨a, b, hab⟩ := d5_exists_decomp E x
       have hnfix : unitaryInvolution K 2 f (d5Tau E * unitaryInvolution K 2 f (d5Tau E)) =
           d5Tau E * unitaryInvolution K 2 f (d5Tau E) := by
         rw [map_mul, E.isUnitary.invol, mul_comm]
@@ -532,7 +505,7 @@ private theorem map_d5Frame_plusInclRange_crossPure :
         (1, false) (by rfl)
     exact sup_le hH2 h23
 
-private theorem d5n_hypH1_le :
+public theorem d5n_hypH1_le :
     hypH1 E ≤
       coordPlane (LinearEquiv.refl F ((F × F) × (Fin 4 → K))) 0 ⊔
         coordPlane (LinearEquiv.refl F ((F × F) × (Fin 4 → K))) 1 := by
@@ -545,7 +518,7 @@ private theorem d5n_hypH1_le :
   · exact d5PlaneVec_mem (F := F) (K := K) 0 1
       (d5Tau E * unitaryInvolution K 2 f (d5Tau E)) (d5Tau E ^ 2)
 
-private theorem d5n_hypH2_le :
+public theorem d5n_hypH2_le :
     hypH2 E ≤
       coordPlane (LinearEquiv.refl F ((F × F) × (Fin 4 → K))) 0 ⊔
         coordPlane (LinearEquiv.refl F ((F × F) × (Fin 4 → K))) 1 := by
@@ -744,7 +717,7 @@ theorem nondegenerate_crossAnchor :
     fun w hw h hh => polar_coordAnchor_active ψ hψ hw (d5n_hypH1_le_coordActive E hh)
   have hmain : PolarNondegOn (normHypForm E 4) (coordAnchor ψ ⊔ hypH1 E) :=
     CFSG.LieType.SeitzGeneration.OrthBlk.polarNondegOn_sup hW hH1 hsep
-  exact CFSG.LieType.SeitzGeneration.OrthBlk.nondegenerate_of_polarNondegOn hmain
+  exact LieType.SeitzGeneration.nondegenerate_restrict hmain
 
 theorem nondegenerate_crossPure :
     (polarBilin ((normHypForm E 4).comp (crossPure E).subtype)).Nondegenerate := by
@@ -765,7 +738,7 @@ theorem nondegenerate_crossPure :
   have hmain : PolarNondegOn (normHypForm E 4)
       (hypH2 E ⊔ (coordPlane ψ 2 ⊔ coordPlane ψ 3)) :=
     CFSG.LieType.SeitzGeneration.OrthBlk.polarNondegOn_sup hH2 hU23 (d5n_hypH2_orth E)
-  exact CFSG.LieType.SeitzGeneration.OrthBlk.nondegenerate_of_polarNondegOn hmain
+  exact LieType.SeitzGeneration.nondegenerate_restrict hmain
 
 theorem polar_crossAnchor_crossPure {x y : (F × F) × (Fin 4 → K)} (hx : x ∈ crossAnchor E)
     (hy : y ∈ crossPure E) : polar (normHypForm E 4) x y = 0 := by
@@ -798,20 +771,6 @@ private theorem map_range_plusIncl_d5Equiv {m : ℕ} (hm : 3 ≤ m) (σ : Fin m 
   have hF : Finite F := Finite.of_injective (algebraMap F K) (algebraMap F K).injective
   exact @map_range_spinGroupMap_plusIncl _ _ _ _ _ _ _ _ hF (d5Frame E).symm (by norm_num)
     (two_eq_zero_of_quadExt E) hm σ
-
-private theorem exists_ne_zero_ne_one_of_four_le (hq : 4 ≤ Nat.card F) :
-    ∃ c : F, c ≠ 0 ∧ c ≠ 1 := by
-  by_contra h
-  push Not at h
-  have hsurj : Function.Surjective (fun b : Bool => if b then (1 : F) else 0) := by
-    intro c
-    by_cases hc : c = 0
-    · exact ⟨false, by simp [hc]⟩
-    · have hc1 : c = 1 := h c hc
-      exact ⟨true, by simp [hc1]⟩
-  have hle : Nat.card F ≤ Nat.card Bool := Nat.card_le_card_of_surjective _ hsurj
-  have h2 : Nat.card Bool = 2 := by rw [Nat.card_eq_fintype_card, Fintype.card_bool]
-  omega
 
 private theorem map_longRoot_le_d5 (hK : ∃ c : F, c ≠ 0 ∧ c ≠ 1)
     {P : Submodule F ((F × F) × (Fin 4 → K))}
@@ -1035,7 +994,7 @@ theorem map_spinTenRankOne_le_normBlock {k : Fin 5} (hk : 2 ≤ k.val) :
 
 theorem map_spinTenRankOne_two_le (hq : 4 ≤ Nat.card F) :
     (spinTenRankOne F 2).map (d5Equiv E).toMonoidHom ≤ normPureBlock E 4 {0, 1} := by
-  refine map_spinTenRankOne_le_of_mem (E := E) (exists_ne_zero_ne_one_of_four_le hq)
+  refine map_spinTenRankOne_le_of_mem (E := E) (stab9_exists_mu hq)
     (nondegenerate_pureSupport E {0, 1}) 2 ?_ ?_
   · intro s
     rw [rootIdxD_of_lt (n := 5) (by norm_num : (2 : Fin 5).val + 1 < 5), d5Frame_plusVec]
@@ -1076,11 +1035,11 @@ theorem normPureBlock_univ_le_iSup (hq : 4 ≤ Nat.card F) :
   by_cases ha3 : a = 3
   · rw [ha3, map_rankOne_three_plusIncl_pure (F := F), Subgroup.map_sup]
     refine le_trans (sup_le ?_ ?_) le_sup_right
-    · exact map_longRoot_le_d5 (E := E) (exists_ne_zero_ne_one_of_four_le hq)
+    · exact map_longRoot_le_d5 (E := E) (stab9_exists_mu hq)
         (nondegenerate_pureSupport E {0, 1}) (show (2 : Fin 5) ≠ 3 by decide) true true
         (d5n_frame_mem_pure01 E 2 true (Or.inl rfl))
         (d5n_frame_mem_pure01 E 3 true (Or.inr rfl))
-    · exact map_longRoot_le_d5 (E := E) (exists_ne_zero_ne_one_of_four_le hq)
+    · exact map_longRoot_le_d5 (E := E) (stab9_exists_mu hq)
         (nondegenerate_pureSupport E {0, 1}) (show (3 : Fin 5) ≠ 2 by decide) false false
         (d5n_frame_mem_pure01 E 3 false (Or.inr rfl))
         (d5n_frame_mem_pure01 E 2 false (Or.inl rfl))
@@ -1127,7 +1086,7 @@ theorem map_spinTenRankOne_le_crossAnchor {k : Fin 5} (hk : 3 ≤ k.val) (hq : 4
     · exact Or.inl (Fin.ext h)
     · exact Or.inr (Fin.ext h)
   rcases hk34 with rfl | rfl
-  · refine map_spinTenRankOne_le_of_mem (E := E) (exists_ne_zero_ne_one_of_four_le hq)
+  · refine map_spinTenRankOne_le_of_mem (E := E) (stab9_exists_mu hq)
       (nondegenerate_crossAnchor E) 3 ?_ ?_
     · intro s
       rw [show rootIdxD 5 (3 : Fin 5) = 3 by decide]
@@ -1135,7 +1094,7 @@ theorem map_spinTenRankOne_le_crossAnchor {k : Fin 5} (hk : 3 ≤ k.val) (hq : 4
     · intro t
       rw [show rootIdxD' 5 (3 : Fin 5) = 4 by decide]
       exact d5n_frame_mem_crossAnchor E 4 t (Or.inr rfl)
-  · refine map_spinTenRankOne_le_of_mem (E := E) (exists_ne_zero_ne_one_of_four_le hq)
+  · refine map_spinTenRankOne_le_of_mem (E := E) (stab9_exists_mu hq)
       (nondegenerate_crossAnchor E) 4 ?_ ?_
     · intro s
       rw [show rootIdxD 5 (4 : Fin 5) = 3 by decide]

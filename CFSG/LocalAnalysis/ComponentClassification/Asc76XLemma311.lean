@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma38
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,17 +15,6 @@ open CFSG.ComponentClassification.AS76b CFSG.ComponentClassification.Asc76
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isMulCommutative_of_forall_sq_eq_one {T : Subgroup G} (h : ∀ x ∈ T, x ^ 2 = 1) :
-    IsMulCommutative T := by
-  have hinv : ∀ x ∈ T, x⁻¹ = x := fun x hx =>
-    inv_eq_of_mul_eq_one_left (by rw [← sq]; exact h x hx)
-  refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
-  simp only [coe_mul]
-  have hab := hinv _ (mul_mem a.2 b.2)
-  rw [mul_inv_rev, hinv _ a.2, hinv _ b.2] at hab
-  exact hab.symm
 
 omit [Finite G] in
 @[expose] noncomputable def conjAutOf (Y : Subgroup G) {t : G} (ht : t ∈ normalizer (Y : Set G)) :
@@ -46,12 +39,12 @@ theorem mem_of_mem_normalizer_of_isSylowOf {R M : Subgroup G} (hR : IsSylowOf 2 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hR' := isSylowOf_iff_card.mp hR
   have hR2 : IsPGroup 2 R := IsPGroup.of_card hR'.2
-  have hk2 : IsPGroup 2 (zpowers k) := isPGroup_zpowers_of_two_element hki
+  have hk2 : IsPGroup 2 (zpowers k) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hki
   have hkR : zpowers k ≤ normalizer (R : Set G) := (zpowers_le).mpr hkN
   have hP : IsPGroup 2 ↥(zpowers k ⊔ R) := hk2.to_sup_of_normal_right' hR2 hkR
   have hle : zpowers k ⊔ R ≤ M := sup_le ((zpowers_le).mpr hkM) hR'.1
   have heq := eq_of_isSylowOf_le hR hP hle le_sup_right
-  exact heq ▸ mem_sup_left (mem_zpowers k)
+  exact heq ▸ Subgroup.mem_sup_left (mem_zpowers k)
 
 omit [Finite G] in
 theorem nclIn_rightConjugate {X L : Subgroup G} (hLX : L ≤ X) {x : G} (hx : x ∈ X) :
@@ -173,8 +166,8 @@ theorem BenderFacts.two_element_mem_of_not_le_normalizer (hB : BenderFacts)
       rw [this]
       exact mul_mem (mul_mem hrg (hRK hy)) (inv_mem hrg)
   intro y hy i hyi
-  obtain ⟨S, hS, hyS⟩ := exists_isSylowOf_le ((zpowers_le).mpr hy)
-    (isPGroup_zpowers_of_two_element hyi)
+  obtain ⟨S, hS, hyS⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge ((zpowers_le).mpr hy)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hyi)
   obtain ⟨S', rfl⟩ := hS
   exact hsylK S' (hyS (mem_zpowers y))
 
@@ -216,7 +209,7 @@ theorem commutator_eq_bot_of_conc4 (hM : MinCounter Ω) (h22 : Lemma22Four) (hB 
   have hTX : T ≤ normalizer (Xα : Set G) := by
     rw [normalizer_eq_top_iff.mpr hXn]
     exact le_top
-  obtain ⟨P, hP, hTP⟩ := Sec3Setting.exists_sylow_normalized hT2 hTX
+  obtain ⟨P, hP, hTP⟩ := Foote47L216.d8lift_exists_invariant_sylow hT2 hTX
   have hP' := isSylowOf_iff_card.mp hP
   have hP2 : IsPGroup 2 P := IsPGroup.of_card hP'.2
   have hS2 : IsPGroup 2 ↥(T ⊔ P) := hT2.to_sup_of_normal_right' hP2 hTP
@@ -283,14 +276,14 @@ theorem commutator_eq_bot_of_conc4 (hM : MinCounter Ω) (h22 : Lemma22Four) (hB 
     have hKR : K = R :=
       eq_of_le_normalizer_of_isSylowOf hKXn hRXn hR'.1 hKNR (hΩ.perfect K hKΩ)
     have hOK : oddCoreIn K = ⊥ := by
-      refine two_subgroup_of_odd_eq_bot _ _ ?_ (odd_card_oddCoreIn K) le_rfl
+      refine two_in_odd_eq_bot _ _ ?_ (odd_card_oddCoreIn K) le_rfl
       exact (hKR ▸ hR2).to_le (oddCoreIn_le K)
     have hU : IsSylowOf 2 (P ⊓ Xn) Xn := isSylowOf_inf hXnX hXnN hP
     have hU2 : IsPGroup 2 ↥(P ⊓ Xn) := hP2.to_le inf_le_left
     obtain ⟨x, hxXn, hUx⟩ := exists_conj_of_isSylowOf hRXn hU
     have hK'α := hαinv K hK x
     have hK'Ω := hαΩ hK'α
-    have hU' : IsSylowOf 2 (P ⊓ Xn) (rightConjugate K x) := hUx ▸ isSylowOf_rightConjugate hR x
+    have hU' : IsSylowOf 2 (P ⊓ Xn) (rightConjugate K x) := hUx ▸ RankTwoSporadic.J2End.isSylowOf_conj hR x
     have hU1 := hΩ.sylow_ne_bot hK'Ω hU'
     have hne : P ⊓ Xn ≠ T := fun h => hJα (by
       have := hΩ.eq_of_pGroup_le hJ hK'Ω hT2 hT1 hT'.1 (h ▸ (isSylowOf_iff_card.mp hU').1)

@@ -33,14 +33,6 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1920Norm
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1920Quot
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Lift
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.RankThree.Native.PrimeLines
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
@@ -54,18 +46,15 @@ public import CFSG.Sporadic.Co2Schreier.ThirdChain
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.YGroups.Y443.Native.BrayWords
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -280,7 +269,7 @@ theorem seitzHyperGamma_eq_top_of_uDiagGU {K : Type} [Group K] [Finite K]
     Group.IsPerfect.ofSurjective (f := ε₂.symm.toMonoidHom) ε₂.symm.surjective
   refine seitzHyperGamma_eq_top_of_perfect hperf (Set.range fun i => (g i).range) ?_ ?_ ?_
   · rintro _ ⟨i, rfl⟩
-    exact commutator_range_eq_of_perfect (g i)
+    exact range_perfect (g i)
   · rintro _ ⟨i, rfl⟩
     obtain ⟨F, hF, hFc⟩ := hhyper i
     set F₀ : Subgroup (MulAut K) := (F.map E'.subtype).comap (modelAut θ) ⊓ E with hF₀
@@ -433,7 +422,7 @@ variable {G : Type*} [Group G]
 theorem exists_hyperplane_of_ne_bot {p : ℕ} (hp : p.Prime) {F : Subgroup G} [Finite F]
     (hF : IsElemAbelian p F) (hF1 : F ≠ ⊥) : ∃ H ≤ F, H.relIndex F = p := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨a, ha⟩ := (isPGroup_of_isElemAbelian hF).exists_card_eq
+  obtain ⟨a, ha⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF).exists_card_eq
   have ha1 : 1 ≤ a := by
     rcases Nat.eq_zero_or_pos a with rfl | h
     · rw [pow_zero] at ha

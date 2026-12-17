@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,23 +10,6 @@ namespace CFSG.ClassicalInvolution.Asc77.Thompson
 section Dihedral
 
 variable {Q : Type*} [Group Q] {a b : Q}
-
-theorem dihedral_conj_zpow (ha : a * a = 1) (hb : b * b = 1) (i : ℤ) :
-    a * (a * b) ^ i * a = (a * b) ^ (-i) := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h1 : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-    rw [hai, mul_inv_rev, hai, hbi, ← mul_assoc, ha, one_mul]
-  have h2 : (a * (a * b) * a⁻¹) ^ i = a * (a * b) ^ i * a⁻¹ := conj_zpow
-  rw [h1, inv_zpow'] at h2
-  rw [hai] at h2
-  exact h2.symm
-
-theorem dihedral_mul_zpow (ha : a * a = 1) (hb : b * b = 1) (i : ℤ) :
-    a * (a * b) ^ i = (a * b) ^ (-i) * a := by
-  calc a * (a * b) ^ i = a * (a * b) ^ i * a * a := by rw [mul_assoc (a * (a * b) ^ i) a a, ha,
-        mul_one]
-    _ = (a * b) ^ (-i) * a := by rw [dihedral_conj_zpow ha hb]
 
 theorem dihedral_mem_closure (ha : a * a = 1) (hb : b * b = 1) {h : Q}
     (hh : h ∈ Subgroup.closure ({a, b} : Set Q)) :
@@ -44,14 +28,14 @@ theorem dihedral_mem_closure (ha : a * a = 1) (hb : b * b = 1) {h : Q}
     · exact ⟨i + k, Or.inl (by rw [hi, hk, zpow_add])⟩
     · exact ⟨i + k, Or.inr (by rw [hi, hk, zpow_add, mul_assoc])⟩
     · refine ⟨i - k, Or.inr ?_⟩
-      rw [hi, hk, mul_assoc, dihedral_mul_zpow ha hb, ← mul_assoc, ← zpow_add, sub_eq_add_neg]
+      rw [hi, hk, mul_assoc, inv_mul_zpow ha hb, ← mul_assoc, ← zpow_add, sub_eq_add_neg]
     · refine ⟨i - k, Or.inl ?_⟩
-      rw [hi, hk, mul_assoc, ← mul_assoc a, dihedral_conj_zpow ha hb, sub_eq_add_neg, zpow_add]
+      rw [hi, hk, mul_assoc, ← mul_assoc a, conj_zpow_invol ha hb, sub_eq_add_neg, zpow_add]
   | inv x _ hx =>
     obtain ⟨i, hi | hi⟩ := hx
     · exact ⟨-i, Or.inl (by rw [hi, zpow_neg])⟩
     · refine ⟨i, Or.inr ?_⟩
-      rw [hi, mul_inv_rev, hai, ← zpow_neg, dihedral_mul_zpow ha hb, neg_neg]
+      rw [hi, mul_inv_rev, hai, ← zpow_neg, inv_mul_zpow ha hb, neg_neg]
 
 theorem exists_zpow_eq_one_of_conj_mem_closure (ha : a * a = 1) (hb : b * b = 1) {h : Q}
     (hh : h ∈ Subgroup.closure ({a, b} : Set Q)) (hab : h * a * h⁻¹ = b) :
@@ -63,7 +47,7 @@ theorem exists_zpow_eq_one_of_conj_mem_closure (ha : a * a = 1) (hb : b * b = 1)
   obtain ⟨i, hi | hi⟩ := dihedral_mem_closure ha hb hh
   · refine ⟨i, ?_⟩
     have h1 : h * a * h⁻¹ = (a * b) ^ (2 * i) * a := by
-      rw [hi, ← zpow_neg, mul_assoc, dihedral_mul_zpow ha hb, neg_neg, ← mul_assoc, ← zpow_add,
+      rw [hi, ← zpow_neg, mul_assoc, inv_mul_zpow ha hb, neg_neg, ← mul_assoc, ← zpow_add,
         two_mul]
     rw [h1] at hab
     have h2 : (a * b) ^ (2 * i) = (a * b) ^ (-1 : ℤ) :=
@@ -77,7 +61,7 @@ theorem exists_zpow_eq_one_of_conj_mem_closure (ha : a * a = 1) (hb : b * b = 1)
       calc (a * b) ^ i * a * a * (a * (a * b) ^ (-i))
           = (a * b) ^ i * (a * a) * (a * (a * b) ^ (-i)) := by rw [mul_assoc ((a * b) ^ i) a a]
         _ = (a * b) ^ i * (a * (a * b) ^ (-i)) := by rw [ha, mul_one]
-        _ = (a * b) ^ i * ((a * b) ^ (-(-i)) * a) := by rw [dihedral_mul_zpow ha hb]
+        _ = (a * b) ^ i * ((a * b) ^ (-(-i)) * a) := by rw [inv_mul_zpow ha hb]
         _ = (a * b) ^ (2 * i) * a := by
           rw [neg_neg, ← mul_assoc, ← zpow_add, two_mul]
     rw [h1] at hab
@@ -97,7 +81,7 @@ theorem pow_six_eq_one_of_comm (ha : a * a = 1) (hb : b * b = 1)
     calc a * (a * b) ^ 3 * a = a * ((a * b) ^ 3 * a) := by rw [mul_assoc]
       _ = ((a * b) ^ 3 * a) * a := h
       _ = (a * b) ^ 3 := by rw [mul_assoc, ha, mul_one]
-  have h2 := dihedral_conj_zpow ha hb 3
+  have h2 := conj_zpow_invol ha hb 3
   rw [zpow_ofNat] at h2
   rw [h1] at h2
   have h3 : (a * b) ^ 6 = (a * b) ^ 3 * (a * b) ^ 3 := by rw [← pow_add]

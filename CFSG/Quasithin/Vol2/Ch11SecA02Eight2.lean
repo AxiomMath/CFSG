@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA02Eight
 public import CFSG.Quasithin.Vol2.Ch11SecA02Five
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,7 +35,7 @@ theorem natural_of_328 (h328 : Stmt3_2_8) (hF : Facts02) (h8 : Ch10.TmpL6_3_2_2_
     · have hY : Nat.card ↥(autOn L (fsuV T I)) = 2 ^ (3 * m) * oSL3 m := by
         rw [Nat.card_congr e.toEquiv, card_SL_three' hK]
       obtain ⟨rfl, hinj⟩ :=
-        recog_SL3 hc.shape hc.two_le hc.surj hc.odd (one_le_of_card_eq hK) hY
+        recog_SL3 hc.shape hc.two_le hc.surj hc.odd (one_le_of_card_field hK) hY
       refine ⟨hiso hinj, Or.inl ⟨K', inferInstance, inferInstance, hK', ?_, π, ?_, ?_⟩⟩
       · have hcard : Nat.card ↥(StatedSL 3 K') = Nat.card ↥(autOn L (fsuV T I)) := by
           rw [hY, ← Nat.card_congr (specialLinearGroupEquivStatedSL 3 K').toEquiv,
@@ -45,7 +46,7 @@ theorem natural_of_328 (h328 : Stmt3_2_8) (hF : Facts02) (h8 : Ch10.TmpL6_3_2_2_
           (specialLinearGroupEquivStatedSL 3 K').symm⟩
       · rw [cV_subgroupOf_eq_bot (by norm_num) hπ]
         exact hπ
-      · exact hF.noGraphSL3 K' _ (one_le_of_card_eq hK') hK' ↥(fsuV T I) hW2 _ π hπ _
+      · exact hF.noGraphSL3 K' _ (one_le_of_card_field hK') hK' ↥(fsuV T I) hW2 _ π hπ _
           (conj_mem_autOn_of_T h)
     · have hY : Nat.card ↥(autOn L (fsuV T I)) = 2 ^ 3 * 21 := by
         rw [Nat.card_congr e.toEquiv,
@@ -56,18 +57,18 @@ theorem natural_of_328 (h328 : Stmt3_2_8) (hF : Facts02) (h8 : Ch10.TmpL6_3_2_2_
     have hY : Nat.card ↥(autOn L (fsuV T I)) = 2 ^ (4 * m) * oSp4 m := by
       rw [Nat.card_congr e.toEquiv, card_Sp_four hK]
     obtain ⟨rfl, hinj⟩ :=
-      recog_Sp4 hc.shape hc.two_le hc.surj hc.odd (one_le_of_card_eq hK) hY
+      recog_Sp4 hc.shape hc.two_le hc.surj hc.odd (one_le_of_card_field hK) hY
     refine ⟨hiso hinj, Or.inr (Or.inl ⟨K', inferInstance, inferInstance, hK', ?_, π, hπ, ?_⟩)⟩
     · have hcard : Nat.card ↥(StatedSp 2 K') = Nat.card ↥(autOn L (fsuV T I)) := by
         rw [hY, card_Sp_four hK']
       have : Finite (FFModel.nat (StatedSp 2 K')).Gam := (inferInstance : Finite ↥(StatedSp 2 K'))
       have hbij := (Nat.bijective_iff_surjective_and_card π).mpr ⟨hπ.1, hcard⟩
       exact ⟨(MulEquiv.ofBijective π hbij).symm⟩
-    · exact hF.noGraphSp4 K' _ hc.two_le hK' ↥(fsuV T I) hW2 _ _ π hπ autOn_fixes_cV _
+    · exact hF.noGraphSp4 K' _ hc.two_le hK' ↥(fsuV T I) hW2 _ _ π hπ SecB.K7.fix_of_autOn _
         (conj_mem_autOn_of_T h) (autOn_T_mem_cV_iff h)
   · obtain ⟨m, K, _, _, hK, ⟨e⟩, hG⟩ := h4
     rcases Nat.lt_or_ge m 2 with hm | hm
-    · have hm1 : m = 1 := by have := one_le_of_card_eq hK; omega
+    · have hm1 : m = 1 := by have := one_le_of_card_field hK; omega
       subst hm1
       have hY : Nat.card ↥(autOn L (fsuV T I)) = 6048 := by
         rw [Nat.card_congr e.toEquiv, hF.g2DerivedTwo K (by rw [hK]; norm_num)]

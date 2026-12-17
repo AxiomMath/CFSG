@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D11
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D9
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_conj_eq_mul_of_isDihedral {T V : Subgroup G} (hV : IsDihedralRot 
   have hVC : V ≤ C := by
     rw [← hρ]
     exact (zpowers_le).mpr hρC
-  have hzD : z ∈ D := mem_sup_left (mem_zpowers z)
+  have hzD : z ∈ D := Subgroup.mem_sup_left (mem_zpowers z)
   have hz1 : z ≠ 1 := fun h => hzT (h ▸ T.one_mem)
   have hzC : z ∉ C := by
     intro hzC
@@ -81,27 +82,6 @@ theorem exists_conj_eq_mul_of_isDihedral {T V : Subgroup G} (hV : IsDihedralRot 
     _ = (z * u * z⁻¹) * z := by rw [h2]
     _ = z * u := by group
 
-theorem conj_inv_mem_of_forall_conj_mem {A : Set G} {g : G}
-    (h : ∀ p ∈ A, g * p * g⁻¹ ∈ A) : ∀ p ∈ A, g⁻¹ * p * g ∈ A := by
-  have hk : ∀ k : ℕ, ∀ p ∈ A, g ^ k * p * (g ^ k)⁻¹ ∈ A := by
-    intro k
-    induction k with
-    | zero => intro p hp; simpa using hp
-    | succ k ih =>
-      intro p hp
-      have := h _ (ih p hp)
-      have e : g * (g ^ k * p * (g ^ k)⁻¹) * g⁻¹ = g ^ (k + 1) * p * (g ^ (k + 1))⁻¹ := by
-        rw [pow_succ']
-        group
-      rwa [e] at this
-  intro p hp
-  have hm := pow_orderOf_eq_one g
-  obtain ⟨m, hm'⟩ : ∃ m, orderOf g = m + 1 := ⟨orderOf g - 1, by have := orderOf_pos g; omega⟩
-  rw [hm', pow_succ] at hm
-  have e : g ^ m = g⁻¹ := eq_inv_of_mul_eq_one_left hm
-  have := hk m p hp
-  rwa [e, inv_inv] at this
-
 theorem mul_mem_sec4W_of_inv (hΩ : Assumption41 Ω) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤)
     {g : G} (hinv : ∀ x ∈ sec4W Ω S, IsZInv Ω x →
       ∀ w ∈ AschbacherTightEmbedding.rightConjugate (sec4W Ω S) g, x * w * x⁻¹ = w⁻¹)
@@ -129,7 +109,7 @@ theorem mul_mem_sec4W_of_inv (hΩ : Assumption41 Ω) {S : Subgroup G} (hS : IsSy
       _ = w * (x * y) := by rw [h2]
   have hAh : ∀ p ∈ A, ∀ w ∈ W, (g⁻¹⁻¹ * p * g⁻¹) * w = w * (g⁻¹⁻¹ * p * g⁻¹) := by
     intro p hp w hw
-    have hw' : g⁻¹ * w * g ∈ W' := conj_mem_rightConjugate hw g
+    have hw' : g⁻¹ * w * g ∈ W' := AschbacherTheorem3.conj_mem_rightConjugate hw g
     have h1 := hAW' p hp _ hw'
     rw [inv_inv]
     calc g * p * g⁻¹ * w = g * (p * (g⁻¹ * w * g)) * g⁻¹ := by group
@@ -149,7 +129,7 @@ theorem mul_mem_sec4W_of_inv (hΩ : Assumption41 Ω) {S : Subgroup G} (hS : IsSy
     rw [inv_inv] at this
     rw [this]
     exact hAn p hp
-  have hginv := conj_inv_mem_of_forall_conj_mem hgA
+  have hginv := conj_inv_mem_of_maps hgA
   have hx : g * t * g⁻¹ ∈ W := by
     rw [hW'def, mem_rightConjugate_iff] at ht
     exact ht

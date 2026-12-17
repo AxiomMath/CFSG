@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.L5.Sh2E16
 public import CFSG.Certificates.Kernel.L5.Sh0GamSound
 public import CFSG.GH74.GLS.C3.Layer2.L5C5eInputs
 import all CFSG.GH74.GLS.C3.Layer2.L5C5d
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -70,7 +71,7 @@ theorem gam_fun {m : Nat} (hm : m < 4) : (fun j => (gamTabs.getD m #[]).getD j 0
       decide_eq_true_eq] at ht
     exact ht.2 m hm
   funext j
-  rw [gamTabs_getD_eq hc hn hm, KT.getD_toArray, hg, gT]
+  rw [gamTabs_getD_eq hc hn hm, toArray_getD, hg, gT]
   split_ifs with hj
   · rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map, List.getElem_range]
   · rw [List.getD_eq_default _ _ (by simp; omega)]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCyclicEightModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorelModelBase
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -63,13 +66,13 @@ theorem cyclicCentralEight :
       have hmem : jq J ⟨y, hP.1 hyP⟩ ∈ zpowers â := by
         rw [← hQ.A0_inf_ker hkcyc hk4 hâk hâ1 hâ2]
         exact mem_inf.mpr ⟨hyA, hyk⟩
-      rcases eq_one_or_eq_of_mem_zpowers hâ2 hmem with h | h
+      rcases mem_zpowers_involution hâ2 hmem with h | h
       · rw [eq_one_of_jq_eq_one hP.1 hP2 hyP h]
         exact one_mem _
       · rw [eq_of_jq_eq hP.1 hP2 hyP haP h]
         exact mem_zpowers a
     · rw [zpowers_le]
-      exact mem_inf.mpr ⟨mem_pullP.2 ⟨haP, mem_sup_right (mem_sup_right (mem_zpowers _))⟩, haZ⟩
+      exact mem_inf.mpr ⟨mem_pullP.2 ⟨haP, Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))⟩, haZ⟩
   ·
     constructor
     · intro hyB
@@ -95,7 +98,7 @@ theorem cyclicCentralEight :
         rw [e1, map_mul, map_inv, hbω]
         exact hωk
       rw [show y = b * (b⁻¹ * y) by group]
-      exact mul_mem (mem_sup_left hb) (mem_sup_right hz)
+      exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hz)
     · intro hy'
       have hle : B ⊔ (P ⊓ zStarIn J) ≤ pullP J P hP.1 (Z0.comap q) := by
         refine sup_le (pullP_mono hAZ') fun z hz => ?_
@@ -155,14 +158,14 @@ theorem cyclicCentralEight :
     have hb₂B := hsqB hp₂P hp₂' hs₂4 (hq₂ ▸ hZ8)
     have hb₁H := hsq hp₁P (hcB hp₁P hp₁' hs₁c)
     have hb₂H := hsq hp₂P (hcB hp₂P hp₂' hs₂c)
-    have haB : a ∈ B := mem_pullP.2 ⟨haP, mem_sup_right (mem_sup_right (mem_zpowers _))⟩
+    have haB : a ∈ B := mem_pullP.2 ⟨haP, Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))⟩
     have hqb : ∀ {p : G} (hpP : p ∈ P), q (jq J ⟨p * p, hP.1 (P.mul_mem hpP hpP)⟩) =
         q (jq J ⟨p, hP.1 hpP⟩ * jq J ⟨p, hP.1 hpP⟩) := fun hpP => by rw [hmulP hpP hpP]
     have h4ne : wordPerm (tg 4) ≠ 1 := fun h => by
       rw [← wordPerm_tg_zero] at h
       exact absurd (tg_injective (by norm_num) (by norm_num) h) (by norm_num)
     have hb₁a : p₁ * p₁ ∉ zpowers a := fun hm => by
-      rcases eq_one_or_eq_of_mem_zpowers ha2 hm with h | h
+      rcases mem_zpowers_involution ha2 hm with h | h
       · have := hqb hp₁P
         rw [hp₁', hq₁] at this
         apply h4ne

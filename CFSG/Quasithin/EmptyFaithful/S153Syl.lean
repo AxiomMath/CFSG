@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153Plus
 public import CFSG.Quasithin.EmptyFaithful.S153Baum
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,53 +16,24 @@ section Conj
 
 variable {G : Type} [Group G]
 
-private theorem mem_map_conj_iff (K : Subgroup G) (g x : G) :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-private theorem isMaxTwoLocal_map_conj_aux {K : Subgroup G} (hK : quasithinIsMaxTwoLocal K) (g : G) :
-    quasithinIsMaxTwoLocal (K.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨?_, fun H hH hle => ?_⟩
-  · obtain ⟨P, hP, hP2, hPM⟩ := hK.1
-    refine ⟨P.map (MulAut.conj g).toMonoidHom, ?_, hP2.map _, ?_⟩
-    · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective]
-    · rw [hPM]
-      exact Subgroup.map_equiv_normalizer_eq P (MulAut.conj g)
-  · have hH' : IsTwoLocal (H.map (MulAut.conj g⁻¹).toMonoidHom) := by
-      obtain ⟨P, hP, hP2, hPH⟩ := hH
-      refine ⟨P.map (MulAut.conj g⁻¹).toMonoidHom, ?_, hP2.map _, ?_⟩
-      · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g⁻¹).injective]
-      · rw [hPH]
-        exact Subgroup.map_equiv_normalizer_eq P (MulAut.conj g⁻¹)
-    have hKH : K ≤ H.map (MulAut.conj g⁻¹).toMonoidHom := by
-      intro m hm
-      rw [mem_map_conj_iff, inv_inv]
-      apply hle
-      rw [mem_map_conj_iff]
-      simpa [mul_assoc] using hm
-    have heq := hK.2 _ hH' hKH
-    ext x
-    rw [mem_map_conj_iff, ← heq, mem_map_conj_iff, inv_inv]
-    simp only [mul_assoc, mul_inv_cancel, mul_one, mul_inv_cancel_left]
-
 theorem isUniqueM_of_map_conj {X M : Subgroup G} {g : G} (hg : g ∈ M)
     (hU : IsUniqueM (X.map (MulAut.conj g).toMonoidHom) M) : IsUniqueM X M := by
   have hXM : X ≤ M := fun x hx => by
     have h1 : g * x * g⁻¹ ∈ X.map (MulAut.conj g).toMonoidHom := by
-      rw [mem_map_conj_iff]
+      rw [gamma_le_of_le_lift_aux_mem_map_conj]
       simpa [mul_assoc] using hx
     have h2 := hU.1.2 h1
     have := M.mul_mem (M.mul_mem (M.inv_mem hg) h2) hg
     simpa [mul_assoc] using this
   refine ⟨⟨hU.1.1, hXM⟩, fun M' hM' => ?_⟩
   have h1 : quasithinIsMaxTwoLocal (M'.map (MulAut.conj g).toMonoidHom) :=
-    isMaxTwoLocal_map_conj_aux hM'.1 g
+    quasithinIsMaxTwoLocal_map_conj hM'.1 g
   have h2 : X.map (MulAut.conj g).toMonoidHom ≤ M'.map (MulAut.conj g).toMonoidHom :=
     Subgroup.map_mono hM'.2
   have h3 := hU.2 _ ⟨h1, h2⟩
   ext x
   have e : x ∈ M' ↔ g * x * g⁻¹ ∈ M'.map (MulAut.conj g).toMonoidHom := by
-    rw [mem_map_conj_iff]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj]
     simp [mul_assoc]
   rw [e, h3]
   constructor
@@ -69,13 +42,6 @@ theorem isUniqueM_of_map_conj {X M : Subgroup G} {g : G} (hg : g ∈ M)
     simpa [mul_assoc] using this
   · intro hx
     exact M.mul_mem (M.mul_mem hg hx) (M.inv_mem hg)
-
-private theorem conj_map_eq_of_mem_normalizer_aux {S : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) : S.map (MulAut.conj g).toMonoidHom = S := by
-  ext x
-  rw [mem_map_conj_iff]
-  have := Subgroup.mem_normalizer_iff.mp (inv_mem hg) x
-  simpa using this.symm
 
 end Conj
 
@@ -179,7 +145,7 @@ theorem isSylowTwoOf_Sgp153 (h11 : StageLemma14111) (h : Hyp153 G T Mc M)
   have hNS : Subgroup.normalizer (S : Set G) ≤ M := hL6.2.1.1.trans hL6.2.1.2
   have hTN : T ≤ Subgroup.normalizer (S : Set G) := h.T_le_normalizer_Sgp153 D
   have hidx : S.relIndex T = 2 := D.relIndex_nS h
-  obtain ⟨P, hPsyl, hSP⟩ := A4.exists_isSylowTwoOf_ge hSI hS2
+  obtain ⟨P, hPsyl, hSP⟩ := Loc442Q.exists_sylowTwo_ge hSI hS2
   by_cases hPS : P = S
   · exact hPS ▸ hPsyl
   exfalso
@@ -187,7 +153,7 @@ theorem isSylowTwoOf_Sgp153 (h11 : StageLemma14111) (h : Hyp153 G T Mc M)
   have hPI : P ≤ I := hPsyl.1
   have hQ : ¬ (P ⊓ Subgroup.normalizer (S : Set G) ≤ S) := fun hle =>
     hPS (eq_of_inf_normalizer_le hP2 hSP hle).symm
-  obtain ⟨n₀, hn₀Q, hn₀S⟩ := IsConcreteLE.not_le_iff_exists.mp hQ
+  obtain ⟨n₀, hn₀Q, hn₀S⟩ := not_le_iff_exists_mem_notMem.mp hQ
   set Q : Subgroup G := P ⊓ Subgroup.normalizer (S : Set G) with hQdef
   have hSQ : S ≤ Q := le_inf hSP Subgroup.le_normalizer
   have hQ2 : IsPGroup 2 Q := hP2.to_le inf_le_left
@@ -195,14 +161,14 @@ theorem isSylowTwoOf_Sgp153 (h11 : StageLemma14111) (h : Hyp153 G T Mc M)
   have hQN : Q ≤ Subgroup.normalizer (S : Set G) := inf_le_right
   have hTsyl : IsSylowTwoOf T (Subgroup.normalizer (S : Set G)) :=
     A4.isSylowTwoOf_mono h.isSylowTwoOf hTN hNS
-  obtain ⟨P', hP'syl, hQP'⟩ := A4.exists_isSylowTwoOf_ge hQN hQ2
+  obtain ⟨P', hP'syl, hQP'⟩ := Loc442Q.exists_sylowTwo_ge hQN hQ2
   obtain ⟨g, hgN, hgP'⟩ := A4.exists_conj_of_isSylowTwoOf hTsyl hP'syl
   have hP'g : P' = T.map (MulAut.conj g).toMonoidHom := by
     ext y
-    rw [mem_map_conj_iff]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj]
     exact hgP' y
   have hgM : g ∈ M := hNS hgN
-  have hSg : S.map (MulAut.conj g).toMonoidHom = S := conj_map_eq_of_mem_normalizer_aux hgN
+  have hSg : S.map (MulAut.conj g).toMonoidHom = S := map_conj_eq_self hgN
   have hidx' : S.relIndex P' = 2 := by
     have h1 := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom) S T
       (MulAut.conj g).injective

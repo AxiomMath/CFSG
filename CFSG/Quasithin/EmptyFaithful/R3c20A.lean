@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.C1PackC19
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3CompBasic
 public import CFSG.Quasithin.EmptyFaithful.S153H30
 public import CFSG.Quasithin.EmptyFaithful.SBc6Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,7 +17,7 @@ namespace CFSG.Quasithin
 namespace R3c20
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
-open CFSG.QuasithinUnique.A5.G3 (isChi0Block_conj conjJoin_le_of_le le_normalizer_conjJoin')
+open CFSG.QuasithinUnique.A5.G3 (isChi0Block_conj conjJoin_le_of_le)
 open scoped commutatorElement
 open CFSG.Quasithin.SBc6
 
@@ -60,24 +63,13 @@ theorem commutator_self_ne_bot_of_isChi0Block {I L : Subgroup G}
   have := Nat.prime_three.dvd_of_dvd_pow h3
   omega
 
-omit [Finite G] in
-theorem conjSub_eq_map (t : G) (B : Subgroup G) :
-    B6.conjSub t B = B.map (MulAut.conj t).toMonoidHom := by
-  ext x
-  rw [B6.mem_conjSub, Subgroup.mem_map]
-  constructor
-  · intro h
-    exact ⟨t⁻¹ * x * t, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-
 theorem twoResidual_eq_conjJoin {H T L : Subgroup G} (hT : IsPGroup 2 T) (hTH : T ≤ H)
     (hL : IsChi0Block H L) (hH : H = conjJoin T L ⊔ T) : twoResidual H = conjJoin T L := by
   have hLH : L ≤ H := hL.1.2.1
   have hle : conjJoin T L ≤ H := conjJoin_le_of_le hTH hLH
   have hN : H ≤ Subgroup.normalizer (conjJoin T L : Set G) := by
     rw [hH]
-    exact sup_le Subgroup.le_normalizer (le_normalizer_conjJoin' T L)
+    exact sup_le Subgroup.le_normalizer (Lin2.S_le_normalizer_conjJoin' T L)
   refine le_antisymm (twoResidual_le_of_isTwoQuotient hle hN ?_) ?_
   · exact B6.isTwoQuotient_of_sup_eq hT hN (by rw [sup_comm]; exact hH.symm)
   · refine iSup_le fun s => ?_
@@ -138,12 +130,12 @@ theorem c126Third_of_blockData {H T L : Subgroup G} (hchar : CharTwo H) (hTH : T
     · rw [twoResidual_eq_conjJoin hT2 hTH hL hHj, hcj]
       simp
     · intro s hs i
-      exact ⟨i, by rw [conjSub_eq_map, hnorm s hs]⟩
+      exact ⟨i, by rw [C126.conjSub_eq_map, hnorm s hs]⟩
     · intro i j
-      exact ⟨1, T.one_mem, by rw [conjSub_eq_map, A5.G3.map_conj_one]⟩
+      exact ⟨1, T.one_mem, by rw [C126.conjSub_eq_map, conj_map_one]⟩
   · have hLt : IsChi0Block H (L.map (MulAut.conj t).toMonoidHom) := isChi0Block_conj hL (hTH ht)
     have hJt : (thompsonJ T).map (MulAut.conj t).toMonoidHom = thompsonJ T :=
-      GammaExtra.map_conj_eq_self_of_mem_normalizer
+      map_conj_eq_of_mem_normalizer'
         (GammaExtra.normalizer_le_normalizer_thompsonJ T (Subgroup.le_normalizer ht))
     have hLJt : ⁅L.map (MulAut.conj t).toMonoidHom, thompsonJ T⁆ =
         L.map (MulAut.conj t).toMonoidHom := by
@@ -176,21 +168,21 @@ theorem c126Third_of_blockData {H T L : Subgroup G} (hchar : CharTwo H) (hTH : T
     · intro s hs
       rw [Fin.forall_fin_two, hK0, hK1]
       refine ⟨?_, ?_⟩
-      · rw [conjSub_eq_map]
+      · rw [C126.conjSub_eq_map]
         rcases horb s hs with h | h
         · exact ⟨0, by rw [h, hK0]⟩
         · exact ⟨1, by rw [h, hK1]⟩
-      · rw [conjSub_eq_map, hLtdef, A5.G3.map_conj_map_conj]
+      · rw [C126.conjSub_eq_map, hLtdef, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
         rcases horb (s * t) (T.mul_mem hs ht) with h | h
         · exact ⟨0, by rw [h, hK0]⟩
         · exact ⟨1, by rw [h, hK1]⟩
     · rw [Fin.forall_fin_two, Fin.forall_fin_two, Fin.forall_fin_two, hK0, hK1]
       refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
-      · exact ⟨1, T.one_mem, by rw [conjSub_eq_map, A5.G3.map_conj_one]⟩
-      · exact ⟨t, ht, by rw [conjSub_eq_map]⟩
+      · exact ⟨1, T.one_mem, by rw [C126.conjSub_eq_map, conj_map_one]⟩
+      · exact ⟨t, ht, by rw [C126.conjSub_eq_map]⟩
       · refine ⟨t⁻¹, T.inv_mem ht, ?_⟩
-        rw [conjSub_eq_map, hLtdef, A5.G3.map_conj_map_conj, inv_mul_cancel, A5.G3.map_conj_one]
-      · exact ⟨1, T.one_mem, by rw [conjSub_eq_map, A5.G3.map_conj_one]⟩
+        rw [C126.conjSub_eq_map, hLtdef, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one]
+      · exact ⟨1, T.one_mem, by rw [C126.conjSub_eq_map, conj_map_one]⟩
 
 theorem c126Third_of_minParabolicBlocks (hMB : MinParabolicBlocks) {H T M : Subgroup G}
     (hmin : MinParabolic H T M) (hchar : CharTwo H) (hSQ : IsSQTKTC H)
@@ -299,7 +291,7 @@ theorem input30Blocks_of_mpb (hMB : MinParabolicBlocks) : Input30Blocks := by
   obtain ⟨ψ, hψsurj, hψker⟩ := exists_cover_of_ctx c
   have hsimple : IsSimpleGroup ↥(Star153 T I L) := isSimpleGroup_of_psl hn1 hPSL
   have hnoncomm : ¬ ∀ a b : ↥(Star153 T I L), a * b = b * a := fun h =>
-    not_isQuasisimple_of_comm h hStarQ
+    LocalAnalysis.GLTheoremA.S2019.not_isQuasisimple_of_comm' h hStarQ
   have hmap : ∀ i, ((K i).subgroupOf L).map ψ = ⊥ ∨ ((K i).subgroupOf L).map ψ = ⊤ := fun i => by
     have h1 : ((K i).subgroupOf L).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer (hKL i)).mpr (hKn i)
@@ -379,7 +371,7 @@ theorem input30Blocks_of_mpb (hMB : MinParabolicBlocks) : Input30Blocks := by
     have h3 : Nat.card (alternatingGroup (Fin 3)) = 3 := by
       rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
       decide
-    exact not_isQuasisimple_of_comm (comm_of_card_three (hc.trans h3)) hLQ
+    exact LocalAnalysis.GLTheoremA.S2019.not_isQuasisimple_of_comm' (CFSG.comm_of_card_three (hc.trans h3)) hLQ
   · exact Or.inr hA5
 
 end R3c20

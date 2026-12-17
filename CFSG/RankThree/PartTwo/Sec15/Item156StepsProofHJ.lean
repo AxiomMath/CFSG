@@ -11,6 +11,10 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec15.HypR
 public import CFSG.RankThree.PartTwo.Sec15.Item152GenProofX
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +40,7 @@ theorem not_le_thetaQuotCentralizer_of_mem_partTwoF {A X : Subgroup G} (hAF : A 
   have hA3 : IsPGroup 3 A := fun a => ⟨1, Subtype.ext (by simpa using hAF.1.2 a a.2)⟩
   let α : ↥A →* MulAut ↥X := X.normalizerMonoidHom.comp (Subgroup.inclusion hAX)
   have hα : ∀ (a : ↥A) (x : ↥X), ((α a x : ↥X) : G) = (a : G) * x * (a : G)⁻¹ :=
-    fun a x => Sec4.normalizerMonoidHom_apply_coe _ x
+    fun a x => StandardType.GGRootNorm.coe_normalizerMonoidHom _ x
   have hNα : ∀ a : ↥A, ∀ n ∈ aschbacherSolvableCore 3 ↥X,
       α a n ∈ aschbacherSolvableCore 3 ↥X := by
     intro a n hn
@@ -84,7 +88,7 @@ theorem not_le_thetaQuotCentralizer_of_mem_partTwoF {A X : Subgroup G} (hAF : A 
     have hk : ((x ^ r) ^ 3) ^ 3 ^ e = 1 := by
       rw [← pow_mul, ← pow_mul, show r * (3 * 3 ^ e) = 3 ^ e * r * 3 by ring, pow_mul, ← hor,
         pow_orderOf_eq_one, one_pow]
-    have h1 := Sec13.eq_one_of_pow_three_pow_of_not_dvd hθ.2.2.1 hmem hk
+    have h1 := eq_one_of_mem_of_pow_three_pow hθ.2.2.1 hmem hk
     rw [← Subgroup.coe_pow, h1, Subgroup.coe_one]
   have hyA : ((x ^ r : ↥X) : G) ∈ A := by
     refine mem_of_mem_partTwoF hAF hy3 (fun a ha => ?_)
@@ -148,11 +152,11 @@ theorem mem_center_of_five_dvd_card_centralizer
   obtain ⟨-, ⟨eN⟩, -⟩ := h4 B ⟨hBP, hB9⟩ b hbB hbZ
   have hN72 : Nat.card (Subgroup.normalizer (Subgroup.zpowers b : Set Γ)) = 72 := by
     rw [Nat.card_congr eN.toEquiv, Nat.card_prod, Nat.card_perm, Nat.card_fin,
-      KFacts.KS14.card_alternatingGroup_four]
+      card_alternatingGroup_four]
     rfl
   have hCN : Subgroup.centralizer ({b} : Set Γ) ≤
       Subgroup.normalizer (Subgroup.zpowers b : Set Γ) := by
-    rw [← KFacts.KS14.centralizer_zpowers_eq]
+    rw [← centralizer_zpowers']
     exact Subgroup.centralizer_le_normalizer _
   have hdvd := Subgroup.card_dvd_of_le hCN
   rw [hN72] at hdvd
@@ -206,57 +210,6 @@ theorem false_of_isMulCommutative_card_twentySeven
   rw [hPc, Subgroup.card_top, hP27] at h3
   norm_num at h3
 
-theorem apply_eq_of_pow_three_eq_one {Q : Type*} [Group Q] [Finite Q]
-    (hZ : Nat.card (Subgroup.center Q) = 3) {σ : MulAut Q} (hσ : σ ^ 3 = 1) {z : Q}
-    (hz : z ∈ Subgroup.center Q) : σ z = z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  by_cases hz1 : z = 1
-  · rw [hz1, map_one]
-  have hz3 : z ^ 3 = 1 := by
-    have h := Subgroup.orderOf_dvd_natCard (Subgroup.center Q) hz
-    rw [hZ] at h
-    exact orderOf_dvd_iff_pow_eq_one.mp h
-  have hzc : Subgroup.zpowers z = Subgroup.center Q := by
-    refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hz) ?_
-    rw [hZ, Nat.card_zpowers, orderOf_eq_prime hz3 hz1]
-  have hσz : σ z ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨h, rfl⟩ := σ.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz h]
-  have hmem : σ z ∈ Subgroup.zpowers z := hzc ▸ hσz
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  have hk' : σ z = z ^ (k % 3) := by
-    rw [← hk]
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 3]
-    rw [zpow_add, zpow_mul, show ((3 : ℤ)) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, hz3, one_zpow,
-      one_mul]
-  have hσpow : ∀ n : ℕ, (σ ^ n) z = z ^ ((k % 3) ^ n) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ, MulAut.mul_apply, hk', map_zpow, ih, ← zpow_mul, ← pow_succ]
-  have h3 := hσpow 3
-  rw [hσ, MulAut.one_apply] at h3
-  rcases (show k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 by omega) with h | h | h
-  · exfalso
-    rw [h] at h3
-    norm_num at h3
-    exact hz1 h3
-  · rw [hk', h, zpow_one]
-  · exfalso
-    rw [h] at h3
-    have h8 : z ^ ((2 : ℤ) ^ 3) = z ^ (2 : ℤ) := by
-      rw [show (2 : ℤ) ^ 3 = 2 + 3 * 2 by norm_num, zpow_add, zpow_mul,
-        show ((3 : ℤ)) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, hz3, one_zpow, mul_one]
-    rw [h8] at h3
-    apply hz1
-    have h5 : z ^ (2 : ℤ) = z * z := by rw [zpow_two]
-    rw [h5] at h3
-    have h6 : z * z = z * 1 := by rw [mul_one]; exact h3.symm
-    exact mul_left_cancel h6
-
 theorem mem_thetaQuotCentralizer_of_mk_mem_center {X : Subgroup G} {w : G} (hwX : w ∈ X)
     (hc : QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X) ⟨w, hwX⟩ ∈
       Subgroup.center (↥X ⧸ aschbacherSolvableCore 3 ↥X)) :
@@ -296,12 +249,12 @@ theorem exists_ne_one_mem_thetaQuotCentralizer_of_six
     rwa [hwb3] at h
   have hBX : B ≤ Subgroup.normalizer (X : Set G) := inf_le_left.trans hAX
   have hBXL : B ≤ Subgroup.normalizer ((X ⊓ L : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hBX (inf_le_left.trans hD.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hBX (inf_le_left.trans hD.le_normalizer)
   have hfixw : ∀ b (hb : b ∈ B),
       Sec4.thetaQuotMulAut ↥X (X.normalizerMonoidHom ⟨b, hBX hb⟩)
         (wb : ↥X ⧸ aschbacherSolvableCore 3 ↥X) = wb := by
     intro b hb
-    refine apply_eq_of_pow_three_eq_one h6.1 ?_ wb.2
+    refine apply_eq_self_of_card_center h6.1 ?_ wb.2
     have h1 : (⟨b, hBX hb⟩ : Subgroup.normalizer (X : Set G)) ^ 3 = 1 :=
       Subtype.ext (by simpa using hA.1.2 b hb.1)
     rw [← map_pow, ← map_pow, h1, map_one, map_one]
@@ -320,7 +273,7 @@ theorem exists_ne_one_mem_thetaQuotCentralizer_of_six
   have hB3 : IsPGroup 3 B := fun b => ⟨1, Subtype.ext (by simpa using hA.1.2 b b.2.1)⟩
   let α : ↥B →* MulAut ↥R := R.normalizerMonoidHom.comp (Subgroup.inclusion hBXL)
   have hα : ∀ (b : ↥B) (x : ↥R), ((α b x : ↥R) : G) = (b : G) * x * (b : G)⁻¹ :=
-    fun b x => Sec4.normalizerMonoidHom_apply_coe _ x
+    fun b x => StandardType.GGRootNorm.coe_normalizerMonoidHom _ x
   have hKα : ∀ b : ↥B, ∀ k ∈ K, α b k ∈ K := by
     intro b k hk
     rw [hK, Subgroup.mem_subgroupOf] at hk ⊢
@@ -356,7 +309,7 @@ theorem exists_ne_one_mem_thetaQuotCentralizer_of_six
     have he : (((α b ⟨m, hmR⟩)⁻¹ * ⟨m, hmR⟩ : ↥R) : G) =
         (((X.normalizerMonoidHom ⟨b, hBX b.2⟩ m)⁻¹ * m : ↥X) : G) := by
       rw [Subgroup.coe_mul, Subgroup.coe_inv, hα, Subgroup.coe_mul, Subgroup.coe_inv,
-        Sec4.normalizerMonoidHom_apply_coe]
+        StandardType.GGRootNorm.coe_normalizerMonoidHom]
     rw [he]
     exact h2
   rw [hlift] at hfix
@@ -417,7 +370,7 @@ theorem exists_ne_one_mem_thetaQuotCentralizer_of_six
       rw [Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_one]
       show (w ^ 3) ^ 3 ^ e = 1
       rw [hw, ← Subgroup.coe_pow, ← Subgroup.coe_pow, h0, Subgroup.coe_one]
-    have h1 := Sec13.eq_one_of_pow_three_pow_of_not_dvd hθ.2.2.1 hmem hk
+    have h1 := eq_one_of_mem_of_pow_three_pow hθ.2.2.1 hmem hk
     have h2 := congrArg Subtype.val h1
     simpa using h2
   have hwB' : ∀ b ∈ B, b * w = w * b := by
@@ -429,7 +382,7 @@ theorem exists_ne_one_mem_thetaQuotCentralizer_of_six
   · exfalso
     have hBe : CFSG.Assembly.IsElemAbelian 3 B :=
       ⟨⟨⟨fun x y => Subtype.ext (hD.commute x.2.1 y.2.1)⟩⟩, fun x hx => hA.1.2 x hx.1⟩
-    have hE := isElemAbelian_sup_zpowers hBe hw3 hwB'
+    have hE := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hBe hw3 hwB'
     have hcomm : ∀ x ∈ B, ∀ y ∈ Subgroup.zpowers w, x * y = y * x := by
       intro x hx y hy
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy

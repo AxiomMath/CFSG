@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.CommLemmas
 import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.RGroupExclusionGL
 import CFSG.HardMathSupport.U4FF.SmallGL
 import CFSG.CGT.PushingUpLit.BHS.ThreeConj
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem apply_eq_self_of_odd_of_fixes_sub {s : G} (hs : Odd (orderOf s)) {v : V}
   have h1 := hpow (orderOf s)
   rw [pow_orderOf_eq_one, map_one, one_apply_eq_self, left_eq_add] at h1
   obtain ⟨j, hj⟩ := hs
-  rw [hj, add_nsmul, one_nsmul, two_mul, add_nsmul, ← nsmul_add, two_nsmul_eq_zero', nsmul_zero,
+  rw [hj, add_nsmul, one_nsmul, two_mul, add_nsmul, ← nsmul_add, f2_add_self, nsmul_zero,
     zero_add] at h1
   rw [← sub_eq_zero]
   exact h1

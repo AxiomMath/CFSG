@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGForkJrPumpDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUSigned
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -513,7 +515,7 @@ private theorem ggKGSg_classify {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         rcases hε i1 with h | h
         · rw [hε0, h] at hεrel
           have h2 : (2 : ZMod p) = 0 := by linear_combination -hεrel
-          exact absurd h2 (coord_two_ne_zero hp hp2)
+          exact absurd h2 (two_ne_zero_zmod hp hp2)
         · exact h
       have hεall : ∀ l, ε l = if l = i0 then -1 else if l = i1 then -1 else 1 := by
         intro l

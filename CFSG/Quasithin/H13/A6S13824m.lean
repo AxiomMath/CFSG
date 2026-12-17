@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13824d
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -167,12 +168,12 @@ theorem card_le_64_of_transv
     rw [e]
     exact (pCoreOf 2 H).zpow_mem hu2 m
   · have hrel : 2 ≤ (Subgroup.zpowers u ⊓ pCoreOf 2 H).relIndex (Subgroup.zpowers u) := by
-      have h0 := relIndex_ne_zero' (Subgroup.zpowers u ⊓ pCoreOf 2 H) (Subgroup.zpowers u)
+      have h0 := Stroth.s1_relIndex_ne_zero (Subgroup.zpowers u ⊓ pCoreOf 2 H) (Subgroup.zpowers u)
       have h1 : (Subgroup.zpowers u ⊓ pCoreOf 2 H).relIndex (Subgroup.zpowers u) ≠ 1 :=
         fun h => hF ((Subgroup.relIndex_eq_one.1 h).trans inf_le_right)
       omega
     refine le_trans ?_ (hidx.trans hrel)
-    refine Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero' _ _)
+    refine Subgroup.relIndex_le_of_le_left ?_ (Stroth.s1_relIndex_ne_zero _ _)
     intro x hx
     refine ⟨hx.1, hs.hHW (hs.hXH hx.1), fun f hf => ?_⟩
     have h1 := W.inv_mem (hs.zpowers_comm_mem huH hx.2 f hf)

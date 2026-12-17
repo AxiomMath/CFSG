@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Fi23.WideSpec
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
 public import Certificates.Data.CFSGNative.Fi23.Certificate
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -193,10 +194,6 @@ theorem matrixFacts_of (h : matrixChecks = true) : MatrixFacts := by
   · have := toMatW_ne_of_eqW hDs hD1 hDc hIc
     rwa [toMatW_idW, hDm] at this
 
-private theorem zmod3_pow3_eq_one : ∀ x : ZMod 3, x ^ 3 = 1 → x = 1 := by decide
-
-private theorem zmod3_pow5_eq_one : ∀ x : ZMod 3, x ^ 5 = 1 → x = 1 := by decide
-
 theorem det_word (w : List ℕ) :
     (w.map genMat).prod.det = (w.map fun x => if x = 0 then mA.det else mB.det).prod := by
   induction w with
@@ -215,7 +212,7 @@ variable (hM : MatrixFacts)
 include hM
 
 theorem det_mB : mB.det = 1 := by
-  apply zmod3_pow3_eq_one
+  apply cube_one
   rw [← Matrix.det_pow, pow_three, hM.B_inv, Matrix.det_one]
 
 theorem det_mA : mA.det = 1 := by

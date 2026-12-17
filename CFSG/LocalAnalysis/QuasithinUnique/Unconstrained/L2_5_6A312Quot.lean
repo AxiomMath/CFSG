@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeEmbedding
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Over
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,24 +17,6 @@ open CFSG.Open CFSG.Quasithin
 open CFSG.QuasithinUnique.Vol2Native
 
 section Quasisimple
-
-theorem pCore_two_le_center_of_quasisimple {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : CFSG.pCore 2 Q ≤ Subgroup.center Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ (CFSG.pCore_normal) with h | h
-  · exfalso
-    have h2 : IsPGroup 2 Q := by
-      have := CFSG.pCore_isPGroup (p := 2) (G := Q)
-      rw [h] at this
-      exact IsPGroup.of_equiv this Subgroup.topEquiv
-    have : Group.IsNilpotent Q := h2.isNilpotent
-    have hs : Group.IsSolvable Q := inferInstance
-    obtain ⟨a, b, hab⟩ := hQ.2.2
-    have : Nontrivial (Q ⧸ Subgroup.center Q) := ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
-    have hne : Nontrivial Q := (QuotientGroup.mk_surjective (s := Subgroup.center Q)).nontrivial
-    have hperf : commutator Q = ⊤ := Group.isPerfect_def.mp hQ.1
-    exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := Q)).ne hperf
-  · exact h
 
 end Quasisimple
 
@@ -100,9 +85,9 @@ theorem sub_of_over {X S K L : Subgroup G} (hS : IsSylowTwoOf S X)
     K = L ∨ (P ((modO2Image X K).subgroupOf (modO2Image X L)) ∧
       ∃ ψ : ↥K →* ↥((modO2Image X K).subgroupOf (modO2Image X L)),
         Function.Surjective ψ ∧ IsPGroup 2 ψ.ker) := by
-  have hLc : L ∈ cComp X := mem_cComp_of_isComponentIn hLX
+  have hLc : L ∈ cComp X := H13.Sec1216Lv.cComp_of_isComponentIn hLX
   have hKX : K ≤ X := hKL.trans hLX.1
-  have hK : K ∈ lFamily S := mem_cComp_of_isComponentIn hKc
+  have hK : K ∈ lFamily S := H13.Sec1216Lv.cComp_of_isComponentIn hKc
   have hSb := isSylowTwoOf_top_map_of_surjective (isSylowTwoOf_top_subgroupOf hS)
     (QuotientGroup.mk' (CFSG.pCore 2 ↥X)) (QuotientGroup.mk'_surjective _)
   have hKb := modO2Image_mem_lFamily hS hKX hK
@@ -116,7 +101,7 @@ theorem sub_of_over {X S K L : Subgroup G} (hS : IsSylowTwoOf S X)
     have hker : (phiOf hLX.1).ker ≤ Subgroup.center ↥L := by
       have hle : (phiOf hLX.1).ker ≤ CFSG.pCore 2 ↥L :=
         le_sSup ⟨inferInstance, isPGroup_ker_phiOf hLX.1⟩
-      exact hle.trans (pCore_two_le_center_of_quasisimple hLq)
+      exact hle.trans (H13.NQRigid.pCore_le_center_of_quasisimple hLq)
     have hdec : ∀ x : ↥L, ∃ k ∈ K.subgroupOf L, ∃ z ∈ Subgroup.center ↥L, x = k * z := by
       intro x
       have hx : QuotientGroup.mk (Subgroup.inclusion hLX.1 x) ∈ modO2Image X K :=
@@ -135,7 +120,7 @@ theorem sub_of_over {X S K L : Subgroup G} (hS : IsSylowTwoOf S X)
       intro x _ y _
       obtain ⟨k₁, hk₁, z₁, hz₁, rfl⟩ := hdec x
       obtain ⟨k₂, hk₂, z₂, hz₂, rfl⟩ := hdec y
-      rw [Unc25G2.commutator_mul_central hz₁ hz₂, commutatorElement_def]
+      rw [commutator_mul_central_gc hz₁ hz₂, commutatorElement_def]
       exact (K.subgroupOf L).mul_mem
         ((K.subgroupOf L).mul_mem ((K.subgroupOf L).mul_mem hk₁ hk₂)
           ((K.subgroupOf L).inv_mem hk₁)) ((K.subgroupOf L).inv_mem hk₂)

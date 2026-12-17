@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78One.OneStmts
 import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,7 +19,7 @@ theorem decomp_sup_of (hT'N : T' ≤ Subgroup.normalizer (L : Set G)) :
     ∀ b ∈ L ⊔ T', ∃ y ∈ L, ∃ q ∈ T', q ∈ L ⊔ T' ∧ y * q = b := by
   intro b hb
   rw [sup_comm] at hb
-  obtain ⟨t, ht, l, hl, rfl⟩ := (mem_sup_iff_of_le_normalizer hT'N).1 hb
+  obtain ⟨t, ht, l, hl, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hT'N).1 hb
   exact ⟨t * l * t⁻¹, (Subgroup.mem_normalizer_iff.1 (hT'N ht) l).1 hl, t, ht,
     Subgroup.mem_sup_right ht, by group⟩
 
@@ -29,7 +30,7 @@ theorem sylow_H_of (hyp : T2Hyp G L M n) (nM : M ≤ Subgroup.normalizer (L : Se
   have hS : CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ L) L := hT.inf_of_le_normalizer hyp.le nM
   have hLT' : L ⊓ T' = T ⊓ L := le_antisymm (le_inf (inf_le_right.trans hle) inf_le_left)
     (le_inf inf_le_right (le_sup_left.trans hge))
-  have hprod := K1214.card_sup_mul_card_inf_of_le_normalizer hT'N
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hT'N
   rw [CFSG.ABGLocalTools.isSylowOf_iff]
   refine ⟨le_sup_right, hT.isPGroup.to_le hle, ?_⟩
   have h1 := Subgroup.relIndex_mul_card T' (L ⊔ T')
@@ -75,7 +76,7 @@ theorem centralizer_U_of (hyp : T2Hyp G L M n) (nM : M ≤ Subgroup.normalizer (
       rw [Subgroup.mem_normalizer_iff]
       intro y
       have hC := Subgroup.mem_normalizer_iff.1
-        (mem_normalizer_centralizer (NatBlock.le_normalizer_blockU_of_le nM (hHM hh))) y
+        (LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (NatBlock.le_normalizer_blockU_of_le nM (hHM hh))) y
       have hH := Subgroup.mem_normalizer_iff.1
         (Subgroup.le_normalizer hh : h ∈ Subgroup.normalizer ((L ⊔ T' : Subgroup G) : Set G)) y
       simp only [hR, Subgroup.mem_inf, hC, hH]
@@ -86,7 +87,7 @@ theorem centralizer_U_of (hyp : T2Hyp G L M n) (nM : M ≤ Subgroup.normalizer (
       have hk' : (r : G) ^ 2 ^ k ∈ L ⊓ Subgroup.centralizer (blockU L : Set G) :=
         ⟨hk, Subgroup.pow_mem _ r.2.2 _⟩
       rw [hyp.natBlock.inf_centralizer_blockU] at hk'
-      obtain ⟨j, hj⟩ := isPGroup_oTwoIn L ⟨_, hk'⟩
+      obtain ⟨j, hj⟩ := SixThree.isPGroup_oTwoIn L ⟨_, hk'⟩
       refine ⟨k + j, Subtype.ext ?_⟩
       have hj' : ((r : G) ^ 2 ^ k) ^ 2 ^ j = 1 := congrArg Subtype.val hj
       rw [Subgroup.coe_pow, pow_add, pow_mul, hj']
@@ -151,7 +152,7 @@ theorem exists_phi_of (hyp : T2Hyp G L M n) (nM : M ≤ Subgroup.normalizer (L :
     have hs : (s : G) ∈ cexP L T ⊔ L := by
       rw [sup_comm]
       exact s.2
-    exact (mem_sup_iff_of_le_normalizer hPN).1 hs
+    exact (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hPN).1 hs
   choose p hp l hl hs using hrep
   have hf : ∀ (s : ↥(L ⊔ cexP L T)) (p' l' : G), p' ∈ cexP L T → l' ∈ L → (s : G) = p' * l' →
       φ' (l s) = φ' l' := fun s p' l' hp' hl' h =>

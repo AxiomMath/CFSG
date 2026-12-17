@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7TZStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Asc77
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers' {c x : G} (hc : c * c = 1) (hx : x ∈ Subgroup.zpowers c) :
-    x = 1 ∨ x = c := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : c ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hc
-  rw [zpow_eq_zpow_emod n h2]
-  rcases Int.emod_two_eq_zero_or_one n with h | h <;> simp [h]
 
 theorem three_le_twoRank_of_commuting_involutions {a b c : G} (ha : a * a = 1) (hb : b * b = 1)
     (hc : c * c = 1) (hac : a * c = c * a) (hbc : b * c = c * b) (hab : a * b = b * a)
@@ -50,10 +43,10 @@ theorem three_le_twoRank_of_commuting_involutions {a b c : G} (ha : a * a = 1) (
   have hinf : A ⊓ C = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers' hc hx.2 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hc hx.2 with h | h
     · rw [h]; exact Subgroup.one_mem _
     · exact absurd (h ▸ hx.1) hcA
-  have hcard := T7A.card_sup_mul_card_inf hCN
+  have hcard := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hCN
   rw [hinf, Subgroup.card_bot, hA4, hC2] at hcard
   have hE8 : Nat.card ↥(C ⊔ A) = 2 ^ 3 := by omega
   have hw2 : ∀ w ∈ C, w * w = 1 := by

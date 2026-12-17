@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.GMS78RuCzm
 public import CFSG.Certificates.Kernel.GMS78RuGenCzm
 public import CFSG.Certificates.Kernel.GMS78RuNMGlue
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_4
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.KC.GMS
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.GMS78Ru CFSG.GMS78RuSim CFSG.GMS78RuN
   CFSG.ComponentClassification.GMS78.RuCz
-
-theorem czm_packV_linId : packV linId = LINID := by decide +kernel
-
-theorem czm_idx_mem {r : Lin8} (hr : r ∈ glList) :
-    glList.idxOf r < 168 ∧ glList.getD (glList.idxOf r) linId = r := by
-  have hl := List.idxOf_lt_length_of_mem hr
-  rw [NG.glList_length] at hl
-  refine ⟨hl, ?_⟩
-  rw [NG.getD_of_lt _ _ (by rw [NG.glList_length]; exact hl), List.getElem_idxOf]
 
 theorem invRevK_eq : ∀ (w acc : List (Fin 7 × Bool)), invRevK w acc = FreeGroup.invRev w ++ acc
   | [], acc => rfl
@@ -51,7 +43,7 @@ theorem czm_same_pack (F : NG.Facts nbt ntw nc nb GLL TW ADC TAU INV) (y x : NTr
     sameK ADC TAU (packT czmZ0) (packT y) (packT x) = Gen.czmSameG nbt ntw nc nb y x := by
   obtain ⟨e, b⟩ := NG.mulT_pack F x czmZ0 hx (by decide)
   unfold sameK Gen.czmSameG
-  rw [NG.orB_eq, e, czm_beq_pack hy hx, czm_beq_pack hy b]
+  rw [HeAutK.oB_eq, e, czm_beq_pack hy hx, czm_beq_pack hy b]
 
 end Pack
 
@@ -63,9 +55,9 @@ theorem czm_inX0_pack (y : NTrip) (hy : y.1 < 256) : inX0K (packT y) = czmInX0 y
   unfold inX0K czmInX0
   dsimp only
   simp only at hy
-  rw [e1, e3, NG.andB_eq, czm_m207 m hy]
+  rw [e1, e3, CertificateChecks.KernelCo1B.andB_eq_and, czm_m207 m hy]
   congr 1
-  rw [← czm_packV_linId]
+  rw [← packV_linId]
   exact Bool.eq_iff_iff.2 ⟨fun h => beq_iff_eq.2 (NG.packV_inj (Nat.eq_of_beq_eq_true h)),
     fun h => by rw [beq_iff_eq.1 h]; exact Nat.beq_refl _⟩
 
@@ -159,7 +151,7 @@ theorem nine_le {GLL INV ws : Nat} {r : Lin8} {gl : List Lin8} (hperm : gl.Perm 
   rw [List.all_eq_true] at hgk
   have hcc : ∀ a < 168, conjCodeK INV (gllAt GLL a) (packV r) =
       packV (czmConjCode (glList.getD a linId) r) := fun a ha' => by
-    have hm : glList.getD a linId ∈ glList := NG.getD_mem _ (by rw [NG.glList_length]; exact ha')
+    have hm : glList.getD a linId ∈ glList := KD.GL33K.getD_mem' _ (by rw [NG.glList_length]; exact ha')
     have hg := hgk _ hm
     unfold conjCodeK
     rw [hGLL a ha', NG.invTab_eq hI hg (NG.packV_lt _), NG.unV_packV, NG.linComp_pack,
@@ -187,7 +179,7 @@ theorem nine_le {GLL INV ws : Nat} {r : Lin8} {gl : List Lin8} (hperm : gl.Perm 
     rw [List.mem_range] at hk'
     rw [List.mem_dedup]
     exact List.mem_map_of_mem (hperm.mem_iff.2
-      (NG.getD_mem _ (by rw [NG.glList_length]; exact ha k hk')))
+      (KD.GL33K.getD_mem' _ (by rw [NG.glList_length]; exact ha k hk')))
   have := (List.Nodup.subperm hnd hsub).length_le
   simpa using this
 
@@ -214,16 +206,16 @@ theorem czm_sound (nbt ntw : List (List (Fin 8))) (nc nb sb : List Nat)
   obtain ⟨-, hNBT, hNC, hNB, -, -⟩ := NG.bindNC_facts hN
   have hGLL := NG.gll_eq hG
   have hGr : ∀ r ∈ glList, gllAt GLL (glList.idxOf r) = packV r := fun r hr => by
-    rw [hGLL _ (czm_idx_mem hr).1, (czm_idx_mem hr).2]
+    rw [hGLL _ (idx_mem hr).1, (idx_mem hr).2]
   obtain ⟨hTl, hTW⟩ := NG.recIdx (P := fun row i => bindFin8 row (fget TW (gllAt GLL i) 24) 8) hT
   have F : NG.Facts nbt ntw nc nb GLL TW ADC TAU INV :=
     { hNBT := hNBT, hNC := hNC, hNB := hNB, hI := hI,
       hTW := fun r hr j hj => by
-        have hi := (czm_idx_mem hr).1
+        have hi := (idx_mem hr).1
         rw [NG.getD_of_lt ntw [] (by rw [hTl]; exact hi)]
         rw [← hGr r hr]
         exact NG.bindFin8_getD (hTW _ (by rw [hTl]; exact hi)) hj
-      hR := fun r hr => by rw [← hGr r hr]; exact hR _ (czm_idx_mem hr).1
+      hR := fun r hr => by rw [← hGr r hr]; exact hR _ (idx_mem hr).1
       hZ := hZ }
   obtain ⟨hI1, hI2, -, -⟩ := NG.bindImg_facts hB
   obtain ⟨hXl, hXv⟩ := NG.bindList_get hX
@@ -303,7 +295,7 @@ theorem czm_sound (nbt ntw : List (List (Fin 8))) (nc nb sb : List Nat)
       have h' := hd i j (by simpa using hi) (by simpa using hj) hij
       simp only [List.getElem_map, List.getElem_range] at h'
       unfold diffK at h'
-      rw [NG.notB_eq, Bool.not_eq_true', ← Bool.not_eq_true, NG.allN_iff] at h'
+      rw [O8.PA.ctNotB_eq, Bool.not_eq_true', ← Bool.not_eq_true, NG.allN_iff] at h'
       simp only [not_forall] at h'
       obtain ⟨k, hk, hne⟩ := h'
       rw [List.any_eq_true]
@@ -342,20 +334,20 @@ theorem czm_sound (nbt ntw : List (List (Fin 8))) (nc nb sb : List Nat)
     · right
       rw [decide_eq_true_eq]
       have hrl := hglsub r hr
-      have hg := (czm_idx_mem hrl).1
+      have hg := (idx_mem hrl).1
       have hc := NG.allN_of h5 hg
       beta_reduce at hc
       rw [hGr r hrl] at hc
       simp only [Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at hinv
       have e1 : Nat.beq (linCompK (packV r) (packV r)) LINID = true := by
-        rw [NG.linComp_pack, hinv.1, czm_packV_linId]
+        rw [NG.linComp_pack, hinv.1, packV_linId]
         exact Nat.beq_refl _
       have e2 : Nat.beq (packV r) LINID = false := by
         cases e : Nat.beq (packV r) LINID
         · rfl
-        · rw [← czm_packV_linId] at e
+        · rw [← packV_linId] at e
           exact absurd (NG.packV_inj (Nat.eq_of_beq_eq_true e)) hinv.2
-      rw [e1, e2, NG.orB_eq] at hc
+      rw [e1, e2, HeAutK.oB_eq] at hc
       change (false || _) = true at hc
       rw [Bool.false_or] at hc
       exact nine_le hperm hGLL hI hc

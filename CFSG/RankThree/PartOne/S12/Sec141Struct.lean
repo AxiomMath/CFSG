@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.Sec141Row
 public import CFSG.RankThree.PartOne.S12.Sec138LocLinear
 public import CFSG.RankThree.PartOne.S12.ReflThree
 import CFSG.RankThree.PartOne.KC.LinearDegreeFive
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -173,8 +174,8 @@ theorem classify_D [IsElementaryAbelian p E] (hcard : Nat.card E = p ^ 3) (hp5 :
         ψ ⟨t, Subgroup.subset_closure ht⟩ = σ) := by
   obtain ⟨f⟩ := LinAlg.exists_coords (p := p) E hcard
   have hp : p.Prime := Fact.out
-  have h2 := Sec138Loc.two_ne_zero_of_five_le (p := p) hp5
-  have h3 := Sec138Loc.three_ne_zero_of_five_le (p := p) hp5
+  have h2 := two_ne_zero_of_five_le (p := p) hp5
+  have h3 := three_ne_zero_of_five_le (p := p) hp5
   have hdim : Module.finrank (ZMod p) (Fin 3 → ZMod p) = 3 := Module.finrank_fin_fun _
   have hR := Sec138Loc.isRSet_dstar f hp5 hD3
   let Γ : Subgroup ((Fin 3 → ZMod p) ≃ₗ[ZMod p] (Fin 3 → ZMod p)) :=
@@ -278,7 +279,7 @@ theorem exists_conj_single {n : ℕ}
     ∃ (w : G) (hw : w ∈ Subgroup.normalizer (E : Set G)),
       conjAut E w hw * s₀ * (conjAut E w hw)⁻¹ = r := by
   obtain ⟨g, hg, hgr⟩ := WeylIso.exists_conj_eq_of_swaps ψ hsw hs₀ hr
-  obtain ⟨w, hw, hwg⟩ := WeylIso.exists_lift (WeylIso.closure_le_weyl hg)
+  obtain ⟨w, hw, hwg⟩ := Sec1322.exists_lift (WeylIso.closure_le_weyl hg)
   exact ⟨w, hw, by rw [hwg]; exact hgr⟩
 
 omit [Finite G] in
@@ -323,7 +324,7 @@ theorem exists_conj_pair {n : ℕ}
     apply ψ.injective
     rw [map_mul, map_mul, map_inv, hgdef, MulEquiv.apply_symm_apply]
     exact h2
-  obtain ⟨w, hw, hwg⟩ := WeylIso.exists_lift (WeylIso.closure_le_weyl g.2)
+  obtain ⟨w, hw, hwg⟩ := Sec1322.exists_lift (WeylIso.closure_le_weyl g.2)
   refine ⟨w, hw, ?_, ?_⟩
   · rw [hwg]
     exact congrArg Subtype.val hg1

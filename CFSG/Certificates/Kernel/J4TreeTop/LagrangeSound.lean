@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.J4TreeTop.SylowSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem topGlob_lagrange {T : Tabs} (hT : tabsOK T = true) (hq : Nat.beq (M QK Q
       intro x hx
       obtain ⟨j, -, rfl⟩ := List.mem_map.mp hx
       by_cases hj : j < (topGs g).length
-      · exact Subgroup.subset_closure (getD_mem hj)
+      · exact Subgroup.subset_closure (getD_mem_of_lt hj)
       · rw [List.getD_eq_default _ _ (by omega)]
         exact L.one_mem
   have hmap : Ps.map (fun Q : Subgroup J => Nat.card ↥Q) =

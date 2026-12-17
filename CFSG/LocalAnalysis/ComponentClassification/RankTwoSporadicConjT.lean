@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjW
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -222,11 +223,11 @@ theorem tree_of_conjTreeOKW {ps : List ℕ} {d : ConjData} {e0 : Array (Array �
     rcases hw with ⟨i, hi, hm, t, ht, hle⟩ | ⟨w, hw, heq⟩
     · refine Or.inl ⟨i, hi, hm, s⁻¹ * t, S.mul_mem (S.inv_mem hs) ht, ?_⟩
       have := map_mono (f := (MulAut.conj s⁻¹).toMonoidHom) hle
-      rwa [map_conj_map_conj, map_conj_map_conj, inv_mul_cancel,
+      rwa [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, inv_mul_cancel,
         show (MulAut.conj (1 : Equiv.Perm (Fin n))).toMonoidHom = MonoidHom.id _ by ext; simp,
         map_id] at this
     · refine Or.inr ⟨s⁻¹ * w, Wg.mul_mem (Wg.inv_mem (hSW hs)) hw, ?_⟩
-      rw [← map_conj_map_conj, ← heq, map_conj_map_conj, inv_mul_cancel]
+      rw [← Subgroup.map_conj_map_conj, ← heq, Subgroup.map_conj_map_conj, inv_mul_cancel]
       ext x
       simp
   ·
@@ -307,7 +308,7 @@ theorem tree_of_conjTreeOKW {ps : List ℕ} {d : ConjData} {e0 : Array (Array �
         rwa [← mul_assoc] at this
     refine (eq_of_le_of_card_ge hle ?_).symm
     rw [card_map_of_injective (MulAut.conj s).injective, hcardN _ hj, hcard, ← hcardN i hi]
-    exact two_mul_card_le_sup hui
+    exact card_sup_zpowers_ge hui
   ·
     intro i hi h4
     have hn := hnode i hi

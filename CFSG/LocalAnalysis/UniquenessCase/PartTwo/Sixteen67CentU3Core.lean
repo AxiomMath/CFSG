@@ -1,26 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL3UMain
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Small
 
 open Matrix CFSG.LieType.Universal.Unitary CFSG.LocalAnalysis.UniquenessCase.UCK.Insp
-
-private theorem k67uc_eq_diagonal_of_commute_diagonal {K : Type*} [Field K] {t : Fin 3 → K}
-    (ht : Function.Injective t) {X : Matrix (Fin 3) (Fin 3) K}
-    (h : X * diagonal t = diagonal t * X) : X = diagonal (fun i => X i i) := by
-  ext i j
-  by_cases hij : i = j
-  · subst hij; rw [diagonal_apply_eq]
-  · rw [diagonal_apply_ne _ hij]
-    have hc := congrFun (congrFun h i) j
-    rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at hc
-    have hne : t j - t i ≠ 0 := sub_ne_zero.mpr (fun h' => hij (ht h').symm)
-    have h0 : X i j * (t j - t i) = 0 := by
-      rw [mul_sub, hc, mul_comm (t i) (X i j), sub_self]
-    exact (mul_eq_zero.mp h0).resolve_right hne
 
 private theorem k67uc_conj_cancel {K : Type*} [Field K] {B B' G G' : Matrix (Fin 3) (Fin 3) K}
     (hBB' : B * B' = 1) (h : B' * G * B = B' * G' * B) : G = G' := by
@@ -94,7 +81,7 @@ private theorem k67uc_diagonal_data {K : Type} [Field K] (σ : K ≃+* K) {ω : 
       _ = diagonal ![ω, 1, ω ^ 2] * (B' * G * B) := by simp only [Matrix.mul_assoc]
       _ = diagonal ![ω, 1, ω ^ 2] * X := by rw [hX]
   have hXdiag : X = diagonal (fun i => X i i) :=
-    k67uc_eq_diagonal_of_commute_diagonal hDinj hcomm
+    eq_diagonal_of_mul_diagonal_eq hDinj hcomm
   have hXiso : conjTr σ X * antidiag 3 * X = antidiag 3 := by
     rw [hX]
     calc conjTr σ (B' * G * B) * antidiag 3 * (B' * G * B)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H52
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H50
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -30,17 +31,17 @@ theorem isSylowTwoOf_baum_inf
     sup_le (oTwoUpper_le H) ((inf_le_left : baum T ≤ T).trans cfg.hH.1.1)
   have hsub := B113.isSubnormal_inf_of_le cfg.hK.2.2.1 hXH
   rw [inf_eq_right.mpr hKX] at hsub
-  exact A312.isSylowTwoOf_inf_of_subnormal hsub hsyl
+  exact L246C127.isSylowTwoOf_inf_of_isSubnormal' hsub hsyl
 
 theorem pCoreOf_le_normalizer_K {T L I H K M₁ J : Subgroup G} {n m : ℕ}
     (cfg : B0KConfig G T L I H K M₁ J n m) :
     pCoreOf 2 M₁ ≤ Subgroup.normalizer (K : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hHM : H ≤ M₁ := le_sup_right.trans cfg.hM₁.2
-  have hTM₁ : T ≤ M₁ := (SecE.le_normalizer_baum T).trans (le_sup_left.trans cfg.hM₁.2)
+  have hTM₁ : T ≤ M₁ := (CGT.PushingUpLit.BHS7.le_normalizer_baum T).trans (le_sup_left.trans cfg.hM₁.2)
   have hTS : IsSylowTwoOf T M₁ :=
     ⟨hTM₁, cfg.hyp.fsu.sylow.1, SecA.not_two_dvd_index_of_le cfg.hyp.fsu.sylow hTM₁⟩
-  have hQT : pCoreOf 2 M₁ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hTS
+  have hQT : pCoreOf 2 M₁ ≤ T := pCoreOf_le_of_isSylowTwoOf hTS
   have hQH : pCoreOf 2 M₁ ≤ pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hQT.trans cfg.hH.1.1)
       (hHM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M₁))

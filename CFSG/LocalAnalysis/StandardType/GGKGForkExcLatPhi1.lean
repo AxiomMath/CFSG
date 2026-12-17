@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcLat3
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcLat4
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -41,7 +42,7 @@ noncomputable def ggKGEp_w0 (τ : Tag) : WeylGroup τ :=
 theorem ggKGEp_w0_smul_E6
     (i : Fin Tag.E6.rank) :
     ggKGEp_w0 .E6 • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) = -Pi.single (ggKGEp_phi i) 1 := by
-  fin_cases i <;> (rw [ggKGEp_w0, wordProd_smul]; decide +kernel)
+  fin_cases i <;> (rw [ggKGEp_w0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; decide +kernel)
 
 theorem ggKGEp_w0_reversesSigns_E6 :
     ReversesSigns (ggKGEp_w0 .E6) := by
@@ -73,27 +74,6 @@ theorem ggKGEp_weylTuple_w0_phi
   rw [show rootChar c (Pi.single (ggKGEp_phi i) 1) = c (ggKGEp_phi i) from by
     simpa using rootChar_nsmul_single c (ggKGEp_phi i) 1]
 
-private theorem ggKGEp_units_map_fr_eq_pow
-    {K : Type} [Field K] (Fr : AlgebraicClosure K →+* AlgebraicClosure K)
-    (hFr : ∀ c, Fr c = c ^ Nat.card K) (u : (AlgebraicClosure K)ˣ) :
-    Units.map Fr.toMonoidHom u = u ^ Nat.card K := by
-  apply Units.ext
-  rw [Units.coe_map]
-  change Fr ↑u = ↑u ^ Nat.card K
-  rw [hFr]
-
-private theorem ggKGEp_units_map_fr_inv_eq_self
-    {K : Type} [Field K] {p : ℕ} (Fr : AlgebraicClosure K →+* AlgebraicClosure K)
-    (hFr : ∀ c, Fr c = c ^ Nat.card K) {b : (AlgebraicClosure K)ˣ} (hb : b ^ p = 1)
-    {k : ℕ} (hq : Nat.card K = p * k - 1) (hpk : 1 ≤ p * k) :
-    (Units.map Fr.toMonoidHom b)⁻¹ = b := by
-  rw [ggKGEp_units_map_fr_eq_pow Fr hFr b, hq]
-  have h1 : b ^ (p * k) = 1 := by rw [pow_mul, hb, one_pow]
-  have h2 : b ^ (p * k - 1) = b⁻¹ := by
-    apply eq_inv_of_mul_eq_one_left
-    rw [← pow_succ, Nat.sub_add_cancel hpk, h1]
-  rw [h2, inv_inv]
-
 theorem ggKGEp_phi_fixed_of_mem_torus
     {K : Type} [Field K] [Finite K] {p : ℕ} {E : Subgroup (adjointGroup Tag.E6 K)}
     (F : ExcFrame Tag.E6 K p E)
@@ -122,7 +102,7 @@ theorem ggKGEp_phi_fixed_of_mem_torus
   have hpk : 1 ≤ p * k := by omega
   intro i
   have hi := congrFun hwt i
-  rw [ggKGEp_units_map_fr_inv_eq_self Fr hFr (hb (ggKGEp_phi i)) hq hpk] at hi
+  rw [ggKGEx_units_map_fr_inv_eq_self Fr hFr (hb (ggKGEp_phi i)) hq hpk] at hi
   exact hi
 
 noncomputable def ggKGEp_pick

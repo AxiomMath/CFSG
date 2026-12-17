@@ -311,7 +311,7 @@ theorem le_sylS0_of (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare (-1 : 
     have h1 : x ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk
       simpa using this
-    rw [← right_pow, h1]
+    rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, h1]
     rfl
   have h1 := hnorm _ (nm_mem_rStd hsq (one_mem _) true)
   rw [hxb, nm_conj_refl, map_one, twist_one, mul_one] at h1

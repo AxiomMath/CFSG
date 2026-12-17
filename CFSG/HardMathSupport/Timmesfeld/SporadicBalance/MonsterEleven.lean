@@ -4,9 +4,11 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ElevenSteps
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ElevenFusion
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureSporMEleven
-public import Certificates.Certificate16955
-public import Certificates.Certificate41508
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
+import Certificates.Kernel.KDenseP.E11
+import Certificates.Kernel.KDenseP.Norton41508
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenInputs
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -22,9 +24,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.AxisCount CFSG.AGLEmbedding.Norton
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal
   CFSG.AGLEmbedding.Norton.Gen11 CFSG.AGLEmbedding.Norton.MON11_13 CFSG.YGroups.Y443
   CFSG.YGroups.Y443Native
-
-theorem gw_powL' (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
-  Subtype.ext (by simpa using wordLin_powL k w)
 
 
 theorem movesSome_ne_one {w : List Native.Gen} (h : movesSome w = true) : gw w ≠ 1 := by
@@ -42,7 +41,7 @@ theorem eleven_data_facts :
       gw tW * gw w0W = gw w0W * gw tW ∧
       gw gen11W0 * gw e0W = gw e0W * gw gen11W0 ∧
       gw w0W ≠ 1 ∧ gw commW ≠ 1 := by
-  have h := Certificates.certificate16955
+  have h := CertificateChecks.KernelKDenseP.E11.c16955
   unfold elevenDataCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hagree, hm0⟩, hm1⟩ := h
@@ -57,7 +56,7 @@ theorem eleven_data_facts :
   have p5 := p 5 (by decide)
   have p6 := p 6 (by decide)
   have p7 := p 7 (by decide)
-  simp only [elevenPairs, List.getElem_cons_zero, List.getElem_cons_succ, gw_append, gw_powL',
+  simp only [elevenPairs, List.getElem_cons_zero, List.getElem_cons_succ, gw_append, AGLEmbedding.Norton.MON11_13.gw_powL,
     gw_nil] at p0 p1 p2 p3 p4 p5 p6 p7
   refine ⟨?_, p1, p2, p3, p4, p5, p6, p7, movesSome_ne_one hm0, movesSome_ne_one hm1⟩
   rw [p0, mul_assoc]
@@ -113,20 +112,12 @@ theorem comm_aux {G : Type*} [Group G] {e w : G} (he : e * e = 1) (hw : w ^ 3 = 
 
 theorem gw_commW : gw commW = gw e0W * gw w0W * gw e0W * gw w0W ^ 2 := by
   unfold commW
-  rw [gw_append, gw_append, gw_append, gw_powL']
+  rw [gw_append, gw_append, gw_append, AGLEmbedding.Norton.MON11_13.gw_powL]
   simp only [mul_assoc]
 
 theorem w0_e0_ne : gw w0W * gw e0W ≠ gw e0W * gw w0W := fun h =>
   eleven_data_facts.2.2.2.2.2.2.2.2.2 (gw_commW.trans
     (comm_aux e0_facts.1 eleven_data_facts.2.2.2.2.1 h))
-
-theorem xGmat_mul_self : xGmat * xGmat = 1 := by
-  rw [← pow_two, ← orderOf_xGmat, pow_orderOf_eq_one]
-
-theorem xGmat_ne_one : xGmat ≠ 1 := fun h => by
-  have := orderOf_xGmat
-  rw [h, orderOf_one] at this
-  norm_num at this
 
 theorem exists_transporter {v c : Gmat} (hc : c * v = xGmat * c)
     (hvx : v * gw gen11W0 = gw gen11W0 * v) :
@@ -142,7 +133,7 @@ theorem exists_transporter {v c : Gmat} (hc : c * v = xGmat * c)
     rw [hx', show c * gw gen11W0 * c⁻¹ = (MulAut.conj c) (gw gen11W0) by simp [MulAut.conj_apply],
       MulEquiv.orderOf_eq, orderOf_x11]
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  obtain ⟨g, k, hg⟩ := exists_conj_pow_of_factorization_eq_one factorization_cent_xGmat_eleven
+  obtain ⟨g, k, hg⟩ := exists_conj_pow_of_card factorization_cent_xGmat_eleven
     orderOf_x11H (y := ⟨x', hx'C⟩) (by rw [← Subgroup.orderOf_coe]; exact hox')
   have hg' : x' = (g : Gmat) * gw gen11W0 ^ k * (g : Gmat)⁻¹ := congrArg Subtype.val hg
   have hgt : (g : Gmat) * xGmat = xGmat * (g : Gmat) :=
@@ -170,7 +161,7 @@ theorem gLAPPrimeCoreOf_x11_eq_bot
   have hcore := gLAPPrimeCoreOf_x11_inf_xGmat_eq_bot hodd (w₀ := gw w0W) (e₀ := gw e0W)
     (Subgroup.mem_centralizer_singleton_iff.2 hw0t.symm) hw0x.symm (orderOf_eq_prime h3 hw01)
     (Subgroup.mem_centralizer_singleton_iff.2 he0t) he0E he0x.symm w0_e0_ne
-  refine gLAPPrimeCoreOf_eq_bot_of_four orderOf_x11 hodd xGmat_mul_self hww htw xGmat_ne_one hw1 hwt
+  refine gLAPPrimeCoreOf_eq_bot_of_four orderOf_x11 hodd xGmat_mul_self hww htw M.xGmat_ne_one hw1 hwt
     (Subgroup.mem_centralizer_singleton_iff.1 x11_mem_cent).symm hxw.symm hcore ?_
   rintro v (rfl | rfl)
   · exact exists_transporter hcw hxw.symm
@@ -198,7 +189,7 @@ theorem oPrimeCoreTrivialAt_eleven_Gmat_of
   obtain ⟨hx, hy, hxy, hx1, h3, h4, -, -⟩ := eleven_gw_facts
   have hy3 := eleven_data_facts.1
   have hrot := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.eleven_rot_fact
-    Certificates.certificate41508
+    CertificateChecks.KernelKDenseP.Norton41508.c41508
   have hc : Commute (gw gen11W0) (gw gen11W1) := hxy
   intro s hs
   obtain ⟨g, k, hgk⟩ := exists_conj_pow_of_eleven_lines (x₃ := gw gen11W2) (x₄ := gw gen11W3) hx hy

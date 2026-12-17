@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152Defs
 public import CFSG.Quasithin.Background.B2FactorizationBaumannAux
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -16,11 +18,6 @@ namespace S152N
 section Delta
 
 variable {H T V : Subgroup G}
-
-omit [Finite G] in
-theorem cjSub_commutator (g : G) (X Y : Subgroup G) :
-    cjSub g ⁅X, Y⁆ = ⁅cjSub g X, cjSub g Y⁆ :=
-  Subgroup.map_commutator _ _ _
 
 omit [Finite G] in
 theorem cjSub_bot (g : G) : cjSub g (⊥ : Subgroup G) = ⊥ := Subgroup.map_bot _
@@ -70,7 +67,7 @@ theorem cjSub_mem_deltaSet {h : G} (hh : h ∈ H) {A : Subgroup G} (hA : A ∈ d
 theorem exists_mem_deltaSet (hT : IsSylowTwoOf T H)
     (hne : ∃ A : Subgroup G, IsMinOffender T H V A) : (deltaSet H V).Nonempty := by
   obtain ⟨A, hAT, hAn, hmin, hq⟩ := hne
-  have hRT := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hRT := pCoreOf_le_of_isSylowTwoOf hT
   have hAnle : ¬ A ≤ pCoreOf 2 H := fun hle =>
     hAn ⟨hle, hAT.2.1, fun B hBQ hB => hAT.2.2 B (hBQ.trans hRT) hB⟩
   refine ⟨A, isMaxElemAbelian_of_isSylowTwoOf hT hAT, hAnle, fun A' hA' hA'nle => ?_, hq⟩
@@ -124,7 +121,7 @@ theorem exists_deltaSet_not_le (hT : IsSylowTwoOf T H) (hne : (deltaSet H V).Non
 theorem isMinOffender_cjSub (hT : IsSylowTwoOf T H) {A : Subgroup G} (hA : A ∈ deltaSet H V)
     (h2 : (A ⊓ pCoreOf 2 H).relIndex A = 2) {h : G} (hh : h ∈ H)
     (hAT : IsMaxElemAbelian T (cjSub h A)) : IsMinOffender T H V (cjSub h A) := by
-  have hQT := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hQT := pCoreOf_le_of_isSylowTwoOf hT
   have hQ := cjSub_pCoreOf hh
   have hQ' := cjSub_pCoreOf (H.inv_mem hh)
   have hnleQ : ¬ cjSub h A ≤ pCoreOf 2 H := by
@@ -135,7 +132,7 @@ theorem isMinOffender_cjSub (hT : IsSylowTwoOf T H) {A : Subgroup G} (hA : A ∈
   have hAN : cjSub h A ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     (cjSub_le (Subgroup.le_normalizer hh) hA.1.1).trans (le_normalizer_pCoreOf 2 H)
   have hrel : (pCoreOf 2 H).relIndex (cjSub h A ⊔ pCoreOf 2 H) = 2 := by
-    rw [A4.relIndex_sup_eq_of_le_normalizer' hAN]
+    rw [relIndex_sup_of_le_normalizer_ctl hAN]
     have h1 : (pCoreOf 2 H).relIndex (cjSub h A) =
         (cjSub h A ⊓ pCoreOf 2 H).relIndex (cjSub h A) := by
       rw [inf_comm, Subgroup.inf_relIndex_right]

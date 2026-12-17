@@ -408,7 +408,7 @@ public theorem theorem3_1a {P A : Subgroup G} [Finite G]
               simpa [Subgroup.mem_subgroupOf] using hmemD0)
         have hf_inj : Function.Injective f := by
           intro q1 q2 hq
-          refine Quotient.inductionOn₂' q1 q2 ?_ hq
+          refine Quotient.inductionOn₂ q1 q2 ?_ hq
           intro u v huv
           apply Quotient.sound
           apply QuotientGroup.leftRel_apply.mpr
@@ -498,7 +498,7 @@ public theorem theorem3_1a {P A : Subgroup G} [Finite G]
             (Subgroup.quotientSubgroupOfEmbeddingOfLE (H := C0) (s := M0) (t := H) le_sup_left)
         have he_surj : Function.Surjective e := by
           intro q
-          refine Quotient.inductionOn' q ?_
+          refine Quotient.inductionOn q ?_
           intro h
           have hh_sup : h ∈ (M0.subgroupOf H) ⊔ K := by
             have hsup_top : (M0.subgroupOf H) ⊔ K = ⊤ := by

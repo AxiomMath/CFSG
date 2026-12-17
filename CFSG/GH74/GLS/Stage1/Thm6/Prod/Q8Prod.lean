@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Group
 public import CFSG.GH74.GLS.Stage2.Local.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -9,21 +13,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm6.Prod
 
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Local
 open scoped commutatorElement
-
-theorem q8_sq : ∀ q : QuaternionGroup 2, q * q = 1 ∨ q * q = QuaternionGroup.a 2 := by decide
-
-theorem q8_comm : ∀ x y : QuaternionGroup 2,
-    x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = QuaternionGroup.a 2 := by decide
-
-theorem q8_center : ∀ x : QuaternionGroup 2, (∀ y, y * x = x * y) →
-    x = 1 ∨ x = QuaternionGroup.a 2 := by decide
-
-theorem q8_a2_central : ∀ y : QuaternionGroup 2, y * QuaternionGroup.a 2 = QuaternionGroup.a 2 * y := by
-  decide
-
-theorem q8_a2_ne : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by decide
-
-theorem q8_a2_sq : (QuaternionGroup.a 2 : QuaternionGroup 2) * QuaternionGroup.a 2 = 1 := by decide
 
 section Q8
 
@@ -46,7 +35,7 @@ theorem q8Like_of_equiv {A : Subgroup Γ} (φ : ↥A ≃* QuaternionGroup 2) :
   refine ⟨c.2, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro h
     have : c = 1 := Subtype.ext h
-    apply q8_a2_ne
+    apply q8_ne
     have := congrArg φ this
     simpa [c] using this
   · have : c * c = 1 := by
@@ -60,10 +49,10 @@ theorem q8Like_of_equiv {A : Subgroup Γ} (φ : ↥A ≃* QuaternionGroup 2) :
       apply φ.injective
       rw [map_mul, map_mul]
       simp only [c, MulEquiv.apply_symm_apply]
-      exact q8_a2_central _
+      exact q8_a_two_comm _
     exact congrArg Subtype.val this
   · intro x hx
-    have key := q8_sq (φ ⟨x, hx⟩)
+    have key := RankThree.PartTwo.Sec18.Item187Proof.q8_sq (φ ⟨x, hx⟩)
     rcases key with h | h
     · left
       have : (⟨x, hx⟩ : ↥A) * ⟨x, hx⟩ = 1 := by
@@ -98,39 +87,6 @@ theorem q8Like_of_equiv {A : Subgroup Γ} (φ : ↥A ≃* QuaternionGroup 2) :
       have : (⟨x, hx⟩ : ↥A) = c := by apply φ.injective; simpa [c] using h
       exact congrArg Subtype.val this
 
-theorem card_sup_mul_card_inf {A B : Subgroup Γ} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hcomm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  let φ := MonoidHom.noncommCoprod A.subtype B.subtype hcomm
-  have hrange : φ.range = A ⊔ B := by
-    simp only [φ, MonoidHom.noncommCoprod_range, Subgroup.range_subtype]
-  have hker : Nat.card φ.ker = Nat.card ↥(A ⊓ B) := by
-    refine Nat.card_congr
-      { toFun := fun k => ⟨(k.1.1 : Γ), k.1.1.2, ?_⟩
-        invFun := fun x => ⟨(⟨x.1, x.2.1⟩, ⟨x.1⁻¹, B.inv_mem x.2.2⟩), ?_⟩
-        left_inv := ?_
-        right_inv := ?_ }
-    · have hk := k.2
-      rw [MonoidHom.mem_ker] at hk
-      have : (k.1.1 : Γ) * (k.1.2 : Γ) = 1 := by simpa [φ] using hk
-      have h2 : (k.1.1 : Γ) = (k.1.2 : Γ)⁻¹ := eq_inv_of_mul_eq_one_left this
-      rw [h2]; exact B.inv_mem k.1.2.2
-    · simp [φ]
-    · rintro ⟨⟨a, b⟩, hk⟩
-      rw [MonoidHom.mem_ker] at hk
-      have : (a : Γ) * (b : Γ) = 1 := by simpa [φ] using hk
-      have h2 : (a : Γ) = (b : Γ)⁻¹ := eq_inv_of_mul_eq_one_left this
-      apply Subtype.ext
-      apply Prod.ext
-      · rfl
-      · apply Subtype.ext
-        simp [h2]
-    · intro x; rfl
-  have := Subgroup.card_ker_mul_card_range φ
-  rw [hrange, hker] at this
-  rw [mul_comm, this, Nat.card_prod]
-
 theorem q8Like_inf {A B : Subgroup Γ} {cA cB : Γ} (hA : Q8Like A cA) (hB : Q8Like B cB)
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hi : Nat.card ↥(A ⊓ B) = 2) :
     cA = cB ∧ ∀ x ∈ A ⊓ B, x = 1 ∨ x = cA := by
@@ -155,7 +111,7 @@ theorem isExtraspecial_sup_q8 [Finite Γ] {A B : Subgroup Γ} {cA cB : Γ} (hA :
   obtain ⟨hcc, hAB⟩ := q8Like_inf hA hB hc hi
   subst hcc
   have hprod : ∀ y ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, y = a * b := fun y hy =>
-    Sec12.mem_sup_of_commute hc hy
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hy
   have hcY : cA ∈ A ⊔ B := Subgroup.mem_sup_left hA.mem
   have hZ : ∀ y : ↥(A ⊔ B), y ∈ Subgroup.center ↥(A ⊔ B) ↔ (y : Γ) = 1 ∨ (y : Γ) = cA := by
     intro y

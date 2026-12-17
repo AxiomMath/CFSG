@@ -68,7 +68,7 @@ theorem qtwoW_le_of_frame {H : Subgroup G} (hH : L ⊔ ⨆ K ∈ 𝒦, K ≤ H) 
   have hwj : qtwoConjRefl e e' w j ∈ ggAutomizer X Bs := hw j (by simp)
   obtain ⟨g, hgY, hg1, hg2⟩ := qtwo_transport_mem hfacts (T := {i, j}) hw
   refine le_of_map_conj_le_of_mem (hH hgY) ?_
-  rcases ggCoxeterMatrixD_two_or_three i j hij with h2 | h3
+  rcases ClassicalInvolution.PhanDn.ggCoxeterMatrixD_simplyLaced i j hij with h2 | h3
   · rw [qtwoW_of_nonedge _ h2, Subgroup.map_sup, hg1 i (by simp), hg1 j (by simp)]
     exact sup_le ((ggRankOneIn_le _ _ _).trans hX) ((ggRankOneIn_le _ _ _).trans hX)
   · have hE := hfacts.2.1 _ hwi (conjRefl_mem_ggCoxRefl e e' w i) _ hwj

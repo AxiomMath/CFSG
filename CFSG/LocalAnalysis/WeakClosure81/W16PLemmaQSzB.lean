@@ -12,7 +12,6 @@ public import CFSG.Blueprint.SourceExceptionalModels
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.CharacterTheory.Semidihedral.CharacteristicSL2Layer
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.GF2Type.Aschbacher1976
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
@@ -35,7 +34,6 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.S4Free.Statement
 public import CFSG.StronglyEmbedded
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus

@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,7 +42,7 @@ theorem img_le_img_iff {X Y : Subgroup (Equiv.Perm (Fin 4060))} (hX : X ≤ ruP)
 
 theorem card_img {X : Subgroup (Equiv.Perm (Fin 4060))} (hX : X ≤ ruP) :
     Nat.card (img e X) = Nat.card X := by
-  rw [img, Subgroup.card_map_of_injective e.injective, card_subgroupOf_of_le hX]
+  rw [img, Subgroup.card_map_of_injective e.injective, natCard_subgroupOf hX]
 
 theorem img_inf (X Y : Subgroup (Equiv.Perm (Fin 4060))) :
     img e (X ⊓ Y) = img e X ⊓ img e Y := by

@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinctDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieOrd
 public import CFSG.LocalAnalysis.SeitzReduction.CrossChar
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -12,17 +18,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.LocalAnalysis.GLTheoremA.S10
 
 namespace CatDistinct
-
-theorem even_two_pow' {k : ℕ} (hk : 1 ≤ k) : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-
-theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  have h1 := even_two_pow' hk
-  have h2 : 0 < 2 ^ k := by positivity
-  exact Nat.odd_iff.2 (by omega)
-
-theorem odd_two_pow_add_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k + 1) := by
-  have h1 := even_two_pow' hk
-  exact Nat.odd_iff.2 (by omega)
 
 @[expose] def twP (r Q : ℕ) : ℕ := ∏ i ∈ Finset.Icc 2 (r + 1), (if Even i then Q ^ i - 1 else Q ^ i + 1)
 
@@ -36,8 +31,8 @@ theorem odd_twP {r m : ℕ} (hm : 1 ≤ m) : Odd (twP r (2 ^ m)) := by
   have hmi : 1 ≤ m * i := by nlinarith
   rw [← pow_mul]
   split_ifs
-  · exact odd_two_pow_sub_one hmi
-  · exact odd_two_pow_add_one hmi
+  · exact Quasithin.A318Excl.odd_two_pow_sub_one' hmi
+  · exact Quasithin.A318Excl.odd_two_pow_add_one' hmi
 
 theorem gcd_dvd_twP {r Q : ℕ} (hr : 1 ≤ r) (hQ : 1 ≤ Q) : Nat.gcd (r + 1) (Q + 1) ∣ twP r Q := by
   refine (Nat.gcd_dvd_right _ _).trans ?_
@@ -75,32 +70,6 @@ theorem twP_le (r Q : ℕ) (hQ : 1 ≤ Q) : twP r Q ≤ 2 ^ r * Q ^ (r * (r + 3)
         rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.prod_pow_eq_pow_sum, hS]
         simp
 
-
-theorem four_dvd_two_pow {k : ℕ} (hk : 2 ≤ k) : 4 ∣ 2 ^ k := by
-  have : (4 : ℕ) = 2 ^ 2 := by norm_num
-  rw [this]
-  exact pow_dvd_pow 2 hk
-
-theorem two_pow_mul_odd_inj {u v A B : ℕ} (hA : Odd A) (hB : Odd B) (h : 2 ^ u * A = 2 ^ v * B) :
-    u = v ∧ A = B := by
-  rcases lt_trichotomy u v with huv | rfl | hvu
-  · exfalso
-    obtain ⟨d, rfl⟩ : ∃ d, v = u + (d + 1) := ⟨v - u - 1, by omega⟩
-    rw [pow_add, mul_assoc] at h
-    have h2 : A = 2 ^ (d + 1) * B := Nat.eq_of_mul_eq_mul_left (by positivity) h
-    have : Even A := by
-      rw [h2]
-      exact (Nat.even_pow.2 ⟨even_two, by omega⟩).mul_right B
-    exact (Nat.not_even_iff_odd.2 hA) this
-  · exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
-  · exfalso
-    obtain ⟨d, rfl⟩ : ∃ d, u = v + (d + 1) := ⟨u - v - 1, by omega⟩
-    rw [pow_add, mul_assoc] at h
-    have h2 : B = 2 ^ (d + 1) * A := Nat.eq_of_mul_eq_mul_left (by positivity) h.symm
-    have : Even B := by
-      rw [h2]
-      exact (Nat.even_pow.2 ⟨even_two, by omega⟩).mul_right A
-    exact (Nat.not_even_iff_odd.2 hB) this
 
 theorem urn_size {r n : ℕ} (hr : 2 ≤ r) (hn : 3 ≤ n) :
     2 ^ r * (2 ^ n) ^ (r * (r + 3) / 2) + 1 < (2 ^ n) ^ (r * (r + 1)) := by
@@ -149,25 +118,13 @@ theorem urn_size {r n : ℕ} (hr : 2 ≤ r) (hn : 3 ≤ n) :
     _ ≤ (2 ^ n) ^ t * (2 ^ n) ^ S := Nat.mul_le_mul_right _ h1
     _ = (2 ^ n) ^ S * (2 ^ n) ^ t := mul_comm _ _
 
-theorem four_dvd_pow_two_mul {a j : ℕ} (ha : 1 ≤ a) (hj : 2 ≤ j) : 4 ∣ (2 ^ a) ^ j := by
-  rw [← pow_mul]
-  exact four_dvd_two_pow (by nlinarith)
-
-theorem odd_pow_two_pow_sub_one {a j : ℕ} (ha : 1 ≤ a) (hj : 1 ≤ j) : Odd ((2 ^ a) ^ j - 1) := by
-  rw [← pow_mul]
-  exact odd_two_pow_sub_one (by nlinarith)
-
-theorem odd_pow_two_pow_add_one {a j : ℕ} (ha : 1 ≤ a) (hj : 1 ≤ j) : Odd ((2 ^ a) ^ j + 1) := by
-  rw [← pow_mul]
-  exact odd_two_pow_add_one (by nlinarith)
-
 theorem orderTwistedA_mul_gcd {r m : ℕ} (hr : 1 ≤ r) (_hm : 1 ≤ m) :
     orderTwistedA r (2 ^ m) * Nat.gcd (r + 1) (2 ^ m + 1) =
       2 ^ (m * (r * (r + 1) / 2)) * twP r (2 ^ m) := by
   rw [orderTwistedA_eq, Nat.div_mul_cancel ((gcd_dvd_twP hr (Nat.one_le_two_pow)).mul_left _), ← pow_mul]
 
 theorem odd_gcd_twisted {r m : ℕ} (hm : 1 ≤ m) : Odd (Nat.gcd (r + 1) (2 ^ m + 1)) :=
-  Odd.of_dvd_nat (odd_two_pow_add_one hm) (Nat.gcd_dvd_right _ _)
+  Odd.of_dvd_nat (Quasithin.A318Excl.odd_two_pow_add_one' hm) (Nat.gcd_dvd_right _ _)
 
 theorem one_le_gcd_twisted {r Q : ℕ} : 1 ≤ Nat.gcd (r + 1) (Q + 1) :=
   Nat.gcd_pos_of_pos_left _ (by omega)
@@ -175,7 +132,7 @@ theorem one_le_gcd_twisted {r Q : ℕ} : 1 ≤ Nat.gcd (r + 1) (Q + 1) :=
 theorem orderG2_two_pow {a : ℕ} (ha : 1 ≤ a) :
     ∃ O, Odd O ∧ orderG2 (2 ^ a) = 2 ^ (a * 6) * O :=
   ⟨((2 ^ a) ^ 6 - 1) * ((2 ^ a) ^ 2 - 1),
-    (odd_pow_two_pow_sub_one ha (by norm_num)).mul (odd_pow_two_pow_sub_one ha (by norm_num)),
+    (odd_pow_sub_one_two_pow ha (by norm_num)).mul (odd_pow_sub_one_two_pow ha (by norm_num)),
     by simp only [orderG2]; rw [pow_mul 2 a 6, mul_assoc]⟩
 
 theorem orderTrialityD4_two_pow {a : ℕ} (ha : 1 ≤ a) :
@@ -199,9 +156,9 @@ theorem orderTrialityD4_two_pow {a : ℕ} (ha : 1 ≤ a) :
 theorem orderA_one_two_pow {k : ℕ} (hk : 1 ≤ k) :
     ∃ O, Odd O ∧ O % 4 = 3 ∧ orderA 1 (2 ^ k) = 2 ^ k * O := by
   have hg : Nat.gcd (1 + 1) (2 ^ k - 1) = 1 := by
-    have : Odd (2 ^ k - 1) := odd_two_pow_sub_one hk
+    have : Odd (2 ^ k - 1) := Quasithin.A318Excl.odd_two_pow_sub_one' hk
     exact Nat.coprime_two_left.2 this
-  refine ⟨(2 ^ k) ^ 2 - 1, odd_pow_two_pow_sub_one hk (by norm_num), ?_, ?_⟩
+  refine ⟨(2 ^ k) ^ 2 - 1, odd_pow_sub_one_two_pow hk (by norm_num), ?_, ?_⟩
   · have h2 := four_dvd_pow_two_mul hk (by norm_num : 2 ≤ 2)
     have p2 : 1 ≤ (2 ^ k) ^ 2 := Nat.one_le_pow _ _ (by positivity)
     omega
@@ -247,7 +204,7 @@ theorem td4_ne_L2 {a k : ℕ} (ha : 1 ≤ a) (hk : 1 ≤ k) :
   obtain ⟨O₁, hO₁, hm₁, e₁⟩ := orderTrialityD4_two_pow ha
   obtain ⟨O₂, hO₂, hm₂, e₂⟩ := orderA_one_two_pow hk
   rw [e₁, e₂] at h
-  have := (two_pow_mul_odd_inj hO₁ hO₂ h).2
+  have := (two_pow_mul_odd_eq hO₁ hO₂ h).2
   omega
 
 theorem td4_ne_A2 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
@@ -258,11 +215,11 @@ theorem td4_ne_A2 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
   rw [← h, e₁] at hg
   have hodd_g : Odd (Nat.gcd 3 (2 ^ b - 1)) := Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left _ _)
   have hP : Odd (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 - 1)) :=
-    (odd_pow_two_pow_sub_one hb (by norm_num)).mul (odd_pow_two_pow_sub_one hb (by norm_num))
+    (odd_pow_sub_one_two_pow hb (by norm_num)).mul (odd_pow_sub_one_two_pow hb (by norm_num))
   have hg' : 2 ^ (a * 12) * (O₁ * Nat.gcd 3 (2 ^ b - 1)) =
       2 ^ (b * 3) * (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 - 1)) := by
     rw [← mul_assoc, hg, ← pow_mul]
-  obtain ⟨h12, hprod⟩ := two_pow_mul_odd_inj (hO₁.mul hodd_g) hP hg'
+  obtain ⟨h12, hprod⟩ := two_pow_mul_odd_eq (hO₁.mul hodd_g) hP hg'
   have hb4 : b = 4 * a := by omega
   have hQ3 : (2 ^ b) % 3 = 1 := by
     rw [hb4, pow_mul]
@@ -286,11 +243,11 @@ theorem td4_ne_U3 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
   rw [← h, e₁, twP_two] at hg
   have hodd_g : Odd (Nat.gcd (2 + 1) (2 ^ b + 1)) := odd_gcd_twisted hb
   have hP : Odd (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 + 1)) :=
-    (odd_pow_two_pow_sub_one hb (by norm_num)).mul (odd_pow_two_pow_add_one hb (by norm_num))
+    (odd_pow_sub_one_two_pow hb (by norm_num)).mul (odd_pow_two_pow_add_one hb (by norm_num))
   have hg' : 2 ^ (a * 12) * (O₁ * Nat.gcd (2 + 1) (2 ^ b + 1)) =
       2 ^ (b * 3) * (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 + 1)) := by
     rw [← mul_assoc, hg]
-  obtain ⟨h12, hprod⟩ := two_pow_mul_odd_inj (hO₁.mul hodd_g) hP hg'
+  obtain ⟨h12, hprod⟩ := two_pow_mul_odd_eq (hO₁.mul hodd_g) hP hg'
   have hb4 : b = 4 * a := by omega
   have hQ3 : (2 ^ b) % 3 = 1 := by
     rw [hb4, pow_mul]
@@ -317,7 +274,7 @@ theorem td4_ne_U6 {a m : ℕ} (ha : 1 ≤ a) (hm : 1 ≤ m) (hodd : Odd m) :
   rw [← h, e₁] at hg
   have hg' : 2 ^ (a * 12) * (O₁ * Nat.gcd (5 + 1) (2 ^ m + 1)) =
       2 ^ (m * (5 * (5 + 1) / 2)) * twP 5 (2 ^ m) := by rw [← mul_assoc, hg]
-  have := (two_pow_mul_odd_inj (hO₁.mul (odd_gcd_twisted hm)) (odd_twP hm) hg').1
+  have := (two_pow_mul_odd_eq (hO₁.mul (odd_gcd_twisted hm)) (odd_twP hm) hg').1
   obtain ⟨c, hc⟩ := hodd
   norm_num at this
   omega
@@ -330,7 +287,7 @@ theorem g2_ne_U6 {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (h : n = m ∨ Odd m)
   rw [← hh, e₁] at hg
   have hg' : 2 ^ (n * 6) * (O₁ * Nat.gcd (5 + 1) (2 ^ m + 1)) =
       2 ^ (m * (5 * (5 + 1) / 2)) * twP 5 (2 ^ m) := by rw [← mul_assoc, hg]
-  have := (two_pow_mul_odd_inj (hO₁.mul (odd_gcd_twisted hm)) (odd_twP hm) hg').1
+  have := (two_pow_mul_odd_eq (hO₁.mul (odd_gcd_twisted hm)) (odd_twP hm) hg').1
   norm_num at this
   rcases h with rfl | ⟨c, hc⟩ <;> omega
 
@@ -339,7 +296,7 @@ theorem g2_inj_arith {n n' : ℕ} (hn : 1 ≤ n) (hn' : 1 ≤ n')
   obtain ⟨O₁, hO₁, e₁⟩ := orderG2_two_pow hn
   obtain ⟨O₂, hO₂, e₂⟩ := orderG2_two_pow hn'
   rw [e₁, e₂] at h
-  have := (two_pow_mul_odd_inj hO₁ hO₂ h).1
+  have := (two_pow_mul_odd_eq hO₁ hO₂ h).1
   omega
 
 theorem u33_ne_U6 {m : ℕ} (hm : 1 ≤ m) : (6048 : ℕ) ≠ orderTwistedA 5 (2 ^ m) := by
@@ -348,12 +305,12 @@ theorem u33_ne_U6 {m : ℕ} (hm : 1 ≤ m) : (6048 : ℕ) ≠ orderTwistedA 5 (2
   rw [← h] at hg
   have hg' : 2 ^ 5 * (189 * Nat.gcd (5 + 1) (2 ^ m + 1)) =
       2 ^ (m * (5 * (5 + 1) / 2)) * twP 5 (2 ^ m) := by rw [← hg]; ring
-  have := (two_pow_mul_odd_inj ((by decide : Odd 189).mul (odd_gcd_twisted hm)) (odd_twP hm) hg').1
+  have := (two_pow_mul_odd_eq ((by decide : Odd 189).mul (odd_gcd_twisted hm)) (odd_twP hm) hg').1
   norm_num at this
   omega
 
 theorem orderA_one_eq {k : ℕ} (hk : 1 ≤ k) : orderA 1 (2 ^ k) = 2 ^ k * ((2 ^ k) ^ 2 - 1) := by
-  have hg : Nat.gcd (1 + 1) (2 ^ k - 1) = 1 := Nat.coprime_two_left.2 (odd_two_pow_sub_one hk)
+  have hg : Nat.gcd (1 + 1) (2 ^ k - 1) = 1 := Nat.coprime_two_left.2 (Quasithin.A318Excl.odd_two_pow_sub_one' hk)
   simp [orderA, hg]
 
 theorem u4_ne_L2 {k : ℕ} (hk : 1 ≤ k) : (25920 : ℕ) ≠ orderA 1 (2 ^ k) := by
@@ -361,7 +318,7 @@ theorem u4_ne_L2 {k : ℕ} (hk : 1 ≤ k) : (25920 : ℕ) ≠ orderA 1 (2 ^ k) :
   have h1 : (25920 : ℕ) = 2 ^ 6 * 405 := by norm_num
   obtain ⟨O₂, hO₂, hm₂, e₂⟩ := orderA_one_two_pow hk
   rw [h1, e₂] at h
-  have := (two_pow_mul_odd_inj (by decide) hO₂ h).2
+  have := (two_pow_mul_odd_eq (by decide) hO₂ h).2
   omega
 
 theorem u5_ne_L2 {k : ℕ} (hk : 1 ≤ k) : (13685760 : ℕ) ≠ orderA 1 (2 ^ k) := by
@@ -369,7 +326,7 @@ theorem u5_ne_L2 {k : ℕ} (hk : 1 ≤ k) : (13685760 : ℕ) ≠ orderA 1 (2 ^ k
   have h1 : (13685760 : ℕ) = 2 ^ 10 * 13365 := by norm_num
   obtain ⟨O₂, hO₂, hm₂, e₂⟩ := orderA_one_two_pow hk
   rw [h1, e₂] at h
-  have := (two_pow_mul_odd_inj (by decide) hO₂ h).2
+  have := (two_pow_mul_odd_eq (by decide) hO₂ h).2
   omega
 
 theorem urn_ne_L2 {r n k : ℕ} (hr : 2 ≤ r) (hn : 3 ≤ n) (hk : 1 ≤ k) :
@@ -380,8 +337,8 @@ theorem urn_ne_L2 {r n k : ℕ} (hr : 2 ≤ r) (hn : 3 ≤ n) (hk : 1 ≤ k) :
   rw [h, orderA_one_eq hk] at hg
   have hg' : 2 ^ k * (((2 ^ k) ^ 2 - 1) * Nat.gcd (r + 1) (2 ^ n + 1)) =
       2 ^ (n * (r * (r + 1) / 2)) * twP r (2 ^ n) := by rw [← mul_assoc, hg]
-  have hO : Odd ((2 ^ k) ^ 2 - 1) := odd_pow_two_pow_sub_one (a := k) (j := 2) hk (by norm_num)
-  obtain ⟨hke, hP⟩ := two_pow_mul_odd_inj (hO.mul (odd_gcd_twisted hn1)) (odd_twP hn1) hg'
+  have hO : Odd ((2 ^ k) ^ 2 - 1) := odd_pow_sub_one_two_pow (n := k) (j := 2) hk (by norm_num)
+  obtain ⟨hke, hP⟩ := two_pow_mul_odd_eq (hO.mul (odd_gcd_twisted hn1)) (odd_twP hn1) hg'
   have hle := twP_le r (2 ^ n) Nat.one_le_two_pow
   have hsize := urn_size hr hn
   have h2e : r * (r + 1) / 2 * 2 = r * (r + 1) := Nat.div_mul_cancel (Nat.even_mul_succ_self r).two_dvd
@@ -455,7 +412,7 @@ theorem xc (hc : Ctx) {S : Type} [Group S] [Finite S] {t' : StatedLieTag} {n' p 
     (hM' : Nat.card S * lieOrderDivisor t' n' (p ^ g) = lieOrderNumerator t' n' (p ^ g))
     (d : TauCeti.ValidLieTypeIndex) (hd : d.1.characteristic = 2) (e : S ≃* d.Group) : False := by
   obtain ⟨t, n, f, hX⟩ := hc.even S d hd e
-  have hadm := CFSG.SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hX
+  have hadm := Blueprint.LieModel.admissible hX
   have hM := (hc.formulas S t n 2 f hadm hX).2.1
   rcases CFSG.SeitzReduction.CrossChar.crossChar_arith hadm hadm' hp2 hM hM' with
     ⟨-, -, -, h1, h2, -⟩ | ⟨-, -, -, h1, h2, -⟩ | ⟨-, -, -, h1, h2, -⟩
@@ -491,12 +448,6 @@ theorem g2_odd_not_even (hc : Ctx) {S : Type} [Group S] [Finite S] (q : TauCeti.
   refine hM'_of_card hadm ?_
   rw [hcard]
   simp [orderG2, lieOrderNumerator, lieOrderDivisor, TauCeti.PrimePower.card_def]
-
-theorem two_le_card (q : TauCeti.PrimePower) : 2 ≤ q.card := by
-  have h1 := q.prime_p.two_le
-  have h2 : q.p ≤ q.p ^ q.exponent := Nat.le_self_pow q.exponent_pos.ne' q.p
-  rw [TauCeti.PrimePower.card_def]
-  omega
 
 theorem card_isU4two (hb : OrderBridge) {S : Type} [Group S] [Finite S] (h : catalogIs S S9.isU4two) :
     Nat.card S = 25920 := by
@@ -613,17 +564,10 @@ theorem urn_ne_60 {r n : ℕ} (hr : 2 ≤ r) (hn : 3 ≤ n) : orderTwistedA r (2
   rw [h] at hg
   have hg' : 2 ^ 2 * (15 * Nat.gcd (r + 1) (2 ^ n + 1)) =
       2 ^ (n * (r * (r + 1) / 2)) * twP r (2 ^ n) := by rw [← hg]; ring
-  have h2 := (two_pow_mul_odd_inj ((by decide : Odd 15).mul (odd_gcd_twisted hn1)) (odd_twP hn1) hg').1
+  have h2 := (two_pow_mul_odd_eq ((by decide : Odd 15).mul (odd_gcd_twisted hn1)) (odd_twP hn1) hg').1
   have h6 : 6 ≤ r * (r + 1) := by nlinarith
   have h3 : 3 ≤ r * (r + 1) / 2 := by omega
   nlinarith
-
-theorem card_alternating_of_iso {S : Type} [Group S] {n : ℕ} (hn : 5 ≤ n)
-    (e : S ≃* (TauCeti.CFSGIndex.alternating n hn).Group) : Nat.card S = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)
-  rw [Nat.card_congr e.toEquiv]
-  show Nat.card (alternatingGroup (Fin n)) = _
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 def CharTwo (S : Type) [Group S] : Prop :=
   ∃ d : TauCeti.ValidLieTypeIndex, d.1.characteristic = 2 ∧ Nonempty (S ≃* d.Group)
@@ -763,7 +707,7 @@ theorem td4_chev2_even (hc : Ctx) {S : Type} [Group S] [Finite S] (q : TauCeti.P
     | alternating m hm => simp [onLie] at hj
     | sporadic s => simp [onLie] at hj
     | lie idx => exact td4_odd_not_even hc q hv hq e idx (by simpa [onLie] using hj) f
-  · have h1 := orderTrialityD4_gt (two_le_card q)
+  · have h1 := orderTrialityD4_gt (card_ge_two q)
     have h2 := card_le_of_ambiguous hc f hj
     omega
 
@@ -790,7 +734,7 @@ theorem field_td4_ys09 (hc : Ctx) (S : Type) [Group S] [Finite S]
     (h2 : catalogIs S isYs09Type) : False := by
   obtain ⟨q, hv, ⟨e⟩⟩ := td4_data h1
   have hcard : Nat.card S = orderTrialityD4 q.card := hc.bridge ⟨.trialityD4 q, hv⟩ S ⟨e⟩
-  have hne := td4_ne_ys09 (two_le_card q)
+  have hne := td4_ne_ys09 (card_ge_two q)
   obtain ⟨j, hj, hjS⟩ := h2
   rcases hj with h5 | h6 | h8 | hd
   · exact hne.1 (hcard.symm.trans (card_isU5two hc.bridge ⟨j, h5, hjS⟩))
@@ -845,7 +789,7 @@ theorem field_td4_l2 (hc : Ctx) (S : Type) [Group S] [Finite S] (k : ℕ)
   obtain ⟨q, hv, ⟨e⟩⟩ := td4_data h2
   have hcard : Nat.card S = orderTrialityD4 q.card := hc.bridge ⟨.trialityD4 q, hv⟩ S ⟨e⟩
   rcases data_isL2n hc h1 with h60 | ⟨hk, hcL, d, hd, ⟨f⟩⟩
-  · have := orderTrialityD4_gt (two_le_card q)
+  · have := orderTrialityD4_gt (card_ge_two q)
     omega
   · by_cases hq : q.p = 2
     · have hqc : q.card = 2 ^ q.exponent := by rw [TauCeti.PrimePower.card_def, hq]
@@ -910,7 +854,7 @@ theorem field_td4_exc (hc : Ctx) (S : Type) [Group S] [Finite S] (hch : IsChevSi
   have hq2 : q.p = 2 := td4_chev2_even hc q hv e hch
   have hcard : Nat.card S = orderTrialityD4 q.card := hc.bridge ⟨.trialityD4 q, hv⟩ S ⟨e⟩
   have hqc : q.card = 2 ^ q.exponent := by rw [TauCeti.PrimePower.card_def, hq2]
-  have hbig : 1048576 ≤ Nat.card S := hcard ▸ orderTrialityD4_gt (two_le_card q)
+  have hbig : 1048576 ≤ Nat.card S := hcard ▸ orderTrialityD4_gt (card_ge_two q)
   have hcharq : (TauCeti.LieTypeIndex.trialityD4 q).characteristic = 2 := by simp [hq2]
   obtain ⟨i, hi, ⟨f⟩⟩ := h2
   cases i with
@@ -982,14 +926,215 @@ theorem catDistinctAt_of (hc : CatDistinct.Ctx) : CatDistinctAt where
   g2_chev2 := fun S _ _ q hv h hch => CatDistinct.field_g2_chev2 hc S q hv h hch
   u33_center := fun S _ _ _ q hv hq3 h => CatDistinct.field_u33_center hc S q hv hq3 h
 
+end CFSG.LocalAnalysis.GLTheoremA
+end
 
+namespace CFSG.LocalAnalysis.GLTheoremA.K148FTwoH
 
+public theorem k2h_6048_ne : (6048 : ℕ) ≠ 60 ∧ ∀ n : ℕ, 1 ≤ n → (6048 : ℕ) ≠ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
+  refine ⟨by norm_num, fun n hn h => ?_⟩
+  have hodd' : Odd ((2 ^ n) ^ 2 - 1) :=
+    odd_pow_sub_one_two_pow hn (by norm_num)
+  have h6048 : (6048 : ℕ) = 2 ^ 5 * 189 := by norm_num
+  rw [h6048] at h
+  obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq (by decide) hodd' h
+  subst h1
+  norm_num at h2
 
+end CFSG.LocalAnalysis.GLTheoremA.K148FTwoH
 
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
 
+public theorem orderTwistedA_two_part {r m : ℕ} (hr : 1 ≤ r) (hm : 1 ≤ m) :
+    ∃ A, Odd A ∧ orderTwistedA r (2 ^ m) = 2 ^ (m * (r * (r + 1) / 2)) * A := by
+  have h2m : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+  obtain ⟨A, hA⟩ := CatDistinct.gcd_dvd_twP hr h2m
+  have hg : 0 < Nat.gcd (r + 1) (2 ^ m + 1) := Nat.gcd_pos_of_pos_left _ (Nat.succ_pos r)
+  refine ⟨A, ?_, ?_⟩
+  · have h := CatDistinct.odd_twP (r := r) hm
+    rw [hA] at h
+    exact (Nat.odd_mul.1 h).2
+  · apply Nat.eq_of_mul_eq_mul_right hg
+    rw [CatDistinct.orderTwistedA_mul_gcd hr hm, hA]
+    ring
 
+end CFSG.LocalAnalysis.GLTheoremA
 
+namespace CFSG.LocalAnalysis.GLTheoremA.S265F3
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.CatDistinct
 
+public theorem ord_g2_two_pow_four {a : ℕ} (ha : 1 ≤ a) :
+    ∃ O, Odd O ∧ O % 4 = 1 ∧ orderG2 (2 ^ a) = 2 ^ (a * 6) * O := by
+  have h6 := four_dvd_pow_two_mul ha (by norm_num : 2 ≤ 6)
+  have h2 := four_dvd_pow_two_mul ha (by norm_num : 2 ≤ 2)
+  have p6 : 1 ≤ (2 ^ a) ^ 6 := Nat.one_le_pow _ _ (by positivity)
+  have p2 : 1 ≤ (2 ^ a) ^ 2 := Nat.one_le_pow _ _ (by positivity)
+  have e1 : ((2 ^ a) ^ 6 - 1) % 4 = 3 := by omega
+  have e2 : ((2 ^ a) ^ 2 - 1) % 4 = 3 := by omega
+  have hmod : (((2 ^ a) ^ 6 - 1) * ((2 ^ a) ^ 2 - 1)) % 4 = 1 := by
+    rw [Nat.mul_mod, e1, e2]
+  refine ⟨((2 ^ a) ^ 6 - 1) * ((2 ^ a) ^ 2 - 1),
+    (odd_pow_sub_one_two_pow ha (by norm_num)).mul (odd_pow_sub_one_two_pow ha (by norm_num)),
+    hmod, ?_⟩
+  simp only [orderG2]
+  rw [pow_mul 2 a 6, mul_assoc]
 
+end CFSG.LocalAnalysis.GLTheoremA.S265F3
 
+namespace CFSG.LocalAnalysis.GLTheoremA
 
+public theorem k148Hold_sl3_card_ne {f : ℕ} (hf : 2 ≤ f) {X z P : ℕ} (ε : Bool)
+    (hX : X = (2 ^ f) ^ 3 * ((2 ^ f) ^ 2 - 1) * cond ε ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1))
+    (hz : Odd z) (hP : P * z = X) : P ≠ 60 ∧ ∀ n : ℕ, 1 ≤ n → P ≠ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
+  have hf1 : 1 ≤ f := by omega
+  have hoddX : Odd (((2 ^ f) ^ 2 - 1) * cond ε ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1)) := by
+    refine (odd_pow_sub_one_two_pow hf1 (by norm_num)).mul ?_
+    cases ε
+    · exact CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf1 (by norm_num)
+    · exact odd_pow_sub_one_two_pow hf1 (by norm_num)
+  have hX' : X = 2 ^ (3 * f) * (((2 ^ f) ^ 2 - 1) * cond ε ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1)) := by
+    rw [hX, show 2 ^ (3 * f) = (2 ^ f) ^ 3 by rw [mul_comm, pow_mul], mul_assoc]
+  refine ⟨fun h => ?_, fun n hn h => ?_⟩
+  · rw [h, hX'] at hP
+    have e : 60 * z = 2 ^ 2 * (15 * z) := by ring
+    rw [e] at hP
+    have := (two_pow_mul_odd_eq ((by decide : Odd 15).mul hz)
+      hoddX hP).1
+    omega
+  · rw [h, hX'] at hP
+    have hodd' : Odd ((2 ^ n) ^ 2 - 1) :=
+      odd_pow_sub_one_two_pow hn (by norm_num)
+    have e : 2 ^ n * ((2 ^ n) ^ 2 - 1) * z = 2 ^ n * (((2 ^ n) ^ 2 - 1) * z) := by ring
+    rw [e] at hP
+    obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq (hodd'.mul hz) hoddX hP
+    subst h1
+    set q := 2 ^ f with hq
+    have hq4 : 4 ≤ q := by
+      rw [hq]
+      calc 4 = 2 ^ 2 := by norm_num
+        _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
+    have e6 : (2 ^ (3 * f)) ^ 2 = q ^ 6 := by rw [hq, ← pow_mul, ← pow_mul]; ring_nf
+    rw [e6] at h2
+    have hz1 : 1 ≤ z := hz.pos
+    have hle : ((q ^ 2 - 1) * cond ε (q ^ 3 - 1) (q ^ 3 + 1)) ≤ (q ^ 2 - 1) * (q ^ 3 + 1) := by
+      apply Nat.mul_le_mul_left
+      cases ε <;> simp; omega
+    have hlt : (q ^ 2 - 1) * (q ^ 3 + 1) < q ^ 6 - 1 := by
+      have h2 : 16 ≤ q ^ 2 := by nlinarith
+      have h3 : 64 ≤ q ^ 3 := by nlinarith
+      have e : q ^ 6 = q ^ 3 * q ^ 3 := by ring
+      have e2 : q ^ 3 = q * q ^ 2 := by ring
+      zify [show 1 ≤ q ^ 2 by omega, show 1 ≤ q ^ 6 by nlinarith]
+      nlinarith
+    have hge : q ^ 6 - 1 ≤ (q ^ 6 - 1) * z := Nat.le_mul_of_pos_right _ hz1
+    omega
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+
+public theorem k148Hold_g2_order_ne {a : ℕ} (ha : 1 ≤ a) :
+    CFSG.Open.ordG2 (2 ^ a) ≠ 60 ∧ ∀ n : ℕ, 1 ≤ n → CFSG.Open.ordG2 (2 ^ a) ≠ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
+  have hodd : Odd (((2 ^ a) ^ 6 - 1) * ((2 ^ a) ^ 2 - 1)) :=
+    (odd_pow_sub_one_two_pow ha (by norm_num)).mul
+      (odd_pow_sub_one_two_pow ha (by norm_num))
+  have heq : CFSG.Open.ordG2 (2 ^ a) = 2 ^ (6 * a) * (((2 ^ a) ^ 6 - 1) * ((2 ^ a) ^ 2 - 1)) := by
+    unfold CFSG.Open.ordG2
+    rw [show 2 ^ (6 * a) = (2 ^ a) ^ 6 by rw [mul_comm, pow_mul], mul_assoc]
+  refine ⟨fun h => ?_, fun n hn h => ?_⟩
+  · rw [heq] at h
+    have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
+    rw [h60] at h
+    have := (two_pow_mul_odd_eq hodd (by decide) h).1
+    omega
+  · rw [heq] at h
+    have hodd' : Odd ((2 ^ n) ^ 2 - 1) :=
+      odd_pow_sub_one_two_pow hn (by norm_num)
+    obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq hodd hodd' h
+    subst h1
+    obtain ⟨r, hr⟩ : ∃ r : ℕ, r = (2 ^ a) ^ 2 := ⟨_, rfl⟩
+    have hr4 : 4 ≤ r := by
+      rw [hr, ← pow_mul]
+      calc 4 = 2 ^ 2 := by norm_num
+        _ ≤ 2 ^ (a * 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    have e1 : (2 ^ a) ^ 6 = r ^ 3 := by rw [hr]; ring
+    have e2 : (2 ^ (6 * a)) ^ 2 = r ^ 6 := by rw [hr, ← pow_mul, ← pow_mul, ← pow_mul]; ring_nf
+    rw [e1, ← hr, e2] at h2
+    have h3 : 1 ≤ r ^ 3 := Nat.one_le_pow _ _ (by omega)
+    have h6 : 1 ≤ r ^ 6 := Nat.one_le_pow _ _ (by omega)
+    have hz : ((r : ℤ) ^ 3 - 1) * ((r : ℤ) - 1) = (r : ℤ) ^ 6 - 1 := by
+      have := congrArg (fun x : ℕ => (x : ℤ)) h2
+      push_cast [Nat.cast_sub h3, Nat.cast_sub h6, Nat.cast_sub (show 1 ≤ r by omega)] at this
+      linarith
+    have hr' : (4 : ℤ) ≤ r := by exact_mod_cast hr4
+    nlinarith [sq_nonneg ((r : ℤ) ^ 2), sq_nonneg ((r : ℤ))]
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatDistinct
+open CFSG.Open
+
+public theorem g2_ne_A2 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    orderG2 (2 ^ a) ≠ orderA 2 (2 ^ b) := by
+  intro h
+  obtain ⟨O₁, hO₁, hm₁, e₁⟩ := S265F3.ord_g2_two_pow_four ha
+  have hg := orderA_two_mul_gcd (2 ^ b)
+  rw [← h, e₁] at hg
+  have hodd_g : Odd (Nat.gcd 3 (2 ^ b - 1)) :=
+    Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left _ _)
+  have hP : Odd (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 - 1)) :=
+    (odd_pow_sub_one_two_pow hb (by norm_num)).mul (odd_pow_sub_one_two_pow hb (by norm_num))
+  have hg' : 2 ^ (a * 6) * (O₁ * Nat.gcd 3 (2 ^ b - 1)) =
+      2 ^ (b * 3) * (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 - 1)) := by
+    rw [← mul_assoc, hg, ← pow_mul]
+  obtain ⟨h12, hprod⟩ := two_pow_mul_odd_eq (hO₁.mul hodd_g) hP hg'
+  have hb2 : b = 2 * a := by omega
+  have hQ3 : (2 ^ b) % 3 = 1 := by
+    rw [hb2, pow_mul]
+    norm_num [Nat.pow_mod]
+  have hg3 : Nat.gcd 3 (2 ^ b - 1) = 3 := by
+    apply Nat.gcd_eq_left
+    omega
+  rw [hg3] at hprod
+  have e2 := mod_four_sq hb
+  have e3 := mod_four_cube_sub hb
+  have h4 := congrArg (· % 4) hprod
+  simp only [Nat.mul_mod O₁ 3, Nat.mul_mod (((2 ^ b) ^ 2 - 1)), hm₁, e2, e3] at h4
+  omega
+
+end CFSG.LocalAnalysis.GLTheoremA.CatDistinct
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatDistinct
+open CFSG.Open
+
+public theorem g2_ne_U3 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    orderG2 (2 ^ a) ≠ orderTwistedA 2 (2 ^ b) := by
+  intro h
+  obtain ⟨O₁, hO₁, hm₁, e₁⟩ := S265F3.ord_g2_two_pow_four ha
+  have hg := orderTwistedA_mul_gcd (r := 2) (m := b) (by norm_num) hb
+  rw [← h, e₁, twP_two] at hg
+  have hodd_g : Odd (Nat.gcd (2 + 1) (2 ^ b + 1)) := odd_gcd_twisted hb
+  have hP : Odd (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 + 1)) :=
+    (odd_pow_sub_one_two_pow hb (by norm_num)).mul (odd_pow_two_pow_add_one hb (by norm_num))
+  have hg' : 2 ^ (a * 6) * (O₁ * Nat.gcd (2 + 1) (2 ^ b + 1)) =
+      2 ^ (b * 3) * (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 + 1)) := by
+    rw [← mul_assoc, hg, ← pow_mul]
+  obtain ⟨h12, hprod⟩ := two_pow_mul_odd_eq (hO₁.mul hodd_g) hP hg'
+  have hb2 : b = 2 * a := by omega
+  have hQ3 : (2 ^ b) % 3 = 1 := by
+    rw [hb2, pow_mul]
+    norm_num [Nat.pow_mod]
+  have hg3 : Nat.gcd (2 + 1) (2 ^ b + 1) = 1 := by
+    have h3 : ¬ 3 ∣ 2 ^ b + 1 := by omega
+    exact (Nat.prime_three.coprime_iff_not_dvd).2 h3
+  rw [hg3] at hprod
+  have e2 := mod_four_sq hb
+  have e3 := mod_four_cube_add hb
+  have h4 := congrArg (· % 4) hprod
+  simp only [mul_one, Nat.mul_mod (((2 ^ b) ^ 2 - 1)), hm₁, e2, e3] at h4
+  omega
+
+end CFSG.LocalAnalysis.GLTheoremA.CatDistinct

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Sp62Rec.NACountZ6Defs
 import CFSG.ClassicalInvolution.Sp62Rec.ModelCR1CE
 import CFSG.ClassicalInvolution.Sp62Rec.NACountZ6Model
 import CFSG.ClassicalInvolution.Sp62Rec.NACountZ6Weak
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,23 +13,6 @@ namespace CFSG.ClassicalInvolution.Sp62Rec
 open CFSG.ClassicalInvolution.Solomon73 CFSG.ClassicalInvolution.Solomon73.Yamaki CFSG.Open
 
 namespace Z6NA
-
-private theorem exists_mem_normalizer_sdiff {G : Type*} [Group G] [Finite G] {T Q : Subgroup G}
-    (hQ : IsPGroup 2 Q) (hTQ : T ≤ Q) (hne : T ≠ Q) :
-    ∃ p ∈ Q, p ∈ Subgroup.normalizer (T : Set G) ∧ p ∉ T := by
-  have : Group.IsNilpotent ↥Q := hQ.isNilpotent
-  have hlt : T.subgroupOf Q < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => hne ?_
-    refine le_antisymm hTQ fun x hx => ?_
-    have : (⟨x, hx⟩ : ↥Q) ∈ T.subgroupOf Q := by rw [h]; exact Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.mp this
-  have hnc := (Group.normalizerCondition_of_isNilpotent (G := ↥Q)) _ hlt
-  obtain ⟨s, hsN, hsT⟩ := _root_.IsConcreteLE.exists_of_lt hnc
-  refine ⟨s, s.2, ?_, fun h => hsT (Subgroup.mem_subgroupOf.mpr h)⟩
-  have h1 : s ∈ (Subgroup.normalizer (T : Set G)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hTQ]
-    exact hsN
-  exact Subgroup.mem_subgroupOf.mp h1
 
 section Model
 
@@ -337,7 +321,7 @@ theorem naBridge {G : Type} [Group G] [Finite G] (T A X : Subgroup G) {e : G}
   refine ⟨hAX, hNX, hνinj, ?_⟩
   intro Q hQ _ hTQ
   by_contra hne
-  obtain ⟨p, hpQ, hpT, hpnT⟩ := exists_mem_normalizer_sdiff hQ hTQ (Ne.symm hne)
+  obtain ⟨p, hpQ, hpT, hpnT⟩ := exists_mem_normalizer_sub hQ hTQ (Ne.symm hne)
   have hTN : ∀ p ∈ Subgroup.normalizer (T : Set G), p ∈ X := fun p hp =>
     hNX ▸ mem_normalizer_of_mem_normalizer θ hAT hAθ hp
   have hTX : T ≤ X := fun t ht => hTN t (Subgroup.le_normalizer ht)

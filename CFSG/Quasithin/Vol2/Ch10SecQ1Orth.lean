@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecAFacts
 public import CFSG.Quasithin.Vol2.Ch5ModulesOrth
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -14,8 +16,8 @@ theorem factOrthA5_holds : FactOrthA5 := by
   intro V _ H U Z h
   obtain ⟨K, _, _, _, hK, π₀, hπ₀⟩ := h
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
-  have h4 := f4_pow_four hK4
-  obtain ⟨ω, hω⟩ := f4_exists_omega hK4
+  have h4 := pow_four_eq_self hK4
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK4
   obtain ⟨e, he⟩ := exists_equiv_alt hω h4 hK4
   obtain ⟨θ, hθ⟩ := exists_herm_equiv (K := K) hω h4
   have hAct := FFModel.altDn_isActionModel 5
@@ -23,7 +25,7 @@ theorem factOrthA5_holds : FactOrthA5 := by
     have h0 : Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥ := by
       rw [eq_bot_iff]
       rintro x ⟨hx1, hx2⟩
-      rcases eq_one_or_eq_of_mem_zpowers allOnes_sq hx1 with rfl | rfl
+      rcases mem_zpowers_of_sq A5.allOnes5_sq hx1 with rfl | rfl
       · exact Subgroup.one_mem _
       · exfalso
         have hx2' : G6.allOnes 5 ∈ G6.coreMod 5 := hx2

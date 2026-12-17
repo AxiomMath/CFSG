@@ -1,8 +1,10 @@
 module
 
-public import CFSG.Sporadic.Schreier.Co1LiftCheck
 public import CFSG.Sporadic.Schreier.Co1AutTrivial
 public import CFSG.Sporadic.Co2Cert.Order
+import Certificates.Kernel.SporSch.Co1.Full2135Base
+import Certificates.Kernel.SporSch.Co1.LiftP
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
 
 public section
 
@@ -22,7 +24,7 @@ theorem card_stabH :
     exact Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup GA xz)
   have horbit : Nat.card (MulAction.orbit GA xz) = 98280 := by
     rw [MulAction.orbit_eq_univ GA xz, Nat.card_coe_set_eq, Set.ncard_univ, card_co1X_type]
-  rw [horbit, card_GA_eq, stabilizer_eq,
+  rw [horbit, card_GA, stabilizer_eq,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe stabH_le_GA).toEquiv] at horb
   omega
 
@@ -35,7 +37,7 @@ theorem lift_facts :
     ∀ j < 2300,
       Native.inCls liftR (Native.act Native.hRows0 liftR[j]!) (co2OrigArrs[0]!)[j]! = true ∧
       Native.inCls liftR (Native.act Native.hRows1 liftR[j]!) (co2OrigArrs[1]!)[j]! = true := by
-  have h := lift_check
+  have h := CertificateChecks.KernelSporSch.Co1Lift.check_proved
   simp only [Native.liftCheck, Native.liftCheckOf, Bool.and_eq_true, beq_iff_eq,
     List.all_eq_true, List.mem_range, decide_eq_true_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -90,12 +92,7 @@ theorem inCls_mulVec {g : GL24}
     · right
       rw [h]
     · left
-      rw [h, ← add_assoc, vec24_add_self, zero_add]
-
-theorem inv_mulVec_mulVec (g : GL24) (v : Vec24) :
-    ((g⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ
-      ((g : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v) = v := by
-  rw [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mulVec]
+      rw [h, ← add_assoc, CertificateChecks.KernelSporSch.Co1Full2135.add_self, zero_add]
 
 theorem inCls_inv {g : GL24}
     (hg : (g : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ stabVecOf 0 = stabVecOf 0) {j k : ℕ}
@@ -104,17 +101,17 @@ theorem inCls_inv {g : GL24}
     InCls (((g⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ clsV k) j := by
   have hz : ((g⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ stabVecOf 0 = stabVecOf 0 := by
     conv_lhs => rw [← hg]
-    exact inv_mulVec_mulVec g _
+    exact CertificateChecks.KernelSporSch.Co1Full2135.inv_left g _
   unfold InCls at h ⊢
   rw [clsV_add hk] at h
   rw [clsV_add hj]
   rcases h with h | h
   · left
-    rw [← h, inv_mulVec_mulVec]
+    rw [← h, CertificateChecks.KernelSporSch.Co1Full2135.inv_left]
   · right
     have h' : clsV k = stabVecOf 0 + (g : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ clsV j := by
-      rw [h, ← add_assoc, vec24_add_self, zero_add]
-    rw [h', mulVec_add, hz, inv_mulVec_mulVec]
+      rw [h, ← add_assoc, CertificateChecks.KernelSporSch.Co1Full2135.add_self, zero_add]
+    rw [h', mulVec_add, hz, CertificateChecks.KernelSporSch.Co1Full2135.inv_left]
 
 theorem inCls_of_check {g : GL24} {X : Native.Rows} (hX : MRep X g) {a : Array ℕ} {k : ℕ}
     (hk : k < 2300) (h : Native.inCls liftR (Native.act X liftR[k]!) a[k]! = true) :
@@ -138,6 +135,7 @@ theorem gen_inCls
   · exact inCls_of_check stabH0_rep hk (lift_facts.2.2.2 k hk).1
   · exact inCls_of_check stabH1_rep hk (lift_facts.2.2.2 k hk).2
 
+set_option maxRecDepth 100000 in
 theorem gen_inCls_inv
     {i : ℕ} (hi : i < 2) {k : ℕ} (hk : k < 2300) :
     InCls (((((if i = 0 then stabH0 else stabH1) : GL24)⁻¹ : GL24) :
@@ -230,6 +228,7 @@ attribute [local instance] clsMulAction
 theorem clsHom_apply
     (g : stabH) (k : Fin 2300) : clsHom g k = clsAct g k := rfl
 
+set_option maxRecDepth 100000 in
 theorem clsHom_gen
     {i : ℕ} (hi : i < 2) :
     clsHom ⟨if i = 0 then stabH0 else stabH1, by

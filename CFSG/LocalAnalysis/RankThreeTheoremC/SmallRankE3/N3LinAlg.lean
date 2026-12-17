@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 public import Mathlib.RingTheory.LocalRing.Basic
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -32,27 +33,6 @@ structure Q8D8Op (I J R T Z : Module.End F V) : Prop where
   zj : Z * J = J * Z
   zr : Z * R = R * Z
   zt : Z * T = T * Z
-
-theorem dep_pair {x y : V} (hx : x ≠ 0) (hdep : ¬ LinearIndependent F ![x, y]) :
-    ∃ c : F, y = c • x := by
-  by_contra hno
-  apply hdep
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have ht : t = 0 := by
-    by_contra ht
-    apply hno
-    refine ⟨-(t⁻¹ * s), ?_⟩
-    have h1 : t • y = -(s • x) := eq_neg_of_add_eq_zero_right hst
-    calc y = t⁻¹ • (t • y) := by rw [smul_smul, inv_mul_cancel₀ ht, one_smul]
-      _ = t⁻¹ • (-(s • x)) := by rw [h1]
-      _ = (-(t⁻¹ * s)) • x := by rw [smul_neg, smul_smul, neg_smul]
-  have hs : s • x = 0 := by
-    rw [ht, zero_smul, add_zero] at hst
-    exact hst
-  rcases smul_eq_zero.mp hs with hs0 | hs0
-  · exact ⟨hs0, ht⟩
-  · exact absurd hs0 hx
 
 namespace Q8D8Op
 

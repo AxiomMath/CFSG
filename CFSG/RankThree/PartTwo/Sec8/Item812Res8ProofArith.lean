@@ -8,6 +8,7 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -67,9 +68,6 @@ theorem not_dvd_linear {q : ℕ} (hq : 2 ≤ q) :
   rw [ea, eb] at hle
   omega
 
-theorem coprime_of_comb {a b : ℕ} (u v : ℤ) (h : u * a + v * b = 1) : Nat.Coprime a b :=
-  Nat.isCoprime_iff_coprime.mp ⟨u, v, h⟩
-
 theorem not_dvd_symplectic {q : ℕ} (hq : 2 ≤ q) :
     ¬ q ^ 3 * ((q ^ 3) ^ 2 - 1) ∣ q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1)) := by
   intro h
@@ -86,7 +84,7 @@ theorem not_dvd_symplectic {q : ℕ} (hq : 2 ≤ q) :
     have : 0 < q ^ 2 - 1 := by omega
     positivity) h
   have hcop : Nat.Coprime (q ^ 4 + q ^ 2 + 1) q :=
-    coprime_of_comb 1 (-((q : ℤ) ^ 3 + q)) (by push_cast; ring)
+    cop_of_lin 1 (-((q : ℤ) ^ 3 + q)) (by push_cast; ring)
   have hd' := hcop.dvd_of_dvd_mul_left hd
   have hpos : 0 < q ^ 4 - 1 := by omega
   have := Nat.le_of_dvd hpos hd'
@@ -125,15 +123,15 @@ theorem not_dvd_ree {q : ℕ} (hq : 2 ≤ q) :
     rw [hP]; zify [h3]; ring⟩
   have hPN : P ∣ q ^ 12 * (q - 1) ^ 2 * (q + 1) ^ 2 * (q ^ 2 + 1) ^ 2 * (q ^ 2 - q + 1) *
       (q ^ 4 - q ^ 2 + 1) := (hP9.trans (Dvd.intro_left _ rfl)).trans h
-  have cq : Nat.Coprime P q := coprime_of_comb 1 (-((q : ℤ) ^ 5 - q ^ 2)) (by
+  have cq : Nat.Coprime P q := cop_of_lin 1 (-((q : ℤ) ^ 5 - q ^ 2)) (by
     rw [hP]; push_cast [h3]; ring)
-  have cq1 : Nat.Coprime P (q - 1) := coprime_of_comb 1 (-((q : ℤ) ^ 5 + q ^ 4 + q ^ 3)) (by
+  have cq1 : Nat.Coprime P (q - 1) := cop_of_lin 1 (-((q : ℤ) ^ 5 + q ^ 4 + q ^ 3)) (by
     rw [hP]; push_cast [h3, h1q]; ring)
   have cq2 : Nat.Coprime P (q ^ 2 + 1) :=
-    coprime_of_comb (-(q : ℤ)) ((q : ℤ) ^ 5 - q ^ 3 - q ^ 2 + q + 1) (by
+    cop_of_lin (-(q : ℤ)) ((q : ℤ) ^ 5 - q ^ 3 - q ^ 2 + q + 1) (by
       rw [hP]; push_cast [h3]; ring)
   have cq4 : Nat.Coprime P (q ^ 4 - q ^ 2 + 1) :=
-    coprime_of_comb ((q : ℤ) ^ 3) (-((q : ℤ) ^ 5 + q ^ 3 - q ^ 2 - 1)) (by
+    cop_of_lin ((q : ℤ) ^ 3) (-((q : ℤ) ^ 5 + q ^ 3 - q ^ 2 - 1)) (by
       rw [hP]; push_cast [h3, hq24]; ring)
   have h4 := cq4.dvd_of_dvd_mul_right hPN
   have h5 : P ∣ q ^ 12 * (q - 1) ^ 2 * (q + 1) ^ 2 * (q ^ 2 + 1) ^ 2 * (q ^ 2 - q + 1) := h4
@@ -152,9 +150,5 @@ theorem not_dvd_ree {q : ℕ} (hq : 2 ≤ q) :
   have : q ^ 4 + 2 * q ^ 3 + q < q ^ 6 := by
     nlinarith [pow_le_pow_right₀ h1q (by norm_num : 4 ≤ 6)]
   omega
-
-theorem two_le_two_pow {m : ℕ} (hm : 1 ≤ m) : 2 ≤ 2 ^ m :=
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
 
 end CFSG.RankThree.PartTwo.Sec8.Item812Res8

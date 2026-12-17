@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415KA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -135,7 +138,7 @@ theorem false_of_B {X : Type} [Group X] [Finite X] {β t z₁ z : X}
   have hS₂ := hprod.isSylowOf_inf_K₂ hE hP
   have hcard₂ : Nat.card ↥(P ⊓ Kb₂) = Nat.card ↥(P ⊓ Kb₁) := by
     rw [hS₁.card_eq, hS₂.card_eq, ← Nat.card_congr hprod.equivK₂.toEquiv]
-  have hlie₂ := GSThmB.OddQuot.lieModel_of_equiv hprod.equivK₂ hlie
+  have hlie₂ := Blueprint.LieModel.of_mulEquiv hprod.equivK₂ hlie
   have h2el : ∀ b ∈ Bb, ∃ k : ℕ, orderOf b = 2 ^ k := by
     intro b hb
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP.isPGroup) ⟨b, hBbP hb⟩
@@ -144,9 +147,9 @@ theorem false_of_B {X : Type} [Group X] [Finite X] {β t z₁ z : X}
   have hsqQ : ∀ b ∈ Bb, b ^ 2 ∈ pCore 2 (MBar β) := by
     intro b hb
     have hN₁ : b ∈ normalizer (Kb₁ : Set (MBar β)) :=
-      (IsProd.mem_normalizer_iff_map _ _).mpr (hmapK b hb)
+      (mem_normalizer_iff_map_eq _ _).mpr (hmapK b hb)
     have hN₂ : b ∈ normalizer (Kb₂ : Set (MBar β)) :=
-      (IsProd.mem_normalizer_iff_map _ _).mpr (hprod.map_K₂_of_map_K₁ hE (hmapK b hb))
+      (mem_normalizer_iff_map_eq _ _).mpr (hprod.map_K₂_of_map_K₁ hE (hmapK b hb))
     have h1 := IsProd.sq_comm_of_fix' hA hp hp2 hlie hS₁ h8 (h2el b hb) hN₁
       (fun d hd => hcomm₁ b hb d hd)
     have h2 := IsProd.sq_comm_of_fix' hA hp hp2 hlie₂ hS₂ (hcard₂ ▸ h8) (h2el b hb) hN₂
@@ -196,7 +199,7 @@ theorem false_of_B {X : Type} [Group X] [Finite X] {β t z₁ z : X}
       congr 1
       exact Subtype.ext hyt
     rw [hQt] at h1
-    rcases mem_zpowers_two hβb2 h1 with h2 | h2
+    rcases mem_zpowers_involution hβb2 h1 with h2 | h2
     · left
       exact mk_injOn hWM hWp (hYW hy) (one_mem W) (by rw [h2]; rfl)
     · right

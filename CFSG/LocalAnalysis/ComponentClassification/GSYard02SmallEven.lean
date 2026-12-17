@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OneComp
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76RankOneClassPoint
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
-public import Certificates.Certificate7233Base
 
 public section
 

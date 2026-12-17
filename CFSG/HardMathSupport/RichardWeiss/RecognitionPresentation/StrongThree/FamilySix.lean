@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongTh
 public import CFSG.Quasithin.Vol2.KGFact12617LieW
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Families
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,7 +41,7 @@ theorem alt6_card_dvd {X : Type} [Group X] [Finite X] (K : Subgroup X) (hKn : K.
 
 theorem alt6_card_K {X : Type} [Group X] (K : Subgroup X)
     (e : K ≃* alternatingGroup (Fin 6)) : Nat.card K = 360 := by
-  rw [Nat.card_congr e.toEquiv, alt6_A6_card]
+  rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem alt6_index_K_dvd {X : Type} [Group X] [Finite X] (K : Subgroup X)
     (e : K ≃* alternatingGroup (Fin 6)) (hX : Nat.card X ∣ 1440) : K.index ∣ 4 := by
@@ -139,7 +141,7 @@ theorem alt6_exists_iso {X : Type} [Group X] [Finite X] (K P : Subgroup X)
         = alt6_Q0 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hdiv : ¬ 27 ∣ Nat.card (alternatingGroup (Fin 6)) := by
-    rw [alt6_A6_card]
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   set S₁ : Subgroup (alternatingGroup (Fin 6)) :=
     Subgroup.map e.toMonoidHom ((P ⊓ K).subgroupOf K) with hS₁def
@@ -179,12 +181,6 @@ theorem pRank_three_bot {X : Type} [Group X] [Finite X] :
           _ ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) h
       omega
   · exact Nat.zero_le _
-
-theorem ne_bot_of_one_le_pRank_three {X : Type} [Group X] [Finite X] {R : Subgroup X}
-    (h : 1 ≤ CFSG.Open.pRank 3 R) : R ≠ ⊥ := by
-  rintro rfl
-  rw [pRank_three_bot] at h
-  omega
 
 theorem le_pRank_three_of_elemAbelian {X : Type} [Group X] [Finite X] {R : Subgroup X}
     (hE : IsElemAbelian 3 R) (k : ℕ) (hk : Nat.card R = 3 ^ k) :
@@ -350,7 +346,7 @@ theorem alt6_gammaCore_eq {X : Type} [Group X] [Finite X] (K P : Subgroup X) (hK
   · rw [Subgroup.closure_le]
     rintro x ⟨hxK, R, hRQ, hk, hxR⟩
     exact Subgroup.mem_inf.2
-      ⟨hxK, alt6_normalizer_transfer K P hKn φ hQ x hxK R hRQ (ne_bot_of_one_le_pRank_three hk) hxR⟩
+      ⟨hxK, alt6_normalizer_transfer K P hKn φ hQ x hxK R hRQ (LocalAnalysis.UniquenessCase.PartOne.Section8.k89ooy_ne_bot_of_one_le_pRank hk) hxR⟩
   · intro x hx
     apply Subgroup.subset_closure
     refine ⟨(Subgroup.mem_inf.1 hx).1, P ⊓ K, le_rfl, ?_, (Subgroup.mem_inf.1 hx).2⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.T73.InfInd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ theorem inf_zOf_le
     by_cases hbE : b ∈ E
     · have hEb := h.line_eq_zpowers hB.mem hbE hb1
       have hw' : w ∈ S ⊓ Subgroup.centralizer (E : Set G) := by
-        rw [hEb, centralizer_zpowers_eq_singleton]
+        rw [hEb, centralizer_zpowers_om]
         exact hw
       exact (mem_zOf_iff.mp (Subgroup.mem_inf.mp hx).1).2 w hw'
     ·
@@ -43,7 +44,7 @@ theorem inf_zOf_le
       rw [hsup] at hI
       have hxT := (Subgroup.mem_inf.mp (hI hxY)).2
       refine (mem_zOf_iff.mp hxT).2 w ?_
-      rw [centralizer_zpowers_eq_singleton]
+      rw [centralizer_zpowers_om]
       exact hw
   have hSx : S ≤ Subgroup.centralizer {x} := by
     refine (eq_iSup_inf_centralizer_of_isSr h hr hS hπ).le.trans ?_

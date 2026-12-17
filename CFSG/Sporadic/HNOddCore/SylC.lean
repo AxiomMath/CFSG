@@ -4,37 +4,30 @@ module
 public import CFSG.Sporadic.HNOddCore.SylCBase
 
 public import CFSG.Sporadic.HNOddCore.SylB
-public import CFSG.Sporadic.HNOddCore.LCheck
-public import CFSG.Sporadic.HNOddCore.WCheck
 public import CFSG.Sporadic.HNOddCore.CCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 public import CFSG.Sporadic.HNOddCore.LCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.XCheck
-public meta import CFSG.Sporadic.HNOddCore.PCheck
 public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.PCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.QCheck
 public meta import Std.Data.HashMap
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.HNSchreier.VectorData
+public import Certificates.Kernel.SporSch.HN.Pt2086
+public meta import Certificates.Kernel.SporSch.HN.Pt2094
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public noncomputable section
 
@@ -48,9 +41,9 @@ open CFSG.ONSchreier.Native CFSG.Sporadic.HNOddCore.Native CFSG.Sporadic.F5.Nati
 
 theorem lift_parts :
     liftChecksT hnsData.n gTabs (pinvs hnsData.n gTabs) t4Tab InvData.parRecs = true := by
-  have h := lift_cert
+  have h := CertificateChecks.KernelSporSch.HNPt2086.liftChecks_ok
   unfold liftChecksO liftChecksR liftChecksS at h
-  rw [← hRegs_eq, ← hStrongArr_eq, cTab_eq] at h
+  rw [← hRegs_eq, ← hStrongArr_eq, CertificateChecks.KernelSporSch.HNCTab.cTab_eq] at h
   exact h
 
 theorem gTabs_size : gTabs.size = 11 := by
@@ -107,7 +100,7 @@ theorem prep_gTabs
       subst hj10
       have e : gC 10 = cR := ite_eq_right (by norm_num)
       rw [e, gTabs_ten]
-      exact prep_cRec
+      exact CertificateChecks.KernelSporSch.HNCTab.prep_cRec'
 
 theorem lift_parts' :
     (∀ j < 11, pisInv hnsData.n gTabs[j]! (pinvs hnsData.n gTabs)[j]! = true) ∧

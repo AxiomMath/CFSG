@@ -3,6 +3,7 @@ module
 import CFSG.ClassicalGroups.Orthogonal.Simple
 import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelGen
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -278,15 +279,10 @@ private theorem k328r3g_gen_le {F : Type} [Field F] [Fintype F] [CharP F 2] (b c
   obtain ⟨y, hy, rfl⟩ := hg
   exact hE hy
 
-private theorem k328r3g_charTwo {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4) :
-    CharP F 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 2) (by rw [hF]; norm_num)
-
 private theorem k328r3g_b_ne_zero {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4)
     (b c : F) (hbc : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
   rintro rfl
-  have hch := k328r3g_charTwo hF
+  have hch := burnsideB4h_unq_charP hF
   obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq F 2) c
   have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
   apply hbc s
@@ -325,7 +321,7 @@ theorem row3_gen (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (ht : (t₀ : Matrix _ _ F) =
       Matrix.diagonal (Sum.elim ![ω, ω ^ 2, 1] (Sum.elim ![ω ^ 2, ω, 1] ![1, 1]))) :
     GenLeaf (StatedOmega (StatedQuadMinus 4 F b c)) z₀ t₀ := by
-  have hch := k328r3g_charTwo hF
+  have hch := burnsideB4h_unq_charP hF
   have hb := k328r3g_b_ne_zero hF b c hbc
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
   set zv : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F :=

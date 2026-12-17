@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.S11Basic
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.GH74.KGroups.PSL2
 public import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,7 +52,7 @@ theorem span_points_eq_top (H : Hyp4 S g) (hirr : ¬ S.IsReducible) :
   have hvW : v ∈ W := by
     rw [hW]
     exact Submodule.subset_span ⟨1, by simp⟩
-  have hne : v ≠ 0 := cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  have hne : v ≠ 0 := Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   have hW0 : W ≠ ⊥ := fun h => hne ((Submodule.mem_bot (ZMod 2)).mp (h ▸ hvW))
   by_contra htop
   refine hirr ⟨W, hW0, htop, fun m w hw => ?_⟩
@@ -114,7 +115,7 @@ theorem polar_eq_one_of_points_eq (hw : S.width = 4) (H : Hyp4 S g) (C : Cons311
     exact h ⟨k, hk⟩
   obtain ⟨k₀, hk₀⟩ := hnonzero
   have hk₀1 : polar S.q v (φ k₀ v) = 1 :=
-    CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_one_of_ne_zero hk₀
+    zmod_two_eq_one hk₀
   have hk₀' : polar S.q v (φ k₀ v) ≠ 0 := by rw [hk₀1]; decide
   have h1v : φ (1 : M0 S g) v = v := rfl
   have hne₀ : φ (1 : M0 S g) v ≠ φ k₀ v := by

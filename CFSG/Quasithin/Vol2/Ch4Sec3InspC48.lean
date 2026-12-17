@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Sporadic.Mathieu.M24
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -29,20 +31,6 @@ theorem card_psl_two_ne {n N : ℕ} (hn : 2 ≤ n)
     rcases hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num at h1
   interval_cases n <;> rcases hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp at h
 
-theorem card_of_l32 {X : Type} [Group X]
-    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 1) :
-    Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
-
-theorem card_statedSL_three_two :
-    Nat.card (CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
-
-theorem card_of_alt' {X : Type} [Group X] {m : ℕ} (hm : 2 ≤ m)
-    (e : X ≃* alternatingGroup (Fin m)) : Nat.card X = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-
 theorem card_modO2_of_surjective {G : Type} [Group G] {L : Subgroup G} {X : Type} [Group X]
     (α : ↥L →* X) (hα : Function.Surjective α) (hker : α.ker = CFSG.pCore 2 ↥L) :
     Nat.card (ModO2 L) = Nat.card X := by
@@ -54,7 +42,7 @@ theorem card_modO2_of_surjective {G : Type} [Group G] {L : Subgroup G} {X : Type
 theorem inspC48L2_holds : InspC48L2 := by
   intro G _ _ H R M L V K n hn hL hcase
   have hcardL : Nat.card (ModO2 L) = 2 ^ n * (4 ^ n - 1) :=
-    F420.card_of_statedPSL_two_two (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
+    F420.card_of_statedPSL_two_two (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
       (by decide) hL)
   have key : ∀ N : ℕ, Nat.card (ModO2 L) = N →
       (N = 168 ∨ N = 20160 ∨ N = 360 ∨ N = 2520 ∨ N = 1080 ∨ N = 6048 ∨ N = 9999360 ∨
@@ -63,28 +51,28 @@ theorem inspC48L2_holds : InspC48L2 := by
   have halt6 : IsAltBlockType L 6 → False := by
     rintro ⟨-, α, hα, hker, -⟩
     refine key 360 ?_ (by norm_num)
-    rw [card_modO2_of_surjective α hα hker, card_of_alt' (by norm_num)
+    rw [card_modO2_of_surjective α hα hker, card_of_alt (by norm_num)
       (MulEquiv.refl _)]
     decide
   rcases hcase with h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9
   ·
     obtain ⟨m, hm, hPSL, -⟩ := h2
     rcases hm with rfl | rfl
-    · exact key 168 (card_of_l32 hPSL) (by norm_num)
-    · exact key 20160 (F420.card_of_l42 hPSL) (by norm_num)
+    · exact key 168 (StatedAPI.card_of_statedClassicalModel_psl_three_two hPSL) (by norm_num)
+    · exact key 20160 (StatedAPI.card_of_statedClassicalModel_psl_four_two hPSL) (by norm_num)
   ·
     exact halt6 h3.2
   ·
     obtain ⟨-, ⟨α, hα, hker⟩, -⟩ := h4.2
     refine key 2520 ?_ (by norm_num)
-    rw [card_modO2_of_surjective α hα hker, card_of_alt' (by norm_num)
+    rw [card_modO2_of_surjective α hα hker, card_of_alt (by norm_num)
       (MulEquiv.refl _)]
     decide
   ·
     obtain ⟨-, ⟨-, hc, ⟨e⟩⟩, -⟩ := h5.2
     refine key 1080 ?_ (by norm_num)
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center (ModO2 L)), hc,
-      Nat.card_congr e.toEquiv, card_of_alt' (by norm_num) (MulEquiv.refl _)]
+      Nat.card_congr e.toEquiv, card_of_alt (by norm_num) (MulEquiv.refl _)]
     decide
   ·
     obtain ⟨-, -, hM | hL5⟩ := h6
@@ -92,14 +80,14 @@ theorem inspC48L2_holds : InspC48L2 := by
       refine key 244823040 ?_ (by norm_num)
       rw [Nat.card_congr e.toEquiv]
       exact CFSG.Sporadic.Mathieu.card_M24
-    · exact key 9999360 (F420.card_of_l52 hL5.1) (by norm_num)
+    · exact key 9999360 (StatedAPI.card_of_statedClassicalModel_psl_five_two hL5.1) (by norm_num)
   ·
-    exact key 6048 (F420.card_of_u33 h7.2.2.1) (by norm_num)
+    exact key 6048 (StatedAPI.card_of_statedClassicalModel_psu_three_three h7.2.2.1) (by norm_num)
   ·
     exact halt6 h8.2
   ·
     obtain ⟨-, α, hα, hker, -⟩ := h9.2.1
     refine key 168 ?_ (by norm_num)
-    rw [card_modO2_of_surjective α hα hker, card_statedSL_three_two]
+    rw [card_modO2_of_surjective α hα hker, StatedAPI.card_statedSL_three_zmod_two]
 
 end CFSG.Quasithin.H13.Ch4

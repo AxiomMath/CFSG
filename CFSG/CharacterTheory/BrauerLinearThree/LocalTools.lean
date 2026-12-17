@@ -3,6 +3,7 @@ module
 public import CFSG.Dihedral.FourgroupFixedOrder
 public import CFSG.CharacterTheory.Wreathed.InvertedOddCyclingLiftSupport
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.BrauerLinearThree
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem exists_pow_eq_of_odd_orderOf {x : G} (hx : Odd (orderOf x)) : ∃ k : ℕ, (x ^ 2) ^ k = x := by
-  obtain ⟨m, hm⟩ := hx
-  refine ⟨m + 1, ?_⟩
-  rw [← pow_mul, show 2 * (m + 1) = orderOf x + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
-
-theorem mem_of_sq_mem {H : Subgroup G} {x : G} (hx : Odd (orderOf x)) (h : x ^ 2 ∈ H) : x ∈ H := by
-  obtain ⟨k, hk⟩ := exists_pow_eq_of_odd_orderOf hx
-  rw [← hk]
-  exact H.pow_mem h k
-
-theorem eq_one_of_sq_eq_one_of_odd {x : G} (hx : Odd (orderOf x)) (h : x ^ 2 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := exists_pow_eq_of_odd_orderOf hx
-  rw [← hk, h, one_pow]
 
 theorem odd_orderOf_of_mem {H : Subgroup G} [Finite H] (hH : Odd (Nat.card H)) {x : G}
     (hx : x ∈ H) : Odd (orderOf x) := by
@@ -161,8 +148,8 @@ theorem sylow_normal_of_complement_without_fusion {H : Type} [Group H] [Finite H
       exact hrp.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hAp (Nat.dvd_of_mem_primeFactors hr))
     have hfac : (Nat.card A).factorization r = (Nat.card H).factorization r := by
       rw [hcard, Nat.factorization_mul (Nat.card_pos (α := A)).ne' (pow_pos hp.out.pos k).ne',
-        Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, hp.out.factorization,
-        Finsupp.single_apply, ite_eq_right hrne.symm]
+        add_apply, Nat.factorization_pow, smul_apply, hp.out.factorization,
+        Finsupp.single_apply, ite_eq_right hrne]
       simp
     obtain ⟨R, hRA⟩ := exists_sylow_le_of_factorization_eq r A hfac
     have hR : Subgroup.normalizer (R : Set H) ≤ Subgroup.centralizer (R : Set H) := by

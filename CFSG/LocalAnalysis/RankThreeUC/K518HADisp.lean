@@ -10,6 +10,13 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Vocab
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating_2
 
 public section
 
@@ -28,7 +35,7 @@ private theorem hasRkModel_alt_eight {Y : Type} [Group Y] (e : Y ≃* alternatin
 
 private theorem hasRkModel_model_seven {Y : Type} [Group Y]
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL 2 7 1) : HasRkModel Y := by
-  obtain ⟨e7⟩ := CFSG.QuasithinUnique.Bridge.Over.nonempty_equiv_sl_three_two_of_model_seven h
+  obtain ⟨e7⟩ := Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact hasRkModel_psl (m := 2) (F := ZMod 2)
     (((QuotientGroup.quotientMulEquivOfEq
@@ -96,13 +103,13 @@ theorem mem_range_conj_of_card {Y : Type} [Group Y] [Finite Y] (hZ : Subgroup.ce
     c ∈ (MulAut.conj : Y →* MulAut Y).range := by
   classical
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have : Finite (MulAut Y) := Finite.of_injective (fun f : MulAut Y => (f : Y → Y))
     (fun f g h => MulEquiv.ext fun x => congrFun h x)
   set N : Subgroup (MulAut Y) := (MulAut.conj : Y →* MulAut Y).range with hN
   have : N.Normal := ⟨by
     rintro _ ⟨y, rfl⟩ φ
-    exact ⟨φ y, (mulAut_mul_conj_mul_inv φ y).symm ▸ rfl⟩⟩
+    exact ⟨φ y, (Fischer.mul_conj_mul_inv φ y).symm ▸ rfl⟩⟩
   have hNcard : Nat.card N = Nat.card Y :=
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
   have hindex : N.index ∣ m := by
@@ -132,7 +139,7 @@ theorem hasRkModel_or_smallAut
       refine ⟨4, Or.inl rfl, ?_⟩
       have h1 : Nat.card (MulAut Y) ∣ 1440 := by
         rw [Nat.card_congr (MulAut.congr e).toEquiv]
-        exact CFSG.HardMathSupport.Timmesfeld.Tables.Alt.card_mulAut_alternating_six_dvd
+        exact AGL81C.NineSixKFact.card_mulAut_alt_six_dvd
       have h2 : Nat.card Y = 360 := by
         rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
         simp [Nat.factorial]
@@ -144,15 +151,15 @@ theorem hasRkModel_or_smallAut
       obtain ⟨dd, hv⟩ := d
       simp only at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at h
       exact hasRkModel_model_seven h
     · right
       obtain ⟨dd, hv⟩ := d
       simp only at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp, hf] at h
       obtain ⟨e'⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, h⟩)

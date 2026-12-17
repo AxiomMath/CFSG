@@ -4,6 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofListMat
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -79,7 +85,7 @@ theorem torusD_eq_thetaC [Finite K]
     refine Res8Hess.le_theta_of_normal hVC (fun g hg v hv => ?_) ?_ ?_
     · have hgd : g * dM = dM * g := Subgroup.mem_centralizer_singleton_iff.mp hg
       have hvd := hv.1
-      refine ⟨?_, by rw [Res8Hess.orderOf_conj_eq]; exact hv.2⟩
+      refine ⟨?_, by rw [Monster.GMS.orderOf_conj_aux]; exact hv.2⟩
       have hginv : g⁻¹ * dM = dM * g⁻¹ := by
         calc g⁻¹ * dM = g⁻¹ * (dM * g) * g⁻¹ := by group
           _ = g⁻¹ * (g * dM) * g⁻¹ := by rw [hgd]
@@ -95,8 +101,8 @@ theorem torusD_eq_thetaC [Finite K]
     · refine not_three_dvd_card_of_pow_three fun v hv hv3 => ?_
       exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hv.2
         (orderOf_dvd_of_pow_eq_one hv3) (dvd_refl _))
-  · exact ⟨Subgroup.mem_centralizer_singleton_iff.mp (Res8Hess.inSubgroup_theta_le _ hx),
-      Res8Hess.coprime_orderOf_of_mem (Res8Hess.not_dvd_card_inSubgroup_theta _) hx⟩
+  · exact ⟨Subgroup.mem_centralizer_singleton_iff.mp (Sec13.RonanStep131b.s1gen_theta_le _ hx),
+      Res8Hess.coprime_orderOf_of_mem (Sec11.not_three_dvd_card_inSubgroup_theta _) hx⟩
 
 include hτ1 in
 theorem hess_thetaC_comm (hK : PiField π p f K) (hq : ModThree π (p ^ f))
@@ -147,9 +153,9 @@ theorem torus_facts_d
   have hz''R : cM⁻¹ * z * cM ∈ R := by
     have := (Subgroup.mem_normalizer_iff.mp hcR' z).mp hzR
     rwa [inv_inv] at this
-  have hz'C : cM * z * cM⁻¹ ∈ C := Res8Hess.mem_centralizer_conj' hcR hzC
+  have hz'C : cM * z * cM⁻¹ ∈ C := conj_mem_centralizer_of_mem_normalizer hcR hzC
   have hz''C : cM⁻¹ * z * cM ∈ C := by
-    have := Res8Hess.mem_centralizer_conj' hcR' hzC
+    have := conj_mem_centralizer_of_mem_normalizer hcR' hzC
     rwa [inv_inv] at this
   have hdiag : ∀ g : projImage (slPi π 3 (p ^ f) K), z * g = g * z →
       cM * z * cM⁻¹ * g = g * (cM * z * cM⁻¹) → cM⁻¹ * z * cM * g = g * (cM⁻¹ * z * cM) →
@@ -217,7 +223,7 @@ theorem le_torusD_of_normalizer [Finite K]
   have huN : u⁻¹ ∈ Subgroup.normalizer
       ((Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))) : Subgroup _) :
         Set (projImage (slPi π 3 (p ^ f) K))) :=
-    Res8Hess.normalizer_le_normalizer_centralizer' R (inv_mem (hUR hu))
+    normalizer_le_normalizer_centralizer' R (inv_mem (hUR hu))
   have hcC : c ∈ Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))) := by
     have h1 : u⁻¹ * dM * u⁻¹⁻¹ ∈
         Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))) :=
@@ -302,9 +308,9 @@ theorem exists_thetaC_of_pGroup' (hK : PiField π p f K) (hq : ModThree π (p ^ 
     rw [hZ0, Subgroup.mem_bot] at hz₀Z
     exact hz₀1 (Subtype.ext (Subtype.ext hz₀Z))
   have hEZ : E ≤ Subgroup.normalizer (Z : Set (projImage (slPi π 3 (p ^ f) K))) :=
-    Res8Hess.le_normalizer_inf' hER (hER.trans (Res8Hess.normalizer_le_normalizer_centralizer' R))
+    le_normalizer_inf_of_le hER (hER.trans (normalizer_le_normalizer_centralizer' R))
   have hE9 : Nat.card E = 9 := by
-    rw [hE, Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [hE, Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   have hEab : CFSG.Open.IsElemAbelian 3 E := by
@@ -375,7 +381,7 @@ theorem exists_thetaC_of_pGroup' (hK : PiField π p f K) (hq : ModThree π (p ^ 
   have hR'3 : ∀ x ∈ R', Nat.Coprime 3 (orderOf x) := by
     intro x hx
     have h1 := hR3 _ ((hmemR' x).mp hx)
-    rwa [show n⁻¹ * x * n = n⁻¹ * x * n⁻¹⁻¹ by rw [inv_inv], Res8Hess.orderOf_conj_eq] at h1
+    rwa [show n⁻¹ * x * n = n⁻¹ * x * n⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux] at h1
   have hcR' : cM ∈ Subgroup.normalizer (R' : Set (projImage (slPi π 3 (p ^ f) K))) := by
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_
     simp only [SetLike.mem_coe] at hx ⊢
@@ -419,7 +425,7 @@ theorem exists_thetaC_of_pGroup' (hK : PiField π p f K) (hq : ModThree π (p ^ 
       calc y * (n * x * n⁻¹) = n * ((n⁻¹ * y * n) * x) * n⁻¹ := by group
         _ = n * (x * (n⁻¹ * y * n)) * n⁻¹ := by rw [hxy]
         _ = n * x * n⁻¹ * y := by group
-    exact ⟨hCd _ hxC, by rw [Res8Hess.orderOf_conj_eq]; exact hx3⟩
+    exact ⟨hCd _ hxC, by rw [Monster.GMS.orderOf_conj_aux]; exact hx3⟩
   ·
     set U' := U.map (MulAut.conj n).toMonoidHom with hU'
     have hmemU' : ∀ x, x ∈ U' ↔ n⁻¹ * x * n ∈ U := by
@@ -477,7 +483,7 @@ theorem hess_le_thetaC (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     Subgroup.mem_sup_left (Subgroup.mem_zpowers dM)
   have hE9 : Nat.card (Subgroup.zpowers dM ⊔ Subgroup.zpowers cM :
       Subgroup (projImage (slPi π 3 (p ^ f) K))) = 9 := by
-    rw [Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   have hE3 : IsPGroup 3 (Subgroup.zpowers dM ⊔ Subgroup.zpowers cM :

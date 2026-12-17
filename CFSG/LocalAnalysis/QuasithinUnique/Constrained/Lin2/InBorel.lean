@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.CfgBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Hall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,7 +42,7 @@ theorem hall_sylow_decomp [Finite G] {K P D : Subgroup G} (hP : IsSylowTwoOf P K
     rw [Nat.Coprime.gcd_eq_one hcop] at h4
     exact Subgroup.eq_bot_of_card_eq _ (Nat.eq_one_of_dvd_one h4)
   have hDN : D ≤ Subgroup.normalizer (P : Set G) := hDK.trans hN
-  have hcardsup := card_sup_mul_card_inf hDN
+  have hcardsup := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hDN
   rw [hDP, Subgroup.card_bot, mul_one] at hcardsup
   have hsupK : P ⊔ D = K := by
     have hle : P ⊔ D ≤ K := sup_le hP.le hDK
@@ -49,7 +51,7 @@ theorem hall_sylow_decomp [Finite G] {K P D : Subgroup G} (hP : IsSylowTwoOf P K
     exact le_of_eq (mul_comm _ _)
   refine ⟨hDP, hsupK, fun k hk => ?_⟩
   rw [← hsupK] at hk
-  obtain ⟨p, hp, d, hd, hpd⟩ := (mem_sup_iff_of_le_normalizer hDN).1 hk
+  obtain ⟨p, hp, d, hd, hpd⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDN).1 hk
   exact ⟨p, hp, d, hd, hpd⟩
 
 end Decomp
@@ -85,7 +87,7 @@ theorem Lin2Cfg.normalizer_inf_le_M (h : Lin2Cfg G T M H S L n D) :
   obtain ⟨F, _, _, ⟨A⟩⟩ := h.coord
   set K : Subgroup G := L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) with hK
   have hSK : S ≤ Subgroup.normalizer (K : Set G) := by
-    refine le_normalizer_of_conj_mem fun s hs y hy => ⟨?_, ?_⟩
+    refine le_normalizer_of_forall_conj fun s hs y hy => ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.1 (h.S_le_normalizer hs) y).1 hy.1
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (h.S_le_normalizer_inf hs) hy.2)
         (Subgroup.inv_mem _ (h.S_le_normalizer_inf hs))
@@ -96,7 +98,7 @@ theorem Lin2Cfg.normalizer_inf_le_M (h : Lin2Cfg G T M H S L n D) :
     apply A.not_le_normalizer
     intro ℓ hℓ
     have hℓX : ℓ ∈ K ⊔ S := hX ▸ h.L_le_H hℓ
-    obtain ⟨k, hk, s, hs, rfl⟩ := (mem_sup_iff_of_le_normalizer hSK).1 hℓX
+    obtain ⟨k, hk, s, hs, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hSK).1 hℓX
     have hsL : s ∈ L := by
       have := L.mul_mem (L.inv_mem hk.1) hℓ
       simpa using this
@@ -115,7 +117,7 @@ theorem Lin2Cfg.S_inf_L_le (h : Lin2Cfg G T M H S L n D) : S ⊓ L ≤ L ⊓ M :
 
 theorem Lin2Cfg.isSylowTwoOf_inf_M (h : Lin2Cfg G T M H S L n D) :
     IsSylowTwoOf (S ⊓ L) (L ⊓ M) :=
-  isSylowTwoOf_of_le_of_le (isSylowTwoOf_S_inf_L h.cs) h.S_inf_L_le inf_le_left
+  SmithC27.isSylowTwoOf_of_le_of_le'' (isSylowTwoOf_S_inf_L h.cs) h.S_inf_L_le inf_le_left
 
 theorem Lin2Cfg.inf_M_le_normalizer (h : Lin2Cfg G T M H S L n D) :
     L ⊓ M ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=

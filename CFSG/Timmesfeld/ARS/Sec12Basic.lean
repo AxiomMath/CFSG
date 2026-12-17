@@ -58,7 +58,7 @@ theorem Sec12.of_mem_omegaSet {A A₀ : Subgroup G} (hS : Sec12 R A A₀) {B D :
   rw [hlevi]
   rintro _ ⟨E, hE, rfl⟩ _ ⟨F, hF, rfl⟩ hEF
   have := Sec3.special_conjSub hR hEF (m * g)⁻¹
-  rw [Plane.conjSub_conjSub_inv, Plane.conjSub_conjSub_inv] at this
+  rw [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
   exact hS.deg E hE F hF this
 
 namespace Sec12
@@ -150,7 +150,7 @@ theorem ncard_deltaSet_eq {B C : Subgroup G} (hB : B ∈ lambdaStar R A A₀)
   rw [← hBv, ← conjSet_deltaSet hS.hyp.root hv, conjSet]
   refine (Set.ncard_image_of_injective _ fun X Y hXY => ?_).symm
   have := congrArg (fun Z : Subgroup G => conjSub Z v⁻¹) hXY
-  simpa only [Plane.conjSub_conjSub_inv] using this
+  simpa only [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] using this
 
 theorem mem_deltaSet_of_forall_commuting {B X : Subgroup G} (hB : B ∈ lambdaStar R A A₀)
     (hX : X ∈ leviSet R A A₀) (hXB : ∀ Y ∈ deltaSet R A A₀ B, Commuting X Y) :

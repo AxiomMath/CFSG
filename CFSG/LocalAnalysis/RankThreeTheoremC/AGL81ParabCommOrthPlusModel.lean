@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommOrthPlusRes
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommOrthPlusFlag
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinModelMat
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthPlusData
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,13 +18,6 @@ open scoped Pointwise commutatorElement
 open CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm
 
 variable {r : ℕ} {K : Type} [Field K]
-
-theorem map_one_add_single {m : ℕ} (σ : K ≃+* K) (i j : Fin m) (t : K) :
-    (1 + Matrix.single i j t : Matrix (Fin m) (Fin m) K).map σ =
-      1 + Matrix.single i j (σ t) := by
-  ext k l
-  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
-  split_ifs <;> simp
 
 theorem map_rpMat {m : ℕ} (σ : K ≃+* K) (a b : Fin m ⊕ Fin m) :
     (rpMat K a b).map σ = rpMat K a b := by
@@ -261,17 +256,6 @@ theorem res_block (hDt : ∀ d ∈ D, d ≤ t) (hm : 2 ≤ m)
 end Blocks
 
 omit [Finite K] [CharP K 2] in
-theorem gl_mul_comm_of_lt_two {k : ℕ} (hk : k < 2) (g h : GL (Fin k) K) : g * h = h * g := by
-  rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl
-  · exact Subsingleton.elim _ _
-  · apply Units.ext
-    ext i j
-    have hi : i = 0 := Subsingleton.elim _ _
-    have hj : j = 0 := Subsingleton.elim _ _
-    subst hi hj
-    simp [Matrix.mul_apply, mul_comm]
-
-omit [Finite K] [CharP K 2] in
 theorem gl_subsingleton_zero : Subsingleton (GL (Fin 0 ⊕ Fin 0) K) :=
   ⟨fun g h => Units.ext (Matrix.ext fun i => by rcases i with i | i <;> exact i.elim0)⟩
 
@@ -328,7 +312,7 @@ theorem exists_data (hr : 3 ≤ r) {D : Finset ℕ} (hD : ∀ d ∈ D, 1 ≤ d �
   · by_cases hk : 2 ≤ b - predCut D b
     · obtain ⟨c, hc⟩ := (gl_block hr hD' ht htm hNF hα hh hb hk).2
       exact mem_center_of_eq_smul_one hc
-    · exact Subgroup.mem_center_iff.2 fun g => gl_mul_comm_of_lt_two (by omega) _ _
+    · exact Subgroup.mem_center_iff.2 fun g => commute_of_lt_two (by omega) _ _
   · rcases hm with hm0 | hm2
     · subst hm0
       have := gl_subsingleton_zero (K := K)

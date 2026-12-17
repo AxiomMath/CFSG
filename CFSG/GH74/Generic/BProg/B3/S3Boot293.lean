@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,8 +43,8 @@ theorem exists_E_inf_le {x : G} {K A : Subgroup G}
   refine ⟨E, hEK, hAE, hEel, hE4, fun y hy => ?_⟩
   obtain ⟨hyA, hyK⟩ := Subgroup.mem_inf.1 hy
   obtain ⟨e, he, z, hz, hyez⟩ :=
-    S3Theta52.exists_mul_of_mem_sup hExc (hAE ▸ hyA : y ∈ E ⊔ zpowers x)
-  rcases B1.PilotS5.mem_zpowers_of_two hx hz with hz1 | hz1
+    exists_mul_of_mem_sup_of_comm hExc (hAE ▸ hyA : y ∈ E ⊔ zpowers x)
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hx hz with hz1 | hz1
   · rw [hz1, mul_one] at hyez
     exact hyez ▸ he
   · exfalso
@@ -57,19 +61,6 @@ theorem nonempty_quot_map_conj (g : G) (J : Subgroup G) :
   exact ⟨(QuotientGroup.congr (pPrimeCore 2 ↥J)
     (pPrimeCore 2 ↥(J.map (MulAut.conj g).toMonoidHom)) e (pPrimeCore_map_iso 2 e)).symm⟩
 
-omit [Finite G] in
-theorem mem_normalizer_map_conj {Q : Subgroup G} {n : G} (hn : n ∈ normalizer (Q : Set G))
-    (g : G) :
-    g * n * g⁻¹ ∈ normalizer ((Q.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 : ∀ w : G, w ∈ Q.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * w * g ∈ Q :=
-    fun w => Th2.mem_cj_iff g Q w
-  rw [h1, h1]
-  have h2 := Subgroup.mem_normalizer_iff.1 hn (g⁻¹ * x * g)
-  rw [show g⁻¹ * (g * n * g⁻¹ * x * (g * n * g⁻¹)⁻¹) * g = n * (g⁻¹ * x * g) * n⁻¹ by group]
-  exact h2
-
 theorem map_gammaK_le (g : G) (S : Subgroup G) (k : ℕ) :
     (gammaK 2 S k).map (MulAut.conj g).toMonoidHom ≤
       gammaK 2 (S.map (MulAut.conj g).toMonoidHom) k := by
@@ -81,7 +72,7 @@ theorem map_gammaK_le (g : G) (S : Subgroup G) (k : ℕ) :
   have hrk : k ≤ pRank 2 ↥(Q.map (MulAut.conj g).toMonoidHom) := by
     have h := Th2.pRank_cj g Q
     exact h ▸ hk
-  have hn' := mem_normalizer_map_conj hn g
+  have hn' := conj_mem_normalizer_map hn g
   have hle : normalizer ((Q.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ≤
       gammaK 2 (S.map (MulAut.conj g).toMonoidHom) k :=
     le_iSup₂_of_le (Q.map (MulAut.conj g).toMonoidHom) hQ' (le_iSup_of_le hrk le_rfl)
@@ -126,7 +117,7 @@ theorem obs32_map_conj {A : Subgroup G} {a₀ y g : G} {D₀ J₀ : Subgroup G}
     rwa [e] at h
   · intro d hd
     obtain ⟨d₀, hd₀, rfl⟩ := hd
-    have h := mem_normalizer_map_conj (hobs.D_norm hd₀) g
+    have h := conj_mem_normalizer_map (hobs.D_norm hd₀) g
     exact h
   · intro d hd hne hmem
     obtain ⟨d₀, hd₀, rfl⟩ := hd

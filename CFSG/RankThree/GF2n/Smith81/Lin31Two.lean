@@ -26,7 +26,7 @@ theorem lin31Back_two {n : ℕ} {V₁ V₂ : Subgroup G} (hc : Ctx M Q Z B)
     intro h
     have h1 : Nat.card B = Nat.card Z := by
       obtain ⟨g, hg⟩ := hc.conj
-      rw [hg, card_conjSubgroup]
+      rw [hg, Stroth80.natCard_conjSubgroup]
     rw [h, Subgroup.card_bot] at h1
     have := H.q4
     omega
@@ -151,9 +151,9 @@ theorem exists_two_planes_of_model (hc : Ctx M Q Z B) (TM : TensorModel M Q Z B)
       intro hle
       apply hB'.ne
       refine Subgroup.eq_of_le_of_card_ge hle ?_
-      rw [card_conjSubgroup]
+      rw [Stroth80.natCard_conjSubgroup]
       obtain ⟨g₀, hg₀⟩ := hc.conj
-      rw [hg₀, card_conjSubgroup]
+      rw [hg₀, Stroth80.natCard_conjSubgroup]
     have hle : conjSubgroup m B ≤ TM.plane u' := by
       rw [← hconj]
       exact Subgroup.map_mono hBu₁

@@ -39,7 +39,7 @@ theorem noTwoSymThree_of_two_bound {A : Type} [Group A] [Finite A] {Y P : Subgro
     rwa [hatOf_preHatOf] at this
   have hKn : ((hatOf P (pCoreOf 2 (preHatOf P (towerHat S)))).subgroupOf (towerHat S)).Normal := by
     have := hatOf_normal (P := P) (CFSG.LieType.BorelTits.pCoreOf_le 2 (preHatOf P (towerHat S)))
-      (normal_subgroupOf_pCoreOf (preHatOf P (towerHat S)))
+      (normal_subgroupOf_pCoreOf_two (preHatOf P (towerHat S)))
     rwa [hatOf_preHatOf] at this
   have hK2 : IsPGroup 2 ↥(hatOf P (pCoreOf 2 (preHatOf P (towerHat S)))) :=
     (CFSG.Quasithin.A4.isPGroup_subgroupOf_of_le hJP

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscE184SecE
 public import CFSG.ClassicalInvolution.Asc77.AscIH8Red
 public import CFSG.ClassicalInvolution.Asc77.AscT3Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -95,7 +96,7 @@ theorem dstarConnected_quot_of_twinTriple (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.OddCore.odd_card ↥Y
   have hΛ : HypOmegaMod p f Λ := hypOmegaMod_sectionFamily hp hq hΩ hA
   have hΛ' : HypOmegaMod p f (quotFamily Λ N₀) := oddQuotHyp p f hp hq ↥Y Λ hΛ N₀ hN₀odd
-  have hltY := natCard_lt_of_ne_top hY
+  have hltY := card_lt_of_ne_top hY
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=
       Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card N₀)

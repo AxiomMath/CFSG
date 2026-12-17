@@ -18,7 +18,7 @@ theorem false_of_wreathCase {G : Type} [Group G] [Finite G] {L Q : Subgroup G} {
   have hC : CentData z ι := F.cent
   have : IsSimpleGroup G := h.std.simple
   have hO : CFSG.pPrimeCore 2 (TwoSec (z * ι τ₀)) = ⊥ := by
-    rw [← CFSG.ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact oddCore_twoSec_eq_bot h (orderOf_x₂ hC)
   let q : ↥(centralizer ({z * ι τ₀} : Set G)) →* TwoSec (z * ι τ₀) := QuotientGroup.mk' _
   let Nhat : Subgroup G := ((normalizer (K : Set (TwoSec (z * ι τ₀)))).comap q).map

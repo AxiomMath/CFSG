@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016U6Diag
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnU6e
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -91,7 +92,7 @@ theorem u6Key_holds : U6Key := by
     obtain ⟨Tq, _, f, hf, hTs, hTc, hker⟩ := hPq
     have : IsSimpleGroup Tq := hTs
     have : Finite Tq := Nat.finite_of_card_ne_zero (by rw [hTc]; norm_num)
-    have : Group.IsPerfect Tq := CatB.I1431YD4.isPerfect_of_simple (by rw [hTc]; norm_num)
+    have : Group.IsPerfect Tq := isPerfect_of_isSimpleGroup_of_card (by rw [hTc]; norm_num)
     have hαβB : ∀ k : M6, covM6 (conjM6 ⟨B, hB⟩ k) = β (covM6 k) :=
       fun k => (hβB k (conjM6 ⟨B, hB⟩ k) rfl).symm
     obtain ⟨LP, hLPperf, hLPfix, hLPP, hLPs⟩ :=

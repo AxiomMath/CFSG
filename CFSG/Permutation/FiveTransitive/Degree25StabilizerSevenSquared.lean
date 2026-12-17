@@ -71,15 +71,15 @@ theorem seven_squared_not_dvd_five_point_stabilizer_of_not_alternating
             7 * (7 * (7 * 1808887468610027520000)) by
               norm_num,
           Nat.factorization_mul (by norm_num) (by norm_num),
-          Finsupp.add_apply,
+          add_apply,
           (show Nat.Prime 7 by norm_num).factorization,
           Finsupp.single_eq_same,
           Nat.factorization_mul (by norm_num) (by norm_num),
-          Finsupp.add_apply,
+          add_apply,
           (show Nat.Prime 7 by norm_num).factorization,
           Finsupp.single_eq_same,
           Nat.factorization_mul (by norm_num) (by norm_num),
-          Finsupp.add_apply,
+          add_apply,
           (show Nat.Prime 7 by norm_num).factorization,
           Finsupp.single_eq_same,
           Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -87,7 +87,7 @@ theorem seven_squared_not_dvd_five_point_stabilizer_of_not_alternating
       rw [show (25 : ℕ).factorial =
           25 * (24 : ℕ).factorial by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num),
         hfactorial24]
     rw [hfactorial] at hleSeven

@@ -132,7 +132,7 @@ theorem exists_outer_sq (hU : ∃ U : Subgroup H, Disjoint U (zpowers zb) ∧ U 
   set M := Ab ⊔ zpowers zb with hM
   have hidx : M.index = 2 := h.index_two
   have hAbM : Ab ≤ M := le_sup_left
-  have hwM : ∀ w ∈ zpowers zb, w ∈ M := fun w hw => mem_sup_right hw
+  have hwM : ∀ w ∈ zpowers zb, w ∈ M := fun w hw => Subgroup.mem_sup_right hw
   have hdecomp : ∀ x : H, ∃ u ∈ U, ∃ w ∈ zpowers zb, x = u * w := fun x =>
     exists_mul_of_mem_sup_of_le_centralizer (h.zpowers_le_centralizer U) (hUt ▸ mem_top x)
   have hnotTop : M ≠ ⊤ := fun h1 => by

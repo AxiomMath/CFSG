@@ -14,8 +14,6 @@ public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.SmallReeModelSchreier
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -38,12 +36,7 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
@@ -63,7 +56,17 @@ import CFSG.RankThree.PartTwo.Sec19.Item194Used
 import CFSG.RankThree.PartTwo.Sec19.Step1915W
 import CFSG.RankThree.PartTwo.Sec19.Step1917ProofDefs
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
-import Certificates.Certificate2201
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
 
 public section
 

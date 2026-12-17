@@ -37,6 +37,7 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -168,7 +169,7 @@ theorem exists_conj_mem_levi_of_inverts_upper (hF : ringChar F ≠ 2) {c : ModGL
         _ = ρθ (uSL ((l₁ : F) * 1)) := by
             rw [mul_inv_eq_iff_eq_mul, hcomm]
     rw [e, ← map_inv, uSL_inv_eq] at h
-    have h3 := uSL_injective_of_field (hinj h)
+    have h3 := LeviE6.uSL_injective_E6 (hinj h)
     simpa using h3
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hF
   refine ⟨-((l : F) * t / 2), ?_⟩
@@ -193,10 +194,6 @@ theorem exists_conj_mem_levi_of_inverts_upper (hF : ringChar F ≠ 2) {c : ModGL
         rw [this, uSL_zero_eq_one, map_one, one_mul]
   rw [hc₁, e2]
   exact hn₁
-
-theorem HSL_neg_one_mul (g : SL2 F) : HSL (-1 : Fˣ) * g = g * HSL (-1 : Fˣ) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_HSL, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem rootSL2_uSL_comm (y z : F) :
     ρθ (uSL y) * ρθ (uSL z) = ρθ (uSL z) * ρθ (uSL y) := by

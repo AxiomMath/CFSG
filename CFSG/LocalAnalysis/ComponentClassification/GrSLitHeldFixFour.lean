@@ -1,8 +1,11 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixFourCheck
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixSylowFacts
 public import CFSG.GH74.KGroups.Generic
+import Certificates.Kernel.LocalComp.HeFix2329.Grp
+import Certificates.Kernel.LocalComp.HeFix4.Facts
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixFourCheckInputs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 
 public noncomputable section
 
@@ -17,7 +20,7 @@ theorem hfPointTreeOK_spec {n : ℕ} {gens : Array Tab} {f : ℕ → Equiv.Perm 
     (hM : ∀ j < gens.size, f j ∈ M) {root : Fin n} {pts par lab pos : Array ℕ}
     (h : hfPointTreeOK n gens root pts par lab pos = true) :
     ∀ x : Fin n, ∃ g ∈ M, g root = x := by
-  simp only [hfPointTreeOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, Bool.or_eq_true,
+  simp only [hfPointTreeOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, Bool.or_eq_true,
     decide_eq_true_eq] at h
   have h0 : pts[0]! = root := h.1.1.2
   have htree := h.1.2
@@ -42,10 +45,10 @@ theorem hfPointTreeOK_spec {n : ℕ} {gens : Array Tab} {f : ℕ → Equiv.Perm 
 
 theorem rep_hfK : Rep 8330 hfKTab hfK :=
   rep_wordA_evalSignedWord (fun h hh => (rep_heAB h hh).1) (fun h hh => (rep_heAB h hh).2)
-    hfFour_check.1
+    CertificateChecks.KernelLC.HeFix4.facts.1
 
 theorem rep_hfK_inv : Rep 8330 (invCand 8330 hfKTab) hfK⁻¹ :=
-  rep_inv_of_isInvA rep_hfK hfFour_check.2.2.1
+  rep_inv_of_isInvA rep_hfK CertificateChecks.KernelLC.HeFix4.facts.2.2.1
 
 theorem hfK_mem : hfK ∈ heP := by
   refine evalSignedWord_mem heP (fun g hg => ?_) _
@@ -57,23 +60,23 @@ theorem hfK_mem : hfK ∈ heP := by
 theorem hfK_zero : hfK 0 = 7750 := by
   apply Fin.ext
   rw [← rep_hfK 0]
-  exact hfFour_check.2.2.2.1
+  exact CertificateChecks.KernelLC.HeFix4.facts.2.2.2.1
 
 @[expose] def hfB (i : ℕ) : Equiv.Perm (Fin 8330) := ((hfB1Words.getD i []).map hfTL).prod
 
 theorem hfB_mem {i : ℕ} (hi : i < 2) : hfB i ∈ hfT :=
-  hfWord_mem (hfFour_check.2.2.2.2.1 i hi)
+  hfWord_mem (CertificateChecks.KernelLC.HeFix4.facts.2.2.2.2.1 i hi)
 
 theorem tabRep_hfB {i : ℕ} (hi : i < 2) : TabRep hfB1Tabs[i]! (hfB i) := by
   rw [hfB1Tabs, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-  exact tabRep_wordTabS tabRep_hfTTabs _ fun j hj => by
+  exact tabRep_wordTabS CertificateChecks.KernelLC.HeFix2329.tabRep_TT _ fun j hj => by
     rw [hfTTabs_size]
-    exact hfFour_check.2.2.2.2.1 i hi j hj
+    exact CertificateChecks.KernelLC.HeFix4.facts.2.2.2.2.1 i hi j hj
 
 @[expose] def hfB1 : Subgroup (Equiv.Perm (Fin 8330)) := closure {hfB 0, hfB 1}
 
 theorem hfB1_facts : hfB1 ≤ hfT ∧ Nat.card hfB1 = 4 ∧ ∀ x ∈ hfB1, x * x = 1 := by
-  obtain ⟨-, -, -, -, -, -, h00, h11, h01, h0, h1, h10, -⟩ := hfFour_check
+  obtain ⟨-, -, -, -, -, -, h00, h11, h01, h0, h1, h10, -⟩ := CertificateChecks.KernelLC.HeFix4.facts
   have t0 := tabRep_hfB (i := 0) (by norm_num)
   have t1 := tabRep_hfB (i := 1) (by norm_num)
   obtain ⟨-, hsq, hcard⟩ := klein_closure (((t0.comp t0).eq_iff TabRep.idTab).1 h00)
@@ -90,7 +93,7 @@ theorem hfB1_facts : hfB1 ≤ hfT ∧ Nat.card hfB1 = 4 ∧ ∀ x ∈ hfB1, x * 
 
 theorem rep_heStrong_inv {j : ℕ} (hj : j < 9) :
     Rep 8330 (invCand 8330 (heStrong j)) (heStrongPerm j)⁻¹ :=
-  rep_inv_of_isInvA (rep_heStrong hj) (hfFour_check.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj)
+  rep_inv_of_isInvA (rep_heStrong hj) (CertificateChecks.KernelLC.HeFix4.facts.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj)
 
 theorem rep_hfConjK {s : Tab} {g : Equiv.Perm (Fin 8330)} (hs : Rep 8330 s g) :
     Rep 8330 (hfConjK s) (hfK * g * hfK⁻¹) :=
@@ -98,7 +101,7 @@ theorem rep_hfConjK {s : Tab} {g : Equiv.Perm (Fin 8330)} (hs : Rep 8330 s g) :
 
 theorem conj_mem_normalizer_hfB1 {j : ℕ} (hj : j ∈ heStabIdx) :
     hfK * heStrongPerm j * hfK⁻¹ ∈ normalizer (hfB1 : Set (Equiv.Perm (Fin 8330))) := by
-  obtain ⟨hj9, hconj⟩ := hfFour_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj
+  obtain ⟨hj9, hconj⟩ := CertificateChecks.KernelLC.HeFix4.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj
   set σ := hfK * heStrongPerm j * hfK⁻¹
   have hσ : Rep 8330 (hfConjK (heStrong j)) σ := rep_hfConjK (rep_heStrong hj9)
   have hσi : Rep 8330 (hfConjK (invCand 8330 (heStrong j))) σ⁻¹ := by
@@ -109,7 +112,7 @@ theorem conj_mem_normalizer_hfB1 {j : ℕ} (hj : j ∈ heStabIdx) :
     have hmem := hconj i hi
     have hrep : TabRep (comp 8330 (comp 8330 (hfConjK (heStrong j)) hfB1Tabs[i]!)
         (hfConjK (invCand 8330 (heStrong j)))) (σ * hfB i * σ⁻¹) :=
-      tabRep_comp_of_rep (rep_comp hσ (tabRep_hfB hi).2) hσi
+      Sporadic.SuzRecog.C1Model.tabRep_comp' (rep_comp hσ (tabRep_hfB hi).2) hσi
     have t0 := tabRep_hfB (i := 0) (by norm_num)
     have t1 := tabRep_hfB (i := 1) (by norm_num)
     have hb0 : hfB 0 ∈ hfB1 := subset_closure (by simp)
@@ -146,7 +149,7 @@ theorem mem_levelGenerators_one {s : Equiv.Perm (Fin 8330)} (hs : s ∈ heChain.
   obtain ⟨⟨j, hj⟩, hjs⟩ := hmem
   dsimp only at hjs
   subst hjs
-  refine ⟨j, hfFour_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj ?_, rfl⟩
+  refine ⟨j, CertificateChecks.KernelLC.HeFix4.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj ?_, rfl⟩
   have hb : heChain.base.toList.take 1 = [0] := by decide
   rw [hb, List.all_cons, List.all_nil, Bool.and_true, decide_eq_true_eq] at hfix
   have := rep_heStrong hj 0
@@ -178,12 +181,12 @@ theorem stab_le_normalizer_hfB1 {p : Equiv.Perm (Fin 8330)} (hp : p ∈ heP) (hp
 
 @[expose] def hfE2 : Equiv.Perm (Fin 8330) := (hfE2Word.map hfTL).prod
 
-theorem hfE2_mem : hfE2 ∈ hfT := hfWord_mem hfFour_check.2.2.2.2.2.1
+theorem hfE2_mem : hfE2 ∈ hfT := hfWord_mem CertificateChecks.KernelLC.HeFix4.facts.2.2.2.2.2.1
 
 theorem tabRep_hfE2 : TabRep hfE2Tab hfE2 :=
-  tabRep_wordTabS tabRep_hfTTabs _ fun j hj => by
+  tabRep_wordTabS CertificateChecks.KernelLC.HeFix2329.tabRep_TT _ fun j hj => by
     rw [hfTTabs_size]
-    exact hfFour_check.2.2.2.2.2.1 j hj
+    exact CertificateChecks.KernelLC.HeFix4.facts.2.2.2.2.2.1 j hj
 
 @[expose] def hfB2 : Subgroup (Equiv.Perm (Fin 8330)) := closure {heT1P, hfE2}
 
@@ -194,7 +197,7 @@ theorem hfT_le_centralizer : ∀ t ∈ hfT, t * heT1P = heT1P * t := by
 
 theorem hfB2_facts : hfB2 ≤ hfT ∧ Nat.card hfB2 = 4 ∧ (∀ x ∈ hfB2, x * x = 1) ∧
     hfT ≤ normalizer (hfB2 : Set (Equiv.Perm (Fin 8330))) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hee, he1, het, hgen, -⟩ := hfFour_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hee, he1, het, hgen, -⟩ := CertificateChecks.KernelLC.HeFix4.facts
   have te := tabRep_hfE2
   have tt := tabRep_of_rep rep_heT1 hfSylow_check.2.1
   have ht1 : heT1P * heT1P = 1 := by rw [← pow_two, ← orderOf_heT1P, pow_orderOf_eq_one]
@@ -215,7 +218,7 @@ theorem hfB2_facts : hfB2 ≤ hfT ∧ Nat.card hfB2 = 4 ∧ (∀ x ∈ hfB2, x *
     rintro _ ⟨g, hg, rfl⟩
     have hg5 : g < 5 := hfTTabs_size ▸ hg
     obtain ⟨hinv, hconj⟩ := hgen g hg5
-    have tg := tabRep_hfTTabs g hg
+    have tg := CertificateChecks.KernelLC.HeFix2329.tabRep_TT g hg
     have tgi : Rep 8330 (invCand 8330 hfTTabs[g]!) (hfTL g)⁻¹ := rep_inv_of_isInvA tg.2 hinv
     have hgT : hfTL g ∈ hfT := hfTL_mem_hfT hg5
     have hb1 : heT1P ∈ hfB2 := subset_closure (by simp)
@@ -229,7 +232,7 @@ theorem hfB2_facts : hfB2 ≤ hfT ∧ Nat.card hfB2 = 4 ∧ (∀ x ∈ hfB2, x *
         exact hb1
       · have hrep : TabRep (comp 8330 (comp 8330 hfTTabs[g]! hfE2Tab) (invCand 8330 hfTTabs[g]!))
             (hfTL g * hfE2 * (hfTL g)⁻¹) :=
-          tabRep_comp_of_rep (rep_comp tg.2 te.2) tgi
+          Sporadic.SuzRecog.C1Model.tabRep_comp' (rep_comp tg.2 te.2) tgi
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hconj
         rcases hconj with h | h
         · rw [(hrep.eq_iff te).1 h]; exact hbe
@@ -280,7 +283,7 @@ theorem rep_hfOrbGens : ∀ i < hfOrbGens.size, Rep 8330 hfOrbGens[i]! (hfOrbL i
       simp only [hlen]
       rw [getElem!_pos _ (i - 8) (by rw [hfTTabs_size]; omega)]
     rw [e]
-    exact (tabRep_hfTTabs (i - 8) (by rw [hfTTabs_size]; omega)).2
+    exact (CertificateChecks.KernelLC.HeFix2329.tabRep_TT (i - 8) (by rw [hfTTabs_size]; omega)).2
 
 theorem hfFour_gen :
     (⨆ (B : Subgroup (Equiv.Perm (Fin 8330))) (_ : B ≤ hfT) (_ : Nat.card B = 4)
@@ -298,7 +301,7 @@ theorem hfFour_gen :
   have hstab : ∀ p ∈ heP, p 7750 = 7750 → p ∈ M := fun p hp hpω =>
     hterm _ hB1T hB1c hB1s (mem_inf.2 ⟨hp, stab_le_normalizer_hfB1 hp hpω⟩)
   have hTM : hfT ≤ M := fun t ht =>
-    hterm _ hB2T hB2c hB2s (mem_inf.2 ⟨hfT_le_heP ht, hTN ht⟩)
+    hterm _ hB2T hB2c hB2s (mem_inf.2 ⟨CertificateChecks.KernelLC.HeFix2329.T_le_heP ht, hTN ht⟩)
   have hgens : ∀ i < hfOrbGens.size, hfOrbL i ∈ M := by
     intro i hi
     have hi13 : i < 13 := hfOrbGens_size ▸ hi
@@ -314,7 +317,7 @@ theorem hfFour_gen :
         show hfK⁻¹ (hfK 0) = 0 by simp, hfix]
     · exact hTM (hfTL_mem_hfT (by omega))
   have htrans := hfPointTreeOK_spec rep_hfOrbGens hgens (root := 7750)
-    hfFour_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+    CertificateChecks.KernelLC.HeFix4.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   refine le_antisymm hMle fun p hp => ?_
   obtain ⟨g, hgM, hg⟩ := htrans (p 7750)
   have h1 : g⁻¹ * p ∈ M := hstab _ (heP.mul_mem (heP.inv_mem (hMle hgM)) hp) (by

@@ -57,18 +57,6 @@ theorem exists_decomp (hA : Asc81bHyp M S) (hSM : S ≤ M) (hr : r = 3 ∨ 5 ≤
     group
 
 omit [Finite G] in
-theorem characteristic_commutator_subgroupOf {P E : Subgroup G} (hEP : E ≤ P)
-    (hE : (E.subgroupOf P).Characteristic) : ((⁅E, P⁆).subgroupOf P).Characteristic := by
-  have h : (⁅E, P⁆).subgroupOf P = ⁅E.subgroupOf P, (⊤ : Subgroup P)⁆ := by
-    have hmap : ⁅E.subgroupOf P, (⊤ : Subgroup P)⁆.map P.subtype = ⁅E, P⁆ := by
-      rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hEP,
-        ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    rw [← hmap, Subgroup.subgroupOf,
-      Subgroup.comap_map_eq_self_of_injective P.subtype_injective]
-  rw [h]
-  infer_instance
-
-omit [Finite G] in
 theorem mem_normalizer_of_char_commute {C : Subgroup G} (hA : Asc81bHyp M S) (hCS : C ≤ S)
     (hCne : C ≠ ⊥) (hCchar : (C.subgroupOf S).Characteristic) {g : G} (hgM : g ∈ M)
     (hgC : ∀ c ∈ C, g * c * g⁻¹ = c) : g ∈ Subgroup.normalizer (S : Set G) := by

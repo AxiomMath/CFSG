@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TWCentAux
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
 public import CFSG.LocalAnalysis.EvenSmallLie.Setup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -28,7 +33,7 @@ theorem seitz_eq_of_orderOf_eq_two_of_cyclic_sylow {H : Type*} [Group H] [Finite
     exact ha
   have h2t : IsPGroup 2 (zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht2, pow_one])
-  exact CFSG.ComponentClassification.M12Cover.CyclicKernel.eq_of_orderOf_eq_two_of_isCyclic
+  exact LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic
     ((Sylow.equiv S P).isCyclic.1 hS) (hxP (mem_zpowers x))
     (h2t.le_sylow_of_normal P (mem_zpowers t)) hx ht2
 
@@ -45,7 +50,7 @@ theorem seitz_center_facts (hL : standardComponentIsStandard L)
   obtain ⟨S, hS⟩ := hcyc
   obtain ⟨z, hzZ, rfl⟩ := htZ
   have ht' : orderOf (z : G) = 2 := ht
-  have htC : (z : G) ∈ centralizer (L : Set G) := mem_centralizer_of_mem_center hzZ
+  have htC : (z : G) ∈ centralizer (L : Set G) := Goldschmidt.coe_mem_centralizer_of_mem_center hzZ
   have hcen : (⟨z, htC⟩ : centralizer (L : Set G)) ∈ center (centralizer (L : Set G)) := by
     rw [mem_center_iff]
     intro c
@@ -69,7 +74,7 @@ theorem seitz_center_facts (hL : standardComponentIsStandard L)
 omit [Finite G] in
 theorem seitz_commutator_sup_le_sup {K N : Subgroup G} (hKL : K ≤ centralizer (L : Set G))
     (hKK : ⁅K, K⁆ ≤ N) : ⁅L ⊔ K, L ⊔ K⁆ ≤ L ⊔ N := by
-  have h := (CFSG.StandardType.GGL48TW.Cent.commutator_sup_le_of_le_normalizer (A := K) (N := L)
+  have h := (s38d_commutator_sup_le (A := K) (N := L)
     (hKL.trans (Subgroup.centralizer_le_normalizer _))).trans (sup_le_sup hKK le_rfl)
   simpa only [sup_comm] using h
 
@@ -190,13 +195,6 @@ theorem seitz_commute_of_unique_involution {t c l r x : G}
     _ = r₁ * x := by rw [h0, one_mul]
 
 namespace Setup
-
-theorem congr_conj {A B : Type*} [Group A] [Group B] (ι : A ≃* B) (a : A) :
-    MulAut.congr ι (MulAut.conj a) = MulAut.conj (ι a) := by
-  ext b
-  obtain ⟨a', rfl⟩ := ι.surjective b
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-    MulAut.conj_apply, map_mul, map_inv]
 
 end Setup
 

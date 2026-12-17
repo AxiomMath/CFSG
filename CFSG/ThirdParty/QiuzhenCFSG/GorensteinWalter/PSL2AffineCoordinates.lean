@@ -201,3 +201,17 @@ public theorem exists_psl2_smul_affine_eq_mul_of_fixes_infinity_zero
       h10, h01, h11, sq, h00, mul_assoc]
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.SL2Modules
+open scoped MatrixGroups LinearAlgebra.Projectivization
+open CFSG.GorensteinWalter
+variable {k : Type*} [Field k] [Fintype k]
+
+omit [Fintype k] in
+public theorem infinity_ne_zero : psl2ProjectiveInfinity k ≠ psl2ProjectiveZero k := by
+  rw [← psl2AffinePoint_zero]
+  exact (psl2AffinePoint_ne_infinity (0 : k)).symm
+
+end CFSG.QuasithinUnique.Setup.SL2Modules

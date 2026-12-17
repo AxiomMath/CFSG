@@ -46,7 +46,7 @@ theorem mem_scriptY4_L (h135 : Item135Simple) (h142 : Concl142R) (h1510 : Item15
     Sec16.eq_oPrimeResidualOf_of_isSimpleGroup (Sec6.isPerfect_of_mem_thetaComponentsAt hLc)
       hsimp h3,
     le_antisymm hLΔ (delta_le L), h135 G A c L h.toSec13Data (Or.inl ⟨p, e, hp, he, hiso⟩)⟩
-  refine centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian h.toSec13Data.ne_one ?_
+  refine AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian h.toSec13Data.ne_one ?_
   rw [eq_top_iff, ← htop]
   exact h.toSec13Data.le_centralizer
 

@@ -44,16 +44,12 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -61,7 +57,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -70,10 +65,7 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3124
 public import Certificates.Certificate3125
@@ -100,22 +92,20 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Monster.B.TwoA.Amalgam.NativeChain
 
 public noncomputable section
 
@@ -341,13 +331,6 @@ theorem triPerm_isTriB
   · exact e0
   · exact e2
 
-theorem perm_fin_three_cases (σ : Equiv.Perm (Fin 3)) :
-    σ = 1 ∨ σ = Equiv.swap 1 2 ∨ σ = Equiv.swap 0 1 ∨ σ = Equiv.swap 1 2 * Equiv.swap 0 1 ∨
-      σ = Equiv.swap 0 1 * Equiv.swap 1 2 ∨
-      σ = Equiv.swap 1 2 * Equiv.swap 0 1 * Equiv.swap 1 2 := by
-  revert σ
-  decide
-
 theorem triPerm_surjective
     (j : Fin 2) : Function.Surjective (triPerm j) := by
   obtain ⟨a, ha⟩ := exists_isTriA j
@@ -357,7 +340,7 @@ theorem triPerm_surjective
   have hA : triPerm j A = Equiv.swap 1 2 := triPerm_isTriA ha
   have hB : triPerm j B = Equiv.swap 0 1 := triPerm_isTriB hb
   intro σ
-  rcases perm_fin_three_cases σ with rfl | rfl | rfl | rfl | rfl | rfl
+  rcases perm_three_cases σ with rfl | rfl | rfl | rfl | rfl | rfl
   · exact ⟨1, map_one _⟩
   · exact ⟨A, hA⟩
   · exact ⟨B, hB⟩
@@ -421,14 +404,6 @@ theorem triPerm_two_of_mem_cEdgeStab
     · exact cw0_ne_cu j h.symm
   · rfl
 
-theorem perm_fin_three_fix_zero :
-    ∀ σ : Equiv.Perm (Fin 3), σ 0 = 0 → σ = 1 ∨ σ = Equiv.swap 1 2 := by
-  decide
-
-theorem perm_fin_three_fix_two :
-    ∀ σ : Equiv.Perm (Fin 3), σ 2 = 2 → σ = 1 ∨ σ = Equiv.swap 0 1 := by
-  decide
-
 theorem perm_fin_three_fix_zero_two :
     ∀ σ : Equiv.Perm (Fin 3), σ 0 = 0 → σ 2 = 2 → σ = 1 := by
   decide
@@ -440,7 +415,7 @@ theorem triStab_inf_vStab
   · rintro s ⟨hsT, hsv⟩
     let S : triStab j := ⟨s, hsT⟩
     let A : triStab j := ⟨a, mem_triStab_of_isTriA ha⟩
-    rcases perm_fin_three_fix_zero (triPerm j S) ((mem_vStab_iff_triPerm S).1 hsv) with h | h
+    rcases CFSG.Monster.B.TwoA.perm_three_fix_zero (triPerm j S) ((mem_vStab_iff_triPerm S).1 hsv) with h | h
     · exact Subgroup.mem_sup_left (mem_triKer_of_triPerm_eq_one h)
     · have h1 : triPerm j (S * A⁻¹) = 1 := by
         rw [map_mul, map_inv, h, triPerm_isTriA ha, mul_inv_cancel]
@@ -573,10 +548,6 @@ theorem natCard_triStab
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (triKer_le_triStab j)).toEquiv
   rw [h1, h2, h3]
 
-theorem clabelS_inv
-    (v : CVert) : (clabelS v)⁻¹ = clabelS v :=
-  inv_eq_of_mul_eq_one_right (clabelS_mul_self' v)
-
 theorem commute_clabelS_iff
     (v : CVert) (s : Shat) :
     s * clabelS v = clabelS v * s ↔ cvMul v s = v := by
@@ -589,12 +560,12 @@ theorem cvMul_clabelS_self
 
 theorem cvMul_clabelS_clabelS
     (w x : CVert) : cvMul (cvMul w (clabelS x)) (clabelS x) = w := by
-  rw [← cvMul_mul, clabelS_mul_self', cvMul_one]
+  rw [← cvMul_mul, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, cvMul_one]
 
 theorem clabelS_label_swap
     (w x : CVert) :
     clabelS (cvMul w (clabelS x)) = clabelS x * clabelS w * clabelS x := by
-  rw [clabelS_cvMul, clabelS_inv]
+  rw [Amalgam.clabelS_cvMul, HardMathSupport.Dickson.I271.TabBThreeTri.inv_clabelS]
 
 theorem cvMul_label_swap_fix
     {w x : CVert} {s : Shat} (hw : cvMul w s = w)
@@ -613,7 +584,7 @@ theorem cvMul_clabelS_of_dist_three
 
 theorem mul_clabelS_mul_cancel
     (v : CVert) (t : Shat) : clabelS v * (clabelS v * t) = t := by
-  rw [← mul_assoc, clabelS_mul_self', one_mul]
+  rw [← mul_assoc, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]
 
 theorem pow_four_of_label_swap
     {w x : CVert} (hwu : cgraph.Adj w (cvMul w (clabelS x))) :
@@ -631,7 +602,7 @@ theorem pow_four_of_label_swap
           (clabelS x * clabelS w * clabelS x) := by group
     _ = clabelS w * (clabelS w * (clabelS x * clabelS w * clabelS x)) *
           (clabelS x * clabelS w * clabelS x) := by rw [← hc]
-    _ = 1 := by simp only [mul_assoc, mul_clabelS_mul_cancel, clabelS_mul_self']
+    _ = 1 := by simp only [mul_assoc, mul_clabelS_mul_cancel, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS]
 
 theorem mem_sphereFour_of_label_swap
     {v w x : CVert} (hvw : cgraph.Adj v w)
@@ -755,7 +726,7 @@ theorem triType_eq_44352_of_label_swap
     have h4 : (clabel w * clabel y) ^ 4 = 1 := congrArg Subtype.val (pow_four_of_label_swap hwu)
     have h4' : (clabel y * clabel w) ^ 4 = 1 := by
       have e : clabel y * clabel w = (clabel y) * (clabel w * clabel y) * (clabel y)⁻¹ := by
-        have hy2 : clabel y * clabel y = 1 := congrArg Subtype.val (clabelS_mul_self' y)
+        have hy2 : clabel y * clabel y = 1 := congrArg Subtype.val (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS y)
         rw [← mul_assoc, mul_assoc, inv_eq_of_mul_eq_one_right hy2, hy2, mul_one]
       rw [e, conj_pow, h4, mul_one, mul_inv_cancel]
     have hdvd : lblOrd y w ∣ 4 := orderOf_dvd_of_pow_eq_one h4'
@@ -793,7 +764,7 @@ theorem adj_label_swap_of_orderOf
   have hord2 : lblOrd w u = 2 := orderOf_eq_prime h2 h1
   have hne : w ≠ u := fun e => h1 (by
     rw [← e]
-    exact congrArg Subtype.val (clabelS_mul_self' w))
+    exact congrArg Subtype.val (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w))
   by_contra hna
   have hd : cgraph.dist w u = 2 := cgraph_dist_eq_two_iff.2 ⟨hne, hna, v, hvw.symm, hvu⟩
   rcases labelThree_or_labelFour_of_dist exists_rootModel hd with h | h
@@ -803,7 +774,7 @@ theorem adj_label_swap_of_orderOf
 theorem label_swap_cvMul
     {w x : CVert} {t : Shat} (htw : cvMul w t = w) :
     cvMul w (clabelS (cvMul x t)) = cvMul (cvMul w (clabelS x)) t := by
-  rw [clabelS_cvMul, cvMul_mul, cvMul_mul, cvMul_inv_eq_of_cvMul_eq htw]
+  rw [Amalgam.clabelS_cvMul, cvMul_mul, cvMul_mul, cvMul_inv_eq_of_cvMul_eq htw]
 
 theorem exists_label_swap_of_triType_1782
     {v w u : CVert} (h : IsCTriangle v w u)
@@ -843,7 +814,7 @@ theorem exists_label_swap_of_triType_44352
     rw [← hsw]
     exact sphereFour_cvMul hw₁.2 s
   have hord : orderOf (clabel w * clabel (cvMul y₁ s)) = 4 := by
-    rw [orderOf_mul_comm']
+    rw [burnsideF4n_orderOf_mul_comm]
     exact (native_coset_graph_order_four_common_neighbors.1 _ w hwy₀).1
   have hwu₀ := adj_label_swap_of_orderOf h.1 (cvMul_clabelS_of_dist_three hy₀) hord
   obtain ⟨hT₀, ht₀⟩ := triType_eq_44352_of_label_swap h.1 hy₀ hwu₀
@@ -906,7 +877,7 @@ theorem not_isTriA_dist_three
 
 theorem clabel_mul_clabel
     (v : CVert) : clabel v * clabel v = 1 :=
-  congrArg Subtype.val (clabelS_mul_self' v)
+  congrArg Subtype.val (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS v)
 
 theorem sq_clabel_of_mem_cPi
     {y y' : CVert} {s : Shat} (hy : y ∈ cPi s) (hy' : y' ∈ cPi s)
@@ -1120,7 +1091,7 @@ theorem triLab_le_center
     triLab j ≤ (Subgroup.center (triKer j)).map (triKer j).subtype := by
   have key : ∀ {y : CVert}, clabelS y ∈ triKer j → (∀ g ∈ triKer j, cvMul y g = y) →
       clabelS y ∈ (Subgroup.center (triKer j)).map (triKer j).subtype := fun hy hfix =>
-    CFSG.Monster.mem_map_center_iff.2 ⟨hy, fun g hg => (commute_clabelS_iff _ g).2 (hfix g hg)⟩
+    Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hy, fun g hg => (commute_clabelS_iff _ g).2 (hfix g hg)⟩
   rw [Subgroup.closure_le]
   rintro _ (rfl | rfl | rfl)
   · exact key (clabelS_cv0_mem_triKer j) fun g hg => mem_vStab.1 hg.1.1
@@ -1152,6 +1123,7 @@ theorem eq_one_of_wAct_eq
     rw [coe_kvGL]
     ext i j
     rw [kvMat_apply, h, Module.Basis.repr_self, Matrix.one_apply, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have hG : kvGL Co2.qbWBasis k = 1 := Units.ext hM
   apply Co2Catalog.phiHom_injective
   rw [map_one, Co2Catalog.phiHom, MonoidHom.comp_apply, MonoidHom.comp_apply, hG, map_one,
@@ -1258,7 +1230,7 @@ theorem frame_center_zero
       ∀ q : Ehat, bV (psiW C) (psiW q) = 0 → bV (psiW E) (psiW q) = 0 →
         (q : Dfull) * ((s : Dfull) * z * (s : Dfull)⁻¹) =
           ((s : Dfull) * z * (s : Dfull)⁻¹) * q := by
-  obtain ⟨hzK, hzc⟩ := CFSG.Monster.mem_map_center_iff.1 hz
+  obtain ⟨hzK, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hz
   set σ : Dfull := (s : Dfull) with hσ
   have hzw : (z : Dfull) * clabel cw0 = clabel cw0 * z :=
     (commute_clabel_iff cw0 z).2 (mem_vStab.1 hzK.1.2)
@@ -1407,11 +1379,6 @@ theorem center_triKer_zero :
   (if i then clabelS cv0 else 1) * (if j then clabelS cw0 else 1) *
     (if k then clabelS (cu t) else 1)
 
-theorem commute_clabelS_of_adj
-    {v w : CVert} (h : cgraph.Adj v w) :
-    Commute (clabelS v) (clabelS w) :=
-  Subtype.ext (clabel_comm_of_adj h)
-
 theorem commute_ite {x y : Shat} (h : Commute x y) (i j : Bool) :
     Commute (if i then x else 1) (if j then y else 1) := by
   cases i <;> cases j
@@ -1434,12 +1401,12 @@ theorem mul_mul_mul_mul_mul {x y z x' y' z' : Shat} (h1 : Commute z x') (h2 : Co
 theorem triElt_mul
     (t : Fin 2) (i j k i' j' k' : Bool) :
     triElt t i j k * triElt t i' j' k' = triElt t (i ^^ i') (j ^^ j') (k ^^ k') := by
-  have hvw := commute_clabelS_of_adj cgraph_adj_cv0_cw0
-  have hvu := commute_clabelS_of_adj (cgraph_adj_cu t).1
-  have hwu := commute_clabelS_of_adj (cgraph_adj_cu t).2
+  have hvw := CTIB.commute_clabelS_of_adj cgraph_adj_cv0_cw0
+  have hvu := CTIB.commute_clabelS_of_adj (cgraph_adj_cu t).1
+  have hwu := CTIB.commute_clabelS_of_adj (cgraph_adj_cu t).2
   rw [triElt, triElt, triElt, mul_mul_mul_mul_mul (commute_ite hvu.symm k i')
-    (commute_ite hvw.symm j i') (commute_ite hwu.symm k j'), ite_mul_ite (clabelS_mul_self' _),
-    ite_mul_ite (clabelS_mul_self' _), ite_mul_ite (clabelS_mul_self' _)]
+    (commute_ite hvw.symm j i') (commute_ite hwu.symm k j'), ite_mul_ite (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS _),
+    ite_mul_ite (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS _), ite_mul_ite (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS _)]
 
 theorem triElt_false
     (t : Fin 2) : triElt t false false false = 1 := by
@@ -1490,10 +1457,6 @@ theorem mem_triLab_iff
     obtain ⟨i, j, k, rfl⟩ := hx
     exact ⟨i, j, k, inv_eq_of_mul_eq_one_right (triElt_mul_self t i j k)⟩
 
-theorem clabelS_injective :
-    Function.Injective clabelS := fun _ _ h =>
-  native_global_label_bijection_and_full_vertex_centralizer.1 (congrArg Subtype.val h)
-
 theorem clabelS_cu_ne_mul
     (t : Fin 2) : clabelS (cu t) ≠ clabelS cv0 * clabelS cw0 := by
   intro h
@@ -1524,14 +1487,14 @@ theorem triElt_eq_one
     Bool.false_eq_true, and_self, and_true, true_and] at h ⊢
   · exact (clabelS_ne_one _ h).elim
   · exact (clabelS_ne_one _ h).elim
-  · exact (cw0_ne_cu t (clabelS_injective (hinv h (clabelS_mul_self' _)))).elim
+  · exact (cw0_ne_cu t (Existence.clabelS_injective (hinv h (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS _)))).elim
   · exact (clabelS_ne_one _ h).elim
-  · exact (cv0_ne_cu t (clabelS_injective (hinv h (clabelS_mul_self' _)))).elim
-  · exact (cv0_ne_cw0 (clabelS_injective (hinv h (clabelS_mul_self' _)))).elim
+  · exact (cv0_ne_cu t (Existence.clabelS_injective (hinv h (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS _)))).elim
+  · exact (cv0_ne_cw0 (Existence.clabelS_injective (hinv h (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS _)))).elim
   · refine (clabelS_cu_ne_mul t ?_).elim
-    have hvw := commute_clabelS_of_adj cgraph_adj_cv0_cw0
+    have hvw := CTIB.commute_clabelS_of_adj cgraph_adj_cv0_cw0
     rw [← inv_eq_of_mul_eq_one_right h, mul_inv_rev, inv_eq_of_mul_eq_one_right
-      (clabelS_mul_self' cv0), inv_eq_of_mul_eq_one_right (clabelS_mul_self' cw0), hvw.eq]
+      (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS cv0), inv_eq_of_mul_eq_one_right (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS cw0), hvw.eq]
 
 theorem triElt_injective
     {t : Fin 2} {i j k i' j' k' : Bool}
@@ -1575,16 +1538,16 @@ theorem fixed_triLab
     (hz : z ∈ triLab t) (hza : a⁻¹ * z * a = z) (hzb : b⁻¹ * z * b = z) :
     z = 1 ∨ z = clabelS cv0 * clabelS cw0 * clabelS (cu t) := by
   obtain ⟨i, j, k, rfl⟩ := mem_triLab_iff.1 hz
-  have hvw := commute_clabelS_of_adj cgraph_adj_cv0_cw0
-  have hvu := commute_clabelS_of_adj (cgraph_adj_cu t).1
-  have hwu := commute_clabelS_of_adj (cgraph_adj_cu t).2
+  have hvw := CTIB.commute_clabelS_of_adj cgraph_adj_cv0_cw0
+  have hvu := CTIB.commute_clabelS_of_adj (cgraph_adj_cu t).1
+  have hwu := CTIB.commute_clabelS_of_adj (cgraph_adj_cu t).2
   have ha' : a⁻¹ * triElt t i j k * a = triElt t i k j := by
-    rw [conj_triElt (conj_ite (by rw [← clabelS_cvMul, ha.1])) (conj_ite (by
-      rw [← clabelS_cvMul, ha.2.1])) (conj_ite (by rw [← clabelS_cvMul, ha.2.2])), triElt,
+    rw [conj_triElt (conj_ite (by rw [← Amalgam.clabelS_cvMul, ha.1])) (conj_ite (by
+      rw [← Amalgam.clabelS_cvMul, ha.2.1])) (conj_ite (by rw [← Amalgam.clabelS_cvMul, ha.2.2])), triElt,
       mul_assoc, (commute_ite hwu.symm j k).eq, ← mul_assoc]
   have hb' : b⁻¹ * triElt t i j k * b = triElt t j i k := by
-    rw [conj_triElt (conj_ite (by rw [← clabelS_cvMul, hb.1])) (conj_ite (by
-      rw [← clabelS_cvMul, hb.2.1])) (conj_ite (by rw [← clabelS_cvMul, hb.2.2])), triElt,
+    rw [conj_triElt (conj_ite (by rw [← Amalgam.clabelS_cvMul, hb.1])) (conj_ite (by
+      rw [← Amalgam.clabelS_cvMul, hb.2.1])) (conj_ite (by rw [← Amalgam.clabelS_cvMul, hb.2.2])), triElt,
       (commute_ite hvw.symm i j).eq]
   rw [ha'] at hza
   rw [hb'] at hzb

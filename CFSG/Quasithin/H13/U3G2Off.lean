@@ -23,7 +23,7 @@ theorem isMaxElemAbelian_le_baum [Finite G] {R A : Subgroup G} (hA : IsMaxElemAb
   have hcA : c ∈ A := by
     rw [(omegaOne_centralizer_thompsonJ R).2] at hc
     exact (mem_iInf.1 (mem_iInf.1 hc A) hA)
-  exact B2F.isElemAbelian_comm hA.2.1 ha hcA
+  exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hcA
 
 namespace HullSetting
 
@@ -37,7 +37,7 @@ theorem V_le_R₁
     (S : HullSetting G T L V z) : V ≤ pCoreOf 2 (L₁Of L S.V₁ ⊔ T) :=
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (S.hVT.trans le_sup_right)
     (sup_le (S.L₁_le.trans S.hLV) S.hTV)
-    (B2F.isPGroup_of_isElemAbelian (isElemAbelian_of_isElementaryAbelian' V))
+    (G92.isPGroup_two_of_elem (isElemAbelian_of_isElementaryAbelian' V))
 
 theorem R₁_le_T
     (S : HullSetting G T L V z) : pCoreOf 2 (L₁Of L S.V₁ ⊔ T) ≤ T :=

@@ -8,11 +8,10 @@ public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Algebra.Module.ZMod
 public import CFSG.LieType.CurtisTits.Conclusion
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
 public import Certificates.Certificate43
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -307,9 +306,9 @@ theorem P51T.hyp_of {G : Type} [Group G] [Finite G]
     | mem x hx =>
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
       rcases hx with h | h | h <;> rw [h]
-      · exact ⟨hbB 1, by rw [show b₁ = bs 1 from rfl, hcvb]; exact e_succ_zero 1 (by decide)⟩
-      · exact ⟨hbB 2, by rw [show b₂ = bs 2 from rfl, hcvb]; exact e_succ_zero 2 (by decide)⟩
-      · exact ⟨hbB 3, by rw [show b₃ = bs 3 from rfl, hcvb]; exact e_succ_zero 3 (by decide)⟩
+      · exact ⟨hbB 1, by rw [show b₁ = bs 1 from rfl, hcvb]; exact Certificates.Kernel.C899051.e_succ_zero 1 (by decide)⟩
+      · exact ⟨hbB 2, by rw [show b₂ = bs 2 from rfl, hcvb]; exact Certificates.Kernel.C899051.e_succ_zero 2 (by decide)⟩
+      · exact ⟨hbB 3, by rw [show b₃ = bs 3 from rfl, hcvb]; exact Certificates.Kernel.C899051.e_succ_zero 3 (by decide)⟩
     | one => exact ⟨B.one_mem, by rw [cvG_one]; rfl⟩
     | mul x y _ _ hx hy =>
       exact ⟨B.mul_mem hx.1 hy.1, by rw [cvG_mul β hx.1 hy.1, Pi.add_apply, hx.2, hy.2, add_zero]⟩
@@ -317,25 +316,25 @@ theorem P51T.hyp_of {G : Type} [Group G] [Finite G]
       exact ⟨B.inv_mem hx.1, by rw [cvG_inv β hx.1, Pi.neg_apply, hx.2]; exact neg_zero⟩
   refine ⟨⟨_, hρΓ n0 hn0, ?_⟩, ⟨_, hρΓ n1 hn1, ?_⟩, ⟨_, hρΓ n2 hn2, ?_⟩, ⟨_, hρΓ n3 hn3, ?_⟩,
     ?_, ?_⟩
-  · rw [coe_ρU, hmat n0 hn0 ![-e 0, e 1, e 2, e 3], T0_cols]
+  · rw [coe_ρU, hmat n0 hn0 ![-e 0, e 1, e 2, e 3], Certificates.Kernel.C899051.T0_cols]
     intro i; fin_cases i
     · change cvG β (n0 * b * n0⁻¹) = -e 0; rw [h00]; exact hcvbi 0
     · change cvG β (n0 * b₁ * n0⁻¹) = e 1; rw [h01]; exact hcvb 1
     · change cvG β (n0 * b₂ * n0⁻¹) = e 2; rw [h02]; exact hcvb 2
     · change cvG β (n0 * b₃ * n0⁻¹) = e 3; rw [h03]; exact hcvb 3
-  · rw [coe_ρU, hmat n1 hn1 ![e 0, -e 1, e 2, e 3], S1_cols]
+  · rw [coe_ρU, hmat n1 hn1 ![e 0, -e 1, e 2, e 3], Certificates.Kernel.C899051.S1_cols]
     intro i; fin_cases i
     · change cvG β (n1 * b * n1⁻¹) = e 0; rw [h10]; exact hcvb 0
     · change cvG β (n1 * b₁ * n1⁻¹) = -e 1; rw [h11]; exact hcvbi 1
     · change cvG β (n1 * b₂ * n1⁻¹) = e 2; rw [h12]; exact hcvb 2
     · change cvG β (n1 * b₃ * n1⁻¹) = e 3; rw [h13]; exact hcvb 3
-  · rw [coe_ρU, hmat n2 hn2 ![e 0, e 2, e 1, e 3], Tau_cols]
+  · rw [coe_ρU, hmat n2 hn2 ![e 0, e 2, e 1, e 3], Certificates.Kernel.C899051.Tau_cols]
     intro i; fin_cases i
     · change cvG β (n2 * b * n2⁻¹) = e 0; rw [h20]; exact hcvb 0
     · change cvG β (n2 * b₁ * n2⁻¹) = e 2; rw [h21]; exact hcvb 2
     · change cvG β (n2 * b₂ * n2⁻¹) = e 1; rw [h22]; exact hcvb 1
     · change cvG β (n2 * b₃ * n2⁻¹) = e 3; rw [h23]; exact hcvb 3
-  · rw [coe_ρU, hmat n3 hn3 ![e 0, e 2, e 3, e 1], Cyc_cols]
+  · rw [coe_ρU, hmat n3 hn3 ![e 0, e 2, e 3, e 1], Certificates.Kernel.C899051.Cyc_cols]
     intro i; fin_cases i
     · change cvG β (n3 * b * n3⁻¹) = e 0; rw [h30]; exact hcvb 0
     · change cvG β (n3 * b₁ * n3⁻¹) = e 2; rw [h31]; exact hcvb 2
@@ -407,7 +406,7 @@ theorem kf_prop51 : KF_Prop51 := by
     rintro v ⟨g, hg, rfl⟩
     obtain ⟨t, ht, htT⟩ := hyp.t0
     refine ⟨g * t, Γ.mul_mem hg ht, ?_⟩
-    rw [Units.val_mul, ← Matrix.mulVec_mulVec, htT, T0_e0, Matrix.mulVec_neg]
+    rw [Units.val_mul, ← Matrix.mulVec_mulVec, htT, Certificates.Kernel.C899051.T0_e0, Matrix.mulVec_neg]
   have hOm : ∀ m : Fin 7 → Bool, (cfgOf Γ).1 = m →
       Om Γ = ↑((nonzeroL.filter fun v => m (tab v).1).toFinset) := by
     intro m hm
@@ -433,8 +432,8 @@ theorem kf_prop51 : KF_Prop51 := by
     have himg : Lv β '' Om Γ = Lv β '' (Om Γ ∩ {v | pos v = true}) := by
       apply le_antisymm
       · rintro _ ⟨v, hv, rfl⟩
-        have hn := mem_nonzeroL _ (ne_zero_of_mem_Om hv)
-        rcases pos_or v hn with hp | hp
+        have hn := Certificates.Kernel.C899051.mem_nonzeroL _ (ne_zero_of_mem_Om hv)
+        rcases Certificates.Kernel.C899051.pos_or v hn with hp | hp
         · exact ⟨v, ⟨hv, hp⟩, rfl⟩
         · exact ⟨-v, ⟨homneg v hv, hp⟩, Lv_neg β v⟩
       · exact Set.image_mono Set.inter_subset_left
@@ -443,7 +442,7 @@ theorem kf_prop51 : KF_Prop51 := by
       rcases Lv_eq β (ne_zero_of_mem_Om hw) hvw with h | h
       · exact h.symm
       · exfalso
-        exact not_pos_and v (mem_nonzeroL _ (ne_zero_of_mem_Om hv)) ⟨hpv, h ▸ hpw⟩
+        exact Certificates.Kernel.C899051.not_pos_and v (Certificates.Kernel.C899051.mem_nonzeroL _ (ne_zero_of_mem_Om hv)) ⟨hpv, h ▸ hpw⟩
     rw [himg, hinj.ncard_image, lineCount]
     have : Om Γ ∩ {v | pos v = true} =
         ↑((nonzeroL.filter fun v => m (tab v).1 && pos v).toFinset) := by
@@ -454,7 +453,7 @@ theorem kf_prop51 : KF_Prop51 := by
   have hautm : ∀ m : Fin 7 → Bool, (m = mA ∨ m = mB ∨ m = mC ∨ m = mD ∨ m = mE) →
       (cfgOf Γ).1 = m → autOrder B = 96 * lineCount m := by
     intro m hm hcm
-    rw [haut, hcard, hOm m hcm, Set.ncard_coe_finset, vecCount m hm]
+    rw [haut, hcard, hOm m hcm, Set.ncard_coe_finset, Certificates.vecCount m hm]
     ring
   have hfromMat : ∀ A ∈ GM Γ, ∀ σ : Fin 4 → Fin 4, (∀ j, A *ᵥ e j = e (σ j)) →
       ∃ n ∈ Nor B, ∀ j, n * bs j * n⁻¹ = bs (σ j) := by
@@ -469,22 +468,22 @@ theorem kf_prop51 : KF_Prop51 := by
     intro hs
     obtain ⟨ns, hns, hs'⟩ := hfromMat _ hs ![1, 0, 2, 3] fun j => by
       fin_cases j
-      exacts [Sig01_cols.1, Sig01_cols.2.1, Sig01_cols.2.2.1, Sig01_cols.2.2.2]
+      exacts [Certificates.Kernel.C899051.Sig01_cols.1, Certificates.Kernel.C899051.Sig01_cols.2.1, Certificates.Kernel.C899051.Sig01_cols.2.2.1, Certificates.Kernel.C899051.Sig01_cols.2.2.2]
     obtain ⟨nc, hnc, hc'⟩ := hfromMat _ (cyc4_of_sig01 hyp hs) ![1, 2, 3, 0] fun j => by
       fin_cases j
-      exacts [Cyc4_cols.1, Cyc4_cols.2.1, Cyc4_cols.2.2.1, Cyc4_cols.2.2.2]
+      exacts [Certificates.Kernel.C899051.Cyc4_cols.1, Certificates.Kernel.C899051.Cyc4_cols.2.1, Certificates.Kernel.C899051.Cyc4_cols.2.2.1, Certificates.Kernel.C899051.Cyc4_cols.2.2.2]
     exact ⟨hE, hcl, ⟨n0, hn0, h00, h01, h02, h03⟩, ⟨ns, hns, hs' 0, hs' 1, hs' 2, hs' 3⟩,
       ⟨nc, hnc, hc' 0, hc' 1, hc' 2, hc' 3⟩⟩
   have hq8 : ∀ m : Fin 7 → Bool, (cfgOf Γ).1 = m → m 6 = true →
       ∃ n ∈ Nor B, n * b * n⁻¹ = b * b₁ * b₂ * b₃ := by
     intro m hm h6
     have hr : rep 6 ∈ Om Γ := by
-      rw [om_iff hyp, tab_rep, hm]
-      exact ⟨mem_nonzeroL _ (rep_ne_zero 6), h6⟩
+      rw [om_iff hyp, Certificates.Kernel.C899051.tab_rep, hm]
+      exact ⟨Certificates.Kernel.C899051.mem_nonzeroL _ (Certificates.Kernel.C899051.rep_ne_zero 6), h6⟩
     obtain ⟨g, hg, hge⟩ := hr
     obtain ⟨n, hn, hgn⟩ := hΓ g hg
     refine ⟨n, hn, ?_⟩
-    rw [hgn, hcol, rep_six] at hge
+    rw [hgn, hcol, Certificates.Kernel.C899051.rep_six] at hge
     have hm1 := B.mul_mem (B.mul_mem (hbB 0) (hbB 1)) (hbB 2)
     refine cvG_inj β (hconj n hn _ (hbB 0)) (B.mul_mem hm1 (hbB 3)) ?_
     change cvG β (n * bs 0 * n⁻¹) = cvG β (bs 0 * bs 1 * bs 2 * bs 3)
@@ -524,21 +523,38 @@ theorem kf_prop51 : KF_Prop51 := by
     · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
       rcases hx with rfl | rfl | rfl | rfl
       exacts [hmon n hn 0, hmon n hn 1, hmon n hn 2, hmon n hn 3]
-    · rw [hautm mA (Or.inl rfl) hA, lineCount_mA]
+    · rw [hautm mA (Or.inl rfl) hA, Certificates.Kernel.C899051.lineCount_mA]
     · rw [hD, hzp]
       have := hmon n hn 0
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at this ⊢
       rcases this with h | h | h | h | h | h | h | h <;> rw [show bs 0 = b from rfl] at h <;>
         rw [h] <;> simp [Subgroup.zpowers_inv]
   · right; left
-    exact ⟨hmono (sig01_of_W hyp hW), by rw [hautm mB (by simp) hB', lineCount_mB],
-      by rw [hncard mB hB', lineCount_mB], hq8 mB hB' rfl⟩
+    exact ⟨hmono (sig01_of_W hyp hW), by rw [hautm mB (by simp) hB', Certificates.Kernel.C899051.lineCount_mB],
+      by rw [hncard mB hB', Certificates.Kernel.C899051.lineCount_mB], hq8 mB hB' rfl⟩
   · right; right; left
-    exact ⟨hmono (sig01_of_W hyp hW), by rw [hautm mC (by simp) hC, lineCount_mC],
-      by rw [hncard mC hC, lineCount_mC], hq8 mC hC rfl⟩
+    exact ⟨hmono (sig01_of_W hyp hW), by rw [hautm mC (by simp) hC, Certificates.Kernel.C899051.lineCount_mC],
+      by rw [hncard mC hC, Certificates.Kernel.C899051.lineCount_mC], hq8 mC hC rfl⟩
   · right; right; right; left
-    exact ⟨by rw [hautm mD (by simp) hD, lineCount_mD], by rw [hncard mD hD, lineCount_mD]⟩
+    exact ⟨by rw [hautm mD (by simp) hD, Certificates.Kernel.C899051.lineCount_mD], by rw [hncard mD hD, Certificates.Kernel.C899051.lineCount_mD]⟩
   · right; right; right; right
-    exact ⟨by rw [hautm mE (by simp) hE', lineCount_mE], by rw [hncard mE hE', lineCount_mE]⟩
+    exact ⟨by rw [hautm mE (by simp) hE', Certificates.Kernel.C899051.lineCount_mE], by rw [hncard mE hE', Certificates.Kernel.C899051.lineCount_mE]⟩
 
 end CFSG.RankThree.PartTwo.Sec21.FF81
+
+namespace CFSG.StandardType.GGFF.Setting
+open CFSG.RankThree.PartTwo.Sec21.FF81
+open CFSG.RankThree.PartTwo.Sec21.FF81.P51T
+open CFSG.RankThree.PartTwo.Sec21.FF81.P51
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem cvG_pow' {B : Subgroup G} [IsElementaryAbelian 3 B]
+    (β : Module.Basis (Fin 4) (ZMod 3) (Additive B)) {g : G} (hg : g ∈ B) (k : ℕ) :
+    cvG β (g ^ k) = k • cvG β g := by
+  induction k with
+  | zero => rw [pow_zero, zero_smul, cvG_one]
+  | succ k ih => rw [pow_succ, cvG_mul β (B.pow_mem hg k) hg, ih, succ_nsmul]
+
+end CFSG.StandardType.GGFF.Setting

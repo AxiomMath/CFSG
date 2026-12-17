@@ -72,10 +72,10 @@ private theorem a4_order_three_iff_cycleType
     have hsum' : (g : Equiv.Perm (Fin 4)).cycleType.sum ≤ 4 := by
       calc
         (g : Equiv.Perm (Fin 4)).cycleType.sum =
-            (g : Equiv.Perm (Fin 4)).support.card :=
+            (g : Equiv.Perm (Fin 4)).supportFinset.card :=
           Equiv.Perm.sum_cycleType (g : Equiv.Perm (Fin 4))
         _ ≤ Fintype.card (Fin 4) :=
-          (g : Equiv.Perm (Fin 4)).support.card_le_univ
+          (g : Equiv.Perm (Fin 4)).supportFinset.card_le_univ
         _ = 4 := by simp
     have hsum : 3 * (n + 1) ≤ 4 := by
       rw [hn, Multiset.sum_replicate] at hsum'

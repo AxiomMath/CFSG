@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Lie
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -91,7 +93,7 @@ theorem le_M_of_solvable (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact)
       simpa using this
     exact d.mem_M_of_mem_KT hI kf1 h23 ht₀ ht₀K hy.2 (hact y hy) (hact _ hyt)
   intro h hh
-  obtain ⟨y, hy, t, ht, rfl⟩ := exists_mul_of_mem_sup_ch625 hTKT (hH₂ hh)
+  obtain ⟨y, hy, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTKT (hH₂ hh)
   have hyY : y ∈ Y := by
     refine ⟨?_, hy⟩
     have e : y = (y * t) * t⁻¹ := by group

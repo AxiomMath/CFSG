@@ -120,7 +120,7 @@ private theorem d34_two (hD : HypD31 M Mp T V) :
 private theorem d34_semisimple_top (hD : HypD31 M Mp T V) : semisimpleTilde Mp ⊤ := by
   have h := d34_core hD
   have hgen : (⊤ : Subgroup W) = ⨆ t ∈ M, t • V := by
-    simp_rw [RonanD34.smul_eq_map]
+    simp_rw [s1611e3_smul_eq_map]
     exact h.gen.symm
   exact RonanD34.semisimple_tilde_of_orbit (X := Mp) (T := M) (S := ⊤) (I := V) h.Mp_normal
     (fun _ _ _ _ => trivial) h.irr hgen
@@ -129,7 +129,7 @@ private theorem d34_semisimple_orbSup (hD : HypD31 M Mp T V) :
     semisimpleTilde Mp (orbSup T V) := by
   have h := d34_core hD
   have hgen : orbSup T V = ⨆ t ∈ T, t • V := by
-    simp_rw [RonanD34.smul_eq_map]
+    simp_rw [s1611e3_smul_eq_map]
     rfl
   exact RonanD34.semisimple_tilde_of_orbit (X := Mp) (T := T) (S := orbSup T V) (I := V)
     h.T_le_normalizer (fun t ht w hw => mem_orbSup_of_mem_map ht hw)
@@ -138,23 +138,23 @@ private theorem d34_semisimple_orbSup (hD : HypD31 M Mp T V) :
 private theorem d34_trans_top (hD : HypD31 M Mp T V) : TransOnHomComps Mp M ⊤ := by
   have h := d34_core hD
   have hgen : (⊤ : Subgroup W) = ⨆ t ∈ M, t • V := by
-    simp_rw [RonanD34.smul_eq_map]
+    simp_rw [s1611e3_smul_eq_map]
     exact h.gen.symm
   intro H₁ H₂ hc₁ hs₁ hc₂ hs₂ hH₁ hH₂
   obtain ⟨t, ht, hteq⟩ := RonanD34.trans_tilde_of_orbit (X := Mp) (T := M) (S := ⊤) (I := V)
     h.Mp_normal (fun _ _ _ _ => trivial) h.irr hgen H₁ H₂ hc₁ hs₁ hc₂ hs₂ hH₁ hH₂
-  exact ⟨t, ht, by rw [← hteq, RonanD34.smul_eq_map]⟩
+  exact ⟨t, ht, by rw [← hteq, s1611e3_smul_eq_map]⟩
 
 private theorem d34_trans_orbSup (hD : HypD31 M Mp T V) : TransOnHomComps Mp T (orbSup T V) := by
   have h := d34_core hD
   have hgen : orbSup T V = ⨆ t ∈ T, t • V := by
-    simp_rw [RonanD34.smul_eq_map]
+    simp_rw [s1611e3_smul_eq_map]
     rfl
   intro H₁ H₂ hc₁ hs₁ hc₂ hs₂ hH₁ hH₂
   obtain ⟨t, ht, hteq⟩ := RonanD34.trans_tilde_of_orbit (X := Mp) (T := T) (S := orbSup T V)
     (I := V) h.T_le_normalizer (fun t ht w hw => mem_orbSup_of_mem_map ht hw)
     ⟨le_orbSup T V, (h.irr).2⟩ hgen H₁ H₂ hc₁ hs₁ hc₂ hs₂ hH₁ hH₂
-  exact ⟨t, ht, by rw [← hteq, RonanD34.smul_eq_map]⟩
+  exact ⟨t, ht, by rw [← hteq, s1611e3_smul_eq_map]⟩
 
 private theorem d34_fstar_orbSup (hD : HypD31 M Mp T V) :
     fstarSub (autSub (Mp ⊔ T) (orbSup T V)) = autSub Mp (orbSup T V) := by

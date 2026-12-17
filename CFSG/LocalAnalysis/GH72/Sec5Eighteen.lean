@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GH72.Sec5DTools
 public import CFSG.LocalAnalysis.GH72.Sec5Roles
 public import CFSG.LocalAnalysis.GH72.Sec5BarType
 public import CFSG.LocalAnalysis.GH72.GWTwoExtension
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,12 +18,6 @@ open scoped Pointwise
 namespace G5d
 
 variable {G : Type*} [Group G]
-
-private theorem mem_normalizer_commutator_of_mem {H K : Subgroup G} {g : G}
-    (hH : g ∈ normalizer (H : Set G)) (hK : g ∈ normalizer (K : Set G)) :
-    g ∈ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [G4b.mem_normalizer_iff_map_conj_eq'] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
 
 variable [Finite G]
 
@@ -38,7 +35,7 @@ theorem le_centralizer_of_le_centralizer_commutator {T Q X Y : Subgroup G}
   have hc : y * q * y⁻¹ * q⁻¹ ∈ Q ⊓ centralizer ((⁅T, X⁆ : Subgroup G) : Set G) := by
     refine ⟨Q.mul_mem ((mem_normalizer_iff.mp (hYQ hy) q).mp hq) (Q.inv_mem hq), ?_⟩
     have h1 : q * y⁻¹ * q⁻¹ ∈ centralizer ((⁅T, X⁆ : Subgroup G) : Set G) :=
-      (mem_normalizer_iff.mp (G4b.mem_normalizer_centralizer (hQE hq)) y⁻¹).mp
+      (mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem (hQE hq)) y⁻¹).mp
         ((centralizer _).inv_mem (hY hy))
     have h2 : y * q * y⁻¹ * q⁻¹ = y * (q * y⁻¹ * q⁻¹) := by group
     rw [h2]
@@ -58,9 +55,9 @@ theorem covers_C_inf_normalizer_of_isSylowOf {t : ℕ} [Fact t.Prime] {X T M₀ 
   have hXN : X ≤ normalizer ((C x₁ ⊓ normalizer (T : Set G) : Subgroup G) : Set G) :=
     fun x hx => inf_normalizer_le_normalizer_inf ⟨le_normalizer (hXK hx), le_normalizer (hXT hx)⟩
   have hFr : C x₁ = O (C x₁) ⊔ (C x₁ ⊓ normalizer (T : Set G)) :=
-    eq_sup_inf_normalizer_of_isSylowOf (map_subtype_le _) (le_normalizer_O _) hT
+    eq_sup_inf_normalizer_of_isSylowOf (map_subtype_le _) (G4c.le_normalizer_O _) hT
   have hcov : Covers (C x₁) M₀ (O (centralizer (X : Set G))) :=
-    fun m hm => mem_sup_left ⟨hMK (hM₀ hm), hm⟩
+    fun m hm => Subgroup.mem_sup_left ⟨hMK (hM₀ hm), hm⟩
   exact covers_of_eq_O_sup hX2 hXK hXN inf_le_left hFr rfl hM₀ hOM₀ (O_inf_le_O_of_le hMK) hcov
 
 theorem covers_centralizer_inf_normalizer_commutator {t : ℕ} [Fact t.Prime] {X T M₀ : Subgroup G}
@@ -73,7 +70,7 @@ theorem covers_centralizer_inf_normalizer_commutator {t : ℕ} [Fact t.Prime] {X
   unfold Covers at h ⊢
   refine h.trans (sup_le_sup_right ?_ _)
   rintro m ⟨⟨-, hmT⟩, hmM₀⟩
-  exact ⟨⟨hM₀ hmM₀, mem_normalizer_commutator_of_mem hmT
+  exact ⟨⟨hM₀ hmM₀, mem_normalizer_commutator' hmT
     (centralizer_le_normalizer _ (hM₀ hmM₀))⟩, hmM₀⟩
 
 theorem le_O_of_le_centralizer_of_covers {X Y E M₀ M Ms L₀ D : Subgroup G}
@@ -93,7 +90,7 @@ theorem le_O_of_le_centralizer_of_covers {X Y E M₀ M Ms L₀ D : Subgroup G}
   have hMsE : Ms ≤ normalizer (E : Set G) := by rw [hMs]; exact inf_le_right
   have hHZ₀ : Ms ≤ normalizer ((Ms ⊓ centralizer (E : Set G) : Subgroup G) : Set G) :=
     fun g hg => inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer hg, G4b.mem_normalizer_centralizer (hMsE hg)⟩
+      ⟨le_normalizer hg, mem_normalizer_centralizer_of_mem (hMsE hg)⟩
   have hOMs : O Ms ≤ normalizer ((Ms ⊓ centralizer (E : Set G) : Subgroup G) : Set G) :=
     (map_subtype_le _).trans hHZ₀
   rcases le_sup_O_or_commutator_mem_O hL₀Ms inf_le_left hHZ₀ hL hs with h1 | h2
@@ -101,7 +98,7 @@ theorem le_O_of_le_centralizer_of_covers {X Y E M₀ M Ms L₀ D : Subgroup G}
     exfalso
     apply hYE'
     intro y hy
-    obtain ⟨z, hz, o, ho, hzo⟩ := mem_sup_of_le_normalizer hOMs
+    obtain ⟨z, hz, o, ho, hzo⟩ := linodd_mem_sup_decomp hOMs
       ((sup_le h1 le_sup_right) (hYL₀ hy))
     have hy2 : IsPGroup 2 (zpowers (z * o)) := by
       rw [hzo]
@@ -113,9 +110,9 @@ theorem le_O_of_le_centralizer_of_covers {X Y E M₀ M Ms L₀ D : Subgroup G}
     refine le_O_of_commutator_mem_O hX2 hXc hY2 hYX hYc hXY hsyl hM₀ hMM₀ hYM₀ hcen hDM hD ?_
     intro d hd m hm
     have hON : centralizer (X : Set G) ≤ normalizer (O (centralizer (X : Set G)) : Set G) :=
-      le_normalizer_O _
+      G4c.le_normalizer_O _
     obtain ⟨m', hm', o', ho', rfl⟩ :=
-      mem_sup_of_le_normalizer' ((hL₀Ms.trans hMsM).trans hON) (hcov hm)
+      exists_mul_mem_sup ((hL₀Ms.trans hMsM).trans hON) (hcov hm)
     have hdM : d ∈ centralizer (X : Set G) := hDM hd
     have hdZ₀ : d ∈ Ms ⊓ centralizer (E : Set G) := by
       refine ⟨?_, hDE hd⟩
@@ -152,11 +149,11 @@ theorem pCore_sup_eq_bot_of_inf_centralizer_le {p t : ℕ} [Fact p.Prime] [Fact 
   have hAR : A ≤ normalizer (R : Set G) := by
     intro a ha
     rw [hR]
-    exact normalizer_le_normalizer_pCore_map p _ (mem_normalizer_sup (hP.2.2.1 ha) (hAT ha))
+    exact normalizer_le_normalizer_pCore_map p _ (mem_normalizer_sup' (hP.2.2.1 ha) (hAT ha))
   have hRP : R ≤ P := by
     have h2 : IsPGroup p (R ⊔ P : Subgroup G) :=
       IsPGroup.to_sup_of_normal_left' hRp hP.2.1 (le_sup_left.trans hPTR)
-    have h3 := hP.2.2.2 (R ⊔ P) le_top h2 (fun a ha => mem_normalizer_sup (hAR ha) (hP.2.2.1 ha))
+    have h3 := hP.2.2.2 (R ⊔ P) le_top h2 (fun a ha => mem_normalizer_sup' (hAR ha) (hP.2.2.1 ha))
       le_sup_right
     exact le_sup_left.trans h3.le
   have hRE : R ≤ centralizer (E : Set G) := by
@@ -198,11 +195,11 @@ theorem exists_section_of_W {H M₀ M Y W : Subgroup G} {q : ℕ} (hM₀M : M₀
   have hxH : x ∈ H := map_subtype_le _ hxO
   have hWN : W ≤ normalizer ((H ⊓ O M : Subgroup G) : Set G) := fun w hw =>
     inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer (hWH hw), le_normalizer_O _ (hM₀M (hWM₀ hw))⟩
+      ⟨le_normalizer (hWH hw), G4c.le_normalizer_O _ (hM₀M (hWM₀ hw))⟩
   have hx : x ∈ (H ⊓ O M) ⊔ W := by
     rw [sup_comm]
     exact hHMW ⟨hxH, hxM₀⟩
-  obtain ⟨o, ho, w, hw, rfl⟩ := mem_sup_of_le_normalizer hWN hx
+  obtain ⟨o, ho, w, hw, rfl⟩ := linodd_mem_sup_decomp hWN hx
   set π := QuotientGroup.mk' (CFSG.oddCore H) with hπ
   have h1 : π ⟨o, ho.1⟩ * π ⟨w, hWH hw⟩ = 1 := by
     rw [← map_mul, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -267,7 +264,7 @@ theorem inf_O_M_le_Q (𝔠 : Sec5ConfigR ρ p) : 𝔠.P ⊓ O ρ.M ≤ 𝔠.Q :=
   have hAH₀ : A ≤ 𝔠.H₀ := le_sup_right.trans 𝔠.hH₀.1
   have hPH₀ : 𝔠.P ≤ 𝔠.H₀ := le_sup_left.trans 𝔠.hH₀.1
   have hAQ : A ≤ normalizer (𝔠.Q : Set G) := fun a ha =>
-    inf_normalizer_le_normalizer_inf ⟨𝔠.hP.2.2.1 ha, le_normalizer_O _ (hAH₀ ha)⟩
+    inf_normalizer_le_normalizer_inf ⟨𝔠.hP.2.2.1 ha, G4c.le_normalizer_O _ (hAH₀ ha)⟩
   have hQsyl : ABGLocalTools.IsSylowOf p 𝔠.Q (O 𝔠.H₀) :=
     isSylowOf_inf_O_of_isMaxInvIn 𝔠.hp hA2 (hAH₀.trans le_normalizer)
       (IsMaxInvIn.of_le 𝔠.hP hPH₀ le_top)
@@ -314,10 +311,10 @@ theorem lemma_5_18_of
   have hQP : 𝔠.Q ≤ 𝔠.P := inf_le_left
   have hAH₀ : A ≤ 𝔠.H₀ := le_sup_right.trans 𝔠.hH₀.1
   have hAQ : A ≤ normalizer (𝔠.Q : Set G) := fun a ha =>
-    inf_normalizer_le_normalizer_inf ⟨𝔠.hP.2.2.1 ha, le_normalizer_O _ (hAH₀ ha)⟩
+    inf_normalizer_le_normalizer_inf ⟨𝔠.hP.2.2.1 ha, G4c.le_normalizer_O _ (hAH₀ ha)⟩
   have hAT : A ≤ normalizer (𝔱.T : Set G) := 𝔱.hT.2.2.1
   have hAE : A ≤ normalizer ((⁅𝔱.T, ρ.X⁆ : Subgroup G) : Set G) := fun a ha =>
-    mem_normalizer_commutator_of_mem (hAT ha) (centralizer_le_normalizer _ (hAX ha))
+    mem_normalizer_commutator' (hAT ha) (centralizer_le_normalizer _ (hAX ha))
   have hYE' : ¬ ρ.Y ≤ centralizer ((⁅𝔱.T, ρ.X⁆ : Subgroup G) : Set G) := fun hY =>
     𝔠.hH₁.1 (le_centralizer_of_le_centralizer_commutator (hQP.trans hPX) 𝔱.hT.2.2.2.1
       (hYA.trans hAQ) h hY)

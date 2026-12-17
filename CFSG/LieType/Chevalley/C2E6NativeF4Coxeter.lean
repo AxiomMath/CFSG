@@ -178,8 +178,4 @@ theorem orderOf_nativeRefl_mul
     Subgroup.coe_mul, coe_nativeSimple_eq_nativeRefl, coe_nativeSimple_eq_nativeRefl] at h
   exact h
 
-theorem card_relWeylTwist_E6 :
-    Nat.card (relWeylTwist TwistTag.E6) = 1152 :=
-  (Nat.card_congr nativeWeylEquiv.toEquiv).trans CFSG.Monster.B.Geometry.card_f4WeylGroup
-
 end CFSG.LieType.Chevalley.C2E6Std

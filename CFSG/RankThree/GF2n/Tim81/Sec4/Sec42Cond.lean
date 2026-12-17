@@ -23,7 +23,7 @@ theorem RootHyp.weaklyClosedIn_pCore (h : RootHyp M V) :
   have hne : conjSubgroup g V ⊓ M ≠ ⊥ := by
     rw [inf_eq_left.mpr hgM]
     intro hbot
-    exact h.toHyp.ne_bot (conjSubgroup_eq_bot_iff.mp hbot)
+    exact h.toHyp.ne_bot (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mp hbot)
   have hcomm := h.toHyp.commute_of_conj_inf_ne_bot h.rootType hne
   have hP : conjSubgroup g V ≤ Pc M V := by
     refine le_inf hg ?_
@@ -50,9 +50,9 @@ theorem RootHyp.conjSubgroup_eq_self_of_sup_conj_Pc_eq (h : RootHyp M V) (hPH : 
     exact h1.symm.trans (by simpa only [conjSubgroup_one] using h2)
   have hyM : y ∈ M := by
     rw [← h.toHyp.normalizer_eq]
-    exact conjSubgroup_eq_self_iff.mp hV
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hV
   refine ⟨hyM, ?_, hV⟩
-  rw [conjSubgroup_eq_self_iff]
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   exact h.toHyp.le_normalizer_Pc hyM
 
 theorem IsL2OrSzGroup.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
@@ -109,8 +109,8 @@ private theorem le_normalizer_sup_of_le_normalizer_left {P A B : Subgroup G}
     (hPB : ⁅P, B⁆ ≤ A ⊔ B) (hB : B ≤ A ⊔ B) :
     P ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
   intro p hp
-  rw [← conjSubgroup_eq_self_iff]
-  have hA : conjSubgroup p A = A := conjSubgroup_eq_self_iff.mpr (hPA hp)
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+  have hA : conjSubgroup p A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hPA hp)
   have hBle : conjSubgroup p B ≤ A ⊔ B := by
     intro x hx
     rw [mem_conjSubgroup] at hx
@@ -124,7 +124,7 @@ private theorem le_normalizer_sup_of_le_normalizer_left {P A B : Subgroup G}
     rw [show conjSubgroup p (A ⊔ B) = conjSubgroup p A ⊔ conjSubgroup p B from
       Subgroup.map_sup _ _ _, hA]
     exact sup_le le_sup_left hBle
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
 
 private theorem commutator_Pc_inf_conj_le (h : RootHyp M V) (hPH : Pc M V ≤ H) {y : G} :
     ⁅Pc M V, conjSubgroup y (Pc M V) ⊓ kOf V H⁆ ≤ Pc M V ⊓ kOf V H := by
@@ -520,8 +520,8 @@ private theorem kFactorization_weaklyClosed_T (h : RootHyp M V) (hPH : Pc M V �
     obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hz
     have huN : u ∈ Subgroup.normalizer (T : Set (↥H ⧸ K10)) := hg hu
     have hconj : conjSubgroup (π u) (T.map π) = T.map π := by
-      rw [← map_conjSubgroup, conjSubgroup_eq_self_iff.mpr huN]
-    rw [← conjSubgroup_eq_self_iff, ← hmapT]
+      rw [← map_conjSubgroup, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr huN]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← hmapT]
     exact hconj
   have hle' : imgK V H (conjSubgroup (x : G) (Pc M V)) ≤
       Subgroup.normalizer (imgK V H (Pc M V) : Set (HBar V H)) := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.UnitArith
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

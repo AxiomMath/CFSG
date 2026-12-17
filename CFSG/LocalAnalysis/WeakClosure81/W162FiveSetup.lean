@@ -6,11 +6,22 @@ public import CFSG.LocalAnalysis.WeakClosure81.SixFiveA
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Conj
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.PGroup
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E3OffenderB
-import CFSG.LocalAnalysis.SignalizerFunctor
+import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -41,11 +52,6 @@ private theorem w162_U_le_inf_conj (h : Cex16 M V₀ V U S) {g : G}
     exact h.hyp.le_M (h.le hx)
   · rw [mem_conjSubgroup_iff, hfix x hx]
     exact h.le hx
-
-omit [Finite G] in
-private theorem w162_conj_mem_pCoreOf_iff {H : Subgroup G} {g : G} (hg : g ∈ H) (y : G) :
-    g * y * g⁻¹ ∈ pCoreOf 2 H ↔ y ∈ pCoreOf 2 H :=
-  (Subgroup.mem_normalizer_iff.1 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hg) y).symm
 
 theorem w162_commute_of_conj_le_M (h1 : W16One G) (hS : Std15 G) (h : Cex16 M V₀ V U S)
     {g : G} (hg : g ∈ centralizer (U : Set G)) (hle : conjSubgroup V g ≤ M) :
@@ -128,14 +134,14 @@ theorem w162_inf_conj_ne_bot (h1 : W16One G) (hS : Std15 G) (h : Cex16 M V₀ V 
   refine ⟨fun hbot => hw1' ?_, fun hbot => hw1' ?_⟩
   · have hOg : w ∈ conjSubgroup M g := by
       rw [mem_conjSubgroup_iff]
-      exact h.S_le_M (hOS ((w162_conj_mem_pCoreOf_iff hg w).2 hwO))
+      exact h.S_le_M (hOS ((conj_mem_pCoreOf_iff hg w).2 hwO))
     have hmem : w ∈ V₀ ⊓ conjSubgroup M g := Subgroup.mem_inf.2 ⟨hwV₀, hOg⟩
     rwa [hbot, Subgroup.mem_bot] at hmem
   · have hx : g⁻¹ * w * g ∈ conjSubgroup V₀ g ⊓ M := by
       refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
       · rw [mem_conjSubgroup_iff, show g * (g⁻¹ * w * g) * g⁻¹ = w by group]
         exact hwV₀
-      · have h1' := (w162_conj_mem_pCoreOf_iff ((centralizer (U : Set G)).inv_mem hg) w).2 hwO
+      · have h1' := (conj_mem_pCoreOf_iff ((centralizer (U : Set G)).inv_mem hg) w).2 hwO
         rw [inv_inv] at h1'
         exact h.S_le_M (hOS h1')
     rw [hbot, Subgroup.mem_bot] at hx

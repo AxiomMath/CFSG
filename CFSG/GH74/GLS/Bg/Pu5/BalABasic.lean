@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.IG327Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -41,7 +45,7 @@ theorem isSubnormal_fixed_sup_gen {x y : G} (hxy : x * y = y * x) {L : Subgroup 
       (centralizer ({x} : Set G) ⊓ centralizer ({y} : Set G))).IsSubnormal := by
   obtain ⟨hKE, hEN⟩ := sup_conjugate_le_pLayerOf_gen hxy hL
   have hEC : pLayerOf 2 (centralizer ({x} : Set G)) ≤ centralizer ({x} : Set G) :=
-    TwoThin.pLayerOf_le 2 _
+    Stage2.Local.P27.pLayerOf_le_P27 2 _
   have hZ : ((L ⊔ conjugate L y).subgroupOf (pLayerOf 2 (centralizer ({x} : Set G)))).Normal := by
     constructor
     intro n hn g
@@ -54,7 +58,7 @@ theorem isSubnormal_fixed_sup_gen {x y : G} (hxy : x * y = y * x) {L : Subgroup 
     rw [mem_subgroupOf] at hn ⊢
     have := (mem_normalizer_iff.mp (mem_normalizer_pLayerOf g.2) n).mp hn
     simpa using this
-  exact isSubnormal_inf_centralizer' hKE hEC hZ hK {y}
+  exact SignalizerFunctorTheorem.McBride.Nonsolv.L511.isSubnormal_inf_centralizer hKE hEC hZ hK {y}
 
 theorem IG_i_gen {x y : G} (hy : orderOf y = 2) (hxy : x * y = y * x) {L : Subgroup G}
     (hL : IsPCompIn 2 (centralizer ({x} : Set G)) L) (hyL : y ∉ normalizer (L : Set G)) :
@@ -151,9 +155,9 @@ theorem IG_bar_gen {x y : G} (hy : orderOf y = 2) (hxy : x * y = y * x) {L : Sub
     exact swapDiag_mem_centralizer hAB hinv a
   have hIcomp := TwoThin.isTwoComponent_map_barMk hso hΛC hΛ2
   have hIsub : (Ib.subgroupOf (centralizer ({π s} : Set (TwoThin.barQ ↥C)))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain hIcomp.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib hIcomp.1 Subgroup.IsSubnormal.top
   have hIΔsub : (Ib.subgroupOf (swapDiag hAB).range).IsSubnormal :=
-    TwoThin.isSubnormal_inf_subgroupOf hIsub hΔZ
+    isSubnormal_inf_subgroupOf hIsub hΔZ
   have hΔq : CFSG.IsQuasisimple ↥(swapDiag hAB).range :=
     (AssemblyBPredicates.isQuasisimple_iff_native _).1 (isQuasisimple_range_swapDiag hAB hAq)
   have hΔcomp : CFSG.IsComponent (⊤ : Subgroup ↥(swapDiag hAB).range) :=

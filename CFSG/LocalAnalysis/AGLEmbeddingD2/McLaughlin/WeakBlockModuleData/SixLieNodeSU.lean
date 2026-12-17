@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.S
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -122,7 +123,7 @@ theorem card_inf_threePrimeSub_of_model_psu_four {Y : Type} [Group Y] [Finite Y]
   refine card_inf_threePrimeSub_of_oneNode hB (twoLevi_su hcard) (fun _ _ h => h.elim)
     (fun i => hasOrderThree_su hcard i) (fun i => ?_) ?_ ?_ T J hNJ hJ hperf hEJ hE
   · by_cases hk : i.val + 1 < 4 / 2
-    · exact Or.inl (commutator_eq_self_of_isPerfect (su_short_isPerfect hcard hk))
+    · exact Or.inl (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hcard hk))
     · exact Or.inr (dvd_of_eq (su_last_even_card hcard (by decide) hk))
   · intro i j hij _
     have hne := Fin.val_ne_of_ne hij
@@ -130,9 +131,9 @@ theorem card_inf_threePrimeSub_of_model_psu_four {Y : Type} [Group Y] [Finite Y]
     have hi : i.val < 2 := by have := i.2; omega
     have hj : j.val < 2 := by have := j.2; omega
     by_cases hi0 : i.val + 1 < 4 / 2
-    · exact Or.inl (commutator_eq_self_of_isPerfect (su_short_isPerfect hcard hi0))
+    · exact Or.inl (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hcard hi0))
     · have hj0 : j.val + 1 < 4 / 2 := by omega
-      exact Or.inr (commutator_eq_self_of_isPerfect (su_short_isPerfect hcard hj0))
+      exact Or.inr (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hcard hj0))
   · exact card_dvd_three_of_le_diagSubgroup_su_four hcard
       (iSup_le fun k => levelTorus_le_diagSubgroup k)
 

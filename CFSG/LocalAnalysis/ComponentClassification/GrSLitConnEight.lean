@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitConn
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -64,7 +66,7 @@ theorem abelianConnectedIn_of_normal_eight [Finite G] {T E A : Subgroup G} {z : 
       exact hzE (hfz' ▸ hfE)
   have hV4 : 4 ≤ Nat.card V := by
     have h := two_mul_card_le_of_not_mem (H := zpowers z) (K := V)
-      le_sup_left (mem_sup_right (mem_zpowers f)) hfnotz
+      le_sup_left (Subgroup.mem_sup_right (mem_zpowers f)) hfnotz
     rw [hcardz] at h
     rw [hVdef]
     omega
@@ -91,7 +93,7 @@ theorem abelianConnectedIn_of_normal_eight [Finite G] {T E A : Subgroup G} {z : 
   have hza : Commute z a := (commute_iff_eq z a).2 (hzc a haT)
   have hfa : Commute f a := (commute_iff_eq f a).2 (hfc a haT)
   have hVa : ∀ x ∈ V, ∀ y ∈ zpowers a, x * y = y * x := by
-    refine commute_sup_left ?_ ?_
+    refine sup_mul_comm ?_ ?_
     · intro x hx y hy
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
@@ -103,7 +105,7 @@ theorem abelianConnectedIn_of_normal_eight [Finite G] {T E A : Subgroup G} {z : 
   have hB₁e : IsElemTwo (V ⊔ zpowers a) := hVe.sup (isElemTwo_zpowers ha2) hVa
   have hB₁8 : 8 ≤ Nat.card ↥(V ⊔ zpowers a) := by
     have h := two_mul_card_le_of_not_mem (H := V) (K := V ⊔ zpowers a)
-      le_sup_left (mem_sup_right (mem_zpowers a)) haV
+      le_sup_left (Subgroup.mem_sup_right (mem_zpowers a)) haV
     omega
   have hB₁T : V ⊔ zpowers a ≤ T :=
     sup_le (sup_le (zpowers_le.mpr hzT) (zpowers_le.mpr hfT)) (zpowers_le.mpr haT)
@@ -131,7 +133,7 @@ theorem abelianConnectedIn_of_normal_eight [Finite G] {T E A : Subgroup G} {z : 
   have hB₂e : IsElemTwo (C ⊔ zpowers z) := hCe.sup (isElemTwo_zpowers hz2) hzCcomm
   have hB₂8 : 8 ≤ Nat.card ↥(C ⊔ zpowers z) := by
     have h := two_mul_card_le_of_not_mem (H := C) (K := C ⊔ zpowers z)
-      le_sup_left (mem_sup_right (mem_zpowers z)) hCnotz
+      le_sup_left (Subgroup.mem_sup_right (mem_zpowers z)) hCnotz
     omega
   have hB₂T : C ⊔ zpowers z ≤ T :=
     sup_le ((inf_le_left : C ≤ E).trans hET) (zpowers_le.mpr hzT)
@@ -150,7 +152,7 @@ theorem abelianConnectedIn_of_normal_eight [Finite G] {T E A : Subgroup G} {z : 
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hy
     exact (hzf.symm.zpow_zpow j i).eq
   have hVC : ∀ x ∈ V, ∀ y ∈ C ⊔ zpowers z, x * y = y * x :=
-    commute_sup_left (commute_sup_right hzC' hzz) (commute_sup_right hfC' hfz')
+    sup_mul_comm (commute_sup_right hzC' hzz) (commute_sup_right hfC' hfz')
   have haC : ∀ x ∈ zpowers a, ∀ y ∈ C, x * y = y * x :=
     commute_zpowers_left (K := C) (fun y hy =>
       (mem_centralizer_singleton_iff.mp (mem_inf.mp hy).2).symm)
@@ -160,7 +162,7 @@ theorem abelianConnectedIn_of_normal_eight [Finite G] {T E A : Subgroup G} {z : 
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hy
     exact (hza.symm.zpow_zpow j i).eq
   have hB₁B₂ : ∀ x ∈ V ⊔ zpowers a, ∀ y ∈ C ⊔ zpowers z, x * y = y * x :=
-    commute_sup_left hVC (commute_sup_right haC haz)
+    sup_mul_comm hVC (commute_sup_right haC haz)
   have hEZcomm : ∀ x ∈ E, ∀ y ∈ zpowers z, x * y = y * x := by
     intro x hx y hy
     have hle : zpowers z ≤ centralizer ({x} : Set G) :=

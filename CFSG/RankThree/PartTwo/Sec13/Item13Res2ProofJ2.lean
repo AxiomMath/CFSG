@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec13.Item134Holds
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.Sporadic.J2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,7 +25,7 @@ theorem nonempty_outer_j2 :
 theorem center_eq_bot_of_j2' (hspor : SporadicModels131) {X : Type} [Group X]
     (e : X ≃* CFSG.Blueprint.NativeSporadic.J2) : Subgroup.center X = ⊥ := by
   obtain ⟨-, -, ⟨-, hJ2z⟩⟩ := hspor
-  exact Sec13.center_eq_bot_of_mulEquiv e hJ2z
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e hJ2z
 
 theorem pow_three_eq_one_of_pow_nine_of_j2
     (h415 : Sec4.Item4_15) (hspor : SporadicModels131)

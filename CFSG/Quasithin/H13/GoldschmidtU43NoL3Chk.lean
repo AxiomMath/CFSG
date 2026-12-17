@@ -20,7 +20,7 @@ theorem rep_x7 (h1 : invsOK 820 (genAB tabA tabB) (invArrs 820 (genAB tabA tabB)
 theorem orderOf_xElt_of_eqA (hA : eqA 820 (compA 820 tabA tabA) (idA 820) = true) :
     orderOf xElt = 2 := by
   have hsq : xElt * xElt = 1 := by
-    apply psi_inj
+    apply CFSG.LieType.Multipliers.U43.psi_injective
     rw [map_mul, map_one]
     exact (eqA_iff (rep_compA rep_tabA rep_tabA) (g := psi xElt * psi xElt) (h := 1) rep_idA).1 hA
   have hne : xElt ≠ 1 := by
@@ -53,7 +53,7 @@ theorem noSeven_sound (h : noSevenCheck 820 tabA tabB = true) :
   have hxi2 := rep_compA hxi' hxi'
   have h7' := (eqA_iff (rep_compA hx2 (rep_compA hx2 (rep_compA hx2 hx))) (h := 1) rep_idA).1 h7
   have hx7 : x7 ^ 7 = 1 := by
-    apply psi_inj
+    apply CFSG.LieType.Multipliers.U43.psi_injective
     rw [map_pow, map_one, ← h7']
     simp only [pow_succ, pow_zero, one_mul, mul_assoc]
   have hne1 : x7 ≠ 1 := eqA_false_ne_one hx hne

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.Sec138Local
 public import CFSG.RankThree.PartOne.S12.LinAlg
 public import CFSG.RankThree.PartOne.S12.TerminalWeylDet
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,17 +85,11 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p : ℕ} [Fact p.Prime] {G : Type} [Group G]
 
-omit [Group G] in
-theorem two_ne_zero (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).1 (by exact_mod_cast h)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).1 h')
-
 theorem det_reflection (hp2 : p ≠ 2) {E : Subgroup G} {m : ℕ}
     (f : Multiplicative (Fin m → ZMod p) ≃* E) {φ : MulAut E} (hφ : IsAutReflection p E φ) :
     LinearEquiv.det (LinAlg.coordHom f φ) = -1 := by
   obtain ⟨hord, hrk⟩ := (LinAlg.isAutReflection_iff f φ).1 hφ
-  refine TerminalDet.det_neg_one_of_rank_one (LinAlg.coordHom f φ) ?_ (two_ne_zero hp2) hrk
+  refine TerminalDet.det_neg_one_of_rank_one (LinAlg.coordHom f φ) ?_ (CFSG.two_ne_zero_of_ne_two hp2) hrk
   have h := pow_orderOf_eq_one (LinAlg.coordHom f φ)
   rw [hord, pow_two] at h
   exact h
@@ -105,7 +100,7 @@ theorem isSwap_of_reflection (hp2 : p ≠ 2) {E : Subgroup G} {m : ℕ}
     (ht : IsAutReflection p E t) : ∃ a b : Fin n, a ≠ b ∧ ψ ⟨t, htΓ⟩ = swap a b := by
   let χ : Γ →* (ZMod p)ˣ := (LinearEquiv.det).comp ((LinAlg.coordHom f).comp Γ.subtype)
   let χ' : Perm (Fin n) →* (ZMod p)ˣ := χ.comp ψ.symm.toMonoidHom
-  have hmul : t * t = 1 := RefFacts.mul_self_eq_one ht
+  have hmul : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of ht
   have hσ : ψ ⟨t, htΓ⟩ * ψ ⟨t, htΓ⟩ = 1 := by
     rw [← map_mul]
     have h : (⟨t, htΓ⟩ * ⟨t, htΓ⟩ : Γ) = 1 := Subtype.ext hmul
@@ -136,8 +131,8 @@ theorem node137any_of_pair (hpair : KF134Pair) (h136 : Node136)
     have := h.three_lt
     omega
   by_cases hcomm : s * t = t * s
-  · have hs2 : s * s = 1 := RefFacts.mul_self_eq_one hs.1
-    have ht2 : t * t = 1 := RefFacts.mul_self_eq_one ht.1
+  · have hs2 : s * s = 1 := S15K.ReflCtx.mul_self_eq_one_of hs.1
+    have ht2 : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of ht.1
     have h2 : (s * t) ^ 2 = 1 := by
       rw [Commute.mul_pow hcomm, pow_two s, hs2, pow_two t, ht2, one_mul]
     exact (orderOf_le_of_pow_eq_one (by norm_num) h2).trans (by norm_num)

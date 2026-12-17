@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFOneAxisRadicalStructure
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterTorusComplementBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -103,10 +108,10 @@ local notation "𝐉ₐ" => pull φ (axisTorus K Axis.one)
 local notation "𝐉ᵦ" => pull φ (axisTorus K Axis.two)
 
 omit [Finite G] [Finite K] in
-theorem ZP_le_A₁ : 𝐙 ≤ 𝐀₁ := pull_mono φ (center_le_rootA Axis.one)
+theorem ZP_le_A₁ : 𝐙 ≤ 𝐀₁ := pull_mono φ (FullCenter.center_le_rootA Axis.one)
 
 omit [Finite G] [Finite K] in
-theorem ZP_le_A₂ : 𝐙 ≤ 𝐀₂ := pull_mono φ (center_le_rootA Axis.two)
+theorem ZP_le_A₂ : 𝐙 ≤ 𝐀₂ := pull_mono φ (FullCenter.center_le_rootA Axis.two)
 
 omit [Finite G] [Finite K] in
 theorem U₁_le_ZP : 𝐔₁ ≤ 𝐙 := pull_mono φ (rootU_le_center Axis.one)
@@ -135,7 +140,7 @@ theorem ZP_le_D (hh : HeisHyp L K n φ TG t) : 𝐙 ≤ 𝐃 := fun _ hz =>
 
 theorem comm_ZP_of_mem_D (hh : HeisHyp L K n φ TG t) {x : G} (hx : x ∈ 𝐃) {z : G}
     (hz : z ∈ 𝐙) : x * z = z * x :=
-  comm_ZP_of_mem_R hh (mem_sup_right hx.1) hz
+  comm_ZP_of_mem_R hh (Subgroup.mem_sup_right hx.1) hz
 
 omit [Finite G] [Finite K] in
 theorem kappa_inv (hh : HeisHyp L K n φ TG t) {x : G} (hx : x ∈ 𝐃₁) :
@@ -169,13 +174,6 @@ omit [Finite G] [Finite K] in
 theorem torus_comm_t (hh : HeisHyp L K n φ TG t) {j : G} (hj : j ∈ 𝐉) : j * t = t * j :=
   (hh.sec.two.comm (pull_le φ _ hj)).symm
 
-omit [Finite G] [Finite K] in
-theorem conj_torus_mem_ZP {j : G} (hj : j ∈ 𝐉) {z : G} (hz : z ∈ 𝐙) : j⁻¹ * z * j ∈ 𝐙 := by
-  obtain ⟨r, s, -, -, hrs⟩ := exists_conj_zc hj
-  obtain ⟨b, c, rfl⟩ := exists_zc hz
-  rw [hrs]
-  exact zc_mem _ _
-
 omit [Finite G] in
 theorem conj_torus_mem_U₁ {j : G} (hj : j ∈ 𝐉) {u : G} (hu : u ∈ 𝐔₁) : j⁻¹ * u * j ∈ 𝐔₁ := by
   obtain ⟨r, s, -, -, hrs⟩ := exists_conj_zc hj
@@ -190,7 +188,7 @@ theorem B₁_inf_B₂ (hh : HeisHyp L K n φ TG t) : 𝐁₁ ⊓ 𝐁₂ = zpowe
   · rintro x ⟨h1, h2⟩
     rcases (mem_zpowers_sup_iff hS.t_mul_t (TwoCoreSetup.comm_pull φ hS)).mp h1 with h1 | h1 <;>
       rcases (mem_zpowers_sup_iff hS.t_mul_t (TwoCoreSetup.comm_pull φ hS)).mp h2 with h2 | h2
-    · exact mem_sup_right (A₁_inf_A₂.le ⟨h1, h2⟩)
+    · exact Subgroup.mem_sup_right (A₁_inf_A₂.le ⟨h1, h2⟩)
     · exact absurd (by simpa using mul_mem (pull_le φ _ h2) (inv_mem (pull_le φ _ h1)))
         hS.t_not_mem
     · exact absurd (by simpa using mul_mem (pull_le φ _ h1) (inv_mem (pull_le φ _ h2)))
@@ -203,7 +201,7 @@ theorem B₁_inf_B₂ (hh : HeisHyp L K n φ TG t) : 𝐁₁ ⊓ 𝐁₂ = zpowe
 theorem mem_B₂_of_mem_Q_D₂ (hh : HeisHyp L K n φ TG t) {x : G} (hxQ : x ∈ 𝐐) (hxD : x ∈ 𝐃₂) :
     x ∈ 𝐁₂ := by
   obtain ⟨δ, hδ⟩ := hh.hAct_of_mem_Q hxQ
-  have hxS : x ∈ 𝐒 := mem_sup_left hxQ
+  have hxS : x ∈ 𝐒 := Subgroup.mem_sup_left hxQ
   obtain rfl : δ = 0 := (hh.mem_D₂_iff hxS hδ).mp hxD
   exact mem_B₂_of_hAct hh (hh.S_le_N₂ hxS) hδ
 
@@ -226,7 +224,7 @@ theorem mem_A₁_mul_D (hh : HeisHyp L K n φ TG t) {d : G} (hd : d ∈ 𝐃₁)
     ((hAct_inv ha).mul h).congr (by ring) (by ring) (CharTwo.add_self_eq_zero δ)
   have hxD₁ : ((φ.symm (uElt 0 0 0 δ) : L) : G)⁻¹ * d ∈ 𝐃₁ :=
     mul_mem (inv_mem (A₁_le_D₁ hh haA)) hd
-  exact ⟨_, haA, hxD₁, (hh.mem_D₂_iff (hh.R_le_S (mem_sup_right hxD₁)) hx).mpr rfl⟩
+  exact ⟨_, haA, hxD₁, (hh.mem_D₂_iff (hh.R_le_S (Subgroup.mem_sup_right hxD₁)) hx).mpr rfl⟩
 
 theorem A₁_mul_D (hh : HeisHyp L K n φ TG t) : (𝐀₁ : Set G) * (𝐃 : Set G) = 𝐃₁ := by
   ext d
@@ -244,7 +242,7 @@ theorem B₁_mul_D (hh : HeisHyp L K n φ TG t) : (𝐁₁ : Set G) * (𝐃 : Se
     exact mul_mem (B₁_le_D₁ hh hb) hx.1
   · intro hd
     obtain ⟨a, ha, hx⟩ := mem_A₁_mul_D hh hd
-    exact ⟨a, mem_sup_right ha, a⁻¹ * d, hx, by group⟩
+    exact ⟨a, Subgroup.mem_sup_right ha, a⁻¹ * d, hx, by group⟩
 
 theorem exists_kappa_eq_D (hh : HeisHyp L K n φ TG t) {u : G} (hu : u ∈ 𝐔₁) :
     ∃ d ∈ 𝐃, t⁻¹ * (d⁻¹ * t * d) = u := by
@@ -257,7 +255,7 @@ theorem exists_kappa_eq_D (hh : HeisHyp L K n φ TG t) {u : G} (hu : u ∈ 𝐔�
 
 theorem card_tZ (hh : HeisHyp L K n φ TG t) :
     Nat.card (zpowers t ⊔ 𝐙 : Subgroup G) = 2 * Nat.card K ^ 2 := by
-  rw [card_sup_of_commute (fun y hy z hz => hh.sec.two.zpowers_comm hy (pull_le φ _ hz))
+  rw [Quasithin.H13.S126L26.card_sup_of_comm (fun y hy z hz => hh.sec.two.zpowers_comm hy (pull_le φ _ hz))
     (hh.sec.two.zpowers_inf (pull_le φ _)), Nat.card_zpowers, hh.hyp.setup.order_t, card_pull,
     (card_radicals (K := K)).2.2.2]
 
@@ -286,7 +284,7 @@ theorem commutator_D (hh : HeisHyp L K n φ TG t) :
 theorem center_D (hh : HeisHyp L K n φ TG t) : (center 𝐃).map 𝐃.subtype = 𝐙 := by
   apply le_antisymm
   · intro z hz
-    obtain ⟨hzD, hzc⟩ := mem_center_map_iff.mp hz
+    obtain ⟨hzD, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
     have hzC : z ∈ 𝐂 := mem_centralizer_singleton_iff.mpr (hzc t (t_mem_D hh)).symm
     rcases (mem_zpowers_sup_iff hh.sec.two.t_mul_t (TwoCoreSetup.comm_pull φ hh.sec.two)).mp
       ((D_inf_C hh).le ⟨hzD, hzC⟩) with h | h
@@ -305,7 +303,7 @@ theorem center_D (hh : HeisHyp L K n φ TG t) : (center 𝐃).map 𝐃.subtype =
       rw [hdt] at h3
       exact one_ne_zero (coordG_injective φ Axis.one (h3.trans (coordG_zero φ Axis.one).symm))
   · intro z hz
-    exact mem_center_map_iff.mpr ⟨ZP_le_D hh hz, fun y hy => comm_ZP_of_mem_D hh hy hz⟩
+    exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨ZP_le_D hh hz, fun y hy => comm_ZP_of_mem_D hh hy hz⟩
 
 omit [Finite G] in
 theorem conj_eq_iff {x : G} : x⁻¹ * t * x = t ↔ x ∈ 𝐂 := by
@@ -358,7 +356,7 @@ theorem delta_mem_ZP (hh : HeisHyp L K n φ TG t) {j : G} (hj : j ∈ 𝐉) {x :
     (hx : x ∈ zpowers t ⊔ 𝐙) : x⁻¹ * (j⁻¹ * x * j) ∈ 𝐙 := by
   have hS := hh.sec.two
   rcases (mem_zpowers_sup_iff hS.t_mul_t (TwoCoreSetup.comm_pull φ hS)).mp hx with h | h
-  · exact mul_mem (inv_mem h) (conj_torus_mem_ZP hj h)
+  · exact mul_mem (inv_mem h) (FullCenterTorus.conj_torus_mem_ZP hj h)
   · have hjt := torus_comm_t hh hj
     have e2 : x⁻¹ * (j⁻¹ * x * j) = (t * x)⁻¹ * (j⁻¹ * (t * x) * j) := by
       calc x⁻¹ * (j⁻¹ * x * j) = (t * x)⁻¹ * (t * j⁻¹) * x * j := by group
@@ -366,7 +364,7 @@ theorem delta_mem_ZP (hh : HeisHyp L K n φ TG t) {j : G} (hj : j ∈ 𝐉) {x :
             rw [show t * j⁻¹ = j⁻¹ * t from ((Commute.inv_left hjt).eq).symm]
         _ = (t * x)⁻¹ * (j⁻¹ * (t * x) * j) := by group
     rw [e2]
-    exact mul_mem (inv_mem h) (conj_torus_mem_ZP hj h)
+    exact mul_mem (inv_mem h) (FullCenterTorus.conj_torus_mem_ZP hj h)
 
 section Complement
 
@@ -412,7 +410,7 @@ theorem conj_torus_mem_M₀ (hh : HeisHyp L K n φ TG t) (hj : j₀ ∈ 𝐉)
 
 theorem torus_le_normalizer_M₀ (hh : HeisHyp L K n φ TG t) (hj : j₀ ∈ 𝐉)
     (hsZ : ∀ z ∈ 𝐙, ∃ w ∈ 𝐙, w⁻¹ * (j₀⁻¹ * w * j₀) = z) : 𝐉 ≤ normalizer (𝐌₀ : Set G) :=
-  fun _ hjJ => mem_normalizer_of_conj_le fun x hx => by
+  fun _ hjJ => mem_normalizer_of_forall fun x hx => by
     simpa using conj_torus_mem_M₀ hh hj hsZ (inv_mem hjJ) hx
 
 theorem M₀_inf_C (hh : HeisHyp L K n φ TG t) (hj : j₀ ∈ 𝐉)
@@ -447,7 +445,7 @@ theorem M₀_inf_t (hh : HeisHyp L K n φ TG t) (hj : j₀ ∈ 𝐉)
   rw [eq_bot_iff]
   rintro x ⟨hxM, hxt⟩
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hxt
-  rcases zpow_eq_one_or_eq hh.sec.two.t_mul_t j with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hh.sec.two.t_mul_t j with h | h
   · rw [h]
     exact one_mem _
   · rw [h] at hxM
@@ -476,7 +474,7 @@ theorem M₀_sup_t (hh : HeisHyp L K n φ TG t) (hj : j₀ ∈ 𝐉)
   have h2 : zpowers t ⊔ 𝐙 ≤ 𝐌₀ ⊔ zpowers t :=
     sup_le le_sup_right ((ZP_le_M₀ hh hsZ).trans le_sup_left)
   rw [show d = d * m⁻¹ * m by group]
-  exact mul_mem (h2 h1) (mem_sup_left hm)
+  exact mul_mem (h2 h1) (Subgroup.mem_sup_left hm)
 
 theorem card_M₀ (hh : HeisHyp L K n φ TG t) (hj : j₀ ∈ 𝐉)
     (hfix : ∀ z ∈ 𝐙, j₀⁻¹ * z * j₀ = z → z = 1)
@@ -606,7 +604,7 @@ theorem conj_mem (hM : CompHyp φ t M) {j : G} (hj : j ∈ 𝐉) {m : G} (hm : m
 
 theorem t_mem_normalizer (hh : HeisHyp L K n φ TG t) (hM : CompHyp φ t M) :
     t ∈ normalizer (M : Set G) :=
-  mem_normalizer_of_conj_le fun _ hm => conj_mem_of_ZP_le hh hM.ZP_le (t_mem_D hh) hm (hM.le_D hm)
+  mem_normalizer_of_forall fun _ hm => conj_mem_of_ZP_le hh hM.ZP_le (t_mem_D hh) hm (hM.le_D hm)
 
 theorem exists_kappa_eq (hh : HeisHyp L K n φ TG t) (hM : CompHyp φ t M) {u : G} (hu : u ∈ 𝐔₁) :
     ∃ m ∈ M, t⁻¹ * (m⁻¹ * t * m) = u := by
@@ -655,7 +653,7 @@ theorem mu_mem_U₂ (hh : HeisHyp L K n φ TG t) (hM : CompHyp φ t M) {m : G} (
     (ha : a ∈ 𝐉ₐ) : m⁻¹ * (a⁻¹ * m * a) ∈ 𝐔₂ := by
   have haJ : a ∈ 𝐉 := pull_mono φ (axisTorus_le Axis.one) ha
   exact mem_of_telescope (Z := 𝐙) (U := 𝐔₂) (fun _ hz => Setup.ZP_mul_self hz)
-    (odd_card_sub_one hh) (torus_pow_card_sub_one haJ) (fun _ hz => conj_torus_mem_ZP haJ hz)
+    (odd_card_sub_one hh) (torus_pow_card_sub_one haJ) (fun _ hz => FullCenterTorus.conj_torus_mem_ZP haJ hz)
     (fun _ hz => axisTorus_mod Axis.one ha hz) (hM.mu_mem_ZP hh hm ha)
 
 omit [Finite G] in
@@ -750,7 +748,7 @@ theorem conj_torus_mem_H (hM : CompHyp φ t M) {j : G} (hj : j ∈ 𝐉) {h : G}
 
 theorem t_mem_normalizer_H (hh : HeisHyp L K n φ TG t) (hM : CompHyp φ t M) :
     t ∈ normalizer (𝐇 : Set G) := by
-  refine mem_normalizer_of_conj_le fun h hH => ?_
+  refine mem_normalizer_of_forall fun h hH => ?_
   obtain ⟨hm, hc⟩ := mem_inf.mp hH
   refine mem_inf.mpr ⟨conj_mem_of_ZP_le hh hM.ZP_le (t_mem_D hh) hm (hM.le_D hm),
     mem_centralizer_iff.mpr fun b hb => ?_⟩

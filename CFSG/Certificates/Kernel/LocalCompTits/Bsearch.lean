@@ -3,17 +3,14 @@ module
 public import Certificates.Data.Kernel.LocalComp.Tits
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.TBfsSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.LocalComp.TitsSound
 
 open CFSG.KC.Enum CFSG.KS CFSG.SectionRank.Native.Tits CFSG.Sporadic.Th.Native CFSG.KC.LocalComp.Tits
-
-private theorem foldr_range_succ' (f : Nat → Nat → Nat) (M s : Nat) :
-    (List.range (M + 1)).foldr f s = (List.range M).foldr f (f M s) := by
-  rw [List.range_succ, List.foldr_append]
-  rfl
 
 private theorem find_none {TP : Nat → Nat} {v : Nat} :
     ∀ (M s : Nat), (∀ i < M, TP i ≠ v) →
@@ -39,14 +36,6 @@ private theorem find_some {TP : Nat → Nat} {v j : Nat} (hj : TP j = v)
       rw [hb]
       exact find_none j j hlt
     · exact find_some hj hlt M _ (by omega)
-
-private theorem mono_of_inc {N : Nat} {TP : Nat → Nat} (hinc : ∀ i, i + 1 < N → TP i < TP (i + 1)) :
-    ∀ j i, i < j → j < N → TP i < TP j
-  | 0, i, h, _ => by omega
-  | j + 1, i, h, hj => by
-    by_cases e : i = j
-    · subst e; exact hinc i hj
-    · exact Nat.lt_trans (mono_of_inc hinc j i (by omega) (by omega)) (hinc j hj)
 
 theorem idxK_of_eq {N : Nat} {TP : Nat → Nat} (hinc : ∀ i, i + 1 < N → TP i < TP (i + 1))
     {i : Nat} (hi : i < N) : idxK N TP (TP i) = i := by

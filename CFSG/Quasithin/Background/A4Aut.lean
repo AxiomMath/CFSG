@@ -11,25 +11,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_centralizer {S : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set G), ∀ c ∈ Subgroup.centralizer (S : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro r hr
-    have hr' : g⁻¹ * r * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg r).mp hr
-    have h1 := Subgroup.mem_centralizer_iff.mp hc _ hr'
-    calc r * (g * c * g⁻¹) = g * ((g⁻¹ * r * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * r * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * r := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hg x hx, fun hx => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem exists_minimal_le_subgroup [Finite G] {p : Subgroup G → Prop} {a : Subgroup G}
     (h : p a) : ∃ b, b ≤ a ∧ Minimal p b := by
   obtain ⟨b, hb, hmax⟩ := Finite.exists_le_maximal (α := (Subgroup G)ᵒᵈ)
@@ -62,7 +43,7 @@ theorem autOn_mono {V H K : Subgroup G} (h : H ≤ K) : autOn H V ≤ autOn K V 
 
 theorem autOn_subnormal {V H K : Subgroup G} (h : IsSubnormal H K) :
     IsSubnormal (autOn H V) (autOn K V) :=
-  subnormal_map (conjAct V) (subnormal_subgroupOf _ h)
+  A3.subnormal_map (conjAct V) (subnormal_subgroupOf _ h)
 
 theorem conjAct_eq_one_iff {V : Subgroup G} {g : Subgroup.normalizer (V : Set G)} :
     conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
@@ -156,7 +137,7 @@ theorem pCoreOf_autOn_le_centerOf {V X : Subgroup G} (hXV : X ≤ Subgroup.norma
     (le_normalizer_pCoreOf 2 _) (pCoreOf_isPGroup 2 _)
   have hXN : X ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
     fun g hg => mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (mem_normalizer_centralizer (hXV hg))
+      (RankThree.GF2n.mem_normalizer_centralizer (hXV hg))
   have hcomm := commutator_le_of_chief_central hX hchief
     (le_inf (pCoreOf_le 2 X) hO) hXN inf_le_left hDX hXD hD2
   intro q hq
@@ -182,7 +163,7 @@ theorem pCoreOf_autOn_eq_bot {V X : Subgroup G} (hXV : X ≤ Subgroup.normalizer
   set N : Subgroup G := X ⊓ Subgroup.centralizer (V : Set G) with hN
   have hXN : X ≤ Subgroup.normalizer (N : Set G) :=
     fun g hg => mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (mem_normalizer_centralizer (hXV hg))
+      (RankThree.GF2n.mem_normalizer_centralizer (hXV hg))
   have hDN : D ≤ N := by
     by_contra hDN
     have hND : N < D ⊔ N := lt_of_le_of_ne le_sup_right (fun h => hDN (h ▸ le_sup_left))
@@ -198,3 +179,30 @@ theorem pCoreOf_autOn_eq_bot {V X : Subgroup G} (hXV : X ≤ Subgroup.normalizer
   rw [Subgroup.mem_bot, ← hxq, h1]
 
 end CFSG.Quasithin.A4
+
+end
+
+namespace CFSG.Quasithin.H13
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] {K : Subgroup G} {V : Subgroup G} [IsMulCommutative ↥V]
+
+omit [IsMulCommutative ↥V] in
+public theorem le_normalizer_map_of_invariant (hKV : K ≤ Subgroup.normalizer (V : Set G))
+    {W : Subgroup ↥V} (hW : ∀ h ∈ autOn K V, ∀ w ∈ W, (h : MulAut ↥V) w ∈ W) :
+    K ≤ Subgroup.normalizer ((W.map V.subtype : Subgroup G) : Set G) := by
+  have key : ∀ k ∈ K, ∀ x ∈ W.map V.subtype, k * x * k⁻¹ ∈ W.map V.subtype := by
+    rintro k hk _ ⟨w, hw, rfl⟩
+    have hmem : A4.actionOn V K hKV ⟨k, hk⟩ ∈ autOn K V := (A4.mem_autOn_iff hKV).mpr ⟨⟨k, hk⟩, rfl⟩
+    refine ⟨_, hW _ hmem w hw, ?_⟩
+    rw [Subgroup.subtype_apply, A4.actionOn_apply_coe]
+    rfl
+  intro k hk
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  constructor
+  · exact key k hk x
+  · intro hx
+    have := key k⁻¹ (K.inv_mem hk) _ hx
+    simpa [mul_assoc] using this
+
+end CFSG.Quasithin.H13

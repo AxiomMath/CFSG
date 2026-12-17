@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Orders.ClassicalOrthogonal
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -346,7 +347,7 @@ theorem card_orthogonalGroup_of_anisotropic_of_two_ne_zero [FiniteDimensional K 
     rintro rfl
     rw [QuadraticMap.map_zero] at hx₀
     exact zero_ne_one hx₀
-  have hxx : polar Q x₀ x₀ = 2 := by rw [polar_self_eq_two_mul, hx₀, mul_one]
+  have hxx : polar Q x₀ x₀ = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hx₀, mul_one]
   have horbit : MulAction.orbit O x₀ = {x | Q x = 1} := by
     ext x
     constructor
@@ -402,7 +403,7 @@ theorem card_orthogonalGroup_of_anisotropic_of_two_ne_zero [FiniteDimensional K 
   have hsO : s ∈ O := reflect_mem_orthogonalGroup Q y₀
   have hs0 : s x₀ = x₀ := reflect_apply_of_polar_eq_zero hyx
   have hs1 : s y₀ = -y₀ := by
-    rw [hsdef, reflect_apply hQy₀, polar_self_eq_two_mul, mul_div_cancel_right₀ _ hQy₀, two_smul]
+    rw [hsdef, reflect_apply hQy₀, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, mul_div_cancel_right₀ _ hQy₀, two_smul]
     abel
   have hstab : ∀ g ∈ O, g x₀ = x₀ → g = 1 ∨ g = s := by
     intro g hg hgx

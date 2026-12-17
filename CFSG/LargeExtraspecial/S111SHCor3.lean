@@ -3,6 +3,13 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S1916Alp
 public import CFSG.Walter.Cited.HuppertAlperin
 public import CFSG.LargeExtraspecial.S111CBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -96,58 +103,11 @@ section Normalizer
 
 variable {X : Type*} [Group X]
 
-theorem mem_map_conj_iff' {H : Subgroup X} {g y : X} :
-    y ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ H := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro hy
-    exact ⟨g⁻¹ * y * g, hy, by simp [mul_assoc]⟩
-
-theorem centralizer_le_normalizer' (Q : Subgroup X) :
-    centralizer (Q : Set X) ≤ normalizer (Q : Set X) := by
-  intro c hc
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : c * h * c⁻¹ = h := by
-      rw [← mem_centralizer_iff.mp hc h hh]
-      group
-    rwa [e]
-  · intro hh
-    have e : c * h * c⁻¹ * c = c * (c * h * c⁻¹) := mem_centralizer_iff.mp hc _ hh
-    have e' : h = c * h * c⁻¹ := by
-      simp only [mul_assoc, inv_mul_cancel, mul_one] at e
-      simpa [mul_assoc] using mul_left_cancel e
-    rw [e']
-    exact hh
-
-theorem inv_pow_mul_mul_pow_mem {K : Subgroup X} {d k : X} (hd : d ∈ normalizer (K : Set X))
-    (hk : k ∈ K) : ∀ m : ℕ, (d ^ m)⁻¹ * (d * k) ^ m ∈ K
-  | 0 => by simp [one_mem]
-  | m + 1 => by
-    have ih := inv_pow_mul_mul_pow_mem hd hk m
-    have e : (d ^ (m + 1))⁻¹ * (d * k) ^ (m + 1) =
-        d⁻¹ * ((d ^ m)⁻¹ * (d * k) ^ m) * d * k := by
-      rw [pow_succ, pow_succ, mul_inv_rev]
-      simp only [mul_assoc]
-    rw [e]
-    refine mul_mem ?_ hk
-    have := (mem_normalizer_iff.mp (inv_mem hd) _).mp ih
-    simpa [mul_assoc] using this
-
 end Normalizer
 
 section Sylow
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem exists_pow_eq_one_of_mem_sylow (P : Sylow 2 X) {t : X} (htP : t ∈ (P : Subgroup X)) :
-    ∃ k : ℕ, t ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := P.isPGroup ⟨t, htP⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 omit [Finite X] in
 theorem wcl_le_sylow (P : Sylow 2 X) {t : X} (htP : t ∈ (P : Subgroup X))
@@ -189,7 +149,7 @@ theorem wcl_le_of_isAlperinSubgroup (P : Sylow 2 X) {t : X} (htP : t ∈ (P : Su
   have hC0t : ∀ c ∈ C0, c * t = t * c := fun c hc =>
     (mem_centralizer_iff.mp hc.2 t ⟨1, one_mem _, by group⟩).symm
   have hC0A1 : C0 ≤ normalizer (A1 : Set X) := fun c hc =>
-    mem_normalizer_inf (mem_normalizer_wcl (hC0t c hc)) (le_normalizer hc.1)
+    mem_normalizer_inf_of_mem (mem_normalizer_wcl (hC0t c hc)) (le_normalizer hc.1)
   have hNC0 : ∀ n ∈ N, ∀ c ∈ C0, n * c * n⁻¹ ∈ C0 := by
     intro n hn c hc
     refine Subgroup.mem_inf.mpr ⟨N.mul_mem (N.mul_mem hn (Subgroup.mem_inf.mp hc).1)
@@ -243,12 +203,12 @@ theorem wcl_le_of_isAlperinSubgroup (P : Sylow 2 X) {t : X} (htP : t ∈ (P : Su
     simpa [mul_assoc] using this
   set K : Subgroup X := Q ⊔ centralizer (Q : Set X) with hK
   have hKN : N ≤ normalizer (K : Set X) := fun n hn =>
-    CFSG.Walter.Huppert.mem_normalizer_sup hn
-      (CFSG.Walter.Huppert.normalizer_le_normalizer_centralizer Q hn)
+    mem_normalizer_sup' hn
+      (normalizer_le_centralizer_normalizer Q hn)
   have hDK : D ≤ normalizer (K : Set X) := hDN.trans hKN
-  have hRN : K ⊔ D ≤ N := sup_le (sup_le le_normalizer (centralizer_le_normalizer' Q)) hDN
+  have hRN : K ⊔ D ≤ N := sup_le (sup_le le_normalizer (centralizer_le_normalizer_set Q)) hDN
   have hNR : N ≤ normalizer ((K ⊔ D : Subgroup X) : Set X) := fun n hn =>
-    CFSG.Walter.Huppert.mem_normalizer_sup (hKN hn) (hND hn)
+    mem_normalizer_sup' (hKN hn) (hND hn)
   have hpow : ∀ r ∈ K ⊔ D, ∃ e : ℕ, r ^ 2 ^ e ∈ K := by
     intro r hr
     have hr' : r ∈ ((D ⊔ K : Subgroup X) : Set X) := by rw [sup_comm]; exact hr
@@ -257,7 +217,7 @@ theorem wcl_le_of_isAlperinSubgroup (P : Sylow 2 X) {t : X} (htP : t ∈ (P : Su
     obtain ⟨e, he⟩ := hD2 ⟨d, hd⟩
     have hde : d ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
     refine ⟨e, ?_⟩
-    have := inv_pow_mul_mul_pow_mem (hDK hd) hk (2 ^ e)
+    have := ABGTheoremB.inv_pow_mul_pow_mem (hDK hd) hk (2 ^ e)
     rwa [hde, inv_one, one_mul] at this
   have hRK : K ⊔ D = K :=
     CFSG.Walter.Huppert.eq_sup_of_radical hQ.2.2.2 le_sup_left hRN hNR hpow

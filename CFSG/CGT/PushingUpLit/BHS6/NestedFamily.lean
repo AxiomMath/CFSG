@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS6.NestedModel
 public import CFSG.CGT.PushingUpLit.BHS6.NestedBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -33,11 +36,11 @@ theorem isIrrSection_autOn_nested (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : 
   obtain ⟨s, hs, hFs⟩ := hF'
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   have hS : IsSylowOf 2 (A1b.conjSub s T) G :=
-    isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT' hs)
+    AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT' hs)
   have hcharF : CharTwo F := charTwo_of_isBTBlock hG hS hFs
   have hW'W := pCoreOf_le_of_le_block hG hT hE hF hFE
   have hFW : F ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) :=
-    hFE.trans (le_normalizer_pCoreOf_self E)
+    hFE.trans (AGLEmbeddingD2.le_normalizer_twoCore E)
   have hcomm : commOn hWe F = (pCoreOf 2 F).subgroupOf (pCoreOf 2 E) := by
     rw [commOn_eq hWe hFW, commutator_eq_pCoreOf_nested hG hT hE hF hFE]
   have hfix : fixOn hWe F = (Subgroup.centralizer (F : Set Γ)).subgroupOf (pCoreOf 2 E) :=
@@ -69,7 +72,7 @@ theorem isIrrSection_autOn_nested (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : 
     have hNn : ∀ g ∈ F, ∀ n ∈ N, g * n * g⁻¹ ∈ N := by
       intro g hg n hn
       refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf_self F hg) n).mp hn.1
+      · exact (Subgroup.mem_normalizer_iff.mp (AGLEmbeddingD2.le_normalizer_twoCore F hg) n).mp hn.1
       · obtain ⟨u, hu, rfl⟩ := hn.2
         have hmem : actOn (pCoreOf 2 E) F hFW ⟨g, hg⟩ ∈ autOn F (pCoreOf 2 E) := by
           rw [← range_actOn (pCoreOf 2 E) F hFW]
@@ -117,7 +120,7 @@ variable {V X : Subgroup Γ}
 omit [Finite Γ] in
 theorem actOn_mem_normalizer (hXE : X ≤ E) (hEV : E ≤ Subgroup.normalizer (V : Set Γ)) (x : ↥X) :
     actOn V X (hXE.trans hEV) x ∈ Subgroup.normalizer (autOn E V : Set (MulAut ↥V)) :=
-  autOn_le_normalizer_autOn (hXE.trans hEV) (hXE.trans Subgroup.le_normalizer) (by
+  H13.Ch9.autOn_le_normalizer (hXE.trans hEV) (hXE.trans Subgroup.le_normalizer) (by
     rw [← range_actOn V X (hXE.trans hEV)]
     exact ⟨x, rfl⟩)
 
@@ -142,7 +145,7 @@ theorem coreAct_modelHom (hXE : X ≤ E) (hEV : E ≤ Subgroup.normalizer (V : S
     coreAct n (modelHom hXE hEV ψ x) = MulAut.congr βe (actOn V X (hXE.trans hEV) x) := by
   ext d
   obtain ⟨w, rfl⟩ := βe.surjective d
-  rw [modelHom_apply, ← hψ ⟨_, actOn_mem_normalizer hXE hEV x⟩ w, congr_apply_apply]
+  rw [modelHom_apply, ← hψ ⟨_, actOn_mem_normalizer hXE hEV x⟩ w, mulAut_congr_apply_apply]
 
 omit [Finite Γ] in
 theorem map_range_modelHom (hXE : X ≤ E) (hEV : E ≤ Subgroup.normalizer (V : Set Γ)) {n : ℕ}

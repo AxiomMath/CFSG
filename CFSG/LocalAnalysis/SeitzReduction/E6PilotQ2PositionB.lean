@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2Fusion
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAutPSL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -43,7 +47,7 @@ theorem centralizer_posJ_eq_a5Levi [Finite K] [CharP K 2] :
     exact h'
   have ha1 : a = 1 := by
     apply Subtype.ext
-    rw [← hB, eq_one_of_mem_center_SL2 hBc, map_one]
+    rw [← hB, ComponentClassification.RankTwoExceptional.ReeSec8.SL2_eq_one_of_mem_center hBc, map_one]
     rfl
   rw [ha1, one_mul]
   exact hd
@@ -81,7 +85,7 @@ theorem commutator_centralizer_e6Rep_zero_two [CharP K 2] (hK : Nat.card K = 2) 
       centralizer ({e6Rep K 0} : Set (adjointGroup .E6 K)) := by
   obtain ⟨n, hn⟩ := E8Pilot.exists_conj_pinnedElt_highRoot_eq (K := K) (Or.inl rfl)
     (isRoot_single .E6 (0 : Fin 6))
-  rw [EPilot.e6Rep_zero_eq_pinnedElt, ← hn, ← map_conj_centralizer_singleton_q2,
+  rw [EPilot.e6Rep_zero_eq_pinnedElt, ← hn, ← map_conj_cen,
     ← map_commutator, E8Pilot.commutator_centralizer_pinnedElt_highRoot_two (Or.inl rfl) hK]
 
 end F3
@@ -99,14 +103,14 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E6_two {G : Type} [Group G
       Nonempty (P ≃* a5Levi K) := by
   classical
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : CharP K 2 := F4Pilot.charP_two_of_natCard_eq_two_pow (f := 1) (by rw [pow_one]; exact hK)
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [pow_one]; exact hK)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOut : Group.IsSolvable (Outer L) := isSolvable_outer_of_mulEquiv_E6 e
   have hτ : Tag.E6 = .E6 ∨ Tag.E6 = .E7 ∨ Tag.E6 = .E8 := Or.inl rfl
   set φ : adjointGroup .E6 K →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
-  have hφr : φ.range = L := F4Pilot.range_subtype_comp_symm e
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hφr : φ.range = L := range_subtype_comp_symm e
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hperf : ⁅centralizer ({e6Rep K 0} : Set (adjointGroup .E6 K)),
       centralizer ({e6Rep K 0} : Set (adjointGroup .E6 K))⁆ =
         centralizer ({e6Rep K 0} : Set (adjointGroup .E6 K)) :=
@@ -152,7 +156,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E6_two {G : Type} [Group G
       _ = t * y := by rw [hy]
   set Λ := (centralizer ({e6Rep K 0} : Set (adjointGroup .E6 K))).map φ with hΛdef
   have hΛeq : Λ = L ⊓ centralizer ({y} : Set G) := by
-    rw [hΛdef, F4Pilot.map_centralizer_singleton hφ, hφr]
+    rw [hΛdef, map_centralizer_singleton_of_injective' hφ, hφr]
   have hΛperf : ⁅Λ, Λ⁆ = Λ := by rw [hΛdef, ← map_commutator, hperf]
   have hΛt : Λ ≤ centralizer ({t} : Set G) := hΛeq ▸ inf_le_left.trans hLt
   have hΛy : Λ ≤ centralizer ({y} : Set G) := hΛeq ▸ inf_le_right
@@ -233,7 +237,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_E6_two {G : Type} [Group G
       (centralizer ({e6Rep K 0} : Set (adjointGroup .E6 K))).map φ' := by
     have hR : (centralizer ({e6Rep K 0} : Set (adjointGroup .E6 K))).map φ' =
         CFSG.conjugate L g₁ ⊓ centralizer ({y} : Set G) := by
-      rw [F4Pilot.map_centralizer_singleton hφ', hφ'r, hφ'y]
+      rw [map_centralizer_singleton_of_injective' hφ', hφ'r, hφ'y]
     rw [← hΛdef, hR]
     apply le_antisymm
     · exact le_inf (hΛL'.trans inf_le_right) hΛy

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanQ39Chain
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -27,14 +28,8 @@ theorem coe_blockEmb2_torusTwo (k : Fin 3) (u : normOne (unitaryInvolution K p f
   rw [ratio_mulSingle]
   split_ifs <;> simp
 
-theorem eq_zero_aux1 {K : Type} [Field K] {Y c : K} (hc : c ≠ 1) (e : Y = c * Y) : Y = 0 := by
-  have : (1 - c) * Y = 0 := by linear_combination e
-  rcases mul_eq_zero.1 this with h | h
-  · exact absurd (sub_eq_zero.1 h).symm hc
-  · exact h
-
 theorem eq_zero_aux2 {K : Type} [Field K] {Y c : K} (hc : c ≠ 1) (e : Y * c = Y) : Y = 0 :=
-  eq_zero_aux1 hc (by linear_combination -e)
+  eq_zero_of_eq_mul_self_of_ne_one hc (by linear_combination -e)
 
 theorem eq_zero_aux3 {K : Type} [Field K] {Y c₁ c₂ : K} (hc : c₁ ≠ c₂) (e : Y * c₂ = c₁ * Y) :
     Y = 0 := by
@@ -80,8 +75,8 @@ theorem mem_torus_of_comm_blocks {x : normOne (unitaryInvolution K p f)} (hx : x
     exact Units.ext h'
   fin_cases a <;> fin_cases b <;> simp at hab e0 e2 ⊢
   all_goals first
-    | exact eq_zero_aux1 hu1 e0 | exact eq_zero_aux1 hu1 e2
-    | exact eq_zero_aux1 hu2 e0 | exact eq_zero_aux1 hu2 e2
+    | exact eq_zero_of_eq_mul_self_of_ne_one hu1 e0 | exact eq_zero_of_eq_mul_self_of_ne_one hu1 e2
+    | exact eq_zero_of_eq_mul_self_of_ne_one hu2 e0 | exact eq_zero_of_eq_mul_self_of_ne_one hu2 e2
     | exact eq_zero_aux3 hu3 e0 | exact eq_zero_aux3 hu3 e2
     | exact eq_zero_aux3 hu3.symm e0 | exact eq_zero_aux3 hu3.symm e2
 

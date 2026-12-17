@@ -30,7 +30,7 @@ theorem wordProd_e6NativeSwapWord_smul
     (x y i : Fin 4) :
     (coxeterSystem Tag.E6).wordProd (e6NativeSwapWord x y) • e6NativeGamma i =
       e6NativeGamma (Equiv.swap x y i) := by
-  rw [wordProd_smul_eq_foldr_reflect, e6NativeSwap_check]
+  rw [pnx_wordProd_smul, e6NativeSwap_check]
 
 theorem exists_weyl_perm
     (σ : Equiv.Perm (Fin 4)) :

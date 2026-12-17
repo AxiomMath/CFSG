@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.KForm.Mod.Data
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,14 +15,10 @@ section
 
 variable {S : Type} [Group S] {σ : MulAut S} {J : Subgroup ↥(fixedSubgroup σ)}
 
-private theorem card_alternatingGroup_fin_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num [Nat.factorial]
-
 theorem Z2S6ModData.card_quotient_J (hdata : Z2S6ModData S σ J) :
     Nat.card (↥J ⧸ fusionOddCore ↥J) = 360 := by
   obtain ⟨e⟩ := hdata.iso
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_six]
+  rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem Z2S6ModData.dvd_card_J (hdata : Z2S6ModData S σ J) : 360 ∣ Nat.card ↥J := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (fusionOddCore ↥J),

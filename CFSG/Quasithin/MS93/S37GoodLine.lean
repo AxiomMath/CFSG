@@ -17,11 +17,6 @@ section Sp
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem qe_mem_Q₁ (x s : F) : qe x 0 s ∈ Q₁ F := fun v hv => by
-  obtain ⟨h0, h1⟩ := mem_ln₀.1 hv
-  rw [qe_mulVec]
-  simp [h0, h1]
-
 theorem qe_transv_mulVec_f₂ {w : V4 F} (hw : w ∈ ln₀ F) :
     mat (qe (w (.inl 0)) 0 0 * transv (e₂ F) (w (.inl 1))) *ᵥ f₂ F - f₂ F = w := by
   obtain ⟨h0, h1⟩ := mem_ln₀.1 hw

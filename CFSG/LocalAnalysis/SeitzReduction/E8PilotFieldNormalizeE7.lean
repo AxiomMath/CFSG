@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeExists
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEvenNoComponent
 public import CFSG.LieType.Chevalley.EvenQuadraticGraphFieldDescent
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorReduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -16,17 +19,6 @@ open CFSG.Quasithin (perfectCore)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 local instance e8PilotFieldNormalizeE7NeZeroRank : NeZero Tag.E7.rank := ⟨by decide⟩
-
-theorem mulAut_congr_apply_apply' {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (f : MulAut X)
-    (y : Y) : MulAut.congr φ f y = φ (f (φ.symm y)) :=
-  rfl
-
-theorem fixedSubgroup_mulAut_conj' {X : Type*} [Group X] (z : X) :
-    fixedSubgroup (MulAut.conj z) = centralizer ({z} : Set X) := by
-  ext y
-  change z * y * z⁻¹ = y ↔ y ∈ centralizer ({z} : Set X)
-  rw [mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
-  exact eq_comm
 
 section Basic
 
@@ -62,7 +54,7 @@ variable {k K : Type} [Field k] [Finite k] [CharP k 2] [Field K] [Finite K] [Cha
 theorem exists_mulAut_adjointBaseChangeE7_comm (ι : k →+* K) (δ : MulAut (adjointGroup .E7 k)) :
     ∃ δ' : MulAut (adjointGroup .E7 K),
       ∀ g, δ' (adjointBaseChangeE7 ι g) = adjointBaseChangeE7 ι (δ g) := by
-  obtain ⟨f₀, hf₀, hk⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := k)
+  obtain ⟨f₀, hf₀, hk⟩ := spFlag_card_eq_two_pow (K := k)
   obtain ⟨hNF, -⟩ :=
     even_E7_E8_exact_inner_field_automorphism_normal_form hf₀ k hk .E7 (Or.inl rfl)
   obtain ⟨⟨g, ρ⟩, hgρ, -⟩ := hNF δ
@@ -72,8 +64,8 @@ theorem exists_mulAut_adjointBaseChangeE7_comm (ι : k →+* K) (δ : MulAut (ad
   have hcomp : (ρ'.toRingHom).comp ι = ι.comp ρ.toRingHom := RingHom.ext fun c => hρ' c
   have h1 : Units.map (entrywiseHom ρ'.toRingHom) (baseChangeGL ι (h : ModGL .E7 k)) =
       baseChangeGL ι (Units.map (entrywiseHom ρ.toRingHom) (h : ModGL .E7 k)) := by
-    rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
-      CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       F4Pilot.baseChangeGL_baseChangeGL, F4Pilot.baseChangeGL_baseChangeGL, hcomp]
   simp only [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv,
     coe_entrywiseAdjointAut, coe_adjointBaseChangeE7]
@@ -151,7 +143,7 @@ theorem exists_conj_eq_entrywise_E7 {σ : K ≃+* K} (hσ : orderOf σ = 2)
     (hD : CFSG.IsQuasisimple ((perfectCore (fixedSubgroup β)).subgroupOf (fixedSubgroup β)))
     (hlt : Nat.card (perfectCore (fixedSubgroup β)) < Nat.card (adjointGroup .E7 K)) :
     ∃ ψ : MulAut (adjointGroup .E7 K), ψ * β * ψ⁻¹ = entrywiseAdjointAut .E7 σ := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hZ : center (adjointGroup .E7 K) = ⊥ := center_adjointGroup_eq_bot
   have hnotinner : β ∉ (MulAut.conj : adjointGroup .E7 K →* MulAut (adjointGroup .E7 K)).range := by
     rintro ⟨z, rfl⟩
@@ -178,9 +170,9 @@ theorem exists_conj_eq_entrywise_E7 {σ : K ≃+* K} (hσ : orderOf σ = 2)
           (fixedSubgroup (MulAut.conj z))) :=
         ⟨hD, (CFSG.Quasithin.perfectCore_normal _).isSubnormal⟩
       let Ψ : fixedSubgroup (MulAut.conj z) ≃* centralizer ({z} : Set (adjointGroup .E7 K)) :=
-        MulEquiv.subgroupCongr (fixedSubgroup_mulAut_conj' z)
+        MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z)
       exact CFSG.ComponentClassification.CatLeaf.involutionCentralizersComponentFree_adjointGroup
-        hf hK z hzord _ (CFSG.ComponentClassification.CatLeaf.isComponent_map_mulEquiv Ψ hcomp)
+        hf hK z hzord _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' Ψ hcomp)
   obtain ⟨hNF, Θ, hΘ, -, hker, hinv⟩ :=
     even_E7_E8_exact_inner_field_automorphism_normal_form hf K hK .E7 (Or.inl rfl)
   obtain ⟨⟨g, σ'⟩, hgσ, -⟩ := hNF β
@@ -201,7 +193,7 @@ theorem exists_conj_eq_entrywise_E7 {σ : K ≃+* K} (hσ : orderOf σ = 2)
   have he1 : 1 ≤ e' := by omega
   have hK' : Nat.card K = 2 ^ (2 * e') := by rw [hK, he', two_mul]
   have hσe : ∀ c, σ.toRingHom c = c ^ 2 ^ e' := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσpow, he',
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσpow, he',
       show (e' + e') / 2 = e' by omega]
   obtain ⟨hQ1, -⟩ :=
     even_exceptional_quadratic_field_graph_field_involution_descent he1 K hK' σ.toRingHom hσe
@@ -234,7 +226,7 @@ theorem exists_mulEquiv_adjointBaseChangeE7_eq {k : Type} [Field k] [Finite k] [
   set β₀ := MulAut.congr χ θ with hβ₀def
   have hβ₀ : β₀ * β₀ = 1 := by rw [hβ₀def, ← map_mul, hθ, map_one]
   have hP : perfectCore (fixedSubgroup β₀) = ε.range.map χ.toMonoidHom := by
-    rw [hβ₀def, CFSG.ComponentClassification.ExcSelector.fixedSubgroup_congr,
+    rw [hβ₀def, ComponentClassification.CatFC.fixedSubgroup_congr_eq,
       ← CFSG.Quasithin.map_perfectCore, hεr]
     rfl
   have hinj : Function.Injective (χ.toMonoidHom.comp ε) := χ.injective.comp hε
@@ -255,7 +247,7 @@ theorem exists_mulEquiv_adjointBaseChangeE7_eq {k : Type} [Field k] [Finite k] [
     intro x
     have h1 : β₀ = ψ₀⁻¹ * entrywiseAdjointAut .E7 σ * ψ₀ := by rw [← hψ₀]; group
     have h2 : θ (χ.symm (ψ₀.symm x)) = χ.symm (β₀ (ψ₀.symm x)) := by
-      rw [hβ₀def, mulAut_congr_apply_apply', MulEquiv.symm_apply_apply]
+      rw [hβ₀def, congr_apply', MulEquiv.symm_apply_apply]
     rw [hψ₁, MulEquiv.trans_apply, MulEquiv.trans_apply, h2, h1, MulAut.mul_apply,
       MulAut.mul_apply, MulAut.inv_apply, MulEquiv.apply_symm_apply]
   have hfixθ : MonoidHom.eqLocus θ.toMonoidHom (MonoidHom.id M) =

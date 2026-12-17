@@ -14,7 +14,7 @@ theorem nk_liftCase1_three : NKLiftCase1 3 := fun hKc htH hJ hne hs hna h3 hr =>
 
 theorem nk_liftCase2_three : NKLiftCase2 3 := by
   intro G _ _ H K M hKH hJ hrk hrank
-  obtain ⟨E₀, hE₀, hE₀9⟩ := exists_elemAb9_of_two_le_pRank hrk
+  obtain ⟨E₀, hE₀, hE₀9⟩ := LocalAnalysis.WeakClosure81.w183br4_exists_e9_of_two_le_pRank hrk
   set Y : Subgroup H := (kerIn M H).subgroupOf H with hYdef
   set K' : Subgroup H := K.subgroupOf H with hK'def
   set D : Subgroup H := CFSG.pCore 2 H with hDdef
@@ -31,7 +31,7 @@ theorem nk_liftCase2_three : NKLiftCase2 3 := by
     rw [← hxe]
     exact hx
   let E : Subgroup (E2.StarQuot M H) := E₀.map (E2.star M H K).subtype
-  have hE : IsElemAbelian 3 E := isElemAbelian_map 3 _ hE₀
+  have hE : IsElemAbelian 3 E := Id2519.isElemAbelian_map_hom 3 _ hE₀
   have hE9 : Nat.card E = 9 := by
     rw [Subgroup.card_map_of_injective (E2.star M H K).subtype_injective, hE₀9]
   have hEK : ∀ e ∈ E, ∃ k ∈ K', (k : E2.StarQuot M H) = e := by
@@ -46,7 +46,7 @@ theorem nk_liftCase2_three : NKLiftCase2 3 := by
     intro x hx
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
     exact y.2
-  have hF' : IsElemAbelian 3 (F.map H.subtype) := isElemAbelian_map 3 H.subtype hF
+  have hF' : IsElemAbelian 3 (F.map H.subtype) := Id2519.isElemAbelian_map_hom 3 H.subtype hF
   have hF'9 : Nat.card (F.map H.subtype) = 9 := by
     rw [Subgroup.card_map_of_injective H.subtype_injective, hF9]
   have h2 := two_le_pRank_three_of_elemAb9 hFH hF' hF'9

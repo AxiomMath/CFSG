@@ -29,7 +29,7 @@ theorem card_le_sq_centralizer [Finite G] {V : Subgroup G} (hV : IsElemAbelian 2
     intro v hv
     refine ⟨v.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     have h1 : (v : G) * (a * v * a⁻¹) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hv)
-    have hvv : (v : G) * v = 1 := elemAbelian_mul_self hV v.2
+    have hvv : (v : G) * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV v.2
     have h2 : a * (v : G) * a⁻¹ = (v : G)⁻¹ := eq_inv_of_mul_eq_one_right h1
     have h3 : (v : G)⁻¹ = v := inv_eq_of_mul_eq_one_right hvv
     rw [h3] at h2
@@ -138,7 +138,7 @@ theorem conj_normIn_comm_L {f l : G} (hf : f ∈ conjSubgroup a (normIn T₁ T))
 theorem comm_conj {u : G} (hu : u ∈ normIn T T₁) (hvals : ∀ t ∈ T, ⁅t, a⁆ = 1 ∨ ⁅t, a⁆ = u)
     {t e : G} (ht : t ∈ T) (he : e ∈ normIn T₁ T) :
     ⁅t, a * e * a⁻¹⁆ = a * ⁅t, e⁆ * a⁻¹ := by
-  have hL := isElemAbelian_of_le h.sec.cfg.wc.1 (normIn_le T T₁)
+  have hL := Quasithin.S153D.isElemAbelian_mono_152 h.sec.cfg.wc.1 (normIn_le T T₁)
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right h.haa
   have hκ : a⁻¹ * t * a * t⁻¹ ∈ normIn T T₁ := by
     have e1 : a⁻¹ * t * a * t⁻¹ = (⁅t, a⁆)⁻¹ := by
@@ -186,7 +186,7 @@ theorem cfgM_comm_L [Finite G] (h214 : Lemma214) (hInv : InvolutionClassInput) {
 theorem comm_fixed_values {u : G} (hu : u ∈ normIn T T₁)
     (hvals : ∀ t ∈ T, ⁅t, a⁆ = 1 ∨ ⁅t, a⁆ = u) {t e : G} (ht : t ∈ T) (he : e ∈ normIn T₁ T) :
     ⁅t, e * (a * e * a⁻¹)⁆ = 1 ∨ ⁅t, e * (a * e * a⁻¹)⁆ = u := by
-  have hL := isElemAbelian_of_le h.sec.cfg.wc.1 (normIn_le T T₁)
+  have hL := Quasithin.S153D.isElemAbelian_mono_152 h.sec.cfg.wc.1 (normIn_le T T₁)
   have hlam : ⁅t, e⁆ ∈ normIn T T₁ := h.sec.cfg.comm_mem_normIn ht he
   have hf : a * ⁅t, e⁆ * a⁻¹ ∈ normIn T T₁ := conj_mem_of_mem_normalizer h.haNL hlam
   have hec : e * (a * ⁅t, e⁆ * a⁻¹) = (a * ⁅t, e⁆ * a⁻¹) * e :=
@@ -198,7 +198,7 @@ theorem comm_fixed_values {u : G} (hu : u ∈ normIn T T₁)
     rw [e1, h.comm_conj hu hvals ht he]
     have : e * (a * ⁅t, e⁆ * a⁻¹) * e⁻¹ = a * ⁅t, e⁆ * a⁻¹ := mul_inv_eq_iff_eq_mul.2 hec
     rw [this]
-  have hlam2 : ⁅t, e⁆ * ⁅t, e⁆ = 1 := elemAbelian_mul_self hL hlam
+  have hlam2 : ⁅t, e⁆ * ⁅t, e⁆ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hL hlam
   have hcl : ⁅t, e⁆ * (a * ⁅t, e⁆ * a⁻¹) = (a * ⁅t, e⁆ * a⁻¹) * ⁅t, e⁆ :=
     elemAbelian_mul_comm hL hlam hf
   have hlamT : ⁅t, e⁆ ∈ T := normIn_le T T₁ hlam
@@ -215,7 +215,7 @@ theorem comm_fixed_values {u : G} (hu : u ∈ normIn T T₁)
     rw [h0, inv_one]
   · right
     rw [h0]
-    exact inv_eq_of_mul_eq_one_right (elemAbelian_mul_self hL hu)
+    exact inv_eq_of_mul_eq_one_right (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hL hu)
 
 theorem values_of_fixed [Finite G] (h214 : Lemma214) (hInv : InvolutionClassInput) {u : G}
     (hu : u ∈ normIn T T₁) (hvals : ∀ t ∈ T, ⁅t, a⁆ = 1 ∨ ⁅t, a⁆ = u) {w t : G}
@@ -236,7 +236,7 @@ theorem exists_ne_one_centralizes [Finite G] (h214 : Lemma214) (hInv : Involutio
     have := h.hcard
     rw [heq] at this
     omega
-  obtain ⟨t₀, ht₀T, ht₀L⟩ := IsConcreteLE.not_le_iff_exists.1 hTnle
+  obtain ⟨t₀, ht₀T, ht₀L⟩ := not_le_iff_exists_mem_notMem.1 hTnle
   classical
   let f : V → Bool := fun w => decide (⁅t₀, (w : G)⁆ = 1)
   let _ : Fintype V := Fintype.ofFinite V
@@ -300,7 +300,7 @@ theorem exists_ne_one_centralizes [Finite G] (h214 : Lemma214) (hInv : Involutio
     have h2 := h.cfgM_comm_L h214 hInv hwN h1
     have ht₀i : t₀⁻¹ = t₀ := elemAbelian_inv h.sec.cfg.wc.1 ht₀T
     have htt : t = (t * t₀) * t₀ := by
-      have : t₀ * t₀ = 1 := elemAbelian_mul_self h.sec.cfg.wc.1 ht₀T
+      have : t₀ * t₀ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.sec.cfg.wc.1 ht₀T
       rw [mul_assoc, this, mul_one]
     calc t * w = ((t * t₀) * t₀) * w := by rw [← htt]
       _ = (t * t₀) * (t₀ * w) := by group

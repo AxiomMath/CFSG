@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAGLB
 public import CFSG.ClassicalInvolution.Q3.TL4D1ML32C
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -36,7 +39,7 @@ theorem linPart_eq {A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)} {b : Fin 3 �
 
 theorem aperm_one_mul_self (v : Fin 3 → ZMod 2) : aperm 1 v * aperm 1 v = 1 := by
   rw [aperm_mul, mul_one, show (1 : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)).1 = 1 from rfl,
-    one_mulVec, two_smul_zero, aperm_one_zero]
+    one_mulVec, add_self_v, aperm_one_zero]
 
 theorem comm_aperm_trans (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (b v : Fin 3 → ZMod 2) :
     aperm A b * aperm 1 v * (aperm A b)⁻¹ * (aperm 1 v)⁻¹ = aperm 1 (A.1 *ᵥ v + v) := by
@@ -65,3 +68,26 @@ theorem transvection_facts :
   decide
 
 end CFSG.ClassicalInvolution.Q3.TL4
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6g
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.TL4
+set_option linter.unusedSectionVars false
+
+public theorem card_agl32 : Nat.card agl32 = 1344 := by
+  have hbij : Function.Bijective (fun p : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ×
+      (Fin 3 → ZMod 2) => (⟨aperm p.1 p.2, aperm_mem_agl32 p.1 p.2⟩ : agl32)) := by
+    constructor
+    · rintro ⟨A, b⟩ ⟨A', b'⟩ hAb
+      have hv : aperm A b = aperm A' b' := congrArg Subtype.val hAb
+      obtain ⟨h1, h2⟩ := aperm_inj hv
+      rw [h1, h2]
+    · rintro ⟨σ, hσ⟩
+      obtain ⟨A, b, hAb⟩ := exists_aperm_eq hσ
+      exact ⟨(A, b), Subtype.ext hAb⟩
+  rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_prod, Quasithin.E9P2.FinL3.card_sl3, Nat.card_fun]
+  simp
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6g

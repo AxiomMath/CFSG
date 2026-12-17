@@ -98,7 +98,7 @@ theorem lin43_card_F_cent_le_q (h41 : c.Sec41) {d' q' : G} (hd' : d' ∈ d.D) (h
   obtain ⟨P', Q', -, -, -, -, ⟨θ₁, hθ₁, hr₁⟩, ⟨θ₂, hθ₂, hr₂⟩, -, -, hsup, hinf, -, -⟩ :=
     lin43_pair_full hl k c h41
   have hFab : ∀ a ∈ d.F, ∀ b ∈ d.F, a * b = b * a := fun a ha b hb =>
-    Prelim.mul_comm_of_mem (lin_isElementaryAbelian_F hl k c) ha hb
+    Sporadic.LySchreier.ea_comm (lin_isElementaryAbelian_F hl k c) ha hb
   have hFY : ∀ a ∈ d.F, q' * a * q'⁻¹ ∈ d.F := fun a ha =>
     (mem_normalizer_iff.1 (lin_L₁_le_normalizer_F hl k c (lin_Y_le_L₁ hl k c hq')) a).1 ha
   have hact : ∀ a ∈ d.F, (d' * q') * a * (d' * q')⁻¹ = q' * a * q'⁻¹ := fun a ha =>
@@ -123,7 +123,7 @@ theorem lin43_card_F_cent_le_p (h41 : c.Sec41) {d' p q' : G} (hd' : d' ∈ d.D) 
     ⟨θW', hθW', hrW'⟩, hsupU, -, hsupW, hinfW⟩ := lin43_pair_full hl k c h41
   have hf2 := hl.hyp.two_le
   have hFab : ∀ a ∈ d.F, ∀ b ∈ d.F, a * b = b * a := fun a ha b hb =>
-    Prelim.mul_comm_of_mem (lin_isElementaryAbelian_F hl k c) ha hb
+    Sporadic.LySchreier.ea_comm (lin_isElementaryAbelian_F hl k c) ha hb
   have hFY : ∀ a ∈ d.F, q' * a * q'⁻¹ ∈ d.F := fun a ha =>
     (mem_normalizer_iff.1 (lin_L₁_le_normalizer_F hl k c (lin_Y_le_L₁ hl k c hq'.1)) a).1 ha
   have hFX : ∀ a ∈ d.F, p * a * p⁻¹ ∈ d.F := fun a ha =>

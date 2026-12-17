@@ -3,6 +3,9 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcTorusTors
 public import CFSG.LieType.SeitzGeneration.ExcTorusArithInt
 public import CFSG.RankThree.PartOne.KE.CTTwisted
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -121,7 +124,7 @@ theorem ordProj_card_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (
     Nat.ordProj_mul p (mul_ne_zero (mul_ne_zero hqne (hnz 12 (by norm_num))) (hnz2 9))
     (hnz 8 (by norm_num)),
     Nat.ordProj_mul p (mul_ne_zero hqne (hnz 12 (by norm_num))) (hnz2 9),
-    Nat.ordProj_mul p hqne (hnz 12 (by norm_num)), ordProj_eq_one_of_not_dvd' hpq', one_mul]
+    Nat.ordProj_mul p hqne (hnz 12 (by norm_num)), ordProj_eq_one hpq', one_mul]
   ring
 
 end Order
@@ -198,7 +201,7 @@ theorem exists_elemAbelian_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
   have hcomm : IsMulCommutative (twistedTorusOf (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)
       (twistHom TwistTag.E6 L Fr)) := by
     rw [hT0]
-    exact isMulCommutative_map _ inferInstance
+    exact isMulCommutative_map_of_hom _ inferInstance
   set B : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ :=
     M - ((ℓ ^ f : ℕ) : ℤ) • (1 : Matrix _ _ ℤ) with hB
   have hdetB : B.det.natAbs = (M.charpoly.eval ((ℓ ^ f : ℕ) : ℤ)).natAbs :=
@@ -297,7 +300,7 @@ theorem sylowTorus_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K 
   have hcomm : IsMulCommutative (twistedTorusOf (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)
       (twistHom TwistTag.E6 L Fr)) := by
     rw [hT0]
-    exact isMulCommutative_map _ inferInstance
+    exact isMulCommutative_map_of_hom _ inferInstance
   set B : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ :=
     M - ((ℓ ^ f : ℕ) : ℤ) • (1 : Matrix _ _ ℤ) with hB
   have hdetB : B.det.natAbs = (M.charpoly.eval ((ℓ ^ f : ℕ) : ℤ)).natAbs :=
@@ -344,7 +347,7 @@ theorem exists_elemAbelian_twistedE6_of_blocks {ℓ f : ℕ} (hℓ : ℓ.Prime) 
     (hso : ∀ d ∈ ds, d ≠ e → d ∈ [1, 2, 3, 4, 6]) :
     ∃ E : Subgroup (twistedE6RootGroup K σ), IsElemAbelian p E ∧ Nat.card E = p ^ ds.count e := by
   have hpq : ¬ p ∣ ℓ ^ f := not_dvd_of_orderOf_pos hp he he0
-  have h5 := five_le_of_three_lt hp hp3
+  have h5 := five_le_of_prime hp hp3
   have hn : ¬ p ∣ n := by
     rcases hnd with rfl | hn
     · exact not_dvd_of_orderOf hp hpq he
@@ -373,7 +376,7 @@ theorem sylowTorus_twistedE6_of_blocks {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 
   have hpq : ¬ p ∣ ℓ ^ f := not_dvd_of_orderOf_pos hp he he0
   have hlt : e < p := orderOf_lt_prime hp hpq he
   have hp3 : 3 < p := by omega
-  have h5 := five_le_of_three_lt hp hp3
+  have h5 := five_le_of_prime hp hp3
   have hn : ¬ p ∣ n := by
     rcases hnd with rfl | hn
     · exact not_dvd_of_orderOf hp hpq he

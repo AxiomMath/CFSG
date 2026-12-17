@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MShE6D4T2Shape
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24D4T2Inner
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MShE6D4T2Tab
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -27,12 +28,6 @@ structure E6D4T2Std {L : Type}
 
 section Std
 
-theorem e6d4t2_three_ne_zero {L : Type} [Field L] [CharP L 2] : ((3 : ℕ) : L) ≠ 0 := by
-  have h3 : ((3 : ℕ) : L) = 1 := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, Nat.cast_add, CharP.cast_eq_zero L 2, zero_add, Nat.cast_one]
-  rw [h3]
-  exact one_ne_zero
-
 theorem e6d4t2_diag_pow_three {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ}
     (hap : ∀ j, a j ^ 3 = 1) :
     rootDiagUnit Tag.E6 a ^ 3 = 1 := by
@@ -47,7 +42,7 @@ theorem e6d4t2_exists_std
     (hT : rootDiagUnit Tag.E6 a ∈ S.D.torus) (hap : ∀ j, a j ^ 3 = 1)
     (hk24 : (kernelRoots (rootCharHom a)).ncard = 24) (i : KernelComponent (rootCharHom a)) :
     Nonempty (E6D4T2Std S a i) := by
-  have h3 : ((3 : ℕ) : L) ≠ 0 := e6d4t2_three_ne_zero
+  have h3 : ((3 : ℕ) : L) ≠ 0 := ggTw_cast_three_ne_zero
   obtain ⟨hr, hc⟩ := d4t2_class_of_card h3 hap hk24 i
   have hker : componentRoots (rootCharHom a) i = kernelRoots (rootCharHom a) :=
     Set.eq_of_subset_of_ncard_le (componentRoots_subset_kernelRoots _ i)

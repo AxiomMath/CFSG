@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec9NComm
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9ROneC
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,16 +15,6 @@ open scoped commutatorElement Matrix
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 namespace HS9
-
-omit [Finite G] in
-theorem mem_sup_conj_of_normalizes {A B : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ B) : ∀ h ∈ A ⊔ B, g * h * g⁻¹ ∈ A ⊔ B := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact Subgroup.mem_sup_left (hA a ha)
-    · exact Subgroup.mem_sup_right (hB b hb)
-  intro h hh
-  exact hle hh
 
 theorem normal_eq_Y (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     (h311bCard : Stroth311bCardStatement) (h311bComm : Stroth311bCommStatement)
@@ -105,7 +97,7 @@ theorem normal_eq_Y (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hNnY' : hc.CN x ≤ Subgroup.normalizer (Y' : Set G) := fun k hk =>
     Subgroup.mem_normalizer_fintype fun y hy => hY'nR k (hNR hk) y hy
   have hRnA : ∀ r ∈ Rt M (LB M Q B) x, ∀ a ∈ hc.CN x ⊔ Y', r * a * r⁻¹ ∈ hc.CN x ⊔ Y' :=
-    fun r hr => mem_sup_conj_of_normalizes (hRnN r hr) (hY'nR r hr)
+    fun r hr => keyRR_fwd (hRnN r hr) (hY'nR r hr)
   have hYnA : Y ≤ Subgroup.normalizer ((hc.CN x ⊔ Y' : Subgroup G) : Set G) := fun y hy =>
     Subgroup.mem_normalizer_fintype (hRnA y (hYR hy))
   have hAR : hc.CN x ⊔ Y' ≤ Rt M (LB M Q B) x := sup_le hNR hY'R
@@ -114,14 +106,14 @@ theorem normal_eq_Y (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   ·
     exfalso
     have hAYQ : (hc.CN x ⊔ Y') ⊓ Y = Q := le_antisymm hK (le_inf hQA hQY)
-    have hprodA := card_sup_mul_card_inf_of_le_normalizer hY'nN
+    have hprodA := GroupTheory.card_sup_mul_card_inf_of_normalizes hY'nN
     rw [hNY'Q, e2] at hprodA
     have hAcard : Nat.card ↥(hc.CN x ⊔ Y') =
         Nat.card ↥(hc.CN x) * (Nat.card Z * (Nat.card Z ^ 2 - 1)) := by
       refine Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := ↥Q)) ?_
       rw [hprodA]
       ring
-    have hprodB := card_sup_mul_card_inf_of_le_normalizer hYnA
+    have hprodB := GroupTheory.card_sup_mul_card_inf_of_normalizes hYnA
     rw [hAYQ, hAcard, e1] at hprodB
     have hRA : hc.CN x ⊔ Y' ⊔ Y = Rt M (LB M Q B) x := by
       refine Subgroup.eq_of_le_of_card_ge (sup_le hAR hYR) (le_of_eq ?_)
@@ -262,7 +254,7 @@ theorem normal_eq_Y (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
         have h2 := relIndex_dvd_of_normalizes (A := Y) (B := Y') (C := hc.CN x ⊔ Y') hYA
           le_sup_right hYnY'
         have h3 : Y'.relIndex (hc.CN x ⊔ Y') = Y'.relIndex (hc.CN x) :=
-          relIndex_sup_right_of_le_normalizer hNnY'
+          Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' hNnY'
         obtain ⟨k, hk⟩ := relIndex_two_pow_of_isPGroup Y' hN2
         rw [h1, h3, hk] at h2
         exact not_dvd_two_pow_of_sq_sub_one hq4 hqev h2
@@ -291,7 +283,7 @@ theorem sec97OneOmega_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hnorm' : ∀ r ∈ Rt M (LB M Q B) x, conjSubgroup r Y' = Y' := by
     intro r hr
     rw [← hXY'] at hr
-    exact conjSubgroup_eq_self_iff.mpr ((sup_le hX'n Subgroup.le_normalizer : _ ≤ _) hr)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((sup_le hX'n Subgroup.le_normalizer : _ ≤ _) hr)
   have hY' : Y' = Y := HS9.normal_eq_Y h34 h311a h311bCard h311bComm hc hs hsplit h4 hx hxQ hOm
     hQY' hY'R hnorm' hY'sl
   exact ⟨fun r hr => hY' ▸ hnorm' r hr, fun Y'' hQ hR hn hsl =>

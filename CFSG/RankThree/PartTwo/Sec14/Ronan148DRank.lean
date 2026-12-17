@@ -13,6 +13,14 @@ import CFSG.RankThree.PartTwo.Sec14.Item143DescProofW
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -44,24 +52,6 @@ theorem exists_nat_mul_emod_three {i : ℤ} (hi : i % 3 = 1 ∨ i % 3 = 2) (r : 
   · exact ⟨0, by push_cast; omega⟩
   · exact ⟨2, by push_cast; omega⟩
   · exact ⟨1, by push_cast; omega⟩
-
-theorem conj_eq_of_sq_conj_eq {x d : H} {m : ℕ} (hx : x ^ 3 ^ m = 1)
-    (h2 : x ^ 2 * d * (x ^ 2)⁻¹ = d) : x * d * x⁻¹ = d := by
-  have hC : x ^ 2 ∈ Subgroup.centralizer ({d} : Set H) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc x ^ 2 * d = x ^ 2 * d * (x ^ 2)⁻¹ * x ^ 2 := by group
-      _ = d * x ^ 2 := by rw [h2]
-  have hodd : (3 ^ m) % 2 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have hpow : x = (x ^ 2) ^ ((3 ^ m + 1) / 2) := by
-    rw [← pow_mul, show 2 * ((3 ^ m + 1) / 2) = 3 ^ m + 1 by omega, pow_succ, hx, one_mul]
-  have hxC : x ∈ Subgroup.centralizer ({d} : Set H) := by
-    rw [hpow]
-    exact Subgroup.pow_mem _ hC _
-  rw [Subgroup.mem_centralizer_singleton_iff] at hxC
-  rw [hxC]
-  group
 
 theorem conj_eq_of_mem_zpowers {x d : H} {m : ℕ} (hx : x ^ 3 ^ m = 1) (hd : d ^ 3 = 1)
     (hxd : x * d * x⁻¹ ∈ Subgroup.zpowers d) : x * d * x⁻¹ = d := by
@@ -163,50 +153,6 @@ theorem conj_eq_or_exists_pow_conj {a d b y : H} {m : ℕ} (hy : y ^ 3 ^ m = 1)
 
 end Three
 
-omit [Finite G] in
-theorem thetaComponentsAt_congr {p : ℕ} {x y : G}
-    (h : Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G)) :
-    thetaComponentsAt p x = thetaComponentsAt p y := by
-  unfold thetaComponentsAt
-  rw [h]
-
-theorem mem_normalizer_of_conj_mem {S : Subgroup G} {x : G}
-    (hx : ∀ s ∈ S, x * s * x⁻¹ ∈ S) : x ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_
-    (Subgroup.card_map_of_injective (MulAut.conj x).injective).ge
-  rintro _ ⟨s, hs, rfl⟩
-  exact hx s hs
-
-omit [Finite G] in
-theorem exists_isSylowOf_ge {R K : Subgroup G} (hRK : R ≤ K) (hR : IsPGroup 3 R) :
-    ∃ P : Subgroup G, CFSG.ABGLocalTools.IsSylowOf 3 P K ∧ R ≤ P := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hR' : IsPGroup 3 (R.subgroupOf K) := hR.comap_subtype
-  obtain ⟨S, hS⟩ := hR'.exists_le_sylow
-  refine ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, fun r hr => ?_⟩
-  exact ⟨⟨r, hRK hr⟩, hS (Subgroup.mem_subgroupOf.mpr hr), rfl⟩
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {E N : Subgroup G} (hE : CFSG.Open.IsElemAbelian 3 E) :
-    CFSG.Open.IsElemAbelian 3 (E.subgroupOf N) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-  · have h := congrArg Subtype.val
-      (hE.1.is_comm.comm ⟨((x : ↥N) : G), x.2⟩ ⟨((y : ↥N) : G), y.2⟩)
-    simpa using h
-  · simpa using hE.2 _ hx
-
-omit [Finite G] in
-theorem closure_pair_eq_sup (u v : G) :
-    Subgroup.closure {u, v} = Subgroup.zpowers u ⊔ Subgroup.zpowers v := by
-  refine le_antisymm ?_ (sup_le (Subgroup.zpowers_le.mpr (Subgroup.subset_closure
-    (Set.mem_insert u _))) (Subgroup.zpowers_le.mpr (Subgroup.subset_closure
-      (Set.mem_insert_of_mem u rfl))))
-  rw [Subgroup.closure_le]
-  rintro x (rfl | rfl)
-  · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
-  · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
-
 section RankB
 
 
@@ -254,7 +200,7 @@ theorem card_le_of_le_centralizer_b {A L B Lb Q E : Subgroup G} {c b d : G}
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥Lb) Nat.prime_three
   have hZ : Subgroup.center (↥Lb ⧸ aschbacherSolvableCore 3 ↥Lb) = ⊥ :=
-    KFacts.KS14.center_eq_bot_of_mulEquiv φJ
+    GorensteinWalter.center_eq_bot_of_mulEquiv φJ
       (KFacts.KS14.center_nativeJ2_eq_bot Sec4.Sporadic.rank3II_4_15)
   set N := Subgroup.normalizer (Lb : Set G) with hNdef
   set θ := aschbacherSolvableCore 3 ↥Lb with hθdef
@@ -265,7 +211,7 @@ theorem card_le_of_le_centralizer_b {A L B Lb Q E : Subgroup G} {c b d : G}
   set f : ↥E' →* MulAut (↥Lb ⧸ θ) := φ.comp E'.subtype with hfdef
   have hrange : CFSG.Open.IsElemAbelian 3 f.range := by
     rw [hfdef, MonoidHom.range_comp, Subgroup.range_subtype]
-    exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 φ _ (isElemAbelian_subgroupOf hE)
+    exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 φ _ (LocalAnalysis.RankThreeTheoremC.glue618_isElemAbelian_subgroupOf hE)
   have h9 : Nat.card f.range ≤ 9 :=
     Sec10.Item1015Proof.card_le_nine_of_mulAut_J2 φJ f.range hrange
   have hφ : ∀ (n : ↥N) (l : ↥Lb), φ n (l : ↥Lb ⧸ θ) =
@@ -402,7 +348,7 @@ theorem false_of_conj_eq_b (h48 : Sec4.Item4_8) {A L B Lb : Subgroup G} {c b d :
     rcases hg with hg | hg
     · rw [hg]
     · rw [hg]
-      exact centralizer_singleton_eq_of_zpowers_eq Subgroup.zpowers_inv
+      exact centralizer_eq_of_zpowers_eq Subgroup.zpowers_inv
   rw [thetaComponentsAt_congr hgdb] at hKg
   have h3 : 3 ∣ Nat.card (K.map (MulAut.conj g).toMonoidHom) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, ← hod, ← Nat.card_zpowers]
@@ -440,7 +386,7 @@ theorem exists_isSylowOf_le_centralizer_d (h134 : Item134) (h48 : Sec4.Item4_8)
   have hba : b ∉ Subgroup.zpowers a := fun hb =>
     h.not_mem_zpowers_b ((Desc143X.zpowers_eq_of_mem hob hoa hb) ▸ Subgroup.mem_zpowers a)
   have hBad : B = Subgroup.zpowers a ⊔ Subgroup.zpowers d := by
-    rw [← h.closure_d_a, closure_pair_eq_sup, sup_comm]
+    rw [← h.closure_d_a, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, sup_comm]
   have hB9 : Nat.card B = 9 := by have := h.hyp.2; rw [hA.2] at this; omega
   set Cd := Subgroup.centralizer ({d} : Set G) with hCd
   have hACd : A ≤ Cd := Desc143X.le_centralizer_of_isE27 hA hdA
@@ -461,7 +407,7 @@ theorem exists_isSylowOf_le_centralizer_d (h134 : Item134) (h48 : Sec4.Item4_8)
   have hym : y ^ 3 ^ m = 1 := by
     have := congrArg Subtype.val hm
     simpa using this
-  have hyNQ : y ∈ Subgroup.normalizer (Q : Set G) := mem_normalizer_of_conj_mem hyN
+  have hyNQ : y ∈ Subgroup.normalizer (Q : Set G) := mem_normalizer_of_forall_conj_mem hyN
   set Z₁ := A ⊓ Subgroup.centralizer (Q : Set G) with hZ₁
   have hcent : ∀ z ∈ Subgroup.centralizer (Q : Set G),
       y * z * y⁻¹ ∈ Subgroup.centralizer (Q : Set G) := by
@@ -514,7 +460,7 @@ theorem exists_isSylowOf_le_centralizer_d (h134 : Item134) (h48 : Sec4.Item4_8)
       · exact (false_of_conj_eq_b h48 h.std h.hyp h.config hn).elim
     · have hZA' : Z₁ = A := Subgroup.eq_of_le_of_card_ge hZA (by rw [h27, hA.2])
       have hyA : y ∈ Subgroup.normalizer (A : Set G) := by
-        refine mem_normalizer_of_conj_mem fun z hz => ?_
+        refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
         have h1 := hZ z (hZA' ▸ hz)
         rwa [hZA'] at h1
       have hyNd := HJRes148.normalizer_le_normalizer_zpowers_d h134 h48 h.std h.hyp h.config hyA
@@ -537,7 +483,7 @@ theorem pRank_le_three (h134 : Item134) (h48 : Sec4.Item4_8)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Q, hQsyl, hAQ, hQd⟩ := exists_isSylowOf_le_centralizer_d h134 h48 h hAH hHa
   obtain ⟨E, hEH, hE, hEcard⟩ :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3 Nat.prime_three H
+    PreuniquenessRankFour.Helpers.pRank_attained 3 Nat.prime_three H
   have hEp : IsPGroup 3 E := fun g => ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩
   obtain ⟨P', hP'syl, hEP'⟩ := exists_isSylowOf_ge hEH hEp
   obtain ⟨k, -, hk⟩ := hP'syl.exists_mem_conj hQsyl

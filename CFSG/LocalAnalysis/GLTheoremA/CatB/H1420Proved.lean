@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Final
 import CFSG.LocalAnalysis.GLTheoremA.CatB.No5Lie
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 

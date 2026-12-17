@@ -948,7 +948,7 @@ private theorem not_isConj_z_of_outer_involution (hw : S.width = 3)
     have hxτ : x * τ = τ * x := mem_centralizer_singleton_iff.mp hxc
     have hxN : S.ρ ⟨x, hxM⟩ ∈ N :=
       Subgroup.mem_map_of_mem S.ρ (show ⟨x, hxM⟩ ∈ E'.subgroupOf S.M from hx)
-    rcases (CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self hu2).mp
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hu2).mp
       (hNleZ hxN) with hx1 | hxu
     · left
       have hxQ : x ∈ S.QG :=
@@ -1087,7 +1087,7 @@ private theorem isSylowIn_centralizer_and_center_inf_zConj (hw : S.width = 3)
   have hτT₁ : τ ∈ T₁ := by
     have hNle : Subgroup.zpowers τ ≤ CM S τ := by
       intro x hx
-      rcases (CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self hττ).mp hx with
+      rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hττ).mp hx with
         h1 | h2
       · rw [h1]
         exact ⟨S.M.one_mem, mem_centralizer_singleton_iff.mpr (by simp)⟩
@@ -1102,7 +1102,7 @@ private theorem isSylowIn_centralizer_and_center_inf_zConj (hw : S.width = 3)
       intro c hc n hn
       have hcc : c * τ = τ * c :=
         mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc).2
-      rcases (CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self hττ).mp hn with
+      rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hττ).mp hn with
         h1 | h2
       · rw [h1, mul_one, mul_inv_cancel]
         exact Subgroup.one_mem _
@@ -1352,7 +1352,7 @@ theorem false_of_pglData {G : Type} [Group G] [Finite G] [IsSimpleGroup G] (S : 
         (MulAut.conj x).toMonoidHom) (Subgroup.centralizer ({(τ : G)} : Set G)) := by
       have h := isSylowIn_map_conj (p := 2) (P := T ⊓ Subgroup.centralizer ({y} : Set G))
         (H := Subgroup.centralizer ({y} : Set G)) hext x
-      rwa [map_centralizer_conj (y := y) (g := x), hxyτ] at h
+      rwa [CFSG.GF2Type.Smith1979W3.PGLData.map_centralizer_conj (y := y) (g := x), hxyτ] at h
     obtain ⟨T₁, -, hT₁⟩ := CFSG.LargeExtraspecial.GLR.exists_isSylowIn_le
       (H := CM S (τ : G)) (P := ⊥) (bot_le) (IsPGroup.of_subsingleton 2 _)
     obtain ⟨hZ, hT₁G⟩ :=
@@ -1503,7 +1503,7 @@ theorem false_of_pglData {G : Type} [Group G] [Finite G] [IsSimpleGroup G] (S : 
         (MulAut.conj x).toMonoidHom) (Subgroup.centralizer ({(s : G)} : Set G)) := by
       have h := isSylowIn_map_conj (p := 2) (P := T ⊓ Subgroup.centralizer ({y} : Set G))
         (H := Subgroup.centralizer ({y} : Set G)) hext x
-      rwa [map_centralizer_conj (y := y) (g := x), hxys] at h
+      rwa [CFSG.GF2Type.Smith1979W3.PGLData.map_centralizer_conj (y := y) (g := x), hxys] at h
     obtain ⟨S₁, -, hS₁⟩ := CFSG.LargeExtraspecial.GLR.exists_isSylowIn_le
       (H := Subgroup.centralizer ({(s : G)} : Set G)) (P := ⊥) (bot_le)
       (IsPGroup.of_subsingleton 2 _)

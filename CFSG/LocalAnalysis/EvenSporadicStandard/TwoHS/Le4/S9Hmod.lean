@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Sigma
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.EvenSporadicStandard.TwoHS
 
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic SemidirectProduct
   CFSG.Sporadic.Recognition.HSMultiplier
-
-theorem map_center_eq_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (center G).map e.toMonoidHom = center H := by
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    exact (centerCongr e ⟨y, hy⟩).2
-  · intro x hx
-    exact ⟨e.symm x, ((centerCongr e).symm ⟨x, hx⟩).2, e.apply_symm_apply x⟩
 
 section Hmod
 
@@ -120,7 +113,7 @@ theorem HSCtx.isHSCover (hΛ : HSCtx) : IsHSCover hΛ.Hmod hΛ.Emod where
   quotient := by
     obtain ⟨e⟩ := hΛ.quotient
     exact ⟨(QuotientGroup.congr (center HSCover) (center hΛ.Emod) hΛ.eEmod
-      (map_center_eq_of_mulEquiv hΛ.eEmod)).symm.trans e⟩
+      (center_map_mulEquiv hΛ.eEmod)).symm.trans e⟩
   centralizer_le := hΛ.centralizer_Emod_le
 
 end Hmod

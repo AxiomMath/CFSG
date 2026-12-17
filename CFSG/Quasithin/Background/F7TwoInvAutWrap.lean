@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.F7TwoInvAltAut
 public import CFSG.Quasithin.Background.F7TwoInvBridge
 public import CFSG.Quasithin.Background.F7TwoInvComm
 public import CFSG.Quasithin.Background.F7TwoInvOdd
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -67,14 +71,6 @@ theorem fixSubgroup_le_closure_invXiAut {φ : MulAut L} (hne : (invXiAut φ).Non
     (Subgroup.subset_closure (inv_mem_invXiAut hx))
   simpa using h
 
-theorem center_eq_bot_of_isSimpleGroup (hs : IsSimpleGroup L) (hnonab : ∃ x y : L, x * y ≠ y * x) :
-    Subgroup.center L = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hnonab
-    exact hxy ((Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top y)) x)
-
 theorem innData (hs : IsSimpleGroup L) (hnonab : ∃ x y : L, x * y ≠ y * x) {φ : MulAut L}
     (hφ1 : φ ≠ 1) :
     IsSimpleGroup ↥(MulAut.conj : L →* MulAut L).range ∧
@@ -83,36 +79,36 @@ theorem innData (hs : IsSimpleGroup L) (hnonab : ∃ x y : L, x * y ≠ y * x) {
         φ * x * φ⁻¹ ∈ (MulAut.conj : L →* MulAut L).range) ∧
       (∃ x ∈ (MulAut.conj : L →* MulAut L).range, φ * x ≠ x * φ) := by
   have := hs
-  have hinj := conj_injective_of_center_eq_bot (center_eq_bot_of_isSimpleGroup hs hnonab)
+  have hinj := conj_injective_of_center_bot (sd_center_eq_bot_of_simple hs hnonab)
   let eI : L ≃* ↥(MulAut.conj : L →* MulAut L).range := MonoidHom.ofInjective hinj
   refine ⟨eI.symm.isSimpleGroup, ?_, ?_, ?_⟩
   · obtain ⟨x, y, hxy⟩ := hnonab
     refine ⟨eI x, eI y, fun h1 => hxy ?_⟩
     simpa using congrArg eI.symm h1
   · rintro _ ⟨y, rfl⟩
-    exact ⟨φ y, (mulAut_mul_conj_mul_inv φ y).symm⟩
+    exact ⟨φ y, (Fischer.mul_conj_mul_inv φ y).symm⟩
   · by_contra hcon
     push Not at hcon
     apply hφ1
     refine MulEquiv.ext fun y => ?_
     have h1 := hcon (MulAut.conj y) ⟨y, rfl⟩
     refine hinj ?_
-    rw [← mulAut_mul_conj_mul_inv, h1, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, h1, mul_inv_cancel_right]
     rfl
 
 theorem invAutGen_of_invGen_inn (hZ : Subgroup.center L = ⊥) {φ : MulAut L}
     (h : InvGen (MulAut.conj : L →* MulAut L).range φ) : InvAutGen L φ :=
-  (invAutGen_iff_invGen_range (conj_injective_of_center_eq_bot hZ) (a := φ) (φ := φ)
-    fun x => (mulAut_mul_conj_mul_inv φ x).symm).2 h
+  (invAutGen_iff_invGen_range (conj_injective_of_center_bot hZ) (a := φ) (φ := φ)
+    fun x => (Fischer.mul_conj_mul_inv φ x).symm).2 h
 
 theorem invXiAut_nonempty [Finite L] (hs : IsSimpleGroup L) (hnonab : ∃ x y : L, x * y ≠ y * x)
     {φ : MulAut L} (hφ2 : φ * φ = 1) (hφ1 : φ ≠ 1) : (invXiAut φ).Nonempty := by
-  have hinj := conj_injective_of_center_eq_bot (center_eq_bot_of_isSimpleGroup hs hnonab)
+  have hinj := conj_injective_of_center_bot (sd_center_eq_bot_of_simple hs hnonab)
   obtain ⟨hsI, hnI, hφN, hφc⟩ := innData hs hnonab hφ1
   obtain ⟨_, ⟨x, rfl⟩, hy⟩ := invXi_nonempty hsI hnI hφ2 hφN hφc
   refine ⟨x, fun hP => hy ?_⟩
   have e : φ * MulAut.conj x * φ⁻¹ * (MulAut.conj x)⁻¹ = MulAut.conj (φ x * x⁻¹) := by
-    rw [mulAut_mul_conj_mul_inv, map_mul, map_inv]
+    rw [Fischer.mul_conj_mul_inv, map_mul, map_inv]
   rw [e, isPGroup_zpowers_map_iff _ hinj]
   exact hP
 
@@ -120,8 +116,8 @@ theorem invAutGen_of_odd_iSup [Finite L] (hs : IsSimpleGroup L)
     (hnonab : ∃ x y : L, x * y ≠ y * x) {φ : MulAut L} (hφ2 : φ * φ = 1) (hφ1 : φ ≠ 1)
     {ι : Sort*} {U : ι → Subgroup L} (hodd : ∀ i, Odd (Nat.card (U i)))
     (hinv : ∀ i, ∀ x ∈ U i, φ x ∈ U i) (hsup : ⨆ i, U i = ⊤) : InvAutGen L φ := by
-  have hZ := center_eq_bot_of_isSimpleGroup hs hnonab
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hZ := sd_center_eq_bot_of_simple hs hnonab
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨hsI, hnI, hφN, hφc⟩ := innData hs hnonab hφ1
   refine invAutGen_of_invGen_inn hZ ?_
   refine invGen_of_odd_iSup hsI hnI hφ2 hφN hφc
@@ -130,7 +126,7 @@ theorem invAutGen_of_odd_iSup [Finite L] (hs : IsSimpleGroup L)
   · rw [Subgroup.card_map_of_injective hinj]
     exact hodd i
   · obtain ⟨y, hy, rfl⟩ := hx
-    exact ⟨φ y, hinv i y hy, (mulAut_mul_conj_mul_inv φ y).symm⟩
+    exact ⟨φ y, hinv i y hy, (Fischer.mul_conj_mul_inv φ y).symm⟩
   · rw [← Subgroup.map_iSup, hsup, ← MonoidHom.range_eq_map]
 
 theorem invAutGen_of_odd_sup [Finite L] (hs : IsSimpleGroup L)
@@ -189,7 +185,7 @@ theorem invAutGen_conj_of_abelian_two_subgroups [Finite L] (hs : IsSimpleGroup L
     (hab : ∀ P : Subgroup L, IsPGroup 2 ↥P → ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) :
     InvAutGen L (MulAut.conj g) := by
   have := hs
-  have hZ := center_eq_bot_of_isSimpleGroup hs hnonab
+  have hZ := sd_center_eq_bot_of_simple hs hnonab
   rw [invAutGen_iff_invGen_range (f := MonoidHom.id L) Function.injective_id (a := g)
     (φ := MulAut.conj g) (fun x => by simp [MulAut.conj_apply]),
     MonoidHom.range_eq_top.mpr Function.surjective_id]

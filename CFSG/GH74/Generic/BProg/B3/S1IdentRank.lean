@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.Certificates
 public import CFSG.GH74.Filter.Lie.Q8Cube
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,7 +41,7 @@ theorem rankCertified_of_quaternion_centralizer {X : Type} [Group X] [Finite X] 
     exact Prod.ext (hc _ _) (q8Frattini_comm _ _)
   · intro a
     exact Prod.ext (hs _) (q8Frattini_sq _)
-  · rw [Nat.card_prod, q8Frattini_card]
+  · rw [Nat.card_prod, card_klein]
     calc 2 ^ (r + 2) = 2 ^ r * 4 := by ring
       _ < Nat.card A * 4 := by omega
   · rintro ⟨p, q⟩ hk

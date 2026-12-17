@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.GMSK.Statement
 import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.LocalAnalysis.SteinbergBKOddNormalQuotientStandard
 import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -14,24 +16,11 @@ open Subgroup CFSG.Blueprint
 theorem isKGroupCat_of_section_of_kProper {G : Type} [Group G] [Finite G]
     (hK : CFSG.Assembly.KProper Catalog G) {P : Subgroup G} (hP : P ≠ ⊤) (M : Subgroup P)
     [M.Normal] : CFSG.SectionRank.IsKGroupCat (P ⧸ M) :=
-  (CFSG.QuasithinUnique.isKGroupCat_of_kProper hK hP).quotient M
+  (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hP).quotient M
 
 instance standardComponentOddCore_normal (H : Type*) [Group H] :
     (CFSG.Open.standardComponentOddCore H).Normal :=
   Subgroup.sSup_normal _ fun _ hN => hN.1
-
-theorem standardComponentOddCore_eq_pPrimeCore (H : Type*) [Group H] :
-    CFSG.Open.standardComponentOddCore H = CFSG.pPrimeCore 2 H := by
-  unfold CFSG.Open.standardComponentOddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
-theorem odd_card_standardComponentOddCore (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (CFSG.Open.standardComponentOddCore H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [standardComponentOddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
 
 theorem standardComponentOddCore_quotient_eq_bot (H : Type*) [Group H] [Finite H] :
     CFSG.Open.standardComponentOddCore (H ⧸ CFSG.Open.standardComponentOddCore H) = ⊥ := by
@@ -92,7 +81,7 @@ theorem stdLinearData_odd_quotient {H : Type} [Group H] [Finite H] {A : Subgroup
     sl2_isSimpleGroup h2 (hk ▸ (Nat.pow_le_pow_right (by norm_num) hn : 2 ^ 2 ≤ 2 ^ n))
   have : IsSimpleGroup A := φ.isSimpleGroup
   have hnab : ∃ x y : A, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := sl2_exists_mul_ne (K := k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
     exact ⟨φ.symm x, φ.symm y, fun e => hxy (by simpa using congrArg φ e)⟩
   have hE : ∃ E : Subgroup H, E ≤ A ∧ CFSG.Assembly.IsElemAbelian 2 E ∧ Nat.card E = 4 := by
     obtain ⟨E, hE, hE4⟩ := exists_elementaryAbelian_four h2

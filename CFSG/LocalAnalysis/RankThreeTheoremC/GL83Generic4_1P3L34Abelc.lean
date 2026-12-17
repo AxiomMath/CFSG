@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Abelb
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -90,7 +92,7 @@ theorem l34abel_le_sup_zpowers [Finite X] {A L : Subgroup X} (hA : IsPGroup 3 A)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hL'A : L ⊔ zpowers g ≤ A := sup_le hLA (zpowers_le.mpr hgA)
   have hlt : L < L ⊔ zpowers g := lt_of_le_of_ne le_sup_left fun h =>
-    hgL (by rw [h]; exact mem_sup_right (mem_zpowers g))
+    hgL (by rw [h]; exact Subgroup.mem_sup_right (mem_zpowers g))
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (hA.to_le hLA)
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp (hA.to_le hL'A)
   have hcl := Subgroup.card_lt_of_lt hlt
@@ -126,7 +128,7 @@ theorem l34abel_comm [Finite Y] [Finite X] {Jb D : Subgroup Y} (π : Y →* X) (
       exact (l34abel_mem_sup_iff hker).mp (hFK hf)
     exact l34abel_comm_of_mem_sup hker hDJ hDab hJD (hFK ha) (hFK hb)
       (hK1 _ hFπ hmapK _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩)
-  obtain ⟨q, hqF, hqJD⟩ := IsConcreteLE.not_le_iff_exists.mp hFK
+  obtain ⟨q, hqF, hqJD⟩ := not_le_iff_exists_mem_notMem.mp hFK
   have hq3 : ∃ n : ℕ, q ^ 3 ^ n = 1 := by
     obtain ⟨n, hn⟩ := hF ⟨q, hqF⟩
     exact ⟨n, by simpa using congrArg Subtype.val hn⟩
@@ -136,13 +138,13 @@ theorem l34abel_comm [Finite Y] [Finite X] {Jb D : Subgroup Y} (π : Y →* X) (
   have hπqK : π q ∉ Jb.map π := fun h => hqJD ((l34abel_mem_sup_iff hker).mpr h)
   have hpow : ∀ k : ℤ, π q ^ k ∈ Jb.map π → π q ^ k = 1 := by
     intro k hk
-    rcases l34abel_mem_zpowers_three hπq3 (zpow_mem (mem_zpowers (π q)) k) with h | h | h
+    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hπq3 (zpow_mem (mem_zpowers (π q)) k) with h | h | h
     · exact h
     · rw [h] at hk
       exact absurd hk hπqK
     · rw [h, inv_mem_iff] at hk
       exact absurd hk hπqK
-  have hqD : q ∉ D := fun h => hqJD (mem_sup_right h)
+  have hqD : q ∉ D := fun h => hqJD (Subgroup.mem_sup_right h)
   have hBΩ : ∀ b ∈ D ⊔ zpowers q, b ^ 3 = 1 → b ∈ D := by
     intro b hb hb3
     have hb' : b ∈ ((D ⊔ zpowers q : Subgroup Y) : Set Y) := hb

@@ -19,7 +19,7 @@ private theorem E_fix_line {e : G} (he : e ∈ c.E) {m : G ⧸ c.G2} (hm : c.OnL
   have hc : (h : G)⁻¹ * e * (h : G) ∈ c.E := by
     have h1 := (Subgroup.mem_normalizer_iff.mp (inv_mem h.2) e).mp he
     rwa [inv_inv] at h1
-  have hstab : stabilizer G c.l0 = c.G2 := stabilizer_mk_one c.G2
+  have hstab : stabilizer G c.l0 = c.G2 := MulAction.stabilizer_quotient c.G2
   have hfix : ((h : G)⁻¹ * e * (h : G)) • c.l0 = c.l0 := by
     rw [← mem_stabilizer_iff, hstab]
     exact c.E_le_G2 hc

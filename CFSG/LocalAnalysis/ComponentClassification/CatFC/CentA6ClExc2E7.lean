@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClExc2Class
 public import CFSG.LocalAnalysis.SteinbergCAOddResidualInner
 public import CFSG.LocalAnalysis.SteinbergBMOddResidualE7Lift
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedComponentPrimes
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem a6_false_of_isPComponent_totalFixedGroup {τ : Tag}
     refine ⟨?_, hsub⟩
     have : IsSimpleGroup (J₀.subgroupOf D.totalFixedGroup) :=
       (Subgroup.subgroupOfEquivOfLe hJ₀X).isSimpleGroup
-    exact isQuasisimple_of_isSimpleGroup (by
+    exact LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple (by
       obtain ⟨a, b, hab⟩ := hJ₀nab
       refine ⟨(Subgroup.subgroupOfEquivOfLe hJ₀X).symm a,
         (Subgroup.subgroupOfEquivOfLe hJ₀X).symm b, fun h' => hab ?_⟩
@@ -161,7 +162,7 @@ theorem a6_E7_inner_diagonal_false
   have : CharP F p := hchar ▸ ringChar.charP F
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     CFSG.LocalAnalysis.SteinbergBM.exists_mulEquiv_E7_inner_diagonal_fixed hp2 hn hcard hαg hα
   obtain ⟨h7, -, -⟩ := rational_toral_sign_diagram_arithmetic

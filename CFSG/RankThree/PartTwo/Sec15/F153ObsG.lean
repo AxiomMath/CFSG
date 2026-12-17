@@ -185,48 +185,23 @@ theorem card_inf_centralizer_eq_card_center {Q : Type*} [Group Q] [Finite Q] (K 
       exact (Subgroup.mem_centralizer_iff.1 hyC) (g : Q) g.2
     exact ⟨⟨⟨(y : Q), hyK⟩, hw⟩, Subtype.ext rfl⟩
 
-private theorem mem_center_iff_of_mulEquiv {H K : Type*} [Group H] [Group K] (e : H ≃* K)
-    (x : H) : x ∈ Subgroup.center H ↔ e x ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    obtain ⟨g, rfl⟩ := e.surjective y
-    show e g * e x = e x * e g
-    rw [← map_mul e, ← map_mul e, h g]
-  · intro h g
-    apply e.injective
-    rw [map_mul e, map_mul e]
-    exact h (e g)
-
 theorem card_center_eq_of_mulEquiv {H K : Type*} [Group H] [Group K] [Finite H] [Finite K]
     (e : H ≃* K) : Nat.card (Subgroup.center H) = Nat.card (Subgroup.center K) := by
   refine Nat.card_congr (Equiv.ofBijective
-    (fun z : Subgroup.center H => (⟨e (z : H), (mem_center_iff_of_mulEquiv e (z : H)).1 z.2⟩ :
+    (fun z : Subgroup.center H => (⟨e (z : H), (mem_center_equiv_iff e (z : H)).1 z.2⟩ :
       Subgroup.center K)) ⟨?_, ?_⟩)
   · intro a b hab
     have h1 : e (a : H) = e (b : H) := congrArg Subtype.val hab
     exact Subtype.ext (e.injective h1)
   · intro y
-    refine ⟨⟨e.symm (y : K), (mem_center_iff_of_mulEquiv e (e.symm (y : K))).2 ?_⟩,
+    refine ⟨⟨e.symm (y : K), (mem_center_equiv_iff e (e.symm (y : K))).2 ?_⟩,
       Subtype.ext (e.apply_symm_apply (y : K))⟩
     rw [e.apply_symm_apply]
     exact y.2
 
-private theorem map_center_eq_center {H K : Type*} [Group H] [Group K] (e : H ≃* K) :
-    (Subgroup.center H).map e.toMonoidHom = Subgroup.center K := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (mem_center_iff_of_mulEquiv e x).1 hx
-  · intro hy
-    refine ⟨e.symm y, (mem_center_iff_of_mulEquiv e (e.symm y)).2 ?_, e.apply_symm_apply y⟩
-    rw [e.apply_symm_apply]
-    exact hy
-
 noncomputable def quotientCenterEquiv {H K : Type*} [Group H] [Group K] (e : H ≃* K) :
     (H ⧸ Subgroup.center H) ≃* (K ⧸ Subgroup.center K) :=
-  QuotientGroup.congr (Subgroup.center H) (Subgroup.center K) e (map_center_eq_center e)
+  QuotientGroup.congr (Subgroup.center H) (Subgroup.center K) e (center_map_mulEquiv e)
 
 end ObsWD8
 
@@ -269,7 +244,7 @@ theorem qsLike_map_of_subgroupOf_eq {M : Type*} [Group M] [Finite M] (N Y : Subg
   have hKo : CFSG.Open.IsQuasisimple ↥K := ⟨Group.IsPerfect.commutator_eq_top, hsimp⟩
   refine ⟨⟨hK1, fun H hHK hHn => ?_⟩, ⟨e⟩⟩
   have := hHn
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hKo
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKo
     (H.subgroupOf K) with hle | hcase
   · right
     intro x hx
@@ -366,13 +341,6 @@ private theorem isPerfect_of_comm_eq {Q : Type*} [Group Q] (K : Subgroup Q) (hK 
 section Cover
 
 variable {T : Type*} [Group T]
-
-private theorem cover_cube_center (hZ : Nat.card (Subgroup.center T) = 3) {z : T}
-    (hz : z ∈ Subgroup.center T) : z ^ 3 = 1 := by
-  have h := pow_card_eq_one' (G := Subgroup.center T) (x := ⟨z, hz⟩)
-  rw [hZ] at h
-  have h' := congrArg Subtype.val h
-  simpa using h'
 
 private theorem cover_orderOf_three (hZ : Nat.card (Subgroup.center T) = 3)
     (e : T ⧸ Subgroup.center T ≃* alternatingGroup (Fin 6)) {k : T}
@@ -528,15 +496,6 @@ private theorem mk_mem_normalizer_map {M : Type*} [Group M] (N Y A : Subgroup M)
     · rw [map_mul, map_mul, map_inv, hyk]
       group
 
-private theorem mem_center_iff_mem_centralizer {G : Type*} [Group G] (H : Subgroup G) (k : H) :
-    k ∈ Subgroup.center H ↔ (k : G) ∈ Subgroup.centralizer (H : Set G) := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    exact congrArg Subtype.val (h ⟨x, hx⟩)
-  · intro h x
-    exact Subtype.ext (h x.1 x.2)
-
 private theorem exists_good_elt {M : Type*} [Group M] [Finite M] (N Y A : Subgroup M) [N.Normal]
     (hA : ∀ a ∈ A, a ^ 3 = 1) (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     (hA27 : Nat.card A = 27)
@@ -579,7 +538,7 @@ private theorem exists_good_elt {M : Type*} [Group M] [Finite M] (N Y A : Subgro
       · intro a ha
         exact (Subgroup.mem_centralizer_iff.mp (hAP a ha)) _ k.2
       · intro hc
-        exact hkZ ((mem_center_iff_mem_centralizer _ k).mpr hc)
+        exact hkZ ((Theta.mem_center_iff_mem_centralizer _ k).mpr hc)
     ·
       push Not at hAP
       obtain ⟨a, haA, haP⟩ := hAP
@@ -590,7 +549,7 @@ private theorem exists_good_elt {M : Type*} [Group M] [Finite M] (N Y A : Subgro
         exact cover_orderOf_three hZ3 e htZ ht3
       have hxC : (t : M ⧸ N) ∉ Subgroup.centralizer
           ((Y.map (QuotientGroup.mk' N) : Subgroup (M ⧸ N)) : Set (M ⧸ N)) :=
-        fun hc => htZ ((mem_center_iff_mem_centralizer _ t).mpr hc)
+        fun hc => htZ ((Theta.mem_center_iff_mem_centralizer _ t).mpr hc)
       set C : Subgroup M := ((Subgroup.centralizer ({(t : M ⧸ N)} : Set (M ⧸ N))).comap
         (QuotientGroup.mk' N)) ⊓ A with hCdef
       have hCA : C ≤ A := inf_le_right

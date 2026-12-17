@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviSmall
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusResGroup
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,7 +29,7 @@ theorem orthResDer_two_equiv_psu4 {F : Type} [Field F] [Finite F] [CharP F 2] {b
     · exact h
   obtain ⟨hs, ⟨_, _, hxy⟩, -⟩ := orthResDer_two_facts hirr
   have hZ : Subgroup.center ↥(orthResDer F b c 2) = ⊥ :=
-    center_eq_bot_of_simple_of_not_comm hxy
+    center_eq_bot_of_ne hxy
   obtain ⟨E, _, _, D, -, ρ, -, -, hinj, -, hcomm, -⟩ :=
     CFSG.RankThree.PartOne.even_minus_six_actual_derived_extraction
       (CFSG.LieType.Universal.Spin.quadMinus 3 F b c)

@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.RonanE611Aux
 public import CFSG.Quasithin.Background.RonanE611Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -13,75 +18,6 @@ open scoped commutatorElement
 section Conj
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_normalizer {S : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.normalizer (S : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  have hS : ∀ s, s ∈ S ↔ g * s * g⁻¹ ∈ S := Subgroup.mem_normalizer_iff.1 hg
-  constructor
-  · intro hx s
-    have h1 := hx (g⁻¹ * s * g)
-    have h2 := hS (g⁻¹ * s * g)
-    have h3 := hS (x * (g⁻¹ * s * g) * x⁻¹)
-    rw [show g * (g⁻¹ * s * g) * g⁻¹ = s by group] at h2
-    have e : g * x * g⁻¹ * s * (g * x * g⁻¹)⁻¹ = g * (x * (g⁻¹ * s * g) * x⁻¹) * g⁻¹ := by group
-    rw [e, ← h3, ← h1, h2]
-  · intro hx s
-    have h1 := hx (g * s * g⁻¹)
-    have h2 := hS s
-    have h3 := hS (x * s * x⁻¹)
-    have e : g * x * g⁻¹ * (g * s * g⁻¹) * (g * x * g⁻¹)⁻¹ = g * (x * s * x⁻¹) * g⁻¹ := by group
-    rw [e] at h1
-    rw [h2, h1, ← h3]
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
-
-theorem mem_normalizer_centerOf {S : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) :
-    g ∈ Subgroup.normalizer ((centerOf S : Subgroup G) : Set G) := by
-  have hS : ∀ s, s ∈ S ↔ g * s * g⁻¹ ∈ S := Subgroup.mem_normalizer_iff.1 hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have hcen : ∀ z, z ∈ centerOf S ↔ z ∈ S ∧ ∀ s ∈ S, s * z = z * s := fun z => by
-    rw [centerOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-    exact Iff.rfl
-  have key : ∀ z, (z ∈ S ∧ ∀ s ∈ S, s * z = z * s) →
-      (g * z * g⁻¹ ∈ S ∧ ∀ s ∈ S, s * (g * z * g⁻¹) = (g * z * g⁻¹) * s) := by
-    rintro z ⟨hz, hzc⟩
-    refine ⟨(hS z).1 hz, fun s hs => ?_⟩
-    have h1 := hzc (g⁻¹ * s * g) ((by
-      have := hS (g⁻¹ * s * g)
-      rw [show g * (g⁻¹ * s * g) * g⁻¹ = s by group] at this
-      exact this.2 hs))
-    have e1 : s * (g * z * g⁻¹) = g * ((g⁻¹ * s * g) * z) * g⁻¹ := by group
-    have e2 : (g * z * g⁻¹) * s = g * (z * (g⁻¹ * s * g)) * g⁻¹ := by group
-    rw [e1, e2, h1]
-  rw [hcen, hcen]
-  constructor
-  · exact key z
-  · intro h
-    have hg' : g⁻¹ ∈ Subgroup.normalizer (S : Set G) := Subgroup.inv_mem _ hg
-    have hS' : ∀ s, s ∈ S ↔ g⁻¹ * s * g⁻¹⁻¹ ∈ S := Subgroup.mem_normalizer_iff.1 hg'
-    obtain ⟨h1, h2⟩ := h
-    refine ⟨(hS z).2 h1, fun s hs => ?_⟩
-    have h3 := h2 (g * s * g⁻¹) ((hS s).1 hs)
-    have e1 : g * s * g⁻¹ * (g * z * g⁻¹) = g * (s * z) * g⁻¹ := by group
-    have e2 : g * z * g⁻¹ * (g * s * g⁻¹) = g * (z * s) * g⁻¹ := by group
-    rw [e1, e2] at h3
-    exact mul_left_cancel (mul_right_cancel h3)
-
-theorem mem_normalizer_inf_normalizer {L S : Subgroup G} {g : G}
-    (hL : g ∈ Subgroup.normalizer (L : Set G)) (hS : g ∈ Subgroup.normalizer (S : Set G)) :
-    g ∈ Subgroup.normalizer ((L ⊓ Subgroup.normalizer (S : Set G) : Subgroup G) : Set G) :=
-  mem_normalizer_inf hL (mem_normalizer_normalizer hS)
 
 theorem mem_normalizer_of_centralizes {U : Subgroup G} {g : G} (hg : ∀ u ∈ U, g * u = u * g)
     (hg' : ∀ u ∈ U, g⁻¹ * u = u * g⁻¹) : g ∈ Subgroup.normalizer (U : Set G) := by
@@ -105,13 +41,6 @@ section Main
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_normalizer_sup {U W : Subgroup G} {g : G}
-    (hU : g ∈ Subgroup.normalizer (U : Set G)) (hW : g ∈ Subgroup.normalizer (W : Set G)) :
-    g ∈ Subgroup.normalizer ((U ⊔ W : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hU, map_conj_eq_of_mem_normalizer hW]
-
-omit [Finite G] in
 theorem normalizer_le_of_lin {H L S V U W : Subgroup G}
     (hHL : H ≤ Subgroup.normalizer (L : Set G)) (hHU : ∀ g ∈ H, ∀ u ∈ U, g * u = u * g)
     (hsup : U ⊔ W = V)
@@ -120,12 +49,12 @@ theorem normalizer_le_of_lin {H L S V U W : Subgroup G}
   have hgL := hHL hgH
   have hgW : g ∈ Subgroup.normalizer (W : Set G) := by
     rw [← hD]
-    exact mem_normalizer_commutator (mem_normalizer_centerOf hgS)
+    exact mem_normalizer_commutator_of_mem (H13.C23.mem_normalizer_centerOf hgS)
       (mem_normalizer_inf_normalizer hgL hgS)
   have hgU : g ∈ Subgroup.normalizer (U : Set G) :=
     mem_normalizer_of_centralizes (hHU g hgH) (hHU g⁻¹ (H.inv_mem hgH))
   rw [← hsup]
-  exact mem_normalizer_sup hgU hgW
+  exact mem_normalizer_sup_of_mem hgU hgW
 
 theorem normalizer_le_of_two_roots {H L S Q V U W W₁ W₂ : Subgroup G}
     (hHL : H ≤ Subgroup.normalizer (L : Set G)) (hHU : ∀ g ∈ H, ∀ u ∈ U, g * u = u * g)
@@ -169,7 +98,7 @@ theorem normalizer_le_of_two_roots {H L S Q V U W W₁ W₂ : Subgroup G}
   have hgU : g ∈ Subgroup.normalizer (U : Set G) :=
     mem_normalizer_of_centralizes (hHU g hgH) (hHU g⁻¹ (H.inv_mem hgH))
   rw [← hsup]
-  exact mem_normalizer_sup hgU hgW
+  exact mem_normalizer_sup_of_mem hgU hgW
 
 end Main
 

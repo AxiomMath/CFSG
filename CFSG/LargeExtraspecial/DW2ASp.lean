@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DW2ASpData
 public import CFSG.LargeExtraspecial.DW2AGL
 public import CFSG.LargeExtraspecial.DW2ASpComb
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,19 +23,19 @@ theorem conj_apply_eq (f₁ f₂ : V ≃ₗ[ZMod 2] V) {c c' x : V} {a a' : ZMod
     (h1c : f₁ c = c + c') (h1c' : f₁ c' = c') :
     f₁ (f₂ (f₁ x)) = x + (a + a') • (c + c') := by
   simp only [h1x, map_add, map_smul, h2x, h2c', h1c, h1c']
-  linear_combination (norm := module) congrArg (a' • ·) (add_self_zmod2 c')
+  linear_combination (norm := module) congrArg (a' • ·) (f2_add_self c')
 
 theorem finrank_le_add_one_of_add_mem [FiniteDimensional (ZMod 2) V]
     {H P : Submodule (ZMod 2) V} (h : ∀ v ∈ P, ∀ v' ∈ P, v ∉ H → v' ∉ H → v + v' ∈ H) :
     finrank (ZMod 2) P ≤ finrank (ZMod 2) H + 1 := by
   by_cases hle : P ≤ H
   · exact (Submodule.finrank_mono hle).trans (Nat.le_succ _)
-  obtain ⟨v₀, hv₀P, hv₀H⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨v₀, hv₀P, hv₀H⟩ := not_le_iff_exists_mem_notMem.mp hle
   have hsub : P ≤ H ⊔ ZMod 2 ∙ v₀ := by
     intro v hv
     by_cases hvH : v ∈ H
     · exact Submodule.mem_sup_left hvH
-    have e : v = (v + v₀) + v₀ := by rw [add_assoc, add_self_zmod2, add_zero]
+    have e : v = (v + v₀) + v₀ := by rw [add_assoc, f2_add_self, add_zero]
     rw [e]
     exact add_mem (Submodule.mem_sup_left (h v hv v₀ hv₀P hvH hv₀H))
       (Submodule.mem_sup_right (Submodule.mem_span_singleton_self v₀))
@@ -134,9 +135,9 @@ theorem Abar_eq_one_or {h : G} (hyQ : h * S.z * h⁻¹ ∈ S.QG) (hyz : h * S.z 
     rw [map_add, ht₀] at e
     calc (t : S.Qt ≃ₗ[ZMod 2] S.Qt) w
         = ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) w + (w₀ + c)) + (w₀ + c) := by
-          rw [add_assoc, add_self_zmod2, add_zero]
+          rw [add_assoc, f2_add_self, add_zero]
       _ = w + w₀ + (w₀ + c) := by rw [e]
-      _ = w + c := by rw [add_assoc, ← add_assoc w₀, add_self_zmod2, zero_add]
+      _ = w + c := by rw [add_assoc, ← add_assoc w₀, f2_add_self, zero_add]
 
 theorem exists_spTrans (hlt : finrank (ZMod 2) (spanD S) < S.width) {c : S.Qt}
     (hc : c ∈ spanD S) (hc0 : c ≠ 0) :
@@ -274,9 +275,9 @@ theorem false_of_sp_of_nondeg [IsSimpleGroup G] (hn : 2 ≤ S.width)
       refine hfixT _ (add_mem hv (hWW w.2)) fun c _ => ?_
       have hβ : β w c = spFun hWs (c : S.Qt) w := by
         rw [spForm_apply, spFun_comm hWs w.2 c.2]
-      rw [map_add, hTv v hv c, hTW c w w.2, hw c, hβ, add_add_add_comm, add_self_zmod2,
+      rw [map_add, hTv v hv c, hTW c w w.2, hw c, hβ, add_add_add_comm, f2_add_self,
         add_zero]
-    have e : v = (v + w) + w := by rw [add_assoc, add_self_zmod2, add_zero]
+    have e : v = (v + w) + w := by rw [add_assoc, f2_add_self, add_zero]
     rw [e]
     exact add_mem (Submodule.mem_sup_left hvw) (Submodule.mem_sup_right w.2)
   have hpair : ∀ v ∈ perp S W, v ∉ fixD S ⊔ W → ∀ c c' : W, IsIsoPair β c c' →

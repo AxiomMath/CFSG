@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Alternating.I4SpLineElt
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -25,11 +26,6 @@ theorem projectionOnto_add_of_mem {x y : N} (hx : x ∈ π₀) (hy : y ∈ π₀
       Submodule.projectionOnto_apply_of_mem_right h hy, add_zero]
   · rw [map_add, Submodule.projectionOnto_apply_of_mem_right h.symm hx,
       Submodule.projectionOnto_apply_of_mem_left h.symm hy, zero_add]
-
-include h in
-theorem exists_add_eq_of_isCompl (v : N) : ∃ x ∈ π₀, ∃ y ∈ π₀', x + y = v := by
-  have : v ∈ π₀ ⊔ π₀' := by rw [h.sup_eq_top]; trivial
-  exact Submodule.mem_sup.mp this
 
 theorem quadPlus_add_of_mem {x y : N} (hx : x ∈ π₀) (hy : y ∈ π₀') :
     quadPlus BN h (x + y) = BN x y := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRestDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,16 +28,6 @@ private theorem k1566l2a_mem_secondCenter_iff {K : Type} [Group K] (S : Subgroup
     apply Subtype.ext
     simpa [commutatorElement_def] using (h y y.2 w w.2).symm
 
-private theorem k1566l2a_mem_center_map_iff {K : Type} [Group K] (S : Subgroup K) (z : K) :
-    z ∈ (Subgroup.center ↥S).map S.subtype ↔ z ∈ S ∧ ∀ h ∈ S, h * z = z * h := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    refine ⟨u.2, fun h hh => ?_⟩
-    simpa using congrArg Subtype.val (Subgroup.mem_center_iff.1 hu ⟨h, hh⟩)
-  · rintro ⟨hz, h⟩
-    exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext (h g g.2), rfl⟩
-
 private theorem k1566l2a_mem_secondCenter_map_iff {K K' : Type} [Group K] [Group K']
     (e : K ≃* K') (S : Subgroup K) (z' : K') :
     z' ∈ secondCenterSubgroup (S.map e.toMonoidHom) ↔
@@ -59,7 +50,7 @@ private theorem k1566l2a_mem_center_map_iff_map {K K' : Type} [Group K] [Group K
     (e : K ≃* K') (S : Subgroup K) (z' : K') :
     z' ∈ (Subgroup.center ↥(S.map e.toMonoidHom)).map (S.map e.toMonoidHom).subtype ↔
       e.symm z' ∈ (Subgroup.center ↥S).map S.subtype := by
-  rw [k1566l2a_mem_center_map_iff, k1566l2a_mem_center_map_iff]
+  rw [k1471r3_main_ctr_iff, k1471r3_main_ctr_iff]
   constructor
   · rintro ⟨hz', h⟩
     refine ⟨Subgroup.mem_map_equiv.mp hz', fun s hs => ?_⟩
@@ -106,34 +97,6 @@ theorem ok69_map_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K') {a 
 theorem ok69_conj {K : Type} [Group K] (g : K) {a : K} (h : Ok69 a) : Ok69 (g * a * g⁻¹) := by
   have h' := ok69_map_mulEquiv (MulAut.conj g) h
   simpa [MulAut.conj_apply] using h'
-
-private theorem k1566l2b_isMulCommutative_map {H H' : Type*} [Group H] [Group H']
-    (φ : H →* H') {T : Subgroup H} (h : IsMulCommutative ↥T) :
-    IsMulCommutative ↥(T.map φ) := by
-  refine IsMulCommutative.of_setLike_mul_comm fun u hu v hv => ?_
-  obtain ⟨u₀, hu₀, rfl⟩ := Subgroup.mem_map.1 hu
-  obtain ⟨v₀, hv₀, rfl⟩ := Subgroup.mem_map.1 hv
-  rw [← map_mul, ← map_mul]
-  exact congrArg (⇑φ) (congrArg Subtype.val (h.is_comm.comm ⟨u₀, hu₀⟩ ⟨v₀, hv₀⟩))
-
-private theorem k1566l2b_isElemAbelian_map {H H' : Type*} [Group H] [Group H'] (p : ℕ)
-    (φ : H →* H') {V : Subgroup H} (h : IsElemAbelian p V) :
-    IsElemAbelian p (V.map φ) := by
-  obtain ⟨hc, hp⟩ := h
-  refine ⟨k1566l2b_isMulCommutative_map φ hc, fun z hz => ?_⟩
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
-  rw [← map_pow, hp x hx, map_one]
-
-private theorem k1566l2b_normal_subgroupOf_map {H H' : Type*} [Group H] [Group H']
-    (φ : H →* H') {T Q : Subgroup H} (hTQ : T ≤ Q) (h : (T.subgroupOf Q).Normal) :
-    ((T.map φ).subgroupOf (Q.map φ)).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_mono hTQ)]
-  intro t g ht hg
-  obtain ⟨t₀, ht₀, rfl⟩ := Subgroup.mem_map.1 ht
-  obtain ⟨g₀, hg₀, rfl⟩ := Subgroup.mem_map.1 hg
-  have hmem : g₀ * t₀ * g₀⁻¹ ∈ T :=
-    (Subgroup.normal_subgroupOf_iff hTQ).1 h t₀ g₀ ht₀ hg₀
-  simpa only [map_mul, map_inv] using Subgroup.mem_map_of_mem φ hmem
 
 private theorem k1566l2b_pow_three_mem_map {H H' : Type*} [Group H] [Group H']
     (φ : H →* H') (hφ : Function.Injective φ) {T V : Subgroup H}
@@ -192,7 +155,7 @@ theorem sd3_map_mulEquiv {H H' : Type*} [Group H] [Group H'] [Finite H] [Finite 
     exact h2
   · exact Subgroup.map_mono h3
   · exact k1566l2b_normal_subgroupOf_map e.toMonoidHom h3 h4
-  · exact k1566l2b_isMulCommutative_map e.toMonoidHom h5
+  · exact isMulCommutative_map_of_hom e.toMonoidHom h5
   · exact Subgroup.map_mono h6
   · exact k1566l2b_isElemAbelian_map 3 e.toMonoidHom h7
   · exact k1566l2b_pow_three_mem_map e.toMonoidHom e.injective h8
@@ -241,16 +204,6 @@ theorem outOrderThree_map_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃
   · refine ⟨e g, Or.inr ?_⟩
     rw [← hαα, hg, map_mul, map_pow, CFSG.ComponentClassification.OuterAutomorphisms.congr_conj]
 
-private theorem mem_center_map_iff {H : Type*} [Group H] (R : Subgroup H) (z : H) :
-    z ∈ (Subgroup.center ↥R).map R.subtype ↔ z ∈ R ∧ ∀ h ∈ R, h * z = z * h := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    refine ⟨u.2, fun h hh => ?_⟩
-    simpa using congrArg Subtype.val (Subgroup.mem_center_iff.1 hu ⟨h, hh⟩)
-  · rintro ⟨hz, h⟩
-    exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext (h g g.2), rfl⟩
-
 theorem fusion27_map_mulEquiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H') {z : H}
     (h : Fusion27 z) : Fusion27 (e z) := by
   obtain ⟨R, hcard, hzR, hznc⟩ := h
@@ -258,9 +211,9 @@ theorem fusion27_map_mulEquiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H'
   · rw [Subgroup.card_map_of_injective e.injective]
     exact hcard
   · intro hc
-    obtain ⟨-, hcomm⟩ := (mem_center_map_iff _ _).1 hc
+    obtain ⟨-, hcomm⟩ := (mem_map_subtype_center _ _).1 hc
     apply hznc
-    refine (mem_center_map_iff _ _).2 ⟨hzR, fun r hr => ?_⟩
+    refine (mem_map_subtype_center _ _).2 ⟨hzR, fun r hr => ?_⟩
     apply e.injective
     simpa using hcomm (e r) (Subgroup.mem_map_of_mem _ hr)
 

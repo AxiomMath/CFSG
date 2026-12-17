@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.ActualSimpleLayerLocalPackage
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -38,37 +39,6 @@ theorem exists_enum_of_card {α : Type*} (I : Finset α) {k : ℕ} (hk : I.card 
   · intro x hx
     refine ⟨(e ⟨x, hx⟩ : ℕ), Finset.mem_range.mpr (e ⟨x, hx⟩).2, ?_⟩
     simp only [b, (e ⟨x, hx⟩).2, dite_true, Fin.eta, Equiv.symm_apply_apply]
-
-theorem exists_ne_one_odd_orderOf_of_isSimpleGroup {L : Type*} [Group L] [Finite L]
-    [IsSimpleGroup L] (hnonab : ∃ a b : L, a * b ≠ b * a) :
-    ∃ g : L, g ≠ 1 ∧ Odd (orderOf g) := by
-  by_contra hcon
-  have hall : ∀ g : L, g ≠ 1 → ¬ Odd (orderOf g) := fun g hg hodd => hcon ⟨g, hg, hodd⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : IsPGroup 2 L := by
-    rw [IsPGroup.iff_orderOf]
-    intro g
-    obtain ⟨k, m, hm, hgm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-    refine ⟨k, ?_⟩
-    have hdvd : m ∣ orderOf g := ⟨2 ^ k, by rw [hgm, mul_comm]⟩
-    have hord := orderOf_pow_orderOf_div (orderOf_pos g).ne' hdvd
-    have hdiv : orderOf g / m = 2 ^ k := by
-      rw [hgm, Nat.mul_div_cancel _ hm.pos]
-    rw [hdiv] at hord
-    by_cases h1 : g ^ 2 ^ k = 1
-    · rw [h1, orderOf_one] at hord
-      rw [hgm, ← hord, mul_one]
-    · exact absurd (hord ▸ hm) (hall _ h1)
-  have hcen : Nontrivial (Subgroup.center L) := h2.center_nontrivial
-  have htop : Subgroup.center L = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-    · exfalso
-      rw [h] at hcen
-      exact (Subgroup.nontrivial_iff_ne_bot ⊥).mp hcen rfl
-    · exact h
-  obtain ⟨a, b, hab⟩ := hnonab
-  have ha : a ∈ Subgroup.center L := htop ▸ Subgroup.mem_top a
-  exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 theorem exists_odd_orderOf_map_ne_one {X Q : Type*} [Group X] [Finite X] [Group Q]
     (κ : X →* Q) (hκ : Function.Surjective κ) {γ : Q} (hγ : γ ≠ 1) (hodd : Odd (orderOf γ)) :
@@ -136,7 +106,7 @@ theorem exists_odd_fixedPoint_character_ne {G : Type} [Group G] [Finite G] {t : 
       (Nat.card {x : Omega F // ((ρ (kappa t y) : coordinateE F) : Equiv.Perm (Omega F)) x = x} :
         ℂ) - 1 ≠ Nat.card F := by
   have : Finite (Gamma t) := Finite.of_surjective _ (QuotientGroup.mk'_surjective (NZ t))
-  obtain ⟨γ, hγ1, hγodd⟩ := exists_ne_one_odd_orderOf_of_isSimpleGroup hnonab
+  obtain ⟨γ, hγ1, hγodd⟩ := exists_odd_orderOf hnonab
   have hγ1' : (γ : Gamma t) ≠ 1 := fun h => hγ1 (Subtype.ext h)
   have hγodd' : Odd (orderOf (γ : Gamma t)) := by rwa [Subgroup.orderOf_coe]
   obtain ⟨c, hc, hκc⟩ := exists_odd_orderOf_map_ne_one (kappa t)

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Coprime
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 public import CFSG.LocalAnalysis.ABGTheoremB.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,27 +16,10 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem map_conj_eq_of_mem_centralizer_subgroup {D : Subgroup G} {c : G}
-    (hc : c ∈ centralizer (D : Set G)) : D.map (MulAut.conj c).toMonoidHom = D := by
-  have hcomm : ∀ d ∈ D, c * d * c⁻¹ = d := fun d hd => by
-    have := mem_centralizer_iff.mp hc d hd
-    calc c * d * c⁻¹ = d * c * c⁻¹ := by rw [this]
-      _ = d := by group
-  have hfix : ∀ d ∈ D, (MulAut.conj c).toMonoidHom d = d := fun d hd => by
-    simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hcomm d hd
-  ext x
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    rw [hfix d hd]
-    exact hd
-  · intro hx
-    exact ⟨x, hx, hfix x hx⟩
-
-omit [Finite G] in
 theorem le_normalizer_map_conj_of_mem_centralizer {D A : Subgroup G} {c : G}
     (hc : c ∈ centralizer (D : Set G)) (hDA : D ≤ normalizer (A : Set G)) :
     D ≤ normalizer ((A.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) := by
-  rw [← map_conj_eq_of_mem_centralizer_subgroup hc, ← Subgroup.map_equiv_normalizer_eq]
+  rw [← map_conj_eq_of_mem_centralizer hc, ← Subgroup.map_equiv_normalizer_eq]
   exact Subgroup.map_mono hDA
 
 theorem coprime_card_sup_of_normalized_coprime {p : ℕ} {H K B : Subgroup G} (hKH : K ≤ H)
@@ -85,11 +70,11 @@ theorem prime_dvd_card_invariantTwoJoinIn_inf_normalizer {p : ℕ} (hprime : p.P
     have hS₁ : IsSylowOf 2 (A' ⊓ K) K := hA'S.inf_of_le_normalizer hKY hYN
     have hA'N : A' ≤ normalizer (K : Set G) := hA'S.le.trans hYN
     have hDS₁ : D ≤ normalizer ((A' ⊓ K : Subgroup G) : Set G) :=
-      common_normalizer_le_normalizer_inf D A' K hDA' hDK
+      SignalizerFunctor.Helpers.normalizer_inf_of_le D A' K hDA' hDK
     obtain ⟨c, hcK, hcC, hc⟩ := exists_mem_centralizer_conj_eq_of_isSylowOf hprime hDp hDK hK hS₁
       hV₁ hDS₁ hDV₁
     have hA'V₁ : A' ≤ normalizer ((A' ⊓ K : Subgroup G) : Set G) :=
-      common_normalizer_le_normalizer_inf A' A' K le_normalizer hA'N
+      SignalizerFunctor.Helpers.normalizer_inf_of_le A' A' K le_normalizer hA'N
     have hAcN : A.map (MulAut.conj c).toMonoidHom ≤ normalizer (V₁ : Set G) := by
       rw [← hc, ← Subgroup.map_equiv_normalizer_eq]
       exact Subgroup.map_mono (hAA'.trans hA'V₁)
@@ -125,7 +110,7 @@ theorem IsOptimalRelPair.isSylowOf_pCoreOf {p : ℕ} (hprime : p.Prime) (hodd : 
   have hpair := hopt.pair
   set K := (primeComplementCore (G := H) p).map H.subtype with hK
   have hKH : K ≤ H := Subgroup.map_subtype_le _
-  have hKN : H ≤ normalizer (K : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype H _
+  have hKN : H ≤ normalizer (K : Set G) := le_normalizer_map_subtype' H _
   have hKc : p.Coprime (Nat.card K) := by
     rw [hK, card_map_of_injective H.subtype_injective]
     exact primeComplementCore_coprime p
@@ -158,9 +143,9 @@ theorem IsOptimalRelPair.isSylowOf_pCoreOf {p : ℕ} (hprime : p.Prime) (hodd : 
     (le_sup_right : V ≤ K ⊔ V) hV2 hDV
   have hV₁S : IsSylowOf 2 (V' ⊓ K) K := hV'S.inf_of_le_normalizer le_sup_left hY₀N
   have hDV₁ : D ≤ normalizer ((V' ⊓ K : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf D V' K hDV' hDK
+    SignalizerFunctor.Helpers.normalizer_inf_of_le D V' K hDV' hDK
   have hV'N : V' ≤ normalizer ((V' ⊓ K : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf V' V' K le_normalizer (hV'S.le.trans hY₀N)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le V' V' K le_normalizer (hV'S.le.trans hY₀N)
   have hVN : V ≤ normalizer ((V' ⊓ K : Subgroup G) : Set G) := hVV'.trans hV'N
   set V₁ := V' ⊓ K with hV₁
   have hO₂V₁ : pCoreOf 2 H ≤ V₁ := by

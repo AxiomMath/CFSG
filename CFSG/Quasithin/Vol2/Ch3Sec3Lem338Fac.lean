@@ -4,6 +4,15 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338
 public import CFSG.Quasithin.Background.InternalSecB56
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAdapter
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Alt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -44,8 +53,8 @@ theorem isNormalRigid_of_isQuasisimple {Q : Subgroup Ω} (hQ : CFSG.IsQuasisimpl
     IsNormalRigid Q := by
   intro N hNQ hQN hnc
   have : (N.subgroupOf Q).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNQ).mpr hQN
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-      (B1Red.isQuasisimple_to_open hQ) (N.subgroupOf Q) with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hQ) (N.subgroupOf Q) with h | h
   · exfalso
     obtain ⟨a, ha, b, hb, hab⟩ := hnc
     have ha' : (⟨a, hNQ ha⟩ : ↥Q) ∈ N.subgroupOf Q := Subgroup.mem_subgroupOf.mpr ha
@@ -71,10 +80,10 @@ theorem le_or_commute_of_isSimpleGroup {K N : Subgroup Ω} (hK : IsSimpleGroup �
     K ≤ N ∨ ∀ a ∈ K, ∀ b ∈ N, a * b = b * a := by
   have hCN : ⁅K, N⁆ ≤ N := commutator_le_right_of_le_normalizer hKN
   have hKC : K ≤ Subgroup.normalizer ((⁅K, N⁆ : Subgroup Ω) : Set Ω) := fun x hx =>
-    mem_normalizer_commutator (Subgroup.le_normalizer hx) (hKN hx)
+    mem_normalizer_commutator_of_mem (Subgroup.le_normalizer hx) (hKN hx)
   have : ((⁅K, N⁆ ⊓ K).subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun x hx =>
-      mem_normalizer_inf (hKC hx) (Subgroup.le_normalizer hx)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKC hx) (Subgroup.le_normalizer hx)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((⁅K, N⁆ ⊓ K).subgroupOf K) with h | h
   · right
     have hbot : ⁅K, N⁆ ⊓ K = ⊥ := by
@@ -102,13 +111,6 @@ end Rigid
 section Factor
 
 variable {Ω : Type} [Group Ω]
-
-theorem isSolvable_sl_two_zmodTwo :
-    Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) := by
-  have hcard : Fintype.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) = 2 ^ 1 * 3 ^ 1 := by
-    decide
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) hcard
 
 theorem factorList_core {G₁ : Subgroup Ω} (hf : B56FactorList ↥G₁) :
     (∀ N : Subgroup Ω, N ≤ G₁ → Group.IsPerfect ↥N → N = ⊥) ∨
@@ -146,7 +148,7 @@ theorem factorList_core {G₁ : Subgroup Ω} (hf : B56FactorList ↥G₁) :
         obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq h4'
         exact ⟨s, hs⟩
       have hq : CFSG.IsQuasisimple ↥G₁ :=
-        CFSG.QuasithinUnique.Setup.Campbell.isQuasisimple_of_mulEquiv
+        LocalCores.isQuasisimple_of_mulEquiv
           (e.trans (specialLinearGroupEquivStatedSL 2 F).symm).symm
           (CFSG.QuasithinUnique.Setup.Campbell.isQuasisimple_sl2 h4)
       have : Nontrivial ↥G₁ := CFSG.LocalCores.isQuasisimple_nontrivial hq
@@ -178,7 +180,7 @@ theorem factorList_core {G₁ : Subgroup Ω} (hf : B56FactorList ↥G₁) :
   ·
     right
     have hq : CFSG.IsQuasisimple ↥G₁ :=
-      CFSG.QuasithinUnique.Setup.Campbell.isQuasisimple_of_mulEquiv
+      LocalCores.isQuasisimple_of_mulEquiv
         (e.trans (specialLinearGroupEquivStatedSL 3 F).symm).symm
         (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 F le_rfl)
     exact ⟨G₁, le_rfl, isNormalRigid_of_isQuasisimple hq, fun N hN _ => hN,
@@ -200,14 +202,6 @@ theorem false_of_commute_sup {K G₁ G₂ : Subgroup (MulAut V)} (hK : K ≤ G�
   obtain ⟨a, ha, b, hb, hab⟩ := hnc
   exact hab (Subgroup.mem_centralizer_iff.mp (hle (hK hb)) a ha)
 
-omit [Finite V] in
-theorem le_normalizer_of_conj {J K : Subgroup (MulAut V)}
-    (hn : ∀ x ∈ J, ∀ k ∈ K, x * k * x⁻¹ ∈ K) : J ≤ Subgroup.normalizer (K : Set (MulAut V)) :=
-  fun x hx => Subgroup.mem_normalizer_iff.mpr fun k =>
-    ⟨fun hk => hn x hx k hk, fun hk => by
-      have := hn x⁻¹ (J.inv_mem hx) _ hk
-      simpa [mul_assoc] using this⟩
-
 theorem type_of_b56Cases
     {J K₁ K₂ : Subgroup (MulAut V)} (hq₁ : CFSG.IsQuasisimple ↥K₁)
     (hs₁ : IsSimpleGroup ↥K₁) (hq₂ : CFSG.IsQuasisimple ↥K₂) (hs₂ : IsSimpleGroup ↥K₂)
@@ -218,11 +212,11 @@ theorem type_of_b56Cases
     (∃ n : ℕ, LieModel ↥K₁ .PSL 2 2 n) ∨
       ∃ (m : ℕ) (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ^ m ∧
         Nonempty (↥K₁ ≃* ↥(StatedSL 3 F)) := by
-  have hperf₁ : ⁅K₁, K₁⁆ = K₁ := commutator_eq_self_of_isPerfect hq₁.1
-  have hperf₂ : ⁅K₂, K₂⁆ = K₂ := commutator_eq_self_of_isPerfect hq₂.1
-  have hK₂N : K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut V)) := le_normalizer_of_commute hc
+  have hperf₁ : ⁅K₁, K₁⁆ = K₁ := commutator_eq_self_of_perfect hq₁.1
+  have hperf₂ : ⁅K₂, K₂⁆ = K₂ := commutator_eq_self_of_perfect hq₂.1
+  have hK₂N : K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut V)) := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc
   have hK₁N : K₁ ≤ Subgroup.normalizer (K₂ : Set (MulAut V)) :=
-    le_normalizer_of_commute fun a ha b hb => (hc b hb a ha).symm
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => (hc b hb a ha).symm
   have hKN₁ : K₁ ⊔ K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut V)) :=
     sup_le Subgroup.le_normalizer hK₂N
   have hKN₂ : K₁ ⊔ K₂ ≤ Subgroup.normalizer (K₂ : Set (MulAut V)) :=
@@ -230,7 +224,7 @@ theorem type_of_b56Cases
   have hKJ : K₁ ⊔ K₂ ≤ J := sup_le hK₁J hK₂J
   have hnc : ∀ {K : Subgroup (MulAut V)}, CFSG.IsQuasisimple ↥K →
       ∃ a ∈ K, ∃ b ∈ K, a * b ≠ b * a := fun hq => by
-    obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
     exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩
   have hne : ∀ {K : Subgroup (MulAut V)}, CFSG.IsQuasisimple ↥K → K ≠ ⊥ := fun hq hb => by
     obtain ⟨a, ha, b, -, hab⟩ := hnc hq
@@ -262,7 +256,7 @@ theorem type_of_b56Cases
     ·
       have hKA : ∀ x ∈ K₁ ⊔ K₂, x ∈ A → x ∈ K₁ := by
         intro x hx hxA
-        obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hK₂N).mp hx
+        obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hK₂N).mp hx
         have hk₂A : k₂ ∈ A := by
           have : k₂ = k₁⁻¹ * (k₁ * k₂) := by group
           rw [this]
@@ -273,7 +267,7 @@ theorem type_of_b56Cases
         rw [hk₂1, mul_one]
         exact hk₁
       have hAN : A ≤ Subgroup.normalizer (K₁ : Set (MulAut V)) := by
-        refine le_normalizer_of_conj fun x hx k hk => hKA _ ?_ ?_
+        refine le_normalizer_of_conj' fun x hx k hk => hKA _ ?_ ?_
         · exact (Subgroup.mem_normalizer_iff.mp (hJK (hAJ hx)) k).mp (Subgroup.mem_sup_left hk)
         · exact A.mul_mem (A.mul_mem hx (h₁ hk)) (A.inv_mem hx)
       have hK₁Q : K₁ = Q := hQ K₁ h₁Q (hQA.trans hAN) (hnc hq₁)
@@ -290,10 +284,10 @@ theorem type_of_b56Cases
     have hG₂J : G₂ ≤ J := by rw [← hsup]; exact le_sup_right
     have hJG₁ : J ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) := by
       rw [← hsup]
-      exact sup_le Subgroup.le_normalizer (le_normalizer_of_commute hc₁₂)
+      exact sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc₁₂)
     have hJG₂ : J ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := by
       rw [← hsup]
-      exact sup_le (le_normalizer_of_commute hc₂₁) Subgroup.le_normalizer
+      exact sup_le (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc₂₁) Subgroup.le_normalizer
     have hinf₂₁ : G₂ ⊓ G₁ = ⊥ := by rw [inf_comm]; exact hinf₁₂
     obtain ⟨d₁₁, d₂₁⟩ := hdich G₁ hG₁J hJG₁
     obtain ⟨d₁₂, d₂₂⟩ := hdich G₂ hG₂J hJG₂
@@ -320,7 +314,7 @@ theorem type_of_b56Cases
     have hcomp : ∀ {K : Subgroup (MulAut V)}, CFSG.IsQuasisimple ↥K → K ≤ K₁ ⊔ K₂ →
         K₁ ⊔ K₂ ≤ Subgroup.normalizer (K : Set (MulAut V)) → K ≤ quasithinGenFitting J := by
       intro K hq hK hKn
-      refine le_sup_of_le_right (le_sSup ⟨hK.trans hKJ, ?_, B1Red.isQuasisimple_to_open hq⟩)
+      refine le_sup_of_le_right (le_sSup ⟨hK.trans hKJ, ?_, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩)
       exact IsSubnormal.step hK ((Subgroup.normal_subgroupOf_iff_le_normalizer hK).mpr hKn)
         (IsSubnormal.step hKJ ((Subgroup.normal_subgroupOf_iff_le_normalizer hKJ).mpr hJK)
           (IsSubnormal.refl J))
@@ -335,7 +329,7 @@ theorem type_of_b56Cases
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hc₂₁ : ∀ a ∈ G₂, ∀ b ∈ G₁, a * b = b * a := fun a ha b hb => (hc₁₂ b hb a ha).symm
     have htN : t ∈ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup (MulAut V)) : Set (MulAut V)) :=
-      InternalSec.mem_normalizer_sup ht₁ ht₂
+      mem_normalizer_sup_of_mem ht₁ ht₂
     have hsub : ∀ {K : Subgroup (MulAut V)}, K ≤ J → Group.IsPerfect ↥K → K ≤ G₁ ⊔ G₂ := by
       intro K hK hp
       rw [hJt] at hK
@@ -345,11 +339,11 @@ theorem type_of_b56Cases
     have hG₂J : G₂ ≤ J := by rw [hJt]; exact le_sup_right.trans le_sup_left
     have hJG₁ : J ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) := by
       rw [hJt]
-      exact sup_le (sup_le Subgroup.le_normalizer (le_normalizer_of_commute hc₁₂))
+      exact sup_le (sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc₁₂))
         (Subgroup.zpowers_le.mpr ht₁)
     have hJG₂ : J ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := by
       rw [hJt]
-      exact sup_le (sup_le (le_normalizer_of_commute hc₂₁) Subgroup.le_normalizer)
+      exact sup_le (sup_le (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc₂₁) Subgroup.le_normalizer)
         (Subgroup.zpowers_le.mpr ht₂)
     obtain ⟨d₁₁, d₂₁⟩ := hdich G₁ hG₁J hJG₁
     obtain ⟨d₁₂, d₂₂⟩ := hdich G₂ hG₂J hJG₂
@@ -373,7 +367,7 @@ theorem type_of_b56Cases
       rcases h₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, F, _, _, hF, hR⟩
       · exact Or.inr (Or.inr ⟨1, ZMod 2, inferInstance, inferInstance, le_rfl, odd_one, hF2, ⟨e₂⟩⟩)
       · obtain ⟨e₂⟩ := nonempty_mulEquiv_of_realizes (FFModel.nat_faithful _) hR
-        exact Or.inl ⟨n, F, inferInstance, inferInstance, Hyp331.one_le_of_card hF, hF, ⟨e₂⟩⟩
+        exact Or.inl ⟨n, F, inferInstance, inferInstance, one_le_of_card_field hF, hF, ⟨e₂⟩⟩
     exact hprod G₁ G₂ hsup hinf₁₂ hc₁₂ hf₁ hf₂
 
 end Cases

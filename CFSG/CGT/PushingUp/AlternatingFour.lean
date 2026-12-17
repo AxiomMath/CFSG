@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.PushingUp
 import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -46,10 +47,6 @@ private lemma card_kleinFour : Nat.card kleinFour = 4 := by
 
 private lemma cube_or_sq : ∀ x : A4, x ^ 3 = 1 ∨ x ^ 2 = 1 := by decide +kernel
 
-private lemma eq_one_of_cube_of_pow_two_pow {M : Type*} [Monoid M] {x : M} (h3 : x ^ 3 = 1)
-    {n : ℕ} (h : x ^ 2 ^ n = 1) : x = 1 :=
-  (pow_eq_one_iff_of_coprime (Nat.Coprime.pow_right n (by norm_num))).mp ⟨h3, h⟩
-
 private lemma isPGroup_kleinFour : IsPGroup 2 kleinFour := fun g => ⟨1, Subtype.ext g.2⟩
 
 private lemma le_kleinFour_of_isPGroup {N : Subgroup A4} (hN : IsPGroup 2 N) : N ≤ kleinFour := by
@@ -57,7 +54,7 @@ private lemma le_kleinFour_of_isPGroup {N : Subgroup A4} (hN : IsPGroup 2 N) : N
   obtain ⟨n, hn⟩ := hN ⟨x, hx⟩
   rcases cube_or_sq x with h3 | h2
   · have h : x ^ 2 ^ n = 1 := congrArg Subtype.val hn
-    rw [eq_one_of_cube_of_pow_two_pow h3 h]
+    rw [eq_one_of_pow_three_of_pow_two_pow627 h3 h]
     exact one_mem _
   · exact h2
 
@@ -114,7 +111,7 @@ private lemma isShortGroup : IsShortGroup A4 where
       intro y hy
       rw [← QuotientGroup.eq_one_iff]
       obtain ⟨n, hn⟩ := hp (y : A4 ⧸ N)
-      exact eq_one_of_cube_of_pow_two_pow (by rw [← QuotientGroup.mk_pow, hy, QuotientGroup.mk_one])
+      exact eq_one_of_pow_three_of_pow_two_pow627 (by rw [← QuotientGroup.mk_pow, hy, QuotientGroup.mk_one])
         hn
     intro x _
     obtain ⟨y, z, hy, hz, rfl⟩ := prod_of_cubes x

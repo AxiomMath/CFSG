@@ -219,18 +219,6 @@ theorem thetaTwo_b (m : ℕ) :
   | StrothTypeIndex.t201 m => thetaTwo m
   | _ => 0
 
-theorem type200_uM_mulVec (Q : Fin 3 → ℤ) :
-    Type200.uM *ᵥ Q = ![Q 0, Q 2, Q 1] := by
-  funext i
-  fin_cases i <;>
-    simp [Type200.uM, uMat, ofCols, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-
-theorem type200_rhoM_mulVec (Q : Fin 3 → ℤ) :
-    Type200.ρM *ᵥ Q = ![Q 0 - Q 2, -Q 2, Q 1 - Q 2] := by
-  funext i
-  fin_cases i <;>
-    simp [Type200.ρM, ofCols, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
-
 theorem type200_c_eq_ofInt (m : ℕ) :
     (Torus.c : Torus (Type200.k m)) = Torus.ofInt (Type200.k m) ![1, 0, 0] := by
   rw [Torus.ofInt_eq_zsmul_gens]

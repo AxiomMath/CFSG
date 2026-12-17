@@ -24,8 +24,8 @@ theorem quotBotEquiv_symm_apply (X : Subgroup G) [((⊥ : Subgroup G).subgroupOf
   rw [MulEquiv.symm_apply_eq, quotBotEquiv_mk]
 
 @[expose] def conjugateEquiv (W : Subgroup G) (s : G) : ↥(CFSG.conjugate W s) ≃* ↥W where
-  toFun y := ⟨s * y * s⁻¹, mem_conjugate_iff.mp y.2⟩
-  invFun w := ⟨s⁻¹ * w * s, mem_conjugate_iff.mpr (by simp [mul_assoc])⟩
+  toFun y := ⟨s * y * s⁻¹, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp y.2⟩
+  invFun w := ⟨s⁻¹ * w * s, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by simp [mul_assoc])⟩
   left_inv y := Subtype.ext (by simp [mul_assoc])
   right_inv w := Subtype.ext (by simp [mul_assoc])
   map_mul' x y := Subtype.ext (by simp [mul_assoc])

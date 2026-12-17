@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E2PairMore
 public import CFSG.CGT.Timmesfeld75.Dihedral
 public import CFSG.Quasithin.Background.E2Two
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,22 +18,12 @@ section Dihedral
 
 variable {Y : Type*} [Group Y] {a b : Y}
 
-theorem conj_mul_eq_inv (ha : a * a = 1) (hb : b * b = 1) : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  rw [mul_inv_rev, hai, hbi, ← mul_assoc, ha, one_mul]
-
-theorem conj_mul_eq_inv' (ha : a * a = 1) (hb : b * b = 1) : b * (a * b) * b⁻¹ = (a * b)⁻¹ := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  rw [mul_inv_rev, hai, hbi, mul_assoc, mul_assoc, hb, mul_one]
-
 theorem conj_zpow_eq (ha : a * a = 1) (hb : b * b = 1) {x : Y} (hx : x = a ∨ x = b) (k : ℤ) :
     x * (a * b) ^ k * x⁻¹ = (a * b) ^ (-k) := by
   have h : x * (a * b) * x⁻¹ = (a * b)⁻¹ := by
     rcases hx with rfl | rfl
-    · exact conj_mul_eq_inv ha hb
-    · exact conj_mul_eq_inv' ha hb
+    · exact dihedral_conj ha hb
+    · exact CGT.Timmesfeld75.right_invol_inverts ha hb
   rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h, zpow_neg, inv_zpow]
 
 theorem odd_orderOf_of_conj (ha : a * a = 1) (hb : b * b = 1)

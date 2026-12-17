@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanS11Adj
 import CFSG.ClassicalInvolution.Phan.PhanB21Exists
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -59,10 +60,10 @@ theorem mem_torusSub_of_spinAction_eq_one (S : Setup M E D)
     apply hψ
     simp only [map_mul, map_one]
     rw [hB, sInv_mul_self]
-  rcases SL2_eq_one_or_neg_one_of_mul_self h2F A hAA with hA1 | hA1
+  rcases sl2_invol h2F A hAA with hA1 | hA1
   · rw [← hA, hA1, map_one, map_one]
     exact one_mem _
-  · rcases SL2_eq_one_or_neg_one_of_mul_self h2F B hBB with hB1 | hB1
+  · rcases sl2_invol h2F B hBB with hB1 | hB1
     · exact absurd (by rw [← hB, hB1, map_one, map_one]) (sInv_ne_one S.good S.h2K 2)
     · have : z = sInv E 2 := by rw [← hA, hA1, ← hB, hB1]
       rw [this]

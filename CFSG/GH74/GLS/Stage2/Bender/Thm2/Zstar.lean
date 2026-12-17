@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Basic2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -82,7 +83,7 @@ theorem false_of_move_M [Finite G] {M U : Subgroup G} {z t n : G} (hU : IVK.IsFo
     have htO : t ∈ O2Of M := hmove ▸ conj_mem_O2Of hn hzO
     have : t ∈ U ⊓ O2Of M := ⟨htU, htO⟩
     rw [hz] at this
-    rcases eq_one_or_eq_of_mem_zpowers hz2 this with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 this with h | h
     · exact ht1 h
     · exact htz h
 

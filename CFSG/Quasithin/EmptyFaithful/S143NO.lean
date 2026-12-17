@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143NN
 public import CFSG.Quasithin.EmptyFaithful.S143NA2
 public import CFSG.Quasithin.EmptyFaithful.S143NJ
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,8 +68,8 @@ theorem lemma115Hyp_gd :
   have hz1 := hS.z_ne
   have hδ2 : δ * δ = 1 := Gamma_sq hS htT htRQ hM hC1 hδ
   have hδ1 : δ ≠ 1 := fun e => hδA (e ▸ (c.Ac hrW hrV hr2).one_mem)
-  have hzT : z ∈ T := (quasithinOmegaOneCenter_le_center T hz).1
-  have hzcT : z ∈ Subgroup.centralizer (T : Set G) := (quasithinOmegaOneCenter_le_center T hz).2
+  have hzT : z ∈ T := (SzF53B2.B2Base.zb_le_S T hz).1
+  have hzcT : z ∈ Subgroup.centralizer (T : Set G) := (SzF53B2.B2Base.zb_le_S T hz).2
   have hSyl := isSylowTwoOf_tdOf_gd hS htT htRQ hM hP hVl hC1 hδD hδ hδA hemb hnc hnc'
   have hzp : IsPGroup 2 ↥(Subgroup.zpowers δ) := by
     have hord : orderOf δ = 2 := orderOf_eq_prime (by rw [← pow_two] at hδ2; exact hδ2) hδ1
@@ -77,7 +78,7 @@ theorem lemma115Hyp_gd :
     (sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_iff.mpr fun h' hh' => by
         rw [Set.mem_singleton_iff] at hh'; subst hh'; rfl))
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers δ))))
-    (centralizer_singleton_le_normalizer_zpowers δ) hSyl
+    (ggCentralizer_le_normalizer_zpowers δ) hSyl
     (isSylowTwoOf_of_quasithinIsSylowTwo c.hyp.sylow le_top) inf_le_left hzT hzcT hz1
     (by have := sq_eq_one_of_mem_omegaOneCenter T hz; exact this) c.hyp.mc_max
     (fun w hw => Subgroup.mem_centralizer_iff.mpr fun u hu => by

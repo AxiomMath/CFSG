@@ -12,68 +12,6 @@ open scoped Pointwise
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-private theorem card_setMul_mul_card_inf (A B : Subgroup K) :
-    Nat.card ↥((A : Set K) * (B : Set K)) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have h1 := Subgroup.card_mul_eq_card_subgroup_mul_card_quotient B (A : Set K)
-  have himg : Nat.card ↥((A : Set K).image ((↑) : K → K ⧸ B)) = B.relIndex A := by
-    have horb : MulAction.orbit ↥A ((1 : K) : K ⧸ B) = (A : Set K).image ((↑) : K → K ⧸ B) := by
-      ext y
-      constructor
-      · rintro ⟨a, rfl⟩
-        exact ⟨(a : K), a.2, by simp [Subgroup.smul_def]⟩
-      · rintro ⟨a, ha, rfl⟩
-        exact ⟨⟨a, ha⟩, by simp [Subgroup.smul_def]⟩
-    have hstab : MulAction.stabilizer ↥A ((1 : K) : K ⧸ B) = B.subgroupOf A := by
-      ext a
-      rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf]
-      have : (a • ((1 : K) : K ⧸ B)) = ((a : K) : K ⧸ B) := by
-        simp [Subgroup.smul_def]
-      rw [this, QuotientGroup.eq]
-      constructor
-      · intro h
-        simpa using B.inv_mem h
-      · intro h
-        simpa using B.inv_mem h
-    have := MulAction.index_stabilizer ↥A ((1 : K) : K ⧸ B)
-    rw [hstab] at this
-    rw [← horb, Nat.card_coe_set_eq, ← this]
-    rfl
-  have h2 := Subgroup.relIndex_mul_card (H := B) (K := A)
-  rw [inf_comm B A] at h2
-  rw [h1, himg]
-  calc Nat.card ↥B * B.relIndex A * Nat.card ↥(A ⊓ B)
-      = Nat.card ↥B * (B.relIndex A * Nat.card ↥(A ⊓ B)) := by ring
-    _ = Nat.card ↥A * Nat.card ↥B := by rw [h2, mul_comm]
-
-private theorem exists_mem_conj {p : ℕ} [Fact p.Prime] {P P' J : Subgroup K}
-    (h : IsSylowOf p P J) (h' : IsSylowOf p P' J) :
-    ∃ k ∈ J, ∀ x : K, x ∈ P' ↔ k⁻¹ * x * k ∈ P := by
-  obtain ⟨Q, rfl⟩ := h
-  obtain ⟨Q', rfl⟩ := h'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq J Q Q'
-  have key : ∀ y : J, y ∈ (Q' : Subgroup J) ↔ g⁻¹ * y * g ∈ (Q : Subgroup J) := by
-    intro y
-    rw [← hg]
-    change y ∈ MulAut.conj g • (Q : Subgroup J) ↔ _
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def, MulAut.conj_inv_apply]
-  refine ⟨g, g.2, fun x => ?_⟩
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨g⁻¹ * y * g, (key y).mp hy, by simp⟩
-  · rintro ⟨z, hz, hzx⟩
-    have hzx' : (z : K) = (g : K)⁻¹ * x * g := hzx
-    have hx : x = (g : K) * z * (g : K)⁻¹ := by rw [hzx']; group
-    have hxK : x ∈ J := by
-      rw [hx]
-      exact J.mul_mem (J.mul_mem g.2 z.2) (J.inv_mem g.2)
-    refine ⟨⟨x, hxK⟩, (key _).mpr ?_, rfl⟩
-    have : g⁻¹ * ⟨x, hxK⟩ * g = z := Subtype.ext (by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      exact hzx'.symm)
-    rw [this]
-    exact hz
-
 theorem coe_sup_eq_mul {Γ T J C : Subgroup K} (hT : IsSylowOf 2 T Γ) (hJ : J ≤ Γ)
     (hTJ : T ≤ normalizer (J : Set K))
     (h23 : ∀ p : ℕ, p.Prime → p ∣ Nat.card J → p = 2 ∨ p = 3) (hC : IsSylowOf 3 C J) :
@@ -86,10 +24,10 @@ theorem coe_sup_eq_mul {Γ T J C : Subgroup K} (hT : IsSylowOf 2 T Γ) (hJ : J �
   have hTH : IsSylowOf 2 T (J ⊔ T) := hT.of_le le_sup_right (sup_le hJ hT.le)
   have hCT : C ⊓ T = ⊥ :=
     disjoint_iff.1 (IsPGroup.disjoint_of_ne 3 2 (by norm_num) C T hC.isPGroup hT.isPGroup)
-  have hJT := card_setMul_mul_card_inf J T
+  have hJT := OddStandard.HigherRank.YamadaG23.card_setMul_mul_card_inf J T
   rw [← hset] at hJT
   change Nat.card ↥(J ⊔ T) * Nat.card ↥(J ⊓ T) = Nat.card J * Nat.card T at hJT
-  have hCTc := card_setMul_mul_card_inf C T
+  have hCTc := OddStandard.HigherRank.YamadaG23.card_setMul_mul_card_inf C T
   rw [hCT] at hCTc
   simp only [Subgroup.card_bot, mul_one] at hCTc
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (hT.isPGroup.to_le (inf_le_right : J ⊓ T ≤ T))
@@ -139,7 +77,7 @@ theorem exists_inv_mul_mem_normalizer {p : ℕ} [Fact p.Prime] {J C : Subgroup K
   have hC'card : Nat.card C' = Nat.card C :=
     Subgroup.card_map_of_injective (MulAut.conj t).injective
   have hsyl : IsSylowOf p C' J := isSylowOf_of_card hC'J (hC'card.trans hC.card_eq)
-  obtain ⟨k, hkJ, hk⟩ := exists_mem_conj hC hsyl
+  obtain ⟨k, hkJ, hk⟩ := Quasithin.H13.L32A.exists_conj_of_isSylowOf_726 hC hsyl
   refine ⟨k, hkJ, mem_normalizer_iff.2 fun h => ?_⟩
   have hmem : t * h * t⁻¹ ∈ C' ↔ h ∈ C := by
     constructor
@@ -173,7 +111,7 @@ private theorem mem_of_zpow_mem {W : Subgroup K} {c : K} (h : c ^ 3 = 1) {m : �
     exact W.zpow_mem hm 2
 
 omit [Finite K] in
-private theorem exists_zpow_mul_zpow {c₁ c₂ w : K} (hc : c₁ * c₂ = c₂ * c₁)
+public theorem exists_zpow_mul_zpow {c₁ c₂ w : K} (hc : c₁ * c₂ = c₂ * c₁)
     (hw : w ∈ closure ({c₁, c₂} : Set K)) : ∃ m n : ℤ, c₁ ^ m * c₂ ^ n = w := by
   have hcomm : Commute c₁ c₂ := hc
   have hle : zpowers c₁ ≤ normalizer ((zpowers c₂ : Subgroup K) : Set K) := by

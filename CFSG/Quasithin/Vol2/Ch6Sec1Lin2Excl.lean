@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -8,53 +11,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3 CFSG.Quasithin
 open scoped Matrix commutatorElement
-
-theorem mul_self_eq_one_of_mulVec_ch6 {F : Type*} [Field F] (h2 : (2 : F) = 0)
-    (g : Matrix.SpecialLinearGroup (Fin 2) F) {v : Fin 2 → F} (hv : v ≠ 0)
-    (hg : (g : Matrix (Fin 2) (Fin 2) F) *ᵥ v = v) : g * g = 1 := by
-  have hdet : (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 1 -
-      (g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-    rw [← Matrix.det_fin_two]
-    exact g.2
-  have h0 := congrFun hg 0
-  have h1 := congrFun hg 1
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0 h1
-  set a := (g : Matrix (Fin 2) (Fin 2) F) 0 0
-  set b := (g : Matrix (Fin 2) (Fin 2) F) 0 1
-  set c := (g : Matrix (Fin 2) (Fin 2) F) 1 0
-  set d := (g : Matrix (Fin 2) (Fin 2) F) 1 1
-  have e0 : (a + d) * v 0 = 0 := by
-    linear_combination (1 - d) * h0 + b * h1 + v 0 * hdet + v 0 * h2
-  have e1 : (a + d) * v 1 = 0 := by
-    linear_combination c * h0 + (1 - a) * h1 + v 1 * hdet + v 1 * h2
-  have hs : a + d = 0 := by
-    by_contra hs
-    apply hv
-    funext i
-    fin_cases i
-    · exact (mul_eq_zero.mp e0).resolve_left hs
-    · exact (mul_eq_zero.mp e1).resolve_left hs
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one, Fin.isValue,
-      Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, zero_ne_one, one_ne_zero, not_false_eq_true]
-  · linear_combination a * hs - hdet - h2
-  · linear_combination b * hs
-  · linear_combination c * hs
-  · linear_combination d * hs - hdet - h2
-
-theorem eq_one_of_mulVec_ch6 {F : Type*} [Field F] (h2 : (2 : F) = 0)
-    {g : Matrix.SpecialLinearGroup (Fin 2) F} {k : ℕ} (hk : g ^ 3 ^ k = 1) {v : Fin 2 → F}
-    (hv : v ≠ 0) (hg : (g : Matrix (Fin 2) (Fin 2) F) *ᵥ v = v) : g = 1 := by
-  have h1 : g ^ 2 = 1 := by rw [sq]; exact mul_self_eq_one_of_mulVec_ch6 h2 g hv hg
-  have h3 : orderOf g ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h4 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one h1
-  have hcop : Nat.Coprime (3 ^ k) 2 := Nat.Coprime.pow_left _ (by norm_num)
-  have h5 : orderOf g ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd h3 h4
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h5)
 
 @[expose] def u0Ch6 : G6.coreMod 5 :=
   ⟨Multiplicative.ofAdd ![1, 0, 0, 0, 1], by rw [G6.mem_coreMod]; decide⟩
@@ -127,20 +83,6 @@ theorem mkW_commutator_ch6
   simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
 
 end L619
-
-omit [Finite G] in
-theorem conj_mem_blockU_ch6 {A : Subgroup G} {a u : G} (ha : a ∈ A) (hu : u ∈ blockU A) :
-    a * u * a⁻¹ ∈ blockU A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQ : (blockQ A).map (MulAut.conj a).toMonoidHom = blockQ A :=
-    map_conj_eq_of_mem_normalizer_ch6 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 A ha)
-  have hA : A.map (MulAut.conj a).toMonoidHom = A :=
-    map_conj_eq_of_mem_normalizer_ch6 (Subgroup.le_normalizer ha)
-  have h1 : (blockU A).map (MulAut.conj a).toMonoidHom = blockU A := by
-    unfold blockU
-    rw [Subgroup.map_commutator, hQ, hA]
-  rw [← h1]
-  exact Subgroup.mem_map_of_mem _ hu
 
 theorem natKer_five_eq_bot_ch6 : G6.natKer 5 = ⊥ := by
   rw [eq_bot_iff]
@@ -238,7 +180,7 @@ theorem false_of_isLin2Type_threePart_ch6 {W Z P : Subgroup G} (hW : IsElemAbeli
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
         (fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
           ⟨Subgroup.le_normalizer hx, hAW hx⟩)
-        ((B2F.isPGroup_of_isElemAbelian hW).to_le inf_le_right)
+        ((G92.isPGroup_two_of_elem hW).to_le inf_le_right)
     exact hle ⟨hu₁A, hu₁⟩
   have hu₂U : u₂ ∈ blockU A := Subgroup.commutator_mem_commutator hu₁Q hbA
   have hbu : b * u₂ * b⁻¹ ≠ u₂ := by
@@ -275,7 +217,7 @@ theorem false_of_isLin2Type_threePart_ch6 {W Z P : Subgroup G} (hW : IsElemAbeli
   have hfix := hβ'e ⟨a, haA⟩ ⟨u₂, hu₂U⟩ ⟨a * u₂ * a⁻¹, hvU⟩ rfl
   rw [hβ'v] at hfix
   have h2F : (2 : F) = 0 := by
-    have hc0 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+    have hc0 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
     rw [hF, Nat.cast_pow, Nat.cast_ofNat] at hc0
     exact pow_eq_zero_iff (by rintro rfl; simp at hF; exact absurd hF Fintype.one_lt_card.ne')
       |>.mp hc0
@@ -284,7 +226,7 @@ theorem false_of_isLin2Type_threePart_ch6 {W Z P : Subgroup G} (hW : IsElemAbeli
     eq_one_of_mulVec_ch6 h2F (by rw [← map_pow, hpow, map_one]) hξ hfix.symm
   have ha1 : (⟨a, haA⟩ : ↥A) = 1 := by
     have hmem : (⟨a, haA⟩ : ↥A) ∈ CFSG.pCore 2 ↥A := by rw [← hαk]; exact hα1
-    exact L619.eq_one_of_two_three CFSG.pCore_isPGroup hmem hpow
+    exact R3c16.eq_one_of_isPGroup_two_of_threePow CFSG.pCore_isPGroup hmem hpow
   have ha1' : a = 1 := congrArg Subtype.val ha1
   have : (⟨a, haP⟩ : ↥P) = 1 := Subtype.ext ha1'
   rw [show ρ ⟨a, haP⟩ = θ (ψ ⟨a, haP⟩) from rfl, this, map_one, map_one] at haρ
@@ -322,7 +264,7 @@ theorem lin2Excl619_holds :
   have hβinj : Function.Injective β₀ := by
     rw [← MonoidHom.ker_eq_bot_iff, hβk, natKer_five_eq_bot_ch6]
   have hVI : V ≤ ch619I T L V := fun x hx => Subgroup.mem_centralizer_iff.mpr fun w hw =>
-    B2F.isElemAbelian_comm h.toHyp611.isElemAbelian hw.1 hx
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian hw.1 hx
   have hWI : ch619W T L V z ≤ ch619I T L V := inf_le_left.trans
     (CFSG.Quasithin.conjClosure_le fun g hg v hv => (ch619I T L V).mul_mem
       ((ch619I T L V).mul_mem hg (hVI hv)) ((ch619I T L V).inv_mem hg))

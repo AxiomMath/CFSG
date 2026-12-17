@@ -15,12 +15,6 @@ theorem four_nsmul_zmod {e : ℕ} (he : e ≤ 2) (z : ZMod (2 ^ e)) : 4 • z = 
           _ = 4 := by norm_num)
   rw [nsmul_eq_mul, h4, zero_mul]
 
-theorem four_nsmul_torus_t100_one (x : Torus (StrothTypeIndex.t100 1).k) : 4 • x = 0 := by
-  funext i
-  fin_cases i <;>
-  · simp only [Pi.smul_apply, Pi.zero_apply]
-    exact four_nsmul_zmod (by simp [StrothTypeIndex.k, Type100.k]) _
-
 namespace StrothWeakTypeData
 
 variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {τ : StrothTypeIndex}
@@ -390,7 +384,7 @@ theorem stroth_3_9_t321_of_vFacts (hτ : VFacts StrothTypeIndex.t321)
           ((X ⊔ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) ∧
         Nat.card D < Nat.card X :=
   h.stroth_3_9_t321 hns fun ⟨e, he, heD, _⟩ hkill => h.exists_X_of_vcase hτ hns hkill
-    (IsConcreteLE.lt_iff_le_and_exists.mpr ⟨(h.setting hns).D_le_R, e, he, heD⟩)
+    (lt_iff_le_and_exists_mem_notMem.mpr ⟨(h.setting hns).D_le_R, e, he, heD⟩)
 
 theorem stroth_3_9_t331_of_vFacts (hτ : VFacts StrothTypeIndex.t331)
     {dD : StrothWeakTypeData D StrothTypeIndex.t331} (h : F.IsD D dD)
@@ -403,7 +397,7 @@ theorem stroth_3_9_t331_of_vFacts (hτ : VFacts StrothTypeIndex.t331)
           ((X ⊔ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) ∧
         Nat.card D < Nat.card X :=
   h.stroth_3_9_t331 hns fun ⟨e, he, heD, _⟩ hkill => h.exists_X_of_vcase hτ hns hkill
-    (IsConcreteLE.lt_iff_le_and_exists.mpr ⟨(h.setting hns).D_le_R, e, he, heD⟩)
+    (lt_iff_le_and_exists_mem_notMem.mpr ⟨(h.setting hns).D_le_R, e, he, heD⟩)
 
 end StrothFrame.IsD
 

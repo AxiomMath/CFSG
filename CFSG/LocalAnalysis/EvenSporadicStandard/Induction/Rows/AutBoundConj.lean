@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -28,21 +29,12 @@ theorem mem_normalizer_of_map_le [Finite G] (T : Subgroup G) (π : G)
     have : x' = x := (MulAut.conj π).injective hx'e
     rwa [← this]
 
-theorem factorization_two_of_odd {a m : ℕ} (hm : Odd m) : (2 ^ a * m).factorization 2 = a := by
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by
-      intro h
-      exact (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h))]
-  simp
-
 theorem exists_conj_of_card_eq [Finite G] (P A B : Subgroup G) (hA : A ≤ P) (hB : B ≤ P) {a m : ℕ}
     (hm : Odd m) (hP : Nat.card P = 2 ^ a * m) (hAc : Nat.card A = 2 ^ a)
     (hBc : Nat.card B = 2 ^ a) :
     ∃ p ∈ P, ∀ x : G, x ∈ B ↔ p⁻¹ * x * p ∈ A := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hfac : (Nat.card P).factorization 2 = a := by rw [hP]; exact factorization_two_of_odd hm
+  have hfac : (Nat.card P).factorization 2 = a := by rw [hP]; exact factorization_two_pow_mul_odd hm
   let A' : Subgroup P := A.subgroupOf P
   let B' : Subgroup P := B.subgroupOf P
   have hA' : Nat.card A' = 2 ^ (Nat.card P).factorization 2 := by

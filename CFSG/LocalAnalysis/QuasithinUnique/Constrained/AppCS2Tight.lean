@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Max
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -34,8 +36,8 @@ theorem offender_tight (P : PiData L) {A : Subgroup G} (hA : IsElemAbelian 2 A)
     simp only [Subgroup.mem_inf]
     tauto
   have hcommK : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hA ha.1 hb.1
-  have h3 := B2F.card_sup_mul_card_inf_of_commute hcommK
+    LocalAnalysis.RankThreeTheoremC.parity_comm hA ha.1 hb.1
+  have h3 := card_sup_mul_card_inf_of_comm hcommK
   rw [hKeq] at h3
   have h4 : Nat.card ↥(K₁ ⊔ K₂) ≤ Nat.card A :=
     Subgroup.card_le_of_le (sup_le inf_le_left inf_le_left)
@@ -44,12 +46,12 @@ theorem offender_tight (P : PiData L) {A : Subgroup G} (hA : IsElemAbelian 2 A)
     exact Nat.mul_le_mul_right _ h4
   have hcomm : ∀ k ∈ K, ∀ u ∈ U0 L t, k * u = u * k := fun k hk' u hu =>
     (Subgroup.mem_centralizer_iff.1 hk'.2 u hu).symm
-  have h5 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h5 := card_sup_mul_card_inf_of_comm hcomm
   rw [D.card_U0 P] at h5
   have hKP : Nat.card ↥(K ⊔ U0 L t) ≤ Nat.card ↥(pCoreOf 2 H) := Subgroup.card_le_of_le hga.2.2.1
   have h6 : Nat.card ↥(K ⊓ U0 L t) ≤ Nat.card ↥((U0 L t : Subgroup G) ⊓ centralizer (A : Set G)) := by
     refine Subgroup.card_le_of_le fun y hy => ⟨hy.2, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
-    exact B2F.isElemAbelian_comm hA ha hy.1.1
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA ha hy.1.1
   set a := Nat.card A
   set f₁ := Nat.card ↥(blockU L ⊓ centralizer (A : Set G))
   set f₂ := Nat.card ↥(blockU2 L t ⊓ centralizer (A : Set G))
@@ -115,14 +117,14 @@ theorem blockD_comm_baum {c b : G} (hc : c ∈ blockD S L) (hb : b ∈ baum S) :
       (fun a ha b hb => (X.blockD_comm_V₂ hb ha).symm) w hw c hc
   have hdD : d ∈ blockD S L := by rwa [X.baumD_eq_blockD] at hd
   have h3 : d * c = c * d :=
-    (B2F.isElemAbelian_comm X.blockD_isElemAbelian hdD hc)
+    (LocalAnalysis.RankThreeTheoremC.parity_comm X.blockD_isElemAbelian hdD hc)
   have c1 : Commute c w₁ := (h1 w₁ hw₁).symm
   have c2 : Commute c w₂ := (h2 w₂ hw₂).symm
   have c3 : Commute c d := h3.symm
   exact ((c1.mul_right c2).mul_right c3).eq
 
 theorem le_baum_of_isMax {A : Subgroup G} (hA : IsMaxElemAbelian S A) : A ≤ baum S := by
-  have := GammaExtra.le_thompsonJ hA
+  have := B6.le_thompsonJ hA
   rwa [X.thompsonJ_eq_baum] at this
 
 theorem card_eq_pCoreOf {A : Subgroup G} (hA : IsMaxElemAbelian S A) :

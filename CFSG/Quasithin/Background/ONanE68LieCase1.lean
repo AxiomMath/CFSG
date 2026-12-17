@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.ONanE68LieBorel
 public import CFSG.Quasithin.Background.ONanE68LieCyc
 public import CFSG.Quasithin.Background.ONanE68Small
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Foundations.Basic_2
 
 public section
 
@@ -51,7 +53,7 @@ variable [Finite S]
 
 theorem normalizer_le_normalizer_omegaCenter (P : Subgroup S) :
     Subgroup.normalizer (P : Set S) ≤ Subgroup.normalizer (omegaCenter P : Set S) :=
-  fun _ hb => mem_normalizer_of_conj_le fun _ hy => conj_mem_omegaCenter hb hy
+  fun _ hb => mem_normalizer_of_forall_conj_mem fun _ hy => conj_mem_omegaCenter hb hy
 
 end Omega
 
@@ -136,7 +138,7 @@ theorem case1_of_borel (hInn : Ch1.EvenLieAutInner) (hmod : Ch1.SQTKCharTwoLie (
   obtain ⟨hd1, hd2⟩ := decomp_of_fixed hV inf_le_left hXN hXU hodd hfix
   refine ⟨by rw [inf_comm]; exact hd1, by rw [sup_comm]; exact hd2, ?_⟩
   exact mQuot_bot_eq_of_decomp h.isPGroup_V inf_le_left (le_sup_right.trans hd2.le)
-    (fun a ha b hb => B2F.isElemAbelian_comm hV ha hb) hd1 hd2 hm
+    (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb) hd1 hd2 hm
 
 end Case
 

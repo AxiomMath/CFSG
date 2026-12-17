@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.ExceptionalModels
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -53,7 +55,7 @@ theorem fieldAutOdd_twistedE6 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
   have hαr : α ^ r = 1 := hαord ▸ pow_orderOf_eq_one α
   have hαin : α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (graphFixedRootGroup TwistTag.E6 K σ.toRingHom) := fun hin =>
-    hout ((congr_mem_inner_iff e' θ).mp hin)
+    hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e' θ).mp hin)
   have hK2f : Nat.card K = p ^ (2 * f) := by
     rw [hcard, ← pow_mul, mul_comm]
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, hΘ, -, hker, -, hcube, -⟩, -, -, -, -, -⟩ :=
@@ -78,7 +80,7 @@ theorem fieldAutOdd_twistedE6 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       hp (by omega : 1 ≤ 2 * f) hK2f
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ p ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K = p ^ (2 * d * r) := by
     rw [hK2f, hd]
     congr 1
@@ -141,7 +143,7 @@ theorem fieldAutOdd_twistedE6 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     S.map ψ.symm.toMonoidHom
   have hSα₀le : Sα ≤ CFSG.Open.signalizerFixedSubgroup (α ^ r₀) := by
     change S.map ψ.symm.toMonoidHom ≤ signalizerFixedSubgroup (α ^ r₀)
-    rw [← CFSG.SignalizerFunctorTheorem.McBride.congr_symm_congr ψ (α ^ r₀),
+    rw [← congr_symm_congr ψ (α ^ r₀),
       CFSG.SignalizerFunctorTheorem.McBride.signalizerFixedSubgroup_congr, hψcongr]
     exact Subgroup.map_mono hS
   have hpow_le : CFSG.Open.signalizerFixedSubgroup (α ^ r₀) ≤
@@ -162,7 +164,7 @@ theorem fieldAutOdd_twistedE6 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
   let S' : Subgroup X := Sα.map e'.symm.toMonoidHom
   have hS'le : S' ≤ CFSG.Open.signalizerFixedSubgroup θ := by
     change Sα.map e'.symm.toMonoidHom ≤ signalizerFixedSubgroup θ
-    rw [← CFSG.SignalizerFunctorTheorem.McBride.congr_symm_congr e' θ,
+    rw [← congr_symm_congr e' θ,
       CFSG.SignalizerFunctorTheorem.McBride.signalizerFixedSubgroup_congr]
     exact Subgroup.map_mono hSαle
   have hS'simple : IsSimpleGroup S' :=
@@ -197,7 +199,7 @@ theorem fieldAutOdd_trialityD4 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
   have hαr : α ^ r = 1 := hαord ▸ pow_orderOf_eq_one α
   have hαin : α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := fun hin =>
-    hout ((congr_mem_inner_iff e' θ).mp hin)
+    hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e' θ).mp hin)
   obtain ⟨f₀, k₀, _, _, σ₀, hf_eq, hk₀, hσ₀, hmod, ⟨eFix⟩⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.FR.trialityD4_outer_fixed_equiv
       hp hf hr hr5 K hcard σ hσ α hαr hαin
@@ -243,7 +245,7 @@ theorem fieldAutOdd_trialityD4 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
   let S' : Subgroup X := S.map e'.symm.toMonoidHom
   have hS'le : S' ≤ CFSG.Open.signalizerFixedSubgroup θ := by
     change S.map e'.symm.toMonoidHom ≤ signalizerFixedSubgroup θ
-    rw [← CFSG.SignalizerFunctorTheorem.McBride.congr_symm_congr e' θ,
+    rw [← congr_symm_congr e' θ,
       CFSG.SignalizerFunctorTheorem.McBride.signalizerFixedSubgroup_congr]
     exact Subgroup.map_mono hS
   have hS'simple : IsSimpleGroup S' :=

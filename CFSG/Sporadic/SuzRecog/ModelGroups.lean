@@ -1,10 +1,22 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.ModelGroupsKit
-public import CFSG.Sporadic.SuzRecog.ModelGroupsCert
 public import CFSG.Sporadic.SuzRecog.ModelGroupsDefs
 public import CFSG.Sporadic.SuzRecog.C1ModelJ0
 public import CFSG.Sporadic.SuzRecog.LevelTwoDefs
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
+import Certificates.Kernel.Sporadic.OddCore.SuzMGF
+import Certificates.Kernel.Sporadic.OddCore.SuzMGJ
+import Certificates.Kernel.Sporadic.OddCore.SuzMGK
+import Certificates.Kernel.Sporadic.OddCore.SuzMGN
+import Certificates.Kernel.Sporadic.OddCore.SuzMGS
+public import Certificates.Certificate15099
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Sporadic.SuzOddCore.InvCentralizers
+import CFSG.Shared.Sporadic.SuzRecog.ModelGroupsChecks
 
 public noncomputable section
 
@@ -24,18 +36,10 @@ section Reps
 theorem permsOK_parts :
     permOK rhoArr = true ∧ permOK w0Arr = true ∧ permOK aA = true ∧
     permOK bA = true ∧ permOK s1Arr = true ∧ permOK s2Arr = true := by
-  have h := perms_check
+  have h := CertificateChecks.KernelSpor.SuzMGF.perms15099
   simp only [permsOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
-
-theorem rep_rho1 :
-    Rep 1782 rhoArr rho1 := (rep_permC permsOK_parts.1).1
-
-theorem rep_w0 :
-    Rep 1782 w0Arr w0 := (rep_permC permsOK_parts.2.1).1
-
-theorem rep_t1 : Rep 1782 t1A (suzInv 1) := rep_suzInv (by norm_num)
 
 theorem rep_zJ0 :
     Rep 1782 zA C1Model.zJ0 := fun x => C1Model.tabRep_zJ0.2 x
@@ -56,33 +60,27 @@ theorem rep_s2 :
     Rep 1782 s2Arr s2 := (rep_permC permsOK_parts.2.2.2.2.2).1
 
 theorem rep_r1 :
-    Rep 1782 w1A C1Model.r1 := rep_conjA rep_rho1 rep_w0
+    Rep 1782 w1A C1Model.r1 := rep_conjA CFSG.Sporadic.SuzRecog.Q3A.rep_rho LevelTwo.rep_w0
 
 theorem rep_r2 :
     Rep 1782 w2A C1Model.r2 := by
   rw [C1Model.r2_eq]
-  exact rep_compA rep_w0 rep_r1
+  exact rep_compA LevelTwo.rep_w0 rep_r1
 
-theorem rep_rho2 : Rep 1782 rho2A rho2 := rep_conjA rep_w0 rep_rho1
+theorem rep_rho2 : Rep 1782 rho2A rho2 := rep_conjA LevelTwo.rep_w0 CFSG.Sporadic.SuzRecog.Q3A.rep_rho
 
 theorem basic_facts :
     rho1 ^ 3 = 1 ∧ rho1 ≠ 1 ∧ rho1 * rho2⁻¹ = C1Model.r2 ∧
     ¬ (rho1 = rho2 ∨ rho1 = rho2 * rho2) := by
-  have h := basic_check
+  have h := CertificateChecks.KernelSpor.SuzMGF.basic15099
   simp only [basicOK, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
-  refine ⟨eq_of_eqA (rep_powA rep_rho1 3) rep_idA h1, fun e => ?_,
-    eq_of_eqA (rep_compA rep_rho1 (rep_invCand rep_rho2)) rep_r2 h3, fun e => ?_⟩
-  · rw [(eqA_iff rep_rho1 rep_idA).2 e] at h2
+  refine ⟨eq_of_eqA (rep_powA CFSG.Sporadic.SuzRecog.Q3A.rep_rho 3) rep_idA h1, fun e => ?_,
+    eq_of_eqA (rep_compA CFSG.Sporadic.SuzRecog.Q3A.rep_rho (KS.Raw.rep_invCand rep_rho2)) rep_r2 h3, fun e => ?_⟩
+  · rw [(eqA_iff CFSG.Sporadic.SuzRecog.Q3A.rep_rho rep_idA).2 e] at h2
     exact Bool.noConfusion h2
-  · rw [(inZ_iff rep_rho2 rep_rho1).2 e] at h4
+  · rw [(inZ_iff rep_rho2 CFSG.Sporadic.SuzRecog.Q3A.rep_rho).2 e] at h4
     exact Bool.noConfusion h4
-
-theorem rho1_pow_three :
-    rho1 ^ 3 = 1 := basic_facts.1
-
-theorem rho1_ne_one :
-    rho1 ≠ 1 := basic_facts.2.1
 
 theorem rho1_mul_rho2_inv :
     rho1 * rho2⁻¹ = C1Model.r2 := basic_facts.2.2.1
@@ -90,7 +88,7 @@ theorem rho1_mul_rho2_inv :
 theorem rho1_inv :
     rho1⁻¹ = rho1 * rho1 := by
   rw [inv_eq_iff_mul_eq_one, ← pow_three]
-  exact rho1_pow_three
+  exact CFSG.Sporadic.SuzRecog.Q3A.rho1_pow_three
 
 theorem tau0_conj_rho1' :
     C1Model.tau0 * rho1 * C1Model.tau0⁻¹ = rho1 * rho1 := by
@@ -103,19 +101,16 @@ section Members
 theorem membersOK_parts :
     inM rhoArr = true ∧ inM w0Arr = true ∧ inM t1A = true ∧
     inM aA = true ∧ inM bA = true ∧ inM s1Arr = true ∧ inM s2Arr = true := by
-  have h := members_check
+  have h := CertificateChecks.KernelSpor.SuzMGF.members15099
   simp only [membersOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
 theorem rho1_mem_suzM :
-    rho1 ∈ suzM := (inM_iff rep_rho1).1 membersOK_parts.1
+    rho1 ∈ suzM := (inM_iff CFSG.Sporadic.SuzRecog.Q3A.rep_rho).1 membersOK_parts.1
 
 theorem w0_mem_suzM :
-    w0 ∈ suzM := (inM_iff rep_w0).1 membersOK_parts.2.1
-
-theorem t1_mem_suzM :
-    suzInv 1 ∈ suzM := (inM_iff rep_t1).1 membersOK_parts.2.2.1
+    w0 ∈ suzM := (inM_iff LevelTwo.rep_w0).1 membersOK_parts.2.1
 
 theorem c1a_mem_suzM :
     c1a ∈ suzM := (inM_iff rep_c1a).1 membersOK_parts.2.2.2.1
@@ -136,10 +131,10 @@ theorem comm_facts :
     suzInv 1 * rho1 = rho1 * suzInv 1 ∧ c1a * rho1 = rho1 * c1a ∧
     c1a * suzInv 1 = suzInv 1 * c1a ∧ c1b * suzInv 1 = suzInv 1 * c1b ∧
     s1 * suzInv 1 = suzInv 1 * s1 ∧ s2 * suzInv 1 = suzInv 1 * s2 := by
-  have h := comm_check
+  have h := CertificateChecks.KernelSpor.SuzMGF.comm15099
   simp only [commOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
-  exact ⟨(commA_iff rep_t1 rep_rho1).1 h1, (commA_iff rep_c1a rep_rho1).1 h2,
+  exact ⟨(commA_iff rep_t1 CFSG.Sporadic.SuzRecog.Q3A.rep_rho).1 h1, (commA_iff rep_c1a CFSG.Sporadic.SuzRecog.Q3A.rep_rho).1 h2,
     (commA_iff rep_c1a rep_t1).1 h3, (commA_iff rep_c1b rep_t1).1 h4,
     (commA_iff rep_s1 rep_t1).1 h5, (commA_iff rep_s2 rep_t1).1 h6⟩
 
@@ -150,7 +145,7 @@ section R0
 theorem inR0_iff
     {x : Array ℕ} {X : Equiv.Perm (Fin 1782)} (hx : Rep 1782 x X) :
     inR0 x = true ↔ X = w0 ∨ X = C1Model.r1 ∨ X = C1Model.r2 := by
-  rw [inR0, Bool.or_eq_true, Bool.or_eq_true, eqA_iff hx rep_w0, eqA_iff hx rep_r1,
+  rw [inR0, Bool.or_eq_true, Bool.or_eq_true, eqA_iff hx LevelTwo.rep_w0, eqA_iff hx rep_r1,
     eqA_iff hx rep_r2, or_assoc]
 
 theorem mem_normalizer_R0_of_normR0
@@ -164,7 +159,7 @@ theorem mem_normalizer_R0_of_normR0
     · exact C1Model.w0_mem_R0
     · exact C1Model.r1_mem_R0
     · exact C1Model.r2_mem_R0
-  exact C1Model.mem_normalizer_R0 (hw _ ((inR0_iff (rep_conjA hg rep_w0)).1 h.1))
+  exact C1Model.mem_normalizer_R0 (hw _ ((inR0_iff (rep_conjA hg LevelTwo.rep_w0)).1 h.1))
     (hw _ ((inR0_iff (rep_conjA hg rep_r1)).1 h.2))
 
 theorem mem_normalizer_R0_of_mem_centralizer {g : Equiv.Perm (Fin 1782)}
@@ -174,9 +169,9 @@ theorem mem_normalizer_R0_of_mem_centralizer {g : Equiv.Perm (Fin 1782)}
   intro h
   constructor
   · intro hh
-    rwa [conj_eq_of_mul_comm (mem_centralizer_iff.1 hg h hh).symm]
+    rwa [conj_eq_of_comm (mem_centralizer_iff.1 hg h hh).symm]
   · intro hh
-    have e := conj_eq_of_mul_comm (mem_centralizer_iff.1 (inv_mem hg) _ hh).symm
+    have e := conj_eq_of_comm (mem_centralizer_iff.1 (inv_mem hg) _ hh).symm
     rw [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at e
     rwa [← e] at hh
 
@@ -192,7 +187,7 @@ theorem w0_mem_NR0 :
 
 theorem t1_mem_NR0 :
     suzInv 1 ∈ NR0 :=
-  mem_NR0.2 ⟨t1_mem_suzM, mem_normalizer_R0_of_mem_centralizer
+  mem_NR0.2 ⟨CertificateChecks.KernelSuzNine.z_mem_suzM, mem_normalizer_R0_of_mem_centralizer
     (C1Model.J0_le_centralizer_R0 C1Model.suzInv_one_mem_J0)⟩
 
 theorem zJ0_mem_NR0 :
@@ -245,7 +240,7 @@ theorem card_NR0_le :
 
 theorem le_card_closure_nr0 :
     483840 ≤ Nat.card (closure {suzInv 1, C1Model.zJ0, w0, rho1, C1Model.tau0}) := by
-  have h := nr0_check
+  have h := CertificateChecks.KernelSpor.SuzMGNC.nr015099
   simp only [nr0OK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨hsz, hc⟩, e0⟩, e1⟩, e2⟩, e3⟩, e4⟩ := h
   have hS : ∀ j (hj : j < 9), nr0StrongArrs[j]! = nr0Strong j := fun j hj =>
@@ -263,10 +258,10 @@ theorem le_card_closure_nr0 :
       exact rep_of_eqA e1 rep_zJ0
     · show Rep 1782 nr0StrongArrs[2]! w0
       rw [hS 2 (by norm_num)]
-      exact rep_of_eqA e2 rep_w0
+      exact rep_of_eqA e2 LevelTwo.rep_w0
     · show Rep 1782 nr0StrongArrs[3]! rho1
       rw [hS 3 (by norm_num)]
-      exact rep_of_eqA e3 rep_rho1
+      exact rep_of_eqA e3 CFSG.Sporadic.SuzRecog.Q3A.rep_rho
     · show Rep 1782 nr0StrongArrs[4]! C1Model.tau0
       rw [hS 4 (by norm_num)]
       exact rep_of_eqA e4 rep_tau0
@@ -300,19 +295,19 @@ section Rho
 theorem orderOf_rho1 :
     orderOf rho1 = 3 := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  exact orderOf_eq_prime rho1_pow_three rho1_ne_one
+  exact orderOf_eq_prime CFSG.Sporadic.SuzRecog.Q3A.rho1_pow_three CFSG.Sporadic.SuzRecog.LevelTwo.rho1_ne_one
 
 theorem rho1_mul_rho1_sq :
     rho1 * rho1 * (rho1 * rho1) = rho1 := by
   calc rho1 * rho1 * (rho1 * rho1) = rho1 ^ 3 * rho1 := by rw [pow_three]; simp only [mul_assoc]
-    _ = rho1 := by rw [rho1_pow_three, one_mul]
+    _ = rho1 := by rw [CFSG.Sporadic.SuzRecog.Q3A.rho1_pow_three, one_mul]
 
 theorem rho2_pow_three :
     rho2 ^ 3 = 1 := by
-  rw [rho2, conj_pow, rho1_pow_three, mul_one, mul_inv_cancel]
+  rw [rho2, conj_pow, CFSG.Sporadic.SuzRecog.Q3A.rho1_pow_three, mul_one, mul_inv_cancel]
 
 theorem rho2_ne_one :
-    rho2 ≠ 1 := fun h => rho1_ne_one (by
+    rho2 ≠ 1 := fun h => CFSG.Sporadic.SuzRecog.LevelTwo.rho1_ne_one (by
   rw [rho2, mul_inv_eq_one, mul_eq_left] at h
   exact h)
 
@@ -357,7 +352,7 @@ theorem mem_Nrho1_iff {g : Equiv.Perm (Fin 1782)} :
 theorem conj_rho1_of_mem_Nrho1
     {g : Equiv.Perm (Fin 1782)} (hg : g ∈ Nrho1) :
     g * rho1 * g⁻¹ = rho1 ∨ g * rho1 * g⁻¹ = rho1 * rho1 :=
-  conj_eq_of_conjMap_eq rho1_ne_one orderOf_rho1 (mem_Nrho1_iff.1 hg).1
+  conj_eq_of_conjMap_eq CFSG.Sporadic.SuzRecog.LevelTwo.rho1_ne_one orderOf_rho1 (mem_Nrho1_iff.1 hg).1
 
 theorem mem_Crho1_iff {g : Equiv.Perm (Fin 1782)} :
     g ∈ Crho1 ↔ g * rho1 = rho1 * g ∧ g ∈ suzM := by
@@ -366,26 +361,26 @@ theorem mem_Crho1_iff {g : Equiv.Perm (Fin 1782)} :
 theorem Crho1_le_Nrho1 :
     Crho1 ≤ Nrho1 := fun g hg => by
   obtain ⟨h1, h2⟩ := mem_Crho1_iff.1 hg
-  exact mem_Nrho1_iff.2 ⟨conjMap_zpowers_eq_of rho1_pow_three (Or.inl (conj_eq_of_mul_comm h1)),
+  exact mem_Nrho1_iff.2 ⟨conjMap_zpowers_eq_of CFSG.Sporadic.SuzRecog.Q3A.rho1_pow_three (Or.inl (conj_eq_of_comm h1)),
     h2⟩
 
 theorem tau0_mem_Nrho1 :
     C1Model.tau0 ∈ Nrho1 :=
-  mem_Nrho1_iff.2 ⟨conjMap_zpowers_eq_of rho1_pow_three (Or.inr tau0_conj_rho1'),
+  mem_Nrho1_iff.2 ⟨conjMap_zpowers_eq_of CFSG.Sporadic.SuzRecog.Q3A.rho1_pow_three (Or.inr tau0_conj_rho1'),
     tau0_mem_suzM⟩
 
 theorem tau0_not_mem_Crho1 :
     C1Model.tau0 ∉ Crho1 := fun h => by
-  have e := conj_eq_of_mul_comm (mem_Crho1_iff.1 h).1
+  have e := conj_eq_of_comm (mem_Crho1_iff.1 h).1
   rw [tau0_conj_rho1'] at e
-  exact rho1_ne_one (by
+  exact CFSG.Sporadic.SuzRecog.LevelTwo.rho1_ne_one (by
     have := congrArg (fun z => rho1⁻¹ * z) e
     simpa using this)
 
 theorem mul_tau0_mem_Crho1
     {g : Equiv.Perm (Fin 1782)} (hgM : g ∈ suzM)
     (h : g * rho1 * g⁻¹ = rho1 * rho1) : g * C1Model.tau0 ∈ Crho1 := by
-  refine mem_Crho1_iff.2 ⟨mul_comm_of_conj_eq ?_, mul_mem hgM tau0_mem_suzM⟩
+  refine mem_Crho1_iff.2 ⟨commute_of_conj_eq ?_, mul_mem hgM tau0_mem_suzM⟩
   calc g * C1Model.tau0 * rho1 * (g * C1Model.tau0)⁻¹ =
       g * (C1Model.tau0 * rho1 * C1Model.tau0⁻¹) * g⁻¹ := by group
     _ = (g * rho1 * g⁻¹) * (g * rho1 * g⁻¹) := by rw [tau0_conj_rho1']; group
@@ -394,7 +389,7 @@ theorem mul_tau0_mem_Crho1
 theorem tau0_mul_mem_Crho1
     {g : Equiv.Perm (Fin 1782)} (hgM : g ∈ suzM)
     (h : g * rho1 * g⁻¹ = rho1 * rho1) : C1Model.tau0 * g ∈ Crho1 := by
-  refine mem_Crho1_iff.2 ⟨mul_comm_of_conj_eq ?_, mul_mem tau0_mem_suzM hgM⟩
+  refine mem_Crho1_iff.2 ⟨commute_of_conj_eq ?_, mul_mem tau0_mem_suzM hgM⟩
   calc C1Model.tau0 * g * rho1 * (C1Model.tau0 * g)⁻¹ =
       C1Model.tau0 * (g * rho1 * g⁻¹) * C1Model.tau0⁻¹ := by group
     _ = (C1Model.tau0 * rho1 * C1Model.tau0⁻¹) * (C1Model.tau0 * rho1 * C1Model.tau0⁻¹) := by
@@ -406,11 +401,11 @@ theorem Nrho1_eq_sup :
   apply le_antisymm
   · intro g hg
     rcases conj_rho1_of_mem_Nrho1 hg with h | h
-    · exact mem_sup_left (mem_Crho1_iff.2 ⟨mul_comm_of_conj_eq h, (mem_Nrho1_iff.1 hg).2⟩)
+    · exact Subgroup.mem_sup_left (mem_Crho1_iff.2 ⟨commute_of_conj_eq h, (mem_Nrho1_iff.1 hg).2⟩)
     · have hgt := mul_tau0_mem_Crho1 (mem_Nrho1_iff.1 hg).2 h
       have : g = g * C1Model.tau0 * C1Model.tau0⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_left hgt) (inv_mem (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left hgt) (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
   · exact sup_le Crho1_le_Nrho1 ((zpowers_le).2 tau0_mem_Nrho1)
 
 theorem card_Nrho1_eq_two_mul :
@@ -424,7 +419,7 @@ theorem card_Nrho1_eq_two_mul :
     exact mul_mem hτb (inv_mem hbC)
   · intro hτb
     rcases conj_rho1_of_mem_Nrho1 hb with h | h
-    · exact mem_Crho1_iff.2 ⟨mul_comm_of_conj_eq h, (mem_Nrho1_iff.1 hb).2⟩
+    · exact mem_Crho1_iff.2 ⟨commute_of_conj_eq h, (mem_Nrho1_iff.1 hb).2⟩
     · exact absurd (tau0_mul_mem_Crho1 (mem_Nrho1_iff.1 hb).2 h) hτb
 
 end Rho
@@ -443,13 +438,13 @@ theorem rep_r0Elt
   unfold r0A r0Elt
   split_ifs
   · exact rep_idA
-  · exact rep_w0
+  · exact LevelTwo.rep_w0
   · exact rep_r1
   · exact rep_r2
 
 theorem rep_a4Elt
     (i : ℕ) : Rep 1782 (a4A i) (a4Elt i) :=
-  rep_compA (rep_r0Elt _) (rep_powA rep_rho1 _)
+  rep_compA (rep_r0Elt _) (rep_powA CFSG.Sporadic.SuzRecog.Q3A.rep_rho _)
 
 theorem rep_e8Elt
     (i : ℕ) : Rep 1782 (e8A i) (e8Elt i) :=
@@ -475,7 +470,7 @@ theorem a4_facts :
         (a4Elt j * rho2 * (a4Elt j)⁻¹ = a4Elt i * rho2 * (a4Elt i)⁻¹ ∨
           a4Elt j * rho2 * (a4Elt j)⁻¹ =
             a4Elt i * rho2 * (a4Elt i)⁻¹ * (a4Elt i * rho2 * (a4Elt i)⁻¹)))) := by
-  have h := a4_check
+  have h := CertificateChecks.KernelSpor.SuzMGF.a415099
   simp only [a4OK, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   have hP : ∀ i < 12, _ := fun i hi => by
@@ -485,7 +480,7 @@ theorem a4_facts :
     exact this
   refine ⟨fun i hi => ?_, fun i hi => ?_, fun i hi hsq => ?_, fun i hi j hj hij => ?_⟩
   · obtain ⟨⟨⟨⟨⟨-, hlt⟩, he⟩, -⟩, -⟩, -⟩ := hP i hi
-    exact ⟨_, hlt, eq_of_eqA (rep_compA rep_rho1 (rep_a4Elt i)) (rep_a4Elt _) he⟩
+    exact ⟨_, hlt, eq_of_eqA (rep_compA CFSG.Sporadic.SuzRecog.Q3A.rep_rho (rep_a4Elt i)) (rep_a4Elt _) he⟩
   · obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hlt⟩, he⟩, -⟩ := hP i hi
     exact ⟨_, hlt, eq_of_eqA (rep_compA rep_rho2 (rep_a4Elt i)) (rep_a4Elt _) he⟩
   · obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, -⟩, -⟩, h3 | h3⟩ := hP i hi
@@ -497,7 +492,7 @@ theorem a4_facts :
     rintro ⟨hA, hB⟩
     rcases this with (h3 | h3) | h3
     · exact hij h3
-    · rw [(inZ_iff (rep_conjA (rep_a4Elt i) rep_rho1) (rep_conjA (rep_a4Elt j) rep_rho1)).2 hA]
+    · rw [(inZ_iff (rep_conjA (rep_a4Elt i) CFSG.Sporadic.SuzRecog.Q3A.rep_rho) (rep_conjA (rep_a4Elt j) CFSG.Sporadic.SuzRecog.Q3A.rep_rho)).2 hA]
         at h3
       exact Bool.noConfusion h3
     · rw [(inZ_iff (rep_conjA (rep_a4Elt i) rep_rho2) (rep_conjA (rep_a4Elt j) rep_rho2)).2 hB]
@@ -563,7 +558,7 @@ theorem mem_NR0_of_conj_mem_A4
   refine mem_NR0.2 ⟨hgM, ?_⟩
   have key : ∀ c ∈ H, ∀ x ∈ R0, c * x * c⁻¹ ∈ R0 := by
     intro c hc x hx
-    refine mem_R0_of_mem_A4 (conj_mem_closure (by
+    refine mem_R0_of_mem_A4 (conj_mem_closure_of (by
       rintro y (rfl | rfl)
       exacts [(hH c hc).1, (hH c hc).2]) (R0_le_A4 hx)) ?_
     calc c * x * c⁻¹ * (c * x * c⁻¹) = c * (x * x) * c⁻¹ := by group
@@ -624,16 +619,16 @@ theorem mem_pairStab_of_pairA
   simp only [pairA, Bool.or_eq_true, Bool.and_eq_true] at h
   refine mem_pairStab_iff.2 ⟨hGM, ?_⟩
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Or.inl ⟨conjMap_zpowers_eq_of rho1_pow_three
-      ((inZ_iff rep_rho1 (rep_conjA hg rep_rho1)).1 h1),
+  · exact Or.inl ⟨conjMap_zpowers_eq_of CFSG.Sporadic.SuzRecog.Q3A.rho1_pow_three
+      ((inZ_iff CFSG.Sporadic.SuzRecog.Q3A.rep_rho (rep_conjA hg CFSG.Sporadic.SuzRecog.Q3A.rep_rho)).1 h1),
       conjMap_zpowers_eq_of rho2_pow_three ((inZ_iff rep_rho2 (rep_conjA hg rep_rho2)).1 h2)⟩
   · exact Or.inr ⟨conjMap_zpowers_eq_of rho2_pow_three
-      ((inZ_iff rep_rho2 (rep_conjA hg rep_rho1)).1 h1),
-      conjMap_zpowers_eq_of rho1_pow_three ((inZ_iff rep_rho1 (rep_conjA hg rep_rho2)).1 h2)⟩
+      ((inZ_iff rep_rho2 (rep_conjA hg CFSG.Sporadic.SuzRecog.Q3A.rep_rho)).1 h1),
+      conjMap_zpowers_eq_of CFSG.Sporadic.SuzRecog.Q3A.rho1_pow_three ((inZ_iff CFSG.Sporadic.SuzRecog.Q3A.rep_rho (rep_conjA hg rep_rho2)).1 h2)⟩
 
 theorem pair_facts :
     C1Model.tau0 ∈ pairStab ∧ c1b ∈ pairStab ∧ s2 ∈ pairStab := by
-  have h := pair_check
+  have h := CertificateChecks.KernelSpor.SuzMGF.pair15099
   simp only [pairOK, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨mem_pairStab_of_pairA rep_tau0 tau0_mem_suzM h1,
@@ -646,25 +641,25 @@ theorem e8Elt_mem_NR0
 theorem cos8_facts :
     ∀ i < 8, ∀ j < 8, i ≠ j →
     e8Elt i * rho1 * (e8Elt i)⁻¹ ≠ e8Elt j * rho1 * (e8Elt j)⁻¹ := by
-  have h := cos8_check
+  have h := CertificateChecks.KernelSpor.SuzMGF.cos815099
   simp only [cos8OK, Bool.and_eq_true] at h
   intro i hi j hj hij e
   have := allLt_spec (allLt_spec h.2 hi) hj
   simp only [Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at this
   rcases this with h3 | h3
   · exact hij h3
-  · rw [(eqA_iff (rep_conjA (rep_e8Elt i) rep_rho1) (rep_conjA (rep_e8Elt j) rep_rho1)).2 e] at h3
+  · rw [(eqA_iff (rep_conjA (rep_e8Elt i) CFSG.Sporadic.SuzRecog.Q3A.rep_rho) (rep_conjA (rep_e8Elt j) CFSG.Sporadic.SuzRecog.Q3A.rep_rho)).2 e] at h3
     exact Bool.noConfusion h3
 
 theorem card_Crho1_inf_NR0_le :
     Nat.card ↥(Crho1 ⊓ NR0) ≤ 60480 := by
-  have h8 := mul_card_le_of_inv_mul_mem (K := Crho1 ⊓ NR0) inf_le_right
+  have h8 := mul_card_le_of_inv_mul_mem (N := Crho1 ⊓ NR0) inf_le_right
     (fun i : Fin 8 => e8Elt i) (fun i => e8Elt_mem_NR0 i) (fun i j hij => ?_)
   · rw [card_NR0] at h8
     omega
   · by_contra hne
     apply cos8_facts i i.2 j j.2 (fun e => hne (Fin.ext e))
-    have hc := conj_eq_of_mul_comm (mem_Crho1_iff.1 (mem_inf.1 hij).1).1
+    have hc := conj_eq_of_comm (mem_Crho1_iff.1 (mem_inf.1 hij).1).1
     calc e8Elt i * rho1 * (e8Elt i)⁻¹ =
         e8Elt i * ((e8Elt i)⁻¹ * e8Elt j * rho1 * ((e8Elt i)⁻¹ * e8Elt j)⁻¹) * (e8Elt i)⁻¹ := by
           rw [hc]
@@ -681,7 +676,7 @@ theorem J0_le_Crho1 :
 
 theorem le_card_closure_j0rho :
     60480 ≤ Nat.card (closure {suzInv 1, C1Model.zJ0, rho1}) := by
-  have h := j0rho_check
+  have h := CertificateChecks.KernelSpor.SuzMGJC.j0rho15099
   simp only [j0rhoOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨hsz, hc⟩, e0⟩, e1⟩, e2⟩ := h
   have hS : ∀ j (hj : j < 7), j0rhoStrongArrs[j]! = j0rhoStrong j := fun j hj =>
@@ -699,14 +694,14 @@ theorem le_card_closure_j0rho :
       exact rep_of_eqA e1 rep_zJ0
     · show Rep 1782 j0rhoStrongArrs[2]! rho1
       rw [hS 2 (by norm_num)]
-      exact rep_of_eqA e2 rep_rho1
+      exact rep_of_eqA e2 CFSG.Sporadic.SuzRecog.Q3A.rep_rho
 
 theorem card_closure_j0rho :
     Nat.card (closure {suzInv 1, C1Model.zJ0, rho1}) = 60480 := by
   refine le_antisymm ((card_le_of_le ?_).trans card_Crho1_inf_NR0_le) le_card_closure_j0rho
   rw [closure_le]
   rintro x (rfl | rfl | rfl)
-  · exact mem_inf.2 ⟨mem_Crho1_iff.2 ⟨comm_facts.1, t1_mem_suzM⟩, t1_mem_NR0⟩
+  · exact mem_inf.2 ⟨mem_Crho1_iff.2 ⟨comm_facts.1, CertificateChecks.KernelSuzNine.z_mem_suzM⟩, t1_mem_NR0⟩
   · exact mem_inf.2 ⟨J0_le_Crho1 C1Model.zJ0_mem_J0, zJ0_mem_NR0⟩
   · exact mem_inf.2 ⟨mem_Crho1_iff.2 ⟨rfl, rho1_mem_suzM⟩, rho1_mem_NR0⟩
 
@@ -721,7 +716,7 @@ theorem Crho1_inf_NR0 :
   refine (eq_of_le_of_card_ge ?_ ?_).symm
   · rw [closure_le]
     rintro x (rfl | rfl | rfl)
-    · exact mem_inf.2 ⟨mem_Crho1_iff.2 ⟨comm_facts.1, t1_mem_suzM⟩, t1_mem_NR0⟩
+    · exact mem_inf.2 ⟨mem_Crho1_iff.2 ⟨comm_facts.1, CertificateChecks.KernelSuzNine.z_mem_suzM⟩, t1_mem_NR0⟩
     · exact mem_inf.2 ⟨J0_le_Crho1 C1Model.zJ0_mem_J0, zJ0_mem_NR0⟩
     · exact mem_inf.2 ⟨mem_Crho1_iff.2 ⟨rfl, rho1_mem_suzM⟩, rho1_mem_NR0⟩
   · rw [card_closure_j0rho]
@@ -735,21 +730,15 @@ end J0
 
 section C1
 
-theorem mem_invE_one_iff
-    {g : Equiv.Perm (Fin 1782)} :
-    g ∈ invE 1 ↔ g * suzInv 1 = suzInv 1 * g ∧ g ∈ suzM := by
-  rw [invE_eq_centM (by norm_num : 1 < 4), centM, mem_inf, mem_centralizer_singleton_iff,
-    commute_iff_eq]
-
 theorem s1_mem_invE :
-    s1 ∈ invE 1 := mem_invE_one_iff.2 ⟨comm_facts.2.2.2.2.1, s1_mem_suzM⟩
+    s1 ∈ invE 1 := CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨comm_facts.2.2.2.2.1, s1_mem_suzM⟩
 
 theorem s2_mem_invE :
-    s2 ∈ invE 1 := mem_invE_one_iff.2 ⟨comm_facts.2.2.2.2.2, s2_mem_suzM⟩
+    s2 ∈ invE 1 := CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨comm_facts.2.2.2.2.2, s2_mem_suzM⟩
 
 theorem le_card_closure_c1 :
     3317760 ≤ Nat.card (closure {c1a, c1b}) := by
-  have h := c1_check
+  have h := CertificateChecks.KernelSpor.SuzMGKC.c115099
   simp only [c1OK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨hsz, hc⟩ := h
   have hS : ∀ j (hj : j < 11), c1StrongArrs[j]! = c1Strong j := fun j hj =>
@@ -771,9 +760,9 @@ theorem invE_eq_sup :
   have hle : closure {c1a, c1b} ≤ (invE 1 ⊓ Crho1) ⊔ (invE 1 ⊓ pairStab) := by
     rw [closure_le]
     rintro x (rfl | rfl)
-    · exact mem_sup_left (mem_inf.2 ⟨mem_invE_one_iff.2 ⟨comm_facts.2.2.1, c1a_mem_suzM⟩,
+    · exact Subgroup.mem_sup_left (mem_inf.2 ⟨CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨comm_facts.2.2.1, c1a_mem_suzM⟩,
         mem_Crho1_iff.2 ⟨comm_facts.2.1, c1a_mem_suzM⟩⟩)
-    · exact mem_sup_right (mem_inf.2 ⟨mem_invE_one_iff.2 ⟨comm_facts.2.2.2.1, c1b_mem_suzM⟩,
+    · exact Subgroup.mem_sup_right (mem_inf.2 ⟨CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨comm_facts.2.2.2.1, c1b_mem_suzM⟩,
         pair_facts.2.1⟩)
   have hsup : (invE 1 ⊓ Crho1) ⊔ (invE 1 ⊓ pairStab) ≤ invE 1 := sup_le inf_le_left inf_le_left
   have heq : closure {c1a, c1b} = invE 1 := eq_of_le_of_card_ge (hle.trans hsup) (by
@@ -783,7 +772,7 @@ theorem invE_eq_sup :
 
 theorem le_card_closure_csplit :
     9797760 ≤ Nat.card (closure {suzInv 1, C1Model.zJ0, rho1, c1a}) := by
-  have h := csplit_check
+  have h := CertificateChecks.KernelSpor.SuzMGSC.csplit15099
   simp only [csplitOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨hsz, hc⟩, e0⟩, e1⟩, e2⟩, e3⟩ := h
   have hS : ∀ j (hj : j < 9), csplitStrongArrs[j]! = csplitStrong j := fun j hj =>
@@ -801,7 +790,7 @@ theorem le_card_closure_csplit :
       exact rep_of_eqA e1 rep_zJ0
     · show Rep 1782 csplitStrongArrs[2]! rho1
       rw [hS 2 (by norm_num)]
-      exact rep_of_eqA e2 rep_rho1
+      exact rep_of_eqA e2 CFSG.Sporadic.SuzRecog.Q3A.rep_rho
     · show Rep 1782 csplitStrongArrs[3]! c1a
       rw [hS 3 (by norm_num)]
       exact rep_of_eqA e3 rep_c1a
@@ -812,12 +801,12 @@ theorem Crho1_eq_sup_of_card_le
   have hle : closure {suzInv 1, C1Model.zJ0, rho1, c1a} ≤ (Crho1 ⊓ invE 1) ⊔ (Crho1 ⊓ NR0) := by
     rw [closure_le]
     rintro x (rfl | rfl | rfl | rfl)
-    · exact mem_sup_left (mem_inf.2 ⟨mem_Crho1_iff.2 ⟨comm_facts.1, t1_mem_suzM⟩,
-        mem_invE_one_iff.2 ⟨rfl, t1_mem_suzM⟩⟩)
-    · exact mem_sup_right (mem_inf.2 ⟨J0_le_Crho1 C1Model.zJ0_mem_J0, zJ0_mem_NR0⟩)
-    · exact mem_sup_right (mem_inf.2 ⟨mem_Crho1_iff.2 ⟨rfl, rho1_mem_suzM⟩, rho1_mem_NR0⟩)
-    · exact mem_sup_left (mem_inf.2 ⟨mem_Crho1_iff.2 ⟨comm_facts.2.1, c1a_mem_suzM⟩,
-        mem_invE_one_iff.2 ⟨comm_facts.2.2.1, c1a_mem_suzM⟩⟩)
+    · exact Subgroup.mem_sup_left (mem_inf.2 ⟨mem_Crho1_iff.2 ⟨comm_facts.1, CertificateChecks.KernelSuzNine.z_mem_suzM⟩,
+        CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨rfl, CertificateChecks.KernelSuzNine.z_mem_suzM⟩⟩)
+    · exact Subgroup.mem_sup_right (mem_inf.2 ⟨J0_le_Crho1 C1Model.zJ0_mem_J0, zJ0_mem_NR0⟩)
+    · exact Subgroup.mem_sup_right (mem_inf.2 ⟨mem_Crho1_iff.2 ⟨rfl, rho1_mem_suzM⟩, rho1_mem_NR0⟩)
+    · exact Subgroup.mem_sup_left (mem_inf.2 ⟨mem_Crho1_iff.2 ⟨comm_facts.2.1, c1a_mem_suzM⟩,
+        CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨comm_facts.2.2.1, c1a_mem_suzM⟩⟩)
   have hsup : (Crho1 ⊓ invE 1) ⊔ (Crho1 ⊓ NR0) ≤ Crho1 := sup_le inf_le_left inf_le_left
   have heq : closure {suzInv 1, C1Model.zJ0, rho1, c1a} = Crho1 :=
     eq_of_le_of_card_ge (hle.trans hsup) (hC.trans le_card_closure_csplit)

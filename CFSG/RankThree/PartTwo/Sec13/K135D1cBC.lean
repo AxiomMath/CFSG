@@ -6,6 +6,12 @@ public import CFSG.RankThree.PartTwo.Sec13.K135G1
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR3Comp
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR3Cube
 public import CFSG.RankThree.PartTwo.Sec13.K135K3Core
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -13,24 +19,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open scoped commutatorElement
-
-theorem conj_aut_apply_eq {S : Type*} [Group S] (φ : MulAut S) (s : S) :
-    (MulAut.conj : S →* MulAut S) (φ s) = φ * (MulAut.conj : S →* MulAut S) s * φ⁻¹ := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
-theorem mem_normalizer_sup_of_mem {N : Type} [Group N] {A B : Subgroup N} {g : N}
-    (hA : g ∈ Subgroup.normalizer (A : Set N)) (hB : g ∈ Subgroup.normalizer (B : Set N)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup N) : Set N) := by
-  have hmap : ∀ K : Subgroup N, g ∈ Subgroup.normalizer (K : Set N) →
-      K.map (MulAut.conj g).toMonoidHom = K := by
-    intro K hK
-    ext y
-    rw [r3e_mem_map_conj]
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hK) y)
-    simpa using this.symm
-  apply r3e_mem_normalizer_of_map_eq
-  rw [Subgroup.map_sup, hmap A hA, hmap B hB]
 
 theorem actS_eq_conj_of_acts {N : Type} [Group N] {J₀ : Subgroup N}
     (m : Subgroup.normalizer (J₀ : Set N)) (x : ↥J₀)
@@ -64,9 +52,9 @@ theorem r3_swap_false {N : Type} [Group N] [Finite N] {p : ℕ} (hp : p.Prime)
   have hInnN : ((MulAut.conj : (↥J₀ ⧸ Subgroup.center ↥J₀) →*
       MulAut (↥J₀ ⧸ Subgroup.center ↥J₀)).range).Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
-  have hcen : Subgroup.center (↥J₀ ⧸ Subgroup.center ↥J₀) = ⊥ := center_quot_eq_bot hq
+  have hcen : Subgroup.center (↥J₀ ⧸ Subgroup.center ↥J₀) = ⊥ := EvenSporadicStandard.Induction.fi24out_center_bot hq
   have hinj : Function.Injective (MulAut.conj : (↥J₀ ⧸ Subgroup.center ↥J₀) →*
-      MulAut (↥J₀ ⧸ Subgroup.center ↥J₀)) := conj_injective_of_center_eq_bot hcen
+      MulAut (↥J₀ ⧸ Subgroup.center ↥J₀)) := conj_injective_of_center_bot hcen
   let n₀ : Subgroup N := Subgroup.normalizer (J₀ : Set N)
   let ρ : ↥n₀ →* MulAut (↥J₀ ⧸ Subgroup.center ↥J₀) := actS J₀
   let Fn : Subgroup ↥n₀ := F.subgroupOf n₀
@@ -106,7 +94,7 @@ theorem r3_swap_false {N : Type} [Group N] [Finite N] {p : ℕ} (hp : p.Prime)
     have ha'' : (a : N) ∈ Ū := ha'
     exact (Subgroup.mem_normalizer_iff.mp (hŪF hm') (a : N)).mp ha''
   have hV1 : V ≠ ⊥ := by
-    obtain ⟨a, haU, hanc⟩ := (IsConcreteLE.not_le_iff_exists.mp hŪnc)
+    obtain ⟨a, haU, hanc⟩ := (not_le_iff_exists_mem_notMem.mp hŪnc)
     intro hV
     have hmem : ρ ⟨a, hŪJ haU⟩ ∈ V := ⟨⟨a, hŪJ haU⟩, haU, rfl⟩
     rw [hV, Subgroup.mem_bot] at hmem
@@ -153,7 +141,7 @@ theorem r3_swap_false {N : Type} [Group N] [Finite N] {p : ℕ} (hp : p.Prime)
       MulAut (↥J₀ ⧸ Subgroup.center ↥J₀)) s ∈ VS := by
     intro s hs
     rw [Subgroup.mem_comap] at hs ⊢
-    rw [conj_aut_apply_eq]
+    rw [conj_apply_eq]
     exact hVn _ ⟨m, hm, hρm⟩ _ hs
   obtain ⟨T₀, hT₀1, hT₀2, hT₀map⟩ := exists_invariant_two_subgroup_of_central
     (QuotientGroup.mk' (Subgroup.center ↥J₀)) (QuotientGroup.mk'_surjective _)
@@ -193,7 +181,7 @@ theorem r3_swap_false {N : Type} [Group N] [Finite N] {p : ℕ} (hp : p.Prime)
   have hx₁T₁ : x₁ ∈ Subgroup.normalizer (T₁' : Set N) := by
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    rw [r3c_conj_mem_map_iff, r3c_conj_mem_map_iff]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj]
     have e : u⁻¹ * (x₁ * y * x₁⁻¹) * u = x * (u⁻¹ * y * u) * x⁻¹ := by
       simp only [x₁]
       group

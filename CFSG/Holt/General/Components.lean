@@ -30,10 +30,4 @@ theorem mem_zStarIn_iff {B : Subgroup G} {x : B} :
 
 variable [Finite G]
 
-theorem isPGroup_center_quotient_pPrimeCore (X : Type*) [Group X] [Finite X] :
-    IsPGroup 2 (center (X ⧸ CFSG.pPrimeCore 2 X)) := by
-  have : (CFSG.pPrimeCore 2 X).Normal := CFSG.pPrimeCore_normal
-  exact CFSG.isPGroup_of_nilpotent_normal _ inferInstance inferInstance
-    (CFSG.pPrimeCore_quotient_eq_bot Nat.prime_two)
-
 end CFSG.Holt.General

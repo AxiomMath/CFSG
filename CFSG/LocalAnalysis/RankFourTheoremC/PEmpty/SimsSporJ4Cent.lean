@@ -9,6 +9,8 @@ public import CFSG.Sporadic.J4.QTRankInvProof
 public import CFSG.Sporadic.Bridge.J4Surj
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.SimsSporJ4Facts
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
+import CFSG.FeitThompson.Representations.ColumnOrthogonalityCentralizerOrders
+import Certificates.Kernel.J4Q.C4002
 
 public section
 
@@ -16,15 +18,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.SimsSporJ4
 
 open CFSG.Sporadic.J4 CFSG.QuasithinUnique.Vol2Native.L239.J4Pairs CFSG.Sporadic.Schreier
 open CFSG.Sporadic.Th CFSG.Certificates
-
-theorem card_centralizer_eq_of_isConj {G : Type*} [Group G] [Finite G] {x y : G} (h : IsConj x y) :
-    Nat.card (Subgroup.centralizer ({x} : Set G)) = Nat.card (Subgroup.centralizer ({y} : Set G)) := by
-  have hx := Subgroup.card_mul_index (Subgroup.centralizer ({x} : Set G))
-  have hy := Subgroup.card_mul_index (Subgroup.centralizer ({y} : Set G))
-  rw [Subgroup.index_centralizer_eq_ncard, h.conjugatesOf_eq,
-    ← Subgroup.index_centralizer_eq_ncard] at hx
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)
-    (hx.trans hy.symm)
 
 theorem no_inv_commute
     (hF : J4Facts) {z : CFSG.Sporadic.J4.J} {p : ℕ} (hz : orderOf z = p)
@@ -47,9 +40,9 @@ theorem no_inv_commute
     rw [hz] at h
     exact h
   rcases QT.inv_conj_root hF hsq hne with h | h
-  · rw [← card_centralizer_eq_of_isConj h, CFSG.QuasithinUnique.A5.card_centralizer_eta_one] at hdvd
+  · rw [← FeitThompson.natCard_centralizer_eq_of_isConj h, CFSG.QuasithinUnique.A5.card_centralizer_eta_one] at hdvd
     exact h1 hdvd
-  · rw [← card_centralizer_eq_of_isConj h, QT2.card_centralizer_eta_three] at hdvd
+  · rw [← FeitThompson.natCard_centralizer_eq_of_isConj h, QT2.card_centralizer_eta_three] at hdvd
     exact h3 hdvd
 
 theorem comm_duadSwap {σ : Equiv.Perm (Fin 24)} (h4 : σ 4 = 4 ∨ σ 4 = 11)
@@ -97,7 +90,7 @@ theorem card_centralizer_le
     rw [← hk]
     exact hpow x hx k
   have hCH : C ≤ Hj := fun x hx =>
-    QT2.centralizer_le_Hj_of_T hF QT2.one_mem_tMasks (hcommη x hx)
+    QT2.centralizer_le_Hj_of_T hF CertificateChecks.KernelJ4Q.one_mem (hcommη x hx)
   have huC : u ∈ C := by
     have h := (Subgroup.mem_centralizer_singleton_iff (g := u) (k := u)).mpr rfl
     exact h
@@ -201,7 +194,7 @@ theorem row_of_rowFacts
   have hX : Nonempty (↥CFSG.Sporadic.J4.J ≃* (TauCeti.CFSGIndex.sporadic .J4).Group) := ⟨(seedEquiv hM).symm.trans b⟩
   have hz : orderOf z = p := orderOf_eq_prime hR.z_pow hR.z_ne
   have hsylJ : ¬ p ^ 2 ∣ Nat.card ↥CFSG.Sporadic.J4.J := by
-    rw [card_J hF]
+    rw [J4Facts.cardJ hF]
     exact hsyl
   have hinv : ∀ t : CFSG.Sporadic.J4.J, orderOf t = 2 → t * z ≠ z * t := no_inv_commute hF hz h1 h3
   have hbad : ∀ e : CFSG.Sporadic.J4.J, e * u = u * e → orderOf e = 2 →

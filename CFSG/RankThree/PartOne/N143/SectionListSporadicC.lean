@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.N143.SectionListProof
 public import CFSG.RankThree.PartOne.S11d.OutPCyclicThetaClosed
 import CFSG.RankThree.PartOne.N143.Co1TwoRank
 import CFSG.Sporadic.NativeFinite
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -16,7 +18,7 @@ theorem co1TwoPowFive :
     ∀ (T : Type) [Group T], IsSporadic T .Co1 →
       ∃ U : Subgroup T, IsElementaryAbelian 2 U ∧ Nat.card U = 2 ^ (3 + 2) := by
   intro T _ ⟨e⟩
-  have hfin : Finite (Carrier .Co1) := CFSG.Sporadic.finite_carrier_of_ne_M .Co1 (by decide)
+  have hfin : Finite (Carrier .Co1) := Sporadic.Catalog.finite_carrier_of_ne_M .Co1 (by decide)
   have : Finite T := Finite.of_equiv _ e.toEquiv.symm
   exact (co1_two_rank_at_least_five T ⟨e⟩).1
 

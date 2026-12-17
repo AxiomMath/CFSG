@@ -23,10 +23,6 @@ theorem card_Sz_one : Nat.card (Sz 1) = 29120 := by
   rw [card_Sz_eq]
   norm_num
 
-theorem card_Sz_zero_eq : Nat.card (Sz 0) = 20 := by
-  rw [card_Sz_eq]
-  norm_num
-
 theorem card_outer_eq_three {Q : Type} [Group Q] (e : Q ≃* Sz 1) :
     Nat.card (Outer Q) = 3 := by
   obtain ⟨E⟩ := CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.nonempty_mulEquiv_sz_suzukiGroup 1
@@ -100,7 +96,7 @@ theorem mem_inner_of_card_eight {Q : Type} [Group Q] [Finite Q]
   have h8 : Nat.card (A.map e.toMonoidHom) = 8 := by
     rw [card_map_of_injective e.injective, hA]
   have h20 : Nat.card (signalizerFixedSubgroup f) = 20 := by
-    rw [Nat.card_congr φ.toEquiv, card_Sz_zero_eq]
+    rw [Nat.card_congr φ.toEquiv, RankThree.GF2n.Tim77.t47_card_sz_zero]
   have := card_dvd_of_le hle
   rw [h8, h20] at this
   norm_num at this

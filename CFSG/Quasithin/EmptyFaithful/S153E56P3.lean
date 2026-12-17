@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153E56Geo
 public import CFSG.Quasithin.EmptyFaithful.S153E57D
 public import CFSG.Quasithin.EmptyFaithful.S153E57A
 public import CFSG.Quasithin.EmptyFaithful.S153EInputs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -180,7 +181,7 @@ theorem V0_le_U : quasithinOmegaOneCenter T ⊔ conjSubgroup (quasithinOmegaOneC
     UH153 T M V₁ Mc := (V0_le_E S).trans (E_le_U S)
 
 theorem V_comm {v v' : G} (hv : v ∈ VZ T M) (hv' : v' ∈ VZ T M) : v * v' = v' * v :=
-  B2F.isElemAbelian_comm S.cx.c.hyp.elemAbelian hv hv'
+  LocalAnalysis.RankThreeTheoremC.parity_comm S.cx.c.hyp.elemAbelian hv hv'
 
 theorem E'_le_U : conjSubgroup (Egp153 T M V₁ Mc y) t₁ ≤ UH153 T M V₁ Mc := fun x hx => by
   rw [mem_conjSubgroup_iff] at hx

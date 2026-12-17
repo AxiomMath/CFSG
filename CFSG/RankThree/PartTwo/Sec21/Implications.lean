@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Notation
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,23 +46,13 @@ theorem theta_le_theta_centralizer [Finite G] {c : G} {L : Subgroup G}
     solvable_prime_complement_core_subnormal_intersection Nat.prime_three hL'.2.1]
   exact Subgroup.map_mono inf_le_right
 
-theorem map_conj_eq_of_mem_normalizer {L : Subgroup G} {a : G}
-    (ha : a ∈ Subgroup.normalizer (L : Set G)) : L.map (MulAut.conj a).toMonoidHom = L := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp ha x).mp hx
-  · intro x hx
-    refine ⟨a⁻¹ * x * a, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ha) x).mp hx
-    simpa using this
-
 theorem le_normalizer_theta [Finite G] {A L : Subgroup G}
     (hAL : A ≤ Subgroup.normalizer (L : Set G)) :
     A ≤ Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) L : Set G) := by
   intro a ha
   have hmap : (inSubgroup (aschbacherSolvableCore 3) L).map (MulAut.conj a).toMonoidHom =
       inSubgroup (aschbacherSolvableCore 3) L := by
-    rw [map_inSubgroup_aschbacherSolvableCore, map_conj_eq_of_mem_normalizer (hAL ha)]
+    rw [map_inSubgroup_aschbacherSolvableCore, map_conj_eq_self (hAL ha)]
   rw [Subgroup.mem_normalizer_iff]
   intro h
   constructor
@@ -73,15 +65,6 @@ theorem le_normalizer_theta [Finite G] {A L : Subgroup G}
     have : y = h := by
       simpa [MulAut.conj_apply] using hyh
     exact this ▸ hy
-
-theorem eq_bot_of_isPGroup_two_of_odd [Finite G] {X : Subgroup G} (h2 : IsPGroup 2 X)
-    (hodd : Odd (Nat.card X)) : X = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h2
-  rcases n with _ | n
-  · exact Subgroup.card_eq_one.mp (by simpa using hn)
-  · rw [hn, pow_succ] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr (even_iff_two_dvd.mpr (dvd_mul_left 2 _)))
 
 theorem rank3II_22_5 [Finite G] {A E U L : Subgroup G} {c : G} (h : Sec21Pair G A E U c L)
     (hθ : IsPGroup 2 (inSubgroup (aschbacherSolvableCore 3) L))
@@ -108,12 +91,12 @@ theorem rank3II_22_5 [Finite G] {A E U L : Subgroup G} {c : G} (h : Sec21Pair G 
   have hcomm : ⁅T, A⁆ = ⊥ := by
     have hTA : ⁅T, A⁆ ≤ T := Subgroup.le_normalizer_iff_commutator_le_left.mp
       (le_normalizer_theta h4_5)
-    apply eq_bot_of_isPGroup_two_of_odd (hθ.to_le hTA)
+    apply eq_bot_of_two_group_odd (hθ.to_le hTA)
     have hodd := h.mem_S.2.1 c hcA hpair.2.1
     exact Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le
       (Subgroup.commutator_mono (theta_le_theta_centralizer hLc) le_rfl))
   have hcent : T ⊓ Subgroup.centralizer (A : Set G) = ⊥ := by
-    apply eq_bot_of_isPGroup_two_of_odd (hθ.to_le inf_le_left)
+    apply eq_bot_of_two_group_odd (hθ.to_le inf_le_left)
     exact Odd.of_dvd_nat h22_4 (Subgroup.card_dvd_of_le inf_le_right)
   rw [hfac, hcomm, hcent, bot_sup_eq]
 

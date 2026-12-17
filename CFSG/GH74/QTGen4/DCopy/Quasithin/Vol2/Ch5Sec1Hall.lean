@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Basic
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem515
 public import CFSG.Quasithin.Vol2.Ch5Sec1Hall
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 namespace CFSG.Quasithin.H13
@@ -95,7 +97,7 @@ theorem lemma_5_1_5_two_F4 (h : Hyp5_0_1 G T M L n) (h331 : Stmt3_3_1_F4) (hR : 
   have hWY : W ≤ Y := by
     rw [hW]
     exact sup_le hPY hUY
-  have hPU : P ⊓ U = ⊥ := inf_eq_bot_of_odd_of_isPGroup hP2 hU.2.1
+  have hPU : P ⊓ U = ⊥ := inf_eq_bot_of_two hP2 hU.2.1
   have hoddW : Odd (P.relIndex W) := by
     have := Subgroup.relIndex_mul_relIndex P W Y hPW hWY
     exact hoddY.of_dvd_nat (Dvd.intro _ this)
@@ -114,9 +116,9 @@ theorem lemma_5_1_5_two_F4 (h : Hyp5_0_1 G T M L n) (h331 : Stmt3_3_1_F4) (hR : 
   have hUE' : U ≤ E' := by
     rw [hUx, hE']
     exact Subgroup.map_mono inf_le_right
-  have hPx : P.map (MulAut.conj x).toMonoidHom = P := map_conj_eq_of_mem_normalizer (hYP hxY)
+  have hPx : P.map (MulAut.conj x).toMonoidHom = P := map_conj_eq_of_mem_normalizer' (hYP hxY)
   have hYx : Y.map (MulAut.conj x).toMonoidHom = Y :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hxY)
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hxY)
   have hE'Y : E' ≤ Y := by
     rw [← hYx, hE']
     exact Subgroup.map_mono hEY
@@ -140,12 +142,12 @@ theorem lemma_5_1_5_two_F4 (h : Hyp5_0_1 G T M L n) (h331 : Stmt3_3_1_F4) (hR : 
   obtain ⟨y, hyP, hDy⟩ := exists_mem_conj_of_complements hPB hBN hP2 hoddB inf_le_left hBEP hBE
     hD'.1 hDP hDs
   have hyHM : y ∈ H ⊓ M := hPHM hyP
-  refine ⟨U.map (MulAut.conj y).toMonoidHom, isHallTwoPrimeOf_map_conj hU hyHM, ?_⟩
+  refine ⟨U.map (MulAut.conj y).toMonoidHom, Vol2.Ch11.SecC.isHallTwoPrimeOf_conj hU hyHM, ?_⟩
   obtain ⟨E'', hE''⟩ : ∃ E'' : Subgroup G, E'' = E'.map (MulAut.conj y).toMonoidHom := ⟨_, rfl⟩
   have hBy : Bl.map (MulAut.conj y).toMonoidHom = Bl :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (hPB hyP))
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer (hPB hyP))
   have hYy : Y.map (MulAut.conj y).toMonoidHom = Y :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (hPY hyP))
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer (hPY hyP))
   have hD'' : D = Bl ⊓ E'' := by
     rw [hDy, Subgroup.map_inf _ _ _ (hinj y), hBy, hE'']
   have hE''Y : E'' ≤ Y := by

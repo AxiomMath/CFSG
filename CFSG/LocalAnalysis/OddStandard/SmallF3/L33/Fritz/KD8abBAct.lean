@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abBLift
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abBCoord
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abT2e
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -186,13 +186,13 @@ theorem ActsQ1.eq_of_actsAs {g h : X} {f f' : List MB} (hg : B.ActsQ1 g f) (hh :
 
 theorem ActsR1.mem_normalizer {g : X} {f : List MB} (hg : B.ActsR1 g f)
     (hf : ∀ y ∈ f, MB.inR1 y = true) : g ∈ normalizer (B.R1 : Set X) := by
-  refine mem_normalizer_of_conj_le fun _ ⟨x, hx, hxe⟩ => ?_
+  refine od_mem_normalizer_of_conj_subset fun _ ⟨x, hx, hxe⟩ => ?_
   rw [← hxe, hg x hx]
   exact ⟨_, nfProd_mem (H := MB.R1h) f _ hf, rfl⟩
 
 theorem ActsQ1.mem_normalizer {g : X} {f : List MB} (hg : B.ActsQ1 g f)
     (hf : ∀ y ∈ f, MB.inQ1 y = true) : g ∈ normalizer (B.Q1 : Set X) := by
-  refine mem_normalizer_of_conj_le fun _ ⟨x, hx, hxe⟩ => ?_
+  refine od_mem_normalizer_of_conj_subset fun _ ⟨x, hx, hxe⟩ => ?_
   rw [← hxe, hg x hx]
   exact ⟨_, nfProd_mem (H := MB.Q1h) f _ hf, rfl⟩
 

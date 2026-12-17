@@ -7,7 +7,6 @@ public import CFSG.Monster.B.E6.StdF4Opposite
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2FamilyModel
 public import CFSG.Sporadic.Schreier.J4SOrder
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.Foundations
 public import CFSG.LieType.CurtisTits.Adjoint
 public import CFSG.LieType.Ree.LargeReeInvolutionTwoCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddB
@@ -19,7 +18,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharInputs
@@ -43,7 +41,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotNeighbourStandard
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2FamilyCover
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
@@ -51,7 +48,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -64,19 +60,16 @@ public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.LieType.Chevalley.E6GraphLeviRealization
 
 public section
 
@@ -85,14 +78,6 @@ namespace CFSG.StandardType.TwE6MaxEleven
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.C2E6Std CFSG.LieType.Chevalley.C2E6Overlap CFSG.Monster.B.E6.StdF4
 
-
-private theorem levi_setA_eq :
-    (C2E6Std.setA : Set (Fin TwistTag.E6.tag.rank)) = E6GraphLevi.setA := by
-  ext i
-  show i ∈ ({0, 2, 3, 4, 5} : Set (Fin 6)) ↔ i ∈ {j : Fin 6 | j ≠ 1}
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_ofPred_eq]
-  revert i
-  decide
 
 theorem levi_stdGroup : ∃ y₀ : ↥stdGroup, orderOf y₀ = 3 ∧ ∃ L : Subgroup ↥stdGroup,
     L ≤ Subgroup.centralizer ({y₀} : Set ↥stdGroup) ∧ Nat.card L = 9196830720 ∧

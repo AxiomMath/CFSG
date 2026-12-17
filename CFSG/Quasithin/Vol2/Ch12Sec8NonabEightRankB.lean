@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatSix
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabEightRankA
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -18,7 +21,7 @@ theorem centralizerMod_VZ_le (h : Hyp1281Two G T M L) :
       (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) (VZ T M) ≤ M := by
   intro x hx
   rw [← h.normalizer_VZ]
-  apply mem_normalizer_of_conj_mem_of_finite
+  apply mem_normalizer_of_forall_conj_mem
   intro v hv
   have h1 := hx.2.2 v hv
   have e : x * v * x⁻¹ = (x * v * x⁻¹ * v⁻¹) * v := by group
@@ -56,7 +59,7 @@ theorem pRank_centralizerMod_le_one (h : Hyp1281Two G T M L) :
       Subgroup G) : Set G) := by
     intro x hx
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨h.normal hx, normalizer_le_normalizer_centralizer'' _ (hMV hx)⟩
+      ⟨h.normal hx, normalizer_le_centralizer_normalizer _ (hMV hx)⟩
   have hN2G : IsPGroup 2 ↥(L ⊓ Subgroup.centralizer (VZ T M : Set G)) := by
     have hle : L ⊓ Subgroup.centralizer (VZ T M : Set G) ≤ pCoreOf 2 (L ⊔ T) := by
       rw [← h.centralizer]
@@ -95,7 +98,7 @@ theorem pRank_centralizerMod_le_one (h : Hyp1281Two G T M L) :
         (Subgroup.mem_normalizer_iff.mp (h.normal haM) g).mp hg.mem
       exact L.mul_mem h1 (L.inv_mem hg.mem)
     · have h1 : g * (a : G)⁻¹ * g⁻¹ ∈ Subgroup.centralizer (VZ T M : Set G) :=
-        (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer'' _ hgNV) _).mp
+        (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer _ hgNV) _).mp
           ((Subgroup.centralizer (VZ T M : Set G)).inv_mem haC)
       have e : (a : G) * g * (a : G)⁻¹ * g⁻¹ = (a : G) * (g * (a : G)⁻¹ * g⁻¹) := by group
       rw [e]

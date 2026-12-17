@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.Misc.E6StdBridge
 public import Certificates.Data.Kernel.Misc.E6StdThree
 public import Certificates.Data.CFSGNative.Chevalley.C2E6CertSylowThree
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -16,7 +18,7 @@ attribute [local irreducible] mulB powB oneB rowStarts fullRow rootB
 theorem colB_eq (col : ℕ → ℕ) : colB col = rootRec col 78 := by
   have h : (fun l acc => letN acc fun acc => blowCol l (col l) acc) =
       (fun l acc => orRec (blk4 l (col l)) acc 78) :=
-    funext fun l => funext fun acc => (letN_eq _ _).trans (blowCol_eq _ _ _)
+    funext fun l => funext fun acc => (KS.PK.letN_val _ _).trans (blowCol_eq _ _ _)
   unfold colB rootRec
   rw [h]
   rfl
@@ -49,12 +51,6 @@ theorem rep_colB {P : Native.Mat} (col : ℕ → ℕ)
        rw [testBit_blk4]
        simp_all)
 
-theorem testBit_shiftLeft_one (l k : ℕ) : (1 <<< l).testBit k = decide (k = l) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-  by_cases h : k = l
-  · simp [h]
-  · simp [h, Ne.symm h]
-
 theorem diag_getD (es : List ℕ) {l : ℕ} (hl : l < 78) {e : ℕ} (he : es.getD l 0 % 3 = e) :
     (CertNative.diagMat es).getD l (0, 0) =
       if e = 0 then ((1 <<< l : ℕ), (0 : ℕ)) else if e = 1 then (0, 1 <<< l)
@@ -70,7 +66,7 @@ theorem diagColK_eq (es : List ℕ) (l : ℕ) {e : ℕ} (he : es.getD l 0 % 3 = 
     diagColK es l = (Bool.rec (motive := fun _ => ℕ) 1 0 (Nat.beq e 1) * (1 <<< l)) |||
       ((Bool.rec (motive := fun _ => ℕ) 1 0 (Nat.beq e 0) * (1 <<< l)) <<< 78) := by
   unfold diagColK
-  rw [letN_eq, nthV_eq_getD]
+  rw [KS.PK.letN_val, nthV_eq_getD]
   change (Bool.rec (motive := fun _ => ℕ) 1 0 (Nat.beq (es.getD l 0 % 3) 1) * (1 <<< l)) |||
       ((Bool.rec (motive := fun _ => ℕ) 1 0 (Nat.beq (es.getD l 0 % 3) 0) * (1 <<< l)) <<< 78) = _
   rw [he]
@@ -87,17 +83,17 @@ theorem rep_diagB (es : List ℕ) : Rep (diagB es) (toMat (CertNative.diagMat es
   · change ((1 * (1 <<< l)) ||| ((0 * (1 <<< l)) <<< 78)).testBit k = _ ∧
       ((1 * (1 <<< l)) ||| ((0 * (1 <<< l)) <<< 78)).testBit (k + 78) = _
     simp only [Nat.one_mul, Nat.zero_mul, Nat.zero_shiftLeft, Nat.testBit_or,
-      testBit_shiftLeft_one, Nat.zero_testBit, h1]
-    simp [testBit_shiftLeft_one, -Nat.testBit_shiftLeft]
+      pow_testBit, Nat.zero_testBit, h1]
+    simp [pow_testBit, -Nat.testBit_shiftLeft]
   · change ((0 * (1 <<< l)) ||| ((1 * (1 <<< l)) <<< 78)).testBit k = _ ∧
       ((0 * (1 <<< l)) ||| ((1 * (1 <<< l)) <<< 78)).testBit (k + 78) = _
     simp only [Nat.one_mul, Nat.zero_mul, ← Nat.shiftLeft_add, Nat.testBit_or,
-      testBit_shiftLeft_one, Nat.zero_testBit, h2, h3]
-    simp [testBit_shiftLeft_one, -Nat.testBit_shiftLeft]
+      pow_testBit, Nat.zero_testBit, h2, h3]
+    simp [pow_testBit, -Nat.testBit_shiftLeft]
   · change ((1 * (1 <<< l)) ||| ((1 * (1 <<< l)) <<< 78)).testBit k = _ ∧
       ((1 * (1 <<< l)) ||| ((1 * (1 <<< l)) <<< 78)).testBit (k + 78) = _
-    simp only [Nat.one_mul, ← Nat.shiftLeft_add, Nat.testBit_or, testBit_shiftLeft_one, h1, h2, h3]
-    simp [testBit_shiftLeft_one, -Nat.testBit_shiftLeft]
+    simp only [Nat.one_mul, ← Nat.shiftLeft_add, Nat.testBit_or, pow_testBit, h1, h2, h3]
+    simp [pow_testBit, -Nat.testBit_shiftLeft]
 
 theorem bN_eq (b : Bool) : bN b = b.toNat := by
   cases b <;> rfl
@@ -216,16 +212,6 @@ theorem torusOK_of {codes : ℕ} (hc : codesOK codes = true) (bits : ℕ)
   rw [eqM_iff_of_rep (rep_wordLB hc bits _ (hw _ hm)) (rep_diagB _)]
   exact h j hj
 
-theorem rep_mulM {a b : ℕ} {P Q : Native.Mat} (ha : Rep a (toMat P)) (hb : Rep b (toMat Q)) :
-    Rep (mulB a b) (toMat (Native.mul P Q)) := by
-  rw [toMat_mul]
-  exact rep_mulB ha hb
-
-theorem rep_powM {a : ℕ} {P : Native.Mat} (n : ℕ) (ha : Rep a (toMat P)) :
-    Rep (powB a n) (toMat (Native.pow P n)) := by
-  rw [toMat_pow]
-  exact rep_powB ha n
-
 theorem rep_psiB {E : List ℕ} {M : List Native.Mat}
     (hE : ∀ i < 5, Rep (nthV E i) (toMat (M.getD i Native.one))) (ns : List ℕ) :
     Rep (psiB E ns) (toMat (CertNative.psiMat M ns)) := by
@@ -233,7 +219,7 @@ theorem rep_psiB {E : List ℕ} {M : List Native.Mat}
       (toMat (Native.pow (M.getD i Native.one) (ns.getD i 0))) := fun i hi => by
     rw [← nthV_eq_getD]
     exact rep_powM _ (hE i hi)
-  exact rep_mulM (rep_mulM (rep_mulM (rep_mulM (rp 0 (by omega)) (rp 1 (by omega)))
+  exact TwistedE6Two.rep_mul (TwistedE6Two.rep_mul (TwistedE6Two.rep_mul (TwistedE6Two.rep_mul (rp 0 (by omega)) (rp 1 (by omega)))
     (rp 2 (by omega))) (rp 3 (by omega))) (rp 4 (by omega))
 
 theorem nthLL_eq_getD (L : List (List ℕ)) (i : ℕ) : nthLL L i = L.getD i [] := by
@@ -260,7 +246,7 @@ theorem conjOK_of {codes : ℕ} (hc : codesOK codes = true) (bits : ℕ)
   have hEall : ∀ j < 5, Rep (nthV E j) (toMat ((es.map (CertNative.wordMat codes bits)).getD j
       Native.one)) := fun j hj => rep_getD_map hc bits hew hE (by omega)
   have hpsi := rep_psiB hEall (cols.getD (5 * i + j) [])
-  rw [eqM_iff_of_rep (rep_mulM hRi (hEall j hj)) (rep_mulM hpsi hRi)]
+  rw [eqM_iff_of_rep (TwistedE6Two.rep_mul hRi (hEall j hj)) (TwistedE6Two.rep_mul hpsi hRi)]
   have h1 := allN_true (h i hi) j hj
   have e : nthLL cols (Nat.add (Nat.mul 5 i) j) = cols.getD (5 * i + j) [] := by
     rw [nthLL_eq_getD]
@@ -283,9 +269,6 @@ theorem getD_map_lineProd (G : Array Native.Mat) (pw : List (List ℕ)) (j : ℕ
     (pw.map (Native.lineProd G)).getD j Native.one = Native.lineProd G (pw.getD j []) := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
   cases pw[j]? <;> rfl
-
-theorem toArray_getD {α : Type*} (l : List α) (i : ℕ) (d : α) : l.toArray.getD i d = l.getD i d := by
-  simp [Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD]
 
 theorem splitOK_of {codes : ℕ} (hc : codesOK codes = true) (bits : ℕ)
     {rs : List (List (ℕ × Bool × Bool))} {tAi tBi ra rb R W : List ℕ} {pw : List (List ℕ)}
@@ -329,9 +312,9 @@ theorem splitOK_of {codes : ℕ} (hc : codesOK codes = true) (bits : ℕ)
     exact h3A
   · rw [eqM_iff_of_rep (rep_powM 3 hB) (toMat_one ▸ rep_oneB)]
     exact h3B
-  · rw [eqM_iff_of_rep (rep_mulM (hWj j hj) hA) (hWj _ (hra j hj))]
+  · rw [eqM_iff_of_rep (TwistedE6Two.rep_mul (hWj j hj) hA) (hWj _ (hra j hj))]
     exact hsA j hj
-  · rw [eqM_iff_of_rep (rep_mulM (hWj j hj) hB) (hWj _ (hrb j hj))]
+  · rw [eqM_iff_of_rep (TwistedE6Two.rep_mul (hWj j hj) hB) (hWj _ (hrb j hj))]
     exact hsB j hj
 
 end CFSG.KC.Misc.E6Std

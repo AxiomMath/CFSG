@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharDataE8
 public import Certificates.Kernel.Direct.C13691S2Lanes
 public import Certificates.Kernel.Direct.C13691S2Tree
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -67,21 +68,13 @@ theorem all_of_chunks {α : Type} (f : α → Bool) (l : List α) (c : ℕ) :
 theorem laneB_lt (X k : ℕ) : laneB X k < 256 :=
   Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
 
-theorem all_congr' {α : Type} {l : List α} {f g : α → Bool} (h : ∀ a ∈ l, f a = g a) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons]
-    rw [h a List.mem_cons_self, ih fun b hb => h b (List.mem_cons_of_mem a hb)]
-
 theorem stepK_eq (C : RootCertificate τ) (S : StabCert3) (IM : List ℕ) (HT : ℕ)
     (h : lanesOK C IM HT = true) (k : ℕ) : stepK C S k = stepKP C S IM HT k := by
   simp only [lanesOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, Nat.beq_eq,
     decide_eq_true_eq] at h
   obtain ⟨hI, hH⟩ := h
   unfold stepK stepKP
-  refine all_congr' fun i hi => ?_
+  refine CFSG.all_eq_of fun i hi => ?_
   rw [List.mem_range] at hi
   have h1 : imgL (RootTables.ofCert C) i (decodeT τ.rank k) = imgP IM i (decodeT τ.rank k) := by
     unfold imgL imgP
@@ -171,7 +164,7 @@ theorem dTestL_eq (DV : List (List ℕ × ℕ)) (r HT : ℕ) (h : dvnOK r DV = t
     rfl
   unfold dTestL dTestN
   rw [List.all_map, e]
-  refine all_congr' fun p hp => ?_
+  refine CFSG.all_eq_of fun p hp => ?_
   obtain ⟨h1, h2⟩ := h p hp
   simp only [Function.comp_apply]
   rw [dotL_natCast _ _ (by simp [h1, hl]), h2, Bool.eq_iff_iff, decide_eq_true_iff, Nat.blt_eq]
@@ -181,7 +174,7 @@ theorem stepKQ_eq_N (IM : List ℕ) (HT r : ℕ) (DV : List (List ℕ × ℕ)) (
     (h : dvnOK r DV = true) (k : ℕ) :
     stepKQ IM HT r (DV.map fun p => p.1.map fun x : ℕ => (x : ℤ)) T k = stepKN IM HT r DV T k := by
   unfold stepKQ stepKN
-  refine all_congr' fun i _ => ?_
+  refine CFSG.all_eq_of fun i _ => ?_
   unfold stepQ stepN
   rw [dTestL_eq DV r HT h _ (by simp [imgP, decodeT])]
 

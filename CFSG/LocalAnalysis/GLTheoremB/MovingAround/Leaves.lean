@@ -490,3 +490,32 @@ structure MovingAroundLeaves : Prop where
   final_of_prop1310 : Final_of_prop1310Statement
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop1116
+
+public theorem cex117_false {G : Type} [Group G] [Finite G] (h117 : Prop117_cex_falseStatement) {m p : ℕ}
+    {B M E A K : Subgroup G} {a : G} (hb : Cex117Base G m p B M E A a K) : False := by
+  classical
+  by_cases hex : ∃ (E' A' : Subgroup G) (a' : G) (K' : Subgroup G),
+      Cex117Base G m p B M E' A' a' K' ∧ ¬ NormalizesCyc M A' a'
+  · obtain ⟨E', A', a', K', hb', hn'⟩ := hex
+    exact h117 ⟨hb', fun _ => hn'⟩
+  · exact h117 ⟨hb, fun h' => absurd h' hex⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop1116
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec13f
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+public theorem sylowIn_above {p : ℕ} {M P : Subgroup G} (hPM : P ≤ M) (hP : IsPGroup p ↥P) :
+    ∃ R : Subgroup G, IsSylowIn p M R ∧ P ≤ R := by
+  obtain ⟨R, hPR, hRmax⟩ :=
+    (Set.toFinite {R : Subgroup G | R ≤ M ∧ IsPGroup p ↥R}).exists_le_maximal ⟨hPM, hP⟩
+  exact ⟨R, ⟨hRmax.1.1, hRmax.1.2, fun R' hR'M hR'p hRR' =>
+    le_antisymm (hRmax.2 ⟨hR'M, hR'p⟩ hRR') hRR'⟩, hPR⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec13f

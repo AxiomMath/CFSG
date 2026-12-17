@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.L32AC47c
 public import CFSG.Quasithin.H13.L32AC47f
 public import CFSG.Quasithin.Background.F918Fine4Hat6
 public import CFSG.Quasithin.EmptyFaithful.S14610Hat6
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Background.B6Sections
 
 public section
 
@@ -15,24 +19,6 @@ open CFSG.Quasithin.H13.L32A.C.Alt6 (A6 D0 N1 N2 parab conjK mem_parab)
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pCoreOf_inf_le_of_le {H K : Subgroup G} (hKH : K ≤ H) :
-    pCoreOf 2 H ⊓ K ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right (fun k hk => ?_)
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_inf_left
-  have hkP : k ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H (Subgroup.le_normalizer (hKH hk))
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, (Subgroup.mem_normalizer_iff.mp hkP x)]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨h1, K.mul_mem (K.mul_mem hk h2) (K.inv_mem hk)⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨h1, ?_⟩
-    have := K.mul_mem (K.mul_mem (K.inv_mem hk) h2) hk
-    simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem exists_pi_of_hat {K : Subgroup G} (hhat : IsHat (cStar K) A6) :
@@ -119,10 +105,10 @@ theorem l1_le_oTwoZIn (h28 : Lemma14_7_28) (S : Setting147 G T L V H)
   set Z := (Subgroup.center ↥Kb).map Kb.subtype with hZ
   have hZc : Nat.card Z = 3 := by
     rw [hZ, Subgroup.card_map_of_injective Kb.subtype_injective, ← h3]
-    exact (card_center_eq_of_mulEquiv ((cStarEquiv K).trans e)).symm
-  have hKbs : Kb.IsSubnormal := A3.subnormal_top_iff.mp (modO2Image_mem_cComp hK).2.2.1
+    exact (card_center_congr ((cStarEquiv K).trans e)).symm
+  have hKbs : Kb.IsSubnormal := IsSubnormal.top_iff.mp (modO2Image_mem_cComp hK).2.2.1
   have hZn : (Z.subgroupOf Kb).Normal := by
-    rw [hZ, map_subtype_subgroupOf']
+    rw [hZ, map_subtype_subgroupOf_eq]
     infer_instance
   have hZs : Z.IsSubnormal :=
     Subgroup.IsSubnormal.step _ _ (Subgroup.map_subtype_le _) hKbs hZn
@@ -133,7 +119,7 @@ theorem l1_le_oTwoZIn (h28 : Lemma14_7_28) (S : Setting147 G T L V H)
       rw [hle, Subgroup.card_bot] at hZc
       omega
     · rw [h1] at hle
-      have hoddL : Odd (Nat.card (modO2Image H (l1 T L V))) := h1 ▸ odd_card_oddCore
+      have hoddL : Odd (Nat.card (modO2Image H (l1 T L V))) := h1 ▸ GH74.GLS.SP.Local.zstar_odd_card_oddCore
       have hd := card_modO2Image_dvd_three hL1H hL3 hoddL
       refine Subgroup.eq_of_le_of_card_ge hle ?_
       rw [hZc]
@@ -179,7 +165,7 @@ theorem l1_le_oTwoZIn (h28 : Lemma14_7_28) (S : Setting147 G T L V H)
       (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hd2 hcop) hd1)
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at hmk
     exact hmk
-  refine mem_oTwoZIn_iff_commutator.mpr ⟨hxK, fun w hw => ?_⟩
+  refine SmithC27.mem_oTwoZIn_iff.mpr ⟨hxK, fun w hw => ?_⟩
   have hwH : w ∈ H := hKH hw
   have hcomm : (QuotientGroup.mk (⟨x, hxH⟩ : ↥H) : ↥H ⧸ N) *
       QuotientGroup.mk (⟨w, hwH⟩ : ↥H) = QuotientGroup.mk (⟨w, hwH⟩ : ↥H) *
@@ -208,12 +194,12 @@ theorem lemma14_7_47_hat6_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : 
   have hKn := le_normalizer_of_setting h37 h38 S hK hTK
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   obtain ⟨-, -, -, hF⟩ := h30 G T L V H S K hK
-  rw [conjClosure_T_eq_self hTK, ← hH] at hF
+  rw [L1295B.conjClosure_eq hTK, ← hH] at hF
   have hSQ := sqtkGroup_of_setting S
   obtain ⟨eA⟩ := L1295B.nonempty_mulEquiv_autIH hF
-  have hnf := hHat G T V L (fsuV1 T V) V H K hF hSQ (conjClosure_T_eq_self hTK)
+  have hnf := hHat G T V L (fsuV1 T V) V H K hF hSQ (L1295B.conjClosure_eq hTK)
     (IsHat.of_mulEquiv ((cStarEquiv K).trans eA) hhat)
   have hL1Z := l1_le_oTwoZIn h28 S (relIndex_l1 h1222 h1332 h1334 S.hyp) hK hKn hhat.2.1
   obtain ⟨π₀, hπ₀, hker₀⟩ := exists_pi_of_hat hhat

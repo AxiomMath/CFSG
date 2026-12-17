@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanG1016Sym
 public import CFSG.Quasithin.Background.G10Stmts
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -27,7 +28,7 @@ theorem hom_eq_one_of_normalClosure {K : Subgroup (GLV V)} (hHK : normalClosure 
     unfold normalClosure
     rw [Subgroup.closure_le]
     rintro _ ⟨γ, hγ, l, hl, rfl⟩
-    have hcompΓ := B113.isComponentOf_conj hyp.component hγ
+    have hcompΓ := CGT.Foote82.BranchAAux.isComponentOf_conj hyp.component hγ
     have hL'H : L.map (MulAut.conj γ).toMonoidHom ≤ normalClosure Γ L := by
       rintro _ ⟨l', hl', rfl⟩
       exact Subgroup.subset_closure ⟨γ, hγ, l', hl', rfl⟩

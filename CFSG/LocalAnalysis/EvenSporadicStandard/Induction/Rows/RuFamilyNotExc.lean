@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuReachRow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FamilyArith
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Open.Defs_7
 
 public section
 
@@ -61,7 +66,7 @@ theorem notExc_of_order_shape {X : Type} [Group X] {s b a N : ℕ} (hs : 3 ≤ s
   refine ⟨?_, ?_⟩
   · rintro ⟨e⟩
     have h := Nat.card_congr e.toEquiv
-    rw [hN, card_alternatingGroup_seven] at h
+    rw [hN, card_alt7] at h
     have h64 : 2 ^ 6 ∣ N := (Nat.pow_dvd_pow 2 he).trans hdvd
     rw [h] at h64
     omega
@@ -86,17 +91,6 @@ theorem shape_aux {N Q R d b c : ℕ} (hN : N = Q ^ b * R / d) (hd : d ∣ R) (h
   rw [h, pow_add]
   exact Nat.mul_le_mul_left _ ((Nat.div_le_self R d).trans hR)
 
-theorem sub_one_dvd_sq_sub_one (Q : ℕ) : Q - 1 ∣ Q ^ 2 - 1 := Nat.sub_one_dvd_pow_sub_one Q 2
-
-theorem succ_dvd_sq_sub_one (Q : ℕ) : Q + 1 ∣ Q ^ 2 - 1 := by
-  have h := Nat.sq_sub_sq Q 1
-  rw [one_pow] at h
-  exact ⟨Q - 1, h⟩
-
-theorem toNat_pow_add_one (Q i : ℕ) : ((Q : ℤ) ^ i + 1).toNat = Q ^ i + 1 := by
-  rw [show (Q : ℤ) ^ i + 1 = ((Q ^ i + 1 : ℕ) : ℤ) by push_cast; ring]
-  exact Int.toNat_natCast _
-
 theorem toNat_pow_sub_one (Q i : ℕ) (hQ : 1 ≤ Q) : ((Q : ℤ) ^ i - 1).toNat = Q ^ i - 1 := by
   rw [show (Q : ℤ) ^ i - 1 = ((Q ^ i - 1 : ℕ) : ℤ) by
     rw [Nat.cast_sub (Nat.one_le_pow _ _ hQ)]; push_cast; ring]
@@ -114,23 +108,11 @@ theorem ordA_four (Q : ℕ) : ordA 4 Q =
   rw [show Finset.Icc 2 (4 + 1) = {2, 3, 4, 5} by decide]
   simp [Finset.prod_insert]
 
-theorem ordBC_two (Q : ℕ) :
-    ordBC 2 Q = Q ^ 4 * ((Q ^ 2 - 1) * (Q ^ 4 - 1)) / Nat.gcd 2 (Q - 1) := by
-  unfold ordBC
-  rw [show Finset.Icc 1 2 = {1, 2} by decide]
-  simp [Finset.prod_insert]
-
-theorem ordTwistedA_three (Q : ℕ) (hQ : 1 ≤ Q) : ordTwistedA 3 Q =
-    Q ^ 6 * ((Q ^ 2 - 1) * ((Q ^ 3 + 1) * (Q ^ 4 - 1))) / Nat.gcd 4 (Q + 1) := by
-  unfold ordTwistedA
-  rw [show Finset.Icc 2 (3 + 1) = {2, 3, 4} by decide]
-  simp [Finset.prod_insert, toNat_pow_add_one, toNat_pow_sub_one Q _ hQ]
-
 theorem ordTwistedA_four (Q : ℕ) (hQ : 1 ≤ Q) : ordTwistedA 4 Q =
     Q ^ 10 * ((Q ^ 2 - 1) * ((Q ^ 3 + 1) * ((Q ^ 4 - 1) * (Q ^ 5 + 1)))) / Nat.gcd 5 (Q + 1) := by
   unfold ordTwistedA
   rw [show Finset.Icc 2 (4 + 1) = {2, 3, 4, 5} by decide]
-  simp [Finset.prod_insert, toNat_pow_add_one, toNat_pow_sub_one Q _ hQ]
+  simp [Finset.prod_insert, natCast_pow_add_one_toNat, toNat_pow_sub_one Q _ hQ]
 
 theorem notExc_suzuki {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
     (h : SuzukiModel X 2 (2 * n + 1)) : NotExc X := by
@@ -155,24 +137,24 @@ theorem notExc_suzuki {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
 theorem notExc_psp {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m) (h : LieModel X .PSp 2 2 m) :
     NotExc X := by
   have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two
-    (statedClassicalModel_of_lieModel_ne_zero (by norm_num) h)).2.2.1 rfl
+    (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.2.1 rfl
   have hd : Nat.gcd 2 ((2 ^ m) - 1) ∣ ((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1) :=
-    ((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one _)).trans (dvd_mul_right _ _)
+    ((Nat.gcd_dvd_right _ _).trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)).trans (dvd_mul_right _ _)
   have hR : ((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1) ≤ (2 ^ m) ^ 6 := by
     calc ((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1) ≤ (2 ^ m) ^ 2 * (2 ^ m) ^ 4 :=
           Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
       _ = (2 ^ m) ^ 6 := by ring
-  obtain ⟨hdvd, hle⟩ := shape_aux (ordBC_two (2 ^ m)) hd hR
+  obtain ⟨hdvd, hle⟩ := shape_aux (LocalAnalysis.UniquenessCase.UC6.N588.ordBC_two_eq (2 ^ m)) hd hR
   exact notExc_of_order_shape (s := m) (b := 4) (a := 10) hm (by norm_num) hc hdvd
     (by simpa using hle) (by norm_num)
 
 theorem notExc_psl_four {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m) (h : LieModel X .PSL 4 2 m) :
     NotExc X := by
   have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two
-    (statedClassicalModel_of_lieModel_ne_zero (by norm_num) h)).1 rfl
+    (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).1 rfl
   have hd : Nat.gcd 4 ((2 ^ m) - 1) ∣ ((2 ^ m) ^ 2 - 1) * (((2 ^ m) ^ 3 - 1) *
       ((2 ^ m) ^ 4 - 1)) :=
-    ((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one _)).trans (dvd_mul_right _ _)
+    ((Nat.gcd_dvd_right _ _).trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)).trans (dvd_mul_right _ _)
   have hR : ((2 ^ m) ^ 2 - 1) * (((2 ^ m) ^ 3 - 1) * ((2 ^ m) ^ 4 - 1)) ≤ (2 ^ m) ^ 9 := by
     calc ((2 ^ m) ^ 2 - 1) * (((2 ^ m) ^ 3 - 1) * ((2 ^ m) ^ 4 - 1))
         ≤ (2 ^ m) ^ 2 * ((2 ^ m) ^ 3 * (2 ^ m) ^ 4) :=
@@ -185,10 +167,10 @@ theorem notExc_psl_four {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m) (h : LieMo
 theorem notExc_psl_five {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m) (h : LieModel X .PSL 5 2 m) :
     NotExc X := by
   have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two
-    (statedClassicalModel_of_lieModel_ne_zero (by norm_num) h)).1 rfl
+    (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).1 rfl
   have hd : Nat.gcd 5 ((2 ^ m) - 1) ∣ ((2 ^ m) ^ 2 - 1) * (((2 ^ m) ^ 3 - 1) *
       (((2 ^ m) ^ 4 - 1) * ((2 ^ m) ^ 5 - 1))) :=
-    ((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one _)).trans (dvd_mul_right _ _)
+    ((Nat.gcd_dvd_right _ _).trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)).trans (dvd_mul_right _ _)
   have hR : ((2 ^ m) ^ 2 - 1) * (((2 ^ m) ^ 3 - 1) * (((2 ^ m) ^ 4 - 1) * ((2 ^ m) ^ 5 - 1)))
       ≤ (2 ^ m) ^ 14 := by
     calc ((2 ^ m) ^ 2 - 1) * (((2 ^ m) ^ 3 - 1) * (((2 ^ m) ^ 4 - 1) * ((2 ^ m) ^ 5 - 1)))
@@ -203,11 +185,11 @@ theorem notExc_psl_five {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m) (h : LieMo
 theorem notExc_psu_four {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m) (h : LieModel X .PSU 4 2 m) :
     NotExc X := by
   have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two
-    (statedClassicalModel_of_lieModel_ne_zero (by norm_num) h)).2.1 rfl
+    (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.1 rfl
   have hQ1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have hd : Nat.gcd 4 ((2 ^ m) + 1) ∣ ((2 ^ m) ^ 2 - 1) * (((2 ^ m) ^ 3 + 1) *
       ((2 ^ m) ^ 4 - 1)) :=
-    ((Nat.gcd_dvd_right _ _).trans (succ_dvd_sq_sub_one _)).trans (dvd_mul_right _ _)
+    ((Nat.gcd_dvd_right _ _).trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _)).trans (dvd_mul_right _ _)
   have hQ : 2 ≤ 2 ^ m := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -222,18 +204,18 @@ theorem notExc_psu_four {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m) (h : LieMo
         ≤ (2 ^ m) ^ 2 * ((2 ^ m) ^ 4 * (2 ^ m) ^ 4) :=
           Nat.mul_le_mul (Nat.sub_le _ _) (Nat.mul_le_mul h3 (Nat.sub_le _ _))
       _ = (2 ^ m) ^ 10 := by ring
-  obtain ⟨hdvd, hle⟩ := shape_aux (ordTwistedA_three (2 ^ m) hQ1) hd hR
+  obtain ⟨hdvd, hle⟩ := shape_aux (ClassicalInvolution.RouteD.TWR.ordTwistedA_three_eq (2 ^ m) hQ1) hd hR
   exact notExc_of_order_shape (s := m) (b := 6) (a := 16) hm (by norm_num) hc hdvd
     (by simpa using hle) (by norm_num)
 
 theorem notExc_psu_five {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m) (h : LieModel X .PSU 5 2 m) :
     NotExc X := by
   have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two
-    (statedClassicalModel_of_lieModel_ne_zero (by norm_num) h)).2.1 rfl
+    (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.1 rfl
   have hQ1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have hd : Nat.gcd 5 ((2 ^ m) + 1) ∣ ((2 ^ m) ^ 2 - 1) * (((2 ^ m) ^ 3 + 1) *
       (((2 ^ m) ^ 4 - 1) * ((2 ^ m) ^ 5 + 1))) :=
-    ((Nat.gcd_dvd_right _ _).trans (succ_dvd_sq_sub_one _)).trans (dvd_mul_right _ _)
+    ((Nat.gcd_dvd_right _ _).trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _)).trans (dvd_mul_right _ _)
   have hQ : 2 ≤ 2 ^ m := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)

@@ -20,19 +20,10 @@ variable {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Fins
   {ε : Equiv.Perm (Fin m) ≃* ↥(ggAutomizer L Bs)} {βL : Additive ↥Bs ≃+ DVec m} {ω : F0ˣ}
   {a b c : Fin m} {α : MulAut ↥Bs} {g : G} {b' : ↥Bs}
 
-private lemma qtwoDB22_dBasis_apply (m : ℕ) (i : Fin m) :
-    dBasis m i = Pi.single i (1 : ZMod 3) :=
-  Pi.basisFun_apply (ZMod 3) (Fin m) i
-
 private lemma qtwoDB22_dPerm_inv (m : ℕ) (σ : Equiv.Perm (Fin m)) :
     dPerm m σ⁻¹ = (dPerm m σ)⁻¹ := by
   symm
   exact inv_eq_of_mul_eq_one_right (by rw [← dPerm_mul, mul_inv_cancel, dPerm_one])
-
-omit [Finite G] in
-private lemma qtwoDB22_oTwoPrime_mono {H K : Subgroup G} (h : H ≤ K) :
-    ggOTwoPrime H ≤ ggOTwoPrime K :=
-  Subgroup.closure_mono fun _ hy => ⟨h hy.1, hy.2⟩
 
 theorem qtwoDB22_frame_of_weyl {X : Subgroup G}
     (hjoin : ∀ w ∈ dEven m, ∃ a ∈ ggAutomizerJoin L Bs 𝒦,
@@ -79,7 +70,7 @@ theorem qtwoDB22_frame_of_weyl {X : Subgroup G}
     dsimp only [w]
     rw [dPerm_conj_dTau]
   have hwc : w (Pi.single c 1) = Pi.single c 1 := by
-    rw [hconj, ← qtwoDB22_dBasis_apply m c]
+    rw [hconj, ← qtwoDB20_dBasis_apply m c]
     exact dTau_apply_of_ne m sgn (Ne.symm hσac) (Ne.symm hσbc)
   have hainv : ∀ s : ↥Bs, βL (Additive.ofMul (a₀⁻¹ s)) =
       dPerm m σ⁻¹ (βL (Additive.ofMul s)) := by
@@ -153,20 +144,20 @@ theorem ggQTwoDUnit_X_adjA3 (hA3 : QTwoOrthAdjA3Stmt) (hEA : GGQTwoEdgeAmbientIn
       r₂ hr2A hr2C h12
     have hmono : ggRankTwoIn (qtwoDelX ψ c g) Bs r₁ r₂ ≤ ggRankTwoIn Y Bs r₁ r₂ := by
       rw [ggRankTwoIn, ggRankTwoIn]
-      exact qtwoDB22_oTwoPrime_mono (inf_le_inf hXY le_rfl)
+      exact qtwoDOrthLe_oTwoPrime_mono (inf_le_inf hXY le_rfl)
     have hglob : ggRankTwoIn Y Bs r₁ r₂ ≤ ggRankTwo Bs r₁ r₂ := by
       rw [ggRankTwoIn, ggRankTwo]
-      exact qtwoDB22_oTwoPrime_mono inf_le_right
+      exact qtwoDOrthLe_oTwoPrime_mono inf_le_right
     exact le_antisymm (hglob.trans_eq hXeq) hmono
   have hp23 : ggRankTwoIn Y Bs r₂ r₃ = ggRankTwoIn (qtwoDelX ψ c g) Bs r₂ r₃ := by
     have hXeq := ggQTwoDUnit_X_rankTwo hEA hcfg hm hM hbase hcoords hdel r₂ hr2A hr2C
       r₃ hr3A hr3C h23
     have hmono : ggRankTwoIn (qtwoDelX ψ c g) Bs r₂ r₃ ≤ ggRankTwoIn Y Bs r₂ r₃ := by
       rw [ggRankTwoIn, ggRankTwoIn]
-      exact qtwoDB22_oTwoPrime_mono (inf_le_inf hXY le_rfl)
+      exact qtwoDOrthLe_oTwoPrime_mono (inf_le_inf hXY le_rfl)
     have hglob : ggRankTwoIn Y Bs r₂ r₃ ≤ ggRankTwo Bs r₂ r₃ := by
       rw [ggRankTwoIn, ggRankTwo]
-      exact qtwoDB22_oTwoPrime_mono inf_le_right
+      exact qtwoDOrthLe_oTwoPrime_mono inf_le_right
     exact le_antisymm (hglob.trans_eq hXeq) hmono
   rw [hθ, hp12, hp23]
 

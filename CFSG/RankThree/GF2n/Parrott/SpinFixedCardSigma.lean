@@ -82,7 +82,7 @@ private theorem fixCard_sigmaUVWord : fixCard (wordMat sigmaUVWord) = 4 := by
 private theorem fixCard_sigmaTUVWord : fixCard (wordMat sigmaTUVWord) = 4 := by
   decide +kernel
 
-private theorem mem_closure_t_uv_iff (x : A45) :
+public theorem mem_closure_t_uv_iff (x : A45) :
     x ∈ Subgroup.closure ({tA, uvA} : Set A45) ↔
       x = 1 ∨ x = tA ∨ x = uvA ∨ x = tA * uvA := by
   constructor
@@ -122,13 +122,6 @@ private abbrev Csigma : Subgroup A45 := Subgroup.centralizer ({(s1A * s2A⁻¹)}
 
 private abbrev E4 : Subgroup A45 := Subgroup.closure ({tA, uvA} : Set A45)
 
-private theorem card_centralizer_s1s2inv :
-    Nat.card (Subgroup.centralizer ({(s1A * s2A⁻¹)} : Set A45)) = 108 := by
-  have hm : sigma1 * sigma2⁻¹ ∈ QA45.originalSubgroup :=
-    QA45.originalSubgroup.mul_mem sigma1_mem_A (QA45.originalSubgroup.inv_mem sigma2_mem_A)
-  exact (card_centralizer_QA45_eq_filter (sigma1 * sigma2⁻¹) hm).trans
-    Certificates.certificate946005.centralizer_sigma1sigma2inv
-
 end SpinFixedCardSigma
 
 theorem spinFixedCard_sigma1_mul_sigma2_inv :
@@ -167,7 +160,7 @@ theorem exists_conj_mem_closure_t_uv_of_mem_centralizer
   obtain ⟨hEle, _, hEcard⟩ := qa45_sigma_centralizer_sylow.2.1
   have hCcard : Nat.card SpinFixedCardSigma.Csigma = 108 := by
     show Nat.card (Subgroup.centralizer ({(s1A * s2A⁻¹)} : Set A45)) = 108
-    exact SpinFixedCardSigma.card_centralizer_s1s2inv
+    exact card_centralizer_s1s2inv
   have hEleC : SpinFixedCardSigma.E4 ≤ SpinFixedCardSigma.Csigma := by
     show Subgroup.closure ({tA, uvA} : Set A45) ≤
       Subgroup.centralizer ({(s1A * s2A⁻¹)} : Set A45)

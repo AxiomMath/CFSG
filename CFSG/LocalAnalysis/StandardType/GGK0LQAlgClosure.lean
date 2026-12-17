@@ -1,6 +1,6 @@
 module
 
-public import TauCeti.FieldTheory.Finite.MinpolyOrbit
+public import TauCeti.FieldTheory.Finite.Minpoly.Orbit
 
 public section
 

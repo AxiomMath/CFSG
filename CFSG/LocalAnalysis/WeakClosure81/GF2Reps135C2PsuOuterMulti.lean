@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.CaseAnalysis
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.FieldDegree
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -22,7 +23,7 @@ private theorem w135c2_psu_selfdual_bounds {n : ℕ} (hn : 3 ≤ n) {S : Finset 
     have hMN : movedOrbit (by omega : 2 ≤ n) S ≤ orbitSize S := by omega
     exact ⟨le_trans hM6 hMN, le_trans (by norm_num : 4 ≤ 6) hM6⟩
   · have hcard1 : S.card = 1 := by
-      have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+      have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hne)
       omega
     obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp hcard1
     have hmem : labelStar j ∈ ({j} : Finset (Fin n)) := by

@@ -78,8 +78,8 @@ theorem FixedFreeRep.exists_conj (ρ σ : FixedFreeRep n)
       LinearEquiv.refl_toLinearMap, LinearMap.toMatrix'_id]
   · intro t
     have h1 := congrArg LinearMap.toMatrix' (hcomp t)
-    rw [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, ← Matrix.toLin'_apply',
-      ← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_toLin'] at h1
+    rw [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin,
+      Matrix.toMatrix'_mulVecLin] at h1
     exact h1
 
 end CFSG.LinearAlgebra.F2Cube

@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.S8CBF3D4Sect
 public import CFSG.RankThree.PartTwo.Census.Carrier.D4EvenLevi
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -100,26 +101,6 @@ theorem card_projImage_mul (hp : ∀ x : C, p x = 1 ↔ (x : G) ∈ Q) {H : Subg
 
 end Projection
 
-theorem eq_bot_of_perfect_of_isPGroup {G : Type*} [Group G] [Finite G] {B : Subgroup G}
-    (hB : ⁅B, B⁆ = B) (hB2 : IsPGroup 2 B) : B = ⊥ := by
-  have := Fact.mk Nat.prime_two
-  have : Group.IsNilpotent B := hB2.isNilpotent
-  have htop : commutator B = ⊤ := by
-    apply map_injective B.subtype_injective
-    rw [map_subtype_commutator, hB, ← MonoidHom.range_eq_map, range_subtype]
-  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htop]
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
-  rw [hder] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hx⟩ : B) ∈ (⊥ : Subgroup B) := hn ▸ mem_top _
-  rw [mem_bot] at hx' ⊢
-  exact congrArg Subtype.val hx'
-
 section LeviRoot
 
 variable {τ : Tag} {K : Type} [Field K]
@@ -158,21 +139,6 @@ theorem commutator_parabolicLevi_le_leviRoot
   rw [key]
   exact mul_mem (hconj b _ hu) hv
 
-theorem odd_card_units_of_charTwo [Finite K] [CharP K 2] : Odd (Nat.card Kˣ) := by
-  rw [Nat.odd_iff]
-  by_contra h
-  have h2 : 2 ∣ Nat.card Kˣ := Nat.dvd_of_mod_eq_zero (by omega)
-  have := Fact.mk Nat.prime_two
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 2 h2
-  have hu2 : ((u : K)) ^ 2 = 1 := by
-    have := pow_orderOf_eq_one u
-    rw [hu] at this
-    exact congrArg Units.val this |>.trans Units.val_one
-  have hu1 : (u : K) = 1 := eq_one_of_sq_eq_one hu2
-  have : u = 1 := Units.ext hu1
-  rw [this, orderOf_one] at hu
-  exact absurd hu (by norm_num)
-
 theorem mem_leviRoot_of_orderOf
     [Finite K] [CharP K 2] {A : Set (Fin τ.rank)} {x : ModGL τ K}
     (hx : x ∈ parabolicLevi τ K A) {e : ℕ} (hxe : orderOf x = 2 ^ e) : x ∈ leviRoot K A := by
@@ -204,7 +170,7 @@ theorem mem_leviRoot_of_orderOf
     rwa [inv_pow, hdm, inv_one, one_mul] at h
   have hcop : m.Coprime (orderOf (d * l)) := by
     rw [hxe]
-    exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.2 odd_card_units_of_charTwo)
+    exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.2 odd_card_units)
   obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime hcop
   rw [← hk]
   exact pow_mem hxm k

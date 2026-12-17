@@ -18,7 +18,7 @@ theorem leafJ1_holds : LeafSporadic .J1 := by
     exact CFSG.Sporadic.J1.card_J1
   have h2 : Nat.factorization 175560 2 = 3 := by
     have h : (175560 : ℕ) = 2 ^ 3 * 21945 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 X))

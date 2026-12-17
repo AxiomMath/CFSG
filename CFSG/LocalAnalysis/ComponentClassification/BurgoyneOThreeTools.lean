@@ -52,17 +52,6 @@ theorem pow_eight_of_blocks [Finite K] (h3 : Nat.card K = 3) {D : Matrix (Fin d)
   rw [mulVec_single_one, Matrix.col_apply] at e
   rw [e, Pi.single_apply, Matrix.one_apply, eq_comm]
 
-theorem ringEquiv_eq_one_of_card_three [Finite K] (h3 : Nat.card K = 3) (τ : K ≃+* K) :
-    τ = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = Fintype.card (ZMod 3) := by
-    rw [ZMod.card, ← Nat.card_eq_fintype_card, h3]
-  set e := FiniteField.ringEquivOfCardEq hc
-  have h1 : τ.toRingHom.comp e.symm.toRingHom = e.symm.toRingHom := RingHom.ext_zmod _ _
-  refine RingEquiv.ext fun x => ?_
-  have := congrArg (fun φ : ZMod 3 →+* K => φ (e x)) h1
-  simpa using this
-
 theorem sgnPair_mul (h2 : (2 : K) ≠ 0) {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
     (J J' : Finset (Fin d)) {J'' : Finset (Fin d)}
     (hJ : signMat K J * signMat K J' = signMat K J'') :

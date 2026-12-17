@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911P3d
 public import CFSG.ClassicalInvolution.RouteD.NoG2D4Model
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -33,27 +34,19 @@ theorem center_pow_three_sl (F : Type) [Field F] :
   rw [Matrix.SpecialLinearGroup.coe_pow, ← hz', ← map_pow, hr, map_one]
   rfl
 
-theorem pow_ne_two_of_ne_two {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p ^ f ≠ 2 := by
-  intro h
-  rcases Nat.eq_zero_or_pos f with rfl | hf
-  · simp at h
-  · have h3 : 3 ≤ p := by have := hp.two_le; omega
-    have : p ≤ p ^ f := Nat.le_self_pow (by omega) p
-    omega
-
 theorem center_pow_three_su {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
     (hF : Nat.card F = (p ^ f) ^ 2) (hp2 : p ≠ 2) :
     ∀ z ∈ Subgroup.center (Unitary.SU (unitaryInvolution F p f) 3), z ^ 3 = 1 := by
   intro z hz
   set e := Unitary.equivStatedSU hF 3 with he
   have hnq : ((3 : ℕ), p ^ f) ≠ (3, 2) := fun h =>
-    pow_ne_two_of_ne_two (Fact.out : p.Prime) hp2 (congrArg Prod.snd h)
+    pow_ne_two (Fact.out : p.Prime) hp2 (congrArg Prod.snd h)
   have hz' : e z ∈ Subgroup.center (StatedSU 3 (p ^ f) F) := by
     rw [← Subgroup.map_center_eq e]
     exact ⟨z, hz, rfl⟩
   rw [(Unitary.isQuasisimple_statedSU_of_card hF le_rfl hnq).2] at hz'
   obtain ⟨u, hu⟩ := Subgroup.mem_subgroupOf.mp hz'
-  have hdet := Unitary.det_eq_one_of_mem_statedSU (e z).2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (e z).2
   rw [← hu] at hdet
   have hu3 : u ^ 3 = 1 := by
     apply Units.ext

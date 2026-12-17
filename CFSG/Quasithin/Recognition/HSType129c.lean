@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.HSType129a
 public import CFSG.Quasithin.Recognition.HSTypeL12f
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,10 +39,10 @@ theorem card_hsD : Nat.card (hsD z d) = 8 := by
     (Subgroup.zpowers_le).mpr (h.H_le_normalizer_ZQ hdH)
   have hinf : Subgroup.zpowers d ⊓ hsZQ z = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).mpr fun y ⟨hy, hyZ⟩ => ?_
-    rcases eq_one_or_eq_of_mem_zpowers (orderOf_d hdK hd2) hy with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_d hdK hd2) hy with rfl | rfl
     · rfl
     · exact absurd (h.Q_le_K hyZ.1) hdK
-  have hp := card_sup_mul_card_inf_of_le_normalizer hdN
+  have hp := card_sup_mul_card_inf_of_normalizes hdN
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, orderOf_d hdK hd2,
     h.card_ZQ, sup_comm] at hp
   exact hp
@@ -57,7 +60,7 @@ theorem sq_eq_one_or_z_of_mem_hsD {y : G} (hy : y ∈ hsD z d) : y * y = 1 ∨ y
     rw [sup_comm]
     exact hy
   obtain ⟨k, u, hu, rfl⟩ := mem_sup_zpowers (h.H_le_normalizer_ZQ hdH) hy'
-  rcases eq_one_or_eq_of_mem_zpowers (orderOf_d hdK hd2)
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_d hdK hd2)
       (Subgroup.zpow_mem_zpowers d k) with hk | hk
   · rw [hk, one_mul]
     exact h.mul_self_eq_one_or_z hu.1
@@ -105,7 +108,7 @@ theorem eq_hsD_of_le {P : Subgroup G} (hP : IsPGroup 2 P) (hDP : hsD z d ≤ P)
     exact Subgroup.mem_subgroupOf.mp this
   have : Group.IsNilpotent ↥P := hP.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥P) _ hlt
-  obtain ⟨n, hnN, hnD⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨n, hnN, hnD⟩ := exists_mem_notMem_of_lt hnc
   have hnN' : (n : G) ∈ Subgroup.normalizer (hsD z d : Set G) := by
     refine Subgroup.mem_normalizer_iff.mpr fun y => ⟨fun hy => ?_, fun hy => ?_⟩
     · have := (Subgroup.mem_normalizer_iff.mp hnN ⟨y, hDP hy⟩).mp

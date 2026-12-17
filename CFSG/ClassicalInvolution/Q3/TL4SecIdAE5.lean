@@ -214,6 +214,6 @@ theorem ne_mul_inv_inv (h : TypeRFam 3 Φ) (hO : classicalInvolutionOddCore X = 
   · exact mul_ne_zBar α hα hγ hγα ((memBar α hα true).mul_mem (heM true) hkM) hgM hv'
   · have hF := (memBar α hα false).mul_mem (heM false) hkM
     exact mul_ne_zBar α hα hγ hγα hgM hF
-      ((SecIdE2.comm_memBar_twin α hα _ hgM _ hF).trans hv')
+      ((PhilipHall.Frame.TwinThin.comm_memBar_twin α hα _ hgM _ hF).trans hv')
 
 end CFSG.ClassicalInvolution.Q3.TL4.AE5

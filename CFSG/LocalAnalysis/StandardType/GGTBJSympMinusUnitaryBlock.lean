@@ -12,10 +12,17 @@ public import CFSG.ClassicalInvolution.Q3.Q3TLTLayer
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Assembly
 public import CFSG.Goldschmidt.Steps.G37Transport
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 
@@ -30,14 +37,6 @@ open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.Open (StatedSp)
 open scoped commutatorElement
-
-theorem smu_exists_card_eq_two_pow (K : Type) [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  refine ⟨n, n.pos, ?_⟩
-  first
-    | rw [Nat.card_eq_fintype_card]; exact hn
 
 theorem smu_commutator_quasisimple {r : ℕ} {K : Type} [Field K] {ℓ f p : ℕ}
     (_hq2 : 2 ≤ ℓ ^ f) {x : StatedSp r K} {h : primaryFactors (spEnd x)}
@@ -182,7 +181,7 @@ theorem smu_commutator_le_specialBlock {r : ℕ} {K : Type} [Field K] {x : State
       specialBlock (spForm r K) (spLin r K x) h := by
   refine Subgroup.commutator_le.mpr fun g hg g' hg' => ?_
   have hmem : ⁅g, g'⁆ ∈ orbitFactor (spForm r K) (spLin r K x) h :=
-    commutator_self_le _ (Subgroup.commutator_mem_commutator hg hg')
+    Subgroup.commutator_le_self _ (Subgroup.commutator_mem_commutator hg hg')
   refine (mem_specialBlock (B := spForm r K) (x := spLin r K x)).mpr
     ⟨hmem, orbitFactor_le_gl_centralizer hmem, ?_⟩
   have h1 : (⟨⁅g, g'⁆, orbitFactor_le_gl_centralizer hmem⟩ : gl_centralizer (spLin r K x)) =
@@ -315,7 +314,7 @@ theorem mem_component_of_involution {K : Type} [Field K] [Finite K] [CharP K 2]
     n ∈ J₀ := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨f, hf1, hK⟩ := smu_exists_card_eq_two_pow K
+  obtain ⟨f, hf1, hK⟩ := spHomTriv_card K
   have hSne : S.Nonempty := Finset.card_pos.mp (by omega)
   obtain ⟨i₀, hi₀⟩ := hSne
   have hr : 1 ≤ m := Nat.succ_le_of_lt (Fin.pos i₀)
@@ -453,7 +452,7 @@ theorem mem_component_of_involution {K : Type} [Field K] [Finite K] [CharP K 2]
   have : Fact (Irreducible (smuQuad t)) := ⟨hirr⟩
   have : CharP (AdjoinRoot (smuQuad t)) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AdjoinRoot (smuQuad t))).injective 2
-  exact ggTBJSpB_eq_one_of_mul_self hdet
+  exact unit_sq_eq_one hdet
 
 end CFSG.StandardType.SympMinus
 

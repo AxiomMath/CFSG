@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Dickson.Bal207.UniNormalAut
 import CFSG.HardMathSupport.Dickson.Bal207.OrthSemilinLift
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthFixedType
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Unit
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -77,7 +80,7 @@ theorem semilin_aeval (hS : ∀ (c : F) (v : V), S (c • v) = σ c • S v)
   | add p q hp hq => simp only [map_add, Polynomial.map_add, LinearMap.add_apply, hp, hq]
   | monomial n c =>
     simp only [aeval_monomial, Polynomial.map_monomial, mul_apply_eq_comp,
-      Module.algebraMap_end_apply, hS, hpow, RingEquiv.coe_toRingHom]
+      Module.algebraMap_end_apply, hS, hpow, RingHom.coe_coe]
 
 theorem semilin_mem_primaryComponent (hS : ∀ (c : F) (v : V), S (c • v) = σ c • S v)
     (hSx : ∀ v, S (xe v) = xe (S v)) {φ : F[X]} (hφ : φ.map (σ : F →+* F) = φ) {v : V}
@@ -444,7 +447,7 @@ theorem toLin'_conj_semGamma {τ : E ≃+* E} {T : W →+ W}
       inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
   rw [CFSG.RankThree.CentralLift.equivFun_toLin'_basis_apply,
     repr_semilin b (τ := (τ : E →+* E)) hT, repr_semilin b (τ := (τ : E →+* E)) hT,
-    CFSG.RankThree.CentralLift.equivFun_toLin'_basis_apply, uni_conj_inl_left,
+    CFSG.RankThree.CentralLift.equivFun_toLin'_basis_apply, conj_inl_left,
     show (semGamma b h hM τ).left = semU b h hM from rfl,
     show (semGamma b h hM τ).right = τ from rfl, Subgroup.coe_mul, Subgroup.coe_mul,
     Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hA,

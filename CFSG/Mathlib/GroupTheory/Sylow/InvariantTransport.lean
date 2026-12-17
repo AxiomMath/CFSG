@@ -3,6 +3,10 @@ module
 
 public import CFSG.GroupTheory.ConjKerCenter
 public import CFSG.HardMathSupport.Lang.Triality.SylowInnerExt
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -29,7 +33,7 @@ theorem exists_simultaneous_conjugation
   let j : F →* MulAut F := MulAut.conj
   let H : Subgroup (MulAut F) := B ⊔ (P : Subgroup F).map j
   have hconj : ∀ (ψ : MulAut F) (x : F), ψ * j x * ψ⁻¹ = j (ψ x) :=
-    fun ψ x => CFSG.HardMathSupport.Lang.Triality.mulAut_mul_conj_mul_inv ψ x
+    fun ψ x => Fischer.mul_conj_mul_inv ψ x
   have hnorm : B ≤ Subgroup.normalizer ((P : Subgroup F).map j) := by
     intro β hβ
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -79,7 +83,7 @@ theorem exists_simultaneous_conjugation
   have hcomap : IsPGroup p ↥((T : Subgroup (MulAut F)).comap j) := by
     apply T.isPGroup.comap_of_ker_isPGroup j
     rw [show j = (MulAut.conj : F →* MulAut F) from rfl,
-      CFSG.GroupTheory.ker_conj_eq_center]
+      LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]
     exact hcenter
   let Pγ : Sylow p F := Sylow.mapSurjective (p := p) (f := γ.toMonoidHom) γ.surjective P
   have hPγ : (Pγ : Subgroup F) = (P : Subgroup F).map γ.toMonoidHom :=

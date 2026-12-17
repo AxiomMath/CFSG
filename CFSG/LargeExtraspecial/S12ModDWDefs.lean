@@ -2,9 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModNDefs
 public import CFSG.LargeExtraspecial.A2ModD4Main
-public import CFSG.LargeExtraspecial.DWInsCert
 public import CFSG.LargeExtraspecial.DWInsMain
 public import CFSG.LargeExtraspecial.DWInsT
+public import Certificates.Certificate21101
 
 public section
 
@@ -49,6 +49,6 @@ end DW2OutInspectionInputN
 theorem dw2OutInspectionInputN_of_cert
     (hF : DW2FieldInput)
     (hE : S12ExcModuleInputN) : DW2OutInspectionInputN :=
-  ⟨hF, dw2Out_clauseO, dw2Out_clauseT dw27Check_eq_true, A2Mod.d42_commSpace, hE⟩
+  ⟨hF, dw2Out_clauseO, dw2Out_clauseT CertificateChecks.KernelO8.dw27_k, A2Mod.d42_commSpace, hE⟩
 
 end CFSG.LargeExtraspecial.DW

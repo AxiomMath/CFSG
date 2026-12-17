@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Data
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PerfectLe
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,13 +22,6 @@ theorem orderOf_pow_two_pow_pred {s : G} {n : ℕ} (hn : 1 ≤ n) (hs : orderOf 
     Nat.pow_div (Nat.sub_le n 1) (by norm_num)]
   have : n - (n - 1) = 1 := by omega
   rw [this]
-
-omit [Finite G] in
-theorem eq_one_of_mem_of_mem_centralizer (hZ : center L = ⊥) {c : G} (hL : c ∈ L)
-    (hC : c ∈ centralizer (L : Set G)) : c = 1 := by
-  have h1 : c ∈ L ⊓ centralizer (L : Set G) := ⟨hL, hC⟩
-  rw [← map_center_eq_inf_centralizer, hZ, Subgroup.map_bot] at h1
-  exact h1
 
 theorem _root_.CFSG.EvenSporadicStandard.StdHyp.false_of_full_conj_config
     (h : StdHyp G L) (hZ : center L = ⊥)
@@ -94,7 +89,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.false_of_full_conj_config
     rw [hyw]
     refine Subgroup.mem_inf.mpr ⟨hwC, ?_⟩
     rw [mem_centralizer_singleton_iff]
-    have hcomm : t₁ * y = y * t₁ := mul_comm_of_mem_isCyclic hTcyc ht₁T hy
+    have hcomm : t₁ * y = y * t₁ := mul_comm_of_isCyclic hTcyc ht₁T hy
     have hcteq : c_t = g'⁻¹ * t₁ * g' := by rw [← hct']; group
     have hwy : w = g'⁻¹ * y * g' := by rw [← hw']; group
     rw [hcteq, hwy]
@@ -171,7 +166,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.false_of_full_conj_config
     have hzzC : z * z ∈ (centralizer (L : Set G)) := by
       have : z * z = (c * c)⁻¹ := eq_inv_of_mul_eq_one_left h1
       rw [this]; exact (centralizer (L : Set G)).inv_mem hcc
-    exact eq_one_of_mem_of_mem_centralizer hZ hzzL hzzC
+    exact thc_eq_one hZ hzzL hzzC
   have hcc1 : c * c = 1 := by rwa [hzz, one_mul] at h1
   have hz1 : z ≠ 1 := by
     intro hz1
@@ -224,7 +219,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.false_of_full_conj_config
         refine ⟨z, ⟨zL, hzP, rfl⟩, ?_⟩
         simp [hct_eq]
       have hP₀L : P₀ ≤ L := h.le_of_perfect_of_le_centralizer hout hc_tC hct2 hP₀c hP₀le
-      have := eq_one_of_mem_of_mem_centralizer hZ (hP₀L hcP₀) hc_tC
+      have := thc_eq_one hZ (hP₀L hcP₀) hc_tC
       rw [this, orderOf_one] at hct2
       omega
     ·
@@ -277,7 +272,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.false_of_full_conj_config
       have hcL : c ∈ L := by
         have : c = z⁻¹ * t₁ := by rw [ht₁zc]; group
         rw [this]; exact L.mul_mem (L.inv_mem hzL) ht₁L
-      exact hc1 (eq_one_of_mem_of_mem_centralizer hZ hcL hcC)
+      exact hc1 (thc_eq_one hZ hcL hcC)
     apply Subtype.ext
     rw [ha]
     have h2 : (x : G) * s = s * x := by

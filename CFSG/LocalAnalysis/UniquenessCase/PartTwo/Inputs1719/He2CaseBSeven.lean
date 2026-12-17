@@ -91,9 +91,9 @@ theorem he2_caseB_seven
   have hO7eq : CFSG.Open.pCoreOf 2 P7 =
       ((CFSG.Open.pCoreOf 2 (hl.Y 7)).map e.symm.toMonoidHom).map K.subtype := by
     change CFSG.Open.pCoreOf 2 (((hl.Y 7).map e.symm.toMonoidHom).map K.subtype) = _
-    rw [CFSG.Quasithin.H.ZTrans.pCoreOf_map_of_injective 2 K.subtype
+    rw [RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 K.subtype
         K.subtype_injective,
-      CFSG.Quasithin.H.ZTrans.pCoreOf_map_of_injective 2 e.symm.toMonoidHom
+      RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 e.symm.toMonoidHom
         e.symm.injective]
   have hO7card : Nat.card (CFSG.Open.pCoreOf 2 P7) = 128 := by
     rw [hO7eq, Subgroup.card_map_of_injective K.subtype_injective,

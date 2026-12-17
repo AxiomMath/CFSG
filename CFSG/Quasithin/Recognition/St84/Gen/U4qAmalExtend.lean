@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalRoots
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsUnitAut
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsUnitBorel
 public import CFSG.RankThree.CentralLiftU.UnitaryBorelLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,10 +51,6 @@ theorem fieldAut_u4xbElt (ρ : K ≃+* K) {t : K} (ht : h.bar t = t) :
   rw [map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [u4xbMat_apply]
-
-private theorem conj_mem_iff_u4 {G : Type*} [Group G] {S : Subgroup G} {d : G} (hd : d ∈ S)
-    (x : G) : d * x * d⁻¹ ∈ S ↔ x ∈ S := by
-  rw [Subgroup.mul_mem_cancel_right S (S.inv_mem hd), Subgroup.mul_mem_cancel_left S hd]
 
 @[expose] noncomputable def u4StdAut (d : hypSU h 2 0) (ρ : K ≃+* K) : MulAut (hypSU h 2 0) :=
   MulAut.conj d * fieldAut h ρ
@@ -176,7 +173,7 @@ theorem eq_of_agree_u4Roots {τ : MulAut ↥(parP h ⊓ parP2 h)} {Ψ : MulAut (
       (hcomm' _ (u4xbElt_mem_hypUnitriangular h (map_one h.bar)))
     exact (inv_mul_eq_one.mp hc1).symm
   have hBS : parP h ⊓ parP2 h ≤ S := by
-    rw [parP_inf_parP2_eq_u4 h]
+    rw [H13.Sec53F.Unit.parP_inf_parP2 h]
     exact (CFSG.RankThree.CentralLiftU.hypBorel_le_sup (by norm_num) (by norm_num)).trans
       (sup_le hUS hHS)
   exact (hS b b.2).mp (hBS b.2)

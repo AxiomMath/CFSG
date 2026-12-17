@@ -87,13 +87,13 @@ private theorem e6lf_faithful_of_fixes_M
         (h : Module.End C2E6Overlap.K (RootModule Tag.E6 C2E6Overlap.K)) (C2E6Std.vecD j) =
           C2E6Std.vecD j := by
       intro j
-      rw [C2E6Std.vecD, C2E6Std.rootVec_eq_single (C2E6Std.isRoot_rootD j),
+      rw [C2E6Std.vecD, Monster.B.Classical.E6Adjoint.rootVec_eq_single (C2E6Std.isRoot_rootD j),
         baseChangeGL_apply_single f g (Sum.inr ⟨C2E6Std.rootD j, C2E6Std.isRoot_rootD j⟩)]
       rw [show (Finsupp.single (Sum.inr ⟨C2E6Std.rootD j, C2E6Std.isRoot_rootD j⟩) (1 : F2) :
             RootModule Tag.E6 F2) = rootVec Tag.E6 F2 (C2E6Std.rootD j) from
-          (C2E6Std.rootVec_eq_single (C2E6Std.isRoot_rootD j)).symm]
+          (Monster.B.Classical.E6Adjoint.rootVec_eq_single (C2E6Std.isRoot_rootD j)).symm]
       rw [hfix j]
-      rw [C2E6Std.rootVec_eq_single (C2E6Std.isRoot_rootD j)]
+      rw [Monster.B.Classical.E6Adjoint.rootVec_eq_single (C2E6Std.isRoot_rootD j)]
       rw [Finsupp.mapRange_single]
       simp
     have hspan : ∀ x ∈ C2E6Std.moduleD,

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S36Ext3
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -40,7 +42,7 @@ theorem natural_of_elem (ha : Function.Surjective a)
     (hVQ : ⁅Vq M L, pCoreOf 2 M⁆ ≤ Uq M T L) :
     IsSumOfNaturalModulesVia L (Vq M L) (Uq M T L) a false 1 := by
   set N := NatSec.ofIsSum hU
-  have hUV := Uq_le_Vq h
+  have hUV := PUHyp.Uq_le_Vq h
   have hVQ' : Vq M L ≤ pCoreOf 2 M := Vq_le_pCoreOf h.L_le
   have hUn := le_normalizer_Uq (T := T) h.le_normalizer
   have hVn := le_normalizer_Vq (M := M) h.le_normalizer
@@ -54,7 +56,7 @@ theorem natural_of_elem (ha : Function.Surjective a)
         hV2 v hv⟩
       exact ((commutatorElement_eq_one_iff_mul_comm).mp (hall y hy v hv)).symm
     have hVeq : Vq M L = ⁅Vq M L, L⁆ :=
-      commutator_eq_commutator_commutator (pCoreOf_le' M) h.L_le (le_normalizer_pCoreOf M)
+      commutator_eq_commutator_commutator (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) h.L_le (AGLEmbeddingD2.le_normalizer_twoCore M)
         h.le_normalizer h.perfect
     refine le_antisymm ?_ hUV
     rw [hVeq]
@@ -62,7 +64,7 @@ theorem natural_of_elem (ha : Function.Surjective a)
   have hfmem : ∀ v ∈ Vq M L, ⁅v, x⁆ ∈ Uq M T L := fun v hv =>
     hVQ (Subgroup.commutator_mem_commutator hv hxQ)
   have hUcomm : ∀ u ∈ Uq M T L, ∀ v ∈ Vq M L, u * v = v * u := fun u hu v hv =>
-    (commute_of_mem_pCoreOf_Xq (hVQ' hv) (h.Uq_le_Xq hu)).symm
+    (S33.pCoreOf_comm_xq (hVQ' hv) (h.Uq_le_Xq hu)).symm
   let f : ↥(Vq M L) →* ↥(Uq M T L) :=
     { toFun := fun v => ⟨⁅(v : G), x⁆, hfmem v v.2⟩
       map_one' := Subtype.ext (by simp)
@@ -117,7 +119,7 @@ theorem natural_of_elem (ha : Function.Surjective a)
     rw [MonoidHom.mem_ker]
     refine Subtype.ext ?_
     rw [hf, OneMemClass.coe_one, commutatorElement_eq_one_iff_mul_comm]
-    exact (commute_of_mem_pCoreOf_Xq hxQ (h.Uq_le_Xq hv)).symm
+    exact (S33.pCoreOf_comm_xq hxQ (h.Uq_le_Xq hv)).symm
   have hker : f.ker = (Uq M T L).subgroupOf (Vq M L) := by
     have h1 := Subgroup.card_mul_index f.ker
     rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top] at h1
@@ -165,7 +167,7 @@ theorem s36SL3Ext_holds :
     have h2 := (NatSec.ofIsSum hU').card_eq
     rw [h1, Nat.card_eq_fintype_card, hq, Nat.card_eq_fintype_card, hq'] at h2
     exact (Nat.pow_left_injective (by norm_num : (3 : ℕ) ≠ 0) h2).symm
-  have : CharP F 2 := FFC.charP_two_of_card_pow (n := n) (by rw [Nat.card_eq_fintype_card, hq])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n) (by rw [Nat.card_eq_fintype_card, hq])
   set N := NatSec.ofIsSum hU with hN
   have hRq : Nat.card ↥⁅Z0q M T, tImage ψ (Z0q M T)⁆ = Fintype.card F := by rw [hR, hq]
   have hR'q : Nat.card ↥⁅Z0q M T, tImage ψ⁻¹ (Z0q M T)⁆ = Fintype.card F := by
@@ -175,7 +177,7 @@ theorem s36SL3Ext_holds :
   have hHQ := commutator_H_le h N ha hb hψ hR'q hHq
   have hVQ := commutator_Vq_le h hb hψ hHQ
   obtain ⟨hRF, t₀, ht₀L, ht₀R, ht₀1, ht₀2, ht₀C, ht₀V⟩ := exists_t0 h N ha hRq hVQ
-  have hZT : Z0q M T ≤ T := Z0q_le_T h
+  have hZT : Z0q M T ≤ T := PUHyp.Z0q_le_T h
   have hZψT : tImage ψ (Z0q M T) ≤ T := tImage_le _ _
   have hRU : ⁅Z0q M T, tImage ψ (Z0q M T)⁆ ≤ Uq M T L := by
     rw [S33.commutator_Z0q_eq h hZψT]
@@ -183,14 +185,14 @@ theorem s36SL3Ext_holds :
   have hRH : ⁅Z0q M T, tImage ψ (Z0q M T)⁆ ≤ ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆ :=
     Subgroup.commutator_mono h.Z0q_le_pCoreOf le_rfl
   have hHQ' : ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆ ≤ pCoreOf 2 M :=
-    commutator_le_left_of_le_normalizer ((hZψT.trans h.le).trans (le_normalizer_pCoreOf M))
+    commutator_le_left_of_le_normalizer ((hZψT.trans h.le).trans (AGLEmbeddingD2.le_normalizer_twoCore M))
   have hHZ : ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆ ≤ tImage ψ (Z0q M T) := by
     rw [Subgroup.commutator_comm]
     exact commutator_le_left_of_le_normalizer (h.pCore_le.trans
       (le_normalizer_tImage (h.le.trans (le_normalizer_Z0q M T)) ψ))
   have hZab := h.isElemAbelian_Z0q
   have hZcomm : ∀ x ∈ Z0q M T, ∀ y ∈ Z0q M T, x * y = y * x :=
-    fun x hx y hy => commute_of_mem_pCoreOf_Xq (h.Z0q_le_pCoreOf hx) (h.Z0q_le_Xq hy)
+    fun x hx y hy => S33.pCoreOf_comm_xq (h.Z0q_le_pCoreOf hx) (h.Z0q_le_Xq hy)
   have hHab : ∀ x ∈ ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆, ∀ y ∈ ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆,
       x * y = y * x := fun x hx y hy => commute_of_mem_tImage hZcomm (hHZ hx) (hHZ hy)
   have hH2 : ∀ x ∈ ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆, x ^ 2 = 1 := fun x hx =>

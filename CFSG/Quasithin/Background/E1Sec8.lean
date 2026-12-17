@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E1Sec6
 public import CFSG.Quasithin.Background.E1Sec7Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -90,7 +91,7 @@ theorem ten_eight_step {r : ℕ} {T A Y₁ J₁ : Subgroup G} [Y₁.Normal] (hT 
         _ = P₁ ⊔ Y₁ := by rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk']
     have hYP₁ : Y₁ ≤ Subgroup.normalizer (P₁ : Set G) := by
       intro y hy
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro p hp
       have h1 : y * p = p * y := Subgroup.mem_centralizer_iff.mp (hPC (hP₁P hp)) y hy
       have e : y * p * y⁻¹ = p := by
@@ -196,7 +197,7 @@ theorem ten_eight_aux : ∀ (n : ℕ) (G : Type u) [Group G] [Finite G], Nat.car
         rw [← Subgroup.map_sup, hJY, Subgroup.map_top_of_surjective π hπs]
       have hIH := ih (G ⧸ Y₁) hcardlt (T := T.map π) (A := A.map π) (Y := Y.map π)
         (J := J.map π) (isSylowIn_two_map_top hπs hT) (Subgroup.map_mono hA)
-        (isElemAbelian_map' π hAab) hres' hcomm' hYs (Subgroup.map_mono hTJ) hJY'
+        (SignalizerFunctorTheorem.Quadratic.lift_elem_map π hAab) hres' hcomm' hYs (Subgroup.map_mono hTJ) hJY'
       have hπJ₁ : J₁.map π = ⊤ := by
         refine top_le_iff.mp ?_
         rw [← hIH]

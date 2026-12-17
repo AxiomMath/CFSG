@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBClifford
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -183,12 +185,6 @@ theorem centralizer_commute (hsep : ∀ i j : Fin p, i ≠ j → ∃ g ∈ G,
     _ = B * ((B⁻¹ * h * B) * (B⁻¹ * g * B)) * B⁻¹ := by rw [h3]
     _ = h * g := by group
 
-theorem scalar_comm (c : Kˣ) (x : GL (Fin p) K) :
-    GeneralLinearGroup.scalar (Fin p) c * x = x * GeneralLinearGroup.scalar (Fin p) c := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar]
-  exact (Matrix.scalar_commute (c : K) (fun r' => Commute.all _ _) _).eq
-
 theorem mem_centralizer_of_comm_mod_scalar (hsep : ∀ i j : Fin p, i ≠ j → ∃ g ∈ G,
       ((B⁻¹ * g * B : GL (Fin p) K) : Matrix (Fin p) (Fin p) K) i i ≠
         ((B⁻¹ * g * B : GL (Fin p) K) : Matrix (Fin p) (Fin p) K) j j)
@@ -229,7 +225,7 @@ theorem mem_centralizer_of_comm_mod_scalar (hsep : ∀ i j : Fin p, i ≠ j → 
     have h1 : g * dj = s * (dj * g) := by
       calc g * dj = (g * dj * g⁻¹ * dj⁻¹) * (dj * g) := by group
         _ = _ := by rw [hc]
-    have hsB : s * B⁻¹ = B⁻¹ * s := by rw [hs]; exact scalar_comm c B⁻¹
+    have hsB : s * B⁻¹ = B⁻¹ * s := by rw [hs]; exact RankThree.UnitaryDescent.scalar_mul_comm c B⁻¹
     have h2 : X * Dj = s * (Dj * X) := by
       calc X * Dj = B⁻¹ * (g * dj) * B := by rw [hX, hdj]; group
         _ = B⁻¹ * (s * (dj * g)) * B := by rw [h1]

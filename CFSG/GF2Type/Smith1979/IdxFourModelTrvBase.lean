@@ -2,6 +2,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.IdxFourModelStab
+import CFSG.Mathlib.Data.Nat.Init
 
 @[expose] public section
 
@@ -53,7 +54,7 @@ theorem x0_sub_self_mem_W0 (v : V12) : x0 v - v ∈ W0 := by
   have h1 := forall_lt_4096 h (codeOf v) (codeOf_lt v)
   rw [List.contains_iff_mem] at h1
   have hlt := appN_lt (okRows_spec okRows_s12Rows).2 (codeOf v)
-  have h2 := (mem_spanList_iff (vs := [3, 192]) (by decide) (xor_lt hlt (codeOf_lt v))).1 h1
+  have h2 := (mem_spanList_iff (vs := [3, 192]) (by decide) (xor_lt_4096 hlt (codeOf_lt v))).1 h1
   rw [vecOf_xor] at h2
   have e : x0 v - v = vecOf (appN s12Rows (codeOf v)) + vecOf (codeOf v) := by
     rw [vec_sub_eq_add, x0_apply_code, vecOf_codeOf]

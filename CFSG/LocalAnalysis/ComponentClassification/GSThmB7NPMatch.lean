@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7NPLift
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aConjFix
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalGrowth
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,19 +28,6 @@ theorem oddCoreIn_le_of_isPComponent {C M : Subgroup X} (hMC : M ≤ C)
   rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
   exact ⟨(x : C), hx, rfl⟩
 
-omit [Finite X] in
-theorem centralizer_zpowers_eq' (z : X) :
-    centralizer ((zpowers z : Subgroup X) : Set X) = centralizer ({z} : Set X) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-omit [Finite X] in
-theorem isPGroup_zpowers_of_mul_self {z : X} (hz : z * z = 1) : IsPGroup 2 (zpowers z) := by
-  intro w
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨k, hk⟩ := mem_zpowers_iff.mp w.2
-  simp only [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one, ← hk]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_two, hz, one_zpow]
-
 theorem fixedLayer_facts {C J M : Subgroup X} {z : X} (hJC : J ≤ C)
     (hJ : IsPComponent 2 (J.subgroupOf C)) (hMC : M ≤ C) (hM : IsPComponent 2 (M.subgroupOf C))
     (hMJ : M ≠ J) (hzJ : z ∈ J) (hz : z * z = 1) :
@@ -58,10 +47,10 @@ theorem fixedLayer_facts {C J M : Subgroup X} {z : X} (hJC : J ≤ C)
   have hzK : zpowers z ≤ coreActionKernel M := zpowers_le.mpr (hJM hzJ)
   have hz2 := isPGroup_zpowers_of_mul_self hz
   have h1 := GSLit.fixedLayer_isPComponent hMC hMsub (zpowers_le.mpr (hJC hzJ)) hzK hz2 hMq
-  rw [centralizer_zpowers_eq'] at h1
+  rw [centralizer_zpowers'] at h1
   have h2 := GSLit.fixedLayer_sup_pPrimeCore hMq hzK hz2
   have h3 := GSLit.fixedLayer_le_inf M (zpowers z)
-  rw [centralizer_zpowers_eq'] at h3
+  rw [centralizer_zpowers'] at h3
   exact ⟨h3.trans (inf_le_inf_right _ hMC), h1, h2.1, h2.2⟩
 
 theorem exists_isPComponent_of_isPComponent_inf {C J N : Subgroup X} {z a : X}
@@ -144,7 +133,7 @@ theorem exists_isPComponent_of_isPComponent_inf {C J N : Subgroup X} {z a : X}
       rw [hMeq, ← commutator_eq_bot_iff_le_centralizer, commutator_comm]
       exact hcomm_core N Mz hNC0 (hMzC.trans inf_le_left) hNMz
     have hperf : ⁅Q, Q⁆ = Q := by
-      have h1 : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hN
+      have h1 : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hN
       have h2 : ⁅N.subgroupOf C, N.subgroupOf C⁆ = N.subgroupOf C := by
         apply map_injective C.subtype_injective
         rw [map_commutator, map_subgroupOf_eq_of_le hNC0, h1]

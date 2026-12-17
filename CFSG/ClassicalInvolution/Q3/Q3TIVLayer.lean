@@ -35,11 +35,11 @@ theorem ker_cop : ∀ n ∈ c.d.ψ.ker, ¬ 3 ∣ orderOf n := fun n hn => c.rf.y
 
 theorem card_Q₀_le : Nat.card c.d.Q₀ ≤ 24 := by
   have h := c.d.card_le₀
-  rwa [card_sl2_gf3] at h
+  rwa [Q3Z.card_sl2_three] at h
 
 theorem card_Q₁_le : Nat.card c.d.Q₁ ≤ 24 := by
   have h := c.d.card_le₁
-  rwa [card_sl2_gf3] at h
+  rwa [Q3Z.card_sl2_three] at h
 
 variable [Finite G]
 
@@ -82,7 +82,7 @@ theorem commutes_iff_fund {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω
   · intro h
     refine commutes_of_commutes_locImg3 c.hΩ c.hex c.hP1 c.hO3 hL hL' ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes _ h
+    exact RouteD.commutes_map_hom _ h
 
 theorem not_isolated_of_fund {L : Subgroup G} (hL : L ∈ centralizingMembers Ω {z})
     {R : Subgroup (modelUniv tY nY 3 1 Nat.prime_three).K}

@@ -69,7 +69,7 @@ theorem ggItem2_main (hS1 : GGStructSOne) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   have hbp : b ^ p = 1 := hBsEl.2 b hb
   have hep : (e' : G) ^ p = 1 := hE0el.2 _ heE
   have hbe : Commute b (e' : G) := (Subgroup.mem_centralizer_singleton_iff.mp (hEC heE)).symm
-  have hA := ggIsElemAbelian_closure_pair hbp hep hbe
+  have hA := AGLEmbeddingD2.isElemAbelian_closure_pair_of_commute hbp hep hbe
   have heN : (e' : G) ∈ Subgroup.normalizer (G₀ : Set G) := by
     rw [hed]
     exact mul_mem (mul_mem (inv_mem hm) (hBsN hdBs)) (inv_mem (inv_mem hm))

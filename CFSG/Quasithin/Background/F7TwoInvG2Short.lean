@@ -38,10 +38,6 @@ theorem n0_mem_invXiAut {γ : Fin Tag.G2.rank → ℤ} (hγ : IsPos γ) :
   rw [e]
   exact not_isPGroup_two_zpowers_rootElt_mul_neg hγ.isRoot
 
-theorem rootReflection_g2b_g2v : rootReflection g2b • g2v = -g2r := by
-  rw [rootReflection_smul isRoot_g2b]
-  exact List.ofFn_injective (by decide +kernel)
-
 theorem invAutGen_g2_short :
     InvAutGen ↥(adjointGroup .G2 K) (MulAut.conj (rootElt K g2v 1)) := by
   have hn := n0_mem_invXiAut (K := K) isPos_g2v
@@ -59,7 +55,7 @@ theorem invAutGen_g2_short :
   have hb' : HasRoot K H (-g2b) := hasRoot_neg hn0 isPos_g2b hb
   have hr' : HasRoot K H (-g2r) := by
     have := hasRoot_reflect isRoot_g2b isRoot_g2v hb hb' hv
-    rwa [rootReflection_g2b_g2v] at this
+    rwa [RankThree.GF2n.Stroth80.rootReflection_g2b_g2v_eq] at this
   have hr : HasRoot K H g2r := hasRoot_of_neg hn0 isPos_g2r hr'
   exact eq_top_of_hasRoot ha ha' hr hr'
 

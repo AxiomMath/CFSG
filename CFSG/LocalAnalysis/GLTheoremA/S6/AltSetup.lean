@@ -7,6 +7,8 @@ import CFSG.HardMathSupport.Timmesfeld.Tables.Alt.Rank
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -148,7 +150,7 @@ theorem three_mul_le_of_alt (hc : S6Ctx G p) {B : Subgroup G} {x : G}
   have hel : IsElemAbelian p (autBar p B L) :=
     CFSG.HardMathSupport.Timmesfeld.Balance.Alt.isElemAbelian_autBar (IsSStarMax.bmax h).1 L
   have h4 := pow_four_le_card_of_bmax hc (IsSStarMax.bmax h)
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hc.prime hel
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hc.prime hel
   have hk3 : 3 ≤ k := by
     have h1 : p ^ 4 ≤ p ^ (k + 1) := by
       calc p ^ 4 ≤ Nat.card ↥B := h4
@@ -194,18 +196,6 @@ theorem mem_glaPPrimeCoreOf_of_centMod {L : Subgroup G} (hZ : Subgroup.center (P
   rw [hZ, Subgroup.mem_bot] at hcen
   exact (chev_mem_glaPPrimeCoreOf_iff hgL).2 ((QuotientGroup.eq_one_iff _).1 hcen)
 
-omit [Finite G] in
-theorem barAut_eq_conj_of_mem {L : Subgroup G} {l : G} (hl : l ∈ L) :
-    barAut p L ⟨l, Subgroup.le_normalizer hl⟩ =
-      MulAut.conj (QuotientGroup.mk (⟨l, hl⟩ : ↥L) : PQuot p L) := by
-  ext z
-  obtain ⟨k, rfl⟩ := pQuotHom_surjective p L z
-  rw [barAut_pQuotHom, MulAut.conj_apply]
-  have e1 : L.normalizerMonoidHom ⟨l, Subgroup.le_normalizer hl⟩ k = ⟨l, hl⟩ * k * ⟨l, hl⟩⁻¹ :=
-    Subtype.ext rfl
-  rw [e1, map_mul, map_mul, map_inv]
-  rfl
-
 theorem exists_inner_decomp (hc : S6Ctx G p) {B : Subgroup G} {x : G} {L : Subgroup G}
     (h : IsSStarMax p B x L) {n : ℕ} (hn : 5 ≤ n)
     (e : PQuot p L ≃* ↥(alternatingGroup (Fin n))) :
@@ -242,7 +232,7 @@ theorem exists_inner_decomp (hc : S6Ctx G p) {B : Subgroup G} {x : G} {L : Subgr
     refine (chev_barAut_eq_one_iff_centMod hmem).1 ?_
     have e1 : (⟨b * (l : G)⁻¹, hmem⟩ : ↥(Subgroup.normalizer (L : Set G))) =
         ⟨b, hbN⟩ * ⟨(l : G)⁻¹, Subgroup.le_normalizer (L.inv_mem l.2)⟩ := rfl
-    rw [e1, map_mul, ← hαdef, barAut_eq_conj_of_mem (L.inv_mem l.2), hαconj]
+    rw [e1, map_mul, ← hαdef, i91_barAut_of_mem (L.inv_mem l.2), hαconj]
     have e2 : (⟨(l : G)⁻¹, L.inv_mem l.2⟩ : ↥L) = l⁻¹ := rfl
     rw [e2]
     simp
@@ -250,8 +240,8 @@ theorem exists_inner_decomp (hc : S6Ctx G p) {B : Subgroup G} {x : G} {L : Subgr
 theorem card_mul_inf_eq_of_sup_eq {A B L : Subgroup G} (hA : A ≤ Subgroup.normalizer (L : Set G))
     (hB : B ≤ Subgroup.normalizer (L : Set G)) (h : A ⊔ L = B ⊔ L) :
     Nat.card ↥A * Nat.card ↥(B ⊓ L : Subgroup G) = Nat.card ↥B * Nat.card ↥(A ⊓ L : Subgroup G) := by
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hA
-  have h2 := card_sup_mul_card_inf_of_le_normalizer hB
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hA
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   rw [sup_comm L A, h, inf_comm L A] at h1
   rw [sup_comm L B, inf_comm L B] at h2
   have hU : 0 < Nat.card ↥(B ⊔ L : Subgroup G) := Nat.card_pos
@@ -293,16 +283,16 @@ theorem exists_pSubgroup_centMod (hc : S6Ctx G p) {B : Subgroup G} {x : G} {L : 
     mem_glaPPrimeCoreOf_of_centMod hZ hg.2 (hYC g hg.1)
   have hYLnd : ¬ p ∣ Nat.card ↥(Y ⊓ L : Subgroup G) := fun hd =>
     not_dvd_card_glaPPrimeCoreOf hc.prime L (hd.trans (Subgroup.card_dvd_of_le hYLO))
-  obtain ⟨a, ha⟩ := exists_card_eq_pow_of_isElemAbelian hc.prime hBel
-  obtain ⟨c, hcc⟩ := exists_card_eq_pow_of_isElemAbelian hc.prime
-    (isElemAbelian_mono hBel (inf_le_left : B ⊓ L ≤ B))
+  obtain ⟨a, ha⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hc.prime hBel
+  obtain ⟨c, hcc⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hc.prime
+    (MovingAround.l1110_isElemAbelian_of_le hBel (inf_le_left : B ⊓ L ≤ B))
   have hfac : (Nat.card ↥Y).factorization p + c = a := by
     rw [ha, hcc] at hcard
     have h1 : (Nat.card ↥Y * p ^ c).factorization p =
         (p ^ a * Nat.card ↥(Y ⊓ L : Subgroup G)).factorization p := by rw [hcard]
     rw [Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero _ hc.prime.ne_zero),
-      Nat.factorization_mul (pow_ne_zero _ hc.prime.ne_zero) Nat.card_pos.ne', Finsupp.add_apply,
-      Finsupp.add_apply, Nat.Prime.factorization_pow hc.prime, Nat.Prime.factorization_pow hc.prime,
+      Nat.factorization_mul (pow_ne_zero _ hc.prime.ne_zero) Nat.card_pos.ne', add_apply,
+      add_apply, Nat.Prime.factorization_pow hc.prime, Nat.Prime.factorization_pow hc.prime,
       Finsupp.single_eq_same, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hYLnd] at h1
     omega
@@ -333,7 +323,7 @@ theorem card_le_of_cyclic_complement (hc : S6Ctx G p) {B : Subgroup G} {x : G} {
     (hcyc : IsCyclic S) : Nat.card ↥S ≤ p := by
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := IsSStarMax.normalizes h
   obtain ⟨s, hs⟩ := hcyc.exists_generator
-  obtain ⟨b, hb, l, hl, hsbl⟩ := exists_mul_of_mem_sup_of_le_normalizer hBN (hS s.2)
+  obtain ⟨b, hb, l, hl, hsbl⟩ := mem_sup_decomp hBN (hS s.2)
   have hpow : ∀ k : ℕ, ∃ l' ∈ L, ((b * l) ^ k : G) = b ^ k * l' := by
     intro k
     induction k with
@@ -406,7 +396,7 @@ theorem isDirectZpowersInf_of_decomp (hc : S6Ctx G p) {B : Subgroup G} {x : G} {
     refine Subgroup.centralizer_le_normalizer _ ?_
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact hxL hg.2
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, hxo, mul_one] at h1
   have h2 := card_le_mul_of_decomp hc h hZ hdec
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [h1]; exact h2)).symm
@@ -423,8 +413,8 @@ theorem card_eq_mul_of_isDirectZpowersInf (hc : S6Ctx G p) {B : Subgroup G} {x :
   have hN : (B ⊓ L : Subgroup G) ≤
       Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
     fun g hg => Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun d hd =>
-      isElemAbelian_commute hBel (hzB hd) hg.1)
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hN
+      RankThreeUC.S15.tiPair_comm hBel (hzB hd) hg.1)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [← hdir.1, hdir.2, Subgroup.card_bot, Nat.card_zpowers, hxo] at h1
   simpa using h1
 
@@ -432,11 +422,11 @@ theorem pRank_le_of_isDirectZpowersInf (hc : S6Ctx G p) {B : Subgroup G} {x : G}
     (h : IsSStarMax p B x L) (hdir : IsDirectZpowersInf B x L) :
     CFSG.Open.pRank p B ≤ CFSG.Open.pRank p L + 1 := by
   have hBel : IsElemAbelian p B := (IsSStarMax.bmax h).1
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hc.prime hBel
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hc.prime hBel
   have hrk : CFSG.Open.pRank p B = m := pRank_eq_of_isElemAbelian_altSetup hc.prime.one_lt hBel hm
   have hmul := card_eq_mul_of_isDirectZpowersInf hc h hdir
-  have hBLel : IsElemAbelian p (B ⊓ L : Subgroup G) := isElemAbelian_mono hBel inf_le_left
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hc.prime hBLel
+  have hBLel : IsElemAbelian p (B ⊓ L : Subgroup G) := MovingAround.l1110_isElemAbelian_of_le hBel inf_le_left
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hc.prime hBLel
   have hkL : k ≤ CFSG.Open.pRank p L :=
     le_pRank_of_card_altSetup hc.prime.one_lt inf_le_right hBLel hk
   have hmk : m = k + 1 := by
@@ -514,7 +504,7 @@ theorem imageMod_centralizer_eq (hp : p.Prime) {L : Subgroup G} {y : G} (hyL : y
       Subgroup.centralizer ({(QuotientGroup.mk (⟨y, hyL⟩ : ↥L) : PQuot p L)} : Set (PQuot p L)) := by
   have ha : y ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer hyL
   have hy1 : y ^ p = 1 := by rw [← hyo]; exact pow_orderOf_eq_one y
-  have hap : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hy1
+  have hap : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hy1
   have h1 := map_fixSubgroup_pQuotHom hp ha hap
   rw [fixSubgroup_normalizerMonoidHom ha] at h1
   refine h1.trans ?_
@@ -540,7 +530,7 @@ theorem pComponent_lift (hp : p.Prime) {L : Subgroup G} {y : G} (hyL : y ∈ L) 
       imageMod p L J = imageMod p L J' → J = J') := by
   have ha : y ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer hyL
   have hy1 : y ^ p = 1 := by rw [← hyo]; exact pow_orderOf_eq_one y
-  have hap : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hy1
+  have hap : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hy1
   have hker := coprime_card_inf_ker_pQuotHom hp L
     ((L ⊓ Subgroup.centralizer ({y} : Set G)).subgroupOf L)
   have hmk : ∀ {J : Subgroup G}, GLAPComponent p (L ⊓ Subgroup.centralizer ({y} : Set G)) J →
@@ -588,7 +578,7 @@ theorem exists_J_alt (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G} {n : ℕ} (
       GLAPLayer p (L ⊓ Subgroup.centralizer ({y} : Set G)) = J ∧
       (imageMod p L J).map e.toMonoidHom =
         fixingSubgroup (alternatingGroup (Fin n))
-          ((permOfMod p L n e y).support : Set (Fin n)) := by
+          ((permOfMod p L n e y).supportFinset : Set (Fin n)) := by
   classical
   obtain ⟨hyL, hcyc⟩ := hy
   obtain ⟨σ, hσdef⟩ : ∃ σ : ↥(alternatingGroup (Fin n)),
@@ -667,11 +657,11 @@ theorem exists_J_alt_type (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G} {n : �
     (hy : IsPCycleMod p L n e y) (hyo : orderOf y = p) {J : Subgroup G}
     (hJ : GLAPComponent p (L ⊓ Subgroup.centralizer ({y} : Set G)) J)
     (hfix : (imageMod p L J).map e.toMonoidHom =
-      fixingSubgroup (alternatingGroup (Fin n)) ((permOfMod p L n e y).support : Set (Fin n))) :
+      fixingSubgroup (alternatingGroup (Fin n)) ((permOfMod p L n e y).supportFinset : Set (Fin n))) :
     IsAltPType p J (n - p) := by
   classical
   obtain ⟨hyL, hcyc⟩ := hy
-  have hcard : (permOfMod p L n e y).support.card = p := card_support_eq_of_cycleType hcyc
+  have hcard : (permOfMod p L n e y).supportFinset.card = p := card_support_eq_of_cycleType hcyc
   have hF : (imageMod p L J).map e.toMonoidHom = altFix (permOfMod p L n e y) := by
     rw [hfix, altFix_eq_fixingSubgroup]
   have hJL : J ≤ L := hJ.1.trans inf_le_left

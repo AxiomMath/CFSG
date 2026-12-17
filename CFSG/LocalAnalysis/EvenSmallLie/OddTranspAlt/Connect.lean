@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.Setup
 public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.PermSwap
 public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.PermAut
 public import CFSG.LocalAnalysis.EvenSmallLie.ThreeTransposition.Section24Connected
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -331,7 +332,7 @@ private theorem h3_of (hm : 7 ≤ m) (ψ : Perm (Fin m) →* G) (hψ : Function.
     have hA : compSet (cls t) (h * ψ σ₀ * h⁻¹) = {x | ∃ σ : Perm (Fin m), σ.IsSwap ∧ ψ' σ = x} :=
       compSet_eq_swaps (by omega) ψ' hsw' hnb' hσ₀
     rw [hA] at hxN ⊢
-    obtain ⟨σ, hσ, hfix⟩ := exists_swap_conj_eq hm ψ' hψ' (mul_self_of_orderOf hx2)
+    obtain ⟨σ, hσ, hfix⟩ := exists_swap_conj_eq hm ψ' hψ' (mul_self_eq_one_of_orderOf_eq_two hx2)
       (fun σ hσ => by
         obtain ⟨τ, -, hτ⟩ := (Subgroup.mem_set_normalizer_iff.1 hxN (ψ' σ)).1 ⟨σ, hσ, rfl⟩
         exact ⟨τ, hτ⟩)
@@ -376,7 +377,7 @@ theorem cls_subset_of_nbr {G : Type} [Group G] [Finite G] {t : G} (ht : orderOf 
   have hconn := hodd.connected_of_sylow hDinv hD2 T
     (h1_of ψ hψ hnb Set.inter_subset_right (sw_isSwap hm8 0) (sw_isSwap hm8 1)
       (fun h => absurd (sw_injective hm8 h) (by decide)) (sw_commute hm8 0 1) (hdS 0) (hdS 1))
-    (h2_of (fun x hx => mul_self_of_orderOf (hD2 x hx.2)) hSc hS4
+    (h2_of (fun x hx => mul_self_eq_one_of_orderOf_eq_two (hD2 x hx.2)) hSc hS4
       (fun w hw => not_mem_closure_diff ψ hψ hS0 hSc hw))
     (h3_of (by omega) ψ hψ hsw hnb)
   intro e he

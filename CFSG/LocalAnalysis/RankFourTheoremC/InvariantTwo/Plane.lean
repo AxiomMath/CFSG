@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.FischerPending.Rank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1Plane
 import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1Embeds
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -173,7 +174,7 @@ theorem ObstructionSetting.centralizerEmbeds_of_extremal (hS : ObstructionSettin
     conj_inv_mul_mul_comm_of_zpowers_eq hx
       (congrArg Subtype.val (mem_centralizer_singleton_iff.mp c.2))
   have hM : ∀ c : centralizer ({d} : Set M), x⁻¹ * ((c : M) : G) * x ∈ M := fun c =>
-    hN₀M (centralizer_singleton_le_normalizer_zpowers z
+    hN₀M (ggCentralizer_le_normalizer_zpowers z
       (mem_centralizer_singleton_iff.mpr (hcz c)))
   have hC : ∀ c : centralizer ({d} : Set M),
       (⟨x⁻¹ * ((c : M) : G) * x, hM c⟩ : M) ∈ centralizer ({⟨z, hzM⟩} : Set M) := fun c =>

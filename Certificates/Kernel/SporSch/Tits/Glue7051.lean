@@ -6,6 +6,9 @@ import Certificates.Kernel.Sporadic.Tits.Bind2264
 import CFSG.Certificates.Kernel.SporSch.OrbRootsSound
 import CFSG.Certificates.Kernel.SporSch.RuOrbKGS
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -16,35 +19,24 @@ namespace CertificateChecks.KernelSporSch.Glue7051
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.SporSch CFSG.KS.OrbLab CFSG.Quasithin.RuRank3
   CFSG.Sporadic.Schreier.Tits CFSG.Monster.B.Co2.Native CertificateChecks.KernelSporSch.PA7051
 
-theorem nat_beq (a b : Nat) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-
 theorem gs : titsPAGens.size = 4 := by simp [titsPAGens]
 
 theorem s_get {j : Nat} (hj : j < 3) {x : Nat} (hx : x < 1755) :
     (titsSArrs[j]!)[x]! = pg 11 (mask 11) (CertificateChecks.KernelMisc.TitsText.F (52 + j)) x := by
   rw [titsSArrs, CertificateChecks.KernelSpor.Tits2264.field_get (by omega) (by norm_num),
-    CFSG.KC.BfsPin.unpack_get' hx]
-
-theorem arr4_get0 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[0]! = a := rfl
-
-theorem arr4_get1 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[1]! = b := rfl
-
-theorem arr4_get2 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[2]! = c := rfl
-
-theorem arr4_get3 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[3]! = d := rfl
+    SporSch.unpack_getT hx]
 
 theorem g_get : ∀ k < 4, ∀ x < 1755, (titsPAGens[k]!)[x]! = gP k x := by
   intro k hk x hx
   interval_cases k
-  · rw [titsPAGens, arr4_get0]
+  · rw [titsPAGens, CFSG.arr4_get0]
     exact s_get (j := 0) (by norm_num) hx
-  · rw [titsPAGens, arr4_get1]
+  · rw [titsPAGens, CFSG.arr4_get1]
     exact s_get (j := 1) (by norm_num) hx
-  · rw [titsPAGens, arr4_get2]
+  · rw [titsPAGens, CFSG.arr4_get2]
     exact s_get (j := 2) (by norm_num) hx
-  · rw [titsPAGens, arr4_get3, CertificateChecks.KernelSpor.Tits2264.gen_eq (by norm_num),
-      CFSG.KC.BfsPin.unpack_get' hx]
+  · rw [titsPAGens, CFSG.arr4_get3, CertificateChecks.KernelSpor.Tits2264.gen_eq (by norm_num),
+      SporSch.unpack_getT hx]
     rfl
 
 theorem lab_get' {x : Nat} (hx : x < 1755) : (orbLabels 1755 titsPAGens).1[x]! = Lf x :=
@@ -75,7 +67,7 @@ theorem labCount_eq (c : Nat) : ∀ n, n ≤ 1755 → labCount n titsPALab c = c
       simp [labCount, List.range_succ, List.countP_append]
     change _ = Bool.rec (motive := fun _ => Nat) (cntL n c) (Nat.succ (cntL n c))
       (Nat.beq (Lf n) c)
-    rw [e1, labCount_eq c n (by omega), lab_get (by omega), nat_beq]
+    rw [e1, labCount_eq c n (by omega), lab_get (by omega), CFSG.KC.NatBuckets.beqN]
     cases h : Nat.beq (Lf n) c <;> simp
 
 theorem cnt_lab {x : Nat} (hx : x < 1755) :
@@ -109,7 +101,7 @@ theorem big {x : Nat} (hx : x < 1755) (h3 : 3 ≤ x) : 8 ≤ cntL 1755 (Lf x) :=
 
 theorem fix0 : (titsGenArrs[1]!)[0]! = 0 := by
   rw [CertificateChecks.KernelSpor.Tits2264.gen_eq (by norm_num),
-    CFSG.KC.BfsPin.unpack_get' (by norm_num)]
+    SporSch.unpack_getT (by norm_num)]
   exact Nat.eq_of_beq_eq_true kFix
 
 open Certificates in

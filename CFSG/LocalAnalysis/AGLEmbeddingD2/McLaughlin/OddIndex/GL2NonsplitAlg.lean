@@ -18,28 +18,6 @@ theorem orderOf_cSL : orderOf (cSL (F := F)) = 3 := by
   rw [← orderOf_injective _ (Matrix.SpecialLinearGroup.toGL_injective (n := Fin 2) (R := F)) cSL,
     toGL_cSL, orderOf_cGL]
 
-theorem eq_one_of_mem_center_of_pow_three {z : SpecialLinearGroup (Fin 2) F}
-    (hz : z ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F)) (h : z ^ 3 = 1) : z = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  rw [Fintype.card_fin] at hr
-  have hzm : (z : Matrix (Fin 2) (Fin 2) F) = r • (1 : Matrix (Fin 2) (Fin 2) F) := by
-    rw [← hrz]
-    simp [Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-  have h3 : (z : Matrix (Fin 2) (Fin 2) F) ^ 3 = 1 := by
-    have := congrArg (fun A : SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F)) h
-    simpa using this
-  rw [hzm, smul_pow, one_pow] at h3
-  have hr3 : r ^ 3 = 1 := by
-    have := congrFun (congrFun h3 0) 0
-    simpa using this
-  have hr1 : r = 1 := by
-    calc r = r * r ^ 2 := by rw [hr, mul_one]
-      _ = r ^ 3 := by ring
-      _ = 1 := hr3
-  refine Subtype.ext ?_
-  rw [hzm, hr1, one_smul]
-  rfl
-
 variable [Fintype F]
 
 theorem exists_comm_det_eq (h3 : (3 : F) ≠ 0) {d : F} (hd : d ≠ 0) :

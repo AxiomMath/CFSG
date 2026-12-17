@@ -16,37 +16,6 @@ namespace CFSG.Quasithin.H13.A7
 open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.SteinbergCB
 open scoped IsMulCommutative
 
-theorem toAdd_allOnes_zpow_seven (k : ℤ) (i : Fin 7) :
-    Multiplicative.toAdd (G6.allOnes 7 ^ k) i = (k : ZMod 2) := by
-  rw [toAdd_zpow]
-  simp [G6.allOnes]
-
-theorem altDn_seven_ker_eq_bot : (FFModel.altDn 7).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 7) ⊓ G6.coreMod 7 = ⊥
-  rw [eq_bot_iff]
-  rintro x ⟨hx1, hx2⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx1
-  have hx2 : G6.allOnes 7 ^ k ∈ G6.coreMod 7 := hx2
-  rw [G6.mem_coreMod] at hx2
-  simp only [toAdd_allOnes_zpow_seven, Finset.sum_const, Finset.card_univ, Fintype.card_fin] at hx2
-  have hk : (k : ZMod 2) = 0 := by
-    have h7 : (7 : ZMod 2) = 1 := by decide
-    rwa [nsmul_eq_mul, Nat.cast_ofNat, h7, one_mul] at hx2
-  rw [Subgroup.mem_bot]
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [toAdd_allOnes_zpow_seven, hk]
-  rfl
-
-theorem altDn_seven_mk_injective :
-    Function.Injective (QuotientGroup.mk : ↥(FFModel.altDn 7).sec →
-      ↥(FFModel.altDn 7).sec ⧸ (FFModel.altDn 7).ker.subgroupOf (FFModel.altDn 7).sec) := by
-  intro a b h
-  rw [QuotientGroup.eq, mem_subgroupOf, altDn_seven_ker_eq_bot, Subgroup.mem_bot] at h
-  have h' : a⁻¹ * b = 1 := Subtype.ext h
-  rw [inv_mul_eq_one] at h'
-  exact h'
-
 @[expose] def coreModSevenEquiv : ↥(G6.coreMod 7) ≃* Multiplicative (evenWeight 7) where
   toFun m := Multiplicative.ofAdd ⟨Multiplicative.toAdd (m : G6.PermMod 7), m.2⟩
   invFun x := ⟨Multiplicative.ofAdd ((Multiplicative.toAdd x : evenWeight 7) :
@@ -210,7 +179,7 @@ theorem normalizer_le_of_hyp1223 (h331 : Stmt3_3_1) {T L V : Subgroup G}
   rw [hyp.conjClosure_eq] at huniq
   have hV1 : V ≠ ⊥ := hyp.irrPlus.2.1
   have hV2 : IsPGroup 2 V := hyp.sylow.1.to_le hVT
-  obtain ⟨M', hM', hVM'⟩ := exists_maxTwoLocal_ge (L := normalizer (V : Set G)) ⟨V, hV1, hV2, rfl⟩
+  obtain ⟨M', hM', hVM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := normalizer (V : Set G)) ⟨V, hV1, hV2, rfl⟩
   have hLT : L ⊔ T ≤ M' := (sup_le hyp.irrPlus.2.2.1 hTV).trans hVM'
   rw [← huniq M' hM' hLT]
   exact hVM'

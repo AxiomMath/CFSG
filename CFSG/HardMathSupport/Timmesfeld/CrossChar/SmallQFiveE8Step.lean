@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartOne.Q1327T.Item7D4W
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8FourFiveQ2Char
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwo
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.BigAnyClassTriQuad
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -51,7 +55,7 @@ theorem stepHom_rootSL2_second {α : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.
     stepHom L (rootSL2 Tag.E8 L (e8PhiFourWeyl • α) B) =
       rootSL2 Tag.E8 L α (conjSL swapGL
         (Matrix.SpecialLinearGroup.map (iterateFrobenius L 2 1) B)) := by
-  rw [stepHom_rootSL2 ((isRoot_smul_iff _).2 hα), e8PhiFourWeyl_sq_smul5, rootSL2_neg_two hα]
+  rw [stepHom_rootSL2 ((isRoot_smul_iff _).2 hα), e8PhiFourWeyl_sq_smul, rootSL2_neg_two hα]
 
 noncomputable abbrev Lsp (L : Type) [Field L] (α β : Fin Tag.E8.rank → ℤ) :
     Subgroup (ModGL Tag.E8 L) :=
@@ -59,7 +63,7 @@ noncomputable abbrev Lsp (L : Type) [Field L] (α β : Fin Tag.E8.rank → ℤ) 
 
 theorem Lsp_eq {α β : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.E8 α) (hβ : IsRoot Tag.E8 β) :
     Lsp L α β = (rootSL2 Tag.E8 L α).range ⊔ (rootSL2 Tag.E8 L β).range := by
-  rw [range_rootSL2_of_isRoot hα, range_rootSL2_of_isRoot hβ, Lsp, rootSpan, iSup_insert,
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq hα, ComponentClassification.ExcSelector.range_rootSL2_eq hβ, Lsp, rootSpan, iSup_insert,
     iSup_insert, iSup_insert, iSup_singleton, sup_assoc]
 
 theorem rootSL2_mem_Lsp_left {α β : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.E8 α)
@@ -89,37 +93,16 @@ theorem stepHom_mem_Lsp {α : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.E8 α)
     stepHom L l ∈ Lsp L α (e8PhiFourWeyl • α) :=
   stepHom_Lsp_le hα ⟨l, hl, rfl⟩
 
-theorem exists_mul_of_mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  let M : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-        calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-          _ = h₁ * (h₂ * k₁) * k₂ := by rw [← hcomm h₂ hh₂ k₁ hk₁]
-          _ = h₁ * h₂ * (k₁ * k₂) := by group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        calc (h * k)⁻¹ = (k * h)⁻¹ := by rw [hcomm h hh k hk]
-          _ = h⁻¹ * k⁻¹ := by rw [mul_inv_rev] }
-  have hle : H ⊔ K ≤ M := sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by simp⟩)
-    (fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩)
-  exact hle hx
-
 theorem commute_rootSL2_pair {α : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.E8 α) (A B : SL2 L) :
     Commute (rootSL2 Tag.E8 L α A) (rootSL2 Tag.E8 L (e8PhiFourWeyl • α) B) :=
-  commute_rootSL2_smul_E8 e8PhiFourWeyl_sq_smul5 hα A B
+  commute_rootSL2_smul_E8 e8PhiFourWeyl_sq_smul hα A B
 
 theorem exists_pair_of_mem_Lsp {α : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.E8 α)
     {g : ModGL Tag.E8 L} (hg : g ∈ Lsp L α (e8PhiFourWeyl • α)) :
     ∃ A B : SL2 L, g = rootSL2 Tag.E8 L α A * rootSL2 Tag.E8 L (e8PhiFourWeyl • α) B := by
   have hβ : IsRoot Tag.E8 (e8PhiFourWeyl • α) := (isRoot_smul_iff _).2 hα
   rw [Lsp_eq hα hβ] at hg
-  obtain ⟨_, ⟨A, rfl⟩, _, ⟨B, rfl⟩, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨_, ⟨A, rfl⟩, _, ⟨B, rfl⟩, rfl⟩ := Solomon.Coordinator.i224_mem_sup_of_comm
     (fun h hh k hk => by
       obtain ⟨A, rfl⟩ := hh
       obtain ⟨B, rfl⟩ := hk
@@ -127,7 +110,7 @@ theorem exists_pair_of_mem_Lsp {α : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.
   exact ⟨A, B, rfl⟩
 
 theorem sl2_eq_one_of_central {X : SL2 L} (h : ∀ Z : SL2 L, X * Z = Z * X) : X = 1 :=
-  sl2_eq_one_of_central_charTwo h
+  sl2_eq_one_of_commute h
 
 theorem eq_one_of_rootSL2_eq {α : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.E8 α) {A B : SL2 L}
     (h : rootSL2 Tag.E8 L α A = rootSL2 Tag.E8 L (e8PhiFourWeyl • α) B) : A = 1 := by
@@ -162,7 +145,7 @@ theorem conj_conj_torus {t : ModGL Tag.E8 L} (ht : t ∈ torusGroup Tag.E8 L) :
   have hta : t = rootDiagUnit Tag.E8 a := ha.symm
   have hw : ∀ u : Fin Tag.E8.rank → ℤ, (e8PhiFourWeyl * e8PhiFourWeyl) • u = -u := fun u => by
     rw [mul_smul]
-    exact e8PhiFourWeyl_sq_smul5 u
+    exact e8PhiFourWeyl_sq_smul u
   have h := SmallQ3.canonicalRep_conj_rootDiagUnit_of_neg (K := L) hw a
   rw [CFSG.RankThree.PartOne.Q1327T.canonicalRep_mul_charTwo] at h
   rw [hta]

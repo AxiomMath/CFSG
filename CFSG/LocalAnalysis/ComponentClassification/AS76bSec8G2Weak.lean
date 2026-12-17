@@ -38,6 +38,8 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
 
 public noncomputable section
 
@@ -110,7 +112,7 @@ theorem star36_of_nolong
   have hVp : IsPGroup 2 (sec3V R T) := fun v => ⟨1, Subtype.ext (by simpa using hVe.2 v v.2)⟩
   have hRJ : R ≤ normalizer (J : Set G) := fun r hr => centralizer_le_normalizer _
     (mem_centralizer_iff.2 fun j hj => mem_centralizer_iff.1 (hc.sylowR.le hr) j (hJ.le hj))
-  have hRA := inf_eq_bot_sec3 hc hZA
+  have hRA := RankTwoClassical.Sec3.R_inf_A hc hZA
   intro x hx
   by_cases hxR : rightConjugate R x = R
   · have hxN : x ∈ normalizer (A : Set G) := by
@@ -132,12 +134,12 @@ theorem star36_of_nolong
     have h1 := hc.sylowR.eq_of_le le_sup_left hle hp
     exact eq_of_le_of_card_ge (le_sup_right.trans h1.le) (by rw [rightConjugate_card])
   have hcx : Sec3 A R (rightConjugate R x) x :=
-    ⟨hc.hyp, hc.sylowR, hxN, AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR x,
+    ⟨hc.hyp, hc.sylowR, hxN, J2End.isSylowOf_conj hc.sylowR x,
       hx.trans ((le_centralizer_self_of_isElemAbelian hVe).trans
         (centralizer_le fun v hv => hRV hv))⟩
   have hnle : ¬ rightConjugate R x ≤ R := fun h =>
     hxR (eq_of_le_of_card_ge h (by rw [rightConjugate_card]))
-  obtain ⟨t, htx, htR⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨t, htx, htR⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hmulV : ∀ v ∈ sec3V R T, ∃ r ∈ R, ∃ j ∈ J, r * j = v := by
     intro v hv
     have hv' : v ∈ ((R ⊔ J : Subgroup G) : Set G) := hV ▸ hv

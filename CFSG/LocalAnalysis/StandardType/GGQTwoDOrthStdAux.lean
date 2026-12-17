@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthIdentDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthWin
+import CFSG.LocalAnalysis.StandardType.GGOrthFrameModelAux
 
 public section
 
@@ -28,46 +29,12 @@ theorem qtwoOrthStd_autCongr_eq_linConj {K : Type} [Field K] {V V' : Type}
   intro v
   rw [LinearEquiv.autCongr_apply_apply, CFSG.RankThree.PartOne.linConj_apply]
 
-theorem qtwoOrthStd_map_centralizer {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (T : Subgroup A) :
-    (Subgroup.centralizer (T : Set A)).map e.toMonoidHom =
-      Subgroup.centralizer ((T.map e.toMonoidHom : Subgroup B) : Set B) := by
-  apply le_antisymm
-  · rintro x ⟨y, hy, rfl⟩
-    have hy' : ∀ h ∈ (T : Set A), h * y = y * h := hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hz
-    rw [← map_mul, ← map_mul, hy' w hw]
-  · intro x hx
-    rw [Subgroup.mem_map]
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    have hx' : ∀ h ∈ ((T.map e.toMonoidHom : Subgroup B) : Set B), h * x = x * h := hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have h := hx' (e y) (Subgroup.mem_map.mpr ⟨y, hy, rfl⟩)
-    apply e.injective
-    simp only [map_mul, e.apply_symm_apply]
-    exact h
-
-theorem qtwoOrthStd_mem_reflFixedCoord_iff {p r : ℕ} {i j : Fin r}
-    (f : Fin r → Multiplicative (ZMod p)) :
-    f ∈ reflFixedCoord p r i j ↔ f i = f j := by
-  rw [reflFixedCoord, MonoidHom.mem_ker, MonoidHom.div_apply, Pi.evalMonoidHom_apply,
-    Pi.evalMonoidHom_apply, div_eq_one]
-
-theorem qtwoOrthStd_mem_reflFixedCoordPos_iff {p r : ℕ} {i j : Fin r}
-    (f : Fin r → Multiplicative (ZMod p)) :
-    f ∈ reflFixedCoordPos p r i j ↔ f i * f j = 1 := by
-  rw [reflFixedCoordPos, MonoidHom.mem_ker, MonoidHom.mul_apply, Pi.evalMonoidHom_apply,
-    Pi.evalMonoidHom_apply]
-
 theorem qtwoOrthStd_eqLocus_permAut_swap {p r : ℕ} {i j : Fin r} (_hij : i < j) :
     MonoidHom.eqLocus (SpCoord.permAut (Equiv.swap i j)).toMonoidHom (MonoidHom.id _) =
       reflFixedCoord p r i j := by
   ext f
   change (SpCoord.permAut (Equiv.swap i j)) f = f ↔ f ∈ reflFixedCoord p r i j
-  rw [qtwoOrthStd_mem_reflFixedCoord_iff]
+  rw [OrthTorus.ggOFM_mem_reflFixedCoord_iff]
   constructor
   · intro h
     have h1 := congrFun h i
@@ -138,7 +105,7 @@ theorem qtwoOrthStd_map_reflFixedCoord_pow {p : ℕ} [Fact p.Prime] [NeZero p]
     · right; exact Fin.ext (by omega)
   apply le_antisymm
   · rintro t ⟨f, hf, rfl⟩
-    have hfij : f i = f j := (qtwoOrthStd_mem_reflFixedCoord_iff f).mp hf
+    have hfij : f i = f j := (OrthTorus.ggOFM_mem_reflFixedCoord_iff f).mp hf
     intro a b ha1 ha2 hb1 hb2
     rcases hmem a ha1 ha2 with ha | ha <;> rcases hmem b hb1 hb2 with hb | hb
     · rw [ha, hb]
@@ -153,7 +120,7 @@ theorem qtwoOrthStd_map_reflFixedCoord_pow {p : ℕ} [Fact p.Prime] [NeZero p]
       funext a
       exact hf a
     refine Subgroup.mem_map.mpr ⟨f, ?_, hft⟩
-    rw [qtwoOrthStd_mem_reflFixedCoord_iff]
+    rw [OrthTorus.ggOFM_mem_reflFixedCoord_iff]
     apply hinj
     have hw := ht i j (le_refl _) (by omega) (by omega) (by omega)
     rw [hf i, hf j, hw]
@@ -178,8 +145,8 @@ theorem qtwoOrthStd_map_inf_reflFixedCoord_pow {p : ℕ} [Fact p.Prime] [NeZero 
   apply le_antisymm
   · rintro t ⟨f, hf, rfl⟩
     have hf' : f ∈ reflFixedCoord p n i j ∧ f ∈ reflFixedCoord p n j l := hf
-    have hfij : f i = f j := (qtwoOrthStd_mem_reflFixedCoord_iff f).mp hf'.1
-    have hfjl : f j = f l := (qtwoOrthStd_mem_reflFixedCoord_iff f).mp hf'.2
+    have hfij : f i = f j := (OrthTorus.ggOFM_mem_reflFixedCoord_iff f).mp hf'.1
+    have hfjl : f j = f l := (OrthTorus.ggOFM_mem_reflFixedCoord_iff f).mp hf'.2
     intro a b ha1 ha2 hb1 hb2
     rcases hmem a ha1 ha2 with ha | ha | ha <;>
       rcases hmem b hb1 hb2 with hb | hb | hb
@@ -199,20 +166,10 @@ theorem qtwoOrthStd_map_inf_reflFixedCoord_pow {p : ℕ} [Fact p.Prime] [NeZero 
       exact hf a
     refine Subgroup.mem_map.mpr ⟨f, ?_, hft⟩
     change f ∈ reflFixedCoord p n i j ∧ f ∈ reflFixedCoord p n j l
-    rw [qtwoOrthStd_mem_reflFixedCoord_iff, qtwoOrthStd_mem_reflFixedCoord_iff]
+    rw [OrthTorus.ggOFM_mem_reflFixedCoord_iff, OrthTorus.ggOFM_mem_reflFixedCoord_iff]
     have h1 := ht i j (le_refl _) (by omega) (by omega) (by omega)
     have h2 := ht j l (by omega) (by omega) (by omega) (by omega)
     exact ⟨hinj (by rw [hf i, hf j, h1]), hinj (by rw [hf j, hf l, h2])⟩
-
-theorem qtwoOrthStd_sgnAut_comm {p k : ℕ} (a b : Fin k) :
-    (SpCoord.sgnAut (p := p) a * SpCoord.sgnAut (p := p) b :
-        MulAut (Fin k → Multiplicative (ZMod p))) =
-      SpCoord.sgnAut (p := p) b * SpCoord.sgnAut (p := p) a := by
-  by_cases hab : a = b
-  · subst hab; rfl
-  · refine MulEquiv.ext fun f => ?_
-    simp only [MulAut.mul_apply, SpCoord.sgnAut_apply]
-    rw [Function.update_of_ne (Ne.symm hab), Function.update_of_ne hab, Function.update_comm hab]
 
 theorem qtwoOrthStd_sgnAut_conj_swap {p k : ℕ} {a b : Fin k} (hab : a ≠ b) :
     (SpCoord.sgnAut (p := p) b * SpCoord.permAut (p := p) (Equiv.swap a b) *
@@ -223,7 +180,7 @@ theorem qtwoOrthStd_sgnAut_conj_swap {p k : ℕ} {a b : Fin k} (hab : a ≠ b) :
     (Ne.symm hab)
   rw [Equiv.swap_comm b a] at h
   rw [← h]
-  rw [qtwoOrthStd_sgnAut_comm b a]
+  rw [SpCoord.sgnAut_mul_comm b a]
 
 theorem qtwoOrthStd_sgnAut_comm_swap {p k : ℕ} {a b i : Fin k} (hia : i ≠ a) (hib : i ≠ b) :
     (SpCoord.sgnAut (p := p) i * SpCoord.permAut (p := p) (Equiv.swap a b) :

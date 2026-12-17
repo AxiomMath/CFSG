@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelEFrame
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeScLift
 import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelClassify
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public section
 
@@ -32,7 +33,7 @@ theorem zl_hm_mem_V0 (ζ : Kˣ) (hζ : ζ ^ 3 = 1) (i : Fin 6) :
     congr 1
     rw [CFSG.RankThree.CentralCover.zmodPowHom_apply,
       show (1 : ZMod 3).val = 1 from by decide, pow_one]
-  have heq := e6Isogeny_hm_eq (k := K) i ζ
+  have heq := InnerDiagTwE6.e6Isogeny_hm (k := K) i ζ
   have htel : (r : ModGL Tag.E6 K) = torusElt Tag.E6 K i ζ :=
     heq.trans (torusElt_eq_rootDiagUnit (τ := Tag.E6) (K := K) i ζ).symm
   refine (FrameData.mem_V0 (eFrame K ζ hζ)).2 ⟨?_, v, ?_, ?_⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshLemma5Gen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshLemma5Alg
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem gE_x (hα : α < 2) (hβ : β < 2)
     simp only [actRel, List.mem_map, List.mem_range]
     exact ⟨i.val, i.2, rfl⟩
   have h1 := hrel5 _ hmem
-  rw [actRel_x_words α hα β hβ i, lift_mk_append, lift_mk_append, lift_mk_append, lift_mk_invW,
+  rw [actRel_x_words α hα β hβ i, ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW,
     lift_gen5_map, lift_mk_single_inv, lift_mk_single, lift_mk_single] at h1
   exact mul_inv_eq_one.1 h1
 
@@ -124,7 +125,7 @@ theorem gE_s (hd : CentralSwap e₀ α d) (i : Fin 6) :
   · show (sG e₀)⁻¹ * gE e₀ d α β 1 * sG e₀ =
       FreeGroup.lift (gE e₀ d α β) (FreeGroup.mk (actE Ws 1))
     have hw : actE Ws 1 = [(0, true)] ++ [(1, true)] := by decide
-    rw [hw, lift_mk_append, lift_mk_single, lift_mk_single]
+    rw [hw, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, lift_mk_single]
     show (sG e₀)⁻¹ * gen5 e₀ d α β 1 * sG e₀ = gen5 e₀ d α β 0 * gen5 e₀ d α β 1
     rw [gen5_a1, gen5_a2]
     exact f2
@@ -138,7 +139,7 @@ theorem gE_s (hd : CentralSwap e₀ α d) (i : Fin 6) :
   · show (sG e₀)⁻¹ * gE e₀ d α β 3 * sG e₀ =
       FreeGroup.lift (gE e₀ d α β) (FreeGroup.mk (actE Ws 3))
     have hw : actE Ws 3 = [(2, true)] ++ [(3, true)] := by decide
-    rw [hw, lift_mk_append, lift_mk_single, lift_mk_single]
+    rw [hw, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, lift_mk_single]
     show (sG e₀)⁻¹ * gen5 e₀ d α β 3 * sG e₀ = gen5 e₀ d α β 2 * gen5 e₀ d α β 3
     rw [gen5_b1, gen5_b2]
     exact f4

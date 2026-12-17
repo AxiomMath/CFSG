@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L3T150AutL3
 public import CFSG.RankThree.PartTwo.Sec15.Gagen155R1L3Defs
 public import CFSG.RankThree.PartTwo.Sec12.Hering129LOTwoL3Final
 import CFSG.RankThree.PartTwo.Sec19.Step1917EqProofArith
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -26,7 +27,7 @@ theorem false_of_acts_odd (h1 : Sec4.Item4_1LargePrime) (h2 : Sec4.Item4_1ThreeC
     {p e : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (he : 1 ≤ e)
     (hJ : Sec4.IsoLThreePi (↥L ⧸ aschbacherSolvableCore 3 ↥L) p e) : False := by
   obtain ⟨-, -, hLperf⟩ := Sylow155R3.Thm90.thetaComponentsAt_facts hL
-  have hθ := Sec12.Hering129L.OTwoL3.ks129OTwoL3_holds ↥L (Sec4.sectionFourHyp_subgroup hY L)
+  have hθ := Sec12.Hering129L.OTwoL3.ks129OTwoL3_holds ↥L (Census.sectionFourHyp_subgroup hY L)
     hLperf ⟨p, e, inferInstance, hp2, he, hJ⟩
   obtain ⟨hconcl, -, hK⟩ :=
     conclS429_and_iso_of_acts h1 h2 hY hΛ hA hA27 hAN hcA hc hL hLΛ hAL hAL9 he hJ hθ
@@ -54,7 +55,7 @@ theorem noTwo_of_acts_even (h1 : Sec4.Item4_1LargePrime) (h2 : Sec4.Item4_1Three
     NoTwoNormalized (imageS Λ L) ∧ NoTwoCentAut (imageS Λ L) := by
   obtain ⟨-, -, hLperf⟩ := Sylow155R3.Thm90.thetaComponentsAt_facts hL
   have hθ := Sec12.Hering129L.OTwo.theta_eq_pCore_two_of_isoLThreePi_even h44 hGA
-    (Sec4.sectionFourHyp_subgroup hY L) hLperf he hJ
+    (Census.sectionFourHyp_subgroup hY L) hLperf he hJ
   have hcfg := cfgS429_of_acts hΛ hA hA27 hAN hcA hc hL hLΛ hAL hAL9 he hJ hθ
   obtain ⟨hKs, hsurv⟩ :=
     survivors_of_acts h1 h2 h44 hGA hY hΛ hA hA27 hAN hcA hc hL hLΛ hAL hAL9 he hJ
@@ -116,7 +117,7 @@ theorem res1T150Acts_l3 (h1 : Sec4.Item4_1LargePrime) (h2 : Sec4.Item4_1ThreeCov
     rw [τ.std.card_eq] at h2'
     omega
   exact noTwo_of_acts_l3 h1 h2 h44 hGA (Liebeck155R1T150.Pump.sectionFourHyp_centralizer τ hj1) hΛ
-    (Liebeck155R1T150.Pump.isElemAbelian_subgroupOf τ.std.isElemAbelian) hA27 hAΛ
+    (LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf τ.std.isElemAbelian) hA27 hAΛ
     (Subgroup.mem_subgroupOf.mpr τ.std.mem_A) hcc
     (Liebeck155R1T150.Pump.subgroupOf_mem_thetaComponentsAt τ.std.mem_thetaComponentsAt hLY hcY)
     (fun x hx => (Subgroup.mem_inf.mp (hLΛ hx)).1) hAL hAL9 he

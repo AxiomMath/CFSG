@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.LocalComp.ReplayWit
 public import CFSG.Certificates.Kernel.OpsLayKSnd
 public import CFSG.Certificates.Kernel.LocalCompOps3Snd.Replay
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -48,7 +50,7 @@ theorem normalFormOK_of_inj {c : Lay} (hc : c.ok = true) (hp : c.p = 3) (b : ℕ
   rw [List.mem_range, Array.size_ofFn] at hi
   rw [List.mem_range] at hj
   have hi' : i < b ^ xs.length := hlen ▸ hi
-  rw [Snd.ofFn_getElem! _ hi, Snd.ofFn_getElem! _ (lt_trans hj hi)]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (lt_trans hj hi)]
   exact Snd.vne_of_vrel hc hp (Snd.vrel_appBase hc hp b h i hu) (Snd.vrel_appBase hc hp b h j hu)
     (hinj i hi' j hj)
 
@@ -135,18 +137,18 @@ theorem squareCheck_main {c : Lay} {d : Nat} (hc : c.ok = true) (hp : c.p = 3) (
   rw [← hO1] at hY
   rw [← hO2] at hH
   unfold sqOK at hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨-, hq⟩ := SecS.andT hq
-  obtain ⟨hr0, hq⟩ := SecS.andT hq
-  obtain ⟨hoh0, hq⟩ := SecS.andT hq
-  obtain ⟨hXr, hq⟩ := SecS.andT hq
-  obtain ⟨hYr, hq⟩ := SecS.andT hq
-  obtain ⟨hHo, hq⟩ := SecS.andT hq
-  obtain ⟨hXY, hq⟩ := SecS.andT hq
-  obtain ⟨hHX, hq⟩ := SecS.andT hq
-  obtain ⟨hHY, hnf⟩ := SecS.andT hq
-  obtain ⟨ht, hsr⟩ := SecS.andT hnf
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨-, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hr0, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hoh0, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hXr, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hYr, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHo, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hXY, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHX, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHY, hnf⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨ht, hsr⟩ := KS.Mat3.andB_true3 hnf
   unfold Ops.squareCheck
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
   refine ⟨of_decide_eq_true h2, hprog, hlt _ (by simp), hlt _ (by simp), hlt _ (by simp),

@@ -27,7 +27,7 @@ theorem pPrimeCoreOf_ly (k : Blueprint.NativeSporadic.Carrier .Ly) (hk : orderOf
     pPrimeCoreOf 3 (centralizer ({k} : Set (Blueprint.NativeSporadic.Carrier .Ly))) = ⊥ := by
   have : Finite (Blueprint.NativeSporadic.Carrier .Ly) := Nat.finite_of_card_ne_zero (by
     show Nat.card Blueprint.NativeSporadic.Ly ≠ 0
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num)
   have hS : Nonempty (Blueprint.NativeSporadic.Carrier .Ly ≃*
       Blueprint.NativeSporadic.Carrier .Ly) := ⟨MulEquiv.refl _⟩
@@ -36,7 +36,7 @@ theorem pPrimeCoreOf_ly (k : Blueprint.NativeSporadic.Carrier .Ly) (hk : orderOf
   obtain ⟨x₁, x₂, x₃, St⟩ := D.exists_lyStd
   have hA : pPrimeCoreOf 3 (centralizer ({(x₁ : Blueprint.NativeSporadic.Carrier .Ly)} :
       Set (Blueprint.NativeSporadic.Carrier .Ly))) = ⊥ := by
-    have hq := isQuasisimple_of_open (tabLy_quasisimple D St)
+    have hq := Quasithin.B1Red.isQuasisimple_of_open (Sporadic.LyI301.isQuasisimple_centralizer D St)
     have hZ : IsPGroup 3 (Subgroup.center ↥(centralizer
         ({(x₁ : Blueprint.NativeSporadic.Carrier .Ly)} :
           Set (Blueprint.NativeSporadic.Carrier .Ly)))) := by
@@ -62,7 +62,7 @@ theorem rowS148_ly :
   intro S _ _ _ hna ⟨e⟩
   have hout : ¬ 3 ∣ Nat.card (Outer (Blueprint.NativeSporadic.Carrier .Ly)) := by
     rcases RankThree.PartOne.SPOR.card_outer_Ly with h | h <;> rw [h] <;> norm_num
-  exact rowS148_of_pPrimeCore_eq_bot (RonanK429H.center_eq_bot_of_simple_nonab hna)
+  exact rowS148_of_pPrimeCore_eq_bot (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e hout) (pPrimeCoreOf_centralizer_of_mulEquiv e pPrimeCoreOf_ly)
 
 theorem rowSOf148_ly :

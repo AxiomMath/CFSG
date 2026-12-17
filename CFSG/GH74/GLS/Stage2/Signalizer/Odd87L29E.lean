@@ -20,19 +20,6 @@ theorem map_pCore_le_of_surjective {X Y : Type*} [Group X] [Group Y] (p : ℕ) (
   have hn : ((pCore p X).map ψ).Normal := Subgroup.Normal.map inferInstance ψ hψ
   exact le_sSup ⟨hn, pCore_isPGroup.map ψ⟩
 
-theorem le_pCore_of_normal {X : Type*} [Group X] (p : ℕ) (S : Subgroup X) [S.Normal]
-    (hS : IsPGroup p ↥S) : S ≤ pCore p X :=
-  le_sSup ⟨inferInstance, hS⟩
-
-theorem pCore_two_eq_bot_of_card_three {P : Type*} [Group P] (h : Nat.card P = 3) :
-    pCore 2 P = ⊥ := by
-  have : Finite P := Nat.finite_of_card_ne_zero (by omega)
-  have hP : IsPGroup 2 ↥(pCore 2 P) := pCore_isPGroup
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp hP
-  have hd : 2 ^ k ∣ 3 := h ▸ hk ▸ Subgroup.card_subgroup_dvd_card (pCore 2 P)
-  have h1 : 2 ^ k = 1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_left k (by norm_num)) hd
-  exact Subgroup.eq_bot_of_card_eq _ (by rw [hk, h1])
-
 theorem pCore_two_perm3 : pCore 2 (Equiv.Perm (Fin 3)) = ⊥ := by
   have hP : IsPGroup 2 ↥(pCore 2 (Equiv.Perm (Fin 3))) := pCore_isPGroup
   have hcard : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
@@ -145,7 +132,7 @@ theorem O22Of_eq_of_concl53 {E : Type} [Group E] [Finite E] (CK : Subgroup E) (n
         simp [hne]
       refine ⟨↥(alternatingGroup (Fin 3)), inferInstance, φ, hφs, ?_, ?_⟩
       · rw [hφk, hbot, bot_sup_eq]
-      · apply L29E.pCore_two_eq_bot_of_card_three
+      · apply GroupTheory.pCore_two_eq_bot_of_card_eq_three_basm
         rw [Nat.card_eq_fintype_card]; decide
     · obtain ⟨φ, hφs, hφk⟩ := hf.2 hn
       exact ⟨Equiv.Perm (Fin 3), inferInstance, φ, hφs, hφk, L29E.pCore_two_perm3⟩
@@ -206,7 +193,7 @@ theorem isSylowOf_sup_of_commute_odd {E : Type} [Group E] [Finite E] (A B : Subg
   refine CFSG.ABGLocalTools.isSylowOf_of_card le_sup_left ?_
   rw [hcard, hk]
   have hb0 : Nat.card ↥B ≠ 0 := Nat.card_pos.ne'
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hb0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hb0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd hB.not_two_dvd_nat]
   simp

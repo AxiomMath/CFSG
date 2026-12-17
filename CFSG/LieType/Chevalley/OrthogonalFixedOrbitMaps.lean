@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.OrthogonalFoldedWeyl
 public import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
 public import CFSG.LieType.Chevalley.E6GraphInvertedRootRotation
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -73,8 +74,8 @@ theorem not_isRoot_add_sub
     rw [iform_add_left, iform_add_right, iform_add_right, hβ2, hγ2, h0, h0'] at e
     omega
   · have e := D.iform_self_eq_two h
-    rw [sub_eq_add_neg, iform_add_left, iform_add_right, iform_add_right, iform_neg_right,
-      iform_neg_left, iform_neg_left, iform_neg_right, hβ2, hγ2, h0, h0'] at e
+    rw [sub_eq_add_neg, iform_add_left, iform_add_right, iform_add_right, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd,
+      HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hβ2, hγ2, h0, h0'] at e
     omega
 
 @[expose] def orbitVec
@@ -219,9 +220,6 @@ theorem uSL_add_eq_mul (a b : F) : uSL (a + b) = uSL a * uSL b := by
 theorem vSL_add_eq_mul (a b : F) : vSL (a + b) = vSL a * vSL b := by
   refine SL2_ext ?_ ?_ ?_ ?_ <;>
     simp [coe_vSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem uSL_zero_eq_one : uSL (0 : F) = 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_uSL]
 
 theorem vSL_zero_eq_one : vSL (0 : F) = 1 := by
   refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_vSL]
@@ -510,11 +508,6 @@ theorem mem_normalizer_torusGroup_of_mem_monomialSubgroup
   rwa [inv_inv, ← mul_assoc, ← mul_assoc, inv_mul_cancel, one_mul, mul_assoc, inv_mul_cancel,
     mul_one] at this
 
-theorem rootSubgroup_le_rootSpan
-    {τ : Tag} {K : Type} [Field K] {S : Set (Fin τ.rank → ℤ)}
-    {α : Fin τ.rank → ℤ} (hα : α ∈ S) : rootSubgroup τ K α ≤ rootSpan τ K S :=
-  le_iSup₂_of_le α hα le_rfl
-
 namespace OrthogonalSemilinearFixedRootDatum
 
 variable
@@ -583,7 +576,7 @@ theorem orbitX_mem_rootSpan
   refine Subgroup.list_prod_mem _ fun x hx => ?_
   obtain ⟨j, -, rfl⟩ := List.mem_map.1 hx
   rw [D.orbitFactor_uSL, rootSL2_uSL_eq]
-  exact rootSubgroup_le_rootSpan (D.orbitVec_mem hO j) (mem_rootSubgroup.2 ⟨_, rfl⟩)
+  exact HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (D.orbitVec_mem hO j) (mem_rootSubgroup.2 ⟨_, rfl⟩)
 
 theorem orbitX_mem_fixedRootSpan
     {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
@@ -688,11 +681,6 @@ theorem orbitN_mul_self_mem_torusGroup
 
 end OrthogonalSemilinearFixedRootDatum
 
-theorem list_range_map_eq_ofFn {α : Type*} (n : ℕ) (f : ℕ → α) :
-    (List.range n).map f = List.ofFn fun i : Fin n => f i := by
-  rw [List.ofFn_eq_map, ← List.map_coe_finRange_eq_range, List.map_map]
-  rfl
-
 theorem zsmul_zsmul_pinnedSign
     {τ : Tag} {K : Type} [Field K] (β : Fin τ.rank → ℤ) (z : K) :
     (pinnedData τ β).2.2 • ((pinnedData τ β).2.2 • z) = z := by
@@ -749,7 +737,7 @@ theorem orbitUpper_bijective
   have hrel : ∀ c : ℕ → k, D.orbitUpper O c =
       (List.ofFn fun i => pinnedX τ k (α i) ((pinnedData τ (α i)).2.2 • c i)).prod := by
     intro c
-    rw [orbitUpper, list_range_map_eq_ofFn]
+    rw [orbitUpper, rf_map_range_eq_ofFn]
     congr 1
     exact List.ofFn_inj.2 (funext fun i => rootSL2_uSL_eq _ _)
   refine ⟨fun c c' h j hj => ?_, fun g hg => ?_⟩
@@ -852,3 +840,167 @@ theorem exists_orbitX_eq
 end OrthogonalSemilinearFixedRootDatum
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.ClassicalInvolution.Upgrade
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped MatrixGroups
+open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
+
+public theorem iform_orbitVec_succ {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
+    (hO₂ : O₂ ∈ D.orbits) (j i : ℕ) :
+    iform (D.orbitVec O₁ (j + 1)) (D.orbitVec O₂ (i + 1)) =
+      iform (D.orbitVec O₁ j) (D.orbitVec O₂ i) := by
+  have h := D.isometry (toReal (D.orbitVec O₁ j)) (toReal (D.orbitVec O₂ i))
+  rw [D.theta_orbitVec hO₁, D.theta_orbitVec hO₂, rform_toReal, rform_toReal] at h
+  exact_mod_cast h
+
+end CFSG.ClassicalInvolution.Upgrade
+
+namespace CFSG.ClassicalInvolution.Upgrade
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
+
+public theorem orbitVec_ne_of_ne {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
+    (hO₂ : O₂ ∈ D.orbits) (hne : O₁ ≠ O₂) (j i : ℕ) : D.orbitVec O₁ j ≠ D.orbitVec O₂ i := by
+  intro h
+  apply hne
+  rw [D.eq_thetaOrbit_of_mem_orbits hO₁ (D.orbitVec_mem hO₁ j),
+    D.eq_thetaOrbit_of_mem_orbits hO₂ (D.orbitVec_mem hO₂ i), h]
+
+end CFSG.ClassicalInvolution.Upgrade
+
+namespace CFSG.ClassicalInvolution.Upgrade
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped MatrixGroups
+open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
+
+public theorem iform_orbitVec_eq {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) {j j' : ℕ}
+    (hj : j < orbitCard O) (hj' : j' < orbitCard O) :
+    iform (D.orbitVec O j) (D.orbitVec O j') = if j = j' then 2 else 0 := by
+  split_ifs with h
+  · subst h
+    exact D.iform_self_eq_two (D.isRoot_orbitVec hO j)
+  · have hK := D.orbitRoot_mem_kernelRoots hO
+    have hne : D.orbitVec O j ≠ D.orbitVec O j' := fun h' => h (D.orbitVec_injOn hO hj hj' h')
+    exact D.orbit_orthogonal _ hK _ (D.thetaPowVec_spec hK j).2.1 _
+      (D.thetaPowVec_spec hK j').2.1 hne
+
+end CFSG.ClassicalInvolution.Upgrade
+
+namespace CFSG.ClassicalInvolution.Upgrade
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
+
+public theorem orbitVec_add_card {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (n : ℕ) :
+    D.orbitVec O (n + orbitCard O) = D.orbitVec O n := by
+  rw [D.orbitVec_eq_iff hO, Function.iterate_add_apply, D.orbitCard_eq_minimalPeriod hO,
+    Function.iterate_minimalPeriod]
+
+end CFSG.ClassicalInvolution.Upgrade
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
+open scoped MatrixGroups commutatorElement
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
+
+public theorem orbitMap_of_orbitCard_eq_one {O : Set (Fin τ.rank → ℤ)} (h1 : orbitCard O = 1)
+    (A : SL2 (D.orbitField O)) :
+    D.orbitMap O A =
+      rootSL2 τ k (orbitRoot O) (Matrix.SpecialLinearGroup.map (D.orbitField O).subtype A) := by
+  rw [D.orbitMap_eq_prod, h1, show List.range 1 = [0] from rfl, List.map_singleton,
+    List.prod_singleton, D.orbitFactor_zero, D.orbitVec_zero]
+
+end CFSG.ClassicalInvolution.ModelFacts
+
+namespace CFSG.ComponentClassification.ExcSelector
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {τ : Tag} {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
+
+public theorem neg_mem_componentRoots {i : KernelComponent χ} {α : Fin τ.rank → ℤ}
+    (hα : α ∈ componentRoots χ i) : -α ∈ componentRoots χ i := by
+  obtain ⟨hα', rfl⟩ := hα
+  have hneg : -α ∈ kernelRoots χ := ⟨IsRoot.neg hα'.1, chi_neg hα'.2⟩
+  refine ⟨hneg, (mk_eq_of_iform_ne_zero (α := ⟨α, hα'⟩) (β := ⟨-α, hneg⟩) ?_).symm⟩
+  change iform α (-α) ≠ 0
+  rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd]
+  exact neg_ne_zero.2 (iform_self_pos_of_isRoot hα'.1).ne'
+
+end CFSG.ComponentClassification.ExcSelector
+
+namespace CFSG.ComponentClassification.ExcSelector
+open CFSG
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
+open scoped MatrixGroups
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
+
+public theorem orbitMap_neg_one_mem_torusGroup' {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
+    D.orbitMap O (-1) ∈ torusGroup τ k := by
+  rw [← ClassicalInvolution.ModelFacts.Levi.HSL_neg_one_eq_neg_one_A2]
+  exact D.orbitH_mem_torusGroup hO (-1)
+
+end CFSG.ComponentClassification.ExcSelector
+
+namespace CFSG.ClassicalInvolution.Upgrade
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.ClassicalInvolution
+open scoped MatrixGroups
+open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
+
+public theorem iform_orbitVec_nonpos {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
+    (hO₂ : O₂ ∈ D.orbits) (hne : O₁ ≠ O₂) (j i : ℕ) :
+    iform (D.orbitVec O₁ j) (D.orbitVec O₂ i) ≤ 0 :=
+  iform_nonpos_of_mem_unionSimpleRoots (D.orbitVec_mem_unionSimpleRoots hO₁ j)
+    (D.orbitVec_mem_unionSimpleRoots hO₂ i) (orbitVec_ne_of_ne D hO₁ hO₂ hne j i)
+
+end CFSG.ClassicalInvolution.Upgrade
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
+open scoped MatrixGroups commutatorElement
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
+
+public theorem orbitMap_injective_of_orbitCard_eq_one {O : Set (Fin τ.rank → ℤ)}
+    (h1 : orbitCard O = 1) : Function.Injective (D.orbitMap O) := fun A A' h => by
+  rw [orbitMap_of_orbitCard_eq_one D h1, orbitMap_of_orbitCard_eq_one D h1] at h
+  exact D.map_subtype_injective O (D.rootSL2_injective _ h)
+
+end CFSG.ClassicalInvolution.ModelFacts
+
+namespace CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
+
+public theorem fixedRootSpan_mono
+    {S S' : Set (Fin τ.rank → ℤ)} (h : S ⊆ S') :
+    D.fixedRootSpan S ≤ D.fixedRootSpan S' := fun _ hy =>
+  D.mem_fixedRootSpan.2 ⟨rootSpan_mono h (D.mem_fixedRootSpan.1 hy).1, (D.mem_fixedRootSpan.1 hy).2⟩
+
+end CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum

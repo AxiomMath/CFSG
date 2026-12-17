@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Co
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24CentreStab
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExcTw
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoModel
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_langSetup_conj_of_inndiag_twE6_phi {ℓ f : ℕ} (hℓ : ℓ.Prim
   have hup : u ^ p = 1 := by rw [hu, ← map_pow, hp1, map_one]
   have hu1 : u ≠ 1 := fun h' => hh1 (baseChangeGL_injective ι₁ (by rw [map_one]; exact h'))
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon hpℓ.symm
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) huG hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) huG hup
   obtain ⟨D, hΦ, hDq, hmem⟩ := exists_langDatum_of_toral_twisted TwistTag.E6 f hf hufix hconj
   set ι₀ : ↥(twistedE6RootGroup K σ) →* ModGL TwistTag.E6.tag L :=
     (baseChangeGL ι₁).comp (twistedE6RootGroup K σ).subtype with hι₀
@@ -129,10 +130,6 @@ theorem exists_weyl_rho_eq_neg (S : LangSetup Tag.E6 L p₀) {Fr : L →+* L}
     exact eq_of_rootSubgroup_eq ((S.frob.isRoot_iff γ).2 hγ) hr h3
   refine ⟨w * w0E6, fun γ hγ => ?_⟩
   rw [hρw γ hγ, mul_smul, w0E6_smul, smul_neg, neg_neg]
-
-theorem rootChar_neg_aux {K : Type} [Field K] (a : Fin Tag.E6.rank → Kˣ)
-    (v : Fin Tag.E6.rank → ℤ) : rootChar a (-v) = (rootChar a v)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
 
 theorem rootChar_pow_eq_one_aux {K : Type} [Field K] (a : Fin Tag.E6.rank → Kˣ) {p : ℕ}
     (hap : ∀ i, a i ^ p = 1) (v : Fin Tag.E6.rank → ℤ) : rootChar a v ^ p = 1 := by

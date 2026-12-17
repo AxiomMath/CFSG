@@ -32,7 +32,7 @@ theorem perfectInLayer_of_fieldType (α : MulAut (adjointGroup Tag.D4 K)) (hα3 
   have hK2 : ringChar K ≠ 2 := by rw [ringChar.eq K 3]; norm_num
   obtain ⟨d, T, hd0, hdf, hT, hT3, hσT⟩ :=
     exists_frobenius_of_cube Nat.prime_three hf K hK σ hσ3 hσ1
-  rw [d4Graph_zero, mul_one] at hαeq
+  rw [LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαeq
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 ≤ 3 ^ 2 := by norm_num

@@ -65,3 +65,44 @@ structure AschbacherKnownGroupFacts : Prop where
       ¬ (IsCyclic (P : Subgroup ↥(L ⊓ Subgroup.centralizer ({a} : Set G))) ∧ Nat.card P = 4)
 
 end CFSG.ComponentClassification.AschbacherKnownGroup
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKAb
+open CFSG
+open CFSG.ComponentClassification.AschbacherKnownGroup
+
+public theorem hasSemidihedralSylowTwo_transfer {X Y : Type*} [Group X] [Group Y] [Finite X]
+    (e : X ≃* Y) (h : HasSemidihedralSylowTwo X) : HasSemidihedralSylowTwo Y := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨P, n, hn, ⟨eP⟩⟩ := h
+  have hsurj : Function.Surjective e.toMonoidHom := e.surjective
+  refine ⟨P.mapSurjective hsurj, n, hn, ⟨?_⟩⟩
+  exact ((P : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.trans eP
+
+end CFSG.CGT.PushingUpLit.SolKAb
+
+namespace CFSG.CGT.PushingUpLit.SolKAb
+open CFSG
+open CFSG.ComponentClassification.AschbacherKnownGroup
+
+public theorem hasDihedralSylowTwo_transfer {X Y : Type*} [Group X] [Group Y] [Finite X]
+    (e : X ≃* Y) (h : HasDihedralSylowTwo X) : HasDihedralSylowTwo Y := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨P, n, hn, ⟨eP⟩⟩ := h
+  have hsurj : Function.Surjective e.toMonoidHom := e.surjective
+  refine ⟨P.mapSurjective hsurj, n, hn, ⟨?_⟩⟩
+  exact ((P : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.trans eP
+
+end CFSG.CGT.PushingUpLit.SolKAb
+
+namespace CFSG.ComponentClassification.FooteLit
+
+public theorem isSmallDihedralSimple_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
+    (h : AschbacherKnownGroup.IsSmallDihedralSimple X) :
+    AschbacherKnownGroup.IsSmallDihedralSimple Y := by
+  rcases h with ⟨⟨e'⟩⟩ | ⟨p, f, hpf, hadm, K, hK1, hK2, hcard, ⟨e'⟩⟩
+  · exact Or.inl ⟨e.symm.trans e'⟩
+  · exact Or.inr ⟨p, f, hpf, hadm, K, hK1, hK2, hcard, ⟨e.symm.trans e'⟩⟩
+
+end CFSG.ComponentClassification.FooteLit

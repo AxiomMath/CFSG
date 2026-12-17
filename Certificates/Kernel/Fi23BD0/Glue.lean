@@ -66,7 +66,7 @@ theorem imgTab_TR {k : Nat} (hk : ∀ z ∈ CFSG.KD.BrFi23.IT.W.toArray[k]!, z.n
       (CFSG.KD.BrFi23.IT.W.toArray[k]!).map regZ :=
     List.map_congr_left fun z hz => (regZ_eq (hk z hz)).symm
   rw [hm]
-  refine tr_congr h fun x _ => ?_
+  refine CFSG.KC.Co2Eleven.Snd.tr_congr h fun x _ => ?_
   exact foldr_regZ _ x
 
 theorem t3_TR :
@@ -77,7 +77,7 @@ theorem t3_TR :
   rw [e]
   have h2 := imgTab_TR (k := 2) (by decide +kernel)
   have h3 := imgTab_TR (k := 3) (by decide +kernel)
-  refine tr_congr (CFSG.KS.RelTR.compT_TR h2 h3) fun x _ => ?_
+  refine CFSG.KC.Co2Eleven.Snd.tr_congr (CFSG.KS.RelTR.compT_TR h2 h3) fun x _ => ?_
   unfold t3W
   rw [wv_append]
 

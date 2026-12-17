@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.TwoStep
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_four_classes (_htop : centralizer ({t} : Set G) ≠ ⊤) :
     have hyC : (y : G) ∈ fourGroup t v ⊔ J := by
       rw [← h.hC]
       exact y.2
-    obtain ⟨y₁, hy₁, y₂, hy₂, hyy⟩ := (mem_sup_iff_of_commute h.hcomm).1 hyC
+    obtain ⟨y₁, hy₁, y₂, hy₂, hyy⟩ := (mem_sup_iff_of_comm h.hcomm).1 hyC
     have hk : y₂ * g * y₂⁻¹ ∈ J :=
       J.mul_mem (J.mul_mem hy₂ hgJ) (J.inv_mem hy₂)
     have hyg : (y : G) * g * (y : G)⁻¹ = y₂ * g * y₂⁻¹ := by

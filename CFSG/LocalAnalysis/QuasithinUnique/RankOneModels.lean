@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismUn
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiLayerKernel
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -34,10 +35,6 @@ theorem hasFieldScalarStructure_omega₁_of_mulEquiv {X M : Type*} [Group X] [Gr
   rw [← hε, ← map_omega₁_map]
   exact h.map ε
 
-theorem four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 theorem finite_psu3 (f : ℕ) : Finite (PSU3 2 f) := by
   have : Finite (Matrix.ProjGenLinGroup (Fin 3) (GaloisField 2 (2 * f))) :=
     Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
@@ -48,7 +45,7 @@ theorem linear_standard (f : ℕ) (hf : 2 ≤ f) :
       ((CFSG.omega₁ (G := (P : Subgroup PSL(2, GaloisField 2 f))) (p := 2)).map
         (P : Subgroup PSL(2, GaloisField 2 f)).subtype) (2 ^ f) := by
   have hcard : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
-  have hchar : CharP (GaloisField 2 f) 2 := LinearModel.charP_two_of_card hcard
+  have hchar : CharP (GaloisField 2 f) 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   obtain ⟨P, hP⟩ := LinearModel.exists_sylow_eq_rootGroup hcard
   refine ⟨P, ?_⟩
   have hΩ := map_omega₁_eq_of_isElemAbelian (Q := (P : Subgroup PSL(2, GaloisField 2 f)))

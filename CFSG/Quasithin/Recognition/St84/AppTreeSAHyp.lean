@@ -231,12 +231,12 @@ theorem f112sa_pCoreOf_L {L1 L2 S : Subgroup H}
     sup_le ((oTwoRes_le L2).trans le_sup_left) (CFSG.LieType.BorelTits.pCoreOf_le 2 P)
   have hpc : pCoreOf 2 (K.subgroupOf P) = (pCoreOf 2 K).subgroupOf P := by
     apply Subgroup.map_injective P.subtype_injective
-    rw [pCoreOf_subgroupOf_map (K := K) (E := P) hKle,
+    rw [StandardType.SporadicShape.l937z_suu_map_pCoreOf_subgroupOf (K := K) (E := P) hKle,
       Subgroup.map_subgroupOf_eq_of_le ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKle)]
   have hpcL : pCoreOf 2 (f112saBigL L1 L2 S) =
       (pCoreOf 2 (K.subgroupOf P)).map (f112Gold L1 L2 S).ofB := by
     change pCoreOf 2 (Subgroup.map (f112Gold L1 L2 S).ofB (K.subgroupOf P)) = _
-    exact pCoreOf_map_injective (f := (f112Gold L1 L2 S).ofB)
+    exact ASVolI.burnsideB46_pCoreOf_map (f := (f112Gold L1 L2 S).ofB)
       (f112Gold L1 L2 S).ofB_injective (K.subgroupOf P)
   have hpcK : pCoreOf 2 K = Q := by
     change pCoreOf 2 (M ⊔ Q) = Q

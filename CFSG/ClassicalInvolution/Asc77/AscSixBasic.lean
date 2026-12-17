@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2DatumTwin
 public import CFSG.ClassicalInvolution.Asc77.HypOmegaBasic
 public import CFSG.ClassicalInvolution.Asc77.WP1Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -47,24 +49,6 @@ theorem le_of_noncentral_mem {α : Type*} [Group α] {J A P : Subgroup α}
     simpa using this
   · exact hP a ha hac
 
-theorem eq_or_eq_of_natCard_eq_two_mul {α : Type*} [Group α] [Finite α] {U T R : Subgroup α}
-    (hUT : U ≤ T) (hTR : T ≤ R) (hcard : Nat.card R = 2 * Nat.card U) : T = U ∨ T = R := by
-  have h1 : Nat.card U ∣ Nat.card T := Subgroup.card_dvd_of_le hUT
-  have h2 : Nat.card T ∣ Nat.card R := Subgroup.card_dvd_of_le hTR
-  obtain ⟨m, hm⟩ := h1
-  have hU0 : 0 < Nat.card U := Nat.card_pos
-  have h2' : Nat.card U * m ∣ Nat.card U * 2 := by
-    rw [← hm, mul_comm (Nat.card U) 2, ← hcard]
-    exact h2
-  have hm2 : m ∣ 2 := (Nat.mul_dvd_mul_iff_left hU0).mp h2'
-  rcases (Nat.dvd_prime Nat.prime_two).mp hm2 with h | h
-  · left
-    rw [h, mul_one] at hm
-    exact (Subgroup.eq_of_le_of_card_ge hUT hm.le).symm
-  · right
-    rw [h] at hm
-    exact Subgroup.eq_of_le_of_card_ge hTR (by rw [hcard, hm]; omega)
-
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
 theorem HypOmega.nonempty_equiv_sl2 (hΩ : HypOmega p f Ω) {K : Subgroup G} (hK : K ∈ Ω) :
@@ -82,7 +66,7 @@ theorem HypOmega.center_eq (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega p f
     (∀ w ∈ K, z * w = w * z) ∧
       ∀ w ∈ K, (∀ y ∈ K, w * y = y * w) → w = 1 ∨ w = z := by
   obtain ⟨e⟩ := hΩ.nonempty_equiv_sl2 hK
-  have hodd := odd_natCard_galoisField hp hq
+  have hodd := odd_card_galoisField hp hq
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one
   have hzK : orderOf (⟨z, hz.mem⟩ : K) = 2 := by rw [Subgroup.orderOf_mk]; exact hz2
   have hez : e ⟨z, hz.mem⟩ = -1 := by
@@ -238,19 +222,6 @@ theorem quat_mem_zpowers_a_one {n : ℕ} [NeZero n] (y : QuaternionGroup n) (hy 
   | xa i =>
     rw [QuaternionGroup.orderOf_xa] at hy
     omega
-
-theorem quat_a_one_xa_zero_not_comm {n : ℕ} [NeZero n] (hn : 2 ≤ n) :
-    (QuaternionGroup.a 1 : QuaternionGroup n) * QuaternionGroup.xa 0 ≠
-      QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by
-  intro h
-  rw [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at h
-  have h1 : (0 : ZMod (2 * n)) - 1 = 0 + 1 := QuaternionGroup.xa.inj h
-  have h2 : ((2 : ℕ) : ZMod (2 * n)) = 0 := by
-    push_cast
-    linear_combination -h1
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  have := Nat.le_of_dvd (by norm_num) h2
-  omega
 
 end Quat
 
@@ -422,3 +393,103 @@ theorem mem_normalizer_iff_conjSub_eq {K : Subgroup G} {n : G} :
       simpa [mul_assoc] using hx
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem perpB_q8_iso {L : Subgroup G} (hq : IsQuatSub L) (hL : Nat.card L = 8) :
+    Nonempty (↥L ≃* QuaternionGroup 2) := by
+  obtain ⟨k, -, ⟨e⟩⟩ := hq
+  have hc : Nat.card (QuaternionGroup (2 ^ k)) = 8 := by
+    rw [← Nat.card_congr e.toEquiv, hL]
+  rw [Nat.card_eq_fintype_card, QuaternionGroup.card] at hc
+  have hk : k = 1 := by
+    have h2k : 2 ^ k = 2 ^ 1 := by omega
+    exact Nat.pow_right_injective (le_refl 2) h2k
+  subst hk
+  exact ⟨e⟩
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Asc77.T3
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+variable {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
+
+omit [Fact p.Prime] in
+public theorem le_centralizer_of_le_normalizer' {K R : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
+    (h : R ≤ Subgroup.normalizer (K : Set G)) : R ≤ Subgroup.centralizer ({z} : Set G) := by
+  intro r hr
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  have := hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp (h hr))
+  rw [mul_inv_eq_iff_eq_mul] at this
+  exact this
+
+end CFSG.ClassicalInvolution.Asc77.T3
+
+namespace CFSG.ClassicalInvolution.Asc77.T3CII
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.Thompson.mem_normalizer_of_conjSub_le {A : Subgroup G} {g : G} (h : conjSub g A ≤ A) :
+    g ∈ Subgroup.normalizer (A : Set G) := by
+  have hcard : Nat.card (conjSub g A) = Nat.card A :=
+    Subgroup.card_map_of_injective (MulAut.conj g).injective
+  exact mem_normalizer_iff_conjSub_eq.mpr (Subgroup.eq_of_le_of_card_ge h (by rw [hcard]))
+
+end CFSG.ClassicalInvolution.Asc77.T3CII
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem exists_isSylow2In [Finite G] (K : Subgroup G) : ∃ R : Subgroup G, IsSylow2In R K := by
+  obtain ⟨R, hR, -⟩ := IsSylow2In.exists_ge (P := K) (T := ⊥) IsPGroup.of_bot bot_le
+  exact ⟨R, hR⟩
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem e15i_central {K : Subgroup G} {z x : G} (hz : IsUniqueInvolution K z)
+    (hx : x ∈ K) : x * z = z * x := by
+  have hc := hz.conj x
+  rw [mem_normalizer_iff_conjSub_eq.mp (Subgroup.le_normalizer hx)] at hc
+  have h1 : x * z * x⁻¹ = z := hc.eq hz
+  calc x * z = (x * z * x⁻¹) * x := by group
+    _ = z * x := by rw [h1]
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Asc77.T3
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected
+variable {G : Type} [Group G]
+
+public theorem conjSub_pairNormalizers' (h : G) (K J : Subgroup G) (zK zJ : G) :
+    conjSub h (pairNormalizers K J zK zJ) =
+      pairNormalizers (conjSub h K) (conjSub h J) (h * zK * h⁻¹) (h * zJ * h⁻¹) := by
+  unfold pairNormalizers
+  rw [AschTight.Sec7.conjSub_sup_eq, T3CII.late_conjSub_infE, T3CII.late_conjSub_infE, conjSub_normalizer', conjSub_closure_pair]
+
+end CFSG.ClassicalInvolution.Asc77.T3

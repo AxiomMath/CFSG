@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.StructureAuxModel
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupGlobal
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -105,8 +106,8 @@ theorem projIn_fittingSubgroupOf_le (hL : IsDirectProduct S L) {J : Subgroup Γ}
     projIn S J (CFSG.fittingSubgroupOf L) ≤ CFSG.fittingSubgroupOf J := by
   have hFL : CFSG.fittingSubgroupOf L ≤ L := Subgroup.map_subtype_le _
   refine le_fittingSubgroupOf_of_nilpotent (projIn_le J _) ?_
-    (isNilpotent_projIn hL hJ hFL (isNilpotent_fittingSubgroupOf _))
-  refine le_normalizer_of_conj_mem fun c hc z hz => ?_
+    (isNilpotent_projIn hL hJ hFL (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _))
+  refine le_normalizer_of_forall_conj fun c hc z hz => ?_
   exact projIn_conj_mem hL hJ (Y := L) (X := CFSG.fittingSubgroupOf L)
     (fun y hy x hx => fittingSubgroupOf_conj_mem hy hx) c (le_projIn_self hL hJ hc) z hz
 

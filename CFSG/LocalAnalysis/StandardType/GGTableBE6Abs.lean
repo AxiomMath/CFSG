@@ -38,7 +38,7 @@ private theorem conj_mem_diag_of_mem_torusPow
     MulAut.conj v ∈ (rootDiagAutHom .E6 K).range := by
   obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (mem_torusPow.mp hv).1
   have hmem : rootDiagUnit .E6 a ∈ adjointGroup .E6 K :=
-    CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (by rw [← ha]; exact (mem_torusPow.mp hv).1)
   have hv' : v = ⟨rootDiagUnit .E6 a, hmem⟩ := Subtype.ext ha
   rw [hv']

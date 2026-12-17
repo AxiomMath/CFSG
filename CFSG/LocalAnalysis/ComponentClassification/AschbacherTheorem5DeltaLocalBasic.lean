@@ -128,7 +128,7 @@ theorem lemma_6_5_one (hC : Counterexample G D r Abar) {g : G}
       exact h1
     have hcen := Strong.bar_factor_le_centralizer hC.hyp (Ne.symm hji)
     have : Group.IsPerfect (K l) := component_perfect (hK l).1
-    have : Nontrivial (K l) := (K l).nontrivial_iff_ne_bot.mpr (component_ne_bot (hK l).1)
+    have : Nontrivial (K l) := (K l).nontrivial_iff_ne_bot.mpr (LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top (hK l).1)
     apply Group.IsPerfect.not_isMulCommutative (K l)
     refine ⟨⟨fun x y => Subtype.ext ?_⟩⟩
     exact ((Subgroup.mem_centralizer_iff.mp (hcen (hKAj x.2))) y (hKA y.2)).symm

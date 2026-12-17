@@ -38,7 +38,7 @@ theorem closureTop_of_PSL {G : Type} [Group G] {n : ℕ} {K : Type} [Field K] [F
 theorem not_uniqueFour_of_statedPSL {G : Type} [Group G] [Finite G] (hS : Standing4 G) {n f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel G .PSL n 2 f) : ¬ uniqueFourUnique G := by
   obtain ⟨-, K, hK, hKfin, hcard, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.LocalAnalysis.RankThreeUC.charP_two_of_card hcard
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   exact not_uniqueFour_of_closureTop hS
     (closureTop_of_PSL
       (e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj n K).symm))

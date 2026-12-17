@@ -172,19 +172,19 @@ theorem cfgOf_eq_mA_or_mB_of_autOrder {G : Type} [Group G]
   have hautm : ∀ m : Fin 7 → Bool, (m = mA ∨ m = mB ∨ m = mC ∨ m = mD ∨ m = mE) →
       (cfgOf Γ).1 = m → autOrder (Bt b z) = 96 * lineCount m := by
     intro m hm hcm
-    rw [haut, hcard, hOm m hcm, Set.ncard_coe_finset, vecCount m hm]
+    rw [haut, hcard, hOm m hcm, Set.ncard_coe_finset, Certificates.vecCount m hm]
     ring
   rcases cfgOf_good hyp with hA | ⟨hB, -⟩ | ⟨hC, -⟩ | hD | hE
   · exact Or.inl hA
   · exact Or.inr hB
   · have := hautm mC (by simp) hC
-    rw [lineCount_mC] at this
+    rw [Certificates.Kernel.C899051.lineCount_mC] at this
     omega
   · have := hautm mD (by simp) hD
-    rw [lineCount_mD] at this
+    rw [Certificates.Kernel.C899051.lineCount_mD] at this
     omega
   · have := hautm mE (by simp) hE
-    rw [lineCount_mE] at this
+    rw [Certificates.Kernel.C899051.lineCount_mE] at this
     omega
 
 theorem cvG_conj_eq_vecElt {G : Type} [Group G] [Finite G] {b : G} {K : Subgroup G}
@@ -328,7 +328,7 @@ theorem ggQ2_false_of_conj_mem_ggAutDispl
     congrArg Subtype.val (hBstar.2.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hBsC hBstar.1 hDJ.1
-      (GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.1.1)
+      (ggInnerDiagOn_le_normalizer hS.1.2.2.1.1)
   have hJL : J ≤ L := hDJ.1.2.2.2.2.2.1.1.trans inf_le_left
   have hgL : g * x * g⁻¹ ∈ L := hJL (ggAutDispl_le_inf hBsJ hg).2
   rcases hT with ⟨e, he⟩ | ⟨e, he⟩
@@ -353,7 +353,7 @@ theorem ggQTwoLemma895Prime_of_lBalance
     congrArg Subtype.val (hBstar.2.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hBsC hBstar.1 hDJ.1
-      (GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.1.1)
+      (ggInnerDiagOn_le_normalizer hS.1.2.2.1.1)
   have hpJ : p ∣ Nat.card J :=
     @dvd_card_of_two_le_card_ggAutDispl G _ _ p ⟨hprime⟩ Bs J hBstar.2.1 hBsJ h2
   have hAJ : ggAutomizer J Bs ≠ ⊥ := ne_bot_of_two_le_card_ggAutDispl h2
@@ -362,7 +362,7 @@ theorem ggQTwoLemma895Prime_of_lBalance
   refine mem_ggAutomizer_iff.mpr ⟨g, ?_, hgN, hgφ⟩
   by_cases hDg : D.map (MulAut.conj g).toMonoidHom = D
   · exact ggQ2_normalizer_inf_le_of_dvd hLB hpJ hS.1 hAJ hK1
-      ⟨hgN, mem_normalizer_iff_map_conj.mpr hDg⟩
+      ⟨hgN, sz32b_mem_normalizer_iff_map.mpr hDg⟩
   · exfalso
     have hgu : g * (u : G) * g⁻¹ ∈ Subgroup.zpowers (u : G) := by
       have hmem : (φ u : G) ∈ Subgroup.zpowers (u : G) := by

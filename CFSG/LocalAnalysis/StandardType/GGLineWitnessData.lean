@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGP3LineGlue
 public import CFSG.LocalAnalysis.StandardType.GGLatticeWitness
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -36,26 +39,6 @@ private theorem lwl_hX_symm {Λ Λ' : Type} (e : Λ ≃ Λ')
   rw [show Option.map e (Option.map e.symm i) = i from by simp,
     show Option.map e (Option.map e.symm j) = j from by simp] at h
   exact h.symm
-
-private theorem lwl_pair_comp {Λ Λ' : Type} [Fintype Λ] [Fintype Λ']
-    (e : Λ ≃ Λ') {X : Matrix (Option Λ) (Option Λ) ℤ}
-    {X' : Matrix (Option Λ') (Option Λ') ℤ}
-    (hX : ∀ i j, X' (Option.map e i) (Option.map e j) = X i j)
-    (c : Option Λ → ℤ) (ρ : Option Λ → ℤ) :
-    (∑ i' : Option Λ', c ((Equiv.optionCongr e).symm i') *
-        ∑ j' : Option Λ', X' i' j' * ρ ((Equiv.optionCongr e).symm j'))
-      = ∑ i : Option Λ, c i * ∑ j : Option Λ, X i j * ρ j := by
-  rw [← Equiv.sum_comp (Equiv.optionCongr e)
-    (fun i' : Option Λ' => c ((Equiv.optionCongr e).symm i') *
-      ∑ j' : Option Λ', X' i' j' * ρ ((Equiv.optionCongr e).symm j'))]
-  refine Finset.sum_congr rfl (fun i _ => ?_)
-  rw [Equiv.symm_apply_apply]
-  congr 1
-  rw [← Equiv.sum_comp (Equiv.optionCongr e)
-    (fun j' : Option Λ' =>
-      X' (Equiv.optionCongr e i) j' * ρ ((Equiv.optionCongr e).symm j'))]
-  refine Finset.sum_congr rfl (fun j _ => ?_)
-  rw [Equiv.symm_apply_apply, Equiv.optionCongr_apply, Equiv.optionCongr_apply, hX i j]
 
 theorem ggLineTest_of_equiv {Λ Λ' : Type} [Fintype Λ] [DecidableEq Λ] [Fintype Λ']
     [DecidableEq Λ'] (e : Λ ≃ Λ') {X : Matrix (Option Λ) (Option Λ) ℤ}
@@ -187,7 +170,7 @@ theorem ggLineTest_of_data {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ) (k : Fin n
     have hdiv12 : (2 * s : ℤ) ∣ 12 := Int.dvd_of_emod_eq_zero h12
     have hp12 : (p : ℤ) ∣ 12 := dvd_trans hdvd hdiv12
     have hp12' : p ∣ 12 := by exact_mod_cast hp12
-    exact lw_prime_not_dvd_12 hp h5 hp12'
+    exact not_dvd_twelve_of_five_le hp h5 hp12'
   let m : ℕ := ((a₀ : ZMod p) * ((2 * s : ℤ) : ZMod p)⁻¹).val
   have hm : ((m : ℕ) : ZMod p) = (a₀ : ZMod p) * ((2 * s : ℤ) : ZMod p)⁻¹ :=
     ZMod.natCast_zmod_val _
@@ -341,4 +324,4 @@ theorem ggLineTest_of_data {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ) (k : Fin n
       exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp hzero
     have h12' : ggLWminors Ul (l ++ [0]) ∣ 12 :=
       Nat.dvd_iff_mod_eq_zero.mpr (hlinemin l hlR)
-    exact lw_prime_not_dvd_12 hp h5 (dvd_trans hmin_dvd h12')
+    exact not_dvd_twelve_of_five_le hp h5 (dvd_trans hmin_dvd h12')

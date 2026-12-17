@@ -38,7 +38,7 @@ theorem matActProp_of (h310chi : Stroth310ChiStatement) (h52a : Stroth52aStateme
     (eN : ↥(deltaSub hS t) →ₗ[K] (Fin 2 → L₄)) ∘ₗ T ∘ₗ
       (eN.symm : (Fin 2 → L₄) →ₗ[K] ↥(deltaSub hS t)) with hT'
   have hT'app : ∀ f : ↥(deltaSub hS t), T' (eN f) = eN (T f) := fun f => by
-    simp only [hT', LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+    simp only [hT', LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
   have hT'eq : ∀ h x, T' (fun i => ρ₄ h (x i)) = fun i => ρ₄ h (T' x i) := by
     intro h x
@@ -47,7 +47,7 @@ theorem matActProp_of (h310chi : Stroth310ChiStatement) (h52a : Stroth52aStateme
   have hEnd' : ∀ U : L₄ →ₗ[K] L₄, (∀ h y, U (ρ₄ h y) = ρ₄ h (U y)) →
       ∃ c : K, U = c • LinearMap.id := fun U hU =>
     hEnd4 U fun x => LinearMap.ext fun y => by
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, hU]
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, hU]
   obtain ⟨A, hA⟩ := exists_eq_matAct_of_commute ρ₄ hEnd' T' hT'eq
   refine ⟨A, fun x hx hzx => ?_⟩
   rw [← hTΔ x hx hzx, ← hT'app, hA]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarCent
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -41,7 +43,7 @@ theorem sq_card_dvd_of_wreath {t : X} {A : Subgroup X} {m : ℕ} (hm : 4 ≤ m)
   have hKK' : K ≤ centralizer (K' : Set X) := Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc
   have eK' : K' ≃* alternatingGroup (Fin m) :=
     (K.equivMapOfInjective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective).symm.trans eK
-  have hcen : center K = ⊥ := center_eq_bot_of_alt hm eK
+  have hcen : center K = ⊥ := center_eq_bot_of_mulEquiv_alt hm eK
   have hcomm : ∀ (a : K) (b : K'), Commute (K.subtype a) (K'.subtype b) := fun a b =>
     (mem_centralizer_iff.1 (hKK' a.2) b b.2).symm
   let Φ := K.subtype.noncommCoprod K'.subtype hcomm
@@ -62,8 +64,8 @@ theorem sq_card_dvd_of_wreath {t : X} {A : Subgroup X} {m : ℕ} (hm : 4 ≤ m)
     have hb : (b : X) = 1 := by simpa using hab'
     exact Prod.ext rfl (Subtype.ext hb)
   have := Subgroup.card_dvd_of_injective Φ hΦ
-  rwa [Nat.card_prod, card_eq_of_equiv_alt (by omega) eK,
-    card_eq_of_equiv_alt (by omega) eK'] at this
+  rwa [Nat.card_prod, card_of_alt (by omega) eK,
+    card_of_alt (by omega) eK'] at this
 
 omit [Finite X] in
 theorem card_eq_of_hnOutcome {t : X} (hHN : HNOutcome t) :
@@ -90,7 +92,7 @@ theorem shapeTwo_dichotomy_thirteen (htri : ExactShapeTrichotomy)
       S₀.card = 3 ∧ S₁.card = 4 ∧ S₀ ⊆ S₁ :=
     ⟨{0, 1, 2}, {0, 1, 2, 3}, by decide, by decide, by decide⟩
   have hex : ExactShape z L 13 := exactShape_of_setting h d T.card
-  have hK := isKGroupCat_of_kProper h.std.kProper
+  have hK := EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper h.std.kProper
   have ht₁ : z ∈ centralizer (corr (X := G) e (altSub S₁) : Set G) :=
     t_mem_centralizer_corr (X := G) e hex (altSub S₁)
   have hsec₁ := exactShape_section_root hex e (by omega) (by omega) ht₁
@@ -156,7 +158,7 @@ theorem false_of_outer_of_shapeTwo (h : Setting G L n) (S : Sylow 2 (centralizer
         _ = z * (k⁻¹ * c * k) := by group
     have h1 : k⁻¹ * c * k ∈ L ⊔ centralizer (L : Set G) :=
       sup_le_sup_left d.le L (hle hc')
-    have hkK' : k ∈ L ⊔ centralizer (L : Set G) := mem_sup_right hkK
+    have hkK' : k ∈ L ⊔ centralizer (L : Set G) := Subgroup.mem_sup_right hkK
     have := mul_mem (mul_mem hkK' h1) (inv_mem hkK')
     simpa [mul_assoc] using this
   obtain ⟨u, hu, huQ, hsq | hsq⟩ := exists_outer_sq_eq h d hQ2 hO

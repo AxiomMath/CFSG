@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinGlue
 public import CFSG.GH74.KGroups.CoverEven
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,37 +12,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.GH74.Uniqueness.Bender FinGlue
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 
 namespace FinBen
-
-theorem isSolvable_sup {G : Type*} [Group G] {N T : Subgroup G}
-    (hTN : T ≤ normalizer (N : Set G)) (hN : Group.IsSolvable N) (hT : Group.IsSolvable T) :
-    Group.IsSolvable ↥(N ⊔ T) := by
-  set V := N ⊔ T
-  have hNV : N ≤ V := le_sup_left
-  have hTV : T ≤ V := le_sup_right
-  have hVN : V ≤ normalizer (N : Set G) := sup_le le_normalizer hTN
-  have : (N.subgroupOf V).Normal := (normal_subgroupOf_iff_le_normalizer hNV).mpr hVN
-  set π := QuotientGroup.mk' (N.subgroupOf V)
-  set f : T →* V ⧸ N.subgroupOf V := π.comp (inclusion hTV)
-  have hf : Function.Surjective f := by
-    intro q
-    obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    have hv : (v : G) ∈ ((T ⊔ N : Subgroup G) : Set G) := by
-      rw [sup_comm]
-      exact v.2
-    rw [coe_mul_of_left_le_normalizer_right T N hTN] at hv
-    obtain ⟨t, ht, n, hn, htn⟩ := hv
-    refine ⟨⟨t, ht⟩, ?_⟩
-    change π (inclusion hTV ⟨t, ht⟩) = π v
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, mem_subgroupOf]
-    have h : ((inclusion hTV ⟨t, ht⟩)⁻¹ * v : V) = (t⁻¹ * v : G) := rfl
-    rw [h, ← htn, inv_mul_cancel_left]
-    exact hn
-  have hNVsol : Group.IsSolvable (N.subgroupOf V) :=
-    Group.isSolvable_of_isSolvable_injective (f := (subgroupOfEquivOfLe hNV).toMonoidHom)
-      (subgroupOfEquivOfLe hNV).injective
-  have hQsol : Group.IsSolvable (V ⧸ N.subgroupOf V) := Group.isSolvable_of_surjective hf
-  refine Group.isSolvable_of_ker_le_range (N.subgroupOf V).subtype π ?_
-  rw [QuotientGroup.ker_mk', range_subtype]
 
 
 theorem isSolvable_centralizer {K : Type} [Group K] [Finite K] {n i e : ℕ}
@@ -63,7 +33,7 @@ theorem isSolvable_centralizer {K : Type} [Group K] [Finite K] {n i e : ℕ}
     exact ((Commute.refl g).zpow_zpow i j).eq
   have hBsol : Group.IsSolvable ↥(borel (Q : Subgroup K)) := by
     rw [← hc.sup_eq]
-    exact isSolvable_sup inf_le_left hQsol hDsol
+    exact RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer inf_le_left hQsol hDsol
   have hy1 : zpowers y ≠ ⊥ := fun hb => by
     rw [zpowers_eq_bot] at hb
     rw [hb, orderOf_one] at hy

@@ -71,15 +71,6 @@ section Cases
 
 variable {G : Type} [Group G] [Finite G] {T M V U L : Subgroup G}
 
-theorem psl_two_seven_of_psl_three_two {X : Type} [Group X]
-    (h : LowTwoRank.StatedClassicalModel X .PSL 3 2 1) :
-    LowTwoRank.StatedClassicalModel X .PSL 2 7 1 := by
-  have hmem : (LowTwoRank.StatedLieTag.PSL) ∈ CFSG.Blueprint.classicalTags := by decide
-  rcases CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism X
-      (Or.inl ⟨hmem, h⟩) with ⟨-, h7⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · exact h7
-  all_goals exact absurd h0 (by decide)
-
 theorem isFermatOrMersennePrime_seven : Ch1.IsFermatOrMersennePrime 7 :=
   ⟨by norm_num, Or.inr ⟨3, by norm_num, by norm_num⟩⟩
 

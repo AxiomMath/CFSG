@@ -19,7 +19,6 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CharacterTheory.Blocks.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Statements
@@ -58,6 +57,8 @@ import CFSG.GH74.Uniqueness.SU.KInputs2
 import CFSG.GH74.Uniqueness.SU.SU13TA1Class
 import CFSG.GH74.Uniqueness.SU.SU8Stmts
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -91,7 +92,7 @@ theorem mem_inf_zStar_kz_of_isConj_of_mem_cSec_of_even
         (CFSG.GH74.GLS.C3.Layer1.PumpCalc.bar x K) :=
       CFSG.GH74.GLS.C3.Layer1.PumpCalc.isComponent_bar (u := x) hKc
     obtain ⟨a, _ha, b, _hb, hab⟩ :=
-      CFSG.GH74.GLS.C3.Layer1.PumpRigid.exists_noncomm_of_isComponent
+      OddStandard.AltStdSec.exists_not_comm_of_isComponent
         (L := CFSG.GH74.GLS.C3.Layer1.PumpCalc.bar x K) hcomp
     obtain ⟨a0, ha0⟩ := CFSG.GH74.GLS.TwoThin.barMk_surjective (Y := Y) a
     obtain ⟨b0, hb0⟩ := CFSG.GH74.GLS.TwoThin.barMk_surjective (Y := Y) b
@@ -107,7 +108,7 @@ theorem mem_inf_zStar_kz_of_isConj_of_mem_cSec_of_even
   have hcy : y = c * x * c⁻¹ := hc.symm
   have hy2 : orderOf y = 2 := by
     rw [hcy]
-    exact (CFSG.GH74.GLS.Bg.Pu5.orderOf_conj_eq' c x).trans hx2
+    exact (ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq c x).trans hx2
   let Cx : Subgroup G := centralizer ({x} : Set G)
   let Zx : Subgroup G := zStar (Kz fullQ x)
   let W : Subgroup G := T ⊓ Zx
@@ -155,7 +156,7 @@ theorem mem_inf_zStar_kz_of_isConj_of_mem_cSec_of_even
       c * x * c⁻¹ ∈ centralizerSection (CFSG.GH74.GLS.Stage1.Thm3.Sec4.cmap c (Kz fullQ x))
         (pPrimeCoreOf 2 (CFSG.GH74.GLS.Stage1.Thm3.Sec4.cmap c (Kz fullQ x)))
     exact ⟨CFSG.GH74.GLS.Bg.Pu5.conj_mem_cmap' hxZ.1 c,
-      CFSG.GH74.GLS.Bg.Pu5.conj_mem_cSec_cmap hxZ.2 c⟩
+      IVK.Lifted.mem_cSec_cmap hxZ.2 c⟩
   have hny : (RigidSet fullQ y).ncard = (RigidSet fullQ x).ncard := by
     rw [hcy]
     exact ncard_rigidSet_conj (Q := fullQ) (z := x) c
@@ -172,7 +173,7 @@ theorem mem_inf_zStar_kz_of_isConj_of_mem_cSec_of_even
   have hA2 : IsPGroup 2 ↥A := hT.isPGroup.to_inf_left
   have hACy : A ≤ Cy := inf_le_right
   obtain ⟨U, hU, hAU⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm4.P92.exists_sylow_ge (S := A) (C := Cy) hA2 hACy
+    ComponentClassification.AschbacherTheorem3.exists_isSylowOf_le (R := A) (L := Cy) hA2 hACy
   let V : Subgroup G := U ⊓ Zy
   have hV : CFSG.ABGLocalTools.IsSylowOf 2 V Zy :=
     CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer hU hZyle hCyNZ

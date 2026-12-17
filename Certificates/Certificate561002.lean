@@ -5,6 +5,7 @@ public import Certificates.Kernel.EvenBN.K561002
 public import Certificates.Kernel.EvenBN.Lists
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Certificate7050Base
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem prodEA_eq (c : Fin 5 → ZMod 2) : prodEA c = unpack 1755 11 (prodK c) �
 theorem model_eq : modelOK () = true := by
   unfold modelOK
   rw [← modelK]
-  refine all_congr_mem fun c _ => all_congr_mem fun j _ => ?_
+  refine CFSG.all_eq_of fun c _ => CFSG.all_eq_of fun j _ => ?_
   have hc : c.val < 9 := by omega
   have hj : 12 - j.val < 13 := by omega
   have ch : C (TitsH.S c.val) := allN_spec canH c.val hc
@@ -65,8 +66,5 @@ end CertificateChecks.Batch561002
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate561002 : Certificates.KappaLemmaA.check () = true := by
-  exact CertificateChecks.Batch561002.kappa_lemma_a_check_0
 
 end Certificates

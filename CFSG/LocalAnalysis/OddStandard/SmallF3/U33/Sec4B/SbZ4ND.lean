@@ -15,15 +15,6 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
 omit [Finite G] in
-private lemma comm_of_commutator_eq_one {a b : G} (h : a * b * a⁻¹ * b⁻¹ = 1) : a * b = b * a := by
-  have h1 : a * b * a⁻¹ = b := by
-    calc a * b * a⁻¹ = a * b * a⁻¹ * b⁻¹ * b := by group
-      _ = 1 * b := by rw [h]
-      _ = b := by group
-  calc a * b = a * b * a⁻¹ * a := by group
-    _ = b * a := by rw [h1]
-
-omit [Finite G] in
 private lemma inv_comm {a b : G} (h : a * b = b * a) : a⁻¹ * b = b * a⁻¹ := by
   have h2 : b * a⁻¹ = a⁻¹ * b := by
     calc b * a⁻¹ = a⁻¹ * (a * b) * a⁻¹ := by group
@@ -146,7 +137,7 @@ private theorem psi_exists :
       have h1 : (w : G) * t * (w : G)⁻¹ * t⁻¹ = 1 := by
         have hh := congrArg (fun z : ↥(ctxQ t tau x₁ x₂ rho) => (z : G)) h
         simpa [hφ w] using hh
-      have hwt : (w : G) * t = t * (w : G) := comm_of_commutator_eq_one h1
+      have hwt : (w : G) * t = t * (w : G) := Harada75.caseIa_comm_of_eq_one h1
       have h2 : (w : G) ∈ ctxWN t tau x₁ x₂ rho ⊓ centralizer ({t} : Set G) :=
         ⟨w.2, Subgroup.mem_centralizer_singleton_iff.mpr hwt⟩
       rwa [hw.toCtx4Z.ctxWN_inf_centralizer_t] at h2
@@ -197,7 +188,7 @@ private theorem psi_exists :
         have hh := congrArg (fun z : ↥(ctxQm t tau x₁ x₂ rho) => (z : G)) h
         rw [hψ w] at hh
         simpa using hh
-      have hwt : (w : G) * t = t * (w : G) := comm_of_commutator_eq_one h1
+      have hwt : (w : G) * t = t * (w : G) := Harada75.caseIa_comm_of_eq_one h1
       have h2 : (w : G) ∈ ctxWN t tau x₁ x₂ rho ⊓ centralizer ({t} : Set G) :=
         ⟨w.2, Subgroup.mem_centralizer_singleton_iff.mpr hwt⟩
       rwa [hw.toCtx4Z.ctxWN_inf_centralizer_t] at h2

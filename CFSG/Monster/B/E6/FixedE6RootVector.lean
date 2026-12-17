@@ -38,6 +38,7 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -330,11 +331,6 @@ theorem repPoint_mem_rootClass
 theorem rootInv_mem_rootClass :
     rootInv ∈ rootClass := IsConj.refl rootInv
 
-theorem mul_self_of_mem_rootClass
-    {q : stdGroup} (hq : q ∈ rootClass) : q * q = 1 := by
-  obtain ⟨g, rfl⟩ := (mem_rootClass_iff q).1 hq
-  exact rootMap_mul_self g
-
 theorem coe_rootVecOf_repPoint
     (i : Fin 5) :
     (rootVecOf (repPoint i) : V) = rootVec Tag.E6 K (repRootL i) := by
@@ -398,9 +394,9 @@ theorem form_a0_repRoot
 theorem hVec_sum_theta_ne_zero : ∑ j, ((theta j : ℤ) : K) • hVec Tag.E6 K j ≠ 0 := by
   intro h
   have h0 := congrArg (fun v : V => v (Sum.inl ⟨0, by decide⟩)) h
-  simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply, hVec,
+  simp only [FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, hVec,
     Finsupp.single_apply, Sum.inl.injEq, smul_eq_mul, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finsupp.coe_zero, Pi.zero_apply] at h0
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true, FunLike.coe_zero, Pi.zero_apply] at h0
   have h1 : ((theta ⟨0, by decide⟩ : ℤ) : K) = 1 := by
     rw [show theta ⟨0, by decide⟩ = 1 by decide, Int.cast_one]
   exact one_ne_zero (h1.symm.trans h0)

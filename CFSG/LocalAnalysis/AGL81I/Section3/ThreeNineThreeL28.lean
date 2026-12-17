@@ -5,6 +5,9 @@ public import CFSG.GH74.KGroups.L28
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.Groups.PSL2
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOrder
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineThreeFamilies
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -12,39 +15,6 @@ namespace CFSG.LocalAnalysis.AGL81I.Section3
 
 open CFSG.Open CFSG.Blueprint
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem perm_fin_nine_orderOf_ne_21 (σ : Equiv.Perm (Fin 9)) : orderOf σ ≠ 21 := by
-  intro h
-  have hl : σ.cycleType.lcm = 21 := by rw [Equiv.Perm.lcm_cycleType, h]
-  have hsum : σ.cycleType.sum ≤ 9 := by
-    rw [Equiv.Perm.sum_cycleType]
-    exact (Finset.card_le_univ _).trans_eq (Fintype.card_fin 9)
-  have hmem : ∀ n ∈ σ.cycleType, n = 3 ∨ n = 7 := by
-    intro n hn
-    have h1 : n ∣ 21 := h ▸ Equiv.Perm.dvd_of_mem_cycleType hn
-    have h2 : 2 ≤ n := Equiv.Perm.two_le_of_mem_cycleType hn
-    have h3 : n ≤ 9 := (Multiset.le_sum_of_mem hn).trans hsum
-    interval_cases n <;> omega
-  have h7 : 7 ∈ σ.cycleType := by
-    by_contra h7
-    have : σ.cycleType.lcm ∣ 3 := Multiset.lcm_dvd.mpr fun n hn => by
-      rcases hmem n hn with rfl | rfl
-      · exact dvd_rfl
-      · exact absurd hn h7
-    rw [hl] at this
-    norm_num at this
-  have h3 : 3 ∈ σ.cycleType := by
-    by_contra h3
-    have : σ.cycleType.lcm ∣ 7 := Multiset.lcm_dvd.mpr fun n hn => by
-      rcases hmem n hn with rfl | rfl
-      · exact absurd hn h3
-      · exact dvd_rfl
-    rw [hl] at this
-    norm_num at this
-  have h3' : 3 ∈ σ.cycleType.erase 7 := (Multiset.mem_erase_of_ne (by norm_num)).mpr h3
-  have he := Multiset.sum_erase h7
-  have hle := Multiset.le_sum_of_mem h3'
-  omega
 
 theorem exists_orderOf_eq_21_of_card_eq_63 {G : Type*} [Group G] [Finite G]
     (hG : Nat.card G = 63) : ∃ x : G, orderOf x = 21 := by
@@ -116,7 +86,7 @@ theorem false_of_threeNineHyp_L28 (h : ThreeNineHyp K E D X₁ 3 d)
   have hsimple : IsSimpleGroup ↥K :=
     CFSG.GF2Type.Smith1979.OmegaPlus.isSimpleGroup_of_mulEquiv_psl28 e2
   have hcard : Nat.card ↥K = 504 := by
-    rw [Nat.card_congr e2.toEquiv, CFSG.Walter.psl2_even_card (f := 3) (by norm_num)]
+    rw [Nat.card_congr e2.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 3) (by norm_num)]
     norm_num
   have hZ : Subgroup.center ↥K = ⊥ := by
     rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center ↥K) with h1 | h1
@@ -190,7 +160,7 @@ theorem false_of_threeNineHyp_L28 (h : ThreeNineHyp K E D X₁ 3 d)
     omega
   obtain ⟨y, hy⟩ := exists_orderOf_eq_21_of_card_eq_63 hYcard
   obtain ⟨e⟩ := CFSG.GH74.KGroups.L28.equiv_of_lieModel (K := ↥K) (Or.inl ⟨by decide, hK⟩)
-  apply perm_fin_nine_orderOf_ne_21 ((e (y : ↥K) : CFSG.GH74.KGroups.L28.QP.originalSubgroup) :
+  apply orderOf_ne_twentyOne ((e (y : ↥K) : CFSG.GH74.KGroups.L28.QP.originalSubgroup) :
     Equiv.Perm (Fin 9))
   rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, Subgroup.orderOf_coe, hy]
 

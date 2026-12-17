@@ -48,10 +48,6 @@ theorem torusElt_mem_adjointGroup (i : Fin Tag.G2.rank) (u : Kˣ) :
   parabolicSubgroup_le_adjointGroup Tag.G2 K {i}
     (torusGroup_le_parabolicSubgroup {i} (torusElt_mem_torusGroup i u))
 
-theorem cartan_c : ∑ j, Tag.G2.cartan i0 j * rC j = 1 := by decide
-
-theorem cartan_v : ∑ j, Tag.G2.cartan i0 j * rV j = 0 := by decide
-
 theorem cartan_b : ∑ j, Tag.G2.cartan i0 j * rB j = -1 := by decide
 
 theorem torus_conj_c (u : Kˣ) (s : K) :
@@ -101,7 +97,7 @@ theorem V_conj_z {v : C K} (hv : v ∈ V K) (hv1 : v ≠ 1) :
     · refine Subtype.ext ?_
       rw [coe_nf_V]
       have h1 : n * gX rC (1 : K) * n⁻¹ = gX rB 1 := by
-        rw [hn, weylElt_conj_gX i0 hrC 1, reflect_a_c']
+        rw [hn, NQCat.G2Rad.weyl_conj i0 hrC 1, RootData.G2.reflect_i0_rC]
       have h2 : d * gX rB (1 : K) * d⁻¹ = gX rB β := by
         rw [hd, torus_conj_b, mul_one]
         simp

@@ -6,15 +6,10 @@ public import CFSG.Sporadic.Mathieu.M22
 public meta import Certificates.Data.CFSGNative.H13.J4Local
 public meta import CFSG.Quasithin.H13.J4QuotGroup
 import Certificates.Data.CFSGNative.H13.J4Local
-public import Certificates.Certificate7012
-public import Certificates.Certificate7013
 public import Certificates.Certificate7014
-public import Certificates.Certificate7015
 public import Certificates.Certificate7016
-public import Certificates.Certificate7018
 public import CFSG.Quasithin.H13.J4M22Inputs
 public import Certificates.Certificate7027
-public import Certificates.Certificate3029
 
 public noncomputable section
 
@@ -96,9 +91,6 @@ theorem m22Rels_eq : Sporadic.m22Presentation.relatorLetters = m22Rels :=
 theorem genW_eq (i : ℕ) (hi : i < 2) :
     CFSG.Sporadic.Bridge.M22.genWord i = genW.getD i [] := by
   rcases (by omega : i = 0 ∨ i = 1) with rfl | rfl <;> rfl
-
-theorem m22Checks_eq : m22Checks = true :=
-  Certificates.certificate7027
 
 @[expose] def xyQ
     (i : ℕ) :
@@ -188,7 +180,7 @@ theorem m22Checks_spec :
     (∀ r ∈ m22Rels, CFSG.Sporadic.Bridge.wordProd abQ r ∈ Zq) ∧
       xq⁻¹ * CFSG.Sporadic.Bridge.wordProd abQ (genW.getD 0 []) ∈ Zq ∧
       yq⁻¹ * CFSG.Sporadic.Bridge.wordProd abQ (genW.getD 1 []) ∈ Zq := by
-  have h := m22Checks_eq
+  have h := Certificates.certificate7027
   simp only [m22Checks, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨fun r hr => ?_, ?_, ?_⟩
@@ -255,7 +247,7 @@ theorem relators_abBar :
 
 theorem genWord_letters (i : ℕ) (hi : i < 2) :
     ∀ l ∈ CFSG.Sporadic.Bridge.M22.genWord i, l.1 < Sporadic.m22Presentation.generatorCount := by
-  rw [CFSG.Sporadic.Bridge.M22.generatorCount_eq]
+  rw [TauCeti.Sporadic.m22Presentation_generatorCount]
   rcases (by omega : i = 0 ∨ i = 1) with rfl | rfl <;> decide
 
 theorem presToNative_genWord (i : ℕ) (hi : i < 2) :

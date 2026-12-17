@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.ElementCaseBp.BpTransport
 public import CFSG.HardMathSupport.Dickson.ElementCaseBp.FixedCommutator
 public import CFSG.HardMathSupport.Dickson.ElementCaseBp.LayerMap
 public import CFSG.HardMathSupport.Dickson.ElementCaseBp.LayerSup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,7 +26,7 @@ private theorem mem_range_conj_of_mem_sup_centralizer {G : Type*} [Group G] {K :
       exact ⟨_, rfl⟩
     · refine Subgroup.mem_map.mpr ⟨⟨t, Subgroup.centralizer_le_normalizer _ ht⟩,
         Subgroup.mem_comap.mpr ?_, rfl⟩
-      rw [(normalizerMonoidHom_eq_one_iff ⟨t, _⟩).mpr ht]
+      rw [(LocalAnalysis.SteinbergBV.rho_eq_one_iff ⟨t, _⟩).mpr ht]
       exact one_mem _
   obtain ⟨s, hs, hsg⟩ := hle hg
   have hsg' : s = ⟨g, hgN⟩ := Subtype.ext hsg
@@ -40,10 +41,6 @@ private theorem range_normal_of_commutator_mem_range {M D : Type*} [Group M] [Gr
     group
   rw [e]
   exact mul_mem (h g n) hn
-
-private theorem coe_commutatorElement_subgroup {G : Type*} [Group G] {H : Subgroup G}
-    (a b : H) : ((⁅a, b⁆ : H) : G) = ⁅(a : G), (b : G)⁆ := by
-  simp [commutatorElement_def]
 
 private theorem commutator_eq_bot_of_three_subgroups {Y : Type*} [Group Y]
     {A₁ A₃ Pl Pc : Subgroup Y} (h1 : A₁ ≤ Pl) (hPP : ⁅Pc, Pl⁆ = ⊥) (h13 : ⁅A₁, A₃⁆ ≤ Pc)
@@ -102,22 +99,8 @@ private theorem commutator_le_centralizer_of_images {Z : Type*} [Group Z] {K L O
         O.subgroupOf (Subgroup.normalizer (K : Set Z))⁆ :=
     Subgroup.commutator_mem_commutator (Subgroup.mem_subgroupOf.mpr hl)
       (Subgroup.mem_subgroupOf.mpr ho)
-  have := (normalizerMonoidHom_eq_one_iff _).mp (MonoidHom.mem_ker.mp (hker hmem))
-  rwa [coe_commutatorElement_subgroup] at this
-
-private theorem isPComponent_subgroupOf_of_le {Z : Type*} [Group Z] [Finite Z] {p : ℕ}
-    [Fact p.Prime] {L M C : Subgroup Z} (hLM : L ≤ M) (hMC : M ≤ C)
-    (hL : CFSG.IsPComponent p (L.subgroupOf C)) : CFSG.IsPComponent p (L.subgroupOf M) := by
-  have hLC : L ≤ C := hLM.trans hMC
-  obtain ⟨hsub, hres, hqs⟩ :=
-    (CFSG.ComponentClassification.CatalogueBPrimeJoin.pComponent_subgroupOf_iff p L C hLC).mp hL
-  refine (CFSG.ComponentClassification.CatalogueBPrimeJoin.pComponent_subgroupOf_iff p L M
-    hLM).mpr ⟨?_, hres, hqs⟩
-  have h := Subgroup.IsSubnormal.comap (Subgroup.inclusion hMC) hsub
-  have e : (L.subgroupOf C).comap (Subgroup.inclusion hMC) = L.subgroupOf M := by
-    ext m
-    simp [Subgroup.mem_subgroupOf]
-  rwa [e] at h
+  have := (LocalAnalysis.SteinbergBV.rho_eq_one_iff _).mp (MonoidHom.mem_ker.mp (hker hmem))
+  rwa [coe_commutatorElement'] at this
 
 private theorem commutator_le_centralizer_of_normal_range {Z : Type*} [Group Z] [Finite Z]
     {p : ℕ} [Fact p.Prime] {K C L E : Subgroup Z} [E.Normal] (hLC : L ≤ C)
@@ -135,7 +118,7 @@ private theorem commutator_le_centralizer_of_normal_range {Z : Type*} [Group Z] 
   have hLN : L ≤ Subgroup.normalizer (K : Set Z) := hLE.trans hEN
   have hOC : (CFSG.pPrimeCore p ↥C).map C.subtype ≤ C := Subgroup.map_subtype_le _
   have hLMcomp : CFSG.IsPComponent p (L.subgroupOf (C ⊓ E)) :=
-    isPComponent_subgroupOf_of_le hLM hMC hL
+    ComponentClassification.CatalogueBPrimeJoin.pComponent_subgroupOf_of_le hLM hMC hL
   have hLMlayer : L.subgroupOf (C ⊓ E) ≤ CFSG.pLayer ↥(C ⊓ E) p := le_sSup hLMcomp
   have hA1 : ∀ (a : ↥(Subgroup.normalizer (K : Set Z))), (a : Z) ∈ L →
       Subgroup.normalizerMonoidHom K a ∈ (CFSG.pLayer ↥D p).map D.subtype := by
@@ -161,7 +144,7 @@ private theorem commutator_le_centralizer_of_normal_range {Z : Type*} [Group Z] 
     intro a b ha hb
     have hc : ((⁅a, b⁆ : ↥(Subgroup.normalizer (K : Set Z))) : Z) ∈
         ⁅L, (CFSG.pPrimeCore p ↥C).map C.subtype⁆ := by
-      rw [coe_commutatorElement_subgroup]
+      rw [coe_commutatorElement']
       exact Subgroup.commutator_mem_commutator ha hb
     have hcO := hOcomm hc
     have hcE := hLOE hc
@@ -241,7 +224,7 @@ private theorem exists_normal_range_hom {Z : Type*} [Group Z] {K E : Subgroup Z}
     ⟨hc, hKE hcK⟩
   refine ⟨⟨_, hcM⟩, ?_⟩
   apply Subtype.ext
-  rw [coe_commutatorElement_subgroup d₁ d₂]
+  rw [coe_commutatorElement' d₁ d₂]
   show Subgroup.normalizerMonoidHom K ⟨_, hMN hcM⟩ = ⁅(d₁ : MulAut ↥K), (d₂ : MulAut ↥K)⁆
   have e : (⟨((⁅k₁, k₂⁆ : ↥K) : Z), hcK⟩ : ↥K) = ⁅k₁, k₂⁆ := rfl
   rw [normalizerMonoidHom_of_mem hcK, e, map_commutatorElement, hk₁, hk₂]
@@ -271,10 +254,10 @@ theorem commutator_le_centralizer_of_mem_normalizer {Z : Type} [Group Z] [Finite
   have hb : ∀ q : ↥K ⧸ Subgroup.center ↥K, b * ι q * b⁻¹ ∈ ι.range := by
     intro q
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
-    rw [hι_apply, mul_conj_mul_inv, ← hι_apply]
+    rw [hι_apply, Fischer.mul_conj_mul_inv, ← hι_apply]
     exact ⟨_, rfl⟩
   have hbp : b ^ p = 1 := by
-    rw [hb_def, ← map_pow, normalizerMonoidHom_eq_one_iff]
+    rw [hb_def, ← map_pow, LocalAnalysis.SteinbergBV.rho_eq_one_iff]
     exact Subgroup.center_le_centralizer _ (by simpa using hxc)
   have hBD := commutator_pLayer_pPrimeCore_eq_bot_of_simpleBp (Fact.out) hB ι hι_inj b hb hbp
   obtain ⟨ψ, hψ, hψn⟩ := exists_normal_range_hom hxK hKE hEsup ι hι_range b hb_def

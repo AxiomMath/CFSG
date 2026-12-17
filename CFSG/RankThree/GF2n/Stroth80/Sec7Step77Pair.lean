@@ -82,7 +82,7 @@ theorem step77FromOneNotCentre_of_inputs (h71 : Stroth71Statement)
   have hyV : conjSubgroup y (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
     ((congrArg (conjSubgroup y) hZu).symm.trans hconj.symm).trans hZu'
   have hyN : y ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp hyV
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hyV
   have h1 : ⁅y, v⁆ ∈ Vt M (LB M Q B) B Z t := by
     have h2 : y * v * y⁻¹ ∈ Vt M (LB M Q B) B Z t := (Subgroup.mem_normalizer_iff.mp hyN v).mp hv
     have e : ⁅y, v⁆ = (y * v * y⁻¹) * v⁻¹ := rfl

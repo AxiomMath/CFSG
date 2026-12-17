@@ -6,6 +6,8 @@ public import CFSG.Sporadic.J4.QT2AMod
 public import CFSG.Sporadic.J4.QT2LocFiveProofBase
 public import CFSG.Sporadic.J4.QT2LocCntProofBase
 public import CFSG.Sporadic.J4.QT2LocHGen
+import CFSG.Shared.Certificates.Kernel.J4Q.C4027I
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 @[expose] public section
 
@@ -241,9 +243,6 @@ theorem card_X0Sub (hM : MatFacts) : Nat.card X0Sub = 6720 := by
   rw [← Nat.card_congr (Equiv.ofBijective f hbij)]
   simp
 
-theorem gen5_eq_xJ {k : ℕ} (hk : k < 3) : QT2A.gen5 k = xJ k := by
-  simp [QT2A.gen5, hk]
-
 theorem wordProd_gen5_xJ : ∀ w : List ℤ, (∀ l ∈ w, l ∈ letters) →
     wordProd QT2A.gen5 w = wordProd xJ w
   | [], _ => rfl
@@ -255,7 +254,7 @@ theorem wordProd_gen5_xJ : ∀ w : List ℤ, (∀ l ∈ w, l ∈ letters) →
     rw [ih]
     congr 1
     simp only [letters, List.mem_cons, List.not_mem_nil, or_false] at hl
-    rcases hl with rfl | rfl | rfl | rfl | rfl | rfl <;> simp [gen5_eq_xJ]
+    rcases hl with rfl | rfl | rfl | rfl | rfl | rfl <;> simp [Quasithin.J4M2.gen5_eq_xJ]
 
 theorem el5_fiveWord : QT2A.el5 fiveWord = fiveElt :=
   wordProd_gen5_xJ fiveWord fiveWord_letters
@@ -291,16 +290,9 @@ theorem x0Gen_comm (hM : MatFacts) {i : ℕ} (hi : i < 16) :
     exact (Commute.inv_left (show Commute (x0Gen (i - 8)) fiveElt from
       x0Gen_comm_lt hM (by omega)))
 
-theorem closure_le_centralizer_of_comm {G : Type*} [Group G] {S : Set G} {x : G}
-    (h : ∀ s ∈ S, s * x = x * s) : Subgroup.closure S ≤ Subgroup.centralizer ({x} : Set G) := by
-  rw [Subgroup.closure_le]
-  intro s hs
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-  exact h s hs
-
 theorem X0Sub_le_centralizer (hM : MatFacts) :
     X0Sub ≤ Subgroup.centralizer ({fiveElt} : Set J) :=
-  closure_le_centralizer_of_comm (by
+  Quasithin.Fan86.closure_le_centralizer (by
     rintro _ ⟨i, hi, rfl⟩
     exact x0Gen_comm hM hi)
 
@@ -451,7 +443,7 @@ theorem wfRows_of {X : Array V2} (hs : X.size = 112) (hw : ∀ x ∈ X, x.wf = t
 private theorem inv_facts : x0Invs.length = 91 ∧ ∀ M ∈ x0Invs,
     (∃ i, ∃ (h : i < x0ConjT.mats.size), eqRows M x0ConjT.mats[i] = true) ∨
       (∃ i, ∃ (h : i < x0ConjZ.mats.size), eqRows M x0ConjZ.mats[i] = true) := by
-  have h := chkX0Invs_true
+  have h := CertificateChecks.KernelJ4Q.x0invs_ok
   unfold chkX0Invs at h
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, Bool.or_eq_true,
     Array.any_eq_true] at h

@@ -36,9 +36,9 @@ theorem lemma2_4_23_five_of (E : Lin2Hyp) (hexam : Lemma2_4_23_five_exam)
         conjR (L ⊓ Subgroup.centralizer ({s} : Set G)) x := hRsLs.trans le_sup_left
   have hRsTs : thompsonJ S ⊓ Subgroup.centralizer ({s} : Set G) ≤
       T ⊓ Subgroup.centralizer ({s} : Set G) :=
-    inf_le_inf_right _ ((thompsonJ_le_self S).trans hcfg.S_le_T)
+    inf_le_inf_right _ ((Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T)
   have hRs2 : IsPGroup 2 (thompsonJ S ⊓ Subgroup.centralizer ({s} : Set G) : Subgroup G) :=
-    hcfg.S_isPGroup.to_le (inf_le_left.trans (thompsonJ_le_self S))
+    hcfg.S_isPGroup.to_le (inf_le_left.trans (Setup.Campbell.thompsonJ_le_self' S))
   have hRscard : Nat.card (thompsonJ S ⊓ Subgroup.centralizer ({s} : Set G) : Subgroup G) =
       2 ^ (4 * (n / 2)) := by
     rw [(E.card_R_inf_centralizer hcfg hs hsR hs2).2 hc]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankProj
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -15,7 +16,7 @@ theorem two_le_pRank_of_hom {H G : Type*} [Group H] [Group G] [Finite G] {p : �
     [Fact p.Prime] (f : H →* G) {x y : H} (hx : x ^ p = 1) (hy : y ^ p = 1)
     (hxy : Commute x y) (hx1 : f x ≠ 1) (hy1 : ∀ n : ℕ, f (x ^ n) ≠ f y) :
     2 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) :=
-  CFSG.QuasithinUnique.Lin2.OddRank.two_le_pRank_of_gens (x := f x) (y := f y)
+  SectionRank.two_le_pRank_top_of_commute (x := f x) (y := f y)
     (by rw [← map_pow, hx, map_one]) (by rw [← map_pow, hy, map_one]) (hxy.map f) hx1
     (fun n h => hy1 n (by rw [map_pow]; exact h))
 
@@ -140,7 +141,7 @@ theorem two_le_pRank_sp4 [Finite K] {p : ℕ} [hp : Fact p.Prime]
     rintro rfl
     rw [orderOf_one] at hg
     exact hp.out.one_lt.ne hg
-  refine CFSG.QuasithinUnique.Lin2.OddRank.two_le_pRank_of_gens (x := lam 0 g) (y := lam 1 g)
+  refine SectionRank.two_le_pRank_top_of_commute (x := lam 0 g) (y := lam 1 g)
     ?_ ?_ (commute_lam_lam (by decide) g g) ?_ ?_
   · rw [← map_pow, ← hg, pow_orderOf_eq_one, map_one]
   · rw [← map_pow, ← hg, pow_orderOf_eq_one, map_one]

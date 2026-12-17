@@ -37,7 +37,7 @@ theorem rows_of_irr_F4
       (Subgroup.normalizer (autOn (fsuL0 T L) (fsuV T I) : Set (MulAut ↥(fsuV T I)))) A
     rw [hL0']
     exact B6.exists_isFFStarOffender hFF
-  have hV2 := mul_self_eq_one_of_isElemAbelian hV
+  have hV2 := LocalAnalysis.UniquenessCase.PartTwo.Small.s1667_kgl2_mul_self_eq_one hV
   have hVsq : ∀ v : ↥(fsuV T I), v ^ 2 = 1 := fun v => by rw [sq]; exact hV2 v
   have hirrX : XMod.IsIrrSec ↥(autOn L (fsuV T I)) (⊥ : Subgroup ↥(fsuV T I)) ⊤ := by
     refine ⟨?_, fun J hJ _ _ => hirr J fun g hg u hu => hJ ⟨g, hg⟩ u hu⟩

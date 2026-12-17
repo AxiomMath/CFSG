@@ -36,7 +36,7 @@ theorem not_thompsonJ_le (h1022 : Stmt10_2_2) {T L I H K M₁ J : Subgroup G} {n
   have hTH : IsSylowTwoOf T H :=
     ⟨cfg.hH.1.1, cfg.hyp.fsu.sylow.1, SecA.not_two_dvd_index_of_le cfg.hyp.fsu.sylow cfg.hH.1.1⟩
   have hHJT : H ≤ J ⊔ T := by
-    rw [← SecD.oTwoUpper_sup_eq hTH, cfg.hHK]
+    rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow hTH, cfg.hHK]
     refine sup_le_sup_right ?_ T
     rw [conjClosure, Subgroup.closure_le]
     rintro _ ⟨t, ht, k, hk, rfl⟩
@@ -48,7 +48,7 @@ theorem not_thompsonJ_le (h1022 : Stmt10_2_2) {T L I H K M₁ J : Subgroup G} {n
     rw [Subgroup.coe_mul_of_right_le_normalizer_left J T hJn] at hh'
     obtain ⟨j, hj, t, ht, rfl⟩ := Set.mem_mul.mp hh'
     have htz : t * z * t⁻¹ = z := by
-      rw [Subgroup.mem_centralizer_iff.mp (E3.omegaOneCenter_le_inf_centralizer T hz).2 t ht,
+      rw [Subgroup.mem_centralizer_iff.mp (B2F.omegaOneCenter_le_inf_centralizer T hz).2 t ht,
         mul_inv_cancel_right]
     have e : j * t * z * (j * t)⁻¹ = ⁅j, z⁆ * z := by
       rw [commutatorElement_def]
@@ -59,7 +59,7 @@ theorem not_thompsonJ_le (h1022 : Stmt10_2_2) {T L I H K M₁ J : Subgroup G} {n
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_mem_commutator hj hz
   have hZc : quasithinOmegaOneCenter T ≤ Subgroup.centralizer (thompsonJ T : Set G) :=
-    (E3.omegaOneCenter_le_inf_centralizer T).trans
+    (B2F.omegaOneCenter_le_inf_centralizer T).trans
       (inf_le_right.trans (Subgroup.centralizer_le (B6.thompsonJ_le T)))
   exact hJW (Subgroup.le_centralizer_iff.mp
     (hVZ.trans (sup_le hZc (Subgroup.le_centralizer_iff.mp hle))))
@@ -86,7 +86,7 @@ theorem four_le_card_image
   have hPs : IsSylowTwoOf P ⊤ := A312.isSylowTwoOf_top_map ψ hsurj hS'
   have hK : Nat.card ↥(modO2Image M₁ K) = 60 ∨ Nat.card ↥(modO2Image M₁ K) = 168 := by
     rcases hc.1 with h5 | h3
-    · exact Or.inl (Ch1Four.card_alt5 h5)
+    · exact Or.inl (L32A.C.card_of_isAlt_five h5)
     · exact Or.inr (Ch1Four.card_of_isPSL_three_two h3)
   have h4P : 4 ≤ Nat.card P := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hPs.2.1
@@ -111,28 +111,6 @@ theorem four_le_card_image
     _ = Nat.card ↥(P.map (modO2Image M₁ K).subtype) :=
       (Subgroup.card_map_of_injective (Subgroup.subtype_injective _)).symm
     _ ≤ _ := Subgroup.card_le_of_le hle
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {S : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (S : Set G)) :
-    y ∈ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set G), ∀ x ∈ Subgroup.centralizer (S : Set G),
-      g * x * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro s hs
-    have hs' : g⁻¹ * s * g ∈ S := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) s).mp hs
-      simpa using this
-    have h := hx _ hs'
-    calc s * (g * x * g⁻¹) = g * ((g⁻¹ * s * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * s * g)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * s := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key y hy x, fun hx => ?_⟩
-  have := key y⁻¹ (Subgroup.inv_mem _ hy) _ hx
-  simpa [mul_assoc] using this
 
 end C11AmS.K7
 

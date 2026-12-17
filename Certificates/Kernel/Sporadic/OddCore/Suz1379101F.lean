@@ -4,6 +4,8 @@ public import Certificates.Kernel.Sporadic.OddCore.Suz1379101J
 public import Certificates.Kernel.Sporadic.OddCore.Suz26990F
 public import Certificates.Data.SuzSylowFacts
 import CFSG.Certificates.Kernel.Spor.BaseMaskGlue
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -29,7 +31,7 @@ theorem compA_u {p q : Nat} (hp : Cn p) (hq : Cn q) :
 
 theorem comp_u {p q : Nat} (hp : Cn p) (hq : Cn q) :
     comp 1782 (unpack 1782 11 p) (unpack 1782 11 q) = unpack 1782 11 (pc p q) := by
-  rw [CFSG.KC.PermTool.comp_eq]
+  rw [CFSG.KC.SuzCentreK.comp_eq_compA]
   exact compA_u hp hq
 
 theorem inv_u {a : Array Nat} {P : Nat} (ha : a = unpack 1782 11 P)
@@ -38,7 +40,7 @@ theorem inv_u {a : Array Nat} {P : Nat} (ha : a = unpack 1782 11 P)
   S26990.inv_u ha h
 
 theorem idT : idTab 1782 = unpack 1782 11 e := by
-  rw [CFSG.KC.PermTool.idTab_eq]
+  rw [CFSG.KC.SuzCentreK.idTab_eq_idA]
   exact S26990.hidA
 
 theorem cE : Cn e := S26990.cE
@@ -69,14 +71,6 @@ theorem commA_u {u v : Array Nat} {U V : Nat} (hu : u = unpack 1782 11 U)
   rw [(inv_u hu pU).1, (inv_u hv pV).1, hu, hv, compA_u cU cV, compA_u (cpc cU cV) cUI,
     compA_u (cpc (cpc cU cV) cUI) cVI]
   rfl
-
-theorem ofFn_get {α : Type} [Inhabited α] {m : Nat} (f : Fin m → α) {j : Nat} (hj : j < m) :
-    (Array.ofFn f)[j]! = f ⟨j, hj⟩ := by
-  rw [getElem!_pos (Array.ofFn f) j (by simpa using hj), Array.getElem_ofFn]
-
-theorem map_get {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {j : Nat}
-    (hj : j < a.size) : (a.map f)[j]! = f a[j]! := by
-  rw [getElem!_pos (a.map f) j (by simpa using hj), Array.getElem_map, getElem!_pos a j hj]
 
 theorem allB {m : Nat} {f : Nat → Bool} (h : ∀ i < m, f i = true) : allBelow m f = true :=
   CFSG.KS.BfsReplay.allBelow_iff.2 h
@@ -133,7 +127,7 @@ theorem rA_size : (rArrs ()).size = 4 := by unfold rArrs; simp
 theorem rA_facts {j : Nat} (hj : j < 4) :
     (rArrs ())[j]! = unpack 1782 11 (RG j) ∧ ok (RG j) = true := by
   unfold rArrs
-  rw [ofFn_get _ hj, rWords_eq]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, rWords_eq]
   have h := kRWAll j hj
   unfold kRW at h
   exact wEq_spec h
@@ -141,7 +135,7 @@ theorem rA_facts {j : Nat} (hj : j < 4) :
 theorem g2u_facts {j : Nat} (hj : j < 7) :
     (g2uArrs ())[j]! = unpack 1782 11 (fr j) ∧ ok (fr j) = true ∧ r32 FR j < 8192 := by
   unfold g2uArrs
-  rw [ofFn_get _ hj, g2uWords_eq]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, g2uWords_eq]
   have h := kU2All j hj
   unfold kU2 at h
   simp only [Bool.and_eq_true, Nat.blt_eq] at h
@@ -151,7 +145,7 @@ theorem g2v_facts {j : Nat} (hj : j < 7) :
     (g2vArrs ())[j]! = unpack 1782 11 (fr (7 + j)) ∧ ok (fr (7 + j)) = true ∧
       r32 FR (7 + j) < 8192 := by
   unfold g2vArrs
-  rw [ofFn_get _ hj, g2vWords_eq]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, g2vWords_eq]
   have h := kV2All j hj
   unfold kV2 at h
   simp only [Bool.and_eq_true, Nat.blt_eq] at h
@@ -161,7 +155,7 @@ theorem g3u_facts {k : Nat} (hk : k < 5) :
     (g3uArrs ())[k]! = unpack 1782 11 (fr (14 + k)) ∧ ok (fr (14 + k)) = true ∧
       r32 FR (14 + k) < 8192 := by
   unfold g3uArrs
-  rw [ofFn_get _ hk, g3uWords_eq]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, g3uWords_eq]
   have h := kU3All k hk
   unfold kU3 at h
   simp only [Bool.and_eq_true, Nat.blt_eq] at h
@@ -170,7 +164,7 @@ theorem g3u_facts {k : Nat} (hk : k < 5) :
 theorem g3v_facts {k : Nat} (hk : k < 5) :
     (g3vArrs ())[k]! = unpack 1782 11 (f2 k) ∧ ok (f2 k) = true ∧ r32 F2 k < 512 := by
   unfold g3vArrs
-  rw [ofFn_get _ hk, g3vWords_eq]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, g3vWords_eq]
   have h := kV3All k hk
   unfold kV3 at h
   simp only [Bool.and_eq_true, Nat.blt_eq] at h
@@ -180,7 +174,7 @@ theorem q_facts {i : Nat} (hi : i < 3) :
     (qArrs ())[i]! = unpack 1782 11 (QG i) ∧ ok (QG i) = true ∧ r32 FR (19 + i) < 8192 ∧
       QG i = fr (19 + i) := by
   unfold qArrs
-  rw [ofFn_get _ hi, qWords_eq]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, qWords_eq]
   have h := kQAll i hi
   unfold kQ at h
   simp only [Bool.and_eq_true, Nat.blt_eq] at h
@@ -189,7 +183,7 @@ theorem q_facts {i : Nat} (hi : i < 3) :
 theorem c_facts {i : Nat} (hi : i < 6) :
     (cArrs ())[i]! = unpack 1782 11 (CW i) ∧ ok (CW i) = true := by
   unfold cArrs
-  rw [ofFn_get _ hi, cWords_eq]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, cWords_eq]
   have h := kCwAll i hi
   unfold kCw at h
   exact wEq_spec h
@@ -202,7 +196,7 @@ theorem n2_facts {j : Nat} (hj : j < 7) :
   obtain ⟨u1, u2, -⟩ := g2u_facts hj
   obtain ⟨v1, v2, -⟩ := g2v_facts hj
   unfold n2Arrs n2ArrOf
-  rw [ofFn_get _ hj]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   refine ⟨?_, h.2⟩
   rw [commA_u u1 v1 u2 v2, Nat.eq_of_beq_eq_true h.1]
 
@@ -214,13 +208,13 @@ theorem n3_facts {k : Nat} (hk : k < 5) :
   obtain ⟨u1, u2, -⟩ := g3u_facts hk
   obtain ⟨v1, v2, -⟩ := g3v_facts hk
   unfold n3Arrs n3ArrOf
-  rw [ofFn_get _ hk]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   refine ⟨?_, h.2⟩
   rw [commA_u u1 v1 u2 v2, Nat.eq_of_beq_eq_true h.1]
 
 theorem rI_get {j : Nat} (hj : j < 4) :
     ((rArrs ()).map (invCand 1782))[j]! = unpack 1782 11 (pinv (RG j)) := by
-  rw [map_get _ _ (by rw [rA_size]; exact hj)]
+  rw [CFSG.arr_map_get! _ _ (by rw [rA_size]; exact hj)]
   exact (inv_u (rA_facts hj).1 (ok_spec (rA_facts hj).2).2.2).1
 
 theorem hdAll : (penumHdK e 8192 8192 RT RPL && (penumHdK e 512 512 N2T N2PL &&

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B1.Lift0
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.Generic.BProg.B1.PilotS1Facts
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -62,7 +65,7 @@ theorem eq_or_eq_of_isPCompIn (hodd : Odd (Nat.card F)) (hbig : 4 ≤ Nat.card F
     have h2 : ⁅Lg, Lg⁆ ≤ A₁ ⊔ A₂ := by
       rw [Subgroup.commutator_le]
       intro g₁ _ g₂ _
-      obtain ⟨j₁, hj₁, j₂, hj₂, hjj⟩ := mem_sup_of_commute h.commute
+      obtain ⟨j₁, hj₁, j₂, hj₂, hjj⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.commute
         (h.comm (g₁ : X) g₁.2.2 (g₂ : X) g₂.2.2 (Subgroup.mem_centralizer_singleton_iff.1 g₁.2.1)
           (Subgroup.mem_centralizer_singleton_iff.1 g₂.2.1))
       have : ⁅g₁, g₂⁆ = (⟨j₁, hJ₁H hj₁⟩ : ↥H) * ⟨j₂, hJ₂H hj₂⟩ := Subtype.ext hjj
@@ -77,7 +80,7 @@ theorem eq_or_eq_of_isPCompIn (hodd : Odd (Nat.card F)) (hbig : 4 ≤ Nat.card F
       (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc₂ ha) g hg).symm
   have habel : ∀ g ∈ Lg, ∀ g' ∈ Lg, g * g' = g' * g := by
     intro g hg g' hg'
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hA₁₂ (hLY hg)
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hA₁₂ (hLY hg)
     rw [mul_assoc, hcent₂ a₂ ha₂ g' hg', ← mul_assoc, hcent₁ a₁ ha₁ g' hg', mul_assoc]
   obtain ⟨Kb, hKb, -, hmap, -⟩ := hLgc
   have hab : ∀ k ∈ Kb, ∀ k' ∈ Kb, k * k' = k' * k := by
@@ -161,7 +164,7 @@ theorem exists_commuting_lift {K' : Type} {Q : Type*} [Group K'] [Finite K'] [Gr
     rw [MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_mul, map_zpow, inv_mul_eq_one]
     exact (Commute.zpow_right hct k).eq.symm
   obtain ⟨g, hg1, hg2⟩ := B1.centralizer_quotient_of_pGroup f.ker hker (A := zpowers t)
-    (B1.isPGroup_two_zpowers_of_orderOf ht) key
+    (isPGroup_zpowers_of_orderOf_two ht) key
   refine ⟨g, ?_, (hg2 t (Subgroup.mem_zpowers t)).symm⟩
   have h1 := QuotientGroup.eq.1 hg1
   rw [MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one] at h1
@@ -179,7 +182,7 @@ theorem map_pPrimeCore_eq_one {A B : Type*} [Group A] [Finite A] [Group B] [Fini
       ((CFSG.pPrimeCore_coprime_card (p := 2) (G := A)).coprime_dvd_right hdvd)
   have hoddρ : ∀ o ∈ pPrimeCore 2 A, Odd (orderOf (ρ o)) := fun o ho =>
     Odd.of_dvd_nat (hodd o ho) (orderOf_map_dvd ρ o)
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hN with htop | hcen
+  rcases LocalCores.quasisimple_normal_subgroups hq hN with htop | hcen
   · exfalso
     have h2 : 2 ∣ Nat.card ↥(center B) := by rw [hZ]
     obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center B)) 2 h2
@@ -212,20 +215,17 @@ variable {G : Type} [Group G] [Finite G] {Q : Type} [Group Q] (Hg : Subgroup G) 
 
 variable {Hg φ}
 
-theorem not_two_dvd_of_odd {n : ℕ} (h : Odd n) : ¬ 2 ∣ n := fun h2 =>
-  (Nat.not_even_iff_odd.2 h) (even_iff_two_dvd.2 h2)
-
 omit [Finite G] in
 theorem liftComp_le (Jb : Subgroup Q) : liftComp Hg φ Jb ≤ Hg :=
   (Balance.oPrimeResidualOf_le_self _).trans (Subgroup.map_subtype_le _)
 
 theorem isPCompIn_liftComp (hker : Odd (Nat.card φ.ker)) {Jb : Subgroup Q}
     (hJb : IsPCompIn 2 φ.range Jb) : IsPCompIn 2 Hg (liftComp Hg φ Jb) :=
-  (B1.exists_isPCompIn_lift_of_odd_ker φ (not_two_dvd_of_odd hker) hJb).1
+  (B1.exists_isPCompIn_lift_of_odd_ker φ (Odd.not_two_dvd_nat hker) hJb).1
 
 theorem map_liftComp (hker : Odd (Nat.card φ.ker)) {Jb : Subgroup Q}
     (hJb : IsPCompIn 2 φ.range Jb) : ((liftComp Hg φ Jb).subgroupOf Hg).map φ = Jb :=
-  (B1.exists_isPCompIn_lift_of_odd_ker φ (not_two_dvd_of_odd hker) hJb).2
+  (B1.exists_isPCompIn_lift_of_odd_ker φ (Odd.not_two_dvd_nat hker) hJb).2
 
 omit [Finite G] in
 theorem mem_liftComp {h : G} (hh : h ∈ Hg) {Jb : Subgroup Q} (hJ : φ ⟨h, hh⟩ ∈ Jb)
@@ -268,7 +268,7 @@ theorem isPCompIn_map (hker : Odd (Nat.card φ.ker)) {L : Subgroup G} (hL : IsPC
   have : Finite ↥φ.range := Finite.of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
   set f : ↥Hg →* ↥φ.range := φ.rangeRestrict with hf
   have hfk : ¬ 2 ∣ Nat.card f.ker := by
-    rw [hf, MonoidHom.ker_rangeRestrict]; exact not_two_dvd_of_odd hker
+    rw [hf, MonoidHom.ker_rangeRestrict]; exact Odd.not_two_dvd_nat hker
   have hbij := (CatalogueBPrimeJoin.prime_complement_quotient_p_component_bijection
     (p := 2) f φ.rangeRestrict_surjective hfk).1
   have h1 : IsPComponent 2 ((L.subgroupOf Hg).map f) := hbij.mapsTo hL.2
@@ -291,7 +291,7 @@ theorem eq_of_map_eq (hker : Odd (Nat.card φ.ker)) {L L' : Subgroup G} (hL : Is
   have : Finite ↥φ.range := Finite.of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
   set f : ↥Hg →* ↥φ.range := φ.rangeRestrict with hf
   have hfk : ¬ 2 ∣ Nat.card f.ker := by
-    rw [hf, MonoidHom.ker_rangeRestrict]; exact not_two_dvd_of_odd hker
+    rw [hf, MonoidHom.ker_rangeRestrict]; exact Odd.not_two_dvd_nat hker
   have hbij := (CatalogueBPrimeJoin.prime_complement_quotient_p_component_bijection
     (p := 2) f φ.rangeRestrict_surjective hfk).1
   have hφ : φ = φ.range.subtype.comp f := rfl

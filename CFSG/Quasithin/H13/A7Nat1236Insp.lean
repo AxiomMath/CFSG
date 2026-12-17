@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A7Nat1236InspCases
 public import CFSG.Quasithin.H13.A7Nat1236InspAlt
 public import CFSG.Quasithin.H13.A7Nat1236InspLie
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem card_quotient_of_isHatA6Block {K : Subgroup G} (hK : IsHatA6Block K) :
     Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 1080 := by
   obtain ⟨-, ⟨-, h3, ⟨e⟩⟩, -⟩ := hK
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center (↥K ⧸ CFSG.pCore 2 ↥K)),
-    Nat.card_congr e.toEquiv, nat_card_alt_six, h3]
+    Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, h3]
 
 omit [Finite G] in
 theorem card_quotient_of_alt_seven {K : Subgroup G} {α : ↥K →* alternatingGroup (Fin 7)}
@@ -102,10 +104,10 @@ theorem insp1236_proved : Insp1236 := by
   have hθV : ∀ x : ↥X, (x : G) ∈ centralizer (V : Set G) → θ x = 1 := fun x hx =>
     theta_eq_one_of_mem_centralizer hR hC1b hXK hθc hx
   have hTK0 : QuasithinUnique.IsSylowTwoOf (T ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal hK.2.2.1 hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' hK.2.2.1 hT
   have hT0X : T ⊓ K ≤ normalizer (X : Set G) := inf_le_left.trans hTX
   have hOV : ∀ k : ↥K, k ∈ CFSG.pCore 2 ↥K → (k : G) ∈ centralizer (V : Set G) := fun k hk =>
-    (hC1a (pCoreOf_le_pCoreOf_sup hR (coe_mem_pCoreOf hk))).2
+    (hC1a (pCoreOf_le_pCoreOf_sup_of_normalizer hR (coe_mem_pCoreOf hk))).2
   let actK : ↥K →* ↥(autOn K V) := (A4.actionOn V K hKV).codRestrict (autOn K V) fun k =>
     (A4.mem_autOn_iff hKV).2 ⟨k, rfl⟩
   have hactK : Function.Surjective actK := by
@@ -145,12 +147,12 @@ theorem insp1236_proved : Insp1236 := by
     obtain ⟨hAS, hmax⟩ := hE
     rcases hAS with ⟨-, α, hαs, hαk, -⟩ | ⟨-, F, _, _, hF4, α, hαs, hαk, -⟩
     · have hcard : Nat.card (autOn K V) ∣ 360 := by
-        rw [← nat_card_alt_six]
+        rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
         exact card_autOn_dvd_of_hom hKV α hαs fun k hk => hOV k (hαk ▸ MonoidHom.mem_ker.2 hk)
       exact false_of_card_dvd_of_ne (A4.autOn_mono hXMK) (A4.autOn_mono inf_le_right) hmax.2.1
         hcard hfY
     · have hF' : Nat.card F = 2 ^ 2 := by rw [Nat.card_eq_fintype_card, hF4]; norm_num
-      have : CharP F 2 := charP_two_of_card (by norm_num) hF'
+      have : CharP F 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two (by norm_num) hF'
       let κ := (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.proj 2 F).comp α
       have hκ : Function.Surjective κ :=
         CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.proj_surjective.comp hαs

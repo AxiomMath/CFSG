@@ -107,7 +107,7 @@ theorem r1Setting_plus_of_inf (h : R1SettingLegacyBare K1 L2 S Zs) (hinf : S ⊓
     le_sup_right.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mp h.hnorm)
   have hB2K : borelOf L2 S ≤ Subgroup.normalizer (K1 : Set G) := h.hyp.h1.borel_le
   have hB2P : borelOf L2 S ≤ Subgroup.normalizer ((K1 ⊔ S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hB2K hB2S
+    A1a.le_normalizer_sup hB2K hB2S
   have hB2SK : borelOf L2 S ≤ Subgroup.normalizer ((S ⊓ K1 : Subgroup G) : Set G) := fun b hb =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hB2S hb, hB2K hb⟩
   have hB2Q : borelOf L2 S ≤ Subgroup.normalizer ((pCoreOf 2 (K1 ⊔ S) : Subgroup G) : Set G) :=
@@ -151,7 +151,7 @@ theorem vBeta_plus_eq (h : R1SettingLegacyBare K1 L2 S Zs) :
   refine le_antisymm (conjClosure_mono le_rfl (sup_le_sup_left hle K1)) ?_
   refine conjClosure_le fun g hg v hv => ?_
   have hSN : S ≤ Subgroup.normalizer ((K1 ⊔ twistFree K1 S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hS1 (le_normalizer_twistFree hS1)
+    A1a.le_normalizer_sup hS1 (le_normalizer_twistFree hS1)
   have hg' : g ∈ (K1 ⊔ twistFree K1 S) ⊔ S :=
     (sup_le (le_sup_left.trans le_sup_left) le_sup_right : K1 ⊔ S ≤ (K1 ⊔ twistFree K1 S) ⊔ S) hg
   obtain ⟨a, ha, b, hb, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hSN).mp hg'

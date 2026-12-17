@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNinePGL
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineDim
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineClassicalLabel
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -15,7 +16,7 @@ theorem NbrInnerNine.card_lt_cube_of_pow_le {G : Type*} [Group G] {E : Subgroup 
     (hp : p.Prime) (hE : IsElemAbelian p E) [Finite E] (h : Nat.card E ^ e ≤ p ^ d)
     (hd : d < 3 * e) : Nat.card E < p ^ 3 := by
   have := Fact.mk hp
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (TableB.isPGroup_of_isElemAbelian hE)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   rw [hk, ← pow_mul] at h
   rw [hk]
   have hkd : k * e ≤ d := (Nat.pow_le_pow_iff_right hp.one_lt).mp h
@@ -233,15 +234,6 @@ theorem largeEvenLabelAll_card_lt_unitary_of_ord {p : ℕ} (hp : p.Prime) (hp2 :
       (fun he => by have := congrArg Prod.fst he; simp only at this; omega) (by norm_num)
       hp hp2 hpe hQ
 
-theorem NbrInnerNine.center_eq_bot_of_simple {R : Type*} [Group R] (hs : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center R := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 theorem NbrInnerNine.card_lt_cube_proj_of_ord {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
     [Field K] [Finite K] [CharP K 2] {H : Subgroup (GL ι K)}
     (hH : (LargeEvenScalars ι K).subgroupOf H = ⊥) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -329,7 +321,7 @@ theorem largeEvenLabelAll_card_lt_orthogonal_of_ord {p : ℕ} (hp : p.Prime) (hp
     have : Finite (LargeEvenOmega (LargeEvenQPlus K l)) := Subtype.finite
     have : Finite (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K l))) :=
       Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-    exact TableBExcSmallRest.card_lt_of_subset_inn (center_eq_bot_of_simple hs hna)
+    exact TableBExcSmallRest.card_lt_of_subset_inn (sd_center_eq_bot_of_simple hs hna)
       (fun A hA => card_lt_cube_proj_of_ord
         (TableBOrth.scalars_subgroupOf_omegaPlus_eq_bot (by omega)) hp hp2
         (by rw [Fintype.card_sum, Fintype.card_fin, hK]; intro j hj hj3; exact hpe j hj (by omega))
@@ -342,7 +334,7 @@ theorem largeEvenLabelAll_card_lt_orthogonal_of_ord {p : ℕ} (hp : p.Prime) (hp
     have : Finite (LargeEvenOmega (LargeEvenQMinus (l - 1) b c)) := Subtype.finite
     have : Finite (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (l - 1) b c))) :=
       Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-    exact TableBExcSmallRest.card_lt_of_subset_inn (center_eq_bot_of_simple hs hna)
+    exact TableBExcSmallRest.card_lt_of_subset_inn (sd_center_eq_bot_of_simple hs hna)
       (fun A hA => card_lt_cube_proj_of_ord
         (TableBOrth.scalars_subgroupOf_omegaMinus_eq_bot b c) hp hp2
         (by

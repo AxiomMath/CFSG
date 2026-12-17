@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.RootSystem.Positivity
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+import Mathlib.Data.Int.Interval
 
 public section
 
@@ -62,7 +63,7 @@ theorem form_single_right (x : I → ℚ) (m : I) :
 theorem form_single_single (i : I) :
     form hA (Pi.single i 1) (Pi.single i 1) = 2 * symmetrizer hA i := by
   rw [form_single_left]
-  simp [Pi.single_apply, hA.apply_self, mul_comm]
+  simp [Pi.single_apply, hA.isGeneralizedCartan.diag, mul_comm]
 
 theorem form_pos {x : I → ℚ} (hx : x ≠ 0) : 0 < form hA x x := by
   have := (posDef_symmetrized hA).dotProduct_mulVec_pos hx
@@ -92,7 +93,7 @@ theorem form_reflection (m : I) (u v : I → ℤ) :
   simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
     form_single_left, form_single_right, coroot_apply, toRat_apply, Pi.single_apply]
   simp [Finset.sum_ite_eq']
-  rw [hA.apply_self]
+  rw [hA.isGeneralizedCartan.diag]
   push_cast
   ring
 
@@ -173,5 +174,59 @@ theorem finite_group : Finite (coxeterMatrix hA).Group := by
   have hi := congrArg Subtype.val (congrFun h i)
   rw [← mul_one x, ← smul_eq_mul, Pi.single_smul, map_smul, map_smul]
   exact congrArg (x • ·) hi
+
+end CFSG.LieType.RootSystem
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.LieType.RootSystem
+variable {I : Type} [Fintype I] [DecidableEq I] {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A)
+
+public theorem symmetrizer_mul_apply (i j : I) :
+    symmetrizer hA i * A i j = symmetrizer hA j * A j i := by
+  have h1 := form_single_left hA i (Pi.single j (1 : ℚ))
+  have h2 := form_single_left hA j (Pi.single i (1 : ℚ))
+  rw [form_comm hA, h1] at h2
+  simpa [Pi.single_apply] using h2
+
+end CFSG.ClassicalInvolution.ModelFacts
+
+namespace CFSG.GroupTheory.GomiLeviExc
+
+public theorem symmetrized_apply {I : Type} [Fintype I] [DecidableEq I]
+    {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A) (i j : I) :
+    CFSG.LieType.RootSystem.symmetrized hA i j =
+      CFSG.LieType.RootSystem.symmetrizer hA i * (A i j : ℚ) := by
+  have h1 : CFSG.LieType.RootSystem.form hA (Pi.single i 1) (Pi.single j 1) =
+      CFSG.LieType.RootSystem.symmetrized hA i j := by
+    rw [CFSG.LieType.RootSystem.form_apply, single_dotProduct, one_mul, Matrix.mulVec]
+    simp
+  have h2 : CFSG.LieType.RootSystem.form hA (Pi.single i 1) (Pi.single j 1) =
+      CFSG.LieType.RootSystem.symmetrizer hA i * (A i j : ℚ) := by
+    rw [CFSG.LieType.RootSystem.form_single_left, Finset.sum_eq_single j]
+    · simp
+    · intro k _ hk
+      simp [Pi.single_eq_of_ne hk]
+    · intro h
+      exact absurd (Finset.mem_univ j) h
+  rw [← h1, h2]
+
+end CFSG.GroupTheory.GomiLeviExc
+
+namespace CFSG.LieType.RootSystem
+variable {I : Type} [Fintype I] [DecidableEq I] {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A)
+
+public theorem _root_.CFSG.StandardType.exists_dominant (x : I → ℤ) :
+    ∃ u : (coxeterMatrix hA).Group, ∀ k, 0 ≤ coroot A k (weylAction hA u x) := by
+  have := finite_group hA
+  obtain ⟨u, hu⟩ := Finite.exists_max fun u : (coxeterMatrix hA).Group =>
+    ∑ l, weylAction hA u x l
+  refine ⟨u, fun k => by_contra fun hk => ?_⟩
+  push Not at hk
+  have h := hu ((coxeterMatrix hA).toCoxeterSystem.simple k * u)
+  rw [weylAction_mul_apply, weylAction_simple, reflection_apply_coroot] at h
+  simp [Finset.sum_sub_distrib, Pi.single_apply] at h
+  linarith
 
 end CFSG.LieType.RootSystem

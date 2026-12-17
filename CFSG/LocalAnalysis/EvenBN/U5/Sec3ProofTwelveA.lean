@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3TwelveCommon
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedPartsB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.EvenBN.U5.CaseBBasic
 
 public noncomputable section
 
@@ -49,10 +51,10 @@ theorem sec312_bar_FK (hp : d.CaseHyp) (k : d.Know10) {X Y : Subgroup G}
       refine sup_le (fun g hg => ?_) (fun g hg => ?_)
       · refine Sec312.mem_normalizer_lift (hXN' hg) ?_
         have hgx := proj_mem_bar (A := d.F) (x := ⟨g, hXN' hg⟩) hg
-        exact Common.mem_normalizer_sup (hXN hgx) (le_normalizer hgx)
+        exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hXN hgx) (le_normalizer hgx)
       · refine Sec312.mem_normalizer_lift (hYN' hg) ?_
         have hgy := proj_mem_bar (A := d.F) (x := ⟨g, hYN' hg⟩) hg
-        exact Common.mem_normalizer_sup ((centralizer_le_normalizer _) (hYc hgy))
+        exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes ((centralizer_le_normalizer _) (hYc hgy))
           ((centralizer_le_normalizer _) (mem_centralizer_iff.2 fun x hx =>
             hXYc x hx _ hgy))
     have hLT : d.L₁ ≤ normalizer (T : Set G) := by
@@ -66,7 +68,7 @@ theorem sec312_bar_FK (hp : d.CaseHyp) (k : d.Know10) {X Y : Subgroup G}
     have hXK : X ≤ d.Kc X := le_normalClosureIn hXL
     have hXB : bar d.F X ≤ B := bar_mono (hXK.trans le_sup_right)
     have hDnorm : d.D ≤ normalizer ((d.F ⊔ d.Kc X : Subgroup G) : Set G) := fun g hg =>
-      Common.mem_normalizer_sup (hL₁N (d.D_le_L₁ hg))
+      BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hL₁N (d.D_le_L₁ hg))
         (le_normalizer_normalClosureIn d.L₁ X (d.D_le_L₁ hg))
     have hVB : bar d.F d.D ≤ normalizer (B : Set (Bar d.F)) :=
       bar_le_normalizer_bar le_sup_left hDnorm
@@ -131,7 +133,7 @@ theorem sec312A_of_hyp (hp : d.CaseHyp) (k : d.Know11) : d.Sec312A := by
     rw [hV₁, ← Prelim.inf_centralizer_map_conj hset.tNorm, hset.tMapY]
   have e1 : d.F ⊔ (d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom =
       (d.F ⊔ d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom := by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer ht]
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' ht]
   have hKt : bar d.F (d.F ⊔ (d.Kc (Common.prodFactorOne ψ)).map
       (MulAut.conj d.t).toMonoidHom) = V₂ ⊔ bar d.F (Common.prodFactorTwo ψ) := by
     rw [e1, Sec312.bar_map_conj ht, hK, Subgroup.map_sup, hτV, hset.tMapX]
@@ -142,7 +144,7 @@ theorem sec312A_of_hyp (hp : d.CaseHyp) (k : d.Know11) : d.Sec312A := by
       Common.prodFactorOne_inf_prodFactorTwo ψ, hbot]
   have hbarM : bar d.F (Common.prodFactorOne ψ) ⊔ bar d.F (Common.prodFactorTwo ψ) =
       bar d.F d.M₁ := by
-    rw [← Sec312.bar_sup hXN hYN, hXYsup]
+    rw [← TrialityD4.ProductCase.ProductN2Aux.bar_sup hXN hYN, hXYsup]
   have hVM : V ⊓ (bar d.F (Common.prodFactorOne ψ) ⊔ bar d.F (Common.prodFactorTwo ψ)) = ⊥ := by
     rw [hbarM]
     exact sec312_bar_D_inf_M₁ hp k10
@@ -152,7 +154,7 @@ theorem sec312A_of_hyp (hp : d.CaseHyp) (k : d.Know11) : d.Sec312A := by
   have hKtL : (d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom ≤ d.L₁ :=
     calc (d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom
         ≤ d.L₁.map (MulAut.conj d.t).toMonoidHom := Subgroup.map_mono hKL
-      _ = d.L₁ := map_conj_eq_of_mem_normalizer hp.hyp.t_mem_normalizer_L₁
+      _ = d.L₁ := map_conj_eq_of_mem_normalizer' hp.hyp.t_mem_normalizer_L₁
   have hFK : d.F ⊔ d.Kc (Common.prodFactorOne ψ) ≤ normalizer (d.F : Set G) :=
     sup_le le_normalizer (hKL.trans hL₁N)
   have hFKt : d.F ⊔ (d.Kc (Common.prodFactorOne ψ)).map (MulAut.conj d.t).toMonoidHom ≤
@@ -161,11 +163,11 @@ theorem sec312A_of_hyp (hp : d.CaseHyp) (k : d.Know11) : d.Sec312A := by
   refine ⟨?_, ?_⟩
   · refine Sec312.eq_of_bar_eq (A := d.F) (le_sup_left.trans le_sup_left) hFL
       (sup_le hFK hFKt) hL₁N ?_
-    rw [Sec312.bar_sup hFK hFKt, hK, hKt, hlat.1, sec312_L₁_eq k10,
-      Sec312.bar_sup hDN hMN, ← hbarM]
+    rw [TrialityD4.ProductCase.ProductN2Aux.bar_sup hFK hFKt, hK, hKt, hlat.1, sec312_L₁_eq k10,
+      TrialityD4.ProductCase.ProductN2Aux.bar_sup hDN hMN, ← hbarM]
   · refine Sec312.eq_of_bar_eq (A := d.F) (le_inf le_sup_left le_sup_left) le_rfl
       (inf_le_left.trans hFK) le_normalizer ?_
-    rw [Sec312.bar_inf le_sup_left le_sup_left, hK, hKt, hlat.2, Sec312.bar_self]
+    rw [TrialityD4.ProductCase.ProductN1HatAux.bar_inf le_sup_left le_sup_left, hK, hKt, hlat.2, Sec312.bar_self]
 
 end Data
 

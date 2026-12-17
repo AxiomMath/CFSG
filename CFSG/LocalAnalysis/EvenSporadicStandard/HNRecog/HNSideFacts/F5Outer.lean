@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Hmod
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Iso
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ theorem IsHSCover.hsCtx {H : Type} [Group H] {E : Subgroup H} (h : IsHSCover H E
   · rw [Nat.card_congr (centerCongr e).toEquiv]
     exact h.card_center
   · exact ⟨(QuotientGroup.congr (center HSCover) (center E) e
-      (map_center_eq_of_mulEquiv e)).trans e₀⟩
+      (center_map_mulEquiv e)).trans e₀⟩
 
 theorem IsHSCover.isF5Centralizer_of_sign {H : Type} [Group H] {E : Subgroup H}
     (h : IsHSCover H E) (hi : E.index = 2)

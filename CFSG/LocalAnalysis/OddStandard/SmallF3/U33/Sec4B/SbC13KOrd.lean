@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13KOrb
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13KCent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13K0Card
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -78,8 +79,8 @@ theorem c13K_tK_eq
     exact ⟨m * k, (ctxK t tau x₁ x₂ rho).mul_mem (hc.M_le_K hmM) hkK, by group⟩
   have hne_TK : conjIn (ctxK t tau x₁ x₂ rho) t ≠ conjIn (ctxM t tau x₁ x₂) t := by
     intro heq
-    have hKcard := card_eq_ncard_conjIn_mul (ctxK t tau x₁ x₂ rho) t
-    have hMcard := card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) t
+    have hKcard := L34Z.card_eq_ncard_conjIn_mul (ctxK t tau x₁ x₂ rho) t
+    have hMcard := L34Z.card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) t
     have hCK := c13K_CK_t_eq hc
     have hcard : Nat.card ↥(ctxK t tau x₁ x₂ rho) = Nat.card ↥(ctxM t tau x₁ x₂) := by
       rw [hKcard, hMcard, hCK, heq]
@@ -105,7 +106,7 @@ theorem c13K_card_K
     (hc : Ctx13M t L S x₁ x₂ lam rho tau om)
     (hne : ∃ k ∈ ctxK t tau x₁ x₂ rho, k ∉ ctxM t tau x₁ x₂) :
     Nat.card ↥(ctxK t tau x₁ x₂ rho) = 3 * 2 ^ 12 := by
-  have hcard := card_eq_ncard_conjIn_mul (ctxK t tau x₁ x₂ rho) t
+  have hcard := L34Z.card_eq_ncard_conjIn_mul (ctxK t tau x₁ x₂ rho) t
   rw [hcard, c13K_tK_eq hc hne, c13K_ncard_Tp hc, c13K_CK_t_eq hc, c13K_card_CM_t hc]
   norm_num
 

@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.Orders.ClassicalOmega
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG112Def
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -14,43 +16,6 @@ namespace CFSG.Quasithin.H13
 namespace L1294O
 
 open QuadraticMap Module CFSG.ClassicalGroups.Orthogonal
-
-theorem commutator_le_of_relIndex_le_two {G : Type*} [Group G] [Finite G] {Γ O : Subgroup G}
-    (hidx : Γ.relIndex O ≤ 2) : ⁅O, O⁆ ≤ Γ := by
-  have h0 : (Γ.subgroupOf O).index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have hle : (Γ.subgroupOf O).index ≤ 2 := hidx
-  have hsq : ∀ x ∈ O, x ^ 2 ∈ Γ := by
-    intro x hx
-    rcases (by omega : (Γ.subgroupOf O).index = 1 ∨ (Γ.subgroupOf O).index = 2) with h1 | h2
-    · have hmem : (⟨x ^ 2, O.pow_mem hx 2⟩ : O) ∈ Γ.subgroupOf O := by
-        rw [Subgroup.index_eq_one.1 h1]
-        exact Subgroup.mem_top _
-      exact Subgroup.mem_subgroupOf.1 hmem
-    · have h4 := Subgroup.sq_mem_of_index_two h2 (⟨x, hx⟩ : O)
-      rw [Subgroup.mem_subgroupOf] at h4
-      simpa using h4
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  have e : a * b * a⁻¹ * b⁻¹ = a ^ 2 * (a⁻¹ * b) ^ 2 * (b⁻¹) ^ 2 := by
-    simp only [pow_two]
-    group
-  rw [e]
-  exact Γ.mul_mem (Γ.mul_mem (hsq a ha) (hsq _ (O.mul_mem (O.inv_mem ha) hb)))
-    (hsq _ (O.inv_mem hb))
-
-theorem scalars_eq_bot {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] :
-    scalars (ZMod 2) V = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  obtain ⟨c, hc⟩ := (mem_scalars).1 hg
-  rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c with rfl | rfl
-  ·
-    refine (Subgroup.mem_bot).2 (LinearEquiv.ext fun v => ?_)
-    have h1 : v = 0 := g.injective (by rw [hc v, zero_smul, map_zero])
-    rw [h1, map_zero]
-    rfl
-  · exact (Subgroup.mem_bot).2 (LinearEquiv.ext fun v => by rw [hc v, one_smul]; rfl)
 
 theorem exists_simple_le {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
     {B : LinearMap.BilinForm (ZMod 2) V} (hB : ∀ v, (∀ w, B v w = 0) → v = 0)
@@ -70,7 +35,7 @@ theorem exists_simple_le {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite
     (fun x x' y => by rw [hpolar, hpolar, hpolar, LinearMap.map_add₂])
     (fun a x y => by rw [hpolar, hpolar, LinearMap.map_smul₂])
   have hQnd : (polarBilin Q).Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun x hx =>
+    nondegenerate_polarBilin fun x hx =>
       hB x fun w => by rw [← hpolar]; exact hx w
   have hSQ : ∀ x ∈ S, Q x = 0 := fun x hx => hSq x hx
   have hOeq : orthogonalSubgroupOf q = TauCeti.QuadraticMap.orthogonalGroup Q :=

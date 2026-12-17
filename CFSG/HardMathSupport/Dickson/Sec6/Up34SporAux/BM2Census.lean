@@ -5,13 +5,16 @@ public import Certificates.Certificate17473
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBCensus
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBGmat
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBWit
-public import Certificates.Certificate136201
 public import Certificates.Certificate136202
 public import Certificates.Certificate136203
 public import Certificates.Certificate136204
 public import Certificates.Certificate136205
 public import Certificates.Certificate136206
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
+public import Certificates.Kernel.M3BSyl.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Monster.Tri.GmatF1Type
 
 public section
 
@@ -118,7 +121,7 @@ theorem goodC_of_claim (hinv : letterInvCheck () = true)
   have hD : toD (repD k v) ≠ idD 12 := by
     intro h
     rw [← toD_adOne] at h
-    rw [adEq_complete h] at hnid
+    rw [CertificateChecks.Batch136200.adEq_of_toD h] at hnid
     simp at hnid
   have hcu := cube_eq (isAct_tG hinv k) ht3 (eOf v 0)
   by_cases hs1 : s = 1
@@ -164,7 +167,7 @@ theorem goodC_of_fibre (hinv : letterInvCheck () = true)
   obtain ⟨c, hc, hck, hcv⟩ := rootClaims_cover k hk4 v hv
   have hok : rootOK c = true := List.all_eq_true.1 hroots c hc
   have hyL : g⁻¹ * x * g ∈ tbL := tbL.mul_mem (tbL.mul_mem (tbL.inv_mem hg) hx) hg
-  have hy3 : (g⁻¹ * x * g) ^ 3 = 1 := by rw [conj_pow_inv, hx3]; group
+  have hy3 : (g⁻¹ * x * g) ^ 3 = 1 := by rw [Wreathed.BrauerWong.inv_conj_pow, hx3]; group
   have hy1 : g⁻¹ * x * g ≠ 1 := by
     intro h
     apply hx1
@@ -195,7 +198,7 @@ theorem t3_classes (ht : IsTwoA (gw tstdW)) (htk : gw (tkW 3) = tG 3)
   have e0 := agreeAll_sound hl0 (m3bT3R0Word, tkW 3) (by simp)
   have e1 := agreeAll_sound hl12 (m3bT3R1Word, tbW ++ m3bT3R0Word) (by simp)
   have e2 := agreeAll_sound hl12 (m3bT3R2Word, powL 2 tbW ++ m3bT3R0Word) (by simp)
-  simp only [gw_append, tb_gw_powL] at e0 e1 e2
+  simp only [gw_append, AGLEmbedding.Norton.MON11_13.gw_powL] at e0 e1 e2
   have hw : gw tbW = tbw := rfl
   rw [hw] at e1 e2
   rw [htk] at e0
@@ -367,7 +370,7 @@ theorem goodC_of_mem_tbL (hinv : letterInvCheck () = true) (hsyl : SylFact)
     rw [← hydef] at hgx
     have hy : y ∈ tbL := by
       rw [hydef]; exact tbL.mul_mem (tbL.mul_mem (tbL.inv_mem hg) hx) hg
-    have hy3 : y ^ 3 = 1 := by rw [hydef, conj_pow_inv, hx3]; group
+    have hy3 : y ^ 3 = 1 := by rw [hydef, Wreathed.BrauerWong.inv_conj_pow, hx3]; group
     have hy1 : y ≠ 1 := by
       intro h
       apply hx1
@@ -405,7 +408,7 @@ theorem goodC_of_pow_three (hinv : letterInvCheck () = true) (hsyl : SylFact)
     (hroots : rootsOK () = true) (hfib : ∀ k < 4, FibreRoots k) (ht3 : ∀ k < 4, tG k ^ 3 = 1)
     (hgood : ∀ c ∈ rootClaims, RootGoodC c) {x : Gmat} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) :
     GoodC x := by
-  have : Finite Gmat := finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hx : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   obtain ⟨g, hg⟩ := exists_conj_mem_tbL hsyl hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := by rw [conj_pow, hx3]; group
@@ -429,15 +432,12 @@ open CFSG.Monster.AxisCount CFSG.AGLEmbedding.Norton.MON5_7 CFSG.Monster.Generat
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF
   CFSG.HardMathSupport.Solomon.Coordinator.YS08 CFSG.HardMathSupport.Dickson.Sec6.BM
 
-theorem m3bT3Eqs_all : agreeAll m3bT3Eqs = true :=
-  Certificates.certificate17473
-
 section Class
 
 theorem m3bClass_holds : M3BClass := by
   have hE := m3bEqs_all
-  have hX := m3bT3Eqs_all
-  have ht : IsTwoA tGmat := ⟨CFSG.Monster.Tri.orderOf_tGmat, natCard_centralizer_tStar⟩
+  have hX := Certificates.certificate17473
+  have ht : IsTwoA tGmat := ⟨CFSG.Monster.Tri.orderOf_tGmat, MonsterFiveGmat.natCard_centralizer_tGmat⟩
   have hE' : agreeAll (m3bBaseEqs ++ m3bClassEqs) = true := hE
   obtain ⟨-, -, -, ht3, -⟩ := base_facts (agreeAll_append_iff.1 hE').1
   intro x hx hxi
@@ -447,7 +447,7 @@ theorem m3bClass_holds : M3BClass := by
     rw [h, orderOf_one] at hx
     omega
   have hg := goodC_of_pow_three Certificates.certificate136200
-    Certificates.certificate136201 Certificates.certificate136202
+    CFSG.KC.M3BS.m3bs_sylFact CertificateChecks.Batch136202.check_certificate
     (fun k hk => ?_) ht3 (rootGoodC_of_eqs ht hE hX) hx3 hx1
   · exact hg.resolve_left hxi
   · interval_cases k

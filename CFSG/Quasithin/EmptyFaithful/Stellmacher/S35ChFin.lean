@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -66,7 +68,7 @@ theorem inf_commW_le_vp {D D' : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8)
   have hz1 : zc D (fixPt D) = fixPt D := isFixPt_fixPt hD _ hc.1
   have hz2 : zc D' (fixPt D) = fixPt D := by
     rw [hp]; exact isFixPt_fixPt hD' _ hc'.1
-  rw [mem_zpowers_iff_of_mul_self (vp_mul_self _)]
+  rw [mem_zpowers_sq (vp_mul_self _)]
   exact inter_commF _ _ hzne (zc_sq hD) hc.2.1 (sign_zc hD) (zc_sq hD') hc'.2.1 (sign_zc hD')
     _ hz1 hz2 w h1 h2
 

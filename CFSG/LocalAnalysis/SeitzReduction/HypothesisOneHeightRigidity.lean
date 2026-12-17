@@ -283,7 +283,7 @@ theorem exists_eq_conj_of_mem_actors_of_fix_heightSeries' {τ : Tag} {h : ℤ} (
     have h2 : u * pinnedX τ K γ ((rootChar c γ : K) * δ s) * u⁻¹ = pinnedX τ K γ s := by
       have e : pinnedX τ K γ ((rootChar c γ : K) * δ s) = rootDiagUnit τ b *
           pinnedX τ K γ ((rootChar a γ : K) * δ s) * (rootDiagUnit τ b)⁻¹ := by
-        rw [rootDiagUnit_conj_pinnedX b hγr, hc, rootChar_mul_tuple, Units.val_mul, mul_assoc]
+        rw [rootDiagUnit_conj_pinnedX b hγr, hc, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, Units.val_mul, mul_assoc]
       rw [e]
       conv_rhs => rw [← h1]
       group
@@ -296,7 +296,7 @@ theorem exists_eq_conj_of_mem_actors_of_fix_heightSeries' {τ : Tag} {h : ℤ} (
     obtain ⟨γ, γ', hγ, hγ', hγh, hγ'h, he⟩ := hd i
     have e : γ = Pi.single i 1 + γ' := by rw [he, sub_add_cancel]
     have h1 := hchar γ hγ hγh
-    rw [e, CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_add, rootChar_single,
+    rw [e, CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_add, RankThree.PartOne.KE.CTTorus.rootChar_single,
       hchar γ' hγ' hγ'h, mul_one] at h1
     exact h1
   have hδ : δ = 1 := RingEquiv.ext fun s => by

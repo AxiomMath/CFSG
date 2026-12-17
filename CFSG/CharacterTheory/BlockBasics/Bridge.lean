@@ -5,6 +5,8 @@ public import CFSG.CharacterTheory.Blocks.CharacterCriterion
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.DefectDefinitions
 public import CFSG.CharacterTheory.TwoRankLowerBound.BlockDefectExistence
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -42,26 +44,6 @@ section Blocks
 
 variable {G : Type} [Group G] [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
 
-theorem basis_character_mem_irr (l : basis.index) :
-    (basis.representation l).character ∈ BlocksIrr G := by
-  rw [blocksIrr_eq_irreducible_characters]
-  exact ⟨basis.representation l, basis.irreducible l, rfl⟩
-
-theorem exists_label_of_mem_irr {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
-    ∃ l : basis.index, (basis.representation l).character = χ := by
-  rw [blocksIrr_eq_irreducible_characters] at hχ
-  obtain ⟨data, hirr, rfl⟩ := hχ
-  exact finiteIrreducibleCharacterBasis_contains_irreducible basis data hirr
-
-theorem irr_eq_range_basis :
-    BlocksIrr G = Set.range fun l : basis.index => (basis.representation l).character := by
-  ext χ
-  constructor
-  · intro hχ
-    exact exists_label_of_mem_irr basis hχ
-  · rintro ⟨l, rfl⟩
-    exact basis_character_mem_irr basis l
-
 theorem characterSubsetIdempotent_coeff (S : Finset basis.index) (g : G) :
     (characterSubsetIdempotent basis S).coeff g =
       BlocksIdempotentCoeff G ((fun l => (basis.representation l).character) '' (S : Set _)) g := by
@@ -70,7 +52,7 @@ theorem characterSubsetIdempotent_coeff (S : Finset basis.index) (g : G) :
   unfold BlocksIdempotentCoeff
   rw [finsum_mem_image hinj, finsum_mem_coe_finset]
   simp only [characterSubsetIdempotent, characterIdempotentExpansion, MonoidAlgebra.coeff_sum,
-    Finsupp.finsetSum_apply, MonoidAlgebra.coeff_smul, Finsupp.smul_apply,
+    sum_apply, MonoidAlgebra.coeff_smul, smul_apply,
     complexCharacterIdempotent_coeff, smul_eq_mul, ite_mul, one_mul, zero_mul]
   rw [Finset.sum_ite_mem, Finset.univ_inter]
 
@@ -81,7 +63,7 @@ theorem characterSubsetAdmissible_iff (m : Ideal BlocksAlgInt) [m.IsMaximal]
   have hsub : (fun l => (basis.representation l).character) '' (S : Set basis.index) ⊆
       BlocksIrr G := by
     rintro _ ⟨l, -, rfl⟩
-    exact basis_character_mem_irr basis l
+    exact Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis l
   change (∀ g, (characterSubsetIdempotent basis S).coeff g ∈ localizedComplexIntegerRing m) ↔ _
   simp only [characterSubsetIdempotent_coeff, mem_localizedComplexIntegerRing_iff]
   exact ⟨fun h => ⟨hsub, h⟩, fun h => h.2⟩
@@ -95,7 +77,7 @@ theorem image_filter_eq {A : Set (G → ℂ)} (hA : A ⊆ BlocksIrr G) :
   · rintro ⟨l, hl, rfl⟩
     simpa using hl
   · intro hχ
-    obtain ⟨l, rfl⟩ := exists_label_of_mem_irr basis (hA hχ)
+    obtain ⟨l, rfl⟩ := Walter.WardLocal.mem_range_basis basis (hA hχ)
     exact ⟨l, by simpa using hχ, rfl⟩
 
 theorem sameCoefficientBlock_iff (m : Ideal BlocksAlgInt) [m.IsMaximal] (l l' : basis.index) :
@@ -104,7 +86,7 @@ theorem sameCoefficientBlock_iff (m : Ideal BlocksAlgInt) [m.IsMaximal] (l l' : 
         BlocksBlockOf m G (basis.representation l).character := by
   constructor
   · intro h
-    refine ⟨basis_character_mem_irr basis l', fun A hA => ?_⟩
+    refine ⟨Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis l', fun A hA => ?_⟩
     have hS := (characterSubsetAdmissible_iff basis m
       (Finset.univ.filter fun l => (basis.representation l).character ∈ A)).mpr
       (by rw [image_filter_eq basis hA.1]; exact hA)
@@ -131,7 +113,7 @@ theorem coefficientBlock_image (m : Ideal BlocksAlgInt) [m.IsMaximal] (l : basis
     exact (sameCoefficientBlock_iff basis m l l').mp
       ((coefficientBlock_mem_iff basis _ l l').mp hl')
   · intro hχ
-    obtain ⟨l', rfl⟩ := exists_label_of_mem_irr basis hχ.1
+    obtain ⟨l', rfl⟩ := Walter.WardLocal.mem_range_basis basis hχ.1
     exact ⟨l', (coefficientBlock_mem_iff basis _ l l').mpr
       ((sameCoefficientBlock_iff basis m l l').mpr hχ), rfl⟩
 

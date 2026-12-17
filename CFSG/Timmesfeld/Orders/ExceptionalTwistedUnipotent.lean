@@ -91,7 +91,7 @@ theorem card_graphFixedPosUnipotent (hσ : Function.Surjective σ)
     Nat.card (graphFixedPosUnipotent t K σ) =
       q ^ {α : Fin t.tag.rank → ℤ | IsRoot t.tag α ∧ 0 < height α}.ncard := by
   refine card_rootSpan_inf_twistedFixedGroup hσ hq (fun _ h => h)
-    (fun α hα => ⟨hα.1.permLattice t.cartan_perm, by rw [height_permLattice]; exact hα.2⟩)
+    (fun α hα => ⟨hα.1.permLattice t.cartan_perm, by rw [ToralSign.height_permLattice]; exact hα.2⟩)
     fun α hα β hβ a b ha hb hr => ⟨hr, ?_⟩
   have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
   have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
@@ -106,9 +106,9 @@ theorem card_graphFixedInversionUnipotent (hσ : Function.Surjective σ)
   refine card_rootSpan_inf_twistedFixedGroup hσ hq (fun _ h => inversionSet_pos h) ?_
     (inversionSet_closed w)
   rintro α ⟨hα, hpos, -, hneg⟩
-  refine ⟨hα.permLattice t.cartan_perm, by rwa [height_permLattice],
+  refine ⟨hα.permLattice t.cartan_perm, by rwa [ToralSign.height_permLattice],
     IsRoot.smul (hα.permLattice t.cartan_perm) w, ?_⟩
-  rw [← (mem_relWeylTwist t).1 hw, weylTwist_smul_permLattice, height_permLattice]
+  rw [← (mem_relWeylTwist t).1 hw, weylTwist_smul_permLattice, ToralSign.height_permLattice]
   exact hneg
 
 end CFSG.Timmesfeld.ExceptionalOrders

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,15 +13,11 @@ section
 
 variable {Y : Type} [Group Y]
 
-private theorem gen49bn_comm {S : Subgroup Y} (hS : IsMulCommutative S) {a b : Y} (ha : a ∈ S)
-    (hb : b ∈ S) : Commute a b :=
-  congrArg Subtype.val ((IsMulCommutative.is_comm (M := S)).comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 private def gen49bnOmega (p : ℕ) (S : Subgroup Y) (hS : IsMulCommutative S) : Subgroup Y where
   carrier := {s | s ∈ S ∧ s ^ p = 1}
   mul_mem' := by
     rintro a b ⟨haS, hap⟩ ⟨hbS, hbp⟩
-    exact ⟨S.mul_mem haS hbS, by rw [(gen49bn_comm hS haS hbS).mul_pow, hap, hbp, one_mul]⟩
+    exact ⟨S.mul_mem haS hbS, by rw [(commute_of_mem_of_isMulCommutative hS haS hbS).mul_pow, hap, hbp, one_mul]⟩
   one_mem' := ⟨S.one_mem, one_pow p⟩
   inv_mem' := by
     rintro a ⟨haS, hap⟩
@@ -45,7 +42,7 @@ private theorem gen49bn_mem_of_pow_eq_one [Finite Y] {S R Γ : Subgroup Y} {x : 
   have hΩS : gen49bnOmega p S h.abelian ≤ S := fun s hs => hs.1
   obtain ⟨k, hk⟩ := (h.sylow.isPGroup.to_le hΩS).exists_card_eq
   have hΩe : IsElemAbelian p (gen49bnOmega p S h.abelian) :=
-    ⟨⟨⟨fun a b => Subtype.ext (gen49bn_comm h.abelian (hΩS a.2) (hΩS b.2))⟩⟩, fun a ha => ha.2⟩
+    ⟨⟨⟨fun a b => Subtype.ext (commute_of_mem_of_isMulCommutative h.abelian (hΩS a.2) (hΩS b.2))⟩⟩, fun a ha => ha.2⟩
   have hk2 : k ≤ 2 := by
     refine le_trans (le_csSup (pRank_set_bddAbove p hprime.one_lt (⊤ : Subgroup Y))
       ⟨gen49bnOmega p S h.abelian, le_top, hΩe, hk⟩) h.pRank_le

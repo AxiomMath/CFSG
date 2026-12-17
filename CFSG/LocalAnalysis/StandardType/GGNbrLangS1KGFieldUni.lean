@@ -46,7 +46,7 @@ private theorem kgFieldCompContUniAux_recipe {p : ℕ} (hp : p.Prime) (_hp2 : p 
   have hdq : (l + 1, 2 ^ n) ≠ (3, 2) := fun h => hdq' (Prod.mk.inj h)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdata : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n F :=
-    unitaryFieldData_of_card hn hF
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF
   change KGFieldCompCont p ⟨.twA, l, n⟩ R I Fd
   have hsimple : IsSimpleGroup R :=
     CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU F 2 n hF (l + 1) hd hdq

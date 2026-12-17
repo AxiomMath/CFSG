@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXAA
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Free
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.Frobenius
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.Representation.ElementaryAbelianAction
 
 public section
 
@@ -35,80 +36,6 @@ theorem s13IsoComps_le_commSub (hW : ∀ w : W, w * w = 1) {X : Subgroup (MulAut
     exact w16g_irr_le_commSub hW hX hIrr hne hV.1 hV.2
 
 omit [Finite W] in
-private theorem w16g_stableUnder_bot {X : Subgroup (MulAut W)} :
-    StableUnder X (⊥ : Subgroup W) := by
-  intro x hx u hu
-  rw [Subgroup.mem_bot] at hu ⊢
-  rw [hu, map_one]
-
-omit [Finite W] in
-private theorem w16g_secIsoOn_symm {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (h : SecIsoOn X A ⊥ B ⊥) : SecIsoOn X B ⊥ A ⊥ := by
-  classical
-  obtain ⟨-, -, hSA, -, hSB, -, β, hβB, hβiff, hβsurj, hβeq⟩ := h
-  have hβone : ∀ a : ↥A, β a = 1 ↔ (a : W) = 1 := fun a => by simpa using hβiff a
-  have hβinj : Function.Injective β := by
-    intro a b hab
-    have h1 : β (a * b⁻¹) = 1 := by rw [map_mul, map_inv, hab, mul_inv_cancel]
-    have h2 : ((a * b⁻¹ : ↥A) : W) = 1 := (hβone (a * b⁻¹)).mp h1
-    exact Subtype.ext (mul_inv_eq_one.mp h2)
-  have haux : ∀ b : ↥B, ∃ a : ↥A, β a = (b : W) := by
-    intro b
-    obtain ⟨a, ha⟩ := hβsurj (b : W) b.2
-    exact ⟨a, mul_inv_eq_one.mp (by simpa using ha)⟩
-  let aOf : ↥B → ↥A := fun b => Classical.choose (haux b)
-  have haOf : ∀ b : ↥B, β (aOf b) = (b : W) := fun b => Classical.choose_spec (haux b)
-  let γ : ↥B →* W :=
-    { toFun := fun b => ((aOf b : ↥A) : W)
-      map_one' := by
-        have h1 : aOf 1 = 1 := by
-          apply hβinj
-          rw [haOf, map_one]
-          rfl
-        rw [h1]
-        rfl
-      map_mul' := by
-        intro b b'
-        have h1 : aOf (b * b') = aOf b * aOf b' := by
-          apply hβinj
-          rw [map_mul, haOf, haOf, haOf]
-          rfl
-        rw [h1]
-        rfl }
-  have hγ : ∀ b : ↥B, γ b = ((aOf b : ↥A) : W) := fun b => rfl
-  refine ⟨bot_le, bot_le, hSB, w16g_stableUnder_bot, hSA, w16g_stableUnder_bot, γ, ?_, ?_,
-    ?_, ?_⟩
-  · intro b
-    exact (aOf b).2
-  · intro b
-    rw [Subgroup.mem_bot, Subgroup.mem_bot, hγ]
-    exact (hβone (aOf b)).symm.trans (by rw [haOf])
-  · intro a ha
-    refine ⟨⟨β ⟨a, ha⟩, hβB ⟨a, ha⟩⟩, ?_⟩
-    have h1 : aOf ⟨β ⟨a, ha⟩, hβB ⟨a, ha⟩⟩ = ⟨a, ha⟩ := by
-      apply hβinj
-      rw [haOf]
-    rw [hγ, h1, mul_inv_cancel]
-    simp
-  · intro x hx b b' hb'
-    let a : ↥A := aOf b
-    let a' : ↥A := aOf b'
-    let a'' : ↥A := ⟨x (a : W), hSA x hx (a : W) a.2⟩
-    have ha'' : (a'' : W) = x (a : W) := rfl
-    have h1 : β a'' * (x (β a))⁻¹ ∈ ⊥ := hβeq x hx a a'' ha''
-    have h2 : β a'' = x (β a) := mul_inv_eq_one.mp (by simpa using h1)
-    have h3 : a'' = a' := by
-      apply hβinj
-      rw [h2, haOf b, haOf b']
-      exact hb'.symm
-    have h4 : ((aOf b' : ↥A) : W) = x ((aOf b : ↥A) : W) := by
-      have h5 : (aOf b' : ↥A) = a'' := h3.symm
-      rw [h5]
-    have hgoal : γ b' * (x (γ b))⁻¹ = 1 := by
-      rw [hγ b', hγ b, h4, mul_inv_cancel]
-    simpa using hgoal
-
-omit [Finite W] in
 private theorem w16g_s13IsoSum_eq_of_secIsoOn {X : Subgroup (MulAut W)} {A B : Subgroup W}
     (_hA : IsIrrOn X A ⊥) (_hB : IsIrrOn X B ⊥) (h : SecIsoOn X A ⊥ B ⊥) :
     s13IsoSum X A = s13IsoSum X B := by
@@ -121,29 +48,6 @@ private theorem w16g_s13IsoSum_eq_of_secIsoOn {X : Subgroup (MulAut W)} {A B : S
     refine iSup_le fun V => iSup_le fun hV => ?_
     exact le_iSup₂ (f := fun V (_ : IsIrrOn X V ⊥ ∧ SecIsoOn X V ⊥ A ⊥) => V) V
       ⟨hV.1, secIsoOn_trans hV.2 (w16g_secIsoOn_symm h)⟩
-
-private theorem w16g_secIsoOn_of_le_s13IsoSum (hW : ∀ w : W, w * w = 1)
-    {X : Subgroup (MulAut W)} {U₀ V : Subgroup W} (hV : IsIrrOn X V ⊥)
-    (hle : V ≤ s13IsoSum X U₀) : SecIsoOn X V ⊥ U₀ ⊥ := by
-  classical
-  let P : Subgroup W → Prop := fun V₁ => IsIrrOn X V₁ ⊥ ∧ SecIsoOn X V₁ ⊥ U₀ ⊥
-  have : Finite (Subgroup W) := Finite.of_injective (fun S : Subgroup W => (S : Set W))
-    SetLike.coe_injective
-  have hsum : s13IsoSum X U₀ = ⨆ i : {V₁ : Subgroup W // P V₁}, (i.1 : Subgroup W) := by
-    unfold s13IsoSum
-    exact iSup_subtype' (p := P) (f := fun V₁ (_ : P V₁) => (V₁ : Subgroup W))
-  have hle' : V ≤ ⊥ ⊔ ⨆ i : {V₁ : Subgroup W // P V₁}, (i.1 : Subgroup W) := by
-    rw [bot_sup_eq, ← hsum]
-    exact hle
-  obtain ⟨i, hsec, -⟩ := exists_secIsoOn_of_le_iSup
-    (hW := fun w => by rw [pow_two]; exact hW w) hV (fun i => i.2.1) hle'
-  exact secIsoOn_trans hsec i.2.2
-
-omit [Finite W] in
-private theorem w16g_stableUnder_sSup {X : Subgroup (MulAut W)} {S : Set (Subgroup W)}
-    (hS : ∀ U ∈ S, StableUnder X U) : StableUnder X (sSup S) := by
-  rw [sSup_eq_iSup]
-  exact stableUnder_iSup fun U => stableUnder_iSup fun hU => hS U hU
 
 private theorem w16g_fixV_inf_commSub_eq_bot (hW : ∀ w : W, w * w = 1)
     {X : Subgroup (MulAut W)} (hX : Odd (Nat.card X)) : fixV X ⊓ commSub ⊤ X = ⊥ := by
@@ -166,8 +70,8 @@ private theorem w16g_exists_stable_compl (hW : ∀ w : W, w * w = 1)
     rw [Fintype.card_eq_nat_card, ← even_iff_two_dvd]
     exact Nat.not_even_iff_odd.mpr hX
   obtain ⟨T'', hcompl, hT''inv⟩ :=
-    CFSG.RankThree.Coprime.exists_isCompl_invariant_subgroup_of_coprime (p := 2)
-      (A := ↥X) (G := W) hcop T (fun a g hg => by
+    RankThreeTheoremC.exists_isCompl_invariant_subgroup (p := 2)
+      (A := ↥X) (V := W) hcop T (fun a g hg => by
         change (a : MulAut W) g ∈ T
         exact hT (a : MulAut W) a.2 g hg)
   refine ⟨M ⊓ T'', ?_, ?_, ?_⟩
@@ -191,14 +95,14 @@ theorem s13IsoComps_sSupIndep (hW : ∀ w : W, w * w = 1) {X : Subgroup (MulAut 
   have hUstab : StableUnder X U := s13IsoComps_stable hU
   have hSstab : StableUnder X S := by
     rw [hSdef]
-    exact w16g_stableUnder_sSup fun V hV => s13IsoComps_stable hV.1
+    exact UniquenessCase.PartTwo.s15_Three_stableUnder_sSup fun V hV => s13IsoComps_stable hV.1
   have hAstab : StableUnder X (U ⊓ S) := stableUnder_inf hUstab hSstab
   obtain ⟨V, hVA, hVirr⟩ := exists_isIrrOn_le (X := X) (N := ⊥) (A := U ⊓ S)
     (bot_lt_iff_ne_bot.mpr hne') hAstab w16g_stableUnder_bot
   have hVU : V ≤ U := hVA.trans inf_le_left
   obtain ⟨U₀, hIrr₀, hne₀, hUeq⟩ := hU
   have hVUsec : SecIsoOn X V ⊥ U₀ ⊥ :=
-    w16g_secIsoOn_of_le_s13IsoSum hW hVirr (hUeq ▸ hVU)
+    w16g_exists_secIsoOn_of_le_s13IsoSum hW hVirr (hUeq ▸ hVU)
   let ι := { W' : Subgroup W // IsIrrOn X W' ⊥ ∧ commSub W' X ≠ ⊥ ∧ s13IsoSum X W' ≠ U }
   have hSle : S ≤ ⨆ i : ι, (i.1 : Subgroup W) := by
     rw [hSdef]

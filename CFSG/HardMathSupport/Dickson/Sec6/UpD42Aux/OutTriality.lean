@@ -68,7 +68,7 @@ theorem pRank_three_trialityD4_le_three (q : PrimePower)
     let : Finite (E.map φ) := Finite.of_equiv E
       (E.equivMapOfInjective φ hinj).toEquiv
     have hc' := card_le_nine_of_fixedPoints hp2 (E.map φ)
-      (isElemAbelian_map_up34 φ hinj hE) (by
+      (LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map φ hinj hE) (by
         rintro _ ⟨x, hx, rfl⟩
         exact (x.val : H).property)
     rw [Subgroup.card_map_of_injective hinj, hc] at hc'
@@ -87,7 +87,7 @@ theorem upD42Chev2Out_triality_holds : UpD42Chev2Out
     let e' : S ≃* FixedPointCandidate (d4Index q hv).steinberg := by
       exact e
     obtain ⟨E, hE, h81⟩ := hx.exists_elemAbelian_81
-    have hE' := isElemAbelian_map_up34 e'.toMonoidHom e'.injective hE
+    have hE' := LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map e'.toMonoidHom e'.injective hE
     have h4 := CFSG.SectionRank.le_pRank (by norm_num) (le_top : E.map e'.toMonoidHom ≤ ⊤)
       hE' (k := 4) (by rw [Subgroup.card_map_of_injective e'.injective, h81]; norm_num)
     omega

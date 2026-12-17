@@ -6,6 +6,10 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem7One
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem7Stmts
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2OrbitStmts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -29,7 +33,7 @@ theorem card_of_altSeven_F4 (hA7 : AltNaturalCoverSeven_F4) (h1222 : Stmt12_2_2_
   have hq := hHy.quasisimple
   obtain ⟨-, -, ⟨z, hz⟩⟩ := SteinbergBM.five_core_quotient_center_odd hq
   have h7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-    rw [Lem8.card_alternatingGroup_fin (by norm_num)]
+    rw [card_altGroup (by norm_num)]
     decide
   have hQ : Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) = 2520 * (2 * z + 1) := by
     rw [(Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y)).card_eq_card_quotient_mul_card_subgroup,
@@ -43,8 +47,8 @@ theorem card_of_altSeven_F4 (hA7 : AltNaturalCoverSeven_F4) (h1222 : Stmt12_2_2_
     have h2 := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := VY.subgroupOf (Y ⊔ T))
       (⟨v, hVLT v.2⟩ : ↥(Y ⊔ T)) (Subgroup.mem_subgroupOf.mpr v.2)
     exact Subtype.ext (by simpa using congrArg Subtype.val h2)
-  have hcomm' := commV_autOn_eq_top hKV hc
-  have hfix := fixV_autOn_eq hKV
+  have hcomm' := Vol2.Ch11.SecB.BK4.commV_autOn_top hKV hc
+  have hfix := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hKV
   rcases hmod with ⟨n, hn, ⟨e⟩, -⟩ | ⟨⟨e⟩, -, -⟩ | ⟨⟨e⟩, -, -⟩ |
       ⟨n, hn5, hn8, ⟨φ, hφ, -⟩, halt⟩ | ⟨hcard, -⟩ | ⟨hU, -⟩ | ⟨-, -, ⟨e6⟩, -⟩
   · exfalso
@@ -54,7 +58,7 @@ theorem card_of_altSeven_F4 (hA7 : AltNaturalCoverSeven_F4) (h1222 : Stmt12_2_2_
     rw [Nat.card_congr e.toEquiv] at hQ
     rcases card_sl_three_four_five (Or.inl rfl) with h | h | h <;> rw [h] at hQ <;> omega
   · exfalso
-    rw [Nat.card_congr e.toEquiv, Lem8.card_sl_five_zmod_two] at hQ
+    rw [Nat.card_congr e.toEquiv, card_sl_five_zmod_two] at hQ
     omega
   · have hle := pCore_le_ker_of_surjective_alternating hn5 φ hφ
     have : IsSimpleGroup (alternatingGroup (Fin n)) :=
@@ -64,7 +68,7 @@ theorem card_of_altSeven_F4 (hA7 : AltNaturalCoverSeven_F4) (h1222 : Stmt12_2_2_
       (QuotientGroup.lift_surjective_of_surjective _ φ hφ hle)
     have hn7 : n = 7 := by
       have h1 := Nat.card_congr (en.symm.trans e7).toEquiv
-      rw [h7, Lem8.card_alternatingGroup_fin (by omega)] at h1
+      rw [h7, card_altGroup (by omega)] at h1
       interval_cases n <;> first | rfl | exact absurd h1 (by decide)
     subst hn7
     have hZ := hA7 ↥VY hsq (autOn Y VY) _ hfix.symm.le hcomm' halt
@@ -79,11 +83,11 @@ theorem card_of_altSeven_F4 (hA7 : AltNaturalCoverSeven_F4) (h1222 : Stmt12_2_2_
     · exact hcard.trans hsec
   · exact Or.inl hcard
   · exfalso
-    rw [card_of_lieModel_psu_three_three hU] at hQ
+    rw [LieModel.card_psu_three_three hU] at hQ
     omega
   · exfalso
     have h1 := Nat.card_congr (e6.symm.trans e7).toEquiv
-    rw [h7, Lem8.card_alternatingGroup_fin (by norm_num)] at h1
+    rw [h7, card_altGroup (by norm_num)] at h1
     exact absurd h1 (by decide)
 
 end Lem7
@@ -134,7 +138,7 @@ theorem stmt12_2_7_nonsolvable_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
     ((lemma_1_2_10_of_a36 hH.qtke hH.simple hH.nonabelian h36 S hHs.1
       hXc).out 1 2).mpr h2
 
-  obtain ⟨Y, hXY, hYmax⟩ := exists_maximalLocal_ge hXf.1
+  obtain ⟨Y, hXY, hYmax⟩ := NQCore.exists_isMaximalLocal_ge hXf.1
   have hYf := (lemma_1_2_9_one hH.qtke hH.simple hH.nonabelian h37 h128 hH.sylow hXf hYmax.1
     hXY).2
   have hYq := hNQ G S L V H X Y hH hCZ hHs hns hXc hHX hXq hXY hYmax hYf

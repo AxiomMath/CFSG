@@ -27,7 +27,7 @@ theorem blockU_le_normalizer_of_le_centralizer {L K : Subgroup G}
     (hK : K ≤ Subgroup.centralizer (L : Set G)) :
     blockU L ≤ Subgroup.normalizer (K : Set G) := fun u hu =>
   Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun _k hk =>
-    (Subgroup.mem_centralizer_iff.mp (hK hk) u (blockU_le_left L hu)).symm)
+    (Subgroup.mem_centralizer_iff.mp (hK hk) u (HardMathSupport.Curtis.Proving.blockU_le_L L hu)).symm)
 
 theorem fixedPts_le_fixModZ_sup {H T V L A : Subgroup G} (h : Ctx H T V L) (hAT : A ≤ T) :
     orbitW A L ⊓ Subgroup.centralizer (A : Set G) ≤

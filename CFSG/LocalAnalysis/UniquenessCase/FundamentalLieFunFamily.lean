@@ -20,7 +20,7 @@ theorem exists_conj_family_mem_funSet {X : Type} [Group X] [Finite X] {ι : Type
       FunSet 𝔉 X (P : Subgroup X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 (⨆ i, K i)
-  obtain ⟨g, _, hg⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow
+  obtain ⟨g, _, hg⟩ := Asc75.exists_conj_le_sylow
     ⊤ P le_top Q le_top hQ.isPGroup
   refine ⟨g, fun i => ⟨hconj g (hK i), ?_⟩⟩
   have hQi : IsSylowOf 2 (Q ⊓ K i) (K i) :=

@@ -52,7 +52,7 @@ theorem chainBound0_plusDatum3 (hm : 5 ≤ m) :
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1) (Fin m ⊕ Fin m → GaloisField 3 1) := by
     rw [finrank_plus]
     omega
-  have hb := chainBound0_model (Q := quadPlus m (GaloisField 3 1)) odd_gf3 hdim
+  have hb := chainBound0_model (Q := quadPlus m (GaloisField 3 1)) Quasithin.Ch3E213M.OLB.odd_card_gf3 hdim
   rw [finrank_plus] at hb
   exact (centralQuot3_plus (by omega : 4 ≤ m)).chainBound0 hb
 
@@ -64,7 +64,7 @@ theorem pairBound_plusDatum3 (hm : 5 ≤ m) :
     rw [finrank_plus]
     omega
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero two_ne_zero_gf3
-  have hb := pairBound_model odd_gf3 (nondegenerate_polarBilin_quadPlus m (GaloisField 3 1)) hdim
+  have hb := pairBound_model Quasithin.Ch3E213M.OLB.odd_card_gf3 (nondegenerate_polarBilin_quadPlus m (GaloisField 3 1)) hdim
   rw [finrank_plus] at hb
   exact (centralQuot3_plus (by omega : 4 ≤ m)).pairBound hb
 
@@ -107,7 +107,7 @@ theorem chain0_config3 {tY : StatedLieTag} {nY : ℕ} (cx : TCtx3 tY nY Ω N x) 
         (hadj a h1).2.1
     · obtain ⟨a', rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by omega⟩
       exact IsLayerMember3.of_not_commutes cx (hc (a' + 1) ha) (hc a' (by omega))
-        (hadj a' (by omega)).1.symm (fun h => (hadj a' (by omega)).2.1 (commutes_symm h))
+        (hadj a' (by omega)).1.symm (fun h => (hadj a' (by omega)).2.1 (Commutes.symm h))
   have hex : ∀ a : ℕ, ∃ R : Subgroup (modelUniv tY nY 3 1 Nat.prime_three).K, a < r →
       R ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D ∧
         locImg Ω x (c a) = R.map cx.d.ψ := by
@@ -138,10 +138,10 @@ theorem pair_config3 {tY : StatedLieTag} {nY : ℕ} (cx : TCtx3 tY nY Ω N x) {d
   classical
   have hAL : IsLayerMember3 cx A := IsLayerMember3.of_not_commutes cx hA hB hAB hnAB
   have hBL : IsLayerMember3 cx B :=
-    IsLayerMember3.of_not_commutes cx hB hA hAB.symm (fun h => hnAB (commutes_symm h))
+    IsLayerMember3.of_not_commutes cx hB hA hAB.symm (fun h => hnAB (Commutes.symm h))
   have hCL : IsLayerMember3 cx C := IsLayerMember3.of_not_commutes cx hC hD hCD hnCD
   have hDL : IsLayerMember3 cx D :=
-    IsLayerMember3.of_not_commutes cx hD hC hCD.symm (fun h => hnCD (commutes_symm h))
+    IsLayerMember3.of_not_commutes cx hD hC hCD.symm (fun h => hnCD (Commutes.symm h))
   obtain ⟨RA, hRA, hAR⟩ := hAL.exists_fund
   obtain ⟨RB, hRB, hBR⟩ := hBL.exists_fund
   obtain ⟨RC, hRC, hCR⟩ := hCL.exists_fund

@@ -18,11 +18,6 @@ section Img
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
-omit [Finite G] in
-theorem le_oddCoreOf_of_normal_odd' {M N : Subgroup G} (hNM : N ≤ M)
-    (hn : M ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf M :=
-  CFSG.ClassicalInvolution.Asc77.AscFusion.le_oddCoreOf_of_normal_odd_gen hNM hn hodd
-
 theorem comm_mem_oddCoreOf_layerRes {a y : G} {M : Subgroup G} (hy : y ∈ T8.cenZ a)
     (hyN : y ∈ Subgroup.normalizer (M : Set G))
     (hcomm : ∀ k ∈ M, ⁅y, k⁆ ∈ oddCoreOf M) {k : G} (hk : k ∈ T8.layerRes a M) :
@@ -55,7 +50,7 @@ theorem comm_mem_oddCoreOf_layerRes {a y : G} {M : Subgroup G} (hy : y ∈ T8.ce
       (Subgroup.mem_normalizer_iff.mp hyL k).mp hk
     rw [commutatorElement_def]
     exact (T8.layerRes a M).mul_mem h1 ((T8.layerRes a M).inv_mem hk)
-  exact le_oddCoreOf_of_normal_odd' hNL hnorm hodd hmem
+  exact AschTight.S1911.le_oddCoreOf_of_le_of_odd hNL hnorm hodd hmem
 
 theorem mk_mem_oddCoreOf_layerImg {a : G} {M : Subgroup G} (hM : T8.XMem Ω a M)
     (c : ↥(T8.layerJoin Ω a)) (hc : (c : G) ∈ oddCoreOf (T8.layerRes a M)) :
@@ -119,3 +114,23 @@ end Img
 end T8V
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Out
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.T8W.oddCoreOf_inf_le_oddCoreOf {K X : Subgroup G} (hKX : K ≤ X) : oddCoreOf X ⊓ K ≤ oddCoreOf K := by
+  refine Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd inf_le_right ?_
+    (Odd.of_dvd_nat (oddCoreOf_odd_natCard X) (Subgroup.card_dvd_of_le inf_le_left))
+  intro k hk
+  have h1 : k ∈ Subgroup.normalizer (oddCoreOf X : Set G) :=
+    mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer (hKX hk))
+  have h2 : k ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hk
+  exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Out

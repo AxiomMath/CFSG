@@ -1,8 +1,8 @@
 module
 
 import Certificates.Kernel.Fi22F.Agree
-public import Certificates.Certificate9110
 import Certificates.Kernel.Fi22F.Three
+public import CFSG.Sporadic.Presentation.Fi22ExactWalksInputs
 
 public section
 

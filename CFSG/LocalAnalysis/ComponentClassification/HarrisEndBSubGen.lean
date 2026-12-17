@@ -14,7 +14,7 @@ theorem exists_mem_normalizer_sq_mem {X : Type*} [Group X] [Finite X] {W : Subgr
     (hW2 : IsPGroup 2 W) (hWX : ¬ IsSylowOf 2 W ⊤) :
     ∃ y ∈ normalizer (W : Set X), y ∉ W ∧ y ^ 2 ∈ W ∧ IsPGroup 2 ↥(W ⊔ zpowers y) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ, hWQ⟩ := exists_isSylowOf_ge hW2 (le_top : W ≤ ⊤)
+  obtain ⟨Q, hQ, hWQ⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hW2 (le_top : W ≤ ⊤)
   have hWQ' : W ≠ Q := fun h => hWX (h ▸ hQ)
   have hlt : W.subgroupOf Q < ⊤ := by
     refine lt_of_le_of_ne le_top fun h => hWQ' (le_antisymm hWQ fun x hx => ?_)
@@ -22,7 +22,7 @@ theorem exists_mem_normalizer_sq_mem {X : Type*} [Group X] [Finite X] {W : Subgr
     exact this
   have : Group.IsNilpotent Q := hQ.isPGroup.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt
-  obtain ⟨y₀, hy₀N, hy₀W⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨y₀, hy₀N, hy₀W⟩ := exists_mem_notMem_of_lt hnc
   have hy₀N' : (y₀ : X) ∈ normalizer (W : Set X) := by
     rw [mem_normalizer_iff]
     intro x

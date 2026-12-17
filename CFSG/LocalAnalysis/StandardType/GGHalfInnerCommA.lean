@@ -10,29 +10,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear
 
 namespace GGHalfCtx
 
-private theorem ggHalfInnerCommA_one_add_one_f2 : (1 : F2) + 1 = 0 := by
-  linear_combination gf2_two
-
-private theorem ggHalfInnerCommA_transvection_mul_self {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
-    SpecialLinearGroup.transvection hij (1 : F2) *
-      SpecialLinearGroup.transvection hij 1 = 1 := by
-  rw [← SpecialLinearGroup.transvection_add, ggHalfInnerCommA_one_add_one_f2]
-  exact SpecialLinearGroup.transvection_coeff_zero hij
-
-private theorem ggHalfInnerCommA_transvection_irrel {N : ℕ} {i j : Fin N}
-    (h h' : i ≠ j) (c : F2) :
-    SpecialLinearGroup.transvection h c = SpecialLinearGroup.transvection h' c :=
-  Subtype.ext rfl
-
-private theorem ggHalfInnerCommA_f2_eq_zero_or_one (z : F2) : z = 0 ∨ z = 1 := by
-  have hcard : Nat.card F2 = 2 := by
-    have := GaloisField.card 2 1 (by omega)
-    simpa using this
-  by_cases hz : z = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq z hz).trans (huniq 1 one_ne_zero).symm)
-
 private theorem ggHalfInnerCommA_slOn_commute_of_disjoint {N : ℕ} {S T : Set (Fin N)}
     (hST : Disjoint S T) {x y : SpecialLinearGroup (Fin N) F2}
     (hx : x ∈ slOn N S) (hy : y ∈ slOn N T) : x * y = y * x := by
@@ -80,8 +57,8 @@ private theorem ggHalfInnerCommA_slOn_pair_le_closure (n : ℕ) (k : Fin n) :
   let y : SpecialLinearGroup (Fin (n + 1)) F2 :=
     SpecialLinearGroup.transvection
       ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne).symm 1
-  have hxx : x * x = 1 := ggHalfInnerCommA_transvection_mul_self _
-  have hyy : y * y = 1 := ggHalfInnerCommA_transvection_mul_self _
+  have hxx : x * x = 1 := GGHalf.transvection_self_mul _
+  have hyy : y * y = 1 := GGHalf.transvection_self_mul _
   have hw : weylRep n F2 k = x * y * x := by
     rw [weylRep_eq_slPerm,
       slPerm_swap_eq_transvections gf2_two (Fin.castSucc_lt_succ).ne]
@@ -110,7 +87,7 @@ private theorem ggHalfInnerCommA_slOn_pair_le_closure (n : ℕ) (k : Fin n) :
   change slOn (n + 1) {i : Fin (n + 1) | i = k.castSucc ∨ i = k.succ} ≤ H
   rw [slOn, Subgroup.closure_le]
   rintro t ⟨a, b, hab, c, ha, hb, rfl⟩
-  have hc : c = 0 ∨ c = 1 := ggHalfInnerCommA_f2_eq_zero_or_one c
+  have hc : c = 0 ∨ c = 1 := GGHalf.f2_eq_zero_or_one c
   rcases ha with ha | ha <;> rcases hb with hb | hb
   · exact absurd (ha.trans hb.symm) hab
   · subst a
@@ -289,7 +266,7 @@ private theorem ggHalfInnerCommA_mid_comm_left {G : Type} [Group G] [Finite G] {
     φ₂ a * φ₁ b1 = φ₁ b1 * φ₂ a := by
   have hb1' := hb1
   rw [ggHalfInnerCommA_lt_pair_image m,
-    ← slLower2Hom_map_slOn m (S := {j : Fin (m + 1) | j.val < m})] at hb1'
+    ← GGHalf.slLower2Hom_map_slOn_aux m (S := {j : Fin (m + 1) | j.val < m})] at hb1'
   obtain ⟨b1', hb1'mem, rfl⟩ := hb1'
   have hagree : φ₁ (slLower2Hom m b1') = φ₂ (slUpper2Hom m b1') := by
     have := DFunLike.congr_fun h.coords.agree b1'
@@ -298,7 +275,7 @@ private theorem ggHalfInnerCommA_mid_comm_left {G : Type} [Group G] [Finite G] {
   have hupper_mem : slUpper2Hom m b1' ∈
       slOn (m + 1 + 1 + 1) {i : Fin (m + 1 + 1 + 1) | i.val < m} := by
     rw [ggHalfInnerCommA_upper_image m,
-      ← slUpper2Hom_map_slOn m (S := {j : Fin (m + 1) | j.val < m})]
+      ← GGHalf.slUpper2Hom_map_slOn_aux m (S := {j : Fin (m + 1) | j.val < m})]
     exact ⟨b1', hb1'mem, rfl⟩
   have hdisj : Disjoint ({i : Fin (m + 1 + 1 + 1) | i.val = m ∨ i.val = m + 1} :
       Set (Fin (m + 1 + 1 + 1))) {i : Fin (m + 1 + 1 + 1) | i.val < m} := by
@@ -327,12 +304,12 @@ private theorem ggHalfInnerCommA_mid_comm_right {G : Type} [Group G] [Finite G] 
   obtain ⟨c, hc, hc_eq⟩ := ha0
   have hc' := hc
   rw [ggHalfInnerCommA_zero_m_image m,
-    ← slUpper2Hom_map_slOn m (S := {j : Fin (m + 1) | j.val = 0 ∨ j.val = m})] at hc'
+    ← GGHalf.slUpper2Hom_map_slOn_aux m (S := {j : Fin (m + 1) | j.val = 0 ∨ j.val = m})] at hc'
   obtain ⟨c', hc'mem, rfl⟩ := hc'
   have hc1mem : slLower2Hom m c' ∈
       slOn (m + 1 + 1 + 1) {i : Fin (m + 1 + 1 + 1) | i.val = 2 ∨ i.val = m + 2} := by
     rw [ggHalfInnerCommA_low_image m,
-      ← slLower2Hom_map_slOn m (S := {j : Fin (m + 1) | j.val = 0 ∨ j.val = m})]
+      ← GGHalf.slLower2Hom_map_slOn_aux m (S := {j : Fin (m + 1) | j.val = 0 ∨ j.val = m})]
     exact ⟨c', hc'mem, rfl⟩
   have hdisj2 : Disjoint ({i : Fin (m + 1 + 1 + 1) | i.val = 2 ∨ i.val = m + 2} :
       Set (Fin (m + 1 + 1 + 1))) ({0, 1, 4} : Set (Fin (m + 1 + 1 + 1))) := by

@@ -33,7 +33,7 @@ theorem exists_r (hAZ : CF82AZ) (Z : ZData s.h) :
     refine orderOf_eq_prime ?_ ?_
     · rw [← map_pow, pow_two, show zG * zG = 1 from Subtype.ext Z.hzz, map_one]
     · intro h1
-      have h2 := secQ_eq_one_of_two (w := zG) (k := 1) (by rw [pow_one, pow_two]; exact Z.hzz) h1
+      have h2 := Hyp52.subQ_eq_one_of_two (w := zG) (k := 1) (by rw [pow_one, pow_two]; exact Z.hzz) h1
       have := s.D_inf_B0 ▸ mem_inf.mpr ⟨Z.hzD, h2⟩
       exact Z.hz1 (mem_bot.mp this)
   have ha2 : orderOf s.sec.a = 2 := s.sec.orderOf_a

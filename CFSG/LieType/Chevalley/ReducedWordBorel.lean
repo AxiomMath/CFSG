@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.WeylRootTransport
 public import CFSG.LieType.Chevalley.WeylExchange
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem reduced_word_borel_extraction
         (coxeterSystem τ).length ((coxeterSystem τ).wordProd ω) + 1 := by
       rw [hred.eq, hred'.eq, List.length_cons]
     have hdesc : (coxeterSystem τ).IsLeftDescent w i := by
-      rw [isLeftDescent_iff_length, hw', ← mul_assoc, simple_mul_simple_self, one_mul, ← hw', hlen]
+      rw [isLeftDescent_iff_length, hw', ← mul_assoc, StandardType.GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, one_mul, ← hw', hlen]
     have hneg := (smul_single_mem_negRoots_iff w⁻¹ i).2
       ((coxeterSystem τ).isRightDescent_inv_iff.2 hdesc)
     set α := -(w⁻¹ • (Pi.single i 1 : Fin τ.rank → ℤ)) with hα

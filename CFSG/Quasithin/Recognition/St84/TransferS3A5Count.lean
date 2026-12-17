@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Two
 public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5Beta
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamVBase
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522BotA
+import CFSG.Shared.Quasithin.Recognition.GoldschmidtF112RY9
 
 public section
 
@@ -22,7 +23,7 @@ theorem card_eq_of_isSylowTwoOf_of_card_eq {T X Q : Subgroup H} (hT : IsSylowTwo
     (hX : Nat.card ↥X = 2 ^ a * m * Nat.card ↥Q) :
     Nat.card ↥T = 2 ^ a * Nat.card ↥Q := by
   obtain ⟨b, hb⟩ := hQ.exists_card_eq
-  rw [hT.card_eq, hb, S1421QA17.twoPart_eq_of_card (n := a + b) (m := m) hm
+  rw [hT.card_eq, hb, H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := a + b) (m := m) hm
     (by rw [hX, hb]; ring), pow_add]
 
 theorem oTwoPrime_eq_self_of_perm3 {A T : Subgroup H} (hT : IsSylowTwoOf T A)
@@ -68,13 +69,6 @@ theorem oTwoPrime_eq_self_of_perm3 {A T : Subgroup H} (hT : IsSylowTwoOf T A)
     omega
   · exact Subgroup.eq_of_le_of_card_ge hle (by rw [hc, hc3']; omega)
 
-omit [Finite H] in
-theorem f112sa_card_L2 {L2 : Subgroup H} (h2 : VA5 L2) :
-    Nat.card ↥L2 = 60 * Nat.card ↥(pCoreOf 2 L2) := by
-  rw [CFSG.Quasithin.H13.card_eq_card_oTwoQuot_mul_card_pCoreOf L2,
-    IsL2Quot.card (by norm_num) h2]
-  norm_num
-
 private theorem f112sa_card_S_inf_L2 {L1 L2 S : Subgroup H}
     (hF : F112Hyp L1 L2 S) (h2 : VA5 L2) :
     Nat.card ↥(S ⊓ L2) = 4 * Nat.card ↥(pCoreOf 2 L2) := by
@@ -98,8 +92,8 @@ theorem f112sa_card_P2_eq {L1 L2 S : Subgroup H}
     Nat.card ↥(f112P2 L1 L2 S) = 15 * Nat.card ↥S := by
   have hP : f112P2 L1 L2 S = S ⊔ L2 := by
     rw [f112sa_P2_eq_sup hF h1, sup_comm]
-  have hprod := CFSG.Quasithin.EmptyFaithfulMultiple.L1547.card_sup_mul_card_inf
-    (H := S) (K := L2) hF.1.h2.normalizes
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf
+    (A := S) (B := L2) hF.1.h2.normalizes
   rw [f112sa_card_S_inf_L2 hF h2, f112sa_card_L2 h2] at hprod
   have hq : 0 < 4 * Nat.card ↥(pCoreOf 2 L2) :=
     Nat.mul_pos (by norm_num) Nat.card_pos
@@ -118,8 +112,8 @@ theorem f112sa_card_K {L1 L2 S : Subgroup H}
     Nat.card ↥(f112saK L1 L2 S) = 3 * Nat.card ↥(S ⊓ f112saK L1 L2 S) := by
   have hSN : S ≤ Subgroup.normalizer (f112saK L1 L2 S : Set H) :=
     (le_sup_right : S ≤ bigB L1 L2 S).trans (f112sa_bigB_le_normalizer_K hF.toW)
-  have hprod := CFSG.Quasithin.EmptyFaithfulMultiple.L1547.card_sup_mul_card_inf
-    (H := S) (K := f112saK L1 L2 S) hSN
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf
+    (A := S) (B := f112saK L1 L2 S) hSN
   rw [← f112sa_bigB_eq_S_sup_K hF.toW, f112sa_card_bigB hF h1 h2] at hprod
   have h : Nat.card ↥(f112saK L1 L2 S) * Nat.card ↥S =
       3 * Nat.card ↥(S ⊓ f112saK L1 L2 S) * Nat.card ↥S := by
@@ -135,8 +129,8 @@ theorem f112sa_card_P2' {L1 L2 S : Subgroup H}
   have hBN : bigB L1 L2 S ≤ Subgroup.normalizer (f112saP2' L1 L2 S : Set H) :=
     (le_sup_right : bigB L1 L2 S ≤ f112P2 L1 L2 S).trans
       (f112sa_P2_le_normalizer_P2' hF.toW)
-  have hprod := CFSG.Quasithin.EmptyFaithfulMultiple.L1547.card_sup_mul_card_inf
-    (H := bigB L1 L2 S) (K := f112saP2' L1 L2 S) hBN
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf
+    (A := bigB L1 L2 S) (B := f112saP2' L1 L2 S) hBN
   rw [inf_comm, f112sa_P2'_inf_bigB hF.toW] at hprod
   have hsup : bigB L1 L2 S ⊔ f112saP2' L1 L2 S = f112P2 L1 L2 S := by
     rw [sup_comm, f112sa_P2_eq_P2'_sup_bigB hF.toW]

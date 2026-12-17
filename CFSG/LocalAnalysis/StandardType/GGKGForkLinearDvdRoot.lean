@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearOne
 public import CFSG.LocalAnalysis.StandardType.GGSlDvdRootGenAsm
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBRefl
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBPSL
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -16,18 +17,6 @@ namespace TypeA
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 open TypeANbrDvd
-
-private theorem ggKGSd_coordBlockSL_mono {d : ℕ} {K : Type} [Field K] {J J' : Finset (Fin d)}
-    (h : J ⊆ J') :
-    CFSG.RankThree.CALinearPlane.coordBlockSL K J ≤
-      CFSG.RankThree.CALinearPlane.coordBlockSL K J' := by
-  intro g hg
-  rw [CFSG.RankThree.CALinearPlane.mem_coordBlockSL_iff] at hg ⊢
-  intro i j hij
-  exact hg i j (by
-    rcases hij with h' | h'
-    · exact Or.inl fun hi => h' (h hi)
-    · exact Or.inr fun hj => h' (h hj))
 
 private theorem ggKGSd_conj_permSL_mem_normalizer {d : ℕ} {K : Type} [Field K] [CharP K 2]
     {L' : Type} [Group L'] {φ' : SpecialLinearGroup (Fin d) K →* L'}
@@ -141,7 +130,7 @@ private theorem ggKGSd_layer {d : ℕ} {K : Type} [Field K] [Finite K] [CharP K 
     have hcomp : TypeANbrDvd.ActsDiag φ' a (t ∘ Equiv.swap i j) := by
       have h := TypeANbrDvd.ActsDiag.conj_perm hact (Equiv.swap i j)
       rwa [hcomm] at h
-    obtain ⟨m, hmi, hmj⟩ := exists_ne_of_two (by omega : 3 ≤ d) i j
+    obtain ⟨m, hmi, hmj⟩ := exists_ne_ne (by omega : 3 ≤ d) i j
     have hσm : Equiv.swap i j m = m := Equiv.swap_apply_of_ne_of_ne hmi hmj
     have hσi : Equiv.swap i j i = j := by simp
     have hratio := TypeANbrDvd.ActsDiag.ratio hφker hact hcomp hmi
@@ -161,7 +150,7 @@ private theorem ggKGSd_layer {d : ℕ} {K : Type} [Field K] [Finite K] [CharP K 
       · rw [Finset.mem_singleton.mp hk]
         exact hjS
     exact hlayer (Subgroup.mem_map_of_mem φ'
-      (ggKGSd_coordBlockSL_mono hsub permSL_mem_coordBlockSL))
+      (ggKGOn_coordBlockSL_mono hsub permSL_mem_coordBlockSL))
 
 theorem ggTorusRootSL2_psl_dvd {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.card K - 1) (hd : 5 ≤ d)

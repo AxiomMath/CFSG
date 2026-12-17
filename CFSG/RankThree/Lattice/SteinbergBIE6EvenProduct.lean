@@ -22,7 +22,7 @@ theorem exists_ne_zero_of_isRoot {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Ta
   by_contra h
   push Not at h
   have h0 : α = 0 := funext h
-  have := iform_self_E6 hα
+  have := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hα
   rw [h0] at this
   simp [iform] at this
 

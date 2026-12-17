@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11G2Q8OffQr
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -231,7 +233,7 @@ theorem rhoW_comm_eq [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ 
   rw [rhoW_mul_inv_eq hf hρZ hσ γ₁ w₁, rhoW_mul_inv_eq hf hρZ hσ γ₂ w₂, he]
   congr 1
   have hℓ : (cgE γ₁ (zI (f w₁))).1 = (cgE γ₂ (zI (f w₂))).1 :=
-    eq_of_mul_self_eq_charTwo (by rw [ell_mul_self, ell_mul_self, he, hq])
+    eq_of_mul_self_eq (by rw [ell_mul_self, ell_mul_self, he, hq])
   have h1 : (⟨kapW ρ σ γ₁ (f w₁), kapW_mem hf hρ hσ _ _⟩ : ↥Z) *
       (⟨kapW ρ σ γ₂ (f w₂), kapW_mem hf hρ hσ _ _⟩ : ↥Z)⁻¹ = 1 := by
     refine eq_one_of_forall_addChar (fun z => Subtype.ext (by simpa using hW z)) fun ζ => ?_

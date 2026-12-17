@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -109,36 +111,11 @@ theorem inSubgroup_oResidual_le_self (p : ℕ) (K : Subgroup G) :
     inSubgroup (oResidual p) K ≤ K :=
   Subgroup.map_subtype_le _
 
-theorem le_normalizer_closure_of_forall_conj {H : Subgroup G} {s : Set G}
-    (hs : ∀ h ∈ H, ∀ x ∈ s, h * x * h⁻¹ ∈ s) :
-    H ≤ Subgroup.normalizer ((Subgroup.closure s : Subgroup G) : Set G) := by
-  intro h hh
-  have key : ∀ g ∈ H, ∀ y ∈ Subgroup.closure s, g * y * g⁻¹ ∈ Subgroup.closure s := by
-    intro g hg y hy
-    induction hy using Subgroup.closure_induction with
-    | mem x hx => exact Subgroup.subset_closure (hs g hg x hx)
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-      rw [e]
-      exact mul_mem hx hy
-    | inv x _ hx =>
-      have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      rw [e]
-      exact inv_mem hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact key h hh y
-  · intro hy
-    have := key h⁻¹ (inv_mem hh) _ hy
-    simpa [mul_assoc] using this
-
 theorem le_normalizer_oPrimeResidualOf {p : ℕ} {H K : Subgroup G}
     (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
     H ≤ Subgroup.normalizer (oPrimeResidualOf p K : Set G) := by
   rw [oPrimeResidualOf_eq_closure]
-  refine le_normalizer_closure_of_forall_conj fun h hh x ⟨hx, k, hk⟩ => ⟨?_, k, ?_⟩
+  refine le_normalizer_closure fun h hh x ⟨hx, k, hk⟩ => ⟨?_, k, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp (hHK hh) x).mp hx
   · rw [conj_pow, hk, mul_one, mul_inv_cancel]
 
@@ -146,7 +123,7 @@ theorem le_normalizer_inSubgroup_oResidual {p : ℕ} {H K : Subgroup G}
     (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
     H ≤ Subgroup.normalizer (inSubgroup (oResidual p) K : Set G) := by
   rw [inSubgroup_oResidual_eq_closure]
-  refine le_normalizer_closure_of_forall_conj fun h hh x ⟨hx, hc⟩ => ⟨?_, ?_⟩
+  refine le_normalizer_closure fun h hh x ⟨hx, hc⟩ => ⟨?_, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp (hHK hh) x).mp hx
   · have e := (MulAut.conj h).orderOf_eq x
     rw [MulAut.conj_apply] at e
@@ -196,14 +173,10 @@ theorem pCore_map_normal (N : Subgroup K) [N.Normal] :
   refine ⟨_, hmem, ?_⟩
   simp [MulAut.conjNormal_apply]
 
-theorem pCore_map_le_pCore (N : Subgroup K) [N.Normal] :
-    (CFSG.pCore p ↥N).map N.subtype ≤ CFSG.pCore p K :=
-  le_sSup ⟨pCore_map_normal N, CFSG.pCore_isPGroup.map _⟩
-
 theorem isCharacteristicP_of_mulEquiv' {K' : Type*} [Group K'] (e : K ≃* K')
     (h : IsCharacteristicP p K) : IsCharacteristicP p K' := by
   change Subgroup.centralizer (CFSG.pCore p K' : Set K') ≤ CFSG.pCore p K'
-  rw [← CFSG.pCore_map_iso p e, ← CFSG.RankThreeEvenClassification.Helpers.centralizer_map_equiv]
+  rw [← CFSG.pCore_map_iso p e, ← map_centralizer_of_equiv]
   exact Subgroup.map_mono h
 
 theorem isCharacteristicP_of_isPGroup_quotient (N : Subgroup K) [N.Normal]
@@ -211,7 +184,7 @@ theorem isCharacteristicP_of_isPGroup_quotient (N : Subgroup K) [N.Normal]
   change Subgroup.centralizer (CFSG.pCore p K : Set K) ≤ CFSG.pCore p K
   set C := Subgroup.centralizer (CFSG.pCore p K : Set K)
   set Q := (CFSG.pCore p ↥N).map N.subtype
-  have hQ : Q ≤ CFSG.pCore p K := pCore_map_le_pCore N
+  have hQ : Q ≤ CFSG.pCore p K := AGLEmbeddingD2.map_pCore_le_pCore_of_normal N
   have hCN : ∀ c ∈ C, c ∈ N → c ∈ Q := by
     intro c hc hcN
     refine ⟨⟨c, hcN⟩, hN ?_, rfl⟩

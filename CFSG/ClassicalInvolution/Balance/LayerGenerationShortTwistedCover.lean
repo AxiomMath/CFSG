@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerBasic
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinModel
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,9 +15,6 @@ open scoped commutatorElement
 section Subnormal
 
 variable {K G : Type*} [Group K] [Group G]
-
-theorem le_of_isSubnormal_open {T X : Subgroup G} (h : CFSG.Open.IsSubnormal T X) : T ≤ X :=
-  h.le
 
 theorem isSubnormal_comap_inf (ψ : K →* G) {X T : Subgroup G} (H : Subgroup K)
     (hH : ∀ h ∈ H, ψ h ∈ X) (hT : CFSG.Open.IsSubnormal T X) :
@@ -40,23 +39,6 @@ section Cover
 
 variable {K G : Type*} [Group K] [Group G]
 
-theorem conj_mem_commutator_of_mem {M : Subgroup K} {g n : K} (hg : g ∈ M) (hn : n ∈ ⁅M, M⁆) :
-    g * n * g⁻¹ ∈ ⁅M, M⁆ := by
-  have h : ⁅M, M⁆ ≤ (⁅M, M⁆).comap (MulAut.conj g).toMonoidHom := by
-    refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-    rw [Subgroup.mem_comap]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have e : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := conjugate_commutatorElement a b g
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (M.mul_mem (M.mul_mem hg ha) (M.inv_mem hg))
-      (M.mul_mem (M.mul_mem hg hb) (M.inv_mem hg))
-  exact h hn
-
-theorem commutator_eq_of_isQuasisimple {T : Subgroup G} (hT : CFSG.Open.IsQuasisimple ↥T) :
-    ⁅T, T⁆ = T := by
-  have : Group.IsPerfect ↥T := ⟨hT.1⟩
-  exact Subgroup.isPerfect_iff.mp this
-
 theorem isComponentOf_commutator_comap (ψ : K →* G) (hker : ψ.ker ≤ Subgroup.center K) (s : K)
     {X T : Subgroup G} (hXs : ∀ g ∈ X, g * ψ s = ψ s * g)
     (hH : ∀ h ∈ Subgroup.centralizer ({s} : Set K), ψ h ∈ X)
@@ -67,7 +49,7 @@ theorem isComponentOf_commutator_comap (ψ : K →* G) (hker : ψ.ker ≤ Subgro
   have hQM : Q ≤ M := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hQq : CFSG.Open.IsQuasisimple ↥Q := by
     have hL' : CFSG.Open.IsQuasisimple ↥(T.subgroupOf ψ.range) :=
-      (open_isQuasisimple_congr (Subgroup.subgroupOfEquivOfLe hTr)).2 hTq
+      (Open.IsQuasisimple.congr (Subgroup.subgroupOfEquivOfLe hTr)).2 hTq
     have hker' : ψ.rangeRestrict.ker ≤ Subgroup.center K := by
       rwa [MonoidHom.ker_rangeRestrict]
     have hcomap : (T.subgroupOf ψ.range).comap ψ.rangeRestrict = M := by
@@ -75,8 +57,8 @@ theorem isComponentOf_commutator_comap (ψ : K →* G) (hker : ψ.ker ≤ Subgro
       rfl
     have := isQuasisimple_commutator_comap ψ.rangeRestrict ψ.rangeRestrict_surjective hker' hL'
     rwa [hcomap] at this
-  have hQperf : Q ≤ ⁅Q, Q⁆ := (commutator_eq_of_isQuasisimple hQq).symm.le
-  have hTX' : T ≤ X := le_of_isSubnormal_open hTX
+  have hQperf : Q ≤ ⁅Q, Q⁆ := (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hQq).symm.le
+  have hTX' : T ≤ X := Open.IsSubnormal.le hTX
   have hQs : Q ≤ Subgroup.centralizer ({s} : Set K) := by
     have hc : ∀ r ∈ Q, ⁅s, r⁆ ∈ Subgroup.center K := by
       intro r hr
@@ -93,32 +75,13 @@ theorem isComponentOf_commutator_comap (ψ : K →* G) (hker : ψ.ker ≤ Subgro
   refine CFSG.Open.IsSubnormal.step hle ?_ (isSubnormal_comap_inf ψ _ hH hTX)
   rw [Subgroup.normal_subgroupOf_iff hle]
   intro n g hn hg
-  exact conj_mem_commutator_of_mem hg.1 hn
+  exact conj_mem_commutator_self hg.1 hn
 
 end Cover
 
 section Join
 
 variable {K G : Type*} [Group K] [Group G]
-
-theorem commutatorElement_mul_central {q q' z z' : K} (hz : z ∈ Subgroup.center K)
-    (hz' : z' ∈ Subgroup.center K) : ⁅q * z, q' * z'⁆ = ⁅q, q'⁆ := by
-  have h1 : ∀ g : K, z * g * z⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.mp hz g]
-    group
-  have h2 : ∀ g : K, z' * g * z'⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.mp hz' g]
-    group
-  have h3 : ⁅q * z, q' * z'⁆ = ⁅q, q' * z'⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc q * z * (q' * z') * (q * z)⁻¹ * (q' * z')⁻¹
-        = q * (z * (q' * z') * z⁻¹) * q⁻¹ * (q' * z')⁻¹ := by group
-      _ = q * (q' * z') * q⁻¹ * (q' * z')⁻¹ := by rw [h1]
-  have h4 : ⁅q, q' * z'⁆ = ⁅q, q'⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc q * (q' * z') * q⁻¹ * (q' * z')⁻¹ = q * q' * (z' * q⁻¹ * z'⁻¹) * q'⁻¹ := by group
-      _ = q * q' * q⁻¹ * q'⁻¹ := by rw [h2]
-  rw [h3, h4]
 
 theorem le_iSup_components_of_map_le {ι : Type*} (ψ : K →* G) (hker : ψ.ker ≤ Subgroup.center K)
     (s : K) {X : Subgroup G} (hXs : ∀ g ∈ X, g * ψ s = ψ s * g)
@@ -134,7 +97,7 @@ theorem le_iSup_components_of_map_le {ι : Type*} (ψ : K →* G) (hker : ψ.ker
       (hker.trans (Subgroup.center_le_centralizer _))
   have hperf : ∀ i, ⁅T i, T i⁆ = T i := fun i => (hT i).elim
     (fun h => by rw [h]; exact Subgroup.commutator_bot_left _) fun h =>
-      commutator_eq_of_isQuasisimple h.2
+      AGLEmbedding.commutator_eq_self_of_open_isQuasisimple h.2
   have hmap : ∀ i, (⁅(T i).comap ψ, (T i).comap ψ⁆).map ψ = T i := by
     intro i
     rw [Subgroup.map_commutator, Subgroup.map_comap_eq, inf_eq_right.2 (hTr i), hperf i]
@@ -164,7 +127,7 @@ theorem le_iSup_components_of_map_le {ι : Type*} (ψ : K →* G) (hker : ψ.ker
     rw [MonoidHom.mem_ker, map_mul, map_inv, hqr, inv_mul_cancel]
   obtain ⟨q, hq, z, hz, rfl⟩ := hex r hr
   obtain ⟨q', hq', z', hz', rfl⟩ := hex r' hr'
-  rw [commutatorElement_mul_central hz hz', commutatorElement_def]
+  rw [commutatorElement_mul_center hz hz', commutatorElement_def]
   exact N.mul_mem (N.mul_mem (N.mul_mem hq hq') (N.inv_mem hq)) (N.inv_mem hq')
 
 end Join

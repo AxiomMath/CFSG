@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightPointAction
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveOrthogonalGroup
 public import CFSG.ClassicalGroups.Alternating.Generation
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -174,8 +175,8 @@ theorem ptD₁_inf_centralizer :
     exact h2
   · intro x hx
     exact ⟨ptSub_le_ptD₁ hzC hsup hinf hz hb hnd hV φ he halt hx,
-      mem_centralizer_singleton_iff.2 (mul_comm_of_isElementaryAbelian hBe hx
-        (mem_sup_right (mem_zpowers z)))⟩
+      mem_centralizer_singleton_iff.2 (Sporadic.LySchreier.ea_comm hBe hx
+        (Subgroup.mem_sup_right (mem_zpowers z)))⟩
 
 @[expose] def trMap (a : 𝔼) : (𝔼 × ZMod 2) × ZMod 2 →+ (𝔼 × ZMod 2) × ZMod 2 :=
   AddMonoidHom.mk' (fun x => ((x.1.1 + x.2 • a, x.1.2 + b x.1.1 a + x.2 * ptQuad e a), x.2))
@@ -209,7 +210,7 @@ theorem inv_mul_ptHom_mul (d : ptD₁ hzC hsup hinf hz hb hnd hV φ he halt)
     have h : (⟨(d : G)⁻¹, hd'⟩ : 𝒩₁) =
         (⟨d, ptD₁_le hzC hsup hinf hz hb hnd hV φ he halt d.2⟩ : 𝒩₁)⁻¹ := rfl
     rw [h, map_inv, Equiv.Perm.inv_def, Equiv.symm_apply_eq, ptAct_eq_ptTr_add, ← ha,
-      add_comm w a, ← add_assoc, add_self_eq_zero_zmod_two, zero_add]
+      add_comm w a, ← add_assoc, f2_add_self, zero_add]
   have hext : (MulAut.conj (d : G)⁻¹).toMonoidHom.comp (ptHom he hb φ hzC hz) =
       (ptHom he hb φ hzC hz).comp (AddMonoidHom.toMultiplicative (trMap a)) := by
     refine hom_ext_grV (polarBilin_ptQuad he) (restrict_ptE₂_ptF₂ he) fun w => ?_

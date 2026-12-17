@@ -29,26 +29,6 @@ theorem mem_zpowers_czInv (z : G) (hz2 : z ^ 2 = 1) (hz1 : z ≠ 1) (x : ↥(Cz 
 
 theorem mem_Cz_of_comm {t z : G} (h : t * z = z * t) : t ∈ Cz z := mem_Cz.mpr h
 
-theorem card_subgroupOf' {S D : Subgroup G} (h : S ≤ D) :
-    Nat.card ↥(S.subgroupOf D) = Nat.card ↥S := by
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
-theorem perfect_subgroupOf {S D : Subgroup G} (h : S ≤ D) (hS : ⁅S, S⁆ = S) :
-    ⁅S.subgroupOf D, S.subgroupOf D⁆ = S.subgroupOf D := by
-  apply Subgroup.map_injective D.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le h, hS]
-
-theorem closure_pair_subgroupOf {D : Subgroup G} {t z : G} (ht : t ∈ D) (hz : z ∈ D) :
-    closure {(⟨t, ht⟩ : ↥D), (⟨z, hz⟩ : ↥D)} = (closure {t, z}).subgroupOf D := by
-  apply Subgroup.map_injective D.subtype_injective
-  have hle : closure ({t, z} : Set G) ≤ D := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    rcases hx with rfl | rfl
-    exacts [ht, hz]
-  rw [MonoidHom.map_closure, Subgroup.map_subgroupOf_eq_of_le hle, Set.image_pair]
-  rfl
-
 theorem quot_subgroupOf {X : Type} [Group X] {T S D : Subgroup G} (hTD : T ≤ D)
     (π : ↥T →* X) (hπ : Function.Surjective π) (hker : π.ker = S.subgroupOf T) :
     ∃ π' : ↥(T.subgroupOf D) →* X, Function.Surjective π' ∧

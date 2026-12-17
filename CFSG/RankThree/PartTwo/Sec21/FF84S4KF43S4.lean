@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S4KF43Main
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4SzAut3
 public import CFSG.RankThree.PartOne.N143.T2LargeAll
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,14 +15,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF84
 open CFSG.Assembly (InCatalog)
 open CFSG.Assembly.RankThreeEven (localRank)
 open CFSG.RankThree.LocalRank (aschbacherSolvableCore)
-
-private theorem kf43s4_card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin]
-  decide
-
-private theorem kf43s4_alt5_nonab : ∃ x y : alternatingGroup (Fin 5), x * y ≠ y * x := by
-  decide
 
 @[expose] def S43_KFactS4 : Prop :=
   ∀ (H : Type) [Group H] [Finite H], KCore.KGroupNonab InCatalog H → PartTwo.SectionFourHyp H →
@@ -60,10 +54,10 @@ theorem s43_kfactS4_of (h41 : PartTwo.Sec4.Item4_1LargeAll)
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hPs : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := e5.isSimpleGroup
   have hPn : ∃ x y : ↥K ⧸ Subgroup.center ↥K, x * y ≠ y * x := by
-    obtain ⟨a, b, hab⟩ := kf43s4_alt5_nonab
+    obtain ⟨a, b, hab⟩ := Sec15.Y4Core.alternatingGroup_five_nonabelian
     exact ⟨e5.symm a, e5.symm b, fun h => hab (by simpa using congrArg e5 h)⟩
   have hP3 : 3 ∣ Nat.card (↥K ⧸ Subgroup.center ↥K) := by
-    rw [Nat.card_congr e5.toEquiv, kf43s4_card_alt5]
+    rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five]
     norm_num
   let φ : ↥K →* MulAut ↥Qs := (MulAut.conjNormal (H := Qs)).comp (π.comp K.subtype)
   have hφ := kf43_action_trivial_of_radical_free hSz hrad hKQ hQ3 hrank hAut hKp hPs hPn hP3 φ

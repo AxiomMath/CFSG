@@ -10,6 +10,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.GomiOverCore
 import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCShort
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ omit [Finite Ω] in
 theorem IsGomi410bSetting.isMulCommutative {S L H W : Subgroup Ω}
     (hset : IsGomi410bSetting G S L H W) : IsMulCommutative ↥W :=
   ⟨⟨fun a b => Subtype.ext (congrArg Subtype.val
-    ((B2F.isElemAbelian_omegaOneCenterOf (pCoreOf 2 G)).1.is_comm.comm
+    ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 G)).1.is_comm.comm
       ⟨a, hset.le_gomiV a.2⟩ ⟨b, hset.le_gomiV b.2⟩) :)⟩⟩
 
 omit [Finite Ω] in
@@ -204,20 +205,6 @@ private theorem commutator_pCoreOf_le_bset {S X L W : Subgroup Ω}
   exact Subgroup.commutator_le.mpr fun q hq l hl =>
     (mem_normalizerCommutator_bset.mp (hLN hl)).2 q hq
 
-omit [Finite Ω] in
-private theorem le_normalizer_centralizer_bset {X H : Subgroup Ω}
-    (hX : X ≤ normalizer (H : Set Ω)) :
-    X ≤ normalizer (centralizer (H : Set Ω) : Set Ω) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro x hx c hc
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro w hw
-  have hxw : x⁻¹ * w * x ∈ H := (Subgroup.mem_normalizer_iff''.mp (hX hx) w).mp hw
-  have hcw : (x⁻¹ * w * x) * c = c * (x⁻¹ * w * x) := hc _ hxw
-  calc w * (x * c * x⁻¹) = x * ((x⁻¹ * w * x) * c) * x⁻¹ := by group
-    _ = x * (c * (x⁻¹ * w * x)) * x⁻¹ := by rw [hcw]
-    _ = (x * c * x⁻¹) * w := by group
-
 private theorem inf_centralizer_le_bset (hchar : CharTwo G) {L W : Subgroup Ω}
     (hLG : L ≤ G) (hWV : W ≤ gomiV G) (hcomm : (⁅pCoreOf 2 G, L⁆ : Subgroup Ω) ≤ W)
     (hLC : (L ⊔ (G ⊓ centralizer (gomiV G : Set Ω))) ⊓ centralizer (W : Set Ω) ≤
@@ -237,7 +224,7 @@ private theorem not_thompsonJ_le_bset {S X W : Subgroup Ω}
   apply hne
   rw [hX.eq_commutator_thompsonJ]
   refine (Subgroup.commutator_le).mpr fun x hx j hj => ?_
-  have hxNC := le_normalizer_centralizer_bset (X := X) (H := W) hXW hx
+  have hxNC := le_normalizer_centralizer_of_le_normalizer (K := X) (Q := W) hXW hx
   have hjC : j ∈ Subgroup.centralizer (W : Set Ω) := hJ hj
   have h1 : x * j * x⁻¹ ∈ Subgroup.centralizer (W : Set Ω) :=
     (Subgroup.mem_normalizer_iff.mp hxNC j).mp hjC

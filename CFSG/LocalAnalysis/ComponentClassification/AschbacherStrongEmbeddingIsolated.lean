@@ -148,7 +148,7 @@ theorem twoRank_hull_le_one_of_isolated {G : Type} [Group G] [Finite G] {z : G}
     intro g hg
     exact hiso _ (class_conj_mem (distinguished_mem_pointClass z) g) (hzcomm _ hg)
   obtain ⟨-, hzcenter⟩ :=
-    CFSG.Milestones.glauberman_zStar_central_sylow_involution S ⟨z, hzS⟩ hzc hzorder hwc
+    Adapters.glauberman_zStar S ⟨z, hzS⟩ hzc hzorder hwc
   let q := QuotientGroup.mk' (CFSG.oddCore G)
   have hclass : ∀ t ∈ involutionPointClass z, q t = q z := by
     rintro t ⟨g, rfl⟩

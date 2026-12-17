@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qz
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1BlockPushUp
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2CompR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -41,7 +43,7 @@ theorem exists_elemAbelian_cube_of_normalizer [Finite G] {r : ℕ} (hr : r.Prime
     Subgroup.normalizerMonoidHom_apply_apply_coe X ⟨y, hyN⟩ a
   have hαr : α ^ r = MulAut.conj (⟨y ^ r, hyr⟩ : X) := by
     refine MulEquiv.ext fun a => Subtype.ext ?_
-    rw [UC22.uc22p22qz_pow_apply hα r a]
+    rw [exists_centralizing_pGroup_aux_conjAut_pow hα r a]
     simp [MulAut.conj_apply]
   obtain ⟨β, hβα, hβr, E₀, hE₀, hE₀card, hE₀fix⟩ :=
     hX α (exists_orderOf_normalizerMonoidHom hr hyN hyo) (hαr ▸ ⟨_, rfl⟩)
@@ -55,7 +57,7 @@ theorem exists_elemAbelian_cube_of_normalizer [Finite G] {r : ℕ} (hr : r.Prime
       Subgroup.coe_inv, hα, hzdef]
     group
   have hzr : z ^ r ∈ X := by
-    have h1 := CFSG.LocalAnalysis.RankThreeTheoremC.mul_pow_mul_inv_pow_mem g.2 hyN r
+    have h1 := mul_pow_mul_inv_mem g.2 hyN r
     have h2 : z ^ r = ((g * y) ^ r * (y ^ r)⁻¹) * y ^ r := by rw [inv_mul_cancel_right, hzdef]
     rw [h2]
     exact X.mul_mem h1 hyr
@@ -64,7 +66,7 @@ theorem exists_elemAbelian_cube_of_normalizer [Finite G] {r : ℕ} (hr : r.Prime
       rw [Subgroup.mem_center_iff]
       intro b
       apply Subtype.ext
-      have h1 := UC22.uc22p22qz_pow_apply hz r b
+      have h1 := exists_centralizing_pGroup_aux_conjAut_pow hz r b
       rw [hβr, MulAut.one_apply] at h1
       rw [Subgroup.coe_mul, Subgroup.coe_mul]
       calc (b : G) * z ^ r = z ^ r * b * (z ^ r)⁻¹ * z ^ r := by rw [← h1]
@@ -123,14 +125,14 @@ theorem exists_elemAbelian_cube_of_pair [Finite G] {r : ℕ} (hr : r.Prime)
     Subgroup.normalizerMonoidHom_apply_apply_coe X₂ ⟨y, hy₂⟩ a
   have hα₁r : α₁ ^ r = MulAut.conj (⟨a₁, ha₁⟩ : X₁) := by
     refine MulEquiv.ext fun b => Subtype.ext ?_
-    rw [UC22.uc22p22qz_pow_apply hα₁ r b, ← hyra]
+    rw [exists_centralizing_pGroup_aux_conjAut_pow hα₁ r b, ← hyra]
     simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
     have hb : (b : G) * a₂ = a₂ * b := hc b b.2 a₂ ha₂
     calc a₁ * a₂ * (b : G) * (a₁ * a₂)⁻¹ = a₁ * (a₂ * b) * a₂⁻¹ * a₁⁻¹ := by group
       _ = a₁ * b * a₁⁻¹ := by rw [← hb]; group
   have hα₂r : α₂ ^ r = MulAut.conj (⟨a₂, ha₂⟩ : X₂) := by
     refine MulEquiv.ext fun b => Subtype.ext ?_
-    rw [UC22.uc22p22qz_pow_apply hα₂ r b, ← hyra]
+    rw [exists_centralizing_pGroup_aux_conjAut_pow hα₂ r b, ← hyra]
     simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
     have hmem : a₂ * (b : G) * a₂⁻¹ ∈ X₂ := X₂.mul_mem (X₂.mul_mem ha₂ b.2) (X₂.inv_mem ha₂)
     have hb : a₁ * (a₂ * (b : G) * a₂⁻¹) = (a₂ * (b : G) * a₂⁻¹) * a₁ := hc a₁ ha₁ _ hmem
@@ -169,7 +171,7 @@ theorem exists_elemAbelian_cube_of_pair [Finite G] {r : ℕ} (hr : r.Prime)
       _ = (g₁ : G) * g₂ * y * a * ((g₁ : G) * g₂ * y)⁻¹ := by group
   have hg : (g₁ : G) * g₂ ∈ X₁ ⊔ X₂ := Subgroup.mul_mem_sup g₁.2 g₂.2
   have hzr : z ^ r ∈ X₁ ⊔ X₂ := by
-    have h1 := CFSG.LocalAnalysis.RankThreeTheoremC.mul_pow_mul_inv_pow_mem hg hyS r
+    have h1 := mul_pow_mul_inv_mem hg hyS r
     have h2 : z ^ r = (((g₁ : G) * g₂ * y) ^ r * (y ^ r)⁻¹) * y ^ r := by
       rw [inv_mul_cancel_right, hzdef]
     rw [h2]
@@ -181,7 +183,7 @@ theorem exists_elemAbelian_cube_of_pair [Finite G] {r : ℕ} (hr : r.Prime)
         rw [Subgroup.mem_center_iff]
         intro b
         apply Subtype.ext
-        have h1 := UC22.uc22p22qz_pow_apply hz₁ r b
+        have h1 := exists_centralizing_pGroup_aux_conjAut_pow hz₁ r b
         rw [hβ₁r, MulAut.one_apply, ← hm] at h1
         have hb : (b : G) * m₂ = m₂ * b := hc b b.2 m₂ hm₂
         rw [Subgroup.coe_mul, Subgroup.coe_mul]
@@ -195,7 +197,7 @@ theorem exists_elemAbelian_cube_of_pair [Finite G] {r : ℕ} (hr : r.Prime)
         rw [Subgroup.mem_center_iff]
         intro b
         apply Subtype.ext
-        have h1 := UC22.uc22p22qz_pow_apply hz₂ r b
+        have h1 := exists_centralizing_pGroup_aux_conjAut_pow hz₂ r b
         rw [hβ₂r, MulAut.one_apply, ← hm, hm₁1, one_mul] at h1
         rw [Subgroup.coe_mul, Subgroup.coe_mul]
         calc (b : G) * m₂ = m₂ * b * m₂⁻¹ * m₂ := by rw [← h1]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusTools
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

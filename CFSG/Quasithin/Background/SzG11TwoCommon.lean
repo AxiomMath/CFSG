@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.SzG11SNC
 public import CFSG.Quasithin.Background.SzG11TwoDescent
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,8 +30,8 @@ theorem card_commF_eq_four [Finite V] {B : LinearMap.BilinForm (ZMod 2) V}
   have hchar : CharP (CommF H hirr) 2 := by
     refine CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero ?_
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
-    apply smul_left_inj_of_ne_zero hv
-    rw [two_smul, zmod_two_add_self, zero_smul]
+    apply coeff_eq_of_smul_eq hv
+    rw [two_smul, add_self_V, zero_smul]
   have : Fintype (CommF H hirr) := Fintype.ofFinite _
   obtain ⟨m, -, hm⟩ := FiniteField.card (CommF H hirr) 2
   have hm' : Nat.card (CommF H hirr) = 2 ^ (m : ℕ) := by
@@ -129,7 +133,7 @@ theorem exists_scalar_of_mem_endCommutant [Finite V] {H : Subgroup (GLV V)} (hir
 theorem normalClosure_le_conf {B : LinearMap.BilinForm (ZMod 2) V} {Γ X X₀ L : Subgroup (GLV V)}
     {v₁ : V} {W : Submodule (ZMod 2) V} [Finite V] (hs : SzG11S.Conf B Γ v₁ W X X₀ L) :
     normalClosure Γ L ≤ Γ :=
-  normalClosure_le hs.h108.component.1
+  CGT.Foote82.BridgeG.normalClosure_le hs.h108.component.1
 
 theorem card_commF_of_scalars [Finite V] {B : LinearMap.BilinForm (ZMod 2) V}
     {Γ X X₀ L : Subgroup (GLV V)} {v₁ : V} {W : Submodule (ZMod 2) V}

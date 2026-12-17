@@ -113,7 +113,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Final
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerU7Final
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6LRow
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MTwisted
-public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6Weyl
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMTypeRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428ChevHolds
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2018OddHolds
@@ -481,10 +480,10 @@ public import CFSG.Sporadic.Co2Smith.CClosure
 public import CFSG.Sporadic.Co2Smith.GlRootW1
 public import CFSG.Sporadic.Co2Smith.GlSteinG
 public import CFSG.Sporadic.Co2Smith.GlU62Gen
-public import Certificates.Certificate431010
 public import Certificates.Certificate9630
 public import Certificates.Data.E27Q2
 public import Certificates.Data.Fi23TwistCore
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
 
 public section
 
@@ -515,14 +514,6 @@ theorem ys01
       chevRank3At_of (kdRank3_of_inputs hpp hp2 kdRank3Field_holds
         (kdRank3Small_of_rest ⟨KDRank3SmallU3.smallF12_U3, KDRank3SmallReeMain.smallF12_Ree⟩)) h65, l227DataAt_of kdL227_holds, l227PumpAt_of_K (kdL227PumpK_of_sporK (kdl227SporK_of_rows
         KDL227Rows.kdl227Row_Co1_holds KDL227Rows.kdl227Row_Fi24_holds))⟩
-
-theorem ys02 :
-    YS02 :=
-  CFSG.HardMathSupport.Dickson.BMRows.ys02_holds
-
-theorem ys03 :
-    YS03 :=
-  CFSG.LocalAnalysis.GLTheoremA.ys03_holds
 
 open CFSG.LocalAnalysis.GLTheoremA CFSG.Open CFSG.LocalAnalysis.GLTheoremB in
 theorem ys04
@@ -595,14 +586,6 @@ theorem ys06
       CFSG.Sporadic.MI301Five.i301ARow_m5 H301.i301ACoverAt_holds)
     H301B.i301BAt_holds
 
-theorem ys07 :
-    YS07 :=
-  CFSG.LocalAnalysis.GLTheoremA.ys07_holds
-
-theorem ys08 :
-    YS08 :=
-  CFSG.StandardType.ChevTwo.ys08_holds
-
 open CFSG.LocalAnalysis.GLTheoremA CFSG.Open CFSG.LocalAnalysis.GLTheoremB in
 theorem ys09
 
@@ -628,7 +611,7 @@ theorem ys09
     (KD264Lie.kd264LieInputs_of_rest6 (KD264Lie.kd264LieRest6_of_rest7 (KD264Lie.kd264LieRest7_of_rest8
       (KD264Lie.kd264LieRest8_of_rest9 (KD264Lie.kd264LieRest9_of_rest10 (KD264Lie.kd264LieRest10_of_rest11
       (KD264Lie.kd264LieRest11_of_rest12 (KD264Lie.kd264LieRest12_of_rest13 hR13))))))))
-    (I91T.td4C1NotExc_of_ctx catDistinctCtx_holds)
+    (I91T.td4C1NotExc_of_ctx CatDistinct.ctx_holds)
     CatB.I1015PU3Res.i1015U3Res_holds
     i1431ChevTwoS_holds
     ⟨i1429SubfieldOut_holds, i1429InnerRest_holds⟩
@@ -638,7 +621,7 @@ theorem ys09
     (I141F.i141U9Lemma_of_gaps I141FU9UC.i141U9Fam_unit I141F.i141U9Fam_lin I141FU9UC.i141U9Fam_class
       (I141F.i141U9Fam_e6 I141F.u9Gf8Absurd_holds (I141F.i141U9Fam_twE6Two_of I141F.twE6U38Centre_holds
         I141F.twE6CoverNoSU38_holds))
-      I141FU9Ex.i141U9Fam_exc (I141F.i141U9Fam_small (I141F.i141U9Fam_twF4Eight I141F.u9Gf8Absurd_holds))
+      I141FU9Ex.i141U9Fam_exc_of_e78 (I141F.i141U9Fam_small (I141F.i141U9Fam_twF4Eight I141F.u9Gf8Absurd_holds))
       I141F.i141U9Fam_alt I141F.i141U9Fam_spor I141F.i141U9Fam_cyc)
     I141F.i141U9Rank_holds
     (I114.i114FactB_of_coreSL I114.i114CoreSL_holds)
@@ -693,7 +676,7 @@ theorem ys09
     T2021.t2021LayerFact_holds
     T2021.t2021TD4Fact_holds
     (T171S.t171SmallTypeFact_of_residuals
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       I1431C2.u42InnField_holds T171S.modelRed_holds T171S.alphaRed_holds T171S.a6InnField_holds
       T171S.excNoSmall_holds
       (T171S.uniHighWit_of_griess
@@ -748,7 +731,7 @@ theorem ys10
     ((Y10F.s11Cat6Inputs_of_facts ⟨Y10F.i165Fact_holds, Y10F.seitzCubeRest_holds, Y10F.seitzEvenCentre_holds, Y10F.i166Fact_holds,
       Y10GField.I1441FactS_of_families Y10GField.ClsLin_holds Y10GField.ClsUni_holds Y10GField.ClsSymp_holds
         Y10GClsOrth.clsOrth_holds Y10GClsExc.clsExc_holds
-        (Y10GField.innDiagLin_of_labelDict Y10GInnLin.linLabelDict_holds)
+        (Y10GInnLin.innDiagLin_of_labelDict Y10GInnLin.linLabelDict_holds)
         (Y10GInnUni.innDiagUni_of_pieces Y10GInnUni.uniScalar_holds Y10GInnLin.linLabelDict_holds
           Y10GInnUni.uniLabelDict_holds)
         Y10GField.innDiagSymp_holds Y10GField.innDiagOrth_holds Y10GField.innDiagExc_holds
@@ -773,9 +756,5 @@ theorem ys10
         (CFSG.HardMathSupport.Dickson.BMRows.crow_M_eleven
           CFSG.HardMathSupport.Dickson.BMRows.M11.centElevenBound_holds)) G,
     h.i142, h.rank3, h.u64types, h.u6struct, h.u5case⟩
-
-theorem ys11 :
-    YS11 :=
-  CFSG.LocalAnalysis.GLTheoremA.ys11_holds
 
 end CFSG.Yardstones.Md0ec50421ce4

@@ -10,7 +10,7 @@ namespace CFSG.RankThree.PartTwo.Sec15.ThmD
 open Equiv Equiv.Perm
 
 theorem card_support_cycle_of_orderOf_seven {σ : Perm (Fin 10)} (h : orderOf σ = 7) :
-    σ.support.card = 7 ∧ σ.IsCycle := by
+    σ.supportFinset.card = 7 ∧ σ.IsCycle := by
   have hl := Equiv.Perm.lcm_cycleType σ
   rw [h] at hl
   have hmem : ∀ n ∈ σ.cycleType, n = 7 := by
@@ -23,10 +23,10 @@ theorem card_support_cycle_of_orderOf_seven {σ : Perm (Fin 10)} (h : orderOf σ
   have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 7 :=
     Multiset.eq_replicate_card.mpr hmem
   have hsum := Equiv.Perm.sum_cycleType σ
-  have hle : σ.support.card ≤ 10 := by
-    simpa using Finset.card_le_univ σ.support
+  have hle : σ.supportFinset.card ≤ 10 := by
+    simpa using Finset.card_le_univ σ.supportFinset
   have hk : Multiset.card σ.cycleType = 1 := by
-    have hsum' : σ.support.card = Multiset.card σ.cycleType * 7 := by
+    have hsum' : σ.supportFinset.card = Multiset.card σ.cycleType * 7 := by
       rw [← hsum]
       have : σ.cycleType.sum = (Multiset.replicate (Multiset.card σ.cycleType) 7).sum :=
         congrArg Multiset.sum hrep
@@ -56,9 +56,9 @@ theorem isThreeCycle_of_commute_order_seven {σ x : Perm (Fin 10)} (hσ : orderO
   have hxσ : ∀ z, σ (x z) = x (σ z) := fun z => by
     have := congrArg (fun f : Perm (Fin 10) => f z) hc.eq
     simpa using this.symm
-  have hS : ∀ z, x z ∈ σ.support ↔ z ∈ σ.support := by
+  have hS : ∀ z, x z ∈ σ.supportFinset ↔ z ∈ σ.supportFinset := by
     intro z
-    simp only [Equiv.Perm.mem_support]
+    simp only [Equiv.Perm.mem_supportFinset_iff]
     constructor
     · intro h h'
       apply h
@@ -67,7 +67,7 @@ theorem isThreeCycle_of_commute_order_seven {σ x : Perm (Fin 10)} (hσ : orderO
       apply h
       rw [hxσ] at h'
       exact x.injective h'
-  have hfix : ∃ a : {z // z ∈ σ.support}, x.subtypePerm hS a = a := by
+  have hfix : ∃ a : {z // z ∈ σ.supportFinset}, x.subtypePerm hS a = a := by
     refine Equiv.Perm.exists_fixed_point_of_prime (p := 3) (n := 1) ?_ ?_
     · rw [Fintype.card_coe, hcard]
       norm_num
@@ -78,38 +78,38 @@ theorem isThreeCycle_of_commute_order_seven {σ x : Perm (Fin 10)} (hσ : orderO
       simpa using h3
   obtain ⟨a, ha⟩ := hfix
   have hax : x a = a := congrArg Subtype.val ha
-  have hall : ∀ z ∈ σ.support, x z = z := by
+  have hall : ∀ z ∈ σ.supportFinset, x z = z := by
     intro z hz
-    obtain ⟨i, hi⟩ := hcyc.exists_pow_eq (Equiv.Perm.mem_support.mp a.2)
-      (Equiv.Perm.mem_support.mp hz)
+    obtain ⟨i, hi⟩ := hcyc.exists_pow_eq (Equiv.Perm.mem_supportFinset_iff.mp a.2)
+      (Equiv.Perm.mem_supportFinset_iff.mp hz)
     rw [← hi]
     have h1 : x ((σ ^ i) a) = (σ ^ i) (x a) := by
       have := congrArg (fun f : Perm (Fin 10) => f a) (hc.zpow_right i).eq
       simpa using this
     rw [h1, hax]
-  have hsub : x.support ⊆ σ.supportᶜ := by
+  have hsub : x.supportFinset ⊆ σ.supportFinsetᶜ := by
     intro z hz
     rw [Finset.mem_compl]
     intro hzS
-    exact (Equiv.Perm.mem_support.mp hz) (hall z hzS)
-  have hle3 : x.support.card ≤ 3 := by
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hz) (hall z hzS)
+  have hle3 : x.supportFinset.card ≤ 3 := by
     have := Finset.card_le_card hsub
     rw [Finset.card_compl, hcard] at this
     simpa using this
-  have hge : 2 ≤ x.support.card := by
-    have h0 : x.support.card ≠ 0 := fun h => hxne (Equiv.Perm.card_support_eq_zero.mp h)
-    have h1 : x.support.card ≠ 1 := Equiv.Perm.card_support_ne_one x
+  have hge : 2 ≤ x.supportFinset.card := by
+    have h0 : x.supportFinset.card ≠ 0 := fun h => hxne (Equiv.Perm.card_supportFinset_eq_zero.mp h)
+    have h1 : x.supportFinset.card ≠ 1 := Equiv.Perm.card_supportFinset_ne_one x
     omega
-  have h2 : x.support.card ≠ 2 := by
+  have h2 : x.supportFinset.card ≠ 2 := by
     intro h2
-    obtain ⟨u, v, -, huv⟩ := Equiv.Perm.card_support_eq_two.mp h2
+    obtain ⟨u, v, -, huv⟩ := Equiv.Perm.card_supportFinset_eq_two.mp h2
     have : x ^ 2 = 1 := by
       rw [huv, sq]
       exact Equiv.swap_mul_self u v
     have hd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one this
     rw [hx] at hd
     omega
-  exact card_support_eq_three_iff.mp (by omega)
+  exact card_supportFinset_eq_three_iff.mp (by omega)
 
 theorem a7CentralizerThreeCycle_holds : A7CentralizerThreeCycle := by
   rintro K ⟨φ⟩ x hx hx3

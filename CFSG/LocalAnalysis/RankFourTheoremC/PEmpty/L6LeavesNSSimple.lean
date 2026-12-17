@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesNSZ
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesNSSection
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,13 +27,13 @@ theorem mem_plane_of_commute {A : Type} [Group A] [Finite A] {p : ℕ} (hp : p.P
     intro a ha b hb
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (show Commute a w from hw a ha) k).eq
-  have hel := SU1.IsElemAbelian.sup hB (SU1.isElemAbelian_zpowers hwp) hcomm
-  obtain ⟨k, hk⟩ := SU1.IsElemAbelian.exists_card hp hel
+  have hel := IsElemAbelian.sup_of_commute hB (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hwp) hcomm
+  obtain ⟨k, hk⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hel
   have hlt : B < B ⊔ zpowers w := by
     refine lt_of_le_of_ne le_sup_left fun h => hwB ?_
     rw [h]
-    exact mem_sup_right (mem_zpowers w)
-  have hcard := SU1.card_lt_of_lt hlt
+    exact Subgroup.mem_sup_right (mem_zpowers w)
+  have hcard := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [hBcard, hk] at hcard
   have hk3 : 3 ≤ k := by
     have := (Nat.pow_lt_pow_iff_right hp.one_lt).mp hcard
@@ -89,10 +94,10 @@ theorem s622KFactSimple_holds : S622KFactSimple := by
     rw [hB, CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp (zpowers x) hzp hznx
       (fun e he => hcommxz e he z (mem_zpowers z)), Nat.card_zpowers, hxo, pow_two]
   have hBel : IsElemAbelian p B :=
-    SU1.IsElemAbelian.sup (SU1.isElemAbelian_zpowers hxp) (SU1.isElemAbelian_zpowers hzp)
+    IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp)
       hcommxz
-  have hxB : x ∈ B := mem_sup_left (mem_zpowers x)
-  have hzB : z ∈ B := mem_sup_right (mem_zpowers z)
+  have hxB : x ∈ B := Subgroup.mem_sup_left (mem_zpowers x)
+  have hzB : z ∈ B := Subgroup.mem_sup_right (mem_zpowers z)
   have hxQ : x ∈ Q := hBQ hxB
   have hzQ : z ∈ Q := hBQ hzB
   have hΩ : ∀ q ∈ Q, q ^ p = 1 → q ∈ B := by
@@ -202,7 +207,7 @@ theorem s622KFactSimple_holds : S622KFactSimple := by
       (by rw [hEc, Nat.card_zpowers, hz'o, pow_one])
     have hSeq : S = zpowers z' := le_antisymm hSR (hEeq ▸ hES)
     rw [hSeq]
-    refine normalizer_subgroupOf_le (zpowers z') ?_
+    refine am_normalizer_le (zpowers z') ?_
     rw [hmapz]
     exact fun g hg => hMX ⟨hNz hg.1, hg.2⟩
   have hB'p : IsPGroup p ↥(zpowers x' ⊔ zpowers z') :=
@@ -231,11 +236,11 @@ theorem s622KFactSimple_holds : S622KFactSimple := by
       have hSeq : S = zpowers x' ⊔ zpowers z' := le_antisymm hSR (hEeq ▸ hES)
       rw [hSeq]
       intro g hg
-      refine L6LeavesNS.mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_conj_le ?_
       rw [MonoidHom.map_zpowers]
       refine zpowers_le.mpr ?_
       have hgz : g * z' * g⁻¹ ∈ zpowers x' ⊔ zpowers z' :=
-        (mem_normalizer_iff.mp hg z').mp (mem_sup_right (mem_zpowers z'))
+        (mem_normalizer_iff.mp hg z').mp (Subgroup.mem_sup_right (mem_zpowers z'))
       have hA : (g : A) * z * (g : A)⁻¹ ∈ B := by
         rw [← hB'map]
         exact ⟨_, hgz, rfl⟩
@@ -254,7 +259,7 @@ theorem s622KFactSimple_holds : S622KFactSimple := by
     have hsec' := L6LeavesNS.s622IsSimpleSection_map X.subtype X.subtype_injective hsec
     have hker : π.ker = O := QuotientGroup.ker_mk' O
     rw [hker] at hsec'
-    rw [CFSG.LocalAnalysis.RankThreeTheoremC.rankThreePrimeCore_eq_map_primeComplementCore]
+    rw [RankThreeTheoremC.stepA_primeCore_eq_map]
     exact hsec'
   · rw [pRank_map_subtype hp.one_lt]
     exact L6LeavesNS.pRank_comap_le_one hp O hOc hKr
@@ -271,11 +276,11 @@ theorem s622KFactSimple_holds : S622KFactSimple := by
   · intro m hm
     have hm' : (⟨m, hm.2⟩ : ↥X) ∈ Y.subgroupOf X := hMX hm
     have h1 : π ⟨m, hm.2⟩ ∈ Mb := ⟨_, hm', rfl⟩
-    have h2 := L6LeavesNS.mem_normalizer_comap π (hMK h1)
+    have h2 := mem_normalizer_comap π (hMK h1)
     have h3 : (⟨m, hm.2⟩ : ↥X) ∈
         normalizer (((K'.map X.subtype).subgroupOf X : Subgroup ↥X) : Set ↥X) := by
       rw [hL]
       exact h2
-    exact P64Free.mem_normalizer_of_mem_normalizer_subgroupOf (Subgroup.map_subtype_le K') h3
+    exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf (Subgroup.map_subtype_le K') h3
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

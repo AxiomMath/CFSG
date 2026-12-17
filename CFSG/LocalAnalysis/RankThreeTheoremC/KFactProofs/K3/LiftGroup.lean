@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.Components
 public import CFSG.RankThree.PerfectCover.HopfFormula
 
 public import CFSG.GroupTheory.BurnsideNormalComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 
 
@@ -76,12 +79,6 @@ theorem qClean_exists_noncentral {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y
   rw [QuotientGroup.ker_mk'] at hnd
   exact hnd hdvd
 
-theorem bh_commutatorElement_mul_of_comm {W : Type*} [Group W] (a g k : W)
-    (hz : g * ⁅a, k⁆ = ⁅a, k⁆ * g) : ⁅a, g * k⁆ = ⁅a, g⁆ * ⁅a, k⁆ := by
-  calc ⁅a, g * k⁆ = ⁅a, g⁆ * (g * ⁅a, k⁆ * g⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅a, g⁆ * ⁅a, k⁆ := by rw [hz, mul_inv_cancel_right]
-
 theorem commute_of_commutator_mem {W : Type*} [Group W] (G Z : Subgroup W) (hG : ⁅G, G⁆ = G)
     (hZc : Z ≤ Subgroup.centralizer (G : Set W)) (hZab : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a)
     (a : W) (h : ∀ b ∈ G, ⁅a, b⁆ ∈ Z) : ∀ b ∈ G, a * b = b * a := by
@@ -113,21 +110,12 @@ theorem commute_of_commutator_mem {W : Type*} [Group W] (G Z : Subgroup W) (hG :
   intro b hb
   exact Subgroup.mem_centralizer_iff.mp (hC hb) a (Set.mem_singleton a)
 
-theorem perfect_of_quasisimple {Y : Type} [Group Y] {L : Subgroup Y} (h : IsQuasisimple ↥L) :
-    ⁅L, L⁆ = L :=
-  Subgroup.isPerfect_iff.mp h.1
-
-theorem exists_minimal_subgroup {G : Type*} [Group G] [Finite G] (P : Subgroup G → Prop)
-    (h : ∃ J, P J) : ∃ J, P J ∧ ∀ J', P J' → J' ≤ J → J' = J := by
-  obtain ⟨J, hJ, hmin⟩ := exists_minimal_of_wellFoundedLT P h
-  exact ⟨J, hJ, fun J' hJ' hle => le_antisymm hle (hmin hJ' hle)⟩
-
 theorem exists_perfect_cover {W Y : Type} [Group W] [Finite W] [Group Y] (ε : W →* Y)
     {L : Subgroup Y} (hL : L ≤ ε.range) (hp : ⁅L, L⁆ = L) :
     ∃ P : Subgroup W, P.map ε = L ∧ ⁅P, P⁆ = P := by
   have hne : ∃ P : Subgroup W, P.map ε = L :=
     ⟨L.comap ε, by rw [Subgroup.map_comap_eq, inf_eq_right.mpr hL]⟩
-  obtain ⟨P, hP, hmin⟩ := exists_minimal_subgroup (fun P : Subgroup W => P.map ε = L) hne
+  obtain ⟨P, hP, hmin⟩ := RankThree.S4Free.Stell.exists_minimal_subgroup (fun P : Subgroup W => P.map ε = L) hne
   have hPL : P.map ε = L := hP
   have hle : ⁅P, P⁆ ≤ P := by
     rw [Subgroup.commutator_le]
@@ -138,10 +126,6 @@ theorem exists_perfect_cover {W Y : Type} [Group W] [Finite W] [Group Y] (ε : W
     rw [Subgroup.map_commutator, hPL, hp]
   exact ⟨P, hPL, hmin ⁅P, P⁆ hmap hle⟩
 
-theorem cz_zpowers_le {W : Type} [Group W] {S : Set W} {x : W} (hx : x ∈ S) :
-    zpowers x ≤ closure S :=
-  Subgroup.zpowers_le.mpr (Subgroup.subset_closure hx)
-
 theorem cz_step {W : Type} [Group W] [Finite W] {q : ℕ} (hq : q.Prime) {E : Subgroup W}
     (hE : IsElemAbelian q E) {d : W} (hdc : E ≤ Subgroup.centralizer ({d} : Set W))
     (hdq : d ^ q = 1) (hd : d ∉ E) :
@@ -150,7 +134,7 @@ theorem cz_step {W : Type} [Group W] [Finite W] {q : ℕ} (hq : q.Prime) {E : Su
   have hd1 : d ≠ 1 := by
     rintro rfl
     exact hd E.one_mem
-  have hdz : IsElemAbelian q (zpowers d) := CFSG.Open.isElemAbelian_zpowers hdq
+  have hdz : IsElemAbelian q (zpowers d) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hdq
   have hcomm : ∀ x ∈ E, x * d = d * x := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mp (hdc hx)
   have hc : ∀ x ∈ E, ∀ y ∈ zpowers d, x * y = y * x := by
@@ -201,7 +185,7 @@ theorem closure_three_elemAbelian {W : Type} [Group W] [Finite W] {q : ℕ} (hq 
   have hcq : c ^ q = 1 := by
     rw [← hc]
     exact pow_orderOf_eq_one c
-  have hza : IsElemAbelian q (zpowers a) := CFSG.Open.isElemAbelian_zpowers haq
+  have hza : IsElemAbelian q (zpowers a) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one haq
   have hcza : Nat.card (zpowers a) = q := by
     rw [Nat.card_zpowers, ha]
   have cab : zpowers a ≤ Subgroup.centralizer ({b} : Set W) :=
@@ -215,11 +199,11 @@ theorem closure_three_elemAbelian {W : Type} [Group W] [Finite W] {q : ℕ} (hq 
     rw [Subgroup.zpowers_eq_closure]
     exact hb1
   have hsub2 : zpowers a ⊔ zpowers b ≤ closure ({a, b} : Set W) :=
-    sup_le (cz_zpowers_le (by simp)) (cz_zpowers_le (by simp))
+    sup_le (cl_zpowers_le (by simp)) (cl_zpowers_le (by simp))
   have hczab : c ∉ zpowers a ⊔ zpowers b := fun h => hc1 (hsub2 h)
   have hsub3 : zpowers a ⊔ zpowers b ⊔ zpowers c ≤ closure ({a, b, c} : Set W) :=
-    sup_le (sup_le (cz_zpowers_le (by simp)) (cz_zpowers_le (by simp)))
-      (cz_zpowers_le (by simp))
+    sup_le (sup_le (cl_zpowers_le (by simp)) (cl_zpowers_le (by simp)))
+      (cl_zpowers_le (by simp))
   have hcl : (closure ({a, b, c} : Set W) : Subgroup W) =
       zpowers a ⊔ zpowers b ⊔ zpowers c := by
     apply le_antisymm

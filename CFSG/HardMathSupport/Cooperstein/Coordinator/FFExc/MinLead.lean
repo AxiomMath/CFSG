@@ -64,7 +64,7 @@ theorem finrank_le_card_leadWts (F : Fin d → ℤ) (S : Submodule k (Fin d →�
     Module.finrank k S ≤ (leadWts F S).card := by
   classical
   let ψ : S →ₗ[k] (leadWts F S → k) :=
-    LinearMap.pi fun μ => (Finsupp.lapply (R := k) μ.1).comp S.subtype
+    LinearMap.pi fun μ => (FunLike.evalLinearMap k (Fin d →₀ k) μ.1).comp S.subtype
   have hker0 : ∀ v : S, (∀ μ : leadWts F S, (v : Fin d →₀ k) μ.1 = 0) → v = 0 := by
     intro v hv
     by_contra hne
@@ -80,9 +80,9 @@ theorem finrank_le_card_leadWts (F : Fin d → ℤ) (S : Submodule k (Fin d →�
     intro v w hvw
     have h1 : ∀ μ : leadWts F S, ((v : Fin d →₀ k) - w) μ.1 = 0 := fun μ => by
       have := congrFun hvw μ
-      simp only [ψ, LinearMap.pi_apply, LinearMap.comp_apply, Finsupp.lapply_apply,
+      simp only [ψ, LinearMap.pi_apply, LinearMap.comp_apply, FunLike.evalLinearMap_apply,
         Submodule.subtype_apply] at this
-      rw [Finsupp.sub_apply, this, sub_self]
+      rw [sub_apply, this, sub_self]
     exact sub_eq_zero.1 (hker0 (v - w) h1)
   have := LinearMap.finrank_le_finrank_of_injective hinj
   simpa using this
@@ -257,7 +257,7 @@ theorem not_isRoot_add_of_lead (hc0 : 0 < τ.cartan.det)
   have hF := D.isGrading_fgrade f a0 b0 (γ + δ) hwt
   rw [map_add] at hF
   have h0 := apply_eq_zero_of_mem_filt hmem (b := b0) (by rw [hF, hs']; linarith)
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero hc hd) (isSign_ne_zero hσ)) (isSign_ne_zero hε) h0
 
 @[expose] def fixedSub (A : Subgroup (hV.minGroup k)) : Submodule k (Fin D.d →₀ k) where
@@ -293,14 +293,14 @@ theorem rootOp_eq_zero_of_lead (hc0 : 0 < τ.cartan.det)
     intro w
     induction w using Finsupp.induction_linear with
     | zero => simp
-    | add x y hx hy => simp only [map_add, Finsupp.add_apply, hx, hy, mul_add]
+    | add x y hx hy => simp only [map_add, add_apply, hx, hy, mul_add]
     | single ν x =>
       have e : (Finsupp.single ν x : Fin D.d →₀ k) = x • Finsupp.single ν 1 := by
         rw [Finsupp.smul_single, smul_eq_mul, mul_one]
-      rw [e, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul]
+      rw [e, map_smul, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
       by_cases hνμ : ν = μ
       · subst hνμ
-        rw [hEμ, Finsupp.smul_apply, Finsupp.single_eq_same, Finsupp.single_eq_same]
+        rw [hEμ, smul_apply, Finsupp.single_eq_same, Finsupp.single_eq_same]
         simp [mul_comm]
       · have h0 : D.rootOp k γ (Finsupp.single ν 1) t = 0 := by
           rcases hV.isSignedMap_rootOp (R := k) hγP.1 ν with h0 | ⟨b, hb, hs | hs⟩
@@ -312,14 +312,14 @@ theorem rootOp_eq_zero_of_lead (hc0 : 0 < τ.cartan.det)
             simp only at hb hwt ⊢
             have := hb.symm.trans hwt
             exact add_right_cancel this
-          · rw [hs, Finsupp.neg_apply, Finsupp.single_apply, ite_eq_right, neg_zero]
+          · rw [hs, neg_apply, Finsupp.single_apply, ite_eq_right, neg_zero]
             rintro rfl
             apply hνμ
             apply hV.wt_injective
             simp only at hb hwt ⊢
             have := hb.symm.trans hwt
             exact add_right_cancel this
-        rw [h0, mul_zero, Finsupp.single_apply, ite_eq_right hνμ, mul_zero, mul_zero]
+        rw [h0, mul_zero, Finsupp.single_apply, ite_eq_right (Ne.symm hνμ), mul_zero, mul_zero]
   have hvF : v ∈ filt (D.fgrade f) (D.fgrade f μ) := mem_filt_of_forall hmin
   have hsa : Shift (D.fgrade f) (c0 * (f γ + 1))
       (hV.endo k (hV.xm k γ c * κ) - 1 - c • D.rootOp k γ) := shift_sub_lead hc0 hγP c hκ
@@ -328,7 +328,7 @@ theorem rootOp_eq_zero_of_lead (hc0 : 0 < τ.cartan.det)
   have hφt := apply_eq_zero_of_mem_filt hφ (b := t) (by rw [hF]; nlinarith)
   have hfix := hv _ haA
   simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hfix, sub_self,
-    zero_sub, Finsupp.neg_apply, Finsupp.smul_apply, smul_eq_mul, neg_eq_zero, hcoef] at hφt
+    zero_sub, neg_apply, smul_apply, smul_eq_mul, neg_eq_zero, hcoef] at hφt
   exact mul_ne_zero hc (mul_ne_zero (isSign_ne_zero hε) hμ) hφt
 
 theorem exists_leading_data [Finite k] (hc0 : 0 < τ.cartan.det)

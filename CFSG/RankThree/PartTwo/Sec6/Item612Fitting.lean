@@ -15,6 +15,9 @@ import CFSG.RankThree.PartTwo.Source.OrderThreeMinimalTwoGroup
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylow
 public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,29 +30,17 @@ section ThetaFree
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem fittingSubgroup_le_pCore_three (hθ : aschbacherSolvableCore 3 X = ⊥) :
-    fittingSubgroup X ≤ CFSG.pCore 3 X := by
-  rw [fitting_eq_sup_pCore]
-  refine iSup_le fun p => ?_
-  have hp : (p.1 : ℕ).Prime := Nat.prime_of_mem_primeFactors p.1.2
-  by_cases h3 : (p.1 : ℕ) = 3
-  · rw [h3]
-  · have := (solvable_prime_complement_core_characterization (H := X) Nat.prime_three).2.2.2.2.2.2
-      p.1 hp h3
-    rw [hθ] at this
-    exact this.trans bot_le
-
 theorem eq_bot_of_le_centralizer_components (hθ : aschbacherSolvableCore 3 X = ⊥)
     {W : Subgroup X} (hW : IsPGroup 2 W)
     (h3 : W ≤ Subgroup.centralizer (CFSG.pCore 3 X : Set X))
     (hJ : ∀ J : Subgroup X, IsComponent J → W ≤ Subgroup.centralizer (J : Set X)) : W = ⊥ := by
-  have hF3 := fittingSubgroup_le_pCore_three hθ
+  have hF3 := Sec11.compT_fitting_le_pCore_three hθ
   have hWF : W ≤ Subgroup.centralizer (fittingSubgroup X : Set X) :=
     h3.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hF3))
   have hWE : W ≤ Subgroup.centralizer (layer X : Set X) :=
     Subgroup.le_centralizer_iff.mpr (sSup_le fun J hJ' => Subgroup.le_centralizer_iff.mp (hJ J hJ'))
   have hWF' : W ≤ Subgroup.centralizer (generalizedFitting X : Set X) := by
-    rw [generalizedFitting, Source.centralizer_sup_eq]
+    rw [generalizedFitting, centralizer_sup_eq_inf]
     exact le_inf hWF hWE
   set Z := Subgroup.centralizer (generalizedFitting X : Set X)
   have hZF : Z ≤ generalizedFitting X := centralizer_generalizedFitting_le X
@@ -78,41 +69,6 @@ section Hall
 variable {X : Type*} [Group X] [Finite X]
 
 open CFSG.RankThreeEvenClassification.Helpers
-
-omit [Finite X] in
-theorem isSolvable_sup_of_le_normalizer {N K : Subgroup X}
-    (hKN : K ≤ Subgroup.normalizer (N : Set X)) (hN : Group.IsSolvable N)
-    (hK : Group.IsSolvable K) : Group.IsSolvable (N ⊔ K : Subgroup X) := by
-  set M := N ⊔ K
-  have hNM : N ≤ M := le_sup_left
-  have hKM : K ≤ M := le_sup_right
-  have hMN : M ≤ Subgroup.normalizer (N : Set X) := sup_le Subgroup.le_normalizer hKN
-  have hn : (N.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hMN
-  set q := QuotientGroup.mk' (N.subgroupOf M)
-  have hsurj : Function.Surjective (q.comp (Subgroup.inclusion hKM)) := by
-    intro z
-    obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective _ z
-    have hm : (m : X) ∈ (N : Set X) * (K : Set X) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left N K hKN]
-      exact m.2
-    obtain ⟨n, hn', k, hk, hnk⟩ := hm
-    refine ⟨⟨k, hk⟩, ?_⟩
-    simp only [MonoidHom.comp_apply]
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    rw [Subgroup.mem_subgroupOf]
-    have h1 : k⁻¹ * n * k⁻¹⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hKN (inv_mem hk)) n).mp hn'
-    have h2 : ((Subgroup.inclusion hKM ⟨k, hk⟩)⁻¹ * m : M) = k⁻¹ * n * k⁻¹⁻¹ := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion, inv_inv]
-      rw [← hnk]
-      group
-    rw [h2]
-    exact h1
-  have : Group.IsSolvable (M ⧸ N.subgroupOf M) := Group.isSolvable_of_surjective hsurj
-  have : Group.IsSolvable (N.subgroupOf M) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe hNM).toMonoidHom) (MulEquiv.injective _)
-  exact Group.isSolvable_of_ker_le_range (N.subgroupOf M).subtype q
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 theorem primeSetOrder_of_isPGroup {p : ℕ} [Fact p.Prime] {primes : Set ℕ} (hp : p ∈ primes)
     {P : Subgroup X} (hP : IsPGroup p P) : PrimeSetOrder primes (Nat.card P) := by
@@ -353,13 +309,13 @@ theorem map_le_centralizer_pCore_of_omega {E S : Subgroup X}
   set ρ := QuotientGroup.mk' θ with hρ
   set Pb := CFSG.pCore 3 (X ⧸ θ) with hPb
   have hPbn : Pb.Normal := CFSG.pCore_normal
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hE
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE
   have hEb : CFSG.Assembly.IsElemAbelian 3 (E.map ρ) :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 ρ E hE
   have hSb : ¬ 3 ∣ Nat.card (S.map ρ) := by
     intro h3
     have h1 := h3.trans (Subgroup.card_map_dvd S ρ)
-    exact Source.not_three_dvd_card_of_isPGroup_two hS h1
+    exact not_three_dvd_of_isPGroup_two hS h1
   have hESb : E.map ρ ≤ Subgroup.normalizer ((S.map ρ : Subgroup (X ⧸ θ)) : Set (X ⧸ θ)) :=
     (Subgroup.map_mono hES).trans (Subgroup.le_normalizer_map ρ)
   have htop : ∀ K : Subgroup (X ⧸ θ), K ≤ Subgroup.normalizer (Pb : Set (X ⧸ θ)) := fun K => by
@@ -455,7 +411,7 @@ theorem map_le_centralizer_pCore_of_mem_partTwoS (hG : PartTwoStanding G) {A E :
     (congrArg Subtype.val (hAab.1.is_comm.comm ⟨a, ha⟩ ⟨b, hbA⟩))
   have hEH : E ≤ H := hEA.trans hAH
   have hE3 : IsPGroup 3 (E.subgroupOf H) :=
-    (Sec5.isPGroup_of_isElemAbelian hEmem.1).comap_of_injective H.subtype H.subtype_injective
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEmem.1).comap_of_injective H.subtype H.subtype_injective
   have hS2' : IsPGroup 2 (S.subgroupOf H) := hS2.comap_of_injective H.subtype H.subtype_injective
   have hES' : E.subgroupOf H ≤ Subgroup.normalizer ((S.subgroupOf H : Subgroup H) : Set H) :=
     subgroupOf_le_normalizer_subgroupOf hES
@@ -481,12 +437,12 @@ theorem map_le_centralizer_pCore_of_mem_partTwoS (hG : PartTwoStanding G) {A E :
       rw [inSubgroup, Subgroup.card_map_of_injective H.subtype_injective]
       exact even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd)
     set θG := inSubgroup (aschbacherSolvableCore 3) H with hθG
-    have hθ3 : ¬ 3 ∣ Nat.card θG := (theta_solvable_and_not_dvd H).2
+    have hθ3 : ¬ 3 ∣ Nat.card θG := (Item422Proof.inSubgroup_theta_solvable_coprime H).2
     have hAθ : A ≤ Subgroup.normalizer (θG : Set G) :=
-      hAH.trans (le_normalizer_map_subtype (aschbacherSolvableCore 3 H))
+      hAH.trans (burnsideA315y_le_normalizer_map (aschbacherSolvableCore 3 H))
     obtain ⟨R, hAR⟩ :=
       CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_in_prime_complement_subgroup
-        3 Nat.prime_three A θG (Sec5.isPGroup_of_isElemAbelian hAab) hθ3 hAθ 2 Nat.prime_two
+        3 Nat.prime_three A θG (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAab) hθ3 hAθ 2 Nat.prime_two
     have hR1 : (R : Subgroup θG).map θG.subtype ≠ ⊥ := by
       intro hbot
       apply R.ne_bot_of_dvd_card hev

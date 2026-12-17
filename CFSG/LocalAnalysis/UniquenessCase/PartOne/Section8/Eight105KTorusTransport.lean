@@ -46,11 +46,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KTypes
 variable {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G'] {L : Subgroup G}
   {L' : Subgroup G'}
 
-omit [Finite G] in
-theorem kOf8103_le (L B : Subgroup G) : F08.KOf8103 L B ≤ L := by
-  rw [F08.KOf8103]
-  exact (Subgroup.map_subtype_le _).trans inf_le_left
-
 theorem mapL_kOf8103 (E : L ≃* L') {B : Subgroup G} (hB : B ≤ L) :
     mapL E (F08.KOf8103 L B) = F08.KOf8103 L' (mapL E B) :=
   mapL_perfectResidual_inf E hB
@@ -98,11 +93,11 @@ private theorem pRank_mapL_sup_KOf8103 (E : L ≃* L') {B₀ B₁ : Subgroup G} 
       Open.pRank p (F08.KOf8103 L' (mapL E B₀) ⊔ F08.KOf8103 L' (mapL E B₁)) := by
   have hmap : mapL E (F08.KOf8103 L B₀ ⊔ F08.KOf8103 L B₁) =
       F08.KOf8103 L' (mapL E B₀) ⊔ F08.KOf8103 L' (mapL E B₁) := by
-    rw [mapL_sup E (kOf8103_le L B₀) (kOf8103_le L B₁),
+    rw [mapL_sup E (R8105.kOf8103_le L B₀) (R8105.kOf8103_le L B₁),
       mapL_kOf8103 E hB₀, mapL_kOf8103 E hB₁]
   calc Open.pRank p (F08.KOf8103 L B₀ ⊔ F08.KOf8103 L B₁)
       = Open.pRank p (mapL E (F08.KOf8103 L B₀ ⊔ F08.KOf8103 L B₁)) :=
-        (pRank_mapL E (sup_le (kOf8103_le L B₀) (kOf8103_le L B₁)) p).symm
+        (pRank_mapL E (sup_le (R8105.kOf8103_le L B₀) (R8105.kOf8103_le L B₁)) p).symm
     _ = Open.pRank p (F08.KOf8103 L' (mapL E B₀) ⊔ F08.KOf8103 L' (mapL E B₁)) := by
         rw [hmap]
 
@@ -113,10 +108,10 @@ theorem TorusFacts.of_mapL (E : L ≃* L') {E₀ : Subgroup G} (hE₀ : E₀ ≤
   have hB₀' : F08.NotationB8103 L' (mapL E E₀) n (mapL E B₀) :=
     (notationB8103_mapL_iff E hB₀L).mpr hB₀
   obtain ⟨B₁', hB₁'K, hB₁'not, hB₁'ne, hB₁'uniq, hB₁'p⟩ := h (mapL E B₀) hB₀'
-  have hB₁'L' : B₁' ≤ L' := hB₁'K.trans (kOf8103_le L' (mapL E B₀))
+  have hB₁'L' : B₁' ≤ L' := hB₁'K.trans (R8105.kOf8103_le L' (mapL E B₀))
   have hB₁K : mapL E.symm B₁' ≤ F08.KOf8103 L B₀ :=
     mapL_symm_le_KOf8103 E hB₀L hB₁'K
-  have hB₁L : mapL E.symm B₁' ≤ L := hB₁K.trans (kOf8103_le L B₀)
+  have hB₁L : mapL E.symm B₁' ≤ L := hB₁K.trans (R8105.kOf8103_le L B₀)
   have hB₁not : F08.NotationB8103 L E₀ n (mapL E.symm B₁') :=
     (notationB8103_mapL_iff E hB₁L).mp
       (by rw [mapL_mapL_symm E hB₁'L']; exact hB₁'not)
@@ -137,7 +132,7 @@ theorem TorusFacts.of_mapL (E : L ≃* L') {E₀ : Subgroup G} (hE₀ : E₀ ≤
   refine ⟨mapL E.symm B₁', hB₁K, hB₁not, hB₁ne, huniq, ?_⟩
   intro p hp hpdvd
   obtain ⟨⟨D₀', hD₀'K, hD₀'card, hD₀'cent⟩, hprank'⟩ := hB₁'p p hp hpdvd
-  have hD₀'L' : D₀' ≤ L' := hD₀'K.trans (kOf8103_le L' (mapL E B₀))
+  have hD₀'L' : D₀' ≤ L' := hD₀'K.trans (R8105.kOf8103_le L' (mapL E B₀))
   have hprank := pRank_mapL_sup_KOf8103 E hB₀L hB₁L p
   rw [mapL_mapL_symm E hB₁'L'] at hprank
   refine ⟨⟨mapL E.symm D₀', mapL_symm_le_KOf8103 E hB₀L hD₀'K, ?_, ?_⟩, ?_⟩

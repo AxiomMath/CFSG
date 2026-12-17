@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.DiagWeights
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -53,14 +54,6 @@ section LinearModel
 
 variable {F : Type} [Field F] [Finite F] {n p : ℕ}
 
-omit [Finite F] in
-theorem toGL_injective' :
-    Function.Injective (Matrix.SpecialLinearGroup.toGL : Matrix.SpecialLinearGroup (Fin n) F →
-      GL (Fin n) F) := fun a b h => by
-  apply Subtype.ext
-  have := congrArg (fun g : GL (Fin n) F => (g : Matrix (Fin n) (Fin n) F)) h
-  exact this
-
 theorem hasThreeIndep_psl (hn : 5 ≤ n) (hp : p.Prime) (hpq : p ∣ Nat.card F - 1) :
     HasThreeIndep (Matrix.ProjectiveSpecialLinearGroup (Fin n) F) p := by
   have : Fact p.Prime := ⟨hp⟩
@@ -72,10 +65,10 @@ theorem hasThreeIndep_psl (hn : 5 ≤ n) (hp : p.Prime) (hpq : p ∣ Nat.card F 
     toGL_diagSLn _ _
   have hcomm : ∀ a b : Fin 3, Commute (diagSLn (F := F) (wt ζ hn a) (prod_wt ζ hn a))
       (diagSLn (F := F) (wt ζ hn b) (prod_wt ζ hn b)) := fun a b => by
-    apply toGL_injective'
+    apply toGL_injective_SL
     rw [map_mul, map_mul, hx, hx, diagU_mul, diagU_mul, mul_comm]
   have hpow : ∀ a : Fin 3, diagSLn (F := F) (wt ζ hn a) (prod_wt ζ hn a) ^ p = 1 := fun a => by
-    apply toGL_injective'
+    apply toGL_injective_SL
     rw [map_pow, map_one, hx, diagU_pow, wt_pow hζp hn a, diagU_one]
   refine HasThreeIndep.of_hom (QuotientGroup.mk'
     (Subgroup.center (Matrix.SpecialLinearGroup (Fin n) F))) (hcomm 0 1) (hcomm 0 2) (hcomm 1 2)

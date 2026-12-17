@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeTIFacts.Matrix
 public import CFSG.Adapters.FrobeniusKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -233,7 +234,7 @@ theorem odd_subgroup_structure [Finite F] (hodd : Odd (Nat.card F)) (a : Fˣ)
     intro l hKl x hx
     obtain ⟨k, hk, w, hw, rfl⟩ := hdec x hx
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (hKl hk)) (Subgroup.mem_sup_left hw)
-  rcases le_or_le_of_forall_mem_or_mem hor with hKb | hKb
+  rcases le_or_le_of_forall_mem_or hor with hKb | hKb
   · exact ⟨b, hb, hfin b hKb⟩
   · exact ⟨-b, by rw [neg_sq]; exact hb, hfin (-b) hKb⟩
 

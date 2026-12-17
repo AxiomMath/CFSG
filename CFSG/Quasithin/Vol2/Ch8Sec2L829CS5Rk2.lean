@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Rk1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,11 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 section Rk2
 
 variable {Y : Type} [Group Y] {X S : Subgroup Y} {q : ℕ}
-
-theorem isPGroup_of_sq_eq_one_cs5 {E : Subgroup Y} (h : ∀ x ∈ E, x ^ 2 = 1) : IsPGroup 2 E := by
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa using h x x.2
 
 theorem le_of_isPGroup_of_sylow_le_cs5 [Finite Y] {X S M : Subgroup Y} (hS : IsSylowTwoOf S X)
     (hM : IsPGroup 2 M) (hSM : S ≤ M) (hMX : M ≤ X) : M ≤ S := by
@@ -162,7 +159,7 @@ theorem rk1_main [Finite Y] [X.Normal] {E : Subgroup Y} {h : Y} {N : Subgroup Y}
     rw [this]
     infer_instance
   have hD₀2 : IsPGroup 2 (E ⊓ X : Subgroup Y) :=
-    isPGroup_of_sq_eq_one_cs5 fun x hx => hE.2 x hx.1
+    OddStandard.Solomon75.isPGroup_two_of_sq fun x hx => hE.2 x hx.1
   have hSnormD₀ : S ≤ Subgroup.normalizer ((E ⊓ X : Subgroup Y) : Set Y) := by
     intro s hs
     have hsB := hSB hs
@@ -274,7 +271,7 @@ theorem rk1_main [Finite Y] [X.Normal] {E : Subgroup Y} {h : Y} {N : Subgroup Y}
     rw [← hR.zcard]
     exact Subgroup.card_map_of_injective (MulAut.conj h).injective
   have hqq : q * q ≤ Nat.card ↥W := by
-    have := card_mul_le_card_sup_cs5 hZZ'
+    have := sa_card_mul_le_sup hZZ'
     rw [hcardZ', hR.zcard] at this
     exact this
   have hD'2 : IsPGroup 2 (W ⊓ N : Subgroup Y) := hN2.to_le inf_le_right

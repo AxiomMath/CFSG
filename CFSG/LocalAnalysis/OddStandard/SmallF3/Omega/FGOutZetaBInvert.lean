@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGOutZetaBDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGOutZetaComm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,9 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open scoped commutatorElement
-
-private theorem zetaBInvert_coe_comm {G : Type*} [Group G] (L : Subgroup G) (u v : ↥L) :
-    ((⁅u, v⁆ : ↥L) : G) = ⁅(u : G), (v : G)⁆ := rfl
 
 private theorem zetaBInvert_commute_coe {G : Type*} [Group G] {L : Subgroup G} {a b : ↥L}
     (h : Commute a b) : (a : G) * (b : G) = (b : G) * (a : G) :=
@@ -60,6 +58,6 @@ theorem zetaInvert_holds : ZetaInvert := by
     rw [show (z₂ : G) = (v : G) * (w' * (v : G) * w'⁻¹) from rfl]
     group
   have hmain := fg_oz_comm_inv hcv hz₁u hz₁v hz₁z₂ hz₂u hz₂v hu hv
-  exact ⟨hcker, by simpa [zetaBInvert_coe_comm] using hmain⟩
+  exact ⟨hcker, by simpa [CFSG.coe_commutator] using hmain⟩
 
 end CFSG.OddStandard.SmallF3.Omega

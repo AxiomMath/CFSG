@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightSteps
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -11,29 +12,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem seven_eight_core_sym_relIndex_conjSubgroup_eq (A B : Subgroup G) (k : G) :
-    (conjSubgroup A k).relIndex (conjSubgroup B k) = A.relIndex B := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.relIndex_map_map_of_injective A B (MulAut.conj k⁻¹).injective
-
-omit [Finite G] in
-private theorem seven_eight_core_sym_relIndex_eq_two {V H E J L : Subgroup G}
-    (h : Hyp78 V H E J L) (hV2 : J.relIndex V = 2) {U : Subgroup G}
-    (hU : U ∈ omegaSet V H E) : J.relIndex U = 2 := by
-  obtain ⟨k, hkK, rfl⟩ := h.transitive U hU
-  have hKleH : kSub V H E ≤ H := kSub_le_of_forall_le h.omega_le
-  have hkH : k ∈ H := hKleH hkK
-  have hJleH : J ≤ H := h.pcore_le.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
-  have hJnormH : H ≤ Subgroup.normalizer (J : Set G) :=
-    le_normalizer_of_subgroupOf_normal hJleH h.jnormal
-  have hJk : conjSubgroup J k = J :=
-    conjSubgroup_eq_iff_mem_normalizer.mpr (hJnormH hkH)
-  have hstep : (conjSubgroup J k).relIndex (conjSubgroup V k) = J.relIndex V :=
-    seven_eight_core_sym_relIndex_conjSubgroup_eq J V k
-  rw [hJk, hV2] at hstep
-  exact hstep
 
 private theorem seven_eight_core_sym_inf_pCoreOf_eq_inf_J {V H E J L : Subgroup G}
     (h : Hyp78 V H E J L) (hV2 : J.relIndex V = 2) {U : Subgroup G}
@@ -46,7 +24,7 @@ private theorem seven_eight_core_sym_inf_pCoreOf_eq_inf_J {V H E J L : Subgroup 
       ⟨seven_eight_inf_J_le_pCoreOf h (Subgroup.mem_inf.mpr ⟨hUleL hxU, hxJ⟩), hxU⟩
   have hJU : (J ⊓ U).relIndex U = 2 := by
     rw [Subgroup.inf_relIndex_right]
-    exact seven_eight_core_sym_relIndex_eq_two h hV2 hU
+    exact Hyp78.relIndex_eq_two_of_mem_omegaSet h hV2 hU
   have hprod : (J ⊓ U).relIndex (pCoreOf 2 L ⊓ U) * (pCoreOf 2 L ⊓ U).relIndex U = 2 := by
     rw [Subgroup.relIndex_mul_relIndex (J ⊓ U) (pCoreOf 2 L ⊓ U) U hJO inf_le_right, hJU]
   have hOne : (pCoreOf 2 L ⊓ U).relIndex U ≠ 1 := by
@@ -67,24 +45,15 @@ private theorem seven_eight_core_sym_inf_pCoreOf_eq_inf_J {V H E J L : Subgroup 
   rw [inf_comm U (pCoreOf 2 L), inf_comm U J]
   exact le_antisymm hle hJO
 
-private theorem seven_eight_core_sym_perm_sq_mul_sq :
-    ∀ s t : Equiv.Perm (Fin 3), s * s = 1 → t * t = 1 → (s * t) * (s * t) = 1 →
-      s = 1 ∨ t = 1 ∨ s = t := by
-  decide
-
 private theorem seven_eight_core_sym_perm_mul_pow_three :
     ∀ s t : Equiv.Perm (Fin 3), s * s = 1 → t * t = 1 → s ≠ 1 → t ≠ 1 → s ≠ t →
       (s * t) ^ 3 = 1 ∧ (s * t) ≠ 1 ∧ (s * t) * (s * t) ≠ 1 := by
   decide
 
-private theorem seven_eight_core_sym_perm_exists_not :
-    ∀ t : Equiv.Perm (Fin 3), ∃ s : Equiv.Perm (Fin 3), s ≠ 1 ∧ s ≠ t := by
-  decide
-
 private theorem seven_eight_core_sym_perm_sq_or_eq {s t : Equiv.Perm (Fin 3)}
     (hs : s * s = 1) (ht : t * t = 1) (hst : (s * t) * (s * t) = 1) (ht1 : t ≠ 1) :
     s = 1 ∨ s = t := by
-  rcases seven_eight_core_sym_perm_sq_mul_sq s t hs ht hst with h | h | h
+  rcases perm_three_inv_eq s t hs ht hst with h | h | h
   · exact Or.inl h
   · exact absurd h ht1
   · exact Or.inr h
@@ -96,15 +65,6 @@ private theorem seven_eight_core_sym_perm_sq_mul_sq_of_commute {s t : Equiv.Perm
     _ = s * (s * t) * t := by rw [← hc]
     _ = (s * s) * (t * t) := by group
     _ = 1 := by rw [hs, ht, mul_one]
-
-private theorem seven_eight_core_sym_pow_two_odd {n : ℕ} (h : Odd (2 ^ n)) : n = 0 := by
-  cases n with
-  | zero => rfl
-  | succ k =>
-    have he : Even (2 ^ (k + 1)) := by
-      rw [pow_succ']
-      exact even_two_mul (2 ^ k)
-    exact absurd he (Nat.not_even_iff_odd.2 h)
 
 omit [Finite G] in
 theorem Hyp78.commutator_le_of_forall_commutator_mem {V H E J L N : Subgroup G}
@@ -207,7 +167,7 @@ theorem Hyp78.not_le_pCoreOf {V H E J L : Subgroup G} (h : Hyp78 V H E J L) :
     intro U hU u hu v hv
     have hUΩ : U ∈ omegaSet V H E := hU.1
     have hU2 : IsPGroup 2 U :=
-      isPGroup_two_of_isElemAbelian (isElemAbelian_of_mem_omegaSet h.elemAbelian hUΩ)
+      G92.isPGroup_two_of_elem (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hUΩ)
     have hOsupU : IsPGroup 2 ↥(pCoreOf 2 L ⊔ U) :=
       IsPGroup.to_sup_of_normal_left' hO2 hU2 (hU.2.trans hLnormO)
     have hsup : U ⊔ V ≤ pCoreOf 2 L ⊔ U :=
@@ -278,15 +238,15 @@ private theorem seven_eight_core_sym_piOf_ker {V H E J L : Subgroup G}
 
 private noncomputable def seven_eight_core_sym_v0Of {V H E J L : Subgroup G}
     (h : Hyp78 V H E J L) : G :=
-  Classical.choose (IsConcreteLE.not_le_iff_exists.mp h.not_le_pCoreOf)
+  Classical.choose (not_le_iff_exists_mem_notMem.mp h.not_le_pCoreOf)
 
 private theorem seven_eight_core_sym_v0Of_mem_V {V H E J L : Subgroup G}
     (h : Hyp78 V H E J L) : seven_eight_core_sym_v0Of h ∈ V :=
-  (Classical.choose_spec (IsConcreteLE.not_le_iff_exists.mp h.not_le_pCoreOf)).1
+  (Classical.choose_spec (not_le_iff_exists_mem_notMem.mp h.not_le_pCoreOf)).1
 
 private theorem seven_eight_core_sym_v0Of_not_mem {V H E J L : Subgroup G}
     (h : Hyp78 V H E J L) : seven_eight_core_sym_v0Of h ∉ pCoreOf 2 L :=
-  (Classical.choose_spec (IsConcreteLE.not_le_iff_exists.mp h.not_le_pCoreOf)).2
+  (Classical.choose_spec (not_le_iff_exists_mem_notMem.mp h.not_le_pCoreOf)).2
 
 private noncomputable def seven_eight_core_sym_t0Of {V H E J L : Subgroup G}
     (h : Hyp78 V H E J L) : Equiv.Perm (Fin 3) :=
@@ -297,7 +257,7 @@ private theorem seven_eight_core_sym_t0Of_sq {V H E J L : Subgroup G}
     (h : Hyp78 V H E J L) :
     seven_eight_core_sym_t0Of h * seven_eight_core_sym_t0Of h = 1 := by
   have hv : seven_eight_core_sym_v0Of h * seven_eight_core_sym_v0Of h = 1 :=
-    elemAbelian_mul_self h.elemAbelian (seven_eight_core_sym_v0Of_mem_V h)
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian (seven_eight_core_sym_v0Of_mem_V h)
   have hsq : (⟨seven_eight_core_sym_v0Of h,
         h.left_le (seven_eight_core_sym_v0Of_mem_V h)⟩ : ↥L) *
       ⟨seven_eight_core_sym_v0Of h, h.left_le (seven_eight_core_sym_v0Of_mem_V h)⟩ = 1 :=
@@ -350,7 +310,7 @@ private theorem seven_eight_core_sym_pi_conj_eq_one_or_t0 {V H E J L : Subgroup 
   have hxΩ : conjSubgroup V x ∈ omegaSet V H E :=
     conjSubgroup_mem_omegaSet h.le h.normal h.mem (hLleH hxL)
   have hw_sq : w * w = 1 :=
-    elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.elemAbelian hxΩ) hw
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hxΩ) hw
   have hcommut : ⁅conjSubgroup V x, V⁆ = ⊥ := by
     have := seven_eight_commutator_conj_eq_bot h hx (one_mem (pCoreOf 2 L))
     simpa [Quasithin.conjSubgroup_one] using this
@@ -481,7 +441,7 @@ private theorem seven_eight_core_sym_pow_three_of_case_B {V H E J L : Subgroup G
   have ht_sq : t * t = 1 := by
     have hsq : (⟨u₁, hu₁L⟩ : ↥L) * ⟨u₁, hu₁L⟩ = 1 := by
       apply Subtype.ext
-      exact elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.elemAbelian hUΩ) hu₁
+      exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hUΩ) hu₁
     have h1 := congrArg (seven_eight_core_sym_piOf h) hsq
     rw [map_mul, map_one] at h1
     simpa [t] using h1
@@ -492,10 +452,10 @@ private theorem seven_eight_core_sym_pow_three_of_case_B {V H E J L : Subgroup G
     · exact h1
   have hup : seven_eight_core_sym_piOf h ⟨u, huL⟩ = t := by
     have hu_sq : u * u = 1 :=
-      elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.elemAbelian hUΩ) hu
+      Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hUΩ) hu
     have hcomm : u * u₁ = u₁ * u :=
       congrArg Subtype.val
-        ((isElemAbelian_of_mem_omegaSet h.elemAbelian hUΩ).1.is_comm.comm
+        ((nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hUΩ).1.is_comm.comm
           ⟨u, hu⟩ ⟨u₁, hu₁⟩)
     have hpermcomm : seven_eight_core_sym_piOf h ⟨u, huL⟩ * t =
         t * seven_eight_core_sym_piOf h ⟨u, huL⟩ := by
@@ -511,7 +471,7 @@ private theorem seven_eight_core_sym_pow_three_of_case_B {V H E J L : Subgroup G
       rw [map_mul, map_one] at h1
       simpa using h1
     have hst := seven_eight_core_sym_perm_sq_mul_sq_of_commute hu_sq' ht_sq hpermcomm
-    rcases seven_eight_core_sym_perm_sq_mul_sq (seven_eight_core_sym_piOf h ⟨u, huL⟩) t
+    rcases perm_three_inv_eq (seven_eight_core_sym_piOf h ⟨u, huL⟩) t
         hu_sq' ht_sq hst with h1 | h1 | h1
     · exact absurd h1
         (seven_eight_core_sym_pi_ne_one_of_not_mem_J h hV2 hUΩ hUleL hUnleO hu huL huJ)
@@ -549,7 +509,7 @@ private theorem seven_eight_core_sym_pow_three_of_case_B {V H E J L : Subgroup G
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) L) ⟨(w * u) ^ 3, hwu3O⟩
   have horder3 : orderOf ((w * u) ^ 3) = 2 ^ n :=
     (Subgroup.orderOf_coe (⟨(w * u) ^ 3, hwu3O⟩ : ↥(pCoreOf 2 L))).trans hn
-  have hn0 : n = 0 := seven_eight_core_sym_pow_two_odd (horder3 ▸ hpowOdd)
+  have hn0 : n = 0 := eq_zero_of_odd_two_pow (horder3 ▸ hpowOdd)
   rw [hn0, pow_zero] at horder3
   exact orderOf_eq_one_iff.mp horder3
 
@@ -568,7 +528,7 @@ theorem Hyp78.forall_commute_or_forall_pow_three {V H E J L : Subgroup G}
   have hv0V : seven_eight_core_sym_v0Of h ∈ V := seven_eight_core_sym_v0Of_mem_V h
   have hv0L : seven_eight_core_sym_v0Of h ∈ L := h.left_le hv0V
   have hv0sq : seven_eight_core_sym_v0Of h * seven_eight_core_sym_v0Of h = 1 :=
-    elemAbelian_mul_self h.elemAbelian hv0V
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian hv0V
   have hzv2 : IsPGroup 2 (Subgroup.zpowers (seven_eight_core_sym_v0Of h)) := by
     refine IsPGroup.of_card_dvd_pow (n := 1) ?_
     rw [Nat.card_zpowers]
@@ -658,7 +618,7 @@ theorem Hyp78.exists_pow_three_eq_one {V H E J L : Subgroup G} (h : Hyp78 V H E 
   have hLnotle : ¬ L ≤ L0 := by
     intro hle
     obtain ⟨s, hs1, hst0⟩ :=
-      seven_eight_core_sym_perm_exists_not (seven_eight_core_sym_t0Of h)
+      s3_exists_ne (seven_eight_core_sym_t0Of h)
     obtain ⟨l, hl⟩ := seven_eight_core_sym_piOf_surjective h s
     have hlL0 : (l : G) ∈ L0 := hle l.2
     rw [Subgroup.mem_map] at hlL0
@@ -678,7 +638,7 @@ theorem Hyp78.exists_pow_three_eq_one {V H E J L : Subgroup G} (h : Hyp78 V H E 
     push Not at hcon
     exact hLnotle (by rw [← h.generated]; exact iSup_le fun U => iSup_le fun hU => hcon U hU)
   obtain ⟨U, hU, hUnleL0⟩ := hex
-  obtain ⟨u, hu, huL0⟩ := IsConcreteLE.not_le_iff_exists.mp hUnleL0
+  obtain ⟨u, hu, huL0⟩ := not_le_iff_exists_mem_notMem.mp hUnleL0
   have huL : u ∈ L := hU.2 hu
   have hup : seven_eight_core_sym_piOf h ⟨u, huL⟩ ≠ 1 ∧
       seven_eight_core_sym_piOf h ⟨u, huL⟩ ≠ seven_eight_core_sym_t0Of h := by

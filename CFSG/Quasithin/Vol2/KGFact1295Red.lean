@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact1297Red
 public import CFSG.Quasithin.Vol2.KGFact1295Par
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -163,7 +164,7 @@ theorem exists_of_parOut [Finite M] {S B : Subgroup G} (hρ : Function.Surjectiv
     obtain ⟨a, ha⟩ := hker2 ⟨x, hx⟩
     exact ⟨a, congrArg Subtype.val ha⟩
   have hPN : P ≤ Subgroup.normalizer (B : Set G) := by
-    refine le_normalizer_of_forall fun p hp b hb => ?_
+    refine le_normalizer_of_forall_conj fun p hp b hb => ?_
     have hpX := hPX hp
     have hρp : ρ ⟨p, hpX⟩ ∈ P₀ := (hmemP p hpX).1 hp
     have hle : B.map (MulAut.conj p).toMonoidHom ≤ B := by
@@ -184,8 +185,8 @@ theorem exists_of_parOut [Finite M] {S B : Subgroup G} (hρ : Function.Surjectiv
       set d : ↥X := b''⁻¹ * ⟨p * b' * p⁻¹, hxX⟩ with hd
       have hd1 : ρ d = 1 := by rw [hd, map_mul, map_inv, hρb, inv_mul_cancel]
       obtain ⟨a, ha⟩ := hpow_ker d hd1
-      obtain ⟨b₀, hb₀, e⟩ := CFSG.Quasithin.A4.exists_pow_mul_eq (H := B) (x := (b'' : G))
-        (r := (d : G)) hb'' (hSB (hkerS d hd1)) (2 ^ a)
+      obtain ⟨b₀, hb₀, e⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow (C := B) (c := (b'' : G))
+        (y := (d : G)) hb'' (hSB (hkerS d hd1)) (2 ^ a)
       have e2 : (b'' : G) * (d : G) = p * b' * p⁻¹ := by
         rw [hd]
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
@@ -232,7 +233,7 @@ theorem exists_of_parOut [Finite M] {S B : Subgroup G} (hρ : Function.Surjectiv
     set N : Subgroup G := B ⊓ ((pCoreOf 2 Bh).comap ρ).map X.subtype with hNdef
     have hNB : N ≤ B := inf_le_left
     have hBN : B ≤ Subgroup.normalizer (N : Set G) := by
-      refine le_normalizer_of_forall fun a ha z hz => ?_
+      refine le_normalizer_of_forall_conj fun a ha z hz => ?_
       obtain ⟨hzB, ⟨z', hz', rfl⟩⟩ := hz
       have haX := hBX ha
       refine ⟨B.mul_mem (B.mul_mem ha hzB) (B.inv_mem ha),

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.Escape9
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.Factor81
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GuestConj
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -14,15 +15,6 @@ open CFSG.PreuniquenessRankFour.Helpers CFSG.AGLEmbeddingD2.Tits.MsideParabolicE
 open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_quasithinOmegaOneCenter (T : Subgroup G) :
-    Subgroup.normalizer (T : Set G) ≤
-      Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) := by
-  have := Setup.characteristic_omegaOneCenterOf T
-  have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-    (H := T) ((CFSG.Quasithin.omegaOneCenterOf T).subgroupOf T)
-  rwa [Subgroup.map_subgroupOf_eq_of_le (Setup.omegaOneCenterOf_le T)] at h1
 
 theorem D2L34BetaConf.card_le_nine_of_le_normalizer {d : TauCeti.ValidLieTypeIndex}
     {P : Sylow 3 G} {M A H R : Subgroup G} {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
@@ -56,13 +48,13 @@ theorem D2L34BetaConf.exists_elemAbelian_of_thompsonJ_le {d : TauCeti.ValidLieTy
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have hZ1 : Z ≠ ⊥ := Setup.omegaOneCenterOf_ne_bot hT.2.1 hT1
   have hZ2 : IsPGroup 2 Z := hT.2.1.to_le (Setup.omegaOneCenterOf_le T)
   have hJ1 : J ≠ ⊥ := Setup.thompsonJ_ne_bot hT.2.1 hT1
   have hJ2 : IsPGroup 2 J := hT.2.1.to_le (CFSG.Quasithin.B6.thompsonJ_le T)
   have hNZ : ¬ Subgroup.normalizer (Z : Set G) ≤ M := fun h =>
-    hNT ((normalizer_le_normalizer_quasithinOmegaOneCenter T).trans h)
+    hNT ((Quasithin.normalizer_le_normalizer_quasithinOmegaOneCenter T).trans h)
   have hNJ : ¬ Subgroup.normalizer (J : Set G) ≤ M := fun h =>
     hNT ((GammaExtra.normalizer_le_normalizer_thompsonJ T).trans h)
   obtain ⟨-, hfac⟩ := CFSG.Quasithin.B2_7_of_le_factor hMV hT hJ
@@ -75,8 +67,8 @@ theorem D2L34BetaConf.exists_elemAbelian_of_thompsonJ_le {d : TauCeti.ValidLieTy
     rw [← mul_inv_rev, ← he, inv_inv]
   have hCn : M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) :
       Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf Subgroup.le_normalizer
-      (CFSG.Quasithin.B2F.le_normalizer_centralizer hMV)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (Quasithin.B6.le_normalizer_centralizer hMV)
   have hCZ : M ⊓ Subgroup.centralizer (V : Set G) ≤
       M ⊓ Subgroup.normalizer (Z : Set G) := by
     refine inf_le_inf_left M fun x hx => ?_

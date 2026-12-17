@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Main.P49BarA
 public import CFSG.GH74.GLS.Stage1.Main.P49Fus
 public import CFSG.GH74.GLS.Stage1.Main.P49Lift
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Rest3
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem bar_center49 (h44 : II4_44) (h : Ctx49 G z S K F U x y) :
 theorem bar_comp49 (hK1 : ∀ L : Subgroup G, IsPCompIn 2 (centralizer ({z} : Set G)) L → L = K) :
     ∀ L : Subgroup (CentralizerBar z), IsComponent L → L ≤ imgBar z K := by
   intro Lb hLb
-  obtain ⟨L₀, hL₀, hmap⟩ := exists_pComponent_of_component hLb
+  obtain ⟨L₀, hL₀, hmap⟩ := C3.Layer1.Thm1.exists_pComponent_of_quotient_component hLb
   have hsub : (L₀.map (Cz z).subtype).subgroupOf (Cz z) = L₀ := by
     rw [Subgroup.subgroupOf]
     exact Subgroup.comap_map_eq_self_of_injective (Cz z).subtype_injective L₀
@@ -113,34 +114,6 @@ theorem bar_card49 (hc : Closed49) (h : Ctx49 G z S K F U x y) {n : ℕ}
     _ = 2 ^ (2 * n) := by rw [two_mul, pow_add]
 
 
-omit [Finite G] in
-theorem mem_sup_zpowers_inv49 {H : Subgroup G} {y : G} (hy2 : y * y = 1)
-    (hyn : ∀ h ∈ H, y * h * y⁻¹ ∈ H) {w : G} (hw : w ∈ H ⊔ zpowers y) :
-    w ∈ H ∨ ∃ q ∈ H, w = q * y := by
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-  have hle : Subgroup.zpowers y ≤ Subgroup.normalizer (H : Set G) := by
-    rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
-    intro g
-    refine ⟨fun hg => hyn g hg, fun hg => ?_⟩
-    have := hyn _ hg
-    have e : y * (y * g * y⁻¹) * y⁻¹ = g := by
-      rw [hyinv]
-      calc y * (y * g * y) * y = (y * y) * g * (y * y) := by group
-        _ = g := by rw [hy2]; group
-    rwa [e] at this
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left H _ hle] at hw
-  obtain ⟨q, hq, w', hw', rfl⟩ := Set.mem_mul.mp hw
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (SetLike.mem_coe.mp hw')
-  have ht' : y ^ (2 : ℤ) = 1 := by rw [zpow_two, hy2]
-  rw [zpow_eq_zpow_emod k ht']
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [hk, zpow_zero, mul_one]
-    exact hq
-  · right
-    rw [hk, zpow_one]
-    exact ⟨q, hq, rfl⟩
-
 
 theorem bar_rot49 (hc : Closed49) (h : Ctx49 G z S K F U x y) {n : ℕ}
     (hQn : IVK.IsQuaternionTwoGroup ↥(S ⊓ cSec K) n) :
@@ -198,7 +171,7 @@ theorem bar_rot49 (hc : Closed49) (h : Ctx49 G z S K F U x y) {n : ℕ}
     have : ((a₀ ^ j : ↥((S ⊓ cSec K) ⊔ zpowers y)) : G) ∈ (S ⊓ cSec K) ⊔ zpowers y := (a₀ ^ j).2
     simpa using this
   have hsq1 : ((a₀ : G) ^ j) * ((a₀ : G) ^ j) = 1 := by
-    rcases mem_sup_zpowers_inv49 hy2 (fun q hq => c.cfg.Q_norm y h.y_S q hq) hajY with hQ | ⟨q, hq, hqe⟩
+    rcases gens_mem_sup hy2 (fun q hq => c.cfg.Q_norm y h.y_S q hq) hajY with hQ | ⟨q, hq, hqe⟩
     · rcases c.cfg.PQ_inf _ hajP hQ with e1 | e1
       · rw [e1, mul_one]
       · rw [e1, c.hz2]

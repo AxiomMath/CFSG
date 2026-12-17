@@ -7,6 +7,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -175,7 +176,7 @@ theorem e6NonsplitPair_rationalRoot {K : Type} [Field K] [Finite K] [CharP K 2]
   have hQfixStep : Qfix ≤ F.D.step.eqLocus (MonoidHom.id _) := inf_le_right
   have hQfixLeRange : Qfix ≤ (ggKGExcY F).range :=
     ggKGExcY_range_of_stepFixed_perfect_E6 F hQfixC hQfixStep
-      (LayerFacts.ggCommutator_eq_of_isQuasisimple hQfixQuasi)
+      (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQfixQuasi)
   let J : Subgroup (adjointGroup .E6 K) := Qfix.comap (ggKGExcY F)
   have hJmap : J.map (ggKGExcY F) = Qfix := by
     dsimp only [J]
@@ -183,7 +184,7 @@ theorem e6NonsplitPair_rationalRoot {K : Type} [Field K] [Finite K] [CharP K 2]
     rw [Subgroup.map_comap_eq]
     exact le_inf hQfixLeRange le_rfl
   let eJ : J ≃* J.map (ggKGExcY F) :=
-    Subgroup.equivMapOfInjective J (ggKGExcY F) (ggKGExcY_injective F)
+    Subgroup.equivMapOfInjective J (ggKGExcY F) (ggKGEj_Y_injective F)
   let e : J ≃* Qfix := eJ.trans (MulEquiv.subgroupCongr hJmap)
   have hJquasi : CFSG.IsQuasisimple J :=
     (CFSG.IsQuasisimple.congr e).mpr hQfixQuasi
@@ -196,7 +197,7 @@ theorem e6NonsplitPair_rationalRoot {K : Type} [Field K] [Finite K] [CharP K 2]
     rw [natCard_frobSqFixedField, Nat.card_eq_fintype_card]
   have h3dvd : 3 ∣ Nat.card K + 1 → 3 ∣ Nat.card J := by
     intro h3
-    rw [hJcard, hQfixCard, CFSG.Wreathed.CentralSL2.card_SL_two, hk2]
+    rw [hJcard, hQfixCard, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hk2]
     have hq2 : 3 ∣ Nat.card K ^ 2 - 1 := by
       have hsq : Nat.card K ^ 2 - 1 = (Nat.card K + 1) * (Nat.card K - 1) := by
         simpa using Nat.sq_sub_sq (Nat.card K) 1
@@ -237,7 +238,7 @@ theorem e6NonsplitPair_rationalRoot {K : Type} [Field K] [Finite K] [CharP K 2]
       canonicalRep (coxeterSystem .E6) (AlgebraicClosure K)
         (rootReflection β * rootReflection γ) := by
     rw [hq0eta, hβcanon, hγcanon]
-    exact (CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo
+    exact (KG87B.canonicalRep_mul_two
       (rootReflection β) (rootReflection γ)).symm
   have hq0Q : eta (WSL : SL2 (frobSqFixedField K (AlgebraicClosure K))) ∈ Qfix := by
     rw [hQfix_eq]

@@ -56,7 +56,7 @@ theorem pow_three_eq_one_of_mem {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) 
   obtain ⟨hn, hiso, -⟩ := hz
   set θ := aschbacherSolvableCore 3 ↥L with hθ
   have : θ.Normal := by
-    have := Sec4.aschbacherSolvableCore_characteristic ↥L
+    have := Ronan148B.PS.theta_characteristic ↥L
     infer_instance
   set lL : ↥L := ⟨l, hl⟩ with hlL
   set lb : ↥L ⧸ θ := (lL : ↥L ⧸ θ) with hlb
@@ -108,7 +108,7 @@ theorem ks1618Inner_of (h1616 : Step1616) (h138 : Item138N) : KS1618Inner := by
     rw [hA', Subgroup.mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
   have hcA' : c ∈ A' := (hmemA' c).mpr hgc
   have hA'ab : CFSG.Assembly.IsElemAbelian 3 A' :=
-    Proof1617.isElemAbelian_map' _ h.isElemAbelian
+    HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ h.isElemAbelian
   have hA'27 : Nat.card A' = 27 := by
     rw [hA', Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, h.card_eq]
   have hA'comm : ∀ x ∈ A', ∀ y ∈ A', x * y = y * x := fun x hx y hy =>
@@ -149,7 +149,7 @@ theorem ks1618Inner_of (h1616 : Step1616) (h138 : Item138N) : KS1618Inner := by
       have h3 : 3 ^ 5 ∣ Nat.card M * 3 := h1.trans h2
       rw [show (3 : ℕ) ^ 5 = 3 ^ 4 * 3 by norm_num] at h3
       exact Nat.dvd_of_mul_dvd_mul_right (by norm_num) h3
-    obtain ⟨T, hTsyl, hA'T⟩ := Proof1617.exists_isSylowOf_le hA'3 (le_sup_left : A' ≤ M)
+    obtain ⟨T, hTsyl, hA'T⟩ := F135Last.exists_sylowOf_ge hA'3 (le_sup_left : A' ≤ M)
     have hTcard := hTsyl.card_eq
     have hM0 : Nat.card M ≠ 0 := Nat.card_pos.ne'
     have h4 : 4 ≤ (Nat.card M).factorization 3 :=
@@ -171,7 +171,7 @@ theorem ks1618Inner_of (h1616 : Step1616) (h138 : Item138N) : KS1618Inner := by
       exact Subgroup.mem_subgroupOf.mp hxIP
     have : Group.IsNilpotent ↥T := hTsyl.isPGroup.isNilpotent
     have hnc : NormalizerCondition ↥T := Group.normalizerCondition_of_isNilpotent (G := ↥T)
-    obtain ⟨x, hxN, hxIP⟩ := IsConcreteLE.exists_of_lt (hnc IP hIPlt)
+    obtain ⟨x, hxN, hxIP⟩ := exists_mem_notMem_of_lt (hnc IP hIPlt)
     have hxNorm : (x : G) ∈ Subgroup.normalizer (A' : Set G) := by
       have hxsub : x ∈ (Subgroup.normalizer (A' : Set G)).subgroupOf T := by
         rw [Subgroup.subgroupOf_normalizer_eq hA'T]

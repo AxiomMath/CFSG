@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H2
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H7
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -70,22 +71,13 @@ theorem botB_one : botB (1 : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)) = 1 :=
   carrier := {g | PresStd (g : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2))}
   one_mem' := presStd_one
   mul_mem' := fun ha hb => presStd_mul ha hb
-  inv_mem' := fun hx => inv_mem_of_mul_closed
+  inv_mem' := fun hx => RankThree.PartTwo.Sec4.Res6L364.inv_mem_of_closed
     (S := {g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2) |
       PresStd (g : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2))}) presStd_one
     (fun _ _ ha hb => presStd_mul ha hb) hx
 
 theorem mem_stabStd {g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2)} :
     g ∈ stabStd m k ↔ PresStd (g : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)) := Iff.rfl
-
-theorem det_eq_one_of_mul_eq_one {a : ℕ} {A B : Matrix (Fin a) (Fin a) (ZMod 2)} (h : A * B = 1) :
-    A.det = 1 := by
-  have h' := congrArg Matrix.det h
-  rw [det_mul, det_one] at h'
-  rcases zmod2_cases A.det with h0 | h1
-  · rw [h0, zero_mul] at h'
-    exact absurd h' zero_ne_one
-  · exact h1
 
 theorem topB_inv_mul (g : ↥(stabStd m k)) :
     topB ((g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2)) :
@@ -105,13 +97,13 @@ theorem botB_inv_mul (g : ↥(stabStd m k)) :
 
 @[expose] def topH (m k : ℕ) : ↥(stabStd m k) →* Matrix.SpecialLinearGroup (Fin m) (ZMod 2) where
   toFun g := ⟨topB ((g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2)) :
-    Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)), det_eq_one_of_mul_eq_one (topB_inv_mul g)⟩
+    Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)), detOne_of_mul_eq_one (topB_inv_mul g)⟩
   map_one' := Subtype.ext topB_one
   map_mul' _a b := Subtype.ext (topB_mul b.2)
 
 @[expose] def botH (m k : ℕ) : ↥(stabStd m k) →* Matrix.SpecialLinearGroup (Fin k) (ZMod 2) where
   toFun g := ⟨botB ((g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2)) :
-    Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)), det_eq_one_of_mul_eq_one (botB_inv_mul g)⟩
+    Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)), detOne_of_mul_eq_one (botB_inv_mul g)⟩
   map_one' := Subtype.ext botB_one
   map_mul' a _b := Subtype.ext (botB_mul a.2)
 
@@ -178,7 +170,7 @@ theorem sq_eq_one_of_blocks {g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2
   have h3 : (M - 1) + (M - 1) = 0 := by
     ext i j
     rw [Matrix.add_apply, Matrix.zero_apply]
-    exact zmod2_add_self _
+    exact two_add_self _
   rw [h3, hsq, add_zero, add_zero] at h2
   apply Matrix.SpecialLinearGroup.ext
   intro i j

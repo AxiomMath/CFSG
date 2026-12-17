@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU5A8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -137,7 +138,7 @@ theorem isA8Type_sup_of_complement {X : Type*} [Group X] [Finite X] {U D₀ : Su
     exact Equiv.Perm.mem_alternatingGroup.mpr (hsignρ g)
   have hcardA : Nat.card (ρ.range.subgroupOf (alternatingGroup (Fin 8))) =
       2 ^ (Nat.card (alternatingGroup (Fin 8))).factorization 2 := by
-    rw [CFSG.GH74.Uniqueness.SU.SU5.J2Syl.card_A8_factorization,
+    rw [card_A8_factorization,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
       ← Nat.card_congr (MonoidHom.ofInjective hρinj).toEquiv, hcard]
     norm_num

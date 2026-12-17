@@ -181,7 +181,7 @@ theorem exists_multiCoord_of_sumNatDual {J W : Subgroup G} [IsMulCommutative ↥
     ∃ C : MultiCoord J W 2, C.dual = ![false, true] := by
   obtain ⟨-, π, U₁, U₂, ⟨hsup, hinf⟩, h₁, h₂⟩ := h
   have hπ : Function.Bijective π :=
-    ⟨realizesVia_injective_of_faithful (FFModel.nat_faithful _) h₁, h₁.1⟩
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) h₁, h₁.1⟩
   refine exists_multiCoord hJW π hπ ![U₁, U₂] ?_ ?_ ![false, true] ?_ ?_
   · rw [iSupIndep_pair (i := 0) (j := 1) (by decide) (fun k => by fin_cases k <;> simp)]
     exact disjoint_iff.mpr hinf
@@ -204,7 +204,7 @@ theorem exists_multiCoord_of_copies {J W : Subgroup G} [IsMulCommutative ↥W]
     ∃ C : MultiCoord J W k, C.dual = fun _ => false := by
   obtain ⟨U, π, -, hind, hsup, hreal⟩ := h
   have hπ : Function.Bijective π :=
-    ⟨realizesVia_injective_of_faithful (FFModel.nat_faithful _) (hreal ⟨0, hk⟩),
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal ⟨0, hk⟩),
       (hreal ⟨0, hk⟩).1⟩
   refine exists_multiCoord hJW π hπ U ?_ ?_ (fun _ => false) (fun i _ => hreal i)
     (fun _ hi => absurd hi (by simp))

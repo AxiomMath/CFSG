@@ -38,11 +38,6 @@ theorem specialLinear_mul_self_eq_one_of_orderOf_eq_two_pow
   apply Subtype.ext
   simpa [pow_two] using h2
 
-theorem sl2W_mul_self : (sl2W : Matrix.SpecialLinearGroup (Fin 2) K) * sl2W = 1 := by
-  rw [sl2W_mul_sl2W]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_sl2Diag, CharTwo.neg_eq]
-
 omit [CharP K 2] in
 theorem sl2W_ne_one : (sl2W : Matrix.SpecialLinearGroup (Fin 2) K) ≠ 1 := by
   intro h
@@ -54,7 +49,7 @@ theorem exists_conj_sl2W [Finite K] {s : Matrix.SpecialLinearGroup (Fin 2) K}
     (h2 : s * s = 1) (h1 : s ≠ 1) :
     ∃ g : Matrix.SpecialLinearGroup (Fin 2) K, g * sl2W * g⁻¹ = s := by
   obtain ⟨g, hg⟩ := CFSG.Quasithin.H13.Ch4.FFL2.exists_conj_t0
-    (F := K) (a := (sl2W : Matrix.SpecialLinearGroup (Fin 2) K)) sl2W_mul_self sl2W_ne_one
+    (F := K) (a := (sl2W : Matrix.SpecialLinearGroup (Fin 2) K)) StandardType.SympMinus.smuElt_sl2W_mul_self sl2W_ne_one
   obtain ⟨h, hh⟩ := CFSG.Quasithin.H13.Ch4.FFL2.exists_conj_t0 (F := K) (a := s) h2 h1
   refine ⟨h * g⁻¹, ?_⟩
   rw [← hh]
@@ -62,12 +57,6 @@ theorem exists_conj_sl2W [Finite K] {s : Matrix.SpecialLinearGroup (Fin 2) K}
     rw [← hg]
     group
   rw [ht0]
-  group
-
-omit [CharP K 2] in
-theorem sl2W_mul_sl2Diag_mul_sl2W_inv (a : Kˣ) :
-    (sl2W : Matrix.SpecialLinearGroup (Fin 2) K) * sl2Diag a * sl2W⁻¹ = sl2Diag a⁻¹ := by
-  rw [sl2W_mul_sl2Diag]
   group
 
 theorem sl2W_mul_sl2Diag_mul_self (a : Kˣ) :
@@ -78,13 +67,13 @@ theorem sl2W_mul_sl2Diag_mul_self (a : Kˣ) :
         sl2W * sl2Diag b⁻¹ := by
     calc (sl2Diag b : Matrix.SpecialLinearGroup (Fin 2) K) * sl2W
         = (sl2W * sl2W) * sl2Diag b * sl2W := by
-          rw [sl2W_mul_self]
+          rw [StandardType.SympMinus.smuElt_sl2W_mul_self]
           group
       _ = sl2W * (sl2W * sl2Diag b) * sl2W := by group
       _ = sl2W * (sl2Diag b⁻¹ * sl2W) * sl2W := by rw [sl2W_mul_sl2Diag]
       _ = sl2W * (sl2Diag b⁻¹ * (sl2W * sl2W)) := by group
       _ = sl2W * sl2Diag b⁻¹ := by
-          rw [sl2W_mul_self]
+          rw [StandardType.SympMinus.smuElt_sl2W_mul_self]
           group
   calc ((sl2W : Matrix.SpecialLinearGroup (Fin 2) K) * sl2Diag a) *
         (sl2W * sl2Diag a)
@@ -92,21 +81,13 @@ theorem sl2W_mul_sl2Diag_mul_self (a : Kˣ) :
     _ = sl2W * (sl2W * sl2Diag a⁻¹) * sl2Diag a := by rw [hcomm]
     _ = (sl2W * sl2W) * (sl2Diag a⁻¹ * sl2Diag a) := by group
     _ = 1 := by
-        rw [sl2W_mul_self, ← map_mul, inv_mul_cancel, map_one, one_mul]
-
-omit [CharP K 2] in
-theorem sl2Diag_injective :
-    Function.Injective (sl2Diag : Kˣ →* Matrix.SpecialLinearGroup (Fin 2) K) := by
-  intro a b h
-  have h00 := congrArg (fun x : Matrix.SpecialLinearGroup (Fin 2) K =>
-    (x : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  exact Units.ext (by simpa [coe_sl2Diag] using h00)
+        rw [StandardType.SympMinus.smuElt_sl2W_mul_self, ← map_mul, inv_mul_cancel, map_one, one_mul]
 
 omit [CharP K 2] in
 theorem orderOf_sl2Diag (a : Kˣ) :
     orderOf (sl2Diag a : Matrix.SpecialLinearGroup (Fin 2) K) = orderOf a :=
   orderOf_injective (sl2Diag : Kˣ →* Matrix.SpecialLinearGroup (Fin 2) K)
-    sl2Diag_injective a
+    LocalAnalysis.UniquenessCase.UC22.KAdjE.sl2Diag_injective_C04 a
 
 omit [CharP K 2] in
 theorem sl2Diag_pow_24_ne_one [Finite K] {n : ℕ} (hn : 3 ≤ n)

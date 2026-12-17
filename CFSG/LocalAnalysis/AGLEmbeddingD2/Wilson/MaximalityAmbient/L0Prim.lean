@@ -4,7 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.ThetaDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77Bridge
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.OddLift
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Prim77
-public import Certificates.Certificate12634
+import Certificates.Kernel.Prim77.Final
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Prim77Data
 
 public section
 
@@ -80,7 +81,7 @@ theorem sPerm_mem_G (k : Fin 9) (hk : Odd (orderOf (sPerm k))) :
 theorem orders_sPerm :
     orderOf (sPerm 0) = 3 ∧ orderOf (sPerm 2) = 5 ∧ orderOf (sPerm 3) = 7 ∧
       orderOf (sPerm 4) = 11 := by
-  obtain ⟨-, -, hO⟩ := primCheck_parts Certificates.certificate12634
+  obtain ⟨-, -, hO⟩ := primCheck_parts KD.Prim77.c12634
   obtain ⟨o3, o5, o7, o11, -, -⟩ := chkOrders_parts hO
   have f3 : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have f5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -105,7 +106,7 @@ theorem letterPerm_mem (k : ℕ) : letterPerm k ∈ (L0.subgroupOf M2).map (rho 
 
 theorem L0_rho_isPreprimitive :
     MulAction.IsPreprimitive ↥((L0.subgroupOf M2).map (rho hF)) (Fin 77) := by
-  obtain ⟨hT, hS, -⟩ := primCheck_parts Certificates.certificate12634
+  obtain ⟨hT, hS, -⟩ := primCheck_parts KD.Prim77.c12634
   exact isPreprimitive_of_letters letterPerm encP_letterPerm _ (letterPerm_mem hF) hT hS
 
 theorem le_card_of_orders {Γ : Type*} [Group Γ] [Finite Γ] (G : Subgroup Γ) {a b c d e : Γ}
@@ -125,7 +126,7 @@ theorem le_card_of_orders {Γ : Type*} [Group Γ] [Finite Γ] (G : Subgroup Γ) 
 
 theorem four_thousand_six_hundred_twenty_lt_card_L0_rho :
     4620 < Nat.card ↥((L0.subgroupOf M2).map (rho hF)) := by
-  obtain ⟨-, -, hO⟩ := primCheck_parts Certificates.certificate12634
+  obtain ⟨-, -, hO⟩ := primCheck_parts KD.Prim77.c12634
   obtain ⟨-, -, -, -, h4, h8⟩ := chkOrders_parts hO
   obtain ⟨o3, o5, o7, o11⟩ := orders_sPerm
   have := le_card_of_orders ((L0.subgroupOf M2).map (rho hF))

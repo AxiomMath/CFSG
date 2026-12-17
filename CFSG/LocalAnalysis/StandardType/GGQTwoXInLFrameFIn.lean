@@ -16,6 +16,7 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.InnerCentralizerProjection
 public import CFSG.Mathlib.GroupTheory.CoprimeKernelLift
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -73,9 +74,9 @@ theorem ggQTwoFRCfg_of_marking {G : Type} [Group G] [Finite G] {B Bs : Subgroup 
   have hst : LargeEvenStandardType 3 B x L := hcfg.1.2.2.2.2.2.2.2
   have hLcomp : IsComponentOf L (Subgroup.centralizer ({x} : Set G)) := hSstar.2.2.2.1
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hS.1.2.2.1.1
   have hBsG0 : Bs ≤ Subgroup.normalizer (G0 : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.2.2
+    ggInnerDiagOn_le_normalizer hS.1.2.2.2.2
   have h3C : ¬ 3 ∣ Nat.card (Subgroup.centralizer (G0 : Set G)) :=
     not_dvd_card_centralizer_ggG0_of_stdSub hp hSstar hst hDJ
   have h3center : ¬ 3 ∣ Nat.card (Subgroup.center ↥G0) :=

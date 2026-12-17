@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentCore
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -31,7 +32,7 @@ theorem tail_aniso_of_le_one {Q₀ : QuadraticForm k W} {R : QuadraticForm K V} 
       have := ht (fun _ => 1) (by simpa using h0)
       exact one_ne_zero (congrFun this 0)
     simp only [Fin.sum_univ_one] at hZ
-    rw [map_smul_eq_sq, hι] at hZ
+    rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hι] at hZ
     have : Z 0 ^ 2 = 0 := by
       rcases mul_eq_zero.mp hZ with h1 | h1
       · exact h1
@@ -129,7 +130,7 @@ theorem exists_conj_eq_inr_of_orderOf_eq_two {ℓ f : ℕ} (hℓ : ℓ.Prime) (h
   obtain ⟨U, hUr, hUp, hUκ⟩ := exists_normalized_pair (coordinateQuadOdd n K) hd g hσ hb'
   have hσU : orderOf U.val.right = 2 := by rw [hUr]; exact hσ
   have hap' : ∀ v, (⇑(coordinateSemilinearMap U.val))^[2] v = v := fun v => by
-    rw [iterate_coordinateSemilinearMap, hUp, coordinateSemilinearMap_one]
+    rw [StandardType.RecipeFieldOmega.coordinateSemilinearMap_iterate, hUp, coordinateSemilinearMap_one]
   have hQa : ∀ v, coordinateQuadOdd n K (coordinateSemilinearMap U.val v) =
       (multiplier (coordinateQuadOdd n K) U : K) * U.val.right (coordinateQuadOdd n K v) :=
     fun v => multiplier_spec (coordinateQuadOdd n K) U v

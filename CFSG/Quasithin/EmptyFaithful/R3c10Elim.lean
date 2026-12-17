@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c10Bnd
 public import CFSG.Quasithin.EmptyFaithful.R3c9Sub
 public import CFSG.Quasithin.EmptyFaithful.R3c8Main
 public import CFSG.Quasithin.EmptyFaithful.S153IClose
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -124,7 +125,7 @@ theorem bender_elim {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
   have hXQ : Yp ⊔ Sgp153 T V₁ ≤ Subgroup.normalizer (Q : Set G) := sup_le hYQ hSQ
   have hBX : Yp ⊔ Sgp153 T V₁ ≤
       Subgroup.normalizer ((L ⊓ Subgroup.normalizer (Q : Set G) : Subgroup G) : Set G) :=
-    SBc2.le_normalizer_borel hXL hXQ
+    le_normalizer_borel hXL hXQ
   have hD : BorelData (↥L ⧸ Subgroup.center ↥L) := borelData_of_bender hB hpkg
   have hcent := (R3c8.borelLift_of_pkg hq hZ hQsyl hpkg).1
   have hChar : CharTwo (L ⊓ Subgroup.normalizer (Q : Set G)) :=

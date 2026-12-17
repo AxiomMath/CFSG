@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A3StructureDefs
 import CFSG.Quasithin.Background.F918Z4c2Real
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -55,7 +56,7 @@ theorem sl2RootGroup_sup_eq_top :
 
 theorem d36_factorization_card_sl2 [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) :
     (Nat.card (SpecialLinearGroup (Fin 2) K)).factorization 2 = n := by
-  rw [Z4c2.card_specialLinearGroup_two, hK]
+  rw [card_specialLinearGroup_two, hK]
   have h2n : 2 ≤ 2 ^ n := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -66,7 +67,7 @@ theorem d36_factorization_card_sl2 [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat
     obtain ⟨m, hm⟩ : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
     have h4 : (2 ^ n) ^ 2 = 2 * (2 * m * m) := by rw [hm]; ring
     omega
-  rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hne, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd]
   simp [Nat.factorization_pow, Nat.Prime.factorization_self Nat.prime_two]
 

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoNbrDatumInner
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112WeylA
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112WeylE7
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112WeylE8
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -26,15 +27,7 @@ private lemma ggQ2xi_entry_of_reindex {n : ℕ} {ι : Type} (e : Fin n ≃ ι)
     exact (congrArg₂ C₀ (Equiv.symm_apply_apply e j) (Equiv.symm_apply_apply e i)).trans
       (hsymm j i)
 
-private lemma ggQ2xi_det_of_reindex {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
-    (e : Fin n ≃ ι) {C : Matrix ι ι ℤ} {C₀ : Matrix (Fin n) (Fin n) ℤ}
-    (h : C = Matrix.reindex e e C₀ ∨ C = (Matrix.reindex e e C₀).transpose) :
-    C.det = C₀.det := by
-  rcases h with h | h
-  · rw [h, Matrix.det_reindex_self e C₀]
-  · rw [h, Matrix.det_transpose, Matrix.det_reindex_self e C₀]
-
-private theorem ggQ2xi_cell_of_inputs (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
+public theorem ggQ2xi_cell_of_inputs (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hS : GGQTwoSetting 3 B Bs x L D J) (hCav : 4 ∣ Nat.card (ggAutomizer J Bs))
     (M : GGQ2LDatum 3 Bs L x) {n : ℕ} (C₀ : Matrix (Fin n) (Fin n) ℤ) (e : Fin n ≃ M.Λ)
@@ -69,7 +62,7 @@ theorem ggQ2_gammaX_of_innerLabel (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInp
     have hentry : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.A lab.rank i j :=
       ggQ2xi_entry_of_reindex e heq hsymm
     have hdet : ((M.cartan.det : ℤ) : ZMod 3) ≠ 0 := by
-      rw [ggQ2xi_det_of_reindex e heq, CartanMatrix.A_det]
+      rw [ggQ2xb_det_of_reindex e heq, CartanMatrix.A_det]
       intro hz
       rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hz
       exact hndvd (by exact_mod_cast hz)
@@ -93,7 +86,7 @@ theorem ggQ2_gammaX_of_innerLabel (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInp
     have hentry : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.E 7 i j :=
       ggQ2xi_entry_of_reindex e heq hsymm
     have hdet : ((M.cartan.det : ℤ) : ZMod 3) ≠ 0 := by
-      rw [ggQ2xi_det_of_reindex e heq, CartanMatrix.E₇_det]
+      rw [ggQ2xb_det_of_reindex e heq, CartanMatrix.E₇_det]
       intro hz
       rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hz
       norm_num at hz
@@ -117,7 +110,7 @@ theorem ggQ2_gammaX_of_innerLabel (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInp
     have hentry : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.E 8 i j :=
       ggQ2xi_entry_of_reindex e heq hsymm
     have hdet : ((M.cartan.det : ℤ) : ZMod 3) ≠ 0 := by
-      rw [ggQ2xi_det_of_reindex e heq, CartanMatrix.E₈_det]
+      rw [ggQ2xb_det_of_reindex e heq, CartanMatrix.E₈_det]
       intro hz
       rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hz
       norm_num at hz

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L113Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem sec113_conj_zpowers {z c w : G} (hc : c * z = z * c) (hw : w ∈ zpowers z) :
-    c * w * c⁻¹ = w := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have h : Commute c (z ^ n) := (Commute.zpow_right (show Commute c z from hc) n)
-  rw [h.eq]
-  group
 
 namespace Sec113Frame
 
@@ -96,7 +90,7 @@ theorem isOuterOn {x : G} (hx2 : x * x = 1) (hxK0 : x ∈ normalizer (K0 : Set G
   have hcE : ∀ u v : G, u * v⁻¹ ∈ zpowers z → (c * u * c⁻¹) * (c * v * c⁻¹)⁻¹ ∈ zpowers z := by
     intro u v h
     have e : (c * u * c⁻¹) * (c * v * c⁻¹)⁻¹ = c * (u * v⁻¹) * c⁻¹ := by group
-    rw [e, sec113_conj_zpowers hcz h]
+    rw [e, conj_of_mem_zpowers hcz h]
     exact h
   have hH1 : ∀ y ∈ Q1, (x * y * x⁻¹) * (c * y * c⁻¹)⁻¹ ∈ zpowers z := by
     intro y hy

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Vec
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
 
 public section
 
@@ -77,7 +79,7 @@ theorem fix_vec_of_fix_zBar_gen (hn : 5 ≤ n) {β₁ : MulAut ↥(GBar n)}
     by_cases hij : i = j
     · subst hij
       have h0 : (Pi.single i 1 + Pi.single i 1 : Fin n → ZMod 2) = 0 :=
-        funext fun x => zmod_two_add_self _
+        funext fun x => zmod2_add_self _
       rw [h0]
       exact hP0
     · obtain ⟨α, h, α', h', he⟩ := exists_pair_eq_indF_add hn hij

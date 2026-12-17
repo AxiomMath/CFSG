@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.SteinbergBYFieldFour
 public import CFSG.CharacterTheory.SteinbergBYModularRealization
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -27,13 +29,8 @@ variable {k : Type*} [Field k] [CharP k 2] {n : ℕ}
 theorem sqVec_apply (x : Fin n → k) (i : Fin n) : sqVec n x i = x i ^ 2 :=
   rfl
 
-theorem eq_of_sq_eq {x y : k} (h : x ^ 2 = y ^ 2) : x = y := by
-  have h2 : (x - y) ^ 2 = 0 := by
-    rw [sub_eq_add_neg, CharTwo.add_sq, neg_sq, h, ← two_mul, CharTwo.two_eq_zero, zero_mul]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h2)
-
 theorem sqVec_injective : Function.Injective (sqVec n : (Fin n → k) →+ _) :=
-  fun _ _ h => funext fun i => eq_of_sq_eq (congrFun h i)
+  fun _ _ h => funext fun i => sq_eq_sq_char_two (congrFun h i)
 
 theorem sqVec_smul (c : k) (x : Fin n → k) : sqVec n (c • x) = c ^ 2 • sqVec n x := by
   funext i

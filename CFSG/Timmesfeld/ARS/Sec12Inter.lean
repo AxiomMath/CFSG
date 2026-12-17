@@ -25,7 +25,7 @@ theorem deltaSet_inter_nonempty_of_mem_lambdaSet {B C : Subgroup G}
   have hA := hS.mem
   have hBR : B ∈ R := hB.1.1.1
   have hCR : C ∈ R := hC.1.1.1
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   intro hemp
   have hΛ := insert_insert_inter_eq hS.hyp hA hS.sec8 hS.max hS.opp hB hC hCB hemp
   have hpts : ∀ P ∈ lambdaStar R A A₀, P ∈ lambdaSet R B → P ≤ B ⊔ C := by

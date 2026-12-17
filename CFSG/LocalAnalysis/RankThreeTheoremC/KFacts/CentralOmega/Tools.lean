@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GL83PartI.I_6_10
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.CoverCentre
 public import CFSG.RankThree.PartTwo.Census.TripleCoverLift
 public import CFSG.RankThree.PartTwo.Sec4.T444.Coprime
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,14 +54,6 @@ theorem exists_sylow_eq_of_nine_le {X : Type*} [Group X] [Finite X] {H : Subgrou
       _ = 9 := by norm_num
   exact hQ9.trans h9
 
-theorem isPGroup_zpowers_of_pow_three {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers g) := by
-  rintro ⟨h, hh⟩
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
-
 theorem isPGroup_closure_of_conj_eq_mul {G : Type*} [Group G] {x y c : G}
     (hc : c ∈ Subgroup.center G) (hc3 : c ^ 3 = 1) (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1)
     (hconj : y * x * y⁻¹ = c * x) : IsPGroup 3 (Subgroup.closure {x, y}) := by
@@ -67,8 +61,8 @@ theorem isPGroup_closure_of_conj_eq_mul {G : Type*} [Group G] {x y c : G}
   have : (Subgroup.zpowers c).Normal :=
     Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hc)
   have hAp : IsPGroup 3 (Subgroup.zpowers c ⊔ Subgroup.zpowers x : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_left (isPGroup_zpowers_of_pow_three hc3)
-      (isPGroup_zpowers_of_pow_three hx3)
+    IsPGroup.to_sup_of_normal_left (GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc3)
+      (GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hx3)
   have hcy : y * c * y⁻¹ = c := by
     rw [Subgroup.mem_center_iff.mp hc y, mul_inv_cancel_right]
   have hcx : c * x ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers x :=
@@ -93,7 +87,7 @@ theorem isPGroup_closure_of_conj_eq_mul {G : Type*} [Group G] {x y c : G}
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hmap
   have hBp : IsPGroup 3
       (Subgroup.zpowers c ⊔ Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_left' hAp (isPGroup_zpowers_of_pow_three hy3)
+    IsPGroup.to_sup_of_normal_left' hAp (GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hy3)
       (Subgroup.zpowers_le.mpr hyN)
   refine hBp.to_le (Subgroup.closure_le _ |>.mpr ?_)
   rintro _ (rfl | rfl)
@@ -212,7 +206,7 @@ theorem kFactCentralOmega_of_reduced (h : CentralOmegaReduced) : KFactCentralOme
     have hz3 : (z : K) ^ 3 = 1 := by rw [← hzo]; exact pow_orderOf_eq_one _
     have hle : Subgroup.zpowers (z : K) ≤ CFSG.pCore 3 K :=
       le_sSup ⟨Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr z.2),
-        isPGroup_zpowers_of_pow_three hz3⟩
+        GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hz3⟩
     intro hbot
     rw [hbot] at hle
     have h1 : (z : K) = 1 := Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers _))

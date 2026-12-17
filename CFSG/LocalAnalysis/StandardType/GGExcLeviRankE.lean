@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGExcLeviRankBase
 public import CFSG.LocalAnalysis.StandardType.GGExcKGRankKnown
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -78,7 +80,7 @@ theorem card_le_pow_three_subsystemGroup_e8E6 {K : Type} [Field K] [Finite K] [C
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨n, -, hK⟩ := FiniteField.card K 2
   have hKn : Nat.card K = 2 ^ (n : ℕ) := by rw [← Fintype.card_eq_nat_card]; exact hK
-  have hn : 1 ≤ (n : ℕ) := CFSG.Quasithin.R3c2.one_le_of_natCard_eq_two_pow hKn
+  have hn : 1 ≤ (n : ℕ) := one_le_of_card_field hKn
   obtain ⟨O, C, hE'⟩ := exists_e8_chevalleyExtras K
   obtain ⟨ρ, hρ, hcomm, hψ⟩ := exists_levi_frame hE' rfl e8E6Node e8E6_adj e8E6_nadj
   have hadm : StatedLieAdmissible .E6 0 2 (n : ℕ) := ⟨Nat.prime_two, hn, rfl⟩
@@ -98,7 +100,7 @@ theorem card_le_pow_three_subsystemGroup_e8E6 {K : Type} [Field K] [Finite K] [C
   have hEmap : E ≤ Ψ.range.map (adjointGroup Tag.E8 K).subtype := by
     rw [hrange, map_subtype_iSup_rankOne e8E6Node]
     exact hE
-  exact card_le_pow_of_le_map_subtype hp hS hEmap hEel
+  exact LocalAnalysis.GLTheoremA.card_le_pow_of_le_map_subtype hp hS hEmap hEel
 
 theorem pRank_le_three_of_e7_model {S : Type} [Group S] [Finite S] {n p : ℕ}
     (hQs : CFSG.IsQuasisimple S)
@@ -163,7 +165,7 @@ theorem card_le_pow_three_subsystemGroup_e8E7 {K : Type} [Field K] [Finite K] [C
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨n, -, hK⟩ := FiniteField.card K 2
   have hKn : Nat.card K = 2 ^ (n : ℕ) := by rw [← Fintype.card_eq_nat_card]; exact hK
-  have hn : 1 ≤ (n : ℕ) := CFSG.Quasithin.R3c2.one_le_of_natCard_eq_two_pow hKn
+  have hn : 1 ≤ (n : ℕ) := one_le_of_card_field hKn
   have hadm : StatedLieAdmissible .E7 0 2 (n : ℕ) := ⟨Nat.prime_two, hn, rfl⟩
   obtain ⟨Ψ, hker, hrange, hqs, hmodel⟩ :=
     exists_psi_E7_E8 (p := 2) (f := (n : ℕ)) hadm hKn
@@ -179,6 +181,6 @@ theorem card_le_pow_three_subsystemGroup_e8E7 {K : Type} [Field K] [Finite K] [C
   have hEmap : E ≤ Ψ.range.map (adjointGroup Tag.E8 K).subtype := by
     rw [hrange, map_subtype_iSup_rankOne e8E7Node]
     exact hE
-  exact card_le_pow_of_le_map_subtype hp hS hEmap hEel
+  exact LocalAnalysis.GLTheoremA.card_le_pow_of_le_map_subtype hp hS hEmap hEel
 
 end CFSG.StandardType.E8LeviG3

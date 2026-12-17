@@ -10,13 +10,14 @@ import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 import CFSG.LocalAnalysis.StandardType.GGSixStepOneOutdiag
 import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaOutdiag
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.S265A
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
-open CFSG.StandardType (ggMulAut_conj_inn_outdiag ggLabelRigidInput_holds)
+open CFSG.StandardType (ggLabelRigidInput_holds)
 open CFSG.StandardType.TwE6Delta (RecipeR RecipeI ggOutdiagOdd_twE6 finite_mulAut_recipeR
   center_recipeR_eq_bot)
 open CFSG.StandardType.TwE6NormThree (exists_fixed_involution_twE6)
@@ -122,7 +123,7 @@ theorem exists_fixed_involution_of_twE6 {Ω : Type} [Group Ω] [Finite Ω] {S B 
   have : (MulAut.conj : RecipeR K 1 →* MulAut (RecipeR K 1)).range.Normal := by
     refine ⟨?_⟩
     rintro _ ⟨r, rfl⟩ α
-    exact ⟨α r, (ggMulAut_conj_inn_outdiag α r).symm⟩
+    exact ⟨α r, (mul_conj_mul_inv α r).symm⟩
   have hQI := isPGroup_two_le_of_odd_relIndex hQD (hTB2.map ψ) hodd
   have hinj : Function.Injective (MulAut.conj : RecipeR K 1 →* MulAut (RecipeR K 1)) := by
     rw [injective_iff_map_eq_one]
@@ -145,7 +146,7 @@ theorem exists_fixed_involution_of_twE6 {Ω : Type} [Group Ω] [Finite Ω] {S B 
       φ v ∈ ((⁅T, B⁆ : Subgroup Ω).map ψ).comap MulAut.conj := by
     rintro _ ⟨b, hb, rfl⟩ v ⟨c, hc, hcv⟩
     refine ⟨b * c * b⁻¹, (Subgroup.mem_normalizer_iff.1 (hBTB hb) c).1 hc, ?_⟩
-    rw [map_mul, map_mul, map_inv, hcv, ggMulAut_conj_inn_outdiag]
+    rw [map_mul, map_mul, map_inv, hcv, mul_conj_mul_inv]
   obtain ⟨w, hw2, hw1, hfix⟩ := exists_fixed_involution_twE6 (n := 1) le_rfl hK (by norm_num)
     (S9.l94t_isElemAbelian_map ψ hB) hXI hX4'
     ⟨_, hU1, (hTB2.map ψ).comap_of_injective _ hinj, hUX⟩

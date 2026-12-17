@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonU3Bridge
 import CFSG.LocalAnalysis.GLTheoremA.S12.CanonInnBridge
 import CFSG.Fischer.Classification.Recognition.Basic
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -357,7 +359,7 @@ theorem eq_of_isComponentOf_fixSubgroup_centerQuotAut
     let e : ↥(commutator H) ≃* ↥P :=
       Subgroup.equivMapOfInjective (commutator H) H.subtype H.subtype_injective
     exact CFSG.Open.IsQuasisimple.of_mulEquiv e.symm
-      (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hHq)
+      (T263.DX.open_of_native hHq)
   have hPmap : P.map π = J' := by
     ext y
     constructor
@@ -414,7 +416,7 @@ theorem eq_of_isComponentOf_fixSubgroup_centerQuotAut
     map_fixSubgroup_conjAut L hyL
   have hlayer : K.subgroupOf L = GLALayer (fixSubgroup α) := by
     rw [hKdef]
-    apply subgroupOf_eq_of_map_eq
+    apply comap_subtype_eq
     rw [← glaLayer_map L.subtype_injective, hfixmap]
   have hPleK : P ≤ K.subgroupOf L := by
     rw [hlayer]

@@ -7,6 +7,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Order.Star.Conjneg
 
 public section
 
@@ -30,7 +31,7 @@ theorem uc22p22qz_action_trivial {F : Type} [Field F] [Finite F] {K : Type} [Gro
     rw [← L2Borel.pow_action_wt, ← hασ, hord]
     rfl
   have h3 : ∀ t : F, (∏ i ∈ Finset.range (p ^ j), (σ ^ i) (a : F)) * (σ ^ p ^ j) t = t := fun t => by
-    rw [← L2Borel.iterate_semilinear]
+    rw [← iterate_mul_apply]
     exact hit t
   have hprod : ∏ i ∈ Finset.range (p ^ j), (σ ^ i) (a : F) = 1 := by
     have := h3 1
@@ -69,22 +70,6 @@ theorem uc22p22qz_action_trivial {F : Type} [Field F] [Finite F] {K : Type} [Gro
     exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 this)
   rw [hασ, L2Borel.action_wt, ha1]
   simp
-
-omit [Finite G] in
-theorem uc22p22qz_pow_apply {L : Subgroup G} {a : G} {α : MulAut ↥L}
-    (hα : ∀ k : ↥L, ((α k : ↥L) : G) = a * k * a⁻¹) (m : ℕ) (k : ↥L) :
-    (((α ^ m) k : ↥L) : G) = a ^ m * (k : G) * (a ^ m)⁻¹ := by
-  induction m generalizing k with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, MulAut.mul_apply, ih, hα]
-    group
-
-omit [Finite G] in
-theorem uc22p22qz_exists_pow {p : ℕ} {S : Subgroup G} (hS : IsPGroup p S) {a : G} (ha : a ∈ S) :
-    ∃ j : ℕ, a ^ p ^ j = 1 := by
-  obtain ⟨j, hj⟩ := hS ⟨a, ha⟩
-  exact ⟨j, by simpa using congrArg Subtype.val hj⟩
 
 omit [Finite G] in
 theorem uc22p22qz_eq_one_of_central {p n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) {L : Subgroup G} [IsSimpleGroup ↥L]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelAbstract
 public import CFSG.CGT.Timmesfeld75.L2Sylow
+import CFSG.Shared.Quasithin.Background.JonesParshallSL2
 
 public section
 
@@ -71,14 +72,6 @@ theorem mem_fixedSub_zpowers_uMat_iff_K0 (t : F) (ht : t ≠ 0)
     · rw [hermAct_uMat_11]
 
 
-
-omit [Fintype F] [CharP F 2] [Algebra (ZMod 2) F] in
-private theorem uMat_eq_utriElt (t : F) : uMat t = utriElt t := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [uMat_coe, utriElt_apply_00, utriElt_apply_01, utriElt_apply_10,
-      utriElt_apply_11]
 
 omit [CharP F 2] [Algebra (ZMod 2) F] in
 theorem upperSylow_eq_utri : upperSylow (F := F) = utri F := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsRank
 public import CFSG.Dihedral.PerfectDihedralFourgroupAction
 public import CFSG.Quasithin.Background.E2Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -19,14 +21,6 @@ theorem inl_left_eq (hp : p.Prime) (hF : Nat.card F = p) (g : PGammaL2 F) :
   have h1 : Nat.card (F ≃+* F) = 1 := card_ringAut F hp (by rw [hF, pow_one])
   have : Subsingleton (F ≃+* F) := (Nat.card_eq_one_iff_unique.mp h1).1
   exact SemidirectProduct.ext (SemidirectProduct.left_inl _) (Subsingleton.elim _ _)
-
-theorem isKleinFour_of_card {P : Type*} [Group P] [Finite P] (h4 : Nat.card P = 4)
-    (h2 : ∀ w : P, w * w = 1) : IsKleinFour P := by
-  have : Nontrivial P := by
-    rw [← Finite.one_lt_card_iff_nontrivial, h4]
-    norm_num
-  refine ⟨h4, (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun w hw => ?_⟩
-  exact orderOf_eq_prime (by rw [pow_two]; exact h2 w) hw
 
 theorem centralizer_eq_self
     (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p) {W : Subgroup (PGammaL2 F)}
@@ -45,7 +39,7 @@ theorem centralizer_eq_self
       exact hg
   have hV4 : Nat.card V = 4 := by
     rw [← hW4, ← hVW, card_map_of_injective hinl]
-  have hVK : IsKleinFour V := isKleinFour_of_card hV4 fun v => by
+  have hVK : IsKleinFour V := ABGTheoremB.isKleinFour_of_card_four' hV4 fun v => by
     apply Subtype.ext
     apply hinl
     rw [OneMemClass.coe_one, map_one, MulMemClass.coe_mul, map_mul]
@@ -70,7 +64,7 @@ theorem card_le_eight_of_le_normalizer {P : Type*} [Group P] [Finite P] {W S : S
     (hW4 : Nat.card W = 4) (hW : ∀ w ∈ W, w * w = 1) (hC : centralizer (W : Set P) ≤ W)
     (hS : IsPGroup 2 S) (hSW : S ≤ normalizer (W : Set P)) : Nat.card S ≤ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsKleinFour W := isKleinFour_of_card hW4 fun w => Subtype.ext (hW w w.2)
+  have : IsKleinFour W := ABGTheoremB.isKleinFour_of_card_four' hW4 fun w => Subtype.ext (hW w w.2)
   set f : S →* MulAut W := W.normalizerMonoidHom.comp (inclusion hSW) with hf
   have hker : Nat.card f.ker ≤ 4 := by
     rw [← hW4]

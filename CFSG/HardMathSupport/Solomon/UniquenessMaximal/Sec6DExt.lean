@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6EGSideFuse
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -17,10 +18,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem ea_comm {p : ℕ} {E : Subgroup G} (h : IsElemAbelian p E) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := CFSG.Open.IsElemAbelian.comm h hx hy
 
 omit [Finite G] in
 theorem jOf_le' (L A : Subgroup G) : jLayerOf L A ≤ L ⊓ Subgroup.centralizer (A : Set G) :=
@@ -64,7 +61,7 @@ theorem exists_extCtx {m : ℕ} (hS : GLStanding G m 3) (hC : GLCaseFour G 3) {B
     have hcard := hB.1.2.1
     rw [hcard, hC.2.1]; norm_num
   obtain ⟨hAB, hAel, hAc⟩ := hA
-  have hcommB : ∀ a ∈ B, ∀ c ∈ B, a * c = c * a := fun a ha c hc => ea_comm hBel ha hc
+  have hcommB : ∀ a ∈ B, ∀ c ∈ B, a * c = c * a := fun a ha c hc => LocalAnalysis.RankThreeUC.S15.tiPair_comm hBel ha hc
   have hexpB : ∀ a ∈ B, a ^ 3 = 1 := hBel.2
   have hFcomm : ∀ x ∈ B ⊓ L, ∀ y ∈ B ⊓ L, x * y = y * x := fun x hx y hy => hcommB x hx.1 y hy.1
   have hFexp : ∀ x ∈ B ⊓ L, x ^ 3 = 1 := fun x hx => hexpB x hx.1
@@ -99,7 +96,7 @@ theorem exists_extCtx {m : ℕ} (hS : GLStanding G m 3) (hC : GLCaseFour G 3) {B
       rw [Subgroup.mem_centralizer_iff]
       intro a ha
       exact (hcommB a (hAB ha) f hf.1)
-    have h := card_sup_mul_card_inf hN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hAF, Subgroup.card_bot, hAc, hF] at h
     have hle : A ⊔ (B ⊓ L) ≤ B := sup_le hAB inf_le_left
     refine Subgroup.eq_of_le_of_card_ge hle ?_
@@ -190,7 +187,7 @@ theorem kOf_eq_L (iL3 : InputL3U3Facts) {B : Subgroup G} {b : G} {L A : Subgroup
   have hsnL : IsSubnormal H L :=
     IsSubnormal.step hHL ((Subgroup.normal_subgroupOf_iff_le_normalizer hHL).2 hn)
       (IsSubnormal.refl L)
-  have hsn : IsSubnormal H X := isSubnormal_trans' hsnL hL.2.1
+  have hsn : IsSubnormal H X := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsnL hL.2.1
   by_contra hne
   have hlt : H < L := lt_of_le_of_ne hHL hne
   have hQq : CFSG.Open.IsQuasisimple ↥(barX 3 X L) := hL.2.2.1.2.2
@@ -253,7 +250,7 @@ theorem kOf_eq_pumpUp (iL3 : InputL3U3Facts) {B : Subgroup G} {b : G} {L A : Sub
   · have haB : a ∈ B := hx.AB ha
     have ha3 : a ^ 3 = 1 := hx.Bel.2 a haB
     have hb3 : b ^ 3 = 1 := hx.Bel.2 b hx.b_mem
-    have hcomm : a * b = b * a := ea_comm hx.Bel haB hx.b_mem
+    have hcomm : a * b = b * a := LocalAnalysis.RankThreeUC.S15.tiPair_comm hx.Bel haB hx.b_mem
     have hne : Subgroup.zpowers a ≠ Subgroup.zpowers b := by
       intro h; apply hab; rw [← h]; exact Subgroup.mem_zpowers a
     have h9 := card_zpowers_sup hcomm ha3 hb3 ha1 hx.b_ne hne
@@ -298,7 +295,7 @@ theorem Ka_B (h515 : Lemma515) (e : Env m B b L A) {a : G} (ha : a ∈ A) (ha1 :
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    exact (Commute.zpow_left (show Commute a y from ea_comm e.X.Bel (e.X.AB ha) hy) k).eq
+    exact (Commute.zpow_left (show Commute a y from LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel (e.X.AB ha) hy) k).eq
   exact Ka_N h515 e ha ha1 (Subgroup.centralizer_le_normalizer _ hy')
 
 theorem F_le_Ka (hx : ExtCtx B b L A) (a : G) : B ⊓ L ≤ kOf L A a :=

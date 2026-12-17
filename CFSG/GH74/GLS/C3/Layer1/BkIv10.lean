@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.C3.Layer1.BackAction
 public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.St1Bal
 public import CFSG.GH74.GLS.C3.Layer1.BkL92Lift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -41,7 +42,7 @@ theorem pPrimeCoreOf_ne_bot_of_lift (hcen : ∀ a : F, (∀ b : F, a * b = b * a
         rw [← hiy.eq]
         group
       rw [mul_conj_mul_inv] at h1
-      exact conj_injective_of_center_bot hcen h1
+      exact conj_injective_of hcen h1
     exact Cc.mul_mem (hlift k hfix) hc
   have hWZ : W ≤ Zp := fun w hw =>
     ⟨Subgroup.mem_sup_right (hWCc hw), mem_centralizer_singleton_iff.2 (hCc w (hWCc hw))⟩
@@ -86,18 +87,18 @@ theorem exists_lift_fixed {M K : Subgroup G} {y : G} (hy2 : orderOf y = 2) (hyM 
     rw [← hdiv]
     exact hfix
   have hfixO : y * (k₀ : G) * y⁻¹ * (k₀ : G)⁻¹ ∈ pPrimeCoreOf 2 K :=
-    Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨_, hfix'⟩
+    Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨_, hfix'⟩
   obtain ⟨c, hcK, hcy, hcO⟩ := exists_comm_mem_coset_of_fixed hy2
     (fun k hk => hLn y hyM k hk) k₀.2 hfixO
   refine ⟨⟨c, hcK⟩, hcy, ?_⟩
-  obtain ⟨hh, hh2⟩ := Back.Setup91.mem_pPrimeCoreOf_iff.1 hcO
+  obtain ⟨hh, hh2⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 hcO
   exact (QuotientGroup.eq.2 hh2).symm
 
 theorem no_central_involution {K : Subgroup G} {x : G}
     (hKc : IsPCompIn 2 (centralizer ({x} : Set G)) K) (hsimple : IsSimpleGroup (kBar K)) :
     (∀ a : kBar K, (∀ b : kBar K, a * b = b * a) → a = 1) ∧
       ∀ c ∈ K, orderOf c = 2 → ¬ ∀ l ∈ K, ⁅c, l⁆ ∈ pPrimeCoreOf 2 K := by
-  obtain ⟨a₀, b₀, hab₀⟩ := Back.nonab_of_quasisimple (TwoThin.isQuasisimple_hat hKc)
+  obtain ⟨a₀, b₀, hab₀⟩ := PumpCalc.exists_noncomm_of_isQuasisimple' (TwoThin.isQuasisimple_hat hKc)
   have hcen : ∀ a : kBar K, (∀ b : kBar K, a * b = b * a) → a = 1 := by
     intro a ha
     rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center (kBar K)) with hb | ht
@@ -114,14 +115,14 @@ theorem no_central_involution {K : Subgroup G} {x : G}
     intro b
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective b
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq_iff_div_mem]
-    obtain ⟨hh, hh2⟩ := Back.Setup91.mem_pPrimeCoreOf_iff.1 (hcl l l.2)
+    obtain ⟨hh, hh2⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 (hcl l l.2)
     have e : ((⟨c, hcK⟩ : ↥K) * l / (l * ⟨c, hcK⟩) : ↥K) = ⟨⁅c, (l : G)⁆, hh⟩ :=
       Subtype.ext (by simp [commutatorElement_def, div_eq_mul_inv, mul_assoc])
     rw [e]
     exact hh2
   rw [QuotientGroup.eq_one_iff] at h1
-  have hcO : c ∈ pPrimeCoreOf 2 K := Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hcK, h1⟩
-  have := Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) (Subgroup.orderOf_dvd_natCard _ hcO)
+  have hcO : c ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hcK, h1⟩
+  have := Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) (Subgroup.orderOf_dvd_natCard _ hcO)
   rw [hc2] at this
   exact absurd this (by decide)
 
@@ -156,7 +157,7 @@ theorem ivk10_bridge
       exact ⟨h1.symm, h2.symm⟩
   set W : Subgroup G := pPrimeCoreOf 2 Zxy with hWdef
   set N₁ : Subgroup G := Zxy ⊓ normalizer (K : Set G) with hN₁
-  have hWZ : W ≤ Zxy := TwoThin.pPrimeCoreOf_le Zxy
+  have hWZ : W ≤ Zxy := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le Zxy
   have hWM : W ≤ M₀ := hWN
   have hWN₁ : W ≤ N₁ := fun w hw => ⟨hWZ hw, hWN hw⟩
   have hlift : ∀ kb : kBar K, Back.actHom hLn ⟨y, hyN⟩ kb = kb →
@@ -189,7 +190,7 @@ theorem ivk10_bridge
       Subgroup.card_map_dvd (W.subgroupOf M₀) (Back.actHom hLn)
     have h2 : Nat.card ↥(W.subgroupOf M₀) = Nat.card ↥W :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWM).toEquiv
-    exact Odd.of_dvd_nat (by rw [h2]; exact TwoThin.card_pPrimeCoreOf_odd Zxy) h1
+    exact Odd.of_dvd_nat (by rw [h2]; exact Stage2.Signalizer.L52Two.odd_card_O Zxy) h1
   have hWbot : actImg hLn W ≠ ⊥ := by
     intro hbot
     apply hWnot

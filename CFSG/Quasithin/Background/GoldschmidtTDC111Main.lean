@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtTDC111Basic
 public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.Quasithin.Background.C1PackBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,22 +17,6 @@ namespace CFSG.Quasithin.TDC111
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G] {ι : Type}
-
-omit [Finite G] in
-theorem comm_of_commutator_eq_bot {A A' : Subgroup G} (h : ⁅A, A'⁆ = ⊥) :
-    ∀ a ∈ A, ∀ b ∈ A', a * b = b * a := by
-  intro a ha b hb
-  have := Subgroup.commutator_eq_bot_iff_le_centralizer.1 h ha
-  exact (Subgroup.mem_centralizer_iff.1 this b hb).symm
-
-omit [Finite G] in
-theorem mem_sup_of_commute' {A A' : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ A') : ∃ a ∈ A, ∃ b ∈ A', x = a * b := by
-  have hn : A ≤ Subgroup.normalizer (A' : Set G) := le_normalizer_of_commute hc le_rfl
-  have hx' : x ∈ ((A ⊔ A' : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A A' hn] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
 
 variable {B : ι → Subgroup G}
 
@@ -39,19 +29,19 @@ theorem iSup_le_normalizer_of_commute {T : ι → Subgroup G} (hT : ∀ i, T i �
   by_cases hij : j = i
   · subst hij
     exact hN j
-  · exact le_normalizer_of_commute (comm_of_commutator_eq_bot (hc j i hij)) (hT i)
+  · exact le_normalizer_of_commute (mul_comm_of_commutator_bot (hc j i hij)) (hT i)
 
 omit [Finite G] in
 theorem iSup_le_normalizer_iSup {T : ι → Subgroup G} (hT : ∀ i, T i ≤ B i)
     (hN : ∀ i, B i ≤ Subgroup.normalizer (T i : Set G))
     (hc : ∀ i j, i ≠ j → ⁅B i, B j⁆ = ⊥) :
     (⨆ j, B j) ≤ Subgroup.normalizer ((⨆ i, T i : Subgroup G) : Set G) := fun _ hk =>
-  mem_normalizer_iSup_of_forall fun i => iSup_le_normalizer_of_commute hT hN hc i hk
+  uc22p22r_mem_normalizer_iSup fun i => iSup_le_normalizer_of_commute hT hN hc i hk
 
 theorem blockQ_le_pCoreOf_iSup (hc : ∀ i j, i ≠ j → ⁅B i, B j⁆ = ⊥) (i : ι) :
     blockQ (B i) ≤ pCoreOf 2 (⨆ j, B j) :=
-  C1.le_pCoreOf_of_normalized ((C1.blockQ_le (B i)).trans (le_iSup B i))
-    (iSup_le_normalizer_of_commute (T := fun i => blockQ (B i)) (fun i => C1.blockQ_le (B i))
+  C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self (B i)).trans (le_iSup B i))
+    (iSup_le_normalizer_of_commute (T := fun i => blockQ (B i)) (fun i => Setup.Campbell.blockQ_le_self (B i))
       (fun i => C1.le_normalizer_blockQ (B i)) hc i)
     (C1.blockQ_isPGroup (B i))
 
@@ -63,23 +53,17 @@ theorem iSup_le_normalizer_iSup_blockU (hs : ∀ i, IsShort2 (B i))
     (hc : ∀ i j, i ≠ j → ⁅B i, B j⁆ = ⊥) :
     (⨆ j, B j) ≤ Subgroup.normalizer ((⨆ i, blockU (B i) : Subgroup G) : Set G) :=
   iSup_le_normalizer_iSup (T := fun i => blockU (B i))
-    (fun i => (C1.blockU_le_blockQ (hs i)).trans (C1.blockQ_le (B i)))
+    (fun i => (H13.Ch4.G2Ru.blockU_le_blockQ (hs i)).trans (Setup.Campbell.blockQ_le_self (B i)))
     (fun i => C1.le_normalizer_blockU (B i)) hc
 
 section Blocks
 
 variable {H : Subgroup G}
 
-theorem mem_normalizer_of_mem_pCoreOf {B : Subgroup G} (hB : IsBlock2 H B) {y : G}
-    (hy : y ∈ pCoreOf 2 H) : y ∈ Subgroup.normalizer (B : Set G) := by
-  have hn := (C1Pack.isBlock2_normal_sup_pCore hB).2
-  exact ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).1 hn)
-    (le_sup_right (a := B) hy)
-
 theorem commutator_mem_blockQ_of_mem_pCoreOf' {B : Subgroup G} (hB : IsBlock2 H B) {y : G}
     (hy : y ∈ pCoreOf 2 H) {l : G} (hl : l ∈ B) : y * l * y⁻¹ * l⁻¹ ∈ blockQ B := by
   rw [C1Pack.blockQ_eq_inf_pCoreOf hB]
-  have hyN := mem_normalizer_of_mem_pCoreOf hB hy
+  have hyN := E6.A3Push.mem_normalizer_of_mem_pCoreOf hB hy
   refine Subgroup.mem_inf.2 ⟨B.mul_mem ((Subgroup.mem_normalizer_iff.mp hyN l).mp hl)
     (B.inv_mem hl), ?_⟩
   have hPnorm : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
@@ -93,8 +77,8 @@ theorem commutator_mem_blockQ_of_mem_pCoreOf' {B : Subgroup G} (hB : IsBlock2 H 
 theorem commute_blockU_of_mem_pCoreOf {B : Subgroup G} (hB : IsBlock2 H B) {y : G}
     (hy : y ∈ pCoreOf 2 H) : ∀ u ∈ blockU B, u * y = y * u := by
   have hP2 : IsPGroup 2 (pCoreOf 2 H) := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H
-  exact C1.commute_blockU_of_mem hB.1 (mem_normalizer_of_mem_pCoreOf hB hy)
-    (C1.exists_pow_eq_one_of_isPGroup hP2 hy) fun l hl =>
+  exact C1.commute_blockU_of_mem hB.1 (E6.A3Push.mem_normalizer_of_mem_pCoreOf hB hy)
+    (exists_pow_two_pow_eq_one hP2 hy) fun l hl =>
       commutator_mem_blockQ_of_mem_pCoreOf' hB hy hl
 
 theorem commutator_pCoreOf_iSup_le {B : ι → Subgroup G} (hB : ∀ i, IsBlock2 H (B i))
@@ -145,13 +129,13 @@ theorem inf_centralizer_le_aux {B : ι → Subgroup G} (hs : ∀ i, IsShort2 (B 
     rw [Finset.iSup_insert, Finset.iSup_insert, Finset.iSup_insert]
     intro c hcc
     obtain ⟨hcK, hcC⟩ := hcc
-    have hBaU : blockU (B a) ≤ B a := (C1.blockU_le_blockQ (hs a)).trans (C1.blockQ_le (B a))
+    have hBaU : blockU (B a) ≤ B a := (H13.Ch4.G2Ru.blockU_le_blockQ (hs a)).trans (Setup.Campbell.blockQ_le_self (B a))
     have hKs : (⨆ i ∈ s, B i) ≤ Subgroup.centralizer (B a : Set G) :=
       iSup₂_le fun i hi => Subgroup.commutator_eq_bot_iff_le_centralizer.1
         (hc i a (fun h => ha (h ▸ hi)))
     have hcomm : ∀ y ∈ B a, ∀ x ∈ ⨆ i ∈ s, B i, y * x = x * y := fun y hy x hx =>
       Subgroup.mem_centralizer_iff.1 (hKs hx) y hy
-    obtain ⟨y, hy, x, hx, rfl⟩ := mem_sup_of_commute' hcomm hcK
+    obtain ⟨y, hy, x, hx, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hcK
     have hcUa : ∀ u ∈ blockU (B a), u * (y * x) = (y * x) * u := fun u hu =>
       Subgroup.mem_centralizer_iff.1 hcC u (le_sup_left (a := blockU (B a)) hu)
     have hxUa : ∀ u ∈ blockU (B a), x * u = u * x := fun u hu =>
@@ -165,7 +149,7 @@ theorem inf_centralizer_le_aux {B : ι → Subgroup G} (hs : ∀ i, IsShort2 (B 
           _ = y * u * x := by group
       exact mul_right_cancel h1
     have hWsK : (⨆ i ∈ s, blockU (B i)) ≤ ⨆ i ∈ s, B i :=
-      iSup₂_le fun i hi => (((C1.blockU_le_blockQ (hs i)).trans (C1.blockQ_le (B i))).trans
+      iSup₂_le fun i hi => (((H13.Ch4.G2Ru.blockU_le_blockQ (hs i)).trans (Setup.Campbell.blockQ_le_self (B i))).trans
         (le_iSup₂ (f := fun i (_ : i ∈ s) => B i) i hi))
     have hcWs : ∀ w ∈ (⨆ i ∈ s, blockU (B i) : Subgroup G), w * (y * x) = (y * x) * w :=
       fun w hw => Subgroup.mem_centralizer_iff.1 hcC w
@@ -186,13 +170,6 @@ theorem inf_centralizer_le_aux {B : ι → Subgroup G} (hs : ∀ i, IsShort2 (B 
       (le_sup_right (b := ⨆ i ∈ s, blockQ (B i)) hx')
 
 end Blocks
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {A A' : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hA' : g ∈ Subgroup.normalizer (A' : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, A'⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hA' ⊢
-  rw [Subgroup.map_commutator, hA, hA']
 
 end CFSG.Quasithin.TDC111
 
@@ -227,7 +204,7 @@ theorem asc111Statement_holds (G : Type) [Group G] [Finite G] : ASC111Statement 
       rw [← hUW]
       intro g hg
       have hgK := hKn hg
-      exact mem_normalizer_commutator
+      exact mem_normalizer_commutator_of_mem
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf (r := 2) _ hgK) hgK
     have hCn : H ≤ Subgroup.normalizer (C : Set G) := by
       intro g hg
@@ -258,7 +235,7 @@ theorem asc111Statement_holds (G : Type) [Group G] [Finite G] : ASC111Statement 
         have := inf_centralizer_le_aux hs hc Finset.univ
         simp only [Finset.mem_univ, iSup_pos] at this
         exact hQP (this ⟨hm, hmC.2⟩)
-      obtain ⟨j, hj⟩ := C1.exists_pow_eq_one_of_isPGroup hP2 hmQ
+      obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one hP2 hmQ
       refine ⟨m + j, Subtype.ext ?_⟩
       calc ((g ^ 2 ^ (m + j) : C) : G) = ((g : G) ^ 2 ^ m) ^ 2 ^ j := by
             rw [Subgroup.coe_pow, ← pow_mul, ← pow_add]

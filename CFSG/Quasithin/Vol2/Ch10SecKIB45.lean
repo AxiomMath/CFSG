@@ -52,7 +52,7 @@ theorem false_of_action (h45 : AsB45) {Y : Type} [Group Y] [Finite Y]
   have hZG : Nat.card (Subgroup.center ↥(autSec ρ.range W' U')) ≤ 3 := by
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
     exact hZ
-  have hV' := sec_sq hW W' U'
+  have hV' := CGT.PushingUpLit.BHS.sec_sq_eq_one' hW W' U'
   rcases h45 (Sec W' U') hV' _ _ hB4 hqh with ⟨-, ⟨A, hA⟩, hall⟩ | ⟨-, ht⟩ | h3
   · exact false_of_b42 hV' hB4 rfl hA (hall A hA) hTG
   · exact false_of_table ht hTG hZG

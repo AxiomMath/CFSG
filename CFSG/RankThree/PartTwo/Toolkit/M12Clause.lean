@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Toolkit.M12Facts
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionBridge
 public import CFSG.Sporadic.J1
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +22,7 @@ variable {G : Type v} {G' : Type u} [Group G] [Group G'] (f : G ≃* G')
 theorem centralizer_map_equiv (B : Subgroup G) :
     centralizer ((B.map f.toMonoidHom : Subgroup G') : Set G') =
       (centralizer (B : Set G)).map f.toMonoidHom :=
-  (map_equiv_centralizer_eq f B).symm
+  (map_centralizer_tri f B).symm
 
 theorem normalizer_map_equiv (B : Subgroup G) :
     normalizer ((B.map f.toMonoidHom : Subgroup G') : Set G') =
@@ -29,7 +32,7 @@ theorem normalizer_map_equiv (B : Subgroup G) :
 theorem center_sub_map_equiv (P : Subgroup G) :
     (center (P.map f.toMonoidHom)).map (P.map f.toMonoidHom).subtype =
       ((center P).map P.subtype).map f.toMonoidHom := by
-  rw [← CFSG.RankThree.PartOne.Torsion37.center_map_mulEquiv
+  rw [← center_map_mulEquiv
     (P.equivMapOfInjective f.toMonoidHom f.injective), Subgroup.map_map, Subgroup.map_map]
   rfl
 
@@ -82,12 +85,12 @@ theorem M12SylowData.map {P : Subgroup G} (h : M12SylowData P) :
       exact ⟨Subgroup.map_mono hle, by rw [Subgroup.card_map_of_injective f.injective, h9]⟩
   have hinj : Function.Injective fun B : Subgroup G => B.map f.toMonoidHom :=
     Subgroup.map_injective f.injective
-  refine ⟨CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+  refine ⟨PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (P.equivMapOfInjective f.toMonoidHom f.injective) hex,
     by rw [Subgroup.card_map_of_injective f.injective, hcard],
     by rw [← Monoid.exponent_eq_of_mulEquiv (P.equivMapOfInjective f.toMonoidHom f.injective),
       hexp],
-    CFSG.GH74.M12.Hyp.isElementaryAbelian_of_mulEquiv (quotNormalizerCongr f P) hQ,
+    IsElementaryAbelian.of_mulEquiv (quotNormalizerCongr f P) hQ,
     by rw [← Nat.card_congr (quotNormalizerCongr f P).toEquiv, hQcard],
     by rw [himage, Set.ncard_image_of_injective _ hinj, hncard], ?_,
     E.map f.toMonoidHom, F.map f.toMonoidHom, A.map f.toMonoidHom, A'.map f.toMonoidHom,
@@ -102,7 +105,7 @@ theorem M12SylowData.map {P : Subgroup G} (h : M12SylowData P) :
       himage ▸ ⟨hle, h9⟩
     obtain ⟨B, ⟨hB, hB9⟩, rfl⟩ := hB'
     obtain ⟨hBe, hBz⟩ := hnine B hB hB9
-    refine ⟨CFSG.GH74.M12.Hyp.isElementaryAbelian_of_mulEquiv
+    refine ⟨IsElementaryAbelian.of_mulEquiv
       (B.equivMapOfInjective f.toMonoidHom f.injective) hBe, ?_⟩
     rw [center_sub_map_equiv]
     exact Subgroup.map_mono hBz
@@ -157,7 +160,7 @@ theorem j1ThreeRank (G : Type u) [Group G] (h : Nonempty (G ≃* NativeSporadic.
   refine ⟨hcard, ?_⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 (by rw [hcard]; norm_num)
   have hE : IsElementaryAbelian 3 (zpowers x) := by
-    rw [isElementaryAbelian_iff]
+    rw [PartOne.Sec9B.isElementaryAbelian_iff_forall]
     refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
     · obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb

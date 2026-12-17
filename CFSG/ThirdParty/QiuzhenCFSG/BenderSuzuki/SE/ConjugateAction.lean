@@ -63,17 +63,6 @@ public theorem conjugateCoset_stabilizer
   rw [MulAction.mem_stabilizer_iff]
   exact fixed_coset_iff_mem_rightConjugate M g x
 
-/-- The distinguished coset has stabilizer `M`. -/
-public theorem baseCoset_stabilizer
-    {X : Type u} [Group X] (M : Subgroup X) :
-    MulAction.stabilizer X (QuotientGroup.mk 1 : conjugateCosetSpace M) = M := by
-  calc
-    MulAction.stabilizer X (QuotientGroup.mk 1 : conjugateCosetSpace M) =
-        rightConjugate M (1 : X)⁻¹ := conjugateCoset_stabilizer M 1
-    _ = M := by
-      ext x
-      simp [rightConjugate, Subgroup.conjBy]
-
 namespace IsStronglyEmbedded
 
 /-- Every involution fixes a point of the conjugate coset action. -/

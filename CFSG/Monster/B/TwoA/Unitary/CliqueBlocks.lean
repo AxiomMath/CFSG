@@ -278,10 +278,6 @@ theorem isHerm_zero : IsHerm 0 := by
   intro i j
   exact bar_zero
 
-theorem add_self_matrix (X : Matrix (Fin 3) (Fin 3) F4) : X + X = 0 := by
-  ext i j
-  exact add_self_eq_zero' _
-
 @[expose] def unipMat (C : Matrix (Fin 3) (Fin 3) F4) : Matrix (Fin 6) (Fin 6) F4 :=
   ofHypMat (fromBlocks 1 C 0 1)
 
@@ -297,7 +293,7 @@ theorem isIsometry_unipMat {C : Matrix (Fin 3) (Fin 3) F4} (hC : IsHerm C) :
     Matrix.one_mul, Matrix.mul_one, Matrix.one_mul]
   refine ⟨rfl, rfl, ?_⟩
   rw [show (C.map bar)ᵀ = C from hC]
-  exact add_self_matrix C
+  exact RankThree.Native.Fi22U.fi22Mat3_add_self C
 
 theorem unipMat_mul (C C' : Matrix (Fin 3) (Fin 3) F4) :
     unipMat C * unipMat C' = unipMat (C + C') := by

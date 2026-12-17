@@ -26,21 +26,6 @@ section Assembly
 variable {F : Type} [Group F] [Finite F]
 
 omit [Finite F] in
-theorem center_trivial_of_simple [IsSimpleGroup F] (hnab : ∃ a b : F, a * b ≠ b * a) :
-    ∀ x : F, (∀ y : F, x * y = y * x) → x = 1 := by
-  intro x hx
-  have hnormal : (Subgroup.center F).Normal := inferInstance
-  rcases hnormal.eq_bot_or_eq_top with h | h
-  · have : x ∈ Subgroup.center F := Subgroup.mem_center_iff.mpr fun y => (hx y).symm
-    rw [h] at this
-    exact Subgroup.mem_bot.mp this
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have : a ∈ Subgroup.center F := h ▸ Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp this b).symm
-
-omit [Finite F] in
 theorem exists_twin_of_not_tight [IsSimpleGroup F] (hnab : ∃ a b : F, a * b ≠ b * a)
     (IH : ClassicalCommuteBelow F) {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z)
     (ht : ¬ Subgroup.centralizer ({z} : Set F) ≤ Subgroup.normalizer (K : Set F)) :
@@ -73,7 +58,7 @@ theorem exists_twin_of_not_tight [IsSimpleGroup F] (hnab : ∃ a b : F, a * b �
       rwa [← this]
   have hY : Subgroup.centralizer ({z} : Set F) ≠ ⊤ := by
     intro h
-    have hz1 : z = 1 := center_trivial_of_simple hnab z (fun y => by
+    have hz1 : z = 1 := LargeExtraspecial.AS35W.eq_one_of_central hnab z (fun y => by
       have hy : y ∈ Subgroup.centralizer ({z} : Set F) := h ▸ Subgroup.mem_top y
       exact Subgroup.mem_centralizer_iff.mp hy z rfl)
     have := hK.orderOf_eq_two
@@ -97,7 +82,7 @@ theorem false_of_classical2A7 [IsSimpleGroup F] (hnab : ∃ a b : F, a * b ≠ b
     {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z) : False := by
   by_cases ht : Subgroup.centralizer ({z} : Set F) ≤ Subgroup.normalizer (K : Set F)
   · exact TightSetting.false_of_goldschmidt hnab GS
-      ⟨⟨hK, ht⟩, center_trivial_of_simple hnab, IH, P1⟩
+      ⟨⟨hK, ht⟩, LargeExtraspecial.AS35W.eq_one_of_central hnab, IH, P1⟩
   · exact TW F hnab IH P1 K z hK ht
 
 theorem false_of_witness [IsSimpleGroup F] (hnab : ∃ a b : F, a * b ≠ b * a)

@@ -154,7 +154,7 @@ theorem exists_injective_fixedPiece_ne_bot_of_central [Finite A] [Finite V] {p m
       rw [← pow_add]
       congr 1
       omega
-    rw [hj, map_mul_toMonoidHom] at h
+    rw [hj, LieType.Chevalley.map_toMonoidHom_mul_mulAut] at h
     exact hlen (j - i) (by omega) (by omega) F₀ hF₀ hζF₀
       (Subgroup.map_injective (α ^ i).injective h).symm
   refine ⟨fun j => F₀.map (α ^ (j : ℕ)).toMonoidHom, ?_, fun j => ?_, fun j => ?_⟩

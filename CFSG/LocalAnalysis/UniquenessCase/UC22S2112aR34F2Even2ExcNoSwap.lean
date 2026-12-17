@@ -12,6 +12,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -49,11 +50,7 @@ private lemma uc22s2112r34_excns_factorization_pow_six_sub_one {p : ℕ} (hp : p
     rw [mul_comm (p ^ 2 - 1),
       show p ^ 4 + p ^ 2 + 1 = 1 + p ^ 2 + p ^ 4 by ring]
     exact h.symm
-  rw [hid, Nat.factorization_mul hA hB, Finsupp.add_apply, hBfac, add_zero]
-
-private lemma uc22s2112r34_excns_odd_pow_eight_add {p : ℕ} (hpodd : Odd p) :
-    Odd (p ^ 8 + p ^ 4 + 1) :=
-  ((hpodd.pow (n := 8)).add_odd (hpodd.pow (n := 4))).add_one
+  rw [hid, Nat.factorization_mul hA hB, add_apply, hBfac, add_zero]
 
 private lemma uc22s2112r34_excns_two_dvd_card_inf_of_equiv {X : Type} [Group X]
     {F : Type} [Field F] (h2 : (2 : F) ≠ 0) {K₁ K₂ : Subgroup X}
@@ -62,7 +59,7 @@ private lemma uc22s2112r34_excns_two_dvd_card_inf_of_equiv {X : Type} [Group X]
   let z₁ : K₁ := e.symm (-1)
   have hz : e z₁ = -1 := e.apply_symm_apply (-1)
   have hmem : (-1 : SL(2, F)) ∈ Subgroup.center SL(2, F) :=
-    CFSG.ClassicalInvolution.QuaternionStructure.mem_center_specialLinearGroup_two_iff.mpr
+    mem_center_specialLinearGroup_two_iff.mpr
       (Or.inr rfl)
   have hcentralK : z₁ ∈ Subgroup.center K₁ := by
     rw [Subgroup.mem_center_iff]
@@ -147,7 +144,7 @@ private lemma uc22s2112r34_excns_factorization_card_X {X : Type} [Group X] [Fini
     have hp6 : p ^ 6 ≠ 0 := pow_ne_zero _ hp.ne_zero
     rw [Nat.factorization_mul (mul_ne_zero hp6 hp6m1) hA,
       Nat.factorization_mul hp6 hp6m1]
-    simp only [Finsupp.add_apply, h0, h6, zero_add]
+    simp only [add_apply, h0, h6, zero_add]
     ring
   · rw [CFSG.GH74.card_of_lieModel_trialityD4 hp2 hX, pow_one]
     unfold ordTrialityD4
@@ -155,13 +152,13 @@ private lemma uc22s2112r34_excns_factorization_card_X {X : Type} [Group X] [Fini
       uc22s2112r34_excns_factorization_pow_two hp hp2
     have hB : (p ^ 8 + p ^ 4 + 1).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd
-        (uc22s2112r34_excns_odd_pow_eight_add hpodd).not_two_dvd_nat
+        (odd_triality_factor hpodd).not_two_dvd_nat
     have hBne : p ^ 8 + p ^ 4 + 1 ≠ 0 := by positivity
     have hp12 : p ^ 12 ≠ 0 := pow_ne_zero _ hp.ne_zero
     rw [Nat.factorization_mul (mul_ne_zero (mul_ne_zero hp12 hBne) hp6m1) hA,
       Nat.factorization_mul (mul_ne_zero hp12 hBne) hp6m1,
       Nat.factorization_mul hp12 hBne]
-    simp only [Finsupp.add_apply, h0, hB, h6, zero_add]
+    simp only [add_apply, h0, hB, h6, zero_add]
     ring
 
 private lemma uc22s2112r34_excns_factorization_card_fundamental {X : Type} [Group X] [Finite X]
@@ -187,22 +184,22 @@ private lemma uc22s2112r34_excns_factorization_card_fundamental {X : Type} [Grou
     have hcard : Nat.card K = p ^ 1 * (p ^ 2 - 1) := by
       calc Nat.card K = Nat.card SL(2, GaloisField p 1) := Nat.card_congr e.toEquiv
         _ = Nat.card (GaloisField p 1) * (Nat.card (GaloisField p 1) ^ 2 - 1) :=
-            CFSG.Quasithin.H13.KGInspOdd.card_sl2
+            card_specialLinear_two
         _ = p ^ 1 * (p ^ 2 - 1) := by
             rw [GaloisField.card p 1 (by norm_num), pow_one]
     rw [hcard, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hA,
-      Finsupp.add_apply, hp1fac, zero_add]
+      add_apply, hp1fac, zero_add]
   · obtain ⟨e⟩ := h
     have hcard : Nat.card K = p ^ 3 * (p ^ 6 - 1) := by
       calc Nat.card K = Nat.card SL(2, GaloisField p 3) := Nat.card_congr e.toEquiv
         _ = Nat.card (GaloisField p 3) * (Nat.card (GaloisField p 3) ^ 2 - 1) :=
-            CFSG.Quasithin.H13.KGInspOdd.card_sl2
+            card_specialLinear_two
         _ = p ^ 3 * (p ^ 6 - 1) := by
             rw [GaloisField.card p 3 (by norm_num)]
             have h : (p ^ 3) ^ 2 = p ^ 6 := by ring
             rw [h]
     rw [hcard, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hp6m1,
-      Finsupp.add_apply, hp3fac, zero_add, h6]
+      add_apply, hp3fac, zero_add, h6]
 
 theorem uc22s2112r34_exc_exists_not_mem_sup {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     {t : StatedLieTag} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (ht : t = .G2 ∨ t = .trialityD4)
@@ -251,7 +248,7 @@ theorem uc22s2112r34_exc_exists_not_mem_sup {X : Type} [Group X] [Finite X] [IsS
     uc22s2112r34_excns_factorization_card_fundamental hp hp2 ht hX hK₂
   have hRfac : (Nat.card ↥K₁ * Nat.card ↥K₂).factorization 2 =
       2 * (p ^ 2 - 1).factorization 2 := by
-    rw [Nat.factorization_mul hne₁ hne₂, Finsupp.add_apply, hK₁fac, hK₂fac]
+    rw [Nat.factorization_mul hne₁ hne₂, add_apply, hK₁fac, hK₂fac]
     ring
   have hle := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two
     (mul_ne_zero hne₁ hne₂)).mp hdvd

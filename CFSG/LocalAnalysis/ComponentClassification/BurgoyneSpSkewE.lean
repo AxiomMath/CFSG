@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSkewComp
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -26,15 +30,6 @@ theorem one_add_smul_pow {ι : Type} [Fintype ι] [DecidableEq ι] {N : Matrix �
     simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, Matrix.smul_mul,
       Matrix.mul_smul, hN, smul_zero, add_zero, Nat.cast_succ]
     module
-
-theorem exists_norm_neg_one [Fintype K] (hK : Fintype.card K % 2 = 1) {d : K} (hd0 : d ≠ 0) :
-    ∃ a b : K, a ^ 2 - d * b ^ 2 = -1 := by
-  obtain ⟨a, b, h⟩ := FiniteField.exists_root_sum_quadratic
-    (f := C 1 * X ^ 2 + C 0 * X + C 0) (g := C (-d) * X ^ 2 + C 0 * X + C 1)
-    (degree_quadratic one_ne_zero) (degree_quadratic (neg_ne_zero.2 hd0)) hK
-  refine ⟨a, b, ?_⟩
-  simp only [eval_add, eval_mul, eval_C, eval_pow, eval_X] at h
-  linear_combination h
 
 theorem skewNs_apply_inr_inl (d : K) (i : Fin r) : skewNs r K d (Sum.inr i) (Sum.inl i) = 1 := by
   simp [skewNs]
@@ -108,7 +103,7 @@ theorem skewNs_oddCore [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ 
   have hfix : ∀ g ∈ L, (conjAut r K D * fieldAut r K τ) (proj r K g) = proj r K g :=
     fun g hg => commute_oddCoreIn_of_normal hinj hB (conjSp r K (skewNsGsp r K hd0)).toMonoidHom
       (conjAut_proj _) hLF hLn (isQuasisimple_map_conjProjH hinj hLq) hy hg
-  have hperf := commutator_eq_self_of_isQuasisimple hLq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hLq
   obtain ⟨a, b, hab⟩ := exists_norm_neg_one hcard hd0
   have hab' : (-a) ^ 2 - d * (-b) ^ 2 = -1 := by linear_combination hab
   set Dm := ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hDm
@@ -209,8 +204,8 @@ theorem pow_eight_add_smul_three [Finite K] (h3 : Nat.card K = 3) {ι : Type} [F
         ((p • 1 + s • M) * (p • 1 + s • M) * ((p • 1 + s • M) * (p • 1 + s • M))) := by
     rw [show (8 : ℕ) = 2 * 2 * 2 from rfl, pow_mul, pow_mul, pow_two, pow_two, pow_two]
   rw [e, add_smul_mul_self hM, add_smul_mul_self hM, add_smul_mul_self hM]
-  rcases three_elements h3 p with rfl | rfl | rfl <;>
-    rcases three_elements h3 s with rfl | rfl | rfl
+  rcases eq_zero_or_one_or_neg_one h3 p with rfl | rfl | rfl <;>
+    rcases eq_zero_or_one_or_neg_one h3 s with rfl | rfl | rfl
   · simp at hps
   all_goals simp only [h2]; norm_num
 
@@ -229,7 +224,7 @@ theorem skewNs_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 3 �
   obtain ⟨D, p, s, rfl, hD⟩ := skewNs_oddCore (ℓ := 3) (f := 1) Nat.prime_three (by norm_num)
     le_rfl (by rw [h3]; norm_num) (by omega) (Or.inl hr) hinj hB hd hd0 hy
   have hdm : d = -1 := by
-    rcases three_elements h3 d with h | h | h
+    rcases eq_zero_or_one_or_neg_one h3 d with h | h | h
     · exact absurd h hd0
     · exact absurd (by rw [h, one_pow]) (hd 1)
     · exact h
@@ -248,6 +243,6 @@ theorem skewNs_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 3 �
     rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, hD, show 2 ^ 3 = 8 by norm_num,
       pow_eight_add_smul_three h3 hM hps, map_one, Units.val_one]
   rw [map_pow] at h8
-  exact UnbalancedCatalog.SpChain.eq_one_of_odd_orderOf hoddy h8
+  exact eq_one_of_odd_orderOf hoddy h8
 
 end CFSG.ComponentClassification.Burgoyne.Sp

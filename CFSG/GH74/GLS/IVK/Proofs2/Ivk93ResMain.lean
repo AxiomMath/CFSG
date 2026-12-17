@@ -22,7 +22,7 @@ theorem ivk93res_mod4 {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {
   · exfalso
     apply hx.x_nonCentral
     obtain ⟨c, hc⟩ := isConj_iff.1 (hone z x hctx.orderOf_z hx.x_inv)
-    have := isCentralInvolution_of_equiv (MulAut.conj c) hctx.central
+    have := isCentralInvolution_map (MulAut.conj c) hctx.central
     have hx' : (MulAut.conj c) z = x := by
       show c * z * c⁻¹ = x
       exact hc
@@ -44,14 +44,14 @@ theorem ivk93res_mismatch : ∀ (G : Type) [Group G] [Finite G] (z : G) (ε : Bo
   cases ε
   ·
     simp only [Bool.false_eq_true, ite_false] at hm hq4
-    obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hm
+    obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
     have hFq : Nat.card F = q := hF.trans hpf
     have hres := (ivk93res_sl2_lin (F := F) (by rw [hFq]; exact hq4)).of_equiv e.symm
     rw [hFq] at hres
     exact false_of_ResSL2 hp.pair hz2 hone hres
   ·
     simp only [ite_true] at hm hq4
-    obtain ⟨⟨hpp, hf1, -⟩, K, _, _, hK, ⟨φ⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hm
+    obtain ⟨⟨hpp, hf1, -⟩, K, _, _, hK, ⟨φ⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
     have hodd : Odd q := hp.pair.odd
     have hp2 : p ≠ 2 := by
       rintro rfl

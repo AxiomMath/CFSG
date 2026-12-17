@@ -5,6 +5,9 @@ public import CFSG.CharacterTheory.Wreathed.TorusSplittingLocal
 public import CFSG.CharacterTheory.Wreathed.ConditionalCorrectedThreeCycle
 public import CFSG.CharacterTheory.Wreathed.SylowCentralizerOddFieldFactor
 public import CFSG.CharacterTheory.Wreathed.TorusSplittingTransfer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -115,7 +118,7 @@ theorem boundaryProduct_le_ker [Finite G] (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 
         (involutionCentralizer n S e).subtype := by
   unfold CompatibleFamilies.boundaryProduct
   rw [CompatibleFamilies.x_eq_modelHom S e]
-  exact sup_le hη (Subgroup.map_mono (commutator_le_ker_of_comm _
+  exact sup_le hη (Subgroup.map_mono (excres_commutator_le_ker _
     (fieldAut_subgroup_comm sigmaGroup)))
 
 theorem sigma_card_eq_one_of_le_ker [Finite G] (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
@@ -265,7 +268,7 @@ theorem compatible_actual_torus_splitting_eliminates_odd_field_factor
     fun g hg c hc => conj_mem_centralizer_of_mem_normalizer hg hc
   have hNT_C₀ : ∀ g ∈ Subgroup.normalizer (T : Set G), ∀ k ∈ torusCore n S e,
       g * k * g⁻¹ ∈ torusCore n S e :=
-    fun g hg k hk => ambientOddCore_conj_mem _ (normalizer_le_normalizer_centralizer T hg) hk
+    fun g hg k hk => ambientOddCore_conj_mem _ (normalizer_le_centralizer_normalizer T hg) hk
   have hKodd : Odd (Nat.card (torusCore n S e)) := by
     have h := hstruct.oddCore_odd
     rw [hT] at h
@@ -307,7 +310,7 @@ theorem compatible_actual_torus_splitting_eliminates_odd_field_factor
     exact h
   have hUeq : modelBase S e = Subgroup.zpowers (wreathModelHom S e (Original.s (2 ^ n))) ⊔
       Subgroup.zpowers (wreathModelHom S e (Original.t (2 ^ n))) :=
-    hstruct.base_coordinates.trans (closure_pair_eq_sup _ _)
+    hstruct.base_coordinates.trans (closure_pair_eq _ _)
   obtain ⟨b, -, a, haM, haord, -, -, hwa, hgen⟩ := cycling_lift_in_normalizer n hn (2 ^ n) rfl _ _
     (actual_orderOf_s S e) (actual_orderOf_t S e) (actual_s_t_commute S e) (zpowers_disjoint S e)
     (modelBase S e) T (torusCore n S e) hUeq rfl hV4 hNT_C₀ hKodd hCV

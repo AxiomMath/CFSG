@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeALabel
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 import CFSG.LocalAnalysis.SeitzReduction.RankOneLemmaS
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -60,7 +62,7 @@ theorem ggFramePair_of_quotient {G S : Type} [Group G] [Finite G] [Group S] {p :
       GGIsReflection p c₂ ∧ 4 ∣ orderOf (c₁ * c₂) := by
   have hZp : ∀ z ∈ X, z ∈ Subgroup.centralizer (X : Set G) → z ^ p = 1 → z = 1 :=
     fun z hzX hzC hzp =>
-      (CFSG.SeitzReduction.RankOne.pow_eq_self_of_sq_eq_one (hZ2 z hzX hzC) hp).symm.trans hzp
+      (pow_odd_of_sq_eq_one (hZ2 z hzX hzC) hp).symm.trans hzp
   have hB₀ : IsElemAbelian p (Bs ⊓ X) := hBs.mono inf_le_left
   obtain ⟨μ, hμ⟩ := exists_mulEquiv_prod_of_split (Bs := Bs) (B₀ := Bs ⊓ X)
     (C₀ := Bs ⊓ Subgroup.centralizer (X : Set G)) inf_le_left inf_le_left
@@ -122,7 +124,7 @@ theorem ggRankUpper_of_quotient {G S : Type} [Group G] [Group S] {p : ℕ}
     Nat.card Bs ≤ p ^ 4 * Nat.card ↥(Bs ⊓ Subgroup.centralizer (X : Set G)) := by
   have hZp : ∀ z ∈ X, z ∈ Subgroup.centralizer (X : Set G) → z ^ p = 1 → z = 1 :=
     fun z hzX hzC hzp =>
-      (CFSG.SeitzReduction.RankOne.pow_eq_self_of_sq_eq_one (hZ2 z hzX hzC) hp).symm.trans hzp
+      (pow_odd_of_sq_eq_one (hZ2 z hzX hzC) hp).symm.trans hzp
   have hB₀ : IsElemAbelian p (Bs ⊓ X) := hBs.mono inf_le_left
   obtain ⟨μ, -⟩ := exists_mulEquiv_prod_of_split (Bs := Bs) (B₀ := Bs ⊓ X)
     (C₀ := Bs ⊓ Subgroup.centralizer (X : Set G)) inf_le_left inf_le_left
@@ -165,7 +167,7 @@ theorem ggRankLower_of_quotient {G S : Type} [Group G] [Finite G] [Group S] {p :
         ∃ φ ∈ ggInduced ⊤ E, GGIsTransvection p φ) :
     p ^ 4 * Nat.card ↥(Bs ⊓ Subgroup.centralizer (X : Set G)) ≤ Nat.card Bs := by
   have hsq : ∀ {y : G}, y ^ 2 = 1 → y ^ p = y :=
-    fun hy => CFSG.SeitzReduction.RankOne.pow_eq_self_of_sq_eq_one hy hp
+    fun hy => pow_odd_of_sq_eq_one hy hp
   have hZp : ∀ z ∈ X, z ∈ Subgroup.centralizer (X : Set G) → z ^ p = 1 → z = 1 :=
     fun z hzX hzC hzp => (hsq (hZ2 z hzX hzC)).symm.trans hzp
   have hB₀ : IsElemAbelian p (Bs ⊓ X) := hBs.mono inf_le_left
@@ -256,7 +258,7 @@ theorem ggRankLower_of_quotient {G S : Type} [Group G] [Finite G] [Group S] {p :
         exact (mul_eq_left.mp h2.symm)
       have hw2 : w ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hZ2 _ w.2 hwC)
       have hw1 : w = 1 :=
-        (CFSG.SeitzReduction.RankOne.pow_eq_self_of_sq_eq_one hw2 hp).symm.trans hwp
+        (pow_odd_of_sq_eq_one hw2 hp).symm.trans hwp
       rw [hw1, mul_one] at hyw
       have h3 := congrArg Subtype.val hyw
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, hhX] at h3

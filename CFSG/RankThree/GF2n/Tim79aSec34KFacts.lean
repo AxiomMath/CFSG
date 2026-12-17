@@ -126,12 +126,12 @@ theorem spStabStatement_of_model : ∀ (K : Type) [Group K] [Finite K] (A : Subg
     have hTb : IsTransGroup b (conjSub T g) := hg ▸ hT.conjSub g
     have hsTb : s ∈ conjSub T g := (hTb.1 s).2 ⟨c, hs⟩
     refine ⟨Φ g, ?_, ?_⟩
-    · rw [conjSub_map]
+    · rw [CaseH.conjSub_map]
       rintro _ ⟨y, hy, rfl⟩
       rw [Subgroup.mem_centralizer_iff]
       rintro _ ⟨t, ht, rfl⟩
       rw [← map_mul, ← map_mul, (hT.commuting hTb hb t ht y hy)]
-    · rw [conjSub_map]
+    · rw [CaseH.conjSub_map]
       exact Subgroup.mem_map_of_mem Φ hsTb
 
 end CFSG.RankThree.GF2n.Tim79a
@@ -153,7 +153,7 @@ theorem spTorusStatement_of_model :
   have h0 : spForm a (SpExtras.mat n (GaloisField 2 f) g' *ᵥ a) ≠ 0 := by
     intro h0
     apply hg
-    rw [conjSub_map]
+    rw [CaseH.conjSub_map]
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     have := (hT.commuting (hT.conjSub g') h0) x hx y hy
     rw [← map_mul, ← map_mul, this.eq]
@@ -184,8 +184,8 @@ theorem spTorusStatement_of_model :
     refine ⟨Φ a₁, Subgroup.mem_map_of_mem Φ ha₁, Φ a₂, Subgroup.mem_map_of_mem Φ ha₂,
       Φ b₁, ?_, Φ b₂, ?_, fun h' => ha₁1 (hΦ.1 (by rw [h', map_one])),
       fun h' => ha₂1 (hΦ.1 (by rw [h', map_one])), fun h' => hb12 (hΦ.1 h'), ?_, ?_, ?_⟩
-    · rw [conjSub_map]; exact Subgroup.mem_map_of_mem Φ hb₁
-    · rw [conjSub_map]; exact Subgroup.mem_map_of_mem Φ hb₂
+    · rw [CaseH.conjSub_map]; exact Subgroup.mem_map_of_mem Φ hb₁
+    · rw [CaseH.conjSub_map]; exact Subgroup.mem_map_of_mem Φ hb₂
     · rw [← map_mul, orderOf_injective Φ hΦ.1, hord₁]
     · rw [← map_mul, orderOf_injective Φ hΦ.1, hord₂]
     · have := congrArg Φ hpr

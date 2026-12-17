@@ -7,6 +7,8 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_2
 
 public section
 
@@ -62,36 +64,11 @@ theorem map_orderThompson (φ : S ≃* T) :
   unfold orderThompson
   rw [(Subgroup.gc_map_comap φ.toMonoidHom).l_sSup, ← sSup_image, image_maxOrderAbelianFamily]
 
-theorem mem_map_center_subtype_iff {G : Type*} [Group G] (K : Subgroup G) (x : G) :
-    x ∈ (center K).map K.subtype ↔ x ∈ K ∧ ∀ y ∈ K, y * x = x * y := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, fun y hy => congrArg Subtype.val (mem_center_iff.mp hz ⟨y, hy⟩)⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, mem_center_iff.mpr fun y => Subtype.ext (h y y.2), rfl⟩
-
-theorem map_center_subtype_of_mulEquiv (φ : S ≃* T) (K : Subgroup S) :
-    ((center K).map K.subtype).map φ.toMonoidHom =
-      (center (K.map φ.toMonoidHom)).map (K.map φ.toMonoidHom).subtype := by
-  ext x
-  rw [mem_map_center_subtype_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    replace hy := (mem_map_center_subtype_iff K y).mp hy
-    refine ⟨⟨y, hy.1, rfl⟩, ?_⟩
-    rintro _ ⟨z, hz, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hy.2 z hz]
-  · rintro ⟨⟨y, hy, rfl⟩, h⟩
-    refine ⟨y, (mem_map_center_subtype_iff K y).mpr ⟨hy, fun z hz => φ.injective ?_⟩, rfl⟩
-    have := h (φ z) ⟨z, hz, rfl⟩
-    simpa only [MulEquiv.coe_toMonoidHom, map_mul] using this
-
 theorem map_orderZJ (φ : S ≃* T) : (orderZJ S).map φ.toMonoidHom = orderZJ T := by
   unfold orderZJ
   rw [map_center_subtype_of_mulEquiv]
   ext x
-  rw [mem_map_center_subtype_iff, mem_map_center_subtype_iff, map_orderThompson φ]
+  rw [mem_map_subtype_center, mem_map_subtype_center, map_orderThompson φ]
 
 theorem thompson_isomorphism [Finite S] [Finite T] (φ : S ≃* T) :
     maxAbelianOrder S = maxAbelianOrder T ∧

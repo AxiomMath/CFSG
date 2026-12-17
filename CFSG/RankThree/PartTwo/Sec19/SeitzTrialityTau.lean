@@ -57,8 +57,8 @@ theorem entrywise_xd [CharP X 2] {p : ℕ} (hp : p < 24) (δ : X →+* X) (c : X
       ((xd p (δ c) : adjointGroup d4 X) : ModGL d4 X) := by
   have h2 : (2 : X) = 0 := CharTwo.two_eq_zero
   show _ = ((xPar (rootOperatorFamily d4) (d4Root p) (δ c) : adjointGroup d4 X) : ModGL d4 X)
-  rw [CFSG.StandardType.RootCentExc.coe_xPar_eq_pinnedX h2 _ (isRoot_d4 hp),
-    CFSG.StandardType.RootCentExc.coe_xPar_eq_pinnedX h2 _ (isRoot_d4 hp)]
+  rw [CFSG.StandardType.RootCentExc.coe_xPar_eq_pinnedX h2 _ (PartOne.SEITZ8.isRoot_d4 hp),
+    CFSG.StandardType.RootCentExc.coe_xPar_eq_pinnedX h2 _ (PartOne.SEITZ8.isRoot_d4 hp)]
   apply Units.ext
   rw [Units.coe_map]
   exact entrywise_pinnedX δ _ c

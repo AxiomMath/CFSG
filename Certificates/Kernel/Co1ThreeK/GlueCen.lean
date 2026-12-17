@@ -4,6 +4,7 @@ public import Certificates.Kernel.Co1ThreeK.GlueQ
 public import Certificates.Kernel.Co1ThreeK.Cen
 public import CFSG.Certificates.Kernel.Co1Three.CenSound
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264Co13Gen
+import CFSG.Shared.Certificates.Kernel.Co1ThreeK.GlueQ
 
 public section
 
@@ -33,7 +34,7 @@ theorem T_le_QgK : eSplitK.T ≤ Qg := by
 
 theorem card_TK : Nat.card eSplitK.T = 729 := by
   rw [SplitData.T, MonoidHom.range_eq_map, Subgroup.card_map_of_injective eSplitK.φ_injective,
-    Subgroup.card_top, Co3T.card_vec, aGA_length]
+    Subgroup.card_top, CFSG.ggKGTr_card_multiplicative, aGA_length]
   norm_num
 
 theorem relIndex_T_QgK : eSplitK.T.relIndex Qg = 27 := by
@@ -63,7 +64,7 @@ theorem card_cen_t_mul_le {l : Nat} (hl : l < 27) {B : List Nat} {n : Nat} (hB :
     (hsubN : ∀ a < 3 ^ n, ∀ a' < 3 ^ n, addVK 3 n a (addVK 3 n a' (addVK 3 n a a)) = a' ∧
       (addVK 3 n a' (addVK 3 n a a) = 0 → a = a')) :
     Nat.card ↥(eSplitK.T ⊓ Subgroup.centralizer ({nodeK (12 + l)} : Set ↥GA)) * 3 ^ n ≤ 729 := by
-  have := CFSG.Sporadic.Co1Schreier.finite_GA
+  have := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   rw [← card_TK]
   refine card_inf_centralizer_mul_le eSplitK.T_comm (nodeK (12 + l)) (wK B)
     (fun a _ => eQ_mem_T _) (fun a ha a' ha' => ?_) (fun x hx hx0 he => ?_)
@@ -87,7 +88,7 @@ theorem mem_Qg_code {r : ↥GA} (hr : r ∈ Qg) : ∃ c < 729 * 27, r = mdlQ nod
 
 theorem card_cen_leK {r : ↥GA} (hrQ : r ∈ Qg) (hrE : r ∉ eSplitK.T) :
     Nat.card ↥(eSplitK.T ⊓ Subgroup.centralizer ({r} : Set ↥GA)) ≤ 27 := by
-  have := CFSG.Sporadic.Co1Schreier.finite_GA
+  have := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨c, hc, rfl⟩ := mem_Qg_code hrQ
   have hk1 : 1 ≤ c / 729 := by
     by_contra hlt
@@ -118,7 +119,7 @@ theorem card_cen_leK {r : ↥GA} (hrQ : r ∈ Qg) (hrE : r ∉ eSplitK.T) :
   have hB := CFSG.KS.Raw.Orb.allN_iff.1 hkc.2 (l - 1) (by omega)
   simp only [Bool.and_eq_true] at hB
   have hlen : (getLL CB.B (l - 1)).length = 3 := by
-    rw [← CFSG.KC.Co1Cl.lenL_eq]
+    rw [← CFSG.KC.Co1Sub.lenL_eq_length]
     exact Nat.eq_of_beq_eq_true hB.1
   have hsl : Nat.succ (l - 1) = l := by omega
   rw [hsl] at hB
@@ -134,7 +135,7 @@ theorem exists_r0K :
   obtain ⟨⟨⟨h0, h27⟩, hlen⟩, hfix⟩ := h
   rw [Nat.blt_eq] at h0 h27
   have hlen' : CB.B0.length = 4 := by
-    rw [← CFSG.KC.Co1Cl.lenL_eq]
+    rw [← CFSG.KC.Co1Sub.lenL_eq_length]
     exact Nat.eq_of_beq_eq_true hlen
   refine ⟨nodeK (12 + CB.K0), ?_, ?_⟩
   · rw [Qg_eq]
@@ -145,7 +146,7 @@ theorem exists_r0K :
 
 theorem le_TK {A : Subgroup ↥GA} (hAQ : A ≤ Qg) (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     (h729 : 729 ≤ Nat.card A) : A ≤ eSplitK.T := by
-  have := CFSG.Sporadic.Co1Schreier.finite_GA
+  have := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨r0, hr0, hr0c⟩ := exists_r0K
   exact CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.le_of_comm_of_card2 T_le_QgK relIndex_T_QgK
     eSplitK.T_comm (fun r hr hrE => card_cen_leK hr hrE) hr0 hr0c hAQ hA (by omega) (by omega)

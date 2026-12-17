@@ -3,8 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TWRowB
 public import CFSG.ClassicalInvolution.Q3.Q3TWWOddMapPair
 public import CFSG.ClassicalInvolution.Q3.Q3TWWMinusMap
-public import CFSG.ClassicalInvolution.Q3.Q3TWCollCert
 public import CFSG.ClassicalInvolution.Asc77.WP2Stand
+public import Certificates.Certificate270003
+public import Certificates.Certificate270004
 
 public section
 
@@ -60,7 +61,7 @@ theorem conclusionD_of_b3Chain3
     ConclusionD G := by
   obtain ⟨U, -, h02, h01, h12, hgen⟩ := h
   have hadm : StatedLieAdmissible .POmegaOdd 3 3 1 := ⟨Nat.prime_three, le_rfl, le_rfl, by norm_num⟩
-  have hW : WeakCT3OddMapPair 3 := weakCT3OddMapPair_of_collapse b3Collapse_proved le_rfl
+  have hW : WeakCT3OddMapPair 3 := weakCT3OddMapPair_of_collapse Certificates.certificate270003 le_rfl
   obtain ⟨Ψ, hker, hrange, -⟩ := hW (G := G) U
     (fun i j hij => by
       have hi : i.val = 0 := by omega
@@ -97,7 +98,7 @@ theorem conclusionD_of_td4Chain3
   obtain ⟨U, -, h02, h01, h12, hgen⟩ := h
   have hirr := minusCoeffs_irr 3 1
   have hadm : StatedLieAdmissible .POmegaMinus 4 3 1 := ⟨Nat.prime_three, le_rfl, le_rfl⟩
-  have hW : WeakCT3MinusMap 4 := weakCT3MinusMap_of_collapse td4Collapse_proved le_rfl
+  have hW : WeakCT3MinusMap 4 := weakCT3MinusMap_of_collapse Certificates.certificate270004 le_rfl
   obtain ⟨Ψ, hker, hψ⟩ := hW (G := G) U
     (fun i j hij => by
       have hi : i.val = 0 := by omega

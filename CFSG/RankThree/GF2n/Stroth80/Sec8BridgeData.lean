@@ -96,7 +96,7 @@ theorem sec8_bridge_data (hc : Ctx M Q Z B) {n : ℕ} {t r g l : G} (h : Sec8Out
       Subgroup.map_mono (hc.Vt_le_Q t)
     rwa [hc.conj_Q_eq hgM] at h1
   have hcardUt : Nat.card ↥(Ut Q Z (g * t * g⁻¹)) = Nat.card Z ^ 5 := by
-    rw [← hVgUt, card_conjSubgroup, hm2.card_V]
+    rw [← hVgUt, natCard_conjSubgroup, hm2.card_V]
   have hēN : l * (g * t * g⁻¹) * l⁻¹ * (g * t * g⁻¹)⁻¹ ∈ hc.CN t :=
     sec8_comm_mem_CN hc ht hxM h.hxt hVx hlR
   have hēM : l * (g * t * g⁻¹) * l⁻¹ * (g * t * g⁻¹)⁻¹ ∈ M :=

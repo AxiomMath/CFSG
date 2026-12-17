@@ -208,7 +208,7 @@ theorem false_of_A6 (h21 : Lem13821) (h16 : Lem13816)
   have hcomm : ⁅⁅U, Vα⁆, Vα⁆ = ⊥ := by
     have h1 := congrArg (CFSG.Quasithin.conjSub c') (S.comm_comm_UH_Vγ hF98 s)
     rwa [← CFSG.Quasithin.conjSub_commutator, ← CFSG.Quasithin.conjSub_commutator,
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 H hc'H),
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 H hc'H),
       CFSG.Quasithin.conjSub_bot] at h1
   have hVαab : IsElemAbelian 2 Vα := F7.isElemAbelian_conjSub (hF98.isElemAbelian_Vγ (g := g'))
   set E := (Vα.subgroupOf H).map ρ with hEdef
@@ -244,7 +244,7 @@ theorem false_of_A6 (h21 : Lem13821) (h16 : Lem13816)
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (F7.isElemAbelian_comm hVαab (Subgroup.mem_subgroupOf.mp ha)
+    exact Subtype.ext (StandardType.a8nr_comm_of_mem hVαab (Subgroup.mem_subgroupOf.mp ha)
       (Subgroup.mem_subgroupOf.mp hb))
   have hE2 : ∀ x ∈ E, x * x = 1 := by
     rintro _ ⟨a, ha, rfl⟩
@@ -258,7 +258,7 @@ theorem false_of_A6 (h21 : Lem13821) (h16 : Lem13816)
     have hY2 : IsPGroup 2 ↥Vα := (pCoreOf_isPGroup 2 _).to_le hcV
     rw [HypF98.relIndex_eq_two_pow_mIdx hY2]
     have hQ : CFSG.Quasithin.conjSub c' (pCoreOf 2 H) = pCoreOf 2 H :=
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hc'H)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hc'H)
     rw [hVα, ← hQ, ← CFSG.Quasithin.conjSub_inf, F9.mIdx_conjSub]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ mIdx Vγ (Vγ ⊓ pCoreOf 2 H) := Nat.pow_le_pow_right (by norm_num) hm

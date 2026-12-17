@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.Fi22Flag.Sound
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,14 +15,6 @@ open Subgroup CFSG.Sporadic.Fi23 FrameJ CFSG.EvenSporadicStandard.Wong77.Module
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace UniqueGlue
-
-theorem card_map_mul_card_ker_subgroupOf {G N : Type*} [Group G] [Group N] (f : G →* N)
-    (H : Subgroup G) : Nat.card (H.map f) * Nat.card (f.ker.subgroupOf H) = Nat.card H := by
-  have h := Subgroup.card_ker_mul_card_range (f.domRestrict H)
-  rwa [MonoidHom.ker_domRestrict, MonoidHom.domRestrict_range, mul_comm] at h
-
-theorem isPGroup_two_of_forall_sq {G : Type*} [Group G] {H : Subgroup G}
-    (h : ∀ x ∈ H, x ^ 2 = 1) : IsPGroup 2 H := fun x => ⟨1, Subtype.ext (by simp [h x x.2])⟩
 
 theorem sq_eq_one_of_mem_map {G N : Type*} [Group G] [Group N] (f : G →* N) (H : Subgroup G)
     (h : ∀ x ∈ H, x ^ 2 = 1) : ∀ y ∈ H.map f, y ^ 2 = 1 := by
@@ -50,9 +46,6 @@ theorem hom_word_mem_of_eVec_mem {G : Type*} [Group G] (ψ : Multiplicative Word
 section Cover
 
 
-theorem fjQ_mem_E0 (i : Fin 23) : fjQ i ∈ E0 :=
-  Subgroup.mem_subgroupOf.2 ⟨eVec i, fjHom_eVec i⟩
-
 theorem ker_piC_le_E0 : piC.ker ≤ E0 := by
   rw [ker_piC, center_C, Subgroup.zpowers_le]
   rw [E0, Subgroup.mem_subgroupOf]
@@ -66,7 +59,7 @@ theorem piC_mem_map_E0 (c : Cd) : piC c ∈ E0.map piC ↔ c ∈ E0 := by
   rw [← Subgroup.mem_comap, h]
 
 theorem card_map_piC_E0 : Nat.card (E0.map piC) = 2 ^ 10 := by
-  have h := card_map_mul_card_ker_subgroupOf piC E0
+  have h := map_card_mul_kernel_card piC E0
   have h2 : Nat.card (piC.ker.subgroupOf E0) = 2 := by
     rw [← card_ker_piC]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe ker_piC_le_E0).toEquiv
@@ -75,7 +68,7 @@ theorem card_map_piC_E0 : Nat.card (E0.map piC) = 2 ^ 10 := by
 
 theorem two_pow_ten_le_card_map_piC {B : Subgroup Cd} (hB : Nat.card B = 2 ^ 11) :
     2 ^ 10 ≤ Nat.card (B.map piC) := by
-  have h := card_map_mul_card_ker_subgroupOf piC B
+  have h := map_card_mul_kernel_card piC B
   have : Finite piC.ker := Nat.finite_of_card_ne_zero (by rw [card_ker_piC]; norm_num)
   have hk : Nat.card (piC.ker.subgroupOf B) ≤ 2 := by
     rw [← card_ker_piC]
@@ -107,9 +100,9 @@ theorem exists_conj_sup_mem_slvl_zero {E B : Subgroup CFSG.Sporadic.Fi22.J}
     (hE : ∀ x ∈ E, x ^ 2 = 1) (hB : ∀ x ∈ B, x ^ 2 = 1)
     (hBE : B ≤ normalizer (E : Set CFSG.Sporadic.Fi22.J)) :
     ∃ g : CFSG.Sporadic.Fi22.J, ∀ x ∈ E ⊔ B, g * x * g⁻¹ ∈ CFSG.Sporadic.Fi22.slvl 0 := by
-  obtain ⟨Q, hQ⟩ := ((isPGroup_two_of_forall_sq hE).to_sup_of_normal_left'
-    (isPGroup_two_of_forall_sq hB) hBE).exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_conj_into_slvl Q
+  obtain ⟨Q, hQ⟩ := ((AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE).to_sup_of_normal_left'
+    (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hB) hBE).exists_le_sylow
+  obtain ⟨g, hg⟩ := CertificateChecks.KernelFi22Flag.exists_conj_into_slvl Q
   exact ⟨g, fun x hx => hg x (hQ hx)⟩
 
 end Sylow
@@ -120,10 +113,6 @@ section Points
 theorem conj_mem_D_fi22 (g : CFSG.Sporadic.Fi22.J) {x : CFSG.Sporadic.Fi22.J}
     (hx : x ∈ CFSG.Sporadic.Fi22.D) : g * x * g⁻¹ ∈ CFSG.Sporadic.Fi22.D :=
   (show IsConj CFSG.Sporadic.Fi22.a x from hx).trans (isConj_iff.2 ⟨g, rfl⟩)
-
-theorem piC_fjQ_mem_D {i : Fin 23} (hi : i ≠ 0) : piC (fjQ i) ∈ CFSG.Sporadic.Fi22.D := by
-  rw [fjQ_eq_ofStar hi]
-  exact piC_ofStar_mem_D _
 
 theorem piC_fjQ_zero : piC (fjQ 0) = 1 := by
   have h : fjQ 0 = dCd := Subtype.ext fjPt_zero
@@ -136,8 +125,8 @@ theorem exists_pt_of_mem_D_slvl {g : CFSG.Sporadic.Fi22.J}
     ∃ i : Fin 23, i ≠ 0 ∧ g * piC (fjQ i) * g⁻¹ = x := by
   let f : {i : Fin 23 // i ≠ 0} → {y : CFSG.Sporadic.Fi22.J //
       y ∈ CFSG.Sporadic.Fi22.D ∧ y ∈ CFSG.Sporadic.Fi22.slvl 0} := fun i =>
-    ⟨g * piC (fjQ i.1) * g⁻¹, conj_mem_D_fi22 g (piC_fjQ_mem_D i.2),
-      hg _ (Subgroup.mem_map_of_mem _ (fjQ_mem_E0 i.1))⟩
+    ⟨g * piC (fjQ i.1) * g⁻¹, conj_mem_D_fi22 g (Fi24Branch.piC_fjQ_mem i.2),
+      hg _ (Subgroup.mem_map_of_mem _ (FrameCd.fjQ_mem i.1))⟩
   have hinj : Function.Injective f := by
     intro i j h
     have h' := congrArg Subtype.val h
@@ -165,7 +154,7 @@ theorem closure_D_slvl_eq {g : CFSG.Sporadic.Fi22.J}
   · rw [Subgroup.closure_le]
     rintro x ⟨hxD, hxS⟩
     obtain ⟨i, -, rfl⟩ := exists_pt_of_mem_D_slvl hg hxD hxS
-    exact ⟨piC (fjQ i), Subgroup.mem_map_of_mem _ (fjQ_mem_E0 i), rfl⟩
+    exact ⟨piC (fjQ i), Subgroup.mem_map_of_mem _ (FrameCd.fjQ_mem i), rfl⟩
   · rintro _ ⟨x, hx, rfl⟩
     obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.1 hx
     obtain ⟨w, hw⟩ := Subgroup.mem_subgroupOf.1 he
@@ -179,8 +168,8 @@ theorem closure_D_slvl_eq {g : CFSG.Sporadic.Fi22.J}
       by_cases hi : i = 0
       · rw [hi, piC_fjQ_zero, map_one]
         exact one_mem _
-      · exact subset_closure ⟨conj_mem_D_fi22 g (piC_fjQ_mem_D hi),
-          hg _ (Subgroup.mem_map_of_mem _ (fjQ_mem_E0 i))⟩
+      · exact subset_closure ⟨conj_mem_D_fi22 g (Fi24Branch.piC_fjQ_mem hi),
+          hg _ (Subgroup.mem_map_of_mem _ (FrameCd.fjQ_mem i))⟩
 
 end Points
 

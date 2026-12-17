@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.M24R.N8Inputs
 public import CFSG.CGT.T75JM.N6Main
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG.CGT.T75JM
 
 theorem modelInv8_applyC : ∀ i : Fin 6, ∀ v, v < 16 →
     applyC (modelInv8 i) (applyC (modelCols8 i) v) = v := by
-  decide
-
-theorem modelCols8_lt : ∀ i : Fin 6, ∀ j, (modelCols8 i).col j < 16 := by
   decide
 
 theorem isGL8_modelCols8 : ∀ i : Fin 6, isGL8 (modelCols8 i) = true := by
@@ -96,18 +94,13 @@ theorem colsOf_inv_eq8 (n : Subgroup.normalizer (T : Set G)) {A A' : Cols} (hA :
     Fin 10 → Subgroup.normalizer (T : Set G) :=
   fun k => if h : k.val < 6 then l ⟨k.val, h⟩ else tN c (k.val - 6)
 
-theorem lift_mk_cons8 {α H : Type*} [Group H] (f : α → H) (a : α × Bool) (w : List (α × Bool)) :
-    FreeGroup.lift f (FreeGroup.mk (a :: w)) =
-      cond a.2 (f a.1) (f a.1)⁻¹ * FreeGroup.lift f (FreeGroup.mk w) := by
-  simp only [FreeGroup.lift_mk, List.map_cons, List.prod_cons]
-
 theorem rep8_lift {l : Fin 6 → Subgroup.normalizer (T : Set G)} (hl : ∀ i, (l i : G) ∈ L)
     (hcl : ∀ i, colsOf c (l i) = modelCols8 i) (w : List (Fin 10 × Bool)) :
     Rep8 c L (FreeGroup.lift (gens8 c l) (FreeGroup.mk w)) (affEval8 w) := by
   induction w with
   | nil => simpa [affEval8] using rep8_one c L
   | cons a w ih =>
-    rw [lift_mk_cons8]
+    rw [lift_mk_cons]
     obtain ⟨⟨k, hk⟩, b⟩ := a
     show Rep8 c L _ (affStep8 ((⟨k, hk⟩ : Fin 10), b) (affEval8 w))
     by_cases h6 : k < 6

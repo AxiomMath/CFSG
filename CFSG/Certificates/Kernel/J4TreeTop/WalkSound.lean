@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.J4TreeNode.Node
 public import Certificates.Data.Kernel.J4TreeTopWalk
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem walk_leaf_sound {T : Tabs} (hT : tabsOK T = true) {H : WHd}
   obtain ⟨hL, S, hS, hSc⟩ := wLeaf_spec h ((pk_sq hx).mp hsq) h1
   refine ⟨hL, ?_⟩
   have hG2 := forall₂_cc hT _ (List.all_eq_true.mp hgs)
-  obtain ⟨s, hs, hsS⟩ := forall₂_exists' hG2 S hS
+  obtain ⟨s, hs, hsS⟩ := forall₂_mem_right hG2 S hS
   exact ⟨s, hs, fun he => by rw [(pk_comm hsS hx).mp he] at hSc; exact Bool.noConfusion hSc⟩
 
 end CFSG.KC.J4TreeT

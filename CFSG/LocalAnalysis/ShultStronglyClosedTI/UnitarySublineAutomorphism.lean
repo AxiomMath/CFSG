@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitarySublineAutomorphismClassification
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitarySublineCentralizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -169,7 +170,7 @@ theorem unitary_central_cover_subline_automorphism_two_part (J : HermitianForm 3
           apply Units.ext
           have := congrArg (fun y : normOne J => ((y : Kˣ) : K)) hd2
           simp only [Subgroup.coe_mul, Units.val_mul, OneMemClass.coe_one, Units.val_one] at this
-          exact eq_one_of_sq_eq_one_charTwo (by rw [pow_two]; exact this)
+          exact eq_one_of_sq_eq_one (by rw [pow_two]; exact this)
         exact SemidirectProduct.ext hd (Subtype.ext h)
       · exact h
     obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) ((x.left : Kˣ) : K)
@@ -177,7 +178,7 @@ theorem unitary_central_cover_subline_automorphism_two_part (J : HermitianForm 3
       rintro rfl
       exact (x.left : Kˣ).ne_zero (by rw [hr, mul_zero])
     have hrn : r * J.conj r = 1 := by
-      apply eq_one_of_sq_eq_one_charTwo
+      apply eq_one_of_sq_eq_one
       have h := x.left.2
       change ((x.left : Kˣ) : K) * J.conj ((x.left : Kˣ) : K) = 1 at h
       rw [hr, map_mul] at h

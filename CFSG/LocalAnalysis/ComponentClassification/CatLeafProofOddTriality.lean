@@ -67,7 +67,7 @@ theorem oddTrialityOuterInput_holds
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβo : β ∉ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∉ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨-, hex, ⟨Θ, hΘ, -, hker, hinv⟩, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf M hM σ hσ
@@ -123,7 +123,7 @@ theorem oddTrialityOuterInput_holds
       (fixSubfieldRestrict σ δ).toRingHom) ≃* ↥(trialityFieldImage σ δ) :=
     (graphFixedRootGroup TwistTag.D4 (fixSubfield δ)
       (fixSubfieldRestrict σ δ).toRingHom).equivMapOfInjective _ (baseChangeGL_injective _)
-  have hY := LieType.CurtisTits.lieModel_of_mulEquiv e₁
+  have hY := LieModel.of_mulEquiv e₁
     (lieModel_graphFixedRootGroup_trialityD4_odd hp hp2 he1 hk' (fixSubfieldRestrict σ δ)
       (Or.inr hσ₀))
   have hnab' : ∃ a b : trialityFieldImage σ δ, a * b ≠ b * a := by

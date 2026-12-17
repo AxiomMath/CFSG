@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec4.Item424Res6ProofFrame
 import CFSG.RankThree.PartTwo.Sec4.Item417Res2ProofEven
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProjInner
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -128,7 +131,7 @@ theorem exists_mem_of_frameP (hK : PiField π p f K) (e : L ≃* projImage (slPi
     have : n * a * n⁻¹ = (n * (a * n⁻¹ * a⁻¹)) * a := by group
     rw [this]
     exact A.mul_mem hmA ha
-  refine ⟨n, hnL, mem_normalizer_of_conj_mem hnA, fun a ha y hy => ?_⟩
+  refine ⟨n, hnL, mem_normalizer_of_forall_conj_mem hnA, fun a ha y hy => ?_⟩
   exact ⟨_, isPGLAtP_mul e (isPGLAtP_mul e hns hy) hns', hsconj y⟩
 
 omit [Finite H] in

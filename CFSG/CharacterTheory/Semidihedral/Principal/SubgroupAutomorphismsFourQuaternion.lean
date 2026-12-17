@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.StructureTransport
 public import CFSG.Permutation.FiveTransitive.CyclicTwoAutomorphismKernel
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -79,20 +82,6 @@ theorem isPGroup_mulAut_of_invariant_cyclic {T : Type*} [Group T] [Finite T]
     rw [hy', map_mul, hψpowZ _ _ hyx, hψpow, hbN, one_mul]
     rfl
 
-theorem isKleinFour_of_card_four_of_not_isCyclic {T : Type*} [Group T]
-    (hcard : Nat.card T = 4) (hcyc : ¬ IsCyclic T) : IsKleinFour T := by
-  have : Finite T := Nat.finite_of_card_ne_zero (by omega)
-  have : Nontrivial T := Finite.one_lt_card_iff_nontrivial.mp (by omega)
-  refine ⟨hcard, (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun g hg => ?_⟩
-  have hdvd : orderOf g ∣ 2 ^ 2 := by
-    rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← hcard]
-    exact orderOf_dvd_natCard g
-  obtain ⟨k, hk, hgk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  interval_cases k
-  · exact absurd (orderOf_eq_one_iff.mp (by simpa using hgk)) hg
-  · simpa using hgk
-  · exact absurd (isCyclic_of_orderOf_eq_card g (by rw [hgk, hcard]; norm_num)) hcyc
-
 theorem isPGroup_mulAut_subgroup_of_cyclic_index_two {G : Type*} [Group G] [Finite G]
     (hG : IsPGroup 2 G) (A : Subgroup G) [IsCyclic A]
     (hout : ∀ g : G, g ∉ A → g ^ 4 = 1)
@@ -146,7 +135,7 @@ theorem isPGroup_mulAut_subgroup_of_cyclic_index_two {G : Type*} [Group G] [Fini
     have hφord : orderOf (φ u) = 2 ^ k := by rw [MulEquiv.orderOf_eq, hk]
     rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k) with rfl | rfl | rfl | hk3
     · exact absurd (isCyclic_of_prime_card (p := 2) (by rw [hcardT, hk]; norm_num)) hcyc
-    · exact absurd (isKleinFour_of_card_four_of_not_isCyclic (by rw [hcardT, hk]; norm_num)
+    · exact absurd (isKleinFour_of_not_isCyclic (by rw [hcardT, hk]; norm_num)
         hcyc) hV
     ·
       have hu4 : u ^ 4 = 1 := by rw [show 4 = 2 ^ 2 by norm_num, ← hk, pow_orderOf_eq_one]

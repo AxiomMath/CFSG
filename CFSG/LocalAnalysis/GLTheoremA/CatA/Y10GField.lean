@@ -221,3 +221,40 @@ theorem fieldRel_of_canon_n_one (p : ℕ) (labK labJ : GLALabel) (h : (canonLabe
   Or.inl (by rw [h]; exact one_dvd _)
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10GField
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I167
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremA.Y10GField (InnDiagKind)
+open CFSG.LocalAnalysis.GLTheoremA.Y10F (HasLabel)
+
+public theorem hasLabel_of_innDiagKind {S : Type} [Group S] {labK : GLALabel} {α : MulAut S}
+    (h : InnDiagKind S labK α) : HasLabel S (fun l : GLALabel => l = labK) :=
+  CFSG.StandardType.Canonical.largeEvenMarking_mono (fun _ _ _ _ _ _ hl => hl.1) h
+
+end CFSG.LocalAnalysis.GLTheoremA.I167
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K155X
+open CFSG.Open
+open CFSG.Assembly
+open CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.Y10GField
+open scoped commutatorElement MatrixGroups
+
+public theorem famLin_of_canon {lab : GLALabel} {a m : ℕ} (h : canonLabel lab = ⟨.A, a, m⟩) : FamLin lab := by
+  obtain ⟨tag, rank, n⟩ := lab
+  cases tag
+  all_goals try first
+    | exact Or.inl rfl
+    | (simp [canonLabel] at h; done)
+  · by_cases h3 : rank = 3
+    · exact Or.inr (Or.inl ⟨rfl, h3⟩)
+    · simp [canonLabel, h3] at h
+  · by_cases h3 : rank = 3
+    · simp [canonLabel, h3] at h
+    · by_cases h2 : rank = 2
+      · exact Or.inr (Or.inr ⟨rfl, h2⟩)
+      · simp [canonLabel, h3, h2] at h
+
+end CFSG.LocalAnalysis.GLTheoremA.K155X

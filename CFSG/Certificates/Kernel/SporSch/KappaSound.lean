@@ -5,6 +5,8 @@ import all CFSG.Certificates.Kernel.Spor.PrimSound
 import CFSG.Certificates.Kernel.SporSch.AnyN
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import Certificates.Data.CFSGNative.Co3Schreier.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -27,7 +29,7 @@ private theorem posIn_getElem! {I : Array Nat} {j : Nat} (hj : j < I.size)
 private theorem compA_getElem! {n i : Nat} {t u : Array Nat} (hi : i < n) :
     (compA n t u)[i]! = t[u[i]!]! := by
   rw [getElem!_pos _ i (by simpa [compA] using hi)]
-  exact CFSG.KS.Prim.compA_getElem _
+  exact KC.LQT.Cov.T.compA_getElem _
 
 private theorem restrictA_getElem! {I m : Array Nat} {j : Nat} (hj : j < I.size) :
     (restrictA I m)[j]! = posIn I m[I[j]!]! := by
@@ -66,11 +68,11 @@ theorem kappaK_sound {n w k w' IP CP CIP M K : Nat}
     have := allN_spec (allN_spec hId i hi) j hj
     rw [e, Nat.beq_refl] at this
     exact Bool.false_ne_true this
-  have hIs : (unpack k w IP).size = k := CFSG.KS.Prim.unpack_size k w IP
+  have hIs : (unpack k w IP).size = k := RuOrbKS.unpack_sizeR k w IP
   apply Array.ext
-  · simp [renameA, compA, CFSG.KS.Prim.unpack_size]
+  · simp [renameA, compA, RuOrbKS.unpack_sizeR]
   · intro i h1 h2
-    have hi : i < k := by simpa [CFSG.KS.Prim.unpack_size] using h2
+    have hi : i < k := by simpa [RuOrbKS.unpack_sizeR] using h2
     rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2]
     obtain ⟨hj, hcj⟩ := hci i hi
     obtain ⟨ht, hct⟩ := hci _ (hKr i hi)
@@ -79,12 +81,12 @@ theorem kappaK_sound {n w k w' IP CP CIP M K : Nat}
     have hpos : posIn (unpack k w IP) (unpack k w IP)[pg w' (mask w') CIP (pg w' (mask w') K i)]! =
         pg w' (mask w') CIP (pg w' (mask w') K i) := by
       refine posIn_getElem! (by omega) fun a ha => ?_
-      rw [CFSG.KS.Prim.unpack_get (by omega), CFSG.KS.Prim.unpack_get ht]
+      rw [unpack_getT (by omega), unpack_getT ht]
       exact hd _ ht a ha
-    rw [CFSG.KS.Prim.unpack_get hi, renameA, compA_getElem! hi, hinv,
-      CFSG.KS.Prim.unpack_get hi, compA_getElem! hj, restrictA_getElem! (by omega), CFSG.KS.Prim.unpack_get (p := IP) hj,
-      CFSG.KS.Prim.unpack_get (p := M) (by simpa [Nat.blt_eq] using allN_spec hIr _ hj), e,
-      ← CFSG.KS.Prim.unpack_get ht, hpos, CFSG.KS.Prim.unpack_get ht, hct]
+    rw [unpack_getT hi, renameA, compA_getElem! hi, hinv,
+      unpack_getT hi, compA_getElem! hj, restrictA_getElem! (by omega), unpack_getT (P := IP) hj,
+      unpack_getT (P := M) (by simpa [Nat.blt_eq] using allN_spec hIr _ hj), e,
+      ← unpack_getT ht, hpos, unpack_getT ht, hct]
 
 theorem coversK_sound {n w kg kh : Nat} {G H : Nat → Nat} {gs hs : Array (Array Nat)}
     (hg : gs.size = kg ∧ ∀ i < kg, gs[i]! = unpack n w (G i))
@@ -100,7 +102,7 @@ theorem coversK_sound {n w kg kh : Nat} {G H : Nat → Nat} {gs hs : Array (Arra
   rw [Bool.and_eq_true, hgs, hhs]
   refine ⟨?_, ?_⟩
   · unfold allLt
-    rw [CFSG.KS.Prim.all_iffP]
+    rw [all_iffK]
     intro i hi
     have hb := allN_spec h1 i hi
     rw [hgi i hi, Bool.or_eq_true]
@@ -112,10 +114,10 @@ theorem coversK_sound {n w kg kh : Nat} {G H : Nat → Nat} {gs hs : Array (Arra
       exact CFSG.KS.Prim.eqK_sound hf
     · obtain ⟨hn, hw, -, -⟩ := CFSG.KS.Prim.canon_facts (allN_spec hG i hi)
       refine Or.inl ?_
-      rw [← CFSG.KS.Prim.unpack_pidn hn hw]
+      rw [← unpack_pidn₀ hn hw]
       exact CFSG.KS.Prim.eqK_sound e
   · unfold allLt
-    rw [CFSG.KS.Prim.all_iffP]
+    rw [all_iffK]
     intro j hj
     obtain ⟨i, hi, hf⟩ := anyN_spec (allN_spec h2 j hj)
     refine anyLt_of_exists hi ?_

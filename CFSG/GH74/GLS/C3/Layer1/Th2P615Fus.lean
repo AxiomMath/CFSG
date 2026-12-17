@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P615Cfg
 public import CFSG.GH74.GLS.C3.Layer2.Final
 public import CFSG.GH74.GLS.C3.Layer1.Th2P615
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,7 +32,7 @@ theorem isSolvable_centralizer_alt_eleven (v : alternatingGroup (Fin 11)) (hv : 
     Group.IsSolvable ↥(centralizer ({v} : Set (alternatingGroup (Fin 11)))) := by
   have hσ : orderOf (v : Perm (Fin 11)) = 2 := by rw [Subgroup.orderOf_coe]; exact hv
   have hsol : Group.IsSolvable ↥(centralizer ({(v : Perm (Fin 11))} : Set (Perm (Fin 11)))) :=
-    CFSG.Walter.JT.isSolvable_of_card_eq_two_pow_mul_three_pow
+    QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three
       (nat_card_centralizer_perm_eleven _ hσ hn)
   let f : ↥(centralizer ({v} : Set (alternatingGroup (Fin 11)))) →*
       ↥(centralizer ({(v : Perm (Fin 11))} : Set (Perm (Fin 11)))) :=
@@ -96,7 +99,7 @@ theorem aconfig7_solvable_centralizer
     rw [e]
     exact mem_zpowers u
   have hord : orderOf (g * u * g⁻¹) = 2 := by
-    rw [CFSG.BenderGlauberman.orderOf_conj_eq]; exact hu
+    rw [Monster.GMS.orderOf_conj_aux]; exact hu
   rcases hcl ⟨g * u * g⁻¹, hmem⟩ (by rw [Subgroup.orderOf_mk]; exact hord) with hx | hv
   · exfalso
     apply hux

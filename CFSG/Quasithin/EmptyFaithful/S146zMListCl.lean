@@ -12,21 +12,6 @@ section Proj
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
-theorem three_dvd_card_statedProj {H : Subgroup (GL ι K)} {x : GL ι K} (hxH : x ∈ H)
-    (hx3 : x ^ 3 = 1) (hx1 : x ∉ StatedScalars ι K) : 3 ∣ Nat.card (StatedProj H) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let π : H →* StatedProj H := QuotientGroup.mk' ((StatedScalars ι K).subgroupOf H)
-  have hpow : π ⟨x, hxH⟩ ^ 3 = 1 := by
-    rw [← map_pow]
-    have : (⟨x, hxH⟩ : H) ^ 3 = 1 := Subtype.ext (by rw [SubgroupClass.coe_pow]; exact hx3)
-    rw [this, map_one]
-  have hne : π ⟨x, hxH⟩ ≠ 1 := by
-    intro h
-    have : (⟨x, hxH⟩ : H) ∈ (StatedScalars ι K).subgroupOf H := (QuotientGroup.eq_one_iff _).mp h
-    exact hx1 (Subgroup.mem_subgroupOf.mp this)
-  have := orderOf_eq_prime hpow hne
-  exact this ▸ orderOf_dvd_natCard _
-
 theorem rotGL_not_mem_scalars {i j : ι} (hij : i ≠ j) : rotGL (K := K) i j ∉ StatedScalars ι K :=
   fun hx => mul_scalar_ne (g := 1) hij (one_mulVec _) (rotMatrix_mulVec_left _ _) hx (one_mul _)
 
@@ -40,12 +25,12 @@ theorem three_dvd_card_psl {n : ℕ} (hn : 2 ≤ n) : 3 ∣ Nat.card (StatedProj
   let i : Fin n := ⟨0, by omega⟩
   let j : Fin n := ⟨1, by omega⟩
   have hij : i ≠ j := fun h => by simpa [i, j] using congrArg Fin.val h
-  exact three_dvd_card_statedProj (x := rotGL i j) (Subgroup.subset_closure (det_rotMatrix _ _))
+  exact F918V3T3.three_dvd_card_statedProj (g := rotGL i j) (Subgroup.subset_closure (det_rotMatrix _ _))
     (rotGL_pow_three _ _) (rotGL_not_mem_scalars hij)
 
 theorem three_dvd_card_psp {n : ℕ} (hn : 1 ≤ n) : 3 ∣ Nat.card (StatedProj (StatedSp n K)) := by
   let i : Fin n := ⟨0, by omega⟩
-  exact three_dvd_card_statedProj (x := rotGL (.inl i) (.inr i))
+  exact F918V3T3.three_dvd_card_statedProj (g := rotGL (.inl i) (.inr i))
     (Subgroup.subset_closure (rotMatrix_inl_inr_symplectic _)) (rotGL_pow_three _ _)
     (rotGL_not_mem_scalars Sum.inl_ne_inr)
 
@@ -66,7 +51,7 @@ theorem cycGL_not_mem_scalars : cycGL K ∉ StatedScalars (Fin 3) K := by
 
 theorem three_dvd_card_psu_three {q : ℕ} (hq : q ≠ 0) :
     3 ∣ Nat.card (StatedProj (StatedSU 3 q K)) :=
-  three_dvd_card_statedProj (cycGL_mem_SU K hq) cycGL_pow_three cycGL_not_mem_scalars
+  F918V3T3.three_dvd_card_statedProj (cycGL_mem_SU K hq) cycGL_pow_three cycGL_not_mem_scalars
 
 theorem three_dvd_card_psl_model {S : Type} [Group S] {n p f : ℕ}
     (hm : StatedClassicalModel S .PSL n p f) : 3 ∣ Nat.card S := by

@@ -41,7 +41,7 @@ theorem exists_conj_eq_rootDiagUnit_of_involution
   obtain ⟨g', hg', rfl⟩ := Subgroup.mem_map.1 hu
   have hcomm : baseChangeGL ι (rootDiagUnit τ c) * rootDiagUnit τ a =
       rootDiagUnit τ a * baseChangeGL ι (rootDiagUnit τ c) := by
-    rw [baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
   have hhc' : h = baseChangeGL ι (rootDiagUnit τ c) * baseChangeGL ι g' := hhc
   have hux : baseChangeGL ι g' * x * (baseChangeGL ι g')⁻¹ = rootDiagUnit τ a := by
     have h1 : h * x * h⁻¹ = baseChangeGL ι (rootDiagUnit τ c) *
@@ -75,7 +75,7 @@ theorem exists_conj_eq_rootDiagUnit_of_involution
   refine ⟨⟨g', hg'⟩, b, hb, ?_⟩
   change g' * (z : ModGL τ K) * g'⁻¹ = rootDiagUnit τ b
   apply baseChangeGL_injective ι
-  rw [map_mul, map_mul, map_inv, baseChangeGL_rootDiagUnit, hab]
+  rw [map_mul, map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hab]
   exact hux
 
 end CFSG.ClassicalInvolution.ModelFacts

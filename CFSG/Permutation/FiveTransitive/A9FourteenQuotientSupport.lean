@@ -14,7 +14,7 @@ private theorem support_eq_seven
     (hF : Nat.card F = 9) (hE : Nat.card E ≤ 14)
     (B : Subgroup (Equiv.Perm E)) (tau : B →* alternatingGroup F)
     (htau : Function.Surjective tau) (b : B) (hb : orderOf b = 7) :
-    (b : Equiv.Perm E).support.card = 7 := by
+    (b : Equiv.Perm E).supportFinset.card = 7 := by
   classical
   let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
   obtain ⟨x,hx⟩ := A9FourteenNineOrbit.exists_nine_orbit hF hE B tau htau
@@ -33,12 +33,12 @@ private theorem support_eq_seven
       exact ho ▸ orderOf_dvd_natCard (sigma b)
     have h5 : 7 ∣ Nat.factorial 5 := hd.trans (Nat.factorial_dvd_factorial hC)
     norm_num at h5
-  have hsub : ((b : Equiv.Perm E).support : Set E) ⊆ orbit B x := by
+  have hsub : ((b : Equiv.Perm E).supportFinset : Set E) ⊆ orbit B x := by
     intro y hy
     by_contra hn
     have he : (b : Equiv.Perm E) y = y :=
       congrArg (fun f : Equiv.Perm C => (f ⟨y,hn⟩).val) hz
-    exact (Equiv.Perm.mem_support.mp hy) he
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hy) he
   have hs := Set.ncard_le_ncard hsub
   rw [Set.ncard_coe_finset,← Nat.card_coe_set_eq,hx] at hs
   have hg : orderOf (b : Equiv.Perm E) = 7 := (Subgroup.orderOf_coe b).trans hb
@@ -51,7 +51,7 @@ theorem support_le_seven
     (hF : Nat.card F = 9) (hE : Nat.card E ≤ 14)
     (B : Subgroup (Equiv.Perm E)) (tau : B →* alternatingGroup F)
     (htau : Function.Surjective tau) (b : B) (hb : orderOf b = 7) :
-    (b : Equiv.Perm E).support.card ≤ 7 := by
+    (b : Equiv.Perm E).supportFinset.card ≤ 7 := by
   exact (support_eq_seven hF hE B tau htau b hb).le
 
 end FiveTransitive.A9FourteenQuotientSupport

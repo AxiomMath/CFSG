@@ -9,18 +9,6 @@ namespace CFSG.ClassicalGroups.Symplectic
 
 open CFSG.Assembly.LowTwoRank
 
-theorem center_statedSp_eq_bot_of_charP_two {m : ℕ} {F : Type} [Field F] [CharP F 2]
-    (hm : 1 ≤ m) : Subgroup.center (StatedSp m F) = ⊥ := by
-  have hcenter : Subgroup.center (StatedSp m F) =
-      (StatedScalars (Fin m ⊕ Fin m) F).subgroupOf (StatedSp m F) := by
-    rw [show StatedSp m F = TauCeti.GLSymplectic (Fin m) F from
-      statedSp_eq_GLSymplectic (n := m) (K := F)]
-    exact center_GLSymplectic_eq (n := m) (K := F)
-  rw [hcenter]
-  have : NeZero m := ⟨by omega⟩
-  exact CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.spScalars_eq_bot_of_charTwo
-    (r := m) (K := F)
-
 theorem exists_central_cover_sp_of_section
     {L : Type} [Group L] [Finite L] (hL : CFSG.Open.IsQuasisimple L)
     (m : ℕ) (hm : 3 ≤ m) (Q : TauCeti.PrimePower) (hQ : Q.p = 2)
@@ -100,3 +88,7 @@ theorem exists_central_cover_sp_of_section
 end CFSG.ClassicalGroups.Symplectic
 
 end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+end CFSG.StandardType.ClassicalPosition

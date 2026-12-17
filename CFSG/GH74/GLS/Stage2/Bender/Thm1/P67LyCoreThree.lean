@@ -62,7 +62,7 @@ theorem three_a_core
     @MulEquiv.isSimpleGroup _ _ NativeSporadic.McL _ CFSG.Sporadic.McL.isSimpleGroup_McL e
   have hnab : ∃ a b : ↥(centralizer ({(x₁ : Y)} : Set Y)) ⧸
       center ↥(centralizer ({(x₁ : Y)} : Set Y)), a * b ≠ b * a :=
-    LyMult.exists_noncomm_of_simple
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
       (by rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.McL.card_McL]; norm_num)
   have hquasi : IsQuasisimple ↥(centralizer ({(x₁ : Y)} : Set Y)) := ⟨hperf, hsimple, hnab⟩
   have hZp : IsPGroup 3 (center ↥(centralizer ({(x₁ : Y)} : Set Y))) :=

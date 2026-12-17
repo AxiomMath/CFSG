@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Q
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB8Fix
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -9,20 +17,6 @@ namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
-
-theorem eq_of_card_eq_two {G : Type*} [Group G] {C : Subgroup G} (hC : Nat.card C = 2) {u v : G}
-    (hu : u ∈ C) (hv : v ∈ C) (hu1 : u ≠ 1) (hv1 : v ≠ 1) : u = v := by
-  by_contra huv
-  have : Finite C := Nat.finite_of_card_ne_zero (by omega)
-  let f : Fin 3 → C := ![1, ⟨u, hu⟩, ⟨v, hv⟩]
-  have hf : Function.Injective f := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp [f, Subtype.ext_iff] at hij ⊢ <;>
-      first | exact absurd hij.symm hu1 | exact absurd hij.symm hv1 | exact absurd hij hu1 |
-        exact absurd hij hv1 | exact absurd hij huv | exact absurd hij.symm huv
-  have := Nat.card_le_card_of_injective f hf
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  omega
 
 theorem mem_four_of_card_eq_four {G : Type*} [Group G] {C : Subgroup G} (hC : Nat.card C = 4)
     {u₁ u₂ u₃ u₄ w : G} (h₁ : u₁ ∈ C) (h₂ : u₂ ∈ C) (h₃ : u₃ ∈ C) (h₄ : u₄ ∈ C) (hw : w ∈ C)
@@ -47,25 +41,6 @@ theorem mem_four_of_card_eq_four {G : Type*} [Group G] {C : Subgroup G} (hC : Na
   rw [Nat.card_eq_fintype_card, Fintype.card_fin] at this
   omega
 
-theorem mulAut_mul_conj_mul_inv {G : Type*} [Group G] (φ : MulAut G) (y : G) :
-    φ * MulAut.conj y * φ⁻¹ = MulAut.conj (φ y) := by
-  ext w
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
-
-theorem conj_eq_conj_of_center_eq_bot {G : Type*} [Group G] (hZ : center G = ⊥) {u v : G}
-    (h : MulAut.conj u = MulAut.conj v) : u = v := by
-  have hc : v⁻¹ * u ∈ center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have := congrArg (fun φ : MulAut G => φ y) h
-    simp only [MulAut.conj_apply] at this
-    calc y * (v⁻¹ * u) = v⁻¹ * (v * y * v⁻¹) * u := by group
-      _ = v⁻¹ * (u * y * u⁻¹) * u := by rw [this]
-      _ = v⁻¹ * u * y := by group
-  rw [hZ, mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
-
 namespace Hyp52
 
 variable {X : Type} [Group X] [Finite X] (h : Hyp52 X)
@@ -75,7 +50,7 @@ theorem sec8_S_le_normalizer_J : h.S ≤ normalizer (h.J : Set X) := h.S_le.tran
 theorem sec8_centralizer_a_le_normalizer_J
     (hJn : (h.J.subgroupOf (centralizer ({h.a} : Set X))).Normal) :
     centralizer ({h.a} : Set X) ≤ normalizer (h.J : Set X) :=
-  Six.centralizer_le_normalizer_of_normal h.J_le hJn
+  centralizer_b_le_normalizer h.J_le hJn
 
 theorem mem_P_of_oddBarAction_eq_one {s : X} (hs : s ∈ h.S)
     (h1 : Eight.oddBarAction h.J ⟨s, h.sec8_S_le_normalizer_J hs⟩ = 1) : s ∈ h.P :=
@@ -195,7 +170,7 @@ theorem card_fix_x (hq : h.IsQ3) (hDiag : CFA6Diag) :
     exact Odd.of_dvd_nat h3 (h1.trans h2)
   ·
     have hσ : IsPGroup 2 (zpowers (h.sigmaJ h.x h.sec8_x_mem_normalizer_J)) := by
-      refine isPGroup_zpowers_of_mul_self ?_
+      refine isPGroup_two_zpowers_of_mul_self ?_
       rw [← map_mul]
       rw [show (⟨h.x, h.sec8_x_mem_normalizer_J⟩ : normalizer (h.J : Set X)) *
         ⟨h.x, h.sec8_x_mem_normalizer_J⟩ = 1 from Subtype.ext H.x_mul_x, map_one]
@@ -204,7 +179,7 @@ theorem card_fix_x (hq : h.IsQ3) (hDiag : CFA6Diag) :
           (QuotientGroup.mk' (pPrimeCore 2 h.J)) :=
       Eight.fixSubgroup_oddBarAut _ hσ
     rw [hfix, map_map]
-    refine le_normalizer_of_conj fun y hy w hw => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun y hy w hw => ?_
     obtain ⟨j, hj, rfl⟩ := mem_map.mp hy
     obtain ⟨dd, hdd, rfl⟩ := mem_map.mp hw
     have hjx : h.x * (j : X) = j * h.x := (h.mem_fix_sigmaJ _ j).mp hj
@@ -220,7 +195,7 @@ theorem card_fix_x (hq : h.IsQ3) (hDiag : CFA6Diag) :
     have hd := (show (dd : X) ∈ Dx from hdd)
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · exact (mem_normalizer_iff.mp
-        (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Cx (pPrimeCore 2 Cx)
+        (normalizer_le_normalizer_map_characteristic Cx (pPrimeCore 2 Cx)
           (le_normalizer hjCx)) dd).mp hd.1
     · exact mul_mem (mul_mem hja hd.2) (inv_mem hja)
 
@@ -242,7 +217,7 @@ theorem taubar_mul_self : d.taubar * d.taubar = 1 := by
 theorem card_Dbar (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     (hL0 : CFQ3L0) : Nat.card h.Dbar = 8 := by
   have hD2 : IsPGroup 2 (h.D.subgroupOf h.J) :=
-    ((Six.isPGroup_S h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
+    ((isPGroup_S_aux h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
   rw [OddQuot.card_map_of_isPGroup hD2, ← d.card_D hq hCF1 hCF2 hL0,
     ← card_map_of_injective h.J.subtype_injective, map_subgroupOf_eq_of_le h.sec8_D_le_J]
 
@@ -260,7 +235,7 @@ theorem zbar_mem_centralizer : d.zbar ∈ centralizer (h.Dbar : Set (h.J ⧸ pPr
 theorem zbar_ne_one : d.zbar ≠ 1 := by
   intro h1
   have hD2 : IsPGroup 2 (h.D.subgroupOf h.J) :=
-    ((Six.isPGroup_S h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
+    ((isPGroup_S_aux h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
   have := OddQuot.injOn_of_isPGroup hD2
     (show (⟨d.z, h.sec8_D_le_J d.z_D⟩ : h.J) ∈ h.D.subgroupOf h.J from d.z_D) (one_mem _)
     (h1.trans (QuotientGroup.mk_one _).symm)
@@ -276,7 +251,7 @@ theorem center_Jbar (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentr
   refine eq_bot_iff.mpr fun w hw => ?_
   rw [mem_bot]
   by_contra hw1
-  have hwz : w = d.zbar := eq_of_card_eq_two hC2 (hZle hw) d.zbar_mem_centralizer hw1 d.zbar_ne_one
+  have hwz : w = d.zbar := LieType.Multipliers.L34Upper.eq_of_card_two hC2 (hZle hw) d.zbar_mem_centralizer hw1 d.zbar_ne_one
   rw [hwz] at hw
   have hz2 : d.zbar * d.zbar = 1 := by
     rw [← QuotientGroup.mk_mul]
@@ -308,10 +283,10 @@ theorem eq_one_of_mem_P (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {w
   rcases d.P_mem w hwP with h1 | h1 | h1 | h1
   · exact h1
   · exact absurd (h1 ▸ hwK) (H.a_not_mem_K hCF1 hCF2)
-  · exact absurd (h1 ▸ (show w ∈ h.M3 from mem_sup_left hwK)) (d.b_not_mem_M3 hCF1 hCF2)
+  · exact absurd (h1 ▸ (show w ∈ h.M3 from Subgroup.mem_sup_left hwK)) (d.b_not_mem_M3 hCF1 hCF2)
   · exfalso
     apply d.b_not_mem_M3 hCF1 hCF2
-    have hab : h.a * d.b ∈ h.M3 := h1 ▸ (show w ∈ h.M3 from mem_sup_left hwK)
+    have hab : h.a * d.b ∈ h.M3 := h1 ▸ (show w ∈ h.M3 from Subgroup.mem_sup_left hwK)
     have := mul_mem (inv_mem h.a_mem_M3) hab
     rwa [inv_mul_cancel_left] at this
 
@@ -337,7 +312,7 @@ theorem taubar_not_inner (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8Inner
     exact d.tau_ne_one (d.eq_one_of_mem_P hCF1 hCF2
       (h.mem_P_of_oddBarAction_eq_one d.tau_mem_S hy.symm) hτK)
   ·
-    have hyz : y = d.zbar := eq_of_card_eq_two hC2 hyC d.zbar_mem_centralizer hy1 d.zbar_ne_one
+    have hyz : y = d.zbar := LieType.Multipliers.L34Upper.eq_of_card_two hC2 hyC d.zbar_mem_centralizer hy1 d.zbar_ne_one
     rw [hyz, show d.zbar = QuotientGroup.mk' (pPrimeCore 2 h.J) ⟨d.z, h.sec8_D_le_J d.z_D⟩ from rfl,
       h.conj_mk_eq] at hy
     have hzS : d.z ∈ h.S := d.z_D.1
@@ -424,7 +399,7 @@ theorem tau_x (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer
     rintro ⟨y, hy⟩
     apply hnot
     refine ⟨h.xbar y, ?_⟩
-    rw [← mulAut_mul_conj_mul_inv, hy]
+    rw [← Fischer.mul_conj_mul_inv, hy]
     group
   have h1R : (1 : MulAut (h.J ⧸ pPrimeCore 2 h.J)) ∈ (MulAut.conj : (h.J ⧸ pPrimeCore 2 h.J) →*
       MulAut (h.J ⧸ pPrimeCore 2 h.J)).range := one_mem _

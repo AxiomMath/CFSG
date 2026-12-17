@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item143DescProofA6
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res9ProofFix
 public import CFSG.RankThree.PartTwo.Sec14.Item145BotNo135
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -133,7 +134,7 @@ private lemma lB_preimage_le_card {Lb : Subgroup G} {d : G}
     MonoidHom.rangeRestrict_surjective (Item148HJ.resProj Lb d)
   have hker3 : ¬ 3 ∣ Nat.card (Item148HJ.resProj Lb d).rangeRestrict.ker := by
     intro h3
-    apply (Sec6.theta_solvable_and_not_dvd Lb).2
+    apply (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Lb).2
     refine h3.trans ?_
     have hle : (Item148HJ.resProj Lb d).rangeRestrict.ker.map (lBJ Lb d).subtype ≤
         inSubgroup (aschbacherSolvableCore 3) Lb := by
@@ -145,7 +146,7 @@ private lemma lB_preimage_le_card {Lb : Subgroup G} {d : G}
     exact Subgroup.card_dvd_of_le hle
   refine ⟨Subgroup.map_subtype_le _, ?_⟩
   rw [Subgroup.card_map_of_injective (lBJ Lb d).subtype_injective,
-    Desc143X.card_comap_of_surjective hφs Y]
+    FeitThompson.natCard_comap_of_surjective hφs Y]
   intro h3
   rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h3 with h3 | h3
   · exact hY3 h3
@@ -251,7 +252,7 @@ private lemma lB_theta_inf_mem {A L B Lb : Subgroup G} {c b d : G} (h : Sec14Std
     exact congrArg Subtype.val (hA.1.1.is_comm.comm ⟨y, hB.1 hy⟩ ⟨x, hx⟩)
   have hCJ := Item148HJ.centralizer_le_normalizer_residual h hc
   have hAJ : A ≤ Subgroup.normalizer (lBJ Lb d : Set G) := hAB.trans hCJ
-  refine ⟨inf_le_right, fun h3 => (Sec6.theta_solvable_and_not_dvd Lb).2
+  refine ⟨inf_le_right, fun h3 => (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Lb).2
     (h3.trans (Subgroup.card_dvd_of_le inf_le_left)), fun α hα => ?_⟩
   have hαL : α ∈ Subgroup.normalizer (Lb : Set G) := hLb.2.1 hα
   rw [Subgroup.mem_normalizer_iff]

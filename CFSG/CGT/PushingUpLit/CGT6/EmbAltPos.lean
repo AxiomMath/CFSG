@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltStab
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -104,15 +105,9 @@ private theorem fix_of_comm_involution {m M : ℕ} (hm : 5 ≤ m) (hM : M < 2 * 
   have : k ∈ MulAction.stabilizer K x := by rw [hCtop]; exact Subgroup.mem_top k
   exact this
 
-private theorem pos_card_four {α : Type*} [DecidableEq α] {a b c d : α} (hab : a ≠ b)
-    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    ({a, b, c, d} : Finset α).card = 4 := by
-  rw [Finset.card_insert_of_notMem (by simp [hab, hac, had]),
-    Finset.card_insert_of_notMem (by simp [hbc, hbd]), Finset.card_pair hcd]
-
 private theorem eq_swap_mul_swap_of_apply {M : ℕ} {π : Perm (Fin M)} {a b c d : Fin M}
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
-    (hs : π.support ⊆ {a, b, c, d}) (h1 : π a = b) (h2 : π b = a) (h3 : π c = d)
+    (hs : π.supportFinset ⊆ {a, b, c, d}) (h1 : π a = b) (h2 : π b = a) (h3 : π c = d)
     (h4 : π d = c) : π = swap a b * swap c d := by
   refine Equiv.ext fun y => ?_
   by_cases hy : y ∈ ({a, b, c, d} : Finset (Fin M))
@@ -122,14 +117,14 @@ private theorem eq_swap_mul_swap_of_apply {M : ℕ} {π : Perm (Fin M)} {a b c d
     · simp [h2, Equiv.swap_apply_of_ne_of_ne, hbc, hbd]
     · simp [h3, Equiv.swap_apply_of_ne_of_ne, had.symm, hbd.symm]
     · simp [h4, Equiv.swap_apply_of_ne_of_ne, hac.symm, hbc.symm]
-  · have h : π y = y := Equiv.Perm.notMem_support.mp (fun h => hy (hs h))
+  · have h : π y = y := Equiv.Perm.notMem_supportFinset_iff.mp (fun h => hy (hs h))
     rw [h]
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy
     simp [Equiv.swap_apply_of_ne_of_ne, hy.1, hy.2.1, hy.2.2.1, hy.2.2.2]
 
 private theorem klein_case_one {M : ℕ} {σ τ : Perm (Fin M)} (hσ : σ * σ = 1) (hτ : τ * τ = 1)
     (hστ : σ * τ = τ * σ) (hτ1 : τ ≠ 1) {T : Finset (Fin M)}
-    (hT : σ.support ∪ τ.support ⊆ T) (hcard : T.card ≤ 4) {a : Fin M} (ha : σ a ≠ a)
+    (hT : σ.supportFinset ∪ τ.supportFinset ⊆ T) (hcard : T.card ≤ 4) {a : Fin M} (ha : σ a ≠ a)
     (hτa : τ a = a) :
     ∃ a b c d : Fin M, a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧ T = {a, b, c, d} ∧
       (σ = swap a b * swap c d ∨ τ = swap a b * swap c d ∨ σ * τ = swap a b * swap c d) := by
@@ -156,17 +151,17 @@ private theorem klein_case_one {M : ℕ} {σ τ : Perm (Fin M)} (hσ : σ * σ =
     · intro y hy
       simp only [Finset.mem_insert, Finset.mem_singleton] at hy
       rcases hy with rfl | rfl | rfl | rfl
-      · exact hT (Finset.mem_union_left _ (Equiv.Perm.mem_support.mpr ha))
-      · exact hT (Finset.mem_union_left _ (Equiv.Perm.mem_support.mpr (by rw [hσb]; exact hab)))
-      · exact hT (Finset.mem_union_right _ (Equiv.Perm.mem_support.mpr hc))
-      · exact hT (Finset.mem_union_right _ (Equiv.Perm.mem_support.mpr (by rw [hττ]; exact hcd)))
+      · exact hT (Finset.mem_union_left _ (Equiv.Perm.mem_supportFinset_iff.mpr ha))
+      · exact hT (Finset.mem_union_left _ (Equiv.Perm.mem_supportFinset_iff.mpr (by rw [hσb]; exact hab)))
+      · exact hT (Finset.mem_union_right _ (Equiv.Perm.mem_supportFinset_iff.mpr hc))
+      · exact hT (Finset.mem_union_right _ (Equiv.Perm.mem_supportFinset_iff.mpr (by rw [hττ]; exact hcd)))
     · rw [pos_card_four hab hca.symm hda.symm hcb.symm hdb.symm hcd]
       exact hcard
   have hσc : σ c = c ∨ σ c = τ c := by
     by_cases h : σ c = c
     · exact Or.inl h
     · right
-      have hmem : σ c ∈ T := hT (Finset.mem_union_left _ (Equiv.Perm.mem_support.mpr
+      have hmem : σ c ∈ T := hT (Finset.mem_union_left _ (Equiv.Perm.mem_supportFinset_iff.mpr
         (by rw [hσσ]; exact fun h' => h h'.symm)))
       rw [hTeq] at hmem
       simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
@@ -175,8 +170,8 @@ private theorem klein_case_one {M : ℕ} {σ τ : Perm (Fin M)} (hσ : σ * σ =
       · exact absurd (σ.injective h') hca
       · exact absurd h' h
       · exact h'
-  have hsupp : (σ * τ).support ⊆ {a, σ a, c, τ c} :=
-    hTeq ▸ (Equiv.Perm.support_mul_le σ τ).trans hT
+  have hsupp : (σ * τ).supportFinset ⊆ {a, σ a, c, τ c} :=
+    hTeq ▸ (Equiv.Perm.supportFinset_mul_subset σ τ).trans hT
   refine ⟨a, σ a, c, τ c, hab, hca.symm, hda.symm, hcb.symm, hdb.symm, hcd, hTeq, ?_⟩
   rcases hσc with h | h
   · refine Or.inr (Or.inr (eq_swap_mul_swap_of_apply hab hca.symm hda.symm hcb.symm hdb.symm hcd
@@ -191,7 +186,7 @@ private theorem klein_case_one {M : ℕ} {σ τ : Perm (Fin M)} (hσ : σ * σ =
 
 private theorem klein_four_support {M : ℕ} {σ τ : Perm (Fin M)} (hσ : σ * σ = 1)
     (hτ : τ * τ = 1) (hστ : σ * τ = τ * σ) (hσ1 : σ ≠ 1) (hτ1 : τ ≠ 1) (hne : σ ≠ τ)
-    {T : Finset (Fin M)} (hT : σ.support ∪ τ.support ⊆ T) (hcard : T.card ≤ 4) :
+    {T : Finset (Fin M)} (hT : σ.supportFinset ∪ τ.supportFinset ⊆ T) (hcard : T.card ≤ 4) :
     ∃ a b c d : Fin M, a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧ T = {a, b, c, d} ∧
       (σ = swap a b * swap c d ∨ τ = swap a b * swap c d ∨ σ * τ = swap a b * swap c d) := by
   have hσσ : ∀ y, σ (σ y) = y := fun y => by
@@ -217,9 +212,9 @@ private theorem klein_four_support {M : ℕ} {σ τ : Perm (Fin M)} (hσ : σ * 
         _ = σ * τ * τ := (mul_assoc _ _ _).symm
         _ = τ := by rw [h, one_mul])
     have hρa : (σ * τ) a = a := by rw [Perm.mul_apply, hτab, hσσ]
-    have hT' : σ.support ∪ (σ * τ).support ⊆ T :=
+    have hT' : σ.supportFinset ∪ (σ * τ).supportFinset ⊆ T :=
       Finset.union_subset (Finset.subset_union_left.trans hT)
-        ((Equiv.Perm.support_mul_le σ τ).trans hT)
+        ((Equiv.Perm.supportFinset_mul_subset σ τ).trans hT)
     obtain ⟨a', b, c, d, h1, h2, h3, h4, h5, h6, hTe, hdis⟩ :=
       klein_case_one hσ hρρ hρσ hρ1 hT' hcard ha hρa
     refine ⟨a', b, c, d, h1, h2, h3, h4, h5, h6, hTe, ?_⟩
@@ -240,13 +235,13 @@ private theorem klein_four_support {M : ℕ} {σ τ : Perm (Fin M)} (hσ : σ * 
       · intro y hy
         simp only [Finset.mem_insert, Finset.mem_singleton] at hy
         rcases hy with rfl | rfl | rfl | rfl
-        · exact hT (Finset.mem_union_left _ (Equiv.Perm.mem_support.mpr ha))
+        · exact hT (Finset.mem_union_left _ (Equiv.Perm.mem_supportFinset_iff.mpr ha))
         · exact hT (Finset.mem_union_left _
-            (Equiv.Perm.mem_support.mpr (by rw [hσσ]; exact hab)))
+            (Equiv.Perm.mem_supportFinset_iff.mpr (by rw [hσσ]; exact hab)))
         · exact hT (Finset.mem_union_right _
-            (Equiv.Perm.mem_support.mpr (by rw [hττ]; exact hac)))
+            (Equiv.Perm.mem_supportFinset_iff.mpr (by rw [hττ]; exact hac)))
         · exact hT (Finset.mem_union_left _
-            (Equiv.Perm.mem_support.mpr (by rw [hσσ]; exact hcd)))
+            (Equiv.Perm.mem_supportFinset_iff.mpr (by rw [hσσ]; exact hcd)))
       · rw [pos_card_four hab hac had hbc hbd hcd]
         exact hcard
     refine ⟨a, σ a, τ a, σ (τ a), hab, hac, had, hbc, hbd, hcd, hTeq, Or.inl ?_⟩
@@ -265,11 +260,11 @@ theorem exists_altStabilizer_of_commuting_involutions {m : ℕ} (hm : 5 ≤ m)
   obtain ⟨e⟩ := hH
   let π : ↥H →* Perm (Fin (m + 4)) := (alternatingGroup (Fin (m + 4))).subtype.comp H.subtype
   have hM : m + 4 < 2 * m := by omega
-  have hfixσ : ∀ k : ↥H, ∀ y ∈ σ.support, π k y = y := fun k y hy =>
-    fix_of_comm_involution hm hM e π hσ (fun k => hσH k.1 k.2) (Equiv.Perm.mem_support.mp hy) k
-  have hfixτ : ∀ k : ↥H, ∀ y ∈ τ.support, π k y = y := fun k y hy =>
-    fix_of_comm_involution hm hM e π hτ (fun k => hτH k.1 k.2) (Equiv.Perm.mem_support.mp hy) k
-  have hle : ∀ F : Finset (Fin (m + 4)), F ⊆ σ.support ∪ τ.support →
+  have hfixσ : ∀ k : ↥H, ∀ y ∈ σ.supportFinset, π k y = y := fun k y hy =>
+    fix_of_comm_involution hm hM e π hσ (fun k => hσH k.1 k.2) (Equiv.Perm.mem_supportFinset_iff.mp hy) k
+  have hfixτ : ∀ k : ↥H, ∀ y ∈ τ.supportFinset, π k y = y := fun k y hy =>
+    fix_of_comm_involution hm hM e π hτ (fun k => hτH k.1 k.2) (Equiv.Perm.mem_supportFinset_iff.mp hy) k
+  have hle : ∀ F : Finset (Fin (m + 4)), F ⊆ σ.supportFinset ∪ τ.supportFinset →
       H ≤ altStabilizer (m + 4) F := fun F hF h hh => by
     rw [mem_altStabilizer_iff]
     intro y hy
@@ -280,10 +275,10 @@ theorem exists_altStabilizer_of_commuting_involutions {m : ℕ} (hm : 5 ≤ m)
   have hcardH : Nat.card H = m.factorial / 2 := by
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
     simp
-  have hS4 : (σ.support ∪ τ.support).card ≤ 4 := by
+  have hS4 : (σ.supportFinset ∪ τ.supportFinset).card ≤ 4 := by
     by_contra hlt
     obtain ⟨S', hS'S, hS'card⟩ := Finset.exists_subset_card_eq
-      (show 5 ≤ (σ.support ∪ τ.support).card by omega)
+      (show 5 ≤ (σ.supportFinset ∪ τ.supportFinset).card by omega)
     have h1 := Subgroup.card_le_of_le (hle S' hS'S)
     rw [hcardH, card_altStabilizer S' (by omega), hS'card,
       show m + 4 - 5 = m - 1 by omega] at h1

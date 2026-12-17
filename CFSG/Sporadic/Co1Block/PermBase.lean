@@ -1,14 +1,12 @@
 
 module
 
-public import CFSG.Sporadic.Co1Block.PermCheckBase
 public import CFSG.Sporadic.Schreier.Co1AutTrivial
 public import CFSG.Monster.B.Co2.PermArr
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.Sporadic.Co1Block.PermCheckInputs
 public meta import CFSG.Sporadic.Co1Block.PermData
 public meta import CFSG.Sporadic.Schreier.Co1StabFix
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
 public meta import Certificates.Data.CFSGNative.Co1.Data
@@ -147,9 +145,9 @@ theorem gaToCo1_injective :
   Subtype.ext (Units.ext (by rw [← gaToCo1_val, ← gaToCo1_val, e]))
 
 theorem gaToCo1_bijective : Function.Bijective gaToCo1 := by
-  have : Finite GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite GA := Nat.finite_of_card_ne_zero (by rw [Co1Schreier.card_GA]; norm_num)
   refine (Function.Injective.bijective_of_nat_card_le gaToCo1_injective ?_)
-  rw [card_GA_eq, CFSG.Sporadic.Co1.card_Co1]
+  rw [Co1Schreier.card_GA, CFSG.Sporadic.Co1.card_Co1]
 
 @[expose] noncomputable def co1MatEquiv :
     CFSG.Blueprint.NativeSporadic.Co1 ≃* GA :=

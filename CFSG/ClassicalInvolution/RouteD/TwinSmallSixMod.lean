@@ -187,10 +187,10 @@ theorem false_of_two_linear_pairs_six (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     by_cases hii : i = i'
     · subst hii
       have hkk : k ≠ k' := fun h => hne (by rw [h])
-      exact hypPair_orth_of_mem (planeOf_orth (hpd i) k k' hkk) (hPe i k) (hPf i k) (hPe i k')
+      exact Frame.orth_of_mem (planeOf_orth (hpd i) k k' hkk) (hPe i k) (hPf i k) (hPe i k')
         (hPf i k')
-    · exact hypPair_orth_of_mem (S := negSpace (ι i (planeSide k)))
-        (T := negSpace (ι i' (planeSide k'))) (horth i i' hii _ _)
+    · exact Frame.orth_of_mem (U := negSpace (ι i (planeSide k)))
+        (U' := negSpace (ι i' (planeSide k'))) (horth i i' hii _ _)
         (planeOf_le_negSpace (ι i) k (hPe i k)) (planeOf_le_negSpace (ι i) k (hPf i k))
         (planeOf_le_negSpace (ι i') k' (hPe i' k')) (planeOf_le_negSpace (ι i') k' (hPf i' k'))
   let e : Fin 2 × Fin 3 ≃ Fin 6 := finProdFinEquiv
@@ -261,7 +261,7 @@ theorem hpair_data (hodd : Odd (Nat.card F)) (hdim : 9 ≤ Module.finrank F V)
   · intro v hv w hw
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hv
     have horth := polar_negSpace_eq_zero_of_commutes_adj hodd hi hi' hi₁ cm hadjV.1 hadjV.2.1
-      ((cq.commutes_iff hR₁).mpr (commutes_symm hc)) ((cq.commutes_iff hR₁).mpr (commutes_symm hc'))
+      ((cq.commutes_iff hR₁).mpr (Commutes.symm hc)) ((cq.commutes_iff hR₁).mpr (Commutes.symm hc'))
     rw [polar_add_left, horth.1 a ha w hw, horth.2 b hb w hw, add_zero]
 
 end Pair

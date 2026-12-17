@@ -34,16 +34,6 @@ theorem modelAct_ker {Y : Type*} [Group Y] {K : Subgroup Y} [K.Normal]
     simp only [MulAut.conjNormal_apply, MulAut.one_apply]
     rw [← hxy, mul_inv_cancel_right]
 
-theorem pow_three_mem_range_conj_of_mem_linearAutGroup {F : Type} [Field F]
-    {d : MulAut (projectiveSL 3 F)} (hd : d ∈ linearAutGroup 3 F) :
-    d ^ 3 ∈ (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)).range :=
-  CFSG.RankThree.PartTwo.Sec19.Step196Proof.pow_three_mem_range_conj_of_mem_linearAutGroup hd
-
-theorem pow_three_mem_range_conj_of_mem_psuConj_range {p f : ℕ} {K : Type} [Field K]
-    {h : UnitaryFieldData p f K} {d : MulAut (unitaryPSU h 3)} (hd : d ∈ (psuConj h).range) :
-    d ^ 3 ∈ (MulAut.conj : unitaryPSU h 3 →* MulAut (unitaryPSU h 3)).range :=
-  CFSG.RankThree.PartTwo.Sec19.Step196Proof.pow_three_mem_range_conj_of_mem_psuConj_range h hd
-
 end CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner
 
 end

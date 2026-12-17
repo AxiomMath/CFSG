@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSubflag
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -10,40 +11,6 @@ namespace CFSG.Quasithin.H13.Ch4.T425C27.SL3
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {F : Type} [Field F]
-
-theorem mulVec_three (g : Matrix (Fin 3) (Fin 3) F) (v : Fin 3 → F) (j : Fin 3) :
-    (g *ᵥ v) j = g j 0 * v 0 + g j 1 * v 1 + g j 2 * v 2 := by
-  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-
-theorem mem_stab_one_iff {g : SpecialLinearGroup (Fin 3) F} :
-    g ∈ stabilizer (flagSpace 3 F 1) ↔
-      (g : Matrix (Fin 3) (Fin 3) F) 1 0 = 0 ∧ (g : Matrix (Fin 3) (Fin 3) F) 2 0 = 0 := by
-  constructor
-  · intro hg
-    have he : (Pi.single 0 1 : Fin 3 → F) ∈ flagSpace 3 F 1 := by
-      rw [mem_flagSpace]
-      intro j hj
-      have : j ≠ 0 := fun h => by subst h; simp at hj
-      simp [this]
-    have hm : (g : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single 0 1 ∈ flagSpace 3 F 1 := by
-      rw [← mem_stabilizer.mp hg]
-      exact ⟨_, he, rfl⟩
-    rw [mem_flagSpace] at hm
-    have h1 := hm 1 (by decide)
-    have h2 := hm 2 (by decide)
-    simp [mulVec_three] at h1 h2
-    exact ⟨h1, h2⟩
-  · rintro ⟨h1, h2⟩
-    refine mem_stabilizer_of_map_le ?_
-    rintro _ ⟨v, hv, rfl⟩
-    rw [SetLike.mem_coe, mem_flagSpace] at hv
-    rw [mem_flagSpace]
-    intro j hj
-    rw [mulVecLin_apply, mulVec_three, hv 1 (by decide), hv 2 (by decide)]
-    fin_cases j
-    · simp at hj
-    · simp [h1]
-    · simp [h2]
 
 theorem mem_stab_two_iff {g : SpecialLinearGroup (Fin 3) F} :
     g ∈ stabilizer (flagSpace 3 F 2) ↔
@@ -111,7 +78,7 @@ theorem det_eq_blkTwo {g : Matrix (Fin 3) (Fin 3) F} (hg : g 2 0 = 0 ∧ g 2 1 =
 theorem det_blkOne_ne_zero {g : SpecialLinearGroup (Fin 3) F}
     (hg : g ∈ stabilizer (flagSpace 3 F 1)) : (blkOne (g : Matrix (Fin 3) (Fin 3) F)).det ≠ 0 :=
   fun h0 => by
-    have h := det_eq_blkOne (mem_stab_one_iff.mp hg)
+    have h := det_eq_blkOne (KGL34P.mem_stabilizer_flagSpace_one.mp hg)
     rw [h0, mul_zero] at h
     exact one_ne_zero (g.prop.symm.trans h)
 
@@ -127,7 +94,7 @@ theorem det_blkTwo_ne_zero {g : SpecialLinearGroup (Fin 3) F}
     Matrix (Fin 3) (Fin 3) F)) (det_blkOne_ne_zero x.2)
   map_one' := Units.ext (show blkOne (1 : Matrix (Fin 3) (Fin 3) F) = 1 from
     submatrix_one _ (Fin.succ_injective _))
-  map_mul' x _ := Units.ext (blkOne_mul (mem_stab_one_iff.mp x.2))
+  map_mul' x _ := Units.ext (blkOne_mul (KGL34P.mem_stabilizer_flagSpace_one.mp x.2))
 
 @[expose] noncomputable def rhoTwo : ↥(stabilizer (flagSpace 3 F 2)) →* GL (Fin 2) F where
   toFun x := GeneralLinearGroup.mkOfDetNeZero (blkTwo ((x : SpecialLinearGroup (Fin 3) F) :

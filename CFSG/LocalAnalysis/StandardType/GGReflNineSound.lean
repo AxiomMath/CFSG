@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGReflExtTransport
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallSound
 public import Certificates.Data.CFSGNative.NineAll.Check
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -304,7 +305,7 @@ theorem datum_fix_dot {c : Refl} (hp2 : P0.p ≠ 2) (hc : wfR P0 c = true)
       show (pww2_dotLM P0 (P0.vec c.f)) 0 = 0
       exact map_zero _
     rw [h4] at h3
-    exact CFSG.ReflExt.two_ne_zero_zmod hp2 h3.symm
+    exact two_ne_zero_of_ne_two hp2 h3.symm
   have h5 : P0.dot (P0.vec c.f) (P0.vec P0.x) = 0 := (smul_eq_zero.mp h2).resolve_right hh
   exact (dotv_eq_zero_iff P0 _ _).mpr h5
 
@@ -598,7 +599,7 @@ theorem CtxN.classification
       · have hev : ∀ u, e (P0.vec u) = P0.vec (P0.applyRefl r u) := fun u => by
           rw [Pt.vec_applyRefl]
           exact he (P0.vec u)
-        apply pww2_le_ext_unit P0
+        apply TwoNodeSmall.pff_le_ext_unit P0
         intro j
         show e (γ (P0.vec (P0.unit j))) = γ (e (P0.vec (P0.unit j)))
         rw [hγv, hev, hev, hγv]
@@ -607,7 +608,7 @@ theorem CtxN.classification
               (P0.applyRefl rp.r (P0.applyRefl g (P0.unit j)))) = true := hcent
         have hcj := List.all_eq_true.mp (List.all_eq_true.mp hcent' r hr) j
           (List.mem_range.mpr j.isLt)
-        exact pww2_vec_of_vecEq P0 _ _ hcj
+        exact TwoNodeSmall.pww_vec_of_vecEq P0 _ _ hcj
       · have : e = γ := by
           apply LinearEquiv.ext
           intro w

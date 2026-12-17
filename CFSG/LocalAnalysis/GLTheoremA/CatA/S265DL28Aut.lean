@@ -105,12 +105,6 @@ theorem exists_conj_mem_two_subgroup_S6 (T : Subgroup (MulAut S6)) (hT : IsPGrou
   · rw [show (MulAut.conj s : MulAut S6) = ((k : ↥T) : MulAut S6) from hs]
     exact (k : ↥T).2
 
-private theorem congr_conj' {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (s : X) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext y
-  show e (MulAut.conj s (e.symm y)) = MulAut.conj (e s) y
-  simp [MulAut.conj_apply]
-
 private theorem s265d_isU6two_of_isU6n_one (i : TauCeti.CFSGIndex) (h : S10.isU6n 1 i) : S9.isU6two i := by
   cases i with
   | cyclic p hp => simp [S10.isU6n, onLie] at h

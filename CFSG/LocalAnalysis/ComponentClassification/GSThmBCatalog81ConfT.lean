@@ -107,17 +107,6 @@ theorem comm_of_mem_fixOf (A : gsp 2 K) {Z : StatedSp 2 K} (hZ : Z ∈ fixOf (co
           (Fin 2 ⊕ Fin 2) K)), Units.inv_mul, Matrix.mul_one]
     _ = _ := by rw [h']
 
-theorem mem_fixOf_of_comm (A : gsp 2 K) {Z : StatedSp 2 K}
-    (h : ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
-        ((Z : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
-      ((Z : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
-        ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) :
-    Z ∈ fixOf (conjSp 2 K A) := by
-  show conjSp 2 K A Z = Z
-  apply sp_ext
-  rw [coe_conjSp, Units.val_mul, Units.val_mul, h, Matrix.mul_assoc, Units.mul_inv,
-    Matrix.mul_one]
-
 theorem anti_of_cases {R : Type*} [Ring R] {a t D : R} (hAA : a * a = D)
     (hts : t * t = 1 ∨ t * t = -1) (hc : a * t = t * a ∨ a * t = -(t * a))
     (htype : a * t * (a * t) ≠ -D) (hnot : a * t = t * a → t * t = 1 → False) :
@@ -157,7 +146,7 @@ theorem type_model {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Fi
     proj 2 K T ∉ (fixOf (conjSp 2 K A)).map (proj 2 K) ∧
       ∀ Z ∈ fixOf (conjSp 2 K A), proj 2 K Z * proj 2 K Z = 1 → proj 2 K Z ≠ 1 →
         ∃ g : StatedProj (StatedSp 2 K), g⁻¹ * proj 2 K Z * g = proj 2 K T := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card (odd_card_of_card_eq hp hp2 hK)
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (odd_card_of_card_eq hp hp2 hK)
   have hYc : conjAut 2 K A * MulAut.conj (proj 2 K T) =
       conjAut 2 K (A * ⟨T, statedSp_le_gsp T.2⟩) := by
     rw [map_mul, conjAut_statedSp]

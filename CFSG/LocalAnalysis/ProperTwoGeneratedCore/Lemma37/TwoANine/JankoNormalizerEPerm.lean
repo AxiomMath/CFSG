@@ -25,25 +25,16 @@ theorem mem_normalizer_Ebar {g : alternatingGroup (Fin 9)} (h₁ : g * sbar₁ *
   · exact h₂
   · exact h₃
 
-theorem sbar₁_mem_Ebar : sbar₁ ∈ Ebar :=
-  JankoPerm.gens_subset_Ebar (by simp)
-
-theorem ebar₂_mem_Ebar : ebar₂ ∈ Ebar :=
-  JankoPerm.gens_subset_Ebar (by simp)
-
-theorem ebar₃_mem_Ebar : ebar₃ ∈ Ebar :=
-  JankoPerm.gens_subset_Ebar (by simp)
-
 theorem tbar_mem_normalizer_Ebar : tbar ∈ normalizer (Ebar : Set (alternatingGroup (Fin 9))) := by
   refine mem_normalizer_Ebar ?_ ?_ ?_
   · rw [tbar_conj_sbar₁]
-    exact inv_mem sbar₁_mem_Ebar
+    exact inv_mem JankoPTwoThree.sbar₁_mem_Ebar
   · rw [show tbar * ebar₂ * tbar⁻¹ = ebar₃ from Subtype.ext (show (tbar : Perm (Fin 9)) * ebar₂ *
       (tbar : Perm (Fin 9))⁻¹ = ebar₃ by decide)]
-    exact ebar₃_mem_Ebar
+    exact CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF.ebar₃_mem_Ebar
   · rw [show tbar * ebar₃ * tbar⁻¹ = ebar₂ from Subtype.ext (show (tbar : Perm (Fin 9)) * ebar₃ *
       (tbar : Perm (Fin 9))⁻¹ = ebar₂ by decide)]
-    exact ebar₂_mem_Ebar
+    exact CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF.ebar₂_mem_Ebar
 
 theorem ρbar_conj_sbar₁ : ρbar * sbar₁ * ρbar⁻¹ = ebar₂ :=
   Subtype.ext (show (ρbar : Perm (Fin 9)) * sbar₁ * (ρbar : Perm (Fin 9))⁻¹ = ebar₂ by decide)
@@ -51,13 +42,13 @@ theorem ρbar_conj_sbar₁ : ρbar * sbar₁ * ρbar⁻¹ = ebar₂ :=
 theorem ρbar_mem_normalizer_Ebar : ρbar ∈ normalizer (Ebar : Set (alternatingGroup (Fin 9))) := by
   refine mem_normalizer_Ebar ?_ ?_ ?_
   · rw [ρbar_conj_sbar₁]
-    exact ebar₂_mem_Ebar
+    exact CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF.ebar₂_mem_Ebar
   · rw [show ρbar * ebar₂ * ρbar⁻¹ = ebar₃ from Subtype.ext (show (ρbar : Perm (Fin 9)) * ebar₂ *
       (ρbar : Perm (Fin 9))⁻¹ = ebar₃ by decide)]
-    exact ebar₃_mem_Ebar
+    exact CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF.ebar₃_mem_Ebar
   · rw [show ρbar * ebar₃ * ρbar⁻¹ = sbar₁ from Subtype.ext (show (ρbar : Perm (Fin 9)) * ebar₃ *
       (ρbar : Perm (Fin 9))⁻¹ = sbar₁ by decide)]
-    exact sbar₁_mem_Ebar
+    exact JankoPTwoThree.sbar₁_mem_Ebar
 
 theorem Kbar_le_normalizer_Ebar : Kbar ≤ normalizer (Ebar : Set (alternatingGroup (Fin 9))) := by
   rw [Kbar, closure_le]

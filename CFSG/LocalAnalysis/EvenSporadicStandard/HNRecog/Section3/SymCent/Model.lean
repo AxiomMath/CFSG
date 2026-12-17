@@ -78,7 +78,7 @@ private theorem isConj_prod_of_isConj {ε : Z 2} {σ τ : Sym 6} (h : IsConj σ 
   refine isConj_iff.mpr ⟨(1, c), ?_⟩
   ext <;> simp [hc]
 
-private theorem z2_eq_one_or_gen : ∀ ε : Z 2,
+public theorem z2_eq_one_or_gen : ∀ ε : Z 2,
     ε = 1 ∨ ε = Multiplicative.ofAdd (1 : ZMod 2) := by
   decide
 

@@ -51,8 +51,8 @@ theorem twinStrong3_psl_ne_four {k : ℕ} (hadm : StatedLieAdmissible .PSL k 3 1
   have hk2 : 2 ≤ k := hadm.2.2.1
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hL := fundamentalSubgroups_psl_eq (p := 3) (f := 1) (m := m) (by omega)
   have key : TwinStrong3 (G := SL(m + 1, 𝔽₃))
       (fundamentalSubgroups .PSL (modelUniv .PSL (m + 1) 3 1 Nat.prime_three).D) := by

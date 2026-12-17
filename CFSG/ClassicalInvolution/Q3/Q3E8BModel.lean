@@ -30,7 +30,7 @@ theorem involution_central_fund3 {R : Subgroup (Generic.modelUniv .E7 0 3 1 Nat.
   obtain ⟨e⟩ := nonempty_equiv_sl2_of_mem_fundamentalSubgroups (p := 3) (t := .E7) (n := 0)
     (e := 1) (by norm_num) trivial hadm (by decide) (by decide) hR
   have h2' : (⟨r, hr⟩ : R) = e.symm (-1) :=
-    (orderOf_eq_two_iff_of_equiv_sl2 odd_gf3 e _).mp (by rw [Subgroup.orderOf_mk, h2])
+    (orderOf_eq_two_iff_of_equiv_sl2 Quasithin.Ch3E213M.OLB.odd_card_gf3 e _).mp (by rw [Subgroup.orderOf_mk, h2])
   have hc : (⟨r, hr⟩ : R) ∈ Subgroup.center R := by
     rw [mem_center_iff_of_equiv_sl2 e, h2', MulEquiv.apply_symm_apply]
     exact (mem_center_sl2_iff _).mpr (Or.inr rfl)

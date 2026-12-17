@@ -61,13 +61,6 @@ theorem projectivePointAction_representative (Q : QuadraticForm K (Fin d → K))
       similarityPointAction Q (matrixDerivedInclusion Q A) :=
   projectivePointAction_mk Q A
 
-theorem projectivePointAction_representative_submodule (Q : QuadraticForm K (Fin d → K))
-    (A : matrixDerived Q) (L : Points Q) :
-    (CatalogueBOrthogonalPointData.projectivePointAction Q
-      (matrixProjectiveProjection Q A) L).val =
-        L.val.map (matrixLinearEquiv A.val).toLinearMap :=
-  projectivePointAction_mk_submodule Q A L
-
 theorem orthogonal_original_point_kernel (Q : QuadraticForm K (Fin d → K))
     (hQ : Q.polarBilin.Nondegenerate)
     (hS : ∃ S : Submodule K (Fin d → K),

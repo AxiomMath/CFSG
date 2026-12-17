@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDD
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDAvg
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,26 +15,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_commutator_left [Finite G] (H K : Subgroup G) :
-    H ≤ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  intro a ha
-  apply mem_normalizer_of_conj_mem
-  have hle : ⁅H, K⁆ ≤ (⁅H, K⁆).comap (MulAut.conj a).toMonoidHom := by
-    rw [commutator_le]
-    intro b hb c hc
-    change a * ⁅b, c⁆ * a⁻¹ ∈ ⁅H, K⁆
-    have e : a * ⁅b, c⁆ * a⁻¹ = ⁅a * b, c⁆ * ⁅a, c⁆⁻¹ := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact mul_mem (commutator_mem_commutator (mul_mem ha hb) hc)
-      (inv_mem (commutator_mem_commutator ha hc))
-  exact fun y hy => hle hy
-
-theorem le_normalizer_commutator_right [Finite G] (H K : Subgroup G) :
-    K ≤ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [commutator_comm]
-  exact le_normalizer_commutator_left K H
 
 namespace Hyp
 
@@ -216,7 +200,7 @@ theorem Sig_comm_mod [Finite G] {σ x : G} (hσ : σ ∈ d.Sig) (hx : x ∈ d.D)
     refine ⟨h.withT_A₄_le_D hw, ?_⟩
     have hσw : σ * w = w * σ := by
       have hσc : σ ∈ centralizer ((d.withT d.A₄ : Subgroup G) : Set G) := by
-        refine mem_centralizer_sup hσA ?_
+        refine FeitThompson.mem_centralizer_sup hσA ?_
         rw [mem_centralizer_iff]
         intro g hg
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
@@ -261,7 +245,7 @@ theorem D₄_eq [Finite G] : d.D₄ = ⁅d.Λ, d.D⁆ := by
     intro σ hσ
     have hσX : σ ∈ d.X₄ := CA₄_le_X₄ ⟨h.Sig_le_cent_A₄ hσ, h.L_le_H (h.Sig_le_L hσ)⟩
     refine ⟨hND σ hσX, ?_, fun x hx => h.A₄_le_comm_Λ_D (h.Sig_comm_mod hσ hx)⟩
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     have hle : D₄' ≤ D₄'.comap (MulAut.conj σ).toMonoidHom := by
       rw [hD₄', commutator_le]
       intro l hl x hx
@@ -337,7 +321,7 @@ theorem t_not_mem_D₄ [Finite G] : d.t ∉ d.D₄ := by
           exact ⟨p⁻¹, inv_mem hp, h.crossed_U₄_inv (h.D_le_U₄ (hCD hp))⟩ }
     have horb : (fun x => x * a₀ * x⁻¹) '' (d.X₁ : Set G) ⊆ R := by
       rintro _ ⟨x, hx, rfl⟩
-      refine ⟨x * d₀ * x⁻¹, mem_sup_right (subset_closure ((hSmem _).mpr ⟨x, hx, rfl⟩)), ?_⟩
+      refine ⟨x * d₀ * x⁻¹, Subgroup.mem_sup_right (subset_closure ((hSmem _).mpr ⟨x, hx, rfl⟩)), ?_⟩
       have hxt : x * d.t = d.t * x := h.comm_of_mem_L (h.Λ_le_L (h.X₁_le_Λ hx))
       rw [crossed_conj hxt, hd₀t, mul_assoc _ d.t d.t, h.t_sq, mul_one]
     intro a ha
@@ -361,12 +345,12 @@ theorem t_not_mem_D₄ [Finite G] : d.t ∉ d.D₄ := by
     have hle : C ≤ C.comap (MulAut.conj d.t).toMonoidHom := by
       refine sup_le (fun a ha => ?_) ((closure_le _).mpr fun s hs => ?_)
       · change d.t * a * d.t⁻¹ ∈ C
-        exact mem_sup_left ((mem_normalizer_iff.mp (h.X₄_le_normalizer_A₄ h.t_mem_X₄) a).mp ha)
+        exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp (h.X₄_le_normalizer_A₄ h.t_mem_X₄) a).mp ha)
       · change d.t * s * d.t⁻¹ ∈ C
         have e : d.t * s * d.t⁻¹ = s * (s⁻¹ * d.t * s * d.t) := by rw [h.t_inv]; group
         rw [e]
-        exact mul_mem (mem_sup_right (subset_closure hs))
-          (mem_sup_left (h.crossed_X₄ (D_le_X₄ (hSD s hs))))
+        exact mul_mem (Subgroup.mem_sup_right (subset_closure hs))
+          (Subgroup.mem_sup_left (h.crossed_X₄ (D_le_X₄ (hSD s hs))))
     intro c hc
     have := hle hc
     simpa [h.t_inv] using this
@@ -384,7 +368,7 @@ theorem t_not_mem_D₄ [Finite G] : d.t ∉ d.D₄ := by
         _ = x * (x⁻¹ * d.t * x) * c⁻¹ := by rw [e1]
         _ = d.t * (x * c⁻¹) := by group
     rcases (h.mem_withT_iff h.A₄_le_L).mp hxc with ha | ha
-    · exact absurd (by simpa using mul_mem (mem_sup_left ha : x * c⁻¹ ∈ C) hc) hxC
+    · exact absurd (by simpa using mul_mem (Subgroup.mem_sup_left ha : x * c⁻¹ ∈ C) hc) hxC
     · have hat : (x * c⁻¹ * d.t) * d.t = d.t * (x * c⁻¹ * d.t) :=
         h.comm_of_mem_L (h.A₄_le_L ha)
       have e : d.t * x = (x * c⁻¹ * d.t) * c := by
@@ -394,7 +378,7 @@ theorem t_not_mem_D₄ [Finite G] : d.t ∉ d.D₄ := by
           _ = (x * c⁻¹ * d.t) * (d.t * d.t) * c := by rw [← hat]; group
           _ = (x * c⁻¹ * d.t) * c := by rw [h.t_sq, mul_one]
       rw [e]
-      exact mul_mem (mem_sup_left ha) hc
+      exact mul_mem (Subgroup.mem_sup_left ha) hc
   let f₀ : G → ZMod 2 := fun x => if x ∈ C then 0 else 1
   have hf₀ : ∀ x ∈ d.D, ∀ y ∈ d.D, f₀ (x * y) = f₀ x + f₀ y := by
     intro x hx y hy
@@ -417,15 +401,15 @@ theorem t_not_mem_D₄ [Finite G] : d.t ∉ d.D₄ := by
   have hf₀X₁ : ∀ p ∈ d.X₁, ∀ x ∈ d.D, f₀ (p⁻¹ * x * p) = f₀ x := by
     intro p hp x _
     have hpC : p⁻¹ ∈ normalizer (C : Set G) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       have hle : C ≤ C.comap (MulAut.conj p⁻¹).toMonoidHom := by
         refine sup_le (fun a ha => ?_) ((closure_le _).mpr fun s hs => ?_)
         · change p⁻¹ * a * p⁻¹⁻¹ ∈ C
-          exact mem_sup_left ((mem_normalizer_iff.mp
+          exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp
             (h.X₄_le_normalizer_A₄ (inv_mem (hX₁X p hp))) a).mp ha)
         · change p⁻¹ * s * p⁻¹⁻¹ ∈ C
           obtain ⟨x, hx, rfl⟩ := (hSmem s).mp hs
-          refine mem_sup_right (subset_closure ((hSmem _).mpr ⟨p⁻¹ * x, mul_mem (inv_mem hp) hx,
+          refine Subgroup.mem_sup_right (subset_closure ((hSmem _).mpr ⟨p⁻¹ * x, mul_mem (inv_mem hp) hx,
             by group⟩))
       exact fun c hc => hle hc
     have hiff : p⁻¹ * x * p ∈ C ↔ x ∈ C := by
@@ -618,7 +602,7 @@ theorem D₄_comm [Finite G] {x y : G} (hx : x ∈ d.D₄) (hy : y ∈ d.D₄) :
 
 theorem D_le_normalizer_D₄ [Finite G] : d.D ≤ normalizer (d.D₄ : Set G) := by
   intro x hx
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro z hz
   have e : x * z * x⁻¹ = (x * z * x⁻¹ * z⁻¹) * z := by group
   rw [e]
@@ -633,7 +617,7 @@ theorem X₄_le_normalizer_D₄ [Finite G] : d.X₄ ≤ normalizer (d.D₄ : Set
   have hyA := h.X₄_le_normalizer_A₃ hyX
   have hyD := h.X₄_le_normalizer_D hyX
   have hyN : y ∈ normalizer (d.D₄ : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     have hle : d.D₄ ≤ d.D₄.comap (MulAut.conj y).toMonoidHom := by
       rw [Data.D₄, commutator_le]
       intro n hn z hz

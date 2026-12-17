@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2aE
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146CoverA
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -77,18 +78,11 @@ section Levi
 
 variable {F : Type} [Field F] [Finite F] {m : ℕ}
 
-omit [Field F] in
-theorem exists_four (hm : 2 ≤ m) (hF : Nat.card F = 2 ^ m) : ∃ s : Finset F, s.card = 4 := by
-  refine CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four ?_
-  rw [hF]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-
 theorem normal_pGroup_le_ker (hm : 2 ≤ m) (hF : Nat.card F = 2 ^ m) {Y : Type*} [Group Y]
     (ψ : Y →* SL(2, F)) (hψ : Function.Surjective ψ) {V : Subgroup Y} [V.Normal]
     (hV : IsPGroup 2 V) : V ≤ ψ.ker := by
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
-  have hK4 := exists_four hm hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
+  have hK4 := H13.NQCat.exists_finset_card_four_of_card hm hF
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hs := CFSG.QuasithinUnique.Vol2Native.A312L.sl2_isSimple hK4
   have hnab := CFSG.QuasithinUnique.Vol2Native.A312L.sl2_nonabelian hK4

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGIndepFixLineStep2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,15 +11,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l6ks_two_ne_zero {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h0
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h0
-  have hp2 : p = 2 := by
-    have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-    have hge : 2 ≤ p := (Fact.out : p.Prime).two_le
-    omega
-  exact hp hp2
-
 private noncomputable def l6ks_neg {p : ℕ} [Fact p.Prime] (M : Type*) [AddCommGroup M]
     [Module (ZMod p) M] : M ≃ₗ[ZMod p] M where
   toFun := fun v => -v
@@ -27,11 +19,6 @@ private noncomputable def l6ks_neg {p : ℕ} [Fact p.Prime] (M : Type*) [AddComm
   map_smul' := by intro c v; simp
   left_inv := by intro v; simp
   right_inv := by intro v; simp
-
-private lemma l6ks_restrict_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (T : Submodule (ZMod p) V) (g : ↥(ggLinStab T)) (v : ↥T) :
-    (((ggLinRestrictHom T g) v : ↥T) : V) = (g : V ≃ₗ[ZMod p] V) (v : V) := by
-  simp [ggLinRestrictHom, LinearEquiv.ofSubmodules_apply]
 
 theorem ggFixLine_not_slpm {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {ι : Type} {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
@@ -143,7 +130,7 @@ theorem ggFixLine_not_slpm {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V
   have hR_apply : ∀ (a : ↥A) (y : ↥T),
       (a : V ≃ₗ[ZMod p] V) (y : V) = (((R a) y : ↥T) : V) := by
     intro a y
-    have hh := l6ks_restrict_apply (V := V) T
+    have hh := l6f2_restrict_apply (V := V) T
       (Subgroup.inclusion (ggFixLine_A_le_stab S) a) y
     simpa [R, Subgroup.coe_inclusion] using hh.symm
   have hT_apply : ∀ (a : ↥A) (y : V), (a : V ≃ₗ[ZMod p] V) y - y ∈ T := by
@@ -193,7 +180,7 @@ theorem ggFixLine_not_slpm {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V
         obtain ⟨e', he'⟩ := hex
         have hmem : (uhat : V ≃ₗ[ZMod p] V) e' - e' ∈ T := hT_apply uhat e'
         have hσmem : (shat : V ≃ₗ[ZMod p] V) e' - e' ∈ T := hT_apply shat e'
-        have h2p : (2 : ZMod p) ≠ 0 := l6ks_two_ne_zero S.odd
+        have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two S.odd
         have htwo : (2 : ZMod p)⁻¹ + (2 : ZMod p)⁻¹ = 1 := by
           rw [← two_mul, mul_inv_cancel₀ h2p]
         let e'' : V := (2 : ZMod p)⁻¹ • (e' + (shat : V ≃ₗ[ZMod p] V) e')

@@ -15,11 +15,11 @@ theorem oneCompFor_famAlt7 : OneCompFor (FamAlt 7) :=
   oneCompFor_of_simple_quot (P := fun X _ => Nonempty (X ≃* alternatingGroup (Fin 7)))
     (fun _ _ _ _ e ⟨e'⟩ => ⟨e.trans e'⟩) (fun _ _ h => h)
     (fun _ _ _ _ _ _ _ _ hG hP =>
-      CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.case34_A7 hG hP)
+      Background.Harris.IrreducibleModulesAndBounds.Case34A7.case34_A7 hG hP)
 
 theorem oneCompFor_famHat_A7 : OneCompFor (FamHat (alternatingGroup (Fin 7))) := by
   rintro V _ _ _ Γ A L m hs ⟨-, -, -, hM⟩
-  exact CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.case34_A7
+  exact Background.Harris.IrreducibleModulesAndBounds.Case34A7.case34_A7
     (OneCompSetting.toG93Hyp hs) hM
 
 theorem oneCompFor_famSpor_M12 :

@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicExcW
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCensus
 public import CFSG.Monster.Code.Weights
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -35,10 +36,6 @@ theorem nodes_ok : ∀ i < u42Nodes.size, nodeF i = true := by
     exact List.all_eq_true.1 (nodes_c (i / 20) hk) i (List.mem_range'_1.2 ⟨by omega, by omega⟩)
   · exact List.all_eq_true.1 kNt i (List.mem_range'_1.2 ⟨h, by omega⟩)
 
-theorem getElem!_map_lt {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {k : Nat} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos a k hk]
-
 theorem u42_ok : ∃ (sG roots : Array ℕ) (nodes : Array NodeP) (cS : ArrCertP)
     (wcs : Array (Array ArrCertP)), u42CheckW sG roots nodes cS wcs = true := by
   have hin : ∀ P, canon1 45 6 P = true → pvalid 45 6 P = true →
@@ -60,7 +57,7 @@ theorem u42_ok : ∃ (sG roots : Array ℕ) (nodes : Array NodeP) (cS : ArrCertP
     have h := List.all_eq_true.1 kG k (List.mem_range.2 hk)
     simp only [Bool.and_eq_true] at h
     obtain ⟨⟨⟨⟨hc1, hv1⟩, hc2⟩, hv2⟩, hor⟩ := h
-    rw [getElem!_map_lt _ _ hk, ← unpackP_pc (by norm_num) (by norm_num) kF, ← inP_eq hc1 hv1,
+    rw [CFSG.getElem!_map_lt _ _ hk, ← unpackP_pc (by norm_num) (by norm_num) kF, ← inP_eq hc1 hv1,
       ← inP_eq hc2 hv2]
     exact hor
   · simp only [ArrCertP.toMain, Array.size_map]

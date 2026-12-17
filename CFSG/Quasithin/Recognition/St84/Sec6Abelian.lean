@@ -7,6 +7,8 @@ public import TauCeti.Algebra.Group.Subgroup.ModularLaw
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Syl
 
 import CFSG.Quasithin.Recognition.St84.Gen.PushZL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -72,29 +74,6 @@ private theorem conjSub_sqClosure (g : G) (A : Subgroup G) :
       exact ⟨a ^ 2, ⟨a, ha, rfl⟩, map_pow (MulAut.conj g).toMonoidHom a 2⟩
   rw [sqClosure, conjSub, MonoidHom.map_closure, hS, sqClosure]
 
-private theorem sqClosure_eq_bot_iff {A : Subgroup G} :
-    sqClosure A = ⊥ ↔ ∀ x ∈ A, x ^ 2 = 1 := by
-  constructor
-  · intro h x hx
-    have hmem : x ^ 2 ∈ sqClosure A := Subgroup.subset_closure ⟨x, hx, rfl⟩
-    rwa [h, Subgroup.mem_bot] at hmem
-  · intro h
-    refine le_antisymm ?_ bot_le
-    rw [sqClosure, Subgroup.closure_le]
-    rintro x ⟨a, ha, rfl⟩
-    exact Subgroup.mem_bot.mpr (h a ha)
-
-private theorem isElemAbelian_of_sqClosure_eq_bot {A : Subgroup G}
-    (h : sqClosure A = ⊥) : IsElemAbelian 2 A := by
-  have hsq := sqClosure_eq_bot_iff.mp h
-  exact ⟨⟨⟨fun a b => (Commute.of_orderOf_dvd_two
-    (fun g : A => orderOf_dvd_of_pow_eq_one (Subtype.ext (hsq g g.2))) a b).eq⟩⟩, hsq⟩
-
-private theorem sqClosure_mono {A B : Subgroup G} (h : A ≤ B) : sqClosure A ≤ sqClosure B := by
-  rw [sqClosure, sqClosure, Subgroup.closure_le]
-  rintro x ⟨a, ha, rfl⟩
-  exact Subgroup.subset_closure ⟨a, h ha, rfl⟩
-
 private theorem noCharNormal_Lst {U : Subgroup G} (hU : X.IsSKMax U)
     (hP : X.skP U ≠ ⊥ ∨ 2 ≤ X.n 0) :
     NoCharNormal (X.skP U) (X.Lst U 0) :=
@@ -124,7 +103,7 @@ private theorem normGi_le_normalizer_Yst (U : Subgroup G) (i : ℤ) :
 private theorem normGi_le_normalizer_commutator (U : Subgroup G) :
     X.normGi U 0 ≤
       Subgroup.normalizer ((⁅X.E U 0, X.Yst U 0⁆ : Subgroup G) : Set G) :=
-  CFSG.Quasithin.D14.le_normalizer_commutator (X.normGi_le_normalizer_E U 0)
+  LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (X.normGi_le_normalizer_E U 0)
     (X.normGi_le_normalizer_Yst U 0)
 
 private theorem commutator_E_Yst_le_E (U : Subgroup G) :
@@ -253,12 +232,12 @@ theorem commutator_le_centerOf_E {U : Subgroup G} (hU : X.IsSKMax U)
     obtain ⟨e⟩ := X.isL2Quot_Lst hU.1 hP'
     exact ⟨(CFSG.Quasithin.F112R.oTwoQuotCongr (Subgroup.topEquiv (G := ↥L))).trans e⟩
   have hPsyl : IsSylowTwoOf (P.subgroupOf L) ⊤ :=
-    CFSG.Quasithin.X1512.sylow_subgroupOf_top (X.isSylowTwoOf_skP_Lst hU.1)
+    AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf (X.isSylowTwoOf_skP_Lst hU.1)
   have hnc : NoCharNormal (P.subgroupOf L) ⊤ :=
     CFSG.Quasithin.F53Push.noCharNormal_subgroupOf hPL (noCharNormal_Lst X hU hP)
   have hbaum := baumannC_pushZ_L2 hn hchar hquot hPsyl hnc
   have hEtop : pCoreOf 2 (⊤ : Subgroup ↥L) = E.subgroupOf L := by
-    rw [CFSG.Quasithin.F53Push.pCoreOf_top_eq, ← CFSG.openPCoreOf_subgroupOf 2 L, hEpc]
+    rw [ASVolI.burnsideB2d_pCoreOf_top, ← CFSG.openPCoreOf_subgroupOf 2 L, hEpc]
   have hYtop : pResidualOf 2 (⊤ : Subgroup ↥L) = Y.subgroupOf L := by
     rw [CFSG.GroupTheory.pResidualOf_top_eq_subgroupOf]
     rfl
@@ -274,30 +253,12 @@ theorem commutator_le_centerOf_E {U : Subgroup G} (hU : X.IsSKMax U)
     exact Subgroup.map_mono (f := L.subtype) (show ⁅pCoreOf 2 ⊤, pResidualOf 2 ⊤⁆ ≤ _ from hbaum)
   have hW := pushZ_le_centerOf_pCoreOf hchar hPsyl
   have hcenter : (centerOf (pCoreOf 2 (⊤ : Subgroup ↥L))).map L.subtype = centerOf E := by
-    rw [centerOf, hEtop, CFSG.Quasithin.C58.map_inf_centralizer_of_injective L.subtype_injective,
+    rw [centerOf, hEtop, SignalizerFunctorTheorem.Quadratic.lift_map_inf_centralizer L.subtype_injective,
       hEtop', centerOf]
   refine ⟨hVle.trans ?_, IsElemAbelian.mono (hW.2.map L.subtype) hVle⟩
   rw [← hcenter]
   exact Subgroup.map_mono (f := L.subtype)
     (show pushZ (⊤ : Subgroup ↥L) (P.subgroupOf L) ≤ centerOf (pCoreOf 2 ⊤) from hW.1)
-
-private theorem cj_conjJoin_le_of_le {H Z : Subgroup G} {g : G}
-    (hH : CFSG.Quasithin.F53Push.cj g H ≤ H) (hZ : CFSG.Quasithin.F53Push.cj g Z ≤ Z) :
-    CFSG.Quasithin.F53Push.cj g (CFSG.Quasithin.F53Push.conjJoin H Z) ≤
-      CFSG.Quasithin.F53Push.conjJoin H Z := by
-  rw [CFSG.Quasithin.F53Push.cj, Subgroup.map_le_iff_le_comap]
-  refine CFSG.Quasithin.F53Push.conjJoin_le fun h hh => ?_
-  rintro _ ⟨z, hz, rfl⟩
-  rw [Subgroup.mem_comap]
-  have hgh : g * h * g⁻¹ ∈ H := hH (Subgroup.mem_map_of_mem _ hh)
-  have hgz : g * z * g⁻¹ ∈ Z := hZ (Subgroup.mem_map_of_mem _ hz)
-  have hmem := CFSG.Quasithin.F53Push.cj_le_conjJoin (J := Z) hgh
-    (Subgroup.mem_map_of_mem (MulAut.conj (g * h * g⁻¹)).toMonoidHom hgz)
-  show g * (h * z * h⁻¹) * g⁻¹ ∈ CFSG.Quasithin.F53Push.conjJoin H Z
-  convert hmem using 1
-  show g * (h * z * h⁻¹) * g⁻¹ =
-    g * h * g⁻¹ * (g * z * g⁻¹) * (g * h * g⁻¹)⁻¹
-  group
 
 private theorem cj_closure_t'_K_skP {U : Subgroup G} (_hU : X.IsSK U) {t t' : G}
     (ht : t ∈ X.normGi U 1 ⊓ Subgroup.normalizer (X.K : Set G))
@@ -345,39 +306,6 @@ private theorem closure_t'_K_skP_le_normalizer {U : Subgroup G} (hU : X.IsSK U)
     rwa [hx]
   · exact ((hU.K_le_normGi 0).trans (X.normGi_le_normalizer_E U 0)) hx
   · exact (X.normGi_le_normalizer_E U 0) (hPM0 hx)
-
-private theorem cj_sup_cj_eq {V : Subgroup G} {t : G}
-    (hV : t * t ∈ Subgroup.normalizer (V : Set G)) :
-    CFSG.Quasithin.F53Push.cj t (V ⊔ CFSG.Quasithin.F53Push.cj t V) =
-      V ⊔ CFSG.Quasithin.F53Push.cj t V := by
-  have h2 : (CFSG.Quasithin.F53Push.cj t V).map (MulAut.conj t).toMonoidHom = V := by
-    change CFSG.Quasithin.F53Push.cj t (CFSG.Quasithin.F53Push.cj t V) = V
-    rw [CFSG.Quasithin.F53Push.cj_cj,
-      CFSG.Quasithin.F53Push.cj_eq_of_mem_normalizer hV]
-  change (V ⊔ CFSG.Quasithin.F53Push.cj t V).map (MulAut.conj t).toMonoidHom =
-    V ⊔ CFSG.Quasithin.F53Push.cj t V
-  rw [Subgroup.map_sup, h2]
-  change CFSG.Quasithin.F53Push.cj t V ⊔ V = V ⊔ CFSG.Quasithin.F53Push.cj t V
-  rw [sup_comm]
-
-private theorem mem_normalizer_conjJoin_of_cj {H Z : Subgroup G} {t : G}
-    (hHnR : H ≤ Subgroup.normalizer
-      (CFSG.Quasithin.F53Push.conjJoin H Z : Set G))
-    (hctH : CFSG.Quasithin.F53Push.cj t H ≤ H)
-    (hZfix : CFSG.Quasithin.F53Push.cj t Z = Z) (ht2 : t ^ 2 ∈ H) :
-    t ∈ Subgroup.normalizer
-      (CFSG.Quasithin.F53Push.conjJoin H Z : Set G) := by
-  set R : Subgroup G := CFSG.Quasithin.F53Push.conjJoin H Z with hRdef
-  have hctR : CFSG.Quasithin.F53Push.cj t R ≤ R := by
-    simpa [hRdef] using cj_conjJoin_le_of_le hctH (le_of_eq hZfix)
-  have hqN : (t ^ 2)⁻¹ ∈ Subgroup.normalizer (R : Set G) :=
-    (Subgroup.normalizer (R : Set G)).inv_mem (by rw [hRdef]; exact hHnR ht2)
-  have hctinvR : CFSG.Quasithin.F53Push.cj t⁻¹ R ≤ R := by
-    have htinv : t⁻¹ = t * (t ^ 2)⁻¹ := by group
-    rw [htinv, ← CFSG.Quasithin.F53Push.cj_cj,
-      CFSG.Quasithin.F53Push.cj_eq_of_mem_normalizer hqN]
-    exact hctR
-  simpa [hRdef] using F7.mem_normalizer_of_conj_le hctR hctinvR
 
 theorem not_commutator_le_E_two {U : Subgroup G} (hU : X.IsSKMax U)
     (hP : X.skP U ≠ ⊥ ∨ 2 ≤ X.n 0) (hV : ⁅X.E U 0, X.Yst U 0⁆ ≠ ⊥) :
@@ -442,29 +370,6 @@ theorem not_commutator_le_E_two {U : Subgroup G} (hU : X.IsSKMax U)
   exact ht'M0 (X.mem_normGi_zero_of_le_normalizer hU hRne (hRE.trans hEP) hM0nR
     htM1 ht02 htN (hHnR ht'H) ht'G0)
 
-private theorem sqClosure_sup_eq_right_of_central {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.centralizer (K : Set G)) (hH : sqClosure H = ⊥) :
-    sqClosure (H ⊔ K) = sqClosure K := by
-  refine le_antisymm ?_ (sqClosure_mono le_sup_right)
-  rw [sqClosure, Subgroup.closure_le]
-  rintro x ⟨a, ha, rfl⟩
-  have ha' : a ∈ ((H ⊔ K : Subgroup G) : Set G) := ha
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right H K
-    (hHK.trans (Subgroup.centralizer_le_normalizer _))] at ha'
-  obtain ⟨h, hh, k, hk, rfl⟩ := Set.mem_mul.mp ha'
-  have hcomm : k * h = h * k := Subgroup.mem_centralizer_iff.mp (hHK hh) k hk
-  have hh2 : h * h = 1 := by
-    have := sqClosure_eq_bot_iff.mp hH h hh
-    simpa [pow_two] using this
-  have hsq : (h * k) ^ 2 = k * k := by
-    rw [pow_two]
-    calc (h * k) * (h * k) = h * (k * h) * k := by group
-      _ = h * (h * k) * k := by rw [hcomm]
-      _ = (h * h) * (k * k) := by group
-      _ = k * k := by rw [hh2, one_mul]
-  rw [hsq]
-  exact Subgroup.subset_closure ⟨k, hk, by rw [pow_two]⟩
-
 private theorem skP_eq_sup_commutator_E2 {U : Subgroup G} (hU : X.IsSKMax U)
     (hP : X.skP U ≠ ⊥ ∨ 2 ≤ X.n 0) (hV : ⁅X.E U 0, X.Yst U 0⁆ ≠ ⊥) :
     X.skP U = ⁅X.E U 0, X.Yst U 0⁆ ⊔ X.E U 2 := by
@@ -486,7 +391,7 @@ private theorem skP_eq_sup_commutator_E2 {U : Subgroup G} (hU : X.IsSKMax U)
   have hK_E2 : X.K ≤ Subgroup.normalizer (E2 : Set G) :=
     (hU.1.K_le_normGi 2).trans hE2N
   have hK_A : X.K ≤ Subgroup.normalizer (V ⊔ E2 : Subgroup G) :=
-    CFSG.Quasithin.D14.le_normalizer_sup hK_V hK_E2
+    le_normalizer_sup' hK_V hK_E2
   have hA : V ⊔ E2 ≤ P := sup_le (hVE.trans hEP) hE2P
   have hneA : ¬ V ⊔ E2 ≤ E2 := fun h =>
     not_commutator_le_E_two X hU hP hV (le_trans le_sup_left h)

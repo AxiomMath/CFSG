@@ -13,12 +13,6 @@ namespace BK4
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem g2Act_tL_sub (s : F) (w : Ix3 → F) :
-    g2Act (G2Q8.tL s) w - w = q6 (s * w (.inl 2)) 0 0 0 0 (s * w (.inr 0)) := by
-  conv_lhs => rw [q6_eta w, G2Q8.g2Act_tL]
-  funext k
-  rcases k with k | k <;> fin_cases k <;> simp [q6]
-
 theorem tL_mem_U0 (s : F) : G2Q8.tL s ∈ G2Q8.U0 F := by
   intro h w hw
   rw [g2Act_tL_sub]
@@ -56,16 +50,6 @@ theorem mem_stabQ_two_of_comm {s : F} (hs : s ≠ 0) {n : ↥(cayleyGroup F)}
   refine G2Q8.mem_stabQ.mpr fun w => ⟨key n hn w, fun hw => ?_⟩
   have := key n⁻¹ hn' _ hw
   rwa [G2Q8.g2Act_inv_apply] at this
-
-theorem polarQ_g2Act_eq_zero {S : Submodule F (Ix3 → F)} {g : ↥(cayleyGroup F)}
-    (hg : g ∈ G2Q8.stabQ S) {x : Ix3 → F} (hx : ∀ y ∈ S, G2Q8.polarQ x y = 0) :
-    ∀ y ∈ S, G2Q8.polarQ (g2Act g x) y = 0 := by
-  intro y hy
-  have h1 : g2Act g⁻¹ y ∈ S := by
-    rw [G2Q8.mem_stabQ.mp hg, G2Q8.g2Act_apply_inv]
-    exact hy
-  rw [← G2Q8.g2Act_apply_inv g y, G2Q8.polarQ_g2Act]
-  exact hx _ h1
 
 omit [CharP F 2] in
 theorem perp_four_iff (x : Ix3 → F) :
@@ -117,16 +101,16 @@ theorem mem_stabQ_two_of_four {g : ↥(cayleyGroup F)} (hg : g ∈ G2Q8.stabQ (G
     g ∈ G2Q8.stabQ (G2Q8.stdF F 2) := by
   have hg' := (G2Q8.stabQ (G2Q8.stdF F 4)).inv_mem hg
   refine G2Q8.mem_stabQ.mpr fun w => ⟨fun hw => ?_, fun hw => ?_⟩
-  · exact (perp_four_iff _).mp (polarQ_g2Act_eq_zero hg ((perp_four_iff w).mpr hw))
-  · have := (perp_four_iff _).mp (polarQ_g2Act_eq_zero hg' ((perp_four_iff _).mpr hw))
+  · exact (perp_four_iff _).mp (K5.polarQ_maps hg ((perp_four_iff w).mpr hw))
+  · have := (perp_four_iff _).mp (K5.polarQ_maps hg' ((perp_four_iff _).mpr hw))
     rwa [G2Q8.g2Act_inv_apply] at this
 
 theorem mem_stabQ_one_of_five {g : ↥(cayleyGroup F)} (hg : g ∈ G2Q8.stabQ (G2Q8.stdF F 5)) :
     g ∈ G2Q8.stabQ (G2Q8.stdF F 1) := by
   have hg' := (G2Q8.stabQ (G2Q8.stdF F 5)).inv_mem hg
   refine G2Q8.mem_stabQ.mpr fun w => ⟨fun hw => ?_, fun hw => ?_⟩
-  · exact (perp_five_iff _).mp (polarQ_g2Act_eq_zero hg ((perp_five_iff w).mpr hw))
-  · have := (perp_five_iff _).mp (polarQ_g2Act_eq_zero hg' ((perp_five_iff _).mpr hw))
+  · exact (perp_five_iff _).mp (K5.polarQ_maps hg ((perp_five_iff w).mpr hw))
+  · have := (perp_five_iff _).mp (K5.polarQ_maps hg' ((perp_five_iff _).mpr hw))
     rwa [G2Q8.g2Act_inv_apply] at this
 
 theorem stabQ_stdF_le {h : ℕ} (h1 : 1 ≤ h) (h5 : h ≤ 5) :
@@ -150,11 +134,11 @@ theorem eq_one_of_comm_U0 [Finite F] {n : ↥(cayleyGroup F)} {k : ℕ} (hk : Od
   let N : (Ix3 → F) →ₗ[F] (Ix3 → F) :=
     { toFun := fun w => g2Act n w - c • w
       map_add' := fun a b => by rw [map_add, smul_add]; abel
-      map_smul' := fun a w => by rw [G2Q8.g2Act_smul, smul_sub, smul_comm]; rfl }
+      map_smul' := fun a w => by rw [JonesParshall.g2Act_smul, smul_sub, smul_comm]; rfl }
   have hN : ∀ w, N w = g2Act n w - c • w := fun w => rfl
   have hNu : ∀ u ∈ G2Q8.U0 F, ∀ w, N (g2Act u w) = g2Act u (N w) := by
     intro u hu w
-    rw [hN, hN, map_sub, G2Q8.g2Act_smul, hcomm u hu]
+    rw [hN, hN, map_sub, JonesParshall.g2Act_smul, hcomm u hu]
   have hker : G2Q8.U0Stable (LinearMap.ker N) := by
     intro u hu w hw
     rw [LinearMap.mem_ker] at hw ⊢
@@ -208,8 +192,8 @@ theorem eq_one_of_comm_U0 [Finite F] {n : ↥(cayleyGroup F)} {k : ℕ} (hk : Od
       induction j with
       | zero => rw [zero_add, pow_one, hn1]; simp
       | succ j ih =>
-        rw [pow_succ' n (j + 1), G2Q8.g2Act_mul_apply, ih, map_add, G2Q8.g2Act_smul,
-          G2Q8.g2Act_smul, hn1, hn2, smul_add, smul_smul, smul_smul, add_assoc, ← add_smul]
+        rw [pow_succ' n (j + 1), G2Q8.g2Act_mul_apply, ih, map_add, JonesParshall.g2Act_smul,
+          JonesParshall.g2Act_smul, hn1, hn2, smul_add, smul_smul, smul_smul, add_assoc, ← add_smul]
         have e1 : c ^ (j + 1) * c = c ^ (j + 1 + 1) := by ring
         have e2 : c ^ (j + 1) + ((j : F) + 1) * c ^ j * c =
             (((j + 1 : ℕ) : F) + 1) * c ^ (j + 1) := by push_cast; ring

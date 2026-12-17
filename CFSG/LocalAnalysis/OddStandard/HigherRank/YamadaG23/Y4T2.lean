@@ -69,21 +69,6 @@ theorem y4_exists_psi (c : Ctx4 s e) :
   · rw [← h]; exact hwz
 
 
-theorem y4_mem_normalizer_of_conj_mem {H : Subgroup G} {x : G}
-    (h : ∀ u ∈ H, x * u * x⁻¹ ∈ H) : x ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  let f : H → H := fun u => ⟨x * u * x⁻¹, h u u.2⟩
-  have hf : Function.Injective f := by
-    intro u v huv
-    have h1 : x * (u : G) * x⁻¹ = x * (v : G) * x⁻¹ := congrArg Subtype.val huv
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨u, hu⟩ := Finite.injective_iff_surjective.mp hf ⟨x * y * x⁻¹, hy⟩
-  have h1 : x * (u : G) * x⁻¹ = x * y * x⁻¹ := congrArg Subtype.val hu
-  have h2 : (u : G) = y := by simpa using h1
-  exact h2 ▸ u.2
-
 theorem y4_z_mem_T2 (s : Setting3 G L) : s.fr.z ∈ s.T₂ := y4_T_le_T2 s (s3_z_mem_T s)
 
 theorem y4_t_mem_T2 (s : Setting3 G L) : s.t ∈ s.T₂ := y4_T_le_T2 s (s3_t_mem_T s)
@@ -119,10 +104,6 @@ theorem y4_comm_t_mem_V (c : Ctx4 s e) {x : G} (hx : x ∈ s.C₂) : ⁅x, s.t�
     rw [hf ⟨x, hx⟩, commutatorElement_def]
   rw [← h]
   exact (f ⟨x, hx⟩).2
-
-omit [Finite G] in
-theorem y4_conj_t (x : G) (t : G) : x * t * x⁻¹ = ⁅x, t⁆ * t := by
-  rw [commutatorElement_def]; group
 
 theorem y4_w_mem_V (c : Ctx4 s e) : s.fr.b₁ * s.fr.b₂ ∈ cen s.fr.B := by
   rw [y4_cenB_eq c]; exact Subgroup.subset_closure (by simp)

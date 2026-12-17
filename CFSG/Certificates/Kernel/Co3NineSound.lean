@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Co3Nine.Defs
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import CFSG.Certificates.NativeSetOrbit
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -19,15 +21,6 @@ open scoped Pointwise
   (w.map (gL m)).prod
 
 @[expose] def Letters (w : List Nat) : Prop := ∀ l ∈ w, 0 < l ∧ l < 15
-
-theorem strictN_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem nb {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
 
 theorem wP_mem {m : Nat → Equiv.Perm (Fin 276)} {H : Subgroup (Equiv.Perm (Fin 276))}
     (hm : ∀ j < 7, m j ∈ H) : ∀ w : List Nat, Letters w → wP m w ∈ H
@@ -113,7 +106,7 @@ theorem walk_eq (hS : ∀ j < 7, PRep 276 9 (S j) (m j) ∧ PRep 276 9 (SI j) (m
     have ih := walk_eq hS w (fun l' hl' => h l' (List.mem_cons_of_mem _ hl')) x
     obtain ⟨h0, h15⟩ := h l List.mem_cons_self
     change strictN (walkK S SI w x) (fun q => imK (ltK S SI l) q) = _
-    rw [strictN_app, ih, imK_eq (ltK_rep hS h0 h15)]
+    rw [CFSG.KS.PF.strictN_eqP, ih, imK_eq (ltK_rep hS h0 h15)]
     simp only [wP, List.map_cons, List.prod_cons, Equiv.Perm.mul_apply]
 
 theorem keyK_testBit (f : Nat → Nat) (q : Nat) : ∀ L : List Nat,
@@ -243,7 +236,7 @@ theorem co39K_sound (hS : ∀ j < 7, PRep 276 9 (S j) (m j) ∧ PRep 276 9 (SI j
       (∀ i < 315, wP m (es.getD i []).tail • X₀ = X₀ ∨
         ∃ t < 8, tg t • (wP m (es.getD i []).tail • X₀) ≠ wP m (es.getD i []).tail • X₀) := by
   intro X₀ x y
-  rw [co39K, strictB_app] at h
+  rw [co39K, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hpts, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hxy, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨htf, h⟩ := (bAnd_iff _ _).1 h
@@ -299,16 +292,16 @@ theorem co39K_sound (hS : ∀ j < 7, PRep 276 9 (S j) (m j) ∧ PRep 276 9 (SI j
     fun he => ?_, fun he => ?_, fun he => ?_, fun he => ?_, hfixY wx' (Nat.eq_of_beq_eq_true hfx),
     hfixY wy' (Nat.eq_of_beq_eq_true hfy), ?_, ?_⟩
   · have := (eqPtK_iff (g := fun p => p) wx' hid).2 he
-    rw [nb hx1] at this
+    rw [MaxD2.bnot_e hx1] at this
     exact absurd this (by decide)
   · have := (eqPtK_iff (g := fun p => p) wy' hid).2 he
-    rw [nb hy1] at this
+    rw [MaxD2.bnot_e hy1] at this
     exact absurd this (by decide)
   · have := (eqPtK_iff wy' wx').2 he
-    rw [nb hyx] at this
+    rw [MaxD2.bnot_e hyx] at this
     exact absurd this (by decide)
   · have := (eqPtK_iff (g := fun p => walkK S SI wx (walkK S SI wx p)) wy' e5).2 he
-    rw [nb hyx2] at this
+    rw [MaxD2.bnot_e hyx2] at this
     exact absurd this (by decide)
   · intro t ht
     have hk := Nat.eq_of_beq_eq_true (allN_spec htf t ht)

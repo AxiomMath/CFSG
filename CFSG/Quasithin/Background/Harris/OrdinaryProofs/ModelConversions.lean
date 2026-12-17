@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.Harris.Interfaces
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverFinal
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.SmallIsoAlt8
+import CFSG.Adapters.StatedPSLTwoNine
 
 public section
 
@@ -88,7 +89,7 @@ theorem famL2_or_famL3_or_famAlt6_of_famOddL2Small (X : Type)
       have hp3' : p ≤ 3 := by nlinarith
       interval_cases p <;> first | rfl | norm_num at h9
     subst hp3
-    obtain ⟨e6⟩ := CFSG.QuasithinUnique.Vol2Native.alternating_six_of_psl_two_nine hm
+    obtain ⟨e6⟩ := Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine hm
     exact Or.inr (Or.inr ⟨hs, ⟨e6⟩⟩)
 
 end CFSG.Quasithin.Background.Harris.OrdinaryProofs

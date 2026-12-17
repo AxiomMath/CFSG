@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8YB2
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T02
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26TH01
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -66,12 +67,12 @@ theorem exists_rep_not_mem_dComp (hs : Std8Core Ω K J S R T W z t)
   have c := Q3CL.T8.ctxOf (partIHyp_of_std8 hs) hs.hW.1
   obtain ⟨K₁, hK₁d, J₁, hJ₁, hJ₁n⟩ :=
     Q3T8.Asc77.Thompson.exists_boundary_of_dComp_ne hΩ hK hne
-  have hK₁ : K₁ ∈ Ω := mem_of_mem_dComp' hK hK₁d
+  have hK₁ : K₁ ∈ Ω := T7A.mem_of_mem_dComp hK hK₁d
   obtain ⟨g, ρ, σ, hρ, hσ⟩ := c.exists_conj_reps_of_mem_omegaStarNbr hK₁ hJ₁
   have h1 : ρ.K ∈ dComp Ω K := hcon ρ
   have h2 : σ.K ∈ dComp Ω K := hcon σ
   have h3 : σ.K ∈ dComp Ω ρ.K := by
-    rw [T8.dComp_eq_of_mem hK h1]
+    rw [T7A.dComp_eq_of_mem hK h1]
     exact h2
   rw [hρ, hσ] at h3
   have h4 := mem_dComp_conjSub hΩ.conjInvariant h3 g⁻¹
@@ -148,7 +149,7 @@ theorem exists_conj_mem_mgrp (hs : Std8Core Ω K J S R T W z t)
   have c := Q3CL.T8.ctxOf hP hW
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hxo]; norm_num)
-  obtain ⟨y, hyH, hyS⟩ := T8.exists_conj_into_sylow S hSH hxH hx2
+  obtain ⟨y, hyH, hyS⟩ := exists_conj_into_sylow S hSH hxH hx2
   have hL' : conjSub y L ∈ Ω := hΩ.conjInvariant y L hL
   have hord : orderOf (y * x * y⁻¹) = 4 := by
     have := MulEquiv.orderOf_eq (MulAut.conj y) x
@@ -187,7 +188,7 @@ theorem mem_H274_of_conj_mem_sylow (hs : Std8Core Ω K J S R T W z t) (hμ : MuI
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hJ.1
-  have hJc : J ∈ dComp Ω K := T8.mem_dComp_of_mem_omegaNbr hJ
+  have hJc : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hJ
   have hntJ : ∀ J' ∈ twinSet Ω J, J' = J :=
     T8.noTwins_of_mem hΩ.conjInvariant htrans hs.noTwins hJΩ
   have hSH : (S : Subgroup G) ≤ T8.H274 Ω K z :=
@@ -212,8 +213,8 @@ theorem mem_H274_of_conj_mem_sylow (hs : Std8Core Ω K J S R T W z t) (hμ : MuI
     T8.noTwins_of_mem hΩ.conjInvariant htrans hs.noTwins hLΩ
   have hCb : Subgroup.centralizer ({b} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hLΩ hntL hb
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have hzR : z ∈ R := T3.mem_of_isPGroup hz hRK hRsyl.2.1
     (by have := hΩ.eight_le_of_mem_RSet hRΩ; omega)
   have htT : t ∈ T := T3.mem_of_isPGroup ht hTJ hTsyl.2.1
@@ -285,7 +286,7 @@ theorem mem_H274_of_conj_mem_H274 (hs : Std8Core Ω K J S R T W z t) (hμ : MuIs
     IsPGroup.of_card (n := 1) (by
       rw [Nat.card_zpowers, pow_one]
       exact orderOf_eq_prime (by rw [pow_two]; exact hb.sq) hb.ne_one)
-  obtain ⟨y, hyH, hyS⟩ := T8.exists_conj_into_sylow S hSH hg hb2
+  obtain ⟨y, hyH, hyS⟩ := exists_conj_into_sylow S hSH hg hb2
   have h1 : (g * y⁻¹)⁻¹ * z * (g * y⁻¹) ∈ (S : Subgroup G) := by
     have : (g * y⁻¹)⁻¹ * z * (g * y⁻¹) = y * (g⁻¹ * z * g) * y⁻¹ := by group
     rwa [this]
@@ -391,7 +392,7 @@ theorem fixesUniqueCoset_zt (hs : Std8Core Ω K J S R T W z t) (hμ : MuIsoWylD4
             calc z * t = g * (g⁻¹ * (z * t) * g) * g⁻¹ := by group
               _ = 1 := by rw [h1]; group
           exact T8.zt_ne_one hs.noTwins hs.hJ hs.hz hs.ht this)
-    obtain ⟨y, hyH, hyS⟩ := T8.exists_conj_into_sylow S hSH hg hb2
+    obtain ⟨y, hyH, hyS⟩ := exists_conj_into_sylow S hSH hg hb2
     have h1 : (g * y⁻¹)⁻¹ * (z * t) * (g * y⁻¹) ∈ (S : Subgroup G) := by
       have : (g * y⁻¹)⁻¹ * (z * t) * (g * y⁻¹) = y * (g⁻¹ * (z * t) * g) * y⁻¹ := by group
       rwa [this]

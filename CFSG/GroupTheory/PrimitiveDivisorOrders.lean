@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eZsig
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,7 +32,7 @@ lemma factorization_of_mul_eq {M q A B e : ℕ} (hq : q.Prime)
   have hfac := congrArg (fun n => n.factorization q) h
   rw [Nat.factorization_mul hM0.ne' hA0.ne',
     Nat.factorization_mul (pow_ne_zero e hq.ne_zero) hB0.ne'] at hfac
-  simp only [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hA,
+  simp only [add_apply, Nat.factorization_eq_zero_of_not_dvd hA,
     Nat.factorization_eq_zero_of_not_dvd hB, hq.factorization_pow,
     Finsupp.single_eq_same, add_zero] at hfac
   exact hfac
@@ -72,7 +73,7 @@ theorem not_dvd_of_goodFactor {ℓ q M F : ℕ} (h : IsPrimDiv ℓ q M) (hq : 0 
   | add i hi h2i =>
       intro hd
       have hfac : q ^ (2 * i) - 1 = (q ^ i - 1) * (q ^ i + 1) :=
-        CFSG.ComponentClassification.HarrisLit.T1.P51e.pow_two_mul_sub_one q i
+        pow_two_mul_sub_one q i
       have hd2 : ℓ ∣ q ^ (2 * i) - 1 := by
         rw [hfac]
         exact dvd_mul_of_dvd_right hd _

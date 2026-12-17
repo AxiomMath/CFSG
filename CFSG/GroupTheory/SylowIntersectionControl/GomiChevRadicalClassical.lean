@@ -30,8 +30,8 @@ theorem chevParabolicRadicalSimple_of_statedClassicalModel {K : Type} [Group K] 
   case POmegaOdd => exact absurd rfl h.1.2.2.2
   case POmegaPlus =>
     exact chevParabolicRadicalSimple_of_overgroups hK
-      ((Quasithin.LieOver.asLieTwoAt_pOmegaPlus_of_gaps Quasithin.LieOver.pOmegaPlusCover_holds
-        Quasithin.LieOver.pOmegaPlusCharTwo_holds Quasithin.LieOver.pOmegaPlusCoatom_holds)
+      ((Quasithin.LieOver.asLieTwoAt_pOmegaPlus_of_gaps CFSG.Quasithin.LieOver.lj_cover_holds
+        Quasithin.LieOver.pOmegaPlusCharTwo_holds CFSG.Quasithin.LieOver.lj_coatom_holds)
         n f K hK h.1 (Or.inl ⟨ht, h⟩)).1
   case POmegaMinus =>
     exact chevParabolicRadicalSimple_of_overgroups hK

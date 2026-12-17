@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42Disp
 public import CFSG.Quasithin.Background.SmithB45Families
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -28,7 +29,7 @@ omit [Finite V] in
 theorem card_bot_sq_mul_card_fixV :
     Nat.card (⊥ : Subgroup (MulAut V)) ^ 2 * Nat.card (fixV (⊥ : Subgroup (MulAut V))) =
       Nat.card V := by
-  rw [Subgroup.card_bot, one_pow, one_mul, B1.fixV_bot, Subgroup.card_top]
+  rw [Subgroup.card_bot, one_pow, one_mul, S146zU.UF0.fixV_bot, Subgroup.card_top]
 
 omit [Finite V] in
 theorem Is2FStar.card_le {X A : Subgroup (MulAut V)} (h : Is2FStar X A) :
@@ -38,7 +39,7 @@ theorem Is2FStar.card_le {X A : Subgroup (MulAut V)} (h : Is2FStar X A) :
 
 theorem exists_is2FStar {X A : Subgroup (MulAut V)} (hA : IsA2 X A)
     (hoff : Nat.card V ≤ Nat.card A ^ 2 * Nat.card (fixV A)) : ∃ B ≤ A, Is2FStar X B := by
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := finite_mulAut_z
   have : Finite (Subgroup (MulAut V)) :=
     Finite.of_injective (fun H : Subgroup (MulAut V) => (H : Set (MulAut V)))
       SetLike.coe_injective
@@ -88,15 +89,15 @@ theorem weight2_le_weight2_sup {X B Λ : Subgroup (MulAut V)} (hB : Is2FStar X B
     (hc : ∀ x ∈ Λ, ∀ b ∈ B, x * b = b * x) :
     Nat.card Λ ^ 2 * Nat.card (fixV Λ) ≤ Nat.card (Λ ⊔ B : Subgroup (MulAut V)) ^ 2 *
       Nat.card (fixV (Λ ⊔ B)) := by
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := finite_mulAut_z
   obtain ⟨h1, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute Λ B hc
   obtain ⟨h2, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (fixV Λ) (fixV B)
     (fun x _ y _ => mul_comm x y)
   have hle : fixV Λ ⊔ fixV B ≤ fixV (Λ ⊓ B) :=
-    sup_le (fixV_antitone inf_le_left) (fixV_antitone inf_le_right)
+    sup_le (fixV_anti inf_le_left) (fixV_anti inf_le_right)
   have h3 := Subgroup.card_le_of_le hle
   have h4 := hB.2.2.2 (Λ ⊓ B) inf_le_right
-  rw [fixV_sup]
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
   have hpos1 : 0 < Nat.card (Λ ⊓ B : Subgroup (MulAut V)) := Nat.card_pos
   have hpos2 : 0 < Nat.card (fixV Λ ⊔ fixV B : Subgroup V) := Nat.card_pos
   have hbd : Nat.card (Λ ⊓ B : Subgroup (MulAut V)) ^ 2 *
@@ -189,7 +190,7 @@ theorem doubleDispOut_of_orderOf_eq {L : Subgroup (MulAut V)} {Q : ℕ → Prop}
       2 ^ (2 * orderOf (2 : ZMod ℓ)) ≤ (fixV (Subgroup.zpowers g)).index) :
     DoubleDispOut L Q := by
   rintro ℓ hQ hℓ hℓ2 g hg hdvd ⟨δ, hδN, hδ2, hδL, hδg⟩
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := finite_mulAut_z
   have hpos : orderOf g ≠ 0 := (orderOf_pos g).ne'
   have hord := orderOf_pow_orderOf_div hpos hdvd
   have hcomm : δ * g ^ (orderOf g / ℓ) = g ^ (orderOf g / ℓ) * δ :=
@@ -270,7 +271,7 @@ theorem sq_lt_index_of_dispAtOut (L : Subgroup (MulAut V)) (hperf : Group.IsPerf
       (fixV (Subgroup.zpowers (x : MulAut V))).index ^ 2 := by
     rw [hgV, sq]
     refine (index_fixV_mul_le _ _).trans ?_
-    rw [index_fixV_conj]
+    rw [FixVLat.index_fixV_zpowers_conj]
   have h5 : (n ^ 2) ^ 2 < 2 ^ (2 * orderOf (2 : ZMod ℓ)) := by
     calc (n ^ 2) ^ 2 < (2 ^ orderOf (2 : ZMod ℓ)) ^ 2 := Nat.pow_lt_pow_left hlt two_ne_zero
       _ = 2 ^ (2 * orderOf (2 : ZMod ℓ)) := by ring
@@ -281,28 +282,14 @@ theorem sq_lt_index_of_dispAtOut (L : Subgroup (MulAut V)) (hperf : Group.IsPerf
 
 end Double
 
-theorem b4Hyp_data {V : Type} [CommGroup V] [Finite V] {G L : Subgroup (MulAut V)}
-    (hHyp : B4Hyp G L) :
-    Nontrivial V ∧ Group.IsPerfect ↥L ∧
-      (∀ U : Subgroup V, (∀ g ∈ L, ∀ u ∈ U, g u ∈ U) → U = ⊥ ∨ U = ⊤) ∧
-      L ≤ G ∧ G ≤ Subgroup.normalizer (L : Set (MulAut V)) := by
-  obtain ⟨-, hLeq, hq, hirr⟩ := hHyp
-  refine ⟨?_, hq.1, Bridge.TypeList.irr_of_isIrrSec hirr, ?_, ?_⟩
-  · obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hirr.1
-    exact ⟨⟨x, 1, fun h1 => hx (by rw [h1]; exact Subgroup.one_mem _)⟩⟩
-  · rw [hLeq]
-    exact quasithinGenFitting_le G
-  · rw [hLeq]
-    exact le_normalizer_quasithinGenFitting G
-
 theorem odd_card_center_of_isIrrSec {V : Type} [CommGroup V] [Finite V]
     (hV : ∀ v : V, v ^ 2 = 1) {L : Subgroup (MulAut V)}
     (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup V) ⊤) : Odd (Nat.card (Subgroup.center ↥L)) := by
   have : Nontrivial V := by
-    obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt hirr.1
     exact ⟨⟨x, 1, fun h1 => hx (by rw [h1]; exact Subgroup.one_mem _)⟩⟩
   exact odd_card_center L (centralizer_odd (fun v => by rw [← pow_two]; exact hV v) L
-    (Bridge.TypeList.irr_of_isIrrSec hirr))
+    (B42Ln.irr_of_isIrrSec hirr))
 
 
 end B45Disp

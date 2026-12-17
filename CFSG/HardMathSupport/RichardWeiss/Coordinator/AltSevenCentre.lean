@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Cooperstein.Proving.CentralTransfer
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ThetaShapes
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.SwapTypeOffender
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.AltCentre
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,15 +16,6 @@ open Equiv Equiv.Perm Subgroup
 section OddOrder
 
 variable {H : Type*} [Group H]
-
-theorem eq_one_of_pow_two_pow_eq_one {N : Subgroup H} (hodd : Odd (Nat.card N)) {k : H}
-    (hk : k ∈ N) {e : ℕ} (he : k ^ 2 ^ e = 1) : k = 1 := by
-  have h1 : orderOf k ∣ 2 ^ e := orderOf_dvd_of_pow_eq_one he
-  have h2 : orderOf k ∣ Nat.card N := by
-    rw [← Subgroup.orderOf_mk k hk]
-    exact orderOf_dvd_natCard _
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr hodd)) h1 h2)
 
 end OddOrder
 
@@ -52,11 +45,6 @@ theorem mul_comm_of_mem_comap {P : Type*} [Group P] {ψ : H →* P} (hker : ψ.k
     _ = t' * (t * c') * c := by group
     _ = t' * (c' * t) * c := by rw [hc't]
     _ = t' * c' * (t * c) := by group
-
-theorem swap_mul_swap_mem_alternatingGroup_fin_seven {a b c d : Fin 7} (hab : a ≠ b)
-    (hcd : c ≠ d) : swap a b * swap c d ∈ alternatingGroup (Fin 7) := by
-  rw [mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  rfl
 
 theorem relIndex_alternatingGroup_mul_card {E : Subgroup (Perm (Fin 7))}
     (hE : E ≤ alternatingGroup (Fin 7)) :
@@ -142,7 +130,7 @@ theorem center_eq_bot_of_commute_lifts [Finite H] (hH : commutator H = ⊤)
     intro E T hT hE z hz
     have : Group.IsPerfect H := ⟨hH⟩
     have hB := mul_comm_of_mem_comap hker hT hE
-    have h := Cooperstein.Proving.pow_index_eq_one_of_central_of_perfect (E.comap ψ)
+    have h := pow_index_eq_one_of_central_of_perfect (E.comap ψ)
       (fun x y => Subtype.ext (hB x x.2 y y.2)) hz
     rwa [index_comap, hrange] at h
   have hcyc : ∀ h : H, ∀ z ∈ center H,
@@ -202,7 +190,7 @@ theorem center_eq_bot_of_commute_lifts [Finite H] (hH : commutator H = ⊤)
   have h8' : z ^ 2 ^ 3 = 1 := by
     have e : Nat.gcd (Nat.gcd 280 504) 360 = 2 ^ 3 := by norm_num
     rwa [e] at h8
-  exact eq_one_of_pow_two_pow_eq_one hodd hz h8'
+  exact eq_one_of_mem_odd hodd hz h8'
 
 end AltSeven
 
@@ -256,27 +244,6 @@ open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.Offender (SwapType
   le_closure_swaps_of_swapType OffenderShapeConcl)
 open MulAction
 
-theorem swapType_of_odd_card {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (hodd : Odd (Fintype.card Ω)) {E : Subgroup (Perm Ω)} (h : OffenderShapeConcl E) :
-    SwapType E := by
-  by_cases hf : ∃ p, ∀ g ∈ E, g p = p
-  · exact h.1 hf
-  · exfalso
-    have heven : ∀ i : Ω, Even (Nat.card (orbit E i)) := by
-      rcases h.2 hf with ⟨hall, -⟩ | ⟨-, h24, -⟩
-      · intro i; rw [hall i]; exact even_two
-      · intro i
-        rcases h24 i with h2 | h4
-        · rw [h2]; exact even_two
-        · rw [h4]; exact ⟨2, rfl⟩
-    have hsum := CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.Offender.card_eq_sum_orbits E
-    have hev : Even (Nat.card Ω) := by
-      rw [hsum]
-      exact Finset.sum_induction _ Even (fun a b ha hb => ha.add hb) (by decide : Even 0)
-        (fun ω _ => heven _)
-    rw [Nat.card_eq_fintype_card] at hev
-    exact (Nat.not_even_iff_odd.2 hodd) hev
-
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -296,11 +263,11 @@ theorem center_barM_eq_bot_of_natural_seven {X S L : Subgroup G}
   have hSM : S ≤ L ⊔ S := le_sup_right
   obtain ⟨θ, hAlt, hkerC, hsh⟩ := hN.exists_theta_shapes (Or.inl rfl)
     (Cooperstein.Coordinator.blockV_le hA hL hSL)
-    (Cooperstein.Coordinator.sup_le_normalizer_blockV S L) (isElemAbelian_omegaOneCenterOf _)
+    (Cooperstein.Coordinator.sup_le_normalizer_blockV S L) (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _)
   obtain ⟨A, hAmax, hAQ⟩ := Cooperstein.Coordinator.exists_isMaxElemAbelian_not_le hA hL hSL
   have hAC := Cooperstein.Coordinator.not_le_centralizer_blockV_of_not_le hA hL hSL hAmax.1 hAQ
   have hsw : SwapType ((A.subgroupOf (L ⊔ S)).map θ) :=
-    swapType_of_odd_card ⟨3, by simp⟩ (hsh A hAmax)
+    Cooperstein.AlternatingGeometry.swapType_of_odd ⟨3, by simp⟩ (hsh A hAmax)
   obtain ⟨a₀, ha₀A, ha₀C⟩ := Set.not_subset.mp hAC
   have ha₀M : a₀ ∈ L ⊔ S := hSM (hAmax.1 ha₀A)
   have hne : θ ⟨a₀, ha₀M⟩ ≠ 1 := fun h => ha₀C ((hkerC ⟨a₀, ha₀M⟩).mp h)
@@ -455,7 +422,7 @@ theorem center_barM_eq_bot_of_natural_seven {X S L : Subgroup G}
     have h := hmk1 (â * (ŷ₁ * ŷ₂ * ŷ₁⁻¹ * ŷ₂⁻¹) * â⁻¹ * (ŷ₁ * ŷ₂ * ŷ₁⁻¹ * ŷ₂⁻¹)⁻¹) hacQ
     simpa only [map_mul, map_inv] using h
   have hc1 : π ⟨_, hcL⟩ = 1 :=
-    eq_one_of_pow_two_pow_eq_one (N := center ↥(barM (L ⊔ S) L)) hodd hcZ (e := 1)
+    eq_one_of_mem_odd (D := center ↥(barM (L ⊔ S) L)) hodd hcZ (a := 1)
       (Subtype.ext (by rw [pow_one, pow_two]; exact hcc))
   have h12 : π y₁ * π y₂ = π y₂ * π y₁ := by
     have h : π y₁ * π y₂ * (π y₁)⁻¹ * (π y₂)⁻¹ = 1 := by

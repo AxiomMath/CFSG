@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.ABGTheoremB.V4Inputs
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeTIFacts.Frontier
 public import CFSG.LocalAnalysis.ABGTheoremB.SettingAPI
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.FieldTheory.Fixed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity_2
+import CFSG.Shared.Mathlib.FieldTheory.Fixed
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -159,21 +166,6 @@ private theorem qd42_not_ordCompl_dvd_torusSize {q₁ ℓ : ℕ} (hq₁ : Odd q�
     exact_mod_cast pow_dvd_pow ℓ hj2
   exact qd42_not_sq_dvd_geom_sum hℓ hℓ2 u (hΦ ▸ hsq)
 
-private theorem qd42_mem_fixedPoints_zpowers {F : Type} [Field F] {σ : F ≃+* F} {x : F}
-    (hx : σ x = x) : x ∈ FixedPoints.subfield (Subgroup.zpowers σ) F := by
-  intro τ
-  have hle : Subgroup.zpowers σ ≤ MulAction.stabilizer (F ≃+* F) x :=
-    Subgroup.zpowers_le.mpr hx
-  exact hle τ.2
-
-private theorem qd42_sl_map_subtype_injective {F : Type} [Field F] (K : Subfield F) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) K.subtype) := by
-  intro X Y h
-  apply Subtype.ext
-  ext i j
-  have := congrArg (fun Z : SL F => Z.1 i j) h
-  exact this
-
 private theorem qd42_exists_torus_moved {F : Type} [Field F] [Finite F]
     (hodd : Odd (Nat.card F)) (a : Fˣ) (ha : ¬IsSquare a) {σ : F ≃+* F} (hσa : σ (a : F) = a)
     {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hσℓ : orderOf σ = ℓ) :
@@ -195,7 +187,7 @@ private theorem qd42_exists_torus_moved {F : Type} [Field F] [Finite F]
     have h1 : 1 < Nat.card K := Finite.one_lt_card
     rcases hoddK with ⟨k, hk⟩
     omega
-  have haK : (a : F) ∈ K := qd42_mem_fixedPoints_zpowers hσa
+  have haK : (a : F) ∈ K := StandardType.OrdPFieldNs.mem_fixed_of_fixed hσa
   set aK : Kˣ := Units.mk0 ⟨(a : F), haK⟩ (by
     intro h
     exact a.ne_zero (congrArg Subtype.val h)) with haKdef
@@ -234,7 +226,7 @@ private theorem qd42_exists_torus_moved {F : Type} [Field F] [Finite F]
       have := congrArg (fun Z : SL F => Z.1 i j) hfix
       exact this
     have hmem : ∀ i j : Fin 2, (w : SL F).1 i j ∈ K := fun i j =>
-      qd42_mem_fixedPoints_zpowers (hentry i j)
+      StandardType.OrdPFieldNs.mem_fixed_of_fixed (hentry i j)
     let X₀ : Matrix (Fin 2) (Fin 2) K := Matrix.of fun i j => ⟨(w : SL F).1 i j, hmem i j⟩
     have hX₀ : K.subtype.mapMatrix X₀ = (w : SL F).1 := by
       ext i j
@@ -420,48 +412,11 @@ private theorem qd42_right_eq_one [Finite F] (hodd : Odd (Nat.card F))
   rw [← hM'] at hwM
   exact hw (hfix'' w hwT hwM)
 
-private theorem qd42_actOn_mem_Wsl [Finite F] (hodd : Odd (Nat.card F)) (ha : ¬IsSquare a)
-    {m : OriginalH F a A hfix} (hm : ∀ c ∈ cenU F a A hfix, m * c * m⁻¹ ∈ cenU F a A hfix)
-    {X : SL F} (hX : X ∈ Wsl a) : actOn m X ∈ Wsl a := by
-  obtain ⟨hXT, hXo⟩ := (mem_Wsl_iff hodd a ha X).mp hX
-  have hC : originalSlInH F a A hfix (actOn m X) ∈ cenU F a A hfix := by
-    rw [← conj_slIn]
-    exact hm _ ((slIn_mem_cenU_iff X).mpr hXT)
-  refine (mem_Wsl_iff hodd a ha _).mpr ⟨(slIn_mem_cenU_iff _).mp hC, ?_⟩
-  have h1 : orderOf (originalSlInH F a A hfix (actOn m X)) = orderOf X := by
-    rw [← conj_slIn, ← MulAut.conj_apply, MulEquiv.orderOf_eq,
-      orderOf_injective _ slIn_injective]
-  rw [orderOf_injective _ slIn_injective] at h1
-  rw [h1]
-  exact hXo
-
 end Model
 
 section Transport
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem qd42_commutator_subgroupOf {H₁ H₂ K : Subgroup G} (h₁ : H₁ ≤ K) (h₂ : H₂ ≤ K) :
-    ⁅H₁.subgroupOf K, H₂.subgroupOf K⁆ = (⁅H₁, H₂⁆ : Subgroup G).subgroupOf K := by
-  have hc : ⁅H₁, H₂⁆ ≤ K := by
-    rw [Subgroup.commutator_le]
-    intro x hx y hy
-    rw [commutatorElement_def]
-    exact K.mul_mem (K.mul_mem (K.mul_mem (h₁ hx) (h₂ hy)) (K.inv_mem (h₁ hx))) (K.inv_mem (h₂ hy))
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_of_le_left h₁, inf_of_le_left h₂, inf_of_le_left hc]
-
-private theorem qd42_odd_card_of_forall {H : Subgroup G} (hH : ∀ x ∈ H, Odd (orderOf x)) :
-    Odd (Nat.card H) := by
-  by_contra hev
-  have h2 : 2 ∣ Nat.card H := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hev)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 h2
-  have h1 := hH x x.2
-  rw [Subgroup.orderOf_coe, hx] at h1
-  exact absurd h1 (by decide)
 
 private theorem qd42_Wsl_le_map_W {σ : Setting G} {F : Type} [Field F] [Finite F]
     {A : Subgroup (F ≃+* F)} {a : Fˣ} {hfix : ∀ τ : A, (τ : F ≃+* F) (a : F) = a}
@@ -536,7 +491,7 @@ private theorem qd42_Wsl_le_map_W {σ : Setting G} {F : Type} [Field F] [Finite 
         ((cenU F a A hfix).mul_mem hcU hc') ((cenU F a A hfix).inv_mem hcU)) hY, rfl⟩
     exact ⟨_, ⟨hmem1, hmem2⟩, by simp⟩
   have hK₀odd : Odd (Nat.card K₀) := by
-    apply qd42_odd_card_of_forall
+    apply GH74.Generic.S45.odd_card_of_forall_odd_orderOf
     rintro _ ⟨k, ⟨-, Y, hY, hYk⟩, rfl⟩
     obtain ⟨-, hYo⟩ := (mem_Wsl_iff hodd a ha Y).mp hY
     have hφk : orderOf (φ k) = orderOf Y := by
@@ -579,7 +534,7 @@ private theorem qd42_lemmaII42Input_of_modelMap {σ : Setting G} {F : Type} [Fie
   have hyN : y ∈ σ.N := hXN hyX
   have hyXb : φ ⟨y, hyN⟩ ∈ Xb := ⟨⟨y, hyN⟩, hyX, rfl⟩
   have hyc' : ∀ z ∈ ⁅Xb, Xb⁆, z * φ ⟨y, hyN⟩ = φ ⟨y, hyN⟩ * z := by
-    rw [hXb, ← Subgroup.map_commutator, qd42_commutator_subgroupOf hXN hXN]
+    rw [hXb, ← Subgroup.map_commutator, subgroupOf_commutator_eq hXN hXN]
     rintro _ ⟨z, hz, rfl⟩
     have hk : (⟨y, hyN⟩ * z * (⟨y, hyN⟩ : σ.N)⁻¹ * z⁻¹ : σ.N) ∈ φ.ker := by
       rw [hφ.ker_eq, Subgroup.mem_subgroupOf]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.GraphFixedSingletonsDerived
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -310,3 +311,25 @@ theorem fixed_orbit_rank_one_scalar_perfectness
   exact ⟨hx c, orbitY_mem_commutator t σ hx c⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.SeitzReduction
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K]
+
+public theorem coe_orbitH_of_card_two (σ : K →+* K) (a : Fin TwistTag.E6.foldedTag.rank)
+    (ha : (TwistTag.E6.orbit a).card = 2) (u : (orbitField TwistTag.E6 K σ a)ˣ) :
+    (orbitH TwistTag.E6 K σ a u : ModGL TwistTag.E6.tag K) =
+      torusElt TwistTag.E6.tag K (TwistTag.E6.orbitMin a)
+          (Units.map (orbitField TwistTag.E6 K σ a).subtype.toMonoidHom u) *
+        torusElt TwistTag.E6.tag K (TwistTag.E6.perm (TwistTag.E6.orbitMin a))
+          (Units.map (σ.comp (orbitField TwistTag.E6 K σ a).subtype).toMonoidHom u) := by
+  rw [coe_orbitH, ha, show List.range 2 = [0, 1] from rfl]
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, pow_zero,
+    pow_one, Equiv.Perm.one_apply, RingHom.one_def, RingHom.id_comp]
+
+end CFSG.SeitzReduction

@@ -13,7 +13,6 @@ public import Certificates.Certificate122
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 import CFSG.ClassicalInvolution.ModelFacts.TG3VacPSp
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCModel
@@ -23,15 +22,10 @@ import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeV4InputsLinear
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunCountAmbient
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitAmbient
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -67,7 +61,6 @@ import CFSG.LocalAnalysis.ComponentClassification.GS82PumpInputs
 import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
@@ -82,7 +75,6 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 import CFSG.LocalAnalysis.UniquenessCase.UCR638
 import CFSG.Quasithin.Background.A3Structure319
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.E2Hyp
 import CFSG.Quasithin.Background.E2SolvTwo
@@ -99,6 +91,10 @@ import CFSG.Quasithin.H13.StatementsL3
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.RankThree.SteinbergR3ELinearTwoOddFieldFixed
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 

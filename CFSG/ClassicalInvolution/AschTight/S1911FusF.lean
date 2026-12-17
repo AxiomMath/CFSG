@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Generic.InductionLocal
 public import CFSG.ClassicalInvolution.Generic.StepMember
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

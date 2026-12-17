@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentStepFour
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentCited
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mulAut_conj_apply_eq {K : Type} [Group K] (σ : MulAut K) (k : K) :
-    MulAut.conj (σ k) = σ * MulAut.conj k * σ⁻¹ := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
 theorem mem_normalizer_map_conj {K : Type} [Group K] {T : Subgroup K} {σ : MulAut K}
     (hσ : ∀ t, t ∈ T ↔ σ t ∈ T) :
     σ ∈ Subgroup.normalizer ((T.map (MulAut.conj : K →* MulAut K) : Subgroup (MulAut K)) :
@@ -25,10 +21,10 @@ theorem mem_normalizer_map_conj {K : Type} [Group K] {T : Subgroup K} {σ : MulA
   intro h
   constructor
   · rintro ⟨t, ht, rfl⟩
-    exact ⟨σ t, (hσ t).mp ht, by simp [mulAut_conj_apply_eq]⟩
+    exact ⟨σ t, (hσ t).mp ht, by simp [StandardType.conj_apply_mulAut]⟩
   · rintro ⟨t', ht', he⟩
     refine ⟨σ⁻¹ t', (hσ _).mpr (by rwa [MulAut.apply_inv_self]), ?_⟩
-    rw [mulAut_conj_apply_eq, he]
+    rw [StandardType.conj_apply_mulAut, he]
     group
 
 section Generic
@@ -58,7 +54,7 @@ theorem mem_iff_act_mem_normalizer (hI4 : KFactStepThreeMaximal) {P : Sylow p G}
   set ψ : ↥K →* MulAut ↥K := MulAut.conj with hψ
   refine ⟨fun hcM => ?_, fun hc => le_of_act_mem_normalizer hcore hp2 hZ hK1 hXM hXr hBC hBM hbB
     hb hbo hE hEc hEB hc⟩
-  have hψi : Function.Injective ψ := RankOneSylow.conj_injective fun k hk => by
+  have hψi : Function.Injective ψ := conj_injective_of fun k hk => by
     have : k ∈ Subgroup.center ↥K := Subgroup.mem_center_iff.mpr fun k' => (hk k').symm
     rw [hZ] at this
     exact Subgroup.mem_bot.mp this
@@ -149,7 +145,7 @@ theorem mem_iff_act_mem_normalizer (hI4 : KFactStepThreeMaximal) {P : Sylow p G}
       refine (hmemY _).mpr ⟨c * d * c⁻¹, hKcn.conj_mem d hdK c, ?_, ?_⟩
       · have := M.mul_mem (M.mul_mem hcM hdM) (M.inv_mem hcM)
         simpa using this
-      · rw [hψ, mulAut_conj_apply_eq, map_mul, map_mul, map_inv, hde]
+      · rw [hψ, StandardType.conj_apply_mulAut, map_mul, map_mul, map_inv, hde]
     set σ := φ c with hσ
     set P' : Sylow p ↥K := σ • T with hP'
     have hP'N : (P' : Subgroup ↥K) ≤ Subgroup.normalizer ((T : Subgroup ↥K) : Set ↥K) := by

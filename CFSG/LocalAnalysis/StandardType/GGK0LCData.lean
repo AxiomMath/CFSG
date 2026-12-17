@@ -2,17 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGK0LCDefs
 public import CFSG.Blueprint.ChevalleyRootArtifact
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.StandardType.GGK0LC
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-private lemma lk0xlcdata_getD_ofFn {n : ℕ} (f : Fin n → ℤ) (i : Fin n) :
-    (List.ofFn f).getD i 0 = f i := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_ofFn]
-  simp
 
 private lemma lk0xlcdata_box_of_check (τ : Tag) (hrList : List ℤ)
     (hhr : ∀ i : Fin τ.rank, hrList.getD i.val 0 = (hr τ i : ℤ))
@@ -23,7 +19,7 @@ private lemma lk0xlcdata_box_of_check (τ : Tag) (hrList : List ℤ)
   intro γ hγ i
   have hmem : List.ofFn γ ∈ τ.artifactRoots := isRoot_iff_mem_artifactRoots.1 hγ
   have h := hcheck _ hmem i
-  rw [lk0xlcdata_getD_ofFn γ i, hhr i] at h
+  rw [getD_ofFn_eq γ i, hhr i] at h
   exact h
 
 theorem kacBox_F4 : KacBox .F4 := by

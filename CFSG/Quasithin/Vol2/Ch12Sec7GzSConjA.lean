@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7IdentA
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzConj
+public import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,15 +23,10 @@ theorem Gz_conj_eq {G : Type} [Group G] (g z : G) : Gz (g * z * g⁻¹) = cjS g 
       _ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by rw [h]
       _ = g * z * g⁻¹ * x := by group
 
-theorem injective_conj_toMonoidHom {G : Type} [Group G] (g : G) :
-    Function.Injective (MulAut.conj g).toMonoidHom := by
-  rw [MulEquiv.coe_toMonoidHom]
-  exact (MulAut.conj g).injective
-
 theorem pCoreOf_cjS {G : Type} [Group G] (g : G) (H : Subgroup G) :
     pCoreOf 2 (cjS g H) = cjS g (pCoreOf 2 H) := by
   have hp := CFSG.pCore_map_iso 2
-    (Subgroup.equivMapOfInjective H (MulAut.conj g).toMonoidHom (injective_conj_toMonoidHom g))
+    (Subgroup.equivMapOfInjective H (MulAut.conj g).toMonoidHom (fc_conj_injective g))
   unfold pCoreOf cjS
   rw [← hp, Subgroup.map_map, Subgroup.map_map]
   congr 1
@@ -42,15 +38,15 @@ theorem cjS_zpowers {G : Type} [Group G] (g z : G) :
 
 theorem coe_equivMap_cjS {G : Type} [Group G] (g : G) (K : Subgroup G) (w : ↥K) :
     ((Subgroup.equivMapOfInjective K (MulAut.conj g).toMonoidHom
-      (injective_conj_toMonoidHom g) w : ↥(cjS g K)) : G) = g * (w : G) * g⁻¹ := by
+      (fc_conj_injective g) w : ↥(cjS g K)) : G) = g * (w : G) * g⁻¹ := by
   simp only [Subgroup.coe_equivMapOfInjective_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
 
 theorem exists_mulEquiv_cjS {G : Type} [Group G] (g : G) (K : Subgroup G) :
     ∃ E : ↥(cjS g K) ≃* ↥K, ∀ y : ↥(cjS g K), ((E y : ↥K) : G) = g⁻¹ * (y : G) * g := by
   refine ⟨(Subgroup.equivMapOfInjective K (MulAut.conj g).toMonoidHom
-    (injective_conj_toMonoidHom g)).symm, fun y => ?_⟩
+    (fc_conj_injective g)).symm, fun y => ?_⟩
   have h2 := coe_equivMap_cjS g K ((Subgroup.equivMapOfInjective K (MulAut.conj g).toMonoidHom
-    (injective_conj_toMonoidHom g)).symm y)
+    (fc_conj_injective g)).symm y)
   rw [MulEquiv.apply_symm_apply] at h2
   rw [h2]
   group
@@ -130,9 +126,9 @@ theorem structAt_conj {G : Type} [Group G] [Finite G] (g z : G) (h : StructAt G 
     rw [← cjS_inf, hAB', cjS_zpowers]
   unfold StructAt
   rw [Gz_conj_eq, pCoreOf_cjS]
-  exact ⟨CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv
+  exact ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (Subgroup.equivMapOfInjective (pCoreOf 2 (Gz z)) (MulAut.conj g).toMonoidHom
-        (injective_conj_toMonoidHom g)) hext,
+        (fc_conj_injective g)) hext,
     hP', inf_centralizer_cjS_le g (Gz z) (pCoreOf 2 (Gz z)) hcent, ⟨f', hf'surj, hf'ker⟩,
     cjS g A, cjS g B, isElemAbelian_cjS hA, isElemAbelian_cjS hB, hA', hB', hsup, hinf,
     cjS_Gz_le_normalizer g z A hCA, cjS_Gz_le_normalizer g z B hCB⟩

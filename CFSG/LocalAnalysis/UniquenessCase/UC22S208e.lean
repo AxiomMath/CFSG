@@ -12,6 +12,9 @@ import CFSG.Walter.PSL2Facts.Even
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20p
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.SectionRank.SuzukiCover
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -23,19 +26,6 @@ section Borel
 
 open CFSG.BenderSuzuki.MatrixGroups CFSG.BenderSuzuki.PFAppendixIII
   CFSG.ComponentClassification.AschbacherToolkit.Bender.SuzukiAut CFSG.SectionRank
-
-private theorem s208e_card_torusSub (m : ℕ) (hm : 0 < m) :
-    Nat.card (torusSub m) = 2 ^ (2 * m + 1) - 1 := by
-  let K := BinaryGaloisField (2 * m + 1)
-  have hbij : Function.Bijective
-      (fun x : Kˣ => (⟨torus m x, torus_mem m x⟩ : torusSub m)) := by
-    refine ⟨fun x y hxy => szTorus_injective m (Subtype.ext_iff.mp hxy), fun g => ?_⟩
-    obtain ⟨x, hx⟩ := (mem_torusSub m hm).mp g.2
-    exact ⟨x, Subtype.ext hx.symm⟩
-  calc Nat.card (torusSub m) = Nat.card Kˣ :=
-        (Nat.card_congr (Equiv.ofBijective _ hbij)).symm
-    _ = Nat.card K - 1 := Nat.card_units K
-    _ = 2 ^ (2 * m + 1) - 1 := by rw [natCard_binaryGaloisField]
 
 private theorem s208e_exists_torus_normalizing (m : ℕ) (hm : 0 < m)
     (S : Sylow 2 (SuzukiMatrixGroup m)) :
@@ -50,10 +40,10 @@ private theorem s208e_exists_torus_normalizing (m : ℕ) (hm : 0 < m)
       (rootSub m).map (MulAut.conj g).toMonoidHom := by
     rw [← congrArg (fun P : Sylow 2 (SuzukiMatrixGroup m) =>
       (P : Subgroup (SuzukiMatrixGroup m))) hg, Sylow.coe_subgroup_smul, hR,
-      CFSG.GroupActions.mulAut_smul_subgroup_eq_map]
+      mulAut_smul_eq_map]
   refine ⟨(torusSub m).map (MulAut.conj g).toMonoidHom, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-    exact s208e_card_torusSub m hm
+    exact card_torusSub m hm
   · have hTH : (torusSub m).map (MulAut.conj g).toMonoidHom ≤
         Subgroup.normalizer
           (((rootSub m).map (MulAut.conj g).toMonoidHom :
@@ -156,7 +146,7 @@ private theorem s208e_center_bot {X : Type} [Group X] {n : ℕ} (h : IsSz X n �
       obtain ⟨y, rfl⟩ := e'.surjective g
       rw [← map_mul, ← map_mul]
       exact congrArg e' (Subgroup.mem_center_iff.1 hx y)
-    rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.mem_bot] at h1
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at h1
     exact e'.injective (h1.trans (map_one e').symm)
 
 private theorem s208e_ne_two {n p : ℕ} (hpn : p ∣ 2 ^ n - 1) (hn : n ≠ 0) : p ≠ 2 := by
@@ -174,12 +164,6 @@ private theorem s208e_pRank_bar {G : Type} [Group G] [Finite G] (X : Subgroup G)
   exact CFSG.SectionRank.pRank_quotient_eq (p := p) (G := ↥X) (CFSG.pCore 2 ↥X)
     (uc22p20c_not_dvd_card_of_isPGroup_two CFSG.pCore_isPGroup hp hp2)
 
-private theorem s208e_isElemAbelian_zpowers {Y : Type} [Group Y] {p : ℕ} {x : Y}
-    (hx : x ^ p = 1) : IsElemAbelian p (zpowers x) := by
-  refine ⟨inferInstance, fun y hy => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 private theorem s208e_sup_zpowers {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime)
     {A W : Subgroup Y} {z : Y} (hzA : z ∈ A) (hzp : z ^ p = 1) (hz : ∃ a ∈ A, a * z ≠ z * a)
     (hW : W ≤ centralizer (A : Set Y)) (hWe : IsElemAbelian p W) {k : ℕ}
@@ -192,7 +176,7 @@ private theorem s208e_sup_zpowers {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp 
   have hzle : zpowers z ≤ A := (Subgroup.zpowers_le).2 hzA
   refine uc22p20p_sup_elemAbelian
     (fun w hw y hy => (Subgroup.mem_centralizer_iff.1 (hW hw) y (hzle hy)).symm) le_rfl le_rfl hWe
-    (s208e_isElemAbelian_zpowers hzp) hWc (by rw [Nat.card_zpowers, hzo, pow_one]) ?_
+    (GLTheoremA.idiag_elemAbelian_zpowers hzp) hWc (by rw [Nat.card_zpowers, hzo, pow_one]) ?_
   rintro x ⟨hxW, hxz⟩ -
   by_contra hx1
   have hdvd : orderOf x ∣ p := hzo ▸ orderOf_dvd_of_mem_zpowers hxz
@@ -260,7 +244,7 @@ theorem s208e_oTwoE_orb_top {H K : Subgroup G} (hK : K ∈ CFSG.Quasithin.cComp 
       CFSG.Quasithin.subgroupOf_mem_cComp (hKt t)
     have hKbar := CFSG.Quasithin.map_mem_cComp_top (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) hπ
       (by rw [QuotientGroup.ker_mk']; exact hPs) hK'
-    refine ⟨?_, CFSG.Quasithin.A3.subnormal_top_iff.mp
+    refine ⟨?_, IsSubnormal.top_iff.mp
       (CFSG.Quasithin.subnormal_of_mem_cComp hKbar)⟩
     obtain ⟨e, -⟩ := uc22p20d_bar2Equiv hKtL hKtsub
     obtain ⟨f⟩ := uc22p20d_bar2_conj (t : G) K
@@ -369,7 +353,7 @@ theorem s208e_rank_four (D : Data G) {H : Subgroup G} (hH : H ∈ hSet D.T D.M) 
     have : Group.IsNilpotent ↥D.T := D.sylowM.isPGroup.isNilpotent
     infer_instance
   have hZs : Group.IsSolvable ↥(D' ⊔ D.T) :=
-    CFSG.Quasithin.A3.isSolvable_sup_of_le_normalizer hTn
+    Quasithin.B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hTn
   refine ⟨E.map Y.subtype, (hEG.trans hD'Y).trans hYH,
     uc22p20d_isElemAbelian_map Y.subtype Y.subtype_injective hE, ?_,
     D' ⊔ D.T, le_sup_right, sup_le (hD'Y.trans hYH) hH.1, hZs, hEG.trans le_sup_left⟩
@@ -421,7 +405,7 @@ theorem s208e_rank_SU3 (hU38 : uc22p20oU38Witness) {H K : Subgroup G}
   choose c hc using hsel
   have hprops := fun i => uc22p20d_image_props (hKiY i) (hKisub i) (p := 3) (c i)
     (by rw [hc i, ← map_pow, hu3, map_one])
-    (by rw [hc i]; exact uc22p20d_not_mem_center_map (e i) huZ)
+    (by rw [hc i]; exact not_mem_center_map (e i) huZ)
   obtain ⟨e₀, -⟩ := uc22p20d_bar2Equiv (hKiY 0) (hKisub 0)
   obtain ⟨E₁, hE₁A, hE₁, hE₁c⟩ := uc22p20p_embed_rankWit ((e 0).trans e₀) ⟨E', hE', hE'c⟩
   have h12 := s208e_sup_zpowers Nat.prime_three (hmemA 1 (c 1)) (hprops 1).1 (hprops 1).2
@@ -444,7 +428,7 @@ theorem s208e_one_le_pRank {X : Subgroup G} {n : ℕ} (hn : 2 < n)
   obtain ⟨P⟩ : Nonempty (Sylow 2 (Bar2 X)) := inferInstance
   obtain ⟨x, -, hxo, -⟩ := s208e_borel_prop hn h hp hpn P
   exact CFSG.SectionRank.le_pRank hp.one_lt (le_top : zpowers x ≤ ⊤)
-    (s208e_isElemAbelian_zpowers (hxo ▸ pow_orderOf_eq_one x))
+    (GLTheoremA.idiag_elemAbelian_zpowers (hxo ▸ pow_orderOf_eq_one x))
     (by rw [Nat.card_zpowers, hxo, pow_one])
 
 private theorem s208e_prod_borel {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : 2 < n)
@@ -487,7 +471,7 @@ private theorem s208e_prod_borel {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn :
     intro Z _ _ hZ P
     obtain ⟨x, hxN, hxo, -⟩ := s208e_borel_prop hn hZ hp hpn P
     exact ⟨zpowers x, (Subgroup.zpowers_le).2 hxN,
-      s208e_isElemAbelian_zpowers (hxo ▸ pow_orderOf_eq_one x),
+      GLTheoremA.idiag_elemAbelian_zpowers (hxo ▸ pow_orderOf_eq_one x),
       by rw [Nat.card_zpowers, hxo, pow_one]⟩
   obtain ⟨F₁, hF₁A, hF₁N, hF₁, hF₁c⟩ := uc22p20p_embed_borelWit (MonoidHom.ofInjective hf₁)
     (uc22p20p_isSylowOf_inf_left hcomm hsup hS) (hW A hA)

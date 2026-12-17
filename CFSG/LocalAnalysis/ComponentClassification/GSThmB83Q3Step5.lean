@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step4e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -99,7 +100,7 @@ theorem conj_mem_E0hat {r w : MulAut (h.K ⧸ pPrimeCore 2 h.K)} (hr : r ∈ d.c
   have hE : conjugate d.E0hat r⁻¹ = d.E0hat := by
     refine d.E0hat_unique ?_ ?_ ?_
     · intro x hx
-      rw [mem_conjugate_iff, inv_inv] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
       have hx' := d.E0hat_le hx
       have hxR := (Subgroup.mem_inf.mp hx').1
       have hxI := (Subgroup.mem_inf.mp hx').2
@@ -110,12 +111,12 @@ theorem conj_mem_E0hat {r w : MulAut (h.K ⧸ pPrimeCore 2 h.K)} (hr : r ∈ d.c
       · rw [hxe]
         exact Cat8.conj_mem_Inn r hxI
     · intro x hx
-      rw [mem_conjugate_iff, inv_inv] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
       have h1 := d.E0hat_sq _ hx
       calc x * x = r * ((r⁻¹ * x * r) * (r⁻¹ * x * r)) * r⁻¹ := by group
         _ = 1 := by rw [h1, mul_one, mul_inv_cancel]
-    · rw [Eight.card_conjugate_eq, d.card_E0hat]
-  rw [← hE, mem_conjugate_iff, inv_inv]
+    · rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, d.card_E0hat]
+  rw [← hE, SolAltLit.mem_conjugate_iff_conj, inv_inv]
   rwa [show r⁻¹ * (r * w * r⁻¹) * r = w by group]
 
 noncomputable abbrev E0 : Subgroup X := d.RM ⊓ (d.E0hat.comap H.rho).map h.M3.subtype
@@ -175,7 +176,7 @@ theorem E0_sq (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {e : X} (he 
 
 theorem E0_comm (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {e f : X}
     (he : e ∈ d.E0) (hf : f ∈ d.E0) : e * f = f * e :=
-  Eight.comm_of_mul_self (fun _ hy => d.E0_sq hCF1 hCF2 hy) he hf
+  comm_of_sq (fun _ hy => d.E0_sq hCF1 hCF2 hy) he hf
 
 theorem z_mem_E0 : d.z ∈ d.E0 :=
   (d.mem_E0_iff d.z_mem_RM).mpr (by rw [d.rh_z]; exact d.cz_mem_E0hat)
@@ -184,7 +185,7 @@ theorem tau_mem_E0 : d.tau ∈ d.E0 :=
   (d.mem_E0_iff d.tau_mem_RM).mpr (by rw [d.rh_tau]; exact d.ctau_mem_E0hat)
 
 theorem RM_le_normalizer_E0 : d.RM ≤ normalizer (d.E0 : Set X) := by
-  apply le_normalizer_of_conj
+  apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
   intro r hr e he
   have he' := d.E0_le_RM he
   have hrer : r * e * r⁻¹ ∈ d.RM := mul_mem (mul_mem hr he') (inv_mem hr)
@@ -200,7 +201,7 @@ noncomputable abbrev E : Subgroup X := d.E0 ⊔ h.B
 
 theorem E0_le_E : d.E0 ≤ d.E := le_sup_left
 
-theorem b_mem_E : d.b ∈ d.E := mem_sup_right (d.B_eq ▸ mem_zpowers d.b)
+theorem b_mem_E : d.b ∈ d.E := Subgroup.mem_sup_right (d.B_eq ▸ mem_zpowers d.b)
 
 theorem b_comm_E0 {e : X} (he : e ∈ d.E0) : e * d.b = d.b * e :=
   d.b_comm_of_mem_M3 (d.E0_le_M3 he)
@@ -225,7 +226,7 @@ theorem E_sq (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {y : X} (hy :
 
 theorem E_comm (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {y y' : X} (hy : y ∈ d.E)
     (hy' : y' ∈ d.E) : y * y' = y' * y :=
-  Eight.comm_of_mul_self (fun _ hw => d.E_sq hCF1 hCF2 hw) hy hy'
+  comm_of_sq (fun _ hw => d.E_sq hCF1 hCF2 hw) hy hy'
 
 theorem card_E (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) : Nat.card d.E = 32 := by
   rw [d.card_sup_B hCF1 hCF2 d.E0_le_M3, d.card_E0 hCF1 hCF2]
@@ -238,7 +239,7 @@ theorem E_le_R : d.E ≤ d.R := sup_le (d.E0_le_RM.trans le_sup_left) le_sup_rig
 
 theorem le_normalizer_E :
     normalizer (d.E0 : Set X) ⊓ centralizer ({d.b} : Set X) ≤ normalizer (d.E : Set X) := by
-  apply le_normalizer_of_conj
+  apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
   intro y hy w hw
   obtain ⟨hy1, hy2⟩ := Subgroup.mem_inf.mp hy
   have hyb : y * d.b * y⁻¹ = d.b := by
@@ -317,7 +318,7 @@ theorem mem_E_of_comm (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {k :
   have heq : d.E = d.E ⊔ zpowers k :=
     eq_of_le_of_card_ge le_sup_left (by rw [d.card_E hCF1 hCF2]; exact hcard)
   rw [heq]
-  exact mem_sup_right (mem_zpowers k)
+  exact Subgroup.mem_sup_right (mem_zpowers k)
 
 theorem mem_E_of_comm_of_mem (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     {T : Subgroup X} (hT : IsPGroup 2 T) {k : X} (hkT : k ∈ T)

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBTypeAIrred
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndDvd
 public import CFSG.LocalAnalysis.StandardType.GGPGLTorality
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,21 +16,10 @@ open CFSG.ComponentClassification CFSG.Assembly TypeA
 
 variable {d p : ℕ} {K : Type} [Field K]
 
-theorem slConjugation_toGL_eq (g h : SpecialLinearGroup (Fin d) K) :
-    CatalogueBHigherLinearAction.slConjugation d K (SpecialLinearGroup.toGL g) h = g * h * g⁻¹ := by
-  apply Subtype.ext
-  rw [coe_slConjugation, ← map_inv]
-  rfl
-
 theorem permMatrix_mul_diagonal_mul_inv (σ : Equiv.Perm (Fin d)) (t : Fin d → K) :
     σ.permMatrix K * diagonal t * σ⁻¹.permMatrix K = diagonal (t ∘ σ) := by
   rw [permMatrix_mul_diagonal, Matrix.mul_assoc, ← permMatrix_mul, inv_mul_cancel, permMatrix_one,
     Matrix.mul_one]
-
-theorem mul_conj_eq_conj_apply_mul {G : Type*} [Group G] (f : MulAut G) (g : G) :
-    f * MulAut.conj g = MulAut.conj (f g) * f := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 section Acts
 
@@ -42,7 +34,7 @@ variable {φ'}
 theorem ActsDiag.ne_zero {a : MulAut L'} {t : Fin d → K} (ha : ActsDiag φ' a t) (k : Fin d) :
     t k ≠ 0 := by
   obtain ⟨D, hD, -⟩ := ha
-  exact diag_ne_zero hD k
+  exact ne_zero_of_diagonal hD k
 
 theorem actsDiag_one : ActsDiag φ' 1 (fun _ => (1 : K)) :=
   ⟨1, by rw [Units.val_one, diagonal_one], fun s => by
@@ -105,7 +97,7 @@ theorem ActsDiag.eq_one (hd : 0 < d) (hφ's : Function.Surjective φ') {a : MulA
   obtain ⟨D, hD, haD⟩ := ha
   ext l
   obtain ⟨s, rfl⟩ := hφ's l
-  rw [haD, slConjugation_eq_self_of_const hD (fun k => hc k ⟨0, hd⟩) (diag_ne_zero hD ⟨0, hd⟩),
+  rw [haD, slConjugation_eq_self_of_const hD (fun k => hc k ⟨0, hd⟩) (ne_zero_of_diagonal hD ⟨0, hd⟩),
     MulAut.one_apply]
 
 theorem ActsDiag.apply_of_isDiag {a : MulAut L'} {t : Fin d → K} (ha : ActsDiag φ' a t)
@@ -119,18 +111,18 @@ theorem ActsDiag.apply_of_isDiag {a : MulAut L'} {t : Fin d → K} (ha : ActsDia
     diagonal_mul_diagonal, diagonal_mul_diagonal]
   congr 1
   funext k
-  rw [mul_comm (t k), mul_assoc, mul_inv_cancel₀ (diag_ne_zero hE k), mul_one]
+  rw [mul_comm (t k), mul_assoc, mul_inv_cancel₀ (ne_zero_of_diagonal hE k), mul_one]
 
 theorem ActsDiag.mul_conj_comm {a : MulAut L'} {t : Fin d → K} (ha : ActsDiag φ' a t)
     {s : SpecialLinearGroup (Fin d) K} (hs : (s : Matrix (Fin d) (Fin d) K).IsDiag) :
     a * MulAut.conj (φ' s) = MulAut.conj (φ' s) * a := by
-  rw [mul_conj_eq_conj_apply_mul, ha.apply_of_isDiag hs]
+  rw [aut_mul_conj, ha.apply_of_isDiag hs]
 
 theorem actsDiag_conj {D : SpecialLinearGroup (Fin d) K} {t : Fin d → K}
     (hD : (D : Matrix (Fin d) (Fin d) K) = diagonal t) :
     ActsDiag φ' (MulAut.conj (φ' D)) t :=
   ⟨SpecialLinearGroup.toGL D, hD, fun s => by
-    rw [MulAut.conj_apply, slConjugation_toGL_eq, map_mul, map_mul, map_inv]⟩
+    rw [MulAut.conj_apply, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, map_mul, map_mul, map_inv]⟩
 
 theorem ggActsBy_of_actsDiag {a : MulAut L'} {D : SpecialLinearGroup (Fin d) K} {t : Fin d → K}
     (hD : (D : Matrix (Fin d) (Fin d) K) = diagonal t) (ha : ActsDiag φ' a t) :
@@ -138,16 +130,7 @@ theorem ggActsBy_of_actsDiag {a : MulAut L'} {D : SpecialLinearGroup (Fin d) K} 
   obtain ⟨E, hE, haE⟩ := ha
   have hED : E = SpecialLinearGroup.toGL D := Units.ext (hE.trans hD.symm)
   intro s
-  rw [haE, hED, slConjugation_toGL_eq]
-
-theorem pow_eq_one_of_diagonal {D : SpecialLinearGroup (Fin d) K} {u : Fin d → K}
-    (hD : (D : Matrix (Fin d) (Fin d) K) = diagonal u) (hu : ∀ i, u i ^ p = 1) : D ^ p = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, hD, diagonal_pow, Matrix.SpecialLinearGroup.coe_one]
-  have e : u ^ p = fun _ => (1 : K) := by
-    funext i
-    exact hu i
-  rw [e, diagonal_one]
+  rw [haE, hED, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL]
 
 variable [CharP K 2]
 
@@ -164,8 +147,8 @@ theorem ActsDiag.conj_perm {a : MulAut L'} {t : Fin d → K} (ha : ActsDiag φ' 
         (SpecialLinearGroup.toGL (permSL σ) * D * SpecialLinearGroup.toGL ((permSL σ)⁻¹)) s =
         permSL σ * CatalogueBHigherLinearAction.slConjugation d K D ((permSL σ)⁻¹ * s * permSL σ) *
           (permSL σ)⁻¹ := by
-      rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, slConjugation_toGL_eq,
-        slConjugation_toGL_eq, inv_inv]
+      rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL,
+        ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, inv_inv]
     rw [e, MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_inv_apply, ← map_inv, ← map_mul,
       ← map_mul, haD, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
 

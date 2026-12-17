@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.J2CoverSound
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
+import CFSG.Certificates.Kernel.J2CoverSnd.Chain
+import CFSG.Certificates.Kernel.J2CoverSnd.Packed
 
 public section
 
@@ -53,7 +55,7 @@ theorem classCheck_of {S : Array (Array Nat)} {k : Nat} {base : Array Nat}
     rw [hreps, List.map_map, Function.comp_def]
   have hX : (fourTables S base).length = N := by
     unfold fourTables
-    rw [prodCnt_sound hb hp hl (fun X hX => ord4_unpack hX)]
+    rw [Snd.prodCnt_sound' hb hp hl (fun X hX => Snd.ord4_unpack' hX)]
     exact hcnt
   have h1 := repsOK_sound hg hgc hreps' hoff hpos hX h
   have h2 := repSizes_sound hg hgc hreps' hoff hpos h
@@ -67,7 +69,7 @@ theorem classCheck_of {S : Array (Array Nat)} {k : Nat} {base : Array Nat}
   obtain ⟨hinvR, hcan, hord, hz, hs⟩ := hrep i hi'
   obtain ⟨e1, e2⟩ := invEqK_sound hinvR
   unfold closureEntries
-  rw [e1, e2, ord4_unpack hcan, hord,
+  rw [e1, e2, Snd.ord4_unpack' hcan, hord,
     siftK_soundR hb hp hl rfl (Nat.eq_of_beq_eq_true hz) (range_of_canonK hcan) hs,
     h3 i hi']
   rfl

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtPlaneLeaf
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtCoverFrame
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_5
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -45,10 +46,11 @@ theorem swapEquiv_mem_sup_even {t : ℕ} (ht : 3 ≤ t) {a c : Fin t} (hac : a �
     (Subgroup.mem_sup_right h2)) (Subgroup.mem_sup_left h1)
 
 theorem cartanD_succ {n : ℕ} (hn : 3 ≤ n) (p q : Fin n) :
-    CartanMatrix.D (n + 1) p.succ q.succ = CartanMatrix.D n p q := by
+    (CartanMatrix.D (n + 1)).submatrix Fin.rev Fin.rev p.succ q.succ =
+      (CartanMatrix.D n).submatrix Fin.rev Fin.rev p q := by
   rcases p with ⟨p, hp⟩
   rcases q with ⟨q, hq⟩
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.mk.injEq, Fin.succ_mk]
+  simp only [D_apply', Fin.succ_mk]
   split_ifs <;> omega
 
 private theorem exists_equiv_compl_image_zero {n : ℕ} {ι : Type} (f : Fin (n + 1) ≃ ι) :

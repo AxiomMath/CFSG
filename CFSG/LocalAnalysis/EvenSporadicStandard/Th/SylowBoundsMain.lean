@@ -31,13 +31,13 @@ theorem ThLocalIn.card_le_of_abelian_le_S (W : ThLocalIn L S A B z) (W2 : ThLoca
     by_cases hYAa : Y ≤ Aa
     · calc Nat.card Y ≤ Nat.card Aa := Subgroup.card_le_of_le hYAa
         _ = 2 ^ 8 := W2.Aa_card
-    · obtain ⟨y, hyY, hyAa⟩ := IsConcreteLE.not_le_iff_exists.1 hYAa
+    · obtain ⟨y, hyY, hyAa⟩ := not_le_iff_exists_mem_notMem.1 hYAa
       have hK : Y ⊓ Aa ≤ A := W2.inf_Aa_le_A W hcomm hyY (hYB hyY) hyAa
       have h1 : Nat.card ↥(Y ⊓ Aa) ≤ 16 := (Subgroup.card_le_of_le hK).trans W.A_card.le
       have h2 := W2.card_inf_B_le W Y
       rw [hYB'] at h2
       omega
-  · obtain ⟨g, hgY, hgB⟩ := IsConcreteLE.not_le_iff_exists.1 hYB
+  · obtain ⟨g, hgY, hgB⟩ := not_le_iff_exists_mem_notMem.1 hYB
     have hgL : g ∈ L := hYL hgY
     have hg16 := W2.card_Aa_inf_centralizer_le_sixteen W hT hgL (hYn g hgY) hgB
     have hKg : Y ⊓ Aa ≤ Aa ⊓ centralizer ({g} : Set G) :=
@@ -46,7 +46,7 @@ theorem ThLocalIn.card_le_of_abelian_le_S (W : ThLocalIn L S A B z) (W2 : ThLoca
       by_cases hYBAa : Y ⊓ B ≤ Aa
       · have hle : Y ⊓ B ≤ Y ⊓ Aa := le_inf inf_le_left hYBAa
         exact (Subgroup.card_le_of_le hle).trans ((Subgroup.card_le_of_le hKg).trans hg16)
-      · obtain ⟨y, hyYB, hyAa⟩ := IsConcreteLE.not_le_iff_exists.1 hYBAa
+      · obtain ⟨y, hyYB, hyAa⟩ := not_le_iff_exists_mem_notMem.1 hYBAa
         have hK : Y ⊓ Aa ≤ A := W2.inf_Aa_le_A W hcomm hyYB.1 hyYB.2 hyAa
         have hAK : ¬ A ≤ Y ⊓ Aa := fun hAK => hgB <|
           (W.mem_B_iff g hgL).2 fun a ha => hcomm g hgY a (hAK ha).1
@@ -79,7 +79,7 @@ theorem ThLocalIn.card_le_of_elementary_le_S (W : ThLocalIn L S A B z)
   · have hYB' : Y ⊓ B = Y := inf_of_le_left hYB
     rw [hYB'] at h2
     omega
-  · obtain ⟨g0, hg0Y, hg0B⟩ := IsConcreteLE.not_le_iff_exists.1 hYB
+  · obtain ⟨g0, hg0Y, hg0B⟩ := not_le_iff_exists_mem_notMem.1 hYB
     have hcent : ∀ g ∈ Y, Y ⊓ Aa ≤ A ⊓ centralizer ({g} : Set G) := fun g hg x hx =>
       ⟨hK hx, mem_centralizer_singleton_iff.2 (hcomm x hx.1 g hg)⟩
     by_cases hex : ∃ g ∈ Y, g ∉ B ∧ Nat.card ↥(A ⊓ centralizer ({g} : Set G)) ≤ 4

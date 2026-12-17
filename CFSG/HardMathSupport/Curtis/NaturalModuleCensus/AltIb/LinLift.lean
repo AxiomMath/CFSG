@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinThreeSetup
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Core
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,21 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial LinearFlag
 section EvenCentre
 
 open TauCeti
-
-theorem card_projectiveSL_three_of_card_four {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 4) : Nat.card (projectiveSL 3 K) = 20160 := by
-  have hZ : Nat.card (scalars 3 K) = 3 := by
-    have hu : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-    rw [scalars_eq_center, Nat.card_congr
-      (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (⟨0, by norm_num⟩ : Fin 3)).toEquiv]
-    have htop : rootsOfUnity (Fintype.card (Fin 3)) K = ⊤ := by
-      rw [eq_top_iff]
-      intro u _
-      rw [mem_rootsOfUnity, Fintype.card_fin, ← hu]
-      exact pow_card_eq_one'
-    rw [htop, Subgroup.card_top, hu]
-  rw [card_projectiveSL, card_SL_eq (by norm_num), hZ, hK]
-  decide
 
 theorem exists_mulEquiv_projectiveSL_valid {X : Type} [Group X] (h : IsLieOf IdxA X) :
     ∃ n f : ℕ, 2 ≤ n ∧ 1 ≤ f ∧ (n = 2 → 3 ≤ f) ∧ ((n = 3 ∨ n = 4) → 2 ≤ f) ∧
@@ -90,7 +78,7 @@ theorem card_dvd_of_even_centre_linear (hGA : CFSG.Open.GriessAllModelsStatement
     even_iff_two_dvd.1 (Nat.not_odd_iff_even.1 heven)
   have hcop : Nat.Coprime 2 (Nat.gcd n (2 ^ f - 1)) :=
     Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _)
-      (Nat.coprime_two_left.2 (ToralCensus.odd_two_pow_pred hf))
+      (Nat.coprime_two_left.2 (odd_two_pow_sub_one' hf))
   have h2x := hcop.dvd_of_dvd_mul_left (h2Z.trans hdvd)
   have hnf : n = 3 ∧ f = 2 := by
     unfold CFSG.Blueprint.Multiplier.exceptionalOrders at h2x
@@ -176,60 +164,6 @@ open scoped commutatorElement
 
 variable {G M : Type*} [Group G] [Group M]
 
-theorem commutator_commutator_eq_one_of_central_aux {a b y : G}
-    (ha : ⁅a, y⁆ ∈ Subgroup.center G) (hb : ⁅b, y⁆ ∈ Subgroup.center G) : ⁅⁅a, b⁆, y⁆ = 1 := by
-  set α := ⁅a, y⁆ with hα
-  set β := ⁅b, y⁆ with hβ
-  have conj1 : ∀ (g z : G), z ∈ Subgroup.center G → g * z * g⁻¹ = z := fun g z hz => by
-    rw [Subgroup.mem_center_iff.1 hz g, mul_assoc, mul_inv_cancel, mul_one]
-  have conj2 : ∀ (g z : G), z ∈ Subgroup.center G → g⁻¹ * z * g = z := fun g z hz => by
-    simpa using conj1 g⁻¹ z hz
-  have e1 : a * y * a⁻¹ = α * y := by rw [hα, commutatorElement_def]; group
-  have e2 : b * y * b⁻¹ = β * y := by rw [hβ, commutatorElement_def]; group
-  have e1' : a⁻¹ * y * a = α⁻¹ * y := by
-    have h1 : a⁻¹ * (α * y) * a = α * (a⁻¹ * y * a) := by
-      calc a⁻¹ * (α * y) * a = (a⁻¹ * α * a) * (a⁻¹ * y * a) := by group
-        _ = α * (a⁻¹ * y * a) := by rw [conj2 a α ha]
-    have h2 : a⁻¹ * (α * y) * a = y := by rw [← e1]; group
-    rw [h2] at h1
-    calc a⁻¹ * y * a = α⁻¹ * (α * (a⁻¹ * y * a)) := by group
-      _ = α⁻¹ * y := by rw [← h1]
-  have e2' : b⁻¹ * y * b = β⁻¹ * y := by
-    have h1 : b⁻¹ * (β * y) * b = β * (b⁻¹ * y * b) := by
-      calc b⁻¹ * (β * y) * b = (b⁻¹ * β * b) * (b⁻¹ * y * b) := by group
-        _ = β * (b⁻¹ * y * b) := by rw [conj2 b β hb]
-    have h2 : b⁻¹ * (β * y) * b = y := by rw [← e2]; group
-    rw [h2] at h1
-    calc b⁻¹ * y * b = β⁻¹ * (β * (b⁻¹ * y * b)) := by group
-      _ = β⁻¹ * y := by rw [← h1]
-  have hα' : α⁻¹ ∈ Subgroup.center G := inv_mem ha
-  have hβ' : β⁻¹ ∈ Subgroup.center G := inv_mem hb
-  have key : ⁅a, b⁆ * y * ⁅a, b⁆⁻¹ = y := by
-    have s1 : a⁻¹ * (β⁻¹ * y) * a = β⁻¹ * (α⁻¹ * y) := by
-      calc a⁻¹ * (β⁻¹ * y) * a = (a⁻¹ * β⁻¹ * a) * (a⁻¹ * y * a) := by group
-        _ = β⁻¹ * (α⁻¹ * y) := by rw [conj2 a _ hβ', e1']
-    have s2 : b * (β⁻¹ * (α⁻¹ * y)) * b⁻¹ = β⁻¹ * (α⁻¹ * (β * y)) := by
-      calc b * (β⁻¹ * (α⁻¹ * y)) * b⁻¹ = (b * β⁻¹ * b⁻¹) * ((b * α⁻¹ * b⁻¹) * (b * y * b⁻¹)) := by
-            group
-        _ = β⁻¹ * (α⁻¹ * (β * y)) := by rw [conj1 b _ hβ', conj1 b _ hα', e2]
-    have s3 : a * (β⁻¹ * (α⁻¹ * (β * y))) * a⁻¹ = β⁻¹ * (α⁻¹ * (β * (α * y))) := by
-      calc a * (β⁻¹ * (α⁻¹ * (β * y))) * a⁻¹
-          = (a * β⁻¹ * a⁻¹) * ((a * α⁻¹ * a⁻¹) * ((a * β * a⁻¹) * (a * y * a⁻¹))) := by group
-        _ = β⁻¹ * (α⁻¹ * (β * (α * y))) := by
-          rw [conj1 a _ hβ', conj1 a _ hα', conj1 a β hb, e1]
-    have s4 : β⁻¹ * (α⁻¹ * (β * (α * y))) = y := by
-      have hαβ : α * β = β * α := Subgroup.mem_center_iff.1 hb α
-      calc β⁻¹ * (α⁻¹ * (β * (α * y))) = β⁻¹ * α⁻¹ * (β * α) * y := by group
-        _ = β⁻¹ * α⁻¹ * (α * β) * y := by rw [hαβ]
-        _ = y := by group
-    calc ⁅a, b⁆ * y * ⁅a, b⁆⁻¹
-        = a * (b * (a⁻¹ * (b⁻¹ * y * b) * a) * b⁻¹) * a⁻¹ := by
-          simp only [commutatorElement_def]; group
-      _ = a * (b * (a⁻¹ * (β⁻¹ * y) * a) * b⁻¹) * a⁻¹ := by rw [e2']
-      _ = y := by rw [s1, s2, s3, s4]
-  rw [commutatorElement_def, key]
-  group
-
 theorem commute_of_perfect_of_map_commute {σ : G →* M} (hker : σ.ker ≤ Subgroup.center G)
     {W : Subgroup G} (hW : ⁅W, W⁆ = W) {y : G} (h : ∀ w ∈ W, σ w * σ y = σ y * σ w) :
     ∀ w ∈ W, w * y = y * w := by
@@ -246,7 +180,7 @@ theorem commute_of_perfect_of_map_commute {σ : G →* M} (hker : σ.ker ≤ Sub
     intro z hz
     rw [Set.mem_singleton_iff] at hz
     subst hz
-    have := commutator_commutator_eq_one_of_central_aux (hcen g₁ hg₁) (hcen g₂ hg₂)
+    have := comm_comm_eq_one_of_mem_center (hcen g₁ hg₁) (hcen g₂ hg₂)
     rw [commutatorElement_eq_one_iff_mul_comm] at this
     exact this.symm
   rw [hW] at hle
@@ -371,7 +305,7 @@ theorem center_eq_map_center {σ : G →* M} (hσs : Function.Surjective σ)
       intro z hz
       rw [Set.mem_singleton_iff] at hz
       rw [hz]
-      have := commutator_commutator_eq_one_of_central_aux (hcen a) (hcen b)
+      have := comm_comm_eq_one_of_mem_center (hcen a) (hcen b)
       rw [commutatorElement_eq_one_iff_mul_comm] at this
       exact this.symm
     show g ∈ Subgroup.center G
@@ -434,20 +368,6 @@ section Core
 
 variable {Y : Type} [Group Y]
 
-theorem inf_centralizer_eq_map_center (L : Subgroup Y) :
-    L ⊓ Subgroup.centralizer (L : Set Y) = (Subgroup.center ↥L).map L.subtype := by
-  ext y
-  constructor
-  · rintro ⟨hyL, hy⟩
-    refine ⟨⟨y, hyL⟩, ?_, rfl⟩
-    show (⟨y, hyL⟩ : ↥L) ∈ Subgroup.center ↥L
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hy g g.2)
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z.2, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, hg⟩)
-
 theorem exists_perfect_core_mul {L : Subgroup Y} {x : Y} (hx : x ∈ L) {W : Subgroup Y}
     (hW : ⁅W, W⁆ = W) (hWL : W ≤ L ⊔ Subgroup.centralizer (L : Set Y))
     (hWx : W ≤ Subgroup.centralizer ({x} : Set Y)) {E : Subgroup Y} (hEW : E ≤ W ⊓ L) :
@@ -469,7 +389,7 @@ theorem exists_perfect_core_mul {L : Subgroup Y} {x : Y} (hx : x ∈ L) {W : Sub
     intro w hw
     have h1 : w ∈ (L ⊔ Subgroup.centralizer (L : Set Y) : Subgroup Y) := hWL hw
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-      (ToralCensus.le_normalizer_centralizer L)] at h1
+      (le_normalizer_cent L)] at h1
     obtain ⟨l, hl, c, hc, rfl⟩ := h1
     have hlA : l ∈ A := by
       refine ⟨hl, ?_⟩
@@ -488,7 +408,7 @@ theorem exists_perfect_core_mul {L : Subgroup Y} {x : Y} (hx : x ∈ L) {W : Sub
   have heL : e ∈ L := (hEW he).2
   have h1 : e ∈ (perfectJoin A ⊔ Subgroup.centralizer (L : Set Y) : Subgroup Y) := hWV heW
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-    (hVL.trans (ToralCensus.le_normalizer_centralizer L))] at h1
+    (hVL.trans (le_normalizer_cent L))] at h1
   obtain ⟨v, hv, c, hc, rfl⟩ := h1
   have hcL : c ∈ L := by
     have := L.mul_mem (L.inv_mem (hVL hv)) heL
@@ -506,13 +426,6 @@ theorem exists_perfect_core_mul_of_comp (hSch : KFactCatalogSchreier) {L : Subgr
     hWx hEW
 
 end Core
-
-theorem isCyclic_center_SL (n : ℕ) (K : Type*) [Field K] :
-    IsCyclic (Subgroup.center (Matrix.SpecialLinearGroup (Fin n) K)) := by
-  have : NeZero (max (Fintype.card (Fin n)) 1) := ⟨by omega⟩
-  exact isCyclic_of_surjective
-    (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity (n := Fin n) (R := K)).symm
-    (MulEquiv.surjective _)
 
 theorem isCyclic_center_of_cover {n : ℕ} {K : Type*} [Field K] {M : Type*} [Group M]
     {σ : Matrix.SpecialLinearGroup (Fin n) K →* M} (hσs : Function.Surjective σ)

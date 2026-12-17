@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.SzN15Br1
 public import CFSG.Quasithin.EmptyFaithful.SzN2Main
 public import CFSG.Quasithin.Vol2.Ch3Sec3Statements
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -25,10 +27,6 @@ section TwoZ
 
 variable {V : Type} [CommGroup V] {I₀ I₁ Z : Subgroup V} {S X : Subgroup (MulAut V)}
 
-theorem comm_mul_eq (s : MulAut V) (u v : V) :
-    s (u * v) * (u * v)⁻¹ = (s u * u⁻¹) * (s v * v⁻¹) := by
-  rw [map_mul, mul_inv_rev, mul_comm v⁻¹ u⁻¹, mul_mul_mul_comm]
-
 theorem fixMod_two_mem (hSX : S ≤ X) (hZ₁ : Z ≤ I₁) (hint : I₀ ⊓ I₁ ≤ Z) (hZ₀ : Z ≤ I₀)
     (hI₀ : ∀ x : ↥X, ∀ u ∈ I₀, (x : MulAut V) u ∈ I₀)
     (hI₁ : ∀ x : ↥X, ∀ u ∈ I₁, (x : MulAut V) u ∈ I₁) {u : V}
@@ -39,7 +37,7 @@ theorem fixMod_two_mem (hSX : S ≤ X) (hZ₁ : Z ≤ I₁) (hint : I₀ ⊓ I�
   have key : ∀ s ∈ S, s u₀ * u₀⁻¹ ∈ Z ∧ s u₁ * u₁⁻¹ ∈ Z := by
     intro s hsS
     have e := hs s hsS
-    rw [comm_mul_eq] at e
+    rw [comm_mul] at e
     have p₀ : s u₀ * u₀⁻¹ ∈ I₀ := I₀.mul_mem (hI₀ ⟨s, hSX hsS⟩ u₀ h₀) (I₀.inv_mem h₀)
     have p₁ : s u₁ * u₁⁻¹ ∈ I₁ := I₁.mul_mem (hI₁ ⟨s, hSX hsS⟩ u₁ h₁) (I₁.inv_mem h₁)
     have q₀ : s u₀ * u₀⁻¹ ∈ I₁ := by
@@ -64,7 +62,7 @@ theorem fixMod_two_stable (x : ↥X) (hSX : S ≤ X) (hZ₁ : Z ≤ I₁) (hint 
   refine ⟨?_, fun s hs => ?_⟩
   · rw [map_mul]
     exact Subgroup.mul_mem_sup a₀ a₁
-  · rw [map_mul, comm_mul_eq]
+  · rw [map_mul, comm_mul]
     exact Z.mul_mem (b₀ s hs) (b₁ s hs)
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
@@ -156,18 +154,13 @@ theorem sup_iff_apply {V : Type} [CommGroup V] {A B : Subgroup V} {a : MulAut V}
 
 variable {G : Type} [Group G]
 
-theorem fixV_autOn_eq {L W : Subgroup G} [IsMulCommutative ↥W]
-    (hLW : L ≤ Subgroup.normalizer (W : Set G)) :
-    fixV (autOn L W) = (Subgroup.centralizer (L : Set G)).subgroupOf W :=
-  CFSG.Quasithin.AutOn.fixV_autOn_eq hLW
-
 section Module
 
 variable {L T : Subgroup G} [IsMulCommutative ↥(vPlus L T)]
 
 theorem cvPlus_eq (hML : mPlus L T = L) (hLV : L ≤ Subgroup.normalizer (vPlus L T : Set G)) :
     cvPlus L T = fixV (autOn L (vPlus L T)) := by
-  rw [fixV_autOn_eq hLV]
+  rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV]
   show (Subgroup.centralizer (mPlus L T : Set G)).subgroupOf (vPlus L T) = _
   rw [hML]
 
@@ -204,10 +197,10 @@ theorem goodCoatom_sl3 (hML : mPlus L T = L)
   have hUa := tildeComm_iff_apply hML hLV
   have hZa := cvPlus_iff_apply hML hLV
   rcases hmod with ⟨F, _, _, hF, π, hπ⟩ | ⟨I, π, hZI, hind, hsup, hreal⟩
-  · have := charP_two_of_card hF
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     exact (NatReal.of_realizesVia hπ).goodCoatom (fun T hT => sl3_Qt_covBy ⟨n, hF⟩ hT) hUa hZa
       hS
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hint : I 0 ⊓ I 1 ≤ cvPlus L T := by
       rw [← hind 0]
       exact inf_le_inf_left _ (le_sup_of_le_right (le_iSup₂_of_le (1 : Fin 2) (by decide) le_rfl))
@@ -228,18 +221,11 @@ theorem goodCoatom_sp4 (hML : mPlus L T = L)
     (hmod : BinaryNaturalSp4 (autOn L (vPlus L T)) (tildeComm L T L) (cvPlus L T) n) :
     GoodCoatom (autOn L (vPlus L T)) S := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := hmod
-  have := charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   exact (NatReal.of_realizesVia hπ).goodCoatom (fun T hT => sp4_Qt_covBy ⟨n, hF⟩ hT)
     (tildeComm_iff_apply hML hLV) (cvPlus_iff_apply hML hLV) hS
 
 end Module
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hB h]
 
 variable [Finite G]
 
@@ -252,7 +238,7 @@ theorem le_normalizer_parabolic {L T W : Subgroup G} [IsMulCommutative ↥W]
     (hBP : L ⊓ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) ≤ P) :
     T ≤ Subgroup.normalizer (P : Set G) := by
   have hTS : T ≤ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_inf (Subgroup.le_normalizer ht) (hTL ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht) (hTL ht)
   obtain ⟨P₀, hP₀, hBP₀, hAP₀⟩ := exists_good_parabolic hLW hS₀ hTL hTW hTS hgood
   obtain ⟨P₁, P₂, hP₁, hP₂, hne, hB₁, hB₂, huniq⟩ :=
     rankTwoMaxParabolics_holds G L (T ⊓ L) hlie hS₀

@@ -17,47 +17,35 @@ public import CFSG.Certificates.WordSubgroupHom
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.RankThree.Native.PrimeLines
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2173
-public import Certificates.Certificate2178
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,17 +71,17 @@ private lemma tpob_mem_centralizer_L {G : Type} [Group G] [Finite G] {p : ℕ} [
   have hJfix : J.map (MulAut.conj s).toMonoidHom = J := by
     rcases lBalanceIsPComponent_eq_or_commute hJcompH hJnotO hSpH with hEq | hComm
     · rw [hEq] at hsS
-      exact map_conj_eq_of_mem hsS
+      exact ggRCS_map_conj_eq_of_mem hsS
     · have hSJ : S ≤ Subgroup.centralizer (J : Set G) :=
         Subgroup.commutator_eq_bot_iff_le_centralizer.mp hComm
       exact map_conj_eq_of_mem_normalizer
         (Subgroup.centralizer_le_normalizer (J : Set G) (hSJ hsS))
   have hJLmap : J ≤ L.map (MulAut.conj s).toMonoidHom := hJfix ▸ Subgroup.map_mono hJL
   have hYmap : (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj s).toMonoidHom =
-      Subgroup.centralizer ({x} : Set G) := map_conj_eq_of_mem hsY
+      Subgroup.centralizer ({x} : Set G) := ggRCS_map_conj_eq_of_mem hsY
   have hLcompMap : IsComponentOf (L.map (MulAut.conj s).toMonoidHom)
       (Subgroup.centralizer ({x} : Set G)) := by
-    have h := isComponentOf_map_mulEquiv' (MulAut.conj s) hLcompY
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv (MulAut.conj s) hLcompY
     rwa [hYmap] at h
   have hpL : p ∣ Nat.card L := hpJ.trans (Subgroup.card_dvd_of_le hJL)
   have hcardLmap : Nat.card (L.map (MulAut.conj s).toMonoidHom) = Nat.card L :=
@@ -108,7 +96,7 @@ private lemma tpob_mem_centralizer_L {G : Type} [Group G] [Finite G] {p : ℕ} [
   have hLmap_eq : L.map (MulAut.conj s).toMonoidHom = L :=
     GGDichotomy.eq_of_le_of_pComponent hLpY hLpMap hJL hJLmap
       (commutator_self_eq_of_isQuasisimple hJcompH.2.2) hpJ
-  have hsN : s ∈ Subgroup.normalizer (L : Set G) := mem_normalizer_iff_map_conj.mpr hLmap_eq
+  have hsN : s ∈ Subgroup.normalizer (L : Set G) := sz32b_mem_normalizer_iff_map.mpr hLmap_eq
   have hOcop : Nat.Coprime p
       (Nat.card (CFSG.Open.lBalancePrimeCore p (Subgroup.centralizer ({x} : Set G)))) :=
     CFSG.ComponentClassification.LBalance.primeCore_coprime p (Subgroup.centralizer ({x} : Set G))
@@ -221,7 +209,7 @@ theorem ggTPNOnlyAmb_not_le
   have hLcompY : IsComponentOf L (Subgroup.centralizer ({x} : Set G)) := hSstar.2.2.2.1
   have hYK : CFSG.Open.lBalanceIsKGroup ↥(Subgroup.centralizer ({x} : Set G)) :=
     lBalanceIsKGroup_of_kProper hI.2.2.1
-      (centralizer_singleton_ne_top_of_isSimpleGroup hI.2.1 hx1)
+      (centralizer_ne_top hI.2.1 hx1)
   have hXbal : CFSG.Open.lBalanceIsPComponent p (Subgroup.centralizer ({x} : Set G)) L :=
     (largeEvenPComponent_iff_lBalance p _ L).1 hLcompPc |>.2
   have hSpH : CFSG.Open.lBalanceIsPComponent p (Subgroup.centralizer (D : Set G)) S :=
@@ -262,9 +250,9 @@ theorem ggTPNOnlyAmb_not_le
   have hxs : x * s = s * x := (Subgroup.mem_centralizer_iff.mp (hS.1 hsS)) x hxD
   let K : Subgroup G := Subgroup.zpowers x ⊔ Subgroup.zpowers s
   have hEx : CFSG.Open.IsElemAbelian p (Subgroup.zpowers x) :=
-    CFSG.Open.isElemAbelian_zpowers hxp
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp
   have hEs : CFSG.Open.IsElemAbelian p (Subgroup.zpowers s) :=
-    CFSG.Open.isElemAbelian_zpowers hsp
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hsp
   have hcommxs : ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ Subgroup.zpowers s, a * b = b * a := by
     intro a ha b hb
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -278,7 +266,7 @@ theorem ggTPNOnlyAmb_not_le
   have hxK : x ∈ K := Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
   have hsK : s ∈ K := Subgroup.mem_sup_right (Subgroup.mem_zpowers s)
   have hKle_x : K ≤ Subgroup.zpowers x :=
-    le_zpowers_of_isCyclic_of_pow_eq_one hp hKcyc (fun c hc => hKexp.2 c hc) hxK hx1
+    le_zpowers_of_isCyclic hp hKcyc (fun c hc => hKexp.2 c hc) hxK hx1
   exact hsnotin (hKle_x hsK)
 
 end CFSG.StandardType

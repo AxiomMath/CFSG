@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec4W446
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -49,7 +55,7 @@ theorem commutator_inf_centralizer_le (s : Setting443 G T M L B Tp VB) (h37 : A3
     have hKL : K ≤ L := commutator_le_right_of_le_normalizer (hNMp.trans hMpN)
     have hKN : K ≤ N := commutator_le_left_of_le_normalizer (hLMp.trans hMpNN)
     have hLK : L ≤ Subgroup.normalizer (K : Set G) := fun x hx =>
-      mem_normalizer_commutator (hMpNN (hLMp hx)) (Subgroup.le_normalizer hx)
+      mem_normalizer_commutator' (hMpNN (hLMp hx)) (Subgroup.le_normalizer hx)
     have hne : K ≠ L := by
       intro he
       refine hVL fun x hx => (hKN ?_).2
@@ -63,7 +69,7 @@ theorem commutator_inf_centralizer_le (s : Setting443 G T M L B Tp VB) (h37 : A3
       (hMpN.trans (normalizer_le_normalizer_pCoreOf 2 L)) (pCoreOf_isPGroup 2 L)
   set X := centralizerSection ⊤ N Q with hX
   have hXN : T ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_of_forall_conj_mem fun t ht x hx =>
+    CFSG.le_normalizer_of_conj fun t ht x hx =>
       conj_mem_centralizerSection (Subgroup.le_normalizer (Subgroup.mem_top t)) (hTNN ht)
         (hQN (Subgroup.mem_sup_right ht)) hx
   have hLX : L ≤ X := fun l hl => ⟨Subgroup.mem_top l, hMpNN (hLMp hl),

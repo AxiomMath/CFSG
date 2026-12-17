@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main4c
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -44,7 +48,7 @@ theorem fsuVM_inf_centralizer_le (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat
   have h1 : x₁ ∈ Subgroup.centralizer (fsuL0 T L : Set G) := by
     refine mem_centralizer_fsuL0_of_inf h37 h38 hyp h1011 h484 h3 hne hx₁ fun d hd => ?_
     have hdv : d ∈ T ⊓ Subgroup.centralizer ({v} : Set G) := ⟨hd.1,
-      mem_centralizer_of_mul_conj_eq (by
+      mem_centralizer_singleton_of_conj_eq (by
         rw [Subgroup.mem_centralizer_iff.mp (hV2 hvW) d hd.2, mul_inv_cancel_right])⟩
     have h2 := hcomm d hdv
     rw [← hxx'] at h2
@@ -56,12 +60,12 @@ theorem fsuVM_inf_centralizer_le (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat
   have h2 : (⟨x₂, hx₂⟩ : ↥(Vi T L I (CFSG.conjugate L t))) ∈ secSub D₂ e0 := by
     rw [← fixes_ea_iff D₂ hsq hfix]
     intro γ hγ
-    obtain ⟨⟨d, hdN⟩, hdTK, hdγ⟩ := SecB.mem_autOn_iff.mp ((hD₂ γ).mpr (ea_le γ hγ).2)
+    obtain ⟨⟨d, hdN⟩, hdTK, hdγ⟩ := SecA.mem_autOn_iff'.mp ((hD₂ γ).mpr (ea_le γ hγ).2)
     have hdv : d * v * d⁻¹ = v := by
       have := π_fix_of_ka D₂ hsq hfix (ea_le γ hγ).1 hcv
       rw [← hdγ] at this
       exact congrArg Subtype.val this
-    have h3' := hcomm d ⟨hdTK.1, mem_centralizer_of_mul_conj_eq hdv⟩
+    have h3' := hcomm d ⟨hdTK.1, mem_centralizer_singleton_of_conj_eq hdv⟩
     rw [← hxx'] at h3'
     have hdx1 : d * x₁ * d⁻¹ = x₁ := by
       rw [Subgroup.mem_centralizer_iff.mp (hV1 hx₁) d hdTK.2, mul_inv_cancel_right]
@@ -105,7 +109,7 @@ theorem omegaOne_centralizer_v2_eq (h37 : QuasithinUnique.Vol2Native.A37ForSQTKC
   have hST1 : S ≤ T1 T L := fun s hs =>
     mem_T1_of_fix h37 h38 hyp h1011 ht htn hvW hvC hs.1 (mul_conj_eq_of_mem_centralizer hs.2)
   have hQS : T ⊓ Subgroup.centralizer (fsuVM T L I : Set G) ≤ S := fun q hq =>
-    ⟨hq.1, mem_centralizer_of_mul_conj_eq (by
+    ⟨hq.1, mem_centralizer_singleton_of_conj_eq (by
       rw [← Subgroup.mem_centralizer_iff.mp hq.2 v hvV, mul_inv_cancel_right])⟩
   have hZQ := (omegaOne_le_Q hyp h1027 h37 h38 h1011).2
   have h1 : omegaOneCenterOf (T1 T L) ≤ omegaOneCenterOf S := by
@@ -116,7 +120,7 @@ theorem omegaOne_centralizer_v2_eq (h37 : QuasithinUnique.Vol2Native.A37ForSQTKC
       Subgroup.mem_centralizer_iff.mp hzc s (hST1 hs)⟩, hz2⟩
   have h2 : v ∈ omegaOneCenterOf S := by
     refine Subgroup.subset_closure ⟨⟨⟨SecA.fsuVM_le_T hyp hvV,
-      mem_centralizer_of_mul_conj_eq (by group)⟩, Subgroup.mem_centralizer_iff.mpr fun s hs =>
+      mem_centralizer_singleton_of_conj_eq (by group)⟩, Subgroup.mem_centralizer_iff.mpr fun s hs =>
         (Subgroup.mem_centralizer_iff.mp hs.2 v rfl).symm⟩, ?_⟩
     exact (SecA.isElemAbelian_fsuVM hyp).2 v hvV
   refine le_antisymm ?_ (sup_le h1 (Subgroup.zpowers_le.mpr h2))
@@ -136,10 +140,10 @@ theorem omegaOne_centralizer_v2_eq (h37 : QuasithinUnique.Vol2Native.A37ForSQTKC
   have hT1X := omegaOne_T1_le_omegaOne_Q h37 h38 hyp h1011 h1027
   have hVX := fsuVM_le_omegaOneCenterOf hyp
   have hx' : x ∈ (↑(omegaOneCenterOf (T1 T L) ⊔ fsuVM T L I) : Set G) := hxX
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ (le_normalizer_of_comm hXc hT1X hVX)] at hx'
+  rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ (le_normalizer_of_le_of_abelian hXc hT1X hVX)] at hx'
   obtain ⟨z, hz, w, hw, hzw⟩ := hx'
   have hzw' : z * w = x := hzw
-  have hzc : z ∈ Subgroup.centralizer (S : Set G) := (A4.omegaOneCenterOf_le_centerOf _ (h1 hz)).2
+  have hzc : z ∈ Subgroup.centralizer (S : Set G) := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (h1 hz)).2
   have hwc : w ∈ Subgroup.centralizer (S : Set G) := by
     have e : w = z⁻¹ * x := by rw [← hzw']; group
     rw [e]

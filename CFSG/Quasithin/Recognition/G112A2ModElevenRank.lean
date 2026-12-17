@@ -294,7 +294,7 @@ theorem finrank_range_ne_two_of_mem {H : Subgroup (CFSG.Quasithin.G11.GLV V)}
     refine LinearMap.ext fun x => ?_
     have hx := hint ⟨t, ht⟩ x
     simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply,
-      LinearEquiv.coe_coe] at hx ⊢
+      LinearEquiv.coe_toLinearMap] at hx ⊢
     rw [LinearMap.baseChange_sub, LinearMap.sub_apply, LinearMap.baseChange_id,
       LinearMap.id_apply, map_sub, hx]
   have hrank := finrank_range_of_intertwine ψ'

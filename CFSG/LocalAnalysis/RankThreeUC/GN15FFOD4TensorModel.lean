@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOD4FrobTensor
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOD4Eta
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -50,33 +51,14 @@ variable (k : Type) [Field k] [Algebra K k] [CharP k 2]
 
 @[expose] def frobNatRep (b : ℕ) : Representation k (adjointGroup .D4 K) (Fin 4 ⊕ Fin 4 → k) where
   toFun g := Matrix.toLin' ((frobHom (K := K) k b).mapMatrix (natMat K g))
-  map_one' := by rw [map_one, map_one]; exact Matrix.toLin'_one
-  map_mul' g h := by rw [map_mul, map_mul, Matrix.toLin'_mul]; rfl
+  map_one' := by rw [map_one, map_one]; exact Matrix.mulVecLin_one
+  map_mul' g h := by rw [map_mul, map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]; rfl
 
 private def eI (i : Fin 4) : Fin 4 ⊕ Fin 4 := Sum.inl i
 
 private def fI (i : Fin 4) : Fin 4 ⊕ Fin 4 := Sum.inr i
 
-private theorem eta_val_eq (x : adjointGroup .D4 K) :
-    eta K x = plusDerivedEquiv 4 K (by norm_num)
-      ((statedDerivedReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K)).symm
-        ((CFSG.StandardType.TriBridge.d4_adjoint_equiv_om8 (K := K)).choose x)) := rfl
-
-private theorem eta_apply (x : adjointGroup .D4 K) (v : Fin 4 ⊕ Fin 4 → K) :
-    ((eta K x : orthElementaryGroup (quadPlus 4 K)) :
-        (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) v =
-      (reindexVectorEquiv (plusIndexEquiv 4)).symm
-        (((((CFSG.StandardType.TriBridge.d4_adjoint_equiv_om8 (K := K)).choose x :
-              Om8 K) : GL (Fin (2 * 4)) K) : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) *ᵥ
-          reindexVectorEquiv (plusIndexEquiv 4) v) := by
-  rw [eta_val_eq, plusDerivedEquiv_val]
-  conv_lhs => rw [← LinearEquiv.symm_apply_apply (reindexVectorEquiv (plusIndexEquiv 4)) v]
-  exact statedDerivedReindexEquiv_symm_vector (plusIndexEquiv 4) (quadPlus 4 K)
-    (coe_quadPlus 4 K)
-    ((CFSG.StandardType.TriBridge.d4_adjoint_equiv_om8 (K := K)).choose x)
-    (reindexVectorEquiv (plusIndexEquiv 4) v)
-
-private theorem eta_pinnedX_apply {β : Fin Tag.D4.rank → ℤ} (hβ : β ∈ rootFinset .D4)
+public theorem eta_pinnedX_apply {β : Fin Tag.D4.rank → ℤ} (hβ : β ∈ rootFinset .D4)
     {i j : Fin 4} (hij : i ≠ j) {s t : Bool} (h : toStdD 4 (bLinv β) = lv i j s t)
     (c : K) (v : Fin 4 ⊕ Fin 4 → K) :
     ((eta K ⟨pinnedX .D4 K β c, pinnedX_mem_adjointGroup β c⟩ :
@@ -815,7 +797,7 @@ theorem isSimpleRep_tensorD4 {n : ℕ} (hK : Nat.card K = 2 ^ n) (S : Finset ℕ
   refine isSimpleRep_frobTensorRep (k := k) (G := adjointGroup .D4 K) hK' (natMat K) S hS
     Es (fun i c => xC .D4 K i c) hu Fs (fun i c => yC .D4 K i c) hl hE01 hF01
     (Sum.inl 1) (ker_Es k) (gen_Fs k) (chevDatum .D4 K 2 hw).U
-    (chevDatum .D4 K 2 hw).isPGroup_U (fun i c => xUnit_mem_posUnipotent (τ := Tag.D4) i c)
+    (chevDatum .D4 K 2 hw).isPGroup_U (fun i c => SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent (τ := Tag.D4) i c)
 
 
 private theorem weylEltC_eq (i : Fin 4) (t : Kˣ) :
@@ -1235,19 +1217,6 @@ private theorem tensorD4_xC0n0_coord (S : Finset ℕ) (c : K) :
   · intro hnot
     exact absurd (Finset.mem_univ _) hnot
 
-private theorem sum_pow_two_eq_pred {n : ℕ} {T : Finset ℕ} (hT : ∀ b ∈ T, b < n) :
-    (∑ b ∈ T, 2 ^ b = 2 ^ n - 1) ↔ T = Finset.range n := by
-  have hrange : ∑ b ∈ Finset.range n, 2 ^ b = 2 ^ n - 1 := by
-    have := Nat.geomSum_eq (le_refl 2) n
-    simpa using this
-  constructor
-  · intro h
-    refine Finset.geomSum_injective (le_refl 2) ?_
-    show (∑ b ∈ T, 2 ^ b) = ∑ b ∈ Finset.range n, 2 ^ b
-    rw [h, hrange]
-  · rintro rfl
-    exact hrange
-
 private theorem sum_pow_algebraMap_eq [Fintype K] [DecidableEq K] {n a : ℕ}
     (hK : Fintype.card K = 2 ^ n) (ha : a < 2 ^ n) :
     ∑ c : K, (algebraMap K k c) ^ a = if a = 2 ^ n - 1 then 1 else 0 := by
@@ -1452,7 +1421,7 @@ theorem exists_equiv_frobNatRep (b : ℕ) :
   rw [show (∑ x : ({b} : Finset ℕ) → Fin 4 ⊕ Fin 4,
       frobHom k b (natMat K g x' (x ⟨b, by simp⟩)) * w x) =
       ∑ v : Fin 4 ⊕ Fin 4, frobHom k b (natMat K g x' v) * w (e.symm v) from ?_]
-  · simp [frobNatRep, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, e,
+  · simp [frobNatRep, Matrix.toLin'_apply', Matrix.mulVec, dotProduct, e,
       LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
   · refine (Fintype.sum_equiv e.symm (fun v : Fin 4 ⊕ Fin 4 =>
       frobHom k b (natMat K g x' v) * w (e.symm v))

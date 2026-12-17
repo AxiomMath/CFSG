@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Core
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Squares
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,45 +15,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem mem_zpowers_iff_of_sq_eq_one {z u : G} (hz : z ^ 2 = 1) :
-    u ∈ Subgroup.zpowers z ↔ u = 1 ∨ u = z := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    show z ^ k = 1 ∨ z ^ k = z
-    have h2 : z ^ (2 * (k / 2)) = 1 := by
-      rw [zpow_mul]
-      have : z ^ (2 : ℤ) = 1 := by exact_mod_cast hz
-      rw [this, one_zpow]
-    have hk' : k = 2 * (k / 2) + k % 2 := by omega
-    have hk : z ^ k = z ^ (k % 2) := by
-      conv_lhs => rw [hk']
-      rw [zpow_add, h2, one_mul]
-    rw [hk]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left; rw [h]; simp
-    · right; rw [h]; simp
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact Subgroup.mem_zpowers _
-
-theorem mem_or_mul_inv_mem_of_index_two {K : Type*} [Group K] {H : Subgroup K}
-    (hH : H.index = 2) {a : K} (ha : a ∉ H) (b : K) : b ∈ H ∨ b * a⁻¹ ∈ H := by
-  obtain ⟨a', ha'⟩ := Subgroup.index_eq_two_iff.mp hH
-  by_cases hb : b ∈ H
-  · exact Or.inl hb
-  · right
-    have h1 : a * a' ∈ H := by
-      rcases ha' a with ⟨h, -⟩ | ⟨h, -⟩
-      · exact h
-      · exact absurd h ha
-    have h2 : b * a' ∈ H := by
-      rcases ha' b with ⟨h, -⟩ | ⟨h, -⟩
-      · exact h
-      · exact absurd h hb
-    have : b * a⁻¹ = (b * a') * (a * a')⁻¹ := by group
-    rw [this]
-    exact H.mul_mem h2 (H.inv_mem h1)
 
 theorem exists_central_of_normal [Finite G] {U B : Subgroup G}
     (hUbot : U ≠ ⊥) (hUB : U ≤ B) (hBN : B ≤ normalizer (U : Set G)) (hB2 : IsPGroup 2 B) :
@@ -82,13 +47,6 @@ theorem exists_central_of_normal [Finite G] {U B : Subgroup G}
     have := Subgroup.mem_center_iff.mp hwc ⟨y, hy⟩
     exact congrArg Subtype.val this
 
-theorem card_eq_card_mul_relIndex_of_le [Finite G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card K = Nat.card H * H.relIndex K := by
-  rw [Subgroup.relIndex]
-  have := Subgroup.card_mul_index (H.subgroupOf K)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at this
-  exact this.symm
-
 theorem klein_structure [Finite G] {U B : Subgroup G}
     (hU4 : Nat.card U = 4) (hU2 : ∀ a ∈ U, a ^ 2 = 1)
     (hUB : U ≤ B) (hBN : B ≤ normalizer (U : Set G)) (hB2 : IsPGroup 2 B)
@@ -103,12 +61,12 @@ theorem klein_structure [Finite G] {U B : Subgroup G}
   have hz2 : z ^ 2 = 1 := hU2 z hzU
   have hzz : z * z = 1 := by simpa [pow_two] using hz2
   have hzmem : ∀ u : G, u ∈ Subgroup.zpowers z ↔ u = 1 ∨ u = z :=
-    fun u => mem_zpowers_iff_of_sq_eq_one hz2
+    fun u => Subgroup.mem_zpowers_iff_of_sq_eq_one hz2
   have hzle : Subgroup.zpowers z ≤ U := (Subgroup.zpowers_le).mpr hzU
   have hord : orderOf z = 2 := orderOf_eq_prime hz2 hz1
   have hcz : Nat.card (Subgroup.zpowers z) = 2 := by rw [Nat.card_zpowers, hord]
   have hrel : (Subgroup.zpowers z).relIndex U = 2 := by
-    have := card_eq_card_mul_relIndex_of_le hzle
+    have := C5.card_eq_card_mul_relIndex hzle
     rw [hU4, hcz] at this
     omega
   have hex : ∃ a ∈ U, a ∉ Subgroup.zpowers z := by
@@ -342,9 +300,9 @@ theorem rank1_of_klein [Finite G] {U B : Subgroup G}
   refine ⟨?_, inf_le_left, ?_, hBN, rfl, hzle, hrelQ, ?_, two_ne_zero, ?_, hcomm, hUab⟩
   · exact le_inf hUB (fun u hu => Subgroup.mem_centralizer_iff.mpr (fun h hh => hUab h hh u hu))
   · intro g hg
-    exact C5.mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (C5.mem_normalizer_centralizer (hBN hg))
-  · have := card_eq_card_mul_relIndex_of_le hzle
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+      (mem_normalizer_centralizer_of_mem (hBN hg))
+  · have := C5.card_eq_card_mul_relIndex hzle
     rw [hU4, hcz] at this
     omega
   · intro y hy hyQ u hu

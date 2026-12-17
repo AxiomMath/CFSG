@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToral
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcPilotRest
 public import CFSG.LocalAnalysis.StandardType.GGExcElemToralFrobeniusFixed
 public import CFSG.LocalAnalysis.StandardType.GGExcElemToralLangStep
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_conj_mem_torusGroup_of_pow_eq_one {τ : Tag} {p : ℕ} [hp : Fact
   have hℓp : ℓ ≠ p := by
     rw [← ringChar.eq L ℓ]
     exact hLchar
-  have halg := isAlgebraic_zmod_algebraicClosure_of_finite K ℓ
+  have halg := OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ
   have hfin : ((Subgroup.zpowers x : Subgroup (ModGL τ L)) : Set (ModGL τ L)).Finite := by
     have : IsOfFinOrder x := isOfFinOrder_iff_pow_eq_one.2 ⟨p, hp.out.pos, hxp⟩
     have : Finite (Subgroup.zpowers x) := finite_zpowers.2 this
@@ -110,7 +111,7 @@ theorem ggExcToral_zpowers_of_monomialToral {τ : Tag} {p : ℕ} (hp : p.Prime)
       congr 1
       rw [← hf]
       exact FiniteField.pow_card c
-    rw [hsL, entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [hsL, entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hx : entrywiseFrobGL τ L ℓ (f : ℕ) (g⁻¹ * rootDiagUnit τ a * g) =
       g⁻¹ * rootDiagUnit τ a * g := by
@@ -148,7 +149,7 @@ theorem ggExcToral_zpowers_of_monomialToral {τ : Tag} {p : ℕ} (hp : p.Prime)
     exact ⟨Units.mk0 b hb0, Units.ext hb⟩
   choose a' ha' using hrange
   have hda' : φ (rootDiagUnit τ a') = rootDiagUnit τ a := by
-    rw [hφ, CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit]
+    rw [hφ, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext i
     exact ha' i

@@ -57,24 +57,4 @@ theorem isComponent_eq_top_of_perfect {C X : Type*} [Group C] [Finite C] [Group 
   have : IsMulCommutative (C ⧸ K) := ⟨⟨hcomm⟩⟩
   exact Group.IsPerfect.not_isMulCommutative _ ‹_›
 
-theorem isQuasisimple_of_perfect_cover {C X : Type*} [Group C] [Group X] (hC : Group.IsPerfect C)
-    (ρ : C →* X) (hρ : Function.Surjective ρ) (hX : IsSimpleGroup X)
-    (hXn : ∃ a b : X, a * b ≠ b * a) (hker : ρ.ker ≤ center C) : IsQuasisimple C := by
-  have hZX : center X = ⊥ := LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hXn
-  have hcen : center C ≤ ρ.ker := by
-    intro x hx
-    have : ρ x ∈ center X := by
-      rw [Subgroup.mem_center_iff]
-      intro y
-      obtain ⟨c, rfl⟩ := hρ y
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx c]
-    rw [hZX, Subgroup.mem_bot] at this
-    exact this
-  have heq : center C = ρ.ker := le_antisymm hcen hker
-  let e : (C ⧸ center C) ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq heq).trans (QuotientGroup.quotientKerEquivOfSurjective ρ hρ)
-  refine ⟨hC, e.isSimpleGroup_congr.2 hX, ?_⟩
-  obtain ⟨a, b, hab⟩ := hXn
-  exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
 end CFSG.GH74.GLS.IVK.GHInv

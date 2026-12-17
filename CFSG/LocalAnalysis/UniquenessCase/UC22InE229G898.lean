@@ -148,6 +148,7 @@ public import TauCeti.LinearAlgebra.QuadraticForm.Isometry
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
 public import TauCeti.RepresentationTheory.Spin.Polarization.Split.Even
 public import TauCeti.RepresentationTheory.Spin.Polarization.TypeD.KostantLattice
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -193,7 +194,7 @@ theorem uc22ine229_card_le_of_le_inner {X : Type} [Group X] [Finite X] {n : ℕ}
     Nat.card R ≤ p ^ 2 := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨e⟩ := CFSG.RankThree.PartOne.projSU_of_statedClassicalModel
-    (CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hX.2)
+    (EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX.2)
   have hrank : CFSG.Open.pRank p (⊤ : Subgroup (X ⧸ center X)) ≤ 2 := by
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e]
     exact CFSG.RankThree.PartOne.LIT.pRank_projSU_three_le
@@ -219,7 +220,7 @@ theorem uc22ine229_normalizes_of_pRank_le_three {M L : Subgroup G} (hL : L ∈ c
   by_contra hyn
   let f : ℕ → MulAut G := fun i => MulAut.conj (y ^ i)
   have hM : ∀ i, M.map (f i).toMonoidHom = M := fun i =>
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer (M.pow_mem hy i))
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer (M.pow_mem hy i))
   have hLi : ∀ i, L.map (f i).toMonoidHom ∈ calC M := fun i => UC6S846.calC_map M (f i) (hM i) hL
   have hLiM : ∀ i, L.map (f i).toMonoidHom ≤ M := fun i => (hLi i).1.le
   have hdist : ∀ i j : ℕ, i < j → j < 4 → L.map (f i).toMonoidHom ≠ L.map (f j).toMonoidHom := by
@@ -236,7 +237,7 @@ theorem uc22ine229_normalizes_of_pRank_le_three {M L : Subgroup G} (hL : L ∈ c
     have h2 : L = L.map (f (j - i)).toMonoidHom :=
       Subgroup.map_injective (f i).injective heq
     have hk : y ^ (j - i) ∈ normalizer (L : Set G) :=
-      UC6S846.mem_normalizer_iff_map_conj.2 h2.symm
+      sz32b_mem_normalizer_iff_map.2 h2.symm
     have hk3 : 0 < j - i ∧ j - i < 4 := by omega
     have hcop : Nat.Coprime (j - i) r := by
       rw [Nat.coprime_comm]
@@ -278,7 +279,7 @@ theorem uc22ine229_normalizes_of_pRank_le_three {M L : Subgroup G} (hL : L ∈ c
     Finset.univ
   have hsum : (∑ i ∈ (Finset.univ : Finset (Fin 4)), (fun _ : Fin 4 => 1) i) = 4 := by simp
   rw [hsum] at hWcard
-  have h4 := UC6S846.le_pRank' hq (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
+  have h4 := GLTheoremA.S11.y10xE_le_pRank hq (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
     (hWel.map _) (by rw [Subgroup.card_map_of_injective M.subtype_injective, hWcard])
   omega
 
@@ -316,7 +317,7 @@ theorem uc22ine229_two_le_pRank_centralizer {M L : Subgroup G} (hLM : L ≤ M) {
     rw [Subgroup.card_map_of_injective B.subtype_injective]
     exact hKc
   obtain ⟨A, hAK, hAel, hAc⟩ := UC6S846.exists_card_p_sq hp (hBel.mono hKB) hKcard
-  have hNO := UC6S846.normalizer_le_normalizer_pCoreOf L
+  have hNO := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hq hq2 hp hp2
     (pCoreOf 2 L) A E (UC6S846.isPGroup_pCoreOf L) ((hAK.trans (hKB.trans hBN)).trans hNO)
     ((hEL.trans Subgroup.le_normalizer).trans hNO) hAel.isPGroup hE (fun e he a ha => by
@@ -333,7 +334,7 @@ theorem uc22ine229_two_le_pRank_centralizer {M L : Subgroup G} (hLM : L ≤ M) {
     hA'le.trans (sup_le (hAK.trans (hKB.trans hBM)) ((Subgroup.map_subtype_le _).trans hLM))
   have hA'el : IsElemAbelian p A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel
   have hA'c : Nat.card A' = p ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
-  exact UC6S846.le_pRank' hp (le_inf hA'M hA'C) hA'el hA'c
+  exact GLTheoremA.S11.y10xE_le_pRank hp (le_inf hA'M hA'C) hA'el hA'c
 
 theorem uc22ine229_not_dvd_two_mul {n p : ℕ} (hn : n = 3 ∨ n = 21) (hp : p.Prime) (hp2 : p ≠ 2)
     (hp3 : p ≠ 3) (hp7 : p ≠ 7) : ¬ p ∣ 2 * n := by

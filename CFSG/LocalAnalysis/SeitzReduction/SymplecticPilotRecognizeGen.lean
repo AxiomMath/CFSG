@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFact
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -116,16 +117,6 @@ theorem eq_top_of_adjacent_of_long_statedSp (H : Subgroup (StatedSp n F)) (r : F
     exact mem_top y
   exact hy
 
-theorem exists_ne_ne_of_three_le (hn : 3 ≤ n) (i j : Fin n) : ∃ k : Fin n, k ≠ i ∧ k ≠ j := by
-  classical
-  obtain ⟨k, -, hk⟩ : ∃ k ∈ (Finset.univ : Finset (Fin n)), k ∉ ({i, j} : Finset (Fin n)) :=
-    Finset.exists_mem_notMem_of_card_lt_card (by
-      have h := Finset.card_insert_le i ({j} : Finset (Fin n))
-      rw [Finset.card_singleton] at h
-      rw [Finset.card_univ, Fintype.card_fin]
-      omega)
-  exact ⟨k, fun h => hk (by simp [h]), fun h => hk (by simp [h])⟩
-
 theorem mem_compl_singleton_iff' {p k : Fin n} : p ∈ ({k}ᶜ : Finset (Fin n)) ↔ p ≠ k := by
   simp
 
@@ -137,7 +128,7 @@ theorem iSup_spBlock_compl_singleton_eq_top (hn : 3 ≤ n) :
     ⨆ k : Fin n, spBlock F ({k}ᶜ : Finset (Fin n)) = ⊤ := by
   refine eq_top_of_adjacent_of_long_statedSp _ ⟨0, by omega⟩ (fun i j hij c _ => ?_)
     (fun c => ?_) (fun c => ?_)
-  · obtain ⟨k, hki, hkj⟩ := exists_ne_ne_of_three_le hn i j
+  · obtain ⟨k, hki, hkj⟩ := exists_ne_ne hn i j
     exact mem_iSup_of_mem k (elt_difference_mem_spBlock hij
       (mem_compl_singleton_iff'.2 (Ne.symm hki)) (mem_compl_singleton_iff'.2 (Ne.symm hkj)) c)
   · refine mem_iSup_of_mem ⟨1, by omega⟩ (elt_positiveLong_mem_spBlock
@@ -218,7 +209,7 @@ theorem spBlock_compl_singleton_le_sup (hn : 4 ≤ n) {k l m : Fin n} (hkl : k �
           have := congrArg Fin.val (hσinj (h.trans hσw.symm))
           simp only at this
           omega
-        exact mem_sup_right (elt_difference_mem_spBlock _ (mem_compl_pair_iff'.2 ⟨hσN i, hiw⟩)
+        exact Subgroup.mem_sup_right (elt_difference_mem_spBlock _ (mem_compl_pair_iff'.2 ⟨hσN i, hiw⟩)
           (mem_compl_pair_iff'.2 ⟨hσN j, hjw⟩) c)
       · have hiz : σ i ≠ l := fun h => by
           have := congrArg Fin.val (hσinj (h.trans hσz.symm))
@@ -228,12 +219,12 @@ theorem spBlock_compl_singleton_le_sup (hn : 4 ≤ n) {k l m : Fin n} (hkl : k �
           have := congrArg Fin.val (hσinj (h.trans hσz.symm))
           simp only at this
           omega
-        exact mem_sup_left (elt_difference_mem_spBlock _ (mem_compl_pair_iff'.2 ⟨hσN i, hiz⟩)
+        exact Subgroup.mem_sup_left (elt_difference_mem_spBlock _ (mem_compl_pair_iff'.2 ⟨hσN i, hiz⟩)
           (mem_compl_pair_iff'.2 ⟨hσN j, hjz⟩) c)
     · rw [mem_comap, spEmbed_elt_positiveLong, hσz]
-      exact mem_sup_right (elt_positiveLong_mem_spBlock (mem_compl_pair_iff'.2 ⟨Ne.symm hkl, hlm⟩) c)
+      exact Subgroup.mem_sup_right (elt_positiveLong_mem_spBlock (mem_compl_pair_iff'.2 ⟨Ne.symm hkl, hlm⟩) c)
     · rw [mem_comap, spEmbed_elt_negativeLong, hσz]
-      exact mem_sup_right (elt_negativeLong_mem_spBlock (mem_compl_pair_iff'.2 ⟨Ne.symm hkl, hlm⟩) c)
+      exact Subgroup.mem_sup_right (elt_negativeLong_mem_spBlock (mem_compl_pair_iff'.2 ⟨Ne.symm hkl, hlm⟩) c)
   have hg : g ∈ H.comap (spEmbed (K := F) σ hσinj) := by
     rw [htop]
     exact mem_top g

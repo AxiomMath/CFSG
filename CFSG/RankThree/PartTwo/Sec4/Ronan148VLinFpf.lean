@@ -3,6 +3,12 @@ module
 import CFSG.RankThree.PartTwo.Sec4.Ronan148VElation
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148VLinHeis
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148VLinTorus
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -13,26 +19,10 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.ComponentClassification
 
 variable {F : Type} [Field F]
 
-theorem mul_conj_eq_conj_mul {P : Type*} [Group P] (φ : MulAut P) (p : P) :
-    φ * MulAut.conj p = MulAut.conj (φ p) * φ := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem eq_one_of_pow_three_eq_one_of_mem {P : Type*} [Group P] {S : Subgroup P}
-    (hS : ¬ 3 ∣ Nat.card S) {r : P} (hr : r ∈ S) (h3 : r ^ 3 = 1) : r = 1 := by
-  have hcard : r ^ Nat.card S = 1 := by
-    have h := congrArg Subtype.val (pow_card_eq_one' (G := S) (x := ⟨r, hr⟩))
-    rw [SubmonoidClass.coe_pow] at h
-    exact h
-  have hcop : Nat.Coprime 3 (Nat.card S) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hS
-  have h := pow_gcd_eq_one.mpr ⟨h3, hcard⟩
-  rwa [Nat.Coprime.gcd_eq_one hcop, pow_one] at h
-
 theorem conj_conjAut_proj (M : GL (Fin 3) F) (A : SpecialLinearGroup (Fin 3) F) :
     MulAut.conj (conjAut 3 F M (proj 3 F A)) =
       conjAut 3 F (M * Matrix.SpecialLinearGroup.toGL A * M⁻¹) := by
-  rw [map_mul, map_mul, map_inv, conjAut_toGL, mul_conj_eq_conj_mul, mul_inv_cancel_right]
+  rw [map_mul, map_mul, map_inv, LocalAnalysis.UniquenessCase.UC22.L3Lin.conjAut_toGL_eq, aut_mul_conj, mul_inv_cancel_right]
 
 theorem exists_conj_eq_scalar_mul [Finite F] {M N : GL (Fin 3) F}
     (h : conjAut 3 F M * conjAut 3 F N = conjAut 3 F N * conjAut 3 F M) :
@@ -123,11 +113,11 @@ theorem proj_pow_three_eq_one {r : SpecialLinearGroup (Fin 3) F}
     (hc : MulAut.conj (proj 3 F r) * conjAut 3 F cycThree =
       conjAut 3 F cycThree * MulAut.conj (proj 3 F r)) :
     proj 3 F r ^ 3 = 1 := by
-  rw [← conjAut_toGL] at hd hc
+  rw [← LocalAnalysis.UniquenessCase.UC22.L3Lin.conjAut_toGL_eq] at hd hc
   obtain ⟨i, j, hij⟩ := exists_conjAut_eq_pow_mul_pow hτ hτ1 hd hc
   have hcd : Commute (conjAut 3 F cycThree ^ i) (conjAut 3 F (diagTau hτ) ^ j) :=
     Commute.pow_pow (conjAut_diagTau_mul_cycThree hτ).symm i j
-  have hC3 : conjAut 3 F cycThree ^ 3 = 1 := by rw [← map_pow, cycThree_pow_three, map_one]
+  have hC3 : conjAut 3 F cycThree ^ 3 = 1 := by rw [← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
   have hD3 : conjAut 3 F (diagTau hτ) ^ 3 = 1 := by rw [← map_pow, diagTau_pow_three, map_one]
   have h1 : conjAut 3 F (Matrix.SpecialLinearGroup.toGL (r ^ 3)) * fieldAut 3 F 1 = 1 := by
     rw [map_one, mul_one, map_pow, map_pow, hij, hcd.mul_pow, ← pow_mul, ← pow_mul, mul_comm i,
@@ -183,7 +173,7 @@ theorem exists_fpf_subgroup [CharP F 2] {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card 
   set Fo := conjAut 3 F (fourierGL h3 hs) with hFodef
   set Ph := conjAut 3 F (phaseGL hτ) with hPhdef
   have hDC : D * C = C * D := conjAut_diagTau_mul_cycThree hτ
-  have hC3 : C ^ 3 = 1 := by rw [hCdef, ← map_pow, cycThree_pow_three, map_one]
+  have hC3 : C ^ 3 = 1 := by rw [hCdef, ← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
   have hCi : C⁻¹ = C ^ 2 := by
     rw [inv_eq_iff_mul_eq_one, ← pow_succ', hC3]
   have hFD : Fo * D * Fo⁻¹ = C⁻¹ := conjAut_fourier_diagTau hτ h3 hs
@@ -200,7 +190,7 @@ theorem exists_fpf_subgroup [CharP F 2] {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card 
     ⟨((cycThree : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F), hcdet⟩ with hcS
   have hcS' : Matrix.SpecialLinearGroup.toGL cS = cycThree := Units.ext rfl
   have hCconj : C = MulAut.conj (proj 3 F cS) := by
-    rw [← conjAut_toGL, hcS']
+    rw [← LocalAnalysis.UniquenessCase.UC22.L3Lin.conjAut_toGL_eq, hcS']
   set Y := h₀ * diagTau hτ with hYdef
   have hY : conjAut 3 F Y = H * D := map_mul _ _ _
   have hYD : conjAut 3 F Y * D = D * conjAut 3 F Y := by
@@ -225,7 +215,7 @@ theorem exists_fpf_subgroup [CharP F 2] {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card 
       _ = (S * (fourierGL h3 hs)⁻¹) * fourierGL h3 hs * cycThree := by rw [hS, hsc]
       _ = S * cycThree := by group
   obtain ⟨m, hm, lam, hlm, hρl⟩ := exists_lam_linear hn hF hq hρ
-  have hρ3 : ∀ x, ρ (ρ (ρ x)) = x := apply_apply_apply_of_orderOf_eq_three hρ
+  have hρ3 : ∀ x, ρ (ρ (ρ x)) = x := sigma_cube hρ
   have hfpfT : ∀ t ∈ diagTorus (F := F) m, C t = t → t = 1 := by
     intro t ht hCt
     have h1 : MulAut.conj (proj 3 F cS) t = t := by rw [← hCconj]; exact hCt
@@ -478,7 +468,7 @@ theorem exists_fpf_subgroup [CharP F 2] {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card 
         have hcomm : ∀ X : MulAut (projectiveSL 3 F), X (Fo⁻¹ a) = Fo⁻¹ a →
             MulAut.conj (proj 3 F r) * X = X * MulAut.conj (proj 3 F r) := by
           intro X hX
-          rw [mul_conj_eq_conj_mul, hr, hX]
+          rw [aut_mul_conj, hr, hX]
         have h3r := proj_pow_three_eq_one hτ hτ1 (hcomm D hDr) (hcomm C hCr)
         rw [hr] at h3r
         have h1 := eq_one_of_pow_three_eq_one_of_mem hR3 ha h3r

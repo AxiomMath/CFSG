@@ -9,7 +9,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsParabolic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsStandard
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.Walter.J1
+public import CFSG.Walter.J1.Local
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -64,18 +65,10 @@ theorem center_Cx
   · exact zpowers_le.2 (Subgroup.mem_center_iff.2 fun y =>
       Subtype.ext (mem_centralizer_singleton_iff.1 y.2))
 
-omit [Finite G] D in
-theorem fusionOddCore_eq_pPrimeCore (X : Type*) [Group X] :
-    CFSG.Open.fusionOddCore X = pPrimeCore 2 X := by
-  unfold CFSG.Open.fusionOddCore pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem fusionZStar_Cx (hone : OneClass G) (hbal : Balanced G) :
     CFSG.Open.fusionZStar 𝐉 = center 𝐉 := by
   have hO : CFSG.Open.fusionOddCore 𝐉 = ⊥ := by
-    rw [fusionOddCore_eq_pPrimeCore]
+    rw [EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
     exact D.pPrimeCore_Cx_eq_bot hone hbal
   ext c
   show (QuotientGroup.mk c : 𝐉 ⧸ CFSG.Open.fusionOddCore 𝐉) ∈

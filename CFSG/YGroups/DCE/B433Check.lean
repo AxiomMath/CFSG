@@ -12,6 +12,7 @@ public import Certificates.Certificate10101
 public import Certificates.Certificate10102
 public import Certificates.Certificate10103
 public import CFSG.YGroups.Model233F
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 

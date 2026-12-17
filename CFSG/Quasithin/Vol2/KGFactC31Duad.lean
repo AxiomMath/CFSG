@@ -6,6 +6,7 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
 
 public section
 
@@ -76,8 +77,8 @@ theorem toF4_mulVec {A : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hA : A * Om = Om * A)
 
 theorem matrix_ext_mulVec₂ {M N : Matrix (Fin 2) (Fin 2) F4} (hMN : ∀ y, M *ᵥ y = N *ᵥ y) :
     M = N :=
-  Matrix.toLin'.injective (LinearMap.ext fun c => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hMN])
+  Matrix.mulVecLin_injective (LinearMap.ext fun c => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hMN])
 
 theorem f4Mat_mul {A B : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hA : A * Om = Om * A)
     (hB : B * Om = Om * B) : f4Mat (A * B) = f4Mat A * f4Mat B := by
@@ -93,7 +94,7 @@ theorem f4Mat_one : f4Mat 1 = 1 := by decide
 
 theorem eq_one_of_f4Mat {A : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hA : A * Om = Om * A)
     (h : f4Mat A = 1) : A = 1 :=
-  matrix_ext_mulVec fun c => by
+  mat_ext_mulVec fun c => by
     rw [Matrix.one_mulVec]
     apply toF4_injective
     rw [toF4_mulVec hA, h, Matrix.one_mulVec]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45ExcOrbit
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,35 +51,6 @@ theorem orderOf_two_dvd_finrank_of_fpf {p : ℕ} [hp : Fact p.Prime] {y : E ≃�
     (ZMod.natCast_eq_natCast_iff _ _ _).2 hmod
   push_cast at h2
   exact orderOf_dvd_of_pow_eq_one h2
-
-theorem three_le_orderOf_two {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p) :
-    3 ≤ orderOf (2 : ZMod p) := by
-  by_contra hlt
-  push Not at hlt
-  have hpos : 0 < orderOf (2 : ZMod p) := by
-    refine orderOf_pos_iff.2 (isOfFinOrder_iff_pow_eq_one.2 ⟨p - 1, by omega, ?_⟩)
-    refine ZMod.pow_card_sub_one_eq_one ?_
-    intro h
-    have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-    rw [ZMod.natCast_eq_zero_iff] at h'
-    have := Nat.le_of_dvd (by norm_num) h'
-    omega
-  have h1 : (2 : ZMod p) ^ orderOf (2 : ZMod p) = 1 := pow_orderOf_eq_one _
-  interval_cases h : orderOf (2 : ZMod p)
-  · have h' : ((2 - 1 : ℕ) : ZMod p) = 0 := by
-      rw [Nat.cast_sub (by norm_num), Nat.cast_ofNat, Nat.cast_one, sub_eq_zero]
-      simpa using h1
-    rw [ZMod.natCast_eq_zero_iff] at h'
-    have := Nat.le_of_dvd (by norm_num) h'
-    omega
-  · have h' : ((4 - 1 : ℕ) : ZMod p) = 0 := by
-      rw [Nat.cast_sub (by norm_num), Nat.cast_one, sub_eq_zero]
-      have : (2 : ZMod p) ^ 2 = 4 := by norm_num
-      rw [this] at h1
-      exact_mod_cast h1
-    rw [ZMod.natCast_eq_zero_iff] at h'
-    have := Nat.le_of_dvd (by norm_num) h'
-    omega
 
 end Fpf
 
@@ -142,7 +114,7 @@ theorem two_mul_card_le_finrank_range_sub1 [Module.Finite (ZMod 2) E]
     have hvp : (ρ w) ^ (Fintype.card K) = 1 := by
       rw [← map_nsmul_eq_pow h]
       have : (Fintype.card K) • w = 0 := by
-        rw [← Nat.cast_smul_eq_nsmul K, FiniteField.cast_card_eq_zero, zero_smul]
+        rw [← Nat.cast_smul_eq_nsmul K, Nat.cast_card_eq_zero, zero_smul]
       rw [this, h.map_zero]
     have hsv : s * ρ w * s = (ρ w)⁻¹ := by rw [hsρ, map_neg_eq_inv h]
     have hsM : ∀ x ∈ M, s x ∈ M := by

@@ -38,12 +38,12 @@ theorem comm_Vn_Qv (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) :
   refine le_antisymm (S34.comm_Vn_Qv_le hS.glob hδ) ?_
   obtain ⟨l, hl⟩ := exists_adj δ
   have hl' : l ∈ nbrs δ := hl
-  obtain ⟨x, hxδ, hxl⟩ := IsConcreteLE.not_le_iff_exists.mp (Q_not_le hS hδ hl')
+  obtain ⟨x, hxδ, hxl⟩ := not_le_iff_exists_mem_notMem.mp (Q_not_le hS hδ hl')
   have hx : x ∈ stab l ⊓ stab δ := ⟨Qv_le_stab hS hl' hxδ, pCoreOf_le 2 _ hxδ⟩
   intro z hz
   obtain ⟨y, hy, hyz⟩ := (EmptyFaithful.Stellmacher.OrdinaryProofs.comm_Zv_surj
     hS.glob.amalg hδ hl' (hS.glob.central δ hδ) hx hxl).2 z hz
-  have hmem := Subgroup.commutator_mem_commutator hxδ (Zv_le_Vn hl' hy)
+  have hmem := Subgroup.commutator_mem_commutator hxδ (S34.Zv_le_Vn_nbr hl' hy)
   rw [Subgroup.commutator_comm, commutatorElement_def] at hmem
   rwa [show x * y * x⁻¹ * y⁻¹ = z by simpa [mul_assoc] using hyz] at hmem
 
@@ -60,7 +60,7 @@ theorem Vn_le_Qv_dist (_hS : Sit H M S) {δ ρ : Geo H M} (h : dist δ ρ + 2 �
 
 theorem Vn_le_stab_dist (hS : Sit H M S) {δ ρ : Geo H M} (h : dist δ ρ + 1 ≤ bMin H M) :
     Vn δ ≤ stab ρ := by
-  refine iSup₂_le fun μ hμ => Zv_le_stab_of_dist_le_bMin hS.glob.amalg ?_
+  refine iSup₂_le fun μ hμ => Zv_le_stab_of_dist_le' hS.glob.amalg ?_
   have := dist_le_dist_nbr hμ ρ
   have e : dist ρ δ = dist δ ρ := CosetGeom.dist_comm _ _
   have e' : dist μ ρ = dist ρ μ := CosetGeom.dist_comm _ _
@@ -70,13 +70,9 @@ theorem Vn_commute_dist (hS : Sit H M S) {δ ρ : Geo H M} (h : dist δ ρ + 3 �
     ∀ a ∈ Vn δ, ∀ b ∈ Vn ρ, a * b = b * a :=
   S34.Vn_commute hS.glob.amalg (by omega)
 
-omit [Finite G] in
-theorem Zv_le_Qv_dist {l' ρ : Geo H M} (h : dist l' ρ < bMin H M) : Zv l' ≤ Qv ρ :=
-  Zv_le_Qv_of_dist_lt_bMin h
-
 theorem Zv_le_stab_dist (hS : Sit H M S) {l' ρ : Geo H M} (h : dist l' ρ ≤ bMin H M) :
     Zv l' ≤ stab ρ :=
-  Zv_le_stab_of_dist_le_bMin hS.glob.amalg h
+  Zv_le_stab_of_dist_le' hS.glob.amalg h
 
 theorem Zv_le_stab_dist_S5 (hS : Sit H M S) {δ ρ : Geo H M} (hδ : vtype δ = false)
     (h : dist δ ρ ≤ bMin H M + 1) : Zv δ ≤ stab ρ := by
@@ -92,3 +88,27 @@ end S35.Std
 end F53.Stellmacher
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.Lp2
+open scoped commutatorElement
+open F53
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.F53.Stellmacher.S35.C56.Vn_mul_self (hS : Sit H M S) (δ : Geo H M) {a : G} (ha : a ∈ Vn δ) : a * a = 1 := by
+  rw [← pow_two]
+  exact (Std.Vn_isElemAbelian hS δ).2 _ ha
+
+end CFSG.Quasithin.F53.Stellmacher.S35.Lp2
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.C56
+open F53
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem Vn_comm (hS : Sit H M S) (β : Geo H M) {u w : G} (hu : u ∈ Vn β) (hw : w ∈ Vn β) :
+    u * w = w * u :=
+  congrArg Subtype.val ((Std.Vn_isElemAbelian hS β).1.is_comm.comm (⟨u, hu⟩ : Vn β) ⟨w, hw⟩)
+
+end CFSG.Quasithin.F53.Stellmacher.S35.C56

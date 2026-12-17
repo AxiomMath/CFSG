@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8Early
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7EndM
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4SlcProj
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L68a
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +31,7 @@ theorem sec9g_centerIn_sq_eq_one [Finite G] {L : Subgroup G} (hL : IsOm6M L) {c 
 
 theorem sec9g_mem_sup_centerIn {B L : Subgroup G} (hBL : B ≤ L) {y : G}
     (hy : y ∈ B ⊔ centerIn L) : ∃ b ∈ B, ∃ c ∈ centerIn L, y = b * c := by
-  refine sec4_mem_sup_of_commute ?_ hy
+  refine exists_mul_of_mem_sup_of_comm ?_ hy
   intro b hb c hc
   exact (((sec4_mem_centerIn_iff c).mp hc).2 b (hBL hb)).symm
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.DesarguesianPlanes.LinearCentralizerData
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.BrauerLinearThree
 open Matrix CFSG.DesarguesianPlanes
 
 variable {F : Type} [Field F]
-
-theorem fin_two_mul_self (N : Matrix (Fin 2) (Fin 2) F) :
-    N * N = N.trace • N - N.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
 
 theorem sub_one_mul_self_eq_zero (p : ℕ) [hp : Fact p.Prime] [CharP F p] (A : GL (Fin 2) F)
     (hA : A ^ p = 1) :

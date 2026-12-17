@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Lang.E6Descent.SylowNormal
 public import CFSG.HardMathSupport.Lang.E6Descent.FixedElementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -111,16 +113,16 @@ theorem exists_noncentral_fixed_of_sylow (hB : RankBoundTStar)
     (T₀ := T₀.subgroupOf H) (u := (⟨u, huH⟩ : ↥H))
     (fun z hz => hZL hz) (fun z hz h => Subtype.ext (hZH z hz h h.2))
     (hZp.of_equiv (Subgroup.subgroupOfEquivOfLe hZH').symm)
-    (by rw [card_subgroupOf_of_le hZH']; exact hZ3)
+    (by rw [natCard_subgroupOf hZH']; exact hZ3)
     (Subtype.ext (by simpa using hu3)) (fun h => huL h) hHtop
     (fun a ha => hF₀L ha) (fun z hz => hZF₀ hz) (hF₀p.of_equiv (Subgroup.subgroupOfEquivOfLe hF₀H).symm)
     (fun a ha b hb => hF₀c a ha b hb) (fun a ha => hF₀e a ha)
-    (by rw [card_subgroupOf_of_le hZH', card_subgroupOf_of_le hF₀H]; exact hF₀o)
+    (by rw [natCard_subgroupOf hZH', natCard_subgroupOf hF₀H]; exact hF₀o)
     (fun t ht => hT₀L ht) (hT₀p.of_equiv (Subgroup.subgroupOfEquivOfLe hT₀H).symm)
-    (by rw [card_subgroupOf_of_le hZH', card_subgroupOf_of_le hT₀H]; exact hT₀o)
+    (by rw [natCard_subgroupOf hZH', natCard_subgroupOf hT₀H]; exact hT₀o)
   refine ⟨(y : X), hyL, ?_, congrArg Subtype.val hyu, hyZ⟩
   obtain ⟨k, hk⟩ := hyp ⟨y, Subgroup.mem_zpowers y⟩
-  exact CFSG.AGLEmbedding.FixedThree.isPGroup_zpowers_of_pow_eq_one (k := k)
+  exact RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow (k := k)
     (by simpa using congrArg (fun w : Subgroup.zpowers y => ((w : ↥H) : X)) hk)
 
 end CFSG.HardMathSupport.Lang.E6Descent

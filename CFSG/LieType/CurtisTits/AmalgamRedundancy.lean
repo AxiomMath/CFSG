@@ -233,7 +233,7 @@ theorem extendsUniquely_of_isLowerSet [Finite ι] (hL : Monotone L) :
     · have hS_univ : S = Set.univ := Set.compl_empty_iff.1 hne
       rw [hS_univ]
       exact extendsUniquely_univ L
-    · have hne' : (Sᶜ).Nonempty := Set.nonempty_iff_ne_empty.2 hne
+    · have hne' : (Sᶜ).Nonempty := Set.ne_empty_iff_nonempty.1 hne
       obtain ⟨j, hjC, hjmin⟩ := (Set.toFinite (Sᶜ)).exists_minimal hne'
       have hj : j ∉ S := hjC
       have hSj : ∀ i, i < j → i ∈ S := by

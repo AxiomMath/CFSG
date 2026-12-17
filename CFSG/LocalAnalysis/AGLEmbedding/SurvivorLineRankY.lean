@@ -69,7 +69,7 @@ theorem four_le_pRank_of_lineTransitive {Y : Type} [Group Y] [Finite Y] {s : ℕ
   have hψ : ∃ a : A, ψ a ≠ 1 := by
     by_contra hall
     push Not at hall
-    obtain ⟨x, hxA, hx⟩ := IsConcreteLE.not_le_iff_exists.mp hnt
+    obtain ⟨x, hxA, hx⟩ := not_le_iff_exists_mem_notMem.mp hnt
     apply hx
     let θ : MulAut Sg := Sg.normalizerMonoidHom ⟨x, hAS hxA⟩
     have hθfix : θ ∈ fixingSubgroup (MulAut Sg) (D : Set Sg) := by

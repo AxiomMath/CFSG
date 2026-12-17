@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveSymplecticLocalComponentSplit
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveUnitaryLocalComponentPaired
 public import CFSG.LocalAnalysis.ComponentInitial.LinearPairedSymplectic
+import CFSG.Mathlib.LinearAlgebra.Multilinear.TensorProduct
 
 public section
 
@@ -38,11 +39,6 @@ theorem exists_bilin_eq_of_pairing [Finite K] [FiniteDimensional K V] {W₁ W₂
 section Frame
 
 variable {m : ℕ} {b d : Fin m → V}
-
-theorem bilin_left_sum (hbb : ∀ i j, B (b i) (b j) = 0)
-    (hbd : ∀ i j, B (b i) (d j) = if i = j then 1 else 0) (c : Fin m ⊕ Fin m → K) (i : Fin m) :
-    B (b i) (∑ a, c a • Sum.elim b d a) = c (Sum.inr i) := by
-  simp [map_sum, Fintype.sum_sum_type, hbb, hbd]
 
 theorem bilin_right_sum (hdd : ∀ i j, B (d i) (d j) = 0)
     (hdb : ∀ i j, B (d i) (b j) = -(if i = j then 1 else 0)) (c : Fin m ⊕ Fin m → K)
@@ -155,7 +151,7 @@ theorem paired_case {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1
     intro x i j
     rw [hF]
     exact LinearMap.toMatrixAlgEquiv_apply b _ i j
-  have hL' : CFSG.IsComponent (L.map F.toMonoidHom) := isComponent_map_of_isComponent F hL
+  have hL' : CFSG.IsComponent (L.map F.toMonoidHom) := LocalCores.isComponent_map_mulEquiv F hL
   have : Group.IsPerfect (L.map F.toMonoidHom) := hL'.1.1
   have : Nontrivial (L.map F.toMonoidHom) := CFSG.LocalCores.isQuasisimple_nontrivial hL'.1
   obtain ⟨hm2, hSL⟩ : 2 ≤ r ∧
@@ -178,9 +174,9 @@ theorem paired_case {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1
   have hbb : ∀ i j, B (b i : V) (b j : V) = 0 := fun i j => hisoP _ (b i).2 _ (b j).2
   have hdd : ∀ i j, B (d i) (d j) = 0 := fun i j => hisoM _ (hdM i) _ (hdM j)
   have hdb : ∀ i j, B (d i) (b j : V) = -(if i = j then 1 else 0) := fun i j => by
-    rw [hdB i (b j), LinearMap.neg_apply, Basis.coord_apply, Basis.repr_self,
+    rewrite [hdB i (b j), LinearMap.neg_apply, Basis.coord_apply, Basis.repr_self,
       Finsupp.single_apply]
-    exact congrArg Neg.neg (if_congr eq_comm rfl rfl)
+    exact rfl
   have hbd : ∀ i j, B (b i : V) (d j) = if i = j then 1 else 0 := fun i j => by
     rw [← hB.neg_eq, hdb j i, neg_neg]
     exact if_congr eq_comm rfl rfl

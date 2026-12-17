@@ -133,32 +133,12 @@ private theorem dadeProjectionOn_supportTrunc_eq_pf73
     simp [hxS]
   · simp [dadeProjectionOn, ha]
 
-private theorem cfNormSq_eq_inv_card_mul_sum_normSq_pf73
-    {G : Type*} [Group G] [Finite G]
-    (φ : Section1.ClassFunction G) :
-    Section5.cfNormSq φ = (Nat.card G : ℝ)⁻¹ * ∑ g : G, Complex.normSq (φ g) := by
-  unfold Section5.cfNormSq Section1.scalarProduct
-  have hcast : ((Nat.card G : ℂ)⁻¹) = (((Nat.card G : ℝ)⁻¹ : ℝ) : ℂ) := by
-    simp
-  rw [hcast, Complex.re_ofReal_mul, Complex.re_sum]
-  congr 1
-  refine Finset.sum_congr rfl ?_
-  intro g _hg
-  calc
-    Complex.re (φ g * star (φ g)) = Complex.re (star (φ g) * φ g) := by
-      rw [mul_comm]
-    _ = Complex.re ((Complex.normSq (φ g) : ℝ) : ℂ) := by
-          congr 1
-          simpa using (Complex.normSq_eq_conj_mul_self (z := φ g)).symm
-    _ = Complex.normSq (φ g) := by
-          simp
-
 private theorem supportTrunc_pf73_eq_normalizedSupportEnergy
     {G : Type u} [Group G] [Finite G]
     (A : Set G) (H : G → Subgroup G) (χ : Section1.ClassFunction G) :
     Section5.cfNormSq (supportTrunc_pf73 A H χ) =
       normalizedSupportEnergy (dadeProjectionSupport A H) χ := by
-  rw [cfNormSq_eq_inv_card_mul_sum_normSq_pf73, normalizedSupportEnergy, supportEnergy]
+  rw [Section5.cfNormSq_eq_inv_card_mul_sum_normSq, normalizedSupportEnergy, supportEnergy]
   unfold supportTrunc_pf73
   congr 1
   refine Finset.sum_congr rfl ?_

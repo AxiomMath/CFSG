@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SmithC27RRad
 public import CFSG.Quasithin.Background.SmithC27RDefs
 public import CFSG.Quasithin.Background.SmithC27Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -25,7 +27,7 @@ theorem thompsonJ_le_D_sup_Q (hs : StarHyp R K V) (hJ : autOn (thompsonJ R) V �
     rw [hs.pCore_eq_inf]
     refine ⟨R.mul_mem (R.inv_mem hnD.1) hxR, ?_⟩
     have h1 : conjAct V (n⁻¹ * ⟨x, hxN⟩) = 1 := by rw [map_mul, map_inv, hne, inv_mul_cancel]
-    exact (conjAct_eq_one_iff' _).1 h1
+    exact (a6br_conjAct_eq_one_iff _).1 h1
   have e : x = (n : G) * ((n : G)⁻¹ * x) := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hnD) (Subgroup.mem_sup_right hc)
@@ -47,7 +49,7 @@ theorem inf_normalizer_D_le_M (h : Hyp27 H R M K) (hs : StarHyp R K V)
   refine le_trans ?_ (sup_inf_normalizer_thompsonJ_le h)
   refine le_inf (inf_le_left.trans le_sup_left) ?_
   rw [hJP]
-  exact hnP.trans (normalizer_le_normalizer_thompsonJ P₁)
+  exact hnP.trans (LocalAnalysis.RankThreeTheoremC.Generic49U3.normalizer_le_normalizer_thompsonJ' P₁)
 
 theorem autOn_D_ne_bot (h : Hyp27 H R M K) (hs : StarHyp R K V)
     (hJ : autOn (thompsonJ R) V ≤ autOn K V) : autOn (R ⊓ K) V ≠ ⊥ := by
@@ -71,7 +73,7 @@ theorem isSylowTwoOf_R_of_sylow_le (hs : StarHyp R K V) {S : Subgroup (MulAut �
   have hRX : autOn R V ≤ autOn (K ⊔ R) V := autOn_mono' le_sup_right
   have hRN : autOn R V ≤ Subgroup.normalizer (autOn K V : Set (MulAut ↥V)) :=
     hRX.trans hs.normalizes
-  have hprod := card_sup_mul_card_inf_of_le_normalizer' hRN
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hRN
   rw [← hs.autOn_sup] at hprod
   have hSKR : S ≤ autOn K V ⊓ autOn R V := le_inf hS.1 hSR
   have i1 := card_eq_index_mul' hRX

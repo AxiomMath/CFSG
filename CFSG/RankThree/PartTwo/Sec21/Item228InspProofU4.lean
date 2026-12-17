@@ -7,6 +7,12 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.Models.PGLOrders
 public import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofOne
 public import CFSG.RankThree.PartTwo.Sec6.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartTwo.Sec6.Statements
 
 public section
 
@@ -111,7 +117,7 @@ theorem innerData_of_inner [Finite G] (h66 : Sec6.Item6_6) {A E U L : Subgroup G
         have hz : (z' : G) * (z : G)⁻¹ ∈ Subgroup.centralizer (X : Set G) :=
           Subgroup.mul_mem _ z'.2.2 (Subgroup.inv_mem _ z.2.2)
         rw [(Subgroup.mem_centralizer_iff.mp hz l hl).symm, mul_inv_cancel_right]
-      have h3 := Item223PrintProof.eq_one_of_forall_conj_eq hZ hm hc
+      have h3 := eq_one_of_forall_conj_eq hZ hm hc
       have hyy : (y : G) = y' := by
         rw [inv_mul_eq_one] at h3
         exact h3.symm
@@ -139,7 +145,7 @@ theorem innerData_of_U4 [Finite G] (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
   have : IsSimpleGroup (projSU 4 2 k) := isSimpleGroup_projSU le_rfl hk
   have : IsSimpleGroup X := eX.isSimpleGroup
   have hperf : Group.IsPerfect X := isPerfect_of_mem_thetaComponentFamily hX.1
-  have hZ := Item223PrintProof.center_eq_bot_of_isSimpleGroup_of_isPerfect hperf
+  have hZ := center_eq_bot_of_simple_perfect hperf
   have hθ := inSubgroup_theta_eq_bot_of_mulEquiv hperf eX
   have hθ' : aschbacherSolvableCore 3 X = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).mp hθ
@@ -213,18 +219,6 @@ theorem root_facts [Finite G] (h222 : Item222) {A E U L : Subgroup G} {c : G}
     rw [kOf_eq_kZero hU, hK0, hcentEq]
     rfl
   exact ⟨hℓ3, hfix, hKeq, hcA, j, hjX, hj⟩
-
-theorem conj_mem_of_mem_normalizer_inf {A X : Subgroup G}
-    (hdec : ∀ b ∈ A, ∃ y ∈ A ⊓ X, y⁻¹ * b ∈ Subgroup.centralizer (X : Set G)) {g : G}
-    (hgX : g ∈ X) (hgT : g ∈ Subgroup.normalizer ((A ⊓ X : Subgroup G) : Set G)) {b : G}
-    (hb : b ∈ A) : g * b * g⁻¹ ∈ A := by
-  obtain ⟨y, hy, hyb⟩ := hdec b hb
-  have hz : g * (y⁻¹ * b) * g⁻¹ = y⁻¹ * b := by
-    rw [Subgroup.mem_centralizer_iff.mp hyb g hgX, mul_inv_cancel_right]
-  have hgy : g * y * g⁻¹ ∈ A ⊓ X := (Subgroup.mem_normalizer_iff.mp hgT y).mp hy
-  have : g * b * g⁻¹ = (g * y * g⁻¹) * (g * (y⁻¹ * b) * g⁻¹) := by group
-  rw [this, hz]
-  exact A.mul_mem hgy.1 (A.mul_mem (A.inv_mem hy.1) hb)
 
 theorem mem_normalizer_of_mem_normalizer_inf {A X : Subgroup G}
     (hdec : ∀ b ∈ A, ∃ y ∈ A ⊓ X, y⁻¹ * b ∈ Subgroup.centralizer (X : Set G)) {g : G}
@@ -334,11 +328,8 @@ theorem nonempty_starOf_mulEquiv_inf {A X : Subgroup G} (hD : InnerData A X) :
       rw [hf₁x, MulAut.one_apply]
       exact Item223PrintProof.conj_eq_of_conj_eq_on_inf hD.decomp
         (Subgroup.mem_subgroupOf.mp x.2) h1 a a.2
-  obtain ⟨e⟩ := Item223PrintProof.nonempty_range_mulEquiv_of_ker_eq f₁ f₂ hker
+  obtain ⟨e⟩ := OddStandard.Seitz77.rangeEquiv_of_ker_eq f₁ f₂ hker
   exact ⟨(MulEquiv.subgroupCongr hr₁).symm.trans (e.trans (MulEquiv.subgroupCongr hr₂))⟩
-
-theorem card_projSU_five_two_two : Nat.card (projSU 5 2 2) = 2 ^ 20 * 50968125 :=
-  CFSG.PGLModel.card_projSU_five_four.trans (by norm_num)
 
 theorem isEmpty_mulEquiv_projSU_five {X : Type*} [Group X] {k : ℕ} (hk : 1 ≤ k)
     (eX : X ≃* projSU 4 2 k) : IsEmpty (X ≃* projSU 5 2 2) := by

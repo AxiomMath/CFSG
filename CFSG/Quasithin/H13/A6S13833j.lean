@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A6S13833h
 public import CFSG.Quasithin.H13.A6S13833i
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -14,31 +17,6 @@ theorem perm_eq_one_of_fix_ev : ∀ σ : Perm (Fin 6),
     (∀ j : Fin 6, vp σ (Pi.single 0 1 + Pi.single j 1) = Pi.single 0 1 + Pi.single j 1) →
     σ = 1 := by
   decide +kernel
-
-theorem mem_normalizer_centralizer {G : Type} [Group G] {X : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (X : Set G)) :
-    x ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro v hv
-    have hv' : x⁻¹ * v * x ∈ X := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) v).mp hv
-      simpa using this
-    have h := hc _ hv'
-    calc v * (x * c * x⁻¹) = x * ((x⁻¹ * v * x) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * v * x)) * x⁻¹ := by rw [h]
-      _ = x * c * x⁻¹ * v := by group
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro v hv
-    have hv' : x * v * x⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp hx v).mp hv
-    have h := hc _ hv'
-    calc v * c = x⁻¹ * ((x * v * x⁻¹) * (x * c * x⁻¹)) * x := by group
-      _ = x⁻¹ * ((x * c * x⁻¹) * (x * v * x⁻¹)) * x := by rw [h]
-      _ = c * v := by group
 
 namespace Setting4
 
@@ -128,7 +106,7 @@ theorem false_coverEq (h13315 : Stmt13_3_15)
   set Q := pCoreOf 2 (L ⊔ T) with hQdef
   set C := Q ⊓ Subgroup.centralizer (S.U0c β : Set G) with hCdef
   have hUHab : IsElemAbelian 2 (conjClosure S.V3 S.G1) :=
-    F7.isElemAbelian_mono hUL (le_conjClosure _ L)
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hUL (le_conjClosure _ L)
   have hQHN : S.G1 ≤ Subgroup.normalizer (QH : Set G) := le_normalizer_pCoreOf 2 S.G1
   have hUHN : S.G1 ≤ Subgroup.normalizer (conjClosure S.V3 S.G1 : Set G) :=
     le_normalizer_conjClosure S.V3 S.G1
@@ -137,12 +115,12 @@ theorem false_coverEq (h13315 : Stmt13_3_15)
   have hLTQ : L ⊔ T ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf 2 (L ⊔ T)
   have hLTU0 := S.LT_le_normalizer_U0c hβe hβk
   have hLTC : L ⊔ T ≤ Subgroup.normalizer (C : Set G) := fun y hy =>
-    mem_normalizer_inf_of (hLTQ hy) (mem_normalizer_centralizer (hLTU0 hy))
+    mem_normalizer_inf_of (hLTQ hy) (mem_normalizer_centralizer_of_mem_normalizer (hLTU0 hy))
   have hH1 : 4 * nu c QH ≤ nu c R :=
     S.four_mul_nu_QH_le_nu_R hN' hker' hL1H hTH hT8 hcL1 hc3 hc1
   have hNQC : cfix c QH ≤ Subgroup.normalizer (QC : Set G) := fun y hy => by
     have hyH : y ∈ S.G1 := pCoreOf_le 2 S.G1 hy.1
-    exact mem_normalizer_inf_of (hQHN hyH) (mem_normalizer_centralizer (hUHN hyH))
+    exact mem_normalizer_inf_of (hQHN hyH) (mem_normalizer_centralizer_of_mem_normalizer (hUHN hyH))
   have hH2 := nu_mul c (inf_le_left : QC ≤ QH) hNQC
   rw [S.relIndex_QH_QC_eq hβs hβk hβe hF hUHab hcH hc3 hfp hZ] at hH2
   have hQR : Q ≤ R := le_pCoreOf_of_le_normalizer 2 (hQLT.trans le_sup_right)

@@ -72,13 +72,13 @@ theorem exists_mulEquiv_comp_eq_incl_minus_of_four_le {σ : F ≃+* F} (hσ : or
     with hβdef
   have hβ : β * β = 1 := by rw [hβdef, ← map_mul, hτ, map_one]
   have hfix : fixedSubgroup β = (fixedSubgroup τ).map ψ₀.toMonoidHom :=
-    ExcSelector.fixedSubgroup_congr ψ₀ τ
+    CatFC.fixedSubgroup_congr_eq ψ₀ τ
   let Φ : fixedSubgroup τ ≃* fixedSubgroup β :=
     ((fixedSubgroup τ).equivMapOfInjective ψ₀.toMonoidHom ψ₀.injective).trans
       (MulEquiv.subgroupCongr hfix.symm)
-  have hD'' : CFSG.IsComponent (D'.map Φ.toMonoidHom) := CatLeaf.isComponent_map_mulEquiv Φ hD'
+  have hD'' : CFSG.IsComponent (D'.map Φ.toMonoidHom) := Quasithin.E6.Spor.isComponent_map_mulEquiv' Φ hD'
   have hD''m : LieModel (D'.map Φ.toMonoidHom) .POmegaMinus m 2 g :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (D'.equivMapOfInjective Φ.toMonoidHom Φ.injective)
+    LieModel.of_mulEquiv (D'.equivMapOfInjective Φ.toMonoidHom Φ.injective)
       hD'm
   obtain ⟨Θ, hΘ⟩ := exists_mulEquiv_congr_eq_fieldAutT_minus_of_four_le hσ hm hb hc hirrF hβ hD''
     hD''m

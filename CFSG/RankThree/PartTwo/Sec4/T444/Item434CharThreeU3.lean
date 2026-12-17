@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeU3Tools
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -53,28 +56,6 @@ theorem charThreeU3CenterFree_of_griess
     (projSU 3 3 e)).toEquiv, hcardM] at hdvd
   exact Subgroup.card_eq_one.mp (Nat.dvd_one.mp hdvd)
 
-theorem center_eq_bot_of_quasisimple_quotient {L X : Type} [Group L] [Group X]
-    (hL : IsQuasisimple L) (θ : L ⧸ Subgroup.center L ≃* X) : Subgroup.center X = ⊥ := by
-  have : IsSimpleGroup (L ⧸ Subgroup.center L) := hL.2.1
-  obtain ⟨a, b, hab⟩ := hL.2.2
-  have hC : Subgroup.center (L ⧸ Subgroup.center L) = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (L ⧸ Subgroup.center L))
-      with h | h
-    · exact h
-    · exfalso
-      have ha : a ∈ Subgroup.center (L ⧸ Subgroup.center L) := h ▸ Subgroup.mem_top a
-      exact hab (Subgroup.mem_center_iff.mp ha b).symm
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : θ.symm x ∈ Subgroup.center (L ⧸ Subgroup.center L) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply θ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_center_iff.mp hx (θ y)
-  rw [hC, Subgroup.mem_bot] at hx'
-  rw [Subgroup.mem_bot, ← θ.apply_symm_apply x, hx', map_one]
-
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
 
 theorem false_of_projSU_three_large (hU : CharThreeU3CenterFree) (h : Ctx434Core G A M Q)
@@ -95,7 +76,7 @@ theorem false_of_projSU_three_large (hU : CharThreeU3CenterFree) (h : Ctx434Core
   have hR := card_lineU_ge hF (a₀ := (1 : K)) one_ne_zero
   have hRe := isElemAbelian_lineU (hσ := unitaryInvolution_involutive hF) (1 : K)
   have : Finite (SU σ 3) := Finite.of_injective _ Subtype.val_injective
-  obtain ⟨k, hk⟩ := (Sec5.isPGroup_of_isElemAbelian hRe).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hRe).exists_card_eq
   obtain ⟨D₀, hD₀⟩ := Sylow.exists_subgroup_card_pow_prime 3
     (G := lineU (unitaryInvolution_involutive hF) (1 : K)) (n := 3) (by
       rw [hk]
@@ -105,7 +86,7 @@ theorem false_of_projSU_three_large (hU : CharThreeU3CenterFree) (h : Ctx434Core
       omega)
   have hD : CFSG.Assembly.IsElemAbelian 3
       (D₀.map (lineU (unitaryInvolution_involutive hF) (1 : K)).subtype) :=
-    Source.isElemAbelian_of_le hRe (Subgroup.map_subtype_le D₀)
+    Open.IsElemAbelian.mono hRe (Subgroup.map_subtype_le D₀)
   have hD27 : Nat.card (D₀.map (lineU (unitaryInvolution_involutive hF) (1 : K)).subtype) =
       27 := by
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hD₀]
@@ -116,7 +97,7 @@ theorem false_of_projSU_three_large (hU : CharThreeU3CenterFree) (h : Ctx434Core
   set Astar := A.map (Item434Alt.quotConj θ) with hAstar
   set I := CFSG.ComponentClassification.OuterAutomorphisms.inner (SU σ 3) with hI
   have h9 : 9 ≤ Nat.card (Astar ⊓ I : Subgroup (MulAut (SU σ 3))) := by
-    have hsplit := Item434Alt.card_eq_card_inf_ker_mul_card_map (QuotientGroup.mk' I) Astar
+    have hsplit := card_eq_card_inf_ker_mul_card_map (QuotientGroup.mk' I) Astar
     rw [QuotientGroup.ker_mk', hA27] at hsplit
     have hd1 : Nat.card (Astar.map (QuotientGroup.mk' I)) ∣ 27 :=
       hA27 ▸ Subgroup.card_map_dvd _ _
@@ -138,16 +119,16 @@ theorem false_of_projSU_three_large (hU : CharThreeU3CenterFree) (h : Ctx434Core
     have : Nat.card (Astar ⊓ I : Subgroup (MulAut (SU σ 3))) *
         Nat.card (Astar.map (QuotientGroup.mk' I)) ≤ 8 * 3 := Nat.mul_le_mul (by omega) hle
     omega
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot
+  have hinj := conj_injective_of_center_bot
     (center_eq_bot_of_quasisimple_quotient h.isQuasisimple θ)
   set P : Subgroup (SU σ 3) := (Astar ⊓ I).comap (MulAut.conj : SU σ 3 →* MulAut (SU σ 3))
     with hP
   have hPmap : P.map (MulAut.conj : SU σ 3 →* MulAut (SU σ 3)) = Astar ⊓ I :=
     Subgroup.map_comap_eq_self inf_le_right
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    Item434Kit.isElemAbelian_of_map_injective hinj
-      (by rw [hPmap]; exact Source.isElemAbelian_of_le hAe inf_le_left)
-  have hPp : IsPGroup 3 P := Sec5.isPGroup_of_isElemAbelian hPe
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj
+      (by rw [hPmap]; exact Open.IsElemAbelian.mono hAe inf_le_left)
+  have hPp : IsPGroup 3 P := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPe
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := heisU (unitaryInvolution_involutive hF))
     (by rw [card_heisU hF, factorization_card_SU_three (by omega), ← pow_mul, mul_comm]) hPp

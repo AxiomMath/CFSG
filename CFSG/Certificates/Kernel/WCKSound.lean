@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.WCK
 public import CFSG.Certificates.Kernel.S97RYKSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem verdictOK_of_K {D : Data} (h32 : D.n < 32) (hg : ∀ l, validT D.n (D.ge
     simp only [verdictOK]
     simp only [Bool.and_eq_true] at h ⊢
     obtain ⟨⟨h1, h2⟩, h3⟩ := h
-    refine ⟨⟨h1, h2⟩, (all_congr' fun q _ => ?_).trans h3⟩
+    refine ⟨⟨h1, h2⟩, (all_eq_of fun q _ => ?_).trans h3⟩
     rcases q with ⟨w, _ | ⟨⟨i, c⟩, rest⟩⟩
     · rfl
     · have hw := wT_valid h32 hg w

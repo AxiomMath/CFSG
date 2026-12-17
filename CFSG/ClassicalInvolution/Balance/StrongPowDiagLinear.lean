@@ -101,7 +101,7 @@ theorem deltaCore_trivial_gl (hn : 3 ≤ n) (h2 : (2 : k) ≠ 0) (h4 : 4 ≤ Nat
     rw [hrange]
     exact hnorm
   have hΨker := ker_comp_conj_le_center ψ hker P₀
-  have hperf : Group.IsPerfect SL(n, k) := isPerfect_specialLinear (by omega) h4
+  have hperf : Group.IsPerfect SL(n, k) := StandardType.psuC2dD_SL_isPerfect (by omega) h4
   have hch₃ : ∀ y, (a * b) * (ψ.comp (MulAut.conj P₀).toMonoidHom) y * (a * b)⁻¹ =
       (ψ.comp (MulAut.conj P₀).toMonoidHom)
         (slConjugation n k (signGL k (fun j => decide (σ₁ j = σ₂ j))) y) := by

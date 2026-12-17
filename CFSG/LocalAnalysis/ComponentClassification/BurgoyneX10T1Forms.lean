@@ -88,7 +88,7 @@ theorem orthogonal_derived_lieModel_even {k W : Type} [Field k] [Finite k] [AddC
   have : IsSimpleGroup (ProjOrthDerived Q₀) :=
     (LieType.Simplicity.fam_classical_converse _ ⟨τ', n, p, e, hstated⟩).2.2
   obtain ⟨eP⟩ := nonempty_centerQuotient_equiv_projOrthDerived Q₀ hq
-  exact ⟨hq, τ', hτ', hadm, LieType.CurtisTits.lieModel_of_mulEquiv eP.symm
+  exact ⟨hq, τ', hτ', hadm, Blueprint.LieModel.of_mulEquiv eP.symm
     (Or.inl ⟨htag, hstated⟩)⟩
 
 open CatalogueBOrthogonalDescent CatalogueBLinearTwoDescent CatalogueBOrthogonalFieldFixed
@@ -181,6 +181,6 @@ theorem excCompModel_omega_field_ten {K : Type} [Field K] [Finite K] {d p f : �
     (QuotientGroup.congr _ _ (commutatorEquiv Θ) (Subgroup.map_center_eq (commutatorEquiv Θ)))
   have hct : ExcCompTag τ' 5 := by
     rcases hτ' with rfl | rfl <;> (unfold ExcCompTag; decide)
-  exact ⟨τ', 5, f / 2, hct, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm hlie⟩
+  exact ⟨τ', 5, f / 2, hct, hadm, Blueprint.LieModel.of_mulEquiv eTot.symm hlie⟩
 
 end CFSG.ComponentClassification.Burgoyne.X10

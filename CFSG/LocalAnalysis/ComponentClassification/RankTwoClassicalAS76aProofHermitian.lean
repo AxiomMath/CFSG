@@ -130,9 +130,6 @@ theorem adjM_sum {α : Type*} (s : Finset α) (A : α → Matrix ι ι K) :
   | empty => simp [adjM]
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, adjM_add, ih]
 
-theorem vecMulVec_mulVec' (a b v : ι → K) : vecMulVec a b *ᵥ v = (b ⬝ᵥ v) • a := by
-  rw [vecMulVec_mulVec, op_smul_eq_smul]
-
 section Proj
 
 variable {k : ℕ}
@@ -144,7 +141,7 @@ theorem projP_mulVec (u w : Fin k → ι → K) (v : ι → K) :
     projP σ u w *ᵥ v = ∑ i, hform σ (w i) v • u i := by
   rw [projP, Matrix.sum_mulVec]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [vecMulVec_mulVec']
+  rw [LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6.vecMulVec_mulVec_wedge]
   rfl
 
 omit [Fintype ι] in
@@ -161,7 +158,8 @@ end Proj
 
 omit [Fintype ι] in
 theorem rank_eq_finrank_range [Fintype ι] (A : Matrix ι ι K) :
-    A.rank = finrank K (LinearMap.range A.mulVecLin) := rfl
+    A.rank = finrank K (LinearMap.range A.mulVecLin) :=
+  (Matrix.finrank_range_mulVecLin A).symm
 
 theorem rank_eq_sub_one_of_split {N E₁ E₂ : Matrix ι ι K} (hsum : N = E₁ + E₂)
     (h1 : E₁.rank = 1) (hker : ∀ v, N *ᵥ v = 0 → E₂ *ᵥ v = 0) {x₀ : ι → K}
@@ -223,10 +221,11 @@ theorem exists_hform_dual {ρ : Type} [Fintype ρ] [DecidableEq ρ] (g : ρ → 
     have h4 := congrArg σ h3
     rwa [hσ, map_zero] at h4
   have hrank : R.rank = Fintype.card ρ := by
-    rw [Matrix.rank_eq_finrank_span_row, finrank_span_eq_card hrow]
+    rw [← Matrix.finrank_span_range_row, finrank_span_eq_card hrow]
   have htop : LinearMap.range R.mulVecLin = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    have h1 : finrank K (LinearMap.range R.mulVecLin) = Fintype.card ρ := hrank
+    have h1 : finrank K (LinearMap.range R.mulVecLin) = Fintype.card ρ :=
+      (Matrix.finrank_range_mulVecLin R).trans hrank
     rw [h1, Module.finrank_fintype_fun_eq_card]
   choose w hw using fun s : ρ => (htop ▸ Submodule.mem_top : Pi.single s (1 : K) ∈
     LinearMap.range R.mulVecLin)
@@ -343,7 +342,7 @@ theorem exists_hermitian_split [Finite K] [CharP K 2] (hσ1 : ∃ x, σ x ≠ x)
     rw [hc₀, h, hform_zero_right]
   set E₁ : Matrix ι ι K := c₀⁻¹ • vecMulVec e₀ (σ ∘ e₀) with hE₁
   have hE₁v : ∀ v, E₁ *ᵥ v = (c₀⁻¹ * hform σ e₀ v) • e₀ := fun v => by
-    rw [hE₁, Matrix.smul_mulVec, vecMulVec_mulVec', smul_smul]
+    rw [hE₁, Matrix.smul_mulVec, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6.vecMulVec_mulVec_wedge, smul_smul]
     rfl
   set E₂ := N - E₁ with hE₂
   have hE₂v : ∀ v, E₂ *ᵥ v = N *ᵥ v - E₁ *ᵥ v := fun v => by rw [hE₂, Matrix.sub_mulVec]

@@ -19,7 +19,7 @@ theorem odd_center_of_qShape3
     (h : QShape3 (J ⧸ center J)) : Odd (Nat.card (center J)) := by
   obtain ⟨p, f, hp, hp2, h3, hL | hU⟩ := h
   · obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ :=
-      CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel hL (by decide)
+      LieModel.statedClassicalModel hL (by decide)
     have : Fintype K := Fintype.ofFinite K
     have hcard : Fintype.card K = p ^ f := Fintype.card_eq_nat_card.trans hK
     have hoddq : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
@@ -32,7 +32,7 @@ theorem odd_center_of_qShape3
     exact Odd.of_dvd_nat hodd (L2Cover.card_center_dvd_card_hopfMultiplier_qs hq
       (e.trans (projectiveSpecialLinearGroupEquivStatedProj 3 K).symm))
   · obtain ⟨⟨hp', hf, -, hne⟩, K, _, _, hK, ⟨e⟩⟩ :=
-      CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel hU (by decide)
+      LieModel.statedClassicalModel hU (by decide)
     exact Odd.of_dvd_nat (L3Cover.odd_card_hopf_psu3 hp hK hf hne)
       (L2Cover.card_center_dvd_card_hopfMultiplier_qs hq e)
 

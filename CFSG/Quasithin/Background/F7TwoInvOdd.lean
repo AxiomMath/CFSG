@@ -62,10 +62,4 @@ theorem invGen_of_odd_iSup [Finite Γ] {ι : Sort*} (hsimple : IsSimpleGroup ↥
   calc L = ⨆ i, U i := hsup.symm
     _ ≤ _ := iSup_le fun i => le_closure_invXi_of_odd hne ha2 (hUL i) (hodd i) (haU i)
 
-theorem odd_natCard_of_isPGroup [Finite Γ] {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {U : Subgroup Γ}
-    (hU : IsPGroup p U) : Odd (Nat.card U) := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hU
-  rw [hn]
-  exact (Fact.out (p := p.Prime)).odd_of_ne_two hp |>.pow
-
 end CFSG.Quasithin.F7Two

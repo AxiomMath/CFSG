@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56Irr
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -53,8 +54,8 @@ theorem card_image_Vn (hI : CaseI H M) (h6b : Claim6b H M) (hβ : vtype β = fal
     (hnE : stab β ≤ Subgroup.normalizer (E : Set G)) (hVE : Vn β ≤ E) (hEW : E ≤ Wb β)
     (hEL : ⁅E, Lr β⁆ ≤ Vn β) :
     Nat.card (((Vn δ).subgroupOf (Wb β)).map (fm b)) = 4 := by
-  have hl₀t : vtype l₀ = true := Std.vtype_nbr_S5 hβ hl₀
-  have hδf : vtype δ = false := Std.vtype_nbr_S3 hl₀t hδ
+  have hl₀t : vtype l₀ = true := S34.cii_vtype_true hβ hl₀
+  have hδf : vtype δ = false := Kleidman.F204.vtype_nbr_false hl₀t hδ
   have hδ' : l₀ ∈ nbrs δ := Std.mem_nbrs_symm.mp hδ
   rw [card_map_fm b (Vn_le_Wb_of_nbr hS hβ hl₀ hδ)]
   have h1 := relIndex_mul_card_inf E (Vn δ)

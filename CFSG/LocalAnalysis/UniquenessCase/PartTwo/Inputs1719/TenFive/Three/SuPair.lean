@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SuHeisHom
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SuEichler
 
 public section
 
@@ -11,17 +12,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3 (Heis)
 
 variable {p f : ℕ} {K : Type} [Field K] {r ε : ℕ}
-
-private theorem eichlerSU_congr (h : UnitaryFieldData p f K)
-    {v v' w w' : HypIndex r ε → K} {γ γ' : K}
-    (hv : v = v') (hw : w = w') (hγ : γ = γ')
-    (p1 : hypForm h r ε v v = 0) (p2 : hypForm h r ε v w = 0)
-    (p3 : γ + h.bar γ + hypForm h r ε w w = 0)
-    (q1 : hypForm h r ε v' v' = 0) (q2 : hypForm h r ε v' w' = 0)
-    (q3 : γ' + h.bar γ' + hypForm h r ε w' w' = 0) :
-    eichlerSU h p1 p2 p3 = eichlerSU h q1 q2 q3 := by
-  subst hv hw hγ
-  exact Subtype.ext (Units.ext rfl)
 
 private theorem heisScalar_zero_zero (h : UnitaryFieldData p f K)
     (w₁ w₂ : HypIndex r ε → K) (c : h.fixedField) :
@@ -109,7 +99,7 @@ theorem exists_heis_pair_hypPSU (h : UnitaryFieldData p f K) (hp2 : p ≠ 2)
         (heisScalar_trace h hp2 w₁ w₂ (⟨0, 0, c⟩ : Heis h.fixedField)) =
         eichlerSU h hv (hypForm_heisVec h h₃ h₄ (⟨0, 0, c⟩ : Heis h.fixedField))
           (heisScalar_trace h hp2 w₃ w₄ (⟨0, 0, c⟩ : Heis h.fixedField)) :=
-      eichlerSU_congr h rfl hvec hsc hv (hypForm_heisVec h h₁ h₂ _)
+      TenFive.eichlerSU_congr h rfl hvec hsc hv (hypForm_heisVec h h₁ h₂ _)
         (heisScalar_trace h hp2 w₁ w₂ _) hv (hypForm_heisVec h h₃ h₄ _)
         (heisScalar_trace h hp2 w₃ w₄ _)
     rw [hι₁x ⟨0, 0, c⟩, hι₂x ⟨0, 0, c⟩, hEU]

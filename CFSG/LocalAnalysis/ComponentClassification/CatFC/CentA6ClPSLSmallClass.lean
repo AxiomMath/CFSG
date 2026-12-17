@@ -105,11 +105,4 @@ theorem noA6_semilinear_three (hO : LieOrderFormulasInput) {K : Type} [Field K] 
   have := h0.congr' (innerDiagonalAction 3 K H)
   rwa [hc] at this
 
-theorem eq_one_of_card_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
-    (τ : K ≃+* K) : τ = 1 := by
-  by_contra hτ
-  have := two_le_of_ringEquiv_ne_one (p := 3) (f := 1) Nat.prime_three le_rfl (by rw [hK]; norm_num)
-    hτ
-  omega
-
 end CFSG.ComponentClassification.CatFC.PSLSmall

@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -55,10 +56,6 @@ lemma altStar_cyc_apply_a {a b c : α} (hac : a ≠ c) (hbc : b ≠ c) :
 lemma altStar_cyc_apply_c (a b c : α) :
     (swap a b * swap a c) c = b := by
   rw [Perm.mul_apply, swap_apply_right, swap_apply_left]
-
-lemma altStar_cyc_apply_other {a b c d : α} (hda : d ≠ a) (hdb : d ≠ b) (hdc : d ≠ c) :
-    (swap a b * swap a c) d = d := by
-  rw [Perm.mul_apply, swap_apply_of_ne_of_ne hda hdc, swap_apply_of_ne_of_ne hda hdb]
 
 omit [DecidableEq α] in
 open scoped Pointwise in
@@ -91,7 +88,7 @@ lemma altStar_key (H : Subgroup (Perm α)) {ι : Type*} (F : ι → Finset α)
   have hzB : z ∈ B := by
     by_cases hb'z : b' = z
     · exact hb'z ▸ hb'
-    · have hfix : (swap x y * swap x z) b' = b' := altStar_cyc_apply_other hb'x hb'y hb'z
+    · have hfix : (swap x y * swap x z) b' = b' := threeCycle_apply_of_ne hb'x hb'y hb'z
       have := altStar_block_map_mem H hB hc hb' (by rw [hfix]; exact hb') hx
       rwa [hcx] at this
   have := altStar_block_map_mem H hB hc hx (by rw [hcx]; exact hzB) hzB

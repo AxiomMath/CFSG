@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.GLTheoremA.S10.StrongCover
 import CFSG.Quasithin.H13.NQBlockCommonResidual
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactWiring3Kf1
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09l
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 

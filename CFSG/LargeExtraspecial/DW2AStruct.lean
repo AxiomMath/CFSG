@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DW2AFull
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -205,7 +206,7 @@ theorem axisD_le_sup {g h : G} (hxQ : g * S.z * g⁻¹ ∈ S.QG) (hxz : g * S.z 
   have hcC : c ∉ axisD S h := fun h1 => hy ((cl_mem_axisD_comm hxQ hxz hyQ hyz).mpr h1)
   have hsC : s ∉ axisD S h := fun h1 => hsH (Submodule.mem_sup_left h1)
   have hcsC : c + s ∉ axisD S h := fun h1 => hsH (by
-    have : s = (c + s) + c := by rw [add_comm c s, add_assoc, add_self_zmod2, add_zero]
+    have : s = (c + s) + c := by rw [add_comm c s, add_assoc, f2_add_self, add_zero]
     rw [this]
     exact add_mem (Submodule.mem_sup_left h1)
       (Submodule.mem_sup_right (Submodule.mem_span_singleton_self c)))
@@ -231,7 +232,7 @@ theorem axisD_le_sup {g h : G} (hxQ : g * S.z * g⁻¹ ∈ S.QG) (hxz : g * S.z 
     rcases hTW t ht c' hc'W with h1 | h1
     · exact h1
     · exfalso
-      rw [add_self_zmod2] at h1
+      rw [f2_add_self] at h1
       exact hc'0 ((LinearEquiv.map_eq_zero_iff t).mp h1)
   have hfix : ∀ {u : S.Qt}, u ∈ spanD S → u ∉ axisD S h → u ∉ fixIn T (spanD S) :=
     fun hu hu' h1 => hu' ((mem_fixIn_Abar_iff hWs hyQ hyz hu).mp h1)

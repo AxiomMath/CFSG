@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.CoprimeIndex
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowContainment
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -67,7 +69,7 @@ theorem index_centralFixed_eq_pow_four_of_odd {T : Type} [Group T]
   have : Fact p.Prime := ⟨hp⟩
   have hfac : (Nat.card K).factorization p = (Nat.card F).factorization p +
       F.index.factorization p := by
-    rw [← hrF, Nat.factorization_mul hF0 hr0, Finsupp.add_apply]
+    rw [← hrF, Nat.factorization_mul hF0 hr0, add_apply]
   by_cases hp2 : p = 2
   · subst hp2
     have hK2 : (Nat.card K).factorization 2 = 0 :=
@@ -139,7 +141,7 @@ theorem index_centralFixed_eq_pow_four_of_odd {T : Type} [Group T]
   obtain ⟨m, hm, -⟩ := unitary_four_coprime_centralizer_index_fourth_power hT S U hSU hp hp2
     P.isPGroup φP
   have hcardP := Subgroup.card_mul_index (centralFixed (S : Subgroup G) φP)
-  rw [hm, hfixP, card_subgroupOf_eq_card_inf, inf_comm, hPF, hP₀,
+  rw [hm, hfixP, Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_comm, hPF, hP₀,
     Subgroup.card_map_of_injective F.subtype_injective, P₀F.card_eq_multiplicity,
     P.card_eq_multiplicity, ← pow_add] at hcardP
   have hexp := Nat.pow_right_injective hp.two_le hcardP
@@ -174,7 +176,7 @@ theorem unitary_four_involution_centralizer_index_fourth_power {T : Type} [Group
       (((φK s k : K) : C) : G) = (s : G) * ((k : C) : G) * (s : G)⁻¹ := by
     intro s k
     simp [hφK, MulAut.conjNormal_apply]
-  obtain ⟨q, hq⟩ := index_centralFixed_eq_pow_four_of_odd hT S U hSU (odd_card_oddCore C) φK
+  obtain ⟨q, hq⟩ := index_centralFixed_eq_pow_four_of_odd hT S U hSU (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C) φK
   set D' := D.subgroupOf C with hD'
   have hfix : centralFixed (S : Subgroup G) φK = D'.subgroupOf K := by
     ext k
@@ -208,7 +210,7 @@ theorem unitary_four_involution_centralizer_index_fourth_power {T : Type} [Group
   have h4 := Subgroup.card_mul_index (K.subgroupOf (D' ⊔ K))
   have hrel := Subgroup.relIndex_sup_right D' K
   unfold Subgroup.relIndex at hrel
-  rw [card_subgroupOf_eq_card_inf] at h2 h3 h4
+  rw [Monster.B.TwoA.Fischer.natCard_subgroupOf] at h2 h3 h4
   rw [inf_of_le_left le_sup_right, hrel, hsup, Subgroup.card_top] at h4
   rw [inf_comm] at h3
   have hpos : 0 < Nat.card (D' ⊓ K : Subgroup C) := Nat.card_pos
@@ -225,7 +227,7 @@ theorem unitary_four_involution_centralizer_index_fourth_power {T : Type} [Group
         _ = _ := by ring
     exact Nat.eq_of_mul_eq_mul_left (Nat.mul_pos hpos htpos) e1
   have hodd : Odd (D'.subgroupOf K).index :=
-    Odd.of_dvd_nat (odd_card_oddCore C) (Subgroup.index_dvd_card _)
+    Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C) (Subgroup.index_dvd_card _)
   rw [← hfix, hq] at hodd
   refine ⟨q, Odd.of_dvd_nat hodd (dvd_pow_self q (by norm_num)), ?_⟩
   change D'.index = q ^ 4

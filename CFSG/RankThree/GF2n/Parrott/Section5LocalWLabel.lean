@@ -142,37 +142,6 @@ theorem isLemma54Label_unique (h : Tim79a.ParrottHyp z) (P : GL8)
   have h2 := eq_one_of_conj_tau_eq_mul (z := z) D h P hP hσ₂ hq₂ hc₂ hqτ hτ hτ₁ hτ₂ hQ hee' hconj
   exact (mul_inv_eq_one.mp h2).symm
 
-omit hN in
-omit [Finite G] in
-private theorem pi_inv_eq_pi_label (h : Tim79a.ParrottHyp z) (y : J z) :
-    QuotientV.pi z y⁻¹ = QuotientV.pi z y := by
-  rw [map_inv]
-  have h2 : QuotientV.pi z y * QuotientV.pi z y = 1 := by
-    have h3 := QuotientV.pow_two_eq_one_V h (QuotientV.pi z y)
-    rwa [pow_two] at h3
-  exact inv_eq_of_mul_eq_one_right h2
-
-private theorem tau_mem_centralizer_sigmaLabel {σ₂ τ : ↥(H z)}
-    (hτ₁ : τ * sigma1Nine (z := z) D = sigma1Nine (z := z) D * τ) (hτ₂ : τ * σ₂ = σ₂ * τ) :
-    (τ : G) ∈ centralizer ({((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)} : Set G) := by
-  have h2 : τ * σ₂⁻¹ = σ₂⁻¹ * τ := (show Commute τ σ₂ from hτ₂).inv_right.eq
-  have hcomm : τ * (sigma1Nine (z := z) D * σ₂⁻¹) =
-      (sigma1Nine (z := z) D * σ₂⁻¹) * τ := by
-    calc τ * (sigma1Nine (z := z) D * σ₂⁻¹) = (τ * sigma1Nine D) * σ₂⁻¹ := by group
-      _ = (sigma1Nine D * τ) * σ₂⁻¹ := by rw [hτ₁]
-      _ = sigma1Nine D * (τ * σ₂⁻¹) := by group
-      _ = sigma1Nine D * (σ₂⁻¹ * τ) := by rw [h2]
-      _ = (sigma1Nine D * σ₂⁻¹) * τ := by group
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hcomm)
-
-omit [Finite G] in
-private theorem not_mem_J_of_qH_eq_tA_label {τ : ↥(H z)} (hqτ : qH (z := z) D τ = tA) :
-    (τ : G) ∉ J z := by
-  intro hmem
-  have hq1 : qH (z := z) D τ = 1 := (J_mem_iff D τ).mp (Subgroup.mem_subgroupOf.mpr hmem)
-  rw [hqτ] at hq1
-  exact t_ne_one (congrArg Subtype.val hq1)
-
 private theorem commutator_tau_mem_lemma54N (h : Tim79a.ParrottHyp z) (P : GL8)
     (hP : ∀ a : A45, actionQA45 (z := z) h D a = P * rhoA a * P⁻¹)
     {σ₂ : ↥(H z)} (hσ₂ : orderOf σ₂ = 3) (hq₂ : qH (z := z) D σ₂ = s2A)
@@ -190,7 +159,7 @@ private theorem commutator_tau_mem_lemma54N (h : Tim79a.ParrottHyp z) (P : GL8)
   have hτG : (τ : G) * (τ : G) = 1 := by simpa using congrArg Subtype.val hτ
   have hτσ : (τ : G) ∈ centralizer
       ({((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)} : Set G) :=
-    tau_mem_centralizer_sigmaLabel (z := z) D hτ₁ hτ₂
+    tau_mem_centralizer_sigma (z := z) D hτ₁ hτ₂
   set c : G := q * (τ : G) * q⁻¹ * (τ : G)⁻¹ with hc
   have hcJ : c ∈ J z := by
     rw [hc, show q * (τ : G) * q⁻¹ * (τ : G)⁻¹ =
@@ -211,7 +180,7 @@ private theorem commutator_tau_mem_lemma54N (h : Tim79a.ParrottHyp z) (P : GL8)
       apply Subtype.ext
       rw [conjJ'_apply_coe, Subgroup.coe_inv]
       exact hcτ
-    rw [conjV_mk h τ ⟨c, hcJ⟩, hconjc, pi_inv_eq_pi_label (z := z) h]
+    rw [conjV_mk h τ ⟨c, hcJ⟩, hconjc, pi_inv_eq_pi (z := z) h]
   have hfixσ : conjV h (sigma1Nine (z := z) D * σ₂⁻¹) (QuotientV.pi z ⟨c, hcJ⟩) =
       QuotientV.pi z ⟨c, hcJ⟩ := by
     rw [conjV_mk h _ ⟨c, hcJ⟩]
@@ -255,7 +224,7 @@ theorem mem_lemma54W_of_isLemma54Label (h : Tim79a.ParrottHyp z) (P : GL8)
     rw [show (τ : G) = (q * (τ : G) * q⁻¹ * (τ : G)⁻¹)⁻¹ *
       ((q * (τ : G) * q⁻¹ * (τ : G)⁻¹) * (τ : G) * e) * e⁻¹ by group]
     exact (J z).mul_mem ((J z).mul_mem ((J z).inv_mem hcJ) hmem) ((J z).inv_mem he.1)
-  exact not_mem_J_of_qH_eq_tA_label (z := z) D hqτ hτmem
+  exact not_mem_J_of_qH_eq_tA (z := z) D hqτ hτmem
 
 private theorem card_autFixedSubgroup_sigma1Nine_mul_inv (h : Tim79a.ParrottHyp z) (P : GL8)
     (hP : ∀ a : A45, actionQA45 (z := z) h D a = P * rhoA a * P⁻¹)
@@ -303,37 +272,6 @@ private theorem card_centralizerJ_inf_center_sigma1Nine_mul_inv (h : Tim79a.Parr
     exact Subgroup.mem_centralizer_singleton_iff.mp
       (centerIn_le_centralizer_of_conjZ_eq_one (z := z) hZσ hjZ)
   rw [inf_eq_right.mpr hle, card_center_subgroupOf_J (z := z) h]
-
-private theorem card_J_inf_centralizer_sigmaLabel (h : Tim79a.ParrottHyp z) (P : GL8)
-    (hP : ∀ a : A45, actionQA45 (z := z) h D a = P * rhoA a * P⁻¹)
-    {σ₂ : ↥(H z)} (hσ₂ : orderOf σ₂ = 3) (hq₂ : qH (z := z) D σ₂ = s2A)
-    (hc₂ : σ₂ * sigma1Nine (z := z) D = sigma1Nine (z := z) D * σ₂) :
-    Nat.card ↥(J z ⊓ centralizer
-      ({((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)} : Set G)) = 2 ^ 6 := by
-  let σ : ↥(H z) := sigma1Nine (z := z) D * σ₂⁻¹
-  have hcube : σ ^ 3 = 1 := by
-    have h1 : (sigma1Nine (z := z) D) ^ 3 = 1 := by
-      rw [← sigma1Nine_order (z := z) D]
-      exact pow_orderOf_eq_one _
-    have h2 : (σ₂⁻¹) ^ 3 = 1 := by
-      rw [inv_pow, ← hσ₂, pow_orderOf_eq_one, inv_one]
-    have hcomm : Commute (sigma1Nine (z := z) D) σ₂⁻¹ :=
-      (show Commute (sigma1Nine (z := z) D) σ₂ from hc₂.symm).inv_right
-    change (sigma1Nine (z := z) D * σ₂⁻¹) ^ 3 = 1
-    rw [hcomm.mul_pow, h1, h2, mul_one]
-  have hJcard : Nat.card (centralizerJ σ) = 2 ^ 6 := by
-    rw [card_centralizerJ_eq_card_inf_mul_card_autFixed (z := z) h (by
-        rw [card_J h]
-        exact Nat.Coprime.of_dvd_left (orderOf_dvd_of_pow_eq_one hcube) (by decide)),
-      card_centralizerJ_inf_center_sigma1Nine_mul_inv (z := z) D h hq₂,
-      card_autFixedSubgroup_sigma1Nine_mul_inv (z := z) D h P hP hq₂]
-    norm_num
-  have hcard : Nat.card (centralizerJ σ) =
-      Nat.card ↥(J z ⊓ centralizer ({(σ : G)} : Set G)) := by
-    rw [centralizerJ, inf_comm]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-      (H := J z ⊓ centralizer ({(σ : G)} : Set G)) (K := J z) inf_le_left).toEquiv
-  rw [← hJcard, hcard]
 
 private theorem card_stabilizer_isLemma54Label (h : Tim79a.ParrottHyp z) (P : GL8)
     (hP : ∀ a : A45, actionQA45 (z := z) h D a = P * rhoA a * P⁻¹)
@@ -435,7 +373,7 @@ theorem ncard_setOf_isLemma54Label (h : Tim79a.ParrottHyp z) (P : GL8)
   have hsmul : ∀ (q : ↥Q₀) (y : G), q • y = (q : G) * y * (q : G)⁻¹ :=
     fun q y => ConjAct.toConjAct_smul (q : G) y
   have hQB : Nat.card ↥Q₀ = 64 := by
-    have h1 := card_J_inf_centralizer_sigmaLabel (z := z) D h P hP hσ₂ hq₂ hc₂
+    have h1 := card_J_inf_centralizer_sigma1Nine_mul_inv_of_spin (z := z) D h P hP hσ₂ hq₂ hc₂
     rw [show (2 : ℕ) ^ 6 = 64 by norm_num] at h1
     simpa [Q₀] using h1
   have hstab : Nat.card (MulAction.stabilizer ↥Q₀ ((τ : G))) = 16 :=
@@ -475,7 +413,7 @@ private theorem ncard_lemma54W_diff_J (h : Tim79a.ParrottHyp z) (P : GL8)
   set W : Subgroup G :=
     lemma54W z ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) (τ : G) with hW
   have hτG : (τ : G) * (τ : G) = 1 := by simpa using congrArg Subtype.val hτ
-  have hτJ : (τ : G) ∉ J z := not_mem_J_of_qH_eq_tA_label (z := z) D hqτ
+  have hτJ : (τ : G) ∉ J z := not_mem_J_of_qH_eq_tA (z := z) D hqτ
   have hWcard : (W : Set G).ncard = 32 := by
     rw [← Nat.card_coe_set_eq, hW]
     exact card_lemma54W (z := z) D h P hP hσ₂ hq₂ hc₂ hqτ hτ hτ₁ hτ₂
@@ -575,18 +513,12 @@ theorem isLemma54Label_conj {σ τ g x e ℓ : G} (hgH : g ∈ H z)
   group
 
 omit [Finite G] hN in
-private theorem z_mul_self_label (h : Tim79a.ParrottHyp z) : z * z = 1 := by
-  have h2 := pow_orderOf_eq_one z
-  rw [h.1, pow_two] at h2
-  exact h2
-
-omit [Finite G] hN in
 private theorem eq_one_or_eq_z_of_mem_zpowers (h : Tim79a.ParrottHyp z) {ζ : G}
     (hζ : ζ ∈ Subgroup.zpowers z) : ζ = 1 ∨ ζ = z := by
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hζ
   have h2 : z ^ (2 : ℤ) = 1 := by
     rw [zpow_two]
-    exact z_mul_self_label h
+    exact z_mul_self h
   have hper : z ^ n = z ^ (n % 2) := by
     conv_lhs => rw [← Int.emod_add_mul_ediv n 2]
     rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]

@@ -52,7 +52,7 @@ theorem Ctx.sec715_Tt_facts (hZV : Sec7ZVStatement) (hZc : Sec7CentreMpStatement
         a = ⟨QuotientGroup.mk' (Q.subgroupOf M) z, hy⟩ := by
     intro a ha ha1
     obtain ⟨z, hz⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (a : Mbar M Q)
-    have hzZ : (z : G) ∈ Z0 := (mk_mem_bar_iff_sec4 hQZ0 z).mp (hz ▸ Subgroup.mem_subgroupOf.mp ha)
+    have hzZ : (z : G) ∈ Z0 := (mk_mem_bar_iff hQZ0 z).mp (hz ▸ Subgroup.mem_subgroupOf.mp ha)
     exact ⟨z, hz ▸ a.2, hzZ, Subtype.ext hz.symm⟩
   have hrange : ∀ a ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)), a ≠ 1 →
       (LinearMap.range (opm (φ a)) : Set M₀.E) = M₀.π '' (Vt M (LB M Q B) B Z t : Set G) := by
@@ -62,7 +62,7 @@ theorem Ctx.sec715_Tt_facts (hZV : Sec7ZVStatement) (hZc : Sec7CentreMpStatement
       (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 z.2) x).mp hx
     have hz2 : (z : G) ^ 2 ∈ Q := by
       have h := sq_eq_one_bar hc hs hZc hZ0 (QuotientGroup.mk' (Q.subgroupOf M) z)
-        ((mk_mem_bar_iff_sec4 hQZ0 z).mpr hzZ)
+        ((mk_mem_bar_iff hQZ0 z).mpr hzZ)
       rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
       exact Subgroup.mem_subgroupOf.mp h
     have hzNQ : (z : G) ∉ Q := fun h => ha1 (Subtype.ext
@@ -75,7 +75,7 @@ theorem Ctx.sec715_Tt_facts (hZV : Sec7ZVStatement) (hZc : Sec7CentreMpStatement
   obtain ⟨s, hsZ0, hsQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
   have hsM : s ∈ M := hZ0M hsZ0
   have hsbar : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q Z0 :=
-    (mk_mem_bar_iff_sec4 hQZ0 _).mpr hsZ0
+    (mk_mem_bar_iff hQZ0 _).mpr hsZ0
   have hsH : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q (H0 M Z) := hVH hsbar
   have ha₀V : (⟨_, hsH⟩ : ↥(bar M Q (H0 M Z))) ∈
       (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) := Subgroup.mem_subgroupOf.mpr hsbar
@@ -97,7 +97,7 @@ theorem Ctx.sec715_Tt_facts (hZV : Sec7ZVStatement) (hZc : Sec7CentreMpStatement
   · intro nn hnn w hw
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (nn : Mbar M Q)
     have hyCN : (y : G) ∈ hc.CN t :=
-      (mk_mem_bar_iff_sec4 hQN y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hnn)
+      (mk_mem_bar_iff hQN y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hnn)
     have hw' : w ∈ (Tt 1 : Set M₀.E) := hw
     rw [hTt1set] at hw'
     obtain ⟨v, hv, rfl⟩ := hw'
@@ -113,10 +113,10 @@ theorem Ctx.sec715_Tt_facts (hZV : Sec7ZVStatement) (hZc : Sec7CentreMpStatement
   · intro r hr hfix
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (r : Mbar M Q)
     have hyR : (y : G) ∈ Rt M (LB M Q B) t :=
-      (mk_mem_bar_iff_sec4 hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hr)
+      (mk_mem_bar_iff hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hr)
     have hyH : QuotientGroup.mk' (Q.subgroupOf M) y ∈ bar M Q (H0 M Z) := hy ▸ r.2
     have hrr : r = ⟨QuotientGroup.mk' (Q.subgroupOf M) y, hyH⟩ := Subtype.ext hy.symm
-    refine Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQN y).mpr ?_ |> fun h => hy ▸ h)
+    refine Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQN y).mpr ?_ |> fun h => hy ▸ h)
     refine Ctx.mem_CN.mpr ⟨hyR, fun v hv => ?_⟩
     have hvQ : v ∈ Q := hVtQ hv
     have hπv : M₀.π v ∈ Tt 1 := by
@@ -175,7 +175,7 @@ theorem Ctx.sec715Frame (h34 : Stroth34Statement) (hZt : Sec7ZtStatement)
         (x ∈ (bar M Q S).subgroupOf (bar M Q (H0 M Z)) ↔ (y : G) ∈ S) := by
     intro S hQS x y hy
     rw [Subgroup.mem_subgroupOf, ← hy]
-    exact mk_mem_bar_iff_sec4 hQS y
+    exact mk_mem_bar_iff hQS y
   have hsub : ∀ {S T : Subgroup G}, S ≤ T → (bar M Q S).subgroupOf (bar M Q (H0 M Z)) ≤
       (bar M Q T).subgroupOf (bar M Q (H0 M Z)) :=
     fun hST x hx => Subgroup.mem_subgroupOf.mpr (bar_mono' hST (Subgroup.mem_subgroupOf.mp hx))
@@ -215,7 +215,7 @@ theorem Ctx.sec715Frame (h34 : Stroth34Statement) (hZt : Sec7ZtStatement)
         obtain ⟨s, hsZ0, hsQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
         have hsM : s ∈ M := hc.centre_le_M t hZ0 hsZ0
         have hsbar : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q (H0 M Z) :=
-          bar_mono' (hZ0.le.trans hRH) ((mk_mem_bar_iff_sec4 hQZ0 _).mpr hsZ0)
+          bar_mono' (hZ0.le.trans hRH) ((mk_mem_bar_iff hQZ0 _).mpr hsZ0)
         set a : ↥(bar M Q (H0 M Z)) := ⟨_, hsbar⟩ with ha
         have haV : a ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) :=
           (hmem hQZ0 a ⟨s, hsM⟩ rfl).mpr hsZ0

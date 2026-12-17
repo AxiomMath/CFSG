@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.FieldFourMultiplier
 public import CFSG.LocalAnalysis.AGLEmbedding.TimmesfeldRouteAux
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem ker_eq_bot_of_isogeny_cover_trivial {Γ J : Type} [Group Γ] [Group J] {
       have : Group.IsPerfect (P ⧸ center P) :=
         Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective (center P))
       exact Group.IsPerfect.commutator_eq_top
-    have hZ := CFSG.AGLEmbedding.center_quotient_center_eq_bot_of_commutator_eq_top hperf
+    have hZ := center_quotient_center_eq_bot_of_commutator_eq_top hperf
     have hmk : (QuotientGroup.mk' (center P) x) ∈ center (P ⧸ center P) := by
       refine mem_center_iff.2 fun y => ?_
       obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (center P) y

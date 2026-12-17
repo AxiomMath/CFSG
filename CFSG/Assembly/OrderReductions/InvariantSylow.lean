@@ -15,6 +15,7 @@ public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RingTheory.TensorProduct.Finite
 public import CFSG.Assembly.OrderReductions.FixedPairSylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -135,35 +136,13 @@ theorem exists_invariant_sylow_containing_of_odd {group : Type*}
     maximal.eq_of_le ⟨image_prime, image_invariant⟩ maximal_le
   have normalizer_le : Subgroup.normalizer (image : Set group) ≤ normalizer := by
     rw [← equal_image]
-  obtain ⟨sylow, sylow_image⟩ := CFSG.OrderReductions.FixedPairSylow.sylow_extension_of_normalizer_le
+  obtain ⟨sylow, sylow_image⟩ := sylow_extension_of_normalizer_le
     prime normalizer internal normalizer_le
   refine ⟨sylow, ?_, ?_⟩
   · rw [sylow_image]
     exact contains.trans maximal_le
   · rw [sylow_image]
     exact image_invariant
-
-theorem exists_invariant_sylow_of_coprime {actor group : Type*}
-    [Group actor] [Group group] [Finite group]
-    (acting_prime sylow_prime : ℕ) [Fact (Nat.Prime acting_prime)]
-    [Fact (Nat.Prime sylow_prime)] (prime_actor : IsPGroup acting_prime actor)
-    (coprime : ¬ acting_prime ∣ Nat.card group) (homomorphism : actor →* MulAut group) :
-    ∃ sylow : Sylow sylow_prime group, ∀ element : actor,
-      (sylow : Subgroup group).map (homomorphism element).toMonoidHom = sylow := by
-  let := MulDistribMulAction.compHom group homomorphism
-  obtain ⟨sample⟩ := Sylow.nonempty (p := sylow_prime) (G := group)
-  have not_divides : ¬ acting_prime ∣ Nat.card (Sylow sylow_prime group) := by
-    intro divides
-    exact coprime (divides.trans (sample.card_dvd_index.trans
-      (sample : Subgroup group).index_dvd_card))
-  obtain ⟨sylow, fixed⟩ := prime_actor.nonempty_fixed_point_of_prime_not_dvd_card
-    (Sylow sylow_prime group) not_divides
-  refine ⟨sylow, ?_⟩
-  intro element
-  have fixed_subgroup := congrArg (fun current : Sylow sylow_prime group =>
-    (current : Subgroup group)) (MulAction.mem_fixedPoints.mp fixed element)
-  rw [Sylow.pointwise_smul_def] at fixed_subgroup
-  exact fixed_subgroup
 
 @[expose] def restrictedHomomorphism {actor group : Type*} [Group actor] [Group group]
     (homomorphism : actor →* MulAut group) (subgroup : Subgroup group)
@@ -206,7 +185,7 @@ theorem exists_invariant_sylow_containing_of_coprime {actor group : Type*}
   let restricted := restrictedHomomorphism homomorphism normalizer normalizer_invariant
   have normalizer_coprime : ¬ acting_prime ∣ Nat.card normalizer := fun divides =>
     coprime (divides.trans normalizer.card_subgroup_dvd_card)
-  obtain ⟨internal, internal_invariant⟩ := exists_invariant_sylow_of_coprime
+  obtain ⟨internal, internal_invariant⟩ := exists_invariant
     acting_prime sylow_prime prime_actor normalizer_coprime restricted
   have internal_contains : maximal_group.subgroupOf normalizer ≤
       (internal : Subgroup normalizer) := by
@@ -227,7 +206,7 @@ theorem exists_invariant_sylow_containing_of_coprime {actor group : Type*}
     maximal.eq_of_le ⟨image_prime, image_invariant⟩ maximal_le
   have normalizer_le : Subgroup.normalizer (image : Set group) ≤ normalizer := by
     rw [← equal_image]
-  obtain ⟨sylow, sylow_image⟩ := CFSG.OrderReductions.FixedPairSylow.sylow_extension_of_normalizer_le
+  obtain ⟨sylow, sylow_image⟩ := sylow_extension_of_normalizer_le
     sylow_prime normalizer internal normalizer_le
   refine ⟨sylow, ?_, ?_⟩
   · rw [sylow_image]

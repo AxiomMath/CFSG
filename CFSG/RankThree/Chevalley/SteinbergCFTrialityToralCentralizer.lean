@@ -105,7 +105,7 @@ theorem triality_toral_centralizer_cases {a : Fin TwistTag.D4.tag.rank → Kˣ} 
     have hw1 : w = 1 := by
       rcases rootCharStabilizer_cases h0 h1 h2 h3 hp hp3 hA hB hAB hwρ hwa with h1' | ⟨hne, -⟩
       · exact h1'
-      · exact absurd hker (Set.nonempty_iff_ne_empty.1 hne)
+      · exact absurd hker (Set.ne_empty_iff_nonempty.2 hne)
     have hbot : ∀ S : Set (Fin TwistTag.D4.tag.rank → ℤ),
         rootSpan TwistTag.D4.tag K (rootCharKernel a ∩ S) = ⊥ := fun S => by
       rw [hker, Set.empty_inter]

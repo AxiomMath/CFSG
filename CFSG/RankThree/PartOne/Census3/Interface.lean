@@ -297,3 +297,12 @@ theorem excludedIndex_of_four_le {i : CFSGIndex}
   exact h
 
 end CFSG.RankThree.PartOne.Census3
+
+end
+
+namespace CFSG.LocalAnalysis.UniqueFourCatalog
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.UniqueFourCatalog

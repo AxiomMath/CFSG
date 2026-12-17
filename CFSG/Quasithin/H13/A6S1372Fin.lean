@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6Model4
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsS6
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -86,16 +88,6 @@ theorem norm_check : Core.pslLit6.all (fun t => !(Core.cmul t sig0C == Core.cmul
 theorem pow_check : Core.pslLit6.all (fun t =>
     Core.cmul (cpow4 t) (cpow4 t) != Core.cid6 || cpow4 t == Core.cid6) = true := by
   decide +kernel
-
-theorem conj_pow' {G : Type*} [Group G] (a b : G) (n : ℕ) :
-    (a⁻¹ * b * a) ^ n = a⁻¹ * b ^ n * a := by
-  have h : (a⁻¹ * b * a⁻¹⁻¹) ^ n = a⁻¹ * b ^ n * a⁻¹⁻¹ := conj_pow
-  rwa [inv_inv] at h
-
-theorem act4f_one_eq (σ : Perm (Fin 6)) : act4f σ 1 = 1 := by
-  unfold act4f
-  rw [map_one]
-  exact nrm_of_five 1 (by decide)
 
 theorem codeN_pow4 (τ : Perm (Fin 6)) : codeN 6 (τ ^ 4) = cpow4 (codeN 6 τ) := by
   rw [cpow4, ← codeN_mul, ← codeN_mul]
@@ -232,7 +224,7 @@ theorem eq_one_of_commute {σ τ : Perm (Fin 6)} (hσ : σ ∈ alternatingGroup 
   have hτ' : π⁻¹ * τ * π ∈ alternatingGroup (Fin 6) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hπ) hτ) hπ
   have h4 : (π⁻¹ * τ * π) ^ 4 = 1 := by
-    rw [conj_pow', pow_four_eq_one_of_two hτ hk, mul_one, inv_mul_cancel]
+    rw [Wreathed.BrauerWong.inv_conj_pow, pow_four_eq_one_of_two hτ hk, mul_one, inv_mul_cancel]
   have hc' : (π⁻¹ * τ * π) * sig0 = sig0 * (π⁻¹ * τ * π) := by
     have e : sig0 = π⁻¹ * σ * π := by rw [hσ']; group
     rw [e]
@@ -252,7 +244,7 @@ theorem sq_eq_one_of_normalizes {σ τ : Perm (Fin 6)} (hσ : σ ∈ alternating
   have hτ' : π⁻¹ * τ * π ∈ alternatingGroup (Fin 6) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hπ) hτ) hπ
   have h4 : (π⁻¹ * τ * π) ^ 4 = 1 := by
-    rw [conj_pow', pow_four_eq_one_of_two hτ hk, mul_one, inv_mul_cancel]
+    rw [Wreathed.BrauerWong.inv_conj_pow, pow_four_eq_one_of_two hτ hk, mul_one, inv_mul_cancel]
   have e : sig0 = π⁻¹ * σ * π := by rw [hσ']; group
   have hn' : (π⁻¹ * τ * π) * sig0 = sig0 * (π⁻¹ * τ * π) ∨
       (π⁻¹ * τ * π) * sig0 = sig0 * sig0 * (π⁻¹ * τ * π) := by
@@ -267,7 +259,7 @@ theorem sq_eq_one_of_normalizes {σ τ : Perm (Fin 6)} (hσ : σ ∈ alternating
         _ = π⁻¹ * (σ * σ * τ) * π := by rw [hn]
         _ = π⁻¹ * σ * π * (π⁻¹ * σ * π) * (π⁻¹ * τ * π) := by group
   have h1 := sq_eq_one_of_normalizes_sig0 hτ' hn' h4
-  rw [conj_pow'] at h1
+  rw [Wreathed.BrauerWong.inv_conj_pow] at h1
   calc τ ^ 2 = π * (π⁻¹ * τ ^ 2 * π) * π⁻¹ := by group
     _ = 1 := by rw [h1]; group
 

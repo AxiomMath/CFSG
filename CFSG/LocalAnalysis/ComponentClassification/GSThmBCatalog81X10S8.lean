@@ -37,13 +37,13 @@ theorem classical_of_twoA7 {G : Type} [Group G] [Finite G] {z₀ : G} {J : Subgr
     exact (GH74.GLS.IVK.Lifted.pRank_eq_one_of_twoCover_seven hπ).le
   have hA : IsQuasisimple (J ⧸ CFSG.oddCore J) :=
     LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (GSLit.oddCore_eq_pPrimeCore_two J)).symm
+      (QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two J)).symm
       (TBLit.twoComponent_coreQuotient_quasisimple hJC hJ)
   obtain ⟨-, -, -, -, -, -, r, hr, hSJ, -⟩ :=
     UnbalancedGS.rank_one_quasisimple_odd_core_quotient_central_cover.{0, 0} hrank hA
   obtain ⟨S⟩ : Nonempty (Sylow 2 J) := inferInstance
   obtain ⟨eS⟩ := hSJ S
-  refine ⟨TBLit.open_isSubnormal_of_isPComponent hJC hJ, ⟨S, r, hr, ⟨eS⟩⟩, .inr ?_⟩
+  refine ⟨FooteLit.open_isSubnormal_of_isPComponent hJC hJ, ⟨S, r, hr, ⟨eS⟩⟩, .inr ?_⟩
   obtain ⟨hq, hc, ⟨φ⟩⟩ := isDoubleCoverOfAlt_seven_congr
     (QuotientGroup.quotientMulEquivOfEq (TBLit.classicalInvolutionOddCore_eq J)).symm hA7
   exact ⟨⟨hq.1.commutator_eq_top, hq.2.1⟩, hc, ⟨φ⟩⟩

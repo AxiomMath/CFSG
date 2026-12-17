@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR4Abs
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR5Facts
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem r4_u_nontrivial {G : Type} [Group G] [Finite G] {u : G} (hu2 : u * u = 1
     exact r5gl_commutator_le (fun b hb x hx => r5gl_A_conj hb hx)
   have hpA : IsPGroup 2 (CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) ⊓
       Subgroup.centralizer (Y : Set G) : Subgroup G) :=
-    (CFSG.RankThree.PartTwo.Sec13.F135Last.isPGroup_pCoreOf 2
+    (RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2
       (Subgroup.centralizer ({u} : Set G))).to_inf_left
   have hA₀2 : IsPGroup 2 ((CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) ⊓
       Subgroup.centralizer (Y : Set G) : Subgroup G).subgroupOf (cM Y)) :=

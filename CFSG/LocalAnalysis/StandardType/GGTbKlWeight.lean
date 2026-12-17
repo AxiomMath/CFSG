@@ -16,6 +16,8 @@ import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.RankThree.PartOne.KC.OrthogonalBinaryDickson
 import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,25 +26,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Open
 open CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocal
 open CFSG.RankThree.PartOne.KCOrthogonal
-
-private theorem tbkls5b_map_inf_centralizer {H K : Type*} [Group H] [Group K] {f : H →* K}
-    (hf : Function.Injective f) (R : Subgroup H) (S : Set H) :
-    (R ⊓ Subgroup.centralizer S).map f = R.map f ⊓ Subgroup.centralizer (f '' S) := by
-  ext k
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_image]
-  constructor
-  · rintro ⟨h, ⟨hR, hc⟩, rfl⟩
-    refine ⟨⟨h, hR, rfl⟩, ?_⟩
-    rintro _ ⟨s, hs, rfl⟩
-    rw [← map_mul, ← map_mul, hc s hs]
-  · rintro ⟨⟨h, hR, rfl⟩, hc⟩
-    refine ⟨h, ⟨hR, fun s hs => hf ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact hc _ ⟨s, hs, rfl⟩
-
-private theorem tbkls5b_weight_cases : ∀ u : Fin 3 → ZMod 3,
-    u = 0 ∨ Two.weight u = 1 ∨ Two.weight u = 2 ∨ Two.weight u = 3 := by
-  decide +kernel
 
 theorem two_weight_eq_one_of_end_setup {G : Type} [Group G] [Finite G] {Bs L D J : Subgroup G}
     {x y z : G} {k : ℤ} {u : Fin 3 → ZMod 3} (ψ : ↥L ≃* ↥Two.omega) (hzL : z ∈ L)
@@ -57,7 +40,7 @@ theorem two_weight_eq_one_of_end_setup {G : Type} [Group G] [Finite G] {Bs L D J
   have hΨz : Ψ ⟨z, hzL⟩ = Two.tor u := hψz
   set J' : Subgroup Two.Aut := (J.subgroupOf L).map Ψ with hJ'def
   have hJLperf : ⁅J.subgroupOf L, J.subgroupOf L⁆ = J.subgroupOf L :=
-    CFSG.Quasithin.J4ZCent.perfect_subgroupOf hJL hJJ
+    commutator_subgroupOf_self hJL hJJ
   have hJ'perf : ⁅J', J'⁆ = J' := by
     rw [hJ'def, ← Subgroup.map_commutator, hJLperf]
   have hJ'bot : J' ≠ ⊥ := by
@@ -88,7 +71,7 @@ theorem two_weight_eq_one_of_end_setup {G : Type} [Group G] [Finite G] {Bs L D J
       _ = Ψ (⟨z, hzL⟩ * g) := by rw [hgzL]
       _ = Ψ ⟨z, hzL⟩ * Ψ g := map_mul Ψ ⟨z, hzL⟩ g
       _ = Two.tor u * Ψ g := by rw [← hΨz]
-  rcases tbkls5b_weight_cases u with h0 | h1 | h2 | h3
+  rcases weight_cases u with h0 | h1 | h2 | h3
   · exfalso
     have hz1 : z = 1 := by
       have hψ1 : ((ψ ⟨z, hzL⟩ : ↥Two.omega) : Two.Aut) = 1 := by

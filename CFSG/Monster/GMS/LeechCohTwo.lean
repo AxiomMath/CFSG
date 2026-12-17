@@ -19,13 +19,6 @@ namespace LeechCoh
 
 section Linear
 
-theorem co1_eq_one_of_forall_act (A : Co1) (h : ∀ v, co1Act A v = v) : A = 1 := by
-  refine Units.ext (Subtype.ext ?_)
-  rw [Matrix.ext_iff_mulVec]
-  intro v
-  simp only [Units.val_one, Submonoid.coe_one, Matrix.one_mulVec]
-  exact h v
-
 theorem eq_zero_or_eq_of_forall_perp
     {u x : Fin 24 → ZMod 2} (hu : u ≠ 0)
     (hx : ∀ h, bil₀ h u = 0 → bil₀ x h = 0) : x = 0 ∨ x = u := by
@@ -44,7 +37,7 @@ theorem eq_zero_or_eq_of_forall_perp
 theorem eq_one_of_fix_perp
     {u : Fin 24 → ZMod 2} (hu : u ≠ 0) (hq : q₀ u = 0) (A : Co1)
     (hA : ∀ v, bil₀ v u = 0 → co1Act A v = v) : A = 1 := by
-  refine co1_eq_one_of_forall_act A fun v => ?_
+  refine S365.eq_one_of_forall_act A fun v => ?_
   have horth : ∀ h, bil₀ h u = 0 → bil₀ (co1Act A v + v) h = 0 := by
     intro h hh
     rw [Leech.bil₀_add_left]
@@ -159,7 +152,7 @@ theorem coTwoStructure_of
     CoTwoStructure a z₀ := by
   intro t t' ht ht' hcomm hmul
   obtain ⟨b, z, u, h⟩ := exists_twoClasses I.sls I.tableV I.leech hG
-  obtain ⟨L⟩ := exists_leechSystem co1ModuleUniqueness (h.gms t' ht')
+  obtain ⟨L⟩ := exists_leechSystem CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness (h.gms t' ht')
   have htQ : t ∈ leechQ t' := h.mem_leechQ_of_isConj_mul ht ht' hcomm hmul
   have htL : t ∈ L.typeSet 0 := L.isLeechTwo_iff.mp (h.isLeechTwo_of_mem ht' htQ ht)
   refine ⟨hperf t t' ht ht' hcomm hmul,

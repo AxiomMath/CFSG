@@ -22,7 +22,7 @@ theorem borelOf_le_normalizer_of_eq {Li S : Subgroup G}
     borelOf Li S ≤ Subgroup.normalizer (S : Set G) := by
   have h1 : borelOf Li S ≤ Subgroup.normalizer (pCoreOf 2 (Li ⊔ S) : Set G) :=
     ((borelOf_le Li S).trans le_sup_left).trans (le_normalizer_pCoreOf 2 _)
-  have h2 := le_normalizer_sup h1 (borelOf_le_normalizer Li S)
+  have h2 := A1a.le_normalizer_sup h1 (borelOf_le_normalizer Li S)
   rwa [← h] at h2
 
 end F1
@@ -47,19 +47,19 @@ theorem isSylowTwoOf_bigB_of_normal (h : Hyp111R L1 L2 S)
   have hle : borelOf L1 S ⊔ S ≤ bigB L1 L2 S := sup_le hB1B hSB'
   rw [← Subgroup.relIndex_mul_relIndex S (borelOf L1 S ⊔ S) (bigB L1 L2 S) hS1 hle]
   have hf1 : ¬ 2 ∣ S.relIndex (borelOf L1 S ⊔ S) := by
-    rw [relIndex_sup_eq_of_le_normalizer (hB1B.trans hSB), ← Subgroup.inf_relIndex_right]
+    rw [Lin2.relIndex_sup_of_le_normalizer (hB1B.trans hSB), ← Subgroup.inf_relIndex_right]
     have hinf : S ⊓ borelOf L1 S = S ⊓ L1 :=
       le_antisymm (inf_le_inf_left S (borelOf_le L1 S)) (le_inf inf_le_left (sylow_le_borelOf L1 S))
     rw [hinf]
     exact isSylowTwoOf_odd_relIndex
       (isSylowTwoOf_mono_right h.hyp.h1.sylow (sylow_le_borelOf L1 S) (borelOf_le L1 S))
   have hB2N : borelOf L2 S ≤ Subgroup.normalizer ((borelOf L1 S ⊔ S : Subgroup G) : Set G) :=
-    le_normalizer_sup (borelOf_le_normalizer_borelOf h) (hB2B.trans hSB)
+    A1a.le_normalizer_sup (borelOf_le_normalizer_borelOf h) (hB2B.trans hSB)
   have hbig : bigB L1 L2 S = borelOf L2 S ⊔ (borelOf L1 S ⊔ S) := by
     simp only [bigB]
     rw [← sup_assoc, sup_comm (borelOf L2 S) (borelOf L1 S)]
   have hf2 : ¬ 2 ∣ (borelOf L1 S ⊔ S).relIndex (bigB L1 L2 S) := by
-    rw [hbig, relIndex_sup_eq_of_le_normalizer hB2N]
+    rw [hbig, Lin2.relIndex_sup_of_le_normalizer hB2N]
     intro hd
     have hS2 : S ⊓ L2 ≤ borelOf L1 S ⊔ S := inf_le_left.trans le_sup_right
     have hdvd := Subgroup.relIndex_dvd_of_le_left (borelOf L2 S) hS2

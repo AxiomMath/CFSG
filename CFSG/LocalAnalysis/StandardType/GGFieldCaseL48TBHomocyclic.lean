@@ -82,7 +82,7 @@ theorem exists_monoidHom_zmod_ne_one_of_homocyclic [Finite G] {p : ℕ} [hp : Fa
       c • LinearMap.id := by
     apply LinearMap.ext
     intro v
-    rw [LinearEquiv.coe_coe, homocyclicLinear_apply, LinearMap.smul_apply, LinearMap.id_apply]
+    rw [LinearEquiv.coe_toLinearMap, homocyclicLinear_apply, LinearMap.smul_apply, LinearMap.id_apply]
     have hu := hx _ (e.symm v).toMul.2
     have hconj :
         U.normalizerMonoidHom n (e.symm v).toMul = (e.symm v).toMul ^ (1 + p ^ (s - 1)) := by

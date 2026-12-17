@@ -37,7 +37,7 @@ theorem Hyp2813.module_conclusions (h : Hyp2813 X K R P) (hS : pCoreOf 2 P ≠ �
     exact (hι.mem_fixSub_top_iff hψs ⟨t, htT⟩).1 ((hπk _).1 h0)
   obtain ⟨A₀, hA₀, hA₀Q⟩ := h.exists_offender hS
   have hA₀S : A₀ ≤ pCoreOf 2 P := hA₀.1
-  have hSP : pCoreOf 2 P ≤ P := pCoreOf_le_self P
+  have hSP : pCoreOf 2 P ≤ P := UniquenessCase.UC22.uc22p20b_pCoreOf_le P
   have hA₀X : A₀ ≤ X := hA₀S.trans (hSP.trans h.P_le)
   have hNoff := h.offender_N hS hψs hψk hι hA₀
   have hMoff : Nat.card M ≤ Nat.card (Hbar X ψ A₀) * Nat.card (fixSub M (Hbar X ψ A₀)) := by
@@ -50,7 +50,7 @@ theorem Hyp2813.module_conclusions (h : Hyp2813 X K R P) (hS : pCoreOf 2 P ≠ �
             Nat.card (fixSub M (Hbar X ψ A₀)) := Nat.mul_le_mul_right _ hNoff
       _ = Nat.card (Hbar X ψ A₀) * Nat.card (fixSub M (Hbar X ψ A₀)) *
             Nat.card (fixSub N (Hbar X ψ A₀)) := by ring
-  have hS2 : IsPGroup 2 (pCoreOf 2 P) := isPGroup_pCoreOf P
+  have hS2 : IsPGroup 2 (pCoreOf 2 P) := Quasithin.H13.I1277.pcore_isPGroup P
   have hSb2 : IsPGroup 2 (Hbar X ψ (pCoreOf 2 P)) := Hbar_isPGroup X ψ hS2
   have hdbar3 : orderOf (ψ ⟨d₀, hDX hd₀D⟩) = 3 := dbar_order X hψk (hDX hd₀D) hd₀3
   have hnorm : ψ ⟨d₀, hDX hd₀D⟩ ∈ normalizer (Hbar X ψ (pCoreOf 2 P) : Set GL32) :=

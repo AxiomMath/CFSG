@@ -5,10 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOSec
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOJ
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOMin
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOSign
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 

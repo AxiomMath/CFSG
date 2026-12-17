@@ -9,14 +9,6 @@ namespace CFSG.GroupTheory
 
 variable {G : Type*} [Group G]
 
-theorem factorization_eq_one_of_dvd_of_not_sq_dvd {n p : ℕ} (hp : p.Prime) (hn : n ≠ 0)
-    (hdvd : p ∣ n) (hndvd : ¬ p ^ 2 ∣ n) : n.factorization p = 1 := by
-  have h1 := hp.factorization_pos_of_dvd hn hdvd
-  have h2 : n.factorization p < 2 := by
-    by_contra h
-    exact hndvd ((hp.pow_dvd_iff_le_factorization hn).2 (not_lt.1 h))
-  omega
-
 theorem card_filter_orderOf_eq_prime [Fintype G] [DecidableEq G] {p : ℕ} [hp : Fact p.Prime]
     (hP : (Nat.card G).factorization p = 1) [Fintype (Sylow p G)] :
     (Finset.univ.filter fun g : G => orderOf g = p).card = Fintype.card (Sylow p G) * (p - 1) := by
@@ -232,7 +224,7 @@ theorem nonabelian_simple_Sylow_count_minimum [Finite G] (hs : IsSimpleGroup G)
     rw [mul_zero] at hab
     exact Nat.card_pos.ne' hab
   have hf : (Nat.card G).factorization p = a := by
-    rw [hab, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hb0, Finsupp.add_apply,
+    rw [hab, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hb0, add_apply,
       hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hpb,
       add_zero]
   obtain ⟨hdvd, hmod⟩ := card_sylow_dvd_and_modEq (p := p) (G := G) (index_sylow_eq hf hab)
@@ -282,3 +274,15 @@ theorem nonabelian_simple_Sylow_count_minimum [Finite G] (hs : IsSimpleGroup G)
         exact hxy (Subgroup.mem_center_iff.1 hx y).symm
 
 end CFSG.GroupTheory
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.FFe
+
+public theorem _root_.CFSG.HardMathSupport.RichardWeiss.Coordinator.swap_mul_swap_mem_alternatingGroup_fin_seven {a b c d : Fin 7} (hab : a ≠ b) (hcd : c ≠ d) :
+    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin 7) := by
+  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
+    Equiv.Perm.sign_swap hcd]
+  decide
+
+end CFSG.Quasithin.H13.Ch4.FFe

@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.OmegaEight.Roots127K
 public import Certificates.Kernel.OmegaEight.Bridge3009
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
+import CFSG.Shared.Certificates.Kernel.OmegaEight.SA3009
+import CFSG.Shared.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 
 public section
 
@@ -13,16 +15,6 @@ namespace CertificateChecks.KernelO8
 open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.EvenSmallLie.OmegaEight
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 
-
-private theorem rep_AP {j : ℕ} (hj : j < 10) : Rep 360 (unpack 360 9 (AP.S j)) (gen j) := by
-  rw [← gen_get hj]
-  exact rep_gen hj
-
-private theorem rep_pc {p q : ℕ} {g h : Equiv.Perm (Fin 360)} (hp : cn p = true)
-    (hq : cn q = true) (rp : Rep 360 (unpack 360 9 p) g) (rq : Rep 360 (unpack 360 9 q) h) :
-    Rep 360 (unpack 360 9 (pc p q)) (g * h) := by
-  rw [← compA_pc hp hq]
-  exact rep_compA rp rq
 
 theorem rels127 : gen 8 * (gen 8 * gen 8) = 1 ∧ gen 9 * gen 9 = 1 ∧
     gen 9 * gen 8 * gen 9 = gen 8 * gen 8 := by

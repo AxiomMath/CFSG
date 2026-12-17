@@ -50,7 +50,7 @@ theorem exists_f₀ : ∃ f₀ : G, f₀ ∈ S ∧ f₀ ∉ thompsonJ S ∧ f₀
   obtain ⟨⟨hFcyc, hRF, hRFS, -, -⟩, hf⟩ := E.h12 G T M H S L D n hcfg B hB
   set F := S ⊓ Subgroup.normalizer (B : Set G) with hF
   have hFS : F ≤ S := inf_le_left
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hSR : S ≤ Subgroup.normalizer (thompsonJ S : Set G) := hcfg.S_le_T.trans (E.TnR hcfg)
   have hF2 : IsPGroup 2 F := hcfg.cs.sylow.isPGroup.to_le hFS
   have hFbot : F ≠ ⊥ := by
@@ -87,12 +87,12 @@ theorem exists_F : ∃ F : Subgroup G, IsCyclic ↥F ∧ F ≤ S ∧ thompsonJ S
 theorem T_eq_sup_centralizer {s : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2 : s ^ 2 = 1) :
     T = thompsonJ S ⊔ (T ⊓ Subgroup.centralizer ({s} : Set G)) := by
   obtain ⟨F, hcyc, hFS, hRF, hRFS, hfus⟩ := E.exists_F hcfg
-  exact eq_sup_centralizer_involution (thompsonJ_le_self S) hcfg.S_le_T (E.TnS hcfg) (E.TnR hcfg)
+  exact eq_sup_centralizer_involution (Setup.Campbell.thompsonJ_le_self' S) hcfg.S_le_T (E.TnS hcfg) (E.TnR hcfg)
     hFS hcyc hRF hRFS hfus hs hsR hs2
 
 theorem exists_mem_T_centralizer_not_mem_S {s : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S)
     (hs2 : s ^ 2 = 1) : ∃ x ∈ T ⊓ Subgroup.centralizer ({s} : Set G), x ∉ S :=
-  exists_mem_centralizer_not_mem (thompsonJ_le_self S) hcfg.S_ne_T hcfg.S_le_T
+  exists_mem_centralizer_not_mem (Setup.Campbell.thompsonJ_le_self' S) hcfg.S_ne_T hcfg.S_le_T
     (E.T_eq_sup_centralizer hcfg hs hsR hs2)
 
 end Inv

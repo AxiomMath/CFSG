@@ -28,7 +28,7 @@ theorem originalCentralizerFixedSetAction_stabilizer
       (rightCosetStabilizer H a.val).subgroupOf (Subgroup.centralizer ({u} : Set G)) := by
   exact TripleSylowMaximality.original_restricted_stabilizer H
     (Subgroup.centralizer ({u} : Set G)) (elementFixedSet H u)
-    (original_centralizer_preserves_full_fixedSet H u) a
+    (LocalCriterionDenominator.centralizer_preserves_elementFixedSet H u) a
 
 theorem originalCentralizerFixedSetAction_pair_stabilizer
     (H : Subgroup G) (u : G) (a b : elementFixedSet H u) :

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DCount
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary45Main
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2SpFamily
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,11 +23,6 @@ open Polynomial Module Matrix CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalanc
 section Triple
 
 variable {G : Type*} [Group G]
-
-theorem pow_val_add_of_pow_three {a : G} (ha : a ^ 3 = 1) (x y : ZMod 3) :
-    a ^ (x + y).val = a ^ x.val * a ^ y.val := by
-  rw [ZMod.val_add, ← pow_add]
-  conv_rhs => rw [← Nat.mod_add_div (x.val + y.val) 3, pow_add, pow_mul, ha, one_pow, mul_one]
 
 @[expose] def homOfTriple (a : Fin 3 → G) (ha : ∀ k, a k ^ 3 = 1)
     (hc : ∀ k l, Commute (a k) (a l)) : Multiplicative Z3 →* G where
@@ -70,7 +66,7 @@ theorem exists_orthonormal_eigenbasis_of_hom (hq : ℓ ^ f = 2) {G : Type*} [Gro
       ∀ x i, ∃ c : K, ((φ x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ b i = c • b i := by
   have := h.finite
   have hpq : 3 ∣ ℓ ^ f + 1 := by rw [hq]
-  obtain ⟨ζ, hζ⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h Nat.prime_three hpq
+  obtain ⟨ζ, hζ⟩ := KFU.exists_isPrimitiveRoot h Nat.prime_three hpq
   set g : G → Module.End K (Fin n → K) := fun x =>
     ((toLinU h n (φ x) : LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K))
     with hg
@@ -219,7 +215,7 @@ theorem localDeltaIn_eq_bot_of_abel (hn : 6 ≤ n) (hq : ℓ ^ f = 2)
     · by_cases hinj : Function.Injective c
       · have h6 : n = 6 := by omega
         subst h6
-        exact exists_four_of_six hG (card_units_eq_three h hq) hc3 hinj
+        exact exists_four_of_six hG (Malle.E27Lie.card_units_eq_three_of_pow_eq_two h hq) hc3 hinj
       · obtain ⟨i, j, hij, hne'⟩ : ∃ i j : Fin n, c i = c j ∧ i ≠ j := by
           by_contra hcon
           push Not at hcon

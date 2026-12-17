@@ -3,6 +3,7 @@ module
 
 public import CFSG.Literature.GL52LocalCheckInputs
 public import CFSG.Certificates.Kernel.Misc.GL52MatSound
+import CFSG.Certificates.Kernel.Misc.GL52MatProved
 
 public section
 
@@ -14,13 +15,13 @@ open CFSG.KC.Misc.GLM CFSG.Literature.GL52 CFSG.Sporadic.Th CFSG.Sporadic.Th.Nat
 abbrev cG (g : G) : ℕ := mcode (g : Mat)
 
 theorem cG_mul (g h : G) : cG (g * h) = mmulK (cG g) (cG h) := by
-  rw [cG, cG, cG, Units.val_mul, mmulK_mcode]
+  rw [cG, cG, cG, Units.val_mul, CFSG.KC.Misc.GLM.mmulK_mcode_proved]
 
 theorem cG_one : cG 1 = idK := by
   rw [cG, Units.val_one, mcode_one]
 
 theorem eq_iff_cG {g h : G} : g = h ↔ cG g = cG h :=
-  ⟨fun e => e ▸ rfl, fun e => Units.ext (mcode_inj e)⟩
+  ⟨fun e => e ▸ rfl, fun e => Units.ext (CFSG.KC.Misc.GLM.mcode_inj_proved e)⟩
 
 @[expose] noncomputable def letterK (cs ics : List ℕ) (l : ℤ) : ℕ :=
   if 0 < l then cs.getD (l.toNat - 1) idK else ics.getD ((-l).toNat - 1) idK

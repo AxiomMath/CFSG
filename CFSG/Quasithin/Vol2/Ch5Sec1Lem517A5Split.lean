@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517A5Phi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,44 +15,6 @@ open CFSG.Open hiding StatedSL StatedSp
 open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Quasithin Equiv
 
 variable {G : Type} [Group G]
-
-theorem conj_map_conj_map (X : Subgroup G) (a b : G) :
-    (X.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      X.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem conj_map_one (X : Subgroup G) : X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-  ext x
-  rw [mem_conj_map]
-  simp
-
-theorem isElemAbelian_conj_map {X : Subgroup G} (hX : IsElemAbelian 2 X) (k : G) :
-    IsElemAbelian 2 (X.map (MulAut.conj k).toMonoidHom) := by
-  refine isElemAbelian_of_mul_self fun y hy => ?_
-  rw [mem_conj_map] at hy
-  have h1 : (k⁻¹ * y * k) * (k⁻¹ * y * k) = 1 := by rw [← pow_two]; exact hX.2 _ hy
-  have e : y * y = k * ((k⁻¹ * y * k) * (k⁻¹ * y * k)) * k⁻¹ := by group
-  rw [e, h1]
-  group
-
-theorem mem_centralizer_sup {H K : Subgroup G} {x : G}
-    (hH : x ∈ Subgroup.centralizer (H : Set G)) (hK : x ∈ Subgroup.centralizer (K : Set G)) :
-    x ∈ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have h1 : Subgroup.zpowers x ≤ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-    rw [Subgroup.le_centralizer_iff]
-    exact sup_le (Subgroup.le_centralizer_iff.mp (Subgroup.zpowers_le.mpr hH))
-      (Subgroup.le_centralizer_iff.mp (Subgroup.zpowers_le.mpr hK))
-  exact h1 (Subgroup.mem_zpowers x)
-
-theorem two_mul_le_of_dvd_of_lt {d N : ℕ} (hd : d ∣ N) (hlt : d < N) : 2 * d ≤ N := by
-  obtain ⟨e, rfl⟩ := hd
-  rcases e with _ | _ | e
-  · omega
-  · omega
-  · nlinarith
 
 theorem sup_eq_of_card_ge [Finite G] {H₁ H₂ K : Subgroup G} (h₁ : H₁ ≤ K) (h₂ : H₂ ≤ K)
     (hc₁ : Nat.card K ≤ 2 * Nat.card H₁) (hc₂ : Nat.card K ≤ 2 * Nat.card H₂) (hne : H₁ ≠ H₂) :
@@ -90,7 +57,7 @@ theorem mem_of_commute {A : Subgroup G} (hA : IsMaxElemAbelian T A) {x : G} (hxT
     (hx2 : x * x = 1) (hxA : ∀ a ∈ A, a * x = x * a) : x ∈ A := by
   have hzN : Subgroup.zpowers x ≤ Subgroup.normalizer (A : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj (fun a ha => ?_) fun a ha => ?_
+    refine mem_normalizer_of_conj' (fun a ha => ?_) fun a ha => ?_
     · rw [← hxA a ha, mul_inv_cancel_right]
       exact ha
     · have h1 : x⁻¹ * a * x = a := by
@@ -100,7 +67,7 @@ theorem mem_of_commute {A : Subgroup G} (hA : IsMaxElemAbelian T A) {x : G} (hxT
       rw [h1]
       exact ha
   have hB : IsElemAbelian 2 (A ⊔ Subgroup.zpowers x) := by
-    refine isElemAbelian_of_mul_self fun y hy => ?_
+    refine ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self fun y hy => ?_
     have hy' : y ∈ ((A ⊔ Subgroup.zpowers x : Subgroup G) : Set G) := hy
     rw [Subgroup.coe_mul_of_right_le_normalizer_left A _ hzN] at hy'
     obtain ⟨a, ha, z, hz, rfl⟩ := Set.mem_mul.mp hy'
@@ -126,18 +93,18 @@ theorem isMax_Q (hs : Setting T M L W F n)
   have hmax := isMaxElemAbelian_sup_of_eq hs.hB.el hs.hB.WT
     (isMaxElemAbelian_iff_corank_zero.mp hA) (by rw [pow_zero, mul_one]; exact heq)
   have hAS : A ≤ baum T :=
-    (le_iSup₂_of_le A hA le_rfl : A ≤ thompsonJ T).trans (B2F.thompsonJ_le_baum T)
+    (le_iSup₂_of_le A hA le_rfl : A ≤ thompsonJ T).trans (C5.thompsonJ_le_baum' T)
   have hle : (A ⊓ Subgroup.centralizer (W : Set G)) ⊔ W ≤
       baum T ⊓ Subgroup.centralizer (W : Set G) :=
     sup_le (inf_le_inf_right _ hAS) hs.W_le_Q
-  refine ⟨inf_le_left.trans (S_le_T T), hQ, fun B hBT hB => ?_⟩
+  refine ⟨inf_le_left.trans (YG.AppD.baum_le_S' T), hQ, fun B hBT hB => ?_⟩
   exact (hmax.2.2 B hBT hB).trans (Subgroup.card_le_of_le hle)
 
 omit [Finite G] in
 theorem isMax_conj {A : Subgroup G} (hA : IsMaxElemAbelian T A) (hAS : A ≤ baum T) {k : G}
     (hk : k ∈ Subgroup.normalizer (baum T : Set G)) :
     IsMaxElemAbelian T (A.map (MulAut.conj k).toMonoidHom) := by
-  refine ⟨(conj_le_S hAS hk).trans (S_le_T T), isElemAbelian_conj_map hA.2.1 k,
+  refine ⟨(conj_le_S hAS hk).trans (YG.AppD.baum_le_S' T), ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hA.2.1 k,
     fun B hBT hB => ?_⟩
   rw [Subgroup.card_map_of_injective (MulAut.conj k).injective]
   exact hA.2.2 B hBT hB
@@ -146,7 +113,7 @@ theorem sup_eq_of_surj (hs : Setting T M L W F n) {R : Subgroup G} (hR : R ≤ b
     (h : ∀ ε : Perm (Fin 5), InE4 ε → ∃ r : ↥(L ⊔ T), (r : G) ∈ R ∧ F.ρ r = ε) :
     (baum T ⊓ Subgroup.centralizer (W : Set G)) ⊔ R = baum T := by
   refine le_antisymm (sup_le inf_le_left hR) fun s hsS => ?_
-  set s' : ↥(L ⊔ T) := ⟨s, Subgroup.mem_sup_right (S_le_T T hsS)⟩ with hs'
+  set s' : ↥(L ⊔ T) := ⟨s, Subgroup.mem_sup_right (YG.AppD.baum_le_S' T hsS)⟩ with hs'
   obtain ⟨r, hrR, hr⟩ := h (F.ρ s') (hs.hB.rho_baum s' hsS)
   have hqS : ((s' * r⁻¹ : ↥(L ⊔ T)) : G) ∈ baum T :=
     (baum T).mul_mem hsS ((baum T).inv_mem (hR hrR))
@@ -173,7 +140,7 @@ theorem exists_partner (hs : Setting T M L W F n)
   have hRmax : IsMaxElemAbelian T R := isMax_conj hQmax hQS hk₀
   by_cases hQR : Q ⊔ R = baum T
   · exact ⟨k₀, hk₀, hQR⟩
-  have hRY : R ≤ L ⊔ T := hRS.trans ((S_le_T T).trans le_sup_right)
+  have hRY : R ≤ L ⊔ T := hRS.trans ((YG.AppD.baum_le_S' T).trans le_sup_right)
   have hWR : W.map (MulAut.conj k₀).toMonoidHom ≤ R := Subgroup.map_mono hs.W_le_Q
   obtain ⟨w₀, hw₀, hw₀Q⟩ := Set.not_subset.mp hk₀W
   set r₀ : ↥(L ⊔ T) := ⟨w₀, hRY (hWR hw₀)⟩ with hr₀
@@ -213,11 +180,11 @@ theorem exists_partner (hs : Setting T M L W F n)
   have htD : InD8 (F.ρ t) := by rw [ht]; decide
   have htE : ¬ InE4 (F.ρ t) := by rw [ht]; decide
   have hcs := d5_conj_swap (F.ρ t) htD htE
-  have htN : (t : G) ∈ Subgroup.normalizer (baum T : Set G) := T_le_normalizer_S T htT
+  have htN : (t : G) ∈ Subgroup.normalizer (baum T : Set G) := CGT.PushingUpLit.BHS7.le_normalizer_baum T htT
   set R' := R.map (MulAut.conj (t : G)).toMonoidHom with hR'def
   have hR'S : R' ≤ baum T := conj_le_S hRS htN
   have hR'max : IsMaxElemAbelian T R' := isMax_conj hRmax hRS htN
-  have hR'Y : R' ≤ L ⊔ T := hR'S.trans ((S_le_T T).trans le_sup_right)
+  have hR'Y : R' ≤ L ⊔ T := hR'S.trans ((YG.AppD.baum_le_S' T).trans le_sup_right)
   set r₀' : ↥(L ⊔ T) := t * r₀ * t⁻¹ with hr₀'
   have hr₀'R : (r₀' : G) ∈ R' := conj_mem_conj_map hr₀R
   have hσ' : F.ρ r₀' = F.ρ t * F.ρ r₀ * (F.ρ t)⁻¹ := by rw [hr₀', map_mul, map_mul, map_inv]
@@ -323,8 +290,8 @@ theorem exists_partner (hs : Setting T M L W F n)
   have hSk : (baum T).map (MulAut.conj k₀⁻¹).toMonoidHom = baum T :=
     Subgroup.eq_of_le_of_card_ge (conj_le_S le_rfl (Subgroup.inv_mem _ hk₀))
       (Subgroup.card_map_of_injective (MulAut.conj k₀⁻¹).injective).ge
-  rw [← hSk, ← hSRR, Subgroup.map_sup, hR'def, hRdef, conj_map_conj_map, conj_map_conj_map,
-    conj_map_conj_map, inv_mul_cancel, conj_map_one, mul_assoc]
+  rw [← hSk, ← hSRR, Subgroup.map_sup, hR'def, hRdef, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj,
+    LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one, mul_assoc]
 
 theorem conj_W_not_le_of_partner (hs : Setting T M L W F n)
     (hQ : IsElemAbelian 2 (baum T ⊓ Subgroup.centralizer (W : Set G))) {k : G}
@@ -352,7 +319,7 @@ theorem conj_W_not_le_of_partner (hs : Setting T M L W F n)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    have := (isElemAbelian_conj_map hQ k).1
+    have := (ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hQ k).1
     exact setLike_mul_comm (hWQk hw) hx
   have hSC : baum T ≤ Subgroup.centralizer (W : Set G) := by
     rw [← hpart]
@@ -375,7 +342,7 @@ theorem QC_le_partner (hs : Setting T M L W F n)
     have hSk : (baum T).map (MulAut.conj k⁻¹).toMonoidHom = baum T :=
       Subgroup.eq_of_le_of_card_ge (conj_le_S le_rfl hki)
         (Subgroup.card_map_of_injective (MulAut.conj k⁻¹).injective).ge
-    rw [← hSk, ← hpart, Subgroup.map_sup, conj_map_conj_map, inv_mul_cancel, conj_map_one,
+    rw [← hSk, ← hpart, Subgroup.map_sup, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one,
       sup_comm]
   have h1 := hs.QC_conj_le hki (hs.conj_W_not_le_of_partner hQ hki hpart')
   intro c hc

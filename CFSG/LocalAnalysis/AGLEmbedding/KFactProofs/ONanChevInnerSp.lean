@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerCover
 import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalSymplectic
 import CFSG.LieType.SteinbergBREvenSymplecticThreeRank
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
+import CFSG.Init.Core
 
 public section
 
@@ -88,14 +89,10 @@ private theorem hP_mem_supp (k : Fin 4) : hP (K := K) k ∈ suppGroup (K := K) (
   rw [← range_longBlock]
   exact ⟨tSL, rfl⟩
 
-private theorem exists_compl_pair :
-    ∀ a b : Fin 4, a ≠ b → ∃ k l : Fin 4, k ≠ l ∧ k ≠ a ∧ k ≠ b ∧ l ≠ a ∧ l ≠ b := by
-  decide
-
 theorem liftableNormalizerGen_statedSp : LiftableNormalizerGen (StatedSp 4 K) := by
   refine liftableNormalizerGen_of_inverters (hP (K := K)) wP hP_comm hP_ord wP_inv wP_fix ?_
   refine eq_top_of_forall_pair_le (by norm_num) _ fun a b hab x hx => ?_
-  obtain ⟨k, l, hkl, hka, hkb, hla, hlb⟩ := exists_compl_pair a b hab
+  obtain ⟨k, l, hkl, hka, hkb, hla, hlb⟩ := sec5_exists_compl a b hab
   have hc : ∀ m : Fin 4, m ≠ a → m ≠ b → Commute x (hP m) := fun m hma hmb => by
     have hsub : coords m ⊆ (coords a ∪ coords b)ᶜ := by
       intro z hz

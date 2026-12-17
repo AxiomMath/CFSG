@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocIdx2
-public import CFSG.Sporadic.B
 public import CFSG.Monster.Existence.BabyOrder
 public import CFSG.Fischer.Classification.Recognition.PSU6
 
@@ -35,15 +34,7 @@ theorem factorization_two_cent_b : (2 * (2 * ordTwistedE6 2)).factorization 2 = 
   have h : 2 * (2 * ordTwistedE6 2) = 2 ^ 38 * 1113694156575 := by
     unfold ordTwistedE6
     norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
-theorem factorization_two_monsterBabyOrder : monsterBabyOrder.factorization 2 = 41 := by
-  have h : monsterBabyOrder = 2 ^ 41 * 1889375872099856765625 := by
-    unfold monsterBabyOrder
-    norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -51,7 +42,7 @@ theorem b_isSimpleGroup_of_isSporadic {Y : Type} [Group Y] (h : IsSporadic Y .B)
     IsSimpleGroup Y := by
   obtain ⟨e⟩ := h
   have e' : Y ≃* NativeSporadic.B := e
-  exact @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.B.fam_b_simplicity e'
+  exact @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Monster.B.isSimpleGroup_B e'
 
 theorem b_card_of_isSporadic {Y : Type} [Group Y] (h : IsSporadic Y .B) :
     Nat.card Y = monsterBabyOrder := by

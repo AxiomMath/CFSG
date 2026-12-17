@@ -1,42 +1,16 @@
 module
 
-public import CFSG.Sporadic.HN.Local.InvCertificate
 public import Certificates.Certificate3166
+import CFSG.Mathlib.Algebra.Group.Conj
+import Certificates.Kernel.HNLocal.Facts
+import Certificates.Kernel.HNLocal.Fix
+public import CFSG.Sporadic.HN.LocalK
 
 public section
 
 namespace CFSG.Sporadic.HN.Local
 
 open CFSG.Sporadic.F5 CFSG.Sporadic.HN.LocalK
-
-theorem isConj_of_pow_odd {G : Type*} [Group G] {s r : G} (hs : s ^ 2 = 1) (hr : r ^ 2 = 1)
-    {m : ℕ} (hm : m % 2 = 1) (h : (s * r) ^ m = 1) : IsConj r s := by
-  have hr2 : r * r = 1 := by rw [← pow_two, hr]
-  have hri : r⁻¹ = r := inv_eq_of_mul_eq_one_right hr2
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right (by rw [← pow_two, hs])
-  have h1 : r * (s * r)⁻¹ = s * r * r := by
-    rw [mul_inv_rev, hri, hsi, ← mul_assoc, hr2, one_mul, mul_assoc, hr2, mul_one]
-  have h2 : ∀ j : ℕ, r * ((s * r)⁻¹) ^ j = (s * r) ^ j * r := by
-    intro j
-    induction j with
-    | zero => rw [pow_zero, pow_zero, mul_one, one_mul]
-    | succ j ih =>
-      calc r * ((s * r)⁻¹) ^ (j + 1) = r * (s * r)⁻¹ * ((s * r)⁻¹) ^ j := by
-            rw [pow_succ', mul_assoc]
-        _ = s * r * (r * ((s * r)⁻¹) ^ j) := by rw [h1, mul_assoc]
-        _ = (s * r) ^ (j + 1) * r := by rw [ih, ← mul_assoc, ← pow_succ']
-  obtain ⟨k, rfl⟩ : ∃ k, m = 2 * k + 1 := ⟨m / 2, by omega⟩
-  refine isConj_iff.2 ⟨(s * r) ^ (k + 1), ?_⟩
-  rw [mul_assoc, ← inv_pow, h2, ← mul_assoc, ← pow_add,
-    show k + 1 + (k + 1) = 2 * k + 1 + 1 by ring, pow_succ, h, one_mul, mul_assoc, hr2, mul_one]
-
-theorem t2_sq : wG 12 ^ 2 = 1 := inv_certificate.1
-
-theorem t4_sq : wG 13 ^ 2 = 1 := inv_certificate.2.1
-
-theorem t2_ne_one : wG 12 ≠ 1 := inv_certificate.2.2.1
-
-theorem t4_ne_one : wG 13 ≠ 1 := inv_certificate.2.2.2.1
 
 theorem trace_conj {g x : J dHN} : (mat dHN (g * x * g⁻¹)).trace = (mat dHN x).trace := by
   have e : mat dHN (g * x * g⁻¹) = mat dHN g * mat dHN x * mat dHN g⁻¹ := rfl
@@ -48,7 +22,7 @@ theorem trace_conj {g x : J dHN} : (mat dHN (g * x * g⁻¹)).trace = (mat dHN x
 
 theorem not_isConj_t2_t4 : ¬ IsConj (wG 12) (wG 13) := fun h => by
   obtain ⟨g, hg⟩ := isConj_iff.1 h
-  apply inv_certificate.2.2.2.2.1
+  apply CertificateChecks.KernelHNLocal.facts6098.2.2.2.2.1
   rw [← hg, trace_conj]
 
 theorem conj_wG {i : Fin 2} {h : J dHN} :
@@ -59,20 +33,20 @@ theorem conj_wG {i : Fin 2} {h : J dHN} :
     have hi := i.isLt
     obtain h0 | h1 : i.val = 0 ∨ i.val = 1 := by omega
     · rw [h0, Nat.add_zero]
-      exact t2_sq
+      exact CertificateChecks.KernelHNLocal.t2_sq
     · rw [h1, show (12 : ℕ) + 1 = 13 from rfl]
-      exact t4_sq
+      exact CertificateChecks.KernelHNLocal.t4_sq
   rw [this, mul_one, mul_inv_cancel]
 
 noncomputable def Pgrp : Subgroup (J dHN) :=
-  inv_certificate.2.2.2.2.2.choose
+  CertificateChecks.KernelHNLocal.facts6098.2.2.2.2.2.choose
 
 theorem card_Pgrp : Nat.card Pgrp = 2 ^ 14 :=
-  inv_certificate.2.2.2.2.2.choose_spec.1
+  CertificateChecks.KernelHNLocal.facts6098.2.2.2.2.2.choose_spec.1
 
 theorem Pgrp_census : ∀ g ∈ Pgrp, g ^ 2 = 1 → g ≠ 1 →
     ∃ (i : Fin 2) (h : J dHN) (m : ℕ), m % 2 = 1 ∧ (g * (h * wG (12 + i.val) * h⁻¹)) ^ m = 1 :=
-  inv_certificate.2.2.2.2.2.choose_spec.2
+  CertificateChecks.KernelHNLocal.facts6098.2.2.2.2.2.choose_spec.2
 
 theorem Pgrp_index :
     Pgrp.index = 16664484375 := by

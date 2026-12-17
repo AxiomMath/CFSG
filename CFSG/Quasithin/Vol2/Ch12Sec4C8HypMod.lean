@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.StabTransport
 public import CFSG.Quasithin.Background.StabSubBasics
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8HypData
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2NormZorn
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -185,7 +188,7 @@ theorem hasCode_map {U : Subgroup ModO} {b b' : ℕ} (hU : HasCode U b)
 
 theorem mem_stabSub_of_hasCode_map {U : Subgroup ModO} {φ : MulAut ModO}
     (h : U.map φ.toMonoidHom = U) : φ ∈ stabSub U :=
-  CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq h
+  LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq h
 
 theorem mem_stabSub_of_hypMaps {U : Subgroup ModO} {b : ℕ} (hU : HasCode U b)
     {g : ↥(quasithinG2 (ZMod 2))} (hg : hypMaps (matCode g.1) b b = true) :
@@ -288,10 +291,6 @@ theorem matCode_wordGG {w : List ℕ} (hw : ∀ t ∈ w, t = 1 ∨ t = 2) :
   obtain ⟨h1, h2⟩ := decodeZ_applyG hw hk8
   rw [← h1, encodeZ_decodeZ _ h2]
 
-theorem matCode_mulG' (g h : ↥(quasithinG2 (ZMod 2))) :
-    matCode (g * h).1 = mmul (matCode g.1) (matCode h.1) :=
-  matCode_mul g.1 h.1
-
 @[expose] def wElt (gs : List ↥(quasithinG2 (ZMod 2))) (w : List ℕ) : ↥(quasithinG2 (ZMod 2)) :=
   (w.map fun i => gs.getD i 1).prod
 
@@ -305,7 +304,7 @@ theorem matCode_wElt (gs : List ↥(quasithinG2 (ZMod 2))) {w : List ℕ}
     have hi : i < gs.length := hw i List.mem_cons_self
     rw [wElt, List.map_cons, List.prod_cons]
     change matCode ((gs.getD i 1) * wElt gs w).1 = _
-    rw [matCode_mulG', ih hw']
+    rw [G2Dat.matCode_mulG, ih hw']
     show mmul _ (wprod _ w) = mmul _ (wprod _ w)
     congr 1
     rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ (by simpa using hi),
@@ -322,17 +321,14 @@ theorem wElt_mem (gs : List ↥(quasithinG2 (ZMod 2))) (w : List ℕ)
   · rw [List.getD_eq_default _ _ (by omega)]
     exact one_mem H
 
-theorem eq_of_matCode {g h : ↥(quasithinG2 (ZMod 2))} (e : matCode g.1 = matCode h.1) : g = h :=
-  Subtype.ext (linearEquiv_eq_of_matCode e)
-
 theorem orderOf_act_eq_three {g : ↥(quasithinG2 (ZMod 2))}
     (h3 : mmul (matCode g.1) (mmul (matCode g.1) (matCode g.1)) = idMat)
     (h1 : matCode g.1 ≠ idMat) : orderOf (g2OAct (ZMod 2) g) = 3 := by
   rw [orderOf_injective _ g2OAct_injective]
   have hg3 : g ^ 3 = 1 := by
     rw [pow_three]
-    apply eq_of_matCode
-    rw [matCode_mulG', matCode_mulG', h3]
+    apply G2Dat.eq_of_code
+    rw [G2Dat.matCode_mulG, G2Dat.matCode_mulG, h3]
     exact matCode_one.symm
   exact orderOf_eq_prime hg3 fun h => h1 (by rw [h]; exact matCode_one)
 
@@ -437,32 +433,6 @@ theorem act_mem_Lb0 (w : List ℕ) : g2OAct (ZMod 2) (wordGG w) ∈ Lb0 :=
 
 theorem Lb0_le_Mb0 : Lb0 ≤ Mb0 := Subgroup.map_le_range _ _
 
-theorem mem_normalizer_zpowers {G : Type} [Group G] [Finite G] {x t : G}
-    (h : t * x * t⁻¹ ∈ Subgroup.zpowers x) :
-    t ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  classical
-  set X := Subgroup.zpowers x
-  have hconj : ∀ y ∈ X, t * y * t⁻¹ ∈ X := by
-    intro y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have e : t * x ^ k * t⁻¹ = (t * x * t⁻¹) ^ k := by
-      rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
-    rw [e]
-    exact X.zpow_mem h k
-  let f : ↥X → ↥X := fun y => ⟨t * y * t⁻¹, hconj y y.2⟩
-  have hf : Function.Injective f := fun y z hyz => by
-    have h1 : t * (y : G) * t⁻¹ = t * z * t⁻¹ := congrArg Subtype.val hyz
-    exact Subtype.ext (by simpa using h1)
-  have hfs : Function.Surjective f := Finite.injective_iff_surjective.1 hf
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => hconj g hg, fun hg => ?_⟩
-  obtain ⟨y, hy⟩ := hfs ⟨t * g * t⁻¹, hg⟩
-  have h1 : t * (y : G) * t⁻¹ = t * g * t⁻¹ := congrArg Subtype.val hy
-  have h2 : (y : G) = g := by simpa using h1
-  rw [← h2]
-  exact y.2
-
 theorem finite_modO : Finite ModO := Nat.finite_of_card_ne_zero (by rw [card_ModO]; norm_num)
 
 instance : Finite (MulAut ModO) :=
@@ -479,16 +449,16 @@ theorem hypX_zero_left {U : Subgroup ModO} (hU : HasCode U 0) :
   have hxc : matCode x.1 = wMat [1] := matCode_wordGG hw1
   set t₀ : ↥(quasithinG2 (ZMod 2)) := wordGG tW0 * ⟨zX, mem_quasithinG2 zX_mul⟩ with ht₀
   have htc : matCode t₀.1 = mmul (wMat tW0) matX := by
-    rw [matCode_mulG', matCode_wordGG htw]
+    rw [G2Dat.matCode_mulG, matCode_wordGG htw]
     exact congrArg _ matCode_zX
   have hrel : t₀ * x * t₀⁻¹ = x * x := by
     have h1 : t₀ * x = x * x * t₀ := by
-      apply eq_of_matCode
-      calc matCode (t₀ * x).1 = mmul (matCode t₀.1) (matCode x.1) := matCode_mulG' _ _
+      apply G2Dat.eq_of_code
+      calc matCode (t₀ * x).1 = mmul (matCode t₀.1) (matCode x.1) := G2Dat.matCode_mulG _ _
         _ = mmul (mmul (wMat tW0) matX) (wMat [1]) := by rw [htc, hxc]
         _ = mmul (mmul (wMat [1]) (wMat [1])) (mmul (wMat tW0) matX) := htx
         _ = mmul (mmul (matCode x.1) (matCode x.1)) (matCode t₀.1) := by rw [htc, hxc]
-        _ = matCode (x * x * t₀).1 := by rw [matCode_mulG' (x * x) t₀, matCode_mulG' x x]
+        _ = matCode (x * x * t₀).1 := by rw [G2Dat.matCode_mulG (x * x) t₀, G2Dat.matCode_mulG x x]
     rw [h1, mul_inv_cancel_right]
   refine ⟨Subgroup.zpowers (g2OAct (ZMod 2) x), ?_, ?_, ?_, g2OAct (ZMod 2) t₀,
     ⟨⟨t₀, rfl⟩, ?_⟩, ?_, ?_⟩
@@ -497,12 +467,12 @@ theorem hypX_zero_left {U : Subgroup ModO} (hU : HasCode U 0) :
   · rw [Nat.card_zpowers, orderOf_act_eq_three (by rw [hxc]; exact hx3) (by rw [hxc]; exact hx1)]
   · intro h
     exact not_mem_centSub_of hU (by rw [hxc]; exact hxm) (h (Subgroup.mem_zpowers _))
-  · apply mem_normalizer_zpowers
+  · apply mem_normalizer_zpowers_of_conj_mem
     rw [← map_inv, ← map_mul, ← map_mul, hrel, map_mul]
     exact Subgroup.mul_mem _ (Subgroup.mem_zpowers _) (Subgroup.mem_zpowers _)
   · exact not_mem_stabSub_of hU (by rw [htc]; exact htm)
   · rw [← map_pow]
-    exact mem_stabSub_of_hypMaps hU (by rw [pow_two, matCode_mulG', htc]; exact ht2)
+    exact mem_stabSub_of_hypMaps hU (by rw [pow_two, G2Dat.matCode_mulG, htc]; exact ht2)
 
 theorem hypX_zero {U : Subgroup ModO} (hU : HasCode U 0) : HypXConcl Lb0 Mb0 U :=
   Or.inl (hypX_zero_left hU)
@@ -512,7 +482,7 @@ theorem hypX_zero {U : Subgroup ModO} (hU : HasCode U 0) : HypXConcl Lb0 Mb0 U :
   mul_mem' {a b} ha hb := by
     obtain ⟨-, -, -, -, -, -, hcl, -⟩ := y_check
     change matCode (a * b).1 ∈ yMats
-    rw [matCode_mulG']
+    rw [G2Dat.matCode_mulG]
     exact hcl _ ha _ hb
   one_mem' := by
     obtain ⟨-, -, -, -, -, -, -, h1, -⟩ := y_check
@@ -521,12 +491,12 @@ theorem hypX_zero {U : Subgroup ModO} (hU : HasCode U 0) : HypXConcl Lb0 Mb0 U :
     exact h1
   inv_mem' {a} ha := by
     obtain ⟨-, -, -, -, -, -, hcl, -, hcube, -⟩ := y_check
-    have h3 : a * (a * a) = 1 := eq_of_matCode (by
-      rw [matCode_mulG', matCode_mulG', hcube _ ha]
+    have h3 : a * (a * a) = 1 := G2Dat.eq_of_code (by
+      rw [G2Dat.matCode_mulG, G2Dat.matCode_mulG, hcube _ ha]
       exact matCode_one.symm)
     have hinv : a⁻¹ = a * a := inv_eq_of_mul_eq_one_right h3
     change matCode a⁻¹.1 ∈ yMats
-    rw [hinv, matCode_mulG']
+    rw [hinv, G2Dat.matCode_mulG]
     exact hcl _ ha _ ha
 
 theorem mem_Y0 {g : ↥(quasithinG2 (ZMod 2))} : g ∈ Y0 ↔ matCode g.1 ∈ yMats := Iff.rfl
@@ -538,7 +508,7 @@ theorem Y0_eq_wElt {g : ↥(quasithinG2 (ZMod 2))} (hg : g ∈ Y0) :
   obtain ⟨hwa, hwb, hlen, -, hwlen, hw, -⟩ := y_check
   obtain ⟨i, hi, hgi⟩ := List.getElem_of_mem (mem_Y0.1 hg)
   rw [hlen] at hi
-  refine ⟨i, hi, eq_of_matCode ?_⟩
+  refine ⟨i, hi, G2Dat.eq_of_code ?_⟩
   obtain ⟨hcode, hj⟩ := hw i hi
   rw [matCode_wElt yGens (fun j hj' => by simpa [yGens] using hj j hj')]
   simp only [yGens, List.map_cons, List.map_nil]
@@ -565,7 +535,7 @@ theorem card_Y0 : Nat.card Y0 = 27 := by
         exact List.getElem_mem _⟩
       left_inv := fun g => by
         apply Subtype.ext
-        apply eq_of_matCode
+        apply G2Dat.eq_of_code
         have hi : yMats.idxOf (matCode g.1.1) < 27 := hlen ▸ List.idxOf_lt_length_of_mem g.2
         obtain ⟨hcode, hj⟩ := hw _ hi
         change matCode (wElt yGens _).1 = _
@@ -597,15 +567,15 @@ theorem hypX_nine_right {U : Subgroup ModO} (hU : HasCode U 9) :
   · rw [Subgroup.card_map_of_injective g2OAct_injective, card_Y0]
   · rintro _ ⟨g, hg, rfl⟩
     rw [← map_pow]
-    have h3 : g * (g * g) = 1 := eq_of_matCode (by
-      rw [matCode_mulG', matCode_mulG', hcube _ hg]
+    have h3 : g * (g * g) = 1 := G2Dat.eq_of_code (by
+      rw [G2Dat.matCode_mulG, G2Dat.matCode_mulG, hcube _ hg]
       exact matCode_one.symm)
     rw [pow_three, h3, map_one]
   · refine eq_bot_iff.2 ?_
     rintro _ ⟨⟨g, hg, rfl⟩, hc⟩
     rw [Subgroup.mem_bot]
     by_cases h1 : matCode g.1 = idMat
-    · have : g = 1 := eq_of_matCode (by rw [h1]; exact matCode_one.symm)
+    · have : g = 1 := G2Dat.eq_of_code (by rw [h1]; exact matCode_one.symm)
       rw [this, map_one]
     · exact absurd hc (not_mem_centSub_of hU (hmove _ hg h1))
 
@@ -713,7 +683,7 @@ theorem isMax_of_check {r : ℕ} (hr : r = 0 ∨ r = 9) {U : Subgroup ModO} (hU 
     exact K.mul_mem heK hmem
   refine ⟨lt_of_le_of_ne inf_le_left fun h => hoU (by rw [← h] at hoX; exact hoX.2),
     fun K hlt hKX => le_antisymm hKX ?_⟩
-  obtain ⟨k, hkK, hkS⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨k, hkK, hkS⟩ := exists_mem_notMem_of_lt hlt
   have hkX := hKX hkK
   have hkU : k ∉ stabSub U := fun h => hkS ⟨hkX, h⟩
   obtain ⟨gk, rfl⟩ := hXr hkX
@@ -769,13 +739,13 @@ theorem isMax_of_check {r : ℕ} (hr : r = 0 ∨ r = 9) {U : Subgroup ModO} (hU 
     rw [matCode_wElt _ (fun j hj' => by simpa using hw j hj'), hecρ]
     simp [hc1, hc2, hyc']
   have hk1 : g2OAct (ZMod 2) (wordGG [1]) ∈ K := by
-    have e1 : wordGG [1] = wElt [h₁, h₂, y] ec.2.1 := eq_of_matCode (by
+    have e1 : wordGG [1] = wElt [h₁, h₂, y] ec.2.1 := G2Dat.eq_of_code (by
       rw [hcode _ hj1, hcw1]
       exact matCode_wordGG (by simp))
     rw [e1]
     exact wElt_mem _ _ hgens
   have hk2 : g2OAct (ZMod 2) (wordGG [2]) ∈ K := by
-    have e2 : wordGG [2] = wElt [h₁, h₂, y] ec.2.2 := eq_of_matCode (by
+    have e2 : wordGG [2] = wElt [h₁, h₂, y] ec.2.2 := G2Dat.eq_of_code (by
       rw [hcode _ hj2, hcw2]
       exact matCode_wordGG (by simp))
     rw [e2]
@@ -790,8 +760,8 @@ theorem relIndex_ne_two_of {U : Subgroup ModO} {X : Subgroup (MulAut ModO)}
   intro h
   have h2 : ((X ⊓ stabSub U).subgroupOf X).index = 2 := h
   set y : ↥X := ⟨g2OAct (ZMod 2) o, hoX⟩ with hydef
-  have ho : o * (o * o) = 1 := eq_of_matCode (by
-    rw [matCode_mulG', matCode_mulG', ho3]
+  have ho : o * (o * o) = 1 := G2Dat.eq_of_code (by
+    rw [G2Dat.matCode_mulG, G2Dat.matCode_mulG, ho3]
     exact matCode_one.symm)
   have hy3 : y * (y * y) = 1 := by
     apply Subtype.ext

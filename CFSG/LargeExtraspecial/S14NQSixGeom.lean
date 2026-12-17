@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S8Rad
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -13,10 +15,6 @@ open Module QuadraticMap CFSG.LargeExtraspecial.S2 CFSG.LargeExtraspecial.OrthoF
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {q : QuadraticForm (ZMod 2) V}
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem polar_self_zmod2 (x : V) : polar q x x = 0 := by
-  rw [polar_self, two_smul, zmod2_add_self]
 
 structure HypBasis (q : QuadraticForm (ZMod 2) V) (p p₁ e₁ f₁ e₂ f₂ : V) : Prop where
   he₁ : e₁ ∈ perp q (⊥ ⊔ Submodule.span (ZMod 2) {p, p₁})
@@ -129,13 +127,13 @@ theorem eq_sum {u : V} (hu : u ∈ perp q (⊥ ⊔ Submodule.span (ZMod 2) {p, p
       polar q u e₁ * polar q v f₁ + polar q u f₂ * polar q v e₂ + polar q u e₂ * polar q v f₂) :=
     fun v => by simp only [hr, polar_sub_right, polar_add_right, polar_smul_right, smul_eq_mul]
   have h1 : polar q e₁ r = 0 := by
-    rw [key, polar_self_zmod2, B.e₁f₁, B.e₁e₂, B.e₁f₂, polar_comm q e₁ u]; ring
+    rw [key, polar_self_YR, B.e₁f₁, B.e₁e₂, B.e₁f₂, polar_comm q e₁ u]; ring
   have h2 : polar q f₁ r = 0 := by
-    rw [key, polar_self_zmod2, B.f₁e₁, B.f₁e₂, B.f₁f₂, polar_comm q f₁ u]; ring
+    rw [key, polar_self_YR, B.f₁e₁, B.f₁e₂, B.f₁f₂, polar_comm q f₁ u]; ring
   have h3 : polar q e₂ r = 0 := by
-    rw [key, polar_self_zmod2, B.e₂e₁, B.e₂f₁, B.e₂f₂, polar_comm q e₂ u]; ring
+    rw [key, polar_self_YR, B.e₂e₁, B.e₂f₁, B.e₂f₂, polar_comm q e₂ u]; ring
   have h4 : polar q f₂ r = 0 := by
-    rw [key, polar_self_zmod2, B.f₂e₁, B.f₂f₁, B.f₂e₂, polar_comm q f₂ u]; ring
+    rw [key, polar_self_YR, B.f₂e₁, B.f₂f₁, B.f₂e₂, polar_comm q f₂ u]; ring
   have hr0 : r ∈ perp q (((⊥ ⊔ Submodule.span (ZMod 2) {p, p₁}) ⊔
       Submodule.span (ZMod 2) {e₁, f₁}) ⊔ Submodule.span (ZMod 2) {e₂, f₂}) :=
     mem_perp_sup_span_pair.mpr ⟨mem_perp_sup_span_pair.mpr ⟨hrF, h1, h2⟩, h3, h4⟩

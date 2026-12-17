@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofOdd
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofU4
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.LieType.Steinberg (fixedSubfield hypEquiv card_fixedSubfield)
 open Item228Census3Proof
 
 namespace Item228Census3Proof
-
-theorem pow_four_eq_one_of_det_scalar {K : Type} [Field K] {u : Kˣ}
-    (h : ((GeneralLinearGroup.scalar (Fin 4) u : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det =
-      1) : u ^ 4 = 1 := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-    Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h
-  exact Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_one]; exact h)
 
 theorem eq_one_of_pow_four_of_pow_three {M : Type*} [Group M] {u : M} (h4 : u ^ 4 = 1)
     (h3 : u ^ 3 = 1) : u = 1 := by
@@ -40,11 +34,11 @@ theorem u4OddCentThree_holds : U4OddCentThree := by
     ring
   set σ := unitaryInvolution K p 1 with hσdef
   have hproj : projSU 4 p 1 = projImage (SUid σ 4) := by
-    rw [SUid_eq_statedSU hK 4, CFSG.RankThree.PartTwo.Census.projImage_statedSU]
+    rw [SUid_eq_statedSU hK 4, PGLModel.projImage_statedSU]
   let e₀ : projSU 4 p 1 ≃* projImage (SUid σ 4) := MulEquiv.subgroupCongr hproj
   have hy' : orderOf (e₀ y) = 3 := by rw [MulEquiv.orderOf_eq]; exact hy
   have hZ4 : ∀ u : Kˣ, GeneralLinearGroup.scalar (Fin 4) u ∈ SUid σ 4 → u ^ 4 = 1 :=
-    fun u hu => pow_four_eq_one_of_det_scalar (mem_SUid.1 hu).1
+    fun u hu => pow_four_of_det_scalar (mem_SUid.1 hu).1
   have hZ3 : ∀ u : Kˣ, GeneralLinearGroup.scalar (Fin 4) u ∈ SUid σ 4 → u ^ 3 = 1 → u = 1 :=
     fun u hu h3 => eq_one_of_pow_four_of_pow_three (hZ4 u hu) h3
   obtain ⟨A, hAy, hA3, hA1⟩ := exists_lift_cube (SUid σ 4) hZ4 (e₀ y) hy'

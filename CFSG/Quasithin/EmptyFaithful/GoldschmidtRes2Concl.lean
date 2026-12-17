@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2D11
 public import CFSG.Quasithin.Vol2.Ch3y319
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -35,8 +36,8 @@ theorem NonBorelK.concl319 (hD125 : D125NonsolvableSQTK) (h : quasithinQTFE14Cat
   have hq2 : (2 : WithTop ℚ) ≤ qInt M₀ V hV := hq2'.ge
   have hc : c = 2 := Ch3y.c_eq_two hD hnff hVK hD125' hq2 hc2 hser
   subst hc
-  have hRT : pCoreOf 2 K ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hK.minParabolic.isSylow
-  have hUT := conjClosure_le_T hD hVK
+  have hRT : pCoreOf 2 K ≤ T := pCoreOf_le_of_isSylowTwoOf hK.minParabolic.isSylow
+  have hUT := MS09.conjClosure_le_T hD hVK
   have hTH : T ≤ K := hK.T_le_K
   have hchain : ∀ A : Subgroup G, IsMinOffender T K V A →
       (Subgroup.centralizer (conjClosure V K : Set G)).relIndex (pCoreOf 2 K ⊓ A) =

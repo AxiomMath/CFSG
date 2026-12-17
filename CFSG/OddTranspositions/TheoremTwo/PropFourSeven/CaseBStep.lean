@@ -1,6 +1,7 @@
 module
 
 public import CFSG.OddTranspositions.TheoremTwo.PropFourSeven.Labelling
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -41,16 +42,6 @@ theorem conj_image_mem_blockClass {α β : Set G} (hβ : β ∈ blockClass α) (
     exact ⟨z, hz, by group⟩
   · rintro ⟨z, hz, rfl⟩
     exact ⟨z, hz, by group⟩
-
-omit [Finite G] in
-theorem mem_of_mem_DalphaStar {θ : Set G} {x : G} (hx : x ∈ DalphaStar D θ) : x ∈ D := by
-  obtain ⟨ξ, hξ, hxξ⟩ := hx
-  exact hξ.2.1 hxξ
-
-theorem conj_conj_eq_of_mul_self {M : Type*} [Group M] {r s : M} (h : r * r = 1) :
-    r * (r * s * r⁻¹) * r⁻¹ = s := by
-  rw [inv_eq_of_mul_eq_one_right h,
-    show r * (r * s * r) * r = (r * r) * s * (r * r) by simp only [mul_assoc], h, one_mul, mul_one]
 
 theorem transposition_mul_self {σ : Perm (Fin 5)} (hσ : σ ∈ transpositions) : σ * σ = 1 := by
   obtain ⟨a, b, -, rfl⟩ := hσ
@@ -232,8 +223,8 @@ theorem caseB_conj_mem (hN : IsNormalSet D) (hα : IsBlock D α) (hβ : β ∈ b
   have hy' : g⁻¹ * y * g ∈ β := by
     rw [← himg]
     exact ⟨y, hy, by rw [inv_inv]⟩
-  have := (commute_conj_iff g x (g⁻¹ * y * g)).mpr (hxβ _ hy')
-  rwa [conj_inv_conj] at this
+  have := (commute_conj_iff_L6 g x (g⁻¹ * y * g)).mpr (hxβ _ hy')
+  rwa [conj_cancel] at this
 
 end CaseB
 
@@ -293,9 +284,9 @@ theorem Phi_subset_of_adjacent (hC : HypothesisC D) {ψ : G → Perm (Fin 5)}
       have hx' : g' * x * g'⁻¹ ∈ DalphaStar D δ := conj_mem_DalphaStar hN hg' hx
       have hlx' : ψδ (g' * x * g'⁻¹) = σ := by
         rw [hLδ.equiv g' hg' x hx, hxσ,
-          conj_conj_eq_of_mul_self (transposition_mul_self (hLδ.mem g' hg'))]
+          gconj_cancel (transposition_mul_self (hLδ.mem g' hg'))]
       have := (caseB_conj_mem hN hα hβ.1 hb hg' hg'b hx' (hσ _ hx' hlx')).2
-      rwa [conj_conj_eq_of_mul_self hgg] at this
+      rwa [gconj_cancel hgg] at this
   have hsub : Dalpha D δ ⊆ Dalpha D β := by
     intro θ hθ
     have hθα := mem_blockClass_of_mem_Dalpha hδ.1 hθ

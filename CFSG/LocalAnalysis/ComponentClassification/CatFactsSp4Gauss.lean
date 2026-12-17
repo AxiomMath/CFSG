@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Kron
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -132,7 +133,7 @@ theorem exists_map_of_det_eq_one (h2 : (2 : K) ≠ 0) {Z : Matrix (Fin 2) (Fin 2
     (hsym : Zᴴ * J₁E * Z = J₁E) (hdet : Z.det = 1) :
     ∃ g : Matrix (Fin 2) (Fin 2) K, g.det = 1 ∧ Z = g.map (algebraMap K (Gauss K)) := by
   have hT : Zᵀ * J₁E * Z = J₁E := by
-    rw [J₁E, transpose_mul_J₁_mul, hdet, one_smul]
+    rw [J₁E, transpose_mul_gram_two_mul, hdet, one_smul]
   have hu : IsUnit (J₁E * Z) := by
     rw [Matrix.isUnit_iff_isUnit_det, det_mul, hdet, mul_one]
     simp [J₁E, det_fin_two]

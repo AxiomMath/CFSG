@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec114
 public import CFSG.RankThree.GF2n.Smith81.LinTLCentralizer
 public import CFSG.RankThree.GF2n.Smith81.LinSetup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -127,7 +128,7 @@ theorem Ctx.B_le_commutator_of_a2 (hc : Ctx M Q Z B) {a : G} (ha : a ∈ LB M Q 
         refine ⟨Tl t e - e, ?_⟩
         have e1 : ((Tl a' : M₀.E →ₗ[K] M₀.E) - 1) (Tl t e - e) =
             Tl a' (Tl t e) - Tl a' e - (Tl t e - e) := by
-          simp only [LinearMap.sub_apply, map_sub, one_apply_eq_self, LinearEquiv.coe_coe]
+          simp only [LinearMap.sub_apply, map_sub, one_apply_eq_self, LinearEquiv.coe_toLinearMap]
           abel
         rw [e1, hcomm a' t e, map_sub]
         abel
@@ -174,9 +175,9 @@ theorem Ctx.B_le_commutator_of_a2 (hc : Ctx M Q Z B) {a : G} (ha : a ∈ LB M Q 
       le_trans hc.le (Smith81.Q_le_normalizer_of_Z_le hc.hyp le_rfl hc.Z_le_Q)
     have hBcard : Nat.card ↥B = Nat.card ↥Z := by
       obtain ⟨g, hg⟩ := hc.conj
-      rw [hg, card_conjSubgroup]
+      rw [hg, natCard_conjSubgroup]
     have hcardBZ : Nat.card ↥(B ⊔ Z) = Nat.card ↥Z ^ 2 := by
-      have h5 := Smith81.card_sup_mul_card_inf_of_normalizer hBn
+      have h5 := GroupTheory.card_sup_mul_card_inf_of_normalizes hBn
       rw [hc.inf_eq_bot, Subgroup.card_bot, mul_one, hBcard, sup_comm] at h5
       rw [h5, sq]
     have hq1 : 1 < Nat.card ↥Z := by

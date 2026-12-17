@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ZStar.DihedralCentralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,7 +31,7 @@ private theorem exists_conjugator_mem_subgroup_of_involutions_odd_product
     rw [← Subgroup.orderOf_coe (aK * bK)]
     simpa only [aK, bK, Subgroup.coe_mul, Subgroup.coe_mk] using hodd
   have hconjK : IsConj aK bK :=
-    isConj_of_involutions_odd_product haK2 hbK2 hoddK
+    isConj_of_odd_orderOf_mul haK2 hbK2 hoddK
   obtain ⟨c, hc⟩ := isConj_iff.mp hconjK
   refine ⟨(c : X), c.property, ?_⟩
   exact congrArg Subtype.val hc

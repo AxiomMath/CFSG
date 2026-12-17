@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.JonesParshallWords
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveInvariants
 public import CFSG.ClassicalGroups.Alternating.TransvectionGenerationTwo
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticCentralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,7 +55,7 @@ theorem dual_cocycle_transvection_mem_span {b : LinearMap.BilinForm (ZMod 2) E}
   have hc1 : (c : bilinIsometryGroup b → Module.Dual (ZMod 2) E) 1 = 0 := by
     have h := c.2 1 1
     simp only [one_mul, map_one, one_apply_eq_self] at h
-    rw [add_self_eq_zero_zmod_two] at h
+    rw [f2_add_self] at h
     exact h
   by_cases hv : v = 0
   · subst v
@@ -70,7 +72,7 @@ theorem dual_cocycle_transvection_mem_span {b : LinearMap.BilinForm (ZMod 2) E}
       have h' : (c : bilinIsometryGroup b → Module.Dual (ZMod 2) E) (OddQuadraticFive.tau hb v) +
           ((c : bilinIsometryGroup b → Module.Dual (ZMod 2) E) (OddQuadraticFive.tau hb v) +
             ((c : bilinIsometryGroup b → Module.Dual (ZMod 2) E) (OddQuadraticFive.tau hb v) v) • (b.flip v)) = 0 := h.symm
-      rw [← add_assoc, add_self_eq_zero_zmod_two, zero_add] at h'
+      rw [← add_assoc, f2_add_self, zero_add] at h'
       exact h'
     obtain ⟨x, hx⟩ := BinarySymplecticTransvection.exists_apply_eq_one hnd hv
     have hx' := congrArg (fun f : Module.Dual (ZMod 2) E => f x) hz
@@ -161,7 +163,7 @@ theorem dual_cocycle_transvection_mem_span {b : LinearMap.BilinForm (ZMod 2) E}
       exact add_left_cancel (add_left_cancel heq')
     have hsum : ((c : bilinIsometryGroup b → Module.Dual (ZMod 2) E) (OddQuadraticFive.tau hb w) v) • (b.flip v) +
         ((c : bilinIsometryGroup b → Module.Dual (ZMod 2) E) (OddQuadraticFive.tau hb v) w) • (b.flip w) = 0 := by
-      rw [hindep, add_self_eq_zero_zmod_two]
+      rw [hindep, f2_add_self]
     exact (OddQuadraticFive.smul_add_smul_eq_zero hφv hφw hφne hsum).2
   obtain ⟨u, hu⟩ := BinarySymplecticTransvection.exists_apply_eq_one hnd hv
   have hline : ((c : bilinIsometryGroup b → Module.Dual (ZMod 2) E) (OddQuadraticFive.tau hb v) u) • (b.flip v) =
@@ -170,7 +172,7 @@ theorem dual_cocycle_transvection_mem_span {b : LinearMap.BilinForm (ZMod 2) E}
     have hmem : (b.flip v) (x + b x v • u) = 0 := by
       rw [map_add, map_smul]
       change b x v + (b x v) • b u v = 0
-      rw [hu, smul_eq_mul, mul_one, add_self_eq_zero_zmod_two]
+      rw [hu, smul_eq_mul, mul_one, f2_add_self]
     have h0 := hker (x + b x v • u) hmem
     rw [map_add, map_smul] at h0
     have hx : ((c : bilinIsometryGroup b → Module.Dual (ZMod 2) E)
@@ -181,7 +183,7 @@ theorem dual_cocycle_transvection_mem_span {b : LinearMap.BilinForm (ZMod 2) E}
           (OddQuadraticFive.tau hb v) x =
           (b x v) • (c : bilinIsometryGroup b → Module.Dual (ZMod 2) E)
             (OddQuadraticFive.tau hb v) u :=
-        OddQuadraticFive.eq_of_add_eq_zero_zmod2 h0
+        eq_of_add_eq_zero_V h0
       rw [h0']
       change ((c : bilinIsometryGroup b → Module.Dual (ZMod 2) E)
         (OddQuadraticFive.tau hb v) u) • (b x v) =

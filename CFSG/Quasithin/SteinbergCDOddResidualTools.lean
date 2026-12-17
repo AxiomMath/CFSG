@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Frattini
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,27 +13,13 @@ open Subgroup
 
 variable {E : Type*} [Group E]
 
-theorem exists_two_pow_mem_of_sup_eq_top {X T : Subgroup E} [X.Normal] (hT : IsPGroup 2 T)
-    (hXT : X ⊔ T = ⊤) (g : E) : ∃ k : ℕ, g ^ 2 ^ k ∈ X := by
-  have hg : g ∈ ((X ⊔ T : Subgroup E) : Set E) := by
-    rw [hXT]
-    exact mem_top g
-  rw [normal_mul] at hg
-  obtain ⟨x, hx, t, ht, rfl⟩ := hg
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  refine ⟨k, ?_⟩
-  have htk : t ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, QuotientGroup.mk_mul,
-    (QuotientGroup.eq_one_iff x).mpr hx, one_mul, ← QuotientGroup.mk_pow, htk,
-    QuotientGroup.mk_one]
-
 theorem exists_index_eq_two_pow_of_sup_eq_top [Finite E] {X T : Subgroup E} [X.Normal]
     (hT : IsPGroup 2 T) (hXT : X ⊔ T = ⊤) : ∃ a : ℕ, X.index = 2 ^ a := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h2 : IsPGroup 2 (E ⧸ X) := by
     intro y
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_sup_eq_top hT hXT g
+    obtain ⟨k, hk⟩ := exists_pow_mem_of_sup_eq_top hT hXT g
     exact ⟨k, by rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]; exact hk⟩
   exact IsPGroup.iff_card.mp h2
 

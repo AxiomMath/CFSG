@@ -126,17 +126,13 @@ theorem card_le_ker_mul {A M : Type*} [Group A] [Group M] (f : A →* M) (K : Su
     have h' : (y₁ : M) = (y₂ : M) := congrArg (Subtype.val : ↥S → M) h
     exact Subtype.ext h'
 
-theorem allOnes_not_mem_coreMod : G6.allOnes 5 ∉ G6.coreMod 5 := by
-  rw [G6.mem_coreMod]
-  decide +kernel
-
 theorem ker_symDn : (FFModel.symDn 5).ker = ⊥ := by
   refine eq_bot_iff.mpr fun x hx => ?_
   obtain ⟨h1, h2⟩ := Subgroup.mem_inf.mp hx
-  rcases B5FinPerm.mem_zpowers_allOnes_iff.mp h1 with h | h
+  rcases H13.A6.L13825.mem_zpowers_allOnes.mp h1 with h | h
   · exact h
   · rw [h] at h2
-    exact absurd h2 allOnes_not_mem_coreMod
+    exact absurd h2 H13.VolI.allOnes_not_mem
 
 variable {V : Type} [CommGroup V]
 

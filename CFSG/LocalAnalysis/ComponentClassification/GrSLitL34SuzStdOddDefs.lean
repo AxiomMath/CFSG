@@ -63,3 +63,25 @@ structure L34SuzOddData (A V K : Subgroup G) (y : G) : Prop where
       False
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.L34Sec5S
+open CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {V : Subgroup G} {K : Subgroup G} {y : G}
+
+omit [Finite G] in
+public theorem mul_comm_of_mem_V_of_l34SuzOdd (hD : L34SuzOddData A V K y) {a b : G}
+    (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a := by
+  have ha2 : a * a = 1 := hD.mul_self a ha
+  have hb2 : b * b = 1 := hD.mul_self b hb
+  have hab2 : (a * b) * (a * b) = 1 := hD.mul_self (a * b) (V.mul_mem ha hb)
+  have h1 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab2
+  have h2 : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
+  have h3 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
+  calc a * b = (a * b)⁻¹ := h1.symm
+    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
+    _ = b * a := by rw [h2, h3]
+
+end CFSG.ComponentClassification.GrSLit.L34Sec5S

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SteinbergSFSingleCommModel3Unitary
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommModel3Transfer
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -54,19 +55,9 @@ theorem model3ax_finite_subgroup_GL {K : Type} [Field K] [Finite K]
   have := model3ax_finite_GL K
   infer_instance
 
-theorem model3ax_odd_card_of_pow_three {G : Type*} [Group G] [Finite G]
-    (h : ∀ g : G, g ^ 3 = 1) : Odd (Nat.card G) := by
-  rcases Nat.even_or_odd (Nat.card G) with he | ho
-  · exfalso
-    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := G) 2 (even_iff_two_dvd.mp he)
-    have h3 := orderOf_dvd_of_pow_eq_one (h x)
-    rw [hx] at h3
-    omega
-  · exact ho
-
 theorem model3ax_odd_ker_of_exp_three {G Y : Type*} [Group G] [Finite G] [Group Y]
     (γ : G →* Y) (h : ∀ g ∈ γ.ker, g ^ 3 = 1) : Odd (Nat.card γ.ker) := by
-  apply model3ax_odd_card_of_pow_three
+  apply QuasithinUnique.Setup.Family.odd_card_of_pow_three
   intro g
   apply Subtype.ext
   rw [Subgroup.coe_pow, Subgroup.coe_one]

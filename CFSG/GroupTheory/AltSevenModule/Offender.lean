@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A7FourMain
 public import CFSG.Quasithin.Background.InternalSecB56
 public import CFSG.Quasithin.Background.HA7
 public import CFSG.Quasithin.Background.FLc3Tr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -118,7 +119,7 @@ theorem exists_conj_kleinRegular7_le {V : Type} [CommGroup V] [Finite V]
     rw [hfixcard]
     calc Nat.card ↥W * Nat.card ↥(fixV (A.map ρ))
         ≤ Nat.card V * Nat.card ↥(fixV (A.map ρ) ⊓ W) :=
-          CFSG.Quasithin.FLc.card_mul_card_le_inf W (fixV (A.map ρ))
+          card_mul_le_card_mul_inf W (fixV (A.map ρ))
       _ ≤ Nat.card A * Nat.card ↥(fixV (A.map ρ)) *
             Nat.card ↥(fixV (A.map ρ) ⊓ W) := Nat.mul_le_mul_right _ hoff
       _ = Nat.card ↥A' * Nat.card ↥(fixV (A.map ρ) ⊓ W) *

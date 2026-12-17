@@ -43,23 +43,13 @@ import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Presheaf
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.RankTwoShapes
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_centralizer_of_mem_normalizer {Q : Subgroup G} {n c : G}
-    (hn : n ∈ Subgroup.normalizer (Q : Set G)) (hc : c ∈ Subgroup.centralizer (Q : Set G)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (Q : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro q hq
-  have hq' : n⁻¹ * q * n ∈ Q := (Subgroup.mem_normalizer_iff''.mp hn q).mp hq
-  have h := hc _ hq'
-  calc q * (n * c * n⁻¹) = n * ((n⁻¹ * q * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * q * n)) * n⁻¹ := by rw [h]
-    _ = n * c * n⁻¹ * q := by group
 
 @[expose] def centralizerConj {Q : Subgroup G} {n : G} (hn : n ∈ Subgroup.normalizer (Q : Set G)) :
     MulAut (Subgroup.centralizer (Q : Set G)) where

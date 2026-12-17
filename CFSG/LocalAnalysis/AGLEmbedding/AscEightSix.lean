@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.AscEightSixOdd
 import CFSG.CGT.PushingUpLit.Glue.BlockInX
 import CFSG.CGT.PushingUp.PartTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.LocalCGTBridgeAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -102,35 +103,12 @@ theorem barM_le_normalizer_of_conj (hL : IsTwoPrimeComponent X L) {g : ↥X ⧸ 
     rw [show d * (d⁻¹ * (t * y * t⁻¹) * d) * d⁻¹ = t * y * t⁻¹ by group] at this
     exact this.symm
   have h2 := h1 (s * y * s⁻¹)
-  rw [CFSG.CGT.PushingUp.mem_map_conj_iff, CFSG.CGT.PushingUp.mem_map_conj_iff] at h2
+  rw [mem_conj_map, mem_conj_map] at h2
   rw [show (s * d)⁻¹ * (s * y * s⁻¹) * (s * d) = d⁻¹ * y * d by group,
     show (s * d)⁻¹ * (s * t * s⁻¹ * (s * y * s⁻¹) * (s * t * s⁻¹)⁻¹) * (s * d) =
       d⁻¹ * (t * y * t⁻¹) * d by group] at h2
   rw [e1, e2]
   exact h2
-
-omit [Finite G] in
-theorem inf_twoCore_le_twoCore {M J : Subgroup G} (hJM : J ≤ M) :
-    J ⊓ pCoreOf 2 M ≤ pCoreOf 2 J :=
-  CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 (J ⊓ pCoreOf 2 M) J inf_le_left
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun _j hj =>
-      Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hj,
-        CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 M (hJM hj)⟩)
-    ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 M).to_le inf_le_right)
-
-theorem isSylowTwoOf_inf_of_isSubnormal_of_isSylowTwoOf {T H K : Subgroup G}
-    (h : CFSG.Open.IsSubnormal K H) : IsSylowTwoOf T H → IsSylowTwoOf (T ⊓ K) K := by
-  induction h with
-  | refl K =>
-    intro hT
-    rwa [inf_eq_left.mpr hT.1]
-  | @step K M H' hKM hN _ ih =>
-    intro hT
-    have h1 := ih hT
-    have hnorm : M ≤ Subgroup.normalizer (K : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mp hN
-    have h2 := CFSG.Quasithin.A4.isSylowTwoOf_inf_normal h1 hKM hnorm
-    rwa [inf_assoc, inf_eq_right.mpr hKM] at h2
 
 theorem barM_le_normalizer_of_isSylowTwoOf (hBHS : BHSLocalCStar) (hyp : Asc81bHyp X S)
     (hL : IsTwoPrimeComponent X L) (hsyl : IsSylowTwoOf (S ⊓ L) L) :
@@ -141,7 +119,7 @@ theorem barM_le_normalizer_of_isSylowTwoOf (hBHS : BHSLocalCStar) (hyp : Asc81bH
   obtain ⟨E, hB, hEsO, hEM, he⟩ := exists_block_not_le_mGrp5 hBHS hyp hL hsyl
   have hEH : E ≤ hGrp5 X S L := hB.le
   have hEs : (E.subgroupOf (hGrp5 X S L)).IsSubnormal :=
-    NoXBlock.isSubnormal_subgroupOf_of_open hEsO
+    ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hEsO
   have hEch : CharTwo E := CharTwo.of_isSubnormal hch hEH hEs
   have hshort : IsShort2 E := (LocalCGT.inClassXBlock_of_inClassX
     (CFSG.CGT.PushingUpLit.Glue.inClassX_of_isBTBlock hB hEch)).1
@@ -150,7 +128,7 @@ theorem barM_le_normalizer_of_isSylowTwoOf (hBHS : BHSLocalCStar) (hyp : Asc81bH
   have hL' : IsTwoPrimeComponent X (L.map (MulAut.conj (g : G)).toMonoidHom) :=
     IsTwoPrimeComponent.map_conj g.2 hL
   have hEp : ⁅E, E⁆ = E := by rw [hEeq]; exact hL'.perfect
-  have hSE : IsSylowTwoOf (S ⊓ E) E := isSylowTwoOf_inf_of_isSubnormal_of_isSylowTwoOf hEsO hSH
+  have hSE : IsSylowTwoOf (S ⊓ E) E := L246C127.isSylowTwoOf_inf_of_isSubnormal' hEsO hSH
   obtain ⟨x, hxC, hxodd, hxQ⟩ : ∃ x : ↥E, (x : G) ∈ cStarIn (hGrp5 X S L) S ∧
       Odd (orderOf x) ∧ ¬ ⁅Subgroup.zpowers (x : G), E⁆ ≤ pCoreOf 2 E := by
     rcases he with ⟨⟨n, hn, hnat⟩, hCeq⟩ | ⟨m, hm, hnat, ⟨ι⟩⟩
@@ -187,9 +165,5 @@ theorem asc81bEightSix_of_tenThree (hBHS : CFSG.CGT.PushingUpLit.BHS.BHSLocalCSt
   rcases h103 G X S L hK hyp hL with hsyl | hN
   · exact AscEightSix.barM_le_normalizer_of_isSylowTwoOf hBHS hyp hL hsyl
   · exact barM_le_normalizer_barM hN
-
-theorem asc81bEightSix_of_bhs (hBHS : CFSG.CGT.PushingUpLit.BHS.BHSLocalCStar) :
-    Asc81bEightSix :=
-  asc81bEightSix_of_tenThree hBHS
 
 end CFSG.AGLEmbedding

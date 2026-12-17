@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.CharPowerBasic
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1Blackburn
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionRank
 public import CFSG.RankThree.PartTwo.KFacts.BlackburnScalar
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -103,48 +105,6 @@ private lemma mem_normalizer_of_commutator_mem {G : Type} [Group G] [Finite G]
     rw [heq]
     exact F.mul_mem h hf
   · rw [Subgroup.card_map_of_injective (MulAut.conj t).injective]
-
-private lemma conj_mem_zpowers_of_commute {G : Type} [Group G] {s t y : G}
-    (h : s * t = t * s) (hy : y ∈ Subgroup.zpowers t) :
-    s * y * s⁻¹ ∈ Subgroup.zpowers t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hst : s * t * s⁻¹ = t := by rw [h]; group
-  refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-  rw [show s * t ^ k * s⁻¹ = (s * t * s⁻¹) ^ k by
-        simp, hst]
-
-private lemma mem_normalizer_zpowers_of_commute {G : Type} [Group G] {s t : G}
-    (h : s * t = t * s) : s ∈ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact conj_mem_zpowers_of_commute h
-  · intro hy
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have hs : s⁻¹ * t * s = t := by
-      calc s⁻¹ * t * s = s⁻¹ * (t * s) := by group
-        _ = s⁻¹ * (s * t) := by rw [← h]
-        _ = t := by group
-    refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-    calc t ^ k = (s⁻¹ * t * s) ^ k := by rw [hs]
-      _ = s⁻¹ * t ^ k * s := by
-        simpa using (conj_zpow (i := k) (a := s⁻¹) (b := t))
-      _ = s⁻¹ * (s * y * s⁻¹) * s := by rw [hk]
-      _ = y := by group
-
-private lemma mem_normalizer_centralizer_of_mem_normalizer {G : Type} [Group G] [Finite G]
-    {T : Subgroup G} {σ : G} (hσ : σ ∈ Subgroup.normalizer (T : Set G)) :
-    σ ∈ Subgroup.normalizer
-      ((Subgroup.centralizer (T : Set G) : Subgroup G) : Set G) := by
-  have hT : (MulAut.conj σ) '' (T : Set G) = (T : Set G) := by
-    have hmap := congrArg (fun H : Subgroup G => (H : Set G))
-      (Subgroup.mem_normalizer_iff_map_conj_eq.mp hσ)
-    simpa [Subgroup.coe_map] using hmap
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · simpa [hT] using
-      Subgroup.map_centralizer_le_centralizer_image (T : Set G) (MulAut.conj σ).toMonoidHom
-  · rw [Subgroup.card_map_of_injective (MulAut.conj σ).injective]
 
 private lemma orderOf_mk_eq_prime {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     {N F : Subgroup G} [hN : (N.subgroupOf F).Normal]
@@ -484,7 +444,7 @@ private lemma exists_two_part {G : Type} [Group G] [Finite G] {M N R H : Subgrou
   have hEven : ¬ Odd (orderOf s) := by
     intro hodd
     have hmem : (⟨s, hsH⟩ : ↥H) ∈ M.subgroupOf H :=
-      CFSG.QuasiDihedralFusion.mem_of_odd_orderOf_of_isPGroup_quotient (M.subgroupOf H) hHq2
+      mem_of_odd_orderOf_of_isPGroup_quotient (M.subgroupOf H) hHq2
         (by simpa using hodd)
     exact hs_notM hmem
   obtain ⟨k, m, hm_odd, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos s).ne'
@@ -1110,10 +1070,10 @@ theorem relIndex_le_sq_of_order_three (hK1 : KFacts.BlackburnScalarAut)
   have hrel3 : N.relIndex F = p ^ 3 :=
     relIndex_eq_pow_three_of_not_le hMp hNnF hFM hrel_le hle
   have hσzt : σ ∈ Subgroup.normalizer (Subgroup.zpowers t : Set G) :=
-    mem_normalizer_zpowers_of_commute hσt
+    CGT.Hall82.Setting.normalizer_zpowers_of_commute hσt
   have hσC : σ ∈ Subgroup.normalizer
       ((Subgroup.centralizer (Subgroup.zpowers t : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_centralizer_of_mem_normalizer hσzt
+    mem_normalizer_centralizer_of hσzt
   have hσQ : σ ∈ Subgroup.normalizer (Q : Set G) := by
     rw [hQeq]
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hσF, hσC⟩

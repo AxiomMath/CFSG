@@ -10,60 +10,6 @@ namespace LinCase
 
 open Subgroup CFSG.LocalAnalysis.EvenBN.LinearThree
 
-theorem linrq_of_map {H G : Type*} [Group H] [Group G] {φ : H →* G} (hφ : Function.Injective φ)
-    {V V₁ V₂ : Subgroup H} {q : ℕ} (hR : Radicals (V.map φ) (V₁.map φ) (V₂.map φ) q) :
-    Radicals V V₁ V₂ q := by
-  have hcardmap : ∀ W : Subgroup H, Nat.card (W.map φ) = Nat.card W := fun W =>
-    Subgroup.card_map_of_injective hφ
-  have hle : ∀ {X Y : Subgroup H}, X.map φ ≤ Y.map φ → X ≤ Y := fun h =>
-    (Subgroup.map_le_map_iff_of_injective hφ).1 h
-  have hnorm : ∀ {W : Subgroup H}, W ≤ V → ((W.map φ).subgroupOf (V.map φ)).Normal →
-      (W.subgroupOf V).Normal := fun {W} hWV hW =>
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hWV).2 fun v hv =>
-      (mem_normalizer_map_iff hφ v W).1
-        ((Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_mono (f := φ) hWV)).1 hW
-          (Subgroup.mem_map_of_mem φ hv))
-  exact
-    { le₁ := hle hR.le₁
-      le₂ := hle hR.le₂
-      normal₁ := hnorm (hle hR.le₁) hR.normal₁
-      normal₂ := hnorm (hle hR.le₂) hR.normal₂
-      elem₁ := by
-        have h := isElemAbelian_comap hφ hR.elem₁
-        rwa [Subgroup.comap_map_eq_self_of_injective hφ] at h
-      elem₂ := by
-        have h := isElemAbelian_comap hφ hR.elem₂
-        rwa [Subgroup.comap_map_eq_self_of_injective hφ] at h
-      card₁ := (hcardmap V₁).symm.trans hR.card₁
-      card₂ := (hcardmap V₂).symm.trans hR.card₂
-      card := (hcardmap V).symm.trans hR.card
-      inf_eq := by
-        apply Subgroup.map_injective hφ
-        rw [map_inf_centralizer hφ V, ← hR.inf_eq, Subgroup.map_inf V₁ V₂ φ hφ]
-      sup_eq := by
-        apply Subgroup.map_injective hφ
-        rw [Subgroup.map_sup, hR.sup_eq]
-      card_center := by
-        rw [← hcardmap, map_inf_centralizer hφ V]
-        exact hR.card_center
-      le_of_elem := by
-        intro E hE hEl
-        rcases hR.le_of_elem (E.map φ) (Subgroup.map_mono hE) (isElemAbelian_map φ hEl) with h | h
-        · exact Or.inl (hle h)
-        · exact Or.inr (hle h)
-      eq_of_card := by
-        intro E hE hEl hc
-        rcases hR.eq_of_card (E.map φ) (Subgroup.map_mono hE) (isElemAbelian_map φ hEl)
-          ((hcardmap E).trans hc) with h | h
-        · exact Or.inl (Subgroup.map_injective hφ h)
-        · exact Or.inr (Subgroup.map_injective hφ h)
-      le_of_sq := by
-        intro x hx hx2
-        have hφx : φ x ^ 2 = 1 := by rw [← map_pow, hx2, map_one]
-        rcases hR.le_of_sq (φ x) (Subgroup.mem_map_of_mem φ hx) hφx with h | h
-        · exact Or.inl ((Subgroup.mem_map_iff_mem hφ).1 h)
-        · exact Or.inr ((Subgroup.mem_map_iff_mem hφ).1 h) }
-
 theorem radicals_quotient {G : Type*} [Group G] {S E R : Subgroup G} (hES : E ≤ S) (hRS : R ≤ S)
     [hEn : (E.subgroupOf S).Normal] (hsup : E ⊔ R = S) (hinf : E ⊓ R = ⊥) {R₁ R₂ : Subgroup G}
     {q : ℕ} (hR : CFSG.LocalAnalysis.EvenBN.LinearThree.Radicals R R₁ R₂ q) :

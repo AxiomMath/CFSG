@@ -34,7 +34,7 @@ theorem exists_component_lift {G : Type} [Group G] [Finite G] (Y : Subgroup G) {
   have hXcomp : IsComponentIn ((coverDerived ρ X).map Y.subtype)
       (Y ⊓ centralizer ({w} : Set G)) := by
     have := isComponentIn_map_of_injective Y.subtype Y.subtype_injective hDcomp
-    rwa [map_subtype_centralizer Y hwY] at this
+    rwa [EvenSporadicStandard.RuStd.S2.map_centralizer_subtype Y hwY] at this
   have hwD : (⟨w, hwY⟩ : ↥Y) ∈ coverDerived ρ X := hρ.mem_coverDerived hXq hw' hwX
   obtain ⟨ε⟩ := nonempty_quotient_oddCore_mulEquiv ι
   refine ⟨(coverDerived ρ X).map Y.subtype, hXcomp, ⟨_, hwD, rfl⟩,

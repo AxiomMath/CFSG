@@ -51,7 +51,7 @@ theorem kxSection_of_g2_equiv {A : Type} [Group A] [Finite A] {L S : Subgroup A}
     rintro rfl
     have := two_le_pRank_three_g2 hodd
     omega
-  have hp5 := five_le_of_prime hp hp2 hp3
+  have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
   have ha : NoCentralInvolution (⟨z, hzL⟩ : ↥L) := by
     refine NoCentralInvolution.of_mulEquiv eK (noCentralInvolution_g2 hodd hp hp2 hrank' ?_)
     rw [MulEquiv.orderOf_eq]

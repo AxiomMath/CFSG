@@ -86,7 +86,7 @@ theorem relIndex_B (h : Cfg1667Ne M V₀ V W₁ W₂) (hg : InCalO 1 M V₀ V g)
 theorem card_B (h : Cfg1667Ne M V₀ V W₁ W₂) (hg : InCalO 1 M V₀ V g) :
     Nat.card (conjSubgroup V g ⊓ M : Subgroup G) = 8 * Nat.card V₀ := by
   have h' := card_U (h.conj g) (CFSG.LocalAnalysis.WeakClosure81.inCalO_swap hg)
-  simpa only [conjSubgroup_conjSubgroup_inv, E3.card_conjSubgroup] using h'
+  simpa only [conjSubgroup_conjSubgroup_inv, S153E.card_conjSubgroup153] using h'
 
 theorem relIndex_inf_le (h : Cfg1667Ne M V₀ V W₁ W₂) (hg : InCalO 1 M V₀ V g) :
     (W₁ ⊓ conjSubgroup M g).relIndex W₁ ≤ 2 := by
@@ -121,7 +121,7 @@ theorem relIndex_conj_inf_le (h : Cfg1667Ne M V₀ V W₁ W₂) (hg : InCalO 1 M
 theorem two_mul_card_le_card_conj_inf (h : Cfg1667Ne M V₀ V W₁ W₂) (hg : InCalO 1 M V₀ V g) :
     2 * Nat.card V₀ ≤ Nat.card (conjSubgroup W₁ g ⊓ M : Subgroup G) := by
   have h' := two_mul_card_le_card_inf (h.conj g) (CFSG.LocalAnalysis.WeakClosure81.inCalO_swap hg)
-  simpa only [conjSubgroup_conjSubgroup_inv, E3.card_conjSubgroup] using h'
+  simpa only [conjSubgroup_conjSubgroup_inv, S153E.card_conjSubgroup153] using h'
 
 omit [Finite G] in
 theorem le_normalizer_U (h : Cfg1667Ne M V₀ V W₁ W₂) :

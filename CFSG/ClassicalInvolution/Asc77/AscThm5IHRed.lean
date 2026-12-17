@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3L52Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,15 +15,6 @@ open scoped commutatorElement
 section Counting
 
 variable {X : Type} [Group X]
-
-theorem thm5IH_comm_of_sq {A : Subgroup X} (hA2 : ∀ a ∈ A, a * a = 1) :
-    ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
-  intro x hx y hy
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hA2 x hx)
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hA2 y hy)
-  have h := inv_eq_of_mul_eq_one_right (hA2 (x * y) (A.mul_mem hx hy))
-  rw [mul_inv_rev, hxi, hyi] at h
-  exact h.symm
 
 theorem thm5IH_mem_or_mul_mem {B E : Subgroup X} (hEB : E ≤ B) (hB : Nat.card B = 4)
     (hE : 2 ≤ Nat.card E) {y : X} (hyB : y ∈ B) (hyE : y ∉ E) {x : X} (hxB : x ∈ B) :
@@ -75,7 +67,7 @@ theorem thm5IH_alphaOf_eq_bot_of_components (hO : CFSG.pPrimeCore 2 X = ⊥) {A 
     (hcomp : ∀ L : Subgroup X, IsComponent L → A ≤ Subgroup.normalizer (L : Set X) ∧
       ((∀ a ∈ A, a ≠ 1 → ¬ ∀ x ∈ L, a * x = x * a) → alphaOf (inducedImage L A) = ⊥)) :
     alphaOf A = ⊥ := by
-  have hAcomm := thm5IH_comm_of_sq hA2
+  have hAcomm := abelian_of_sq hA2
   rw [alphaOf_eq_bot_iff]
   refine ⟨fun a ha ha1 => ?_, ?_⟩
   ·

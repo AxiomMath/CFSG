@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153G28
 public import CFSG.Quasithin.EmptyFaithful.SBc3List
 public import CFSG.Quasithin.EmptyFaithful.SBd3Transport
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -33,20 +35,6 @@ structure Insp28Data {Γ : Type} [Group Γ] [Finite Γ] (X J S₀ K : Subgroup �
 section Gen
 
 variable {A Γ : Type} [Group A] [Group Γ]
-
-theorem mem_sup_of_le_normalizer {N H : Subgroup A} (hLE : H ≤ Subgroup.normalizer (N : Set A))
-    {x : A} (hx : x ∈ N ⊔ H) : ∃ n ∈ N, ∃ h ∈ H, x = n * h := by
-  have h1 := Subgroup.coe_mul_of_right_le_normalizer_left N H hLE
-  have hx' : x ∈ (↑(N ⊔ H) : Set A) := hx
-  rw [h1] at hx'
-  obtain ⟨n, hn, h, hh, rfl⟩ := hx'
-  exact ⟨n, hn, h, hh, rfl⟩
-
-theorem mem_normalizer_inf' {X Y : Subgroup A} {g : A} (hX : g ∈ Subgroup.normalizer (X : Set A))
-    (hY : g ∈ Subgroup.normalizer (Y : Set A)) : g ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup A) : Set A) := by
-  rw [Subgroup.mem_normalizer_iff] at hX hY ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hX h, hY h]
 
 theorem three_dvd_card_of_ne_bot {H : Subgroup Γ} (h : oPrimeResidualOf 3 H ≠ ⊥) :
     3 ∣ Nat.card H := by
@@ -140,7 +128,7 @@ theorem arl_data (ψ : A →* Γ) {L S M Y : Subgroup A} (hLS : L ⊔ S = ⊤) (
     exact (Subgroup.closure_le _).2 fun x hx => hx.1
   have hmapY : oPrimeResidualOf 3 ((M ⊓ L).map ψ) = Y.map ψ := by
     rw [hYML]
-    exact (SBd3T.map_oPrimeResidualOf ψ 3 Nat.prime_three (M ⊓ L)).symm
+    exact (A38c5.map_oPrimeResidualOf ψ 3 Nat.prime_three (M ⊓ L)).symm
   have hKcard3 : 3 ∣ Nat.card ((M ⊓ L).map ψ) :=
     three_dvd_card_of_ne_bot (by rw [hmapY]; exact hY0)
   have hker1 : ∀ a b : A, ψ a = ψ b → a⁻¹ * b ∈ M := fun a b hab => hker (by
@@ -192,7 +180,7 @@ theorem arl_data (ψ : A →* Γ) {L S M Y : Subgroup A} (hLS : L ⊔ S = ⊤) (
   · exact hU
   · rintro _ ⟨s, hs, rfl⟩
     have h1 : s ∈ Subgroup.normalizer ((M ⊓ L : Subgroup A) : Set A) :=
-      mem_normalizer_inf' (Subgroup.le_normalizer (hSM hs))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSM hs))
         (by rw [Subgroup.normalizer_eq_top_iff.2 hLn]; exact Subgroup.mem_top s)
     exact Subgroup.le_normalizer_map ψ (Subgroup.mem_map_of_mem ψ h1)
   · intro K' hKK' hK'X hK'ne hK'norm
@@ -293,21 +281,12 @@ omit [Finite G] in
 theorem autOn_eq_map_actionOn {U I X : Subgroup G} (hIU : I ≤ Subgroup.normalizer (U : Set G))
     (hX : X ≤ I) : autOn X U = (X.subgroupOf I).map (A4.actionOn U I hIU) := by
   ext a
-  rw [mem_autOn_iff_exists]
+  rw [FLc.mem_autOn_iff]
   constructor
   · rintro ⟨x, hx, hxX, rfl⟩
     exact ⟨⟨x, hX hxX⟩, Subgroup.mem_subgroupOf.2 hxX, rfl⟩
   · rintro ⟨y, hy, rfl⟩
     exact ⟨y, hIU y.2, Subgroup.mem_subgroupOf.1 hy, rfl⟩
-
-omit [Finite G] in
-theorem isSylowTwoOf_subgroupOf_top' {X T : Subgroup G} (hT : IsSylowTwoOf T X) :
-    IsSylowTwoOf (T.subgroupOf X) ⊤ := by
-  refine ⟨le_top, hT.2.1.comap_subtype, ?_⟩
-  have h : ((T.subgroupOf X).subgroupOf (⊤ : Subgroup X)).index = (T.subgroupOf X).index :=
-    Subgroup.relIndex_top_right _
-  rw [h]
-  exact hT.2.2
 
 theorem isSolvable_of_s3 {Y S R : Subgroup G} (hR : IsPGroup 2 ↥R) (hRle : R ≤ Y ⊔ S)
     {φ : ↥(Y ⊔ S) →* Equiv.Perm (Fin 3)} (hφ : φ.ker = R.subgroupOf (Y ⊔ S)) :
@@ -392,7 +371,7 @@ theorem insp28Data_of_ctx (c : Ctx15328 T Mc M V₁ V₂ Yp I L t) :
     rw [← Subgroup.subgroupOf_sup hLI hSI, ← c.I_eq, Subgroup.subgroupOf_self]
   have hLn : (L.subgroupOf I).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLI).2 c.c27.normal
-  have hS : IsSylowTwoOf ((Sgp153 T V₁).subgroupOf I) ⊤ := isSylowTwoOf_subgroupOf_top' hF.sylow
+  have hS : IsSylowTwoOf ((Sgp153 T V₁).subgroupOf I) ⊤ := isSylowTwoOf_top_subgroupOf' hF.sylow
   have hSM' : (Sgp153 T V₁).subgroupOf I ≤ M.subgroupOf I := fun x hx =>
     Subgroup.mem_subgroupOf.2 (hSM (Subgroup.mem_subgroupOf.1 hx))
   have hLM : ¬ L.subgroupOf I ≤ M.subgroupOf I := by
@@ -426,7 +405,7 @@ theorem insp28Data_of_ctx (c : Ctx15328 T Mc M V₁ V₂ Yp I L t) :
   have hYdef : Yp.subgroupOf I = oPrimeResidualOf 3 (M.subgroupOf I) := by
     apply Subgroup.map_injective I.subtype_injective
     rw [Subgroup.map_subgroupOf_eq_of_le hYI,
-      SBd3T.map_oPrimeResidualOf I.subtype 3 Nat.prime_three, ← Subgroup.inf_subgroupOf_right M I,
+      A38c5.map_oPrimeResidualOf I.subtype 3 Nat.prime_three, ← Subgroup.inf_subgroupOf_right M I,
       Subgroup.map_subgroupOf_eq_of_le (inf_le_right : M ⊓ I ≤ I)]
     exact c.facts.yp_eq
   have hY0 : (Yp.subgroupOf I).map ψ ≠ ⊥ := by
@@ -469,7 +448,7 @@ theorem star_inf_eq (c : Ctx15328 T Mc M V₁ V₂ Yp I L t) :
     rw [← Subgroup.subgroupOf_sup hLI hSI, ← c.I_eq, Subgroup.subgroupOf_self]
   have hLn : (L.subgroupOf I).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLI).2 c.c27.normal
-  have hS : IsSylowTwoOf ((Sgp153 T V₁).subgroupOf I) ⊤ := isSylowTwoOf_subgroupOf_top' hF.sylow
+  have hS : IsSylowTwoOf ((Sgp153 T V₁).subgroupOf I) ⊤ := isSylowTwoOf_top_subgroupOf' hF.sylow
   show autOn (Sgp153 T V₁ ⊓ L) (UI153 T I) =
     autOn (Sgp153 T V₁) (UI153 T I) ⊓ autOn L (UI153 T I)
   rw [autOn_eq_map_actionOn hIU hSLI, autOn_eq_map_actionOn hIU hSI,

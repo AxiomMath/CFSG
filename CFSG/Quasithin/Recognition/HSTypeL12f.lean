@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.HSTypeL12e
 public import CFSG.Quasithin.Recognition.HSTypeL12d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -234,7 +235,7 @@ theorem card_centralizer_invol [Finite G] (h : HSSetting z V) {s : G} (hsH : s �
   have hle : hsQ z ⊓ Subgroup.centralizer ({s} : Set G) ≤
       Subgroup.normalizer (hsZQ z : Set G) :=
     (inf_le_left.trans h.Q_le_H).trans h.H_le_normalizer_ZQ
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hle
+  have hprod := card_sup_mul_card_inf_of_normalizes hle
   rw [h.centralizer_invol_sup_ZQ hsH hsK hss, h.centralizer_invol_inf_ZQ hsH hsK,
     h.card_fixQ_eq hsH hsQ' hs2, Nat.card_zpowers, h.orderOf_z, h.card_ZQ] at hprod
   omega

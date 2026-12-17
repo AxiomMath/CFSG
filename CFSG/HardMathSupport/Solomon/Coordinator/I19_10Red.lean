@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_6Red
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Assembly
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -35,21 +36,17 @@ theorem i1910_weakAbs_of_abs (h : IsLocallyBalancedAbs p k K) :
     IsWeaklyLocallyBalancedAbs p k K :=
   fun A _ => i1910_weak_of_strong (h.isLocallyBalanced A)
 
-theorem i1910_isElemAbelian_map {M M' : Type*} [Group M] [Group M'] (ψ : M →* M')
-    {D : Subgroup M} (hD : IsElemAbelian p D) :
-    IsElemAbelian p (D.map ψ) := CFSG.Open.IsElemAbelian.map hD _
-
 theorem i1910_weakAbs_of_injective (ψ : MulAut K →* MulAut K')
     (hψ : Function.Injective ψ) (hinn : innerAut K' ≤ (innerAut K).map ψ)
     (h : IsWeaklyLocallyBalancedAbs p k K') : IsWeaklyLocallyBalancedAbs p k K := by
   intro A hA D hD H hH hAH
   have hD' : IsEkIn p k (A.map ψ) (D.map ψ) :=
-    ⟨Subgroup.map_mono hD.1, i1910_isElemAbelian_map ψ hD.2.1, by
+    ⟨Subgroup.map_mono hD.1, StandardType.ggIE_isElemAbelian_map ψ hD.2.1, by
       rw [Subgroup.card_map_of_injective hψ, hD.2.2]⟩
   have hH' : innerAut K' ≤ H.map ψ := hinn.trans (Subgroup.map_mono hH)
   have hAH' : A.map ψ ≤ Subgroup.normalizer ((H.map ψ : Subgroup (MulAut K')) : Set (MulAut K')) :=
     (Subgroup.map_mono hAH).trans (Subgroup.le_normalizer_map ψ)
-  have h0 := h (A.map ψ) (i1910_isElemAbelian_map ψ hA) (D.map ψ) hD' (H.map ψ) hH' hAH'
+  have h0 := h (A.map ψ) (StandardType.ggIE_isElemAbelian_map ψ hA) (D.map ψ) hD' (H.map ψ) hH' hAH'
   have hle := map_localDeltaIn_le p ψ hψ H D
   have hc : (⁅localDeltaIn p H D, A⁆).map ψ = ⊥ := by
     rw [Subgroup.map_commutator]

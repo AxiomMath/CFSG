@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,7 +17,7 @@ variable {M : Subgroup X} {m : ℕ} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* altern
 theorem false_of_two_components (hρ : IsPermAction θ ρ) [Finite X] (hm : 11 ≤ m)
     {H : Subgroup X} (hHN : H ≤ normalizer (M : Set X))
     (hker : ∀ g ∈ H, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g)) {e₀ : X}
-    (he₀H : e₀ ∈ H) (he₀2 : e₀ * e₀ = 1) (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 4)
+    (he₀H : e₀ ∈ H) (he₀2 : e₀ * e₀ = 1) (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 4)
     (hOH : (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
       (centralizer ({e₀} : Set X)).subtype ≤ H)
     {N N' : Subgroup X} (hNC : N ≤ centralizer ({e₀} : Set X))
@@ -53,8 +54,8 @@ theorem false_of_two_components (hρ : IsPermAction θ ρ) [Finite X] (hm : 11 �
     calc ρ x * ρ x' = ρ x' * ρ x * ((ρ x)⁻¹ * (ρ x')⁻¹ * ρ x * ρ x') := by group
       _ = ρ x' * ρ x := by rw [h1, mul_one]
   set K₀ := (fixAlt (ρ ⟨e₀, he₀N⟩)).map (alternatingGroup (Fin m)).subtype with hK₀def
-  have hNperf : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
-  have hN'perf : ⁅N', N'⁆ = N' := UnbalancedCorr.commutator_eq_of_isPComponent hN'C hN'pc
+  have hNperf : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
+  have hN'perf : ⁅N', N'⁆ = N' := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hN'C hN'pc
   have hAK₀ : A ⊔ A' ≤ K₀ := by
     refine sup_le ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
@@ -63,8 +64,8 @@ theorem false_of_two_components (hρ : IsPermAction θ ρ) [Finite X] (hm : 11 �
     · rintro _ ⟨x, hx, rfl⟩
       have hxo : (x : X) ∈ oddGen N' := by rw [oddGen_eq_of_perfect hN'perf]; exact hx
       exact rho_mem_fixAlt_of_mem_oddGen he₀N he₀2 he₀4.le hN'N hN'C hxo x.2
-  have hτc : (ρ ⟨e₀, he₀N⟩).support.card ≤ m := by
-    have := Finset.card_le_univ (ρ ⟨e₀, he₀N⟩).support
+  have hτc : (ρ ⟨e₀, he₀N⟩).supportFinset.card ≤ m := by
+    have := Finset.card_le_univ (ρ ⟨e₀, he₀N⟩).supportFinset
     rwa [Fintype.card_fin] at this
   have hK₀card : Nat.card K₀ = (m - 4).factorial / 2 := by
     rw [hK₀def, card_map_of_injective (alternatingGroup (Fin m)).subtype_injective,
@@ -124,10 +125,10 @@ theorem false_of_two_components (hρ : IsPermAction θ ρ) [Finite X] (hm : 11 �
   have hONs : Nat.card ((coreNOf N).subgroupOf (normalizer (M : Set X))) =
       Nat.card (coreNOf N) :=
     Nat.card_congr (subgroupOfEquivOfLe ((map_subtype_le _).trans hNN)).toEquiv
-  have hk₁ := card_eq_card_map_mul_card_inf_ker' ρ (N.subgroupOf (normalizer (M : Set X)))
-  have hk₂ := card_eq_card_map_mul_card_inf_ker' ρ
+  have hk₁ := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ (N.subgroupOf (normalizer (M : Set X)))
+  have hk₂ := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ
     ((coreNOf N).subgroupOf (normalizer (M : Set X)))
-  have hk₃ := card_eq_card_map_mul_card_inf_ker' ρ (N'.subgroupOf (normalizer (M : Set X)))
+  have hk₃ := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ (N'.subgroupOf (normalizer (M : Set X)))
   have hinf : N.subgroupOf (normalizer (M : Set X)) ⊓ ρ.ker =
       (coreNOf N).subgroupOf (normalizer (M : Set X)) ⊓ ρ.ker := by
     apply le_antisymm
@@ -178,7 +179,7 @@ theorem false_of_two_components (hρ : IsPermAction θ ρ) [Finite X] (hm : 11 �
           _ = b := by group
       rw [← h2]
       exact hb
-  have hsup := Sol78.card_sup_mul_card_inf' hAnorm
+  have hsup := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hAnorm
   have hsupK : Nat.card (A ⊔ A' : Subgroup _) ≤ (m - 4).factorial / 2 := by
     rw [← hK₀card]
     exact Subgroup.card_le_of_le hAK₀

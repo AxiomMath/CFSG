@@ -24,19 +24,19 @@ theorem fixMod_map {X : Subgroup S.O} {V : Submodule (ZMod 2) S.Qt} {r : S.O}
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩ _ ⟨l, hl, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, LinearEquiv.coe_coe]
+    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, LinearEquiv.coe_toLinearMap]
     rw [coe_mul_apply, coe_mul_apply, inv_apply_apply_O, ← map_sub, ← hV]
     exact Submodule.mem_map_of_mem (hy l hl)
   · intro hx
     refine ⟨((r⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) x, fun l hl => ?_, by
-      simp only [LinearEquiv.coe_coe, apply_inv_apply_O]⟩
+      simp only [LinearEquiv.coe_toLinearMap, apply_inv_apply_O]⟩
     have h1 := hx (r * l * r⁻¹) ⟨l, hl, rfl⟩
     rw [← hV] at h1
     obtain ⟨y, hy, hyx⟩ := h1
     have e : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) (((r⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) x) -
         ((r⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) x = y := by
       have := congrArg ((r⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) hyx
-      simp only [LinearEquiv.coe_coe, inv_apply_apply_O] at this
+      simp only [LinearEquiv.coe_toLinearMap, inv_apply_apply_O] at this
       rw [this, map_sub, coe_mul_apply, coe_mul_apply, inv_apply_apply_O]
     rw [e]
     exact hy
@@ -48,7 +48,7 @@ theorem map_eq_of_forall {X : Submodule (ZMod 2) S.Qt} {r : S.O}
   refine le_antisymm ?_ fun x hx => ⟨_, h2 x hx, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     exact h1 x hx
-  · simp only [LinearEquiv.coe_coe, apply_inv_apply_O]
+  · simp only [LinearEquiv.coe_toLinearMap, apply_inv_apply_O]
 
 namespace TriHyp
 

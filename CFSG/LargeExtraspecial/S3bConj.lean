@@ -56,10 +56,6 @@ theorem conj_mem_L0_mul {g h x : G} (hh : h ∈ S.M) (hx : x ∈ S.L0 g) :
 
 variable [Finite G]
 
-theorem mem_Lbar_iff {g : G} {s : S.O} :
-    s ∈ S.Lbar g ↔ ∃ y : S.M, (y : G) ∈ S.L0 g ∧ S.ρ y = s := by
-  simp only [Lbar, mem_map, mem_subgroupOf]
-
 theorem ρ_mem_Lbar {g y : G} (hy : y ∈ S.L0 g) : S.ρ ⟨y, S.L0_le_M g hy⟩ ∈ S.Lbar g :=
   S.mem_Lbar_iff.mpr ⟨_, hy, rfl⟩
 
@@ -83,11 +79,6 @@ theorem conj_mem_Lbar_mul {g h : G} (hh : h ∈ S.M) {s : S.O} (hs : s ∈ S.Lba
     S.ρ ⟨h, hh⟩ * s * (S.ρ ⟨h, hh⟩)⁻¹ ∈ S.Lbar (h * g) := by
   rw [S.Lbar_mul hh]
   exact ⟨s, hs, by simp⟩
-
-theorem Lbar_eq_of_conj_eq {g g' : G} (h : g * S.z * g⁻¹ = g' * S.z * g'⁻¹) :
-    S.Lbar g = S.Lbar g' := by
-  unfold Lbar L0
-  rw [S.Qa_eq_of_conj_eq h]
 
 theorem Lbar_mul_of_mem_QG {g q : G} (hq : q ∈ S.QG) : S.Lbar (q * g) = S.Lbar g := by
   rw [S.Lbar_mul (S.QG_le_M hq), (S.ρ_eq_one_iff ⟨q, S.QG_le_M hq⟩).mpr hq]
@@ -221,17 +212,6 @@ theorem cl_mem_fixLbar_self {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) :
   rw [← h]
   group
 
-omit [Finite G] in
-theorem cl_conj_z_ne_zero {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ ≠ S.z) :
-    S.cl (g * S.z * g⁻¹) ≠ 0 := by
-  intro h
-  rcases (S.cl_eq_zero_iff haQ).mp h with h1 | h1
-  · exact (S.conjBy g).z_ne_one h1
-  · exact hne h1
-
-theorem q_cl_conj_z {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) : S.q (S.cl (g * S.z * g⁻¹)) = 0 :=
-  (S.q_cl_eq_zero_iff haQ).mpr ((S.conjBy g).z_sq)
-
 @[expose] def HasTypeAInL (g : G) : Prop :=
   ∃ α : S.M, (α : G) ∈ S.La g ∧ (α : G) ∉ S.QG ∧ S.IsTypeAOn α 2
 
@@ -290,3 +270,24 @@ theorem hasTypeAInL_mul {g h : G} (hh : h ∈ S.M) (h1 : S.HasTypeAInL g) :
 end Setting
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.L6
+open Subgroup
+open CFSG.LargeExtraspecial
+open Module
+open scoped MatrixGroups Pointwise
+variable {G : Type} [Group G] [Finite G] {S : Setting G}
+
+public theorem finrank_clSub_QG_inf_Qa_le (hw : S.width = 10) {h : G} (haQ : h * S.z * h⁻¹ ∈ S.QG)
+    (hne : h * S.z * h⁻¹ ≠ S.z) : finrank (ZMod 2) (S.clSub (S.QG ⊓ S.Qa h)) ≤ 10 := by
+  have hz : S.z ∈ S.QG ⊓ S.Qa h := ⟨S.z_mem_QG, S.z_mem_Qa haQ hne⟩
+  have h1 := S.card_clPre (S.clSub (S.QG ⊓ S.Qa h))
+  rw [S.clPre_clSub inf_le_left hz, S.card_submodule] at h1
+  have h2 := S.card_QG_inf_Qa_le hne
+  rw [hw, h1, show 10 + 1 = 1 + 10 from rfl, pow_add, pow_one] at h2
+  have h3 := Nat.le_of_mul_le_mul_left h2 (by norm_num)
+  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h3
+
+end CFSG.GF2Type.SmithTypeE.L6

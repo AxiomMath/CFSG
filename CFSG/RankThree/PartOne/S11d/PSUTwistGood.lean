@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.PSUTwistD
 public import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -42,7 +43,7 @@ theorem psu_core_explicit (hZp : ∀ c : Kˣ, h.norm (c : K) = 1 → c ^ n = 1 �
     exact commute_of_mk_commute h hn1 hZp hAp (Subgroup.mem_centralizer_singleton_iff.mp hy)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine CFSG.LocalCores.isQuasisimple_map S.D_quasisimple (piSU h n) fun hle => ?_
-    exact not_le_center_of_isQuasisimple S.D_quasisimple (hle.trans (piSU_ker_le_center h))
+    exact not_le_center_of_isQuasisimple' S.D_quasisimple (hle.trans (piSU_ker_le_center h))
   · rintro _ ⟨d, hd, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (S.D_le_centralizer hd)
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
@@ -175,7 +176,7 @@ theorem TwistSetup.outer [Finite K] {σ : K ≃+* K} (hp : p.Prime) (hp5 : 5 ≤
   rintro _ ⟨e₀, he₀, rfl⟩ hcon
   have hH : ∀ b ∈ S.D, primeFormFieldSU h (isPrimeFormGram_idGram (K := K) (n := n)) σ b =
       e₀ * b * e₀⁻¹ := by
-    have := hom_eq_of_div_central S.D_quasisimple.1
+    have := hom_eq_of_perfect S.D_quasisimple.1
       ((primeFormFieldSU h (isPrimeFormGram_idGram (K := K) (n := n)) σ).toMonoidHom.comp
         S.D.subtype) ((MulAut.conj e₀).toMonoidHom.comp S.D.subtype) (fun q => ?_)
     · intro b hb
@@ -280,7 +281,7 @@ theorem TwistSetup.eq_of_isComponentOf [Finite K]
   obtain ⟨-, -, -, hcomm, -⟩ := psu_core_explicit S hZp hn1 hAp
   have hD := S.isComponentOf_D hZp hn1 hAp
   refine isComponentOf_eq_of_le hE hD ?_
-  have hperf : ⁅E, E⁆ = E := KCUnitary.commutator_eq_of_isPerfect hE.2.1.1
+  have hperf : ⁅E, E⁆ = E := PartTwo.Sec6.commutator_self_eq_of_isPerfect hE.2.1.1
   have hCC : ⁅Subgroup.centralizer ({piSU h n A} : Set (PSUn h n)),
       Subgroup.centralizer ({piSU h n A} : Set (PSUn h n))⁆ ≤ S.D.map (piSU h n) :=
     Subgroup.commutator_le.mpr fun a ha b hb => hcomm a ha b hb

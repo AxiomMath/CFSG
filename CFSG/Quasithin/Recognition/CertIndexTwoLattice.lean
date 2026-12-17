@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.CertTwoLocalIndexTwo
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -45,20 +47,6 @@ theorem mem_extSub {x : M} : x ∈ extSub H q hq hq2 ↔ x ∈ H ∨ x * q⁻¹ 
 theorem le_extSub : H ≤ extSub H q hq hq2 := fun _ hx => Or.inl hx
 
 theorem q_mem_extSub : q ∈ extSub H q hq hq2 := Or.inr (by simp)
-
-theorem mul_inv_mem_of_not_mem {D : Subgroup M} (hD : D.index = 2) {x y : M} (hx : x ∉ D)
-    (hy : y ∉ D) : x * y⁻¹ ∈ D := by
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff.1 hD
-  have h1 : x * a ∈ D := by
-    rcases ha x with ⟨h, -⟩ | ⟨h, -⟩
-    · exact h
-    · exact absurd h hx
-  have h2 : y * a ∈ D := by
-    rcases ha y with ⟨h, -⟩ | ⟨h, -⟩
-    · exact h
-    · exact absurd h hy
-  have := D.mul_mem h1 (D.inv_mem h2)
-  simpa [mul_assoc] using this
 
 theorem isPGroup_extSub (hH : IsPGroup 2 H) : IsPGroup 2 (extSub H q hq hq2) := by
   intro g
@@ -139,7 +127,7 @@ variable (d : IndexTwoLatticeData M)
 theorem q_inv_not_mem : d.q⁻¹ ∉ d.D := fun h => d.q_not_mem (by simpa using d.D.inv_mem h)
 
 theorem q_mul_self_mem_D : d.q * d.q ∈ d.D := by
-  have := mul_inv_mem_of_not_mem d.D_index d.q_not_mem d.q_inv_not_mem
+  have := CFSG.mul_inv_mem_of_index_two d.D_index d.q_not_mem d.q_inv_not_mem
   simpa using this
 
 theorem q_mul_self_mem_S : d.q * d.q ∈ d.S :=
@@ -152,7 +140,7 @@ theorem q_mul_self_mem_P₂ : d.q * d.q ∈ d.P₂ := d.S_le_P₂ d.q_mul_self_m
 theorem mem_D_or (x : M) : x ∈ d.D ∨ x * d.q⁻¹ ∈ d.D := by
   by_cases hx : x ∈ d.D
   · exact Or.inl hx
-  · exact Or.inr (mul_inv_mem_of_not_mem d.D_index hx d.q_not_mem)
+  · exact Or.inr (CFSG.mul_inv_mem_of_index_two d.D_index hx d.q_not_mem)
 
 @[expose] def Sx : Subgroup M := extSub d.S d.q d.q_norm_S d.q_mul_self_mem_S
 
@@ -178,7 +166,7 @@ theorem eq_ext_of_inf {H : Subgroup M} {X : Subgroup M}
   · intro hx
     by_cases hxD : x ∈ d.D
     · exact Or.inl (hY ▸ ⟨hx, hxD⟩)
-    · refine Or.inr (hY ▸ ⟨X.mul_mem hx (X.inv_mem hqX), mul_inv_mem_of_not_mem d.D_index hxD
+    · refine Or.inr (hY ▸ ⟨X.mul_mem hx (X.inv_mem hqX), CFSG.mul_inv_mem_of_index_two d.D_index hxD
         d.q_not_mem⟩)
   · rintro (hx | hx)
     · exact (hY ▸ hx : x ∈ X ⊓ d.D).1
@@ -261,7 +249,7 @@ theorem noNormal_M (Q : Subgroup M) (hQ : Q.Normal) (hp : IsPGroup 2 Q) : Q = �
   have hyD : dd * x * dd⁻¹ ∉ d.D := fun h => hxD (by
     have := d.D_normal.conj_mem _ h dd⁻¹
     simpa [mul_assoc] using this)
-  have h2 : dd * x * dd⁻¹ * x⁻¹ ∈ d.D := mul_inv_mem_of_not_mem d.D_index hyD hxD
+  have h2 : dd * x * dd⁻¹ * x⁻¹ ∈ d.D := CFSG.mul_inv_mem_of_index_two d.D_index hyD hxD
   have h3 : dd * x * dd⁻¹ * x⁻¹ ∈ Q ⊓ d.D := ⟨Q.mul_mem hy (Q.inv_mem hx), h2⟩
   rw [h1] at h3
   have h4 := Subgroup.mem_bot.1 h3
@@ -291,7 +279,7 @@ theorem normSx : Subgroup.normalizer (d.Sx : Set M) ≤ d.Sx := by
       exact d.mem_of_mem_ext_of_mem_D d.S_le_D h3 h2
   by_cases hxDm : x ∈ d.D
   · exact d.S_le_Sx (d.normS x hxDm (Subgroup.mem_normalizer_iff.2 hS))
-  · refine Or.inr (d.normS _ (mul_inv_mem_of_not_mem d.D_index hxDm d.q_not_mem) ?_)
+  · refine Or.inr (d.normS _ (CFSG.mul_inv_mem_of_index_two d.D_index hxDm d.q_not_mem) ?_)
     have hxn : x ∈ Subgroup.normalizer (d.S : Set M) := Subgroup.mem_normalizer_iff.2 hS
     exact Subgroup.mul_mem _ hxn (Subgroup.inv_mem _ d.q_norm_S)
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseOneComponent
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,18 +13,6 @@ open CFSG.Open CFSG.ShultStronglyClosedTI
 section General
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem exists_orderOf_eq_two_of_isPGroup {P : Subgroup X} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    ∃ w ∈ P, orderOf w = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnt : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    exact (Finite.one_lt_card_iff_nontrivial.mpr hnt).ne' hn
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' 2 (hn ▸ dvd_pow_self 2 hn0)
-  exact ⟨w, w.2, by rw [Subgroup.orderOf_coe, hw]⟩
 
 theorem mem_of_normal_of_forall_component_mem (hodd : pPrimeCore 2 X = ⊥) {t : X}
     (htc : t ∈ Subgroup.center X) (ht : orderOf t = 2) (htO : t ∈ CFSG.pCore 2 X)
@@ -37,7 +26,7 @@ theorem mem_of_normal_of_forall_component_mem (hodd : pPrimeCore 2 X = ⊥) {t :
     rwa [hodd, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective] at h
   have hLtwo : CFSG.pCore 2 L = ⊥ := by
     set P := (CFSG.pCore 2 L).map L.subtype with hP
-    have hPn : P.Normal := ⟨fun p hp g => CFSG.Walter.conj_mem_map_of_characteristic
+    have hPn : P.Normal := ⟨fun p hp g => conj_mem_map_of_characteristic'
       (by rw [Subgroup.normalizer_eq_top_iff.mpr hL]; exact Subgroup.mem_top g) hp⟩
     have hP2 : IsPGroup 2 P := CFSG.pCore_isPGroup.map L.subtype
     have hPO : P ≤ CFSG.pCore 2 X := le_sSup ⟨hPn, hP2⟩
@@ -52,7 +41,7 @@ theorem mem_of_normal_of_forall_component_mem (hodd : pPrimeCore 2 X = ⊥) {t :
     refine le_bot_iff.mp (sSup_le fun K hK => ?_)
     have hKX : CFSG.IsComponent (K.map L.subtype) := (CFSG.isComponent_iff_open _).mpr
       (CFSG.ComponentClassification.LocalComponents.of_subnormal_subgroup L
-        (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hL.isSubnormal) K
+        (IsSubnormal.of_mathlib hL.isSubnormal) K
         ((CFSG.isComponent_iff_open K).mp hK))
     exact absurd (Subgroup.map_subtype_le K (hcomp _ hKX)) htL
   have hGF : CFSG.generalizedFitting L = ⊥ := by

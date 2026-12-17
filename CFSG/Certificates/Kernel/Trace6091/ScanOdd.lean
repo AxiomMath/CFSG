@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.Trace6091.XReduce
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -44,7 +46,7 @@ variable {P : Nat} {p : Array Nat}
 theorem xTermT_eq (hP : ∀ i < 24, pe P i = p[i]!) (a u : Nat) :
     xTermT P (betaTabT P) a u = xTerm p a u := by
   rw [xTermT, xTerm, permCT_eq hP, permDT_eq hP, kappaT_eq hP, beq_toNat_one, sgnZ_eq,
-    beq_eq_decide, beq_eq_decide]
+    cen_beq, cen_beq]
   by_cases h1 : Model.permCN p a = a
   · by_cases h2 : Model.permDN p u = u
     · rw [decide_eq_true h1, decide_eq_true h2, selZ_true, selZ_true, ite_eq_left ⟨h1, h2⟩]

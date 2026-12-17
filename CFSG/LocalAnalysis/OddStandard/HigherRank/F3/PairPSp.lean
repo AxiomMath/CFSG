@@ -41,13 +41,6 @@ theorem mat_negLongInv (k : Fin n) :
     mat n K (negLongInv k) = -mat n K (longInv K n k) := by
   rw [negLongInv, map_mul, mat_negOneSp, neg_mul, one_mul]
 
-theorem longInv_mul_self (k : Fin n) : longInv K n k * longInv K n k = 1 := by
-  apply mat_injective
-  rw [map_mul, mat_longInv, Matrix.diagonal_mul_diagonal, map_one, ← Matrix.diagonal_one]
-  congr 1
-  funext a
-  split_ifs <;> simp
-
 theorem negLongInv_mul_self (k : Fin n) : negLongInv k * negLongInv k = (1 : StatedSp n K) := by
   apply mat_injective
   rw [map_mul, mat_negLongInv, neg_mul_neg, ← map_mul, longInv_mul_self, map_one]
@@ -95,14 +88,6 @@ theorem negLongInv_mem_center (h2 : (2 : K) ≠ 0) (k : Fin n) :
     _ = negOneSp n K * (longInv K n k * x) := by rw [hz]
     _ = (negOneSp n K * longInv K n k) * x := by rw [mul_assoc]
 
-theorem conj_mem_complGroup_of_commute {i c x : StatedSp n K} (hc : c * i = i * c)
-    (hx : x ∈ complGroup i) : c * x * c⁻¹ ∈ complGroup i := by
-  have hc' : c⁻¹ * i = i * c⁻¹ := (Commute.inv_left (show Commute c i from hc)).eq
-  intro v hv
-  rw [map_mul, map_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-    mem_complGroup.1 hx _ (mulVec_mem_minusSpace hc' hv), Matrix.mulVec_mulVec, ← map_mul,
-    mul_inv_cancel, map_one, Matrix.one_mulVec]
-
 theorem commute_longInv_of_mem_centralizer_negLongInv (k : Fin n) {g : StatedSp n K}
     (hg : g ∈ centralizer ({negLongInv k} : Set (StatedSp n K))) :
     g * longInv K n k = longInv K n k * g := by
@@ -129,8 +114,8 @@ theorem normal_complGroup_negLongInv (h2 : (2 : K) ≠ 0) (k : Fin n) :
     (Commute.inv_left (show Commute g (longInv K n k) from hg')).eq
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  refine ⟨conj_mem_complGroup_of_commute hg', fun hx => ?_⟩
-  have h1 := conj_mem_complGroup_of_commute hg'' hx
+  refine ⟨ClassicalInvolution.Q3.conj_mem_complGroup hg', fun hx => ?_⟩
+  have h1 := ClassicalInvolution.Q3.conj_mem_complGroup hg'' hx
   rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at h1
 
 theorem injective_comp_complGroup (h2 : (2 : K) ≠ 0) (k : Fin n) :

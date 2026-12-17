@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionCentre
 import CFSG.LocalAnalysis.RankThreeTheoremC.PlaneTransvection
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -28,17 +30,6 @@ structure NoncentralConfig (G : Type) [Group G] [Finite G] (p : ℕ) (P : Sylow 
   uU : u ∈ U
   u1 : u ≠ 1
   uZ : u ∉ (center D).map D.subtype
-
-omit [Finite G] in
-theorem commutator_mul_aux_7 {g h x : G}
-    (hgb : g * (h * x * h⁻¹ * x⁻¹) = (h * x * h⁻¹ * x⁻¹) * g)
-    (hab : (g * x * g⁻¹ * x⁻¹) * (h * x * h⁻¹ * x⁻¹) = (h * x * h⁻¹ * x⁻¹) * (g * x * g⁻¹ * x⁻¹)) :
-    g * h * x * (g * h)⁻¹ * x⁻¹ = (g * x * g⁻¹ * x⁻¹) * (h * x * h⁻¹ * x⁻¹) :=
-  calc g * h * x * (g * h)⁻¹ * x⁻¹
-      = g * (h * x * h⁻¹ * x⁻¹) * x * g⁻¹ * x⁻¹ := by group
-    _ = (h * x * h⁻¹ * x⁻¹) * g * x * g⁻¹ * x⁻¹ := by rw [hgb]
-    _ = (h * x * h⁻¹ * x⁻¹) * (g * x * g⁻¹ * x⁻¹) := by group
-    _ = (g * x * g⁻¹ * x⁻¹) * (h * x * h⁻¹ * x⁻¹) := hab.symm
 
 namespace NoncentralConfig
 
@@ -200,7 +191,7 @@ theorem commutator_mem_Z {g : G} (hg : g ∈ (P : Subgroup G)) :
 theorem PR : (P : Subgroup G) ≤
     normalizer (((P : Subgroup G) ⊓ centralizer ({u} : Set G) : Subgroup G) : Set G) := by
   rw [hc.inf_centralizer_eq]
-  exact (le_inf le_normalizer ((hc.PU).trans (normalizer_le_normalizer_centralizer U))).trans
+  exact (le_inf le_normalizer ((hc.PU).trans (normalizer_le_normalizer_CE U))).trans
     inf_normalizer_le_normalizer_inf
 
 theorem card_index : Nat.card (P : Subgroup G) =

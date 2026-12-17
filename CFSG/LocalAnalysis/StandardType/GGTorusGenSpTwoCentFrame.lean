@@ -63,7 +63,7 @@ theorem exists_frame_data
   classical
   have hp : (3 : ℕ).Prime := by norm_num
   have hp2 : 3 ≠ 2 := by norm_num
-  have hpK : (3 : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (3 : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hpq : 3 ∣ Nat.card K + 1 := by rw [hK]
   have hne : ¬ IsUnit (cyclotomic 3 K) := by
     rw [Polynomial.isUnit_iff_degree_eq_zero, degree_eq_natDegree (cyclotomic_ne_zero 3 _),

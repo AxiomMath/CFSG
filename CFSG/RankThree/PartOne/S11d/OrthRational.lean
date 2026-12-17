@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S11d.OrthFixedLayer
 public import CFSG.RankThree.PartOne.S11d.OddIsoBasic
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldD4
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -47,7 +49,7 @@ theorem eichler_pair_noncomm (P : HypPair Q) {w : V} (hw : w ∈ P.perp) (hQw : 
   obtain ⟨hew, hfw⟩ := HypPair.mem_perp.mp hw
   have hwe : polar Q w P.e = 0 := by rw [polar_comm, hew]
   have hwf : polar Q w P.f = 0 := by rw [polar_comm, hfw]
-  have hww : polar Q w w = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hww : polar Q w w = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hfe : polar Q P.f P.e = 1 := P.polar_fe
   have hef : polar Q P.e P.f = 1 := P.polar_ef
   have hEf_e : eichler Q P.f w P.e = P.e + w - Q w • P.f := by
@@ -84,11 +86,6 @@ section Rational
 variable {K : Type} [Field K] [Finite K] [CharP K 2] (k : Subfield K) {σ : K ≃+* K} {d : ℕ}
 
 omit [Finite K] [CharP K 2] in
-theorem vecIncl_smul (c : k) (v : Fin d → k) : vecIncl k (c • v) = (c : K) • vecIncl k v := by
-  funext i
-  simp [vecIncl]
-
-omit [Finite K] [CharP K 2] in
 theorem vecIncl_zero : vecIncl k (0 : Fin d → k) = 0 := by
   funext i
   simp [vecIncl]
@@ -123,7 +120,7 @@ def ratSpace (W : Submodule K (Fin d → K)) : Submodule k (Fin d → k) where
     rw [vecIncl_zero]
     exact W.zero_mem
   smul_mem' := fun c v hv => by
-    simp only [Set.mem_ofPred_eq, vecIncl_smul]
+    simp only [Set.mem_ofPred_eq, SignalizerFunctorTheorem.NonLocal.Orth.vecIncl_smul']
     exact W.smul_mem _ hv
 
 omit [Finite K] [CharP K 2] in
@@ -201,7 +198,7 @@ theorem finrank_le_finrank_ratSpace (hσk : ∀ c, c ∈ k ↔ σ c = c) (hodd :
       exact h2.symm
     rw [hexp, vecIncl_sum]
     refine Submodule.sum_mem _ fun j _ => ?_
-    rw [vecIncl_smul]
+    rw [SignalizerFunctorTheorem.NonLocal.Orth.vecIncl_smul']
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
   calc finrank K (fixedSpace x)
       ≤ finrank K (Submodule.span K (Set.range f)) := Submodule.finrank_mono hle
@@ -236,20 +233,6 @@ theorem polarNondegOn_ratSpace (hσk : ∀ c, c ∈ k ↔ σ c = c) {Q : Quadrat
     exact hzero b b.2
   exact vecIncl_injective k (by simpa [vecIncl_zero] using congrArg Subtype.val h0)
 
-omit [CharP K 2] in
-theorem nondegenerate_comp_of_polarNondegOn {F V' : Type*} [Field F] [AddCommGroup V']
-    [Module F V'] {R : QuadraticForm F V'} {U : Submodule F V'} (h : PolarNondegOn R U) :
-    (polarBilin (R.comp U.subtype)).Nondegenerate := by
-  refine ⟨fun a ha => ?_, fun b hb => ?_⟩
-  · have := h a a.2 fun y hy => by
-      have h1 := ha ⟨y, hy⟩
-      rwa [polarBilin_apply_apply, polar_comp_subtype] at h1
-    exact Subtype.ext this
-  · have := h b b.2 fun y hy => by
-      have h1 := hb ⟨y, hy⟩
-      rwa [polarBilin_apply_apply, polar_comp_subtype, polar_comm] at h1
-    exact Subtype.ext this
-
 theorem exists_rational_hyp_data (hσk : ∀ c, c ∈ k ↔ σ c = c) {Q : QuadraticForm K (Fin d → K)}
     {Q₀ : QuadraticForm k (Fin d → k)} (hext : IsExtension k Q₀ Q) (hodd : Odd p)
     (hx : OddOrderIsometry Q p x) (hxp : x ^ p = 1)
@@ -263,13 +246,13 @@ theorem exists_rational_hyp_data (hσk : ∀ c, c ∈ k ↔ σ c = c) {Q : Quadr
   set W₀ := ratSpace k W with hW₀
   have h4' : 4 ≤ finrank k W₀ := h4.trans (finrank_le_finrank_ratSpace k hσk hodd hxp hSx)
   have hnd₀ : PolarNondegOn Q₀ W₀ := polarNondegOn_ratSpace k hσk hext hx hodd hxp hSx
-  have hcomp := nondegenerate_comp_of_polarNondegOn hnd₀
+  have hcomp := ComponentClassification.UnbalancedCatalog.nondegenerate_polarBilin_comp_subtype hnd₀
   have : CharP k 2 := (RingHom.charP_iff_charP k.subtype 2).mpr inferInstance
   have h2k : (2 : k) = 0 := CharP.cast_eq_zero k 2
   have heven : Even (finrank k W₀) := by
     refine LinearMap.BilinForm.IsAlt.even_finrank (B := polarBilin (Q₀.comp W₀.subtype))
       (fun a => ?_) hcomp
-    rw [polarBilin_apply_apply, polar_self_eq_two_mul, h2k, zero_mul]
+    rw [polarBilin_apply_apply, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2k, zero_mul]
   obtain ⟨m, hm⟩ := heven
   obtain ⟨e, he0, hQe⟩ := exists_singular_of_even_regular (Q₀.comp W₀.subtype) hcomp (n := m)
     (by omega) (by omega)
@@ -333,7 +316,7 @@ theorem exists_rational_eichler_pair_fix (hσk : ∀ c, c ∈ k ↔ σ c = c)
   obtain ⟨hew, hfw⟩ := HypPair.mem_perp.mp hwperp
   have hwe : polar Q w P.e = 0 := by rw [polar_comm, hew]
   have hwf : polar Q w P.f = 0 := by rw [polar_comm, hfw]
-  have hww : polar Q w w = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hww : polar Q w w = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   obtain ⟨-, hM⟩ := hx.fixed_scalar_data hK h4
   have hS : ∀ (c : K) v, coordinateFieldMap d σ (c • v) = σ c • coordinateFieldMap d σ v :=
     coordinateFieldMap_smul σ

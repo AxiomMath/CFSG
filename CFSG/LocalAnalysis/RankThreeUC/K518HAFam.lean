@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.K518HAModel
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoData
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,7 +30,7 @@ theorem nodeData_of_sl2 (h : BorelQuotient D n H π M) {i : Fin D.rank} {F : Typ
     (hM : M ∣ Nat.card F ^ 2 - 1) :
     RkKind ↥(rankOne D.rootGroup i) ∧ π.ker ⊓ rankOne D.rootGroup i = ⊥ ∧
       M ∣ Nat.card ↥(rankOne D.rootGroup i) ∧ Subgroup.center ↥(rankOne D.rootGroup i) = ⊥ := by
-  have hc : Subgroup.center ↥(rankOne D.rootGroup i) = ⊥ := center_eq_bot_of_sl2_equiv e.symm
+  have hc : Subgroup.center ↥(rankOne D.rootGroup i) = ⊥ := CGT.PushingUpLit.CGT6K1.center_eq_bot_of_mulEquiv_specialLinear_two e.symm
   refine ⟨Or.inl ⟨F, inferInstance, inferInstance, inferInstance, ⟨e.symm⟩⟩, ?_, ?_, hc⟩
   · refine eq_bot_iff.2 fun z hz => ?_
     have hzc : z ∈ Subgroup.center K := h.ker_central z hz.1
@@ -40,7 +41,7 @@ theorem nodeData_of_sl2 (h : BorelQuotient D n H π M) {i : Fin D.rank} {F : Typ
     rw [hc, Subgroup.mem_bot] at hzL
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val hzL
-  · rw [← Nat.card_congr e.toEquiv, card_sl2]
+  · rw [← Nat.card_congr e.toEquiv, card_specialLinearGroup_two]
     exact hM.trans (dvd_mul_left _ _)
 
 omit [Finite K] in
@@ -93,7 +94,7 @@ theorem hasRkModel_psl {Y : Type} [Group Y] {m : ℕ} {F : Type} [Field F] [Fini
   obtain ⟨φ, hφ, hx, hy⟩ := SL.rankOne (F := F) i
   exact ⟨F, inferInstance, inferInstance, inferInstance,
     sl2_equiv_rankOne_of_range hφ (rankOne_eq_range_of_sl2 SL.isParametrization hx hy),
-    sub_one_dvd_sq_sub_one _⟩
+    UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _⟩
 
 theorem hasRkModel_of_model_psp {Y : Type} [Group Y] {n f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSp n 2 f) : HasRkModel Y := by
@@ -105,7 +106,7 @@ theorem hasRkModel_of_model_psp {Y : Type} [Group Y] {n f : ℕ}
   obtain ⟨φ, hφ, hx, hy⟩ := Sp.rankOne (F := F) i
   exact ⟨F, inferInstance, inferInstance, inferInstance,
     sl2_equiv_rankOne_of_range hφ (rankOne_eq_range_of_sl2 Sp.isParametrization hx hy),
-    sub_one_dvd_sq_sub_one _⟩
+    UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _⟩
 
 theorem hasRkModel_of_model_pomegaPlus {Y : Type} [Group Y] {n f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .POmegaPlus n 2 f) : HasRkModel Y := by
@@ -122,7 +123,7 @@ theorem hasRkModel_of_model_pomegaPlus {Y : Type} [Group Y] {n f : ℕ}
   exact ⟨F, inferInstance, inferInstance, inferInstance,
     sl2_equiv_rankOne_of_range hφ
       (rankOne_eq_range_of_sl2 (SpinPlus.isParametrization (K := F) hn3) hx hy),
-    sub_one_dvd_sq_sub_one _⟩
+    UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _⟩
 
 
 section G2
@@ -137,7 +138,7 @@ theorem hasRkModel_g2 {K : Type} [Field K] [Finite K] [CharP K 2] {Y : Type} [Gr
     (e : Y ≃* CFSG.Blueprint.AdjointQuotient .G2 K) : HasRkModel Y := by
   refine hasRkModel_of_sl2_nodes (borelQuotient_g2 e) fun i => ?_
   obtain ⟨e'⟩ := nonempty_sl2_mulEquiv_rankOne_g2 (F := K) i
-  exact ⟨K, inferInstance, inferInstance, inferInstance, ⟨e'⟩, sub_one_dvd_sq_sub_one _⟩
+  exact ⟨K, inferInstance, inferInstance, inferInstance, ⟨e'⟩, UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _⟩
 
 end G2
 

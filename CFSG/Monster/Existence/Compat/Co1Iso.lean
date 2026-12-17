@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Existence.Compat.Co0Iso
 public import CFSG.Monster.Existence.TwoB
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

@@ -105,3 +105,18 @@ theorem normalizer_torus_units {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p
 end Torus
 
 end CFSG.RankThree.PartOne.KFQ
+
+end
+
+namespace CFSG.RankThree.PartOne.KFQ
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem conj_eq_of_intertwine {ι : Type} (g : QV K ι ≃ₗ[K] QV K ι) (x y : ι → (Qext K)ˣ)
+    (h : ∀ w, g (torusEquiv x w) = torusEquiv y (g w)) : g * torusEquiv x * g⁻¹ = torusEquiv y := by
+  refine LinearEquiv.ext fun w => ?_
+  have : g (torusEquiv x (g⁻¹ w)) = torusEquiv y w := by
+    rw [h]
+    simp
+  simpa using this
+
+end CFSG.RankThree.PartOne.KFQ

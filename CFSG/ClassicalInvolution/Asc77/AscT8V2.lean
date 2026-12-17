@@ -77,11 +77,6 @@ theorem exists_mul_self_eq_of_cyclic {G : Type} [Group G] (U : Subgroup G) [IsCy
   · have := congrArg Subtype.val h
     simpa using this.symm
 
-theorem mul_inv_inv_sq {G : Type} [Group G] {a b c : G} (hab : Commute a b) (hac : Commute a c)
-    (hbc : Commute b c) :
-    (a * b⁻¹ * c⁻¹) * (a * b⁻¹ * c⁻¹) = (a * a) * ((b * b)⁻¹ * (c * c)⁻¹) := by
-  exact mul_inv_inv_sqE hab hac hbc
-
 end Alg
 
 section Rel

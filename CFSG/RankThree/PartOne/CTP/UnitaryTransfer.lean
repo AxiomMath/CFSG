@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.TransferGen
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,18 +30,6 @@ theorem suid_eq_gramSU :
     SUid (unitaryInvolution K 2 f) 3 ≃*
       gramSU h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) :=
   MulEquiv.subgroupCongr (suid_eq_gramSU h)
-
-theorem mem_center_iff_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    e x ∈ Subgroup.center H ↔ x ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact hx (e g)
-  · intro hx g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx g']
 
 omit [Finite K] [CharP K 2] in
 theorem center_gramSU_one_eq (hq : 4 ≤ 2 ^ f) :
@@ -78,7 +69,7 @@ theorem suProj_surjective : Function.Surjective (suProj h) :=
 theorem suProj_ker (hq : 4 ≤ 2 ^ f) :
     (suProj h).ker = Subgroup.center (SUid (unitaryInvolution K 2 f) 3) := by
   ext x
-  rw [MonoidHom.mem_ker, ← mem_center_iff_of_mulEquiv (suEquiv h), center_gramSU_one_eq h hq]
+  rw [MonoidHom.mem_ker, ← mem_center_iff_equiv (suEquiv h), center_gramSU_one_eq h hq]
   change (QuotientGroup.mk' _) (suEquiv h x) = 1 ↔ _
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
 
@@ -90,18 +81,10 @@ theorem isPerfect_suid (hq : 4 ≤ 2 ^ f) :
   exact Group.IsPerfect.ofSurjective (f := (suEquiv h).symm.toMonoidHom)
     (suEquiv h).symm.surjective
 
-theorem card_center_eq_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (Subgroup.center G) = Nat.card (Subgroup.center H) :=
-  Nat.card_congr
-    { toFun := fun x => ⟨e x, (mem_center_iff_of_mulEquiv e x).mpr x.2⟩
-      invFun := fun y => ⟨e.symm y, (mem_center_iff_of_mulEquiv e (e.symm y)).mp (by simp)⟩
-      left_inv := fun x => Subtype.ext (by simp)
-      right_inv := fun y => Subtype.ext (by simp) }
-
 include h in
 theorem card_center_suid_odd (hq : 4 ≤ 2 ^ f) :
     ¬ 2 ∣ Nat.card (Subgroup.center (SUid (unitaryInvolution K 2 f) 3)) := by
-  rw [card_center_eq_of_mulEquiv (suEquiv h), center_gramSU_one_eq h hq,
+  rw [card_center_congr (suEquiv h), center_gramSU_one_eq h hq,
     CFSG.RankThree.Classical.card_normOneScalars_one h (by norm_num)]
   intro h2
   have := h2.trans (Nat.gcd_dvd_left 3 (2 ^ f + 1))

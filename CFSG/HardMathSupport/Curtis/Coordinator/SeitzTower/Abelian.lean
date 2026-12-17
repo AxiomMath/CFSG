@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharDetCover
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzNonNormal.Generic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,7 +17,7 @@ theorem OuterComm.of_mulEquiv {K L : Type} [Group K] [Group L] (e : K ≃* L)
     (h : OuterComm L) : OuterComm K := by
   intro γ α
   obtain ⟨g, hg⟩ := h (MulAut.congr e γ) (MulAut.congr e α)
-  refine ⟨e.symm g, (CFSG.RankThree.PartOne.CTP.eq_conj_of_congr_eq_conj e ?_).symm⟩
+  refine ⟨e.symm g, (eq_conj_of_congr_eq_conj e ?_).symm⟩
   simpa only [map_mul, map_inv] using hg.symm
 
 theorem outerComm_of_hom {K : Type*} [Group K] {A : Type*} [Group A]

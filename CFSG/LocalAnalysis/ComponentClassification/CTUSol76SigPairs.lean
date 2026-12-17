@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigFinal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -88,7 +91,7 @@ theorem exists_orderOf_eq_two_not_mem_coreActionKernel (hq : QuasisimpleTwoPartI
     have h3 : Nat.card F = (F : Set G).ncard := Nat.card_coe_set_eq _
     have h4 := hF.card_four
     omega
-  have hb2 : orderOf b = 2 := orderOf_eq_two_of_isKleinFour hF hbF hb1
+  have hb2 : orderOf b = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hbF hb1
   have hbY : b ∈ Y := hFY hbF
   by_cases haQ : a ∈ coreActionKernel K
   swap
@@ -106,7 +109,7 @@ theorem exists_orderOf_eq_two_not_mem_coreActionKernel (hq : QuasisimpleTwoPartI
     have habF : a⁻¹ * b ∈ F := F.mul_mem (F.inv_mem haF) hbF
     have hc2 : orderOf (a'⁻¹ * b') = 2 := by
       rw [← Subgroup.orderOf_coe]
-      exact orderOf_eq_two_of_isKleinFour hF habF hab1
+      exact Walter.Bender44.orderOf_eq_two_of_isKleinFour hF habF hab1
     have h2 := orderOf_mk_eq_two (K := K) hc2
     rw [map_mul, map_inv, ← hπ, h, inv_mul_cancel, orderOf_one] at h2
     norm_num at h2
@@ -116,7 +119,7 @@ theorem exists_orderOf_eq_two_not_mem_coreActionKernel (hq : QuasisimpleTwoPartI
   obtain ⟨w, hw2, hwx⟩ := exists_orderOf_eq_two_mk_eq hx2
   have hw2' : orderOf (w : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hw2
   obtain ⟨m, hmK, hmY⟩ := exists_conj_mem_of_sup_oddCoreIn hYK hY w.2 hw2'
-  refine ⟨m⁻¹ * w * m, hmY, by rw [orderOf_inv_mul_mul, hw2'], fun hQ => hxZ ?_⟩
+  refine ⟨m⁻¹ * w * m, hmY, by rw [orderOf_kconj, hw2'], fun hQ => hxZ ?_⟩
   set m' : ↥K := ⟨m, hmK⟩ with hm'
   have e : (⟨m⁻¹ * w * m, hYK hmY⟩ : ↥K) = m'⁻¹ * w * m' := Subtype.ext (by simp [hm'])
   have hc : (π m')⁻¹ * x * π m' ∈ center (↥K ⧸ pPrimeCore 2 ↥K) := by
@@ -141,13 +144,13 @@ theorem exists_sigPair_of_third (hq : QuasisimpleTwoPartInput) (hG : SimpleAmbie
   have hrank' := two_le_pRank_inf_centralizer hK' he2' heQ
   have hfY : f ∈ K' ⊓ centralizer ((zpowers e : Subgroup G) : Set G) := by
     refine mem_inf.mpr ⟨hfK', ?_⟩
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     exact mem_centralizer_singleton_iff.mpr hfe
   obtain ⟨V, hVY, hV, hfV⟩ := exists_isKleinFour_mem hrank' hfY hf2
   have hVK' : V ≤ K' := hVY.trans inf_le_left
   have hVe : V ≤ centralizer ({e} : Set G) := by
     have h := hVY.trans inf_le_right
-    rwa [centralizer_zpowers_eq] at h
+    rwa [centralizer_zpowers'] at h
   have hV2 := isPGroup_of_isKleinFour hV
   have hVQ : V ≤ coreActionKernel K := hVK'.trans (le_coreActionKernel_of_ne hK hK' hne)
   have hrank := two_le_pRank_inf_centralizer hK hV2 hVQ
@@ -168,14 +171,14 @@ theorem exists_sigPair_of_third (hq : QuasisimpleTwoPartInput) (hG : SimpleAmbie
   have htcF : t ∈ centralizer (F : Set G) :=
     centralizer_le (by exact_mod_cast le_sup_left) htS
   have htV : t ∈ centralizer (V : Set G) := centralizer_le (by exact_mod_cast le_sup_right) htS
-  obtain ⟨hAe, hA8⟩ := isElemAbelian_sup_zpowers_two (isElemAbelian_of_isKleinFour hF) ht2 htF htcF
+  obtain ⟨hAe, hA8⟩ := isElemAbelian_sup_zpowers_two (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hF) ht2 htF htcF
   have hAQ : F ⊔ zpowers t ≤ coreActionKernel K' :=
     sup_le (hFK.trans (le_coreActionKernel_of_ne hK' hK hne.symm))
       (zpowers_le.mpr (mem_coreActionKernel_of_ne hK'' hK' hK''K' htK''))
   have hAV : F ⊔ zpowers t ≤ centralizer (V : Set G) := sup_le hFV (zpowers_le.mpr htV)
   have hAN : F ⊔ zpowers t ≤ N := sup_le (hFK.trans hK.1.1) (zpowers_le.mpr (hK''.1.1 htK''))
   exact ⟨V, F ⊔ zpowers t, ⟨hK, hK', hne, hV, hVK', hAQ, hAV, hAe,
-    by rw [hA8, hF.card_four], hAN, F, hF, le_sup_left, hFK⟩, hfV, mem_sup_left heF⟩
+    by rw [hA8, hF.card_four], hAN, F, hF, le_sup_left, hFK⟩, hfV, Subgroup.mem_sup_left heF⟩
 
 @[expose] def SigPairExistsTwoFor : Prop :=
   ∀ (G : Type) [Group G] [Finite G], SimpleAmbient G → ∀ N : Subgroup G, IsSolomonChoice N →

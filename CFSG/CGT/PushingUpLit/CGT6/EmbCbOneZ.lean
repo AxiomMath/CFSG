@@ -5,6 +5,8 @@ import CFSG.CGT.PushingUpLit.CGT6.EmbCbPerm
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltCAp
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbApi
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbOneBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,22 +17,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUp CFSG.Open Equ
 section PermLemmas
 
 variable {k : ℕ}
-
-theorem cbz_comm_swap {a b : Fin k} {ρ : Equiv.Perm (Fin k)} (ha : ρ a = a) (hb : ρ b = b) :
-    ρ * Equiv.swap a b = Equiv.swap a b * ρ := by
-  have h := Equiv.swap_apply_apply ρ a b
-  rw [ha, hb] at h
-  calc ρ * Equiv.swap a b = (ρ * Equiv.swap a b * ρ⁻¹) * ρ := by group
-    _ = Equiv.swap a b * ρ := by rw [← h]
-
-theorem cbz_mem_pair_of_comm {a b : Fin k} (hab : a ≠ b) {σ : Equiv.Perm (Fin k)}
-    (h : σ * Equiv.swap a b = Equiv.swap a b * σ) : σ a = a ∨ σ a = b := by
-  by_contra hcon
-  push Not at hcon
-  have h1 := congrArg (fun f : Equiv.Perm (Fin k) => f a) h
-  simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_left] at h1
-  rw [Equiv.swap_apply_of_ne_of_ne hcon.1 hcon.2] at h1
-  exact hab (σ.injective h1.symm)
 
 theorem cbz_swap_comm {a b p q : Fin k} (hpa : p ≠ a) (hpb : p ≠ b) (hqa : q ≠ a) (hqb : q ≠ b) :
     Equiv.swap a b * Equiv.swap p q = Equiv.swap p q * Equiv.swap a b := by
@@ -102,12 +88,6 @@ theorem cbzSub_map_eq (D : CbData Y t m X) (S : Subgroup (alternatingGroup (Fin 
   · intro hσ
     obtain ⟨y, rfl⟩ := D.θ.surjective σ
     exact ⟨y, mem_cbzSub.mpr ⟨y.2, hσ⟩, rfl⟩
-
-theorem cbz_even {k : ℕ} {a b p q : Fin k} (hab : a ≠ b) (hpq : p ≠ q) :
-    Equiv.swap a b * Equiv.swap p q ∈ alternatingGroup (Fin k) := by
-  rw [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hpq]
-  decide
 
 theorem cbz_eq_of_perm_eq {D : CbData Y t m X} {x y : MulAut V} (hx : x ∈ X) (hy : y ∈ X)
     (h : (D.θ ⟨x, hx⟩ : Equiv.Perm (Fin (m + 2))) = D.θ ⟨y, hy⟩) : x = y :=
@@ -320,7 +300,7 @@ theorem exists_zZ :
   have hqa : q ≠ D.a := fun h => hq (by simp [h])
   have hqb : q ≠ D.b := fun h => hq (by simp [h])
   obtain ⟨z, hz⟩ : ∃ z : ↥X, D.θ z = ⟨Equiv.swap D.a D.b * Equiv.swap p q,
-      cbz_even D.hab hpq⟩ := D.θ.surjective _
+      swap_mul_swap_mem D.hab hpq⟩ := D.θ.surjective _
   have hz' : (D.θ z : Equiv.Perm (Fin (m + 2))) = Equiv.swap D.a D.b * Equiv.swap p q :=
     congrArg Subtype.val hz
   have hcard := cbz_card_four D.hab hpq hpa hpb hqa hqb

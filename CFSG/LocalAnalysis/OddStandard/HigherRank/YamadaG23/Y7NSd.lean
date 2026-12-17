@@ -26,7 +26,7 @@ theorem y7n_ntTwo_of_setting (hB : Sec3Inputs) (hS : HRSetting G L)
   have hgLam := y7n_g_norm_Lam hH h5 h7 hRT hL1
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h71, h72⟩, _⟩, _⟩, h75⟩, _⟩, _⟩, _⟩, _⟩ := id h7
   refine ⟨hwr, hcent, sgFacts_of_setting hH hg2 hgσ, sgMore_of_setting hH hg2 hgσ, ?_, ?_,
-    y7n_card_M3 c.toCtx5 hH, y7n_comm_P_M3 hH hRT h7 hL1⟩
+    y7c_card_M3 c.toCtx5 hH, y7n_comm_P_M3 hH hRT h7 hL1⟩
   · exact (Subgroup.mem_centralizer_singleton_iff.mp (c.s.sylow_T.1 hgT)).symm
   · intro u hu
     refine ⟨?_, y7n_g_norm_P hRT h71 h72 h75 u hu.2⟩

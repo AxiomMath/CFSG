@@ -19,6 +19,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item134Dichotomy
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.RankThree.PartTwo.Sec6.Item65One
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,17 +57,6 @@ namespace Desc143X
 open Main148 HJRes148
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isE27_subgroupOf {Γ : Type*} [Group Γ] {A C : Subgroup Γ} (hAC : A ≤ C)
-    (hA : Late.IsE27 A) : Late.IsE27 (A.subgroupOf C) := by
-  refine ⟨⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩, ?_⟩
-  · have h := congrArg Subtype.val
-      (hA.1.1.is_comm.comm ⟨((x : ↥C) : Γ), x.2⟩ ⟨((y : ↥C) : Γ), y.2⟩)
-    simpa using h
-  · simpa using hA.1.2 _ hx
-  · rw [← hA.2]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv
 
 theorem card_le_three_of_le_center {Γ : Type} [Group Γ] [Finite Γ] {K E : Subgroup Γ}
     (hEK : E ≤ K ⊓ Subgroup.centralizer (K : Set Γ)) (hE3 : ∀ x ∈ E, x ^ 3 = 1)
@@ -208,7 +199,7 @@ theorem lB_mem (h : One A c L a b d B Lb) :
   have h1 := Item148HJ.residual_mem_thetaComponentsIn h.std h.hyp h.config
   have h2 : Subgroup.centralizer (B : Set G) =
       Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({d} : Set G) := by
-    have h3 := Main148.centralizer_closure_pair148 d a
+    have h3 := ggCentralizer_closure_pair d a
     rw [h.closure_d_a, inf_comm] at h3
     exact h3
   rw [h.lB_eq, ← h2]
@@ -238,7 +229,7 @@ theorem eq_sup_theta (h425 : Sec4.Item4_25Fix) (h41 : Sec4.Item4_1LargePrime)
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) := hAY'.trans Subgroup.le_normalizer
   let := ker148_normal hAY
   have hYA : Y ⊔ A = Y := sup_of_le_left hAY'
-  have hYtop : Y ≠ ⊤ := centralizer_singleton_ne_top h.std.isSimpleGroup h.std.nonabelian h.ne_one
+  have hYtop : Y ≠ ⊤ := AGLEmbedding.centralizer_singleton_ne_top h.std.isSimpleGroup h.std.nonabelian h.ne_one
   have hYsc : Y ∈ scriptY A := ⟨hYtop, hAY⟩
   have hX' : X ∈ thetaComponentsIn Y := hX
   have hXY : X ≤ Y := le_of_mem_thetaComponentsIn hX'
@@ -287,8 +278,8 @@ theorem eq_sup_theta (h425 : Sec4.Item4_25Fix) (h41 : Sec4.Item4_1LargePrime)
       have h4 := hR G A c L h.std a h.mem h.ne_one h.not_mem_omegaA B b d Lb h.hyp h.mem_hyp
         h.config h.ne_d X hX hJX
       exact h1.trans (h2.trans (h3.trans h4))
-    · have hE := isE27_subgroupOf hAC (img148_isE27 hA)
-      refine le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3
+    · have hE := Ronan1422S.isE27_subgroupOf1422 hAC (img148_isE27 hA)
+      refine le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3
         Nat.prime_three ⊤) ⟨(img148 A Y A).subgroupOf C, le_top, hE.1, ?_⟩
       rw [hE.2]
       norm_num
@@ -302,7 +293,7 @@ theorem eq_sup_theta (h425 : Sec4.Item4_25Fix) (h41 : Sec4.Item4_1LargePrime)
   rw [← hJeq] at htc
   have htcα := KFacts.KS14.isTripleCover_congr η htc
   have hKq' : IsQuasisimple (↥(img148 A Y J) ⧸ aschbacherSolvableCore 3 ↥(img148 A Y J)) :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv η (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYd)
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv η (Sec18.quasisimple_of_mem_thetaComponentsIn hYd)
   have : Group.IsPerfect ↥(img148 A Y J) := hKp
   have hKq : IsQuasisimple ↥(img148 A Y J) :=
     (CFSG.LocalCores.isQuasisimple_iff_of_surjective inferInstance
@@ -340,7 +331,7 @@ theorem eq_sup_theta (h425 : Sec4.Item4_25Fix) (h41 : Sec4.Item4_1LargePrime)
   have hW' : ∀ g ∈ C, g ∈ Subgroup.normalizer (img148 A Y A : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) →
       g ∈ Subgroup.normalizer
         (Subgroup.zpowers (alpha148 A Y d hdA) : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
-    fun g _ hg => mem_normalizer_alpha_of (isPGroup_three_of_pow148 hA3) hdA hW hg
+    fun g _ hg => mem_normalizer_alpha_of (isPGroup_three_of_pow_three hA3) hdA hW hg
   obtain ⟨ηX⟩ := nonempty_quotTheta_equiv_img148 (A := A) (Y := Y) hX' h3X
   rcases item4_25Fix_of_le h425 C hC4 hCr hCθ hAC hLC (img148_isE27 hA) hW' hXq hLn hKle hKq
       hKsub htcα.isExtOf hcent with h1 | ⟨⟨φ⟩⟩ | ⟨p, f, hSL⟩ | ⟨⟨φ⟩⟩ | h7
@@ -375,7 +366,7 @@ theorem card_quotTheta_eq {G : Type} [Group G] [Finite G] {A L B Lb : Subgroup G
   rw [← h.lB_eq] at htc
   obtain ⟨η⟩ := nonempty_quotTheta_equiv_of_eq_sup hJX hXeq
   rw [← Nat.card_congr η.toEquiv]
-  exact card_eq_of_isTripleCover_six htc
+  exact Res7DescFix.card_eq_of_isTripleCover_a6 htc
 
 end Desc143X
 

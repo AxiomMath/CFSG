@@ -68,30 +68,6 @@ theorem smul_eq_iff (g : GL (Fin 248) (ZMod 2)) (W W' : Pts) :
 
 @[expose] noncomputable def sp (P : ℕ) : Pts := spanL (rowsOf (2 ^ 248 - 1) P)
 
-theorem pkVec_vecB' (v M : ℕ) :
-    pkVec (vecB (2 ^ 248 - 1) v M) = Matrix.vecMul (pkVec v) (pkMat M) := by
-  funext j
-  rw [pkVec_apply, testBit_vecB]
-  have hj := j.isLt
-  have hd : decide (j.val < 248) = true := by simp [hj]
-  rw [hd, Bool.true_and]
-  simp only [Matrix.vecMul, dotProduct]
-  have key : ∀ n, n ≤ 248 → (if xsB (fun k => v.testBit k && M.testBit (256 * k + j.val)) n
-      then (1 : ZMod 2) else 0) = ∑ k ∈ Finset.range n,
-        (if v.testBit k && M.testBit (256 * k + j.val) then 1 else 0) := by
-    intro n _
-    induction n with
-    | zero => simp [xsB]
-    | succ n ih =>
-      rw [xsB, Finset.sum_range_succ, ← ih (by omega)]
-      cases xsB (fun k => v.testBit k && M.testBit (256 * k + j.val)) n <;>
-        cases v.testBit n && M.testBit (256 * n + j.val) <;> decide
-  rw [key 248 le_rfl, ← Fin.sum_univ_eq_sum_range (fun k => if v.testBit k &&
-    M.testBit (256 * k + j.val) then (1 : ZMod 2) else 0)]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [pkVec_apply, pkMat_apply]
-  cases v.testBit k.val <;> cases M.testBit (256 * k.val + j.val) <;> simp
-
 theorem rowsOf_mulB (P N : ℕ) :
     rowsOf (2 ^ 248 - 1) (mulB (rep 1 256 5) (2 ^ 248 - 1) P N) =
       (rowsOf (2 ^ 248 - 1) P).map (fun r => vecB (2 ^ 248 - 1) r N) := by
@@ -124,9 +100,9 @@ theorem spanL_map (l : List ℕ) (N : ℕ) :
   simp only [List.mem_map, Set.mem_ofPred_eq, Set.mem_image]
   constructor
   · rintro ⟨b, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨pkVec r, ⟨r, hr, rfl⟩, by rw [pkVec_vecB']; rfl⟩
+    exact ⟨pkVec r, ⟨r, hr, rfl⟩, by rw [Spec.pkVec_vecB_rep]; rfl⟩
   · rintro ⟨w, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨_, ⟨r, hr, rfl⟩, by rw [pkVec_vecB']; rfl⟩
+    exact ⟨_, ⟨r, hr, rfl⟩, by rw [Spec.pkVec_vecB_rep]; rfl⟩
 
 theorem sp_mulB (P N : ℕ) : sp (mulB (rep 1 256 5) (2 ^ 248 - 1) P N) = mapM (pkMat N) (sp P) := by
   rw [sp, rowsOf_mulB, spanL_map]
@@ -143,7 +119,7 @@ theorem lil_map {M : Matrix (Fin 248) (Fin 248) (ZMod 2)} {M' : Matrix (Fin 248)
     have h1 := spanL_map l N
     rw [h1, mapM] at hmem
     obtain ⟨w, hw, e⟩ := Submodule.mem_map.mp hmem
-    rw [pkVec_vecB', hN] at e
+    rw [Spec.pkVec_vecB_rep, hN] at e
     have e2 : w = pkVec b := by
       have := congrArg (fun u => Matrix.vecMul u M') e
       simp only [Matrix.vecMulLinear_apply, Matrix.vecMul_vecMul, hM, Matrix.vecMul_one] at this
@@ -195,9 +171,6 @@ theorem pkVec_combRow (Q G k : ℕ) : pkVec (combRow (2 ^ 248 - 1) Q G k) ∈ sp
         exact hrow
   exact key 5 le_rfl
 
-theorem andB_eq_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | exact absurd h (by decide)
-
 theorem sp_le_of_combChk {P Q G : ℕ} (h : combChk (2 ^ 248 - 1) P Q G = true) : sp P ≤ sp Q := by
   have hrows : ∀ k < 5, Nat.land (Nat.shiftRight P (Nat.mul 256 k)) (2 ^ 248 - 1) =
       combRow (2 ^ 248 - 1) Q G k := by
@@ -214,7 +187,7 @@ theorem sp_le_of_combChk {P Q G : ℕ} (h : combChk (2 ^ 248 - 1) P Q G = true) 
       | succ n ih =>
         intro hn k hk
         rw [hg] at hn
-        obtain ⟨h1, h2⟩ := andB_eq_true hn
+        obtain ⟨h1, h2⟩ := Spec.andB_split hn
         rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk | rfl
         · exact ih h2 k hk
         · exact Nat.eq_of_beq_eq_true h1

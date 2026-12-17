@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.TenFiveBridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicCoverCenterOddHolds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.BBarDelta
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9Coord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -51,7 +53,7 @@ theorem isSpor_J2_of_odd_center
   have hZ : Subgroup.center X = ⊥ :=
     Inputs1719.center_eq_bot_of_perfect_odd_cover e hodd
       CFSG.SectionRank.J2_perfect_odd_cover_trivial
-  obtain ⟨e2⟩ := uc22p21k_quotCenter_equiv hZ
+  obtain ⟨e2⟩ := nonempty_quotCenter_mulEquiv hZ
   exact ⟨e2.symm.trans e⟩
 
 theorem eq_one_of_rk_lt_dMinDeg {K U : Type} [Group K] [CommGroup U] [Finite U]
@@ -59,7 +61,7 @@ theorem eq_one_of_rk_lt_dMinDeg {K U : Type} [Group K] [CommGroup U] [Finite U]
   classical
   by_contra hρ
   have h2 : IsPGroup 2 U := fun u => ⟨1, by simpa using hU u⟩
-  obtain ⟨e⟩ := CFSG.Quasithin.Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one hU
+  obtain ⟨e⟩ := nonempty_mulEquiv_vec hU
     (CFSG.Quasithin.card_eq_two_pow_of_isPGroup h2)
   let f : K →* Matrix.GeneralLinearGroup (Fin (rk U)) (ZMod 2) :=
     (CFSG.Quasithin.H13.H9Coord.vecEquiv (n := rk U)).symm.toMonoidHom.comp
@@ -94,7 +96,7 @@ theorem aParam_le_of_isSylowIn_le {W : Type} [CommGroup W] [Finite W]
       by_contra hne
       rw [Set.not_nonempty_iff_eq_empty] at hne
       have h0 : E3.aParam Y = 0 := by
-        simp only [E3.aParam, hev, ↓reduceIte, hne, csSup_empty]
+        simp only [E3.aParam, hev, ↓reduceIte, hne, sSup_empty]
         rfl
       omega
     have hmem : E3.aParam Y ∈ {k : ℕ | 0 < k ∧ (E3.aSet k Y).Nonempty} := by
@@ -102,7 +104,7 @@ theorem aParam_le_of_isSylowIn_le {W : Type} [CommGroup W] [Finite W]
       simpa only [E3.aParam, hev, ↓reduceIte] using h
     obtain ⟨hk0, A, hA⟩ := hmem
     obtain ⟨g, hgY, hle⟩ := exists_conj_le_of_quasithin_isSylowIn hT hA.1
-      (E3.isPGroup_of_isElemAbelian2 hA.2.2.1)
+      (IsElemAbelian2.isPGroup hA.2.2.1)
     have hYconj : Y.map (MulAut.conj g).toMonoidHom = Y :=
       Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer hgY)
     have hA'Y : A.map (MulAut.conj g).toMonoidHom ∈ E3.aSet (E3.aParam Y) Y := by

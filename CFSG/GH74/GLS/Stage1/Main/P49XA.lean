@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceChange
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
 
 public section
 
@@ -140,46 +141,13 @@ section XD
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isPCompIn_of_le49 {H H' K : Subgroup G} (h : IsPCompIn 2 H K) (hKH' : K ≤ H')
-    (hH'H : H' ≤ H) : IsPCompIn 2 H' K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨hKH', ?_⟩
-  have h2 : K.subgroupOf H ≤ H'.subgroupOf H := fun x hx => hKH' hx
-  have h3 := CFSG.ComponentClassification.CatalogueBPrimeJoin.pComponent_restrict_overgroup 2 h.2 h2
-  exact (CFSG.ComponentClassification.UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' hH'H 2
-    Nat.prime_two).mp h3
-
-theorem pLayerOf_self49 {X K : Subgroup G} (hK : IsPCompIn 2 X K) : pLayerOf 2 K = K :=
-  le_antisymm (sSup_le fun _ hL => hL.1) (le_sSup (isPCompIn_of_le49 hK le_rfl hK.1))
-
-theorem pumpUp_self49 {x : G} {K : Subgroup G} (hK : IsPCompIn 2 (centralizer ({x} : Set G)) K) :
-    pumpUp 2 K x = K := by
-  unfold pumpUp
-  rw [inf_eq_left.2 hK.1, pLayerOf_self49 hK]
-  have hn := pLayerOf_le_normalizer hK
-  apply le_antisymm
-  · refine iSup₂_le fun g hg => ?_
-    have := Subgroup.mem_normalizer_iff_map_conj_eq.1 (hn hg)
-    exact this.le
-  · refine le_iSup₂_of_le (1 : G) (Subgroup.one_mem _) ?_
-    intro k hk
-    exact ⟨k, hk, by simp⟩
-
-theorem eq_of_isPCompIn_self49 {K K' : Subgroup G} (hK : IsPCompIn 2 K K) (hK' : IsPCompIn 2 K K') :
-    K' = K := by
-  have h := (CFSG.ComponentClassification.CatalogueBPrimeJoin.distinct_p_components_core_commutation
-    2 Nat.prime_two (K'.subgroupOf K) (K.subgroupOf K) hK'.2 hK.2).1
-    (fun a _ => Subgroup.mem_subgroupOf.2 a.2)
-  have h4 := Subgroup.subgroupOf_inj.mp h
-  rwa [inf_eq_left.mpr hK'.1, inf_eq_left.mpr hK.1] at h4
-
 theorem pumpUpLT_self49 {x t : G} {K K' : Subgroup G} (hK : IsPCompIn 2 (centralizer ({x} : Set G)) K)
     (hinv : ∀ s ∈ centralizer ({x} : Set G) ⊓ centralizerSection K (pPrimeCoreOf 2 K),
       orderOf s = 2 → s = x) (h : PumpUpLT 2 x K t K') : t = x ∧ K' = K := by
   obtain ⟨-, hILo', htC, htS, hK'⟩ := h
   have ht : t = x := hinv t ⟨htC, htS⟩ hILo'.1
-  rw [ht, pumpUp_self49 hK] at hK'
-  exact ⟨ht, eq_of_isPCompIn_self49 (isPCompIn_of_le49 hK le_rfl hK.1) hK'⟩
+  rw [ht, C3.Layer1.PumpH1.pumpUp_self hK] at hK'
+  exact ⟨ht, C3.Layer1.PumpH1.eq_of_isPCompIn_self (C3.Layer1.Iv251.isPCompIn_of_le hK le_rfl hK.1) hK'⟩
 
 end XD
 

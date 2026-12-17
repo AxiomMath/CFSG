@@ -4,9 +4,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB2Conj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.TwoPart
 public import CFSG.Sporadic.Schreier.RuSEnum
-public import Certificates.Certificate24930
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.HypOneBase
+import Certificates.Kernel.Misc.RuInv.Proof
 
 public section
 
@@ -90,7 +90,7 @@ theorem card_ruC_inf_centralizer_of_fixed
       Nat.card ↥(ruC ⊓ Subgroup.centralizer {x}) = 1024 ∨
       Nat.card ↥(ruC ⊓ Subgroup.centralizer {x}) = 512 ∨
       Nat.card ↥(ruC ⊓ Subgroup.centralizer {x}) = 384 := by
-  have hcheck := Certificates.certificate24930
+  have hcheck := CertificateChecks.KernelMisc.RuInv.cert24930
   simp only [ruInvCheck, Bool.and_eq_true] at hcheck
   obtain ⟨⟨⟨⟨⟨h0, h1⟩, h2'⟩, h3⟩, h4⟩, hall⟩ := hcheck
   obtain ⟨c, hc, hs⟩ := exists_conj_mem_ruS_of_mem_ruC hx h2

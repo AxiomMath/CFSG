@@ -7,6 +7,9 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.SylowCard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.OmegaOneTransvection
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SecondLayer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -159,7 +162,7 @@ theorem ThCyc.exists_elementary_normal_inf (H : ThCyc G L R t)
     refine sup_le ?_ ?_
     · exact inf_le_right
     · exact zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)
-  have huM : g⁻¹ * t * g ∈ M := mem_sup_right (mem_zpowers _)
+  have huM : g⁻¹ * t * g ∈ M := Subgroup.mem_sup_right (mem_zpowers _)
   have hMcard : Nat.card M =
       2 * Nat.card ↥(M ⊓ L.map (MulAut.conj g⁻¹).toMonoidHom) :=
     H.card_eq_two_mul_card_inf (c := g) hMcent huM
@@ -232,7 +235,7 @@ theorem ThCyc.exists_elementary_normal_inf (H : ThCyc G L R t)
     have hyM : y ∈ M := by
       dsimp only [Y] at hy
       exact hy.1
-    obtain ⟨x, hx, r, hr, hxy⟩ := exists_mul_of_mem_sup hcommX hyM
+    obtain ⟨x, hx, r, hr, hxy⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hcommX hyM
     refine ⟨?_, ?_⟩
     · rw [hxy, show s * (x * r) * s⁻¹ = (s * x * s⁻¹) * (s * r * s⁻¹) from by group]
       refine mul_mem_sup ?_ ?_
@@ -374,7 +377,7 @@ theorem ThCyc.false_of_conj_mem_M0 (H : ThCyc G L R t)
         exact hq.1.2
       · exact zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)
     have huQusup : g⁻¹ * t * g ∈ Qu ⊔ zpowers (g⁻¹ * t * g) :=
-      mem_sup_right (mem_zpowers _)
+      Subgroup.mem_sup_right (mem_zpowers _)
     have hQusup_card : Nat.card ↥(Qu ⊔ zpowers (g⁻¹ * t * g)) =
         2 * Nat.card ↥((Qu ⊔ zpowers (g⁻¹ * t * g)) ⊓
           L.map (MulAut.conj g⁻¹).toMonoidHom) :=
@@ -616,7 +619,7 @@ theorem ThCyc.false_of_sylow_le_normalizer_D (H : ThCyc G L R t)
     {T : Subgroup G} (hT : IsPGroup 2 T) (hTidx : ¬ 2 ∣ T.index)
     (hST : S ⊔ zpowers t ≤ T) (hTM : T ≤ normalizer (D : Set G)) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htT : t ∈ T := hST (mem_sup_right (mem_zpowers t))
+  have htT : t ∈ T := hST (Subgroup.mem_sup_right (mem_zpowers t))
   have hD2 : IsPGroup 2 D := IsPGroup.of_card (n := 12) hD.card
   have hX : IsPGroup 2 ↥(T ⊔ D) := hT.to_sup_of_normal_right' hD2 hTM
   have hTeq : T ⊔ D = T := by
@@ -624,7 +627,7 @@ theorem ThCyc.false_of_sylow_le_normalizer_D (H : ThCyc G L R t)
     rwa [IsPGroup.toSylow_coe] at h
   have hDT : D ≤ T := hTeq ▸ le_sup_right
   have := H.simple
-  have hG := not_exists_normal_index_two_of_nonabelian H.nonabelian
+  have hG := not_exists_normal_index_two H.nonabelian
   obtain ⟨g, hgQ, -, hconj⟩ := exists_extremal_conj_of_cyclic hG hT hTidx
     (H.conj_mem_inf_M0 W W2 hD h4 hb hTM)
     (H.exists_zpow_inv_mul_mem_inf_M0 W W2 hD h4 hb hTM htT)
@@ -632,7 +635,7 @@ theorem ThCyc.false_of_sylow_le_normalizer_D (H : ThCyc G L R t)
   have hSg : ∀ s ∈ S, g⁻¹ * s * g ∈ T := by
     intro s hs
     have hsc : s ∈ T ⊓ centralizer ({t} : Set G) :=
-      ⟨hST (mem_sup_left hs),
+      ⟨hST (Subgroup.mem_sup_left hs),
         mem_centralizer_singleton_iff.2 (H.comm_of_mem_L (W.S_le hs)).symm⟩
     exact (hconj s hsc).1
   exact H.false_of_conj_mem_M0 W W2 hD F h4 hb hT hTM hDT hgQ hSg

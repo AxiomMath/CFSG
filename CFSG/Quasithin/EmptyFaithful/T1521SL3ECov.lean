@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinMaxL3
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.EmptyFaithful.T1521SL3ERed
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_red_of_quotient {L P : Subgroup G} (hq : CFSG.IsQuasisimple ↥L)
     exact ⟨x, by rw [hπx, hx]; group⟩
   have hπ1 : ∀ x : ↥L, π x = 1 ↔ π₀ x = 1 := fun x => by
     rw [hπx]
-    exact conj_eq_one_iff m _
+    exact conj_eq_one_iff' m _
   have hkerπ : π.ker = π₀.ker := by
     ext x
     simp only [MonoidHom.mem_ker]

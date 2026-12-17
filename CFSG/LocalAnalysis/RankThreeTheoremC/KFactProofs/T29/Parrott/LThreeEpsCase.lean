@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThre
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsProj
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsCentLProj
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.K3Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,7 +25,7 @@ theorem three_le_of_mem_center (h : T29Setup X L x) (hZ3 : Nat.card (center ↥L
     (hxZ : x ∈ (center ↥L).map L.subtype) :
     3 ≤ CFSG.Open.pRank 3 (centralizer ({x} : Set X)) := by
   have hLn : L.Normal := h.normal
-  have : ((center ↥L).map L.subtype).Normal := normal_map_center_subtype L
+  have : ((center ↥L).map L.subtype).Normal := map_center_normal L
   have hcard : Nat.card ↥((center ↥L).map L.subtype) = 3 := by
     rw [Subgroup.card_map_of_injective L.subtype_injective]
     rcases (Nat.dvd_prime Nat.prime_three).1 hZ3 with h1 | h3

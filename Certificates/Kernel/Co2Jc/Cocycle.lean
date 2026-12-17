@@ -175,10 +175,4 @@ theorem coc_splitMask : splitMaskOK = true :=
     | 9, _ => coc_mask9
     | _ + 10, h => absurd h (by omega)
 
-theorem cocycle_check : cocycleOK = true := by
-  simp only [cocycleOK, cocycleChecks, dualOK, dualChecks, splitOK, splitChecks, List.all_cons,
-    List.all_nil, id, coc_rel, coc_dualRowsLen, coc_dualPLen, coc_dualCombLen, coc_dualComb,
-    coc_splitRowsLen, coc_xmaskLen, coc_combSplitLen, coc_gamma0Len, coc_fixT, coc_splitSol,
-    coc_noW, coc_splitMask, Bool.and_true]
-
 end CertificateChecks.KernelCo2Jc

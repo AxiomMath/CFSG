@@ -18,13 +18,13 @@ section Scalar
 
 theorem unit_pow_three_eq_one (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2) (c : Kˣ) :
     c ^ 3 = 1 := by
-  have h1 := pow_three_eq_one h hq c.ne_zero
+  have h1 := LieType.SeitzGeneration.cube_eq_one_of_two h hq c.ne_zero
   exact Units.ext (by simpa using h1)
 
 theorem norm_eq_one_of_unit (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2) (c : Kˣ) :
     h.norm (c : K) = 1 := by
   rw [norm_eq_cube h hq]
-  exact pow_three_eq_one h hq c.ne_zero
+  exact LieType.SeitzGeneration.cube_eq_one_of_two h hq c.ne_zero
 
 end Scalar
 
@@ -74,7 +74,7 @@ theorem commute_of_commute_psi_coprime (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ 
     have := mul_left_cancel (a := (x : GL (Fin n) K) * GeneralLinearGroup.scalar (Fin n) s)
       (b := 1) (c := GeneralLinearGroup.scalar (Fin n) (d ^ m)) (by rw [mul_one]; exact h2)
     exact this.symm
-  have h4 : d ^ m = 1 := glScalar_injective hn0 (by rw [h3, map_one])
+  have h4 : d ^ m = 1 := scalar_injective_fin hn0 (by rw [h3, map_one])
   have h5 : d = 1 := by
     have := pow_gcd_eq_one.2 ⟨unit_pow_three_eq_one h hq d, h4⟩
     rwa [hcop, pow_one] at this

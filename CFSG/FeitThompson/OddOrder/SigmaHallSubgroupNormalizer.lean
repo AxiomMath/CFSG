@@ -10,8 +10,10 @@ import CFSG.FeitThompson.Local.InvariantHallPiSubgroupExtension
 import CFSG.FeitThompson.OddOrder.SigmaSylowTransporterFusion
 import CFSG.FeitThompson.OddOrder.SigmaPrimesWellDefined
 import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
-import CFSG.FeitThompson.Foundations.CommutatorMonotone
 import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -56,7 +58,7 @@ theorem exists_mem_map_conj_eq_of_le [Fact p.Prime] {P Q : Subgroup G} (hP : P �
 theorem coprime_relIndex_of_isHallPiSubgroup {π : Set ℕ} (hEM : E ≤ M)
     (hE : IsHallPiSubgroup π (E.subgroupOf M)) : Nat.Coprime (Nat.card E) (E.relIndex M) := by
   have h := hE.coprime_natCard_index
-  rwa [natCard_subgroupOf_of_le' hEM, index_subgroupOf] at h
+  rwa [natCard_subgroupOf hEM, index_subgroupOf] at h
 
 theorem normalizer_le_of_le_sigmaCore (hEbot : E ≠ ⊥) (hE : E ≤ sigmaCore M)
     (hHall : Nat.Coprime (Nat.card E) (E.relIndex M)) : normalizer (E : Set G) ≤ M := by

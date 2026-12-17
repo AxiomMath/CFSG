@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.GLRLinGL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_apply_eq_of_ne_zero (h : Pair S X A B) {a a' : S.Qt} (ha : a ∈ 
   have hnot : a ∉ Submodule.span (ZMod 2) ({a + a'} : Set S.Qt) := by
     intro hm
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp hm
-    rcases zmod2_eq_zero_or_one t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [zero_smul] at ht
       exact ha0 ht.symm
     · rw [one_smul] at ht

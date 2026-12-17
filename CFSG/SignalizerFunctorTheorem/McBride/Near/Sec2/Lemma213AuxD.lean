@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma213Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -94,7 +95,7 @@ theorem admits_k2_of_normal
     (hD : Z₀ ⊓ kOf G ⊓ cenIn G A = cenIn (k1 G W) A) : Admits Z (k2 G W) := by
   have hK := H.hK
   rw [H.k2_eq]
-  refine Thm210.le_normalizer_of_conj_mem fun z hz x hx => ?_
+  refine le_normalizer_of_forall_conj fun z hz x hx => ?_
   have hzG : z ∈ G := hZ hz
   have hzN : z ∈ Subgroup.normalizer (kOf G : Set Γ) :=
     mem_normalizer_kOf H.sol_eq (Subgroup.le_normalizer hzG)

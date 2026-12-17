@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372L24a
 import CFSG.Quasithin.H13.A6S1372L19aPack
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -100,28 +101,6 @@ theorem sq_check : ∀ g : Perm (Fin 5), g ^ 8 = 1 → Perm.sign g = 1 → g * g
   rw [(sign_eq_one_iff_evenK h5 g).1 hs, ← enc_mul h5, ← enc_one5] at h
   simp only [Bool.not_true, Bool.false_or] at h
   exact (beq_enc_iff h5).1 h
-
-theorem pow_eight_of_pow {g : Perm (Fin 5)} {k : ℕ} (hk : g ^ 2 ^ k = 1) : g ^ 8 = 1 := by
-  have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf g ∣ 120 := by
-    have := orderOf_dvd_card (G := Perm (Fin 5)) (x := g)
-    rw [Fintype.card_perm, Fintype.card_fin] at this
-    exact this
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hj3 : j ≤ 3 := by
-    by_contra hj3
-    push Not at hj3
-    have h3 : 2 ^ 4 ∣ 120 := (pow_dvd_pow 2 hj3).trans (hj ▸ h2)
-    norm_num at h3
-  exact orderOf_dvd_iff_pow_eq_one.mp (hj ▸ (pow_dvd_pow 2 hj3).trans (by norm_num))
-
-theorem sign_eq_one_of_pow_odd {g : Perm (Fin 5)} {m : ℕ} (hm : Odd m) (hg : g ^ m = 1) :
-    Perm.sign g = 1 := by
-  have h1 : Perm.sign g ^ m = 1 := by rw [← map_pow, hg, map_one]
-  rcases Int.units_eq_one_or (Perm.sign g) with h | h
-  · exact h
-  · rw [h, hm.neg_one_pow] at h1
-    exact absurd h1 (by decide)
 
 theorem exists_kl {D : Subgroup (Perm (Fin 5))} (h4 : Nat.card D = 4)
     (h2 : ∀ x ∈ D, x ^ 8 = 1) (hs : ∀ x ∈ D, Perm.sign x = 1) :
@@ -252,7 +231,7 @@ theorem sign_of_mem_oTwoRes {X : Subgroup G} (hXE : oTwoRes X ≤ E) (f : ↥E �
     obtain ⟨-, m, hm, hym⟩ := hy
     refine ⟨⟨y, hyE⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, MonoidHom.mem_ker, MonoidHom.comp_apply]
-    refine sign_eq_one_of_pow_odd hm ?_
+    refine sign_eq_one_of_pow hm ?_
     rw [← map_pow]
     have : (⟨y, hyE⟩ : ↥E) ^ m = 1 := Subtype.ext (by simpa using hym)
     rw [this, map_one]

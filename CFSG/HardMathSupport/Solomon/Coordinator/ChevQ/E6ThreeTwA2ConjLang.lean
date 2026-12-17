@@ -113,11 +113,11 @@ theorem toralRootGroup_lang_twq (f : ℕ) (hf : 1 ≤ f) (a : Fin Tag.E6.rank �
         exact IsRoot.neg hα
       · dsimp only
         rw [twE6W0_smul_permLattice]
-        exact (rootChar_neg_vec_E6Four (τ := Tag.E6) a α).trans
+        exact (ClassicalInvolution.G2D4Models.rootChar_neg_inv (τ := Tag.E6) a α).trans
           (by have h : rootChar a α = 1 := hαa i; rw [h, inv_one])
     · rintro ⟨hβ, hβa⟩
       refine ⟨-β, ⟨IsRoot.neg hβ, fun i => ?_⟩, ?_⟩
-      · exact (rootChar_neg_vec_E6Four (τ := Tag.E6) a β).trans
+      · exact (ClassicalInvolution.G2D4Models.rootChar_neg_inv (τ := Tag.E6) a β).trans
           (by have h : rootChar a β = 1 := hβa i; rw [h, inv_one])
       · simp only
         rw [twE6W0_smul_permLattice, neg_neg]

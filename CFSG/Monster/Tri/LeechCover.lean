@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.Tri.LeechConnected
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -167,15 +168,6 @@ theorem preconnected_mu_Q_three
   exact preconnected_induce_comap qCls qCls_surjective hp
     (exists_adj_mem_of_preconnected hp (by rw [hc]; norm_num))
 
-theorem eq_one_or_eq_of_mem_zpowers_of_sq {G : Type*} [Group G] {g z : G} (hg : g ^ 2 = 1)
-    (hz : z ∈ Subgroup.zpowers g) : z = 1 ∨ z = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, zpow_two, ← pow_two, hg, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, zpow_two, ← pow_two, hg, one_zpow, one_mul, zpow_one]
-
 theorem mul_comm_of_sq_eq_one {G : Type*} [Group G] {r s : G} (hr : r ^ 2 = 1) (hs : s ^ 2 = 1)
     (hrs : (r * s) ^ 2 = 1) : s * r = r * s := by
   have hr' : r⁻¹ = r := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hr)
@@ -185,25 +177,15 @@ theorem mul_comm_of_sq_eq_one {G : Type*} [Group G] {r s : G} (hr : r ^ 2 = 1) (
     _ = (r * s)⁻¹ := (mul_inv_rev r s).symm
     _ = r * s := hrs'
 
-theorem add_self_eq_zero_zmod {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x : M) :
-    x + x = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem sq_eq_zQ_pow (g : Q) : g ^ 2 = zQ ^ (qL (qCls g)).val := by
   have h0 : coordOf (g ^ 2) = 0 := by
     rw [pow_two, coordOf_mul]
-    exact add_self_eq_zero_zmod _
+    exact f2_add_self _
   obtain ⟨e, he⟩ := exists_eq_zQ_pow ((mem_zpowers_zQ_iff _).2 h0)
   have h := qL_phi_of_sq he
   rw [toAdd_phi_mk] at h
   rw [he]
   exact congrArg (fun x : ZMod 2 => zQ ^ x.val) h.symm
-
-theorem zQ_ne_one : zQ ≠ 1 := by
-  intro h
-  have := orderOf_zQ
-  rw [h, orderOf_one] at this
-  exact absurd this (by norm_num)
 
 theorem rhoEquiv_mem_shortClass
     {r : Q} (hr : IsShortCoord (coordOf r)) :

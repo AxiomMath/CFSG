@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarRestSpFrame
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarRestPlane
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Witt
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -48,20 +49,6 @@ open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective mat_elt elt)
 section Root
 
 variable {K : Type} [Field K]
-
-theorem mul_single_mul_apply' {ι : Type} [Fintype ι] [DecidableEq ι] (P R : Matrix ι ι K)
-    (a b : ι) (c : K) (x y : ι) : (P * Matrix.single a b c * R) x y = P x a * c * R b y := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single b]
-  · rw [Matrix.mul_apply, Finset.sum_eq_single a]
-    · rw [Matrix.single_apply_same]
-    · intro k _ hk
-      rw [Matrix.single_apply_of_row_ne hk.symm, mul_zero]
-    · simp
-  · intro k _ hk
-    rw [Matrix.mul_apply, Finset.sum_eq_zero, zero_mul]
-    intro l _
-    rw [Matrix.single_apply_of_col_ne _ _ hk.symm, mul_zero]
-  · simp
 
 theorem form_single_inl_left {m : ℕ} (z : Fin (m + 1) ⊕ Fin (m + 1) → K) :
     form (Pi.single (Sum.inl 0) (1 : K)) z = z (Sum.inr 0) := by
@@ -448,7 +435,7 @@ theorem RootPlaneSp.rootPlane_psp_nonsplit (hF : GGSpNonsplitFrameInput)
       exact hb1 (hθa.trans (map_one ψ))
     obtain ⟨L₀, hL₀, hL₀c⟩ := hcomp X _ (hsupp _) hX2 hX1ne
     refine Or.inr ⟨L₀.map ψ, ?_, ?_⟩
-    · have h1 := isComponentOf_map_of_injective ψ hψ hL₀
+    · have h1 := E6ThreeModel.isComponentOf_map_of_injective ψ hψ hL₀
       rw [hmapC, hctx.range_eq, ← hθa] at h1
       exact h1
     · refine le_trans (Subgroup.card_le_of_le ?_) hEcard.le

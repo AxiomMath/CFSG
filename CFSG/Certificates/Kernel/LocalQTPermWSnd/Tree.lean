@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTPermWSnd.Gen
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -72,10 +73,6 @@ private theorem getD_append_single_ne {α : Type*} (l : List α) (v d : α) (i :
       omega
     rw [List.getD_eq_default _ _ h', List.getD_eq_default _ _ h]
 
-private theorem getD_append_length_single {α : Type*} (l : List α) (v d : α) :
-    (l ++ [v]).getD l.length d = v := by
-  simp
-
 theorem length_bfsT {Ω Γ : Type*} (op : Ω → Γ → Ω) (d : Γ) (gens : List Γ) (start : Ω)
     (par : List (ℕ × ℕ)) : (bfsT op d gens start par).length = par.length + 1 := by
   have h := foldl_length_bfsT op d gens start par [start]
@@ -119,11 +116,11 @@ private theorem foldl_ball {X : Type*} [Group X] (gens : List X) :
       by_cases hj : j = acc.length
       · subst hj
         have e1 : (acc ++ [gens.getD pk.2 1 * acc.getD pk.1 1]).getD acc.length 1 =
-            gens.getD pk.2 1 * acc.getD pk.1 1 := getD_append_length_single acc _ 1
+            gens.getD pk.2 1 * acc.getD pk.1 1 := getD_append_length acc _ 1
         have e2 : (accD ++ [accD.getD pk.1 0 + 1]).getD acc.length 0 =
             accD.getD pk.1 0 + 1 := by
           rw [hlen]
-          exact getD_append_length_single accD _ 0
+          exact getD_append_length accD _ 0
         rw [e1, e2]
         exact mul_getD_mem_ball gens pk.2 (acc.getD pk.1 1) (accD.getD pk.1 0) (hI pk.1)
       · have hj' : j ≠ accD.length := by

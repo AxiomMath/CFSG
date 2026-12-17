@@ -82,7 +82,8 @@ theorem rank_projMat {u : Fin 24 → ℤ} (hu : u ∈ minVecs) : (projMat u).ran
     apply LinearMap.ext
     intro v
     rw [mulVecLin_apply, vecMulLinear_apply, ← vecMul_transpose, transpose_projMat]
-  rw [Matrix.rank, h, range_vecMulLinear_projMat hu, finrank_span_singleton (ratVec_ne_zero hu)]
+  rw [← Matrix.finrank_range_mulVecLin, h, range_vecMulLinear_projMat hu,
+    finrank_span_singleton (ratVec_ne_zero hu)]
 
 @[expose] noncomputable def coordAxisE (p : C × Cocode) : symMat :=
   open Classical in
@@ -126,11 +127,6 @@ theorem isShortCoord_zQ_mul {r : Q} (h : IsShortCoord (coordOf r)) :
     IsShortCoord (coordOf (zQ * r)) := by
   rw [coordOf_zQ_mul]
   exact h
-
-private theorem sgn_add_one (s : ZMod 2) : sgn (s + 1) = -sgn s := by
-  rw [sgn_add]
-  change sgn s * (-1) = -sgn s
-  ring
 
 theorem Xlift_zQ_mul {r : Q} (h : IsShortCoord (coordOf r)) : Xlift (zQ * r) = -Xlift r := by
   have hc : (⟨coordOf (zQ * r), isShortCoord_zQ_mul h⟩ : ShortIdx) = ⟨coordOf r, h⟩ :=

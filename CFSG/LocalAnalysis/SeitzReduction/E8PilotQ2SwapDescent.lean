@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapOverlap
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,17 +20,6 @@ section E7Step
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem canonicalRep_conj_pinnedX_of_charTwo [CharP K 2] (w : WeylGroup τ)
-    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (c : K) :
-    canonicalRep (coxeterSystem τ) K w * pinnedX τ K γ c * (canonicalRep (coxeterSystem τ) K w)⁻¹ =
-      pinnedX τ K (w • γ) c := by
-  obtain ⟨ε, hε, hεc⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w hγ
-  have hε1 : ε = 1 := by
-    have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-    have : (ε - 1) * (ε - 1) = 0 := by linear_combination hε + (1 - ε) * h2
-    exact sub_eq_zero.1 (mul_self_eq_zero.1 this)
-  rw [hεc, hε1, one_mul]
-
 variable (K) in
 @[expose] noncomputable def canonicalRepElt (w : WeylGroup τ) : adjointGroup τ K :=
   ⟨canonicalRep (coxeterSystem τ) K w, canonicalRep_mem_adjointGroup _ K w⟩
@@ -41,17 +32,17 @@ theorem map_conj_canonicalRep_rootPairSL2 [CharP K 2] (w : WeylGroup τ) {γ : F
     (b := fun c => EPilot.pinnedElt τ (-(w • γ)) c) (fun c => ?_) (fun c => ?_),
     ← rootPairSL2_eq_closure]
   · apply Subtype.ext
-    exact canonicalRep_conj_pinnedX_of_charTwo w hγ c
+    exact QuasithinUnique.K1.canonicalRep_conj_charTwo w hγ c
   · apply Subtype.ext
     change canonicalRep (coxeterSystem τ) K w * pinnedX τ K (-γ) c *
       (canonicalRep (coxeterSystem τ) K w)⁻¹ = pinnedX τ K (-(w • γ)) c
-    rw [canonicalRep_conj_pinnedX_of_charTwo w (IsRoot.neg hγ) c, smul_neg]
+    rw [QuasithinUnique.K1.canonicalRep_conj_charTwo w (IsRoot.neg hγ) c, smul_neg]
 
 theorem map_conj_canonicalRep_perpLevi (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (w : WeylGroup τ) :
     (EPilot.perpLevi τ K).map (MulAut.conj (canonicalRepElt K w)).toMonoidHom =
       (rootSpan τ K (EPilot.rootPerp τ (w • highRoot τ))).subgroupOf (adjointGroup τ K) := by
-  rw [EPilot.perpLevi, CFSG.LieType.Chevalley.map_conj_subgroupOf
-    (EPilot.rootSpan_le_adjointGroup' _) (canonicalRepElt K w)]
+  rw [EPilot.perpLevi, Timmesfeld.Bridge.map_conj_subgroupOf_eq
+    (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _) (canonicalRepElt K w)]
   congr 1
   exact EPilot.map_conj_rootSpan_perpRoots hτ w
 
@@ -67,7 +58,7 @@ theorem isSimpleGroup_rootSpan_rootPerp_E7 [Finite K] [CharP K 2] {β : Fin (Tag
       (MulAut.conj (canonicalRepElt K w)).toMonoidHom :=
     (EPilot.perpLevi .E7 K).equivMapOfInjective _ (MulAut.conj _).injective
   have := E7Pilot.isSimpleGroup_perpLevi_E7 (K := K)
-  exact ⟨e.symm.isSimpleGroup, F4Pilot.center_eq_bot_congr e E7Pilot.center_perpLevi_E7_eq_bot⟩
+  exact ⟨e.symm.isSimpleGroup, center_eq_bot_congr e E7Pilot.center_perpLevi_E7_eq_bot⟩
 
 theorem perfectCore_centralizer_rootPairSL2_E7_of_descent [Finite K] [CharP K 2]
     (hdesc : E6Pilot.PerpLeviFrobDescent .E7 K) {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
@@ -86,7 +77,7 @@ theorem perfectCore_centralizer_rootPairSL2_E7_of_descent [Finite K] [CharP K 2]
   set Z' := Z.map (MulAut.conj n⁻¹).toMonoidHom with hZ'def
   have hZ'J : Z' ≤ (EPilot.highRootSL2 .E7 K).subgroupOf (adjointGroup .E7 K) := by
     have h1 : Z' ≤ (rootPairSL2 .E7 K β).map (MulAut.conj n⁻¹).toMonoidHom := map_mono hZJ
-    rw [← hJ, map_conj_inv_map_conj_self] at h1
+    rw [← hJ, map_conj_inv_map_conj_eq] at h1
     exact h1
   have hcyc' : IsCyclic Z' := by
     have e : Z ≃* Z' := Z.equivMapOfInjective _ (MulAut.conj n⁻¹).injective
@@ -101,11 +92,11 @@ theorem perfectCore_centralizer_rootPairSL2_E7_of_descent [Finite K] [CharP K 2]
       EPilot.perpLevi .E7 K := by
     rw [hcen]
     exact F4Pilot.perfectCore_sup_eq_of_le_centralizer
-      (F4Pilot.le_centralizer_self_of_isCyclic hcyc') hZD hP
+      (le_centralizer_self_of_isCyclic hcyc') hZD hP
   have hZeq : Z'.map (MulAut.conj n).toMonoidHom = Z := map_conj_map_conj_inv_self n Z
   have hcenconj : (centralizer (Z' : Set (adjointGroup .E7 K))).map (MulAut.conj n).toMonoidHom =
       centralizer (Z : Set (adjointGroup .E7 K)) := by
-    rw [F4Pilot.map_centralizer_mulEquiv, hZeq]
+    rw [map_centralizer_tri, hZeq]
   rw [← hcenconj, ← CFSG.Quasithin.map_perfectCore, hcore', hn,
     map_conj_canonicalRep_perpLevi (Or.inr (Or.inl rfl)) w, hw]
 
@@ -230,7 +221,7 @@ theorem e8TwoLeviOverlapInput_of_descent (hdesc : E6Pilot.PerpLeviFrobDescent .E
   · rw [← hspan]
     exact eS.symm.isSimpleGroup
   · rw [← hspan]
-    exact F4Pilot.center_eq_bot_congr eS hZS
+    exact center_eq_bot_congr eS hZS
 
 theorem e8TwoOverlapInput_of_descent (hdesc : E6Pilot.PerpLeviFrobDescent .E7 K) :
     E8TwoOverlapInput K :=
@@ -250,7 +241,7 @@ theorem e8TwoInput_of_fieldRow_of_descent (hcat : E7CatalogueClauses)
     (hdesc : E7TwoPerpLeviDescentInput) (hF : E8TwoFieldRowInput) : E8TwoInput :=
   e8TwoInput_of_fieldRow hcat (fun K _ hK => by
     have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-    have := F4Pilot.charP_two_of_natCard_eq_two_pow (show Nat.card K = 2 ^ 1 by rw [hK]; rfl)
+    have := charTwo_of_natCard_eq_two_pow (show Nat.card K = 2 ^ 1 by rw [hK]; rfl)
     exact e8TwoOverlapInput_of_descent (hdesc K hK)) hF
 
 end Final

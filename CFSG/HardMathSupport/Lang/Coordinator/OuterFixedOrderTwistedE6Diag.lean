@@ -68,7 +68,7 @@ theorem rootDiagUnit_compatDiag_mem_graphFixedRootGroup {q : ℕ} {K : Type} [Fi
       compatTorus (t := TwistTag.E6) σ.toRingHom :=
     (mem_compatTorus σ.toRingHom).2 ⟨c, hc, rfl⟩
   have h := compatTorus_le_graphFixedRootGroup (t := TwistTag.E6) (K := K) σ.toRingHom hT
-  rwa [torusCoordHom_eq_rootDiagUnit, hcb] at h
+  rwa [Timmesfeld.Tables.T1b.torusCoordHom_eq_rootDiagUnit', hcb] at h
 
 theorem compatDiagAutHom_mem_inner {q : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = q ^ 2) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ q)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2Lemma29
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L4
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2U4
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -49,11 +50,11 @@ theorem not_isPGroup_centralizer_of_normal {M : Type} [Group M] [Finite M] {E : 
         _ = x * l := by group
     exact ⟨⟨l, l.2, mem_centralizer_singleton_iff.mpr hc⟩, rfl⟩
   have hF := isPGroup_fixSub_zStarAut hσσ (Q81.isPGroup_quotient_of_surjective ψ hψs hP')
-  have hZE := fusionZStar_eq_center_of_pPrimeCore_eq_bot hO
+  have hZE := N36.fusionZStar_eq_center hO
   have hm' : Blueprint.LieModel (↥E ⧸ Open.fusionZStar ↥E) .PSL 4 3 1 ∨
       Blueprint.LieModel (↥E ⧸ Open.fusionZStar ↥E) .PSU 4 3 1 :=
-    hm.imp (GSThmB.OddQuot.lieModel_of_equiv (QuotientGroup.quotientMulEquivOfEq hZE).symm)
-      (GSThmB.OddQuot.lieModel_of_equiv (QuotientGroup.quotientMulEquivOfEq hZE).symm)
+    hm.imp (Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZE).symm)
+      (Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZE).symm)
   exact not_isPGroup_fixSub_of_lieModel hm' (zStarAut σ) (zStarAut_mul_self hσσ) hF
 
 end CFSG.ComponentClassification.CatLeafProof.Q81P2

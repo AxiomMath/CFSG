@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.B1MoreTenB
 public import CFSG.Quasithin.Background.B1MoreElevenB
 public import CFSG.Quasithin.Background.B1MoreElevenE
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -62,10 +65,10 @@ theorem le_sup_of_below (hV : ∀ v : V, v ^ 2 = 1) {G K A R : Subgroup (MulAut 
       exact absurd h3 (by decide)
   have hRodd : ∀ r ∈ R, Odd (orderOf r) := fun r hr => B19Aux.odd_orderOf_of_mem_fittingOf hO2 r (hRF hr)
   have hKAnR : K ⊔ A ≤ Subgroup.normalizer (R : Set (MulAut V)) :=
-    sup_le (le_normalizer_of_conj fun k hk r hr => hRn k (hKG hk) r hr)
-      (le_normalizer_of_conj fun a ha r hr => hRn a (hAG ha) r hr)
+    sup_le (LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun k hk r hr => hRn k (hKG hk) r hr)
+      (LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha r hr => hRn a (hAG ha) r hr)
   have hmul : ∀ h ∈ H, ∃ r ∈ R, ∃ y ∈ K ⊔ A, h = r * y := fun h hh =>
-    (B19Aux.mem_sup_iff_of_le_normalizer hKAnR).1 hh
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hKAnR).1 hh
   have hRnH : ∀ h ∈ H, ∀ r ∈ R, h * r * h⁻¹ ∈ R := fun h hh r hr => hRn h (hHG hh) r hr
   set Q := pCoreOf 2 H with hQdef
   have hQ2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
@@ -76,7 +79,7 @@ theorem le_sup_of_below (hV : ∀ v : V, v ^ 2 = 1) {G K A R : Subgroup (MulAut 
     have hQnK : ∀ q ∈ Q, ∀ k ∈ K, q * k * q⁻¹ ∈ K := fun q hq k hk =>
       (Subgroup.mem_normalizer_iff.mp (hKAnK (hQY hq)) k).mp hk
     have hKnQ : ∀ k ∈ K, ∀ q ∈ Q, k * q * k⁻¹ ∈ Q := fun k hk q hq =>
-      conj_mem_pCoreOf_gen (hKH hk) hq
+      EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (hKH hk) hq
     rcases hK with hq | h3
     · refine commute_of_normal_not_le hq hQnK hKnQ ?_
       intro hle
@@ -92,13 +95,13 @@ theorem le_sup_of_below (hV : ∀ v : V, v ^ 2 = 1) {G K A R : Subgroup (MulAut 
       obtain ⟨j, hj⟩ := hQ2 ⟨_, h2⟩
       have hj' : (q * k * q⁻¹ * k⁻¹) ^ 2 ^ j = 1 := congrArg Subtype.val hj
       have h3' : q * k * q⁻¹ * k⁻¹ = 1 :=
-        B19Aux.eq_one_of_odd_orderOf_of_pow (odd_orderOf_of_card_three h3 h1) hj'
+        eq_one_of_odd_orderOf (odd_orderOf_of_card_three h3 h1) hj'
       calc q * k = (q * k * q⁻¹ * k⁻¹) * (k * q) := by group
         _ = k * q := by rw [h3', one_mul]
   have hQR := pCoreOf_commute_of_odd_normal hRH hRnH hRodd
   have hKnR : K ≤ Subgroup.normalizer (R : Set (MulAut V)) := le_sup_left.trans hKAnR
   have hAnD : A ≤ Subgroup.normalizer ((R ⊔ K : Subgroup (MulAut V)) : Set (MulAut V)) :=
-    le_normalizer_of_conj fun a ha x hx =>
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha x hx =>
       conj_mem_sup_of_conj_mem hKnR (fun r hr => hRn a (hAG ha) r hr)
         (fun k hk => hAK a ha k hk) x hx
   have hHeq : H = (R ⊔ K) ⊔ A := (sup_assoc R K A).symm
@@ -131,7 +134,7 @@ theorem le_sup_of_below (hV : ∀ v : V, v ^ 2 = 1) {G K A R : Subgroup (MulAut 
     · apply hKne
       refine (Subgroup.eq_bot_iff_forall K).2 fun k hk => ?_
       obtain ⟨j, hj⟩ := hQ2 ⟨k, hKQ hk⟩
-      exact B19Aux.eq_one_of_odd_orderOf_of_pow (odd_orderOf_of_card_three h3 hk)
+      exact eq_one_of_odd_orderOf (odd_orderOf_of_card_three h3 hk)
         (congrArg Subtype.val hj)
   have hAnc : ¬ A ≤ centSub U := by
     intro hle
@@ -162,7 +165,7 @@ theorem le_sup_of_below (hV : ∀ v : V, v ^ 2 = 1) {G K A R : Subgroup (MulAut 
         refine (Subgroup.eq_bot_iff_forall _).2 fun k hk => ?_
         have hkQ : k ∈ Q := by rw [← hker]; exact ⟨hKH hk.1, hk.2⟩
         obtain ⟨j, hj⟩ := hQ2 ⟨k, hkQ⟩
-        exact B19Aux.eq_one_of_odd_orderOf_of_pow (odd_orderOf_of_card_three h3 hk.1)
+        exact eq_one_of_odd_orderOf (odd_orderOf_of_card_three h3 hk.1)
           (congrArg Subtype.val hj)
       rw [h2, Subgroup.card_bot, mul_one] at h1
       rw [h1, h3]
@@ -215,7 +218,7 @@ theorem le_sup_of_below (hV : ∀ v : V, v ^ 2 = 1) {G K A R : Subgroup (MulAut 
     rw [e]
     exact R.mul_mem hr (hRn k (hKG hk) r⁻¹ (R.inv_mem hr))
   obtain ⟨j, hj⟩ := hQ2 ⟨_, hcQ⟩
-  exact B19Aux.eq_one_of_odd_orderOf_of_pow (hRodd _ hcR) (congrArg Subtype.val hj)
+  exact eq_one_of_odd_orderOf (hRodd _ hcR) (congrArg Subtype.val hj)
 
 end Step
 

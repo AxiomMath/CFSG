@@ -86,30 +86,6 @@ theorem conj_eq_of_normalizes_image {M X : Type} [Group M] [Group X] (ψ : M →
     exact this.symm
   rw [e3, ← e2, hz]
 
-theorem neg_one_eq_commutator_sl2 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
-    ∃ A B : SL(2, F), ⁅A, B⁆ = (-1 : SL(2, F)) := by
-  have h3 : (3 : F) = 0 := by
-    have h : Nat.card F • (1 : F) = 0 := card_nsmul_eq_zero'
-    rw [hF] at h
-    simpa using h
-  obtain ⟨A, hA⟩ : ∃ A : SL(2, F), (A : Matrix (Fin 2) (Fin 2) F) = !![0, -1; 1, 0] :=
-    ⟨⟨_, by simp [Matrix.det_fin_two]⟩, rfl⟩
-  obtain ⟨B, hB⟩ : ∃ B : SL(2, F), (B : Matrix (Fin 2) (Fin 2) F) = !![1, 1; 1, -1] :=
-    ⟨⟨_, by simp [Matrix.det_fin_two]; linear_combination (-1 : F) * h3⟩, rfl⟩
-  have hAi : ((A⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![0, 1; -1, 0] := by
-    rw [Matrix.SpecialLinearGroup.coe_inv, hA, Matrix.adjugate_fin_two]
-    simp
-  have hBi : ((B⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![-1, -1; -1, 1] := by
-    rw [Matrix.SpecialLinearGroup.coe_inv, hB, Matrix.adjugate_fin_two]
-    simp
-  refine ⟨A, B, ?_⟩
-  apply Subtype.ext
-  rw [commutatorElement_def]
-  simp only [Matrix.SpecialLinearGroup.coe_mul, hA, hB, hAi, hBi, Matrix.SpecialLinearGroup.coe_neg,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.mul_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp <;> linear_combination (1 : F) * h3
-
 end Central
 
 section Kernel
@@ -134,24 +110,6 @@ theorem comp_injective_of_center_bot {G M X : Type} [Group G] [Group M] [Group X
   have hcz : c ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun h => (hcomm h).symm
   rw [hZ, Subgroup.mem_bot] at hcz
   exact hcz
-
-theorem center_sl3_eq_bot {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
-    Subgroup.center SL(3, F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  rw [Matrix.SpecialLinearGroup.mem_center_iff] at hA
-  obtain ⟨r, hr, hAr⟩ := hA
-  rw [Subgroup.mem_bot]
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F = 3 := by rw [← Nat.card_eq_fintype_card]; exact hF
-  have h1 : r ^ 3 = r := by rw [← hcard]; exact FiniteField.pow_card r
-  have hr3 : r ^ Fintype.card (Fin 3) = 1 := hr
-  simp only [Fintype.card_fin] at hr3
-  have hr1 : r = 1 := by rw [← h1]; exact hr3
-  subst hr1
-  apply Subtype.ext
-  rw [← hAr]
-  simp
 
 theorem center_su3_eq_bot {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
     (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f = 3) :
@@ -232,16 +190,6 @@ theorem unitary_centralizer_comm_of_injective {K : Type} [Field K] [Finite K] {p
 end Centralizer
 
 section Inj
-
-theorem injOn_of_natCard_map {M X : Type} [Group M] [Group X] [Finite M] (ψ : M →* X)
-    {R : Subgroup M} (h : Nat.card R = Nat.card (R.map ψ)) :
-    ∀ r ∈ R, ∀ s ∈ R, ψ r = ψ s → r = s := by
-  have hsurj : Function.Surjective (ψ.subgroupMap R) := ψ.subgroupMap_surjective R
-  have hbij : Function.Bijective (ψ.subgroupMap R) :=
-    hsurj.bijective_of_nat_card_le h.le
-  intro r hr s hs hrs
-  have := hbij.1 (a₁ := ⟨r, hr⟩) (a₂ := ⟨s, hs⟩) (Subtype.ext hrs)
-  exact congrArg Subtype.val this
 
 end Inj
 

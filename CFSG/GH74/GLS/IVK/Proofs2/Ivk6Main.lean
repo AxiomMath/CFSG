@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6KleinInn
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6Norm
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6CQ
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6Inv
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,7 +35,7 @@ theorem false_of_inner_involution (hF : L2Field F)
     have := hU.1
     exact CFSG.elemPow_eq_one_of_isElementaryAbelian a ha
   have hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
-    comm_of_sq_eq_one (hUsq a ha) (hUsq b hb) (hUsq _ (U.mul_mem ha hb))
+    EvenSporadicStandard.HNRecog.Section3.comm_of_sq_mul (hUsq a ha) (hUsq b hb) (hUsq _ (U.mul_mem ha hb))
   obtain ⟨s₀, rfl⟩ := hsI
   obtain ⟨z₀, rfl⟩ := hUinn hz
   set V₀ : Subgroup K := U.comap (MulAut.conj : K →* MulAut K) with hV₀
@@ -103,7 +105,7 @@ theorem eq_of_gammaAut_ne_top (hF : L2Field F)
   ·
     rcases hC w hwc with h | ⟨hwD, hw2⟩
     · exact hwU h
-    · obtain ⟨u, hu, -, -, hu1, -, -⟩ := CFSG.QuasithinUnique.Unc25Small.exists_two_nonid hU.2
+    · obtain ⟨u, hu, -, -, hu1, -, -⟩ := exists_two_nonid hU.2
       have huw : u * w = w * u := mem_centralizer_iff.1 hwc u hu
       have hu2 : u * u = 1 := by rw [← pow_two]; exact hUsq u hu
       have hwu2 : (w * u) ^ 2 = 1 := by

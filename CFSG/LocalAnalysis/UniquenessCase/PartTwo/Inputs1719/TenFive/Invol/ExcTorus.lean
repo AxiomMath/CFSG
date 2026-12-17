@@ -12,7 +12,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   (rootDiagUnit rootChar rootChar_add rootChar_nsmul_single)
-open CFSG.ClassicalInvolution.Balance (rootDiagAut_xPar rootChar_single_eq)
+open CFSG.ClassicalInvolution.Balance (rootDiagAut_xPar)
 
 
 theorem exists_rootDiag_inv_good {τ : Tag}
@@ -36,7 +36,7 @@ theorem exists_rootDiag_inv_good {τ : Tag}
       refine ⟨xPar (rootOperatorFamily .G2) ![1, 0] 1, ?_, ?_, ?_⟩
       · exact orderOf_xPar hp hγ1 one_ne_zero
       · have hrc : ((rootChar b ![1, 0] : Kˣ) : K) = -1 := by
-          rw [← hsingle1, rootChar_single_eq, hb0, Units.val_neg, Units.val_one]
+          rw [← hsingle1, RankThree.PartOne.KE.CTTorus.rootChar_single, hb0, Units.val_neg, Units.val_one]
         rw [rootDiagAut_xPar b hγ1 1, hrc, mul_one]
         exact (xPar_neg (F := rootOperatorFamily .G2) ![1, 0] 1).symm
       · exact (isSpecialGood_xPar_G2 hp hp2 hK h3 1).1
@@ -81,7 +81,7 @@ theorem exists_rootDiag_inv_good {τ : Tag}
     refine ⟨xPar (rootOperatorFamily τ) (Pi.single i 1) 1, ?_, ?_, ?_⟩
     · exact orderOf_xPar hp (isRoot_single τ i) one_ne_zero
     · have hc : ((b i : Kˣ) : K) * 1 = -1 := by rw [hbi']; simp
-      rw [rootDiagAut_xPar b (isRoot_single τ i) 1, rootChar_single_eq, hc]
+      rw [rootDiagAut_xPar b (isRoot_single τ i) 1, RankThree.PartOne.KE.CTTorus.rootChar_single, hc]
       exact (xPar_neg (F := rootOperatorFamily τ) (Pi.single i 1) 1).symm
     · exact isSpecialGood_xPar_single hτ hp hp2 hK h3 i 1
 

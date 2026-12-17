@@ -4,16 +4,14 @@ public import CFSG.Quasithin.Background.SzG11TwoG2Plumb
 public import CFSG.Quasithin.Background.SzG11TwoG2Point
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57G2Eq
 public import CFSG.Quasithin.Background.SzG11TwoG2Abs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
 namespace CFSG.Quasithin.G11.SzG11S
 
 open CFSG.Quasithin CFSG.Quasithin.SzG11NC CFSG.Quasithin.G11.SzG11S.Two
-
-theorem g2Two_card_gf4 : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
 
 theorem g2Two_main {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
     {B : LinearMap.BilinForm (ZMod 2) V} {Γ : Subgroup (GLV V)} {v₁ : V}
@@ -23,7 +21,7 @@ theorem g2Two_main {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
       ⁅CFSG.Open.quasithinG2 (GaloisField 2 2), CFSG.Open.quasithinG2 (GaloisField 2 2)⁆)
     (hex : ∃ x ∈ X, ∃ f ∈ endCommutant (normalClosure Γ L), ∃ v, x (f v) ≠ f (x v)) : False := by
   classical
-  have hK : Nat.card (GaloisField 2 2) = 4 := g2Two_card_gf4
+  have hK : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   obtain ⟨c, hc0, hc1, -⟩ := E4_cases hK (two_eq_zero_of_card_four hK)
   have hc : ⁅CFSG.Open.quasithinG2 (GaloisField 2 2), CFSG.Open.quasithinG2 (GaloisField 2 2)⁆ =
       CFSG.Quasithin.Explicit.cayleyGroup (GaloisField 2 2) := by
@@ -88,7 +86,7 @@ theorem g2Two_main {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
     refine ⟨fun u hu => ?_, fun v hv => ?_⟩
     · apply Θe.symm.injective
       rw [map_zero]
-      apply bilQ_left_nondeg
+      apply Harris.G2.eq_zero_of_bilQ
       intro w'
       have := hu (Θe w')
       rw [hJapp, AddEquiv.symm_apply_apply] at this

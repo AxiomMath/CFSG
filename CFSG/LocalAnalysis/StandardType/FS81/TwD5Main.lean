@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Mat
 public import CFSG.LocalAnalysis.StandardType.FS81.N7MainRecOut
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -49,7 +50,7 @@ private theorem diagonal_mul_self_of_isSign {k : ℕ} {s : Fin k → ZMod 3} (hs
     Matrix.diagonal s * Matrix.diagonal s = 1 := by
   rw [Matrix.diagonal_mul_diagonal]
   rw [show (fun i => s i * s i) = fun _ => 1 from
-    funext fun i => mul_self_of_isSign hs i, Matrix.diagonal_one]
+    funext fun i => IsSign.mul_self hs i, Matrix.diagonal_one]
 
 private theorem diagonal_conj_conj {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s)
     (A : Matrix (Fin k) (Fin k) (ZMod 3)) :
@@ -90,7 +91,7 @@ theorem acts_signed_iff (B : Basis3 G k) {s : Fin k → ZMod 3} (hs : IsSign s) 
     funext i
     rw [hD, hD]
     show s i * (s i * e i) = e i
-    rw [← mul_assoc, mul_self_of_isSign hs i, one_mul]
+    rw [← mul_assoc, IsSign.mul_self hs i, one_mul]
   constructor
   · intro hA j
     have h := (B.signed s hs).acts_vec hA (Matrix.diagonal s *ᵥ Pi.single j 1)
@@ -99,7 +100,7 @@ theorem acts_signed_iff (B : Basis3 G k) {s : Fin k → ZMod 3} (hs : IsSign s) 
       apply congrArg B.vec
       funext i
       rw [hD]
-      rw [← mul_assoc, mul_self_of_isSign hs i, one_mul]
+      rw [← mul_assoc, IsSign.mul_self hs i, one_mul]
     have hR : (B.signed s hs).vec (A *ᵥ (Matrix.diagonal s *ᵥ Pi.single j 1)) =
         B.vec ((Matrix.diagonal s * A * Matrix.diagonal s) *ᵥ Pi.single j 1) := by
       rw [B.vec_signed, hmul]
@@ -153,7 +154,7 @@ end Basis3
 private theorem prod_mul_self_of_isSign {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) :
     (∏ i, s i) * (∏ i, s i) = 1 := by
   rw [← Finset.prod_mul_distrib]
-  exact Finset.prod_eq_one fun i _ => mul_self_of_isSign hs i
+  exact Finset.prod_eq_one fun i _ => IsSign.mul_self hs i
 
 private theorem diagonal_conj_mem_evenAll0 {n : ℕ} {s : Fin (n + 1) → ZMod 3}
     (hs : IsSign s) {M : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)}

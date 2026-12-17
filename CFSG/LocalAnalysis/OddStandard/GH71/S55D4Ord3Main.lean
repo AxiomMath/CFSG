@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55D4Ord3Plus
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepHStmts
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55CrossParts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,8 +22,8 @@ theorem d4_ord3_of_alt {Y : Type} [Group Y] {r f : ℕ} (hr : r.Prime) (hr2 : r 
     (∃ E : Subgroup Y, E ≠ ⊥ ∧ IsPGroup r ↥E ∧ ∀ x ∈ E, b x ∈ E) ∨
       ∃ s : ℕ, HHObsAt 3 s Y b ∧ (s = 2 → NoR 2 Y) := by
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ :=
-    exists_mulEquiv_graphFixedRootGroup_card .D4 hr hf (twistedChevalleyModel_of_lieModel hm)
+    exists_mulEquiv_graphFixedRootGroup_card .D4 hr hf (GH74.GLS.IVK.Proofs2.Ivk47.twisted_of_lieModel_D4 hm)
   refine ord3_disj_of_alt (noR_two_of_lieModel_D4 hr hr2 hf hm) (ord3Alt_of_congr e ?_)
-  exact halt K hK σ hσ _ (by rw [orderOf_congr, hb])
+  exact halt K hK σ hσ _ (by rw [gdf_orderOf_congr, hb])
 
 end CFSG.OddStandard.GH71.S55

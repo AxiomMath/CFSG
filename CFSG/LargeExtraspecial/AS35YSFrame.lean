@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS35YRFrameX
 public import CFSG.LargeExtraspecial.AS35YRFrameE
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_zero_left {y : V} (hy : y ∈ F.Y P h.inU) :
   have hm := h.s₁_conj r hr
   refine ⟨F.s₁ * r * F.s₁⁻¹ * r⁻¹, mul_mem hm (inv_mem hr), ?_, ?_⟩
   · rw [Frame.tau_mul hU₁ (h.inU _ (inv_mem hr)),
-      Frame.tau_inv (h.inU r hr) (h.inU _ (inv_mem hr)), h₁c, add_self_YR]
+      Frame.tau_inv (h.inU r hr) (h.inU _ (inv_mem hr)), h₁c, f2_add_self]
   · rw [Frame.tau_mul hU₁ (h.inU _ (inv_mem hr)),
       Frame.tau_inv (h.inU r hr) (h.inU _ (inv_mem hr)), h₁c', hrc', hrc, zero_add, add_zero]
 
@@ -58,8 +60,8 @@ theorem tau_mem_Y {p : V ≃ₗ[ZMod 2] V} (hp : p ∈ P) :
   have hY₂ : F.tau p F.c' ∈ F.Y P h.inU := by
     refine ⟨F.s₂ * p * F.s₂⁻¹ * p⁻¹, mul_mem hm₂ (inv_mem hp), ?_, ?_⟩
     · rw [Frame.tau_mul hU₂ hpi, Frame.tau_inv hU hpi, h₂c,
-        add_comm (F.tau p F.c) (F.tau p F.c'), add_assoc, add_self_YR, add_zero]
-    · rw [Frame.tau_mul hU₂ hpi, Frame.tau_inv hU hpi, h₂c', add_self_YR]
+        add_comm (F.tau p F.c) (F.tau p F.c'), add_assoc, f2_add_self, add_zero]
+    · rw [Frame.tau_mul hU₂ hpi, Frame.tau_inv hU hpi, h₂c', f2_add_self]
   refine ⟨?_, hY₂⟩
   obtain ⟨hU₁, h₁c, h₁c'⟩ := Frame.tau_conj_s₁ hU
   have hm₁ := h.s₁_conj p hp
@@ -67,17 +69,17 @@ theorem tau_mem_Y {p : V ≃ₗ[ZMod 2] V} (hp : p ∈ P) :
   have hrP : r ∈ P := mul_mem hm₁ (inv_mem hp)
   have hrU := h.inU r hrP
   have hrc : F.tau r F.c = 0 := by
-    rw [hr, Frame.tau_mul hU₁ hpi, Frame.tau_inv hU hpi, h₁c, add_self_YR]
+    rw [hr, Frame.tau_mul hU₁ hpi, Frame.tau_inv hU hpi, h₁c, f2_add_self]
   have hrc' : F.tau r F.c' = F.tau p F.c := by
     rw [hr, Frame.tau_mul hU₁ hpi, Frame.tau_inv hU hpi, h₁c',
-      add_comm (F.tau p F.c') (F.tau p F.c), add_assoc, add_self_YR, add_zero]
+      add_comm (F.tau p F.c') (F.tau p F.c), add_assoc, f2_add_self, add_zero]
   obtain ⟨hU₃, h₃c, h₃c'⟩ := Frame.tau_conj_s₂ hrU
   have hm₃ := h.s₂_conj r hrP
   refine ⟨F.s₂ * r * F.s₂⁻¹ * r⁻¹, mul_mem hm₃ (inv_mem hrP), ?_, ?_⟩
   · rw [Frame.tau_mul hU₃ (h.inU _ (inv_mem hrP)), Frame.tau_inv hrU (h.inU _ (inv_mem hrP)),
       h₃c, hrc, hrc', zero_add, add_zero]
   · rw [Frame.tau_mul hU₃ (h.inU _ (inv_mem hrP)), Frame.tau_inv hrU (h.inU _ (inv_mem hrP)),
-      h₃c', add_self_YR]
+      h₃c', f2_add_self]
 
 theorem exists_tau_eq {y₁ y₂ : V} (hy₁ : y₁ ∈ F.Y P h.inU) (hy₂ : y₂ ∈ F.Y P h.inU) :
     ∃ p ∈ P, F.tau p F.c = y₁ ∧ F.tau p F.c' = y₂ := by
@@ -197,9 +199,9 @@ theorem card_le_of_inU (F : Frame q) {P : Subgroup (V ≃ₗ[ZMod 2] V)} [Finite
     have hpi := hU _ (inv_mem p.2)
     have hq : F.InU ((p : V ≃ₗ[ZMod 2] V)⁻¹ * p') := hU _ (mul_mem (inv_mem p.2) p'.2)
     have h1 : F.tau ((p : V ≃ₗ[ZMod 2] V)⁻¹ * p') F.c = 0 := by
-      rw [Frame.tau_mul hpi (hU _ p'.2), Frame.tau_inv (hU _ p.2) hpi, hc, add_self_YR]
+      rw [Frame.tau_mul hpi (hU _ p'.2), Frame.tau_inv (hU _ p.2) hpi, hc, f2_add_self]
     have h2 : F.tau ((p : V ≃ₗ[ZMod 2] V)⁻¹ * p') F.c' = 0 := by
-      rw [Frame.tau_mul hpi (hU _ p'.2), Frame.tau_inv (hU _ p.2) hpi, hc', add_self_YR]
+      rw [Frame.tau_mul hpi (hU _ p'.2), Frame.tau_inv (hU _ p.2) hpi, hc', f2_add_self]
     rcases Frame.eq_one_or_eq_t hq h1 h2 with h3 | h3
     · left
       calc (p' : V ≃ₗ[ZMod 2] V) = p * ((p : V ≃ₗ[ZMod 2] V)⁻¹ * p') := by group

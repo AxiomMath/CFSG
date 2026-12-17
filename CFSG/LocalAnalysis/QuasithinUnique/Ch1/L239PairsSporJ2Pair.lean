@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ2Check
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporGoodE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,15 +14,15 @@ open scoped Pointwise
 theorem j2_localPair :
     LocalPair XJ := by
   classical
-  obtain ⟨hs0len, hs0sort, hs01, hs0gen, hs0pow⟩ := s0_facts
-  obtain ⟨hA1len, hZ2len, hA2len, ha2gen, ha2cl⟩ := a_facts
-  obtain ⟨hK1len, hK1sort, hK1nrm, hK1fix⟩ := k1_facts
-  obtain ⟨hr1, hr1len, hr1sort⟩ := orb1_facts
-  obtain ⟨hK2len, hK2sort, hK2nrm, hK2fix⟩ := k2_facts
-  obtain ⟨hr2, hr2len, hr2sort⟩ := orb2_facts
-  obtain ⟨hQ1len, hQ1sort, hQ1K, hQ11, hQ1mul, hQ1nrm, hQ1pow, hQ1cent, hQ1E⟩ := q1_facts
-  obtain ⟨hQ2sort, hQ2K, hQ21, hQ2mul, hQ2nrm, hQ2pow, hQ2cent, hQ2A3, hQ2r⟩ := q2_facts
-  obtain ⟨hgenmem, hwA, hwB⟩ := gen_facts
+  obtain ⟨hs0len, hs0sort, hs01, hs0gen, hs0pow⟩ := KD.LQT.C4091.s0_facts
+  obtain ⟨hA1len, hZ2len, hA2len, ha2gen, ha2cl⟩ := KD.LQT.C4091.a_facts
+  obtain ⟨hK1len, hK1sort, hK1nrm, hK1fix⟩ := KD.LQT.C4091.k1_facts
+  obtain ⟨hr1, hr1len, hr1sort⟩ := KD.LQT.C4091.orb1_facts
+  obtain ⟨hK2len, hK2sort, hK2nrm, hK2fix⟩ := KD.LQT.C4091.k2_facts
+  obtain ⟨hr2, hr2len, hr2sort⟩ := KD.LQT.C4091.orb2_facts
+  obtain ⟨hQ1len, hQ1sort, hQ1K, hQ11, hQ1mul, hQ1nrm, hQ1pow, hQ1cent, hQ1E⟩ := KD.LQT.C4091.q1_facts
+  obtain ⟨hQ2sort, hQ2K, hQ21, hQ2mul, hQ2nrm, hQ2pow, hQ2cent, hQ2A3, hQ2r⟩ := KD.LQT.C4091.q2_facts
+  obtain ⟨hgenmem, hwA, hwB⟩ := KD.LQT.C4091.gen_facts
   have hsub0 := closureListH_subset tabX tabX_eq hkey s0gen 40
   have hS0nd : S0X.Nodup := nodup_of_strictAsc enc S0X hs0sort
   have hS0gen' : ∀ x ∈ S0X, ∀ g ∈ s0gen, x * g ∈ S0X := fun x hx g hg =>

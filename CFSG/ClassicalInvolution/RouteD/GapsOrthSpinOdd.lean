@@ -15,7 +15,7 @@ open CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.Assemb
 open CFSG.ClassicalInvolution.Models.OrthogonalPairs (Frame IsFundamental)
 open CFSG.ClassicalInvolution.Generic (Commutes conjSub fundamentalSubgroups modelUniv
   FundamentalSingleClass)
-open CFSG.ClassicalInvolution.ModelFacts (map_conj_map map_longSL2_range La_range_eq_map_conj)
+open CFSG.ClassicalInvolution.ModelFacts (map_longSL2_range La_range_eq_map_conj)
 open scoped MatrixGroups
 
 variable {p f : ℕ} [Fact p.Prime]
@@ -71,7 +71,7 @@ theorem map_mem_fundSet_odd (hm3 : 3 ≤ m)
         (MulAut.conj (spinAction (quadOdd m (GaloisField p f)) g)).toMonoidHom := by
     show (((CFSG.LieType.CurtisTits.rankOne (oddDatum m (GaloisField p f)).rootGroup k₀).map
       (MulAut.conj g).toMonoidHom).map (spinAction (quadOdd m (GaloisField p f)))) = _
-    rw [map_conj_map, hR₀eq]
+    rw [k330c_map_conj_map, hR₀eq]
     exact congrArg (Subgroup.map _) hfr
   rw [key]
   exact ⟨_, IsFundamental.conj hg (IsFundamental.of_frame _)⟩
@@ -113,7 +113,7 @@ theorem exists_map_eq_odd (hm3 : 3 ≤ m) (hodd : Odd (Nat.card (GaloisField p f
     (oddDatum m (GaloisField p f)).rootGroup k₀), RouteD.conjSub_mem_fundamentalSubgroups hR₀ x, ?_⟩
   show (((CFSG.LieType.CurtisTits.rankOne (oddDatum m (GaloisField p f)).rootGroup k₀).map
       (MulAut.conj x).toMonoidHom).map (spinAction (quadOdd m (GaloisField p f)))) = _
-  rw [map_conj_map, hR₀eq, La_range_eq_map_conj hx]
+  rw [k330c_map_conj_map, hR₀eq, La_range_eq_map_conj hx]
   exact congrArg (Subgroup.map _) hfr
 
 end DictOdd

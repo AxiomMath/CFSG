@@ -46,7 +46,7 @@ theorem factorization_card_statedSp_three {F : Type} [Field F] [Finite F] {r : �
     rw [CFSG.HardMathSupport.Timmesfeld.LinearRank.factorization_pow_sub_one hr hr2 hq hdvd
       (by norm_num : 6 ≠ 0), Nat.factorization_eq_zero_of_not_dvd hn6, add_zero]
   have h9 : (Nat.card F ^ 9).factorization r = 0 := by
-    rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+    rw [Nat.factorization_pow, smul_apply, smul_eq_mul,
       Nat.factorization_eq_zero_of_not_dvd hnq, mul_zero]
   have hne2 : Nat.card F ^ 2 - 1 ≠ 0 := by
     have : 1 < Nat.card F ^ 2 := Nat.one_lt_pow (a := Nat.card F) (n := 2) (by omega) hq
@@ -63,9 +63,9 @@ theorem factorization_card_statedSp_three {F : Type} [Field F] [Finite F] {r : �
   rw [show (3 : ℕ) ^ 2 = 9 by norm_num, show 2 * 1 = 2 by norm_num,
     show 2 * 2 = 4 by norm_num, show 2 * 3 = 6 by norm_num]
   rw [Nat.factorization_mul (pow_ne_zero _ hqne)
-    (mul_ne_zero hne2 (mul_ne_zero hne4 hne6)), Finsupp.add_apply]
-  rw [Nat.factorization_mul hne2 (mul_ne_zero hne4 hne6), Finsupp.add_apply,
-    Nat.factorization_mul hne4 hne6, Finsupp.add_apply]
+    (mul_ne_zero hne2 (mul_ne_zero hne4 hne6)), add_apply]
+  rw [Nat.factorization_mul hne2 (mul_ne_zero hne4 hne6), add_apply,
+    Nat.factorization_mul hne4 hne6, add_apply]
   rw [h9, h2, h4, h6]
   ring
 
@@ -137,9 +137,9 @@ private theorem exists_sylow_closure_sp6 {F : Type} [Field F] [Finite F] {r : �
     rw [hcardD, ← pow_mul, Nat.mul_comm]
   have hDpg : IsPGroup r (Subgroup.closure S) := IsPGroup.of_card (n := 3 * a) hcardD'
   have hrpow : (r ^ a).factorization r = a := by
-    rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, hr.factorization_self, mul_one]
+    rw [Nat.factorization_pow, smul_apply, smul_eq_mul, hr.factorization_self, mul_one]
   have hDfac : (Nat.card (Subgroup.closure S)).factorization r = 3 * a := by
-    rw [hcardD, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, hrpow]
+    rw [hcardD, Nat.factorization_pow, smul_apply, smul_eq_mul, hrpow]
   have hfac : (Nat.card (StatedSp 3 F)).factorization r =
       (Nat.card (Subgroup.closure S)).factorization r := by
     rw [factorization_card_statedSp_three hr hr2 hr5 hrd, hDfac]
@@ -341,7 +341,7 @@ theorem k_RankThreeCentTorus_sp6 :
   have hr2 : r ≠ 2 := by omega
   have hrdvd' : r ∣ Nat.card F - 1 := by rw [hq]; exact hrdvd
   have hpdvd' : p ∣ Nat.card F + 1 := by rw [hq]; exact hpdvd
-  have hmod : Nat.card F % 3 = 2 := by rw [hq]; exact CFSG.two_pow_mod_three_of_odd hf
+  have hmod : Nat.card F % 3 = 2 := by rw [hq]; exact GLTheoremA.T123C.two_pow_mod_three hf
   have : Fact r.Prime := ⟨hr⟩
   obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) r (by rwa [Nat.card_units])
   obtain ⟨g, hgsym, hgord⟩ :=

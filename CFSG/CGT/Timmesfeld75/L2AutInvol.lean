@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.L2Aut
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -43,10 +44,10 @@ theorem aiv_of_involution [CharP F 2] {g : SL(2, F)} {σ : F ≃+* F}
     rw [map_one, map_one, mul_one] at h1
     exact CharTwo.sq_injective (by simpa using h1)
   have h11 : h 1 1 = 1 := by
-    have hd := sl2_det h
+    have hd := det_two h
     rw [h01, h00] at hd
     linear_combination hd
-  have hh1 : h = 1 := sl2_ext (by rw [h00, one_apply_00]) (by rw [h01, one_apply_01])
+  have hh1 : h = 1 := SL_ext_entries (by rw [h00, one_apply_00]) (by rw [h01, one_apply_01])
     (by rw [h10, one_apply_10]) (by rw [h11, one_apply_11])
   refine ⟨hh1, fun s => ?_⟩
   have h1 := hsq s
@@ -118,11 +119,11 @@ theorem aiv_exists_sl2FieldAut_eq_mul {σ : F ≃+* F} (hσ : σ ≠ RingEquiv.r
     have h1 := congrArg (fun x : SL(2, F) => x 1 1) hτ
     simpa only [sl2FieldAut_apply_11, inv_apply_11] using h1
   obtain ⟨x, y, z, w, hdet, hx, hy, hz, hw⟩ :=
-    aiv_exists_entries hσ hσσ (sl2_det g) e00 e11 e01 e10
+    aiv_exists_entries hσ hσσ (det_two g) e00 e11 e01 e10
   obtain ⟨k, k00, k01, k10, k11⟩ : ∃ k : SL(2, F), k 0 0 = x ∧ k 0 1 = y ∧ k 1 0 = z ∧
       k 1 1 = w :=
     ⟨⟨!![x, y; z, w], by rw [Matrix.det_fin_two_of]; exact hdet⟩, rfl, rfl, rfl, rfl⟩
-  refine ⟨k, sl2_ext ?_ ?_ ?_ ?_⟩
+  refine ⟨k, SL_ext_entries ?_ ?_ ?_ ?_⟩
   · rw [sl2FieldAut_apply_00, mul_apply_00, k00, k01]
     exact hx
   · rw [sl2FieldAut_apply_01, mul_apply_01, k00, k01]

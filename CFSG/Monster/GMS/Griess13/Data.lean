@@ -605,3 +605,23 @@ end SLP
     List G := (parseSLP slpWordsAB).eval [n1, n2, g]
 
 end CFSG.Monster.GMS.Griess13.Co1Data
+
+end
+
+namespace CertificateChecks.KernelG13
+open CFSG.Monster.GMS.Griess13.Co1Data
+open scoped Matrix
+set_option maxRecDepth 100000
+
+public theorem freePos_lt : ∀ j : Fin 8, freePos.getD j.val 0 < 576 := by decide
+
+end CertificateChecks.KernelG13
+
+namespace CertificateChecks.KernelG13
+open CFSG.Monster.GMS.Griess13.Co1Data
+open scoped Matrix
+set_option maxRecDepth 100000
+
+public theorem freePos_surj : ∀ a ∈ freePos, ∃ j : Fin 8, freePos.getD j.val 0 = a := by decide
+
+end CertificateChecks.KernelG13

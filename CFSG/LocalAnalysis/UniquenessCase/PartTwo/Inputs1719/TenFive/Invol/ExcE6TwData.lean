@@ -11,9 +11,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LieType.Chevalley.ToralSign
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 
-private lemma ne_of_list_ne {α β : Fin Tag.E6.rank → ℤ}
-    (h : List.ofFn α ≠ List.ofFn β) : α ≠ β := fun e => h (by rw [e])
-
 private lemma wordElt_nil_smul_E6 (v : Fin Tag.E6.rank → ℤ) :
     wordElt Tag.E6 ([] : List (Fin Tag.E6.rank)) • v = v := by
   rw [ToralSign.wordElt, List.reverse_nil, CoxeterSystem.wordProd_nil, one_smul]
@@ -105,10 +102,10 @@ private lemma exists_inv_good_E6tw_twist_of_mask {K k : Type} [Field K] [Finite 
     exact rootsCommute_of_list (by decide) (by decide) (by decide)
   · rw [hθα]
     exact rootsCommute_of_list (by decide) (by decide) (by decide)
-  · refine ⟨ne_of_list_ne (by decide), ne_of_list_ne (by decide), ?_⟩
+  · refine ⟨ComponentClassification.RankTwoExceptional.E6Sec8.ne_of_ofFn (by decide), ComponentClassification.RankTwoExceptional.E6Sec8.ne_of_ofFn (by decide), ?_⟩
     exact isRoot_iff_mem_artifactRoots.2 (by decide)
   · rw [hθα, hθβ]
-    refine ⟨ne_of_list_ne (by decide), ne_of_list_ne (by decide), ?_⟩
+    refine ⟨ComponentClassification.RankTwoExceptional.E6Sec8.ne_of_ofFn (by decide), ComponentClassification.RankTwoExceptional.E6Sec8.ne_of_ofFn (by decide), ?_⟩
     exact isRoot_iff_mem_artifactRoots.2 (by decide)
   · intro γ hγ
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hγ

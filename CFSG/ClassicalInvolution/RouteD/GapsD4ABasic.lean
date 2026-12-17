@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.Amalgam
 public import CFSG.ClassicalInvolution.RouteD.GapsPerfect
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearAction
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,17 +20,6 @@ theorem coe_transvection_eq {n : ℕ} {i j : Fin n} (hij : i ≠ j) (c : F) :
     ((Matrix.SpecialLinearGroup.transvection hij c : SL(n, F)) : Matrix (Fin n) (Fin n) F) =
       1 + Matrix.single i j c := by
   rw [Matrix.SpecialLinearGroup.transvection_coe]
-
-theorem transvection_inv_eq {n : ℕ} {i j : Fin n} (hij : i ≠ j) (c : F) :
-    (Matrix.SpecialLinearGroup.transvection hij c : SL(n, F))⁻¹ =
-      Matrix.SpecialLinearGroup.transvection hij (-c) := by
-  refine inv_eq_of_mul_eq_one_right (Subtype.ext ?_)
-  have h0 : Matrix.single i j c * Matrix.single i j (-c) = 0 :=
-    Matrix.single_mul_single_of_ne c i j i hij.symm (-c)
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_transvection_eq, coe_transvection_eq]
-  simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, h0, add_zero]
-  rw [add_assoc 1, ← Matrix.single_add, add_neg_cancel, Matrix.single_zero, add_zero]
-  rfl
 
 theorem coe_transvection_inv_eq {n : ℕ} {i j : Fin n} (hij : i ≠ j) (c : F) :
     (((Matrix.SpecialLinearGroup.transvection hij c : SL(n, F))⁻¹ : SL(n, F)) :
@@ -399,10 +390,6 @@ theorem exists_eq_smul_transpose {n : ℕ} (hn : 2 ≤ n) (α : SL(n, F) →* SL
   calc G = G * (Gi.transpose * G.transpose) := by rw [hT1, Matrix.mul_one]
     _ = H * G.transpose := by rw [hH, Matrix.mul_assoc]
     _ = c • G.transpose := by rw [hc, Matrix.smul_mul, Matrix.one_mul]
-
-theorem det_ne_zero_of_gl {n : ℕ} (g : GL (Fin n) F) :
-    (g : Matrix (Fin n) (Fin n) F).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det (g : Matrix (Fin n) (Fin n) F)).mp g.isUnit).ne_zero
 
 theorem eq_neg_transpose_of_graph_block {n : ℕ} (g : GL (Fin n) F) {i j : Fin n} (c : F)
     (hgc : (g : Matrix (Fin n) (Fin n) F) = c • (g : Matrix (Fin n) (Fin n) F)ᵀ)

@@ -245,7 +245,7 @@ theorem layer_ne_bot_of_normal_simple {Y W : Subgroup G} (hWY : W ≤ Y)
     (h3 : 3 ∣ Nat.card W) : GLAPLayer 3 Y ≠ ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hO : GLAPPrimeCore 3 ↥W = ⊥ := pPrimeCore_eq_bot_of_simple h3
-  have hq : CFSG.Open.IsQuasisimple ↥W := isQuasisimple_of_simple_nonabelian hna
+  have hq : CFSG.Open.IsQuasisimple ↥W := RankThree.GF2n.Tim79a.bar_isQuasisimple hna
   have hWq : CFSG.Open.IsQuasisimple (↥W ⧸ GLAPPrimeCore 3 ↥W) :=
     hq.of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot)
   obtain ⟨hD, -, -⟩ := glaPLayer_of_isQuasisimple (p := 3) hWq
@@ -256,7 +256,7 @@ theorem layer_ne_bot_of_normal_simple {Y W : Subgroup G} (hWY : W ≤ Y)
     unfold GLAPLayer
     exact le_sSup hDY
   rw [hbot, le_bot_iff] at hle
-  have hnt : Nontrivial ↥(barX 3 W (GLAPLayer 3 W)) := isQuasisimple_nontrivial hD.2.2.1.2.2
+  have hnt : Nontrivial ↥(barX 3 W (GLAPLayer 3 W)) := ComponentClassification.Quasisimple.nontrivial hD.2.2.1.2.2
   rw [hle] at hnt
   have hb : barX 3 W ⊥ = ⊥ := by
     unfold barX

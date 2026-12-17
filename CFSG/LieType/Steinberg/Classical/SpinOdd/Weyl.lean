@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.Classical.SpinOdd.Basic
 public import CFSG.LieType.Steinberg.Classical.SpinFrame.Weyl
 public import CFSG.LieType.Steinberg.PartB
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
 
 public noncomputable section
 
@@ -25,37 +27,19 @@ theorem cast_sgnAt (k m : Fin n) : ((sgnAt k m : ℤ) : K) = longWeylSign k m :=
   unfold sgnAt longWeylSign
   split_ifs <;> simp
 
-theorem longWeylBool_true_false' (i j m : Fin n) (r : Bool) :
-    longWeylBool i j true false m r = r := by
-  cases r <;> simp [longWeylBool]
-
-theorem single_comp_swap' (a p q : Fin n) (x : ℤ) :
-    Pi.single a x ∘ Equiv.swap p q = Pi.single (Equiv.swap p q a) x := by
-  rw [Pi.single_comp_equiv, Equiv.symm_swap]
-
-theorem sgn_mul_single (k i : Fin n) (s : Bool) (a : Fin n) :
-    (if a = k then -1 else 1) * (Pi.single i (boolSign s) : Fin n → ℤ) a =
-      (Pi.single i (boolSign (shortWeylBool k i s)) : Fin n → ℤ) a := by
-  by_cases ha : a = i
-  · subst ha
-    by_cases hk : a = k
-    · simp [shortWeylBool, hk]
-    · simp [shortWeylBool, hk]
-  · simp [ha]
-
 theorem toStdB_reflection_long_of_lt {k : Fin n} (hk : k.val + 1 < n) {γ : Fin n → ℤ}
     {i j : Fin n} {s t : Bool}
     (h : toStdB n γ = Pi.single i (boolSign s) + Pi.single j (boolSign t)) :
     toStdB n (reflection (cartanB n) k γ) =
       Pi.single (Equiv.swap k ⟨k.val + 1, hk⟩ i) (boolSign s) +
         Pi.single (Equiv.swap k ⟨k.val + 1, hk⟩ j) (boolSign t) := by
-  rw [toStdB_reflection_of_lt n hk, h, Pi.add_comp, single_comp_swap', single_comp_swap']
+  rw [toStdB_reflection_of_lt n hk, h, Pi.add_comp, single_comp_swap, single_comp_swap]
 
 theorem toStdB_reflection_short_of_lt {k : Fin n} (hk : k.val + 1 < n) {γ : Fin n → ℤ}
     {i : Fin n} {s : Bool} (h : toStdB n γ = Pi.single i (boolSign s)) :
     toStdB n (reflection (cartanB n) k γ) =
       Pi.single (Equiv.swap k ⟨k.val + 1, hk⟩ i) (boolSign s) := by
-  rw [toStdB_reflection_of_lt n hk, h, single_comp_swap']
+  rw [toStdB_reflection_of_lt n hk, h, single_comp_swap]
 
 theorem toStdB_reflection_long_of_not_lt {k : Fin n} (hk : ¬k.val + 1 < n) {γ : Fin n → ℤ}
     {i j : Fin n} {s t : Bool}
@@ -83,11 +67,11 @@ theorem weylB_conj_x (k : Fin n) {β : Fin n → ℤ} (hβ : β ∈ roots (isFin
     · set π := Equiv.swap k ⟨k.val + 1, hk⟩
       have hij' : π i ≠ π j := π.injective.ne hij
       refine ⟨repSign (π i) (π j) s t * repSign i j s t * sgnAt k i * sgnAt k j,
-        sign_mul_sign_eq (sign_mul_sign_eq (sign_mul_sign_eq (repSign_eq_one_or_eq_neg_one _ _ _ _)
+        sign_mul_sign (sign_mul_sign (sign_mul_sign (repSign_eq_one_or_eq_neg_one _ _ _ _)
           (repSign_eq_one_or_eq_neg_one _ _ _ _)) (sgnAt_eq_one_or_eq_neg_one _ _))
           (sgnAt_eq_one_or_eq_neg_one _ _), fun u => ?_⟩
-      rw [x_eq_long hij h, weylB_conj_longRoot_of_lt K hk hij, longWeylBool_true_false',
-        longWeylBool_true_false', x_eq_long hij' (toStdB_reflection_long_of_lt hk h),
+      rw [x_eq_long hij h, weylB_conj_longRoot_of_lt K hk hij, OddCT.longWeylBool_true_false,
+        OddCT.longWeylBool_true_false, x_eq_long hij' (toStdB_reflection_long_of_lt hk h),
         ← cast_sgnAt, ← cast_sgnAt]
       congr 2
       push_cast
@@ -95,7 +79,7 @@ theorem weylB_conj_x (k : Fin n) {β : Fin n → ℤ} (hβ : β ∈ roots (isFin
       linear_combination (-(repSign i j s t : K) * sgnAt k i * sgnAt k j * u) * hr
     · refine ⟨repSign i j (shortWeylBool k i s) (shortWeylBool k j t) * repSign i j s t *
         sgnAt k i * sgnAt k j,
-        sign_mul_sign_eq (sign_mul_sign_eq (sign_mul_sign_eq (repSign_eq_one_or_eq_neg_one _ _ _ _)
+        sign_mul_sign (sign_mul_sign (sign_mul_sign (repSign_eq_one_or_eq_neg_one _ _ _ _)
           (repSign_eq_one_or_eq_neg_one _ _ _ _)) (sgnAt_eq_one_or_eq_neg_one _ _))
           (sgnAt_eq_one_or_eq_neg_one _ _), fun u => ?_⟩
       rw [x_eq_long hij h, weylB_conj_longRoot_of_not_lt K hk hij,
@@ -106,13 +90,13 @@ theorem weylB_conj_x (k : Fin n) {β : Fin n → ℤ} (hβ : β ∈ roots (isFin
       linear_combination (-(repSign i j s t : K) * sgnAt k i * sgnAt k j * u) * hr
   · by_cases hk : k.val + 1 < n
     · refine ⟨sgnAt k i, sgnAt_eq_one_or_eq_neg_one _ _, fun u => ?_⟩
-      rw [x_eq_short h, weylB_conj_shortRoot_of_lt K hk, longWeylBool_true_false',
+      rw [x_eq_short h, weylB_conj_shortRoot_of_lt K hk, OddCT.longWeylBool_true_false,
         x_eq_short (toStdB_reflection_short_of_lt hk h), ← cast_sgnAt]
       congr 2
       ring
     · refine ⟨-(boolSign (shortWeylBool k i s) * sgnAt k i * boolSign s),
         by
-          rcases sign_mul_sign_eq (sign_mul_sign_eq (boolSign_eq_one_or_eq_neg_one _)
+          rcases sign_mul_sign (sign_mul_sign (boolSign_eq_one_or_eq_neg_one _)
             (sgnAt_eq_one_or_eq_neg_one k i)) (boolSign_eq_one_or_eq_neg_one s) with h' | h' <;>
             rw [h'] <;> simp, fun u => ?_⟩
       rw [x_eq_short h, weylB_conj_shortRoot_of_not_lt K hk,

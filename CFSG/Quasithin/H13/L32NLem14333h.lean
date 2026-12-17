@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14333g
 public import CFSG.Quasithin.H13.L32NLem14333f
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,12 +23,6 @@ theorem inf_pCoreOf_LT {L T : Subgroup G} {l : G} (hl : l ∈ L) (hlO : l ∈ pC
     ((pCoreOf_isPGroup 2 _).to_le inf_le_right) ⟨hl, hlO⟩
   exact fun k hk => Subgroup.inf_normalizer_le_normalizer_inf
     ⟨Subgroup.le_normalizer hk, le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hk)⟩
-
-omit [Finite G] in
-theorem comm_mul_eq (t l₁ l₂ : G) :
-    t * (l₁ * l₂) * t⁻¹ * (l₁ * l₂)⁻¹ =
-      (t * l₁ * t⁻¹ * l₁⁻¹) * (l₁ * (t * l₂ * t⁻¹ * l₂⁻¹) * l₁⁻¹) := by
-  group
 
 namespace Ctx
 
@@ -69,7 +65,7 @@ theorem cocycle_V (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V)) (f 
     rw [natAct3_apply] at h1
     have e : conjAct V ⟨l, D'.hnorm l.2⟩ ⟨v, hv⟩ = ⟨(l : G) * v * (l : G)⁻¹,
         (Subgroup.mem_normalizer_iff.mp (D'.hnorm l.2) v).mp hv⟩ :=
-      Subtype.ext (conjAct_coe_apply V _ _)
+      Subtype.ext (AutOn.coe_conjAct_apply V _ _)
     rw [e] at h1
     rw [h1]
     rfl
@@ -156,7 +152,7 @@ theorem comm_mem_P (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V)) {t
     Subgroup.mem_centralizer_iff.mpr fun p hp => (htP p hp).symm⟩
   have hLN : L ⊔ T ≤ Subgroup.normalizer (N : Set G) := fun y hy =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hy,
-      normalizer_le_normalizer_centralizer'' _
+      normalizer_le_centralizer_normalizer _
         ((sup_le (le_normalizer_pCoreOf 2 L)
           (c.T_le_normL.trans (normalizer_le_normalizer_pCoreOf 2 L))) hy)⟩
   have h1 : l * t⁻¹ * l⁻¹ ∈ N :=

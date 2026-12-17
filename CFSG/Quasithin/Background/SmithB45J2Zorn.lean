@@ -252,7 +252,7 @@ theorem zornHom_j2Img (i : ℕ) : zornHom (j2Img i) = if i = 0 then j2EquivA els
   split <;> rfl
 
 theorem j2Γ₀_eq : j2Γ₀ = Subgroup.closure {j2EquivA, j2EquivB} := by
-  have h2 : Sporadic.j2Presentation.generatorCount = 2 := generatorCount_eq
+  have h2 : Sporadic.j2Presentation.generatorCount = 2 := TauCeti.Sporadic.j2Presentation_generatorCount
   rw [j2Γ₀, MonoidHom.range_eq_map, ← PresentedGroup.closure_range_of, MonoidHom.map_closure]
   congr 1
   ext g

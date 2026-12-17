@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneRestSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -33,10 +37,10 @@ theorem ggLe_sup_inf_of_noCentral {K R Y : Subgroup G} (hRK : R ≤ K) (hR2 : Is
   have hQ₁N : Q₁ ≤ N := Subgroup.map_subtype_le _
   have hQ₁K : Q₁ ≤ K := hQ₁N.trans inf_le_left
   have hKC : K ≤ Subgroup.normalizer (C : Set G) := fun k hk =>
-    mem_normalizer_centralizer (Subgroup.le_normalizer hk)
+    mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hk)
   have hYC : Y ≤ Subgroup.normalizer (C : Set G) :=
     hY.trans (sup_le (hQ₁K.trans hKC) Subgroup.le_normalizer)
-  have hNQ₁ : N ≤ Subgroup.normalizer (Q₁ : Set G) := fun n hn => mem_normalizer_pCoreOf hn
+  have hNQ₁ : N ≤ Subgroup.normalizer (Q₁ : Set G) := fun n hn => ggMem_normalizer_pCoreOf hn
   have hRN : R ≤ N := le_inf hRK Subgroup.le_normalizer
   have hRQ₁ : R ≤ Q₁ := ggLe_pCoreOf_two hRN (fun n hn => (Subgroup.mem_inf.mp hn).2) hR2
   have hBA : Q₁ ⊓ (Y ⊔ C) ≤ Y ⊓ Q₁ := by
@@ -44,10 +48,10 @@ theorem ggLe_sup_inf_of_noCentral {K R Y : Subgroup G} (hRK : R ≤ K) (hR2 : Is
       ⟨(Subgroup.mem_inf.mp ha).2, Subgroup.mem_sup_left (Subgroup.mem_inf.mp ha).1⟩)
       inf_le_left ?_ ?_ ?_
     · intro n hn
-      exact mem_normalizer_inf (hNY hn) (hNQ₁ hn)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hNY hn) (hNQ₁ hn)
     · intro n hn
-      exact mem_normalizer_inf (hNQ₁ hn)
-        (ggMem_normalizer_sup (hNY hn) (hKC (Subgroup.mem_inf.mp hn).1))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hNQ₁ hn)
+        (mem_normalizer_sup_of_mem (hNY hn) (hKC (Subgroup.mem_inf.mp hn).1))
     · refine Subgroup.commutator_le.mpr fun b hb n hn => ?_
       obtain ⟨hbQ, hbYC⟩ := Subgroup.mem_inf.mp hb
       have hbYC' : b ∈ ((Y ⊔ C : Subgroup G) : Set G) := hbYC
@@ -60,7 +64,7 @@ theorem ggLe_sup_inf_of_noCentral {K R Y : Subgroup G} (hRK : R ≤ K) (hR2 : Is
         calc y * c * n * (y * c)⁻¹ * n⁻¹ = y * (c * n) * c⁻¹ * y⁻¹ * n⁻¹ := by group
           _ = y * (n * c) * c⁻¹ * y⁻¹ * n⁻¹ := by rw [hcn]
           _ = y * (n * y⁻¹ * n⁻¹) := by group
-      refine Subgroup.mem_inf.mpr ⟨?_, ggCommutatorElement_mem_left hbQ (hNQ₁ hn)⟩
+      refine Subgroup.mem_inf.mpr ⟨?_, comm_mem_of_normalizer hbQ (hNQ₁ hn)⟩
       rw [heq]
       exact Y.mul_mem hy ((Subgroup.mem_normalizer_iff.mp (hNY hn) _).mp (Y.inv_mem hy))
   intro y hy
@@ -106,21 +110,21 @@ theorem GGSixCtxV2.perD_of_inner (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) {R 
   have hRN₀ : R ≤ ggG0 p B x L D J ⊓ Subgroup.normalizer (R : Set G) :=
     le_inf (hRJ.trans h.le_ggG0) Subgroup.le_normalizer
   have hRS : R ≤ ggSR p B x L D J R :=
-    le_inf hRP fun r hr => mem_normalizer_pCoreOf (hRN₀ hr)
+    le_inf hRP fun r hr => ggMem_normalizer_pCoreOf (hRN₀ hr)
   have hRd : R ≤ Subgroup.centralizer {d} := (hRJ.trans (h.le_ggG0_inf hd)).trans inf_le_right
   have hNY : ggKd p B x L D J d ⊓ Subgroup.normalizer (R : Set G) ≤
       Subgroup.normalizer ((ggSR p B x L D J R ⊓ Subgroup.centralizer {d} : Subgroup G) :
         Set G) := by
     intro m hm
     obtain ⟨hmK, hmR⟩ := Subgroup.mem_inf.mp hm
-    have hmP : m ∈ Subgroup.normalizer (ggPR R : Set G) := mem_normalizer_pCoreOf hmR
+    have hmP : m ∈ Subgroup.normalizer (ggPR R : Set G) := ggMem_normalizer_pCoreOf hmR
     have hmN₀ : m ∈ ggG0 p B x L D J ⊓ Subgroup.normalizer (R : Set G) :=
       Subgroup.mem_inf.mpr ⟨h.ggKd_le_ggG0 hd hmK, hmR⟩
     have hmQ : m ∈ Subgroup.normalizer (ggQR p B x L D J R : Set G) :=
-      mem_normalizer_pCoreOf hmN₀
+      ggMem_normalizer_pCoreOf hmN₀
     have hmS : m ∈ Subgroup.normalizer (ggSR p B x L D J R : Set G) :=
-      mem_normalizer_inf hmP (Subgroup.le_normalizer hmQ)
-    exact mem_normalizer_inf hmS (Subgroup.le_normalizer (h.ggKd_le_centralizer hd hmK))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmP (Subgroup.le_normalizer hmQ)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmS (Subgroup.le_normalizer (h.ggKd_le_centralizer hd hmK))
   exact (ggLe_sup_inf_of_noCentral hRK hR2 (le_inf hRS hRd) hNY hP1 hP2).trans
     (sup_le_sup (inf_le_inf_right _ inf_le_left) (inf_le_inf_right _ inf_le_left))
 

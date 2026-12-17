@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.PrimewiseLayerFieldEliminationSupport
 public import CFSG.CharacterTheory.Wreathed.ConfinedOddCoreStructure
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -68,7 +72,7 @@ theorem torusCore_le_oddCore_of_nine [Finite G] (n : ℕ) (hn : 2 ≤ n) (S : Sy
     have hstruct := sylow_and_base_four_group_centralizer_structure n hn S e
     have hodd := hstruct.oddCore_odd
     rw [hstruct.four_coordinates] at hodd
-    exact odd_orderOf_of_mem hodd hk
+    exact ABGTheoremB.odd_orderOf_of_mem hodd hk
   have hcomm : Ψ.symm (centralizerOddCoreMap n S e kN) *
       Ψ.symm (centralizerOddCoreMap n S e yN) =
         Ψ.symm (centralizerOddCoreMap n S e yN) * Ψ.symm (centralizerOddCoreMap n S e kN) := by
@@ -132,7 +136,7 @@ theorem swap_centralizes_fixed_core
           modelY (centralizerOddCoreSylow n hn S e) (centralizerOddCoreCoordinates n hn S e) :=
       Subgroup.mem_map_of_mem _ (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
     rw [← ActualCentralizerSemilinear.actual_quotient_sylow_inter_layer hnonab n hn S e hfour,
-      ActualCentralizerSemilinear.actual_quotient_wreath_value] at h1
+      centralizerOddCoreModelHom_apply] at h1
     exact h1.2
   have hd' : d ∈ ((((CFSG.layer (centralizerOddCoreQuotient n S e)).comap
       (centralizerOddCoreMap n S e) : Subgroup (involutionCentralizer n S e)) :
@@ -155,7 +159,7 @@ theorem swap_centralizes_fixed_core
     have h1 : (⟨r ^ 2 ^ k, R.pow_mem hr _⟩ : R) ∈ Subgroup.center R := hER hrE
     have h2 : Commute (r ^ 2 ^ k) r₀ :=
       (congrArg Subtype.val ((Subgroup.mem_center_iff.mp h1) ⟨r₀, hr₀⟩)).symm
-    have hodd := odd_orderOf_of_mem (centralizerOddCore_card_odd n S e) hr
+    have hodd := ABGTheoremB.odd_orderOf_of_mem (centralizerOddCore_card_odd n S e) hr
     obtain ⟨u, hu⟩ := exists_pow_eq_self_of_coprime
       (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd) : Nat.Coprime (2 ^ k) (orderOf r))
     rw [← hu]
@@ -239,7 +243,7 @@ theorem lift_inter_oddCore_eq_bot_of_nine
   have hA₀bot : ∀ u ∈ A₀, u = 1 := by
     intro u hu
     have hau : a * u * a⁻¹ ∈ torusCore n S e :=
-      ambientOddCore_conj_mem _ (normalizer_le_normalizer_centralizer _ haT)
+      ambientOddCore_conj_mem _ (normalizer_le_centralizer_normalizer _ haT)
         (torusFixedCore_le_torusCore n S e hu)
     exact fixed_core_malnormal n S e hconf hwA haodd hwa haN hu ⟨hC₀R hau, ambientOddCore_le _ hau⟩
   set E := J ⊓ centralizerOddCore n S e with hEdef
@@ -297,7 +301,7 @@ theorem lift_inter_oddCore_eq_bot_of_nine
       (((sN ^ 2) ^ (2 ^ (n - 2)) : involutionCentralizer n S e) : G)
     rw [SubgroupClass.coe_pow, SubgroupClass.coe_pow, hsN, centralizerModelHom_coe, y_eq, ← pow_mul,
       show 2 * 2 ^ (n - 2) = 2 ^ n / 2 by
-        rw [← pow_succ', show n - 2 + 1 = n - 1 by omega, wreathed_two_pow_div_two n (by omega)]]
+        rw [← pow_succ', show n - 2 + 1 = n - 1 by omega, half_two_pow_eq n (by omega)]]
   have hgy : g * (⟨wreathModelHom S e (Original.x2 (2 ^ n)), y_mem_involutionCentralizer n hn S e⟩ :
       involutionCentralizer n S e) =
         (⟨wreathModelHom S e (Original.x2 (2 ^ n)), y_mem_involutionCentralizer n hn S e⟩ :

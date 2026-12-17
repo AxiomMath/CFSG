@@ -7,6 +7,7 @@ public import CFSG.GH74.E2.CompCertsJ2
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
 import all CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -14,59 +15,11 @@ namespace CFSG.GH74.Uniqueness.SU.K.R3
 
 open CFSG CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
-theorem isElemAbelian_two_of_sq {G : Type*} [Group G] (E : Subgroup G)
-    (h : ∀ x ∈ E, x ^ 2 = 1) : Open.IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, h⟩
-  apply Subtype.ext
-  have ha := h a a.2
-  have hb := h b b.2
-  have hab := h (a * b) (E.mul_mem a.2 b.2)
-  change (a : G) * b = b * a
-  have e1 : (a : G)⁻¹ = a := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact ha)
-  have e2 : (b : G)⁻¹ = b := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hb)
-  have e3 : ((a : G) * b)⁻¹ = (a : G) * b :=
-    inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hab)
-  rw [← e3, mul_inv_rev, e1, e2]
-
 theorem fourFix_of_E16 {K G : Type} [Group K] [Finite K] [Group G] (e : K ≃* G) (E : Subgroup G)
     (hE : Open.IsElemAbelian 2 E) (hc : Nat.card E = 16) : FourFix K := by
   have : Finite G := Finite.of_equiv K e.toEquiv
   exact FourFix.of_mulEquiv e.symm
     (FourFix.of_four_le_twoRank (four_le_twoRank_of_card_sixteen E hE hc))
-
-theorem exists_isElemAbelian_of_commuting_involutions {G : Type*} [Group G] {r : ℕ}
-    (u : Fin r → G) (hsq : ∀ i, u i * u i = 1) (hcomm : ∀ i j, u i * u j = u j * u i)
-    (hker : ∀ a : Fin r → Fin 2, a ≠ 0 → (List.ofFn fun i => u i ^ (a i : ℕ)).prod ≠ 1) :
-    ∃ E : Subgroup G, Open.IsElemAbelian 2 E ∧ Nat.card E = 2 ^ r := by
-  obtain ⟨f, hf⟩ := GH74.Filter.exists_injective_of_commuting_involutions u
-    (fun i => by rw [sq]; exact hsq i) (fun i j => hcomm i j) hker
-  refine exists_isElemAbelian_of_injective (p := 2) (A := Fin r → Multiplicative (ZMod 2))
-    (fun a b => mul_comm a b) (fun a => ?_) (GH74.Filter.card_pi_zmod_two r) f hf
-  funext i
-  rw [Pi.pow_apply, Pi.one_apply]
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  generalize Multiplicative.toAdd (a i) = z
-  revert z
-  decide
-
-theorem exists_isElemAbelian_units_two {R' : Type*} [Monoid R'] (S : Submonoid R') {r : ℕ}
-    (x : Fin r → R') (hxS : ∀ i, x i ∈ S) (hsq : ∀ i, x i * x i = 1)
-    (hcomm : ∀ i j, x i * x j = x j * x i)
-    (hker : ∀ a : Fin r → Fin 2, a ≠ 0 → (List.ofFn fun i => x i ^ (a i : ℕ)).prod ≠ 1) :
-    ∃ E : Subgroup Sˣ, Open.IsElemAbelian 2 E ∧ Nat.card E = 2 ^ r := by
-  have h2 : ∀ i, (⟨x i, hxS i⟩ : S) ^ 2 = 1 := fun i => Subtype.ext (by simpa [sq] using hsq i)
-  let u : Fin r → Sˣ := fun i => Units.ofPowEqOne _ 2 (h2 i) (by norm_num)
-  let f : Sˣ →* R' := S.subtype.comp (Units.coeHom S)
-  have hf : ∀ i (n : ℕ), f (u i ^ n) = x i ^ n := fun i n => by
-    rw [map_pow]
-    rfl
-  refine exists_isElemAbelian_of_commuting_involutions u (fun i => ?_)
-    (fun i j => Units.ext (Subtype.ext (hcomm i j))) (fun a ha h => hker a ha ?_)
-  · have := Units.pow_ofPowEqOne (h2 i) (by norm_num : 2 ≠ 0)
-    rwa [sq] at this
-  · have := congrArg f h
-    rwa [map_list_prod, List.map_ofFn, map_one, Function.comp_def, funext fun i => hf i _] at this
 
 @[expose] def opDst : Op → ℕ
   | .mul _ _ k => k
@@ -82,16 +35,13 @@ theorem step_getElem!_of_ne (O : Ops M V) (R : Array M) (op : Op) {k : ℕ} (hk 
   | mul i j l =>
     have hne' : l ≠ k := hne
     simp only [Ops.step, Array.set!]
-    rw [OpsSpec.getElem!_setIfInBounds_of_lt hk]
+    rw [getElem!_setIfInBounds_of_lt' hk]
     simp [hne']
   | pow e i l =>
     have hne' : l ≠ k := hne
     simp only [Ops.step, Array.set!]
-    rw [OpsSpec.getElem!_setIfInBounds_of_lt hk]
+    rw [getElem!_setIfInBounds_of_lt' hk]
     simp [hne']
-
-theorem step_size (O : Ops M V) (R : Array M) (op : Op) : (O.step R op).size = R.size := by
-  cases op <;> simp [Ops.step, Array.set!]
 
 theorem run_getElem!_of_ne (O : Ops M V) (prog : List Op) : ∀ (R : Array M) {k : ℕ},
     k < R.size → (∀ op ∈ prog, opDst op ≠ k) → (O.run prog R)[k]! = R[k]! := by
@@ -157,7 +107,7 @@ theorem exists_isElemAbelian_of_secCheck_one (Sp : OpsSpec O p d)
     · have := Sp.toMat_eq (Sp.mul_wf wX wX) hTok.1 h2
       rwa [Sp.toMat_mul wX wX, hT1] at this
   rw [← List.length_map (f := fun r => R[r]!)]
-  refine exists_isElemAbelian_units_two S (fun i : Fin xs.length => Sp.toMat xs[i])
+  refine RankThree.PartTwo.Sec21.Item21Early2Proof.elemAbelian_units_two S (fun i : Fin xs.length => Sp.toMat xs[i])
     (fun i => (hxs _ (List.getElem_mem i.isLt)).2)
     (fun i => hsq _ (List.getElem_mem i.isLt)) (fun i j => ?_)
     (fun a ha => (Sp.ne_of_kerModOK hTok.1 hw' hker a ha).1)
@@ -196,7 +146,7 @@ theorem exists_E16_M22 :
   have hsq := CFSG.GH74.KGroups.sqOneCheck_sound CFSG.GH74.KGroups.M22.QE
     CFSG.GH74.KGroups.M22.QE_ok CFSG.GH74.KGroups.M22.QE_sq
   refine ⟨CFSG.GH74.KGroups.M22.QE.originalSubgroup.subgroupOf NativeSporadic.M22, ?_, ?_⟩
-  · refine isElemAbelian_two_of_sq _ fun x hx => ?_
+  · refine RankThree.GF2n.Smith81.S81Z.isElemAbelian_of_sq _ fun x hx => ?_
     have := hsq x hx
     exact Subtype.ext (by simpa using this)
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
@@ -213,7 +163,7 @@ theorem exists_E16_J3 :
   obtain ⟨e, hsq, hcomm, hker, hconj⟩ := CFSG.GH74.KGroups.J3.exists_e_J3
   have hE := CFSG.GH74.KGroups.exists_E16 (G := NativeSporadic.J3) e hsq hcomm hker hconj
   obtain ⟨E, hEcard, hE2, -, -⟩ := hE
-  exact ⟨E, isElemAbelian_two_of_sq E hE2, hEcard⟩
+  exact ⟨E, RankThree.GF2n.Smith81.S81Z.isElemAbelian_of_sq E hE2, hEcard⟩
 
 theorem famSp_J3 : FamSp .J3 := by
   intro K _ _ ⟨e⟩
@@ -223,7 +173,7 @@ theorem famSp_J3 : FamSp .J3 := by
 theorem exists_E16_J2 :
     ∃ E : Subgroup NativeSporadic.J2, Open.IsElemAbelian 2 E ∧ Nat.card E = 16 := by
   obtain ⟨E, hE, hc⟩ := exists_isElemAbelian_of_secCheck_seed (specP 5 14) CFSG.GH74.E2.j2Sec
-    CFSG.GH74.E2.j2Sec_check (by decide) (by decide)
+    Certificates.certificate5006 (by decide) (by decide)
   exact ⟨E, hE, hc.trans (by decide)⟩
 
 theorem famSp_J2 : FamSp .J2 := by

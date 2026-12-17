@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.Open
   ∀ a ∈ Y, ∀ b ∈ Y, a ^ 3 = 1 → b ^ 3 = 1 → a * b = b * a → a ≠ 1 → b ∈ Subgroup.zpowers a
 
 variable {M : Type*} [Group M]
-
-theorem orderOf_eq_three {a : M} (ha : a ^ 3 = 1) (ha1 : a ≠ 1) : orderOf a = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime ha ha1
 
 theorem exists_elemAbelian_nine [Finite M] {a b : M} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
     (hab : a * b = b * a) (ha1 : a ≠ 1) (hba : b ∉ Subgroup.zpowers a) :

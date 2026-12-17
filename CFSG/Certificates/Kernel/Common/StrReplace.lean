@@ -2,6 +2,7 @@ module
 
 public import Init
 import all Init.Data.String.Search
+import all Init.Data.String.Slice.Pattern
 import all Init.Data.String.Slice
 import all Init.Data.String.Basic
 

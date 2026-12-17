@@ -1,12 +1,14 @@
 module
 
 public import CFSG.Sporadic.Co2Schreier.Arrays
-public import CFSG.Sporadic.Schreier.Co3OrbitTCheck
 public meta import CFSG.Sporadic.Co2Schreier.Arrays
-public meta import CFSG.Sporadic.Schreier.Co3OrbitTCheck
 public meta import CFSG.Certificates.InvariantMerge
 public import CFSG.Certificates.InvariantMerge
 public import Std.Data.HashMap
+public import CFSG.Sporadic.Schreier.Co3OrbitTCheckInputs
+public meta import CFSG.Sporadic.Schreier.Co3OrbitTCheckInputs
+public import CFSG.Sporadic.Schreier.Co3StabItInputs
+public meta import CFSG.Sporadic.Schreier.Co3StabItInputs
 
 public section
 

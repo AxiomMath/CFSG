@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSix
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,23 +13,6 @@ open CFSG.Assembly
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_centralizer {S : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (S : Set G)) :
-    x ∈ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  have key : ∀ y ∈ Subgroup.normalizer (S : Set G), ∀ c ∈ Subgroup.centralizer (S : Set G),
-      y * c * y⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro y hy c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hs' : y⁻¹ * s * y ∈ S := (Subgroup.mem_normalizer_iff''.mp hy s).mp hs
-    have := hc _ hs'
-    calc s * (y * c * y⁻¹) = y * ((y⁻¹ * s * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * s * y)) * y⁻¹ := by rw [this]
-      _ = y * c * y⁻¹ * s := by group
-  refine Subgroup.mem_normalizer_iff.mpr fun c => ⟨key x hx c, fun hc => ?_⟩
-  have := key x⁻¹ (Subgroup.inv_mem _ hx) _ hc
-  simpa [mul_assoc] using this
 
 theorem not_dvd_card_of_isCyclic_of_mem_normalizer [Finite G] {p : ℕ} [hp : Fact p.Prime]
     {N Y : Subgroup G} {x : G} (hx : orderOf x = p) (hxN : x ∉ N)
@@ -93,17 +77,6 @@ theorem not_dvd_card_of_isCyclic_of_mem_normalizer [Finite G] {p : ℕ} [hp : Fa
   rw [← Subgroup.card_mul_index (S : Subgroup N), hScard, one_mul]
   exact S.not_dvd_index
 
-theorem mem_normalizer_pCoreOf {p : ℕ} {H : Subgroup G} {n : G} (hn : n ∈ H) :
-    n ∈ Subgroup.normalizer (pCoreOf p H : Set G) := by
-  have key : ∀ m ∈ H, ∀ h ∈ pCoreOf p H, m * h * m⁻¹ ∈ pCoreOf p H := by
-    intro m hm h hh
-    obtain ⟨h', hh', rfl⟩ := Subgroup.mem_map.mp hh
-    refine Subgroup.mem_map.mpr ⟨⟨m, hm⟩ * h' * ⟨m, hm⟩⁻¹, ?_, rfl⟩
-    exact (Dichotomy.CentralizerContainment.pCore_normal_assembly p H).conj_mem h' hh' _
-  refine Subgroup.mem_normalizer_iff.mpr fun h => ⟨key n hn h, fun hh => ?_⟩
-  have := key n⁻¹ (H.inv_mem hn) _ hh
-  simpa [mul_assoc] using this
-
 end Group
 
 section Ctx
@@ -145,7 +118,7 @@ theorem not_dvd_card_centralizer_ggG0 (hctx : GGSixCtx p B Bs x L D J) :
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.mp (hS.2.2.2.1.1 hl)
-  exact not_dvd_card_of_isCyclic_of_mem_normalizer hox hxc (mem_normalizer_centralizer hxn)
+  exact not_dvd_card_of_isCyclic_of_mem_normalizer hox hxc (mem_normalizer_centralizer_of_mem hxn)
     (Subgroup.centralizer_le (fun l hl => (le_sup_left : L ≤ ggG0 p B x L D J) hl)) hxCL
     hS.2.2.2.2
 
@@ -182,7 +155,7 @@ theorem centralizer_ggG0_eq_bot (hctx : GGSixCtx p B Bs x L D J)
   have hcen : ∀ c ∈ Subgroup.centralizer (J : Set G), c ∈ Nn := fun c hc =>
     Subgroup.centralizer_le_normalizer (T' : Set G) (Subgroup.centralizer_le hT'J hc)
   have hDQ : D ≤ Subgroup.normalizer (Q : Set G) := fun d hd =>
-    mem_normalizer_pCoreOf (hcen d (hDJ hd))
+    ggMem_normalizer_pCoreOf (hcen d (hDJ hd))
   have hcop : Nat.Coprime p (Nat.card Q) := by
     rw [hk]
     exact Nat.Coprime.pow_right k ((Nat.coprime_primes hp.1 Nat.prime_two).mpr hp.2.1)
@@ -200,13 +173,13 @@ theorem centralizer_ggG0_eq_bot (hctx : GGSixCtx p B Bs x L D J)
     intro q hq
     have hw1 : q * c * q⁻¹ * c⁻¹ ∈ Q := by
       have h1 : c * q⁻¹ * c⁻¹ ∈ Q :=
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_pCoreOf (hXN hc)) q⁻¹).mp
+        (Subgroup.mem_normalizer_iff.mp (ggMem_normalizer_pCoreOf (hXN hc)) q⁻¹).mp
           (Q.inv_mem hq)
       have := Q.mul_mem hq h1
       simpa [mul_assoc] using this
     have hw2 : q * c * q⁻¹ * c⁻¹ ∈ X := by
       have h1 : q * c * q⁻¹ ∈ X :=
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer (hQM hq)) c).mp hc
+        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem (hQM hq)) c).mp hc
       exact X.mul_mem h1 (X.inv_mem hc)
     have hw : q * c * q⁻¹ * c⁻¹ = 1 := by
       have := Subgroup.mem_inf.mpr ⟨hw1, hw2⟩

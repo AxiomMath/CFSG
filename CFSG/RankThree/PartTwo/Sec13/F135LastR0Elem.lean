@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofTools
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,42 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Sec13
-
-theorem exists_odd_pow_two {G : Type*} [Group G] [Finite G] (t : G) :
-    ∃ m : ℕ, Odd m ∧ ∃ n : ℕ, (t ^ m) ^ 2 ^ n = 1 := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos t).ne'
-  refine ⟨m, hm, k, ?_⟩
-  rw [← pow_mul, mul_comm m, ← hkm, pow_orderOf_eq_one]
-
-theorem pow_conj_inv_of_odd {G : Type*} [Group G] {t c : G} (htc : t * c * t⁻¹ = c⁻¹) {m : ℕ}
-    (hm : Odd m) : t ^ m * c * (t ^ m)⁻¹ = c⁻¹ := by
-  have h1 : t * c = c⁻¹ * t := by
-    calc t * c = (t * c * t⁻¹) * t := by group
-      _ = c⁻¹ * t := by rw [htc]
-  have h4 : t * c⁻¹ * t⁻¹ = c := by
-    calc t * c⁻¹ * t⁻¹ = (t * c * t⁻¹)⁻¹ := by group
-      _ = c := by rw [htc, inv_inv]
-  have h3 : t * c⁻¹ = c * t := by
-    calc t * c⁻¹ = (t * c⁻¹ * t⁻¹) * t := by group
-      _ = c * t := by rw [h4]
-  have hcomm : Commute (t ^ 2) c := by
-    show t ^ 2 * c = c * t ^ 2
-    calc t ^ 2 * c = t * (t * c) := by rw [pow_two, mul_assoc]
-      _ = t * (c⁻¹ * t) := by rw [h1]
-      _ = (t * c⁻¹) * t := by group
-      _ = (c * t) * t := by rw [h3]
-      _ = c * t ^ 2 := by rw [pow_two, mul_assoc]
-  obtain ⟨k, rfl⟩ := hm
-  have hs : Commute (t ^ (2 * k)) c := by
-    rw [pow_mul]
-    exact hcomm.pow_left k
-  have hs' : t ^ (2 * k) * c⁻¹ = c⁻¹ * t ^ (2 * k) := hs.inv_right.eq
-  rw [pow_succ, mul_inv_rev]
-  calc t ^ (2 * k) * t * c * (t⁻¹ * (t ^ (2 * k))⁻¹)
-      = t ^ (2 * k) * (t * c * t⁻¹) * (t ^ (2 * k))⁻¹ := by simp only [mul_assoc]
-    _ = t ^ (2 * k) * c⁻¹ * (t ^ (2 * k))⁻¹ := by rw [htc]
-    _ = c⁻¹ * t ^ (2 * k) * (t ^ (2 * k))⁻¹ := by rw [hs']
-    _ = c⁻¹ := mul_inv_cancel_right _ _
 
 theorem inf_theta_eq_bot {G : Type*} [Group G] [Finite G] {L Q : Subgroup G} (hQ : IsPGroup 3 Q) :
     Q ⊓ inSubgroup (aschbacherSolvableCore 3) L = ⊥ := by
@@ -95,7 +60,7 @@ theorem le_centralizer_of_isPGroup_three {G : Type*} [Group G] {Q : Subgroup G} 
     obtain ⟨k, hk⟩ := hQ ⟨q, hq⟩
     have hqk : q ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hodd : Odd (3 ^ k) := Odd.pow (by decide)
-    have hconj := pow_conj_inv_of_odd hinv hodd
+    have hconj := pow_odd_inverts hinv hodd
     rw [hqk, one_mul, inv_one, mul_one] at hconj
     have hcc : c * c = 1 := by
       calc c * c = c * c⁻¹ := by rw [← hconj]

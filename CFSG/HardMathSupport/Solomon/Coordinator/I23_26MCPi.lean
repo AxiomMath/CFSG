@@ -12,21 +12,6 @@ open scoped commutatorElement
 
 variable {Y : Type*} [Group Y] [Finite Y] {K E : Subgroup Y}
 
-theorem mc_exists_noncomm {Q : Type*} [Group Q] (hq : CFSG.Open.IsQuasisimple Q) :
-    ∃ u v : Q, u * v ≠ v * u := by
-  by_contra h
-  push Not at h
-  have hc : Subgroup.center Q = ⊤ :=
-    eq_top_iff.2 fun x _ => Subgroup.mem_center_iff.2 fun y => h y x
-  have := hq.2.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [QuotientGroup.eq]
-  rw [hc]
-  exact Subgroup.mem_top _
-
 @[expose] def mcPi (K E : Subgroup Y) : Subgroup Y :=
   ⨆ (e : Y) (_ : e ∈ E), GLBConj e K
 
@@ -123,11 +108,11 @@ theorem mc_hmax (hK : IsComponentOf K ⊤) {e : Y} (he : e ∈ E) (N : Subgroup 
     intro m u hm hu
     exact ⟨hN'conj u (mc_le_pi he hu) m hm.1,
       (GLBConj e K).mul_mem ((GLBConj e K).mul_mem hu hm.2) ((GLBConj e K).inv_mem hu)⟩
-  rcases mc_normal_le_center_or_top hKe.2.2 M0 with hc | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKe.2.2 M0 with hc | htop
   · left
     refine le_antisymm (fun n hn => ?_) hAN
     rw [mem_mcA]
-    have hperf : ⁅GLBConj e K, GLBConj e K⁆ = GLBConj e K := mc_commutator_eq_of_qs hKe.2.2
+    have hperf : ⁅GLBConj e K, GLBConj e K⁆ = GLBConj e K := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hKe.2.2
     have hnorm : ∀ u ∈ GLBConj e K, (n : Y)⁻¹ * u * n ∈ GLBConj e K := by
       intro u hu
       have := Subgroup.mem_normalizer_iff.1
@@ -167,7 +152,7 @@ theorem mc_hnab (hK : IsComponentOf K ⊤) {e : Y} (he : e ∈ E) :
     ¬ ⁅(⊤ : Subgroup ↥(mcPi K E)), (⊤ : Subgroup ↥(mcPi K E))⁆ ≤ mcA K E e := by
   intro h
   have hKe := mc_isComponentOf_gLBConj hK e
-  have hperf := mc_commutator_eq_of_qs hKe.2.2
+  have hperf := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hKe.2.2
   have hle : ⁅GLBConj e K, GLBConj e K⁆ ≤ Subgroup.centralizer (GLBConj e K : Set Y) := by
     rw [Subgroup.commutator_le]
     intro u hu v hv
@@ -177,7 +162,7 @@ theorem mc_hnab (hK : IsComponentOf K ⊤) {e : Y} (he : e ∈ E) :
     rw [mem_mcA] at this
     exact Subgroup.mem_centralizer_iff.2 fun y hy => this y hy
   rw [hperf] at hle
-  obtain ⟨u, v, huv⟩ := mc_exists_noncomm hKe.2.2
+  obtain ⟨u, v, huv⟩ := b3Lie_exists_noncomm_of_isQuasisimple hKe.2.2
   exact huv (Subtype.ext (Subgroup.mem_centralizer_iff.1 (hle v.2) u.1 u.2))
 
 end CFSG.HardMathSupport.Solomon.Coordinator

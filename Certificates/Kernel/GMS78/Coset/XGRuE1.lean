@@ -8,7 +8,6 @@ public import CFSG.Certificates.Kernel.Bounds.XGRuE1.T1vW1
 public import CFSG.Certificates.Kernel.Bounds.XGRuE1.T1vW2
 public import CFSG.Certificates.Kernel.Bounds.XGRuE1.T1vW3
 import Certificates.Kernel.Bounds.Assemble
-import CFSG.Certificates.Kernel.Bounds.XGRuE1.All
 import CFSG.Certificates.Kernel.Bounds.XGRuE1.T1vK000
 import CFSG.Certificates.Kernel.Bounds.XGRuE1.T1vK001
 import CFSG.Certificates.Kernel.Bounds.XGRuE1.T1vK002

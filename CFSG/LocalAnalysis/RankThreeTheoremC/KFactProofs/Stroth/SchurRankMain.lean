@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SchurRankLie
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.List
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.ListLie
 import CFSG.Models.Transport
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,9 +17,8 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SchurRank
 open CFSG.Assembly.LowTwoRank
 open CFSG.Open (GriessAllModelsStatement)
 open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (center_dvd_table)
-open GL83.I243.CoverList (isQuasisimple_of_open false_of_cyclic card_center_dvd_alternating
-  card_center_dvd_sporadic sporadicMultiplierOrder_dvd_twelve exists_lieModel_spec
-  eq_three_of_dvd_twelve)
+open GL83.I243.CoverList (false_of_cyclic card_center_dvd_alternating card_center_dvd_sporadic
+  exists_lieModel_spec)
 
 theorem schurMultiplierRankFact_of_tables (hGA : GriessAllModelsStatement)
     (hAlt : CFSG.ComponentClassification.SolAltLit.SchurAlternatingMultiplierInput)
@@ -25,7 +26,7 @@ theorem schurMultiplierRankFact_of_tables (hGA : GriessAllModelsStatement)
     SchurMultiplierRankFact := by
   intro p hp hp5 L _ _ hq ⟨i, ⟨e⟩⟩ hpZ
   have hp2 : p ≠ 2 := by omega
-  have hq' := isQuasisimple_of_open hq
+  have hq' := Quasithin.E2.isQuasisimple_of_open hq
   have hperf : Group.IsPerfect L := ⟨hq.1⟩
   have hp12 : ¬ p ∣ 12 := fun h => by have := eq_three_of_dvd_twelve hp hp2 h; omega
   cases i with
@@ -36,7 +37,7 @@ theorem schurMultiplierRankFact_of_tables (hGA : GriessAllModelsStatement)
     split_ifs at h <;> exact hp12 (h.trans (by norm_num))
   | sporadic s =>
     exact (hp12 (hpZ.trans ((card_center_dvd_sporadic hSpor hq' e).trans
-      (sporadicMultiplierOrder_dvd_twelve s)))).elim
+      (RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultiplierOrder_dvd_twelve s)))).elim
   | lie d =>
     obtain ⟨t, n, r, f, hm, -, -, -, -⟩ := exists_lieModel_spec d
     have h := hpZ.trans (center_dvd_table hGA hq' e hm)

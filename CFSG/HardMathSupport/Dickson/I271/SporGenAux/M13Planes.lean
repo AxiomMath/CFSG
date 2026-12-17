@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.M13Act
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteenCensus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -71,11 +74,11 @@ theorem heis_sylow [Finite G] (hg13 : g ^ 13 = 1) (hd13 : d ^ 13 = 1) (hc13 : c 
     orderOf_eq_prime hd13 fun h => hdc (h ▸ Subgroup.one_mem _)
   have hdN : Subgroup.zpowers d ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem' fun n hn => ?_
+    refine mem_normalizer_of_forall fun n hn => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
     rw [← (hcd'.zpow_left k).eq, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers c k
-  have hA := card_sup_of_le_normalizer hdN (inf_eq_bot_of_not_mem hdo hdc)
+  have hA := OddTranspositions.PartThree.Nine.card_sup_eq_mul hdN (inf_eq_bot_of_not_mem hdo hdc)
   rw [Nat.card_zpowers, Nat.card_zpowers, hdo, hco] at hA
   set A := Subgroup.zpowers d ⊔ Subgroup.zpowers c with hAdef
   have hAset := Subgroup.coe_mul_of_left_le_normalizer_right _ _ hdN
@@ -108,13 +111,13 @@ theorem heis_sylow [Finite G] (hg13 : g ^ 13 = 1) (hd13 : d ^ 13 = 1) (hc13 : c 
   have hgd := gd_conj hcg hcd hdg hc13
   have hgN : Subgroup.zpowers g ≤ Subgroup.normalizer (A : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem' fun a ha => ?_
+    refine mem_normalizer_of_forall fun a ha => ?_
     obtain ⟨i, j, rfl⟩ := hAform a ha
     have e1 : g * (d ^ i * c ^ j) * g⁻¹ = (g * d * g⁻¹) ^ i * (g * c * g⁻¹) ^ j := by
       rw [conj_zpow, conj_zpow]; group
     rw [e1, hgd, show g * c * g⁻¹ = c by rw [← hcg'.eq, mul_inv_cancel_right]]
     exact A.mul_mem (A.zpow_mem (A.mul_mem hdA (A.pow_mem hcA 9)) i) (A.zpow_mem hcA j)
-  have hS := card_sup_of_le_normalizer hgN (inf_eq_bot_of_not_mem hgo hgA)
+  have hS := OddTranspositions.PartThree.Nine.card_sup_eq_mul hgN (inf_eq_bot_of_not_mem hgo hgA)
   rw [Nat.card_zpowers, hgo, hA] at hS
   set S := Subgroup.zpowers g ⊔ A with hSdef
   have hSset := Subgroup.coe_mul_of_left_le_normalizer_right _ _ hgN
@@ -201,7 +204,7 @@ theorem exists_conj_line [Finite G] (hg13 : g ^ 13 = 1) (hd13 : d ^ 13 = 1)
   have e1 : ∀ k : ℤ, ∀ s ∈ S, c ^ k * s = s * c ^ k := fun k s hs => ((hcomm s hs).zpow_left k).eq
   have hleN : ∀ s ∈ S, s ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
     intro s hs
-    refine mem_normalizer_of_conj_mem' fun n hn => ?_
+    refine mem_normalizer_of_forall fun n hn => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
     rw [← e1 k s hs, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers c k
@@ -211,7 +214,7 @@ theorem exists_conj_line [Finite G] (hg13 : g ^ 13 = 1) (hd13 : d ^ 13 = 1)
     have hinf : P' ⊓ Subgroup.zpowers c = ⊥ := by
       rw [inf_comm]; exact inf_eq_bot_of_not_mem hco hcP
     have hleP : P' ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun s hs => hleN s (hPS hs)
-    have hcard := card_sup_of_le_normalizer hleP hinf
+    have hcard := OddTranspositions.PartThree.Nine.card_sup_eq_mul hleP hinf
     rw [hP'c, hczp] at hcard
     have hsupS : P' ⊔ Subgroup.zpowers c ≤ S := sup_le hPS ((Subgroup.zpowers_le).2 hcS)
     have hsupeq : P' ⊔ Subgroup.zpowers c = S :=
@@ -299,7 +302,7 @@ theorem exists_conj_line [Finite G] (hg13 : g ^ 13 = 1) (hd13 : d ^ 13 = 1)
   have hleU : Subgroup.zpowers u ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
     rw [Subgroup.zpowers_le]
     exact hleN u huS
-  have hcardU := card_sup_of_le_normalizer hleU hinf
+  have hcardU := OddTranspositions.PartThree.Nine.card_sup_eq_mul hleU hinf
   rw [Nat.card_zpowers, huo, hczp] at hcardU
   have hlePU : Subgroup.zpowers u ⊔ Subgroup.zpowers c ≤ P' :=
     sup_le ((Subgroup.zpowers_le).2 huP') ((Subgroup.zpowers_le).2 hcP')

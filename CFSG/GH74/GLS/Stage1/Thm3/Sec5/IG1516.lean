@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -36,20 +38,6 @@ end Extremal
 section IndexTwo
 
 variable {Y : Type*} [Group Y]
-
-omit [Group Y] in
-theorem inv_mul_mem_of_relIndex_two {Y : Type*} [Group Y] {P Q : Subgroup Y} (h : Q.relIndex P = 2) {a b : Y}
-    (ha : a ∈ P) (hb : b ∈ P) (haQ : a ∉ Q) (hbQ : b ∉ Q) : a⁻¹ * b ∈ Q := by
-  have h2 : (Q.subgroupOf P).index = 2 := h
-  have hiff := Subgroup.mul_mem_iff_of_index_two h2 (a := (⟨a, ha⟩ : ↥P)⁻¹) (b := ⟨b, hb⟩)
-  have hmem : ((⟨a, ha⟩ : ↥P)⁻¹ * ⟨b, hb⟩) ∈ Q.subgroupOf P := by
-    rw [hiff]
-    constructor
-    · intro h1
-      exact absurd (Subgroup.mem_subgroupOf.mp (inv_mem_iff.mp h1)) haQ
-    · intro h1
-      exact absurd (Subgroup.mem_subgroupOf.mp h1) hbQ
-  simpa [Subgroup.mem_subgroupOf] using hmem
 
 end IndexTwo
 
@@ -90,7 +78,7 @@ theorem exists_extremal_conj_in_index_two {P Q : Subgroup Y} (hP : IsPGroup 2 �
     refine ⟨g₀⁻¹ * u * g₀, hg₀P, fun t ht => ?_⟩
     by_cases htQ : t ∈ Q
     · exact ⟨0, by simp [htQ]⟩
-    · exact ⟨1, by simpa using inv_mul_mem_of_relIndex_two hrel hg₀P ht hq htQ⟩
+    · exact ⟨1, by simpa using inv_mul_mem_of_not_mem hrel hg₀P ht hq htQ⟩
   have hb : ∀ (g : Y) (k : ℕ), g⁻¹ * (g₀⁻¹ * u * g₀) ^ (2 * k) * g ∈ P →
       g⁻¹ * (g₀⁻¹ * u * g₀) ^ (2 * k) * g ∈ Q := by
     intro g k _
@@ -101,7 +89,7 @@ theorem exists_extremal_conj_in_index_two {P Q : Subgroup Y} (hP : IsPGroup 2 �
     intro g hgP _
     by_cases hw : g⁻¹ * (g₀⁻¹ * u * g₀) * g ∈ Q
     · exact Or.inl hw
-    · exact Or.inr (inv_mul_mem_of_relIndex_two hrel hg₀P hgP hq hw)
+    · exact Or.inr (inv_mul_mem_of_not_mem hrel hg₀P hgP hq hw)
   rcases thompson_transfer_1515 (p := 2) hP hPidx hQn hcyc hg₀P hq hb hc with
     ⟨M, hMn, hMcyc, hMp, hM⟩ | ⟨g, hgQ, hgext, -⟩
   · exfalso
@@ -121,22 +109,6 @@ end Main
 section Transport
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_subtype_centralizer (X : Subgroup G) (v : ↥X) :
-    (centralizer ({v} : Set ↥X)).map X.subtype = X ⊓ centralizer ({(v : G)} : Set G) := by
-  ext z
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hy v (Set.mem_singleton v))
-  · rintro ⟨hz, hzc⟩
-    refine ⟨⟨z, hz⟩, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_, rfl⟩
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hzc _ (Set.mem_singleton _))
 
 theorem isSylowOf_of_isExtremalIn {X P : Subgroup G} (hPX : P ≤ X) {v : ↥X}
     (h : IsExtremalIn 2 (P.subgroupOf X) v) :

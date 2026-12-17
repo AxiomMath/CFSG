@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLinTwoCent
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -90,7 +91,7 @@ private theorem aligned_meets {K : Type} [Field K] [Finite K] [CharP K 2]
         (φ.comp (blockSLOn K (zeroCoords ε β))).range := by
       rw [MonoidHom.range_comp, range_blockSLOn]
     have hL : J = (coordBlockSL K (zeroCoords ε β)).map φ := by
-      have hc' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hJ hZ
+      have hc' := IsComponentOf.of_le_of_le hJ hZ
         (Subgroup.map_mono hKZC)
       rw [hrange] at hc' ⊢
       exact eq_of_isComponentOf_range hQ _ hc'
@@ -118,7 +119,7 @@ private theorem aligned_meets {K : Type} [Field K] [Finite K] [CharP K 2]
       rw [hmap] at hLc
       have : CharP (AdjoinRoot g) 2 :=
         charP_of_injective_algebraMap (algebraMap K (AdjoinRoot g)).injective 2
-      have : Finite (AdjoinRoot g) := finite_adjoinRoot
+      have : Finite (AdjoinRoot g) := AGLEmbedding.ToralCensus.finite_adjoinRoot
       have hQ := quasisimple_of_le_map_coordBlockSL (φ.comp (theta g ε)) hq hLc
       have hS2 : 2 ≤ (classSet β c).card :=
         two_le_card_of_le_map_coordBlockSL (φ.comp (theta g ε)) hq hLc
@@ -129,7 +130,7 @@ private theorem aligned_meets {K : Type} [Field K] [Finite K] [CharP K 2]
           ((φ.comp (theta g ε)).comp (blockSLOn (AdjoinRoot g) (classSet β c))).range := by
         rw [MonoidHom.range_comp, range_blockSLOn]
       have hL : J = (KC c).map φ := by
-        have hc' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hJ hLc
+        have hc' := IsComponentOf.of_le_of_le hJ hLc
           (hmap ▸ Subgroup.map_mono (hKCC c))
         rw [hmap, hrange]
         rw [hrange] at hc'
@@ -188,7 +189,7 @@ private theorem aligned_meets {K : Type} [Field K] [Finite K] [CharP K 2]
         intro w hw x y hxy hx hy
         have ht := SLRep.transvection_mem_coordBlockSL hx hy hxy (1 : K)
         exact commute_of_map_commute_of_mul_self hkerφ
-          (LinSemisimple.transvection_one_mul_self hxy)
+          (transvection_one_mul_self hxy)
           (hcommN hZb _ hw _ (Subgroup.mem_map_of_mem φ ht))
       have hcw : ∀ w, φ w ∈ J → ∀ i j (hij : i ≠ j), β i = β j → β i ≠ 0 →
           ∀ c' : AdjoinRoot g,
@@ -202,7 +203,7 @@ private theorem aligned_meets {K : Type} [Field K] [Finite K] [CharP K 2]
         exact commute_of_map_commute_of_mul_self hkerφ
           (theta_transvection_mul_self ε hij c')
           (hcommN (hCb (β i) hβi) _ hw _ (Subgroup.mem_map_of_mem φ hθT))
-      refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
       obtain ⟨u, hu, rfl⟩ := hJ.1 hx
       obtain ⟨v, hv, rfl⟩ := hJ.1 hy
       rw [← map_mul, ← map_mul, commute_of_comm_blocks hprim hal ((hmemC₀ u).mp hu)
@@ -216,7 +217,7 @@ theorem component_meets_of_maxRank {d : ℕ} {K : Type} [Field K] [Finite K] (hK
   classical
   have : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hK)
   have hp3 : ((3 : ℕ) : K) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   have hnsplit : ¬ 3 ∣ Nat.card K - 1 := by rw [hK]; decide
   have hnsplit' : ∀ c : K, c ^ 3 = 1 → c = 1 := fun c hc =>
     OrdPNS.eq_one_of_pow_eq_one Nat.prime_three hnsplit hc

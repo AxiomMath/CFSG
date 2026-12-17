@@ -66,15 +66,10 @@ theorem blkMat_map (f : F →+* F) (A : Matrix (Fin 2) (Fin 2) F) (d : F) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Lemma41aL3.blkMat]
 
-theorem blkMat_transpose (A : Matrix (Fin 2) (Fin 2) F) (d : F) :
-    (Lemma41aL3.blkMat A d)ᵀ = Lemma41aL3.blkMat Aᵀ d := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Lemma41aL3.blkMat]
-
 theorem blkMat_conjTr_mul (f : F →+* F) (A : Matrix (Fin 2) (Fin 2) F) (d : F) :
     ((Lemma41aL3.blkMat A d).map f)ᵀ * Lemma41aL3.blkMat A d =
       Lemma41aL3.blkMat ((A.map f)ᵀ * A) (f d * d) := by
-  rw [blkMat_map, blkMat_transpose, Lemma41aL3.blkMat_mul]
+  rw [blkMat_map, ClassicalInvolution.Q3.TL4.MF163.blkMat_transpose, Lemma41aL3.blkMat_mul]
 
 theorem bar_det_mul_det {bar : F →+* F} {A : Matrix (Fin 2) (Fin 2) F}
     (hA : (A.map bar)ᵀ * A = 1) : bar A.det * A.det = 1 := by
@@ -244,3 +239,23 @@ theorem ivk_4_1a_U3 : IVK_4_1a_U3 := by
     exact ⟨F, hF, hFin, N, hN, hcardF, hcard, ⟨(centralizerEquiv e z).trans iso⟩⟩
 
 end CFSG.GH74.GLS.IVK.Proofs2
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.L3U3
+open CFSG
+open Subgroup
+open Assembly.LowTwoRank
+open RankThree.CentralCover
+open GH74.GLS.IVK.Proofs2
+open RankThree.Classical
+open LocalAnalysis.ComponentInitial
+open ClassicalGroups.UnitaryFlag
+open RankThree.SubgroupLists
+variable {p : ℕ} {n : ℕ} {K : Type} [Field K]
+
+public theorem statedSU_two_le_GU2 (h : UnitaryFieldData p n K) :
+    StatedSU 2 (p ^ n) K ≤ GU2Stated (p ^ n) K := fun _ hA =>
+  (Lemma41aU3.mem_GU2Stated_iff h).mpr ((mem_unitarySU_iff h).mp hA).2
+
+end CFSG.ComponentClassification.HarrisLit.L3U3

@@ -23,13 +23,13 @@ theorem omegaOne_le_of_orth_ch6_F4 (h512 : Stmt5_1_2_F4) (h513 : Stmt5_1_3_F4) (
   set Q := pCoreOf 2 (L ⊔ T) with hQdef
   set R := omegaOneCenterOf Q with hRdef
   have hQ : ch6Q T V = Q := h.centralizer_eq
-  have hRZ : R ≤ centerOf Q := A4.omegaOneCenterOf_le_centerOf Q
+  have hRZ : R ≤ centerOf Q := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le Q
   have hQLT : Q ≤ L ⊔ T := CFSG.LieType.BorelTits.pCoreOf_le 2 _
   have hRN : L ⊔ T ≤ Subgroup.normalizer (R : Set G) :=
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans
       (normalizer_le_normalizer_of_map_mulEquiv (F := fun X => omegaOneCenterOf X)
         (fun φ X => omegaOneCenterOf_map_mulEquiv φ X) _)
-  have hRe : IsElemAbelian 2 R := B2F.isElemAbelian_omegaOneCenterOf Q
+  have hRe : IsElemAbelian 2 R := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian Q
   have hVR : V ≤ R := by
     intro v hv
     have hvC : v ∈ Subgroup.centralizer (Q : Set G) := by
@@ -73,7 +73,7 @@ theorem omegaOne_le_of_orth_ch6_F4 (h512 : Stmt5_1_2_F4) (h513 : Stmt5_1_3_F4) (
   obtain ⟨hVLc, hVC⟩ := h.commutator_eq_and_inf_of_orth_ch6 horth (by omega)
   rcases ((stmt6_1_2_F4 h512 h513) G T M L R n hR611).1 with hsum | hnat | ⟨-, hRorth⟩
   · exact (horth.false_of_sumTwo_ch6 (by omega) hVR hsum
-      (fun a ha b hb => B2F.isElemAbelian_comm hRe ha hb)).elim
+      (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hRe ha hb)).elim
   · have hVRc : V ≤ ⁅R, L⁆ := hVLc ▸ Subgroup.commutator_mono hVR le_rfl
     exact (horth.false_of_isNatQuot_ch6 hVRc hVC hnat).elim
   · rcases hRorth.irreducible_ch6 (by omega) V hVR h.L_le_normalizer with h0 | h0

@@ -25,7 +25,7 @@ private theorem tch_pair (g : WeylGroup τ) (c : Fin τ.rank → ℤ) (v : Fin �
   set ψ : (Fin τ.rank → ℤ) →+ (Fin τ.rank → ℤ) :=
     AddMonoidHom.mk' (fun γ => g⁻¹ • γ) (fun a b => smul_add g⁻¹ a b)
   have hc : ψ c = ∑ k, c k • ψ (Pi.single k 1) := by
-    conv_lhs => rw [tch_sum_single c]
+    conv_lhs => rw [HardMathSupport.Timmesfeld.Tables.T1b.eq_sum_single c]
     rw [map_sum]
     exact Finset.sum_congr rfl fun k _ => map_zsmul ψ _ _
   have key : ∀ k, ((c k : ℤ) : ZMod p) * tcrDualVec g p v k = Φ (c k • ψ (Pi.single k 1)) := by

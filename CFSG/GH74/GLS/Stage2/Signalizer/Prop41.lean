@@ -3,6 +3,7 @@ module
 import CFSG.Adapters.WholeGroupLayer
 public import CFSG.GH74.GLS.Stage2.Local.Basic
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt41
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -55,10 +56,6 @@ theorem le_pCore_of_isPGroup_of_le_fitting {p : ℕ} [Fact p.Prime] {Y : Subgrou
   have : (⟨y, hF hy⟩ : ↥(fittingSubgroup A)) ∈ Y.subgroupOf (fittingSubgroup A) := hy
   exact ⟨⟨y, hF hy⟩, hQ this, rfl⟩
 
-theorem centralizer_generalizedFitting_le_fitting' (A : Type) [Group A] [Finite A] :
-    centralizer ((generalizedFitting A : Subgroup A) : Set A) ≤ fittingSubgroup A :=
-  CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup A
-
 end PCoreLemmas
 
 theorem prop_4_1a_of (h19 : B_signalizer_19_9) : Prop4_1a := by
@@ -96,7 +93,7 @@ theorem prop_4_1b_of (h19 : B_signalizer_19_9) : Prop4_1b := by
   have hF : generalizedFitting A ≤ centralizer (X₀ : Set A) :=
     sup_le hfit (le_sup_right.trans hsup)
   have hX₀F : X₀ ≤ fittingSubgroup A :=
-    (Subgroup.le_centralizer_iff.mpr hF).trans (centralizer_generalizedFitting_le_fitting' A)
+    (Subgroup.le_centralizer_iff.mpr hF).trans (Bender.Thm1.centralizer_generalizedFitting_le_fitting' A)
   have hp0 : X₀ ≤ pCore p A :=
     le_pCore_of_isPGroup_of_le_fitting (sig.A.pgroup.to_le hX₀X) hX₀F
   rw [sig.op] at hp0

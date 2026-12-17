@@ -26,11 +26,6 @@ theorem evalWord7_nil7 {H : Type*} [Group H] (e : Fin 7 → H) : evalWord7 e [] 
   rw [evalWord7]
   exact map_one _
 
-theorem evalWord7_single7 {H : Type*} [Group H] (e : Fin 7 → H) (i : Fin 7) :
-    evalWord7 e [(i, true)] = e i := by
-  show FreeGroup.lift e (FreeGroup.of i) = e i
-  exact FreeGroup.lift_apply_of
-
 theorem evalWord7_invWord7 {H : Type*} [Group H] (e : Fin 7 → H) (w : M23Word) :
     evalWord7 e (invWord7 w) = (evalWord7 e w)⁻¹ := by
   rw [evalWord7, evalWord7, ← map_inv, FreeGroup.inv_mk, FreeGroup.invRev, invWord7,
@@ -65,7 +60,7 @@ theorem pStatement7_of_certificate :
   have hgg : c.g * c.g = 1 := by
     have h := c.rel [(6, true), (6, true)] (by simp [thetaRels7])
     rw [show ([(6, true), (6, true)] : M23Word) = [(6, true)] ++ [(6, true)] from rfl,
-      evalWord7_append7, evalWord7_single7, hg6] at h
+      evalWord7_append7, T75JM.evalWord7_single_true, hg6] at h
     exact h
   let E : OntoEmb N7 (Subgroup.normalizer (T : Set G)) := OntoEmb.ofEquiv c.ψ
   have hT : ∀ x, x ∈ n7T ↔ E.Φ x ∈ T := by
@@ -86,7 +81,7 @@ theorem pStatement7_of_certificate :
       exact ⟨i, rfl⟩
     have h := c.rel _ hmem
     change evalWord7 (genTuple7 c.ψ c.g) _ = 1 at h
-    rw [evalWord7_append7, evalWord7_append7, evalWord7_append7, evalWord7_single7, hg6,
+    rw [evalWord7_append7, evalWord7_append7, evalWord7_append7, T75JM.evalWord7_single_true, hg6,
       evalWord7_genTuple7_liftWord, evalWord7_genTuple7_liftWord, n7_invWord, map_inv] at h
     have hg' : c.g⁻¹ = c.g := inv_eq_of_mul_eq_one_right hgg
     rw [hg']
@@ -110,7 +105,7 @@ theorem pStatement7_of_certificate :
       rw [evalWord7_genTuple7_liftWord]
       rfl
     · show evalWord7 _ [(6, true)] = c.g
-      rw [evalWord7_single7]
+      rw [T75JM.evalWord7_single_true]
       exact hg6
   have hexp : ∀ w : List (Fin 3 × Bool),
       evalWord7 (genTuple7 c.ψ c.g) (expand3Z w) = evalWord3 pc.aG w := by
@@ -118,11 +113,11 @@ theorem pStatement7_of_certificate :
     induction w with
     | nil =>
       show evalWord7 _ [] = evalWord3 pc.aG []
-      rw [evalWord7_nil7, evalWord3_nil7]
+      rw [evalWord7_nil7, T75JM.evalWord3_nil]
     | cons p w ih =>
       have h1 : expand3Z (p :: w) =
           (if p.2 then base3Z p.1 else invWord7 (base3Z p.1)) ++ expand3Z w := rfl
-      rw [h1, evalWord7_append7, ih, evalWord3_cons7]
+      rw [h1, evalWord7_append7, ih, T75JM.evalWord3_cons]
       congr 1
       rcases p with ⟨i, b⟩
       cases b

@@ -98,11 +98,6 @@ theorem commute_torusPair_largeReeA1H (t u t' : Kˣ) :
       (torusElt_commute i largeReeI4 x (t' ^ 2 ^ a))
   exact ((hc _ _).mul_left (hc _ _)).mul_left ((hc _ _).mul_left (hc _ _))
 
-theorem torusPair_mem_torusGroup (t u : Kˣ) : torusPair a (t, u) ∈ torusGroup F4.tag K := by
-  rw [torusPair_apply]
-  exact mul_mem (mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _))
-    (mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _))
-
 variable [Finite K] [CharP K F4.prime]
 
 theorem torusPair_conj_largeReeCoord (hK : Nat.card K = 2 ^ (2 * a + 1)) (t u : Kˣ) (s v : K) :
@@ -459,3 +454,25 @@ theorem large_Ree_full_inner_field_automorphism_normal_form (a : ℕ) (ha : 1 �
     exact Prod.ext e1 e2
 
 end CFSG.ComponentClassification.UnbalancedCatalog
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.ComponentClassification.UnbalancedCatalog (large_Ree_full_inner_field_automorphism_normal_form)
+variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] {a : ℕ}
+
+public theorem gff_reeGammaFieldAutHom_injective (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
+    Function.Injective (ReeTag.F4.reeGammaFieldAutHom K a) := by
+  obtain ⟨-, hNF, -, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha K hK
+  intro s t h
+  change ReeTag.F4.reeGammaFieldAut K a s = ReeTag.F4.reeGammaFieldAut K a t at h
+  obtain ⟨q, -, huniq⟩ := hNF (ReeTag.F4.reeGammaFieldAut K a s)
+  have h1 := huniq (1, s) (by simp)
+  have h2 := huniq (1, t) (by simpa using h)
+  exact congrArg Prod.snd (h1.trans h2.symm)
+
+end CFSG.StandardType

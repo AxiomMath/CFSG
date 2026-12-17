@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6Sylow
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22q
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K47d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S9
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.FusionDefs_2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,16 +21,6 @@ open CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.ABGLocalTool
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc611_fus_mem_normalizer_of_conj_le {V : Subgroup G} {b : G}
-    (h : ∀ v ∈ V, b⁻¹ * v * b ∈ V) : b ∈ normalizer (V : Set G) := by
-  have hle : V.map (MulAut.conj b⁻¹).toMonoidHom ≤ V := by
-    rintro _ ⟨v, hv, rfl⟩
-    simpa [MulAut.conj_apply] using h v hv
-  have heq := Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj b⁻¹).injective).ge
-  have hn : b⁻¹ ∈ normalizer (V : Set G) := Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
-  simpa using (normalizer (V : Set G)).inv_mem hn
 
 theorem uc611_fusion_of_weaklyClosed {p : ℕ} [Fact p.Prime] {P : Subgroup G} (hP : IsSylowOf p P ⊤)
     {A : Subgroup G} (hAP : A ≤ P) (hAc : IsMulCommutative A)
@@ -48,10 +43,10 @@ theorem uc611_fusion_of_weaklyClosed {p : ℕ} [Fact p.Prime] {P : Subgroup G} (
     calc g⁻¹ * x * g * y = g⁻¹ * (x * (g * y * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * y * g⁻¹) * x) * g := by rw [h]
       _ = y * (g⁻¹ * x * g) := by group
-  obtain ⟨S, hS, hAS⟩ := UC6.exists_isSylowOf_ge (K := H) hAH hpA
-  obtain ⟨k, hkH, hk⟩ := UC6.exists_conj_le_of_isSylowOf hS hA'H
+  obtain ⟨S, hS, hAS⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (K := H) hAH hpA
+  obtain ⟨k, hkH, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hS hA'H
     (hpA.comap_of_injective _ (MulAut.conj g).injective)
-  obtain ⟨h, -, hh⟩ := UC6.exists_conj_le_of_isSylowOf hP (le_top : S ≤ ⊤) hS.isPGroup
+  obtain ⟨h, -, hh⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP (le_top : S ≤ ⊤) hS.isPGroup
   have h1 : h ∈ normalizer (A : Set G) :=
     uc611_fus_mem_normalizer_of_conj_le fun a ha => hwc h (fun x hx => hh x (hAS hx)) a ha
   have h2 : g * k * h ∈ normalizer (A : Set G) := by
@@ -97,16 +92,12 @@ theorem uc611_l47_eq_one_of_zpow_odd (hS : IsPGroup 2 S) {u : S} {n : ℤ} (hn :
 theorem uc611_l47_apply_comm {σ τ : MulAut S} (h : Commute σ τ) (s : S) : σ (τ s) = τ (σ s) :=
   congrArg (fun f : MulAut S => f s) h.eq
 
-theorem uc611_l47_apply_cube {σ : MulAut S} (h : σ ^ 3 = 1) (s : S) : σ (σ (σ s)) = s := by
-  have h' := congrArg (fun f : MulAut S => f s) h
-  simpa [pow_succ] using h'
-
 theorem uc611_l47_exists_commutator_subgroup (w : MulAut S) :
     ∃ U : Subgroup S, ∀ u, u ∈ U ↔ ∃ s, w s * s⁻¹ = u := by
   refine ⟨(MonoidHom.mk' (fun s => w s * s⁻¹) (fun a b => by
     simp only [map_mul, mul_inv]
     ac_rfl)).range, fun u => ?_⟩
-  simp [MonoidHom.mem_range]
+  simp
 
 theorem uc611_l47_commutator_invariant {w σ : MulAut S} (hσ : Commute σ w) {U : Subgroup S}
     (hU : ∀ u, u ∈ U ↔ ∃ s, w s * s⁻¹ = u) {u : S} (hu : u ∈ U) : σ u ∈ U := by
@@ -118,7 +109,7 @@ theorem uc611_l47_norm_eq_one {w : MulAut S} (hw : w ^ 3 = 1) {U : Subgroup S}
     (hU : ∀ u, u ∈ U ↔ ∃ s, w s * s⁻¹ = u) {u : S} (hu : u ∈ U) :
     u * w u * w (w u) = 1 := by
   obtain ⟨s, rfl⟩ := (hU u).1 hu
-  simp only [map_mul, map_inv, uc611_l47_apply_cube hw]
+  simp only [map_mul, map_inv, apply_three hw]
   have key : ∀ a b c : S, a * c⁻¹ * (b * a⁻¹) * (c * b⁻¹) = 1 := fun a b c => by
     calc a * c⁻¹ * (b * a⁻¹) * (c * b⁻¹) = (a * a⁻¹) * (b * b⁻¹) * (c * c⁻¹) := by ac_rfl
       _ = 1 := by simp
@@ -176,8 +167,8 @@ theorem uc611_l47 {S : Type*} [CommGroup S] [Finite S] (hS : IsPGroup 2 S)
     uc611_l47_fixed_eq_one_of_cyclic hS hw hwx hU hcyc hu hxu
   have hxw : ∀ a, x (w a) = w (x a) := fun a => uc611_l47_apply_comm hwx.symm a
   have hwy' : ∀ a, w (y a) = y (w a) := fun a => uc611_l47_apply_comm hwy a
-  have hcx := uc611_l47_apply_cube hx
-  have hcw := uc611_l47_apply_cube hw
+  have hcx := apply_three hx
+  have hcw := apply_three hw
   have hrel := uc611_l47_rel hxy hwy
   have hUinv : ∀ σ : MulAut S, Commute σ w → ∀ u ∈ U, σ u ∈ U := fun σ hσ u hu =>
     uc611_l47_commutator_invariant hσ hU hu
@@ -228,33 +219,14 @@ theorem uc611_l47 {S : Type*} [CommGroup S] [Finite S] (hS : IsPGroup 2 S)
   have : w s * s⁻¹ = 1 := hU1 _ ((hU _).2 ⟨s, rfl⟩)
   simpa [mul_inv_eq_one] using this
 
-omit [Finite G] in
-theorem uc611_gl_isPGroup_pCoreOf (M : Subgroup G) : IsPGroup 2 (pCoreOf 2 M) :=
-  CFSG.pCore_isPGroup.map M.subtype
-
-theorem uc611_gl_pCoreOf_le_primeCore (M : Subgroup G) : pCoreOf 2 M ≤ rankThreePrimeCore 3 M := by
-  refine le_sSup ⟨CFSG.openPCoreOf_le 2 M, ?_, ?_⟩
-  · rw [CFSG.openPCoreOf_subgroupOf]
-    exact CFSG.pCore_normal
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 (uc611_gl_isPGroup_pCoreOf M)
-    rw [hk]
-    exact Nat.Coprime.pow_right k (by norm_num)
-
-omit [Finite G] in
-theorem uc611_gl_le_normalizer_pCoreOf (M : Subgroup G) : M ≤ normalizer (pCoreOf 2 M : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (CFSG.openPCoreOf_le 2 M)).1 (by
-    rw [CFSG.openPCoreOf_subgroupOf]
-    exact CFSG.pCore_normal)
-
 theorem uc611_pCoreOf_le_Q (D : Data G) {Q : Subgroup G}
     (hQ : IsSylowOf 2 Q (rankThreePrimeCore 3 D.M)) : pCoreOf 2 D.M ≤ Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKM : rankThreePrimeCore 3 D.M ≤ D.M :=
     CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_le D.M
-  have h1 := hQ.inf_of_le_normalizer (uc611_gl_pCoreOf_le_primeCore D.M)
-    (hKM.trans (uc611_gl_le_normalizer_pCoreOf D.M))
-  have h2 := h1.eq_of_le inf_le_right le_rfl (uc611_gl_isPGroup_pCoreOf D.M)
+  have h1 := hQ.inf_of_le_normalizer (RankThreeTheoremC.SmallRankE3.Parrott.P614.P614CE.pCoreOf_two_le_rankThreePrimeCore_three D.M)
+    (hKM.trans (AGLEmbeddingD2.le_normalizer_twoCore D.M))
+  have h2 := h1.eq_of_le inf_le_right le_rfl (Quasithin.H13.I1277.pcore_isPGroup D.M)
   intro x hx
   exact (h2 ▸ hx : x ∈ Q ⊓ pCoreOf 2 D.M).1
 
@@ -264,7 +236,7 @@ theorem uc611_inf_centralizer_Q (D : Data G) {P Q : Subgroup G} (hP3 : IsPGroup 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hNQ := uc611_pCoreOf_le_Q D hQ
   have hdis := IsPGroup.disjoint_of_ne 3 2 (by norm_num) P (pCoreOf 2 D.M) hP3
-    (uc611_gl_isPGroup_pCoreOf D.M)
+    (Quasithin.H13.I1277.pcore_isPGroup D.M)
   rw [eq_bot_iff]
   intro x hx
   have hxC : x ∈ centralizer (pCoreOf 2 D.M : Set G) := Subgroup.centralizer_le hNQ hx.2
@@ -287,7 +259,7 @@ theorem uc611_gl_le_of_clauseC {M P : Subgroup G} (hc : rankThreeClauseC M P) : 
     simp
   have : Nontrivial P := Finite.one_lt_card_iff_nontrivial.1 hcard
   have : Nontrivial (center P) := hP3.center_nontrivial
-  have hJ3 : IsPGroup 3 (thompsonSubgroup P) := hP3.to_le (CFSG.Open.thompsonSubgroup_le_self P)
+  have hJ3 : IsPGroup 3 (thompsonSubgroup P) := hP3.to_le (AGLEmbedding.thompsonSubgroup_le_self P)
   have hJ1 : thompsonSubgroup P ≠ ⊥ := by
     intro h
     obtain ⟨z, hz⟩ := exists_ne (1 : center P)
@@ -299,7 +271,7 @@ theorem uc611_gl_le_of_clauseC {M P : Subgroup G} (hc : rankThreeClauseC M P) : 
     (CFSG.RankThree.PartTwo.Late.one_le_pRank_three_iff hJ3).2 hJ1
   have hN := CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 3 (thompsonSubgroup P)
     (thompsonSubgroup P) le_rfl hrank
-  exact fun x hx => hΓ (hN (CFSG.Open.normalizer_le_normalizer_thompsonSubgroup P
+  exact fun x hx => hΓ (hN (AGLEmbedding.normalizer_le_normalizer_thompsonSubgroup P
     (Subgroup.le_normalizer hx)))
 
 omit [Finite G] in
@@ -345,8 +317,8 @@ theorem uc611_clauseC_at {M P Q X : Subgroup G} (hc : rankThreeClauseC M P)
     (isSylowOf_iff).2 ⟨hQ₀K, hQ₀2, hQ₀idx⟩
   obtain ⟨c, hcmem, hQc⟩ := CFSG.Goldschmidt.G310.exists_conj_of_invariant_sylows
     (r := 3) (q := 2) Nat.prime_three Nat.prime_two hP3 hcop hPN
-    (CFSG.LocalAnalysis.EvenBN.Tits.N.P6.fusionIsSylowIn_of_isSylowOf hS₀)
-    (CFSG.LocalAnalysis.EvenBN.Tits.N.P6.fusionIsSylowIn_of_isSylowOf hQ) hPQ₀ hPQ
+    (Holt.fusionIsSylowIn_of_isSylowOf hS₀)
+    (Holt.fusionIsSylowIn_of_isSylowOf hQ) hPQ₀ hPQ
   have hcP : ∀ y ∈ P, y * c = c * y := Subgroup.mem_centralizer_iff.1 hcmem.2
   have hcent := uc611_gl_map_conj_centralizer (X := X) (c := c) fun x hx => hcP x (hXP hx)
   refine ⟨m, hm1, ?_⟩

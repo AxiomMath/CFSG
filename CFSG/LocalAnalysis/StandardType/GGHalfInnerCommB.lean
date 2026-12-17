@@ -109,7 +109,7 @@ theorem conj_slOn_lt_four_comm_J {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs
             {i : Fin (m + 1 + 1 + 1) | 2 ≤ i.val ∧ i.val ≤ m} =
             (slOn (m + 1) {j : Fin (m + 1) | 2 ≤ j.val ∧ j.val ≤ m}).map
               (slUpper2Hom m) := by
-          rw [slUpper2Hom_map_slOn]
+          rw [GGHalf.slUpper2Hom_map_slOn_aux]
           congr 1
           ext i
           simp only [Set.mem_image, Set.mem_ofPred_eq]
@@ -131,7 +131,7 @@ theorem conj_slOn_lt_four_comm_J {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs
           have h1 : slLower2Hom m y ∈
               (slOn (m + 1) {j : Fin (m + 1) | 2 ≤ j.val ∧ j.val ≤ m}).map
                 (slLower2Hom m) := Subgroup.mem_map.mpr ⟨y, hy, rfl⟩
-          rw [slLower2Hom_map_slOn] at h1
+          rw [GGHalf.slLower2Hom_map_slOn_aux] at h1
           refine slOn_mono ?_ h1
           rintro i ⟨j, ⟨hj2, hjm⟩, rfl⟩
           simp only [Set.mem_ofPred_eq] at hj2 hjm ⊢

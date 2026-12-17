@@ -1,6 +1,8 @@
 module
 
 public import TauCeti.FieldTheory.Finite.Four
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -10,13 +12,6 @@ variable {K : Type} [Field K] [Finite K]
 
 @[expose] def s16c11_case5_ann (P : AddSubgroup (K × K)) : Set (K × K) :=
   {w | ∀ p ∈ P, p.1 * w.1 + p.2 * w.2 = 0}
-
-private theorem s16c11_case5_alg_charP (hK : Nat.card K = 4) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 2) (by
-    rw [← Nat.card_eq_fintype_card, hK]
-    norm_num)
 
 private def s16c11_case5_scalar (c : K) : K × K →+ K × K where
   toFun q := (c * q.1, c * q.2)
@@ -153,7 +148,7 @@ omit [Finite K] in
 private lemma s16c11_case5_exists_not_mem_ann {P : AddSubgroup (K × K)} (hP : P ≠ ⊥) :
     ∃ w : K × K, w ∉ s16c11_case5_ann P := by
   have hlt : (⊥ : AddSubgroup (K × K)) < P := bot_lt_iff_ne_bot.mpr hP
-  obtain ⟨p, hpP, hp_not⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hlt).2
+  obtain ⟨p, hpP, hp_not⟩ := (lt_iff_le_and_exists_mem_notMem.mp hlt).2
   have hp0 : p ≠ 0 := by
     intro h
     exact hp_not (by simpa [AddSubgroup.mem_bot] using h)
@@ -177,7 +172,7 @@ private lemma s16c11_case5_det_eq_zero_of_ann_eq (hK : Nat.card K = 4) {P : AddS
     ∀ x ∈ P, ∀ y ∈ P, x.1 * y.2 - x.2 * y.1 = 0 := by
   intro x hx y hy
   by_contra hdet
-  have : CharP K 2 := s16c11_case5_alg_charP hK
+  have : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK
   have hx0 : x ≠ 0 := by
     rintro rfl
     exact hdet (by simp)
@@ -253,7 +248,7 @@ theorem s16c11_case5_ann_card_ne_eight (hK : Nat.card K = 4) {P : AddSubgroup (K
       s16c11_case5_ann P' = s16c11_case5_ann P) : False := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  let : CharP K 2 := s16c11_case5_alg_charP hK
+  let : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK
   obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four hK
   have hωsq : ω ^ 2 = ω + 1 := by
     have h : ω ^ 2 + (ω + 1) = 0 := by rw [← hω]; ring
@@ -315,7 +310,7 @@ theorem s16c11_case5_ann_card_ne_eight (hK : Nat.card K = 4) {P : AddSubgroup (K
     intro heq
     rw [← heq, hcard_line] at hcard
     norm_num at hcard
-  obtain ⟨y, hyP, hy_not⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hlt).2
+  obtain ⟨y, hyP, hy_not⟩ := (lt_iff_le_and_exists_mem_notMem.mp hlt).2
   have hdet : q.1 * y.2 - q.2 * y.1 ≠ 0 := fun hdet0 =>
     hy_not (s16c11_case5_mem_line_of_det_eq_zero hq_ne hdet0)
   have hannP : ∀ w ∈ s16c11_case5_ann P, w = 0 :=

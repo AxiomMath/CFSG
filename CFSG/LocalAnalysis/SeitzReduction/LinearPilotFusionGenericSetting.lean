@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionGeneric
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionNotTransvection
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndingsTransfer
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,7 +40,7 @@ theorem exists_conj_eq_mul_transvection_of_commutator_mem (hset : SeitzSetting G
     ∃ (g : G) (z : L), IsInvolutionClass 1 (e z) ∧ g⁻¹ * t * g = t * (z : G) := by
   have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨g, z, hzL, hgz, hz1, U, hUz⟩ := exists_conj_eq_mul_of_commutator_eq_top
-    (commutator_eq_top_of_seitzSetting hset) ht (le_centralizer_of_mem_centralizer htC)
+    (commutator_eq_top_of_seitzSetting hset) ht (le_centralizer_singleton_of_mem htC)
     (centralizer_le_normalizer_of_standard hset.standardSetting.standard htC ht) hKt
     (not_forall_commute_sylow_of_isInvolutionClass_one hset hn hK e hU htC ht) hAutU habel
   refine ⟨g, ⟨z, hzL⟩, hU U (fun h => hz1 (congrArg Subtype.val h)) fun u hu => ?_, hgz⟩
@@ -71,7 +74,7 @@ theorem false_of_rigid (hset : SeitzSetting G L) {t : G} (ht : orderOf t = 2) (S
         y * (g⁻¹ * t * g) = (g⁻¹ * t * g) * y → χ ⟨y, hy⟩ = χ ⟨g * y * g⁻¹, hgy⟩) :
     False := by
   have := hset.standardSetting.simple
-  exact CFSG.SeitzReduction.RankOne.Endings.not_exists_normal_index_two
+  exact not_exists_normal_index_two
     hset.standardSetting.nonab (exists_normal_index_two_of_rigid ht S hSt χ hχS hrig)
 
 section Block

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBStab
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBTwoPart
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBTorus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -60,7 +63,7 @@ theorem MatModel.exists_isLift [Finite K] {Tb : Subgroup P'}
     change (B : GL (Fin p) K) * ((A : ↥M.H) : GL (Fin p) K) =
       ((A : ↥M.H) : GL (Fin p) K) * (B : GL (Fin p) K)
     rw [hz]
-    exact (scalar_comm z _).symm
+    exact (RankThree.UnitaryDescent.scalar_mul_comm z _).symm
   have h2 : ∀ d ∈ π.range, ∃ k : ℕ, d ^ (2 ^ k) = 1 := by
     rintro _ ⟨A, rfl⟩
     exact hT2 _ A.2
@@ -180,7 +183,7 @@ theorem MatModel.IsLift.stab_of_mem_normalizer (hL : M.IsLift Tb Th) {g : ↥M.�
         ((g : GL (Fin p) K) * s * (g : GL (Fin p) K)⁻¹) * GeneralLinearGroup.scalar (Fin p) z
       rw [hAz]
       have h1 : GeneralLinearGroup.scalar (Fin p) z * (g : GL (Fin p) K)⁻¹ =
-          (g : GL (Fin p) K)⁻¹ * GeneralLinearGroup.scalar (Fin p) z := scalar_comm z _
+          (g : GL (Fin p) K)⁻¹ * GeneralLinearGroup.scalar (Fin p) z := RankThree.UnitaryDescent.scalar_mul_comm z _
       calc (g : GL (Fin p) K) * (s * GeneralLinearGroup.scalar (Fin p) z) * (g : GL (Fin p) K)⁻¹
           = (g : GL (Fin p) K) * s * (GeneralLinearGroup.scalar (Fin p) z *
               (g : GL (Fin p) K)⁻¹) := by group
@@ -230,7 +233,7 @@ theorem MatModel.IsLift.fix_iff_mem_centralizer (hL : M.IsLift Tb Th) (hp : p.Pr
         rw [conj_pow, hk']
         group
       rw [hgs] at h3
-      have hcomm : Commute (GeneralLinearGroup.scalar (Fin p) z) s := scalar_comm z s
+      have hcomm : Commute (GeneralLinearGroup.scalar (Fin p) z) s := RankThree.UnitaryDescent.scalar_mul_comm z s
       rw [hcomm.mul_pow, hk', mul_one, ← map_pow] at h3
       exact scalar_eq_one hp.ne_zero (by rw [h3])
     have hz1 : z = 1 := eq_one_of_two_elt_p_elt hp hp2 ⟨k, hz2⟩ ⟨1, by simpa using hzp⟩
@@ -253,7 +256,7 @@ theorem MatModel.IsLift.fix_iff_mem_centralizer (hL : M.IsLift Tb Th) (hp : p.Pr
     change (g : GL (Fin p) K) * (A : GL (Fin p) K) * (g : GL (Fin p) K)⁻¹ = (A : GL (Fin p) K)
     rw [hAz]
     have h1 : GeneralLinearGroup.scalar (Fin p) z * (g : GL (Fin p) K)⁻¹ =
-        (g : GL (Fin p) K)⁻¹ * GeneralLinearGroup.scalar (Fin p) z := scalar_comm z _
+        (g : GL (Fin p) K)⁻¹ * GeneralLinearGroup.scalar (Fin p) z := RankThree.UnitaryDescent.scalar_mul_comm z _
     calc (g : GL (Fin p) K) * (s * GeneralLinearGroup.scalar (Fin p) z) * (g : GL (Fin p) K)⁻¹
         = (g : GL (Fin p) K) * s * (GeneralLinearGroup.scalar (Fin p) z *
             (g : GL (Fin p) K)⁻¹) := by group

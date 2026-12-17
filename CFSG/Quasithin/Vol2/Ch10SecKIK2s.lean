@@ -3,26 +3,13 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4c
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10KH
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
-
-theorem nonempty_sl2_equiv_alt5 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    Nonempty (Matrix.SpecialLinearGroup (Fin 2) K ≃* ↥(alternatingGroup (Fin 5))) := by
-  have hZ : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-    apply Subgroup.card_eq_one.mp
-    rw [Nat.card_congr
-      (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 2)).toEquiv,
-      CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, hK]
-    rfl
-  obtain ⟨e⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K
-    (Or.inl hK)
-  exact ⟨((QuotientGroup.quotientBot.symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hZ.symm)).trans
-      (projectiveSpecialLinearGroupEquivStatedProj 2 K)).trans e⟩
 
 variable {Y X : Type} [Group Y] [Group X]
 

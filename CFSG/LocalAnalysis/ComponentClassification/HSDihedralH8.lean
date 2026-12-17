@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralDihedral
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2ActModel
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2S3Inv
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coprod.Basic
 
 public section
 
@@ -47,12 +50,6 @@ theorem dbit8_of_comm_refl : ∀ u : (ZMod 8)ˣ, ∀ b c : ZMod 8,
 
 theorem rot_inv_cases : ∀ c : ZMod 8, aff8 1 (2 * c) * aff8 1 (2 * c) = 1 →
     aff8 1 (2 * c) = 1 ∨ aff8 1 (2 * c) = z8 := by decide
-
-theorem x8_memR : x8 ∈ R8 := by decide
-
-theorem y8_memR : y8 ∈ R8 := by decide
-
-theorem z8_memR : z8 ∈ R8 := by decide
 
 theorem typeP_mul {g h : Perm (ZMod 8)} (hg : g ∈ H8) (hh : h ∈ H8) :
     typeP (g * h) = typeP g * typeP h :=
@@ -202,12 +199,12 @@ theorem autPair_H8 (hP1 : R8 ≤ P) (hP2 : P ≤ H8) : AutPair P R8 := by
   have hk8C : ∀ d ∈ R8, k8 * d = d * k8 := by
     rintro _ ⟨u, c, hu, rfl⟩
     exact k8_comm_R8 u c hu
-  have hnot : PairCaseOne P R8 → k8 ∉ P := fun h1 hk => k8_not_mem_R8 (h1 k8 hk hk8C)
+  have hnot : PairCaseOne P R8 → k8 ∉ P := fun h1 hk => L2K.k8_not_mem_R8 (h1 k8 hk hk8C)
   refine ⟨fun R' hR' => gen3_H8 (hR'.trans hP2), ?_, fun h1 r₁ hr₁ r₂ hr₂ hn₁ hn₂ => ?_,
     fun h1 E hED hE4 hEsq c hc hcE => ?_, fun h1 σ hσ hσD hσ2 => ?_,
     fun k hk => two_H8 hP1 hP2 hk⟩
   · by_cases hk : k8 ∈ P
-    · exact Or.inr ⟨k8, hk, hk8C, k8_not_mem_R8, by rw [pow_two]; exact k8_mul_k8,
+    · exact Or.inr ⟨k8, hk, hk8C, L2K.k8_not_mem_R8, by rw [pow_two]; exact k8_mul_k8,
         by rw [card_R8], fun c hc hcD => centralizer_cases hP2 hc hcD⟩
     · left
       intro c hc hcD
@@ -227,7 +224,7 @@ theorem autPair_H8 (hP1 : R8 ≤ P) (hP2 : P ≤ H8) : AutPair P R8 := by
     obtain ⟨e, heE, he1, hez⟩ : ∃ e ∈ E, e ≠ 1 ∧ e ≠ z8 := by
       by_contra hne
       push Not at hne
-      have h2 := card_le_of_forall_mem_finset E {1, z8} fun x hx => by
+      have h2 := card_le_of_forall_mem E {1, z8} fun x hx => by
         by_cases hx1 : x = 1
         · simp [hx1]
         · simp [hne x hx hx1]
@@ -260,7 +257,7 @@ theorem autPair_H8 (hP1 : R8 ≤ P) (hP2 : P ≤ H8) : AutPair P R8 := by
       rcases zmod2_cases (fbit8 u₁) with h | h
       · exact h
       · exact absurd hσσ (not_inv_FD u₁ b₁ h hb₁)
-    refine (card_le_of_forall_mem_finset _ {1, z8} fun x hx => ?_).trans Finset.card_le_two
+    refine (card_le_of_forall_mem _ {1, z8} fun x hx => ?_).trans Finset.card_le_two
     obtain ⟨hxR, hxC⟩ := mem_inf.mp hx
     obtain ⟨u, c, hu, rfl⟩ := hxR
     rw [mem_centralizer_singleton_iff] at hxC

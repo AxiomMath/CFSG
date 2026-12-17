@@ -55,9 +55,9 @@ local notation "XQ" => ↥(T ⊔ T₁) ⧸ (cfgM T T₁).subgroupOf (T ⊔ T₁)
 omit hN in
 theorem eq_bot_of_forall_comm (hS : Sec3 T T₁) {m : G} (hm : m ∈ cfgM T T₁)
     (hc : ∀ x ∈ T ⊔ T₁, x * m = m * x) : m = 1 := by
-  obtain ⟨t, htT, htM⟩ := IsConcreteLE.not_le_iff_exists.1 hS.not_le_cfgM
+  obtain ⟨t, htT, htM⟩ := not_le_iff_exists_mem_notMem.1 hS.not_le_cfgM
   obtain ⟨x₀, hx₀, hT₁⟩ := hS.conj
-  obtain ⟨t₁, ht₁, ht₁M⟩ := IsConcreteLE.not_le_iff_exists.1 (hS.not_conj_le_cfgM hx₀)
+  obtain ⟨t₁, ht₁, ht₁M⟩ := not_le_iff_exists_mem_notMem.1 (hS.not_conj_le_cfgM hx₀)
   have ht₁T₁ : t₁ ∈ T₁ := hT₁ ▸ ht₁
   have hL : m ∈ normIn T T₁ := by
     rw [← hS.cfg.cfgM_inf_centralizer htT htM]
@@ -93,7 +93,7 @@ theorem eq_bot_or_le_card_of_invariant (hS : Sec3 T T₁) {a : ℕ}
     have hinj : Function.Injective ρ := (MonoidHom.ker_eq_bot_iff ρ).1 h
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hU2 : IsPGroup 2 U :=
-      (isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM).to_le hUM
+      (Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM).to_le hUM
     obtain ⟨d, hd⟩ := hU2.exists_card_eq
     have hdiv : Nat.card (Sz a) ∣ Nat.card XQ := by
       rw [Nat.card_congr e.toEquiv]

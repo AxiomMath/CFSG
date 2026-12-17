@@ -18,35 +18,10 @@ section Vertex
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSubnormal_modOdd_of_subnormal {M : Subgroup G} {z : G}
-    (hsub : IsSubnormal M (Subgroup.centralizer ({z} : Set G))) : (modOdd z M).IsSubnormal := by
-  have h := isSubnormal_subgroupOf hsub (Subgroup.centralizer ({z} : Set G))
-  rw [Subgroup.subgroupOf_self] at h
-  have hsurj : Function.Surjective (oddQuotMk z) := QuotientGroup.mk'_surjective _
-  have h2 := CFSG.ComponentClassification.Components.chain_map (oddQuotMk z) h
-  rw [Subgroup.map_top_of_surjective _ hsurj] at h2
-  exact (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_top_iff_mathlib _).mp
-    ((CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open _ _).mpr h2)
-
-theorem isSolvable_modOdd_of_solvable {M : Subgroup G} {z : G}
-    (hMC : M ≤ Subgroup.centralizer ({z} : Set G)) (hM : Group.IsSolvable ↥M) :
-    Group.IsSolvable ↥(modOdd z M) := by
-  let ψ : ↥M →* OddQuot z := (oddQuotMk z).comp (Subgroup.inclusion hMC)
-  have hrange : ψ.range = modOdd z M := by
-    ext x
-    rw [MonoidHom.mem_range, mem_modOdd_iff]
-    constructor
-    · rintro ⟨m, rfl⟩
-      exact ⟨⟨m, hMC m.2⟩, m.2, rfl⟩
-    · rintro ⟨k, hk, rfl⟩
-      exact ⟨⟨k, hk⟩, rfl⟩
-  have : Group.IsSolvable ↥ψ.range := Group.isSolvable_of_surjective ψ.rangeRestrict_surjective
-  rwa [hrange] at this
-
 theorem commutator_component_modOdd_of_member {M : Subgroup G} {z : G}
     (hM : Q3T8.Generic.IsClassicalMember M z) {L : Subgroup (OddQuot z)} (hL : CFSG.IsComponent L) :
     ⁅L, modOdd z M⁆ = ⊥ := by
-  have hMC : M ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hM.subnormal
+  have hMC : M ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hM.subnormal
   have hsolv : Group.IsSolvable ↥M :=
     (IsClassicalMember3.isSolvable (hM.toQ3 (by norm_num : (3 : ℕ) ^ 1 = 3)))
   exact (CFSG.LocalCores.component_solvable_centralizer
@@ -65,8 +40,8 @@ theorem hyp51VertexThree_proved : Hyp51VertexThree := by
   have hc₁ : Q3T8.Generic.IsClassicalMember K z := isClassicalMember_of_twin hΩ hKΩ hzK
   have hc₂ : Q3T8.Generic.IsClassicalMember K' z := isClassicalMember_of_twin hΩ hK'Ω hzK'
   have hz1 : z ≠ 1 := hzK.ne_one
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hc₁.subnormal
-  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hc₂.subnormal
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hc₁.subnormal
+  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hc₂.subnormal
   have hx' : x ∈ Subgroup.centralizer ({z} : Set G) := hKz hxK
   have hy' : y ∈ Subgroup.centralizer ({z} : Set G) := hK'z hyK'
   have hxC : x * y ∈ Subgroup.centralizer ({z} : Set G) :=

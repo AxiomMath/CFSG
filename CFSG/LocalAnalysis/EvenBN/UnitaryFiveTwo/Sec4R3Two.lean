@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4R3
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSABasic
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -9,25 +15,12 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 open Subgroup CFSG.Fischer CFSG.EvenSmallLie.UnitarySix.YamadaD
 open scoped commutatorElement Pointwise
 
-theorem index_subgroupOf_eq_two {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (hHK : H ≤ K) (hc : Nat.card K = 2 * Nat.card H) : (H.subgroupOf K).index = 2 := by
-  have e := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [inf_of_le_left hHK, hc] at e
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos e
-
 theorem le_normalizer_of_card_eq_two_mul {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
     (hHK : H ≤ K) (hc : Nat.card K = 2 * Nat.card H) : K ≤ normalizer (H : Set G) := by
-  have hN := Subgroup.normal_of_index_eq_two (index_subgroupOf_eq_two hHK hc)
+  have hN := Subgroup.normal_of_index_eq_two (CGT.Stroth77.index_two_of_relIndex hHK hc)
   intro k hk
   refine mem_normalizer_fintype fun x hx => ?_
   have := hN.conj_mem ⟨x, hHK hx⟩ hx ⟨k, hk⟩
-  exact this
-
-theorem mul_mem_of_card_eq_two_mul {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (hHK : H ≤ K) (hc : Nat.card K = 2 * Nat.card H) {a b : G} (ha : a ∈ K) (hb : b ∈ K)
-    (haH : a ∉ H) (hbH : b ∉ H) : a * b ∈ H := by
-  have := (Subgroup.mul_mem_iff_of_index_two (index_subgroupOf_eq_two hHK hc)
-    (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)).2 (iff_of_false haH hbH)
   exact this
 
 theorem conj_mem_oTwo_of_mem_normalizer' {G : Type*} [Group G] [Finite G] {X : Subgroup G}
@@ -92,7 +85,7 @@ theorem R_le_NHS (h : d.Hyp) : d.R ≤ normalizer (d.S : Set G) ⊓ d.H :=
 theorem NHS_le_normalizer_R :
     normalizer (d.S : Set G) ⊓ d.H ≤ normalizer (d.R : Set G) := fun g hg => by
   obtain ⟨hgS, hgH⟩ := Subgroup.mem_inf.1 hg
-  refine mem_normalizer_sup hgS (mem_normalizer_fintype fun x hx => ?_)
+  refine conj_sup_mem hgS (mem_normalizer_fintype fun x hx => ?_)
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hx
   rw [(Commute.zpow_right (mem_centralizer_singleton_iff.1 hgH) n).eq, mul_inv_cancel_right]
   exact zpow_mem (mem_zpowers _) n
@@ -121,7 +114,7 @@ theorem le_R_of_isPGroup
     exact d.ι_mem_pull_iff.1 this
   have he₁ : d.ι e₁SU ∈ normalizer (d.S : Set G) ⊓ d.H :=
     Subgroup.mem_inf.2 ⟨ι_mem_normalizer_pull (Esub_le_normalizer_Ssub
-      (mem_sup_left (mem_zpowers _))), h.L_le_H (d.ι_mem _)⟩
+      (Subgroup.mem_sup_left (mem_zpowers _))), h.L_le_H (d.ι_mem _)⟩
   let e : d.H := ⟨d.ι e₁SU, he₁.2⟩
   have hact : h.act e = MulAut.conj e₁SU := MulEquiv.ext fun g => d.ι_injective (by
     rw [h.ι_act_apply, MulAut.conj_apply, ← ι_conj])
@@ -142,7 +135,7 @@ theorem le_R_of_isPGroup
     rw [← h.centralizer_inf_H_eq]
     exact Subgroup.mem_inf.2 ⟨hc, hcH⟩
   rw [ec]
-  exact mul_mem (mem_sup_left ⟨s, hs, rfl⟩) (mem_sup_right hct)
+  exact mul_mem (Subgroup.mem_sup_left ⟨s, hs, rfl⟩) (Subgroup.mem_sup_right hct)
 
 end Data.Hyp
 
@@ -183,7 +176,7 @@ theorem SV₂_le_R₂ : (d.X₄ ⊔ d.F) ⊔ d.V₂ ≤ d.R₂ :=
 theorem mem_F_iff_FV₂
     (h : d.Hyp) (v : G) :
     v ∈ d.F ↔ v ∈ d.F ⊔ d.V₂ ∧ v * d.t = d.t * v := by
-  refine ⟨fun hv => ⟨mem_sup_left hv, h.t_comm_F hv⟩, fun ⟨hv, hvt⟩ => ?_⟩
+  refine ⟨fun hv => ⟨Subgroup.mem_sup_left hv, h.t_comm_F hv⟩, fun ⟨hv, hvt⟩ => ?_⟩
   obtain ⟨f, hf, w, hw, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
     (fun f hf w hw => h.Y_comm (h.F_le_Y hf) (h.V₂_le_Y hw)) hv
   have hwH : w ∈ d.H := by
@@ -230,8 +223,8 @@ theorem R₃_inf_NHS_le
 theorem D₃_inf_R
     (h : d.Hyp) :
     d.D₃ ⊓ d.R = d.A₁ := by
-  refine le_antisymm (fun x hx => ?_) (le_inf (fun a ha => h.AW_le_D₃ (mem_sup_left ha))
-    fun a ha => mem_sup_left (d.A₁_le_S ha))
+  refine le_antisymm (fun x hx => ?_) (le_inf (fun a ha => h.AW_le_D₃ (Subgroup.mem_sup_left ha))
+    fun a ha => Subgroup.mem_sup_left (d.A₁_le_S ha))
   rw [← h.D₁_inf_H]
   exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hx).1).2,
     h.R_le_H (Subgroup.mem_inf.1 hx).2⟩
@@ -239,7 +232,7 @@ theorem D₃_inf_R
 theorem NHSY_le_normalizer_RY
     (h : d.Hyp) :
     (normalizer (d.S : Set G) ⊓ d.H) ⊔ d.Y ≤ normalizer ((d.R ⊔ d.Y : Subgroup G) : Set G) :=
-  sup_le (fun _ hg => mem_normalizer_sup (NHS_le_normalizer_R hg) (h.NHS_le_normalizer_Y hg))
+  sup_le (fun _ hg => conj_sup_mem (NHS_le_normalizer_R hg) (h.NHS_le_normalizer_Y hg))
     (le_sup_right.trans (d.R ⊔ d.Y).le_normalizer)
 
 end Data.Hyp
@@ -255,33 +248,33 @@ theorem normalizer_R₂_le_normalizer_FV₂
     normalizer (d.R₂ : Set G) ≤ normalizer ((d.F ⊔ d.V₂ : Subgroup G) : Set G) := fun x hx => by
   rw [← R₂_inf_centralizer_eq h]
   exact mem_normalizer_fintype fun y hy => conj_mem_inf_centralizer hx
-    (mem_normalizer_fintype fun z hz => conj_mem_commutator_self_of_mem_normalizer hx hz) hy
+    (mem_normalizer_fintype fun z hz => CFSG.conj_mem_commutator_of_mem_normalizer hx hz) hy
 
 theorem normalizer_R₂_le_normalizer_SV₂
     (h : d.Hyp) :
     normalizer (d.R₂ : Set G) ≤ normalizer (((d.X₄ ⊔ d.F) ⊔ d.V₂ : Subgroup G) : Set G) :=
     fun x hx => by
   have hxD : x ∈ normalizer ((⁅d.R₂, d.R₂⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_fintype fun z hz => conj_mem_commutator_self_of_mem_normalizer hx hz
+    mem_normalizer_fintype fun z hz => CFSG.conj_mem_commutator_of_mem_normalizer hx hz
   have hXV : (d.X₄ ⊔ d.F) ⊔ d.V₂ = ⁅d.R₂, d.R₂⁆ ⊔ (d.F ⊔ d.V₂) := by
     rw [commutator_R₂_eq h]
     refine le_antisymm (sup_le (le_sup_left.trans le_sup_left) (le_sup_right.trans le_sup_right))
       (sup_le (sup_le le_sup_left (h.W_le_V₂.trans le_sup_right)) (sup_le
         ((le_sup_right : d.F ≤ d.X₄ ⊔ d.F).trans le_sup_left) le_sup_right))
   rw [hXV]
-  exact mem_normalizer_sup hxD (h.normalizer_R₂_le_normalizer_FV₂ hx)
+  exact conj_sup_mem hxD (h.normalizer_R₂_le_normalizer_FV₂ hx)
 
 theorem Y_le_normalizer_R₂
     (h : d.Hyp) :
     d.Y ≤ normalizer (d.R₂ : Set G) := fun _ hy =>
   le_normalizer_of_card_eq_two_mul (H := d.R₂) (sup_le le_sup_left
-    (h.V₂_le_Y.trans le_sup_right)) (by rw [h.card_RY, h.card_R₂]; norm_num) (mem_sup_right hy)
+    (h.V₂_le_Y.trans le_sup_right)) (by rw [h.card_RY, h.card_R₂]; norm_num) (Subgroup.mem_sup_right hy)
 
 theorem t_conj_mem_FV₂
     (h : d.Hyp) :
     ∀ v ∈ d.F ⊔ d.V₂, d.t * v * d.t ∈ d.F ⊔ d.V₂ := by
   have htN : d.t ∈ normalizer ((d.F ⊔ d.V₂ : Subgroup G) : Set G) := by
-    refine mem_normalizer_sup (mem_normalizer_fintype fun f hf => ?_)
+    refine conj_sup_mem (mem_normalizer_fintype fun f hf => ?_)
       (mem_normalizer_fintype fun v hv => ?_)
     · rw [← h.t_comm_F hf, mul_inv_cancel_right]
       exact hf
@@ -302,12 +295,12 @@ theorem mem_normalizer_withT_F_of_crossed_mem
         ((d.F ⊔ d.V₂) ⊔ zpowers d.t).comap (MulAut.conj x).toMonoidHom := by
       refine sup_le (fun v hv => ?_) ?_
       · change x * v * x⁻¹ ∈ (d.F ⊔ d.V₂) ⊔ zpowers d.t
-        exact mem_sup_left ((mem_normalizer_iff.1 hxV v).1 hv)
+        exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hxV v).1 hv)
       · rw [zpowers_le]
         change x * d.t * x⁻¹ ∈ (d.F ⊔ d.V₂) ⊔ zpowers d.t
         rw [show x * d.t * x⁻¹ = (x * d.t * x⁻¹ * d.t) * d.t by
           rw [mul_assoc _ d.t d.t, h.t_mul_t, mul_one]]
-        exact mul_mem (mem_sup_left hθ) (mem_sup_right (mem_zpowers _))
+        exact mul_mem (Subgroup.mem_sup_left hθ) (Subgroup.mem_sup_right (mem_zpowers _))
     exact hle hk
   exact mem_normalizer_sup_zpowers_of_elem h.t_mul_t (fun ht => h.t_not_mem_Y (h.FV₂_le_Y ht))
     h.t_conj_mem_FV₂ (fun v hv => h.Y_sq (h.FV₂_le_Y hv)) h.mem_F_iff_FV₂ hxVt hxV
@@ -316,7 +309,7 @@ theorem mem_NHS_of_mem_normalizer_R₂
     (h : d.Hyp) {n : G} (hn : n ∈ normalizer (d.R₂ : Set G))
     (hnH : n ∈ d.H) : n ∈ normalizer (d.S : Set G) ⊓ d.H := by
   refine Subgroup.mem_inf.2 ⟨mem_normalizer_fintype fun s hs => ?_, hnH⟩
-  have hsR₂ : s ∈ d.R₂ := mem_sup_left (mem_sup_left hs)
+  have hsR₂ : s ∈ d.R₂ := Subgroup.mem_sup_left (Subgroup.mem_sup_left hs)
   have hsH : s ∈ d.H := h.L_le_H (d.pull_le_L _ hs)
   have h1 : n * s * n⁻¹ ∈ d.R₂ ⊓ d.H := Subgroup.mem_inf.2
     ⟨(mem_normalizer_iff.1 hn s).1 hsR₂, mul_mem (mul_mem hnH hsH) (inv_mem hnH)⟩
@@ -340,8 +333,8 @@ theorem mem_NHSY_of_crossed_mem
   have hnR : n ∈ normalizer (d.R₂ : Set G) := by
     have := mul_mem hx (inv_mem (h.Y_le_normalizer_R₂ hy))
     rwa [mul_inv_cancel_right] at this
-  exact mul_mem (mem_sup_left (h.mem_NHS_of_mem_normalizer_R₂ hnR (Subgroup.mem_inf.1 hn).2))
-    (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left (h.mem_NHS_of_mem_normalizer_R₂ hnR (Subgroup.mem_inf.1 hn).2))
+    (Subgroup.mem_sup_right hy)
 
 theorem exists_D₃_mul_mem
     (h : d.Hyp) {x : G}
@@ -350,8 +343,8 @@ theorem exists_D₃_mul_mem
   have hθ := h.crossed_mem_of_mem_normalizer_R₂ hx
   rw [sup_assoc] at hθ
   obtain ⟨k, hk, m, hm, e⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
-    (fun k hk m hm => h.XF_comm_Y (mem_sup_left hk) (h.FV₂_le_Y hm)) hθ
-  obtain ⟨u, hu, w, hw, eu⟩ := h.exists_D₃_conj_t (inv_mem (mem_sup_right hk : k ∈ d.X₃ ⊔ d.X₄))
+    (fun k hk m hm => h.XF_comm_Y (Subgroup.mem_sup_left hk) (h.FV₂_le_Y hm)) hθ
+  obtain ⟨u, hu, w, hw, eu⟩ := h.exists_D₃_conj_t (inv_mem (Subgroup.mem_sup_right hk : k ∈ d.X₃ ⊔ d.X₄))
   obtain ⟨huN, huD⟩ := Subgroup.mem_inf.1 hu
   have hw' : u * k * u⁻¹ * k⁻¹ ∈ d.W := by
     have := ((mem_UA₁_iff.1 (Subgroup.mem_inf.1 huD).1).2 k⁻¹
@@ -362,13 +355,13 @@ theorem exists_D₃_mul_mem
   have hm' : u * m * u⁻¹ ∈ d.F ⊔ d.V₂ :=
     (mem_normalizer_iff.1 (h.normalizer_R₂_le_normalizer_FV₂ huN) m).1 hm
   have hkc : k * (u * m * u⁻¹) = (u * m * u⁻¹) * k :=
-    h.XF_comm_Y (mem_sup_left hk) (h.FV₂_le_Y hm')
+    h.XF_comm_Y (Subgroup.mem_sup_left hk) (h.FV₂_le_Y hm')
   refine ⟨u, hu, h.mem_NHSY_of_crossed_mem (mul_mem huN hx) ?_⟩
   rw [h.crossed_mul_eq, ← e, eu, show u * (k * m) * u⁻¹ * (k⁻¹ * w) =
     (u * k * u⁻¹ * k⁻¹) * (k * (u * m * u⁻¹)) * k⁻¹ * w by group, hkc,
     show (u * k * u⁻¹ * k⁻¹) * ((u * m * u⁻¹) * k) * k⁻¹ * w =
       (u * k * u⁻¹ * k⁻¹) * (u * m * u⁻¹) * w by group]
-  exact mul_mem (mul_mem (mem_sup_right (h.W_le_V₂ hw')) hm') (mem_sup_right (h.W_le_V₂ hw))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_right (h.W_le_V₂ hw')) hm') (Subgroup.mem_sup_right (h.W_le_V₂ hw))
 
 theorem normalizer_R₂_eq
     (h : d.Hyp) :
@@ -376,7 +369,7 @@ theorem normalizer_R₂_eq
   refine le_antisymm (fun x hx => ?_) (sup_le (sup_le h.NHS_le_normalizer_R₂
     h.Y_le_normalizer_R₂) fun _ hu => (Subgroup.mem_inf.1 hu).1)
   obtain ⟨u, hu, hux⟩ := h.exists_D₃_mul_mem hx
-  have := mul_mem (mem_sup_right (inv_mem hu)) (mem_sup_left hux :
+  have := mul_mem (Subgroup.mem_sup_right (inv_mem hu)) (Subgroup.mem_sup_left hux :
     u * x ∈ ((normalizer (d.S : Set G) ⊓ d.H) ⊔ d.Y) ⊔ d.D₃)
   rwa [inv_mul_cancel_left] at this
 
@@ -399,14 +392,14 @@ theorem R_le_UR₂
     (h : d.Hyp) :
     d.R ≤ d.UR₂ := by
   have hRN : ∀ r ∈ d.R, r ∈ normalizer (d.R₂ : Set G) := fun r hr =>
-    (d.R₂).le_normalizer (mem_sup_left hr)
+    (d.R₂).le_normalizer (Subgroup.mem_sup_left hr)
   have hdec : ∀ k ∈ (d.X₄ ⊔ d.F) ⊔ d.V₂, ∃ a ∈ d.X₄ ⊔ d.F, ∃ m ∈ d.V₂, a * m = k := fun k hk =>
     CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
-      (fun a ha m hm => (h.Y_comm_XFW (h.V₂_le_Y hm) (mem_sup_left ha)).symm) hk
-  refine sup_le (fun s hs => ⟨h.normalizer_R₂_le_normalizer_FV₂ (hRN s (mem_sup_left hs)),
-    h.normalizer_R₂_le_normalizer_SV₂ (hRN s (mem_sup_left hs)), fun k hk => ?_⟩)
-    (zpowers_le.2 ⟨h.normalizer_R₂_le_normalizer_FV₂ (hRN _ (mem_sup_right (mem_zpowers _))),
-      h.normalizer_R₂_le_normalizer_SV₂ (hRN _ (mem_sup_right (mem_zpowers _))),
+      (fun a ha m hm => (h.Y_comm_XFW (h.V₂_le_Y hm) (Subgroup.mem_sup_left ha)).symm) hk
+  refine sup_le (fun s hs => ⟨h.normalizer_R₂_le_normalizer_FV₂ (hRN s (Subgroup.mem_sup_left hs)),
+    h.normalizer_R₂_le_normalizer_SV₂ (hRN s (Subgroup.mem_sup_left hs)), fun k hk => ?_⟩)
+    (zpowers_le.2 ⟨h.normalizer_R₂_le_normalizer_FV₂ (hRN _ (Subgroup.mem_sup_right (mem_zpowers _))),
+      h.normalizer_R₂_le_normalizer_SV₂ (hRN _ (Subgroup.mem_sup_right (mem_zpowers _))),
       fun k hk => ?_⟩)
   · obtain ⟨a, ha, m, hm, rfl⟩ := hdec k hk
     have h1 := S_comm_mod_F hs ha
@@ -415,7 +408,7 @@ theorem R_le_UR₂
       rw [h.XF_comm_Y ha (d.W_le_Y h2), mul_inv_cancel_right]
     rw [show s * (a * m) * s⁻¹ * (a * m)⁻¹ =
       (s * a * s⁻¹ * a⁻¹) * (a * (s * m * s⁻¹ * m⁻¹) * a⁻¹) by group, h3]
-    exact mul_mem (mem_sup_left h1) (mem_sup_right (h.W_le_V₂ h2))
+    exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (h.W_le_V₂ h2))
   · obtain ⟨a, ha, m, hm, rfl⟩ := hdec k hk
     have hat : d.t * a = a * d.t := (h.t_comm_of_mem_L (d.pull_le_L _ (XF_le_S ha))).symm
     have hz : m * d.t * m⁻¹ * d.t ∈ d.Z₂ := by
@@ -429,7 +422,7 @@ theorem R_le_UR₂
       rw [h.XF_comm_Y ha (h.F_le_Y hz'), mul_inv_cancel_right]
     rw [show d.t * (a * m) * d.t⁻¹ * (a * m)⁻¹ = (d.t * a) * m * d.t⁻¹ * m⁻¹ * a⁻¹ by group,
       hat, show a * d.t * m * d.t⁻¹ * m⁻¹ * a⁻¹ = a * (d.t * m * d.t⁻¹ * m⁻¹) * a⁻¹ by group, h3]
-    exact mem_sup_left hz'
+    exact Subgroup.mem_sup_left hz'
 
 theorem Y_le_UR₂
     (h : d.Hyp) :
@@ -438,7 +431,7 @@ theorem Y_le_UR₂
   refine ⟨h.normalizer_R₂_le_normalizer_FV₂ hyN, h.normalizer_R₂_le_normalizer_SV₂ hyN,
     fun k hk => ?_⟩
   obtain ⟨a, ha, m, hm, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
-    (fun a ha m hm => (h.Y_comm_XFW (h.V₂_le_Y hm) (mem_sup_left ha)).symm) hk
+    (fun a ha m hm => (h.Y_comm_XFW (h.V₂_le_Y hm) (Subgroup.mem_sup_left ha)).symm) hk
   have hya : y * (a * m) = (a * m) * y := by
     rw [← mul_assoc, ← h.XF_comm_Y ha hy, mul_assoc, h.Y_comm hy (h.V₂_le_Y hm), mul_assoc]
   rw [hya, mul_inv_cancel_right, mul_inv_cancel]
@@ -452,7 +445,7 @@ theorem D₃_le_UR₂
   refine ⟨huV, h.normalizer_R₂_le_normalizer_SV₂ huN, fun k hk => ?_⟩
   rw [sup_assoc] at hk
   obtain ⟨a, ha, m, hm, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
-    (fun a ha m hm => h.XF_comm_Y (mem_sup_left ha) (h.FV₂_le_Y hm)) hk
+    (fun a ha m hm => h.XF_comm_Y (Subgroup.mem_sup_left ha) (h.FV₂_le_Y hm)) hk
   have hw : u * a * u⁻¹ * a⁻¹ ∈ d.W := by
     have := ((mem_UA₁_iff.1 (Subgroup.mem_inf.1 huD).1).2 a⁻¹
       (inv_mem (d.pull_mono X₄sub_le_A₁sub' ha))).1
@@ -462,10 +455,10 @@ theorem D₃_le_UR₂
   have hm' : u * m * u⁻¹ * m⁻¹ ∈ d.F ⊔ d.V₂ :=
     mul_mem ((mem_normalizer_iff.1 huV m).1 hm) (inv_mem hm)
   have h3 : a * (u * m * u⁻¹ * m⁻¹) * a⁻¹ = u * m * u⁻¹ * m⁻¹ := by
-    rw [h.XF_comm_Y (mem_sup_left ha) (h.FV₂_le_Y hm'), mul_inv_cancel_right]
+    rw [h.XF_comm_Y (Subgroup.mem_sup_left ha) (h.FV₂_le_Y hm'), mul_inv_cancel_right]
   rw [show u * (a * m) * u⁻¹ * (a * m)⁻¹ =
     (u * a * u⁻¹ * a⁻¹) * (a * (u * m * u⁻¹ * m⁻¹) * a⁻¹) by group, h3]
-  exact mul_mem (mem_sup_right (h.W_le_V₂ hw)) hm'
+  exact mul_mem (Subgroup.mem_sup_right (h.W_le_V₂ hw)) hm'
 
 theorem crossed_conj_mem_FV₂
     (h : d.Hyp) {u x : G}
@@ -500,7 +493,7 @@ theorem D₃_le_normalizer_M
   have hxN : x ∈ normalizer (d.R₂ : Set G) :=
     (sup_le h.NHS_le_normalizer_R₂ h.Y_le_normalizer_R₂) hxK
   refine Subgroup.mem_inf.2 ⟨h.mem_NHSY_of_crossed_mem (mul_mem (mul_mem huN hxN) (inv_mem huN))
-    (h.crossed_conj_mem_FV₂ hu hxU (mem_sup_left (h.crossed_mem_F_of_mem_NHSY hxK))),
+    (h.crossed_conj_mem_FV₂ hu hxU (Subgroup.mem_sup_left (h.crossed_mem_F_of_mem_NHSY hxK))),
     mul_mem (mul_mem (h.D₃_le_UR₂ hu) hxU) (inv_mem (h.D₃_le_UR₂ hu))⟩
 
 theorem NHS_le_normalizer_M
@@ -509,7 +502,7 @@ theorem NHS_le_normalizer_M
       normalizer ((((normalizer (d.S : Set G) ⊓ d.H) ⊔ d.Y) ⊓ d.UR₂ : Subgroup G) : Set G) :=
     fun n hn => mem_normalizer_fintype fun x hx => by
   obtain ⟨hxK, hxU⟩ := Subgroup.mem_inf.1 hx
-  have hnK : n ∈ (normalizer (d.S : Set G) ⊓ d.H) ⊔ d.Y := mem_sup_left hn
+  have hnK : n ∈ (normalizer (d.S : Set G) ⊓ d.H) ⊔ d.Y := Subgroup.mem_sup_left hn
   exact Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hnK hxK) (inv_mem hnK),
     h.conj_mem_UR₂ (h.NHS_le_normalizer_R₂ hn) hxU⟩
 
@@ -531,14 +524,14 @@ theorem oTwo_M_eq
     exact hqK
   obtain ⟨n, hn, y, hy, rfl⟩ := Set.mem_mul.1 hmem
   have hnO : n ∈ oTwo M := by
-    have := mul_mem hq (inv_mem (hge (mem_sup_right hy)))
+    have := mul_mem hq (inv_mem (hge (Subgroup.mem_sup_right hy)))
     rwa [mul_inv_cancel_right] at this
   have hQ : oTwo M ⊓ (normalizer (d.S : Set G) ⊓ d.H) ≤ d.R := h.le_R_of_isPGroup
     ((isPGroup_oTwo M).to_le inf_le_left) inf_le_right fun n' hn' q' hq' =>
       Subgroup.mem_inf.2 ⟨conj_mem_oTwo_of_mem_normalizer' (h.NHS_le_normalizer_M hn')
         (Subgroup.mem_inf.1 hq').1, mul_mem (mul_mem hn' (Subgroup.mem_inf.1 hq').2)
           (inv_mem hn')⟩
-  exact mul_mem (mem_sup_left (hQ (Subgroup.mem_inf.2 ⟨hnO, hn⟩))) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left (hQ (Subgroup.mem_inf.2 ⟨hnO, hn⟩))) (Subgroup.mem_sup_right hy)
 
 theorem D₃_le_normalizer_RY
     (h : d.Hyp) :
@@ -550,9 +543,9 @@ theorem D₃_le_normalizer_RY
 theorem RY_inf_D₃
     (h : d.Hyp) :
     (d.R ⊔ d.Y) ⊓ d.D₃ = d.A₁ ⊔ d.V₂ := by
-  refine le_antisymm (fun x hx => ?_) (le_inf (sup_le (fun a ha => mem_sup_left (mem_sup_left
+  refine le_antisymm (fun x hx => ?_) (le_inf (sup_le (fun a ha => Subgroup.mem_sup_left (Subgroup.mem_sup_left
     (d.A₁_le_S ha))) (h.V₂_le_Y.trans le_sup_right)) (sup_le (fun a ha => h.AW_le_D₃
-      (mem_sup_left ha)) h.V₂_le_D₃))
+      (Subgroup.mem_sup_left ha)) h.V₂_le_D₃))
   obtain ⟨hxRY, hxD⟩ := Subgroup.mem_inf.1 hx
   rw [← (h.sec4_11_4).1]
   exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hxD).2,
@@ -561,7 +554,7 @@ theorem RY_inf_D₃
 theorem card_RYD₃
     (h : d.Hyp) :
     Nat.card ((d.R ⊔ d.Y) ⊔ d.D₃ : Subgroup G) = 2 ^ 17 := by
-  have e := card_sup_mul_card_inf_of_le_normalizer (d.R ⊔ d.Y) d.D₃ h.D₃_le_normalizer_RY
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer (d.R ⊔ d.Y) d.D₃ h.D₃_le_normalizer_RY
   rw [h.RY_inf_D₃, h.card_RY, h.card_D₃, h.card_A₁V₂] at e
   norm_num at e ⊢
   omega
@@ -570,7 +563,7 @@ theorem NHSY_le_normalizer_RYD₃
     (h : d.Hyp) :
     (normalizer (d.S : Set G) ⊓ d.H) ⊔ d.Y ≤
       normalizer (((d.R ⊔ d.Y) ⊔ d.D₃ : Subgroup G) : Set G) :=
-  sup_le (fun _ hg => mem_normalizer_sup (h.NHSY_le_normalizer_RY (mem_sup_left hg))
+  sup_le (fun _ hg => conj_sup_mem (h.NHSY_le_normalizer_RY (Subgroup.mem_sup_left hg))
       (mem_normalizer_fintype fun _ hu => h.conj_mem_D₃ hg hu))
     ((le_sup_right.trans le_sup_left).trans ((d.R ⊔ d.Y) ⊔ d.D₃).le_normalizer)
 
@@ -579,7 +572,7 @@ theorem R₃_eq
     d.R₃ = (d.R ⊔ d.Y) ⊔ d.D₃ := by
   set P := (d.R ⊔ d.Y) ⊔ d.D₃ with hP
   have hPN : P ≤ normalizer (d.R₂ : Set G) := sup_le (sup_le (fun _ hr => (d.R₂).le_normalizer
-    (mem_sup_left hr)) h.Y_le_normalizer_R₂) fun _ hu => (Subgroup.mem_inf.1 hu).1
+    (Subgroup.mem_sup_left hr)) h.Y_le_normalizer_R₂) fun _ hu => (Subgroup.mem_inf.1 hu).1
   have hNP : normalizer (d.R₂ : Set G) ≤ normalizer (P : Set G) := by
     rw [h.normalizer_R₂_eq]
     exact sup_le h.NHSY_le_normalizer_RYD₃ (le_sup_right.trans P.le_normalizer)
@@ -594,12 +587,12 @@ theorem R₃_eq
   obtain ⟨n, hn, y, hy, e⟩ := Set.mem_mul.1 hmem
   have hnR₃ : n ∈ d.R₃ := by
     rw [show n = u * q * y⁻¹ by rw [← e]; group]
-    exact mul_mem (mul_mem (hle (mem_sup_right hu)) hq)
-      (inv_mem (hle (mem_sup_left (mem_sup_right hy))))
+    exact mul_mem (mul_mem (hle (Subgroup.mem_sup_right hu)) hq)
+      (inv_mem (hle (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy))))
   have hnP : n ∈ P :=
-    mem_sup_left (mem_sup_left (h.R₃_inf_NHS_le (Subgroup.mem_inf.2 ⟨hnR₃, hn⟩)))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (h.R₃_inf_NHS_le (Subgroup.mem_inf.2 ⟨hnR₃, hn⟩)))
   rw [show q = u⁻¹ * (n * y) by rw [e]; group]
-  exact mul_mem (mem_sup_right (inv_mem hu)) (mul_mem hnP (mem_sup_left (mem_sup_right hy)))
+  exact mul_mem (Subgroup.mem_sup_right (inv_mem hu)) (mul_mem hnP (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy)))
 
 theorem sec4_13_2
     (h : d.Hyp) :
@@ -636,7 +629,7 @@ theorem sec4_13_2
             group
         _ = d.t * y := by rw [hy1, one_mul]
     have hyR : y ∈ d.R :=
-      mem_sup_left (d.A₂_le_S (d.F_le_A₂ ((h.mem_F_iff_Y y).2 ⟨hy, hyt⟩)))
+      Subgroup.mem_sup_left (d.A₂_le_S (d.F_le_A₂ ((h.mem_F_iff_Y y).2 ⟨hy, hyt⟩)))
     have hnR₃ : n ∈ d.R₃ := by
       have := mul_mem hxR₃ (inv_mem (hRle hyR))
       rwa [mul_inv_cancel_right] at this
@@ -650,7 +643,7 @@ theorem R_le_normalizer_D₃
 theorem card_RD₃
     (h : d.Hyp) :
     Nat.card (d.R ⊔ d.D₃ : Subgroup G) = 2 ^ 16 := by
-  have e := card_sup_mul_card_inf_of_le_normalizer d.D₃ d.R h.R_le_normalizer_D₃
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.D₃ d.R h.R_le_normalizer_D₃
   rw [h.D₃_inf_R, sup_comm, h.card_D₃, h.card_R, d.card_A₁] at e
   norm_num at e ⊢
   omega
@@ -667,13 +660,13 @@ theorem RY_inf_RD₃
     exact hxRD
   obtain ⟨u, hu, r, hr, rfl⟩ := Set.mem_mul.1 hmem
   have huRY : u ∈ d.R ⊔ d.Y := by
-    have := mul_mem hxRY (inv_mem (mem_sup_left hr : r ∈ d.R ⊔ d.Y))
+    have := mul_mem hxRY (inv_mem (Subgroup.mem_sup_left hr : r ∈ d.R ⊔ d.Y))
     rwa [mul_inv_cancel_right] at this
   have huA : u ∈ d.A₁ ⊔ d.V₂ := by
     rw [← h.RY_inf_D₃]
     exact Subgroup.mem_inf.2 ⟨huRY, hu⟩
-  exact mul_mem ((sup_le (fun a ha => mem_sup_left (mem_sup_left (d.A₁_le_S ha)))
-    le_sup_right : d.A₁ ⊔ d.V₂ ≤ d.R₂) huA) (mem_sup_left hr)
+  exact mul_mem ((sup_le (fun a ha => Subgroup.mem_sup_left (Subgroup.mem_sup_left (d.A₁_le_S ha)))
+    le_sup_right : d.A₁ ⊔ d.V₂ ≤ d.R₂) huA) (Subgroup.mem_sup_left hr)
 
 theorem mul_self_mem_R₂_of_mem_R₃
     (h : d.Hyp) {x : G} (hx : x ∈ d.R₃) : x * x ∈ d.R₂ := by
@@ -699,7 +692,7 @@ theorem mul_self_mem_R₂_of_mem_R₃
         group]
       exact mul_mem (mul_mem (h.ZX₄_le_W (mul_self_mem_ZX₄ (X₃₄_le_A₁ ha)))
         (mul_mem hw₀ hw₀)) hw
-    exact (sup_le (fun a ha => mem_sup_left (mem_sup_left (d.A₁_le_S ha)))
+    exact (sup_le (fun a ha => Subgroup.mem_sup_left (Subgroup.mem_sup_left (d.A₁_le_S ha)))
       (h.W_le_V₂.trans le_sup_right) : d.AW ≤ d.R₂)
       ((h.crossed_mem_W_iff_of_mem_D₁ (mul_mem huD huD)).1 hθ)
   have hm' : u * m * u⁻¹ ∈ d.R ⊔ d.Y :=
@@ -707,7 +700,7 @@ theorem mul_self_mem_R₂_of_mem_R₃
   have hmm : m * (u * m * u⁻¹) ∈ d.R₂ := by
     by_cases hmR : m ∈ d.R₂
     · exact mul_mem hmR ((mem_normalizer_iff.1 huN m).1 hmR)
-    · refine mul_mem_of_card_eq_two_mul hR₂RY hc hm hm' hmR fun h' => hmR ?_
+    · refine LargeExtraspecial.S13.mul_mem_of_card_eq_two_mul hR₂RY hc hm hm' hmR fun h' => hmR ?_
       have := (mem_normalizer_iff.1 (inv_mem huN) _).1 h'
       rwa [show u⁻¹ * (u * m * u⁻¹) * u⁻¹⁻¹ = m by group] at this
   rw [show m * u * (m * u) = m * (u * m * u⁻¹) * (u * u) by group]

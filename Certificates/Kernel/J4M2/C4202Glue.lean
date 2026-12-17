@@ -2,6 +2,10 @@ module
 
 public import Certificates.Kernel.J4M2.C4202Checks
 public import CFSG.Certificates.Kernel.J4M2HexSound
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 set_option maxRecDepth 100000
 
@@ -11,15 +15,6 @@ namespace CertificateChecks.KernelJ4M2
 
 open Equiv CFSG.KC.Enum CFSG.KC.LQT.L CFSG.KS.PK CFSG.KC.J4M2K CFSG.Quasithin.J4M2
   CFSG.QuasithinUnique.Vol2Native.A312L.PermLat CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat
-
-theorem brec_not4202 (a : Bool) : Bool.rec (motive := fun _ => Bool) true false a = !a := by
-  cases a <;> rfl
-
-theorem bnot_true4202 {b : Bool} : (!b) = true ↔ b = false := by
-  cases b <;> simp
-
-theorem nat_beq4202 (a b : ℕ) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, nbeq_iff]
 
 theorem ofNat_val77 {h : NeZero 77} (i : Fin 77) : @Fin.ofNat 77 h i.val = i :=
   Fin.ext (by rw [Fin.val_ofNat, Nat.mod_eq_of_lt i.isLt])
@@ -71,7 +66,7 @@ theorem dist_pt4202 (i j : Fin 77) :
     (i == j || hexB i != hexB j) = bIf(Nat.beq i.val j.val, true,
       bIf(Nat.beq (fd (nat_lit 22) hexP i.val) (fd (nat_lit 22) hexP j.val), false, true)) := by
   have e : (i == j) = Nat.beq i.val j.val := by
-    rw [Bool.eq_iff_iff, beq_iff_eq, nbeq_iff, Fin.ext_iff]
+    rw [Bool.eq_iff_iff, beq_iff_eq, CFSG.beq_eq_true, Fin.ext_iff]
   rw [bne, hexB_beq hexLt4202, e]
   generalize Nat.beq i.val j.val = a
   generalize Nat.beq (fd 22 hexP i.val) (fd 22 hexP j.val) = b
@@ -81,13 +76,13 @@ theorem dist4202 : ((List.finRange 77).all fun i =>
     (List.finRange 77).all fun j => i == j || hexB i != hexB j) = true := by
   have e : ((List.finRange 77).all fun i =>
       (List.finRange 77).all fun j => i == j || hexB i != hexB j) = distK hexP := by
-    rw [distK, allR_eq, ← map_val_finRange, List.all_map]
+    rw [distK, allR_eq, ← CFSG.map_val_finRange, List.all_map]
     refine congrArg _ (funext fun i => ?_)
-    rw [Function.comp_apply, allR_eq, ← map_val_finRange, List.all_map]
+    rw [Function.comp_apply, allR_eq, ← CFSG.map_val_finRange, List.all_map]
     refine congrArg _ (funext fun j => ?_)
     rw [Function.comp_apply]
     exact dist_pt4202 i j
-  rw [e, ← strictB_eq' hexP distK]
+  rw [e, ← CFSG.KS.PK.strictB_eq hexP distK]
   exact ch4202dist
 
 theorem blockGens_length4202 : blockGens.length = 25 := rfl
@@ -107,7 +102,7 @@ theorem chkHex_k : chkHex = true := by
   intro g hg
   obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hg
   have e : permutesHex blockGens[k] = hexGenK k := by
-    rw [hexGenK, strictB_eq', strictB_eq', List.getD_eq_getElem _ _ hk,
+    rw [hexGenK, CFSG.KS.PK.strictB_eq, CFSG.KS.PK.strictB_eq, List.getD_eq_getElem _ _ hk,
       permutesHex_eq hexLt4202]
   rw [e]
   rw [blockGens_length4202] at hk
@@ -128,12 +123,12 @@ theorem rnc7_odd4202 {k : ℕ} (hk : k < 5) :
 theorem chkWords_k : chkWords = true := by
   have hw := ch4202words
   rw [wordsChk] at hw
-  simp only [strictB_eq'] at hw
+  simp only [CFSG.KS.PK.strictB_eq] at hw
   rw [wordsCore] at hw
-  simp only [brec_and, brec_not4202, Bool.and_eq_true, bnot_true4202, nbeq_iff, allR_eq,
+  simp only [CFSG.KS.PK.bAnd_eq, CFSG.KC.TitsDSound.bNotD, Bool.and_eq_true, CFSG.bnot_true4202, CFSG.beq_eq_true, allR_eq,
     List.all_eq_true, List.mem_range] at hw
   obtain ⟨h1, h2, h3, h4⟩ := hw
-  simp only [chkWords, bne, beq_rnc7 h77, Bool.and_eq_true, bnot_true4202, nbeq_iff,
+  simp only [chkWords, bne, beq_rnc7 h77, Bool.and_eq_true, CFSG.bnot_true4202, CFSG.beq_eq_true,
     List.all_eq_true, List.mem_range, rnc7_evalW, odd_codes4202, List.map_cons, List.map_nil,
     rnc7_phiRN hexLt4202, rnc7_one h77]
   exact ⟨⟨⟨h1, h2⟩, h3⟩, fun k hk => (rnc7_odd4202 hk).trans (h4 k hk)⟩
@@ -146,9 +141,9 @@ theorem t_codes4202 : tPerms.map code7 = [sigC 28, sigC 29, sigC 30, sigC 17] :=
 theorem chkT_k : chkT = true := by
   have hT := ch4202t
   rw [tChk] at hT
-  simp only [strictB_eq'] at hT
+  simp only [CFSG.KS.PK.strictB_eq] at hT
   rw [tCore, ← t_codes4202] at hT
-  simp only [brec_and, Bool.and_eq_true, nbeq_iff, allA_eq', List.all_eq_true] at hT
+  simp only [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true, CFSG.beq_eq_true, CFSG.KC.LQT.BW.Pf.allA_eq, List.all_eq_true] at hT
   obtain ⟨h1, h2, h3, h4⟩ := hT
   rw [chkT, elts, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq,
     ← closedK7_eq h77, ← size_bfsK7 h77 tPerms 64]
@@ -170,28 +165,28 @@ theorem ch4202class_all : ∀ j < 6, classK j = true := by
 
 theorem fix_phi4202 (g : Perm (Fin 22)) :
     (strictB (gimg g) fun G => fixK (phiK hexP (fd (nat_lit 5) G))) = fix0 (phiRN g) := by
-  rw [strictB_eq']
+  rw [CFSG.KS.PK.strictB_eq]
   exact (fix0_eq _ _ (phiRN_val hexLt4202 g)).symm
 
 theorem pres_phi4202 (g : Perm (Fin 22)) :
     (strictB (gimg g) fun G => presK (phiK hexP (fd (nat_lit 5) G))) = presI5 (phiRN g) := by
-  rw [strictB_eq']
+  rw [CFSG.KS.PK.strictB_eq]
   exact (presI5_eq _ _ (phiRN_val hexLt4202 g)).symm
 
 theorem chkClass_k : chkClass = true := by
   rw [chkClass, Bool.and_eq_true, List.all_eq_true, List.all_eq_true]
   refine ⟨fun j hj => ?_, fun g hg => ?_⟩
   · have h := ch4202class_all j (List.mem_range.1 hj)
-    rw [classK, strictB_eq', brec_or, brec_or, allA_eq', allA_eq'] at h
+    rw [classK, CFSG.KS.PK.strictB_eq, CFSG.KC.B3M.mmBOr, CFSG.KC.B3M.mmBOr, CFSG.KC.LQT.BW.Pf.allA_eq, CFSG.KC.LQT.BW.Pf.allA_eq] at h
     simp only [fix_phi4202, pres_phi4202] at h
-    rw [nat_beq4202, ← Bool.or_assoc] at *
+    rw [CFSG.KC.NatBuckets.beqN, ← Bool.or_assoc] at *
     exact h
   · obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hg
     have hj' := List.mem_range.1 hj
     have hp := ch4202p0
     rw [p0Chk, allR_eq, List.all_eq_true] at hp
     have h := hp j hj
-    rw [brec_and] at h
+    rw [CFSG.KS.PK.bAnd_eq] at h
     have hv : ∀ i : Fin 77, ((RN.enc (sigPerm (17 + j))).val[i] : ℕ) =
         (sigData.getD (17 + j) []).getD i 0 := fun i => by
       rw [RN.enc_get]

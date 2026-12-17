@@ -69,7 +69,7 @@ theorem elt_lowerElt_injective : Function.Injective fun s => φ.elt (lowerElt (G
 theorem weylElt_mul_lowerElt_mul_weylElt (t : GaloisField 2 k) :
     weylElt (GaloisField 2 k) * lowerElt _ t * weylElt _ = upperElt _ t := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_weylElt, coe_upperElt, coe_lowerElt]
+  fin_cases i <;> fin_cases j <;> simp [coe_weylElt, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt]
 
 theorem elt_weylElt_mul_self : φ.elt (weylElt _) * φ.elt (weylElt _) = 1 := by
   rw [← elt_mul, weylElt_mul_self, elt_one]
@@ -118,12 +118,12 @@ theorem elt_weylElt_conj_diagElt (c : (GaloisField 2 k)ˣ) :
 theorem map_lowerElt (τ : GaloisField 2 k ≃+* GaloisField 2 k) (s : GaloisField 2 k) :
     Matrix.SpecialLinearGroup.map τ.toRingHom (lowerElt _ s) = lowerElt _ (τ s) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_lowerElt]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.Timmesfeld.ARS.CaseH.val_lowerElt]
 
 theorem map_upperElt (τ : GaloisField 2 k ≃+* GaloisField 2 k) (s : GaloisField 2 k) :
     Matrix.SpecialLinearGroup.map τ.toRingHom (upperElt _ s) = upperElt _ (τ s) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_upperElt]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt]
 
 theorem map_diagElt (τ : GaloisField 2 k ≃+* GaloisField 2 k) (c : (GaloisField 2 k)ˣ) :
     Matrix.SpecialLinearGroup.map τ.toRingHom (diagElt c) =

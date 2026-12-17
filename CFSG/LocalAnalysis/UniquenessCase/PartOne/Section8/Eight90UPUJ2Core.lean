@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90UJ2FF
 import CFSG.Quasithin.Background.E6Gamma
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.OpCoreSylow
 import CFSG.Sporadic.SmallOddCore.J2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -13,21 +15,6 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase
 open CFSG.ABGLocalTools (IsSylowOf)
 
-private theorem k90upc_charTwo_of_fstar {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    (hF : Fstar H = pCoreOf 2 H) : CFSG.QuasithinUnique.CharTwo H := by
-  rintro y ⟨hyH, hyc⟩
-  have hc : (⟨y, hyH⟩ : ↥H) ∈
-      Subgroup.centralizer (CFSG.Open.genFittingFStar ↥H : Set ↥H) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : (w : G) ∈ pCoreOf 2 H := by
-      rw [← hF]
-      exact Subgroup.mem_map_of_mem _ hw
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.1 hyc) _ hw')
-  rw [← hF]
-  exact Subgroup.mem_map_of_mem H.subtype
-    (CFSG.Adapters.generalized_fitting_self_centralizing ↥H hc)
-
 theorem r890u_puCore_reduced {G : Type} [Group G] [Finite G] {L R : Subgroup G}
     (hR : IsSylowOf 2 R (L ⊔ R)) (hF : Fstar (L ⊔ R) = pCoreOf 2 (L ⊔ R)) :
     CFSG.Quasithin.IsTwoReducedIn (L ⊔ R)
@@ -35,7 +22,7 @@ theorem r890u_puCore_reduced {G : Type} [Group G] [Finite G] {L R : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hRX, hR2, hodd⟩ := CFSG.ABGLocalTools.isSylowOf_iff.1 hR
   exact CFSG.Quasithin.isTwoReducedIn_conjClosure_of_sylowIn hRX hR2 hodd
-    (k90upc_charTwo_of_fstar hF) le_rfl
+    (F09.charTwo_of_fstar hF) le_rfl
 
 theorem r890u_puCore_noncentral
     {G : Type} [Group G] [Finite G] {L R V : Subgroup G}
@@ -84,7 +71,7 @@ theorem r890u_puCore_noncentral
       CFSG.Quasithin.IsFFStarOffender.isFFModule (hstab.2.1 A hA)
     have hO2X : CFSG.pCore 2 ↥(CFSG.Quasithin.autI hV (L ⊔ R)) = ⊥ :=
       (Subgroup.map_eq_bot_iff_of_injective _ (CFSG.Quasithin.autI hV (L ⊔ R)).subtype_injective).1
-        (CFSG.Quasithin.C124.pCoreOf_autI_eq_bot hV hred)
+        (Quasithin.C1Pack.pCoreOf_autI_eq_bot hV hred)
     have hLV : ¬ L ≤ Subgroup.centralizer (V : Set G) := fun h => hVL (by
       rw [← Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer]
       exact h)
@@ -95,10 +82,6 @@ theorem r890u_puCore_noncentral
       (r890u_not_isFFModule_of_fstar_J2 (W := CFSG.Quasithin.IntMod V hV)
         (fun w => by simpa [pow_two] using CFSG.Quasithin.IntMod.sq_eq_one w)
         hF.symm hO2X hLJ)
-
-private theorem k90upc_omegaOneCenter_le_center {G : Type} [Group G] (T : Subgroup G) :
-    CFSG.Quasithin.omegaOneCenterOf T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1
 
 private theorem k90upc_omegaOneCenter_le_baum {G : Type} [Group G] (T : Subgroup G) :
     CFSG.Quasithin.omegaOneCenterOf T ≤ CFSG.Quasithin.baum T := by
@@ -135,7 +118,7 @@ theorem puJ2Core_890_holds :
   have hZ1 : Z ≠ ⊥ :=
     CFSG.QuasithinUnique.Setup.omegaOneCenterOf_ne_bot hR2 (k90upc_ne_bot hJ hodd)
   have hNZ : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (Z : Set G) :=
-    CFSG.Quasithin.E6.normalizer_le_normalizer_of_char
+    normalizer_le_normalizer_of_characteristic
       (CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le R)
       (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf R)
   by_cases hVL : ⁅V, L⁆ = ⊥
@@ -150,13 +133,13 @@ theorem puJ2Core_890_holds :
       _ ≤ Subgroup.normalizer (Z : Set G) := Subgroup.centralizer_le_normalizer _
   · have hB := r890u_puCore_noncentral hJ hR hLn hred hVL
     refine ⟨CFSG.Quasithin.baum R, ?_, inf_le_left,
-      CFSG.Quasithin.E6.normalizer_le_normalizer_of_char inf_le_left
+      normalizer_le_normalizer_of_characteristic inf_le_left
         (CFSG.Quasithin.C1GN.characteristic_baum R), ?_⟩
     · have hZle : Z ≤ CFSG.Quasithin.baum R := k90upc_omegaOneCenter_le_baum R
       exact fun hb => hZ1 (le_bot_iff.mp (hb ▸ hZle))
     · rw [hB]
       exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2) (L ⊔ R)).trans
-        (CFSG.Quasithin.E6.normalizer_le_normalizer_of_char inf_le_left
+        (normalizer_le_normalizer_of_characteristic inf_le_left
           (CFSG.Quasithin.C1GN.characteristic_baum (pCoreOf 2 (L ⊔ R))))
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

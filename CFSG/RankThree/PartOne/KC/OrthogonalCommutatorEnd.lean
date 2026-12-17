@@ -111,12 +111,12 @@ section SmallIndex
 
 theorem perm_eq_one_of_card_lt {X : Type*} [Fintype X] [DecidableEq X] {p n : ℕ} [Fact p.Prime]
     {σ : Equiv.Perm X} (hσ : σ ^ p ^ n = 1) (hX : Fintype.card X < p) : σ = 1 := by
-  have h := Equiv.Perm.card_compl_support_modEq hσ
-  have h1 : σ.supportᶜ.card = Fintype.card X :=
+  have h := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have h1 : σ.supportFinsetᶜ.card = Fintype.card X :=
     Nat.ModEq.eq_of_lt_of_lt h (lt_of_le_of_lt (Finset.card_le_univ _) hX) hX
-  have h2 : σ.supportᶜ = Finset.univ := Finset.eq_univ_of_card _ h1
-  have h3 : σ.support = ∅ := (Finset.compl_eq_univ_iff _).mp h2
-  exact Equiv.Perm.support_eq_empty_iff.mp h3
+  have h2 : σ.supportFinsetᶜ = Finset.univ := Finset.eq_univ_of_card _ h1
+  have h3 : σ.supportFinset = ∅ := (Finset.compl_eq_univ_iff _).mp h2
+  exact Equiv.Perm.supportFinset_eq_empty_iff.mp h3
 
 theorem commutator_mem_of_small_index {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {A Γ P : Subgroup G} (hA : IsPGroup p A) (hidx : (P.subgroupOf Γ).index < p)
@@ -144,7 +144,7 @@ theorem commutator_mem_of_small_index {G : Type*} [Group G] [Finite G] {p : ℕ}
   let bwd : ↥Γ ⧸ P' → ↥Γ ⧸ P' := Quotient.map' (cα hαinv) (hresp hαinv)
   have hfb : ∀ c, bwd (fwd c) = c := by
     intro c
-    induction c using Quotient.inductionOn' with
+    induction c using Quotient.inductionOn with
     | h g =>
       change (QuotientGroup.mk (cα hαinv (cα hα g)) : ↥Γ ⧸ P') = QuotientGroup.mk g
       congr 1
@@ -153,7 +153,7 @@ theorem commutator_mem_of_small_index {G : Type*} [Group G] [Finite G] {p : ℕ}
       group
   have hbf : ∀ c, fwd (bwd c) = c := by
     intro c
-    induction c using Quotient.inductionOn' with
+    induction c using Quotient.inductionOn with
     | h g =>
       change (QuotientGroup.mk (cα hα (cα hαinv g)) : ↥Γ ⧸ P') = QuotientGroup.mk g
       congr 1
@@ -182,7 +182,7 @@ theorem commutator_mem_of_small_index {G : Type*} [Group G] [Finite G] {p : ℕ}
         group
   have hπ : π ^ p ^ j = 1 := by
     refine Equiv.ext fun c => ?_
-    induction c using Quotient.inductionOn' with
+    induction c using Quotient.inductionOn with
     | h g =>
       obtain ⟨g', h1, h2⟩ := hiter (p ^ j) g
       have hg' : g' = g := Subtype.ext (by rw [h2, hαj]; simp)

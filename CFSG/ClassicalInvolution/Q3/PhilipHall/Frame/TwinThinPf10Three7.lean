@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Perm
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 
 variable {n : ℕ}
-
-theorem ofVec_comm (u v : Fin n → ZMod 2) : ofVec u * ofVec v = ofVec v * ofVec u := by
-  refine Wr.ext (funext fun x => ?_) rfl
-  show u x + v ((1 : Equiv.Perm (Fin n)).symm x) = v x + u ((1 : Equiv.Perm (Fin n)).symm x)
-  show u x + v x = v x + u x
-  ring
 
 @[expose] def pairVec (p q : Fin n) : Fin n → ZMod 2 :=
   fun x => (if x = p then 1 else 0) + (if x = q then 1 else 0)
@@ -25,15 +20,12 @@ theorem ofVec_pairVec_mem (p q : Fin n) : ofVec (pairVec p q) ∈ aeSub n := by
   unfold wsum ofVec pairVec
   rw [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq']
   simp only [Finset.mem_univ, ite_true]
-  exact zmod_two_add_self _
+  exact zmod2_add_self _
 
 theorem ofVec_inv_mul (u v : Fin n → ZMod 2) :
     (ofVec u)⁻¹ * ofVec v = ofVec (fun x => u x + v x) := by
   refine Wr.ext (funext fun x => ?_) rfl
   rfl
-
-theorem zmod_two_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert a b; decide
 
 theorem pairVec_eq_one {p q y : Fin n} (h : pairVec p q y = 1) : y = p ∨ y = q := by
   classical
@@ -88,7 +80,7 @@ theorem core_seven (α : Finset (Fin 7)) (hα : α.card = 4) (w : Wr 7)
   have hep : e.perm = 1 := by
     rcases he with rfl | rfl
     · rfl
-    · exact zOf_perm _
+    · exact CFSG.ClassicalInvolution.Q3.AE.zOf_perm _
   have hwp : w.perm = c.perm := by rw [hw, mul_perm, hep, mul_one]
   have hwS : ∀ x, x ∈ Set.range (emb α hα) → w.perm x = x := fun x hx => by
     rw [hwp]; exact (hc x (by simpa using hx)).2
@@ -109,7 +101,7 @@ theorem core_seven (α : Finset (Fin 7)) (hα : α.card = 4) (w : Wr 7)
     refine hC _ ⟨ofVec (pairVec p q), ofVec_pairVec_mem p q, rfl⟩ ?_
     show mkQ 7 (ofVec (pairVec p q)) * mkQ 7 (zOf (emb α hα)) =
       mkQ 7 (zOf (emb α hα)) * mkQ 7 (ofVec (pairVec p q))
-    rw [← map_mul, ← map_mul, zOf_eq_ofVec, ofVec_comm]
+    rw [← map_mul, ← map_mul, zOf_eq_ofVec, TwinThinPf.ofVec_comm]
   have hfix : ∀ t, t ∉ Set.range (emb α hα) → w.perm.symm t = t := by
     intro t ht
     rcases (hmem t).mp ht with rfl | rfl | rfl
@@ -144,7 +136,7 @@ theorem core_seven (α : Finset (Fin 7)) (hα : α.card = 4) (w : Wr 7)
     show w.vec t + w.vec (w.perm.symm t) = 0
     have : w.perm.symm t = t := by rw [hw1]; rfl
     rw [this]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   have hpow : w ^ 3 ^ a = w := by
     rw [pow_eq_pow_mod _ hw2]
     have : 3 ^ a % 2 = 1 := Nat.odd_iff.mp (Odd.pow (by decide))

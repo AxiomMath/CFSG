@@ -51,10 +51,10 @@ theorem solvableRadical_eq_comap (hφ : Function.Surjective φ) (hker : Group.Is
     CFSG.solvableRadical Q = (CFSG.solvableRadical Q').comap φ := by
   refine le_antisymm ?_ ?_
   · rw [← Subgroup.map_le_iff_le_comap]
-    refine A3.le_solvableRadical (Subgroup.Normal.map inferInstance φ hφ) ?_
+    refine Timmesfeld.Bridge.le_solvableRadical' (Subgroup.Normal.map inferInstance φ hφ) ?_
     have : Group.IsSolvable (CFSG.solvableRadical Q) := A3.solvableRadical_isSolvable
     exact Group.isSolvable_of_surjective (φ.subgroupMap_surjective _)
-  · refine A3.le_solvableRadical (Subgroup.normal_comap φ) ?_
+  · refine Timmesfeld.Bridge.le_solvableRadical' (Subgroup.normal_comap φ) ?_
     set R' := CFSG.solvableRadical Q' with hR'
     have hR's : Group.IsSolvable R' := A3.solvableRadical_isSolvable
     let g : ↥(R'.comap φ) →* ↥R' := (φ.comp (R'.comap φ).subtype).codRestrict R' (fun p => p.2)
@@ -94,7 +94,7 @@ theorem exists_quotRadEquiv (hφ : Function.Surjective φ) (hker : Group.IsSolva
 theorem oInftyE_eq_comap (hφ : Function.Surjective φ) (hker : Group.IsSolvable φ.ker) :
     oInftyE Q = (oInftyE Q').comap φ := by
   obtain ⟨ψ, hψ⟩ := exists_quotRadEquiv φ hφ hker
-  have hlayer := layer_map_mulEquiv ψ
+  have hlayer := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer ψ
   ext x
   unfold oInftyE
   simp only [Subgroup.mem_comap]
@@ -158,8 +158,8 @@ theorem isTwoClosed_solvableRadical (hφ : Function.Surjective φ)
   obtain ⟨P', hP', hP'n⟩ := hR'
   have hP'norm : P'.Normal := normal_of_isSylowIn_of_normal hP' hP'n
   have hO'R' : O' ≤ R' :=
-    A3.le_solvableRadical inferInstance
-      (isSolvable_of_isPGroup_two (CFSG.LieType.BorelTits.pCore_isPGroup 2))
+    Timmesfeld.Bridge.le_solvableRadical' inferInstance
+      (H13.S126T2.isSolvable_of_isPGroup (CFSG.LieType.BorelTits.pCore_isPGroup 2))
   have hO'P' : O' ≤ P' :=
     hP'.le_of_normal hO'R' ((Subgroup.normal_subgroupOf_iff_le_normalizer hO'R').mpr
       (by
@@ -195,11 +195,11 @@ theorem tauOf_top_map_eq_of_isTwoClosed (hφ : Function.Surjective φ)
     (hBS : B ≤ S) : (tauOf ⊤ S B).map φ = tauOf ⊤ (S.map φ) (B.map φ) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hnormQ : ∀ x : Q, x ∈ Subgroup.normalizer (pCoreOf 2 (⊤ : Subgroup Q) : Set Q) := fun x => by
-    rw [pCoreOf_top_eq, Subgroup.normalizer_eq_top_iff.mpr inferInstance]
+    rw [B6.pCoreOf_top, Subgroup.normalizer_eq_top_iff.mpr inferInstance]
     exact Subgroup.mem_top x
   have hnormQ' : ∀ x : Q', x ∈ Subgroup.normalizer (pCoreOf 2 (⊤ : Subgroup Q') : Set Q') :=
     fun x => by
-    rw [pCoreOf_top_eq, Subgroup.normalizer_eq_top_iff.mpr inferInstance]
+    rw [B6.pCoreOf_top, Subgroup.normalizer_eq_top_iff.mpr inferInstance]
     exact Subgroup.mem_top x
   ext t'
   constructor
@@ -215,8 +215,8 @@ theorem tauOf_top_map_eq_of_isTwoClosed (hφ : Function.Surjective φ)
     refine ⟨t, ⟨htS, hnormQ t, fun b hb => ?_⟩, rfl⟩
     have h1 : φ ⁅t, b⁆ ∈ pCoreOf 2 (⊤ : Subgroup Q') := by
       simpa [map_commutatorElement] using hc' (φ b) (Subgroup.mem_map_of_mem φ hb)
-    rw [pCoreOf_top_eq] at h1
-    rw [pCoreOf_top_eq]
+    rw [B6.pCoreOf_top] at h1
+    rw [B6.pCoreOf_top]
     obtain ⟨PZ, hPZ, hPZn⟩ := hZ
     have hZn : ((CFSG.Open.pCore 2 Q').comap φ).Normal := Subgroup.normal_comap φ
     have hPZnorm : PZ.Normal := normal_of_isSylowIn_of_normal hPZ hPZn
@@ -272,7 +272,7 @@ theorem eTwo_of_surjective (hφ : Function.Surjective φ)
       exact hψ x
     refine (exists_subgroup_congr ψ fun L => ?_).mpr h4
     refine and_congr ((CFSG.LocalCores.component_isomorphism ψ).1 L) (and_congr ?_ ?_)
-    · rw [← map_inj_mulEquiv ψ, layer_map_mulEquiv, map_biSup_conjSub, hτ]
+    · rw [← map_inj_mulEquiv ψ, Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer, map_biSup_conjSub, hτ]
     · rw [card_barRad_eq_of_surjective φ hφ hker, ← hbar, ← Subgroup.map_commutator,
         map_inj_mulEquiv, ← Subgroup.map_equiv_normalizer_eq, map_le_map_iff_mulEquiv]
 
@@ -302,8 +302,8 @@ theorem twoResidual_eq_perfectCore_of_surjective (hφ : Function.Surjective φ) 
     have hy : y ∈ P ⊔ S := by
       rw [hM]
       exact Subgroup.mem_top y
-    exact exists_pow_mem_of_mem_sup hS.isPGroup (fun s _ => hnormP (Subgroup.mem_top s)) hy
-  · have hsolv : Group.IsSolvable S := isSolvable_of_isPGroup_two hS.isPGroup
+    exact RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hS.isPGroup (fun s _ => hnormP (Subgroup.mem_top s)) hy
+  · have hsolv : Group.IsSolvable S := H13.S126T2.isSolvable_of_isPGroup hS.isPGroup
     refine perfectCore_le_of_sup_solvable (A := twoResidual (⊤ : Subgroup Q)) (B := S)
       (Y := ⊤) le_top ?_ ?_ hsolv
     · exact (Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mpr

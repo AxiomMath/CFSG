@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S3B
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S3C
 import CFSG.GH74.AS16.Standard
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Stmt813
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87SubSec31Two
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87TwoCov
 
 public section
 
@@ -32,10 +35,10 @@ theorem prop18_12_of (hMin : MinIndexL34) (hInv : InvSec)
     cent_le_M h181 hctx hVP hVel hVrk hv hv1
   have hFm : Fm H ≤ M := Fm_le_M hAB h1123 hp hp2 hz2 hM hVP hVel hVnc hCM hzH hVH
   obtain ⟨J, hJ, hJM⟩ := exists_comp_not_le hFs hFm
-  have hq : IsQuasisimple ↥J := quasisimple_of_isCompIn hJ
+  have hq : IsQuasisimple ↥J := K0.quasisimple_of_isCompIn hJ
   have hc2 : ∀ K₁ K₂ K₃ : Subgroup ↥H, IsComponent K₁ → IsComponent K₂ → IsComponent K₃ →
       K₁ = K₂ ∨ K₁ = K₃ ∨ K₂ = K₃ := fun K₁ K₂ K₃ h₁ h₂ h₃ =>
-    comps_le_two hL31 hS2 hH.1 hzH h₁ h₂ h₃
+    L182.comps_le_two hL31 hS2 hH.1 hzH h₁ h₂ h₃
   have hVN : V ≤ normalizer (J : Set G) := by
     intro v hv
     have hodd : Odd (orderOf v) := by
@@ -57,13 +60,13 @@ theorem prop18_12_of (hMin : MinIndexL34) (hInv : InvSec)
     hVne ((inf_eq_left.mpr h).symm.trans hVJ)
   have hPp : IsPGroup p ↥(Op p M) := isPGroup_Op p hp M
   have hzN : z ∈ normalizer (J : Set G) :=
-    z_mem_normalizer hp hz2 hM hzH hJ hPp (le_normalizer_Op p M) (Op_le p M) hVP hVN hVnc'
+    z_mem_normalizer hp hz2 hM hzH hJ hPp (Bender.Thm2.le_normalizer_Op' p M) (Bender.Thm2.Op_le' p M) hVP hVN hVnc'
   have hJz : ⁅J, zpowers z⁆ = J := commutator_eq hM hJ hzN hJM
   set P' : Subgroup G := Op p M ⊓ (H ⊓ normalizer (J : Set G)) with hP'
   have hP'p : IsPGroup p ↥P' := hPp.to_le inf_le_left
   have hP'le : P' ≤ H ⊓ normalizer (J : Set G) := inf_le_right
   have hP'z : ∀ x ∈ P', z * x = x * z := fun x hx => by
-    have : x ∈ M := Op_le p M hx.1
+    have : x ∈ M := Bender.Thm2.Op_le' p M hx.1
     rw [hM] at this
     exact (Subgroup.mem_centralizer_singleton_iff.mp this).symm
   have hP'n : ∀ c ∈ H ⊓ normalizer (J : Set G), c * z = z * c → c ∈ normalizer (P' : Set G) := by
@@ -71,7 +74,7 @@ theorem prop18_12_of (hMin : MinIndexL34) (hInv : InvSec)
     have hcM : c ∈ M := by
       rw [hM]
       exact Subgroup.mem_centralizer_singleton_iff.mpr hcz
-    exact mem_normalizer_inf (le_normalizer_Op p M hcM) (Subgroup.le_normalizer hc)
+    exact mem_normalizer_inf_of (Bender.Thm2.le_normalizer_Op' p M hcM) (Subgroup.le_normalizer hc)
   have hVP' : V ≤ P' := le_inf hVP (le_inf hVH hVN)
   have hP'nc : ¬ P' ≤ centralizer (J : Set G) := fun h => hVnc' (hVP'.trans h)
   obtain ⟨-, hKA2⟩ := hKA G z k S hS2 H J hH.1 hJ hz2 hzN hJz p P' hp hp2 hP'p hP'le hP'z hP'n
@@ -102,7 +105,7 @@ theorem prop18_12_of (hMin : MinIndexL34) (hInv : InvSec)
     rcases AS16.isCompIn_commute hK hJ with h | h
     · exact h
     · exfalso
-      obtain ⟨t, htK, ht2⟩ := AS16.exists_involution_of_isQuasisimple (quasisimple_of_isCompIn hK)
+      obtain ⟨t, htK, ht2⟩ := AS16.exists_involution_of_isQuasisimple (K0.quasisimple_of_isCompIn hK)
       exact hnoinv t (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h htK) ht2
   subst hEm
   exact ⟨hp3, hVcard, lieModel_pPrimeCore hq hZ hL34, hunit, hCHodd⟩

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.S9.Extraction.FrattiniAction
 import CFSG.RankThree.GroupTheory.SteinbergCEPlaneNormalizerCentralizes
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeCommutatorFactorization
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,12 +15,6 @@ open CFSG CFSG.LocalAnalysis.ComponentInitial
 open scoped commutatorElement IsMulCommutative
 
 namespace PlaneFrattini
-
-theorem eq_one_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {g : G}
-    {m k : ℕ} (hm : g ^ p ^ m = 1) (hk : g ^ 2 ^ k = 1) : g = 1 :=
-  orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).mpr hp2))
-    (orderOf_dvd_of_pow_eq_one hm) (orderOf_dvd_of_pow_eq_one hk))
 
 variable {p : ℕ} {B S D : Type} [Group B] [Group S] [Group D] [Finite D] [MulDistribMulAction B S]
 
@@ -109,7 +104,7 @@ theorem acts_trivially_of_small_frattini (hp : p.Prime) (hp3 : 3 < p) (hBp : IsP
   obtain ⟨k, hk⟩ := hS y
   have hσk : β (SemidirectProduct.inl y) ^ 2 ^ k = 1 := by
     rw [← map_pow, ← map_pow, hk, map_one, map_one]
-  exact eq_one_of_pow_eq_one hp hp2 hσm hσk
+  exact t263_eq_one_of_pow_pow hp hp2 hσm hσk
 
 end PlaneFrattini
 

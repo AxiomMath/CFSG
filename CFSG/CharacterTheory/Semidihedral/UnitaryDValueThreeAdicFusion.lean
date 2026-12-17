@@ -2,30 +2,17 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueThreeAdicQ
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueStep
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Semidihedral.UnitaryDValue
-
-theorem card_centralizer_conj {G : Type*} [Group G] (g a : G) :
-    Nat.card (Subgroup.centralizer {g * a * g⁻¹}) = Nat.card (Subgroup.centralizer {a}) := by
-  have h : (Subgroup.centralizer {a}).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer {g * a * g⁻¹} := by
-    ext c
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · rintro ⟨b, hb, rfl⟩
-      calc g * b * g⁻¹ * (g * a * g⁻¹) = g * (b * a) * g⁻¹ := by group
-        _ = g * (a * b) * g⁻¹ := by rw [hb]
-        _ = g * a * g⁻¹ * (g * b * g⁻¹) := by group
-    · intro hc
-      refine ⟨g⁻¹ * c * g, ?_, by group⟩
-      calc g⁻¹ * c * g * a = g⁻¹ * (c * (g * a * g⁻¹)) * g := by group
-        _ = g⁻¹ * (g * a * g⁻¹ * c) * g := by rw [hc]
-        _ = a * (g⁻¹ * c * g) := by group
-  rw [← h]
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 namespace DValueData
 
@@ -43,13 +30,13 @@ theorem exists_conj_mem_primaryPart_three (h3 : 3 ∣ D.q + 1) {w : G}
   have hPN : D.primaryPart 3 ≤ D.N := fun u hu => D.C_le_N (D.primaryPart_le_C 3 hu)
   have hcard : Nat.card ((D.primaryPart 3).subgroupOf D.N) =
       3 ^ (Nat.card D.N).factorization 3 := by
-    rw [card_subgroupOf_of_le' hPN, D.card_primaryPart_odd (by norm_num),
+    rw [natCard_subgroupOf hPN, D.card_primaryPart_odd (by norm_num),
       D.factorization_card_N Nat.prime_three (by norm_num) h3]
   let Q₀ : Sylow 3 D.N := Sylow.ofCard _ hcard
   obtain ⟨k, hk⟩ := hw
   have hp : IsPGroup 3 (Subgroup.zpowers (⟨c * w * c⁻¹, hcw⟩ : D.N)) := by
     apply IsPGroup.of_card (n := k)
-    rw [Nat.card_zpowers, Subgroup.orderOf_mk, orderOf_conj_eq, hk]
+    rw [Nat.card_zpowers, Subgroup.orderOf_mk, Monster.GMS.orderOf_conj_aux, hk]
   obtain ⟨R, hR⟩ := hp.exists_le_sylow
   obtain ⟨n, hn⟩ := MulAction.exists_smul_eq D.N R Q₀
   have hmem : (⟨c * w * c⁻¹, hcw⟩ : D.N) ∈ (R : Subgroup D.N) := hR (Subgroup.mem_zpowers _)
@@ -72,7 +59,7 @@ theorem not_comm_commutator :
   intro hc
   have hX : D.t * E.u₀ * D.t⁻¹ * E.u₀⁻¹ = E.u₀ ^ (E.l * E.s₀) * E.u₁ ^ (1 : ℤ) := by
     have e : E.u₀⁻¹ = E.u₀ ^ (-1 : ℤ) * E.u₁ ^ (0 : ℤ) := by rw [zpow_zero, mul_one, zpow_neg_one]
-    rw [E.ht₀', e, zpow_mul_zpow_mul_zpow_mul_zpow E.comm,
+    rw [E.ht₀', e, nf_mul E.comm,
       show (1 + E.l * E.s₀) + -1 = E.l * E.s₀ by ring, show (1 : ℤ) + 0 = 1 by ring]
   have h1 := conj_eq_of_comm hc
   rw [hX, E.t_conj, E.coord] at h1
@@ -154,9 +141,9 @@ theorem normalizer_P_le {g : G} (hg : g ∈ Subgroup.normalizer (D.primaryPart 3
       _ = g * ((g⁻¹ * u * g) * c) * g⁻¹ := by rw [h1]
       _ = u * (g * c * g⁻¹) := by group
   apply D.normalizer_U_le
-  apply mem_normalizer_of_conj_mem_of_finite
+  apply mem_normalizer_of_forall
   intro u hu
-  exact ⟨hgC u hu.1, hu.2.imp fun k hk => by rw [orderOf_conj_eq, hk]⟩
+  exact ⟨hgC u hu.1, hu.2.imp fun k hk => by rw [Monster.GMS.orderOf_conj_aux, hk]⟩
 
 theorem u₀_cube_inv_ne : (E.u₀ ^ 3)⁻¹ ≠ E.u₀ ^ 3 := by
   intro h
@@ -186,7 +173,7 @@ theorem mem_CT_of_three_element {g : G} (hg : g ∈ Subgroup.normalizer (D.T : S
     have hc1 : (D.t ^ i * D.y)⁻¹ * g ∈ D.C := by simpa using hc
     have hg1 : g = D.t ^ i * (D.y * ((D.t ^ i * D.y)⁻¹ * g)) := by group
     have hz : g * E.u₀ ^ 3 * g⁻¹ = (E.u₀ ^ 3)⁻¹ := by
-      rw [hg1, conj_mul_eq, conj_mul_eq,
+      rw [hg1, conj_frob_eq, conj_frob_eq,
         D.C_conj hc1 (E.Z_le_C E.u₀_cube_mem_Z), D.y_W _ (E.Z_le_W E.u₀_cube_mem_Z)]
       exact conj_eq_of_comm ((Commute.pow_left
         (E.t_comm_Z ((E.Z).inv_mem E.u₀_cube_mem_Z) : Commute D.t _) i).eq)
@@ -222,7 +209,7 @@ theorem eq_P_of_isPGroup {u : G} (hu : u ∈ D.primaryPart 3) (huZ : u ∉ E.Z)
     have : (⟨r, hr⟩ : R) ∈ (D.primaryPart 3).subgroupOf R := by rw [htop]; exact Subgroup.mem_top _
     exact this
   have := hR.isNilpotent
-  obtain ⟨r, hrN, hrP⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨r, hrN, hrP⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent ((D.primaryPart 3).subgroupOf R) hlt)
   apply hrP
   have hrG : (r : G) ∈ Subgroup.normalizer (D.primaryPart 3 : Set G) := by
@@ -330,7 +317,7 @@ theorem not_conj_mem_P (hgw : D.GWStep) {v : G} (hv : v ∈ D.QT) (hvP : v ∉ D
     group
   set r := (c : G) * g with hrdef
   have hrv : r * v * r⁻¹ = u := by
-    rw [hrdef, conj_mul_eq, ← hudef]
+    rw [hrdef, conj_frob_eq, ← hudef]
     exact conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp c.2)
   have hh := E.three_le_h
   have hw₀P : r * E.w₀ * r⁻¹ ∈ D.primaryPart 3 := by
@@ -389,14 +376,14 @@ theorem not_conj_mem_P (hgw : D.GWStep) {v : G} (hv : v ∈ D.QT) (hvP : v ∉ D
       · have hfix : r * E.w₀ * r⁻¹ = E.w₀ := by
           rw [hrw, show a' = 3 * (a' / 3) + 1 by omega, zpow_add, hw3, one_mul, zpow_one]
         exact E.centralizer_le_normalizer_T hgw hw₀Z E.w₀_ne_one
-          (Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq hfix))
+          (Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_conj_eq hfix))
       · have hinv : r * E.w₀ * r⁻¹ = E.w₀⁻¹ := by
           rw [hrw, show a' = 3 * (a' / 3 + 1) + (-1) by omega, zpow_add, hw3, one_mul,
             zpow_neg_one]
         have hfix : (r * D.y) * E.w₀ * (r * D.y)⁻¹ = E.w₀ := by
-          rw [conj_mul_eq, D.y_W _ E.w₀_mem_W, conj_inv_eq, hinv, inv_inv]
+          rw [conj_frob_eq, D.y_W _ E.w₀_mem_W, conj_inv_eq, hinv, inv_inv]
         have hry := E.centralizer_le_normalizer_T hgw hw₀Z E.w₀_ne_one
-          (Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq hfix))
+          (Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_conj_eq hfix))
         have e : r = r * D.y * D.y⁻¹ := by group
         rw [e]
         exact mul_mem hry (inv_mem D.y_mem_normalizer_T)
@@ -427,7 +414,7 @@ theorem not_conj_mem_P (hgw : D.GWStep) {v : G} (hv : v ∈ D.QT) (hvP : v ∉ D
       | zero => intro c; simp
       | succ n ih =>
         intro c
-        rw [pow_succ', conj_mul_eq, ih, E.t_conj, E.coord]
+        rw [pow_succ', conj_frob_eq, ih, E.t_conj, E.coord]
         constructor
         · have e : (1 + E.l * E.s₀) * (3 ^ (E.h - 1) * (c - n * (E.s₀ * b))) +
               -(E.l * E.s₀) * b - 3 ^ (E.h - 1) * (c - ((n + 1 : ℕ) : ℤ) * (E.s₀ * b)) =
@@ -448,8 +435,8 @@ theorem not_conj_mem_P (hgw : D.GWStep) {v : G} (hv : v ∈ D.QT) (hvP : v ∉ D
         ← E.hu₀o, pow_orderOf_eq_one, one_zpow]
     rw [h2, one_mul, ← hab] at h1
     have hconj : (D.t ^ ν * r) * E.w₀ * (D.t ^ ν * r)⁻¹ = E.u₁ ^ b := by
-      rw [conj_mul_eq, h1]
-    have hcard := card_centralizer_conj (D.t ^ ν * r) E.w₀
+      rw [conj_frob_eq, h1]
+    have hcard := natCard_centralizer_conj (D.t ^ ν * r) E.w₀
     rw [hconj] at hcard
     have hu₁b1 : E.u₁ ^ b ≠ 1 := by
       intro h

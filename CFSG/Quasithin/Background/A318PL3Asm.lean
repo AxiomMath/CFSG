@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3Structure318Defs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.A318PL3Core
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -25,7 +26,7 @@ theorem frame_trichotomy {X : Type} [Group X] [Finite X] {S : Subgroup X} [S.Nor
         ∀ a ∈ oPrimeResidualOf 3 (⊤ : Subgroup X), orderOf a = 3 → a ∈ S) := by
   by_cases hx : ∃ x : X, x ∉ S ∧ ∃ k : ℕ, orderOf x = 3 ^ k
   · rcases l3_core hC h3S F hX3 hx with h | ⟨h1, h2, h3⟩
-    · exact Or.inr (Or.inl ⟨(Subgroup.equivMapOfInjective _ _ (conjNormal_injective hC)).trans
+    · exact Or.inr (Or.inl ⟨(Subgroup.equivMapOfInjective _ _ (conjNormal_injective_of_cent_trivial hC)).trans
         (MulEquiv.subgroupCongr h)⟩)
     · exact Or.inr (Or.inr ⟨h3, h1, h2⟩)
   · refine Or.inl (oPrimeResidualOf_eq_of_forall Nat.prime_three h3S fun x k hk => ?_)

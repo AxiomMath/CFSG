@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDvdFrame
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,7 +14,6 @@ open CFSG.Assembly Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Co
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher InndiagSU TableBUI TableBUD
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 open CFSG.SectionRank.OddCover (diagHom coe_diagHom diagHom_injective det_diagHom)
-open CFSG.LieType.Steinberg (commutatorElement_mul_mul_of_mem_center)
 open scoped commutatorElement
 
 section Abstract
@@ -62,7 +63,7 @@ theorem eq_of_mul_inv_mem_center {H M : Type*} [Group H] [Group M] {α : H →* 
     rw [map_commutatorElement, map_commutatorElement]
     have e1 : f x = (f x * (g x)⁻¹) * g x := by group
     have e2 : f y = (f y * (g y)⁻¹) * g y := by group
-    rw [e1, e2, commutatorElement_mul_mul_of_mem_center (hfg x) (hfg y)]
+    rw [e1, e2, commutatorElement_mul_central' (hfg x) (hfg y)]
   have h1 : α s ∈ (commutator H).map α := by
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       MonoidHom.range_eq_top.mpr hα, ← commutator_def, hM]
@@ -131,7 +132,7 @@ theorem exists_lift_fix
   have : CharP K 2 := h.charP
   have hcop : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2)
   have hZ : ψ.ker = Subgroup.center L :=
-    BstarDesc.ker_eq_center hψ hker (TableBUE.center_proj_eq_bot hK hd hdq)
+    ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker (TableBUE.center_proj_eq_bot hK hd hdq)
   have hsplit : ∀ (E : Type) [Group E] [Finite E]
       (π : E →* LargeEvenSUGroup (Fin d) K (2 ^ n)), Function.Surjective π →
       π.ker ≤ Subgroup.center E → Nat.Coprime 2 (Nat.card π.ker) →
@@ -195,7 +196,7 @@ theorem exists_lift_fix
     refine ⟨?_, ?_⟩
     · show a z ∈ ψ.ker
       rw [hZ]
-      exact BstarDesc.mulAut_mem_center a (hZ ▸ hz.1)
+      exact aut_mem_center a (hZ ▸ hz.1)
     · show a z ^ 2 ^ Nat.card L = 1
       rw [← map_pow, hz.2, map_one]
   set β : L ⧸ N →* L ⧸ N := QuotientGroup.map N N a.toMonoidHom haN

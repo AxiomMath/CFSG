@@ -5,6 +5,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.CentralizerControl
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Conjugacy
 import Mathlib.Algebra.Group.Subgroup.Order
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 namespace CFSG
 end CFSG
@@ -17,80 +18,6 @@ open scoped Pointwise
 section Section15
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section15_complementToMsigma_of_isComplement_subgroup
-    {M : Subgroup G} {E : Subgroup M}
-    (hcomp : (section10MsigmaSubgroup M).IsComplement' E) :
-    section12ComplementToMsigma M (E.map M.subtype) := by
-  classical
-  have hmap_top : (⊤ : Subgroup M).map M.subtype = M := by
-    ext x
-    constructor
-    · rintro ⟨y, _hy, rfl⟩
-      exact y.property
-    · intro hx
-      exact ⟨⟨x, hx⟩, trivial, rfl⟩
-  have hsup :
-      section10Msigma M ⊔ E.map M.subtype = M := by
-    calc
-      section10Msigma M ⊔ E.map M.subtype =
-          (section10MsigmaSubgroup M).map M.subtype ⊔ E.map M.subtype := by
-            simp [section10Msigma]
-      _ = ((section10MsigmaSubgroup M) ⊔ E).map M.subtype := by
-            rw [Subgroup.map_sup]
-      _ = (⊤ : Subgroup M).map M.subtype := by rw [hcomp.sup_eq_top]
-      _ = M := hmap_top
-  refine ⟨section15_msigma_le (M := M), ?_, ?_, ?_⟩
-  · exact Subgroup.map_subtype_le E
-  · exact hsup.symm
-  · rw [Subgroup.disjoint_def]
-    intro x hxσ hxE
-    rcases Subgroup.mem_map.mp hxE with ⟨y, hyE, hyx⟩
-    have hx_eq : x = y := by simpa using hyx.symm
-    have hyσ : y ∈ section10MsigmaSubgroup M := by
-      have hyσG : (y : G) ∈ section10Msigma M := by simpa [hx_eq] using hxσ
-      simpa [section10Msigma] using hyσG
-    have hybot : y ∈ (⊥ : Subgroup M) :=
-      Subgroup.disjoint_def.mp hcomp.disjoint hyσ hyE
-    have hyone : y = 1 := by simpa using hybot
-    simp [hx_eq, hyone]
-
-private theorem CFSG.section15_hall_kappa_complementToMsigma_of_mem_P1
-    {M K : Subgroup G}
-    (hM : M ∈ section14MFamilyP1 G)
-    (hK : section12HallSubgroupIn (section14KappaPrimes M) K M) :
-    section12ComplementToMsigma M K := by
-  classical
-  rcases hK with ⟨hKM, hHallK⟩
-  have hKHall :
-      section12HallSubgroupIn (section10SigmaPrimes M)ᶜ K M := by
-    refine ⟨hKM, ?_⟩
-    refine isHallSubgroup_of (G := M) (section10SigmaPrimes M)ᶜ (K.subgroupOf M) ?_ ?_
-    · intro p hpKsub
-      have hpκ : p ∈ section14KappaPrimes M :=
-        hHallK.p_in_pi_of_p_dvd_card p hpKsub
-      have hpκ' : p ∈ subgroupPrimeSet M \ section10SigmaPrimes M := by
-        simpa [hM.2] using hpκ
-      exact hpκ'.2
-    · intro p hpσc hpidx
-      have hpM : p ∈ subgroupPrimeSet M := by
-        rw [subgroupPrimeSet]
-        exact hpidx.trans (Subgroup.index_dvd_card (H := K.subgroupOf M))
-      have hpκ : p ∈ section14KappaPrimes M := by
-        rw [hM.2]
-        exact ⟨hpM, hpσc⟩
-      exact (hHallK.p_in_pi_of_p_dvd_index p hpidx) hpκ
-  have hσHall : IsHallSubgroup (section10SigmaPrimes M) (section10MsigmaSubgroup M) :=
-    (theorem_10_2_b (G := G) hM.1.1).2
-  have hcomp :
-      (section10MsigmaSubgroup M).IsComplement' (K.subgroupOf M) :=
-    section11_isComplement_of_isHall_compl hσHall hKHall.2
-  have hmap : (K.subgroupOf M).map M.subtype = K :=
-    Subgroup.map_subgroupOf_eq_of_le hKM
-  simpa [hmap] using
-    section15_complementToMsigma_of_isComplement_subgroup
-      (G := G) (M := M) (E := K.subgroupOf M) hcomp
 
 /-- Theorem 15.8: in the situation of Corollary 14.12, if `τ₂(H)` is
 nonempty and `q ∈ π(K)`, then `q = |K|`, `q` is the unique prime in
@@ -275,15 +202,15 @@ private theorem CFSG.section15_theorem15_8_no_rankTwo_centralizes_K_core
     rw [hKeq]
     exact inf_le_left
   have hAp : IsPGroup p.val A := by
-    rcases section15_rankTwo_elementary hA_Mstar with ⟨_hcard, hElem⟩
+    rcases CFSG.section12_rankTwo_elementary hA_Mstar with ⟨_hcard, hElem⟩
     have : IsElementaryAbelian p.val A := hElem
     exact IsElementaryAbelian.isPGroup p.val A
   have hAnoncyc : ¬ IsCyclic A :=
-    section15_rankTwo_not_isCyclic (G := G) hA_Mstar
+    CFSG.section12_rankTwo_not_isCyclic_pre (G := G) hA_Mstar
   have hNormA_le_Mstar : Subgroup.normalizer (A : Set G) ≤ Mstar :=
     corollary_12_10_d
       (G := G) (M := Mstar) (P := A) (p := p)
-      hMstarP1.1.1 hpSigmaMstar hAp (section15_rankTwo_le hA_Mstar) hAnoncyc
+      hMstarP1.1.1 hpSigmaMstar hAp (CFSG.section12_rankTwo_le hA_Mstar) hAnoncyc
   have hMstarNormA :
       Mstar ∈ section9MaximalSubgroupsContaining (Subgroup.normalizer (A : Set G)) :=
     ⟨hMstarP1.1.1, hNormA_le_Mstar⟩
@@ -299,9 +226,9 @@ private theorem CFSG.section15_theorem15_8_no_rankTwo_centralizes_K_core
   have hArank : 2 ≤ groupRank A :=
     section15_groupRank_at_least_two_of_rankTwo_elementary_le
       (G := G) (K := A) (A := A) (p := p) le_rfl
-      (section15_rankTwo_elementary hA_Mstar)
+      (CFSG.section12_rankTwo_elementary hA_Mstar)
   have hAπ : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) A :=
-    section8_isPiSubgroup_singleton_of_isPGroup (G := G) hAp
+    CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hAp
   have hdisj : Disjoint ({p} : Set Nat.Primes) ({q} : Set Nat.Primes) := by
     rw [Set.disjoint_left]
     intro r hrp hrq
@@ -343,7 +270,7 @@ private theorem CFSG.section15_theorem15_8_no_rankTwo_centralizes_K_core
         exact IsPGroup.map (p := q.val)
           (H := (S : Subgroup (section10Msigma Mstar))) S.isPGroup
           (section10Msigma Mstar).subtype
-      exact section8_isPiSubgroup_singleton_of_isPGroup (G := G) hQp
+      exact CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hQp
     have hQunique : Q ∈ section9UniqueSubgroups G := by
       have hUnique :
           section9MaximalSubgroupsContaining Q = {Mstar} := by
@@ -369,12 +296,12 @@ private theorem CFSG.section15_theorem15_8_no_rankTwo_centralizes_K_core
       exact hr.trans hqKstar_card.symm
     have hQq : section12SylowSubgroupIn q Q Mstar := by
       simpa [hrq] using hQ
-    rcases theorem_15_2_d
+    rcases CFSG.section15_theorem15_2_nilpotent_complement
         (G := G) (M := Mstar) (MF := MFstar) (K := section14KStar M K)
         (Q := Q) (q := r)
         hMstarP1.1.1 hMFstar hKstarHall hMF_eq hr hQ hQnormal hQMF with
       ⟨D, hD⟩
-    have hg := theorem_15_2_g
+    have hg := CFSG.section15_g_conclusions_of_theorem15_2_context
       (G := G) (M := Mstar) (MF := MFstar) (K := section14KStar M K)
       (Q := Q) (D := D) (q := r)
       hMstarP1.1.1 hMFstar hKstarHall hMF_eq hr hQ hQnormal hQMF hD
@@ -468,7 +395,7 @@ private theorem CFSG.section15_theorem15_8_no_rankTwo_centralizes_K_of_ne_q
   let D : Subgroup G := H ⊓ Mstar
   have hDcompTo : section12ComplementToMsigma H D := by
     simpa [D, section12ComplementToMsigma] using hDcomp
-  rcases section15_exists_EData_for_fixed_sigma_complement
+  rcases CFSG.section14_exists_EData_of_complement
       (G := G) (M := H) (E := D) hHF.1 hDcompTo with
     ⟨E₁₂, E₁, E₂, E₃, hEdata⟩
   have hAmax : A ∈ maximalElementaryAbelianSubgroups p.val G :=
@@ -489,7 +416,7 @@ private theorem CFSG.section15_theorem15_8_no_rankTwo_centralizes_K_of_ne_q
       simpa [hEq] using hMstarP.2
     simp [hHF.2] at hκnonempty
   have hAnotUnique : A ∉ section9UniqueSubgroups G :=
-    section15_not_unique_of_le_two_distinct_maximal
+    CFSG.section9_not_unique_of_le_two_distinct_maximal
       (G := G) (L := A) (M := H) (N := Mstar)
       hHF.1 hMstarP.1 (section12_rankTwo_le hA_H) hAleMstar_via_cent hMstar_ne_H
   have hσHinfMstar_bot : section10Msigma H ⊓ Mstar = ⊥ :=
@@ -516,7 +443,7 @@ private theorem CFSG.section15_theorem15_8_no_rankTwo_centralizes_K_of_ne_q
           (G := G) (M := Mstar) (A := A) (p := p) hMstarP.1 hpσ hA_Mstar)
     have hpτ2Mstar : p ∈ section12Tau2Primes Mstar := by
       have hrank_ge : 2 ≤ primeRank p.val Mstar :=
-        section15_primeRank_at_least_two_of_rankTwo (G := G) hA_Mstar
+        CFSG.section12_primeRank_at_least_two_of_rankTwo (G := G) hA_Mstar
       have hrank_le : primeRank p.val Mstar ≤ 2 := by
         by_contra hnot
         have hgt : 2 < primeRank p.val Mstar := by omega
@@ -591,7 +518,7 @@ private theorem CFSG.section15_theorem15_8_rankTwo_in_H_inter_Mstar_prime_eq
     ⟨hHF, _hUleσH, _hMHprod, _hNormU_notM, hKleF, hDcomp⟩
   have hDcompTo : section12ComplementToMsigma H D := by
     simpa [D, section12ComplementToMsigma] using hDcomp
-  rcases section15_exists_EData_for_fixed_sigma_complement
+  rcases CFSG.section14_exists_EData_of_complement
       (G := G) (M := H) (E := D) hHF.1 hDcompTo with
     ⟨E₁₂, E₁, E₂, E₃, hEdata⟩
   have hA_D : A ∈ section12RankTwoElementaryAbelianIn p D := by
@@ -607,7 +534,7 @@ private theorem CFSG.section15_theorem15_8_rankTwo_in_H_inter_Mstar_prime_eq
       (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p)
       hHF.1 hEdata hpτ2H hA_D).1
   have hAleFD : A ≤ section8FittingSubgroup D :=
-    section12_le_fittingSubgroupOf_of_normalIn_nilpotent
+    SignalizerFunctorTheorem.McBride.FrameItems.le_fittingSubgroupOf_of_normal_subgroupOf
       (G := G) (H := D) (N := A) hAnormD.1 hAnormD.2 hAnil
   have hKleFD : K ≤ section8FittingSubgroup D := by
     simpa [D] using hKleF
@@ -617,9 +544,9 @@ private theorem CFSG.section15_theorem15_8_rankTwo_in_H_inter_Mstar_prime_eq
   by_cases hpq : p = q
   · exact hpq
   · have hAπ : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) A :=
-      section8_isPiSubgroup_singleton_of_isPGroup (G := G) hAp
+      CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hAp
     have hKπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) K :=
-      section8_isPiSubgroup_singleton_of_isPGroup (G := G) hKq
+      CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hKq
     have hdisj : Disjoint ({p} : Set Nat.Primes) ({q} : Set Nat.Primes) := by
       rw [Set.disjoint_left]
       intro r hrp hrq
@@ -673,7 +600,7 @@ private theorem CFSG.section15_theorem15_8_tau2H_unique_prime
   have hDcompTo :
       section12ComplementToMsigma H (H ⊓ Mstar) := by
     simpa [section12ComplementToMsigma] using hDcomp
-  rcases section15_exists_EData_for_fixed_sigma_complement
+  rcases CFSG.section14_exists_EData_of_complement
       (G := G) (M := H) (E := H ⊓ Mstar) hHF.1 hDcompTo with
     ⟨E₁₂, E₁, E₂, E₃, hEdata⟩
   intro p hpτ2H
@@ -691,7 +618,7 @@ private theorem CFSG.section15_theorem15_8_tau2H_unique_prime
     rw [hAcard]
     exact dvd_pow_self p.val (by decide : 2 ≠ 0)
   have hpSingleton : p ∈ ({q} : Set Nat.Primes) :=
-    section8_isPiSubgroup_singleton_of_isPGroup (G := G) hAq p hpA
+    CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hAq p hpA
   simpa using hpSingleton
 
 omit [Finite G] [IsMinCE G] in
@@ -786,7 +713,7 @@ private theorem CFSG.section15_tau2_empty_of_centralizer_U_not_le
   have hEcomp : section12ComplementToMsigma M E := by
     change section12ComplementIn M (section10Msigma M) (K ⊔ U)
     exact hKU.2.2.1
-  rcases section15_exists_EData_for_fixed_sigma_complement
+  rcases CFSG.section14_exists_EData_of_complement
       (G := G) (M := M) (E := E) hM hEcomp with
     ⟨E₁₂, E₁, E₂, E₃, hEdata⟩
   rcases section12_exists_rankTwo_in_E_of_tau2
@@ -810,12 +737,12 @@ private theorem CFSG.section15_tau2_empty_of_centralizer_U_not_le
   have hUnormE : section10NormalIn U E := by
     simpa [E] using hKU.2.2.2.2.2.2
   have hAleU : A ≤ U := by
-    have hAE : A ≤ E := section15_rankTwo_le hA
+    have hAE : A ≤ E := CFSG.section12_rankTwo_le hA
     have hAsub_p : IsPGroup r.val (A.subgroupOf E) :=
-      section15_rankTwo_subgroupOf_isPGroup (G := G) (M := E) hA
+      CFSG.section12_rankTwo_subgroupOf_isPGroup (G := G) (M := E) hA
     have : (U.subgroupOf E).Normal := hUnormE.2
     have hAsub_le_Usub : A.subgroupOf E ≤ U.subgroupOf E :=
-      section15_pSubgroup_le_normal_hall_of_prime_mem
+      CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
         (R := E) (π := ((section14KappaPrimes M ∪ section10SigmaPrimes M)ᶜ))
         (H := U.subgroupOf E) (A := A.subgroupOf E)
         hUHallE.2 hrπ hAsub_p
@@ -871,7 +798,7 @@ private theorem CFSG.section15_ambientDerived_le_pPrimeCore_map_of_nilpotent_pCo
   have htop_le_PL : (⊤ : Subgroup H) ≤ P ⊔ L := by
     rw [← hfit_top]
     simpa [P, L] using
-      section15_local_fitting_le_pCore_sup_pPrimeCore (H := H) (p := p.val)
+      CFSG.section9_fitting_le_pCore_sup_pPrimeCore (G := H) (p := p.val)
   let φ : P →* H ⧸ L := qH.comp P.subtype
   have hφ_surj : Function.Surjective φ := by
     intro z
@@ -948,7 +875,7 @@ private theorem CFSG.section15_theorem15_8_hasNonabelianSylow_q
   let D : Subgroup G := H ⊓ Mstar
   have hDcompTo : section12ComplementToMsigma H D := by
     simpa [D, section12ComplementToMsigma] using hDcomp
-  rcases section15_exists_EData_for_fixed_sigma_complement
+  rcases CFSG.section14_exists_EData_of_complement
       (G := G) (M := H) (E := D) hHF.1 hDcompTo with
     ⟨E₁₂, E₁, E₂, E₃, hEdata⟩
   obtain ⟨A, hA⟩ :=
@@ -1014,9 +941,9 @@ private theorem CFSG.section15_theorem15_8_hasNonabelianSylow_q
     rw [← hMF_eq]
     exact hMFnil
   have hKstarComp : section12ComplementToMsigma Mstar Kstar :=
-    section15_hall_kappa_complementToMsigma_of_mem_P1
+    CFSG.section14_hall_kappa_complementToMsigma_of_mem_P1
       (G := G) (M := Mstar) (K := Kstar) hMstarP1 hKstarHall
-  rcases section15_exists_EData_for_fixed_sigma_complement
+  rcases CFSG.section14_exists_EData_of_complement
       (G := G) (M := Mstar) (E := Kstar) hMstarP.1 hKstarComp with
     ⟨Estar₁₂, Estar₁, Estar₂, Estar₃, hEstarData⟩
   have hCentKstar_le_der :
@@ -1034,7 +961,7 @@ private theorem CFSG.section15_theorem15_8_hasNonabelianSylow_q
     intro hScomm
     let Pcore : Subgroup σ := pCore q.val σ
     have hPcore_le_S : Pcore ≤ (S : Subgroup σ) := by
-      simpa [Pcore] using section15_pCore_le_sylow S
+      simpa [Pcore] using BenderSuzuki.External.hkt_pCore_le_sylow S
     have hPcore_comm : IsMulCommutative Pcore := by
       refine ⟨⟨fun x y => ?_⟩⟩
       apply Subtype.ext
@@ -1068,7 +995,7 @@ private theorem CFSG.section15_theorem15_8_hasNonabelianSylow_q
       Subgroup.equivMapOfInjective (f := σ.subtype) (S : Subgroup σ)
         σ.subtype_injective
     have hScomm : IsMulCommutative (S : Subgroup σ) :=
-      section15_isMulCommutative_of_mulEquiv e
+      CFSG.isMulCommutative_of_mulEquiv e
         (by
           change IsMulCommutative ((S : Subgroup σ).map σ.subtype) at hQamb_comm
           exact hQamb_comm)
@@ -1134,7 +1061,7 @@ private theorem CFSG.section15_theorem15_8_primeOrder_le_K_of_le_inter
     have hqMsigmaSub : q.val ∣ Nat.card (section10MsigmaSubgroup M) := by
       have hcardMsigma :
           Nat.card (section10MsigmaSubgroup M) = Nat.card (section10Msigma M) := by
-        simpa [section15_msigma_subgroupOf_eq (M := M)] using
+        simpa [CFSG.section12Msigma_subgroupOf_eq (M := M)] using
           (section12_card_subgroupOf_eq (section15_msigma_le (M := M)))
       rw [hcardMsigma]
       exact hqMsigma
@@ -1185,7 +1112,7 @@ private theorem CFSG.section15_theorem15_8_centralizer_U_not_le_M
       _hWidehatHalf, _hP2prime, _hPconj, _hDerCompl⟩
   have hDcompTo : section12ComplementToMsigma H D := by
     simpa [D, section12ComplementToMsigma] using hDcomp
-  rcases section15_exists_EData_for_fixed_sigma_complement
+  rcases CFSG.section14_exists_EData_of_complement
       (G := G) (M := H) (E := D) hHF.1 hDcompTo with
     ⟨E₁₂, E₁, E₂, E₃, hEdata⟩
   have hτ2eq : section12Tau2Primes H = {q} :=

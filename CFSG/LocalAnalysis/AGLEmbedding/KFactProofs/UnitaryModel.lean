@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.AGLEmbedding.GenericTargetFacts
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.Permutation.UnitaryThreeRecognition.ModelTransport
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -39,48 +44,9 @@ theorem exists_equiv_psu {L : Type} [Group L] {p f : ℕ}
     omega
   exact ⟨hp, hf, hq, K, inferInstance, inferInstance, J, hJ, hK, hfix, ⟨e.trans e'.symm⟩⟩
 
-theorem exists_equiv_map_eq {L G : Type*} [Group L] [Finite L] [Group G] {p : ℕ} [Fact p.Prime]
-    (e : L ≃* G) (U : Sylow p L) (P : Sylow p G) :
-    ∃ e' : L ≃* G, (U : Subgroup L).map e'.toMonoidHom = P := by
-  have : Finite G := Finite.of_equiv L e.toEquiv
-  set U' := U.mapSurjective (f := (e : L →* G)) e.surjective with hU'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G U' P
-  refine ⟨e.trans (MulAut.conj g), ?_⟩
-  have h2 : ((g • U' : Sylow p G) : Subgroup G) =
-      (U' : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-    rw [Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
-    rfl
-  rw [hg, hU', Sylow.coe_mapSurjective, Subgroup.map_map] at h2
-  exact h2.symm
-
-theorem charP_of_card {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
-    (hF : Nat.card F = (p ^ f) ^ 2) : CharP F p := by
-  have := Fintype.ofFinite F
-  obtain ⟨r, hch, n, hr, hcard⟩ := FiniteField.card' F
-  have hdvd : r ∣ p := by
-    have : r ∣ (p ^ f) ^ 2 := by
-      rw [← hF, Nat.card_eq_fintype_card, hcard]
-      exact dvd_pow_self r n.ne_zero
-    exact hr.dvd_of_dvd_pow (hr.dvd_of_dvd_pow this)
-  rwa [(Nat.prime_dvd_prime_iff_eq hr hp).mp hdvd] at hch
-
 section Transport
 
 variable {L G : Type*} [Group L] [Group G]
-
-theorem mem_map_iff (e : L ≃* G) (S : Subgroup L) (x : L) :
-    e x ∈ S.map e.toMonoidHom ↔ x ∈ S := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
-theorem mem_centralizer_image_iff (e : L ≃* G) (S : Set L) (x : L) :
-    e x ∈ Subgroup.centralizer (e '' S) ↔ x ∈ Subgroup.centralizer S := by
-  simp only [Subgroup.mem_centralizer_iff, Set.forall_mem_image, ← map_mul, e.injective.eq_iff]
-
-theorem mem_centralizer_map_iff (e : L ≃* G) (S : Subgroup L) (x : L) :
-    e x ∈ Subgroup.centralizer ((S.map e.toMonoidHom : Subgroup G) : Set G) ↔
-      x ∈ Subgroup.centralizer (S : Set L) := by
-  rw [Subgroup.coe_map]
-  exact mem_centralizer_image_iff e _ x
 
 theorem isElemAbelian_map_iff {p : ℕ} (e : L ≃* G) (E : Subgroup L) :
     CFSG.Open.IsElemAbelian p (E.map e.toMonoidHom) ↔ CFSG.Open.IsElemAbelian p E := by
@@ -90,42 +56,18 @@ theorem isElemAbelian_map_iff {p : ℕ} (e : L ≃* G) (E : Subgroup L) :
   refine and_congr ?_ ?_
   · constructor
     · intro h x hx
-      exact (mem_centralizer_map_iff e E x).1 (h ((mem_map_iff e E x).2 hx))
+      exact (ReeModel.mem_centralizer_map_iff e E x).1 (h ((mem_map_equiv_iff e E x).2 hx))
     · rintro h _ ⟨x, hx, rfl⟩
-      exact (mem_centralizer_map_iff e E x).2 (h hx)
+      exact (ReeModel.mem_centralizer_map_iff e E x).2 (h hx)
   · constructor
     · intro h x hx
-      have := h (e x) ((mem_map_iff e E x).2 hx)
+      have := h (e x) ((mem_map_equiv_iff e E x).2 hx)
       rw [← map_pow, ← map_one e] at this
       exact e.injective this
     · rintro h _ ⟨x, hx, rfl⟩
       rw [MulEquiv.coe_toMonoidHom, ← map_pow, h x hx, map_one]
 
 end Transport
-
-theorem succ_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  · obtain ⟨k, rfl⟩ : ∃ k, q = k + 1 := ⟨q - 1, by omega⟩
-    refine ⟨k, ?_⟩
-    have h : (k + 1) ^ 2 = (k + 1 + 1) * k + 1 := by ring
-    omega
-
-theorem prod_toNat_icc (q : ℕ) (hq : 1 ≤ q) :
-    ∏ i ∈ Finset.Icc 2 3, (((q : ℕ) : ℤ) ^ i - (-1) ^ i).toNat = (q ^ 2 - 1) * (q ^ 3 + 1) := by
-  have h2 : Finset.Icc 2 3 = {2, 3} := by decide
-  have h₂ : (((q : ℕ) : ℤ) ^ 2 - (-1) ^ 2).toNat = q ^ 2 - 1 := by
-    have : ((q : ℤ) ^ 2 - (-1) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) := by
-      have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-      push_cast [Nat.cast_sub this]
-      ring
-    rw [this, Int.toNat_natCast]
-  have h₃ : (((q : ℕ) : ℤ) ^ 3 - (-1) ^ 3).toNat = q ^ 3 + 1 := by
-    have : ((q : ℤ) ^ 3 - (-1) ^ 3) = ((q ^ 3 + 1 : ℕ) : ℤ) := by
-      push_cast
-      ring
-    rw [this, Int.toNat_natCast]
-  rw [h2, Finset.prod_pair (by norm_num), h₂, h₃]
 
 theorem card_mul_gcd {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K : Type} [Field K]
     (hK : Nat.card K = (p ^ f) ^ 2) {L : Type} [Group L]
@@ -139,7 +81,7 @@ theorem card_mul_gcd {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K : Type} [Field
   rw [prod_toNat_icc q hq]
   have hdvd : Nat.gcd 3 (q + 1) ∣ q ^ (3 * (3 - 1) / 2) * ((q ^ 2 - 1) * (q ^ 3 + 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_right ((Nat.gcd_dvd_right _ _).trans
-      (succ_dvd_sq_sub_one q)) _) _
+      (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q)) _) _
   rw [Nat.div_mul_cancel hdvd, show 3 * (3 - 1) / 2 = 3 by norm_num]
   ring
 
@@ -185,7 +127,7 @@ theorem index_rootGroup_mul :
   have hR := card_rootGroup J hJ (p ^ f) hK hfix
   have hmul := (rootGroup J hJ).card_mul_index
   have hdvd : Nat.gcd (p ^ f + 1) 3 ∣ ((p ^ f) ^ 3 + 1) * (p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) :=
-    Dvd.dvd.mul_left ((Nat.gcd_dvd_left _ _).trans (succ_dvd_sq_sub_one _)) _
+    Dvd.dvd.mul_left ((Nat.gcd_dvd_left _ _).trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _)) _
   have hP : Nat.card (ProjectiveSpecialUnitaryMatrixGroup J) * Nat.gcd (p ^ f + 1) 3 =
       ((p ^ f) ^ 3 + 1) * (p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) := by
     rw [hcard, Nat.div_mul_cancel hdvd]

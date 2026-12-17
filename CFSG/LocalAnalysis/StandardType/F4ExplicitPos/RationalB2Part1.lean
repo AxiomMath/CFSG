@@ -105,7 +105,7 @@ theorem map_iOmegaB2_rootGroup
           (spEmbed (Fin.succ : Fin 2 → Fin 3) (Fin.succ_injective 2)) := rfl
   have hroot : Symplectic.rootGroup 3 Ω (shiftC2 v)
       = c3RootSubgroup (K := Ω) (shiftC2 v) :=
-    (CFSG.StandardType.F4ExplicitPos.C3Algebraic.c3RootSubgroup_eq_rootGroup_alg (K := Ω)
+    (C3Range.c3RootSubgroup_eq_rootGroup (K := Ω)
       (shiftC2_mem_roots hv)).symm
   rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, map_spEmbed_rootGroup hv, hroot,
     CFSG.StandardType.F4ExplicitPos.C3Algebraic.map_c3RootSubgroup_eq_rootSubgroup_alg

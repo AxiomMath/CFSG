@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs
 public import CFSG.Timmesfeld.Final.Simple
 public import CFSG.Quasithin.Vol2.Ch5Statements
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -69,10 +70,6 @@ theorem commutator_mem_of_mem_centralizerModO2 {K : Subgroup G} {x k : G}
     (hx : x ∈ centralizerModO2 K) (hk : k ∈ K) : x * k * x⁻¹ * k⁻¹ ∈ pCoreOf 2 K :=
   hx.2.2 k hk
 
-theorem pRank_le_two_of_isTwoLocal [Finite G] (hQ : quasithinIsQTKECat G) {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {H : Subgroup G} (hH : IsTwoLocal H) : CFSG.Open.pRank p H ≤ 2 :=
-  (CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank p hp hp2 H hH).trans hQ.2.2
-
 theorem not_three_dvd_card_centralizerModO2
     [Finite G] (hE9 : L34ElemNineFact) {K : Subgroup G}
     (hK : LieModel (O2Q K) .PSL 3 2 2)
@@ -82,7 +79,7 @@ theorem not_three_dvd_card_centralizerModO2
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨E, hEcard, hEcomm, hEpow⟩ := hE9 _ hK
-  have : IsSimpleGroup (O2Q K) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hK
+  have : IsSimpleGroup (O2Q K) := Evidence.isSimpleGroup_of_lieModel hK
   have hZ : Subgroup.center (O2Q K) = ⊥ := center_eq_bot_of_isSimpleGroup_of_card_nine hEcard
   obtain ⟨⟨x, hxC⟩, hx3⟩ := exists_prime_orderOf_dvd_card' 3 h3
   have hx3' : orderOf x = 3 := by rw [← Subgroup.orderOf_mk x hxC]; exact hx3
@@ -284,16 +281,6 @@ theorem commutator_mem_of_quotConjAut_eq_one {X : Subgroup G}
   refine ⟨_, hmem', ?_⟩
   simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, inv_inv]
   group
-
-theorem pCoreOf_ne_bot_of_isTwoLocal {X : Subgroup G} (hX : IsTwoLocal X) :
-    pCoreOf 2 X ≠ ⊥ := by
-  obtain ⟨P, hP1, hP2, rfl⟩ := hX
-  intro hbot
-  apply hP1
-  have hle : P ≤ pCoreOf 2 (Subgroup.normalizer (P : Set G)) :=
-    le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hP2
-  rw [hbot] at hle
-  exact le_bot_iff.mp hle
 
 end General
 

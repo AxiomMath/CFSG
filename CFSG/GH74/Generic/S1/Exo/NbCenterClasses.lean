@@ -14,18 +14,6 @@ namespace CFSG.GH74.Generic.S1.Exo
 open CFSG CFSG.GH74 CFSG.GH74.L5U5 CFSG.GH74.GLS CFSG.Assembly.LowTwoRank CFSG.Blueprint Subgroup
 open CFSG.GH74.GLS.Stage1.Thm6.Glue
 
-private theorem nb_hasL2Model_gt_three {K : Type} [Group K] (h : HasL2Model K Odd) :
-    HasL2Model K (fun q => Odd q ∧ 3 < q) := by
-  obtain ⟨p, f, hp, hf, hq, hL⟩ := h
-  refine ⟨p, f, hp, hf, ⟨hq, ?_⟩, hL⟩
-  rcases hL with ⟨-, hadm, F, hF, hFin, hcard, ⟨e⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · have h1 : 1 < p ^ f := Nat.one_lt_pow (by omega) hp.one_lt
-    have h2 : (2, p ^ f) ≠ (2, 3) := hadm.2.2.2.2
-    have h3 : p ^ f ≠ 3 := fun h => h2 (by rw [h])
-    have h4 : (p ^ f) % 2 = 1 := Nat.odd_iff.1 hq
-    omega
-  all_goals exact absurd h0 (by norm_num)
-
 theorem nb_center_classes
     (hG : GenericKnownFacts) (hF : E2.E2ComponentFacts) {K : Type} [Group K] [Finite K]
     (hq : IsQuasisimple K) (hZ : IsPGroup 2 ↥(center K)) (hgen : Gen4 K)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Blocks2
 public import CFSG.Walter.ReeOrder.WardLocal.XiZ
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,20 +75,16 @@ variable {G : Type} [Group G] [Fintype G] {K : Type} [Field K] [Fintype K] [Deci
 
 namespace Block
 
-omit [Group G] [Fintype G] [Fintype K] [DecidableEq K] [CharP K 3] in
-theorem conj_conj (χ : G → ℂ) : starRingEnd ℂ ∘ (starRingEnd ℂ ∘ χ) = χ := by
-  funext x; simp
-
 omit [CharP K 3] in
 theorem conj5_S3 : starRingEnd ℂ ∘ B.ξ₅ ∈ S.S3 := by
-  refine mem_supp.mpr ⟨irr_conj B.irr_5, ?_⟩
+  refine mem_supp.mpr ⟨DirectProduct.star_comp_mem_blocksIrr B.irr_5, ?_⟩
   rw [S.conj_d3 B.irr_5]
   simp only [↓reduceIte, B.d2_5]
   norm_num
 
 omit [CharP K 3] in
 theorem conj6_S3 : starRingEnd ℂ ∘ B.ξ₆ ∈ S.S3 := by
-  refine mem_supp.mpr ⟨irr_conj B.irr_6, ?_⟩
+  refine mem_supp.mpr ⟨DirectProduct.star_comp_mem_blocksIrr B.irr_6, ?_⟩
   rw [S.conj_d3 B.irr_6]
   simp only [↓reduceIte, B.d2_6]
   norm_num
@@ -94,20 +93,20 @@ omit [Group G] [Fintype G] [CharP K 3] in
 theorem conj_ne {χ ψ : G → ℂ} (h : χ ≠ ψ) : starRingEnd ℂ ∘ χ ≠ starRingEnd ℂ ∘ ψ := by
   intro h'
   apply h
-  rw [← conj_conj χ, h', conj_conj]
+  rw [← CFSG.Walter.Ward.conj_conj_fun χ, h', CFSG.Walter.Ward.conj_conj_fun]
 
 omit [CharP K 3] in
 theorem n3c5 : B.ξ₃ ≠ starRingEnd ℂ ∘ B.ξ₅ := by
-  intro h; apply B.n35; rw [← conj_conj B.ξ₅, ← h, B.real_3]
+  intro h; apply B.n35; rw [← CFSG.Walter.Ward.conj_conj_fun B.ξ₅, ← h, B.real_3]
 omit [CharP K 3] in
 theorem n3c6 : B.ξ₃ ≠ starRingEnd ℂ ∘ B.ξ₆ := by
-  intro h; apply B.n36; rw [← conj_conj B.ξ₆, ← h, B.real_3]
+  intro h; apply B.n36; rw [← CFSG.Walter.Ward.conj_conj_fun B.ξ₆, ← h, B.real_3]
 omit [CharP K 3] in
 theorem n4c5 : B.ξ₄ ≠ starRingEnd ℂ ∘ B.ξ₅ := by
-  intro h; apply B.n45; rw [← conj_conj B.ξ₅, ← h, B.real_4]
+  intro h; apply B.n45; rw [← CFSG.Walter.Ward.conj_conj_fun B.ξ₅, ← h, B.real_4]
 omit [CharP K 3] in
 theorem n4c6 : B.ξ₄ ≠ starRingEnd ℂ ∘ B.ξ₆ := by
-  intro h; apply B.n46; rw [← conj_conj B.ξ₆, ← h, B.real_4]
+  intro h; apply B.n46; rw [← CFSG.Walter.Ward.conj_conj_fun B.ξ₆, ← h, B.real_4]
 
 omit [CharP K 3] in
 theorem hS3 : S.S3 = {B.ξ₃, B.ξ₄, starRingEnd ℂ ∘ B.ξ₅, starRingEnd ℂ ∘ B.ξ₆} := by
@@ -179,7 +178,7 @@ theorem exists_conj_J {u : G} (hu : u ∈ P) (huJ : S.J * u * S.J = u⁻¹) :
     rw [← pow_add, show s + 1 + (s + 1) = orderOf u + 1 by omega, pow_succ, pow_orderOf_eq_one,
       one_mul]
   have hvJ : S.J * u ^ (s + 1) * S.J = (u ^ (s + 1))⁻¹ := by
-    rw [conj_pow_of_mul_self S.J_mul, huJ, inv_pow]
+    rw [tconj_pow S.J_mul, huJ, inv_pow]
   have hvJ' : S.J * (u ^ (s + 1))⁻¹ * S.J = u ^ (s + 1) := by
     calc S.J * (u ^ (s + 1))⁻¹ * S.J = (S.J * u ^ (s + 1) * S.J)⁻¹ := by
           rw [mul_inv_rev, mul_inv_rev, S.J_inv]; group

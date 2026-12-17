@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item145Bot
 public import CFSG.RankThree.PartTwo.Sec15.Item15Statements
 public import CFSG.RankThree.PartTwo.Sec17.Item17Setup
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
 
 public section
 
@@ -21,15 +22,6 @@ namespace Proof17Res7
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem three_dvd_card_of_j2 {L : Subgroup G}
-    (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2)) :
-    3 ∣ Nat.card L := by
-  obtain ⟨φ⟩ := hJ
-  have h1 := Subgroup.card_quotient_dvd_card (aschbacherSolvableCore 3 ↥L)
-  rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_nativeJ2] at h1
-  exact (show 3 ∣ 604800 by norm_num).trans h1
-
 theorem isEmpty_j2_of_trans {A L : Subgroup G} {c : G} (hD : Sec14Std G A c L)
     (hT : TransOmegaThree A c)
     (hA7 : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* alternatingGroup (Fin 7)))
@@ -40,14 +32,14 @@ theorem isEmpty_j2_of_trans {A L : Subgroup G} {c : G} (hD : Sec14Std G A c L)
   rw [MonoidHom.map_zpowers] at hbx
   have hbx' : Subgroup.zpowers b = Subgroup.zpowers (x * c * x⁻¹) := hbx
   have hLb' : Lb ∈ lA A (x * c * x⁻¹) := by
-    rw [← lA_eq_of_zpowers_eq hbx']
+    rw [← Sec13.lA_congr hbx']
     exact hLb
   have hLc : Lb.map (MulAut.conj x⁻¹).toMonoidHom ∈ lA A c := by
     have := (map_conj_mem_lA_iff (inv_mem hx)).mpr hLb'
     rwa [show x⁻¹ * (x * c * x⁻¹) * x⁻¹⁻¹ = c by group] at this
   have h3 : 3 ∣ Nat.card (Lb.map (MulAut.conj x⁻¹).toMonoidHom) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj x⁻¹).injective]
-    exact three_dvd_card_of_j2 ⟨φ⟩
+    exact Sec16.three_dvd_card_of_j2 ⟨φ⟩
   have heq : Lb.map (MulAut.conj x⁻¹).toMonoidHom = L :=
     (hD.chosen136.2 c hD.zpowers_mem_omegaA L hD.mem_lA).2 _ hLc.1 h3
   have ψ : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2 := by
@@ -138,7 +130,7 @@ theorem trivial_of_forall_le (h134 : Item134) (h415 : Sec4.Item4_15) {A L Y₀ :
   set Ld := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G)) with hLd
   obtain ⟨K₀, hK₀⟩ := h𝒳n
   have hK₀eq := eq_sup_theta_of_le h134 h415 hs hΩ hJ hdA hd1 hdc (h𝒳 hK₀) (hall K₀ hK₀)
-  have hP : Group.IsPerfect Ld := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hP : Group.IsPerfect Ld := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hP1 : Ld ≠ ⊥ := by
     intro h
     apply Sec6.theta_ne_of_mem_thetaComponentsAt (h𝒳 hK₀)
@@ -154,7 +146,7 @@ theorem trivial_of_forall_le (h134 : Item134) (h415 : Sec4.Item4_15) {A L Y₀ :
     Subgroup.mem_centralizer_singleton_iff.mpr
       (hs.toSec13Data.commute hdA hs.toSec13Data.mem_A).symm
   have hK₀c : K₀.map (MulAut.conj c).toMonoidHom = K₀ := by
-    refine huniq _ (Sec6.map_conj_mem_thetaComponentsAt hcd (h𝒳 hK₀)) fun l hl => ?_
+    refine huniq _ (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hcd (h𝒳 hK₀)) fun l hl => ?_
     refine ⟨l, hall K₀ hK₀ hl, ?_⟩
     have hlc : c * l = l * c := (Subgroup.mem_centralizer_singleton_iff.mp (hLdc hl)).symm
     change c * l * c⁻¹ = l

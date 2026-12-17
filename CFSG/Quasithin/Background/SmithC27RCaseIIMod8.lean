@@ -13,8 +13,6 @@ open CFSG.QuasithinUnique Equiv Equiv.Perm
 private theorem v8g1_mem_V8 : Claim2526.v8g1 ∈ Claim2526.V8 :=
   Subgroup.subset_closure (List.mem_cons_self ..)
 
-private theorem zmod2_eq_of_add_eq_zero : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
-
 private theorem zmod2_add_self_ne_one : ∀ a : ZMod 2, a + a ≠ 1 := by decide
 
 private theorem permAct_swap01_of_eq {x : G6.PermMod 8}
@@ -54,7 +52,7 @@ theorem dAct_swap01_of_fix_V8 (x : C124.YZ.DM 8)
     · have h2 := congrFun h1 0
       rw [Pi.add_apply, Pi.zero_apply, G6.coreAct_coe, G6.permAct_apply,
         show Claim2526.v8g1⁻¹ 0 = 1 by decide] at h2
-      exact (zmod2_eq_of_add_eq_zero _ _ h2).symm
+      exact (H13.A6.zmod2_eq_of_add_eq_zero _ _ h2).symm
     · have h2 := congrFun h1 4
       rw [Pi.add_apply, G6.coreAct_coe, G6.permAct_apply,
         show Claim2526.v8g1⁻¹ 4 = 4 by decide] at h2

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.KFacts.AutG2
 import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 import CFSG.LieType.AlgebraicGroups.AllCharacteristicLang
 import CFSG.LieType.Chevalley.ChevalleyFrobeniusFixedNormalizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,15 +13,6 @@ namespace CFSG.RankThree.PartTwo.KFacts
 
 open CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial
-
-theorem conj_mul_pow_three {S : Type*} [Group S] (g : S) (Φ : MulAut S) :
-    (MulAut.conj g * Φ) ^ 3 = MulAut.conj (g * Φ g * Φ (Φ g)) * Φ ^ 3 := by
-  have e1 : Φ * MulAut.conj g * Φ⁻¹ = MulAut.conj (Φ g) := mul_mulAutConj_mul_inv Φ g
-  have e2 : Φ ^ 2 * MulAut.conj g * (Φ ^ 2)⁻¹ = MulAut.conj (Φ (Φ g)) := by
-    rw [mul_mulAutConj_mul_inv, pow_two, MulAut.mul_apply]
-  calc (MulAut.conj g * Φ) ^ 3 = MulAut.conj g * (Φ * MulAut.conj g * Φ⁻¹) *
-        (Φ ^ 2 * MulAut.conj g * (Φ ^ 2)⁻¹) * Φ ^ 3 := by rw [pow_three]; group
-    _ = MulAut.conj (g * Φ g * Φ (Φ g)) * Φ ^ 3 := by rw [e1, e2, map_mul, map_mul]
 
 section Lang
 
@@ -39,7 +32,7 @@ theorem exists_conj_mul_eq_of_norm_eq_one_aux (L : Type) [Field L] [Algebra K L]
   have hFr0ι : Fr0.comp ι = ι.comp σ.toRingHom := by
     ext c
     simp only [RingHom.comp_apply, hFr0, iterateFrobenius_def, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom, hσ, map_pow]
+      RingHom.coe_coe, hσ, map_pow]
   set Fr : L →+* L := Fr0.comp (Fr0.comp Fr0) with hFrdef
   have hFr : ∀ c, Fr c = c ^ Nat.card K := by
     intro c
@@ -212,7 +205,7 @@ theorem g2_order_three_field_descent (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.c
         FiniteField.pow_card]
     have hinv : (MulAut.conj g * g2FieldHom K σ)⁻¹ =
         MulAut.conj ((g2FieldHom K σ)⁻¹ g⁻¹) * g2FieldHom K σ⁻¹ := by
-      rw [map_inv (g2FieldHom K) σ, ← mul_mulAutConj_mul_inv (g2FieldHom K σ)⁻¹ g⁻¹, inv_inv,
+      rw [map_inv (g2FieldHom K) σ, ← Fischer.mul_conj_mul_inv (g2FieldHom K σ)⁻¹ g⁻¹, inv_inv,
         mul_inv_rev, map_inv MulAut.conj g]
       group
     obtain ⟨k, hk⟩ := g2_conj_mul_eq_of_frobenius hK3 hK4 hm1 hK3m hσinv

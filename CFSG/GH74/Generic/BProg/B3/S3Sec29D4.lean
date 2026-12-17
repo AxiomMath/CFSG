@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -176,10 +178,6 @@ theorem mem_of_piC_mem {X : Subgroup G} (hy2 : y * y = 1)
   rw [this]
   exact X.pow_mem hpX _
 
-theorem centralizer_zpowers_eq {M : Type*} [Group M] (a : M) :
-    centralizer ((zpowers a : Subgroup M) : Set M) = centralizer ({a} : Set M) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem imgBar_inf_centralizer {T : Subgroup G} {u : G}
     (huC : u ∈ centralizer ({y} : Set G)) (hu2 : u * u = 1) (huT : u ∈ normalizer (T : Set G)) :
     S3.imgBar y (T ⊓ centralizer ({u} : Set G)) =
@@ -189,7 +187,7 @@ theorem imgBar_inf_centralizer {T : Subgroup G} {u : G}
   have hker : Odd (Nat.card (proj y).ker) := by
     have : (proj y).ker = pPrimeCore 2 ↥C := QuotientGroup.ker_mk' _
     rw [this]
-    exact TwoThin.odd_card_pPrimeCore ↥C
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥C
   have huu : uC ^ 2 = 1 := by apply Subtype.ext; simp [pow_two, huCdef, hu2]
   have hact : IsPGroup 2 ↥(zpowers uC) := by
     have hdvd : orderOf uC ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by simpa using huu)
@@ -203,7 +201,7 @@ theorem imgBar_inf_centralizer {T : Subgroup G} {u : G}
   have key := map_inf_centralizer_eq' (proj y) hker (zpowers uC) (T.subgroupOf C) hact hnorm
   have hL : (T ⊓ centralizer ({u} : Set G)).subgroupOf C =
       T.subgroupOf C ⊓ centralizer ((zpowers uC : Subgroup ↥C) : Set ↥C) := by
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers_om]
     ext t
     simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
     constructor
@@ -215,27 +213,7 @@ theorem imgBar_inf_centralizer {T : Subgroup G} {u : G}
     rw [MonoidHom.map_zpowers, piC_of_mem y huC]
   show ((T ⊓ centralizer ({u} : Set G)).subgroupOf C).map (proj y) =
     (T.subgroupOf C).map (proj y) ⊓ centralizer ({piC y u} : Set (CentralizerBar y))
-  rw [hL, key, hR, centralizer_zpowers_eq]
-
-theorem exists_derivedSeries_succ_eq (H : Type*) [Group H] [Finite H] :
-    ∃ n, Subgroup.derivedSeries H (n + 1) = Subgroup.derivedSeries H n := by
-  by_contra hne
-  push Not at hne
-  have key : ∀ n, Nat.card ↥(Subgroup.derivedSeries H n) + n ≤ Nat.card H := by
-    intro n
-    induction n with
-    | zero =>
-        simp only [Subgroup.derivedSeries_zero, add_zero]
-        exact Subgroup.card_le_of_le le_top |>.trans (by rw [Subgroup.card_top])
-    | succ n ih =>
-        have hle : Subgroup.derivedSeries H (n + 1) ≤ Subgroup.derivedSeries H n := by
-          rw [Subgroup.derivedSeries_succ]; exact Subgroup.commutator_le_left _ _
-        have hlt : Nat.card ↥(Subgroup.derivedSeries H (n + 1)) < Nat.card ↥(Subgroup.derivedSeries H n) :=
-          Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (hne n))
-        omega
-  have h1 := key (Nat.card H)
-  have h2 : 0 < Nat.card ↥(Subgroup.derivedSeries H (Nat.card H)) := Nat.card_pos
-  omega
+  rw [hL, key, hR, centralizer_zpowers_om]
 
 theorem exists_perfect_le {X : Subgroup G} {Δ : Subgroup (CentralizerBar y)} (hΔ : Δ ≤ S3.imgBar y X) (hp : ⁅Δ, Δ⁆ = Δ) :
     ∃ P : Subgroup G, P ≤ X ∧ ⁅P, P⁆ = P ∧ Δ ≤ S3.imgBar y P := by
@@ -306,7 +284,7 @@ theorem exists_lift_central {J S : Subgroup G} (hJC : J ≤ centralizer ({y} : S
   obtain ⟨k, hkJ, hk⟩ := C3.Layer1.Back.exists_mem_conjugate_le_of_isSylowOf hS hPJ hP2
   have hkC : k ∈ C := hJC hkJ
   have hpC : (p' : G) ∈ C := p'.2
-  refine ⟨k⁻¹ * p' * k, hk (C3.Layer1.Back.mem_conjugate_iff'.2 ?_), ?_⟩
+  refine ⟨k⁻¹ * p' * k, hk (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 ?_), ?_⟩
   · show k * (k⁻¹ * (p' : G) * k) * k⁻¹ ∈ P
     rw [show k * (k⁻¹ * (p' : G) * k) * k⁻¹ = p' by group]
     exact ⟨p', hp'P, rfl⟩

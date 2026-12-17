@@ -170,7 +170,7 @@ theorem path_reduce_of_four (H : StrothHyp M Q Z) {z : G} (hz : z ∈ Z) (hz1 : 
         refine (hA.conj y).eq_of_mem H hA hne ?_ hmem
         rw [mem_conjSubgroup]
         simpa [mul_assoc] using haA
-      have hyN : y ∈ Subgroup.normalizer (A : Set G) := conjSubgroup_eq_self_iff.mp hconj
+      have hyN : y ∈ Subgroup.normalizer (A : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hconj
       have hcom := commute_of_mem_normalizer H hz hz1 hA hy hyN haA
       exact commute_of_pow_two_eq_one_of_orderOf haa hyy hcom.symm h4'
     obtain ⟨S, hSle, hSD, hScard⟩ := hCount A B' hA hB' hAB hB'A

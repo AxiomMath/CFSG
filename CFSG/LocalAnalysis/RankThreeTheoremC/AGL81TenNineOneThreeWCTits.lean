@@ -1,9 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemTitsLocal
-public import Certificates.Certificate5171
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import Certificates.Kernel.SporSch.Tits.WC5171
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCTitsInputs
 
 public section
 
@@ -26,7 +27,7 @@ theorem titsWC_parts :
       eqA 1755 g titsXArr || eqA 1755 g (compA 1755 titsXArr titsXArr)) = true ∧
     eqA 1755 titsYArr (idA 1755) = false ∧ eqA 1755 titsYArr titsXArr = false ∧
     eqA 1755 titsYArr (compA 1755 titsXArr titsXArr) = false := by
-  have h := Certificates.certificate5171
+  have h := CertificateChecks.KernelSporSch.TitsWC5171.titsWC_true
   simp only [titsWCCheck, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩

@@ -6,6 +6,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.H13.L32AC52c
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch11SecA11Setup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,40 +19,13 @@ open scoped IsMulCommutative
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
 omit [Finite G] in
-theorem commutator_le_of_le_normalizer {U K : Subgroup G}
-    (hUK : U ≤ Subgroup.normalizer (K : Set G)) : ⁅U, K⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro u hu k hk
-  have h1 : u * k * u⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hUK hu) k).mp hk
-  rw [commutatorElement_def]
-  exact K.mul_mem h1 (K.inv_mem hk)
-
-omit [Finite G] in
-theorem commutator_le_left_of_le_normalizer {U K : Subgroup G}
-    (hKU : K ≤ Subgroup.normalizer (U : Set G)) : ⁅U, K⁆ ≤ U := by
-  rw [Subgroup.commutator_le]
-  intro u hu k hk
-  have h1 : k * u⁻¹ * k⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp (hKU hk) _).mp (inv_mem hu)
-  rw [commutatorElement_def, mul_assoc, mul_assoc, ← mul_assoc k]
-  exact U.mul_mem hu h1
-
-omit [Finite G] in
-theorem le_normalizer_commutator_of {X U K : Subgroup G}
-    (hXU : X ≤ Subgroup.normalizer (U : Set G)) (hXK : X ≤ Subgroup.normalizer (K : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅U, K⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hXU hh),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hXK hh)]
-
-omit [Finite G] in
 theorem commutator_le_pCoreOf {K : Subgroup G} (hKH : K ≤ H)
     (hKn : H ≤ Subgroup.normalizer (K : Set G)) (hF : HypF98 T V L (fsuV1 T V) V H) :
     ⁅conjClosure V H, K⁆ ≤ pCoreOf 2 K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUH : conjClosure V H ≤ H := conjClosure_le fun h hh v hv =>
     H.mul_mem (H.mul_mem hh (hF.toHypF91.Vp_le_H hv)) (H.inv_mem hh)
-  have hEK := commutator_le_of_le_normalizer (hUH.trans hKn)
+  have hEK := commutator_le_right_of_le_normalizer (hUH.trans hKn)
   have hKE := le_normalizer_commutator_of (hKH.trans (le_normalizer_conjClosure V H))
     (Subgroup.le_normalizer (H := K))
   have hEU := commutator_le_left_of_le_normalizer (hKH.trans (le_normalizer_conjClosure V H))

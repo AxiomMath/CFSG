@@ -35,7 +35,7 @@ section Ree
 
 theorem outCyc_ree_model
     {L : Type} [Group L] [Finite L] {f : ℕ} (h : ReeTitsModel L .twistedG2 3 f) : OutCyc L := by
-  have := finite_outer L
+  have := LocalAnalysis.UniquenessCase.UC22.uc22p22g_finite_outer L
   have ho := (CFSG.LieType.Ree.SuzukiReeOuterTwoPart.small_Ree_case h).1
   have hne : Nat.card (Outer L) ≠ 0 := Nat.card_pos.ne'
   exact outCyc_of_card_dvd (odd_of_ordProj_two_eq_one hne ho) (dvd_mul_left _ _)

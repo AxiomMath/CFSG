@@ -159,14 +159,6 @@ theorem modelHom_apply (s : ↥(StatedSL 3 F)) (c : GL (Fin 2) F) :
 @[expose] def natImage (F : Type) [Field F] : Subgroup (MulAut (PM F)) :=
   (diagHom.comp (StatedSL 3 F).subtype).range
 
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {A : GL (Fin n) F} (h : A ∈ StatedSL n F) :
-    (A : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL h
-
-theorem mem_statedSL_of_det_eq_one {n : ℕ} {A : GL (Fin n) F}
-    (h : (A : Matrix (Fin n) (Fin n) F).det = 1) : A ∈ StatedSL n F :=
-  CFSG.Open.StatedAPI.mem_statedSL_of_det h
-
 theorem pow_three_eq_one_iff [Finite F] {m : ℕ} (hF : Nat.card F = 2 ^ m) (hm : Odd m) (μ : F)
     (h : μ ^ 3 = 1) : μ = 1 := by
   have hfin : Fintype F := Fintype.ofFinite F
@@ -265,7 +257,7 @@ theorem modelHom_eq_one_iff [Finite F] (hF3 : ∀ μ : F, μ ^ 3 = 1 → μ = 1)
   rw [modelHom_apply] at h
   obtain ⟨μ, hμ0, hs, hc⟩ := exists_scalar_of_diagAut_mul_cAut_eq_one h
   have hdet : μ ^ 3 = 1 := by
-    have := det_eq_one_of_mem_statedSL s.2
+    have := H13.det_eq_one_of_mem_statedSL_ch615 s.2
     rw [hs, Matrix.det_smul, Matrix.det_one, Fintype.card_fin] at this
     simpa using this
   have hμ1 : μ = 1 := hF3 μ hdet

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6Fin126c
 public import CFSG.Quasithin.Vol2.Ch12Sec6Fin126d
 public import CFSG.Quasithin.Vol2.Ch12Sec6Fin126e
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

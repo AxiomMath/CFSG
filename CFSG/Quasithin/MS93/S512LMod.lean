@@ -6,6 +6,14 @@ public import CFSG.Quasithin.MS93.S45Vtx
 public import CFSG.Quasithin.MS93.S38EInst
 public import CFSG.Quasithin.MS93.S512TBad
 public import CFSG.Quasithin.MS93.S512NV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -22,10 +30,6 @@ section Index
 
 variable {Γ : Type*} [Group Γ]
 
-theorem relIndex_ne_zero_of_finite (H K : Subgroup Γ) [Finite ↥K] : H.relIndex K ≠ 0 := by
-  rw [Subgroup.relIndex]
-  exact Subgroup.index_ne_zero_of_finite
-
 theorem relIndex_ne_zero_of_le {H K X : Subgroup Γ} [Finite ↥X] (hK : K ≤ X) :
     H.relIndex K ≠ 0 := by
   have : Finite ↥K := Finite.of_injective _ (Subgroup.inclusion_injective hK)
@@ -41,9 +45,9 @@ theorem relIndex_le_of_le_sup {V W Q B X : Subgroup Γ} [Finite ↥X] (hV : V �
     Subgroup.relIndex_le_of_le_right hV (relIndex_ne_zero_of_le hX)
   have h2 : B.relIndex H * H.relIndex (W ⊔ B) = B.relIndex (W ⊔ B) :=
     Subgroup.relIndex_mul_relIndex B H (W ⊔ B) hBH hHWB
-  have h3 : B.relIndex (W ⊔ B) = B.relIndex W := S38E.relIndex_sup_of_le_normalizer hWB
+  have h3 : B.relIndex (W ⊔ B) = B.relIndex W := C5.relIndex_sup_eq_of_le_normalizer hWB
   have h4 : B.relIndex H = B.relIndex (W ⊓ Q) :=
-    S38E.relIndex_sup_of_le_normalizer (inf_le_left.trans hWB)
+    C5.relIndex_sup_eq_of_le_normalizer (inf_le_left.trans hWB)
   have h5 : B.relIndex (Q ⊓ W) * Q.relIndex W = (B ⊓ Q).relIndex W :=
     Subgroup.relIndex_inf_mul_relIndex B Q W
   have h6 : Q.relIndex (B ⊓ W) * B.relIndex W = (Q ⊓ B).relIndex W :=
@@ -86,7 +90,7 @@ theorem stab_le_normalizer_voSub (h : PUHyp M T L) :
       Subgroup.normalizer (S5.voSub h.le L (baseA _) : Set (puAmalgam h.le).Universal) := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  exact le_normalizer_commutator (stab_le_normalizer_vv h) (stab_le_normalizer_puTrans h.le hLn _)
+  exact CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv h) (stab_le_normalizer_puTrans h.le hLn _)
 
 theorem commutator_voSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le)) :
     ⁅S5.voSub h.le L (baseA _), puTrans h.le L (baseA (puAmalgam h.le))⁆ =
@@ -96,7 +100,7 @@ theorem commutator_voSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le)) 
   have hn : stab _ (baseA (puAmalgam h.le)) ≤ Subgroup.normalizer
       ((⁅S5.voSub h.le L (baseA _), puTrans h.le L (baseA (puAmalgam h.le))⁆ : Subgroup _) :
         Set (puAmalgam h.le).Universal) :=
-    le_normalizer_commutator (stab_le_normalizer_voSub h) (stab_le_normalizer_puTrans h.le hLn _)
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_voSub h) (stab_le_normalizer_puTrans h.le hLn _)
   have hVst : Vv _ (baseA (puAmalgam h.le)) ≤ stab _ (baseA (puAmalgam h.le)) :=
     (S310.vv_le_qv_baseA h hb).trans (qv_le_stab _ _)
   refine le_antisymm (commutator_le_left_of_le_normalizer
@@ -127,7 +131,7 @@ theorem mem_bSub_of_forall (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le)
   have hZ := S512N.commutator_mem_of_perfect (S512N.perfect_puTrans h)
     ((puTrans_le_stab h.le L _).trans (stab_le_normalizer_zm _ _))
     (Subgroup.commutator_le.2 fun x hx l hl =>
-      S5B.commutator_mem_zm_of_mem_bSub h hb (isMVtx_baseA _) hx hl)
+      S5B.commutator_mem_zm_of_mem_bSub h hb (PU.isMVtx_baseA _) hx hl)
     (S310.stab_le_normalizer_bSub h _ hvst) (stab_le_normalizer_zm _ _ hvst) hB
   exact Subgroup.subset_closure ⟨hv, hZ⟩
 
@@ -139,8 +143,8 @@ theorem voSub_le_sup_bSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     (hYB : ¬ Y ≤ S5.bSub h.le L (baseA _)) :
     S5.voSub h.le L (baseA _) ≤ Y ⊔ S5.bSub h.le L (baseA _) := by
   have hBn := S310.stab_le_normalizer_bSub h (baseA (puAmalgam h.le))
-  rcases hone.2 _ _ _ (S310.zm_le_bSub h (isMVtx_baseA _)) le_sup_right
-      (sup_le hYV (bSub_le_vv h)) le_rfl hBn (le_normalizer_sup hYn hBn)
+  rcases hone.2 _ _ _ (S310.zm_le_bSub h (PU.isMVtx_baseA _)) le_sup_right
+      (sup_le hYV (bSub_le_vv h)) le_rfl hBn (A1a.le_normalizer_sup hYn hBn)
       (stab_le_normalizer_vv h) with h1 | h1
   · exact absurd (fun y hy => mem_bSub_of_forall h hb (hYV hy) fun l hl =>
       h1 (Subgroup.commutator_mem_commutator (Subgroup.mem_sup_left hy) hl)) hYB
@@ -155,7 +159,7 @@ theorem secHyp_voSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
   have hVQ := S310.vv_le_qv_baseA h hb
   have hVV : ⁅Vv _ (baseA (puAmalgam h.le)), Vv _ (baseA (puAmalgam h.le))⁆ ≤
       S5.bSub h.le L (baseA _) :=
-    (le_inf (commutator_le_of_le le_rfl le_rfl)
+    (le_inf (commutator_le_M le_rfl le_rfl)
       ((Subgroup.commutator_mono le_rfl hVQ).trans hv)).trans (vv_inf_dSub_le_bSub h)
   have e : Vv _ (baseA (puAmalgam h.le)) = ⨆ ρ : ↥{ρ : Vtx (puAmalgam h.le) |
       (puAmalgam h.le).treeGraph.dist (baseA _) ρ ≤ 2}, Zv _ (ρ : Vtx (puAmalgam h.le)) :=
@@ -173,7 +177,7 @@ theorem secHyp_voSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
   · have h1 : ⁅S5.voSub h.le L (baseA _), puTrans h.le L (baseA (puAmalgam h.le))⁆ ≤
         ZM _ (baseA (puAmalgam h.le)) :=
       Subgroup.commutator_le.2 fun x hx l hl =>
-        S5B.commutator_mem_zm_of_mem_bSub h hb (isMVtx_baseA _) (hle hx) hl
+        S5B.commutator_mem_zm_of_mem_bSub h hb (PU.isMVtx_baseA _) (hle hx) hl
     rw [commutator_voSub h hb] at h1
     exact h1
 
@@ -255,7 +259,7 @@ theorem index_fixV_le (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     (hpair : ⁅W ⊓ Qv _ δ, E⁆ ≤ ZM _ (baseA (puAmalgam h.le))) :
     (fixV ((E.subgroupOf (stab _ (baseA (puAmalgam h.le)))).map ρ)).index ≤
       (Qv _ δ).relIndex W := by
-  have := S310.finite_stab_of_isMVtx h (isMVtx_baseA (puAmalgam h.le))
+  have := S310.finite_stab_of_isMVtx h (PU.isMVtx_baseA (puAmalgam h.le))
   have hBn := S310.stab_le_normalizer_bSub h (baseA (puAmalgam h.le))
   have hBst : S5.bSub h.le L (baseA _) ≤ stab _ (baseA (puAmalgam h.le)) :=
     (bSub_le_vv h).trans ((S310.vv_le_qv_baseA h hb).trans (qv_le_stab _ _))
@@ -263,7 +267,7 @@ theorem index_fixV_le (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     hVV.trans ((S310.vv_le_qv_baseA h hb).trans (qv_le_stab _ _))
   have hAB : V ≤ Subgroup.normalizer ((V ⊓ S5.bSub h.le L (baseA _) : Subgroup _) :
       Set (puAmalgam h.le).Universal) :=
-    hVst.trans (S310.le_normalizer_inf hs.hMA hBn)
+    hVst.trans (le_normalizer_inf' hs.hMA hBn)
   rw [hs.index_fixV hEst hAB]
   have hsub : V ⊓ ((W ⊓ Qv _ δ) ⊔ S5.bSub h.le L (baseA _)) ≤
       S36E.fixSec V (V ⊓ S5.bSub h.le L (baseA _)) E hAB := by
@@ -285,7 +289,7 @@ theorem index_fixV_le (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
       have h1 : ⁅e, w⁆ ∈ ⁅W ⊓ Qv _ δ, E⁆ := by
         rw [Subgroup.commutator_comm]
         exact Subgroup.commutator_mem_commutator he hw
-      exact S310.zm_le_bSub h (isMVtx_baseA _) (hpair h1)
+      exact S310.zm_le_bSub h (PU.isMVtx_baseA _) (hpair h1)
   calc (S36E.fixSec V (V ⊓ S5.bSub h.le L (baseA _)) E hAB).relIndex V ≤
         (V ⊓ ((W ⊓ Qv _ δ) ⊔ S5.bSub h.le L (baseA _))).relIndex V :=
         Subgroup.relIndex_le_of_le_left hsub (relIndex_ne_zero_of_le hVst)
@@ -368,7 +372,7 @@ theorem commutator_mem_qv_of_le_qLine {k : ℕ} {F : Type} [Field F] [Fintype F]
     exact ⟨e, by simpa using congrArg Subtype.val he⟩
   have htT : (t : G) ∈ T := Subgroup.mem_subgroupOf.1 ht
   have ht'T : (t' : G) ∈ T := Subgroup.mem_subgroupOf.1 ht'
-  rw [S5B.qv_baseA_eq h]
+  rw [S5.qv_baseA_eq h]
   constructor
   · rw [← map_commutatorElement]
     refine (S512N.ofA_mem_imM_iff h.le _).2 (S5B.mem_pCoreOf_of_ker h hd ?_ (h2 _ ?_))

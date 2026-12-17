@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcEngine3
 public import CFSG.Timmesfeld.Bridge.RootSetsModule
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ theorem exists_section_lift_of_splits {H G G₀ : Type} [Group H] [Finite H] [Gr
   let J' : Subgroup H := ⁅M, M⁆
   have hJ'map : J'.map π = L := by
     dsimp only [J', M]
-    exact CFSG.ClassicalInvolution.RouteD.Exotic.map_commutator_comap_eq π hπ hLperf
+    exact map_commutator_comap π hπ hLperf
   have hJ'leC : J' ≤ Subgroup.centralizer ({x} : Set H) := by
     dsimp only [J', M]
     exact CFSG.LocalAnalysis.GLTheoremA.Y10F.ExcEngine.commutator_comap_le_centralizer
@@ -281,7 +282,7 @@ private theorem exists_elemAbelian_card_pow_three_of_sections {H G : Type} [Grou
     commute_of_sections_of_central_cover hker hSJ hS₁J₁ hcomm hSperf
   set F : Subgroup H := T ⊔ Subgroup.zpowers y₁ with hFdef
   have hy₁el : IsElemAbelian q (Subgroup.zpowers y₁) :=
-    isElemAbelian_zpowers (by rw [← hy₁q]; exact pow_orderOf_eq_one y₁)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hy₁q]; exact pow_orderOf_eq_one y₁)
   have hcommT : ∀ a ∈ T, ∀ b ∈ Subgroup.zpowers y₁, a * b = b * a := by
     intro a ha b hb
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb

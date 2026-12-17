@@ -84,11 +84,11 @@ theorem qa45_involution_classes :
     rw [hcard i, hA]
     revert i
     decide
-  have hut : Commute tA uA := Subtype.ext t_commute_u
-  have huv : Commute uA vA := Subtype.ext u_commute_v
-  have htt : tA * tA = 1 := Subtype.ext t_sq
-  have huu : uA * uA = 1 := Subtype.ext u_sq
-  have hvv : vA * vA = 1 := Subtype.ext v_sq
+  have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+  have huv : Commute uA vA := Subtype.ext CertificateChecks.Parrott946.Alg.u_commute_v
+  have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+  have huu : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+  have hvv : vA * vA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.v_sq
   have hr : ∀ i, r i ∈ s := by
     intro i
     refine ⟨?_, hr1 i⟩

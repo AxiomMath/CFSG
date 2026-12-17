@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Perm.Cycle.Concrete
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -10,27 +12,9 @@ namespace CFSG.EvenSmallLie.OddTranspAlt
 
 open Equiv Equiv.Perm
 
-theorem isSwap_mul_self {n : ℕ} {σ : Perm (Fin n)} (hσ : σ.IsSwap) : σ * σ = 1 := by
-  obtain ⟨x, y, -, rfl⟩ := hσ
-  exact swap_mul_self x y
-
 theorem isSwap_inv {n : ℕ} {σ : Perm (Fin n)} (hσ : σ.IsSwap) : σ⁻¹ = σ := by
   obtain ⟨x, y, -, rfl⟩ := hσ
   exact swap_inv x y
-
-theorem isSwap_conj {n : ℕ} {σ : Perm (Fin n)} (hσ : σ.IsSwap) (u : Perm (Fin n)) :
-    (u * σ * u⁻¹).IsSwap := by
-  obtain ⟨x, y, hxy, rfl⟩ := hσ
-  exact ⟨u x, u y, fun h => hxy (u.injective h), (swap_apply_apply u x y).symm⟩
-
-private theorem eq_swap_of_apply_ne {n : ℕ} {σ : Perm (Fin n)} (hσ : σ.IsSwap) {x : Fin n}
-    (hx : σ x ≠ x) : σ = swap x (σ x) := by
-  obtain ⟨a, b, hab, rfl⟩ := hσ
-  by_cases h1 : x = a
-  · subst h1; rw [swap_apply_left]
-  · by_cases h2 : x = b
-    · subst h2; rw [swap_apply_right, swap_comm]
-    · exact absurd (swap_apply_of_ne_of_ne h1 h2) hx
 
 private theorem swap_commute_overlap {n : ℕ} {a b d : Fin n} (hab : a ≠ b) (had : a ≠ d)
     (h : swap a b * swap a d = swap a d * swap a b) : b = d := by
@@ -40,18 +24,6 @@ private theorem swap_commute_overlap {n : ℕ} {a b d : Fin n} (hab : a ≠ b) (
   rw [swap_apply_of_ne_of_ne (Ne.symm had) (fun e => hbd e.symm),
     swap_apply_of_ne_of_ne (Ne.symm hab) hbd] at this
   exact hbd this.symm
-
-private theorem disjoint_swap_swap {n : ℕ} {a b c d : Fin n} (hac : a ≠ c) (had : a ≠ d)
-    (hbc : b ≠ c) (hbd : b ≠ d) : (swap a b).Disjoint (swap c d) := by
-  intro x
-  by_cases hx : x = a ∨ x = b
-  · right
-    apply swap_apply_of_ne_of_ne
-    · rcases hx with rfl | rfl <;> assumption
-    · rcases hx with rfl | rfl <;> assumption
-  · left
-    push Not at hx
-    exact swap_apply_of_ne_of_ne hx.1 hx.2
 
 theorem isSwap_commute_iff {n : ℕ} {σ τ : Perm (Fin n)} (hσ : σ.IsSwap) (hτ : τ.IsSwap) :
     σ * τ = τ * σ ↔ σ = τ ∨ σ.Disjoint τ := by
@@ -118,19 +90,11 @@ theorem exists_alt_conj_swap {n : ℕ} (_hn : 4 ≤ n) {σ τ : Perm (Fin n)} (h
           = u * (swap a b * swap a b) * (swap a b * u⁻¹) := by group
         _ = swap c d := by rw [swap_mul_self, ← hu]; group
 
-private theorem exists_fresh {n : ℕ} (S : Finset (Fin n)) (h : S.card < n) :
-    ∃ x : Fin n, x ∉ S := by
-  by_contra hne
-  push Not at hne
-  have := Finset.eq_univ_of_forall hne
-  rw [this, Finset.card_univ, Fintype.card_fin] at h
-  exact lt_irrefl _ h
-
 theorem exists_alt_comm_order_three {n : ℕ} (hn : 4 ≤ n) {σ : Perm (Fin n)} (hσ : σ.IsSwap) :
     ∃ u ∈ alternatingGroup (Fin n), orderOf (σ * (u * σ * u⁻¹)) = 3 := by
   obtain ⟨a, b, hab, rfl⟩ := hσ
-  obtain ⟨c, hc⟩ := exists_fresh {a, b} (lt_of_le_of_lt Finset.card_le_two (by omega))
-  obtain ⟨d, hd⟩ := exists_fresh {a, b, c}
+  obtain ⟨c, hc⟩ := exists_notMem_of_card_lt {a, b} (lt_of_le_of_lt Finset.card_le_two (by omega))
+  obtain ⟨d, hd⟩ := exists_notMem_of_card_lt {a, b, c}
     (lt_of_le_of_lt (Finset.card_insert_le _ _) (by
       have := Finset.card_le_two (a := b) (b := c); omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc hd
@@ -152,8 +116,8 @@ theorem exists_alt_comm_order_three {n : ℕ} (hn : 4 ≤ n) {σ : Perm (Fin n)}
 theorem exists_alt_comm_order_two {n : ℕ} (hn : 4 ≤ n) {σ : Perm (Fin n)} (hσ : σ.IsSwap) :
     ∃ u ∈ alternatingGroup (Fin n), orderOf (σ * (u * σ * u⁻¹)) = 2 := by
   obtain ⟨a, b, hab, rfl⟩ := hσ
-  obtain ⟨c, hc⟩ := exists_fresh {a, b} (lt_of_le_of_lt Finset.card_le_two (by omega))
-  obtain ⟨d, hd⟩ := exists_fresh {a, b, c}
+  obtain ⟨c, hc⟩ := exists_notMem_of_card_lt {a, b} (lt_of_le_of_lt Finset.card_le_two (by omega))
+  obtain ⟨d, hd⟩ := exists_notMem_of_card_lt {a, b, c}
     (lt_of_le_of_lt (Finset.card_insert_le _ _) (by
       have := Finset.card_le_two (a := b) (b := c); omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc hd
@@ -170,7 +134,7 @@ theorem exists_alt_comm_order_two {n : ℕ} (hn : 4 ≤ n) {σ : Perm (Fin n)} (
     decide
   · rw [hu]
     refine isSwap_orderOf_mul_two ⟨a, b, hab, rfl⟩ ⟨c, d, Ne.symm hd.2.2, rfl⟩ ?_
-      (disjoint_swap_swap (Ne.symm hc.1) (Ne.symm hd.1) (Ne.symm hc.2) (Ne.symm hd.2.1))
+      (swap_swap_disjoint (Ne.symm hc.1) (Ne.symm hd.1) (Ne.symm hc.2) (Ne.symm hd.2.1))
     intro h
     have := congrArg (fun f : Perm (Fin n) => f a) h
     simp only [swap_apply_left] at this
@@ -188,15 +152,15 @@ theorem exists_alt_orderOf_four {n : ℕ} (hn : 6 ≤ n) :
     refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, by simp⟩ <;>
       exact fun h => by have := hp _ _ (by omega) (by omega) h; omega
   have hcyc : (l.formPerm).IsCycle := List.isCycle_formPerm hnd (by simp [l])
-  have hsupp : l.formPerm.support = l.toFinset :=
-    List.support_formPerm_of_nodup l hnd (by simp [l])
-  have hcard : l.formPerm.support.card = 4 := by
+  have hsupp : l.formPerm.supportFinset = l.toFinset :=
+    List.supportFinset_formPerm_of_nodup l hnd (by simp [l])
+  have hcard : l.formPerm.supportFinset.card = 4 := by
     rw [hsupp, List.toFinset_card_of_nodup hnd]; simp [l]
   have hord : orderOf l.formPerm = 4 := by rw [hcyc.orderOf, hcard]
   have hsign : sign l.formPerm = -1 := by rw [hcyc.sign, hcard]; decide
   have h45 : p 4 ≠ p 5 := fun h => by have := hp _ _ (by omega) (by omega) h; omega
   have hdisj : (l.formPerm).Disjoint (swap (p 4) (p 5)) := by
-    rw [disjoint_iff_disjoint_support, hsupp, support_swap h45, Finset.disjoint_left]
+    rw [disjoint_iff_disjoint_supportFinset, hsupp, supportFinset_swap h45, Finset.disjoint_left]
     intro x hx hx'
     have hx0 : x = p 0 ∨ x = p 1 ∨ x = p 2 ∨ x = p 3 := by simpa [l] using hx
     have hx1 : x = p 4 ∨ x = p 5 := by simpa using hx'

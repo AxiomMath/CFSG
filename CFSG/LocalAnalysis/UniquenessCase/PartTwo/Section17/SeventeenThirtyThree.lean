@@ -55,7 +55,7 @@ theorem exists_gammaTwo_barSub_ne_bot {D : Data G} {V : Subgroup G} (h : Hyp125 
   have hW : E3.wClos V 2 D.T ≤ Subgroup.centralizer (V : Set G) :=
     E3.wClos_le_of_forall fun A hA =>
       (barSub_bot_iff_le_centralizer h (hA.1.trans D.sylowM.le)).1 (hcon A hA)
-  have hVT : V ≤ D.T := UC22.uc22p22p_le_T_of_inCalV D h.inCalV
+  have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D h.inCalV
   have hVc : V ≤ E3.cClos V 2 D.T :=
     le_inf hVT (Subgroup.le_centralizer_iff.1 hW)
   exact hC ((Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hVc)).trans
@@ -152,7 +152,7 @@ theorem le_conjSubgroup_of_mem_gammaTwo {D : Data G} {V : Subgroup G} (h : Hyp12
     rw [show F11.CTilde A ⊥ V = A ⊓ Subgroup.centralizer (V : Set G) from
       UC22.cTilde_bot A V]
   have hmB_eq : E3.mQuot A B = rk ↥(barSub ⊥ V h.isElemAbelian A) := by
-    rw [← CFSG.Quasithin.H.mQuot_bot_eq_rk (barSub ⊥ V h.isElemAbelian A), ← hpre]
+    rw [← E3.mQuot_bot_eq_rk (barSub ⊥ V h.isElemAbelian A), ← hpre]
     exact (CFSG.LocalAnalysis.WeakClosure81.mQuot_barSub_preBarSub_gen
       h.isElemAbelian hAst (C := ⊥) bot_le).symm
   have hmB : E3.mQuot A B ≤ 3 := by

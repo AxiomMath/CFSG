@@ -80,7 +80,7 @@ theorem not_uniqueFour_of_Th
     {G : Type} [Group G] [Finite G] (hS : Standing4 G)
     (e : G ≃* NativeSporadic.Carrier .Th) : ¬ CFSG.Open.uniqueFourUnique G := by
   have hcard : Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 :=
-    CFSG.RankThree.PartOne.CTP.card_Th
+    CFSG.Sporadic.Th.card_nativeTh_kernel
   have h4 : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 3 → ¬ r ^ 4 ∣ Nat.card G := by
     rw [Nat.card_congr e.toEquiv, hcard]
     exact not_pow_four_dvd_Th

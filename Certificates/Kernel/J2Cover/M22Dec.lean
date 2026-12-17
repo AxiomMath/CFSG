@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.J2Cover.M22Bind
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -37,11 +39,11 @@ theorem dc_rest (a : Nat) (ha : a < 128) :
     have h' := allN_spec h i hi
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h'
     exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
-  · rw [beq_false h0] at h
+  · rw [CFSG.beq_ne h0] at h
     obtain ⟨hp, h⟩ := (bAnd_iff _ _).1 h
     refine ⟨Nat.le_of_ble_eq_true hp, fun i hi => ?_⟩
     have h' := allN_spec h i hi
-    rw [strictB_eq', strictB_eq'] at h'
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h'
     obtain ⟨h1, h'⟩ := (bAnd_iff _ _).1 h'
     obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h'
     exact ⟨Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
@@ -67,12 +69,12 @@ theorem pT_pt (i a : Nat) : pTab i a = pK i a := by
   rw [decompCols_bind]
   dsimp only
   by_cases ha : a < 128
-  · rw [blt_true ha, getElem!_ofFn' ha]
+  · rw [CFSG.blt_t ha, ON.getElem!_ofFn' ha]
     by_cases hi : i < 4725
-    · rw [getElem!_ofFn' hi]
+    · rw [ON.getElem!_ofFn' hi]
     · rw [getElem!_neg _ i (by rw [Array.size_ofFn]; exact hi), pg_beyond (dc_bounds a ha).1 (by omega)]
       rfl
-  · rw [blt_false ha, getElem!_neg _ a (by rw [Array.size_ofFn]; exact ha)]
+  · rw [CFSG.blt_false ha, getElem!_neg _ a (by rw [Array.size_ofFn]; exact ha)]
     rfl
 
 theorem iT_pt (i a : Nat) : iTab i a = iK i a := by
@@ -80,12 +82,12 @@ theorem iT_pt (i a : Nat) : iTab i a = iK i a := by
   rw [decompCols_bind]
   dsimp only
   by_cases ha : a < 128
-  · rw [blt_true ha, getElem!_ofFn' ha]
+  · rw [CFSG.blt_t ha, ON.getElem!_ofFn' ha]
     by_cases hi : i < 4725
-    · rw [getElem!_ofFn' hi]
+    · rw [ON.getElem!_ofFn' hi]
     · rw [getElem!_neg _ i (by rw [Array.size_ofFn]; exact hi), pg_beyond (dc_bounds a ha).2 (by omega)]
       rfl
-  · rw [blt_false ha, getElem!_neg _ a (by rw [Array.size_ofFn]; exact ha)]
+  · rw [CFSG.blt_false ha, getElem!_neg _ a (by rw [Array.size_ofFn]; exact ha)]
     rfl
 
 theorem pT_eq : pTab = pK := funext fun i => funext fun a => pT_pt i a

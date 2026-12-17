@@ -48,7 +48,7 @@ theorem k14_5SmallFor_sl3 :
     Finite.of_injective (fun f : MulAut I => (f : I → I)) DFunLike.coe_injective
   obtain ⟨F, _, _, φ, hFcard, hφ⟩ := exists_cover_of_isSL3 hI hirr hS
   have : Fintype F := Fintype.ofFinite F
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   have hF : Fintype.card F = 2 ^ e := by rw [← Nat.card_eq_fintype_card, hFcard]
   have hne : n = e := nParam_eq_of_cover hI hq hirr hS hF hφ hPL hpar hinf hN
   obtain ⟨W, _, _, _, ⟨θ⟩⟩ := Actor.exists_binModel_of_binary (V := I) fun v => by
@@ -57,7 +57,7 @@ theorem k14_5SmallFor_sl3 :
   have hirr' := hirr
   obtain ⟨hlt, -, -, hJ⟩ := hirr'
   have : Nontrivial I := by
-    obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt hlt
     exact ⟨⟨v, 1, fun h => hv (h ▸ Subgroup.one_mem _)⟩⟩
   have : Nontrivial W := by
     obtain ⟨v, hv⟩ := exists_ne (1 : I)

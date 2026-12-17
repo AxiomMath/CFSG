@@ -60,7 +60,7 @@ theorem eq_conj_dg [Finite K] [CharP K 2] {u w : Fin 4 → Fin (2 * 4) → K} {h
     rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       sub_eq_zero, omRep_apply, omRep_apply, omRep_apply, omRep_apply] at hv
     exact hv
-  refine eq_mul_inv_of_mul_eq (om8_ext fun v => ?_)
+  refine eq_mul_inv_of_mul_eq (OrdPTriLayer.eq_of_act fun v => ?_)
   rw [act_mul, act_mul, key]
 
 theorem weight_mul {u w : Fin 4 → Fin (2 * 4) → K} {g g' : Om8 K} {c c' : Fin 4 → Kˣ}

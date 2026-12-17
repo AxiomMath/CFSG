@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofSL3Core
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67A2Diag
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,7 +31,7 @@ theorem autElliptic_of_inndiag [Finite K] [CharP K 2] {ω : K} (hω : ω ^ 2 + �
     {T : Subgroup (MulAut (SpecialLinearGroup (Fin 3) K))} (hT : IsPGroup 2 T)
     (hTE : T ≤ Subgroup.centralizer (E : Set (MulAut (SpecialLinearGroup (Fin 3) K)))) :
     AutElliptic (SpecialLinearGroup (Fin 3) K) T := by
-  have hω1 := ne_one_of_sq_add hω
+  have hω1 := omega_ne_one hω
   obtain ⟨g, hg⟩ := CFSG.GH74.GLS.Stage2.Bender.Thm1.exists_diagonalizing_of_commuting_cube_one ω
     hω hω1 (Subgroup.zpowers x)
     (fun z hz => by
@@ -61,7 +64,7 @@ theorem autElliptic_of_inndiag [Finite K] [CharP K 2] {ω : K} (hω : ω ^ 2 + �
     exact ⟨_, congr_conj_slConjugation g A⟩
   · rw [← map_pow, hx3, map_one]
   · intro h
-    exact hxZ ((Item224KFactsProof.mem_center_iff_of_mulEquiv φ x).mp h)
+    exact hxZ ((mem_center_iff_equiv φ x).mp h)
   · exact (fixed_map_congr_iff φ E x).mpr hxE
   · rintro _ ⟨t, ht, rfl⟩
     rw [Subgroup.mem_centralizer_iff]

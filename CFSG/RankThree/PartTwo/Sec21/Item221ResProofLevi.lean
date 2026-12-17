@@ -108,7 +108,7 @@ theorem commute_of_isPerfect (hT : aschbacherSolvableCore 3 ↥L ≤ Subgroup.ce
     Subtype.ext (hcen _ s.2 t)
   have hrange : Group.IsPerfect f.range :=
     Group.IsPerfect.ofSurjective (f := f.rangeRestrict) f.rangeRestrict_surjective
-  have hsub := subsingleton_of_isPerfect_of_isSolvable hrange (Group.isSolvable_of_comm
+  have hsub := ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hrange (Group.isSolvable_of_comm
     (fun a b => Subtype.ext (hTc a b)))
   intro x hx
   have h1 : f ⟨x, hx⟩ = 1 := by
@@ -155,7 +155,7 @@ theorem perfectResidual_eq_bot_of_commute
         M * N = N * M) :
     inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {b}) = ⊥ := by
   set R := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {b}) with hRdef
-  have hR : Group.IsPerfect ↥R := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hR : Group.IsPerfect ↥R := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hRC : R ≤ L ⊓ Subgroup.centralizer {b} := Subgroup.map_subtype_le _
   have hRL : R ≤ L := hRC.trans inf_le_left
   set R' := R.subgroupOf L with hR'
@@ -172,7 +172,7 @@ theorem perfectResidual_eq_bot_of_commute
     exact Subgroup.mem_centralizer_singleton_iff.mp hx
   have hrange : Group.IsPerfect f.range :=
     Group.IsPerfect.ofSurjective (f := f.rangeRestrict) f.rangeRestrict_surjective
-  have hsub := subsingleton_of_isPerfect_of_isSolvable hrange (Group.isSolvable_of_comm (by
+  have hsub := ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hrange (Group.isSolvable_of_comm (by
     rintro ⟨_, x, rfl⟩ ⟨_, z, rfl⟩
     exact Subtype.ext (habel _ (hfC x) _ (hfC z))))
   have hker : ∀ x : ↥R', (x : ↥L) ∈ aschbacherSolvableCore 3 ↥L := by
@@ -185,7 +185,7 @@ theorem perfectResidual_eq_bot_of_commute
     have hle : R' ≤ aschbacherSolvableCore 3 ↥L := fun x hx => hker ⟨x, hx⟩
     exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
       (Subgroup.inclusion_injective hle)
-  have hsub' := subsingleton_of_isPerfect_of_isSolvable hR'p hRs
+  have hsub' := ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hR'p hRs
   rw [eq_bot_iff]
   intro x hx
   have h1 : (⟨⟨x, hRL hx⟩, Subgroup.mem_subgroupOf.mpr hx⟩ : ↥R') = 1 := Subsingleton.elim _ _
@@ -207,7 +207,7 @@ theorem perfectResidual_eq (hq : IsQuasisimple L)
   apply le_antisymm
   ·
     set R := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {b}) with hRdef
-    have hR : Group.IsPerfect ↥R := Sec6.isPerfect_inSubgroup_perfectResidual _
+    have hR : Group.IsPerfect ↥R := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     have hRC : R ≤ L ⊓ Subgroup.centralizer {b} := Subgroup.map_subtype_le _
     have hRL : R ≤ L := hRC.trans inf_le_left
     refine Sec6.le_inSubgroup_perfectResidual_of_isPerfect hR ?_
@@ -228,7 +228,7 @@ theorem perfectResidual_eq (hq : IsQuasisimple L)
     exact ⟨⟨x, hRL hx⟩, himg ⟨⟨x, hRL hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩, rfl⟩
   ·
     set Q := inSubgroup perfectResidual P with hQ
-    have hQp : Group.IsPerfect ↥Q := Sec6.isPerfect_inSubgroup_perfectResidual _
+    have hQp : Group.IsPerfect ↥Q := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     have hQP : Q ≤ P := Subgroup.map_subtype_le _
     have hcomm := commute_of_isPerfect hT hQp (fun x hx => mem_theta_of_commute hy
       (Subgroup.mem_centralizer_singleton_iff.mp (hNle (hQP hx)).2))
@@ -278,7 +278,7 @@ theorem nonempty_perfectResidual_equiv (hq : IsQuasisimple L)
     (Subgroup.mem_center_iff.mp (hT ht) z).symm
   set P := N.comap (phi e) with hP
   set R := inSubgroup perfectResidual P with hR
-  have hRp : Group.IsPerfect ↥R := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hRp : Group.IsPerfect ↥R := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hRP : R ≤ P := Subgroup.map_subtype_le _
   have hPN : P.map (phi e) = N := by
     apply le_antisymm (Subgroup.map_comap_le _ _)
@@ -367,7 +367,7 @@ theorem nonempty_perfectResidual_equiv (hq : IsQuasisimple L)
       set τ := MonoidHom.transfer (MonoidHom.id ↥Q) with hτ
       have hrange : Group.IsPerfect τ.range :=
         Group.IsPerfect.ofSurjective (f := τ.rangeRestrict) τ.rangeRestrict_surjective
-      have hsub := subsingleton_of_isPerfect_of_isSolvable hrange
+      have hsub := ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hrange
         (Group.isSolvable_of_comm (fun a b => Subtype.ext (mul_comm (a : ↥Q) b)))
       have := Subsingleton.elim (⟨τ k, ⟨k, rfl⟩⟩ : τ.range) 1
       exact congrArg Subtype.val this
@@ -500,7 +500,7 @@ theorem sl34LeviCover : SL34LeviCover := by
     rw [← hyu'] at h1
     exact h1
   have hN'S : N' ≤ slPi true 3 (2 ^ 2) K := (Subgroup.map_subtype_le _).trans inf_le_left
-  have hN'p : Group.IsPerfect ↥N' := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hN'p : Group.IsPerfect ↥N' := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hN'60 : Nat.card N' = 60 := by rw [hN'eq]; exact hcard _
   obtain ⟨e₄⟩ := nonempty_perfectResidual_equiv (e := e) hq hθ hN'S hN'p hN'60 hV'P hV'e hV'4
     hV'T

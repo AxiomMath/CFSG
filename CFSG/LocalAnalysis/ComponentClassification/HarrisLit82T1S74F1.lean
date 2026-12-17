@@ -14,7 +14,7 @@ variable {K : Type} [Field K]
 
 theorem frame01_swap :
     (oddFrame 3 K).toHypFrame.toFrame fin3_zero_ne_one true false = (frame01 K).swap :=
-  toFrame_not _ fin3_zero_ne_one true true
+  LieType.SeitzGeneration.ExcHigh.toFrame_not' _ fin3_zero_ne_one true true
 
 theorem longSL2_mem_centralizer (t : Bool) (A : SL(2, K)) :
     (oddFrame 3 K).toHypFrame.longSL2 fin3_zero_ne_one true t A ∈
@@ -30,9 +30,6 @@ theorem exists_decomp (g : spinGroup (quadOdd 3 K)) :
   exact ⟨prodThree c, prodThree_mem c, by rw [map_mul, map_inv, hc]⟩
 
 variable [Finite K]
-
-theorem finite_spin (h2 : (2 : K) ≠ 0) : Finite (spinGroup (quadOdd 3 K)) :=
-  CFSG.LieType.Steinberg.finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadOdd h2)
 
 theorem centralizer_le_sup (hodd : Odd (Nat.card K)) :
     centralizer ({qThree K} : Set (spinGroup (quadOdd 3 K))) ≤
@@ -64,7 +61,7 @@ theorem eq_one_of_mem_oddCoreOf (hodd : Odd (Nat.card K)) (h3 : 3 ≤ Nat.card K
     (hscal : ∀ v, (frame01 K).La (-1) v = v → spinAction (quadOdd 3 K) l v = lam • v) :
     l = 1 := by
   have h2 : (2 : K) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K hodd
-  have := finite_spin h2
+  have := finite_spinSeven h2
   have hgO : spinAction (quadOdd 3 K) l ∈ TauCeti.QuadraticMap.orthogonalGroup (quadOdd 3 K) :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr (map_spinAction _ l)
   have hlodd : Odd (orderOf l) := odd_orderOf_of_mem_oddCoreOf hl

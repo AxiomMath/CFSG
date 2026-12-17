@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915K1b
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Cases
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Char
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -11,15 +13,6 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm2.L915
 
 open CFSG.GH74.KGroups.L3Eps CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-
-theorem k1_congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem k1_congr_apply {G H : Type*} [Group G] [Group H] (e : G ≃* H) (r : MulAut G) (y : H) :
-    MulAut.congr e r y = e (r (e.symm y)) := by
-  simp [MulAut.congr_apply]
 
 theorem aut_pgroup_trivial_of_centralizes_involution {X : Type} [Group X] {p n : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hn : 1 ≤ n) (hX : CFSG.Blueprint.LieModel X .PSL 3 p n)
@@ -29,7 +22,7 @@ theorem aut_pgroup_trivial_of_centralizes_involution {X : Type} [Group X] {p n :
     R = ⊥ := by
   have hpp : Fact p.Prime := ⟨hp⟩
   obtain ⟨F, iF, fF, hFcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hX
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hX
   have hpF : p ∣ Nat.card F := by
     rw [hFcard]
     exact dvd_pow_self p (by omega)
@@ -46,7 +39,7 @@ theorem aut_pgroup_trivial_of_centralizes_involution {X : Type} [Group X] {p n :
   have hR'ζ : ∀ r' ∈ R', r' tInv = tInv := by
     rintro _ ⟨r, hr, rfl⟩
     show MulAut.congr e' r tInv = tInv
-    rw [k1_congr_apply, hsymm, hRζ r hr, he']
+    rw [congr_apply', hsymm, hRζ r hr, he']
   have hR'n : ∀ d : projectiveSL 3 F, d * tInv = tInv * d → ∀ r' ∈ R',
       MulAut.conj d * r' * (MulAut.conj d)⁻¹ ∈ R' := by
     rintro d hd _ ⟨r, hr, rfl⟩
@@ -56,7 +49,7 @@ theorem aut_pgroup_trivial_of_centralizes_involution {X : Type} [Group X] {p n :
       exact hd
     refine ⟨MulAut.conj (e'.symm d) * r * (MulAut.conj (e'.symm d))⁻¹, hRn _ hdζ r hr, ?_⟩
     show MulAut.congr e' (MulAut.conj (e'.symm d) * r * (MulAut.conj (e'.symm d))⁻¹) = _
-    rw [map_mul, map_mul, map_inv, k1_congr_conj, MulEquiv.apply_symm_apply]
+    rw [map_mul, map_mul, map_inv, congr_conj_eq, MulEquiv.apply_symm_apply]
     rfl
   have hbot := k1_core h2 p hpF hR'p hR'ζ hR'n
   refine eq_bot_iff.mpr fun r hr => ?_

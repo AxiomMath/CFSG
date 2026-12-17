@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.U4FF.ClassTmod
 public import CFSG.HardMathSupport.U4FF.ClassLocLow
 public import CFSG.HardMathSupport.U4FF.ClassUminusB
 public import CFSG.HardMathSupport.U4FF.ClassDigits
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -126,7 +127,7 @@ theorem prod_frobTw [Algebra K k] (x : K) :
   simp only [h1]
   rw [Finset.prod_pow_eq_pow_sum]
   congr 1
-  have := digits_sum_range_add_one n
+  have := sum_range_two_pow n
   rw [Fin.sum_univ_eq_sum_range (fun i => 2 ^ i) n]
   omega
 

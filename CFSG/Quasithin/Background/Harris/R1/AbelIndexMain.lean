@@ -98,10 +98,6 @@ theorem conjOTwoQuot_eq_one_of_mem {K1 S : Subgroup G}
     rw [← hu']
     exact hu
 
-omit [Finite G] in
-theorem mul_comm_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
 theorem abelIndex_holds : AbelIndexStmt := by
   intro G _ _ K1 L2 S Zs h _ hna
   have hRO : RankOneListedFacts.{0} := rankOneListedFacts
@@ -155,7 +151,7 @@ theorem abelIndex_holds : AbelIndexStmt := by
       rw [← hZeq, ← hVV']
       rintro u ⟨hu1, hu2⟩
       exact ⟨hu1, Subgroup.mem_centralizer_iff.mpr fun w hw =>
-        mul_comm_of_isElemAbelian hV'ab hw hu2⟩
+        LocalAnalysis.RankThreeUC.S15.tiPair_comm hV'ab hw hu2⟩
     have hvC : v ∈ C := ⟨hv, Subgroup.mem_centralizer_iff.mpr fun u hu => (hvc u hu).symm⟩
     have hCV4 : Nat.card ↥C ∣ 4 := hVcard ▸ Subgroup.card_dvd_of_le inf_le_left
     have h2C : 2 ∣ Nat.card ↥C := h.card_Z ▸ Subgroup.card_dvd_of_le hZC
@@ -193,7 +189,7 @@ theorem abelIndex_holds : AbelIndexStmt := by
     · intro hz
       rw [← he, mem_conjSub] at hz
       simpa [mul_assoc] using hz
-  have hZ'card : Nat.card ↥(conjSub y Zs) = 2 := (card_conjSub y Zs).trans h.card_Z
+  have hZ'card : Nat.card ↥(conjSub y Zs) = 2 := (Loc442Q.card_conjSub_eq y Zs).trans h.card_Z
   obtain ⟨z', hz', hz'Z⟩ : ∃ z' ∈ conjSub y Zs, z' ∉ Zs := by
     by_contra hcon
     exact hZ'ne (Subgroup.eq_of_le_of_card_ge (fun z hz => by_contra fun hn => hcon ⟨z, hz, hn⟩)
@@ -223,7 +219,7 @@ theorem abelIndex_holds : AbelIndexStmt := by
       have hzbV := le_conjClosure Zs L2 hzb
       have key := commutator_mul_central (a := a) (b := b)
         (za := w * a * w⁻¹ * a⁻¹) (zb := w * b * w⁻¹ * b⁻¹)
-        (hVc _ hzaV a haQ) (hVc _ hzaV b hbQ) (mul_comm_of_isElemAbelian hVab hzaV hzbV)
+        (hVc _ hzaV a haQ) (hVc _ hzaV b hbQ) (LocalAnalysis.RankThreeUC.S15.tiPair_comm hVab hzaV hzbV)
         (hVc _ hzbV a haQ) (hVc _ hzbV b hbQ)
       have e1 : w * a * w⁻¹ * a⁻¹ * a = w * a * w⁻¹ := by group
       have e2 : w * b * w⁻¹ * b⁻¹ * b = w * b * w⁻¹ := by group
@@ -268,7 +264,7 @@ theorem abelIndex_holds : AbelIndexStmt := by
     rw [conjSub, conjSub, conjSub, Subgroup.map_inf_eq _ _ _ (MulEquiv.injective _)]
   have hW2 : Nat.card ↥(vBeta K1 L2 S Zs) =
       2 * Nat.card ↥(conjSub y (vBeta K1 L2 S Zs) ⊓ pCoreOf 2 (L2 ⊔ S)) := by
-    rw [hXeq, card_conjSub]
+    rw [hXeq, Loc442Q.card_conjSub_eq]
     have := Subgroup.relIndex_mul_card (H := pCoreOf 2 (L2 ⊔ S)) (K := vBeta K1 L2 S Zs)
     rw [show (pCoreOf 2 (L2 ⊔ S)).relIndex (vBeta K1 L2 S Zs) = 2 from hidx, inf_comm] at this
     omega
@@ -315,7 +311,7 @@ theorem abelIndex_holds : AbelIndexStmt := by
     have hker : Nat.card ψ.ker ≤
         Nat.card ↥(conjSub y⁻¹ (conjSub y (vBeta K1 L2 S Zs) ⊓ pCoreOf 2 (L2 ⊔ S) ⊓
           pCoreOf 2 (K1 ⊔ S))) := by
-      rw [card_conjSub]
+      rw [Loc442Q.card_conjSub_eq]
       refine Nat.card_le_card_of_injective
         (fun k => ⟨((k : ↥(conjSub y (vBeta K1 L2 S Zs) ⊓ pCoreOf 2 (L2 ⊔ S))) : G),
           ⟨(k : ↥(conjSub y (vBeta K1 L2 S Zs) ⊓ pCoreOf 2 (L2 ⊔ S))).2, ?_⟩⟩) ?_

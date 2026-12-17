@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Q47Model
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4S1
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step410
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,7 +46,7 @@ variable {c}
 theorem mem_zpowers_iff (hs : Std Q z) {x : G} : x ∈ zpowers z ↔ x = 1 ∨ x = z := by
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [_root_.sq]; exact hs.z_sq) hs.z_ne
   constructor
-  · exact eq_one_or_eq_of_mem_zpowers hz2
+  · exact ProperTwoGeneratedCore.involution_zpowers_elements hz2
   · rintro (rfl | rfl)
     · exact one_mem _
     · exact mem_zpowers _
@@ -348,10 +353,6 @@ theorem exists_inner (hs : Std Q z) (hnd : nondegCheck = true) {n : G} (hn : Com
 @[expose] noncomputable def act (c : VCode Q z) (n : G) (v : Fin 64) : Fin 64 :=
   c.code (n * c.rep v * n⁻¹)
 
-theorem conj_mem_Q {n : G} (hn : n ∈ normalizer (Q : Set G)) {x : G} (hx : x ∈ Q) :
-    n * x * n⁻¹ ∈ Q :=
-  (mem_normalizer_iff.mp hn x).mp hx
-
 theorem commute_z (hs : Std Q z) {n : G} (hn : n ∈ normalizer (Q : Set G)) : Commute n z :=
   mem_centralizer_singleton_iff.mp (hs.norm_cent hn)
 
@@ -360,7 +361,7 @@ theorem conj_z (hs : Std Q z) {n : G} (hn : n ∈ normalizer (Q : Set G)) : n * 
 
 theorem act_spec {n : G} (hn : n ∈ normalizer (Q : Set G)) (v : Fin 64) :
     n * c.rep v * n⁻¹ = c.rep (c.act n v) ∨ n * c.rep v * n⁻¹ = c.rep (c.act n v) * z :=
-  code_spec (conj_mem_Q hn (c.rep_mem v))
+  code_spec (conj_mem_of_normalizer hn (c.rep_mem v))
 
 theorem act_eq (hs : Std Q z) {n : G} {v w : Fin 64}
     (h : n * c.rep v * n⁻¹ = c.rep w ∨ n * c.rep v * n⁻¹ = c.rep w * z) : c.act n v = w :=
@@ -408,7 +409,7 @@ theorem code_conj (hs : Std Q z) {n : G} (hn : n ∈ normalizer (Q : Set G)) {x 
     (hx : x ∈ Q) : c.code (n * x * n⁻¹) = c.act n (c.code x) := by
   have h1 := code_spec (c := c) hx
   generalize c.code x = u at h1 ⊢
-  have hQ := conj_mem_Q hn (c.rep_mem u)
+  have hQ := conj_mem_of_normalizer hn (c.rep_mem u)
   rcases h1 with rfl | rfl
   · rfl
   · rw [show n * (c.rep u * z) * n⁻¹ = n * c.rep u * n⁻¹ * (n * z * n⁻¹) by group, conj_z hs hn,
@@ -420,8 +421,8 @@ theorem rho_mem_oV (hs : Std Q z) (n : ↥(normalizer (Q : Set G))) : c.rho hs n
   refine ⟨fun u v => ?_, fun v => ?_⟩
   · show c.act n (xr u v) = xr (c.act n u) (c.act n v)
     obtain ⟨w, hw, hr⟩ := exists_rep_xr hs u v
-    have hu := conj_mem_Q hn (c.rep_mem u)
-    have hv := conj_mem_Q hn (c.rep_mem v)
+    have hu := conj_mem_of_normalizer hn (c.rep_mem u)
+    have hv := conj_mem_of_normalizer hn (c.rep_mem v)
     have hnw : (n : G) * w * (n : G)⁻¹ = w := by
       rcases (mem_zpowers_iff hs).1 hw with h | h <;> rw [h]
       · group
@@ -469,7 +470,7 @@ theorem rho_eq_one_of_mem [Finite G] (hs : Std Q z) (n : ↥(normalizer (Q : Set
   have hle : Q ⊔ AS76b.oddCoreIn (normalizer (Q : Set G)) ≤
       (c.rho hs).ker.map (normalizer (Q : Set G)).subtype := by
     refine sup_le (fun q hq => ⟨⟨q, le_normalizer hq⟩, MonoidHom.mem_ker.2 ?_, rfl⟩)
-      (fun o ho => ⟨⟨o, AS76b.oddCoreIn_le _ ho⟩, MonoidHom.mem_ker.2 ?_, rfl⟩)
+      (fun o ho => ⟨⟨o, Asc76X.oddCoreIn_le _ ho⟩, MonoidHom.mem_ker.2 ?_, rfl⟩)
     · refine Equiv.ext fun v => ?_
       show c.act q v = v
       refine act_eq hs ?_
@@ -503,7 +504,7 @@ theorem rho_eq_one_iff [Finite G] (hs : Std Q z) (hnd : nondegCheck = true)
       exact mem_zpowers z
   obtain ⟨w, hw⟩ := exists_inner hs hnd (commute_z hs n.2) hδ
   rw [show (n : G) = c.rep w * ((c.rep w)⁻¹ * n) by group]
-  exact mul_mem (mem_sup_left (c.rep_mem w)) (hcent hw)
+  exact mul_mem (Subgroup.mem_sup_left (c.rep_mem w)) (hcent hw)
 
 theorem ker_rho [Finite G] (hs : Std Q z) (hnd : nondegCheck = true)
     (hcent : centralizer (Q : Set G) ≤ Q ⊔ AS76b.oddCoreIn (normalizer (Q : Set G))) :
@@ -555,7 +556,7 @@ theorem preim_sup (hs : Std Q z) (hS : IsSubsp S) (hT : IsSubsp T)
   have hbT : c.rep b ∈ c.preim hs hT := ⟨c.rep_mem b, by rw [code_rep hs]; exact hb⟩
   have hW : zpowers z ≤ c.preim hs hS ⊔ c.preim hs hT :=
     (zpowers_le_preim hs hS).trans le_sup_left
-  refine mem_of_code_eq (c := c) hs hW hx (mul_mem (mem_sup_left haS) (mem_sup_right hbT))
+  refine mem_of_code_eq (c := c) hs hW hx (mul_mem (Subgroup.mem_sup_left haS) (Subgroup.mem_sup_right hbT))
     (Q.mul_mem (c.rep_mem a) (c.rep_mem b)) ?_
   rw [code_mul hs (c.rep_mem a) (c.rep_mem b), code_rep hs, code_rep hs, hab]
 
@@ -622,10 +623,10 @@ theorem isElemAbelian_preim (hs : Std Q z) (hS : IsSubsp S) (hsing : ∀ v ∈ S
 theorem mem_normalizer_preim [Finite G] (hs : Std Q z) (hS : IsSubsp S)
     (n : ↥(normalizer (Q : Set G))) (hn : ∀ v ∈ S, c.rho hs n v ∈ S) :
     (n : G) ∈ normalizer (c.preim hs hS : Set G) := by
-  refine mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨x, hx, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  exact ⟨conj_mem_Q n.2 hx.1, by rw [code_conj hs n.2 hx.1]; exact hn _ hx.2⟩
+  exact ⟨conj_mem_of_normalizer n.2 hx.1, by rw [code_conj hs n.2 hx.1]; exact hn _ hx.2⟩
 
 end VCode
 

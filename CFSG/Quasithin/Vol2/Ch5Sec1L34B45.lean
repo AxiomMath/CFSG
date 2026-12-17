@@ -139,9 +139,6 @@ theorem false_of_isDiagramNontrivial {Γ X : Type} [Group Γ] [Group X] {K T : S
   simpa [mul_assoc] using this
 
 
-theorem isElemAbelian_map_hom {M N : Type*} [Group M] [Group N] (f : M →* N) {E : Subgroup M}
-    (hE : IsElemAbelian 2 E) : IsElemAbelian 2 (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
 theorem map_normalizerMonoidHom_eq_iff {M : Type*} [Group M] {L : Subgroup M}
     (g : ↥(Subgroup.normalizer (L : Set M))) (A : Subgroup ↥L) :
     A.map (L.normalizerMonoidHom g).toMonoidHom = A ↔
@@ -226,7 +223,7 @@ theorem b45L34Fact_holds :
   push Not at hq
   have hQ := hI.qsec
   have hU2 : ∀ v : ↥U, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hI.elem v v.2)
-  have hV := Bridge.sec_sq_eq_one hU2 (⊤ : Subgroup ↥U) (Cg.subgroupOf U)
+  have hV := CGT.PushingUpLit.BHS.sec_sq_eq_one' hU2 (⊤ : Subgroup ↥U) (Cg.subgroupOf U)
   have hHyp := hI.b4Hyp hSQ
   set G := autSec (autOn Y U) ⊤ (Cg.subgroupOf U) with hG
   set L := autSec (autOn K U) ⊤ (Cg.subgroupOf U) with hLdef
@@ -238,7 +235,7 @@ theorem b45L34Fact_holds :
   have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_lieModel hLL
   have hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel (↥L ⧸ Subgroup.center ↥L)
       .PSL 3 2 2 := by
-    have h1 := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLL
+    have h1 := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hLL
     obtain ⟨hadm, k, hk, hkf, hcard, ⟨e'⟩⟩ := h1
     exact ⟨hadm, k, hk, hkf, hcard,
       ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e'⟩⟩
@@ -319,7 +316,7 @@ theorem b45L34Fact_holds :
     have hSL : IsSylowTwoOf (Sb.map L.subtype) L :=
       CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_map_subtype hSb
     have hQn := mem_normalizer_of_qhatOf_le_two hV hHyp hZ hmodel hq hSL (Subgroup.map_mono hRS)
-      (isElemAbelian_map_hom L.subtype hRe)
+      (KC.FixBoundK.isElemAbelian_map L.subtype hRe)
       (by rw [Subgroup.card_map_of_injective L.subtype_injective, hRc]) hg hgS
     exact (map_normalizerMonoidHom_eq_iff (lamT t) R).mpr hQn
   have hRS' : ∀ k : ↥K, (k : Γ) ∈ Subgroup.normalizer ((T ⊓ K : Subgroup Γ) : Set Γ) →

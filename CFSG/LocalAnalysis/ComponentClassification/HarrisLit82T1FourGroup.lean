@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Two
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Pumpdown
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -32,7 +34,7 @@ theorem fourGroup_slTwo
             (GSThmB.layerIn (centralizer {z₁})))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hz₂n : z₂ ∉ zpowers z₁ := fun h =>
-    (T23.eq_one_or_eq_of_mem_zpowers (hW2 z₁ hz₁W) h).elim hz₂1 hne.symm
+    (eq_one_or_eq_of_mem_zpowers_of_mul_self (hW2 z₁ hz₁W) h).elim hz₂1 hne.symm
   obtain ⟨hz₁2, hz₂2, hz₂M, hCW⟩ := L35.centralizer_eq_inf hW2 hW4 hz₁W hz₁1 hz₂W hz₂n
   have hL₁' : IsTwoComponentIn L₁ (centralizer {z₁} ⊓ centralizer {z₂}) := hCW ▸ hL₁
   have hL₂' : IsTwoComponentIn L₂ (centralizer {z₁} ⊓ centralizer {z₂}) := hCW ▸ hL₂
@@ -43,7 +45,7 @@ theorem fourGroup_slTwo
   have hm₁ : ∃ k : ℕ, Blueprint.LieModel (↥L₁ ⧸ Open.fusionZStar ↥L₁) .PSL 2 p k := by
     obtain ⟨-, -, hQm, -⟩ := Lemma47.sl2_facts hp hp2 hk h5 hsl
     obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv ↥L₁
-    exact ⟨k, GSThmB.OddQuot.lieModel_of_equiv eZ.symm hQm⟩
+    exact ⟨k, Blueprint.LieModel.of_mulEquiv eZ.symm hQm⟩
   obtain ⟨K₀, hK₀, hKeq, -⟩ := T23.exists_pumpup hz₂2 hz₂M hL₁'
   have hfix : K₀.map (MulAut.conj z₂').toMonoidHom = K₀ :=
     T23.map_conj_eq_of_mem_twoComponent hz₂'2 (T23.isTwoComponentIn_subgroupOf hz₂M hL₂') hz₂L
@@ -59,7 +61,7 @@ theorem fourGroup_slTwo
     exact T23.false_of_not_isMTypeSchur hGA hID hnonab hK hcat hW2 hW4 hz₁W hz₂W hz₁1 hz₂1 hne
       hL₁ hL₂ hz₁L hz₂L hp hp2 hM₁ hm₁ fun _ _ => by rw [hKK₀]; exact hKM
   have hKv : (K₀.map M.subtype).map (MulAut.conj z₂).toMonoidHom = K₀.map M.subtype := by
-    have h := T23.map_subtype_map_conj K₀ z₂'
+    have h := map_subtype_map_conj K₀ z₂'
     rw [hfix] at h
     exact h.symm
   have hz₂N : z₂ ∈ normalizer ((K₀.map M.subtype : Subgroup X) : Set X) := by

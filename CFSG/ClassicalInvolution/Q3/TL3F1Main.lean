@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3F1Loc
 public import CFSG.ClassicalInvolution.Q3.TL3EndF1P
 public import CFSG.ClassicalInvolution.Q3.TL3EndGold
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -187,7 +188,7 @@ theorem exists_conj_eq_of_comm_z {x : G} (hx : x ∈ S19B.sec19BPrime K S W L) {
     rw [show g * z * g⁻¹ * (g * z * g⁻¹) = g * (z * z) * g⁻¹ by group, hI.sq]
     group
   have hs2 : IsPGroup 2 (Subgroup.zpowers (g * z * g⁻¹)) :=
-    (S19Q.isPGroup_zpowers_iff_exists_pow _).mpr ⟨1, by rw [pow_one, sq, hss]⟩
+    (isPGroup_zpowers_iff _).mpr ⟨1, by rw [pow_one, sq, hss]⟩
   obtain ⟨S', hd', hx', c, hc, hcs⟩ := hd.exists_sylow_conj hx
     (Subgroup.mem_centralizer_singleton_iff.mpr hsx) (Subgroup.mem_centralizer_singleton_iff.mpr hsz)
     hs2
@@ -268,7 +269,7 @@ theorem tightF1S_holds {IH : ℕ → Prop} : TightF1S IH := by
     rw [show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, t_mul_t h.datum]
     group
   have hs2 : IsPGroup 2 (Subgroup.zpowers (g * t * g⁻¹)) :=
-    (S19Q.isPGroup_zpowers_iff_exists_pow _).mpr ⟨1, by rw [pow_one, sq, hss]⟩
+    (isPGroup_zpowers_iff _).mpr ⟨1, by rw [pow_one, sq, hss]⟩
   set H : Subgroup G := Subgroup.centralizer ({x} : Set G) with hH
   obtain ⟨P, hP, hTP⟩ := IsSylow2In.exists_ge
     (T.isPGroup.to_le inf_le_left : IsPGroup 2 ↥((T : Subgroup G) ⊓ H)) inf_le_right

@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1514StepsS17
 public import CFSG.RankThree.PartTwo.Sec15.Item158Res2Proof159
 public import CFSG.RankThree.PartTwo.Sec17.Item175Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -61,7 +62,7 @@ theorem m22_sSup_invariant_eq_top
     exfalso
     obtain ⟨-, h16, -⟩ := KFacts.KP4.m22_maxInvariant_structure hX hB hR₀m
     have hdvd : Nat.card R₀ ∣ Nat.card (sSup F : Subgroup X) := Subgroup.card_dvd_of_le hR₀J
-    rw [h16, Nat.card_congr φ.toEquiv, card_alternatingGroup_seven] at hdvd
+    rw [h16, Nat.card_congr φ.toEquiv, card_alt7] at hdvd
     norm_num at hdvd
   · exact htop
 

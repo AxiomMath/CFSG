@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Rank3.Orbital
 public import Mathlib.Algebra.BigOperators.Fin
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 public section
 
@@ -187,7 +188,7 @@ theorem orbitalRel_b_iff (htr : ∀ x, ∃ g ∈ H, g • a = x)
     orbit_subgroup_eq_singleton fun n hn => mem_stabilizer_iff.1 (hN hn).2
   have hloc : ∀ {d e : X}, d ∈ orbit (H ⊓ stabilizer G a : Subgroup G) e →
       orbit N d ⊆ orbit (H ⊓ stabilizer G a : Subgroup G) e := fun hd =>
-    (orbit_subgroup_mono (le_trans hN inf_le_left) _).trans (orbit_eq_of_mem hd).subset
+    (orbit_subset_of_le (le_trans hN inf_le_left) _).trans (orbit_eq_of_mem hd).subset
   have hinv : ∀ n ∈ N, ∀ y : X, n • y ∈ orbitalNbr H a b b ↔ y ∈ orbitalNbr H a b b := by
     intro n hn y
     have hnb : n • b = b := mem_stabilizer_iff.1 (hN hn).2
@@ -324,7 +325,7 @@ theorem orbitalRel_c_iff (htr : ∀ x, ∃ g ∈ H, g • a = x)
     orbit_subgroup_eq_singleton fun n hn => mem_stabilizer_iff.1 (hM hn).2
   have hloc : ∀ {d e : X}, d ∈ orbit (H ⊓ stabilizer G a : Subgroup G) e →
       orbit M d ⊆ orbit (H ⊓ stabilizer G a : Subgroup G) e := fun hd =>
-    (orbit_subgroup_mono (le_trans hM inf_le_left) _).trans (orbit_eq_of_mem hd).subset
+    (orbit_subset_of_le (le_trans hM inf_le_left) _).trans (orbit_eq_of_mem hd).subset
   have hinv : ∀ n ∈ M, ∀ y : X, n • y ∈ orbitalNbr H a b c ↔ y ∈ orbitalNbr H a b c := by
     intro n hn y
     have hnc : n • c = c := mem_stabilizer_iff.1 (hM hn).2

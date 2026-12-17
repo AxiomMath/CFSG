@@ -5,22 +5,14 @@ public import CFSG.Sporadic.FischerOddCore.Fi24TJComp
 public import CFSG.Sporadic.Fi24.EdgeSwapCert
 public import CFSG.Sporadic.Fi22.InvFix
 public import Certificates.Certificate1000
-public import Certificates.Certificate1001
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 public import Certificates.Certificate1004
 public import Certificates.Certificate1005
 public import Certificates.Certificate1006
 public import Certificates.Certificate1007
-public import Certificates.Certificate1009
 public import Certificates.Certificate1010
 public import Certificates.Certificate1011
-public import Certificates.Certificate1012
-public import Certificates.Certificate1013
-public import Certificates.Certificate1016
-public import Certificates.Certificate1017
-public import Certificates.Certificate1018
-public import Certificates.Certificate1019
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -30,14 +22,6 @@ open Subgroup CFSG.Fischer CFSG.Blueprint.Fischer
 open CFSG.Sporadic.Fi24 (R J tR jR JR xb D24 CE)
 
 local notation "LEdge" => CFSG.Sporadic.Fi24.LE
-
-theorem mul_comm_mul_of_comm {G : Type*} [Group G] {c t u : G} (hcu : c * u = u * c)
-    (htu : t * u = u * t) : c * t * u = u * (c * t) := by
-  rw [mul_assoc, htu, ← mul_assoc, hcu, mul_assoc]
-
-theorem conj_mul_eq_of_conj {G : Type*} [Group G] {c t w : G} (hc : c * w * c⁻¹ = w)
-    (ht : t * w * t⁻¹ = w) : c * t * w * (c * t)⁻¹ = w := by
-  rw [mul_inv_rev, show c * t * w * (t⁻¹ * c⁻¹) = c * (t * w * t⁻¹) * c⁻¹ by group, ht, hc]
 
 theorem twoACentralizer
     : TwoACentralizer := by

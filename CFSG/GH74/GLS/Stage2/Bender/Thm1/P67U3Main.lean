@@ -8,6 +8,7 @@ import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Lift
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Toral
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3HeisCore
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnField
+import CFSG.Models.Blueprint
 
 public section
 
@@ -119,7 +120,7 @@ theorem U3_cover_odd (hGA : CFSG.Open.GriessAllModelsStatement)
       3 ∣ p ^ f + 1 := by
   obtain ⟨p, f, hp, hf, hp2, hLie⟩ := hY
   have hM : Models.LieModel (J ⧸ center J) .PSU 3 p f :=
-    CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hLie
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hLie
   have hgen : genericOrders .PSU 3 p f = (Nat.gcd 3 (p ^ f + 1), 1) := by
     unfold genericOrders; rfl
   have hex : exceptionalOrders .PSU 3 p f = (1, 1) := by

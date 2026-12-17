@@ -44,3 +44,14 @@ open CFSG.Quasithin CFSG.RankThree.PartTwo.Sec4.Item434G28
   [92, 89, 1, 50, 90, 50, 89, 49, 42, 4, 1, 42, 2, 1, 41, 2, 41, 4, 2, 89, 41, 42, 44]]
 
 end CFSG.AGLEmbedding.KFactProofs.G28
+
+end
+
+namespace Certificates.Kernel.CertF8
+open CFSG.AGLEmbedding.KFactProofs.G28
+open CFSG.RankThree.PartTwo.Sec4.Item434G28
+open scoped Matrix
+
+public theorem valid_tzc : Valid tzc := valid_powCode (valid_wordCode _) 3
+
+end Certificates.Kernel.CertF8

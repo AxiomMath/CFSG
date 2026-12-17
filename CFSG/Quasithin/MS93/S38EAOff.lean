@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S38EFFHyp
 public import CFSG.Quasithin.MS93.S38OffHat
 public import CFSG.Quasithin.MS93.S38OffVI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -114,7 +116,7 @@ theorem exists_l_of_isHatA6U (h : PUHyp M T L) (hX : IsHatA6U M T L) {F : Subgro
   obtain ⟨-, -, hU, h6⟩ := hX
   have hFT : F ≤ T := hF.1
   have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-    hFT.trans (S38H.le_normalizer_Uq_T h)
+    hFT.trans (S36.T_le_normalizer_Uq h)
   have hLN : L ≤ Subgroup.normalizer (Uq M T L : Set G) :=
     h.L_le.trans (le_normalizer_Uq h.le_normalizer)
   obtain ⟨hFL, -⟩ := S38H.offender_facts hU h h6 hF
@@ -128,8 +130,8 @@ theorem exists_l_of_isHatA6U (h : PUHyp M T L) (hX : IsHatA6U M T L) {F : Subgro
   obtain ⟨k, hk, f, hf⟩ := exists_pow_isTwoElt (convI hU) g hm2
   refine ⟨⟨(g ^ k : Subgroup.normalizer (Uq M T L : Set G)), ?_⟩, ⟨f, ?_⟩,
     M ⊓ Subgroup.centralizer (Uq M T L : Set G), inf_le_left,
-    le_normalizer_inf Subgroup.le_normalizer
-      (le_normalizer_centralizer (le_normalizer_Uq h.le_normalizer)),
+    le_normalizer_inf' Subgroup.le_normalizer
+      (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Uq h.le_normalizer)),
     fun hle => h.not_le_centralizer_of_Uq_le le_rfl (hle.trans inf_le_right), ?_⟩
   · simpa using L.pow_mem hgL k
   · apply Subtype.ext
@@ -215,7 +217,7 @@ theorem eq_one_of_ext (h : PUHyp M T L) (hW : ∀ w : W, w ^ 2 = 1) {ρW : ↥M 
   let N : Subgroup G := L ⊓ ρS.ker.map M.subtype
   have hNM : N ≤ M := inf_le_left.trans h.L_le
   have hNn : M ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_inf h.le_normalizer (le_normalizer_map_ker ρS)
+    le_normalizer_inf' h.le_normalizer (le_normalizer_map_ker ρS)
   have hLN : ¬ L ≤ N := by
     intro hle
     obtain ⟨x, hxL, hx1⟩ := hρS

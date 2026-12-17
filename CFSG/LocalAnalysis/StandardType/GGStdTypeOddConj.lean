@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 import CFSG.LocalAnalysis.StandardType.GGOneFiveNormalizer
 import CFSG.GroupTheory.CentralizerMap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +23,7 @@ theorem GGConfig.odd_commutator_pPrimeCoreOf_map_conj {G : Type} [Group G] [Fini
   have h6 := (hcfg.1.2.2.2.2.2.2.2.2.2.2 D J hcfg.2.2).2 d₀ hd₀ hd₀1
   have hcent : Subgroup.centralizer ({(MulAut.conj g).toMonoidHom d₀} : Set G) =
       (Subgroup.centralizer ({d₀} : Set G)).map (MulAut.conj g).toMonoidHom :=
-    (CFSG.centralizer_singleton_map (MulAut.conj g) d₀).symm
+    (map_centralizer_singleton_eq (MulAut.conj g) d₀).symm
   rw [hcent, largeEvenPPrimeCoreOf_map_conj, ← Subgroup.map_commutator,
     Subgroup.card_map_of_injective (MulAut.conj g).injective]
   exact h6

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.SuzCenter
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.AutModelRow
+import CFSG.Shared.Sporadic.SuzOddCore.SmallAut
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.EvenSporadicStandard.HypOne.Suz CFSG.Blueprint.NativeSporadic
 
 theorem suz_autRowData :
     AutRowData suzM suzT where
-  model := autModel
+  model := HardMathSupport.Dickson.LocalTwoBalance.suz_autModel
   index := suz_index_two
   centerInv := centerInv_suz
   outerLe := by
@@ -64,6 +65,6 @@ theorem exists_commuting_suz :
 
 theorem suz_umovesCond_native :
     UMovesCond ↥suzM :=
-  AutModel.umovesCond autModel fun u hu hu2 w hw hww => exists_commuting_suz u hu hu2 w hw hww
+  AutModel.umovesCond HardMathSupport.Dickson.LocalTwoBalance.suz_autModel fun u hu hu2 w hw hww => exists_commuting_suz u hu hu2 w hw hww
 
 end CFSG.EvenSporadicStandard.Solomon78

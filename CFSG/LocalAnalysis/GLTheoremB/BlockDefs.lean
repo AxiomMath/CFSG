@@ -107,3 +107,28 @@ instance (m : ℕ) : AddCommGroup (AltHeart m) := QuotientAddGroup.Quotient.addC
       ActsLike W A e (V.map (MulAut.conj : ↥(alternatingGroup (Fin 7)) →* _))
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
+
+public theorem barX_mono_of_le {G : Type} [Group G] (p : ℕ) {M X Y : Subgroup G} (h : X ≤ Y) :
+    barX p M X ≤ barX p M Y := by
+  intro y hy
+  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
+  exact Subgroup.mem_map.2 ⟨x, Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx)), rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped MatrixGroups Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma129.barX_mono129 {p : ℕ} {C K K' : Subgroup G} (h : K ≤ K') : barX p C K ≤ barX p C K' := by
+  rintro _ ⟨c, hc, rfl⟩
+  exact ⟨c, Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hc)), rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround

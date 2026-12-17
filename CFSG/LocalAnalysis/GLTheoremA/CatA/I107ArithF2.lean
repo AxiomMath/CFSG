@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -10,12 +11,6 @@ theorem tri_ge_pred (x : ℕ) (hx : 2 ≤ x) : x - 1 ≤ x * (x - 1) / 2 := by
   rw [Nat.le_div_iff_mul_le (by norm_num)]
   calc (x - 1) * 2 = 2 * (x - 1) := by ring
     _ ≤ x * (x - 1) := Nat.mul_le_mul_right _ hx
-
-theorem tri_ge_self (x : ℕ) : x ≤ x * (x + 1) / 2 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num)]
-  rcases Nat.eq_zero_or_pos x with h | h
-  · subst h; simp
-  · exact Nat.mul_le_mul_left x (by omega)
 
 theorem tri_ge_two (x : ℕ) (hx : 5 ≤ x) : 2 * x ≤ x * (x - 1) / 2 := by
   rw [Nat.le_div_iff_mul_le (by norm_num)]
@@ -37,7 +32,7 @@ theorem arithB_m2 (ℓ n e : ℕ) (hn : 1 ≤ n) (he : e ≤ 1) (he3 : e = 1 →
 
 theorem arithC_m1 (ℓ n e : ℕ) (he : e ≤ 1) (hn2 : 2 ≤ n) (hA : 3 ≤ ℓ + e)
     (hg : n * (ℓ * (ℓ + 1) / 2) ≤ ℓ + e + 2) : False := by
-  have h0 := tri_ge_self ℓ
+  have h0 := le_tri ℓ
   have h1 : 2 * (ℓ * (ℓ + 1) / 2) ≤ n * (ℓ * (ℓ + 1) / 2) := Nat.mul_le_mul_right _ hn2
   have hl : ℓ ≤ 3 := by omega
   interval_cases ℓ <;> interval_cases e <;> omega

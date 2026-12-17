@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.LBalance
 import CFSG.ClassicalInvolution.SubnormalClosure
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Adapters.WholeGroupLayer
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -19,13 +21,6 @@ open CFSG.Open CFSG.ComponentClassification
     IsSubnormal K (Subgroup.centralizer ({z} : Set F)) → classicalInvolutionWitness K →
     ¬ Group.IsSolvable K →
     Blueprint.OddLieType F ∨ Blueprint.NativeSporadic.IsSporadic F .M11
-
-theorem even_natCard_of_nonabelian_simple {F : Type*} [Group F] [Finite F] [IsSimpleGroup F]
-    (hnab : ∃ a b : F, a * b ≠ b * a) : Even (Nat.card F) := by
-  by_contra h
-  rw [Nat.not_even_iff_odd] at h
-  obtain ⟨a, b, hab⟩ := hnab
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable).2 (CFSG.FeitThompson.isSolvable_of_odd_natCard _ h) a b)
 
 theorem centralizer_genFittingFStar_eq_bot {G : Type} [Group G] [Finite G]
     [IsSimpleGroup (genFittingFStar G)] (hFnonab : ∃ a b : genFittingFStar G, a * b ≠ b * a) :
@@ -49,10 +44,10 @@ theorem exists_classicalSubgroup_of_l2PrimeBalance (hL : L2PrimeBalance) {G : Ty
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   set X := Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G)
   have hJX : IsSubnormal J X := by rw [hXz]; exact hJ
-  have hJXle : J ≤ X := isSubnormal_le hJX
+  have hJXle : J ≤ X := IsSubnormal.le hJX
   have hzX : z ∈ X := hJXle hzJ
   have hJsub : IsSubnormal (J.subgroupOf X) ⊤ := by
-    have := isSubnormal_subgroupOf hJX X
+    have := LBalance.subnormal_subgroupOf hJX X
     rwa [Subgroup.subgroupOf_self] at this
   have hwX : classicalInvolutionWitness (J.subgroupOf X) :=
     classicalInvolutionWitness_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJXle).symm hw
@@ -78,15 +73,15 @@ theorem exists_classicalSubgroup_of_l2PrimeBalance (hL : L2PrimeBalance) {G : Ty
       (Subgroup.subgroupOfEquivOfLe hLF).symm
   refine ⟨hzF, (L.map X.subtype).subgroupOf F, Subgroup.mem_subgroupOf.mpr hzL, ?_, ?_, ?_⟩
   · have h1 : IsSubnormal (L.map X.subtype) X := by
-      have := Components.chain_map X.subtype hLsub
+      have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map X.subtype hLsub
       rwa [Subgroup.map_top, Subgroup.range_subtype] at this
     have h1' : IsSubnormal (L.map X.subtype) (Subgroup.centralizer ({z} : Set G)) := by
       rw [← hXz]; exact h1
     have h2 : IsSubnormal (L.map X.subtype) (Subgroup.centralizer ({z} : Set G) ⊓ F) := by
-      have := isSubnormal_inf h1' F
+      have := IsSubnormal.inf h1' F
       rwa [inf_eq_left.mpr hLF] at this
     rw [← subgroupOf_centralizer_inf hzF]
-    exact isSubnormal_subgroupOf h2 F
+    exact LBalance.subnormal_subgroupOf h2 F
   · exact classicalInvolutionWitness_of_mulEquiv eLK
       (classicalInvolutionWitness_of_quotientEquiv e.symm hwX)
   · intro hKs
@@ -100,9 +95,9 @@ theorem exists_classicalSubgroup_of_l2PrimeBalance (hL : L2PrimeBalance) {G : Ty
 theorem partOne_nonsolvable (hL : L2PrimeBalance) (hC : CITSimplePerfect) :
     PartOneUnder fun _ J => ¬ Group.IsSolvable J := by
   intro G _ _ _ hFnonab z hz J hzJ hJ _ _ hw hns
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   obtain ⟨hzF, K, hzK, hKsub, hKw, hKns⟩ := exists_classicalSubgroup_of_l2PrimeBalance hL
-    (genFittingFStar G) (even_natCard_of_nonabelian_simple hFnonab)
+    (genFittingFStar G) (Walter.even_card_of_isSimpleGroup hFnonab)
     (centralizer_genFittingFStar_eq_bot hFnonab) hz hzJ hJ hw hns
   exact hC (genFittingFStar G) hFnonab ⟨z, hzF⟩ (by rwa [Subgroup.orderOf_mk]) K hzK hKsub hKw
     hKns
@@ -115,3 +110,42 @@ theorem partOne_of_l2PrimeBalance (hL : L2PrimeBalance) (hC : CITSimplePerfect)
   · exact partOne_nonsolvable hL hC G hnab z hz J hzJ hJ S hS hw hsol
 
 end CFSG.ClassicalInvolution
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+variable {X : Type} [Group X] [Finite X]
+
+public theorem center_eq_bot_of_fstar_simple (hs : IsSimpleGroup ↥(genFittingFStar X))
+    (hnab : ∃ a b : ↥(genFittingFStar X), a * b ≠ b * a) : Subgroup.center X = ⊥ :=
+  le_bot_iff.mp ((centralizer_genFittingFStar_eq_bot hnab) ▸
+    Subgroup.center_le_centralizer (genFittingFStar X : Set X))
+
+end CFSG.ClassicalInvolution.Q3.TL4
+
+namespace CFSG.ClassicalInvolution.Q3
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+variable {G : Type} [Group G] [Finite G]
+
+public theorem classicalInvolutionOddCore_eq_bot_of_fstar [IsSimpleGroup (genFittingFStar G)]
+    (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) : classicalInvolutionOddCore G = ⊥ := by
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
+  have hFc : IsComponentOf (genFittingFStar G) ⊤ :=
+    isComponentOf_top_of_normal_simple _ hnab
+  have hC : Subgroup.centralizer (genFittingFStar G : Set G) = ⊥ :=
+    CFSG.ClassicalInvolution.centralizer_genFittingFStar_eq_bot hnab
+  have : Group.IsSolvable (classicalInvolutionOddCore G) :=
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ComponentClassification.OddCore.odd_card G)
+  have hsub : IsSubnormal (classicalInvolutionOddCore G) ⊤ :=
+    Quasithin.A3.subnormal_of_normal le_top inferInstance
+  have hcomm := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal
+    (genFittingFStar G) (classicalInvolutionOddCore G) hFc hsub
+  rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer, hC] at hcomm
+  exact le_bot_iff.mp hcomm
+
+end CFSG.ClassicalInvolution.Q3

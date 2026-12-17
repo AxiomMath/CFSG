@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.A4Local
 public import CFSG.Quasithin.Vol2.Ch11SecB23Two
 public import CFSG.Quasithin.Vol2.Ch11SecDSetup
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,28 +17,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecE
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 
 variable {G : Type} [Group G]
-
-theorem mem_of_pow_mem_of_coprime {H : Subgroup G} {y : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : y ^ a ∈ H) (hb : y ^ b ∈ H) : y ∈ H := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h
-  have hy : y = (y ^ a) ^ (Nat.gcdA a b) * (y ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast y a, ← zpow_natCast y b, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h,
-      zpow_one]
-  rw [hy]
-  exact H.mul_mem (H.zpow_mem ha _) (H.zpow_mem hb _)
-
-theorem mem_of_odd_two {H : Subgroup G} {y : G} (hy : orderOf y ≠ 0)
-    (hodd : ∀ m : ℕ, Odd (orderOf (y ^ m)) → y ^ m ∈ H)
-    (htwo : ∀ m k : ℕ, (y ^ m) ^ 2 ^ k = 1 → y ^ m ∈ H) : y ∈ H := by
-  obtain ⟨e, o, ho, hord⟩ := Nat.exists_eq_two_pow_mul_odd hy
-  have h1 : y ^ 2 ^ e ∈ H := by
-    apply hodd
-    have hd : orderOf (y ^ 2 ^ e) ∣ o :=
-      orderOf_dvd_of_pow_eq_one (by rw [← pow_mul, ← hord, pow_orderOf_eq_one])
-    exact ho.of_dvd_nat hd
-  have h2 : y ^ o ∈ H := htwo o e (by rw [← pow_mul, mul_comm, ← hord, pow_orderOf_eq_one])
-  exact mem_of_pow_mem_of_coprime (Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr ho)) h1 h2
 
 variable [Finite G]
 
@@ -50,7 +31,7 @@ theorem noncentral_oTwoUpper_oTwoTwoPrime (K : Subgroup G) :
   have hPX : pCoreOf 2 K ⊓ X ≤ pCoreOf 2 X := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right (fun x hx => ?_)
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le inf_le_left)
-    exact SecD.mem_normalizer_inf
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K (hXK hx)) (Subgroup.le_normalizer hx)
   have htwoB : ∀ x ∈ X, ∀ k : ℕ, x ^ 2 ^ k = 1 → x ∈ B := fun x hx k hk =>
     hOB (hPX ⟨SecD.mem_pCoreOf_of_mem_oTwoTwoPrime (oTwoUpper_le _ hx) hk, hx⟩)
@@ -58,7 +39,7 @@ theorem noncentral_oTwoUpper_oTwoTwoPrime (K : Subgroup G) :
   intro a ha
   have haX := hAX ha
   obtain ⟨k, hk⟩ := h2 a ha
-  apply mem_of_odd_two (orderOf_pos a).ne'
+  apply A7.mem_of_odd_two_pow (orderOf_pos a).ne'
   · intro m hm
     have hmem : (a ^ m) ^ 2 ^ k ∈ B := by
       rw [← pow_mul, mul_comm, pow_mul]
@@ -127,7 +108,7 @@ theorem oTwoTwoPrime_le_centralizer (h3214 : TmpL6_3_2_14) (hP : SecB.PointFacts
     rw [← primeReducedAggregate_map_subtype_eq_twoReducedJoin,
       Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.le_centralizer_iff]
     exact (hXY.trans hYs).trans hR
-  have htfae := a4_11 hchar (A4.oTwoUpper_oTwoUpper Y).symm hXsub
+  have htfae := a4_11 hchar (Ch10.SecB.oTwoUpper_oTwoUpper' Y).symm hXsub
     (noncentral_oTwoUpper_oTwoTwoPrime K)
   have h13 : IsXf X ↔ ⁅twoReducedJoin (K ⊔ T), X⁆ ≠ ⊥ := htfae.out 1 3
   have hnXf : ¬ IsXf X := fun hXf => h13.mp hXf hXR
@@ -136,7 +117,7 @@ theorem oTwoTwoPrime_le_centralizer (h3214 : TmpL6_3_2_14) (hP : SecB.PointFacts
     · rw [hX1]
       exact bot_le
     have hXc : IsXClass X :=
-      ⟨hX1, (A4.oTwoUpper_oTwoUpper Y).symm, A4.charTwo_of_subnormal hXsub hchar⟩
+      ⟨hX1, (Ch10.SecB.oTwoUpper_oTwoUpper' Y).symm, A4.charTwo_of_subnormal hXsub hchar⟩
     have hVY : VY X = ⊥ := by
       by_contra hne
       exact hnXf ⟨hXc, hne⟩
@@ -151,7 +132,7 @@ theorem oTwoTwoPrime_le_centralizer (h3214 : TmpL6_3_2_14) (hP : SecB.PointFacts
       (hMK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
   intro y hy
-  apply mem_of_odd_two (orderOf_pos y).ne'
+  apply A7.mem_of_odd_two_pow (orderOf_pos y).ne'
   · intro m hm
     exact Subgroup.centralizer_le hV (hXC (mem_oTwoUpper_of_odd (Y.pow_mem hy m) hm))
   · intro m k hk

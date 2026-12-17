@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93CovArith
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ExcShape
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -19,7 +20,7 @@ theorem ivk93cov_false_of_shape {J : Type} [Group J] [Finite J] {x : J} {n : ℕ
     CFSG.LocalCores.isQuasisimple_of_mulEquiv S.e₁.symm (GHInv.isQuasisimple_sl2 (by omega))
   by_cases h3 : Nat.card F₂ = 3
   · have hsolv : Group.IsSolvable ↥S.I₂ := by
-      have := GHInv.isSolvable_sl2_of_card_three h3
+      have := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three h3
       exact Group.isSolvable_of_isSolvable_injective (f := S.e₂.toMonoidHom) S.e₂.injective
     have h1 := Ivk93Exc.pComponent_eq_I₁_of_solvable_I₂ S hq₁ hsolv h.comp.2
     exact h.false_of_equiv_sl2 hodd₁ h₁
@@ -46,7 +47,7 @@ theorem ivk93cov_g2 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     rw [hcard]
     exact (hp.odd_of_ne_two hp2).pow
   by_cases h3 : Nat.card F = 3
-  · have := GHInv.isSolvable_sl2_of_card_three h3
+  · have := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three h3
     have hs₁ : Group.IsSolvable ↥S.I₁ :=
       Group.isSolvable_of_isSolvable_injective (f := S.e₁.toMonoidHom) S.e₁.injective
     have hs₂ : Group.IsSolvable ↥S.I₂ :=

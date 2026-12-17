@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeCBender
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -75,7 +76,7 @@ theorem card_centralizer_le_of_involutionFacts {G : Type} [Group G]
   obtain ⟨h1, h2, ⟨a, b, ha, hb, hab, hne⟩, t₀, ho₀, hF₀⟩ := hF
   have hcard : ∀ t ∈ H, orderOf t = 2 → Nat.card ↥(H ⊓ centralizer ({t} : Set G)) = N :=
     fun t ht ho => by
-      rw [← card_centralizer_subtype (⟨t, ht⟩ : ↥H)]
+      rw [← card_centralizer_singleton (⟨t, ht⟩ : ↥H)]
       exact h1 ⟨t, ht⟩ (by rw [← Subgroup.orderOf_coe]; exact ho)
   refine (centralizer_eq_prodSub (H := H) hp hp2 hk hα hHα hHk ?_ ?_ (a := (a : G)) (b := (b : G))
     a.2 b.2 (by rw [Subgroup.orderOf_coe]; exact ha) (by rw [Subgroup.orderOf_coe]; exact hb)

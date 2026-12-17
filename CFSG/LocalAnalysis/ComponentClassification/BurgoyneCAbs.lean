@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCData
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -40,8 +42,8 @@ theorem propCData_false_of_blocks {x : P} {R₁ R₂ : Subgroup P} {p n : ℕ} [
     (hs₂ : (N₂.subgroupOf (centralizer ({x} : Set P))).IsSubnormal)
     (hperf : ∀ L : Subgroup P, L ≤ centralizer ({x} : Set P) → ⁅L, L⁆ = L → L ≤ N₁ ⊔ N₂)
     (hB₁ : BlockOK F N₁) (hB₂ : BlockOK F N₂) : False := by
-  have hGF : ringChar (GaloisField p n) ≠ 2 := ringChar_galoisField_ne_two hC.p_ne_two
-  have hGF2 : (2 : GaloisField p n) ≠ 0 := two_ne_zero_galoisField hC.p_ne_two
+  have hGF : ringChar (GaloisField p n) ≠ 2 := ClassicalInvolution.ModelFacts.ringChar_galoisField_ne_two hC.p_ne_two
+  have hGF2 : (2 : GaloisField p n) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hC.p_ne_two
   have hcardGF : Nat.card (GaloisField p n) = p ^ n := GaloisField.card p n hC.n_pos.ne'
   have hblock : ∀ {L : Subgroup P}, L ≤ centralizer ({x} : Set P) →
       IsPComponent 2 (L.subgroupOf (centralizer ({x} : Set P))) →

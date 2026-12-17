@@ -29,20 +29,6 @@ theorem mul_mem_conjSubgroup {h x : V ≃ₗ[K] V} {E : Subgroup (V ≃ₗ[K] V)
   ⟨x, hx, by simp [MulAut.conj_apply]⟩
 
 omit [CharP K 2] in
-theorem movedSpace_conj (h s : V ≃ₗ[K] V) :
-    movedSpace (h * s * h⁻¹) = (movedSpace s).map (h : V →ₗ[K] V) := by
-  ext y
-  simp only [movedSpace, LinearMap.mem_range, Submodule.mem_map]
-  constructor
-  · rintro ⟨x, hx⟩
-    refine ⟨s (h⁻¹ x) - h⁻¹ x, ⟨h⁻¹ x, by simp⟩, ?_⟩
-    rw [← hx]
-    simp
-  · rintro ⟨z, ⟨x, rfl⟩, rfl⟩
-    refine ⟨h x, ?_⟩
-    simp
-
-omit [CharP K 2] in
 theorem axes_conjSubgroup (h : V ≃ₗ[K] V) (E : Subgroup (V ≃ₗ[K] V)) :
     axes (conjSubgroup h E) = Submodule.map (h : V →ₗ[K] V) '' axes E := by
   ext A
@@ -55,10 +41,10 @@ theorem axes_conjSubgroup (h : V ≃ₗ[K] V) (E : Subgroup (V ≃ₗ[K] V)) :
       have : s' = h * (h⁻¹ * s' * h) * h⁻¹ := by simp [mul_assoc]
       rw [this, h1]
       simp
-    · rw [← movedSpace_conj]
+    · rw [← movedSpace_mul_mul_inv]
       simp [mul_assoc]
   · rintro ⟨_, ⟨s, hs, hs1, rfl⟩, rfl⟩
-    refine ⟨h * s * h⁻¹, mul_mem_conjSubgroup hs, ?_, (movedSpace_conj h s).symm⟩
+    refine ⟨h * s * h⁻¹, mul_mem_conjSubgroup hs, ?_, (movedSpace_mul_mul_inv h s).symm⟩
     intro h1
     apply hs1
     have : s = h⁻¹ * (h * s * h⁻¹) * h := by simp [mul_assoc]

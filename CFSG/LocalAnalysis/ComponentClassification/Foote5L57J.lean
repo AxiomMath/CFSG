@@ -14,15 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isKleinFour_of_card_four_sq {X : Subgroup G} (hX4 : Nat.card X = 4)
-    (hXsq : ∀ x ∈ X, x * x = 1) : IsKleinFour X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial X := by
-    rw [← Finite.one_lt_card_iff_nontrivial, hX4]
-    norm_num
-  exact ⟨hX4, (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun g hg =>
-    orderOf_eq_prime (by rw [sq]; exact Subtype.ext (hXsq g g.2)) hg⟩
-
 namespace Sec5
 
 variable {L₀ L Q S T : Subgroup G} {z t : G} (h : Sec5 G L₀ L Q S T z t)

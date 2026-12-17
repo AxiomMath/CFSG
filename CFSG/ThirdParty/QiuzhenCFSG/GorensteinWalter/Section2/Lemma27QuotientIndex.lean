@@ -52,7 +52,7 @@ public theorem card_map_eq_card_mul_card_ker
     infer_instance
   have hrange : (f.comp K.subtype).range = K.map f := by
     ext y
-    simp [MonoidHom.mem_range, Subgroup.mem_map]
+    simp [Subgroup.mem_map]
   have h1 : (↥K) ⧸ kerK ≃* (↥K) ⧸ (f.comp K.subtype).ker :=
     QuotientGroup.quotientMulEquivOfEq hkerK
   have h2 : (↥K) ⧸ (f.comp K.subtype).ker ≃* (f.comp K.subtype).range :=

@@ -7,6 +7,8 @@ import Mathlib.Algebra.CharP.Two
 import Mathlib.Algebra.CharP.Reduced
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -60,7 +62,7 @@ theorem sub_sub_eq_zero (hs2 : ∀ v, s (s v) = v) (x : V) : s (s x - x) - (s x 
 theorem map_sub_eq_polar (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (x : V) :
     Q (s x - x) = polar Q x (s x - x) := by
   rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, map_of_mem hs, polar_neg_right,
-    polar_add_right, polar_neg_right, polar_self_charTwo, polar_comm]
+    polar_add_right, polar_neg_right, polar_self_char_two, polar_comm]
   char_two_ring
 
 end Involution
@@ -101,7 +103,7 @@ theorem mem_W_iff [FiniteDimensional K V] (hQ : (polarBilin Q).Nondegenerate)
     (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hs2 : ∀ v, s (s v) = v)
     (hW : ∀ v, v ∈ W ↔ ∃ x, s x - x = v) (hL : ∀ v, v ∈ L ↔ s v = v) (v : V) :
     v ∈ W ↔ ∀ l ∈ L, polar Q l v = 0 :=
-  ShearRigidity.mem_iff_forall_of_perp (B := polarBilin Q) hQ.2 (polarBilin_isAlt Q)
+  ShearRigidity.mem_iff_forall_of_perp (B := polarBilin Q) hQ.2 (orthRoot_isAlt Q)
     (mem_L_iff hQ hs hs2 hW hL) v
 
 theorem exists_adjust [Finite K] (hLperp : ∀ v, v ∈ L ↔ ∀ w ∈ W, polar Q w v = 0) {h₀ : V}
@@ -202,7 +204,7 @@ theorem exists_comm_eichler (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
   rw [eichler_commutator (rot_mem_orthogonalGroup hrot) hwp₂ hρw, rot_apply,
     rotLin_apply_right hrot, sub_add_cancel_right] at hc
   refine ⟨-(x + t • h₀), L.neg_mem hp₁L, ?_, hc⟩
-  rw [sub_neg_eq_add, ← add_assoc, ShearRigidity.add_self_eq_zero K x, zero_add]
+  rw [sub_neg_eq_add, ← add_assoc, omegaInv_add_self K x, zero_add]
   exact W.smul_mem t hh₀
 
 theorem exists_shear (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -334,8 +336,8 @@ theorem isHypFrame_of {x₁ x₂ n₁ n₂ : V} (hq₁ : Q n₁ = 0) (hq₂ : Q 
   have h₂' : polar Q n₂ x₂ = 0 := by rw [polar_comm, h₂]
   have h₁₂' : polar Q n₂ x₁ = 1 := by rw [polar_comm, h₁₂]
   have h₂₁' : polar Q n₁ x₂ = 1 := by rw [polar_comm, h₂₁]
-  have s₁ := polar_self_charTwo Q n₁
-  have s₂ := polar_self_charTwo Q n₂
+  have s₁ := polar_self_char_two Q n₁
+  have s₂ := polar_self_char_two Q n₂
   refine ⟨hq₂, hq₁, ?_, ?_, h21, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp only [QuadraticMap.map_add Q, QuadraticMap.map_smul, polar_add_left, polar_add_right,
       polar_smul_left, polar_smul_right, smul_eq_mul, hq₁, hq₂, h12, h21, h₁, h₂, h₁₂, h₂₁, h₁',
@@ -549,8 +551,8 @@ theorem fix_L_of_mRoute (hWL : W ≤ L) (hLperp : ∀ v, v ∈ L ↔ ∀ w ∈ W
     rw [h0, zero_mul, zero_mul] at habc
     exact zero_ne_one habc
   have hsum : (a + b + c) • h₀ = (x + a • h₀) + (y + b • h₀) + (x + y + c • h₀) := by
-    have hxx := ShearRigidity.add_self_eq_zero K x
-    have hyy := ShearRigidity.add_self_eq_zero K y
+    have hxx := omegaInv_add_self K x
+    have hyy := omegaInv_add_self K y
     linear_combination (norm := module) -hxx - hyy
   have hTh₀ : T h₀ = h₀ := by
     have e : T ((a + b + c) • h₀) = (a + b + c) • h₀ := by
@@ -605,11 +607,11 @@ theorem exists_mRoute [FiniteDimensional K V] (hLperp : ∀ v, v ∈ L ↔ ∀ w
         (L.add_mem (L.add_mem hl (L.smul_mem _ hx₀)) (L.smul_mem _ hu₀))
         (by
           rw [polar_add_right, polar_add_right, polar_smul_right, polar_smul_right,
-            polar_self_charTwo, h₀₁, smul_eq_mul, smul_eq_mul]
+            polar_self_char_two, h₀₁, smul_eq_mul, smul_eq_mul]
           char_two_ring)
         (by
           rw [polar_add_right, polar_add_right, polar_smul_right, polar_smul_right,
-            polar_self_charTwo, hu₀x₀, smul_eq_mul, smul_eq_mul]
+            polar_self_char_two, hu₀x₀, smul_eq_mul, smul_eq_mul]
           char_two_ring)
       have hspan : polar Q u₀ l • x₀ + polar Q x₀ l • u₀ ∈ Submodule.span K ({x₀, u₀} : Set V) :=
         Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
@@ -756,7 +758,7 @@ theorem hyps_of_finrank (hQ : (polarBilin Q).Nondegenerate) {s : V ≃ₗ[K] V}
         exact CharTwo.add_self_eq_zero _
   refine ⟨hsing, ?_, ?_⟩
   ·
-    obtain ⟨x, hxL, hxW⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hWleL hWL)
+    obtain ⟨x, hxL, hxW⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hWleL hWL)
     obtain ⟨l, hl, hlx⟩ : ∃ l ∈ L, polar Q l x ≠ 0 := by
       by_contra! h
       exact hxW ((hWperp x).2 h)

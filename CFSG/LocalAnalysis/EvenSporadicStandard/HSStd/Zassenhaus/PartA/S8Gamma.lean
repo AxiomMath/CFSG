@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Local
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Bridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Aut
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -26,7 +27,7 @@ theorem tG_mul_tG (hb : PAB G L t E W z) (a : PA5 L t E z) : tG hb a * tG hb a =
 
 theorem PA5.J_le_Cen (hb : PAB G L t E W z) (a : PA5 L t E z) :
     derivedIn a.Abar ≤ Cen a.ub := fun _j hj =>
-  mem_Cen.2 (PA5.Abar_comm_ub hb a (derivedIn_le _ hj))
+  mem_Cen.2 (s6_Abar_comm_ub hb a (derivedIn_le _ hj))
 
 @[expose] def JG (_hb : PAB G L t E W z) (a : PA5 L t E z) : Subgroup ↥(Cen a.ub) :=
   (derivedIn a.Abar).subgroupOf (Cen a.ub)

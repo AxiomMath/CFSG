@@ -11,9 +11,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G]
 
-theorem lbUp_layer_le_self (p : ℕ) (N : Subgroup G) : GLAPLayer p N ≤ N :=
-  sSup_le fun _ hL => hL.1
-
 theorem lbUp_inf_ker_subtype_eq_bot (X : Subgroup G) (A : Subgroup X) :
     A ⊓ X.subtype.ker = ⊥ := by
   refine eq_bot_iff.2 fun x hx => ?_

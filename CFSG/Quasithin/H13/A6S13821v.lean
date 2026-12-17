@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.H13.A6S1372L76G
 public import CFSG.Quasithin.H13.L32ASecMod
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 

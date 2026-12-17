@@ -104,7 +104,7 @@ theorem isIrreducible [Finite G] [Fact r.Prime] (hF : U81Frame r B b) (hr2 : r �
       (hmemI i).1 (by rw [hIu]; exact Finset.mem_univ i)
     refine Eq.mpr (congrArg (· ∈ S) (u81_eq_sum_single v)) ?_
     exact S.add_mem (S.add_mem (hsmul 0 _ (he 0)) (hsmul 1 _ (he 1))) (hsmul 2 _ (he 2))
-  refine absurd (fun m hm => ?_) (hU I (Finset.nonempty_iff_ne_empty.2 hI0) hIu)
+  refine absurd (fun m hm => ?_) (hU I (Finset.ne_empty_iff_nonempty.1 hI0) hIu)
   set K : Subgroup G := closure (b '' (I : Set (Fin 3)))
   have hcoordS : ∀ w ∈ S, u81Coord b w ∈ K := by
     intro w hw

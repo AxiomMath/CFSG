@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Balance
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,11 +16,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (innerAut)
     (∀ P : Subgroup (MulAut M), P ≤ innerAut M → IsPGroup 3 P → S ⊓ innerAut M ≤ P →
       P = S ⊓ innerAut M) →
     ∀ σ ∈ S, (∀ s ∈ S, σ * s = s * σ) → σ ∈ innerAut M
-
-theorem mulAut_mul_conj_mul_inv {M : Type*} [Group M] (α : MulAut M) (y : M) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext m
-  simp [MulAut.mul_apply, map_mul, map_inv]
 
 theorem pow_eq_one_of_isPGroup {A : Type*} [Group A] {S : Subgroup A} (hS : IsPGroup 3 S)
     {σ : A} (hσ : σ ∈ S) : ∃ k : ℕ, σ ^ (3 ^ k) = 1 := by
@@ -77,7 +74,7 @@ theorem sylowCentreInn_of_data {M : Type*} [Group M] [Finite M] (D : Subgroup (M
         _ = n⁻¹ * ((n * MulAut.conj q * n⁻¹) * σ) * n := by rw [hcomm]
         _ = MulAut.conj q * τ := by rw [hτ]; group
     have h4 : MulAut.conj (τ q) = MulAut.conj q := by
-      rw [← mulAut_mul_conj_mul_inv, h3]
+      rw [← Fischer.mul_conj_mul_inv, h3]
       group
     have h5 : MulAut.conj (τ q * q⁻¹) = 1 := by
       rw [map_mul, map_inv, h4, mul_inv_cancel]
@@ -90,19 +87,6 @@ theorem sylowCentreInn_of_data {M : Type*} [Group M] [Finite M] (D : Subgroup (M
   have hσ : σ = n * τ * n⁻¹ := by rw [hτ]; group
   rw [hσ]
   exact N.mul_mem (N.mul_mem g.2 hτN) (N.inv_mem g.2)
-
-theorem map_innerAut_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (innerAut A).map (MulAut.congr e).toMonoidHom = innerAut B := by
-  ext τ
-  constructor
-  · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
-    refine ⟨e y, ?_⟩
-    ext m
-    simp [MulAut.congr_apply, map_mul, map_inv]
-  · rintro ⟨m, rfl⟩
-    refine ⟨MulAut.conj (e.symm m), ⟨e.symm m, rfl⟩, ?_⟩
-    ext x
-    simp [MulAut.congr_apply, map_mul, map_inv]
 
 theorem sylowCentreInn_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (hB : SylowCentreInn B) : SylowCentreInn A := by

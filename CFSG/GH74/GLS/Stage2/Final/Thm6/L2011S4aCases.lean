@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011S4aId
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ModelJ
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GH74.GLS.IVK.Statements.Sec4
 
 public section
 
@@ -19,7 +22,7 @@ theorem exists_order_four {L Q : Subgroup K} {q : ℕ} (hodd : Odd q) (hq3 : 3 <
     (hzL : z ∈ L) (hz2 : orderOf z = 2) : ∃ a ∈ Q, orderOf a = 4 ∧ a ^ 2 = z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, huniq⟩ := sl2_model_center_inv hodd hsl
-  have hcardL : Nat.card ↥L = q * (q ^ 2 - 1) := card_of_hasSL2Model hsl
+  have hcardL : Nat.card ↥L = q * (q ^ 2 - 1) := Ivk93Adapt.card_eq_of_hasSL2Model hsl
   have h8 : 8 ∣ q ^ 2 - 1 := by
     obtain ⟨k, hk⟩ := hodd
     subst hk
@@ -120,12 +123,6 @@ theorem mem_normalizer_of_commute {I₁ I₂ : Subgroup K} (hcomm : ∀ a ∈ I�
     (normalizer (I₂ : Set K)).mul_mem (h₂ a ha) (Subgroup.le_normalizer hb)⟩
 
 
-omit [Finite K] in
-theorem le_normalizer_of_commute' {I₁ I₂ : Subgroup K} (hcomm : ∀ a ∈ I₁, ∀ b ∈ I₂, a * b = b * a) :
-    I₂ ≤ normalizer (I₁ : Set K) := fun g hg => by
-  have := mem_normalizer_of_commute hcomm (I₁.one_mem) hg
-  simpa using this.1
-
 theorem s4a_fused {q : ℕ} (hodd : Odd q) (hq3 : 3 < q) (P : Sylow 2 K) {z : K}
     (hzc : ∀ x ∈ (P : Subgroup K), x * z = z * x) (hz2 : orderOf z = 2) {I₁ I₂ : Subgroup K}
     (hI : I₁ ⊔ I₂ = IVK.Ez z) (hcomm : ∀ a ∈ I₁, ∀ b ∈ I₂, a * b = b * a) (hinter : I₁ ⊓ I₂ = zpowers z)
@@ -140,9 +137,9 @@ theorem s4a_fused {q : ℕ} (hodd : Odd q) (hq3 : 3 < q) (P : Sylow 2 K) {z : K}
     Subgroup.mem_centralizer_singleton_iff.2 (hzc x hx)
   have hSC : CFSG.ABGLocalTools.IsSylowOf 2 (P : Subgroup K) (centralizer ({z} : Set K)) :=
     hPtop.of_le hPC le_top
-  have hEC : IVK.Ez z ≤ centralizer ({z} : Set K) := Ivk93Adapt.jm_Ez_le_centralizer z
+  have hEC : IVK.Ez z ≤ centralizer ({z} : Set K) := IVK.Lifted.Ez_le_centralizer z
   have hCE : centralizer ({z} : Set K) ≤ normalizer ((IVK.Ez z : Subgroup K) : Set K) :=
-    Ivk93Adapt.jm_centralizer_le_normalizer_Ez z
+    IVK.Lifted.centralizer_le_normalizer_Ez z
   have hSE : CFSG.ABGLocalTools.IsSylowOf 2 ((P : Subgroup K) ⊓ IVK.Ez z) (IVK.Ez z) :=
     hSC.inf_of_le_normalizer hEC hCE
   have hzI : z ∈ I₁ ⊓ I₂ := by rw [hinter]; exact mem_zpowers z
@@ -150,9 +147,9 @@ theorem s4a_fused {q : ℕ} (hodd : Odd q) (hq3 : 3 < q) (P : Sylow 2 K) {z : K}
   have hI₂E : I₂ ≤ IVK.Ez z := hI ▸ le_sup_right
   have hcomm' : ∀ a ∈ I₂, ∀ b ∈ I₁, a * b = b * a := fun a ha b hb => (hcomm b hb a ha).symm
   have hEn₁ : IVK.Ez z ≤ normalizer (I₁ : Set K) := by
-    rw [← hI]; exact sup_le Subgroup.le_normalizer (le_normalizer_of_commute' hcomm)
+    rw [← hI]; exact sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm)
   have hEn₂ : IVK.Ez z ≤ normalizer (I₂ : Set K) := by
-    rw [← hI]; exact sup_le (le_normalizer_of_commute' hcomm') Subgroup.le_normalizer
+    rw [← hI]; exact sup_le (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm') Subgroup.le_normalizer
   have hS₁ := hSE.inf_of_le_normalizer hI₁E hEn₁
   have hS₂ := hSE.inf_of_le_normalizer hI₂E hEn₂
   obtain ⟨a, haQ, ha4, ha2⟩ := exists_order_four hodd hq3 hsl₁ hS₁ hzI.1 hz2
@@ -246,7 +243,7 @@ theorem s4a_nonfused {q : ℕ} (hodd : Odd q) (h5 : 5 ≤ q)
     intro x
     have hmem : ∀ y, y ∈ E₂ ↔ t⁻¹ * y * t ∈ E₁ := fun y => by
       rw [hE₂]
-      exact Lemma31g.mem_conj_iff E₁ t y
+      exact gamma_le_of_le_lift_aux_mem_map_conj E₁ t y
     have hc : t⁻¹ * (w * x * w⁻¹) * t = w * (t⁻¹ * x * t) * w⁻¹ := by
       have h1 : t⁻¹ * w = w * t⁻¹ := htw.inv_left.eq
       have h2 : w⁻¹ * t = t * w⁻¹ := htw.symm.inv_left.eq

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.LIT.CongruenceFive
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,12 +12,6 @@ namespace CFSG.RankThree.PartOne.LIT
 open Matrix
 
 @[expose] def splitForm (p : ℕ) : Matrix (Fin 3) (Fin 3) (ZMod p) := !![0, 0, 1; 0, 2, 0; 1, 0, 0]
-
-private theorem splitForm_two_ne_zero {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
 
 theorem exists_diag_isotropic_zmod {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {a b c : ZMod p} (ha : a ≠ 0)
     (hb : b ≠ 0) : ∃ x y : ZMod p, a * x ^ 2 + b * y ^ 2 + c = 0 := by
@@ -33,7 +29,7 @@ theorem diag_congr_splitForm {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) (d : Fin 3 
     ∃ (g : GL (Fin 3) (ZMod p)) (c : ZMod p), c ≠ 0 ∧
       (g : Matrix (Fin 3) (Fin 3) (ZMod p))ᵀ * Matrix.diagonal d *
         (g : Matrix (Fin 3) (Fin 3) (ZMod p)) = c • splitForm p := by
-  have h2 := splitForm_two_ne_zero hp
+  have h2 := CFSG.two_ne_zero_of_ne_two hp
   obtain ⟨x, y, hxy⟩ := exists_diag_isotropic_zmod hp (c := d 2) (hd 0) (hd 1)
   set g : Matrix (Fin 3) (Fin 3) (ZMod p) :=
     !![d 0 * d 1 * x, 2 * d 1 * y, x; d 0 * d 1 * y, -(2 * d 0 * x), y; -(d 0 * d 1), 0, 1] with hg
@@ -64,7 +60,7 @@ theorem exists_congr_splitForm {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
     ∃ (g : GL (Fin 3) (ZMod p)) (c : ZMod p), c ≠ 0 ∧
       (g : Matrix (Fin 3) (Fin 3) (ZMod p))ᵀ * M * (g : Matrix (Fin 3) (Fin 3) (ZMod p)) =
         c • splitForm p := by
-  obtain ⟨g₀, d, hd⟩ := exists_diagonal_congr (splitForm_two_ne_zero hp) M hM
+  obtain ⟨g₀, d, hd⟩ := exists_diagonal_congr (CFSG.two_ne_zero_of_ne_two hp) M hM
   have hdiag : (Matrix.diagonal d).det ≠ 0 := by
     rw [← hd, det_mul, det_mul, det_transpose]
     exact mul_ne_zero (mul_ne_zero (GeneralLinearGroup.det_ne_zero g₀) hdet)

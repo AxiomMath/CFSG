@@ -14,7 +14,7 @@ namespace CertificateChecks.Batch3135
 open CFSG.Monster.B.GSide CFSG.Monster.B.CTIB CFSG.Monster.B.CTIB.Native
   CertificateChecks.KernelBM.CTIB.Frame3135
 
-private theorem i3CertOK_eq_true : i3CertOK innerTab = true := by
+public theorem i3CertOK_eq_true : i3CertOK innerTab = true := by
   have hC := KernelBM.census_orbitLists
   have e1 : (34560 + 1 : ℕ) = 34561 := rfl
   have e2 : (64 + 1 : ℕ) = 65 := rfl
@@ -28,8 +28,5 @@ end CertificateChecks.Batch3135
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.Monster.B.GSide CFSG.Monster.B.CTIB in
-theorem certificate3135 : i3CertOK innerTab = true := CertificateChecks.Batch3135.i3CertOK_eq_true
 
 end Certificates

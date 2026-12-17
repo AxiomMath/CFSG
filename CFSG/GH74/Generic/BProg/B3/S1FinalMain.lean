@@ -23,15 +23,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {x : G} {K A : Subgroup G} {a : G} {D J J₁ J₂ : Subgroup G}
 
 omit [Finite G] in
-theorem mem_normalizer_core {L : Subgroup G} {c : G} (hc : c ∈ normalizer (L : Set G)) :
-    c ∈ normalizer ((pPrimeCoreOf 2 L : Subgroup G) : Set G) := by
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  have hL : L.map (MulAut.conj c).toMonoidHom = L := Subgroup.mem_normalizer_iff_map_conj_eq.mp hc
-  have := pPrimeCoreOf_map_conj c L
-  rw [hL] at this
-  exact this.symm
-
-omit [Finite G] in
 theorem mem_cSec_of_commute {L : Subgroup G} {c : G} (hc : ∀ k ∈ L, k * c = c * k) :
     c ∈ centralizerSection L (pPrimeCoreOf 2 L) := by
   have hN : c ∈ normalizer (L : Set G) := by
@@ -48,7 +39,7 @@ theorem mem_cSec_of_commute {L : Subgroup G} {c : G} (hc : ∀ k ∈ L, k * c = 
         group
       have : k = c * k * c⁻¹ := mul_left_cancel h4
       rw [this]; exact hk
-  refine ⟨hN, mem_normalizer_core hN, fun k hk => ?_⟩
+  refine ⟨hN, TwoThin.mem_normalizer_pPrimeCoreOf hN, fun k hk => ?_⟩
   have : ⁅k, c⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (hc k hk)
   rw [this]
   exact one_mem _
@@ -81,7 +72,7 @@ theorem s1_final (H : JSetup x K A a D J J₁ J₂)
   obtain ⟨e, heA, he⟩ := S1FinalK2.s1_K_side H.hc h1 H.hax H.hS hdd hdA' hdJ₁
   have haT : a ∈ Theta A (d : G) J₂ := by
     refine ⟨Subgroup.mem_sup_left H.haA, (H.hS.A_norm H.haA).2,
-      mem_normalizer_core (H.hS.A_norm H.haA).2, fun k hk => ?_⟩
+      TwoThin.mem_normalizer_pPrimeCoreOf (H.hS.A_norm H.haA).2, fun k hk => ?_⟩
     have h := (H.hS.commute a H.hS.u_mem k hk).2
     have hinv : ⁅k, a⁆ = ⁅a, k⁆⁻¹ := (commutatorElement_inv a k).symm
     rw [hinv]

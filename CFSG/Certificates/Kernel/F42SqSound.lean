@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.F42Sq
 public import CFSG.LocalAnalysis.EvenSmallLie.FFourTwo.PcGroup
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -13,15 +14,6 @@ open CFSG.KC.Enum
 @[expose] noncomputable def arrOf (P n : ℕ) : Array ℕ := Array.ofFn (n := n) fun i => fldW P 22 i
 
 @[expose] noncomputable def dOf (L D n p : ℕ) : ℕ := fldW D 8 ((arrOf L n).toList.idxOf p)
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = if c then t else e := by
-  cases c <;> rfl
-
-theorem ofFn_eq_map_range (n : ℕ) (f : ℕ → ℕ) :
-    List.ofFn (n := n) (fun i => f i) = (List.range n).map f :=
-  List.ext_getElem (by simp) fun i h1 h2 => by simp
 
 @[expose] noncomputable def cand (k A c : ℕ) : ℕ := fldW A 22 (c / 2) + c % 2 * 2 ^ k
 
@@ -54,7 +46,7 @@ theorem evenOK_spec {B Q RB wB c x r : ℕ} (h : evenOK B Q RB wB c x r = true) 
     rw [Nat.shiftRight_eq_div_pow, pow_one]
   have e2 : Nat.land r 1 = r % 2 := Nat.and_one_is_mod r
   unfold evenOK at h
-  simp only [strictB_eq, bIf_eq, e1, e2] at h
+  simp only [C690.gcSB, KS.ON.bIfE, e1, e2] at h
   constructor
   · intro hp
     have hb : Nat.beq (r % 2) 0 = true := Nat.beq_eq_true_eq _ _ ▸ hp
@@ -74,7 +66,7 @@ theorem oddOK_spec {k B Q RB wB c q v : ℕ} (h : oddOK k B Q RB wB c q v = true
     change v >>> (k + 1) = _
     rw [Nat.shiftRight_eq_div_pow]
   unfold oddOK at h
-  simp only [strictB_eq, bIf_eq, e1] at h
+  simp only [C690.gcSB, KS.ON.bIfE, e1] at h
   constructor
   · intro hp
     have hb : Nat.beq (Nat.mod v (Nat.pow 2 (Nat.succ k))) 0 = true := Nat.beq_eq_true_eq _ _ ▸ hp
@@ -98,7 +90,7 @@ theorem stepOK_spec {k A R wR B Q RB wB c : ℕ}
     rw [Nat.shiftRight_eq_div_pow, pow_one]
   have e2 : Nat.land c 1 = c % 2 := Nat.and_one_is_mod c
   unfold stepOK at h
-  simp only [strictB_eq, hs, e2] at h
+  simp only [C690.gcSB, hs, e2] at h
   rcases Nat.mod_two_eq_zero_or_one c with hc | hc
   · rw [hc] at h
     change evenOK B Q RB wB c (fldW A 22 (c / 2)) (fldW R wR (c / 2)) = true at h
@@ -215,7 +207,7 @@ theorem bfs_sound {L S D M Pt n : ℕ} (hnd : (arrOf L n).toList.Nodup)
   unfold bfsChk at h
   have hS' : Nat.beq (fldW S 3 i) 0 = true := by rw [hS]; rfl
   have hp' : Nat.beq (fldW L 22 i) 0 = false := beq_false_of_ne hp
-  simp only [strictB_eq, hS', hp'] at h
+  simp only [C690.gcSB, hS', hp'] at h
   cases hr : isRep (fldW L 22 i)
   · right
     simp only [hr, CFSG.KS.bAnd_iff, hnot] at h

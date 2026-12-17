@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelActs
 public import CFSG.LocalAnalysis.StandardType.GGE6DepCorootDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelActs
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelDefs
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -13,13 +17,7 @@ open CFSG CFSG.Assembly
 
 variable {G : Type} [Group G] {Bs : Subgroup G}
 
-private lemma zmod_two_mul : ∀ c : ZMod 3, (2 : ZMod 3) * c = -c := by
-  decide +kernel
-
-private lemma zmod_neg_one_mul : ∀ c : ZMod 3, (-1 : ZMod 3) * c = -c := by
-  decide +kernel
-
-private lemma zmod_refl_aux : ∀ a c d : ZMod 3, a - (2 * c) * d = a + c * d := by
+public lemma zmod_refl_aux : ∀ a c d : ZMod 3, a - (2 * c) * d = a + c * d := by
   decide +kernel
 
 private lemma zmod_add_neg_mul_one : ∀ a : ZMod 3, a + (-a) * 1 = 0 := by
@@ -28,16 +26,10 @@ private lemma zmod_add_neg_mul_one : ∀ a : ZMod 3, a + (-a) * 1 = 0 := by
 private lemma zmod_add_smul_cancel : ∀ a t d : ZMod 3, (a + (-t) * d) + t * d = a := by
   decide +kernel
 
-private lemma zmod_mul_neg_one : ∀ k : ZMod 3, k * -1 = -k := by
-  decide +kernel
-
 private lemma zmod_smul_natCast_val : ∀ a x : ZMod 3, a • x = (a.val : ℕ) • x := by
   decide +kernel
 
-private lemma reflNorm_mul : ∀ v : Vec6, norm6 v = 1 → reflNorm v * reflNorm v = 1 := by
-  decide +kernel
-
-private lemma reflNorm_mulVec (u v : Vec6) :
+public lemma reflNorm_mulVec (u v : Vec6) :
     (reflNorm v).mulVec u = u + bil6 u v • v := by
   simp only [reflNorm, reflMat, bil6, Matrix.sub_mulVec, Matrix.one_mulVec,
     Matrix.vecMulVec_mulVec, op_smul_eq_smul]
@@ -46,25 +38,13 @@ private lemma reflNorm_mulVec (u v : Vec6) :
   simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   exact zmod_refl_aux (u i) (u ⬝ᵥ Matrix.mulVec gram6 v) (v i)
 
-private lemma bil6_add_left (u₁ u₂ w : Vec6) :
-    bil6 (u₁ + u₂) w = bil6 u₁ w + bil6 u₂ w := by
-  simp only [bil6, add_dotProduct]
-
-private lemma bil6_smul_left (a : ZMod 3) (u w : Vec6) :
-    bil6 (a • u) w = a * bil6 u w := by
-  simp only [bil6, smul_dotProduct, smul_eq_mul]
-
-private lemma bil6_smul_right (b : ZMod 3) (u w : Vec6) :
-    bil6 u (b • w) = b * bil6 u w := by
-  simp only [bil6, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
-
 private lemma neg_eq_neg_one_smul (w : Vec6) : -w = (-1 : ZMod 3) • w := by
   funext i
   simp only [Pi.neg_apply, Pi.smul_apply, smul_eq_mul]
-  rw [zmod_neg_one_mul]
+  rw [CFSG.zmod_neg_one_mul]
 
 private lemma bil6_neg_right (u w : Vec6) : bil6 u (-w) = -bil6 u w := by
-  rw [neg_eq_neg_one_smul w, bil6_smul_right, zmod_neg_one_mul]
+  rw [neg_eq_neg_one_smul w, bil6_smul_right, CFSG.zmod_neg_one_mul]
 
 private lemma bil6_smul_smul (a b : ZMod 3) (u w : Vec6) :
     bil6 (a • u) (b • w) = a * b * bil6 u w := by
@@ -136,29 +116,9 @@ private lemma zmod_add_eq_self : ∀ a k : ZMod 3, a + k = a → k = 0 := by
 private lemma zmod_neg_add_neg : ∀ a k : ZMod 3, -a + -k = a → k = a := by
   decide +kernel
 
-private lemma ActsAs_injective {ι : Additive ↥Bs ≃+ Vec6} {φ ψ : MulAut ↥Bs} {g : Mat6}
-    (h₁ : ActsAs ι φ g) (h₂ : ActsAs ι ψ g) : φ = ψ := by
-  refine MulEquiv.ext fun b => ?_
-  first
-    | (apply Additive.ofMul.injective; apply ι.injective; rw [h₁ b, h₂ b])
-
-private lemma card_fixed_actsAs {ι : Additive ↥Bs ≃+ Vec6} {φ : MulAut ↥Bs} {g : Mat6}
-    (h : ActsAs ι φ g) :
-    Nat.card {b : ↥Bs // φ b = b} = Nat.card {u : Vec6 // g.mulVec u = u} := by
-  refine Nat.card_congr (Equiv.subtypeEquiv (Additive.ofMul.trans ι.toEquiv) fun b => ?_)
-  show φ b = b ↔ g.mulVec (ι (Additive.ofMul b)) = ι (Additive.ofMul b)
-  exact ⟨fun hb => (h b).symm.trans (congrArg (fun x => ι (Additive.ofMul x)) hb),
-    fun hb => Additive.ofMul.injective (ι.injective ((h b).trans hb))⟩
-
 private lemma natCard_bs {ι : Additive ↥Bs ≃+ Vec6} : Nat.card ↥Bs = 729 := by
   rw [Nat.card_congr (Additive.ofMul.trans ι.toEquiv), Nat.card_eq_fintype_card]
   decide +kernel
-
-private lemma isometry_bil6 {T : Mat6} (hiso : T.transpose * gram6 * T = gram6) (u w : Vec6) :
-    bil6 (T.mulVec u) (T.mulVec w) = bil6 u w := by
-  simp only [bil6]
-  rw [Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec,
-    ← Matrix.mul_assoc, hiso, ← Matrix.dotProduct_mulVec]
 
 theorem actsAs_reflNorm {ι : Additive ↥Bs ≃+ Vec6} {φ : MulAut ↥Bs} {v : Vec6}
     (hv : norm6 v = 1) (h : ActsAs ι φ (reflNorm v)) :
@@ -170,7 +130,7 @@ theorem actsAs_reflNorm {ι : Additive ↥Bs ≃+ Vec6} {φ : MulAut ↥Bs} {v :
     have hsq : φ * φ = 1 := ActsAs_injective (h.mul h) h_one
     simpa [pow_two] using hsq
   refine ⟨⟨hφsq, ?_⟩, ?_⟩
-  · have hfixed := card_fixed_actsAs h
+  · have hfixed := actsAs_card_fixed h
     have h243 : Nat.card {u : Vec6 // (reflNorm v).mulVec u = u} = 243 := by
       rw [Nat.card_eq_fintype_card]
       exact reflNorm_fixed_card v hv
@@ -266,7 +226,7 @@ theorem actsAs_eq_reflNorm {ι : Additive ↥Bs ≃+ Vec6} {φ : MulAut ↥Bs} {
       show (2 : ZMod 3) • v = -v
       funext i
       simp only [Pi.smul_apply, Pi.neg_apply, smul_eq_mul]
-      rw [zmod_two_mul]
+      rw [two_mul_eq_neg]
     have hku_eq : ∀ u : Vec6, T.mulVec u = u + bil6 u v • v := by
       intro u
       obtain ⟨ku, hku⟩ := key u

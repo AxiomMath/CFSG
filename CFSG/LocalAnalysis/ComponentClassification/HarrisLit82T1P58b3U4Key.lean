@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3BX
+import CFSG.Walter.W67.W1Prop24B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -130,9 +132,9 @@ theorem false_of_two_sl_central {X : Type} [Group X] [Finite X] {K : Type} [Fiel
     · exact hZ₁ y (hJC hy)
     · exact hZ₂ y (hJC hy)
   set O := pPrimeCore 2 ↥J with hO
-  have hOodd : Odd (Nat.card O) := F3L57.odd_card_pPrimeCore ↥J
+  have hOodd : Odd (Nat.card O) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥J
   have hinv : ∀ w : ↥J, w * w = 1 → w ∈ O → w = 1 := fun w hw hwO =>
-    F3L57.eq_one_of_pow_two_pow_of_mem (k := 1) hOodd hwO (by rw [pow_one, pow_two, hw])
+    eq_one_of_two_elem (a := 1) hOodd hwO (by rw [pow_one, pow_two, hw])
   set cJ : ↥J := ⟨c, hcJ⟩ with hcJdef
   set uJ : ↥J := ⟨u, huJ⟩ with huJdef
   have hcJ2 : cJ * cJ = 1 := Subtype.ext hc2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderModule
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,11 +26,6 @@ theorem conj_mem_of_mem_normalizer {H : Subgroup X} {g : X}
     (hg : g ∈ Subgroup.normalizer (H : Set X)) {h : X} (hh : h ∈ H) : g * h * g⁻¹ ∈ H :=
   (Subgroup.mem_normalizer_iff.1 hg h).1 hh
 
-theorem conj_inv_mem_of_mem_normalizer {H : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (H : Set X)) {h : X} (hh : h ∈ H) : g⁻¹ * h * g ∈ H := by
-  have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) h).1 hh
-  simpa using this
-
 theorem mem_fixSub_map_iff (ρ : X →* (V ≃ₗ[k] V)) {H : Subgroup X} {g : X}
     (hg : g ∈ Subgroup.normalizer (H : Set X)) (x : V) :
     ρ g x ∈ fixSub ρ H ↔ x ∈ fixSub ρ H := by
@@ -43,7 +39,7 @@ theorem mem_fixSub_map_iff (ρ : X →* (V ≃ₗ[k] V)) {H : Subgroup X} {g : X
       _ = ρ g⁻¹ (ρ g x) := by rw [h1]
       _ = x := ρ_inv_apply ρ g x
   · intro hx h hh
-    have h1 := hx (g⁻¹ * h * g) (conj_inv_mem_of_mem_normalizer hg hh)
+    have h1 := hx (g⁻¹ * h * g) (Quasithin.Asc94.conj_mem_of_normalizer hg hh)
     calc ρ h (ρ g x) = ρ g (ρ (g⁻¹ * h * g) x) := by
           rw [← ρ_mul_apply, ← ρ_mul_apply]; congr 1; group
       _ = ρ g x := by rw [h1]
@@ -63,7 +59,7 @@ theorem isInvariant_map {ρ : X →* (V ≃ₗ[k] V)} {H : Subgroup X} {U : Subm
     (hU : Offender.IsInvariant ρ H U) {g : X} (hg : g ∈ Subgroup.normalizer (H : Set X)) :
     Offender.IsInvariant ρ H (U.map (ρ g : V →ₗ[k] V)) := by
   rintro h hh _ ⟨u, hu, rfl⟩
-  refine ⟨ρ (g⁻¹ * h * g) u, hU _ (conj_inv_mem_of_mem_normalizer hg hh) u hu, ?_⟩
+  refine ⟨ρ (g⁻¹ * h * g) u, hU _ (Quasithin.Asc94.conj_mem_of_normalizer hg hh) u hu, ?_⟩
   show ρ g (ρ (g⁻¹ * h * g) u) = ρ h (ρ g u)
   rw [← ρ_mul_apply, ← ρ_mul_apply]; congr 1; group
 
@@ -123,7 +119,7 @@ theorem commSub_map {ρ : X →* (V ≃ₗ[k] V)} {H : Subgroup X} {g : X}
   refine le_antisymm ?_ ?_
   · rw [commSub_le_iff]
     rintro h hh _ ⟨u, hu, rfl⟩
-    refine ⟨ρ (g⁻¹ * h * g) u - u, mem_commSub_of (conj_inv_mem_of_mem_normalizer hg hh) hu, ?_⟩
+    refine ⟨ρ (g⁻¹ * h * g) u - u, mem_commSub_of (Quasithin.Asc94.conj_mem_of_normalizer hg hh) hu, ?_⟩
     show ρ g (ρ (g⁻¹ * h * g) u - u) = ρ h (ρ g u) - ρ g u
     rw [map_sub, ← ρ_mul_apply, ← ρ_mul_apply]
     congr 2; group

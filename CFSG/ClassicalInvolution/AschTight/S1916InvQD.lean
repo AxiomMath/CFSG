@@ -194,7 +194,7 @@ theorem exists_involution_of_not_le [IsSimpleGroup G] (h11b : C19_11bTmp p f)
       rwa [mul_inv_cancel_left] at this
   have hcR : ∀ r ∈ (S : Subgroup G) ⊓ K, c * r = r * c := fun r hr =>
     (sd_commute_R_Q hd r hr c hcSY).symm
-  have hcX : c ∈ sec19X K z := sec19Y_le_sec19X K z hcSY.2
+  have hcX : c ∈ sec19X K z := Hall196.sec19Y_le_sec19X K z hcSY.2
   have hθcR := hcentR c hcR s hsS
   have hzU : IsUniqueInvolution (K ⊓ W) z :=
     ⟨⟨hI.mem, hzW⟩, hI.ne_one, hI.sq, fun y hy hy2 => hI.unique y hy.1 hy2⟩

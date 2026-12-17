@@ -50,21 +50,6 @@ theorem mulAut_mem_range_conj_E78
     exact Subsingleton.elim _ _
   rwa [hker] at this
 
-theorem mulAut_mem_range_conj_of_equiv {C₀ C₁ : Type*} [Group C₀] [Group C₁] (e : C₀ ≃* C₁)
-    (h : ∀ α : MulAut C₁, α ∈ (MulAut.conj : C₁ →* MulAut C₁).range) (α : MulAut C₀) :
-    α ∈ (MulAut.conj : C₀ →* MulAut C₀).range := by
-  obtain ⟨g, hg⟩ := h (e.symm.trans (α.trans e))
-  refine ⟨e.symm g, ?_⟩
-  ext y
-  have h1 : (MulAut.conj g) (e y) = e (α y) := by
-    have := congrArg (fun β : MulAut C₁ => β (e y)) hg
-    simpa using this
-  have h2 : α y = e.symm ((MulAut.conj g) (e y)) := by
-    rw [h1]
-    simp
-  rw [h2]
-  simp [MulAut.conj_apply]
-
 theorem conj_injective_of_equiv {C₀ C₁ : Type*} [Group C₀] [Group C₁] (e : C₀ ≃* C₁)
     (hZ : Subgroup.center C₁ = ⊥) :
     Function.Injective (MulAut.conj : C₀ →* MulAut C₀) := by

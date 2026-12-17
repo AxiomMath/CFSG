@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.L2Aut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,20 +12,6 @@ open scoped MatrixGroups
 open CFSG.Open
 
 section Involution
-
-theorem exists_fixedPoint_of_involutive_of_odd {α : Type*} [Finite α] {f : α → α}
-    (hf : Function.Involutive f) (hodd : Odd (Nat.card α)) : ∃ x, f x = x := by
-  have := Fintype.ofFinite α
-  let σ : Equiv.Perm α := hf.toPerm f
-  have hσ : σ ^ 2 ^ 1 = 1 := by
-    rw [pow_one, pow_two]
-    ext x
-    exact hf x
-  have h2 : ¬ 2 ∣ Fintype.card α := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hodd.not_two_dvd_nat
-  obtain ⟨x, hx⟩ := Equiv.Perm.exists_fixed_point_of_prime (p := 2) (n := 1) h2 hσ
-  exact ⟨x, hx⟩
 
 theorem exists_fixed_ne_one_of_involution {G : Type*} [Group G] [Finite G] {W : Subgroup G}
     (hW : W ≠ ⊥) (hWp : IsPGroup 2 W) {a : G} (haa : a * a = 1)
@@ -58,7 +46,7 @@ theorem exists_fixed_ne_one_of_involution {G : Type*} [Group G] [Finite G] {W : 
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn0
     have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
     exact ⟨2 ^ m - 1, by rw [pow_succ]; omega⟩
-  obtain ⟨w, hw⟩ := exists_fixedPoint_of_involutive_of_odd hf hodd
+  obtain ⟨w, hw⟩ := exists_fixed_of_involutive hf hodd
   exact ⟨(w.1 : G), w.1.2, fun h1 => w.2 (Subtype.ext h1), congrArg (fun z => (z.1.1 : G)) hw⟩
 
 end Involution
@@ -89,7 +77,7 @@ theorem sl2_exists_utriElt_of_unique_fixed (ψ : SL(2, F) ≃* SL(2, F)) (hψ : 
     exact utriElt_ne_one one_ne_zero this
   obtain ⟨μ, c, hgc⟩ : ∃ (μ : F) (c : Fˣ), g = utriElt μ * torusElt c := by
     have h10 : g 1 0 = 0 := hgB
-    have hd := sl2_det g
+    have hd := det_two g
     have ha0 : g 0 0 ≠ 0 := by
       intro h0
       rw [h0, h10] at hd
@@ -98,7 +86,7 @@ theorem sl2_exists_utriElt_of_unique_fixed (ψ : SL(2, F) ≃* SL(2, F)) (hψ : 
     have e11 : (g 0 0)⁻¹ = g 1 1 :=
       inv_eq_of_mul_eq_one_right (by linear_combination hd + g 0 1 * h10)
     refine ⟨g 0 0 * g 0 1, Units.mk0 (g 0 0) ha0, ?_⟩
-    apply sl2_ext
+    apply SL_ext_entries
     all_goals sl2_simp
     all_goals simp only [Units.val_mk0, Units.val_inv_eq_inv_val]
     · ring
@@ -128,7 +116,7 @@ theorem sl2_exists_utriElt_of_unique_fixed (ψ : SL(2, F) ≃* SL(2, F)) (hψ : 
       rw [e1]
       exact conj_mem_conjSubgroup _ (conj_torusElt_mem_ltri (ltriElt_mem_ltri _))
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [card_conjSubgroup, Subgroup.card_map_of_injective ψ.injective]
+    rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, Subgroup.card_map_of_injective ψ.injective]
   have hP : ∀ x : F, (conjSubgroup (utriElt x) (ltri F)).map ψ.toMonoidHom =
       conjSubgroup (utriElt ((c : F) ^ 2 * σ x + μ)) (ltri F) := by
     intro x
@@ -220,7 +208,7 @@ theorem exists_fixed_sylow_of_involutive {Q : Type*} [Group Q] [Finite Q] (φ : 
     rw [this, Subgroup.map_id]
   have hodd : Odd (Nat.card (Sylow 2 Q)) :=
     Nat.odd_iff.2 (by simpa [Nat.ModEq] using card_sylow_modEq_one 2 Q)
-  obtain ⟨P, hP⟩ := exists_fixedPoint_of_involutive_of_odd hΦ hodd
+  obtain ⟨P, hP⟩ := exists_fixed_of_involutive hΦ hodd
   exact ⟨P, congrArg (fun P : Sylow 2 Q => (P : Subgroup Q)) hP⟩
 
 theorem IsL2Pair.exists_involution_of_unique_fixed {Q : Type} [Group Q] {S : Subgroup Q} {q : ℕ}

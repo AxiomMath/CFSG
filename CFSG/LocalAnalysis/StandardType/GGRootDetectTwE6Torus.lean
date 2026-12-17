@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRootDetectExcE6
 public import CFSG.LieType.Steinberg.TwistedE6.Local
 public import CFSG.LieType.Steinberg.TwistedE6.Datum
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,10 +24,6 @@ theorem toWeight_rho (γ : Fin (Tag.rank .E6) → ℤ) (j : Fin (Tag.rank .E6)) 
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [show Tag.E6.cartan (rhoPerm j) (rhoPerm x) = Tag.E6.cartan j x from
     TwistTag.cartan_perm .E6 j x]
-
-theorem rhoPerm_rhoPerm (j : Fin (Tag.rank .E6)) : rhoPerm (rhoPerm j) = j := by
-  revert j
-  decide
 
 theorem e6Root_twTorus : ∀ k : Fin 72,
     (rho (C2E6Std.e6Root k) = C2E6Std.e6Root k → ∃ j : Fin (Tag.rank .E6), rhoPerm j = j ∧
@@ -56,23 +53,6 @@ theorem rootChar_rho {K : Type} [Field K] (θ : K →+* K) (b : Fin (Tag.rank .E
   rw [← Equiv.prod_comp rhoPerm]
   simp only [Equiv.symm_apply_apply, hb]
 
-theorem mem_normalizer_sup {G : Type*} [Group G] {A B : Subgroup G} {h : G}
-    (hA : h ∈ Subgroup.normalizer (A : Set G)) (hB : h ∈ Subgroup.normalizer (B : Set G)) :
-    h ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ x : G, x ∈ Subgroup.normalizer (A : Set G) →
-      x ∈ Subgroup.normalizer (B : Set G) → ∀ g ∈ A ⊔ B, x * g * x⁻¹ ∈ A ⊔ B := by
-    intro x hxA hxB g hg
-    have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj x).toMonoidHom := by
-      refine sup_le (fun y hy => ?_) (fun y hy => ?_)
-      · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hxA y).mp hy)
-      · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hxB y).mp hy)
-    exact hle hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨key h hA hB g, fun hg => ?_⟩
-  have := key h⁻¹ (inv_mem hA) (inv_mem hB) _ hg
-  simpa [mul_assoc] using this
-
 section Torus
 
 
@@ -88,7 +68,7 @@ theorem mem_ggTorus_twisted {K : Type} [Field K] (θ : K →+* K) {h : fixedGrou
     intro γ hγ
     simp only [ggTorus, Subgroup.mem_iInf] at hh
     exact hh γ ((e6Data_valid.mem_minDatum_roots isFiniteType_cartan_E6 K).mpr hγ)
-  have hS := mem_normalizer_sup (hn _ hα) (hn _ (isRoot_rho hα))
+  have hS := mem_normalizer_sup' (hn _ hα) (hn _ (isRoot_rho hα))
   rw [Subgroup.mem_normalizer_iff]
   intro g
   change g ∈ twistedRootGroup K θ β ↔ h * g * h⁻¹ ∈ twistedRootGroup K θ β
@@ -134,10 +114,10 @@ theorem exists_twistedTorus {K : Type} [Field K] (θ : K →+* K) (hθ : ∀ c, 
     set t : Kˣ := rootChar b α₀ ^ ε with ht
     set t' : Kˣ := Units.map (θ : K →* K) t with ht'
     have hmem : e6Data_valid.hm K j t * e6Data_valid.hm K (rhoPerm j) t' ∈ fixedGroup K θ := by
-      rw [mem_fixedGroup, map_mul, sigma_hm, sigma_hm, rhoPerm_rhoPerm, ht', hθθ]
+      rw [mem_fixedGroup, map_mul, sigma_hm, sigma_hm, TwistedE6.rhoPerm_apply_rhoPerm, ht', hθθ]
       exact (hm_commute _ _ _ _).eq
     have hw1 : MinData.toWeight (rho α₀) j = 0 := by
-      rw [← rhoPerm_rhoPerm j, toWeight_rho, hw0]
+      rw [← TwistedE6.rhoPerm_apply_rhoPerm j, toWeight_rho, hw0]
     have hw2 : MinData.toWeight (rho α₀) (rhoPerm j) = ε := toWeight_rho α₀ j
     have hconj : ∀ γ, IsRoot .E6 γ → ∀ c,
         e6Data_valid.hm K j t * e6Data_valid.hm K (rhoPerm j) t' * e6Data_valid.xm K γ c *
@@ -183,7 +163,7 @@ theorem e6Isogeny_conj_of_xm {K : Type} [Field K] [Finite K] (b : Fin (Tag.rank 
             (rootDiagUnit .E6 b)⁻¹
     rw [hact, e6Isogeny_xm K hγ, e6Isogeny_xm K hγ, yPar, yPar, xPar_of_isRoot hγ,
       xPar_of_isRoot hγ, RootOperatorFamily.coe_eltElement, RootOperatorFamily.coe_eltElement,
-      RootDetectExc.rootDiagUnit_conj_eltUnit]
+      LieType.SeitzGeneration.ExcHigh.rootDiagUnit_conj_rootElt]
     congr 1
     ring
   intro g hg

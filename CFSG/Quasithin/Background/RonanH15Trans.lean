@@ -32,8 +32,8 @@ theorem exists_maps_three {a b j : Fin 24} (hab : a ≠ b)
 
 theorem exists_mem_stab_maps {a j j' : Fin 24} (hja : j ≠ a)
     (hj'a : j' ≠ a) : ∃ g ∈ AutPerm ⊓ stab a, g j = j' := by
-  obtain ⟨p, hp, p0, p1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a j (Ne.symm hja)
-  obtain ⟨q, hq, q0, q1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a j' (Ne.symm hj'a)
+  obtain ⟨p, hp, p0, p1⟩ := Monster.Schur.autPerm_maps_two' a j (Ne.symm hja)
+  obtain ⟨q, hq, q0, q1⟩ := Monster.Schur.autPerm_maps_two' a j' (Ne.symm hj'a)
   have hpa : p⁻¹ a = 0 := by rw [← p0]; exact Equiv.symm_apply_apply p 0
   have hpj : p⁻¹ j = 1 := by rw [← p1]; exact Equiv.symm_apply_apply p 1
   refine ⟨q * p⁻¹, Subgroup.mem_inf.2 ⟨AutPerm.mul_mem hq (AutPerm.inv_mem hp), ?_⟩, ?_⟩

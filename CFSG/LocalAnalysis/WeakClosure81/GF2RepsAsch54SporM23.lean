@@ -65,15 +65,12 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate4075
 public import Certificates.Certificate7118
 public import Certificates.Certificate7123
 public import Certificates.Certificate8033
-public import Certificates.Certificate9121
 public import Certificates.Certificate9214
 
 import CFSG.Blueprint.NativeSporadic

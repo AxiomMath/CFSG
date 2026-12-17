@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Mod
 public import CFSG.LocalAnalysis.ComponentInitial.FixedComponentCorrespondence
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Lift
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -13,15 +14,6 @@ open CFSG Subgroup
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.CatalogueBOrthogonalLinearFixed
 open CFSG.ComponentClassification.CatalogueBOrthogonalScalarSquare
-
-theorem map_symm_map {A B : Type*} [Group A] [Group B] (e : A ≃* B) (S : Subgroup B) :
-    (S.map e.symm.toMonoidHom).map e.toMonoidHom = S := by
-  ext x
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    simpa using hy
-  · intro hx
-    exact ⟨e.symm x, ⟨x, hx, rfl⟩, by simp⟩
 
 theorem finite_linearEquiv {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] : Finite (V ≃ₗ[K] V) := by
@@ -79,7 +71,7 @@ theorem epsT_down [Finite T] (M' : Subgroup T) (hM' : IsPComponent 2 M') :
     exact h1
   · have h2 : epsT D ι = e.toMonoidHom.comp (FN D).subtype := rfl
     rw [h2, ← map_map, map_subgroupOf_eq_of_le hle]
-    exact map_symm_map e M'
+    exact map_symm_map' e M'
 
 theorem corr_down [Finite T] (L : Subgroup H) (hLC : L ≤ centralizer ({t} : Set H))
     (hLG : L ≤ G) (hL : IsPComponent 2 (L.subgroupOf (centralizer ({t} : Set H)))) :

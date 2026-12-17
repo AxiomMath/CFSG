@@ -20,25 +20,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
-omit [Finite G] in
-private theorem conj_eq_of_mem_zpowers_z {x y : G} (hx : x ∈ H z) (hy : y ∈ Subgroup.zpowers z) :
-    x * y * x⁻¹ = y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hc : Commute x z := Subgroup.mem_centralizer_singleton_iff.mp hx
-  rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-
-omit [Finite G] in
-private theorem commutatorElement_mul_left' (x y w : G) :
-    ⁅x * y, w⁆ = x * ⁅y, w⁆ * x⁻¹ * ⁅x, w⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-omit [Finite G] in
-private theorem commutatorElement_mul_right' (k a b : G) :
-    ⁅k, a * b⁆ = ⁅k, a⁆ * (a * ⁅k, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 private structure CaseIData (z : G) (σ : G) (J₀ J₁ : Subgroup G) : Prop where
   hyp : Tim79a.ParrottHypA1 z
   σ_mem : σ ∈ H z
@@ -117,7 +98,7 @@ private theorem eq_inf_centralizer (d : CaseIData z σ J₀ J₁) :
 
 private theorem card₁ (d : CaseIData z σ J₀ J₁) : Nat.card J₁ = 128 := by
   have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute J₀ J₁ d.comm).1
-  rw [d.sup, d.inf, card_J_A1 d.hyp, Nat.card_zpowers, d.orderOf_z, d.card₀] at h
+  rw [d.sup, d.inf, Tim79a.ParrottHypA1.card_J d.hyp, Nat.card_zpowers, d.orderOf_z, d.card₀] at h
   omega
 
 private theorem conj_mem₁ (d : CaseIData z σ J₀ J₁) {g x : G} (hg : g ∈ H z) (hx : x ∈ J₁) :
@@ -354,8 +335,8 @@ private theorem card_H_A1 (h : Tim79a.ParrottHypA1 z) :
     Nat.card (H z) = 2 ^ 15 * 405 := by
   have hq := Subgroup.card_eq_card_quotient_mul_card_subgroup ((J z).subgroupOf (H z))
   rw [Nat.card_congr (QuotientDataPSp.toQP45 (quotientDataA1 h)).toEquiv,
-    CFSG.HardMathSupport.Dickson.I271.card_QP45_eq,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (J_le_H (z := z))).toEquiv, card_J_A1 h] at hq
+    OddStandard.SmallF3.Omega.card_QP45,
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (J_le_H (z := z))).toEquiv, Tim79a.ParrottHypA1.card_J h] at hq
   rw [hq]
   norm_num
 
@@ -382,7 +363,7 @@ private theorem two_pow_nine_le_card_sylow
       Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 405)]
   rw [h405] at hfac
-  simp only [Finsupp.coe_add, Pi.add_apply] at hfac
+  simp only [FunLike.coe_add, Pi.add_apply] at hfac
   have hn6 : (C.relIndex (H z)).factorization 2 ≤ 6 := by
     by_contra hlt
     push Not at hlt
@@ -398,13 +379,13 @@ private theorem card_inf_centralizer_le (h : Tim79a.ParrottHypA1 z) {j : G}
     (hjc : ¬ J z ≤ Subgroup.centralizer ({j} : Set G)) :
     Nat.card (J z ⊓ Subgroup.centralizer ({j} : Set G) : Subgroup G) ≤ 2 ^ 8 := by
   have hdvd : Nat.card (J z ⊓ Subgroup.centralizer ({j} : Set G) : Subgroup G) ∣ 2 ^ 9 :=
-    card_J_A1 h ▸ Subgroup.card_dvd_of_le inf_le_left
+    Tim79a.ParrottHypA1.card_J h ▸ Subgroup.card_dvd_of_le inf_le_left
   obtain ⟨k, hk9, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   have hk8 : k ≠ 9 := by
     rintro rfl
     apply hjc
     have heq : J z ⊓ Subgroup.centralizer ({j} : Set G) = J z :=
-      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hk, card_J_A1 h])
+      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hk, Tim79a.ParrottHypA1.card_J h])
     rw [← heq]
     exact inf_le_right
   rw [hk]
@@ -513,7 +494,7 @@ private theorem z_mem_secondDerived
     (hK : IsSylowOf 2 K (H z ⊓ Subgroup.centralizer ({j} : Set G))) :
     z ∈ ⁅K, ⁅K, K⁆⁆ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJp : IsPGroup 2 (J z) := IsPGroup.of_card (n := 9) (card_J_A1 d.hyp)
+  have hJp : IsPGroup 2 (J z) := IsPGroup.of_card (n := 9) (Tim79a.ParrottHypA1.card_J d.hyp)
   have hCJK : J z ⊓ Subgroup.centralizer ({j} : Set G) ≤ K := by
     refine CFSG.GroupTheory.le_isSylowOf_of_isPGroup_of_le_normalizer hK
       (inf_le_inf_right _ J_le_H) ?_ (hJp.to_le inf_le_left)
@@ -541,9 +522,9 @@ private theorem z_mem_secondDerived
       have hca : a * ⁅k, b⁆ * a⁻¹ = ⁅k, b⁆ := by
         rw [d.comm a ha _ hkbJ₁, mul_inv_cancel_right]
       refine ⟨a * b, Subgroup.mem_inf.mpr ⟨(J z).mul_mem haJ (d.J₁_le hb), habj⟩, ?_, ?_⟩
-      · rw [commutatorElement_mul_right', hca]
+      · rw [cmE_mul_right, hca]
         exact J₁.mul_mem (d.zpowers_le₁ hka) hkbJ₁
-      · rw [commutatorElement_mul_right', hca]
+      · rw [cmE_mul_right, hca]
         intro hmem
         apply hkb
         have := Subgroup.mul_mem _ (Subgroup.inv_mem _ hka) hmem
@@ -570,7 +551,7 @@ private theorem no_conj_z_eq
   have hZ := d.z_mem_secondDerived D hj hj1 hK
   have hder := d.derived_inf_J_le D
   have hz2 := d.orderOf_z
-  have hJp : IsPGroup 2 (J z) := IsPGroup.of_card (n := 9) (card_J_A1 d.hyp)
+  have hJp : IsPGroup 2 (J z) := IsPGroup.of_card (n := 9) (Tim79a.ParrottHypA1.card_J d.hyp)
   have hjz : j ∉ Subgroup.zpowers z := fun hjz => hj1 (d.zpowers_le₁ hjz)
   have hjzc : Commute z j := (Subgroup.mem_centralizer_singleton_iff.mp (J_le_H hj)).symm
   have hzK : z ∈ K := by
@@ -688,7 +669,7 @@ private theorem caseIData_s1HP
       rw [← MonoidHom.mem_ker, ker_qHP]
       exact Subgroup.mem_subgroupOf.mpr hmem
     rw [qHP_s1HP] at h1
-    exact sigma1_ne_one (by simpa using congrArg Subtype.val h1)
+    exact CertificateChecks.Parrott946.Alg.sigma1_ne_one (by simpa using congrArg Subtype.val h1)
   J₀_eq := rfl
   sup := CJ_s1HP_sup_commutator_eq_J_A1 h
   inf := CJ_s1HP_inf_commutator_eq_A1 h

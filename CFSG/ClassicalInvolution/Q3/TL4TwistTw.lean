@@ -27,7 +27,7 @@ theorem tightTwistAllTwin_at {n : ℕ} (h : PhilipHall.Frame.Thm1RTwinLiftSetEBe
     rw [h1, orderOf_one] at this
     omega
   rcases h _ hlt _ _ _ B.quot.datum B.quot.cls.1 B.quot.cls.2.1
-      (PhilipHall.Frame.oddCore_eq_bot_of_fstar B.nonab) B.quot.hyp B.aEmpty B.quot.twin with
+      (classicalInvolutionOddCore_eq_bot_of_fstar B.nonab) B.quot.hyp B.aEmpty B.quot.twin with
     h1 | h2 | h3
   · exact absurd h1 (PhilipHall.Frame.not_tightInO2_of_fstar B.nonab ht1)
   · exact absurd (PhilipHall.QuaternionBridge.tightE4_of_exLie_quotient hN2 hNbot

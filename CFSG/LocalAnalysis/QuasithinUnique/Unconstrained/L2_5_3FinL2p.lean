@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinPair
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFacts
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,26 +17,11 @@ section Cent
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_involution_of_isPGroup {A : Subgroup G} (hA2 : IsPGroup 2 ↥A) (hA : A ≠ ⊥) :
-    ∃ t ∈ A, orderOf t = 2 := by
-  have hn : 1 < Nat.card ↥A :=
-    Finite.one_lt_card_iff_nontrivial.mpr ((Subgroup.nontrivial_iff_ne_bot A).mpr hA)
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hA2
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hm
-    omega
-  have hdvd : 2 ∣ Nat.card ↥A := by
-    rw [hm]
-    exact dvd_pow_self 2 hm0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  exact ⟨x, x.2, (Subgroup.orderOf_coe x).trans hx⟩
-
 theorem isPGroup_inf_centralizer_of_cent_two {K A : Subgroup G}
     (hcent : ∀ i : ↥K, orderOf i = 2 → IsPGroup 2 ↥(Subgroup.centralizer ({i} : Set ↥K)))
     (hAK : A ≤ K) (hA2 : IsPGroup 2 ↥A) (hA : A ≠ ⊥) :
     IsPGroup 2 ↥(K ⊓ Subgroup.centralizer (A : Set G)) := by
-  obtain ⟨t, htA, hto⟩ := exists_involution_of_isPGroup hA2 hA
+  obtain ⟨t, htA, hto⟩ := exists_orderOf_eq_two_of_isPGroup hA2 hA
   have hio : orderOf (⟨t, hAK htA⟩ : ↥K) = 2 := by
     rw [← hto]
     exact (Subgroup.orderOf_coe (⟨t, hAK htA⟩ : ↥K)).symm
@@ -70,7 +58,7 @@ theorem charTwo_inf_normalizer_of_l2p
     (hrad : pCoreOf 2 (conjJoin H K ⊓ Subgroup.normalizer (R : Set G)) = R) :
     CharTwo (conjJoin H K ⊓ Subgroup.normalizer (R : Set G)) := by
   have hdata : L2pData ↥K := l2pFacts ↥K hL2p
-  have hRK : ¬ R ≤ Subgroup.centralizer (K : Set G) := hcomp K hK (le_conjJoin_self H K)
+  have hRK : ¬ R ≤ Subgroup.centralizer (K : Set G) := hcomp K hK (Setup.Lift.PieceDel.self_le_conjJoin H K)
   have hRne : R ≠ ⊥ := fun h => hRK (h ▸ bot_le)
   rcases shape hs ht hinn hK with hD | ⟨s, hsS, -, hK', hcomm, hD⟩
   · rw [hD] at hRD hrad ⊢
@@ -81,9 +69,9 @@ theorem charTwo_inf_normalizer_of_l2p
     have hRK' : ¬ R ≤ Subgroup.centralizer (CFSG.conjugate K s : Set G) :=
       hcomp _ hK' hDK'
     have hc : ∀ a ∈ K, ∀ b ∈ CFSG.conjugate K s, a * b = b * a := fun a ha b hb =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+      commute_of_commutator_eq_bot hcomm ha hb
     have hKK' : ∀ x, x ∈ K → x ∈ CFSG.conjugate K s → x = 1 := fun x hxK hxK' =>
-      BenderBranch.eq_one_of_commute_of_simple hdata.simple hdata.nonabelian hxK fun w hw =>
+      linodd_eq_one_of_central hdata.simple hdata.nonabelian hxK fun w hw =>
         hc w hw x hxK'
     have e : ↥(CFSG.conjugate K s) ≃* ↥K :=
       (K.equivMapOfInjective (MulAut.conj s⁻¹).toMonoidHom (MulAut.conj s⁻¹).injective).symm

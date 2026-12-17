@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4SecIdE3S3TB
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE3S3N
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3ZB
 public import CFSG.ClassicalInvolution.Q3.TL4S289Exit
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -36,7 +37,7 @@ theorem fstar_quot_simple (hm : EdgelessMember3 R S t) (hE2 : ¬ TightInO2 t) :
     have h1 := TightDatum.center_genFittingFStar_le hm'.datum hcb hE2b
     rw [hZb, le_bot_iff] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ (genFittingFStar _).subtype_injective).mp h1
-  exact isSimpleGroup_of_quasisimple_of_center_eq_bot hq hZF
+  exact LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hq hZF
 
 theorem fstar_quot_le_map (hm : EdgelessMember3 R S t) (hE2 : ¬ TightInO2 t) {L : Subgroup Y}
     (hLn : L.Normal) (hLnz : ¬ L ≤ Subgroup.center Y) :
@@ -44,7 +45,7 @@ theorem fstar_quot_le_map (hm : EdgelessMember3 R S t) (hE2 : ¬ TightInO2 t) {L
   obtain ⟨hs, hnab⟩ := fstar_quot_simple hm hE2
   set N := genFittingFStar (Y ⧸ Subgroup.center Y) with hNdef
   set Lb := L.map (QuotientGroup.mk' (Subgroup.center Y)) with hLbdef
-  have hNn : N.Normal := genFittingFStar_normal _
+  have hNn : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal _
   have hLbn : Lb.Normal := hLn.map _ (QuotientGroup.mk'_surjective _)
   have hC : Subgroup.centralizer (N : Set (Y ⧸ Subgroup.center Y)) = ⊥ :=
     centralizer_genFittingFStar_eq_bot hnab
@@ -96,7 +97,7 @@ theorem false_of_twisted_quot (hm : EdgelessMember3 R S t) (hE2 : ¬ TightInO2 t
   have hFle := fstar_quot_le_map hm hE2 hLn hLnz
   set F : Subgroup Y := (genFittingFStar (Y ⧸ Subgroup.center Y)).comap
     (QuotientGroup.mk' (Subgroup.center Y)) with hF
-  have hFn : F.Normal := (genFittingFStar_normal _).comap _
+  have hFn : F.Normal := (Quasithin.G11.SzG11S.B5b.fstar_normal _).comap _
   have hFLZ : F ≤ L ⊔ Subgroup.center Y := by
     have h1 := Subgroup.comap_mono (f := QuotientGroup.mk' (Subgroup.center Y)) hFle
     rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at h1
@@ -153,7 +154,7 @@ theorem secIdE3S3NoTwist_of (hL2 : TwKindL2) (hL3 : TwKindL3) (hU3 : TwKindU3)
       CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
     have hYs : IsSimpleGroup (Y ⧸ Subgroup.center Y) := e.isSimpleGroup
     have htop : genFittingFStar (Y ⧸ Subgroup.center Y) = ⊤ := by
-      have hFn : (genFittingFStar (Y ⧸ Subgroup.center Y)).Normal := genFittingFStar_normal _
+      have hFn : (genFittingFStar (Y ⧸ Subgroup.center Y)).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal _
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
           (genFittingFStar (Y ⧸ Subgroup.center Y)) with h | h
       · exfalso

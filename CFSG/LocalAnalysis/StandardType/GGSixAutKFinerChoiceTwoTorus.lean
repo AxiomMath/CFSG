@@ -83,22 +83,6 @@ theorem swap_comm_tor (hζ : ζ ^ 3 = 1) {i j : Fin F.s} (b : Bool) {f : Fin F.s
 
 end SpFrame
 
-theorem exists_perm_pair {s : ℕ} {z z' j j' : Fin s} (hz : z ≠ z') (hj : j ≠ j') :
-    ∃ π : Equiv.Perm (Fin s), π z = j ∧ π z' = j' := by
-  set a := Equiv.swap z j z' with ha
-  have haj : a ≠ j := by
-    intro h
-    have h1 : Equiv.swap z j a = Equiv.swap z j j := by rw [h]
-    rw [ha, Equiv.swap_apply_self, Equiv.swap_apply_right] at h1
-    exact hz h1.symm
-  refine ⟨(Equiv.swap z j).trans (Equiv.swap a j'), ?_, ?_⟩
-  · rw [Equiv.trans_apply, Equiv.swap_apply_left,
-      Equiv.swap_apply_of_ne_of_ne (Ne.symm haj) hj]
-  · rw [Equiv.trans_apply, ← ha, Equiv.swap_apply_left]
-
-theorem sgnZ_sgnZ_xor (b c : Bool) (a : ZMod 3) : sgnZ b (sgnZ c a) = sgnZ (b ^^ c) a := by
-  cases b <;> cases c <;> simp [sgnZ]
-
 end ChoiceTwo
 
 end CFSG.StandardType

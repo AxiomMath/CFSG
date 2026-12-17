@@ -156,7 +156,7 @@ theorem isCoreFamily_su (h : UnitaryFieldData 2 f K) {A : GL (Fin n) K} {β : Ty
   have hSdet : ∀ c, S c ≤ H₀ := by
     intro c
     refine le_inf (hS.1 c) ?_
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (hS.2.2.1 c)]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hS.2.2.1 c)]
     exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 := hS.mono inf_le_left hSdet
   have hdet : ∀ g : GL (Fin n) K, g ∈ (Matrix.GeneralLinearGroup.det).ker ↔
@@ -223,7 +223,7 @@ theorem exists_isComponentOf_le_su [Finite G] (h : UnitaryFieldData 2 f K) (hn :
     intro hdvd
     apply hpX
     refine LayerPDiv.dvd_card_map_of_perfect ψ hker
-      (LayerFacts.ggCommutator_eq_of_isQuasisimple (hFx'.2.2.1 c₀)) hp ?_
+      (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hFx'.2.2.1 c₀)) hp ?_
     rw [hcardx c₀]
     exact hdvd
   obtain ⟨c', hc'⟩ := hlift c₀ hpc

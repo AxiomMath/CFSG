@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.LocalTwinPartner
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Pairs
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Planes
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Triple
+import CFSG.Shared.ClassicalInvolution.Generic.Frame
 
 public section
 
@@ -29,10 +30,6 @@ theorem SpanOrth.polar_zero {F G : Frame Q} (h : SpanOrth F G) {x y : V} (hx : x
   obtain ⟨X, rfl⟩ := hx
   obtain ⟨Y, rfl⟩ := hy
   exact h X Y
-
-theorem hypOrth_symm {P P' : HypPair Q} (h : P.Orth P') : P'.Orth P :=
-  ⟨by rw [polar_comm]; exact h.ee, by rw [polar_comm]; exact h.fe,
-    by rw [polar_comm]; exact h.ef, by rw [polar_comm]; exact h.ff⟩
 
 theorem SpanOrth.orth_pairs {F G : Frame Q} (h : SpanOrth F G) :
     F.P.Orth G.P ∧ F.P.Orth G.P' ∧ F.P'.Orth G.P ∧ F.P'.Orth G.P' :=
@@ -106,15 +103,6 @@ section Dichotomy
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem not_commutes_self_of_isFundamental (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K)
-    {L : Subgroup (V ≃ₗ[K] V)} {i : V ≃ₗ[K] V} (h : IsFundamental Q L i) : ¬ Commutes L L := by
-  intro hc
-  have hle : ⁅L, L⁆ ≤ ⊥ := Subgroup.commutator_le.mpr fun a ha b hb => by
-    have : a * b = b * a := hc a ha b hb
-    simp [commutatorElement_def, this]
-  have hi : i ∈ ⁅L, L⁆ := by rw [IsFundamental.commutator_eq h4 h]; exact h.mem
-  exact IsFundamental.ne_one hodd h (Subgroup.mem_bot.mp (hle hi))
-
 omit [Finite K] in
 theorem spanOrth_or_eq (h2 : (2 : K) ≠ 0) {F G : Frame Q}
     (h : Commutes F.La.range G.La.range) : SpanOrth F G ∨ G.La (-1) = F.La (-1) :=
@@ -130,8 +118,8 @@ theorem orth_star_dichotomy (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K)
       ∃ L₃ : Subgroup (V ≃ₗ[K] V), (∃ j, IsFundamental Q L₃ j) ∧ Commutes L L₃ ∧
         ¬ Commutes L₁ L₃ ∧ ¬ Commutes L₂ L₃ := by
   have h2 := IsFundamental.two_ne_zero_of_odd hodd
-  have hn0 := not_commutes_self_of_isFundamental hodd h4 hL
-  have hn1 := not_commutes_self_of_isFundamental hodd h4 hL₁
+  have hn0 := Exotic.not_commutes_self hodd h4 hL
+  have hn1 := Exotic.not_commutes_self hodd h4 hL₁
   have hne01 : L ≠ L₁ := fun h => hn0 (h ▸ h01)
   have hne02 : L ≠ L₂ := fun h => hn0 (h ▸ h02)
   have hne12 : L₁ ≠ L₂ := fun h => hn1 (h ▸ h12)

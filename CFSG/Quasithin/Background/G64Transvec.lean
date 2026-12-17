@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Transvection
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -79,7 +81,7 @@ theorem IsTransvecGL.exists_eq {x : GL (Fin n) (ZMod 2)} (hx : IsTransvecGL x) :
     by_contra hcon
     push Not at hcon
     exact hy0 (funext hcon)
-  have hk1 : y k = 1 := zmod_two_eq_one_of_ne_zero hk
+  have hk1 : y k = 1 := zmod_two_eq_one hk
   set f : Dual (ZMod 2) (Fin n → ZMod 2) :=
     LinearMap.proj k ∘ₗ Matrix.toLin' (M - 1) with hf
   have hfv : ∀ v, f v = (M *ᵥ v - v) k := by
@@ -93,7 +95,7 @@ theorem IsTransvecGL.exists_eq {x : GL (Fin n) (ZMod 2)} (hx : IsTransvecGL x) :
   have hfy0 : f y = 0 := by
     by_contra hne
     have h1 := hfy y
-    rw [zmod_two_eq_one_of_ne_zero hne, one_smul, sub_eq_iff_eq_add, two_add_self] at h1
+    rw [zmod_two_eq_one hne, one_smul, sub_eq_iff_eq_add, two_add_self] at h1
     apply hy0
     have hinj : Function.Injective (glLin n x) := (glLin n x).injective
     apply hinj
@@ -237,20 +239,16 @@ theorem closure_pathSL (hn : 2 ≤ n) : Subgroup.closure (Set.range (pathSL hn))
     Subgroup.closure_le]
   rintro _ ⟨⟨i, j, hij, c⟩, rfl⟩
   rw [TransvectionStruct.toSpecialLinearGroup_mk]
-  rcases zmod_two_eq_zero_or_one c with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [SpecialLinearGroup.transvection_coeff_zero]
     exact C.one_mem
   · exact hall i j hij
-
-theorem det_eq_one (x : GL (Fin n) (ZMod 2)) :
-    (x : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 :=
-  zmod_two_eq_one_of_ne_zero (x.isUnit.map Matrix.detMonoidHom).ne_zero
 
 theorem range_toGL : (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin n) (ZMod 2) →* _).range =
     ⊤ := by
   rw [eq_top_iff]
   intro x _
-  exact ⟨⟨x, det_eq_one x⟩, Units.ext rfl⟩
+  exact ⟨⟨x, det_eq_one_of_zmod_two x⟩, Units.ext rfl⟩
 
 @[expose] noncomputable def pathGL (hn : 2 ≤ n) (i : Fin n) : GL (Fin n) (ZMod 2) :=
   SpecialLinearGroup.toGL (pathSL hn i)
@@ -285,7 +283,7 @@ theorem isTransvecGL_pathGL (hn : 2 ≤ n) (i : Fin n) : IsTransvecGL (pathGL hn
     have := congrFun h i
     simp at this
   · rw [hmv]
-    rcases zmod_two_eq_zero_or_one (v (pathNext i)) with h | h
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (v (pathNext i)) with h | h
     · left
       rw [h, zero_smul]
     · right

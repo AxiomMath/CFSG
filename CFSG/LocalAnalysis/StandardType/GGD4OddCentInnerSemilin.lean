@@ -44,15 +44,12 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 import CFSG.Open.SplitBNPair
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -72,7 +69,6 @@ import CFSG.Quasithin.EmptyFaithful.S152Y19
 import CFSG.Quasithin.EmptyFaithful.S153E59A
 import CFSG.Quasithin.EmptyFaithful.T1515Der
 import CFSG.Quasithin.EmptyFaithful.T1531Final
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Recognition.ModelBridges
 import CFSG.Quasithin.Vol2.Ch10SecB4
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -101,6 +97,7 @@ import CFSG.RankThree.PartTwo.Sec19.Step1914TriSeitz434
 import CFSG.RankThree.PartTwo.Sec19.Step199Proof
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import Certificates.Certificate7014
 
 public section
 
@@ -126,7 +123,7 @@ private theorem semilin_trace_eq_add_of_isCompl {F W : Type*} [Field F] [AddComm
     apply LinearMap.ext
     rintro ⟨x, y⟩
     apply e.injective
-    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply, LinearMap.prodMap_apply]
     rw [Submodule.coe_prodEquivOfIsCompl', Submodule.coe_prodEquivOfIsCompl', map_add]
     rfl
@@ -145,33 +142,13 @@ private theorem semilin_trace_restrictScalars_toLin {F L W : Type*} [Field F] [F
     intro i j
     rw [LinearMap.toMatrix_apply, Module.Basis.smulTower_apply, LinearMap.restrictScalars_apply,
       LinearMap.map_smul, Matrix.toLin_self, Module.Basis.smulTower_repr_mk, map_smul,
-      Finsupp.smul_apply, c.repr_sum_self, smul_eq_mul, Algebra.leftMulMatrix_eq_repr_mul,
+      _root_.smul_apply, c.repr_sum_self, smul_eq_mul, Algebra.leftMulMatrix_eq_repr_mul,
       mul_comm]
   rw [LinearMap.trace_eq_matrix_trace F (b.smulTower c), Matrix.trace, Matrix.trace, map_sum,
     Fintype.sum_prod_type_right]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Algebra.trace_eq_matrix_trace b, Matrix.trace]
   exact Finset.sum_congr rfl fun i _ => key i j
-
-private theorem semilin_exists_lt_frobenius_pow {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) (σ : K ≃+* K) : ∃ j < n, ∀ x : K, σ x = x ^ 2 ^ j := by
-  obtain ⟨τ, hτ, hord, hz, -, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-      Nat.prime_two hn hK
-  have hfin : IsOfFinOrder τ := orderOf_pos_iff.1 (by rw [hord]; omega)
-  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1
-    (hfin.mem_powers_iff_mem_zpowers.2 (by rw [hz]; exact Subgroup.mem_top σ))
-  have hσ : σ = τ ^ (k % n) := by rw [← hk, ← hord, pow_mod_orderOf]
-  have hpow : ∀ (m : ℕ) (x : K), (τ ^ m) x = x ^ 2 ^ m := by
-    intro m
-    induction m with
-    | zero => intro x; simp
-    | succ m ih =>
-      intro x
-      rw [pow_succ]
-      show (τ ^ m) (τ x) = _
-      rw [ih, hτ, ← pow_mul, ← pow_succ']
-  exact ⟨k % n, Nat.mod_lt _ (by omega), fun x => by rw [hσ, hpow]⟩
 
 private theorem semilin_exists_unit_pow {E : Type*} [Field E] [Finite E] {N : ℕ} (hN : 2 ≤ N)
     (hE : Nat.card E = N ^ 2) :
@@ -330,24 +307,24 @@ private theorem exists_mem_centDer_trace {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn
   have hpW : ∀ v ∈ fixedSpace xe,
       ((g : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) : (Fin (2 * 4) → K) →ₗ[K] (Fin (2 * 4) → K))
         v ∈ fixedSpace xe := fun v hv => by
-    rw [LinearEquiv.coe_coe, hW v hv]
+    rw [LinearEquiv.coe_toLinearMap, hW v hv]
     exact hv
   have hpΦ : ∀ v ∈ primaryComponent xe.toLinearMap (X ^ 2 + X + 1),
       ((g : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) : (Fin (2 * 4) → K) →ₗ[K] (Fin (2 * 4) → K))
         v ∈ primaryComponent xe.toLinearMap (X ^ 2 + X + 1) := fun v hv => by
     have h : (g : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) v = _ := hgapp ⟨v, hv⟩
-    rw [LinearEquiv.coe_coe, h]
+    rw [LinearEquiv.coe_toLinearMap, h]
     exact Subtype.property _
   have hrestrW : ((g : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) :
       (Fin (2 * 4) → K) →ₗ[K] (Fin (2 * 4) → K)).restrict hpW = LinearMap.id :=
     LinearMap.ext fun w => Subtype.ext (by
-      rw [_root_.LinearMap.coe_restrict_apply, LinearEquiv.coe_coe, hW _ w.2]
+      rw [_root_.LinearMap.coe_restrict_apply, LinearEquiv.coe_toLinearMap, hW _ w.2]
       rfl)
   have hrestrΦ : ((g : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) :
       (Fin (2 * 4) → K) →ₗ[K] (Fin (2 * 4) → K)).restrict hpΦ =
         (Matrix.toLin b b (Matrix.diagonal d)).restrictScalars K :=
     LinearMap.ext fun w => Subtype.ext (by
-      rw [_root_.LinearMap.coe_restrict_apply, LinearEquiv.coe_coe, hgapp]
+      rw [_root_.LinearMap.coe_restrict_apply, LinearEquiv.coe_toLinearMap, hgapp]
       rfl)
   have htoLin : Matrix.toLin' ((y : GL (Fin (2 * 4)) K) : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) =
       ((g : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) :
@@ -355,13 +332,13 @@ private theorem exists_mem_centDer_trace {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn
     refine LinearMap.ext fun v => ?_
     have h1 : ((omLift y : orthDerived Q) : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) =
         (g : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) := by rw [hyg]
-    rw [LinearEquiv.coe_coe, ← h1, CFSG.RankThree.PartOne.KCOrthComm.coe_matrixDerivedEquiv,
-      Matrix.toLin'_apply]
+    rw [LinearEquiv.coe_toLinearMap, ← h1, CFSG.RankThree.PartOne.KCOrthComm.coe_matrixDerivedEquiv,
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rfl
   have htrace : ((y : GL (Fin (2 * 4)) K) : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K).trace =
       Algebra.trace K (AdjoinRoot (X ^ 2 + X + 1 : K[X]))
         (u : AdjoinRoot (X ^ 2 + X + 1 : K[X])) := by
-    rw [← Matrix.trace_toLin'_eq, htoLin, semilin_trace_eq_add_of_isCompl hcompl _ hpW hpΦ,
+    rw [← Matrix.trace_mulVecLin_eq, ← Matrix.toLin'_apply', htoLin, semilin_trace_eq_add_of_isCompl hcompl _ hpW hpΦ,
       hrestrW, hrestrΦ, LinearMap.trace_id, finrank_fixedSpace_omLift hd,
       semilin_trace_restrictScalars_toLin, htrM, Nat.cast_ofNat, CharTwo.two_eq_zero, zero_add]
   refine ⟨y, hyC, fun j hj hpow => ?_⟩
@@ -388,7 +365,7 @@ theorem mem_inner_of_fix_centDer {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : Odd n
     simp only [MulAut.mul_apply, MulAut.conj_apply] at h
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, Units.val_mul,
       Matrix.trace_units_conj, RecipeFieldOmega.fieldAutP_apply_val,
-      RecipeFieldOmega.glFieldAut_apply_val] at h
+      AGLEmbedding.ParabAutIrr.glFieldAut_val] at h
     rw [AddMonoidHom.map_trace]
     exact h
   obtain ⟨j, hj, hσj⟩ := semilin_exists_lt_frobenius_pow (by omega) hK σ

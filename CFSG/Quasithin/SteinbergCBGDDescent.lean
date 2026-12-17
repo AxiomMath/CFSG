@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.SteinbergCBGDCocycle
 public import CFSG.Quasithin.SteinbergCBGDTrace
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 

@@ -9,36 +9,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.IVK
 
-private theorem mem_sup_of_commute' {C : Type} [Group C] {H K : Subgroup C}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : C} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, K.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, H.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, H.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := hx
-    obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := hy
-    refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-    have := hc h₂ hh₂ k₁ hk₁
-    calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-      _ = h₁ * (h₂ * k₁) * k₂ := by rw [← this]
-      _ = h₁ * h₂ * (k₁ * k₂) := by group
-  | inv x _ hx =>
-    obtain ⟨h, hh, k, hk, rfl⟩ := hx
-    refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-    have := hc h hh k hk
-    have h1 : h⁻¹ * k⁻¹ = k⁻¹ * h⁻¹ := by
-      have h0 : k * h = h * k := this.symm
-      calc h⁻¹ * k⁻¹ = (k * h)⁻¹ := by group
-        _ = (h * k)⁻¹ := by rw [h0]
-        _ = k⁻¹ * h⁻¹ := by group
-    calc (h * k)⁻¹ = k⁻¹ * h⁻¹ := by group
-      _ = h⁻¹ * k⁻¹ := h1.symm
-
 theorem eq_of_orderOf_two_of_cyclic_sylow {C : Type} [Group C] [Finite C]
     (hcyc : ∀ S : Sylow 2 C, IsCyclic ↥S) {a b : C} (ha : orderOf a = 2) (hb : orderOf b = 2)
     (hab : a * b = b * a) : a = b := by
@@ -56,7 +26,7 @@ theorem eq_of_orderOf_two_of_cyclic_sylow {C : Type} [Group C] [Finite C]
     exact orderOf_dvd_iff_pow_eq_one.1 h1
   have hW : IsPGroup 2 ↥(zpowers a ⊔ zpowers b) := by
     intro g
-    obtain ⟨h, hh, k, hk, hg⟩ := mem_sup_of_commute' hcomm g.2
+    obtain ⟨h, hh, k, hk, hg⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm g.2
     have hh2 := hsqz ha h hh
     have hk2 := hsqz hb k hk
     have hg2 : (g : C) ^ 2 = 1 := by

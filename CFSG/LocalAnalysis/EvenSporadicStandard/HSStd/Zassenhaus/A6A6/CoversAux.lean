@@ -3,30 +3,13 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Elem
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Prod
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.A6A6
 
 open Subgroup
-
-theorem card_eq_card_map_mul_card_inf {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (X : Subgroup G) : Nat.card X = Nat.card (X.map f) * Nat.card ↥(X ⊓ f.ker) := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (f.subgroupMap X).ker
-  rw [Nat.card_congr
-    (QuotientGroup.quotientKerEquivOfSurjective _ (f.subgroupMap_surjective X)).toEquiv] at h1
-  refine h1.trans ?_
-  congr 1
-  rw [Subgroup.ker_subgroupMap]
-  exact Nat.card_congr
-    ⟨fun x => ⟨x.1.1, x.1.2, x.2⟩, fun y => ⟨⟨y.1, y.2.1⟩, y.2.2⟩, fun _ => rfl, fun _ => rfl⟩
-
-theorem nonempty_mulEquiv_map {G P : Type*} [Group G] [Group P] (π : G →* P) {D : Subgroup G}
-    (h : D ⊓ π.ker = ⊥) : Nonempty (D ≃* D.map π) := by
-  refine ⟨MulEquiv.ofBijective (π.subgroupMap D) ⟨?_, π.subgroupMap_surjective D⟩⟩
-  rw [← MonoidHom.ker_eq_bot_iff, Subgroup.ker_subgroupMap, Subgroup.subgroupOf_eq_bot,
-    disjoint_iff, inf_comm]
-  exact h
 
 theorem exists_mul_of_card_sixteen {V : Type} [Group V] [Finite V] (hc : ∀ x y : V, x * y = y * x)
     (hV : Nat.card V = 256) {A B : Subgroup V} (hA : Nat.card A = 16) (hB : Nat.card B = 16)
@@ -85,20 +68,5 @@ theorem actOn_injective {ρ : G →* MulAut V} (hρ : Function.Injective ρ) {A 
 
 theorem mem_vecStab {ρ : G →* MulAut V} {v : V} {g : G} : g ∈ vecStab ρ v ↔ ρ g v = v :=
   Iff.rfl
-
-theorem commutator_range_eq_self {A P : Type*} [Group A] [Group P] (hA : commutator A = ⊤)
-    (f : A →* P) : ⁅f.range, f.range⁆ = f.range := by
-  have h : ⁅(⊤ : Subgroup A), ⊤⁆ = ⊤ := hA
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, h]
-
-theorem odd_card_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.Open.fusionOddCore X)) := by
-  have h : CFSG.Open.fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold CFSG.Open.fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.A6A6

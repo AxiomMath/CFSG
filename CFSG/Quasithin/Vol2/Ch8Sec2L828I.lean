@@ -18,39 +18,6 @@ section L828I
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem altDn5_ker_828 : (FFModel.altDn 5).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥
-  rw [eq_bot_iff]
-  rintro x ⟨hx1, hx2⟩
-  rw [Subgroup.mem_bot]
-  have ha2 : G6.allOnes 5 * G6.allOnes 5 = 1 := by
-    apply Multiplicative.toAdd.injective
-    funext i
-    show (1 : ZMod 2) + 1 = 0
-    decide
-  have hinv : (G6.allOnes 5)⁻¹ = G6.allOnes 5 := inv_eq_of_mul_eq_one_right ha2
-  have hzp : ∀ y ∈ Subgroup.zpowers (G6.allOnes 5), y = 1 ∨ y = G6.allOnes 5 := by
-    intro y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    induction k using Int.induction_on with
-    | zero => left; simp
-    | succ i ih =>
-      rw [zpow_add_one]
-      rcases ih (Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _) with h | h
-      · right; rw [h, one_mul]
-      · left; rw [h, ha2]
-    | pred i ih =>
-      rw [zpow_sub_one]
-      rcases ih (Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _) with h | h
-      · right; rw [h, one_mul]; exact hinv
-      · left; rw [h]; exact mul_inv_cancel _
-  have hnot : G6.allOnes 5 ∉ G6.coreMod 5 := by
-    rw [G6.mem_coreMod]
-    decide
-  rcases hzp x hx1 with h | h
-  · exact h
-  · exact absurd (h ▸ hx2) hnot
-
 theorem exists_equiv_alt5_828 {W : Type} [CommGroup W] {X : Subgroup (MulAut W)}
     (hX : AlternatingNatural X ⊤ ⊥ 5) :
     ∃ e : W ≃* ↥(G6.coreMod 5), X.map (MulAut.congr e).toMonoidHom = alt5D_828.range := by

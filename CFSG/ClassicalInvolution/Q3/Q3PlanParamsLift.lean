@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthLift
 public import CFSG.ClassicalInvolution.Q3.Quasisimple
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,7 +67,7 @@ theorem IsClassicalMember3.le_closure_odd (h : IsClassicalMember3 L z) :
     apply odd_orderOf_of_pow_three_mem_oddCore₃
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, hu, ← map_pow, hw, map_one]
   obtain ⟨b, c, d, hb, hc, hd, hbcd⟩ :=
-    sl2Three_exists_cubes (e (QuotientGroup.mk (⟨a, ha⟩ : L)))
+    sl3_three_factors (e (QuotientGroup.mk (⟨a, ha⟩ : L)))
   obtain ⟨u₁, hu₁, ho₁⟩ := hlift b hb
   obtain ⟨u₂, hu₂, ho₂⟩ := hlift c hc
   obtain ⟨u₃, hu₃, ho₃⟩ := hlift d hd
@@ -85,9 +88,6 @@ theorem IsClassicalMember3.le_closure_odd (h : IsClassicalMember3 L z) :
   have h2 := congrArg Subtype.val hao
   simp only [Subgroup.coe_mul] at h2 this
   rwa [← h2] at this
-
-theorem sl2Three_pow_four_of_pow_eight : ∀ g : SL(2, ZMod 3), g ^ 8 = 1 → g ^ 4 = 1 := by
-  decide +kernel
 
 theorem IsClassicalMember3.exists_quaternion_pair (h : IsClassicalMember3 L z) :
     ∃ x ∈ L, ∃ y ∈ L, x * x = z ∧ x * y * x⁻¹ * y⁻¹ = z := by
@@ -113,13 +113,13 @@ theorem IsClassicalMember3.exists_quaternion_pair (h : IsClassicalMember3 L z) :
   have hfac : (Nat.card L).factorization 2 = 3 := by
     have h24 : (24 : ℕ).factorization 2 = 3 := by
       have : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two]
       simp [Nat.Prime.factorization Nat.prime_three]
     have hm : (Nat.card (classicalInvolutionOddCore L)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd fun hd =>
         (Nat.not_even_iff_odd.mpr hOodd) (even_iff_two_dvd.mpr hd)
-    rw [hLcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply, h24, hm]
+    rw [hLcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply, h24, hm]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hzp : IsPGroup 2 (Subgroup.zpowers z') :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz'2, pow_one])
@@ -140,7 +140,7 @@ theorem IsClassicalMember3.exists_quaternion_pair (h : IsClassicalMember3 L z) :
     exact orderOf_eq_one_iff.mp hk
   have hQsub : (Q : Subgroup L).map ρ ≤ sl2ThreeQ := by
     rintro _ ⟨q, hq, rfl⟩
-    refine mem_sl2ThreeQ_iff.mpr (sl2Three_pow_four_of_pow_eight _ ?_)
+    refine mem_sl2ThreeQ_iff.mpr (Q3T6.exponent_aux _ ?_)
     have h1 : q ^ 8 = 1 := by
       have h2 : (⟨q, hq⟩ : (Q : Subgroup L)) ^ Nat.card (Q : Subgroup L) = 1 := pow_card_eq_one'
       have h3 : q ^ Nat.card (Q : Subgroup L) = 1 := congrArg Subtype.val h2
@@ -191,7 +191,7 @@ theorem comap_le_centralizer_of_isClassicalMember3 (hψ : Function.Surjective ψ
   have hzz : z * z = 1 := by
     have := pow_orderOf_eq_one z
     rwa [h.orderOf_eq_two, pow_two] at this
-  have hLC : L ≤ Subgroup.centralizer ({z} : Set X) := isSubnormal_le h.subnormal
+  have hLC : L ≤ Subgroup.centralizer ({z} : Set X) := IsSubnormal.le h.subnormal
   have hcent : ∀ c ∈ ψ.ker, ∀ g : K, c * g = g * c := fun c hc g =>
     (Subgroup.mem_center_iff.mp (hker hc) g).symm
   have hz₀sq : z₀ * z₀ ∈ ψ.ker := by rw [MonoidHom.mem_ker, map_mul, hz₀, hzz]
@@ -343,14 +343,14 @@ theorem exists_oddGenerated_of_isClassicalMember3 (hψ : Function.Surjective ψ)
       IsOddGenerated N ∧ Subgroup.derivedSeries N 2 ≠ ⊥ := by
   obtain ⟨w, hw2, hψw, hCw⟩ := exists_involution_lift_of_isClassicalMember3 ψ hψ hker h
   have hsubN : IsSubnormal (L.comap ψ) (Subgroup.centralizer ({w} : Set K)) := by
-    have h1 := CFSG.ClassicalInvolution.ModelFacts.isSubnormal_comap ψ h.subnormal
+    have h1 := IsSubnormal.comap ψ h.subnormal
     have hCC : Subgroup.centralizer ({w} : Set K) ≤
         (Subgroup.centralizer ({z} : Set X)).comap ψ := by
       intro g hg
       rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
       rw [← hψw]
       exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map ψ
-    have h2 := CFSG.ClassicalInvolution.ModelFacts.isSubnormal_inf h1 hCC
+    have h2 := IsSubnormal.inf_of_le h1 hCC
     rwa [inf_eq_left.mpr hCw] at h2
   have hsolvN : Group.IsSolvable ↥(L.comap ψ) := by
     have : Group.IsSolvable ↥L := h.isSolvable
@@ -389,7 +389,7 @@ theorem exists_oddGenerated_of_isClassicalMember3 (hψ : Function.Surjective ψ)
       rw [this]
       exact N₀.inv_mem hx
   refine ⟨w, hw2, N₀, hN₀le.trans hCw,
-    isSubnormal_trans (isSubnormal_of_normal_subgroupOf hN₀le hN₀nor) hsubN, ?_, ?_, ?_⟩
+    IsSubnormal.trans (Quasithin.A3.subnormal_of_normal hN₀le hN₀nor) hsubN, ?_, ?_, ?_⟩
   · exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hN₀le)
       (Subgroup.inclusion_injective hN₀le)
   · exact (Subgroup.closure_mono fun x hx => ⟨Subgroup.subset_closure hx, hx.2⟩)

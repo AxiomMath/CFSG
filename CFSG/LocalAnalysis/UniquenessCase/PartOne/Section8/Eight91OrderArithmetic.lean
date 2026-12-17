@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight91PrimeCoreSmall
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.GroupTheory.PCore.SubgroupCore
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -29,17 +30,17 @@ private theorem factorization_two_center_quotient_le_nine_of_R891List897
     (Nat.card (Y ⧸ center Y)).factorization 2 ≤ 9 := by
   rcases card_center_quotient_of_R891List897 hY with h | h | h
   · rw [h, show 360 = 2 ^ 3 * 45 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ 45)]
     norm_num
   · rw [h, show 20160 = 2 ^ 6 * 315 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ 315)]
     norm_num
   · rw [h, show 460815505920 = 2 ^ 9 * 900030285 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ 900030285)]
 
@@ -172,13 +173,13 @@ private theorem card_Bar2_dvd_card_map_quotient_pPrimeCore_of_le
   let N : Subgroup X := (CFSG.pPrimeCore 3 Y).comap (Subgroup.inclusion hXY)
   have hNnormal : N.Normal := (CFSG.pPrimeCore_normal (p := 3)).comap _
   have hNcop : Nat.Coprime 3 (Nat.card N) :=
-    (CFSG.coprime_card_pPrimeCore 3 Y).coprime_dvd_right
+    (GLTheoremA.MI.pPrimeCore_coprime_card_any 3 Y).coprime_dvd_right
       (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective hXY))
   have hNmap : N.map π = ⊥ := by
     have hn : (N.map π).Normal := hNnormal.map π (QuotientGroup.mk'_surjective _)
     have hc : Nat.Coprime 3 (Nat.card (N.map π)) :=
       hNcop.coprime_dvd_right (Subgroup.card_map_dvd _ _)
-    exact le_bot_iff.mp ((CFSG.le_pPrimeCore_of_normal_coprime hn hc).trans hcore.le)
+    exact le_bot_iff.mp ((ComponentInitial.le_pPrimeCore hn hc).trans hcore.le)
   have hφker : φ.ker = N := by
     ext x
     change QuotientGroup.mk' (CFSG.pPrimeCore 3 Y) (Subgroup.inclusion hXY x) = 1 ↔

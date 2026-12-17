@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddSz
 public import CFSG.RankThree.PartTwo.KFacts.AutSz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,7 +37,7 @@ theorem mem_of_sq_eq_one_of_centralizes {S : Subgroup M} (hS : IsSylowTwoOf S �
     refine ⟨Subgroup.mem_zpowers _, ?_⟩
     show z ∈ Subgroup.normalizer ((Q : Subgroup M) : Set M)
     rw [hQ]
-    exact mem_normalizer_of_centralizes hzc
+    exact normalizer_of_commute hzc
   rw [hP.inf_normalizer_sylow Q, hQ] at h1
   exact h1.2
 
@@ -122,7 +124,7 @@ theorem false_of_autConf_sz {f : ℕ} (hf : 3 ≤ f)
   subst hfa
   have hG : SuzukiModel (suzukiGroup a K) 2 (2 * a + 1) :=
     ⟨rfl, a, ha, K, inferInstance, inferInstance, rfl, hK, ⟨MulEquiv.refl _⟩⟩
-  have hZ := CFSG.Quasithin.H13.NQCore.center_suzukiGroup_eq_bot ha hK
+  have hZ := Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   have hinn : ∀ α : MulAut (suzukiGroup a K), (∃ k : ℕ, α ^ 2 ^ k = 1) →
       α ∈ (MulAut.conj : suzukiGroup a K →* MulAut (suzukiGroup a K)).range := fun α hα =>
     mem_range_conj_of_pow_two_pow (CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.szFieldAut a K)

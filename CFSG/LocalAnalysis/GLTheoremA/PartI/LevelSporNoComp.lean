@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporMathieu
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestJ4
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.KF148ONA7.SevenCent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,15 +24,15 @@ theorem kdSporRow_of_exact {name : TauCeti.SporadicName} {p : ℕ} {H : Type} [G
   have : Finite G := Finite.of_equiv _ b.toEquiv
   have hcG : Nat.card G = Nat.card H := (Nat.card_congr b.toEquiv).symm
   have hnc : ∃ a c : G, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcG]; exact hcard)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcG]; exact hcard)
   have hout := hOut G inferInstance hnc name ⟨MulEquiv.refl _⟩
   have hc : ∀ x : G, orderOf x = p → ∀ I : Subgroup G,
       GLAPComponent p (Subgroup.centralizer ({x} : Set G)) I → False := fun x hx I hI =>
     CFSG.HardMathSupport.Solomon.Coordinator.no_glaPComponent_of_exact hp hx (by rw [hcG]; exact hpc)
       hI
-  exact ⟨fun h2 => downLe_of_centralizers hnc hout hp hp2 (kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩)
+  exact ⟨fun h2 => downLe_of_centralizers hnc hout hp hp2 (i1412L_kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩)
       fun x hx I hI => (hc x hx I hI).elim,
-    fun h3 => downLe_of_centralizers hnc hout hp hp2 (kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩)
+    fun h3 => downLe_of_centralizers hnc hout hp hp2 (i1412L_kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩)
       fun x hx I hI => (hc x hx I hI).elim⟩
 
 theorem kdSporRow_M12_eleven
@@ -48,7 +53,7 @@ theorem false_of_glaPComponent_of_pConstrained {X : Type} [Group X] [Finite X] {
       (CFSG.HardMathSupport.Dickson.I271.constraint_of_pConstrainedShape h)
   have hle : J ≤ GLAPLayer p C := le_sSup hJ
   rw [hlay] at hle
-  exact CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJ (eq_bot_iff.2 hle)
+  exact MovingAround.glaPComponent_ne_bot' hJ (eq_bot_iff.2 hle)
 
 theorem kdSporRow_of_model {name : TauCeti.SporadicName} {p : ℕ} {H : Type} [Group H] [Finite H]
     [IsSimpleGroup H] (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
@@ -61,17 +66,17 @@ theorem kdSporRow_of_model {name : TauCeti.SporadicName} {p : ℕ} {H : Type} [G
   have : Finite G := Finite.of_equiv _ b.toEquiv
   have hcG : Nat.card G = Nat.card H := (Nat.card_congr b.toEquiv).symm
   have hnc : ∃ a c : G, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcG]; exact hcard)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcG]; exact hcard)
   have hout := hOut G inferInstance hnc name ⟨MulEquiv.refl _⟩
   have hc : ∀ x : G, orderOf x = p → ∀ I : Subgroup G,
       GLAPComponent p (Subgroup.centralizer ({x} : Set G)) I → False := by
     intro x hx I hI
     have h := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp b.symm hI
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv] at h
+    rw [map_centralizer_singleton_eq] at h
     exact hno _ (by rw [MulEquiv.orderOf_eq, hx]) _ h
-  exact ⟨fun h2 => downLe_of_centralizers hnc hout hp hp2 (kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩)
+  exact ⟨fun h2 => downLe_of_centralizers hnc hout hp hp2 (i1412L_kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩)
       fun x hx I hI => (hc x hx I hI).elim,
-    fun h3 => downLe_of_centralizers hnc hout hp hp2 (kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩)
+    fun h3 => downLe_of_centralizers hnc hout hp hp2 (i1412L_kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩)
       fun x hx I hI => (hc x hx I hI).elim⟩
 
 theorem no_comp_of_conj {H : Type} [Group H] [Finite H] {p : ℕ} (hp : p.Prime) (h x : H)
@@ -79,7 +84,7 @@ theorem no_comp_of_conj {H : Type} [Group H] [Finite H] {p : ℕ} (hp : p.Prime)
       False) (I : Subgroup H) (hI : GLAPComponent p (Subgroup.centralizer ({x} : Set H)) I) :
     False := by
   have h' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp (MulAut.conj h⁻¹) hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv, MulAut.conj_apply,
+  rw [map_centralizer_singleton_eq, MulAut.conj_apply,
     inv_inv] at h'
   exact hno _ h'
 
@@ -90,25 +95,25 @@ theorem kdSporRow_J4_eleven
     (hbr : SporadicBridges)
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo) :
     KDSporRow .J4 11 := by
-  have hJs : IsSimpleGroup ↥J := isSimpleGroup_J j4Facts
+  have hJs : IsSimpleGroup ↥J := Sporadic.J4.J4Facts.simple j4Facts
   have b : ↥J ≃* (TauCeti.CFSGIndex.sporadic .J4).Group :=
     (seedEquiv j4Facts.mat).symm.trans (hbr .J4).some
   have h2 : 2 ∣ Nat.card ↥J := by
-    rw [card_J_eq]
+    rw [Sporadic.J4.QT2.card_J_factored]
     exact Dvd.intro (2 ^ 20 * 3 ^ 3 * 5 * 7 * 11 ^ 3 * 23 * 29 * 31 * 37 * 43) (by ring)
   have hcard : ¬ (Nat.card ↥J).Prime := by
     intro hpr
     rcases hpr.eq_one_or_self_of_dvd 2 h2 with h | h
     · norm_num at h
-    · rw [card_J_eq] at h
+    · rw [Sporadic.J4.QT2.card_J_factored] at h
       norm_num at h
   refine @kdSporRow_of_model .J4 11 ↥J _ inferInstance hJs hOut b hcard (by norm_num) (by norm_num)
     fun x hx I hI => ?_
-  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf Q11 card_Q11 not_eleven_pow_four_dvd_card_J hx
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf Q11 card_Q11 Quasithin.H13.NQCat.not_dvd_card_J4J_eleven hx
   refine no_comp_of_conj (by norm_num) h x (fun I hI => ?_) I hI
   set u := h⁻¹ * x * h with hu
   have huo : orderOf u = 11 := by
-    have := orderOf_conj_eq' h⁻¹ x
+    have := Monster.GMS.orderOf_conj_aux h⁻¹ x
     rw [inv_inv] at this
     rw [hu, this, hx]
   by_cases hz : u ∈ Subgroup.zpowers qz
@@ -137,17 +142,6 @@ theorem kdSporRow_J4_eleven
     rw [Fintype.card_eq_nat_card, hk]
     rcases hk2 with rfl | rfl <;> norm_num
 
-theorem isSolvable_of_card_eq {X : Type*} [Group X] [Finite X] {p q a b : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card X = p ^ a * q ^ b) : Group.IsSolvable X := by
-  have := Fintype.ofFinite X
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [Fintype.card_eq_nat_card, h])
-
-theorem not_prime_of_two_dvd {n : ℕ} (h2 : 2 ∣ n) (hn : n ≠ 2) : ¬ n.Prime := fun hpr => by
-  rcases hpr.eq_one_or_self_of_dvd 2 h2 with h | h
-  · norm_num at h
-  · exact hn h.symm
-
 set_option maxRecDepth 100000 in
 theorem kdSporRow_ON_seven
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo) :
@@ -163,9 +157,9 @@ theorem kdSporRow_ON_seven
   refine false_of_glaPComponent_of_solvable (by norm_num) ?_ hI
   rcases CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.KF148ONA7.card_centralizer_seven_Pv
     hx with h | h
-  · exact isSolvable_of_card_eq (p := 2) (q := 7) (a := 2) (b := 3) (by norm_num) (by norm_num)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 7) (a := 2) (b := 3) (by norm_num) (by norm_num)
       (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_eq (p := 7) (q := 2) (a := 2) (b := 0) (by norm_num) (by norm_num)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 7) (q := 2) (a := 2) (b := 0) (by norm_num) (by norm_num)
       (by norm_num) (by rw [h]; norm_num)
 
 end CFSG.LocalAnalysis.GLTheoremA.KDSpor

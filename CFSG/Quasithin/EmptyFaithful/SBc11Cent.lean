@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc11Ctx
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,18 +16,6 @@ namespace SBc11
 section Center
 
 variable {X Y : Type} [Group X] [Group Y]
-
-theorem center_le_ker_of_center_eq_bot (ψ : X →* Y) (hψs : Function.Surjective ψ)
-    (hcen : Subgroup.center Y = ⊥) : Subgroup.center X ≤ ψ.ker := by
-  intro z hz
-  rw [MonoidHom.mem_ker]
-  have hz' : ψ z ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨y, rfl⟩ := hψs g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz y]
-  rw [hcen] at hz'
-  exact hz'
 
 end Center
 
@@ -42,7 +31,7 @@ theorem centralizer_le_centralizer_blockU {L UI : Subgroup G} (hshort : IsShort2
   have hWUI : ⁅UI, L⁆ ≤ UI := Subgroup.le_normalizer_iff_commutator_le_left.mp hLUI
   have hWL : ⁅UI, L⁆ ≤ L := Subgroup.le_normalizer_iff_commutator_le_right.mp hUIL
   have hLW : L ≤ Subgroup.normalizer ((⁅UI, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hLUI hg) (Subgroup.le_normalizer hg)
+    mem_normalizer_commutator_of_mem (hLUI hg) (Subgroup.le_normalizer hg)
   have hW2 : IsPGroup 2 ↥(⁅UI, L⁆ : Subgroup G) := hUI2.to_le hWUI
   have hWQ : ⁅UI, L⁆ ≤ pCoreOf 2 L := le_pCoreOf_of_le_normalizer 2 hWL hLW hW2
   have hWW : ⁅⁅UI, L⁆, L⁆ = ⁅UI, L⁆ := SBd5.commutator_commutator_eq_self hperf hLUI hUIc
@@ -108,7 +97,7 @@ theorem centralizer_UI_eq_pCoreOf_of_ker_eq_bot (c : Ctx15331 T Mc M V₁ V₂ Y
     have h1 : ψ (QuotientGroup.mk ⟨l, hl⟩) = 1 := (hψ1 ⟨l, hl⟩).2 hlc
     have h2 : (QuotientGroup.mk (⟨l, hl⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) ∈ ψ.ker := h1
     rw [hψk, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at h2
-    exact (CFSG.QuasithinUnique.AppC.mem_pCore_iff_mem_blockQ (⟨l, hl⟩ : ↥L)).1 h2
+    exact (ModA5.mem_pCore_iff_mem_blockQ' (⟨l, hl⟩ : ↥L)).1 h2
   · exact le_inf (pCoreOf_le 2 L) (ctx_star c).2.1
 
 theorem centralizer_UI_eq_pCoreOf_of_simple (c : Ctx15331 T Mc M V₁ V₂ Yp I L t)

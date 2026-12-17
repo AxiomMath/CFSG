@@ -15,6 +15,7 @@ public import CFSG.RankThree.PartOne.KE6.EqpOpp
 public import CFSG.LieType.Chevalley.GraphFixedRankOneImage
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeDiag
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -60,7 +61,6 @@ open scoped MatrixGroups
   ![![0, 2, 2, 2, 2, 0], ![2, 2, 1, 0, 1, 2], ![1, 2, 0, 0, 0, 1], ![0, 1, 0, 0, 0, 0]]
 
 private lemma zmod_mul_four : ∀ a : ZMod 3, a * 4 = a := by decide
-private lemma zmod_mul_three : ∀ a : ZMod 3, a * 3 = 0 := by decide
 private lemma zmod_mul_six : ∀ a : ZMod 3, a * 6 = 0 := by decide
 private lemma zmod_mul_twelve : ∀ a : ZMod 3, a * 12 = 0 := by decide
 

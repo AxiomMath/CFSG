@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.ChainKRepsL
 public import Certificates.Data.Kernel.Spor.MClsQ
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,7 +20,7 @@ variable {n w : Nat}
 theorem recPos_sound (nw pm S c q x : Nat) (h : recPos nw pm S c q x < c) :
     blk S nw pm (recPos nw pm S c q x) = x := by
   unfold recPos at h ⊢
-  simp only [Orb.nIf_eq, beq_dec, decide_eq_true_eq] at h ⊢
+  simp only [KC.SlpM.chk_nIf, beq_dec, decide_eq_true_eq] at h ⊢
   split_ifs at h ⊢ with e
   · exact e
   · omega
@@ -56,15 +59,15 @@ theorem clsOKQ_facts {A Ai B Bi mx cap R qw : Nat} {BlL P Lb QA QB QT SL : List 
     exact this
   · have := allN_iff.1 h9 k hk
     simp only [Orb.bIf_eq, Orb.strictB_eq, Bool.and_eq_true, beq_dec,
-      decide_eq_true_eq, hk0, ↓reduceIte, Nat.blt_eq, Orb.nIf_eq] at this
+      decide_eq_true_eq, hk0, ↓reduceIte, Nat.blt_eq, KC.SlpM.chk_nIf] at this
     exact this
   · have e := Nat.eq_of_beq_eq_true h10
-    rw [Orb.shr_eq, foldUp_eq] at e
+    rw [sh_div, foldUp_eq] at e
     rw [Nat.shiftRight_eq_div_pow]
     refine (congrArg (· / 2 ^ SL.length)
       (congrArg (fun f => (List.range SL.length).foldl f 0) ?_)).trans e
     funext M k
-    simp only [Orb.strictN_eq, Orb.nIf_eq, Orb.bIf_eq, hasBit_eq, mstep]
+    simp only [QMdlK.strictN_q, KC.SlpM.chk_nIf, Orb.bIf_eq, PK.hasBit_eq, mstep]
     by_cases ha : recPos (n * w) (mask (n * w)) (packL (n * w) SL) SL.length (QT.getD k 0)
       (BlL.getD k 0) < SL.length <;>
     by_cases hb : M.testBit (recPos (n * w) (mask (n * w)) (packL (n * w) SL) SL.length
@@ -137,7 +140,7 @@ theorem list_classQ :
     rw [hqv k hk]
     exact hBLc k hk
   have hshr : ∀ s, SL.getD s 0 >>> (n * w) = 0 := fun s => shr_of_lt (getD_lt hS s)
-  have hinc := lt_of_consec (c := c) (ST := fun k => SL.getD k 0) hinc1
+  have hinc := strict_of_succ (N := c) (L := fun k => SL.getD k 0) hinc1
   have hmem : ∀ z, z ∈ CFSG.Sporadic.SmallOddCore.conjClass K r ↔
       ∃ k < c, PRep n w (SL.getD k 0) z := by
     intro z
@@ -158,13 +161,13 @@ theorem list_classQ :
         exact ⟨_, hmB, by rw [e]; exact prep_conjK hn pB pBi pz⟩
     · rintro ⟨k, hk, pz⟩
       obtain ⟨z', hz', pz'⟩ := hSc k hk
-      rw [prep_unique pz pz']
+      rw [Suz27216.suzPrep_eq pz pz']
       exact hz'
   refine ⟨?_, hmem⟩
   refine Set.ncard_eq_of_bijective (fun k hk => Classical.choose (hSc k hk))
     (fun z hz => ?_) (fun k hk => (Classical.choose_spec (hSc k hk)).1) (fun i j hi hj e => ?_)
   · obtain ⟨k, hk, pz⟩ := (hmem z).1 hz
-    exact ⟨k, hk, prep_unique (Classical.choose_spec (hSc k hk)).2 pz⟩
+    exact ⟨k, hk, Suz27216.suzPrep_eq (Classical.choose_spec (hSc k hk)).2 pz⟩
   · have p1 := (Classical.choose_spec (hSc i hi)).2
     have p2 := (Classical.choose_spec (hSc j hj)).2
     rw [e] at p1
@@ -214,17 +217,17 @@ theorem datum_factsQ {gA gB : Equiv.Perm (Fin n)} {tA tB : List Nat} (hA : tA = 
   have pA := (prep_packL (g := gA) hf.2).1
   have pB := (prep_packL (g := gB) hf.2).1
   rw [clsOneQ_eq] at hc
-  simp only [Bool.and_eq_true, allLtN_iff, and_assoc] at hc
+  simp only [Bool.and_eq_true, VOrb.TowerLib.allLtN_iff, and_assoc] at hc
   obtain ⟨hBl, hS, hP, hLb, hQA, hQB, hQT, hc⟩ := hc
-  have e : Nat.shiftLeft 1 (n * w) = 2 ^ (n * w) := by rw [Orb.shl_eq', Nat.one_mul]
-  have eq : Nat.shiftLeft 1 qw = 2 ^ qw := by rw [Orb.shl_eq', Nat.one_mul]
+  have e : Nat.shiftLeft 1 (n * w) = 2 ^ (n * w) := by rw [k7_shl, Nat.one_mul]
+  have eq : Nat.shiftLeft 1 qw = 2 ^ qw := by rw [k7_shl, Nat.one_mul]
   rw [e] at hBl hS
   rw [eq] at hP hLb hQA hQB hQT
   have hcl := list_classQ hn hw pA (prep_pinvS hwn pA).1 pB (prep_pinvS hwn pB).1 hBl hS hP hLb
     hQA hQB hQT hc pR hpos
   obtain ⟨h1, h2, h3, h4, -⟩ := clsOKQ_facts hBl hS hP hLb hQA hQB hQT hc
   refine ⟨hcl.1, h1, (orderOf_of_ordC pR).trans h2, hcl.2,
-    lt_of_consec (c := SL.length) (ST := fun k => SL.getD k 0) h4, hS, ?_⟩
+    strict_of_succ (N := SL.length) (L := fun k => SL.getD k 0) h4, hS, ?_⟩
   rw [← h3]
   exact getD_lt hBl 0
 

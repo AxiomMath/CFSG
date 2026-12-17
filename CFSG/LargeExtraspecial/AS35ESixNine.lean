@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35ESixSix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,10 +31,6 @@ end S14
 namespace Setting
 
 variable {G : Type} [Group G] [Finite G] (S : Setting G)
-
-omit [Finite G] in
-theorem orderOf_conj_eq (c x : G) : orderOf (c * x * c⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq c (show c * x = c * x * c⁻¹ * c by group)).symm
 
 omit [Finite G] in
 theorem exists_conj_of_mem_DSet {t : G} (ht : t ∈ S.DSet) : ∃ h : G, h * S.z * h⁻¹ = t := by
@@ -223,7 +221,7 @@ theorem mem_BSet_of_mem_DAt (hS : S.SixHyp) (h65 : S.SixFiveConcl)
   have hs2 := S.mem_DAt.mp hzk
   have hord := S.sixSix hS h65 hs1 hs2
   rw [show k₁⁻¹ * (g * S.z * g⁻¹) * k₁ * (k₁⁻¹ * S.z * k₁) =
-      k₁⁻¹ * (g * S.z * g⁻¹ * S.z) * k₁⁻¹⁻¹ by group, orderOf_conj_eq] at hord
+      k₁⁻¹ * (g * S.z * g⁻¹ * S.z) * k₁⁻¹⁻¹ by group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq] at hord
   have hzz : S.z * S.z = 1 := S.z_mul_z
   have hzinv : S.z⁻¹ = S.z := inv_eq_of_mul_eq_one_right hzz
   have haa : g * S.z * g⁻¹ * (g * S.z * g⁻¹) = 1 := by
@@ -272,7 +270,7 @@ theorem mem_BSet_of_mem_DAt (hS : S.SixHyp) (h65 : S.SixFiveConcl)
     have hdk : (g⁻¹ * k₁) * S.z * (g⁻¹ * k₁)⁻¹ = g⁻¹ * (k₁ * S.z * k₁⁻¹) * g := by group
     have h3' : orderOf (S.z * (g⁻¹ * S.z * g⁻¹⁻¹)) = 3 := by
       rw [inv_inv, show S.z * (g⁻¹ * S.z * g) = g⁻¹ * (g * S.z * g⁻¹ * S.z) * g⁻¹⁻¹ by group,
-        orderOf_conj_eq]
+        ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact h3
     have hsup := h682 g⁻¹ (g⁻¹ * k₁) (hdk ▸ hd1) (hdk ▸ hd2) h3'
     have hb' : g⁻¹ * b * g ∈ S.DSet := S.mem_DAt.mp hb
@@ -301,3 +299,16 @@ theorem aschbacherSixNineStmt_of (h681 : AschbacherSixEightOneStmt)
 end S14
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.LargeExtraspecial.Setting
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {S : Setting G}
+
+public theorem asc_mul_self_of_mem {d : S.O} (hd : d ∈ S.DbarAsc) : d * d = 1 := by
+  obtain ⟨t, ht, htM, rfl⟩ := hd
+  exact S.ρ_mul_self_eq_one htM (S.mul_self_of_isConj (S.isConj_of_mem_ESet ht.1))
+
+end CFSG.LargeExtraspecial.Setting

@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGSporKCompConj
 import CFSG.LocalAnalysis.StandardType.GGSporKF1F4Conj
 import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23Fuse
 import CFSG.HardMathSupport.Solomon.Coordinator.B3B.BRank0
+import CFSG.Shared.Certificates.Kernel.B433Alt.Bound
 
 public section
 

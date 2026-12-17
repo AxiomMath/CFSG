@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10Typed
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddD4Component
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddOrthLow
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddTriality
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -36,7 +38,7 @@ theorem trialityOuterModel_holds
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβo : β ∉ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∉ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨-, hex, ⟨Θ, hΘ, -, hker, hinv⟩, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf M hM σ hσ
@@ -92,7 +94,7 @@ theorem trialityOuterModel_holds
       (fixSubfieldRestrict σ δ).toRingHom) ≃* ↥(trialityFieldImage σ δ) :=
     (graphFixedRootGroup TwistTag.D4 (fixSubfield δ)
       (fixSubfieldRestrict σ δ).toRingHom).equivMapOfInjective _ (baseChangeGL_injective _)
-  have hY := LieType.CurtisTits.lieModel_of_mulEquiv e₁
+  have hY := LieModel.of_mulEquiv e₁
     (lieModel_graphFixedRootGroup_trialityD4_odd hp hp2 he1 hk' (fixSubfieldRestrict σ δ)
       (Or.inr hσ₀))
   have hnab' : ∃ a b : trialityFieldImage σ δ, a * b ≠ b * a := by
@@ -126,7 +128,7 @@ theorem trialityInnerModel_holds
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβi : β ∈ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∈ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαi
   obtain ⟨c, hc⟩ := hβi
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
@@ -218,7 +220,7 @@ theorem trialityInnerModel_holds
   have : Finite X₀ := Finite.of_equiv _ Φ.toEquiv
   set L' := L.map Θ.toMonoidHom with hL'def
   have hL' : IsComponent L' := LocalCores.isComponent_map_mulEquiv Θ hL
-  have hL'2 : IsPComponent 2 L' := CatLeafProof.isPComponent_two_of_isComponent hL'
+  have hL'2 : IsPComponent 2 L' := GH74.E2.isPComponent_two_of_component hL'
   have hof : (L'.map X₀.subtype).subgroupOf X₀ = L' :=
     Subgroup.comap_map_eq_self_of_injective X₀.subtype_injective L'
   obtain ⟨F₂, _, _, d, hd, hF₂, f₀, hf₀⟩ := exists_SL2_surjective_of_d4_involution_component p
@@ -245,8 +247,8 @@ theorem trialityInnerModel_holds
   have hr : (L.subtype.comp f₁).range = L := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 hf₁, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
-  obtain ⟨E⟩ := nonempty_centerQuotient_equiv_range hS (L.subtype.comp f₁)
-    (by rw [hr]; exact ne_bot_of_isQuasisimple hL.1)
+  obtain ⟨E⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hS (L.subtype.comp f₁)
+    (by rw [hr]; exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hL.1)
   let eM : L ≃* (L.subtype.comp f₁).range := MulEquiv.subgroupCongr hr.symm
   exact excCompModel_of_equiv_psl_two hp hd1 hF₂' hF₂2 hF₂3
     ((QuotientGroup.congr _ _ eM (Subgroup.map_center_eq eM)).trans E.symm)

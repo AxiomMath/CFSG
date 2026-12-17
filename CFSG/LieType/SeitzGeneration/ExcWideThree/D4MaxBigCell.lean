@@ -92,35 +92,6 @@ theorem exists_bruhat_decomp_all (g : ↥(adjointGroup τ K)) :
   rw [Subgroup.coe_mul, Subgroup.coe_mul, bruhat_wordProd_val, e₁, e₂]
   exact hx.symm
 
-private theorem height_neg_aux (v : Fin τ.rank → ℤ) : height (-v) = -height v := by
-  simp [height, Finset.sum_neg_distrib]
-
-private theorem height_nsmul_aux (k : ℕ) (v : Fin τ.rank → ℤ) : height (k • v) = k * height v := by
-  simp [height, Finset.mul_sum]
-
-private theorem labelWt_height_le {θ : Fin τ.rank → ℤ} (hθ : IsMaxHeightRoot τ θ) (a : Label τ) :
-    height (labelWt τ a) ≤ height θ := by
-  rcases a with l | ⟨α, hα⟩
-  · have h0 : height (0 : Fin τ.rank → ℤ) = 0 := by simp [height]
-    have h1 := hθ.height_pos
-    show height (0 : Fin τ.rank → ℤ) ≤ height θ
-    rw [h0]
-    omega
-  · exact hθ.2 α hα
-
-private theorem neg_height_le_labelWt {θ : Fin τ.rank → ℤ} (hθ : IsMaxHeightRoot τ θ) (a : Label τ) :
-    -height θ ≤ height (labelWt τ a) := by
-  rcases a with l | ⟨α, hα⟩
-  · have h0 : height (0 : Fin τ.rank → ℤ) = 0 := by simp [height]
-    have h1 := hθ.height_pos
-    show -height θ ≤ height (0 : Fin τ.rank → ℤ)
-    rw [h0]
-    omega
-  · have h := hθ.2 (-α) (CFSG.LieType.Chevalley.IsRoot.neg hα)
-    rw [height_neg_aux] at h
-    show -height θ ≤ height α
-    omega
-
 theorem posRoot_fix_all {θ : Fin τ.rank → ℤ}
     (hθ : IsMaxHeightRoot τ θ) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (hpos : 0 < height γ) (c : K) :
     endHom K (xPar (rootOperatorFamily τ) γ c) (rootVec τ K θ) = rootVec τ K θ ∧
@@ -137,26 +108,26 @@ theorem posRoot_fix_all {θ : Fin τ.rank → ℤ}
       (sub_ne_zero.2 hne)
     have hwt' : labelWt τ a = θ + k • γ := hwt
     have h1 : height (labelWt τ a) = height θ + k * height γ := by
-      rw [hwt', height_add_eq, height_nsmul_aux]
-    have h2 := labelWt_height_le hθ a
+      rw [hwt', Chevalley.height_add, Chevalley.height_nsmul]
+    have h2 := ExcOuterLeOne.labelWt_height_le hθ a
     have h3 : (1 : ℤ) ≤ k := by exact_mod_cast hk
     nlinarith [h3, hpos]
   · intro x
     rw [e]
     induction x using Finsupp.induction_linear with
     | zero => simp
-    | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply]
+    | add x y hx hy => rw [map_add, add_apply, hx, hy, add_apply]
     | single b r =>
-      rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, Finsupp.smul_apply]
+      rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_apply]
       congr 1
       by_contra hne
       obtain ⟨k, hk, hwt⟩ := (rootOperatorFamily τ).elt_weight_shift ⟨γ, hγ⟩ c (negLabel hθ.1) b
         (sub_ne_zero.2 hne)
       have hwt' : -θ = labelWt τ b + k • γ := hwt
       have h1 : height (-θ) = height (labelWt τ b) + k * height γ := by
-        rw [hwt', height_add_eq, height_nsmul_aux]
-      rw [height_neg_aux] at h1
-      have h2 := neg_height_le_labelWt hθ b
+        rw [hwt', Chevalley.height_add, Chevalley.height_nsmul]
+      rw [Chevalley.height_neg] at h1
+      have h2 := ExcOuterLeOne.neg_height_le_labelWt hθ b
       have h3 : (1 : ℤ) ≤ k := by exact_mod_cast hk
       nlinarith [h3, hpos]
 
@@ -323,7 +294,7 @@ theorem bigCell_conj_b_all {θ : Fin τ.rank → ℤ}
     have hv : (Finsupp.single (rootLabel hθ.1) (1 : K) : RootModule τ K) = rootVec τ K θ :=
       (rootVec_eq_single hθ.1).symm
     rw [hv, hg, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hv₂, map_smul, hvw,
-      map_smul, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, hz₁]
+      map_smul, map_smul, smul_apply, smul_apply, hz₁]
     simp only [smul_eq_mul]
     ring
   have hθ'eq : θ' = -θ := by
@@ -336,7 +307,7 @@ theorem bigCell_conj_b_all {θ : Fin τ.rank → ℤ}
       apply hne
       have h' := h
       simp only [negLabel, rootLabel, Sum.inr.injEq, Subtype.mk.injEq] at h'
-      exact h'
+      exact h'.symm
     rw [this]
     simp
   subst hθ'eq

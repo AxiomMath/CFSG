@@ -30,7 +30,7 @@ theorem not_alt12_2_2 : ¬ Alt12_2_2 G := by
 theorem normalizer_V_le :
     Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le S.frame.L_le S.frame.T_le
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨V, S.irr.2.1, S.isPGroup_V, rfl⟩ : IsTwoLocal (Subgroup.normalizer (V : Set G)))
   have := S.uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
   exact this ▸ hM'le
@@ -67,7 +67,7 @@ theorem centralizer_ZV_le :
         (Subgroup.centralizer_le_normalizer _)
     · exact S.frame.T_le.trans (S.normalizer_V_le_centralizer_ZV.trans
         (Subgroup.centralizer_le_normalizer _))
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨_, S.zv, hZ2, rfl⟩ : IsTwoLocal (Subgroup.normalizer
       ((V ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G)))
   have := S.uniqueM.2 M' ⟨hM', hLTZ.trans hM'le⟩

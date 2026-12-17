@@ -8,21 +8,13 @@ public import Certificates.Certificate1491001
 public import Certificates.Certificate1491002
 public import Certificates.Certificate14984
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
+import Certificates.Kernel.Eight89K.Facts
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KInputs
 
 open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.LocalAnalysis.UniquenessCase.UC22.F08
-
-theorem model3_facts :
-    orderOf s3 = 15 ∧ a3 ^ 2 = 1 ∧ b3 ^ 4 = 1 ∧ (a3 * b3 * b3) ^ 5 = 1 ∧ c3 ∈ center model3 :=
-  Certificates.certificate1491001.2
-
-theorem model6_facts :
-    orderOf s6 = 30 ∧ a6 ^ 2 = c6 ^ 3 ∧ b6 ^ 4 = c6 ^ 3 ∧ (a6 * b6 * b6) ^ 5 = 1 ∧
-      c6 ∈ center model6 :=
-  Certificates.certificate1491002.2
 
 theorem coverPG3_cases (k l : ℕ) (hk : k < 2) (hl : l < 3) :
     Finite (CoverPG 3 0 0 k l) ∧ (Nat.card (CoverPG 3 0 0 k l) < 1080 ∨
@@ -38,22 +30,22 @@ theorem coverPG6_cases (i j k l : ℕ) (hi : i < 2) (hj : j < 2)
   coverPG6_cases_of_bounds Certificates.certificate1491002.1 i j k l hi hj hk hl
 
 theorem orderOf_c3 : orderOf c3 = 3 := by
-  have h := model3_facts.1
+  have h := KC.Eight89K.model3_facts.1
   change orderOf (s3 ^ 5) = 3
   rw [orderOf_pow_of_dvd (by norm_num) (by rw [h]; norm_num), h]
 
 theorem orderOf_e3 : orderOf e3 = 5 := by
-  have h := model3_facts.1
+  have h := KC.Eight89K.model3_facts.1
   change orderOf (s3 ^ 3) = 5
   rw [orderOf_pow_of_dvd (by norm_num) (by rw [h]; norm_num), h]
 
 theorem orderOf_c6 : orderOf c6 = 6 := by
-  have h := model6_facts.1
+  have h := KC.Eight89K.model6_facts.1
   change orderOf (s6 ^ 5) = 6
   rw [orderOf_pow_of_dvd (by norm_num) (by rw [h]; norm_num), h]
 
 theorem orderOf_e6 : orderOf e6 = 5 := by
-  have h := model6_facts.1
+  have h := KC.Eight89K.model6_facts.1
   change orderOf (s6 ^ 6) = 5
   rw [orderOf_pow_of_dvd (by norm_num) (by rw [h]; norm_num), h]
 
@@ -74,7 +66,7 @@ theorem nonempty_mulEquiv_model3
   rcases hcases with hlt | ⟨hle, hbase | ⟨χ, hχ⟩⟩
   · omega
   · obtain ⟨rfl, rfl⟩ := hbase
-    obtain ⟨-, ha, hb, habb, hc⟩ := model3_facts
+    obtain ⟨-, ha, hb, habb, hc⟩ := KC.Eight89K.model3_facts
     obtain ⟨ψ, -, -, hψc, hψr⟩ := exists_coverHom 3 0 0 1 0 a3 b3 c3
       (orderOf_c3 ▸ pow_orderOf_eq_one c3) (mem_center_iff.mp hc a3) (mem_center_iff.mp hc b3)
       (by rw [mul_zero, pow_zero]; exact ha) (by rw [mul_zero, pow_zero]; exact hb)
@@ -102,7 +94,7 @@ theorem nonempty_mulEquiv_model6
   rcases hcases with hlt | ⟨hle, hbase | ⟨χ, hχ⟩⟩
   · omega
   · obtain ⟨rfl, rfl, rfl, rfl⟩ := hbase
-    obtain ⟨-, ha, hb, habb, hc⟩ := model6_facts
+    obtain ⟨-, ha, hb, habb, hc⟩ := KC.Eight89K.model6_facts
     obtain ⟨ψ, -, -, hψc, hψr⟩ := exists_coverHom 6 1 1 1 0 a6 b6 c6
       (orderOf_c6 ▸ pow_orderOf_eq_one c6) (mem_center_iff.mp hc a6) (mem_center_iff.mp hc b6)
       (by rw [mul_one]; exact ha) (by rw [mul_one]; exact hb)

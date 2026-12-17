@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B4ModelsAction
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -65,12 +66,6 @@ omit [CharP F 2] in
 theorem frobPow_zero' {ι : Type} (a : ℕ) : frobPow a (0 : Matrix ι ι F) = 0 := by
   ext i j
   simp [frobPow]
-
-omit [CharP F 2] in
-theorem pow_pow_frob [Finite F] {a : ℕ} (hF : Nat.card F = 2 ^ (2 * a)) (x : F) :
-    (x ^ 2 ^ a) ^ 2 ^ a = x := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [← pow_mul, ← pow_add, ← two_mul, ← hF, Nat.card_eq_fintype_card, FiniteField.pow_card]
 
 omit [CharP F 2] in
 theorem card_frobFix_le [Fintype F] [DecidableEq F] {a : ℕ} (ha : 1 ≤ a) :
@@ -196,17 +191,10 @@ theorem matFix_empty (a : ℕ) : matFix a ι F ∅ = ⊤ := by
 
 variable [Finite F] {a : ℕ}
 
-omit [Fintype ι] [Finite F] in
-theorem add_frob_ne_zero {θ : F} (hθ : θ ^ 2 ^ a ≠ θ) : θ + θ ^ 2 ^ a ≠ 0 := by
-  intro h
-  apply hθ
-  have := eq_neg_of_add_eq_zero_right h
-  rw [this, CharTwo.neg_eq]
-
 omit [Fintype ι] in
 theorem frob_add_frob (hF : Nat.card F = 2 ^ (2 * a)) (θ : F) :
     (θ + θ ^ 2 ^ a) ^ 2 ^ a = θ + θ ^ 2 ^ a := by
-  rw [add_pow_char_pow, pow_pow_frob hF, add_comm]
+  rw [add_pow_char_pow, frob_frob hF, add_comm]
 
 omit [Fintype ι] in
 theorem star'_smul_add (hF : Nat.card F = 2 ^ (2 * a)) (θ : F) (Y : Matrix ι ι F) :

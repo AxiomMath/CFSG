@@ -7,6 +7,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GenCell
 public import CFSG.GH74.GLS.IVK.Proofs2.NoOuter
 public import CFSG.GH74.GLS.IVK.Proofs2.TwoTori
 public import CFSG.GH74.GLS.Stage2.Local.Prop27Cfg
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -19,7 +21,7 @@ open scoped commutatorElement
 theorem outAbelian_of_FSp4 {Y : Type} [Group Y] (h : FSp4 Y) : OutAbelian Y := by
   obtain ⟨p, f, hp, hf, hp2, hlie⟩ := h
   obtain ⟨-, F, iF, fF, hcard, ⟨e⟩⟩ := CFSG.GH74.GLS.Stage2.Final.lieModel_psp_unpack hlie
-  exact outAbelian_of_mulEquiv e.symm (outAbelian_psp4 (ringChar_ne_two_of_card_psp4 hp hp2 hcard))
+  exact outAbelian_of_mulEquiv e.symm (outAbelian_psp4 (ringChar_ne_two_of_card hp hp2 hcard))
 
 @[expose] def PSp4Core : Prop :=
   ∀ (Y : Type) [Group Y] [Finite Y], FSp4 Y → ∀ α : MulAut Y, α * α = 1 → α ≠ 1 →
@@ -38,7 +40,7 @@ theorem cell87_FSp4 (hInv : InvSec) (hCore : PSp4Core) : Cell87 FSp4 := by
   have hzb2 := hd.z2
   set zb : Sec H₀ H₁ := zSec z H₀ hz H₁ with hzb
   set K : Subgroup (Sec H₀ H₁) := layer (Sec H₀ H₁) with hK
-  have hKn : K.Normal := layer_normal
+  have hKn : K.Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   have hq : IsQuasisimple ↥K := hd.quasi
   let eq0 : (↥K ⧸ center ↥K) ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot

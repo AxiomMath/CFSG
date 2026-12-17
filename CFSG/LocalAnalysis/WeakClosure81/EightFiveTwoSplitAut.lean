@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveTwoSplitDefs
 public import CFSG.Quasithin.Vol2.Ch10SecQ6SzB
 public import CFSG.CGT.Timmesfeld75.OddCenter
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

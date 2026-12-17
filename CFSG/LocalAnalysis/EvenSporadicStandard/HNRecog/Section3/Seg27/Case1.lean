@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Per
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Tools
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Six
 public import Mathlib.Data.Nat.Prime.Int
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -111,7 +112,7 @@ theorem seg27_case1 {X₀ X₁ : Subgroup (Equiv.Perm (Fin 8))} {i j k : Fin 8} 
   have hcard60 : Nat.card (seg27AltFix ({i, j, k} : Set (Fin 8))) = 60 :=
     seg27_card_altFix_three hij hik hjk
   let Z : Subgroup (Equiv.Perm (Fin 8)) := H₁ ⊓ H₂
-  have hle := seg27_card_mul_card_le hH₁le hH₂le
+  have hle := gzNo_card_mul_le hH₁le hH₂le
   rw [hH₁card, hH₂card, hcard60] at hle
   change 10 * 10 ≤ 60 * Nat.card Z at hle
   have hge2 : 2 ≤ Nat.card Z := by omega

@@ -3,11 +3,14 @@ module
 public import CFSG.Milestones.ASVolI.F48.Small.G2dRel
 public import CFSG.Milestones.ASVolI.F48.Small.Core
 public import Certificates.Certificate7532
-public import Certificates.Certificate7533
 public import CFSG.Milestones.ASVolI.F4N.BId
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F48.Small.Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.F48Small.G2dGlue
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -58,15 +61,6 @@ theorem burnsideF48s_wordProd_u33W {G : Type*} [Group G] (gen : ℕ → G) (s : 
   apply List.map_congr_left
   rintro ⟨i, b⟩ -
   cases b <;> rfl
-
-theorem burnsideF48s_range_comp_mulEquiv_g2d {A B C : Type*} [Group A] [Group B] [Group C]
-    (g : B →* C) (e : A ≃* B) : (g.comp e.toMonoidHom).range = g.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 e.surjective, ← MonoidHom.range_eq_map]
-
-theorem burnsideF48s_getD_map_range {α : Type*} (f : ℕ → α) {n i : ℕ} (hi : i < n) (d : α) :
-    ((List.range n).map f).getD i d = f i := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi)]
-  simp
 
 section Model
 
@@ -322,11 +316,6 @@ end U33
 
 section Core
 
-theorem burnsideF48s_g2d_card_PG (j : ℕ) (hj : j < 4) :
-    Finite (PG 5 (burnsideF48s_g2dWs j)) ∧
-      Nat.card (PG 5 (burnsideF48s_g2dWs j)) ≤ if j % 2 = 1 then 6048 else 96 :=
-  Certificates.certificate7532 j hj
-
 theorem burnsideF48s_g2d_core {Y : Type} [Group Y] (f₁ : ↥u33Data.B →* Y) (f₂ : ↥u33Data.A →* Y)
     (h12 : ∀ (t : U33G) (h : t ∈ u33Data.B ⊓ u33Data.A), f₁ ⟨t, h.1⟩ = f₂ ⟨t, h.2⟩)
     (hgen : f₁.range ⊔ f₂.range = ⊤) (hcard : 6048 ≤ Nat.card Y)
@@ -335,7 +324,7 @@ theorem burnsideF48s_g2d_core {Y : Type} [Group Y] (f₁ : ↥u33Data.B →* Y) 
     (hw : w ∈ u33Data.B) (hwT : w ∉ u33Data.T)
     (hrel : (f₂ ⟨u, hu⟩ * f₁ ⟨w, hw⟩ * f₂ ⟨v, hv⟩ * (f₁ ⟨w, hw⟩)⁻¹) ^ 3 = 1) :
     ∃ φ : Y ≃* U33G, (∀ z : ↥u33Data.B, φ (f₁ z) = z) ∧ (∀ z : ↥u33Data.A, φ (f₂ z) = z) := by
-  obtain ⟨cg, cA, cB, cC, cR1, cR3⟩ := Certificates.certificate7533
+  obtain ⟨cg, cA, cB, cC, cR1, cR3⟩ := CertificateChecks.KernelF48S.certificate7533_facts
   set L := burnsideF48s_g2dLG with hL
   obtain ⟨i₁, i₂, h₁, h₂, hueq⟩ := burnsideF48s_g2d_decA hu huT
   obtain ⟨i₅, i₆, h₅, h₆, hveq⟩ := burnsideF48s_g2d_decA hv hvT
@@ -446,7 +435,7 @@ theorem burnsideF48s_g2d_core {Y : Type} [Group Y] (f₁ : ↥u33Data.B →* Y) 
     · rw [List.mem_singleton] at h
       rw [h]
       exact hcandY
-  obtain ⟨hfin, hcardP⟩ := burnsideF48s_g2d_card_PG j hj
+  obtain ⟨hfin, hcardP⟩ := Certificates.certificate7532 j hj
   have := hfin
   have hYle := burnsideF48s_core_card_le (L := L) (f₁ := f₁) (f₂ := f₂) h12' hgen
     burnsideF48s_g2d_covB burnsideF48s_g2d_covA hY
@@ -513,8 +502,8 @@ theorem burnsideF48s_small_G2d (h45 : F_4_5) (h46 : F_4_6) {p f : ℕ} {E : Type
   have hf12 : ∀ (t : U33G) (h : t ∈ u33Data.B ⊓ u33Data.A), f₁ ⟨t, h.1⟩ = f₂ ⟨t, h.2⟩ :=
     fun t h => h12β (Φ t) _ _
   have hfgen : f₁.range ⊔ f₂.range = ⊤ := by
-    rw [show f₁.range = β.φ1.range from burnsideF48s_range_comp_mulEquiv_g2d _ _,
-      show f₂.range = β.φ2.range from burnsideF48s_range_comp_mulEquiv_g2d _ _]
+    rw [show f₁.range = β.φ1.range from range_comp_mulEquiv _ _,
+      show f₂.range = β.φ2.range from range_comp_mulEquiv _ _]
     exact β.gen
   have hpre : ∀ {P : Subgroup U33G} {M : Subgroup E}, P.map Φ.toMonoidHom = M →
       ∀ m : ↥M, ∃ z : U33G, z ∈ P ∧ Φ z = m := by

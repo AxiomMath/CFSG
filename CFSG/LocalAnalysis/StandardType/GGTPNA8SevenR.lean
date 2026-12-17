@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVPComp
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsExcBasic
 public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,82 +21,7 @@ open CFSG CFSG.Assembly
 open CFSG.StandardType.GGHalf (F2)
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-private theorem tpa8r_isElemAbelian_map {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {E : Subgroup G} (f : G →* H) (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := by
-  obtain ⟨hc, hp⟩ := hE
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun z hz => ?_⟩
-  · obtain ⟨x, hx, hxu⟩ := u.2
-    obtain ⟨y, hy, hyv⟩ := v.2
-    apply Subtype.ext
-    change (u : H) * v = v * u
-    rw [← hxu, ← hyv, ← map_mul, ← map_mul, setLike_mul_comm hx hy]
-  · obtain ⟨x, hx, rfl⟩ := hz
-    rw [← map_pow, hp x hx, map_one]
-
-private theorem tpa8r_center_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (hH : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hzH : e z ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    obtain ⟨y, rfl⟩ := e.surjective w
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz) y]
-  rw [hH, Subgroup.mem_bot] at hzH
-  exact e.injective (by rw [hzH, map_one])
-
-private theorem tpa8r_conj_injective {G : Type*} [Group G]
-    (hZ : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_bot]
-  have hxc : x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun f : MulAut G => f y) hx
-    rw [MulAut.one_apply, MulAut.conj_apply] at h
-    have h' : x * y = y * x := by
-      have := congrArg (fun t => t * x) h
-      simpa [mul_assoc] using this
-    exact h'.symm
-  rw [hZ, Subgroup.mem_bot] at hxc
-  exact hxc
-
-private theorem tpa8r_centerQuotAut_conj {X : Type} [Group X] (g : X) :
-    centerQuotAut X (MulAut.conj g : MulAut X) =
-      MulAut.conj (QuotientGroup.mk g : X ⧸ Subgroup.center X) := by
-  ext q
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-  simp [centerQuotAut_mk, MulAut.conj_apply]
-
-private theorem tpa8r_ggInducedAut_conj {X : Type} [Group X] {R : Type} [Group R]
-    (θ : X ⧸ Subgroup.center X ≃* R) (g : X) :
-    ggInducedAut θ (MulAut.conj g : MulAut X) =
-      MulAut.conj (θ (g : X ⧸ Subgroup.center X)) := by
-  change MulAut.congr θ (centerQuotAut X (MulAut.conj g)) =
-    MulAut.conj (θ (g : X ⧸ Subgroup.center X))
-  rw [tpa8r_centerQuotAut_conj, mulAut_congr_conj]
-
-private theorem tpa8r_mem_A_inner {X : Type} [Group X] {R : Type} [Group R]
-    (hperf : commutator X = ⊤) (θ : X ⧸ Subgroup.center X ≃* R) {I : Set (MulAut R)}
-    (hI : I ⊆ LargeEvenInnSet R) {A : Subgroup (MulAut X)} (hind : GGInducedInn A θ I) :
-    A ≤ (MulAut.conj : X →* MulAut X).range := by
-  rintro a ha
-  have h1 : ggInducedAut θ a ∈ I := hind a ha
-  obtain ⟨r, hr⟩ := hI h1
-  obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (θ.symm r)
-  refine ⟨g, ?_⟩
-  apply ggInducedAut_injective_of_perfect hperf θ
-  have hgr : θ (g : X ⧸ Subgroup.center X) = r := by
-    rw [show (g : X ⧸ Subgroup.center X) = θ.symm r from hg, MulEquiv.apply_symm_apply]
-  rw [tpa8r_ggInducedAut_conj, hgr]
-  exact hr
-
 private theorem tpa8r_inLambda2_a23 : LargeEvenInLambda2 ⟨.A, 2, 3⟩ := by simp [LargeEvenInLambda2]
-private theorem tpa8r_inLambda2_a51 : LargeEvenInLambda2 ⟨.A, 5, 1⟩ := by simp [LargeEvenInLambda2]
 private theorem tpa8r_row_a23_a8 : GGTablePRow 7 ⟨.A, 2, 3⟩ ⟨.A, 8, 1⟩ := by
   simp only [GGTablePRow]; norm_num
 private theorem tpa8r_row_a51_a8 : GGTablePRow 7 ⟨.A, 5, 1⟩ ⟨.A, 8, 1⟩ := by
@@ -240,7 +166,7 @@ private theorem tpa8r_setup (hRig : GGLabelRigidInput) (p n : ℕ)
     exact matConjImage_gl_subset_inn (K := K) (d := 9)
       (by rw [hcardu]; exact Nat.coprime_one_left 9)
   have hinner : A ≤ (MulAut.conj : X →* MulAut X).range :=
-    tpa8r_mem_A_inner hperf θ hI hind
+    tpbc_mem_inn_of_subset_inn hperf θ hI hind
   have hσrange : σ ∈ (MulAut.conj : X →* MulAut X).range := hinner hσA
   obtain ⟨x₀, hx₀⟩ := hσrange
   have hhasTop : GGHasLabel ⟨.A, 8, 1⟩
@@ -272,11 +198,11 @@ private theorem tpa8r_setup (hRig : GGLabelRigidInput) (p n : ℕ)
   have hconj_x : MulAut.conj x = MulAut.congr ρ σ := by
     change MulAut.conj (ρ x₀) = MulAut.congr ρ σ
     rw [← hx₀]
-    exact (mulAut_congr_conj ρ x₀).symm
+    exact (congr_conj_eq ρ x₀).symm
   have hZGLV : Subgroup.center (GGSL9V ≃ₗ[ZMod 2] GGSL9V) = ⊥ := center_ggSL9_eq_bot
-  have hZGL9 : Subgroup.center G = ⊥ := tpa8r_center_eq_bot_of_mulEquiv ggSL9GLEquiv hZGLV
+  have hZGL9 : Subgroup.center G = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv ggSL9GLEquiv hZGLV
   have hconj_inj : Function.Injective (MulAut.conj : G →* MulAut G) :=
-    tpa8r_conj_injective hZGL9
+    conj_injective_of_center_bot hZGL9
   let Aρ : Subgroup (MulAut G) := Ab.map (MulAut.congr ρ).toMonoidHom
   let E₀ : Subgroup G := Aρ.comap (MulAut.conj : G →* MulAut G)
   let J₀ : Subgroup G := J.map ρ.toMonoidHom
@@ -291,7 +217,7 @@ private theorem tpa8r_setup (hRig : GGLabelRigidInput) (p n : ℕ)
     obtain ⟨g, hg⟩ := hinner (hAbA hb)
     refine ⟨ρ g, ?_⟩
     rw [← hg]
-    exact (mulAut_congr_conj ρ g).symm
+    exact (congr_conj_eq ρ g).symm
   have hE0map : E₀.map (MulAut.conj : G →* MulAut G) = Aρ :=
     Subgroup.map_comap_eq_self hAρ_range
   have hcardE0eqA : Nat.card E₀ = Nat.card Ab := by
@@ -308,7 +234,7 @@ private theorem tpa8r_setup (hRig : GGLabelRigidInput) (p n : ℕ)
       exact setLike_mul_comm (hAbA u.2) (hAbA v.2)
     · exact hp z (hAbA hz)
   have hE0ab : IsElemAbelian 7 E₀ := by
-    obtain ⟨hAρc, hAρp⟩ := tpa8r_isElemAbelian_map (MulAut.congr ρ).toMonoidHom hAbab
+    obtain ⟨hAρc, hAρp⟩ := ltqSl_isElemAbelian_map (MulAut.congr ρ).toMonoidHom hAbab
     have : IsMulCommutative Aρ := hAρc
     let eE0 : E₀ ≃* Aρ :=
       (Subgroup.equivMapOfInjective E₀ (MulAut.conj : G →* MulAut G) hconj_inj).trans
@@ -348,7 +274,7 @@ private theorem tpa8r_setup (hRig : GGLabelRigidInput) (p n : ℕ)
     rw [← hcent0, TagsExc.centralizer_singleton_eq_comap ρ x₀, Subgroup.map_comap_eq_self hle]
   have hJ0comp : IsComponentOf J₀ (Subgroup.centralizer ({x} : Set G)) := by
     rw [hcent]
-    exact isComponentOf_map_of_injective ρ.toMonoidHom ρ.injective hJcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective ρ.toMonoidHom ρ.injective hJcomp
   have hE0norm : E₀ ≤ Subgroup.normalizer (J₀ : Set G) := by
     intro g hg
     have hgA : (MulAut.conj g : MulAut G) ∈ Aρ := by

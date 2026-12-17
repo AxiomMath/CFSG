@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S898g
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 import CFSG.LocalAnalysis.UniquenessCase.UCKPFI3
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1c
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -116,10 +117,10 @@ theorem uc22s217u3b_exists_lift_cent {M : Subgroup G} {r q : ℕ} (hr : r.Prime)
     exists_lift_pGroup π (QuotientGroup.mk'_surjective _) hker hq hq2 W hW.isPGroup
   have hQel : IsElemAbelian q Q :=
     isElemAbelian_of_disjoint_ker π Q hQdisj (by rw [hQmap]; exact hW)
-  have hQc : Nat.card Q = q ^ k := by rw [← card_map_of_disjoint_ker π Q hQdisj, hQmap, hWc]
+  have hQc : Nat.card Q = q ^ k := by rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap, hWc]
   have hOM : pCoreOf 2 M ≤ M := Subgroup.map_subtype_le _
   have hMO : M ≤ normalizer (pCoreOf 2 M : Set G) :=
-    Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf M)
   have hyz : zpowers y ≤ M := Subgroup.zpowers_le.2 hyM
   have hyp : IsPGroup r (zpowers y) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hyr, pow_one])
@@ -164,7 +165,7 @@ theorem uc22s217u3b_two_cent {M K₀ K₁ : Subgroup G} (hK₀ : K₀ ∈ calC M
     have hdisj : Disjoint (A.subgroupOf M) π.ker := Subgroup.disjoint_def.2 fun hx hk =>
       eq_one_of_mem_isPGroup_of_mem_isPGroup hq hq2 hAp hker hx hk
     have hc : Nat.card ((A.subgroupOf M).map π) = q := by
-      rw [card_map_of_disjoint_ker π _ hdisj,
+      rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π _ hdisj,
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv, hAq]
     refine ⟨Subgroup.map_mono (fun a ha => hAK ha), isElemAbelian_of_card_prime hq hc,
       by rw [hc, pow_one], ?_⟩
@@ -220,7 +221,7 @@ theorem uc22s217u3b_exists_partner {K : Subgroup G} {r : ℕ} (hr : r.Prime) (hr
       have hdisj : Disjoint (X₀.subgroupOf K) π.ker := Subgroup.disjoint_def.2 fun hx hk =>
         eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hX₀p hker hx hk
       refine ⟨(X₀.subgroupOf K).map π, hX₀p.map _, ?_, fun e _ => ?_⟩
-      · rw [card_map_of_disjoint_ker π _ hdisj,
+      · rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π _ hdisj,
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX₀K).toEquiv, hX₀c]
       · rw [← hb, hb1, map_one]
         rfl

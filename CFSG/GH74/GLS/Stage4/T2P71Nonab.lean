@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2P71Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -79,10 +80,6 @@ theorem Cm.conjBy {A B : Subgroup G} (g : G) (h : Cm A B) :
   have e2 : g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
   rw [e1, e2] at h1
   exact mul_left_cancel (mul_right_cancel h1)
-
-omit [Finite G] in
-theorem zmod3_val_add_one (k : ZMod 3) : (k + 1).val = (k.val + 1) % 3 := by
-  fin_cases k <;> decide
 
 omit [Finite G] in
 theorem zmod3_val_neg (k : ZMod 3) : (-k).val = (2 * k.val) % 3 := by

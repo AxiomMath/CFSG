@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.AlgebraicGroups.ToralRootCoverWords
 public import CFSG.LieType.Chevalley.SignKernelComponentBruhat
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -9,21 +10,6 @@ namespace CFSG.LieType.AlgebraicGroups
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint WithConv
 open scoped Pointwise
-
-theorem ofFn_prod_mul_eq {G : Type*} [Group G] :
-    ∀ {n : ℕ} (t y : Fin n → G), (∀ l l', l ≠ l' → Commute (t l) (y l')) →
-      (List.ofFn fun l => t l * y l).prod = (List.ofFn t).prod * (List.ofFn y).prod
-  | 0, _, _, _ => by simp
-  | n + 1, t, y, h => by
-    rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_succ, List.prod_cons, List.prod_cons,
-      List.prod_cons, ofFn_prod_mul_eq (fun l => t l.succ) (fun l => y l.succ)
-        fun l l' hne => h _ _ fun e => hne (Fin.succ_injective _ e)]
-    have hc : Commute (y 0) (List.ofFn fun l => t l.succ).prod :=
-      Commute.list_prod_right _ _ fun x hx => by
-        obtain ⟨l, rfl⟩ := List.mem_ofFn.1 hx
-        exact (h l.succ 0 (Fin.succ_ne_zero l)).symm
-    rw [mul_assoc (t 0), ← mul_assoc (y 0), hc.eq]
-    group
 
 theorem ofFn_prod_mul_mul_eq {G : Type*} [Group G] {n : ℕ} (x y z : Fin n → G)
     (hxy : ∀ l l', l ≠ l' → Commute (x l) (y l')) (hxz : ∀ l l', l ≠ l' → Commute (x l) (z l'))

@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralClassification
 public import CFSG.GroupTheory.QuasiDihedralFusion.WreathedClassification
 public import CFSG.GroupTheory.QuasiDihedralFusion.QGroup
 public import CFSG.GroupTheory.QuasiDihedralFusion.Structure
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -373,7 +376,7 @@ theorem wreathedFusionQ_of_isQGroup (hn : 2 ≤ n) (S : Sylow 2 H)
       obtain ⟨c, hc⟩ := isConj_iff.mp (isConj_x_x2_of_base_sym3 hn S e h6)
       have hxC : wreathModelHom S e (Original.x (2 ^ n)) ∈ centerOf (S : Subgroup H) := by
         rw [centerOf_eq_modelCenter hn S e]
-        exact wreath_x_mem_modelCenter S e
+        exact CompatibleFamilies.x_mem_modelCenter S e
       have h1 := hiso _ hxC c⁻¹ (by rw [inv_inv, hc]; exact wreathModelHom_mem S e _)
       rw [inv_inv, hc] at h1
       exact modelHom_x_ne_x2 S e (by omega) h1.symm
@@ -428,7 +431,7 @@ theorem isDGroup_of_wreathedFusionD (hn : 2 ≤ n) (S : Sylow 2 H)
   refine Or.inr ⟨K, ⟨hK, hK2, hnoindex, Or.inr ⟨n, hasWreathedSylow_of hn S e, fun P => ?_⟩⟩⟩
   obtain ⟨eP⟩ := nonempty_sylow_equiv_inf S K P
   rw [hF] at eP
-  exact isMulCommutative_of_mulEquiv eP.symm
+  exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eP.symm
     (isMulCommutative_of_le_modelBase S e (le_refl _))
 
 theorem wreathedFusionD_of_isDGroup (hn : 2 ≤ n) (S : Sylow 2 H)
@@ -450,7 +453,7 @@ theorem wreathedFusionD_of_isDGroup (hn : 2 ≤ n) (S : Sylow 2 H)
         obtain ⟨P⟩ : Nonempty (Sylow 2 K) := inferInstance
         obtain ⟨k, hk, ⟨eQ⟩⟩ := hK'Q P
         exact quaternionGroup_not_isMulCommutative (two_le_two_pow hk)
-          (isMulCommutative_of_mulEquiv eQ (hKab P))
+          (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eQ (hKab P))
       · exact h3
       · exfalso
         have hodd := odd_card_of_noIndexTwo_of_hasNormalPComplement h4.normalComplement K

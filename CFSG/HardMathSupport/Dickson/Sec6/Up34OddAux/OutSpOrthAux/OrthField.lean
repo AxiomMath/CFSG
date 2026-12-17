@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Layer
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.OrthAux.Layer
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldCentralizer
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -41,16 +42,16 @@ theorem noL34Layer_of_normal_simple {P : Type} [Group P] [Finite P] (δ : MulAut
     (hs : IsSimpleGroup ↥J) (hnab : ∃ a b : ↥J, a * b ≠ b * a)
     (hL34 : ¬ IsLThreeFour ↥J) : NoL34Layer δ := by
   intro A hA hT
-  have hq : CFSG.Open.IsQuasisimple ↥J := isQuasisimple_of_simple hnab
+  have hq : CFSG.Open.IsQuasisimple ↥J := Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hAD : A ≤ fixSubgroup δ := hA.1
   have hAJ : A ≤ J :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfect_le_of_solvable_quotient hJC hsol
       hAD (glaPComponent_perfect hA)
-  have hsn : IsSubnormal A J := isSubnormal_of_le_of_le hA.2.1 hAJ hJC
+  have hsn : IsSubnormal A J := Quasithin.A3.subnormal_of_le_of_le hA.2.1 hAJ hJC
   have hAeq : A = J :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hq hsn (glaPComponent_perfect hA)
-      (glaPComponent_ne_bot hA)
-  have hAq := isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+      (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
+  have hAq := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   subst hAeq
   have hcore : GLAPPrimeCore 3 ↥A = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 ↥A) with h | h
@@ -70,7 +71,7 @@ theorem noL34Layer_of_normal_simple {P : Type} [Group P] [Finite P] (δ : MulAut
       exact (not_nontrivial_iff_subsingleton.2 hs2) hAq.2.toNontrivial
   have e : barOf 3 A ≃* ↥A :=
     (QuotientGroup.quotientMulEquivOfEq hcore).trans (QuotientGroup.quotientBot (G := ↥A))
-  exact hL34 (IsLThreeFour.of_mulEquiv e hT)
+  exact hL34 (I28_8.isLThreeFour_of_equiv e hT)
 
 theorem noL34Layer_of_fixed_normal_simple {P : Type} [Group P] [Finite P] (δ : MulAut P)
     (N J : Subgroup P) (hfix : fixSubgroup δ = N) (hJN : J ≤ N) [(J.subgroupOf N).Normal]
@@ -106,7 +107,7 @@ theorem noL34Layer_fieldAutT (S : SubfieldSetup k Q₀ Q σ p)
   have := IsPGroup.isNilpotent hquot
   refine noL34Layer_of_fixed_normal_simple _ _ _ hfix (subfieldDerivedImage_le k S.hext)
     inferInstance hJs hJnab fun hT => hL34 ?_
-  exact IsLThreeFour.of_mulEquiv e.symm hT
+  exact I28_8.isLThreeFour_of_equiv e.symm hT
 
 end Field
 

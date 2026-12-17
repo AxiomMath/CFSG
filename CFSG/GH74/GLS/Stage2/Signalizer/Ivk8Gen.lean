@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Abs
 import CFSG.GH74.AS16.Standard
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -106,19 +107,6 @@ theorem normal_of_unique_comp {A : Type*} [Group A] {J : Subgroup A} (hJ : IsCom
     ⟨n, hn, by simp [MulAut.conj_apply]⟩
   rwa [h] at this
 
-theorem exists_involution_center_of_normal {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P)
-    {N : Subgroup P} [N.Normal] (hN : N ≠ ⊥) :
-    ∃ w : P, w ∈ N ∧ w ∈ center P ∧ orderOf w = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hP.isNilpotent
-  have hW : N ⊓ center P ≠ ⊥ := Group.IsNilpotent.inf_center_ne_bot_of_normal hN
-  have hWp : IsPGroup 2 ↥(N ⊓ center P) := hP.to_subgroup _
-  have hcard : Nat.card ↥(N ⊓ center P) ≠ 1 := fun h => hW (Subgroup.card_eq_one.mp h)
-  have hdvd : 2 ∣ Nat.card ↥(N ⊓ center P) := (hWp.card_eq_or_dvd).resolve_left hcard
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := ↥(N ⊓ center P)) 2 hdvd
-  refine ⟨(w : P), (Subgroup.mem_inf.mp w.2).1, (Subgroup.mem_inf.mp w.2).2, ?_⟩
-  rw [Subgroup.orderOf_coe, hw]
-
 end Gen
 
 section Frame
@@ -203,7 +191,7 @@ theorem AFrame.zb_mem_of_unique_comp (hfr : AFrame A zb Sb Vb) (hJ : IsComponent
   have hNne : J.subgroupOf Sb ≠ ⊥ := by
     intro h
     exact hne (by rw [inf_comm]; exact disjoint_iff.mp (Subgroup.subgroupOf_eq_bot.mp h))
-  obtain ⟨w, hwN, hwc, hw2⟩ := Gen.exists_involution_center_of_normal hfr.sylow.isPGroup hNne
+  obtain ⟨w, hwN, hwc, hw2⟩ := ComponentClassification.GSThmB.A10T.exists_involution_inf_center hfr.sylow.isPGroup hNne
   have hwcomm : ∀ s ∈ Sb, s * ((w : ↥Sb) : A) = ((w : ↥Sb) : A) * s := fun s hs =>
     congrArg Subtype.val (Subgroup.mem_center_iff.mp hwc ⟨s, hs⟩)
   have hwz : ((w : ↥Sb) : A) = zb :=
@@ -235,7 +223,7 @@ theorem AFrame.embed_aut (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J) (h1 : ce
     have : s ∈ φ.ker := hs
     rw [h] at this
     exact Subgroup.mem_bot.mp this)
-  obtain ⟨w, hwk, hwc, hw2⟩ := Gen.exists_involution_center_of_normal hfr.sylow.isPGroup hker
+  obtain ⟨w, hwk, hwc, hw2⟩ := ComponentClassification.GSThmB.A10T.exists_involution_inf_center hfr.sylow.isPGroup hker
   have hwcomm : ∀ s ∈ Sb, s * ((w : ↥Sb) : A) = ((w : ↥Sb) : A) * s := fun s hs =>
     congrArg Subtype.val (Subgroup.mem_center_iff.mp hwc ⟨s, hs⟩)
   have hwz : ((w : ↥Sb) : A) = zb :=

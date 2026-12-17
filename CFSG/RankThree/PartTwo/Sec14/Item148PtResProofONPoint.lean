@@ -10,6 +10,9 @@ import CFSG.RankThree.PartTwo.Sec13.OmegaNonempty
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.Sporadic.ON
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,19 +25,6 @@ open scoped commutatorElement Pointwise
 namespace Item148PtRes
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem thetaComponentsAt_eq_of_zpowers_eq {b d : G}
-    (h : Subgroup.zpowers b = Subgroup.zpowers d) :
-    thetaComponentsAt 3 b = thetaComponentsAt 3 d := by
-  have hC : Subgroup.centralizer ({b} : Set G) = Subgroup.centralizer ({d} : Set G) :=
-    centralizer_singleton_eq_of_zpowers_eq h
-  have key : ∀ C₁ C₂ : Subgroup G, C₁ = C₂ →
-      (fun L : Subgroup ↥C₁ => L.map C₁.subtype) '' thetaComponents 3 ↥C₁ =
-        (fun L : Subgroup ↥C₂ => L.map C₂.subtype) '' thetaComponents 3 ↥C₂ := by
-    rintro _ _ rfl
-    rfl
-  exact key _ _ hC
 
 
 theorem false_of_ne_member {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
@@ -68,7 +58,7 @@ theorem false_of_ne_member {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     hQb ((le_inf hQN hQYC).trans (inf_le_pPrimeCoreOf148 (inf_le_right.trans hCbN) hN3))
   have hcomm : ⁅K, X⁆ ≤ N :=
     (Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt hK hX hKX).trans
-      (inSubgroup_theta_le_pPrimeCoreOf Cb)
+      (Ronan148B.PS.inSubgroup_theta_le Cb)
   have hw : ∀ w ∈ A ⊓ Lb, ∀ m ∈ N ⊔ X, ⁅m, w⁆ ∈ N := by
     intro w hw m hm
     refine commutator_mem_of_mem_sup hXN (hCbN (hAC hw.1)) (fun x hx => ?_) hm
@@ -184,13 +174,13 @@ theorem exists_hj_point_of_on (h134 : Item134)
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ2 hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ2 hdL hd1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hRK⟩ :=
     exists_mem_thetaComponentsAt_le_residual h48 hG4 hA hb'A hdA hb'1 hLb.1 hJq
   have hdata : Sec13Data G A b' Lb := { hD with zpowers_mem_omegaA := hb'Ω, mem_lA := hLb }
-  have hKb : K ∈ thetaComponentsAt 3 b := (thetaComponentsAt_eq_of_zpowers_eq hbd) ▸ hK
+  have hKb : K ∈ thetaComponentsAt 3 b := (Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq hbd) ▸ hK
   have hπbc : ∃ P : Sylow 3 (↥Lb ⧸ aschbacherSolvableCore 3 ↥Lb),
       QuotientGroup.mk' (aschbacherSolvableCore 3 ↥Lb) ⟨d, hdL⟩ ∈ (P : Subgroup _) ∧
         (P : Subgroup _) ≤ Subgroup.centralizer
@@ -215,7 +205,7 @@ theorem exists_hj_point_of_on (h134 : Item134)
     obtain ⟨-, ⟨e₁⟩⟩ := hKA6
     obtain ⟨-, ⟨e₂⟩⟩ := hT
     have h1 := Nat.card_congr (e₁.symm.trans e₂).toEquiv
-    rw [Item148HJ.card_alternatingGroup_six, CFSG.Sporadic.ON.card_ON] at h1
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, CFSG.Sporadic.ON.card_ON_eq] at h1
     norm_num at h1
   ·
     exfalso
@@ -224,7 +214,7 @@ theorem exists_hj_point_of_on (h134 : Item134)
     obtain ⟨-, ⟨e₁⟩⟩ := hKA6
     obtain ⟨-, ⟨e₂⟩⟩ := hT
     have h1 := Nat.card_congr (e₁.symm.trans e₂).toEquiv
-    rw [Item148HJ.card_alternatingGroup_six, CFSG.Sporadic.ON.card_ON] at h1
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, CFSG.Sporadic.ON.card_ON_eq] at h1
     norm_num at h1
   ·
     obtain ⟨u, huB, hud⟩ := exists_mem_not_mem_zpowers hD.card_eq hD.isElemAbelian.2 hB hdA
@@ -268,7 +258,7 @@ theorem exists_hj_point_of_on (h134 : Item134)
       have h2 : Subgroup.zpowers (w * b' * w⁻¹) = Subgroup.zpowers u := by
         rw [hwu, MonoidHom.map_zpowers]
         rfl
-      rwa [lA_eq_of_zpowers_eq h2] at h1
+      rwa [Sec13.lA_congr h2] at h1
     · obtain ⟨φ⟩ := hJ2
       exact ⟨(quotThetaEquiv (Lb.equivMapOfInjective _ (MulAut.conj w).injective)).symm.trans φ⟩
     · have hc1 := isThreeCentralIn_map_conj hdc w

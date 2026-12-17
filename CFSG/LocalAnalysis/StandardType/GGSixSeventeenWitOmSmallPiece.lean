@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmSmallBlock
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -20,38 +23,10 @@ variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : Quad
     (∀ c ∈ A, ∀ w ∈ W, c w ∈ W) → ∀ c ∈ A, ∃ g ∈ A, (∀ w ∈ W, g w = c w) ∧
       ∀ v, (∀ w ∈ W, QuadraticMap.polar Q w v = 0) → g v = v
 
-theorem isCompl_orthogonal [FiniteDimensional K V] {W : Submodule K V}
-    (hW : ∀ w ∈ W, (∀ v ∈ W, QuadraticMap.polar Q v w = 0) → w = 0) :
-    IsCompl W (LinearMap.BilinForm.orthogonal (QuadraticMap.polarBilin Q) W) := by
-  refine (LinearMap.BilinForm.isCompl_orthogonal_iff_disjoint fun x y hxy => ?_).mpr ?_
-  · rw [QuadraticMap.polarBilin_apply_apply] at hxy ⊢
-    rw [QuadraticMap.polar_comm]
-    exact hxy
-  · rw [Submodule.disjoint_def]
-    intro w hw hw'
-    exact hW w hw fun v hv => LinearMap.BilinForm.mem_orthogonal_iff.mp hw' v hv
-
 theorem mem_orthogonal_polar {W : Submodule K V} {v : V} :
     v ∈ LinearMap.BilinForm.orthogonal (QuadraticMap.polarBilin Q) W ↔
       ∀ w ∈ W, QuadraticMap.polar Q w v = 0 :=
   LinearMap.BilinForm.mem_orthogonal_iff
-
-theorem aeval_mem_of_mapsTo {x : Module.End K V} {U : Submodule K V} (hU : ∀ u ∈ U, x u ∈ U)
-    (f : K[X]) {u : V} (hu : u ∈ U) : aeval x f u ∈ U := by
-  have hpow : ∀ n : ℕ, (x ^ n) u ∈ U := by
-    intro n
-    induction n with
-    | zero => simpa using hu
-    | succ n ih =>
-      rw [pow_succ', mul_apply_eq_comp]
-      exact hU _ ih
-  induction f using Polynomial.induction_on' with
-  | add f g hf hg =>
-    rw [map_add, LinearMap.add_apply]
-    exact U.add_mem hf hg
-  | monomial n c =>
-    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
-    exact U.smul_mem c (hpow n)
 
 theorem aeval_apply_of_fixed {x : Module.End K V} {u : V} (hu : x u = u) (f : K[X]) :
     aeval x f u = f.eval 1 • u := by
@@ -97,7 +72,7 @@ theorem Frame.eq_of_le (F : Frame Q p A r) [Fact p.Prime] (hR : RestrClosed Q A)
     rw [← hgW w₀ hw₀]
     exact F.triv t i h0 w₀ (hWi hw₀)
   refine le_antisymm hWi fun v hv => ?_
-  obtain ⟨w, hw, w', hw', hww⟩ := exists_add_of_isCompl (isCompl_orthogonal hWnd) v
+  obtain ⟨w, hw, w', hw', hww⟩ := exists_add_of_isCompl (isCompl_polarOrth hWnd) v
   have hw'U : w' ∈ F.U i := by
     have : w' = v - w := by rw [← hww]; abel
     rw [this]

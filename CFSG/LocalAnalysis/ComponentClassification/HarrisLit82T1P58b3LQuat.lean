@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L57
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Residual
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -40,14 +43,11 @@ theorem card_sl23Q : Nat.card sl23Q = 8 := by
   rw [h]
   decide
 
-theorem orderOf_neg_one_sl23 : orderOf (-1 : SL(2, ZMod 3)) = 2 :=
-  orderOf_eq_prime (by decide) (by decide)
-
 theorem sl23_pow_eight_of_pow {g : SL(2, ZMod 3)} {k : ℕ} (hg : g ^ 2 ^ k = 1) : g ^ 8 = 1 := by
   have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hg
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
   have h2 : orderOf g ∣ 24 := by
-    rw [← P51Q.card_sl23]
+    rw [← sl23_card]
     exact orderOf_dvd_natCard g
   rw [hj] at h2
   have hj3 : j ≤ 3 := by
@@ -96,16 +96,6 @@ theorem psi_eq_of_central (hι : Odd (Nat.card ι.ker)) (hψ8 : ∀ m, ψ m ^ 8 
     (hm : ι m ∈ center X) : ψ m = 1 ∨ ψ m = -1 :=
   psi_eq_of_commute ι ψ hι hψ8 hsurj fun m' => (mem_center_iff.mp hm (ι m')).symm
 
-theorem isKleinFour_of_card {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) : IsKleinFour H := by
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
-
 theorem isKleinFour_range (hι : Odd (Nat.card ι.ker)) (hψ : Odd (Nat.card ψ.ker))
     (hψ8 : ∀ m, ψ m ^ 8 = 1)
     (hsurj : ∀ g : SL(2, ZMod 3), g ^ 8 = 1 → ∃ m, m ^ 8 = 1 ∧ ψ m = g) {z : M}
@@ -127,7 +117,7 @@ theorem isKleinFour_range (hι : Odd (Nat.card ι.ker)) (hψ : Odd (Nat.card ψ.
       (MonoidHom.normal_ker ψ).map _ φ.rangeRestrict_surjective
     have hNodd : Odd (Nat.card (ψ.ker.map φ.rangeRestrict)) :=
       Odd.of_dvd_nat hψ (Subgroup.card_map_dvd _ _)
-    exact (hρ1 m).mpr (F3L57.le_pPrimeCore_of_normal hN hNodd ⟨m, hm, rfl⟩)
+    exact (hρ1 m).mpr (UnbalancedGS.le_pPrimeCore_two_of_normal_odd hN hNodd ⟨m, hm, rfl⟩)
   have hρz : ρ z = 1 := by
     have h1 : φ.rangeRestrict z = 1 := by
       apply Subtype.ext
@@ -138,7 +128,7 @@ theorem isKleinFour_range (hι : Odd (Nat.card ι.ker)) (hψ : Odd (Nat.card ψ.
   have hK2 : ∀ m, m ^ 8 = 1 → ρ m = 1 → ψ m = 1 ∨ ψ m = -1 := by
     intro m hm8 hρm
     have h1 : φ.rangeRestrict m = 1 :=
-      F3L57.eq_one_of_pow_two_pow_of_mem hOodd ((hρ1 m).mp hρm) (k := 3)
+      eq_one_of_two_elem hOodd ((hρ1 m).mp hρm) (a := 3)
         (by rw [← map_pow, show (2 : ℕ) ^ 3 = 8 by norm_num, hm8, map_one])
     have h2 : φ m = 1 := congrArg Subtype.val h1
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
@@ -215,7 +205,7 @@ theorem isKleinFour_range (hι : Odd (Nat.card ι.ker)) (hψ : Odd (Nat.card ψ.
       ring
     have := Nat.eq_of_mul_eq_mul_left hpos h8
     omega
-  exact isKleinFour_of_card hcard hsq
+  exact isKleinFour_of_card_four_sq hcard hsq
 
 omit [Finite M] [Finite X] in
 theorem not_mem_range (hι : Odd (Nat.card ι.ker)) (hψ : Odd (Nat.card ψ.ker))
@@ -282,7 +272,7 @@ theorem isPGroup_range_quotient (hψ : Odd (Nat.card ψ.ker)) (hψ8 : ∀ m, ψ 
     rw [MonoidHom.mem_ker, map_pow]
     exact hψ8 m
   rw [← map_pow, ← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact F3L57.le_pPrimeCore_of_normal hN hNodd ⟨_, hm8, rfl⟩
+  exact UnbalancedGS.le_pPrimeCore_two_of_normal_odd hN hNodd ⟨_, hm8, rfl⟩
 
 end Klein
 
@@ -392,7 +382,7 @@ theorem exists_sylow_data {z₁ : G} (hz₁ : orderOf z₁ = 2) (hz₁L : z₁ �
     intro s hs
     rw [hf, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff,
       MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hs
-    have h1 : (s : ↥L₁) = 1 := F3L57.eq_one_of_pow_two_pow_of_mem hOodd hs (k := 3)
+    have h1 : (s : ↥L₁) = 1 := eq_one_of_two_elem hOodd hs (a := 3)
       (by rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← Subgroup.coe_pow, hs8 s, Subgroup.coe_one])
     exact Subtype.ext h1
   have hfr : f.range = sl23Q := by
@@ -429,7 +419,7 @@ theorem exists_sylow_data {z₁ : G} (hz₁ : orderOf z₁ = 2) (hz₁L : z₁ �
           change z₀ * z₀ = 1
           rw [← pow_two, ← hz₀2, pow_orderOf_eq_one]
         rw [this, map_one]
-      rcases P51Q.sl23_mul_self _ hsq with h | h
+      rcases eq_of_mul_self _ hsq with h | h
       · exfalso
         have h1 : zS = 1 := hfinj (h.trans (map_one f).symm)
         have h2 : z₀ = 1 := congrArg Subtype.val h1
@@ -454,18 +444,6 @@ theorem exists_sylow_data {z₁ : G} (hz₁ : orderOf z₁ = 2) (hz₁L : z₁ �
       apply hfinj
       rw [map_mul, map_mul, map_mul, hsa, hsb, hfz]
       decide
-
-omit [Finite G] in
-theorem centralizer_eq_subgroupOf {z : G} (hzK : z ∈ K) :
-    centralizer ({(⟨z, hzK⟩ : ↥K)} : Set ↥K) = (K ⊓ centralizer {z}).subgroupOf K := by
-  ext x
-  rw [mem_subgroupOf, mem_inf]
-  constructor
-  · intro h
-    exact ⟨x.2, mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (mem_centralizer_singleton_iff.mp h))⟩
-  · rintro ⟨-, h⟩
-    exact mem_centralizer_singleton_iff.mpr (Subtype.ext (mem_centralizer_singleton_iff.mp h))
 
 omit [Finite G] in
 theorem range_iota (hO₁ : GH74.GLS.oPrimeResidualOf 2 L₁ ≤ K) :
@@ -498,11 +476,11 @@ theorem range_iota_subnormal {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2)
     intro g hg
     exact Sol78.mem_normalizer_oPrimeResidualOf (le_normalizer hg)
   have hMD : (MG.subgroupOf D).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hML hLD hMn.isSubnormal hL₁.2.1
+    fj_isSubnormal_subgroupOf_trans hML hLD hMn.isSubnormal hL₁.2.1
   have hD'D : K ⊓ centralizer ({z₂} : Set G) ≤ D := inf_le_inf_right _ hK
   have hMD' : (MG.subgroupOf (K ⊓ centralizer {z₂})).IsSubnormal :=
     CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hD'D hMD
-  have hCK := centralizer_eq_subgroupOf hz₂K
+  have hCK := centralizer_mk_eq_inf hz₂K
   have hMK : ((MG.subgroupOf K).subgroupOf
       (centralizer ({(⟨z₂, hz₂K⟩ : ↥K)} : Set ↥K))).IsSubnormal := by
     rw [hCK]

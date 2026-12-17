@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracLu
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracMod
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracZero
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneTrans
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,7 +52,7 @@ theorem false_of_fixCount_ge_five (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5I
   have hucen : ∀ l ∈ Lu, ⁅l, u⁆ ∈ oddCoreOf Lu := comm_mem_of_cover hELu hEu huLu hcovLu
   have hunO : u ∉ oddCoreOf Lu := by
     intro hO
-    have hT : IsPGroup 2 ↥(Subgroup.zpowers u) := isPGroup_zpowers_of_mul_self hu2
+    have hT : IsPGroup 2 ↥(Subgroup.zpowers u) := isPGroup_two_zpowers_of_mul_self hu2
     exact hu1 (eq_one_of_mem_pPrimeCoreOf_of_isPGroup hO hT (Subgroup.mem_zpowers u))
   have huP : u ∈ P := hPmem u huLc hu2 hunO hucen
   have hPcomp : IsPCompIn 2 (centralizer ({u} : Set X) ⊓ centralizer ({s} : Set X)) P :=

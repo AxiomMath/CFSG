@@ -145,7 +145,7 @@ theorem fixSpace_ne_top {S : Subgroup (GL (Fin 3) K)} (hS : S ≠ ⊥) : fixSpac
     (mem_fixSpace.mp (htop ▸ Submodule.mem_top (x := v))) g hg
   apply Units.ext
   refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-  simp [Matrix.toLin'_apply, h v]
+  simp [Matrix.toLin'_apply', h v]
 
 theorem mulVec_mem_fixSpace {S Hh : Subgroup (GL (Fin 3) K)}
     (hn : Hh ≤ Subgroup.normalizer (S : Set (GL (Fin 3) K))) {h : GL (Fin 3) K} (hh : h ∈ Hh)
@@ -215,7 +215,7 @@ theorem sq_eq_one_of_mem_unipW [CharP K 2] {W : Submodule K (Fin 3 → K)} {g : 
   have e1 : (((g ^ 2 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).mulVec v) i =
       ((g : Matrix (Fin 3) (Fin 3) K).mulVec ((g : Matrix (Fin 3) (Fin 3) K).mulVec v)) i := by
     rw [Units.val_pow_eq_pow_val, pow_two, ← Matrix.mulVec_mulVec]
-  simp only [Matrix.toLin'_apply, Units.val_one, Matrix.one_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Units.val_one, Matrix.one_mulVec]
   rw [e1]
   linear_combination hi + CharTwo.add_self_eq_zero (((g : Matrix (Fin 3) (Fin 3) K).mulVec v) i) -
     CharTwo.add_self_eq_zero (v i)

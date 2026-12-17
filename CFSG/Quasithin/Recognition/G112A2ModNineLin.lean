@@ -13,14 +13,6 @@ open scoped TensorProduct
     (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin n → ZMod 2) :=
   LinearMap.funLeft (ZMod 2) (ZMod 2) (⇑σ⁻¹)
 
-theorem permAct_mem_permCore_nine {n : ℕ} (σ : Equiv.Perm (Fin n)) {x : Fin n → ZMod 2}
-    (hx : x ∈ permCore n) : permAct σ x ∈ permCore n := by
-  have hs : ∑ i, x i = 0 := hx
-  show ∑ i, permAct σ x i = 0
-  simp only [permAct]
-  rw [Equiv.sum_comp σ⁻¹ x]
-  exact hs
-
 @[expose] def nineAct (n : ℕ) (σ : Equiv.Perm (Fin n)) : permCore n →ₗ[ZMod 2] permCore n :=
   LinearMap.codRestrict (permCore n) ((nineActLin n σ).comp (permCore n).subtype)
     (fun x => permAct_mem_permCore_nine σ x.2)

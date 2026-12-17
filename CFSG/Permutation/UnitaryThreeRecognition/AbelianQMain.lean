@@ -3,6 +3,8 @@ module
 public import CFSG.Permutation.UnitaryThreeRecognition.AbelianQCount
 public import CFSG.Permutation.UnitaryThreeRecognition.CentralTorusOrbit
 public import CFSG.Permutation.UnitaryThreeRecognition.ZTransitive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -321,7 +323,7 @@ theorem card_eq_five_of_abelian [Finite G] [Finite Ω] {a b : Ω} (hQ : IsRootSu
     obtain ⟨g, hga, hgb⟩ := htwo hab (Ne.symm hc)
     set W' : Finset G := (Finset.univ.filter (· ∈ swapFix G a b s)).erase 1 with hW'
     have hW'card : W'.card = w₀ - 1 := by
-      rw [hW', Finset.card_erase_of_mem, card_filter_mem]
+      rw [hW', Finset.card_erase_of_mem, LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq]
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       exact (swapFix G a b s).one_mem
     have hmemW : ∀ w ∈ W', w ∈ swapFix G a b s ∧ w ≠ 1 := by

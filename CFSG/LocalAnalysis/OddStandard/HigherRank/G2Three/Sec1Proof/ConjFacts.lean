@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.SylowConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -76,18 +77,18 @@ theorem conjSub_mem_maxElemAbelian {V Y : Subgroup Γ} {c : Γ} (hc : c ∈ V)
   obtain ⟨hYV, hYab, hYmax⟩ := hY
   refine ⟨?_, ?_, ?_⟩
   · intro x hx
-    obtain ⟨y, hy, rfl⟩ := mem_conjSub.mp hx
+    obtain ⟨y, hy, rfl⟩ := YamadaG23.mem_conjSub.mp hx
     exact V.mul_mem (V.mul_mem hc (hYV hy)) (V.inv_mem hc)
   · exact isElemAbelian_conjSub hYab c
   · intro Y' hYY' hY'V hY'ab
     have hle1 : Y ≤ conjSub c⁻¹ Y' := by
-      rw [← conjSub_inv_conjSub c Y]
+      rw [← YamadaG23.conjSub_inv_conjSub c Y]
       change (conjSub c Y).map (MulAut.conj c⁻¹).toMonoidHom ≤
         Y'.map (MulAut.conj c⁻¹).toMonoidHom
       exact Subgroup.map_mono hYY'
     have hle2 : conjSub c⁻¹ Y' ≤ V := by
       intro x hx
-      obtain ⟨y, hy, rfl⟩ := mem_conjSub.mp hx
+      obtain ⟨y, hy, rfl⟩ := YamadaG23.mem_conjSub.mp hx
       rw [inv_inv]
       exact V.mul_mem (V.mul_mem (V.inv_mem hc) (hY'V hy)) hc
     have hle3 : IsElemAbelian 2 (conjSub c⁻¹ Y') := isElemAbelian_conjSub hY'ab c⁻¹

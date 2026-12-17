@@ -151,36 +151,6 @@ private theorem eq_eight_of_dvd_eight_of_modEq_five {n : ℕ} (hdvd : n ∣ 8) (
   have hj3 : j = 3 := key ⟨j, by omega⟩ hmod'
   rw [hj, hj3, h8]
 
-private theorem mem_normalizer_of_pow_five {X : Type*} [Group X] {Q : Subgroup X} {x : X}
-    (hx : x ^ 5 = 1) (hxQ : ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) :
-    x ∈ Subgroup.normalizer (Q : Set X) := by
-  have hx4 : x ^ 4 = x⁻¹ := by
-    have h : x ^ 4 * x = 1 := by rw [← pow_succ, hx]
-    exact eq_inv_of_mul_eq_one_left h
-  have hxQinv : ∀ q ∈ Q, x⁻¹ * q * x ∈ Q := by
-    intro q hq
-    have hxpow : ∀ k : ℕ, x ^ k * q * (x ^ k)⁻¹ ∈ Q := by
-      intro k
-      induction k with
-      | zero => simpa using hq
-      | succ k ih =>
-          have hstep : x ^ (k + 1) * q * (x ^ (k + 1))⁻¹ =
-              x * (x ^ k * q * (x ^ k)⁻¹) * x⁻¹ := by
-            rw [pow_succ]
-            group
-          rw [hstep]
-          exact hxQ _ ih
-    have h4 : x ^ 4 * q * (x ^ 4)⁻¹ ∈ Q := hxpow 4
-    have h4' : (x ^ 4)⁻¹ = x := by rw [hx4, inv_inv]
-    rw [h4', hx4] at h4
-    exact h4
-  rw [Subgroup.mem_normalizer_iff]
-  intro q
-  exact ⟨fun hq => hxQ q hq, fun hq => by
-    have h := hxQinv (x * q * x⁻¹) hq
-    have hq' : x⁻¹ * (x * q * x⁻¹) * x = q := by group
-    rwa [hq'] at h⟩
-
 private theorem card_fixedPoints_eq_card_inf_centralizer {X : Type*} [Group X] {Q : Subgroup X}
     {x : X} [MulAction ↥(Subgroup.zpowers x) ↥Q]
     (hsmul : ∀ (s : ↥(Subgroup.zpowers x)) (q : ↥Q),
@@ -223,7 +193,7 @@ theorem commute_of_card_eight {X : Type*} [Group X] {Q : Subgroup X} (hQ : Nat.c
     subst hx1
     simp
   have hxord : orderOf x = 5 := orderOf_eq_prime hx hx1
-  have hxN : x ∈ Subgroup.normalizer (Q : Set X) := mem_normalizer_of_pow_five hx hxQ
+  have hxN : x ∈ Subgroup.normalizer (Q : Set X) := co1PC_mem_normalizer hx hxQ
   let c : ↥(Subgroup.zpowers x) →* MulAut ↥Q :=
     (Q.normalizerMonoidHom).comp (Subgroup.inclusion ((Subgroup.zpowers_le).2 hxN))
   let _ : MulAction ↥(Subgroup.zpowers x) ↥Q := MulAction.compHom ↥Q c

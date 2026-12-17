@@ -139,26 +139,6 @@ public theorem card_fix_conjBs
           rw [bstarEquiv_eq_of_mul_eq hcompl (e := ⟨eBs Bs L e.1, e.1.2⟩) (y := y) rfl] }
   rw [Nat.card_congr heq, Nat.card_prod]
 
-public theorem card_fixedPoints_congr {M N : Type} [Group M] [Group N] (e : M ≃* N)
-    (φ : MulAut M) :
-    Nat.card {y : N // (MulAut.congr e φ) y = y} = Nat.card {x : M // φ x = x} := by
-  refine Nat.card_congr ?_
-  refine
-    { toFun := fun y => ⟨e.symm y.1, ?_⟩
-      invFun := fun x => ⟨e x.1, ?_⟩
-      left_inv := fun y => by
-        apply Subtype.ext
-        exact MulEquiv.apply_symm_apply e y.1
-      right_inv := fun x => by
-        apply Subtype.ext
-        exact MulEquiv.symm_apply_apply e x.1 }
-  · have h : e (φ (e.symm y.1)) = y.1 := by
-      simpa [MulAut.congr_apply, MulEquiv.trans_apply] using y.2
-    exact e.injective (by rw [h, MulEquiv.apply_symm_apply])
-  · show (MulAut.congr e φ) (e x.1) = e x.1
-    rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
-      MulEquiv.symm_apply_apply, x.2]
-
 omit [Finite G] in
 public theorem conjBs_sq (l : ↥(NL L Bs)) (e : ↥(Bs ⊓ L)) :
     ((conjBs L Bs l) ^ 2) (eBs Bs L e) = eBs Bs L (((conjE L Bs l) ^ 2) e) := by

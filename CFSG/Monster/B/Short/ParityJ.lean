@@ -23,13 +23,6 @@ theorem mem_centralizer_of_mul_comm {G : Type*} [Group G] {q r : G} (h : q * r =
     q ∈ centralizer ({r} : Set G) :=
   Subgroup.mem_centralizer_singleton_iff.2 h
 
-theorem rhoEquiv_one : rhoEquiv 1 = 1 :=
-  (congrArg thetaEquiv (map_one rhoPair)).trans thetaEquiv_one
-
-theorem rhoEquiv_inv (q : Q) : rhoEquiv q⁻¹ = (rhoEquiv q)⁻¹ :=
-  eq_inv_of_mul_eq_one_left
-    ((rhoEquiv_mul q q⁻¹).symm.trans ((congrArg rhoEquiv (mul_inv_cancel q)).trans rhoEquiv_one))
-
 @[expose] def rhoHom : Q →* (SpaceB ≃ₗ[ℚ] SpaceB) where
   toFun q := rhoEquiv q⁻¹
   map_one' := (congrArg rhoEquiv inv_one).trans rhoEquiv_one
@@ -144,7 +137,7 @@ theorem piJ_mem_Kstab (r : Q) (f : Jmat r) : (piJ r f).unop ∈ Kstab (phi0 (coo
   rw [← hp] at hc
   have hconj : conjQ p r = r := by
     apply rhoEquiv_injective
-    rw [← thetaEquiv_conj_rhoEquiv, hc, mul_inv_cancel_right]
+    rw [← Visible.thetaEquiv_conj_rhoEquiv, hc, mul_inv_cancel_right]
   calc modTwoEnd p.1.2 (phi0 (coordOf r))
       = modTwoEnd p.1.2 (Multiplicative.toAdd (phi (QuotientGroup.mk r))) :=
         congrArg (modTwoEnd p.1.2) (toAdd_phi_mk r).symm

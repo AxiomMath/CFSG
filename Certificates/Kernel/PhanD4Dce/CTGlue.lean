@@ -52,10 +52,6 @@ theorem rd_mem : ∀ k : Fin 8,
       ctWs := by
   decide +kernel
 
-theorem wordVal_cons {n : ℕ} {G : Type*} [Group G] (g : Fin n → G) (l : Fin n × Bool)
-    (L : List (Fin n × Bool)) : wordVal g (l :: L) = letterVal g l * wordVal g L := by
-  simp only [wordVal, List.map_cons, List.prod_cons]
-
 theorem toCT_ctEltP (k : Fin 8) : toCT (ctEltP k) = PresentedGroup.of (hi8 k) := by
   have h := rel29 (rd_mem k)
   rw [wordVal_cons] at h

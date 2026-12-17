@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.NonabelianCube
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 public import CFSG.RankThree.Coprime.ThetaPlaneNormalizesComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.Representation.ElementaryAbelianAction
 
 public section
 
@@ -14,59 +17,6 @@ open Subgroup CFSG
 open scoped IsMulCommutative commutatorElement
 
 section Maschke
-
-theorem exists_isCompl_invariant_subgroup_of_coprime {p : ℕ} [Fact p.Prime]
-    {A G : Type*} [Group A] [Fintype A] [Group G] [IsElementaryAbelian p G]
-    [MulDistribMulAction A G] (hA : ¬ p ∣ Fintype.card A) (U : Subgroup G)
-    (hU : ∀ a : A, ∀ g : G, g ∈ U → a • g ∈ U) :
-    ∃ W : Subgroup G, IsCompl U W ∧ ∀ a : A, ∀ g : G, g ∈ W → a • g ∈ W := by
-  classical
-  let e : Subgroup G ≃o Submodule (ZMod p) (Additive G) :=
-    Subgroup.toAddSubgroup.trans (AddSubgroup.toZModSubmodule (n := p))
-  let rho := Theory.Representation.ofElementaryAbelianAction (A := A) (G := G) (p := p)
-  have hUmod : ∀ a : A, ∀ v ∈ e U, rho a v ∈ e U := by
-    intro a v hv
-    change Additive.toMul v ∈ U at hv
-    change Additive.toMul (rho a v) ∈ U
-    simpa [rho] using hU a (Additive.toMul v) hv
-  have hUinv : e U ∈ rho.invtSubmodule := by
-    rw [Representation.mem_invtSubmodule]
-    intro a
-    rw [Module.End.mem_invtSubmodule_iff_forall_mem_of_mem]
-    exact hUmod a
-  let Upack : rho.invtSubmodule := ⟨e U, hUinv⟩
-  let instAdd : AddCommGroup rho.asModule := Representation.instAddCommGroupAsModule rho
-  let : AddCommGroup rho.asModule := instAdd
-  let instMod : Module (MonoidAlgebra (ZMod p) A) rho.asModule :=
-    Representation.instModuleMonoidAlgebraAsModule rho
-  let : Module (MonoidAlgebra (ZMod p) A) rho.asModule := instMod
-  have : NeZero (Fintype.card A : ZMod p) := by
-    constructor
-    intro hzero
-    exact hA ((ZMod.natCast_eq_zero_iff (Fintype.card A) p).1 hzero)
-  let Umod : @Submodule (MonoidAlgebra (ZMod p) A) rho.asModule _
-      instAdd.toAddCommMonoid instMod :=
-    rho.mapSubmodule Upack
-  obtain ⟨Wmod, hUWmod⟩ := @MonoidAlgebra.Submodule.exists_isCompl'
-    (ZMod p) inferInstance A inferInstance inferInstance rho.asModule
-      instAdd instMod inferInstance Umod
-  let Wpack : rho.invtSubmodule := rho.mapSubmodule.symm Wmod
-  have hcompl_pack : IsCompl Upack Wpack :=
-    (rho.mapSubmodule.isCompl_iff).2 (by simpa [Umod, Wpack] using hUWmod)
-  have hcompl : IsCompl (e U) (Wpack : Submodule (ZMod p) (Additive G)) := by
-    rw [isCompl_iff, disjoint_iff, codisjoint_iff] at hcompl_pack ⊢
-    constructor
-    · simpa [Upack] using congrArg Subtype.val hcompl_pack.1
-    · simpa [Upack] using congrArg Subtype.val hcompl_pack.2
-  refine ⟨e.symm Wpack, ?_, ?_⟩
-  · apply e.isCompl_iff.mpr
-    simpa using hcompl
-  · intro a g hg
-    have hgmod : Additive.ofMul g ∈ (Wpack : Submodule (ZMod p) (Additive G)) := by
-      simpa [e] using hg
-    have hmem := (Representation.mem_invtSubmodule (ρ := rho)).1 Wpack.2 a
-    have hsmul := (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem (rho a)).1 hmem _ hgmod
-    simpa [e, rho] using hsmul
 
 end Maschke
 
@@ -226,10 +176,10 @@ theorem omega₁_centralizer_eq_center {S : Subgroup P} (hSmem : ∀ x : P, x ^ 
       have h : y ^ (p ^ 1) = 1 := hy
       rw [pow_one] at h
       exact congrArg Subtype.val h
-    rw [SetLike.mem_coe, mem_map_center_iff]
+    rw [SetLike.mem_coe, Quasithin.SteinbergBQ.mem_map_center_subtype]
     exact ⟨hSmem _ hy', fun l hl => mem_centralizer_iff.mp y.2 l hl⟩
   · intro z hz
-    rw [mem_map_center_iff] at hz
+    rw [Quasithin.SteinbergBQ.mem_map_center_subtype] at hz
     have hzC : z ∈ centralizer (S : Set P) := mem_centralizer_iff.mpr hz.2
     refine ⟨⟨z, hzC⟩, subset_closure ?_, rfl⟩
     change (⟨z, hzC⟩ : centralizer (S : Set P)) ^ (p ^ 1) = 1
@@ -344,7 +294,7 @@ theorem exists_invariant_supplement_of_coprime {p : ℕ} [hp : Fact p.Prime] {A 
     rintro a _ ⟨t, ht, rfl⟩
     exact ⟨a • t, hTinv a t ht, (hsmul a t).symm⟩
   obtain ⟨W, hUW, hWinv⟩ :=
-    exists_isCompl_invariant_subgroup_of_coprime (p := p) (A := A) (G := B ⧸ N) hA' U hUinv
+    LocalAnalysis.RankThreeTheoremC.exists_isCompl_invariant_subgroup (p := p) (A := A) (V := B ⧸ N) hA' U hUinv
   have hmk1 : ∀ n : B, n ∈ N → QuotientGroup.mk' N n = 1 := fun n hn => by
     rw [← MonoidHom.mem_ker, QuotientGroup.ker_mk']
     exact hn
@@ -618,7 +568,7 @@ theorem prime_cube_torsion_cyclic_extension_alternative {p : ℕ} (hp : p.Prime)
       have hxS := hSmem x hxp
       have hxT : x ∈ T := hTcent x hxS fun t ht => ((mem_centralizer_iff.mp (hXB hx)) t ht).symm
       have hxC : x ∈ C := hTXC ⟨hxT, hx⟩
-      exact mem_map_center_iff.mpr ⟨hxS, fun l hl => mem_centralizer_iff.mp hxC l hl⟩
+      exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hxS, fun l hl => mem_centralizer_iff.mp hxC l hl⟩
     refine ⟨X, hXinv, isCyclic_of_forall_pow_eq_one_mem hp2 hP X Z hZcard'.le hXZ, hTinv, hTn,
       hTcard, hZT, hTS, hCX, ?_, ?_, ?_⟩
     · rw [← Subgroup.normal_mul, hSX, Subgroup.coe_top]

@@ -13,7 +13,6 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6N588D3
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.JankoOne
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -35,7 +34,6 @@ import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentraliz
 import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 import CFSG.Combinatorics.AperiodicCentralInvolution
 import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -67,7 +65,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsComponents
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsEightK
 import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.EmptyFaithful.Setting
 import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -85,6 +82,10 @@ import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 import CFSG.Sporadic.Recognition.JankoWongPSLNine
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -114,7 +115,7 @@ theorem not_isSp4_of_equiv_statedSL_three {Q : Type} [Group Q] {n a : ℕ} (hn :
   have hodd : Odd (((2 ^ a) ^ 2 - 1) * ((2 ^ a) ^ 4 - 1)) :=
     (CFSG.Timmesfeld.Orders.odd_pow_sub_one ha two_pos).mul
       (CFSG.Timmesfeld.Orders.odd_pow_sub_one ha four_pos)
-  have h34 := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (odd_card_part (by omega)) hodd hB
+  have h34 := eq_of_pow_mul_odd (odd_card_part (by omega)) hodd hB
   rw [← h34] at hB
   have hR := Nat.eq_of_mul_eq_mul_left (by positivity) hB
   rw [← pow_mul 2 a 4, ← h34, pow_mul] at hR
@@ -154,7 +155,7 @@ theorem not_isSU3_of_equiv_statedSL_three {Q : Type} [Group Q] {n a : ℕ} (hn :
   have hQ := Subgroup.card_eq_card_quotient_mul_card_subgroup (center Q)
   rw [card_eq_of_equiv_statedSL_three (by omega) e, hB, hZ, pow_mul] at hQ
   have hA : CFSG.Open.ordA 2 (2 ^ n) = CFSG.Open.ordTwistedA 2 (2 ^ a) := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_two_eq]
+    rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
     exact Nat.div_eq_of_eq_mul_left (Nat.gcd_pos_of_pos_left _ (by norm_num)) hQ
   exact CFSG.Timmesfeld.Orders.ordA_ne_ordTwistedA (by norm_num) (by omega) le_rfl ha hA
 
@@ -164,10 +165,10 @@ theorem not_isL2_of_equiv_statedSL_three {Q : Type} [Group Q] {n a : ℕ} (hn : 
   have ha : 1 ≤ a := h.admissible.2.1
   have hB : Nat.card Q = CFSG.Open.ordA 1 (2 ^ a) := by
     simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using h.card_eq_lieOrd (by norm_num)
-  rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_one_eq,
+  rw [ComponentClassification.GSThmB.Cov.ordA_one_formula,
     Nat.coprime_two_left.mpr (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one ha), Nat.div_one,
     card_eq_of_equiv_statedSL_three (by omega) e] at hB
-  have h3a := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (odd_card_part (by omega))
+  have h3a := eq_of_pow_mul_odd (odd_card_part (by omega))
     (CFSG.Timmesfeld.Orders.odd_pow_sub_one ha two_pos) hB
   subst h3a
   have hR := Nat.eq_of_mul_eq_mul_left (by positivity) hB
@@ -208,7 +209,7 @@ theorem not_isL2Odd_of_equiv_statedSL_three {Q : Type} [Group Q] {n r : ℕ} (hn
     simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using h.card_eq_lieOrd (by norm_num)
   have hEq : r * (r ^ 2 - 1) =
       2 * (2 ^ (n * 3) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1))) := by
-    rw [← CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hrodd, ← hB,
+    rw [← ComponentClassification.CatFactsL4U4.two_mul_ordA_one hrodd, ← hB,
       card_eq_of_equiv_statedSL_three (by omega) e]
   have hcop : Nat.Coprime (2 * 2 ^ (n * 3)) r :=
     Nat.Coprime.mul_left (Nat.coprime_two_left.2 hrodd)
@@ -265,7 +266,7 @@ theorem not_isJ1_of_equiv_statedSL_three {Q : Type} [Group Q] {n : ℕ} (hn : 2 
   have : Finite Q := Finite.of_equiv _ e.symm.toEquiv
   have hJ : Nat.card Q = 2 ^ 3 * 21945 := by rw [(kJ1_holds Q h).1]; norm_num
   rw [card_eq_of_equiv_statedSL_three (by omega) e] at hJ
-  have := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (odd_card_part (by omega))
+  have := eq_of_pow_mul_odd (odd_card_part (by omega))
     (by decide) hJ
   omega
 

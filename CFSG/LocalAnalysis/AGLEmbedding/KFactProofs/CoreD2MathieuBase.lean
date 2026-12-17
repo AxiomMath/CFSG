@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.TheoremZAux
 public import CFSG.Sporadic.Mathieu.M24
 public import Certificates.Data.CoreD2Mathieu
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Nongeneration_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 @[expose] public section
 
@@ -26,80 +30,6 @@ def CoreGenerationZOf (G : Type*) [Group G] [Finite G] (p : ℕ) : Prop :=
 section Abstract
 
 variable {X : Type*} [Group X]
-
-theorem mem_normalizer_zpowers_of_mul_eq [Finite X] {u g : X} {α : ℕ} (h : g * u = u ^ α * g) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers u : Subgroup X) : Set X) := by
-  have hcu : g * u * g⁻¹ ∈ Subgroup.zpowers u := by
-    rw [mul_inv_eq_iff_eq_mul.2 h]
-    exact Subgroup.pow_mem _ (Subgroup.mem_zpowers u) _
-  have hle : Subgroup.zpowers u ≤ (Subgroup.zpowers u).comap (MulAut.conj g).toMonoidHom :=
-    Subgroup.zpowers_le.2 hcu
-  exact Subgroup.mem_normalizer_fintype fun n hn => hle hn
-
-theorem isElemAbelian_zpowers {p : ℕ} {u : X} (hu : u ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers u) := CFSG.Open.isElemAbelian_zpowers hu
-
-theorem mem_of_central [Finite X] {p : ℕ} (hp : p.Prime) {E A : Subgroup X}
-    (hEc : Nat.card E = p ^ 3) (hnc : ∃ x ∈ E, ∃ y ∈ E, x * y ≠ y * x) (hAE : A ≤ E)
-    (hAe : IsElemAbelian p A) (hA : Nat.card A = p ^ 2) {u : X} (huE : u ∈ E)
-    (hu : ∀ x ∈ E, x * u = u * x) : u ∈ A := by
-  by_contra huA
-  have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hAe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hrc : ((A : Set X) ∪ {u}).Pairwise Commute := by
-    rintro x (hx | hx) y (hy | hy) hxy
-    · exact hcomm x hx y hy
-    · rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact hu x (hAE hx)
-    · rw [Set.mem_singleton_iff] at hx
-      subst hx
-      exact (hu y (hAE hy)).symm
-    · rw [Set.mem_singleton_iff] at hx hy
-      exact absurd (hx.trans hy.symm) hxy
-  have hBcomm := Subgroup.isMulCommutative_closure hrc
-  set B := Subgroup.closure ((A : Set X) ∪ {u}) with hB
-  have hAB : A ≤ B := fun x hx => Subgroup.subset_closure (Or.inl hx)
-  have huB : u ∈ B := Subgroup.subset_closure (Or.inr rfl)
-  have hBE : B ≤ E := by
-    rw [hB, Subgroup.closure_le]
-    rintro x (hx | hx)
-    · exact hAE hx
-    · rw [Set.mem_singleton_iff] at hx
-      rw [hx]
-      exact huE
-  have hd1 : Nat.card A ∣ Nat.card B := Subgroup.card_dvd_of_le hAB
-  have hd2 : Nat.card B ∣ p ^ 3 := hEc ▸ Subgroup.card_dvd_of_le hBE
-  obtain ⟨m, hm3, hm⟩ := (Nat.dvd_prime_pow hp).1 hd2
-  rw [hA, hm] at hd1
-  have hm2 : 2 ≤ m := (Nat.pow_dvd_pow_iff_le_right hp.one_lt).1 hd1
-  have hm' : m = 2 ∨ m = 3 := by omega
-  rcases hm' with rfl | rfl
-  · have : A = B := Subgroup.eq_of_le_of_card_ge hAB (by rw [hA, hm])
-    exact huA (this ▸ huB)
-  · have : B = E := Subgroup.eq_of_le_of_card_ge hBE (by rw [hEc, hm])
-    obtain ⟨x, hx, y, hy, hxy⟩ := hnc
-    rw [← this] at hx hy
-    exact hxy (congrArg Subtype.val (hBcomm.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-
-theorem glbCore_le_comap_conj [Finite X] (p k : ℕ) (hp : p.Prime) {P P' : Subgroup X} (l : X)
-    (h : P.map (MulAut.conj l).toMonoidHom = P') :
-    GLBCore p k P ≤ (GLBCore p k P').comap (MulAut.conj l).toMonoidHom := by
-  refine (CFSG.PreuniquenessRankFour.Helpers.fullCore_le_iff p k _ _).mpr fun Q hQ hrank => ?_
-  intro n hn
-  rw [Subgroup.mem_comap]
-  refine CFSG.AGLEmbeddingD2.normalizer_le_glbCore p k (Q := Q.map (MulAut.conj l).toMonoidHom)
-    (by rw [← h]; exact Subgroup.map_mono hQ) ?_ ?_
-  · rwa [CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective p hp _
-      (MulAut.conj l).injective Q]
-  · exact Subgroup.le_normalizer_map (MulAut.conj l).toMonoidHom ⟨n, hn, rfl⟩
-
-theorem map_conj_inv_map_conj (P : Subgroup X) (l : X) :
-    (P.map (MulAut.conj l).toMonoidHom).map (MulAut.conj l⁻¹).toMonoidHom = P := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj l⁻¹).toMonoidHom.comp (MulAut.conj l).toMonoidHom = MonoidHom.id X :=
-    MonoidHom.ext fun x => by simp [MulAut.conj_apply, mul_assoc]
-  rw [this, Subgroup.map_id]
 
 theorem coreGenerationZOf_of_gens [Finite X] {G : Subgroup X} {p : ℕ} (hp : p.Prime) {S : Set X}
     (hS : G = Subgroup.closure S) {E : Subgroup X} (hEp : IsPGroup p E)
@@ -156,7 +86,7 @@ theorem coreGenerationZOf_of_gens [Finite X] {G : Subgroup X} {p : ℕ} (hp : p.
     · right
       refine ⟨⟨u, hEG huE⟩, Subgroup.mem_subgroupOf.2 huE,
         fun h => hu1 (congrArg Subtype.val h), Subtype.ext (by simpa using hu), ?_,
-        mem_normalizer_zpowers_of_mul_eq (α := α) (Subtype.ext (by simpa using h1))⟩
+        mem_normalizer_zpowers_of_mul_eq (e := α) (Subtype.ext (by simpa using h1))⟩
       intro x hx
       exact Subtype.ext (by simpa using hcent x (Subgroup.mem_subgroupOf.1 hx))
 
@@ -191,18 +121,18 @@ theorem glbCore_sup_of_coreGenerationZOf {G : Type*} [Group G] [Finite G] {p : �
     rcases hnorm g hg with ⟨Y, hYE, hrank, hgY⟩ | ⟨u, huE, hu1, hu, hcent, hgu⟩
     · exact Subgroup.mem_sup_left (CFSG.AGLEmbeddingD2.normalizer_le_glbCore p 2
         (hYE.trans hET0.symm.le) hrank hgY)
-    · have huA := mem_of_central hp hEc hnc hA' hAe' hAc' huE hcent
+    · have huA := CoreE1.mem_of_central hp hEc hnc hA' hAe' hAc' huE hcent
       have : Fact p.Prime := ⟨hp⟩
       have hord : orderOf u = p := orderOf_eq_prime hu hu1
       have hr : 1 ≤ Open.pRank p (Subgroup.zpowers u) :=
-        CFSG.SectionRank.le_pRank hp.one_lt le_rfl (isElemAbelian_zpowers hu)
+        CFSG.SectionRank.le_pRank hp.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu)
           (by rw [Nat.card_zpowers, hord, pow_one])
       exact Subgroup.mem_sup_right (CFSG.AGLEmbeddingD2.normalizer_le_glbCore p 1
         (Subgroup.zpowers_le.2 huA) hr hgu)
   have hTS : (T₀ : Subgroup G).map (MulAut.conj l⁻¹).toMonoidHom = S := by
-    rw [← hl, map_conj_inv_map_conj]
+    rw [← hl, conj_conj_inv]
   have hAA : (A.map (MulAut.conj l).toMonoidHom).map (MulAut.conj l⁻¹).toMonoidHom = A :=
-    map_conj_inv_map_conj A l
+    conj_conj_inv A l
   have h2 := glbCore_le_comap_conj p 2 hp l⁻¹ hTS
   have h1 := glbCore_le_comap_conj p 1 hp l⁻¹ hAA
   have hle' : (⊤ : Subgroup G) ≤ (GLBCore p 2 (S : Subgroup G) ⊔ GLBCore p 1 A).comap
@@ -224,7 +154,7 @@ theorem coreGenerationZOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
     (hp : D.p.Prime) (ha : TabRep D.aT a) (hb : TabRep D.bT b) (h : checkZ D = true) :
     CoreGenerationZOf ↥G D.p := by
   subst hn
-  simp only [checkZ, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, anyBelow_eq_true,
+  simp only [checkZ, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff,
     Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨heK, hncT⟩, hinv⟩, hinvg⟩, henum⟩, hsz⟩, hpairs⟩, hlen⟩, hfus⟩, hwA⟩, hwB⟩ := h
   set S : List (Equiv.Perm (Fin D.n)) := [a, b] with hSdef
@@ -311,7 +241,7 @@ theorem coreGenerationZOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
     by_cases hq12 : q.1 = q.2
     · right
       simp only [pairOKZ, beq_iff_eq, hq12, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq,
-        allBelow_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at h1
+        KS.BfsReplay.allBelow_iff, Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at h1
       obtain ⟨⟨⟨hq2, hxp⟩, hx1⟩, hcent⟩ := h1
       have hu : TabRep (eT D q.2) (L.getD q.2 1) := heG q.2
       refine ⟨L.getD q.2 1, Subgroup.subset_closure (hLmem _ hq2),
@@ -333,7 +263,7 @@ theorem coreGenerationZOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
       exact Subgroup.mem_centralizer_singleton_iff.1 (hcl hx)
     · left
       simp only [pairOKZ, beq_iff_eq, hq12, ↓reduceIte, pairOK, Bool.and_eq_true,
-        decide_eq_true_eq, allBelow_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at h1
+        decide_eq_true_eq, KS.BfsReplay.allBelow_iff, Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at h1
       obtain ⟨⟨⟨⟨⟨⟨hq1, hq2⟩, hxp⟩, hyp⟩, hcomm⟩, hx1⟩, hne⟩ := h1
       have hu : TabRep (eT D q.1) (L.getD q.1 1) := heG q.1
       have hv : TabRep (eT D q.2) (L.getD q.2 1) := heG q.2
@@ -355,7 +285,7 @@ theorem coreGenerationZOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
     have hjl : j < D.gWs.length := by rw [← hsize]; exact hj'
     have hf := hfus
     unfold fusOK at hf
-    simp only [allBelow_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hf
+    simp only [KS.BfsReplay.allBelow_iff, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hf
     have hf := hf j hj'
     generalize hF : D.fd.getD j default = f at hf
     obtain ⟨⟨hfp, e1⟩, e2⟩ := hf

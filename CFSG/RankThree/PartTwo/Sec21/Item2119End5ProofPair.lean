@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End5ProofStar
 public import CFSG.RankThree.PartTwo.Sec21.Item22Equivariance
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -80,7 +83,7 @@ omit [Finite G] in
 theorem exists_conj_eq_mul_pow {A : Subgroup G} {d w x : G} (hd3 : d ^ 3 = 1)
     (hwA : ∀ y ∈ A, y⁻¹ * (w * y * w⁻¹) ∈ Subgroup.zpowers d) (hxA : x ∈ A)
     (hwx : w * x * w⁻¹ ≠ x) : ∃ k < 3, k ≠ 0 ∧ w * x * w⁻¹ = x * d ^ k := by
-  obtain ⟨k, hk, hkd⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hwA x hxA)
+  obtain ⟨k, hk, hkd⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hwA x hxA)
   refine ⟨k, hk, ?_, ?_⟩
   · rintro rfl
     apply hwx
@@ -169,13 +172,13 @@ theorem exists_sec21Pair
   have haCD : a ∉ Subgroup.zpowers c ⊔ Subgroup.zpowers d := not_mem_sup_of_config2119End hE
   have had : a ∉ Subgroup.zpowers d := fun h => haCD (Subgroup.mem_sup_right h)
   have hda : d ∉ Subgroup.zpowers a := not_mem_zpowers_symm ha3 hd1 had
-  have hdc9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA c hcA) hd3 hc3 hd1 hcd
+  have hdc9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA c hcA) hd3 hc3 hd1 hcd
   have haDC : a ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers c := by
     rw [sup_comm]
     exact haCD
   have hcDA : c ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers a :=
     not_mem_sup_swap (hcomm d hdA c hcA) (hcomm d hdA a haA) hd3 hc3 ha3 hd1 hcd haDC
-  have hda9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA a haA) hd3 ha3 hd1 had
+  have hda9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA a haA) hd3 ha3 hd1 had
   have hwmv : ∀ x ∈ A, x ∉ Subgroup.zpowers c ⊔ Subgroup.zpowers d → w * x * w⁻¹ ≠ x := by
     intro x hx hxcd hwx
     have hxDC : x ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers c := by
@@ -215,7 +218,7 @@ theorem exists_sec21Pair
     · rw [pow_one]
       exact sec21Pair_of_coset hpair hEeq hw'N hd3 hw'd hw'A hcA
         (hw'mv c hcA (by rw [sup_comm]; exact hcDA)) hj
-    · have hc2 : c ^ 2 = c⁻¹ := Item21LateProof.sq_eq_inv_of_pow_three hc3
+    · have hc2 : c ^ 2 = c⁻¹ := pow_two_eq_inv hc3
       have hc2A : c ^ 2 ∈ A := Subgroup.pow_mem _ hcA 2
       have hc2mv : w' * c ^ 2 * w'⁻¹ ≠ c ^ 2 := by
         intro h
@@ -237,7 +240,7 @@ theorem exists_sec21Pair
         exact Subgroup.pow_mem _ (Subgroup.mem_zpowers d) j
       · rw [pow_one]
         exact sec21Pair_of_coset hpair' hEeq hwN hd3 hwd hwA haA (hwmv a haA haCD) hj
-      · have ha2 : a ^ 2 = a⁻¹ := Item21LateProof.sq_eq_inv_of_pow_three ha3
+      · have ha2 : a ^ 2 = a⁻¹ := pow_two_eq_inv ha3
         have ha2A : a ^ 2 ∈ A := Subgroup.pow_mem _ haA 2
         have ha2mv : w * a ^ 2 * w⁻¹ ≠ a ^ 2 := by
           intro h
@@ -337,10 +340,10 @@ theorem exists_mover
   have hw'a : w' * a * w'⁻¹ = a := by
     rw [Subgroup.mem_centralizer_singleton_iff.mp (hXC hw'X), mul_inv_cancel_right]
   have hcd : c ∉ Subgroup.zpowers d := fun h => hcL ((Subgroup.zpowers_le.mpr hdL) h)
-  have hdc9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA c hcA) hd3 hc3 hd1 hcd
+  have hdc9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA c hcA) hd3 hc3 hd1 hcd
   have haCD : a ∉ Subgroup.zpowers c ⊔ Subgroup.zpowers d := not_mem_sup_of_config2119End hE
   have had : a ∉ Subgroup.zpowers d := fun h => haCD (Subgroup.mem_sup_right h)
-  have hda9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA a haA) hd3 ha3 hd1 had
+  have hda9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA a haA) hd3 ha3 hd1 had
   have haDC : a ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers c := by
     rw [sup_comm]
     exact haCD

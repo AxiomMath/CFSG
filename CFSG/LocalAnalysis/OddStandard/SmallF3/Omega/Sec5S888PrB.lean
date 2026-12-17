@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888PrA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888F2A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B513Norm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -16,16 +17,10 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private lemma s888_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 private theorem s888_oddCore_sl23 : CFSG.oddCore SL23 = ⊥ := by
   rcases sl23_normal_dichotomy (CFSG.oddCore_normal (G := SL23)) with htop | hq8
   · exfalso
-    have hodd := s888_odd_card_oddCore SL23
+    have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore SL23
     have hcard : Nat.card SL23 = 24 := by rw [Nat.card_eq_fintype_card]; decide
     rw [htop, Subgroup.card_top, hcard] at hodd
     exact (by decide : ¬ Odd 24) hodd
@@ -33,7 +28,7 @@ private theorem s888_oddCore_sl23 : CFSG.oddCore SL23 = ⊥ := by
     intro x hx
     have hx4 : x ^ 4 = 1 := hq8 x hx
     have hoddx : Odd (orderOf x) :=
-      Odd.of_dvd_nat (s888_odd_card_oddCore SL23) (Subgroup.orderOf_dvd_natCard _ hx)
+      Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore SL23) (Subgroup.orderOf_dvd_natCard _ hx)
     have hdvd4 : orderOf x ∣ 4 := orderOf_dvd_iff_pow_eq_one.mpr hx4
     have hcop : Nat.Coprime (orderOf x) 2 := Nat.coprime_two_right.mpr hoddx
     have h1 : orderOf x ∣ 1 := by
@@ -45,28 +40,6 @@ private theorem s888_oddCore_sl23 : CFSG.oddCore SL23 = ⊥ := by
 private theorem s888_isSL23Mod_sl23 : IsSL23Mod SL23 :=
   ⟨(QuotientGroup.quotientMulEquivOfEq s888_oddCore_sl23).trans QuotientGroup.quotientBot⟩
 
-private lemma s888_twoRes_le (H : Subgroup G) : twoRes H ≤ H :=
-  (Subgroup.closure_le (K := H)).2 fun _ hx => hx.1
-
-private theorem s888_isSubnormal_subgroupOf_of_two_step {A : Type*} [Group A] {H L C : Subgroup A}
-    (hHL : H ≤ L) (hH : ∀ h ∈ H, ∀ l ∈ L, l * h * l⁻¹ ∈ H)
-    (hL : ∀ l ∈ L, ∀ c ∈ C, c * l * c⁻¹ ∈ L) : (H.subgroupOf C).IsSubnormal := by
-  have hLn : (L.subgroupOf C).Normal := by
-    constructor
-    intro l hl c
-    rw [Subgroup.mem_subgroupOf] at hl ⊢
-    exact hL _ hl _ c.2
-  refine Subgroup.IsSubnormal.step _ (L.subgroupOf C) ?_ hLn.isSubnormal ?_
-  · intro x hx
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact hHL hx
-  · constructor
-    intro h hh g
-    have hh' : ((h : ↥C) : A) ∈ H := Subgroup.mem_subgroupOf.mp (Subgroup.mem_subgroupOf.mp hh)
-    have hg : ((g : ↥C) : A) ∈ L := Subgroup.mem_subgroupOf.mp g.2
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact hH _ hh' _ hg
-
 private theorem s888_sl23PocketIn_of {K₁ K₂ : Subgroup G} {z : G} (h : Sec5Pair K₁ K₂ z)
     {X : Subgroup G} (hM : K₁ ⊔ K₂ = twoRes (X ⊓ centralizer ({z} : Set G))) :
     Sl23PocketIn X z K₁ := by
@@ -77,7 +50,7 @@ private theorem s888_sl23PocketIn_of {K₁ K₂ : Subgroup G} {z : G} (h : Sec5P
   · refine s888_isSubnormal_subgroupOf_of_two_step (L := K₁ ⊔ K₂)
       (C := X ⊓ centralizer ({z} : Set G)) le_sup_left ?_ ?_
     · intro a ha l hl
-      obtain ⟨p, hp, q, hq, rfl⟩ := sec5b_mem_sup_of_comm h.comm hl
+      obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.comm hl
       have hqp : q * a * q⁻¹ = a := by
         rw [← h.comm a ha q hq, mul_assoc, mul_inv_cancel, mul_one]
       have hcalc : p * q * a * (p * q)⁻¹ = p * a * p⁻¹ := by

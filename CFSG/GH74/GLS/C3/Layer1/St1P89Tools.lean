@@ -5,6 +5,9 @@ public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.C3.Layer1.St1Thm4
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -18,70 +21,28 @@ variable {G : Type} [Group G]
 
 variable {G : Type} [Group G]
 
-theorem card_sup_of_commute {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hinf : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  rw [← Nat.card_prod]
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (fun p : ↥A × ↥B => (⟨(p.1 : G) * p.2, ?_⟩ : ↥(A ⊔ B))) ⟨?_, ?_⟩
-  · exact Subgroup.mul_mem_sup p.1.2 p.2.2
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ h
-    have h1 : a * b = a' * b' := congrArg Subtype.val h
-    have h2 : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h1]
-        _ = b' * b⁻¹ := by group
-    have hmem : a'⁻¹ * a ∈ A ⊓ B := ⟨A.mul_mem (A.inv_mem ha') ha, h2 ▸ B.mul_mem hb' (B.inv_mem hb)⟩
-    rw [hinf, Subgroup.mem_bot] at hmem
-    have : a = a' := by
-      calc a = a' * (a'⁻¹ * a) := by group
-        _ = a' := by rw [hmem, mul_one]
-    have hb2 : b = b' := by
-      have : b' * b⁻¹ = 1 := by rw [← h2, hmem]
-      calc b = (b' * b⁻¹)⁻¹ * b' := by group
-        _ = b' := by rw [this]; group
-    subst this; subst hb2; rfl
-  · rintro ⟨g, hg⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hAB hg
-    exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, rfl⟩
-
-theorem mem_zpowers_of_sq {a g : G} (ha : a ^ 2 = 1) (hg : g ∈ zpowers a) : g = 1 ∨ g = a := by
-  obtain ⟨n, rfl⟩ := hg
-  have h2 : a ^ (2 : ℤ) = 1 := by exact_mod_cast ha
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    show a ^ (2 * k) = 1
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    show a ^ (2 * k + 1) = a
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-theorem card_zpowers_two {a : G} (ha : a ^ 2 = 1) (h1 : a ≠ 1) : Nat.card ↥(zpowers a) = 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime ha h1
-
 theorem isElemAbelian_pair {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : a * b = b * a) :
     Open.IsElemAbelian 2 (zpowers a ⊔ zpowers b) := by
-  refine IsElemAbelian.sup (isElemAbelian_zpowers ha) (isElemAbelian_zpowers hb) ?_
+  refine Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb) ?_
   intro x hx y hy
-  rcases mem_zpowers_of_sq ha hx with rfl | rfl <;> rcases mem_zpowers_of_sq hb hy with rfl | rfl <;>
+  rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha hx with rfl | rfl <;> rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hb hy with rfl | rfl <;>
     simp [hab]
 
 theorem card_klein {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : a * b = b * a) (ha1 : a ≠ 1)
     (hb1 : b ≠ 1) (hne : a ≠ b) : Nat.card ↥(zpowers a ⊔ zpowers b) = 4 := by
   have hcomm : ∀ x ∈ zpowers a, ∀ y ∈ zpowers b, x * y = y * x := by
     intro x hx y hy
-    rcases mem_zpowers_of_sq ha hx with rfl | rfl <;> rcases mem_zpowers_of_sq hb hy with rfl | rfl <;>
+    rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha hx with rfl | rfl <;> rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hb hy with rfl | rfl <;>
       simp [hab]
   have hinf : zpowers a ⊓ zpowers b = ⊥ := by
     rw [eq_bot_iff]
     intro g ⟨hga, hgb⟩
-    rcases mem_zpowers_of_sq ha hga with rfl | rfl
+    rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha hga with rfl | rfl
     · exact Subgroup.one_mem _
-    · rcases mem_zpowers_of_sq hb hgb with h | h
+    · rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hb hgb with h | h
       · exact absurd h ha1
       · exact absurd h hne
-  rw [card_sup_of_commute hcomm hinf, card_zpowers_two ha ha1, card_zpowers_two hb hb1]
+  rw [card_sup_eq_mul hcomm hinf, card_zpowers_two ha ha1, card_zpowers_two hb hb1]
 
 end Tools
 
@@ -91,8 +52,8 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem isStar2_of_elem16 (hr : pRank 2 G = 4) {E : Subgroup G} (hE : Open.IsElemAbelian 2 E)
     (hcard : Nat.card ↥E = 16) {t : G} (htE : t ∈ E) (ht1 : t ≠ 1) : IsStar2 t := by
-  have hcomm := (isElemAbelian_iff.mp hE).1
-  have hsq := (isElemAbelian_iff.mp hE).2
+  have hcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).1
+  have hsq := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2
   have ht2 : orderOf t = 2 := orderOf_eq_prime (by simpa using hsq t htE) ht1
   refine ⟨ht2, le_antisymm (Bg.pRank_subgroup_le one_lt_two _) ?_⟩
   have hEC : E ≤ centralizer ({t} : Set G) := by

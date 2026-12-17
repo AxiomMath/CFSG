@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR8Instances
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotHR8
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -40,8 +44,8 @@ theorem neighbour_overgroup_E7_nonsplit_two (hcat : OmegaCatalogueClausesAt 6)
           ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) Lc 6 1 := by
   have hK' : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK'
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK'
+  have := finite_of_card_eq_two_pow hK'
+  have := charTwo_of_natCard_eq_two_pow hK'
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   obtain ⟨hcomp, hsyl, hstd⟩ :=
     neighbour_standard_E7_nonsplit_two hset.standard htK.1 ht hKt hK e hAJ hA hX htX hDe
@@ -58,13 +62,13 @@ theorem neighbour_overgroup_E7_nonsplit_two (hcat : OmegaCatalogueClausesAt 6)
     rw [h, card_bot] at hA
     omega
   have hXG : centralizer (X : Set G) ≠ ⊤ :=
-    F4Pilot.centralizer_ne_top_of_ne_bot hset.simple hset.nonab
+    centralizer_ne_top_of_ne_bot hset.simple hset.nonab
       (hX ▸ F4Pilot.map_map_symm_ne_bot e hAne)
   have hDq : CFSG.IsQuasisimple D := hDe ▸ isQuasisimple_map_perpLevi_E7 e
   have hDm := lieModel_quotient_center_map_map_perpLevi_E7 hK' e (G := G) (L := L)
   have hZD := odd_card_center_map_map_perpLevi_E7 e (G := G) (L := L)
   rw [← hDe] at hDm hZD
-  exact OmegaPilot.neighbour_overgroup_omega (six_ne_four_pair 1) hcat hset.kProper hXG htX ht
+  exact OmegaPilot.neighbour_overgroup_omega (six_ne_four_one 1) hcat hset.kProper hXG htX ht
     hDX hDq (Or.inl rfl) hDm hZD hcomp hsyl hstd hnn
 
 end CFSG.SeitzReduction.E7Pilot

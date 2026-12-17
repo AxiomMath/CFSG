@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.L34SylowOvergroup
 public import CFSG.LocalAnalysis.StandardType.PSL3FourThreeFixedPoints
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -94,7 +95,7 @@ theorem ggSeitzExcLThreeFourOvergroupInput_holds :
     GGSeitzExcLThreeFourOvergroupInput := by
   intro K _ _ d q hq2 hq3 hd he X hX1 h3
   obtain ⟨e⟩ := he
-  obtain ⟨e'⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel
+  obtain ⟨e'⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel
     (ggLieModel_lThreeFour d q hq2 hq3 hd e)
   exact SylowOvergroup.forall_of_mulEquiv e' (fun A _ => L34Overgroup.SolvableOrAltSix A)
     (fun A B _ _ f h => L34Overgroup.SolvableOrAltSix.of_mulEquiv f h)

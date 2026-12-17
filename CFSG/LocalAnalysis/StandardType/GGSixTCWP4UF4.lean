@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UExc
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UComb
 public import CFSG.LocalAnalysis.StandardType.GGExcFiveFour
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToral
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -70,7 +71,7 @@ theorem utoralAt_F4_three
   have hAfin : Finite A := Nat.finite_of_card_ne_zero (by rw [hcard]; omega)
   have hAset : (A : Set (ModGL .F4 (AlgebraicClosure K))).Finite := Set.toFinite _
   obtain ⟨K₁, hK₁, -, -, hdesc⟩ := exists_descent_subgroup (τ := .F4) (ℓ := 2) (r := 3)
-    (by norm_num) (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hA hAset ∅ (M := 1) le_rfl
+    (by norm_num) (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hA hAset ∅ (M := 1) le_rfl
   have : Finite K₁ := hK₁
   have : Fintype K₁ := Fintype.ofFinite K₁
   set ι := K₁.subtype with hι

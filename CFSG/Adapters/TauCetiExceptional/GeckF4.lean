@@ -44,7 +44,7 @@ theorem cartan_eq (i j : Fin 4) : Tag.F4.cartan j i = DynkinType.F4.cartanMatrix
   node := Equiv.refl _
   coord := coord
   root_eq := root_eq
-  isRoot := GeckRoots.isRoot_of_coordCheck f4Certificate_check coordCheck_eq_true
+  isRoot := GeckRoots.isRoot_of_coordCheck CertificateChecks.Batch113.f4Certificate_check coordCheck_eq_true
   card := rfl
   cartan := cartan_eq
 

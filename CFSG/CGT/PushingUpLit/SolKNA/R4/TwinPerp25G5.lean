@@ -19,14 +19,6 @@ section Pow
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_of_pow_two_pow_mem {N : Subgroup G} {g : G} (hg : Odd (orderOf g)) {a : ℕ}
-    (h : g ^ 2 ^ a ∈ N) : g ∈ N := by
-  have hcop : Nat.Coprime (2 ^ a) (orderOf g) :=
-    (Nat.Coprime.pow_right a (Odd.coprime_two_right hg)).symm
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hm]
-  exact N.pow_mem h m
-
 end Pow
 
 section EC
@@ -126,7 +118,7 @@ theorem oddEC_quot (F : FSet r n R S t K' W S₁ R₁ R₂ t₁ u₁ u₂ b)
     have hy₂Mo : ι (y ^ 2 ^ a) ∈ Mo := hec _ hy₂C hy₂odd
     have h1 : π (y ^ 2 ^ a) ∈ MH.map π := ⟨y ^ 2 ^ a, hy₂Mo, rfl⟩
     rw [map_pow, hπy] at h1
-    exact mem_of_pow_two_pow_mem hgodd h1
+    exact AGLEmbeddingD2.Tits.S3AmalgamBound.mem_of_pow_mem_odd hgodd h1
 
 end EC
 

@@ -21,22 +21,6 @@ theorem isPSL_of_statedSL_two {m : ℕ} (hm : 3 ≤ m) {X : Type} [Group X]
   · exact ((MulEquiv.subgroupCongr (CFSG.GH74.Exceptional.statedSL_eq_top_of_card_two h2 m)).trans
       Subgroup.topEquiv).trans (CFSG.GH74.Exceptional.statedProjStatedSLEquivOfCardTwo h2 m).symm
 
-theorem card_center_dvd_multiplier {S : Type} [Group S] {Q : Type} [Group Q]
-    [Group.IsPerfect Q] (e : Q ⧸ center Q ≃* S) :
-    Nat.card (center Q) ∣ Nat.card (CFSG.Open.griessHopfMultiplier S) := by
-  let q : Q →* S := e.toMonoidHom.comp (QuotientGroup.mk' (center Q))
-  have hq : Function.Surjective q := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : q.ker = center Q := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    change e (QuotientGroup.mk' (center Q) x) = 1 ↔ _
-    rw [map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  have hmap := RankThree.PerfectCover.map_hopfMultiplier_hopfLift q hq hker.le
-  rw [Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess S).toEquiv, ← hker,
-    ← hmap]
-  exact Subgroup.card_map_dvd (H := RankThree.PerfectCover.hopfMultiplier S)
-    (RankThree.PerfectCover.hopfLift q hq hker.le)
-
 theorem card_table_dvd_two {m : ℕ} (hm : m = 3 ∨ m = 4 ∨ m = 5) :
     Nat.card (generic .PSL m 2 1 × exceptional .PSL m 2 1) ∣ 2 := by
   simp only [generic, exceptional, Nat.card_prod]

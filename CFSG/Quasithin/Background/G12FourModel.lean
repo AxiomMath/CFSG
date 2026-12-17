@@ -218,7 +218,7 @@ theorem fourRho_surjective : Function.Surjective fourRho := by
     revert l; decide
   have hcl := Equiv.Perm.closure_prime_cycle_swap (σ := finRotate 5) (τ := Equiv.swap 2 3)
     (by rw [Fintype.card_fin]; exact Nat.prime_five) (isCycle_finRotate (n := 3))
-    (support_finRotate (n := 3)) ⟨2, 3, by decide, rfl⟩
+    (supportFinset_finRotate (n := 3)) ⟨2, 3, by decide, rfl⟩
   intro σ
   have hle : Subgroup.closure ({finRotate 5, Equiv.swap 2 3} : Set (Equiv.Perm (Fin 5))) ≤
       fourRho.range := by
@@ -237,15 +237,15 @@ theorem fourRho_surjective : Function.Surjective fourRho := by
 
 @[expose] noncomputable def fourOm : GLV FourV :=
   LinearEquiv.ofLinearMap (Matrix.toLin' fourOmM) (Matrix.toLin' (fourOmM * fourOmM))
-    (by rw [← Matrix.toLin'_mul, show fourOmM * (fourOmM * fourOmM) = 1 by decide,
-      Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, show fourOmM * fourOmM * fourOmM = 1 by decide,
-      Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+      show fourOmM * (fourOmM * fourOmM) = 1 by decide, Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+      show fourOmM * fourOmM * fourOmM = 1 by decide, Matrix.mulVecLin_one])
 
-theorem fourOm_apply (x : FourV) : fourOm x = fourOmM *ᵥ x := Matrix.toLin'_apply _ _
+theorem fourOm_apply (x : FourV) : fourOm x = fourOmM *ᵥ x := Matrix.mulVecLin_apply _ _
 
 theorem fourOm_inv_apply (x : FourV) : fourOm⁻¹ x = (fourOmM * fourOmM) *ᵥ x := by
-  rw [← Matrix.toLin'_apply]
+  rw [← Matrix.mulVecLin_apply]
   rfl
 
 theorem fourOm_sq_add (x : FourV) : fourOm (fourOm x) + fourOm x + x = 0 := by

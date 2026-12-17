@@ -155,7 +155,7 @@ theorem phi0_mem_span_of_rhoGriess_mem_FE {s : Q} (hs : rhoGriess s ∈ FE) :
       Submodule.span (ZMod 2) {phi0 (coordOf rStar), phi0 (coordOf rTwo)} :=
     Submodule.subset_span (Set.mem_insert_of_mem _ (Set.mem_singleton _))
   rcases eq_of_rhoGriess_mem_FE hs with rfl | rfl | rfl | rfl
-  · rw [CFSG.Monster.B.coordOf_one', map_zero]
+  · rw [CFSG.Monster.Parity.coordOf_one', map_zero]
     exact Submodule.zero_mem _
   · exact h1
   · exact h2

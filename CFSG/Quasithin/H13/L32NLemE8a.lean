@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32NLem144Ba
 public import CFSG.Quasithin.H13.L32NLem14411c
 public import CFSG.Quasithin.H13.L32NS8Model2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -28,11 +31,6 @@ structure Ctx8 (G : Type) [Group G] [Finite G] (T L V V₂ : Subgroup G) (g a : 
   hat5 : Module.finrank (ZMod 2) ↥(D.hat (l32nE T V V₂ g)) +
       Nat.log 2 ((D.img (CFSG.conjugate (centerOf (fsuU T V)) g)).relIndex
         (D.img (CFSG.conjugate (l32nW T V V₂) g))) = Module.finrank (ZMod 2) D.V - 1
-
-omit [Finite G] in
-theorem card_V (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) : Nat.card D.V = 256 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  norm_num
 
 omit [Finite G] in
 theorem finrank_V (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) : Module.finrank (ZMod 2) D.V = 8 := by
@@ -68,7 +66,7 @@ theorem card_hatE_sq : Nat.card ↥(D.hat (l32nE T V V₂ g)) ^ 2 ≤ 256 := by
   have hEU : l32nE T V V₂ g ≤ fsuU T V := inf_le_left.trans inf_le_left
   have hEc : ∀ x ∈ l32nE T V V₂ g, ∀ y ∈ l32nE T V V₂ g, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (C.base.elemE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  rw [← card_V e]
+  rw [← L14410.card_V e]
   exact card_sq_le_of_isotropic D.nondegenerate (D.isotropic_hat hEU hEc)
 
 theorem img_Wg_le_s8 : img8 D e (CFSG.conjugate (l32nW T V V₂) g) ≤ s8 :=
@@ -186,9 +184,9 @@ theorem mem_hatE (hN : N8 ≤ img8 D e (CFSG.conjugate (l32nW T V V₂) g)) :
     rw [h2]
     exact Subgroup.inv_mem _ (by simpa [commutatorElement_def] using h1)
   have hcU : w * u * w⁻¹ * u⁻¹ ∈ fsuU T V :=
-    Subgroup.mul_mem _ (L128A.HatU.conj_mem hwN hu) (Subgroup.inv_mem _ hu)
+    Subgroup.mul_mem _ (conj_mem_of_mem_normalizer' hwN hu) (Subgroup.inv_mem _ hu)
   refine ⟨D.π (w * u * w⁻¹ * u⁻¹), L128A.HatU.π_mem_hat D hcommE hcU, ?_⟩
-  rw [← L128A.HatU.rho_sub_π D hwN hu, sub_eq_add_neg, neg_eq_self_zmod2, LinearEquiv.coe_coe,
+  rw [← L128A.HatU.rho_sub_π D hwN hu, sub_eq_add_neg, neg_eq_self', LinearEquiv.coe_toLinearMap,
     map_add, ← matOf_mulVec, hev, hx, dec8_mulVec, hw₀, vec8_xor]
 
 end Ctx8

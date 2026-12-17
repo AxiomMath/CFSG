@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.KFacts.ONanKS152J2Named
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 import CFSG.RankThree.PartTwo.Sec15.Item152GenProofTheta
 public import CFSG.RankThree.PartTwo.Sec15.Item156Proof
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -188,7 +189,7 @@ theorem exists_sixty_of_cover
     have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have hXs : IsSimpleGroup (↥X ⧸ aschbacherSolvableCore 3 ↥X) := e.isSimpleGroup
     have hX60 : Nat.card (↥X ⧸ aschbacherSolvableCore 3 ↥X) = 60 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     exact ⟨_, le_rfl, hFp, card_map_eq_sixty hXs hX60 hJ hθL2 hDX hDL hDtop hDp hz1 hzc hDz, hDz⟩
   · have hdvd := card_dvd_card_map_of_cover hXq (isPGroup_center_of_type hXq (Or.inr h6)) hθL2
       hDX hDL hDtop
@@ -255,7 +256,7 @@ theorem ks156HJGen_of
   have hd3 : d ^ 3 = 1 := hA.1.2 d D.mem_d
   obtain ⟨hdL, S3, hdS3, hS3d⟩ := D.central_d
   have hdXL : d ∈ Subgroup.normalizer ((X₁ ⊓ L : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hAX hS13.le_normalizer D.mem_d
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX hS13.le_normalizer D.mem_d
   have hW : ((X₁ ⊓ L).subgroupOf X₁).map
       (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X₁)) = ⊤ :=
     map_subgroupOf_eq_top_of_le_sup inf_le_left hcov

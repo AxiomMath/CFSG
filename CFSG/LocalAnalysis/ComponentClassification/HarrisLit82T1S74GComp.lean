@@ -2,26 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74GSetup
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RC
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit.T1.S74
 
 open CFSG Subgroup CFSG.LieType.Universal.Spin
-
-theorem isSubnormal_subgroupOf_of_normal {G : Type*} [Group G] {P E C : Subgroup G}
-    (hPE : P ≤ E) (hPn : ∀ e ∈ E, ∀ x ∈ P, e * x * e⁻¹ ∈ P)
-    (hEn : ∀ c ∈ C, ∀ e ∈ E, c * e * c⁻¹ ∈ E) : (P.subgroupOf C).IsSubnormal := by
-  have hEn' : (E.subgroupOf C).Normal := ⟨fun n hn c => by
-    rw [mem_subgroupOf] at hn ⊢
-    simp only [coe_mul, coe_inv]
-    exact hEn c c.2 n hn⟩
-  refine IsSubnormal.step (P.subgroupOf C) (E.subgroupOf C)
-    (fun x hx => mem_subgroupOf.mpr (hPE (mem_subgroupOf.mp hx))) hEn'.isSubnormal
-    ⟨fun x hx y => ?_⟩
-  rw [mem_subgroupOf, mem_subgroupOf] at hx ⊢
-  simp only [coe_mul, coe_inv]
-  exact hPn _ (mem_subgroupOf.mp y.2) _ hx
 
 theorem isPerfect_sup {G : Type*} [Group G] {A B : Subgroup G} (hA : Group.IsPerfect ↥A)
     (hB : Group.IsPerfect ↥B) : Group.IsPerfect ↥(A ⊔ B) := by
@@ -71,7 +58,7 @@ theorem eq_spinJ_of_normal {P : Subgroup (spinGroup (quadOdd 3 K))} (hPE : P ≤
     P = spinJ₁ K ∨ P = spinJ₂ K ∨ P = spinJ₃ K := by
   have hEC := spinE_le_centralizer hp hp2 hK
   exact eq_spinJ_of_isTwoComponentIn hp hp2 hK h5 ⟨hPE.trans hEC,
-    isSubnormal_subgroupOf_of_normal hPE hPn fun c hc e he => conj_mem_spinE hp hp2 hK h5 hc he,
+    isSubnormal_of_chain hPE hPn fun c hc e he => conj_mem_spinE hp hp2 hK h5 hc he,
     hP⟩
 
 end Model

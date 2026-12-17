@@ -20,9 +20,6 @@ theorem invW_natWord {m : ℕ} (s : List (Fin m × Bool)) :
     y2l_invW (natWord s) = natWord (FreeGroup.invRev s) := by
   simp [y2l_invW, natWord, FreeGroup.invRev, List.map_reverse]
 
-theorem natWord_append {m : ℕ} (a b : List (Fin m × Bool)) :
-    natWord (a ++ b) = natWord a ++ natWord b := List.map_append ..
-
 theorem getD_natWord {m : ℕ} (hs : List (List (Fin m × Bool))) (i : ℕ) :
     (hs.map natWord).getD i [] = natWord (hs.getD i []) := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
@@ -35,7 +32,7 @@ theorem y2l_subst_eq {m : ℕ} (hs : List (List (Fin m × Bool))) (r : List (Fin
   | cons l r ih =>
     obtain ⟨i, b⟩ := l
     unfold y2l_subst substWord at *
-    rw [List.flatMap_cons, List.flatMap_cons, natWord_append, ih]
+    rw [List.flatMap_cons, List.flatMap_cons, CFSG.KC.TabMat.natWord_append, ih]
     cases b
     · simp only [Bool.false_eq_true, ite_false]
       rw [getD_natWord, invW_natWord]

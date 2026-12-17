@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzC4S8DCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,22 +14,6 @@ section Centre
 variable {G : Type} [Group G] {A V Z W : Subgroup G} {F : Type} [Field F] [Fintype F]
   {Γ : Subgroup (Matrix.GeneralLinearGroup (Fin 3) F)} {α : ↥A →* ↥Γ}
 
-theorem conj_mem_centralizer_of_mem_normalizer {S : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) (hc : c ∈ Subgroup.centralizer (S : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro s hs
-  have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-  have key := hc _ hs'
-  calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * s := by group
-
-theorem conj_mem_centerOf_of_mem_normalizer {O : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (O : Set G)) (hc : c ∈ centerOf O) :
-    g * c * g⁻¹ ∈ centerOf O :=
-  ⟨(Subgroup.mem_normalizer_iff.mp hg c).mp hc.1, conj_mem_centralizer_of_mem_normalizer hg hc.2⟩
-
 theorem centerOf_le_of_abelian (hF : Fintype.card F = 2)
     (h : IsSumOfNaturalModulesVia A V Z α true 2) (g : ↥A)
     (hg : moduleAct true (α g : Matrix.GeneralLinearGroup (Fin 3) F) = cmF hF)
@@ -39,7 +24,7 @@ theorem centerOf_le_of_abelian (hF : Fintype.card F = 2)
   set R := centerOf V with hR
   have hRV : R ≤ V := inf_le_left
   have hgR : ∀ x ∈ R, (g : G) * x * (g : G)⁻¹ ∈ R := fun x hx =>
-    conj_mem_centerOf_of_mem_normalizer (h.1 g.2) hx
+    F112R.St84.u4q_conj_mem_centerOf (h.1 g.2) hx
   have hRcomm : ∀ r ∈ R, ∀ v ∈ V, r * v = v * r := fun r hr v hv =>
     (Subgroup.mem_centralizer_iff.mp hr.2 v hv).symm
   have hV64 := relIndex_dual_two_top hF h

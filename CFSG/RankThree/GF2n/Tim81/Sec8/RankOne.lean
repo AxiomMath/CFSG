@@ -14,7 +14,6 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GH74.SectionalRank
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.HallHigmanPiCore
@@ -44,7 +43,6 @@ public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.RankThree.PartTwo.Sec14.Std
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
@@ -57,7 +55,6 @@ public import CFSG.Timmesfeld.Bridge.RootSetsCases
 public import CFSG.Timmesfeld.Bridge.RootSetsKernel
 public import CFSG.Timmesfeld.Exceptional.Residual
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 

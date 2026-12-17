@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixEMain
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcPilotNonsplit
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotNonsplit
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -60,7 +61,7 @@ theorem LayerSixE.exists_subCoreFamily_autFix_highNonsplit_E6 {K : Type} [Field 
   obtain ⟨hC, -, hXD⟩ := E6Pilot.centralizer_nonsplit_E6 hXJ hX hcyc
   rw [hC]
   exact ⟨Unit, fun _ => E6Pilot.a5Levi K, LayerExc.isSubCoreFamily_sup_of_centralizer
-    (LayerExc.commute_of_isCyclic hcyc) hXD E6Pilot.isQuasisimple_a5Levi
+    (commute_of_isCyclic hcyc) hXD E6Pilot.isQuasisimple_a5Levi
     E6Pilot.center_a5Levi_eq_bot⟩
 
 @[expose] def GGE6InndiagCoreNonToralRestInput : Prop :=

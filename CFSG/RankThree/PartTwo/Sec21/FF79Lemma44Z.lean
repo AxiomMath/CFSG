@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79KFacts
 public import CFSG.RankThree.PartTwo.Sec21.FF79KFactsZ
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma44
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec4Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab_5
 
 public section
 
@@ -14,176 +20,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-private lemma z_mem_of_two_pow_mem {J' : Subgroup G} :
-    ∀ (n : ℕ) (a : G) (m : ℕ), Odd m → a ^ m = 1 → a ^ (2 ^ n) ∈ J' → a ∈ J' := by
-  intro n
-  induction n with
-  | zero => intro a m _ _ h; simpa using h
-  | succ n ih =>
-    intro a m hm ha h
-    have h2 : a ^ 2 ∈ J' := by
-      refine ih (a ^ 2) m hm ?_ ?_
-      · rw [← pow_mul, mul_comm, pow_mul, ha, one_pow]
-      · rwa [← pow_mul, ← pow_succ']
-    obtain ⟨k, hk⟩ := exists_pow_eq_pow_two_mul ha hm 1
-    rw [pow_one, pow_mul] at hk
-    rw [hk]
-    exact J'.pow_mem h2 k
-
-private lemma z_mem_J_of_two_power {x : G} {X J' : Subgroup G} (hx : x ^ 3 = 1)
-    (hXc : X ≤ Cen x) (hJc : J' ≤ Cen x) (hXodd : Odd (Nat.card X))
-    (hXJ : ∀ u ∈ X, ∀ v ∈ J', u * v = v * u) {g : G}
-    (hg : ∃ i : ℤ, ∃ u ∈ X, ∃ v ∈ J', g = x ^ i * u * v) {n : ℕ} (hn : g ^ (2 ^ n) = 1) :
-    g ∈ J' := by
-  obtain ⟨i, u, hu, v, hv, rfl⟩ := hg
-  have hxu : Commute x u := (Subgroup.mem_centralizer_singleton_iff.mp (hXc hu)).symm
-  have hxv : Commute x v := (Subgroup.mem_centralizer_singleton_iff.mp (hJc hv)).symm
-  have huv : Commute u v := hXJ u hu v hv
-  have hau : Commute (x ^ i) u := hxu.zpow_left i
-  have hav : Commute (x ^ i * u) v := (hxv.zpow_left i).mul_left huv
-  set m := 3 * Nat.card X with hm
-  have hmodd : Odd m := (by decide : Odd 3).mul hXodd
-  have hxm : (x ^ i) ^ m = 1 := by
-    have : x ^ m = 1 := by rw [hm, pow_mul, hx, one_pow]
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, this, one_zpow]
-  have hum : u ^ m = 1 := by
-    have : u ^ Nat.card X = 1 := by
-      have := pow_card_eq_one' (x := (⟨u, hu⟩ : X))
-      exact congrArg Subtype.val this
-    rw [hm, mul_comm, pow_mul, this, one_pow]
-  have ham : (x ^ i * u) ^ m = 1 := by rw [hau.mul_pow, hxm, hum, one_mul]
-  have h1 : (x ^ i * u) ^ (2 ^ n) ∈ J' := by
-    have h2 : (x ^ i * u) ^ (2 ^ n) * v ^ (2 ^ n) = 1 := by rw [← hav.mul_pow]; exact hn
-    have : (x ^ i * u) ^ (2 ^ n) = (v ^ (2 ^ n))⁻¹ := eq_inv_of_mul_eq_one_left h2
-    rw [this]
-    exact J'.inv_mem (J'.pow_mem hv _)
-  exact J'.mul_mem (z_mem_of_two_pow_mem n _ m hmodd ham h1) hv
-
-private lemma z_op2_pow {t y : G} (hy : y ∈ Op 2 (Cen t)) : ∃ n : ℕ, y ^ (2 ^ n) = 1 := by
-  obtain ⟨n, hn⟩ := op2_isPGroup t ⟨y, hy⟩
-  exact ⟨n, congrArg Subtype.val hn⟩
-
-private lemma z_card_closure_le [Finite G] {b x z : G} (hb : b ^ 3 = 1) (hx : x ^ 3 = 1)
-    (hbx : b * x = x * b) (hz : z ∈ Subgroup.zpowers b) :
-    Nat.card (Subgroup.closure ({b, x, z} : Set G)) ≤ 9 := by
-  have hle : Subgroup.closure ({b, x, z} : Set G) ≤ Subgroup.zpowers b ⊔ Subgroup.zpowers x := by
-    rw [Subgroup.closure_le]
-    intro g hg
-    rcases hg with rfl | rfl | rfl
-    · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
-    · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-    · exact Subgroup.mem_sup_left hz
-  have hnorm : Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-    rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
-    intro h
-    have hc : ∀ h ∈ Subgroup.zpowers x, b * h * b⁻¹ = h := by
-      intro h hh
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-      exact (Commute.zpow_right (show Commute b x from hbx) k).mul_inv_cancel
-    have hc' : ∀ h ∈ Subgroup.zpowers x, b⁻¹ * h * b = h := by
-      intro h hh
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-      exact (Commute.zpow_right (show Commute b x from hbx) k).inv_mul_cancel
-    constructor
-    · intro hh; rw [hc h hh]; exact hh
-    · intro hh
-      have h3 := hc' _ hh
-      rw [show b⁻¹ * (b * h * b⁻¹) * b = h by group] at h3
-      rw [h3]; exact hh
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right _ _ hnorm
-  have hcb : Nat.card (Subgroup.zpowers b) ≤ 3 :=
-    (Nat.card_zpowers b ▸ Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hb))
-  have hcx : Nat.card (Subgroup.zpowers x) ≤ 3 :=
-    (Nat.card_zpowers x ▸ Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hx))
-  have hsurj : Function.Surjective
-      (fun p : Subgroup.zpowers b × Subgroup.zpowers x =>
-        (⟨p.1.1 * p.2.1, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ :
-          ↥(Subgroup.zpowers b ⊔ Subgroup.zpowers x))) := by
-    rintro ⟨s, hs⟩
-    have hs' : s ∈ ((Subgroup.zpowers b : Set G) * (Subgroup.zpowers x : Set G)) := by
-      rw [← hset]; exact hs
-    obtain ⟨a, ha, d, hd, rfl⟩ := Set.mem_mul.mp hs'
-    exact ⟨(⟨a, ha⟩, ⟨d, hd⟩), rfl⟩
-  have h1 := Nat.card_le_card_of_surjective _ hsurj
-  rw [Nat.card_prod] at h1
-  calc Nat.card (Subgroup.closure ({b, x, z} : Set G))
-      ≤ Nat.card ↥(Subgroup.zpowers b ⊔ Subgroup.zpowers x) := Subgroup.card_le_of_le hle
-    _ ≤ Nat.card (Subgroup.zpowers b) * Nat.card (Subgroup.zpowers x) := h1
-    _ ≤ 3 * 3 := Nat.mul_le_mul hcb hcx
-
-private lemma z_sec4_facts [Finite G] {b : G} {J B : Subgroup G} {b₁ b₂ : G}
-    (h4 : FF79Sec4 b J B b₁ b₂) :
-    b ^ 3 = 1 ∧ b₁ ^ 3 = 1 ∧ b₂ ^ 3 = 1 ∧ b * b₁ = b₁ * b ∧ b * b₂ = b₂ * b ∧
-      b₁ * b₂ = b₂ * b₁ ∧ b₁ ∉ Subgroup.zpowers b ∧ b₂ ∉ Subgroup.zpowers b := by
-  obtain ⟨hEA, hBeq, -⟩ := h4.mono
-  have hbB : b ∈ B := hBeq ▸ Subgroup.subset_closure (by simp)
-  have hb₁B : b₁ ∈ B := hBeq ▸ Subgroup.subset_closure (by simp)
-  have hb₂B : b₂ ∈ B := hBeq ▸ Subgroup.subset_closure (by simp)
-  have : IsMulCommutative B := hEA.1.toIsMulCommutative
-  have hcomm : ∀ u v : G, u ∈ B → v ∈ B → u * v = v * u := fun u v hu hv =>
-    congrArg Subtype.val (hEA.1.is_comm.comm (⟨u, hu⟩ : B) ⟨v, hv⟩)
-  have hcube : ∀ u : G, u ∈ B → u ^ 3 = 1 := by
-    intro u hu
-    obtain ⟨k, hk⟩ := hEA.1.exponent_dvd_p
-    have : (⟨u, hu⟩ : B) ^ 3 = 1 := by
-      rw [hk, pow_mul, Monoid.pow_exponent_eq_one, one_pow]
-    exact congrArg Subtype.val this
-  have h27 : Nat.card B = 27 := by rw [hEA.2]; norm_num
-  have hb3 := hcube b hbB
-  have hb₁3 := hcube b₁ hb₁B
-  have hb₂3 := hcube b₂ hb₂B
-  refine ⟨hb3, hb₁3, hb₂3, hcomm _ _ hbB hb₁B, hcomm _ _ hbB hb₂B, hcomm _ _ hb₁B hb₂B, ?_, ?_⟩
-  · intro hz
-    have := z_card_closure_le (x := b₂) hb3 hb₂3 (hcomm _ _ hbB hb₂B) hz
-    have hs : ({b, b₂, b₁} : Set G) = {b, b₁, b₂} := by rw [Set.pair_comm b₂ b₁]
-    rw [hs, ← hBeq, h27] at this
-    omega
-  · intro hz
-    have := z_card_closure_le (x := b₁) hb3 hb₁3 (hcomm _ _ hbB hb₁B) hz
-    rw [← hBeq, h27] at this
-    omega
-
-private lemma z_card_cent_transport {J' : Subgroup G} {K : Type} [Group K] (e : J' ≃* K) (b : G)
-    (hb : b ∈ J') :
-    Nat.card ↥(Subgroup.centralizer ({e ⟨b, hb⟩} : Set K)) = Nat.card ↥(J' ⊓ Cen b) := by
-  set b' : J' := ⟨b, hb⟩
-  have h1 : (Subgroup.centralizer ({e b'} : Set K)).map e.symm.toMonoidHom =
-      Subgroup.centralizer ({b'} : Set J') := by
-    ext g
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.symm_symm]
-    constructor
-    · intro h
-      apply e.injective
-      rw [map_mul, map_mul]; exact h
-    · intro h
-      have := congrArg e h
-      rwa [map_mul, map_mul] at this
-  have h2 : (Subgroup.centralizer ({b'} : Set J')).map J'.subtype = J' ⊓ Cen b := by
-    ext g
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.subtype_apply]
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      exact ⟨c.2, congrArg Subtype.val hc⟩
-    · rintro ⟨hg, hc⟩
-      exact ⟨⟨g, hg⟩, Subtype.ext hc, rfl⟩
-  rw [← h2, Subgroup.card_map_of_injective J'.subtype_injective, ← h1,
-    Subgroup.card_map_of_injective e.symm.injective]
-
-private theorem z_exists_zpow_of_comm_A5 (hA5 : FF79KCentA5) {K : Subgroup G}
-    (e : K ≃* alternatingGroup (Fin 5)) {w k : G} (hw : w ∈ K) (hk : k ∈ K)
-    (ho : orderOf w = 3) (hc : k * w = w * k) : ∃ n : ℤ, k = w ^ n := by
-  have ho' : orderOf (e ⟨w, hw⟩) = 3 := by
-    rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact ho
-  have hc' : e ⟨k, hk⟩ * e ⟨w, hw⟩ = e ⟨w, hw⟩ * e ⟨k, hk⟩ := by
-    rw [← map_mul, ← map_mul]; congr 1; exact Subtype.ext hc
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hA5 _ _ ho' hc')
-  refine ⟨n, ?_⟩
-  have : (⟨k, hk⟩ : K) = (⟨w, hw⟩ : K) ^ n := e.injective (by rw [map_zpow]; exact hn.symm)
-  simpa using congrArg Subtype.val this
 
 private structure ZA5L3Dec (x b w : G) (X K L : Subgroup G) : Prop where
   hXx : X ≤ Cen x
@@ -204,42 +40,6 @@ private theorem z_exists_dec {x b w : G} (hs : FF79CentA5L3 x b w) :
   obtain ⟨X, K, L, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := hs.exists_decomp
   exact ⟨X, K, L, ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩⟩
 
-private theorem z_cen_comm {x g : G} (hg : g ∈ Cen x) : x * g = g * x :=
-  Subgroup.mem_centralizer_iff.mp hg x rfl
-
-private theorem z_mem_cen_of {x g : G} (h : x * g = g * x) : g ∈ Cen x := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro h' hh
-  rw [Set.mem_singleton_iff] at hh
-  subst hh
-  exact h
-
-private theorem z_mem_of_pow_mem {a : G} {H : Subgroup G} {N m : ℕ} (hN : a ^ N = 1)
-    (hcop : Nat.Coprime m N) (h : a ^ m ∈ H) : a ∈ H := by
-  have hd : orderOf a ∣ N := orderOf_dvd_of_pow_eq_one hN
-  obtain ⟨s, hs⟩ := exists_pow_eq_self_of_coprime (hcop.coprime_dvd_right hd)
-  rw [← hs]
-  exact H.pow_mem h s
-
-private theorem z_pow_eq_one_of_dvd {a : G} {n N : ℕ} (ha : a ^ n = 1) (h : n ∣ N) : a ^ N = 1 := by
-  obtain ⟨c, rfl⟩ := h
-  rw [pow_mul, ha, one_pow]
-
-private theorem z_zpow_pow_eq_one {a : G} {n N : ℕ} (i : ℤ) (ha : a ^ n = 1) (h : n ∣ N) :
-    (a ^ i) ^ N = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, z_pow_eq_one_of_dvd ha h,
-    one_zpow]
-
-private theorem z_prod_pow_eq_one {x u k : G} {m : ℕ} (i : ℤ) (hx : x ^ 3 = 1) (hu : u ^ m = 1)
-    (hk : k ^ 3 = 1) (hxu : x * u = u * x) (hxk : x * k = k * x) (huk : u * k = k * u) :
-    (x ^ i * u * k) ^ (3 * m) = 1 := by
-  have h1 : Commute (x ^ i) u := (show Commute x u from hxu).zpow_left i
-  have h2 : Commute (x ^ i) k := (show Commute x k from hxk).zpow_left i
-  have h3 : Commute u k := huk
-  rw [(h2.mul_left h3 : Commute (x ^ i * u) k).mul_pow, h1.mul_pow,
-    z_zpow_pow_eq_one i hx (dvd_mul_right 3 m), one_mul,
-    z_pow_eq_one_of_dvd hu (dvd_mul_left m 3), z_pow_eq_one_of_dvd hk (dvd_mul_right 3 m), mul_one]
-
 private theorem z_t_mem_L (hA5 : FF79KCentA5) {x b w t : G} {X K L : Subgroup G}
     (d : ZA5L3Dec x b w X K L) (hx3 : orderOf x = 3) (hw3 : orderOf w = 3)
     (ht2 : orderOf t = 2) (htx : t * x = x * t) (htw : t * w = w * t) : t ∈ L := by
@@ -247,14 +47,14 @@ private theorem z_t_mem_L (hA5 : FF79KCentA5) {x b w t : G} {X K L : Subgroup G}
   have hx3' : x ^ 3 = 1 := by simpa [hx3] using pow_orderOf_eq_one x
   have hw3' : w ^ 3 = 1 := by simpa [hw3] using pow_orderOf_eq_one w
   have ht2' : t ^ 2 = 1 := by simpa [ht2] using pow_orderOf_eq_one t
-  obtain ⟨i, u, hu, k, hk, l, hl, ht⟩ := d.hdec t (z_mem_cen_of htx.symm)
-  have hxu : x * u = u * x := z_cen_comm (d.hXx hu)
-  have hxk : x * k = k * x := z_cen_comm (d.hKx hk)
-  have hxl : x * l = l * x := z_cen_comm (d.hLx hl)
+  obtain ⟨i, u, hu, k, hk, l, hl, ht⟩ := d.hdec t (m42_mem_cen htx.symm)
+  have hxu : x * u = u * x := cen_comm (d.hXx hu)
+  have hxk : x * k = k * x := cen_comm (d.hKx hk)
+  have hxl : x * l = l * x := cen_comm (d.hLx hl)
   have huk := d.hXK u hu k hk
   have hul := d.hXL u hu l hl
   have hkl := d.hKL k hk l hl
-  have hwx : x * w = w * x := z_cen_comm (d.hKx d.hwK)
+  have hwx : x * w = w * x := cen_comm (d.hKx d.hwK)
   have hwu : u * w = w * u := d.hXK u hu w d.hwK
   have hwl : w * l = l * w := d.hKL w d.hwK l hl
   have hcw : (x ^ i * u) * w = w * (x ^ i * u) := by
@@ -270,12 +70,12 @@ private theorem z_t_mem_L (hA5 : FF79KCentA5) {x b w t : G} {X K L : Subgroup G}
       _ = ((x ^ i * u) * w) * k * l := by rw [hcw]
       _ = (x ^ i * u) * (w * k) * l := by simp only [mul_assoc]
   have hkw : k * w = w * k := mul_left_cancel (mul_right_cancel key)
-  obtain ⟨n, hn⟩ := z_exists_zpow_of_comm_A5 hA5 eK d.hwK hk hw3 hkw
+  obtain ⟨n, hn⟩ := exists_zpow_of_comm_A5 hA5 eK d.hwK hk hw3 hkw
   have hk3 : k ^ 3 = 1 := by
     rw [hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw3', one_zpow]
   have hum : u ^ Nat.card X = 1 :=
     orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard X hu)
-  have hN := z_prod_pow_eq_one i hx3' hum hk3 hxu hxk huk
+  have hN := prod_pow_eq_one i hx3' hum hk3 hxu hxk huk
   have hcomm : Commute (x ^ i * u * k) l :=
     ((((show Commute x l from hxl).zpow_left i).mul_left (show Commute u l from hul)).mul_left
       (show Commute k l from hkl))
@@ -287,21 +87,6 @@ private theorem z_t_mem_L (hA5 : FF79KCentA5) {x b w t : G} {X K L : Subgroup G}
   have ha : x ^ i * u * k ∈ L :=
     z_mem_of_pow_mem hN (Nat.coprime_two_left.2 hodd) hmem
   exact L.mul_mem ha hl
-
-private theorem z_gen_βγ {z b₁ b₂ : G} (h1 : Commute z (b₁ * b₂))
-    (h2 : Commute z (b₁ ^ 2 * b₂)) : z * b₁ = b₁ * z ∧ z * b₂ = b₂ * z := by
-  have e1 : b₁ = (b₁ ^ 2 * b₂) * (b₁ * b₂)⁻¹ := by group
-  have c1 : Commute z b₁ := by rw [e1]; exact h2.mul_right h1.inv_right
-  refine ⟨c1.eq, ?_⟩
-  have e2 : b₂ = b₁⁻¹ * (b₁ * b₂) := by group
-  have c2 : Commute z b₂ := by rw [e2]; exact c1.inv_right.mul_right h1
-  exact c2.eq
-
-private theorem z_t_comm_words {b₁ b₂ t : G} (h1 : t * b₁ = b₁ * t) (h2 : t * b₂ = b₂ * t) :
-    t * (b₁ * b₂) = (b₁ * b₂) * t ∧ t * (b₁ ^ 2 * b₂) = (b₁ ^ 2 * b₂) * t := by
-  have c1 : Commute t b₁ := h1
-  have c2 : Commute t b₂ := h2
-  exact ⟨(c1.mul_right c2).eq, (((c1.pow_right 2)).mul_right c2).eq⟩
 
 
 private theorem z_main_aux (hTc : FF79KTransvComm) (hTz : FF79KTransvCenter)
@@ -317,11 +102,11 @@ private theorem z_main_aux (hTc : FF79KTransvComm) (hTz : FF79KTransvCenter)
   obtain ⟨X, J', hXc, hJc, hXodd, ⟨e⟩, hXJ, hdec, hbJ, hzJ, h7⟩ := hc.exists_decomp
   have hxt : t ∈ Cen x := Subgroup.mem_centralizer_singleton_iff.mpr htx
   have htJ : t ∈ J' := by
-    refine z_mem_J_of_two_power hxo hXc hJc hXodd hXJ (hdec t hxt) (n := 1) ?_
+    refine mem_J_of_two_power hxo hXc hJc hXodd hXJ (hdec t hxt) (n := 1) ?_
     simpa [ht2] using pow_orderOf_eq_one t
   have h2J : ∀ y ∈ Op 2 (Cen t) ⊓ Cen x, y ∈ J' := fun y hy => by
     obtain ⟨n, hn⟩ := z_op2_pow hy.1
-    exact z_mem_J_of_two_power hxo hXc hJc hXodd hXJ (hdec y hy.2) hn
+    exact mem_J_of_two_power hxo hXc hJc hXodd hXJ (hdec y hy.2) hn
   set t' : J' := ⟨t, htJ⟩ with ht'
   set b' : J' := ⟨b, hbJ⟩ with hb'
   set z' : J' := ⟨z, hzJ⟩ with hz'
@@ -358,7 +143,7 @@ private theorem z_main_aux (hTc : FF79KTransvComm) (hTz : FF79KTransvCenter)
     intro r hr
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hr
     have haR : (a : G) ∈ R := Subgroup.mem_subgroupOf.mp ha
-    have : (a : G) ∈ Cen t := op2_le_cen t haR.1
+    have : (a : G) ∈ Cen t := FF81.op_two_le t haR.1
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (hcomm t' a (Subgroup.mem_centralizer_singleton_iff.mp this).symm).symm
   have hR'norm : ∀ g ∈ Subgroup.centralizer ({e t'} : Set (GL (Fin 5) (ZMod 2))), ∀ r ∈ R',
@@ -377,10 +162,10 @@ private theorem z_main_aux (hTc : FF79KTransvComm) (hTz : FF79KTransvCenter)
     have := (hR'mem (g0 * a * g0⁻¹)).mpr h1
     simpa using this
   have hcent : 7 ∣ Nat.card ↥(Subgroup.centralizer ({e b'} : Set (GL (Fin 5) (ZMod 2)))) := by
-    rw [z_card_cent_transport e b hbJ]; exact h7
+    rw [card_cent_transport e b hbJ]; exact h7
   refine ⟨?_, ?_⟩
   · rintro d ⟨n, hn⟩ hdt hdz hdx y hy
-    have hdJ : d ∈ J' := z_mem_J_of_two_power hxo hXc hJc hXodd hXJ (hdec d hdx) hn
+    have hdJ : d ∈ J' := mem_J_of_two_power hxo hXc hJc hXodd hXJ (hdec d hdx) hn
     set d' : J' := ⟨d, hdJ⟩ with hd'
     have hd'n : d' ^ 2 ^ n = 1 := Subtype.ext hn
     have key := hTc (e t') (e b') (e z') (by rw [hord]; exact ht2) (by rw [hord]; exact hb)
@@ -549,13 +334,13 @@ theorem ff79_4_4Z_of (hstr : FF79_4_3Str) (hβ : FF79_4_4Beta) (hA5 : FF79KCentA
   have hγo : orderOf (b₁ ^ 2 * b₂) = 3 := by
     refine orderOf_eq_prime hγ3 fun h => hK1 ?_
     rw [eq_inv_of_mul_eq_one_right h]; exact Subgroup.inv_mem _ (Subgroup.npow_mem_zpowers _ 2)
-  obtain ⟨htβ, htγ⟩ := z_t_comm_words ht.comm₁ ht.comm₂
+  obtain ⟨htβ, htγ⟩ := t_comm_words ht.comm₁ ht.comm₂
   obtain ⟨X, K, L, d⟩ := z_exists_dec hS.centβ
   have htL : t ∈ L := z_t_mem_L hA5 d hβo hγo ht.ord htβ htγ
   obtain ⟨eL⟩ := d.eL
   obtain ⟨δ₁, hδ₁L, δ₂, hδ₂L, hδ₁t, hδ₂t, hδ₁4, hδ₂4, hδne⟩ := z_pull_L3 hL3 eL htL ht.ord
   have hδ : ∀ δ ∈ L, δ * b₁ = b₁ * δ ∧ δ * b₂ = b₂ * δ := fun δ hδ =>
-    z_gen_βγ (z_cen_comm (d.hLx hδ)).symm (d.hKL _ d.hwK δ hδ).symm
+    gen_βγ (cen_comm (d.hLx hδ)).symm (d.hKL _ d.hwK δ hδ).symm
   have hb₁C : b₁ ∈ Cen t := Subgroup.mem_centralizer_singleton_iff.mpr ht.comm₁.symm
   have hb₂C : b₂ ∈ Cen t := Subgroup.mem_centralizer_singleton_iff.mpr ht.comm₂.symm
   have hAC : Subgroup.closure ({b₁, b₂} : Set G) ≤ Cen t := by
@@ -573,7 +358,7 @@ theorem ff79_4_4Z_of (hstr : FF79_4_3Str) (hβ : FF79_4_4Beta) (hA5 : FF79KCentA
     exact ⟨h1, h2⟩
   have hgen : ∀ W : Subgroup G, (∀ z ∈ Op 2 (Cen t),
       (z * b₁ = b₁ * z ∨ z * b₂ = b₂ * z) → z ∈ W) → Op 2 (Cen t) ≤ W := fun W hW =>
-    gen_by_cent (op2_isPGroup t) hb₁3 hb₂3 hcomm hcardA hA3 hAn hP W hW
+    gen_by_cent (FF81.op_two_isPGroup t) hb₁3 hb₂3 hcomm hcardA hA3 hAn hP W hW
   have hone₁ := hone _ hn₂
   have hone₂ := hone _ hn₁
   have main₁ := z_main_aux hTc hTz hS.cent₁ hb₁3 hbo (orderOf_eq_prime hb₂3 hone₁) hn₂ hbb₂
@@ -584,7 +369,7 @@ theorem ff79_4_4Z_of (hstr : FF79_4_3Str) (hβ : FF79_4_4Beta) (hA5 : FF79KCentA
       δ * b₂ = b₂ * δ → ∀ x ∈ Op 2 (Cen t), δ * x * δ⁻¹ * x⁻¹ ∈ Subgroup.zpowers t := by
     intro δ hδ2 hδt hδ₁ hδ₂
     have hle := hgen (zCommSub t δ) fun z hz hzb => by
-      refine ⟨op2_le_cen t hz, ?_⟩
+      refine ⟨FF81.op_two_le t hz, ?_⟩
       rcases hzb with h | h
       · exact main₁.1 δ hδ2 hδt hδ₂ (Subgroup.mem_centralizer_singleton_iff.mpr hδ₁) z
           ⟨hz, Subgroup.mem_centralizer_singleton_iff.mpr h⟩

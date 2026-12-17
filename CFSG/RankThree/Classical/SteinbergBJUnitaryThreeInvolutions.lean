@@ -133,13 +133,13 @@ theorem isConj_unitaryInvT_of_orderOf (h : UnitaryFieldData p f K) (hp : p ≠ 2
       hg2
     simpa using this
   have haa : ∀ y, a (a y) = y := fun y => by
-    rw [ha, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hAA,
+    rw [ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hAA,
       Matrix.one_mulVec]
   have hiso : ∀ x y, B (a x) (a y) = B x y := fun x y => by
-    rw [ha, Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact ((mem_unitarySU_iff_isometry h).mp g.2).2 x y
   have hdet : LinearMap.det a = 1 := by
-    rw [ha, LinearMap.det_toLin']
+    rw [ha, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact ((mem_unitarySU_iff h).mp g.2).1
   have hne : ∃ y, a y ≠ y := by
     by_contra hcon
@@ -150,7 +150,7 @@ theorem isConj_unitaryInvT_of_orderOf (h : UnitaryFieldData p f K) (hp : p ≠ 2
       apply Matrix.toLin'.injective
       refine LinearMap.ext fun y => ?_
       change a y = _
-      rw [hcon y, OneMemClass.coe_one, Units.val_one, Matrix.toLin'_one, LinearMap.id_apply]
+      rw [hcon y, OneMemClass.coe_one, Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearMap.id_apply]
     rw [hg1, orderOf_one] at hg
     exact absurd hg (by norm_num)
   set Vp : Submodule K (Fin 3 → K) := LinearMap.ker (a - LinearMap.id) with hVp
@@ -200,7 +200,7 @@ theorem isConj_unitaryInvT_of_orderOf (h : UnitaryFieldData p f K) (hp : p ≠ 2
         (e.symm : (Fin 3 → K) →ₗ[K] (Vp × Vm)) := by
     refine LinearMap.ext fun x => ?_
     obtain ⟨y, rfl⟩ := e.surjective x
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply, LinearMap.prodMap_apply, LinearMap.id_apply,
       LinearMap.neg_apply, LinearMap.id_apply, he, Submodule.coe_prodEquivOfIsCompl',
       Submodule.coe_prodEquivOfIsCompl', map_add, (hmemVp _).mp y.1.2, (hmemVm _).mp y.2.2]
@@ -262,7 +262,7 @@ theorem isConj_unitaryInvT_of_orderOf (h : UnitaryFieldData p f K) (hp : p ≠ 2
     · exact horth _ (ep i₀).2 _ (em j₀).2
     · exact horth _ (ep i₀).2 _ (em j₁).2
     · simpa using hBp
-  · rw [← Matrix.toLin'_apply, ← ha]
+  · rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', ← ha]
     fin_cases i
     · simpa using (hmemVm _).mp (em j₀).2
     · simpa using (hmemVm _).mp (em j₁).2
@@ -380,3 +380,38 @@ theorem odd_unitary_three_projective_involutions_single_class (h : UnitaryFieldD
   exact Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left 3 _)
 
 end CFSG.RankThree.Classical
+
+end
+
+namespace CFSG.Quasithin.Background.Harris.KFact2d
+open scoped MatrixGroups Matrix
+variable {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem blockzero_F (h2 : (2 : F) ≠ 0) {g : Matrix (Fin 3) (Fin 3) F}
+    (h : g * CFSG.RankThree.Classical.negNegOneDiag F = CFSG.RankThree.Classical.negNegOneDiag F * g) :
+    g 0 2 = 0 ∧ g 1 2 = 0 ∧ g 2 0 = 0 ∧ g 2 1 = 0 := by
+  have e02 := congrFun (congrFun h 0) 2
+  have e12 := congrFun (congrFun h 1) 2
+  have e20 := congrFun (congrFun h 2) 0
+  have e21 := congrFun (congrFun h 2) 1
+  simp [CFSG.RankThree.Classical.negNegOneDiag, Matrix.mul_apply, Matrix.diagonal_apply] at e02 e12 e20 e21
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact (mul_eq_zero.mp (by linear_combination e02 : (2 : F) * g 0 2 = 0)).resolve_left h2
+  · exact (mul_eq_zero.mp (by linear_combination e12 : (2 : F) * g 1 2 = 0)).resolve_left h2
+  · exact (mul_eq_zero.mp (by linear_combination -e20 : (2 : F) * g 2 0 = 0)).resolve_left h2
+  · exact (mul_eq_zero.mp (by linear_combination -e21 : (2 : F) * g 2 1 = 0)).resolve_left h2
+
+end CFSG.Quasithin.Background.Harris.KFact2d
+
+namespace CFSG.RankThree.PartTwo.Sec20
+open Matrix
+open CFSG.RankThree.Classical
+variable {K : Type} [Field K]
+
+public theorem negNegOneDiag_eq_u3x7 :
+    negNegOneDiag K = !![-1, 0, 0; 0, -1, 0; 0, 0, 1] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [negNegOneDiag]
+
+end CFSG.RankThree.PartTwo.Sec20

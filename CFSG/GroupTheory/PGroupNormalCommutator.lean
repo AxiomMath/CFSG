@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.NormalSubgroups
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -44,19 +45,6 @@ theorem exists_le_normal_card_eq {p : ℕ} [Fact p.Prime] {S Y : Subgroup G} [Fi
   | 0 => y
   | k + 1 => iteratedCommutator ⁅y, s 0⁆ (fun i => s (i + 1)) k
 
-private theorem eq_bot_of_commutator_top_eq {H : Type*} [Group H] [Group.IsNilpotent H]
-    {N : Subgroup H} (h : ⁅N, ⊤⁆ = N) : N = ⊥ := by
-  have key : ∀ k, N ≤ (⊤ : Subgroup H).lowerCentralSeries k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [Subgroup.lowerCentralSeries_succ]
-      calc N = ⁅N, ⊤⁆ := h.symm
-        _ ≤ ⁅(⊤ : Subgroup H).lowerCentralSeries k, ⊤⁆ := commutator_mono ih le_rfl
-  obtain ⟨n, hn⟩ := (Subgroup.nilpotent_iff_lowerCentralSeries (G := H)).1 inferInstance
-  exact eq_bot_iff.2 (hn ▸ key n)
-
 private theorem eq_bot_of_commutator_eq {p : ℕ} [Fact p.Prime] {P N : Subgroup G} [Finite P]
     (hP : IsPGroup p P) (hNP : N ≤ P) (h : ⁅N, P⁆ = N) : N = ⊥ := by
   have : Fact (Nat.Prime p) := inferInstance
@@ -70,31 +58,6 @@ private theorem eq_bot_of_commutator_eq {p : ℕ} [Fact p.Prime] {P N : Subgroup
     rw [Subgroup.map_commutator, hmap, htop, h]
   have h2 := eq_bot_of_commutator_top_eq h1
   rw [← hmap, h2, Subgroup.map_bot]
-
-private theorem commutator_normalized {P N : Subgroup G}
-    (hNn : ∀ s ∈ P, ∀ n ∈ N, s * n * s⁻¹ ∈ N) :
-    ∀ s ∈ P, ∀ n ∈ ⁅N, P⁆, s * n * s⁻¹ ∈ ⁅N, P⁆ := by
-  intro s hs n hn
-  have : ∀ m ∈ ⁅N, P⁆, s * m * s⁻¹ ∈ ⁅N, P⁆ := by
-    intro m hm
-    refine Subgroup.closure_induction (p := fun m _ => s * m * s⁻¹ ∈ ⁅N, P⁆) ?_ ?_ ?_ ?_ hm
-    · rintro _ ⟨a, ha, c, hc, rfl⟩
-      have : s * ⁅a, c⁆ * s⁻¹ = ⁅s * a * s⁻¹, s * c * s⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [this]
-      exact Subgroup.commutator_mem_commutator (hNn s hs a ha) (P.mul_mem (P.mul_mem hs hc)
-        (P.inv_mem hs))
-    · simp
-    · intro x y _ _ hx hy
-      have : s * (x * y) * s⁻¹ = (s * x * s⁻¹) * (s * y * s⁻¹) := by group
-      rw [this]
-      exact Subgroup.mul_mem _ hx hy
-    · intro x _ hx
-      have : s * x⁻¹ * s⁻¹ = (s * x * s⁻¹)⁻¹ := by group
-      rw [this]
-      exact Subgroup.inv_mem _ hx
-  exact this n hn
 
 private theorem p_mul_card_commutator_le {p : ℕ} [Fact p.Prime] {P N : Subgroup G} [Finite P]
     (hP : IsPGroup p P) (hNP : N ≤ P)

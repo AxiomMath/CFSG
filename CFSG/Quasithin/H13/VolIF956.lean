@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.VolIF956Core
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.G118S3
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.Quasithin.H13.VolI
 
 open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.F7
 open Subgroup
-
-theorem card_le_ncard_of_forall_mem {Q : Type*} [Finite Q] {S : Set Q} (h : ∀ q, q ∈ S) :
-    Nat.card Q ≤ S.ncard := by
-  rw [← Set.ncard_univ]
-  exact Set.ncard_le_ncard fun q _ => h q
 
 theorem nonempty_mulEquiv_perm_three_of_involutions {Q : Type*} [Group Q] [Finite Q] {a b : Q}
     (ha : a * a = 1) (hb : b * b = 1) (hab : (a * b) ^ 3 = 1) (ha1 : a ≠ 1)
@@ -123,8 +119,8 @@ theorem nonempty_sup_quotient_perm_three [Finite G] {A B P : Subgroup G}
   let N := P.subgroupOf (A ⊔ B)
   let π : ↥(A ⊔ B) →* ↥(A ⊔ B) ⧸ N := QuotientGroup.mk' N
   have hπ1 : ∀ x : ↥(A ⊔ B), π x = 1 ↔ (x : G) ∈ P := fun x => QuotientGroup.eq_one_iff x
-  let a' : ↥(A ⊔ B) := ⟨a, mem_sup_left haA⟩
-  let b' : ↥(A ⊔ B) := ⟨b, mem_sup_right hbB⟩
+  let a' : ↥(A ⊔ B) := ⟨a, Subgroup.mem_sup_left haA⟩
+  let b' : ↥(A ⊔ B) := ⟨b, Subgroup.mem_sup_right hbB⟩
   refine nonempty_mulEquiv_perm_three_of_involutions (a := π a') (b := π b') ?_ ?_ ?_ ?_ ?_ ?_
   · rw [← map_mul]
     refine (hπ1 _).2 ?_
@@ -144,21 +140,21 @@ theorem nonempty_sup_quotient_perm_three [Finite G] {A B P : Subgroup G}
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N q
     let C := closure ({π a', π b'} : Set (↥(A ⊔ B) ⧸ N))
     have hK : A ⊔ B ≤ (C.comap π).map (A ⊔ B).subtype := by
-      refine sup_le (fun w hw => ⟨⟨w, mem_sup_left hw⟩, ?_, rfl⟩)
-        (fun y hy => ⟨⟨y, mem_sup_right hy⟩, ?_, rfl⟩)
-      · change π ⟨w, mem_sup_left hw⟩ ∈ C
+      refine sup_le (fun w hw => ⟨⟨w, Subgroup.mem_sup_left hw⟩, ?_, rfl⟩)
+        (fun y hy => ⟨⟨y, Subgroup.mem_sup_right hy⟩, ?_, rfl⟩)
+      · change π ⟨w, Subgroup.mem_sup_left hw⟩ ∈ C
         rcases hAcos w hw with hwP | hwP
-        · rw [(hπ1 ⟨w, mem_sup_left hw⟩).2 hwP]
+        · rw [(hπ1 ⟨w, Subgroup.mem_sup_left hw⟩).2 hwP]
           exact C.one_mem
-        · have h1 : π (⟨w, mem_sup_left hw⟩ * a') = 1 := (hπ1 _).2 hwP
+        · have h1 : π (⟨w, Subgroup.mem_sup_left hw⟩ * a') = 1 := (hπ1 _).2 hwP
           rw [map_mul] at h1
           rw [eq_inv_of_mul_eq_one_left h1]
           exact C.inv_mem (subset_closure (Set.mem_insert _ _))
-      · change π ⟨y, mem_sup_right hy⟩ ∈ C
+      · change π ⟨y, Subgroup.mem_sup_right hy⟩ ∈ C
         rcases hBcos y hy with hyP | hyP
-        · rw [(hπ1 ⟨y, mem_sup_right hy⟩).2 hyP]
+        · rw [(hπ1 ⟨y, Subgroup.mem_sup_right hy⟩).2 hyP]
           exact C.one_mem
-        · have h1 : π (⟨y, mem_sup_right hy⟩ * b') = 1 := (hπ1 _).2 hyP
+        · have h1 : π (⟨y, Subgroup.mem_sup_right hy⟩ * b') = 1 := (hπ1 _).2 hyP
           rw [map_mul] at h1
           rw [eq_inv_of_mul_eq_one_left h1]
           exact C.inv_mem (subset_closure (Set.mem_insert_of_mem _ rfl))
@@ -231,7 +227,7 @@ theorem f956Data (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
     group
   have hVkcomm : ∀ x ∈ conjSub k⁻¹ V, ∀ u ∈ conjSub k⁻¹ V, x * u = u * x := by
     intro x hx u hu
-    have hc := isElemAbelian_comm h.elemAbelian (mem_conjSub_inv_iff.1 hx)
+    have hc := StandardType.a8nr_comm_of_mem h.elemAbelian (mem_conjSub_inv_iff.1 hx)
       (mem_conjSub_inv_iff.1 hu)
     calc x * u = k⁻¹ * ((k * x * k⁻¹) * (k * u * k⁻¹)) * k := by group
       _ = k⁻¹ * ((k * u * k⁻¹) * (k * x * k⁻¹)) * k := by rw [hc]
@@ -242,7 +238,7 @@ theorem f956Data (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
     have h2 : (Vp.subgroupOf V).index = 2 := hidx
     rw [h2, hcard] at h1
     omega
-  have hY8 : Nat.card (conjSub k⁻¹ Vp) = 8 := by rw [CosetGeom.card_conjSub]; exact hVp8
+  have hY8 : Nat.card (conjSub k⁻¹ Vp) = 8 := by rw [Loc442Q.card_conjSub_eq]; exact hVp8
   have hI' : ¬ ∀ x ∈ V ⊔ conjSub k⁻¹⁻¹ V, ∃ n : ℕ, x ^ 2 ^ n ∈ pCoreOf 2 H := by
     intro hall
     apply hI
@@ -305,10 +301,10 @@ theorem f956Data (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
         rw [pow_two] at h1
         calc b * b = k⁻¹ * ((k * b * k⁻¹) * (k * b * k⁻¹)) * k := by group
           _ = 1 := by rw [h1]; group
-      comm_X := fun a ha a' ha' => isElemAbelian_comm h.elemAbelian_Vp ha ha'
+      comm_X := fun a ha a' ha' => StandardType.a8nr_comm_of_mem h.elemAbelian_Vp ha ha'
       comm_Y := fun b hb b' hb' => hVkcomm b (hYV hb) b' (hYV hb')
       comm_XY := fun a ha b hb => h.commutator_conjClosure_le a (hVpU ha) b (hUQ (hYU hb))
-      v_X := fun a ha => isElemAbelian_comm h.elemAbelian ha₀V (h.Vp_le_V ha)
+      v_X := fun a ha => StandardType.a8nr_comm_of_mem h.elemAbelian ha₀V (h.Vp_le_V ha)
       i_Y := fun b hb => hVkcomm i hiV b (hYV hb)
       v_Y := fun b hb => by
         have hc : b * a₀ * b⁻¹ * a₀⁻¹ ∈ Vp :=
@@ -387,8 +383,8 @@ theorem stmtF956i : A5.StmtF956i := by
   have hcube : (a₀ * (k⁻¹ * a₀ * k)) ^ 3 ∈ pCoreOf 2 H := by
     have hmem : (a₀ * (k⁻¹ * a₀ * k)) ^ 3 ∈
         centralizerMod V₁ (V ⊔ conjSub k⁻¹ V) (Vp ⊔ conjSub k⁻¹ Vp) := by
-      refine ⟨pow_mem (mul_mem (mem_sup_left ha₀V) (mem_sup_right hiV)) 3,
-        h.H_normalizes_V₁ (hIH (pow_mem (mul_mem (mem_sup_left ha₀V) (mem_sup_right hiV)) 3)),
+      refine ⟨pow_mem (mul_mem (Subgroup.mem_sup_left ha₀V) (Subgroup.mem_sup_right hiV)) 3,
+        h.H_normalizes_V₁ (hIH (pow_mem (mul_mem (Subgroup.mem_sup_left ha₀V) (Subgroup.mem_sup_right hiV)) 3)),
         fun u hu => ?_⟩
       rw [D.cube_comm hu, mul_inv_cancel_right, mul_inv_cancel]
       exact V₁.one_mem

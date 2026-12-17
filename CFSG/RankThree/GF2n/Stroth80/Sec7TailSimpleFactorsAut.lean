@@ -5,18 +5,14 @@ public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.Models.PGLSimple
 public import CFSG.RankThree.GF2n.Stroth80.Sec7ArtinOrders
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailCorBList
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
 
 open Subgroup CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
-
-theorem conjSubgroup_mul_eq {Y : Type} [Group Y] (x y : Y) (A : Subgroup Y) :
-    conjSubgroup (x * y) A = conjSubgroup x (conjSubgroup y A) := by
-  ext z
-  have e : (x * y)⁻¹ * z * (x * y) = y⁻¹ * (x⁻¹ * z * x) * y := by group
-  rw [mem_conjSubgroup, mem_conjSubgroup, mem_conjSubgroup, e]
 
 theorem normalizer_of_conjSubgroup_eq_factor {Y : Type} [Group Y] {A : Subgroup Y} {y : Y}
     (hy : conjSubgroup y A = A) : y ∈ Subgroup.normalizer (A : Set Y) := by
@@ -26,14 +22,6 @@ theorem normalizer_of_conjSubgroup_eq_factor {Y : Type} [Group Y] {A : Subgroup 
     rw [mem_conjSubgroup, show y⁻¹ * (y * x * y⁻¹) * y = x by group]
   rw [hy] at h1
   exact h1.symm
-
-theorem conjSubgroup_eq_factor_of_normalizer {Y : Type} [Group Y] {A : Subgroup Y} {y : Y}
-    (hy : y ∈ Subgroup.normalizer (A : Set Y)) : conjSubgroup y A = A := by
-  ext z
-  rw [mem_conjSubgroup]
-  have h1 := Subgroup.mem_normalizer_iff.mp hy (y⁻¹ * z * y)
-  rw [show y * (y⁻¹ * z * y) * y⁻¹ = z by group] at h1
-  exact h1
 
 theorem normal_eq_top_of_index_le {E S : Type} [Group E] [Finite E] [Group S] [Finite S]
     [IsSimpleGroup S] (hS : Nat.factorial 9 < Nat.card S) (hE : commutator E = ⊤) (θ : E →* S)
@@ -49,7 +37,7 @@ theorem normal_eq_top_of_index_le {E S : Type} [Group E] [Finite E] [Group S] [F
     have h1 : Nat.card S ≤ Nat.card (E ⧸ C) := Nat.card_le_card_of_surjective _ hφ
     have h2 : Nat.card (E ⧸ C) ≤ Nat.factorial 9 := hC
     exact absurd (lt_of_lt_of_le hS (le_trans h1 h2)) (lt_irrefl _)
-  · obtain ⟨c0, hc0C, hc0⟩ := IsConcreteLE.not_le_iff_exists.mp hCθ
+  · obtain ⟨c0, hc0C, hc0⟩ := not_le_iff_exists_mem_notMem.mp hCθ
     have hne : C.map θ ≠ ⊥ := by
       intro hbot
       apply hc0
@@ -122,9 +110,9 @@ theorem fix_factors {Y : Type} [Group Y] [Finite Y] {ι : Type} [Fintype ι] {Gs
       conjSubgroup (a⁻¹ * b) (X i) = X i := by
     intro a b hab
     calc conjSubgroup (a⁻¹ * b) (X i) = conjSubgroup a⁻¹ (conjSubgroup b (X i)) :=
-          conjSubgroup_mul_eq a⁻¹ b (X i)
+          endgC_conj_mul a⁻¹ b (X i)
       _ = conjSubgroup a⁻¹ (conjSubgroup a (X i)) := by rw [hab]
-      _ = conjSubgroup (a⁻¹ * a) (X i) := (conjSubgroup_mul_eq a⁻¹ a (X i)).symm
+      _ = conjSubgroup (a⁻¹ * a) (X i) := (endgC_conj_mul a⁻¹ a (X i)).symm
       _ = conjSubgroup 1 (X i) := by rw [inv_mul_cancel]
       _ = X i := hone (X i)
   have hfix2 : ∀ a b : Y, conjSubgroup (a⁻¹ * b) (X i) = X i →
@@ -132,7 +120,7 @@ theorem fix_factors {Y : Type} [Group Y] [Finite Y] {ι : Type} [Fintype ι] {Gs
     intro a b hab
     calc conjSubgroup a (X i) = conjSubgroup a (conjSubgroup (a⁻¹ * b) (X i)) := by
           rw [hab]
-      _ = conjSubgroup (a * (a⁻¹ * b)) (X i) := (conjSubgroup_mul_eq a (a⁻¹ * b) (X i)).symm
+      _ = conjSubgroup (a * (a⁻¹ * b)) (X i) := (endgC_conj_mul a (a⁻¹ * b) (X i)).symm
       _ = conjSubgroup b (X i) := by rw [mul_inv_cancel_left]
   have hidx : E₁.index ≤ 9 := by
     choose g hg using fun a : ↥E => factor_conj_exists h (a : Y) i
@@ -141,7 +129,7 @@ theorem fix_factors {Y : Type} [Group Y] [Finite Y] {ι : Type} [Fintype ι] {Gs
       rw [hmem, Subgroup.coe_mul, Subgroup.coe_inv] at hab
       apply h.injective
       rw [← hg a, ← hg b]
-      exact hfix2 _ _ (conjSubgroup_eq_factor_of_normalizer hab)
+      exact hfix2 _ _ (sec8_conjSubgroup_eq_of_mem_normalizer hab)
     obtain ⟨F, hF⟩ : ∃ F : ↥E ⧸ E₁ → ι, ∀ a : ↥E, F (a : ↥E ⧸ E₁) = g a :=
       ⟨Quotient.lift (s := QuotientGroup.leftRel E₁) g
         (fun a b hab => hgE a b (QuotientGroup.leftRel_apply.mp hab)), fun a => rfl⟩
@@ -164,7 +152,7 @@ theorem fix_factors {Y : Type} [Group Y] [Finite Y] {ι : Type} [Fintype ι] {Gs
   have he1 : (⟨e0, he0⟩ : ↥E) ∈ E₁ := by
     rw [hfull]
     exact Subgroup.mem_top _
-  exact conjSubgroup_eq_factor_of_normalizer ((hmem _).mp he1)
+  exact sec8_conjSubgroup_eq_of_mem_normalizer ((hmem _).mp he1)
 
 theorem le_of_fix_inner {Y : Type} [Group Y] [Finite Y] {ι : Type} [Fintype ι] {Gs : Subgroup Y}
     {X : ι → Subgroup Y} (h : SimpleFactors Gs X) {π : ι → ↥Gs →* Y} (hπ : IsProj Gs X π)
@@ -270,24 +258,6 @@ theorem le_of_fix_inner {Y : Type} [Group Y] [Finite Y] {ι : Type} [Fintype ι]
   rw [← hge]
   exact g.2
 
-theorem solvable_pi_of_fintype {ι : Type} [Fintype ι] {G : ι → Type} [∀ i, Group (G i)]
-    (hG : ∀ i, Group.IsSolvable (G i)) : Group.IsSolvable (∀ i, G i) := by
-  choose n hn using fun i => (hG i).solvable
-  refine ⟨⟨(Finset.univ : Finset ι).sup n, ?_⟩⟩
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  funext i
-  have h1 : x i ∈ Subgroup.derivedSeries (G i) ((Finset.univ : Finset ι).sup n) :=
-    Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i)
-      ((Finset.univ : Finset ι).sup n)
-      (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩)
-  have h2 : Subgroup.derivedSeries (G i) ((Finset.univ : Finset ι).sup n) ≤
-      Subgroup.derivedSeries (G i) (n i) :=
-    Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := n) (Finset.mem_univ i))
-  rw [hn i] at h2
-  exact Subgroup.mem_bot.mp (h2 h1)
-
 theorem solvable_normalizer_inf {Y : Type} [Group Y] [Finite Y] {ι : Type} [Fintype ι]
     {Gs : Subgroup Y} {X : ι → Subgroup Y} (_h : SimpleFactors Gs X) {π : ι → ↥Gs →* Y}
     (hπ : IsProj Gs X π) (V : Subgroup Y) (_hVG : V ≤ Gs) (hV2 : ∀ v ∈ V, v * v = 1)
@@ -328,7 +298,7 @@ theorem solvable_normalizer_inf {Y : Type} [Group Y] [Finite Y] {ι : Type} [Fin
     rw [hN i]
     exact hBor i (Vi i) (by intro y hy; exact hViX i y hy) (hViNe i) (hViP i)
   have hpi : Group.IsSolvable (∀ i, ↥(N i)) :=
-    solvable_pi_of_fintype (G := fun i => ↥(N i)) hsolv
+    isSolvable_pi (H := fun i => ↥(N i)) hsolv
   obtain ⟨A, hA⟩ : ∃ A : Subgroup Y, A = Subgroup.normalizer (V : Set Y) ⊓ Gs := ⟨_, rfl⟩
   rw [← hA]
   have hAG : ∀ a ∈ A, a ∈ Gs := by
@@ -566,23 +536,6 @@ theorem factorial_nine_lt_card_L4 {K : Type} [Field K] [Finite K] (hK : 4 ≤ Na
   have hmul := Nat.mul_le_mul hle hg
   rw [h] at hmul
   omega
-
-theorem simpleFactors_exists_noncomm {A : Type} [Group A] [Nontrivial A]
-    (hA : commutator A = ⊤) : ∃ a b : A, a * b ≠ b * a := by
-  by_contra hcon
-  simp only [not_exists, ne_eq, not_not] at hcon
-  have h1 : commutator A = ⊥ := by
-    change (⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ : Subgroup A) = ⊥
-    rw [eq_bot_iff, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact hcon a b
-  obtain ⟨x, hx⟩ := exists_ne (1 : A)
-  have h3 : (⊤ : Subgroup A) = ⊥ := hA.symm.trans h1
-  have h4 : x ∈ (⊥ : Subgroup A) := by
-    rw [← h3]
-    exact Subgroup.mem_top x
-  exact hx (Subgroup.mem_bot.mp h4)
 
 theorem simpleFactors_isPGroup_comap {A B : Type} [Group A] [Group B] (p : ℕ) (f : A →* B)
     (hf : Function.Injective f) {R : Subgroup B} (hR : IsPGroup p ↥R) :

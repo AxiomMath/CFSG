@@ -13,11 +13,6 @@ open CFSG CFSG.Assembly CFSG.Assembly.RankThreeEven CFSG.RankThree CFSG.RankThre
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAb_of_props' {p : ℕ} {F : Subgroup G} (hab : ∀ a ∈ F, ∀ b ∈ F, a * b = b * a)
-    (hexp : ∀ b ∈ F, b ^ p = 1) : IsElementaryAbelian p ↥F :=
-  CFSG.IsElementaryAbelian.of_forall hab hexp
-
 theorem le_E_of_elemAb3 {p : ℕ} (hp : p.Prime) {A E : Subgroup G} {c : G} {L : Subgroup G}
     (h155 : Node155) (h15 : Sec15Hyp G p A c L E) (hF : Sec12Facts G p A c L E)
     (hout : Outcome152Five p E A (lieGenerated p E)) {PW : Subgroup G}
@@ -45,7 +40,7 @@ theorem le_E_of_elemAb3 {p : ℕ} (hp : p.Prime) {A E : Subgroup G} {c : G} {L :
     obtain ⟨F, hFcard, hgF, hFR⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp hzp hdvdR
       (Subgroup.zpowers_le.2 hg)
     have hFel : IsElementaryAbelian p ↥F :=
-      isElemAb_of_props' (fun a ha b hb => hRab a (hFR ha) b (hFR hb))
+      PartTwo.Sec21.FF79.H4.rank2_elem_intro (fun a ha b hb => hRab a (hFR ha) b (hFR hb))
         (fun b hb => hRexp b (hFR hb))
     exact hF3 F (hFR.trans hRPW) hFel hFcard (hgF (Subgroup.mem_zpowers g))
 
@@ -56,7 +51,7 @@ theorem thompsonElem_le_E {p : ℕ} (hp : p.Prime) {E PW Q : Subgroup G}
     thompsonElem p Q ≤ E ∧ ¬ IsCyclic ↥(thompsonElem p Q) := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hEQel : IsElementaryAbelian p ↥(E ⊓ Q) := Sec159.isElementaryAbelian_of_le hEel inf_le_left
+  have hEQel : IsElementaryAbelian p ↥(E ⊓ Q) := AlphaTheory.isElementaryAbelian_of_le_alpha hEel inf_le_left
   let S : Set (Subgroup G) := {F' | F' ≤ Q ∧ IsElementaryAbelian p ↥F' ∧ p ^ 3 ≤ Nat.card ↥F'}
   have hSfin : S.Finite := Set.toFinite S
   have hSne : S.Nonempty := ⟨E ⊓ Q, inf_le_right, hEQel, hEQ⟩

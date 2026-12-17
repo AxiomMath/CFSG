@@ -41,7 +41,7 @@ theorem rckBlockModel_omegaFixed {W : Type} [Group W] {H : Subgroup W} {C : Subg
     ∃ (t : StatedLieTag) (m g : ℕ) (κ : (ggU t m g).K →* ↥H),
       RCKClassicalTag t ∧ 1 ≤ g ∧ RCKModelConverse C t m g κ := by
   have hmap : CFSG.Open.IsComponentOf (C.map Ψ.toMonoidHom) ⊤ := by
-    have h := CFSG.isComponentOf_map_mulEquiv Ψ hCo
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map Ψ hCo
     rwa [Subgroup.map_top, MonoidHom.range_eq_top.mpr Ψ.surjective] at h
   have hcard_even : Even (Fintype.card ι₁) := by
     obtain ⟨n, hn⟩ :=

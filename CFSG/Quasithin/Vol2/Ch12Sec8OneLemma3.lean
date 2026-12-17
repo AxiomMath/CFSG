@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneFlag
 public import CFSG.Quasithin.H13.LinearS3Hull
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -31,13 +33,13 @@ theorem exists_linearEquiv_map_eq {K W : Type*} [Field K] [AddCommGroup W] [Modu
   refine ⟨g, le_antisymm ?_ ?_⟩
   · rintro _ ⟨u, hu, rfl⟩
     have := hg ⟨u, hu⟩
-    simp only [LinearEquiv.coe_coe] at this ⊢
+    simp only [LinearEquiv.coe_toLinearMap] at this ⊢
     rw [this]
     exact (e₁ ⟨u, hu⟩).2
   · intro u' hu'
     refine ⟨(e₁.symm ⟨u', hu'⟩ : W), (e₁.symm ⟨u', hu'⟩).2, ?_⟩
     have := hg (e₁.symm ⟨u', hu'⟩)
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at this ⊢
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at this ⊢
     rw [this]
 
 variable {G : Type} [Group G]
@@ -90,7 +92,7 @@ theorem lemma12_8_3_two [Finite G] {T L V : Subgroup G} {n : ℕ} (h : Hyp1281On
   refine ⟨l, Subgroup.mem_subgroupOf.1 hlL, ?_⟩
   have hle : W₂ ≤ CFSG.conjugate W₁ l := by
     intro w hw
-    rw [SteinbergBS.mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have hwV := hW₂ hw
     have e : l * w * l⁻¹ = ((mulAutOfLin g ⟨w, hwV⟩ : ↥V) : G) := by
       rw [← hlα]
@@ -100,7 +102,7 @@ theorem lemma12_8_3_two [Finite G] {T L V : Subgroup G} {n : ℕ} (h : Hyp1281On
       rw [← hg]
       exact ⟨Additive.ofMul ⟨w, hwV⟩, mem_subOf.2 hw, rfl⟩
     exact mem_subOf.1 hmem
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [LinearS3.card_conjugate, h1, h2])).symm
+  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, h1, h2])).symm
 
 theorem lemma12_8_3_three [Finite G] {T L V : Subgroup G} {n : ℕ} (h : Hyp1281One G T L V n)
     {i : ℕ} {Vi : Subgroup G} (hVi : IsTSub T V Vi i) {g : G}
@@ -134,7 +136,7 @@ theorem lemma12_8_3_four (h12213 : Stmt12_2_13) [Finite G] {T L V : Subgroup G} 
       exact hx
     have key : ∀ w, w ∈ V₁ ↔ l⁻¹ * w * l ∈ Subgroup.zpowers v := by
       intro w
-      rw [← hlZ, SteinbergBS.mem_conjugate_iff, show l * (l⁻¹ * w * l) * l⁻¹ = w by group]
+      rw [← hlZ, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show l * (l⁻¹ * w * l) * l⁻¹ = w by group]
     have hy : l * x * l⁻¹ ∈ Subgroup.normalizer (V₁ : Set G) := by
       rw [Subgroup.mem_normalizer_iff]
       intro z
@@ -147,14 +149,14 @@ theorem lemma12_8_3_four (h12213 : Stmt12_2_13) [Finite G] {T L V : Subgroup G} 
     have hnn : n = n' := by
       rcases h.n_mem with rfl | rfl | rfl <;> rcases hn' with rfl | rfl
       · rfl
-      · rw [card_sl_three_zmod_two, card_sl_four_zmod_two] at hc
+      · rw [E9P2.FinL3.card_sl3, card_SL_four_two] at hc
         omega
-      · rw [card_sl_four_zmod_two, card_sl_three_zmod_two] at hc
+      · rw [card_SL_four_two, E9P2.FinL3.card_sl3] at hc
         omega
       · rfl
-      · rw [card_sl_five_zmod_two, card_sl_three_zmod_two] at hc
+      · rw [card_sl_five_zmod_two, E9P2.FinL3.card_sl3] at hc
         omega
-      · rw [card_sl_five_zmod_two, card_sl_four_zmod_two] at hc
+      · rw [card_sl_five_zmod_two, card_SL_four_two] at hc
         omega
     subst hnn
     exact h.not_linear hlie
@@ -166,7 +168,7 @@ theorem lemma12_8_3 (h12213 : Stmt12_2_13) : Lemma12_8_3 := by
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := h.hyp.irrPlus.2.2.1
   have htop := autOn_eq_top_of_hyp1281One h
   have hMV : autOn (Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (V : Set G)) V = ⊤ :=
-    top_le_iff.1 (htop ▸ autOn_mono (le_inf Subgroup.le_normalizer hLV))
+    top_le_iff.1 (htop ▸ SBc17.autOn_mono_left (le_inf Subgroup.le_normalizer hLV))
   exact ⟨⟨hMV, hMV.trans htop.symm⟩, fun i W₁ W₂ h1 h2 hc1 hc2 => lemma12_8_3_two h h1 h2 hc1 hc2,
     fun i Vi hVi g hg => lemma12_8_3_three h hVi hg, fun V₁ hV₁ => lemma12_8_3_four h12213 h hV₁⟩
 

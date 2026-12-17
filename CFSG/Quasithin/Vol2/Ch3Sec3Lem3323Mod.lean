@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323Chief
 public import CFSG.Quasithin.Vol2.Ch3Sec3CZL32
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -16,18 +20,6 @@ namespace Mod3323
 section Field2
 
 variable {F : Type} [Field F] [Fintype F]
-
-theorem eq_zero_or_one (hF : Fintype.card F = 2) (x : F) : x = 0 ∨ x = 1 := by
-  classical
-  by_contra h
-  push Not at h
-  obtain ⟨hx0, hx1⟩ := h
-  have h3 : ({0, 1, x} : Finset F).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hx1.symm]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨zero_ne_one, hx0.symm⟩
-  have := Finset.card_le_univ ({0, 1, x} : Finset F)
-  omega
 
 @[expose] noncomputable def toZ2 (hF : Fintype.card F = 2) : F ≃+* ZMod 2 :=
   FiniteField.ringEquivOfCardEq (by rw [hF, ZMod.card])
@@ -127,19 +119,10 @@ theorem exists_fix {I : Subgroup L3.Γ} (hI : IsPGroup 2 I) (hidx : ¬ 2 ∣ I.i
     have := congrArg (L3.act x) he
     rwa [L3.act_act_inv] at this
 
-theorem eq_one_of_central' : ∀ g : L3.Γ, (∀ h : L3.Γ, g * h = h * g) → g = 1 := by
-  decide +kernel
-
 theorem eq_one_of_central {g : L3.Γ} (hg : ∀ h : L3.Γ, g * h = h * g) : g = 1 :=
-  eq_one_of_central' g hg
+  l3_eq_one_of_central g hg
 
 variable {G : Type} [Group G]
-
-theorem not_sq_dvd_168 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : ¬ r ^ 2 ∣ 168 := by
-  intro h
-  have hle : r ^ 2 ≤ 168 := Nat.le_of_dvd (by norm_num) h
-  have hr12 : r ≤ 12 := by nlinarith
-  interval_cases r <;> revert hr hr2 h <;> decide
 
 theorem exists_modO2Surj [Finite G] {T M L D : Subgroup G} (h : Hyp331 G T M L D)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hP : IsPSL 3 2 1 ↥(autOn L (vPlus L T))) :
@@ -181,7 +164,7 @@ theorem exists_modO2Surj [Finite G] {T M L D : Subgroup G} (h : Hyp331 G T M L D
     have : Group.IsPerfect (↥L ⧸ N) := hq.1
     have hKn : (K.map (QuotientGroup.mk' N)).Normal :=
       Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective N)
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
         (K.map (QuotientGroup.mk' N)) with hc | htop
     · let e : (↥L ⧸ N) ⧸ K.map (QuotientGroup.mk' N) ≃*
           Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=
@@ -190,7 +173,7 @@ theorem exists_modO2Surj [Finite G] {T M L D : Subgroup G} (h : Hyp331 G T M L D
       have hp := CFSG.Quasithin.isPGroup_two_of_mulEquiv_cyclic_odd_sylow
         (K.map (QuotientGroup.mk' N)) hc e fun r hr hr2 _ Q =>
           CFSG.SectionRank.sylow_isCyclic_of_not_sq_dvd
-            (by rw [card_L3Γ]; exact not_sq_dvd_168 hr hr2) Q
+            (by rw [card_L3Γ]; exact CFSG.not_sq_dvd_168 hr hr2) Q
       have hK2 : IsPGroup 2 ↥K := by
         rintro ⟨k, hk⟩
         obtain ⟨a, ha⟩ := hp ⟨QuotientGroup.mk' N k, ⟨k, hk, rfl⟩⟩
@@ -270,7 +253,7 @@ theorem le_or_sup_eq (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L))
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNL).mpr hLN
   have hmn : ((N.subgroupOf L).map (QuotientGroup.mk' P)).Normal :=
     Subgroup.Normal.map hNn _ (QuotientGroup.mk'_surjective P)
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
       ((N.subgroupOf L).map (QuotientGroup.mk' P)) with hc | htop
   · left
     intro n hn
@@ -338,7 +321,7 @@ theorem mem_qL_of_cenMod [Finite G] {T L : Subgroup G} (hTL : T ≤ Subgroup.nor
   have hKLT : K ≤ L ⊔ T := inf_le_right
   have hnorm : L ⊔ T ≤ Subgroup.normalizer (K : Set G) := by
     intro g hg
-    refine mem_normalizer_inf ?_ (Subgroup.le_normalizer hg)
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_ (Subgroup.le_normalizer hg)
     rw [Subgroup.mem_normalizer_iff]
     have key : ∀ g' ∈ L ⊔ T, ∀ k ∈ cenMod L, g' * k * g'⁻¹ ∈ cenMod L := by
       rintro g' hg' k ⟨hk, hk'⟩
@@ -364,7 +347,7 @@ theorem mem_qL_of_cenMod [Finite G] {T L : Subgroup G} (hTL : T ≤ Subgroup.nor
       simpa [mul_assoc] using this
   have hK2 : IsPGroup 2 ↥K := by
     rintro ⟨k, hkC, hkLT⟩
-    obtain ⟨l, hl, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).mp hkLT
+    obtain ⟨l, hl, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).mp hkLT
     obtain ⟨a, ha⟩ := hT2 ⟨t, ht⟩
     have ha' : t ^ 2 ^ a = 1 := by
       have := congrArg Subtype.val ha
@@ -430,7 +413,7 @@ theorem exists_eq_mul_of_intertwiner [Finite G] {T L : Subgroup G}
     { toFun := θ
       map_add' := θ.map_add
       map_smul' := fun r x => by
-        rcases eq_zero_or_one hF r with rfl | rfl
+        rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF r with rfl | rfl
         · simp
         · simp }
   set Mθ := LinearMap.toMatrix' θl with hMθ
@@ -441,7 +424,7 @@ theorem exists_eq_mul_of_intertwiner [Finite G] {T L : Subgroup G}
       obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
       rw [hMv] at hv
       exact hv0 (hinj v hv)
-    rcases eq_zero_or_one hF Mθ.det with h | h
+    rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF Mθ.det with h | h
     · exact absurd h h0
     · exact h
   let g₀ : Matrix.SpecialLinearGroup (Fin 3) F := ⟨Mθ, hdet⟩
@@ -455,7 +438,7 @@ theorem exists_eq_mul_of_intertwiner [Finite G] {T L : Subgroup G}
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    simp only [Matrix.toLin'_apply, map_mul, Subgroup.coe_mul, Units.val_mul,
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_mul, Subgroup.coe_mul, Units.val_mul,
       ← Matrix.mulVec_mulVec, hl₀m, hMv]
     exact hθ l ⟨_, hconj l⟩ rfl v
   refine ⟨l₀, l₀.2, (l₀ : G)⁻¹ * t, ?_, by group⟩

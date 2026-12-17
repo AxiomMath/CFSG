@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5111
 public import CFSG.Quasithin.Vol2.Ch5StatementsB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,28 +22,6 @@ open scoped Pointwise
 section General
 
 variable {G : Type} [Group G]
-
-theorem odd_card_sup [Finite G] {D B : Subgroup G} (hBD : B ≤ Subgroup.normalizer (D : Set G))
-    (hD : Odd (Nat.card D)) (hB : Odd (Nat.card B)) : Odd (Nat.card ↥(D ⊔ B)) := by
-  have hDX : D ≤ D ⊔ B := le_sup_left
-  have hBX : B ≤ D ⊔ B := le_sup_right
-  have : (D.subgroupOf (D ⊔ B)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hDX).mpr (sup_le Subgroup.le_normalizer hBD)
-  have htop : B.subgroupOf (D ⊔ B) ⊔ D.subgroupOf (D ⊔ B) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hBX hDX, sup_comm, Subgroup.subgroupOf_self]
-  have h1 := Subgroup.card_mul_index (D.subgroupOf (D ⊔ B))
-  have h2 : (D.subgroupOf (D ⊔ B)).index =
-      (D.subgroupOf (D ⊔ B)).relIndex (B.subgroupOf (D ⊔ B)) := by
-    rw [← Subgroup.relIndex_sup_right, htop, Subgroup.relIndex_top_right]
-  have hcD : Nat.card ↥(D.subgroupOf (D ⊔ B)) = Nat.card D :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDX).toEquiv
-  have hcB : Nat.card ↥(B.subgroupOf (D ⊔ B)) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBX).toEquiv
-  have h3 : (D.subgroupOf (D ⊔ B)).relIndex (B.subgroupOf (D ⊔ B)) ∣ Nat.card B := by
-    rw [← hcB]
-    exact Subgroup.relIndex_dvd_card _ _
-  rw [← h1, hcD, h2]
-  exact hD.mul (Odd.of_dvd_nat hB h3)
 
 theorem le_normalizer_of_isHall [Finite G] {D B Y : Subgroup G}
     (hB : Lin2.IsHallTwoPrimeOf B Y) (hD : Odd (Nat.card D))
@@ -78,34 +57,6 @@ theorem le_normalizer_of_isHall [Finite G] {D B Y : Subgroup G}
       Subgroup.inf_normalizer_le_normalizer_inf
   rw [hWB] at hDW
   exact hDW
-
-theorem mem_normalizer_of_map_conj_eq {R : Subgroup G} {g : G}
-    (h : R.map (MulAut.conj g).toMonoidHom = R) : g ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hyx' : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-    have hyeq : y = x := by simpa using hyx'
-    rw [← hyeq]
-    exact hy
-
-theorem mem_normalizer_inf_normalizer {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ Subgroup.normalizer (B : Set G) : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_inf_eq A (Subgroup.normalizer (B : Set G)) (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective, map_conj_eq_of_mem_normalizer hA]
-  congr 1
-  have hN : (Subgroup.normalizer (B : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.normalizer ((B.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) :=
-    Subgroup.map_equiv_normalizer_eq B (MulAut.conj g)
-  rw [hN, map_conj_eq_of_mem_normalizer hB]
 
 theorem IsL2Choice.le_oTwoUpper {T H L₂ : Subgroup G} (h : IsL2Choice T H L₂) :
     L₂ ≤ oTwoUpper H := by
@@ -196,7 +147,7 @@ theorem stmt5_2_4_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact) (h510 : Stmt5_
       rw [← hSL]
       exact (le_inf Subgroup.le_normalizer hSLn).trans Subgroup.inf_normalizer_le_normalizer_inf
     have hSX : S ≤ Subgroup.normalizer ((borelL T L : Subgroup G) : Set G) := fun s hs =>
-      mem_normalizer_inf_normalizer (hSLn hs) (hSTL hs)
+      RonanE611.mem_normalizer_inf_normalizer (hSLn hs) (hSTL hs)
     have hXeq : D ⊔ (T ⊓ L) = borelL T L := h.borelL_eq_sup hN.2.1
     have hDTL : D ≤ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
       hN.2.1.1.trans inf_le_right

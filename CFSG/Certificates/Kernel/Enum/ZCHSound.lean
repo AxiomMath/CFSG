@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Enum.ZCH
 public import CFSG.Certificates.Kernel.Enum.ZCSound
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalSimple
+import CFSG.Init.Prelude
+import CFSG.Init.Core
 
 public section
 
@@ -15,7 +17,7 @@ variable {n w : Nat}
 theorem eq22_iff {m p q r s : Nat} :
     eq22 n w m p q r s = true ↔ ∀ i < n, pg w m p (pg w m q i) = pg w m r (pg w m s i) := by
   unfold eq22
-  simp only [PK.allN_iff, beq_iff]
+  simp only [PK.allN_iff, nat_beq_iff]
 
 theorem ne_comm_of_eq22 {p q : Nat} {gp gq : Equiv.Perm (Fin n)}
     (h : eq22 n w (mask w) p q q p = false) (hp : PRep n w p gp) (hq : PRep n w q gq) :
@@ -37,14 +39,6 @@ theorem ne_one_of_moves {P q : Nat} {g : Equiv.Perm (Fin n)}
   rw [Nat.beq_refl] at h
   exact absurd h (by decide)
 
-theorem eq22_prep {p q r s : Nat} {gp gq gr gs : Equiv.Perm (Fin n)}
-    (h : eq22 n w (mask w) p q r s = true) (hp : PRep n w p gp) (hq : PRep n w q gq)
-    (hr : PRep n w r gr) (hs : PRep n w s gs) : gp * gq = gr * gs :=
-  Equiv.ext fun x => Fin.ext (by
-    have e := eq22_iff.1 h x x.2
-    rw [hq x, hp (gq x), hs x, hr (gs x)] at e
-    exact e)
-
 theorem prep_of_beq_idn {e idn : Nat} (h : Nat.beq e idn = true) (hid : PRep n w idn 1) :
     PRep n w e 1 := by
   rw [Nat.eq_of_beq_eq_true h]
@@ -63,7 +57,7 @@ theorem vChk_prep {T : Nat → Nat} {sh lm rb rm pm p o i h hi : Nat} {Z Zi VP V
     eq3_prep (hv e he).1 (hZ e he).1 hu (hZ e he).2
   intro e he
   obtain ⟨-, hf, h2⟩ := hv e he
-  exact ⟨_, hf, prep_unique (eq3_prep h2 hh (hVP e he) hhi) (hVP _ hf)⟩
+  exact ⟨_, hf, Suz27216.suzPrep_eq (eq3_prep h2 hh (hVP e he) hhi) (hVP _ hf)⟩
 
 theorem vRange_iff {T : Nat → Nat} {sh lm rb rm m pm h hi p lo cnt : Nat}
     {Z Zi VP VC : Nat → Nat} :
@@ -95,20 +89,20 @@ theorem hChk_sound {T : Nat → Nat} {sh lm rb rm m nw pm nH idn h1 h2 nR k : Na
   simp only [PK.strictB_eq, PK.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨hA, h1, h2, h3, h4, hB⟩ := h
   refine ⟨fun hk => ?_, fun hk => ?_, h1, h2, h3, h4, fun hc => ?_, fun hc => ?_⟩
-  · exact bIf_true ((beq_iff _ _).2 hk) hA
+  · exact Raw.bIf_of_true ((nat_beq_iff _ _).2 hk) hA
   · have hc : Nat.beq k (nat_lit 0) = false := by
       cases hb : Nat.beq k (nat_lit 0)
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true hb) hk
-    have h0 := bIf_false hc hA
+    have h0 := bif_f hc hA
     simp only [Bool.and_eq_true, Nat.blt_eq] at h0
     exact h0
-  · exact bIf_true ((beq_iff _ _).2 hc) hB
+  · exact Raw.bIf_of_true ((nat_beq_iff _ _).2 hc) hB
   · have hc' : Nat.beq (hCi T sh lm rb rm nw k) (nat_lit 15) = false := by
       cases hb : Nat.beq (hCi T sh lm rb rm nw k) (nat_lit 15)
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true hb) hc
-    have h0 := bIf_false hc' hB
+    have h0 := bif_f hc' hB
     simp only [Bool.and_eq_true, Nat.blt_eq] at h0
     exact h0
 
@@ -127,7 +121,7 @@ theorem listChk_iff {nH i : Nat} {f : Nat → Nat} {L : List Nat} :
   | nil => simp
   | cons l L ih =>
     change (Nat.blt l nH && (Nat.beq (f l) i && _)) = true ↔ _
-    rw [Bool.and_eq_true, Bool.and_eq_true, ih, Nat.blt_eq, beq_iff]
+    rw [Bool.and_eq_true, Bool.and_eq_true, ih, Nat.blt_eq, nat_beq_iff]
     simp only [List.mem_cons, forall_eq_or_imp]
     tauto
 
@@ -148,7 +142,7 @@ theorem ncOK_sound {T : Nat → Nat} {sh lm rb rm nw pm nH hh i : Nat} {L : List
     (hs : ∀ l ∈ L, PRep n w (rperm T sh lm rb rm pm l) (s l)) :
     (∀ l ∈ L, l < nH ∧ hCi T sh lm rb rm nw l = i) ∧ (L.map s).prod = g := by
   unfold ncOK at h
-  simp only [PK.bAnd_eq, Bool.and_eq_true, PK.allN_iff, beq_iff] at h
+  simp only [PK.bAnd_eq, Bool.and_eq_true, PK.allN_iff, nat_beq_iff] at h
   refine ⟨listChk_iff.1 h.1, Equiv.ext fun x => Fin.ext ?_⟩
   rw [← lpt_prep hs x x.2, ← h.2 x x.2]
   exact hg x
@@ -188,32 +182,32 @@ theorem hList_simple {T : Nat → Nat} {sh lm rb rm nw _iw nH idn h1 h2 nR o1 o2
           exact ⟨g * _, fun _ => eq2_prep he (hg (by omega)) (hsel k)⟩
       · exact ⟨1, fun h => absurd h hk⟩
   choose s hs using hex
-  have hs0 : s 0 = 1 := prep_unique (hs 0 hn) (prep_of_beq_idn ((hChk_sound (hH 0 hn)).1 rfl) hid)
+  have hs0 : s 0 = 1 := Suz27216.suzPrep_eq (hs 0 hn) (prep_of_beq_idn ((hChk_sound (hH 0 hn)).1 rfl) hid)
   set cls : Nat → Option (Nat × Nat) := fun k =>
     if hCi T sh lm rb rm nw k = 15 then none
     else some (fld(rget T sh lm rb rm k, Nat.add nw 28, 255), hCi T sh lm rb rm nw k)
   have hsimp := simpleGroup_of_cert g1 g2 nH hn s hs0 par (fun k => !Nat.beq (gn k) 0)
     (fun k hk0 hk => by
       obtain ⟨hp, he⟩ := (hChk_sound (hH k hk)).2.1 (by omega)
-      exact ⟨hp, prep_unique (hs k hk) (eq2_prep he (hs _ (by omega)) (hsel k))⟩)
+      exact ⟨hp, Suz27216.suzPrep_eq (hs k hk) (eq2_prep he (hs _ (by omega)) (hsel k))⟩)
     o1 o2 ho1 ho2 hp1 hp2
     (fun k => fld(rget T sh lm rb rm k, Nat.add nw 12, 255))
     (fun k => fld(rget T sh lm rb rm k, Nat.add nw 20, 255))
     (fun k hk => by
       obtain ⟨-, -, h1, h2, h3, h4, -⟩ := hChk_sound (hH k hk)
-      exact ⟨h1, h2, prep_unique (eq2_prep h3 (hs k hk) hg1) (hs _ h1),
-        prep_unique (eq2_prep h4 (hs k hk) hg2) (hs _ h2)⟩)
+      exact ⟨h1, h2, Suz27216.suzPrep_eq (eq2_prep h3 (hs k hk) hg1) (hs _ h1),
+        Suz27216.suzPrep_eq (eq2_prep h4 (hs k hk) hg2) (hs _ h2)⟩)
     nR REP hrep cls
     (fun k hk => by
       obtain ⟨-, -, -, -, -, -, hc1, hc2⟩ := hChk_sound (hH k hk)
       by_cases hc : hCi T sh lm rb rm nw k = 15
       · simp only [cls, hc, ↓reduceIte]
-        exact prep_unique (hs k hk) (prep_of_beq_idn (hc1 hc) hid)
+        exact Suz27216.suzPrep_eq (hs k hk) (prep_of_beq_idn (hc1 hc) hid)
       · simp only [cls, hc, ↓reduceIte]
         obtain ⟨hu, hi, he⟩ := hc2 hc
         refine ⟨hu, hi, ?_⟩
         have hr := hs _ (hrep _ hi)
-        exact (eq22_prep he (hs k hk) (hs _ hu) (hs _ hu) hr))
+        exact (A45Cls.eq22_sound he (hs k hk) (hs _ hu) (hs _ hu) hr))
     (fun i b => if b then NC2 i else NC1 i)
     (fun i hi b => by
       have key : ∀ (hh : Nat) (g : Equiv.Perm (Fin n)) (L : List Nat), PRep n w hh g →

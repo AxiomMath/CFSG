@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermUniQTwoExcSix
 import CFSG.LocalAnalysis.StandardType.GGStdUnitaryFourExcl
 import CFSG.LocalAnalysis.StandardType.GGNbrCenterPCyclic
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermProperQTwoSix
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -46,7 +47,7 @@ theorem GGSecFiveRouteCfg.exists_guarded_nbr_of_bPermUni (hTBF : GGTBFixInput)
   obtain ⟨hp, hp2⟩ := ggRouteCfg_prime hR
   have hBG0 : Bs ≤ ggG0 p B x L D J :=
     hR.bstar_le_ggG0_of_B hTBF hWI hP ⟨n, Equiv.refl _, by omega,
-      (ggCoxeterMatrix_reindex_refl _).symm⟩
+      (ggBCDE_reindex_refl _).symm⟩
   have hn4 : n ≠ 4 := by
     rintro rfl
     exact not_ggInnerDiagOnLabel_unitary_four hR.1.1

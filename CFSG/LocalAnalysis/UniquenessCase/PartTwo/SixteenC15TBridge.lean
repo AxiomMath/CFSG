@@ -13,52 +13,10 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s16c15t_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil ⊥ V hV) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot]
-  constructor
-  · intro h
-    have hx : x ∈ modNull ⊥ V hV := (QuotientGroup.eq_one_iff (N := modNull ⊥ V hV) x).1 h
-    rw [mem_modNull] at hx
-    exact IntMod.val_injective (by simpa using hx)
-  · rintro rfl
-    exact map_one _
-
-omit [Finite G] in
-private theorem s16c15t_fixV_barSub {W V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hW : W ≤ stabTil ⊥ V) :
-    fixV (barSub ⊥ V hV W) = imgTil ⊥ V hV (V ⊓ centralizer (W : Set G)) := by
-  ext q
-  obtain ⟨x, rfl⟩ := mkTil_surjective ⊥ V hV q
-  rw [mem_fixV, mem_imgTil]
-  constructor
-  · intro h
-    refine ⟨x, ⟨x.val_mem, ?_⟩, rfl⟩
-    show ∀ m ∈ (W : Set G), m * x.val = x.val * m
-    intro m hm
-    have hms : m ∈ stabTil ⊥ V := hW hm
-    have hfix := h (actTil ⊥ V hV ⟨m, hms⟩) (actTil_mem_barSub ⊥ V hV hm hms)
-    rw [actTil_mk, mkTil_eq_iff, actStab_apply_val, Subgroup.mem_bot] at hfix
-    exact mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 hfix)
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : y = x := s16c15t_mkTil_bot_injective hV hyx
-    rw [hyx'] at hy
-    have hyC : x.val ∈ centralizer (W : Set G) := (Subgroup.mem_inf.1 hy).2
-    intro φ hφ
-    obtain ⟨m, hm, rfl⟩ := (mem_barSub ⊥ V hV W φ).1 hφ
-    rw [actTil_mk]
-    congr 1
-    apply IntMod.val_injective
-    rw [actStab_apply_val]
-    exact mul_inv_eq_iff_eq_mul.2 ((Subgroup.mem_centralizer_iff.1 hyC) m hm)
-
 private theorem s16c15t_rkIdx_fixV_barSub {W V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hW : W ≤ stabTil ⊥ V) :
     rkIdx (fixV (barSub ⊥ V hV W)) = E3.mQuot V (V ⊓ centralizer (W : Set G)) := by
-  rw [s16c15t_fixV_barSub hV hW]
+  rw [s16h_sl4be_fixV_barSub hV hW]
   have htop : imgTil ⊥ V hV V = ⊤ := by
     rw [← imgTil_preTil ⊥ V hV ⊤, preTil_top]
   have hmq := s16c167_mQuot_imgTil hV (I := V) (C := V ⊓ centralizer (W : Set G))
@@ -100,7 +58,7 @@ theorem s16c15t_bridge (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
       rw [← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      exact B2F.isElemAbelian_comm hV'ab hm hn
+      exact RankThreeTheoremC.parity_comm hV'ab hm hn
     · intro a ha
       obtain ⟨m, hm, rfl⟩ := (mem_barSub ⊥ V hV (conjSubgroup V g⁻¹) a).1 ha
       have hm2 : m ^ 2 = 1 := by

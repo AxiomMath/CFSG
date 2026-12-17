@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneOddStabilizerReduction
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithCatalog
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -30,7 +31,7 @@ theorem odd_stabilizer_two_transitive_catalog_of_dvd {Ω : Type} [Finite Ω]
   obtain ⟨hmodel, rfl, rfl⟩ := catalog_hallTwoArith (hcat S hSN hSn hs hnab) hnab hcard hn hh hhdvd
   obtain ⟨rfl, h21, h168⟩ := eq_of_card_eq_168 (exists_apply_eq_of_two_transitive h2) hΩ α
     (by simpa using hdvd) hSN hcard
-  exact ⟨rfl, h21, h168, hs, hnab, commutator_eq_self_of_isSimpleGroup_of_exists_mul_ne hs hnab,
+  exact ⟨rfl, h21, h168, hs, hnab, commutator_eq_self_of_simple hs hnab,
     hmodel, Or.inl ⟨by decide, hmodel⟩⟩
 
 end CFSG.SeitzReduction.RankOne

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.LocalAnalysis.StandardType.GGTableB
 public import CFSG.LocalAnalysis.StandardType.GGKnownInputsPsuOrder
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
 
 public section
 
@@ -38,18 +39,6 @@ theorem largeEvenLabelAll_markedModel_f4e6 {lab : LargeEvenLabel}
 
 section Certs
 
-
-theorem ordTwistedA_five_dvd_card_of_marking {R : Type} [Group R] {J : Subgroup R} {n : ℕ}
-    (hmark : LargeEvenMarking ↥J (fun lab' _ _ _ _ _ => lab' = ⟨.twA, 5, n⟩)) :
-    1 ≤ n ∧ ordTwistedA 5 (2 ^ n) ∣ Nat.card R := by
-  obtain ⟨lab, hlab, R', _, I', F', θ, -, -, rfl, hM⟩ :=
-    largeEvenMarking_exists_markedModel hmark
-  have hM' : LieModel R' .PSU 6 2 n := hM
-  have hc : Nat.card R' = ordTwistedA 5 (2 ^ n) :=
-    CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hM'
-  refine ⟨hlab.1, ?_⟩
-  rw [← hc, ← Nat.card_congr θ.toEquiv]
-  exact (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_subgroup_dvd_card J)
 
 theorem largeEvenLabelAll_no_twA_five_marking {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (h : lab.tag = .F4 ∨ lab.tag = .twF4 ∨ lab.tag = .E6) :

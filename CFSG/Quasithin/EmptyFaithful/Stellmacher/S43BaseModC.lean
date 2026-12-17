@@ -37,7 +37,7 @@ instance (Af : Finset (Perm (Fin 5))) : Decidable (OfdCard Af) := by unfold OfdC
 instance (Af : Finset (Perm (Fin 5))) : Decidable (OfdConcl Af) := by
   unfold OfdConcl; infer_instance
 
-private theorem image_S5SylE : (Finset.univ : Finset (Fin 8)).image S5SylE = S5SylF := by
+public theorem image_S5SylE : (Finset.univ : Finset (Fin 8)).image S5SylE = S5SylF := by
   unfold S5SylF; decide +kernel
 
 set_option maxRecDepth 100000 in

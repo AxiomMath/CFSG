@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127A5
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -23,7 +24,7 @@ theorem sec128_A5_ne_one : ∃ a : Sec128A5, a ≠ 1 := by
   have h1 : Nat.card Sec128A5 = 1 := by
     rw [Nat.card_eq_one_iff_unique]
     exact ⟨⟨fun a b => (h a).trans (h b).symm⟩, ⟨1⟩⟩
-  rw [sec127_card_alt5_type] at h1
+  rw [card_alternatingGroup_fin_five] at h1
   omega
 
 theorem sec128_normal_prod (N : Subgroup (Sec128A5 × Sec128A5)) [hN : N.Normal] (hne : N ≠ ⊥) :
@@ -105,7 +106,7 @@ instance : sec128N1.Normal := by unfold sec128N1; infer_instance
 instance : sec128N2.Normal := by unfold sec128N2; infer_instance
 
 theorem sec128_card_N1 : Nat.card sec128N1 = 60 := by
-  rw [← sec127_card_alt5_type]
+  rw [← card_alternatingGroup_fin_five]
   exact Nat.card_congr
     { toFun := fun p => (p : Sec128A5 × Sec128A5).1
       invFun := fun a => ⟨(a, 1), sec128_mem_N1.mpr rfl⟩
@@ -113,7 +114,7 @@ theorem sec128_card_N1 : Nat.card sec128N1 = 60 := by
       right_inv := fun a => rfl }
 
 theorem sec128_card_N2 : Nat.card sec128N2 = 60 := by
-  rw [← sec127_card_alt5_type]
+  rw [← card_alternatingGroup_fin_five]
   exact Nat.card_congr
     { toFun := fun p => (p : Sec128A5 × Sec128A5).2
       invFun := fun a => ⟨(1, a), sec128_mem_N2.mpr rfl⟩

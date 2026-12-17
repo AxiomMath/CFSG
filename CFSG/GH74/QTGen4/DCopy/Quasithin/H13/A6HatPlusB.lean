@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6HatPlusB
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L15A
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -26,8 +27,8 @@ theorem exists_setting4_of_1332_F4 (h1332 : Stmt13_3_2_F4) {G : Type} [Group G] 
   have hnat : AlternatingNatural (V := ↥V) (autOn L V) ⊤ ⊥ 6 := by
     rcases hmod with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, hc2, -⟩ | ⟨hl, -, -⟩ | ⟨hu, -, -⟩
     · exfalso
-      obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) h5
-      obtain ⟨φ, hφ⟩ := exists_surjective_autOn hLV
+      obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h5
+      obtain ⟨φ, hφ⟩ := Vol2.Ch11.SecB.exists_autOn_surjective hLV
       exact false_of_surjective_alt5 hA6 (e.toMonoidHom.comp φ) (e.surjective.comp hφ)
     · exact h6
     · exfalso
@@ -35,7 +36,7 @@ theorem exists_setting4_of_1332_F4 (h1332 : Stmt13_3_2_F4) {G : Type} [Group G] 
       exact absurd hc2 (by norm_num)
     · exact (false_of_psl32_of_a6CentralQuotient hA6 hl).elim
     · exfalso
-      have h1 := card_of_lieModel_psu33 hu
+      have h1 := LieModel.card_psu_three_three hu
       obtain ⟨e⟩ := hA6
       have h2 : Nat.card ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸
           Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) = 360 := by
@@ -55,7 +56,7 @@ theorem exists_setting4_of_1332_F4 (h1332 : Stmt13_3_2_F4) {G : Type} [Group G] 
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 4) (by rw [hcard]; norm_num)
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (V : Set G)))
     have := uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
     exact this ▸ hM'le
@@ -72,7 +73,7 @@ theorem exists_setting4_of_1332_F4 (h1332 : Stmt13_3_2_F4) {G : Type} [Group G] 
     uniqueM := uniqueM
     V_le_T := hVT
     fsu := hfsu
-    a6 := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) hnat
+    a6 := nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) hnat
     centralQuot := hA6
     frame := F }⟩
 

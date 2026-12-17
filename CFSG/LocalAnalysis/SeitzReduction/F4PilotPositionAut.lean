@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7Split
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,26 +18,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 section Centralizer
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_map_mulAut (α : MulAut G) (H : Subgroup G) :
-    centralizer ((H.map α.toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (H : Set G)).map α.toMonoidHom := by
-  ext g
-  constructor
-  · intro hg
-    refine ⟨α.symm g, ?_, by simp⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro h hh
-    have := mem_centralizer_iff.1 hg (α h) ⟨h, hh, rfl⟩
-    apply α.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact this
-  · rintro ⟨c, hc, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨h, hh, rfl⟩
-    have := mem_centralizer_iff.1 hc h hh
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, this]
 
 theorem nonempty_centralizer_map_mulAut (α : MulAut G) (H : Subgroup G) :
     Nonempty (centralizer ((H.map α.toMonoidHom : Subgroup G) : Set G) ≃*
@@ -78,7 +61,7 @@ theorem nonempty_centralizer_rootSL2_rootS [Finite K] [CharP K 2] (hq : 4 ≤ Na
 
 theorem factF6 [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K) : FactF6 K := by
   intro γ hγ
-  rcases iform_self_eq_two_or_four hγ with hs | hl
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hγ with hs | hl
   · obtain ⟨w, hw⟩ := exists_smul_eq_rootS hγ hs
     have h1 := map_conj_weylRepC_rootSL2 (K := K) w hγ
     rw [hw] at h1
@@ -125,8 +108,8 @@ section OutD
 
 theorem isSolvable_outer_C3Levi {f : ℕ} {K : Type} [Field K] (hK : Nat.card K = 2 ^ f) :
     Group.IsSolvable (Outer (C3Levi K)) := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hf := one_le_of_natCard_eq_two_pow hK
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSp 3 2 f :=
     ⟨Nat.prime_two, hf, by norm_num, by simp⟩

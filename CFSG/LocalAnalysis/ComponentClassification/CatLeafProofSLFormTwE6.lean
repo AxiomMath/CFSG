@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofTwE6Descent
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6TwistedOuter
 public import CFSG.LocalAnalysis.SteinbergCEOddResidualTwistedE6Inner
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddDatum
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -17,18 +20,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType CFSG.LieType.Chev
   CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open scoped MatrixGroups
-
-theorem thetaMap_e6_alpha4 :
-    thetaMap (ToralSign.wordElt .E6 []) TwistTag.E6.perm (Pi.single (e6Node 3) 1) =
-      Pi.single (e6Node 3) 1 := by
-  rw [thetaMap_e6_nil_apply]
-  funext j
-  change (Pi.single (e6Node 3) 1 : Fin (Tag.rank .E6) → ℤ) (TwistTag.E6.perm.symm j) =
-    (Pi.single (e6Node 3) 1 : Fin (Tag.rank .E6) → ℤ) j
-  have h : ∀ i : Fin 6, (Pi.single 3 1 : Fin 6 → ℤ)
-      ((Equiv.swap (0 : Fin 6) 5 * Equiv.swap 2 4).symm i) = (Pi.single 3 1 : Fin 6 → ℤ) i := by
-    decide
-  exact h j
 
 variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [CharP k p] [IsAlgClosed k]
 
@@ -56,7 +47,7 @@ theorem e6_twisted_datum_classes
     rcases simpleRootsJ_eq_empty_or_eq (D.withOrbit J') hS hcls with h0 | h
     · exact absurd h0 (hne J' hq)
     · exact Or.inl h
-  refine ⟨by rw [hθ, thetaMap_e6_alpha4], ?_⟩
+  refine ⟨by rw [hθ, Burgoyne.E2.TwE6In.thetaMap_e6_alpha4], ?_⟩
   rcases hm with rfl | rfl | rfl
   · exact ⟨Set.range e6SimpleRoot, ⟨3, rfl⟩,
       hone (by rw [hχ]; exact simpleUnion_e6_zero) (e6_simple_inter_zero hχ)⟩
@@ -80,13 +71,13 @@ theorem oddTwistedE6InnerSLForm_holds
   have hf : 1 ≤ f := hadm.2.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨F, _, _, σ, hF, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card TwistTag.E6 hp hf
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   have hF2 : Nat.card F = (p ^ f) ^ 2 := hF
   have : CharP F p := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
     (show 1 ≤ f * 2 by omega) (by rw [hF2, ← pow_mul])
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   have hα' : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hα'2 : MulAut.congr e α ^ 2 = 1 := by
@@ -94,7 +85,7 @@ theorem oddTwistedE6InnerSLForm_holds
     exact pow_orderOf_eq_one _
   have hα'i : MulAut.congr e α ∈ twistedE6Inn F σ := by
     obtain ⟨g, hg⟩ := hαi
-    exact ⟨e g, by rw [← hg, mulAut_congr_conj_twistedE6]⟩
+    exact ⟨e g, by rw [← hg, congr_conj_eq]⟩
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     LocalAnalysis.SteinbergCE.exists_mulEquiv_twisted_E6_inner_fixed hp2 hf hF2 σ hσ hα'2 hα'i
   obtain ⟨-, h6, -⟩ := rational_toral_sign_diagram_arithmetic
@@ -129,7 +120,7 @@ theorem oddTwistedE6InnerSLForm_holds
     intro L₀ hL₀
     obtain ⟨Dd, hml, hDe, hXfin, hall⟩ := exists_datum_uniform_of_twistReduction p hp2 hk hf
       (τ := TwistTag.E6.tag) (Or.inr (Or.inl rfl)) TwistTag.E6.cartan_perm
-      symmetrizedCartan_perm_E6 h6.theta
+      StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.theta
       (fun l _ hγ => wordWeylMatrix_mul_diagramMap_conj_pinnedX TwistTag.E6 l hγ)
       (diagramMap_mem_normalizer TwistTag.E6) (map_conj_diagramMap TwistTag.E6 _ (Or.inl rfl))
       n6 (r6 x hxR hx2) _ (h2 L₀ hL₀).1 (h2 L₀ hL₀).2
@@ -155,11 +146,11 @@ theorem oddTwistedE6InnerSLForm_holds
     exact absurd ⟨L, hL⟩ hex
   obtain ⟨L₀, hL₀⟩ := hex
   obtain ⟨Dd, ⟨mr, hmr, l, hl, hDχ, hDθ⟩, hDe, hall⟩ :=
-    key L₀ (isPComponent_two_of_isComponent hL₀)
+    key L₀ (GH74.E2.isPComponent_two_of_component hL₀)
   have hJ : ∀ L : Subgroup N, IsComponent L → ∃ J' : Set.range Dd.classOrbit,
       IsQuasisimple (Dd.withOrbit J').orbitGroup ∧
         Nonempty (L ≃* (Dd.withOrbit J').orbitGroup) :=
-    fun L hL => hall L (isPComponent_two_of_isComponent hL)
+    fun L hL => hall L (GH74.E2.isPComponent_two_of_component hL)
   have hKe : Nat.card K = p ^ Dd.e := by
     rw [hDe]
     exact hKq

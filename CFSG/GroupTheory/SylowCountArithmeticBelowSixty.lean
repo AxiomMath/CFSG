@@ -306,3 +306,47 @@ theorem sylow_count_arithmetic_below_sixty (m : ℕ) (hm2 : 2 ≤ m) (hm60 : m <
     omega
 
 end CFSG.GroupTheory
+
+end
+
+namespace CFSG.StandardType
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwsu3_coprime_two_pow {n : ℕ} (hn : 1 ≤ n) :
+    Nat.Coprime (2 ^ n - 1) (2 ^ n + 1) := by
+  have hodd : Odd (2 ^ n - 1) := by
+    obtain ⟨k, hk⟩ := (Nat.even_pow.mpr ⟨even_two, by omega⟩ : Even (2 ^ n))
+    exact ⟨k - 1, by have := (Nat.one_le_two_pow (n := n)); omega⟩
+  have hsum : 2 ^ n + 1 = (2 ^ n - 1) + 2 := by
+    have := (Nat.one_le_two_pow (n := n))
+    omega
+  rw [hsum, Nat.coprime_self_add_right]
+  exact hodd.coprime_two_right
+
+end CFSG.StandardType
+
+namespace CFSG
+
+public theorem tfor_prime_dvd_120 {q : ℕ} (hq : q.Prime) (h : q ∣ 120) :
+    q = 2 ∨ q = 3 ∨ q = 5 := by
+  have h' : q ∣ 2 ^ 3 * 3 * 5 := by
+    rw [show (120 : ℕ) = 2 ^ 3 * 3 * 5 by norm_num] at h; exact h
+  rcases hq.dvd_mul.mp h' with h23 | h5
+  · rcases hq.dvd_mul.mp h23 with h2 | h3
+    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp
+        (Nat.Prime.dvd_of_dvd_pow hq h2))
+    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp h3))
+  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_five).mp h5))
+
+end CFSG
+
+namespace CFSG.LargeExtraspecial.AS35QTh
+
+public theorem pow_four_pow_eq {H : Type*} [Monoid H] {x : H} (hx : x ^ 3 = 1) (j : ℕ) :
+    x ^ (2 ^ j * 2 ^ j) = x := by
+  have h41 : 4 ^ j % 3 = 1 := by
+    rw [Nat.pow_mod]
+    norm_num
+  rw [← mul_pow, show (2 * 2 : ℕ) = 4 by norm_num, ← Nat.div_add_mod (4 ^ j) 3, pow_add,
+    pow_mul, hx, one_pow, one_mul, h41, pow_one]
+
+end CFSG.LargeExtraspecial.AS35QTh

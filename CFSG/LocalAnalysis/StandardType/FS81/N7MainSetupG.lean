@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.N7MainRecOut
 public import CFSG.LocalAnalysis.StandardType.FS81.N7MainNF
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -33,7 +35,7 @@ theorem autMat_mem_evenAll0 (B : Basis3 G 8) {b₀ : G} (hb0 : B.b 0 = b₀)
   have himg := B.conj_b_of_mulVec_single hg (i := 0) (c := c) hc
   rw [hb0] at himg
   have hgb : g ∈ Subgroup.normalizer (Subgroup.zpowers b₀ : Set G) := by
-    refine mem_normalizer_zpowers_of_conj ?_
+    refine CFSG.mem_normalizer_zpowers_of_conj_mem ?_
     rw [himg]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers b₀) _
   rw [← hN0]

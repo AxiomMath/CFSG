@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRF
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRLift
 public import CFSG.Sporadic.FischerOddCore.Fi23Aut
 public import CFSG.Sporadic.FischerOddCore.Fi23NoComp
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -92,7 +94,7 @@ theorem sporNoTwoFix_Fi23 :
   have hsY : IsSimpleGroup Y := @MulEquiv.isSimpleGroup _ _ _ _ hs e'
   have hZ : center Y = ⊥ := center_eq_bot_of_not_prime hsY
     ((Nat.card_congr e'.toEquiv).trans CFSG.Sporadic.Fi23.card_J) (by norm_num)
-  refine forall_of_inner hZ (mulAut_eq_conj_of_mulEquiv e fi23_mulAut_eq_conj) fun t ht => ?_
+  refine forall_of_inner hZ (allInner_of_mulEquiv e fi23_mulAut_eq_conj) fun t ht => ?_
   have ht' : orderOf (e' t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht
   have ht2 : e' t ^ 2 = 1 := by rw [← ht', pow_orderOf_eq_one]
   exact @not_isPGroup_of_mulEquiv _ _ _ (Subgroup.toGroup _)

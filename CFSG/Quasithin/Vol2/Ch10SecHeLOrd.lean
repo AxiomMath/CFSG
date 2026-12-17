@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114Orders
 public import CFSG.Quasithin.Vol2.KGNatG2Order
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -56,12 +58,6 @@ theorem card_G2_derived_ne {F : Type} [Field F] [Finite F] {n : ℕ}
   · rw [Vol2.KGNat.factG2DerivedOrder_holds F (n + 2) (by omega) hF]
     exact ne_of_two_pow_eleven_dvd (Dvd.dvd.mul_right (two_pow_eleven_dvd_pow (by omega)) _)
 
-theorem gcd_two_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Nat.gcd 2 (2 ^ n - 1) = 1 := by
-  obtain ⟨c, hc⟩ : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have hm : (2 ^ n - 1) % 2 = 1 := by omega
-  rw [Nat.gcd_rec, hm, Nat.gcd_one_left]
-
 theorem ordA_one_ne (n : ℕ) : ordA 1 (2 ^ n) ≠ 4030387200 := by
   unfold ordA
   rw [show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
@@ -71,26 +67,9 @@ theorem ordA_one_ne (n : ℕ) : ordA 1 (2 ^ n) ≠ 4030387200 := by
   · rw [show (1 + 1 : ℕ) = 2 from rfl, gcd_two_two_pow_sub_one (by omega), Nat.div_one]
     exact ne_of_two_pow_eleven_dvd (Dvd.dvd.mul_right (Nat.pow_dvd_pow 2 hn) _)
 
-theorem card_SL2 {F : Type} [Field F] [Finite F] :
-    Nat.card (SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card]
-  set q := Nat.card F with hq
-  have hq1 : 1 ≤ q := Nat.card_pos
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  have e : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub, mul_one]
-    ring_nf
-  rw [e]
-  rcases (show 0 < q - 1 ∨ q = 1 by omega) with h | h
-  · rw [show (q ^ 2 - 1) * (q * (q - 1)) = q * (q ^ 2 - 1) * (q - 1) by ring]
-    exact Nat.mul_div_cancel _ h
-  · rw [h]
-    simp
-
 theorem card_SL2_ne {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ (2 * n)) :
     Nat.card (SpecialLinearGroup (Fin 2) F) ≠ 4030387200 := by
-  rw [card_SL2, hF]
+  rw [card_specialLinearGroup_two, hF]
   rcases Nat.lt_or_ge n 6 with hn | hn
   · interval_cases n <;> norm_num
   · exact ne_of_two_pow_eleven_dvd (Dvd.dvd.mul_right (Nat.pow_dvd_pow 2 (by omega)) _)

@@ -6,6 +6,7 @@ public import Certificates.Kernel.J4Count.FixCEBase1
 public import Certificates.Kernel.J4Count.Cent3
 public import Certificates.Kernel.J4Count.FixC
 public import Certificates.Kernel.J4Count.Suborb
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 
@@ -16,7 +17,7 @@ namespace CertificateChecks.KernelJ4Count.FixCE
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4Schreier CFSG.Sporadic.J4Schreier.NoComp MulAction
 open CFSG.Sporadic.SmallF2 (toVecD)
 open CFSG.Sporadic.GLQ CFSG.KC.J4FixCE CFSG.KD.J4FixCE
-open CFSG.KC.J4FixC (nth codeL toI walkK letM sN)
+open CFSG.KC.J4FixC (nth codeL toI walkK letM)
 open CFSG.KC.J4Q (vecJ mulJ)
 open CFSG.KD.J4Q (c rm one A B Bi)
 open CertificateChecks.KernelSporSch CertificateChecks.KernelJ4Count

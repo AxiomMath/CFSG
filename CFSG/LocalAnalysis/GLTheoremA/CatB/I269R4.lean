@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I269R2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4TOuter
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpStdE6Core
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 namespace I269R
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Lang.D4Three
-
-theorem units_zmod2_eq_one (u : (ZMod 2)ˣ) : u = 1 := by
-  apply Units.ext
-  have := u.ne_zero
-  generalize (u : ZMod 2) = x at this ⊢
-  revert x
-  decide
 
 section PartA
 
@@ -42,7 +36,7 @@ theorem d4Graph_three : d4Graph (ZMod 2) 3 = 1 := by
 
 theorem exactNormalAut_one_zero : exactNormalAut Tag.D4 (ZMod 2) 1 1 0 = 1 := by
   refine MulEquiv.ext fun h => Subtype.ext ?_
-  rw [coe_exactNormalAut_zero, CFSG.StandardType.MpStdE6.rootDiagUnit_one, one_mul, inv_one, mul_one]
+  rw [coe_exactNormalAut_zero, LieType.Chevalley.rootDiagUnit_one, one_mul, inv_one, mul_one]
   have : Units.map (entrywiseHom (1 : ZMod 2 ≃+* ZMod 2).toRingHom) (h : ModGL Tag.D4 (ZMod 2)) = h :=
     Units.ext (entrywise_id _)
   rw [this]
@@ -54,7 +48,7 @@ theorem exists_inner_mul_graph (γ : MulAut (adjointGroup Tag.D4 (ZMod 2))) (hγ
   have hz2 : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
   have hσ : σ = 1 := RingEquiv.ext fun x => by
     rcases hz2 x with rfl | rfl <;> simp
-  have ha : a = 1 := funext fun i => units_zmod2_eq_one _
+  have ha : a = 1 := funext fun i => units_zmod_two_eq_one _
   subst hσ ha
   rw [exactNormalAut_one_zero, one_mul] at h
   exact ⟨g, ε, hε, h⟩

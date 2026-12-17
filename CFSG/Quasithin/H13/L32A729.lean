@@ -1,37 +1,13 @@
 module
 
 public import CFSG.Quasithin.H13.L32A728
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13.L32A
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
-
-theorem pCore_two_quot_eq_bot (X : Type*) [Group X] [Finite X] :
-    CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := by
-  set N : Subgroup X := CFSG.pCore 2 X with hN
-  set K : Subgroup X := (CFSG.pCore 2 (X ⧸ N)).comap (QuotientGroup.mk' N) with hK
-  have hKn : K.Normal := (CFSG.pCore_normal (p := 2) (G := X ⧸ N)).comap _
-  have hKp : IsPGroup 2 K := by
-    rintro ⟨x, hx⟩
-    obtain ⟨a, ha⟩ := CFSG.pCore_isPGroup (p := 2) (G := X ⧸ N) ⟨_, hx⟩
-    have hxa : x ^ (2 ^ a) ∈ N := by
-      have h1 := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one, QuotientGroup.mk'_apply] at h1
-      rw [← QuotientGroup.mk_pow] at h1
-      exact (QuotientGroup.eq_one_iff _).mp h1
-    obtain ⟨b, hb⟩ := CFSG.pCore_isPGroup (p := 2) (G := X) ⟨_, hxa⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have h2 := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at h2 ⊢
-    rw [pow_add, pow_mul, h2]
-  have hle : K ≤ N := le_sSup ⟨hKn, hKp⟩
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-  have hx : x ∈ K := hy
-  exact (QuotientGroup.eq_one_iff x).mpr (hle hx)
 
 theorem fitting_le_oddCore {X : Type} [Group X] [Finite X] (h2 : CFSG.pCore 2 X = ⊥) :
     CFSG.fittingSubgroup X ≤ CFSG.oddCore X := by
@@ -90,7 +66,7 @@ theorem thm14_7_29_of (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt13_
   have hs : Group.IsSolvable Xs := by
     have := hXs
     infer_instance
-  have h2 : CFSG.pCore 2 Xs = ⊥ := pCore_two_quot_eq_bot ↥X
+  have h2 : CFSG.pCore 2 Xs = ⊥ := Fan86.Model.pCore_quotient_pCore_eq_bot ↥X
   have hFO := fitting_le_oddCore h2
   have hTL : T ≤ Subgroup.normalizer (L : Set G) :=
     (h1332 G T L hyp.hyp.h13 L hyp.hyp.h13.faithful).2.1.1
@@ -146,7 +122,7 @@ theorem thm14_7_29_of (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt13_
   · exact hFne hF1
   have hL1odd : Odd (Nat.card ↥L1s) := by
     rw [← hO]
-    exact CFSG.Quasithin.A312.odd_card_oddCore Xs
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Xs
   have hL1d : Nat.card ↥L1s ∣ 3 := by
     have hl1X : l1 T L V ≤ X := le_sup_left.trans hLX
     have hdvd : Nat.card ↥L1s ∣ Nat.card ↥(l1 T L V) := by

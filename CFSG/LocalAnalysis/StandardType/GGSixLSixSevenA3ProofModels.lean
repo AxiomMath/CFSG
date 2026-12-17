@@ -25,6 +25,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,10 +34,6 @@ namespace CFSG.StandardType
 namespace GGA3
 
 open Matrix
-
-theorem zmod_two_eq_one_of_mul_eq_one {a b : ZMod 2} (h : a * b = 1) : a = 1 := by
-  revert a b
-  decide
 
 theorem det_eq_one_of_mul_eq_one {A B : Matrix (Fin 8) (Fin 8) (ZMod 2)} (h : A * B = 1) :
     A.det = 1 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSCentralExt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableHS
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -26,18 +27,11 @@ open Subgroup CFSG.Blueprint.NativeSporadic
 open CFSG.Blueprint CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-private theorem u_conj_sq {Y : Type*} [Group Y] {y : Y} (hyy : y * y = 1) (x : Y) :
-    y * (y * x * y⁻¹) * y⁻¹ = x := by
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
-  rw [hyinv]
-  calc y * (y * x * y) * y = (y * y) * x * (y * y) := by group
-    _ = x := by rw [hyy]; group
-
 theorem hsFacts_holds :
     HSFacts := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro Y _ hY
-    exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.card_eq_of_isSporadic_hs hY
+    exact EvenSporadicStandard.HSStd.Zassenhaus.Outer.card_of_hs hY
   · intro Y _ hY y hy
     exact CFSG.EvenSporadicStandard.HSStd.Zassenhaus.card_centralizer_of_involution_hs hY y hy
   · intro Y _ N hN y hyN hyy hnc
@@ -62,7 +56,7 @@ theorem hsFacts_holds :
       ext n
       change (σ (σ n) : Y) = (n : Y)
       rw [hσn (σ n), hσn n]
-      exact u_conj_sq hyy (n : Y)
+      exact conj_conj_of_sq hyy (n : Y)
     have hσ1 : σ ≠ 1 := by
       intro h
       obtain ⟨n, hn, hny⟩ := hnc

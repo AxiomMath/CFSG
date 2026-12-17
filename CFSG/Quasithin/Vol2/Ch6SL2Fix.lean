@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Semilinear
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -30,40 +32,10 @@ theorem sl2X_mulVec (b : F) (v : Fin 2 → F) :
     (sl2X b : Matrix (Fin 2) (Fin 2) F).mulVec v = ![v 0 + b * v 1, v 1] := by
   funext i; fin_cases i <;> simp [sl2X, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-theorem mulVec_inv_mulVec (B : Matrix.SpecialLinearGroup (Fin 2) F) (x : Fin 2 → F) :
-    (B : Matrix (Fin 2) (Fin 2) F).mulVec
-      (((B⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec x) = x := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
-theorem inv_mulVec_mulVec (B : Matrix.SpecialLinearGroup (Fin 2) F) (x : Fin 2 → F) :
-    ((B⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec
-      ((B : Matrix (Fin 2) (Fin 2) F).mulVec x) = x := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
-theorem exists_sl2_mulVec_single (x : Fin 2 → F) (hx : x ≠ 0) :
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) F,
-      (A : Matrix (Fin 2) (Fin 2) F).mulVec ![1, 0] = x := by
-  by_cases h0 : x 0 = 0
-  · have h1 : x 1 ≠ 0 := by
-      intro h1
-      apply hx
-      funext i
-      fin_cases i <;> simp_all
-    refine ⟨⟨!![0, -(x 1)⁻¹; x 1, 0], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h1]
-    · funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-  · refine ⟨⟨!![x 0, 0; x 1, (x 0)⁻¹], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h0]
-    · funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
 theorem exists_sl2_mulVec_eq (x y : Fin 2 → F) (hx : x ≠ 0) (hy : y ≠ 0) :
     ∃ A : Matrix.SpecialLinearGroup (Fin 2) F, (A : Matrix (Fin 2) (Fin 2) F).mulVec x = y := by
-  obtain ⟨A, hA⟩ := exists_sl2_mulVec_single x hx
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_single y hy
+  obtain ⟨A, hA⟩ := irrH_exists_sl2 x hx
+  obtain ⟨B, hB⟩ := irrH_exists_sl2 y hy
   refine ⟨B * A⁻¹, ?_⟩
   have hAinv : ((A⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec x =
       ![1, 0] := by
@@ -75,7 +47,7 @@ theorem fixed_eq_line (P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) (hP :
     {v : Fin 2 → F} (hv : v ≠ 0) (hPv : ∀ A ∈ P, (A : Matrix (Fin 2) (Fin 2) F).mulVec v = v)
     {w : Fin 2 → F} (hPw : ∀ A ∈ P, (A : Matrix (Fin 2) (Fin 2) F).mulVec w = w) :
     ∃ c : F, w = c • v := by
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_single v hv
+  obtain ⟨B, hB⟩ := irrH_exists_sl2 v hv
   set w' := ((B⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec w
     with hw'
   have hconj : ∀ A ∈ P, ∃ b : F,
@@ -84,12 +56,12 @@ theorem fixed_eq_line (P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) (hP :
     intro A hA
     refine ⟨_, congrArg Subtype.val (eq_sl2X_of_mulVec_e1 (B⁻¹ * A * B) ?_)⟩
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hB, hPv A hA, ← hB, inv_mulVec_mulVec]
+      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hB, hPv A hA, ← hB, sl2_inv_mulVec_mulVec]
   have hfix' : ∀ A ∈ P, ((B⁻¹ * A * B : Matrix.SpecialLinearGroup (Fin 2) F) :
       Matrix (Fin 2) (Fin 2) F).mulVec w' = w' := by
     intro A hA
     rw [hw', Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, mulVec_inv_mulVec, hPw A hA]
+      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, orthPlus_sl_mulVec_inv_mulVec, hPw A hA]
   have hw'1 : w' 1 = 0 := by
     obtain ⟨⟨A, hA⟩, hA1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hP
     have hA1 : A ≠ 1 := fun h => hA1' (Subtype.ext h)
@@ -115,7 +87,7 @@ theorem fixed_eq_line (P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) (hP :
   have hw'e : w' = w' 0 • ![1, 0] := by
     funext i; fin_cases i <;> simp [hw'1]
   calc w = (B : Matrix (Fin 2) (Fin 2) F).mulVec w' := by
-        rw [hw', mulVec_inv_mulVec]
+        rw [hw', orthPlus_sl_mulVec_inv_mulVec]
     _ = w' 0 • v := by
         rw [hw'e, Matrix.mulVec_smul, hB]
         simp
@@ -284,7 +256,7 @@ omit [Finite F] in
     show ((A⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec v = v
     have hA' : (A : Matrix (Fin 2) (Fin 2) F).mulVec v = v := hA
     conv_lhs => rw [← hA']
-    exact inv_mulVec_mulVec A v
+    exact sl2_inv_mulVec_mulVec A v
 
 omit [Finite F] in
 theorem mem_sl2Stab {v : Fin 2 → F} {A : Matrix.SpecialLinearGroup (Fin 2) F} :
@@ -299,18 +271,18 @@ theorem mem_sl2Stab_iff {v : Fin 2 → F} {B : Matrix.SpecialLinearGroup (Fin 2)
   · intro hA
     have h1 : B⁻¹ * A * B ∈ sl2Stab ![1, 0] := by
       rw [mem_sl2Stab, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-        ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hB, hA, ← hB, inv_mulVec_mulVec]
+        ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hB, hA, ← hB, sl2_inv_mulVec_mulVec]
     refine ⟨((B⁻¹ * A * B : Matrix.SpecialLinearGroup (Fin 2) F) :
       Matrix (Fin 2) (Fin 2) F) 0 1, ?_⟩
     rw [← eq_sl2X_of_mulVec_e1 _ h1]
     group
   · rintro ⟨b, rfl⟩
     rw [mem_sl2Stab, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← hB, inv_mulVec_mulVec, sl2X_mulVec_e1]
+      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← hB, sl2_inv_mulVec_mulVec, sl2X_mulVec_e1]
 
 omit [Finite F] in
 theorem card_sl2Stab {v : Fin 2 → F} (hv : v ≠ 0) : Nat.card (sl2Stab v) = Nat.card F := by
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_single v hv
+  obtain ⟨B, hB⟩ := irrH_exists_sl2 v hv
   have e : F ≃ ↥(sl2Stab v) :=
     { toFun := fun b => ⟨B * sl2X b * B⁻¹, (mem_sl2Stab_iff hB _).mpr ⟨b, rfl⟩⟩
       invFun := fun A => ((B⁻¹ * (A : Matrix.SpecialLinearGroup (Fin 2) F) * B :
@@ -331,11 +303,11 @@ omit [Finite F] in
 theorem sub_mem_line_of_mem_sl2Stab {v : Fin 2 → F} (hv : v ≠ 0)
     {A : Matrix.SpecialLinearGroup (Fin 2) F} (hA : A ∈ sl2Stab v) (w : Fin 2 → F) :
     ∃ c : F, (A : Matrix (Fin 2) (Fin 2) F).mulVec w - w = c • v := by
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_single v hv
+  obtain ⟨B, hB⟩ := irrH_exists_sl2 v hv
   obtain ⟨b, rfl⟩ := (mem_sl2Stab_iff hB A).mp hA
   set u := ((B⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec w
     with hu
-  have hw : w = (B : Matrix (Fin 2) (Fin 2) F).mulVec u := (mulVec_inv_mulVec B w).symm
+  have hw : w = (B : Matrix (Fin 2) (Fin 2) F).mulVec u := (orthPlus_sl_mulVec_inv_mulVec B w).symm
   refine ⟨b * u 1, ?_⟩
   have hX : (sl2X b : Matrix (Fin 2) (Fin 2) F).mulVec u - u = (b * u 1) • ![1, 0] := by
     rw [sl2X_mulVec]
@@ -391,7 +363,7 @@ theorem exists_mem_sl2Stab_of_linear (hF : 2 ∣ Nat.card F) (g : (Fin 2 → F) 
     | succ m ih =>
       intro w
       rw [pow_succ, ← Matrix.mulVec_mulVec, hNf, ih, Function.iterate_succ_apply]
-  have hN1 : N ^ 2 ^ k = 1 := matrix_eq_of_mulVec_eq fun w => by
+  have hN1 : N ^ 2 ^ k = 1 := mat_ext_of_mulVec fun w => by
     rw [hNpow, hpow, Matrix.one_mulVec]
   let A : Matrix.SpecialLinearGroup (Fin 2) F := ⟨N, det_eq_one_of_pow_eq_one hF hN1⟩
   have hA : (A : Matrix (Fin 2) (Fin 2) F) = N := rfl

@@ -77,7 +77,7 @@ theorem exists_two_subgroup_lift (π : U →* P) (hπ : Function.Surjective π) 
           group
         rw [h2] at h1
         simpa [hH, Subgroup.mem_comap] using h1
-    have := normalizer_le_normalizer_map_of_characteristic (G := U) (H := H) (pCore 2 ↥H) hnorm
+    have := Holt.General.NoRelevant.normalizer_le_normalizer_map (G := U) (M := H) (pCore 2 ↥H) hnorm
     exact (Subgroup.mem_normalizer_iff.mp this t).mp ht
 
 end Lift
@@ -115,7 +115,7 @@ theorem fixedSpace_ne_top {T : Subgroup (GL (Fin n) K)} (hT : T ≠ ⊥) : fixed
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => ?_
   have hv : v ∈ fixedSpace T := htop ▸ Submodule.mem_top
-  simp only [Matrix.toLin'_apply, Units.val_one, Matrix.one_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Units.val_one, Matrix.one_mulVec]
   exact hv t ht
 
 theorem fixedSpace_ne_bot [Finite K] (hK2 : 2 ∣ Nat.card K) (hn : 1 ≤ n)

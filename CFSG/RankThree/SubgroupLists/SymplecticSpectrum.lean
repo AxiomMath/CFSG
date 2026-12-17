@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SubgroupLists.SymplecticInvolutions
 public import CFSG.RankThree.SubgroupLists2.SpectralBounds
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem isEigenvalue_iff_det {L : Type*} [Field L] {A : Matrix σ σ L} {μ : L}
     IsEigenvalue A μ ↔ (A - Matrix.scalar σ μ).det = 0 := by
   rw [← Matrix.exists_mulVec_eq_zero_iff]
   refine exists_congr fun v => and_congr_right fun _ => ?_
-  rw [Matrix.sub_mulVec, sub_eq_zero, scalar_mulVec_eq_smul]
+  rw [Matrix.sub_mulVec, sub_eq_zero, CFSG.scalar_mulVec]
 
 theorem card_le_of_eigenvalue_pow_closed {r : ℕ} [Fact r.Prime] (hr : (r : K) ≠ 0)
     {x : GL σ K} (hxr : x ^ r = 1) (hx1 : x ≠ 1) (Q : Finset (ZMod r))

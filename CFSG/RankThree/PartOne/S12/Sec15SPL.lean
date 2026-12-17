@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
 public import CFSG.RankThree.PartOne.CTP.StrongPGlue
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -50,14 +52,14 @@ theorem inf_conjSub_eq_bot [Fact p.Prime] {P H : Subgroup M} (hP : IsSylowOf p P
       rw [← hT, hTP'] at this
       rw [← this]
     exact hgH (hN P le_rfl hP1 hgN)
-  obtain ⟨x, hxT, hxR, hxN⟩ := CFSG.ComponentClassification.FooteLit.exists_mem_normalizer_of_lt
+  obtain ⟨x, hxT, hxR, hxN⟩ := PartTwo.Late.exists_mem_normalizer_not_mem_of_lt
     (p := p) hTp (lt_of_le_of_ne hRT hRTne)
   set Q : Subgroup M := T ⊓ Subgroup.normalizer (R : Set M) with hQ
   have hQp : IsPGroup p Q := hTp.to_le inf_le_left
   have hRQ : R ≤ Q := le_inf hRT Subgroup.le_normalizer
   have hQH : Q ≤ H := inf_le_right.trans (hN R hRP hR1)
   have hxQ : x ∈ Q := ⟨hxT, hxN⟩
-  obtain ⟨k, hkH, hk⟩ := CFSG.ComponentClassification.FooteLit.exists_conj_le_of_isSylowOf
+  obtain ⟨k, hkH, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4
     (p := p) hPH' hQH hQp
   have hg'H : k⁻¹ * g ∉ H := fun h => hgH (by simpa using H.mul_mem hkH h)
   have hsub : conjSub k⁻¹ Q ≤ P ⊓ conjSub (k⁻¹ * g) P := by
@@ -128,9 +130,9 @@ theorem stronglyPEmbedded_of_normalizers_le {M : Type} [Group M] [Finite M] {p :
     have hzp' : orderOf (g⁻¹ * t * g) = p := by
       rw [show g⁻¹ * t * g = (MulAut.conj g⁻¹) t by simp, MulEquiv.orderOf_eq]
       exact hord
-    obtain ⟨h₁, hh₁, hk₁⟩ := CFSG.ComponentClassification.FooteLit.exists_conj_le_of_isSylowOf
+    obtain ⟨h₁, hh₁, hk₁⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4
       (p := p) hPH' ((Subgroup.zpowers_le).2 htH) (hzp t hord)
-    obtain ⟨h₂, hh₂, hk₂⟩ := CFSG.ComponentClassification.FooteLit.exists_conj_le_of_isSylowOf
+    obtain ⟨h₂, hh₂, hk₂⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4
       (p := p) hPH' ((Subgroup.zpowers_le).2 htg) (hzp _ hzp')
     have h1 : h₁⁻¹ * t * h₁ ∈ P := hk₁ t (Subgroup.mem_zpowers t)
     have h2 : h₂⁻¹ * (g⁻¹ * t * g) * h₂ ∈ P := hk₂ _ (Subgroup.mem_zpowers _)

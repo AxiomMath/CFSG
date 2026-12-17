@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.CentreTypeTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -17,7 +18,7 @@ theorem isFiveList_cases {X : Type} [Group X] (h : IsFiveList X) :
   obtain ⟨d, ⟨q, hq, hd⟩, ⟨e⟩⟩ := h
   obtain ⟨d1, hv⟩ := d
   simp only at hd
-  obtain ⟨hp, hf⟩ := primePower_card_two' hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   rcases hd with rfl | rfl | rfl | rfl | rfl
   · have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even 3 q hv hp
       (by norm_num) e

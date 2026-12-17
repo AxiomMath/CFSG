@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.B610.FamC
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -10,11 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem burnsideB610_isElemAbelian_mono {E F : Subgroup G} (hFE : F ≤ E)
-    (hE : IsElemAbelian 2 E) : IsElemAbelian 2 F :=
-  ⟨⟨⟨fun x y => Subtype.ext (B2F.isElemAbelian_comm hE (hFE x.2) (hFE y.2))⟩⟩,
-    fun x hx => hE.2 x (hFE hx)⟩
 
 theorem burnsideB610_rk_stdMod {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
     rk (H.StdMod (Fin 2) F) = 2 * n := by
@@ -145,7 +142,7 @@ theorem exists_piece [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {n : �
   have hAnLV : ∀ j ∈ S, A ≤ nLV (X j) V := fun j hj x hx =>
     ⟨hAJ.trans (hFam.thomp j hj) hx, hAN hx⟩
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hA.2.1 ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hb
   have hri := hFam.rk_img_eq hn hF hred hT hA hAV hi hAi
   set C : ι → Subgroup G := fun j => Subgroup.centralizer ((⁅V, X j⁆ : Subgroup G) : Set G)
     with hC
@@ -190,7 +187,7 @@ theorem exists_piece [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {n : �
     (Subgroup.map_mono (fun x hx => Subgroup.mem_subgroupOf.mpr
       (hBA (Subgroup.mem_subgroupOf.mp hx)))).trans
       (hFam.img_le_natImage hn hF hred hT hA hAV hi)
-  have hEB := burnsideB610_img_isElemAbelian2 (D i) (burnsideB610_isElemAbelian_mono hBA hA.2.1)
+  have hEB := burnsideB610_img_isElemAbelian2 (D i) (HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hBA hA.2.1)
   have hcardB := (B42L2.card_le_of_isPGroup hEim hEB.isPGroup hn (nl2w_card_natImage hF)).1
   have hrkimgB : rk ↥((D i).img B) = n := by
     have hle : rk ↥((D i).img B) ≤ n := by
@@ -228,13 +225,13 @@ theorem exists_piece [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {n : �
     have hfixA := B2F.rkIdx_fixV_autI hV hAN
     have hWV := hFam.famW_le hHV
     have hcV : ∀ a ∈ burnsideB610_famW S X V, ∀ b ∈ V ⊓ Subgroup.centralizer (A : Set G),
-        a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm hV (hWV ha) hb.1
+        a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hWV ha) hb.1
     have hw1 := B2F.rk_sup_add_rk_inf_of_commute hcV
     have hw2 : burnsideB610_famW S X V ⊓ (V ⊓ Subgroup.centralizer (A : Set G)) =
         burnsideB610_famW S X V ⊓ Subgroup.centralizer (A : Set G) := by
       rw [← inf_assoc, inf_eq_left.mpr hWV]
     rw [hw2] at hw1
-    exact B2F.eq_of_le_of_rk_le_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+    exact B2F.eq_of_le_of_rk_le_of_isPGroup (G92.isPGroup_two_of_elem hV)
       (sup_le hWV inf_le_left) (by omega)
   have hCB : V ⊓ Subgroup.centralizer (A : Set G) ≤ V ⊓ Subgroup.centralizer (B : Set G) :=
     inf_le_inf_left _ (Subgroup.centralizer_le hBA)
@@ -254,7 +251,7 @@ theorem exists_piece [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {n : �
     exact hW2.symm.le.trans (sup_le hWle (hCB.trans le_sup_left))
   have hcBD : ∀ a ∈ V ⊓ Subgroup.centralizer (B : Set G),
       ∀ b ∈ V ⊓ Subgroup.centralizer (D' : Set G), a * b = b * a :=
-    fun a ha b hb => B2F.isElemAbelian_comm hV ha.1 hb.1
+    fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha.1 hb.1
   have hv1 := B2F.rk_sup_add_rk_inf_of_commute hcBD
   have hv2 : rk ↥((V ⊓ Subgroup.centralizer (B : Set G)) ⊔
       (V ⊓ Subgroup.centralizer (D' : Set G))) = rk ↥V :=
@@ -262,15 +259,15 @@ theorem exists_piece [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {n : �
   have hv3 : rk ↥(V ⊓ Subgroup.centralizer (A : Set G)) ≤
       rk ↥((V ⊓ Subgroup.centralizer (B : Set G)) ⊓ (V ⊓ Subgroup.centralizer (D' : Set G))) :=
     rk_mono (le_inf hCB hCD)
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hoff := offenderImages_isFFStarOffender hV hVT hTV ⟨A, ⟨hA, hAV⟩, rfl⟩
   have hDN : D' ≤ Subgroup.normalizer (V : Set G) := inf_le_left.trans hAN
   have hoffD := hoff.2.2.2 (autI hV D') (autI_mono hV inf_le_left)
   rw [card_fixV_autI hV hDN, card_fixV_autI hV hAN] at hoffD
   have hD2 : IsPGroup 2 (autI hV D') :=
     hoff.2.2.1.isPGroup.to_le (autI_mono hV inf_le_left)
-  have hV2 : IsPGroup 2 ↥V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 ↥V := G92.isPGroup_two_of_elem hV
   have hoffD' : rk ↥(autI hV D') + rk ↥(V ⊓ Subgroup.centralizer (D' : Set G)) ≤
       rk ↥(autI hV A) + rk ↥(V ⊓ Subgroup.centralizer (A : Set G)) := by
     rw [card_eq_two_pow_of_isPGroup hD2, card_eq_two_pow_of_isPGroup (hV2.to_le inf_le_left),

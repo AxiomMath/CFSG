@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreP134X27Inputs
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieDescent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -49,7 +51,7 @@ theorem OddConfig.zOf_le (h : OddConfig 3 L P T) (h27 : Nat.card P = 27)
       have e : P ⊓ zOf L = zOf L := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h3, hcZ])
       rw [← e]
       exact inf_le_left
-  exact false_of_normalizes' hrank h.exp (by rw [h27]; norm_num) (le_normalizer_of_normal hZn P)
+  exact false_of_normalizes' hrank h.exp (by rw [h27]; norm_num) (sd_hBN hZn P)
     hinf (by rw [hcZ])
 
 theorem OddConfig.descend_x27 (h : OddConfig 3 L P T) (h27 : Nat.card P = 27)
@@ -110,7 +112,7 @@ theorem OddConfig.descend_x27 (h : OddConfig 3 L P T) (h27 : Nat.card P = 27)
     · intro U' hUP hN
       set U : Subgroup A := P ⊓ U'.comap π with hUdef
       have hcommU : ⁅P, P⁆ ≤ U := by
-        refine le_inf (commutator_self_le P) fun x hx => ?_
+        refine le_inf (sd_commutator_self_le P) fun x hx => ?_
         show π x ∈ U'
         rw [hπZ x (hcommZ hx)]
         exact U'.one_mem

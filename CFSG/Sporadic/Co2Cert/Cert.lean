@@ -1,8 +1,8 @@
 module
 
-public import CFSG.Sporadic.Co2Cert.Check
 public import CFSG.Monster.B.Mathieu.ChainCheck
 public import Mathlib.Data.List.GetD
+public import Certificates.Certificate3115
 
 public section
 
@@ -47,7 +47,7 @@ structure Co2Shape : Prop where
   merge_triples : ∀ m ∈ co2Rec.merges, ∀ t ∈ m.instructions, tripleOK t = true
 
 theorem co2Shape : Co2Shape := by
-  have h := co2ShapeOK_eq_true
+  have h := Certificates.certificate3115
   simp only [co2ShapeOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,
     h14⟩, h15⟩, h16⟩, h17⟩ := h

@@ -18,12 +18,6 @@ namespace L64
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
-omit [Finite G] in
-theorem isElemAbelian_zpowers {x : G} (hx : x ^ p = 1) : IsElemAbelian p (Subgroup.zpowers x) := by
-  refine ⟨inferInstance, fun y hy => ?_⟩
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem isBmax_of_card_le (hp : p.Prime) {B B' T : Subgroup G} (hB : GLAIsBmax p B)
     (hB' : IsElemAbelian p B') (hcard : Nat.card B ≤ Nat.card B') (hT : T ≠ ⊥)
     (hT2 : IsPGroup 2 T) (hBT : B' ≤ Subgroup.normalizer (T : Set G)) : GLAIsBmax p B' :=
@@ -33,9 +27,9 @@ theorem isBmax_of_card_le (hp : p.Prime) {B B' T : Subgroup G} (hB : GLAIsBmax p
 theorem mem_of_isBmax_of_commute (hp : p.Prime) {B' T : Subgroup G} {x : G} (hB' : GLAIsBmax p B')
     (hx : x ^ p = 1) (hcomm : ∀ b ∈ B', b * x = x * b) (hT : T ≠ ⊥) (hT2 : IsPGroup 2 T)
     (hBT : B' ≤ Subgroup.normalizer (T : Set G)) (hxT : ∀ t ∈ T, t * x = x * t) : x ∈ B' := by
-  have hZ : IsElemAbelian p (Subgroup.zpowers x) := isElemAbelian_zpowers hx
+  have hZ : IsElemAbelian p (Subgroup.zpowers x) := idiag_elemAbelian_zpowers hx
   have hE : IsElemAbelian p (B' ⊔ Subgroup.zpowers x) := by
-    refine isElemAbelian_sup_of_commute hB'.1 hZ fun b hb => ?_
+    refine AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hB'.1 hZ fun b hb => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
@@ -52,7 +46,7 @@ theorem centModEqZpowers_of_card (hp : p.Prime) {B' L : Subgroup G} {x : G} (hxB
     (hx1 : x ≠ 1) (hxp : x ^ p = 1) (hxL : x ∈ Subgroup.centralizer (L : Set G))
     (hcard : Nat.card ↥(B' ⊓ centModSubgroup p L) = p) : CentModEqZpowers p B' L x := by
   have := Fact.mk hp
-  have hxc : x ∈ centModSubgroup p L := centMod_iff.1 (centMod_of_mem_centralizer hxL)
+  have hxc : x ∈ centModSubgroup p L := centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxL)
   have hle : Subgroup.zpowers x ≤ B' ⊓ centModSubgroup p L :=
     Subgroup.zpowers_le.2 ⟨hxB, hxc⟩
   have heq : Subgroup.zpowers x = B' ⊓ centModSubgroup p L := by
@@ -70,7 +64,7 @@ theorem centModEqZpowers_of_card (hp : p.Prime) {B' L : Subgroup G} {x : G} (hxB
 theorem glaTwoLocalRank_lt_of_pRank_lt (hp : p.Prime) {q : ℕ} (hq : q.Prime) {X B : Subgroup G}
     (hB : GLAIsBmax p B) (h : CFSG.Open.pRank p B < GLATwoLocalRank q ↥X) :
     GLATwoLocalRank p G < GLATwoLocalRank q G := by
-  rw [L6364.pRank_eq_of_card hp hB.1 hB.2.1] at h
+  rw [KD264Lie.X2E6.pRank_eq_of_card_eq hp hB.1 hB.2.1] at h
   exact h.trans_le (glaTwoLocalRank_subgroup_le hq.one_lt X)
 
 end L64
@@ -87,7 +81,7 @@ theorem lemma64_holds (hc : S6Ctx G p) (hin : Lemma64Inputs G p) (h62 : Lemma62A
   have hBC : B ≤ Subgroup.centralizer ({x} : Set G) := fun b hb =>
     Subgroup.mem_centralizer_iff.2 fun h hh => by
       rw [Set.mem_singleton_iff.1 hh]
-      exact isElemAbelian_commute hBel hxB hb
+      exact RankThreeUC.S15.tiPair_comm hBel hxB hb
   have hXC : L ⊔ B ≤ Subgroup.centralizer ({x} : Set G) := sup_le hLC hBC
   have hXN : L ⊔ B ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hBL
   have hCk := kGroup_centralizer hc hx1

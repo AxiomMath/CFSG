@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.RelBuildBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -84,9 +85,6 @@ theorem family_injective (hβ : ∀ i j : Fin r, i < j → Function.Injective (�
     simp only [familyLT, mul_left_inj, mul_right_inj] at hst
     exact hβ _ _ h hst
 
-theorem conj_conj (g h x : G) : g * (h * x * h⁻¹) * g⁻¹ = g * h * x * (g * h)⁻¹ := by
-  group
-
 theorem mul_wPos (hw : ∀ i, w i * w i = 1) {k : Fin r} {a : Fin r ⊕ Fin r} (h : idx a = k) :
     w k * wPos w a = wPos w (flip k a) := by
   rw [flip_of_idx_eq h]
@@ -113,7 +111,7 @@ theorem weyl_familyLT (hw : ∀ i, w i * w i = 1) (hwc : ∀ i j, w i * w j = w 
     {a b : Fin r ⊕ Fin r} (hab : idx b < idx a) (k : Fin r) (c : F) :
     w k * familyLT β w a b c * (w k)⁻¹ = familyLT β w (flip k a) (flip k b) c := by
   simp only [familyLT, idx_flip]
-  rw [conj_conj]
+  rw [conj_id_two]
   by_cases hka : idx a = k
   · have hW : w k * (wPos w a * wNeg w b) = wPos w (flip k a) * wNeg w (flip k b) := by
       rw [flip_of_idx_ne (show idx b ≠ k by omega), ← mul_wPos hw hka, mul_assoc]

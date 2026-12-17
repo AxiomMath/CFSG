@@ -12,16 +12,6 @@ open CFSG.Open CFSG.ShultStronglyClosedTI CFSG.CGT.PushingUpLit.A4
 open CFSG.ComponentClassification.AschbacherStrongEmbedding
 open CFSG.ComponentClassification.AschbacherTightEmbedding
 
-theorem fusionStronglyEmbedded_of_subgroupOf_top' {X : Type*} [Group X] [Finite X]
-    {H : Subgroup X} (h : fusionStronglyEmbedded (H.subgroupOf (⊤ : Subgroup X))) :
-    fusionStronglyEmbedded H := by
-  have hmap := h.map_mulEquiv (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X)
-  have himage : (H.subgroupOf (⊤ : Subgroup X)).map
-      (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X).toMonoidHom = H := by
-    change (H.subgroupOf (⊤ : Subgroup X)).map (⊤ : Subgroup X).subtype = H
-    rw [Subgroup.subgroupOf_map_subtype, inf_top_eq]
-  rwa [himage] at hmap
-
 theorem eq_one_of_noTwoQuotient_of_split {L : Type*} [Group L] [Finite L]
     (hL : NoTwoQuotient L) {u : L} (hu : u ^ 2 = 1)
     (hint : Subgroup.zpowers (QuotientGroup.mk' (CFSG.oddCore L) u) ⊓

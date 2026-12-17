@@ -35,6 +35,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -71,11 +73,6 @@ private lemma s_mul_pw {s t : Γ} (ht6 : orderOf t = 6) (hst : s * t * s⁻¹ = 
     unfold pw
     rw [← conj_pow, hst, inv_pow]
   rw [mul_inv_eq_iff_eq_mul, pw_inv ht6] at h
-  exact h
-
-private lemma mul_self_of_orderOf_two {s : Γ} (hs2 : orderOf s = 2) : s * s = 1 := by
-  have h := pow_orderOf_eq_one s
-  rw [hs2, pow_two] at h
   exact h
 
 private lemma not_pw {s t : Γ} (ht6 : orderOf t = 6) (hst : s * t * s⁻¹ = t⁻¹) (a : ZMod 6) :
@@ -115,7 +112,7 @@ theorem nfa2_closure_dihedral6 {Γ : Type} [Group Γ] (t s : Γ) (ht6 : orderOf 
     (hs2 : orderOf s = 2) (hst : s * t * s⁻¹ = t⁻¹) :
     Nat.card ↥(Subgroup.closure ({t, s} : Set Γ)) = 12 ∧
       Nonempty (↥(Subgroup.closure ({t, s} : Set Γ)) ≃* DihedralGroup 6) := by
-  have hss : s * s = 1 := mul_self_of_orderOf_two hs2
+  have hss : s * s = 1 := mul_self_eq_one_of_orderOf_eq_two hs2
   let F : DihedralGroup 6 →* Γ := MonoidHom.mk' (phi t s) (phi_mul ht6 hst hss)
   set E := Subgroup.closure ({t, s} : Set Γ) with hE
   have ht_mem : t ∈ E := Subgroup.subset_closure (Set.mem_insert t {s})

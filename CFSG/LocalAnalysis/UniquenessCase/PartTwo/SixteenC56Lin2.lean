@@ -31,26 +31,6 @@ private def linSub (S : OmegaModel W) : Subgroup (MulAut W) where
     rw [hg' c (g.symm w)]
     simp
 
-private theorem eq_of_smul_eq_smul {a b : S.K} (h : ∀ w : W, S.smul a w = S.smul b w) :
-    a = b := by
-  have h1 := congrFun (congrArg S.vec (h (S.ofVec (Pi.single (Sum.inl 0) 1)))) (Sum.inl 0)
-  simpa [S.vec_smul, S.vec_ofVec] using h1
-
-private theorem twist_mul_self_eq_one {g : MulAut W} {σ : S.K ≃+* S.K}
-    (hg : ∀ (c : S.K) (w : W), g (S.smul c w) = S.smul (σ c) (g w)) (hg2 : g * g = 1) :
-    σ * σ = 1 := by
-  ext c
-  change σ (σ c) = c
-  apply eq_of_smul_eq_smul S
-  intro w
-  have h1 : g (g (S.smul c w)) = S.smul (σ (σ c)) w := by
-    rw [hg c w, hg (σ c) (g w)]
-    congr 1
-    rw [← MulAut.mul_apply, hg2, MulAut.one_apply]
-  have h2 : g (g (S.smul c w)) = S.smul c w := by
-    rw [← MulAut.mul_apply, hg2, MulAut.one_apply]
-  rw [← h1, h2]
-
 theorem linear_of_mem_aSet_two {X : Subgroup (MulAut W)}
     (hX : X ≤ Subgroup.normalizer (S.omega : Set (MulAut W)))
     {A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet 2 X) :

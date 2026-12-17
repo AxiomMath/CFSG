@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.ThmOne.ThreeTwoThree
 public import CFSG.CGT.PushingUpLit.ThmOne.ThreeOneP
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,23 +12,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUp CFSG.CGT.PushingUpLit
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem ThreeTen.conj_self_eq_of_centralizes {U : Subgroup G} {g u : G}
-    (hg : g ∈ Subgroup.centralizer (U : Set G)) (hu : u ∈ U) : g * u * g⁻¹ = u := by
-  rw [← Subgroup.mem_centralizer_iff.mp hg u hu, mul_inv_cancel_right]
-
-omit [Finite G] in
-theorem ThreeTen.mem_centralizer_conj_of_normalizes {U : Subgroup G} {g t : G}
-    (hg : g ∈ Subgroup.normalizer (U : Set G)) (ht : t ∈ Subgroup.centralizer (U : Set G)) :
-    g * t * g⁻¹ ∈ Subgroup.centralizer (U : Set G) := by
-  refine Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
-  have hu' : g⁻¹ * u * g ∈ U := by
-    simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hg) u).mp hu
-  have h := Subgroup.mem_centralizer_iff.mp ht _ hu'
-  calc u * (g * t * g⁻¹) = g * ((g⁻¹ * u * g) * t) * g⁻¹ := by group
-    _ = g * (t * (g⁻¹ * u * g)) * g⁻¹ := by rw [h]
-    _ = g * t * g⁻¹ * u := by group
 
 theorem ThreeTen.le_of_isSylowOf_of_normalizes_two {T N P : Subgroup G} (hT : IsSylowOf 2 T N)
     (hP : IsPGroup 2 ↥P) (hPN : P ≤ N) (hTP : T ≤ Subgroup.normalizer (P : Set G)) : P ≤ T :=
@@ -44,13 +28,13 @@ omit [Finite G] in
     refine ⟨mul_mem hg hh, fun q hq => ?_⟩
     have e : g * h * q * (g * h)⁻¹ * q⁻¹ =
         g * (h * q * h⁻¹ * q⁻¹) * g⁻¹ * (g * q * g⁻¹ * q⁻¹) := by group
-    rw [e, ThreeTen.conj_self_eq_of_centralizes (Subgroup.mem_inf.mp hg).2 (hhq q hq)]
+    rw [e, conj_self_eq_of_centralizes (Subgroup.mem_inf.mp hg).2 (hhq q hq)]
     exact mul_mem (hhq q hq) (hgq q hq)
   inv_mem' := by
     rintro g ⟨hg, hgq⟩
     refine ⟨inv_mem hg, fun q hq => ?_⟩
     have e : g⁻¹ * q * g⁻¹⁻¹ * q⁻¹ = g⁻¹ * (g * q * g⁻¹ * q⁻¹)⁻¹ * g⁻¹⁻¹ := by group
-    rw [e, ThreeTen.conj_self_eq_of_centralizes (inv_mem (Subgroup.mem_inf.mp hg).2)
+    rw [e, conj_self_eq_of_centralizes (inv_mem (Subgroup.mem_inf.mp hg).2)
       (inv_mem (hgq q hq))]
     exact inv_mem (hgq q hq)
 
@@ -66,12 +50,12 @@ theorem ThreeTen.isPGroup_oTwoStab {M U : Subgroup G} (hMc : IsCharacteristicP 2
       calc g * g * q * (g * g)⁻¹ = g * (g * q * g⁻¹) * g⁻¹ := by group
         _ = g * (c * q) * g⁻¹ := by rw [hcq]
         _ = (g * c * g⁻¹) * (g * q * g⁻¹) := by group
-        _ = c * (c * q) := by rw [ThreeTen.conj_self_eq_of_centralizes hgC hc, hcq]
+        _ = c * (c * q) := by rw [conj_self_eq_of_centralizes hgC hc, hcq]
         _ = c ^ 2 * q := by rw [pow_two, mul_assoc]
         _ = q := by rw [hU c hc, one_mul]
     calc q * (g * g) = (g * g * q * (g * g)⁻¹) * (g * g) := by rw [h3]
       _ = g * g * q := by group
-  obtain ⟨k, hk⟩ := isPGroup_oTwoIn M ⟨_, hsq⟩
+  obtain ⟨k, hk⟩ := SixThree.isPGroup_oTwoIn M ⟨_, hsq⟩
   refine ⟨k + 1, Subtype.ext ?_⟩
   have h2 : (g * g) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   rw [← pow_two] at h2
@@ -84,7 +68,7 @@ theorem ThreeTen.mem_normalizer_oTwoStab {M U : Subgroup G} {g : G} (hgM : g ∈
   obtain ⟨htMC, htq⟩ := ht
   obtain ⟨htM, htC⟩ := Subgroup.mem_inf.mp htMC
   refine ⟨Subgroup.mem_inf.mpr ⟨M.mul_mem (M.mul_mem hgM htM) (M.inv_mem hgM),
-    ThreeTen.mem_centralizer_conj_of_normalizes hgU htC⟩, fun q hq => ?_⟩
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hgU htC⟩, fun q hq => ?_⟩
   have hq' : g⁻¹ * q * g ∈ oTwoIn M := by
     simpa using conj_mem_oTwoIn (Subgroup.le_normalizer (M.inv_mem hgM)) hq
   have e : g * t * g⁻¹ * q * (g * t * g⁻¹)⁻¹ * q⁻¹ =
@@ -143,7 +127,7 @@ theorem ThreeTen.mem_normalizer_inf_centralizer_blockU {M U : Subgroup G} {g : G
     g ∈ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (U : Set G) : Subgroup G) : Set G) :=
   Subgroup.mem_normalizer_fintype fun _ hk => Subgroup.mem_inf.mpr
     ⟨M.mul_mem (M.mul_mem hgM (Subgroup.mem_inf.mp hk).1) (M.inv_mem hgM),
-      ThreeTen.mem_centralizer_conj_of_normalizes hgU (Subgroup.mem_inf.mp hk).2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hgU (Subgroup.mem_inf.mp hk).2⟩
 
 theorem normalizer_normalClosureIn_le_of_threeOne {X M W : Subgroup G}
     (h31 : maximalTwoLocalsContaining

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1517StepsProofTools
 public import CFSG.RankThree.PartTwo.Sec15.Item1517StepsProofTorus
 public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 import CFSG.RankThree.PartTwo.Sec16.Item163Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -23,7 +25,7 @@ theorem isElemAbelian_card_aBar {A : Subgroup G} {c : G} {L Y : Subgroup G}
       Nat.card ((A.subgroupOf L).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L))) = 9 := by
   obtain ⟨-, h9, -⟩ := point_facts h hctx
   exact ⟨CFSG.SectionRank.isElemAbelian_map
-      (isElemAbelian_subgroupOf h.toSec13Data.isElemAbelian L) _,
+      (Open.IsElemAbelian.subgroupOf h.toSec13Data.isElemAbelian L) _,
     by rw [card_map_mk_subgroupOf h.toSec13Data.isElemAbelian, h9]⟩
 
 theorem le_normalizer_map_comap {A : Subgroup G} {c : G} {L Y : Subgroup G}
@@ -57,7 +59,7 @@ theorem mem_scriptQ_of_le_L (h142 : Concl142R) {A : Subgroup G} {c : G} {L : Sub
     (hAQ : A ≤ Subgroup.normalizer (Q : Set G)) : Q ∈ scriptQ A (lB A) :=
   Sec16.mem_scriptQ_of_concl142 (h142 G A c L h) h.toSec13Data.zpowers_mem_omegaA
     ⟨hQL.trans (h.toSec13Data.le_centralizer.trans
-      (centralizer_singleton_le_normalizer_zpowers c)),
+      (ggCentralizer_le_normalizer_zpowers c)),
       (isPiSubgroup_piCompl_iff Nat.prime_three Q).mpr hQ3, hAQ⟩
 
 theorem le_sSup_of_gen {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Sec15R G A c L)
@@ -77,7 +79,7 @@ theorem le_sSup_of_gen {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Sec15R G
     refine ⟨Subgroup.map_subtype_le _, ?_, le_normalizer_map_comap h hctx hQb.2.2⟩
     rw [isPiSubgroup_piCompl_iff Nat.prime_three,
       Subgroup.card_map_of_injective L.subtype_injective]
-    refine not_three_dvd_card_comap π
+    refine not_dvd_card_comap π
       ((isPiSubgroup_piCompl_iff Nat.prime_three _).mp hQb.2.1) ?_
     rw [hπ, QuotientGroup.ker_mk']
     exact hθ3

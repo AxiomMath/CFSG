@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75L22
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Quot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Frame
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -141,7 +143,7 @@ theorem Cfg2.exists_comm [E.Normal] (hS : IsPGroup 2 S) (h : Cfg2 S E F z) (U : 
     have : (f : S) = 1 := h.hFK f f.2 (fun e he => (Subgroup.mem_centralizer_iff.mp hfK e he).symm)
     exact Subtype.ext this
   have hFbar : Nat.card (F.map π) = 4 := by
-    have h1 := card_eq_ker_mul_range ψ
+    have h1 := u42_card_eq_ker_mul_range ψ
     rw [hψker, Subgroup.card_bot, one_mul, h.hF4] at h1
     have h2 : ψ.range = F.map π := by
       rw [hψ, MonoidHom.range_comp, Subgroup.range_subtype]

@@ -19,7 +19,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.M22Std in
-theorem certificate24784 : a6CentCheck = true := CertificateChecks.Batch24784.a6CentCheck_0
-
 end Certificates

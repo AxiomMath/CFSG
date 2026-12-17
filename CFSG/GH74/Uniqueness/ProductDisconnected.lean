@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Elements
 public import CFSG.GH74.Uniqueness.Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -144,7 +145,7 @@ omit [Finite X] in
 theorem IsProductDisconnected.zN_eq_empty (h : IsProductDisconnected Z M) {N : Subgroup X}
     (hN : N.Normal) (hNM : N ≤ M) : Z ∩ (N : Set X) = ∅ := by
   by_contra hne
-  obtain ⟨z, hz, hzN⟩ := Set.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨z, hz, hzN⟩ := Set.ne_empty_iff_nonempty.mp hne
   refine h.1 (eq_top_iff.mpr fun g _ => ?_)
   refine h.mem_of_conj_mem hz (hNM hzN) (g := g) ?_
   have := hN.conj_mem z hzN g⁻¹
@@ -237,25 +238,6 @@ theorem IsProductDisconnected.exists_conj_mem (hZ : IsInvariantInvolutionSet Z)
   have hmem : (c⁻¹)⁻¹ * z * c⁻¹ ∈ M := by rw [inv_inv, hc]; exact hyM
   exact ⟨c⁻¹, h.mem_of_conj_mem hz hzM hmem, by rw [inv_inv, hc]⟩
 
-omit [Finite X] in
-theorem mem_normalizer_zpowers_of_conj_mem {g x : X} (h₁ : g * x * g⁻¹ ∈ Subgroup.zpowers x)
-    (h₂ : g⁻¹ * x * g ∈ Subgroup.zpowers x) : g ∈ normalizer (Subgroup.zpowers x : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h₁ k
-  · intro ha
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp ha
-    have h1 : a = g⁻¹ * x ^ k * g := by rw [hk]; group
-    have h2 : g⁻¹ * x ^ k * g = (g⁻¹ * x * g) ^ k := by
-      have := conj_zpow (a := g⁻¹) (b := x) (i := k)
-      simpa using this.symm
-    rw [h1, h2]
-    exact Subgroup.zpow_mem _ h₂ k
-
 theorem IsProductDisconnected.eq_of_mul_mem_centralizer (hZ : IsInvariantInvolutionSet Z)
     (h : IsProductDisconnected Z M) {z s t : X} (hz : z ∈ Z) (hzM : z ∈ M) (hs : s ∈ Z)
     (ht : t ∈ Z) (htM : t ∉ M) (hst : s * t ∈ centralizer ({z} : Set X)) :
@@ -280,13 +262,13 @@ theorem IsProductDisconnected.eq_of_mul_mem_centralizer (hZ : IsInvariantInvolut
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     rw [← conj_zpow, htx, inv_zpow]
   have hzN : z ∈ normalizer (Subgroup.zpowers x : Set X) := by
-    apply mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers_of_conj614
     · have : z * x * z⁻¹ = x := by rw [← hzx]; group
       rw [this]; exact Subgroup.mem_zpowers x
     · have : z⁻¹ * x * z = x := by rw [mul_assoc, hzx]; group
       rw [this]; exact Subgroup.mem_zpowers x
   have htN : t ∈ normalizer (Subgroup.zpowers x : Set X) := by
-    apply mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers_of_conj614
     · rw [htx]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers x)
     · have : t⁻¹ * x * t = x⁻¹ := by rw [ti]; rw [ti] at htx; exact htx
       rw [this]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers x)

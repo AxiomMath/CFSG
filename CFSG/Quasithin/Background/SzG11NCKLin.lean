@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SzG11NCGalois
 public import CFSG.Quasithin.Background.G10Basic
 public import CFSG.Quasithin.Background.G11Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,8 +23,8 @@ theorem klin_card_le_four
   classical
   have : Nontrivial V := ⟨⟨v₁, 0, hyp.point⟩⟩
   have h2E : (2 : E) = 0 := by
-    apply smul_left_inj_of_ne_zero hyp.point
-    rw [two_smul, zmod_two_add_self, zero_smul]
+    apply coeff_eq_of_smul_eq hyp.point
+    rw [two_smul, add_self_V, zero_smul]
   obtain ⟨ω, hω0, hω1, hωsq, hcases⟩ := E4_cases hE h2E
   let ωLin : V →ₗ[ZMod 2] V :=
     (AddMonoidHom.mk' (fun v : V => ω • v) (fun a b => smul_add ω a b)).toZModLinearMap 2
@@ -55,7 +58,7 @@ theorem klin_card_le_four
       rw [Submodule.mem_span_singleton] at h
       obtain ⟨c, hc⟩ := h
       have hc' := congrArg Subtype.val hc
-      rcases zmod_two_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · apply hu0
         simpa using hc'.symm
       · apply hu1
@@ -67,7 +70,7 @@ theorem klin_card_le_four
       rw [hf2, Submodule.mem_bot] at this
       exact this
     have hfu : f ⟨u, hu⟩ = 1 := by
-      rcases zmod_two_cases (f ⟨u, hu⟩) with h | h
+      rcases zmod2_cases (f ⟨u, hu⟩) with h | h
       · exact absurd h hf1
       · exact h
     obtain ⟨x, hxX, hx⟩ := hyp.transvection_full f hf0
@@ -79,7 +82,7 @@ theorem klin_card_le_four
     rw [e2, e1, smul_add] at e3
     have e4 : (f ⟨κ • u, hκu⟩) • v₁ = κ • v₁ := add_left_cancel e3
     have e5 : κ • v₁ = 0 ∨ κ • v₁ = v₁ := by
-      rcases zmod_two_cases (f ⟨κ • u, hκu⟩) with h | h
+      rcases zmod2_cases (f ⟨κ • u, hκu⟩) with h | h
       · left; rw [← e4, h, zero_smul]
       · right; rw [← e4, h, one_smul]
     rcases eq_zero_or_one_of_smul_eq hyp.point e5 with h | h
@@ -104,7 +107,7 @@ theorem klin_card_le_four
       have hne0 : ω • v₁ ≠ 0 := smul_ne_zero hω0 hyp.point
       have hne1 : ω • v₁ ≠ v₁ := by
         intro h
-        exact hω1 (smul_left_inj_of_ne_zero hyp.point (h.trans (one_smul E v₁).symm))
+        exact hω1 (coeff_eq_of_smul_eq hyp.point (h.trans (one_smul E v₁).symm))
       exact hstar (ω • v₁) h1 hne0 hne1 ω hω0 hω1 h2
     · exact hstar (x y - y) (hsW y hy) hs0 hsv ω hω0 hω1 (hsκ ω)
   have hVcard : Nat.card V = 2 ^ Module.finrank (ZMod 2) V := by

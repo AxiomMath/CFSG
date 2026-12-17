@@ -413,12 +413,6 @@ theorem dualAnn_map (a : MulAut V) (U : Subgroup V) :
     rw [MulAut.inv_apply_self]
     exact hg u hu
 
-omit [Finite V] in
-theorem isPGroup_two_subgroup (S : Subgroup V) : IsPGroup 2 ↥S := fun x => ⟨1, by
-  apply Subtype.ext
-  have := hV (x : V)
-  simpa using this⟩
-
 theorem qOf_dualSub_le_two (A : Subgroup (MulAut V)) (hne : A ≠ ⊥) (hel : IsElemAbelian2 A)
     (hq : IsQuadratic A) (hdim : Nat.card (commV A) ≤ Nat.card A ^ 2) :
     qOf (dualSub A) ≤ ((2 : ℚ) : WithTop ℚ) := by
@@ -445,7 +439,7 @@ theorem qOf_dualSub_le_two (A : Subgroup (MulAut V)) (hne : A ≠ ⊥) (hel : Is
     unfold rk
     rw [card_dualSub hV]
   obtain ⟨m, hm⟩ := (IsElemAbelian2.isPGroup hel).exists_card_eq
-  obtain ⟨k, hk⟩ := (isPGroup_two_subgroup hV (commV A)).exists_card_eq
+  obtain ⟨k, hk⟩ := (H47W.isPGroup_two_sub hV (commV A)).exists_card_eq
   have hrkA : rk ↥A = m := by
     unfold rk
     rw [hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
@@ -467,4 +461,18 @@ theorem qOf_dualSub_le_two (A : Subgroup (MulAut V)) (hne : A ≠ ⊥) (hel : Is
 end Finite2
 
 end Dual
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {V : Type*} [CommGroup V] [Finite V]
+
+omit [Finite V] in
+public theorem _root_.CFSG.Quasithin.EmptyFaithfulMultiple.dualGrp_sq_eq_one (f : DualGrp V) : f ^ 2 = 1 := by
+  refine DualGrp.ext fun v => ?_
+  have h : ∀ x : Multiplicative (ZMod 2), x * x = 1 := by decide
+  rw [pow_two]
+  exact h (f v)
+
 end CFSG.Quasithin

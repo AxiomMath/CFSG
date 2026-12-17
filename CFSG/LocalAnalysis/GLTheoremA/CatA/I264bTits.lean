@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bFacts
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.RankThree.PartOne.KF.ClsTits
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemTitsLocal
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -46,7 +47,7 @@ theorem localRank_titsD_le_one {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
       · exact absurd hp (by norm_num)
     exact CFSG.RankThree.PartOne.KFU.localRank_le_one_of_not_sq_dvd (G := titsD) hp (by
       rw [card_titsD]
-      exact CFSG.RankThree.PartOne.KFU.not_sq_dvd_card_titsD hp hp7)
+      exact not_sq_dvd_card_tits hp hp7)
 
 theorem rankBound_titsD_three :
     ∀ E T : Subgroup titsD, IsElemAbelian 3 E → IsPGroup 2 T → T ≠ ⊥ →
@@ -64,7 +65,7 @@ theorem rankBound_titsD_three :
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hd
     omega
   exact hT (CFSG.RankThree.PartTwo.Sec4.Item434RemTits.eq_bot_of_le_normalizer
-    (isElemAbelian_mono hE hPE) (by rw [hP9]; norm_num) hW3 (hPE.trans hET))
+    (MovingAround.l1110_isElemAbelian_of_le hE hPE) (by rw [hP9]; norm_num) hW3 (hPE.trans hET))
 
 theorem kDescFam_tits (p : ℕ) : KDescFam p fTits := by
   intro hp hp2 Y _ _ K B h hc hcB

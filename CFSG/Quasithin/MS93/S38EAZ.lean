@@ -126,7 +126,7 @@ theorem four_le_relIndex_of_isHatA6U (h : PUHyp M T L) (hX : IsHatA6U M T L) {t 
   have hH := S38H.HatMod.of_tripleA6Six IntMod.sq_eq_one h6
   have : Finite (IntMod (Uq M T L) hU) := hH.finite
   obtain ⟨zH, hcen, h3, hfp⟩ := hH.exists_z
-  have htN : t ∈ Subgroup.normalizer (Uq M T L : Set G) := S38H.le_normalizer_Uq_T h htT
+  have htN : t ∈ Subgroup.normalizer (Uq M T L : Set G) := S36.T_le_normalizer_Uq h htT
   set x := convI hU ⟨t, htN⟩ with hx
   have hx1 : x ≠ 1 := fun h1 =>
     htO (S38H.mem_pCoreOf_of_mem_centralizer h htT ((convI_eq_one_iff hU _).mp h1))

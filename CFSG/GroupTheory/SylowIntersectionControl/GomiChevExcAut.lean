@@ -94,7 +94,7 @@ theorem GomiExcAutFixed.of_mulEquiv {K K' : Type} [Group K] [Group K'] [Finite K
   intro hbot
   have hmapC : (pCoreOf 2 (β.toMonoidHom.eqLocus (MonoidHom.id K))).map
       e.toMonoidHom = ⊥ := by
-    rw [← pCoreOf_map_of_injective 2 e.toMonoidHom e.injective, hC, hbot]
+    rw [← LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 e.toMonoidHom e.injective, hC, hbot]
   exact hp ((Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 hmapC)
 
 end CFSG.GroupTheory

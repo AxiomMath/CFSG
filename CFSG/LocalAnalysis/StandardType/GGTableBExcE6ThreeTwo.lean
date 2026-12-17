@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeBstar
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,22 +16,6 @@ section Two
 
 variable {K : Type} [Field K]
 
-theorem eq_one_of_card_two (hK : Nat.card K = 2) (u : Kˣ) : u = 1 := by
-  have h1 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  have : Subsingleton Kˣ := (Nat.card_eq_one_iff_unique.mp h1).1
-  exact Subsingleton.elim u 1
-
-theorem ringEquiv_eq_refl_of_card_two (hK : Nat.card K = 2) (σ : K ≃+* K) :
-    σ = RingEquiv.refl K := by
-  ext x
-  by_cases hx : x = 0
-  · rw [hx, map_zero]
-    rfl
-  · have h1 := eq_one_of_card_two hK (Units.mk0 x hx)
-    have hx1 : x = 1 := by simpa using congrArg Units.val h1
-    rw [hx1, map_one]
-    rfl
-
 end Two
 
 section Aut
@@ -43,7 +28,7 @@ theorem recipeID_subset_inn_E6_two (hK : Nat.card K = 2) :
     RecipeID .E6 K ⊆
       Set.range (MulAut.conj : RecipeGroup .E6 K →* MulAut (RecipeGroup .E6 K)) :=
   idImage_subset_inn_of_top .E6 K (eq_top_iff.mpr fun a _ => by
-    rw [show a = 1 from funext fun i => eq_one_of_card_two hK (a i)]
+    rw [show a = 1 from funext fun i => units_eq_one_of_card_eq_two hK (a i)]
     exact one_mem _)
 
 theorem isElemAbelian_le_inn_of_card_two (hK : Nat.card K = 2)
@@ -125,7 +110,7 @@ theorem card_torusGroup_E6_two (hK : Nat.card K = 2) : Nat.card (torusGroup .E6 
     rw [eq_bot_iff, torusGroup, Subgroup.closure_le]
     rintro _ ⟨⟨i, t⟩, rfl⟩
     show torusElt Tag.E6 K i t ∈ (⊥ : Subgroup (ModGL Tag.E6 K))
-    rw [show t = 1 from eq_one_of_card_two hK t, torusElt_one]
+    rw [show t = 1 from units_eq_one_of_card_eq_two hK t, torusElt_one]
     exact one_mem _
   rw [h, Subgroup.card_bot]
 
@@ -141,7 +126,7 @@ theorem card_le_of_isElemAbelian_E6_two (hK : Nat.card K = 2)
   have := Fact.mk Nat.prime_three
   have : Finite (adjointGroup .E6 K) := generated_group_finite .E6 K
   have h7 := not_pow_seven_dvd_E6_two hK
-  have hE3 := TableB.isPGroup_of_isElemAbelian hE
+  have hE3 := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hE3
   by_contra hlt
   push Not at hlt

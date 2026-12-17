@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.StandardType.GGWeylNoEichlerBCDAux
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBCCoord
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTransport
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBCZ1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_5
 
 public section
 
@@ -145,44 +150,10 @@ private lemma ggBCDE_coroot_chain {n : ℕ} (i : Fin n) (hi : (i : ℕ) + 1 < n)
       have hj2 : (j : ℕ) ≠ (i : ℕ) + 1 := fun h => h2 (Fin.ext h)
       simp [ggBCCoroot, hi, h1, h2, hj1, hj2]
 
-private lemma ggBCDE_coroot_last {n : ℕ} (i : Fin n) (hi : ¬ (i : ℕ) + 1 < n)
-    (ε : ZMod 3) : ggBCCoroot n ε i = (Pi.single i ε : GGBCV n) := by
-  funext j
-  rw [ggBCCoroot, ite_eq_right hi]
-  by_cases hj : (j : ℕ) + 1 = n
-  · rw [ite_eq_left hj]
-    have hji : j = i := Fin.ext (by omega)
-    subst j
-    rw [Pi.single_eq_same]
-  · rw [ite_eq_right hj]
-    rw [Pi.single_eq_of_ne]
-    intro hh
-    exact hj (by rw [hh]; omega)
-
-private lemma ggBCDE_dot_single {n : ℕ} (a : Fin n) (x : ZMod 3) (v : GGBCV n) :
-    (Pi.single a x : GGBCV n) ⬝ᵥ v = x * v a := by
-  simp only [dotProduct]
-  rw [Finset.sum_eq_single a]
-  · simp [Pi.single_eq_same]
-  · intro b _ hb
-    rw [Pi.single_eq_of_ne hb]
-    simp
-  · intro h
-    exact absurd (Finset.mem_univ _) h
-
-private lemma ggBCDE_norm_sub_single {n : ℕ} (a b : Fin n) (hab : a ≠ b) :
-    ((Pi.single a (1 : ZMod 3) - Pi.single b (1 : ZMod 3) : GGBCV n) ⬝ᵥ
-      (Pi.single a 1 - Pi.single b 1)) = 2 := by
-  rw [sub_dotProduct, dotProduct_sub, dotProduct_sub, ggBCDE_dot_single,
-    ggBCDE_dot_single, ggBCDE_dot_single, ggBCDE_dot_single,
-    Pi.single_eq_same, Pi.single_eq_of_ne hab, Pi.single_eq_of_ne (Ne.symm hab),
-    Pi.single_eq_same]
-  norm_num
-
 private lemma ggBCDE_norm_smul_single {n : ℕ} (a : Fin n) (ε : ZMod 3)
     (hε : ε = 1 ∨ ε = -1) :
     (Pi.single a ε : GGBCV n) ⬝ᵥ Pi.single a ε = 1 := by
-  rw [ggBCDE_dot_single, Pi.single_eq_same]
+  rw [dot_single, Pi.single_eq_same]
   rcases hε with rfl | rfl <;> norm_num
 
 private lemma ggBCDE_wt_single_ne {n : ℕ} (a : Fin n) {x : ZMod 3} (hx : x ≠ 0) :
@@ -199,12 +170,8 @@ private lemma ggBCDE_wt_single_ne {n : ℕ} (a : Fin n) {x : ZMod 3} (hx : x ≠
       exact ⟨Finset.mem_univ _, by simpa using hx⟩
   rw [hset, Finset.card_singleton]
 
-private lemma ggBCDE_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
-private lemma ggBCDE_one_ne_zero : (1 : ZMod 3) ≠ 0 := by decide
-
 private lemma ggBCDE_two_div_two : (2 / 2 : ZMod 3) = 1 :=
-  div_self ggBCDE_two_ne_zero
+  div_self two_ne_zero_z3
 
 private lemma ggBCDE_inv_eq (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) : ε⁻¹ = ε := by
   apply inv_eq_of_mul_eq_one_right
@@ -213,8 +180,6 @@ private lemma ggBCDE_inv_eq (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) : ε⁻¹ =
 private lemma ggBCDE_two_div_eq (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) :
     (2 / ε : ZMod 3) = 2 * ε := by
   rw [div_eq_mul_inv, ggBCDE_inv_eq ε hε]
-
-private lemma ggBCDE_neg_one_ne_zero : (-1 : ZMod 3) ≠ 0 := by norm_num
 
 private lemma ggBCDE_sum_ggBCRootFun_last' {n : ℕ} (hn : 1 ≤ n) (ε : ZMod 3)
     (i : Fin n) (hi : ¬ (i : ℕ) + 1 < n) (x : GGBCV n) :
@@ -238,7 +203,7 @@ private lemma ggBCDE_coroot_mem_roots {n : ℕ} (i : Fin n) {ε : ZMod 3} (hε :
         omega)
     rw [ggBCRoots, Set.mem_ofPred_eq, hwt]
     omega
-  · rw [ggBCDE_coroot_last i hi ε]
+  · rw [coroot_last i hi ε]
     have hwt : ggBCWt (Pi.single i ε : GGBCV n) = 1 := ggBCDE_wt_single_ne i hε
     rw [ggBCRoots, Set.mem_ofPred_eq, hwt]
     omega
@@ -347,20 +312,20 @@ private theorem ggBCDE_rho_BC {n : ℕ} (hn : 3 ≤ n)
     intro i
     by_cases hi : (i : ℕ) + 1 < n
     · rw [ggBCDE_coroot_chain i hi ε,
-        ggBCDE_norm_sub_single i ⟨(i : ℕ) + 1, hi⟩ (by
+        ggQ2x_sub_single_norm i ⟨(i : ℕ) + 1, hi⟩ (by
           intro h
           have := congrArg Fin.val h
           dsimp only at this
           omega)]
-      exact ggBCDE_two_ne_zero
-    · rw [ggBCDE_coroot_last i hi ε, ggBCDE_norm_smul_single i ε hε]
-      exact ggBCDE_one_ne_zero
+      exact two_ne_zero_z3
+    · rw [coroot_last i hi ε, ggBCDE_norm_smul_single i ε hε]
+      exact zmod3_one_ne_zero
   have hsimple : ∀ i : Fin n,
       ggLinConj τ (D'.simpleRefl i) = ggBCRefl (ggBCCoroot n ε i) (hc i) := by
     intro i
     ext w
     have hw : w = τ (τ.symm w) := by rw [LinearEquiv.apply_symm_apply]
-    rw [hw, ggLinConj_apply]
+    rw [hw, ggQ2xT_apply]
     simp only [LinearEquiv.symm_apply_apply]
     have hsr : D'.simpleRefl i (τ.symm w) =
         τ.symm w - D'.root i (τ.symm w) • D'.coroot i := by
@@ -380,10 +345,10 @@ private theorem ggBCDE_rho_BC {n : ℕ} (hn : 3 ≤ n)
       · have hdot : (Pi.single i (1 : ZMod 3) - Pi.single ⟨(i : ℕ) + 1, hi⟩ 1 : GGBCV n) ⬝ᵥ
             (τ (τ.symm w)) =
             (τ (τ.symm w)) i - (τ (τ.symm w)) ⟨(i : ℕ) + 1, hi⟩ := by
-          rw [sub_dotProduct, ggBCDE_dot_single, ggBCDE_dot_single]
+          rw [sub_dotProduct, dot_single, dot_single]
           ring
         rw [ggBCDE_sum_ggBCRootFun_chain n ε i hi, ggBCDE_coroot_chain i hi ε, hdot,
-          ggBCDE_norm_sub_single i ⟨(i : ℕ) + 1, hi⟩ (by
+          ggQ2x_sub_single_norm i ⟨(i : ℕ) + 1, hi⟩ (by
             intro h
             have := congrArg Fin.val h
             dsimp only at this
@@ -392,17 +357,17 @@ private theorem ggBCDE_rho_BC {n : ℕ} (hn : 3 ≤ n)
         ring
       · have hdot : (Pi.single i ε : GGBCV n) ⬝ᵥ (τ (τ.symm w)) =
             ε * (τ (τ.symm w)) i := by
-          rw [ggBCDE_dot_single]
-        rw [ggBCDE_sum_ggBCRootFun_last' hn1 ε i hi, ggBCDE_coroot_last i hi ε,
+          rw [dot_single]
+        rw [ggBCDE_sum_ggBCRootFun_last' hn1 ε i hi, coroot_last i hi ε,
           hdot, ggBCDE_norm_smul_single i ε hε, ggBCDE_two_div_eq ε hε]
         ring
     rw [hcoef]
   have hε0 : ε ≠ 0 := by
     rcases hε with h | h
     · rw [h]
-      exact ggBCDE_one_ne_zero
+      exact zmod3_one_ne_zero
     · rw [h]
-      exact ggBCDE_neg_one_ne_zero
+      exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero
   have hgenmem : ∀ i : Fin n, ggLinConj τ (D'.simpleRefl i) ∈ ggBCW n := by
     intro i
     rw [hsimple i]

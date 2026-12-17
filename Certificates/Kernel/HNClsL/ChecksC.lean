@@ -186,8 +186,6 @@ theorem pmC_length : SC.PM.length = 13 := by decide +kernel
 @[expose, reducible] noncomputable def GWU : Nat → Nat :=
   gRng CFSG.KC.LL.HN.mm CFSG.KD.OrdHN.ONE lt poolC 3 10 SC.GL
 
-theorem gAl : alphOK CFSG.KC.LL.HN.mm CFSG.KD.OrdHN.ONE lt = true := by quickRfl
-
 theorem gOk : allL (allL okC) poolC = true := by quickRfl
 
 @[expose, reducible] noncomputable def FA : Nat → Nat := nthD CFSG.KD.OrdHN.ONE SC.PM

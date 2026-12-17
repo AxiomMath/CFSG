@@ -28,20 +28,6 @@ variable {G : Type} [Group G] [Finite G]
       ∀ S : Subgroup X, IsSylowTwoOf S ⊤ →
         1 ≤ CFSG.Open.pRank p (⊤ : Subgroup (Subgroup.normalizerQuotient S))
 
-theorem uc2_17_36a_exists_prime_gt_three {n : ℕ} (hn : 2 ≤ n) (hn3 : n ≠ 3) :
-    ∃ p : ℕ, p.Prime ∧ 3 < p ∧ p ∣ 2 ^ n + 1 := by
-  have h2n : 2 ≤ 2 * n := by omega
-  have h6 : 2 * n ≠ 6 := by omega
-  obtain ⟨p, hp⟩ := CFSG.Timmesfeld.exists_isPrimitivePrimeDivisor (k := 2 * n) h2n h6
-  have hp3 : 3 < p := hp.three_lt_of_two_lt (by omega)
-  have hnotdvd : ¬ 2 * n ∣ n := by
-    intro h
-    have := Nat.le_of_dvd (by omega) h
-    omega
-  have hdvd : p ∣ 2 ^ n + 1 :=
-    (hp.dvd_add_one_iff (k := 2 * n) (by omega) n).2 ⟨dvd_rfl, hnotdvd⟩
-  exact ⟨p, hp.prime, hp3, hdvd⟩
-
 theorem exists_elemAbelian_sq_lift_of_isSU3 {L : Subgroup G} {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (h : 2 ≤ CFSG.Open.pRank q (⊤ : Subgroup (Bar2 L))) :
     ∃ E : Subgroup G, E ≤ L ∧ CFSG.Open.IsElemAbelian q E ∧
@@ -61,6 +47,6 @@ theorem exists_elemAbelian_sq_lift_of_isSU3 {L : Subgroup G} {q : ℕ} (hq : q.P
   refine ⟨Q.map L.subtype, Subgroup.map_subtype_le Q, ?_, m, by rw [hm]; exact h, ?_⟩
   · exact (isElemAbelian_of_disjoint_ker π Q hQdisj (by rw [hQmap]; exact hEbel)).map _
   · rw [Subgroup.card_map_of_injective L.subtype_injective,
-      ← card_map_of_disjoint_ker π Q hQdisj, hQmap, hEbcard']
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap, hEbcard']
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17

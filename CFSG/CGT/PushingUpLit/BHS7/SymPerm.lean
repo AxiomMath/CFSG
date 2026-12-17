@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS7.OmegaMaxSwapCore
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -17,8 +19,8 @@ theorem even_card_of_invariant {T' : Set (Equiv.Perm (Fin n))} (hs : ∀ t ∈ T
     (hΩ : ∀ t ∈ T', ∀ x, t x ∈ Ω ↔ x ∈ Ω) (hcΩ : c ∉ Ω) : Even Ω.card := by
   classical
   have hfin : T'.Finite := Set.toFinite T'
-  set Pr : Finset (Equiv.Perm (Fin n)) := hfin.toFinset.filter fun t => t.support ⊆ Ω with hPr
-  have hΩeq : Ω = Pr.biUnion Equiv.Perm.support := by
+  set Pr : Finset (Equiv.Perm (Fin n)) := hfin.toFinset.filter fun t => t.supportFinset ⊆ Ω with hPr
+  have hΩeq : Ω = Pr.biUnion Equiv.Perm.supportFinset := by
     ext x
     simp only [Finset.mem_biUnion]
     constructor
@@ -29,12 +31,12 @@ theorem even_card_of_invariant {T' : Set (Equiv.Perm (Fin n))} (hs : ∀ t ∈ T
         push Not at hall
         exact hxc (huniq x hall)
       obtain ⟨t, ht, htx⟩ := hmov
-      refine ⟨t, ?_, Equiv.Perm.mem_support.2 htx⟩
+      refine ⟨t, ?_, Equiv.Perm.mem_supportFinset_iff.2 htx⟩
       rw [hPr, Finset.mem_filter]
       refine ⟨hfin.mem_toFinset.2 ht, fun y hy => ?_⟩
-      have e1 : t = Equiv.swap x (t x) := eq_swap_of_isSwap_apply_ne (hs t ht) htx
-      have hsupp : t.support = {x, t x} := by
-        have := Equiv.Perm.support_swap htx.symm
+      have e1 : t = Equiv.swap x (t x) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t ht) htx
+      have hsupp : t.supportFinset = {x, t x} := by
+        have := Equiv.Perm.supportFinset_swap htx.symm
         rw [← e1] at this
         exact this
       rw [hsupp] at hy
@@ -44,7 +46,7 @@ theorem even_card_of_invariant {T' : Set (Equiv.Perm (Fin n))} (hs : ∀ t ∈ T
       · exact (hΩ t ht x).2 hx
     · rintro ⟨t, ht, hx⟩
       exact (Finset.mem_filter.1 ht).2 hx
-  have hd : (↑Pr : Set (Equiv.Perm (Fin n))).PairwiseDisjoint Equiv.Perm.support := by
+  have hd : (↑Pr : Set (Equiv.Perm (Fin n))).PairwiseDisjoint Equiv.Perm.supportFinset := by
     intro t ht t' ht' hne
     have ht1 := hfin.mem_toFinset.1 (Finset.mem_filter.1 ht).1
     have ht2 := hfin.mem_toFinset.1 (Finset.mem_filter.1 ht').1
@@ -52,8 +54,8 @@ theorem even_card_of_invariant {T' : Set (Equiv.Perm (Fin n))} (hs : ∀ t ∈ T
   have hcard : Ω.card = Pr.card * 2 := by
     conv_lhs => rw [hΩeq]
     rw [Finset.card_biUnion hd]
-    have h2 : ∑ t ∈ Pr, t.support.card = ∑ t ∈ Pr, 2 :=
-      Finset.sum_congr rfl fun t ht => Equiv.Perm.card_support_eq_two.2
+    have h2 : ∑ t ∈ Pr, t.supportFinset.card = ∑ t ∈ Pr, 2 :=
+      Finset.sum_congr rfl fun t ht => Equiv.Perm.card_supportFinset_eq_two.2
         (hs t (hfin.mem_toFinset.1 (Finset.mem_filter.1 ht).1))
     rw [h2, Finset.sum_const, smul_eq_mul]
   exact ⟨Pr.card, by omega⟩
@@ -97,7 +99,7 @@ include hs hc
 theorem pair_ne_of_ne {t₁ t₂ : Equiv.Perm (Fin n)} (h₁ : t₁ ∈ T') (h₂ : t₂ ∈ T') {a x : Fin n}
     (ha : t₁ a ≠ a) (hx : t₂ x ≠ x) (hxa : x ≠ a) (hxb : x ≠ t₁ a) :
     t₁ ≠ t₂ ∧ a ≠ t₂ x ∧ t₁ a ≠ t₂ x := by
-  have e1 : t₁ = Equiv.swap a (t₁ a) := eq_swap_of_isSwap_apply_ne (hs t₁ h₁) ha
+  have e1 : t₁ = Equiv.swap a (t₁ a) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t₁ h₁) ha
   have hne : t₁ ≠ t₂ := by
     intro h
     subst h
@@ -144,8 +146,8 @@ theorem pairExchange_mem_normalizer {t₁ t₂ : Equiv.Perm (Fin n)} (h₁ : t�
     pairExchange x a (t₂ x) (t₁ a) ∈
       Subgroup.normalizer (Subgroup.closure T' : Set (Equiv.Perm (Fin n))) := by
   classical
-  have e1 : t₁ = Equiv.swap a (t₁ a) := eq_swap_of_isSwap_apply_ne (hs t₁ h₁) ha
-  have e2 : t₂ = Equiv.swap x (t₂ x) := eq_swap_of_isSwap_apply_ne (hs t₂ h₂) hx
+  have e1 : t₁ = Equiv.swap a (t₁ a) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t₁ h₁) ha
+  have e2 : t₂ = Equiv.swap x (t₂ x) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t₂ h₂) hx
   have hne : t₁ ≠ t₂ := by
     intro h
     subst h
@@ -227,7 +229,7 @@ theorem pairExchange_mem_normalizer {t₁ t₂ : Equiv.Perm (Fin n)} (h₁ : t�
     exact Subgroup.subset_closure this
   have heq : A1b.conjSub σ (Subgroup.closure T') = Subgroup.closure T' :=
     Subgroup.eq_of_le_of_card_ge hle (OMS.card_conjSub_eq σ _).ge
-  exact mem_normalizer_of_conjSub_eq heq
+  exact FourOneTools.mem_normalizer_of_conjSub_eq heq
 
 end Pairs
 

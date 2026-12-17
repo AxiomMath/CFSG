@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Lin2Final
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -37,7 +38,7 @@ theorem c61_single
   · intro x hxN hxS
     rw [hNT] at hxN
     obtain ⟨-, c8, -⟩ := hx x hxN hxS
-    exact ⟨c6.symm, baum_eq_sup_conj (normalizer_of_relIndex_two hSM h2 hxN) c4 c8⟩
+    exact ⟨c6.symm, baum_eq_sup_conj (le_normalizer_of_relIndex_two hSM h2 hxN) c4 c8⟩
   · intro _ _
     refine ⟨fun x hxN hxS => ?_, hT3⟩
     rw [hNT] at hxN

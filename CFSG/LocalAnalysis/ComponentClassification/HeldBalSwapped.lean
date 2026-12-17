@@ -31,13 +31,13 @@ theorem isComponent_conjugate_swap {Q : Type*} [Group Q] [Finite Q] {M : Subgrou
       rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
       exact hm
   · intro x hx
-    rw [mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     have e : α * (α * x * α⁻¹) * α⁻¹ = x := by
       rw [show α * (α * x * α⁻¹) * α⁻¹ = (α * α) * x * (α * α)⁻¹ by group, hα]
       simp
     rwa [e]
   · intro y hy
-    exact mem_conjugate_iff.mp hy
+    exact SolAltLit.mem_conjugate_iff_conj.mp hy
 
 theorem heldKSwapped_of_centralStep (h : HeldKDiagonalCentralStep) : HeldKSwapped := by
   intro X _ _ L hset hbal u hu a ha ha2 haC
@@ -60,11 +60,11 @@ theorem heldKSwapped_of_centralStep (h : HeldKDiagonalCentralStep) : HeldKSwappe
     exact orderOf_dvd_natCard _
   have hLc : IsPComponent 2 (L.subgroupOf (centralizer ({a} : Set X))) :=
     (OddStandard.isPComponent_two_of_standard
-      (isStandardSubgroup_iff_standardComponentIsStandard.1 hstd) haC ha2 hev).2
+      (StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.1 hstd) haC ha2 hev).2
   have hDcore : pPrimeCore 2 ↥D = ⊥ := by
     rw [CFSG.pPrimeCore_eq_piCore, ← CFSG.oddCore_eq_piCore]
     exact hbal u hu.2.1
-  have hMc : IsComponent M := HeldFix.isComponent_of_isPComponent hDcore hM
+  have hMc : IsComponent M := GSThmB.B5a.isComponent_of_isPComponent hDcore hM
   obtain ⟨hNc, hMN, hαM, hαN⟩ := isComponent_conjugate_swap ha'a' hMc hne
   set N : Subgroup ↥D := conjugate M a' with hN
   have hKD' : K.subgroupOf D ≤ centralizer ({a'} : Set ↥D) := by

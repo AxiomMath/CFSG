@@ -82,3 +82,15 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum
 end CFSG.KS.PC
 
 end
+
+namespace CFSG.KS.PC
+
+public theorem mapK_eq (f : Nat → Nat) (q : List Nat) : mapK f q = q.map f := by
+  induction q with
+  | nil => rfl
+  | cons x q ih =>
+    change f x :: mapK f q = _
+    rw [ih]
+    rfl
+
+end CFSG.KS.PC

@@ -20,16 +20,16 @@ theorem exists_involution_cycle_count {n : ℕ} {t : Perm (Fin n)} (ht : orderOf
   have hct : ∀ c ∈ t.cycleType, c = 2 := Perm.pow_prime_eq_one_iff.1 h2
   set r := Multiset.card t.cycleType with hr
   have hrep : t.cycleType = Multiset.replicate r 2 := Multiset.eq_replicate.2 ⟨rfl, hct⟩
-  have hsum : t.support.card = 2 * r := by
+  have hsum : t.supportFinset.card = 2 * r := by
     rw [← Perm.sum_cycleType, hrep, Multiset.sum_replicate, smul_eq_mul, mul_comm]
-  have hfix : Nat.card {ω // t ω = ω} + t.support.card = n := by
+  have hfix : Nat.card {ω // t ω = ω} + t.supportFinset.card = n := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     have h := Finset.card_filter_add_card_filter_not
       (s := (Finset.univ : Finset (Fin n))) (fun ω => t ω = ω)
     rw [Finset.card_univ, Fintype.card_fin] at h
     convert h using 3
     ext ω
-    simp [Perm.mem_support]
+    simp [Perm.mem_supportFinset_iff]
   refine ⟨r, by omega, ?_⟩
   rw [Perm.sign_of_cycleType, hrep, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul,
     show r * 2 + r = 2 * r + r by ring, pow_add, pow_mul]
@@ -78,7 +78,7 @@ theorem alternating_generalized_fitting_unbalanced_degree {G : Type*} [Group G] 
         ↥(ρ.range ⊓ centralizer ({ρ z} : Set (Perm (Fin n)))) :=
       ((centralizer ({z} : Set G)).equivMapOfInjective ρ hρ).trans (MulEquiv.subgroupCongr hCmap)
     have hcore' : oddCore ↥(ρ.range ⊓ centralizer ({ρ z} : Set (Perm (Fin n)))) ≠ ⊥ := by
-      rw [← LyonsUnitaryFour.oddCore_map_mulEquiv e]
+      rw [← ABGTheoremB.Setting.oddCore_map_mulEquiv_aux e]
       intro h
       apply hcore
       rwa [Subgroup.map_eq_bot_iff_of_injective _ e.injective] at h

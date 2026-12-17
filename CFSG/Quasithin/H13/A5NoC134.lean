@@ -105,12 +105,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -185,8 +183,18 @@ public import CFSG.RankThree.PartOne.S11c.Sec66Sp
 public import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -218,7 +226,7 @@ theorem c134_data_of_sq
     ⟨n, F, _, _, α, hFn, hα⟩
   ·
     exfalso
-    have := SBc11.card_of_isPSU_three_three hG2.2.1
+    have := Vol2.Ch11.SecA.card_of_isPSU_three hG2.2.1
     omega
   ·
     exfalso
@@ -421,11 +429,11 @@ theorem false_of_c124_sq
           center_eq_bot_of_isSimple_of_isQuasisimple eS.isSimpleGroup hq
         have h1 : Nat.card Kb = 2520 := by
           rw [hcardZ, hZ, Subgroup.card_bot, mul_one]
-        have h2 := two_mul_card_alt (m := m) (by omega)
+        have h2 := card_alt_two_mul_factorial (m := m) (by omega)
         rw [← Nat.card_congr eS.toEquiv, h1] at h2
         exact eq_seven_of_factorial h2.symm
       · exfalso
-        have h2 := two_mul_card_alt (m := 3) (by norm_num)
+        have h2 := card_alt_two_mul_factorial (m := 3) (by norm_num)
         rw [← Nat.card_congr eS.toEquiv, hcardZ] at h2
         have : 0 < Nat.card (Subgroup.center Kb) := Nat.card_pos
         norm_num [Nat.factorial] at h2
@@ -537,7 +545,7 @@ theorem false_of_L32_sq
     have h2 : IsPGroup 2 ↥(S.WK K) := by
       have hT2 : IsPGroup 2 ↥S.Tv := hsyl.2.1
       exact hT2.to_le hWT
-    exact le_pCoreOf_of_normalizes (hWT.trans le_sup_right) (sup_le hK₀W hTW) h2
+    exact GroupTheory.le_pCoreOf_of_le_normalizer' (hWT.trans le_sup_right) (sup_le hK₀W hTW) h2
   have hsylX : IsSylowTwoOf S.Tv (K₀ ⊔ S.Tv) :=
     C1GN.isSylowTwoOf_of_le hsyl le_sup_right (sup_le hK₀G S.Tv_le_Gv)
   have hred : IsTwoReducedIn (K₀ ⊔ S.Tv) (conjClosure S.V1 (K₀ ⊔ S.Tv)) :=
@@ -580,7 +588,7 @@ theorem false_of_sl_inner_sq
     (hinner : ∀ t ∈ S.Tv, ∃ u ∈ unitriangular m (ZMod 2), ∀ (l : ↥K) (h : t * l * t⁻¹ ∈ K),
     α ⟨t * l * t⁻¹, h⟩ = u * α l * u⁻¹) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK2 : Nat.card (ZMod 2) = 2 := Ln2P.card_zmod_two
+  have hK2 : Nat.card (ZMod 2) = 2 := Sporadic.Co1Patterson.TwistNative.card_zmod_two
   have hF := hH.hF
   obtain ⟨a, ha3, haj, hja, hJ, hno, hJa, hJb⟩ := Ln2P.exists_block (by omega) hj hjm
   generalize hJdef : Set.Icc 1 (m - 1) \ {a + 1, a + 2} = J at hJ hno hJa hJb
@@ -592,8 +600,8 @@ theorem false_of_sl_inner_sq
   have hTP : S.Tv ≤ Subgroup.normalizer (liftPre α Q : Set G) := by
     intro t ht
     obtain ⟨u, hu, hcu⟩ := hinner t ht
-    have huQ : u ∈ Q := unitriangular_le_flagStabilizer J hu
-    apply L3316.mem_normalizer_of_map_le
+    have huQ : u ∈ Q := KG1297.unitriangular_le_flag J hu
+    apply mem_normalizer_of_map_le
     rintro _ ⟨_, ⟨l, hl, rfl⟩, rfl⟩
     have hlK : t * (l : G) * t⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hT ht) l).mp l.2
     refine ⟨⟨t * l * t⁻¹, hlK⟩, ?_, rfl⟩
@@ -645,7 +653,7 @@ theorem false_of_sl_inner_sq
       mem_normalizer_perfectCore (Subgroup.le_normalizer hnH)
     obtain ⟨e, he⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥K)) ⟨_, hn⟩
     have hne : (w⁻¹ * y) ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-    have h1 := Ln2P.mul_pow_mul_inv_mem hw hnN (2 ^ e)
+    have h1 := pow_mul_inv_mem hw hnN (2 ^ e)
     rw [hne, inv_one, mul_one, mul_inv_cancel_left] at h1
     have h2 := Ln2P.mem_of_pow_two_pow_mem hm' hym h1
     rw [hK₁def, liftCore_eq]
@@ -660,12 +668,12 @@ theorem false_of_sl_inner_sq
       QuotientGroup.quotientBot)
   have hl : IsPSL 3 2 1 (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) ∨ IsAlt 6 (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) ∨
       IsPSU 3 3 1 (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) :=
-    Or.inl (L3316.isPSL3_of_equiv le_rfl (by rw [hK2, pow_one])
+    Or.inl (B42ListF.isPSL3_of_equiv le_rfl (by rw [hK2, pow_one])
       (e₂.trans (slEquivStatedProj hK2 3)))
   have hRk₁ := SBc11.isRankTwoLie2Derived_of_list
     (isList_of_mulEquiv (quotCenterEquivOfEqBot (SBc11.center_eq_bot_of_list hl)).symm hl)
   have h64₁ : ¬ 64 ∣ Nat.card (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) := by
-    rw [Nat.card_congr e₂.toEquiv, Ln2P.card_sl3_two]
+    rw [Nat.card_congr e₂.toEquiv, E9P2.FinL3.card_sl3]
     norm_num
   exact S.false_of_msPair_sq h1222 h517 h132two h132fsu h132A5 h331 h1327 h37 h39 h132 hres hH
     ⟨hK₁G, hK₁L, hTK₁, hz₁, hLvK₁, hchar₁⟩ hRk₁ h64₁
@@ -728,7 +736,7 @@ theorem lemma13622C_of_sq
     have hcard : Nat.card (↥(S.plus K) ⧸ Subgroup.center ↥(S.plus K)) = 6048 := by
       rw [Nat.card_congr (quotCenterEquivOfEqBot
         (SBc11.center_eq_bot_of_list (Or.inr (Or.inr hU)))).toEquiv]
-      exact SBc11.card_of_isPSU_three_three hU
+      exact Vol2.Ch11.SecA.card_of_isPSU_three hU
     have hq := hqs 6048 (Or.inr (Or.inr rfl)) hcard
     have hLvK := S.Lv_le_of_rankTwo h1222 h517 hF318 h36 h37 h38 hKF hF hK hYz hT hq
       (Or.inr (Or.inl h2))

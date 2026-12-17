@@ -265,3 +265,357 @@ proper (not necessarily maximal) target, and the source assumes
           c.t ∈ twoCoreOf (Subgroup.normalizer (X : Set G))
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public lemma conj_one_cf
+    {G : Type u} [Group G] {H : Subgroup G} :
+    conjugateSubgroup H (1 : G) = H := by
+  change H.map (MulAut.conj (1 : G)).toMonoidHom = H
+  rw [show (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G by
+    ext x; simp, Subgroup.map_id]
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public lemma conj_conj_cf
+    {G : Type u} [Group G] {H : Subgroup G} (a b : G) :
+    conjugateSubgroup (conjugateSubgroup H a) b =
+      conjugateSubgroup H (b * a) := by
+  change (H.map (MulAut.conj a).toMonoidHom).map
+      (MulAut.conj b).toMonoidHom =
+    H.map (MulAut.conj (b * a)).toMonoidHom
+  rw [Subgroup.map_map]
+  congr 1
+  ext x
+  simp [MulAut.conj_apply, mul_assoc]
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.Walter
+open GorensteinWalter
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem normal_of_isNormalIn_top {K : Subgroup G} (h : IsNormalIn K ⊤) : K.Normal :=
+  ⟨fun k hk g => h.2 g trivial k hk⟩
+
+end CFSG.Walter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public theorem _root_.CFSG.GorensteinWalter.oddCore_normal_in_local {G : Type u} [Group G]
+    (H : Subgroup G) : IsNormalIn (oddCoreOf H) H := by
+  refine ⟨?_, ?_⟩
+  · intro x hx
+    rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
+    exact y.2
+  · intro h hh x hx
+    rcases (Subgroup.mem_map).1 hx with ⟨y, hy, rfl⟩
+    refine Subgroup.mem_map.mpr
+      ⟨(⟨h, hh⟩ : ↥H) * y * (⟨h, hh⟩ : ↥H)⁻¹, ?_, by simp⟩
+    exact (pPrimeCore_normal (p := 2) (G := ↥H)).conj_mem y hy (⟨h, hh⟩ : ↥H)
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- `U = O(H)` is normal in `H`. -/
+public lemma U_isNormalIn_H {G : Type u} [Group G] [Finite G]
+    (c : CentralizerSetup G) : IsNormalIn c.U c.H := by
+  refine ⟨?_, ?_⟩
+  · exact Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)
+  · intro h hh x hx
+    rcases (Subgroup.mem_map).1 hx with ⟨p, hp, rfl⟩
+    have hconj : (⟨h, hh⟩ : ↥c.H) * p * (⟨h, hh⟩ : ↥c.H)⁻¹ ∈
+        pPrimeCore 2 c.H :=
+      (pPrimeCore_normal (p := 2) (G := c.H)).conj_mem
+        p hp (⟨h, hh⟩ : ↥c.H)
+    exact Subgroup.mem_map.mpr
+      ⟨(⟨h, hh⟩ : ↥c.H) * p * (⟨h, hh⟩ : ↥c.H)⁻¹, hconj, by simp⟩
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- `L` normalizes `N` when `N` is normal in `L`. -/
+public theorem _root_.CFSG.GorensteinWalter.le_normalizer_of_isNormalIn_local {G : Type u} [Group G]
+    {L N : Subgroup G} (hN : IsNormalIn N L) :
+    L ≤ Subgroup.normalizer (N : Set G) := by
+  intro x hx
+  rw [Subgroup.mem_normalizer_iff]
+  intro y
+  constructor
+  · intro hy
+    exact hN.2 x hx y hy
+  · intro hy
+    have hxinv : x⁻¹ ∈ L := L.inv_mem hx
+    have h := hN.2 x⁻¹ hxinv (x * y * x⁻¹) hy
+    simpa [mul_assoc] using h
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- The Fitting subgroup of a subgroup is normal in that subgroup. -/
+public theorem fittingSubgroupOf_isNormalIn {G : Type u} [Group G] (A : Subgroup G) :
+    IsNormalIn (fittingSubgroupOf (G := G) A) A := by
+  refine ⟨?_, ?_⟩
+  · intro x hx
+    rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, hfx⟩
+    rw [← hfx]
+    change (f : G) ∈ A
+    simp
+  · intro h hh k hk
+    rcases (Subgroup.mem_map).1 hk with ⟨f, hf, hfk⟩
+    rw [← hfk]
+    have hconj : (⟨h, hh⟩ : ↥A) * f * (⟨h, hh⟩ : ↥A)⁻¹ ∈ fittingSubgroup (↥A) := by
+      exact (fittingSubgroup_normal (G := ↥A)).conj_mem (n := f) hf (g := ⟨h, hh⟩)
+    refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥A) * f * (⟨h, hh⟩ : ↥A)⁻¹, hconj, ?_⟩
+    rw [hfk]
+    simp
+    exact hfk
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- The image of a characteristic subgroup of a subgroup normal in `A` is
+normal in `A`. -/
+public theorem characteristic_subgroupOf_map_normal_in
+    {G : Type u} [Group G] {A F : Subgroup G} {K : Subgroup (↥F)}
+    (hK : K.Characteristic) (hF : IsNormalIn F A) :
+    IsNormalIn (K.map F.subtype) A := by
+  refine ⟨?_, ?_⟩
+  · intro x hx
+    rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
+    exact hF.1 y.2
+  · intro a ha z hz
+    rcases (Subgroup.mem_map).1 hz with ⟨y, hy, rfl⟩
+    let α : ↥F ≃* ↥F :=
+      { toFun := fun y => ⟨a * (y : G) * a⁻¹, hF.2 a ha (y : G) y.2⟩
+        invFun := fun y =>
+          ⟨a⁻¹ * (y : G) * a, by
+            have h := hF.2 a⁻¹ (A.inv_mem ha) (y : G) y.2
+            simpa [mul_assoc] using h⟩
+        left_inv := by intro y; ext; group
+        right_inv := by intro y; ext; group
+        map_mul' := by
+          intro x y
+          ext
+          change a * ((x * y : ↥F) : G) * a⁻¹ =
+            (a * (x : G) * a⁻¹) * (a * (y : G) * a⁻¹)
+          rw [Subgroup.coe_mul]
+          group }
+    have hmap : K.map α.toMonoidHom = K :=
+      (Subgroup.characteristic_iff_map_eq.mp hK) α
+    have hαy : α y ∈ K := by
+      rw [← hmap]
+      exact (Subgroup.mem_map).mpr ⟨y, hy, rfl⟩
+    refine (Subgroup.mem_map).mpr ⟨α y, hαy, ?_⟩
+    change (α y).1 = a * (y : G) * a⁻¹
+    rfl
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public theorem oddCore_card_eq_pPrimeCore
+    {G : Type u} [Group G] [Finite G] (H : Subgroup G) :
+    Nat.card (oddCoreOf H) = Nat.card (pPrimeCore 2 H) := by
+  simpa [oddCoreOf] using
+    (Subgroup.card_map_of_injective (K := pPrimeCore 2 H) H.subtype_injective)
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS.KF
+open Subgroup
+
+public theorem gwQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
+    (h : CFSG.GorensteinWalter.IsQuasisimple A) : CFSG.GorensteinWalter.IsQuasisimple B := by
+  obtain ⟨hnt, hcomm, hsimp⟩ := h
+  have hc : (center A).map (e : A →* B) = center B := Subgroup.map_center_eq e
+  let e' : A ⧸ center A ≃* B ⧸ center B := QuotientGroup.congr _ _ e hc
+  refine ⟨e.symm.toEquiv.nontrivial, ?_, e'.symm.isSimpleGroup⟩
+  rw [_root_.commutator_def] at hcomm ⊢
+  rw [← Subgroup.map_top_of_surjective (e : A →* B) e.surjective, ← Subgroup.map_commutator,
+    hcomm]
+
+end CFSG.Quasithin.Vol2.Ch11.SecS.KF
+
+namespace CFSG.Walter
+open GorensteinWalter
+variable {Y : Type*} [Group Y]
+
+public theorem _root_.CFSG.GorensteinWalter.isSubnormal_of_isComponentOf_top_local {K : Subgroup Y} (hK : IsComponentOf K ⊤) :
+    K.IsSubnormal :=
+  Subgroup.IsSubnormal.trans le_top hK.2.1 Subgroup.IsSubnormal.top
+
+end CFSG.Walter
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS.C11AmS.S12.ZN2
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Goldschmidt.G55.commutator_self_eq_of_isComponentOf {J H : Subgroup G} (hJ : CFSG.GorensteinWalter.IsComponentOf J H) :
+    ⁅J, J⁆ = J := by
+  rw [← Subgroup.map_subtype_commutator, hJ.2.2.2.1, ← MonoidHom.range_eq_map,
+    Subgroup.range_subtype]
+
+end CFSG.Quasithin.Vol2.Ch11.SecS.C11AmS.S12.ZN2
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- The Fitting subgroup of a subgroup is nilpotent (as an ambient
+subgroup). -/
+public theorem _root_.CFSG.GorensteinWalter.fittingSubgroupOf_isNilpotent_local
+    {G : Type u} [Group G] [Finite G] (H : Subgroup G) :
+    Group.IsNilpotent (↥(fittingSubgroupOf H)) := by
+  change Group.IsNilpotent (↥((fittingSubgroup (↥H)).map H.subtype))
+  have : Group.IsNilpotent (fittingSubgroup (↥H)) := by infer_instance
+  exact Group.nilpotent_of_mulEquiv
+    (Subgroup.equivMapOfInjective (fittingSubgroup (↥H)) H.subtype H.subtype_injective)
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- `O₂'(N)` is normal in `N` (ambient form). -/
+public lemma _root_.CFSG.GorensteinWalter.lemma25_oddCoreOf_isNormalIn {G : Type u} [Group G] [Finite G]
+    (N : Subgroup G) : IsNormalIn (oddCoreOf N) N := by
+  refine ⟨?_, ?_⟩
+  · intro x hx
+    rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, hfx⟩
+    rw [← hfx]
+    change (f : G) ∈ N
+    simp
+  · intro h hh k hk
+    rcases (Subgroup.mem_map).1 hk with ⟨f, hf, hfk⟩
+    rw [← hfk]
+    have hconj : (⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹ ∈ pPrimeCore 2 N :=
+      (pPrimeCore_normal (p := 2) (G := N)).conj_mem (n := f) hf (g := ⟨h, hh⟩)
+    refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹, hconj, ?_⟩
+    rw [hfk]
+    simpa using hfk
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.Goldschmidt.G55
+open CFSG.GorensteinWalter
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isNormalIn_map_subtype (X : Subgroup G) (N : Subgroup X) [hN : N.Normal] :
+    IsNormalIn (N.map X.subtype) X := by
+  refine ⟨Subgroup.map_subtype_le N, fun h hh k hk => ?_⟩
+  obtain ⟨k', hk', rfl⟩ := hk
+  exact ⟨⟨h, hh⟩ * k' * ⟨h, hh⟩⁻¹, hN.conj_mem k' hk' ⟨h, hh⟩, rfl⟩
+
+end CFSG.Goldschmidt.G55
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.F3L226
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {Q : Type} [Group Q] [Finite Q]
+
+omit [Finite Q] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC6.N588.isSubnormal_of_isComponentOf_top {D : Subgroup Q}
+    (hD : GorensteinWalter.IsComponentOf D ⊤) : D.IsSubnormal := by
+  have h := hD.2.1.map (f := (⊤ : Subgroup Q).subtype) (fun x => ⟨⟨x, mem_top x⟩, rfl⟩)
+  rwa [subgroupOf_map_subtype, inf_top_eq] at h
+
+end CFSG.ComponentClassification.HarrisLit.T1.F3L226
+
+namespace CFSG
+
+public theorem card_of_alt {X : Type} [Group X] {m : ℕ} (hm : 2 ≤ m) (e : X ≃* alternatingGroup (Fin m)) :
+    Nat.card X = m.factorial / 2 := by
+  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
+  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
+
+end CFSG
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- Conjugation preserves cardinality. -/
+public lemma card_conjugate
+    {G : Type u} [Group G] [Finite G] {H : Subgroup G} (g : G) :
+    Nat.card (conjugateSubgroup H g) = Nat.card H := by
+  change Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H
+  exact Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (K := H)
+    (MulAut.conj g).injective
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- Conjugation is monotone. -/
+public lemma conjugate_mono
+    {G : Type u} [Group G] {H K : Subgroup G} (h : H ≤ K) (g : G) :
+    conjugateSubgroup H g ≤ conjugateSubgroup K g := by
+  intro x hx
+  rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
+  exact Subgroup.mem_map.mpr ⟨y, h hy, rfl⟩
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- The normalizer of a conjugate is the conjugate of the normalizer:
+`N_G(P^g) = N_G(P)^g`. -/
+public lemma normalizer_conjugate_eq
+    {G : Type u} [Group G] {P : Subgroup G} (g : G) :
+    Subgroup.normalizer ((conjugateSubgroup P g) : Set G) =
+      conjugateSubgroup (Subgroup.normalizer (P : Set G)) g := by
+  change Subgroup.normalizer ((P.map (MulAut.conj g).toMonoidHom) : Set G) =
+    (Subgroup.normalizer (P : Set G)).map (MulAut.conj g).toMonoidHom
+  exact (Subgroup.map_normalizer_eq_of_bijective P (MulAut.conj g).bijective).symm
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- `O₂(N)` is normal in `N`, in ambient form. -/
+public theorem twoCoreOf_isNormalIn {G : Type u} [Group G]
+    (N : Subgroup G) : IsNormalIn (twoCoreOf N) N := by
+  refine ⟨?_, ?_⟩
+  · intro x hx
+    rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, hfx⟩
+    rw [← hfx]
+    change (f : G) ∈ N
+    simp
+  · intro h hh k hk
+    rcases (Subgroup.mem_map).1 hk with ⟨f, hf, hfk⟩
+    rw [← hfk]
+    have hconj : (⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹ ∈ pCore 2 N :=
+      (pCore_normal (G := N)).conj_mem (n := f) hf (g := ⟨h, hh⟩)
+    refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹, hconj, ?_⟩
+    rw [hfk]
+    simpa using hfk
+
+end CFSG.GorensteinWalter

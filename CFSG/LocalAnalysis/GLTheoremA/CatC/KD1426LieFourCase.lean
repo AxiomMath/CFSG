@@ -40,10 +40,6 @@ theorem eq_diagonal_of_col_single {c : Matrix (Fin 3) (Fin 3) K} {σ : Equiv.Per
   change c j j = a j
   simpa using h
 
-private theorem conj_scalar_eq (g : GL (Fin 3) K) (ξ : Kˣ) :
-    g * GeneralLinearGroup.scalar (Fin 3) ξ * g⁻¹ = GeneralLinearGroup.scalar (Fin 3) ξ := by
-  rw [mul_assoc, GeneralLinearGroup.scalar_commute, ← mul_assoc, mul_inv_cancel, one_mul]
-
 theorem inv_conj_mem_zPi (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ : K}
     (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {g z : GL (Fin 3) K}
     (hz : z ∈ zPi π 3 (p ^ f) K) :

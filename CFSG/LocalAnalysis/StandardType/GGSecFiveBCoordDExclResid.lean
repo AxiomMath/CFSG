@@ -87,17 +87,6 @@ theorem ggSecFiveBCoordDExclRestOn_open_of_rows
 section Certificates
 
 
-theorem ggTorusWeylFrameW_F4_three
-    {K : Type} [Field K] [Finite K] [CharP K 2] :
-    GGTorusWeylFrameW 3 4 (TableBF4.RecipeGroup K) (TableBF4.RecipeID K)
-      CoxeterMatrix.F₄ :=
-  ggTorusWeylFrameW_of_coordFrameElt Nat.prime_three (by norm_num)
-    (TableBF4.idImage_subset_inn K) (TableBF4.center_recipeGroup_eq_bot K)
-    (ggTorusWeylGenElt_of_mulEquiv (TableBF4.recipeEquiv K)
-      (ExcWeylGen.ggTorusWeylGenElt_adjointF4_all Nat.prime_three (by norm_num)))
-    (ggTorusCoordFrameElt_of_mulEquiv (TableBF4.recipeEquiv K)
-      (ggWTF4_coordFrameElt_adjointF4 (K := K) Nat.prime_three (by norm_num)))
-
 theorem largeEvenLabelAll_ggTorusWeylFrameW_F4_three (lab : LargeEvenLabel)
     (hF4 : GGF4ThreeLabel 3 lab) :
     LargeEvenLabelAll lab fun R _ I _ => GGTorusWeylFrameW 3 4 R I CoxeterMatrix.F₄ := by
@@ -108,7 +97,7 @@ theorem largeEvenLabelAll_ggTorusWeylFrameW_F4_three (lab : LargeEvenLabel)
   intro Q hQ
   obtain ⟨K, _, _, hK, hQ'⟩ := hQ
   have : CharP K 2 := charP_two_of_card hK
-  exact ⟨K, inferInstance, inferInstance, hK, hQ', ggTorusWeylFrameW_F4_three⟩
+  exact ⟨K, inferInstance, inferInstance, hK, hQ', ggWTF4_weylFrameW_F4_three⟩
 
 theorem ggSecFiveBCoordDExclRestOn_f4Two_neighbour
     (hRig : GGLabelRigidInput) (hcyc : GGLabelCenterPCyclicInput)
@@ -134,7 +123,7 @@ theorem ggSecFiveBCoordDExclRestOn_f4Two_neighbour
   have hS : lab.n = 1 ∧ lab.tag = .F4 := hP.1
   have hN : Bs ≤ Subgroup.normalizer (K : Set G) := hP.2.1
   have hF4 : GGF4ThreeLabel 3 lab := ⟨hS.2, rfl, by rw [hS.1]; norm_num⟩
-  obtain ⟨R', _, θ', I', F', hBsI', hFrame'⟩ := exists_innerDiagDatum_of_labelAll hRig hInnK
+  obtain ⟨R', _, θ', I', F', hBsI', hFrame'⟩ := exists_datum_of_label hRig hInnK
     hlab hhas (largeEvenLabelAll_ggTorusWeylFrameW_F4_three lab hF4) hN
   have hM' : LargeEvenMarking ↥K (fun lab _ _ I _ θ => GGF4ThreeLabel 3 lab ∧
       Bs ≤ Subgroup.normalizer (K : Set G) ∧

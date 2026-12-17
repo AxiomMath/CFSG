@@ -6,6 +6,8 @@ public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallDefs
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveGeometryLattice
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -18,20 +20,10 @@ private theorem pow_nine_mod_five (k : ℕ) : 9 ^ k % 5 = 1 ∨ 9 ^ k % 5 = 4 :=
   | zero => simp
   | succ k ih => rw [pow_succ]; omega
 
-private theorem pow_nine_mod_eight (k : ℕ) : 9 ^ k % 8 = 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ]; omega
-
 private theorem three_pow_mod_five {n : ℕ} (h : Odd n) : 3 ^ n % 5 = 3 ∨ 3 ^ n % 5 = 2 := by
   obtain ⟨k, rfl⟩ := h
   have : 3 ^ (2 * k + 1) = 3 * 9 ^ k := by rw [pow_succ, pow_mul]; norm_num; ring
   rw [this]; rcases pow_nine_mod_five k with h | h <;> omega
-
-private theorem three_pow_mod_eight {n : ℕ} (h : Odd n) : 3 ^ n % 8 = 3 := by
-  obtain ⟨k, rfl⟩ := h
-  have : 3 ^ (2 * k + 1) = 3 * 9 ^ k := by rw [pow_succ, pow_mul]; norm_num; ring
-  rw [this]; have := pow_nine_mod_eight k; omega
 
 private theorem five_not_dvd_of_mod {q : ℕ} (h : q % 5 = 3 ∨ q % 5 = 2) :
     ¬ 5 ∣ q ∧ q ^ 2 % 5 = 4 ∧ (q ^ 3 % 5 = 2 ∨ q ^ 3 % 5 = 3) := by
@@ -76,7 +68,7 @@ theorem not_five_dvd_ree_order {n : ℕ} (hn : Odd n) :
 
 theorem not_thirtyTwo_dvd_ree_order {n : ℕ} (hn : Odd n) :
     ¬ 32 ∣ (3 ^ n) ^ 3 * ((3 ^ n) ^ 3 + 1) * (3 ^ n - 1) := by
-  have h8 := three_pow_mod_eight hn
+  have h8 := three_pow_mod_eight_of_odd hn
   have h3 : (3 ^ n) ^ 3 % 8 = 3 := by rw [Nat.pow_mod, h8]
   have hpos : 1 ≤ 3 ^ n := Nat.one_le_pow _ _ (by positivity)
   have hodd3 : Odd ((3 ^ n) ^ 3) := Odd.pow (Odd.pow (by decide))
@@ -141,13 +133,6 @@ theorem exists_equiv_of_map_eq {KC L : Type} [Group KC] [Group L] {W : Subgroup 
     refine ⟨⟨(w : KC), by simpa [Subgroup.mem_subgroupOf] using hw⟩, ?_⟩
     apply Subtype.ext
     rfl
-
-theorem card_eq_of_altSix {L : Type} [Group L]
-    (h : Nonempty (L ≃* alternatingGroup (Fin 6))) : Nat.card L = 360 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  decide
 
 theorem thirtyTwo_dvd_of_smallUnitary (hUO : KFactUnitaryOrder) {L : Type} [Group L] [Finite L]
     (h : IsSmallUnitary 3 L) : 32 ∣ Nat.card L := by

@@ -15,15 +15,6 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.StandardType.TwE6CorootCore CFSG.StandardType.TableBExcTwoFusion CFSG.RankThree.Chevalley
   CFSG.RankThree.PartOne.KE
 
-private theorem ggKGSz_torus_commute
-    {L : Type} [Field L] (n : ModGL .E6 L) (Φ : ModGL .E6 L →* ModGL .E6 L)
-    {h h' : ModGL .E6 L} (hh : h ∈ twistedTorusOf n Φ) (hh' : h' ∈ twistedTorusOf n Φ) :
-    Commute h h' := by
-  have h1 : h ∈ torusGroup .E6 L := (mem_twistedTorusOf.1 hh).1
-  have h2 : h' ∈ torusGroup .E6 L := (mem_twistedTorusOf.1 hh').1
-  exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup h1)
-    (torusGroup_le_diagonalGroup h2)
-
 theorem exists_langConjugator_split
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpq : p ∣ Nat.card K - 1)

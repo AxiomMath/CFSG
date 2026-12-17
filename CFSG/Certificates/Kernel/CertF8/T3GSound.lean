@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.CertF8.T3G
 public import CFSG.Certificates.Kernel.G28.T3Sound
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -34,7 +35,7 @@ theorem E_mulG (a b c d : ℕ) : U ^ a * Z ^ b * (U ^ c * Z ^ d) = U ^ (a + c) *
         simp only [mul_assoc]
 
 theorem E_modG (a b : ℕ) : U ^ a * Z ^ b = U ^ (a % 9) * Z ^ (b % 9) := by
-  rw [pow_mod_of R.u9 a, pow_mod_of R.z9 b]
+  rw [pow_eq_pow_mod_of_pow_eq_one R.u9 a, pow_eq_pow_mod_of_pow_eq_one R.z9 b]
 
 theorem O_UG (a : ℕ) : O * U ^ a = U ^ (p * a) * Z ^ (q * a) * O := by
   induction a with
@@ -104,7 +105,7 @@ theorem fT_pcIdxG (a b c : ℕ) : fT U Z O (pcIdx a b c) = U ^ a * Z ^ b * O ^ c
   have e3 : pcIdx a b c % 3 = c % 3 := by
     unfold pcIdx
     omega
-  rw [fT, e1, e2, e3, ← E_modG R, ← pow_mod_of R.o3]
+  rw [fT, e1, e2, e3, ← E_modG R, ← pow_eq_pow_mod_of_pow_eq_one R.o3]
 
 theorem fTG_mul (s t : ℕ) : fT U Z O s * fT U Z O t = fT U Z O (pcMulG p q r v s t) := by
   rw [pcMulG, fT_pcIdxG R, fT, fT, pow_add O]

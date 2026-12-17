@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightUModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightUCube
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2UnitaryCTAlign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -233,23 +235,6 @@ theorem NsUniParam.false_of_overlap_conj_le (hK : Nat.card K = 2)
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, hx₁, hgB] at h3
   exact hne h3
 
-theorem mem_normalizer_of_map_conj_eq {P : Type*} [Group P] {H : Subgroup P} {x : P}
-    (h : H.map (MulAut.conj x).toMonoidHom = H) : x ∈ normalizer (H : Set P) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 : x * y * x⁻¹ ∈ H.map (MulAut.conj x).toMonoidHom := ⟨y, hy, rfl⟩
-    rwa [h] at h1
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hzy
-    have : z = y := by
-      have h2 := congrArg (fun w => x⁻¹ * w * x) hzy
-      simpa [mul_assoc] using h2
-    rwa [← this]
-
 theorem NsUniParam.exists_eq_of_mem_overlap (hF : Nat.card F = (2 ^ 1) ^ 2) {k l : Fin 4}
     (hkl : k ≠ l) (P : NsUniParam 0 (Nat.zero_le 1) (unitaryInvolution F 2 1) ι hι e k) {z : G}
     (hz : z ∈ centralizerPerfectCore (modelToG e (nsTorusSp K k ⊔ nsTorusSp K l))) :
@@ -288,7 +273,7 @@ theorem NsUniParam.conj_t_eq_bar (hset : SeitzSetting G L) (hK : Nat.card K = 2)
       t * P.Φ ⟨x, ctuBlock_pair_le_left _ k l hx⟩ * t⁻¹ =
         P.Φ ⟨barPow (unitaryInvolution_involutive hF) true x, ctuBlock_pair_le_left _ k l
           ((barPow_mem_ctuBlock_iff _ true _ x).2 hx)⟩ := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hN := UnitaryPilot.mem_normalizer_centralizerPerfectCore_modelToG_of_mem_centralizer e htC
     (nsTorusSp K k ⊔ nsTorusSp K l)
   have hfix : ∀ y ∈ spBlock K ({k, l} : Finset (Fin 4))ᶜ,
@@ -377,7 +362,7 @@ theorem commute_permSp_swap_zero_one (hset : SeitzSetting G L) (hK : Nat.card K 
     rw [Subgroup.map_sup, map_conj_permSp_nsTorusSp, map_conj_permSp_nsTorusSp,
       Equiv.swap_apply_left, Equiv.swap_apply_right, sup_comm]
   have hN := UnitaryPilot.symm_mem_normalizer_centralizerPerfectCore_modelToG e
-    (mem_normalizer_of_map_conj_eq hmap)
+    (mem_normalizer_of_map_conj_eq' hmap)
   have hfix : ∀ y ∈ spBlock K ({0, 1} : Finset (Fin 4))ᶜ,
       ((e.symm (permSp K (Equiv.swap (0 : Fin 4) 1)) : L) : G) * ((e.symm y : L) : G) =
         ((e.symm y : L) : G) * ((e.symm (permSp K (Equiv.swap (0 : Fin 4) 1)) : L) : G) := by
@@ -388,7 +373,7 @@ theorem commute_permSp_swap_zero_one (hset : SeitzSetting G L) (hK : Nat.card K 
   cases b
   · exact mul_inv_eq_iff_eq_mul.1 (hb x hx)
   exfalso
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp (by norm_num) e)
   have hpair01 := EightU.cubeRel_ctuEmbed_nsElt_two φ4 (K := K) (ι := ι) hι

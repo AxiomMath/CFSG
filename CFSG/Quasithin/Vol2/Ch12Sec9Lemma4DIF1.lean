@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF1Syl
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 

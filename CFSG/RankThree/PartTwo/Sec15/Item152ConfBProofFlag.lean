@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.FrattiniAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -34,21 +35,6 @@ theorem exists_zpow_mod_of_mapsTo (ℓ : Subgroup V) [ℓ.Normal] [IsCyclic (V �
   have h : ((σ w : V) : V ⧸ ℓ) = (w : V ⧸ ℓ) ^ m := hm (w : V ⧸ ℓ)
   rw [← QuotientGroup.mk_zpow] at h
   exact QuotientGroup.eq.mp h
-
-theorem inv_mapsTo_of_mapsTo (ℓ : Subgroup V) (σ : MulAut V) (hσ : ∀ x ∈ ℓ, σ x ∈ ℓ) :
-    ∀ x ∈ ℓ, σ⁻¹ x ∈ ℓ := by
-  let f : ℓ → ℓ := fun x => ⟨σ x, hσ x x.2⟩
-  have hinj : Function.Injective f := fun x y hxy =>
-    Subtype.ext (σ.injective (congrArg Subtype.val hxy))
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hinj
-  intro x hx
-  obtain ⟨y, hy⟩ := hsurj ⟨x, hx⟩
-  have h : σ y = x := congrArg Subtype.val hy
-  have h' : σ⁻¹ x = y := by
-    rw [← h]
-    exact σ.symm_apply_apply y
-  rw [h']
-  exact y.2
 
 end Power
 

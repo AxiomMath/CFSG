@@ -1,12 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.RootD6ModelDefs
-public import Certificates.Certificate13605
 public import Certificates.Certificate13666
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs295e2
 import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBFull
 import TauCeti.Algebra.Group.Subgroup.Map
+public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharDataE7
 
 public section
 

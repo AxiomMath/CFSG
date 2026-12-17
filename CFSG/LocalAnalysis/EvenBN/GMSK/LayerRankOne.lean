@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SteinbergBVSp6NonnormalLayer
 public import CFSG.LocalAnalysis.EvenBN.GMSK.Statement
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.GroupTheory.LocalCores.Layer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +37,7 @@ theorem nonnormal_involution_component_layer {H : Type} [Group H] [Finite H]
   have hJ1 : ∃ j : J, j ≠ 1 := exists_ne 1
   set L₀ := J.subgroupOf (centralizer ({a} : Set H)) with hL₀def
   have hL₀ : CFSG.IsComponent L₀ :=
-    ⟨isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJa).symm (isQuasisimple_of_simple hJna),
+    ⟨isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJa).symm (RankThreeTheoremC.zja_isQuasisimple_of_simple hJna),
       ((normal_subgroupOf_iff_le_normalizer hJa).2 hJn).isSubnormal⟩
   have hL₀map : L₀.map (centralizer ({a} : Set H)).subtype = J := by
     rw [hL₀def, subgroupOf_map_subtype, inf_eq_left.2 hJa]
@@ -47,7 +51,7 @@ theorem nonnormal_involution_component_layer {H : Type} [Group H] [Finite H]
   set S₀ := hP2.toSylow hsyl' with hS₀def
   have hmemS₀ : ∀ x : B, x ∈ S₀ → (x : H) = 1 ∨ (x : H) = a := fun x hx => by
     rw [hS₀def, IsPGroup.mem_toSylow] at hx
-    exact eq_one_or_eq_of_mem_zpowers ha hx
+    exact ProperTwoGeneratedCore.involution_zpowers_elements ha hx
   have hO2 : CFSG.pCore 2 H = ⊥ := by
     have hcomm := CFSG.LocalAnalysis.ComponentInitial.involution_component_centralizes_two_core
       ha L₀ hL₀
@@ -93,7 +97,7 @@ theorem nonnormal_involution_component_layer {H : Type} [Group H] [Finite H]
     CFSG.SeitzReduction.isComponent_centralizer_le_layer hcore
       (by rw [← ha]; exact pow_orderOf_eq_one a) hJa hL₀
   have hZ : ∀ K : Subgroup H, CFSG.IsComponent K → center K = ⊥ := fun K hK =>
-    center_eq_bot_of_fitting_eq_bot hF hK
+    EvenSporadicStandard.TwoHS.GH312.center_component_eq_bot' hF hK
   have hZE := center_layer_eq_bot hF
   set D := normalClosure (J : Set H) with hDdef
   have hJD : J ≤ D := le_normalClosure
@@ -282,13 +286,6 @@ section Data
 
 variable {G : Type} [Group G] {A : Subgroup G} {n : ℕ}
 
-theorem pPrimeCore_eq_bot_of_oddCore_eq_bot {X : Type*} [Group X]
-    (hO : CFSG.Open.standardComponentOddCore X = ⊥) : CFSG.pPrimeCore 2 X = ⊥ := by
-  rw [eq_bot_iff]
-  refine sSup_le fun N hN => ?_
-  rw [← hO]
-  exact le_sSup ⟨hN.1, Nat.coprime_two_left.mp hN.2⟩
-
 namespace StdLinearData
 
 variable (h : StdLinearData G A n)
@@ -302,7 +299,7 @@ theorem isSimpleGroup : IsSimpleGroup A := by
 
 theorem exists_mul_ne : ∃ x y : A, x * y ≠ y * x := by
   obtain ⟨-, -, -, k, _, _, -, ⟨φ⟩⟩ := h
-  obtain ⟨x, y, hxy⟩ := sl2_exists_mul_ne (K := k)
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
   exact ⟨φ.symm x, φ.symm y, fun e => hxy (by simpa using congrArg φ e)⟩
 
 theorem exists_four : ∃ E : Subgroup G, E ≤ A ∧ CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 4 := by
@@ -328,16 +325,6 @@ end Data
 section RankOne
 
 variable {G : Type*} [Group G] [Finite G] {C : Subgroup G}
-
-theorem card_le_two_of_sylow (hC : ∀ S : Sylow 2 C, Nat.card S = 2) {P : Subgroup G}
-    (hPC : P ≤ C) (hP : IsPGroup 2 P) : Nat.card P ≤ 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP' : IsPGroup 2 (P.subgroupOf C) := hP.of_equiv (subgroupOfEquivOfLe hPC).symm
-  obtain ⟨S, hS⟩ := hP'.exists_le_sylow
-  calc Nat.card P = Nat.card (P.subgroupOf C) :=
-        Nat.card_congr (subgroupOfEquivOfLe hPC).toEquiv.symm
-    _ ≤ Nat.card S := card_le_of_le hS
-    _ = 2 := hC S
 
 theorem exists_involution_of_sylow (hC : ∀ S : Sylow 2 C, Nat.card S = 2) :
     ∃ t ∈ C, orderOf t = 2 ∧ ¬ 2 ∣ (zpowers t).relIndex C := by

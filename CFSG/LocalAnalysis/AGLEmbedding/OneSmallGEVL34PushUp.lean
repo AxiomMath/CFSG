@@ -63,8 +63,8 @@ theorem D1OneSmallData.false_of_pushingUp_l34 (hβ : KFactBeta) (hα : KFactAlph
         (∀ x ∈ d1LiftX p H R K, n * x * n⁻¹ ∈ d1LiftX p H R K) ∧ n * t * n⁻¹ = s)
     (hJC : J ≤ Subgroup.normalizer (C : Set G)) : False := by
   have hNVC : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := V) (C.subgroupOf V)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := V) (C.subgroupOf V)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCV] at h1
   have hC2 : IsPGroup 2 C := hsyl.2.1.to_le hCV
   have hloc : IsTwoLocal (Subgroup.normalizer (C : Set G)) := ⟨C, hC1, hC2, rfl⟩

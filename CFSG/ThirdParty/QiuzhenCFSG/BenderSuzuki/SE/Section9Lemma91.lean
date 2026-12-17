@@ -185,7 +185,7 @@ public theorem lemma_9_1
         (conjugateCosetSpace M) (Subgroup.zpowers y) := by
       intro k hk
       apply MulAction.mem_stabilizer_iff.mp
-      rw [baseCoset_stabilizer M]
+      rw [MulAction.stabilizer_quotient M]
       exact Subgroup.zpowers_le.mpr hyI.1.1 hk
     have hbeta : beta ∈ fixedPointsOfSubgroup X
         (conjugateCosetSpace M) (Subgroup.zpowers y) := by
@@ -226,7 +226,7 @@ public theorem lemma_9_1
       have hwM : w ∈ M := hNC.le_M hwW
       have hwbase : (w : X) • alpha = alpha := by
         apply MulAction.mem_stabilizer_iff.mp
-        rw [baseCoset_stabilizer M]
+        rw [MulAction.stabilizer_quotient M]
         exact hwM
       apply hbetaNeAlpha
       have hwbval : (w : X) • beta = alpha := by
@@ -235,7 +235,7 @@ public theorem lemma_9_1
         (fun q : conjugateCosetSpace M => (w : X)⁻¹ • q) hwbval
       have hwinvbase : (w : X)⁻¹ • alpha = alpha := by
         apply MulAction.mem_stabilizer_iff.mp
-        rw [baseCoset_stabilizer M]
+        rw [MulAction.stabilizer_quotient M]
         exact M.inv_mem hwM
       have hwbval'' : beta = (w : X)⁻¹ • alpha := by
         simpa using hwbval'
@@ -256,7 +256,7 @@ public theorem lemma_9_1
     have hbot := Subgroup.disjoint_def.mp hNC.disjoint_D hwW hwD
     simpa using hbot
   have hnil : Group.IsNilpotent W :=
-    External.huppert_V_8_14_thompson_fixedPointFree_conjugation_nilpotent_subgroup
+    External.thompson_fixedPointFree_conjugation_nilpotent_subgroup
       W K hKnormW hKnontriv hfixed
   have hreg : IsRegularOn W
       {omega : conjugateCosetSpace M |

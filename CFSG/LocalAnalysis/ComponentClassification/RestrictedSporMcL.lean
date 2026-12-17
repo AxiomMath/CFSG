@@ -1,8 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMcLCheck
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporWitness
 public import CFSG.Sporadic.SmallOddCore.McLLocal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import Certificates.Certificate2024
 
 public noncomputable section
 
@@ -12,11 +13,6 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schre
 open CFSG.PSL3Four CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 
 abbrev mclX : Subgroup (Equiv.Perm (Fin 35)) := genGroup 35 mclXGens mclXPerm
-
-theorem eq_of_tabRep {n : ℕ} {t : Tab} {g h : Equiv.Perm (Fin n)} (hg : TabRep t g)
-    (hh : TabRep t h) : g = h := by
-  ext i
-  rw [← hg.apply i, hh.apply i]
 
 theorem mclX_order_six : ∃ z ∈ mclX, orderOf z = 6 := by
   set z := (mclSixWord.map mclXPerm).prod with hz
@@ -39,12 +35,12 @@ theorem mclX_order_six : ∃ z ∈ mclX, orderOf z = 6 := by
   · refine Subgroup.list_prod_mem (K := mclX) fun x hx => ?_
     obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hx
     exact subset_closure ⟨j, hlt j hj, rfl⟩
-  · obtain ⟨h6, hk⟩ := mclX_order_six_check
+  · obtain ⟨h6, hk⟩ := Certificates.certificate2024
     rw [orderOf_eq_iff (by norm_num)]
     refine ⟨?_, fun m hm hm0 hzm => ?_⟩
     · have h := hw 6
       rw [h6] at h
-      exact eq_of_tabRep h TabRep.idTab
+      exact TabRep.perm_eq h TabRep.idTab
     · have h := hw m
       rw [hzm] at h
       have htab := TabRep.tab_eq h TabRep.idTab
@@ -107,7 +103,7 @@ theorem mclCt_comps : CompsSatisfy mclCt fun Y _ => Nonempty (Y ⧸ center Y ≃
   have hnab' : ∃ a b : mclRho.range, a * b ≠ b * a := by
     rw [hrange]
     exact hnab
-  have hcen : center mclRho.range = ⊥ := Sporadic.SuzOddCore.center_eq_bot_of_simple' hs' hnab'
+  have hcen : center mclRho.range = ⊥ := sd_center_eq_bot_of_simple hs' hnab'
   have hkerS : Group.IsSolvable mclRho.rangeRestrict.ker := by
     rw [MonoidHom.ker_rangeRestrict]
     have hp : IsPGroup 2 mclRho.ker := IsPGroup.of_card (n := 1) (by rw [hker, pow_one])

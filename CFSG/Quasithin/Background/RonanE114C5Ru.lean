@@ -32,6 +32,7 @@ public import CFSG.Quasithin.H13.QRCBenderPairModel
 public import CFSG.Quasithin.SteinbergCCPrimeWitness
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BC
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BD
+import Certificates.Kernel.RuDc.Facts
 
 public section
 
@@ -56,7 +57,7 @@ theorem member_or_top {Z : Subgroup (J ruData)} (hZ : ruCtx.S ≤ Z) :
 
 theorem card_top : Nat.card (⊤ : Subgroup (J ruData)) = 2 ^ 14 * 8906625 := by
   rw [Subgroup.card_top]
-  exact ru_card
+  exact RuK.ru_card
 
 def ruIdx (j : ℕ) : ℕ := #[1, 15, 21, 3, 3][j]!
 
@@ -178,7 +179,7 @@ theorem nParam_le_two_of_isRu
   exact nParam_le_two_of_goodPair (U := ruCtx.S) ru_S_sylow sup_Y1_Y2
     (fun 𝒜 h => ⟨goodGam_levi5_of_unique (ruCtx.S_le_Y 1) unique_Y1 Y1_levi5 𝒜 h,
       goodGam_levi3_of_unique (ruCtx.S_le_Y 2) unique_Y2 Y2_levi3 𝒜 h⟩) hLn
-    (e₀.trans (seedEquiv ru_facts.toBaseFacts)) hTs hFT
+    (e₀.trans (seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts)) hTs hFT
 
 end Main
 

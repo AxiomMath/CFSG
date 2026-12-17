@@ -31,13 +31,13 @@ theorem commutator_vv_inf_qv_zm_smul_le (hfull : IsSL3Full M T L)
     rwa [geo_of_le _ (by omega : (puAmalgam h.le).treeGraph.dist y x ≤ 1 + 1)] at this
   obtain ⟨l, hl, hlx⟩ := exists_ltil_smul_eq h hfull hy hyρ hρx hg
   rw [← hlx]
-  have hlx' : IsMVtx (puAmalgam h.le) (l • x) := (isMVtx_smul _ l x).mpr hx
+  have hlx' : IsMVtx (puAmalgam h.le) (l • x) := (PU.isMVtx_smul _ l x).mpr hx
   have hd : (puAmalgam h.le).treeGraph.dist y (l • x) = 2 := by
     have hls : l • y = y := (mem_stab _).mp (ltil_le_stab h y hl)
-    rw [← dist_smul _ l y x, hls] at hxy
+    rw [← PU.dist_smul _ l y x, hls] at hxy
     exact hxy
   have hZV : ZM (puAmalgam h.le) (l • x) ≤ Vv _ y := by
-    have := zv_le_vv_of_dist h (le_of_eq hd)
+    have := S4A.zv_le_vv h (le_of_eq hd)
     rwa [zv_of_isMVtx _ hlx'] at this
   rw [Subgroup.commutator_le]
   intro v hv z hz

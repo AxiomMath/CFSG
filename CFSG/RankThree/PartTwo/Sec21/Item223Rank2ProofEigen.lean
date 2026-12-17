@@ -61,10 +61,10 @@ theorem IsBlockEigen.ne_zero (hb : IsBlockEigen β b χ) (hexp : ∀ x : E, x ^ 
 theorem IsBlockEigen.eq_one (hb : IsBlockEigen β b χ) {x : E} (h : ∀ a, χ a x = 1) :
     β x = 1 := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply b.ext
   intro a
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hb x a, h a, one_smul, Units.val_one,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hb x a, h a, one_smul, Units.val_one,
     Matrix.one_mulVec]
 
 theorem IsBlockEigen.repr_mulVec (hb : IsBlockEigen β b χ) (x : E) (v : Fin 8 → L)
@@ -73,14 +73,14 @@ theorem IsBlockEigen.repr_mulVec (hb : IsBlockEigen β b χ) (x : E) (v : Fin 8 
   have h : (b.coord a).comp (Matrix.toLin' ((β x : GL (Fin 8) L) : Matrix (Fin 8) (Fin 8) L)) =
       χ a x • b.coord a := by
     refine b.ext fun a' => ?_
-    rw [LinearMap.comp_apply, Matrix.toLin'_apply, hb x a', LinearMap.smul_apply, map_smul]
+    rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb x a', LinearMap.smul_apply, map_smul]
     simp only [Module.Basis.coord_apply, Module.Basis.repr_self, smul_eq_mul,
       Finsupp.single_apply]
     split_ifs with haa
     · rw [haa]
     · simp
   have := LinearMap.congr_fun h v
-  rwa [LinearMap.comp_apply, Matrix.toLin'_apply, LinearMap.smul_apply, Module.Basis.coord_apply,
+  rwa [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.smul_apply, Module.Basis.coord_apply,
     Module.Basis.coord_apply, smul_eq_mul] at this
 
 theorem IsBlockEigen.exists_index (hb : IsBlockEigen β b χ) {v : Fin 8 → L} (hv : v ≠ 0)
@@ -94,7 +94,7 @@ theorem IsBlockEigen.exists_index (hb : IsBlockEigen β b χ) {v : Fin 8 → L} 
     simp [h]
   refine ⟨a, funext fun x => ?_⟩
   have h1 := hb.repr_mulVec x v a
-  rw [hc x, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
+  rw [hc x, map_smul, smul_apply, smul_eq_mul] at h1
   exact (mul_right_cancel₀ ha h1).symm
 
 theorem IsBlockEigen.exists_pair (hb : IsBlockEigen β b χ) {B : Matrix (Fin 8) (Fin 8) L}

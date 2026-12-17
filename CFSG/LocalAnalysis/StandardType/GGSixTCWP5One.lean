@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP5OneLang
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP5OneData
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP5Model
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP5Inner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +66,7 @@ theorem false_twE6_one
   have hf : 1 ≤ f := h.adm.2.1
   obtain ⟨K, instF, instFin, σ, hK, hσ, ⟨θ'⟩⟩ := h.exists_twE6_rootGroup_equiv
   have : CharP K 2 :=
-    charP_two_of_finite_field_card_two_pow (f := f * 2) (by rw [hK, pow_mul])
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := f * 2) (by rw [hK, pow_mul])
   obtain ⟨t', m, f', hlt, hm, -⟩ := hF
   obtain ⟨S₁, fr₁, hq, hBT, a, i, ha, hap, hspan, h2, hΨ, horth, hcard, hrk⟩ :=
     uframe_data_twE6 (uFieldInput_of_SL hR (Or.inl rfl)) hf h.prime hp2 hK σ hσ θ'
@@ -99,7 +100,7 @@ theorem false_twE6_one
   have hLq : CFSG.Open.IsQuasisimple ↥L := (Assembly.isComponentOf_iff_open.1 h.l_comp).2.2
   have hLc0 := fr₁.isComponentOf_JLang (D := Subgroup.zpowers x) (Subgroup.zpowers_le.2 hxB)
     hLG (by
-      rw [centralizer_zpowers_eq_single]
+      rw [centralizer_zpowers_om]
       exact Assembly.isComponentOf_iff_open.1 h.l_comp)
   rw [fr₁.centralizer_DLang_zpowers hxB] at hLc0
   have hres := e6one_lang hR hL S₁ h.prime hp5 hq hc (langSetup_rho_linear S₁) (fr₁.DLang D)
@@ -121,7 +122,7 @@ theorem false_twE6_one
   ·
     obtain ⟨e⟩ := fr₁.nonempty_equiv_JLang hLG hLq
     have hlabL : GGHasLabel ⟨LargeEvenLieTag.twA, 5, f⟩ (↥L ⧸ Subgroup.center ↥L) :=
-      ggHasLabel_of_mulEquiv e.symm hlab.2.2.1
+      ggTP_hasLabel_of_mulEquiv e.symm hlab.2.2.1
     exact false_of_labelTwA5 ggLabelRigidInput_holds hp5 hc h.l_split hlabL hlab.1
 
 end CFSG.StandardType.TableCRes

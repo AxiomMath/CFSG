@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 set_option linter.style.haveILetI false
 
@@ -130,7 +131,7 @@ theorem hopfCover_hom_ext_of_comp_eq {E : Type u} [Group E] [Group.IsPerfect S]
     rw [map_commutatorElement, map_commutatorElement]
     have hu : h₂ u = h₁ u * ((h₁ u)⁻¹ * h₂ u) := by group
     have hv : h₂ v = h₁ v * ((h₁ v)⁻¹ * h₂ v) := by group
-    rw [hu, hv, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hc u) (hc v)]
+    rw [hu, hv, comm_mul_central _ _ (hc u) (hc v)]
   have : Group.IsPerfect (HopfCover S) := hopfCover_isPerfect
   rw [Group.IsPerfect.commutator_eq_top (G := HopfCover S)] at hcomm
   refine MonoidHom.ext fun u => ?_

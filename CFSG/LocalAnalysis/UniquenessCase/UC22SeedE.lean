@@ -5,6 +5,8 @@ public import CFSG.Adapters.Certificate43Check
 public import CFSG.LocalAnalysis.UniquenessCase.UC22SeedG
 public import CFSG.LocalAnalysis.UniquenessCase.UC22SeedSL
 public import CFSG.LocalAnalysis.UniquenessCase.UC22SeedN
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -40,24 +42,6 @@ theorem normal_subgroupOf_autI (N : Subgroup G) [N.Normal] :
   exact Subgroup.Normal.map inferInstance (actA hV) (actA_surjective hV)
 
 end Gen
-
-theorem exists_pow_mem_of_sup_eq_top {G : Type} [Group G] {N T : Subgroup G} [N.Normal] (hT : IsPGroup 2 T)
-    (hNT : N ⊔ T = ⊤) (g : G) : ∃ a : ℕ, g ^ 2 ^ a ∈ N := by
-  have hg : g ∈ N ⊔ T := by rw [hNT]; exact Subgroup.mem_top g
-  obtain ⟨n, hn, t, ht, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hg
-  obtain ⟨a, ha⟩ := hT ⟨t, ht⟩
-  have ha' : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  have key : ∀ m : ℕ, ∃ n' ∈ N, (n * t) ^ m = n' * t ^ m := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, N.one_mem, by simp⟩
-    | succ m ih =>
-      obtain ⟨n', hn', e⟩ := ih
-      refine ⟨n' * (t ^ m * n * (t ^ m)⁻¹), N.mul_mem hn' (Subgroup.Normal.conj_mem n hn _), ?_⟩
-      rw [pow_succ, e]
-      group
-  obtain ⟨n', hn', e⟩ := key (2 ^ a)
-  exact ⟨a, by rw [e, ha', mul_one]; exact hn'⟩
 
 section Bar
 
@@ -146,8 +130,8 @@ theorem isSeed_of_e23 (h : SeedSetting T π) {V : Subgroup G} [V.Normal] (hV : I
       a ^ 2 ^ j ∈ autI hV (thompsonJ (⊤ : Subgroup G)) := by
     intro a ha
     obtain ⟨g, rfl⟩ := exists_actHom_eq hV ha
-    obtain ⟨j, hj⟩ := exists_pow_mem_of_sup_eq_top
-      (N := thompsonJ (⊤ : Subgroup G) ⊔ Subgroup.centralizer (V : Set G)) h.sylow.2.1 hJG g
+    obtain ⟨j, hj⟩ := Goldschmidt75.exists_two_pow_mem
+      (H := thompsonJ (⊤ : Subgroup G) ⊔ Subgroup.centralizer (V : Set G)) h.sylow.2.1 hJG g
     refine ⟨j, ?_⟩
     obtain ⟨m, hm, c, hc, hmc⟩ := Subgroup.mem_sup_of_normal_right.1 hj
     rw [← map_pow, ← hmc, map_mul, (actHom_eq_one_iff hV c).2 hc, mul_one, autI_eq_map_actHom]
@@ -182,7 +166,7 @@ theorem exists_isSeed_of_setting (h : SeedSetting T π)
     (P : Sylow 2 G) (hP : (P : Subgroup G) = T) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (ρ : G →* SpecialLinearGroup (Fin 2) F)
       (ψ : Ecore G →* Multiplicative (Fin 2 → F)), IsSeed P ρ (Ecore G) ψ := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   have : (VZ T ⊤).Normal := normal_VZ_top T
   obtain ⟨M, hmin⟩ := h.exists_minParabolic
   have hfam := CFSG.AGLEmbeddingD2.Tits.E23.famI_e23FamGen h.isElemAbelian_VZ hmin

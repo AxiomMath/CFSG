@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylExcPlusLargeE8
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylFrameIrredF
 import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTwE6Split
+import CFSG.Shared.LieType.Chevalley.RankOneGaussian
 
 public section
 
@@ -26,7 +27,7 @@ private theorem exists_conj_rho_E8_move
   · apply Subtype.ext
     have h := wordRep_conj_rootSL2 (τ := .E8) (L := K)
       (TableBExcTwo.frameE8.isRoot i) (ExcPlusLargeE8.moveTableE8 i).2 A
-    rw [CFSG.LieType.Chevalley.wordProd_smul] at h
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul'] at h
     have hroot' : (ExcPlusLargeE8.moveTableE8 i).2.foldr (reflect .E8)
         (TableBExcTwo.frameE8.root i) =
         TableBExcTwo.frameE8.root (ExcPlusLargeE8.moveTableE8 i).1 := hroot
@@ -75,7 +76,7 @@ theorem ggSCWeylIrred_E8Plus_largePrime
     rw [← pow_succ', Nat.sub_add_cancel hp.one_le, ← hs]
     exact pow_orderOf_eq_one s
   have hZ : Disjoint (Subgroup.zpowers s) (Subgroup.center (SL2 K)) := by
-    rw [ggSL2Center_eq_bot_of_charTwo]
+    rw [ComponentClassification.AS81.center_SL2_eq_bot_of_charTwo]
     exact disjoint_bot_right
   let f8 : Fin 8 → Fin 8 := fun i => (ExcPlusLargeE8.moveTableE8 i).1
   have hf8 : ∀ i, f8 i ≠ i := fun i => (ExcPlusLargeE8.moveTableE8_spec i).1

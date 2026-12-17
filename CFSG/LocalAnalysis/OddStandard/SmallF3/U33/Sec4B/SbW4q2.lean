@@ -19,34 +19,6 @@ theorem w4q_t_mul_t (hc : Ctx4C t L S x₁ x₂ lam rho tau) : t * t = 1 := by
 theorem w4q_tau_mul_tau (hc : Ctx4C t L S x₁ x₂ lam rho tau) : tau * tau = 1 := by
   simpa [pow_two] using hc.l44.1
 
-omit [Finite G] in
-theorem w4q_V_le_A (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
-  rw [fourGrp, Subgroup.closure_le]
-  intro w hw
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-  have h₁ : x₁ ∈ baseGrp x₁ x₂ := Subgroup.subset_closure (by simp)
-  have h₂ : x₂ ∈ baseGrp x₁ x₂ := Subgroup.subset_closure (by simp)
-  rcases hw with rfl | rfl
-  · exact pow_mem h₁ 2
-  · exact pow_mem (mul_mem h₁ h₂) 2
-
-omit [Finite G] in
-theorem w4q_V_le_E (t x₁ x₂ : G) : fourGrp x₁ x₂ ≤ ctxE t x₁ x₂ := by
-  rw [fourGrp, Subgroup.closure_le]
-  intro w hw
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-  rcases hw with rfl | rfl <;> exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-theorem w4q_t_mem_E (t x₁ x₂ : G) : t ∈ ctxE t x₁ x₂ := Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-theorem w4q_E_le_X (t tau x₁ x₂ : G) : ctxE t x₁ x₂ ≤ ctxX t tau x₁ x₂ := by
-  rw [ctxE, Subgroup.closure_le]
-  intro w hw
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-  rcases hw with rfl | rfl | rfl <;> exact Subgroup.subset_closure (by simp)
-
 theorem w4q_A_comm (hc : Ctx4C t L S x₁ x₂ lam rho tau) {a b : G} (ha : a ∈ baseGrp x₁ x₂)
     (hb : b ∈ baseGrp x₁ x₂) : a * b = b * a := by
   have : IsMulCommutative ↥(ctxW t x₁ x₂) := hc.abelian_W
@@ -58,9 +30,9 @@ theorem w4q_X_cases
     (hx : x ∈ ctxX t tau x₁ x₂) : x ∈ ctxE t x₁ x₂ ∨ tau * x ∈ ctxE t x₁ x₂ := by
   have hc4 : Ctx4 t L S x₁ x₂ lam rho tau := hc.toCtx10.toCtx4
   have ht2 := w4q_t_mul_t hc
-  have htτ : t * tau = tau * t := w4_t_comm_tau hc4
-  have htE := w4q_t_mem_E t x₁ x₂
-  have hVE := w4q_V_le_E t x₁ x₂
+  have htτ : t * tau = tau * t := p12a_t_comm_tau hc4
+  have htE := S4A.n4_t_mem_A t x₁ x₂
+  have hVE := S4A.fourGrp_le_ctxE t x₁ x₂
   rcases l12_X_cases hc4 hx with hxN | htxN
   · rcases l12_N_cases hc4 hxN with hV | hV
     · exact Or.inl (hVE hV)
@@ -82,7 +54,7 @@ theorem w4q_X_cases
 theorem w4q_tau_not_mem_E (hc : Ctx4C t L S x₁ x₂ lam rho tau) : tau ∉ ctxE t x₁ x₂ := by
   intro h
   apply hc.tau_not_mem
-  have hVL : fourGrp x₁ x₂ ≤ L := (w4q_V_le_A x₁ x₂).trans (w4_baseGrp_le_L hc.toCtx0)
+  have hVL : fourGrp x₁ x₂ ≤ L := (p0b_fourGrp_le_baseGrp x₁ x₂).trans (p0b_baseGrp_le_L hc.toCtx0)
   have hE : ctxE t x₁ x₂ ≤ twoCore t ⊔ L := by
     rw [ctxE, Subgroup.closure_le]
     intro w hw
@@ -97,10 +69,10 @@ theorem w4q_E_cases
     (hc : Ctx4C t L S x₁ x₂ lam rho tau) {e : G}
     (he : e ∈ ctxE t x₁ x₂) : e ∈ fourGrp x₁ x₂ ∨ t * e ∈ fourGrp x₁ x₂ := by
   have hc4 : Ctx4 t L S x₁ x₂ lam rho tau := hc.toCtx10.toCtx4
-  have hVE := w4q_V_le_E t x₁ x₂
+  have hVE := S4A.fourGrp_le_ctxE t x₁ x₂
   have hτE := w4q_tau_not_mem_E hc
-  have htE := w4q_t_mem_E t x₁ x₂
-  have hX : e ∈ ctxX t tau x₁ x₂ := w4q_E_le_X t tau x₁ x₂ he
+  have htE := S4A.n4_t_mem_A t x₁ x₂
+  have hX : e ∈ ctxX t tau x₁ x₂ := S4A.ctxE_le_ctxX t tau x₁ x₂ he
   rcases l12_X_cases hc4 hX with hxN | htxN
   · rcases l12_N_cases hc4 hxN with hV | hV
     · exact Or.inl hV
@@ -163,9 +135,9 @@ theorem w4q_X_norm_A
     apply Subgroup.mem_normalizer_fintype
     intro a ha
     rcases hw with rfl | rfl | rfl | rfl
-    · rw [w4q_A_cent_E hc ha (w4q_t_mem_E w x₁ x₂), mul_inv_cancel_right]
+    · rw [w4q_A_cent_E hc ha (S4A.n4_t_mem_A w x₁ x₂), mul_inv_cancel_right]
       exact ha
-    · rw [w4_tau_conj_baseGrp hc4 ha]
+    · rw [tau_conj_baseGrp hc4 ha]
       exact inv_mem ha
     · exact hcentr (pow_mem hx₁ 2) a ha
     · exact hcentr (pow_mem (mul_mem hx₁ hx₂) 2) a ha

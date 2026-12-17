@@ -49,21 +49,6 @@ theorem exists_frobenius {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) :
       Nat.prime_two hf hK
   exact ⟨F, h1, h2, h3⟩
 
-theorem aut_pow_card {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (σ : K ≃+* K) :
-    σ ^ f = 1 := by
-  obtain ⟨F, -, -, hcard⟩ := exists_frobenius hf hK
-  have : Finite (K ≃+* K) := Nat.finite_of_card_ne_zero (by rw [hcard]; omega)
-  rw [← hcard]
-  exact pow_card_eq_one'
-
-theorem isCyclic_aut {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) : IsCyclic (K ≃+* K) := by
-  obtain ⟨F, -, hF, -⟩ := exists_frobenius hf hK
-  exact isCyclic_of_surjective (zpowersHom (K ≃+* K) F) (by
-    intro x
-    have : x ∈ Subgroup.zpowers F := by rw [hF]; exact Subgroup.mem_top x
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 this
-    exact ⟨Multiplicative.ofAdd n, hn⟩)
-
 theorem aut_pow_apply (τ : K ≃+* K) {z : K} {m : ℕ} (h : τ z = z ^ m) (n : ℕ) :
     (τ ^ n) z = z ^ (m ^ n) := by
   induction n with
@@ -100,7 +85,7 @@ theorem three_dvd_of_pow_mod {p : ℕ} (hp : p.Prime) {k : ℕ} (hk1 : k % p ≠
 theorem aut_eq_one_of_three_power {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     {σ τ : K ≃+* K} {x : K} (hτ3 : τ ^ 3 = 1) (hτx : τ x ≠ x) {n : ℕ} (hσn : σ ^ (3 ^ n) = 1)
     (hσx : σ x = x) : σ = 1 := by
-  have hcyc := isCyclic_aut hf hK
+  have hcyc := Sec66T.isCyclic_ringAut hf hK
   have hfin : Finite (K ≃+* K) := by
     obtain ⟨F, -, -, hcard⟩ := exists_frobenius hf hK
     exact Nat.finite_of_card_ne_zero (by rw [hcard]; omega)

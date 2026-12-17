@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGMaxRankJReflection
+import CFSG.Mathlib.Data.Sym.NatCard
 
 public section
 
@@ -9,18 +10,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem pjc_sum_smul_single {p : ℕ} (x : Fin 8 → ZMod p) :
-    (∑ j, x j • Pi.single j (1 : ZMod p)) = x := by
-  ext i
-  rw [Finset.sum_apply]
-  simp only [Pi.smul_apply]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro k _ hk
-    rw [Pi.single_eq_of_ne (Ne.symm hk), smul_zero]
-  · intro hi
-    exact absurd (Finset.mem_univ i) hi
 
 private theorem pjc_card_of_datum {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs X : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]

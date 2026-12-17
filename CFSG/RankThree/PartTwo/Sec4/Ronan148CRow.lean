@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowTools
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429Rows
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,67 +46,22 @@ section Transport
 
 variable {S T : Type} [Group S] [Group T]
 
-theorem mulAutCongr_conj (e : S ≃* T) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext t
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem map_range_conj (e : S ≃* T) :
-    (MulAut.conj : S →* MulAut S).range.map (MulAut.congr e).toMonoidHom =
-      (MulAut.conj : T →* MulAut T).range := by
-  ext x
-  constructor
-  · rintro ⟨_, ⟨s, rfl⟩, rfl⟩
-    exact ⟨e s, (mulAutCongr_conj e s).symm⟩
-  · rintro ⟨t, rfl⟩
-    refine ⟨MulAut.conj (e.symm t), ⟨e.symm t, rfl⟩, ?_⟩
-    change MulAut.congr e (MulAut.conj (e.symm t)) = MulAut.conj t
-    rw [mulAutCongr_conj, MulEquiv.apply_symm_apply]
-
-theorem map_centralizer_singleton {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (g : G) :
-    (Subgroup.centralizer ({g} : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ g} : Set G') := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg φ h
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-    exact this
-  · intro h
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h
-
-theorem map_le_normalizer {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') {F R : Subgroup G}
-    (h : F ≤ Subgroup.normalizer (R : Set G)) :
-    F.map φ.toMonoidHom ≤ Subgroup.normalizer ((R.map φ.toMonoidHom : Subgroup G') : Set G') := by
-  rintro _ ⟨f, hf, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hf' := Subgroup.mem_normalizer_iff.mp (h hf) (φ.symm y)
-  simp only [Subgroup.mem_map_equiv] at hf' ⊢
-  rw [show φ.symm (φ.toMonoidHom f * y * (φ.toMonoidHom f)⁻¹) = f * φ.symm y * f⁻¹ by
-    simp [map_mul, map_inv]]
-  exact hf'
-
 theorem RowS148.of_mulEquiv (e : S ≃* T) (h : RowS148 T) : RowS148 S := by
   intro F E X R hc
   set φ : MulAut S ≃* MulAut T := MulAut.congr e with hφ
   have hR : R.map φ.toMonoidHom = ⊥ := by
     refine h (F.map φ.toMonoidHom) (E.map φ.toMonoidHom) (X.map φ.toMonoidHom)
       (R.map φ.toMonoidHom) ⟨hc.isE27.map φ, Subgroup.map_mono hc.le, ?_, ?_, ?_,
-        map_le_normalizer φ hc.le_normalizer, ?_⟩
+        map_le_normalizer_map_of_le φ hc.le_normalizer, ?_⟩
     · rw [Subgroup.card_map_of_injective φ.injective, hc.card]
-    · rw [← map_range_conj e]
+    · rw [← map_congr_inn e]
       exact Subgroup.map_mono hc.inner_le
     · rintro _ ⟨x, hx, rfl⟩ hx1
       have hx1' : x ≠ 1 := fun h1 => hx1 (by rw [h1, map_one])
       have hle := Subgroup.map_mono (f := φ.toMonoidHom) (hc.le_core x hx hx1')
       have heq : (X ⊓ Subgroup.centralizer ({x} : Set (MulAut S))).map φ.toMonoidHom =
           X.map φ.toMonoidHom ⊓ Subgroup.centralizer ({φ.toMonoidHom x} : Set (MulAut T)) := by
-        rw [Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective, map_centralizer_singleton]
+        rw [Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective, map_centralizer_singleton_eq]
         rfl
       rw [Sec14.map_pPrimeCoreOf, heq] at hle
       exact hle

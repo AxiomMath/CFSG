@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanE111E1Data
 public import CFSG.Quasithin.Background.RonanE111WrP
 public import CFSG.Quasithin.Background.RonanE111MemE2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,19 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.Quasithin.Vol2.Ch11.SecB
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem twoResidual_le_of_le_sup_two {J S P : Subgroup G} (hSJ : S ≤ Subgroup.normalizer (J : Set G))
-    (hS2 : IsPGroup 2 S) (hP : P ≤ J ⊔ S) : twoResidual P ≤ J := by
-  have hJS : J ⊔ S ≤ Subgroup.normalizer (J : Set G) := sup_le Subgroup.le_normalizer hSJ
-  have h1 : twoResidual P ≤ P ⊓ J := by
-    refine twoResidual_le_of_isTwoQuotient inf_le_left ?_ ?_
-    · exact fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hx, hJS (hP hx)⟩
-    · intro y hy
-      obtain ⟨k, hk⟩ := pow_mem_of_mem_sup_two hSJ hS2 (hP hy)
-      exact ⟨k, P.pow_mem hy _, hk⟩
-  exact h1.trans inf_le_right
 
 theorem P_le_cov_E1 {X T J : Subgroup G} (hR : E111Reduced G X T) (hJ : IsComp X J) {n : ℕ}
     (hn : 1 ≤ n) {G₁ : Subgroup G} (hTG : T ≤ G₁) {A : Subgroup G} (hAT : A ≤ T)
@@ -59,7 +47,7 @@ theorem P_le_cov_E1 {X T J : Subgroup G} (hR : E111Reduced G X T) (hJ : IsComp X
   have hS2 : IsPGroup 2 ↥S := hT.2.1.to_le hST
   have hRJ : R ≤ J := by
     rw [hRdef]
-    exact twoResidual_le_of_le_sup_two hSN hS2 hPH
+    exact LocalAnalysis.UniquenessCase.PartTwo.TwelveEighteen.twoResidual_le_of_le_sup_two hSN hS2 hPH
   obtain ⟨Z, hZA, hZV, hZVA⟩ := exists_compl hAab (inf_le_left : V ≤ A)
   have hset : DiagSetting X T A J Z := ⟨hR, hAT, hAab, hJ, hZA, hZV⟩
   have : Fintype ↥Z := Fintype.ofFinite _

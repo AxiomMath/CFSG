@@ -21,7 +21,7 @@ theorem le_of_commutes_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {hn : 2
     (h₂ : IsLongRootSU2 K p f hn L₂ i₂) (hne : L₁ ≠ L₂) (hc : Commutes L₁ L₂) :
     minusSpaceSU i₁ ≤ fixSpaceSU i₂ ∧ minusSpaceSU i₂ ≤ fixSpaceSU i₁ ∧
       minusSpaceSU i₁ ⊓ minusSpaceSU i₂ = ⊥ := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) (p := p) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) (p := p) hp
   have hi : i₁ ≠ i₂ := by
     rintro rfl
     exact hne ((h₁.eq_longRootGroupSU h2).trans (h₂.eq_longRootGroupSU h2).symm)
@@ -60,7 +60,7 @@ theorem commutes_of_le_su (hp : p ≠ 2) {hn : 2 ≤ n} {L₁ L₂ : Subgroup (S
     {i₁ i₂ : Su K p f n} (h₁ : IsLongRootSU2 K p f hn L₁ i₁) (h₂ : IsLongRootSU2 K p f hn L₂ i₂)
     (h12 : minusSpaceSU i₁ ≤ fixSpaceSU i₂) (h21 : minusSpaceSU i₂ ≤ fixSpaceSU i₁) :
     Commutes L₁ L₂ := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) (p := p) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) (p := p) hp
   have hcc : suMat i₁ * suMat i₂ = suMat i₂ * suMat i₁ := by
     rw [← suMat_mul, ← suMat_mul, (commute_of_le_su hp h₁ h₂ h12 h21).eq]
   have hV : eigSpace (suMat i₁) (-1) ⊓ eigSpace (suMat i₂) (-1) = ⊥ := by
@@ -93,7 +93,7 @@ theorem exists_inv_planeGroupU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (h
     (hV2 : finrank K V = 2) :
     ∃ i, IsLongRootSU2 K p f hn (planeGroupU K p f V) i ∧ minusSpaceSU i = V := by
   have hσ := isUnitaryInvolution_unitaryInvolution hK
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) (p := p) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) (p := p) hp
   obtain ⟨i, hi⟩ := exists_isLongRootSU2_of_nondeg hK hp hn hV hV2 (L := planeGroupU K p f V)
     fun x => by
       unfold planeGroupU

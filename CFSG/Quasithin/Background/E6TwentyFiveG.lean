@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.Quasithin.Background.E6TwentyFiveE
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -133,7 +134,7 @@ theorem e625SLeTwoLie_holds : E625SLeTwoLie := by
       (Subgroup.subgroupOfEquivOfLe hLU).surjective
   have hrank : ∀ p : ℕ, p.Prime → p ≠ 2 →
       CFSG.Open.pRank p (Subgroup.normalizer (U : Set G)) ≤ 2 := fun p hp hp2 =>
-    (A1b.pRank_le_evenRank hp hp2 ⟨U, hU.2.1, hV2.to_le hU.1, rfl⟩).trans h.qtke.2.2
+    (Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 ⟨U, hU.2.1, hV2.to_le hU.1, rfl⟩).trans h.qtke.2.2
   have hnormU : ∀ y ∈ Subgroup.normalizer (V : Set G),
       (∀ hy : y ∈ Subgroup.normalizer (V : Set G), ∀ ξ ∈ autI hV X,
         convI hV ⟨y, hy⟩ * ξ = ξ * convI hV ⟨y, hy⟩) → y ∈ Subgroup.normalizer (U : Set G) := by

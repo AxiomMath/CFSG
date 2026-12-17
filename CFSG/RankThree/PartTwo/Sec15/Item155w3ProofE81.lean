@@ -19,8 +19,8 @@ variable {G : Type} [Group G] [Finite G]
 namespace Proof155w3
 
 theorem factorization_two_pow_mul_nine (m : ℕ) : (2 ^ m * 9).factorization 3 = 2 := by
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2), smul_zero, zero_add,
     show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_three,
     Finsupp.single_eq_same]
@@ -67,7 +67,7 @@ theorem false_of_le_E9_of_trivial {A : Subgroup G} {c : G} {L : Subgroup G}
     show π ⟨_, hby⟩ ∈ E
     rw [hπconj b hb y hby]
     exact hy
-  obtain ⟨F₀, hF₀, hF₀N⟩ := Proof156Res4.exists_invariant_sylowOf' hBÊ (hA3.to_le hBA)
+  obtain ⟨F₀, hF₀, hF₀N⟩ := Sec21.Item2110Res3Proof.exists_invariant_sylowOf hBÊ (hA3.to_le hBA)
   have hF₀Ê : F₀ ≤ Ê := hF₀.le
   have hÊcard : Nat.card Ê = Nat.card P * 9 := by
     rw [hÊ, Subgroup.card_map_of_injective J.subtype_injective]
@@ -135,7 +135,7 @@ theorem false_of_le_E9_of_trivial {A : Subgroup G} {c : G} {L : Subgroup G}
     have h1 := Nat.card_zpowers b₁
     rw [he, hB9, hb₁3] at h1
     norm_num at h1
-  obtain ⟨b₂, hb₂B, hb₂z⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hzle hzne)
+  obtain ⟨b₂, hb₂B, hb₂z⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hzle hzne)
   have hb₂1 : b₂ ≠ 1 := fun h1 => hb₂z (h1 ▸ one_mem _)
   have hb₂3 : orderOf b₂ = 3 := orderOf_eq_prime (hAe.2 b₂ (hBA hb₂B)) hb₂1
   have hBF : ∀ b ∈ B, b ∈ F₀ → b = 1 := by

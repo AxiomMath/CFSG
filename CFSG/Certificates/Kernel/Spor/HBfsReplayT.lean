@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.HBfsReplay
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 

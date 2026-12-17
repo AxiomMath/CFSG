@@ -14,9 +14,6 @@ open QuadraticMap
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private lemma aux_unit_mul_self (u : ℤˣ) : u * u = 1 := by
-  rcases Int.units_eq_one_or u with h | h <;> rw [h] <;> decide
-
 private lemma aux_solve_sign {σ α β : ℤˣ} (h : σ * α * β = α) (hα : α * α = 1)
     (hβ : β * β = 1) : σ = β := by
   have h' : σ * (α * β) = α := by rw [← mul_assoc]; exact h
@@ -115,7 +112,7 @@ theorem isConj_piOrth_mul_iff (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s 
         (-1 : ℤˣ) ^ invDim s := by
       rw [hfst, aux_neg_one_pow_sq]
     rw [hpow] at hsnd
-    exact aux_solve_sign hsnd (aux_unit_mul_self _) (aux_unit_mul_self _)
+    exact aux_solve_sign hsnd (Int.units_mul_self _) (Int.units_mul_self _)
   · rintro ⟨h2r, hσ⟩
     apply Prod.ext
     · simp only [invType]
@@ -130,7 +127,7 @@ theorem isConj_piOrth_mul_iff (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s 
           (-1 : ℤˣ) ^ invDim s := by
         rw [hnr, Nat.mul_comm, aux_neg_one_pow_sq]
       rw [hpow, hσ]
-      exact aux_sandwich _ _ (aux_unit_mul_self _)
+      exact aux_sandwich _ _ (Int.units_mul_self _)
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem centralizer_toProj_eq_map (_hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1)

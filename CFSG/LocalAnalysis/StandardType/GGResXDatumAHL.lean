@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGResXDatumARank
 public import CFSG.LocalAnalysis.StandardType.GGHLFrame
 public import CFSG.LocalAnalysis.StandardType.GGResHdRoNarrowDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -11,34 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-lemma ggHLT_coxeter_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
-
-lemma ggHLT_odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  rw [pow_succ]
-  have hk : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  exact ⟨2 ^ k - 1, by omega⟩
-
-lemma ggHLT_odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  rw [pow_succ]
-  exact ⟨2 ^ k, by omega⟩
-
-lemma ggHLT_odd_ggTorM {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
-    Odd (ggTorM lab) := by
-  unfold ggTorM
-  split_ifs with h
-  · exact ggHLT_odd_two_pow_add_one hlab.1
-  · exact ggHLT_odd_two_pow_sub_one hlab.1
-
-lemma ggHLT_weyl_A {n : ℕ} (hn : 1 ≤ n) : GGIsWeylMatrix (CoxeterMatrix.A n) :=
-  Or.inl ⟨n, Equiv.refl _, hn, Or.inl (ggHLT_coxeter_reindex_refl _)⟩
 
 theorem ggHLT_lin {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fact p.Prime]
     {C : Matrix (Fin N) (Fin N) ℤ} {M : CoxeterMatrix (Fin N)} {Bs X : Subgroup G}
@@ -93,7 +67,7 @@ lemma ggHLT_ne_two_of_S {p : ℕ} {lab : LargeEvenLabel}
     p ≠ 2 := by
   intro h2
   have heven : Even (ggTorM lab) := even_iff_two_dvd.mpr (h2 ▸ h.2.2.2)
-  exact (Nat.not_even_iff_odd.mpr (ggHLT_odd_ggTorM hlab)) heven
+  exact (Nat.not_even_iff_odd.mpr (l05nPlB1_odd_ggTorM hlab)) heven
 
 lemma ggHLT_split_of_S {p : ℕ} {lab : LargeEvenLabel}
     (h : (lab.tag = .A ∨ lab.tag = .twA) ∧ 6 ≤ lab.rank ∧ p ∣ lab.rank + 1 ∧
@@ -182,7 +156,7 @@ theorem ggResXDatumA_compat
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.mp (hLx hl)
   obtain ⟨hnk, hbk, α, hlin, hpair, hxker⟩ :=
-    ggHLT_lin (ggHLT_odd_ggTorM hlab) hdvdM hBs hSdef hN w hw V ι hxB hxL
+    ggHLT_lin (l05nPlB1_odd_ggTorM hlab) hdvdM hBs hSdef hN w hw V ι hxB hxL
   let φ : Fin lab.rank → MulAut ↥Bs := fun k => ggTDρB L Bs (ggTDnH w hnk k)
   let hvec : Fin lab.rank → V := fun k => ι (Additive.ofMul (⟨_, hbk k⟩ : ↥Bs))
   have hfx : ∀ i, α i (hvec i) = 2 := by
@@ -216,7 +190,7 @@ theorem ggResXDatumA_compat
     simpa only [ψ] using hw.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   refine ⟨lab, hlab, hHas, htag, hrank, hdvd, hdvdM, Fin lab.rank, inferInstance, inferInstance,
     CoxeterMatrix.A lab.rank, CartanMatrix.A lab.rank, V, hVadd, hVmod, ι, φ, hvec, α,
-    Equiv.refl _, ggHLT_coxeter_reindex_refl _, ggHLT_weyl_A (by omega),
+    Equiv.refl _, ggHLT_coxeter_reindex_refl _, ggResII_isWeyl_A (by omega),
     ggIntCartan_A lab.rank, hlin, hrefl, hpair, ⟨e, he⟩, hcl, S, hN, hW', hM, hnc, ψ, hcompat, hA⟩
 
 end CFSG.StandardType

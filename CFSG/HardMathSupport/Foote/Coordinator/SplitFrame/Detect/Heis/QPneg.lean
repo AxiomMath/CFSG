@@ -30,7 +30,7 @@ private theorem Qθ_inf_Pneg_of_conj {n : ModGL τ K} (hnC : n ∈ adjointGroup 
   obtain ⟨hgC, hgN⟩ : g ∈ adjointGroup τ K ∧
       g ∈ Subgroup.normalizer (Uneg τ K : Set (ModGL τ K)) := hgP
   have hhC : n⁻¹ * g * n ∈ adjointGroup τ K := mul_mem (mul_mem (inv_mem hnC) hgC) hnC
-  have hgU : conjSub g (Uneg τ K) = Uneg τ K := map_conj_eq_of_mem_normalizer hgN
+  have hgU : conjSub g (Uneg τ K) = Uneg τ K := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgN
   have hhU : conjSub (n⁻¹ * g * n) (Uθ τ K) = Uθ τ K := by
     rw [conjSub_mul, conjSub_mul, hnU, hgU, ← hnU, ← conjSub_mul, inv_mul_cancel, conjSub_one]
   have hhP : n⁻¹ * g * n ∈ Pθ τ K :=

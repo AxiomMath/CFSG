@@ -86,3 +86,114 @@ structure Hyp (H : Subgroup (LGL p V)) : Prop where
 
 end CFSG.SignalizerFunctorTheorem.Quadratic
 
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem cj_zpowers (g a : LGL 2 V) :
+    cj g (Subgroup.zpowers a) = Subgroup.zpowers (g * a * g⁻¹) := by
+  unfold cj
+  rw [MonoidHom.map_zpowers]
+  rfl
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem w183b2_fixSub_sup (A B : Subgroup (LGL 2 V)) :
+    fixSub (A ⊔ B) = fixSub A ⊓ fixSub B := by
+  refine le_antisymm ?_ ?_
+  · intro v hv
+    exact ⟨fun a ha => hv a (Subgroup.mem_sup_left ha),
+      fun b hb => hv b (Subgroup.mem_sup_right hb)⟩
+  · intro v hv
+    let S : Subgroup (LGL 2 V) :=
+      { carrier := {g | g v = v}
+        one_mem' := rfl
+        mul_mem' := by
+          intro a b ha hb
+          show a (b v) = v
+          rw [hb, ha]
+        inv_mem' := by
+          intro a ha
+          show a⁻¹ v = v
+          calc a⁻¹ v = a⁻¹ (a v) := by rw [ha]
+            _ = v := LinearEquiv.symm_apply_apply a v }
+    have hle : A ⊔ B ≤ S :=
+      sup_le (fun a ha => hv.1 a ha) (fun b hb => hv.2 b hb)
+    exact fun g hg => hle hg
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open scoped IsMulCommutative commutatorElement
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+public theorem w183_finite_lgl : Finite (LGL 2 V) :=
+  Finite.of_injective (fun _e : LGL 2 V => fun v : V => _e v)
+    (fun _e _f h => LinearEquiv.ext (congrFun h))
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open Subgroup
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.kpack_mem_normalizer_iff_cj_eq {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
+    {g : LGL 2 W} {A : Subgroup (LGL 2 W)} :
+    g ∈ Subgroup.normalizer (A : Set (LGL 2 W)) ↔ cj g A = A :=
+  Subgroup.mem_normalizer_iff_map_conj_eq
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem w183two_le_normalizer_of_comm {A B : Subgroup (LGL 2 V)}
+    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
+    A ≤ Subgroup.normalizer (B : Set (LGL 2 V)) := by
+  rw [Subgroup.le_normalizer_iff]
+  intro a ha b hb
+  rw [h a ha b hb, mul_assoc, mul_inv_cancel, mul_one]
+  exact hb
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open Subgroup
+open scoped MatrixGroups
+variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
+
+omit [Finite W] in
+public theorem pgl_mem_fixSub_zpowers {x : LGL 2 W} {u : W} (hxu : x u = u) :
+    u ∈ fixSub (Subgroup.zpowers x) := by
+  intro z hz
+  let H : Subgroup (LGL 2 W) :=
+    { carrier := {z | z u = u}
+      mul_mem' := fun {p q} hp hq => by
+        have hp' : p u = u := hp
+        have hq' : q u = u := hq
+        change (p * q) u = u
+        rw [mul_apply_eq_comp, hq', hp']
+      one_mem' := rfl
+      inv_mem' := fun {p} hp => by
+        have hp' : p u = u := hp
+        have h := LinearEquiv.symm_apply_apply p u
+        rwa [hp'] at h }
+  exact Subgroup.zpowers_le.2 (show x ∈ H from hxu) hz
+
+end CFSG.LocalAnalysis.WeakClosure81

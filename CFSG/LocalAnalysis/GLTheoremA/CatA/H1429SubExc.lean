@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcUntwisted
 import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedG2
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterDescentE
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1429SubRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -147,7 +148,7 @@ theorem false_of_adjoint (τ : Tag) (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 �
   set α : MulAut (adjointGroup τ K) := MulAut.congr θ β with hαdef
   have hα : orderOf α = 3 := by rw [hαdef, MulEquiv.orderOf_eq]; exact hβ
   have hαout : α ∉ innerAut (adjointGroup τ K) := fun hin =>
-    hout ((congr_mem_range_conj_iff θ β).1 hin)
+    hout ((congr_mem_range_iff θ β).1 hin)
   obtain ⟨r, j, δ, σ, hσ, hrj, hδ⟩ :=
     exists_descent_adjoint τ hτ hℓ (by norm_num) hf K hK α hα hαout
   have hrjβ : (β ^ r) ^ j = β := by
@@ -173,7 +174,7 @@ theorem false_of_adjoint (τ : Tag) (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 �
   obtain ⟨e⟩ := exists_pSimple_equiv_entrywise τ hK2 σ ψ hψ hdvd hI'
   have hcard : Nat.card (PSimple 3 I) = Nat.card ↥(adjointGroup τ (fixSubfield σ)) :=
     Nat.card_congr e.toEquiv
-  rw [I1431Z.card_eq_of_u4two hU] at hcard
+  rw [CatB.U48.card_of_isU4two hU] at hcard
   rw [← hcard] at hsix
   have h729 : 3 ^ 6 ∣ 25920 :=
     (pow_dvd_pow_of_dvd (dvd_pow_self 3 (by omega)) 6).trans hsix

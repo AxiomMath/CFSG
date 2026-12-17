@@ -26,21 +26,11 @@ theorem mem_slPart {A : H} : A ∈ slPart H ↔ GeneralLinearGroup.det (A : GL (
   ∀ A : GL (Fin 2) F, (∀ B ∈ slPart H, A * (B : GL (Fin 2) F) = (B : GL (Fin 2) F) * A) →
     ∃ c : Fˣ, A = GeneralLinearGroup.scalar (Fin 2) c
 
-theorem scalar_mul_comm (c : Fˣ) (B : GL (Fin 2) F) :
-    GeneralLinearGroup.scalar (Fin 2) c * B = B * GeneralLinearGroup.scalar (Fin 2) c :=
-  Units.ext (by
-    rw [Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar]
-    exact Matrix.scalar_commute _ (fun _ => Commute.all _ _) _)
-
 theorem scalar_injective {a b : Fˣ}
     (h : GeneralLinearGroup.scalar (Fin 2) a = GeneralLinearGroup.scalar (Fin 2) b) : a = b := by
   have := congrArg (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
   simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq] at this
   exact Units.ext this
-
-theorem eq_one_of_sq_of_cube {ω : Fˣ} (h2 : ω ^ 2 = 1) (h3 : ω ^ 3 = 1) : ω = 1 := by
-  calc ω = ω ^ 3 * (ω ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h3, h2, inv_one, one_mul]
 
 theorem commutator_range_le (π : H →* X) : ⁅π.range, π.range⁆ ≤ (slPart H).map π := by
   rw [Subgroup.commutator_le]
@@ -58,7 +48,7 @@ theorem injective_slPart {π : H →* X} (hk : CubeKer π) :
   obtain ⟨ω, hω3, hω⟩ := hk A hA
   have hdet : GeneralLinearGroup.det ((A : H) : GL (Fin 2) F) = 1 := mem_slPart.mp A.2
   rw [hω, GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdet
-  have hω1 := eq_one_of_sq_of_cube hdet hω3
+  have hω1 := RankThree.PartTwo.Sec14.Ronan1411L37.eq_one_of_sq_cube hdet hω3
   apply Subtype.ext
   apply Subtype.ext
   rw [hω, hω1, map_one]
@@ -78,7 +68,7 @@ theorem exists_scalar_of_commute {π : H →* X} (hk : CubeKer π) (hc : SLCentS
     rw [hcoe, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm _ _)
   rw [hω, GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdet
-  have hω1 := eq_one_of_sq_of_cube hdet hω3
+  have hω1 := RankThree.PartTwo.Sec14.Ronan1411L37.eq_one_of_sq_cube hdet hω3
   rw [hω1, map_one, hcoe] at hω
   exact commutatorElement_eq_one_iff_mul_comm.mp hω
 

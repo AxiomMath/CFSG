@@ -14,11 +14,7 @@ namespace CFSG.GH74.Filter
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
-theorem suz_secCheck :
-    (ops3 64).secCheck suzSec = true :=
-  Certificates.certificate5036
-
 theorem not_gen4_Suz : ¬ Gen4 NativeSporadic.Suz :=
-  (spec3 64).not_gen4_of_secCheck suzSec suz_secCheck (by decide)
+  (spec3 64).not_gen4_of_secCheck suzSec Certificates.certificate5036 (by decide)
 
 end CFSG.GH74.Filter

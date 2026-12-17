@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Gap6R2Push
 public import CFSG.Quasithin.Vol2.Ch3Sec1Lem319
 public import CFSG.Quasithin.EmptyFaithful.S151Dual
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,13 +20,13 @@ theorem T_le_normalizer_R (hTM : T ≤ M) :
     T ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (V154 T Mc M : Set G) : Subgroup G) : Set G) :=
   fun _ ht => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht,
-    Gap6.normalizer_le_normalizer_centralizer_gap6 _ ((hTM.trans (le_normalizer_V154 T Mc M)) ht)⟩
+    normalizer_le_normalizer_CE _ ((hTM.trans (le_normalizer_V154 T Mc M)) ht)⟩
 
 theorem T_le_m0 (hTM : T ≤ M) : T ≤ m0 T Mc M := le_inf hTM (T_le_normalizer_R hTM)
 
 theorem NonBorelK.inH (h : quasithinQTFE14Cat G T Mc) (hK : NonBorelK T Mc M K N) : InH T K := by
   have hZT : quasithinOmegaOneCenter T ≤ T :=
-    (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+    (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
   have hZK : quasithinOmegaOneCenter T ≤ pCoreOf 2 K :=
     le_pCoreOf_of_le_normalizer 2 (hZT.trans hK.T_le_K)
       (fun x hx => Subgroup.centralizer_le_normalizer _ (hK.le_centralizer hx))

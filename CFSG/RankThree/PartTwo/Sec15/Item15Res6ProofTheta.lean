@@ -54,7 +54,7 @@ theorem step162UJComp_of_core (hRead : Y4CoreReadR) (hMem : Y4CoreMemR) (h146 : 
   have hS₁ := hmax.1.s₁
   have hS₂ := hmax.1.s₂
   have hAU : A ≤ Subgroup.normalizer ((S₁ ⊓ S₂ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hS₁.prop.1.1.1.2.2 hS₂.prop.1.1.1.2.2
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS₁.prop.1.1.1.2.2 hS₂.prop.1.1.1.2.2
   have hUQ : S₁ ⊓ S₂ ∈ scriptQ A (lB A) := mem_scriptQ_of_le hS₁.prop.1.1 inf_le_left hAU
   have hU2 : IsPGroup 2 (S₁ ⊓ S₂ : Subgroup G) :=
     (isPGroup_of_mem_scriptQPi Nat.prime_two hS₁.prop).to_le inf_le_left

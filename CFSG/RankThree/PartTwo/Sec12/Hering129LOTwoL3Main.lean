@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -197,7 +198,7 @@ theorem ker_eq_bot_of_pRank_le_two_L3 [Group.IsPerfect Y] (hL : LData L) (φ : Y
   have h1 := (class_two_small_rank_order_bounds hDp hexp hD.commutator_le_center).1 hDr
   have hfc := frattini_eq_commutator hDp hexp
   have h2 : CFSG.pRank p (D ⧸ frattini D) ≤ 2 := by
-    rw [pRank_congr_mulEquiv hp.one_lt (QuotientGroup.quotientMulEquivOfEq hfc)]
+    rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.one_lt (QuotientGroup.quotientMulEquivOfEq hfc)]
     exact h1
   exact false_of_finrank_lt_eight φ hφ h3 hL.e9q8 hp3 ρ (fun g hg => hDK (hρ g hg))
     (by omega)
@@ -295,7 +296,7 @@ theorem ker_le_pCore_two_L3 [Group.IsPerfect Y] (hL : LData L) (φ : Y →* L)
   · refine ker_le_pCore_two_of_pRank_le_two_L3 hL φ hφ hK h3 fun p hp hp3 => ?_
     have h1 := Gap128OTwoHJ.pRank_le_localRank_of_le_normalizer hp hO2 pCore_isPGroup
       (H := ⊤) (Subgroup.normalizer_eq_top (CFSG.pCore 2 Y)).ge
-    rw [pRank_congr_mulEquiv hp.one_lt Subgroup.topEquiv] at h1
+    rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.one_lt Subgroup.topEquiv] at h1
     have h2 := hloc p hp hp3
     omega
 

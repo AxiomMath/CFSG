@@ -16,15 +16,9 @@ open scoped MatrixGroups Pointwise
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem diagUnitOne_one_eq : diagUnitOne (1 : Lˣ) = 1 := by
-  apply Units.ext
-  rw [CFSG.RankThree.Classical.coe_diagUnitOne, Units.val_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem diagUnitOne_inv_eq (a : Lˣ) : (diagUnitOne a)⁻¹ = diagUnitOne a⁻¹ := by
   refine inv_eq_of_mul_eq_one_right ?_
-  rw [diagUnitOne_mul, mul_inv_cancel, diagUnitOne_one_eq]
+  rw [diagUnitOne_mul, mul_inv_cancel, Chevalley.diagUnitOne_one]
 
 theorem exists_twist_diag [IsAlgClosed L] {K : Type} [Field K] [Finite K] (Fr : L →+* L)
     (hFr : ∀ c, Fr c = c ^ Nat.card K) (s : Lˣ) :
@@ -76,7 +70,7 @@ theorem a1_fixed_factor [IsAlgClosed L] {K : Type} [Field K] [Finite K] [Algebra
   have hz := sl2_conj_range_centralizer (K := K) (L := L) Pm
   have hinj : Function.Injective (rootSL2 τ L r) := rootSL2_injective_of_field r
   have hrange : rootSpan τ L {r, -r} = (rootSL2 τ L r).range := by
-    rw [rootSpan, iSup_insert, iSup_singleton, ← range_rootSL2_of_isRoot hr]
+    rw [rootSpan, iSup_insert, iSup_singleton, ← ComponentClassification.ExcSelector.range_rootSL2_eq hr]
   have hroots : ∀ α ∈ ({r, -r} : Set (Fin τ.rank → ℤ)), IsRoot τ α := by
     intro α hα
     rcases hα with rfl | rfl

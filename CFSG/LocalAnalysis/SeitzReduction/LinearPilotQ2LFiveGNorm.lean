@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCNOne
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBLevi
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -63,7 +66,7 @@ theorem mem_sup_blockSL_of_mem_normalizer_pointRadical [CharP K 2] (hK : Nat.car
   have h1 := (mem_normalizer_iff.1 hp _).1 (proj_pointRadElem_single_mem (K := K) hjc)
   obtain ⟨r', -, hr'⟩ := mem_pointRadical_iff_exists_pointRadElem.1 h1
   rw [← hg, ← map_inv (proj n K), ← map_mul, ← map_mul] at hr'
-  have h2 := proj_injective_of_natCard_eq_two hK hr'
+  have h2 := proj_injective_of_card_two hK hr'
   have h3 : (B : Matrix (Fin n) (Fin n) K) * (g : Matrix (Fin n) (Fin n) K) =
       (pointRadMat c r') * B := by
     have h4 : pointRadElem c r' * B = B * g := by rw [h2]; group
@@ -78,7 +81,7 @@ theorem mem_sup_blockSL_of_mem_normalizer_pointRadical [CharP K 2] (hK : Nat.car
       Pi.single_apply, hic, ↓reduceIte, zero_mul] at h6
     exact h6
   have hcc : (B : Matrix (Fin n) (Fin n) K) c c = 1 := by
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c c) with h0 | h1
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c c) with h0 | h1
     · exfalso
       have hdet : (B : Matrix (Fin n) (Fin n) K).det = 0 :=
         det_eq_zero_of_column_eq_zero c fun i => by
@@ -95,8 +98,8 @@ theorem mem_sup_blockSL_of_mem_normalizer_pointRadical [CharP K 2] (hK : Nat.car
     · rw [hcol i hi, one_apply_ne hi]
   obtain ⟨A, hA, r, rfl⟩ := exists_mem_blockSpecialLinear_mul_pointRadElem hB
   rw [map_mul]
-  exact mul_mem (mem_sup_right (proj_mem_blockSL hA))
-    (mem_sup_left (proj_pointRadElem_mem_pointRadical c r))
+  exact mul_mem (Subgroup.mem_sup_right (proj_mem_blockSL hA))
+    (Subgroup.mem_sup_left (proj_pointRadElem_mem_pointRadical c r))
 
 theorem not_forall_conj_dualAut_mem [CharP K 2] (hK : Nat.card K = 2) (hn : 3 ≤ n) (c : Fin n)
     (p : projectiveSL n K) :
@@ -119,7 +122,7 @@ theorem not_forall_conj_dualAut_mem [CharP K 2] (hK : Nat.card K = 2) (hn : 3 �
     rw [← hg, dualAut_proj, hg2] at h1
     obtain ⟨r', -, hr'⟩ := mem_pointRadical_iff_exists_pointRadElem.1 h1
     rw [← map_inv (proj n K), ← map_mul, ← map_mul] at hr'
-    have h2 := proj_injective_of_natCard_eq_two hK hr'
+    have h2 := proj_injective_of_card_two hK hr'
     have h3 : (B : Matrix (Fin n) (Fin n) K) * (g : Matrix (Fin n) (Fin n) K)ᵀ =
         (pointRadMat c r') * B := by
       have h4 : pointRadElem c r' * B = B * g.transpose := by rw [h2]; group
@@ -134,15 +137,15 @@ theorem not_forall_conj_dualAut_mem [CharP K 2] (hK : Nat.card K = 2) (hn : 3 �
     simp only [vecMulVec_apply, mulVec_single_one, col_apply, Pi.single_eq_same, mul_one,
       Pi.single_apply, hic, ↓reduceIte, zero_mul] at h6
     exact h6
-  obtain ⟨j₁, j₂, hj₁, hj₂, h12⟩ := exists_two_ne_of_three_le hn c
+  obtain ⟨j₁, j₂, hj₁, hj₂, h12⟩ := exists_three_distinct hn c
   have hdet : (B : Matrix (Fin n) (Fin n) K).det = 0 := by
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c j₁) with
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c j₁) with
       h0 | h1
     · refine det_eq_zero_of_column_eq_zero j₁ fun i => ?_
       by_cases hi : i = c
       · rw [hi, h0]
       · exact hzero j₁ hj₁ i hi
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c j₂) with
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c j₂) with
       h0' | h1'
     · refine det_eq_zero_of_column_eq_zero j₂ fun i => ?_
       by_cases hi : i = c
@@ -248,7 +251,7 @@ theorem normalizer_pointRadical_inf_le (hset : SeitzSetting G L) {n : ℕ} (hn :
       rw [← modelToG_sup_eq_sup]
       exact symm_mem_modelToG e hpS
     rw [hgeq]
-    exact mul_mem (mem_sup_left hlS) (mem_sup_right (zpow_mem (mem_zpowers t) k))
+    exact mul_mem (Subgroup.mem_sup_left hlS) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers t) k))
   · rw [pow_one, ← hp] at hαeq
     refine absurd (fun v hv => ?_) (not_forall_conj_dualAut_mem hK hn c p)
     have h1 := hαV v hv

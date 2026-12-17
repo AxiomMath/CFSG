@@ -1,12 +1,10 @@
 module
 
 public import CFSG.Sporadic.HNSchreier.Involution
-public import CFSG.Sporadic.HNSchreier.FALocalCheck
 public import Certificates.Certificate16041
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 
@@ -148,7 +146,7 @@ theorem fa_nat_parts : FAData.sWords.size = 4 ∧
     FAData.aWords.size = 5 ∧
     (∀ j < 5, plettersOK 17 FAData.aWords[j]! = true ∧
       ∀ i < 5, (pword 12 natStrongArr (pinvs 12 natStrongArr) FAData.aWords[j]!)[i]! = i) := by
-  have h := fa_nat_cert
+  have h := Certificates.certificate2097
   unfold faNatChecks at h
   rw [← natStrongArr_eq] at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
@@ -235,15 +233,6 @@ theorem aGenJ_mem_AH
   rw [e]
   exact Fin.ext hrep.symm
 
-theorem fa_data_sizes :
-    (∀ k < 4, (FAData.sFixed[k]!).length = [645, 645, 60, 645][k]!) ∧
-    FAData.c1Words.size = 8 ∧ FAData.c3Words.size = 6 ∧ FAData.pLift.size = 5 ∧
-    FAData.pParents.size = 729 ∧ FAData.pLeft.size = 6 ∧ (∀ j < 6, FAData.pLeft[j]!.size = 729) ∧
-    FAData.wRep.size = 48 ∧ FAData.fFixed.length = 50 ∧ FAData.iParents.size = 50 ∧
-    FAData.iSchreier.size = 50 ∧ (∀ i < 50, FAData.iSchreier[i]!.size = 6) ∧
-    FAData.gamma.size = 50 :=
-  Certificates.certificate16041
-
 theorem ctuc_hn_full_automorphism_local_data :
     (∀ k < 4, sJ k ∈ HJ ∧ (thetaJ ⟨sJ k, sJ_mem k⟩ : Perm (Fin 12)) = tripleNat (k + 1)) ∧
     fJ ∈ HJ ∧ (thetaJ ⟨fJ, fJ_mem⟩ : Perm (Fin 12)) = fiveNat ∧
@@ -259,9 +248,23 @@ theorem ctuc_hn_full_automorphism_local_data :
     FAData.wRep.size = 48 ∧ FAData.fFixed.length = 50 ∧ FAData.iParents.size = 50 ∧
     FAData.iSchreier.size = 50 ∧ (∀ i < 50, FAData.iSchreier[i]!.size = 6) ∧
     FAData.gamma.size = 50 := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := fa_data_sizes
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := Certificates.certificate16041
   exact ⟨fun k hk => ⟨sJ_mem k, thetaJ_sJ hk⟩, fJ_mem, thetaJ_fJ, rfl, rfl, rfl,
     fun j hj => ⟨aGenJ_mem j, aGenJ_mem_AH hj⟩, rfl, rfl, rfl, h1, h2, h3, h4, h5, h6, h7, h8,
     h9, h10, h11, h12, h13⟩
 
 end CFSG.Sporadic.HNSchreier
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance
+open Equiv
+open Subgroup
+open CFSG.Sporadic.HNSchreier
+open CFSG.Sporadic.HNSchreier.Native
+
+public theorem thetaHom_inj :
+    Function.Injective thetaHom :=
+  Subtype.val_injective.comp thetaJ.injective
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance

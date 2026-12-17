@@ -16,7 +16,7 @@ theorem factorization {G : Type*} [Group G] [Finite G] (subgroup : Subgroup G)
     rw [hzero, mul_zero] at hproduct
     exact (ne_of_gt (Nat.card_pos (α := G))) hproduct.symm
   have hfactorization := congrArg (fun value : ℕ => value.factorization 2) subgroup.card_mul_index
-  rw [Nat.factorization_mul hcard hindex, Finsupp.add_apply,
+  rw [Nat.factorization_mul hcard hindex, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero] at hfactorization
   exact hfactorization
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62Check
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp6
 
 open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
   CFSG.RankThree.PartTwo.Sec4.Item434Kit
-
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] {H K : Subgroup G}
-    (h : ∀ x ∈ H, ∀ k ∈ K, x * k * x⁻¹ ∈ K) : H ≤ Subgroup.normalizer (K : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have := h x⁻¹ (H.inv_mem hx) _ hy
-  simpa [mul_assoc] using this
 
 theorem conj_mem_map_subtype (D : Subgroup H6) {K : Subgroup ↥D} (hK : K.Normal) :
     ∀ d : H6, d ∈ D → ∀ k : H6, k ∈ K.map D.subtype → d * k * d⁻¹ ∈ K.map D.subtype := by
@@ -66,7 +58,7 @@ theorem pPrimeCore_eq_bot_of_dvd (D : Subgroup H6) (h81 : 81 ∣ Nat.card D) :
     rintro _ ⟨p, -, rfl⟩
     exact p.2
   have hAN : baseA zH ≤ Subgroup.normalizer ((K'.map (MulAut.conj g).toMonoidHom : Subgroup H6) : Set H6) := by
-    refine le_normalizer_of_conj_mem ?_
+    refine le_normalizer_of_forall_conj ?_
     intro a ha y hy
     have haW : a ∈ wreathW zH tH := (le_sup_left : baseA zH ≤ wreathW zH tH) ha
     obtain ⟨p, hp, rfl⟩ := hg haW

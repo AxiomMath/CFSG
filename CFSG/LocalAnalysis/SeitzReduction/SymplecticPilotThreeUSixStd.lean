@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeUSixPair
 public import CFSG.RankThree.PartTwo.CTU6.Model
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -132,13 +135,13 @@ theorem exists_su4ModelPair_of_std :
       (pieceCore e ({1} : Finset (Fin 3))) := by
   set χ := ctuGramEquiv h hC₀ (RingEquiv.refl K') with hχ
   set θ : SU (unitaryInvolution K' 2 f) 4 →* G := Φ.comp χ.toMonoidHom with hθ
-  have hθker : θ.ker ≤ center _ := fun x hx => mem_center_of_mulEquiv_mem_center χ (hker hx)
+  have hθker : θ.ker ≤ center _ := fun x hx => mem_center_of_equiv χ (hker hx)
   have : CharP (fixedSubfield K' 2 f) 2 :=
     RingHom.charP (fixedSubfield K' 2 f).subtype (fixedSubfield K' 2 f).subtype.injective 2
   refine ⟨θ.range, θ, rfl, hθker,
-    injective_comp_of_ker_le_center lbSU4_injective center_SL_two_eq_bot_of_charTwo hθker,
+    injective_comp_of_ker_le_center lbSU4_injective center_SL2_eq_bot' hθker,
     injective_comp_of_ker_le_center (CFSG.RankThree.PartOne.CTP.sbEmb_injective _ _)
-      center_SL_two_eq_bot_of_charTwo hθker, ?_, ?_⟩
+      center_SL2_eq_bot' hθker, ?_, ?_⟩
   · change (lbSU4 K' f).range.map θ = _
     rw [range_lbSU4, pieceCore_two_eq_map_lbEmb_of_std hKc hf e h hC₀ ι Φ hrange hker hN1,
       Subgroup.map_map]

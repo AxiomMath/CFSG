@@ -67,7 +67,7 @@ theorem GNAltModData.le_centralizer_or_normalizer_of_two_pow_succ (S : GNAltModD
     congrArg Subtype.val hℓ₀
   have hout := S.outcome_of_swap hX hP hab₀ hc₀ hs₀J hgℓ₀
   obtain ⟨-, h1Z, h1ch, -, h2B, h2ch, -⟩ := id hP
-  have hT₁T : T₁ ≤ T := h1Z.trans (C1GN.omegaOneCenterOf_le_self T)
+  have hT₁T : T₁ ≤ T := h1Z.trans (Sec15.SimsBaumann.sbl2triv_omega_le T)
   have hT₁ : ∀ x ∈ T, x ∈ Subgroup.normalizer (T₁ : Set X) := fun x hx =>
     normalizer_le_normalizer_of_characteristic_subgroupOf hT₁T h1ch (Subgroup.le_normalizer hx)
   have hT₂ : ∀ x ∈ T, x ∈ Subgroup.normalizer (T₂ : Set X) := fun x hx =>

@@ -17,14 +17,6 @@ open CFSG.Open CFSG.StandardType
 open CFSG.StandardType.SCFourCover (three_dvd_two_pow_add_one_or_sub_one
   largeEvenLabelAll_torusLift_excMinus_threeFive largeEvenLabelAll_torusLift_excPlus_threeFive)
 
-private theorem labelAll_torusLift_four {lab : GLALabel} {r : ℕ} (hr : 4 ≤ r)
-    (h : CFSG.StandardType.LargeEvenLabelAll lab fun R _ _ _ =>
-      CFSG.StandardType.GGTorusLift 3 r R) :
-    CFSG.StandardType.LargeEvenLabelAll lab fun R _ _ _ =>
-      CFSG.StandardType.GGTorusLift 3 4 R := fun Q hQ =>
-  largeEvenRawDatum_mono (fun _ _ _ _ hq => ⟨hq.1, ggTorusLift_mono Nat.prime_three hq.2 hr⟩)
-    (h Q hQ)
-
 
 theorem labelAll_torusLift_exc {lab : GLALabel} (hlab2 : GLAInLambda2 lab)
     (ht : lab.tag = .E6 ∨ lab.tag = .twE6 ∨ lab.tag = .E7 ∨ lab.tag = .E8 ∨

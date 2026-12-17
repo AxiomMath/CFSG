@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TWEB3QAut
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinStd
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_isometry_sqrt_b3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {X : Type} [G
   have : Group.IsPerfect (spinGroup (quadOdd 3 (GaloisField p f))) :=
     isPerfect_spinGroup_quadOdd h2 hn3
   have hrange := range_spinAction_quadOdd h2 hn3
-  have h5 : 5 ≤ Nat.card (GaloisField p f) := five_le_card_galoisField hq
+  have h5 : 5 ≤ Nat.card (GaloisField p f) := five_le_card_gf hq
   obtain ⟨σR, hσR⟩ := exists_rangeAut_of_sq ψ σ σd hσ2 hσdd hσr hσdr
   have hfixT : ∀ t ∈ RM ⊔ RM', σR (ψ.rangeRestrict t) = ψ.rangeRestrict t := by
     have hle : RM ⊔ RM' ≤ MonoidHom.eqLocus ((σR : ↥ψ.range →* ↥ψ.range).comp ψ.rangeRestrict)

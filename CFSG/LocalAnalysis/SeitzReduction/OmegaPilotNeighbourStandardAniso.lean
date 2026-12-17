@@ -320,7 +320,7 @@ theorem lieModel_map_anisoPerp {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hn : 5 ≤ 
     CFSG.Blueprint.LieModel D .POmegaPlus (n - 1) 2 f ∧ Group.IsSolvable (Outer D) := by
   subst hDe
   set ψ := LinearPilot.mapSymmMulEquiv e (anisoPerp (K := K) (by omega : 1 ≤ n) b c) with hψ
-  exact ⟨lieModel_of_mulEquiv ψ.symm (lieModel_anisoPerp hKc hn hirr),
+  exact ⟨Blueprint.LieModel.of_mulEquiv ψ.symm (lieModel_anisoPerp hKc hn hirr),
     isSolvable_outer_of_mulEquiv_plus (by omega) (LinearPilot.one_le_of_card_eq_two_pow hKc) hKc
       ((ψ.trans (anisoPerpEquiv (by omega) hirr)).trans (MulEquiv.ofBijective (projHom _)
         ⟨projHom_injective (isHypCoord_coordinateQuadPlus (K := K)

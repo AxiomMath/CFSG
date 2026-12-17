@@ -74,7 +74,7 @@ theorem pumpup_rank4C (T : Rank4Tables) (hG : IsKProperSimple G)
   ·
     have hEq := lam_eq_of_central hlt hΛ hzY hzH hcen
     by_cases hZ : center ↥(bar u H) = ⊥
-    · exact Or.inl (stable_trivial hlt hΛ hzY hzH hcen (isSimple_of_quasisimple_center_bot hqH hZ))
+    · exact Or.inl (stable_trivial hlt hΛ hzY hzH hcen (Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hqH hZ))
     · exfalso
       obtain ⟨φ, hφs, -, -⟩ := exists_phi hΛJ hΛY hΛ.cover
       have hqΛ : CFSG.IsQuasisimple ↥(bar u Λ) :=
@@ -120,7 +120,7 @@ theorem pumpup_rank4C (T : Rank4Tables) (hG : IsKProperSimple G)
       rcases T.c2shape _ hC hP with ⟨hc0, hsimple⟩ | h2M | h2S
       · exfalso
         rcases hsimple with ⟨p, f, hp, hp2, hfm, hlie⟩ | hL28 | hL33 | hU33 | hSz | hM11
-        · have hf1 : 1 ≤ f := (CFSG.GH74.Generic.stated_of_lieModel_PSL hlie).1.2.1
+        · have hf1 : 1 ≤ f := (Generic.BProg.B2.T4.T4OutCore.stated_PSL hlie).1.2.1
           exact hcen (sbar_central hlt hΛ hzY hzH ⟨p, f, hp, hf1, hfm, hlie⟩)
         · exact false_of_shape2M12_of_center_bot
             (T.k0fixed _ (K0Shape.of_L28 hL28) σ hσ2 hσ1 L' hF hL'q) hc0

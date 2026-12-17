@@ -14,21 +14,6 @@ theorem ZC_le_center
   apply Subtype.ext
   exact (Subgroup.mem_centralizer_iff.1 d.2 c (mem_ZC_iff.1 hc)).symm
 
-theorem commutator_M22
-    : commutator ↥CFSG.Blueprint.NativeSporadic.M22 = ⊤ := by
-  obtain ⟨-, -, hsimple⟩ := CFSG.Sporadic.Mathieu.fam_m22_simplicity
-  rcases hsimple.eq_bot_or_eq_top_of_normal (commutator ↥CFSG.Blueprint.NativeSporadic.M22)
-    with h | h
-  · exfalso
-    have hab := Subgroup.commutator_mem_commutator (Subgroup.mem_top CFSG.Sporadic.Mathieu.m22a)
-      (Subgroup.mem_top CFSG.Sporadic.Mathieu.m22b)
-    rw [← _root_.commutator_def, h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      at hab
-    have := congrArg Subtype.val hab
-    revert this
-    decide
-  · exact h
-
 theorem commutator_CmodZ
     : commutator (CQ ⧸ ZC) = ⊤ := by
   have e1 : (commutator ↥CFSG.Blueprint.NativeSporadic.M22).map m22EquivC.toMonoidHom =

@@ -51,7 +51,7 @@ theorem coreOuterSlice :
   have hZbot : Subgroup.center ↥K = ⊥ :=
     coreOuter_center_eq_bot_of_lieModel_psp hKq h.odd_card_center hpsp hn3
   have hK : CFSG.Blueprint.LieModel ↥K .PSp 2 2 n :=
-    CFSG.Blueprint.LieModel.of_quotient_center hZbot hpsp
+    GH74.E2.lieModel_of_center_bot hZbot hpsp
   let ψ : MulAut ↥K := @MulAut.conjNormal X _ K hKn z
   have hψ2 : orderOf ψ = 2 :=
     @orderOf_conjNormal_eq_two X _ K hKn z hz2 hout

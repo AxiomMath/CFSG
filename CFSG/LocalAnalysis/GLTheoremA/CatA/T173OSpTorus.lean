@@ -49,7 +49,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14Transfer
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaNormal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotOmegaRowUniqueStep
 public import CFSG.Quasithin.Background.G11Stmts
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -66,11 +65,11 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {ℓ n p : ℕ}
 
 omit [Finite F] [CharP F 2] in
 private theorem subtype_diagSp_eq_diagGL_pairedUnits (t : Fin ℓ → Fˣ) :
-    (StatedSp ℓ F).subtype (diagSp F ℓ t) = TauCeti.diagGL (pairedUnits t) := by
+    (StatedSp ℓ F).subtype (diagSp F ℓ t) = Matrix.GeneralLinearGroup.diagonal (pairedUnits t) := by
   apply Units.ext
   change (mat ℓ F (diagSp F ℓ t) : Matrix (Fin ℓ ⊕ Fin ℓ) (Fin ℓ ⊕ Fin ℓ) F) =
-    (TauCeti.diagGL (pairedUnits t) : Matrix (Fin ℓ ⊕ Fin ℓ) (Fin ℓ ⊕ Fin ℓ) F)
-  rw [TauCeti.diagGL_coe, mat_diagSp]
+    (Matrix.GeneralLinearGroup.diagonal (pairedUnits t) : Matrix (Fin ℓ ⊕ Fin ℓ) (Fin ℓ ⊕ Fin ℓ) F)
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, mat_diagSp]
   congr 1
   funext a
   rcases a with i | i <;> rfl
@@ -324,7 +323,7 @@ theorem permSp_spEnd_single (σ : Equiv.Perm (Fin ℓ)) (b : Fin ℓ ⊕ Fin ℓ
     spEnd (permSp F σ) (Pi.single b (1 : F)) = Pi.single (Sum.map σ σ b) (1 : F) := by
   rw [spEnd_apply, ← mat_apply, mat_permSp]
   funext a
-  rw [mulVec_single_one_apply, spIncl_apply, Pi.single_apply]
+  rw [CFSG.ClassicalInvolution.Models.SymplecticPairs.mulVec_single_one_apply, spIncl_apply, Pi.single_apply]
 
 omit [Finite F] [CharP F 2] in
 private theorem diagSpEntry_comp_sumMap (σ : Equiv.Perm (Fin ℓ)) (t : Fin ℓ → Fˣ)

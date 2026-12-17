@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.RonanF918FiveIii
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -293,7 +295,7 @@ theorem five_iii_c_model (h : HypF918 T V L V₁ Vp H K)
   have hKH : K ≤ H := le_of_mem_cComp h.K_cComp
   have hIH := le_normalizer_conjClosure I H
   obtain ⟨eA⟩ := autIH_equiv h hH hA37 hA38 hK hIU hnt
-  refine ⟨lieModel_of_isPSL (isPSL_congr eA.symm hPSL), ZMod 2, inferInstance, inferInstance,
+  refine ⟨H13.T326.lieModel_of_isPSL (isPSL_congr eA.symm hPSL), ZMod 2, inferInstance, inferInstance,
     Nat.card_zmod 2, ?_⟩
   have hind' : ∀ i, I' i ⊓ ⨆ (j : Fin 4) (_ : j ≠ i), I' j = ⊥ := fun i => by
     simpa only [bot_sup_eq] using hind i
@@ -306,7 +308,7 @@ theorem five_iii_c_model (h : HypF918 T V L V₁ Vp H K)
     rw [Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp (hKH.trans hIH)
   exact modelOnU_tilde_of_realizes_sec h hIU hKH hJIH
-    (F9.le_normalizer_commutator_of_le (hKH.trans hIH) (Subgroup.le_normalizer))
+    (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (hKH.trans hIH) (Subgroup.le_normalizer))
     ⟨π, hreal'⟩
 
 end CaseC

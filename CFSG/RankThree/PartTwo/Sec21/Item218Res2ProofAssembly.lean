@@ -26,10 +26,6 @@ theorem not_isList218_of_item218 (h218 : Item218) {G : Type} [Group G] [Finite G
   · exact hG2 n hn
   · exact hD4 n hn
 
-theorem not_mem_zpowers_symm {G : Type} [Group G] [Finite G] {a c : G} (ha3 : a ^ 3 = 1)
-    (hc1 : c ≠ 1) (hac : a ∉ Subgroup.zpowers c) : c ∉ Subgroup.zpowers a := fun h =>
-  hac (mem_zpowers_of_mem_zpowers ha3 hc1 h)
-
 section Certs
 
 theorem isList218_of_inf_le_normalizer (h211 : Item211) (h213 : Item213) (h217 : Item217)

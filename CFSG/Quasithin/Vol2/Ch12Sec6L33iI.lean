@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L33h
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33Claim
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33FFI
 public import CFSG.Quasithin.Background.F918C8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -73,7 +74,7 @@ theorem claim12_6_33ab_of_I (hFF : FFSteps12633I) (hD36 : D36)
   have hdvd : Nat.card ↥(autIH F.V1 I H K) ∣ 60 := by
     have hd := card_autIH_dvd h918 hIU hKH
     obtain ⟨e₁⟩ := h2.2.1
-    rwa [Nat.card_congr e₁.toEquiv, S126.card_alternatingGroup_five] at hd
+    rwa [Nat.card_congr e₁.toEquiv, card_alternatingGroup_fin_five] at hd
   rcases h5 with ⟨hV, -, n, hPSL, hO⟩ | ⟨hV, -, hPSL, -⟩ | hiii | hiii
   ·
     have hO' := omega4_of_autSub_eq_top hV hO

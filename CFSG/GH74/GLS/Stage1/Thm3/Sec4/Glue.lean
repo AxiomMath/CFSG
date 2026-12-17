@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.GlueLib
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,8 +81,8 @@ theorem m4_of_std (hII : II4_4_4_center) (h : Std4 G z S K₁ K₂) :
   have hpc₁ := h.comp_isPCompIn (Or.inl rfl)
   have hpc₂ := h.comp_isPCompIn (Or.inr rfl)
   refine
-    { z_sq := mul_self_eq_one_of_orderOf_eq_two hz2
-      z_ne := ne_one_of_orderOf_eq_two hz2
+    { z_sq := mul_self_of_orderOf_eq_two hz2
+      z_ne := fendel_ne_one hz2
       S_syl := hsyl
       S_top := sTop_of_clause_d hsyl hcl.2.2.2.1
       K₁_le := hpc₁.1
@@ -143,7 +146,7 @@ theorem isIntrinsic_cj {t g : G} (hg : g⁻¹ * z * g = t) {K : Subgroup G} (hK 
 
 theorem orderOf_conj_z (h : Std4 G z S K₁ K₂) {t g : G} (hg : g⁻¹ * z * g = t) : orderOf t = 2 := by
   have e : g⁻¹ * z * g⁻¹⁻¹ = t := by rw [← hg, inv_inv]
-  rw [← e, orderOf_conj_eq]
+  rw [← e, Monster.GMS.orderOf_conj_aux]
   exact h.orderOf_z
 
 theorem rec1b_of_std (hII : II4_4_4_center) (hrec : Bg.B_reciprocity) (h : Std4 G z S K₁ K₂) :
@@ -153,7 +156,7 @@ theorem rec1b_of_std (hII : II4_4_4_center) (hrec : Bg.B_reciprocity) (h : Std4 
           a ∈ normalizer (M.cj L g : Set G) := by
   intro t g hg htC J L hJ hL htJ a haJ ha2 haz hat
   have hM := m4_of_std hII h
-  exact (hrec G h.simple t z (orderOf_conj_z h hg) h.orderOf_z (M.centralizer_comm htC)
+  exact (hrec G h.simple t z (orderOf_conj_z h hg) h.orderOf_z (commute_t_of_mem_C htC)
     (M.cj L g) J (isIntrinsic_cj hg (intrinsic_of_comp hM h hL)) (intrinsic_of_comp hM h hJ)).2
       htJ a haJ ha2 haz hat
 
@@ -163,7 +166,7 @@ theorem rec2_of_std (hII : II4_4_4_center) (hrec : Bg.B_reciprocity) (h : Std4 G
         t ∈ normalizer (L : Set G) := by
   intro t g hg htC J L hJ hL hzJ
   have hM := m4_of_std hII h
-  exact (hrec G h.simple z t h.orderOf_z (orderOf_conj_z h hg) (M.centralizer_comm htC).symm
+  exact (hrec G h.simple z t h.orderOf_z (orderOf_conj_z h hg) (commute_t_of_mem_C htC).symm
     L (M.cj J g) (intrinsic_of_comp hM h hL) (isIntrinsic_cj hg (intrinsic_of_comp hM h hJ))).1 hzJ
 
 theorem f19_pz (h19 : IVK_1_9_lifted) (h : Std4 G z S K₁ K₂) {K : Subgroup G}
@@ -189,8 +192,8 @@ theorem m44_of_std (hII : II4_4_4_center) (hrec : Bg.B_reciprocity) (h19 : IVK_1
     (h12 : IVK_1_2f_lifted) (hsd : SD_involution_fusion) (h : Std4 G z S K₁ K₂) :
     M.M44 (pPrimeCoreOf 2) InducesFAut SDp z S K₁ K₂ :=
   ⟨m43_of_std hII hrec h19 h12 h, fun P t hP hzP hcz huniq ht2 htP htn hSD =>
-    hsd G P z t hP hzP (mul_self_eq_one_of_orderOf_eq_two h.orderOf_z)
-      (ne_one_of_orderOf_eq_two h.orderOf_z) hcz huniq ht2 htP htn hSD⟩
+    hsd G P z t hP hzP (mul_self_of_orderOf_eq_two h.orderOf_z)
+      (fendel_ne_one h.orderOf_z) hcz huniq ht2 htP htn hSD⟩
 
 theorem m45_of_std (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted) (hrec : Bg.B_reciprocity)
     (hbal : L45_balance_step) (h : Std4 G z S K₁ K₂) :

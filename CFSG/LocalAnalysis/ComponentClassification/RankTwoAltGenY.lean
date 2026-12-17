@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypNF
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltAct
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltC5
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCarmichael
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -19,7 +21,7 @@ section Invol
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem cycleType_of_mul_self {σ : Perm α} (h1 : σ ≠ 1) (h2 : σ * σ = 1) (hs : sign σ = 1)
-    (h8 : σ.support.card ≤ 8) : σ.cycleType = {2, 2} ∨ σ.cycleType = {2, 2, 2, 2} := by
+    (h8 : σ.supportFinset.card ≤ 8) : σ.cycleType = {2, 2} ∨ σ.cycleType = {2, 2, 2, 2} := by
   have hall : ∀ x ∈ σ.cycleType, x = 2 := by
     intro x hx
     have hord : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h2])
@@ -61,7 +63,7 @@ theorem cycleType_mul_of_commute {a b : Perm α} (ha : a.cycleType = {2, 2})
     intro c hc
     rw [sign_of_cycleType, hc]
     rfl
-  have hcard : ∀ {c : Perm α}, c.cycleType = {2, 2} → c.support.card = 4 := by
+  have hcard : ∀ {c : Perm α}, c.cycleType = {2, 2} → c.supportFinset.card = 4 := by
     intro c hc
     rw [← sum_cycleType, hc]
     rfl
@@ -71,9 +73,9 @@ theorem cycleType_mul_of_commute {a b : Perm α} (ha : a.cycleType = {2, 2})
   · calc a * b * (a * b) = a * a * (b * b) := by rw [mul_assoc, ← mul_assoc b, ← hab]; group
       _ = 1 := by rw [hinv ha, hinv hb, one_mul]
   · rw [Perm.sign_mul, hsign ha, hsign hb, one_mul]
-  · calc (a * b).support.card ≤ (a.support ∪ b.support).card :=
-          Finset.card_le_card (support_mul_le a b)
-      _ ≤ a.support.card + b.support.card := Finset.card_union_le _ _
+  · calc (a * b).supportFinset.card ≤ (a.supportFinset ∪ b.supportFinset).card :=
+          Finset.card_le_card (supportFinset_mul_subset a b)
+      _ ≤ a.supportFinset.card + b.supportFinset.card := Finset.card_union_le _ _
       _ = 8 := by rw [hcard ha, hcard hb]
 
 theorem exists_mem_alternatingGroup_conj_eq {s t : Perm α}
@@ -125,7 +127,7 @@ section Letters
 variable {n : ℕ}
 
 theorem cycleType_swap01_swap23 : ((swap 0 1 * swap 2 3 : Perm (Fin 4))).cycleType = {2, 2} := by
-  have hc : (swap 0 1 * swap 2 3 : Perm (Fin 4)).support.card = 4 := by decide
+  have hc : (swap 0 1 * swap 2 3 : Perm (Fin 4)).supportFinset.card = 4 := by decide
   rcases cycleType_of_mul_self (σ := (swap 0 1 * swap 2 3 : Perm (Fin 4))) (by decide) (by decide)
     (by decide) (by rw [hc]; norm_num) with h | h
   · exact h
@@ -399,7 +401,7 @@ theorem map_rootLast_ne_one : Φ (rootLast n) ≠ 1 := fun h =>
 
 theorem odd_card_centralizer : Odd (Nat.card (centralizer (Φ.range : Set G))) := by
   have hc := s.sec3
-  have hKt := RankTwoSporadic.tightlyEmbedded_centralizer_of_standard hc.hyp.standard
+  have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard
   have h := hKt.2 g (by rw [normalizer_centralizer_eq hc.hyp.standard]; exact hc.not_mem)
   rw [← AS76b.centralizer_rightConjugate] at h
   have hle : centralizer (Φ.range : Set G) ≤
@@ -462,14 +464,14 @@ theorem centralizer_le_normalizer :
   have hkA : k ∈ normalizer (A : Set G) := Subgroup.centralizer_le_normalizer _ hk
   have hkB : k ∈ normalizer (rightConjugate A g : Set G) :=
     NormPair.centralizer_le_normalizer_B s.sec3 s.T_le hk
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   rw [s.range_eq]
   intro t ht
   have hle : A ⊔ rightConjugate A g ≤
       (A ⊔ rightConjugate A g).comap (MulAut.conj k).toMonoidHom := by
     refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact mem_sup_left ((mem_normalizer_iff.mp hkA a).mp ha)
-    · exact mem_sup_right ((mem_normalizer_iff.mp hkB b).mp hb)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hkA a).mp ha)
+    · exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp hkB b).mp hb)
   exact hle ht
 
 theorem sign_actPermY {k : G} (hk : k ∈ centralizer (A : Set G)) :
@@ -543,7 +545,7 @@ theorem mem_sup_of_conjPerm_liftNat {x : G} (σ : Perm (Fin n))
         (Φ π)⁻¹ * (Φ π * Φ (liftNat n z) * (Φ π)⁻¹) * x := by group
       _ = (Φ π)⁻¹ * (x * Φ (liftNat n z) * x⁻¹) * x := by rw [h1]
       _ = (Φ π)⁻¹ * x * Φ (liftNat n z) := by group
-  have h := mul_mem (mem_sup_left (⟨π, rfl⟩ : Φ π ∈ Φ.range) :
+  have h := mul_mem (Subgroup.mem_sup_left (⟨π, rfl⟩ : Φ π ∈ Φ.range) :
     Φ π ∈ Φ.range ⊔ centralizer (Φ.range : Set G)) (s.centralizer_le hK)
   rwa [mul_inv_cancel_left] at h
 
@@ -634,7 +636,7 @@ theorem mem_sup_of_conjPerm {x : G} (σ : Perm (Fin n))
         (Φ π)⁻¹ * (Φ π * Φ (liftA hn z) * (Φ π)⁻¹) * x := by group
       _ = (Φ π)⁻¹ * (x * Φ (liftA hn z) * x⁻¹) * x := by rw [h1]
       _ = (Φ π)⁻¹ * x * Φ (liftA hn z) := by group
-  have h := mul_mem (mem_sup_left (⟨π, rfl⟩ : Φ π ∈ Φ.range) :
+  have h := mul_mem (Subgroup.mem_sup_left (⟨π, rfl⟩ : Φ π ∈ Φ.range) :
     Φ π ∈ Φ.range ⊔ centralizer (Φ.range : Set G)) (s.centralizer_le hK)
   rwa [mul_inv_cancel_left] at h
 

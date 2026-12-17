@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrAM
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrIrr
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -48,13 +50,13 @@ theorem left_one_eq_of_comm {h : SymFiveWrTwo} (hh : h * wrT = wrT * h) :
 theorem left_zs_mul {g h : SymFiveWrTwo} (hh : h.left 1 = h.left zs) :
     (g * h).left zs = g.left zs * h.left zs := by
   rw [left_mul_apply]
-  rcases zmod2_cases g.right with hr | hr
+  rcases zmodTwo_cases g.right with hr | hr
   · rw [hr, one_inv_mul]
   · rw [hr, zs_inv_mul_zs, hh]
 
 theorem left_zs_inv {g : SymFiveWrTwo} (hg : g.left 1 = g.left zs) :
     g⁻¹.left zs = (g.left zs)⁻¹ := by
-  rcases zmod2_cases g.right with hr | hr
+  rcases zmodTwo_cases g.right with hr | hr
   · rw [inv_left_base hr]
   · rw [inv_left_swap_zs hr, hg]
 

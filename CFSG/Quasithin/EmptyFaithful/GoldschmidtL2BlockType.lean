@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42Final
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Block
 public import CFSG.Quasithin.Background.G2A5Iso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,13 +17,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
-
-theorem card_quot_eq_alt {G : Type} [Group G] {L : Subgroup G} {m : ℕ}
-    (α : ↥L →* alternatingGroup (Fin m)) (hs : Function.Surjective α)
-    (hk : α.ker = CFSG.pCore 2 ↥L) :
-    Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = Nat.card (alternatingGroup (Fin m)) :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hk.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective α hs)).toEquiv
 
 theorem eq_five_of_card_alt {m : ℕ} (h : Nat.card (alternatingGroup (Fin m)) = 60) : m = 5 := by
   by_cases hm : 2 ≤ m
@@ -59,7 +55,7 @@ theorem input15120L2BlockType_holds (h42 : AsB42) (hLJ : Input15120LJ) :
   have hLJ' : ⁅L, thompsonJ S⁆ = L := hLJ G T Mc M Z₁ Z₂ V₁ V₂ L hc hchar
   have hZ₁T : Z₁ ≤ T := hSet.z1_le_T hq hMf
   have hJN : thompsonJ S ≤ Subgroup.normalizer (L : Set G) := by
-    refine L246.le_normalizer_of_forall_conj fun j hj l hl => ?_
+    refine CFSG.le_normalizer_of_conj fun j hj l hl => ?_
     have h1 : ⁅l⁻¹, j⁆ ∈ ⁅L, thompsonJ S⁆ :=
       Subgroup.commutator_mem_commutator (L.inv_mem hl) hj
     rw [hLJ'] at h1
@@ -109,18 +105,18 @@ theorem input15120L2BlockType_holds (h42 : AsB42) (hLJ : Input15120LJ) :
     have hchi := L238.altBlockStatementJ_of_asB42 h42 Bridge.alt57ModelFacts X S L hX hSQ hSyl
       hblock hUV hJN hnot ⟨5, ⟨2, rfl⟩, by norm_num, φ, hφs, hφk⟩
     have hcard60 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60 := by
-      rw [Nat.card_congr (e.trans e5).toEquiv, Bridge.card_alt_five]
+      rw [Nat.card_congr (e.trans e5).toEquiv, card_alternatingGroup_fin_five]
     rcases hchi with ⟨-, hlin | ⟨m, -, -, hAlt⟩⟩ | hexc
     · exact Or.inr hlin
     · obtain ⟨α, hαs, hαk, hβ⟩ := hAlt
       have hm := eq_five_of_card_alt (m := m)
-        ((card_quot_eq_alt α hαs hαk).symm.trans hcard60)
+        ((L246.card_quotient_pCore_of_alt α hαs hαk).symm.trans hcard60)
       subst hm
       exact Or.inl ⟨α, hαs, hαk, hβ⟩
     · exfalso
       obtain ⟨-, ⟨α, hαs, hαk⟩, -⟩ := hexc
-      have h1 := (card_quot_eq_alt α hαs hαk).symm.trans hcard60
-      rw [Bridge.card_alt_seven] at h1
+      have h1 := (L246.card_quotient_pCore_of_alt α hαs hαk).symm.trans hcard60
+      rw [card_alt7] at h1
       omega
   · have D : L246.BlockDataS X S L n := ⟨hX, hSyl, hblock, hJN, hUV, hnot, hLn⟩
     exact Or.inr ⟨n, by omega, D.isLin2Type (by omega) Bridge.kClosed_native

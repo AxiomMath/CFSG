@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.ARS.QDClass
 public import CFSG.Timmesfeld.ARS.Sec4WeakTI
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,13 +14,6 @@ open scoped commutatorElement
 variable {G : Type*} [Group G] {R : Set (Subgroup G)}
 
 namespace Sec5
-
-theorem commutatorElement_mul_right_eq_of_commute {a x c : G} (h : Commute a c) :
-    ⁅a, x * c⁆ = ⁅a, x⁆ := by
-  have h1 : c * a⁻¹ * c⁻¹ = a⁻¹ := by rw [← h.inv_left.eq, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (x * c) * a⁻¹ * (x * c)⁻¹ = a * x * (c * a⁻¹ * c⁻¹) * x⁻¹ := by group
-    _ = a * x * a⁻¹ * x⁻¹ := by rw [h1]
 
 theorem commutatorElement_mul_left_eq_of_commute {a x c : G} (h : Commute a c) :
     ⁅x * a, c⁆ = ⁅x, c⁆ := by
@@ -43,13 +38,13 @@ theorem commutator_conjSub_right_eq {A C E : Subgroup G} (hE : E ∈ R) (hC : C 
   · rw [Subgroup.commutator_le]
     rintro a ha _ ⟨c, hc, rfl⟩
     change ⁅a, e * c * e⁻¹⁆ ∈ _
-    rw [conj_eq_commutator_mul, commutatorElement_mul_right_eq_of_commute (hAC a ha c hc)]
+    rw [conj_eq_commutator_mul, commutatorElement_mul_of_commute (hAC a ha c hc)]
     exact Subgroup.commutator_mem_commutator ha (Subgroup.commutator_mem_commutator he hc)
   · rw [Subgroup.commutator_le]
     intro a ha f hf
     obtain ⟨c, hc, rfl⟩ := (bijOn_commutator hR hiso hE hC hEC he he1).surjOn hf
     have h1 : ⁅a, ⁅e, c⁆⁆ = ⁅a, e * c * e⁻¹⁆ := by
-      rw [conj_eq_commutator_mul, commutatorElement_mul_right_eq_of_commute (hAC a ha c hc)]
+      rw [conj_eq_commutator_mul, commutatorElement_mul_of_commute (hAC a ha c hc)]
     change ⁅a, ⁅e, c⁆⁆ ∈ _
     rw [h1]
     exact Subgroup.commutator_mem_commutator ha (conj_mem_conjSub e hc)

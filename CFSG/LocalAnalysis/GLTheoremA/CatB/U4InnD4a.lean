@@ -2,28 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnSp8c
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnSp6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp8
 
 open CFSG.Open Module CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly.LowTwoRank
-
-theorem unique_decomp {G : Type*} [Group G] {P Q : Subgroup G} (hPQ : P ⊓ Q = ⊥)
-    {a a' b b' : G} (ha : a ∈ P) (ha' : a' ∈ P) (hb : b ∈ Q) (hb' : b' ∈ Q)
-    (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ P ⊓ Q := ⟨P.mul_mem (P.inv_mem ha') ha, h1 ▸ Q.mul_mem hb' (Q.inv_mem hb)⟩
-  rw [hPQ, Subgroup.mem_bot] at h2
-  have e1 : a = a' := by
-    have := congrArg (a' * ·) h2
-    simpa using this
-  refine ⟨e1, ?_⟩
-  subst e1
-  exact mul_left_cancel h
 
 
 theorem pPrimeCore_of_le_centralizer {s : StatedSp 4 (ZMod 2)} (hs3 : s ^ 3 = 1)
@@ -52,7 +38,7 @@ theorem pPrimeCore_of_le_centralizer {s : StatedSp 4 (ZMod 2)} (hs3 : s ^ 3 = 1)
     obtain ⟨e₀⟩ := e₀
     have hcard₁ : Nat.card ↥A₁ = 3 := by rw [hA₁]; exact card_unitary_one hE hsymm hsep hdim
     have hdec : ∀ x : X, ∃ a ∈ A₀, ∃ b ∈ A₁, ι x = a * b := fun x =>
-      exists_mul_of_mem_sup hc.commute (hCX x)
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.commute (hCX x)
     choose a ha b hb hab using hdec
     have hcomm' : ∀ x y : X, a x * b x * (a y * b y) = (a x * a y) * (b x * b y) := by
       intro x y
@@ -65,14 +51,14 @@ theorem pPrimeCore_of_le_centralizer {s : StatedSp 4 (ZMod 2)} (hs3 : s ^ 3 = 1)
         map_one' := by
           apply Subtype.ext
           have h1 : ι 1 = 1 := map_one ι
-          have := unique_decomp hc.disjoint (ha 1) A₀.one_mem (hb 1) A₁.one_mem
+          have := eq_of_mul_eq_mul hc.disjoint (ha 1) A₀.one_mem (hb 1) A₁.one_mem
             (by rw [← hab, h1, mul_one])
           exact this.1
         map_mul' := by
           intro x y
           apply Subtype.ext
           have h1 : ι (x * y) = ι x * ι y := map_mul ι x y
-          have := unique_decomp hc.disjoint (ha (x * y)) (A₀.mul_mem (ha x) (ha y))
+          have := eq_of_mul_eq_mul hc.disjoint (ha (x * y)) (A₀.mul_mem (ha x) (ha y))
             (hb (x * y)) (A₁.mul_mem (hb x) (hb y))
             (by rw [← hab, h1, hab x, hab y, hcomm'])
           exact this.1 }
@@ -98,14 +84,14 @@ theorem pPrimeCore_of_le_centralizer {s : StatedSp 4 (ZMod 2)} (hs3 : s ^ 3 = 1)
         map_one' := by
           apply Subtype.ext
           have h1 : ι 1 = 1 := map_one ι
-          have := unique_decomp hc.disjoint (ha 1) A₀.one_mem (hb 1) A₁.one_mem
+          have := eq_of_mul_eq_mul hc.disjoint (ha 1) A₀.one_mem (hb 1) A₁.one_mem
             (by rw [← hab, h1, mul_one])
           exact this.2
         map_mul' := by
           intro x y
           apply Subtype.ext
           have h1 : ι (x * y) = ι x * ι y := map_mul ι x y
-          have := unique_decomp hc.disjoint (ha (x * y)) (A₀.mul_mem (ha x) (ha y))
+          have := eq_of_mul_eq_mul hc.disjoint (ha (x * y)) (A₀.mul_mem (ha x) (ha y))
             (hb (x * y)) (A₁.mul_mem (hb x) (hb y))
             (by rw [← hab, h1, hab x, hab y, hcomm'])
           exact this.2 }

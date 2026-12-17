@@ -44,3 +44,15 @@ open CFSG.Certificates CFSG.Sporadic.Mathieu
     m12SigmaCentChainWords #v[1, 0, 2] (by decide)
 
 end CFSG.Sporadic.Schreier
+
+end
+
+namespace CertificateChecks.KernelSporSch.M12MOC
+open CFSG
+open CFSG.Sporadic
+open CFSG.Sporadic.Schreier
+set_option maxRecDepth 400000
+
+public theorem ssq : m12Sigma * m12Sigma = 1 := by decide
+
+end CertificateChecks.KernelSporSch.M12MOC

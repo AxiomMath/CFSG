@@ -257,13 +257,6 @@ theorem aIdx_disj (S : Finset (Fin (n / 2))) (i j : ↥S) : aIdx S i ≠ Fin.rev
     Subgroup (SU (unitaryInvolution F 2 f) n) :=
   (suEmbed (unitaryInvolution F 2 f) (eTau_injective S) (eTau_rev S)).range
 
-theorem su_exists_norm_eq (hF : Nat.card F = (2 ^ f) ^ 2) {x : F}
-    (hx : unitaryInvolution F 2 f x = x) : ∃ a, unitaryInvolution F 2 f a * a = x := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_cases h0 : x = 0
-  · exact ⟨0, by simp [h0]⟩
-  · exact CFSG.ClassicalGroups.Unitary.exists_norm_eq_of_fixed hF hx h0
-
 theorem phi_eq_zero_of_ePos {S : Finset (Fin (n / 2))} {j : Fin (n / 2)}
     (hj : ∀ a ∈ S, j.val < a.val) {x : Fin n} (hx : x ∈ ePos S) : phi j x = 0 := by
   rcases mem_ePos.mp hx with ⟨a, ha, rfl | rfl⟩ | hmid

@@ -79,7 +79,7 @@ theorem not_dvd_card_units {r : ℕ} (hr : 4 ≤ r) (hcls : TightClsR r A R S z)
   have hω2 : ω ^ 2 = 1 := by
     rw [← hω, ← pow_mul, ← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ r), ← hμord,
       pow_orderOf_eq_one]
-  rw [eq_one_of_sq_of_cube hω2 hω3] at hω
+  rw [RankThree.PartTwo.Sec14.Ronan1411L37.eq_one_of_sq_cube hω2 hω3] at hω
   have h3 : 2 ^ r ∣ 2 ^ (r - 1) := hμord ▸ orderOf_dvd_of_pow_eq_one hω
   have h4 := Nat.le_of_dvd (by positivity) h3
   have h5 : 2 ^ (r - 1) < 2 ^ r := Nat.pow_lt_pow_right (by norm_num) (by omega)

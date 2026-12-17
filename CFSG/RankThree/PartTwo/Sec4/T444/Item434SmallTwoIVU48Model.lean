@@ -5,7 +5,6 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47CasesEven
 import CFSG.LocalAnalysis.SectionRank.EvenCover.Unitary
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -223,3 +222,39 @@ theorem mem_range_conj_of_fieldFactor4_eq_one {α : MulAut SU4} (h : fieldFactor
   simp
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.RankThree.PartTwo.KFacts.KS21.U58 (K hK card_K card_units_K)
+
+public theorem fieldSU4_one : fieldSU4 1 = 1 := by
+  ext g : 2
+  change glAut 1 (g : GL (Fin 4) K) = g
+  rw [map_one]
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48
+
+namespace CFSG.RankThree.PartTwo.Sec19.SimsC198.U48Out
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.LieType.Universal.Unitary
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48
+open CFSG.RankThree.PartTwo.KFacts.KS21.U58 (K hK card_K card_units_K)
+
+public theorem fieldSU4_pow' (φ : K ≃+* K) (m : ℕ) : fieldSU4 φ ^ m = fieldSU4 (φ ^ m) := by
+  induction m with
+  | zero => rw [pow_zero, pow_zero, Sec4.Item434SmallTwoIVU48.fieldSU4_one]
+  | succ m ih =>
+    rw [pow_succ, ih]
+    ext g : 2
+    change glAut (φ ^ m) (glAut φ (g : GL (Fin 4) K)) = glAut (φ ^ (m + 1)) (g : GL (Fin 4) K)
+    rw [pow_succ, map_mul]
+    rfl
+
+end CFSG.RankThree.PartTwo.Sec19.SimsC198.U48Out

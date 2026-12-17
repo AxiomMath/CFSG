@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section14Lem47Basic
 public import CFSG.GH74.Uniqueness.Section14Lem47Cop
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,14 +44,6 @@ theorem normalizer_inf_centralizer {S : Subgroup X} {k w : X} (hk : k ∈ normal
         _ = w * h := by rw [hw']
   exact inf_normalizer_le_normalizer_inf (mem_inf.mpr ⟨hC, hk⟩)
 
-theorem centralizer_singleton_le_normalizer_zpowers (a : X) :
-    centralizer ({a} : Set X) ≤ normalizer (zpowers a : Set X) := by
-  intro g hg
-  refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun h hh => ?_)
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hh
-  have hc : Commute a g := (mem_centralizer_singleton_iff.mp hg).symm
-  exact hc.zpow_left k
-
 theorem eq_one_of_mem_zpowers_of_sq {y y₁ : X} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hy : orderOf y = p) (hy₁ : y₁ ∈ zpowers y) (hsq : y₁ * y₁ = 1) : y₁ = 1 := by
   have h1 : orderOf y₁ ∣ p := hy ▸ orderOf_dvd_of_mem_zpowers hy₁
@@ -60,15 +54,6 @@ theorem eq_one_of_mem_zpowers_of_sq {y y₁ : X} {p : ℕ} (hp : p.Prime) (hp2 :
     exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2) hp2
 
 end General
-
-theorem ne_two_of_dvd_two_pow_sub_one {n p : ℕ} (hn : 1 ≤ n) (hp : p ∣ 2 ^ n - 1) : p ≠ 2 := by
-  rintro rfl
-  have h1 : 2 ^ n = 2 * 2 ^ (n - 1) := by
-    rw [← pow_succ']
-    congr 1
-    omega
-  have h2 : 0 < 2 ^ (n - 1) := by positivity
-  omega
 
 section Facts
 
@@ -82,7 +67,7 @@ include h146
 
 theorem card_complement {A : Subgroup X} (hTS : T ≤ S2) (hAS : A ≤ S2) (hAT : A ⊓ T = ⊥)
     (hAsup : S2 ≤ A ⊔ T) (hSN : S2 ≤ normalizer (T : Set X)) : Nat.card A = 2 ^ n := by
-  have hprod := card_sup_mul_card_inf' (A := T) (C := A) (hAS.trans hSN)
+  have hprod := Walter.W67.Sec52.card_sup_mul_card_inf (A := T) (C := A) (hAS.trans hSN)
   have hsup : A ⊔ T = S2 := le_antisymm (sup_le hAS hTS) hAsup
   rw [hsup, inf_comm, hAT, Subgroup.card_bot, mul_one, h146.card_S2] at hprod
   have hT : 0 < Nat.card T := Nat.card_pos
@@ -102,7 +87,7 @@ theorem complement_exists {y : X} (hyJ : y ∈ J) (hyp : (orderOf y).Prime)
     (hydvd : orderOf y ∣ 2 ^ n - 1) (hyU : y ∈ normalizer (U : Set X)) :
     ∃ A : Subgroup X, A ≤ S2 ∧ A ⊓ T = ⊥ ∧ Nat.card A = 2 ^ n ∧ (∀ a ∈ A, a * a = 1) ∧
       K ≤ normalizer (A : Set X) := by
-  have hp2 : orderOf y ≠ 2 := ne_two_of_dvd_two_pow_sub_one (by have := F.three_le; omega) hydvd
+  have hp2 : orderOf y ≠ 2 := uc22p218c_ne_two_of_dvd (by have := F.three_le; omega) hydvd
   have : Fact (orderOf y).Prime := ⟨hyp⟩
   have hpK : orderOf y ∣ Nat.card K := by
     rw [F.K_card]
@@ -142,7 +127,7 @@ theorem complement_exists {y : X} (hyJ : y ∈ J) (hyp : (orderOf y).Prime)
     obtain ⟨hgc, hgS⟩ := mem_inf.mp hg
     have hne : zpowers a ≠ ⊥ := by rwa [Ne, zpowers_eq_bot]
     have hgN := F.NY_le (zpowers a) (zpowers_le.mpr (zpowers_le.mpr hyJ ha)) hne
-      (centralizer_singleton_le_normalizer_zpowers a hgc)
+      (ggSix_centralizer_le_normalizer_zpowers a hgc)
     exact mem_T_of_mem_S2_of_mem_normalizer_L F hgS hgN
   obtain ⟨x₁, hx₁, hx₁1, y₁, hy₁, hy₁1, hnot⟩ :=
     exists_mixed_not_le hyp hx rfl hxy hint hxN hyN hpS hST hX hY
@@ -217,11 +202,11 @@ theorem complement_exists {y : X} (hyJ : y ∈ J) (hyp : (orderOf y).Prime)
   have hAsup : S2 ≤ A ⊔ T := by
     intro b hb
     by_cases hbT : b ∈ T
-    · exact mem_sup_right hbT
+    · exact Subgroup.mem_sup_right hbT
     obtain ⟨k, hk, hkt⟩ := h146.K_trans_S2 a₀ ((hmem a₀).mp ha₀A).2 ha₀T b hb hbT
     have hka : k * a₀ * k⁻¹ ∈ A := (mem_normalizer_iff.mp (hKA hk) a₀).mp ha₀A
     have h' : k * a₀ * k⁻¹ * ((k * a₀ * k⁻¹)⁻¹ * b) ∈ A ⊔ T :=
-      mul_mem (mem_sup_left hka) (mem_sup_right hkt)
+      mul_mem (Subgroup.mem_sup_left hka) (Subgroup.mem_sup_right hkt)
     rwa [mul_inv_cancel_left] at h'
   have hcard : Nat.card A = 2 ^ n :=
     card_complement h146 F.T_le_S2 hAS hAT hAsup (S2_le_normalizer_T F)

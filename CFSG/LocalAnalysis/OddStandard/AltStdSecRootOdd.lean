@@ -14,24 +14,6 @@ section Lift
 
 variable {H : Type*} [Group H]
 
-theorem exists_conj_of_involutions_of_mul_mem {P : Subgroup H} (hP : ∀ x ∈ P, Odd (orderOf x))
-    {u v : H} (hu : u * u = 1) (hv : v * v = 1) (huv : v * u ∈ P) :
-    ∃ r ∈ P, r * u * r⁻¹ = v := by
-  have hv1 : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
-  have hu1 : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hvvu : v * (v * u) = u := by rw [← mul_assoc, hv, one_mul]
-  have hinv : v * (v * u) * v⁻¹ = (v * u)⁻¹ := by
-    rw [hvvu, mul_inv_rev, hu1, hv1]
-  obtain ⟨r, hr, hrr, hvr⟩ := exists_sq_root_inverted (hP _ huv) hinv
-  have hrP : r ∈ P := (zpowers_le.2 huv) hr
-  have hvr' : v * r = r⁻¹ * v := mul_inv_eq_iff_eq_mul.1 hvr
-  refine ⟨r, hrP, ?_⟩
-  calc r * u * r⁻¹ = r * (v * (v * u)) * r⁻¹ := by rw [hvvu]
-    _ = r * (v * (r * r)) * r⁻¹ := by rw [hrr]
-    _ = r * ((v * r) * r) * r⁻¹ := by group
-    _ = r * ((r⁻¹ * v) * r) * r⁻¹ := by rw [hvr']
-    _ = v := by group
-
 end Lift
 
 section OddCore

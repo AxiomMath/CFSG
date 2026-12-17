@@ -1,6 +1,6 @@
 module
 
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 import CFSG.RankThree.PartTwo.Sec4.StepsBender
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic

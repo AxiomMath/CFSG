@@ -56,7 +56,7 @@ theorem exists_inverts_or_le_pPrimeCore_sup {Γ : Type} [Group Γ] [Finite Γ] {
     have hcopN' : Nat.Coprime 3 (Nat.card N') :=
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3N'
     have hN'core : N' ≤ CFSG.pPrimeCore 3 ↥K :=
-      CFSG.le_pPrimeCore_of_normal_coprime hN'normal hcopN'
+      ComponentInitial.le_pPrimeCore hN'normal hcopN'
     have htop : CFSG.Open.GLAPPrimeCoreOf 3 (⊤ : Subgroup Γ) = CFSG.pPrimeCore 3 Γ := by
       change (CFSG.pPrimeCore 3 ↥(⊤ : Subgroup Γ)).map (⊤ : Subgroup Γ).subtype =
         CFSG.pPrimeCore 3 Γ

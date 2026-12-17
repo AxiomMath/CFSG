@@ -54,6 +54,10 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -146,14 +150,14 @@ theorem false_of_layer_le_centralizer (hnab : ∃ x y : G, x * y ≠ y * x)
     (hZ : ∀ N ∈ centralizingMembers (𝒞 K) {e.u}, N ≤ Subgroup.centralizer ({z} : Set G)) :
     False := by
   classical
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have hKT' : Commutes K T := hT.comm_K T hT.mem hT.ne
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField S.odd S.five
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField S.odd S.five
   have hKex := S.exact K hKΩ
   have hTex := S.exact T hT.mem.1
   have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two S.cls.orderOf_eq_two
-  have hz1 : z ≠ 1 := ne_one_of_orderOf_eq_two S.cls.orderOf_eq_two
+  have hz1 : z ≠ 1 := OddStandard.Solomon75.sca_ne_one S.cls.orderOf_eq_two
   have hu2 : e.u * e.u = 1 := e.u_mul_self hKT' hz2
   have hzu : z * e.u = e.u * z :=
     (e.u_comm_z (le_centralizer_of_isClassicalMember S.cls)
@@ -311,7 +315,7 @@ theorem false_of_layer_le_centralizer (hnab : ∃ x y : G, x * y ≠ y * x)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Y with h | h
   · have hmem : t ∈ Y := le_centralizingLayer hJu hJt.mem
     rw [h, Subgroup.mem_bot] at hmem
-    exact ne_one_of_orderOf_eq_two hJt.orderOf_eq_two hmem
+    exact OddStandard.Solomon75.sca_ne_one hJt.orderOf_eq_two hmem
   · have hzc : z ∈ Subgroup.center G := by
       rw [Subgroup.mem_center_iff]
       intro g

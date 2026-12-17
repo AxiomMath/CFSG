@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311u
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape.NF
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape.Plane
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -71,7 +74,7 @@ theorem exists_moving_rElt_minus_inputs2311x (hEsc : Inputs2311u.TriOddA2Escape)
   classical
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
     odd_triality_exact_automorphism_normal_form hℓ hℓ2 hf K hK σ hσ
-  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := nf1_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := conj_injective_of_center_bot hZ
   have : Finite (C0 σ) := by
     have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
     exact Finite.of_injective (fun x : C0 σ => (x : ModGL TwistTag.D4.tag K)) Subtype.val_injective
@@ -82,7 +85,7 @@ theorem exists_moving_rElt_minus_inputs2311x (hEsc : Inputs2311u.TriOddA2Escape)
   have hβ3 : β ^ 3 = 1 := elemAb_cube hE β hβE
   have hβ1 : β ≠ 1 := fun h => hβout (h ▸ one_mem _)
   have hβcx : β * MulAut.conj x = MulAut.conj x * β := elemAb_comm hE β hβE _ hcx
-  have hβx : β x = x := apply_eq_of_commute_conj hinj hβcx
+  have hβx : β x = x := apply_eq_of_commute hinj hβcx
   have hβG : ¬ TriOddIsGLine σ β := fun h => hng ⟨β, hβE, h⟩
   obtain ⟨s, hsβ, hs3, hsG⟩ :=
     Parrott.ClosingMinus.Escape.outerToralForm_holds ℓ f hℓ hℓ2 hℓ3 hf hq K hK σ hσ β hβ3 hβout hβG
@@ -104,13 +107,13 @@ theorem exists_moving_rElt_minus_inputs2311x (hEsc : Inputs2311u.TriOddA2Escape)
       simpa [ht] using this
     have hgβ : β (g : C0 σ) = g := g.2
     have hcg : β * MulAut.conj (g : C0 σ) = MulAut.conj (g : C0 σ) * β := by
-      have h2 := aut_conj_conj β (g : C0 σ)
+      have h2 := Fischer.mul_conj_mul_inv β (g : C0 σ)
       rw [hgβ] at h2
       exact mul_inv_eq_iff_eq_mul.1 h2
     have htβ : β t = t := by
       rw [ht, map_mul, map_mul, map_inv, hgβ, hsβ]
     have hct : β * MulAut.conj t = MulAut.conj t * β := by
-      have h2 := aut_conj_conj β t
+      have h2 := Fischer.mul_conj_mul_inv β t
       rw [htβ] at h2
       exact mul_inv_eq_iff_eq_mul.1 h2
     have hctx : MulAut.conj t * MulAut.conj x = MulAut.conj x * MulAut.conj t := by

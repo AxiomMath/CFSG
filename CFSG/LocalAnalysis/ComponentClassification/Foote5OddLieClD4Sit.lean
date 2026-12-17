@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOPairMat
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Tri
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOResGrp
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,11 +49,6 @@ end Defs
 
 variable {Q : QuadraticForm K (Fin d → K)}
 
-theorem ClO.congr_conj_eq {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (x : G) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext z
-  simp [MulAut.conj_apply]
-
 section Transport
 
 variable {Q' : QuadraticForm K (Fin d → K)} (S : GL (Fin d) K) (ν : Kˣ)
@@ -66,7 +64,7 @@ theorem ClO.D4Sit.transport {t y : MulAut (StatedProj (matrixDerived Q))}
     (smul_ptFam_ne_iff S ν hS y).2 h.move, h.geom.transport S ν hS, h.rigid.transport S ν hS⟩
   · obtain ⟨x, rfl⟩ := Θ.surjective x
     obtain ⟨x', rfl⟩ := Θ.surjective x'
-    rw [← ClO.congr_conj_eq, ← ClO.congr_conj_eq] at hxx'
+    rw [← congr_conj', ← congr_conj'] at hxx'
     rw [h.inj ((MulAut.congr Θ).injective hxx')]
   · rw [Subgroup.card_map_of_injective (MulAut.congr Θ).injective]
     exact h.odd
@@ -81,7 +79,7 @@ theorem ClO.D4Sit.transport {t y : MulAut (StatedProj (matrixDerived Q))}
     have hso' : Odd (orderOf s) := by rwa [MulEquiv.orderOf_eq] at hso
     refine ⟨_, h.norm s hs' hso' r hr, ?_⟩
     change MulAut.congr Θ (MulAut.conj s * r * (MulAut.conj s)⁻¹) = _
-    rw [map_mul, map_mul, map_inv, ClO.congr_conj_eq]
+    rw [map_mul, map_mul, map_inv, congr_conj']
     rfl
 
 end Transport
@@ -109,7 +107,7 @@ theorem ClO.D4Sit.exists_commute {t y : MulAut (StatedProj (matrixDerived Q))}
   have hee : e * e = 1 := by rw [he, ← map_mul, hx, map_one]
   set u := y⁻¹ * (e * y * e⁻¹) with hu
   have huO : u ∈ Ro := mul_mem (inv_mem h.mem) (hxR y h.mem)
-  obtain ⟨j, hj⟩ := ClSp.odd_orderOf_of_mem h.odd huO
+  obtain ⟨j, hj⟩ := ABGTheoremB.odd_orderOf_of_mem h.odd huO
   have hu1 : u ^ (2 * j + 1) = 1 := by rw [← hj]; exact pow_orderOf_eq_one u
   have huN : u ∈ MulAction.stabilizer (MulAut (StatedProj (matrixDerived Q))) (ptFam Q) :=
     commutator_smul_ptFam y x

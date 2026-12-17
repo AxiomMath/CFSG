@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -16,10 +18,6 @@ private noncomputable def ffOutBfsF {n : ℕ} (e : Fin n → Γ) (K : Subgroup �
 private lemma ffOutBfsF_mem {n : ℕ} (e : Fin n → Γ) {K : Subgroup Γ} {i : Fin n} :
     i ∈ ffOutBfsF e K ↔ e i ∈ K := by
   simp [ffOutBfsF]
-
-private lemma ffOutBfs_card_pos [Finite Γ] (K : Subgroup Γ) : 0 < Nat.card K := by
-  have : Nonempty ↥K := ⟨⟨1, K.one_mem⟩⟩
-  exact Nat.card_pos
 
 private noncomputable def ffOutBfsEquiv {n : ℕ} (e : Fin n → Γ) (he : Function.Injective e)
     {K : Subgroup Γ} (hK : ∀ y ∈ K, ∃ i, e i = y) : ↥K ≃ ↥(ffOutBfsF e K) where
@@ -42,7 +40,7 @@ private lemma ffOutBfs_relIndex_two [Finite Γ] {K K' : Subgroup Γ} (hle : K' �
     (hcard : Nat.card K = 2 * Nat.card K') : K'.relIndex K = 2 := by
   have h := Subgroup.relIndex_mul_card (H := K') (K := K)
   rw [inf_of_le_left hle, hcard] at h
-  exact Nat.mul_right_cancel (ffOutBfs_card_pos K') h
+  exact Nat.mul_right_cancel (Quasithin.card_subgroup_pos K') h
 
 private lemma ffOutBfs_coset [Finite Γ] {K K' : Subgroup Γ} (hle : K' ≤ K)
     (hcard : Nat.card K = 2 * Nat.card K') {x : Γ} (hxK : x ∈ K) (hxK' : x ∉ K') :
@@ -133,7 +131,7 @@ private lemma ffOutBfs_aux_elemAb [Finite Γ] {n : ℕ} (e : Fin n → Γ)
       rw [ha, pow_succ, hK'card]; ring
     have hK'lt : Nat.card K' < m := by
       rw [← hN, hcards]
-      have := ffOutBfs_card_pos K'
+      have := Quasithin.card_subgroup_pos K'
       omega
     have ihK' : ffOutBfsF e K' ∈ 𝓛 :=
       ih (Nat.card K') hK'lt K' rfl (fun y hy => hK y (hK'le hy))
@@ -206,7 +204,7 @@ private lemma ffOutBfs_aux_abelian [Finite Γ] {n : ℕ} (e : Fin n → Γ)
       rw [ha, pow_succ, hK'card]; ring
     have hK'lt : Nat.card K' < m := by
       rw [← hN, hcards]
-      have := ffOutBfs_card_pos K'
+      have := Quasithin.card_subgroup_pos K'
       omega
     have ihK' : ffOutBfsF e K' ∈ 𝓛 :=
       ih (Nat.card K') hK'lt K' rfl (fun y hy => hK y (hK'le hy)) (hKp.to_le hK'le)

@@ -34,15 +34,6 @@ structure S16hL3Split (L : Subgroup (MulAut W)) (k : ℕ) where
   J_ind : ∀ i, J i ⊓ ⨆ (j : Fin k) (_ : j ≠ i), J j = ⊥
   J_iSup : (⨆ i, J i) = commSub ⊤ L
 
-omit [Finite W] in
-private theorem s16h_e3_l3_rk_le_of_card_le {Z : Subgroup W} {m : ℕ}
-    (h : Nat.card ↥Z ≤ 2 ^ m) : rk ↥Z ≤ m := by
-  change padicValNat 2 (Nat.card ↥Z) ≤ m
-  rw [Nat.padicValNat_def]
-  calc multiplicity 2 (Nat.card ↥Z) ≤ Nat.log 2 (Nat.card ↥Z) := multiplicity_le_nat_log _
-    _ ≤ Nat.log 2 (2 ^ m) := Nat.log_mono_right h
-    _ = m := Nat.log_pow (by norm_num) m
-
 theorem s16h_e3_l3_split_nonempty (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)} {k : ℕ}
     (hL3 : s16h_H5L3Sum L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) k)
     (hd : rk ↥(commSub ⊤ L ⊓ fixV L) = k) : Nonempty (S16hL3Split L k) := by
@@ -228,7 +219,7 @@ theorem s16h_e3_l3_split_nonempty (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (Mul
       calc Nat.card ↥J' ≤ ∏ j, Nat.card ↥(T j) := hcard1
         _ = 16 ^ (k - 1) := hprod
     have hrkJ' : rk ↥J' ≤ 4 * (k - 1) := by
-      apply s16h_e3_l3_rk_le_of_card_le
+      apply s16nt_rk_le_of_card_le
       calc Nat.card ↥J' ≤ 16 ^ (k - 1) := hcardJ'
         _ = 2 ^ (4 * (k - 1)) := by
             rw [show (16 : ℕ) = 2 ^ 4 by norm_num, ← pow_mul]

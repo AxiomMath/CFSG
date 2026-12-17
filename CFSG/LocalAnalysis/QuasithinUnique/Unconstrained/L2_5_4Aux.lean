@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ConfinedInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -46,11 +48,11 @@ theorem exists_pow_two_pow_eq_one_mul {a b : G} (hab : a * b = b * a) {i j : ℕ
 theorem CentreTwo.conjugate {L : Subgroup G} (h : CentreTwo L) (g : G) :
     CentreTwo (CFSG.conjugate L g) := by
   intro y hy hyc
-  have hy' : g * y * g⁻¹ ∈ L := BenderBranch.mem_conjugate_iff.mp hy
+  have hy' : g * y * g⁻¹ ∈ L := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hy
   have hc : ∀ w ∈ L, w * (g * y * g⁻¹) = (g * y * g⁻¹) * w := by
     intro w hw
     have hw' : g⁻¹ * w * g ∈ CFSG.conjugate L g := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       simpa [mul_assoc] using hw
     have := hyc _ hw'
     calc w * (g * y * g⁻¹) = g * ((g⁻¹ * w * g) * y) * g⁻¹ := by group
@@ -119,11 +121,11 @@ theorem exists_elemAbelian_card_cube_of_commuting {p : ℕ} (hp : p.Prime) {L₁
   have hP₂ : Subgroup.zpowers a₂ ≤ L₂ := Subgroup.zpowers_le.mpr x₂.2
   have hP₃ : Subgroup.zpowers a₃ ≤ L₃ := Subgroup.zpowers_le.mpr x₃.2
   have c₁₂ : ∀ x ∈ Subgroup.zpowers a₁, ∀ y ∈ Subgroup.zpowers a₂, x * y = y * x :=
-    fun x hx y hy => BenderBranch.commute_of_commutator_eq_bot h₁₂ (hP₁ hx) (hP₂ hy)
+    fun x hx y hy => commute_of_commutator_eq_bot h₁₂ (hP₁ hx) (hP₂ hy)
   have c₁₃ : ∀ x ∈ Subgroup.zpowers a₁, ∀ y ∈ Subgroup.zpowers a₃, x * y = y * x :=
-    fun x hx y hy => BenderBranch.commute_of_commutator_eq_bot h₁₃ (hP₁ hx) (hP₃ hy)
+    fun x hx y hy => commute_of_commutator_eq_bot h₁₃ (hP₁ hx) (hP₃ hy)
   have c₂₃ : ∀ x ∈ Subgroup.zpowers a₂, ∀ y ∈ Subgroup.zpowers a₃, x * y = y * x :=
-    fun x hx y hy => BenderBranch.commute_of_commutator_eq_bot h₂₃ (hP₂ hx) (hP₃ hy)
+    fun x hx y hy => commute_of_commutator_eq_bot h₂₃ (hP₂ hx) (hP₃ hy)
   let φ₁₂ : Subgroup.zpowers a₁ × Subgroup.zpowers a₂ →* G :=
     (Subgroup.zpowers a₁).subtype.noncommCoprod (Subgroup.zpowers a₂).subtype
       (fun x y => c₁₂ x x.2 y y.2)
@@ -160,8 +162,8 @@ theorem exists_elemAbelian_card_cube_of_commuting {p : ℕ} (hp : p.Prime) {L₁
     simp only at hq
     have hcb : ∀ y ∈ L₁, y * ((b : G) * c) = ((b : G) * c) * y := by
       intro y hy
-      have hb : y * b = b * y := BenderBranch.commute_of_commutator_eq_bot h₁₂ hy (hP₂ b.2)
-      have hc : y * c = c * y := BenderBranch.commute_of_commutator_eq_bot h₁₃ hy (hP₃ c.2)
+      have hb : y * b = b * y := commute_of_commutator_eq_bot h₁₂ hy (hP₂ b.2)
+      have hc : y * c = c * y := commute_of_commutator_eq_bot h₁₃ hy (hP₃ c.2)
       calc y * (b * c) = (y * b) * c := by rw [mul_assoc]
         _ = (b * y) * c := by rw [hb]
         _ = b * (y * c) := by rw [mul_assoc]
@@ -183,7 +185,7 @@ theorem exists_elemAbelian_card_cube_of_commuting {p : ℕ} (hp : p.Prime) {L₁
     have hb : (b : G) = 1 := by
       apply hZ₂ _ (hP₂ b.2)
       · intro y hy
-        have hc : y * c = c * y := BenderBranch.commute_of_commutator_eq_bot h₂₃ hy (hP₃ c.2)
+        have hc : y * c = c * y := commute_of_commutator_eq_bot h₂₃ hy (hP₃ c.2)
         have h1 : (b : G) = (c : G)⁻¹ := eq_inv_of_mul_eq_one_left hbc1
         rw [h1]
         exact ((show Commute y (c : G) from hc).inv_right).eq
@@ -246,7 +248,7 @@ variable {G : Type*} [Group G]
 theorem isComponentIn_conjugate {K H : Subgroup G} (hK : IsComponentIn K H) {g : G} (hg : g ∈ H) :
     IsComponentIn (CFSG.conjugate K g) H := by
   have h := BenderBranch.isComponentIn_map (MulAut.conj g⁻¹) hK
-  rw [map_conj_eq_self_of_mem (H.inv_mem hg)] at h
+  rw [map_conj_self_of_mem (H.inv_mem hg)] at h
   exact h
 
 theorem isComponentIn_ne_bot {K H : Subgroup G} (hK : IsComponentIn K H) : K ≠ ⊥ := by

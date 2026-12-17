@@ -45,7 +45,7 @@ theorem exists_coordModel_two_of_three_le {n : ℕ} (hn : 3 ≤ n) (e : L ≃* S
       (n + 1 + 1) (by omega) b c hirr
     exact ⟨K', inferInstance, inferInstance, _, hK', hreg.1, hreg.2, hE, hImg, ⟨ε⟩⟩
   · have hty : LieModel (nsGlobal e) .POmegaPlus (n + 1 + 1) 2 1 := hglob.1
-    have hC := CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel
+    have hC := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
       (by decide) hty
     obtain ⟨-, K', _, _, hK', ⟨e'⟩⟩ := hC
     have : CharP K' 2 := LinearPilot.charP_two_of_card_eq_two_pow hK'

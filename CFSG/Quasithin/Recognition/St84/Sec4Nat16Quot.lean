@@ -9,6 +9,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -57,7 +58,7 @@ private theorem Setup.a5Pre_Q_of_normal (X : Setup Γ G) (hc : CharTwoStab (V :=
     push Not at hne'
     obtain ⟨x, hx, y, hy, hxy⟩ := hne'
     refine ⟨y, ?_, x, hx.1, ?_⟩
-    · have hy' := le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi (i + 1)))
+    · have hy' := le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (i + 1)))
         ((X.Q_le_Gi_adj (i + 1)).trans inf_le_left) hy
       simpa using hy'
     · intro hmem
@@ -154,7 +155,7 @@ theorem Setup.natQuot_Q_of_normal (X : Setup Γ G)
     NatQuot (X.L i) (X.Q i) (X.Q (i - 1) ⊓ X.Q (i + 1)) 2 := by
   have : Finite ↥(X.Gi i) := X.hyp.finite_stab (X.vert i)
   exact natQuot_of_four_le (X.a5Pre_Q_of_normal hc hs h4 i hni hn1 hA)
-    (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi i)) (X.Q_le_Gi i))
+    (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)) (X.Q_le_Gi i))
     (X.isSylowTwoOf_edgeSylow_L i)
     (X.four_le_relIndex_relCent_edgeSylow hc hs h4 i hn1 hA hquad)
 

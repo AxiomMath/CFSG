@@ -15,7 +15,7 @@ open scoped commutatorElement
 theorem nonElemParts :
     ((17, 8, 2, 0, 0) : ℕ × ℕ × ℕ × ℕ × ℕ) ∈ commData2 ∧
       ((27, 8, 0, 2, 0) : ℕ × ℕ × ℕ × ℕ × ℕ) ∈ commData2 := by
-  have h := Certificates.certificate22213
+  have h := CertificateChecks.Batch22213.nonElemOK_eq_true_0
   simp only [nonElemOK, nonElemData, List.all_cons, List.all_nil, Bool.and_true,
     Bool.and_eq_true, List.contains_iff_mem] at h
   exact h

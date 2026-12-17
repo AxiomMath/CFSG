@@ -2,27 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviPrime
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
 
 open Subgroup
-
-theorem isPerfect_subgroupOf' {G : Type*} [Group G] {J Q : Subgroup G} (hJQ : J ≤ Q)
-    (hJ : ⁅J, J⁆ = J) : Group.IsPerfect (J.subgroupOf Q) := by
-  rw [Subgroup.isPerfect_iff]
-  apply Subgroup.map_injective Q.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hJQ, hJ]
-
-theorem eq_one_of_pow_eq_one_of_pow_two_pow {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {g : G} (hgp : g ^ p = 1) {k : ℕ} (hgk : g ^ (2 ^ k) = 1) : g = 1 := by
-  have h2 : orderOf g ∣ p := orderOf_dvd_of_pow_eq_one hgp
-  rcases (Nat.dvd_prime hp).mp h2 with h3 | h3
-  · exact orderOf_eq_one_iff.mp h3
-  · exfalso
-    have h4 : p ∣ 2 ^ k := h3 ▸ orderOf_dvd_of_pow_eq_one hgk
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h4))
 
 theorem eq_one_of_mem_ker_of_pow_eq_one {P M : Type*} [Group P] [Group M] (β : P →* M)
     (hβ : IsPGroup 2 β.ker) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {y : P} (hy : y ∈ β.ker)
@@ -68,7 +54,7 @@ theorem map_perfectResidual_eq_of_levi {P M : Type*} [Group P] [Finite P] [Group
   have hle : CFSG.perfectResidual ↥β.range ≤ N.subgroupOf β.range := (hiff _).mp hsolv
   have hge : N.subgroupOf β.range ≤ CFSG.perfectResidual ↥β.range :=
     (CFSG.perfect_residual_transport (MonoidHom.id ↥β.range)).2.2 _
-      (isPerfect_subgroupOf' hNr hNperf)
+      (LieType.SteinbergBR.BlockPar.isPerfect_subgroupOf hNr hNperf)
   have heq : CFSG.perfectResidual ↥β.range = N.subgroupOf β.range := le_antisymm hle hge
   rw [heq, Subgroup.map_subgroupOf_eq_of_le hNr]
 

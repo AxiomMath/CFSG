@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S48EndForm
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,9 +45,9 @@ variable {b' : G} {L₀ : Subgroup G}
 
 omit H [Finite G] in
 theorem card_C_split (S : CSplit B C L₀) : Nat.card C = Nat.card B * Nat.card L₀ := by
-  have hnorm : B ≤ Subgroup.normalizer (L₀ : Set G) := le_normalizer_of_comm fun x hx y hy =>
+  have hnorm : B ≤ Subgroup.normalizer (L₀ : Set G) := shift_le_normalizer_of_comm fun x hx y hy =>
     E.comm_L (E.B_le_L hx) (E.C_le_L (S.le_C hy))
-  have h := PartTwo.Sec6.card_sup_mul_card_inf hnorm
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hnorm
   rw [S.inf_B, Subgroup.card_bot, mul_one] at h
   have : B ⊔ L₀ = C := le_antisymm (sup_le E.B_le_C S.le_C) S.C_le_sup
   rwa [this] at h
@@ -55,12 +58,12 @@ theorem exists_dec (hb' : b' ∈ conjSubgroup g B) (S : CSplit B C L₀) :
       ∀ y y' : ↥P, (kp (y * y') : G) = kp y * kp y' * ⁅(y : G), ⁅b', (y' : G)⁆⁆ := by
   classical
   have hLL : ∀ l ∈ L₀, l ∈ L := fun l hl => E.C_le_L (S.le_C hl)
-  have hnorm : L₀ ≤ Subgroup.normalizer (B : Set G) := le_normalizer_of_comm fun x hx y hy =>
+  have hnorm : L₀ ≤ Subgroup.normalizer (B : Set G) := shift_le_normalizer_of_comm fun x hx y hy =>
     E.comm_L (hLL x hx) (E.B_le_L hy)
   have hdec : ∀ y : ↥P, ∃ β : ↥B, ∃ l : ↥L₀, ⁅b', (y : G)⁆ = (β : G) * (l : G) := by
     intro y
     obtain ⟨β, hβ, l, hl, h⟩ :=
-      exists_mul_of_mem_sup hnorm (S.C_le_sup (E.u_mem hb' (H.P_le_Q y.2)))
+      exists_mul_of_sup hnorm (S.C_le_sup (E.u_mem hb' (H.P_le_Q y.2)))
     exact ⟨⟨β, hβ⟩, ⟨l, hl⟩, h⟩
   choose kp l hkl using hdec
   have key : ∀ y y' : ↥P, (kp (y * y') : G) = kp y * ⁅(y : G), ⁅b', (y' : G)⁆⁆ * kp y' ∧

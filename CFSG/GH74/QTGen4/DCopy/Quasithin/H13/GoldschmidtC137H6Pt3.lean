@@ -24,7 +24,7 @@ theorem point_b_concl_F4 (hC132 : CFSG.Quasithin.ASInputs.AS_C_1_32_F4)
   have hJR : autI h.hVe (thompsonJ (pCoreOf 2 P)) = autI h.hVe (pCoreOf 2 P) := hJ1.trans hR.symm
   have hRS : autI h.hVe (pCoreOf 2 P) ≤ autI h.hVe (baum (pCoreOf 2 P)) := by
     rw [← hJR]
-    exact autI_mono h.hVe (B2F.thompsonJ_le_baum _)
+    exact autI_mono h.hVe (C5.thompsonJ_le_baum' _)
   have hn1 : ∀ C : Subgroup G, C ≤ baum (pCoreOf 2 P) → C ≠ ⊥ →
       (C.subgroupOf (baum (pCoreOf 2 P))).Characteristic → ¬ X ≤ normalizer (C : Set G) :=
     fun C h1 h2 h3 h4 => hCN ⟨C, h1, h2, h3, h4⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.A8LiftBlocks
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -12,20 +13,6 @@ namespace A8LiftHom
 open scoped commutatorElement
 
 variable {S G : Type*} [Group S] [Group G]
-
-lemma commutatorElement_mul_central_left {z a b : S} (hz : z ∈ Subgroup.center S) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h : ⁅z, b⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz b).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, h]
-  simp
-
-lemma commutatorElement_mul_central_right {z a b : S} (hz : z ∈ Subgroup.center S) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h : ⁅a, z⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz a)
-  rw [commutatorElement_mul_right_eq_mul_conj, h]
-  simp
 
 theorem exists_perfect_subgroup_map_eq (ψ : S →* G) (hker : ψ.ker ≤ Subgroup.center S)
     {J : Subgroup G} (hJ : J ≤ ψ.range) (hperf : commutator ↥J = ⊤) :

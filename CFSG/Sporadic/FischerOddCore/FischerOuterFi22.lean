@@ -4,6 +4,13 @@ public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 public import CFSG.Sporadic.FischerOddCore.FischerOuterFi22Check
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporInputs
 public import CFSG.Monster.B.Fischer.Fi22Model
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.Sporadic.Fi22.C2079B
+import Certificates.Kernel.Sporadic.Fi22.C2079C
+import Certificates.Kernel.Sporadic.Fi22.C2079D
+import Certificates.Kernel.Sporadic.Fi22.E2065
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
 
 public noncomputable section
 
@@ -386,7 +393,7 @@ theorem rep_conj_fi22CentArr
     {L : ℕ} (hL : L < 306) {x : Array ℕ} {X : Equiv.Perm (Fin 3510)}
     (hx : Rep 3510 x X) :
     Rep 3510 (conjA 3510 (fi22CentArr L) x) (fi22CentPerm L * X * (fi22CentPerm L)⁻¹) :=
-  rep_conjA (rep_fi22CentPerm hL) (fi22Cent_check.1 L hL) hx
+  rep_conjA (rep_fi22CentPerm hL) (CertificateChecks.KernelSpor.Fi22E2065.facts2065.1 L hL) hx
 
 theorem conj_mem_of_closure_two {G : Type*} [Group G] {N : Subgroup G} {a b t : G}
     (hN : N = Subgroup.closure {a, b}) (ha : t * a * t⁻¹ ∈ N) (hb : t * b * t⁻¹ ∈ N) :
@@ -428,8 +435,8 @@ theorem fo22Sizes3 : ∀ T : Finset (Fin 7), (⟨0, by norm_num⟩ : Fin 7) ∈ 
 
 theorem isSimpleGroup_fo22P3 :
     IsSimpleGroup fo22P3Datum.originalSubgroup :=
-  isSimpleGroup_of_checks (by norm_num) fo22P3_facts (by norm_num) fo22Tree3_ok (by norm_num)
-    fo22Sub3_ok fo22Sizes3 fo22Order3_ok Nat.prime_three Nat.prime_five (by norm_num)
+  isSimpleGroup_of_checks (by norm_num) fo22P3_facts (by norm_num) CertificateChecks.KernelSpor.Fo22C.tree3 (by norm_num)
+    CertificateChecks.KernelSpor.Fo22C.sub3 fo22Sizes3 CertificateChecks.KernelSpor.Fo22C.order3 Nat.prime_three Nat.prime_five (by norm_num)
     (by norm_num) (by norm_num)
 
 @[expose] def fo22T3 : Array (Array ℕ) :=
@@ -440,7 +447,7 @@ theorem fo22T3_facts : fo22T3.size = 1575 ∧
       eqA 3510 (conjA 3510 fo22N3Strong[0]! fo22T3[j]!) fo22T3[(fo22P3Strong[0]!)[j]!]! = true ∧
       eqA 3510 (conjA 3510 fo22N3Strong[1]! fo22T3[j]!) fo22T3[(fo22P3Strong[1]!)[j]!]! = true) ∧
     (∀ j < 1575, ∀ k < j, eqA 3510 fo22T3[j]! fo22T3[k]! = false) := by
-  have h := fo22Class3_ok
+  have h := CertificateChecks.KernelSpor.Fo22C.class3
   unfold fo22ClassOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -503,7 +510,7 @@ theorem fo22N3_facts_normal :
         (conjA 3510 ((fi22CentStrong 3).extract 0 9)[j]! fo22N3Strong[0]!) = true ∧
       siftA 3510 (rawLevels 3510 fo22N3Strong #[9, 0, 1, 2]) #[9, 0, 1, 2] 0
         (conjA 3510 ((fi22CentStrong 3).extract 0 9)[j]! fo22N3Strong[1]!) = true := by
-  have h := fo22N3InNormal_ok
+  have h := CertificateChecks.KernelSpor.Fo22C.inNormal3
   unfold fo22InNormalOK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -573,8 +580,8 @@ theorem fo22Sizes4 : ∀ T : Finset (Fin 3), (⟨0, by norm_num⟩ : Fin 3) ∈ 
 
 theorem isSimpleGroup_fo22P4 :
     IsSimpleGroup fo22P4Datum.originalSubgroup :=
-  isSimpleGroup_of_checks (by norm_num) fo22P4_facts (by norm_num) fo22Tree4_ok (by norm_num)
-    fo22Sub4_ok fo22Sizes4 fo22Order4_ok Nat.prime_three Nat.prime_two (by norm_num)
+  isSimpleGroup_of_checks (by norm_num) fo22P4_facts (by norm_num) CertificateChecks.KernelSpor.Fo22C.tree4 (by norm_num)
+    CertificateChecks.KernelSpor.Fo22C.sub4 fo22Sizes4 CertificateChecks.KernelSpor.Fo22C.order4 Nat.prime_three Nat.prime_two (by norm_num)
     (by norm_num) (by norm_num)
 
 theorem fo22O63_facts : fo22O63.size = 63 ∧ fo22O63[62]! < 3510 ∧
@@ -582,7 +589,7 @@ theorem fo22O63_facts : fo22O63.size = 63 ∧ fo22O63[62]! < 3510 ∧
     (∀ j < 63, (fo22P4Strong[0]!)[j]! < 63 ∧ (fo22P4Strong[1]!)[j]! < 63 ∧
       (fo22N4Strong[0]!)[fo22O63[j]!]! = fo22O63[(fo22P4Strong[0]!)[j]!]! ∧
       (fo22N4Strong[1]!)[fo22O63[j]!]! = fo22O63[(fo22P4Strong[1]!)[j]!]!) := by
-  have h := fo22Orbit4_ok
+  have h := CertificateChecks.KernelSpor.Fo22C.orbit4
   unfold fo22OrbitOK at h
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -652,7 +659,7 @@ theorem fo22N4_facts_normal :
         (conjA 3510 ((fi22CentStrong 4).extract 0 9)[j]! fo22N4Strong[0]!) = true ∧
       siftA 3510 (rawLevels 3510 fo22N4Strong #[0, 1, 2]) #[0, 1, 2] 0
         (conjA 3510 ((fi22CentStrong 4).extract 0 9)[j]! fo22N4Strong[1]!) = true := by
-  have h := fo22N4InNormal_ok
+  have h := CertificateChecks.KernelSpor.Fo22C.inNormal4
   unfold fo22InNormalOK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -717,7 +724,7 @@ theorem fo22T2_facts : fo22T2.size = 27 ∧
     (∀ j < 27, ∀ k < 27, j = k ∨ eqA 3510 fo22T2[j]! fo22T2[k]! = false) ∧
     (∀ j < 27, ∀ k < 27,
       eqA 3510 (compA 3510 fo22T2[j]! fo22T2[k]!) (compA 3510 fo22T2[k]! fo22T2[j]!) = true) := by
-  have h := fo22H2_ok
+  have h := CertificateChecks.KernelSpor.Fo22C.h2
   unfold fo22H2OK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -909,19 +916,19 @@ theorem fi22P_outer_components
     rw [← hck] at hkP
     exact (Subgroup.mem_normalizer_iff.1 hcn τ).2 hkP
   have e1 := (fi22CP_conj_equiv hcn τ).trans (MulEquiv.subgroupCongr (by rw [hck]))
-  obtain ⟨hB1, hc1⟩ := component_quotient_mulEquiv e1 hB
+  obtain ⟨hB1, hc1⟩ := ONOddCore.component_card_of_mulEquiv e1 hB
   rw [hc1]
   obtain ⟨-, -, h3, h4, h5, -⟩ := CTUC_Fi22_five_exact_involution_fixed_subgroups
   interval_cases k
   · exfalso
-    obtain ⟨hB2, -⟩ := component_quotient_mulEquiv (MulEquiv.subgroupCongr h3) hB1
+    obtain ⟨hB2, -⟩ := ONOddCore.component_card_of_mulEquiv (MulEquiv.subgroupCongr h3) hB1
     exact fo22H2_no_component _ hB2
   · left
-    obtain ⟨hB2, hc2⟩ := component_quotient_mulEquiv (MulEquiv.subgroupCongr h4) hB1
+    obtain ⟨hB2, hc2⟩ := ONOddCore.component_card_of_mulEquiv (MulEquiv.subgroupCongr h4) hB1
     rw [hc2]
     exact fo22H3_component hB2
   · right
-    obtain ⟨hB2, hc2⟩ := component_quotient_mulEquiv (MulEquiv.subgroupCongr h5) hB1
+    obtain ⟨hB2, hc2⟩ := ONOddCore.component_card_of_mulEquiv (MulEquiv.subgroupCongr h5) hB1
     rw [hc2]
     exact fo22H4_component hB2
 
@@ -938,7 +945,7 @@ theorem fi22P_mulAut_outer_components
     apply hβn
     rw [CFSG.ComponentClassification.OuterAutomorphisms.inner, ← fi22RAut_inn]
     exact ⟨r, Subgroup.mem_subgroupOf.2 h, rfl⟩
-  obtain ⟨hB2, hc2⟩ := component_quotient_mulEquiv (fixSubRAutEquiv r) hB
+  obtain ⟨hB2, hc2⟩ := ONOddCore.component_card_of_mulEquiv (fixSubRAutEquiv r) hB
   rw [hc2]
   exact fi22P_outer_components r hr2 hrP hB2
 
@@ -947,9 +954,9 @@ theorem fi22OuterComponentsInput_holds :
     Fi22OuterComponentsInput := by
   intro G _ ⟨e⟩ α hα2 hαn B hB
   set θ : G ≃* fi22P := e.trans fi22PermEquiv
-  obtain ⟨hB1, hc1⟩ := component_quotient_mulEquiv (fixSubCongr θ α) hB
+  obtain ⟨hB1, hc1⟩ := ONOddCore.component_card_of_mulEquiv (fixSubCongr θ α) hB
   rw [hc1]
   exact fi22P_mulAut_outer_components _ (congr_mul_self θ α hα2)
-    (fun h => hαn ((congr_mem_inner_iff θ α).1 h)) hB1
+    (fun h => hαn ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).1 h)) hB1
 
 end CFSG.Sporadic.FischerOddCore

@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryPerfectFamily
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -102,10 +103,6 @@ theorem card_unitary_three (hF : Nat.card F = 9) :
   rw [hprod] at hU
   norm_num at hU
   exact_mod_cast hU
-
-omit [Field F] in
-theorem card_eq_sq_pow (hF : Nat.card F = 9) : Nat.card F = (3 ^ 1) ^ 2 :=
-  hF.trans (by norm_num)
 
 theorem coe_statedSU (hF : Nat.card F = 9) :
     (StatedSU 3 3 F : Set (GL (Fin 3) F)) = {A : GL (Fin 3) F |

@@ -2,31 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergBVSp6NonnormalLayer
 public import CFSG.LocalAnalysis.EvenBN.GMSK.QuasiCentreProduct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.GMSK
 
 open Subgroup CFSG.Blueprint
-
-theorem qcExistsMulOfMemSup {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        rw [mul_assoc, ← mul_assoc b, ← hAB a' ha' b hb]
-        group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by rw [mul_one]⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, ← hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by rw [mul_one]⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by rw [one_mul]⟩)
-  exact hle hx
 
 theorem quasi_layer_le_pair {H : Type} [Group H] [Finite H]
     (hF : CFSG.fittingSubgroup H = ⊥) {J : Subgroup H} (hJq : CFSG.Open.IsQuasisimple ↥J)
@@ -131,7 +114,7 @@ theorem quasi_layer_le_pair {H : Type} [Group H] [Finite H]
     · exact hLW.trans le_sup_left
     · exact le_sup_of_le_right (le_inf hLC (CFSG.LocalCores.component_le_layer hL))
   have hJWY : ∀ j ∈ J, ∃ w ∈ W, ∃ y ∈ Y, j = w * y := fun j hj =>
-    qcExistsMulOfMemSup hWY (hlayWY (hJE hj))
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hWY (hlayWY (hJE hj))
   have hJn' : ∀ c ∈ centralizer ({a} : Set H), ∀ j ∈ J, c * j * c⁻¹ ∈ J := by
     intro c hc j hj
     have := hJn.conj_mem ⟨j, hJa hj⟩ (mem_subgroupOf.mpr hj) ⟨c, hc⟩

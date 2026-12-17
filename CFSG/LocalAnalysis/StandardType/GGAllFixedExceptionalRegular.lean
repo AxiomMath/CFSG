@@ -46,12 +46,12 @@ theorem ggFixedSubgroup_isSolvable_of_recipe_nonTorsion
     obtain ⟨g, hg⟩ := hinner ha
     refine ⟨eR g, ?_⟩
     rw [← hg]
-    exact (mulAut_congr_conj eR g).symm
+    exact (congr_conj_eq eR g).symm
   let A : Subgroup (adjointGroup τ K) := E'.comap (MulAut.conj :
     adjointGroup τ K →* MulAut (adjointGroup τ K))
   have hconj : Function.Injective (MulAut.conj : adjointGroup τ K →*
       MulAut (adjointGroup τ K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+    conj_injective_of_center_bot center_adjointGroup_eq_bot
   have hAmap : A.map (MulAut.conj : adjointGroup τ K →*
       MulAut (adjointGroup τ K)) = E' := Subgroup.map_comap_eq_self hE'range
   have hA : IsElemAbelian p A := (hE.map (MulAut.congr eR).toMonoidHom).comap hconj

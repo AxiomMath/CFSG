@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionFusion
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionC1
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionOrder
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -111,8 +113,8 @@ theorem natCard_le_of_isPGroup_of_forall_fixed_E7 {e : ℕ} (he : 1 ≤ e)
     (hK : Nat.card K = 2 ^ (2 * e)) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ e)
     {P : Subgroup (adjointGroup .E7 K)} (hP : IsPGroup 2 P)
     (hPfix : ∀ p ∈ P, entrywiseAdjointAut .E7 σ p = p) : Nat.card P ≤ 2 ^ (63 * e) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   obtain ⟨-, hk, -, hfix, -⟩ :=
     even_E7_E8_canonical_field_full_centralizer .E7 (Or.inl rfl) he K hK σ hσ
   have hrange : P ≤ (fixedFieldInclusion (τ := .E7) σ).range := by
@@ -156,8 +158,8 @@ theorem conj_inv_not_mem_sup_zpowers_E7 (hset : StandardSetting G L) {e : ℕ} (
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) {g : G}
     (hsC : g⁻¹ * t * g ∈ centralizer ({t} : Set G)) (hsL : g⁻¹ * t * g ∉ L ⊔ zpowers t) :
     g * t * g⁻¹ ∉ L ⊔ zpowers t := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   obtain ⟨σ, hσ⟩ := EPilot.exists_ringEquiv_apply_eq_pow_two_pow he hK
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
@@ -189,7 +191,7 @@ theorem conj_inv_not_mem_sup_zpowers_E7 (hset : StandardSetting G L) {e : ℕ} (
           calc g⁻¹ * t * g = g⁻¹ * (g * t * g⁻¹) * g := by rw [h2]
             _ = t := by group
         rw [hs]
-        exact mem_sup_right (mem_zpowers t)
+        exact Subgroup.mem_sup_right (mem_zpowers t)
       have hsq : w ^ 2 = 1 := by
         rw [sq, hw']
         calc t * (g * t * g⁻¹) * (t * (g * t * g⁻¹)) =
@@ -288,8 +290,8 @@ theorem outerFusionTwoCentral_of_even_E7 (hset : StandardSetting G L) {e : ℕ} 
     (hK : Nat.card K = 2 ^ (2 * e)) (eL : L ≃* adjointGroup .E7 K) {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     F4Pilot.OuterFusionTwoCentral L t := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   obtain ⟨σ, hσ⟩ := EPilot.exists_ringEquiv_apply_eq_pow_two_pow he hK
   have hOut : Group.IsSolvable (Outer L) :=
     ⟨⟨2, derivedSeries_outer_eq_bot_of_mulEquiv eL (exceptional_E_pinned_model_Schreier K).2.1⟩⟩

@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.Perm.Centralizer
 import Mathlib.Data.ZMod.QuotientGroup
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -109,15 +112,6 @@ theorem commute_of_mem_zpowers {z y : D} (hz : z ∈ zpowers t) (hy : y ∈ cent
 theorem zpowers_le_centralizer : zpowers t ≤ centralizer ({t} : Set D) :=
   (zpowers_le).2 (mem_centralizer_iff.2 fun g hg => by rw [Set.mem_singleton_iff.1 hg])
 
-theorem eq_one_or_eq_of_mem_zpowers (ht : orderOf t = 2) {z : D} (hz : z ∈ zpowers t) :
-    z = 1 ∨ z = t := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hz
-  rw [← zpow_mod_orderOf, ht]
-  have h : n % ((2 : ℕ) : ℤ) = 0 ∨ n % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero t)
-  · exact Or.inr (zpow_one t)
-
 theorem exists_mul_of_mem_sup (hK : K ≤ centralizer ({t} : Set D)) {x : D}
     (hx : x ∈ zpowers t ⊔ K) : ∃ z ∈ zpowers t, ∃ k ∈ K, x = z * k := by
   have hcomm : ∀ w ∈ zpowers t, ∀ y ∈ K, w * y * w⁻¹ = y := fun w hw y hy => by
@@ -152,10 +146,6 @@ theorem card_zpowers_sup [Finite D] (hK : K ≤ centralizer ({t} : Set D))
   rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
   rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, Nat.card_prod,
     Nat.card_zpowers]
-
-theorem card_perm_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
 
 theorem card_centralizer_eq [Finite D] (ht : orderOf t = 2)
     (hC : centralizer ({t} : Set D) = zpowers t ⊔ K) (hd : Disjoint (zpowers t) K)
@@ -204,7 +194,7 @@ theorem centralizer_eq_bot_of_normal [Finite D]
     obtain ⟨z, hz, k, hk, rfl⟩ := exists_mul_of_mem_sup hKC (hC ▸ hmC)
     by_cases hk1 : k = 1
     · rw [hk1, mul_one] at hmN ⊢
-      rcases eq_one_or_eq_of_mem_zpowers ht hz with h | h
+      rcases GH72.eq_one_or_eq_of_mem_zpowers ht hz with h | h
       · exact h
       · exfalso
         apply hH
@@ -230,7 +220,7 @@ theorem centralizer_eq_bot_of_normal [Finite D]
             _ = z * z' * (k * k') := by simp only [mul_assoc]
         rw [e1, e2, ← hzz] at hxm
         have hcomm : k' * k = k * k' := mul_left_cancel hxm
-        exact mul_mem (mem_sup_left hz') (mem_sup_right ⟨hk', mem_centralizer_iff.2 fun g hg => by
+        exact mul_mem (Subgroup.mem_sup_left hz') (Subgroup.mem_sup_right ⟨hk', mem_centralizer_iff.2 fun g hg => by
           rw [Set.mem_singleton_iff.1 hg]; exact hcomm.symm⟩)
       have h1 := Subgroup.card_le_of_le hle
       rw [card_zpowers_sup (K := K ⊓ centralizer ({k} : Set D)) (fun y hy => hKC hy.1)

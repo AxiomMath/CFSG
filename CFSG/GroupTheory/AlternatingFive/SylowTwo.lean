@@ -2,7 +2,9 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import CFSG.GroupTheory.ZPowersPGroup
-public import CFSG.Quasithin.EmptyFaithful.S153NMcSimple
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+public import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -117,17 +119,13 @@ private lemma smul_V (g : A₅) (i : Fin 5) : MulAut.conj g • V i = V (g • i
   simp only [h1, h2, h3]
   tauto
 
-private lemma card_A5 : Nat.card A₅ = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 private noncomputable def sylowV (i : Fin 5) : Sylow 2 A₅ :=
   Sylow.ofCard (V i) (by
-    rw [card_V, card_A5]
+    rw [card_V, card_alternatingGroup_fin_five]
     have hfac : (Nat.factorization 60) 2 = 2 := by
       rw [show 60 = 2 ^ 2 * 15 by norm_num,
         Nat.factorization_mul_apply_of_coprime (by decide), Nat.factorization_pow,
-        Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, Nat.prime_two.factorization_self,
+        FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, Nat.prime_two.factorization_self,
         Nat.factorization_eq_zero_of_not_dvd (by decide)]
     rw [hfac]
     norm_num)
@@ -158,7 +156,7 @@ private lemma sylowV_injective : Function.Injective sylowV := by
   have := congrArg (fun P : Sylow 2 A₅ => (P : Subgroup A₅)) hij
   simpa only [coe_sylowV] using this
 
-private lemma finite_sylow_two : Finite (Sylow 2 A₅) := by
+public lemma finite_sylow_two : Finite (Sylow 2 A₅) := by
   obtain ⟨P⟩ := Sylow.nonempty (G := A₅)
   exact Sylow.finite_of_finiteIndex P
 
@@ -177,11 +175,6 @@ theorem card_sylowTwo : Nat.card (Sylow 2 A₅) = 5 := by
     have := Nat.card_le_card_of_surjective sylowV exists_sylowV_eq
     simpa using this
   omega
-
-theorem card_sylow_two_eq (P : Sylow 2 A₅) : Nat.card P = 4 := by
-  obtain ⟨i, rfl⟩ := exists_sylowV_eq P
-  rw [coe_sylowV]
-  exact card_V i
 
 private lemma eq_of_fixed_of_involution_of_ne_one :
     ∀ (x : A₅) (i j : Fin 5), x * x = 1 → x ≠ 1 →
@@ -220,21 +213,18 @@ theorem card_normalizer_sylow_two (P : Sylow 2 A₅) :
   have hindex : (Subgroup.normalizer (P : Set A₅)).index = 5 := by
     rw [← Sylow.card_eq_index_normalizer P, card_sylowTwo]
   have hmul := Subgroup.card_mul_index (Subgroup.normalizer (P : Set A₅))
-  rw [hindex, card_A5] at hmul
+  rw [hindex, card_alternatingGroup_fin_five] at hmul
   omega
 
 theorem card_ne_twenty (H : Subgroup A₅) : Nat.card H ≠ 20 := by
   intro hH
   have hindex : H.index = 3 := by
     have hmul := Subgroup.card_mul_index H
-    rw [hH, card_A5] at hmul
+    rw [hH, card_alternatingGroup_fin_five] at hmul
     omega
   have : IsSimpleGroup A₅ := alternatingGroup.isSimpleGroup (by norm_num)
-  exact CFSG.Quasithin.S153N.index_ne_three_of_isSimpleGroup
-    (by rw [card_A5]; norm_num) H hindex
-
-theorem commutator_eq_top : commutator A₅ = ⊤ :=
-  commutator_alternatingGroup_eq_top (by norm_num)
+  exact index_ne_three_of_isSimpleGroup
+    (by rw [card_alternatingGroup_fin_five]; norm_num) H hindex
 
 private lemma card_fixed_filter_of_pow_three_eq_one :
     ∀ x : A₅, x ^ 3 = 1 → x ≠ 1 →

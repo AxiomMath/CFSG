@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,10 +27,6 @@ section Transport
 
 variable {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {t : X}
 
-theorem mem_map_symm_iff {H : Subgroup Y} {x : X} :
-    x ∈ H.map e.symm.toMonoidHom ↔ e x ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm]
-
 theorem map_symm_le_centralizer {H : Subgroup Y}
     (h : H ≤ Subgroup.centralizer ({e t} : Set Y)) :
     H.map e.symm.toMonoidHom ≤ Subgroup.centralizer ({t} : Set X) := by
@@ -38,11 +36,6 @@ theorem map_symm_le_centralizer {H : Subgroup Y}
   apply e.injective
   rw [map_mul, map_mul]
   exact hc
-
-theorem map_mem_centralizer {x : X} (hx : x ∈ Subgroup.centralizer ({t} : Set X)) :
-    e x ∈ Subgroup.centralizer ({e t} : Set Y) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  exact hx.map e
 
 theorem TwoSL2Shape.of_mulEquiv {F : Type} [Field F] (h : TwoSL2Shape Y (e t) F) :
     TwoSL2Shape X t F := by

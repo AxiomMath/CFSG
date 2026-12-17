@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClLemmaPDefs
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClPairDefs
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClQuad
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -220,7 +223,7 @@ theorem exists_a_of_blockQ (hnd : F.Nondegenerate) (halt : F.IsAlt)
       rw [pointRad_om_mul halt hef hQ12 hQ3, h12, hd3, hF0, zero_smul, add_zero, hsplit,
         vec_add_self K (w + w'), zero_add]
     have hcomp := hK _ hmem (a w + a w' + F w w' + a (w + w')) h123
-    linear_combination hcomp - (a w + a w' + F w w') * two_eq_zero_K (K := K)
+    linear_combination hcomp - (a w + a w' + F w w') * Smith81.seg_two (K := K)
   have hK1 : ∀ (x x' : V) (q : V → K), F x e = 0 → F x f = 0 → F x' e = 0 → F x' f = 0 →
       (∀ (c : K) (u : V), u ∈ Submodule.span K ({e, f, x, x'} : Set V) →
         q (c • u) = c ^ 2 * q u) →
@@ -256,7 +259,7 @@ theorem exists_a_of_blockQ (hnd : F.Nondegenerate) (halt : F.IsAlt)
       rw [hq2 u (a u • e) hu4 hae4, hq1 (a u) e he4', hqe]
       simp only [map_smul, smul_eq_mul, hue, mul_zero, add_zero]
     rw [hgf, h6, hFfu, hq_ue] at h5
-    linear_combination h5 - (a u) * two_eq_zero_K (K := K)
+    linear_combination h5 - (a u) * Smith81.seg_two (K := K)
   have hhom : ∀ (c : K) (w : V), F w e = 0 → F w f = 0 → a (c • w) = c ^ 2 * a w := by
     intro c w hwe hwf
     by_cases hw0 : w = 0
@@ -311,7 +314,7 @@ theorem exists_a_of_blockQ (hnd : F.Nondegenerate) (halt : F.IsAlt)
       have hw2 : w ∈ Submodule.span K ({w, w'} : Set V) := Submodule.subset_span (by simp)
       have hqw := hK1 w w' q hwe hwf hw'e hw'f hq1 hq2 hq3 hq5 w hw2
       rw [hge, h2] at h1
-      linear_combination h1 - hqw - (a w) * two_eq_zero_K (K := K)
+      linear_combination h1 - hqw - (a w) * Smith81.seg_two (K := K)
   have hDe : ∀ g ∈ H ⊓ pointRadSubgroup F e, ∀ (w : V) (c : K), F w e = 0 → F w f = 0 →
       g f - f = w + c • e → c = a w := by
     intro g hg w c hwe hwf hc
@@ -329,7 +332,7 @@ theorem exists_a_of_blockQ (hnd : F.Nondegenerate) (halt : F.IsAlt)
       simp only [mul_zero, add_zero, zero_smul]
       exact hww
     have h0 := hK _ hmul (c + a w) hsum
-    linear_combination h0 - (a w) * two_eq_zero_K (K := K)
+    linear_combination h0 - (a w) * Smith81.seg_two (K := K)
   exact ⟨a, fun w hwe hwf => ⟨gsel w, (hgsel w hwe hwf).1, hi w hwe hwf⟩, hhom, hadd, hDe, hDf⟩
 
 omit [Finite K] [FiniteDimensional K V] in
@@ -361,9 +364,9 @@ theorem exists_quadForm_of_aData (halt : F.IsAlt) {H : Subgroup (V ≃ₗ[K] V)}
         mul_zero, add_zero, hωe]
     have hwf : F ((g f - f) + F (g f - f) f • e) f = 0 := by
       rw [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, hef,
-        mul_one, charTwo_add_self]
+        mul_one, add_self_K]
     have hdec : g f - f = ((g f - f) + F (g f - f) f • e) + F (g f - f) f • e := by
-      rw [add_assoc, ← add_smul, charTwo_add_self, zero_smul, add_zero]
+      rw [add_assoc, ← add_smul, add_self_K, zero_smul, add_zero]
     have hcc := hDe g hg _ _ hwe hwf hdec
     rw [hQv (g f - f), hωe, zero_mul, zero_smul, add_zero, zero_add, ← hcc,
       form_comm halt f (g f - f)]
@@ -376,9 +379,9 @@ theorem exists_quadForm_of_aData (halt : F.IsAlt) {H : Subgroup (V ≃ₗ[K] V)}
         mul_zero, add_zero, hωf]
     have hwe : F ((g e - e) + F (g e - e) e • f) e = 0 := by
       rw [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, hef',
-        mul_one, charTwo_add_self]
+        mul_one, add_self_K]
     have hdec : g e - e = ((g e - e) + F (g e - e) e • f) + F (g e - e) e • f := by
-      rw [add_assoc, ← add_smul, charTwo_add_self, zero_smul, add_zero]
+      rw [add_assoc, ← add_smul, add_self_K, zero_smul, add_zero]
     have hcc := hDf g hg _ _ hwe hwf hdec
     rw [hQv (g e - e), hωf, mul_zero, zero_smul, add_zero, zero_add, ← hcc,
       form_comm halt e (g e - e)]

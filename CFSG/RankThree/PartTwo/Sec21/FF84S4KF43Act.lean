@@ -137,7 +137,7 @@ theorem kf43_action_trivial_of_radical_free [Finite Q] (hSz : LemmaSz) (hrad : s
     calc e * (x⁻¹ * φ p x) = x⁻¹ * (x * e * x⁻¹) * φ p x := by group
       _ = x⁻¹ * (φ p x * e * (φ p x)⁻¹) * φ p x := by rw [h1]
       _ = x⁻¹ * φ p x * e := by group
-  have h2 := CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup Q hz
+  have h2 := Quasithin.G8.centralizer_generalizedFitting_le_fitting Q hz
   rw [hF, Subgroup.mem_bot] at h2
   have : φ p x = x := by
     have := congrArg (fun z => x * z) h2

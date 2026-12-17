@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29BBasic
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29BDiagAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -26,15 +28,6 @@ theorem ker_le_pPrimeCore {Cb I : Subgroup G} (hI : I ≤ Cb) :
         (pPrimeCore 2 ↥Cb) hodd
     exact Nat.odd_iff.2 (by omega)
   exact le_sSup ⟨inferInstance, Nat.coprime_two_left.2 hker⟩
-
-theorem eq_one_of_center_eq_bot {Z : Type} [Group Z] {M : Subgroup Z} (hcen : center ↥M = ⊥)
-    {z : Z} (hzM : z ∈ M) (hzc : ∀ c ∈ M, c * z = z * c) : z = 1 := by
-  have hmem : (⟨z, hzM⟩ : ↥M) ∈ center ↥M := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hzc g g.2)
-  rw [hcen, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
 
 end S3Sec29BDiag
 
@@ -63,7 +56,7 @@ theorem lemma296a {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J : Sub
       exact hsub
     have hsub : ((K ⊓ centralizer ({b} : Set G)).subgroupOf
         (centralizer ({x} : Set G) ⊓ centralizer ({b} : Set G))).IsSubnormal := by
-      have h1 := TwoThin.isSubnormal_inf_subgroupOf hsubK
+      have h1 := isSubnormal_inf_subgroupOf hsubK
         (inf_le_left : centralizer ({x} : Set G) ⊓ centralizer ({b} : Set G) ≤
           centralizer ({x} : Set G))
       have h2 : (K ⊓ centralizer ({b} : Set G)).subgroupOf
@@ -143,7 +136,7 @@ theorem lemma296a {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J : Sub
       CFSG.GorensteinWalter.hasDihedralSylowTwo_of_mulEquiv eJ.symm hdih
     have hsimpM : IsSimpleGroup ↥(JY.map barM) := (MulEquiv.isSimpleGroup_congr eJ).mp hsimp
     have hcenM : center ↥(JY.map barM) = ⊥ :=
-      B1.center_eq_bot_of_simple_of_quasisimple hsimpM hM.1
+      Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hsimpM hM.1
     set ρ₀ : ↥I →* TwoThin.barQ ↥(centralizer ({b} : Set G)) :=
       barM.comp (Subgroup.inclusion hIY) with hρ₀
     have hρ₀mem : ∀ i : ↥I,
@@ -174,10 +167,10 @@ theorem lemma296a {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J : Sub
           obtain ⟨hxL, hxL'⟩ := Subgroup.mem_inf.1 hxm
           have h1 : (x' : TwoThin.barQ ↥(centralizer ({b} : Set G))) = 1 := by
             rcases hcase with hML | hML
-            · refine S3Sec29BDiag.eq_one_of_center_eq_bot hcenM (hML ▸ hxL) fun c hc => ?_
+            · refine eq_one_of_center_eq_bot hcenM (hML ▸ hxL) fun c hc => ?_
               have hcL : c ∈ L := hML ▸ hc
               exact (Subgroup.mem_centralizer_iff.1 (hLc hcL) _ hxL').symm
-            · refine S3Sec29BDiag.eq_one_of_center_eq_bot hcenM (hML ▸ hxL') fun c hc => ?_
+            · refine eq_one_of_center_eq_bot hcenM (hML ▸ hxL') fun c hc => ?_
               have hcL : c ∈ L' := hML ▸ hc
               exact (Subgroup.mem_centralizer_iff.1 (hL'c' hcL) _ hxL).symm
           exact Subtype.ext h1

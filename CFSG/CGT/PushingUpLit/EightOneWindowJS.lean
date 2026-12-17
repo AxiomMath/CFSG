@@ -108,7 +108,7 @@ theorem conjugate_commutator_jIn [Finite G] (S X : Subgroup G) {k : G}
     conjugate ⁅jIn S, X⁆ k = ⁅jIn (conjugate S k), X⁆ := by
   have h1 : conjugate ⁅jIn S, X⁆ k = ⁅conjugate (jIn S) k, conjugate X k⁆ :=
     Subgroup.map_commutator _ _ _
-  rw [h1, EightOneRel.conjugate_jIn, ThreeFromEight.conjugate_eq_self_of_mem_normalizer hk]
+  rw [h1, EightOneRel.conjugate_jIn, CGT6.Nine7.conjugate_eq_of_mem_normalizer hk]
 
 theorem jIn_le_iSup_conjugate [Finite G] {K S : Subgroup G} (hS : IsSylowOf 2 S K) :
     jIn K ≤ ⨆ k : K, jIn (conjugate S (k : G)) := by
@@ -181,10 +181,10 @@ theorem commutator_jIn_of_isSylowOf {X S : Subgroup G} (hX : InClassX ↥X)
     intro k
     rw [← conjugate_commutator_jIn S X k.2]
     calc conjugate ⁅jIn S, X⁆ (k : G) ≤ conjugate E (k : G) := Subgroup.map_mono hZE
-      _ = E := ThreeFromEight.conjugate_eq_self_of_mem_normalizer (hKE k.2)
+      _ = E := CGT6.Nine7.conjugate_eq_of_mem_normalizer (hKE k.2)
   have hA : ∀ k : Subgroup.normalizer (X : Set G),
       jIn (conjugate S (k : G)) ≤ Subgroup.normalizer (X : Set G) := fun k =>
-    (jIn_le _).trans (CFSG.GroupTheory.conjugate_le_of_mem hSK k.2)
+    (jIn_le _).trans (ASVolI.burnsideJ4_conjugate_le hSK k.2)
   have hcomm := commutator_iSup_le hKE
     (fun k : Subgroup.normalizer (X : Set G) => jIn (conjugate S (k : G))) hA hconj
   have hXE : X ≤ E :=

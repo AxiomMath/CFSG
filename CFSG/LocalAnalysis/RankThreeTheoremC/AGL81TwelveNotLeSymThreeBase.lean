@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.ClassicalInvolution.Q3.TwinLemmaBasic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,17 +27,9 @@ theorem eq_bot_of_isSubnormal_isPGroup {H : Type*} [Group H] [Finite H] {p : ℕ
   rw [h] at h1
   exact le_bot_iff.1 h1
 
-theorem card_perm_fin_three : Nat.card (Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
-theorem card_eq_six_of_mulEquiv {X : Type*} [Group X] (e : X ≃* Perm (Fin 3)) :
-    Nat.card X = 6 :=
-  (Nat.card_congr e.toEquiv).trans card_perm_fin_three
-
 theorem card_alternatingGroup_fin_three : Nat.card (alternatingGroup (Fin 3)) = 3 := by
   have h := two_mul_nat_card_alternatingGroup (α := Fin 3)
-  rw [card_perm_fin_three] at h
+  rw [card_perm_three] at h
   omega
 
 theorem exists_isSubnormal_card_three {Q : Type*} [Group Q] {X : Subgroup Q}
@@ -66,11 +59,11 @@ theorem range_eq_bot_of_isSubnormal {H : Type*} [Group H] [Finite H]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hdvd : Nat.card ψ.range ∣ 6 := by
     have h := Subgroup.card_range_dvd ψ
-    rwa [card_perm_fin_three] at h
+    rwa [card_perm_three] at h
   have hpos : 0 < Nat.card ψ.range := Nat.card_pos
   have hle : Nat.card ψ.range ≤ 6 := Nat.le_of_dvd (by norm_num) hdvd
   have hker := Subgroup.card_ker_mul_card_range ψ
-  rw [card_perm_fin_three] at hker
+  rw [card_perm_three] at hker
   have hcases : Nat.card ψ.range = 1 ∨ Nat.card ψ.range = 2 ∨ Nat.card ψ.range = 3 ∨
       Nat.card ψ.range = 6 := by
     have h4 : Nat.card ψ.range ≠ 4 := by
@@ -95,7 +88,7 @@ theorem range_eq_bot_of_isSubnormal {H : Type*} [Group H] [Finite H]
 
 theorem eq_top_of_card_le_six {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card Q ≤ 6)
     {X : Subgroup Q} (eX : X ≃* Perm (Fin 3)) : X = ⊤ := by
-  have h6 := card_eq_six_of_mulEquiv eX
+  have h6 := card_six_of_equiv eX
   refine Subgroup.eq_top_of_card_eq X (le_antisymm (Subgroup.card_le_card_group X) ?_)
   omega
 

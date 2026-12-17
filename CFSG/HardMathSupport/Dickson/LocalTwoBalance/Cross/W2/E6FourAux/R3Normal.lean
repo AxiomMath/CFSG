@@ -163,8 +163,8 @@ theorem e6_four_normal_of_fixes (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [F
   have hG₃adj : G₃ ∈ adjointGroup .E6 L := by
     refine mul_mem (mul_mem (mul_mem (mul_mem (inv_mem hg0C) (adjEmb_mem c)) (adjEmb_mem g)) ?_)
       (hQconj _ (mul_mem (inv_mem (adjEmb_mem c)) hg0C))
-    rw [hιdef, baseChangeGL_rootDiagUnit]
-    exact torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _)
+    rw [hιdef, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+    exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)
   have hfixψ : ∀ d : adjointGroup .E6 K, mK * (d : ModGL .E6 K) * mK⁻¹ = (d : ModGL .E6 K) →
       m' * (g0⁻¹ * adjEmb .E6 K L (c * d * c⁻¹) * g0) * m'⁻¹ =
         g0⁻¹ * adjEmb .E6 K L (c * d * c⁻¹) * g0 := by

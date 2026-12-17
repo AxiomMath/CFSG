@@ -4,6 +4,7 @@ public import Certificates.Kernel.Misc.Perm.U33B.Checks
 public import CFSG.Certificates.Kernel.Misc.PermU33BSound
 public import CFSG.Certificates.Kernel.Misc.PermCover
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.U33SmallIndexInputs
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 set_option maxRecDepth 400000
 
@@ -25,8 +26,8 @@ theorem G_eq : QP.originalSubgroup = Subgroup.closure {g | g ∈ [pa, pb]} := by
 theorem word_elt (W : Nat → List Nat) (C : Nat → Nat) (m : Nat)
     (h : allN m (wordAt 28 AG 2 W C) = true) (j : Nat) (hj : j < m) :
     ∃ g ∈ QP.originalSubgroup, pcode g = C j := by
-  have hj' := (allN_iff _ _).1 h j hj
-  obtain ⟨h1, h2⟩ := andB_eq_true hj'
+  have hj' := (CFSG.KC.Misc.Clos.allN_iff _ _).1 h j hj
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 hj'
   obtain ⟨g, hg, hgc⟩ := word_mem (by norm_num) [pa, pb] hA h1
   exact ⟨g, G_eq ▸ hg, hgc.trans (Nat.eq_of_beq_eq_true h2)⟩
 
@@ -60,20 +61,17 @@ theorem hKG : ∀ j < [kE 0, kE 1].length, KG j = pcode ([kE 0, kE 1].getD j 1) 
 theorem clos : (∀ k < 216, ∃ g ∈ K, pcode g = E k) ∧ 216 ≤ Nat.card K ∧
     ∀ {CT : Nat → Nat}, (∀ k < 216, closedAt (mul 28) KG [kE 0, kE 1].length 216 E CT k = true) →
       Nat.card K = 216 ∧ ∀ g ∈ K, ∃ k < 216, pcode g = E k :=
-  clos_card enc [kE 0, kE 1] hKG (by norm_num) ((allN_iff _ _).1 treeB) ((allN_iff _ _).1 sortB)
+  clos_card enc [kE 0, kE 1] hKG (by norm_num) ((CFSG.KC.Misc.Clos.allN_iff _ _).1 treeB) ((CFSG.KC.Misc.Clos.allN_iff _ _).1 sortB)
 
 theorem img_eq0 {g : Perm (Fin 28)} {c : Nat} (hc : pcode g = c) : img c 0 = (g 0).val := by
   rw [← hc]
   exact pcode_img (by norm_num) g 0
 
-theorem mem_B {g : Perm (Fin 28)} : g ∈ Bsub ↔ g ∈ QP.originalSubgroup ∧ g 0 = 0 := by
-  simp [Bsub, MulAction.mem_stabilizer_iff]
-
 theorem K_le : K ≤ Bsub := by
   rw [Subgroup.closure_le]
   intro g hg
   simp only [List.mem_cons, List.not_mem_nil, or_false, Set.mem_ofPred_eq] at hg
-  have hf := (allN_iff _ _).1 kfixB
+  have hf := (CFSG.KC.Misc.Clos.allN_iff _ _).1 kfixB
   rw [SetLike.mem_coe, mem_B]
   rcases hg with rfl | rfl
   · refine ⟨(kE_spec (j := 0) (by norm_num)).1, ?_⟩
@@ -87,7 +85,7 @@ theorem K_le : K ≤ Bsub := by
 
 theorem t_fix : ∀ j < 28, 0 < j → tE j 0 ≠ 0 := by
   intro j hj hj0 h
-  have hf := impB_eq_true ((allN_iff _ _).1 fixB j hj) (Nat.blt_eq.mpr hj0)
+  have hf := CFSG.KC.LQT.PH.impB_true ((CFSG.KC.Misc.Clos.allN_iff _ _).1 fixB j hj) (Nat.blt_eq.mpr hj0)
   rw [img_eq0 (tE_spec hj).2, h] at hf
   exact absurd hf (by decide)
 
@@ -104,11 +102,11 @@ theorem hcl : ∀ j < 28, ∀ a ∈ [pa, pb], ∃ j' < 28, tE j * a * (tE j')⁻
     · exact ⟨0, by norm_num, hA 0 (by norm_num)⟩
     · exact ⟨1, by norm_num, hA 1 (by norm_num)⟩
   obtain ⟨ai, hai2, hAa⟩ := hai
-  have hc := (allN_iff _ _).1 ((allN_iff _ _).1 coverB j hj) ai hai2
-  rw [letB_eq] at hc
-  obtain ⟨hj', hc⟩ := andB_eq_true hc
-  rw [letB_eq] at hc
-  obtain ⟨ht, he⟩ := andB_eq_true hc
+  have hc := (CFSG.KC.Misc.Clos.allN_iff _ _).1 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 coverB j hj) ai hai2
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at hc
+  obtain ⟨hj', hc⟩ := CFSG.KS.Mat3.andB_true3 hc
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at hc
+  obtain ⟨ht, he⟩ := CFSG.KS.Mat3.andB_true3 hc
   set j' := img (inv 28 (AG ai)) j
   set t := IX (Nat.add (Nat.mul j 2) ai)
   have hj'' : j' < 28 := Nat.blt_eq.mp hj'
@@ -131,11 +129,11 @@ theorem K_eq : K = Bsub := by
 theorem listB : ExactList pcode Bsub 216 E := by
   rw [← K_eq]
   unfold ExactList
-  exact ⟨clos.1, (clos.2.2 ((allN_iff _ _).1 closedB)).2, sort_distinct ((allN_iff _ _).1 sortB)⟩
+  exact ⟨clos.1, (clos.2.2 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 closedB)).2, sort_distinct ((CFSG.KC.Misc.Clos.allN_iff _ _).1 sortB)⟩
 
 theorem cardB : Nat.card Bsub = 216 := by
   rw [← K_eq]
-  exact (clos.2.2 ((allN_iff _ _).1 closedB)).1
+  exact (clos.2.2 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 closedB)).1
 
 open Certificates in
 open CFSG.SignalizerFunctorTheorem.NonLocalExc in
@@ -146,8 +144,8 @@ theorem facts : Nat.card Bsub = 216 ∧
       (∃ x ∈ Bsub, ∃ y ∈ Bsub, x ^ 3 = 1 ∧ y ^ 3 = 1 ∧ z = x * y * x⁻¹ * y⁻¹) ∧
       ∀ a ∈ Bsub, a ^ 3 = 1 → a ≠ 1 → a ≠ z → a⁻¹ ≠ z →
         Nat.card {x // x ∈ Bsub ∧ ¬ x ^ 3 = 1 ∧ (x * a * x⁻¹ = a ∨ x * a * x⁻¹ = a⁻¹)} ≤ 11 :=
-  u33b_sound listB cardB (by decide) (by decide) (by decide) ((allN_iff _ _).1 cubeB)
-    (Nat.eq_of_beq_eq_true cnt3) zB ((allN_iff _ _).1 smallB)
+  u33b_sound listB cardB (by decide) (by decide) (by decide) ((CFSG.KC.Misc.Clos.allN_iff _ _).1 cubeB)
+    (Nat.eq_of_beq_eq_true cnt3) zB ((CFSG.KC.Misc.Clos.allN_iff _ _).1 smallB)
 
 end CertificateChecks.KernelMisc.U33B
 

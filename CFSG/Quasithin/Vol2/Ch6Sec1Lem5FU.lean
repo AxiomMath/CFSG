@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FT
 public import CFSG.Quasithin.Background.F918F1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -74,13 +79,13 @@ theorem b42_l4_cases_ch615 (hc : Nat.card ↥L = 20160) (h : B42ModulePair L U Z
   ·
     exfalso
     have h1 := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hK] at h1
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK] at h1
     exact sl2_ne_l4_ch615 n (h1.symm.trans hc)
   ·
     exfalso
     have h1 := card_eq_of_nat_realizes1527d hπ
     rw [card_statedSL_three1527d, hK] at h1
-    rcases LRed5.sl3_cases (EmptyFaithfulMultiple.FFL.one_le_of_card hK) with hm | hm
+    rcases LRed5.sl3_cases (one_le_of_card_field hK) with hm | hm
     · subst hm
       norm_num at h1
       omega
@@ -89,56 +94,56 @@ theorem b42_l4_cases_ch615 (hc : Nat.card ↥L = 20160) (h : B42ModulePair L U Z
     exfalso
     have h1 := card_eq_of_nat_realizes1527d hπ
     rw [Vol2.Ch10.SecA.card_Sp4_pow hK] at h1
-    exact sp4_ne_l4_ch615 (EmptyFaithfulMultiple.FFL.one_le_of_card hK) (h1.symm.trans hc)
+    exact sp4_ne_l4_ch615 (one_le_of_card_field hK) (h1.symm.trans hc)
   ·
     exfalso
-    have := FFC.charP_two_of_card_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Open.quasithinG2 K) :=
       (Nat.card_congr (Equiv.ofBijective π
-        ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
     rw [card_quasithinG2_1527d hK, hK] at hcard
-    exact g2_ne_l4_ch615 (EmptyFaithfulMultiple.FFL.one_le_of_card hK) (hcard.symm.trans hc)
+    exact g2_ne_l4_ch615 (one_le_of_card_field hK) (hcard.symm.trans hc)
   ·
     exfalso
-    have := EmptyFaithfulMultiple.FFL.charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hle : ⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ ≤ CFSG.Open.quasithinG2 K :=
       Subgroup.commutator_le.2 fun x hx y hy => by
         rw [commutatorElement_def]
         exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hy)
           (Subgroup.inv_mem _ hx)) (Subgroup.inv_mem _ hy)
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia
+    have h1 := B5.G2D.card_eq_gam
       (EmptyFaithfulMultiple.FFL.zornQ_faithful hle) hπ
     change Nat.card ↥L = Nat.card ↥⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ at h1
     rw [EmptyFaithfulMultiple.FFL.card_commutator_quasithinG2 (by simpa using hK)] at h1
     omega
   ·
     exfalso
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (G64.altDn_faithful le_rfl) hπ
+    have h1 := B5.G2D.card_eq_gam (altDn_faithful_of_five_le le_rfl) hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 5)) at h1
-    rw [EmptyFaithfulMultiple.FFL.card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   ·
     exfalso
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (G64.altDn_faithful (by norm_num))
+    have h1 := B5.G2D.card_eq_gam (altDn_faithful_of_five_le (by norm_num))
       hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 6)) at h1
-    rw [EmptyFaithfulMultiple.FFL.card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   ·
     exfalso
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (G64.altDn_faithful (by norm_num))
+    have h1 := B5.G2D.card_eq_gam (altDn_faithful_of_five_le (by norm_num))
       hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 7)) at h1
-    rw [EmptyFaithfulMultiple.FFL.card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   ·
     exfalso
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (G64.a7Four_faithful α) hπ
+    have h1 := B5.G2D.card_eq_gam (FFC.a7Four_faithful α) hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 7)) at h1
-    rw [EmptyFaithfulMultiple.FFL.card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   ·
@@ -146,7 +151,7 @@ theorem b42_l4_cases_ch615 (hc : Nat.card ↥L = 20160) (h : B42ModulePair L U Z
     have h1 := card_eq_of_nat_realizes1527d hπ
     have h2 : Nat.card ↥Γ₀ = 1080 :=
       card_of_isHat1527d hhat (by
-        rw [card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num [Nat.factorial])
     omega
   ·
@@ -154,16 +159,16 @@ theorem b42_l4_cases_ch615 (hc : Nat.card ↥L = 20160) (h : B42ModulePair L U Z
   ·
     exfalso
     have h1 := card_eq_of_nat_realizes1527d (FFC.realizesVia_zmod (by simpa using hK) hπ)
-    rw [card_statedSL_five_zmod1527d] at h1
+    rw [StatedAPI.card_statedSL_five_zmod_two] at h1
     omega
   ·
     exact Or.inr h
   ·
     exfalso
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (FFC.extSq_faithful (by norm_num))
+    have h1 := B5.G2D.card_eq_gam (FFC.extSq_faithful (by norm_num))
       hπ
     change Nat.card ↥L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 (ZMod 2)) at h1
-    rw [card_statedSL_five_zmod1527d] at h1
+    rw [StatedAPI.card_statedSL_five_zmod_two] at h1
     omega
 
 variable [Finite V] in
@@ -184,7 +189,7 @@ theorem b51_l4_cases_ch615 {G : Subgroup (MulAut V)} (hc : Nat.card ↥L = 20160
     exfalso
     have h1 := card_eq_of_nat_realizes1527d (hreal 0)
     rw [card_statedSL_three1527d, hK] at h1
-    rcases LRed5.sl3_cases (EmptyFaithfulMultiple.FFL.one_le_of_card hK) with hm | hm
+    rcases LRed5.sl3_cases (one_le_of_card_field hK) with hm | hm
     · subst hm
       norm_num at h1
       omega
@@ -195,7 +200,7 @@ theorem b51_l4_cases_ch615 {G : Subgroup (MulAut V)} (hc : Nat.card ↥L = 20160
     · exact Or.inr (Or.inl ⟨Or.inl rfl, π, U₁, U₂, hdir, h₁, h₂⟩)
     · exfalso
       have h3 := card_eq_of_nat_realizes1527d h₁
-      rw [card_statedSL_five_zmod1527d] at h3
+      rw [StatedAPI.card_statedSL_five_zmod_two] at h3
       omega
   ·
     rcases hn with rfl | rfl
@@ -203,7 +208,7 @@ theorem b51_l4_cases_ch615 {G : Subgroup (MulAut V)} (hc : Nat.card ↥L = 20160
     · exfalso
       obtain ⟨I, π, -, -, -, hreal⟩ := hds
       have h3 := card_eq_of_nat_realizes1527d (hreal ⟨0, hk1⟩)
-      rw [card_statedSL_five_zmod1527d] at h3
+      rw [StatedAPI.card_statedSL_five_zmod_two] at h3
       omega
 
 end B51
@@ -218,11 +223,6 @@ theorem wedge_fix_unitri_ch615 : ∀ c : Fin 6 → ZMod 2,
     wedgeMat4 (transvection (2 : Fin 4) 3 (1 : ZMod 2)) *ᵥ c = c →
     c = 0 ∨ c = Pi.single 0 1 := by
   decide
-
-theorem coe_mul_coe_inv_ch615 {k : ℕ} {K : Type*} [Field K] (g : SpecialLinearGroup (Fin k) K) :
-    (g : Matrix (Fin k) (Fin k) K) *
-      ((g⁻¹ : SpecialLinearGroup (Fin k) K) : Matrix (Fin k) (Fin k) K) = 1 :=
-  congrArg Subtype.val (mul_inv_cancel g)
 
 theorem mul_apply_zero_of_col_ch615 {R : Type*} [CommRing R] {m : ℕ} {A B : Matrix (Fin (m + 1))
     (Fin (m + 1)) R} (hB : ∀ l : Fin (m + 1), l ≠ 0 → B l 0 = 0) : (A * B) 0 0 = A 0 0 * B 0 0 := by
@@ -264,10 +264,10 @@ theorem wedgeMat4_col_of_mem_stabilizer_ch615 {y : SpecialLinearGroup (Fin 4) (Z
     have hmul : wedgeMat4 (y : Matrix (Fin 4) (Fin 4) (ZMod 2)) *
         wedgeMat4 ((y⁻¹ : SpecialLinearGroup (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) =
           1 := by
-      rw [← wedgeMat4_mul, coe_mul_coe_inv_ch615, wedgeMat4_one]
+      rw [← wedgeMat4_mul, mul_inv_coe, wedgeMat4_one]
     have h1 := congrFun (congrFun hmul 0) 0
     rw [mul_apply_zero_of_col_ch615 (hcol _ hyi), Matrix.one_apply_eq] at h1
-    rcases CFSG.QuasithinUnique.Vol2Native.A312L.eq_zero_or_eq_one_of_card_two (Nat.card_zmod 2)
+    rcases eq_zero_or_eq_one_of_natCard_two (Nat.card_zmod 2)
       (wedgeMat4 (y : Matrix (Fin 4) (Fin 4) (ZMod 2)) 0 0) with h0 | h1'
     · rw [h0, zero_mul] at h1
       exact absurd h1 zero_ne_one
@@ -284,9 +284,9 @@ theorem extFix_ch615 {I : Set ℕ} (h2 : 2 ∈ I) {c : Fin 6 → ZMod 2}
       wedgeMat4 (u : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ c = c)
     {y : SpecialLinearGroup (Fin 4) (ZMod 2)} (hy : y ∈ flagStabilizer 4 (ZMod 2) I) :
     wedgeMat4 (y : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ c = c := by
-  have h01 := hc _ (transvection_mem_unitriangular (show (0 : Fin 4) < 1 by decide) 1)
-  have h12 := hc _ (transvection_mem_unitriangular (show (1 : Fin 4) < 2 by decide) 1)
-  have h23 := hc _ (transvection_mem_unitriangular (show (2 : Fin 4) < 3 by decide) 1)
+  have h01 := hc _ (K1.transvection_mem_unitriangular (show (0 : Fin 4) < 1 by decide) 1)
+  have h12 := hc _ (K1.transvection_mem_unitriangular (show (1 : Fin 4) < 2 by decide) 1)
+  have h23 := hc _ (K1.transvection_mem_unitriangular (show (2 : Fin 4) < 3 by decide) 1)
   rw [SpecialLinearGroup.transvection_coe] at h01 h12 h23
   rcases wedge_fix_unitri_ch615 c h01 h12 h23 with rfl | rfl
   · exact mulVec_zero _
@@ -334,7 +334,7 @@ theorem fix_of_dualFix_ch615 {k : ℕ} {K : Type} [Field K] {H : Subgroup (MulAu
   have hgg : ∀ v : Fin k → K, ((g⁻¹ : SpecialLinearGroup (Fin k) K) :
       Matrix (Fin k) (Fin k) K)ᵀ *ᵥ ((g : Matrix (Fin k) (Fin k) K)ᵀ *ᵥ v) = v := by
     intro v
-    rw [mulVec_mulVec, ← Matrix.transpose_mul, coe_mul_coe_inv_ch615, Matrix.transpose_one,
+    rw [mulVec_mulVec, ← Matrix.transpose_mul, mul_inv_coe, Matrix.transpose_one,
       one_mulVec]
   have hgg' : ∀ v : Fin k → K, (g : Matrix (Fin k) (Fin k) K)ᵀ *ᵥ
       (((g⁻¹ : SpecialLinearGroup (Fin k) K) : Matrix (Fin k) (Fin k) K)ᵀ *ᵥ v) = v := by
@@ -404,7 +404,7 @@ theorem fix_of_extFix_ch615 {H : Subgroup (MulAut V)} {W : Subgroup V}
       (wedgeMat4 ((g⁻¹ : SpecialLinearGroup (Fin 4) (ZMod 2)) :
         Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ c) = c := by
     intro c
-    rw [mulVec_mulVec, ← wedgeMat4_mul, coe_mul_coe_inv_ch615, wedgeMat4_one, one_mulVec]
+    rw [mulVec_mulVec, ← wedgeMat4_mul, mul_inv_coe, wedgeMat4_one, one_mulVec]
   have hgg' : ∀ c : Fin 6 → ZMod 2, wedgeMat4 ((g⁻¹ : SpecialLinearGroup (Fin 4) (ZMod 2)) :
       Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ
         (wedgeMat4 (g : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ c) = c := by
@@ -470,7 +470,7 @@ theorem false_of_case1_l42_nofix_ch615 (c : Cx615C G T M L V H n)
     have := CFSG.Quasithin.B69.isSimpleGroup_statedSL_two h2 (by norm_num : 3 ≤ 4)
     exact e.isSimpleGroup
   have hdl := dLemmaFacts_of_smallAlt_ch615 hs
-    (CFSG.Quasithin.InternalSec.exists_noncomm_of_isQuasisimple h1.1)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h1.1)
     (Or.inr ⟨4, ZMod 2, inferInstance, inferInstance, by norm_num, h2,
       ⟨e.trans ((CFSG.Quasithin.B69.statedSLEquivStatedProj h2 4).trans
         (CFSG.QuasithinUnique.Setup.X7a.statedSLEquivProjectiveSL 4 (ZMod 2)))⟩⟩)
@@ -481,7 +481,7 @@ theorem false_of_case1_l42_nofix_ch615 (c : Cx615C G T M L V H n)
   have hKF := c.autI_oTwoUpper_le_genFitting_ch615 hU hdl.2.1
   have hS := c.isSylowTwoOf_genFitting_ch615 hU
   have hc : Nat.card ↥(quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) = 20160 := by
-    rw [Nat.card_congr e.toEquiv, card_statedSL_four_zmod1527d]
+    rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_four_zmod_two]
   have htr : ∀ w : IntMod (UX615 T L H) hU,
       (∀ s ∈ autI hU T ⊓ quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H))), s w = w) →
       w ∈ commV (quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) := fun w hw => by
@@ -503,7 +503,7 @@ theorem false_of_case1_l42_nofix_ch615 (c : Cx615C G T M L V H n)
   rcases b51_l4_cases_ch615 hc h1.2.1.1 with (⟨π, hπ⟩ | ⟨π, hπ⟩) | hSND | ⟨k, hk1, hds⟩
   ·
     rw [hfix, bot_inf_eq] at hπ
-    have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     set ψ := (specialLinearGroupEquivStatedSL 4 (ZMod 2)).trans
       (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩) with hψ
     obtain ⟨g, hg⟩ := exists_conj_unitriangular_ch615 (by norm_num) h21 ψ hS
@@ -518,7 +518,7 @@ theorem false_of_case1_l42_nofix_ch615 (c : Cx615C G T M L V H n)
     · exact Or.inr (hNat J h)
   ·
     rw [hfix, bot_inf_eq] at hπ
-    have hinj := FFC.injective_of_faithful_sec (FFC.extSq_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.extSq_faithful (by norm_num)) hπ
     set ψ := (specialLinearGroupEquivStatedSL 4 (ZMod 2)).trans
       (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩) with hψ
     obtain ⟨g, hg⟩ := exists_conj_unitriangular_ch615 (by norm_num) h21 ψ hS
@@ -542,7 +542,7 @@ theorem false_of_case1_l42_nofix_ch615 (c : Cx615C G T M L V H n)
     · exact Or.inr fun x hx y hy => extFix_ch615 h hx hy
   ·
     obtain ⟨-, π, U₁, U₂, ⟨hU12, hU0⟩, h₁, h₂⟩ := hSND
-    have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) h₁
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) h₁
     set ψ := (specialLinearGroupEquivStatedSL 4 (ZMod 2)).trans
       (MulEquiv.ofBijective π ⟨hinj, h₁.1⟩) with hψ
     obtain ⟨g, hg⟩ := exists_conj_unitriangular_ch615 (by norm_num) h21 ψ hS
@@ -580,7 +580,7 @@ theorem false_of_case1_l42_nofix_ch615 (c : Cx615C G T M L V H n)
       · exact Or.inr ⟨hNat J h1', fun v hv y hy => dualFix_ch615 h2 (k := 4) h3' hv hy⟩
   ·
     obtain ⟨I, π, -, hind, hsup, hreal⟩ := hds
-    have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal ⟨0, hk1⟩)
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal ⟨0, hk1⟩)
     set ψ := (specialLinearGroupEquivStatedSL 4 (ZMod 2)).trans
       (MulEquiv.ofBijective π ⟨hinj, (hreal ⟨0, hk1⟩).1⟩) with hψ
     obtain ⟨g, hg⟩ := exists_conj_unitriangular_ch615 (by norm_num) h21 ψ hS

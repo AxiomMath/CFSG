@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR7
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -15,35 +18,6 @@ open scoped commutatorElement
     ∀ y : MulAut K, y ^ 2 = 1 →
       ∀ s ∈ fixedSubgroup K y, Odd (orderOf s) →
         ∀ w ∈ pPrimeCoreOf 2 (fixedSubgroup K y), s * w = w * s
-
-theorem conj_injective_of_centerless {K : Type} [Group K]
-    (h : ∀ a : K, (∀ b : K, a * b = b * a) → a = 1) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  intro a b hab
-  have h1 : MulAut.conj (a * b⁻¹) = (1 : MulAut K) := by
-    rw [map_mul, map_inv, hab, mul_inv_cancel]
-  have h2 : ∀ c : K, (a * b⁻¹) * c = c * (a * b⁻¹) := by
-    intro c
-    have := congrArg (fun φ : MulAut K => φ c) h1
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc (a * b⁻¹) * c = (a * b⁻¹) * c * (a * b⁻¹)⁻¹ * (a * b⁻¹) := by group
-      _ = c * (a * b⁻¹) := by rw [this]
-  exact mul_inv_eq_one.1 (h _ h2)
-
-theorem mul_conj_mul_inv' {K : Type} [Group K] (φ : MulAut K) (k : K) :
-    φ * MulAut.conj k * φ⁻¹ = MulAut.conj (φ k) := by
-  ext a
-  simp [MulAut.conj_apply]
-
-theorem odd_natCard_of_forall_odd_orderOf {H : Type*} [Group H] [Finite H]
-    (h : ∀ x : H, Odd (orderOf x)) : Odd (Nat.card H) := by
-  by_contra hne
-  have h2 : 2 ∣ Nat.card H := even_iff_two_dvd.1 (Nat.not_odd_iff_even.1 hne)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 h2
-  have := h x
-  rw [hx] at this
-  exact absurd this (by decide)
 
 end CFSG.GH74.GLS
 
@@ -73,7 +47,7 @@ theorem endgame_comm_le_cSec_of_normalizing_actors (hKG : B_ivk_oddcent) {u t : 
     with hA
   have hcen := (centerless_two_le_of_u2 hL hu).1
   have hinj : Function.Injective (MulAut.conj : kBar L →* MulAut (kBar L)) :=
-    conj_injective_of_centerless hcen
+    conj_injective_of hcen
   have hXN' : ∀ x ∈ X, x ∈ normalizer (L : Set G) := fun x hx => hXN hx
   have hAN' : ∀ a ∈ A, a ∈ normalizer (L : Set G) := fun a ha => hAN ha
   set y : MulAut (kBar L) := barAct L ⟨t, htL⟩ with hy
@@ -104,7 +78,7 @@ theorem endgame_comm_le_cSec_of_normalizing_actors (hKG : B_ivk_oddcent) {u t : 
       have h2 : y * MulAut.conj (QuotientGroup.mk (⟨j, hjL⟩ : ↥L) : kBar L) * y⁻¹ =
           MulAut.conj (QuotientGroup.mk (⟨j, hjL⟩ : ↥L) : kBar L) := by
         rw [← hcomm]; group
-      rw [mul_conj_mul_inv'] at h2
+      rw [mul_conj_mul_inv] at h2
       exact hinj h2
     · have h3 : orderOf (barAct L ⟨x, hxN⟩) ∣ orderOf (⟨x, hxN⟩ : ↥(normalizer (L : Set G))) :=
         orderOf_map_dvd _ _
@@ -122,9 +96,9 @@ theorem endgame_comm_le_cSec_of_normalizing_actors (hKG : B_ivk_oddcent) {u t : 
     exact (centralizer ({u} : Set G)).mul_mem
       ((centralizer ({u} : Set G)).mul_mem hgu ha.2) ((centralizer ({u} : Set G)).inv_mem hgu)
   have hAu : ∀ a ∈ A, a ∈ centralizer ({u} : Set G) := fun a ha => ha.2
-  have hAt : ∀ a ∈ A, a ∈ centralizer ({t} : Set G) := fun a ha => TwoThin.pPrimeCoreOf_le _ ha.1
+  have hAt : ∀ a ∈ A, a ∈ centralizer ({t} : Set G) := fun a ha => Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ ha.1
   have hAodd : ∀ a ∈ A, Odd (orderOf a) := fun a ha =>
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd (centralizer ({t} : Set G)))
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (centralizer ({t} : Set G)))
       (Subgroup.orderOf_dvd_natCard _ ha.1)
   let AL : Subgroup (kBar L) :=
     { carrier := {k | ∃ a ∈ A, ∃ ha : a ∈ normalizer (L : Set G),
@@ -155,7 +129,7 @@ theorem endgame_comm_le_cSec_of_normalizing_actors (hKG : B_ivk_oddcent) {u t : 
       exact Subtype.ext (mem_centralizer_singleton_iff.1 (hAt a ha))
     rw [h] at hcomm
     have h2 : y * MulAut.conj k * y⁻¹ = MulAut.conj k := by rw [← hcomm]; group
-    rw [mul_conj_mul_inv'] at h2
+    rw [mul_conj_mul_inv] at h2
     exact hinj h2
   have hlift : ∀ k ∈ fixedSubgroup (kBar L) y, ∃ (l : G) (hl : l ∈ L), l * t = t * l ∧
       (QuotientGroup.mk (⟨l, hl⟩ : ↥L) : kBar L) = k :=
@@ -174,7 +148,7 @@ theorem endgame_comm_le_cSec_of_normalizing_actors (hKG : B_ivk_oddcent) {u t : 
     rw [e1, map_mul, map_mul, map_inv, h, barAct_of_mem hl]
     simp [map_mul, map_inv]
   have hALodd : Odd (Nat.card AL) := by
-    refine odd_natCard_of_forall_odd_orderOf (fun k => ?_)
+    refine odd_card_of_forall_odd_orderOf (fun k => ?_)
     obtain ⟨a, ha, haN, h⟩ := (hALmem k).1 k.2
     have h1 : orderOf (barAct L ⟨a, haN⟩) ∣ orderOf (⟨a, haN⟩ : ↥(normalizer (L : Set G))) :=
       orderOf_map_dvd _ _
@@ -209,7 +183,7 @@ theorem endgame_comm_le_cSec_of_normalizing_actors (hKG : B_ivk_oddcent) {u t : 
       have heq : barAct L ⟨⁅a, x⁆, hgN⟩ = MulAut.conj ((barAct L ⟨a, haN⟩) kx * kx⁻¹) := by
         have e : (⟨⁅a, x⁆, hgN⟩ : ↥(normalizer (L : Set G))) =
             ⟨a, haN⟩ * ⟨x, hxN⟩ * ⟨a, haN⟩⁻¹ * ⟨x, hxN⟩⁻¹ := rfl
-        rw [e, map_mul, map_mul, map_mul, map_inv, map_inv, hkx, mul_conj_mul_inv', map_mul,
+        rw [e, map_mul, map_mul, map_mul, map_inv, map_inv, hkx, mul_conj_mul_inv, map_mul,
           map_inv]
       exact ⟨hgN, _, (hALmem _).2 ⟨⁅a, x⁆, hgA, hgN, heq⟩, heq⟩
     | one =>

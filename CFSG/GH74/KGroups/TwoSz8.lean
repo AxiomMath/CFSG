@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.KGroups.Cover
 public import CFSG.GH74.KGroups.Sz8Tables
 public import CFSG.GH74.E2.FrattiniRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,7 +66,7 @@ theorem rank_ge4
     rw [hmemA, (hmemZ z).1 hz]
     exact Abar.one_mem
   have hAcard : Nat.card A = 16 := by
-    rw [hAdef, card_comap_of_surjective π hπ Abar, hcard, hker, hZ]
+    rw [hAdef, card_comap_surj π hπ Abar, hcard, hker, hZ]
   have hZc : ∀ z ∈ Z, ∀ g : K, g * z = z * g := fun z hz g => Subgroup.mem_center_iff.1 hz g
   have hsq : ∀ a ∈ A, a ^ 2 ∈ Z := by
     intro a ha

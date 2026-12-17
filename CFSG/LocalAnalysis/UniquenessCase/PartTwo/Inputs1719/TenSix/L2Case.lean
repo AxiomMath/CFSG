@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenSix.L2Aut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenSix.Setup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenSix.Transport
 import CFSG.GroupTheory.TwoElementSquare
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+import CFSG.Shared.GH74.GLS.IVK.L2.Transport
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,11 +19,6 @@ open CFSG.GH74.GLS.IVK
 open CFSG.Blueprint (LieModel)
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem subgroupOf_inf_eq {G : Type*} [Group G] (H₁ H₂ Y : Subgroup G) :
-    (H₁ ⊓ H₂).subgroupOf Y = H₁.subgroupOf Y ⊓ H₂.subgroupOf Y := by
-  ext g
-  simp [Subgroup.mem_subgroupOf]
 
 private theorem subgroupOf_centralizer_eq {G : Type*} [Group G] {B Y : Subgroup G}
     (hBY : B ≤ Y) :
@@ -39,30 +38,12 @@ private theorem isElemAbelian_of_isElemAbelian2 {V : Type*} [CommGroup V]
     fun x hx => hA.2 x hx⟩
 
 
-private theorem center_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hH : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hmem : e x ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx z]
-  rw [hH, Subgroup.mem_bot] at hmem
-  exact e.injective (by rw [hmem, map_one])
-
 omit [Finite W] in
 private theorem isSimpleGroup_quotL {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y)
     (hLq : IsQuasisimple ↥L) : IsSimpleGroup (TenSix.QuotL Y L) := by
   obtain ⟨e⟩ := TenSix.nonempty_quotL_equiv hLY
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hLq.2.1
   exact e.isSimpleGroup
-
-private theorem center_eq_bot_of_equiv_l2 {K : Type} [Group K]
-    {F : Type} [Field F] [Finite F] (e : K ≃* L2 F) : Subgroup.center K = ⊥ :=
-  center_eq_bot_of_mulEquiv (e.trans (L2.equivPSL F))
-    (CFSG.GorensteinWalter.psl2_center_eq_bot F)
 
 private theorem not_isSolvable_of_equiv_l2 {K : Type} [Group K]
     {F : Type} [Field F] [Finite F] (hFld : L2Field F) (e : K ≃* L2 F) :
@@ -130,23 +111,6 @@ private theorem innAut_sup_le_range {K : Type} [Group K] {L Y : Subgroup (MulAut
   rw [← hmap]
   exact sup_le (Subgroup.map_le_range ψ (L.subgroupOf Y)) hAbar
 
-private theorem centralizer_zpowers_eq {G : Type*} [Group G] (a : G) :
-    Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) =
-      Subgroup.centralizer ({a} : Set G) := by
-  refine le_antisymm ?_ ?_
-  · intro x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    rw [hy]
-    exact hx a (Subgroup.mem_zpowers a)
-  · intro x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro y hy
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← hk]
-    exact (show Commute a x from hx a rfl).zpow_left k
-
 private theorem le_of_mem_aSet_card {Y : Subgroup (MulAut W)} {k n : ℕ}
     {A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet k Y) (hAn : Nat.card A = 2 ^ n) : k ≤ n := by
   have h := E3.le_mQuot_bot_of_mem_aSet hA
@@ -183,9 +147,9 @@ private theorem le_pCoreOf_map_gammaRk_inf_centralizer {Y : Subgroup (MulAut W)}
       (pCoreOf 2 (TenSix.gammaRk (n + 1 - k) A Y ⊓
         Subgroup.centralizer (B : Set (MulAut W)))).subgroupOf Y :=
     Subgroup.subgroupOf_mono Y h1
-  rw [TenSix.pCoreOf_subgroupOf 2 hHY, subgroupOf_inf_eq,
+  rw [TenSix.pCoreOf_subgroupOf 2 hHY, inf_subgroupOf,
     TenSix.gammaRk_subgroupOf hAY, subgroupOf_centralizer_eq hBY] at h2
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   have hA'2 : IsPGroup 2 (A.subgroupOf Y) :=
     hA2.of_equiv (Subgroup.subgroupOfEquivOfLe hAY).symm
   have hB'2 : IsPGroup 2 (B.subgroupOf Y) :=
@@ -215,7 +179,7 @@ private theorem false_of_le_pCoreOf_gammaRk_one {Y : Subgroup (MulAut W)} {K : T
     (hinnΓ : innAut K ≤ TenSix.gammaRk 1 ((A.subgroupOf Y).map ψ) ψ.range) : False := by
   classical
   set Abar : Subgroup (MulAut K) := (A.subgroupOf Y).map ψ with hAbar
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   have hAbar_card : Nat.card Abar = 2 ^ n := by
     rw [hAbar, card_map_subgroupOf ψ hodd hA2 hA.1, hAn]
   have hn1 : 1 ≤ n := by omega
@@ -265,7 +229,7 @@ private theorem false_of_le_pCoreOf_gammaRk_one {Y : Subgroup (MulAut W)} {K : T
     have : ((P ⊓ innAut K).subgroupOf (innAut K)).Normal := hNnorm
     have hN2 : IsPGroup 2 ((P ⊓ innAut K).subgroupOf (innAut K)) :=
       (hP2.to_le inf_le_left).of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
-    have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_equiv_l2 e
+    have hZ : Subgroup.center K = ⊥ := SevenFour.center_eq_bot_of_mulEquiv_l2 e
     have hns : ¬ Group.IsSolvable K := not_isSolvable_of_equiv_l2 hFld e
     have hnabK : ∃ a b : K, a * b ≠ b * a := exists_mul_ne_mul_of_not_isSolvable hns
     let eI : K ≃* innAut K := CFSG.Fischer.innerAutEquiv hZ
@@ -310,7 +274,7 @@ private theorem false_of_le_pCoreOf_gammaRk_one {Y : Subgroup (MulAut W)} {K : T
     have hpq := Subgroup.mem_centralizer_iff.mp hmem ⟨q, hqΓ⟩ (Subgroup.mem_subgroupOf.mpr hq)
     exact congrArg Subtype.val hpq
   have hPbot : P = ⊥ := le_bot_iff.mp
-    (hPcent.trans (le_of_eq (centralizer_innAut_eq_bot (center_eq_bot_of_equiv_l2 e))))
+    (hPcent.trans (le_of_eq (centralizer_innAut_eq_bot (SevenFour.center_eq_bot_of_mulEquiv_l2 e))))
   exact hAbar_ne (le_bot_iff.mp (htr'.trans (le_of_eq hPbot)))
 
 
@@ -320,7 +284,7 @@ private theorem false_of_card_eq_three {Y L : Subgroup (MulAut W)} {K : Type} [G
     (hmap : (L.subgroupOf Y).map ψ = innAut K) (hsimple : IsSimpleGroup K)
     (hW : ∀ w : W, w ^ 2 = 1)
     {A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet 3 Y) (hAn : Nat.card A = 2 ^ 3) : False := by
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   have hA'ea : IsElemAbelian 2 (A.subgroupOf Y) :=
     CFSG.Open.IsElemAbelian.subgroupOf (isElemAbelian_of_isElemAbelian2 hA.2.2.1) Y
   have hAbar_ea : IsElemAbelian 2 ((A.subgroupOf Y).map ψ) :=
@@ -342,7 +306,7 @@ private theorem false_of_card_eq_four {Y L : Subgroup (MulAut W)} {K : Type} [Gr
     (hmap : (L.subgroupOf Y).map ψ = innAut K) (hsimple : IsSimpleGroup K)
     (h9 : 9 < Nat.card F) (hW : ∀ w : W, w ^ 2 = 1)
     {A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet 2 Y) (hAn : Nat.card A = 2 ^ 2) : False := by
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   have hA'ea : IsElemAbelian 2 (A.subgroupOf Y) :=
     CFSG.Open.IsElemAbelian.subgroupOf (isElemAbelian_of_isElemAbelian2 hA.2.2.1) Y
   have hAbar_ea : IsElemAbelian 2 ((A.subgroupOf Y).map ψ) :=
@@ -366,7 +330,7 @@ private theorem false_of_card_eight {Y L : Subgroup (MulAut W)} {K : Type} [Grou
     {A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet 2 Y) (hAn : Nat.card A = 2 ^ 3) : False := by
   classical
   set Abar : Subgroup (MulAut K) := (A.subgroupOf Y).map ψ with hAbar
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   have hA'ea : IsElemAbelian 2 (A.subgroupOf Y) :=
     CFSG.Open.IsElemAbelian.subgroupOf (isElemAbelian_of_isElemAbelian2 hA.2.2.1) Y
   have hAbar_ea : IsElemAbelian 2 Abar := CFSG.Open.IsElemAbelian.map hA'ea ψ
@@ -435,7 +399,7 @@ private theorem false_of_card_eight {Y L : Subgroup (MulAut W)} {K : Type} [Grou
     have hxeq : (⟨(x : MulAut W), hxY⟩ : ↥Y) = x := Subtype.ext rfl
     rw [hxeq, hψx]
   have hcentB : Subgroup.centralizer ((Subgroup.zpowers abar : Subgroup (MulAut K)) : Set _) =
-      Subgroup.centralizer ({abar} : Set (MulAut K)) := centralizer_zpowers_eq abar
+      Subgroup.centralizer ({abar} : Set (MulAut K)) := centralizer_zpowers_om abar
   rw [hBbar, hcentB] at htr
   set Γ : Subgroup (MulAut K) := TenSix.gammaRk 2 Abar ψ.range with hΓ
   set H : Subgroup (MulAut K) := Γ ⊓ Subgroup.centralizer ({abar} : Set (MulAut K)) with hH
@@ -483,7 +447,7 @@ private theorem aParam_le_two {Y L : Subgroup (MulAut W)} {K : Type} [Group K] [
       push Not at hcon
       have hk3 : 3 ≤ k := by omega
       have hA3 : A ∈ E3.aSet 3 Y := E3.aSet_anti hk3 Y hA
-      have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA3.2.2.1
+      have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA3.2.2.1
       obtain ⟨n, hAn⟩ := (IsPGroup.iff_card (p := 2)).mp hA2
       have h3n : 3 ≤ n := le_of_mem_aSet_card hA3 hAn
       have hA'ea : IsElemAbelian 2 (A.subgroupOf Y) :=
@@ -495,7 +459,7 @@ private theorem aParam_le_two {Y L : Subgroup (MulAut W)} {K : Type} [Group K] [
       have hn3 : n ≤ 3 := le_three_of_card_pow hFld e hAbar_ea hAbar_card
       have hn : n = 3 := by omega
       exact false_of_card_eq_three hFld e ψ hodd hmap hsimple hW hA3 (by rw [hAn, hn])
-    · rw [Set.not_nonempty_iff_eq_empty.mp hne, csSup_empty]
+    · rw [Set.not_nonempty_iff_eq_empty.mp hne, sSup_empty]
       exact Nat.zero_le 2
   · rw [E3.aParam_of_odd hev]
     exact Nat.zero_le 2
@@ -509,7 +473,7 @@ private theorem aParam_eq_one {Y L : Subgroup (MulAut W)} {K : Type} [Group K] [
   classical
   have hno2 : ∀ A : Subgroup (MulAut W), A ∈ E3.aSet 2 Y → False := by
     intro A hA
-    have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+    have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
     obtain ⟨n, hAn⟩ := (IsPGroup.iff_card (p := 2)).mp hA2
     have h2n : 2 ≤ n := le_of_mem_aSet_card hA hAn
     have hA'ea : IsElemAbelian 2 (A.subgroupOf Y) :=
@@ -563,7 +527,7 @@ private theorem aParam_le_three_eight {Y : Subgroup (MulAut W)} {K : Type} [Grou
     by_cases hne : {k : ℕ | 0 < k ∧ (E3.aSet k Y).Nonempty}.Nonempty
     · refine csSup_le hne ?_
       rintro k ⟨hk, A, hA⟩
-      have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+      have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
       obtain ⟨n, hAn⟩ := (IsPGroup.iff_card (p := 2)).mp hA2
       have hkn : k ≤ n := le_of_mem_aSet_card hA hAn
       have hA'ea : IsElemAbelian 2 (A.subgroupOf Y) :=
@@ -574,7 +538,7 @@ private theorem aParam_le_three_eight {Y : Subgroup (MulAut W)} {K : Type} [Grou
         rw [card_map_subgroupOf ψ hodd hA2 hA.1, hAn]
       have hn3 : n ≤ 3 := le_three_of_card_pow_eight hcard8 e hAbar_ea hAbar_card
       omega
-    · rw [Set.not_nonempty_iff_eq_empty.mp hne, csSup_empty]
+    · rw [Set.not_nonempty_iff_eq_empty.mp hne, sSup_empty]
       exact Nat.zero_le 3
   · rw [E3.aParam_of_odd hev]
     exact Nat.zero_le 3
@@ -599,7 +563,7 @@ theorem w4Lem10_6_psl2 (hW : ∀ w : W, w ^ 2 = 1) {Y L : Subgroup (MulAut W)} {
   have hmap := TenSix.map_quotAct hLn
   have hsimple := isSimpleGroup_quotL hLY hLq
   have hinv : ∃ t : ↥Y, orderOf t = 2 := by
-    obtain ⟨h, hh1, hh2⟩ := CFSG.SectionRank.Ccomm.exists_involution_PSL2 F
+    obtain ⟨h, hh1, hh2⟩ := exists_involution_psl2 F
     have h2P : 2 ∣ Nat.card (CFSG.GorensteinWalter.PSL2 F) := by
       have hdvd := orderOf_dvd_natCard h
       have hord : orderOf h = 2 := by

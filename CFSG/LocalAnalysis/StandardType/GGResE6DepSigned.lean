@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGResE6DepRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMoreCl
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMoreU
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011LabUniq2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,11 +44,11 @@ theorem GGResHyp.not_lowNonsplitClassical_of_gamma_ge_five
       refine ⟨E, inferInstance, inferInstance, hE, hQ, ?_⟩
       intro hs hna
       let := hs
-      exact ggTorusRankLE_of_elemAbelian (TableBUE.center_eq_bot_of_simple hna)
+      exact ggTorusRankLE_of_elemAbelian (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)
         (NbrInnerMore.ggOutdiagPrime_linear Nat.prime_three hn (by omega))
         (fun A hA => CFSG.LocalAnalysis.GLTheoremA.card_le_pow_statedProj
           Nat.prime_three (by norm_num)
-          (CFSG.LocalAnalysis.GLTheoremA.natCast_ne_zero_of_card_two_pow hE
+          (natCast_ne_zero_of_card_two_pow hE
             Nat.prime_three (by norm_num))
           (by omega) (LargeEvenSLGroup (Fin (l + 1)) E) A hA)
     · subst ht
@@ -66,11 +68,11 @@ theorem GGResHyp.not_lowNonsplitClassical_of_gamma_ge_five
       refine ⟨E, inferInstance, inferInstance, hE, hQ, ?_⟩
       intro hs hna
       let := hs
-      exact ggTorusRankLE_of_elemAbelian (TableBUE.center_eq_bot_of_simple hna)
+      exact ggTorusRankLE_of_elemAbelian (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)
         (NbrInnerMore.ggOutdiagPrime_unitary_of_not_dvd hE hΛ.1 hd hdq Nat.prime_three hn)
         (fun A hA => CFSG.LocalAnalysis.GLTheoremA.card_le_pow_statedProj
           Nat.prime_three (by norm_num)
-          (CFSG.LocalAnalysis.GLTheoremA.natCast_ne_zero_of_card_two_pow hE'
+          (natCast_ne_zero_of_card_two_pow hE'
             Nat.prime_three (by norm_num))
           (by omega) (LargeEvenSUGroup (Fin (l + 1)) E (2 ^ f)) A hA)
   obtain ⟨R, _, I, F, ⟨hs, hna, θ, -, hN', hind⟩, hBound⟩ :=

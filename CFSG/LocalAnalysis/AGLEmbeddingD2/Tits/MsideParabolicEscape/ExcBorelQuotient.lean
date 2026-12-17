@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.Families
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabStated
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,12 +18,12 @@ variable {K : Type} [Field K] [Finite K]
 theorem f4_torus_pow_eq_one (i : Fin (Tag.rank .F4)) {g : adjointGroup .F4 K}
     (hg : g ∈ torus (τ := .F4) K i) : g ^ (Nat.card K - 1) = 1 := by
   obtain ⟨t, rfl⟩ := hg
-  rw [← map_pow, unit_pow_card_sub_one, map_one]
+  rw [← map_pow, GroupTheory.WeirSylow.units_pow_card_sub_one, map_one]
 
 theorem e8_torus_pow_eq_one (i : Fin (Tag.rank .E8)) {g : adjointGroup .E8 K}
     (hg : g ∈ torus (τ := .E8) K i) : g ^ (Nat.card K - 1) = 1 := by
   obtain ⟨t, rfl⟩ := hg
-  rw [← map_pow, unit_pow_card_sub_one, map_one]
+  rw [← map_pow, GroupTheory.WeirSylow.units_pow_card_sub_one, map_one]
 
 
 

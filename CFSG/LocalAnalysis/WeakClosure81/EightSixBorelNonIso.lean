@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatTypeDetOrders
 import CFSG.GH74.GLS.Stage1.Thm3.Sec6.G2SylIASL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -41,7 +43,7 @@ private theorem card_of_isL2Gp {Y : Type} [Group Y] {n : ℕ} (h : IsL2Gp Y n) :
     exact Nat.one_le_iff_ne_zero.2 (Nat.one_lt_two_pow_iff.1 h1)
   refine ⟨hn, ?_⟩
   rw [Nat.card_congr e.toEquiv,
-    CFSG.GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.natCard_sl2, hcard, ordA,
+    card_specialLinear_two, hcard, ordA,
     Nat.coprime_two_left.mpr (odd_two_pow_sub_one hn), Nat.div_one,
     show Finset.Icc 2 2 = {2} by decide, Finset.prod_singleton]
   norm_num

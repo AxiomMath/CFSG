@@ -4,6 +4,7 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -93,25 +94,11 @@ open Assembly.LowTwoRank RankThree.CentralCover GH74.GLS.IVK.Proofs2
 
 variable {F : Type} [Field F]
 
-theorem scalar_two_injective :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin 2) : Fˣ →* GL (Fin 2) F) := by
-  intro c d h
-  have := congrArg (fun A : GL (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq]
-    at this
-  exact Units.ext this
-
 theorem det_scalar_two (c : Fˣ) :
     ((Matrix.GeneralLinearGroup.scalar (Fin 2) c : GL (Fin 2) F) :
       Matrix (Fin 2) (Fin 2) F).det = (c : F) ^ 2 := by
   rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.det_fin_two]
   simp [sq]
-
-theorem statedSL_two_normal : (StatedSL 2 F).Normal := by
-  constructor
-  intro n hn g
-  rw [linConj_mem_statedSL] at hn ⊢
-  rw [Units.val_mul, Units.val_mul, Matrix.det_units_conj, hn]
 
 variable [Finite F]
 
@@ -152,7 +139,7 @@ theorem psl_case (hodd : Odd (Nat.card F)) {w : StatedProj (StatedSL 3 F)} (hw :
     have h1 : Matrix.GeneralLinearGroup.scalar (Fin 2) (c * c) =
         Matrix.GeneralLinearGroup.scalar (Fin 2) (1 : Fˣ) := by
       rw [map_mul, hc, hh₀2, map_one]
-    have h3 := congrArg Units.val (scalar_two_injective h1)
+    have h3 := congrArg Units.val (scalar_injective_two h1)
     rw [Units.val_mul, Units.val_one] at h3
     rw [sq]
     exact h3
@@ -171,7 +158,7 @@ theorem psl_case (hodd : Odd (Nat.card F)) {w : StatedProj (StatedSL 3 F)} (hw :
       have h1 : Matrix.GeneralLinearGroup.scalar (Fin 2) (d ^ 3) =
           Matrix.GeneralLinearGroup.scalar (Fin 2) (1 : Fˣ) := by
         rw [map_pow, hd, ht3, map_one]
-      have h3 := congrArg Units.val (scalar_two_injective h1)
+      have h3 := congrArg Units.val (scalar_injective_two h1)
       rw [Units.val_pow_eq_pow_val, Units.val_one] at h3
       exact h3
     have hd1 : d = 1 := by

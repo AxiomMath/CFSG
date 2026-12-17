@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHsyl
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearSchreier
 public import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,7 +30,7 @@ theorem mem_centralizer_map_symm (e : L ≃* C) (A : Subgroup C) {t : G}
 theorem map_symm_le_centralizer_singleton (e : L ≃* C) (B : Subgroup C) {t : G}
     (htC : t ∈ centralizer (L : Set G)) :
     (B.map e.symm.toMonoidHom).map L.subtype ≤ centralizer ({t} : Set G) :=
-  (map_subtype_le _).trans (le_centralizer_of_mem_centralizer htC)
+  (map_subtype_le _).trans (le_centralizer_singleton_of_mem htC)
 
 theorem map_symm_le_centralizer_map_symm (e : L ≃* C) {A B : Subgroup C}
     (hBA : B ≤ centralizer (A : Set C)) :
@@ -59,11 +62,6 @@ section SpecialLinear
 
 variable {K : Type*} [Field K] {D : Type*} [Group D] {m : ℕ}
 
-theorem odd_natCard_sub_one [Finite K] [CharP K 2] : Odd (Nat.card K - 1) := by
-  obtain ⟨k, hk⟩ := odd_natCard_add_one (K := K)
-  have h1 := Finite.one_lt_card (α := K)
-  exact ⟨k - 1, by omega⟩
-
 noncomputable def quotientCenterEquivProjectiveSL
     (φ : D ≃* Matrix.SpecialLinearGroup (Fin m) K) :
     D ⧸ center D ≃* LinearFlag.projectiveSL m K :=
@@ -74,7 +72,7 @@ noncomputable def quotientCenterEquivProjectiveSL
 theorem odd_card_center_of_mulEquiv [Finite K] [CharP K 2] (hm : 1 ≤ m)
     (φ : D ≃* Matrix.SpecialLinearGroup (Fin m) K) : Odd (Nat.card (center D)) := by
   rw [Nat.card_congr (centerCongr φ).toEquiv, ← LinearFlag.scalars_eq_center]
-  exact odd_natCard_sub_one.of_dvd_nat (LinearFlag.card_scalars_dvd hm)
+  exact odd_card_sub_one_of_charTwo.of_dvd_nat (LinearFlag.card_scalars_dvd hm)
 
 theorem isSolvable_outer_quotient_center_of_mulEquiv [Finite K] (hm : 3 ≤ m)
     (φ : D ≃* Matrix.SpecialLinearGroup (Fin m) K) : Group.IsSolvable (Outer (D ⧸ center D)) := by
@@ -90,7 +88,7 @@ theorem odd_card_levTorus [Finite K] [CharP K 2] {n : ℕ} (a : Fin n) :
     Odd (Nat.card (levTorus (K := K) a)) := by
   have h : Nat.card (levTorus (K := K) a) ∣ Nat.card Kˣ := card_range_dvd _
   rw [Nat.card_units] at h
-  exact odd_natCard_sub_one.of_dvd_nat h
+  exact odd_card_sub_one_of_charTwo.of_dvd_nat h
 
 end SpecialLinear
 

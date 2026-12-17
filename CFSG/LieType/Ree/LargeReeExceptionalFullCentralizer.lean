@@ -3,6 +3,9 @@ module
 public import CFSG.LieType.Ree.LargeReeFixedGroupOddCore
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeNormalForm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -15,23 +18,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog
 section General
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem mulAut_mul_conj_mul_inv (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) :=
-  MulEquiv.ext fun x => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem conj_injective_of_center_eq_bot (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro g g' e
-  have hc : g'⁻¹ * g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun x => by
-    have h1 := congrArg (fun α : MulAut G => α x) e
-    simp only [MulAut.conj_apply] at h1
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-      _ = g'⁻¹ * g * x := by group
-  rw [h, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
 
 theorem oddCore_eq_bot_of_mulEquiv (e : G ≃* H) (h : CFSG.oddCore H = ⊥) :
     CFSG.oddCore G = ⊥ := by
@@ -175,9 +161,9 @@ theorem even_F4_canonical_exceptional_full_centralizer
     CFSG.LieType.Chevalley.even_F4_exact_automorphism_normal_form hf1 K hK'
   obtain ⟨-, -, hfix⟩ := hodd m rfl
   have hmemΓ : ∀ g : C, η g = g ↔ g ∈ Γ := fun g => (hfix g).symm
-  have hinj := conj_injective_of_center_eq_bot (center_adjointGroup_eq_bot (τ := F4.tag) (K := K))
+  have hinj := conj_injective_of_center_bot (center_adjointGroup_eq_bot (τ := F4.tag) (K := K))
   have hconj : ∀ (α : MulAut C) (g : C), α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) :=
-    mulAut_mul_conj_mul_inv
+    Fischer.mul_conj_mul_inv
   let e : Γ ≃* N := (Γ.equivMapOfInjective _ hinj)
   have he : ∀ g, (e g : MulAut C) = MulAut.conj (g : C) := fun g => rfl
   have hΓΓ : (Γ.map C.subtype) = F4.reeGamma K m := rfl

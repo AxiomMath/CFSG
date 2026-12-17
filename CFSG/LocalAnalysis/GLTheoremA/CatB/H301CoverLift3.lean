@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301CoverLift2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -40,7 +41,7 @@ theorem SporCfgCore.hK6_sandwich_of_outer {p : ℕ} {row : Row} {x : G} {L : Sub
   have hWLn : ((L ⊓ W).subgroupOf W).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
     intro w hw
-    exact S10.mem_normalizer_inf_of (hWL hw) (Subgroup.le_normalizer hw)
+    exact mem_normalizer_inf_of (hWL hw) (Subgroup.le_normalizer hw)
   have hEW : GLAPLayer p (L ⊓ W) ≤ GLAPLayer p W := by
     unfold GLAPLayer
     exact sSup_le fun J hJ => le_sSup

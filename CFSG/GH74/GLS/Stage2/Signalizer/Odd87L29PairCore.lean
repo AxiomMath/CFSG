@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29NonTriv
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -60,7 +62,7 @@ theorem PairCore.centralizer_le_inf (hp : PairCore z q₁ q₂ L₁ L₂) (c : C
     rw [Subgroup.mem_centralizer_singleton_iff] at this
     exact this.symm
   rw [← hsup] at hcLB
-  obtain ⟨l₁, hl₁, l₂, hl₂, hc⟩ := exists_mul_of_mem_sup_of_commute_aux hcomm hcLB
+  obtain ⟨l₁, hl₁, l₂, hl₂, hc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hcLB
   have hl₁c : ∀ a ∈ L₁, l₁ * a = a * l₁ := by
     intro a ha
     have h1 := hc₁ a ha
@@ -166,7 +168,7 @@ theorem PairCore.false_of_centralizes_of_index_two (hp : PairCore z q₁ q₂ L�
   by_cases hcR : (c : G) ∈ R
   · have hLB := toBar_mem_LBar (z := z) (hRL hcR)
     rw [← hsup] at hLB
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute_aux hcomm hLB
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hLB
     refine ⟨a, ha, ?_⟩
     rw [hab, inv_mul_cancel_left]
     exact Subgroup.mem_centralizer_iff.mpr fun x hx => hcomm x hx b hb
@@ -178,10 +180,10 @@ theorem PairCore.false_of_centralizes_of_index_two (hp : PairCore z q₁ q₂ L�
     have hprodR : (c : G) * u⁻¹ ∈ R := hprod
     have hLB := toBar_mem_LBar (z := z) (hRL hprodR)
     rw [← hsup] at hLB
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute_aux hcomm hLB
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hLB
     refine ⟨a, ha, ?_⟩
     have e : toBar z c =
-        toBar z ⟨(c : G) * u⁻¹, LC_le_cen z (hRL hprodR)⟩ * toBar z ⟨u, hMC huM⟩ := by
+        toBar z ⟨(c : G) * u⁻¹, Stage1.Main.lc_le_cen z (hRL hprodR)⟩ * toBar z ⟨u, hMC huM⟩ := by
       rw [← map_mul]
       congr 1
       apply Subtype.ext

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A5Triple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -323,7 +324,7 @@ theorem inv_center_of_not_inner_seven (hperf : commutator X = ⊤)
       rw [map_commutatorElement]
       have e1 : β x = x⁻¹ * (x * β x) := by group
       have e2 : β y = y * (y⁻¹ * β y) := by group
-      rw [e1, e2, commutator_mul_central_left hz₁, commutator_mul_central_right hz₂,
+      rw [e1, e2, commutator_mul_central_left hz₁, commutator_mul_center_right hz₂,
         commutator_inv_left_of_central hcZ]
     intro z hz
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

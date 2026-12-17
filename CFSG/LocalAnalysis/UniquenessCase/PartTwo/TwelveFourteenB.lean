@@ -66,7 +66,7 @@ theorem isTI_of_three_mem_sig3 (D : Data G) (h61 : UC6.R6_1 D) (h611 : UC6.R6_11
   obtain ⟨hshape, -, -, h5, -⟩ := h611 h3 P hP
   obtain ⟨e⟩ := hshape
   obtain ⟨Q, hQ, hPQ, hVQ⟩ := UC6.uc22p22q_exists_Q hP.isPGroup hP.le hV.2.2.1
-    hV.2.1 (uc22p22e_isPGroup_of_elem hV.2.2.2)
+    hV.2.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV.2.2.2)
   have hPV : P ≤ normalizer (V : Set G) := hP.le.trans hV.2.2.1
   have hcent := h5 Q hQ hPQ V hVQ hV.2.2.2.1 hPV
   obtain ⟨B, hB, hBp, hBc⟩ := uc22p22q_wreath_Z2 e
@@ -84,10 +84,10 @@ theorem wClos_zero_ne_self (hTim : CFSG.CGT.Timmesfeld75.NodeStatement)
   have := D.standing.simple
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hNV : normalizer (V : Set G) = D.M := normalizer_eq_of_inCalV D hV
-  have hV2 : IsPGroup 2 V := uc22p22e_isPGroup_of_elem hV.2.2.2
+  have hV2 : IsPGroup 2 V := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV.2.2.2
   have hwc : ∀ g : G, conjSubgroup V g ≤ D.M → conjSubgroup V g = V := by
     intro g hg
-    obtain ⟨m, hmM, hm⟩ := UC6.exists_conj_le_of_isSylowOf D.sylowM hg
+    obtain ⟨m, hmM, hm⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup D.sylowM hg
       (E3.isPGroup_conjSubgroup hV2 g)
     have hle : conjSubgroup V (g * m) ≤ D.T := by
       rw [← conjSubgroup_conjSubgroup]
@@ -97,7 +97,7 @@ theorem wClos_zero_ne_self (hTim : CFSG.CGT.Timmesfeld75.NodeStatement)
       simpa [mul_assoc] using this
     have hVgm : conjSubgroup V (g * m) = V :=
       Subgroup.eq_of_le_of_card_ge ((conjSubgroup_le_wClos_zero hle).trans hW.le)
-        (E3.card_conjSubgroup V (g * m)).ge
+        (S153E.card_conjSubgroup153 V (g * m)).ge
     have hVm : conjSubgroup V m⁻¹ = V :=
       Subgroup.mem_normalizer_iff_map_conj_eq.1 (hV.2.2.1 (by simpa using hmM))
     calc conjSubgroup V g = conjSubgroup (conjSubgroup V (g * m)) m⁻¹ := by
@@ -120,24 +120,24 @@ theorem exists_noncyclic_le_centralizer (D : Data G) (hx : DataExt D) (h61 : UC6
     by_contra hlt
     obtain ⟨E, hEC, hEel, hEcard⟩ :=
       CFSG.SectionRank.exists_pRank hpP.one_lt (D.M ⊓ centralizer (U : Set G))
-    refine hno ⟨E, hEC.trans inf_le_left, uc22p22e_isPGroup_of_elem hEel, ?_,
+    refine hno ⟨E, hEC.trans inf_le_left, RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel, ?_,
       hEC.trans inf_le_right⟩
-    refine uc22p22n_not_isCyclic_of_card hpP hEel ?_
+    refine s16k_not_isCyclic_of_elemAbelian hpP hEel ?_
     rw [hEcard]
     exact Nat.pow_le_pow_right hpP.pos (by omega)
   obtain ⟨E, hEM, hEel, hEcard⟩ := CFSG.SectionRank.exists_pRank hpP.one_lt D.M
   have hk3 : 3 ≤ CFSG.Open.pRank p D.M := hx.three_le p hp
   have hAel : IsElemAbelian p (E ⊓ centralizer (U : Set G)) :=
-    uc22p22n_isElemAbelian_of_le inf_le_left hEel
+    RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono inf_le_left hEel
   have hAcard : Nat.card ↥(E ⊓ centralizer (U : Set G)) ≤ p := by
-    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hAel)
+    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel)
     have h1 : j ≤ CFSG.Open.pRank p (D.M ⊓ centralizer (U : Set G)) :=
       CFSG.SectionRank.le_pRank hpP.one_lt (le_inf (inf_le_left.trans hEM) inf_le_right) hAel hj
     rw [hj]
     calc p ^ j ≤ p ^ 1 := Nat.pow_le_pow_right hpP.pos (by omega)
       _ = p := pow_one p
   obtain ⟨P, hPE, hPA, hcardP⟩ := uc22p22nb_exists_complement hpP hEel inf_le_left hAcard
-  have hPel : IsElemAbelian p P := uc22p22n_isElemAbelian_of_le hPE hEel
+  have hPel : IsElemAbelian p P := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hPE hEel
   have hPU : P ⊓ centralizer (U : Set G) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -159,7 +159,7 @@ theorem exists_noncyclic_le_centralizer (D : Data G) (hx : DataExt D) (h61 : UC6
       have h2 := hpP.two_le
       have h3 := (D.sig_prime p hp).2
       omega
-    obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hU.2.2.2)
+    obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hU.2.2.2)
     have h4 : Nat.card U ≤ 4 := by
       rw [hm] at hlt ⊢
       by_contra h5
@@ -172,7 +172,7 @@ theorem exists_noncyclic_le_centralizer (D : Data G) (hx : DataExt D) (h61 : UC6
     exact uc22p22nb_false_of_card_le_four (hPM.trans hU.2.2.1) hPU h4
       (le_trans (by nlinarith) hP2)
   exact (h127 h124 U hU hTI h8).1 (uc22p22nc_inCalV1_of_good D h61 hp hU hPM
-    (uc22p22e_isPGroup_of_elem hPel) (uc22p22n_not_isCyclic_of_card hpP hPel hP2) hPU)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hPel) (s16k_not_isCyclic_of_elemAbelian hpP hPel hP2) hPU)
 
 theorem conjSubgroup_inf_eq_bot (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : p ∈ D.sig)
     {U₁ U₂ E : Subgroup G} (hU₁ : InCalV D.M U₁) (hTI₁ : IsTI U₁) (hEM : E ≤ D.M)
@@ -224,7 +224,7 @@ theorem conjSubgroup_inf_self_eq_bot (D : Data G) {U : Subgroup G} (hU : InCalV 
     have hle : U ≤ CFSG.CGT.Timmesfeld75.conjSubgroup g⁻¹ U := inf_eq_left.1 h
     have hcard : Nat.card (CFSG.CGT.Timmesfeld75.conjSubgroup g⁻¹ U) = Nat.card U := by
       rw [← hc]
-      exact E3.card_conjSubgroup U g
+      exact S153E.card_conjSubgroup153 U g
     have heq : U = CFSG.CGT.Timmesfeld75.conjSubgroup g⁻¹ U :=
       Subgroup.eq_of_le_of_card_ge hle hcard.le
     have hn : g⁻¹ ∈ normalizer (U : Set G) :=

@@ -5,6 +5,7 @@ import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 import CFSG.RankThree.PartOne.CTP.SpEven
 import CFSG.ClassicalInvolution.WeakCT.SpTwoFrame
 import CFSG.ClassicalInvolution.WeakCT.SpTwoInj
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -108,7 +109,7 @@ private theorem exists_weakCT_two_of_iSup {n : ℕ} (hn : 3 ≤ n) {F : Type} [F
   have hUle : ∀ k, U k ≤ Ks := fun k => le_iSup U k
   obtain ⟨Ψ', hsurj, hker, -⟩ :=
     weakCT_symplectic_two_gen hn hF (fun k => (U k).subgroupOf Ks)
-      (CFSG.ClassicalInvolution.Models.SymplecticPairs.iSup_subgroupOf_eq_top U)
+      (iSup_subgroupOf_self U)
       (fun i j hij a ha b hb =>
         Subtype.ext (hcomm i j hij a.1 (Subgroup.mem_subgroupOf.mp ha) b.1
           (Subgroup.mem_subgroupOf.mp hb)))

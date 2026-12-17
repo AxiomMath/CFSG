@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPTwoThreeLift
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoInvolutionPerm
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPTwoThreePerm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +35,7 @@ theorem closure_eq_Ebar : closure {sbar₁, sbar₂, ℓbar * sbar₂ * ℓbar�
     · exact sbar₁_mem_Ebar
     · exact sbar₂_mem_Ebar
     · rw [SetLike.mem_coe, ℓbar_conj_sbar₂]
-      exact mul_mem ebar₂_mem_Ebar (inv_mem ebar₃_mem_Ebar)
+      exact mul_mem JankoF.ebar₂_mem_Ebar (inv_mem JankoF.ebar₃_mem_Ebar)
   · set C := closure ({sbar₁, sbar₂, ℓbar * sbar₂ * ℓbar⁻¹} : Set (alternatingGroup (Fin 9)))
     have h₁ : sbar₁ ∈ C := subset_closure (by simp)
     have h₂ : sbar₂ ∈ C := subset_closure (by simp)
@@ -72,13 +74,13 @@ theorem liftOddSubgroup_Ebar_eq_closure :
     · rw [SetLike.mem_coe, hconj]
       refine hJ.liftOdd_mem_liftOddSubgroup e odd_card_Ebar ?_
       rw [ℓbar_conj_sbar₂]
-      exact mul_mem ebar₂_mem_Ebar (inv_mem ebar₃_mem_Ebar)
+      exact mul_mem JankoF.ebar₂_mem_Ebar (inv_mem JankoF.ebar₃_mem_Ebar)
   have hCo : Odd (Nat.card C) :=
     (hJ.odd_card_liftOddSubgroup e odd_card_Ebar).of_dvd_nat (card_dvd_of_le hCE)
   have hmap : C.map (proj e) = Ebar := by
     rw [MonoidHom.map_closure, Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton,
       proj_liftOdd_of_orderOf hJ e orderOf_sbar₁, proj_liftOdd_of_orderOf hJ e orderOf_sbar₂,
-      hconj, hJ.proj_liftOdd e (by rw [orderOf_conj_eq]; exact ho₂), closure_eq_Ebar]
+      hconj, hJ.proj_liftOdd e (by rw [Monster.GMS.orderOf_conj_aux]; exact ho₂), closure_eq_Ebar]
   rw [hJ.eq_liftOddSubgroup e hCo, hmap]
 
 theorem liftOddSubgroup_Ebar_inf_centralizer {t : J} (ht : proj e t = tbar) :

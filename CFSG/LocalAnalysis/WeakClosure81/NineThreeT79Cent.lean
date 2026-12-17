@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeFibreOdd
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -12,30 +14,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
-
-private lemma nine3_cent_two_ne_zero (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact hp.ne_one h1
-  · exact hp2 h2
-
-private lemma nine3_cent_zmodRefl_mul_refl (c c' : ZMod p) :
-    zmodRefl p c * zmodRefl p c' = Equiv.addRight (2 * (c - c')) := by
-  ext i
-  simp only [zmodRefl, Equiv.Perm.mul_apply, Equiv.subLeft_apply, Equiv.coe_addRight]
-  ring
-
-private lemma nine3_cent_addRight_pow (d : ZMod p) : ∀ (n : ℕ) (i : ZMod p),
-    ((Equiv.addRight d) ^ n) i = i + (n : ZMod p) * d := by
-  intro n
-  induction n with
-  | zero => intro i; simp
-  | succ n ih =>
-      intro i
-      rw [pow_succ, Equiv.Perm.mul_apply, ih ((Equiv.addRight d) i),
-        Equiv.coe_addRight, Nat.cast_succ]
-      ring
 
 private theorem nine3_cent_sylow_conj [Fact p.Prime] {P Q R : Subgroup G}
     (hP : IsSylowIn p P R) (hQ : IsSylowIn p Q R) :
@@ -81,14 +59,14 @@ theorem nine3_thm77_core (hc : Nine3Choice V T A K S X p g x) {ρ : ↥K →* Eq
   have hρa : ρ a = zmodRefl p 0 := hAfib a haA haR
   have hρu : ρ u = zmodRefl p c := hUc u huU huR
   have hρau : ρ (a * u) = Equiv.addRight (2 * (0 - c)) := by
-    rw [map_mul, hρa, hρu, nine3_cent_zmodRefl_mul_refl]
+    rw [map_mul, hρa, hρu, nine3_zmodRefl_mul_refl]
   have hd : 2 * (0 - c) ≠ 0 := by
-    have h2 : (2 : ZMod p) ≠ 0 := nine3_cent_two_ne_zero hp hp2
+    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp hp2
     have h0c : (0 - c : ZMod p) ≠ 0 := sub_ne_zero_of_ne (Ne.symm hc0)
     exact mul_ne_zero h2 h0c
   have hpow1 : (Equiv.addRight (2 * (0 - c))) ^ p = 1 := by
     ext i
-    rw [nine3_cent_addRight_pow, ZMod.natCast_self, zero_mul, add_zero]
+    rw [addRight_pow_apply, ZMod.natCast_self, zero_mul, add_zero]
     rfl
   have hne1 : Equiv.addRight (2 * (0 - c)) ≠ 1 := by
     intro h1

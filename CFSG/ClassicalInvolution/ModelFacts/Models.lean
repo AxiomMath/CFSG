@@ -53,13 +53,12 @@ public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
 public import CFSG.Assembly.Subnormal
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -106,10 +105,6 @@ theorem two_ne_zero_galoisField {p : ℕ} [Fact p.Prime] (f : ℕ) (h : p ≠ 2)
   intro h0
   have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (GaloisField p f) p 2).1 (by exact_mod_cast h0)
   exact h ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 hdvd)
-
-private theorem card_galoisField_mul (p f m : ℕ) [Fact p.Prime] (hf : 1 ≤ f) (hm : 1 ≤ m) :
-    Nat.card (GaloisField p (m * f)) = (p ^ f) ^ m := by
-  rw [GaloisField.card p (m * f) (Nat.mul_ne_zero (by omega) (by omega)), ← pow_mul, mul_comm]
 
 theorem hasBruhatDatum (t : StatedLieTag) (n p f : ℕ) (hp : p.Prime) (hfund : IsFundTag t)
     (hadm : StatedLieAdmissible t n p f) : HasBruhatDatum (modelUniv t n p f hp).D := by
@@ -374,18 +369,6 @@ theorem exists_longest_partner (t : StatedLieTag) (n p f : ℕ) (hp : p.Prime) (
   | PSU | PSp | twistedB2 | twistedG2 | twistedF4 | Tits =>
     exact absurd hpart (by simp [HasPartner])
 
-theorem map_conj_map_conj (R : Subgroup K) (g h : K) :
-    (R.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      R.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one (R : Subgroup K) : R.map (MulAut.conj (1 : K)).toMonoidHom = R := by
-  have : (MulAut.conj (1 : K)).toMonoidHom = MonoidHom.id K := by ext; simp
-  rw [this, Subgroup.map_id]
-
 theorem exists_conj_of_isLongestRoot (t : StatedLieTag) (n p f : ℕ) (hp : p.Prime)
     (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n p f)
     {γ γ' : Fin (modelUniv t n p f hp).D.rank → ℤ} (hγ : IsLongestRoot (modelUniv t n p f hp).D γ)
@@ -432,7 +415,7 @@ theorem fundamentalSingleClass (t : StatedLieTag) (n p f : ℕ) (hp : p.Prime)
     · exact absurd h hD4
   obtain ⟨h, hh⟩ := exists_conj_of_isLongestRoot t n p f hp hfund hadm (hl hγ) (hl hγ')
   refine ⟨g₂ * h * g₁⁻¹, ?_⟩
-  rw [map_conj_map_conj, inv_mul_cancel_right, ← map_conj_map_conj, hh]
+  rw [Subgroup.map_conj_map_conj, inv_mul_cancel_right, ← Subgroup.map_conj_map_conj, hh]
 
 theorem exists_partner (t : StatedLieTag) (n p f : ℕ) (hp : p.Prime) (hfund : IsFundTag t)
     (hadm : StatedLieAdmissible t n p f) (hpart : HasPartner t n)
@@ -533,3 +516,32 @@ theorem fundamentalSubgroups_eq_top_PSL_two (p f : ℕ) (hp : p.Prime)
   omega
 
 end CFSG.ClassicalInvolution.ModelFacts
+
+end
+
+namespace CFSG.Quasithin.Ch3E213M.OLB
+
+public theorem _root_.CFSG.ClassicalInvolution.ModelFacts.TG3.eq_zero_or_one_or_neg_one_three (c : GaloisField 3 1) : c = 0 ∨ c = 1 ∨ c = -1 := by
+  have := Fintype.ofFinite (GaloisField 3 1)
+  have h1 := FiniteField.pow_card c
+  rw [← Nat.card_eq_fintype_card, ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three] at h1
+  have h2 : c * (c - 1) * (c + 1) = 0 := by linear_combination h1
+  rcases mul_eq_zero.mp h2 with h | h
+  · rcases mul_eq_zero.mp h with h | h
+    · exact Or.inl h
+    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
+  · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h))
+
+end CFSG.Quasithin.Ch3E213M.OLB
+
+namespace CFSG.Quasithin.Ch3E213M.OLB
+open CFSG.ClassicalInvolution
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.E4G3.fin3_sq_eq_one {c : GaloisField 3 1} (hc : c ≠ 0) : c * c = 1 := by
+  rcases ModelFacts.TG3.eq_zero_or_one_or_neg_one_three c with h | h | h
+  · exact absurd h hc
+  · rw [h, one_mul]
+  · rw [h, neg_mul_neg, one_mul]
+
+end CFSG.Quasithin.Ch3E213M.OLB

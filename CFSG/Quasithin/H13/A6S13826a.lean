@@ -178,7 +178,7 @@ theorem card_le_index_pow [Finite S] {G L : Subgroup (MulAut S)} (C : Ctx G L)
     exact hvL
   have h1 := Subgroup.index_iInf_le K
   rw [hK, Subgroup.index_bot] at h1
-  have h2 : ∀ i, (K i).index = (fixV B).index := fun i => B42A57.index_fixV_conj B _
+  have h2 : ∀ i, (K i).index = (fixV B).index := fun i => B45Exc.HSRu.index_fixV_map_conj B _
   simp only [h2, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h1
   exact h1
 
@@ -219,7 +219,7 @@ theorem exists_n6Model [Finite S] {L : Subgroup (MulAut S)} (hS : ∀ s : S, s *
   have hsimple : Setup.X3.IsLSimple σ ⊤ ⊤ := by
     refine ⟨fun _ _ _ _ => trivial, ?_, fun U hU _ => ?_⟩
     · intro h
-      obtain ⟨s, -, hs⟩ := IsConcreteLE.exists_of_lt hirr.1
+      obtain ⟨s, -, hs⟩ := exists_mem_notMem_of_lt hirr.1
       have h1 : Additive.ofMul s ∈ (⊤ : Submodule (ZMod 2) (Additive S)) := trivial
       rw [h, Submodule.mem_bot] at h1
       exact hs (Subgroup.mem_bot.2 (by simpa using h1))
@@ -275,15 +275,15 @@ theorem exists_n6Model [Finite S] {L : Subgroup (MulAut S)} (hS : ∀ s : S, s *
     exact (congrArg Additive.toMul h1).symm
   interval_cases i
   · exact model_of_block blockOK_0 ι Ψ fun b s => (hΨ b s).trans (hσ _ _)
-  · exact (htriv fun b s => by rw [blkOf_one (by omega) b]; exact lin_one s).elim
+  · exact (htriv fun b s => by rw [blkOf_one (by omega) b]; exact HardMathSupport.Meierfrankenfeld.AGL81.I542.lin_one_one s).elim
   · exact model_of_block blockOK_2 ι Ψ fun b s => (hΨ b s).trans (hσ _ _)
-  · exact (htriv fun b s => by rw [blkOf_one (by omega) b]; exact lin_one s).elim
-  · exact (htriv fun b s => by rw [blkOf_one (by omega) b]; exact lin_one s).elim
+  · exact (htriv fun b s => by rw [blkOf_one (by omega) b]; exact HardMathSupport.Meierfrankenfeld.AGL81.I542.lin_one_one s).elim
+  · exact (htriv fun b s => by rw [blkOf_one (by omega) b]; exact HardMathSupport.Meierfrankenfeld.AGL81.I542.lin_one_one s).elim
   · exact model_of_block blockOK_5 ι Ψ fun b s => (hΨ b s).trans (hσ _ _)
   · exact model_of_block blockOK_6 ι Ψ fun b s => (hΨ b s).trans (hσ _ _)
-  · exact (htriv fun b s => by rw [blkOf_one (by omega) b]; exact lin_one s).elim
+  · exact (htriv fun b s => by rw [blkOf_one (by omega) b]; exact HardMathSupport.Meierfrankenfeld.AGL81.I542.lin_one_one s).elim
   · exact model_of_block blockOK_8 ι Ψ fun b s => (hΨ b s).trans (hσ _ _)
-  · exact (htriv fun b s => by rw [blkOf_one (by omega) b]; exact lin_one s).elim
+  · exact (htriv fun b s => by rw [blkOf_one (by omega) b]; exact HardMathSupport.Meierfrankenfeld.AGL81.I542.lin_one_one s).elim
   · exact model_of_block blockOK_10 ι Ψ fun b s => (hΨ b s).trans (hσ _ _)
   · exfalso
     have h16 : eNs.getD (11 + 1) 0 - eNs.getD 11 0 = 16 := by decide

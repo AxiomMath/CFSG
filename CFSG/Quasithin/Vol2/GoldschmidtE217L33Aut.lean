@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.AS16.E2.OuterL33
 public import CFSG.GH74.E2.K0Simple
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -17,7 +18,7 @@ theorem eq_of_centralizes_sylow_L33
   have hfacts := CFSG.GH74.E2.ShapeL33.facts hK
   have hcen : Subgroup.center K = ⊥ := by
     have := hfacts.1
-    exact CFSG.GH74.E2.center_eq_bot_of_simple_of_not_prime hfacts.2.2
+    exact center_eq_bot_of_isSimpleGroup_of_not_prime hfacts.2.2
   obtain ⟨s, hsQ, hs1, hs2, hsc, hs4, hs5, -⟩ :=
     (CFSG.GH74.AS16.E2.outerSylowTable_L33 hK Q hQ hQi).exists_s
   refine ⟨s, hsQ, orderOf_eq_prime hs2 hs1, hsc, fun α hα2 hα1 hfix => ?_⟩

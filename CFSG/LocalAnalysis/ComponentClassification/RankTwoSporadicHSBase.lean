@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicHSCheckBase
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjWY
 public import CFSG.RankThree.Native.HSMcLAut
 public import CFSG.RankThree.Native.HSMcLAuxData
@@ -32,7 +31,6 @@ public meta import CFSG.Sporadic.SmallOddCore.McLWords
 public import CFSG.Sporadic.SmallOddCore.McL
 public import CFSG.Sporadic.SmallOddCore.AutCount
 public import CFSG.Sporadic.SmallOddCore.CountSplit
-public import CFSG.Sporadic.SmallOddCore.McLCountA
 public import CFSG.Sporadic.Schreier.PairMcLPairs
 public import CFSG.Sporadic.Schreier.PairHSCertInputs
 public import Certificates.Data.CFSGNative.HS.Data

@@ -4,6 +4,8 @@ public import CFSG.LieType.SeitzGeneration.OutdiagPlane
 public import CFSG.LieType.SeitzGeneration.NonabLinear
 public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -92,7 +94,7 @@ theorem planeGen_of_linearAut (hcore : OuterHeisCore) (hF3 : 3 ∣ Nat.card F - 
     (hc : Nat.card E = 3 ^ 2) (hlin : E ≤ linearAutGroup 3 F) : PlaneGen E := by
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have hζ := exists_primitiveRoot_of_dvd_card_sub_one hp hF3
+  have hζ := RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hp hF3
   obtain ⟨e₁, he₁, e₂, he₂, he₂1, he₁₂⟩ := exists_independent_pair hp E hE.2 hc
   have hcomm : e₂ * e₁ = e₁ * e₂ :=
     congrArg Subtype.val (hE.1.is_comm.comm (⟨e₂, he₂⟩ : E) ⟨e₁, he₁⟩)

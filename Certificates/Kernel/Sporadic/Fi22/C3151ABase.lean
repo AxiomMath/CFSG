@@ -9,6 +9,8 @@ public import CFSG.Monster.B.Fischer.Fi22CoverBase
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 @[expose] public section
 
@@ -25,11 +27,7 @@ namespace CertificateChecks.KernelSpor.Fi22C3151
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KS.Text
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Monster.B.Fischer CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Fi22F2
-open CertificateChecks.KernelSpor.Fi22LabA (unpack_get' strictB_eq' tr3_eq tlev offs_parts)
-
-theorem div_eq' (a b : Nat) : Nat.div a b = a / b := rfl
-
-theorem mod_eq' (a b : Nat) : Nat.mod a b = a % b := rfl
+open CertificateChecks.KernelSpor.Fi22LabA (tr3_eq tlev offs_parts)
 
 def xN (I : Nat) : Nat × Nat × Nat := (I / 128, I / 4 % 32, I % 4)
 
@@ -71,60 +69,48 @@ theorem bT_lt {t : Nat} (ht : t < 6) : bT t < 3510 := by
 theorem g3_eq {a b c p : Nat} (ha : a < 1024) (hb : b < 32) (hc : c < 4) (hp : p < 3510) :
     g3 a b c p = tr3 fi22TLevels a b c p := (tr3_eq ha hb hc hp).symm
 
-theorem blt_t {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.blt_eq ▸ h
-
-theorem t_blt {a b : Nat} (h : a < b) : Nat.blt a b = true := Nat.blt_eq ▸ h
-
 def ScanOK : Prop := ∀ I < 131072, scanRow I = true
-
-theorem bIf_true {c : Bool} {t e : Bool} (h : bIf(c, t, e) = true) (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem bIf_false {c : Bool} {t e : Bool} (h : bIf(c, t, e) = true) (hc : c = false) : e = true := by
-  subst hc
-  exact h
 
 theorem scan_parts {I : Nat} (h : scanRow I = true) :
     (invB (I / 128) (I / 4 % 32) (I % 4) = true → PPf I < 3263 ∧ SV (PPf I) = I) ∧
       (invB (I / 128) (I / 4 % 32) (I % 4) = false → PPf I = 3263) ∧
       (I ≠ 0 → movB (I / 128) (I / 4 % 32) (I % 4) = true) := by
   unfold scanRow at h
-  rw [strictB_eq', strictB_eq', strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  rw [strictB_eq'] at h1
-  refine ⟨fun hi => ?_, fun hi => Nat.eq_of_beq_eq_true (bIf_false h1 hi), fun hI => ?_⟩
-  · obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (bIf_true h1 hi)
-    exact ⟨blt_t a, Nat.eq_of_beq_eq_true b⟩
+  rw [CFSG.KS.PF.strictB_eqP] at h1
+  refine ⟨fun hi => ?_, fun hi => Nat.eq_of_beq_eq_true (CFSG.bIf_f h1 hi), fun hI => ?_⟩
+  · obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (CFSG.bIf_of h1 hi)
+    exact ⟨CFSG.lt_of_blt a, Nat.eq_of_beq_eq_true b⟩
   · have : Nat.beq I 0 = false := by
       cases e : Nat.beq I 0
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true e) hI
-    exact bIf_false h2 this
+    exact CFSG.bIf_f h2 this
 
 theorem sv_parts {k : Nat} (hk : k < 3263) : SV k < 131072 ∧ PPf (SV k) = k := by
   have h := allN_spec (treeAll (k / 512) (by change k / 512 < 7; omega)) (k % 512) (Nat.mod_lt _ (by norm_num))
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have e : Nat.add (Nat.mul (k / 512) 512) (k % 512) = k := by
     rw [Nat.add_eq, Nat.mul_eq]
     omega
   rw [e] at h
-  have hb : Nat.blt k 3263 = true := t_blt hk
-  obtain ⟨hs, -⟩ := (bAnd_iff _ _).1 (bIf_true h hb)
+  have hb : Nat.blt k 3263 = true := CFSG.blt_t hk
+  obtain ⟨hs, -⟩ := (bAnd_iff _ _).1 (CFSG.bIf_of h hb)
   unfold svRow at hs
-  rw [strictB_eq'] at hs
+  rw [CFSG.KS.PF.strictB_eqP] at hs
   obtain ⟨a, b⟩ := (bAnd_iff _ _).1 hs
-  exact ⟨blt_t a, Nat.eq_of_beq_eq_true b⟩
+  exact ⟨CFSG.lt_of_blt a, Nat.eq_of_beq_eq_true b⟩
 
 theorem tree_parts {k : Nat} (hk : k < 3263) : treeRow k = true := by
   have h := allN_spec (treeAll (k / 512) (by change k / 512 < 7; omega)) (k % 512) (Nat.mod_lt _ (by norm_num))
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have e : Nat.add (Nat.mul (k / 512) 512) (k % 512) = k := by
     rw [Nat.add_eq, Nat.mul_eq]
     omega
   rw [e] at h
-  have hb : Nat.blt k 3263 = true := t_blt hk
-  exact ((bAnd_iff _ _).1 (bIf_true h hb)).2
+  have hb : Nat.blt k 3263 = true := CFSG.blt_t hk
+  exact ((bAnd_iff _ _).1 (CFSG.bIf_of h hb)).2
 
 end CertificateChecks.KernelSpor.Fi22C3151
 

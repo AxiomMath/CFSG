@@ -5,6 +5,7 @@ import CFSG.OddTranspositions.SevenThreeConclusion
 import CFSG.OddTranspositions.SevenFourEight.PrimeOrder
 import CFSG.Quasithin.Background.A3Structure36AQuasi
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,7 +71,7 @@ theorem orderOf_mul_dvd_three_of_le_center {X : Type} [Group X] {N : Subgroup X}
   have hzz : (x * y) ^ 3 * (x * y) ^ 3 = 1 :=
     mul_eq_one_iff_eq_inv.mpr (hzc.symm.trans hzinv)
   have hz1 : (x * y) ^ 3 = 1 :=
-    OddTransp.eq_one_of_mul_self_of_odd hzz (hodd.of_dvd_nat (orderOf_pow_dvd 3))
+    eq_one_of_mul_self_of_odd_orderOf hzz (hodd.of_dvd_nat (orderOf_pow_dvd 3))
   exact orderOf_dvd_of_pow_eq_one hz1
 
 theorem pCore_two_not_le_center_Halpha_of_oddCore_le

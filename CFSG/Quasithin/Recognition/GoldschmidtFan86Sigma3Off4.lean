@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,7 +24,7 @@ theorem isMax_conj {Q : Subgroup H} (hQ : Q.Normal) (hQS : Q ≤ S) {A : Subgrou
     apply Subtype.ext
     show u.1 * v.1 = v.1 * u.1
     rw [← hau, ← hbv]
-    have hab := elem_comm hA.2.1 ha hb
+    have hab := LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hb
     calc (MulAut.conj g).toMonoidHom a * (MulAut.conj g).toMonoidHom b
         = (MulAut.conj g).toMonoidHom (a * b) := (map_mul _ _ _).symm
       _ = (MulAut.conj g).toMonoidHom (b * a) := by rw [hab]
@@ -51,7 +52,7 @@ theorem Hyp3.not_J_le_Q (h : Hyp3 H S x) : ¬ thompsonJ S ≤ oQ H := by
     intro k hk
     simpa using hle hk
   have hJnorm : (thompsonJ S).Normal := by
-    refine normal_of_gen (mul_mul_eq_one_of_orderOf h.ord) (h.sig.gen h.ord) _ ?_ hconj
+    refine normal_of_gen (mul_self_mul_self_eq_one h.ord) (h.sig.gen h.ord) _ ?_ hconj
     intro s hs k hk
     have := hc
     have hn : ((thompsonJ S).subgroupOf S).Normal := inferInstance

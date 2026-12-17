@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CTableSmallAux
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -27,8 +29,8 @@ theorem hdRo7CSmallAux_case_c1_k1
   have hine : i ≠ 0 := ((hS_mem i).mp hi).1
   set a : ZMod 3 := b.coord i u with ha
   have hai : a ≠ 0 := by rw [ha]; exact ((hS_mem i).mp hi).2
-  have hi1 : a = 1 ∨ a = -1 := hdRo7CSmallAux_zmod3_ne_zero hai
-  have hisq : a * a = 1 := hdRo7CSmallAux_zmod3_sq hai
+  have hi1 : a = 1 ∨ a = -1 := eq_one_or_of_ne_zero hai
+  have hisq : a * a = 1 := sign_sq hai
   have h0i : (0 : Fin (n + 1)) ≠ i := fun h => hine h.symm
   have hu : u = b 0 + a • b i := by
     conv_lhs => rw [hdRo7CSmallAux_sum_repr_insert b u S hS_mem]

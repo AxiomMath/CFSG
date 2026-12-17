@@ -38,7 +38,7 @@ theorem CN_le_pCore_two_MbarPrime
     have hconj : conjSubgroup (y : G) (hc.CN t) = hc.CN t :=
       sec7_conj_CN_eq hZt hZcard hc hs hZ0 hyNorm
     have hyn : (y : G) ∈ Subgroup.normalizer (hc.CN t : Set G) :=
-      conjSubgroup_eq_self_iff.mp hconj
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hconj
     obtain ⟨a', ha', haeq⟩ := Subgroup.mem_map.mp (Subgroup.mem_subgroupOf.mp ha)
     have ha'CN : (a' : G) ∈ hc.CN t := Subgroup.mem_subgroupOf.mp ha'
     have hconjmem : y * a' * y⁻¹ ∈ (hc.CN t).subgroupOf M :=
@@ -61,6 +61,6 @@ theorem CN_le_pCore_two_MbarPrime
   have hAp : IsPGroup 2 A := hbarp.comap_subtype
   have hNp : IsPGroup 2 N := hAp.comap_subtype
   have hNnormal : N.Normal := Subgroup.normal_subgroupOf_of_le_normalizer hKle
-  exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hNnormal hNp
+  exact Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hNnormal hNp
 
 end CFSG.RankThree.GF2n.Stroth80

@@ -237,9 +237,6 @@ theorem gam_ptCodes {l : ℕ} (hl : l < 2) {k : ℕ} (hk : k < 31) :
     mat (gam l) *ᵥ vec5 (ptCodes.getD k 0) = vec5 (ptCodes.getD ((kwSig.getD l []).getD k 0) 0) :=
   bm_gCode_ptCodes l hl k hk
 
-theorem card_statedSL5' : Nat.card ↥(StatedSL 5 (ZMod 2)) = 9999360 :=
-  CFSG.Open.StatedAPI.card_statedSL_five_zmod_two
-
 theorem isPSL_of_equiv5 {X : Type} [Group X] (e : X ≃* ↥(StatedSL 5 (ZMod 2))) :
     CFSG.Quasithin.IsPSL 5 2 1 X :=
   ⟨⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩, ZMod 2, inferInstance,

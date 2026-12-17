@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteen
 public import CFSG.CGT.PushingUpLit.BHS5.SymGlue
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -39,24 +40,12 @@ theorem opResidual_eq_of_perfect' {G : Type} [Group G] [Finite G] {X : Subgroup 
   eq_of_perfect_of_pow_mem' hX (opResidual_le 2 X) (opResidual_normal 2 X)
     fun _ hx => exists_pow_mem_opResidual hx
 
-theorem exists_noncomm_of_isQuasisimple {G : Type*} [Group G] (h : CFSG.Open.IsQuasisimple G) :
-    ∃ a b : G, a * b ≠ b * a := by
-  have := h.2
-  obtain ⟨x, hx⟩ := exists_ne (1 : G ⧸ Subgroup.center G)
-  induction x using QuotientGroup.induction_on with
-  | H g =>
-    have hg : g ∉ Subgroup.center G := fun hc => hx ((QuotientGroup.eq_one_iff g).2 hc)
-    rw [Subgroup.mem_center_iff] at hg
-    push Not at hg
-    obtain ⟨b, hb⟩ := hg
-    exact ⟨b, g, hb⟩
-
 variable {V : Type} [CommGroup V]
 
 theorem IsSLNatSection.isQuasisimple {E : Subgroup (MulAut V)} {P Z : Subgroup V} {n : ℕ}
     (hn : 2 ≤ n) (h : IsSLNatSection E P Z n) : CFSG.Open.IsQuasisimple ↥E := by
   obtain ⟨-, θ, -⟩ := h
-  exact isQuasisimple_of_mulEquiv' θ.symm
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv θ.symm
     (isQuasisimple_special_linear_two (exists_finset_card_four_galoisField hn))
 
 theorem IsSLNatSection.perfect {E : Subgroup (MulAut V)} {P Z : Subgroup V} {n : ℕ} (hn : 2 ≤ n)
@@ -74,14 +63,14 @@ theorem IsSLNatSection.opResidual_eq {E : Subgroup (MulAut V)} {P Z : Subgroup V
 
 theorem IsSLNatSection.exists_noncomm {E : Subgroup (MulAut V)} {P Z : Subgroup V} {n : ℕ}
     (hn : 2 ≤ n) (h : IsSLNatSection E P Z n) : ∃ a ∈ E, ∃ b ∈ E, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple (IsSLNatSection.isQuasisimple hn h)
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple (IsSLNatSection.isQuasisimple hn h)
   exact ⟨a, a.2, b, b.2, fun h' => hab (Subtype.ext h')⟩
 
 theorem exists_noncomm_altOf {E : Subgroup (MulAut V)} {m : ℕ} (hm : 5 ≤ m)
     (θ : ↥E ≃* Equiv.Perm (Fin m)) : ∃ a ∈ altOf θ, ∃ b ∈ altOf θ, a * b ≠ b * a := by
   have hq : CFSG.Open.IsQuasisimple ↥(altOf θ) :=
-    isQuasisimple_of_mulEquiv' (altEquiv θ).symm (isQuasisimple_alternatingGroup hm)
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (altEquiv θ).symm (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup hm)
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hq
   exact ⟨a, a.2, b, b.2, fun h' => hab (Subtype.ext h')⟩
 
 end CFSG.CGT.PushingUpLit.BHS5

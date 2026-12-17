@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveBar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,43 +12,6 @@ open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Open Subgro
 section Decomposition
 
 variable {G : Type} [Group G]
-
-theorem exists_two_part_odd_part [Finite G] (c : G) :
-    ∃ w y : G, w ∈ Subgroup.zpowers c ∧ y ∈ Subgroup.zpowers c ∧ c = w * y ∧
-      (∃ k : ℕ, w ^ 2 ^ k = 1) ∧ Odd (orderOf y) := by
-  have hN : orderOf c ≠ 0 := (orderOf_pos c).ne'
-  obtain ⟨k, m, hm_odd, hNm⟩ := Nat.exists_eq_two_pow_mul_odd hN
-  have hcop2 : Nat.Coprime 2 m := Nat.coprime_two_left.mpr hm_odd
-  have hicop : IsCoprime ((2 ^ k : ℕ) : ℤ) (m : ℤ) := by
-    simpa using hcop2.isCoprime.pow_left (m := k)
-  obtain ⟨s, t, hst⟩ := hicop
-  set W : ℤ := t * (m : ℤ) with hW
-  set Y : ℤ := s * ((2 ^ k : ℕ) : ℤ) with hY
-  have hcN : c ^ ((orderOf c : ℕ) : ℤ) = 1 := by
-    rw [zpow_natCast, pow_orderOf_eq_one]
-  have hexpW : W * ((2 ^ k : ℕ) : ℤ) = t * ((orderOf c : ℕ) : ℤ) := by
-    rw [hW, hNm]
-    push_cast
-    ring
-  have hexpY : Y * (m : ℤ) = s * ((orderOf c : ℕ) : ℤ) := by
-    rw [hY, hNm]
-    push_cast
-    ring
-  refine ⟨c ^ W, c ^ Y, Subgroup.zpow_mem_zpowers c W, Subgroup.zpow_mem_zpowers c Y,
-    ?_, ?_, ?_⟩
-  · rw [← zpow_add, show W + Y = 1 by linarith, zpow_one]
-  · refine ⟨k, ?_⟩
-    rw [← zpow_natCast (c ^ W) (2 ^ k), ← zpow_mul]
-    rw [hexpW, zpow_mul', hcN, one_zpow]
-  · have hy_m : (c ^ Y) ^ m = 1 := by
-      rw [← zpow_natCast (c ^ Y) m, ← zpow_mul]
-      rw [hexpY, zpow_mul', hcN, one_zpow]
-    exact hm_odd.of_dvd_nat (orderOf_dvd_of_pow_eq_one hy_m)
-
-theorem conj_inv_of_mem_zpowers {a c z : G} (hac : a * c * a⁻¹ = c⁻¹)
-    (hz : z ∈ Subgroup.zpowers c) : a * z * a⁻¹ = z⁻¹ := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [← hk, ← conj_zpow, hac, inv_zpow]
 
 end Decomposition
 
@@ -164,9 +128,9 @@ theorem Setting12Two.exists_inverted_odd (h : Setting12Two A M n) (hA : IsElemAb
     rw [hc, ha_inv, mul_inv_rev, ha'_inv, ha_inv]
     calc a * (a * (g * a * g⁻¹)) * a = (a * a) * ((g * a * g⁻¹) * a) := by group
       _ = (g * a * g⁻¹) * a := by rw [ha2, one_mul]
-  obtain ⟨w, y, hwzp, hyzp, hcwy, hw2, hyodd⟩ := exists_two_part_odd_part c
-  have hwinv : a * w * a⁻¹ = w⁻¹ := conj_inv_of_mem_zpowers hc_inv hwzp
-  have hyinv : a * y * a⁻¹ = y⁻¹ := conj_inv_of_mem_zpowers hc_inv hyzp
+  obtain ⟨w, y, hwzp, hyzp, hcwy, hw2, hyodd⟩ := exists_two_part c
+  have hwinv : a * w * a⁻¹ = w⁻¹ := OddStandard.SmallF3.Omega.sec4F_conj_zpowers_eq_inv hc_inv hwzp
+  have hyinv : a * y * a⁻¹ = y⁻¹ := OddStandard.SmallF3.Omega.sec4F_conj_zpowers_eq_inv hc_inv hyzp
   have hwM : w ∈ M := h.mem_of_two_element ha haK ha2 hw2 hwinv
   have hcM : c ∉ M := by
     rw [hc]

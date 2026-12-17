@@ -50,7 +50,7 @@ theorem exists_translation_of_affine
   obtain ⟨⟨t₁, ht₁⟩, ht₁1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp h.T₀_ne_bot
   have ht₁1' : t₁ ≠ 1 := fun h1 => ht₁1 (Subtype.ext h1)
   have hAcomm : ∀ a b : gmsA L T, a * b = b * a := fun a b => Subtype.ext (by
-    have := congrArg Subtype.val (hVel.1.is_comm.comm ⟨a, mem_sup_left a.2⟩ ⟨b, mem_sup_left b.2⟩)
+    have := congrArg Subtype.val (hVel.1.is_comm.comm ⟨a, Subgroup.mem_sup_left a.2⟩ ⟨b, Subgroup.mem_sup_left b.2⟩)
     simpa using this)
   let instA : CommGroup (gmsA L T) := { (inferInstance : Group (gmsA L T)) with mul_comm := hAcomm }
   have hq4 := hX.four_le
@@ -150,7 +150,7 @@ theorem exists_translation_of_affine
     (Equiv.permCongrHom ι).toMonoidHom
   have hΦ : ∀ σ m, Φ σ m = ι (σ (ι.symm m)) := fun _ _ => rfl
   have hη : ∀ n : G, n ∈ gmsN₁ L T → n * t₁ * n⁻¹ * t₁⁻¹ ∈ gmsA L T :=
-    fun n hn => (GMS78.mem_gmsN₁.mp hn).2.2 t₁ (mem_sup_right ht₁)
+    fun n hn => (GMS78.mem_gmsN₁.mp hn).2.2 t₁ (Subgroup.mem_sup_right ht₁)
   have hform : ∀ (n : normalizer (gmsV L T : Set G)) (hn : (n : G) ∈ gmsN₁ L T)
       (m : Additive (gmsA L T)), Φ (deltaPerm L T n) m =
         lin n hn m + Additive.ofMul ⟨n * t₁ * (n : G)⁻¹ * t₁⁻¹, hη n hn⟩ := by

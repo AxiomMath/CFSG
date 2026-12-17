@@ -8,6 +8,9 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 import CFSG.Timmesfeld.Orders.Bang
 import CFSG.SignalizerFunctorTheorem.Inheritance.TransportA.NearPSolvable
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -16,26 +19,15 @@ open scoped MatrixGroups
 
 namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
 
-theorem not_three_dvd_two_pow (f : ℕ) : ¬ 3 ∣ 2 ^ f := fun h =>
-  absurd (Nat.prime_three.dvd_of_dvd_pow h) (by norm_num)
-
-theorem three_dvd_sq_sub_one_of_not_dvd {q : ℕ} (h : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have h0 : 0 < q := Nat.pos_of_ne_zero (by rintro rfl; exact h (dvd_zero 3))
-  have h1 : q ^ 2 % 3 = 1 := by
-    have : q % 3 = 1 ∨ q % 3 = 2 := by omega
-    rcases this with h | h <;> rw [Nat.pow_mod, h]
-  have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ h0
-  omega
-
 theorem three_dvd_card_psl2_two_pow {f : ℕ} (hf : f ≠ 0) :
     3 ∣ Nat.card PSL(2, GaloisField 2 f) := by
-  rw [McBride.NearSolvable.card_psl2_even hf]
-  exact (three_dvd_sq_sub_one_of_not_dvd (not_three_dvd_two_pow f)).mul_left _
+  rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hf]
+  exact (rest_three_dvd_sq_sub_one (not_three_dvd_two_pow f)).mul_left _
 
 theorem three_dvd_card_psu3 {f : ℕ} (hf : 1 ≤ f) : 3 ∣ Nat.card (PSU3 2 f) := by
   have h := McBride.NearSolvable.card_psu3_mul_gcd hf
   have hq := not_three_dvd_two_pow f
-  have h1 := three_dvd_sq_sub_one_of_not_dvd hq
+  have h1 := rest_three_dvd_sq_sub_one hq
   generalize 2 ^ f = q at h hq h1
   rcases (Nat.dvd_prime Nat.prime_three).mp (Nat.gcd_dvd_left 3 (q + 1)) with hg | hg
   · rw [hg, mul_one] at h
@@ -47,7 +39,7 @@ theorem three_dvd_card_psu3 {f : ℕ} (hf : 1 ≤ f) : 3 ∣ Nat.card (PSU3 2 f)
     have hq2 : q % 3 = 2 := by omega
     rw [hg] at h
     have h9 : 3 * 3 ∣ (q ^ 2 - 1) * (q ^ 3 + 1) :=
-      mul_dvd_mul h1 (McBride.NearSolvable.three_dvd_cube_add_one hq2)
+      mul_dvd_mul h1 (three_dvd_cube_add_one hq2)
     have h9' : 3 * 3 ∣ Nat.card (PSU3 2 f) * 3 := by
       rw [h]
       exact h9.mul_left _
@@ -56,7 +48,7 @@ theorem three_dvd_card_psu3 {f : ℕ} (hf : 1 ≤ f) : 3 ∣ Nat.card (PSU3 2 f)
 theorem not_three_dvd_card_sz (n : ℕ) : ¬ 3 ∣ Nat.card (Sz n) := by
   rw [McBride.NearSolvable.card_sz]
   exact McBride.NearSolvable.not_three_dvd_suzuki
-    (McBride.NearSolvable.two_pow_mod_three (odd_two_mul_add_one n))
+    (two_pow_mod_three_odd (odd_two_mul_add_one n))
 
 theorem eq_of_card_sz_dvd
     {n a : ℕ} (hp : (2 * n + 1).Prime) (ha : 1 ≤ a)
@@ -126,7 +118,7 @@ theorem nearPSolvable_sz
     exact nearSimpleModel_top_section (Or.inr (Or.inr (Or.inl ⟨n, rfl, ⟨MulEquiv.refl _⟩⟩)))
       L hsimple
   · exfalso
-    have hB := isBenderGroup_of_simple_section (CFSG.Open.Thm.bender_suzuki_borel n hn) K L hLK
+    have hB := isBenderGroup_of_simple_section (CFSG.Open.bender_suzuki_borel_full n hn) K L hLK
       hsimple hnonab
     have hdvdK : Nat.card (K ⧸ L.subgroupOf K) ∣ Nat.card K := Subgroup.card_quotient_dvd_card _
     have hdvd : Nat.card (K ⧸ L.subgroupOf K) ∣ Nat.card (Sz n) :=

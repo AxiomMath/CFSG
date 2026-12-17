@@ -7,6 +7,10 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowL52
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.Quasithin.Background.A318POutCheap
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -63,7 +67,7 @@ theorem rowSOf148_seven_SL2 (n : ℕ) (hn : 1 ≤ n) : RowSOf148 (projSL 2 (Galo
   · have hn1 : n = 1 := by omega
     subst hn1
     refine autNoE27_of_not_dvd_factorial ?_
-    have hc := RonanK432.card_psl2_mul_gcd (GaloisField 2 1)
+    have hc := Item434RowsProof.SeitzL2.card_psl2_mul_gcd (GaloisField 2 1)
     rw [hcard] at hc
     norm_num at hc
     rw [Nat.card_congr (eS.trans (projSLEquivPSL _)).toEquiv, hc]
@@ -90,7 +94,7 @@ theorem rowSOf148_four_Sp (p : ℕ) [Fact p.Prime] (hp : 3 < p) :
   have hX : LieModel (projSp 2 (GaloisField p 1)) .PSp 2 p 1 :=
     Or.inl ⟨by decide, CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSp hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSp 2 (GaloisField p 1)) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine ((autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.outerFixedOrderBoundAt_PSp hadm hX
@@ -110,7 +114,7 @@ theorem rowSOf148_four_SL_of_mod_two (p : ℕ) [Fact p.Prime] (_hp : 3 < p) (hp3
   have hX : LieModel (projSL 4 (GaloisField p 1)) .PSL 4 p 1 :=
     Or.inl ⟨by decide, CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSL hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSL 4 (GaloisField p 1)) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine ((autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.outerFixedOrderBoundAt_PSL hadm hX
@@ -131,7 +135,7 @@ theorem rowSOf148_four_SU_of_mod_one (p : ℕ) [Fact p.Prime] (_hp : 3 < p) (hp3
   have hX : LieModel (projSU 4 p 1) .PSU 4 p 1 :=
     Or.inl ⟨by decide, CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSU hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSU 4 p 1) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine ((autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.Coordinator.outerFixedOrderBoundAt_PSU hadm hX
@@ -155,7 +159,7 @@ theorem rowSOf148_four_G2 :
       (Census.chevalleyExceptionalModel_G2_of_odd q hq (by omega))
     rwa [hqp, hqe] at h
   have hX : LieModel S .G2 0 p 1 := Or.inr (Or.inl ⟨rfl, by decide, hM⟩)
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hs hna
+  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hs hna
   refine (autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.E6Descent.outerFixedOrderBoundAt_G2 hM.1 hX
@@ -230,7 +234,7 @@ theorem rowSOf148_seven_Tits : ∀ ht : TauCeti.LieTypeIndex.tits.Valid,
     have hm : CFSG.Blueprint.ReeTitsModel S .Tits 2 1 :=
       CFSG.SectionRank.reeTitsModel_of_mulEquiv e (Census.bridgeExceptional46.tits ht)
     exact autNoE27_of_noE27 (CFSG.Quasithin.A318P.not_dvd_outer_tits hm Nat.prime_three
-      (by norm_num)) (center_eq_bot_of_isSimpleGroup hs hna)
+      (by norm_num)) (center_eq_bot_of_simple' hs hna)
       (NoE27.of_mulEquiv e fun D hD =>
         CFSG.HardMathSupport.Timmesfeld.CrossChar.no_elemAbelian27_cat_tits ht hD.1 hD.2)
 

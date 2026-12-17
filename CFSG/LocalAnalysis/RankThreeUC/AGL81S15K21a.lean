@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsSmall
 public import CFSG.RankThree.PartTwo.KFacts.KS12ClassOut
 public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreFrobPair
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,33 +25,15 @@ theorem cqh_conj {G : Type} [Group G] (g : G) :
   change onCenterQuotient (MulAut.conj g) (QuotientGroup.mk' (Subgroup.center G) h) = _
   rw [onCenterQuotient_apply_mk, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
 
-theorem ker_conj_eq_center (G : Type) [Group G] :
-    (MulAut.conj : G →* MulAut G).ker = Subgroup.center G := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have hg := congrArg (fun φ : MulAut G => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hg
-    exact (mul_inv_eq_iff_eq_mul.mp hg).symm
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h g, mul_inv_cancel_right]
-
 noncomputable def innIso (G : Type) [Group G] : (G ⧸ Subgroup.center G) ≃* innAut G :=
-  (QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center G)).symm.trans
+  (QuotientGroup.quotientMulEquivOfEq (qtwoDB40_ker_conj G)).symm.trans
     (QuotientGroup.quotientKerEquivRange (MulAut.conj : G →* MulAut G))
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  norm_num [Nat.factorial]
 
 theorem no72_alt6 (H : Subgroup (alternatingGroup (Fin 6))) : Nat.card H ≠ 72 := by
   intro hH
   have hidx : H.index = 5 := by
     have h := Subgroup.card_mul_index (H := H)
-    rw [hH, card_alt6] at h
+    rw [hH, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
     omega
   have hcard : Nat.card (alternatingGroup (Fin 6) ⧸ H) = 5 := hidx
   have hsimple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
@@ -73,11 +57,11 @@ theorem no72_alt6 (H : Subgroup (alternatingGroup (Fin 6))) : Nat.card H ≠ 72 
           exact this
         have h2 := QuotientGroup.eq.mp h1
         simpa using H.inv_mem h2
-      have hc : Nat.card H = 360 := by rw [htop, Subgroup.card_top, card_alt6]
+      have hc : Nat.card H = 360 := by rw [htop, Subgroup.card_top, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
       omega
   have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hker
   have hle := Nat.card_le_card_of_injective φ hinj
-  rw [Nat.card_perm, hcard, card_alt6] at hle
+  rw [Nat.card_perm, hcard, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hle
   norm_num [Nat.factorial] at hle
 
 theorem no72_of_mulEquiv {G : Type} [Group G] (ι : G ≃* alternatingGroup (Fin 6))
@@ -86,14 +70,6 @@ theorem no72_of_mulEquiv {G : Type} [Group G] (ι : G ≃* alternatingGroup (Fin
   apply no72_alt6 (H.map ι.toMonoidHom)
   rw [Subgroup.card_map_of_injective (f := ι.toMonoidHom) ι.injective]
   exact h
-
-theorem factorization_360 : Nat.factorization 360 2 = 3 := by
-  have h1 : (360 : ℕ) = 2 ^ 3 * 45 := by norm_num
-  rw [h1, Nat.factorization_mul (show (2 : ℕ) ^ 3 ≠ 0 by norm_num)
-    (show (45 : ℕ) ≠ 0 by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (show ¬ (2 ∣ 45) by norm_num)]
-  simp
 
 def prodSub {G : Type} [Group G] (E P : Subgroup G)
     (h : ∀ p ∈ P, ∀ e ∈ E, ∃ e' ∈ E, ∃ p' ∈ P, p * e = e' * p') : Subgroup G where
@@ -193,7 +169,7 @@ theorem caseA {Jh : Type} [Group Jh] (hQ : CFSG.Open.IsQuasisimple Jh)
         ((innAut Jh).mul_mem (Subgroup.mem_inf.mp hp).2 (hEinn e he))
     exact ⟨e', he', t, Subgroup.mem_inf.mpr ⟨ht, hti⟩, hpe.symm⟩
   have hKcard : Nat.card (innAut Jh) = 360 := by
-    rw [Nat.card_congr (innIso Jh).symm.toEquiv, Nat.card_congr f.toEquiv, card_alt6]
+    rw [Nat.card_congr (innIso Jh).symm.toEquiv, Nat.card_congr f.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have : Finite (innAut Jh) := Nat.finite_of_card_ne_zero (by rw [hKcard]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQeq⟩ := hSyl

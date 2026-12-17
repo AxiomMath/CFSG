@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Representations.IntegralOrthonormalBlockProjection
 import CFSG.FeitThompson.Representations.DisjointAntirealBlocksOrthogonal
 import CFSG.FeitThompson.Representations.DadeAveragingOrthogonalProjection
 import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
 
 public section
 
@@ -17,10 +18,6 @@ namespace CFSG.FeitThompson
 namespace CoherentAntirealBlock
 
 open ComplexOrder IntegralBlockProjection
-
-theorem charInner_eq_cfInner {X : Type*} [Fintype X] (f h : X → ℂ) :
-    charInner f h = cfInner f h := by
-  rw [charInner_def, cfInner_def, Nat.card_eq_fintype_card]
 
 variable {L G : Type*} [Group L] [Fintype L] [Group G] [Fintype G]
   {S T : Finset (L → ℂ)} {tau : (L → ℂ) → (G → ℂ)} {R : (L → ℂ) → Finset (G → ℂ)}
@@ -153,3 +150,31 @@ end Main
 end CoherentAntirealBlock
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson.WeightedEqualityBridge
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {L : Type*} [Group L] [Fintype L] {S : Finset (L → ℂ)}
+
+omit [Fintype L] in
+public theorem mem_intSpanZeroAtOne_of_mem_charSpanZero {T : Set (L → ℂ)}
+    (hTS : T ⊆ (S : Set (L → ℂ))) {f : L → ℂ} (hf : f ∈ charSpanZero T) :
+    f ∈ intSpanZeroAtOne (S : Set (L → ℂ)) :=
+  mem_intSpanZeroAtOne.2
+    ⟨Submodule.span_mono hTS (mem_charSpanZero.1 hf).1, (mem_charSpanZero.1 hf).2⟩
+
+end CFSG.FeitThompson.WeightedEqualityBridge
+
+namespace CFSG.FeitThompson.PositiveWeightedBlockSaturation
+open CoherentAntirealBlock
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {L : Type*} {G : Type*} [Group L] [Fintype L] [Group G] [Fintype G] {S : Finset (L → ℂ)} {tau : (L → ℂ) → (G → ℂ)} {R : (L → ℂ) → Finset (G → ℂ)}
+
+public theorem _root_.CFSG.FeitThompson.IsSubcoherent.cfInner_eq_zero_of_ne (hc : IsSubcoherent S tau R) {χ ψ : L → ℂ} (hχ : χ ∈ S)
+    (hψ : ψ ∈ S) (hne : χ ≠ ψ) : cfInner χ ψ = 0 := by
+  rw [← charInner_eq_cfInner]; exact hc.charInner_eq_zero χ hχ ψ hψ hne
+
+end CFSG.FeitThompson.PositiveWeightedBlockSaturation

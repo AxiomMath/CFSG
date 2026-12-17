@@ -22,7 +22,7 @@ theorem t158m_fgOn_false_of_oddInner {G : Type} [Group G] [Finite G] {p : ℕ} (
     (hodd : ∀ φ : MulAut (PSimple p L), Odd (orderOf φ) → ∃ g : PSimple p L, φ = MulAut.conj g) :
     False := by
   have hyN := t158m_fgOn_normalizer hFG
-  have hα : MI.indAut p L y hyN ^ p = 1 := l154_indAut_pow_eq_one hyN hyp
+  have hα : MI.indAut p L y hyN ^ p = 1 := FP.indAut_pow_eq_one hyN hyp
   have hodd' : Odd (orderOf (MI.indAut p L y hyN)) :=
     Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hα)
   obtain ⟨g, hg⟩ := hodd _ hodd'
@@ -51,14 +51,14 @@ theorem t158m_alt_false {X : Type} [Group X] [Finite X] {p : ℕ} {K B : Subgrou
   cases i with
   | alternating n hn =>
     have hxp' : IsPGroup p (Subgroup.zpowers x₁) :=
-      isPGroup_of_isElemAbelian (t158m_elemAbelian_zpowers hx1p)
+      RankThreeTheoremC.isPGroup_of_openIsElemAbelian (RankThreeTheoremC.GL83P3U3RemarkAux.false_isElemAbelian_zpowers hx1p)
     have hα : chevAut p K ⟨x₁, hxN⟩ ^ p = 1 := chevAut_pow_eq_one p K hxN hx1p
     have hJ' := glaPComponent_chevTransfer hp hxN hxp' hL1
     obtain ⟨eJ⟩ := nonempty_pSimple_equiv_chevTransfer hp hxN hxp' hL1
     obtain ⟨m, hm5, ⟨eA⟩⟩ : ∃ m : ℕ, 5 ≤ m ∧ Nonempty (PSimple p L₁ ≃* alternatingGroup (Fin m)) := by
       by_cases hα1 : chevAut p K ⟨x₁, hxN⟩ = 1
-      · rw [hα1, t158m_fixSubgroup_one] at hJ'
-        obtain ⟨eT⟩ := chevQ_pSimple_top_equiv hp hna hJ'
+      · rw [hα1, kdc_fixSubgroup_one] at hJ'
+        obtain ⟨eT⟩ := rtd_nonempty_pSimple_equiv_top hp hna hJ'
         exact ⟨n, hn, ⟨eJ.trans (eT.trans e)⟩⟩
       · have hβ : (MulAut.congr e) (chevAut p K ⟨x₁, hxN⟩) ^ p = 1 := by
           rw [← map_pow, hα, map_one]

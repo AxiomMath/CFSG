@@ -42,7 +42,7 @@ theorem ff84Extraspecial_of_rest
   have hA9 : S3.A9CentralizerStmt := S3.A9_centralizer
   have hmax : A_U_max_stmt := A_U_max_holds
   have h21 : FF84_2_1 := ff84_2_1_of4 (FF79.ff79_1_3_of FF79.ff79KTypeLn_holds
-      FF79.ff79KTypeLnNorm_holds FF79.ff79KGL33_holds) (FF79.H4.ff79TheoremA_simpleK4_core
+      FF79.ff79KTypeLnNorm_holds CFSG.KD.GL33T.ff79) (FF79.H4.ff79TheoremA_simpleK4_core
           (FF79.ff79KLemmaOP_holds FF79.ff79KLemmaOExc_holds) FF79.H4.ff79AStarExists4_holds)
   have h23 : FF84_2_3 := ff84_2_3
   have h41 : FF84_4_1 := S4.ff84_4_1 h23

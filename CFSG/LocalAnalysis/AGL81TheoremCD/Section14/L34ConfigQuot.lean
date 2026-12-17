@@ -68,7 +68,7 @@ private lemma isSylowOf_three_sup_pCoreOf (hA9 : Nat.card A = 9) :
   refine CFSG.ABGLocalTools.isSylowOf_of_card le_sup_left ?_
   rw [card_sup_pCoreOf (T := T) hA9, hA9, hk,
     show (9 : ℕ) = 3 ^ 2 by norm_num,
-    Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd h3, add_zero]
 

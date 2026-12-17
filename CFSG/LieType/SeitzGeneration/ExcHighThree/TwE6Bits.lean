@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6Bits
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -58,7 +59,8 @@ theorem vec_ext_posCoord {v w : RootModule Tag.E6 K}
   refine Finsupp.ext fun b => ?_
   obtain ⟨p, hp, rfl⟩ := posLabel_surjective (τ := Tag.E6) b
   have h1 := h p (by have := hp; rwa [dim_E6] at this)
-  simpa [posCoord, hp] using h1
+  simp only [posCoord, hp, ↓reduceDIte] at h1
+  exact h1
 
 theorem toEnd_zero [CharP K 2] :
     toEnd K 0 = 0 := by
@@ -96,21 +98,9 @@ theorem toEnd2_mul [CharP K 2]
   rw [two_zsmul]
   exact hz
 
-theorem omega_ne_zero [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  intro h
-  rw [h] at hω
-  simp at hω
-
-theorem omega_ne_one [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
-  intro h
-  rw [h] at hω
-  have h2K : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (1 : K) = 0 := by linear_combination hω - (1 : K) * h2K
-  exact one_ne_zero this
-
 theorem bit_pair_inj [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (a b a' b' : Bool)
     (h : bitK K a + ω * bitK K b = bitK K a' + ω * bitK K b') : a = a' ∧ b = b' := by
-  have h0 := omega_ne_zero hω
+  have h0 := ggNSPosPF3C_omega_ne_zero hω
   have h1 := omega_ne_one hω
   have h2K : (2 : K) = 0 := CharTwo.two_eq_zero
   cases a <;> cases b <;> cases a' <;> cases b' <;> simp only [bitK_true, bitK_false] at h <;>
@@ -130,7 +120,7 @@ theorem toEnd2_eq_iff [CharP K 2]
     {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (X Y : Bits2) :
     toEnd2 K ω X = toEnd2 K ω Y ↔
       X.a % 2 ^ 6084 = Y.a % 2 ^ 6084 ∧ X.b % 2 ^ 6084 = Y.b % 2 ^ 6084 := by
-  have h0 := omega_ne_zero hω
+  have h0 := ggNSPosPF3C_omega_ne_zero hω
   have h1 := omega_ne_one hω
   constructor
   · intro h
@@ -454,7 +444,7 @@ theorem elt_omega_posVec [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (α : 
   have hval : ∀ k ∈ [1, 2, 3],
       ValidVec Tag.E6 (colOf (entries Tag.E6 (rootPos α) k) c) := fun k hk =>
     (validEntries_of_validB
-      (validB_of_allValid (τ := Tag.E6) e6_allValid (rootPos_lt α) hk)).colOf c
+      (validB_of_allValid (τ := Tag.E6) CertificateChecks.Batch52.e6_allValid (rootPos_lt α) hk)).colOf c
   have e1 := vecOf_eq_bitVec (K := K) _ (hval 1 (by simp))
   have e2 := vecOf_eq_bitVec (K := K) _ (hval 2 (by simp))
   have e3 := vecOf_eq_bitVec (K := K) _ (hval 3 (by simp))
@@ -474,7 +464,7 @@ theorem elt_omega_sq_posVec [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (α
   have hval : ∀ k ∈ [1, 2, 3],
       ValidVec Tag.E6 (colOf (entries Tag.E6 (rootPos α) k) c) := fun k hk =>
     (validEntries_of_validB
-      (validB_of_allValid (τ := Tag.E6) e6_allValid (rootPos_lt α) hk)).colOf c
+      (validB_of_allValid (τ := Tag.E6) CertificateChecks.Batch52.e6_allValid (rootPos_lt α) hk)).colOf c
   have e1 := vecOf_eq_bitVec (K := K) _ (hval 1 (by simp))
   have e2 := vecOf_eq_bitVec (K := K) _ (hval 2 (by simp))
   have e3 := vecOf_eq_bitVec (K := K) _ (hval 3 (by simp))

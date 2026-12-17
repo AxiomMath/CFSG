@@ -16,8 +16,8 @@ theorem eq_of_equiv_sl {m n : ℕ} (hm : m = 4 ∨ m = 5) (hn : n = 4 ∨ n = 5)
   have h := Nat.card_congr e.toEquiv
   rcases hm with rfl | rfl <;> rcases hn with rfl | rfl
   · rfl
-  · rw [card_statedSL_four, card_statedSL_five] at h; omega
-  · rw [card_statedSL_four, card_statedSL_five] at h; omega
+  · rw [StatedAPI.card_statedSL_four_zmod_two, StatedAPI.card_statedSL_five_zmod_two] at h; omega
+  · rw [StatedAPI.card_statedSL_four_zmod_two, StatedAPI.card_statedSL_five_zmod_two] at h; omega
   · rfl
 
 theorem realM_of_binaryNat {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {U Z : Subgroup V}

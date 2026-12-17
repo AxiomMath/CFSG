@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQS134108B
 public import CFSG.Quasithin.H13.NQS13410Asm5
 public import CFSG.Quasithin.H13.U3S1349L
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -94,7 +95,7 @@ theorem eight_setup (hC137 : U3.C137StatementFiveZ)
   have hzZ : z ∈ quasithinOmegaOneCenter T := D.zV1.2
   have hcZ2 : U3.cZ T H₂ = zpowers z := by
     have hzc : z ∈ U3.cZ T H₂ :=
-      mem_inf.2 ⟨hzZ, U3.mem_centralizer_of_le_centralizer hH₂Gz⟩
+      mem_inf.2 ⟨hzZ, mem_centralizer_of_le_centralizer hH₂Gz⟩
     have hle : zpowers z ≤ U3.cZ T H₂ := zpowers_le.mpr hzc
     have hne : U3.cZ T H₂ ≠ quasithinOmegaOneCenter T := by
       intro h
@@ -149,7 +150,7 @@ theorem eight_setup (hC137 : U3.C137StatementFiveZ)
     intro hInH0
     obtain ⟨hMH0eq, hGzH0⟩ := hinter hInH0
     have hzK1 : z ∈ U3.cZ T (oTwoRes H₂) :=
-      mem_inf.2 ⟨hzZ, U3.mem_centralizer_of_le_centralizer ((oTwoRes_le _).trans hH₂Gz)⟩
+      mem_inf.2 ⟨hzZ, mem_centralizer_of_le_centralizer ((oTwoRes_le _).trans hH₂Gz)⟩
     have hzVK2 : S.zV ∈ U3.cZ T (oTwoRes (U3.l2Of S ⊔ T)) := by
       rw [hK2]
       refine mem_inf.2 ⟨U3.s134_zV_mem_Z S, ?_⟩

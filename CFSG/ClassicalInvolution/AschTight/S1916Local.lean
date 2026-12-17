@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916Basic
 public import CFSG.ClassicalInvolution.AschTight.S1916Wreath
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -85,27 +90,6 @@ theorem IsQuaternionSub.mul_self_eq_one_of_central {P : Subgroup G} (hP : IsQuat
     have := Nat.le_of_dvd (by norm_num) h5
     omega
 
-theorem natCard_eq_of_isSylow2In [Finite G] {P H : Subgroup G} (hP : IsSylow2In P H) :
-    Nat.card P = 2 ^ (Nat.card H).factorization 2 := by
-  have h1 := Sylow.card_eq_multiplicity (sylowOf hP)
-  rw [coe_sylowOf] at h1
-  rw [← h1]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP.1).toEquiv).symm
-
-theorem mem_normalizer_sup {A B : Subgroup G} {c : G} (hA : c ∈ Subgroup.normalizer (A : Set G))
-    (hB : c ∈ Subgroup.normalizer (B : Set G)) :
-    c ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hA hB ⊢
-  rw [conjSub, Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) hA hB
-
-theorem mem_normalizer_inf {A B : Subgroup G} {c : G} (hA : c ∈ Subgroup.normalizer (A : Set G))
-    (hB : c ∈ Subgroup.normalizer (B : Set G)) :
-    c ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hA hB ⊢
-  rw [conjSub, Subgroup.map_inf_eq A B (MulAut.conj c).toMonoidHom (MulAut.conj c).injective]
-  exact congrArg₂ (· ⊓ ·) hA hB
-
 theorem inf_sup_eq_sup_inf [Finite G] (S : Sylow 2 G) {C H₁ H₂ : Subgroup G}
     (hSC : (S : Subgroup G) ≤ C) (h₁C : H₁ ≤ C) (h₂C : H₂ ≤ C)
     (hn₁ : C ≤ Subgroup.normalizer (H₁ : Set G)) (hn₂ : C ≤ Subgroup.normalizer (H₂ : Set G)) :
@@ -117,27 +101,27 @@ theorem inf_sup_eq_sup_inf [Finite G] (S : Sylow 2 G) {C H₁ H₂ : Subgroup G}
   have hP₂ := isSylow2In_inf S hSC h₂C hn₂
   have h₁₂C : H₁ ⊓ H₂ ≤ C := inf_le_left.trans h₁C
   have hn₁₂ : C ≤ Subgroup.normalizer ((H₁ ⊓ H₂ : Subgroup G) : Set G) :=
-    fun c hc => mem_normalizer_inf (hn₁ hc) (hn₂ hc)
+    fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hn₁ hc) (hn₂ hc)
   have hP₁₂ := isSylow2In_inf S hSC h₁₂C hn₁₂
   have hMC : H₁ ⊔ H₂ ≤ C := sup_le h₁C h₂C
   have hnM : C ≤ Subgroup.normalizer ((H₁ ⊔ H₂ : Subgroup G) : Set G) :=
-    fun c hc => mem_normalizer_sup (hn₁ hc) (hn₂ hc)
+    fun c hc => mem_normalizer_sup_of_mem (hn₁ hc) (hn₂ hc)
   have hPM := isSylow2In_inf S hSC hMC hnM
-  have hH := card_sup_mul_card_inf (A := H₁) (C := H₂) (h₂C.trans hn₁)
+  have hH := card_sup_mul_card_inf_ch62 (A := H₁) (C := H₂) (h₂C.trans hn₁)
   have hP₂N : P₂ ≤ Subgroup.normalizer (P₁ : Set G) := by
     intro x hx
     have hx1 : x ∈ Subgroup.normalizer ((S : Subgroup G) : Set G) :=
       Subgroup.le_normalizer hx.1
-    exact mem_normalizer_inf hx1 (hn₁ (h₂C hx.2))
-  have hP := card_sup_mul_card_inf hP₂N
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hx1 (hn₁ (h₂C hx.2))
+  have hP := card_sup_mul_card_inf_ch62 hP₂N
   have hinf : P₁ ⊓ P₂ = (S : Subgroup G) ⊓ (H₁ ⊓ H₂) := by
     rw [inf_inf_inf_comm, inf_idem]
-  rw [hinf, natCard_eq_of_isSylow2In hP₁, natCard_eq_of_isSylow2In hP₂,
-    natCard_eq_of_isSylow2In hP₁₂] at hP
+  rw [hinf, AscL62.natCard_eq_pow_of_isSylow2In hP₁, AscL62.natCard_eq_pow_of_isSylow2In hP₂,
+    AscL62.natCard_eq_pow_of_isSylow2In hP₁₂] at hP
   have hfac := congrArg (fun n => n.factorization 2) hH
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
     Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hfac
-  simp only [Finsupp.add_apply] at hfac
+  simp only [add_apply] at hfac
   have hcard : Nat.card ↥(P₁ ⊔ P₂) = 2 ^ (Nat.card ↥(H₁ ⊔ H₂)).factorization 2 := by
     have h1 : Nat.card ↥(P₁ ⊔ P₂) * 2 ^ (Nat.card ↥(H₁ ⊓ H₂)).factorization 2 =
         2 ^ (Nat.card ↥(H₁ ⊔ H₂)).factorization 2 *
@@ -147,30 +131,8 @@ theorem inf_sup_eq_sup_inf [Finite G] (S : Sylow 2 G) {C H₁ H₂ : Subgroup G}
   have hle : P₁ ⊔ P₂ ≤ (S : Subgroup G) ⊓ (H₁ ⊔ H₂) :=
     sup_le (inf_le_inf_left _ le_sup_left) (inf_le_inf_left _ le_sup_right)
   have hge : Nat.card ↥((S : Subgroup G) ⊓ (H₁ ⊔ H₂)) ≤ Nat.card ↥(P₁ ⊔ P₂) := by
-    rw [natCard_eq_of_isSylow2In hPM, hcard]
+    rw [AscL62.natCard_eq_pow_of_isSylow2In hPM, hcard]
   exact (Subgroup.eq_of_le_of_card_ge hle hge).ge
-
-theorem mul_inv_mem_of_relIndex_two {H X : Subgroup G} (h2 : H.relIndex X = 2)
-    {a b : G} (haX : a ∈ X) (hbX : b ∈ X) (ha : a ∉ H) (hb : b ∉ H) : a * b⁻¹ ∈ H := by
-  have hidx : (H.subgroupOf X).index = 2 := h2
-  have h := (Subgroup.mul_mem_iff_of_index_two hidx (a := ⟨a, haX⟩)
-    (b := (⟨b, hbX⟩ : ↥X)⁻¹)).mpr
-  have h' : (⟨a, haX⟩ : ↥X) * (⟨b, hbX⟩ : ↥X)⁻¹ ∈ H.subgroupOf X := by
-    refine h ⟨fun h1 => absurd h1 ha, fun h1 => ?_⟩
-    exact absurd (Subgroup.mem_subgroupOf.mp (by simpa using Subgroup.inv_mem _ h1)) hb
-  exact h'
-
-theorem le_oddCoreOf_of_odd [Finite G] {H N : Subgroup G} (hNH : N ≤ H)
-    (hn : H ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf H := by
-  have hnorm : (N.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hn
-  have hodd' : Odd (Nat.card ↥(N.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv]
-  have hle : N.subgroupOf H ≤ classicalInvolutionOddCore ↥H := by
-    unfold classicalInvolutionOddCore
-    exact le_sSup ⟨hnorm, hodd'⟩
-  intro x hx
-  exact ⟨⟨x, hNH hx⟩, hle hx, rfl⟩
 
 theorem exists_inner_of_mem_sup {R Q : Subgroup G} (hcomm : ∀ r ∈ R, ∀ q ∈ Q, r * q = q * r)
     {u : G} (hu : u ∈ R ⊔ Q) : ∃ q ∈ Q, ∀ y ∈ Q, u * y * u⁻¹ = q * y * q⁻¹ := by

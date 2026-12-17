@@ -15,11 +15,6 @@ section Offender
 variable {X : Type} [Group X] [Finite X] {W K S : Subgroup X} [W.Normal]
 
 omit [Finite X] in
-theorem s0Off_le_thompsonJ {H A : Subgroup X} (hA : Quasithin.IsMaxElemAbelian H A) :
-    A ≤ Quasithin.thompsonJ H :=
-  le_iSup₂ (f := fun (A : Subgroup X) (_ : Quasithin.IsMaxElemAbelian H A) => A) A hA
-
-omit [Finite X] in
 theorem s0Off_isMaxElemAbelian_conj {T A : Subgroup X} {n : X}
     (hn : ∀ w ∈ T, n * w * n⁻¹ ∈ T) (hn' : ∀ w ∈ T, n⁻¹ * w * n ∈ T)
     (hA : Quasithin.IsMaxElemAbelian T A) :
@@ -45,7 +40,7 @@ theorem s0Off_conj_mem_thompsonJ {T : Subgroup X} {n : X}
       (Quasithin.thompsonJ T).comap (MulAut.conj n).toMonoidHom := by
     refine iSup₂_le fun A hA => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    exact s0Off_le_thompsonJ (s0Off_isMaxElemAbelian_conj hn hn' hA)
+    exact CGT.PushingUpLit.T2K.le_thompsonJ' (s0Off_isMaxElemAbelian_conj hn hn' hA)
   simpa [MulAut.conj_apply] using hle hx
 
 omit [Finite X] in
@@ -80,11 +75,11 @@ theorem s0_exists_offender_aux (h : Setup28 W K S) (hd : ¬ Concl28d K S) :
   have hJ : Quasithin.thompsonJ S = Quasithin.thompsonJ (kerAct W K S) :=
     le_antisymm
       (iSup₂_le fun A hA =>
-        s0Off_le_thompsonJ ((s0Off_isMaxElemAbelian_iff s0_kerAct_le_S hall A).1 hA))
+        CGT.PushingUpLit.T2K.le_thompsonJ' ((s0Off_isMaxElemAbelian_iff s0_kerAct_le_S hall A).1 hA))
       (iSup₂_le fun A hA =>
-        s0Off_le_thompsonJ ((s0Off_isMaxElemAbelian_iff s0_kerAct_le_S hall A).2 hA))
+        CGT.PushingUpLit.T2K.le_thompsonJ' ((s0Off_isMaxElemAbelian_iff s0_kerAct_le_S hall A).2 hA))
   refine hd ⟨Quasithin.thompsonJ S,
-    Prop95Parts.L97.thompsonJ_ne_bot h.hS (s0_S_ne_bot h),
+    QuasithinUnique.Setup.thompsonJ_ne_bot h.hS (s0_S_ne_bot h),
     Prop95Parts.L97.isCharIn_thompsonJ S, fun k hk => ?_⟩
   have hk' : k ∈ K ⊔ S := Subgroup.mem_sup_left hk
   have hk'' : k⁻¹ ∈ K ⊔ S := (K ⊔ S).inv_mem hk'

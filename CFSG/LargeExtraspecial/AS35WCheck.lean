@@ -13,20 +13,6 @@ namespace AS35W
 
 variable {M : Type} [Group M]
 
-theorem card_centralizer_subtype {H : Subgroup M} {d : M} (hd : d ∈ H) :
-    Nat.card (centralizer ({(⟨d, hd⟩ : H)} : Set H)) =
-      Nat.card (H ⊓ centralizer ({d} : Set M) : Subgroup M) := by
-  have heq : (centralizer ({(⟨d, hd⟩ : H)} : Set H)).map H.subtype =
-      H ⊓ centralizer ({d} : Set M) := by
-    ext g
-    simp only [mem_map, mem_centralizer_singleton_iff, Subgroup.mem_inf]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, congrArg Subtype.val hy⟩
-    · rintro ⟨hgH, hg⟩
-      exact ⟨⟨g, hgH⟩, Subtype.ext hg, rfl⟩
-  rw [← heq, Subgroup.card_map_of_injective H.subtype_injective]
-
 variable [DecidableEq M]
 
 theorem W2Data.false_of_check {H : Subgroup M} {d : M} {hd : d ∈ H}

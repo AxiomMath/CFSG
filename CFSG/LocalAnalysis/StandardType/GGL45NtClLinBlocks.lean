@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45NtClBlocks
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -75,7 +76,7 @@ theorem sigma_mem_A {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq �
 
 
 theorem sigma_idempotent {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] (S : LinSetting K ι) [Fintype K] [CharP K 2] {ε : Matrix ι ι K} (hε : ε ∈ S.A) (hεε : ε * ε = ε) : S.σ ε = ε := by
-  obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv S.σ₀
+  obtain ⟨a, ha⟩ := exists_frobPow_eq S.σ₀
   have := Fact.mk S.hp
   have hiter : ∀ k (c : K), (S.σ₀ ^ k) c = c ^ 2 ^ (a * k) := by
     intro k

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -19,7 +21,7 @@ theorem profA {m f : ℕ} (hm : 1 ≤ m) (hf : 1 ≤ f) :
         ∃ i ∈ Finset.Icc 2 (m + 1), k ∣ f * i) := by
     intro p k hp hk
     rw [(Nat.Prime.prime hp.prime).dvd_finsetProd_iff]
-    exact exists_congr fun i => and_congr_right fun _ => PrimDiv.dvd_pow_sub_one_iff hp hk f i
+    exact exists_congr fun i => and_congr_right fun _ => SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f i
   have hmeq : ordA m (2 ^ f) = 2 ^ (f * (m * (m + 1) / 2)) *
       (∏ i ∈ Finset.Icc 2 (m + 1), ((2 ^ f) ^ i - 1)) / Nat.gcd (m + 1) (2 ^ f - 1) := by
     rw [ordA, pow_mul]
@@ -63,14 +65,7 @@ theorem profBC {r f : ℕ} (hf : 1 ≤ f) :
       pow_mul 2 f (r * r)]
   refine Profile.of_eq hmeq hP (fun p k hp hk => ?_)
   rw [(Nat.Prime.prime hp.prime).dvd_finsetProd_iff]
-  exact exists_congr fun i => and_congr_right fun _ => PrimDiv.dvd_pow_sub_one_iff hp hk f _
-
-theorem profG2 {f : ℕ} (hf : 1 ≤ f) :
-    Profile (ordG2 (2 ^ f)) (f * 6) (fun k => k ∣ f * 6 ∨ k ∣ f * 2) := by
-  refine Profile.of_eq (ordG2_eq f)
-    ((odd_pow_sub_one hf (by norm_num)).mul (odd_pow_sub_one hf (by norm_num)))
-    (fun p k hp hk => ?_)
-  rw [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  exact exists_congr fun i => and_congr_right fun _ => SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f _
 
 theorem profSz {f : ℕ} (hf : 1 ≤ f) :
     Profile (ordSuzuki (2 ^ f)) (f * 2) (fun k => (k ∣ 2 * (f * 2) ∧ ¬ k ∣ f * 2) ∨ k ∣ f) := by
@@ -93,8 +88,8 @@ theorem profD4 {f : ℕ} (hf : 1 ≤ f) :
     exact he.add_one
   refine Profile.of_eq hmeq (h1.mul ((odd_pow_sub_one hf (by norm_num)).mul
     (odd_pow_sub_one hf (by norm_num)))) (fun p k hp hk => ?_)
-  rw [hp.prime.dvd_mul, hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk,
-    PrimDiv.dvd_pow_sub_one_iff hp hk]
+  rw [hp.prime.dvd_mul, hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk,
+    SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
   constructor
   · rintro (h | h | h)
     · rcases PrimDiv.index_of_dvd_triality hp hk f h with h' | rfl
@@ -118,7 +113,7 @@ theorem prof2F4 {f : ℕ} (hf : 1 ≤ f) :
     ((odd_pow_sub_one hf (by norm_num)).mul ((odd_pow_add_one hf (by norm_num)).mul
     (odd_two_pow_sub_one hf)))) (fun p k hp hk => ?_)
   simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_add_one_iff hp hk,
-    PrimDiv.dvd_pow_sub_one_iff hp hk, hp.dvd_sub_one_iff hk]
+    SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk, hp.dvd_sub_one_iff hk]
 
 theorem ree_native_eq_ordTwistedF4 {q : ℕ} (hq : 1 ≤ q) :
     q ^ 12 * (q - 1) ^ 2 * (q + 1) ^ 2 * (q ^ 2 + 1) ^ 2 * (q ^ 2 - q + 1) *

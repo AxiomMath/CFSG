@@ -17,6 +17,6 @@ theorem j2Facts_native :
     (by rw [hcard]; norm_num)
   refine ⟨hsimple, hperf, hcen, ?_, Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)⟩
   obtain ⟨Φ, -⟩ := CFSG.QuasithinUnique.Bridge.J2Excl.j2_aut_model
-  exact (Nat.card_congr Φ.toEquiv).symm.trans CFSG.QuasithinUnique.Bridge.J2Excl.card_j2R
+  exact (Nat.card_congr Φ.toEquiv).symm.trans KD.J2Five.card_j2R
 
 end CFSG.RankThree.PartTwo.Sec15.Sylow155R3.Thm90

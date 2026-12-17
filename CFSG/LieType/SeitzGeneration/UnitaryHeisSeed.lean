@@ -69,16 +69,6 @@ theorem exists_shift_su (h : UnitaryFieldData ℓ f K) :
   exact ⟨⟨⟨hS, ((hS : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ, mul_eq_one_comm.2 hU, hU⟩,
     (mem_unitarySU_iff h).2 ⟨hd, hU⟩⟩, rfl⟩
 
-theorem exists_orderOf_eq (h : UnitaryFieldData ℓ f K) : ∃ a : K, orderOf a = ℓ ^ f + 1 := by
-  have hfin := h.finite
-  have : Fact ℓ.Prime := ⟨h.prime⟩
-  have hK : Nat.card K = (ℓ ^ f) ^ 2 := h.card_eq_sq
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := CFSG.SectionRank.OddCover.normOne K (ℓ ^ f))
-  have hord : orderOf g = ℓ ^ f + 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, CFSG.SectionRank.OddCover.card_normOne hK]
-  refine ⟨(((g : Kˣ)) : K), ?_⟩
-  rw [orderOf_units, Subgroup.orderOf_coe, hord]
-
 theorem exists_norm_one_not_root (h : UnitaryFieldData ℓ f K) (P : Polynomial K) (hP : P ≠ 0)
     (hdeg : P.natDegree < ℓ ^ f + 1) : ∃ b : K, h.bar b * b = 1 ∧ P.eval b ≠ 0 := by
   classical
@@ -186,26 +176,6 @@ theorem generic_column_facts (h : UnitaryFieldData ℓ f K) {ω t : K} (hω : ω
     exact div_ne_zero (neg_ne_zero.2 (mul_ne_zero (pow_ne_zero 2 ht1) hq))
       (mul_ne_zero h90 (pow_ne_zero 2 ht0))
 
-theorem val_inv_eq_star (h : UnitaryFieldData ℓ f K) (g : unitarySU ℓ f K 3) :
-    (((g⁻¹ : unitarySU ℓ f K 3) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ := by
-  have hU := ((mem_unitarySU_iff h).1 g.2).2
-  have h1 : ((g⁻¹ : unitarySU ℓ f K 3) : GL (Fin 3) K) * (g : GL (Fin 3) K) = 1 := by
-    rw [← Subgroup.coe_mul, inv_mul_cancel]
-    rfl
-  have h2 : (((g⁻¹ : unitarySU ℓ f K 3) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-      ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by
-    rw [← Units.val_mul, h1, Units.val_one]
-  have h3 : ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-      (((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ = 1 := mul_eq_one_comm.2 hU
-  calc (((g⁻¹ : unitarySU ℓ f K 3) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)
-      = (((g⁻¹ : unitarySU ℓ f K 3) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-        (((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-          (((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ) := by
-        rw [h3, Matrix.mul_one]
-    _ = (((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ := by
-        rw [← Matrix.mul_assoc, h2, Matrix.one_mul]
-
 open Polynomial in
 theorem heisB12_le_heisClosure_of_large (h : UnitaryFieldData ℓ f K)
     (hq3 : 3 ∣ ℓ ^ f + 1) (h17 : 17 ≤ ℓ ^ f) {ω : K} (hω : IsPrimitiveRoot ω 3) :
@@ -227,7 +197,7 @@ theorem heisB12_le_heisClosure_of_large (h : UnitaryFieldData ℓ f K)
     simp [Finset.sum_range_succ] at this
     linear_combination this
   have hbω : h.bar ω = ω ^ 2 := bar_eq_sq_of_cube h hq3 hω3
-  obtain ⟨a, ha⟩ := exists_orderOf_eq h
+  obtain ⟨a, ha⟩ := ug83_exists_orderOf h
   have hPmonic : (((X : K[X]) ^ 9 - 1) * (X ^ 6 + 4 * X ^ 3 + 1)).Monic := by
     have h1 : ((X : K[X]) ^ 9 - 1).Monic := by
       simpa using monic_X_pow_sub_C (1 : K) (by norm_num : 9 ≠ 0)
@@ -331,7 +301,7 @@ theorem heisB12_le_heisClosure_of_large (h : UnitaryFieldData ℓ f K)
         ((y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
           ((ge3 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
           (((y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ := by
-      rw [← val_inv_eq_star h y]
+      rw [← GH74.GLS.IVK.Proofs2.Std44UniConj.coe_inv_unitary h y]
       rfl
     rw [e, hge3, div_one, conj_homMat h _ hyP]
   have hApp := su2_block_mem_of_generic h hℓ3 h17 hq3 ha

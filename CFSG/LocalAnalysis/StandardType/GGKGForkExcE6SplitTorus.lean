@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcFrame
 public import CFSG.LocalAnalysis.StandardType.GGTwE6CorootCoreFrame
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -18,14 +19,6 @@ private def ggKGSt_ract {C : Type} [CommGroup C] {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) ℤ) (t : Fin n → C) : Fin m → C :=
   fun k => ∏ j, t j ^ M k j
 
-private theorem ggKGSt_prod_zpow_sum_ab {C : Type} [CommGroup C] {ι : Type*}
-    (s : Finset ι) (a : C) (c : ι → ℤ) :
-    ∏ j ∈ s, a ^ c j = a ^ ∑ j ∈ s, c j := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, zpow_add, ih]
-
 private theorem ggKGSt_ract_mul {C : Type} [CommGroup C] {m n p : ℕ}
     (M : Matrix (Fin m) (Fin n) ℤ) (N : Matrix (Fin n) (Fin p) ℤ) (t : Fin p → C) :
     ggKGSt_ract (M * N) t = ggKGSt_ract M (ggKGSt_ract N t) := by
@@ -33,7 +26,7 @@ private theorem ggKGSt_ract_mul {C : Type} [CommGroup C] {m n p : ℕ}
   simp only [ggKGSt_ract, Matrix.mul_apply, ← Finset.prod_zpow, ← zpow_mul]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun l _ => ?_
-  rw [← ggKGSt_prod_zpow_sum_ab]
+  rw [← prod_zpow_sum_ab]
   refine Finset.prod_congr rfl fun j _ => ?_
   rw [mul_comm]
 
@@ -168,7 +161,7 @@ theorem exists_pgroup_le_splitTorus
     change baseChangeGL (algebraMap K L)
       (CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit .E6
         (cartanChar (τ := .E6) fun i => (t i : Kˣ))) ∈ torusGroup .E6 L
-    rw [baseChangeGL_rootDiagUnit, ggKGSt_map_cartanChar]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ggKGSt_map_cartanChar]
     rw [← list_prod_torusElt_eq_rootDiagUnit (τ := .E6)]
     apply Subgroup.list_prod_mem
     intro x hx

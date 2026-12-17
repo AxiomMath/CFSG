@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionLevi
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionOuter
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,8 +44,8 @@ theorem exists_le_centralizer_mulEquiv_caseA_E7 {G : Type} [Group G] [Finite G]
       g₁⁻¹ * t * g₁ = t * y ∧ ∃ P : Subgroup G,
         P ≤ centralizer (X : Set G) ⊓ centralizer ({g₁⁻¹ * t * g₁} : Set G) ∧
           Nonempty (P ≃* EPilot.perpLevi .E7 K) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

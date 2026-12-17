@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HSp4Rel
 public import CFSG.Quasithin.Background.HSL3Alpha
 public import CFSG.RankThree.SubgroupLists.SymplecticHeisenberg
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -178,7 +179,7 @@ theorem card_fix_tauSp_le_of_three [Finite K] {B : StatedSp 2 K} (hB : B ≠ 1)
   have hτ : natAut (StatedSp 2 K) (tauSp B) = natAut (StatedSp 2 K) (tauSp hS) *
       natAut (StatedSp 2 K) (tauSp B') * (natAut (StatedSp 2 K) (tauSp hS))⁻¹ := by
     rw [hBe, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv]
-  rw [hτ, card_fix_conj, hl]
+  rw [hτ, card_fixed_conj, hl]
   calc Nat.card {v : StdMod (Fin 2 ⊕ Fin 2) K //
         natAut (StatedSp 2 K) (tauSp (upSp (sym2_transpose l 0 0))) v = v}
       ≤ Nat.card (K × K) := by
@@ -274,13 +275,13 @@ theorem card_fixV_pairAut (a b : MulAut (StdMod (Fin 2 ⊕ Fin 2) K)) :
       Nat.card {v : StdMod (Fin 2 ⊕ Fin 2) K // a v = v} *
         Nat.card {w : StdMod (Fin 2 ⊕ Fin 2) K // b w = w} := by
   rw [← card_fix_pairAut]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_fixV_zpowers_iff)
+  exact Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_fixV_zpowers_iff_apply)
 
 omit [CharP K 2] in
 theorem card_fix_eq_card_fixV (g : MulAut (StdMod (Fin 2 ⊕ Fin 2) K)) :
     Nat.card {v : StdMod (Fin 2 ⊕ Fin 2) K // g v = v} =
       Nat.card ↥(fixV (Subgroup.zpowers g)) :=
-  Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_fixV_zpowers_iff.symm)
+  Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_fixV_zpowers_iff_apply.symm)
 
 theorem le_rkIdx_fixV_of_involution [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
     {t : MulAut (PairMod (Fin 2 ⊕ Fin 2) K)} (htN : t ∈ pairNormSp K) (ht : orderOf t = 2) :
@@ -373,8 +374,8 @@ theorem le_rkIdx_fixV_of_involution [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Na
         ((x : PairMod (Fin 2 ⊕ Fin 2) K).2)) := by
       intro x y hxy
       have hxy' : (x : PairMod (Fin 2 ⊕ Fin 2) K).2 = (y : PairMod (Fin 2 ⊕ Fin 2) K).2 := hxy
-      have hx := mem_fixV_zpowers_iff.mp x.2
-      have hy := mem_fixV_zpowers_iff.mp y.2
+      have hx := mem_fixV_zpowers_iff_apply.mp x.2
+      have hy := mem_fixV_zpowers_iff_apply.mp y.2
       set z : PairMod (Fin 2 ⊕ Fin 2) K := (x : PairMod (Fin 2 ⊕ Fin 2) K) *
         (y : PairMod (Fin 2 ⊕ Fin 2) K)⁻¹ with hz
       have hzV : z ∈ V₁ (Fin 2 ⊕ Fin 2) K := by

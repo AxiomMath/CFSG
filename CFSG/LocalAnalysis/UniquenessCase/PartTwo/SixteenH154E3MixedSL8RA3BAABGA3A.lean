@@ -182,7 +182,7 @@ theorem s16h_sl28_involution_of_C_TZ_eq_top
       intro y
       apply Subtype.ext
       exact (Subgroup.mem_centralizer_iff.mp (hBcentA hz.2)) (y : MulAut W) y.2
-    have hcentA := s16h_sl28_center_eq_bot_of_isSLn_two (m := 3) (by norm_num) hrow.1
+    have hcentA := S23_9_AdjData.center_eq_bot_of_isSLn_two (m := 3) (by norm_num) hrow.1
     have hzbot : (⟨z, hz.1⟩ : ↥A) ∈ (⊥ : Subgroup ↥A) := hcentA ▸ hzcent
     exact congrArg Subtype.val (Subgroup.mem_bot.mp hzbot)
   obtain ⟨τ, hτT, hτNA, hτ2, hAτ, hTAτ, hTsup⟩ :=

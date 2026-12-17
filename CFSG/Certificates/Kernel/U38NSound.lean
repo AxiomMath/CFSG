@@ -60,7 +60,7 @@ theorem isScalarN_of_mMul (A B : M3 ℕ) (h : isScalar (toL K d (K.mMul A B)) = 
 
 theorem unitaryOkN_sound (A : M3 ℕ) (h : K.unitaryOkN A = true) : unitaryOk (toL K d A) = true := by
   refine decide_eq_true ?_
-  rw [← toL_mPowTr hK, ← toL_mMul hK, mEq_sound h, toL_mOne hK]
+  rw [← toL_mPowTr hK, ← toL_mMul hK, F4T.mEq_eq h, toL_mOne hK]
 
 theorem sgOkN_sound (A : M3 ℕ) (h : K.sgOkN A = true) : sgOk (toL K d A) = true := by
   simp only [sgOkN, Bool.and_eq_true, Nat.beq_eq] at h
@@ -71,7 +71,7 @@ theorem sgOkN_sound (A : M3 ℕ) (h : K.sgOkN A = true) : sgOk (toL K d A) = tru
 theorem commutesN_sound (A B : M3 ℕ) (h : K.commutesN A B = true) :
     commutes (toL K d A) (toL K d B) = true := by
   refine decide_eq_true ?_
-  rw [← toL_mMul hK, ← toL_mMul hK, mEq_sound h]
+  rw [← toL_mMul hK, ← toL_mMul hK, F4T.mEq_eq h]
 
 include hw
 

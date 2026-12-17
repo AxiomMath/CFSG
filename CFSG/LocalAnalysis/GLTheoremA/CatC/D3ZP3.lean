@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZP1
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZP2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -45,13 +46,13 @@ theorem common_split_two (hK2 : ringChar K ≠ 2) {m m' : ModGL Tag.D4 K}
   obtain ⟨e₀, he₀⟩ := split_two hK2 hm hm2
   obtain ⟨e₀', he₀'⟩ := split_two hK2 hm' hm'2
   have hn₀ : (ρ 2 e₀)⁻¹ * m * ρ 2 e₀ ∈ Subgroup.normalizer (Uk K 2 : Set (ModGL Tag.D4 K)) := by
-    refine mem_normalizer_of_forall_conj_mem _ fun u hu => ?_
+    refine mem_normalizer_of_forall_mem _ fun u hu => ?_
     obtain ⟨c, rfl⟩ := mem_Uk.1 hu
     obtain ⟨c', hc'⟩ := he₀ c
     rw [hc']
     exact xUnit_mem_Uk _ _
   have hn₀' : (ρ 2 e₀')⁻¹ * m' * ρ 2 e₀' ∈ Subgroup.normalizer (Uk K 2 : Set (ModGL Tag.D4 K)) := by
-    refine mem_normalizer_of_forall_conj_mem _ fun u hu => ?_
+    refine mem_normalizer_of_forall_mem _ fun u hu => ?_
     obtain ⟨c, rfl⟩ := mem_Uk.1 hu
     obtain ⟨c', hc'⟩ := he₀' c
     rw [hc']

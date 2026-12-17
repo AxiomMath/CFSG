@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureStrict
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddKernelNormalizerTransfer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaActualIndex
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaNormalizerLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -83,10 +84,10 @@ theorem kernel_transfer_orderZJ_admissible
       ((Subgroup.map_eq_bot_iff_of_injective _ QG.subtype_injective).mp hbot)
   have hRchar : (orderZJ QG).Characteristic := primeComplementGrowth_order_zj_characteristic
   have hvR : v ∈ Subgroup.normalizer (R : Set G) :=
-    generatedPairGrowth_normalizer_le_characteristic_image QG (orderZJ QG) hRchar hvQ
+    normalizer_le_normalizer_characteristic_map QG (orderZJ QG) hRchar hvQ
   have hAR : A ≤ Subgroup.normalizer (R : Set G) :=
     hAQ.trans (Subgroup.le_normalizer.trans
-      (generatedPairGrowth_normalizer_le_characteristic_image QG (orderZJ QG) hRchar))
+      (normalizer_le_normalizer_characteristic_map QG (orderZJ QG) hRchar))
   have hKker : Nat.Coprime p (Nat.card K.subtype.ker) := by
     rw [MonoidHom.ker_eq_bot _ K.subtype_injective, Subgroup.card_bot]
     exact Nat.coprime_one_right p

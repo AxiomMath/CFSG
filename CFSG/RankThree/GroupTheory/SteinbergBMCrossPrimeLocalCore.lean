@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
 public import CFSG.Quasithin.SteinbergBMCenterlessComponentNormal
 public import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -28,7 +30,7 @@ theorem coprime_card_inSubgroup_pPrimeCore [Finite G] {r : ℕ} [Fact r.Prime] (
 
 theorem le_normalizer_inSubgroup_pPrimeCore (r : ℕ) (H : Subgroup G) :
     H ≤ normalizer ((CFSG.inSubgroup (CFSG.pPrimeCore r) H : Subgroup G) : Set G) :=
-  le_normalizer_of_forall_conj_mem fun k hk _ ⟨y, hy, hyx⟩ => hyx ▸
+  HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun k hk _ ⟨y, hy, hyx⟩ => hyx ▸
     ⟨⟨k, hk⟩ * y * ⟨k, hk⟩⁻¹, (CFSG.pPrimeCore_normal (p := r) (G := H)).conj_mem y hy _, rfl⟩
 
 theorem cross_prime_local_core_intersection [Finite G] {p r : ℕ} (hp : p.Prime) (hr : r.Prime)
@@ -69,7 +71,7 @@ theorem cross_prime_local_core_intersection [Finite G] {p r : ℕ} (hp : p.Prime
   have hVe' : ∀ v ∈ V, ∀ e ∈ E, v ∈ centralizer ({e} : Set G) := fun v hv e he =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hVC hv) e he).symm
   have hVX : V ≤ normalizer (X : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun v hv x hx => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun v hv x hx => ?_
     rw [hmemX] at hx ⊢
     intro e he he1
     exact (mem_normalizer_iff.mp (le_normalizer_inSubgroup_pPrimeCore r _ (hVe' v hv e he))
@@ -89,7 +91,7 @@ theorem cross_prime_local_core_intersection [Finite G] {p r : ℕ} (hp : p.Prime
   set R := CFSG.inSubgroup (CFSG.pCore r) N with hRdef
   have hR : IsPGroup r R := (CFSG.pCore_isPGroup (p := r) (G := N)).map N.subtype
   have hcent_le_N : centralizer ({v} : Set G) ≤ N := by
-    refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun c hc x hx => ?_
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
     have hcv : c * v = v * c := mem_centralizer_singleton_iff.mp hc
     have hcvk : c * v ^ k * c⁻¹ = v ^ k := by
@@ -99,7 +101,7 @@ theorem cross_prime_local_core_intersection [Finite G] {p r : ℕ} (hp : p.Prime
   have hEN : E ≤ N := fun e he =>
     hcent_le_N (mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hVC hv) e he))
   have hYN : Y ≤ N := inf_le_right.trans hcent_le_N
-  have hNR : N ≤ normalizer (R : Set G) := le_normalizer_inSubgroup_pCore r N
+  have hNR : N ≤ normalizer (R : Set G) := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore r N
   have hpR : ¬ p ∣ Nat.card R := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hR
     rw [hk]

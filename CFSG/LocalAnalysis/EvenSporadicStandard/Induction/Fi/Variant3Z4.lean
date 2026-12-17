@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.CxHyp12
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3EngB
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,26 +28,26 @@ theorem false_of_square_swap {X Kh J : Subgroup H} {t s : H} (hJ : IsCompIn J X)
   have hJt : IsCompIn (CFSG.conjugate J t) X := hJ.map_conj (X.inv_mem htX)
   have hJs : IsCompIn (CFSG.conjugate J s) X := hJ.map_conj (X.inv_mem hsX)
   have hcs : CFSG.conjugate Kh s = Kh :=
-    Solomon78.mem_normalizer_iff_map_conj_eq.1 (Subgroup.inv_mem _ hs)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.inv_mem _ hs)
   have hle : CFSG.conjugate J s ≤ J ⊔ CFSG.conjugate J t := by
     rw [← hKh, ← hcs]
     exact Subgroup.map_mono (hKh ▸ le_sup_left)
   have hss : CFSG.conjugate (CFSG.conjugate J s) s = CFSG.conjugate J t := by
-    rw [conjugate_conjugate', hst]
+    rw [GF2Type.CenterFour.cj_conj_conj, hst]
   rcases hJs.eq_or_eq_of_le_sup hJ hJt hle with h | h
   · apply hJne
     rw [← hss, h, h]
   · have h1 : CFSG.conjugate (CFSG.conjugate J t) s = CFSG.conjugate J t := by
       rw [← h, hss, h]
     have h2 : CFSG.conjugate (CFSG.conjugate J s) s⁻¹ = J := by
-      rw [conjugate_conjugate', mul_inv_cancel, CFSG.QuasithinUnique.BenderBranch.conjugate_one]
+      rw [GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
     apply hJne
     calc J = CFSG.conjugate (CFSG.conjugate J s) s⁻¹ := h2.symm
       _ = CFSG.conjugate (CFSG.conjugate J t) s⁻¹ := by rw [h]
       _ = CFSG.conjugate (CFSG.conjugate (CFSG.conjugate J t) s) s⁻¹ := by rw [h1]
-      _ = CFSG.conjugate (CFSG.conjugate J t) (s * s⁻¹) := by rw [conjugate_conjugate']
+      _ = CFSG.conjugate (CFSG.conjugate J t) (s * s⁻¹) := by rw [GF2Type.CenterFour.cj_conj_conj]
       _ = CFSG.conjugate J t := by
-        rw [mul_inv_cancel, CFSG.QuasithinUnique.BenderBranch.conjugate_one]
+        rw [mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
 
 theorem isCompIn_of_square_swap
     (hkp : CFSG.Assembly.KProper CFSG.Blueprint.Catalog H) (hZ : center H = ⊥) {u₀ t s : H}
@@ -64,7 +65,7 @@ theorem isCompIn_of_square_swap
   set Kh : Subgroup H := ⨆ g ∈ oddLayer X, CFSG.conjugate K₀ g with hKh
   have hK₀Kh : K₀ ≤ Kh :=
     le_iSup₂_of_le (f := fun g (_ : g ∈ oddLayer X) => CFSG.conjugate K₀ g) 1 (one_mem _)
-      (by rw [CFSG.QuasithinUnique.BenderBranch.conjugate_one])
+      (by rw [ComponentClassification.LiteratureLocal.conjugate_one'])
   have dich : (IsCompIn Kh X ∧ t ∈ normalizer (Kh : Set H)) ∨
       ∃ J, IsCompIn J X ∧ J ≠ CFSG.conjugate J t ∧ Kh = J ⊔ CFSG.conjugate J t := by
     rcases layer_dichotomy_of_quasisimple_Q hkp hZ htX ht2 hu₀ (B := K₀) hK₀X hK₀t hKq hnt with
@@ -73,7 +74,7 @@ theorem isCompIn_of_square_swap
     · exact Or.inr ⟨J, hB J hJ, hJne, hJeq⟩
   rcases dich with ⟨hAt, htn⟩ | ⟨J, hJ, hJne, hJeq⟩
   · have hct : CFSG.conjugate Kh t = Kh :=
-      Solomon78.mem_normalizer_iff_map_conj_eq.1 (Subgroup.inv_mem _ htn)
+      sz32b_mem_normalizer_iff_map.1 (Subgroup.inv_mem _ htn)
     exact h12 Kh hAt hK₀Kh hct ▸ hAt
   · exfalso
     have hsK₀ : s ∈ normalizer (K₀ : Set H) := by

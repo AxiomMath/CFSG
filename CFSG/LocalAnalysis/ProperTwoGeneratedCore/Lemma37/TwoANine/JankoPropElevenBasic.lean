@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropElevenA
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoStatementsSteps
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -47,9 +53,6 @@ theorem card_P₁ : Nat.card fr.P₁ = 3 := by
 theorem t_mul_t : fr.t * fr.t = 1 := by
   rw [← pow_two, ← fr.orderOf_t, pow_orderOf_eq_one]
 
-theorem z_mul_z (hz : orderOf z = 2) : z * z = 1 := by
-  rw [← pow_two, ← hz, pow_orderOf_eq_one]
-
 theorem t_comm_z : fr.t * z = z * fr.t := mem_centralizer_singleton_iff.mp fr.t_mem
 
 theorem t_conj_ℓ_sq : fr.t * fr.ℓ ^ 2 * fr.t⁻¹ = z * fr.ℓ ^ 2 := by
@@ -61,7 +64,7 @@ theorem t_conj_ℓ_sq : fr.t * fr.ℓ ^ 2 * fr.t⁻¹ = z * fr.ℓ ^ 2 := by
 theorem ℓ_sq_conj_t (hz : orderOf z = 2) : fr.ℓ ^ 2 * fr.t * (fr.ℓ ^ 2)⁻¹ = fr.t * z := by
   have h1 : fr.ℓ ^ 2 = fr.t⁻¹ * (z * fr.ℓ ^ 2) * fr.t := by
     rw [← t_conj_ℓ_sq]; group
-  have hz' : z⁻¹ = z := (eq_inv_of_mul_eq_one_left (z_mul_z hz)).symm
+  have hz' : z⁻¹ = z := (eq_inv_of_mul_eq_one_left (mul_self_eq_one_of_orderOf_eq_two hz)).symm
   calc fr.ℓ ^ 2 * fr.t * (fr.ℓ ^ 2)⁻¹ = fr.ℓ ^ 2 * fr.t * (fr.t⁻¹ * (z * fr.ℓ ^ 2) * fr.t)⁻¹ := by
         nth_rewrite 2 [h1]; rfl
     _ = z⁻¹ * fr.t := by group
@@ -93,7 +96,7 @@ theorem centralizer_P₁_le_normalizer_M :
 
 theorem t_mem_normalizer_P₁ (p7 : JankoProp7 fr) : fr.t ∈ normalizer (fr.P₁ : Set G) := by
   rw [p7.normalizer_P₁]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem centralizer_P₁_le_normalizer_P₁ :
     centralizer (fr.P₁ : Set G) ≤ normalizer (fr.P₁ : Set G) :=
@@ -101,7 +104,7 @@ theorem centralizer_P₁_le_normalizer_P₁ :
 
 theorem normalizer_P₁_le_normalizer_M [Finite G] :
     normalizer (fr.P₁ : Set G) ≤ normalizer (fr.M : Set G) := fun _ hg =>
-  mem_normalizer_oddCoreOf (mem_normalizer_centralizer hg)
+  mem_normalizer_oddCoreOf (mem_normalizer_centralizer_of_mem_normalizer hg)
 
 theorem E_inf_M (p10 : JankoProp10 fr) : fr.E ⊓ fr.M = fr.P₁ := by
   refine le_antisymm (fun x hx => ?_) (le_inf P₁_le_E p10.P₁_le_M)
@@ -112,7 +115,7 @@ theorem E_le_normalizer_M : fr.E ≤ normalizer (fr.M : Set G) :=
   E_le_centralizer_P₁.trans centralizer_P₁_le_normalizer_M
 
 theorem exists_mul_of_mem_N {x : G} (hx : x ∈ fr.N) : ∃ e ∈ fr.E, ∃ m ∈ fr.M, e * m = x :=
-  exists_mul_of_mem_sup E_le_normalizer_M hx
+  mem_sup_prod E_le_normalizer_M hx
 
 theorem E_le_N : fr.E ≤ fr.N := le_sup_left
 
@@ -122,7 +125,7 @@ theorem N_le_centralizer_P₁ : fr.N ≤ centralizer (fr.P₁ : Set G) :=
   sup_le E_le_centralizer_P₁ M_le_centralizer_P₁
 
 theorem card_N (p10 : JankoProp10 fr) : Nat.card fr.N = 3 ^ 7 := by
-  have h := card_sup_mul_card_inf (E_le_normalizer_M (fr := fr))
+  have h := nfCard_sup_mul_card_inf (E_le_normalizer_M (fr := fr))
   rw [E_inf_M p10, card_P₁, fr.card_E, p10.card_M] at h
   change Nat.card fr.N * 3 = 27 * 3 ^ 5 at h
   omega
@@ -154,7 +157,7 @@ theorem ℓ_mem_normalizer_M : fr.ℓ ∈ normalizer (fr.M : Set G) :=
 
 theorem mem_normalizer_N {g : G} (hE : g ∈ normalizer (fr.E : Set G))
     (hM : g ∈ normalizer (fr.M : Set G)) : g ∈ normalizer (fr.N : Set G) :=
-  mem_normalizer_sup hE hM
+  mem_normalizer_sup_of_mem hE hM
 
 theorem t_mem_normalizer_N [Finite G] (p7 : JankoProp7 fr) : fr.t ∈ normalizer (fr.N : Set G) :=
   mem_normalizer_N t_mem_normalizer_E (t_mem_normalizer_M p7)

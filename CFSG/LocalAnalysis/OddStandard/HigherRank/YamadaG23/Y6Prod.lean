@@ -3,6 +3,7 @@ module
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,24 +11,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Subgroup
 open scoped Pointwise
-
-private theorem card_eq_card_image_mul' {α β : Type*} [Finite α] (f : α → β) (S : Set β)
-    (hS : ∀ b, b ∈ S ↔ ∃ a, f a = b) (m : ℕ) (hm : ∀ b ∈ S, Nat.card {a // f a = b} = m) :
-    Nat.card α = Nat.card S * m := by
-  classical
-  have hfin : Finite S := by
-    have : S = Set.range f := Set.ext fun b => (hS b).trans Iff.rfl
-    rw [this]; exact (Set.finite_range f).to_subtype
-  have : Fintype S := Fintype.ofFinite S
-  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f)]
-  have e : (Σ b : β, {a // f a = b}) ≃ Σ b : S, {a // f a = b} :=
-    { toFun := fun p => ⟨⟨p.1, (hS _).2 ⟨p.2.1, p.2.2⟩⟩, p.2⟩
-      invFun := fun p => ⟨p.1, p.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  have hfin' : ∀ b : S, Finite {a // f a = b} := fun _ => inferInstance
-  rw [Nat.card_congr e, Nat.card_sigma, Finset.sum_congr rfl (fun (b : S) _ => hm b.1 b.2),
-    Finset.sum_const, Finset.card_univ, smul_eq_mul, Nat.card_eq_fintype_card]
 
 theorem y6_card_prodSet {G : Type} [Group G] [Finite G] {A V : Subgroup G} {S : Set G}
     (hSA : S ⊆ A) (hSZ : ∀ s ∈ S, ∀ w ∈ A ⊓ V, s * w ∈ S) :
@@ -78,7 +61,7 @@ theorem y6_card_prodSet {G : Type} [Group G] [Finite G] {A V : Subgroup G} {S : 
         calc (p.1.1.1⁻¹ * p₀.1.1) * p₀.2.1
             = (p.1.2.1 * p₀.2.1⁻¹) * p₀.2.1 := by rw [hmul p.2]
           _ = p.1.2.1 := by group
-  have hcard := card_eq_card_image_mul' F (Set.range F) (fun _ => Iff.rfl)
+  have hcard := card_eq_card_image_mul F (Set.range F) (fun _ => Iff.rfl)
     (Nat.card ↥(A ⊓ V)) hfib
   rw [Nat.card_prod ↥S ↥V] at hcard
   rw [hrange] at hcard

@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.S153OfourFacts
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -95,7 +96,7 @@ theorem not_stabilizes_coset (h : OfourStruct X L₁ L₂ t₀) {q : W → ZMod 
   have hmove₁ : s₁ x ≠ x := by
     intro he
     rw [hs₁x, hxe] at he
-    have := S1417.eq_of_mul_eq_of_inf_eq_bot h.inf hs₁x₁ hx₁ hx₂ hx₂ he
+    have := eq_of_mul_eq_mul h.inf hs₁x₁ hx₁ hx₂ hx₂ he
     rcases (hF.sylow.fix₁ x₁ hx₁).mp this.1 with h1 | h1
     · exact hx₁1 h1
     · exact hx₁a h1
@@ -107,7 +108,7 @@ theorem not_stabilizes_coset (h : OfourStruct X L₁ L₂ t₀) {q : W → ZMod 
         _ = x₁ * (a₁ * x₂) * a₂ := by rw [mul_comm x₂ a₁]
         _ = (x₁ * a₁) * (x₂ * a₂) := by group
     rw [e] at he
-    have := S1417.eq_of_mul_eq_of_inf_eq_bot h.inf hs₁x₁ ((commV L₁).mul_mem hx₁ ha₁) hx₂
+    have := eq_of_mul_eq_mul h.inf hs₁x₁ ((commV L₁).mul_mem hx₁ ha₁) hx₂
       ((commV L₂).mul_mem hx₂ ha₂) he
     have h3 : x₂ * a₂ = x₂ * 1 := by rw [mul_one]; exact this.2.symm
     exact ha₂1 (mul_left_cancel h3)

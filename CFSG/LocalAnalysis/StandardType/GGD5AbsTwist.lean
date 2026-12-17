@@ -8,10 +8,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module
 
-private lemma lup10ab_tw_C_cast (i j : Fin 5) :
-    (Int.cast (CartanMatrix.D 5 (lup10ab_tau i) (lup10ab_tau j)) : ZMod 3) = lup10fa_C i j := by
-  fin_cases i <;> fin_cases j <;> rfl
-
 private lemma lup10ab_tw_C_zero_or_two :
     ∀ a b : Fin 4, a ≠ b →
       lup10fa_C a.castSucc b.castSucc = 0 ∨ lup10fa_C a.castSucc b.castSucc = 2 := by
@@ -149,7 +145,8 @@ private theorem lup10ab_tw_frame {G : Type} [Group G] {Bs : Subgroup G} {x y : G
 
 theorem lup10ab_twist_form {G : Type} [Group G] {Bs : Subgroup G} {x y : G} {L H : Subgroup G}
     (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hV : Submodule.span (ZMod 3)
       (insert M.xV (Set.range fun i : {k // k ≠ M.a} => M.coroot i)) = ⊤)
     (hbas : M.toLin.Basis) (hx1 : x ≠ 1)
@@ -185,7 +182,7 @@ theorem lup10ab_twist_form {G : Type} [Group G] {Bs : Subgroup G} {x y : G} {L H
       ((M.cartan (f i) (f j) : ℤ) : ZMod 3) = lup10fa_C i.castSucc j.castSucc := by
     intro i j
     rw [hf i, hf j, hecart]
-    exact lup10ab_tw_C_cast i.castSucc j.castSucc
+    exact lup10fa_cartan_eq i.castSucc j.castSucc
   have hrel : ∀ i j : Fin 4,
       μ' i * lup10fa_C i.castSucc j.castSucc =
         μ' j * lup10fa_C (γ i).castSucc (γ j).castSucc := by

@@ -226,3 +226,107 @@ end CanonicalHypotheses
       F112List L1' L2' S ∧ F112Second L1' L2' S
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TwelveLe
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem orderOf_mk'_eq_three {M : Subgroup G} {b : G} (hbM : b ∈ M) (hb : orderOf b = 3) :
+    orderOf (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨b, hbM⟩) = 3 := by
+  have hd : orderOf (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨b, hbM⟩) ∣ 3 :=
+    (orderOf_map_dvd _ _).trans (by rw [Subgroup.orderOf_mk, hb])
+  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h1 | h3
+  · exfalso
+    rw [orderOf_eq_one_iff] at h1
+    obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥M))
+      ⟨_, (QuotientGroup.eq_one_iff _).mp h1⟩
+    have hk' : b ^ 2 ^ k = 1 := by
+      simpa using congrArg (fun x : ↥(CFSG.pCore 2 ↥M) => ((x : ↥M) : G)) hk
+    have h3 := orderOf_dvd_of_pow_eq_one hk'
+    rw [hb] at h3
+    exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
+  · exact h3
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TwelveLe
+
+namespace CFSG.Quasithin
+
+public theorem lred_pCore_two_eq_bot {X : Type} [Group X] [Finite X] (hperf : commutator X = ⊤)
+    (hs : IsSimpleGroup X) : CFSG.pCore 2 X = ⊥ := by
+  have : Nontrivial X := hs.toNontrivial
+  rcases hs.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 X) with h | h
+  · exact h
+  · exfalso
+    have hnil : Group.IsNilpotent ↥(CFSG.pCore 2 X) := CFSG.pCore_isNilpotent
+    rw [h] at hnil
+    have hX : Group.IsNilpotent X := Group.nilpotent_of_mulEquiv (Subgroup.topEquiv (G := X))
+    have hsolv : Group.IsSolvable X := inferInstance
+    have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial X
+    rw [hperf] at hlt
+    exact lt_irrefl _ hlt
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.VolI.E54
+
+public theorem _root_.CFSG.Quasithin.P1469Two.pCore_two_quotient_eq_bot' {H : Type*} [Group H] :
+    CFSG.pCore 2 (H ⧸ CFSG.pCore 2 H) = ⊥ := by
+  set Q := CFSG.pCore 2 H with hQ
+  set O := CFSG.pCore 2 (H ⧸ Q) with hO
+  set π := QuotientGroup.mk' Q with hπ
+  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Q
+  have hK : IsPGroup 2 ↥(O.comap π) := by
+    refine (CFSG.pCore_isPGroup (p := 2) (G := H ⧸ Q)).comap_of_ker_isPGroup π ?_
+    rw [hπ, QuotientGroup.ker_mk']
+    exact CFSG.pCore_isPGroup (p := 2) (G := H)
+  have hKn : (O.comap π).Normal := (inferInstance : O.Normal).comap π
+  have hKQ : O.comap π ≤ Q := le_sSup ⟨hKn, hK⟩
+  rw [eq_bot_iff]
+  calc O = (O.comap π).map π := (Subgroup.map_comap_eq_self_of_surjective hπs O).symm
+    _ ≤ Q.map π := Subgroup.map_mono hKQ
+    _ = ⊥ := QuotientGroup.map_mk'_self Q
+
+end CFSG.Quasithin.VolI.E54
+
+namespace CFSG.Quasithin.Stroth.Rq.Track
+
+public theorem isSimpleGroup_oTwoQuot_of_isL2Quot {f : ℕ} (hf : 2 ≤ f) {X : Type*}
+    [Group X] (h : IsL2Quot f X) : IsSimpleGroup X := by
+  obtain ⟨e⟩ := h
+  have hcard : 4 ≤ Nat.card (GaloisField 2 f) := by
+    rw [GaloisField.card 2 f (by omega)]
+    calc 4 = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
+  have : IsSimpleGroup
+      (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
+    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hcard
+  exact e.isSimpleGroup
+
+end CFSG.Quasithin.Stroth.Rq.Track
+
+namespace CFSG.Quasithin.H13.E54
+open CFSG.Open hiding StatedSL StatedSp
+open CFSG.Quasithin
+open scoped Pointwise
+variable {H : Type} [Group H]
+
+public theorem _root_.CFSG.GH74.QTGen4.pCore_two_quotient_eq_bot_1317 : CFSG.pCore 2 (H ⧸ CFSG.pCore 2 H) = ⊥ := by
+  set Q := CFSG.pCore 2 H with hQ
+  set O := CFSG.pCore 2 (H ⧸ Q) with hO
+  set π := QuotientGroup.mk' Q with hπ
+  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Q
+  have hK : IsPGroup 2 ↥(O.comap π) := by
+    refine (CFSG.pCore_isPGroup (p := 2) (G := H ⧸ Q)).comap_of_ker_isPGroup π ?_
+    rw [hπ, QuotientGroup.ker_mk']
+    exact CFSG.pCore_isPGroup (p := 2) (G := H)
+  have hKn : (O.comap π).Normal := (inferInstance : O.Normal).comap π
+  have hKQ : O.comap π ≤ Q := le_sSup ⟨hKn, hK⟩
+  rw [eq_bot_iff]
+  calc O = (O.comap π).map π := (Subgroup.map_comap_eq_self_of_surjective hπs O).symm
+    _ ≤ Q.map π := Subgroup.map_mono hKQ
+    _ = ⊥ := QuotientGroup.map_mk'_self Q
+
+end CFSG.Quasithin.H13.E54

@@ -1,11 +1,11 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZHolds
-public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6Two
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwContTwo
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6Reduction
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.RegularSolvable
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.KillsRootF4
+public import Certificates.Certificate14946
 
 public noncomputable section
 
@@ -33,7 +33,7 @@ theorem twE6HighInF4_plane_two {q : ℕ} {K : Type} [Field K] [Finite K] (σ : K
         (Subgroup.centralizer ({ι e} : Set (twistedE6RootGroup K σ)) :
           Set (twistedE6RootGroup K σ))) = ⊤ := by
   have hq2 : 2 ≤ q := by omega
-  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := exists_fixed_subfield q K σ hK hσ hq2
+  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.exists_fixed_subfield_of_sq q K σ hK hσ hq2
   obtain ⟨g₀, hg₀⟩ := tw_plane_contained_of_isoLift σ hfix hK hσ hkq hq E₀ hexp hcard hn hiso
   set ι : adjointGroup .F4 k →* twistedE6RootGroup K σ :=
     (phiG σ hfix).comp (e6FixedF4EquivAll k).symm.toMonoidHom with hιdef
@@ -54,7 +54,7 @@ theorem twE6HighInF4_plane_two {q : ℕ} {K : Type} [Field K] [Finite K] (σ : K
     rw [← h1, hE₃, h2, hcard]
   by_cases h2 : q = 2
   · subst h2
-    obtain ⟨e, he, he1, hcl⟩ := TwE6Two.twCloseAtTwo_holds K σ k hfix hK hσ hkq E₃ hexp₃ hcardE₃
+    obtain ⟨e, he, he1, hcl⟩ := CFSG.KC.F4PlanesTw.twCloseAtTwo_kernel K σ k hfix hK hσ hkq E₃ hexp₃ hcardE₃
     exact ⟨k, inferInstance, inferInstance, g₀, ι, E₃, hkq, hkchar, hι, hE₃, e, he, he1, hcl⟩
   · have hq5 : 3 ≤ q := by omega
     have hσk : ∀ c : K, σ c = c ^ Nat.card k := fun c => by rw [hkq]; exact hσ c
@@ -64,7 +64,7 @@ theorem twE6HighInF4_plane_two {q : ℕ} {K : Type} [Field K] [Finite K] (σ : K
       rw [hkchar]
       exact not_normalizesRIn_of_map hn g₀ ι E₃ hι hE₃
     obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag k TwClass.f4Six.w
-      (TwClass.w_theta TwClass.f4Six)
+      (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.f4Six)
     have hnd : ¬ 3 ∣ Nat.card k := by omega
     obtain ⟨ω, hω⟩ := exists_cube_root_langLevi k hnd D₁
     obtain ⟨z, hzbc, hz1, -, -⟩ := f4TwistedFrame_of k hq' h3 D₁ ω hω

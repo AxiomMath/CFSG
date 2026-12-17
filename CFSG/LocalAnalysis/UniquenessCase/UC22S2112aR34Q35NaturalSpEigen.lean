@@ -91,40 +91,6 @@ private lemma IsSigned.mul {K : Type} [Field K] {Γ : Type*} [Group Γ]
       _ = (τ * τ') • (Y * ((ρ u : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) * (ρ v : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K))) := by
             rw [Matrix.mul_assoc]
 
-private lemma exists_sign_first {K : Type} [Field K] {Γ : Type*} [Group Γ]
-    {ρ : Γ →* GL (Fin 2 ⊕ Fin 2) K} {N : Subgroup Γ} {x : Γ}
-    (hN : IsQuatType ρ N) (hx : x ∈ N) {a : Γ} (ha : a ∈ N) :
-    ∃ σ : K, (σ = 1 ∨ σ = -1) ∧
-      (ρ a : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
-          (ρ x : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
-        σ • ((ρ x : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
-          (ρ a : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) := by
-  rcases hN.comm_or_anticomm a ha x hx with hc | hanti
-  · refine ⟨1, Or.inl rfl, ?_⟩
-    rw [one_smul]
-    have h := congrArg (fun g : Γ => (ρ g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) hc
-    simpa [map_mul] using h
-  · refine ⟨-1, Or.inr rfl, ?_⟩
-    rw [neg_one_smul]
-    simpa [map_mul] using hanti
-
-private lemma exists_sign_second {K : Type} [Field K] {Γ : Type*} [Group Γ]
-    {ρ : Γ →* GL (Fin 2 ⊕ Fin 2) K} {N : Subgroup Γ} {y : Γ}
-    (hN : IsQuatType ρ N) (hy : y ∈ N) {a : Γ} (ha : a ∈ N) :
-    ∃ τ : K, (τ = 1 ∨ τ = -1) ∧
-      (ρ a : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
-          (ρ y : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
-        τ • ((ρ y : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
-          (ρ a : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) := by
-  rcases hN.comm_or_anticomm a ha y hy with hc | hanti
-  · refine ⟨1, Or.inl rfl, ?_⟩
-    rw [one_smul]
-    have h := congrArg (fun g : Γ => (ρ g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) hc
-    simpa [map_mul] using h
-  · refine ⟨-1, Or.inr rfl, ?_⟩
-    rw [neg_one_smul]
-    simpa [map_mul] using hanti
-
 private lemma anticomm_matrix {K : Type} [Field K] {Γ : Type*} [Group Γ]
     {ρ : Γ →* GL (Fin 2 ⊕ Fin 2) K} {N : Subgroup Γ}
     (hN : IsQuatType ρ N) {u v : Γ} (hu : u ∈ N) (hv : v ∈ N)
@@ -209,17 +175,17 @@ theorem sp_mem_scalars_of_commute {K : Type} [Field K] (hK : ringChar K ≠ 2) {
     rw [← Matrix.mul_assoc Y X Y, hYX, Matrix.mul_assoc X Y Y, hY2, Matrix.mul_one, hX2]
   have hYX2 : (Y * X) * (Y * X) = 1 := by rw [hYX, hXY2]
   let sx : N → K := fun a => Classical.choose (exists_sign_first (K := K) (Γ := Γ) (ρ := ρ) (N := N) (x := x) (a := (a : Γ)) hN hx a.2)
-  let sy : N → K := fun a => Classical.choose (exists_sign_second (K := K) (Γ := Γ) (ρ := ρ) (N := N) (y := y) (a := (a : Γ)) hN hy a.2)
+  let sy : N → K := fun a => Classical.choose (exists_sign_first (K := K) (Γ := Γ) (ρ := ρ) (N := N) (x := y) (a := (a : Γ)) hN hy a.2)
   have sx_spec : ∀ a : N, (ρ (a : Γ) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) * X =
       sx a • (X * (ρ (a : Γ) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) := fun a =>
     (Classical.choose_spec (exists_sign_first (K := K) (Γ := Γ) (ρ := ρ) (N := N) (x := x) (a := (a : Γ)) hN hx a.2)).2
   have sy_spec : ∀ a : N, (ρ (a : Γ) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) * Y =
       sy a • (Y * (ρ (a : Γ) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) := fun a =>
-    (Classical.choose_spec (exists_sign_second (K := K) (Γ := Γ) (ρ := ρ) (N := N) (y := y) (a := (a : Γ)) hN hy a.2)).2
+    (Classical.choose_spec (exists_sign_first (K := K) (Γ := Γ) (ρ := ρ) (N := N) (x := y) (a := (a : Γ)) hN hy a.2)).2
   have sx_pm : ∀ a : N, sx a = 1 ∨ sx a = -1 := fun a =>
     (Classical.choose_spec (exists_sign_first (K := K) (Γ := Γ) (ρ := ρ) (N := N) (x := x) (a := (a : Γ)) hN hx a.2)).1
   have sy_pm : ∀ a : N, sy a = 1 ∨ sy a = -1 := fun a =>
-    (Classical.choose_spec (exists_sign_second (K := K) (Γ := Γ) (ρ := ρ) (N := N) (y := y) (a := (a : Γ)) hN hy a.2)).1
+    (Classical.choose_spec (exists_sign_first (K := K) (Γ := Γ) (ρ := ρ) (N := N) (x := y) (a := (a : Γ)) hN hy a.2)).1
   have hMx : ∀ a : N, X * (ρ (a : Γ) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) ≠ 0 := by
     intro a h
     exact Units.ne_zero (ρ (a : Γ)) (eq_zero_of_mul_eq_zero_left hX2 h)

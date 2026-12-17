@@ -142,7 +142,7 @@ theorem eq_zero_of_fixed_of_sub {h : Matrix ι ι K} (hord : h ^ (Fintype.card K
       rw [add_smul, one_smul]
       abel
   have h1 := hk (Fintype.card K - 1)
-  rw [hord, one_mulVec, Nat.cast_sub Fintype.card_pos, FiniteField.cast_card_eq_zero,
+  rw [hord, one_mulVec, Nat.cast_sub Fintype.card_pos, Nat.cast_card_eq_zero,
     Nat.cast_one, zero_sub, neg_one_smul] at h1
   have h2 : -x = 0 := by
     have := congrArg (fun z => z - y) h1
@@ -177,7 +177,7 @@ theorem oInnerGL_injective : Function.Injective (oInnerGL (K := K) oe₂) := by
   simp only [coe_oInnerGL] at h1
   exact Units.ext (oblk_injective h1).2
 
-omit [Fintype K] [DecidableEq K] [CharP K 2] in
+omit [Fintype K] [DecidableEq K] [CharP K 2] [DecidableEq ι₂] in
 theorem eq_oblk_of_fix_preserve {M : Matrix ι₂ ι₂ K}
     (h3 : ∀ w : ι₃ → K, M *ᵥ oVec oe₂ w 0 = oVec oe₂ w 0)
     (h1 : ∀ (u : Fin 2 ⊕ Fin 2 → K) (a : ι₃), (M *ᵥ oVec oe₂ 0 u) (oe₂ (.inl a)) = 0) :
@@ -419,7 +419,7 @@ theorem exists_conj_eq_oY₂ {H : Subgroup (GL ι₂ K)} (hHΩ : H ≤ StatedOme
     exact ⟨fun hw => hw h (Subgroup.mem_zpowers h), mem_fixVec_zpowers⟩
   set C := fixVec H with hCdef
   set f : Module.End K (ι₂ → K) := Matrix.toLin' (h : Matrix ι₂ ι₂ K) with hfdef
-  have hfv : ∀ v, f v = (h : Matrix ι₂ ι₂ K) *ᵥ v := fun v => Matrix.toLin'_apply _ v
+  have hfv : ∀ v, f v = (h : Matrix ι₂ ι₂ K) *ᵥ v := fun v => Matrix.mulVecLin_apply _ v
   set S := LinearMap.range (f - 1) with hSdef
   have hSmem : ∀ y, (f - 1) y = (h : Matrix ι₂ ι₂ K) *ᵥ y - y := fun y => by
     rw [LinearMap.sub_apply, one_apply_eq_self, hfv]
@@ -547,7 +547,7 @@ theorem exists_conj_eq_oY₂ {H : Subgroup (GL ι₂ K)} (hHΩ : H ≤ StatedOme
       rw [coe_oInnerGL, hBA, Units.val_mul, coe_oRhoOneGL, coe_oRhoTwoGL, oblk_mul,
         Matrix.one_mul]
     rw [hX']
-    exact mul_mem (mem_sup_right ⟨B, rfl⟩) (mem_sup_left ⟨A, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_right ⟨B, rfl⟩) (Subgroup.mem_sup_left ⟨A, rfl⟩)
   have hPeq : P = oY₂ oe₂ := by
     refine Subgroup.eq_of_le_of_card_ge hPle ?_
     rw [← hcard, hP, Subgroup.card_map_of_injective (MulAut.conj G⁻¹).injective]

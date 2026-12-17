@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem522S331
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34BorelThree
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem516
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 namespace CFSG.Quasithin.H13
@@ -43,7 +45,7 @@ theorem card_B_eq_three_F4 (h510 : Stmt5_1_10_F4) : Nat.card B = 3 := by
   obtain ⟨y', hy'N, hy'3⟩ := exists_orderOf_eq_three_mem_normalizer h.l34 hS
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥K) y'
   have hyN : (y : G) ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro t ht
     set t' : ↥K := ⟨t, ht.2⟩ with ht'
     have hmem : π (y * t' * y⁻¹) ∈ ((T ⊓ K).subgroupOf K).map π := by

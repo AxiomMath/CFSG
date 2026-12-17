@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.FourPointPrincipalOrderScalar
 public import CFSG.CharacterTheory.Wreathed.PrincipalSectionColumns
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,7 +27,7 @@ theorem principal_character_one_on_odd_of_comm {C : Type} [Group C] [Fintype C]
       hprincipal N (Nat.coprime_two_left.mpr hN) hquotient).2.1 χ |>.mp hχ
   let : data.representation.IsIrreducible := hirr
   have hd := Representation.IsIrreducible.finrank_eq_one_of_isMulCommutative data.representation
-  rw [hchar, Function.comp_apply, CFSG.Semidihedral.Principal.hom_eq_one_of_odd_orderOf hquotient
+  rw [hchar, Function.comp_apply, hom_eq_one_of_odd_orderOf hquotient
     (QuotientGroup.mk' N) c hc]
   change data.representation.character 1 = 1
   rw [Representation.char_one, hd, Nat.cast_one]

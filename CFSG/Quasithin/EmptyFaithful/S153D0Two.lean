@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153Baum
 public import CFSG.Quasithin.EmptyFaithful.S153D0Model
 public import CFSG.Quasithin.EmptyFaithful.S153Plus
 public import CFSG.Quasithin.EmptyFaithful.S153YCases
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -135,7 +137,7 @@ theorem exists_starCoords (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
     have hgbar : convI hV ⟨g, hgN⟩ ∈ oTwoUpper (autI hV M) :=
       hYbar ▸ convI_mem_autI hV hgY hgN
     rw [← hP] at hgbar
-    obtain ⟨u, hu, v, hv, huv⟩ := exists_mul_of_mem_sup_of_commute hcommP hgbar
+    obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_comm hcommP hgbar
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
     have hBA : B ^ i * A ^ j ∈ Ys := Ys.mul_mem (Ys.zpow_mem hBY i) (Ys.zpow_mem hAY j)

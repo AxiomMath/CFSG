@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalNineWeak
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalNineConj
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -190,7 +191,7 @@ theorem part_three (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSix
     have hyoHg : y ^ (2 * t + 1) ∈ rightConjugate (Subgroup.normalizer (D : Set G)) g :=
       Subgroup.pow_mem _ hyHg _
     have hN := normalizes_conj_of_le h3 hin hC hΔ hr (i := a)
-      (Five.isPGroup_zpowers_of_pow hy2) (Subgroup.zpowers_le.mpr hyoA)
+      (HSFLit.Sec8.isPGroup_zpowers_of_pow hy2) (Subgroup.zpowers_le.mpr hyoA)
       (Subgroup.zpowers_le.mpr hyoHg) m (Subgroup.mem_zpowers _)
     rw [← preimage_conjFactors D Abar g m] at hN
     rw [(rightConjugate_eq_self_iff _ _).mpr hN] at hyo

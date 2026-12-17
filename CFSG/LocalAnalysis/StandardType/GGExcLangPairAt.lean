@@ -88,11 +88,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.K133H.G2Plane
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
@@ -105,7 +101,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10
 public import Certificates.Certificate11
@@ -120,6 +115,12 @@ public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -140,14 +141,6 @@ open CFSG.Open CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.HardMathSupport.So
     S.D.q = Nat.card K ∧ S.IsAlgebraic ∧
     (∃ S₀ : Sylow p S.Γ, (S₀ : Subgroup S.Γ) ≤ S.D.torus.subgroupOf S.Γ) ∧
     Nonempty (adjointGroup τ K ≃* S.Γ)
-
-private theorem not_dvd_div_small {p e : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) {D : List ℕ}
-    (h : ∀ d ∈ D, e ∣ d → d / e ∣ 120 ∧ d / e ≤ 10) : ∀ d ∈ D, e ∣ d → ¬ p ∣ d / e := by
-  intro d hd hed hpd
-  obtain ⟨h120, h10⟩ := h d hd hed
-  have hle : p ≤ 10 := (Nat.le_of_dvd (Nat.pos_of_dvd_of_pos h120 (by norm_num)) hpd).trans h10
-  have h' : p ∣ 120 := hpd.trans h120
-  interval_cases p <;> first | omega | (norm_num at hp)
 
 theorem sylowSetup_E7
     (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -295,29 +288,6 @@ theorem sylowSetup_E8
       (IsWeylMatrix.of_word Tag.E8 e8ThirtyWord) [30] e8Thirty_charpoly e8Thirty_pow he
       (not_dvd_of_blocks_small hp5 (by decide)) (not_dvd_div_of_12 hp hp5 (by decide))
       (by decide) (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K).1
-private theorem isPGroup_closure_pair {G : Type*} [Group G] {p : ℕ} {a b : G} (ha : a ^ p = 1)
-    (hb : b ^ p = 1) (hab : a * b = b * a) : IsPGroup p (Subgroup.closure {a, b}) := by
-  have hcomm : ({a, b} : Set G).Pairwise Commute := by
-    intro x hx y hy _
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact Commute.refl _
-    · exact hab
-    · exact hab.symm
-    · exact Commute.refl _
-  have := Subgroup.isMulCommutative_closure hcomm
-  have key : ∀ x ∈ Subgroup.closure ({a, b} : Set G), x ^ p = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx => rcases hx with rfl | rfl <;> assumption
-    | one => exact one_pow p
-    | mul x y hx hy ihx ihy =>
-      have hc : Commute x y := by
-        have := mul_comm' (⟨x, hx⟩ : Subgroup.closure ({a, b} : Set G)) ⟨y, hy⟩
-        exact congrArg Subtype.val this
-      rw [hc.mul_pow, ihx, ihy, one_mul]
-    | inv x hx ih => rw [inv_pow, ih, inv_one]
-  intro g
-  exact ⟨1, Subtype.ext (by rw [pow_one]; exact key g g.2)⟩
 
 theorem pair_of_sylowSetup
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} [Fact p.Prime]
@@ -327,7 +297,7 @@ theorem pair_of_sylowSetup
     ∃ e' : C ≃* S.Γ, ((e' a : ModGL τ L) ∈ S.D.torus) ∧ ((e' b : ModGL τ L) ∈ S.D.torus) := by
   obtain ⟨S₀, hS₀⟩ := hsyl
   have : Finite S.Γ := Finite.of_equiv C e.toEquiv
-  have hP := (isPGroup_closure_pair ha hb hab).map e.toMonoidHom
+  have hP := (RankThree.PartOne.SEITZX.isPGroup_closure_pair ha hb hab).map e.toMonoidHom
   obtain ⟨P, hP'⟩ := hP.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq S.Γ P S₀
   have mem : ∀ x : C, x ∈ Subgroup.closure ({a, b} : Set C) →
@@ -476,7 +446,7 @@ theorem langPairAt_E8_five
     rw [Nat.card_zpowers]; exact orderOf_le_of_pow_eq_one (by norm_num) hb
   have hcard : Nat.card A ≤ 25 :=
     (Subgroup.card_le_of_le hle).trans (hsup.trans (by nlinarith))
-  have hP : IsPGroup 5 A := isPGroup_closure_pair ha hb hab
+  have hP : IsPGroup 5 A := RankThree.PartOne.SEITZX.isPGroup_closure_pair ha hb hab
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hP
   have hk2 : k ≤ 2 := by
     by_contra h
@@ -528,7 +498,7 @@ theorem langPairAt_E8_five
     have hmon : MonomialToralAt Tag.E8 5 :=
       monomialToralAt_five_of_chainBlock (fun _ hγ => iform_self_E8 hγ) chainBlockToral_E8_four
     have hconj := exists_conj_torusGroup_of_pow_eq_one Nat.prime_five hmon hℓp
-      (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) huC hu5
+      (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) huC hu5
     obtain ⟨D, hΦ, hDq, hmem⟩ := exists_langDatum_of_toral_untw (f : ℕ) f.pos hpq hu5 hFix hconj
     refine langPairAt_of_datum 1 (Or.inr ⟨rfl, rfl⟩) Nat.prime_five le_rfl hpK hperf hFrL D hΦ
       (hDq.trans hqK.symm) 1 (fun y hy => ?_)
@@ -564,19 +534,6 @@ private theorem five_le_of_not_dvd {p q : ℕ} (hp : p.Prime) (hpq : ¬ p ∣ q)
   · omega
   · norm_num at hp
 
-private theorem orderOf_ne_one_two {p q : ℕ} (hp : p.Prime) (hq : 1 ≤ q) (h1 : ¬ p ∣ q - 1)
-    (h2 : ¬ p ∣ q + 1) : orderOf (q : ZMod p) ≠ 1 ∧ orderOf (q : ZMod p) ≠ 2 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hn1 : (q : ZMod p) ≠ 1 := fun h => h1 ((ZMod.natCast_eq_zero_iff _ p).1 (by
-    rw [Nat.cast_sub hq, Nat.cast_one, h, sub_self]))
-  refine ⟨fun h => hn1 (orderOf_eq_one_iff.1 h), fun h => ?_⟩
-  have hsq : (q : ZMod p) * (q : ZMod p) = 1 := by
-    rw [← sq, ← h, pow_orderOf_eq_one]
-  rcases mul_self_eq_one_iff.1 hsq with h' | h'
-  · exact hn1 h'
-  · exact h2 ((ZMod.natCast_eq_zero_iff _ p).1 (by
-      rw [Nat.cast_add, Nat.cast_one, h', neg_add_cancel]))
-
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL in
 theorem langPairAt_E7
     {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
@@ -588,7 +545,7 @@ theorem langPairAt_E7
   have hpC : p ∣ Nat.card (adjointGroup Tag.E7 K) :=
     orderOf_eq_prime ha ha1 ▸ orderOf_dvd_natCard a
   obtain ⟨d, hd, hed⟩ := exists_dvd_of_dvd_prod hp hpK _ (hpC.trans (card_adjointGroup_E7_dvd K))
-  obtain ⟨he1, he2⟩ := orderOf_ne_one_two hp Nat.card_pos hq1 hq2
+  obtain ⟨he1, he2⟩ := orderOf_ne_one_and_ne_two hp Nat.card_pos hq1 hq2
   have hex : ∃ d ∈ [18, 14, 12, 10, 8, 6, 2], orderOf ((Nat.card K : ℕ) : ZMod p) ∣ d :=
     ⟨d, hd, hed⟩
   have hle : orderOf ((Nat.card K : ℕ) : ZMod p) ≤ 18 := by
@@ -617,7 +574,7 @@ theorem langPairAt_E8
   have hpC : p ∣ Nat.card (adjointGroup Tag.E8 K) :=
     orderOf_eq_prime ha ha1 ▸ orderOf_dvd_natCard a
   obtain ⟨d, hd, hed⟩ := exists_dvd_of_dvd_prod hp hpK _ (hpC.trans (card_adjointGroup_E8_dvd K))
-  obtain ⟨he1, he2⟩ := orderOf_ne_one_two hp Nat.card_pos hq1 hq2
+  obtain ⟨he1, he2⟩ := orderOf_ne_one_and_ne_two hp Nat.card_pos hq1 hq2
   have hex : ∃ d ∈ [30, 24, 20, 18, 14, 12, 8, 2], orderOf ((Nat.card K : ℕ) : ZMod p) ∣ d :=
     ⟨d, hd, hed⟩
   have hle : orderOf ((Nat.card K : ℕ) : ZMod p) ≤ 30 := by

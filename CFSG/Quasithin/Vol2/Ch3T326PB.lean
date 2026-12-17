@@ -23,11 +23,11 @@ theorem sideHyps_of_nat (hA21 : AsA21SQTKSection)
       commV L ⊓ fixV Mp = ⊥ := by
   have hSide := sideHyp_of_nat hA21 hB42 h9 hS hVt hU hAC hAL hL3 hnat
   have hSide' := sideHyp_of_nat hA21 hB42 h9 hS.swapV (D321Base.swapV_fix hS.toD321Base hVt)
-    (D321Base.swapV_caseIIa hS.toD321Base hU) hAC (le_normalizer_Lt hS hAL)
+    (D321Base.swapV_caseIIa hS.toD321Base hU) hAC (D321Sit.le_normalizer_Lt hS hAL)
     (isPSL32_conjAutSub t hL3) (binaryNaturalSL_conj hS.toD321Base hnat)
   refine ⟨hSide, hSide', ?_⟩
   have hUU : commV L ⊓ commV (conjAutSub t L) ≤ fixV Mp := fun w hw => by
-    rw [hS.hMp, fixV_sup]
+    rw [hS.hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     exact ⟨hS.commV_Lt_le_fixV hVt hw.2, hS.commV_le_fixV hVt hw.1⟩
   have hA1 : A ≠ ⊥ := fun h => by
     have h1 := hS.rk_pos
@@ -54,6 +54,6 @@ theorem sideHyps_of_nat (hA21 : AsA21SQTKSection)
       rw [mul_assoc, haLt' c hc, ← mul_assoc, haL' b hb, mul_assoc]
     rwa [hAC] at hcMp
   exact commV_inf_fixV_eq_bot hS.exp hS.t_mem rfl hSide hSide' hUU hS.A_le hAL
-    (le_normalizer_Lt hS hAL) hS.elemAb.2 hS.elemAb.1 hA1 hAr hAC'
+    (D321Sit.le_normalizer_Lt hS hAL) hS.elemAb.2 hS.elemAb.1 hA1 hAr hAC'
 
 end CFSG.Quasithin.H13.T326

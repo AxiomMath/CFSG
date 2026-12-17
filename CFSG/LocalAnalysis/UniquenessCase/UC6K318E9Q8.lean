@@ -601,7 +601,7 @@ theorem false_of_e9q8 {F : Type*} [Field F] (h3 : (3 : F) ≠ 0) {d : ℕ} (hd :
       LinearMap.ker (Matrix.toLin' (((c : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) - 1))
     have hmemW : ∀ w, w ∈ W ↔ ((c : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) *ᵥ w = w := by
       intro w
-      simp only [W, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+      simp only [W, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
         sub_eq_zero]
     have hW : ∀ g : ↥J, ∀ w ∈ W,
         ((J.subtype g : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) *ᵥ w ∈ W := by
@@ -622,7 +622,8 @@ theorem false_of_e9q8 {F : Type*} [Field F] (h3 : (3 : F) ≠ 0) {d : ℕ} (hd :
       intro w
       have hw : w ∈ W := by rw [htop]; exact Submodule.mem_top
       rw [hmemW] at hw
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hw, Matrix.one_mulVec]
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+        hw, Matrix.one_mulVec]
 
 end Group
 

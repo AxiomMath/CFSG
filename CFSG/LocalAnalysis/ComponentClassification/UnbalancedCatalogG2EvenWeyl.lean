@@ -38,6 +38,8 @@ public import Certificates.Certificate59
 public import Certificates.Certificate68
 public import Certificates.Certificate72
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -216,7 +218,7 @@ theorem canonicalRep_conj [CharP K 2] (w : WeylGroup .G2) {α : Fin Tag.G2.rank 
     canonicalRep (coxeterSystem .G2) K w * X α x * (canonicalRep (coxeterSystem .G2) K w)⁻¹ =
       X (w • α) x := by
   obtain ⟨ε, hε, h⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w hα
-  rw [h, eq_one_of_mul_self_eq_one_two hε, one_mul]
+  rw [h, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε, one_mul]
 
 theorem longest_conj_neg [CharP K 2] {γ : Fin Tag.G2.rank → ℤ} (hγ : γ = g2r ∨ γ = g2a ∨
     γ = g2u ∨ γ = g2v ∨ γ = g2b ∨ γ = g2c) (x : K) :
@@ -290,5 +292,33 @@ theorem eq_one_of_mem_borel_of_mem_neg {g : ModGL .G2 K} (hg : g ∈ borelGroup 
   rwa [borelGroup_inf_negUnipotent, Subgroup.mem_bot] at h
 
 theorem posUnipotent_le_borelGroup : posUnipotent .G2 K ≤ borelGroup .G2 K := le_sup_right
+
+end CFSG.ComponentClassification.UnbalancedCatalog
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoExceptional
+open CFSG.Blueprint.Chevalley
+open CFSG.ComponentClassification.UnbalancedCatalog
+open CFSG.LieType.Chevalley (WeylGroup canonicalRep coxeterSystem simple torusGroup borelGroup)
+
+public theorem weyl_eq_of_smul
+    {w w' : WeylGroup .G2} (ha : w • g2a = w' • g2a)
+    (hr : w • g2r = w' • g2r) : w = w' := by
+  have h := eq_one_of_smul (w := w'⁻¹ * w) (by rw [mul_smul, ha, inv_smul_smul])
+    (by rw [mul_smul, hr, inv_smul_smul])
+  exact (inv_mul_eq_one.1 h).symm
+
+end CFSG.ComponentClassification.RankTwoExceptional
+
+namespace CFSG.ComponentClassification.UnbalancedCatalog
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem g2N_mem_borelGroup (A B C D E F : K) : g2N A B C D E F ∈ borelGroup .G2 K :=
+  posUnipotent_le_borelGroup (g2N_mem_posUnipotent A B C D E F)
 
 end CFSG.ComponentClassification.UnbalancedCatalog

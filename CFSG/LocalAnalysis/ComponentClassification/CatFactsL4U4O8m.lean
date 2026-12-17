@@ -54,10 +54,10 @@ theorem exists_scalar_E (c₀ : K) [Fact (¬ IsSquare c₀)] (δ : (extension c�
   have hMU : ∀ U : Matrix (Fin 4) (Fin 4) (extension c₀),
       U = OIL.mU1 ∨ U = OIL.mUw (δ : extension c₀) ∨ U = OIL.mL1 → M * U = U * M := by
     intro U hU
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro w
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       hMv, hMv, hf, hf]
     have h1 := hcomm U hU (χ.symm w)
     rw [LinearEquiv.apply_symm_apply] at h1

@@ -18,7 +18,7 @@ theorem s13_cost_inverted (hW : ∀ w : W, w * w = 1) {t : MulAut W} (ht : order
     rk ↥U = 2 * rk ↥(commSub U (Subgroup.zpowers t)) := by
   have hW2 : ∀ w : W, w ^ 2 = 1 := fun w => (sq w).trans (hW w)
   have hodd : Odd (Nat.card X) := by
-    rw [w16g_card_of_isElemAbelianOfRank hX]
+    rw [UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card hX]
     exact (hp.odd_of_ne_two hp2).pow
   obtain ⟨hsup, -⟩ := CFSG.Quasithin.coprime_decomp hodd hW2 hUX
   have hcomm : commSub U X = U := by simpa [hfix] using hsup

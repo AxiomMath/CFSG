@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.ThSchreier.NoTransvectionBase1
 
 public import CFSG.Sporadic.ThSchreier.AutCore
 public meta import CFSG.Sporadic.ThSchreier.Rigidity
@@ -14,6 +13,8 @@ public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import Certificates.Data.CFSGNative.Th.Certificate
 public import CFSG.Sporadic.Th.Max3.Data
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
 
 public section
 
@@ -21,11 +22,8 @@ namespace CFSG.Sporadic.ThSchreier
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Max3 CFSG.Certificates Equiv Equiv.Perm Matrix
 
-theorem dtCols_eq : posWord8 B1enc B2enc dtWord = dtCols :=
-  Certificates.certificate2314
-
 theorem mat8_dtCols : mat8 dtCols = posWord B1 B2 dtWord := by
-  rw [← dtCols_eq, mat8_posWord8, mat8_B1enc, mat8_B2enc]
+  rw [← CertificateChecks.Batch2314.dtCols_eq_0, mat8_posWord8, mat8_B1enc, mat8_B2enc]
 
 
 @[expose] def dtPerm : Perm (Fin 9) := Equiv.swap 0 1 * Equiv.swap 2 3
@@ -39,7 +37,7 @@ theorem cycleType_involution_alt9 {σ : Perm (Fin 9)} (hs : sign σ = 1) (h2 : �
   have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 :=
     Multiset.eq_replicate_card.2 htypes
   refine ⟨hrep, ?_⟩
-  have hsupport := σ.support.card_le_univ
+  have hsupport := σ.supportFinset.card_le_univ
   rw [← sum_cycleType, hrep, Multiset.sum_replicate, smul_eq_mul] at hsupport
   simp only [Fintype.card_fin] at hsupport
   have hsign := hs
@@ -80,8 +78,8 @@ theorem involution_conj_alt9 {σ : Perm (Fin 9)} (hs : sign σ = 1) (h2 : σ ^ 2
     (by decide)
   obtain ⟨hrepD, hcardD⟩ := cycleType_involution_alt9 (σ := dtPerm) (by decide) (by decide)
     (by decide)
-  have hsuppA : aPerm.support.card = 8 := by decide
-  have hsuppD : dtPerm.support.card = 4 := by decide
+  have hsuppA : aPerm.supportFinset.card = 8 := by decide
+  have hsuppD : dtPerm.supportFinset.card = 4 := by decide
   have hA4 : Multiset.card aPerm.cycleType = 4 := by
     have h := sum_cycleType aPerm
     rw [hrepA, Multiset.sum_replicate, smul_eq_mul, hsuppA] at h
@@ -97,8 +95,6 @@ theorem involution_conj_alt9 {σ : Perm (Fin 9)} (hs : sign σ = 1) (h2 : σ ^ 2
   · obtain ⟨π, hπ, he⟩ := exists_even_conj (τ := aPerm)
       (isConj_iff_cycleType_eq.2 (by rw [hrep, hrepA, h, hA4])) (by decide)
     exact ⟨π, hπ, Or.inl he⟩
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := ExtraspecialNF.zmod_two_cases c
 
 theorem exists_eq_one_of_ne_zero {ℓ : Fin 8 → ZMod 2} (hℓ : ℓ ≠ 0) : ∃ j, ℓ j = 1 := by
   by_contra h
@@ -133,14 +129,6 @@ theorem cols_eq_of_fix_kernel {X : Matrix (Fin 8) (Fin 8) (ZMod 2)} {ℓ : Fin 8
   · exact absurd (by rw [h0', zero_smul]) hw
   rw [h1, h1']
 
-theorem matrix_ext8 {A B : Matrix (Fin 8) (Fin 8) (ZMod 2)}
-    (h : ∀ v, A *ᵥ v = B *ᵥ v) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
-    exact h v)
-
-theorem zmod2_add_self (c : ZMod 2) : c + c = 0 := by revert c; decide
-
 theorem sq_eq_one_of_fix_kernel {X Y : Matrix (Fin 8) (Fin 8) (ZMod 2)} (hXY : X * Y = 1)
     {ℓ : Fin 8 → ZMod 2} (hℓ : ℓ ≠ 0) (h : ∀ v, ℓ ⬝ᵥ v = 0 → X *ᵥ v = v) : X * X = 1 := by
   obtain ⟨j₀, hj⟩ := exists_eq_one_of_ne_zero hℓ
@@ -156,17 +144,17 @@ theorem sq_eq_one_of_fix_kernel {X Y : Matrix (Fin 8) (Fin 8) (ZMod 2)} (hXY : X
       have hXd : X *ᵥ d = 0 := by
         rw [hX d, h1, one_smul]
         funext i
-        exact zmod2_add_self _
+        exact two_add_self _
       have hd' : d = 0 := by
         have e := congrArg (fun v => Y *ᵥ v) hXd
         simp only [Matrix.mulVec_mulVec, hYX, Matrix.one_mulVec, Matrix.mulVec_zero] at e
         exact e
       rw [hd', dotProduct_zero] at h1
       exact zero_ne_one h1
-  apply matrix_ext8
+  apply matrix_ext_mulVec
   intro v
   rw [← Matrix.mulVec_mulVec, hX (X *ᵥ v), hX v, dotProduct_add, dotProduct_smul, hd0,
-    smul_eq_mul, mul_zero, add_zero, add_assoc, ← add_smul, zmod2_add_self, zero_smul, add_zero,
+    smul_eq_mul, mul_zero, add_zero, add_assoc, ← add_smul, two_add_self, zero_smul, add_zero,
     Matrix.one_mulVec]
 
 theorem not_fix_kernel {X : Matrix (Fin 8) (Fin 8) (ZMod 2)} {u w : Fin 8 → ZMod 2}

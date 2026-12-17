@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4F
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SympL4Surv
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -39,7 +40,7 @@ theorem not_admAut_of_sl3 {k : Kind} {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 :
   intro hadm
   let ψ : SpecialLinearGroup (Fin 3) F →* ↥(fixSub u) := ρ.codRestrict _ hfix
   have hψ : Function.Injective ψ := fun a b h => hρ (congrArg Subtype.val h)
-  have hs := isSimpleGroup_projectiveSL3 F
+  have hs := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F
   have hperf := isPerfect_projectiveSL3 F
   have : Nontrivial (projectiveSL 3 F) := IsSimpleGroup.toNontrivial
   exact not_kindFactorAll hp2 (involved_qdSL_projectiveSL3 (p := p))

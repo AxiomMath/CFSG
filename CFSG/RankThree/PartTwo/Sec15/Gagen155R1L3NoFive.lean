@@ -28,7 +28,7 @@ theorem normalizer_le_normalizer_of_tau {Q : ∀ (X : Type) [Group X], Prop}
         Subgroup.zpowers (h * c * h⁻¹) := by
       rw [MonoidHom.map_zpowers]
       rfl
-    rw [← h1, CFSG.RankThree.PartTwo.Late.map_conj_eq_of_mem_normalizer hhn]
+    rw [← h1, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hhn]
   have hc' : Subgroup.zpowers (h * c * h⁻¹) ∈ omegaA A := by
     rw [τ.omega]
     exact Set.mem_singleton_iff.mpr hz
@@ -62,7 +62,7 @@ theorem not_case148Five_of_even (h135 : Item135) {P : ∀ (Y : Type) [Group Y], 
     hRA.trans (normalizer_le_normalizer_of_tau τ hQE9)
   have hL4 : L ∈ scriptY4 A (lB A) := by
     have hLc : L ∈ thetaComponentsAt 3 c := hD.mem_thetaComponentsAt
-    have hLtop : L ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one
+    have hLtop : L ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top
       τ.sec15.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hD.le_centralizer))
     have h3L : 3 ∣ Nat.card L := by
       obtain ⟨E, -, hE9⟩ := (hQE9 _ τ.q).2

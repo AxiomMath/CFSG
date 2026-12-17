@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.UnequalFullActionGeneratorBound
 public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsLiftSquare
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -157,7 +158,7 @@ theorem rank_two_large_exponent_four_generators {S : Type*} [Group S] [Finite S]
   have hkernel : quotient.ker = A.comap U.subtype := by
     rw [MonoidHom.ker_rangeRestrict]
     change (MulAut.conjNormal (H := A)).ker.comap U.subtype = _
-    rw [conjNormal_ker_eq_centralizer A, hselfCentralizing]
+    rw [ker_conjNormal A, hselfCentralizing]
   let B := quotient.ker
   let embedding : B →* A := {
     toFun b := ⟨b.val.val, hkernel.le b.property⟩

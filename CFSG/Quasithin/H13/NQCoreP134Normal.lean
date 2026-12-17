@@ -5,6 +5,14 @@ public import CFSG.Quasithin.H13.NQCoreP134Group
 import CFSG.Quasithin.Background.A3Structure36AQuasi
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.A3Structure36AQuasi
 
 public section
 
@@ -14,49 +22,17 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG
 open CFSG.QuasithinUnique.Vol2Native CFSG.Quasithin.Ch1Sec3
 open scoped commutatorElement
 
-theorem card_center_of_a36Common' {X : Type} [Group X] (hq : CFSG.IsQuasisimple X)
-    (h : A36Common X) :
-    Nat.card (Subgroup.center X) = 1 ∨ Nat.card (Subgroup.center X) = 3 := by
-  obtain ⟨-, -, hbr, -⟩ := id h
-  rcases hbr with ⟨hFF, -⟩ | ⟨hFZ, -, hc⟩
-  · exact absurd hFF (A36A.generalizedFitting_ne_fittingSubgroup hq (A37.fitting_le_center hq h))
-  · rwa [← hFZ]
-
 variable {Γ : Type} [Group Γ]
-
-theorem le_normalizer_inf' {N A B : Subgroup Γ} (hA : N ≤ Subgroup.normalizer (A : Set Γ))
-    (hB : N ≤ Subgroup.normalizer (B : Set Γ)) :
-    N ≤ Subgroup.normalizer ((A ⊓ B : Subgroup Γ) : Set Γ) :=
-  fun _ hn => Subgroup.inf_normalizer_le_normalizer_inf ⟨hA hn, hB hn⟩
-
-theorem card_inf_centralizer (L : Subgroup Γ) :
-    Nat.card (L ⊓ Subgroup.centralizer (L : Set Γ) : Subgroup Γ) =
-      Nat.card (Subgroup.center ↥L) := by
-  have hmap : (Subgroup.center ↥L).map L.subtype = L ⊓ Subgroup.centralizer (L : Set Γ) := by
-    ext x
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      refine ⟨z.2, Subgroup.mem_centralizer_iff.mpr fun l hl => ?_⟩
-      exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨l, hl⟩)
-    · rintro ⟨hxL, hxC⟩
-      refine ⟨⟨x, hxL⟩, Subgroup.mem_center_iff.mpr fun l => Subtype.ext ?_, rfl⟩
-      exact (Subgroup.mem_centralizer_iff.mp hxC) l l.2
-  rw [← hmap, Subgroup.card_map_of_injective L.subtype_injective]
-
-theorem le_normalizer_of_normal {K : Subgroup Γ} (hK : K.Normal) (M : Subgroup Γ) :
-    M ≤ Subgroup.normalizer (K : Set Γ) := by
-  rw [Subgroup.normalizer_eq_top_iff.mpr hK]
-  exact le_top
 
 theorem le_normalizer_commutator {P N : Subgroup Γ} (hNP : N ≤ Subgroup.normalizer (P : Set Γ)) :
     N ≤ Subgroup.normalizer ((⁅P, P⁆ : Subgroup Γ) : Set Γ) := by
   intro n hn
   have h : ⁅P, P⁆.map (MulAut.conj n).toMonoidHom = ⁅P, P⁆ := by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hNP hn)]
+    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' (hNP hn)]
   exact mem_normalizer_of_map_conj_le h.le (by
     have hi : ⁅P, P⁆.map (MulAut.conj n⁻¹).toMonoidHom = ⁅P, P⁆ := by
       rw [Subgroup.map_commutator,
-        map_conj_eq_of_mem_normalizer (Subgroup.inv_mem _ (hNP hn))]
+        map_conj_eq_of_mem_normalizer' (Subgroup.inv_mem _ (hNP hn))]
     exact hi.le)
 
 theorem inf_le_or_le_of_irreducible [Finite Γ] {p : ℕ} [hp : Fact p.Prime] {P N W : Subgroup Γ}
@@ -65,7 +41,7 @@ theorem inf_le_or_le_of_irreducible [Finite Γ] {p : ℕ} [hp : Fact p.Prime] {P
       U = ⁅P, P⁆ ∨ U = P)
     (hNW : N ≤ Subgroup.normalizer (W : Set Γ)) : P ⊓ W ≤ ⁅P, P⁆ ∨ P ≤ W := by
   have hΦ : frattiniIn P = ⁅P, P⁆ := frattiniIn_eq_commutator hPp hexp
-  have hcP : ⁅P, P⁆ ≤ P := commutator_le_left_of_le_normalizer Subgroup.le_normalizer
+  have hcP : ⁅P, P⁆ ≤ P := comm_le_of_le_normalizer Subgroup.le_normalizer
   have hN : N ≤ Subgroup.normalizer (((P ⊓ W) ⊔ ⁅P, P⁆ : Subgroup Γ) : Set Γ) := fun n hn =>
     Subgroup.inf_normalizer_le_normalizer_sup _ _
       ⟨le_normalizer_inf' hNP hNW hn, le_normalizer_commutator hNP hn⟩
@@ -126,7 +102,7 @@ theorem normal_case_odd (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat Γ) (hF
   have hinv := fun (W : Subgroup Γ) (hW : N ≤ Subgroup.normalizer (W : Set Γ)) =>
     inf_le_or_le_of_irreducible hPp hexp hNP hirr hW
   have hPD : P ≤ D := by
-    rcases hinv D (le_normalizer_of_normal hDn N) with h | h
+    rcases hinv D (sd_hBN hDn N) with h | h
     · exfalso
       obtain ⟨u, huP, hu⟩ := hF.outCyclic Γ L P p hp.out hp5 hyp hLn hL hPp
       have huP' : Subgroup.zpowers u ≤ P := Subgroup.zpowers_le.mpr huP
@@ -135,7 +111,7 @@ theorem normal_case_odd (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat Γ) (hF
         have hx' := hu hx
         rw [sup_comm] at hx'
         obtain ⟨d, hd, v, hv, rfl⟩ :=
-          (mem_sup_iff_of_le_normalizer (le_normalizer_of_normal hDn _)).1 hx'
+          (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (sd_hBN hDn _)).1 hx'
         have hvP : v ∈ P := huP' hv
         have hdP : d ∈ P := by
           have := P.mul_mem hx (P.inv_mem hvP)
@@ -152,12 +128,12 @@ theorem normal_case_odd (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat Γ) (hF
       omega
     · exact h
   have hPC : P ⊓ C ≤ ⁅P, P⁆ := by
-    rcases hinv C (le_normalizer_of_normal hCn N) with h | h
+    rcases hinv C (sd_hBN hCn N) with h | h
     · exact h
     · exact absurd h hLP
   have hZ : Nat.card (L ⊓ C : Subgroup Γ) = 1 ∨ Nat.card (L ⊓ C : Subgroup Γ) = 3 := by
-    rw [card_inf_centralizer]
-    exact card_center_of_a36Common' hL.1 (h36 L hLc).2.1
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer]
+    exact SBc13.card_center_of_quasisimple hL.1 (h36 L hLc).2.1
   have hPZ : P ⊓ (L ⊓ C) = ⊥ := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (hPp.to_le (inf_le_left : P ⊓ (L ⊓ C) ≤ P))
     have hdvd : Nat.card (P ⊓ (L ⊓ C) : Subgroup Γ) ∣ Nat.card (L ⊓ C : Subgroup Γ) :=
@@ -175,23 +151,23 @@ theorem normal_case_odd (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat Γ) (hF
         have := Nat.le_of_dvd (by norm_num) hpd
         omega
   have hPL : P ≤ L := by
-    rcases hinv L (le_normalizer_of_normal hLn N) with h | h
+    rcases hinv L (sd_hBN hLn N) with h | h
     swap
     · exact h
     exfalso
     by_cases hpC : p ∣ Nat.card C
     · by_cases hPC1 : P ⊓ C = ⊥
-      · exact false_of_normalizes' hrank hexp hc2 (le_normalizer_of_normal hCn P) hPC1 hpC
+      · exact false_of_normalizes' hrank hexp hc2 (sd_hBN hCn P) hPC1 hpC
       by_cases hPL1 : P ⊓ L = ⊥
       · by_cases hpL : p ∣ Nat.card L
-        · exact false_of_normalizes' hrank hexp hc2 (le_normalizer_of_normal hLn P) hPL1 hpL
+        · exact false_of_normalizes' hrank hexp hc2 (sd_hBN hLn P) hPL1 hpL
         · apply hLP
           intro x hx
           exact mem_of_mem_sup_of_coprime (M := L) (M' := C) le_rfl hpL (hPD hx) (hexp x hx)
       have hle : (P ⊓ L) ⊔ (P ⊓ C) ≤ ⁅P, P⁆ := sup_le h hPC
       have hnorm : P ⊓ C ≤ Subgroup.normalizer ((P ⊓ L : Subgroup Γ) : Set Γ) :=
         le_normalizer_inf' (inf_le_left.trans Subgroup.le_normalizer)
-          (inf_le_right.trans (P134.centralizer_le_normalizer_self L))
+          (inf_le_right.trans (centralizer_le_normalizer_set L))
       have hdisj : Disjoint (P ⊓ L) (P ⊓ C) := by
         rw [disjoint_iff]
         refine eq_bot_iff.mpr fun x hx => ?_

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.CTBlock
 public import CFSG.RankThree.Lattice.SteinbergBIE8OrderFiveMats
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -322,24 +323,6 @@ theorem e8Five_inf_eq_bot (δ : ℤ) (hδ : δ = 1 ∨ δ = -1) {L : Type} [Fiel
     exact Submodule.mem_top
   exact h1 ▸ Subgroup.one_mem _
 
-theorem card_sup_of_inf_eq_bot {G : Type*} [CommGroup G] {A B : Subgroup G} [Finite A] [Finite B]
-    (h : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  let φ : A × B →* G := MonoidHom.noncommCoprod A.subtype B.subtype fun _ _ => Commute.all _ _
-  have hinj : Function.Injective φ := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨x, y⟩ hxy
-    have hxy' : (x : G) * y = 1 := by simpa [φ] using hxy
-    have hx : (x : G) = (y : G)⁻¹ := eq_inv_of_mul_eq_one_left hxy'
-    have hmem : (x : G) ∈ A ⊓ B :=
-      ⟨x.2, by rw [hx]; exact B.inv_mem y.2⟩
-    rw [h, Subgroup.mem_bot] at hmem
-    have hy : (y : G) = 1 := inv_eq_one.1 (hx.symm.trans hmem)
-    exact Prod.ext (Subtype.ext hmem) (Subtype.ext hy)
-  have hrange : φ.range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofInjective φ hinj)).symm
-
 theorem e8Five_P_zero (δ : ℤ) (hδ : δ = 1 ∨ δ = -1) (x : Fin Tag.E8.rank → ℤ) :
     (Polynomial.aeval (e8FiveM δ) (e8FiveP δ)) *ᵥ x = 0 := by
   have hδ2 : δ * δ = 1 := by rcases hδ with rfl | rfl <;> norm_num
@@ -471,7 +454,7 @@ theorem e8Five_card_sup (δ : ℤ) (hδ : δ = 1 ∨ δ = -1) {L : Type} [Field 
   have : Finite ↥(fixedBlockTuples (e8FiveM δ) Fr
       (e8FiveCols 0 δ '' {i : Fin Tag.E8.rank | (i : ℕ) < 4})) :=
     Nat.finite_of_card_ne_zero (by rw [h0]; exact hne)
-  rw [card_sup_of_inf_eq_bot (e8Five_inf_eq_bot δ hδ Fr), h4, h0]
+  rw [card_sup_of_inf_eq_bot_E6 (e8Five_inf_eq_bot δ hδ Fr), h4, h0]
   exact (sq _).symm
 
 end CFSG.RankThree.PartOne.KE

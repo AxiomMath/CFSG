@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Opposite.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -153,7 +155,7 @@ theorem trichotomy [Finite G] (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
     rw [← hσc]
     exact (Commute.conj_iff σ).2 h
   have hocc : Odd (orderOf (c * c')) := by
-    rw [← orderOf_conj_eq σ, show σ * (c * c') * σ⁻¹ = (σ * c * σ⁻¹) * (σ * c' * σ⁻¹) by group,
+    rw [← Monster.GMS.orderOf_conj_aux σ, show σ * (c * c') * σ⁻¹ = (σ * c * σ⁻¹) * (σ * c' * σ⁻¹) by group,
       hσc]
     exact hoddc
   have hsq : c * c' = (c * u) ^ 2 := by rw [hc', huinv, pow_two]; group

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergCAG2ToralPrimePlane
 public import CFSG.LieType.Chevalley.G2ThreeAutomorphismNormalForm
 public import CFSG.LieType.Ree.FixedMonomialQuotient
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCalculus_2
 
 public noncomputable section
 
@@ -160,7 +161,7 @@ private theorem G2_three_eq_two_mul_of_fix_torusTorsion {f : ℕ} (hK : Nat.card
     · exact h
   have hφ2f : g2ExceptionalAut K ^ (2 * f) = 1 := g2ExceptionalAut_pow_two_mul_eq_one hK
   have hVC : ∀ z ∈ torusTorsion K p, z ∈ adjointGroup .G2 K := fun z hz =>
-    torusGroup_le_adjointGroup_G2 (torusTorsion_le_torusGroup p hz)
+    AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint (torusTorsion_le_torusGroup p hz)
   have hfix' : ∀ x : adjointGroup .G2 K, (x : ModGL .G2 K) ∈ torusTorsion K p →
       (y : ModGL .G2 K) * ((g2ExceptionalAut K ^ a) x :
         ModGL .G2 K) * (y : ModGL .G2 K)⁻¹ = x := fun x hx => by
@@ -262,7 +263,7 @@ private theorem G2_three_eq_two_mul_of_fix_torusTorsion {f : ℕ} (hK : Nat.card
     rw [pow_succ', MulAut.mul_apply, h2j', hA] at h1
     have h3 := (rootDiagUnit_eq_conj_canonicalRep_iff (τ := .G2) (K := K) _ _ w).1
       (by rw [hn]; exact h1) g2a
-    rw [rootChar_mulSingle_eq_zpow, rootChar_G2, g2PairTuple_ia, g2PairTuple_ir,
+    rw [rootChar_mulSingle_eq_zpow, PartOne.KFU.rootChar_g2, g2PairTuple_ia, g2PairTuple_ir,
       Pi.mulSingle_eq_of_ne (by decide), Pi.mulSingle_eq_same, one_pow, g2a_ia, g2a_ir, one_zpow,
       zpow_zero, mul_one, ← orderOf_dvd_iff_zpow_eq_one, hζ] at h3
     obtain ⟨h0, h2⟩ := G2_smul_g2a_ia_ne_zero w

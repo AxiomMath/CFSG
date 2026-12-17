@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S14W4LocInst
 public import CFSG.LargeExtraspecial.S14W4LocPlus
 public import CFSG.LargeExtraspecial.S14W4LocE8
 public import CFSG.LargeExtraspecial.S12InspUse
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,12 +37,12 @@ theorem false_of_minus [IsSimpleGroup G] (hM8 : W4Loc.WeaklyClosedE8Stmt)
 
 theorem not_omegaPlusEight [IsSimpleGroup G] (hNQ : NQIrredStmt) (hNQ6 : NQPlus6Stmt) :
     ¬ h.S₀.S12OmegaPlusEight := fun h8 =>
-  W4Loc.false_of_two_pow_dvd (fun P hP => h.card_le_of_isPGroup hNQ hNQ6 P hP)
+  false_of_two_pow_eight_dvd (fun P hP => h.card_le_of_isPGroup hNQ hNQ6 P hP)
     (W4Loc.two_pow_dvd_of_omegaPlusEight h.S₀ h8)
 
 theorem not_spSixSpin [IsSimpleGroup G] (hNQ : NQIrredStmt) (hNQ6 : NQPlus6Stmt)
     (g₀ : ↥(Mbar0 S)) : ¬ h.S₀.S12SpSixSpin g₀ := fun hSp =>
-  W4Loc.false_of_two_pow_dvd (fun P hP => h.card_le_of_isPGroup hNQ hNQ6 P hP)
+  false_of_two_pow_eight_dvd (fun P hP => h.card_le_of_isPGroup hNQ hNQ6 P hP)
     (W4Loc.two_pow_dvd_of_spSixSpin h.S₀ hSp)
 
 theorem false_of_noA2

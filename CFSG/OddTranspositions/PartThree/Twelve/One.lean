@@ -23,7 +23,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.CGT.T75E.Lemma26
 import CFSG.CGT.Timmesfeld75.Sec3TenCaseA
 import CFSG.CGT.Timmesfeld75.Sec4CaseIBasic

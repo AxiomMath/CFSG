@@ -2,7 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.BabyMonster.LatCheck
 public import CFSG.Certificates.Kernel.BabyMonster.Native.Dyadic
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Tactic.Finiteness.Attr
 public import Mathlib.Tactic.SetLike

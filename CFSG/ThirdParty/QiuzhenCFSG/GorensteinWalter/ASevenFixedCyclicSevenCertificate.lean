@@ -53,15 +53,15 @@ public theorem a7_fixed_cyclic_seven_certificate :
     have hcycle : sigma.IsCycle :=
       Equiv.Perm.isCycle_of_prime_order'' Nat.prime_seven (by
         simpa using hsigmaOrder)
-    have hsupp : sigma.support = Finset.univ := by
+    have hsupp : sigma.supportFinset = Finset.univ := by
       apply Finset.eq_univ_of_card
       rw [← hcycle.orderOf, hsigmaOrder]
       simp
     have h4move : sigma (4 : Fin 7) ≠ 4 := by
-      rw [← Equiv.Perm.mem_support, hsupp]
+      rw [← Equiv.Perm.mem_supportFinset_iff, hsupp]
       simp
     have h5move : sigma (5 : Fin 7) ≠ 5 := by
-      rw [← Equiv.Perm.mem_support, hsupp]
+      rw [← Equiv.Perm.mem_supportFinset_iff, hsupp]
       simp
     obtain ⟨k, hk⟩ := hcycle.exists_pow_eq h4move h5move
     have ht4 : (a7t : Equiv.Perm (Fin 7)) 4 = 4 := by decide

@@ -11,16 +11,9 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-omit [Finite Ω] in
-private theorem pQuotHom_injective {S : Subgroup Ω} (hcore : GLAPPrimeCore 3 ↥S = ⊥) :
-    Function.Injective (pQuotHom 3 S) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  show (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S)).ker = ⊥
-  rw [QuotientGroup.ker_mk', hcore]
-
 private theorem eq_one_of_mem_center {S : Subgroup Ω} {c : PQuot 3 S}
     (hc : c ∈ Subgroup.center (PQuot 3 S)) (hc2 : c * c = 1) : c = 1 := by
-  obtain ⟨k, hk⟩ := I2611.isPGroup_center_pQuot' Nat.prime_three S ⟨c, hc⟩
+  obtain ⟨k, hk⟩ := l227_isPGroup_center_pQuot Nat.prime_three S ⟨c, hc⟩
   have hck : c ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
   obtain ⟨m, hm⟩ : Odd (3 ^ k) := Odd.pow (by decide)
   rwa [hm, pow_succ, pow_mul, sq, hc2, one_pow, one_mul] at hck
@@ -51,7 +44,7 @@ theorem lift_fixed_involution {S B : Subgroup Ω} (hcore : GLAPPrimeCore 3 ↥S 
   have hss : pQuotHom 3 S (s * s) ∈ Subgroup.center (PQuot 3 S) := by
     have h1 : chevQuotHom 3 S 1 = chevQuotHom 3 S (s * s) := by rw [map_one, map_mul, hs, hv2]
     simpa using mem_center_of_chevQuotHom_eq h1
-  obtain ⟨k, hk⟩ := I2611.isPGroup_center_pQuot' Nat.prime_three S ⟨_, hss⟩
+  obtain ⟨k, hk⟩ := l227_isPGroup_center_pQuot Nat.prime_three S ⟨_, hss⟩
   have hk' : pQuotHom 3 S (s * s) ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
   set z : ↥S := s ^ 3 ^ k with hz
   have hz2 : z * z = 1 := hinj (by

@@ -6,6 +6,14 @@ import CFSG.Timmesfeld.Orders.Distinct
 import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.RankThree.PartTwo.Sec21.Item22Statements
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Open.PGLModelStated
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -43,7 +51,7 @@ theorem statedClassicalModel_projSU {m b : ℕ} (hm : 4 ≤ m) (hb : 1 ≤ b) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have e : StatedProj (StatedSU m (2 ^ b) (GaloisField 2 (2 * b))) ≃* projSU m 2 b :=
     (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSU m 2 b))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU m 2 b))
   refine ⟨⟨Nat.prime_two, hb, by omega, ?_⟩, GaloisField 2 (2 * b), inferInstance, inferInstance,
     ?_, ⟨e.symm⟩⟩
   · intro h
@@ -72,15 +80,10 @@ theorem ordTwistedA_three_eq {b : ℕ} (hb : 1 ≤ b) :
     exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hodd) |>.symm.symm
   rw [ordTwistedA, show Finset.Icc 2 (3 + 1) = {2, 3, 4} by rfl,
     Finset.prod_insert (by decide), Finset.prod_pair (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even hq (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_odd (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even hq (by decide), hg, Nat.div_one,
+    toNat_even hq (by decide),
+    toNat_odd (by decide),
+    toNat_even hq (by decide), hg, Nat.div_one,
     show 3 * (3 + 1) / 2 = 6 by rfl, mul_assoc ((2 ^ b) ^ 2 - 1)]
-
-theorem padicValNat_two_pow_mul_odd {k x : ℕ} (hx : Odd x) :
-    padicValNat 2 (2 ^ k * x) = k := by
-  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hx.pos.ne',
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero]
 
 theorem padicValNat_pow_two_pow_mul_odd {a k x : ℕ} (hx : Odd x) :
     padicValNat 2 ((2 ^ a) ^ k * x) = a * k := by
@@ -169,20 +172,13 @@ theorem not_mulEquiv_projSp_two_projSU_four {a b : ℕ} (ha : 2 ≤ a) (hb : 1 �
     positivity
   linarith
 
-theorem three_dvd_two_pow_sub_one {n : ℕ} (he : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨k, rfl⟩ := he
-  rw [← two_mul, pow_mul]
-  have h : (4 : ℕ) ^ k ≡ 1 ^ k [MOD 3] := Nat.ModEq.pow k (by decide)
-  rw [one_pow] at h
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).mp h.symm
-
 theorem not_isSimpleGroup_SL3 {n : ℕ} (hn : 0 < n) (he : Even n) : ¬ IsSimpleGroup (SL3 n) := by
   intro hs
   have hcard : Nat.card (Subgroup.center (SL3 n)) = 3 := by
     rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 3)).toEquiv,
-      Fintype.card_fin, CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd,
+      Fintype.card_fin, natCard_rootsOfUnity_eq_gcd,
       GaloisField.card 2 n hn.ne']
-    exact Nat.gcd_eq_right (three_dvd_two_pow_sub_one he)
+    exact Nat.gcd_eq_right (three_dvd_two_pow_sub_one_of_even he)
   rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center (SL3 n)) with h | h
   · rw [h, Subgroup.card_bot] at hcard
     omega
@@ -198,3 +194,20 @@ theorem not_isSimpleGroup_SL3 {n : ℕ} (hn : 0 < n) (he : Even n) : ¬ IsSimple
     simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply] at h00
 
 end CFSG.RankThree.PartTwo.Sec21
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item218Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open CFSG.Blueprint
+open CFSG.Assembly.RankThreeEven (projSU)
+
+public theorem padicValNat_card_projSU_four {n : ℕ} (hn : 1 ≤ n) :
+    padicValNat 2 (Nat.card (projSU 4 2 n)) = n * 6 := by
+  rw [card_projSU le_rfl hn, ordTwistedA_three_eq hn,
+    padicValNat_pow_two_pow_mul_odd (odd_ordTwistedA_three_part hn)]
+
+end CFSG.RankThree.PartTwo.Sec21.Item218Proof

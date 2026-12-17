@@ -9,12 +9,6 @@ namespace CFSG.StandardType
 open Module CFSG.Open
 
 
-private theorem l48dC_comm {G : Type*} [Group G] {E : Subgroup G} (hE : IsElemAbelian 3 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  have : IsMulCommutative E := hE.1
-  have h : (⟨a, ha⟩ : E) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := mul_comm' _ _
-  simpa using congrArg Subtype.val h
-
 private def l48dC_res {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V]
     {U : Submodule K V} (u : Module.End K V) (hu : ∀ v ∈ U, u v ∈ U) :
@@ -93,24 +87,13 @@ private def l48dC_fixVec {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*
       (h1.trans h2.symm)
     rwa [TwoThree.val_inv_apply_apply, TwoThree.val_inv_apply_apply] at hc
 
-private theorem l48dC_mem_fixSpace_zpowers {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*}
-    [AddCommGroup V] [Module K V] [FiniteDimensional K V] {G : Type*} [Group G]
-    (ρ : G →* (Module.End K V)ˣ) (g : G) (v : V) :
-    v ∈ SmallRule.fixSpaceOf ρ (Subgroup.zpowers g) ↔ (ρ g : Module.End K V) v = v := by
-  rw [SmallRule.mem_fixSpaceOf]
-  constructor
-  · intro h; exact h g (Subgroup.mem_zpowers g)
-  · intro h a ha
-    have hle : Subgroup.zpowers g ≤ l48dC_fixVec ρ v := Subgroup.zpowers_le.mpr h
-    exact (hle ha)
-
 private theorem l48dC_fixSpace_eq_ker {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {G : Type*} [Group G]
     (ρ : G →* (Module.End K V)ˣ) (g : G) :
     SmallRule.fixSpaceOf ρ (Subgroup.zpowers g) =
       LinearMap.ker ((ρ g : Module.End K V) - 1) := by
   ext v
-  rw [l48dC_mem_fixSpace_zpowers, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
+  rw [l48dA_mem_fix_iff, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero]
 
 private def l48dC_fixSub {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*} [AddCommGroup V]
@@ -191,12 +174,12 @@ theorem ggB2der_six_dim_fixer {K : Type*} [Field K] [CharP K 2] [Finite K] {V : 
   have hW0invW : ∀ a ∈ E, ∀ v ∈ W0, (ρ a : Module.End K V) v ∈ W0 := by
     intro a ha v hv
     rw [hW0def] at hv ⊢
-    exact hW0inv0 a (l48dC_comm hE ha hzE) v hv
+    exact hW0inv0 a (LocalAnalysis.GLTheoremA.d3f_commute hE ha hzE) v hv
   have hW1invW : ∀ a ∈ E, ∀ v ∈ W1, (ρ a : Module.End K V) v ∈ W1 := by
     intro a ha v hv
     rw [hW1def, hW0def] at hv
     rw [hW1def, hW0def]
-    exact hW1inv0 a (l48dC_comm hE ha hzE) v hv
+    exact hW1inv0 a (LocalAnalysis.GLTheoremA.d3f_commute hE ha hzE) v hv
   have hzfixW : ∀ v ∈ W1, (ρ z : Module.End K V) v = v → v = 0 := by
     intro v hv h
     rw [hW1def, hW0def] at hv
@@ -411,7 +394,7 @@ theorem ggB2der_six_dim_fixer {K : Type*} [Field K] [CharP K 2] [Finite K] {V : 
     obtain ⟨a, rfl⟩ := MonoidHom.mem_range.mp hx
     obtain ⟨b, rfl⟩ := MonoidHom.mem_range.mp hy
     have hab : a * b = b * a :=
-      Subtype.ext (l48dC_comm hE (hETmem.mp a.2).1 (hETmem.mp b.2).1)
+      Subtype.ext (LocalAnalysis.GLTheoremA.d3f_commute hE (hETmem.mp a.2).1 (hETmem.mp b.2).1)
     rw [← map_mul, ← map_mul, hab]
   have hXexp : ∀ x ∈ X, x ^ 3 = 1 := by
     intro x hx
@@ -484,7 +467,7 @@ theorem ggB2der_six_dim_fixer {K : Type*} [Field K] [CharP K 2] [Finite K] {V : 
     refine ⟨haE, ?_⟩
     intro v hv
     have hvC : v ∈ SmallRule.fixSpaceOf ρ (Subgroup.zpowers (e : G)) := by
-      rw [l48dC_mem_fixSpace_zpowers]
+      rw [l48dA_mem_fix_iff]
       exact (hK1mem.mp (hTE_le_W1 e.2)).2 v hv
     exact hafix v hvC
   have haET : a ∈ ET := by rw [← hK1eq]; exact haW1
@@ -498,7 +481,7 @@ theorem ggB2der_six_dim_fixer {K : Type*} [Field K] [CharP K 2] [Finite K] {V : 
       change (ρ (e : G) : Module.End K V) w.1 = w.1 at h
       exact h
     have hwC : w.1 ∈ SmallRule.fixSpaceOf ρ (Subgroup.zpowers (e : G)) := by
-      rw [l48dC_mem_fixSpace_zpowers]; exact hew
+      rw [l48dA_mem_fix_iff]; exact hew
     change (ρ a : Module.End K V) w.1 = w.1
     exact hafix w.1 hwC
   have hmem : ψ0 ⟨a, haET⟩ ∈ Subgroup.zpowers (ψ0 e) := hgend _ hx hfixW

@@ -84,7 +84,7 @@ theorem noPlane_of_collinearComm [Finite G] (hclass : ∃ d₀ : G, D = {g | IsC
           pow_orderOf_eq_one]) hne4
     · exact h
   have hfg : ¬ Commute f g := fun h => hne2 (by
-    have h' := (commute_iff_mul_sq_eq_one hf2 hg2).1 h
+    have h' := (commute_iff_sq_eq_one hf2 hg2).1 h
     rwa [pow_two] at h')
   have hcomm : ∀ a b : G, b * b = 1 → b * a * b = a → Commute a b := fun a b hb2 h => by
     show a * b = b * a

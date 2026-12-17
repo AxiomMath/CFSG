@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterRestBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -53,10 +54,10 @@ theorem outerRest_conj_mem_W (hc : U3C1OuterConf G L f t T R₂ D V k)
   have hle : V ⊔ zpowers t ≤ (V ⊔ zpowers t).comap (MulAut.conj n).toMonoidHom := by
     refine sup_le (fun r hr => ?_) (zpowers_le.mpr ?_)
     · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_left ((mem_normalizer_iff.mp hnV r).mp hr)
+      exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hnV r).mp hr)
     · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
         show n * t * n⁻¹ = (n * t * n⁻¹ * t⁻¹) * t by group]
-      exact mul_mem (mem_sup_left hσ) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left hσ) (Subgroup.mem_sup_right (mem_zpowers t))
   have := hle hx
   rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
 
@@ -99,7 +100,7 @@ theorem outerRest_mem_W (hc : U3C1OuterConf G L f t T R₂ D V k) (h : U3Start G
   rw [coe_mul_of_right_le_normalizer_left V (zpowers t)
     ((le_sup_right : zpowers t ≤ V ⊔ zpowers t).trans (hc.outerRest_W_le_normalizer_V h))] at hx'
   obtain ⟨r, hr, z, hz, rfl⟩ := Set.mem_mul.mp hx'
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+  rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
   · exact ⟨r, hr, Or.inl (mul_one r)⟩
   · exact ⟨r, hr, Or.inr rfl⟩
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Families
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -125,7 +126,7 @@ theorem inf_normalizer_eq_of_mem_conjSet {V W X C : Subgroup G} (hV : V ∈ conj
     X ⊓ normalizer (V : Set G) = C := by
   obtain ⟨q, hq, rfl⟩ := hV
   ext n
-  rw [mem_inf, ← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff,
+  rw [mem_inf, ← rightConjugate_normalizer, mem_rightConjugate_iff,
     (mem_normalizer_iff.mp (hXC hq) n), ← hC, mem_inf]
   constructor
   · rintro ⟨hn, hqn⟩
@@ -157,14 +158,14 @@ theorem sec2P_inf_normalizer_F_eq :
   have hSF := sec2S_le_normalizer h11 hE16 hF hL hodd
   refine le_antisymm (fun p hp => ?_)
     (le_inf (fun c hc => (mem_centralizerMod.mp hc).1) (le_sup_right.trans hSF))
-  have h1 : p ∈ (sec2P E ⊔ sec2S A R E F) ⊓ normalizer (F : Set G) := ⟨mem_sup_left hp.1, hp.2⟩
+  have h1 : p ∈ (sec2P E ⊔ sec2S A R E F) ⊓ normalizer (F : Set G) := ⟨Subgroup.mem_sup_left hp.1, hp.2⟩
   rw [hPN] at h1
   rw [← hSP]
   exact ⟨h1, hp.1⟩
 
 theorem sec2P_le_normalizer_centralizerMod :
     sec2P E ≤ normalizer (centralizerMod (sec2P E) (R ⊔ sec2Z A E F) (sec2Z A E F) : Set G) :=
-  fun q hq => Sec2.mem_normalizer_of_forall_conj_mem fun c hc => by
+  fun q hq => mem_normalizer_of_forall_conj_mem fun c hc => by
     obtain ⟨hD, T, hT⟩ := exists_pointsData h11 hE16 hF hL hodd
     have hCE := mem_of_mem_centralizer_of_frame hF hL hodd
     have h1 := (hD.sq_mem_and_commutator_mem hT hCE hq (mem_centralizerMod.mp hc).1).2
@@ -274,7 +275,7 @@ theorem inducesA5_sec2H {x : G} (hx : x ∈ sec2P F) (hxS : x ∉ sec2S A R E F)
       · rw [hV]
         exact Subtype.ext ((rightConjugate_eq_self_iff _ _).mpr (Sec2.sec2P_le E (inv_mem hp)))
   have hPC : ∀ p (hp : p ∈ sec2P E), p ∈ C → ψ ⟨p, hPH hp⟩ = 1 := fun p hp hpC =>
-    hS1 _ (mem_sup_right hpC)
+    hS1 _ (Subgroup.mem_sup_right hpC)
   have hF₀'N := sec2P_le_normalizer_sec2F0 h11 hE16 hF.symm hL hodd hh hhS'
   have hPF2 : ∀ y (hy : y ∈ sec2P F), ψ ⟨y, hPFH hy⟩ * ψ ⟨y, hPFH hy⟩ = 1 := fun y hy => by
     rw [← map_mul]
@@ -291,7 +292,7 @@ theorem inducesA5_sec2H {x : G} (hx : x ∈ sec2P F) (hxS : x ∉ sec2S A R E F)
       · rw [hV]
         exact Subtype.ext ((rightConjugate_eq_self_iff _ _).mpr (hF₀'N (inv_mem hy)))
   have hPFC : ∀ y (hy : y ∈ sec2P F), y ∈ C' → ψ ⟨y, hPFH hy⟩ = 1 := fun y hy hyC =>
-    hS1 _ (hSc ▸ (mem_sup_right hyC : y ∈ sec2S A R F E))
+    hS1 _ (hSc ▸ (Subgroup.mem_sup_right hyC : y ∈ sec2S A R F E))
   have hsignP : ∀ p (hp : p ∈ sec2P E), Equiv.Perm.sign (ψ ⟨p, hPH hp⟩) = 1 := fun p hp => by
     by_cases hpC : p ∈ C
     · rw [hPC p hp hpC, map_one]

@@ -579,7 +579,7 @@ theorem coeff_eq_one {c : Cl n} {X : Matrix (Fin (dimension n)) (Fin (dimension 
     simp only [AddSubmonoidClass.coe_finsetSum, AddSubgroup.coe_zsmul]
   have h2 := congrArg (fun x => (latticeBasis n).repr x r) hM
   simp only [map_sum, map_zsmul, Module.Basis.repr_self] at h2
-  rw [Finsupp.finsetSum_apply] at h2
+  rw [sum_apply] at h2
   simpa [Finsupp.single_apply] using h2
 
 noncomputable abbrev vac : Fin (dimension n) := (signSet n).symm ∅

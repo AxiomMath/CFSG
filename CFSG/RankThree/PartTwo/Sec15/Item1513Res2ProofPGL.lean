@@ -4,6 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1513StepsProofTransv
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProjFieldTwo
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
 import CFSG.RankThree.PartTwo.Sec15.KSL3TwoProofSub
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
 
 public section
 
@@ -56,56 +62,13 @@ section Hessian
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
 
-theorem exists_hessian (hK : PiField π p f K) (hq : ModThree π (p ^ f)) :
-    ∃ H : Subgroup (projImage (slPi π 3 (p ^ f) K)), CFSG.Assembly.IsElemAbelian 3 H ∧
-      Nat.card H = 9 := by
-  have hπ : π = false → UnitaryFieldData p f K := fun h => by subst h; exact hK.unitary
-  have hq' : π = false → ModThree false (p ^ f) := fun h => by subst h; exact hq
-  obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
-  have := hK.finite
-  have : Finite (ProjGenLinGroup (Fin 3) K) :=
-    Finite.of_surjective _ ProjGenLinGroup.mk_surjective
-  set M := projImage (slPi π 3 (p ^ f) K) with hM
-  set d : M := ⟨ProjGenLinGroup.mk (diagTau hτ),
-    Subgroup.mem_map_of_mem _ (diagTau_mem_slPi hπ hq' hτ)⟩ with hd
-  set c : M := ⟨ProjGenLinGroup.mk cycThree,
-    Subgroup.mem_map_of_mem _ (cycThree_mem_slPi hπ)⟩ with hc
-  have hd3 : d ^ 3 = 1 := Subtype.ext (by
-    rw [Subgroup.coe_pow, hd, ← map_pow, diagTau_pow_three hτ, map_one, Subgroup.coe_one])
-  have hc3 : c ^ 3 = 1 := Subtype.ext (by
-    rw [Subgroup.coe_pow, hc, ← map_pow, cycThree_pow_three, map_one, Subgroup.coe_one])
-  have hd1 : d ≠ 1 := fun h =>
-    Sec13.Item138Proof.mk_diagTau_ne_one hτ hτ1 (congrArg Subtype.val h)
-  have hdo : orderOf d = 3 := orderOf_eq_prime hd3 hd1
-  have hdc : d * c = c * d := Subtype.ext (mk_diagTau_cycThree hτ)
-  have hcd : c ∉ Subgroup.zpowers d := by
-    rintro ⟨k, hk⟩
-    have hk' : ProjGenLinGroup.mk (diagTau hτ) ^ k = ProjGenLinGroup.mk cycThree := by
-      have := congrArg Subtype.val hk
-      simpa [hd, hc] using this
-    have R3 := mk_phase_diagTau hτ
-    have R4 := mk_phase_cycThree hτ
-    set T := ProjGenLinGroup.mk (phaseGL hτ)
-    set D := ProjGenLinGroup.mk (diagTau hτ)
-    set C := ProjGenLinGroup.mk (cycThree : GL (Fin 3) K)
-    have hTk : T * D ^ k * T⁻¹ = D ^ k := by
-      rw [← conj_zpow, R3]
-    rw [hk'] at hTk
-    rw [hTk] at R4
-    apply Sec13.Item138Proof.mk_diagTau_ne_one hτ hτ1
-    calc D = D * C * C⁻¹ := by group
-      _ = 1 := by rw [← R4, mul_inv_cancel]
-  refine ⟨Subgroup.zpowers d ⊔ Subgroup.zpowers c,
-    Sec13.isElemAbelian_zpowers_sup hd3 hc3 hdc, ?_⟩
-  exact card_zpowers_sup_zpowers hc3 hdo hcd hdc.symm
-
 theorem pow_three_eq_one_of_mem_projImage (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (h9 : ¬ (p ^ f % 9 = 1 ∨ p ^ f % 9 = 8)) {x : ProjGenLinGroup (Fin 3) K}
     (hx : x ∈ projImage (slPi π 3 (p ^ f) K)) {v : ℕ} (hxv : x ^ 3 ^ v = 1) : x ^ 3 = 1 := by
   have := hK.finite
   have : Finite (ProjGenLinGroup (Fin 3) K) :=
     Finite.of_surjective _ ProjGenLinGroup.mk_surjective
-  obtain ⟨H, hH, hH9⟩ := exists_hessian hK hq
+  obtain ⟨H, hH, hH9⟩ := Sec13.exists_elemAbelian_nine_projImage_slPi hK hq
   have h27 := KSL3Two.not_dvd_card_projImage hK hq h9
   have h := pow_three_eq_one_of_not_dvd h27 hH hH9 (x := ⟨x, hx⟩) (v := v)
     (Subtype.ext (by simpa using hxv))
@@ -117,21 +80,13 @@ section Frame
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
 
-theorem scalar_mul_comm (u : Kˣ) (A : GL (Fin 3) K) :
-    GeneralLinearGroup.scalar (Fin 3) u * A = A * GeneralLinearGroup.scalar (Fin 3) u :=
-  (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar u A).eq.symm
-
 theorem conj_scalar_mul (x : GL (Fin 3) K) (u : Kˣ) (A : GL (Fin 3) K) :
     x * (GeneralLinearGroup.scalar (Fin 3) u * A) * x⁻¹ =
       GeneralLinearGroup.scalar (Fin 3) u * (x * A * x⁻¹) := by
   calc x * (GeneralLinearGroup.scalar (Fin 3) u * A) * x⁻¹
       = (x * GeneralLinearGroup.scalar (Fin 3) u) * A * x⁻¹ := by group
-    _ = (GeneralLinearGroup.scalar (Fin 3) u * x) * A * x⁻¹ := by rw [scalar_mul_comm u x]
+    _ = (GeneralLinearGroup.scalar (Fin 3) u * x) * A * x⁻¹ := by rw [km4_scalar_comm u x]
     _ = GeneralLinearGroup.scalar (Fin 3) u * (x * A * x⁻¹) := by group
-
-theorem inv_mul_scalar_mul (x : GL (Fin 3) K) (u : Kˣ) :
-    x⁻¹ * GeneralLinearGroup.scalar (Fin 3) u * x = GeneralLinearGroup.scalar (Fin 3) u := by
-  rw [mul_assoc, scalar_mul_comm u x, ← mul_assoc, inv_mul_cancel, one_mul]
 
 theorem conj_back_of_eq (g c a : GL (Fin 3) K) (u : Kˣ)
     (hu : g * c * g⁻¹ * a * (g * c * g⁻¹)⁻¹ * GeneralLinearGroup.scalar (Fin 3) u = a) :
@@ -164,12 +119,6 @@ theorem diagUnits_eq_scalar_mul (s t : Kˣ) :
   funext i
   fin_cases i <;> simp
   field_simp
-
-theorem det_conj_eq (g a : GL (Fin 3) K) :
-    ((g * a * g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (a : Matrix (Fin 3) (Fin 3) K).det := by
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, mul_comm, ← mul_assoc,
-    ← Matrix.det_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.det_one, one_mul]
 
 theorem exists_of_frame (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     {E : Subgroup (ProjGenLinGroup (Fin 3) K)} (hEP : E ≤ projImage (glPi π 3 (p ^ f) K))
@@ -219,7 +168,7 @@ theorem exists_of_frame (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     rw [hσ, det_conj_eq]
     exact hcS'.2
   refine ⟨ProjGenLinGroup.mk σ, Subgroup.mem_map_of_mem _ hσS, ?_, ?_, ?_⟩
-  · rw [← map_pow, hσ, conj_pow, hc₀, cycThree_pow_three, mul_one, mul_inv_cancel, map_one]
+  · rw [← map_pow, hσ, conj_pow, hc₀, Sec13.RonanItem137PGL.cycThree_cube, mul_one, mul_inv_cancel, map_one]
   · refine Subgroup.mem_normalizer_fintype fun e he => ?_
     obtain ⟨y, hy, rfl⟩ := hEP he
     have hyD : y ∈ D := (hmemD y).mpr ⟨he, hy⟩
@@ -280,18 +229,6 @@ section HeisMatrices
 
 variable {K : Type} [Field K]
 
-theorem eq_tau_or_sq {τ c : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (hc : c ^ 3 = 1) (hc1 : c ≠ 1) :
-    c = τ ∨ c = τ ^ 2 := by
-  have hs : 1 + τ + τ ^ 2 = 0 := by
-    have h : (τ - 1) * (1 + τ + τ ^ 2) = 0 := by linear_combination hτ
-    exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hτ1)
-  have h : (c - 1) * ((c - τ) * (c - τ ^ 2)) = 0 := by
-    linear_combination hc - c ^ 2 * hs + c * hτ + c * hs - hτ
-  have h' : (c - τ) * (c - τ ^ 2) = 0 := (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hc1)
-  rcases mul_eq_zero.mp h' with h1 | h1
-  · exact Or.inl (sub_eq_zero.mp h1)
-  · exact Or.inr (sub_eq_zero.mp h1)
-
 theorem entry_aux {a di dj si sj δi ζ : K} (h : di ≠ ζ * dj ∨ si = δi * sj)
     (hrel : di * a = ζ * (a * dj)) : si * a = δi * a * sj := by
   rcases h with h | h
@@ -341,11 +278,6 @@ theorem diag_mul_of_rel {d s δ : Fin 3 → K} {ζ : K} {Y : Matrix (Fin 3) (Fin
   have hij := congrFun (congrFun hrel i) j
   simp only [diagonal_mul, mul_diagonal, Matrix.smul_apply, smul_eq_mul] at hij ⊢
   exact entry_aux (hc i j) hij
-
-theorem vec_diagTau_eq (τ : K) : (![τ, τ ^ 2, 1] : Fin 3 → K) = fun i => τ ^ ((![1, 2, 0] :
-    Fin 3 → ℕ) i) := by
-  funext i
-  fin_cases i <;> simp
 
 theorem vec_phase_eq (τ : K) : (![1, τ, 1] : Fin 3 → K) = fun i => τ ^ ((![0, 1, 0] :
     Fin 3 → ℕ) i) := by
@@ -512,7 +444,7 @@ theorem map_pglEquivQuot_facts {E : Subgroup (ProjGenLinGroup (Fin 3) K)}
     (∀ x ∈ E.map (pglEquivQuot K).toMonoidHom, ∀ y ∈ E.map (pglEquivQuot K).toMonoidHom,
       x * y = y * x) ∧ (∀ x ∈ E.map (pglEquivQuot K).toMonoidHom, x ^ 3 = 1) ∧
       Nat.card (E.map (pglEquivQuot K).toMonoidHom) = Nat.card E := by
-  have hE' := Sec13.isElemAbelian_map hE (pglEquivQuot K).toMonoidHom
+  have hE' := Quasithin.H.ZTrans.isElemAbelian_map_hom hE (pglEquivQuot K).toMonoidHom
   refine ⟨fun x hx y hy => congrArg Subtype.val (hE'.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩),
     hE'.2, Subgroup.card_map_of_injective (pglEquivQuot K).injective⟩
 
@@ -523,22 +455,12 @@ theorem card_le_nine_pgl (h3 : (3 : K) ≠ 0) {τ : K} (hτ : τ ^ 3 = 1) (hτ1 
   rw [← hcard]
   exact card_le_nine_of_comm h3 hτ hτ1 _ hc he
 
-theorem exists_scalar_of_mk_comm {y y' : GL (Fin 3) K}
-    (h : ProjGenLinGroup.mk y * ProjGenLinGroup.mk y' =
-      ProjGenLinGroup.mk y' * ProjGenLinGroup.mk y) :
-    ∃ c : Kˣ, y * y' * y⁻¹ = GeneralLinearGroup.scalar (Fin 3) c * y' := by
-  have h1 : y * y' * y⁻¹ * y'⁻¹ ∈ StatedScalars (Fin 3) K := by
-    rw [← mk_eq_one_iff_mem_statedScalars, map_mul, map_mul, map_mul, map_inv, map_inv, h]
-    group
-  obtain ⟨c, hc⟩ := h1
-  exact ⟨c, by rw [hc, inv_mul_cancel_right]⟩
-
 theorem mk_ne_one_of_heis {y y' : GL (Fin 3) K} {ζ : Kˣ} (hζ1 : ζ ≠ 1)
     (hζ : y * y' * y⁻¹ = GeneralLinearGroup.scalar (Fin 3) ζ * y') :
     ProjGenLinGroup.mk y ≠ 1 := by
   intro h
   obtain ⟨u, hu⟩ := mk_eq_one_iff_mem_statedScalars.mp h
-  rw [← hu, scalar_mul_comm, mul_inv_cancel_right] at hζ
+  rw [← hu, km4_scalar_comm, mul_inv_cancel_right] at hζ
   apply hζ1
   have h2 : GeneralLinearGroup.scalar (Fin 3) ζ = 1 := by
     calc GeneralLinearGroup.scalar (Fin 3) ζ = GeneralLinearGroup.scalar (Fin 3) ζ * y' * y'⁻¹ := by
@@ -558,7 +480,7 @@ theorem mk_not_mem_zpowers_of_heis {y y' : GL (Fin 3) K} {ζ : Kˣ} (hζ1 : ζ �
   rw [← hu] at hζ
   have hc : y * (y ^ k * GeneralLinearGroup.scalar (Fin 3) u) * y⁻¹ =
       y ^ k * GeneralLinearGroup.scalar (Fin 3) u := by
-    rw [← scalar_mul_comm, conj_scalar_mul, show y * y ^ k * y⁻¹ = y ^ k by group]
+    rw [← km4_scalar_comm, conj_scalar_mul, show y * y ^ k * y⁻¹ = y ^ k by group]
   rw [hc] at hζ
   have h2 : GeneralLinearGroup.scalar (Fin 3) ζ = 1 := by
     calc GeneralLinearGroup.scalar (Fin 3) ζ =
@@ -646,8 +568,8 @@ theorem exists_partner (h3 : (3 : K) ≠ 0) {E : Subgroup (ProjGenLinGroup (Fin 
       l * y * l⁻¹ = GeneralLinearGroup.scalar (Fin 3) ζ' * y := by
   have hc : ∀ {a b : ProjGenLinGroup (Fin 3) K}, a ∈ E → b ∈ E → a * b = b * a :=
     fun ha hb => congrArg Subtype.val (hE.1.is_comm.comm ⟨_, ha⟩ ⟨_, hb⟩)
-  obtain ⟨c₁, hc₁⟩ := exists_scalar_of_mk_comm (hc hlE h₁)
-  obtain ⟨c₂, hc₂⟩ := exists_scalar_of_mk_comm (hc hlE h₂)
+  obtain ⟨c₁, hc₁⟩ := exists_conj_of_mk_comm (hc hlE h₁)
+  obtain ⟨c₂, hc₂⟩ := exists_conj_of_mk_comm (hc hlE h₂)
   by_cases h1 : c₁ = 1
   · by_cases h2 : c₂ = 1
     · exfalso
@@ -690,7 +612,7 @@ theorem exists_of_heis (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   have hrelX : X * y * X⁻¹ = GeneralLinearGroup.scalar (Fin 3) ζ' * y := by
     calc X * y * X⁻¹ = l * (GeneralLinearGroup.scalar (Fin 3) ν * y *
           (GeneralLinearGroup.scalar (Fin 3) ν)⁻¹) * l⁻¹ := by rw [hX]; group
-      _ = l * y * l⁻¹ := by rw [scalar_mul_comm ν y, mul_inv_cancel_right]
+      _ = l * y * l⁻¹ := by rw [km4_scalar_comm ν y, mul_inv_cancel_right]
       _ = GeneralLinearGroup.scalar (Fin 3) ζ' * y := hrel
   have hmkX : ProjGenLinGroup.mk X = ProjGenLinGroup.mk l := by
     rw [hX, map_mul, ProjGenLinGroup.mk_scalar, mul_one]
@@ -789,11 +711,6 @@ theorem exists_of_modNine (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   · exact exists_of_heis hK hq h9 hEP hE hE9 (mem_map_pglEquivQuot.mp h₁)
       (mem_map_pglEquivQuot.mp h₂) hζ1 hζ
 
-theorem card_eq_card_ker_mul_card_range {G H : Type*} [Group G] [Group H] (φ : G →* H) :
-    Nat.card G = Nat.card φ.ker * Nat.card φ.range := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv, mul_comm]
-
 theorem prod_facts {P : Type*} [Group P] [Finite P] {E : Subgroup (Multiplicative (ZMod 3) × P)}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) (hE27 : Nat.card E = 27)
     (h9 : ∀ F : Subgroup P, CFSG.Assembly.IsElemAbelian 3 F → Nat.card F ≤ 9) :
@@ -802,10 +719,10 @@ theorem prod_facts {P : Type*} [Group P] [Finite P] {E : Subgroup (Multiplicativ
   set φ : E →* P := (MonoidHom.snd _ P).comp E.subtype with hφ
   have hrange : φ.range = E.map (MonoidHom.snd _ P) := by
     rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype]
-  have hcard := card_eq_card_ker_mul_card_range φ
+  have hcard := orth_card_eq_ker_mul_range φ
   rw [hrange, hE27] at hcard
   have hEbar : Nat.card (E.map (MonoidHom.snd _ P)) ≤ 9 :=
-    h9 _ (Sec13.isElemAbelian_map hE _)
+    h9 _ (Quasithin.H.ZTrans.isElemAbelian_map_hom hE _)
   set ψ : φ.ker → Multiplicative (ZMod 3) := fun e => (e : E).1.1 with hψ
   have hψinj : Function.Injective ψ := by
     intro a b hab
@@ -878,13 +795,13 @@ theorem exists_model_of {G : Type*} [Group G] [Finite G] {P M : Subgroup G} (hMP
   · have hle9P : ∀ F : Subgroup P, CFSG.Assembly.IsElemAbelian 3 F → Nat.card F ≤ 9 := by
       intro F hF
       rw [← Subgroup.card_map_of_injective P.subtype_injective]
-      exact hle9 _ (Sec13.isElemAbelian_map hF _)
+      exact hle9 _ (Quasithin.H.ZTrans.isElemAbelian_map_hom hF _)
     obtain ⟨hcard9, hprod⟩ := prod_facts hE hE27 hle9P
     have hmemF : ∀ y : P, (y : G) ∈ (E.map (MonoidHom.snd _ P)).map P.subtype ↔
         y ∈ E.map (MonoidHom.snd _ P) := fun y =>
       Subgroup.mem_map_iff_mem P.subtype_injective
     obtain ⟨s₁, hs₁M, hs₁3, hs₁N, hs₁C⟩ := hexists ((E.map (MonoidHom.snd _ P)).map P.subtype)
-      (Subgroup.map_subtype_le _) (Sec13.isElemAbelian_map (Sec13.isElemAbelian_map hE _) _)
+      (Subgroup.map_subtype_le _) (Quasithin.H.ZTrans.isElemAbelian_map_hom (Quasithin.H.ZTrans.isElemAbelian_map_hom hE _) _)
       (by rw [Subgroup.card_map_of_injective P.subtype_injective, hcard9])
     set sb : P := ⟨s₁, hMP hs₁M⟩ with hsb
     refine ⟨(1, sb), ?_, ?_, ?_, ?_⟩
@@ -960,19 +877,6 @@ section Transport
 
 variable {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y)
 
-theorem mem_commutator_iff_map {x : X} : φ x ∈ commutator Y ↔ x ∈ commutator X := by
-  have h1 : (commutator X).map φ.toMonoidHom = commutator Y := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ φ.surjective]
-  rw [← h1]
-  exact Subgroup.mem_map_iff_mem φ.injective
-
-theorem mem_normalizer_iff_map {E : Subgroup X} {x : X} :
-    φ x ∈ Subgroup.normalizer ((E.map φ.toMonoidHom : Subgroup Y) : Set Y) ↔
-      x ∈ Subgroup.normalizer (E : Set X) := by
-  rw [← Subgroup.map_equiv_normalizer_eq]
-  exact Subgroup.mem_map_iff_mem φ.injective
-
 theorem mem_centralizer_iff_map {E : Subgroup X} {x : X} :
     φ x ∈ Subgroup.centralizer ((E.map φ.toMonoidHom : Subgroup Y) : Set Y) ↔
       x ∈ Subgroup.centralizer (E : Set X) := by
@@ -1009,16 +913,16 @@ theorem ks1513Z3PGLOrderThree : KS1513Z3PGLOrderThree := by
       exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
     · change p ^ f % 3 = 1 at hq
       omega
-  have hE' := Sec13.isElemAbelian_map hE φ.toMonoidHom
+  have hE' := Quasithin.H.ZTrans.isElemAbelian_map_hom hE φ.toMonoidHom
   have hE'27 : Nat.card (E.map φ.toMonoidHom) = 27 := by
     rw [Subgroup.card_map_of_injective φ.injective, hE27]
   obtain ⟨x, hxC, ⟨v, hxv⟩, hxN, hxCE⟩ := hx
   obtain ⟨s, hsC, hs3, hsN, hsCE⟩ := exists_model hK hq hq2 hE' hE'27
-    ⟨φ x, (mem_commutator_iff_map φ).mpr hxC, ⟨v, by rw [← map_pow, hxv, map_one]⟩,
-      (mem_normalizer_iff_map φ).mpr hxN, fun h => hxCE ((mem_centralizer_iff_map φ).mp h)⟩
+    ⟨φ x, (mem_commutator_congr φ).mpr hxC, ⟨v, by rw [← map_pow, hxv, map_one]⟩,
+      (Sec13.map_mem_normalizer_iff φ).mpr hxN, fun h => hxCE ((mem_centralizer_iff_map φ).mp h)⟩
   have hs : φ (φ.symm s) = s := φ.apply_symm_apply s
-  refine ⟨φ.symm s, (mem_commutator_iff_map φ).mp (by rw [hs]; exact hsC), ?_,
-    (mem_normalizer_iff_map φ).mp (by rw [hs]; exact hsN), fun h => hsCE ?_⟩
+  refine ⟨φ.symm s, (mem_commutator_congr φ).mp (by rw [hs]; exact hsC), ?_,
+    (Sec13.map_mem_normalizer_iff φ).mp (by rw [hs]; exact hsN), fun h => hsCE ?_⟩
   · rw [← map_pow, hs3, map_one]
   · have := (mem_centralizer_iff_map φ).mpr h
     rwa [hs] at this

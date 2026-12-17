@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.BrauerLinearThree.TenSetting
 public import CFSG.CharacterTheory.BrauerLinearThree.TenThirtyOne
 public import CFSG.CharacterTheory.Semidihedral.Principal.PureFivePowerNontrivialOddCore
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -25,7 +28,7 @@ theorem cube_dvd_card_of_u_eq_one
     (hu : Nat.card F - 1 = 2 * Nat.card Z) : Nat.card F ^ 3 ∣ Nat.card G := by
   have : Fintype G := Fintype.ofFinite G
   have : Group.IsPerfect G :=
-    CFSG.Semidihedral.CoreFreeDihedral.isPerfect_of_simple_nonabelian hnonab
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnonab
   obtain ⟨hn4, S, fS, hJr, -⟩ := exists_centered_semidihedral_sylow φ hZ hZodd h2 hJ hq
   obtain ⟨hsimp, hnonabL, hcentral, hnc, hmodel⟩ :=
     layer_hypotheses φ hZ hZodd h2 hJ hq p f hp hf hF (by omega)
@@ -35,7 +38,7 @@ theorem cube_dvd_card_of_u_eq_one
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd' with h | h
     · exfalso
-      have hqodd := odd_card_F h2
+      have hqodd := odd_card_of_two_ne_zero h2
       rw [hF, h] at hqodd
       exact (Nat.not_even_iff_odd.mpr hqodd) ((Nat.even_pow' (by omega)).mpr even_two)
     · exact h

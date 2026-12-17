@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Alternating.I4SpLeviDefs
 public import CFSG.ClassicalGroups.Alternating.I4SpLineElt
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -154,7 +155,7 @@ theorem exists_leviEmb_eq {g : Gsp BN} (hg : g ∈ leviGroup BN H) :
   refine ⟨⟨LinearMap.GeneralLinearGroup.ofLinearEquiv e,
     CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup.mpr hiso⟩, ?_⟩
   refine Gsp.ext' fun v => ?_
-  obtain ⟨p, hp, w, hw, rfl⟩ := CFSG.ClassicalGroups.exists_add_eq (hH.isCompl hBN) v
+  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_of_isCompl (hH.isCompl hBN) v
   rw [leviEmb_app hBN hH _ hp hw, Gsp.map_add, hg p hp]
   rfl
 

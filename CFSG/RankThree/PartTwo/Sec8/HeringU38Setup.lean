@@ -34,7 +34,7 @@ theorem u38_centralizer_facts {G : Type} [Group G] [Finite G] {A : Subgroup G} {
       ⟨Nat.prime_two, by norm_num, GaloisField.card 2 (2 * 3) (by norm_num)⟩
     set E := e₁.trans (Sec4.projSUEquivUnitaryPSU 2 3 hU) with hE
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      KFacts.center_eq_bot_of_mulEquiv_fwd E.symm (KFacts.center_unitaryPSU_three_eq_bot hU hq8)
+      center_eq_bot_congr E.symm (KFacts.center_unitaryPSU_three_eq_bot hU hq8)
     have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) = CFSG.Open.ordTwistedA 2 (2 ^ 3) :=
       (Nat.card_congr e₁.toEquiv).trans (KFacts.card_projSU_three_two (by norm_num))
     have hodd := KFacts.not_oddCharStdModel_of_mulEquiv_projSU (by norm_num : 2 ≤ 3) e₁

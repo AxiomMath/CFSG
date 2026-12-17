@@ -53,7 +53,7 @@ theorem stab_le_normalizer_ballV (hN : G₁ ≤ Subgroup.normalizer (V : Set G))
     (u : CosetGeom G₀ G₁ G₂) : stab u ≤ Subgroup.normalizer (ballV V n u : Set G) := by
   intro s hs
   obtain ⟨hs0, hsu⟩ := mem_stab.mp hs
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   have := ballV_smul hN n ⟨s, hs0⟩ u
   rw [hsu] at this
   exact this.symm

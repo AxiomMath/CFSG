@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorusMaxStructAux
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -41,7 +43,7 @@ theorem tmStruct_concrete
   set L := FiniteField.Extension K 2 2 with hL
   have h3dvd : 3 ∣ Nat.card L - 1 := TableBExcTwoFusion.three_dvd_natCard_ext_sub_one hK
   have hV : Nat.card (torusPow τ L 3) = 3 ^ τ.rank :=
-    tmStruct_card_torusPow_of_E7_E8 hτ hK
+    ord_card_torusPow_of_E7_E8 hτ hK
   obtain ⟨ω, hωo⟩ := TableBSymp.exists_orderOf_eq_of_dvd (K := L) (p := 3) h3dvd
   have hω3 : ω ^ 3 = 1 := hωo ▸ pow_orderOf_eq_one ω
   set G : CFSG.Blueprint.Chevalley.adjointGroup τ L := TableBExcTwoFusion.langElt F hωo with hG
@@ -137,7 +139,7 @@ theorem tmStruct_concrete
     intro w hw
     have h2 : MulAut.congr φ (Θ w) = ExcWeylOuter.torusMulAut τ 3 w := by
       simp only [Θ, MonoidHom.comp_apply]
-      exact tmStruct_congr_symm φ.symm (ExcWeylOuter.torusMulAut τ 3 w)
+      exact congr_symm_congr φ.symm (ExcWeylOuter.torusMulAut τ 3 w)
     rw [hw, map_one] at h2
     have h3 : ExcWeylOuter.torusMulAut τ 3 w = 1 := h2.symm
     exact ExcWeylOuter.torusMulAut_injective (τ := τ) (p := 3) (by norm_num)
@@ -162,7 +164,7 @@ theorem tmStruct_concrete
         (⟨canonicalRep (coxeterSystem τ) L w,
           CFSG.LieType.Chevalley.canonicalRep_mem_adjointGroup (cs := coxeterSystem τ) (K := L) w⟩ :
             CFSG.Blueprint.Chevalley.adjointGroup τ L)⁻¹ :=
-    fun w v => CFSG.StandardType.normalizerMonoidHom_apply_coe (hcanon w) v
+    fun w v => GGRootNorm.coe_normalizerMonoidHom (hcanon w) v
   have hkey2 : ∀ (w : WeylGroup τ) (v : torusPow τ L 3),
       eM (ExcWeylOuter.torusMulAut τ 3 w (eM.symm v)) = θ' w v := by
     intro w v
@@ -261,7 +263,7 @@ theorem tmStruct_concrete
             (g : CFSG.Blueprint.Chevalley.adjointGroup τ K)⁻¹,
           (Subgroup.mem_normalizer_iff.mp g.2
             (x : CFSG.Blueprint.Chevalley.adjointGroup τ K)).mp x.2⟩ :=
-      Subtype.ext (CFSG.StandardType.normalizerMonoidHom_apply_coe g.2 x)
+      Subtype.ext (GGRootNorm.coe_normalizerMonoidHom g.2 x)
     have hL : ((eΨ ((T.normalizerMonoidHom g) x) : torusPow τ L 3) :
         CFSG.Blueprint.Chevalley.adjointGroup τ L) =
         (G⁻¹ * ι (g : CFSG.Blueprint.Chevalley.adjointGroup τ K) * G) * (eΨ x) *
@@ -320,7 +322,7 @@ theorem tmStruct_concrete
               (g : CFSG.Blueprint.Chevalley.adjointGroup τ K)⁻¹,
             (Subgroup.mem_normalizer_iff.mp g.2
               (x : CFSG.Blueprint.Chevalley.adjointGroup τ K)).mp x.2⟩ :=
-        Subtype.ext (CFSG.StandardType.normalizerMonoidHom_apply_coe g.2 x)
+        Subtype.ext (GGRootNorm.coe_normalizerMonoidHom g.2 x)
       rw [hx_eq]
       exact hint g x
     rw [hL]
@@ -375,7 +377,7 @@ theorem tmStruct_concrete
         have hxy : ((T.normalizerMonoidHom g) ⟨h, hh⟩ : T) = ⟨h, hh⟩ := by
           have := congrArg (fun f : MulAut T => f ⟨h, hh⟩) h1
           simpa using this
-        have hcoe := CFSG.StandardType.normalizerMonoidHom_apply_coe g.2 ⟨h, hh⟩
+        have hcoe := GGRootNorm.coe_normalizerMonoidHom g.2 ⟨h, hh⟩
         rw [hxy] at hcoe
         have hgh : (h : CFSG.Blueprint.Chevalley.adjointGroup τ K) =
             (g : CFSG.Blueprint.Chevalley.adjointGroup τ K) * h *

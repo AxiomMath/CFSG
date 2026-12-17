@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ThreeD4TwoAut
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerSylowTransfer
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qYamLat
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -124,7 +125,7 @@ theorem card_inf_normalizer_of_is3D4_one
     Inputs1719.exists_mulEquiv_graphFixedRootGroup_of_is3D4_one hY
   have hK3 : Nat.card K = (2 ^ 1) ^ 3 := by simpa only [pow_one] using hK
   have hσ1 : ∀ c, σ.toRingHom c = c ^ ((2 ^ 1) ^ 1) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, pow_one, pow_one]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, pow_one, pow_one]
     exact hσ c
   obtain ⟨-, hH, hU0⟩ := CFSG.LieType.Chevalley.triality_both_orientations_exact_finite_order
     2 1 Nat.prime_two le_rfl K hK3 1 (Or.inl rfl) σ.toRingHom hσ1
@@ -166,7 +167,7 @@ theorem card_inf_normalizer_of_is3D4_one
         Subgroup ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :
           Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))) := by
     rw [CFSG.AGLEmbedding.TwoGenInner.card_inf_normalizer_eq hU.1,
-      CFSG.AGLEmbedding.TwoGenInner.card_normalizer_map_equiv e]
+      card_normalizer_map_equiv e]
     rfl
   have h2 : Nat.card ↥(normalizer (((P : Subgroup ↥Y).map e.toMonoidHom :
         Subgroup ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :

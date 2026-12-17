@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofHJList
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -50,7 +51,7 @@ theorem step153ListedL2R_of_item148R
   have hJ2 : IsEmpty (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y ≃* CFSG.Blueprint.NativeSporadic.J2) :=
     hord KFacts.KS14.card_nativeJ2 (by norm_num) (by norm_num) (by norm_num)
   have hA7 : IsEmpty (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y ≃* alternatingGroup (Fin 7)) :=
-    hord card_alternatingGroup_seven (by norm_num) (by norm_num) (by norm_num)
+    hord card_alt7 (by norm_num) (by norm_num) (by norm_num)
   rcases Proof1515.cases148_of_mem_scriptY4 (h148 G A c L h) h.isElemAbelian.1 hY4 hYΔ with
     ⟨c', hc', -, L', hL', hcases⟩ | ⟨c', L', hc', hL', -, h3⟩ |
       ⟨⟨φ10⟩, -, -⟩ | ⟨c', L', m, k, hc', hL', -, -, hiso, -⟩
@@ -62,7 +63,7 @@ theorem step153ListedL2R_of_item148R
       · obtain ⟨φJ⟩ := hJ
         exact hJ2.false (φ.trans φJ)
       · exact Proof1523Res3.not_isoLThreePi_of_card_L2 hn4 hev hYc p e₀
-          (Proof1515.isoLThreePi_congr φ.symm hiso)
+          (isoLThreePi_of_mulEquiv' φ.symm hiso)
       · obtain ⟨φ7⟩ := h7
         exact hA7.false (φ.trans φ7)
       · obtain ⟨φM⟩ := hM
@@ -75,7 +76,7 @@ theorem step153ListedL2R_of_item148R
     · exact Proof1523Res3.not_isLThreeEpsAt_of_card_L2 hn4 hev hYc p f hε
     · exact hTC h6
     · obtain ⟨φ⟩ := hφ
-      exact (hord card_alternatingGroup_five (by norm_num) (by norm_num) (by norm_num)).false φ
+      exact (hord card_alternatingGroup_fin_five (by norm_num) (by norm_num) (by norm_num)).false φ
   ·
     rcases h3 with hON | hφ | ⟨_, ⟨φ⟩⟩
     · exact hTC hON
@@ -84,7 +85,7 @@ theorem step153ListedL2R_of_item148R
     · exact (hord Proof1515.card_projSL_three_seven (by norm_num) (by norm_num)
         (by norm_num)).false φ
   ·
-    exact (hord card_alternatingGroup_ten (by norm_num) (by norm_num) (by norm_num)).false φ10
+    exact (hord card_alt_ten (by norm_num) (by norm_num) (by norm_num)).false φ10
   ·
     exact Proof1523Res3.not_isoLThreePi_of_card_L2 hn4 hev hYc 2 (3 * m) hiso
 

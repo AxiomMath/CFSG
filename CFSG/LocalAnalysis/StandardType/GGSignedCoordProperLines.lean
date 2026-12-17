@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordBlocks
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordReflGroup
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordSwaps
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -246,10 +248,10 @@ private theorem axis_case_bd_sigma {n p : ℕ} (hp : p.Prime)
   have hwk₀ : toAdd (w₀ k) = 0 := by
     have h := hcoord k
     rw [hxk, hwk, mul_zero, zero_add] at h
-    exact (coord_mul_eq_zero hp h.symm).resolve_left hβ
+    exact (zmod_mul_eq_zero hp h.symm).resolve_left hβ
   have hlam : lam = 0 := by
     have hk0 : d k * lam = 0 := by rw [← hw₀ k hkI₀, hwk₀]
-    exact (coord_mul_eq_zero hp hk0).resolve_left (coord_sign_ne_zero hp (hsign k))
+    exact (zmod_mul_eq_zero hp hk0).resolve_left (coord_sign_ne_zero hp (hsign k))
   refine Or.inl ((mem_zpowers_iff_toAdd _ _).mpr ⟨β, fun l => ?_⟩)
   by_cases hl : l = i0
   · subst hl
@@ -273,7 +275,7 @@ private theorem axis_case_sigma_bd {n p : ℕ} (hp : p.Prime)
     exact h
   have hlam : lam = 0 := by
     have hk0 : d k * lam = 0 := by rw [← hw k hkI, hwk]
-    exact (coord_mul_eq_zero hp hk0).resolve_left (coord_sign_ne_zero hp (hsign k))
+    exact (zmod_mul_eq_zero hp hk0).resolve_left (coord_sign_ne_zero hp (hsign k))
   refine Or.inl ((mem_zpowers_iff_toAdd _ _).mpr ⟨β, fun l => ?_⟩)
   by_cases hl : l = i0
   · subst hl
@@ -325,7 +327,7 @@ private theorem axis_case_sigma_sigma_ne {n p : ℕ} (hp : p.Prime)
     apply hlam
     have hr := hrel
     rw [h0, mul_zero, mul_zero] at hr
-    exact (coord_mul_eq_zero hp hr).resolve_left (coord_sign_ne_zero hp (hsign k))
+    exact (zmod_mul_eq_zero hp hr).resolve_left (coord_sign_ne_zero hp (hsign k))
   have hrel' : lam = β * lam₀ * (d k * d₀ k) := by
     have hdk2 : d k * d k = 1 := coord_sign_mul_self (hsign k)
     calc lam = d k * (d k * lam) := by rw [← mul_assoc, hdk2, one_mul]
@@ -359,7 +361,7 @@ private theorem axis_case_sigma_sigma {n p : ℕ} (hp : p.Prime)
   by_cases hlam : lam = 0
   · have hb : β * (d₀ k * lam₀) = 0 := by rw [← hrel, hlam, mul_zero]
     have hlam₀ : lam₀ = 0 := by
-      exact (coord_mul_eq_zero hp ((coord_mul_eq_zero hp hb).resolve_left hβ)).resolve_left
+      exact (zmod_mul_eq_zero hp ((zmod_mul_eq_zero hp hb).resolve_left hβ)).resolve_left
         (coord_sign_ne_zero hp (hsign₀ k))
     refine Or.inl ((mem_zpowers_iff_toAdd _ _).mpr ⟨β, fun l => ?_⟩)
     by_cases hl : l = i0
@@ -430,14 +432,9 @@ private theorem const_axis_bd_case {n p : ℕ} (hp : p.Prime) (hn : 5 ≤ n)
     have h := hcoord k
     rw [hw k hkI, toAdd_one, hw₀ k hkm, toAdd_one, mul_zero,
       add_zero] at h
-    exact (coord_mul_eq_zero hp (by rw [← h])).resolve_right (hc k)
+    exact (zmod_mul_eq_zero hp (by rw [← h])).resolve_right (hc k)
   refine Or.inl ((mem_zpowers_iff_toAdd _ _).mpr ⟨β, fun k => ?_⟩)
   rw [hcoord k, hα, zero_mul, zero_add]
-
-private theorem eq_of_mul_eq_mul_right {p : ℕ} (hp : p.Prime) {a b c : ZMod p} (hc : c ≠ 0)
-    (h : a * c = b * c) : a = b := by
-  have h' : (a - b) * c = 0 := by rw [sub_mul, h, sub_self]
-  exact sub_eq_zero.mp ((coord_mul_eq_zero hp h').resolve_right hc)
 
 private theorem const_axis_sigma_ne {n p : ℕ} (hp : p.Prime)
     {xh w₀ w : Fin n → Multiplicative (ZMod p)} {I : Finset (Fin n)} {d : Fin n → ZMod p}
@@ -449,7 +446,7 @@ private theorem const_axis_sigma_ne {n p : ℕ} (hp : p.Prime)
     {k₀ : Fin n} (hk₀m : k₀ ≠ m)
     (hrel : d k₀ * lam = α * toAdd (xh m)) :
     w ∈ Subgroup.zpowers w₀ ∨ w ∈ Subgroup.zpowers (sgnAut m xh) := by
-  have hc0 : α * toAdd (xh m) ≠ 0 := coord_mul_ne_zero hp hα (hc m)
+  have hc0 : α * toAdd (xh m) ≠ 0 := RankThree.PartOne.KFR4.Signs.zmod_mul_ne_zero hp hα (hc m)
   have hlam : lam ≠ 0 := by
     intro h0
     rw [h0, mul_zero] at hrel
@@ -465,7 +462,7 @@ private theorem const_axis_sigma_ne {n p : ℕ} (hp : p.Prime)
         _ = α * toAdd (xh m) := by
           rw [hxh k m, hw₀ k hkm, toAdd_one, mul_zero, add_zero]
     rw [hδdef]
-    exact eq_of_mul_eq_mul_right hp hlam (by rw [hkrel, hrel])
+    exact zmod_mul_right_cancel hp hlam (by rw [hkrel, hrel])
   have hm : m ∈ I := by
     by_contra hm
     exact hnot (sigmaFix_of_const hxh (fun k hk => hδ k hk (fun h => hm (h ▸ hk))))
@@ -521,7 +518,7 @@ private theorem const_pair_bd_case {n p : ℕ} (hp : p.Prime) (hn : 5 ≤ n)
     have h := hcoord k
     rw [hw k hkI, toAdd_one, hw₀ k hki hkj, toAdd_one,
       mul_zero, add_zero] at h
-    exact (coord_mul_eq_zero hp (by rw [← h])).resolve_right (hc k)
+    exact (zmod_mul_eq_zero hp (by rw [← h])).resolve_right (hc k)
   refine Or.inl ((mem_zpowers_iff_toAdd _ _).mpr ⟨β, fun k => ?_⟩)
   rw [hcoord k, hα, zero_mul, zero_add]
 
@@ -555,7 +552,7 @@ private theorem const_pair_sigma_ne {n p : ℕ} (hp : p.Prime)
     {k₀ : Fin n} (hk₀i : k₀ ≠ i) (hk₀j : k₀ ≠ j)
     (hrel : d k₀ * lam = α * toAdd (xh i)) :
     w ∈ Subgroup.zpowers w₀ ∨ w ∈ Subgroup.zpowers (sgnAut i (sgnAut j xh)) := by
-  have hc0 : α * toAdd (xh i) ≠ 0 := coord_mul_ne_zero hp hα (hc i)
+  have hc0 : α * toAdd (xh i) ≠ 0 := RankThree.PartOne.KFR4.Signs.zmod_mul_ne_zero hp hα (hc i)
   have hlam : lam ≠ 0 := by
     intro h0
     rw [h0, mul_zero] at hrel
@@ -571,7 +568,7 @@ private theorem const_pair_sigma_ne {n p : ℕ} (hp : p.Prime)
         _ = α * toAdd (xh i) := by
           rw [hxh k i, hw₀ k hki hkj, toAdd_one, mul_zero, add_zero]
     rw [hδdef]
-    exact eq_of_mul_eq_mul_right hp hlam (by rw [hkrel, hrel])
+    exact zmod_mul_right_cancel hp hlam (by rw [hkrel, hrel])
   have hnotconst : ¬ ∀ a ∈ I, d a = δ := fun hc => hnot (sigmaFix_of_const hxh hc)
   obtain ⟨a, hai, haI, had⟩ := exists_pair_eq_neg hsign hδsign hnotconst hδ
   have hwa : toAdd (w a) = -α * toAdd (xh i) := by
@@ -742,7 +739,7 @@ theorem profile_of_forall_mem_zpowers (hp : p.Prime) {I₀ : Finset (Fin n)} {i 
       have := congrArg (fun f => toAdd (f l)) hk
       rw [Pi.pow_apply, toAdd_zpow, zsmul_eq_mul, he, Pi.mulSingle_apply, ite_eq_right hl] at this
       exact this
-    exact toAdd.injective (by simpa using (coord_mul_eq_zero hp h0).resolve_left hkm)
+    exact toAdd.injective (by simpa using (zmod_mul_eq_zero hp h0).resolve_left hkm)
   · right
     intro k hki hkj
     apply hw₀ k

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -14,17 +16,6 @@ open scoped commutatorElement
 section General
 
 variable {K : Type} [Field K]
-
-theorem exists_unit_ne_one (hK4 : ∃ s : Finset K, s.card = 4) : ∃ s : Kˣ, (s : K) ≠ 1 := by
-  classical
-  obtain ⟨S, hS⟩ := hK4
-  have h : 0 < ((S.erase 0).erase 1).card := by
-    have h1 := Finset.pred_card_le_card_erase (s := S) (a := 0)
-    have h2 := Finset.pred_card_le_card_erase (s := S.erase 0) (a := 1)
-    omega
-  obtain ⟨x, hx⟩ := Finset.card_pos.mp h
-  exact ⟨Units.mk0 x (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hx)),
-    Finset.ne_of_mem_erase hx⟩
 
 theorem units_inv_ne_one {s : Kˣ} (hs : (s : K) ≠ 1) : ((s⁻¹ : Kˣ) : K) ≠ 1 := by
   intro h
@@ -52,12 +43,6 @@ theorem root_mem_commutator {G : Type*} [Group G] {H : Subgroup G} (x : K → G)
     ring
   rw [← key]
   exact Subgroup.commutator_mem_commutator (hxH _) hdH
-
-theorem perfectCore_le_commutator {G : Type*} [Group G] [Finite G] (H : Subgroup G) :
-    perfectCore H ≤ ⁅H, H⁆ := by
-  rw [← CFSG.Quasithin.perfectCore_perfect H]
-  exact Subgroup.commutator_mono (CFSG.Quasithin.perfectCore_le H)
-    (CFSG.Quasithin.perfectCore_le H)
 
 @[expose] def dg2 (s : Kˣ) : SpecialLinearGroup (Fin 2) K :=
   ⟨!![(s : K), 0; 0, ((s⁻¹ : Kˣ) : K)], by simp [Matrix.det_fin_two]⟩
@@ -87,23 +72,6 @@ theorem coe_tv {a b : Fin 3} (hab : a ≠ b) (t : K) :
 
 theorem tv_mul {a b : Fin 3} (hab : a ≠ b) (s t : K) : tv hab s * tv hab t = tv hab (s + t) :=
   Subtype.ext (transvection_mul_transvection_same a b hab s t)
-
-theorem diag_conj_transvection (v : Fin 3 → K) (hv : ∀ i, v i ≠ 0) (a b : Fin 3) (t : K) :
-    diagonal v * transvection a b t * diagonal (fun i => (v i)⁻¹) =
-      transvection a b (v a * t * (v b)⁻¹) := by
-  ext i j
-  rw [mul_diagonal, diagonal_mul, transvection, transvection, Matrix.add_apply, Matrix.add_apply,
-    mul_add, add_mul]
-  congr 1
-  · by_cases hij : i = j
-    · subst hij
-      rw [one_apply_eq, mul_one, mul_inv_cancel₀ (hv i)]
-    · rw [one_apply_ne hij, mul_zero, zero_mul]
-  · rw [single_apply, single_apply]
-    split_ifs with h
-    · obtain ⟨rfl, rfl⟩ := h
-      rfl
-    · rw [mul_zero, zero_mul]
 
 @[expose] def dv (j : Fin 2) (s : Kˣ) : Fin 3 → K :=
   if j = 0 then ![1, (s : K), ((s⁻¹ : Kˣ) : K)] else ![(s : K), ((s⁻¹ : Kˣ) : K), 1]
@@ -265,7 +233,7 @@ theorem le_upperTriangular_of_isSolvable [Finite K] [CharP K 2]
     have hH : H3 K j ≤ A :=
       sup_le hU ((Subgroup.closure_le _).2 (Set.singleton_subset_iff.mpr hmem))
     have hpc : perfectCore (Q3 K j) ≤ A :=
-      ((perfectCore_le_commutator _).trans (commutator_Q3_le j)).trans hH
+      ((QuasithinUnique.Vol2Native.A312L.perfectCore_le_commutator' _).trans (commutator_Q3_le j)).trans hH
     exact not_isSolvable_perfectCore hK4 j
       (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hpc)
         (Subgroup.inclusion_injective hpc))

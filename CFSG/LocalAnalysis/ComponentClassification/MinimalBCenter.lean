@@ -8,15 +8,6 @@ open CFSG.Open
 
 namespace CFSG.ComponentClassification.MinimalBCenter
 
-theorem quotient_card_lt {G : Type*} [Group G] [Finite G]
-    (subgroup : Subgroup G) (hne : subgroup ≠ ⊥) : Nat.card (G ⧸ subgroup) < Nat.card G := by
-  have hcardNe : Nat.card subgroup ≠ 1 := fun hone => hne (Subgroup.card_eq_one.mp hone)
-  have hcardPos : 0 < Nat.card subgroup := Nat.card_pos
-  have hquotientPos : 0 < Nat.card (G ⧸ subgroup) := Nat.card_pos
-  rw [subgroup.card_eq_card_quotient_mul_card_subgroup]
-  have hcardGt : 1 < Nat.card subgroup := by omega
-  exact (Nat.lt_mul_iff_one_lt_right hquotientPos).mpr hcardGt
-
 theorem odd_center {G : Type*} [Group G] [Finite G]
     (hsmaller : ∀ (subgroup : Subgroup G) (_ : subgroup.Normal),
       Nat.card (G ⧸ subgroup) < Nat.card G → CentralTwoBInclusion.Property (G ⧸ subgroup))
@@ -42,7 +33,7 @@ theorem odd_center {G : Type*} [Group G] [Finite G]
     intro member hmember actor
     rw [Subgroup.mem_center_iff.mp (hcentral hmember) actor]
     simpa only [mul_inv_cancel_right] using hmember⟩
-  have hquotient := hsmaller centralTwo inferInstance (quotient_card_lt centralTwo hne)
+  have hquotient := hsmaller centralTwo inferInstance (card_quotient_lt_of_ne_bot centralTwo hne)
   apply hfailure
   exact CentralTwoBInclusion.of_central_two_kernel (QuotientGroup.mk' centralTwo)
     (QuotientGroup.mk'_surjective _) (by rwa [QuotientGroup.ker_mk'])
@@ -55,7 +46,7 @@ theorem center_eq_bot {G : Type*} [Group G] [Finite G]
   have hodd := odd_center hsmaller hfailure
   by_contra hne
   have hquotient := hsmaller (Subgroup.center G) inferInstance
-    (quotient_card_lt (Subgroup.center G) hne)
+    (card_quotient_lt_of_ne_bot (Subgroup.center G) hne)
   apply hfailure
   exact OddKernelBObstruction.inclusion_of_central_odd_kernel
     (QuotientGroup.mk' (Subgroup.center G)) (QuotientGroup.mk'_surjective _)

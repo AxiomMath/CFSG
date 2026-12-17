@@ -51,7 +51,7 @@ theorem sec122_W_inv {B Y W : Subgroup G} {φ : (Fin 5 → ZMod 2) → G}
   obtain ⟨n, hn, rfl⟩ := (hW w).mp hw
   obtain ⟨σ, hσ, hconj⟩ := hperm.2.2.2.1 y hy
   rw [hW (y * s n * y⁻¹)]
-  exact ⟨permVec σ n, isEvenVec_permVec σ hn, hsY y hy σ hconj n hn⟩
+  exact ⟨permVec σ n, permVec_even σ hn, hsY y hy σ hconj n hn⟩
 
 theorem sec122_complements {V B Y : Subgroup G} {φ : (Fin 5 → ZMod 2) → G} {f : G → G}
     {s : (Fin 5 → ZMod 2) → G}
@@ -148,7 +148,7 @@ theorem sec122_complements {V B Y : Subgroup G} {φ : (Fin 5 → ZMod 2) → G} 
     intro σ hσ v hv
     obtain ⟨y, hy, hconj⟩ := hperm.2.2.2.2 σ hσ
     have hpy : y * s v * y⁻¹ = s (permVec σ v) := hsY y hy σ hconj v hv
-    have hpv : IsEvenVec (permVec σ v) := isEvenVec_permVec σ hv
+    have hpv : IsEvenVec (permVec σ v) := permVec_even σ hv
     have hleft : y * s v * y⁻¹ = (y * w' v * y⁻¹) * φ (permVec σ (δ v)) := by
       rw [hδeq v hv, ← hconj (δ v) (hδeven v hv)]
       group
@@ -156,7 +156,7 @@ theorem sec122_complements {V B Y : Subgroup G} {φ : (Fin 5 → ZMod 2) → G} 
         w' (permVec σ v) * φ (δ (permVec σ v)) := by
       rw [← hleft, hpy, hδeq (permVec σ v) hpv]
     have hyw : y * w' v * y⁻¹ ∈ W' := hW'Y y hy (w' v) (hw'mem v hv)
-    have hpd : IsEvenVec (permVec σ (δ v)) := isEvenVec_permVec σ (hδeven v hv)
+    have hpd : IsEvenVec (permVec σ (δ v)) := permVec_even σ (hδeven v hv)
     exact ((huniq (y * w' v * y⁻¹) hyw (w' (permVec σ v)) (hw'mem _ hpv)
       (permVec σ (δ v)) (δ (permVec σ v)) hpd (hδeven _ hpv) heq).2).symm
   rcases sec122_schur δ hδeven hδadd hδcomm with hzero | hid

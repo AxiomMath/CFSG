@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Abs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Lat
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Om
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Q
+import Certificates.Kernel.J4M2.C4202Glue
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.Sporadic.J4.QT2 (z0_mem_Zl)
 
 theorem sigPerm_val {n : ℕ} (hn : n < 32) (i : Fin 77) :
     ((sigPerm n) i : ℕ) = (sigData[n]!)[i.val]! := by
-  have h := chkSig_true
+  have h := CertificateChecks.KernelJ4M2.chkSig_k
   unfold chkSig at h
   simp only [List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have h1 := h n hn i.val i.2

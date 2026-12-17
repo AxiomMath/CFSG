@@ -62,7 +62,7 @@ theorem Z_le_commutator_of_isDecP (h5 : Stage1461Five) (S : Setting146 G T M) {H
     have hXF : oTwoUpper Hi ≤ oTwoFstarIn H :=
       (((oTwoUpper_mono hHiH).trans (hred.oTwoUpper_le_pq hT2)).trans hred.le_oTwoPIn).trans
         (oTwoPIn_le_oTwoFstarIn hred.prime H)
-    exact S.lemma_14_6_2 hH (h5 G T M S H hH) hX1 (S146A.oTwoUpper_idem Hi) hXF
+    exact S.lemma_14_6_2 hH (h5 G T M S H hH) hX1 (S15221.oTwoUpper_idem_eq Hi) hXF
       (hQHi.trans (le_normalizer_oTwoUpper Hi))
   exact ⟨key H₁ (hdec.le₁.trans hdec.le) hdec.Q₁
       (exists_odd_of_secIso_dihedral hred.prime hred.odd hdec.dihedral₁),

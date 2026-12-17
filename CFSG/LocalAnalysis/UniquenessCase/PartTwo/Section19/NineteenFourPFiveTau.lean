@@ -241,7 +241,7 @@ theorem le_sup_of_centralizes_diag_19 {D : Data G} {V₀ V : Subgroup G} {p : �
           (QuotientGroup.mk' (CFSG.pCore 2 ↥(L ⊔ K)))
             ⟨l * ⁅y, s * l * s⁻¹⁆ * l⁻¹, hBJ⟩ = 1 := by
         rw [← map_mul]
-        refine (QuotientGroup.eq_one_iff _).mpr ((CFSG.mem_openPCoreOf_iff _).mp ?_)
+        refine (QuotientGroup.eq_one_iff _).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp ?_)
         have hcoe : ((⟨⁅y, l⁆, hAJ⟩ *
             ⟨l * ⁅y, s * l * s⁻¹⁆ * l⁻¹, hBJ⟩ : ↥(L ⊔ K)) : G) =
             ⁅y, l⁆ * (l * ⁅y, s * l * s⁻¹⁆ * l⁻¹) := rfl
@@ -256,7 +256,7 @@ theorem le_sup_of_centralizes_diag_19 {D : Data G} {V₀ V : Subgroup G} {p : �
         hcancel hmk₁ hmk₂ f₁.one_mem f₂.one_mem (by rw [mul_one]; exact hmk)
       have hker : (⟨⁅y, l⁆, hAJ⟩ : ↥(L ⊔ K)) ∈ CFSG.pCore 2 ↥(L ⊔ K) := by
         simpa only [QuotientGroup.ker_mk'] using (MonoidHom.mem_ker.mpr hzero)
-      exact (CFSG.mem_openPCoreOf_iff _).mpr hker
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hker
     have hyk : ∀ k ∈ K, ⁅y, k⁆ ∈ pCoreOf 2 (L ⊔ K) := by
       intro k hk
       have hksL : s * k * s⁻¹ ∈ L := by
@@ -314,14 +314,14 @@ theorem le_sup_of_centralizes_diag_19 {D : Data G} {V₀ V : Subgroup G} {p : �
           (QuotientGroup.mk' (CFSG.pCore 2 ↥(L ⊔ K)))
             ⟨(s * k * s⁻¹) * ⁅y, k⁆ * (s * k * s⁻¹)⁻¹, hBJ⟩ = 1 := by
         rw [← map_mul]
-        refine (QuotientGroup.eq_one_iff _).mpr ((CFSG.mem_openPCoreOf_iff _).mp ?_)
+        refine (QuotientGroup.eq_one_iff _).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp ?_)
         have hcoe : ((⟨⁅y, s * k * s⁻¹⁆, hAJ⟩ *
             ⟨(s * k * s⁻¹) * ⁅y, k⁆ * (s * k * s⁻¹)⁻¹, hBJ⟩ : ↥(L ⊔ K)) : G) =
             ⁅y, s * k * s⁻¹⁆ * ((s * k * s⁻¹) * ⁅y, k⁆ * (s * k * s⁻¹)⁻¹) := rfl
         rw [hcoe]
         exact h2
       have hmkA : (QuotientGroup.mk' (CFSG.pCore 2 ↥(L ⊔ K))) ⟨⁅y, s * k * s⁻¹⁆, hAJ⟩ = 1 := by
-        refine (QuotientGroup.eq_one_iff _).mpr ((CFSG.mem_openPCoreOf_iff _).mp ?_)
+        refine (QuotientGroup.eq_one_iff _).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp ?_)
         have hcoe : ((⟨⁅y, s * k * s⁻¹⁆, hAJ⟩ : ↥(L ⊔ K)) : G) = ⁅y, s * k * s⁻¹⁆ := rfl
         rw [hcoe]
         exact hyl'
@@ -352,7 +352,7 @@ theorem le_sup_of_centralizes_diag_19 {D : Data G} {V₀ V : Subgroup G} {p : �
           _ = 1 := by group
       have hker : (⟨⁅y, k⁆, hykJ⟩ : ↥(L ⊔ K)) ∈ CFSG.pCore 2 ↥(L ⊔ K) := by
         simpa only [QuotientGroup.ker_mk'] using (MonoidHom.mem_ker.mpr hzero)
-      exact (CFSG.mem_openPCoreOf_iff _).mpr hker
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hker
     have hρ : UC6S846.rhoL (L ⊔ K) ⟨y, hyN⟩ = 1 := by
       apply MulEquiv.ext
       intro r
@@ -369,7 +369,7 @@ theorem le_sup_of_centralizes_diag_19 {D : Data G} {V₀ V : Subgroup G} {p : �
           (Subgroup.normalizerMonoidHom (L ⊔ K) ⟨y, hyN⟩ z₁)) =
           QuotientGroup.mk (s := CFSG.pCore 2 ↥(L ⊔ K)) z₁ := by
         refine (QuotientGroup.eq_iff_div_mem).mpr ?_
-        refine (CFSG.mem_openPCoreOf_iff _).mp ?_
+        refine (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp ?_
         have hcoe : (((Subgroup.normalizerMonoidHom (L ⊔ K) ⟨y, hyN⟩ z₁) / z₁ :
             ↥(L ⊔ K)) : G) = ⁅y, (z₁ : G)⁆ := by
           simp only [Subgroup.normalizerMonoidHom_apply_apply_coe,
@@ -381,7 +381,7 @@ theorem le_sup_of_centralizes_diag_19 {D : Data G} {V₀ V : Subgroup G} {p : �
           (Subgroup.normalizerMonoidHom (L ⊔ K) ⟨y, hyN⟩ z₂)) =
           QuotientGroup.mk (s := CFSG.pCore 2 ↥(L ⊔ K)) z₂ := by
         refine (QuotientGroup.eq_iff_div_mem).mpr ?_
-        refine (CFSG.mem_openPCoreOf_iff _).mp ?_
+        refine (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp ?_
         have hcoe : (((Subgroup.normalizerMonoidHom (L ⊔ K) ⟨y, hyN⟩ z₂) / z₂ :
             ↥(L ⊔ K)) : G) = ⁅y, (z₂ : G)⁆ := by
           simp only [Subgroup.normalizerMonoidHom_apply_apply_coe,
@@ -738,7 +738,7 @@ theorem diag_barImage_mulEquiv_19 {D : Data G} {V₀ V : Subgroup G}
       have hfixd : σ (QuotientGroup.mk d) = QuotientGroup.mk d := by
         rw [hσ_mk]
         refine (QuotientGroup.eq_iff_div_mem).mpr ?_
-        refine (CFSG.mem_openPCoreOf_iff _).mp ?_
+        refine (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp ?_
         have hcoe : (((Subgroup.normalizerMonoidHom (L ⊔ K) ⟨s, hsN⟩ d) / d : ↥(L ⊔ K)) : G) =
             ⁅s, (d : G)⁆ := by
           simp only [commutatorElement_def, div_eq_mul_inv]
@@ -811,7 +811,7 @@ theorem five_dvd_of_normal_tau_19 {D : Data G}
     intro d hd
     exact UC6S846.rhoL_inner J (d : G) (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hd)).1
   have hconj_inj : Function.Injective (MulAut.conj : Bar2 J →* MulAut (Bar2 J)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot (center_bar2_sup_eq_bot_19 h)
+    conj_injective_of_center_bot (center_bar2_sup_eq_bot_19 h)
   have hDbar_eq : (D'.subgroupOf H'').map φ =
       (UC22.barImage J D').map (MulAut.conj : Bar2 J →* MulAut (Bar2 J)) := by
     ext x

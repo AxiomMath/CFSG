@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.OddStandard.ONanB2Three
 public import CFSG.LocalAnalysis.OddStandard.ONanB2MirrorCM
 public import CFSG.LocalAnalysis.OddStandard.ONanB2A6Facts
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.ONanMirror.Glue
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -58,7 +62,7 @@ theorem threeLocal_gen
       rwa [mem_subgroupOf] at h1
   have hinj : Function.Injective σ := (MulAut.conj (c : G)).injective
   have hC : centralizer (R : Set G) = (CG ψ).map σ := by
-    rw [hRmap, centralizer_map_conj, ← hσ]
+    rw [hRmap, s39a1_conj_r_centralizer_map, ← hσ]
   have hK : ⁅centralizer (R : Set G), centralizer (R : Set G)⁆ = (KG ψ).map σ := by
     rw [hC, KG, Subgroup.map_commutator]
   rw [hK]
@@ -262,7 +266,7 @@ theorem relsM_gen2M :
     ∀ r ∈ relsM, FreeGroup.lift ![aM, bM, cM, dM, fM, g2M] r = 1 := fun r hr =>
   lift_eq_one_of_coe (P := gen2Perm) (fun j => by
       fin_cases j <;> simp [gen2Perm_eq, genPerm, aW, bW, cW, dP, dW, fP, fW, wordPerm])
-    (lift_gen2_relsM r hr)
+    (CertificateChecks.ONanMirror.mirror_rels r hr)
 
 theorem relsM_facts {H : Type*} [Group H] {Γ : Fin 6 → H}
     (hΓ : ∀ r ∈ relsM, FreeGroup.lift Γ r = 1) :
@@ -366,12 +370,12 @@ theorem card_closure_pair {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab : a *
       a ^ i * b ^ j = a ^ i' * b ^ j' → i = i' ∧ j = j') :
     Nat.card (closure ({a, b} : Set G)) = 9 := by
   let F : Fin 3 × Fin 3 → closure ({a, b} : Set G) := fun p =>
-    ⟨a ^ p.1.val * b ^ p.2.val, (mem_closure_pair_iff ha hb hab _).2 ⟨_, _, p.1.2, p.2.2, rfl⟩⟩
+    ⟨a ^ p.1.val * b ^ p.2.val, (k330cMemClosurePair ha hb hab _).2 ⟨_, _, p.1.2, p.2.2, rfl⟩⟩
   have hF : Function.Bijective F := by
     refine ⟨fun p q hpq => ?_, fun x => ?_⟩
     · obtain ⟨h1, h2⟩ := hinj _ _ _ _ p.1.2 p.2.2 q.1.2 q.2.2 (congrArg Subtype.val hpq)
       exact Prod.ext (Fin.ext h1) (Fin.ext h2)
-    · obtain ⟨i, j, hi, hj, he⟩ := (mem_closure_pair_iff ha hb hab x).1 x.2
+    · obtain ⟨i, j, hi, hj, he⟩ := (k330cMemClosurePair ha hb hab x).1 x.2
       exact ⟨(⟨i, hi⟩, ⟨j, hj⟩), Subtype.ext he.symm⟩
   rw [← Nat.card_congr (Equiv.ofBijective F hF)]
   simp
@@ -463,11 +467,6 @@ theorem dc_iff_coe {K : Subgroup G} (φ : K ≃* ↥A6Models.psl29) (u k : K) :
   rw [dc_iff φ]
   simp only [ne_eq, Subtype.ext_iff, Subgroup.coe_mul, SubgroupClass.coe_pow,
     OneMemClass.coe_one]
-
-theorem psl29_le_autA6' : A6Models.psl29 ≤ A6Models.autA6 := by
-  unfold A6Models.psl29 A6Models.autA6
-  refine closure_mono fun x hx => ?_
-  rcases hx with rfl | rfl | rfl <;> simp
 
 theorem not_bad_order {K : Subgroup G}
     (φ : K ≃* ↥A6Models.psl29) {x : G} (hx : x ∈ K)
@@ -1036,7 +1035,7 @@ theorem exists_e
       rw [e, coe_phi_mul, coe_phi_mul, coe_phi_pow, hb k, mul_inv_rev, hu2i]
       simp only [mul_assoc]
     have hb2A : ((φ ⟨_, hzK⟩ : ↥A6Models.psl29) : P10) ^ 2 * b ∈ A6Models.autA6 :=
-      mul_mem (psl29_le_autA6' (pow_mem (φ _).2 2)) hbA
+      mul_mem (CFSG.QuasithinUnique.A6Facts.psl29_le_autA6 (pow_mem (φ _).2 2)) hbA
     have hR' := rel_of_relP φ hg2N (by rw [← map_pow, g2M_four, map_one]) (pow_120_eq_one hb2A)
       hrep2 hR
     simp only [Subgroup.coe_mul, SubgroupClass.coe_pow] at hR'

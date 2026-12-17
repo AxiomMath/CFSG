@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxAbstract
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6OddField
 public import CFSG.RankThree.PartOne.CTP.StrongPClassification
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 set_option linter.unusedSectionVars false
 
@@ -59,7 +60,7 @@ theorem eq_one_of_central_fixed_twE6 {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 
   obtain ⟨T, hTdef⟩ : ∃ T, fr ^ d = T := ⟨_, rfl⟩
   have hT : ∀ c, T c = c ^ ℓ ^ d := fun c => by
     rw [← hTdef]
-    exact ringAut_pow_apply_of_frobenius hfr d c
+    exact pow_apply_eq_pow_of_frobenius hfr d c
   have hTη : T ^ (2 * j) = η := by rw [← hTdef, ← pow_mul, ← hkη, mul_left_comm, mul_assoc]
   have hT2p : T ^ (2 * p) = 1 := by
     rw [← hTdef, ← pow_mul, show d * (2 * p) = orderOf fr by rw [hord, ← hdp]; ring,
@@ -68,11 +69,11 @@ theorem eq_one_of_central_fixed_twE6 {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 
   obtain ⟨ε, hεdef⟩ : ∃ ε, T ^ (p + 1) = ε := ⟨_, rfl⟩
   have hε : ∀ c, ε c = c ^ ℓ ^ (d * (p + 1)) := fun c => by
     rw [← hεdef, ← hTdef, ← pow_mul]
-    exact ringAut_pow_apply_of_frobenius hfr _ c
+    exact pow_apply_eq_pow_of_frobenius hfr _ c
   obtain ⟨κ, hκdef⟩ : ∃ κ, T ^ 2 = κ := ⟨_, rfl⟩
   have hκ : ∀ c, κ c = c ^ ℓ ^ (2 * d) := fun c => by
     rw [← hκdef, ← hTdef, ← pow_mul, mul_comm]
-    exact ringAut_pow_apply_of_frobenius hfr _ c
+    exact pow_apply_eq_pow_of_frobenius hfr _ c
   have hσ₀ : ∀ c, (fixSubfieldRestrict T κ c : K) = (c : K) ^ ℓ ^ d := fun c => by
     rw [coe_fixSubfieldRestrict, hT]
   have hKdp : Nat.card K = ℓ ^ (2 * d * p) := by rw [hK', ← hdp, mul_assoc]

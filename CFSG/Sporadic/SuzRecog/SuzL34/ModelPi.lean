@@ -206,28 +206,6 @@ private theorem ncard_conjugatesOf_eq {G : Type*} [Group G] {S : Subgroup G} {e 
     _ = {x : G | ∃ g ∈ S, x = g * e * g⁻¹}.ncard := by rw [himg]
     _ = Nat.card ↥{x : G | ∃ g ∈ S, x = g * e * g⁻¹} := (Nat.card_coe_set_eq _).symm
 
-private theorem card_centralizer_subgroup {G : Type*} [Group G] {S : Subgroup G} {e : G}
-    (he : e ∈ S) :
-    Nat.card ↥(Subgroup.centralizer ({e} : Set G) ⊓ S) =
-      Nat.card ↥(Subgroup.centralizer ({⟨e, he⟩} : Set S)) := by
-  have hcent_eq : Subgroup.centralizer ({⟨e, he⟩} : Set S) =
-      (Subgroup.centralizer ({e} : Set G)).subgroupOf S := by
-    ext g
-    rw [Subgroup.mem_centralizer_iff, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
-    simp only [Set.mem_singleton_iff, forall_eq]
-    constructor
-    · intro h; exact congrArg Subtype.val h
-    · intro h; exact Subtype.ext h
-  rw [hcent_eq]
-  have hsub : (Subgroup.centralizer ({e} : Set G)).subgroupOf S =
-      (Subgroup.centralizer ({e} : Set G) ⊓ S).subgroupOf S := by
-    ext g
-    simp [Subgroup.mem_subgroupOf]
-  rw [hsub]
-  exact (Nat.card_congr
-    (Subgroup.subgroupOfEquivOfLe
-      (inf_le_right : Subgroup.centralizer ({e} : Set G) ⊓ S ≤ S)).toEquiv).symm
-
 private theorem class_card_le_eight (hF1 : F1Prop)
     {P : Subgroup (Equiv.Perm (Fin 1782))} (hPle : P ≤ decSubgroup s1pDecs)
     (hPcard : Nat.card P = 1024) {z : ↥P} (hz : z ∈ Subgroup.center ↥P) :
@@ -241,7 +219,7 @@ private theorem class_card_le_eight (hF1 : F1Prop)
   have hzS : (z : Equiv.Perm (Fin 1782)) ∈ S := hPle z.2
   let e' : S := ⟨(z : Equiv.Perm (Fin 1782)), hzS⟩
   have hclass := ncard_conjugatesOf_eq hzS
-  have hcentcard := card_centralizer_subgroup hzS
+  have hcentcard := EvenSporadicStandard.HSStd.InvCent.Harada.card_inf_centralizer_of_mem hzS
   have hPleStab : P.subgroupOf S ≤ Subgroup.centralizer ({e'} : Set S) := by
     intro p hp
     rw [Subgroup.mem_subgroupOf] at hp
@@ -482,7 +460,7 @@ theorem card_normalizer_l1 (_hF1 : F1Prop) (hF2 : F2Prop)
   have hψ_inj : Function.Injective ψ := by
     intro q₁ q₂ hq
     revert hq
-    refine Quotient.inductionOn₂' q₁ q₂ ?_
+    refine Quotient.inductionOn₂ q₁ q₂ ?_
     intro g h hab
     have hphi : φ g = φ h := hab
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]

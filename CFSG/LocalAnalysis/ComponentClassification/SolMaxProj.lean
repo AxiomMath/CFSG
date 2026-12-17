@@ -26,7 +26,7 @@ theorem layer_inf_centralizer_normal {K : Subgroup W} (hK : IsComponent K) :
   set E := layer W
   have hEK : E ≤ normalizer (K : Set W) := layer_le_normalizer hK
   rw [normal_subgroupOf_iff_le_normalizer inf_le_left]
-  refine Sol76.le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+  refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
   obtain ⟨hxE, hxC⟩ := mem_inf.mp hx
   refine mem_inf.mpr ⟨mul_mem (mul_mem hc hxE) (inv_mem hc), ?_⟩
   rw [mem_centralizer_iff]

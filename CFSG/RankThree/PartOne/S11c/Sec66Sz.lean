@@ -6,6 +6,11 @@ public import CFSG.RankThree.PartOne.S11c.Sec66Degen
 public import CFSG.RankThree.PartOne.S11c.Sec66TModelsTw
 public import CFSG.RankThree.PartOne.KE.SuzukiFinal
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma114SuzukiZero
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -81,7 +86,7 @@ theorem sec66T_K1_Sz : Sec66T_K1 .twistedB2 := by
   ·
     obtain ⟨-, hnt, hsimple⟩ := suzuki_simple hb hkcard
     have hnab : ∃ x y : suzukiGroup b k, x * y ≠ y * x :=
-      exists_noncomm_of_perfect (suzuki_perfect hb hkcard).1
+      exists_mul_ne_of_perfect (suzuki_perfect hb hkcard).1
     have hX : LieModel (suzukiGroup b k) .twistedB2 0 2 (2 * b + 1) :=
       lieModel_twistedB2_iff.mpr ⟨rfl, rfl, b, hb, k, inferInstance, inferInstance, rfl, hkcard,
         ⟨MulEquiv.refl _⟩⟩
@@ -108,7 +113,7 @@ theorem sec66T_K1_Sz : Sec66T_K1 .twistedB2 := by
         omega
       · exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).mp h
     have hcenter : Subgroup.center T = ⊥ :=
-      center_eq_bot_of_mulEquiv e (KE.suzuki_center_eq_bot ha hK)
+      GorensteinWalter.center_eq_bot_of_mulEquiv e (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK)
     obtain ⟨R, β₁, hRne, hR2, h5, -, -, -, hβ1, hβp, hβfix, hcases⟩ :=
       exists_fixed_line_of_K1 hcenter hp hp5 hord hαinn hq1 hqp hαq hU2 hαU hqU hmv
     have h16 : 16 ≤ Nat.card R := h5 hp5eq
@@ -137,7 +142,7 @@ theorem sec66T_K1_Sz : Sec66T_K1 .twistedB2 := by
       have hodd :=
         ((CFSG.RankThree.Suzuki_involution_centralizers_and_inner_odd_centralizers ha hK).2
           (e b') hx1 hxodd).1
-      have hbot := eq_bot_of_isPGroup_two_of_odd (hR2.map e.toMonoidHom) hRC hodd
+      have hbot := eq_bot_of_isPGroup_two_of_le_odd (hR2.map e.toMonoidHom) hRC hodd
       apply hRne
       have hc : Nat.card (R.map e.toMonoidHom) = Nat.card R :=
         Subgroup.card_map_of_injective e.injective

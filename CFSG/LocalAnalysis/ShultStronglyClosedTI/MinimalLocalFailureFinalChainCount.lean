@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFinalChainCountBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -101,7 +103,7 @@ theorem card_involutions_outside
   have hmapS : ∀ (p : H × Ts), ((p.1 : G)⁻¹ * p.2 * p.1) ∈ S := by
     rintro ⟨⟨h, hh⟩, ⟨j, ⟨hjU, hjJ⟩, hj1⟩⟩
     refine ⟨hUconj h hh j hjU, ?_, ?_⟩
-    · rw [orderOf_conj_eq]
+    · rw [orderOf_kconj]
       exact hord j hjJ hj1
     · intro hQ
       apply hj1

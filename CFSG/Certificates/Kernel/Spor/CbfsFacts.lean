@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Schreier.ONCompactSpec
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -28,56 +30,6 @@ private theorem cbfs_eq (n root : Nat) (st : Array (Array Nat)) :
       (let s := (forIn [0:n] ((Array.replicate n n).set! root 0, #[root], #[0], #[0])
         (cOuter n st) : Id CSt)
       ⟨s.2.1, s.1, s.2.2.1, s.2.2.2⟩) := rfl
-
-private theorem forIn_inv {β : Type} (R : Nat → β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ j b, j < E → R j b → ∃ b', f j b = pure (.yield b') ∧ R (j + 1) b') :
-    ∀ k a (init : β), a + k ≤ E → R a init → R (a + k) (forIn (List.range' a k) init f)
-  | 0, _, _, _, h => h
-  | k + 1, a, init, hE, h => by
-    obtain ⟨b', hb, hR⟩ := hf a init (by omega) h
-    rw [List.range'_succ, List.forIn_cons, hb]
-    have e : a + (k + 1) = a + 1 + k := by omega
-    rw [e]
-    exact forIn_inv R E f hf k (a + 1) b' (by omega) hR
-
-private theorem forIn_brk {β : Type} (P : Nat → β → Prop) (Q : β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ h b, h < E → P h b →
-      (∃ b', f h b = pure (.yield b') ∧ P (h + 1) b') ∨ (∃ b', f h b = pure (.done b') ∧ Q b'))
-    (hE : ∀ b, P E b → Q b) :
-    ∀ k a (init : β), a + k = E → P a init → Q (forIn (List.range' a k) init f)
-  | 0, a, init, hk, h => by
-    have e : a = E := hk
-    subst e
-    exact hE init h
-  | k + 1, a, init, hk, h => by
-    rcases hf a init (by omega) h with ⟨b', hb, hP⟩ | ⟨b', hb, hQ⟩
-    · rw [List.range'_succ, List.forIn_cons, hb]
-      exact forIn_brk P Q E f hf hE k (a + 1) b' (by omega) hP
-    · rw [List.range'_succ, List.forIn_cons, hb]
-      exact hQ
-
-private theorem set_getC {a : Array Nat} {i j : Nat} {v : Nat} (hi : i < a.size) :
-    (a.set! i v)[j]! = if j = i then v else a[j]! := by
-  by_cases hj : j < a.size
-  · have hj' : j < (a.set! i v).size := by simpa using hj
-    rw [getElem!_pos _ j hj', getElem!_pos a j hj]
-    simp only [Array.set!_eq_setIfInBounds]
-    rw [Array.getElem_setIfInBounds]
-    by_cases hij : j = i
-    · subst hij
-      simp
-    · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij]
-  · have hj' : ¬ j < (a.set! i v).size := by simpa using hj
-    have hij : j ≠ i := by omega
-    rw [getElem!_neg _ j hj', getElem!_neg a j hj, ite_eq_right hij]
-
-private theorem push_lt {a : Array Nat} {v k : Nat} (hk : k < a.size) : (a.push v)[k]! = a[k]! := by
-  rw [getElem!_pos _ k (by simp; omega), Array.getElem_push_lt hk, getElem!_pos a k hk]
-
-private theorem push_eq {a : Array Nat} {v : Nat} : (a.push v)[a.size]! = v := by
-  rw [getElem!_pos _ a.size (by simp), Array.getElem_push_eq]
 
 private theorem le_of_linv {M n : Nat} {f g : Nat → Nat} (hf : ∀ k < M, f k < n)
     (hg : ∀ k < M, g (f k) = k) : M ≤ n := by
@@ -143,17 +95,17 @@ private theorem inner_step {n root : Nat} {st : Array (Array Nat)}
       have hpsz : y < pos.size := by rw [I.pos_size]; exact hyn
       have hP : ∀ k < m + 1, (pts.push y)[k]! = if k < m then pts[k]! else y := fun k hk => by
         by_cases hk : k < m
-        · rw [ite_eq_left hk, push_lt hk]
-        · rw [ite_eq_right hk, show k = pts.size by omega, push_eq]
+        · rw [ite_eq_left hk, KC.Fi22Snd.push_get_lt hk]
+        · rw [ite_eq_right hk, show k = pts.size by omega, BfsL.push_eq']
       have hR : ∀ k < m + 1, (par.push h)[k]! = if k < m then par[k]! else h := fun k hk => by
         by_cases hk : k < m
-        · rw [ite_eq_left hk, push_lt (by rw [I.par_size]; exact hk)]
-        · rw [ite_eq_right hk, show k = par.size by rw [I.par_size]; omega, push_eq]
+        · rw [ite_eq_left hk, KC.Fi22Snd.push_get_lt (by rw [I.par_size]; exact hk)]
+        · rw [ite_eq_right hk, show k = par.size by rw [I.par_size]; omega, BfsL.push_eq']
       have hL : ∀ k < m + 1, (lab.push j)[k]! = if k < m then lab[k]! else j := fun k hk => by
         by_cases hk : k < m
-        · rw [ite_eq_left hk, push_lt (by rw [I.lab_size]; exact hk)]
-        · rw [ite_eq_right hk, show k = lab.size by rw [I.lab_size]; omega, push_eq]
-      have hO : ∀ z, (pos.set! y m)[z]! = if z = y then m else pos[z]! := fun z => set_getC hpsz
+        · rw [ite_eq_left hk, KC.Fi22Snd.push_get_lt (by rw [I.lab_size]; exact hk)]
+        · rw [ite_eq_right hk, show k = lab.size by rw [I.lab_size]; omega, BfsL.push_eq']
+      have hO : ∀ z, (pos.set! y m)[z]! = if z = y then m else pos[z]! := fun z => CB.set_getC hpsz
       have hne : ∀ k < m, pts[k]! ≠ y := fun k hk e => by
         have := I.pos_pts k hk
         rw [e, hpy] at this
@@ -231,7 +183,7 @@ private theorem inner_step {n root : Nat} {st : Array (Array Nat)}
           unfold Lx
           omega
     · simp only
-      rw [push_lt hh, hx]
+      rw [KC.Fi22Snd.push_get_lt hh, hx]
     · simp
       omega
   · rw [ite_eq_right (by simpa using hpy)]
@@ -289,7 +241,7 @@ theorem cbfs_facts {n root : Nat} {st : Array (Array Nat)} (hr : root < n)
   have hl : List.range' [0:n].start [0:n].size [0:n].step = List.range' 0 n := by
     simp [Std.Legacy.Range.size]
   rw [hl]
-  refine forIn_brk (fun h s => BInv n root st h 0 s.1 s.2.1 s.2.2.1 s.2.2.2)
+  refine forIn_range_inv (fun h s => BInv n root st h 0 s.1 s.2.1 s.2.2.1 s.2.2.2)
     (fun s : CSt => CLevelFacts n root st ⟨s.2.1, s.1, s.2.2.1, s.2.2.2⟩) n (cOuter n st)
     (fun h b hn hb => ?_) (fun b hb => facts_of_binv hb hb.le) n 0 _ (Nat.zero_add n) ?_
   · obtain ⟨pos, pts, par, lab⟩ := b
@@ -299,7 +251,7 @@ theorem cbfs_facts {n root : Nat} {st : Array (Array Nat)} (hr : root < n)
       have hl' : List.range' [0:st.size].start [0:st.size].size [0:st.size].step =
           List.range' 0 st.size := by simp [Std.Legacy.Range.size]
       rw [hl']
-      have := forIn_inv (fun j (s : CSt) => BInv n root st h j s.1 s.2.1 s.2.2.1 s.2.2.2 ∧
+      have := forIn_invS (fun j (s : CSt) => BInv n root st h j s.1 s.2.1 s.2.2.1 s.2.2.2 ∧
           s.2.1[h]! = pts[h]! ∧ h < s.2.1.size) st.size (cInner n st pts[h]! h)
         (fun j s hj ⟨I, hx, hh⟩ => by
           obtain ⟨pos', pts', par', lab'⟩ := s
@@ -312,7 +264,7 @@ theorem cbfs_facts {n root : Nat} {st : Array (Array Nat)} (hr : root < n)
         facts_of_binv hb (Nat.le_of_not_lt hc)⟩
   · have hpsz : root < (Array.replicate n n).size := by simpa using hr
     have hO : ∀ z, ((Array.replicate n n).set! root 0)[z]! = if z = root then 0 else
-        (Array.replicate n n)[z]! := fun z => set_getC hpsz
+        (Array.replicate n n)[z]! := fun z => CB.set_getC hpsz
     have h1 : (#[root] : Array Nat).size = 1 := rfl
     have e0 : (#[root] : Array Nat)[0]! = root := by simp
     change BInv n root st 0 0 ((Array.replicate n n).set! root 0) #[root] #[0] #[0]

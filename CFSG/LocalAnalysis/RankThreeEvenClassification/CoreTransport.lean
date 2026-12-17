@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.GeneratedCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,39 +14,6 @@ namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u v
 
-theorem subgroup_map_equiv_symm {G : Type u} {otherGroup : Type v}
-    [Group G] [Group otherGroup] (equivalence : G ≃* otherGroup) (subgroup : Subgroup G) :
-    (subgroup.map equivalence.toMonoidHom).map equivalence.symm.toMonoidHom = subgroup := by
-  have hcomposition : equivalence.symm.toMonoidHom.comp equivalence.toMonoidHom =
-      MonoidHom.id G := by
-    ext element
-    exact equivalence.symm_apply_apply element
-  rw [Subgroup.map_map, hcomposition, Subgroup.map_id]
-
-theorem centralizer_map_equiv {G : Type u} {otherGroup : Type v}
-    [Group G] [Group otherGroup] (equivalence : G ≃* otherGroup) (subgroup : Subgroup G) :
-    (Subgroup.centralizer (subgroup : Set G)).map equivalence.toMonoidHom =
-      Subgroup.centralizer (subgroup.map equivalence.toMonoidHom : Set otherGroup) := by
-  ext element
-  constructor
-  · intro hmem
-    obtain ⟨preimage, hpreimage, rfl⟩ := Subgroup.mem_map.mp hmem
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro other hother
-    obtain ⟨otherPreimage, hotherPreimage, rfl⟩ := Subgroup.mem_map.mp hother
-    rw [← map_mul, ← map_mul]
-    exact congrArg equivalence (Subgroup.mem_centralizer_iff.mp hpreimage
-      otherPreimage hotherPreimage)
-  · intro hmem
-    apply Subgroup.mem_map.mpr
-    refine ⟨equivalence.symm element, ?_, equivalence.apply_symm_apply element⟩
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro other hother
-    apply equivalence.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_centralizer_iff.mp hmem (equivalence other)
-      (Subgroup.mem_map_of_mem equivalence.toMonoidHom hother)
-
 theorem relativeCentralizer_map_equiv {G : Type u} {otherGroup : Type v}
     [Group G] [Group otherGroup] (equivalence : G ≃* otherGroup)
     (overgroup subgroup : Subgroup G) :
@@ -51,7 +21,7 @@ theorem relativeCentralizer_map_equiv {G : Type u} {otherGroup : Type v}
       relativeCentralizer (overgroup.map equivalence.toMonoidHom)
         (subgroup.map equivalence.toMonoidHom) := by
   rw [relativeCentralizer, Subgroup.map_inf _ _ _ equivalence.injective,
-    centralizer_map_equiv]
+    map_centralizer_of_equiv]
   rfl
 
 theorem centralizerProduct_map_equiv {G : Type u} {otherGroup : Type v}
@@ -86,10 +56,10 @@ theorem generatedPCore_map_equiv {G : Type u} {otherGroup : Type v}
   apply le_antisymm (generatedPCore_map_le prime hprime threshold equivalence overgroup)
   apply (Subgroup.map_le_map_iff_of_injective
     (f := equivalence.symm.toMonoidHom) equivalence.symm.injective).mp
-  rw [subgroup_map_equiv_symm]
+  rw [map_symm_map_mulEquiv]
   have hreverse := generatedPCore_map_le prime hprime threshold equivalence.symm
     (overgroup.map equivalence.toMonoidHom)
-  simpa only [subgroup_map_equiv_symm] using hreverse
+  simpa only [map_symm_map_mulEquiv] using hreverse
 
 theorem aschbacherCore_map_le {G : Type u} {otherGroup : Type v}
     [Group G] [Group otherGroup] [Finite G] [Finite otherGroup]
@@ -117,10 +87,10 @@ theorem aschbacherCore_map_equiv {G : Type u} {otherGroup : Type v}
   apply le_antisymm (aschbacherCore_map_le prime hprime threshold equivalence overgroup)
   apply (Subgroup.map_le_map_iff_of_injective
     (f := equivalence.symm.toMonoidHom) equivalence.symm.injective).mp
-  rw [subgroup_map_equiv_symm]
+  rw [map_symm_map_mulEquiv]
   have hreverse := aschbacherCore_map_le prime hprime threshold equivalence.symm
     (overgroup.map equivalence.toMonoidHom)
-  simpa only [subgroup_map_equiv_symm] using hreverse
+  simpa only [map_symm_map_mulEquiv] using hreverse
 
 theorem isTwoLocal_map_equiv {G : Type u} {otherGroup : Type v}
     [Group G] [Group otherGroup] (equivalence : G ≃* otherGroup)

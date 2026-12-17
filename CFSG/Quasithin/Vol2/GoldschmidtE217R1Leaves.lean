@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch3E213MOLA10
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB10
 public import CFSG.GH74.GLS.IVK.L2.ExistNotation
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6Over
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -18,7 +19,7 @@ namespace E217R1
 
 theorem r1Leaves_of
     (hT : FactSp4TransvW) (hC : FactSp4CTwo) : R1Leaves where
-  a38 := C129Native.a38ForSQTKCat_proved
+  a38 := H13.A7.a38ForSQTKCat_holds
   irr := Ch3E213M.irrStatement_holds
   g41 := hT
   cTwo := hC

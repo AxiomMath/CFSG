@@ -30,7 +30,7 @@ theorem solomon44LyTrivialCore_of_lyRecognition
   let e : C ⧸ pPrimeCore 2 C ≃* C :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
   have hC : IsDoubleCoverOfAlt C 11 :=
-    CFSG.GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr e hcov
+    IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e hcov
   obtain ⟨hq, hc, ⟨φ⟩⟩ := hC
   have htC : (⟨t, self_mem_centralizer t⟩ : C) ∈ center C := by
     rw [Subgroup.mem_center_iff]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8SpinModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,20 +64,18 @@ private lemma sixteenC8SpinUniq_quad_one {Q : SpinW → ZMod 2} (hQ : IsQuadF2 Q
   rw [hp'] at hp
   exact neg_eq_zero.mp hp
 
-private lemma sixteenC8SpinUniq_zmod_two : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 private abbrev sixteenC8SpinUniqBilin (Q : SpinW → ZMod 2) (hQ : IsQuadF2 Q) :
     LinearMap.BilinForm (ZMod 2) (Fin (2 * 4) → ZMod 2) :=
   LinearMap.mk₂ (ZMod 2)
     (fun x y => sixteenC8SpinUniqPolar Q (Multiplicative.ofAdd x) (Multiplicative.ofAdd y))
     (fun x y z => hQ.1 (Multiplicative.ofAdd x) (Multiplicative.ofAdd y) (Multiplicative.ofAdd z))
     (fun c x y => by
-      rcases sixteenC8SpinUniq_zmod_two c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · simpa using sixteenC8SpinUniq_polarQ_one_left hQ (Multiplicative.ofAdd y)
       · simp)
     (fun x y z => hQ.2 (Multiplicative.ofAdd x) (Multiplicative.ofAdd y) (Multiplicative.ofAdd z))
     (fun c x y => by
-      rcases sixteenC8SpinUniq_zmod_two c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · simpa using sixteenC8SpinUniq_polarQ_one_right hQ (Multiplicative.ofAdd x)
       · simp)
 

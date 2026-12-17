@@ -48,9 +48,9 @@ private lemma six_le_mQuot_of_lt {W : Type} [CommGroup W] [Finite W]
       have h2 : rk J ≤ rk M := rk_mono hJM
       exact eq_of_le_of_rk_le hW hJM (by omega)
   have hMmap : M.map z.toMonoidHom = M :=
-    (StabLat.mem_stabSub_iff_map).mp (B1.le_stabSub_of_invariant hMstab hzL)
+    (StabLat.mem_stabSub_iff_map).mp (Quasithin.le_stabSub_of_forall hMstab hzL)
   have hVmap : V.map z.toMonoidHom = V :=
-    (StabLat.mem_stabSub_iff_map).mp (B1.le_stabSub_of_invariant hV hzL)
+    (StabLat.mem_stabSub_iff_map).mp (Quasithin.le_stabSub_of_forall hV hzL)
   have heven : Even (E3.mQuot M V) :=
     CFSG.GroupTheory.even_mQuot_of_gf4 hW hz3 hfree M V hVM.le hMmap hVmap
   have hrkM : rk ↥M = rk ↥V + E3.mQuot M V := (c8_rk_eq_mQuot_add hVM.le).trans (add_comm _ _)
@@ -160,7 +160,7 @@ theorem pow_six_eq_one_of_graphType {W : Type} [CommGroup W] [Finite W]
   obtain ⟨A, hA, hAc⟩ := Subgroup.mem_map.mp hc₀map
   have hc₀cube : c₀ ^ 3 = 1 := by
     rw [← hAc, ← map_pow,
-      CFSG.HardMathSupport.Curtis.Coordinator.pow_three_of_mem_scalars hA, map_one]
+      GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hA, map_one]
   have hz3 : ((c₀ : MulAut W)) ^ 3 = 1 := by
     have h := congrArg (fun t : ↥L => (t : MulAut W)) hc₀cube
     simpa using h

@@ -1,7 +1,9 @@
 module
 
-public import CFSG.Sporadic.Schreier.Co3IndexNine
 public import CFSG.Sporadic.Schreier.Co3Faithful
+import Certificates.Kernel.Co3Nine.Glue
+public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesPackage
 
 public section
 
@@ -15,7 +17,7 @@ theorem sporadicThreePermuting_Co3
     ∃ E : Subgroup Y, E ≤ K ∧ E ≠ ⊥ ∧ IsPGroup 3 ↥E ∧ (∀ x ∈ E, x ^ 3 = 1) ∧
       ¬ IsCyclic ↥E ∧ CFSG.LocalAnalysis.UniquenessCase.UC22.Permutes E S := by
   obtain ⟨U, P, Q, hU, hUP, hP, hinv, hQP, hQ, hQ3⟩ :=
-    CFSG.Sporadic.Schreier.Co3.co3_index_nine_package
+    CertificateChecks.KernelSpor.Co3Nine.package744103
   exact exists_permutes_of_invariant_member hU hUP hP hinv hQP hQ hQ3
     (e.trans CFSG.Sporadic.Schreier.Co3.co3PermEquiv) hS
 

@@ -13,11 +13,6 @@ section Similarity
 
 variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
-theorem polar_coordinateSemilinearMap (g : similarityPairs Q) (a b : Fin d → K) :
-    QuadraticMap.polar Q (coordinateSemilinearMap g.val a) (coordinateSemilinearMap g.val b) =
-      (multiplier Q g : K) * g.val.right (QuadraticMap.polar Q a b) := by
-  simp only [QuadraticMap.polar, ← map_add, multiplier_spec, map_sub, mul_sub]
-
 theorem mem_ker_iff_polar (hB : (QuadraticMap.polarBilin Q).Nondegenerate)
     (N : (Fin d → K) →ₗ[K] (Fin d → K))
     (hadj : ∀ x y, QuadraticMap.polarBilin Q (N x) y = QuadraticMap.polarBilin Q x (N y))
@@ -41,7 +36,7 @@ theorem symm_mem_ker_of_mapsTo_range (hB : (QuadraticMap.polarBilin Q).Nondegene
   rw [mem_ker_iff_polar hB N hadj] at hv ⊢
   intro x
   obtain ⟨y, hy⟩ := hTr (N x) (LinearMap.mem_range_self N x)
-  have h1 := polar_coordinateSemilinearMap g (N x) ((coordinateSemilinearMap g.val).symm v)
+  have h1 := LocalAnalysis.WeakClosure81.POmegaOuter.polar_similarity g (N x) ((coordinateSemilinearMap g.val).symm v)
   rw [AddEquiv.apply_symm_apply, ← hy, hv y] at h1
   have h2 := (mul_eq_zero.mp h1.symm).resolve_left (Units.ne_zero _)
   exact (map_eq_zero_iff g.val.right g.val.right.injective).mp h2

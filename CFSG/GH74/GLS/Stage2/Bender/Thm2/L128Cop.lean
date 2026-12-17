@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L129Grp
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der7
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Zstar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,11 +19,6 @@ section Cop
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem pPrimeCoreOf_le (N : Subgroup G) : pPrimeCoreOf 2 N ≤ N := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
-
-omit [Finite G] in
 theorem mem_pPrimeCoreOf_iff {N : Subgroup G} {n : ↥N} :
     (n : G) ∈ pPrimeCoreOf 2 N ↔ n ∈ pPrimeCore 2 ↥N :=
   Subgroup.mem_map_iff_mem N.subtype_injective
@@ -30,7 +26,7 @@ theorem mem_pPrimeCoreOf_iff {N : Subgroup G} {n : ↥N} :
 theorem exists_centralizer_mul {N : Subgroup G} {z n : G} (hz2 : z * z = 1) (hn : n ∈ N)
     (h : ⁅n, z⁆ ∈ pPrimeCoreOf 2 N) :
     ∃ c ∈ N ⊓ centralizer ({z} : Set G), ∃ o ∈ pPrimeCoreOf 2 N, n = c * o := by
-  have hodd : Odd (orderOf ⁅n, z⁆) := L129.odd_orderOf_of_mem_pPrimeCoreOf h
+  have hodd : Odd (orderOf ⁅n, z⁆) := LU.Local.odd_orderOf_pPrimeCoreOf h
   obtain ⟨y, hy, hyfix⟩ := L129.exists_fixed_of_twist (z := z) (r := n⁻¹) (x := ⁅n, z⁆) hz2
     (by simp only [commutatorElement_def, inv_inv]; group) hodd
   have hyO : y ∈ pPrimeCoreOf 2 N := (Subgroup.zpowers_le.mpr h) hy
@@ -40,7 +36,7 @@ theorem exists_centralizer_mul {N : Subgroup G} {z n : G} (hz2 : z * z = 1) (hn 
     have h1 : z * (n⁻¹ * y) * z⁻¹ = n⁻¹ * y := hyfix
     calc z * (n⁻¹ * y) = z * (n⁻¹ * y) * z⁻¹ * z := by group
       _ = (n⁻¹ * y) * z := by rw [h1]
-  have hOnorm : N ≤ normalizer ((pPrimeCoreOf 2 N : Subgroup G) : Set G) := le_normalizer_pPrimeCoreOf N
+  have hOnorm : N ≤ normalizer ((pPrimeCoreOf 2 N : Subgroup G) : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' N
   have hcC : (n⁻¹ * y)⁻¹ ∈ centralizer ({z} : Set G) := by
     have hcomm : z * (n⁻¹ * y)⁻¹ = (n⁻¹ * y)⁻¹ * z :=
       calc z * (n⁻¹ * y)⁻¹ = (n⁻¹ * y)⁻¹ * ((n⁻¹ * y) * z) * (n⁻¹ * y)⁻¹ := by group
@@ -53,14 +49,14 @@ theorem exists_centralizer_mul {N : Subgroup G} {z n : G} (hz2 : z * z = 1) (hn 
 
 theorem pPrimeCoreOf_inf_le {M A : Subgroup G} (hAM : A ≤ M) :
     pPrimeCoreOf 2 M ⊓ A ≤ pPrimeCoreOf 2 A := by
-  have hMO : M ≤ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) := le_normalizer_pPrimeCoreOf M
+  have hMO : M ≤ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' M
   refine L129.le_pPrimeCoreOf_of_normal_of_odd (H := A) (K := pPrimeCoreOf 2 M ⊓ A) inf_le_right ?_ ?_
   · rw [Subgroup.normal_subgroupOf_iff inf_le_right]
     intro h k hh hk
     exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hMO (hAM hk)) h).mp hh.1,
       mul_mem (mul_mem hk hh.2) (inv_mem hk)⟩
-  · refine L129.odd_card_of_forall_odd_orderOf fun x => ?_
-    have h1 := L129.odd_orderOf_of_mem_pPrimeCoreOf (N := M) x.2.1
+  · refine odd_card_of_forall_odd_orderOf fun x => ?_
+    have h1 := LU.Local.odd_orderOf_pPrimeCoreOf (X := M) x.2.1
     rwa [Subgroup.orderOf_coe] at h1
 
 theorem exists_centralizer_preimage {N : Subgroup G} {z : G} (hzN : z ∈ N) (hz2 : z * z = 1)

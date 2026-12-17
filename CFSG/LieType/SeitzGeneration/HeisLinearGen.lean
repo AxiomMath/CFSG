@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HeisLinearFourier
 public import CFSG.LieType.SeitzGeneration.NonabLift
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -25,19 +26,6 @@ theorem heisGen_eq_conj_of_inv_conj {F : Type*} [Field F] {p : ℕ} (P : GL (Fin
       ((P⁻¹ : GL (Fin p) F) : Matrix (Fin p) (Fin p) F) := by
   subst h
   simp only [Matrix.mul_assoc, Units.mul_inv_cancel_left, Units.mul_inv, Matrix.mul_one]
-
-theorem heisGen_diag_comm {F : Type*} [Field F] {p : ℕ} (s t : Fin p → F) :
-    Matrix.diagonal s * Matrix.diagonal t = Matrix.diagonal t * Matrix.diagonal s := by
-  rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
-theorem heisGen_conjUnit_conjUnit_inv {F : Type*} [Field F] {p : ℕ} (P : GL (Fin p) F)
-    (g : SpecialLinearGroup (Fin p) F) : conjUnit P (conjUnit P⁻¹ g) = g := by
-  apply Subtype.ext
-  simp only [conjUnit_coe, Matrix.mul_assoc, inv_inv, Units.mul_inv, Matrix.mul_one]
-  rw [← Matrix.mul_assoc, Units.mul_inv, Matrix.one_mul]
 
 theorem heisGen_comm_shift {F : Type*} [Field F] {p : ℕ} [NeZero p] {ζ : F}
     (hζ : IsPrimitiveRoot ζ p) {g : Matrix (Fin p) (Fin p) F} {t : Fin p → F}
@@ -129,7 +117,7 @@ theorem closure_centralizers_psl_of_heisenberg_p {F : Type*} [Field F] [Finite F
     rw [eq_top_iff]
     intro g _
     have h1 : conjUnit P⁻¹ g ∈ K.comap (conjUnit P) := htop ▸ Subgroup.mem_top _
-    rwa [Subgroup.mem_comap, heisGen_conjUnit_conjUnit_inv] at h1
+    rwa [Subgroup.mem_comap, conjUnit_conjUnit_inv] at h1
   rw [eq_top_iff]
   intro k _
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ k

@@ -12,17 +12,6 @@ namespace CFSG.KS.Raw
 
 open CFSG.KC.Enum CFSG.KS CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 
-theorem siftK_complete {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
-    {S : Array (Array Nat)} {base : Array Nat} {g : Array Nat} {G : Nat}
-    (hb : Binds n w PS kS nb BP S base)
-    (hp : allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true)
-    (hl : LevelsOK n w PS PSI LR TR TRI kS nb BP)
-    (hg : g = unpack n w G) (hG : Nat.shiftRight G (n * w) = 0)
-    (hr : allN n (fun i => Nat.blt (pg w (mask w) G i) n) = true)
-    (h : siftA n (rawLevels n S base) base 0 g = true) :
-    siftK n w (mask w) (n * w) (pidn n w) LR TRI BP nb 0 G = true :=
-  Orb.siftK_of_siftA hb hp hl hg hG hr h
-
 end CFSG.KS.Raw
 
 namespace CFSG.KC.Census
@@ -42,7 +31,7 @@ theorem testBit_pset {w r j v : Nat} (hv : v < 2 ^ w) {i k : Nat} (hk : k < w) :
     (pset w r j v).testBit (w * i + k) = if i = j then v.testBit k else r.testBit (w * i + k) := by
   have hpg : at' w r j = r / 2 ^ (w * j) % 2 ^ w := by
     have e : at' w r j = (r >>> (w * j)) &&& (2 ^ w - 1) := by
-      rw [← CFSG.KS.PF.mask_eq]
+      rw [← KS.Raw.Orb.mask_eq']
       rfl
     rw [e, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
   have h1 := Nat.div_add_mod r (2 ^ (w * j))

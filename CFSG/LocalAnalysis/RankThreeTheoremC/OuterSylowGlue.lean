@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -54,16 +56,6 @@ theorem sylow_normal_of_card_dvd [Finite X] {p a m : ℕ} [hp : Fact p.Prime]
       (card_sylow_eq_one_of_index_le S ((Nat.le_of_dvd hm0 hidx).trans hm))).1
   exact Sylow.normal_of_subsingleton S
 
-private theorem relIndex_sup_left_of_normal [Finite X] (N H : Subgroup X) [N.Normal] :
-    H.relIndex (N ⊔ H) = H.relIndex N := by
-  have h1 := Subgroup.relIndex_mul_relIndex (N ⊓ H) H (N ⊔ H) inf_le_right le_sup_right
-  have h2 := Subgroup.relIndex_mul_relIndex (N ⊓ H) N (N ⊔ H) inf_le_left le_sup_left
-  rw [Subgroup.inf_relIndex_right] at h1
-  rw [Subgroup.inf_relIndex_left, Subgroup.relIndex_sup_left] at h2
-  have hpos : 0 < N.relIndex H :=
-    Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card N H) Nat.card_pos
-  exact Nat.eq_of_mul_eq_mul_left hpos (h1.trans (h2.symm.trans (mul_comm _ _)))
-
 theorem sylow_normal_of_quotient [Finite X] {p : ℕ} [hp : Fact p.Prime] (N : Subgroup X)
     [N.Normal] (hN : Nat.card N ≤ p)
     (h : ∀ S : Sylow p (X ⧸ N), (S : Subgroup (X ⧸ N)).Normal) (S : Sylow p X) :
@@ -82,7 +74,7 @@ theorem sylow_normal_of_quotient [Finite X] {p : ℕ} [hp : Fact p.Prime] (N : S
       Subgroup ↥(N ⊔ (S : Subgroup X))).index ≤ p := by
     rw [Sylow.coe_subtype]
     change (S : Subgroup X).relIndex (N ⊔ (S : Subgroup X)) ≤ p
-    rw [relIndex_sup_left_of_normal N (S : Subgroup X)]
+    rw [ABGLocalTools.relIndex_sup_eq_relIndex_of_normal N (S : Subgroup X)]
     exact (Nat.le_of_dvd Nat.card_pos (Subgroup.relIndex_dvd_card _ _)).trans hN
   have : Subsingleton (Sylow p ↥(N ⊔ (S : Subgroup X))) :=
     (Nat.card_eq_one_iff_unique.mp (card_sylow_eq_one_of_index_le _ hidx)).1
@@ -96,10 +88,6 @@ theorem sylow_normal_of_quotient [Finite X] {p : ℕ} [hp : Fact p.Prime] (N : S
   have : Subsingleton (Sylow p X) := ⟨fun P Q =>
     Sylow.subtype_injective (Subsingleton.elim (P.subtype (hall P)) (Q.subtype (hall Q)))⟩
   exact Sylow.normal_of_subsingleton S
-
-theorem finite_outer (X : Type*) [Group X] [Finite X] : Finite (Outer X) := by
-  unfold Outer
-  infer_instance
 
 theorem sylow_normal_outer_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] {p : ℕ}
     [Fact p.Prime] (e : A ≃* B) (h : ∀ S : Sylow p (Outer B), (S : Subgroup (Outer B)).Normal) :

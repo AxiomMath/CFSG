@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148CRowBalance
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148CSeitzRest
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -9,35 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148C
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp projOmegaPlus projOmegaMinus f4TwoIndex)
-
-theorem gf2_cases (x : GaloisField 2 1) : x = 0 ∨ x = 1 := by
-  set e := GaloisField.equivZmodP 2 with he
-  have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  rcases h (e x) with h0 | h1
-  · left
-    rw [← e.symm_apply_apply x, h0, map_zero]
-  · right
-    rw [← e.symm_apply_apply x, h1, map_one]
-
-theorem eq_one_of_irreducible_gf2 {b c : GaloisField 2 1}
-    (h : ∀ s : GaloisField 2 1, s ^ 2 + b * s + c ≠ 0) : b = 1 ∧ c = 1 := by
-  have h11 : (1 : GaloisField 2 1) + 1 = 0 := by
-    have := CharP.cast_eq_zero (GaloisField 2 1) 2
-    rw [Nat.cast_ofNat] at this
-    rw [← this]
-    norm_num
-  have hc : c = 1 := by
-    rcases gf2_cases c with hc | hc
-    · exact absurd (by rw [hc]; ring) (h 0)
-    · exact hc
-  have hb : b = 1 := by
-    rcases gf2_cases b with hb | hb
-    · exfalso
-      apply h 1
-      rw [hb, hc]
-      simpa using h11
-    · exact hb
-  exact ⟨hb, hc⟩
 
 section Certs
 
@@ -139,8 +111,8 @@ theorem seitz82Rest_holds : Seitz82Rest where
     have hv : (TauCeti.LieTypeIndex.twistedD 4 ⟨2, 1, Nat.prime_two, Nat.one_pos⟩).Valid := by simp
     obtain ⟨b', c', hbc', ⟨g⟩⟩ :=
       CFSG.RankThree.PartTwo.Census.bridgeOmega8MinusTwo ⟨2, 1, Nat.prime_two, Nat.one_pos⟩ hv rfl rfl
-    obtain ⟨hb, hc⟩ := eq_one_of_irreducible_gf2 hbc
-    obtain ⟨hb', hc'⟩ := eq_one_of_irreducible_gf2 hbc'
+    obtain ⟨hb, hc⟩ := Census.RankOmegaF4.eq_one_of_irreducible hbc
+    obtain ⟨hb', hc'⟩ := Census.RankOmegaF4.eq_one_of_irreducible hbc'
     subst hb hc
     rw [hb', hc'] at g
     exact rowSOf148_of_crossChar ⟨.twistedD 4 ⟨2, 1, Nat.prime_two, Nat.one_pos⟩, hv⟩ g.symm

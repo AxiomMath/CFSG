@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.HexText
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import Certificates.Data.CFSGNative.Co3Schreier.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -63,7 +64,7 @@ private theorem digitsT {cs : List Char} {wd n w lines start cnt : Nat} {F : Nat
       exact Nat.blt_eq.mp hh
     cases ht : Nat.beq (Nat.succ t) wd
     · have htd' : t + 1 < wd := by
-        have := false_of_beq ht
+        have := nbeq_ne ht
         omega
       rw [stepC_dig hb hh ht, hv'] at hr
       have e1 : o + t + 1 = o + (t + 1) := by omega
@@ -87,7 +88,7 @@ private theorem digitsT {cs : List Char} {wd n w lines start cnt : Nat} {F : Nat
         exact absurd hr Bool.false_ne_true
       have hV : numA cs o wd < 2 ^ w := by
         have := Nat.blt_eq.mp hv
-        rw [hv', htd', shl_eq, Nat.one_mul] at this
+        rw [hv', htd', PF.shl_eq, Nat.one_mul] at this
         exact this
       have hdrop : o + t + 1 = o + wd := by omega
       rw [stepC_ent hb hh ht hv, hv', htd', hdrop] at hr
@@ -122,17 +123,17 @@ private theorem entriesT {cs : List Char} {wd n w lines start cnt : Nat} {F : Na
       by_cases h1 : i < e
       · have h2 : ¬ e ≤ i := by omega
         have h3 : i < e + 1 := by omega
-        rw [iteT h1, iteF h2, iteT h3, Nat.or_zero]
+        rw [PF.iteT h1, PF.iteF h2, PF.iteT h3, Nat.or_zero]
       · by_cases h2 : i = e
         · subst h2
-          rw [iteF h1, iteT (Nat.le_refl i), Nat.sub_self, iteT rfl, iteT (Nat.lt_succ_self i),
+          rw [PF.iteF h1, PF.iteT (Nat.le_refl i), Nat.sub_self, PF.iteT rfl, PF.iteT (Nat.lt_succ_self i),
             Nat.zero_or]
         · have h3 : ¬ i < e + 1 := by omega
           have h4 : i - e ≠ 0 := by omega
-          rw [iteF h1, iteF h3, Nat.zero_or]
+          rw [PF.iteF h1, PF.iteF h3, Nat.zero_or]
           by_cases h5 : e ≤ i
-          · rw [iteT h5, iteF h4]
-          · rw [iteF h5]
+          · rw [PF.iteT h5, PF.iteF h4]
+          · rw [PF.iteF h5]
     have hstep : L * (wd * n + 1) + wd * e + wd = L * (wd * n + 1) + wd * (e + 1) := by
       rw [Nat.mul_succ wd e, Nat.add_assoc]
     rw [hstep] at hnext
@@ -158,7 +159,7 @@ private theorem lineT {cs : List Char} {wd n w lines start cnt : Nat} {F : Nat �
     LineOK cs wd n w start cnt F L ∧
       run wd n w lines start cnt F (cs.drop ((L + 1) * (wd * n + 1))) (L + 1) 0 0 0 0 = true := by
   have h0 : Fld w 0 (fun i => if i < 0 then numA cs (L * (wd * n + 1) + wd * i) wd else 0) :=
-    fld_congr (fld_zero w) (fun i => (iteF (Nat.not_lt_zero i)).symm)
+    fld_congr (fld_zero w) (fun i => (PF.iteF (Nat.not_lt_zero i)).symm)
   obtain ⟨hent, a, ha, hra⟩ := entriesT (cs := cs) (F := F) (start := start) (cnt := cnt) hL hwd
     n 0 0 (by omega) h0 (by rw [Nat.mul_zero, Nat.add_zero]; exact hrun)
   have hlen : L * (wd * n + 1) + wd * n < cs.length := by

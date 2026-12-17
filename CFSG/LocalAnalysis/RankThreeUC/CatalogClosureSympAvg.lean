@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.CatalogClosureSympIsom
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -72,10 +73,6 @@ theorem sumForm_swap (hβ₀ : ∀ x y, β₀ x y + β₀ y x = B x y) (x y : V)
   simp [this]
 
 end Average
-
-theorem eq_of_B_eq (hnd : B.Nondegenerate) {u u' : V} (h : ∀ y, B u y = B u' y) : u = u' := by
-  have := hnd.1 (u - u') (fun y => by rw [map_sub, LinearMap.sub_apply, h y, sub_self])
-  exact sub_eq_zero.1 this
 
 section Complement
 

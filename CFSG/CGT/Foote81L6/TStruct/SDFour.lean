@@ -1,18 +1,15 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.Transport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.CGT.Foote81L6.TStruct
 
 open Subgroup CFSG.Semidihedral CFSG.Open
-
-theorem card_le_of_forall_mem_finset' {X : Type*} [Group X] {E : Subgroup X} (F : Finset X)
-    (h : ∀ x ∈ E, x ∈ F) : Nat.card E ≤ F.card := by
-  have h1 := Nat.card_le_card_of_injective (fun x : E => (⟨x, h x x.2⟩ : F))
-    fun a b hab => Subtype.ext (by simpa using hab)
-  rwa [Nat.card_eq_finsetCard] at h1
 
 variable {N : ℕ}
 
@@ -24,7 +21,7 @@ theorem comm_element_refl (h3 : 3 ≤ N) (hN : 4 ≤ N) (p : ZMod (modulus N))
   change element N h3 i e * element N h3 p 1 = element N h3 p 1 * element N h3 i e at hy
   change element N h3 i e = _ ∨ element N h3 i e = _ ∨ element N h3 i e = _ ∨
     element N h3 i e = _
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [element_rotation_mul, element_reflection_mul, element_eq_iff] at hy
     have hfix : twist N * i = i := by linear_combination -hy.1
     rcases (twist_fixed_iff N hN i).1 hfix with rfl | rfl
@@ -65,10 +62,10 @@ theorem card_normalizer_sd_le (hN : 4 ≤ N) {V : Subgroup (SemidihedralGroup N)
       obtain ⟨⟨i, e⟩, rfl⟩ := (coordinateEquiv N h3).symm.surjective x
       change element N h3 i e ∈ V at hx
       change element N h3 i e ∈ ({1, z} : Finset _)
-      rcases exponent_cases e with rfl | rfl
+      rcases zmod2_cases e with rfl | rfl
       · rcases hrot i hx with h | h <;> simp [h]
       · exact absurd ⟨i, hx⟩ hno
-    have := card_le_of_forall_mem_finset' _ hsub
+    have := card_le_of_forall_mem_finset _ hsub
     rw [hV4] at this
     have h2 : ({1, z} : Finset (SemidihedralGroup N)).card ≤ 2 := Finset.card_le_two
     omega
@@ -84,7 +81,7 @@ theorem card_normalizer_sd_le (hN : 4 ≤ N) {V : Subgroup (SemidihedralGroup N)
     exact fun h => absurd h.2 (by decide)
   have hVx : ∀ v ∈ V, v ≠ 1 → v ≠ z → v = x ∨ v = x' := by
     intro v hv hv1 hvz
-    have hc := comm_of_mul_self hV2 hv hp
+    have hc := comm_of_sq hV2 hv hp
     rcases comm_element_refl h3 hN p hc with h | h | h | h
     · exact absurd (h.trans (element_zero_zero N h3)) hv1
     · exact absurd h hvz
@@ -133,7 +130,7 @@ theorem card_normalizer_sd_le (hN : 4 ≤ N) {V : Subgroup (SemidihedralGroup N)
       intro y hy
       have hyc := mem_centralizer_singleton_iff.1 hy.1
       rcases comm_element_refl h3 hN p hyc with h | h | h | h <;> simp [h, hx, hx']
-    exact (card_le_of_forall_mem_finset' _ hsub).trans Finset.card_le_four
+    exact (card_le_of_forall_mem_finset _ hsub).trans Finset.card_le_four
   have hrel : C.relIndex K ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
   have hmul := relIndex_mul_card (H := C) (K := K)
   calc Nat.card K = C.relIndex K * Nat.card ↥(C ⊓ K) := hmul.symm

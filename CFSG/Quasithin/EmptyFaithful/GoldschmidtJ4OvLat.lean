@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.F6Amalgams
 public import CFSG.Quasithin.Background.F9G2
@@ -21,6 +20,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146R3
 public import CFSG.Quasithin.EmptyFaithful.S146ThreeB
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.Vol2.Ch1Faithful
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -36,11 +37,11 @@ theorem g24_top_of_dvd (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {T K : Subgroup G24} (hT : IsSylowTwoOf T ⊤) (hTK : T ≤ K)
     {p : ℕ} (hp : p = 11 ∨ p = 23) (hdvd : p ∣ Nat.card K) : K = ⊤ := by
   by_contra hne
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf (m24_S_sylow' hM24Lat) hT
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq (m24_S_sylow' hM24Lat) hT
   let e : G24 ≃* G24 := (MulAut.conj g).symm
   have hT' : T.map e.toMonoidHom = (m24CtxE hM24Lat).S := by
     rw [← hg]
-    exact map_map_symm (MulAut.conj g) (m24CtxE hM24Lat).S
+    exact map_symm_map_equiv (MulAut.conj g) (m24CtxE hM24Lat).S
   have hK : (m24CtxE hM24Lat).S ≤ K.map e.toMonoidHom := by
     rw [← hT']
     exact Subgroup.map_mono hTK
@@ -48,7 +49,7 @@ theorem g24_top_of_dvd (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     intro htop
     apply hne
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
   obtain ⟨j, hj, -, hcard⟩ := overgroup_member hM24Lat hK hKne
   have hc : Nat.card (K.map e.toMonoidHom) = Nat.card K := Nat.card_congr (mapEquiv e K).toEquiv

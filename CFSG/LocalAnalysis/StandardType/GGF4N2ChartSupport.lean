@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGF4N2JPositions
 import CFSG.RankThree.PartOne.S15K.JointEigen
 import CFSG.Quasithin.Vol2.Ch9Sec3FactsLieSL3
 import TauCeti.LinearAlgebra.Dimension.DirectSum
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -18,12 +19,6 @@ section Eigen
 
 variable {E W : Type*} [Field E] [AddCommGroup W] [Module E W]
 
-theorem pow_apply_of_apply_eq_smul {Y : Module.End E W} {μ : E} {v : W} (hv : Y v = μ • v)
-    (n : ℕ) : (Y ^ n) v = μ ^ n • v := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hv, smul_smul, pow_succ]
-
 theorem finrank_eigenspace_le_pow_four [FiniteDimensional E W] {Y G' : Module.End E W}
     (hYG' : Y * G' = G' * Y ^ 4) (hG' : Function.Injective G') (μ : E) :
     finrank E (Y.eigenspace μ) ≤ finrank E (Y.eigenspace (μ ^ 4)) := by
@@ -32,7 +27,7 @@ theorem finrank_eigenspace_le_pow_four [FiniteDimensional E W] {Y G' : Module.En
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
     have h := congrArg (fun T : Module.End E W => T v) hYG'
     simp only [mul_apply_eq_comp] at h
-    rw [h, pow_apply_of_apply_eq_smul hv, map_smul]
+    rw [h, pow_apply_of_eigen hv, map_smul]
   apply LinearMap.finrank_le_finrank_of_injective (f := G'.restrict hmaps)
   intro v w hvw
   apply Subtype.ext
@@ -430,7 +425,7 @@ theorem range_le_fixedSubmodule_or_mem_zpowers (hF : Nat.card F = 4)
       have hx1 : sl6End F a v1 = (1 : F) • v1 := by
         rw [one_smul]
         exact LinearMap.mem_fixedSubmodule_iff.mp hv1
-      rw [map_add, map_add, hyfix v1 hv1, pow_apply_of_apply_eq_smul hx1, one_pow, one_smul]
+      rw [map_add, map_add, hyfix v1 hv1, pow_apply_of_eigen hx1, one_pow, one_smul]
       rw [← hVqA'] at hv2
       rw [hyv ⟨v2, hv2⟩, ← hck, hrootn]
     refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩

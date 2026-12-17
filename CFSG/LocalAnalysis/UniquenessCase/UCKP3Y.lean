@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCKP3Tor
 public import CFSG.LocalAnalysis.UniquenessCase.UCKP3Fix
-public import Certificates.Certificate419001
+import Certificates.Kernel.U38Fix.Glue
 
 public section
 
@@ -70,7 +70,7 @@ section Certificate
 
 theorem checks_of_certificate419001 :
     U38Fix.fixCheck () = true ∧ U38Fix.toralCheck () = true := by
-  have h := Certificates.certificate419001
+  have h := CertificateChecks.KernelU38Fix.all_true
   simpa only [U38Fix.u38FixAllCheck, Bool.and_eq_true] using h
 
 theorem yCoverPlus_psu38 : YCoverPlus ↥X' :=

@@ -88,7 +88,7 @@ theorem exists_hopf_cover_data {Y : Type} [Group Y] [Finite Y] (hY : IsQuasisimp
     have h1 : Nat.card (griessHopfMultiplier (Y ⧸ center Y)) =
         Nat.card π.ker * Nat.card ↥(center Y) := by
       rw [Nat.card_congr e.toEquiv, hcard]
-    rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd h, zero_add]
   obtain ⟨d, hd⟩ := exists_prime_orderOf_dvd_card' 2 h2
   have hdM : (d : S) ∈ M := hkerM d.2

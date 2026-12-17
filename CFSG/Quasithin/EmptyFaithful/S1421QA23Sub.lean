@@ -88,7 +88,7 @@ theorem Core3Ctx.bar_sup_ne_top (c : Core3Ctx T M H K1 L M₁) :
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hsup]
     exact sup_le Subgroup.le_normalizer hSK'
   exact not_subnormal_of_mem_cComp c.mem c.lt_L c.K1_ne_bot c.perfect_K1
-    (A3.subnormal_trans (A3.subnormal_of_normal c.lt_L.le hnorm) (subnormal_of_mem_cComp c.mem))
+    (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal c.lt_L.le hnorm) (subnormal_of_mem_cComp c.mem))
 
 theorem Core3Ctx.bar_bender (c : Core3Ctx T M H K1 L M₁) :
     ∃ n : ℕ, 2 ≤ n ∧ IsBenderQuot n (OTwoQuot (modO2Image L K1)) := by

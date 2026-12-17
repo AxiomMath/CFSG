@@ -29,9 +29,6 @@ theorem lam_d (j : Fin 64) : lam (d j) = (lamIdx j : ℕ) := by simp [lam]
 theorem zmod2_eq_of_mod {a b : ℕ} (h : a % 2 = b % 2) : (a : ZMod 2) = b := by
   rw [← ZMod.natCast_mod a 2, h, ZMod.natCast_mod]
 
-theorem cocycleCheck_eq : cocycleCheck = true :=
-  Certificates.certificate11000.1
-
 theorem idx_one : idx 1 = 0 := by rw [← d_zero, idx_d]
 
 theorem f_cocycle_of_check {y : Fin 64}
@@ -46,13 +43,13 @@ theorem f_cocycle_of_check {y : Fin 64}
 theorem cocycle_table {y : ℕ} (hy : y ∈ [8, 61, 54, 59]) (y' : ℕ) (hy' : y' ∈ [y, invIdx y]) :
     ∀ j < 64, ∀ k < 64,
       (fIdx y' j + fIdx (mIdx y' j) k) % 2 = (fIdx j k + fIdx y' (mIdx j k)) % 2 := by
-  have h := cocycleCheck_eq
+  have h := CertificateChecks.Batch11000.cocycleCheck_eq_0
   rw [cocycleCheck, Bool.and_eq_true] at h
   have h2 := List.all_eq_true.1 (List.all_eq_true.1 h.2 y hy) y' hy'
   exact fun j hj k hk => Nat.eq_of_beq_eq_true (all_range (all_range h2 hj) hk)
 
 theorem fIdx_zero {j : ℕ} (hj : j < 64) : fIdx 0 j = 0 ∧ fIdx j 0 = 0 := by
-  have h := cocycleCheck_eq
+  have h := CertificateChecks.Batch11000.cocycleCheck_eq_0
   rw [cocycleCheck, Bool.and_eq_true] at h
   have := all_range h.1 hj
   rw [Bool.and_eq_true] at this
@@ -89,9 +86,6 @@ theorem f_cocycle (s t w : S) : f s t + f (s * t) w = f t w + f s (t * w) := by
 
 theorem fN_apply (s t : S) : fN s t = f s t := rfl
 
-theorem diagCheck_eq : diagCheck = true :=
-  Certificates.certificate11000.2.1
-
 theorem f_diag (q : S) (hq : orderOf q = 2) :
     ((Finset.univ.filter fun p : Fin 12 =>
         ((q : NativeSporadic.M12) : Equiv.Perm (Fin 12)) p = p).card = 4 ∧ f q q = 0) ∨
@@ -101,7 +95,7 @@ theorem f_diag (q : S) (hq : orderOf q = 2) :
   rw [orderOf_eq_prime_iff, sq, ← d_mul, ← d_zero] at hq
   have hjj : mIdx j j = 0 := congrArg Fin.val (d_injective hq.1)
   have hj0 : (j : ℕ) ≠ 0 := fun h => hq.2 (congrArg d (Fin.ext h))
-  have h := all_range diagCheck_eq j.2
+  have h := all_range CertificateChecks.Batch11000.diagCheck_eq_1 j.2
   simp only [hjj, bne_self_eq_false, Bool.false_or, Bool.or_eq_true, beq_iff_eq, hj0,
     false_or, Bool.and_eq_true] at h
   rw [card_fixed_eq (isFCode_d j), f_d]
@@ -127,15 +121,12 @@ theorem f_diag_free (q : S) (hq : orderOf q = 2)
 
 abbrev R : Type := CocycleExtension fN
 
-theorem autCheck_eq : autCheck = true :=
-  Certificates.certificate11000.2.2
-
 theorem autCheck_spec :
     (∀ i < 64, ∀ j < 64,
       (lam0Idx i + lam0Idx j + lam0Idx (mIdx i j)) % 2 = (fIdx (bIdx i) (bIdx j) + fIdx i j) % 2 ∧
       (lamIdx i + lamIdx j + lamIdx (mIdx i j)) % 2 = (fIdx (bIdx i) (bIdx j) + fIdx i j) % 2) ∧
     ∀ j < 64, (lam0Idx j + lam0Idx (bIdx j)) % 2 = 0 ∧ (lamIdx j + lamIdx (bIdx j)) % 2 = 0 := by
-  have h := autCheck_eq
+  have h := CertificateChecks.Batch11000.autCheck_eq_2
   rw [autCheck, Bool.and_eq_true] at h
   refine ⟨fun i hi j hj => ?_, fun j hj => ?_⟩
   · have := all_range (all_range h.1 hi) hj

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.Harris.L3.IdentNat
 public import CFSG.Quasithin.Background.Harris.L3.Classify
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.GLOrder
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.NaturalEndField
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -25,7 +27,7 @@ theorem autAll_of_natShape_one [Finite V] {L : Subgroup (GLV V)}
   let _ : Fintype (GaloisField 2 1) := Fintype.ofFinite _
   have hq : Fintype.card (GaloisField 2 1) = 2 := by rw [← Nat.card_eq_fintype_card, hF]
   have hV : Nat.card V = 2 ^ 3 := by rw [card_of_natShape h, hF]
-  have hfin : Module.finrank (ZMod 2) V = 3 := finrank_eq_of_natCard hV
+  have hfin : Module.finrank (ZMod 2) V = 3 := H13.C1294.finrank_of_natCard hV
   have hVfin : Module.Finite (ZMod 2) V := Module.Finite.of_finite
   have hGL : Nat.card (GLV V) = 168 := by
     rw [card_GLV, Fin.prod_univ_eq_prod_range (fun i => 2 ^ Module.finrank (ZMod 2) V - 2 ^ i),
@@ -46,7 +48,7 @@ theorem case8_holds : Case8Input := by
   have hf0 : f ≠ 0 := by omega
   have hcard : Nat.card V = 2 ^ (3 * f) := by
     rw [card_of_natShape hN, GaloisField.card 2 f hf0, ← pow_mul, mul_comm]
-  have hdim : Module.finrank (ZMod 2) V = 3 * f := finrank_eq_of_natCard hcard
+  have hdim : Module.finrank (ZMod 2) V = 3 * f := H13.C1294.finrank_of_natCard hcard
   have hmod := isNaturalMatrixModule_of_natShape hπ hN
   refine ⟨f, ⟨hf, hdim, by have := hs.bound; omega, hm, hmod, fun h1 => ?_⟩, ?_,
     not_selfDual_natShape hN⟩

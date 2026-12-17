@@ -34,12 +34,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3CoverGenAssembly
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3FourGenData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCyc
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
@@ -85,12 +81,9 @@ public import CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLargeHolds
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamPairCentral
@@ -130,26 +123,28 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+import CFSG.Mathlib.Algebra.Group.End
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -219,7 +214,7 @@ theorem linkPSU_holds :
       TQ g ∈ inner (primeFormP h ((1 : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)) ↔
         (g : G) ∈ L ⊔ Subgroup.centralizer (L : Set G) := fun g => by
     change MulAut.congr κ (MulAut.congr e₀ (TZ g)) ∈ _ ↔ _
-    rw [congr_mem_inner_iff, congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact quotHom_mem_inner_iff (Subgroup.center ↥L) le_rfl hZst g.2
   set ga : ↥(Subgroup.normalizer (L : Set G)) := ⟨a, ha⟩ with hga
   set gy : ↥(Subgroup.normalizer (L : Set G)) := ⟨y, hy⟩ with hgy
@@ -253,7 +248,7 @@ theorem linkPSU_holds :
     have e2 : (TP ga).toMonoidHom (π₀ (QuotientGroup.mk l)) =
         e₀ (QuotientGroup.mk (conjHom L ga l)) := by
       change MulAut.congr e₀ (TZ ga) (e₀ (QuotientGroup.mk l)) = _
-      rw [congr_apply_apply]
+      rw [CFSG.mulAut_congr_apply_apply]
       change e₀ (quotHom (Subgroup.center ↥L) hZst ga (QuotientGroup.mk l)) = _
       rw [quotHom_mk]
     rw [e1, e2]

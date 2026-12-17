@@ -14,6 +14,8 @@ public import CFSG.Certificates.Kernel.SporSch.OrbRootsSound
 public import CFSG.Certificates.Kernel.SporSch.RuOrbKGS
 public import CFSG.Certificates.Kernel.Fi22Rk.Side
 public import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -196,7 +198,7 @@ theorem net_of {NW A : Nat} (hv : nwValid NW = true) (h : Ru2259.arrK NW A = tru
   refine ⟨hv, fun s hs => ?_, fun s hs => hA.2.1 s hs, fun s hs t ht e => hA.2.2 s hs t ht e⟩
   rw [g s hs]
   by_cases hl : s < 4060
-  · rw [ite_eq_left hl, ite_eq_left hl, unpack_get' hl]
+  · rw [ite_eq_left hl, ite_eq_left hl, SporSch.unpack_getT hl]
   · rw [ite_eq_right hl, ite_eq_right hl]
 
 theorem net0 : NetOf RuTD.NW0 (fun s => pf A0 s) := net_of Ru2259.nw0 Ru2259.arr0 (hPA 0 (by norm_num))
@@ -237,7 +239,7 @@ theorem rows : ∀ _x < 4060, Nat.shiftRight (Ru7045.Row _x) 4060 = 0 ∧
 theorem rowA_eq {v x : Nat} (hv : v < 4060) (hx : x < 4060) :
     ruRowA (ruTI v) x = (Ru7045.Row v).testBit x := by
   have hti : (ruTI v)[x]! = TI v x := by
-    rw [ti_eq hv, unpack_get' hx]
+    rw [ti_eq hv, SporSch.unpack_getT hx]
     rfl
   have hlt : TI v x < 4060 := pinv_lt (tree_eq hv).2 hx
   unfold ruRowA
@@ -246,7 +248,7 @@ theorem rowA_eq {v x : Nat} (hv : v < 4060) (hx : x < 4060) :
 
 theorem inS_eq {x : Nat} (hx : x < 4060) : ruInS x = Ru7045.inS x := by
   unfold ruInS Ru7045.inS
-  rw [Q7307.qlab_get hx, show ruG0 = 2808 from rfl, Q7307.qlab_get (by norm_num), Q7307.nat_beq]
+  rw [Q7307.qlab_get hx, show ruG0 = 2808 from rfl, Q7307.qlab_get (by norm_num), CFSG.KC.NatBuckets.beqN]
 
 theorem popK_eq (r : Nat) : ∀ n, Ru7045.popK r n = (List.range n).countP fun i => r.testBit i
   | 0 => rfl
@@ -345,7 +347,7 @@ theorem count_ok {j : Nat} (hj : j < 1755) : ruCountOK j = true := by
   rw [dj, isInv_tree djl, cnt_eq djl, nbr0_eq, Bool.true_and]
   have e : (Ru7045.popK (Nat.land (Nat.land (Ru7045.mS 4060) (Ru7045.Row 1)) (Ru7045.Row (pf Iso7047.D j)))
       4060 == 512) = Nat.beq (Ru7045.popK (Nat.land (Nat.land (Ru7045.mS 4060) (Ru7045.Row 1))
-        (Ru7045.Row (Ru7045.dPt j))) 4060) 512 := Q7307.nat_beq _ _
+        (Ru7045.Row (Ru7045.dPt j))) 4060) 512 := CFSG.KC.NatBuckets.beqN _ _
   rw [e]
   exact h
 
@@ -443,7 +445,7 @@ theorem labCount_eq (c : Nat) : ∀ n, n ≤ 1755 →
       simp [labCount, List.range_succ, List.countP_append]
     change _ = Bool.rec (motive := fun _ => Nat) (K07045.cntL n c) (Nat.succ (K07045.cntL n c))
       (Nat.beq (KernelMisc.E7043.Lf n) c)
-    rw [e1, labCount_eq c n (by omega), KernelMisc.E7043.lab_get (by omega), Q7307.nat_beq]
+    rw [e1, labCount_eq c n (by omega), KernelMisc.E7043.lab_get (by omega), CFSG.KC.NatBuckets.beqN]
     cases h : Nat.beq (KernelMisc.E7043.Lf n) c <;> simp
 
 theorem k0_ok : orbCheck 1755 titsK0Gens = true ∧ labCount 1755 titsK0Lab titsK0Lab[0]! = 975 ∧
@@ -466,7 +468,7 @@ theorem k0_ok : orbCheck 1755 titsK0Gens = true ∧ labCount 1755 titsK0Lab tits
     have hg := allN_spec K07045.kG0 j hj
     rw [show K07045.eqB = Ru7045.eqB from rfl, eqB_eq, bt_eq] at hg
     rw [KernelMisc.E7043.lab_get hj, l0, dj, show ruTIG0 = ruTI 2808 from rfl,
-      rowA_eq (by norm_num) djl, bne, Q7307.nat_beq]
+      rowA_eq (by norm_num) djl, bne, CFSG.KC.NatBuckets.beqN]
     exact hg
 
 open Certificates in

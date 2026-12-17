@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Action
+import CFSG.Mathlib.Algebra.Module.Torsion.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem eqOneOfCommutesOdd_holds :
   have hT'b : T' b = b := by
     rw [hT'x, hα, inv_smul_smul₀ hα0]
   have hq : 2 ∣ Fintype.card K :=
-    (CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)
+    (CharP.cast_eq_zero_iff K 2 _).mp (Nat.cast_card_eq_zero K)
   have hqpos : 0 < Fintype.card K := Fintype.card_pos
   have hodd : Odd (Fintype.card K - 1) := by
     obtain ⟨j, hj⟩ := hq

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -144,11 +145,6 @@ private lemma sp_two_pow {Γ : Type*} [Group Γ] (e : ℕ → Γ) :
 private lemma two_pow_lt_thirtyTwo {i : ℕ} (hi : i < 5) : 2 ^ i < 32 := by
   interval_cases i <;> norm_num
 
-private lemma xor_lt_thirtyTwo {a b : ℕ} (ha : a < 32) (hb : b < 32) : a ^^^ b < 32 := by
-  have h : (2 : ℕ) ^ 5 = 32 := by norm_num
-  rw [← h] at ha hb ⊢
-  exact Nat.xor_lt_two_pow ha hb
-
 private lemma isMulCommutative_of_mulEquiv {M N : Type*} [Mul M] [Mul N] (f : M ≃* N)
     [IsMulCommutative M] : IsMulCommutative N := by
   rw [isMulCommutative_iff]
@@ -224,7 +220,7 @@ theorem exists_isElemAbelian_card_thirtyTwo {Γ Γ' A : Type*} [Group Γ] [Group
     | mul y z hy hz ihy ihz =>
         obtain ⟨a, ha, rfl⟩ := ihy
         obtain ⟨b, hb, rfl⟩ := ihz
-        exact ⟨a ^^^ b, xor_lt_thirtyTwo ha hb, sp_mul e hcΓ hsqΓ 5 le_rfl a b⟩
+        exact ⟨a ^^^ b, xor_lt32 ha hb, sp_mul e hcΓ hsqΓ 5 le_rfl a b⟩
     | inv y hy ihy =>
         obtain ⟨a, ha, rfl⟩ := ihy
         refine ⟨a, ha, ?_⟩

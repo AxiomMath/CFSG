@@ -51,14 +51,14 @@ theorem c23ne_exists_X_cover {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAb
   have hTs : D.T ≤ stabTil V₀ V := D.sylowM.le.trans hMs
   have hbarA : barSub V₀ V hV (K₁ ⊔ K₂) =
       barSub V₀ V hV L ⊔ barSub V₀ V hV (conjSubgroup L x) := by
-    rw [s16c7_barSub_sup V₀ V hV (hK₁M.trans hMs) (hK₂M.trans hMs), hctx.bar₁, hctx.bar₂]
+    rw [s16h_uelem_barSub_sup V₀ V hV (hK₁M.trans hMs) (hK₂M.trans hMs), hctx.bar₁, hctx.bar₂]
   have hQ2M : c23neQ2 K₁ K₂ ≤ D.M := by
     rw [← hctx.ker]
     exact inf_le_right.trans h𝓛M
   have hQ2norm : ∀ m ∈ D.M, ∀ y ∈ c23neQ2 K₁ K₂, m * y * m⁻¹ ∈ c23neQ2 K₁ K₂ := by
     intro m hm y hy
     have hCTnorm : D.M ≤ normalizer (F11.CTilde D.M V₀ V : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer (WeakClosure81.cTilde_le_M D.M V₀ V)).1
+      (Subgroup.normal_subgroupOf_iff_le_normalizer (c8_cTilde_le D.M V₀ V)).1
         (WeakClosure81.cTilde_subgroupOf_normal hV
           (hMs.trans (stabTil_le_normalizer V₀ V))
           (hMs.trans (stabTil_le_normalizer₀ V₀ V)))

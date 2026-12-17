@@ -12,6 +12,9 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Kernel.Sporadic.Fi22.C3151
+import CFSG.Certificates.Kernel.Fi22Snd.AdjBfs
+import CFSG.Certificates.Kernel.SporSch.PairHeOrbSound
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -60,22 +63,10 @@ theorem cn_lt {q : Nat} (h : cn q = true) : ∀ x < 3510, pg 12 (mask 12) q x < 
   intro x hx
   exact Nat.blt_eq ▸ allN_spec h3 x hx
 
-theorem eqA_of_get {t u : Array Nat} (h : ∀ z < 3510, t[z]! = u[z]!) : eqA 3510 t u = true := by
-  rw [eqA, allLt_iff]
-  intro z hz
-  rw [beq_iff_eq, h z hz]
-
-theorem strictIncr_of_pairwise : ∀ {l : List Nat}, l.Pairwise (· < ·) → strictIncr l = true
-  | [], _ => rfl
-  | [_], _ => rfl
-  | a :: b :: l, h => by
-    simp only [strictIncr, Bool.and_eq_true, decide_eq_true_eq]
-    exact ⟨List.rel_of_pairwise_cons h List.mem_cons_self, strictIncr_of_pairwise h.of_cons⟩
-
 theorem keysOK_of_nodup {n : Nat} {b : List Nat} {E : Array (Array Nat)}
     (h : (E.toList.map (keyAt n b)).Nodup) : keysOK n b E = true := by
   unfold keysOK
-  apply strictIncr_of_pairwise
+  apply SuzFamD.strictIncr_of
   have hs := List.pairwise_mergeSort (le := fun a c => decide (a ≤ c))
     (fun a b c hab hbc => by simp only [decide_eq_true_eq] at *; omega)
     (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega)
@@ -85,13 +76,6 @@ theorem keysOK_of_nodup {n : Nat} {b : List Nat} {E : Array (Array Nat)}
   intro a c ⟨hac, hne⟩
   simp only [decide_eq_true_eq] at hac
   omega
-
-theorem not_allN {n : Nat} {f : Nat → Bool} (h : Bool.not (allN n f) = true) :
-    ∃ i < n, f i ≠ true := by
-  by_contra hc
-  push Not at hc
-  rw [allN_of_forall hc] at h
-  exact absurd h (by decide)
 
 noncomputable def gl (L : Nat) : Equiv.Perm (Fin 3510) :=
   permOfArr 3510 (unpack 3510 12 (Fi22CentT.L L))
@@ -111,42 +95,8 @@ theorem strong_mem_H1 {j : Nat} (hj : j < (fi22CentStrong 1).size) :
     RawSchreierDatum.ofArrays_strong_get (n := 3510) ⟨j, hj'⟩
   rwa [e] at h
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem bOr_iff (a b : Bool) : bOr a b = true ↔ a = true ∨ b = true := by
   cases a <;> cases b <;> decide
-
-theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  ⟨allN_spec, allN_of_forall⟩
-
-theorem unpack_get' {n w P x : Nat} (hx : x < n) : (unpack n w P)[x]! = pg w (mask w) P x := by
-  rw [unpack, getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-
-theorem unpack_size {n w P : Nat} : (unpack n w P).size = n := by
-  simp [unpack]
-
-theorem mask_eq (x : Nat) : mask x = 2 ^ x - 1 := by
-  change (1 <<< x) - 1 = 2 ^ x - 1
-  rw [Nat.one_shiftLeft]
-
-theorem pg_row {w m P i t : Nat} (ht : t < m) :
-    pg w (mask w) (pg (m * w) (mask (m * w)) P i) t = pg w (mask w) P (i * m + t) := by
-  unfold pg
-  rw [mask_eq, mask_eq]
-  change ((P >>> (m * w * i) &&& (2 ^ (m * w) - 1)) >>> (w * t) &&& (2 ^ w - 1)) =
-    (P >>> (w * (i * m + t)) &&& (2 ^ w - 1))
-  apply Nat.eq_of_testBit_eq
-  intro j
-  simp only [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
-  by_cases hj : j < w
-  · have h1 : w * t + j < m * w := by nlinarith
-    have h2 : m * w * i + (w * t + j) = w * (i * m + t) + j := by ring
-    simp [hj, h1, h2]
-  · simp [hj]
 
 theorem rowsOf_unpack {m k w N F : Nat} {PS : Nat → Nat} (hm : 0 < m) (hN : N = k * m)
     (h : ∀ j < k, PS j = pg (m * w) (mask (m * w)) F j) :
@@ -240,7 +190,7 @@ theorem cnQ {j : Nat} (hj : j < 21) : cn (Q j) = true := by
 
 theorem pw_succ (p k : Nat) : pw p (k + 1) = pc p (pw p k) := by
   change strictN (pw p k) (fun q => pcomp 3510 12 (mask 12) p q) = pc p (pw p k)
-  exact strictN_eq' _ _
+  exact CFSG.KS.PF.strictN_eqP _ _
 
 theorem pw_cn {p : Nat} (hp : cn p = true) : ∀ k, cn (pw p k) = true
   | 0 => by
@@ -427,11 +377,7 @@ theorem ZP_P : ZP ∈ fi22P :=
 
 theorem apply_of_rep {P : Nat} {G : Equiv.Perm (Fin 3510)} (h : Rep 3510 (unpack 3510 12 P) G)
     {x : Nat} (hx : x < 3510) : (G ⟨x, hx⟩ : Nat) = pg 12 (mask 12) P x := by
-  rw [← h ⟨x, hx⟩, unpack_get' hx]
-
-theorem perm_val {P : Nat} {G : Equiv.Perm (Fin 3510)} (h : Rep 3510 (unpack 3510 12 P) G)
-    (y : Fin 3510) : (G y : Nat) = pg 12 (mask 12) P y.val := by
-  rw [← h y, unpack_get' y.2]
+  rw [← h ⟨x, hx⟩, SporSch.unpack_getT hx]
 
 theorem pq_lt {j x : Nat} (hj : j < 21) (hx : x < 3510) : pq j x < 3510 := cn_lt (cnQ hj) x hx
 
@@ -444,31 +390,31 @@ theorem gI_lt {k x : Nat} (hk : k < 9) (hx : x < 3510) : pg 12 (mask 12) (gI k) 
   cn_lt (g_parts hk).2 x hx
 
 theorem par_get {i : Nat} (hi : i < 1024) : ctiPar[i]! = PA i := by
-  rw [ctiPar, Fi22CtiT.par_eq, unpack_get' hi]
+  rw [ctiPar, Fi22CtiT.par_eq, SporSch.unpack_getT hi]
   rfl
 
 theorem par_size : ctiPar.size = 1024 := by rw [ctiPar, Fi22CtiT.par_eq, unpack_size]
 
 theorem lab_get {i : Nat} (hi : i < 1024) : ctiLab[i]! = LA i := by
-  rw [ctiLab, Fi22CtiT.lab_eq, unpack_get' hi]
+  rw [ctiLab, Fi22CtiT.lab_eq, SporSch.unpack_getT hi]
   rfl
 
 theorem nxt_get {j : Nat} (hj : j < 10240) : ctiNxt[j]! = NX j := by
-  rw [ctiNxt, Fi22CtiT.nxt_eq, unpack_get' hj]
+  rw [ctiNxt, Fi22CtiT.nxt_eq, SporSch.unpack_getT hj]
   rfl
 
 theorem cid_get {i : Nat} (hi : i < 1024) : ctiCids[i]! = CD i := by
-  rw [ctiCids, Fi22CtiT.cid_eq, unpack_get' hi]
+  rw [ctiCids, Fi22CtiT.cid_eq, SporSch.unpack_getT hi]
   rfl
 
 theorem reps_get {c : Nat} (hc : c < 512) : ctiReps[c]! = RP c := by
-  rw [ctiReps, Fi22CtiT.reps_eq, unpack_get' hc]
+  rw [ctiReps, Fi22CtiT.reps_eq, SporSch.unpack_getT hc]
   rfl
 
 theorem reps_size : ctiReps.size = 512 := by rw [ctiReps, Fi22CtiT.reps_eq, unpack_size]
 
 theorem zi_get {i : Nat} (hi : i < 1024) : ctiZi[i]! = ZI i := by
-  rw [ctiZi, Fi22CtiT.zi_eq, unpack_get' hi]
+  rw [ctiZi, Fi22CtiT.zi_eq, SporSch.unpack_getT hi]
   rfl
 
 theorem row_at {i : Nat} (hi : i < 1024) : rowOK i = true := by
@@ -506,13 +452,13 @@ theorem row_parts {i : Nat} (hi : i < 1024) :
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 hA
     exact ⟨Nat.blt_eq ▸ h1, Nat.blt_eq ▸ h2⟩
   · have h1 := allN_spec hC k hk
-    rw [strictB_eq'] at h1
+    rw [CFSG.KS.PF.strictB_eqP] at h1
     obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h1
     rw [Nat.add_eq, Nat.mul_eq] at h2 h3
     exact ⟨Nat.blt_eq ▸ h2, fun t ht => Nat.eq_of_beq_eq_true (allN_spec h3 t ht)⟩
-  · rw [strictB_eq'] at hD
+  · rw [CFSG.KS.PF.strictB_eqP] at hD
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 hD
-    rw [strictB_eq'] at h2
+    rw [CFSG.KS.PF.strictB_eqP] at h2
     obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
     obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h4
     obtain ⟨h7, h8⟩ := (bAnd_iff _ _).1 h6
@@ -538,14 +484,14 @@ theorem rep_parts {c : Nat} (hc : c < 512) :
           E (RP (PI k c)) (zf (bp t)))) := by
   have h := rep_at hc
   unfold repRow at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h2, h3, h4⟩ := by simpa only [bAnd_iff] using h
   refine ⟨Nat.blt_eq ▸ h1, Nat.eq_of_beq_eq_true h2, fun j hj => ?_, fun k hk => ?_⟩
   · rcases (bOr_iff _ _).1 (allN_spec h3 j hj) with h | h
     · exact Or.inl fun t ht => Nat.eq_of_beq_eq_true (allN_spec h t ht)
     · exact Or.inr fun t ht => Nat.eq_of_beq_eq_true (allN_spec h t ht)
   · have h5 := allN_spec h4 k hk
-    rw [strictB_eq'] at h5
+    rw [CFSG.KS.PF.strictB_eqP] at h5
     obtain ⟨h6, h7⟩ := (bAnd_iff _ _).1 h5
     unfold inCo at h7
     rw [bOr_iff] at h7
@@ -557,7 +503,7 @@ theorem rep_parts {c : Nat} (hc : c < 512) :
 theorem mem_parts {k j : Nat} (hk : k < 9) (hj : j < 10) : MM k j < 1024 ∧ ∀ t < 6,
     kd (MM k j) t = pg 12 (mask 12) (gL k) (pq j (pg 12 (mask 12) (gI k) (bp t))) := by
   have h := allN_spec (allN_spec memRows k hk) j hj
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   exact ⟨Nat.blt_eq ▸ h1, fun t ht => Nat.eq_of_beq_eq_true (allN_spec h2 t ht)⟩
 
@@ -566,7 +512,7 @@ theorem z_base : (¬ ∀ t < 6, zf (bp t) = bp t) ∧ (∀ t < 6, zf (zf (bp t))
   obtain ⟨h1, h2, h3⟩ := by simpa only [bAnd_iff] using zFacts
   refine ⟨fun hall => ?_, fun t ht => Nat.eq_of_beq_eq_true (allN_spec h2 t ht),
     fun k hk t ht => Nat.eq_of_beq_eq_true (allN_spec (allN_spec h3 k hk) t ht)⟩
-  obtain ⟨t, ht, hne⟩ := not_allN h1
+  obtain ⟨t, ht, hne⟩ := CertificateChecks.KernelSpor.Fi22LabA.not_allN h1
   exact hne (by rw [hall t ht]; exact Nat.beq_refl _)
 
 theorem rows_PA : ∀ i < 1024, 0 < i → PA i < i :=
@@ -628,7 +574,7 @@ theorem EE_succ {i : Nat} (hi : i < 1024)
   have h1 : E (PA i) x = (Y x : Nat) := by
     rw [← E_get (lt_trans hp hi) x.2]
     exact hYr x
-  rw [E_succ hi h0, h1, Equiv.Perm.mul_apply, perm_val (rep_Q hl).1]
+  rw [E_succ hi h0, h1, Equiv.Perm.mul_apply, CertificateChecks.KernelSpor.Fi22LabA.perm_val (rep_Q hl).1]
   rfl
 
 theorem E_rep :
@@ -663,9 +609,9 @@ theorem cl1 {i : Nat} (hi : i < 1024) (h0 : i ≠ 0) :
     eqA 3510 EE[i]! (compA 3510 ctiQArr[ctiLab[i]!]! EE[ctiPar[i]!]!) = true := by
   obtain ⟨hp, hl⟩ := (row_parts hi).1 h0
   rw [par_get hi, lab_get hi]
-  refine eqA_of_get fun z hz => ?_
-  rw [E_get hi hz, compA_get hz, E_get (lt_trans hp hi) hz, ctiQArr_get hl,
-    unpack_get' (E_lt (lt_trans hp hi) hz), E_succ hi (by omega)]
+  refine CertificateChecks.KernelSpor.Fi22LabA.eqA_of_get fun z hz => ?_
+  rw [E_get hi hz, OddCore.compA_get hz, E_get (lt_trans hp hi) hz, ctiQArr_get hl,
+    SporSch.unpack_getT (E_lt (lt_trans hp hi) hz), E_succ hi (by omega)]
   rfl
 
 theorem cl2
@@ -680,7 +626,7 @@ theorem cl2
   refine (eqA_iff hrn (rep_compA hgk hri)).2
     (sepP hXn (fi22P.mul_mem (QP_P hk) hXi) fun t ht => ?_)
   rw [E_base hn hrn, ← kd_eq hn ht, hb t ht, kd_eq hi ht, Equiv.Perm.mul_apply,
-    perm_val (rep_Q hk).1, E_base' hi hri, Fin.val_mk]
+    CertificateChecks.KernelSpor.Fi22LabA.perm_val (rep_Q hk).1, E_base' hi hri, Fin.val_mk]
   rfl
 
 theorem closure_ok :
@@ -741,8 +687,8 @@ theorem conj_base {k : Nat} (hk : k < 9) {a : Array Nat} {X : Equiv.Perm (Fin 35
     (ha : Rep 3510 a X) {t : Nat} (ht : t < 6) :
     ((GP k * X * (GP k)⁻¹) ⟨bp t, bp_lt ht⟩ : Nat) =
       pg 12 (mask 12) (gL k) (a[pg 12 (mask 12) (gI k) (bp t)]!) := by
-  rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_val (rep_G hk).1, ← ha,
-    perm_val (rep_G hk).2]
+  rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, CertificateChecks.KernelSpor.Fi22LabA.perm_val (rep_G hk).1, ← ha,
+    CertificateChecks.KernelSpor.Fi22LabA.perm_val (rep_G hk).2]
 
 theorem mem_ok
     {k j : Nat} (hk : k < 9) (hj : j < 10) :
@@ -762,7 +708,7 @@ theorem mem_ok
   refine (eqA_iff hrm hc).2 (sepP hXm (fi22P.mul_mem (fi22P.mul_mem (GP_P hk) (QP_P hj))
     (fi22P.inv_mem (GP_P hk))) fun t ht => ?_)
   rw [E_base hm hrm, ← kd_eq hm ht, hb t ht, conj_base hk (rep_Q hj).1 ht,
-    unpack_get' (gI_lt hk (bp_lt ht))]
+    SporSch.unpack_getT (gI_lt hk (bp_lt ht))]
   rfl
 
 theorem z_ne : eqA 3510 ctiZ (idA 3510) = false := by
@@ -780,7 +726,7 @@ theorem z_sq :
     eqA 3510 (compA 3510 ctiZ ctiZ) (idA 3510) = true := by
   refine (eqA_iff (rep_compA rep_Z rep_Z) rep_idA).2
     (sepP (fi22P.mul_mem ZP_P ZP_P) fi22P.one_mem fun t ht => ?_)
-  rw [Equiv.Perm.mul_apply, perm_val rep_Z20, perm_val rep_Z20,
+  rw [Equiv.Perm.mul_apply, CertificateChecks.KernelSpor.Fi22LabA.perm_val rep_Z20, CertificateChecks.KernelSpor.Fi22LabA.perm_val rep_Z20,
     Equiv.Perm.one_apply, Fin.val_mk]
   exact z_base.2.1 t ht
 
@@ -791,8 +737,8 @@ theorem z_comm
     (rep_compA rep_Z (rep_G' hk).1)).2
     (sepP (fi22P.mul_mem (GP_P hk) ZP_P) (fi22P.mul_mem ZP_P (GP_P hk))
       fun t ht => ?_)
-  rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_val (rep_G hk).1, perm_val rep_Z20,
-    perm_val rep_Z20, perm_val (rep_G hk).1, Fin.val_mk]
+  rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, CertificateChecks.KernelSpor.Fi22LabA.perm_val (rep_G hk).1, CertificateChecks.KernelSpor.Fi22LabA.perm_val rep_Z20,
+    CertificateChecks.KernelSpor.Fi22LabA.perm_val rep_Z20, CertificateChecks.KernelSpor.Fi22LabA.perm_val (rep_G hk).1, Fin.val_mk]
   exact z_base.2.2 k hk t ht
 
 theorem reps_ok : ∀ c < 512, ctiReps[c]! < 1024 ∧ ctiCids[ctiReps[c]!]! = c := by
@@ -814,7 +760,7 @@ theorem inCoset_ok
     rw [hf t ht, h t ht, E_base hr hrr, kd_eq hr ht]
   · refine Or.inr ((eqA_iff hx (rep_compA hrr rep_Z)).2
       (sepP hXP (fi22P.mul_mem hXr ZP_P) fun t ht => ?_))
-    rw [hf t ht, h t ht, Equiv.Perm.mul_apply, E_base' hr hrr, perm_val rep_Z20,
+    rw [hf t ht, h t ht, Equiv.Perm.mul_apply, E_base' hr hrr, CertificateChecks.KernelSpor.Fi22LabA.perm_val rep_Z20,
       Fin.val_mk]
     rfl
 
@@ -830,7 +776,7 @@ theorem coset_ok
   refine ⟨hc, hz, (eqA_iff hry (rep_compA hri rep_Z)).2
     (sepP hXy (fi22P.mul_mem hXi ZP_P) fun t ht => ?_), hcz, ?_⟩
   · rw [E_base hz hry, ← kd_eq hz ht, hzb t ht, Equiv.Perm.mul_apply, E_base' hi hri,
-      perm_val rep_Z20, Fin.val_mk]
+      CertificateChecks.KernelSpor.Fi22LabA.perm_val rep_Z20, Fin.val_mk]
     rfl
   · exact inCoset_ok hri hXi (rep_parts hc).1 (f := kd i)
       (fun t ht => by rw [E_base hi hri, kd_eq hi ht]) hin
@@ -848,19 +794,19 @@ theorem qcomm_ok
     exact (rep_Q hj).1
   have hl : ∀ t (ht : t < 6), ((QP j * Xr) ⟨bp t, bp_lt ht⟩ : Nat) = pq j (kd (RP c) t) := by
     intro t ht
-    rw [Equiv.Perm.mul_apply, perm_val (rep_Q hj).1, E_base' hr hrr, Fin.val_mk, kd_eq hr ht]
+    rw [Equiv.Perm.mul_apply, CertificateChecks.KernelSpor.Fi22LabA.perm_val (rep_Q hj).1, E_base' hr hrr, Fin.val_mk, kd_eq hr ht]
     rfl
   rcases hq j hj with h | h
   · refine Or.inl ((eqA_iff (rep_compA hqj hrr) (rep_compA hrr hqj)).2
       (sepP (fi22P.mul_mem (QP_P hj) hXr) (fi22P.mul_mem hXr (QP_P hj)) fun t ht => ?_))
-    rw [hl t ht, h t ht, Equiv.Perm.mul_apply, E_base' hr hrr, perm_val (rep_Q hj).1,
+    rw [hl t ht, h t ht, Equiv.Perm.mul_apply, E_base' hr hrr, CertificateChecks.KernelSpor.Fi22LabA.perm_val (rep_Q hj).1,
       Fin.val_mk]
     rfl
   · refine Or.inr ((eqA_iff (rep_compA hqj hrr) (rep_compA (rep_compA hrr rep_Z) hqj)).2
       (sepP (fi22P.mul_mem (QP_P hj) hXr)
         (fi22P.mul_mem (fi22P.mul_mem hXr ZP_P) (QP_P hj)) fun t ht => ?_))
     rw [hl t ht, h t ht, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, E_base' hr hrr,
-      perm_val rep_Z20, perm_val (rep_Q hj).1, Fin.val_mk]
+      CertificateChecks.KernelSpor.Fi22LabA.perm_val rep_Z20, CertificateChecks.KernelSpor.Fi22LabA.perm_val (rep_Q hj).1, Fin.val_mk]
     rfl
 
 end Conj
@@ -903,7 +849,7 @@ theorem pis_row {k : Nat} (hk : k < 9) : (ctiS5.extract 0 9)[k]! = unpack 512 10
   rw [h, getElem!_pos S5 k h2, Array.getElem_ofFn]
 
 theorem pis_get {k c : Nat} (hk : k < 9) (hc : c < 512) : ((ctiS5.extract 0 9)[k]!)[c]! = PI k c := by
-  rw [pis_row hk, unpack_get' hc, Nat.eq_of_beq_eq_true (allN_spec s5Rows k (by omega)), pg_row hc]
+  rw [pis_row hk, SporSch.unpack_getT hc, Nat.eq_of_beq_eq_true (allN_spec s5Rows k (by omega)), pg_row hc]
   unfold PI
   rw [Nat.add_eq, Nat.mul_eq, Nat.mul_comm]
 

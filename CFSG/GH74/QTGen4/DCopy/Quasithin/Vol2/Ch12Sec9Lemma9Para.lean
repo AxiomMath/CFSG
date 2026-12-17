@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma9Para
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneFlag
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -170,12 +171,12 @@ theorem le_centralizer_of_isTSub_F4 (h1222 : Stmt12_2_2_F4) (h1297 : Lemma12_9_7
   obtain ⟨R, hRW, -, hcardA⟩ := exists_commutator_image (A := CFSG.conjugate V g) (W := F j₀)
     (v := v) (fun x hx y hy => hab x (hF₀.1 hx) y (hF₀.1 hy))
     (fun a ha w hw => Subgroup.mem_centralizer_iff.1 (hj₀C hw) a ha)
-    (fun a ha => commutator_mem_of_card_eq_two_mul hF₀₁ hc₁ (hF₀.2.2 (hAT ha))
+    (fun a ha => comm_mem_of_card hF₀₁ hc₁ (hF₀.2.2 (hAT ha))
       (hF₁.2.2 (hAT ha)) hv₁)
   set B := CFSG.conjugate V g ⊓ Subgroup.centralizer ({v} : Set G) with hB
   have hcardB : 4 ≤ Nat.card B := by
     have h1 := Subgroup.card_le_of_le hRW
-    rw [LinearS3.card_conjugate, hcard] at hcardA
+    rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hcard] at hcardA
     rw [hF₀.2.1] at h1
     have h2 : 2 ^ n ≤ 2 ^ j₀ * Nat.card B := by
       rw [hcardA]
@@ -224,7 +225,7 @@ theorem card_inf_centralizer_eq_two_and_le_commutator_F4 (h1222 : Stmt12_2_2_F4)
   obtain ⟨R, hRW, hRsurj, hcardA⟩ := exists_commutator_image (A := CFSG.conjugate V g) (W := W)
     (v := v) (fun x hx y hy => hab x (hW.1 hx) y (hW.1 hy))
     (fun a ha w hw => Subgroup.mem_centralizer_iff.1 (hWC hw) a ha)
-    (fun a ha => commutator_mem_of_card_eq_two_mul hW.1 hcVW (hW.2.2 (hAT ha))
+    (fun a ha => comm_mem_of_card hW.1 hcVW (hW.2.2 (hAT ha))
       (hTV (hAT ha)) hvV)
 
   have hCv : CFSG.conjugate V g ⊓ Subgroup.centralizer ({v} : Set G) =
@@ -250,7 +251,7 @@ theorem card_inf_centralizer_eq_two_and_le_commutator_F4 (h1222 : Stmt12_2_2_F4)
     push Not at h
     have h4 : 4 ≤ Nat.card ↥(CFSG.conjugate V g ⊓ Subgroup.centralizer (V : Set G)) := by
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (((show IsPGroup 2 ↥(CFSG.conjugate V g) from
-        IsPGroup.of_card (by rw [LinearS3.card_conjugate, hcard]))).to_le
+        IsPGroup.of_card (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hcard]))).to_le
         (inf_le_left : CFSG.conjugate V g ⊓ Subgroup.centralizer (V : Set G) ≤ _))
       rw [hk] at h ⊢
       have : 2 ≤ k := by
@@ -271,7 +272,7 @@ theorem card_inf_centralizer_eq_two_and_le_commutator_F4 (h1222 : Stmt12_2_2_F4)
     rw [h1] at hx'
     exact hx'.2
   have hRcard := Subgroup.card_le_of_le hRW
-  rw [LinearS3.card_conjugate, hcard] at hcardA
+  rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hcard] at hcardA
   rw [hW.2.1] at hRcard
   have hpos : 0 < Nat.card ↥(CFSG.conjugate V g ⊓ Subgroup.centralizer (V : Set G)) :=
     Nat.card_pos

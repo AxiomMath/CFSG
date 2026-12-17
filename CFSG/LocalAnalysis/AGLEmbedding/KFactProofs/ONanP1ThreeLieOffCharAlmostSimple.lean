@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharNoInner
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

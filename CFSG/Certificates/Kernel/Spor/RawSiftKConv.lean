@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -62,7 +63,7 @@ theorem siftK_of_siftA_rng (hsz : szOK n w = true) {LR TR TRI : Nat → Nat}
     have hgi := hG i hi
     have hR := (A.tr _ (hKe ▸ hK)).2
     have e := (hT _ hk').2 ⟨_, hgi.2⟩
-    rw [compA_get hi, hgi.1, PF.pg_pcomp (by omega) hi]
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, hgi.1, PF.pg_pcomp (by omega) hi]
     exact ⟨(hR.apply hgi.2).trans e.symm, lt_of_eq_of_lt e (Fin.is_lt _)⟩
 
 end Sift
@@ -80,7 +81,7 @@ theorem siftA_false_of_K {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
   · rfl
   · have := siftK_of_siftA_rng hb hsz hbl
       (fun l hl' => ⟨_, agree_levelK hb hp hbl hl' (hl l hl')⟩) nb 0 (Nat.zero_add nb) G _ hhi
-      (fun i hi => ⟨unpack_get hi, Nat.blt_eq.mp (allN_spec hr i hi)⟩) hs
+      (fun i hi => ⟨SporSch.unpack_getT hi, Nat.blt_eq.mp (allN_spec hr i hi)⟩) hs
     rw [h] at this
     exact absurd this Bool.false_ne_true
 

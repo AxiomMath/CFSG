@@ -36,11 +36,4 @@ theorem le_of_isPGroup_of_le_centralizer (h : U3Start G L f t T) {K : Subgroup G
 
 end U3Start
 
-theorem mem_normalizer_map_conj_of_mem_normalizer {G : Type*} [Group G] {K : Subgroup G}
-    {g y : G} (hy : g⁻¹ * y * g ∈ normalizer (K : Set G)) :
-    y ∈ normalizer ((K.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq', ← map_conj_mul_eq,
-    show y * g = g * (g⁻¹ * y * g) by group, map_conj_mul_eq,
-    mem_normalizer_iff_map_conj_eq'.mp hy]
-
 end CFSG.SeitzReduction.RankOne

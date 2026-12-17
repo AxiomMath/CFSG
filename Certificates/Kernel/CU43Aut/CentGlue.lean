@@ -10,6 +10,7 @@ public import CFSG.Certificates.Kernel.J2Enum.Group
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43CoverBase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43CountBase
+import Certificates.Kernel.CU43Aut.ModelFacts
 
 public section
 
@@ -57,7 +58,7 @@ theorem mem_P {X : Nat} (hc : cK X = true) (h : inPK X = true) : ∃ γ, PR X γ
   exact ⟨γ, hγ, (inP_iff (Raw.Orb.rep_unpack hγ)).1 (inP_unpack hc h)⟩
 
 theorem P_eq_Gen : P = Raw.Orb.Gen 820 chainS 2 := by
-  have F := chainCheckFacts CFSG.LieType.Multipliers.U43.chain_check
+  have F := chainCheckFacts KernelU43B.chain_check
   have e0 : permOfArr 820 chainS[0]! = psi xElt :=
     (rep_permOfArr (F.strong_inv 0 (by decide))).1.unique rep_tabA
   have e1 : permOfArr 820 chainS[1]! = psi yElt :=
@@ -133,7 +134,7 @@ theorem pr_rP {j : Nat} (hj : j < 9) : PR (CU43T (j + 2)) (rP j) := by
   · exact pr_of_bind hb.2.2.2.2.2.2.2.2.2.1 hr
   · exact pr_of_bind hb.2.2.2.2.2.2.2.2.2.2 hr
 
-theorem pr_dP : PR (CU43T 0) dP := pr_of_bind kBind.1 rep_dP
+theorem pr_dP : PR (CU43T 0) dP := pr_of_bind kBind.1 rep_dA
 
 theorem card_cent_conj_norm {u : Equiv.Perm (Fin 820)}
     (hu : u ∈ normalizer (P : Set (Equiv.Perm (Fin 820)))) (r : Equiv.Perm (Fin 820)) :
@@ -253,3 +254,18 @@ end D
 end CertificateChecks.KernelCU43Aut.CentG
 
 end
+
+namespace CertificateChecks.KernelKs2.G
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.Monster.B.Co2
+open CertificateChecks.KernelCU43Aut
+open CertificateChecks.KernelCU43Aut.CentG
+set_option maxRecDepth 400000
+
+public theorem rep_of_bind {p : Nat} {t : Array Nat} {g : Equiv.Perm (Fin 820)}
+    (hb : bindListK 820 10 p t.toList = true) (hp : PR p g) : Rep 820 t g := by
+  rw [arr_of_bind hb]
+  exact Raw.Orb.rep_unpack hp
+
+end CertificateChecks.KernelKs2.G

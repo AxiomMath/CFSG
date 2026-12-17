@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.PSL2Table.TorusCharacters
 public import CFSG.CharacterTheory.PSL2Table.Norms
+import CFSG.Shared.CharacterTheory.Blocks.NormTwo
 
 public section
 
@@ -12,17 +13,6 @@ open scoped MatrixGroups
 open CFSG.TwoRankLowerBound.Helpers CFSG.BlockSectionOrthogonality.Helpers
 
 variable {F : Type} [Field F] [Fintype F] [DecidableEq F]
-
-theorem mem_blocksIrr_of_norm_one {G : Type} [Group G] [Fintype G] {f : G → ℂ}
-    (hf : f ∈ BlocksVChar G) (hn : BlocksInnerProduct f f = 1) (hpos : 0 < (f 1).re) :
-    f ∈ BlocksIrr G := by
-  obtain ⟨χ, hpos' | hneg⟩ := blocksVChar_norm_one_signed_irreducible hf hn
-  · rw [hpos']
-    exact χ.2
-  · exfalso
-    have h1 := blocksIrr_identity_re_pos χ
-    rw [hneg, Pi.neg_apply, Complex.neg_re] at hpos
-    linarith
 
 theorem steinberg_mem_blocksIrr (hF : ringChar F ≠ 2) (hq : 5 ≤ Fintype.card F) {ν : F}
     (hν : ¬ IsSquare ν) : steinberg F ∈ BlocksIrr PSL(2, F) := by

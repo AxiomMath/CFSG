@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.VolIE54
 public import CFSG.Quasithin.Background.GoldschmidtE5TwoStab
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -39,7 +41,7 @@ theorem iSup_corank_eq_wGen {P Q : Subgroup G} {k : ℕ} (hQP : Q ≤ P) (hk : k
     have hA₀c := (isMaxElemAbelian_iff_corank_zero.mp hA₀).2.2
     rw [pow_zero, mul_one] at hA₀c
     have hAc : 2 ^ CFSG.Open.pRank 2 P ≤ 2 ^ k * Nat.card A := hA₀c ▸ hA.2.2 A₀ hA₀.1 hA₀.2.1
-    obtain ⟨c, hc⟩ := (IsPGroup.iff_card (p := 2)).mp (B2F.isPGroup_of_isElemAbelian hA.2.1)
+    obtain ⟨c, hc⟩ := (IsPGroup.iff_card (p := 2)).mp (G92.isPGroup_two_of_elem hA.2.1)
     have hkm : CFSG.Open.pRank 2 P - k ≤ c := by
       rw [hc, ← pow_add] at hAc
       have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hAc
@@ -55,7 +57,7 @@ theorem iSup_corank_eq_wGen {P Q : Subgroup G} {k : ℕ} (hQP : Q ≤ P) (hk : k
       Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two hza hdvd
         (Subgroup.zpowers_le.mpr ha)
     have hK : IsElemAbelianCorank P k K :=
-      ⟨(hKA.trans hA.1).trans hQP, B2F.isElemAbelian_mono hKA hA.2.1, by
+      ⟨(hKA.trans hA.1).trans hQP, Fan86.Sigma3.elem_mono hKA hA.2.1, by
         rw [hKc, ← pow_add, Nat.sub_add_cancel hk.le]⟩
     exact le_iSup₂_of_le (f := fun K (_ : IsElemAbelianCorank P k K ∧ K ≤ Q) => K) K
       ⟨hK, hKA.trans hA.1⟩ le_rfl (haK (Subgroup.mem_zpowers a))
@@ -69,7 +71,7 @@ theorem le_thompsonJk_of_corank {P A : Subgroup G} {i n : ℕ} (hin : i ≤ n)
 
 theorem inf_mem_wFam {P Q A : Subgroup G} {i j : ℕ} (hA : IsElemAbelianCorank P i A)
     (hAQ : Nat.card A ≤ 2 ^ j * Nat.card ↥(A ⊓ Q)) : A ⊓ Q ∈ E5.wFam (i + j) P Q := by
-  refine ⟨inf_le_right, B2F.isElemAbelian_mono inf_le_left hA.2.1, fun B hBP hB => ?_⟩
+  refine ⟨inf_le_right, Fan86.Sigma3.elem_mono inf_le_left hA.2.1, fun B hBP hB => ?_⟩
   calc Nat.card B ≤ 2 ^ CFSG.Open.pRank 2 P := VolI.E54.card_le_two_pow_pRank_of_le hBP hB
     _ = Nat.card A * 2 ^ i := hA.2.2.symm
     _ ≤ (2 ^ j * Nat.card ↥(A ⊓ Q)) * 2 ^ i := Nat.mul_le_mul_right _ hAQ
@@ -88,7 +90,7 @@ omit [Finite G] in
 theorem omegaOneCenter_le_of_tau {P A K : Subgroup G} {n : ℕ} (hAJ : A ≤ H13.thompsonJk n P)
     (hτ : E1.tauOf ⊤ P A ≤ P ⊓ K) : omegaOneCenterOf (H13.thompsonJk n P) ≤ K := by
   intro d hd
-  have hdP : d ∈ P := E5.thompsonJk_le n P (omegaOneCenterOf_le _ hd)
+  have hdP : d ∈ P := E5.thompsonJk_le n P (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ hd)
   have hτd : d ∈ E1.tauOf ⊤ P A := by
     refine (E1.mem_tauOf_of_le le_top).2 ⟨hdP, fun a ha => ?_⟩
     have h1 : a * d = d * a := mem_centralizer_of_mem_omegaOneCenterOf hd (hAJ ha)
@@ -138,7 +140,7 @@ theorem card_le_two_pow_mul_card_inf {P Q A D : Subgroup G} {i j : ℕ}
   have hDAe : IsElemAbelian 2 (D ⊔ A) := B2F.isElemAbelian_sup_of_commute hD hA.2.1 hDA
   have hcard : Nat.card ↥(D ⊔ A) ≤ 2 ^ CFSG.Open.pRank 2 P :=
     VolI.E54.card_le_two_pow_pRank_of_le (sup_le hDP hA.1) hDAe
-  have hprod := B2F.card_sup_mul_card_inf_of_commute hDA
+  have hprod := card_sup_mul_card_inf_of_comm hDA
   have hApos : 0 < Nat.card A := Nat.card_pos
   have h1 : Nat.card D ≤ 2 ^ i * Nat.card ↥(D ⊓ A) := by
     have h2 : Nat.card D * Nat.card A ≤ (2 ^ i * Nat.card ↥(D ⊓ A)) * Nat.card A := by

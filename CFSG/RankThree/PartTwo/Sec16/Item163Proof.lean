@@ -16,6 +16,10 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1512
 public import CFSG.RankThree.PartTwo.Sec15.Item153
 public import CFSG.Sporadic.J2
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
 
 public section
 
@@ -127,7 +131,7 @@ theorem map_conj_xA {A : Subgroup G} {w : G} (hw : w ∈ Subgroup.normalizer (A 
     (xA A).map (MulAut.conj w).toMonoidHom = xA A := by
   change (pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G))).map (MulAut.conj w).toMonoidHom =
     pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G))
-  rw [map_pPrimeCoreOf, map_conj_centralizer, Late.map_conj_eq_of_mem_normalizer hw]
+  rw [map_pPrimeCoreOf, burnsideMag568_map_conj_centralizer, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hw]
 
 theorem three_dvd_card_of_mem_lA {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L)
     {a : G} {La : Subgroup G} (ha : Subgroup.zpowers a ∈ omegaA A) (hLa : La ∈ lA A a) :
@@ -168,7 +172,7 @@ theorem map_conj_eq_of_zpowers {A : Subgroup G} {c : G} {L : Subgroup G} (h : Se
     rfl
   have hLc : La.map (MulAut.conj w).toMonoidHom ∈ thetaComponentsAt 3 c := by
     have := hLw.1
-    rwa [thetaComponentsAt_eq_thetaComponentsIn, centralizer_singleton_eq_of_zpowers_eq hz,
+    rwa [thetaComponentsAt_eq_thetaComponentsIn, centralizer_eq_of_zpowers_eq hz,
       ← thetaComponentsAt_eq_thetaComponentsIn] at this
   have h3 : 3 ∣ Nat.card (La.map (MulAut.conj w).toMonoidHom) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj w).injective]
@@ -179,15 +183,15 @@ theorem eq_of_zpowers_eq {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G
     {a : G} {La : Subgroup G} (ha : Subgroup.zpowers a ∈ omegaA A) (hLa : La ∈ lA A a)
     (hac : Subgroup.zpowers a = Subgroup.zpowers c) : La = L := by
   have h1 := map_conj_eq_of_zpowers h ha hLa (one_mem _)
-    (by rw [Late.map_conj_one, hac])
-  rwa [Late.map_conj_one] at h1
+    (by rw [LieType.Steinberg.map_conj_one, hac])
+  rwa [LieType.Steinberg.map_conj_one] at h1
 
 omit [Finite G] in
 theorem le_of_eq_map_conj {La Y Ya : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (La : Set G)) (hYa : Ya = Y.map (MulAut.conj x).toMonoidHom)
     (hLa : La ≤ Ya) : La ≤ Y := by
   have h1 : La.map (MulAut.conj x).toMonoidHom ≤ Y.map (MulAut.conj x).toMonoidHom := by
-    rw [Late.map_conj_eq_of_mem_normalizer hx, ← hYa]
+    rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hx, ← hYa]
     exact hLa
   exact (Subgroup.map_le_map_iff_of_injective (MulAut.conj x).injective).mp h1
 
@@ -249,7 +253,7 @@ theorem xA_le_delta_normalizer {A : Subgroup G} {c : G} {L : Subgroup G} (h : Se
   have hXL : xA A ≤ Subgroup.normalizer (L : Set G) :=
     xA_le_normalizer_of_mem_lA h h.zpowers_mem_omegaA h.mem_lA
   refine le_delta (xA_mem_scriptQ h.isElemAbelian.1) ?_
-  exact (le_normalizer_sup hXR hXL).trans
+  exact (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hXR hXL).trans
     (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
 
 theorem qTwoNe_of_scriptQPi {A L Y₁ Y₂ : Subgroup G}
@@ -287,7 +291,7 @@ theorem pCoreOf_mem_scriptQPi {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec
     omega
   have hmem : CFSG.Open.pCoreOf 2 L ∈
       invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A (piCompl 3) :=
-    ⟨hOL.trans (h.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)),
+    ⟨hOL.trans (h.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)),
       (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr h3, hAO⟩
   exact ⟨⟨hQ _ hmem, hOL⟩, (isPiSubgroup_piOf_iff Nat.prime_two _).mpr h2⟩
 
@@ -386,7 +390,7 @@ theorem exists_scriptQPi_two_of_j2
       have hbN : (⟨b, hbL⟩ : ↥L) ∈ Subgroup.normalizer (K : Set ↥L) :=
         Subgroup.le_normalizer_comap π (show π ⟨b, hbL⟩ ∈ _ from hSb.prop.2.2 hbAb)
       exact Subgroup.le_normalizer_map L.subtype (Subgroup.mem_map_of_mem L.subtype hbN)
-  obtain ⟨R, hRKG, hR2, hAR, hRcard⟩ := Sec17.HeadProof.exists_invariant_sylow hA3
+  obtain ⟨R, hRKG, hR2, hAR, hRcard⟩ := Ronan1422IQB.exists_invariant_sylow_of_three hA3
     (by rwa [hcKG]) hAKG Nat.prime_two
   have hR1 : R ≠ ⊥ := by
     intro h0
@@ -401,7 +405,7 @@ theorem exists_scriptQPi_two_of_j2
     hK3 (by rw [← hcKG]; exact h3.trans (Subgroup.card_dvd_of_le hRKG))
   have hRH : R ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A
       (piCompl 3) :=
-    ⟨hRL.trans (hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)),
+    ⟨hRL.trans (hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)),
       (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩
   exact ⟨R, ⟨⟨(mem_scriptQ_of_hj_point h.toSec14Std hJ hRH).1, hRL⟩,
     (isPiSubgroup_piOf_iff Nat.prime_two R).mpr hR2⟩, hR1⟩
@@ -483,7 +487,7 @@ theorem le_and_a10_of_ne {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G
       have hLy : La.map (MulAut.conj y).toMonoidHom = L :=
         map_conj_eq_of_zpowers h ha hLa (Subgroup.mem_inf.mp hy).2 hcy
       refine ⟨?_, hY10⟩
-      rw [← hLy, ← Late.map_conj_eq_of_mem_normalizer
+      rw [← hLy, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
         (Subgroup.le_normalizer (Subgroup.mem_inf.mp hy).1)]
       exact Subgroup.map_mono hLaY
   · exact absurd hΩa hne
@@ -542,7 +546,7 @@ theorem le_of_j2
   set O := CFSG.Open.pCoreOf 2 L with hO
   have hO2 : IsPGroup 2 O := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) L
   have hOL : O ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
-  have hLH : L ≤ H := hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)
+  have hLH : L ≤ H := hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)
   have hHO : H ≤ Subgroup.normalizer (O : Set G) :=
     (normalizer_zpowers_le_normalizer_L h (three_dvd_card_of_j2 ⟨φJ⟩)).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
@@ -568,7 +572,7 @@ theorem le_of_j2
   have hsQ : T₀ ⊔ O ∈ scriptQPi A (lB A) H (piOf 2) :=
     ⟨⟨(mem_scriptQ_of_hj_point h.toSec14Std ⟨φJ⟩ ⟨hsH,
       (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr hs3,
-      le_normalizer_sup hT₀.prop.1.1.1.2.2 hAO⟩).1, hsH⟩,
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hT₀.prop.1.1.1.2.2 hAO⟩).1, hsH⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr hs2⟩
   have hOT : O ≤ T₀ := le_sup_right.trans (hT₀.2 hsQ le_sup_left)
   obtain ⟨S', hT₀S', hS'⟩ := Finite.exists_le_maximal
@@ -605,7 +609,7 @@ theorem le_of_j2
     (Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt) hsimp hLN h3
   have hLaY : L.map (MulAut.conj w⁻¹).toMonoidHom ≤ Y := by
     have := Subgroup.map_mono (f := (MulAut.conj w⁻¹).toMonoidHom) hLY'
-    rwa [hY'def, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one] at this
+    rwa [hY'def, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at this
   have ha : Subgroup.zpowers (w⁻¹ * c * w⁻¹⁻¹) ∈ omegaA A := by
     have := (map_conj_mem_omegaA_iff (inv_mem hwA)).mpr h.zpowers_mem_omegaA
     rwa [MonoidHom.map_zpowers] at this
@@ -672,16 +676,16 @@ theorem item163_of_core {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G 
     obtain ⟨x, hx, hxY⟩ := h162 Y' hY' Y hY (hQ2 Y' hY' Y hY hne)
     apply hne
     rw [hxY]
-    exact Late.map_conj_eq_of_mem_normalizer (hXY Y hY hx)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXY Y hY hx)
   intro Y hY
   have hW : Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (Y : Set G) := fun w hw =>
-    mem_normalizer_of_map_conj_eq (hone Y hY _ (map_conj_mem_scriptY0Star hw hY))
+    mem_normalizer_of_map_conj_eq_self (hone Y hY _ (map_conj_mem_scriptY0Star hw hY))
   refine ⟨hW, fun S hS => ?_, Set.eq_singleton_iff_unique_mem.mpr ⟨hY, fun Y' hY' =>
     hone Y hY Y' hY'⟩, (h45 Y hY).1, (h45 Y hY).2⟩
   obtain ⟨S₀, hS₀, hS₀Y⟩ := exists_qStar_le_normalizer h153 hobs hY
   obtain ⟨w, hw, rfl⟩ := h1411 S₀ hS₀ S hS
   have hwY : w ∈ Subgroup.normalizer (Y : Set G) := hW (Subgroup.mem_inf.mp hw).1
-  rw [← Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hwY)]
+  rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hwY)]
   exact Subgroup.map_mono hS₀Y
 
 end Core

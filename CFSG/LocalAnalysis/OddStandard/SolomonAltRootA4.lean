@@ -42,6 +42,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,9 +51,6 @@ namespace CFSG.OddStandard.SolomonAlt
 open Equiv Equiv.Perm Subgroup Function
 
 variable {α : Type*}
-
-theorem apply_apply_of_mul_self {t : Perm α} (ht : t * t = 1) (a : α) : t (t a) = a := by
-  simpa using congrArg (fun f : Perm α => f a) ht
 
 theorem apply_comm_of_mem_centralizer {t σ : Perm α} (hσ : σ ∈ centralizer {t}) (a : α) :
     t (σ a) = σ (t a) :=
@@ -257,21 +255,21 @@ theorem false_of_pair_mem {t : Perm α} (ht : t * t = 1) {X : Subgroup (Perm α)
   omega
 
 omit [DecidableEq α] in
-theorem exists_two_more [Fintype α] [DecidableEq α] {t : Perm α} (h8 : 8 ≤ t.support.card)
+theorem exists_two_more [Fintype α] [DecidableEq α] {t : Perm α} (h8 : 8 ≤ t.supportFinset.card)
     (a b : α) :
     ∃ c d : α, t c ≠ c ∧ t d ≠ d ∧ c ∉ ({a, t a, b, t b} : Finset α) ∧
       d ∉ ({a, t a, b, t b, c, t c} : Finset α) := by
-  have h1 : ({a, t a, b, t b} : Finset α).card < t.support.card :=
+  have h1 : ({a, t a, b, t b} : Finset α).card < t.supportFinset.card :=
     lt_of_le_of_lt Finset.card_le_four (by omega)
   obtain ⟨c, hc, hc1⟩ := Finset.exists_mem_notMem_of_card_lt_card h1
-  have h2 : ({a, t a, b, t b, c, t c} : Finset α).card < t.support.card :=
+  have h2 : ({a, t a, b, t b, c, t c} : Finset α).card < t.supportFinset.card :=
     lt_of_le_of_lt Finset.card_le_six (by omega)
   obtain ⟨d, hd, hd1⟩ := Finset.exists_mem_notMem_of_card_lt_card h2
-  exact ⟨c, d, Perm.mem_support.1 hc, Perm.mem_support.1 hd, hc1, hd1⟩
+  exact ⟨c, d, Perm.mem_supportFinset_iff.1 hc, Perm.mem_supportFinset_iff.1 hd, hc1, hd1⟩
 
 variable [Fintype α]
 
-theorem apply_eq_or_eq_apply {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.support.card)
+theorem apply_eq_or_eq_apply {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.supportFinset.card)
     {X : Subgroup (Perm α)} (hX : X ≤ centralizer {t})
     (hn : ∀ c ∈ centralizer {t}, ∀ x ∈ X, c * x * c⁻¹ ∈ X)
     (h3 : ∀ s : Finset (Perm α), (∀ y ∈ s, y ∈ X ∧ y ≠ 1 ∧ y * y = 1) → s.card ≤ 3)
@@ -324,7 +322,7 @@ theorem restrictFixed_surjective (t : Perm α) : Function.Surjective (restrictFi
   ⟨⟨Perm.ofSubtype u, mem_centralizer_singleton_iff.2
     (disjoint_ofSubtype_of_memFixedPoints_self u).commute⟩, subtypePerm_ofSubtype u⟩
 
-theorem apply_eq_of_pow_three {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.support.card)
+theorem apply_eq_of_pow_three {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.supportFinset.card)
     {X : Subgroup (Perm α)} (hX : X ≤ centralizer {t})
     (hn : ∀ c ∈ centralizer {t}, ∀ x ∈ X, c * x * c⁻¹ ∈ X)
     (h3 : ∀ s : Finset (Perm α), (∀ y ∈ s, y ∈ X ∧ y ≠ 1 ∧ y * y = 1) → s.card ≤ 3)
@@ -340,7 +338,7 @@ theorem apply_eq_of_pow_three {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.suppo
     simp only [pow_succ, pow_zero, one_mul, Perm.mul_apply, h, h', Perm.one_apply] at this
     exact ha (by simpa [h] using this)
 
-theorem le_fixMoved_inf_alternating {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.support.card)
+theorem le_fixMoved_inf_alternating {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.supportFinset.card)
     {X : Subgroup (Perm α)} (hX : X ≤ centralizer {t})
     (hn : ∀ c ∈ centralizer {t}, ∀ x ∈ X, c * x * c⁻¹ ∈ X)
     (h3 : ∀ s : Finset (Perm α), (∀ y ∈ s, y ∈ X ∧ y ≠ 1 ∧ y * y = 1) → s.card ≤ 3)
@@ -380,7 +378,7 @@ theorem le_fixMoved_inf_alternating {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t
   · simpa [hφx] using h1
   · simpa [hφx] using h2
 
-theorem card_fixedPoints_and_eq {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.support.card)
+theorem card_fixedPoints_and_eq {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.supportFinset.card)
     {X : Subgroup (Perm α)} (hX : X ≤ centralizer {t})
     (hn : ∀ c ∈ centralizer {t}, ∀ x ∈ X, c * x * c⁻¹ ∈ X)
     (e : X ≃* alternatingGroup (Fin 4)) :
@@ -499,7 +497,7 @@ theorem card_fixedPoints_and_eq {t : Perm α} (ht : t * t = 1) (h8 : 8 ≤ t.sup
   exact Subgroup.eq_of_le_of_card_ge hXle (by omega)
 
 theorem root_alt_four_of_normal_centralizer {t : Perm α} (ht : t * t = 1)
-    (h8 : 8 ≤ t.support.card) {X : Subgroup (Perm α)} (hX : X ≤ centralizer {t})
+    (h8 : 8 ≤ t.supportFinset.card) {X : Subgroup (Perm α)} (hX : X ≤ centralizer {t})
     (hXn : (X.subgroupOf (centralizer {t})).Normal)
     (he : Nonempty (X ≃* alternatingGroup (Fin 4))) :
     Nat.card (Function.fixedPoints t) = 4 ∧

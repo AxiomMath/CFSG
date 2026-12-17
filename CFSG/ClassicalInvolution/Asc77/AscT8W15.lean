@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8W11
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -57,7 +58,7 @@ theorem core4one (σ φ : K ≃+* K) (hσσ : ∀ c, σ (σ c) = c) {u v : K} (h
     ext i j
     fin_cases i <;> fin_cases j <;> simp [g02, g03, g12, g13, g20, g21, g30, g31]
   have hdet' : (G 0 0 * G 1 1 - G 0 1 * G 1 0) * (G 2 2 * G 3 3 - G 2 3 * G 3 2) ≠ 0 := by
-    rw [← det_blockDiag4, ← hG]
+    rw [← det_bdiag, ← hG]
     exact hdet
   have hdet1 : G 0 0 * G 1 1 - G 0 1 * G 1 0 ≠ 0 := left_ne_zero_of_mul hdet'
   by_cases h00 : G 0 0 = 0
@@ -131,7 +132,7 @@ theorem su4_shape_one (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2)
       (g : Matrix (Fin 4) (Fin 4) K) = !![0, m, 0, 0; -m, 0, 0, 0;
         0, 0, (g : Matrix (Fin 4) (Fin 4) K) 2 2, (g : Matrix (Fin 4) (Fin 4) K) 2 3;
         0, 0, (g : Matrix (Fin 4) (Fin 4) K) 3 2, (g : Matrix (Fin 4) (Fin 4) K) 3 3]) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   have hσσ : ∀ c, unitaryInvolution K p f (unitaryInvolution K p f c) = c :=

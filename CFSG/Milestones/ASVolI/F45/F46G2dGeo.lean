@@ -46,19 +46,6 @@ theorem burnsideF46_g2d_pathOrbit_smul {u : c.Γ} {n : ℕ} (q : GPath c.graph n
     congr 1
     group
 
-theorem burnsideF46_g2d_nbPaths_smul {u : c.Γ} {n : ℕ} (g : c.G0) :
-    GPath.nbPaths c.graph (g • u) n = (fun r => g • r) '' GPath.nbPaths c.graph u n := by
-  ext r
-  constructor
-  · intro hr
-    refine ⟨g⁻¹ • r, ?_, ?_⟩
-    · have := nbPaths_smul hr g⁻¹
-      rwa [inv_smul_smul] at this
-    · show g • g⁻¹ • r = r
-      rw [← GPath.mul_smul', mul_inv_cancel, GPath.one_smul']
-  · rintro ⟨q, hq, rfl⟩
-    exact nbPaths_smul hq g
-
 theorem burnsideF46_g2d_twoOrb_smul {u : c.Γ} {n : ℕ} (h : burnsideF46_g2d_TwoOrb c u n)
     (g : c.G0) : burnsideF46_g2d_TwoOrb c (g • u) n := by
   obtain ⟨q₁, hq₁, q₂, hq₂, hcov, hdisj, hcard⟩ := h
@@ -66,26 +53,13 @@ theorem burnsideF46_g2d_twoOrb_smul {u : c.Γ} {n : ℕ} (h : burnsideF46_g2d_Tw
     have := congrArg (fun t : GPath c.graph n => g⁻¹ • t) h
     simpa [← GPath.mul_smul', GPath.one_smul'] using this
   refine ⟨g • q₁, nbPaths_smul hq₁ g, g • q₂, nbPaths_smul hq₂ g, ?_, ?_, ?_⟩
-  · rw [burnsideF46_g2d_nbPaths_smul, hcov, Set.image_union, burnsideF46_g2d_pathOrbit_smul,
+  · rw [burnsideF46_nbPaths_smul, hcov, Set.image_union, burnsideF46_g2d_pathOrbit_smul,
       burnsideF46_g2d_pathOrbit_smul]
   · rw [burnsideF46_g2d_pathOrbit_smul, burnsideF46_g2d_pathOrbit_smul]
     exact (Set.disjoint_image_iff hinj).mpr hdisj
   · rw [burnsideF46_g2d_pathOrbit_smul, burnsideF46_g2d_pathOrbit_smul,
       Nat.card_image_of_injective hinj, Nat.card_image_of_injective hinj]
     exact hcard
-
-theorem burnsideF46_g2d_card_stabPath_smul {u : c.Γ} {n : ℕ} (k : ℕ)
-    (h : ∀ q ∈ GPath.nbPaths c.graph u n, Nat.card (q.stabPath : Subgroup c.G0) = k)
-    (g : c.G0) {q : GPath c.graph n} (hq : q ∈ GPath.nbPaths c.graph (g • u) n) :
-    Nat.card (q.stabPath : Subgroup c.G0) = k := by
-  have hq' : g⁻¹ • q ∈ GPath.nbPaths c.graph u n := by
-    have := nbPaths_smul hq g⁻¹
-    rwa [inv_smul_smul] at this
-  have e : q = g • (g⁻¹ • q) := by rw [← GPath.mul_smul', mul_inv_cancel, GPath.one_smul']
-  rw [e, GPath.stabPath_smul]
-  show Nat.card ((g⁻¹ • q).stabPath.map (MulAut.conj g).toMonoidHom) = k
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  exact h _ hq'
 
 theorem burnsideF46_g2d_relIndex_conjSub (g : c.G0) (H K : Subgroup c.G0) :
     (conjSub g H).relIndex (conjSub g K) = H.relIndex K :=
@@ -218,7 +192,7 @@ theorem triv_point {u : c.Γ} (hu : CosetGeom.vtype u = false) {r : GPath c.grap
   obtain ⟨g, hg⟩ := exists_smul_eq_baseVert c u
   rw [hu] at hg
   subst hg
-  exact Subgroup.eq_bot_of_card_eq _ (burnsideF46_g2d_card_stabPath_smul 1 D.card_x g hr)
+  exact Subgroup.eq_bot_of_card_eq _ (burnsideF46_card_stabPath_smul 1 D.card_x g hr)
 
 theorem invol_point {u : c.Γ} (hu : CosetGeom.vtype u = false) {g : c.G0} (hg : g ∈ stv c u)
     (hg2 : g * g = 1) {w : c.Γ} (hw : c.graph.Adj u w) : g • w = w := by

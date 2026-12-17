@@ -7,6 +7,7 @@ import CFSG.GF2Type.Aschbacher1977.SymplecticExclusions
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Alt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
+import CFSG.Shared.Adapters.ClassicalCatalogReverse
 
 public section
 
@@ -53,25 +54,8 @@ theorem w135_inChev2_of_alt_eight (h : IsAlt S 8) : InChev2 S := by
   exact Or.inl ⟨.PSL, 4, 1, ⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩,
     Or.inl ⟨by decide, hmodel⟩⟩
 
-theorem w135_inChev2_of_psl_two_five
-    (h : LieModel S .PSL 2 5 1) : InChev2 S :=
-  w135_inChev2_of_alt_five
-    (CFSG.Semidihedral.Principal.LargePrimeTorus.nonempty_equiv_alternating_five_of_model
-      (h.statedClassicalModel (by decide)))
-
-theorem w135_inChev2_of_psl_two_seven (h : LieModel S .PSL 2 7 1) : InChev2 S := by
-  have hmodel := CFSG.Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven
-    (h.statedClassicalModel (by decide))
-  exact Or.inl ⟨.PSL, 3, 1, ⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩,
-    Or.inl ⟨by decide, hmodel⟩⟩
-
-theorem w135_inChev2_of_psl_two_nine (h : LieModel S .PSL 2 3 2) : InChev2 S :=
-  Or.inr (Or.inl
-    (CFSG.Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine
-      (h.statedClassicalModel (by decide))))
-
 theorem w135_inChev2_of_psp_two_three (h : LieModel S .PSp 2 3 1) : InChev2 S := by
-  have hPSU := CFSG.GF2Type.Aschbacher1977.lieModel_PSU_four_two_of_PSp_two_three h
+  have hPSU := EvenSporadicStandard.M24Std.KForm.Mod.lieModel_PSU_four_two_of_PSp_two_three h
   exact Or.inl ⟨.PSU, 4, 1, ⟨Nat.prime_two, by norm_num, by norm_num, by decide⟩, hPSU⟩
 
 theorem w135_inChev2_of_psl_two_eight (h : LieModel S .PSL 2 2 3) : InChev2 S :=

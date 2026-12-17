@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE7Check
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedDatum
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistReduction
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -74,7 +75,7 @@ theorem e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember (hp2 : p ≠ 2) (hq 
   obtain ⟨r, hr, l, hl, -, hQfin, g₁, hg₁G, hconj, hcoc, hcomp⟩ :=
     isFiniteToralTwistReduction_of_reps_exact p hp2 (e := f) hf1 (map_conj_one_adjointGroup _ k)
       1 (fun b hb => by
-        rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign p f hb, one_mul, inv_one,
+        rw [frobTwistGL_apply, LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p f hb, one_mul, inv_one,
           mul_one]
         rfl)
       e7SignDiagramReps h7.permChar_eq h7.exists_rep h7.coe_kernelPosStabilizer
@@ -94,7 +95,7 @@ theorem e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember (hp2 : p ≠ 2) (hq 
     have hgc' : g₁ = baseChangeGL ι (rootDiagUnit .E7 c) * baseChangeGL ι g' := hgc
     have hcomm : baseChangeGL ι (rootDiagUnit .E7 c) * rootDiagUnit .E7 a =
         rootDiagUnit .E7 a * baseChangeGL ι (rootDiagUnit .E7 c) := by
-      rw [baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
     have hux : baseChangeGL ι g' * x * (baseChangeGL ι g')⁻¹ = rootDiagUnit .E7 a := by
       have h1 : g₁ * x * g₁⁻¹ = baseChangeGL ι (rootDiagUnit .E7 c) *
           (baseChangeGL ι g' * x * (baseChangeGL ι g')⁻¹) *
@@ -127,7 +128,7 @@ theorem e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember (hp2 : p ≠ 2) (hq 
     refine ⟨⟨g', hg'⟩, b, hb, ?_⟩
     change g' * (z : ModGL .E7 K) * g'⁻¹ = rootDiagUnit .E7 b
     apply hinj
-    rw [map_mul, map_mul, map_inv, baseChangeGL_rootDiagUnit, hab]
+    rw [map_mul, map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hab]
     exact hux
   ·
     exfalso
@@ -158,7 +159,7 @@ theorem e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember (hp2 : p ≠ 2) (hq 
         simp only [Subgroup.coe_mul, map_mul]
         exact hcx
     have hLC : L ≤ Subgroup.centralizer ({z} : Set ↥(adjointGroup .E7 K)) :=
-      isSubnormal_le h.subnormal
+      IsSubnormal.le h.subnormal
     have h4 : 4 ≤ Nat.card K := by omega
     have hP := isPComponent_two_of_isClassicalMember h4 h
     let e : ↥(Subgroup.centralizer ({z} : Set ↥(adjointGroup .E7 K))) ≃* ↥Y :=
@@ -191,7 +192,7 @@ theorem e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember (hp2 : p ≠ 2) (hq 
       · rw [hm]
         exact e7_kernelRoots_nonempty_three
     obtain ⟨Dd, hDχ, hDe, ⟨eqv⟩⟩ := exists_datum_mulEquiv_exact p hp2
-      (isAlgebraic_zmod_of_isAlgClosure p K k) hf1 (Or.inr (Or.inr rfl)) (ρ := 1)
+      (RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K k) hf1 (Or.inr (Or.inr rfl)) (ρ := 1)
       (fun _ _ => rfl) (fun _ _ => rfl) (h7.theta r hr l hl)
       (fun γ hγ => wordWeylMatrix_mul_one_conj_pinnedX l hγ)
       (mul_mem (wordWeylMatrix_mem_normalizer l) (one_mem _))

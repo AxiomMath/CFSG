@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -10,15 +11,6 @@ open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open Matrix Polynomial
 
 section Nilpotent
-
-theorem pow_three_eq_zero_of_isNilpotent {F : Type*} [Field F] {N : Matrix (Fin 3) (Fin 3) F}
-    (h : IsNilpotent N) : N ^ 3 = 0 := by
-  have h1 := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent h
-  have h2 : N.charpoly - X ^ Fintype.card (Fin 3) = 0 := h1.eq_zero
-  have h3 := Matrix.aeval_self_charpoly N
-  rw [sub_eq_zero] at h2
-  rw [h2] at h3
-  simpa using h3
 
 theorem pow_four_eq_one_of_two_power {F : Type*} [Field F] [CharP F 2]
     (g : SpecialLinearGroup (Fin 3) F) {k : ℕ} (hg : g ^ 2 ^ k = 1) : g ^ 4 = 1 := by

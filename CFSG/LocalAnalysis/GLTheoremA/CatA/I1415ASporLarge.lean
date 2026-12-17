@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi24
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi24Seven
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1Five
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1Seven
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -27,7 +28,7 @@ theorem arow_Fi24_three
   have hs : IsSimpleGroup ↥J := CFSG.Sporadic.Fi24.isSimpleGroup_J
   have hpr : ¬ (Nat.card ↥J).Prime := by rw [CFSG.Sporadic.Fi24.card_J]; norm_num
   have hnc : ∃ a c : ↥J, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥J _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥J _ hfin hs hpr
   have b : ↥J ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group :=
     CFSG.Sporadic.Fi24.fi24EquivJ.symm.trans (hbr .Fi24Prime).some
   have hC := centShapeRk_J_good (Good := ATypeThree) atypeThree_of_equiv
@@ -86,7 +87,7 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1Schreie
 theorem arow_Co1_five (hOut : SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     CFSG.LocalAnalysis.GLTheoremA.I1415Rows.I1415Row .Co1 5 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := Co1S.co1_model hbr
   refine @CFSG.LocalAnalysis.GLTheoremA.I1415Rows.arow_of_model .Co1 5 ↥GA _ hfin hs hOut b hnc
     fun x hx => ?_
   exact five_good (Good := fun T _ => CFSG.LocalAnalysis.GLTheoremA.I1415Rows.ATypeOK 5 T)

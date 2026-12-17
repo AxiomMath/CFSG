@@ -3,6 +3,17 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelExternal
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelAction
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionZStarFourGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -58,10 +69,10 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
   have haH : a ∈ H := haS.1
   have haC : a ∈ centralizer (L : Set X) := haS.2
   have haL : ∀ l ∈ L, a * l = l * a := fun l hl => (mem_centralizer_iff.mp haC l hl).symm
-  have hSab : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := fun x hx y hy => mul_comm_of_isCyclic hScyc hx hy
+  have hSab : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := fun x hx y hy => cyc_comm hScyc hx hy
   have hLS : ∀ l ∈ L, ∀ s ∈ S, l * s = s * l := fun l hl s hs => mem_centralizer_iff.mp hs.2 l hl
   have hzt : ∀ x ∈ zpowers t, x = 1 ∨ x = t := fun x hx =>
-    eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht hx
+    ProperTwoGeneratedCore.involution_zpowers_elements ht hx
   have hsq1 : ∀ x : X, x = 1 ∨ x = t → x ^ 2 = 1 := by
     rintro x (rfl | rfl)
     · exact one_pow 2
@@ -150,9 +161,9 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
   set V := closure ({t, p} : Set X) with hV
   have htne : t ≠ p := fun h => hpL (h ▸ htL)
   have hVcard : Nat.card V = 4 :=
-    StandardRecognition.card_closure_pair_of_involutions htt hpp htp ht1 hp1 htne
+    Monster.B.GSide.natCard_closure_pair htt hpp htp ht1 hp1 htne
   have hVmem : ∀ x, x ∈ V ↔ x = 1 ∨ x = t ∨ x = p ∨ x = t * p := fun x =>
-    StandardRecognition.mem_closure_pair_iff htt hpp htp
+    mem_four_iff htt hpp htp
   have hwV : ∀ x ∈ V, x * w = w * x := by
     intro x hx
     rcases (hVmem x).mp hx with rfl | rfl | rfl | rfl
@@ -167,7 +178,7 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
   have hVwinf : V ⊓ zpowers w = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hyV, hyw⟩
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hwo hyw with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hwo hyw with rfl | rfl
     · exact one_mem _
     · exfalso
       rcases (hVmem _).mp hyV with h | h | h | h
@@ -180,7 +191,7 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
         exact mul_mem (hLsub htL) hwLS
   have hE : closure ({t, p, w} : Set X) = V ⊔ zpowers w := closure_triple_eq_sup t p w
   have hEcard : Nat.card (closure ({t, p, w} : Set X)) = 8 := by
-    rw [hE, card_sup_of_commute hVw hVwinf, hVcard, Nat.card_zpowers, hwo]
+    rw [hE, card_sup_of_comm hVw hVwinf, hVcard, Nat.card_zpowers, hwo]
   have hEcomm : ∀ x ∈ closure ({t, p, w} : Set X), ∀ y ∈ closure ({t, p, w} : Set X),
       x * y = y * x := by
     have hle : closure ({t, p, w} : Set X) ≤
@@ -221,7 +232,7 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
     { is_comm := ⟨fun x y => Subtype.ext (hEcomm x x.2 y y.2)⟩
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
         Subtype.ext (by simpa [sq] using hEsq x x.2) }
-  have hAp : ∀ y ∈ A, y ∈ L ⊓ centralizer {p} := fun y hy => hsupA ▸ mem_sup_right hy
+  have hAp : ∀ y ∈ A, y ∈ L ⊓ centralizer {p} := fun y hy => hsupA ▸ Subgroup.mem_sup_right hy
   have hEA : ∀ x ∈ closure ({t, p, w} : Set X), ∀ y ∈ A, x * y = y * x := by
     intro x hx y hy
     have hyL : y ∈ L := hAL hy
@@ -244,8 +255,8 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
     rintro y ⟨hyE, hyA⟩
     have hyL : y ∈ L := hAL hyA
     rw [hE] at hyE
-    obtain ⟨u, hu, n, hn, rfl⟩ := exists_mul_of_mem_sup_of_commute hVw hyE
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hwo hn with hn1 | hn1
+    obtain ⟨u, hu, n, hn, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hVw hyE
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hwo hn with hn1 | hn1
     · rw [hn1, mul_one] at hyL hyA ⊢
       rcases (hVmem u).mp hu with h | h | h | h
       · rw [h]
@@ -272,7 +283,7 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
         exact mul_mem (mul_mem (inv_mem (hLsub htL)) (hLsub hyL)) (inv_mem hwLS)
   have hfwd : ∀ y ∈ L ⊔ S, p * y * p⁻¹ ∈ L ⊔ S := by
     intro y hy
-    obtain ⟨l, hl, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_commute hLS hy
+    obtain ⟨l, hl, s, hs, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hLS hy
     rw [show p * (l * s) * p⁻¹ = (p * l * p⁻¹) * (p * s * p⁻¹) by group]
     exact mul_mem_sup (hpLc l hl) (hpS s hs)
   have hpNLS : p ∈ normalizer ((L ⊔ S : Subgroup X) : Set X) := by
@@ -290,7 +301,7 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
   have hwE : w ∈ closure ({t, p, w} : Set X) := subset_closure (by simp)
   have hclaim : ∀ y ∈ L ⊔ S, y ∈ centralizer {p} → y ∈ closure ({t, p, w} : Set X) ⊔ A := by
     intro y hy hyp
-    obtain ⟨l, hl, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_commute hLS hy
+    obtain ⟨l, hl, s, hs, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hLS hy
     have hyp' : p * (l * s) * p⁻¹ = l * s := by
       rw [mem_centralizer_singleton_iff] at hyp
       rw [← hyp]
@@ -324,7 +335,7 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
         rw [mem_centralizer_singleton_iff]
         calc s * p = p * s * p⁻¹ * p := by rw [hsp]
           _ = p * s := by group
-      exact hCpE (mul_mem hlC (hsupA ▸ mem_sup_left hsC))
+      exact hCpE (mul_mem hlC (hsupA ▸ Subgroup.mem_sup_left hsC))
     ·
       have hlt : p * l * p⁻¹ = l * t := by
         rw [← hδ]
@@ -348,7 +359,7 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
         calc s * a⁻¹ * p = p * (s * a⁻¹) * p⁻¹ * p := by rw [hpu]
           _ = p * (s * a⁻¹) := by group
       have hcu : (v⁻¹ * l) * (s * a⁻¹) ∈ L ⊓ centralizer {p} :=
-        mul_mem hc (hsupA ▸ mem_sup_left hu)
+        mul_mem hc (hsupA ▸ Subgroup.mem_sup_left hu)
       have hal : a * l = l * a := haL l hl
       have has : a * s = s * a := hSab a haS s hs
       have hy : l * s = w * ((v⁻¹ * l) * (s * a⁻¹)) := by
@@ -359,7 +370,7 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
         calc l * s = a * (l * s) * a⁻¹ := h1.symm
           _ = a * v * (v⁻¹ * l * (s * a⁻¹)) := by group
       rw [hy]
-      exact mul_mem (mem_sup_left hwE) (hCpE hcu)
+      exact mul_mem (Subgroup.mem_sup_left hwE) (hCpE hcu)
   have hCHp : closure ({t, p, w} : Set X) ⊔ A = H ⊓ centralizer {p} := by
     apply le_antisymm
     · apply sup_le
@@ -380,7 +391,7 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
       · have hyp' : y * p ∈ centralizer {p} :=
           mul_mem hyp (mem_centralizer_singleton_iff.mpr rfl)
         have h' := hclaim _ h hyp'
-        have hpE : p ∈ closure ({t, p, w} : Set X) ⊔ A := mem_sup_left (subset_closure (by simp))
+        have hpE : p ∈ closure ({t, p, w} : Set X) ⊔ A := Subgroup.mem_sup_left (subset_closure (by simp))
         have hy' : y = y * p * p := by rw [mul_assoc, hpp, mul_one]
         rw [hy']
         exact mul_mem h' hpE
@@ -389,12 +400,12 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
     apply le_antisymm
     · rintro _ ⟨x, hx, rfl⟩
       have hxE : (x : X) ∈ closure ({t, p, w} : Set X) ⊔ A := by rw [hCHp]; exact x.2
-      obtain ⟨e, he, a', ha', hxea⟩ := exists_mul_of_mem_sup_of_commute hEA hxE
+      obtain ⟨e, he, a', ha', hxea⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hEA hxE
       have ha'Z : (⟨a', ha'⟩ : A) ∈ center A := by
         rw [mem_center_iff]
         intro b
         apply Subtype.ext
-        have hbC : (b : X) ∈ H ⊓ centralizer {p} := by rw [← hCHp]; exact mem_sup_right b.2
+        have hbC : (b : X) ∈ H ⊓ centralizer {p} := by rw [← hCHp]; exact Subgroup.mem_sup_right b.2
         have hxb := congrArg Subtype.val (mem_center_iff.mp hx ⟨b, hbC⟩)
         simp only [Subgroup.coe_mul] at hxb ⊢
         rw [hxea] at hxb
@@ -408,7 +419,7 @@ theorem centralizer_eq_sup_closure_of_lift {L H S A : Subgroup X} (hLH : L ≤ H
       rw [hxea, ha'1, mul_one]
       exact he
     · intro x hx
-      have hxC : x ∈ H ⊓ centralizer {p} := by rw [← hCHp]; exact mem_sup_left hx
+      have hxC : x ∈ H ⊓ centralizer {p} := by rw [← hCHp]; exact Subgroup.mem_sup_left hx
       refine ⟨⟨x, hxC⟩, ?_, rfl⟩
       rw [SetLike.mem_coe, mem_center_iff]
       intro g
@@ -580,7 +591,7 @@ theorem outer_involution_fixed_factor {L : Subgroup X} (hLq : CFSG.Assembly.IsQu
   have hk : v⁻¹ * ⟨p * v * p⁻¹, hpvL⟩ ∈ zpowers t := by
     rw [← hker, MonoidHom.mem_ker, map_mul, map_inv, hπv, inv_mul_cancel]
   have hpv : p * v * p⁻¹ = v * t := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht hk with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hk with h | h
     · exfalso
       apply hzD
       rw [← hvz, ← hmap]
@@ -721,7 +732,7 @@ theorem ctss_m12_outer_involution_full_cyclic_kernel_common_centralizer_ambient
   have hpC : ∀ l ∈ L, l * p ∉ centralizer (L : Set G) := fun l hl h => hpLS (by
     have h' : p = l⁻¹ * (l * p) := by group
     rw [h']
-    refine mul_mem (mem_sup_left (inv_mem hl)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (inv_mem hl)) (Subgroup.mem_sup_right ?_)
     rw [hS]
     exact mem_inf.mpr ⟨mul_mem (hLH hl) hpH, h⟩)
   have : Group.IsPerfect L := Group.isPerfect_def.2 hLq.1
@@ -739,7 +750,7 @@ theorem ctss_m12_outer_involution_full_cyclic_kernel_common_centralizer_ambient
     exact mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr rfl, (mem_inf.mp h).2⟩
   obtain ⟨a, haS, ha4⟩ := exists_orderOf_eq_four_of_isCyclic hScyc hS2 (by omega)
   have ha2 : a ^ 2 = t := by
-    refine eq_of_orderOf_eq_two_of_isCyclic hScyc (pow_mem haS 2) htS ?_ htX
+    refine LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hScyc (pow_mem haS 2) htS ?_ htX
     have h := orderOf_pow_orderOf_div (x := a) (n := 2) (by rw [ha4]; norm_num)
       (by rw [ha4]; norm_num)
     rw [ha4] at h
@@ -751,7 +762,7 @@ theorem ctss_m12_outer_involution_full_cyclic_kernel_common_centralizer_ambient
       hScyc hpH hp hpLS hHp hSp hAL hsupA hinfA hAperf hAZ v.2 hv2 hpv hvA
       (fun l hl h => hlift ⟨l, hl⟩ h) haS ha2
   have hCV : centralizer (closure ({(t : G), p} : Set G) : Set G) =
-      centralizer {(t : G)} ⊓ centralizer {p} := centralizer_closure_pair (t : G) p
+      centralizer {(t : G)} ⊓ centralizer {p} := centralizer_closure_pair_eq_inf (t : G) p
   have hderC : ⁅centralizer (closure ({(t : G), p} : Set G) : Set G),
       centralizer (closure ({(t : G), p} : Set G) : Set G)⁆ = A := by
     rw [hCV]

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinPComp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinU64
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.ChevQ
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGenArith
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -68,7 +70,7 @@ theorem u9_lin_pSimple {S : Type} [Group S] [Finite S] {labK : GLALabel} {α : M
     have : Nontrivial (StatedProj (StatedSL 2 E)) :=
       Finite.one_lt_card_iff_nontrivial.mp (by rw [hc6]; norm_num)
     exact Group.IsPerfect.not_isSolvable (StatedProj (StatedSL 2 E))
-      (CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 1)
+      (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1)
         (b := 1) Nat.prime_two Nat.prime_three (by norm_num) (by rw [hc6]; norm_num))
   have h23 : a ≠ 2 ∨ Nat.card E ≠ 3 := by
     right
@@ -90,12 +92,5 @@ theorem u9_lin_pSimple {S : Type} [Group S] [Finite S] {labK : GLALabel} {α : M
     ⟨Group.isPerfect_def.1 hperf, φ.isSimpleGroup⟩
   obtain ⟨eC⟩ := centerQuot_equiv_pSimple Nat.prime_three hJ' hq
   exact ⟨eJ.trans (eC.symm.trans φ)⟩
-
-theorem u9_famLin_of_canonLabel {lab : GLALabel} {r m : ℕ} (h : canonLabel lab = ⟨.A, r, m⟩) :
-    FamLin lab := by
-  obtain ⟨tag, rank, n⟩ := lab
-  unfold FamLin
-  by_cases h3 : rank = 3 <;> by_cases h2 : rank = 2 <;>
-    cases tag <;> simp_all [canonLabel]
 
 end CFSG.LocalAnalysis.GLTheoremA.I141F

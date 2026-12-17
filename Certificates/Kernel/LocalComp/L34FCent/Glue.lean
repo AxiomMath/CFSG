@@ -17,14 +17,13 @@ namespace CertificateChecks.KernelLC.L34FCent
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.L34K CFSG.KC.L34KSnd
 open CFSG.KC.L34W CFSG.KC.L34Aut CertificateChecks.KernelLC.L34X
 open CertificateChecks.KernelLC.L34Cert CFSG.PSL3Four.Native
-open CFSG.KC.L34Scan (pts_get')
 open CFSG.KLie.CT (andB orB notB)
 
 theorem fc_of {lo n : Nat} (h : fcent6126 lo n = true) {i : Nat} (h1 : 1344 * lo ≤ i)
     (h2 : i < 1344 * (lo + n)) :
     cen4Pt (L34SyF.T 1) (L34SyF.T 2) (L34SyF.T 3) (L34SyF.T 4) (L34R.T i) = true := by
   unfold fcent6126 at h
-  simp only [sB] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 h (i / 1344 - lo) (by omega)
   have h'' := CFSG.KS.Raw.Orb.allN_iff.1 h' (i % 1344) (Nat.mod_lt _ (by decide))
   have e : Nat.add (Nat.mul 1344 (Nat.add lo (i / 1344 - lo))) (i % 1344) = i := by
@@ -64,7 +63,7 @@ theorem memF {x : Nat} (h : notB (notInK 16 L34SyF.T x) = true) :
     memTab (pts 42 6 16 L34SyF.T) (unpack 42 6 x) = true := by
   obtain ⟨q, hq, e⟩ := (CFSG.KS.PEnum.found_indexOf_iff _ _).1 (CFSG.KC.L34Field.found_of_notIn h)
   unfold memTab
-  rw [anyBelow_iff]
+  rw [MaxD2.anyBelow_iff]
   exact ⟨q, hq, by rw [e]; exact beq_self_eq_true _⟩
 
 theorem notFoundF {y : Nat} (hy : Cn y) (h : notInK 16 L34SyF.T y = true) :
@@ -85,7 +84,7 @@ theorem cen4_sound {x : Nat} (hx : Cn x)
           comp 42 (unpack 42 6 x) (pts 42 6 16 L34SyF.T)[i]!) ||
       memTab (pts 42 6 16 L34SyF.T) (unpack 42 6 x)) = true := by
   unfold cen4Pt at h
-  rcases orB_iff.1 h with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
   · have hf : ∀ j < 16, commPt 42 6 x (L34SyF.T j) = false →
         (allBelow (pts 42 6 16 L34SyF.T).size fun i =>
           comp 42 (pts 42 6 16 L34SyF.T)[i]! (unpack 42 6 x) ==
@@ -94,10 +93,10 @@ theorem cen4_sound {x : Nat} (hx : Cn x)
       rw [← Bool.not_eq_true, CFSG.KS.BfsReplay.allBelow_iff]
       intro hall
       have h1 := hall j (by rw [size_pts]; exact hj)
-      rw [pts_get' hj, beq_iff_eq] at h1
+      rw [CFSG.KC.L34Inv.pts_get' hj, beq_iff_eq] at h1
       rw [(commPt_iff hx (L34Syl.cF hj)).2 h1.symm] at hcf
       exact Bool.noConfusion hcf
-    rcases andB_false (notB_iff.1 h) with h | h
+    rcases andB_false (CFSG.KC.U45.notB45.1 h) with h | h
     · rw [hf 1 (by decide) h]
       rfl
     rcases andB_false h with h | h
@@ -121,12 +120,12 @@ theorem fcent_true :
   · unfold centScanOK
     rw [size_pts 42 6 241920, CFSG.KS.BfsReplay.allBelow_iff]
     intro k hk
-    rw [pts_get' hk]
+    rw [CFSG.KC.L34Inv.pts_get' hk]
     exact cen4_sound (pinR.canon k hk) (fcAll k hk)
   · have h := kconj
     unfold fconj6126 at h
-    rw [sB] at h
-    obtain ⟨a, ha, e⟩ := CFSG.KC.L34Key.exists_of_notB_allN' h
+    rw [CFSG.KS.PF.strictB_eqP] at h
+    obtain ⟨a, ha, e⟩ := L34Fix.exists_of_notB_allN h
     have hin : notInK 16 L34SyF.T (pcomp 42 6 (mask 6) (pcomp 42 6 (mask 6) (RP 2) (L34SyF.T a))
         (RP 2)) = true := by
       cases hv : notInK 16 L34SyF.T (pcomp 42 6 (mask 6) (pcomp 42 6 (mask 6) (RP 2) (L34SyF.T a))
@@ -134,10 +133,10 @@ theorem fcent_true :
       · rw [hv] at e
         exact absurd e (by decide)
       · rfl
-    rw [size_pts, anyBelow_iff]
+    rw [size_pts, MaxD2.anyBelow_iff]
     refine ⟨a, ha, ?_⟩
-    rw [pts_get' ha, r3_eq, conjTab, comp_unpack' cr3 (L34Syl.cF ha),
-      comp_unpack' (canonK_pcomp cr3 (L34Syl.cF ha)) cr3,
+    rw [CFSG.KC.L34Inv.pts_get' ha, r3_eq, conjTab, CFSG.KD.LQT.HO.comp_unp cr3 (L34Syl.cF ha),
+      CFSG.KD.LQT.HO.comp_unp (canonK_pcomp cr3 (L34Syl.cF ha)) cr3,
       notFoundF (canonK_pcomp (canonK_pcomp cr3 (L34Syl.cF ha)) cr3) hin]
     rfl
 

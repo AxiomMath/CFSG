@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.O62Basic
 public import CFSG.LargeExtraspecial.S45QOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -66,7 +68,7 @@ theorem ncard_singular_nonsingular (hV : finrank (ZMod 2) V = 6)
   have hc : {v | Q v = 0} = {v | Q v = 1}ᶜ := by
     ext v
     simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
-    rcases zmod2_eq_zero_or_eq_one (Q v) with h | h <;> simp [h]
+    rcases zmod2_cases (Q v) with h | h <;> simp [h]
   have hsum := Set.ncard_add_ncard_compl {v | Q v = 1}
   rw [← hc, hcard] at hsum
   have hS : {v | v ≠ 0 ∧ Q v = 0} = {v | Q v = 0} \ {0} := by
@@ -109,7 +111,7 @@ theorem mem_orthogonalGroup_of_normalizes (hV : finrank (ZMod 2) V = 6)
   have hS : ∀ s ∈ S, Q (g s) = 0 := by
     by_contra! hcon
     obtain ⟨s₀, hs₀, hne⟩ := hcon
-    have hs₀1 : Q (g s₀) = 1 := (zmod2_eq_zero_or_eq_one _).resolve_left hne
+    have hs₀1 : Q (g s₀) = 1 := (zmod2_cases _).resolve_left hne
     have hSN' : g '' S ⊆ N := by
       rintro _ ⟨s, hs, rfl⟩
       have := map_apply_eq_of_normalizes hQ h5 hg hs₀.1 hs.1 (hs₀.2.trans hs.2.symm)
@@ -119,7 +121,7 @@ theorem mem_orthogonalGroup_of_normalizes (hV : finrank (ZMod 2) V = 6)
     obtain ⟨n₀, hn₀⟩ : N.Nonempty := by
       apply Set.nonempty_of_ncard_ne_zero
       rcases hcounts with h | h <;> omega
-    rcases zmod2_eq_zero_or_eq_one (Q (g n₀)) with hb | hb
+    rcases zmod2_cases (Q (g n₀)) with hb | hb
     · have hNS : g '' N ⊆ S := by
         rintro _ ⟨n, hn, rfl⟩
         have := map_apply_eq_of_normalizes hQ h5 hg (hN0 n₀ hn₀) (hN0 n hn)
@@ -141,7 +143,7 @@ theorem mem_orthogonalGroup_of_normalizes (hV : finrank (ZMod 2) V = 6)
   have hN : ∀ n ∈ N, Q (g n) = 1 := by
     by_contra! hcon
     obtain ⟨n₀, hn₀, hne⟩ := hcon
-    have hn₀0 : Q (g n₀) = 0 := (zmod2_eq_zero_or_eq_one _).resolve_right hne
+    have hn₀0 : Q (g n₀) = 0 := (zmod2_cases _).resolve_right hne
     have hSS : g '' (S ∪ N) ⊆ S := by
       rw [Set.image_union]
       refine Set.union_subset ?_ ?_
@@ -157,7 +159,7 @@ theorem mem_orthogonalGroup_of_normalizes (hV : finrank (ZMod 2) V = 6)
   refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_
   by_cases hv : v = 0
   · rw [hv, map_zero]
-  rcases zmod2_eq_zero_or_eq_one (Q v) with h | h
+  rcases zmod2_cases (Q v) with h | h
   · rw [h]
     exact hS v ⟨hv, h⟩
   · rw [h]

@@ -617,7 +617,7 @@ theorem SwapW4.isSimpleGroup_K (W : SwapW4 D) (A : StabData W) (hHS : HermStabFa
 theorem SwapW4.isQuasisimple_K (W : SwapW4 D) (A : StabData W) (hHS : HermStabFacts)
     (h60 : 60 ≤ Nat.card ↥A.K) : CFSG.Open.IsQuasisimple A.K := by
   have : IsSimpleGroup A.K := (SwapW4.goursat_facts W A hHS h60).isSimpleGroup_K
-  exact CFSG.ClassicalInvolution.Q3.TL4.ExitTwo.isQuasisimple_open_of_simple
+  exact LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple
     (SwapW4.goursat_facts W A hHS h60).not_commutative
 
 theorem SwapW4.eq_one_of_mem_Lbar_of_commute (W : SwapW4 D) (A : StabData W)
@@ -627,7 +627,7 @@ theorem SwapW4.eq_one_of_mem_Lbar_of_commute (W : SwapW4 D) (A : StabData W)
   have hcommL : ∀ a ∈ Subgroup.zpowers D.t, ∀ b ∈ (SwapW4.P D W).map D.chi,
       a * b = b * a := by
     intro a ha b hb
-    refine S4.Lbar_comm S W.H.conj_mem ?_ ?_
+    refine Setting.Lbar_comm S W.H.conj_mem ?_ ?_
     · exact zpowers_le.mpr D.mem_Lbar ha
     · have h := hb
       rw [SwapW4.P_map_chi D W] at h

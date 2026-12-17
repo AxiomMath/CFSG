@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuRowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzEightModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.RowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm24Gen
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -21,8 +27,8 @@ theorem szEight_sylow_nonabelian' (hSz : SzEightModel) {Q : Type} [Group Q] [Fin
     (hQm : SuzukiModel Q 2 3) (hs : IsSimpleGroup Q) (hc : Nat.card Q = 29120) (R : Subgroup Q)
     (hR : Nat.card ↥R = 2 ^ 6) : ∃ x ∈ R, ∃ y ∈ R, x * y ≠ y * x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hna : ∃ a b : Q, a * b ≠ b * a := not_comm_of_simple_not_prime (by rw [hc]; norm_num)
-  have hZ : center Q = ⊥ := center_eq_bot_of_simple_nonabelian hna
+  have hna : ∃ a b : Q, a * b ≠ b * a := nonab_of_simple_card (by rw [hc]; norm_num)
+  have hZ : center Q = ⊥ := center_eq_bot_of_nonabelian hna
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := Q) 2 (by rw [hc]; norm_num)
   have ha2 : a * a = 1 := by rw [← pow_two, ← ha]; exact pow_orderOf_eq_one a
   have ha1 : a ≠ 1 := by
@@ -96,7 +102,7 @@ theorem ru_hsec' (hf : RuLocalFacts) (hS : RuSuzukiModel) (hSz : SzEightModel) {
   rw [hZX, Subgroup.card_bot, mul_one, QuotientGroup.ker_mk'] at hZc
   have hZodd : Odd (Nat.card ↥(center ↥K₁)) := by
     rw [hZc]
-    exact odd_card_oddCore' ↥K₁
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K₁
   rcases hcan with ⟨hev, -⟩ | ⟨-, R, -, hRle, hRcard, hN₀⟩
   · exact absurd hev (Nat.not_even_iff_odd.2 hZodd)
   · obtain ⟨e⟩ := cqEquiv_of_cover (QuotientGroup.mk' (CFSG.oddCore ↥K₁)) hsurjO hker
@@ -105,7 +111,7 @@ theorem ru_hsec' (hf : RuLocalFacts) (hS : RuSuzukiModel) (hSz : SzEightModel) {
       rw [Nat.card_congr e.toEquiv, card_quotient_center_of_simple hXq]
       exact hcX
     have hQm : SuzukiModel (↥K₁ ⧸ center ↥K₁) 2 3 :=
-      suzukiModel_of_mulEquiv'
+      SectionRank.QTK.suzuki_mulEquiv
         (e.trans ((QuotientGroup.quotientMulEquivOfEq hZX).trans QuotientGroup.quotientBot)).symm
         hXm
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -149,7 +155,7 @@ theorem hyp31RowFacts_ru' (hf : RuLocalFacts) (hSz : SzEightModel) (hmult : OddM
   thm24 := fun s hs => by
     rcases List.mem_singleton.1 hs with rfl
     refine Or.inr ⟨by decide, fun X _ hq hodd hX => thm24Hex_of_card lo ru_pinned_card
-      (by norm_num) (factorial_div_two_ne_of_between (n₀ := 14) (by norm_num [Nat.factorial])
+      (by norm_num) (factorial_div_two_ne_aux (n₀ := 14) (by norm_num [Nat.factorial])
         (by norm_num [Nat.factorial])) X hq hodd hX⟩
   std_row := fun G _ _ L K₁ T s hL _ hdata hq hK =>
     ru_std_row hf inp.suzuki hmult L K₁ T s hL hdata hq hK
@@ -158,7 +164,7 @@ theorem hyp31RowFacts_ru' (hf : RuLocalFacts) (hSz : SzEightModel) (hmult : OddM
       ru_hautC hf inp.suzuki hmult inp.normalizer L K₁ N₀ T s hL hdata hq hK hcan)
     (fun K₂ _ _ hperf ⟨X, _, hX, ⟨e⟩⟩ =>
       ru_hfix inp.szCover hperf
-        (suzukiModel_of_mulEquiv' e.symm (isKRu_suzuki_cq hf inp.suzuki hX)))
+        (SectionRank.QTK.suzuki_mulEquiv e.symm (isKRu_suzuki_cq hf inp.suzuki hX)))
     (fun G _ _ K₁ N₀ hq hK hcan => ru_hsec' hf inp.suzuki hSz K₁ N₀ hq hK hcan)
 
 end RuRowFacts

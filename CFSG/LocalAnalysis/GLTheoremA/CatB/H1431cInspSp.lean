@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GClsSympA6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Label
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoF4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -19,31 +22,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup glaPComponent_isComponent_of_le_layer)
 open CFSG.ComponentClassification.UnbalancedCatalog (descentField)
 
-theorem nonempty_equiv_alt6_of_isA6 {Q : Type} [Group Q] (h : catalogIs Q S8.isA6) :
-    Nonempty (Q ≃* alternatingGroup (Fin 6)) := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  rcases hi with hi | hi
-  · cases i with
-    | alternating n hn =>
-      have hn6 : n = 6 := hi
-      subst hn6
-      exact ⟨e⟩
-    | _ => exact hi.elim
-  · cases i with
-    | lie j =>
-      obtain ⟨d, hv⟩ := j
-      cases d with
-      | A n q =>
-        rcases n with _ | _ | n
-        · exact hi.elim
-        · have hq : q.card = 9 := hi
-          have hdup := ((TauCeti.LieTypeIndex.valid_iff _).1 hv).2
-          rw [TauCeti.LieTypeIndex.isDuplicateRepresentative_iff] at hdup
-          exact (hdup (Or.inl ⟨rfl, Or.inr (Or.inr hq)⟩)).elim
-        · exact hi.elim
-      | _ => exact hi.elim
-    | _ => exact hi.elim
-
 theorem hasLabel_b2der {X : Type} [Group X] (hX : commutator X = ⊤)
     [IsSimpleGroup (X ⧸ Subgroup.center X)]
     (e : X ⧸ Subgroup.center X ≃* alternatingGroup (Fin 6)) :
@@ -53,21 +31,7 @@ theorem hasLabel_b2der {X : Type} [Group X] (hX : commutator X = ⊤)
   have hnab := CFSG.StandardType.exists_mul_ne_mul_centerQuot_of_perfect hX inferInstance
   let θ := e.trans e₆.symm
   refine ⟨hX, ⟨.B2der, 0, 1⟩, ⟨le_rfl, rfl, rfl⟩, ZMod 2, inferInstance, inferInstance, hK, ?_⟩
-  exact ⟨θ.symm.isSimpleGroup, CFSG.StandardType.nonabelian_of_mulEquiv θ hnab, θ, rfl⟩
-
-theorem isQuasisimple_of_mulEquiv_target {H K : Type*} [Group H] [Group K] (e : H ≃* K)
-    (h : CFSG.Open.IsQuasisimple K) : CFSG.Open.IsQuasisimple H := by
-  obtain ⟨hc, hs⟩ := h
-  have : Group.IsPerfect K := ⟨hc⟩
-  refine ⟨(Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom)
-    e.symm.surjective).commutator_eq_top, ?_⟩
-  exact (MulEquiv.isSimpleGroup_congr (QuotientGroup.congr (Subgroup.center H) (Subgroup.center K) e
-    (Subgroup.map_center_eq e))).mpr hs
-
-theorem commutator_eq_top_of_commutator_self {G : Type*} [Group G] {J : Subgroup G}
-    (hJ : ⁅J, J⁆ = J) : commutator J = ⊤ := by
-  apply Subgroup.map_injective J.subtype_injective
-  rw [Subgroup.map_subtype_commutator, hJ, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  exact ⟨θ.symm.isSimpleGroup, exists_noncomm_of_mulEquiv' θ hnab, θ, rfl⟩
 
 section Symp
 
@@ -79,7 +43,7 @@ theorem false_of_symp_a6 {S : Type} [Group S] [Finite S] {labK : GLALabel}
     (hτ : τ ^ 3 = 1) {A : Subgroup S} (hA : GLAPComponent 3 (fixSubgroup τ) A)
     (hT : S8.IsTypeWithCenter 3 A S8.isA6 1) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨e6⟩ := nonempty_equiv_alt6_of_isA6 hT.1
+  obtain ⟨e6⟩ := S8.L84.ClsRed.nonempty_equiv_a6 hT.1
   have : Nontrivial (PSimple 3 A) := e6.toEquiv.nontrivial
   have hlabA : CFSG.Open.IsQuasisimple ↥A → HasLabel ↥A (· = ⟨.B2der, 0, 1⟩) := by
     intro hq
@@ -149,7 +113,7 @@ theorem false_of_symp_a6 {S : Type} [Group S] [Finite S] {labK : GLALabel}
           (fun h => h.elim) x hxp
       have hJle := hPIL _ hJ'.1 (glaPComponent_perfect hJ')
       have hJc := (glaPComponent_isComponent_of_le_layer hJ' hJle).1
-      exact isQuasisimple_of_mulEquiv_target
+      exact Open.IsQuasisimple.of_mulEquiv
         (A.equivMapOfInjective e.toMonoidHom e.injective) hJc.2.2
     have hdvd := innDiagSymp_holds S 3 τ A labK ⟨.B2der, 0, 1⟩ hFam Nat.prime_three
       (by norm_num) hcen hin hτ (hlabA hq) hA
@@ -200,9 +164,9 @@ theorem false_of_symp_a6 {S : Type} [Group S] [Finite S] {labK : GLALabel}
         (CFSG.RankThree.PartOne.KCSpComm.simple_perfect_statedProj (k := descentField σ) hm
           h22).1
       have hqJ : CFSG.Open.IsQuasisimple ↥(A.map e'.toMonoidHom) :=
-        ⟨commutator_eq_top_of_commutator_self (glaPComponent_perfect hJ'), φ.isSimpleGroup⟩
+        ⟨Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect (glaPComponent_perfect hJ'), φ.isSimpleGroup⟩
       have hq : CFSG.Open.IsQuasisimple ↥A :=
-        isQuasisimple_of_mulEquiv_target (A.equivMapOfInjective e'.toMonoidHom e'.injective) hqJ
+        Open.IsQuasisimple.of_mulEquiv (A.equivMapOfInjective e'.toMonoidHom e'.injective) hqJ
       obtain ⟨hn3, -, hrk⟩ := fldSymp_holds S 3 τ A labK ⟨.B2der, 0, 1⟩ hFam Nat.prime_three
         (by norm_num) hcen hfk hτ (hlabA hq) hA
       rw [hcanon] at hn3 hrk
@@ -228,7 +192,7 @@ theorem i1431InspSp68_holds : I1431InspSp68 := by
       · exact hi.elim
       · exact hi.elim
       · have hq8 : q.card = 8 := hi
-        obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two
+        obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two
           (s := 3) (by norm_num) (hq8.trans (by norm_num))
         rcases CFSG.Models.lieModel_B 3 q hv e with hm | hm
         · rw [h1, h2] at hm
@@ -262,7 +226,7 @@ theorem i1431InspSp492_holds : I1431InspSp492 := by
       · exact hi.elim
       · exact hi.elim
       · have hq : q.card = 2 ^ 9 := hi
-        obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two
+        obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two
           (s := 9) (by norm_num) hq
         rcases CFSG.Models.lieModel_B 2 q hv e with hm | hm
         · rw [h1, h2] at hm

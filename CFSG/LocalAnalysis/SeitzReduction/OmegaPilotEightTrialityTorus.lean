@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightTrialityAut
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -93,7 +94,7 @@ theorem spinMatrix_torusD (k : Fin 4) (s : Fˣ) :
   · subst hab
     simp only [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, Matrix.diagonal_apply_eq,
       diagSpEntry_plusIdx, corParam]
-    rw [longCoroot_eq, ← SpinPlus.toStdD_single (by norm_num) k, ← _root_.zpow_mul, mul_comm]
+    rw [longCoroot_eq, ← LieType.Universal.Spin.toStdD_single_eq (by norm_num) k, ← _root_.zpow_mul, mul_comm]
   · simp only [Pi.smul_apply, Pi.single_apply, hab, ite_false, smul_zero,
       Matrix.diagonal_apply_ne _ hab]
 
@@ -117,13 +118,6 @@ theorem frameHom_conj_spin8Equiv_x {γ : Fin 4 → ℤ} {i j : Fin 4} (hij : i �
   apply Subtype.ext
   exact diagOmega_conj_spinMatrix_x hij he u c
 
-theorem exists_units_mul_self_eq (v : Fˣ) : ∃ r : Fˣ, r * r = v := by
-  obtain ⟨r, hr⟩ := isSquare_of_charTwo' (v : F)
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    simp at hr
-  exact ⟨Units.mk0 r hr0, Units.ext (by simp [hr])⟩
-
 theorem corParam_apply_eq (k m : Fin 4) (s : Fˣ) :
     corParam k s m = s ^ ((![![1, -1, 0, 0], ![0, 1, -1, 0], ![0, 0, 1, -1], ![0, 0, 1, 1]] :
       Fin 4 → Fin 4 → ℤ) k m) := by
@@ -133,7 +127,7 @@ theorem corParam_apply_eq (k m : Fin 4) (s : Fˣ) :
 
 theorem eq_prod_corParam (t : Fin 4 → Fˣ) : ∃ s₀ s₁ s₂ s₃ : Fˣ,
     t = corParam 0 s₀ * corParam 1 s₁ * corParam 2 s₂ * corParam 3 s₃ := by
-  obtain ⟨r, hr⟩ := exists_units_mul_self_eq (t 0 * t 1 * t 2 * t 3)
+  obtain ⟨r, hr⟩ := exists_sq_eq_unit (t 0 * t 1 * t 2 * t 3)
   have hr' : (r : F) * r = t 0 * t 1 * t 2 * t 3 := by
     have h := congrArg Units.val hr
     push_cast at h
@@ -227,7 +221,7 @@ theorem frameHom_commute_x_iff (j : Fin 4) (u : Fin 4 → Fˣ) :
     Commute ((isHypFrame_plus F 4).frameHom u)
         (spin8Equiv F (SpinPlus.x 4 F d4_three_le (Pi.single j 1) 1)) ↔ nodeChar j u = 1 := by
   have hconj := frameHom_conj_spin8Equiv_x (rootIdxD_ne 4 (by norm_num) j)
-    (SpinPlus.toStdD_single (by norm_num) j) u (1 : F)
+    (LieType.Universal.Spin.toStdD_single_eq (by norm_num) j) u (1 : F)
   rw [mul_one] at hconj
   have hroot := (SpinPlus.Φ 4 F d4_three_le).single_mem j
   constructor

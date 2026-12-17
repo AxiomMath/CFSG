@@ -8,6 +8,8 @@ import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.J2ModelsSound
 import CFSG.Certificates.Kernel.BfsPinAlg
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 public section
 
@@ -15,17 +17,13 @@ namespace CFSG.KS.PEnumR
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MulH
 
-theorem pg_div (w X j : Nat) : pg w (mask w) X j = X / 2 ^ (w * j) % 2 ^ w := by
-  change (X >>> (w * j)) &&& mask w = _
-  rw [PF.mask_eq, Nat.shiftRight_eq_div_pow, Nat.and_two_pow_sub_one_eq_mod]
-
 theorem fld4 {w M4 : Nat} (hM : M4 = 2 ^ (4 * w) - 1) (X i k : Nat) (hk : k < 4) :
     Nat.land (Nat.shiftRight (Nat.land (Nat.shiftRight X (Nat.mul w i)) M4) (k * w)) (mask w) =
       pg w (mask w) X (i + k) := by
   subst hM
   rw [pg_div]
   change ((X >>> (w * i)) &&& (2 ^ (4 * w) - 1)) >>> (k * w) &&& mask w = _
-  rw [PF.mask_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.and_two_pow_sub_one_eq_mod,
+  rw [Orb.mask_eq', Nat.and_two_pow_sub_one_eq_mod, Nat.and_two_pow_sub_one_eq_mod,
     Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow]
   have h4 : 2 ^ (4 * w) = 2 ^ (k * w) * 2 ^ ((4 - k) * w) := by
     rw [← Nat.pow_add, ← Nat.add_mul, Nat.add_sub_cancel' (by omega)]
@@ -162,7 +160,7 @@ theorem penumPtK_of_R {k cnt cap : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     intro j hj x hx
     have e0 : stepK n w (mask w) true G GI j (T x) =
         pcomp n w (mask w) (pcomp n w (mask w) (G j) (T x)) (GI j) := rfl
-    rw [e0, hG _ hj, CFSG.KC.J2Models.pcomp_idL (hT x hx)]
+    rw [e0, hG _ hj, MulH.pidn_pcomp_canon (hT x hx)]
   intro i hi
   have h := hb i hi
   unfold penumPtR at h

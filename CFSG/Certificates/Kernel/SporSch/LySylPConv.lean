@@ -229,7 +229,7 @@ private theorem run_dig {ch : Char} {cs : List Char} {ph v len : Nat} {ws : List
       convRun cs (if ph = 0 then 0 else 2) (v * 10 + (ch.toNat - 48)) (len + 1) ws CL := by
   rw [run_cons]
   simp only [strictB_eqT, bAnd_eqT]
-  simp only [bIf_eqT]
+  simp only [ON.bIfE]
   rw [ite_eq_left hd]
   rcases hph with rfl | rfl | rfl
   · rw [ite_eq_left b00]
@@ -244,7 +244,7 @@ private theorem run_dig_bad {ch : Char} {cs : List Char} {ph v len : Nat} {ws : 
     (hph : ph = 3 ∨ ph = 4) : convRun (ch :: cs) ph v len ws CL = false := by
   rw [run_cons]
   simp only [strictB_eqT, bAnd_eqT]
-  simp only [bIf_eqT]
+  simp only [ON.bIfE]
   rw [ite_eq_left hd]
   rcases hph with rfl | rfl
   · rw [ite_eq_right (by simp [b30])]
@@ -258,7 +258,7 @@ private theorem run0_nd {ch : Char} {cs : List Char} {v len : Nat} {ws : List In
     ch = ' ' ∧ 0 < len ∧ ∃ w CL', CL = (v, w) :: CL' ∧ convRun cs 3 0 0 w CL = true := by
   rw [run_cons] at h
   simp only [strictB_eqT, bAnd_eqT] at h
-  simp only [bIf_eqT, hd, b00] at h
+  simp only [ON.bIfE, hd, b00] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h32, hlen, h⟩ := h
   refine ⟨char_of_beq h32 (by decide), by simpa [Nat.blt_eq] using hlen, ?_⟩
@@ -277,7 +277,7 @@ private theorem run3 {ch : Char} {cs : List Char} {v len : Nat} {ws : List Int}
   cases hd : (Nat.ble 48 ch.toNat && Nat.ble ch.toNat 57)
   · rw [run_cons] at h
     simp only [strictB_eqT, bAnd_eqT] at h
-    simp only [bIf_eqT, hd, b30, b33] at h
+    simp only [ON.bIfE, hd, b30, b33] at h
     simp only [Bool.and_eq_true] at h
     exact ⟨char_of_beq h.1 (by decide), h.2⟩
   · rw [run_dig_bad hd (Or.inl rfl)] at h
@@ -289,7 +289,7 @@ private theorem run4 {ch : Char} {cs : List Char} {v len : Nat} {ws : List Int}
   cases hd : (Nat.ble 48 ch.toNat && Nat.ble ch.toNat 57)
   · rw [run_cons] at h
     simp only [strictB_eqT, bAnd_eqT] at h
-    simp only [bIf_eqT, hd, b40, b43, b44] at h
+    simp only [ON.bIfE, hd, b40, b43, b44] at h
     simp only [Bool.and_eq_true] at h
     exact ⟨char_of_beq h.1 (by decide), h.2⟩
   · rw [run_dig_bad hd (Or.inr rfl)] at h
@@ -301,7 +301,7 @@ private theorem run5_nd {ch : Char} {cs : List Char} {v len : Nat} {ws : List In
     ch = '\n' ∧ ws = [] ∧ ∃ e CL', CL = e :: CL' ∧ convRun cs 0 0 0 [] CL' = true := by
   rw [run_cons] at h
   simp only [strictB_eqT, bAnd_eqT] at h
-  simp only [bIf_eqT, hd, b50, b53, b54, b55] at h
+  simp only [ON.bIfE, hd, b50, b53, b54, b55] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h10, hws, h⟩ := h
   refine ⟨char_of_beq h10 (by decide), ?_, ?_⟩
@@ -320,7 +320,7 @@ private theorem run2_nd {ch : Char} {cs : List Char} {v len : Nat} {ws : List In
         (ch = '\n' ∧ rest = [] ∧ ∃ e CL', CL = e :: CL' ∧ convRun cs 0 0 0 [] CL' = true)) := by
   rw [run_cons] at h
   simp only [strictB_eqT, bAnd_eqT] at h
-  simp only [bIf_eqT, hd, b20, b23, b24, b25, b22] at h
+  simp only [ON.bIfE, hd, b20, b23, b24, b25, b22] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨-, hlen, h⟩ := h
   refine ⟨by simpa [Nat.blt_eq] using hlen, ?_⟩

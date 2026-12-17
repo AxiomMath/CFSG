@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Radical
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Outer
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Kernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -52,7 +55,7 @@ theorem mem_centralizer_of_fix_points {d : L34E16Cert}
     (h2 : Nat.card (pointsIn R (E ⊓ F)) = 2) {k : G}
     (hk : ∀ Q ∈ pointsIn R E, k ∈ normalizer (Q : Set G)) {r : G} (hr : r ∈ R) (hr1 : r ≠ 1)
     (hkr : k * r * k⁻¹ = r) : k ∈ centralizer (E : Set G) := by
-  have hKte := AS76b.tightlyEmbedded_centralizer hF.base.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hF.base.hyp.standard
   have hcommE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hF.elemE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hE2 : ∀ x ∈ E, x * x = 1 := fun x hx => by rw [← sq]; exact hF.elemE.2 x hx
@@ -92,7 +95,7 @@ theorem exists_torus_conj {d : L34E16Cert}
     ∃ y ∈ rightConjugate A g, y ∈ normalizer (E : Set G) ∧ y ∈ normalizer (R : Set G) ∧
       ∀ r ∈ R, r ≠ 1 → y * r * y⁻¹ ≠ r := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKte := AS76b.tightlyEmbedded_centralizer hF.base.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hF.base.hyp.standard
   have hcommE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hF.elemE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hRA := le_of_card_pointsIn_inf_eq_two hE16 h11 hF hL heven h2
@@ -205,7 +208,7 @@ theorem radical_at_point {d : L34E16Cert}
   have hL' := typeL34_rightConjugate x hL
   have hR' : IsSylowOf 2 (rightConjugate R x) (centralizer (rightConjugate A x : Set G)) := by
     rw [← AschbacherTheorem3.rightConjugate_centralizer]
-    exact AschbacherTheorem3.isSylowOf_rightConjugate hF.sylowR x
+    exact RankTwoSporadic.J2End.isSylowOf_conj hF.sylowR x
   have hRA' := AschbacherTheorem3.rightConjugate_le_rightConjugate hRA x
   have hR4' : Nat.card (rightConjugate R x) = 4 := by rw [rightConjugate_card, hF.cardR]
   have hEA' : E ≤ rightConjugate A x := by
@@ -319,7 +322,7 @@ theorem exists_normal_perfect {d : L34E16Cert}
       rw [Subgroup.map_le_iff_le_comap]
       refine sup_le (fun c hc => ?_) (iSup₂_le fun x hx a ha => ?_)
       · refine hCL ?_
-        have := conj_mem_centralizer (inv_mem hn) hc
+        have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem hn) hc
         simpa [MulAut.conj_apply] using this
       · rw [mem_comap]
         have hxn : rightConjugate R (x * n) ≤ E := by

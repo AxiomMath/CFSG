@@ -77,7 +77,7 @@ theorem exists_fixed_rElement_four_e7 {K : Type} [Field K] [Finite K] (hK : ring
     have h := hucomm (ι x) ⟨x, hx, rfl⟩
     exact hιinj (by rw [map_mul, map_mul]; exact h.eq)
   refine ⟨⟨y, hyC⟩, fun hy => ?_, ⟨1, ?_⟩, hfix ⟨y, hyC⟩
-    (hcomm x₁ (mem_sup_left (mem_zpowers x₁))) (hcomm x₂ (mem_sup_right (mem_zpowers x₂)))⟩
+    (hcomm x₁ (Subgroup.mem_sup_left (mem_zpowers x₁))) (hcomm x₂ (Subgroup.mem_sup_right (mem_zpowers x₂)))⟩
   · have hy1 : y = 1 := congrArg Subtype.val hy
     rw [hy1, map_one, orderOf_one] at huord
     exact hpp.one_lt.ne huord
@@ -120,7 +120,7 @@ theorem seitzFour_e7 :
   set A := E.map (MulAut.conjNormal : G →* MulAut ↥L)
   have hA : CFSG.Open.IsElemAbelian 2 A := hE.map _
   have hA4 : Nat.card A = 4 := by
-    rw [Subgroup.card_map_of_injective (conjNormal_injective_of_centralizer_eq_bot hC), h4]
+    rw [Subgroup.card_map_of_injective (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
   set A' := A.map (MulAut.congr φ).toMonoidHom
   have hA' : CFSG.Open.IsElemAbelian 2 A' := hA.map _
   have hA'4 : Nat.card A' = 4 := by

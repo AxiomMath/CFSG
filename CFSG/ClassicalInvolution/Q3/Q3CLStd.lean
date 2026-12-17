@@ -27,10 +27,6 @@ open CFSG.ClassicalInvolution.Asc77.T8R.Loc
   CFSG.ClassicalInvolution.Asc77.AscP1Nine3
   CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen
 
-omit [Finite G] in
-theorem natCard_conjSub' (g : G) (A : Subgroup G) : Nat.card ↥(conjSub g A) = Nat.card ↥A :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 structure AscStandCore (Ω : Set (Subgroup G)) (K : Subgroup G) : Prop where
   hyp : HypOmegaGen Ω
   cls : ClassicalClause Ω
@@ -102,7 +98,7 @@ theorem loc26_conj (hΩ : HypOmegaGen Ω) (hX : Loc26 Ω K J S R T z t Q) (n : G
   have hcl := hΩ.conjInvariant
   have hback : ∀ {A B : Subgroup G}, conjSub n⁻¹ A = B → A = conjSub n B := fun {A B} h => by
     rw [← h, conjSub_conjSub_inv]
-  refine ⟨by rw [natCard_conjSub']; exact hX.odd, fun {P} hP hPS => ?_, fun {M} hM h4 hMJ => ?_,
+  refine ⟨by rw [NDB.NDBG.card_conjSub]; exact hX.odd, fun {P} hP hPS => ?_, fun {M} hM h4 hMJ => ?_,
     fun {L} hL {y} hy => ?_, fun {y} hy => ?_⟩
   · have hPS' : conjSub n⁻¹ P ≤ (S : Subgroup G) := by
       have := conjSub_mono (n := n⁻¹) hPS
@@ -121,7 +117,7 @@ theorem loc26_conj (hΩ : HypOmegaGen Ω) (hX : Loc26 Ω K J S R T z t Q) (n : G
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj n).injective]
       show conjSub n (conjSub n⁻¹ M) ⊓ conjSub n (S : Subgroup G) = _
       rw [conjSub_conjSub_inv]
-    have hc := natCard_conjSub' n (conjSub n⁻¹ M ⊓ (S : Subgroup G))
+    have hc := NDB.NDBG.card_conjSub n (conjSub n⁻¹ M ⊓ (S : Subgroup G))
     rw [e] at hc
     omega
   · have h1 : conjSub n⁻¹ L ∈ omegaNbr Ω K := by
@@ -151,7 +147,7 @@ theorem R_ne_T (hs : Std8Core Ω K J S R T W z t) : R ≠ T := by
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hRsyl : IsSylow2In R K :=
-    T3.isSylow2In_of_mem_RSet_of_le hΩ hs.stand.mem hRΩ hRK
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.stand.mem hRΩ hRK
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hRΩ
   exact hs.hJ.2.1 (Sec6Gen.eq_of_le_of_le hΩ hs.hJ.1 hs.stand.mem hRsyl.2.1 (by omega)
     (h ▸ hTJ) hRK)
@@ -165,11 +161,11 @@ theorem mem_DSet_of_le_sylow (hs : Std8Core Ω K J S R T W z t) {X : Subgroup G}
 
 @[expose] noncomputable def stdRepK (hs : Std8Core Ω K J S R T W z t) : Rep Ω W :=
   T8.mkRep (partIHyp_of_std8 hs) hs.hW.1 hs.stand.mem (mem_DSet_of_le_sylow hs hs.hR.1 hs.hR.2.2)
-    (T3.isSylow2In_of_mem_RSet_of_le hs.stand.hyp hs.stand.mem hs.hR.1 hs.hR.2.1)
+    (Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.stand.hyp hs.stand.mem hs.hR.1 hs.hR.2.1)
 
 @[expose] noncomputable def stdRepJ (hs : Std8Core Ω K J S R T W z t) : Rep Ω W :=
   T8.mkRep (partIHyp_of_std8 hs) hs.hW.1 hs.hJ.1 (mem_DSet_of_le_sylow hs hs.hT.1 hs.hT.2.2)
-    (T3.isSylow2In_of_mem_RSet_of_le hs.stand.hyp hs.hJ.1 hs.hT.1 hs.hT.2.1)
+    (Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.stand.hyp hs.hJ.1 hs.hT.1 hs.hT.2.1)
 
 theorem le_centralizer_mul {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
     (hs : Std8Core Ω K J S R T W z t) :
@@ -179,7 +175,7 @@ theorem le_centralizer_mul {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup 
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hRne : R ≠ T := by
     intro hRT
-    have hRsyl := T3.isSylow2In_of_mem_RSet_of_le hΩ hs.stand.mem hRΩ hRK
+    have hRsyl := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.stand.mem hRΩ hRK
     have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hRΩ
     have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
     have hzJ : z ∈ J := hTJ (hRT ▸ hzR)
@@ -194,7 +190,7 @@ theorem le_centralizer_mul {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup 
     calc r * z = (r * z * r⁻¹) * r := by group
       _ = z * r := by rw [this]
   have h2 : r * t = t * r := by
-    have hRsyl := T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
+    have hRsyl := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
     have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hTΩ
     have htT : t ∈ T := T3.mem_of_isPGroup hs.ht hTJ hRsyl.2.1 (by omega)
     exact Q3CP.l67Gen G Ω hΩ S R hRΩ T hTΩ hRS hTS hRne r hr t htT
@@ -208,8 +204,8 @@ theorem zt_mem_sylow (hs : Std8Core Ω K J S R T W z t) : z * t ∈ (S : Subgrou
   have hΩ : HypOmegaGen Ω := hs.stand.hyp
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
-  have hRsyl : IsSylow2In R K := T3.isSylow2In_of_mem_RSet_of_le hΩ hs.stand.mem hRΩ hRK
-  have hTsyl : IsSylow2In T J := T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.stand.mem hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
   have h8R := Sec6Gen.eight_le_of_mem_RSet hΩ hRΩ
   have h8T := Sec6Gen.eight_le_of_mem_RSet hΩ hTΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
@@ -261,8 +257,8 @@ theorem conj_zt_of_mem_sylow (hs : Std8Core Ω K J S R T W z t)
   have hzt : z * t = t * z := T8.mul_comm_of_mem_omegaNbr hΩ hs.hz hs.hJ hs.ht
   have h8R := Sec6Gen.eight_le_of_mem_RSet hΩ hRΩ
   have h8T := Sec6Gen.eight_le_of_mem_RSet hΩ hTΩ
-  have hRsyl : IsSylow2In R K := T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   rcases fix_or_swap hs hX hsS with ⟨hR', hT'⟩ | ⟨hR', hT'⟩
   · have hK' : conjSub s K = K := T8.conjSub_eq_of_conjSub_eq hΩ hK hRΩ hRK hR'
     have hJ' : conjSub s J = J := T8.conjSub_eq_of_conjSub_eq hΩ hJΩ hTΩ hTJ hT'

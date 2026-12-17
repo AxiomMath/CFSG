@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec13.Ronan138WOutAbPSU
 import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem outAbelian_holds :
       have h2 : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
       by_contra hle
       have heq : p ^ e = 2 := by omega
-      obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hp.out heq
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out heq
       have := Sec13.isSolvable_projSU_two
       have hsol : Group.IsSolvable X :=
         Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective

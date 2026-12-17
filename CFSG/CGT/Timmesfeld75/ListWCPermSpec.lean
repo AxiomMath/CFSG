@@ -42,8 +42,6 @@ theorem beq_of_eq {A B : Table} {g : M} (hA : Rep n A g) (hB : Rep n B g) (hsA :
   rw [getElem!_pos B i hi₂] at h2
   exact UInt32.toNat_inj.1 (h1.trans h2.symm)
 
-theorem size_compT' (P Q : Table) : (compT n P Q).size = n := Array.size_ofFn
-
 theorem size_idT' : (idT n).size = n := Array.size_ofFn
 
 end Semantics
@@ -95,7 +93,7 @@ theorem rep_eltT (hn : n < 2 ^ 32) :
 theorem size_eltT (Ts : List Table) (m : ℕ) : (eltT n Ts m).size = n := by
   cases Ts with
   | nil => exact size_idT'
-  | cons T Ts => exact size_compT' _ _
+  | cons T Ts => exact RankThree.Asc83Table.size_compT _ _
 
 theorem eltG_mem_closure :
     ∀ (Gs : List M) (m : ℕ), eltG Gs m ∈ Subgroup.closure {g | g ∈ Gs}

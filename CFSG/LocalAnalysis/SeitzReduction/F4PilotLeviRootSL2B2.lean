@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2Sp
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCentralizerTUStd
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Embed
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -215,7 +217,7 @@ theorem center_B2Levi_eq_bot : center (B2Levi K) = ⊥ := by
 
 theorem isSimpleGroup_B2Levi (hq : 4 ≤ Nat.card K) : IsSimpleGroup (B2Levi K) := by
   have hqs : CFSG.IsQuasisimple (B2Levi K) :=
-    Unitary.isQuasisimple_of_mulEquiv (b2LeviEquiv K)
+    LocalCores.isQuasisimple_of_mulEquiv (b2LeviEquiv K)
       (Symplectic.isQuasisimple 2 K (by norm_num) (Or.inl (Or.inr hq)))
   have : IsSimpleGroup (B2Levi K ⧸ center (B2Levi K)) := hqs.2.1
   exact ((QuotientGroup.quotientMulEquivOfEq center_B2Levi_eq_bot).trans
@@ -235,8 +237,8 @@ variable {K : Type} [Field K] {f : ℕ}
 
 theorem B2Levi_mulEquiv (hK : Nat.card K = 2 ^ f) :
     Nonempty (↥(B2Levi K) ≃* (lieUniversal .PSp 2 2 f Nat.prime_two).K) := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   obtain ⟨e⟩ := nonempty_ringEquiv_galoisField hK
   exact ⟨b2LeviEquivOfRingEquiv K e⟩
 

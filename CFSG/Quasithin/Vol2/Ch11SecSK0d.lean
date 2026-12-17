@@ -56,7 +56,7 @@ theorem eq_of_isLocal_le (h : StarHyp G T L I V₁ V₂ X K) (hP : ParData T K (
   · exact Or.inr (Or.inr (key _ (k0Of_le K P₂) (h.perfectCore_sup_pCoreOf (k0Of_perfect K P₂)
       (h.T_le_normalizer_k0Of hP)) (h1.trans (modO2Image_k0Of K hP.c₂.2.1).symm)))
   · refine Or.inl (key _ le_rfl ?_ (h1.trans (modO2Image_self K).symm))
-    rw [sup_eq_left.mpr (pCoreOf_le_self K), perfectCore_eq_self_of_perfect h.perfect]
+    rw [sup_eq_left.mpr (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le K), perfectCore_eq_self_of_perfect h.perfect]
 
 theorem k0Of_ne_K (hP : ParData T K (LOf L V₁) P₁ P₂) : k0Of K P₂ ≠ K := by
   intro heq
@@ -71,7 +71,7 @@ theorem k0Of_ne_L₁ (hP : ParData T K (LOf L V₁) P₁ P₂) : k0Of K P₂ ≠
 theorem le_sup_k0Of (h : StarHyp G T L I V₁ V₂ X K) (hP : ParData T K (LOf L V₁) P₁ P₂) :
     K ≤ LOf L V₁ ⊔ k0Of K P₂ ⊔ pCoreOf 2 K := by
   refine le_sup_of_modO2Image_eq_top (sup_le h.L₁_le_K (k0Of_le K P₂)) ?_
-  rw [modO2Image_sup h.L₁_le_K (k0Of_le K P₂), hP.l₁, modO2Image_k0Of K hP.c₂.2.1, hP.sup]
+  rw [L32A.R727.modO2Image_sup h.L₁_le_K (k0Of_le K P₂), hP.l₁, modO2Image_k0Of K hP.c₂.2.1, hP.sup]
 
 theorem k0Of_not_le (h : StarHyp G T L I V₁ V₂ X K) (hP : ParData T K (LOf L V₁) P₁ P₂) :
     ¬ k0Of K P₂ ≤ Subgroup.normalizer (L : Set G) := by

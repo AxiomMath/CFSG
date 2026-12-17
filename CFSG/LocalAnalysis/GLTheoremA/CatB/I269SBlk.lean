@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I269SGrp
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp6Comp
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -109,27 +112,6 @@ theorem i269s_card_H [Finite K] (hK : Nat.card K = 2) {x : StatedSp 3 K} (_hx : 
   norm_num [Finset.Icc_self] at hc
   exact_mod_cast hc
 
-theorem i269s_mem_sup_of_commute {G : Type} [Group G] {F H : Subgroup G}
-    (hc : ∀ a ∈ F, ∀ b ∈ H, a * b = b * a) {g : G} (hg : g ∈ F ⊔ H) :
-    ∃ a ∈ F, ∃ b ∈ H, g = a * b := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ a ∈ F, ∃ b ∈ H, g = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', F.mul_mem ha ha', b * b', H.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by simp only [mul_assoc]
-          _ = a * (a' * b) * b' := by rw [hc a' ha' b hb]
-          _ = a * a' * (b * b') := by simp only [mul_assoc]
-      one_mem' := ⟨1, F.one_mem, 1, H.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, F.inv_mem ha, b⁻¹, H.inv_mem hb, ?_⟩
-        rw [mul_inv_rev, hc a⁻¹ (F.inv_mem ha) b⁻¹ (H.inv_mem hb)] }
-  have hle : F ⊔ H ≤ S := sup_le (fun a ha => ⟨a, ha, 1, H.one_mem, by simp⟩)
-    (fun b hb => ⟨1, F.one_mem, b, hb, by simp⟩)
-  obtain ⟨a, ha, b, hb, hgab⟩ := hle hg
-  exact ⟨a, ha, b, hb, hgab⟩
-
 theorem i269s_comm_fst {G : Type} [Group G] {F H : Subgroup G}
     (hc : ∀ a ∈ F, ∀ b ∈ H, a * b = b * a) (hdisj : F ⊓ H = ⊥)
     {a b c d : G} (ha : a ∈ F) (hb : b ∈ H) (hcF : c ∈ F) (hd : d ∈ H)
@@ -222,7 +204,7 @@ theorem i269s_pair_solvable [Finite K] (hK : Nat.card K = 2) {x y : StatedSp 3 K
     have hsplit : ∀ g ∈ Subgroup.centralizer ({x} : Set (StatedSp 3 K)),
         ∃ a ∈ spSupported x ({(X - 1 : K[X])} : Set K[X]),
           ∃ b ∈ spSupported x ({(X2K : K[X])} : Set K[X]), g = a * b :=
-      fun g hg => i269s_mem_sup_of_commute hcomm (hcover hg)
+      fun g hg => exists_mul_of_mem_sup_of_comm hcomm (hcover hg)
     by_cases hFs : Group.IsSolvable ↥(spSupported x ({(X - 1 : K[X])} : Set K[X]))
     · have := hFs
       have := hsolvH
@@ -253,7 +235,7 @@ theorem i269s_pair_solvable [Finite K] (hK : Nat.card K = 2) {x y : StatedSp 3 K
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDF).toEquiv
         have h3 : (⁅spFixedFactor x, spFixedFactor x⁆.subgroupOf (spFixedFactor x)).index = 2 := hrel
         have h4 : Nat.card ↥⁅spFixedFactor x, spFixedFactor x⁆ = 360 := by
-          rw [Nat.card_congr eD.toEquiv, card_alternating_six]
+          rw [Nat.card_congr eD.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
         rw [h2, h4, h3] at h1
         omega
       have hD : ∀ w ∈ spFixedFactor x, ∀ q : ℕ, q.Prime → q ≠ 2 → w ^ q = 1 →
@@ -301,7 +283,7 @@ theorem i269s_pair_solvable [Finite K] (hK : Nat.card K = 2) {x y : StatedSp 3 K
       · exact absurd hh hX1
       · rw [hO]
     have := hsolvH
-    exact isSolvable_of_le_isSolvable (inf_le_left.trans hle)
+    exact uni_isSolvable_of_le (inf_le_left.trans hle)
 
 end CFSG.LocalAnalysis.GLTheoremA
 

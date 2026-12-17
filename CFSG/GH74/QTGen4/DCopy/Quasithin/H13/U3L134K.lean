@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3L134K
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L13x8
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,27 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 section Planes
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_comm {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-          _ = a₁ * (b₁ * a₂) * b₂ := by rw [hc a₂ ha₂ b₁ hb₁]
-          _ = a₁ * b₁ * (a₂ * b₂) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [hc a ha b hb] }
-  have hAP : A ≤ P := fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩
-  have hBP : B ≤ P := fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩
-  exact (sup_le hAP hBP) hx
 
 theorem plane_eq {V₁ V₂ E : Subgroup G} {y : G}
     (hc : ∀ a ∈ V₁, ∀ b ∈ V₂, a * b = b * a)
@@ -83,7 +63,7 @@ theorem plane_eq {V₁ V₂ E : Subgroup G} {y : G}
     push Not at hA
     have hEV1 : E ≤ V₁ := by
       intro e he
-      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hc (hEle he)
+      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hc (hEle he)
       have h1 : y * e * y⁻¹ * e⁻¹ = (y * b * y⁻¹) * b⁻¹ := by
         rw [← hab]
         have hya : y * a * y⁻¹ = a := by

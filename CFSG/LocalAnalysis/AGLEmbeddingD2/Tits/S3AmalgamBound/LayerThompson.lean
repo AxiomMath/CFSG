@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.LayerC
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Frattini
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFBlockLiftBasic
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -60,36 +64,6 @@ theorem innSub_normal' (S : Type) [Group S] : (innSub S).Normal := by
   simp [MulAut.conj_apply, MulAut.mul_apply]
 
 
-theorem comm_mem {G : Type*} [Group G] {M : Subgroup G} {a b : G} (ha : a ∈ M) (hb : b ∈ M) :
-    ⁅a, b⁆ ∈ M := by
-  rw [commutatorElement_def]
-  exact M.mul_mem (M.mul_mem (M.mul_mem ha hb) (M.inv_mem ha)) (M.inv_mem hb)
-
-theorem le_normalizer_commutator_left {G : Type*} [Group G] (H₁ H₂ : Subgroup G) :
-    H₁ ≤ Subgroup.normalizer ((⁅H₁, H₂⁆ : Subgroup G) : Set G) := by
-  have key : ∀ a ∈ H₁, ∀ x ∈ ⁅H₁, H₂⁆, a * x * a⁻¹ ∈ ⁅H₁, H₂⁆ := by
-    intro a ha x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨a', ha', b, hb, rfl⟩ := hx
-      have e : a * ⁅a', b⁆ * a⁻¹ = ⁅a * a', b⁆ * ⁅b, a⁆ := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact (⁅H₁, H₂⁆).mul_mem (Subgroup.commutator_mem_commutator (H₁.mul_mem ha ha') hb)
-        ((commutatorElement_inv a b ▸ (⁅H₁, H₂⁆).inv_mem
-          (Subgroup.commutator_mem_commutator ha hb) : ⁅b, a⁆ ∈ ⁅H₁, H₂⁆))
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have e : a * (x * y) * a⁻¹ = (a * x * a⁻¹) * (a * y * a⁻¹) := by group
-      rw [e]; exact (⁅H₁, H₂⁆).mul_mem hx hy
-    | inv x _ hx =>
-      have e : a * x⁻¹ * a⁻¹ = (a * x * a⁻¹)⁻¹ := by group
-      rw [e]; exact (⁅H₁, H₂⁆).inv_mem hx
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => key a ha x hx, fun hx => by simpa [mul_assoc] using key a⁻¹ (H₁.inv_mem ha) _ hx⟩
-
 
 theorem layer_le_commutator_thompsonJ {G : Type} [Group G] [Finite G] {M L T : Subgroup G}
     (hlay : IsRankTwoLayer M L) (hT : IsSylowTwoOf T M)
@@ -122,13 +96,13 @@ theorem layer_le_commutator_thompsonJ {G : Type} [Group G] [Finite G] {M L T : S
     have hcommL : ∀ l ∈ L, ∀ j ∈ J, ⁅l, j⁆ ∈ L := by
       intro l hl j hj
       have h1 : j * l⁻¹ * j⁻¹ ∈ L :=
-        conj_mem_of_normal_subgroupOf hLM hLn (hJM hj) (L.inv_mem hl)
+        conj_mem_of_normal hLM hLn (hJM hj) (L.inv_mem hl)
       have e : ⁅l, j⁆ = l * (j * l⁻¹ * j⁻¹) := by simp [commutatorElement_def, mul_assoc]
       rw [e]; exact L.mul_mem hl h1
     have hRL : R ≤ L := sup_le (Subgroup.commutator_le.2 hcommL) hDL
     have hDR : D ≤ R := le_sup_right
     have hLR : L ≤ Subgroup.normalizer (R : Set G) :=
-      fun l hl => mem_normalizer_sup (le_normalizer_commutator_left L J hl) (hDM (hLM hl))
+      fun l hl => mem_normalizer_sup' (Subgroup.normalizer_commutator_ge_left L J hl) (hDM (hLM hl))
     set R' : Subgroup (M ⧸ D.subgroupOf M) := (R.subgroupOf M).map π with hR'
     have hR'S : R' ≤ S := Subgroup.map_mono (fun x hx => hRL hx)
     have hR'n : (R'.subgroupOf S).Normal := by
@@ -148,11 +122,11 @@ theorem layer_le_commutator_thompsonJ {G : Type} [Group G] [Finite G] {M L T : S
         have hlM : l ∈ M := hLM hl
         have hjM' : j ∈ M := hJM hj
         have hmem : ⁅l, j⁆ ∈ R := Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hl hj)
-        have hM' : (⟨⁅l, j⁆, comm_mem hlM hjM'⟩ : ↥M) ∈ R.subgroupOf M := hmem
-        have h1 : (⟨π ⟨⁅l, j⁆, comm_mem hlM hjM'⟩, hR'S (Subgroup.mem_map_of_mem π hM')⟩ :
+        have hM' : (⟨⁅l, j⁆, commutatorElement_mem hlM hjM'⟩ : ↥M) ∈ R.subgroupOf M := hmem
+        have h1 : (⟨π ⟨⁅l, j⁆, commutatorElement_mem hlM hjM'⟩, hR'S (Subgroup.mem_map_of_mem π hM')⟩ :
             ↥S) ∈ R'.subgroupOf S := Subgroup.mem_map_of_mem π hM'
         rw [hbot, Subgroup.mem_bot] at h1
-        have h2 : π ⟨⁅l, j⁆, comm_mem hlM hjM'⟩ = 1 := congrArg Subtype.val h1
+        have h2 : π ⟨⁅l, j⁆, commutatorElement_mem hlM hjM'⟩ = 1 := congrArg Subtype.val h1
         exact (QuotientGroup.eq_one_iff (N := D.subgroupOf M) _).mp h2
       ext ⟨s, hs⟩
       obtain ⟨l, hl, rfl⟩ := hSmem s hs
@@ -160,11 +134,11 @@ theorem layer_le_commutator_thompsonJ {G : Type} [Group G] [Finite G] {M L T : S
       simp only [MulAut.one_apply]
       have hc : ⁅(j : G), (l : G)⁆ ∈ D := by
         rw [← commutatorElement_inv]; exact D.inv_mem (hcomm l hl j hj)
-      have hjl : (j : ↥M) * l * j⁻¹ = ⟨⁅(j : G), (l : G)⁆, comm_mem j.2 l.2⟩ * l := by
+      have hjl : (j : ↥M) * l * j⁻¹ = ⟨⁅(j : G), (l : G)⁆, commutatorElement_mem j.2 l.2⟩ * l := by
         apply Subtype.ext
         simp [commutatorElement_def]
       rw [← map_inv, ← map_mul, ← map_mul, hjl, map_mul]
-      have : π ⟨⁅(j : G), (l : G)⁆, comm_mem j.2 l.2⟩ = 1 :=
+      have : π ⟨⁅(j : G), (l : G)⁆, commutatorElement_mem j.2 l.2⟩ = 1 :=
         (QuotientGroup.eq_one_iff (N := D.subgroupOf M) _).mpr hc
       rw [this, one_mul]
     · exfalso

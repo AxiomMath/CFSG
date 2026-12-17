@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173XDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,7 +44,7 @@ theorem lin_two_stdVanishes_of_top (hV : 3 ≤ Module.finrank (ZMod 2) V)
     have : Finite (V ≃ₗ[ZMod 2] V) :=
       Finite.of_injective (fun f : V ≃ₗ[ZMod 2] V => (f : V → V)) DFunLike.coe_injective
     have hctr : Subgroup.center (V ≃ₗ[ZMod 2] V) = ⊥ :=
-      CFSG.LocalAnalysis.GLTheoremA.S172A.GL.center_eq_bot_of_simple_nonab hsn.2
+      GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hsn.2
     have : Nontrivial (↥(⊥ : Subgroup (V ≃ₗ[ZMod 2] V))) :=
       hctr ▸ hT2GL.center_nontrivial
     obtain ⟨x, hx⟩ := exists_ne (1 : ↥(⊥ : Subgroup (V ≃ₗ[ZMod 2] V)))
@@ -56,7 +58,7 @@ theorem lin_two_stdVanishes_of_irreducible (hV : 0 < Module.finrank (ZMod 2) V)
   rintro ⟨T, hTbot, hT2, hTN⟩
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have hN : stdLayer g ≤ Subgroup.normalizer (T : Set (V ≃ₗ[ZMod 2] V)) :=
-    (le_closureIn_self (stdLayer g)
+    (T173S.le_closureIn_self (stdLayer g)
         (Subgroup.normalizer (A : Set (V ≃ₗ[ZMod 2] V)))).trans (le_sup_left.trans hTN)
   let W : Submodule (ZMod 2) V :=
     { carrier := MulAction.fixedPoints T V

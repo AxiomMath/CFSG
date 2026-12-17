@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvFactAltChevDispatch
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95L2Three
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,12 +15,6 @@ open CFSG.Open CFSG.EvenSmallLie.CatalogOrders CFSG.LocalAnalysis.GLTheoremB
   CFSG.LocalAnalysis.GLTheoremB.Prop95Parts CFSG.LocalAnalysis.GLTheoremB.Prop95IvFact
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo)
 
-
-theorem two_pow_not_dvd_factorial {n : ℕ} (hn : n ≠ 0) : ¬ 2 ^ n ∣ n.factorial := by
-  intro h
-  have h1 := pow_dvd_iff_le_emultiplicity.mp h
-  have h2 := Nat.emultiplicity_two_factorial_lt hn
-  exact absurd h2 (not_lt.mpr h1)
 
 theorem two_pow_succ_dvd_factorial {n k : ℕ} (hn : 2 ≤ n) (hk : 2 ^ k ∣ n.factorial / 2) :
     2 ^ (k + 1) ∣ n.factorial := by
@@ -102,7 +99,7 @@ theorem altNotChevTwo_holds : AltNotChevTwo := by
   intro n hn h5 h6 h8 hC
   unfold IsChevTwo at hC
   have hcard : Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 :=
-    card_alt n (by omega)
+    Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)
   rcases hC with ⟨d, hd, ⟨e⟩⟩ | ⟨n', hn', ⟨e⟩⟩ | ⟨d, hsmall, ⟨e⟩⟩
   · have h1 : Char2Order (n.factorial / 2) := by
       rw [← hcard]
@@ -121,7 +118,7 @@ theorem altNotChevTwo_holds : AltNotChevTwo := by
     have hm := magnitude_lt n (by omega) h8 h9 h10 k hk
     omega
   · have hc := Nat.card_congr e.toEquiv
-    rw [hcard, card_alt n' (by omega)] at hc
+    rw [hcard, Quasithin.Vol2.Ch10.SecA.card_alt n' (by omega)] at hc
     have h2n : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
     have h2n' : 2 ∣ n'.factorial := Nat.dvd_factorial (by norm_num) (by omega)
     have hm1 := Nat.mul_div_cancel' h2n

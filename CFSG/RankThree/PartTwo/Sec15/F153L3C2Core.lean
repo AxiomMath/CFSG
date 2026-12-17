@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.F153L3C2Glue
 public import CFSG.RankThree.PartTwo.Sec15.F153Bridge
 public import CFSG.RankThree.PartTwo.Sec15.F153L3C2Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -90,7 +92,7 @@ theorem leaf_false_of_noOuterFFOffender {G : Type} [Group G] [Finite G] {Y S : S
       have h2 := hSmap
       rw [h, Subgroup.map_bot] at h2
       exact h2.symm
-    exact (Push153.thompsonJ_le_self S).trans (hSb.le.trans bot_le)
+    exact (B6.thompsonJ_le S).trans (hSb.le.trans bot_le)
   have hQS' : CFSG.pCore 2 ↥(Y ⊔ S) ≤ S.subgroupOf (Y ⊔ S) := by
     intro x hx
     rw [Subgroup.mem_subgroupOf]
@@ -119,7 +121,7 @@ theorem leaf_false_of_noOuterFFOffender {G : Type} [Group G] [Finite G] {Y S : S
       exact hC'b ((Subgroup.map_eq_bot_iff_of_injective C' (Y ⊔ S).subtype_injective).mp h)
     · exact Subgroup.map_le_iff_le_comap.mpr hC'S
     · let ι : ↥(S.subgroupOf (Y ⊔ S)) ≃* ↥S := Subgroup.subgroupOfEquivOfLe (le_sup_right : S ≤ Y ⊔ S)
-      have hc := CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.characteristic_map_equiv' ι hC'char
+      have hc := characteristic_map_equiv ι hC'char
       have heq : (C'.subgroupOf (S.subgroupOf (Y ⊔ S))).map ι.toMonoidHom =
           (C'.map (Y ⊔ S).subtype).subgroupOf S := by
         ext x
@@ -177,7 +179,7 @@ theorem leaf_false_of_noOuterFFOffender {G : Type} [Group G] [Finite G] {Y S : S
       (W315 ↥(Y ⊔ S) : Set ↥(Y ⊔ S))).map (Y ⊔ S).subtype : Subgroup G) := by
     intro x hx
     have hx' : x ∈ Y ⊓ CFSG.Open.pCoreOf 2 (Y ⊔ S) := by
-      rw [Push153.inf_pCoreOf_sup_eq hSY]
+      rw [Sec20.Res6.inf_pCoreOf_sup_eq hSY]
       exact hx
     obtain ⟨hxY, hxU⟩ := Subgroup.mem_inf.mp hx'
     have hxP : (⟨x, Subgroup.mem_sup_left hxY⟩ : ↥(Y ⊔ S)) ∈ CFSG.pCore 2 ↥(Y ⊔ S) :=

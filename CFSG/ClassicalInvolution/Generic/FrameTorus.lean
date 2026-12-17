@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Generic.Frame
 public import CFSG.ClassicalInvolution.Generic.QuadraticNorm
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -118,10 +119,10 @@ theorem sl2_eq_pm_one_of_smul_one {h : SL(2, F)} {x : F}
   have hx2 : x * x = 1 := hdet
   rcases mul_self_eq_one_iff.mp hx2 with h1 | h1
   · left
-    apply sl_ext
+    apply sl_eq
     rw [hx, h1, one_smul, Matrix.SpecialLinearGroup.coe_one]
   · right
-    apply sl_ext
+    apply sl_eq
     rw [hx, h1, neg_smul, one_smul, Matrix.SpecialLinearGroup.coe_neg,
       Matrix.SpecialLinearGroup.coe_one]
 

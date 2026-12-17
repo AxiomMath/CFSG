@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineNineConseq
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineFive
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTen
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalHallConfinement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81CNineTen
 
 public section
 
@@ -11,180 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.LocalAnalysis.RankThreeUC.S15 Subgroup
 
 variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {p : ℕ} {Q H E : Subgroup G} {k : ℕ}
-
-theorem nineTenGen_relPPrimeCore_eq_map (hp : p.Prime) (C : Subgroup G) :
-    relPPrimeCore p C = (primeComplementCore (G := ↥C) p).map C.subtype := by
-  have : Fact p.Prime := ⟨hp⟩
-  apply le_antisymm
-  · refine sSup_le fun N hN => ?_
-    obtain ⟨hNC, hNn, hNc⟩ := hN
-    have h1 : N.subgroupOf C ≤ primeComplementCore (G := ↥C) p := by
-      refine le_sSup ⟨hNn, ?_⟩
-      rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNC).toEquiv]
-      exact hNc
-    calc N = (N.subgroupOf C).map C.subtype := (Subgroup.map_subgroupOf_eq_of_le hNC).symm
-      _ ≤ _ := Subgroup.map_mono h1
-  · refine le_sSup ⟨?_, ?_, ?_⟩
-    · rintro _ ⟨y, -, rfl⟩
-      exact y.2
-    · show (Subgroup.comap C.subtype ((primeComplementCore (G := ↥C) p).map C.subtype)).Normal
-      rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
-      infer_instance
-    · rw [Subgroup.card_map_of_injective C.subtype_injective]
-      exact CFSG.pPrimeCore_coprime_card
-
-theorem nineTenGen_pRank_map_eq_of_coprime_ker (hp : p.Prime) {H H' : Type*} [Group H] [Finite H]
-    [Group H'] [Finite H'] (f : H →* H') (A : Subgroup H)
-    (hY : ¬ p ∣ Nat.card ↥(A ⊓ f.ker)) :
-    CFSG.Open.pRank p (A.map f) = CFSG.Open.pRank p A := by
-  have : Fact p.Prime := ⟨hp⟩
-  let g : A →* A.map f :=
-    (f.comp A.subtype).codRestrict (A.map f) (fun x => Subgroup.mem_map_of_mem f x.2)
-  have hgsurj : Function.Surjective g := by
-    intro y
-    rcases Subgroup.mem_map.mp y.2 with ⟨x, hx, hxy⟩
-    exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
-  have hgker : g.ker = (A ⊓ f.ker).subgroupOf A := by
-    ext x
-    constructor
-    · intro hx
-      refine Subgroup.mem_subgroupOf.mpr ⟨x.2, MonoidHom.mem_ker.mpr ?_⟩
-      have h := congrArg Subtype.val hx
-      simpa [g] using h
-    · intro hx
-      have hx' : (x : H) ∈ f.ker := (Subgroup.mem_subgroupOf.mp hx).2
-      apply Subtype.ext
-      simpa [g] using MonoidHom.mem_ker.mp hx'
-  have hgcard : Nat.card g.ker = Nat.card ↥(A ⊓ f.ker) := by
-    rw [hgker]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  have hgcop : p.Coprime (Nat.card g.ker) := by
-    rw [hgcard]
-    exact (hp.coprime_iff_not_dvd).mpr hY
-  calc CFSG.Open.pRank p (A.map f)
-      = CFSG.Open.pRank p (⊤ : Subgroup (A.map f)) :=
-        pRank_subgroup_eq_internal_top p hp.one_lt (A.map f)
-    _ = CFSG.Open.pRank p (⊤ : Subgroup A) :=
-        (pRank_top_eq_of_coprime_kernel p hp g hgsurj hgcop).symm
-    _ = CFSG.Open.pRank p A :=
-        (pRank_subgroup_eq_internal_top p hp.one_lt A).symm
-
-theorem nineTenGen_frattini_le_sup_normalizer {q : ℕ} [Fact q.Prime] {H K S : Subgroup G}
-    (hKH : K ≤ H) (hHK : H ≤ normalizer (K : Set G))
-    (hS : CFSG.ABGLocalTools.IsSylowOf q S K) :
-    H ≤ K ⊔ (H ⊓ normalizer (S : Set G)) := by
-  classical
-  have : (K.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).2 hHK
-  obtain ⟨hSK, hSp, _⟩ := CFSG.ABGLocalTools.isSylowOf_iff.1 hS
-  have hSH : S ≤ H := hSK.trans hKH
-  have hS' : CFSG.ABGLocalTools.IsSylowOf q (S.subgroupOf H) (K.subgroupOf H) := by
-    refine CFSG.ABGLocalTools.isSylowOf_iff.2 ⟨fun x hx => hSK hx, hSp.comap_subtype, ?_⟩
-    rwa [Subgroup.relIndex_subgroupOf hKH]
-  obtain ⟨S₀, hS₀⟩ := hS'
-  have hF : Subgroup.normalizer (((S₀ : Subgroup ↥(K.subgroupOf H)).map
-      (K.subgroupOf H).subtype : Subgroup ↥H) : Set ↥H) ⊔ K.subgroupOf H = ⊤ :=
-    Sylow.normalizer_sup_eq_top S₀
-  rw [hS₀] at hF
-  intro h hh
-  have hmem : (⟨h, hh⟩ : ↥H) ∈ Subgroup.normalizer ((S.subgroupOf H : Subgroup ↥H) : Set ↥H) ⊔
-      K.subgroupOf H := by
-    rw [hF]
-    trivial
-  obtain ⟨n, hn, k, hk, hnk⟩ := Subgroup.mem_sup_of_normal_right.1 hmem
-  have hnG : (n : G) ∈ normalizer (S : Set G) := by
-    have hn' := hn
-    rw [Subgroup.mem_normalizer_iff] at hn' ⊢
-    intro x
-    constructor
-    · intro hx
-      exact (hn' ⟨x, hSH hx⟩).1 hx
-    · intro hx
-      have hxH : x ∈ H := by
-        have h1 : (n : G) * x * (n : G)⁻¹ ∈ H := hSH hx
-        have := H.mul_mem (H.mul_mem (H.inv_mem n.2) h1) n.2
-        simpa [mul_assoc] using this
-      exact (hn' ⟨x, hxH⟩).2 hx
-  have hh' : h = (n : G) * (k : G) := congrArg Subtype.val hnk.symm
-  rw [hh']
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_right ⟨n.2, hnG⟩) (Subgroup.mem_sup_left hk)
-
-theorem nineTenGen_pGroup_quotient_sylow_sup_normal {X : Type*} [Group X] [Finite X] (prime : ℕ)
-    (hprime : prime.Prime) (normalGroup : Subgroup X) (hnormal : normalGroup.Normal)
-    (hquotient : IsPGroup prime (X ⧸ normalGroup)) (sylowGroup : Sylow prime X) :
-    (sylowGroup : Subgroup X) ⊔ normalGroup = ⊤ := by
-  let : Fact prime.Prime := ⟨hprime⟩
-  let : normalGroup.Normal := hnormal
-  let quotientSylow := sylowGroup.mapSurjective (QuotientGroup.mk'_surjective normalGroup)
-  have hquotientTop : (quotientSylow : Subgroup (X ⧸ normalGroup)) = ⊤ := by
-    exact quotientSylow.maximal_isPGroup.eq_of_le (hquotient.to_subgroup ⊤) le_top
-  have hmap : (sylowGroup : Subgroup X).map (QuotientGroup.mk' normalGroup) = ⊤ := by
-    rw [← Sylow.coe_mapSurjective]
-    exact hquotientTop
-  have hcomap := congrArg (fun subgroup : Subgroup (X ⧸ normalGroup) =>
-    subgroup.comap (QuotientGroup.mk' normalGroup)) hmap
-  rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.comap_top] at hcomap
-
-theorem nineTenGen_le_sup_of_starImg_isPGroup {H U S : Subgroup G} (hp : p.Prime) (hUH : U ≤ H)
-    (hOU : relPPrimeCore p H ≤ U) (hUp : IsPGroup p ↥(starImg p H U))
-    (hS' : CFSG.ABGLocalTools.IsSylowOf p (S ⊓ U) U) :
-    U ≤ relPPrimeCore p H ⊔ (S ⊓ U) := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  let φ : ↥U →* StarGroup p H :=
-    (QuotientGroup.mk' (primeComplementCore (G := ↥H) p)).comp (Subgroup.inclusion hUH)
-  have hφker : φ.ker = (relPPrimeCore p H).subgroupOf U := by
-    ext x
-    constructor
-    · intro hx
-      have hx' : (QuotientGroup.mk' (primeComplementCore (G := ↥H) p))
-          (Subgroup.inclusion hUH x) = 1 := MonoidHom.mem_ker.mp hx
-      have hxO : (Subgroup.inclusion hUH x) ∈ primeComplementCore (G := ↥H) p :=
-        (QuotientGroup.eq_one_iff _).mp hx'
-      have hx'' : (x : G) ∈ (primeComplementCore (G := ↥H) p).map H.subtype :=
-        ⟨Subgroup.inclusion hUH x, hxO, rfl⟩
-      rw [← nineTenGen_relPPrimeCore_eq_map hp H] at hx''
-      exact hx''
-    · intro hx
-      rw [MonoidHom.mem_ker]
-      have hx' : (x : G) ∈ relPPrimeCore p H := Subgroup.mem_subgroupOf.mp hx
-      rw [nineTenGen_relPPrimeCore_eq_map hp H] at hx'
-      rcases hx' with ⟨z, hz, hzx⟩
-      have hincl : Subgroup.inclusion hUH x = z := by
-        apply Subtype.ext
-        rw [Subgroup.coe_inclusion]
-        exact hzx.symm
-      show (QuotientGroup.mk' (primeComplementCore (G := ↥H) p))
-        (Subgroup.inclusion hUH x) = 1
-      rw [hincl]
-      exact (QuotientGroup.eq_one_iff z).mpr hz
-  have hφrange : φ.range = starImg p H U := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr x.2)
-    · intro hy
-      rcases Subgroup.mem_map.mp hy with ⟨z, hz, hzy⟩
-      refine ⟨⟨z.1, hz⟩, ?_⟩
-      change (QuotientGroup.mk' (primeComplementCore (G := ↥H) p))
-        (Subgroup.inclusion hUH ⟨z.1, hz⟩) = y
-      rw [show Subgroup.inclusion hUH ⟨z.1, hz⟩ = z from Subtype.ext rfl]
-      exact hzy
-  obtain ⟨S₀, hS₀⟩ := hS'.exists_sylow_eq_subgroupOf
-  have hquot : IsPGroup p (↥U ⧸ φ.ker) := by
-    refine hUp.of_equiv ?_
-    exact ((QuotientGroup.quotientKerEquivRange φ).trans
-      (MulEquiv.subgroupCongr hφrange)).symm
-  have hsup : (S₀ : Subgroup ↥U) ⊔ φ.ker = ⊤ :=
-    nineTenGen_pGroup_quotient_sylow_sup_normal p hp φ.ker inferInstance hquot S₀
-  have hmap := congrArg (Subgroup.map U.subtype) hsup
-  rw [Subgroup.map_sup, Subgroup.map_top, Subgroup.range_subtype] at hmap
-  have hS₀map : ((S₀ : Subgroup ↥U).map U.subtype) = S ⊓ U := by
-    rw [hS₀, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
-  have hkermap : φ.ker.map U.subtype = relPPrimeCore p H := by
-    rw [hφker, Subgroup.map_subgroupOf_eq_of_le hOU]
-  have hsum : (S ⊓ U) ⊔ relPPrimeCore p H = U := by
-    rw [← hS₀map, ← hkermap, hmap]
-  exact le_of_eq (hsum.symm.trans (sup_comm (S ⊓ U) (relPPrimeCore p H)))
 
 namespace NineSettingGen
 
@@ -262,9 +91,9 @@ theorem le_of_frattini (h : NineSettingGen G M p Q H E 2) (hU : NineNineOne M p)
   have hS' : CFSG.ABGLocalTools.IsSylowOf p (S ⊓ U) U :=
     hS.inf_of_le_normalizer hUB hBU
   have hF : B ≤ U ⊔ (B ⊓ normalizer ((S ⊓ U) : Set G)) :=
-    nineTenGen_frattini_le_sup_normalizer (q := p) (H := B) (K := U) (S := S ⊓ U) hUB hBU hS'
+    frattini_le_sup_normalizer (q := p) (H := B) (K := U) (S := S ⊓ U) hUB hBU hS'
   have hUS : U ≤ relPPrimeCore p H ⊔ (S ⊓ U) :=
-    nineTenGen_le_sup_of_starImg_isPGroup (H := H) (U := U) (S := S) h.prime hUH hOU hUp hS'
+    le_sup_of_starImg_isPGroup (H := H) (U := U) (S := S) h.prime hUH hOU hUp hS'
   have hEM : E ≤ M := h.stdE.2.1.trans h.Q_le_M
   have hSUM : S ⊓ U ≤ M := inf_le_left.trans hSM
   have hN : normalizer ((S ⊓ U) : Set G) ≤ M :=
@@ -290,7 +119,7 @@ theorem not_starImg_le_pCore (h : NineSettingGen G M p Q H E 2) (hp : p ∉ sigm
     rw [hRsub]
     infer_instance
   have hOleR : relPPrimeCore p H ≤ R := by
-    rw [nineTenGen_relPPrimeCore_eq_map h.prime H]
+    rw [relPPrimeCore_eq_map_self h.prime H]
     apply Subgroup.map_mono
     intro x hx
     refine Subgroup.mem_comap.mpr ?_

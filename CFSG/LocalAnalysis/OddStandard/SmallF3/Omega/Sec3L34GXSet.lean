@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutLift
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrInnerY
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Pocket
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PTInd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.ClassicalInvolution.Balance.Basic
 
 public section
 
@@ -35,18 +37,6 @@ theorem l34g_x_starQuotient [Finite G] {H : Subgroup G} (hH : InFStar H) :
   · exact Or.inl (Or.inl hQ)
   · exact Or.inr ⟨isQuasisimple_quotient_oddCore hq, hQ⟩
   · exact Or.inl (Or.inr hS)
-
-private theorem l34g_x_mem_normalizer_of_mem {H : Subgroup G} {y : G} (hyH : y ∈ H) :
-    y ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    exact H.mul_mem (H.mul_mem hyH hn) (H.inv_mem hyH)
-  · intro hn
-    have h2 : y⁻¹ * (y * n * y⁻¹) * y ∈ H :=
-      H.mul_mem (H.mul_mem (H.inv_mem hyH) hn) hyH
-    rwa [show y⁻¹ * (y * n * y⁻¹) * y = n by group] at h2
 
 private theorem l34g_x_centralizes_of_conj_eq {H : Subgroup G} {y t : G} (hy : y * y = 1)
     (ht : t * t = 1) (hval : ∀ a : ↥H, y * (t * (a : G) * t⁻¹) * y⁻¹ = (a : G)) :
@@ -82,7 +72,7 @@ theorem l34g_x_induced_ne_conj [Finite G] {H : Subgroup G} (hH : InFStar H) {y t
       α (QuotientGroup.mk a)) :
     α ≠ MulAut.conj (QuotientGroup.mk (⟨y, hyH⟩ : ↥H) : ↥H ⧸ oddCore ↥H) := by
   intro hconj
-  have hyN : y ∈ normalizer (H : Set G) := l34g_x_mem_normalizer_of_mem hyH
+  have hyN : y ∈ normalizer (H : Set G) := a_mem_norm_of_mem hyH
   let ρ : ↥H →* ↥H ⧸ oddCore ↥H := QuotientGroup.mk' (oddCore ↥H)
   let ybar : ↥H ⧸ oddCore ↥H := ρ ⟨y, hyH⟩
   have hρ : ρ = QuotientGroup.mk' (oddCore ↥H) := rfl

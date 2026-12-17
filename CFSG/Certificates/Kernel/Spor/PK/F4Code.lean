@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Misc.T46
 public import Certificates.Data.CFSGNative.F4.Unitary
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -9,13 +10,8 @@ namespace CFSG.KS.PK
 
 open CFSG.KC.Misc.T46 CFSG.F4.Native
 
-private theorem letN_val (y : Nat) (k : Nat → Nat) : CFSG.KC.Misc.letN y k = k y := by
-  cases y <;> rfl
-
 private theorem recN6_eq (z : Nat) (g : Nat → Nat → Nat) :
     Nat.rec (motive := fun _ => Nat) z (fun i acc => g acc i) 6 = (List.range 6).foldl g z := rfl
-
-private theorem range6 : List.range 6 = [0, 1, 2, 3, 4, 5] := rfl
 
 theorem f4K_eq (x y : Nat) : f4K x y = f4mul x y := rfl
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.ONOddCore.OuterLocal
 public import CFSG.Sporadic.ONOddCore.OuterOrder
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -13,42 +16,15 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 open UnbalancedCatalog.EvenCatalog (oddCore_eq_bot_of_mulEquiv)
 
-theorem centralizer_map_equiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (a : G) :
-    (Subgroup.centralizer {a}).map φ.toMonoidHom = Subgroup.centralizer {φ a} := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    show φ x * φ a = φ a * φ x
-    rw [← map_mul, hx, map_mul]
-  · intro hy
-    refine ⟨φ.symm y, ?_, by simp⟩
-    apply φ.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-
 @[expose] def centralizerCongr {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (a : G) :
     Subgroup.centralizer {a} ≃* Subgroup.centralizer {φ a} :=
   (Subgroup.equivMapOfInjective _ φ.toMonoidHom φ.injective).trans
-    (MulEquiv.subgroupCongr (centralizer_map_equiv φ a))
-
-theorem centralizer_subtype_map {G : Type*} [Group G] (H : Subgroup G) (a : H) :
-    (Subgroup.centralizer {a}).map H.subtype = H ⊓ Subgroup.centralizer {(a : G)} := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨x.2, ?_⟩
-    show (x : G) * (a : G) = (a : G) * (x : G)
-    rw [← Subgroup.coe_mul, hx, Subgroup.coe_mul]
-  · rintro ⟨hy, hya⟩
-    exact ⟨⟨y, hy⟩, Subtype.ext hya, rfl⟩
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq φ a))
 
 @[expose] def centralizerSubtypeEquiv {G : Type*} [Group G] (H : Subgroup G) (a : H) :
     Subgroup.centralizer {a} ≃* ↥(H ⊓ Subgroup.centralizer {(a : G)}) :=
   (Subgroup.equivMapOfInjective _ H.subtype H.subtype_injective).trans
-    (MulEquiv.subgroupCongr (centralizer_subtype_map H a))
+    (MulEquiv.subgroupCongr (map_subtype_centralizer H a))
 
 theorem centralizer_zP :
     Subgroup.centralizer {zP} = Mv := by
@@ -72,10 +48,6 @@ theorem oddCore_centralizer_P
     oddCore_eq_bot_of_mulEquiv (Subgroup.subgroupOfEquivOfLe onM_le).symm oddCore_M
   exact oddCore_eq_bot_of_mulEquiv e.symm hM
 
-theorem pv_not_comm :
-    ∃ a b : Pv, a * b ≠ b * a :=
-  ⟨⟨onv, onM_le onv_mem_M⟩, ⟨onh, onM_le onh_mem⟩, fun h => onv_not_comm_h (congrArg Subtype.val h)⟩
-
 section GenFitting
 
 variable {X : Type*} [Group X] [Finite X]
@@ -91,15 +63,6 @@ theorem not_comm_of_equiv
   have := congrArg ψ h
   simpa only [map_mul, MulEquiv.apply_symm_apply] using this
 
-theorem center_eq_bot_of_simple' {F : Type*} [Group F] [IsSimpleGroup F]
-    (h : ∃ a b : F, a * b ≠ b * a) : Subgroup.center F = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center F) with h' | h'
-  · exact h'
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ Subgroup.center F := h' ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
 theorem centralizer_genFitting_bot
     (hF : IsSimpleGroup (CFSG.generalizedFitting X))
     (ψ : CFSG.generalizedFitting X ≃* Pv) :
@@ -110,7 +73,7 @@ theorem centralizer_genFitting_bot
   have hz : (⟨c, hcF⟩ : CFSG.generalizedFitting X) ∈
       Subgroup.center (CFSG.generalizedFitting X) :=
     Subgroup.mem_center_iff.2 fun g => Subtype.ext ((Subgroup.mem_centralizer_iff.1 hc) g g.2)
-  rw [center_eq_bot_of_simple' (not_comm_of_equiv ψ), Subgroup.mem_bot] at hz
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (not_comm_of_equiv ψ), Subgroup.mem_bot] at hz
   rw [Subgroup.mem_bot]
   exact congrArg Subtype.val hz
 
@@ -188,7 +151,7 @@ theorem oddCore_centralizer_of_inf
   have := genFitting_normal (X := X)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have key := (normal_prime_power_index_prime_complement_core 2 (quotient_isPGroup hF e)).2 t
-  rw [oddCore_eq_pPrimeCore] at h ⊢
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two] at h ⊢
   rw [h, Subgroup.map_bot] at key
   exact (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).1 key
 

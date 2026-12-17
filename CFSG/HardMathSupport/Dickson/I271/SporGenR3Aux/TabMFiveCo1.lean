@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveTwoB
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveFixData
 public import CFSG.Sporadic.Schreier.Co1Base
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -73,7 +74,7 @@ structure Co1FiveInputs : Prop where
 theorem co1FiveBound_of_inputs (h : Co1FiveInputs) : Co1FiveBound := by
   intro j hj
   obtain ⟨c, hc⟩ := h.census j hj
-  have hcard := TabMSeven.card_centralizer_conj c j
+  have hcard := natCard_centralizer_conj c j
   have hfix : fixCount (((c * j * c⁻¹ : J24) : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) =
       fixCount ((j : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) :=
     fixCount_conj (c : GL24) (j : GL24)

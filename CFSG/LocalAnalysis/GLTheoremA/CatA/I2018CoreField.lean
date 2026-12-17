@@ -2,8 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2018Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FSimple
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -66,23 +64,14 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
 public import Certificates.Certificate8117
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate17002
@@ -164,10 +153,13 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -212,63 +204,18 @@ private theorem markDeg_eq_n_or {lab : CFSG.Assembly.LargeEvenLabel} (h : markCh
   obtain ⟨t, r, n⟩ := lab
   cases t <;> simp only [markChar, markDeg] at h ⊢ <;> (try split_ifs) <;> simp_all
 
-private theorem eq_twA_two_of_canonLabel {lab : CFSG.Assembly.LargeEvenLabel}
+public theorem eq_twA_two_of_canonLabel {lab : CFSG.Assembly.LargeEvenLabel}
     (h : (canonLabel lab).tag = .twA ∧ (canonLabel lab).rank = 2) :
     lab.tag = .twA ∧ lab.rank = 2 := by
   obtain ⟨t, r, n⟩ := lab
   cases t <;> simp only [canonLabel] at h ⊢ <;> (try split_ifs at h) <;> simp_all
 
-private theorem eq_twA_two_three {lab : CFSG.Assembly.LargeEvenLabel} (ht : markTag lab = .PSU)
+public theorem eq_twA_two_three {lab : CFSG.Assembly.LargeEvenLabel} (ht : markTag lab = .PSU)
     (hr : markRank lab = 3) (hc : markChar lab = 2) (hf : markDeg lab = 3) :
     lab = ⟨.twA, 2, 3⟩ := by
   obtain ⟨t, r, n⟩ := lab
   cases t <;> simp only [markTag, markRank, markChar, markDeg] at ht hr hc hf <;>
     (try split_ifs at ht hr hc hf) <;> simp_all
-
-private theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    rw [hp] at hcomm
-    exact eq_top_iff.mpr hcomm
-
-private theorem nonempty_center_quot_equiv_pSimple {G : Type} [Group G] [Finite G] {X J : Subgroup G}
-    (hJ : GLAPComponent 3 X J) (hq : CFSG.Open.IsQuasisimple ↥J) :
-    Nonempty (↥J ⧸ Subgroup.center ↥J ≃* PSimple 3 J) := by
-  have hQ := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ
-  have hcore : GLAPPrimeCore 3 ↥J ≤ Subgroup.center ↥J := by
-    rcases normal_eq_top_or_le_center hq (inferInstance : (GLAPPrimeCore 3 ↥J).Normal) with h | h
-    · exfalso
-      have := hQ.2.toNontrivial
-      have hsub : Subsingleton (PQuot 3 J) := ⟨fun a b => by
-        induction a using QuotientGroup.induction_on with | H a => ?_
-        induction b using QuotientGroup.induction_on with | H b => ?_
-        exact QuotientGroup.eq.2 (h ▸ Subgroup.mem_top _)⟩
-      obtain ⟨x, y, hxy⟩ := exists_pair_ne (PQuot 3 J ⧸ Subgroup.center (PQuot 3 J))
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-      exact hxy (congrArg _ (Subsingleton.elim x y))
-    · exact h
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_centralQuotient_mulEquiv hq.1
-    (QuotientGroup.mk' (GLAPPrimeCore 3 ↥J)) (QuotientGroup.mk'_surjective _)
-    (by rw [QuotientGroup.ker_mk']; exact hcore)
 
 section Certs
 
@@ -373,7 +320,7 @@ theorem lieModel_specOf {S : Type} [Group S] (d : ValidLieTypeIndex) (hd : d.1.c
 private theorem i1441FactS : Y10F.I1441FactS :=
   Y10GField.I1441FactS_of_families Y10GField.ClsLin_holds Y10GField.ClsUni_holds Y10GField.ClsSymp_holds
     Y10GClsOrth.clsOrth_holds Y10GClsExc.clsExc_holds
-    (Y10GField.innDiagLin_of_labelDict Y10GInnLin.linLabelDict_holds)
+    (Y10GInnLin.innDiagLin_of_labelDict Y10GInnLin.linLabelDict_holds)
     (Y10GInnUni.innDiagUni_of_pieces Y10GInnUni.uniScalar_holds Y10GInnLin.linLabelDict_holds
       Y10GInnUni.uniLabelDict_holds)
     Y10GField.innDiagSymp_holds Y10GField.innDiagOrth_holds Y10GField.innDiagExc_holds
@@ -385,12 +332,12 @@ private theorem i1441FactS : Y10F.I1441FactS :=
       Y10GField.fixGapTwF4_holds)
     (Y10GField.triPiece_of_innDiag Y10GField.innDiagOrth_holds Y10GField.innDiagExc_holds)
 
-private theorem hasLabel_of_u3eight {G : Type} [Group G] [Finite G] {X J : Subgroup G} (hJ : GLAPComponent 3 X J)
+public theorem hasLabel_of_u3eight {G : Type} [Group G] [Finite G] {X J : Subgroup G} (hJ : GLAPComponent 3 X J)
     (hq : CFSG.Open.IsQuasisimple ↥J) (hU : catalogIs (PSimple 3 J) S9.isU3eight) :
     Y10F.HasLabel ↥J (fun l => l = ⟨.twA, 2, 3⟩) := by
-  obtain ⟨eJ⟩ := nonempty_center_quot_equiv_pSimple hJ hq
+  obtain ⟨eJ⟩ := tri_quot_equiv hJ hq
   obtain ⟨q, hv, hq8, ⟨e8⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isU3eight hU
-  obtain ⟨hp2, he3⟩ := primePower_eq_of_card_eq Nat.prime_two (by norm_num : 0 < 3) (hq8.trans (by norm_num))
+  obtain ⟨hp2, he3⟩ := primePower_eq_of_card_pow Nat.prime_two (by norm_num : 0 < 3) (hq8.trans (by norm_num))
   have hm := CFSG.Models.lieModel_twistedA 2 q hv (eJ.trans e8)
   have hc : ValidLieTypeIndex.characteristic ⟨.twistedA 2 q, hv⟩ = q.p :=
     LieTypeIndex.characteristic_twistedA 2 q
@@ -417,7 +364,7 @@ theorem field_bound {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S) (hna 
       ((specOf d.1).2.2 ∣ 3 ∨
         ((specOf d.1).1 = .PSU ∧ (specOf d.1).2.1 = 3 ∧ (specOf d.1).2.2 = 9)) := by
   have := hS
-  have hZ : Subgroup.center S = ⊥ := CFSG.StandardType.center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+  have hZ : Subgroup.center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hperf : commutator S = ⊤ :=
     (CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hna).1
   let eZ : S ≃* S ⧸ Subgroup.center S :=

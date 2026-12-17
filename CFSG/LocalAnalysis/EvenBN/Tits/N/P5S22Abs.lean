@@ -37,13 +37,6 @@ theorem le_of_fusionIsSylowIn_of_normalizes {H P Q : Subgroup Γ} (hQ : fusionIs
   have hEq : P ⊔ Q = Q := hQ.2.2 _ (sup_le hPH hQ.1) hsup le_sup_right
   exact hEq ▸ le_sup_left
 
-theorem normalizer_zpowers_of_commute {g t : Γ} (h : g * t = t * g) :
-    g ∈ normalizer ((zpowers t : Subgroup Γ) : Set Γ) := by
-  refine Subgroup.centralizer_le_normalizer ((zpowers t : Subgroup Γ) : Set Γ)
-    (mem_centralizer_iff.2 ?_)
-  rintro a ⟨n, rfl⟩
-  exact (Commute.zpow_left (show Commute t g from h.symm) n).eq
-
 theorem fusionIsSylowIn_imgIn [Finite Γ] (V : Subgroup Γ) {S L : Subgroup Γ}
     (hS : fusionIsSylowIn 2 S L) (hL : L ≤ normalizer (V : Set Γ)) :
     fusionIsSylowIn 2 (imgIn V S) (imgIn V L) := by
@@ -88,9 +81,5 @@ theorem isSolvable_of_card_dvd_two_pow_mul_five {X : Type*} [Group X] [Finite X]
   have : Fintype X := Fintype.ofFinite X
   exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
     Nat.prime_five (by norm_num) (by rw [← Nat.card_eq_fintype_card, ← hk])
-
-theorem le_centralizer_of_isElemAbelian {W : Subgroup Γ} (h : IsElemAbelian 2 W) :
-    W ≤ centralizer (W : Set Γ) := fun _w hw =>
-  mem_centralizer_iff.2 fun _v hv => h.comm hv hw
 
 end CFSG.LocalAnalysis.EvenBN.Tits.N.P5

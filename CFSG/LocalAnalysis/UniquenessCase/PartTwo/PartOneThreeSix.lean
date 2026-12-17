@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DataThree
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -33,13 +35,13 @@ private theorem exists_isSylowOf_top_le_three {p : ℕ} [Fact p.Prime] (hS : Sta
         exact (Nat.pos_iff_ne_zero.1 hpos)
           ((Nat.pow_eq_one.1 h3).resolve_left (Fact.out : p.Prime).ne_one)
       exact this h2.symm
-    obtain ⟨P, hP, hP₀P⟩ := UC6.exists_isSylowOf_ge (K := ⊤) (le_top : P₀ ≤ ⊤) hP₀.isPGroup
+    obtain ⟨P, hP, hP₀P⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (K := ⊤) (le_top : P₀ ≤ ⊤) hP₀.isPGroup
     refine ⟨P, hP, ?_⟩
     by_cases heq : P₀ = P
     · rw [← heq]; exact hP₀.le
     · exfalso
       have hlt : P₀ < P := lt_of_le_of_ne hP₀P heq
-      have hgrow := CFSG.RankThreeCoreUniqueness.Helpers.pGroup_proper_subgroup_lt_internal_normalizer
+      have hgrow := pgroup_normalizer_strict_growth
         p Fact.out P P₀ hP.isPGroup hlt
       have hNM : P ⊓ normalizer (P₀ : Set G) ≤ M := fun x hx =>
         hstr.normalizer_le hP₀1 hP₀.isPGroup hP₀.le hx.2
@@ -73,7 +75,7 @@ private theorem exists_conj_eq_of_pRank_two_three (hS : Standing G) {M : Subgrou
     le_csSup (CFSG.RankThreeCoreUniqueness.Helpers.pRank_set_bddAbove p hp.one_lt E')
       ⟨E', le_rfl, hE'el, hE'card⟩
   obtain ⟨P₀, hP₀, hP₀M⟩ := exists_isSylowOf_top_le_three hS hM hpM
-  obtain ⟨k, -, hk⟩ := UC6.exists_conj_le_of_isSylowOf hP₀ (le_top : E' ≤ ⊤) hE'p
+  obtain ⟨k, -, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP₀ (le_top : E' ≤ ⊤) hE'p
   have hX : uniqueFourConj k E' ≤ M := fun x hx => by
     have hy : k * x * k⁻¹ ∈ E' := UC6.mem_uniqueFourConj_iff.1 hx
     have := hP₀M (hk _ hy)

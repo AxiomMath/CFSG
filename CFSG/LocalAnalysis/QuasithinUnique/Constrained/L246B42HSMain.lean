@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeDim
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeTrans
 public import CFSG.LocalAnalysis.SectionRank.SporadicCatalogBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
 
 public section
 
@@ -112,11 +115,6 @@ theorem hs_gen4
   exact gen_of_equiv (G := Equiv.Perm (Fin 3850)) (H := hsR) (A := hsP) hsP_le_hsR Φ hsEquivC hΦ
     (k := 4) fun x hx hx2 hx1 => hs_gen_all hx (by rw [sq]; exact hx2) hx1
 
-theorem orderOf_two_zmod_5 : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 theorem dim_of_sylow5 {S : Type} [Group S] {x y : S} (hx : x ^ 5 = 1) (hz : ⁅x, y⁆ ≠ 1)
     (hzx : Commute ⁅x, y⁆ x) (hzy : Commute ⁅x, y⁆ y) (V : Type) [CommGroup V] [Finite V]
     (hV : ∀ v : V, v * v = 1) (σ : S →* MulAut V) (hσ : Function.Injective σ) :
@@ -133,13 +131,13 @@ theorem dim_of_sylow5 {S : Type} [Group S] {x y : S} (hx : x ^ 5 = 1) (hz : ⁅x
     rw [← map_commutatorElement]
     exact hzy.map σ
   have h := two_pow_mul_le_card_of_extraspecial hV (p := 5) (by norm_num) hx' hz' hzx' hzy'
-  rwa [orderOf_two_zmod_5] at h
+  rwa [orderOf_two_zmod_five] at h
 
 theorem hs_dim
     (V : Type) [CommGroup V] [Finite V] (hV : ∀ v : V, v * v = 1)
     (σ : NativeSporadic.Carrier .HS →* MulAut V) (hσ : Function.Injective σ) :
     2 ^ 20 ≤ Nat.card V := by
-  obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.HS_sylow5_cubic_witness
+  obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
   exact dim_of_sylow5 (S := NativeSporadic.Carrier .HS) (x := x) (y := y) hx hz hzx hzy V hV σ hσ
 
 theorem hs_cover

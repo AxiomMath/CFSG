@@ -69,7 +69,7 @@ theorem mulK_unit_right (a : ℕ) {r s : ℕ} (hr : r < 12) (hs : s < 12) :
         rw [testBit_unit r s k _ (Nat.mod_lt _ (by norm_num)) hs]
         simp [Fin.ext_iff.not.mp hk]) (by simp),
       testBit_unit r s r _ (Nat.mod_lt _ (by norm_num)) hs, ← bz_and] at e
-    rw [bz_injective e]
+    rw [EvenSmallLie.OmegaEight.NSplit.bz_injective e]
     by_cases hj : p % 12 = s
     · have h1 : s ≤ p ∧ p - s < 144 ∧ (p - s) % 12 = 0 := by omega
       have h2 : p - s + r = 12 * (p / 12) + r := by omega
@@ -90,7 +90,7 @@ theorem mulK_unit_left (b : ℕ) {r s : ℕ} (hr : r < 12) (hs : s < 12) :
         rw [testBit_unit r s (p / 12) k k.isLt hs]
         simp [Fin.ext_iff.not.mp hk]) (by simp),
       testBit_unit r s (p / 12) s hs hs, ← bz_and] at e
-    rw [bz_injective e]
+    rw [EvenSmallLie.OmegaEight.NSplit.bz_injective e]
     by_cases hi : p / 12 = r
     · have h1 : 12 * r ≤ p ∧ p - 12 * r < 12 := by omega
       have h2 : 12 * s + (p - 12 * r) = 12 * s + p % 12 := by omega
@@ -104,7 +104,7 @@ theorem conPartK_unit {r s : ℕ} (hr : r < 12) (hs : s < 12) :
     ∀ (cs : List (ℕ × ℕ)) (qs : List (List ℕ)),
       conPartK cs qs (2 ^ (12 * r + s)) = conPartE cs qs r s
   | c :: cs, q :: qs => by
-    rw [conPartK, conPartE, ← mulK_eq, ← mulK_eq, mulK_unit_right _ hr hs, mulK_unit_left _ hr hs,
+    rw [conPartK, conPartE, ← mulK_eq_proved, ← mulK_eq_proved, mulK_unit_right _ hr hs, mulK_unit_left _ hr hs,
       conPartK_unit hr hs cs qs]
   | [], _ => by simp [conPartK, conPartE]
   | _ :: _, [] => by simp [conPartK, conPartE]

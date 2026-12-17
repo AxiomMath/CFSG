@@ -36,72 +36,6 @@ private theorem isSubnormal_subgroupOf_map_of_surjective {G G' : Type*} [Group G
   rw [heq] at hmap
   exact hmap
 
-private theorem normal_map_centralizer_subgroupOf_centralizer {Y : Type*} [Group Y] (v : Y) :
-    (((centralizer {v}).map (QuotientGroup.mk' (center Y))).subgroupOf
-      (centralizer {(QuotientGroup.mk v : Y ⧸ center Y)})).Normal := by
-  let π : Y →* Y ⧸ center Y := QuotientGroup.mk' (center Y)
-  let D : Subgroup (Y ⧸ center Y) := centralizer {π v}
-  let P : Subgroup Y := D.comap π
-  change (((centralizer {v}).map π).subgroupOf D).Normal
-  have hCP : centralizer {v} ≤ P := by
-    intro c hc
-    change π c ∈ D
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      ((Subgroup.mem_centralizer_singleton_iff.mp hc).map π)
-  have hCPnormal : ((centralizer {v}).subgroupOf P).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hCP, Subgroup.le_normalizer_iff]
-    intro p hp c hc
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hpcomm : π p * π v = π v * π p := Subgroup.mem_centralizer_singleton_iff.mp hp
-    have hπeq : π (p⁻¹ * v * p) = π v := by
-      calc π (p⁻¹ * v * p)
-          = (π p)⁻¹ * π v * π p := by rw [map_mul, map_mul, map_inv]
-        _ = π v := by rw [mul_assoc, hpcomm.symm, ← mul_assoc, inv_mul_cancel, one_mul]
-    set z : Y := p⁻¹ * v * p * v⁻¹ with hzdef
-    have hz : z ∈ center Y := by
-      have := (QuotientGroup.eq_iff_div_mem (N := center Y)).mp hπeq
-      simpa only [div_eq_mul_inv, hzdef] using this
-    have hzv : p⁻¹ * v * p = v * z := by
-      rw [(Subgroup.mem_center_iff.mp hz) v, hzdef]
-      group
-    have hcv : c * v = v * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-    have hcz : c * z = z * c := (Subgroup.mem_center_iff.mp hz) c
-    have hconj : c * (p⁻¹ * v * p) = (p⁻¹ * v * p) * c := by
-      rw [hzv]
-      calc c * (v * z) = (c * v) * z := by rw [mul_assoc]
-        _ = (v * c) * z := by rw [hcv]
-        _ = v * (c * z) := by rw [mul_assoc]
-        _ = v * (z * c) := by rw [hcz]
-        _ = (v * z) * c := by rw [← mul_assoc]
-    calc (p * c * p⁻¹) * v
-        = p * (c * (p⁻¹ * v * p)) * p⁻¹ := by group
-      _ = p * ((p⁻¹ * v * p) * c) * p⁻¹ := by rw [hconj]
-      _ = v * (p * c * p⁻¹) := by group
-  let ψ : P →* D :=
-    { toFun := fun p => ⟨π (p : Y), p.2⟩
-      map_one' := by ext; simp
-      map_mul' := fun a b => by ext; simp }
-  have hψ : Function.Surjective ψ := by
-    intro y
-    obtain ⟨p, hp⟩ := QuotientGroup.mk'_surjective (center Y) (y : Y ⧸ center Y)
-    refine ⟨⟨p, ?_⟩, ?_⟩
-    · change π p ∈ D
-      rw [hp]
-      exact y.2
-    · exact Subtype.ext hp
-  have hmapnorm : (((centralizer {v}).subgroupOf P).map ψ).Normal := hCPnormal.map ψ hψ
-  have heq : ((centralizer {v}).subgroupOf P).map ψ =
-      ((centralizer {v}).map π).subgroupOf D := by
-    ext y
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      exact Subgroup.mem_map_of_mem π hc
-    · intro hy
-      obtain ⟨c, hc, hcπ⟩ := Subgroup.mem_map.mp hy
-      exact ⟨⟨c, hCP hc⟩, hc, Subtype.ext hcπ⟩
-  rw [heq] at hmapnorm
-  exact hmapnorm
-
 theorem isComponentIn_map_quotient_center {Y : Type} [Group Y] [Finite Y]
     (_hY : CFSG.IsQuasisimple Y) {v : Y} {L : Subgroup Y}
     (hL : IsComponentIn L (centralizer {v})) :
@@ -137,9 +71,9 @@ theorem isComponentIn_map_quotient_center {Y : Type} [Group Y] [Finite Y]
     have hxZ : (x : Y) ∈ center Y := (QuotientGroup.eq_one_iff (x : Y)).mp hx1
     refine Subgroup.mem_center_iff.mpr fun g => ?_
     exact Subtype.ext ((Subgroup.mem_center_iff.mp hxZ) (g : Y))
-  have hLq' : IsQuasisimple ↥(L.map π) := isQuasisimple_of_central_ker hLq f hf hker
+  have hLq' : IsQuasisimple ↥(L.map π) := LocalCores.isQuasisimple_of_surjective hLq f hf hker
   have hcenter : Nonempty (↥L ⧸ center ↥L ≃* ↥(L.map π) ⧸ center ↥(L.map π)) :=
-    nonempty_quotCenter_equiv_of_central_ker hLq f hf hker
+    LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hLq f hf hker
   have hAB : L.map π ≤ C.map π := Subgroup.map_mono hLC
   have hCD : C.map π ≤ D := by
     rw [Subgroup.map_le_iff_le_comap]
@@ -152,7 +86,7 @@ theorem isComponentIn_map_quotient_center {Y : Type} [Group Y] [Finite Y]
   have hBD : ((C.map π).subgroupOf D).IsSubnormal :=
     (normal_map_centralizer_subgroupOf_centralizer v).isSubnormal
   have hLDsn : ((L.map π).subgroupOf D).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hAB hCD hLB hBD
+    fj_isSubnormal_subgroupOf_trans hAB hCD hLB hBD
   exact ⟨⟨hLD, hLq', hLDsn⟩, hcenter⟩
 
 end CFSG.OddStandard.HigherRank.F3

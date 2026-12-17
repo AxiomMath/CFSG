@@ -38,3 +38,23 @@ theorem range_comp_spinEquivD4_symm {G : Type} [Group G] {K : Type} [Field K] [F
 end Main
 
 end CFSG.SeitzReduction.F4Pilot
+
+end
+
+namespace CFSG.SeitzReduction.F4Pilot
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem exists_isNeighbourFrame {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
+    [Finite K] [CharP K 2]
+    (e : L ≃* adjointGroup .F4 K) {N : AmalgamNeighbour}
+    (hN : N ≠ .X') : ∃ e₂ : L ≃* adjointGroup .F4 K, IsNeighbourFrame e e₂ N := by
+  cases N with
+  | X => exact ⟨e, rfl⟩
+  | Y =>
+    have hc : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := ‹CharP K 2›
+    exact ⟨e.trans (graphAutF4 K).symm, hc, rfl⟩
+  | X' => exact absurd rfl hN
+
+end CFSG.SeitzReduction.F4Pilot

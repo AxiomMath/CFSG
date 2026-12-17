@@ -281,7 +281,7 @@ theorem w183finSp44rg_rad_c12 :
     have hmem : uElt (1 : GF4) 0 0 0 ∈ K.comap (MulAut.conj : S4 →* MulAut S4) :=
       Subgroup.mem_comap.mpr hx
     rw [hbot, Subgroup.mem_bot] at hmem
-    have h := (uElt_inj (hmem.trans uElt_zero_eq_one.symm)).1
+    have h := (uElt_inj (hmem.trans EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm)).1
     exact one_ne_zero h
   have htop : K.comap (MulAut.conj : S4 →* MulAut S4) = ⊤ :=
     (IsSimpleGroup.eq_bot_or_eq_top_of_normal _).resolve_left hne

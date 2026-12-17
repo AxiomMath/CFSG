@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.LocalQT.TcP
 public import CFSG.Certificates.Kernel.LocalQTTcKSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2Multi
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -16,10 +17,6 @@ variable {n w : ℕ}
 
 @[expose] def RS (n w P : ℕ) (g : Equiv.Perm (Fin n)) : Prop :=
   RP n w P g ∧ P >>> (n * w) = 0
-
-theorem rp_unique {P : ℕ} {g h : Equiv.Perm (Fin n)} (hg : RP n w P g) (hh : RP n w P h) :
-    g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
 
 theorem eq_of_rs {P Q : ℕ} {g : Equiv.Perm (Fin n)} (hP : RS n w P g) (hQ : RS n w Q g) :
     P = Q := by
@@ -243,7 +240,7 @@ theorem wordP_sound (wd : List ℤ) : ∀ (k : ℕ → ℕ → Bool), wordP n w 
     rw [wordP_cons] at h
     obtain ⟨A, AI, h1, hA⟩ := ih _ h
     obtain ⟨L, LI, h2, hL⟩ := letGP_sound hid hl hz z _ h1
-    rw [sB, sB] at h2
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h2
     exact ⟨_, _, h2, hL.mul hn hnw hA⟩
 
 end Gens
@@ -354,7 +351,7 @@ theorem runP_sound (hn : n < 2 ^ 32) (hnw : n ≤ 2 ^ w) {idn : ℕ} (hid : RS n
     rw [runP_cons] at hk
     obtain ⟨A, AI, h1, hA⟩ := letRP_sound hR hid pq.1 _ hk
     obtain ⟨B, BI, h2, hB⟩ := letRP_sound hR hid pq.2 _ h1
-    rw [sB, sB] at h2
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h2
     have hr := relP_append hR (hA.mul hn hnw hB)
     rw [pRun_cons]
     refine runP_sound hn hnw hid k prog _ _ hr ?_
@@ -388,7 +385,7 @@ theorem conjOneP_sound (hn : n < 2 ^ 32) (hnw : n ≤ 2 ^ w) {gp : PArr} {g gi :
     cases TI with
     | nil => simp at hl
     | cons ti TI =>
-      rw [conjOneP_cons, sB, sB] at hk
+      rw [conjOneP_cons, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hk
       have hp := prp_of_permOK (hz (t, ti) List.mem_cons_self)
       have hc := prp_conj hn hnw hg hp
       have hr := relP_append hR hc
@@ -430,16 +427,6 @@ theorem conjsP_sound (hn : n < 2 ^ 32) (hnw : n ≤ 2 ^ w) {idn : ℕ} (hid : RS
     refine ⟨Ps'', ?_, h5⟩
     rw [List.flatMap_cons]
     simpa [List.append_assoc] using h4
-
-theorem exists_of_mem_right {α β : Type} {R : α → β → Prop} {l₁ : List α} {l₂ : List β}
-    (h : List.Forall₂ R l₁ l₂) {b : β} (hb : b ∈ l₂) : ∃ a ∈ l₁, R a b := by
-  induction h with
-  | nil => simp at hb
-  | cons h1 h2 ih =>
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact ⟨_, List.mem_cons_self, h1⟩
-    · obtain ⟨a, ha, hr⟩ := ih hb
-      exact ⟨a, List.mem_cons_of_mem _ ha, hr⟩
 
 theorem mcP_core {G GI TS TIS : List ℕ} {ws : List (List ℤ)} {prog : List (ℤ × ℤ)}
     {targets : List ℕ} (h : mcP n w G GI TS TIS ws prog targets = true) :

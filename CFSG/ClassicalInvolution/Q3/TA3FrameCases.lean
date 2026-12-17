@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3FrameNoQ8
 public import CFSG.ClassicalInvolution.Q3.TA3FrameExc
 public import CFSG.ClassicalInvolution.Q3.TA3FrameSp4
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L5U5
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -36,12 +37,6 @@ structure FrameParts : Prop where
   l34 : SpecialFrame fun X _ => LieModel X .PSL 3 2 2
   d43 : SpecialFrame fun X _ => LieModel X .trialityD4 0 3 1
 
-theorem eq_three_or_five_le {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
-    (p = 3 ∧ f = 1) ∨ 5 ≤ p ^ f := by
-  by_cases h3 : p ^ f = 3
-  · exact Or.inl (Nat.prime_three.pow_eq_iff.mp h3)
-  · exact Or.inr (Q5L5U5.five_le hp hp2 hf h3).2
-
 variable {Y : Type} [Group Y] [Finite Y] {z : Y} {L T : Subgroup Y}
 
 theorem false_of_layer [T.Normal] (hL : IsClassicalMember3 L z) (hTL : T ⊔ L = ⊤)
@@ -58,37 +53,37 @@ theorem false_of_smallFamily (hP : FrameParts) (hS : Setting z L T) (h3 : member
     ⟨f, h⟩ | ⟨p, f, hp, hp2, hf, hm, h⟩ | ⟨p, f, hp, hp2, hf, hm, h⟩ |
     ⟨p, f, hp, hp2, hf, hm, h⟩ | ⟨p, f, hp, hp2, hf, hm, h⟩ | h | ⟨p, f, hp, hp2, hf, h⟩ |
     ⟨p, f, hp, hp2, hf, h⟩ | ⟨p, f, hp, hp2, hf, h⟩ | h
-  · rcases eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  · rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
     · exact false_of_not_three_dvd hTL h3 hC (not_three_dvd_g2_three h)
     · exact false_of_layer hL hTL h3 (layerExcludesQ8_g2 hF hp hp2 h5 h)
-  · rcases eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  · rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
     · exact hP.d43 Y z L T hS h3 hF h
     · exact false_of_layer hL hTL h3 (layerExcludesQ8_d4 hF hp hp2 h5 h)
-  · rcases eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  · rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
     · exact false_of_not_three_dvd hTL h3 hC
-        (not_three_dvd_psp_three (statedClassicalModel_of_lieModel_psp h))
+        (not_three_dvd_psp_three (GH74.Generic.stated_of_lieModel_PSp h))
     · exact false_of_layer hL hTL h3 (layerExcludesQ8_psp4 hF hp hp2 h5 h)
   · exact false_of_noQ8 hL hTL h3 (noQ8_ree h)
-  · rcases eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  · rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
     · exact false_of_not_three_dvd hTL h3 hC
-        (not_three_dvd_psl_three (by norm_num) (Q5L5U5.statedClassicalModel_of_lieModel_psl h))
+        (not_three_dvd_psl_three (by norm_num) (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h))
     · exact false_of_layer hL hTL h3 (hP.l4 _ hF ⟨p, f, hp, hp2, h5, hm, h⟩)
-  · rcases eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  · rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
     · exact false_of_not_three_dvd hTL h3 hC
-        (not_three_dvd_psu_three (Q5L5U5.statedClassicalModel_of_lieModel_psu h))
+        (not_three_dvd_psu_three (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU h))
     · exact false_of_layer hL hTL h3 (hP.u4 _ hF ⟨p, f, hp, hp2, h5, hm, h⟩)
-  · rcases eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  · rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
     · exact false_of_not_three_dvd hTL h3 hC
-        (not_three_dvd_psl_three (by norm_num) (Q5L5U5.statedClassicalModel_of_lieModel_psl h))
+        (not_three_dvd_psl_three (by norm_num) (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h))
     · exact false_of_layer hL hTL h3 (hP.l5 _ hF ⟨p, f, hp, hp2, h5, hm, h⟩)
   · have h5 : 5 ≤ p ^ f := (Q5L5U5.five_le hp hp2 hf (by omega)).2
     exact false_of_layer hL hTL h3 (hP.u5 _ hF ⟨p, f, hp, hp2, h5, hm, h⟩)
   · exact false_of_not_three_dvd hTL h3 hC (not_three_dvd_M12 h)
   · exact false_of_noQ8 hL hTL h3 (noQ8_psl2_odd hp hp2 h)
-  · rcases eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  · rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
     · exact false_of_not_three_dvd hTL h3 hC (not_three_dvd_psl_three le_rfl h)
     · exact false_of_layer hL hTL h3 (hP.l3 _ hF ⟨p, f, hp, hp2, h5, h⟩)
-  · rcases eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  · rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
     · exact false_of_not_three_dvd hTL h3 hC (not_three_dvd_psu_three h)
     · exact false_of_layer hL hTL h3 (hP.u3 _ hF ⟨p, f, hp, hp2, h5, h⟩)
   · exact false_of_not_three_dvd hTL h3 hC (not_three_dvd_M11 h)

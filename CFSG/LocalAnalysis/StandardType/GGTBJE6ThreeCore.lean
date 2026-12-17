@@ -148,7 +148,7 @@ theorem ggTBJE6Levi_of_threeCoordData
         intro γ hγ
         rw [e6ThreeRootPt_dot]
         have hform : CFSG.LieType.Steinberg.Adjoint.iform γ c = 0 :=
-          CFSG.LieType.Chevalley.iform_eq_zero_of_mem_componentRoots hne.symm hγ hc_mem
+          LieType.Chevalley.iform_eq_zero_of_ne_class hne.symm hγ hc_mem
         rw [hform, Int.cast_zero]
       have hbC : (b_c : G) ∈ Subgroup.centralizer (J : Set G) :=
         hCENT b_c (fun γ hγ => by rw [hbc]; exact horth γ hγ)

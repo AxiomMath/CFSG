@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC16C
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC16Q
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Ctx
 
 public section
 
@@ -52,7 +54,7 @@ theorem c16_exists_zu (h : L41GPh15 t L S x₁ x₂ lam rho) :
   have hzu : z ≠ u := by
     intro h1
     exact hz1 (eq_one_of_commute_rho_of_mem_fourGrp h.toCtx0 hz
-      (n4_comm_of_conj_eq h1.symm).symm)
+      (mul_comm_of_conj_eq h1.symm).symm)
   have hB : C16KBasis (fourGrp x₁ x₂) z u :=
     c16_KBasis_of_card hcard hel hcomm hz hu hz1 hu1 hzu
   have hr3 : rho ^ 3 = 1 := q15_rho_cube h.toL41GPh1
@@ -61,7 +63,7 @@ theorem c16_exists_zu (h : L41GPh15 t L S x₁ x₂ lam rho) :
   have hmove : ∀ k ∈ fourGrp x₁ x₂, k ≠ 1 → rho * k * rho⁻¹ ≠ k := by
     intro k hk hk1 hconj
     exact hk1 (eq_one_of_commute_rho_of_mem_fourGrp h.toCtx0 hk
-      (n4_comm_of_conj_eq hconj).symm)
+      (mul_comm_of_conj_eq hconj).symm)
   exact ⟨z, u, hB, rfl, c16_rho_zu hB hr3 hrK hmove rfl⟩
 
 theorem c16_exists_fz (h : L41GPh15 t L S x₁ x₂ lam rho) {z : G} (hz : z ∈ fourGrp x₁ x₂) :

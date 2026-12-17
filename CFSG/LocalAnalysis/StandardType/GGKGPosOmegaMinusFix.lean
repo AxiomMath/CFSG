@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBLi
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentationOdd
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityAlternating
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -245,7 +246,7 @@ theorem evenSub_le_of_eichler (hQ : (polarBilin Q).Nondegenerate) {m : ℕ} {Pf 
       rw [mul_zero, inv_eq_zero] at hs
       exact hQa hs
     refine ⟨s • a, W.smul_mem s ha, ?_, reflect_smul_of_ne_zero hs0 a, s, hs0, rfl⟩
-    rw [map_smul_eq_sq, pow_two, ← hs, inv_mul_cancel₀ hQa]
+    rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, pow_two, ← hs, inv_mul_cancel₀ hQa]
   have horth : ∀ a ∈ W, ∀ b ∈ W, Q a ≠ 0 → Q b ≠ 0 → polar Q a b = 0 →
       reflect Q a * reflect Q b ∈ H := by
     intro a ha b hb hQa hQb hab
@@ -670,9 +671,9 @@ theorem mem_rankOne_long_of_block {k : Fin (4 - 1)} (hk : k.val + 1 < 4 - 1)
     · exact h0.symm.trans (polar_pairVec_minusVec hkj true v').1
     · exact h1.symm.trans (polar_pairVec_minusVec hkj true v').2
   have hApow : A ^ (2 ^ N) = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_one, LinearMap.id_apply]
     apply hinj
     rw [← hAn, hN, map_one]
     rfl

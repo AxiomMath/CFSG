@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12K.OrdRigidL
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -85,17 +86,8 @@ theorem ordTwistedA_ne_ordBC_two {u f g : ℕ} (hu : 2 ≤ u) (hf : 1 ≤ f) (hg
 theorem ordA_one_inj {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g)
     (h : ordA 1 (2 ^ f) = ordA 1 (2 ^ g)) : f = g := by
   rw [ordA_one_eq hf, ordA_one_eq hg] at h
-  exact eq_of_two_pow_mul_odd (odd_pow_sub_one (by omega) (by omega))
+  exact eq_of_pow_mul_odd (odd_pow_sub_one (by omega) (by omega))
     (odd_pow_sub_one (by omega) (by omega)) h
-
-theorem ordTwistedA_two_inj {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g)
-    (h : ordTwistedA 2 (2 ^ f) = ordTwistedA 2 (2 ^ g)) : f = g := by
-  have hX := profile_ordTwistedA (n := 2) le_rfl hf
-  have hY := profile_ordTwistedA (n := 2) le_rfl hg
-  rw [← h] at hY
-  have := (hX.transfer hY).1
-  norm_num at this
-  omega
 
 theorem ordBC_two_inj {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g)
     (h : ordBC 2 (2 ^ f) = ordBC 2 (2 ^ g)) : f = g := by

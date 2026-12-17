@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFam
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4AltEmb
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltTerm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,13 +14,13 @@ open Subgroup CFSG CFSG.ABGLocalTools Equiv Equiv.Perm CFSG.GH74.GLS.IVK CFSG.GH
 namespace Lem711Alt
 
 theorem exists_commuting_involution {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {σ : Perm Ω}
-    (hσ2 : σ * σ = 1) (hsupp4 : σ.support.card = 4) :
+    (hσ2 : σ * σ = 1) (hsupp4 : σ.supportFinset.card = 4) :
     ∃ σ' : Perm Ω, σ' * σ' = 1 ∧ σ' ≠ 1 ∧ σ' ≠ σ ∧ sign σ' = 1 ∧ σ' * σ = σ * σ' ∧
       ∀ z, σ z = z → σ' z = z := by
-  obtain ⟨a, ha⟩ : σ.support.Nonempty := by
+  obtain ⟨a, ha⟩ : σ.supportFinset.Nonempty := by
     rw [← Finset.card_pos]
     omega
-  have haσ : σ a ≠ a := Equiv.Perm.mem_support.1 ha
+  have haσ : σ a ≠ a := Equiv.Perm.mem_supportFinset_iff.1 ha
   have hσσ : ∀ z, σ (σ z) = z := fun z => by
     have := congrArg (fun p : Perm Ω => p z) hσ2
     simpa using this
@@ -27,13 +28,13 @@ theorem exists_commuting_involution {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {
   have hσa : σ a = b := hb.symm
   have hσb : σ b = a := by rw [hb]; exact hσσ a
   have hab : a ≠ b := fun h' => haσ (by rw [hσa]; exact h'.symm)
-  have hbsupp : b ∈ σ.support := by
-    rw [Equiv.Perm.mem_support, hσb]
+  have hbsupp : b ∈ σ.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, hσb]
     exact hab
-  obtain ⟨c, hcs, hca, hcb⟩ : ∃ c ∈ σ.support, c ≠ a ∧ c ≠ b := by
+  obtain ⟨c, hcs, hca, hcb⟩ : ∃ c ∈ σ.supportFinset, c ≠ a ∧ c ≠ b := by
     by_contra hcon
     push Not at hcon
-    have hsub : σ.support ⊆ {a, b} := by
+    have hsub : σ.supportFinset ⊆ {a, b} := by
       intro z hz
       by_cases hza : z = a
       · simp [hza]
@@ -41,7 +42,7 @@ theorem exists_commuting_involution {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {
     have h1 := Finset.card_le_card hsub
     have h2 : ({a, b} : Finset Ω).card ≤ 2 := Finset.card_le_two
     omega
-  have hcσ : σ c ≠ c := Equiv.Perm.mem_support.1 hcs
+  have hcσ : σ c ≠ c := Equiv.Perm.mem_supportFinset_iff.1 hcs
   obtain ⟨d, hd⟩ : ∃ d, d = σ c := ⟨_, rfl⟩
   have hσc : σ c = d := hd.symm
   have hσd : σ d = c := by rw [hd]; exact hσσ c
@@ -60,10 +61,10 @@ theorem exists_commuting_involution {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {
   have had : a ≠ d := fun h' => hda h'.symm
   have hbc : b ≠ c := fun h' => hcb h'.symm
   have hbd : b ≠ d := fun h' => hdb h'.symm
-  have hdsupp : d ∈ σ.support := by
-    rw [Equiv.Perm.mem_support, hσd]
+  have hdsupp : d ∈ σ.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, hσd]
     exact hcd
-  have hsupp : σ.support = {a, b, c, d} := by
+  have hsupp : σ.supportFinset = {a, b, c, d} := by
     symm
     refine Finset.eq_of_subset_of_card_le ?_ (by
       rw [hsupp4, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_pair hcd]
@@ -78,10 +79,10 @@ theorem exists_commuting_involution {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {
     · exact hdsupp
   have hσz : ∀ z, z ≠ a → z ≠ b → z ≠ c → z ≠ d → σ z = z := by
     intro z hza hzb hzc hzd
-    have : z ∉ σ.support := by
+    have : z ∉ σ.supportFinset := by
       rw [hsupp]
       simp [hza, hzb, hzc, hzd]
-    exact Equiv.Perm.notMem_support.1 this
+    exact Equiv.Perm.notMem_supportFinset_iff.1 this
   have hcases : ∀ z : Ω, z = a ∨ z = b ∨ z = c ∨ z = d ∨ (z ≠ a ∧ z ≠ b ∧ z ≠ c ∧ z ≠ d) := by
     intro z
     by_cases hza : z = a
@@ -209,10 +210,10 @@ theorem lem711_alt :
   have hcpos : 0 < σ.cycleType.card := by
     by_contra hc0
     have h0 : σ.cycleType.card = 0 := by omega
-    rw [h0, mul_zero, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff] at hcard
+    rw [h0, mul_zero, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff] at hcard
     exact hσ1 hcard
-  have hsuple : σ.support.card ≤ n := by
-    have := Finset.card_le_univ σ.support
+  have hsuple : σ.supportFinset.card ≤ n := by
+    have := Finset.card_le_univ σ.supportFinset
     rwa [Fintype.card_fin] at this
   obtain ⟨r, hr⟩ := hceven
   have hc4 : σ.cycleType.card ≤ 4 := by omega
@@ -239,10 +240,10 @@ theorem lem711_alt :
   have hσK : ∀ k ∈ K.map ι, σ * k = k * σ := by
     rintro _ ⟨k, hk, rfl⟩
     rw [hσdef, ← map_mul, ← map_mul, hxK k hk]
-  obtain ⟨F, hFdef⟩ : ∃ F : Finset (Fin n), F = σ.supportᶜ := ⟨_, rfl⟩
+  obtain ⟨F, hFdef⟩ : ∃ F : Finset (Fin n), F = σ.supportFinsetᶜ := ⟨_, rfl⟩
   have hF : ∀ z, z ∈ F ↔ σ z = z := by
     intro z
-    simp [hFdef, Equiv.Perm.mem_support]
+    simp [hFdef, Equiv.Perm.mem_supportFinset_iff]
   have hKsym : K.map ι ≤ symOn F := by
     intro k hk z hz
     have hσz : σ z ≠ z := fun h' => hz ((hF z).2 h')
@@ -260,10 +261,10 @@ theorem lem711_alt :
     rw [Fintype.card_fin] at this
     omega
   have h6 : F.card = 6 := Lem711Alt.card_eq_six ι hι hKeq hF5 hFle h.card_K_bar
-  have hn : σ.support.card + F.card = n := by
-    have := Finset.card_add_card_compl σ.support
+  have hn : σ.supportFinset.card + F.card = n := by
+    have := Finset.card_add_card_compl σ.supportFinset
     rwa [Fintype.card_fin, ← hFdef] at this
-  have hsupp4 : σ.support.card = 4 := by omega
+  have hsupp4 : σ.supportFinset.card = 4 := by omega
   obtain ⟨σ', hσ'2, hσ'1, hσ'ne, hσ'sign, hσ'comm, hσ'fix⟩ :=
     Lem711Alt.exists_commuting_involution hσ2 hsupp4
   obtain ⟨x', hx'⟩ := hNA (Equiv.Perm.mem_alternatingGroup.2 hσ'sign)

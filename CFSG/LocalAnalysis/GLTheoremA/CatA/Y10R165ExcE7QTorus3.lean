@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcE7QTorus
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Lin10
 public import CFSG.RankThree.Classical2.NegativeExchangedSL3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 

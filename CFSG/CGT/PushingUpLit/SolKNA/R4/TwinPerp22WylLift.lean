@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp23ThreeZStar
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_lift_to_D (hr : 4 ≤ r) (hΩ : HypOmegaGen Ω)
   set U₁ : Subgroup Y := ρ.R ⊓ W with hU₁def
   have hUc : IsCyclic ↥U₁ := hcyc
   have hUP : U₁ ≤ ρ.R := inf_le_left
-  have hUi : U₁.relIndex ρ.R = 2 := Sec7.relIndex_eq_two_of_card hUP hcardR
+  have hUi : U₁.relIndex ρ.R = 2 := relIndex_eq_two_of_card hUP hcardR
   have hU₁C : U₁ ≤ C := hUP.trans hρa
   have hUK : U₁ ≤ ρ.K := hUP.trans ρ.hRK.1
   have hU₁mem : U₁ ∈ USet Ω := by rw [hRWK]; exact hUmem

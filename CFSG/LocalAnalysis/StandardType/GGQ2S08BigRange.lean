@@ -16,21 +16,6 @@ open CFSG CFSG.Assembly Matrix TestLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem ggQ2s08btop_card_Bs {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : G}
-    (M : GGQ2LDatum 3 Bs L x) :
-    Nat.card ↥Bs = 3 ^ Module.finrank (ZMod 3) M.V := by
-  have hE : Finite (Additive ↥Bs) :=
-    Finite.of_injective (Additive.ofMul.symm : Additive ↥Bs → ↥Bs)
-      Additive.ofMul.symm.injective
-  have hVfin : Finite M.V :=
-    Finite.of_injective (M.model.toEquiv.symm : M.V → Additive ↥Bs)
-      M.model.toEquiv.symm.injective
-  have hVft : Fintype M.V := Fintype.ofFinite M.V
-  have hNZ : NeZero 3 := ⟨by norm_num⟩
-  have hcard : Nat.card ↥Bs = Nat.card M.V :=
-    Nat.card_congr (Additive.ofMul.trans M.model.toEquiv)
-  rw [hcard, Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 3), ZMod.card]
-
 private theorem ggQ2s08btop_classical_of_lieRank {lab : LargeEvenLabel}
     (hTB : GGQ2TBLabel lab) (hlie : 9 ≤ GGQ2LieRank lab) :
     (lab.tag = .twA ∨ lab.tag = .B ∨ lab.tag = .C ∨ lab.tag = .D ∨ lab.tag = .twD) ∧
@@ -85,7 +70,7 @@ theorem ggQ2s08_bigRange_of_shapeA
       rw [ofMul_one]
       exact hm
     simpa using congrArg Subtype.val h1
-  have hcardBs : Nat.card ↥Bs = 3 ^ Module.finrank (ZMod 3) M.V := ggQ2s08btop_card_Bs M
+  have hcardBs : Nat.card ↥Bs = 3 ^ Module.finrank (ZMod 3) M.V := ggNG_card_Bs M
   have hdim9 : 9 < Module.finrank (ZMod 3) M.V := by
     rw [hcardBs] at h9
     exact (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 3)).mp h9

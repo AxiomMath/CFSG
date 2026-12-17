@@ -104,7 +104,7 @@ theorem Sec6Hyp.Pc_le_m0Of (hS : Sec6Hyp M V) (h71 : Sec7.Stmt71 M V) : Pc M V �
   have hN : m0Of M V ≤ Subgroup.normalizer (Pc M V ⊓ m0Of M V : Subgroup G) := by
     intro x hx
     have hxM : x ∈ M := hS.sec5.m0Of_le_M hx
-    exact mem_normalizer_inf (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc hxM)
+    exact ABGLocalTools.mem_normalizer_inf (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc hxM)
       (hS.sec5.toRootHyp.toHyp.le_normalizer_m0Of hxM)
   rcases h71 (Pc M V ⊓ m0Of M V) hV inf_le_left hN with hEq | hEq
   · exfalso
@@ -200,7 +200,7 @@ theorem Sec7Hyp.conj_m0Of_le_sup (hS : Sec7Hyp M V n f) (h73 : Sec7.Stmt73 M V n
       ≤ conjSubgroup g (conjSubgroup g⁻¹ (y0Of V (Subgroup.zpowers h)) ⊔ Pc M V) :=
         conjSubgroup_mono hsup
     _ = conjSubgroup g (conjSubgroup g⁻¹ (y0Of V (Subgroup.zpowers h))) ⊔
-          conjSubgroup g (Pc M V) := by rw [conjSubgroup_sup]
+          conjSubgroup g (Pc M V) := by rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup]
     _ = y0Of V (Subgroup.zpowers h) ⊔ conjSubgroup g (Pc M V) := by
         rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
 
@@ -343,7 +343,7 @@ theorem Sec6Hyp.iSup_sigmaAt_inf_conj_Pc_eq_bot (hS : Sec6Hyp M V) (h71 : Sec7.S
       rw [hEq, Pc_conjSubgroup] at h
       exact h.trans (le_of_eq hc)
     have hVA : V ≤ A := (le_y0Of V (A ⊔ B)).trans hYle
-    have hcardA : Nat.card A = Nat.card V := hAg.symm ▸ card_conjSubgroup g V
+    have hcardA : Nat.card A = Nat.card V := hAg.symm ▸ Stroth80.natCard_conjSubgroup g V
     have hAV : A = V := (Subgroup.eq_of_le_of_card_ge hVA (le_of_eq hcardA)).symm
     exact absurd hAV (ne_of_mem_sigmaSet hS.sec5.toRootHyp hA)
 

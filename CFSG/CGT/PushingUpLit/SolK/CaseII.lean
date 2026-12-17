@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolK.CaseIIStruct
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,13 +49,6 @@ variable {G : Type} [Group G] [Finite G] {M X : Subgroup G} {n : ℕ} (S : SolCf
 namespace SolCfg
 
 include S
-
-omit [Finite G] S in
-theorem swap_ne_one' {d : ℕ} {a b : Fin d} (hab : a ≠ b) : swap a b ≠ 1 := by
-  intro h
-  have := congrArg (fun f : Perm (Fin d) => f a) h
-  simp only [swap_apply_left, Perm.one_apply] at this
-  exact hab this.symm
 
 theorem caseII_false_of_unique (hP : TightDataPlus S) (hU : TQUnique M X) {g : G} (hgM : g ∉ M)
     (hTM : conjSubgroup g (rOf M X) ≤ M) (hcard : 3 ≤ Nat.card ↥(rOf M X))
@@ -157,7 +151,7 @@ theorem caseII_false_of_unique (hP : TightDataPlus S) (hU : TQUnique M X) {g : G
             · exfalso
               rw [h1] at hθyτ
               rw [h2] at hθyτ
-              apply swap_ne_one' hab''
+              apply swap_ne_one_n hab''
               have h3 : (S.θ ⟨y', hy'M⟩)⁻¹ * 1 * S.θ ⟨y', hy'M⟩ =
                   (S.θ ⟨y', hy'M⟩)⁻¹ * (S.θ ⟨y', hy'M⟩ * swap a'' b'' *
                     (S.θ ⟨y', hy'M⟩)⁻¹) * S.θ ⟨y', hy'M⟩ := by rw [hθyτ]
@@ -225,7 +219,7 @@ theorem caseII_false_of_unique (hP : TightDataPlus S) (hU : TQUnique M X) {g : G
       exact mul_inv_eq_iff_eq_mul.1 (hodd _ hy2kM hθy2k hodd2k r hr)
     have hcop : Nat.Coprime m' (2 ^ k) := (Nat.coprime_two_right.2 hm').pow_right k
     have hC : y ∈ Subgroup.centralizer ({r} : Set G) :=
-      mem_of_pow_mem_of_coprime _ hcop h1 h2
+      RankThree.PartTwo.Sec16.ProofKSL3Two.mem_of_pow_mem_of_coprime _ hcop h1 h2
     rw [Subgroup.mem_centralizer_singleton_iff] at hC
     calc y * r * y⁻¹ = (r * y) * y⁻¹ := by rw [hC]
       _ = r := by group
@@ -269,7 +263,7 @@ theorem caseII_false_of_unique (hP : TightDataPlus S) (hU : TQUnique M X) {g : G
       exact hmul _ _ (hseven _ hms hsign) hsodd r hr
   have hsθ1 : S.θ ⟨s, hsM⟩ ≠ 1 := by
     rw [hsθ]
-    exact swap_ne_one' hab
+    exact swap_ne_one_n hab
   obtain ⟨w₀, hw₀, hw₀s⟩ : ∃ w₀ ∈ S.D.W, s * w₀ * s⁻¹ ≠ w₀ := by
     by_contra h
     push Not at h

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Universal.Spin.Chevalley.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -10,18 +12,15 @@ open Matrix CFSG.LieType.Universal.Spin
 
 variable {F : Type*} [Field F]
 
-theorem two_eq_zero_of_charP [CharP F 2] : (2 : F) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero F 2
-
 theorem upperSL2_mul_self [CharP F 2] (a : F) : upperSL2 a * upperSL2 a = 1 := by
-  rw [← upperSL2_add, show a + a = 0 by linear_combination a * two_eq_zero_of_charP (F := F),
+  rw [← upperSL2_add, show a + a = 0 by linear_combination a * RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := F),
     upperSL2_zero]
 
 theorem upperSL2_inv [CharP F 2] (a : F) : (upperSL2 a)⁻¹ = upperSL2 a :=
   inv_eq_of_mul_eq_one_right (upperSL2_mul_self a)
 
 theorem lowerSL2_mul_self [CharP F 2] (a : F) : lowerSL2 a * lowerSL2 a = 1 := by
-  rw [← lowerSL2_add, show a + a = 0 by linear_combination a * two_eq_zero_of_charP (F := F),
+  rw [← lowerSL2_add, show a + a = 0 by linear_combination a * RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := F),
     lowerSL2_zero]
 
 theorem upperSL2_commute (a b : F) : upperSL2 a * upperSL2 b = upperSL2 b * upperSL2 a := by
@@ -30,7 +29,7 @@ theorem upperSL2_commute (a b : F) : upperSL2 a * upperSL2 b = upperSL2 b * uppe
 theorem weyl_conj_upper [CharP F 2] (c : F) :
     (upperSL2 1 * lowerSL2 1 * upperSL2 1) * upperSL2 c *
       (upperSL2 1 * lowerSL2 1 * upperSL2 (1 : F)) = lowerSL2 c := by
-  have h2 := two_eq_zero_of_charP (F := F)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := F)
   apply Subtype.ext
   simp
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
@@ -42,7 +41,7 @@ theorem weyl_conj_upper [CharP F 2] (c : F) :
 theorem lower_upper_cube [CharP F 2] :
     (lowerSL2 (1 : F) * upperSL2 1) * (lowerSL2 1 * upperSL2 1) * (lowerSL2 1 * upperSL2 1) =
       1 := by
-  have h2 := two_eq_zero_of_charP (F := F)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := F)
   apply Subtype.ext
   simp [Matrix.one_fin_two]
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
@@ -63,7 +62,7 @@ theorem upper_entry (M : SpecialLinearGroup (Fin 2) F) (i : Fin 2) :
 
 theorem entry_eq_of_sq [CharP F 2] (M : SpecialLinearGroup (Fin 2) F) (hM2 : M * M = 1) :
     M 1 1 = M 0 0 := by
-  have h2 := two_eq_zero_of_charP (F := F)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := F)
   have e : ∀ i j, (↑(M * M) : Matrix (Fin 2) (Fin 2) F) i j =
       (↑(1 : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) i j := fun i j => by
     rw [hM2]
@@ -92,7 +91,7 @@ theorem entry_eq_of_sq [CharP F 2] (M : SpecialLinearGroup (Fin 2) F) (hM2 : M *
 theorem eq_conj_lower [CharP F 2] (M : SpecialLinearGroup (Fin 2) F) (hM2 : M * M = 1)
     (hM3 : (M * upperSL2 1) * (M * upperSL2 1) * (M * upperSL2 1) = 1) (hMu : M ≠ upperSL2 1) :
     M = upperSL2 (M 0 0 + 1) * lowerSL2 1 * (upperSL2 (M 0 0 + 1))⁻¹ := by
-  have h2 := two_eq_zero_of_charP (F := F)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := F)
   have hdet : M 0 0 * M 1 1 - M 0 1 * M 1 0 = 1 := by rw [← det_fin_two]; exact M.2
   have had := entry_eq_of_sq M hM2
   have e00 : (↑(M * M) : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by rw [hM2]; simp

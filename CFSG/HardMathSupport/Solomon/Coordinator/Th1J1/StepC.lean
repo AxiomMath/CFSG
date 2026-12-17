@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Quot
 public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Generation
 public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Frame
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -26,31 +27,6 @@ private theorem comm_identity_aux {Q : Type*} [Group Q] (a q : Q) (ha : a * a = 
     _ = a * q * 1 * q⁻¹ * a := by rw [ha]
     _ = a * a := by group
     _ = 1 := ha
-
-omit [Finite G] in
-private theorem centralizer_le_normalizer_self {Y : Subgroup G} :
-    Subgroup.centralizer (Y : Set G) ≤ Subgroup.normalizer (Y : Set G) := by
-  intro g hg
-  have hc : ∀ x ∈ Y, x * g = g * x := fun x hx => Subgroup.mem_centralizer_iff.1 hg x hx
-  apply Sec7.mem_normalizer_of_conj_mem
-  · intro x hx
-    have e : g * x * g⁻¹ = x := by rw [← hc x hx]; group
-    rw [e]; exact hx
-  · intro x hx
-    have e : g⁻¹ * x * g = x := by
-      calc g⁻¹ * x * g = g⁻¹ * (x * g) := by group
-        _ = g⁻¹ * (g * x) := by rw [hc x hx]
-        _ = x := by group
-    rw [e]; exact hx
-
-omit [Finite G] in
-private theorem sup_conj_mem {k : G} {H J : Subgroup G}
-    (hH : ∀ h ∈ H, k * h * k⁻¹ ∈ H ⊔ J) (hJ : ∀ j ∈ J, k * j * k⁻¹ ∈ H ⊔ J) :
-    ∀ x ∈ H ⊔ J, k * x * k⁻¹ ∈ H ⊔ J := by
-  intro x hx
-  have hle : H ⊔ J ≤ (H ⊔ J).comap (MulAut.conj k).toMonoidHom :=
-    sup_le (fun h hh => hH h hh) (fun j hj => hJ j hj)
-  exact hle hx
 
 omit [Finite G] in
 private theorem mem_normalizer_sup_of_commute {R H J : Subgroup G} [(H.subgroupOf R).Normal]
@@ -89,7 +65,7 @@ private theorem mem_normalizer_sup_of_commute {R H J : Subgroup G} [(H.subgroupO
         rw [e]; exact mul_mem (Subgroup.mem_sup_left (hJ' j hj)) (Subgroup.mem_sup_right hj))
       x hx
     simpa using this
-  exact Sec7.mem_normalizer_of_conj_mem h1 h2
+  exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj h1 h2
 
 private theorem commutator_mem_N1 {R S L H A₀ : Subgroup G} [(H.subgroupOf R).Normal]
     (hSR : S ≤ R) (hS : IsPGroup 2 S) (hLR : L ≤ R)
@@ -135,7 +111,7 @@ private theorem commutator_mem_N1 {R S L H A₀ : Subgroup G} [(H.subgroupOf R).
       simp only [map_mul, map_inv]
       rw [hra, hyc]
       exact comm_identity_aux a _ ((isElemAbelian_bar hA₀e).mul_self_eq_one ha)
-    have h2 := (mk_eq_one_iff (r * y * r⁻¹ * y)).1 h1
+    have h2 := (f2_mk_eq_one (r * y * r⁻¹ * y)).1 h1
     simpa using h2
   have hA₀y : ∀ x ∈ barPre R H A₀ E, x * (y : G) * x⁻¹ * (y : G)⁻¹ ∈ H := by
     intro x hx
@@ -153,7 +129,7 @@ private theorem commutator_mem_N1 {R S L H A₀ : Subgroup G} [(H.subgroupOf R).
     rw [mem_barPre_iff]
     refine ⟨hzA₀, hzR, ?_⟩
     have h1 : QuotientGroup.mk' (H.subgroupOf R) ⟨z, hzR⟩ = 1 :=
-      (mk_eq_one_iff ⟨z, hzR⟩).2 (hZ hz)
+      (f2_mk_eq_one ⟨z, hzR⟩).2 (hZ hz)
     rw [h1]; exact E.one_mem
   have h3' : ∀ g ∈ Subgroup.closure ((A₀ : Set G) ∪ {(y : G)}), ¬ 3 ∣ orderOf g := by
     intro g hg h3g
@@ -172,7 +148,7 @@ private theorem commutator_mem_N1 {R S L H A₀ : Subgroup G} [(H.subgroupOf R).
     (barPre_le A₀ E) (card_le_two_mul_card_barPre hA₀R hE hcard) hyodd hrA'
     (fun x hx => hHn (hA₀R hx)) (hHn y.2) hinv hA₀y hZ' h3'
   have hYn : (y : G) ∈ Subgroup.normalizer (omegaOneZ (jOneOf S) : Set G) :=
-    (centralizer_le_normalizer_self (Y := omegaOneZ (jOneOf S))) hY
+    (notation_centralizer_le_normalizer (E := omegaOneZ (jOneOf S))) hY
   have hyN : QuotientGroup.mk' (H.subgroupOf R) y ∈
       bar R H (Subgroup.normalizer (omegaOneZ (jOneOf S) : Set G) ⊓ R) :=
     mk_mem_bar (Subgroup.mem_inf.2 ⟨hYn, y.2⟩)

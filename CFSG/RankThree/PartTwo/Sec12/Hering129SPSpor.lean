@@ -8,6 +8,12 @@ public import CFSG.Sporadic.Schreier.PairHePairs
 public import CFSG.Monster.Schur.M24
 public import CFSG.Sporadic.Recognition.HeMultiplierCert
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie2ProofSpor
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -21,18 +27,13 @@ open CFSG CFSG.Blueprint CFSG.AGLEmbeddingD2.Wilson.Census219 CFSG.RankThree.Nat
 noncomputable def centralizerEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
     ↥(Subgroup.centralizer ({g} : Set G)) ≃* ↥(Subgroup.centralizer ({e g} : Set H)) :=
   (e.subgroupMap _).trans (MulEquiv.subgroupCongr
-    (CFSG.AGLEmbeddingD2.Wilson.Proving.centralizer_map_mulEquiv_wilson e g))
-
-theorem card_center_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (Subgroup.center A) = Nat.card (Subgroup.center B) := by
-  rw [← Subgroup.map_center_eq e]
-  exact (Subgroup.card_map_of_injective e.injective).symm
+    (map_centralizer_singleton_eq e g))
 
 theorem quasisimple_center_three_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (h : CFSG.IsQuasisimple A ∧ Nat.card (Subgroup.center A) = 3) :
     CFSG.IsQuasisimple B ∧ Nat.card (Subgroup.center B) = 3 :=
   ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e h.1,
-    by rw [← card_center_eq_of_mulEquiv e]; exact h.2⟩
+    by rw [← card_center_congr e]; exact h.2⟩
 
 theorem inner3_of_outer_le_two {W : Type} [Group W] [Finite W]
     (hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer W) ≤ 2) :
@@ -55,18 +56,6 @@ theorem inner3_of_mulEquiv {X W : Type} [Group X] [Group W] (e : X ≃* W)
   ext y
   simp [MulAut.congr_apply, MulAut.conj_apply]
 
-theorem not_prime_of_dvd_two {n : ℕ} (h2 : 2 ∣ n) (hn : 2 < n) : ¬ n.Prime := fun hp => by
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2
-  omega
-
-theorem nonabelian_of_simple_not_prime {W : Type} [Group W] [Finite W] (hs : IsSimpleGroup W)
-    (hp : ¬ (Nat.card W).Prime) : ∃ a b : W, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have := hs
-  let : CommGroup W := { ‹Group W› with mul_comm := h }
-  exact hp (IsSimpleGroup.prime_card (α := W))
-
 theorem noPerfectDoubleCover_of_trivialMultiplier {W : Type} [Group W] [Finite W]
     (hs : IsSimpleGroup W) (hn : ∃ a b : W, a * b ≠ b * a)
     (hmult : ∀ (Q : Type) [Group Q] [Finite Q], CFSG.IsQuasisimple Q →
@@ -80,7 +69,7 @@ theorem noPerfectDoubleCover_of_trivialMultiplier {W : Type} [Group W] [Finite W
   have : Finite E :=
     Finite.of_equiv _ (Subgroup.groupEquivQuotientProdSubgroup (s := π.ker)).symm
   have hcentral : π.ker ≤ Subgroup.center E := fun x hx =>
-    CFSG.Monster.Schur.mem_center_of_mem_ker π hcard hx
+    mem_center_of_mem_ker π hcard hx
   have hZker : Subgroup.center E = π.ker := by
     apply le_antisymm _ hcentral
     have hn' : ((Subgroup.center E).map π).Normal := Subgroup.Normal.map inferInstance π hπ
@@ -163,7 +152,7 @@ theorem threeCases_M24
       _ = Nat.card ↥(NativeSporadic.M24 ⊓ Subgroup.centralizer
             ({((w : NativeSporadic.M24) : Equiv.Perm (Fin 24))} :
               Set (Equiv.Perm (Fin 24)))) := by
-          rw [CFSG.AGLEmbeddingD2.Wilson.ThreeCore.map_subtype_centralizer]
+          rw [map_subtype_centralizer_eq]
       _ = Nat.card ↥(Subgroup.centralizer ({((w : NativeSporadic.M24) :
             Equiv.Perm (Fin 24))} : Set (Equiv.Perm (Fin 24))) ⊓ NativeSporadic.M24) := by
           rw [inf_comm]
@@ -178,7 +167,7 @@ theorem sporLocal_M24 :
   nonabelian := ⟨_, _, CFSG.Sporadic.Schreier.m24_gens_not_comm⟩
   inner3 := fun β _ => by
     have hinner : CFSG.ComponentClassification.OuterAutomorphisms.inner NativeSporadic.M24 = ⊤ :=
-      CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m24_center_eq_bot'
+      CFSG.Sporadic.Schreier.inner_eq_top_of_card_le Sec21.Item21Early2Proof.center_nativeM24_eq_bot
         CFSG.Sporadic.Schreier.m24_mulAut_card
     have hβ : β ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner NativeSporadic.M24 := by
       rw [hinner]; trivial
@@ -242,7 +231,7 @@ theorem sporLocal_He
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hs : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.He.isSimpleGroup_He e
   have hn : ∃ a b : X, a * b ≠ b * a :=
-    nonabelian_of_simple_not_prime hs (by
+    nonab_of_simple hs (by
       rw [hcard]
       exact not_prime_of_dvd_two (by norm_num) (by norm_num))
   have : Finite NativeSporadic.He := Finite.of_equiv X e.toEquiv

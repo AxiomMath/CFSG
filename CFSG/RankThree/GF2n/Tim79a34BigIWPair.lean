@@ -99,7 +99,7 @@ theorem BigEndHyp.centralizes_of_commute_of_isTI (h : BigEndHyp M V Q P H)
     (hcomm : b * d₀ = d₀ * b) : b ∈ Subgroup.centralizer (D : Set G) := by
   have hc : MinCex M V Q P H := h.setup.mc.toMinCex
   have hbP : b ∈ P := (Subgroup.mem_inf.mp hb).2
-  have hbM : b ∈ M := bigDirect_P_le_M hc hbP
+  have hbM : b ∈ M := bigAlpha_P_le_M hc hbP
   have hconj : d₀ ∈ conjSubgroup b D := by
     rw [mem_conjSubgroup]
     have h1 : b⁻¹ * d₀ * b = d₀ := by

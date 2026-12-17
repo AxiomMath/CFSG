@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Carrier.G2ThreeCodes
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem dec6_mul6 (m n : List ℕ) : dec6 (mul6 m n) = dec6 m * dec6 n := by
   simp only [dec6, Matrix.of_apply, mul6]
   rw [List.getD_eq_getElem _ _ (by simpa using hlt), List.getElem_map, List.getElem_range,
     hdiv, hmod, ZMod.natCast_mod, dot, Nat.cast_list_sum, List.map_map,
-    G2Three.list_sum_range, ← Fin.sum_univ_eq_sum_range]
+    sum_map_range, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp only [Function.comp_apply, Nat.cast_mul, ent_toArray]
 
@@ -157,14 +158,5 @@ theorem orbitBuild6_spec {G : Type*} [Group G] (f : G →* Matrix (Fin 6) (Fin 6
   refine key par #[t] fun x hx => ?_
   rw [Array.mem_singleton.mp hx]
   exact ht
-
-theorem found_spec {es : Array (List ℕ)} {m : Std.HashMap (List ℕ) ℕ} {y : List ℕ}
-    (h : CFSG.Quasithin.G2U.found es m y = true) : ∃ t < es.size, es.getD t [] = y := by
-  simp only [CFSG.Quasithin.G2U.found] at h
-  split at h
-  · rename_i t _
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-    exact ⟨t, h.1, h.2⟩
-  · exact absurd h Bool.false_ne_true
 
 end CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two

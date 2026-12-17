@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NInst
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -83,7 +84,7 @@ theorem T₁_le (H : S.Sec6Hyp T₁) : T₁ ≤ normalizer (I.E : Set X) := by
       rw [hIE, hy] at h
       exact SubConj.symm ⟨g, h⟩
     · rw [h, hIE, hy]
-  refine mem_normalizer_of_conj_mem fun e he => ?_
+  refine mem_normalizer_of_forall fun e he => ?_
   have : g * e * g⁻¹ ∈ I.E.map (MulAut.conj g).toMonoidHom := ⟨e, he, rfl⟩
   rwa [hfix] at this
 

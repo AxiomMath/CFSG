@@ -9,19 +9,13 @@ public import Mathlib.RingTheory.SimpleRing.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
 namespace CFSG.Timmesfeld.Transvection.GaloisAlign
 
 variable {K : Type*} [Field K]
-
-theorem eq_of_mul_self_eq_mul_self [CharP K 2] {x y : K} (h : x * x = y * y) : x = y := by
-  have h1 : (x + y) * (x + y) = 0 := by
-    rw [CharTwo.add_mul_self, h, CharTwo.add_self_eq_zero]
-  have h2 : x + y = 0 := mul_self_eq_zero.1 h1
-  rw [← CharTwo.sub_eq_add, sub_eq_zero] at h2
-  exact h2
 
 variable [Finite K] [CharP K 2]
 

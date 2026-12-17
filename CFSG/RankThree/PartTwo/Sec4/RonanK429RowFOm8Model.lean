@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Open.PGLModelStated
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -17,16 +18,6 @@ abbrev Om8 : Type := ↥(StatedOmega (StatedQuadMinus 4 (ZMod 2) 1 1))
 
 @[expose] noncomputable def gf2EquivZMod : GaloisField 2 1 ≃+* ZMod 2 :=
   (GaloisField.equivZmodP 2).toRingEquiv
-
-theorem gf2_eq_zero_or_one (r : GaloisField 2 1) : r = 0 ∨ r = 1 := by
-  have key : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-  rcases key (gf2EquivZMod r) with h | h
-  · exact Or.inl (gf2EquivZMod.injective (by rw [h, map_zero]))
-  · exact Or.inr (gf2EquivZMod.injective (by rw [h, map_one]))
-
-theorem gf2_one_add_one : (1 : GaloisField 2 1) + 1 = 0 := by
-  rw [one_add_one_eq_two]
-  exact CharP.cast_eq_zero (GaloisField 2 1) 2
 
 theorem eq_one_of_irreducible_gf2 {b c : GaloisField 2 1}
     (hbc : ∀ s : GaloisField 2 1, s ^ 2 + b * s + c ≠ 0) : b = 1 ∧ c = 1 := by
@@ -90,3 +81,16 @@ theorem nonempty_projOmegaMinus_equiv_om8 {b c : GaloisField 2 1}
       (MulEquiv.subgroupCongr map_omega_gf2))⟩
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK429F
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Ronan148R
+
+public theorem gf2_hbc : ∀ s : GaloisField 2 1, s ^ 2 + 1 * s + 1 ≠ 0 := by
+  intro s
+  rcases gf2_eq_zero_or_one s with rfl | rfl
+  · simp
+  · rw [one_pow, one_mul, gf2_one_add_one, zero_add]
+    exact one_ne_zero
+
+end CFSG.RankThree.PartTwo.Sec4.Ronan148R

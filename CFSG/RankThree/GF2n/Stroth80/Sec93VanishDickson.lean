@@ -45,7 +45,7 @@ theorem even_finrank_of_mem_statedOmega {K : Type} [Field K] [Finite K] [CharP K
       Matrix.toLin' (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) := by
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hgA v
   have hcs : CFSG.RankThree.OrthogonalInvolutions.commSpace
       (g : (Fin 2 ⊕ Fin 2 → K) ≃ₗ[K] (Fin 2 ⊕ Fin 2 → K)) =

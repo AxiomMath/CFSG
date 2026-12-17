@@ -80,3 +80,13 @@ theorem sec12_sl_fin :
   decide +kernel
 
 end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public theorem s8d_card_mat : Nat.card Sec12M = 256 := by
+  show Nat.card (Fin 2 → Fin 2 → Sec12F4) = 256
+  rw [Nat.card_fun, Nat.card_fun, sec12F4_card, Nat.card_eq_fintype_card (α := Fin 2),
+    Fintype.card_fin]
+  norm_num
+
+end CFSG.OddStandard.SmallF3.Omega

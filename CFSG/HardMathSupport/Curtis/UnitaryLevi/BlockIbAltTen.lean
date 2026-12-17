@@ -18,7 +18,7 @@ noncomputable def autAltTenEquiv : Perm (Fin 10) ≃* MulAut (alternatingGroup (
   MulEquiv.ofBijective (MulAut.conjNormal (H := alternatingGroup (Fin 10)))
     ⟨CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup 10 (by norm_num),
       fun f => by
-        obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation (n := 10)
+        obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (n := 10)
           (Or.inr (by norm_num)) f
         refine ⟨σ, MulEquiv.ext fun g => Subtype.ext ?_⟩
         rw [hσ g]

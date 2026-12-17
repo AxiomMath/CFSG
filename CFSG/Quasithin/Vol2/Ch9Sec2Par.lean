@@ -24,14 +24,14 @@ theorem eq_of_le_of_le_sup_of_fsu (h37 : Vol2Native.A37ForSQTKCat)
     · exact h
     · intro l hl
       have h1 : t⁻¹ * l * t ∈ CFSG.conjugate L t := by
-        rw [Vol2.Ch10.SecA.mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hl
       have := X.mul_mem (X.mul_mem htX (h h1)) (X.inv_mem htX)
       simpa [mul_assoc] using this
   refine le_antisymm hX (sup_le ?_ hTX)
   rw [fsuL0_eq_sup_of_fsu h37 h38 hfsu hnn ht htn]
   refine sup_le hL' fun y hy => ?_
-  rw [Vol2.Ch10.SecA.mem_conjugate_iff] at hy
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
   have := X.mul_mem (X.mul_mem (X.inv_mem htX) (hL' hy)) htX
   simpa [mul_assoc] using this
 
@@ -66,13 +66,13 @@ theorem le_normalizer_T0_of_ne_of_fsu
     B6.isSylowTwoOf_inf_normal ⟨le_sup_right, hloc.1, hloc.2.2.1⟩ (fsuL0_le_sup T L)
       (sup_le ((le_fsuL0 T L).trans Subgroup.le_normalizer) (le_fsuM T L))
   have hsyl₁ : IsSylowTwoOf S₁ ⊤ :=
-    isSylowTwoOf_map_of_surjective (isSylowTwoOf_inf hloc) _ (QuotientGroup.mk'_surjective _)
+    L619.isSylowTwoOf_map_surj (isSylowTwoOf_inf hloc) _ (QuotientGroup.mk'_surjective _)
   have hTLt : IsSylowTwoOf (T ⊓ CFSG.conjugate L t) (CFSG.conjugate L t) := by
     have h := B6.isSylowTwoOf_inf_normal hL0syl (conjugate_le_fsuL0 ht)
       (fsuL0_le_normalizer_conjugate hloc (le_fsuM T L ht))
     rwa [inf_assoc, inf_eq_right.mpr (conjugate_le_fsuL0 ht)] at h
   have hsyl₂ : IsSylowTwoOf S₂ ⊤ :=
-    isSylowTwoOf_map_of_surjective hTLt _ (QuotientGroup.mk'_surjective _)
+    L619.isSylowTwoOf_map_surj hTLt _ (QuotientGroup.mk'_surjective _)
   have hφT0 : ((T ⊓ fsuL0 T L).subgroupOf (fsuL0 T L)).map φ = S₁.prod S₂ := by
     refine (eq_of_isSylowTwoOf_le ?_ ?_ ?_).symm
     · refine ⟨le_top, ?_, ?_⟩
@@ -134,13 +134,13 @@ theorem le_normalizer_T0_of_ne_of_fsu
   have hcard₁ : 1 < Nat.card S₁ := by
     have hQ : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 2 ^ n * (4 ^ n - 1) := by
       rw [Nat.card_congr eL.toEquiv, card_SL_two_pow hK]
-    rw [card_eq_of_isSylowTwoOf_top hsyl₁ (odd_four_pow_sub_one (by omega)) hQ]
+    rw [K1.card_sylow_eq hsyl₁ (odd_four_pow_sub_one (by omega)) hQ]
     exact Nat.one_lt_two_pow (by omega)
   have hcard₂ : 1 < Nat.card S₂ := by
     have hQ : Nat.card (↥(CFSG.conjugate L t) ⧸ CFSG.pCore 2 ↥(CFSG.conjugate L t)) =
         2 ^ n * (4 ^ n - 1) := by
       rw [Nat.card_congr ((quotConjEquiv L t).trans eL).toEquiv, card_SL_two_pow hK]
-    rw [card_eq_of_isSylowTwoOf_top hsyl₂ (odd_four_pow_sub_one (by omega)) hQ]
+    rw [K1.card_sylow_eq hsyl₂ (odd_four_pow_sub_one (by omega)) hQ]
     exact Nat.one_lt_two_pow (by omega)
   have hπ₁ : Y.map (MonoidHom.fst _ _) ≤ Subgroup.normalizer (S₁ : Set _) := by
     rcases le_normalizer_or_eq_top_of_mulEquiv hn hK eL hsyl₁ hS₁Y with h | h
@@ -213,11 +213,11 @@ theorem not_le_normalizer_T0_of_fsu
   have hloc := hfsu.maximal.1
   have hsL := isSimpleGroup_of_not_normal h37 h38 hfsu.simple hfsu.nonabelian
     hfsu.qtke hfsu.faithful hnn
-  have hsyl₁ := isSylowTwoOf_map_of_surjective (isSylowTwoOf_inf hloc)
+  have hsyl₁ := L619.isSylowTwoOf_map_surj (isSylowTwoOf_inf hloc)
     (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (QuotientGroup.mk'_surjective _)
   have hQ : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 2 ^ n * (4 ^ n - 1) := by
     rw [Nat.card_congr eL.toEquiv, card_SL_two_pow hK]
-  have hc := card_eq_of_isSylowTwoOf_top hsyl₁ (odd_four_pow_sub_one (by omega)) hQ
+  have hc := K1.card_sylow_eq hsyl₁ (odd_four_pow_sub_one (by omega)) hQ
   have hnorm : ((T ⊓ L).subgroupOf L).Normal := by
     refine ⟨fun s hs l => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hs ⊢

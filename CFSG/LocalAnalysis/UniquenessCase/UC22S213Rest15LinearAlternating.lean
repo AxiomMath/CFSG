@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Alt.Rank
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.L34NotInvolvedA11
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExclusion
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz3
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -39,8 +40,8 @@ theorem rest15_false_of_linear_alternating
   have hXs := hX.isSimpleGroup_of_mem_classicalTags (by simp [CFSG.Blueprint.classicalTags])
   have : IsSimpleGroup X := hXs
   have hZX : Subgroup.center X = ⊥ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple
-      hXs (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.exists_noncomm_of_quasisimple hXq)
+    center_eq_bot_of_simple'
+      hXs (uc22p20g_nonab_of_quasisimple hXq)
   let π : X →* K ⧸ Subgroup.center K :=
     (QuotientGroup.mk' (Subgroup.center K)).comp (Subgroup.inclusion hXK)
   have hπ : Function.Injective π := by

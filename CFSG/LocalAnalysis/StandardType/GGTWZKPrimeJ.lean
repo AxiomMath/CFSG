@@ -66,7 +66,7 @@ theorem card_J_dvd_of_ggResHyp
   let : Group R := hRgrp
   obtain ⟨θ⟩ := hθ
   have hsimpleR : IsSimpleGroup R := (MulEquiv.isSimpleGroup_congr θ).mp hJZsimple
-  have hnaR : ∃ a b : R, a * b ≠ b * a := nonabelian_of_mulEquiv θ hJZnab
+  have hnaR : ∃ a b : R, a * b ≠ b * a := exists_noncomm_of_mulEquiv' θ hJZnab
   let ρ : ↥Bs →* MulAut R := (ggInducedAut θ).comp (ggGamma J hN)
   have hInj : Function.Injective (ggInducedAut θ) :=
     ggInducedAut_injective_of_perfect hJperf θ
@@ -102,7 +102,7 @@ theorem card_J_dvd_of_ggResHyp
         calc x * r ^ p = (r ^ p * x * (r ^ p)⁻¹) * r ^ p := by rw [hx]
           _ = r ^ p * x := by group
       have hZR : Subgroup.center R = ⊥ :=
-        CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnaR
+        HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnaR
       rwa [hZR, Subgroup.mem_bot] at hcent
     have hord : orderOf r ∣ p := orderOf_dvd_of_pow_eq_one hrp
     rcases (Nat.dvd_prime hp).mp hord with h1 | hp_eq

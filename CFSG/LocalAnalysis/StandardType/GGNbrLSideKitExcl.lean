@@ -27,7 +27,6 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -51,12 +50,6 @@ private theorem lieModel_PSL_of_projectiveSL {X : Type} [Group X] {n p f : ℕ} 
       ((CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
           n K).symm.trans
         (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj n K))
-
-private theorem lieOrderNumerator_PSL_three (Q : ℕ) :
-    CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSL 3 Q =
-      Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) := by
-  simp [CFSG.ComponentClassification.CatLeaf.lieOrderNumerator, Finset.prod_Icc_succ_top,
-    show (3 : ℕ) * (3 - 1) / 2 = 3 from rfl]
 
 private theorem lt_25920_of_odd_order {X d Q : ℕ} (hQ : 5 ≤ Q) (hd : d ≤ 3)
     (h : X * d = Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1))) : 25920 < X := by

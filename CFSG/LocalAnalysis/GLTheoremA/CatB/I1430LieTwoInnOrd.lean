@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieOrd
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -13,25 +15,8 @@ open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 private theorem profile_exp_eq_three {m N : ℕ} {Z : ℕ → Prop} (hP : Profile m N Z)
     (hm : m = 360) : N = 3 := by
   obtain ⟨r, hr, hmr⟩ := hP.two
-  exact eq_of_two_pow_mul_odd hr (by decide : Odd 45)
+  exact eq_of_pow_mul_odd hr (by decide : Odd 45)
     ((hmr.symm.trans hm).trans (by norm_num : (360 : ℕ) = 2 ^ 3 * 45))
-
-private theorem card_eq_two_pow' {q : TauCeti.PrimePower} (hp : q.p = 2) :
-    q.card = 2 ^ q.exponent := by
-  rw [TauCeti.PrimePower.card_def, hp]
-
-private theorem ordTwistedA_eq_orderTwistedA' (n Q : ℕ) (hQ : 1 ≤ Q) :
-    ordTwistedA n Q = orderTwistedA n Q := by
-  unfold ordTwistedA orderTwistedA
-  congr 2
-  refine Finset.prod_congr rfl fun i _ => ?_
-  have h1 : 1 ≤ Q ^ i := Nat.one_le_pow _ _ hQ
-  have hc : ((Q ^ i : ℕ) : ℤ) = (Q : ℤ) ^ i := Nat.cast_pow Q i
-  rcases Nat.even_or_odd i with hi | hi
-  · rw [ite_eq_left hi, hi.neg_one_pow]
-    omega
-  · rw [ite_eq_right (Nat.not_even_iff_odd.2 hi), hi.neg_one_pow]
-    omega
 
 theorem not_mem_evenOrders_360 : (360 : ℕ) ∉ evenOrdersExceptUnitarySp4 := by
   rintro (⟨f, hf, h⟩ | hm)
@@ -90,15 +75,15 @@ theorem not_mem_evenOrders_360 : (360 : ℕ) ∉ evenOrdersExceptUnitarySp4 := b
 
 private theorem false_of_orderBC_two_360 {q : TauCeti.PrimePower} (hp : q.p = 2)
     (h : orderBC 2 q.card = 360) : False := by
-  have h2 : ordBC 2 (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow' hp]; exact h
+  have h2 : ordBC 2 (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
   have hN := profile_exp_eq_three (profile_ordBC (n := 2) q.exponent_pos) h2
   omega
 
 private theorem false_of_twistedA_360 {n : ℕ} {q : TauCeti.PrimePower} (hn : 2 ≤ n)
     (hv : n = 2 → 3 ≤ q.card) (hp : q.p = 2) (h : orderTwistedA n q.card = 360) : False := by
-  have hq : q.card = 2 ^ q.exponent := card_eq_two_pow' hp
+  have hq : q.card = 2 ^ q.exponent := card_two_pow hp
   have h2 : ordTwistedA n (2 ^ q.exponent) = 360 := by
-    rw [← hq, ordTwistedA_eq_orderTwistedA' n _ (by rw [hq]; exact Nat.one_le_two_pow)]
+    rw [← hq, S265.ordTwistedA_eq n _ (by rw [hq]; exact Nat.one_le_two_pow)]
     exact h
   have hN := profile_exp_eq_three (profile_ordTwistedA hn q.exponent_pos) h2
   have hn2 : n = 2 := by
@@ -123,9 +108,9 @@ theorem false_of_lieOrderFormula_360 {e : TauCeti.LieTypeIndex} (he : e.Valid)
     refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, Or.inl ⟨n, hs.1, ?_, ?_⟩⟩)
     · intro hnf
       have h4 : 4 ≤ q.card := hs.2 (Prod.mk.inj hnf).1
-      rw [card_eq_two_pow' hp, (Prod.mk.inj hnf).2] at h4
+      rw [card_two_pow hp, (Prod.mk.inj hnf).2] at h4
       omega
-    · rw [← card_eq_two_pow' hp]
+    · rw [← card_two_pow hp]
       exact h.symm
   | twistedA n q =>
     have hp : q.p = 2 := by simpa using hc
@@ -138,7 +123,7 @@ theorem false_of_lieOrderFormula_360 {e : TauCeti.LieTypeIndex} (he : e.Valid)
     · refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
       right
       left
-      exact ⟨n, h3, by rw [← card_eq_two_pow' hp]; exact h.symm⟩
+      exact ⟨n, h3, by rw [← card_two_pow hp]; exact h.symm⟩
   | C n q =>
     have hp : q.p = 2 := by simpa using hc
     exact absurd hp hs.2
@@ -147,64 +132,64 @@ theorem false_of_lieOrderFormula_360 {e : TauCeti.LieTypeIndex} (he : e.Valid)
     refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 2 right
     left
-    exact ⟨n, hs, Or.inl (by rw [← card_eq_two_pow' hp]; exact h.symm)⟩
+    exact ⟨n, hs, Or.inl (by rw [← card_two_pow hp]; exact h.symm)⟩
   | twistedD n q =>
     have hp : q.p = 2 := by simpa using hc
     refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 2 right
     left
-    exact ⟨n, hs, Or.inr (by rw [← card_eq_two_pow' hp]; exact h.symm)⟩
+    exact ⟨n, hs, Or.inr (by rw [← card_two_pow hp]; exact h.symm)⟩
   | E6 q =>
     have hp : q.p = 2 := by simpa using hc
     refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 6 right
     left
-    rw [← card_eq_two_pow' hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | E7 q =>
     have hp : q.p = 2 := by simpa using hc
     refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 8 right
     left
-    rw [← card_eq_two_pow' hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | E8 q =>
     have hp : q.p = 2 := by simpa using hc
     refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 9 right
     left
-    rw [← card_eq_two_pow' hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | F4 q =>
     have hp : q.p = 2 := by simpa using hc
     refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 5 right
     left
-    rw [← card_eq_two_pow' hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | G2 q =>
     have hp : q.p = 2 := by simpa using hc
     refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 3 right
     left
-    refine ⟨?_, by rw [← card_eq_two_pow' hp]; exact h.symm⟩
+    refine ⟨?_, by rw [← card_two_pow hp]; exact h.symm⟩
     by_contra hlt
     have h3 : 3 ≤ q.card := hs
-    rw [card_eq_two_pow' hp, (by have := q.exponent_pos; omega : q.exponent = 1)] at h3
+    rw [card_two_pow hp, (by have := q.exponent_pos; omega : q.exponent = 1)] at h3
     omega
   | twistedE6 q =>
     have hp : q.p = 2 := by simpa using hc
     refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 7 right
     left
-    rw [← card_eq_two_pow' hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | trialityD4 q =>
     have hp : q.p = 2 := by simpa using hc
     refine not_mem_evenOrders_360 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 4 right
     left
-    rw [← card_eq_two_pow' hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | suzuki k =>
     refine not_mem_evenOrders_360 (Or.inl ⟨2 * k + 1, by omega, ?_⟩)

@@ -4,26 +4,13 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoFrame
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
 public import CFSG.Quasithin.Background.Asc81cTenFourA
 public import CFSG.Quasithin.EmptyFaithful.S151bModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open CFSG.Quasithin Subgroup
-
-private theorem s16h_e3_CycTwo_map_conj_one {T : Type*} [Group T] (X : Subgroup T) :
-    X.map (MulAut.conj (1 : T)).toMonoidHom = X := by
-  ext x
-  simp [Subgroup.mem_map]
-
-private theorem s16h_e3_CycTwo_map_conj_map_conj {T : Type*} [Group T] (X : Subgroup T)
-    (x y : T) :
-    (X.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      X.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext t
-  simp [MulAut.conj_apply, mul_assoc]
 
 private theorem s16h_e3_CycTwo_relIndex_stabilizer_eq_two {T : Type*} [Group T]
     {X K : Subgroup (MulAut T)} {x₁ : MulAut T} (hx₁ : x₁ ∈ X)
@@ -43,15 +30,15 @@ private theorem s16h_e3_CycTwo_relIndex_stabilizer_eq_two {T : Type*} [Group T]
     fun b _ _ h => Subgroup.map_injective (MulAut.conj b).injective h
   rw [Subgroup.index_eq_two_iff]
   refine ⟨⟨x₁, hx₁⟩, fun b => xor_iff_iff_not.mpr ⟨fun hbg hb => ?_, fun hb => ?_⟩⟩
-  · rw [hmemA, Subgroup.coe_mul, ← s16h_e3_CycTwo_map_conj_map_conj] at hbg
+  · rw [hmemA, Subgroup.coe_mul, ← Subgroup.map_conj_map_conj] at hbg
     rw [hmemA] at hb
     exact hx₁K (hinj b K' K (hbg.trans hb.symm))
   · rw [hmemA] at hb
-    rw [hmemA, Subgroup.coe_mul, ← s16h_e3_CycTwo_map_conj_map_conj]
+    rw [hmemA, Subgroup.coe_mul, ← Subgroup.map_conj_map_conj]
     by_contra hne
     have h1 := huniq _ (X.mul_mem b.2 hx₁) _ b.2
-      (by rw [← s16h_e3_CycTwo_map_conj_map_conj]; exact hne) hb
-    rw [← s16h_e3_CycTwo_map_conj_map_conj] at h1
+      (by rw [← Subgroup.map_conj_map_conj]; exact hne) hb
+    rw [← Subgroup.map_conj_map_conj] at h1
     exact hx₁K (hinj b K' K h1)
 
 theorem s16h_e3_CycTwoFrameA_frame
@@ -70,7 +57,7 @@ theorem s16h_e3_CycTwoFrameA_frame
   have hs2S : S.ncard = 2 := hs2
   have hmemS : Lb ∈ S := by
     refine ⟨1, A.one_mem, ?_⟩
-    exact (s16h_e3_CycTwo_map_conj_one Lb).symm
+    exact (map_conj_one' Lb).symm
   obtain ⟨x, y, hxy, hSxy⟩ := Set.ncard_eq_two.1 hs2S
   rw [hSxy] at hmemS
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmemS
@@ -105,10 +92,10 @@ theorem s16h_e3_CycTwoFrameA_frame
       _ ≤ commSub (⊤ : Subgroup W) Lb ⊔ (commSub (⊤ : Subgroup W) Lb).map ψ.toMonoidHom := by
           refine iSup_le fun X => iSup_le fun hX => ?_
           rcases hX with ⟨g, hgA, rfl⟩
-          rw [← Asc81c.commSub_map_conj Lb g]
+          rw [← s15_Infra_commSub_top_map_conj Lb g]
           rcases hpairH g hgA with h | h
           · rw [h]; exact le_sup_left
-          · rw [h, ← hAB, Asc81c.commSub_map_conj Lb ψ]; exact le_sup_right
+          · rw [h, ← hAB, s15_Infra_commSub_top_map_conj Lb ψ]; exact le_sup_right
   have hfixU : commSub (⊤ : Subgroup W) Lb ≤
       fixV (Lb.map (MulAut.conj ψ⁻¹).toMonoidHom) :=
     commSub_eq_bot_iff.1 (hconc.2.1 ψ⁻¹ (A.inv_mem hψA) hψinv_notmemN).2
@@ -129,7 +116,7 @@ theorem s16h_e3_CycTwoFrameA_frame
     intro u hu hzu
     have hfixmem : u ∈ fixV Lb := by
       rw [hLb]
-      exact mem_fixV_zpowers_iff.2 hzu
+      exact Quasithin.mem_fixV_zpowers_iff_apply.2 hzu
     have hmem : u ∈ commSub (⊤ : Subgroup W) Lb ⊓ fixV Lb := ⟨hu, hfixmem⟩
     rw [hZ] at hmem
     simpa using hmem

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwoOddFourGroups
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -54,7 +55,7 @@ theorem card_le_four_of_elementaryAbelian
     rw [Subgroup.coe_pow, Subgroup.coe_one, ← hw]
     have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := B) (w : PGL2 K) w.2
     simpa using this
-  have hC := pgl2_kleinFour_centralizer_eq_self K hodd _ (isKleinFour_of_card_eq_four hcard hsq)
+  have hC := pgl2_kleinFour_centralizer_eq_self K hodd _ (isKleinFour_of_card_four_sq hcard hsq)
   have hle : B ≤ W.map B.subtype := by
     rw [← hC]
     intro b hb

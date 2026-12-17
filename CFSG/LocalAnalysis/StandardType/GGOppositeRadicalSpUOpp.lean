@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUStd
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalOpp
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupOddBilinear
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -132,11 +133,6 @@ theorem adj_transpose_mul (g : Matrix.SpecialLinearGroup (Fin n ⊕ Fin n) K) :
 section CharTwo
 
 variable [CharP K 2]
-
-theorem neg_one_matrix {ι : Type*} [Fintype ι] [DecidableEq ι] :
-    (-1 : Matrix ι ι K) = 1 := by
-  ext a b
-  rw [Matrix.neg_apply, CharTwo.neg_eq]
 
 variable (n K) in
 theorem spJ_transpose : (spJ n K)ᵀ = spJ n K := by

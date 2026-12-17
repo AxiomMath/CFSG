@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S19CData
 public import CFSG.ClassicalInvolution.AschTight.S19CMir
 public import CFSG.ClassicalInvolution.AschTight.S19CFix
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,11 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {K : Subgroup G} {z : G} {S : Sylow 2 G} {W L : Subgroup G} {t : G} {V : Subgroup G}
-
-omit [Finite G] [IsSimpleGroup G] in
-theorem mul_comm_of_conj_eq {a x : G} (h : a * x * a⁻¹ = x) : x * a = a * x := by
-  calc x * a = a * x * a⁻¹ * a := by rw [h]
-    _ = a * x := by group
 
 omit [Finite G] [IsSimpleGroup G] in
 theorem exists_eq_conj_of_mem_conjSub {U : Subgroup G} {c y : G} (hy : y ∈ conjSub c U) :
@@ -36,7 +32,7 @@ theorem exists_conj_eq_t (hd : Sec19DataT p f K z S W L t V) {a : G}
   have hΩ := hypOmegaMod_of_tightD ht
   have hWc := S1911.comm_of_mem hd0
   have haN : a ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight ht.toTightBranch]
+    rw [S19R.TightStdDelta.normEq ht.toTightBranch]
     exact hd.hSz haS
   have haW : a ∈ Subgroup.normalizer (W : Set G) := S19B.le_normalizer_W hd haS
   have hconjKW : ∀ x ∈ K ⊓ W, a * x * a⁻¹ ∈ K ⊓ W := fun x hx =>

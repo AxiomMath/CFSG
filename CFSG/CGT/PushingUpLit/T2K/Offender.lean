@@ -90,7 +90,7 @@ theorem offender_of_isOffG (h : NatBlock L n) (hLM : L ≤ M)
     hsub hnat hcomm
   obtain ⟨hAN, hAL, hcard, -, hrel⟩ := hres
   have hW : commOn hVe L = (⁅L, V⁆ : Subgroup G).subgroupOf V := commOn_eq hVe hLV
-  have hAst : autOn A V ≤ stabSub (commOn hVe L) := hAN.trans (normalizer_commV_le_stabSub _)
+  have hAst : autOn A V ≤ stabSub (commOn hVe L) := hAN.trans (Quasithin.d321p_normalizer_le_stabSub_commV _)
   have hAL' : autSub (autOn A V) (commOn hVe L) ≤ autSub (autOn L V) (commOn hVe L) := hAL
   have hcard' : Nat.card ↥(autSub (autOn A V) (commOn hVe L)) = 2 ^ n := hcard
   have hrel' : (fixV (autOn A V)).relIndex (commOn hVe L) =
@@ -120,7 +120,7 @@ theorem offender_of_isOffG (h : NatBlock L n) (hLM : L ≤ M)
         ((conjAct V ⟨a, hAN' ha⟩ : MulAut ↥V) ⟨v, hv⟩ : ↥V) := h2
     rw [← hl] at h3
     have h4 := congrArg (fun x : ↥V => (x : G)) h3
-    simp only [conjAct_apply'] at h4
+    simp only [AutOn.coe_conjAct_apply] at h4
     exact h4.symm
 
 theorem offender (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.normalizer (L : Set G))

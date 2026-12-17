@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29JBL1
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29C5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
 
 public section
 
@@ -18,7 +20,7 @@ variable {G : Type} [Group G] [Finite G] {x y : G} {K A B Q D J R : Subgroup G}
 
 theorem exists_R_L (L : Subgroup G) (hQ : IsPGroup 2 ↥Q) :
     ∃ R : Subgroup G, IsSylowOf 2 R (Jss y L ⊔ Q ⊔ zpowers y) ∧ Q ≤ R :=
-  S3Theta52.exists_isSylowOf_ge (le_sup_right.trans le_sup_left) hQ
+  RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_sup_right.trans le_sup_left) hQ
 
 theorem Jss_L1_sup_le_centralizer (h : Ctx29w G x K A B Q y y D J) :
     Jss y (L1 K y) ⊔ Q ⊔ zpowers y ≤ centralizer ({y} : Set G) :=
@@ -49,7 +51,7 @@ theorem part_a_L1 (h : Ctx29w G x K A B Q y y D J)
     S3Sec29Cw.mem_normalizer_K h hr.2 (Subgroup.mem_centralizer_singleton_iff.1 (hRy hr.1))
   have hPLc : R ⊓ centralizer ({x} : Set G) ≤ cSec (Ly29 K y) := fun r hr =>
     mem_cSec_Ly_of_L1 (S3Ctx29Layer.mem_normalizer_pLayerOf_of_mem_normalizer
-      (S3Ctx29Layer.mem_normalizer_inf_centralizer (hPM hr)
+      (fiveCyc_mem_normalizer_inf (hPM hr)
         (Subgroup.mem_centralizer_singleton_iff.1 (hRy hr.1))))
       (Jss_L1_sup_le_cSec h (hR.le hr.1))
   have hPL : S3Sec29C.FixesLayer x K y (R ⊓ centralizer ({x} : Set G)) :=

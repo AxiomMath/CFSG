@@ -151,7 +151,7 @@ theorem pairRunP_succ (G : Mats) (P qp n c i j t : Nat) :
           (strictB (Nat.succ j) fun j' => strictB (Nat.succ t) fun t' => pairRunP G P qp n c i j' t')
           (Nat.blt (Nat.succ j) n))
         (Nat.beq (fld qp 7 t + gRank G (pairP G P i j)) 112) := rfl
-  rw [e, strictB_eq, strictB_eq, strictB_eq, strictB_eq]
+  rw [e, J4NPV.vj_strictB_eq, J4NPV.vj_strictB_eq, J4NPV.vj_strictB_eq, J4NPV.vj_strictB_eq]
   by_cases h : j + 1 < n
   · have hb : Nat.blt (Nat.succ j) n = true := by
       rw [Nat.blt_eq]
@@ -208,7 +208,7 @@ theorem pairsOKP_spec {G : Mats} {D : CRec} {t0 cnt : Nat} (h : pairsOKP G D t0 
   dsimp only at h
   rw [Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨hm, hle⟩, hr⟩ := h
-  rw [strictB_eq, strictB_eq, strictB_eq, strictB_eq] at hr
+  rw [J4NPV.vj_strictB_eq, J4NPV.vj_strictB_eq, J4NPV.vj_strictB_eq, J4NPV.vj_strictB_eq] at hr
   refine ⟨hm, ?_⟩
   generalize 2 ^ (treeWv D.k).length = n at hle hr ⊢
   have hle' := Nat.le_of_ble_eq_true hle

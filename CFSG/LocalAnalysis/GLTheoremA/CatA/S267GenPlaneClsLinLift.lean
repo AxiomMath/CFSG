@@ -121,7 +121,7 @@ theorem exists_smul_of_fix_specialFactor {p : ℕ} (hpk : (p : K) ≠ 0) {A : GL
   have hsq := squarefree_minpoly_glA hpk hA
   have hperf : ⁅specialFactor A h, specialFactor A h⁆ = specialFactor A h := by
     have := (isQuasisimple_specialFactor hsq hh hgood).1
-    exact CFSG.GroupTheory.commutator_eq_self_of_isPerfect_subgroup
+    exact Subgroup.commutator_eq_self
   have hm : 2 ≤ finrank (AdjoinRoot h) (primaryComponent (glA A : Module.End K (Fin n → K)) h) := by
     rcases hgood with h3 | ⟨h2, -⟩
     · exact le_trans (by norm_num) h3

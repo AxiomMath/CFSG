@@ -86,7 +86,7 @@ theorem IsDecP.relIndex_uHi_mul (S : Setting146 G T M) {PQ : Subgroup G} (hred :
   have hU₁ : uHi T M H H₁ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure (h.le₁.trans h.le)
   have hU₂ : uHi T M H H₂ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure (h.le₂.trans h.le)
   have hc : ∀ x ∈ uHi T M H H₁, ∀ y ∈ uHi T M H H₂, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm hUab (hU₁ hx) (hU₂ hy)
+    StandardType.a8nr_comm_of_mem hUab (hU₁ hx) (hU₂ hy)
   obtain ⟨hprod, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (uHi T M H H₁)
     (uHi T M H H₂) hc
   rw [h.dir_inf] at hprod
@@ -120,7 +120,7 @@ theorem IsDecP.relIndex_uHi_eq (S : Setting146 G T M) {PQ : Subgroup G} (hred : 
   have hZpos : 0 < Nat.card (quasithinOmegaOneCenter T) := by rw [S.card_Z]; norm_num
   have hcard : Nat.card (uHi T M H H₁) = Nat.card (uHi T M H H₂) := by
     rw [← h.conjSub_uHi hred]
-    exact (CosetGeom.card_conjSub t _).symm
+    exact (Loc442Q.card_conjSub_eq t _).symm
   have e1 := Subgroup.relIndex_mul_card (quasithinOmegaOneCenter T) (uHi T M H H₁)
   rw [inf_eq_left.mpr (Z_le_uHi T M H H₁)] at e1
   have e2 := Subgroup.relIndex_mul_card (quasithinOmegaOneCenter T) (uHi T M H H₂)
@@ -157,7 +157,7 @@ theorem IsDecP.prime_lt_card_Wsub (S : Setting146 G T M) {PQ : Subgroup G} (hred
     have h1 : φ (a ^ p) = 1 := by rw [map_pow, ha]; exact DihedralGroup.r_one_pow_n
     simpa using (hker _).mp h1
   have hαinv : conjSub (a : G) (uHi T M H H₁) = uHi T M H H₁ :=
-    conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ a.2))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ a.2))
   have hαW : ∀ w ∈ Wsub h91 (uHi T M H H₁),
       rhoH h91 ⟨(a : G), haH⟩ w ∈ Wsub h91 (uHi T M H H₁) :=
     fun w hw => rhoH_mem_Wsub h91 ⟨(a : G), haH⟩ hi₁ hαinv hw

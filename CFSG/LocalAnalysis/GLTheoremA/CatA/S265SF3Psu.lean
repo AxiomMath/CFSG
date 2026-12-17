@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04LUPSU
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04LUGen
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem psu_core_of_ne {ℓ f : ℕ} {K : Type} [Field K] [Finite K] (h : Unitar
     isSimpleGroup_of_mulEquiv (MonoidHom.ofInjective hinj), ?_, ?_,
     fun g hg z hz => psu_normalizes h hn hp hp2 hσ g ((mem_fixSub_iff _ _).1 hg) z hz⟩
   · push Not at hnc
-    exact nonabelian_of_mulEquiv (MonoidHom.ofInjective hinj) hnc
+    exact nonab_of_mulEquiv (MonoidHom.ofInjective hinj) hnc
   · have hx : orderOf (⟨primeSubfieldPSU h hp hp2 hσ n x₀, MonoidHom.mem_range.2 ⟨x₀, rfl⟩⟩ :
         (primeSubfieldPSU h hp hp2 hσ n).range) = p := by
       rw [Subgroup.orderOf_mk, orderOf_injective _ hinj x₀, hx₀]

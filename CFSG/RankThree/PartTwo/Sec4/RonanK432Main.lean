@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432AutDescent
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Real
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transfer
 public import CFSG.RankThree.PartTwo.Sec4.Item423ResProof432
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,17 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.KFacts (centerDescend)
-
-theorem center_eq_bot_of_isQuasisimple_quot {L : Type} [Group L] (hq : IsQuasisimple L) :
-    Subgroup.center (L ⧸ Subgroup.center L) = ⊥ := by
-  have hs : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2.1
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center (L ⧸ Subgroup.center L)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    apply hab
-    have : a ∈ Subgroup.center (L ⧸ Subgroup.center L) := by rw [h]; trivial
-    exact ((Subgroup.mem_center_iff.mp this) b).symm
 
 noncomputable def mulEquivQuotCenterOfEqBot {L : Type} [Group L] (h : Subgroup.center L = ⊥) :
     L ≃* (L ⧸ Subgroup.center L) :=
@@ -34,16 +24,16 @@ theorem k432InnerThree_of_goodRow
   intro L _ _ hq hS h3 σ hσ3 hσ1 hwc
   have : Group.IsPerfect L := hq.1
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2.1
-  have hZS := center_eq_bot_of_isQuasisimple_quot hq
+  have hZS := EvenSporadicStandard.Induction.fi24out_center_bot hq
   obtain ⟨hlist, houter⟩ := hrow L hq hS
-  have hinj : Function.Injective (centerDescend L) := Res423Five.centerDescend_injective
+  have hinj : Function.Injective (centerDescend L) := HardMathSupport.Dickson.Sec6.I923.centerDescend_injective_of_perfect
   have hρσ3 : centerDescend L σ ^ 3 = 1 := by rw [← map_pow, hσ3, map_one]
   have hρσ1 : centerDescend L σ ≠ 1 := fun h => hσ1 (hinj (by rw [h, map_one]))
   have hwc' : AutWeaklyClosed (centerDescend L σ) := autWeaklyClosed_descend hwc
   by_cases hin : centerDescend L σ ∈
       (MulAut.conj : (L ⧸ Subgroup.center L) →* MulAut (L ⧸ Subgroup.center L)).range
   · obtain ⟨bb, hbb⟩ := hin
-    have hcinj := conj_injective_of_center_eq_bot hZS
+    have hcinj := conj_inj_of_center_bot hZS
     have hbb3 : bb ^ 3 = 1 := by
       apply hcinj
       rw [map_pow, hbb, hρσ3, map_one]

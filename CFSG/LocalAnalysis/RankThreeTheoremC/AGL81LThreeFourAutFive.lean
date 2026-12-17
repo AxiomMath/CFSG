@@ -32,7 +32,7 @@ theorem hhMinimal_commutator_le_centralizer {p : ℕ} [Fact p.Prime] (h : HHMini
     (hQ : IsPGroup p Q) : ⁅Q, Q⁆ ≤ centralizer (B : Set K) := by
   have hRQ : ⁅Q, Q⁆ ≤ Q := Subgroup.commutator_le_self Q
   have hBR : B ≤ normalizer ((⁅Q, Q⁆ : Subgroup K) : Set K) :=
-    GorensteinWalter.le_normalizer_commutator_of_le_normalizer B Q Q h.normalizes h.normalizes
+    normalizes_commutator_pair B Q Q h.normalizes h.normalizes
   have : Group.IsNilpotent ↥Q := hQ.isNilpotent
   have : Group.IsSolvable ↥Q := inferInstance
   have : Nontrivial ↥Q := (Subgroup.nontrivial_iff_ne_bot Q).mpr (hhMinimal_ne_bot h)

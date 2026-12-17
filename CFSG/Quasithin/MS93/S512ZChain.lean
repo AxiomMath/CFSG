@@ -95,19 +95,19 @@ theorem case56_of_mem_lamSel (h : PUHyp M T L) {q : ℕ}
   obtain ⟨y, hy, hyeq⟩ := S5B.exists_mem_stab_of_mem_lamSel hmem
   have hyα : y • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 hy
   have hd2 : (puAmalgam h.le).treeGraph.dist (g₀ • baseA (puAmalgam h.le)) (baseA _) = 2 := by
-    have := dist_smul _ g₀ (baseA (puAmalgam h.le)) δ
+    have := PU.dist_smul _ g₀ (baseA (puAmalgam h.le)) δ
     rw [hg₀δ, hdδ] at this
     exact this
   have e1 : y • baseB (puAmalgam h.le) = geo _ (g₀ • baseA (puAmalgam h.le)) (baseA _) 1 := by
     refine eq_geo_one _ ?_ ?_
     · rw [hyeq]
       exact (adj_smul _ y _ _).2 hβδ₀.symm
-    · have := dist_smul _ y (baseB (puAmalgam h.le)) (baseA _)
+    · have := PU.dist_smul _ y (baseB (puAmalgam h.le)) (baseA _)
       rw [hyα, dist_eq_one_of_adj _ (adj_baseA_baseB _).symm] at this
       rw [this, hd2]
   have e2 : g₀ • baseB (puAmalgam h.le) = geo _ (g₀ • baseA (puAmalgam h.le)) (baseA _) 1 := by
     refine eq_geo_one _ ((adj_smul _ g₀ _ _).2 (adj_baseA_baseB _)) ?_
-    have := dist_smul _ g₀ (baseB (puAmalgam h.le)) δ
+    have := PU.dist_smul _ g₀ (baseB (puAmalgam h.le)) δ
     rw [hg₀δ, dist_eq_one_of_adj _ hβδ] at this
     rw [this, hd2]
   have hyβ : y • baseB (puAmalgam h.le) = g₀ • baseB _ := e1.trans e2.symm
@@ -266,7 +266,7 @@ theorem exists_step57 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54) (h5
     rwa [dist_eq_one_of_adj _ (adj_baseA_baseB _), dist_eq_one_of_adj _ hβδ''] at this
   have hdμα : (puAmalgam h.le).treeGraph.dist (baseA _) (y' • δ'') =
       (puAmalgam h.le).treeGraph.dist (baseA _) δ'' := by
-    have := dist_smul _ y' (baseA (puAmalgam h.le)) δ''
+    have := PU.dist_smul _ y' (baseA (puAmalgam h.le)) δ''
     rwa [hy'α] at this
   have hge : 4 ≤ (puAmalgam h.le).treeGraph.dist (y' • δ'')
       (geo _ (baseA (puAmalgam h.le)) (g • y) 2) := by
@@ -286,7 +286,7 @@ theorem exists_step57 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54) (h5
     apply eq_geo_of_dist _ (by rw [SimpleGraph.dist_comm]; exact hdμ2)
     rw [SimpleGraph.dist_comm, hdμ2, hdm, hd4']
   have hlg : Large h k (y' • δ'') (baseA _) := by
-    have hδ''M : IsMVtx _ δ'' := (isMVtx_iff_of_adj _ hβδ''.symm).2 (not_isMVtx_baseB _)
+    have hδ''M : IsMVtx _ δ'' := (isMVtx_iff_of_adj _ hβδ''.symm).2 (PU.not_isMVtx_baseB _)
     have h1 := large_of_lt_relIndex_bSub h32 h hb hδ''M (by omega) hlt
     have h2 := (large_smul h y' δ'' (baseA _)).2 h1
     rwa [hy'α] at h2
@@ -308,7 +308,7 @@ theorem exists_start (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54) (h55
     (hlt : 2 ^ k < (S5.bSub h.le L (baseA _)).relIndex (S5.uSub h.le L δ'')) :
     ∃ x y z w, S5B.ChainInvSel h (2 ^ k) a S x y z w ∧ GoodInv h k x y z w := by
   obtain ⟨α₀', hc₀, -⟩ := exists_isCritical_geo _ h.hyp20 h.critDist_pos
-    (isMVtx_baseA (puAmalgam h.le)) (adj_baseA_baseB _)
+    (PU.isMVtx_baseA (puAmalgam h.le)) (adj_baseA_baseB _)
   obtain ⟨μ₀, hcμ₀, hgμ₀, hμ₀, hLμ₀⟩ :=
     exists_step57 h32 hX2 h52 h54 h55 h hmin hb4 hd h56S hβδ'' hlt hc₀
   by_cases hJ : S5.jOff h.le L (2 ^ k) μ₀ (geo _ μ₀ (geo _ (baseA (puAmalgam h.le)) α₀' 2) 1) =
@@ -351,10 +351,10 @@ theorem exists_lamSel_crit_of_hP (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h55
     obtain ⟨y, hy, rfl⟩ := S5B.exists_mem_stab_of_mem_lamSel hμ
     have hyα : y • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 hy
     have hμM : IsMVtx _ (y • geo _ (baseA (puAmalgam h.le)) α' 2) :=
-      (isMVtx_smul _ y _).2 (isMVtx_geo_two _ h.hyp20 hb0 hc)
+      (PU.isMVtx_smul _ y _).2 (isMVtx_geo_two _ h.hyp20 hb0 hc)
     have hdμ : (puAmalgam h.le).treeGraph.dist (baseA _)
         (y • geo _ (baseA (puAmalgam h.le)) α' 2) = 2 := by
-      have := dist_smul _ y (baseA (puAmalgam h.le)) (geo _ (baseA (puAmalgam h.le)) α' 2)
+      have := PU.dist_smul _ y (baseA (puAmalgam h.le)) (geo _ (baseA (puAmalgam h.le)) α' 2)
       rw [hyα] at this
       rw [this, hdm]
     have htri := dist_triangle _ (y • geo _ (baseA (puAmalgam h.le)) α' 2) (baseA _)
@@ -439,7 +439,7 @@ theorem false_of_chain (hn : S5B.S512Nat) (h310m : S310m) (h : PUHyp M T L) (hmi
     rw [hinv₄.2.1] at hmem
     obtain ⟨y, hy, hyc⟩ := S5B.exists_mem_stab_of_mem_lamAt h hmem
     apply hi (g * y * g⁻¹)
-    · rw [hgeo4, stab_smul]
+    · rw [hgeo4, PU.stab_smul]
       exact ⟨y, hy, by simp⟩
     · rw [← hg1, mul_smul, mul_smul, inv_smul_smul, ← hyc]
 

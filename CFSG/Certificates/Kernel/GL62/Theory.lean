@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4GL62Defs
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -39,14 +42,9 @@ theorem blockMat_mulVec (A X : Matrix (Fin 3) (Fin 3) (ZMod 2)) (x : Fin 6 → Z
 
 theorem ext6 {M N : Matrix (Fin 6) (Fin 6) (ZMod 2)}
     (h : ∀ v w : Fin 3 → ZMod 2, M *ᵥ Fin.append v w = N *ᵥ Fin.append v w) : M = N :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← append_fst_snd x]
+  Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← append_fst_snd x]
     exact h _ _)
-
-theorem ext3 {A B : Matrix (Fin 3) (Fin 3) (ZMod 2)} (h : ∀ v, A *ᵥ v = B *ᵥ v) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
-    exact h v)
 
 theorem blockMat_mul (A X B Y : Matrix (Fin 3) (Fin 3) (ZMod 2)) :
     blockMat A X * blockMat B Y = blockMat (A * B) (A * Y + X * B) := by
@@ -69,7 +67,7 @@ theorem blockMat_inj {A X B Y : Matrix (Fin 3) (Fin 3) (ZMod 2)}
     rw [blockMat_mulVec, blockMat_mulVec, fst_append, snd_append] at e
     have e2 := congrArg fst e
     rwa [fst_append, fst_append] at e2
-  refine ⟨ext3 fun v => ?_, ext3 fun w => ?_⟩
+  refine ⟨matrix_ext fun v => ?_, matrix_ext fun w => ?_⟩
   · simpa only [Matrix.mulVec_zero, add_zero] using h1 v 0
   · simpa only [Matrix.mulVec_zero, zero_add] using h1 0 w
 
@@ -159,17 +157,9 @@ theorem centralizer_z0 {g : GL (Fin 6) (ZMod 2)} :
   · rintro ⟨A, X, rfl⟩
     exact blockGL_mul_z0 A X
 
-theorem card_GL32 : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_three]
-  norm_num
-
 theorem card_GL62 : Nat.card (GL (Fin 6) (ZMod 2)) = 20158709760 := by
   rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_six]
   norm_num
-
-theorem card_mat3 : Nat.card (Matrix (Fin 3) (Fin 3) (ZMod 2)) = 512 := by
-  change Nat.card (Fin 3 → Fin 3 → ZMod 2) = 512
-  simp
 
 theorem card_centralizer_z0 :
     Nat.card (Subgroup.centralizer {z₀} : Subgroup (GL (Fin 6) (ZMod 2))) = 86016 := by
@@ -188,7 +178,7 @@ theorem card_centralizer_z0 :
         (Subgroup.mem_centralizer_iff.1 hg z₀ (Set.mem_singleton z₀)).symm
       obtain ⟨A, X, rfl⟩ := centralizer_z0.1 hc
       exact ⟨(A, X), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective φ hφ), Nat.card_prod, card_GL32, card_mat3]
+  rw [← Nat.card_congr (Equiv.ofBijective φ hφ), Nat.card_prod, card_gl32, card_M3]
 
 theorem ncard_conj_mul (K : Subgroup (GL (Fin 6) (ZMod 2))) (y : GL (Fin 6) (ZMod 2)) :
     {d | ∃ c ∈ K, d = c * y * c⁻¹}.ncard * {c | c ∈ K ∧ c * y = y * c}.ncard = Nat.card K := by
@@ -320,7 +310,7 @@ theorem card_B₀ : Nat.card B₀ = 336 := by
   have h : Nat.card B₀ = Nat.card (Set.range ψ) := by
     rw [← hset]
     rfl
-  rw [h, Nat.card_range_of_injective hψ, Nat.card_prod, card_GL32, Nat.card_eq_fintype_card,
+  rw [h, Nat.card_range_of_injective hψ, Nat.card_prod, card_gl32, Nat.card_eq_fintype_card,
     Fintype.card_bool]
 
 @[expose] def orb (y : GL (Fin 6) (ZMod 2)) : Set (GL (Fin 6) (ZMod 2)) :=

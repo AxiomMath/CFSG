@@ -148,27 +148,22 @@ theorem rParam_le_rParam_zSat {Q V : Subgroup G} (hV : IsElemAbelian 2 V) (hVQ :
   have h1 := rParam_le_mQuot (inf_le_right : U ⊓ conjSubgroup V (n : G) ≤ conjSubgroup V (n : G)) hC
   rw [rParam_conj] at h1
   refine h1.trans (Nat.cast_le.2 ?_)
-  exact mQuot_inf_le_of_le (isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) _)
-    (B2F.isPGroup_of_isElemAbelian (isElemAbelian_zSat hV hVQ hVC)) (conjSubgroup_le_zSat n.2)
+  exact mQuot_inf_le_of_le (isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) _)
+    (G92.isPGroup_two_of_elem (isElemAbelian_zSat hV hVQ hVC)) (conjSubgroup_le_zSat n.2)
 
 end Param
 
 section Sat
 
 omit [Finite G] in
-theorem le_centralizer_self_of_isElemAbelian (hV : IsElemAbelian 2 V) :
-    V ≤ Subgroup.centralizer (V : Set G) := fun _v hv =>
-  Subgroup.mem_centralizer_iff.2 fun _w hw => B2F.isElemAbelian_comm hV hw hv
-
-omit [Finite G] in
 theorem le_inf_centralizer (hV : IsElemAbelian 2 V) (hT : E3.HypE322 T V) :
     V ≤ T ⊓ Subgroup.centralizer (V : Set G) :=
-  le_inf hT.le (le_centralizer_self_of_isElemAbelian hV)
+  le_inf hT.le (ComponentClassification.AS81.SZ.le_centralizer_of_elemAbelian hV)
 
 omit [Finite G] in
 theorem le_centralizer_inf (_hV : IsElemAbelian 2 V) :
     V ≤ Subgroup.centralizer ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-  le_centralizer_iff_comm.1 inf_le_right
+  Subgroup.le_centralizer_iff.1 inf_le_right
 
 omit [Finite G] in
 theorem inf_centralizer_zSat (hV : IsElemAbelian 2 V) (_hT : E3.HypE322 T V) :
@@ -177,7 +172,7 @@ theorem inf_centralizer_zSat (hV : IsElemAbelian 2 V) (_hT : E3.HypE322 T V) :
       T ⊓ Subgroup.centralizer (V : Set G) := by
   refine le_antisymm (inf_le_inf_left _ (Subgroup.centralizer_le (le_zSat _ _)))
     (le_inf inf_le_left ?_)
-  exact le_centralizer_iff_comm.1 (zSat_le_centralizer (le_centralizer_inf hV))
+  exact Subgroup.le_centralizer_iff.1 (zSat_le_centralizer (le_centralizer_inf hV))
 
 omit [Finite G] in
 theorem hypE322_zSat (hV : IsElemAbelian 2 V) (hT : E3.HypE322 T V) :
@@ -185,8 +180,8 @@ theorem hypE322_zSat (hV : IsElemAbelian 2 V) (hT : E3.HypE322 T V) :
   sylow := hT.sylow
   le := (zSat_le_self (le_inf_centralizer hV hT)).trans inf_le_left
   normal :=
-    (B2F.le_normalizer_inf Subgroup.le_normalizer
-      (B2F.le_normalizer_centralizer hT.normal)).trans
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (B6.le_normalizer_centralizer hT.normal)).trans
       (normalizer_le_normalizer_zSat _ _)
 
 theorem normalizer_zSat_le (hV : IsElemAbelian 2 V) (hV1 : V ≠ ⊥) (hT : E3.HypE322 T V)
@@ -195,13 +190,13 @@ theorem normalizer_zSat_le (hV : IsElemAbelian 2 V) (hV1 : V ≠ ⊥) (hT : E3.H
     Subgroup.normalizer
         (zSat (T ⊓ Subgroup.centralizer (V : Set G)) V : Set G) ≤ M := by
   have hZ2 : IsPGroup 2 (zSat (T ⊓ Subgroup.centralizer (V : Set G)) V) :=
-    B2F.isPGroup_of_isElemAbelian
+    G92.isPGroup_two_of_elem
       (isElemAbelian_zSat hV (le_inf_centralizer hV hT) (le_centralizer_inf hV))
   have hZ1 : zSat (T ⊓ Subgroup.centralizer (V : Set G)) V ≠ ⊥ := fun h =>
     hV1 (le_bot_iff.1 ((le_zSat _ V).trans h.le))
   have hloc : IsTwoLocal (Subgroup.normalizer
       (zSat (T ⊓ Subgroup.centralizer (V : Set G)) V : Set G)) := ⟨_, hZ1, hZ2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hMM' : M' = M := hM.2 M' ⟨hM', (normalizer_le_normalizer_zSat _ V).trans hle⟩
   rw [← hMM']
   exact hle
@@ -216,10 +211,10 @@ theorem wClos_zSat_le (hV : IsElemAbelian 2 V) (hT : E3.HypE322 T V) {j : ℕ}
       T ⊓ Subgroup.centralizer (V : Set G) := by
   set Q := T ⊓ Subgroup.centralizer (V : Set G) with hQ
   have hw0 : 0 < wParam T V := lt_of_le_of_lt zero_le hjw
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hZ : IsElemAbelian 2 (zSat Q V) :=
     isElemAbelian_zSat hV (le_inf_centralizer hV hT) (le_centralizer_inf hV)
-  have hZ2 : IsPGroup 2 (zSat Q V) := B2F.isPGroup_of_isElemAbelian hZ
+  have hZ2 : IsPGroup 2 (zSat Q V) := G92.isPGroup_two_of_elem hZ
   refine wClos_le_of_forall fun A hA => ?_
   obtain ⟨hAT, g, hAg, hmg⟩ := hA
   refine le_inf hAT ?_

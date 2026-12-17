@@ -46,33 +46,26 @@ public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate1020
 public import Certificates.Certificate1022
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
 public import Certificates.Certificate3022
 public import Certificates.Certificate3023
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3044
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -80,7 +73,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -89,22 +81,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3122
@@ -137,22 +120,17 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Shared.Monster.B.TwoA.Amalgam.NativeChain
 
 public noncomputable section
 
@@ -546,15 +524,15 @@ theorem exists_eq_clabelS_mul_of_rank_2158
   refine ⟨cvMul cv0 g⁻¹, cvMul u₃ g⁻¹, ?_, ?_⟩
   · rw [dist_cvMul]
     exact mem_sphereDistThree.1 hu₃
-  · rw [clabelS_cvMul, clabelS_cvMul, inv_inv, ← hg, coe_cV0]
+  · rw [Amalgam.clabelS_cvMul, Amalgam.clabelS_cvMul, inv_inv, ← hg, coe_cV0]
     group
 
 theorem not_swap_of_rank_2158
     {p q : CVert} (hpq : cgraph.dist p q = 3)
     (hr : rankS (clabelS p * clabelS q) = 2158)
     (h1 : clabelS cv0 * clabelS p * clabelS cv0 = clabelS q) : False := by
-  have hpp : clabelS p * clabelS p = 1 := clabelS_mul_self' p
-  have hqq : clabelS q * clabelS q = 1 := clabelS_mul_self' q
+  have hpp : clabelS p * clabelS p = 1 := HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS p
+  have hqq : clabelS q * clabelS q = 1 := HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS q
   have hcomm : Commute (clabelS p) (clabelS q) :=
     ((labelsInput_of_ambient ambientRootOrbitsHyp) p q hpq).2.2.2.symm
   have hsq : (clabelS cv0 * clabelS p) ^ 2 = clabelS p * clabelS q := by
@@ -564,7 +542,7 @@ theorem not_swap_of_rank_2158
       _ = clabelS q * clabelS p := by rw [h1]
   have hy1 : clabelS p * clabelS q ≠ 1 := by
     intro h
-    have hpq' : p = q := clabelS_injective (eq_inv_of_mul_eq_one_left h |>.trans
+    have hpq' : p = q := Existence.clabelS_injective (eq_inv_of_mul_eq_one_left h |>.trans
       (inv_eq_of_mul_eq_one_right hqq))
     rw [hpq', SimpleGraph.dist_self] at hpq
     exact absurd hpq (by decide)
@@ -598,8 +576,8 @@ theorem position_of_rank_2158
     rintro rfl
     rw [SimpleGraph.dist_self] at hpq
     exact absurd hpq (by decide)
-  have hne : clabelS p ≠ clabelS q := fun h => hpqne (clabelS_injective h)
-  have hcc : clabelS cv0 * clabelS cv0 = 1 := clabelS_mul_self' cv0
+  have hne : clabelS p ≠ clabelS q := fun h => hpqne (Existence.clabelS_injective h)
+  have hcc : clabelS cv0 * clabelS cv0 = 1 := HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS cv0
   have hcinv : (clabelS cv0)⁻¹ = clabelS cv0 := inv_eq_of_mul_eq_one_right hcc
   rcases (image_conj_pair_eq_iff hne).1 ((hCiff _).1 hcC) with ⟨h1, h2⟩ | ⟨h1, -⟩
   · rw [hcinv] at h1 h2
@@ -671,9 +649,6 @@ theorem right_ne_one_of_rank_2158
     rw [e, map_mul, SemidirectProduct.mul_right, right_clabelS_of_adj hρ haq, mul_one]
     exact right_clabelS_of_dist_three hρ hdp
 
-theorem cV0_mul_self_vStab :
-    cV0 * cV0 = 1 := (orderOf_two_iff.1 orderOf_cV0).1
-
 theorem not_mem_commutator_of_rank_2158
     {y : vStab cv0} (hy2 : y * y = 1)
     (hr : rkH y = 2158 ∨ rkH (cV0 * y) = 2158) : y ∉ commutator (vStab cv0) := by
@@ -685,7 +660,7 @@ theorem not_mem_commutator_of_rank_2158
   · have hcy2 : cV0 * y * (cV0 * y) = 1 := by
       calc cV0 * y * (cV0 * y) = cV0 * (y * cV0) * y := by group
         _ = cV0 * (cV0 * y) * y := by rw [← commute_cV0 y]
-        _ = 1 := by rw [← mul_assoc, cV0_mul_self_vStab, one_mul, hy2]
+        _ = 1 := by rw [← mul_assoc, CFSG.Monster.B.GSide.cV0_mul_self, one_mul, hy2]
     apply right_ne_one_of_rank_2158 hρ hcy2 hr
     rw [map_mul, SemidirectProduct.mul_right, right_cV0 hρ, h1, one_mul]
 
@@ -729,7 +704,7 @@ theorem false_of_mixed_rank_2158
     intro f hf
     have hfN : f ∈ Subgroup.centralizer {(cV0 : Shat)} ⊓ C :=
       (Subgroup.commutator_le.2 fun a ha b hb => hcomm a (hRC ha) b (hRC hb)) hf
-    have hfR : f ∈ R := commutator_self_le R hf
+    have hfR : f ∈ R := Subgroup.commutator_le_self R hf
     rw [hRv] at hfR
     refine ⟨?_, hfR.1⟩
     rw [← centralizer_cV0]
@@ -752,7 +727,7 @@ theorem h2C_rank_1860
     exact ((commute_clabelS_iff_mem cv0 _).2 y.2).symm
   by_cases h0 : cv0 = u
   · subst h0
-    rw [hu, coe_cV0, clabelS_mul_self', rankS_one] at hc
+    rw [hu, coe_cV0, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, rankS_one] at hc
     rw [hu] at hr
     omega
   have hdiam := (diameter_three_rank_five_of_ambient ambientRootOrbitsHyp).1
@@ -793,11 +768,11 @@ theorem h2C_rank_2158
     ((labelsInput_of_ambient ambientRootOrbitsHyp) p q hpq).2.2.2.symm
   rcases position_of_rank_2158 hpq (hyl ▸ hr) hcom with rfl | rfl | ⟨hap, -⟩ | ⟨haq, -⟩
   · have e : (cV0 : Shat) * y = clabelS q := by
-      rw [hyl, coe_cV0, ← mul_assoc, clabelS_mul_self', one_mul]
+      rw [hyl, coe_cV0, ← mul_assoc, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]
     rw [e, rankS_clabelS] at hc
     omega
   · have e : (cV0 : Shat) * y = clabelS p := by
-      rw [hyl, coe_cV0, hcomm.eq, ← mul_assoc, clabelS_mul_self', one_mul]
+      rw [hyl, coe_cV0, hcomm.eq, ← mul_assoc, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]
     rw [e, rankS_clabelS] at hc
     omega
   · exact false_of_mixed_rank_2158 hpq hyl hap hcard

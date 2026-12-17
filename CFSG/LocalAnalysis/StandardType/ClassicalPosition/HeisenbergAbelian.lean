@@ -121,7 +121,7 @@ theorem index_le_of_commute {F V G : Type} [Field F] [IsAlgClosed F] [AddCommGro
       refine mem_scalarAut_iff.mpr ⟨χ t₀ g, fun v => ?_⟩
       change (φ g : V →ₗ[F] V) v = χ t₀ g • v
       exact heisAb_eq_of_le_iSup htop (φ g : V →ₗ[F] V) (χ t₀ g)
-        (fun t v hv => by rw [LinearEquiv.coe_coe, ← hχeq t]; exact hact t g v hv) v
+        (fun t v hv => by rw [LinearEquiv.coe_toLinearMap, ← hχeq t]; exact hact t g v hv) v
     have hcomap_le : (scalarAut F V).comap φ ≤ ρ.ker := by
       intro g hg
       rw [Subgroup.mem_comap] at hg

@@ -5,6 +5,9 @@ public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatExport
 public import CFSG.LieType.SteinbergBRMulEquivCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -13,17 +16,6 @@ namespace CFSG.Quasithin.H13.S125KG
 open CFSG.Open CFSG.Quasithin
 
 variable {G H : Type} [Group G] [Group H]
-
-theorem map_inSubgroup_perfectResidual [Finite G] [Finite H] (f : G →* H) (Y : Subgroup G) :
-    (CFSG.inSubgroup CFSG.perfectResidual Y).map f =
-      CFSG.inSubgroup CFSG.perfectResidual (Y.map f) := by
-  have h := (CFSG.perfect_residual_transport (f.comp Y.subtype)).1
-  have hr : (f.comp Y.subtype).range = Y.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hr] at h
-  show ((CFSG.perfectResidual ↥Y).map Y.subtype).map f =
-    (CFSG.perfectResidual ↥(Y.map f)).map (Y.map f).subtype
-  rw [Subgroup.map_map, h]
 
 theorem map_oTwoUpper_le (f : G →* H) (D : Subgroup G) :
     (oTwoUpper D).map f ≤ oTwoUpper (D.map f) := by
@@ -61,22 +53,6 @@ theorem map_oTwoUpper_equiv [Finite G] [Finite H] (ψ : G ≃* H) (D : Subgroup 
   map_oTwoUpper_eq ψ.toMonoidHom D fun x _ hx => ⟨0, by
     rw [pow_zero, pow_one]
     exact (MulEquiv.map_eq_one_iff ψ).mp hx⟩
-
-theorem map_centralizer_equiv (ψ : G ≃* H) (E : Subgroup G) :
-    (Subgroup.centralizer (E : Set G)).map ψ.toMonoidHom =
-      Subgroup.centralizer ((E.map ψ.toMonoidHom : Subgroup H) : Set H) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h e he
-    obtain ⟨e', he', rfl⟩ := Subgroup.mem_map.mp he
-    have h1 := congrArg ψ (h e' he')
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
-  · intro h e he
-    have h1 := h (ψ e) (Subgroup.mem_map_of_mem ψ.toMonoidHom he)
-    apply ψ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h1
 
 theorem config63_map [Finite G] [Finite H] (ψ : G ≃* H) {S N D : Subgroup G}
     (hc : Config63 S N D) :
@@ -123,18 +99,6 @@ theorem oTwoUpper_sup_eq [Finite G] {S D : Subgroup G} (hSD : S ≤ D) (hS : IsP
     omega
   · exact Subgroup.eq_of_le_of_card_ge hTD (by rw [hD, hk, mul_comm])
 
-theorem isSolvable_of_card_eq_two_pow_mul_three [Finite G] {k : ℕ} (h : Nat.card G = 2 ^ k * 3) :
-    Group.IsSolvable G := by
-  refine CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two ?_
-  rw [h, Nat.primeFactors_mul (by positivity) (by norm_num)]
-  refine (Finset.card_union_le _ _).trans ?_
-  rw [Nat.Prime.primeFactors Nat.prime_three, Finset.card_singleton]
-  have : (2 ^ k).primeFactors.card ≤ 1 := by
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · simp
-    · rw [Nat.primeFactors_prime_pow hk.ne' Nat.prime_two, Finset.card_singleton]
-  omega
-
 theorem exists_ne_one_mem_centralizer [Finite G] {p : ℕ} [Fact p.Prime] {P E : Subgroup G}
     (hP : IsPGroup p ↥P) (hPE : P ≤ Subgroup.normalizer (E : Set G)) (hpE : p ∣ Nat.card E) :
     ∃ e ∈ E, e ≠ 1 ∧ e ∈ Subgroup.centralizer (P : Set G) := by
@@ -173,7 +137,7 @@ theorem exists_equiv_sylow {Γ : Type} {inst : Group Γ} [Finite Γ] {T : Subgro
   obtain ⟨e⟩ := hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hp, hi⟩ := CFSG.QuasithinUnique.K1.isSylowTwoOf_top_iff.mp
-    (CFSG.QuasithinUnique.Ch1.SporLat.isSylowTwoOf_map e hS)
+    (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hS)
   obtain ⟨hp₀, hi₀⟩ := CFSG.QuasithinUnique.K1.isSylowTwoOf_top_iff.mp hT
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
   have hST : T = (S.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom :=
@@ -225,10 +189,10 @@ theorem beta_of_sylow {Γ : Type} {inst : Group Γ} [Finite Γ] {T : Subgroup Γ
   have hE' : Nat.card (E.map ψ.toMonoidHom) = 8 := by
     rw [Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, hE]
   obtain ⟨h1, h2⟩ := h _ _ _ hc' hEO' hNE' hE'
-  rw [← map_centralizer_equiv, ← map_inSubgroup_perfectResidual, ← map_inSubgroup_perfectResidual,
+  rw [← map_centralizer_subgroup, ← map_inSubgroup_perfectResidual, ← map_inSubgroup_perfectResidual,
     ← Subgroup.map_equiv_normalizer_eq, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv,
     ← Subgroup.map_commutator] at h1
-  rw [← map_oTwoUpper_equiv, ← map_centralizer_equiv, ← map_inSubgroup_perfectResidual,
+  rw [← map_oTwoUpper_equiv, ← map_centralizer_subgroup, ← map_inSubgroup_perfectResidual,
     ← Subgroup.map_equiv_normalizer_eq, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv,
     ← Subgroup.map_sup] at h2
   exact ⟨(Subgroup.map_le_map_iff_of_injective (f := ψ.toMonoidHom) ψ.injective).mp h1,

@@ -17,11 +17,11 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.MaxD2 CFSG.KS.CoreD2K
   CFSG.ComponentClassification.PSL3Four CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2
   Certificates.CoreD2Perm CFSG.Open
 
-noncomputable def fE (k : Nat) : Bool :=
+@[expose] noncomputable def fE (k : Nat) : Bool :=
   bAnd(wordEqK 4060 12 (mask 12) (pidn 4060 12) GP GPI (nat_lit 2) (V.base.eW.getD k [])
     (RE.G k), canonK 4060 12 (mask 12) (Nat.mul 4060 12) (RE.G k))
 
-noncomputable def fG (j : Nat) : Bool :=
+@[expose] noncomputable def fG (j : Nat) : Bool :=
   bAnd(wordEqK 4060 12 (mask 12) (pidn 4060 12) GP GPI (nat_lit 2) (V.base.gWs.getD j [])
     (GT j), permOK 4060 12 (mask 12) (Nat.mul 4060 12) (GT j) (GTI j))
 
@@ -40,31 +40,39 @@ theorem len_ys' : V.ys.length = nat_lit 6 := rfl
 theorem len_wAs : V.wAs.length = V.ys.length := rfl
 theorem len_wBs : V.wBs.length = V.ys.length := rfl
 
+theorem fE_def (k : Nat) : fE k =
+    bAnd(wordEqK 4060 12 (mask 12) (pidn 4060 12) GP GPI (nat_lit 2) (V.base.eW.getD k [])
+      (RE.G k), canonK 4060 12 (mask 12) (Nat.mul 4060 12) (RE.G k)) := rfl
+
+theorem fG_def (j : Nat) : fG j =
+    bAnd(wordEqK 4060 12 (mask 12) (pidn 4060 12) GP GPI (nat_lit 2) (V.base.gWs.getD j [])
+      (GT j), permOK 4060 12 (mask 12) (Nat.mul 4060 12) (GT j) (GTI j)) := rfl
+
 theorem all_fE : ∀ k < V.base.eW.length, fE k = true := by
   rw [len_eW]
   intro k hk
   match k, hk with
-  | 0, _ => exact (fE.eq_1 0).trans k_e0
-  | 1, _ => exact (fE.eq_1 1).trans k_e1
-  | 2, _ => exact (fE.eq_1 2).trans k_e2
-  | 3, _ => exact (fE.eq_1 3).trans k_e3
-  | 4, _ => exact (fE.eq_1 4).trans k_e4
-  | 5, _ => exact (fE.eq_1 5).trans k_e5
-  | 6, _ => exact (fE.eq_1 6).trans k_e6
+  | 0, _ => exact (fE_def 0).trans k_e0
+  | 1, _ => exact (fE_def 1).trans k_e1
+  | 2, _ => exact (fE_def 2).trans k_e2
+  | 3, _ => exact (fE_def 3).trans k_e3
+  | 4, _ => exact (fE_def 4).trans k_e4
+  | 5, _ => exact (fE_def 5).trans k_e5
+  | 6, _ => exact (fE_def 6).trans k_e6
   | _ + 7, h => omega
 
 theorem all_fG : ∀ j < V.base.gWs.length, fG j = true := by
   rw [len_gWs]
   intro j hj
   match j, hj with
-  | 0, _ => exact (fG.eq_1 0).trans k_g0
-  | 1, _ => exact (fG.eq_1 1).trans k_g1
-  | 2, _ => exact (fG.eq_1 2).trans k_g2
-  | 3, _ => exact (fG.eq_1 3).trans k_g3
-  | 4, _ => exact (fG.eq_1 4).trans k_g4
-  | 5, _ => exact (fG.eq_1 5).trans k_g5
-  | 6, _ => exact (fG.eq_1 6).trans k_g6
-  | 7, _ => exact (fG.eq_1 7).trans k_g7
+  | 0, _ => exact (fG_def 0).trans k_g0
+  | 1, _ => exact (fG_def 1).trans k_g1
+  | 2, _ => exact (fG_def 2).trans k_g2
+  | 3, _ => exact (fG_def 3).trans k_g3
+  | 4, _ => exact (fG_def 4).trans k_g4
+  | 5, _ => exact (fG_def 5).trans k_g5
+  | 6, _ => exact (fG_def 6).trans k_g6
+  | 7, _ => exact (fG_def 7).trans k_g7
   | _ + 8, h => omega
 
 theorem all_fAB : ∀ i < V.ys.length, fA i = true ∧ fB i = true := by

@@ -2,6 +2,7 @@ module
 
 import CFSG.Quasithin.Background.F7Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.AGFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 section
 
@@ -130,26 +131,17 @@ structure Loc442UCore {G : Type} [Group G] (X Y V U R K P : Subgroup G) (z t : G
 @[expose] def nS {G : Type} [Group G] (S W : Subgroup G) : Subgroup G :=
   Subgroup.normalizer (W : Set G) ⊓ S
 
-theorem le_normalizer_of_conj {H : Type*} [Group H] {S W : Subgroup H}
-    (h : ∀ x ∈ S, ∀ w ∈ W, x * w * x⁻¹ ∈ W) : S ≤ Subgroup.normalizer (W : Set H) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨fun hw => h x hx w hw, fun hw => ?_⟩
-  have := h x⁻¹ (S.inv_mem hx) _ hw
-  rwa [show x⁻¹ * (x * w * x⁻¹) * x⁻¹⁻¹ = w by group] at this
-
 section Basic
 
 variable {G : Type} [Group G] {X Y V U R K P : Subgroup G} {z t : G}
 
 theorem Loc442UCore.X_le_normalizer_U (D : Loc442UCore X Y V U R K P z t) :
     X ≤ Subgroup.normalizer (U : Set G) :=
-  le_normalizer_of_conj D.U_norm
+  le_normalizer_of_forall_conj D.U_norm
 
 theorem Loc442UCore.X_le_normalizer_V (D : Loc442UCore X Y V U R K P z t) :
     X ≤ Subgroup.normalizer (V : Set G) :=
-  le_normalizer_of_conj D.V_norm
+  le_normalizer_of_forall_conj D.V_norm
 
 theorem Loc442UCore.not_V_le_U (D : Loc442UCore X Y V U R K P z t) : ¬ V ≤ U := by
   intro hVU
@@ -164,14 +156,6 @@ theorem Loc442UCore.H1' (D : Loc442UCore X Y V U R K P z t) :
 theorem Loc442UCore.sylow_Y [Finite G] (D : Loc442UCore X Y V U R K P z t) :
     IsSylowTwoOf P Y :=
   isSylowTwoOf_of_unique_fixed D.XY D.P_syl D.z_P D.H1'
-
-theorem isSylowTwoOf_subgroupOf_top' {P N : Subgroup G} (hP : IsSylowTwoOf P N) :
-    IsSylowTwoOf (P.subgroupOf N) ⊤ := by
-  refine ⟨le_top, hP.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hP.1).symm, ?_⟩
-  have h : ((P.subgroupOf N).subgroupOf (⊤ : Subgroup N)).index = (P.subgroupOf N).index :=
-    Subgroup.relIndex_top_right (P.subgroupOf N)
-  rw [h]
-  exact hP.2.2
 
 end Basic
 
@@ -192,7 +176,7 @@ theorem Loc442UCore.fusion_nS (D : Loc442UCore X Y V U R K P z t) {W : Subgroup 
   have hH1 : ∀ g : ↥N, g⁻¹ * (⟨z, hzN⟩ : ↥N) * g ∈ (nS X W).subgroupOf N →
       g ∈ (nS X W).subgroupOf N := fun g hg => ⟨g.2.1, D.H1' g (hNY g.2) hg.2⟩
   obtain ⟨x, hx, hxe⟩ := exists_conj_of_unique_fixed (X := (nS X W).subgroupOf N)
-    (P := P.subgroupOf N) (z := (⟨z, hzN⟩ : ↥N)) (isSylowTwoOf_subgroupOf_top' hPsyl)
+    (P := P.subgroupOf N) (z := (⟨z, hzN⟩ : ↥N)) (isSylowTwoOf_top_subgroupOf hPsyl)
     (fun p hp => ⟨hPW hp, D.P_X hp⟩) D.z_P (fun y hy => Subtype.ext (D.P_z y hy)) hH1
     (a := (⟨a, hXN ha⟩ : ↥N)) (g := (⟨g, hg⟩ : ↥N)) ha
     ⟨1, by rw [pow_one]; exact Subtype.ext ha2⟩ hag

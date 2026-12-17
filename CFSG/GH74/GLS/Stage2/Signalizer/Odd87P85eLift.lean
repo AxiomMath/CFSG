@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.Lifting
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,18 +28,6 @@ theorem exists_conj_of_odd_index {N₁ : Type} [Group N₁] [Finite N₁] {P Q :
   rw [SetLike.mem_coe] at hx
   rw [hx, Set.mem_smul_set_iff_inv_smul_mem]
   simp [mul_assoc]
-
-theorem eq_one_of_pgroup_of_odd {X : Type} [Group X] [Finite X] {P N : Subgroup X} (hP : IsPGroup 2 P)
-    (hN : Odd (Nat.card N)) {x : X} (hxP : x ∈ P) (hxN : x ∈ N) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have hk' : x ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hxN
-  have h3 : Nat.Coprime (2 ^ k) (Nat.card N) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hN)
-  have : orderOf x ∣ Nat.gcd (2 ^ k) (Nat.card N) := Nat.dvd_gcd h1 h2
-  rw [h3.gcd_eq_one] at this
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp this)
 
 theorem lift_pair {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.Normal] (hN : Odd (Nat.card N))
     (Pb : Subgroup (X ⧸ N)) (hPb : IsPGroup 2 Pb) (kb : X ⧸ N)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.MathieuOC2Sound
 public import CFSG.Certificates.Kernel.J2CoverSound
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
 
 public section
 
@@ -15,13 +16,7 @@ open CFSG.KS.Mathieu (icode)
 
 variable {n w : Nat}
 
-private theorem strictN_id (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem strictB_id (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bAnd_true {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
+public theorem bAnd_true {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
   cases a <;> simp_all
 
 theorem evalCodes_img (hsz : szOK n w = true) {gs : List (Equiv.Perm (Fin n))} {P Pi : Nat → Nat}
@@ -36,7 +31,7 @@ theorem evalCodes_img (hsz : szOK n w = true) {gs : List (Equiv.Perm (Fin n))} {
         bAnd(Nat.ble (Nat.shiftRight (icode z) (nat_lit 1)) gs.length, lettersK gs.length wd)) := by
       change strictB (icode z) (fun c => bAnd(Nat.blt (nat_lit 0) c,
         bAnd(Nat.ble (Nat.shiftRight c (nat_lit 1)) gs.length, lettersK gs.length wd))) = _
-      exact strictB_id _ _
+      exact Raw.strictB_eq _ _
     obtain ⟨h1, h⟩ := bAnd_true (hc ▸ h)
     obtain ⟨h2, h3⟩ := bAnd_true h
     have ih := evalCodes_img hsz hg hp hid h3
@@ -49,7 +44,7 @@ theorem evalCodes_img (hsz : szOK n w = true) {gs : List (Equiv.Perm (Fin n))} {
         (fun c => pcomp n w (mask w) (nIf(Nat.beq (Nat.land c (nat_lit 1)) (nat_lit 0),
           P (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)),
           Pi (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)))) T)) = _
-      simp only [strictN_id]
+      simp only [PF.strictN_eqP]
     have shr : ∀ a b : Nat, Nat.shiftRight a b = a / 2 ^ b := Nat.shiftRight_eq_div_pow
     have h1' := Nat.blt_eq.mp h1
     have h2' := Nat.ble_eq.mp h2
@@ -77,7 +72,7 @@ theorem evalCodes_img (hsz : szOK n w = true) {gs : List (Equiv.Perm (Fin n))} {
       simp only [hpos, ↓reduceIte]
       have et : (Int.ofNat k).toNat = k := rfl
       rw [et]
-      exact mulK_rep hsz (hg (k - 1) hk2) ih
+      exact MOC.mulK_rep' hsz (hg (k - 1) hk2) ih
     | negSucc k =>
       have ek : icode (Int.negSucc k) = k + 1 + (k + 1) + 1 := rfl
       have hk2 : k < gs.length := by
@@ -93,7 +88,7 @@ theorem evalCodes_img (hsz : szOK n w = true) {gs : List (Equiv.Perm (Fin n))} {
       simp only [hneg, ↓reduceIte]
       have et : (-Int.negSucc k).toNat - 1 = k := rfl
       rw [et]
-      exact mulK_rep hsz (invK_rep (hg k hk2) (hp k hk2)) ih
+      exact MOC.mulK_rep' hsz (MOC.invK_rep' (hg k hk2) (hp k hk2)) ih
 
 theorem toTable_eq_arrTable_of_img {g : Equiv.Perm (Fin n)} {P : Nat}
     (h : imageList g = (unpack n w P).toList) : toTable g = arrTable n (unpack n w P) := by
@@ -135,7 +130,7 @@ theorem repsOK_of_img {g N cap : Nat} {gs reps : List (Equiv.Perm (Fin n))}
       simp
     rw [e1, e2]
     exact ⟨toTable_eq_arrTable_of_img (hg l hl),
-      toTable_eq_arrTable_of_img (invK_rep (hg l hl) (hp l hl))⟩
+      toTable_eq_arrTable_of_img (MOC.invK_rep' (hg l hl) (hp l hl))⟩
   have hgs : (gs.map toTable).toArray.size = g ∧ ((gs.map (·⁻¹)).map toTable).toArray.size = g ∧
       ∀ l < g, ((gs.map toTable).toArray)[l]! = arrTable n (unpack n w (GP l)) ∧
         (((gs.map (·⁻¹)).map toTable).toArray)[l]! = arrTable n (unpack n w (GIP l)) :=
@@ -155,3 +150,34 @@ theorem repsOK_of_img {g N cap : Nat} {gs reps : List (Equiv.Perm (Fin n))}
 end CFSG.KS.SporSch.CodesImg
 
 end
+
+namespace CertificateChecks.KernelLC.ExcGlue
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.KS.SporSch.MOC
+open CFSG.KS.M11
+open CFSG.KS.SporSch.CodesImg
+open CFSG.Monster.B.Mathieu
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Native
+variable {n : Nat} {w : Nat}
+
+public theorem ord_all {e c : Nat} (hsz : szOK n w = true) {reps : List (Equiv.Perm (Fin n))}
+    {Ps : Nat → Nat} (hr : reps.length = c)
+    (hi : ∀ i < c, imageList (reps.getD i 1) = (unpack n w (Ps i)).toList)
+    (hk : allN c (fun i => bAnd(canonK n w (mask w) (n * w) (Ps i),
+      ordIs n w (mask w) (pidn n w) (Ps i) (e - 1))) = true) (he : 0 < e) :
+    (reps.map toTable).all (ordTest n e) = true := by
+  rw [List.all_eq_true]
+  intro t ht
+  obtain ⟨r, hr', rfl⟩ := List.mem_map.1 ht
+  obtain ⟨i, hi', rfl⟩ := List.getElem_of_mem hr'
+  have hic : i < c := hr ▸ hi'
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (allN_spec hk i hic)
+  have himg := hi i hic
+  rw [List.getD_eq_getElem _ _ hi'] at himg
+  exact SporSch.MOC.ordTest_of_ordIs' hsz himg h1 he h2
+
+end CertificateChecks.KernelLC.ExcGlue

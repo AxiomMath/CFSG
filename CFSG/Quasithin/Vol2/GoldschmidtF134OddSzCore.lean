@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SteinbergBRSuzukiNormalizer
 public import CFSG.LieType.Ree.SuzukiSimple
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -9,25 +10,6 @@ namespace CFSG.Quasithin.H13.NQCore
 
 open CFSG.Blueprint CFSG.LieType.Ree CFSG.LieType.SteinbergBR
 open scoped LinearAlgebra.Projectivization
-
-theorem le_stabilizer_of_transitive_off {G Ω : Type*} [Group G] [MulAction G Ω] (α : Ω)
-    {U H : Subgroup G} (hUH : U ≤ H) (hUt : ∀ β γ : Ω, β ≠ α → γ ≠ α → ∃ u ∈ U, u • β = γ)
-    (hH : ¬ Nat.card Ω ∣ Nat.card H) : H ≤ MulAction.stabilizer G α := by
-  intro m hm
-  by_contra hmα
-  rw [MulAction.mem_stabilizer_iff] at hmα
-  have horbit : MulAction.orbit H α = Set.univ := by
-    refine Set.eq_univ_of_forall fun β => ?_
-    by_cases hβ : β = α
-    · rw [hβ]
-      exact MulAction.mem_orbit_self α
-    · obtain ⟨u, hu, huβ⟩ := hUt (m • α) β hmα hβ
-      refine ⟨⟨u * m, H.mul_mem (hUH hu) hm⟩, ?_⟩
-      change (u * m) • α = β
-      rw [mul_smul, huβ]
-  have hidx := MulAction.index_stabilizer H α
-  rw [horbit, Set.ncard_univ] at hidx
-  exact hH (hidx ▸ Subgroup.index_dvd_card _)
 
 variable {a : ℕ} {K : Type} [Field K]
 
@@ -38,7 +20,7 @@ theorem exists_mem_iff_conj_suzukiU [Finite K]
   have : Finite (suzukiGroup a K) := (suzuki_simple ha hK).1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let SU : Sylow 2 (suzukiGroup a K) :=
-    (isPGroup_suzukiU hK).toSylow (not_two_dvd_index_suzukiU hK)
+    (AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK).toSylow (not_two_dvd_index_suzukiU hK)
   let SV : Sylow 2 (suzukiGroup a K) := hV.toSylow hVi
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (suzukiGroup a K) SU SV
   refine ⟨g, fun x => ?_⟩
@@ -73,7 +55,7 @@ theorem le_normalizer_of_not_dvd_card [Finite K]
   have hcard : Nat.card (suzukiOmegaSub hK) = (2 ^ (2 * a + 1)) ^ 2 + 1 := by
     rw [← (suzuki_ovoid_unipotent_action hK).2.2.2.2.2.2]
     exact Nat.card_coe_set_eq (suzukiOmega a K)
-  have hstab := le_stabilizer_of_transitive_off
+  have hstab := le_stabilizer_of_not_dvd_card
     (g • (⟨suzukiInfty K, suzukiInfty_mem_suzukiOmega a K⟩ : suzukiOmegaSub hK)) hVB
     (fun β γ hβ hγ => by
       obtain ⟨u, hu, huβ⟩ := exists_mem_smul_eq_of_conj_suzukiU hK hg β.2 γ.2

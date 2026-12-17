@@ -77,7 +77,7 @@ theorem mem_Z_iff {x : A} :
         rw [show C.Z = C.L from le_antisymm inf_le_left hle]
       rw [C.card_Z, C.card_L] at hcard
       norm_num at hcard
-    obtain ⟨y, hyL, hyZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnotL
+    obtain ⟨y, hyL, hyZ⟩ := not_le_iff_exists_mem_notMem.mp hnotL
     have hxL : x ∈ C.L := by
       have hxcent : x ∈ centralizer ({y} : Set A) := by
         rw [Subgroup.mem_centralizer_iff]
@@ -93,7 +93,7 @@ theorem mem_Z_iff {x : A} :
         rw [show C.Z = C.M from le_antisymm inf_le_right hle]
       rw [C.card_Z, C.card_M] at hcard
       norm_num at hcard
-    obtain ⟨y, hyM, hyZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnotM
+    obtain ⟨y, hyM, hyZ⟩ := not_le_iff_exists_mem_notMem.mp hnotM
     have hxM : x ∈ C.M := by
       have hxcent : x ∈ centralizer ({y} : Set A) := by
         rw [Subgroup.mem_centralizer_iff]

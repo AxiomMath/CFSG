@@ -12,14 +12,6 @@ section Transport
 
 variable {W₁ W₂ : Type} [CommGroup W₁] [CommGroup W₂] (e : W₁ ≃* W₂)
 
-theorem fixV_map_congr (X : Subgroup (MulAut W₁)) :
-    fixV (X.map (MulAut.congr e).toMonoidHom) = (fixV X).map e.toMonoidHom :=
-  fixV_map_congr_equiv e X
-
-theorem commV_map_congr (X : Subgroup (MulAut W₁)) :
-    commV (X.map (MulAut.congr e).toMonoidHom) = (commV X).map e.toMonoidHom :=
-  commV_map_congr_equiv e X
-
 theorem isElemAbelian2_map {X : Subgroup (MulAut W₁)} {Y : Type} [Group Y]
     (f : MulAut W₁ →* Y) (hX : (∀ a ∈ X, ∀ b ∈ X, a * b = b * a) ∧ ∀ a ∈ X, a ^ 2 = 1) :
     (∀ a ∈ X.map f, ∀ b ∈ X.map f, a * b = b * a) ∧ ∀ a ∈ X.map f, a ^ 2 = 1 := by
@@ -129,18 +121,18 @@ theorem autOn_conjugate_eq_map {X X' W W' : Subgroup G} (t : G)
   ext a
   constructor
   · intro ha
-    obtain ⟨⟨y, hy⟩, hyX, rfl⟩ := SecB.mem_autOn_iff.mp ha
-    refine ⟨conjAct W ⟨t * y * t⁻¹, hN' y hy⟩, SecB.mem_autOn_iff.mpr
+    obtain ⟨⟨y, hy⟩, hyX, rfl⟩ := SecA.mem_autOn_iff'.mp ha
+    refine ⟨conjAct W ⟨t * y * t⁻¹, hN' y hy⟩, SecA.mem_autOn_iff'.mpr
       ⟨⟨t * y * t⁻¹, hN' y hy⟩, (hX y).mp hyX, rfl⟩, ?_⟩
     change MulAut.congr (conjIso t hW) (conjAct W ⟨t * y * t⁻¹, hN' y hy⟩) = _
     rw [hcomp]
     congr 2
     group
   · rintro ⟨b, hb, rfl⟩
-    obtain ⟨⟨x, hx⟩, hxX, rfl⟩ := SecB.mem_autOn_iff.mp hb
+    obtain ⟨⟨x, hx⟩, hxX, rfl⟩ := SecA.mem_autOn_iff'.mp hb
     change MulAut.congr (conjIso t hW) (conjAct W ⟨x, hx⟩) ∈ _
     rw [hcomp]
-    refine SecB.mem_autOn_iff.mpr ⟨⟨t⁻¹ * x * t, hN x hx⟩, (hX _).mpr ?_, rfl⟩
+    refine SecA.mem_autOn_iff'.mpr ⟨⟨t⁻¹ * x * t, hN x hx⟩, (hX _).mpr ?_, rfl⟩
     have e : t * (t⁻¹ * x * t) * t⁻¹ = x := by group
     rw [e]
     exact hxX

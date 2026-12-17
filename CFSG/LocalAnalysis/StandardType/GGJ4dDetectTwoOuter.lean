@@ -33,12 +33,12 @@ theorem langRatCentralizerDetects_two_outer
   classical
   set Ψ := componentRoots (rootCharHom a) i with hΨdef
   have himg : (S.ρ : (Fin τ.rank → ℤ) → _) '' Ψ = Ψ :=
-    j4d_image_eq_of_componentOrbitLength_eq_one hs1
+    LieKnownR2.ExcPos.u1aE3i_image_eq_of_componentOrbitLength_eq_one hs1
   have hstab : ∀ γ ∈ Ψ, S.ρ γ ∈ Ψ := fun γ hγ => by
     rw [← himg]
     exact ⟨γ, hγ, rfl⟩
   have hrr : rationalRoots S.ρ (rootCharHom a) i = Ψ :=
-    j4d_rationalRoots_eq_componentRoots S i hstab
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.rationalRoots_eq_componentRoots S i hstab
   intro γ hγ
   have hγΨ : γ ∈ Ψ := by rwa [hrr] at hγ
   by_cases hstable : ∀ δ ∈ Ψ, S.ρ δ = δ ∨ S.ρ δ = -δ

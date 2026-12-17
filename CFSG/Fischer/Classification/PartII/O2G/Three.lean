@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.PartII.O2G.ThreeMono
 public import CFSG.Fischer.Classification.PartII.O2G.Two
 public import CFSG.Fischer.Classification.SRG.Pair
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

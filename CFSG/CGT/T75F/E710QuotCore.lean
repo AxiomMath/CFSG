@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.T75F.E710Quot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,21 +14,6 @@ variable {X : Type} [Group X] [Finite X] {D : Set X} {M L : Subgroup X} {q : ℕ
 
 @[expose] def Mhat (M : Subgroup X) : Subgroup (X ⧸ Subgroup.center X) :=
   M.map (QuotientGroup.mk' (Subgroup.center X))
-
-theorem exists_fixed_of_involutive {α : Type*} [Finite α] (f : α → α) (hf : ∀ a, f (f a) = a)
-    (hodd : Odd (Nat.card α)) : ∃ a, f a = a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let σ : Equiv.Perm α := ⟨f, f, hf, hf⟩
-  have hσ : σ * σ = 1 := by
-    ext a
-    exact hf a
-  have hP : IsPGroup 2 (Subgroup.zpowers σ) := isPGroup_two_zpowers_of_mul_self hσ
-  have hnd : ¬ 2 ∣ Nat.card α := by
-    obtain ⟨c, hc⟩ := hodd
-    omega
-  obtain ⟨a, ha⟩ := hP.nonempty_fixed_point_of_prime_not_dvd_card α hnd
-  have h1 : σ a = a := by simpa using MulAction.mem_fixedPoints.1 ha ⟨σ, Subgroup.mem_zpowers σ⟩
-  exact ⟨a, h1⟩
 
 namespace Endgame710
 
@@ -59,7 +46,7 @@ theorem mk_commute_iff {d e : X} (hd : d ∈ D) (he : e ∈ D) :
       exact (QuotientGroup.eq_one_iff _).1 h1
     have hcen : ∀ g : X, g * (d * e) ^ 2 = (d * e) ^ 2 * g := Subgroup.mem_center_iff.1 hζ
     have hinv : (d * e) ^ 2 = ((d * e) ^ 2)⁻¹ := by
-      have h1 := dihedral_conj_pow hd2 he2 2
+      have h1 := mul_pow_mul_eq_inv hd2 he2 2
       rw [hcen d, mul_assoc, hd2, mul_one] at h1
       exact h1
     have h4 : (d * e) ^ 4 = 1 := by

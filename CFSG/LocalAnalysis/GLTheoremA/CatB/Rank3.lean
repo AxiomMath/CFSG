@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,12 +14,6 @@ open Module
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Module.Finite (ZMod 2) V]
 variable {E : Type*} [CommGroup E]
-
-omit [Module.Finite (ZMod 2) V] in
-theorem add_self_vec (y : V) : y + y = 0 := by
-  rw [← two_smul (ZMod 2) y]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
 
 @[expose] def fixSub (ρ : E →* Module.End (ZMod 2) V) (U : Submodule (ZMod 2) V) : Subgroup E where
   carrier := {e | ∀ u ∈ U, ρ e u = u}
@@ -87,12 +83,12 @@ theorem Csub_add_Dsub : Csub ρ w U ⊔ Dsub ρ w U = U := by
       have h1 : u + ρ w u + (ρ w (ρ w u) + u) + (ρ w u + ρ w (ρ w u)) =
           (u + u) + (ρ w u + ρ w u) + (ρ w (ρ w u) + ρ w (ρ w u)) := by abel
       rw [h1]
-      simp only [add_self_vec]
+      simp only [f2_add_self]
     have : u = (u + ρ w u + ρ w (ρ w u)) + (ρ w u + ρ w (ρ w u)) := by
       have h1 : u + ρ w u + ρ w (ρ w u) + (ρ w u + ρ w (ρ w u)) =
           u + (ρ w u + ρ w u) + (ρ w (ρ w u) + ρ w (ρ w u)) := by abel
       rw [h1]
-      simp only [add_self_vec, add_zero]
+      simp only [f2_add_self, add_zero]
     rw [this]
     exact Submodule.add_mem_sup ha hb
 
@@ -125,7 +121,7 @@ theorem Csub_inf_Dsub : Csub ρ w U ⊓ Dsub ρ w U = ⊥ := by
   rw [mem_Dsub] at hd
   have h := hd.2
   rw [hc.2, hc.2] at h
-  rw [add_self_vec, zero_add] at h
+  rw [f2_add_self, zero_add] at h
   exact h
 
 include hE3 hU in
@@ -153,12 +149,6 @@ theorem finrank_split :
   exact h.symm
 
 
-omit [Module.Finite (ZMod 2) V] in
-theorem eq_of_add_eq_zero_vec {a b : V} (h : a + b = 0) : a = b := by
-  calc a = a + (b + b) := by rw [add_self_vec, add_zero]
-    _ = (a + b) + b := by abel
-    _ = b := by rw [h, zero_add]
-
 include hE3 hU in
 omit [Module.Finite (ZMod 2) V] in
 theorem sq_of_Csub_bot (hC : Csub ρ w U = ⊥) {u : V} (hu : u ∈ U) :
@@ -173,7 +163,7 @@ theorem sq_of_Csub_bot (hC : Csub ρ w U = ⊥) {u : V} (hu : u ∈ U) :
     abel
   rw [hC, Submodule.mem_bot] at hx
   have : ρ w (ρ w u) + (ρ w u + u) = 0 := by rw [← add_assoc]; exact hx
-  exact eq_of_add_eq_zero_vec this
+  exact eq_of_add_eq_zero_V this
 
 include hE3 hU in
 omit [Module.Finite (ZMod 2) V] in
@@ -192,7 +182,7 @@ theorem eq_of_three (y z : E) (hy : Csub ρ y U = ⊥) (hz : Csub ρ z U = ⊥)
     calc (ρ y u + ρ z u) + (ρ y (ρ z u) + u) = ρ y (ρ z u) + ρ y u + (ρ z u + u) := by abel
       _ = ρ y (ρ z u) + u := h1
       _ = _ := by rw [zero_add]
-  exact eq_of_add_eq_zero_vec (add_right_cancel h3)
+  exact eq_of_add_eq_zero_V (add_right_cancel h3)
 
 end Split
 
@@ -315,7 +305,7 @@ theorem index_fixSub_le [Finite E] (hE3 : ∀ e : E, e ^ 3 = 1)
         · simp at hst'
           exact absurd hst' hu0
         · simp at hst'
-          exact absurd (eq_of_add_eq_zero_vec hst').symm hne
+          exact absurd (eq_of_add_eq_zero_V hst').symm hne
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have h2 := hli.fintype_card_le_finrank
       simp only [Fintype.card_fin] at h2

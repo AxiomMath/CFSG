@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Fi22Twist.LvSound
 public import CFSG.Certificates.Kernel.Fi22Twist.SearchSound
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -35,7 +36,7 @@ theorem mod20 (i g : Nat) (hg : g < 20) : Nat.mod (20 * i + g) 20 = g := by
 theorem lv_base {OF PF S : Nat → Nat} {i : Nat} (h : lvK OF PF S (20 * i + 19) = true) :
     ap (OF i) 0 = bp i ∧ ∀ k < szL i, ap (OF i) k < 3510 ∧ ap (PF i) (ap (OF i) k) = k := by
   unfold lvK at h
-  simp only [strictB_eqL] at h
+  simp only [KS.Raw.Orb.strictB_eq] at h
   rw [div20 i 19 (by omega), mod20 i 19 (by omega)] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   refine ⟨Nat.eq_of_beq_eq_true h1, fun k hk => ?_⟩
@@ -47,7 +48,7 @@ theorem lv_gen {OF PF S : Nat → Nat} {i g : Nat} (hg : g < 19)
     (h : lvK OF PF S (20 * i + g) = true) (hfix : ∀ m < i, ap (S g) (bp m) = bp m) :
     ∀ k < szL i, ∃ q < szL i, ap (OF i) q = ap (S g) (ap (OF i) k) := by
   unfold lvK at h
-  simp only [strictB_eqL] at h
+  simp only [KS.Raw.Orb.strictB_eq] at h
   rw [div20 i g (by omega), mod20 i g (by omega)] at h
   have hb : Nat.beq g 19 = false := by
     cases e : Nat.beq g 19
@@ -67,7 +68,7 @@ theorem tfPt_sound {T TT OF : Nat → Nat} {f : Nat} (h : tfPtK T TT OF f = true
       ap (T f) (bp (fld(TT f, 0, 255))) = ap (OF (fld(TT f, 0, 255))) (fld(TT f, 8, 65535)) ∧
       ∀ m < fld(TT f, 0, 255), ap (T f) (bp m) = bp m := by
   unfold tfPtK at h
-  simp only [strictB_eqL] at h
+  simp only [KS.Raw.Orb.strictB_eq] at h
   obtain ⟨h1, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h

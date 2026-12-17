@@ -11,63 +11,40 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G]
 
-theorem m42_mem_cen {x g : G} (h : x * g = g * x) : g ∈ Cen x :=
-  Subgroup.mem_centralizer_singleton_iff.mpr h.symm
-
-theorem m42_cen_comm {x g : G} (hg : g ∈ Cen x) : x * g = g * x :=
-  (Subgroup.mem_centralizer_singleton_iff.mp hg).symm
-
 theorem m42_mem_cenS {S : Subgroup G} {g : G} (h : ∀ s ∈ S, s * g = g * s) : g ∈ CenS S :=
   Subgroup.mem_centralizer_iff.mpr h
-
-theorem m42_cenS_comm {S : Subgroup G} {g : G} (hg : g ∈ CenS S) {s : G} (hs : s ∈ S) :
-    s * g = g * s :=
-  Subgroup.mem_centralizer_iff.mp hg s hs
 
 theorem m42_cenS_zpowers (x : G) : CenS (Subgroup.zpowers x) = Cen x := by
   ext g
   constructor
   · intro hg
-    exact m42_mem_cen (m42_cenS_comm hg (Subgroup.mem_zpowers x))
+    exact m42_mem_cen (FF81.S36.t₀_comm hg (Subgroup.mem_zpowers x))
   · intro hg
     refine m42_mem_cenS fun s hs => ?_
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-    exact ((show Commute x g from m42_cen_comm hg).zpow_left i).eq
+    exact ((show Commute x g from cen_comm hg).zpow_left i).eq
 
 theorem m42_cenS_closure_pair (x y : G) :
     CenS (Subgroup.closure ({x, y} : Set G)) = Cen x ⊓ Cen y := by
   ext g
   constructor
   · intro hg
-    exact ⟨m42_mem_cen (m42_cenS_comm hg (Subgroup.subset_closure (by simp))),
-      m42_mem_cen (m42_cenS_comm hg (Subgroup.subset_closure (by simp)))⟩
+    exact ⟨m42_mem_cen (FF81.S36.t₀_comm hg (Subgroup.subset_closure (by simp))),
+      m42_mem_cen (FF81.S36.t₀_comm hg (Subgroup.subset_closure (by simp)))⟩
   · rintro ⟨h1, h2⟩
     refine m42_mem_cenS fun s hs => ?_
     have : Subgroup.closure ({x, y} : Set G) ≤ Cen g := by
       rw [Subgroup.closure_le]
       rintro z (rfl | rfl)
-      · exact m42_mem_cen (m42_cen_comm h1).symm
-      · exact m42_mem_cen (m42_cen_comm h2).symm
-    exact (m42_cen_comm (this hs)).symm
-
-theorem m42_Opp_le (p : ℕ) (H : Subgroup G) : Opp p H ≤ H := Subgroup.map_subtype_le _
-
-theorem m42_Opp_conj_mem {p : ℕ} {H : Subgroup G} {g z : G} (hg : g ∈ H) (hz : z ∈ Opp p H) :
-    g * z * g⁻¹ ∈ Opp p H := by
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * z' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
-  exact (CFSG.pPrimeCore_normal (p := p) (G := H)).conj_mem z' hz' ⟨g, hg⟩
+      · exact m42_mem_cen (cen_comm h1).symm
+      · exact m42_mem_cen (cen_comm h2).symm
+    exact (cen_comm (this hs)).symm
 
 variable [Finite G]
 
-theorem m42_Opp_coprime (p : ℕ) [Fact p.Prime] (H : Subgroup G) :
-    Nat.Coprime p (Nat.card (Opp p H)) := by
-  have h := CFSG.pPrimeCore_coprime_card (p := p) (G := ↥H)
-  rwa [← Subgroup.card_map_of_injective H.subtype_injective] at h
-
 theorem m42_Opp_orderOf (p : ℕ) [Fact p.Prime] {H : Subgroup G} {x : G} (hx : x ∈ Opp p H) :
     Nat.Coprime p (orderOf x) :=
-  (m42_Opp_coprime p H).coprime_dvd_right (Subgroup.orderOf_dvd_natCard _ hx)
+  (L14.Opp_coprime p H).coprime_dvd_right (Subgroup.orderOf_dvd_natCard _ hx)
 
 omit [Finite G] in
 theorem m42_le_Opp {p : ℕ} {H N : Subgroup G} (hNH : N ≤ H)
@@ -94,22 +71,10 @@ theorem m42_Opp_normalizes (p : ℕ) (H : Subgroup G) : H ≤ Nor (Opp p H) := b
   rwa [e] at this
 
 omit [Finite G] in
-theorem m42_Lay_le (H : Subgroup G) : Lay H ≤ H := Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem m42_Lay_conj_mem {H : Subgroup G} {g z : G} (hg : g ∈ H) (hz : z ∈ Lay H) :
-    g * z * g⁻¹ ∈ Lay H := by
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * z' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
-  have : (CFSG.layer ↥H).Characteristic := CFSG.LocalCores.layer_characteristic
-  have : (CFSG.layer ↥H).Normal := inferInstance
-  exact this.conj_mem z' hz' ⟨g, hg⟩
-
-omit [Finite G] in
 theorem m42_Lay_map (φ : G ≃* G) (M : Subgroup G) :
     (Lay M).map φ.toMonoidHom = Lay (M.map φ.toMonoidHom) := by
   let e : ↥M ≃* ↥(M.map φ.toMonoidHom) := M.equivMapOfInjective φ.toMonoidHom φ.injective
-  have h1 := CFSG.WholeGroup.layer_map_mulEquiv e
+  have h1 := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e
   have hcomp : (M.map φ.toMonoidHom).subtype.comp e.toMonoidHom =
       φ.toMonoidHom.comp M.subtype := by
     ext x; rfl

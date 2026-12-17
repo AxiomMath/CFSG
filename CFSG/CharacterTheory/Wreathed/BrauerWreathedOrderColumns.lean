@@ -6,6 +6,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.CharacterTheory.BlockBasics.Defects
 public import CFSG.CharacterTheory.TwoRankLowerBound.PrimePrimaryFactorization
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 
@@ -16,10 +17,6 @@ namespace CFSG.Wreathed.BrauerWreathedOrder
 open CFSG CFSG.TwoRankLowerBound.Helpers
 
 variable {G : Type} [Group G] [Fintype G]
-
-theorem isPPart_one_of_odd {z : G} (hz : Odd (orderOf z)) : BlocksIsPPart 2 z 1 :=
-  ⟨z, one_mul z, mul_one z, ⟨0, by simp⟩, orderOf_pos z,
-    Nat.coprime_two_right.mpr hz⟩
 
 theorem exists_isPPart_ne_one {u : G} (hu : ¬ Odd (orderOf u)) :
     ∃ u₂ : G, BlocksIsPPart 2 u u₂ ∧ u₂ ≠ 1 := by
@@ -44,7 +41,7 @@ theorem sum_principal_character_mul_conj_eq_zero (basis : FiniteIrreducibleChara
   have hnc : ¬ IsConj u₂ 1 := fun h => hu₂1 (isConj_one_left.mp h)
   have hB : BlocksIsBlock ideal G
       (BlocksBlockOf ideal G (basis.representation principal).character) :=
-    ⟨_, CFSG.BlockBasics.basis_character_mem_irr basis principal, rfl⟩
+    ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis principal, rfl⟩
   have h := CFSG.BlockSectionOrthogonality.block_section_orthogonality 2 Nat.prime_two ideal hm
     (CFSG.BlockBasics.prime_mem_of_charP 2 ideal) G _ hB u z u₂ 1 hu₂ (isPPart_one_of_odd hz) hnc
   rw [← CFSG.BlockBasics.coefficientBlock_image basis ideal principal] at h

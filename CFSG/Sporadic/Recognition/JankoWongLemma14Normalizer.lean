@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongLemma14Cover
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -469,7 +470,7 @@ theorem exists_conj_PG_CO {v : G} (hv2 : v ^ 2 = 1) (hv1 : v ≠ 1)
     rw [S.card_H, factorization_three_40320]; norm_num
   let YS : Sylow 3 S.H := Sylow.ofCard YH (by rw [hYHcard, hH3])
   let PS : Sylow 3 S.H := Sylow.ofCard c.P (by rw [c.hP9, hH3])
-  obtain ⟨h, hh⟩ := sylow_conj_mem PS YS
+  obtain ⟨h, hh⟩ := exists_conj_sylow PS YS
   simp only [YS, PS, Sylow.coe_ofCard] at hh
   have hz : (h : G) * S.z = S.z * (h : G) := Subgroup.mem_centralizer_singleton_iff.mp h.2
   have he : k * (h : G) * S.z * (k * (h : G))⁻¹ = v := by
@@ -601,7 +602,7 @@ theorem mem_VG {x : G} : x ∈ c.VG ↔ x = 1 ∨ x = S.z ∨ x = (c.t : G) ∨ 
 
 theorem odd_card_oddCore_NG_map : Odd (Nat.card ((CFSG.oddCore ↥c.NG).map c.NG.subtype)) := by
   rw [Subgroup.card_map_of_injective c.NG.subtype_injective]
-  exact CFSG.ABGDGroups.odd_card_oddCore _
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
 
 theorem oddCore_NG_conj {g : G} (hg : g ∈ c.NG) {y : G}
     (hy : y ∈ (CFSG.oddCore ↥c.NG).map c.NG.subtype) :
@@ -671,7 +672,7 @@ theorem oddCore_NG_map :
     have hodd : Odd (Nat.card (c.OG.subgroupOf c.NG)) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe c.OG_le_NG).toEquiv]
       exact c.odd_card_OG
-    have hle := le_oddCore_of_normal_odd _ hnormal hodd
+    have hle := BrauerSuzuki.Helpers.normal_odd_le_oddCore _ hnormal hodd
     intro y hy
     exact ⟨⟨y, c.OG_le_NG hy⟩, hle (Subgroup.mem_subgroupOf.mpr hy), rfl⟩
 

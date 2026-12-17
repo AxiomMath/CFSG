@@ -22,7 +22,7 @@ theorem eq_one_of_modMat_weylMatrix_eq_one {τ : Tag} (hτ : τ = .E7 ∨ τ = .
     (hp : 3 ≤ p) {w : WeylGroup τ} (h : modMat p (weylMatrix w) = 1) : w = 1 := by
   have hsymm : ∀ i : Fin τ.rank, τ.symmetrizer i i = 1 := by
     rcases hτ with rfl | rfl <;> intro i <;> simp [Tag.symmetrizer]
-  refine eq_of_smul_single_eq fun i => ?_
+  refine LieType.Chevalley.ext_single fun i => ?_
   set α : Fin τ.rank → ℤ := Pi.single i 1 with hα
   set v : Fin τ.rank → ℤ := w • α - α with hv
   have hαα : iform α α = 2 := by

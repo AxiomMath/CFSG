@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallShape
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Sp4Fix
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -16,34 +18,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.CGT.PushingUpLit.SolKNA.R4
 open scoped commutatorElement
 
-theorem map_centralizer_mulEquiv {T P : Type} [Group T] [Group P] (e : T ≃* P) (z : T) :
-    (Subgroup.centralizer ({e z} : Set P)).map e.symm.toMonoidHom =
-      Subgroup.centralizer ({z} : Set T) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have := congrArg e.symm hy
-    rw [commute_iff_eq]
-    simpa using this
-  · intro hx
-    refine ⟨e x, ?_, by simp⟩
-    have := congrArg e hx
-    rw [commute_iff_eq]
-    simpa using this
-
-theorem map_centralizer_subtype {Y : Type} [Group Y] (T : Subgroup Y) (z : ↥T) :
-    (Subgroup.centralizer ({z} : Set ↥T)).map T.subtype =
-      Subgroup.centralizer ({(z : Y)} : Set Y) ⊓ T := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_inf,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨congrArg Subtype.val hx, x.2⟩
-  · rintro ⟨hy, hyT⟩
-    exact ⟨⟨y, hyT⟩, Subtype.ext hy, rfl⟩
-
 theorem isSubnormal_inf_normal {Y : Type} [Group Y] (C T : Subgroup Y) [T.Normal] :
     CFSG.Open.IsSubnormal (C ⊓ T) C := by
   refine CFSG.Open.IsSubnormal.step inf_le_left ?_ (CFSG.Open.IsSubnormal.refl C)
@@ -51,25 +25,6 @@ theorem isSubnormal_inf_normal {Y : Type} [Group Y] (C T : Subgroup Y) [T.Normal
   intro x k hx hk
   exact ⟨C.mul_mem (C.mul_mem hk hx.1) (C.inv_mem hk),
     (inferInstance : T.Normal).conj_mem x hx.2 k⟩
-
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨hperf, hsimple⟩ := h
-  refine ⟨Group.isPerfect_def.mpr hperf, hsimple, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (Subgroup.center Q)) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def,
-      hab ((QuotientGroup.mk' (Subgroup.center Q)) x), mul_inv_cancel_right, mul_inv_cancel]
-  rw [hperf] at hle
-  obtain ⟨a, b, hne⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (Subgroup.mem_top _)))
 
 
 theorem twin_exists_q8 {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R}
@@ -136,14 +91,14 @@ theorem twin_false_of_model {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Sub
     (hK₁ : CFSG.Open.IsComponentOf H₁ (Subgroup.centralizer ({u} : Set P)))
     (hK₂ : CFSG.Open.IsComponentOf H₂ (Subgroup.centralizer ({u} : Set P)))
     (hA : NoQ8Fix P (H₁ ⊔ H₂)) : False := by
-  have hq₁ : CFSG.IsQuasisimple ↥H₁ := isQuasisimple_of_open hK₁.2.2
-  have hq₂ : CFSG.IsQuasisimple ↥H₂ := isQuasisimple_of_open hK₂.2.2
+  have hq₁ : CFSG.IsQuasisimple ↥H₁ := Quasithin.B1Red.isQuasisimple_of_open hK₁.2.2
+  have hq₂ : CFSG.IsQuasisimple ↥H₂ := Quasithin.B1Red.isQuasisimple_of_open hK₂.2.2
   have hs₁ := hK₁.2.1
   have hs₂ := hK₂.2.1
   have hsimple := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    ClassicalInvolution.centralizer_genFittingFStar_eq_bot h.core.nonab
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core h.core.datum
   have hRsolv : Group.IsSolvable ↥R := isSolvable_of_quotient_twoGroup h.core.datum.twoGroup
@@ -162,8 +117,8 @@ theorem twin_false_of_model {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Sub
         (Subgroup.equivMapOfInjective _ (genFittingFStar Y).subtype
           (genFittingFStar Y).subtype_injective)) hq, ?_⟩
     have h1 := (hs.map e.symm.toMonoidHom).map (genFittingFStar Y).subtype
-    rw [← hu, map_centralizer_mulEquiv e ⟨t, htT⟩,
-      map_centralizer_subtype (genFittingFStar Y) ⟨t, htT⟩] at h1
+    rw [← hu, f4lm_map_centralizer e ⟨t, htT⟩,
+      map_centralizer_subtype' (genFittingFStar Y) ⟨t, htT⟩] at h1
     exact h1.trans (isSubnormal_inf_normal _ (genFittingFStar Y))
   obtain ⟨hq₁', hs₁'⟩ := hcomp H₁ hq₁ hs₁
   obtain ⟨hq₂', hs₂'⟩ := hcomp H₂ hq₂ hs₂

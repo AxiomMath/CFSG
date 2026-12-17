@@ -30,6 +30,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrCoxOrder
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowCasesLab
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowNBCells
 import CFSG.RankThree.PartOne.Q1327T.Item7UBasic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -241,25 +242,6 @@ theorem s2jn_ggRowZ_absurd_of_detElt
     ggNbr_exists_detElt hRig hcfg.1.1 hnb hInnK hΛ hhas (hF p hp hodd lab hΛ hS)
   exact hdet (ggDet_sq_eq_one_of_reflGen hP hcomm hexp (hcfg.2.1 y K hnb) hc)
 
-theorem s2jn_eq_of_ggLabelIso_triD4_twF4
-    {lab lab' : LargeEvenLabel}
-    (ht : lab.tag = .triD4 ∨ lab.tag = .twF4) (h : GGLabelIso lab lab') : lab' = lab := by
-  obtain ⟨t, r, n⟩ := lab
-  dsimp only at ht
-  unfold GGLabelIso at h
-  rcases ht with rfl | rfl <;> rcases h with h | h | h | h | h | h | h | h <;> simp_all
-
-theorem s2jn_dvd_sub_or_add_of_halfSplit
-    {p : ℕ} (hp : p.Prime) {lab lab' : LargeEvenLabel}
-    {c : Prop} (ht : lab.tag = .triD4 ∨ lab.tag = .twF4) (hiso : GGLabelIso lab lab')
-    (hlab' : LargeEvenInLambda2 lab') (h : LargeEvenHalfSplit p lab' c) :
-    p ∣ 2 ^ lab.n - 1 ∨ p ∣ 2 ^ lab.n + 1 := by
-  rw [s2jn_eq_of_ggLabelIso_triD4_twF4 ht hiso] at hlab' h
-  rcases largeEvenHalfSplit_dvd hlab' h with h | ⟨-, h | h⟩
-  · rw [pow_two, mul_self_tsub_one] at h
-    exact (hp.dvd_mul.mp h).symm
-  all_goals (subst h; simp at ht)
-
 theorem s2jn_ggRowSmall_absurd
     {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}
@@ -295,10 +277,10 @@ theorem s2jn_ggRowSmall_absurd
     exact ggInndiag_pRank_le_two_twA2 hp hp2 (key _ ⟨rfl, (by omega : r = 2)⟩)
   · exact ggInndiag_pRank_le_two_twD2 hp hp2 (key _ ⟨rfl, hr⟩)
   · exact ggInndiag_pRank_le_two_triD4 hp
-      (key _ ⟨rfl, s2jn_dvd_sub_or_add_of_halfSplit hp (.inl rfl) hiso hlab' hHS⟩)
+      (key _ ⟨rfl, dvd_sub_or_add_of_halfSplit hp (.inl rfl) hiso hlab' hHS⟩)
   · exact ggInndiag_pRank_le_two_twB2 hp hp2 (key _ rfl)
   · exact ggInndiag_pRank_le_two_twF4 hp hp2
-      (key _ ⟨rfl, s2jn_dvd_sub_or_add_of_halfSplit hp (.inr rfl) hiso hlab' hHS⟩)
+      (key _ ⟨rfl, dvd_sub_or_add_of_halfSplit hp (.inr rfl) hiso hlab' hHS⟩)
   · exact ggInndiag_pRank_le_two_twF4der hp hp2 (key _ rfl)
 
 end
@@ -501,12 +483,6 @@ section E5part
 open CFSG.Assembly
 open scoped MatrixGroups
 
-theorem s2jn_mono'
-    {G : Type} [Group G] {S T : ℕ → LargeEvenLabel → Prop} {p : ℕ}
-    {Bs K : Subgroup G} (hST : ∀ lab, S p lab → T p lab) (h : GGInnerDiagOnLabel S p Bs K) :
-    GGInnerDiagOnLabel T p Bs K :=
-  largeEvenMarking_mono (fun lab _ _ _ _ _ hP => ⟨hST lab hP.1, hP.2⟩) h
-
 theorem s2jn_toMarking
     {G : Type} [Group G] {S : ℕ → LargeEvenLabel → Prop}
     {p : ℕ} {Bs K : Subgroup G} (h : GGInnerDiagOnLabel S p Bs K) :
@@ -544,7 +520,7 @@ theorem s2jn_ggSecFiveSplitNbrGuardInput'
   have hp : p.Prime := (s2jn_ggRouteCfg_prime hcfg).1
   have hEn : ∀ {S : ℕ → LargeEvenLabel → Prop}, (∀ lab, S p lab → ggRowP_Ennola p lab) →
       GGInnerDiagOnLabel S p Bs K → False := fun hST h =>
-    s2jn_ggRowEnnola_absurd hRig hTCJ hKn hLB hP hBr hcfg hL hnb (s2jn_mono' hST h)
+    s2jn_ggRowEnnola_absurd hRig hTCJ hKn hLB hP hBr hcfg hL hnb (GGInnerDiagOnLabel.mono_label hST h)
   have h0 := s2jn_ggNbr_rowCases hcfg hnb
   rcases GGInnerDiagOnLabel.elim_or (S := ggRowP_SA) h0 with h | h
   · exact ggSplitLie_of_rowSA hp (s2jn_toMarking h)
@@ -574,7 +550,7 @@ theorem s2jn_ggSecFiveSplitNbrGuardInput'
   rcases GGInnerDiagOnLabel.elim_or (S := ggRowP_NF4) h with h | h
   · have h' : GGInnerDiagOnLabel (fun p lab => (ggRowP_NF4 p lab ∧ (p = 3 ∧ p ∣ 2 ^ lab.n + 1)) ∨
         (ggRowP_NF4 p lab ∧ ¬ (p = 3 ∧ p ∣ 2 ^ lab.n + 1))) p Bs K :=
-      s2jn_mono' (fun lab hl => (em (p = 3 ∧ p ∣ 2 ^ lab.n + 1)).imp (fun h3 => ⟨hl, h3⟩)
+      GGInnerDiagOnLabel.mono_label (fun lab hl => (em (p = 3 ∧ p ∣ 2 ^ lab.n + 1)).imp (fun h3 => ⟨hl, h3⟩)
         (fun h3 => ⟨hl, h3⟩)) h
     rcases GGInnerDiagOnLabel.elim_or h' with h | h
     · exact hEn (fun _ h => Or.inr h) h

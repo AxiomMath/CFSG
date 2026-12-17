@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107LCore
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -83,7 +84,7 @@ end Suzuki
 theorem szQuot_pRank {K : Type} [Field K] [Finite K] {a n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
     [Finite (LargeEvenCenterQuot (LargeEvenSzGroup a K))] :
     n ≤ CFSG.Open.pRank 2 (⊤ : Subgroup (LargeEvenCenterQuot (LargeEvenSzGroup a K))) := by
-  have h2 : (2 : K) = 0 := CFSG.LocalAnalysis.GLTheoremA.I107G.two_eq_zero_of_card hn hK
+  have h2 : (2 : K) = 0 := sfm4_two_eq_zero hn hK
   have : CharP K 2 := (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast h2)
   have hA : ∀ x : K, x + x = 0 := fun x => by rw [← two_mul, h2, zero_mul]
   let f : Multiplicative K →* LargeEvenSzGroup a K :=

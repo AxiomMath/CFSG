@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.LocBalSL4Abs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,42 +22,15 @@ variable {X : Type} [Group X] [Finite X]
 instance finite_mulAut_three : Finite (MulAut X) :=
   Finite.of_injective (fun f : MulAut X => (f : X → X)) fun _ _ h => MulEquiv.ext (congrFun h)
 
-theorem oddCore_props {G : Type*} [Group G] [Finite G] (b : G) :
-    involutionOddCore b ≤ centralizer ({b} : Set G) ∧
-    (∀ g ∈ centralizer ({b} : Set G), ∀ n ∈ involutionOddCore b,
-      g * n * g⁻¹ ∈ involutionOddCore b) ∧
-    Odd (Nat.card ↥(involutionOddCore b)) := by
-  refine ⟨involutionOddCore_le_centralizer b, ?_, ?_⟩
-  · intro g hg n hn
-    obtain ⟨n₀, hn₀, rfl⟩ := hn
-    refine ⟨⟨g, hg⟩ * n₀ * ⟨g, hg⟩⁻¹, ?_, rfl⟩
-    exact Subgroup.Normal.conj_mem n₀ hn₀ ⟨g, hg⟩
-  · unfold involutionOddCore
-    rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), oddCore_eq_pPrimeCore]
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
-omit [Finite X] in
-theorem conj_injective_of_centerless (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro t ht
-  apply hZ t
-  intro g
-  have h2 := congrArg (fun f : MulAut X => f g) ht
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-  rw [mul_inv_eq_iff_eq_mul] at h2
-  exact h2.symm
-
 theorem twist_mem (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1)
     {H : Subgroup (MulAut X)} (hH : (MulAut.conj : X →* MulAut X).range ≤ H) {t : X} {c : ↥H}
     (hc : c ∈ involutionOddCore (phi hH t)) :
     ∃ Q : Subgroup X, Q ≤ centralizer ({t} : Set X) ∧
       (∀ w ∈ centralizer ({t} : Set X), ∀ q ∈ Q, w * q * w⁻¹ ∈ Q) ∧ Odd (Nat.card ↥Q) ∧
       ∀ w ∈ centralizer ({t} : Set X), ((c : ↥H) : MulAut X) w * w⁻¹ ∈ Q := by
-  obtain ⟨hN1, hN2, hN3⟩ := oddCore_props (phi hH t)
+  obtain ⟨hN1, hN2, hN3⟩ := LocBalL3Abs.oddCore_props (phi hH t)
   have hφinj : Function.Injective (phi hH) := fun a b h =>
-    conj_injective_of_centerless hZ (congrArg Subtype.val h)
+    conj_injective_of_center_trivial hZ (congrArg Subtype.val h)
   set ĉ : MulAut X := (c : MulAut X) with hĉ
   let Q₀ : Subgroup X := (involutionOddCore (phi hH t)).comap (phi hH)
   have hphiC : ∀ w ∈ centralizer ({t} : Set X), phi hH w ∈ centralizer ({phi hH t} : Set ↥H) := by
@@ -86,7 +60,7 @@ theorem twist_mem (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1)
   have h1 : phi hH (ĉ w * w⁻¹) = c * (phi hH w * c⁻¹ * (phi hH w)⁻¹) := by
     apply Subtype.ext
     simp only [coe_phi, Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv]
-    rw [← aut_mul_conj_mul_inv ĉ w, hĉ]
+    rw [← mul_conj_mul_inv ĉ w, hĉ]
     group
   show phi hH (ĉ w * w⁻¹) ∈ involutionOddCore (phi hH t)
   rw [h1]

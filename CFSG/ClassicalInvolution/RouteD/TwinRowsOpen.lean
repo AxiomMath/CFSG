@@ -2,7 +2,6 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TWEClose
 public import CFSG.ClassicalInvolution.RouteD.TWEB6Main
-public import CFSG.ClassicalInvolution.RouteD.TWS6D4Rank
 public import CFSG.ClassicalInvolution.RouteD.TWS6Cfg
 public import CFSG.ClassicalInvolution.RouteD.TWEAssemble
 public import Certificates.Certificate45
@@ -56,6 +55,7 @@ public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.RouteD.TWS6SRow
+public import CFSG.ClassicalInvolution.RouteD.TWS6D4MF
 
 public section
 

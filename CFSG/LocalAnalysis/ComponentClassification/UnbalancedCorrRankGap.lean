@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSwapRank
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrReach
 public import CFSG.Assembly.OddCoreElimination.IsolatedFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -61,10 +63,10 @@ theorem closure_pair_elementary {a b : G} (ha : orderOf a = 2) (hb : orderOf b =
     intro x y
     have hx : (x : G) ∈ closure ({a, b} : Set G) := by
       rw [Set.insert_eq, Subgroup.closure_union, ← zpowers_eq_closure]
-      exact mem_sup_left x.2
+      exact Subgroup.mem_sup_left x.2
     have hy : (y : G) ∈ closure ({a, b} : Set G) := by
       rw [Set.insert_eq, Subgroup.closure_union, ← zpowers_eq_closure, ← zpowers_eq_closure]
-      exact mem_sup_right y.2
+      exact Subgroup.mem_sup_right y.2
     exact hc _ hx _ hy
   let f : zpowers a × zpowers b →* G :=
     MonoidHom.noncommCoprod (zpowers a).subtype (zpowers b).subtype hcomm
@@ -92,7 +94,7 @@ theorem closure_pair_elementary {a b : G} (ha : orderOf a = 2) (hb : orderOf b =
     apply le_antisymm
     · rintro _ ⟨x, rfl⟩
       rw [hf]
-      exact mul_mem (mem_sup_left x.1.2) (mem_sup_right x.2.2)
+      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
     · refine sup_le (fun x hx => ⟨(⟨x, hx⟩, 1), by rw [hf]; simp⟩)
         (fun y hy => ⟨(1, ⟨y, hy⟩), by rw [hf]; simp⟩)
   rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hfinj).toEquiv, Nat.card_prod,
@@ -133,7 +135,7 @@ theorem sylow_inf_coreActionKernel {a : G} {J S : Subgroup G}
   set HJ := centralizer ({a} : Set G) ⊓ normalizer (J : Set G) with hHJdef
   set QJ := HJ ⊓ coreActionKernel J with hQJdef
   have hQJN : HJ ≤ normalizer (QJ : Set G) := fun g hg =>
-    normalizer_inf_mem (le_normalizer hg)
+    mem_normalizer_inf_of_mem (le_normalizer hg)
       (normalizer_le_normalizer_coreActionKernel J (mem_inf.mp hg).2)
   obtain ⟨PQ, hPQ⟩ := UnbalancedGS.RankProjectiveAction.exists_sylow_inf_of_le_normalizer hSH
     hSsyl inf_le_left hQJN
@@ -150,7 +152,7 @@ theorem mem_inf_coreActionKernel_of_sylow {a : G} {J S : Subgroup G} (ha : order
       (P₀ : Subgroup _) = S.subgroupOf (centralizer ({a} : Set G) ⊓ normalizer (J : Set G))) :
     a ∈ S ⊓ (centralizer ({a} : Set G) ⊓ normalizer (J : Set G) ⊓ coreActionKernel J) := by
   have haJ : a ∈ normalizer (J : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_le_centralizer hJa)
+    LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (StandardType.GGPumpup.conjugate_eq_of_le_centralizer hJa)
   have haHJ : a ∈ centralizer ({a} : Set G) ⊓ normalizer (J : Set G) :=
     mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr rfl, haJ⟩
   have haQJ : a ∈ coreActionKernel J := by
@@ -223,7 +225,7 @@ theorem nonisomorphic_unbalancing_correspondence_rank_gap {a : G} (ha : orderOf 
     intro heq
     apply hne
     rw [heq]
-    exact conjugate_eq_self_of_le_centralizer hLb
+    exact StandardType.GGPumpup.conjugate_eq_of_le_centralizer hLb
   obtain ⟨hEA, hE4⟩ := closure_pair_elementary ha hbo hab hab'
   have hET : closure ({a, b} : Set G) ≤ T := by
     rw [closure_le]

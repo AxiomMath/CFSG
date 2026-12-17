@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res5ProofTools
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDiag
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -93,13 +94,6 @@ theorem swapTwelve_comm_diagE (e : Kˣ) : swapTwelve K * diagE e = diagE e * swa
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
-theorem diagTau_comm_diagE {τ : K} (hτ : τ ^ 3 = 1) (e : Kˣ) :
-    diagTau hτ * diagE e = diagE e * diagTau hτ := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_diagTau, coe_diagE]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal, mul_comm]
-
 @[expose] def diagOneTau {τ : K} (hτ : τ ^ 3 = 1) : GL (Fin 3) K :=
   ⟨!![1, 0, 0; 0, τ, 0; 0, 0, τ ^ 2], !![1, 0, 0; 0, τ ^ 2, 0; 0, 0, τ],
     by
@@ -145,15 +139,6 @@ theorem diagTau_ne_one {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : diagTau h
   simp only [coe_diagTau, Units.val_one] at h1
   simp at h1
   exact hτ1 h1
-
-theorem diagTau_ne_scalar {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (c : Kˣ) :
-    diagTau hτ ≠ GeneralLinearGroup.scalar (Fin 3) c := by
-  intro h
-  have h0 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  have h2 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 2 2) h
-  simp only [coe_diagTau, GeneralLinearGroup.coe_scalar] at h0 h2
-  simp at h0 h2
-  exact hτ1 (h0.trans h2.symm)
 
 end Matrices
 
@@ -317,7 +302,7 @@ theorem false_of_conj_mem (hK : PiField π p f K) (hq : ModThree π (p ^ f))
         calc diagTau hτ = g⁻¹ * (g * diagTau hτ * g⁻¹) * g := by group
           _ = 1 := by rw [h2]; group
     obtain ⟨ζ, -, hζ⟩ := KFacts.exists_scalar_of_mem_center hK hq (hF1 y₀' hord hfix₀)
-    apply diagTau_ne_scalar hτ hτ1 ζ
+    apply Quasithin.A318P.diagTau_ne_scalar hτ hτ1 ζ
     rw [← hgy]
     change g⁻¹ * (y₀' : GL (Fin 3) K) * g = _
     rw [hζ, (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar ζ g⁻¹).eq, inv_mul_cancel_right]
@@ -373,7 +358,7 @@ theorem false_of_conj_mem (hK : PiField π p f K) (hq : ModThree π (p ^ f))
       rw [hCdef, Subgroup.mem_centralizer_singleton_iff]
       exact Subtype.ext hc
     have hP'C : P' ∈ C := hmemC P' (hcommY _ (hconjD _ (swapTwelve_comm_diagE e)))
-    have hD'C : D' ∈ C := hmemC D' (hcommY _ (hconjD _ (diagTau_comm_diagE hτ e)))
+    have hD'C : D' ∈ C := hmemC D' (hcommY _ (hconjD _ (Sec4.diagTau_mul_diagE hτ e)))
     have hx₀ : ⁅P', D'⁆ ∈ K₀ := Subgroup.commutator_mem_commutator hP'C hD'C
     have hx₀val : ((⁅P', D'⁆ : slPi π 3 (p ^ f) K) : GL (Fin 3) K) =
         g * diagOneTau hτ * g⁻¹ := by

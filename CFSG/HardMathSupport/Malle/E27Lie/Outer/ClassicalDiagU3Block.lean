@@ -52,7 +52,7 @@ theorem det_eq_of_minpoly_toLin_three (M : Matrix (Fin 3) (Fin 3) F) (c : F)
     exact eq_of_monic_of_dvd_of_natDegree_le (monic_X_pow_sub_C _ (by norm_num)) hmon hd
       (by rw [hnd, natDegree_X_pow_sub_C])
   have hdet := LinearMap.det_eq_sign_charpoly_coeff (Matrix.toLin' M)
-  rw [LinearMap.det_toLin', hch, Module.finrank_fin_fun] at hdet
+  rw [Matrix.toLin'_apply', Matrix.det_mulVecLin, ← Matrix.toLin'_apply', hch, Module.finrank_fin_fun] at hdet
   rw [hdet]
   simp [coeff_X_pow, coeff_C]
   ring

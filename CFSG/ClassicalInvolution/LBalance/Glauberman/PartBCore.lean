@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.PartA
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.InvariantComplement
 public import CFSG.ClassicalInvolution.LBalance.SylowFixing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -112,33 +115,6 @@ theorem mem_normalizer_omegaCenter {W : Subgroup Ω} {g : Ω}
   have := key g⁻¹ (inv_mem hg) _ hv
   simpa [mul_assoc] using this
 
-theorem mem_normalizer_inf {g : Ω} {X Y : Subgroup Ω} (hX : g ∈ Subgroup.normalizer (X : Set Ω))
-    (hY : g ∈ Subgroup.normalizer (Y : Set Ω)) :
-    g ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup Ω) : Set Ω) := by
-  rw [Subgroup.mem_normalizer_iff] at hX hY ⊢
-  intro y
-  exact ⟨fun h => ⟨(hX y).1 h.1, (hY y).1 h.2⟩, fun h => ⟨(hX y).2 h.1, (hY y).2 h.2⟩⟩
-
-theorem mem_normalizer_of_commute {r : Ω} {Y : Subgroup Ω} (h : ∀ y ∈ Y, r * y = y * r) :
-    r ∈ Subgroup.normalizer (Y : Set Ω) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : r * y * r⁻¹ = y := by rw [h y hy]; group
-    rw [this]
-    exact hy
-  · intro hy
-    have h1 := h _ hy
-    have : r⁻¹ * (r * y * r⁻¹) * r = r * y * r⁻¹ := by
-      calc r⁻¹ * (r * y * r⁻¹) * r = r⁻¹ * ((r * y * r⁻¹) * r) := by group
-        _ = r⁻¹ * (r * (r * y * r⁻¹)) := by rw [← h1]
-        _ = r * y * r⁻¹ := by group
-    have e : r⁻¹ * (r * y * r⁻¹) * r = y := by group
-    rw [e] at this
-    rw [this]
-    exact hy
-
 end Helpers
 
 section Main
@@ -198,7 +174,7 @@ theorem partB_core
   have hZT : ∀ b ∈ B, ∀ t ∈ T, (inr b : AutExt A) * t = t * inr b := fun b hb t ht =>
     inr_comm_of_right_central (hA := hAfix) ht.1 b (hBcomm b hb _ ht.2)
   have hPT : T ≤ Subgroup.normalizer (P : Set (AutExt A)) := fun t ht =>
-    mem_normalizer_zpowers_of_commute (show Commute t τ' from (hZT τA hτB t ht).symm)
+    zElement_mem_normalizer_zpowers_of_commute (show Commute t τ' from (hZT τA hτB t ht).symm)
   have hPleT : P ≤ T := Subgroup.zpowers_le.2 hτ'T
   obtain ⟨Q, ⟨hPQ, hQT, hb, hc, h, hhmem, ⟨r, hr, hr2, n, hord⟩, hhP⟩, hZQ⟩ :=
     lemma1_central hTH hPT hPleT hgH hgT hgN
@@ -258,7 +234,7 @@ theorem partB_core
   have hJV : J ≤ Subgroup.normalizer (V : Set (AutExt A)) := fun j hj =>
     mem_normalizer_omegaCenter hj.2
   have hJW' : J ≤ Subgroup.normalizer (W' : Set (AutExt A)) := fun j hj =>
-    mem_normalizer_inf (hJV hj) (hGkN j)
+    i183_mem_normalizer_inf (hJV hj) (hGkN j)
   have hBn : B.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hUA).2 hAN
   have hHn : H.Normal := hBn.comap rightHom
   have hBsup : B ⊔ Subgroup.zpowers xA = ⊤ := by
@@ -328,7 +304,7 @@ theorem partB_core
     exact Subgroup.mul_mem_sup h1 h2
   have hRU : E ≤ Subgroup.normalizer (U'' : Set (AutExt A)) := by
     intro e he
-    apply mem_normalizer_of_commute
+    apply modelB_mem_normalizer_of_comm
     rintro _ ⟨b, hb, rfl⟩
     exact (hZT b hb e he.1).symm
   obtain ⟨U₀, hU₀V, hJU₀, hWU₀, hWU₀'⟩ := exists_invariant_complement_subgroup (p := 2) V W' J E
@@ -445,7 +421,7 @@ theorem partB_core
     exact Subgroup.one_mem _
   rw [hUGk, Subgroup.mem_bot] at hz3
   apply hhP
-  apply mem_normalizer_zpowers_of_commute
+  apply zElement_mem_normalizer_zpowers_of_commute
   have hz4 : τ'⁻¹ * h⁻¹ * τ' * h = 1 := hz3
   calc h * τ' = h * τ' * (τ'⁻¹ * h⁻¹ * τ' * h) := by rw [hz4, mul_one]
     _ = τ' * h := by group
@@ -453,3 +429,16 @@ theorem partB_core
 end Main
 
 end CFSG.ClassicalInvolution.GlaubermanAut
+
+end
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec8
+
+public theorem isElemAb_of_sq_one {G : Type} [Group G] {E : Subgroup G} (hE : ∀ a ∈ E, a * a = 1) :
+    IsElementaryAbelian 2 ↥E :=
+  { is_comm := ⟨fun a b => Subtype.ext (four_comm hE a.2 b.2)⟩
+    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by
+      apply Subtype.ext
+      simpa [pow_two] using hE x x.2 }
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec8

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S1916CSR
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import CFSG.ClassicalInvolution.AschTight.S1911FusC
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,15 +17,6 @@ open scoped MatrixGroups
 section Matrix
 
 variable {F : Type} [Field F]
-
-theorem trace_inv_sl2 (M : SL(2, F)) :
-    Matrix.trace ((M⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
-      Matrix.trace (M : Matrix (Fin 2) (Fin 2) F) := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, Matrix.trace_fin_two,
-    Matrix.trace_fin_two]
-  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.empty_val', Matrix.cons_val_fin_one]
-  ring
 
 theorem mul_self_eq_neg_one_of_trace_eq_zero (M : SL(2, F))
     (h : Matrix.trace (M : Matrix (Fin 2) (Fin 2) F) = 0) :
@@ -95,7 +88,7 @@ theorem false_of_field_eq_one (hd : Sec19DataT p f K z S W L t V) {p' e' : ℕ} 
     exact hzZ.ne_one hmem
   have hz2 : S1911.slProj (sec19Y K z) eY zY ^ 2 = 1 := by
     rw [← map_pow, sq, show zY * zY = 1 from Subtype.ext hzZ.sq, map_one]
-  have hzneg := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 _ hz2 hz1
+  have hzneg := SL2_coe_eq_neg_one_of_sq h2 _ hz2 hz1
   have hbM : S1911.slAut (sec19Y K z) eY ⟨b, hbN⟩ M =
       S1911.slProj (sec19Y K z) eY zY * M ^ ε := by
     rw [hM, S1911.slAut_slProj, ← map_zpow, ← map_mul]

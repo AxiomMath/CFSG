@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75X2
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75X3a
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75W2d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,11 +16,11 @@ variable {G : Type} [Group G] [Finite G]
 private theorem layer_inf_le_aux {K N : Subgroup G} (hcov : Covers3 N K) :
     GLAPLayer 3 (K ⊓ N) ⊓ GLAPPrimeCoreOf 3 N ≤ GLAPPrimeCoreOf 3 K := by
   set H := K ⊓ N with hH
-  have hJH : GLAPLayer 3 H ≤ H := glaPLayer_le 3 H
+  have hJH : GLAPLayer 3 H ≤ H := Proving.lbUp_layer_le_self 3 H
   have hQ : GLAPLayer 3 H ⊓ GLAPPrimeCoreOf 3 N ≤ GLAPPrimeCoreOf 3 H := by
-    refine Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three (inf_le_left.trans hJH) ?_ ?_
+    refine LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf Nat.prime_three (inf_le_left.trans hJH) ?_ ?_
     · intro x hx
-      exact Sec7.inf_normalizer_le_normalizer_inf _ _
+      exact normalizer_inf_le_inf _ _
         ⟨Sec7.le_normalizer_glaPLayer 3 H hx,
           le_normalizer_glaPPrimeCoreOf 3 N (Subgroup.mem_inf.1 hx).2⟩
     · intro hd
@@ -27,15 +28,6 @@ private theorem layer_inf_le_aux {K N : Subgroup G} (hcov : Covers3 N K) :
         (hd.trans (Subgroup.card_dvd_of_le inf_le_right))
   rw [hH, Sec7.glaPPrimeCoreOf_inf_eq hcov] at hQ
   exact hQ.trans inf_le_right
-
-omit [Finite G] in
-private theorem not_dvd_card_barX {N P : Subgroup G} (hPN : P ≤ N)
-    (h : ¬ 3 ∣ Nat.card P) : ¬ 3 ∣ Nat.card (barX 3 N P) := by
-  intro hd
-  have h2 : Nat.card (barX 3 N P) ∣ Nat.card (P.subgroupOf N) := Subgroup.card_map_dvd _ _
-  have h3 : Nat.card (P.subgroupOf N) = Nat.card P :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPN).toEquiv
-  exact h (h3 ▸ hd.trans h2)
 
 namespace Ctx75
 
@@ -49,10 +41,10 @@ theorem A_cent_of (c : Ctx75 B N K x)
       Subgroup.centralizer (barX 3 N (GLAPLayer 3 (K ⊓ N)) : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) := by
   set K0 := GLAPLayer 3 (K ⊓ N) with hK0
   set O := GLAPPrimeCoreOf 3 K with hO
-  have hK0K : K0 ≤ K := (glaPLayer_le 3 _).trans inf_le_left
-  have hK0N : K0 ≤ N := (glaPLayer_le 3 _).trans inf_le_right
+  have hK0K : K0 ≤ K := (Proving.lbUp_layer_le_self 3 _).trans inf_le_left
+  have hK0N : K0 ≤ N := (Proving.lbUp_layer_le_self 3 _).trans inf_le_right
   have hK0O : K0 ≤ Subgroup.normalizer ((K0 ⊓ O : Subgroup G) : Set G) := fun g hg =>
-    Sec7.inf_normalizer_le_normalizer_inf K0 O
+    normalizer_inf_le_inf K0 O
       ⟨Subgroup.le_normalizer hg, Sec7.layer_le_normalizerO K N hg⟩
   intro y hy
   obtain ⟨a, haN, haA, rfl⟩ := exists_mem_of_mem_barX hy
@@ -88,7 +80,7 @@ theorem A_cent_of (c : Ctx75 B N K x)
         (N.mul_mem (N.mul_mem (N.mul_mem haN hk0N) (N.inv_mem haN)) (N.inv_mem hk0N)) ∈
         barX 3 N (K0 ⊓ O) := mkN_mem_barX _ ⟨hak, hacomm k0 hk0K⟩
     have hle : barX 3 N (K0 ⊓ O) ≤ GLAPPrimeCoreOf 3 (barX 3 N K0) := by
-      refine Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three
+      refine LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf Nat.prime_three
         (barX_mono 3 inf_le_left) (barX_le_normalizer hK0O) ?_
       refine not_dvd_card_barX (inf_le_left.trans hK0N) fun hd => ?_
       exact not_dvd_card_glaPPrimeCoreOf Nat.prime_three K
@@ -105,11 +97,11 @@ theorem mem_centralizerQuot_of_centralizes (c : Ctx75 B N K x) {b : G} (hb : b �
   refine Subgroup.subset_closure ⟨hb, fun k hk => ?_⟩
   set K0 := GLAPLayer 3 (K ⊓ N) with hK0
   set O := GLAPPrimeCoreOf 3 K with hO
-  have hK0K : K0 ≤ K := (glaPLayer_le 3 _).trans inf_le_left
-  have hK0N : K0 ≤ N := (glaPLayer_le 3 _).trans inf_le_right
+  have hK0K : K0 ≤ K := (Proving.lbUp_layer_le_self 3 _).trans inf_le_left
+  have hK0N : K0 ≤ N := (Proving.lbUp_layer_le_self 3 _).trans inf_le_right
   have hBN := c.hBN hb
   have hBO : B ≤ Subgroup.normalizer (O : Set G) :=
-    le_normalizer_glaPPrimeCoreOf_of_le' c.hf.normalizes
+    le_normalizer_glaPPrimeCoreOf_of_le_normalizer c.hf.normalizes
   have hk' : k ∈ ((K0 ⊔ O : Subgroup G) : Set G) := c.layer_data.2.2 hk
   rw [Subgroup.coe_mul_of_left_le_normalizer_right K0 O (Sec7.layer_le_normalizerO K N)] at hk'
   obtain ⟨k0, hk0, o, ho, hko⟩ := hk'

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecE3LieRes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -19,9 +21,9 @@ theorem nParam_sup_eq_of_typeLieR (h114 : Vol2.Ch11.SecE3.E114ForE22R) {n : ℕ}
     E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) = n := by
   set I := (MulAut.conj : X →* MulAut X).range with hI
   set Z := I ⊔ B with hZdef
-  have hIn : I.Normal := normal_range_conj X
+  have hIn : I.Normal := ggInn_normal X
   have hSQI : SQTKGroup ↥I :=
-    sqtkGroup_of_mulEquiv (rangeConjEquiv (center_eq_bot_of_nonabelian' hnab)).symm hSQ
+    B5.sqtk_of_mulEquiv (rangeConjEquiv (center_eq_bot_of_nonabelian hnab)).symm hSQ
   have hSQZ : SQTKGroup ↥Z := InternalSec.sqtkGroup_of_two_pow le_sup_left
     (fun y _ k hk => hIn.conj_mem k hk y) (pow_mem_of_mem_sup hB) hSQI
   set e := generalizedFittingEquiv hnab B with he

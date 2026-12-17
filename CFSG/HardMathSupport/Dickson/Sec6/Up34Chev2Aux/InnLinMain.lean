@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Basic
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Split
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,15 +22,6 @@ namespace Up34Chev2
 section Model
 
 variable {n e : ℕ} {K : Type} [Field K] [Finite K]
-
-omit [Finite K] in
-theorem slConjugation_toGL (g u : Matrix.SpecialLinearGroup (Fin n) K) :
-    CatalogueBHigherLinearAction.slConjugation n K (Matrix.SpecialLinearGroup.toGL g) u =
-      g * u * g⁻¹ := by
-  apply Subtype.ext
-  rw [CatalogueBHigherLinearAction.slConjugation_matrix, ← map_inv,
-    Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  rfl
 
 theorem not_up34Pumpup_conjAut_psl (hO : LieOrderFormulasInput)
     (hn : 4 ≤ n) (hK : Nat.card K = 2 ^ e) (A : GL (Fin n) K) :
@@ -47,7 +39,7 @@ theorem not_up34Pumpup_conj_psl (hO : LieOrderFormulasInput)
       LinearFlag.conjAut n K (Matrix.SpecialLinearGroup.toGL g) := by
     ext z
     obtain ⟨u, rfl⟩ := LinearFlag.proj_surjective n K z
-    rw [LinearFlag.conjAut_proj, slConjugation_toGL, MulAut.conj_apply, map_mul, map_mul, map_inv]
+    rw [LinearFlag.conjAut_proj, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, MulAut.conj_apply, map_mul, map_mul, map_inv]
   rw [this]
   exact not_up34Pumpup_conjAut_psl hO hn hK _
 
@@ -74,7 +66,7 @@ theorem up34C2Inn_AHigh_holds : Up34Chev2Inn FamAHigh := by
     let e' : S ≃* LinearFlag.projectiveSL (r + 1) K := e0.trans (statedProjSLEquiv_c2 (r + 1) K)
     have : Finite (LinearFlag.projectiveSL (r + 1) K) := Finite.of_equiv S e'.toEquiv
     have hpump' := hpump.of_congr e'
-    rw [CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj] at hpump'
+    rw [congr_mulAutConj] at hpump'
     exact not_up34Pumpup_conj_psl CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
       (by omega) hK (e' x) hpump'
   | _ => exact hF.elim

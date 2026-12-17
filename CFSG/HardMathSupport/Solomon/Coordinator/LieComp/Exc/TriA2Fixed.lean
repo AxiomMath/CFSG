@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -8,21 +9,11 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
 open scoped commutatorElement
 
-private theorem commutatorElement_center_mul_left {X : Type} [Group X] {z : X}
-    (hz : z ∈ Subgroup.center X) (x y : X) : ⁅z * x, y⁆ = ⁅x, y⁆ := by
-  have hzy : Commute z y := (Subgroup.mem_center_iff.mp hz y).symm
-  have hzc : Commute z ⁅x, y⁆ := (Subgroup.mem_center_iff.mp hz ⁅x, y⁆).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, hzy.commutator_eq, mul_one, hzc.mul_inv_cancel]
-
-private theorem commutatorElement_center_mul_right {X : Type} [Group X] {z : X}
-    (hz : z ∈ Subgroup.center X) (x y : X) : ⁅x, z * y⁆ = ⁅x, y⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_center_mul_left hz, commutatorElement_inv]
-
 private theorem map_commutatorElement_eq_of_center {X : Type} [Group X] (θ : X →* X)
     {z₁ z₂ x₁ x₂ : X} (hz₁ : z₁ ∈ Subgroup.center X) (hz₂ : z₂ ∈ Subgroup.center X)
     (h₁ : θ x₁ = z₁ * x₁) (h₂ : θ x₂ = z₂ * x₂) : θ ⁅x₁, x₂⁆ = ⁅x₁, x₂⁆ := by
   rw [map_commutatorElement, h₁, h₂, commutatorElement_center_mul_left hz₁,
-    commutatorElement_center_mul_right hz₂]
+    commutatorElement_central_mul_right hz₂]
 
 theorem normal_solvable_of_fixed {G X : Type} [Group G] [Group X] (ρ : X →* G) (θ : X →* X)
     (τ : G →* G) (hτρ : ∀ x, τ (ρ x) = ρ (θ x)) (hker : ρ.ker ≤ Subgroup.center X)

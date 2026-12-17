@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallF12Klein
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallF12Red
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUInner
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,27 +32,6 @@ theorem mk_eq_one_iff (h : UnitaryFieldData 3 3 K) (h3 : (3 : K) = 0) (g : unita
   ⟨fun hg => eq_one_of_mem_unitaryScalars h h3 ((QuotientGroup.eq_one_iff g).1 hg),
     fun hg => by simp [hg]⟩
 
-theorem conj_eq_one_iff {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) {y : G} :
-    MulAut.conj y = 1 ↔ y = 1 := by
-  constructor
-  · intro hy
-    have hc : y ∈ Subgroup.center G := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have h := congrArg (fun φ : MulAut G => φ g) hy
-      simp only [MulAut.conj_apply, MulAut.one_apply] at h
-      exact (mul_inv_eq_iff_eq_mul.1 h).symm
-    rw [hZ, Subgroup.mem_bot] at hc
-    exact hc
-  · rintro rfl
-    rw [map_one]
-
-theorem conj_injective_of_center {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) {x y : G}
-    (h : MulAut.conj x = MulAut.conj y) : x = y := by
-  have : MulAut.conj (y⁻¹ * x) = 1 := by rw [map_mul, map_inv, h, inv_mul_cancel]
-  have := (conj_eq_one_iff hZ).1 this
-  exact (inv_mul_eq_one.1 this).symm
-
 theorem comm_of_conj_comm (h : UnitaryFieldData 3 3 K) (h3 : (3 : K) = 0)
     (hZ : Subgroup.center (unitaryPSU h 3) = ⊥) (g g' : unitarySU 3 3 K 3)
     (hc : MulAut.conj (QuotientGroup.mk g : unitaryPSU h 3) *
@@ -59,7 +39,7 @@ theorem comm_of_conj_comm (h : UnitaryFieldData 3 3 K) (h3 : (3 : K) = 0)
       MulAut.conj (QuotientGroup.mk g') * MulAut.conj (QuotientGroup.mk g)) :
     g * g' = g' * g := by
   have h1 : (QuotientGroup.mk (g * g') : unitaryPSU h 3) = QuotientGroup.mk (g' * g) := by
-    apply conj_injective_of_center hZ
+    apply eq_of_conj_eq_conj hZ
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, map_mul, map_mul, hc]
   exact inv_mul_eq_one.1 (eq_one_of_mem_unitaryScalars h h3 (QuotientGroup.eq.1 h1))
 
@@ -70,7 +50,7 @@ theorem center_trivial (h : UnitaryFieldData 3 3 K) :
 theorem pow_eq_one_of_conj_pow (h : UnitaryFieldData 3 3 K) (h3 : (3 : K) = 0) (g : unitarySU 3 3 K 3)
     (k : ℕ) (hk : MulAut.conj (QuotientGroup.mk g : unitaryPSU h 3) ^ k = 1) : g ^ k = 1 := by
   rw [← map_pow] at hk
-  have h1 := (conj_eq_one_iff (center_trivial h)).1 hk
+  have h1 := (i269s_conj_eq_one_iff (center_trivial h)).1 hk
   rw [← QuotientGroup.mk_pow] at h1
   exact (mk_eq_one_iff h h3 _).1 h1
 
@@ -121,19 +101,6 @@ theorem conj_mem_inner {G : Type} [Group G] (g : MulAut G) {x : MulAut G}
     (hx : x ∈ inner G) : g⁻¹ * x * g ∈ inner G := by
   have := (CFSG.ComponentClassification.OuterAutomorphisms.inner_normal G).conj_mem x hx g⁻¹
   simpa using this
-
-theorem mul_conj_mul_inv' {G : Type} [Group G] (φ : MulAut G) (x : G) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  apply MulEquiv.ext
-  intro z
-  simp [MulAut.conj_apply, map_mul, map_inv]
-
-theorem conj_pow' {G : Type} [Group G] (x g : G) (n : ℕ) : (g⁻¹ * x * g) ^ n = g⁻¹ * x ^ n * g := by
-  induction n with
-  | zero => group
-  | succ k ih =>
-    rw [pow_succ, ih, pow_succ]
-    group
 
 theorem mat_pow_eq_one {A : unitarySU 3 3 K 3} {n : ℕ} (hA : A ^ n = 1) :
     ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) ^ n = 1 := by

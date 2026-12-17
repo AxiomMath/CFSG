@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.NQCatLieCentralCore
 public import CFSG.LieType.Ree.LargeReeInvolutionFusionCoords
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,11 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open CFSG.LieType.Ree.LargeReeCover (pairedTorusHom f4i)
 
 variable {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K F4.prime]
-
-omit [Finite K] [CharP K F4.prime] in
-theorem sylowL_zero_eq :
-    sylowL m K (0 : K) = 1 := by
-  simp [sylowL, sylowX, largeReeSigma_zero, pinnedX_zero]
 
 omit [Finite K] [CharP K F4.prime] in
 theorem sylowV_eq_sylowB (b c : K) :
@@ -73,7 +71,7 @@ theorem not_relIndex_le_two
     reeFixedBorel_le_normalizer_reeFixedPosUnipotent
       (reeFixedTorus_le_reeFixedBorel (torusTwo_mem hK _))
   have e : t * (sylowH m K 0 i * sylowL m K l) * t⁻¹ = sylowH m K 0 i * sylowL m K 1 := by
-    rw [weyl_conj_mul, ht, torusTwo_conj_sylowH hK, torusTwo_conj_sylowL hK, zpow_one_sub_surj hK,
+    rw [aux_conj_mul, ht, torusTwo_conj_sylowH hK, torusTwo_conj_sylowL hK, zpow_one_sub_surj hK,
       hr, Units.val_mk0, inv_mul_cancel₀ hl]
   rw [← relIndex_inf_centralizer_conj htN, e] at hidx
   have hnot : ∀ b c : K, b ≠ 0 → sylowB m K b c ∉
@@ -137,7 +135,7 @@ theorem mem_centralizer_of_relIndex_le_two
       ({t * x * t⁻¹} : Set (ModGL F4.tag K))).relIndex (F4.reeFixedPosUnipotent K m) ≤ 2 := by
     rw [relIndex_inf_centralizer_conj htN]
     exact hidx
-  have hyA := conj_mul_conj_comm (g := t) hxa
+  have hyA := RankThree.PartTwo.Sec21.FF81.conj_commute (g := t) hxa
   rw [htA] at hyA
   have hyB := mul_self_mem_of_relIndex_le_two hidx' (sylowB_mem hK 1 0)
   rw [sylowB_one_zero_sq hK, Subgroup.mem_centralizer_singleton_iff] at hyB
@@ -151,7 +149,7 @@ theorem mem_centralizer_of_relIndex_le_two
   have hl : z 11 = 0 := by
     by_contra hl
     exact not_relIndex_le_two hm hK (z 8) hl hidx'
-  rw [hl, sylowL_zero_eq, mul_one, sylowH_zero_eq_centralZ] at hz
+  rw [hl, B42F4.sylowL_zero, mul_one, sylowH_zero_eq_centralZ] at hz
   refine mem_centralizer_of_conj htN (Subgroup.mem_centralizer_iff.2 fun u hu => ?_)
   rw [← hz]
   exact commute_centralZ hm hK hu (z 8)

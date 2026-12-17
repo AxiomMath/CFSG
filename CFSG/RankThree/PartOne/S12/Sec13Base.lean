@@ -5,6 +5,8 @@ import CFSG.RankThree.PartOne.S12.Sec1210
 import CFSG.RankThree.PartOne.S12.Sec127
 import CFSG.RankThree.PartOne.S12.Sec12Three
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -176,9 +178,9 @@ theorem commutator_sup_le_of_central {K Z : Subgroup G}
     (hZ : ∀ z ∈ Z, ∀ w ∈ K ⊔ Z, z * w = w * z) : ⁅K ⊔ Z, K ⊔ Z⁆ ≤ ⁅K, K⁆ := by
   rw [Subgroup.commutator_le]
   intro x hx y hy
-  obtain ⟨k, hk, z, hz, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+  obtain ⟨k, hk, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun k hk z hz => (hZ z hz k (Subgroup.mem_sup_left hk)).symm) hx
-  obtain ⟨k', hk', z', hz', rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+  obtain ⟨k', hk', z', hz', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun k hk z hz => (hZ z hz k (Subgroup.mem_sup_left hk)).symm) hy
   have h1 : ⁅z, k' * z'⁆ = 1 := (Commute.commutator_eq (hZ z hz _ hy))
   have h2 : ⁅k, z'⁆ = 1 :=
@@ -202,14 +204,6 @@ variable {G : Type} [Group G]
 theorem mem_fixSubgroup {E : Subgroup G} {Λ : Subgroup (MulAut E)} {e : ↥E} :
     e ∈ fixSubgroup E Λ ↔ ∀ φ ∈ Λ, φ e = e :=
   Iff.rfl
-
-theorem eq_top_of_map_subtype_eq {E : Subgroup G} {S : Subgroup ↥E} (h : S.map E.subtype = E) :
-    S = ⊤ := by
-  rw [eq_top_iff]
-  intro e _
-  obtain ⟨s, hs, hse⟩ := Subgroup.mem_map.1 (h.ge e.2)
-  have : s = e := Subtype.ext hse
-  rwa [← this]
 
 variable [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
 
@@ -342,7 +336,7 @@ theorem node136b_of_node122 (h122 : Node122) :
   have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.1 hG.quasisimple.1
   have hZc : ∀ z ∈ Subgroup.zpowers c, ∀ w ∈ L ⊔ Subgroup.zpowers c, z * w = w * z := by
     intro z hz w hw
-    obtain ⟨l, hl, z', hz', rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+    obtain ⟨l, hl, z', hz', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun l hl z hz => (Sec12Three.zpowers_comm_L h z hz l hl).symm) hw
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz'
@@ -472,7 +466,7 @@ theorem node138b_of_inputs (h124 : Node124) :
         rw [hinf, Subgroup.mem_bot] at hmem
         exact h.c_ne_one hmem
       · apply hCtop
-        apply Sec13Base.eq_top_of_map_subtype_eq
+        apply eq_top_of_map_subtype_eq
         rw [hc, ← hBdef, hBE']
   have hCcard : Nat.card C = p := by
     rw [← Subgroup.card_map_of_injective E.subtype_injective, hCsub, Nat.card_zpowers,

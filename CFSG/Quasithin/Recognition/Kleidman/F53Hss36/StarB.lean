@@ -17,9 +17,6 @@ private theorem fact_sq' : ∀ t : Perm (Fin 5), t * t = 1 → ∀ c : Fin 4 →
     CFSG.Quasithin.F53Mod.natAct t (CFSG.Quasithin.F53Mod.natAct t c - c) = CFSG.Quasithin.F53Mod.natAct t c - c := by
   decide +kernel
 
-private theorem toAdd_act' (g : Perm (Fin 5)) (w : nat.W) :
-    Multiplicative.toAdd (nat.act g w) = CFSG.Quasithin.F53Mod.natAct g (Multiplicative.toAdd w) := rfl
-
 private theorem mem_zpowers_invol {t b : Perm (Fin 5)} (ht : t * t = 1)
     (hb : b ∈ Subgroup.zpowers t) : b = 1 ∨ b = t := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb

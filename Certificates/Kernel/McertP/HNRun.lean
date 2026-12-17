@@ -10,6 +10,7 @@ public import CFSG.Certificates.Kernel.Common.ForallTree
 meta import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporBigData5
 meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaHNData
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Data.List.Basic
 
 set_option maxRecDepth 400000
 set_option Elab.async false
@@ -36,9 +37,6 @@ open CFSG.KC.OpsLayK CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal
 open CFSG.AGLEmbedding.R3 CFSG.AGLEmbedding.R3.AlphaHN CFSG.SectionRank.Native
   CFSG.RankThree.Asc83Table.Native
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.LQT.strictB y k = k y := by
-  cases y <;> rfl
-
 @[expose] noncomputable def regsAfter (c : CFSG.KC.LQT.Lay) (prog : List Op) (R : List Nat) :
     List Nat :=
   prog.foldl (fun R o => R.set (Op.tgt o) (stepV c R o)) R
@@ -48,7 +46,7 @@ theorem runC_regsAfter (c : CFSG.KC.LQT.Lay) : ∀ (prog : List Op) (R : List Na
   | [], _, _ => rfl
   | o :: prog, R, k => by
     change CFSG.KC.LQT.strictB (stepV c R o) (fun v => runC c prog (R.set (Op.tgt o) v) k) = _
-    rw [strictB_eq']
+    rw [CFSG.KC.LQT.SecS.strictB_eq]
     exact runC_regsAfter c prog _ k
 
 theorem eqL_eq : ∀ {a b : List Nat}, eqL a b = true → a = b
@@ -81,20 +79,6 @@ theorem regsAfter_of_chunks {c : CFSG.KC.LQT.Lay} {prog : List Op} {k m : Nat}
   rw [← List.take_of_length_le hm]
   exact key m le_rfl
 
-theorem all_of_groups {α : Type} {p : α → Bool} {fs : List α} {k m : Nat}
-    (hm : fs.length ≤ m * k) (h : ∀ i < m, ((fs.drop (i * k)).take k).all p = true) :
-    fs.all p = true := by
-  have key : ∀ j ≤ m, (fs.take (j * k)).all p = true := by
-    intro j
-    induction j with
-    | zero => intro _; simp
-    | succ j ih =>
-      intro hj
-      rw [Nat.succ_mul, List.take_add, List.all_append, ih (by omega), h j (by omega)]
-      rfl
-  rw [← List.take_of_length_le hm]
-  exact key m le_rfl
-
 theorem mcertL_of_snaps {c : CFSG.KC.LQT.Lay} {A B : Nat} {C : MCert} {S : Nat → List Nat}
     {k m kf mf : Nat} (hprog : progOK C.nregs C.prog = true)
     (h0 : eqL (S 0) (initR c A B C.nregs) = true) (hm : C.prog.length ≤ m * k)
@@ -103,7 +87,7 @@ theorem mcertL_of_snaps {c : CFSG.KC.LQT.Lay} {A B : Nat} {C : MCert} {S : Nat �
     mcertL c A B C = true := by
   unfold mcertL
   rw [hprog, Bool.true_and, runC_regsAfter, ← eqL_eq h0, regsAfter_of_chunks hm hch]
-  exact all_of_groups hmf hf
+  exact CFSG.all_of_groups hmf hf
 
 @[expose] noncomputable def ch7 (i : Nat) : Bool :=
   chunkL lay hn_7_claims.prog 100 i (W7.SL.getD i []) (W7.SL.getD (i + 1) [])

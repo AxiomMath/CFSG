@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.LangQuadraticFieldCosetConjugacy
 import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddExcDiv
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem gomi_commutator_le_self {M : Type} [Group M] (H : Subgroup M) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun g hg h hh => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem hg hh) (H.inv_mem hg)) (H.inv_mem hh)
 
 theorem gomi_E6_graphField_false
     {F : Type} [Field F] [Finite F] {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (he : 1 ≤ e)
@@ -68,11 +65,11 @@ theorem gomi_E6_graphField_false
   have hpow : (p ^ e) ^ 36 ∣ Nat.card
       (DerivedCentralQuotient (twistedFixedGroup TwistTag.E6 F δ.toRingHom)) := by
     rw [hord]
-    exact CFSG.EvenSmallLie.CatalogOrders.pow_dvd_ordTwistedE6 (p ^ e)
+    exact StandardType.ggoPowDvdOrdTwistedE6 (p ^ e)
   have hdvd1 : Nat.card (DerivedCentralQuotient (twistedFixedGroup TwistTag.E6 F δ.toRingHom)) ∣
       Nat.card ↥(twistedFixedGroup TwistTag.E6 F δ.toRingHom) :=
     (Subgroup.card_quotient_dvd_card _).trans
-      (Subgroup.card_dvd_of_le (gomi_commutator_le_self _))
+      (Subgroup.card_dvd_of_le (sd_commutator_self_le _))
   have h5 : (p ^ e) ^ 5 ∣ 51840 := by
     refine (pow_dvd_pow _ (by norm_num : 5 ≤ 36)).trans (hpow.trans (hdvd1.trans ?_))
     rw [← hcard]

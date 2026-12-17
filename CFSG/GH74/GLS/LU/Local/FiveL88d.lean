@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.LU.Local.FiveL88c
 public import CFSG.GH74.GLS.LU.Local.FiveL85c
 public import CFSG.GH74.GLS.LU.Local.FiveL88a
 public import CFSG.GH74.GLS.LU.Local.FiveL88b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -27,9 +29,9 @@ theorem Cfg.X4_inf_X6 (c : Cfg G p f z S K₁ K₂ t u H w₁ X₁ Y v) :
 theorem Cfg8.mem_E (c : Cfg8 G p f z S K₁ K₂ t u H w₁ X₁ Y v) {e : G} (he : e ∈ EE v t w₁ X₁) :
     ∃ a ∈ XB t X₁, ∃ b ∈ X4 v t X₁, ∃ d ∈ X6 v t w₁ X₁, a * b * d = e := by
   have hE := c.E_comm c.b86
-  obtain ⟨x, hx, d, hd, rfl⟩ := (mem_sup_of_commute (A := XB t X₁ ⊔ X4 v t X₁) (B := X6 v t w₁ X₁)
+  obtain ⟨x, hx, d, hd, rfl⟩ := (mem_sup_of_forall_commute (A := XB t X₁ ⊔ X4 v t X₁) (C := X6 v t w₁ X₁)
     (fun a ha b hb => hE a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_right hb))).mp he
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute (A := XB t X₁) (B := X4 v t X₁)
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute (A := XB t X₁) (C := X4 v t X₁)
     (fun a ha b hb => (c.X2_central b (c.X4_le_R2 hb) a ha).symm)).mp hx
   exact ⟨a, ha, b, hb, d, hd, rfl⟩
 

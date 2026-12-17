@@ -134,7 +134,7 @@ theorem ggCompatPresented_unitaryEight_embSU6
       (Unitary.antidiag 6 : Matrix (Fin 6) (Fin 6) F) * V := by
     have h := congrArg Matrix.transpose hJ
     simpa only [Matrix.transpose_mul,
-      CFSG.RankThree.PartTwo.CTU6.antidiag_transpose] using h
+      ClassicalPosition.bmDPU_anti_symm] using h
   have hA : Matrix.transpose (U.map σ.toRingHom) *
       (Unitary.antidiag 8 : Matrix (Fin 8) (Fin 8) F) * U = Unitary.antidiag 6 := by
     rw [hUmap, Matrix.mul_assoc, hJ, ← Matrix.mul_assoc, hVU, Matrix.one_mul]

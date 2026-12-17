@@ -120,7 +120,7 @@ theorem reeG2_sylow_cyclic_of_dvd_add_one (a : ℕ) (ha : 1 ≤ a) (K : Type) [F
     CFSG.GorensteinWalter.psl2_card_formula K hodd3
   rw [hk] at hPSL
   have hN := g2b_psl_card k _ hPSL
-  have hΓ := CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq (a := a) (K := K) hK
+  have hΓ := SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 (a := a) (K := K) hK
   rw [← hK, hk] at hΓ
   have hid := g2b_card_identity k _ _ hN hΓ
   have hNpos : 0 < 2 * k * (k + 1) * (2 * k + 1) :=
@@ -131,7 +131,7 @@ theorem reeG2_sylow_cyclic_of_dvd_add_one (a : ℕ) (ha : 1 ≤ a) (K : Type) [F
   have hMne : 2 * (2 * k + 1) ^ 2 * (4 * k ^ 2 + 2 * k + 1) ≠ 0 := by positivity
   have hfac : (Nat.card ↥(ReeTag.G2.reeGamma K a)).factorization p =
       (Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K)).factorization p := by
-    rw [hid, Nat.factorization_mul hNne hMne, Finsupp.add_apply,
+    rw [hid, Nat.factorization_mul hNne hMne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd (g2b_not_dvd k p hpp hp5 hpq), add_zero]
   have hC : (Nat.card ↥(ReeTag.G2.reeGamma K a)).factorization p ≤
       (Nat.card ↥(((Q : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K)).map φ :

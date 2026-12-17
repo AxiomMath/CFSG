@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ4S4
 public import CFSG.Quasithin.Vol2.Ch10SecQ4H5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Conj
 public import CFSG.Quasithin.H13.LocDblCComp
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,16 +16,9 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
 omit [Finite G] in
-theorem card_quot_of_isAltType {K : Subgroup G} (hKa : IsAltType K 5) :
-    Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 60 := by
-  obtain ⟨α, hαs, hαk, -⟩ := hKa
-  rw [← SecB.card_alt5, ← hαk]
-  exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hαs).toEquiv
-
-omit [Finite G] in
 theorem isQuasisimple_of_isAltType {K : Subgroup G} (hKs : IsShort2 K) (hKa : IsAltType K 5) :
     CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) :=
-  hKs.2.2.2.1.resolve_right (by rw [card_quot_of_isAltType hKa]; norm_num)
+  hKs.2.2.2.1.resolve_right (by rw [E6.card_quot_eq_sixty_of_altType hKa]; norm_num)
 
 theorem exists_three_elt_block (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {H : Subgroup G}
     (hH : IsHStar T (fsuM T L) H) {K : Subgroup G} (hKc : K ∈ cComp H) (hKs : IsShort2 K)
@@ -35,15 +29,15 @@ theorem exists_three_elt_block (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {H : Sub
   have hT : IsSylowTwoOf T H := (SecB.minParabolic_of_isHStar h331 hyp hH).isSylow
   have hKH := le_of_mem_cComp hKc
   have hSK : IsSylowTwoOf (T ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKc) hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKc) hT
   have hqs := isQuasisimple_of_isAltType hKs hKa
   obtain ⟨α, hαs, hαk, -⟩ := hKa
   set P := ((T ⊓ K).subgroupOf K).map α with hPdef
   have hP4 : Nat.card P = 4 :=
-    card_of_isSylowTwoOf (SecB.isSylowTwoOf_map_of_surjective hSK α hαs)
+    card_of_isSylowTwoOf (L619.isSylowTwoOf_map_surj hSK α hαs)
   have hQK : pCoreOf 2 K ≤ T ⊓ K :=
     le_inf ((A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKc)).trans
-      (pCoreOf_two_le_of_isSylowTwoOf hT)) (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
+      (F53Push.pCoreOf_le_of_sylow hT)) (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
   have hpre : ∀ y : ↥K, α y ∈ P → (y : G) ∈ T ⊓ K := by
     intro y hy
     obtain ⟨x, hx, hxy⟩ := hy

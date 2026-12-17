@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section15Derived
 public import CFSG.GH74.Uniqueness.Section15Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,19 +14,6 @@ open Subgroup
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-private theorem isPGroup_zpowers_iff {p : ℕ} {x : X} :
-    IsPGroup p (zpowers x) ↔ ∃ k : ℕ, x ^ (p ^ k) = 1 := by
-  constructor
-  · intro h
-    obtain ⟨k, hk⟩ := h ⟨x, mem_zpowers x⟩
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-  · rintro ⟨k, hk⟩ ⟨y, hy⟩
-    obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hy
-    refine ⟨k, Subtype.ext ?_⟩
-    simp only [Subgroup.coe_pow, Subgroup.coe_one]
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-
-omit [Finite X] in
 private theorem isPGroup_zpowers_conj_mul {p : ℕ} {x : X} (g : X) (h : IsPGroup p (zpowers x)) :
     IsPGroup p (zpowers (g * x * g⁻¹)) := by
   have h' := isPGroup_zpowers_conj h g⁻¹
@@ -33,20 +22,6 @@ private theorem isPGroup_zpowers_conj_mul {p : ℕ} {x : X} (g : X) (h : IsPGrou
 omit [Finite X] in
 private theorem isPGroup_zpowers_of_mem {p : ℕ} {H : Subgroup X} (hH : IsPGroup p H) {x : X}
     (hx : x ∈ H) : IsPGroup p (zpowers x) := hH.to_le (Subgroup.zpowers_le.mpr hx)
-
-omit [Finite X] in
-private theorem eq_one_of_two_pow_of_odd {H : Subgroup X} (hH : Odd (Nat.card H)) {x : X}
-    (hx : x ∈ H) {k : ℕ} (hk : x ^ (2 ^ k) = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card H := Subgroup.orderOf_dvd_natCard H hx
-  have h3 : orderOf x = 1 :=
-    Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hH)) h1 h2
-  exact orderOf_eq_one_iff.mp h3
-
-omit [Finite X] in
-private theorem exists_two_pow_of_mem {H : Subgroup X} (hH : IsPGroup 2 H) {x : X} (hx : x ∈ H) :
-    ∃ k : ℕ, x ^ (2 ^ k) = 1 :=
-  isPGroup_zpowers_iff.mp (isPGroup_zpowers_of_mem hH hx)
 
 private structure FrobSplit (J U Y : Subgroup X) : Prop where
   U_le : U ≤ J
@@ -280,8 +255,8 @@ private theorem C0_eq_V_mul_Y (F : Facts15 M n L D K J Mo V) (S : FrobSplit J U 
         _ = y' * y⁻¹ := by group
     have hzV : v'⁻¹ * v ∈ V := mul_mem (inv_mem hv') hv
     have hzY : v'⁻¹ * v ∈ Y := by rw [hz]; exact mul_mem hy' (inv_mem hy)
-    obtain ⟨a, ha⟩ := exists_two_pow_of_mem F.V_pgroup hzV
-    have hz1 : v'⁻¹ * v = 1 := eq_one_of_two_pow_of_odd S.Y_odd hzY ha
+    obtain ⟨a, ha⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem F.V_pgroup hzV
+    have hz1 : v'⁻¹ * v = 1 := eq_one_of_mem_odd_of_pow S.Y_odd hzY ha
     have hvv : v = v' := by
       calc v = v' * (v'⁻¹ * v) := by group
         _ = v' := by rw [hz1, mul_one]
@@ -308,18 +283,18 @@ private theorem V_inf_D (F : Facts15 M n L D K J Mo V) (S : FrobSplit J U Y) : V
         have e : d * k * d⁻¹ * k⁻¹ = d * (k * d⁻¹ * k⁻¹) := by group
         rw [e]
         exact mul_mem hdV h2
-      obtain ⟨a, ha⟩ := exists_two_pow_of_mem F.V_pgroup hcV
-      have hc1 := eq_one_of_two_pow_of_odd F.odd_card_K hcK ha
+      obtain ⟨a, ha⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem F.V_pgroup hcV
+      have hc1 := eq_one_of_mem_odd_of_pow F.odd_card_K hcK ha
       calc d * k = (d * k * d⁻¹ * k⁻¹) * (k * d) := by group
         _ = k * d := by rw [hc1, one_mul]
     obtain ⟨k, hk, j, hj, hd'⟩ := F.cent_K_D d hdD hcomm
-    obtain ⟨a, ha⟩ := exists_two_pow_of_mem F.V_pgroup hdV
+    obtain ⟨a, ha⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem F.V_pgroup hdV
     have hkj : Commute k j := (F.J_comm hj (F.K_le_L hk)).symm
     rw [hd', hkj.mul_pow] at ha
     have h1 : k ^ (2 ^ a) = (j ^ (2 ^ a))⁻¹ := eq_inv_of_mul_eq_one_left ha
     have hk1 : k ^ (2 ^ a) = 1 :=
       F.eq_one_of_mem_K_J (pow_mem hk _) (by rw [h1]; exact inv_mem (pow_mem hj _))
-    have hk1' : k = 1 := eq_one_of_two_pow_of_odd F.odd_card_K hk hk1
+    have hk1' : k = 1 := eq_one_of_mem_odd_of_pow F.odd_card_K hk hk1
     rw [hk1', one_mul] at hd'
     rw [hd']
     refine S.U_two j hj ?_
@@ -336,7 +311,7 @@ private theorem inv_mem_U (F : Facts15 M n L D K J Mo V) (S : FrobSplit J U Y) :
     rw [mem_centralizer_iff]
     intro x hx
     exact (F.inv_comm d hd hd2 x hx).symm
-  have hd2' : IsPGroup 2 (zpowers d) := isPGroup_zpowers_iff.mpr ⟨1, by
+  have hd2' : IsPGroup 2 (zpowers d) := isPGroup_zpowers_iff_exists_pow.mpr ⟨1, by
     rw [pow_one]
     have := pow_orderOf_eq_one d
     rwa [hd2] at this⟩

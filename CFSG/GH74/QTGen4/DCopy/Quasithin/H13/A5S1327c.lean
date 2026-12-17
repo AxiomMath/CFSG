@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A5S1327c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -76,7 +79,7 @@ theorem o2H0One_F4 (h331 : Stmt3_3_1_F4) (h5172 : Stmt5_1_7_two_F4)
     intro u hu
     have huT : u.val ∈ T ⊓ Subgroup.centralizer (oTwoUpper H : Set G) := by
       refine Subgroup.mem_inf.mpr
-        ⟨(hUO.trans (inf_le_left.trans (pCoreOf_two_le_of_isSylowTwoOf hsyl))) u.val_mem, ?_⟩
+        ⟨(hUO.trans (inf_le_left.trans (F53Push.pCoreOf_le_of_sylow hsyl))) u.val_mem, ?_⟩
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
       have hxN : x ∈ Subgroup.normalizer (S.UH H : Set G) :=
@@ -100,7 +103,7 @@ theorem o2H0One_F4 (h331 : Stmt3_3_1_F4) (h5172 : Stmt5_1_7_two_F4)
   have hcardL : ∀ L' ∈ I, Nat.card ↥L' = 6 := by
     intro L' hL'
     obtain ⟨e, -, -⟩ := hnat L' hL'
-    rw [Nat.card_congr e.toEquiv, B69.card_sl2]
+    rw [Nat.card_congr e.toEquiv, FFC.card_sl2_two]
   have hI1 : I.card = 1 := by
     rcases hIcard with h1 | h2
     · exact h1

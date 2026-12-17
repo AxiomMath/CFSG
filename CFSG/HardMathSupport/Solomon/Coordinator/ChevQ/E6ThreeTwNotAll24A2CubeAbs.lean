@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24LineGroup
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Red
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 namespace KSNotAll24
 
 open CFSG.Open CFSG.LieType.Seitz CFSG.ComponentClassification
-
-theorem mulAut_mul_conj_mul_inv {X : Type} [Group X] (φ : MulAut X) (s : X) :
-    φ * (MulAut.conj s : MulAut X) * φ⁻¹ = MulAut.conj (φ s) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 theorem exists_mem_component_conj_mem {X : Type} [Group X] {E : Subgroup (MulAut X)}
     (hE : IsElemAbelian 3 E)
@@ -47,7 +44,7 @@ theorem exists_mem_component_conj_mem {X : Type} [Group X] {E : Subgroup (MulAut
       congrArg Subtype.val (hE.1.is_comm.comm ⟨f, hf⟩ ⟨_, hPE s hs⟩)
     have hfs : f s = s := by
       apply hinj
-      rw [← mulAut_mul_conj_mul_inv, hcomm, mul_assoc, mul_inv_cancel, mul_one]
+      rw [← mul_conj_mul_inv, hcomm, mul_assoc, mul_inv_cancel, mul_one]
     have hstab : Subgroup.zpowers f ≤ MulAction.stabilizer (MulAut X) s :=
       Subgroup.zpowers_le.2 hfs
     intro φ hφ
@@ -91,7 +88,7 @@ theorem lineGen_of_cube_abstract {X : Type} [Group X] {E : Subgroup (MulAut X)}
       le_sup_left
   by_cases hCJ : fixedPoints (Subgroup.zpowers f) ≤ J
   · exact hCJ.trans hJle
-  obtain ⟨y₀, hy₀C, hy₀J⟩ := IsConcreteLE.not_le_iff_exists.1 hCJ
+  obtain ⟨y₀, hy₀C, hy₀J⟩ := not_le_iff_exists_mem_notMem.1 hCJ
   have hidx3 : J.relIndex (fixedPoints (Subgroup.zpowers f)) = 3 := by
     rcases (Nat.dvd_prime Nat.prime_three).1 hidx with h | h
     · exact absurd (Subgroup.relIndex_eq_one.1 h) hCJ

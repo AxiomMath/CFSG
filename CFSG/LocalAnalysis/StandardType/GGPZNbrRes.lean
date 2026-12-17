@@ -52,25 +52,6 @@ theorem ggPZ_resXDatum_of_tbTor_nbr {G : Type} [Group G] [Finite G] {p : ℕ} [F
     ggPZ_nbr_core (ggTBTorWRows_of_all hT) hLift hcfg hnb h
   exact ggResXDatum_of_torData hp2 hom hpm hM hMC hBs hS hN hTor
 
-private theorem ggPZNbr_three_dvd_of_seven_dvd {n : ℕ} (h : 7 ∣ 2 ^ n - 1) : 3 ∣ n := by
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have h2 : 2 ^ n % 7 = 1 := by omega
-  have h3 : 2 ^ n % 7 = 2 ^ (n % 3) % 7 := by
-    conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul]
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have h4 : n % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  interval_cases hr : n % 3 <;> simp at h3 <;> omega
-
-private theorem ggPZNbr_not_seven_dvd_two_pow_add_one (n : ℕ) : ¬ 7 ∣ 2 ^ n + 1 := by
-  intro h
-  have h3 : 2 ^ n % 7 = 2 ^ (n % 3) % 7 := by
-    conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul]
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have h4 : n % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  interval_cases hr : n % 3 <;> simp at h3 <;> omega
-
 private theorem ggPZNbr_labJ_seven {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     {labJ labX : LargeEvenLabel} {X : Subgroup G} {m : ℕ} {z : ↥Bs}
@@ -87,7 +68,7 @@ private theorem ggPZNbr_labJ_seven {G : Type} [Group G] [Finite G] {p : ℕ} [Fa
       obtain ⟨k, hk⟩ := hpl
       simp only at hxr
       omega
-    obtain ⟨a, ha⟩ := ggPZNbr_three_dvd_of_seven_dvd hpq
+    obtain ⟨a, ha⟩ := three_dvd_of_seven_dvd_two_pow_sub_one hpq
     refine ⟨a, by omega, ?_⟩
     cases labJ
     simp only at hJt hr4 ha hJlab ⊢
@@ -95,7 +76,7 @@ private theorem ggPZNbr_labJ_seven {G : Type} [Group G] [Finite G] {p : ℕ} [Fa
     subst hr4
     subst ha
     exact hJlab
-  · exact absurd hpq (ggPZNbr_not_seven_dvd_two_pow_add_one _)
+  · exact absurd hpq (not_seven_dvd_two_pow_add_one _)
   · omega
   · omega
 

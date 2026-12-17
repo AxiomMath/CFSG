@@ -12,10 +12,9 @@ public import CFSG.Certificates.Kernel.B3S3KSound
 public import CFSG.Sporadic.Schreier.RuLocalFacts
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Sporadic.J2
-public import CFSG.Sporadic.Schreier.RuCheckOrbitsBase
 public import CFSG.Sporadic.Schreier.RuRestrictBase
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 @[expose] public section
 
@@ -29,10 +28,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Mathieu CFSG.Mo
 open CFSG.RankThree.Native CFSG.RankThree.PartOne CFSG.Sporadic.RuSchreier CFSG.Sporadic.Schreier
 open CFSG.Certificates CFSG.Certificates.Native
 
-theorem sz : szOK 4060 12 = true := by decide +kernel
-
-theorem eqA_self' (t : Array Nat) : eqA 4060 t t = true := CFSG.KS.Raw.eqA_self t
-
 theorem unpackGet {p x : Nat} (hx : x < 4060) :
     (unpack 4060 12 p)[x]! = pg 12 (mask 12) p x := by
   rw [unpack, getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
@@ -43,7 +38,7 @@ theorem repF_of_rep {p : Nat} {u : Equiv.Perm (Fin 4060)} (h : Rep 4060 (unpack 
   exact h ⟨x, hx⟩
 
 theorem perm0 : ∀ j < 8, permB 4060 12 (S50.S j) = true := fun j hj =>
-  permB_of_pp (pp_of_permOK sz (Orb.allN_iff.1 kPerm0 j hj))
+  permB_of_pp (pp_of_permOK CertificateChecks.KernelRuFive.kSz (Orb.allN_iff.1 kPerm0 j hj))
 
 theorem cs0_eq (j : Nat) (hj : j < 8) : ruCase0Arrs[j]! = unpack 4060 12 (S50.S j) := by
   have h := hexTable3_sound H50.all j hj
@@ -236,9 +231,6 @@ theorem hF : ∀ x ∈ ruP, ∀ y ∈ ruP, (x ∈ ruP ↔ y ∈ ruP) →
     exact Fin.ext (h z hz)
   exact (inv_mul_eq_one.1 h1).symm
 
-theorem hmul : ∀ a ∈ ruP, ∀ b ∈ ruP, (a * b ∈ ruP ↔ (a ∈ ruP ↔ b ∈ ruP)) :=
-  fun _ ha _ hb => iff_of_true (ruP.mul_mem ha hb) (iff_of_true ha hb)
-
 end Ru
 
 theorem arr_eq (k : Nat) (hk : k < 75) : ruFiveArr k = unpack 4060 12 (F k) := by
@@ -264,14 +256,10 @@ theorem repF_pa (k : Nat) (hk : k < 75) : RepF 4060 (pa k) (gp k) := repF_of_rep
 
 theorem repF_pi (k : Nat) (hk : k < 75) : RepF 4060 (pi k) (gp k)⁻¹ := repF_of_rep (rep_gpi k hk)
 
-theorem word_k (k : Nat) (hk : k < 75) :
-    wordEqK 4060 12 (mask 12) (pidn 4060 12) S50.S S50.SI 8 (wd k) (F k) = true :=
-  kWord k hk
-
 section Mem
 
 theorem gp_mem (k : Nat) (hk : k < 75) : gp k ∈ ruP := by
-  have hw := word_k k hk
+  have hw := CertificateChecks.KernelRuFive.kWord k hk
   have hr := word_rep binds0 kPerm0 hw
   have e := CFSG.RankThree.Native.permOfArr_eq_of_rep hr
   rw [gp, e]

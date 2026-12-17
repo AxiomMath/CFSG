@@ -17,11 +17,6 @@ section Generation
 
 variable {K E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E]
 
-open CFSG.LieType.Steinberg in
-theorem embPair_mulVec_single (c : Fin 3) (B : Matrix (Fin 2) (Fin 2) E) :
-    embPair c B *ᵥ Pi.single c 1 = Pi.single c 1 := by
-  fin_cases c <;> funext i <;> fin_cases i <;> simp [embPair]
-
 open CFSG.ClassicalInvolution.Phan CFSG.LieType.Steinberg CFSG.LieType.BorelTits in
 theorem SUid_le_sup (D : EvenNormPlane K E) (hq : Nat.card K ≠ 2) :
     SUid D.σ.toRingEquiv 3 ≤ suSupp D 0 1 ⊔ suSupp D 1 2 := by
@@ -47,14 +42,14 @@ theorem SUid_le_sup (D : EvenNormPlane K E) (hq : Nat.card K ≠ 2) :
     · fin_cases k
       · exact absurd rfl hk0
       · exact absurd rfl hk1
-      · exact embPair_mulVec_single 2 _
+      · exact LieType.Steinberg.embPair_mulVec_single 2 _
   have h2 : (B23 E 2 f).map (SUid (unitaryInvolution E 2 f) 3).subtype ≤ suSupp D 1 2 := by
     rintro _ ⟨_, ⟨B, rfl⟩, rfl⟩
     refine ⟨?_, fun k hk1 hk2 => ?_⟩
     · rw [hσ]
       exact (embSUid (unitaryInvolution E 2 f) 0 B).2
     · fin_cases k
-      · exact embPair_mulVec_single 0 _
+      · exact LieType.Steinberg.embPair_mulVec_single 0 _
       · exact absurd rfl hk1
       · exact absurd rfl hk2
   have h3 := Subgroup.mem_map_of_mem (SUid (unitaryInvolution E 2 f) 3).subtype hmem

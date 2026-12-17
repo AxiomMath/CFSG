@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.RonanE111Jsub
 public import CFSG.Quasithin.Background.RonanE111Norm
 public import CFSG.Quasithin.Background.RonanE111Inv
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -33,7 +35,7 @@ theorem gamma_member {X T J : Subgroup G} (hR : E111Reduced G X T) (hJ : IsComp 
   have hSsyl : IsSylowIn 2 S H := isSylowIn_compSup hR hJ
   have hXN : X ≤ Subgroup.normalizer (J : Set G) := hJ.le_normalizer
   have hT2 : IsPGroup 2 T := hR.2.2.2.2.2.1.2.1
-  obtain ⟨j, hj, s, hs, rfl⟩ := exists_mul_of_mem_sup hSN hg
+  obtain ⟨j, hj, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer hSN hg
   have hsT : s ∈ T := hs.1
   have hsN : s ∈ Subgroup.normalizer (J : Set G) := hs.2
   have hAab : IsElemAbelian 2 A := hΩ.isElemAbelian A hAΩ
@@ -141,10 +143,10 @@ theorem gamma_member {X T J : Subgroup G} (hR : E111Reduced G X T) (hJ : IsComp 
     rw [← hV'']
     exact le_inf (inf_le_left.trans hxT) inf_le_right
   have hBab : IsElemAbelian 2 (A1b.conjSub j (A1b.conjSub s A ⊓ Subgroup.normalizer (J : Set G))) :=
-    isElemAbelian_of_le (CFSG.Open.IsElemAbelian.map hA₁ab (MulAut.conj j).toMonoidHom)
+    OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le (CFSG.Open.IsElemAbelian.map hA₁ab (MulAut.conj j).toMonoidHom)
       (Subgroup.map_mono inf_le_left)
   have hB'ab : IsElemAbelian 2 (A1b.conjSub x (A1b.conjSub s A ⊓ Subgroup.normalizer (J : Set G))) :=
-    isElemAbelian_of_le (CFSG.Open.IsElemAbelian.map hA₁ab (MulAut.conj x).toMonoidHom)
+    OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le (CFSG.Open.IsElemAbelian.map hA₁ab (MulAut.conj x).toMonoidHom)
       (Subgroup.map_mono inf_le_left)
   exact (isE_congr_of_sup_pCore hSsyl hB hB' hBab hB'ab hsup).mp hP
 

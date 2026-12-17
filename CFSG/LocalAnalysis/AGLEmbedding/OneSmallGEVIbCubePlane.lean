@@ -19,7 +19,7 @@ theorem le_of_pow_two_dvd_factorial {p n : ℕ} (hp : p.Prime) (h : p ^ 2 ∣ n.
 
 theorem pow_two_dvd_card_alternatingGroup {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 ≤ n)
     (h : p ^ 2 ∣ n.factorial) : p ^ 2 ∣ Nat.card (alternatingGroup (Fin n)) := by
-  rw [← two_mul_card_alternatingGroup_fin hn] at h
+  rw [← card_alt_two_mul_factorial hn] at h
   exact Nat.Coprime.dvd_of_dvd_mul_left
     (((Nat.coprime_primes hp Nat.prime_two).mpr hp2).pow_left 2) h
 
@@ -75,12 +75,12 @@ theorem false_of_quotient_perm_prod_two {Y : Type*} [Group Y] [Finite Y] {J : Su
   · rw [Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod]
     have hpr : p ∣ Nat.card (alternatingGroup (Fin r)) := by
       have := (Nat.Prime.dvd_factorial hp).mpr hr
-      rw [← two_mul_card_alternatingGroup_fin (by omega : 2 ≤ r)] at this
+      rw [← card_alt_two_mul_factorial (by omega : 2 ≤ r)] at this
       exact (Nat.Prime.dvd_mul hp).mp this |>.resolve_left fun h =>
         hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
     have hpm : p ∣ Nat.card (alternatingGroup (Fin m)) := by
       have := (Nat.Prime.dvd_factorial hp).mpr hm
-      rw [← two_mul_card_alternatingGroup_fin (by omega : 2 ≤ m)] at this
+      rw [← card_alt_two_mul_factorial (by omega : 2 ≤ m)] at this
       exact (Nat.Prime.dvd_mul hp).mp this |>.resolve_left fun h =>
         hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
     rw [pow_two]
@@ -275,14 +275,14 @@ theorem false_of_plane (hc : D1IbCubeConfig p P M H R Rbar K z) (hI : D1IbCubeIn
     have hcard : Nat.card Lb = 1080 := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥Lb), hZ,
         Nat.card_congr e.toEquiv]
-      have := two_mul_card_alternatingGroup_fin (n := 6) (by norm_num)
+      have := card_alt_two_mul_factorial (m := 6) (by norm_num)
       rw [show Nat.factorial 6 = 720 by rfl] at this
       omega
     exact (not_pow_two_dvd_of_five_le hp hp5).1 (hcard ▸ hdvdL)
   · obtain ⟨-, ⟨e⟩, -⟩ := h5
     have hcard : Nat.card Lb = 2520 := by
       rw [Nat.card_congr e.toEquiv]
-      have := two_mul_card_alternatingGroup_fin (n := 7) (by norm_num)
+      have := card_alt_two_mul_factorial (m := 7) (by norm_num)
       rw [show Nat.factorial 7 = 5040 by rfl] at this
       omega
     exact (not_pow_two_dvd_of_five_le hp hp5).2 (hcard ▸ hdvdL)

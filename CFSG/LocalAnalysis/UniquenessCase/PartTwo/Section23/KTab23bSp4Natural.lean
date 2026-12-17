@@ -5,6 +5,8 @@ public import CFSG.ClassicalGroups.Symplectic.Sp4LagrangianParabolic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
 public import CFSG.Quasithin.Vol2.KGNatSp4Levi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bSL3Natural
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -67,7 +69,7 @@ theorem isSylowTwoOf_StdSsp (K : Type) [Field K] [Finite K] [CharP K 2] :
     CFSG.QuasithinUnique.IsSylowTwoOf (StdSsp K) ⊤ := by
   obtain ⟨P, hP⟩ := exists_sylow_unipotent (p := 2) (K := K) (r := 2)
   have hU0 : CFSG.QuasithinUnique.IsSylowTwoOf (unipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have h := CFSG.Quasithin.H13.A5.isSylowTwoOf_map hU0 (eSp4 K).toMonoidHom
   have htop : (⊤ : Subgroup (CFSG.Open.StatedSp 2 K)).map (eSp4 K).toMonoidHom = ⊤ :=
     Subgroup.map_top_of_surjective _ (eSp4 K).surjective
@@ -569,7 +571,7 @@ theorem sp4NaturalLine_holds : Sp4NaturalLine := by
   intro S ℓ Pℓ Tstar hTnorm hT2 hST Good Pstar hmin
   classical
   have hSylS : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup ↥(Hsp K)) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hSylStd : CFSG.QuasithinUnique.IsSylowTwoOf (StdSsp K) ⊤ := isSylowTwoOf_StdSsp K
   obtain ⟨h, -, hconj⟩ :=
     CFSG.QuasithinUnique.IsSylowTwoOf.exists_conj hSylStd hSylS
@@ -588,7 +590,7 @@ theorem sp4NaturalLine_holds : Sp4NaturalLine := by
     have h1 : ℓ = fixV SH := by
       dsimp [ℓ, SH]
       rw [fixedPointSubgroup_sylow_map S, fixedPointSubgroup_eq_fixV]
-    rw [h1, hSH, fixV_map_conj, fixV_natAut_unipotent]
+    rw [h1, hSH, H13.fixV_conj627, fixV_natAut_unipotent]
   have hPℓ : Pℓ = (StdQsp K 0).map (MulAut.conj h).toMonoidHom := by
     have hstab := stabilizer_map_conj_subgroup (H := Hsp K) h (spLineSub K)
     dsimp [Pℓ]
@@ -670,7 +672,7 @@ theorem sp4NaturalLine_holds : Sp4NaturalLine := by
     have h1 : ℓ = fixV SH := by
       dsimp [ℓ, SH]
       rw [fixedPointSubgroup_sylow_map S, fixedPointSubgroup_eq_fixV]
-    rw [h1, ← fixV_map_conj SH t, hSH_normal t ht, ← h1]
+    rw [h1, ← H13.fixV_conj627 SH t, hSH_normal t ht, ← h1]
   have hPℓ_T : ∀ t ∈ Tstar,
       (Pℓ.map (Hsp K).subtype).map (MulAut.conj t).toMonoidHom =
         Pℓ.map (Hsp K).subtype := by

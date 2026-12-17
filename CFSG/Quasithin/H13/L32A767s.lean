@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.H13.L32A767g
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -38,16 +39,12 @@ theorem exists_mem_coset_centralizer {p : ℕ} [Fact p.Prime] {A N : Subgroup G}
   rw [mul_inv_cancel_left]
   exact this
 
-omit [Finite G] in
-theorem isElemAbelian_zpowers_of_pow {p : ℕ} {x : G} (hx : x ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
-
 theorem false_of_commute_three (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
     {x₁ x₂ : G} (h₁ : x₁ ∈ dK T V) (h₂ : x₂ ∈ dK T V) (ho₁ : orderOf x₁ = 3)
     (ho₂ : orderOf x₂ = 3) (hc : Commute x₁ x₂) (hx : x₂ ∉ Subgroup.zpowers x₁) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hE1 : IsElemAbelian 3 (Subgroup.zpowers x₁) :=
-    isElemAbelian_zpowers_of_pow (ho₁ ▸ pow_orderOf_eq_one x₁)
+    LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (ho₁ ▸ pow_orderOf_eq_one x₁)
   obtain ⟨hE9, hE9c⟩ := exists_elemAbelian_sup_zpowers hE1 ho₂
     (fun e he => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
@@ -59,7 +56,7 @@ theorem false_of_commute_three (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63
     norm_num
   obtain ⟨-, π, -, hπs, hπk, -⟩ := isL24Section_u0 h hMod h63
   obtain ⟨A, hA3⟩ := exists_prime_orderOf_dvd_card' (G := SL(2, F4)) 3
-    (by rw [card_sl24]; norm_num)
+    (by rw [CFSG.Quasithin.H13.L32A.card_SL_two_F4]; norm_num)
   have hA1 : A ≠ 1 := fun e => by rw [e, orderOf_one] at hA3; norm_num at hA3
   have hA3' : A ^ 3 = 1 := hA3 ▸ pow_orderOf_eq_one A
   obtain ⟨k₀, hk₀⟩ := hπs A
@@ -131,11 +128,11 @@ theorem false_of_commute_three (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63
   have hE27N : Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ ⊔ Subgroup.zpowers (k₂ : G) ≤
       Subgroup.normalizer (pCoreOf 2 (kz T V) : Set G) :=
     sup_le hEO (Subgroup.zpowers_le.mpr (hKO k₂.2))
-  have hle := CFSG.Quasithin.le_pRank Nat.prime_three hE27N hE27 (k := 3)
+  have hle := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hE27N hE27 (k := 3)
     (by rw [hE27c, hcard9]; norm_num)
   have h2loc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (kz T V) : Set G)) :=
     ⟨pCoreOf 2 (kz T V), pCoreOf_kz_ne_bot h hMod h63, pCoreOf_isPGroup 2 _, rfl⟩
-  have hle2 := A1b.pRank_le_evenRank Nat.prime_three (by norm_num) h2loc
+  have hle2 := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num) h2loc
   have he : evenRank G ≤ 2 := h.fsu.qtke.2.2
   omega
 

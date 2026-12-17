@@ -50,7 +50,7 @@ theorem zGroup_card_ge (F : FanTree Γ G) (h40 : Fan40 F) (h64 : Fan64 F) {α : 
     rfl
   have hidx' := hidx x hx hxo
   rw [hV] at hidx'
-  have hzV : L.z α ∈ L.zGroup 2 α := z_mem_zGroup (by rw [SimpleGraph.dist_self]; omega) hα
+  have hzV : L.z α ∈ L.zGroup 2 α := F87.z_mem_zGroup (by rw [SimpleGraph.dist_self]; omega) hα
   have hzC : L.z α ∈ Subgroup.centralizer ({x} : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro g hg

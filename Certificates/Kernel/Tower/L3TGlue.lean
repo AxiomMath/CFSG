@@ -23,7 +23,7 @@ theorem l3_parts {f : Nat} (hf : f < 28) :
       tgtOK (l3M f) wGS (Nat.shiftRight (l3P f) 48) (l16 (l3P f) 2) (l3G f) (l3Im f j) (l3Wd f)
         (l3X f j) (l3H f j) (l3g2 f j) = true := by
   have h := ch36408_l3t_all hf
-  simp only [ch36408_l3t, Bool.and_eq_true, allB_eq_true] at h
+  simp only [ch36408_l3t, Bool.and_eq_true, allB_true_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, h.2⟩
 
 variable (D : ExtData (Grp wrS)) {f : Nat}
@@ -36,7 +36,7 @@ theorem l3_center (hf : f < 28)
     intro k
     obtain ⟨c, hc, rfl⟩ := wr_model.surj k (Subgroup.mem_top k)
     rw [← wr_model.dec_mul _ (by omega) _ hc, ← wr_model.dec_mul _ hc _ (by omega),
-      Nat.eq_of_beq_eq_true (allB_eq_true.1 ch36408_l3c c hc)]
+      Nat.eq_of_beq_eq_true (allB_true_iff.1 ch36408_l3c c hc)]
   have hα : D.α (subModel_wr.decW 1) = subModel_wr.decW 1 := by
     rw [(hFA 1 (by omega)).2, (l3_parts hf).1]
   have e2 : dec2 D subModel_wr.decW 2 = ⟨subModel_wr.decW 1, false⟩ := rfl

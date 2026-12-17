@@ -97,8 +97,8 @@ theorem m22_point_hexad_actions :
       ∀ t : M22, orderOf t = 2 → Nat.card (Subgroup.centralizer {t}) = 384) := by
   refine ⟨⟨card_M22', by norm_num, isMultiplyPretransitive_M22, fun a =>
       ⟨card_stabilizer_point a, nonempty_stabilizer_equiv_PSL a,
-        fun x y hx hy => exists_mem_stabilizer_smul_eq a hx hy⟩⟩, ⟨⟨hexad0, Certificates.certificate2029,
-      orbit_hexad0⟩, card_hexads, fun X hX => ⟨fun h => ?_, fun h => ?_⟩, isSteinerTriple_hexads,
+        fun x y hx hy => exists_mem_stabilizer_smul_eq a hx hy⟩⟩, ⟨⟨hexad0, CertificateChecks.Batch2029.hexad0_card_0,
+      CertificateChecks.KernelLC.orbit_hexad0'⟩, card_hexads, fun X hX => ⟨fun h => ?_, fun h => ?_⟩, isSteinerTriple_hexads,
       fun B hB B' hB' hne => isSteinerTriple_hexads.card_inter hB hB' hne,
       fun B hB => hexads_intersections hB⟩, fun B hB => ⟨card_stabilizer_hexad hB,
       card_ker_resHexad hB, ker_resHexad_comm hB, ker_resHexad_mul_self hB,
@@ -114,7 +114,7 @@ theorem m22_point_hexad_actions :
   ·
     have hXmem := mem_hexads_of_card_orbit hX h
     obtain ⟨g, rfl⟩ := mem_hexads_iff.1 hXmem
-    rw [orbit_smul, orbit_hexad0]
+    rw [orbit_smul, CertificateChecks.KernelLC.orbit_hexad0']
   · rw [h, Nat.card_coe_set_eq, Set.ncard_coe_finset, card_hexads]
   · obtain ⟨a, rfl⟩ := eq_stabilizer_of_index_22 H hH
     obtain ⟨b, rfl⟩ := eq_stabilizer_of_index_22 K hK

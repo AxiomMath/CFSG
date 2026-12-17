@@ -37,17 +37,6 @@ theorem mem_pLayer_of_mem_layer {X : Type} [Group X] [Finite X] {p : ℕ} (hp : 
   rw [CFSG.ComponentClassification.LBalance.Quot.comap_layer_quotient_eq] at h1
   exact mem_of_mem_sup_of_coprime hp (pPrimeCore_coprime_card (p := p) (G := X)) h1 hwp
 
-theorem map_centralizer_subtype {G : Type} [Group G] {M : Subgroup G} {y : G} (hyM : y ∈ M) :
-    (centralizer ({(⟨y, hyM⟩ : ↥M)} : Set ↥M)).map M.subtype = M ⊓ centralizer ({y} : Set G) := by
-  ext w
-  constructor
-  · rintro ⟨w', hw', rfl⟩
-    exact ⟨w'.2, mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hw'))⟩
-  · rintro ⟨hwM, hwC⟩
-    exact ⟨⟨w, hwM⟩, mem_centralizer_singleton_iff.mpr
-      (Subtype.ext (mem_centralizer_singleton_iff.mp hwC)), rfl⟩
-
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L613
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
@@ -111,13 +100,13 @@ theorem l613_of_facts (hI : CFSG.HardMathSupport.Solomon.UniquenessMaximal.Input
     rw [← hyo]
     exact (Subgroup.orderOf_coe (⟨y, hyM⟩ : ↥M)).symm
   have h3 := hr ↥M p f hp hf hf5 hlt hKM
-    (fun C => ⟨isSimpleGroup_of_component C.2 (hβs.centreless C), hfC C⟩)
+    (fun C => ⟨RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot C.2 (hβs.centreless C), hfC C⟩)
     (le_of_eq hβs.card_components.symm)
     (fun C D => by
       obtain ⟨k, hk⟩ := hβs.transitive C D
       exact ⟨(⟨x, hxM⟩ : ↥M) ^ k, by rw [map_pow]; exact congrArg Subtype.val hk⟩)
     (P.subtype hS.sylow_le) hnab hcent ⟨y, hyM⟩ hyo'
-  rw [← pRank_map_subtype hf.one_lt, map_centralizer_subtype hyM] at h3
+  rw [← pRank_map_subtype hf.one_lt, RankThree.PartOne.KFU.map_centralizer_subtype hyM] at h3
   exact h3
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

@@ -88,7 +88,7 @@ theorem le_of_normalized
     exact not_mem_of_coprime h.prime (h.elemAbelian.2 a ha) ha1 hcopX₂
       (Subgroup.mem_subgroupOf.mp h2)
   have hcen := qimg_cenIn_singleton (N := X₂) (Y := X₁) h.prime
-    (isElemAbelian_of_le h.elemAbelian (Subgroup.zpowers_le.2 ha))
+    (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le h.elemAbelian (Subgroup.zpowers_le.2 ha))
     ((Subgroup.zpowers_le.2 ha).trans S0.A_le_nor_X₁) han hX₁n S0.coprime_X₁
   have hWn : W ≤ AChief.nrm X₂ := hWX₁.trans hX₁n
   have hWX : W ≤ X := hWX₁.trans (pair_le hP)

@@ -70,6 +70,6 @@ theorem ggA6_not_shape_of_a6 (J J' : Type) [Group J] [Group J']
   have eA : J' ⧸ Subgroup.center J' ≃* alternatingGroup (Fin 6) :=
     eJJ.symm.trans (e1.trans eJ)
   exact CFSG.LocalAnalysis.GLTheoremA.H1431c.not_lieModel_two_of_isA6
-    (CFSG.LocalAnalysis.GLTheoremA.S8.L84.catalogIs_isA6_of_equiv eA) hm
+    (Sporadic.Co2I301.catalogIs_isA6 eA) hm
 
 end CFSG.StandardType.A6Red

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E8PilotLevi
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourLevi
 public import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCentrallyClosed
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

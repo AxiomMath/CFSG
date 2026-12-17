@@ -128,12 +128,12 @@ theorem lam_unique (hz0 : z ≠ 0) (h : B49Lam B t z c) (h' : B49Lam B t z c') :
 theorem lam_conj (h : B49Lam B t z c) {g : GLV V} (hg : g ∈ H) (hgz : g z = z) :
     B49Lam B (g * t * g⁻¹) z c := by
   intro x
-  have hx : x = g (g⁻¹ x) := (apply_inv_apply g x).symm
+  have hx : x = g (g⁻¹ x) := (CGT.Foote82.BAS.glv_apply_inv_apply g x).symm
   generalize g⁻¹ x = y at hx
   subst hx
   have e : (g * t * g⁻¹) (g y) + g y = g (t y + y) := by
     change g (t (g⁻¹ (g y))) + g y = _
-    rw [inv_apply_apply, map_add]
+    rw [CGT.Foote82.BAS.glv_inv_apply_apply, map_add]
   rw [e, hy.isom g hg, h y]
   rw [← hy.isom g hg z y, hgz]
 
@@ -159,9 +159,9 @@ theorem exists_conj_cls [Finite V] (hz : z ∈ U) (hv : ∃ u ∈ U, B v u ≠ 0
     have hmem : k⁻¹ u ∈ U := hy.inv_apply_mem hk hu
     have h1 : (γ ⟨k⁻¹ u, hmem⟩ : V) = u := by
       rw [← hk' ⟨k⁻¹ u, hmem⟩]
-      exact apply_inv_apply k u
+      exact CGT.Foote82.BAS.glv_apply_inv_apply k u
     have h2 := LinearMap.congr_fun hγ ⟨k⁻¹ u, hmem⟩
-    simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe, h1] at h2
+    simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap, h1] at h2
     exact h2.symm
 
 theorem exists_lam [Finite V] (hz0 : z ≠ 0) (hQ : B49Quad B H U z) (ht : B49Tv B H U t v z) :

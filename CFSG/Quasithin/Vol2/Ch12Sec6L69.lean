@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2J
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Stmts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -110,7 +111,7 @@ theorem exists_conj_not_le_D (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp
     rcases hσi with ⟨e0, e1⟩ | ⟨e0, e1⟩ <;> rw [e0, e1] <;>
       rcases hpair' a ha τ hτ with ⟨f0, f1⟩ | ⟨f0, f1⟩ <;> rw [f0, f1] <;>
       rcases hσ01 with ⟨g0, g1⟩ | ⟨g0, g1⟩ <;> rw [g0, g1] <;> simp
-  have hTsyl := isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow (le_top : T ≤ ⊤)
+  have hTsyl := isSylowTwoOf_of_isSylowTwo hH.hyp.sylow (le_top : T ≤ ⊤)
   have hAtop : IsMaxElemAbelian ⊤ A := B6.isMaxElemAbelian_of_sylow hTsyl hA
   have hA'max : IsMaxElemAbelian ((L ⊔ T) ⊓ Gv v) A' :=
     ⟨hA'H, B6.isElemAbelian_conjSub hA.2.1 _, fun B _ hB => by
@@ -173,7 +174,7 @@ theorem exists_max_le_Tv (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 
   classical
   obtain ⟨hVT, hVe⟩ := V_facts h1222 hH
   have hVC : V ≤ Subgroup.centralizer (V : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_iff.2 fun w hw => comm_of_mem hw hx
+    Subgroup.mem_centralizer_iff.2 fun w hw => comm_of_mem_M₁ hw hx
   have hQTv : Qv T V ≤ Tv T v := le_inf inf_le_left (Qv_le_Gv hv)
   obtain ⟨A₀, hA₀, hA₀Q⟩ : ∃ A : Subgroup G, IsMaxElemAbelian T A ∧ ¬ A ≤ Qv T V := by
     by_contra h
@@ -226,7 +227,7 @@ theorem part6 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V) {v
       (hA₁.2.2 B hB hBe).trans (hA.2.2 _ hA₁Tv hA₁.2.1)⟩
   have hJQ : thompsonJ (Tv T v) ≤ Qv T V :=
     iSup₂_le fun A hA => hKC A (hsub A hA) hA.1
-  exact (B6.thompsonJ_eq_of_le hJQ hQTv).symm
+  exact (QuasithinUnique.GammaExtra.thompsonJ_eq_of_le hJQ hQTv).symm
 
 theorem normalizer_JQ_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) :
     Subgroup.normalizer (thompsonJ (Qv T V) : Set G) ≤ Subgroup.normalizer (L : Set G) := by
@@ -234,7 +235,7 @@ theorem normalizer_JQ_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hH : Hyp126 G 
   obtain ⟨hVT, hVe⟩ := V_facts h1222 hH
   have hV1 : V ≠ ⊥ := hyp.irrPlus.2.1
   have hVC : V ≤ Subgroup.centralizer (V : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_iff.2 fun w hw => comm_of_mem hw hx
+    Subgroup.mem_centralizer_iff.2 fun w hw => comm_of_mem_M₁ hw hx
   have hJ1 : thompsonJ (Qv T V) ≠ ⊥ := by
     obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian (Qv T V)
     have hcard := hA₀.2.2 V (le_inf hVT hVC) hVe
@@ -249,7 +250,7 @@ theorem normalizer_JQ_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hH : Hyp126 G 
   obtain ⟨-, h331B⟩ := h331 G T hyp.simple hyp.nonabelian hyp.qtke hyp.sylow
   obtain ⟨⟨-, -, huniq⟩, -⟩ := h331B L hyp.maximal hyp.quasisimple
   rw [hyp.conjClosure_eq] at huniq
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨thompsonJ (Qv T V), hJ1, hJ2, rfl⟩ : IsTwoLocal _)
   rw [← huniq M' hM' (hLTJ.trans hle)]
   exact hle
@@ -289,8 +290,8 @@ theorem lemma12_6_6_9_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1226 : Stmt12
   have h7a : thompsonJ T ≤ Qv T V →
       thompsonJ T = thompsonJ (Qv T V) ∧ thompsonJ (Qv T V) = thompsonJ (Tv T v) := by
     intro hJ
-    have e1 := B6.thompsonJ_eq_of_le hJ (inf_le_left : Qv T V ≤ T)
-    have e2 := B6.thompsonJ_eq_of_le (hJ.trans hQTv) hTvT
+    have e1 := QuasithinUnique.GammaExtra.thompsonJ_eq_of_le hJ (inf_le_left : Qv T V ≤ T)
+    have e2 := QuasithinUnique.GammaExtra.thompsonJ_eq_of_le (hJ.trans hQTv) hTvT
     exact ⟨e1.symm, e1.trans e2.symm⟩
   have h7b : Lv L v = ⁅Lv L v, thompsonJ (Tv T v)⁆ → L = ⁅L, thompsonJ T⁆ := by
     intro hL
@@ -315,7 +316,7 @@ theorem lemma12_6_6_9_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1226 : Stmt12
       thompsonJ (Tv T v) = thompsonJ (Rv T L v) ∧ thompsonJ (Rv T L v) = thompsonJ (Qv T V) ∧
       Subgroup.normalizer (thompsonJ S : Set G) ≤ Subgroup.normalizer (L : Set G) := by
     intro hJ
-    have hJeq : thompsonJ (Qv T V) = thompsonJ (Tv T v) := B6.thompsonJ_eq_of_le hJ hQTv
+    have hJeq : thompsonJ (Qv T V) = thompsonJ (Tv T v) := QuasithinUnique.GammaExtra.thompsonJ_eq_of_le hJ hQTv
     have hNJ := normalizer_JQ_le h331 h1222 hH
     set W := Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (V : Set G) with hW
     have hLTW : L ⊔ T ≤ W := le_inf (sup_le Subgroup.le_normalizer hTL) (sup_le hLV hTV)
@@ -356,7 +357,7 @@ theorem lemma12_6_6_9_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1226 : Stmt12
         exact this
       have : Group.IsNilpotent ↥S := hS.2.1.isNilpotent
       obtain ⟨s, hsN, hsT⟩ :=
-        IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+        exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
       have hsN' : (s : G) ∈ Subgroup.normalizer (Tv T v : Set G) :=
         A4.mem_normalizer_of_conj_mem fun t ht => by
           have h1 := (Subgroup.mem_normalizer_iff.1 hsN ⟨t, hTvS ht⟩).1 ht
@@ -372,7 +373,7 @@ theorem lemma12_6_6_9_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1226 : Stmt12
     have hQRv := Qv_le_Rv h1222 hH hv
     have hRvTv : Rv T L v ≤ Tv T v := hRv ▸ hRTv
     have hJR : thompsonJ (Rv T L v) = thompsonJ (Tv T v) :=
-      B6.thompsonJ_eq_of_le (hJ.trans hQRv) hRvTv
+      QuasithinUnique.GammaExtra.thompsonJ_eq_of_le (hJ.trans hQRv) hRvTv
     refine ⟨hSeq, hRv.symm, hJR.symm, hJR.trans hJeq.symm, ?_⟩
     rw [hSeq, ← hJeq]
     exact hNJ

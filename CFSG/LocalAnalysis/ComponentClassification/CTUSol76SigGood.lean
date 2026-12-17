@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigMain
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL38g
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -36,7 +37,7 @@ theorem inf_centralizer_le_oddCoreIn_of_mem_V (hq : QuasisimpleTwoPartInput)
     Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) (coprime_card_oddCoreIn H)
   have hXodd : Odd (Nat.card X) := Nat.coprime_two_left.mp hXcop
   have hBX : B ≤ normalizer (X : Set G) := fun x hx =>
-    mem_normalizer_inf (le_normalizer_oddCoreIn H (hBH hx)) (le_normalizer (hBv hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn H (hBH hx)) (le_normalizer (hBv hx))
   have hLv := twoLayerIn_centralizer_le_of_mem_V hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8
     hE hEB hEK hKW hvV hv1
   refine le_oddCoreIn_of_commutator_le inf_le_right hXodd ?_ fun M hM =>
@@ -61,7 +62,7 @@ theorem inf_centralizer_le_oddCoreIn_of_mem_V (hq : QuasisimpleTwoPartInput)
     obtain ⟨hgv, hgS⟩ := mem_inf.mp hg
     have hgH : g ∈ H := le_normalizer_wGroup_of_mem_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ
       hBV hB hE hEB hEK hSK hSB hvV hv1 (Subgroup.centralizer_le_normalizer _ hgS) hgv
-    exact mem_normalizer_inf (mem_normalizer_inf (le_normalizer_oddCoreIn H hgH)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn H hgH)
       (le_normalizer hgv)) (le_normalizer hgS)
   have hPQ := commutator_oddTwoCoreIn_le_of_normalizes (hSB.trans hBv)
     (isPGroup_of_isKleinFour hSK) (inf_le_left.trans inf_le_right) hZodd (fun z hz => hz.2) hNZ
@@ -118,7 +119,7 @@ theorem good_facts_of_conj {H : Subgroup G} {g x : G} (hg : g ∈ H)
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨twoLayerIn_centralizer_le_of_conj hg h1, oddCoreIn_centralizer_le_of_conj hg h2, ?_⟩
   set φ := MulAut.conj g
-  have hc := map_centralizer_singleton φ (g⁻¹ * x * g)
+  have hc := burnsideJ3b_map_centralizer_singleton φ (g⁻¹ * x * g)
   have hx : φ (g⁻¹ * x * g) = x := by rw [MulAut.conj_apply]; group
   rw [hx] at hc
   have hO := map_oddCoreIn φ (centralizer ({g⁻¹ * x * g} : Set G))

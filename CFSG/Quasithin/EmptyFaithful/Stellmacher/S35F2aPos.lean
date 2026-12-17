@@ -3,15 +3,13 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35F2aOrb
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35F2aP10
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35F2aThat
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Quasithin.F53.Stellmacher.S35.F2a
 
 open Equiv CFSG.Quasithin CFSG.Quasithin.F53Mod CFSG.Quasithin.F53.Stellmacher.S35.Fin
-
-theorem card_perm_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]; simp [Nat.factorial]
 
 theorem index_of_card_twelve {K : Subgroup (Perm (Fin 5))} (h : Nat.card K = 12) :
     K.index = 10 := by
@@ -33,7 +31,7 @@ theorem r2_not_mem : r2 ∉ S5Syl := by
 
 private theorem sup_conj (g : Perm (Fin 5)) (F : Subgroup (Perm (Fin 5))) :
     That (cj g S5Syl) ⊔ That (cj g F) = cj g (That S5Syl ⊔ That F) := by
-  rw [← cj_That, ← cj_That, ← cj_sup]
+  rw [← cj_That, ← cj_That, ← B5.cj_sup]
 
 theorem sylPair_position {D E : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8)
     (hE : Nat.card E = 8) :
@@ -52,7 +50,7 @@ theorem sylPair_position {D E : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8)
       rw [fixPt_conj0, fixPt_conj, r2_fix]
     refine Or.inr (Or.inl ⟨hne, hfp, ?_, sup_eq_ptStab_of_fixPt_eq hD hE hne hfp, ?_⟩)
     · rw [suborbitSize_cj]; exact suborbitSize_std_r2
-    · rw [sup_conj, That_sup_r2, cj_ptStab, fixPt_conj0]
+    · rw [sup_conj, That_sup_r2, Ch.cj_ptStab, fixPt_conj0]
   · have hfp : fixPt (cj g S5Syl) ≠ fixPt (cj g (cj r4 S5Syl)) := by
       rw [fixPt_conj0, fixPt_conj]
       exact fun h => r4_move (g.injective h).symm
@@ -64,6 +62,6 @@ theorem sylPair_position {D E : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8)
       exact fun h => r8_move (g.injective h).symm
     refine Or.inr (Or.inr (Or.inr ⟨hfp, ?_, sup_eq_top_of_fixPt_ne hD hE hfp, ?_⟩))
     · rw [suborbitSize_cj]; exact suborbitSize_std_r8
-    · rw [sup_conj, That_sup_r8, cj_top]
+    · rw [sup_conj, That_sup_r8, B5.cj_top]
 
 end CFSG.Quasithin.F53.Stellmacher.S35.F2a

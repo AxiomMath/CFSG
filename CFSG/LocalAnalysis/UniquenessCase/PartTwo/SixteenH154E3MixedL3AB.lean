@@ -39,7 +39,7 @@ theorem s16h_e3_l3_two_involution_rank
   have hZle := s16h_e3_l3_two_rank_fix_le D S h hs2 ht ht2 ht1 htr hW hcomp hthin hZ hL3
   have hZ2 : 2 ≤ rk ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
       fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) :=
-    s16h_e3_l3_two_rank_fix_two_le (s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian) hZbig
+    s16h_e3_l3_two_rank_fix_two_le (s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian) hZbig
   have hdim : k = 2 ∧ rk ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
       fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) = 2 := by omega
   by_cases hτn : τ ∈ Subgroup.normalizer (lBar ⊥ V h.hyp151.isElemAbelian L :

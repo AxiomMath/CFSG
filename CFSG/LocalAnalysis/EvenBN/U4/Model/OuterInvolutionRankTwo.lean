@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.OuterInvolutionRank
 public import CFSG.LocalAnalysis.EvenBN.U4.Fusion
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -17,26 +23,6 @@ section Lift
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_mul_self {x : G} (hx2 : x * x = 1) : IsPGroup 2 (zpowers x) := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hx2])
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h2
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h1, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h2, pow_one])
-
-omit [Finite G] in
-theorem eq_one_of_mem_of_isPGroup_of_odd {P Z : Subgroup G} (hP : IsPGroup 2 P)
-    (hZ : Odd (Nat.card Z)) {y : G} (hyP : y ∈ P) (hyZ : y ∈ Z) : y = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨y, hyP⟩
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (by
-    simpa using congrArg Subtype.val hk)
-  have h2 : orderOf y ∣ Nat.card Z := by
-    have := Subgroup.orderOf_dvd_natCard Z hyZ
-    exact this
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card Z) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hZ)
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd (hcop.coprime_dvd_left h1) h2)
-
 theorem exists_elementaryAbelian_le_centralizer_of_odd {H Z : Subgroup G}
     (hZodd : Odd (Nat.card Z)) {n : ℕ} (hcard : Nat.card H = Nat.card Z * 2 ^ n)
     (hcomm : ∀ a ∈ H, ∀ b ∈ H, a * b * a⁻¹ * b⁻¹ ∈ Z) (hsq : ∀ a ∈ H, a * a ∈ Z)
@@ -47,9 +33,9 @@ theorem exists_elementaryAbelian_le_centralizer_of_odd {H Z : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set K : Subgroup G := H ⊔ zpowers x with hK
   have hHK : H ≤ K := le_sup_left
-  have hxK : x ∈ K := mem_sup_right (mem_zpowers x)
+  have hxK : x ∈ K := Subgroup.mem_sup_right (mem_zpowers x)
   have hKN : K ≤ normalizer (H : Set G) := sup_le le_normalizer ((zpowers_le).2 hxH)
-  obtain ⟨Q, hQ⟩ := ((isPGroup_zpowers_of_mul_self hx2).comap_subtype (K := K)).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := ((isPGroup_two_zpowers_of_mul_self hx2).comap_subtype (K := K)).exists_le_sylow
   set R : Subgroup G := (Q : Subgroup K).map K.subtype with hR
   have hRsyl : IsSylowOf 2 R K := ⟨Q, rfl⟩
   have hxR : x ∈ R := ⟨⟨x, hxK⟩, hQ (mem_subgroupOf.2 (mem_zpowers x)), rfl⟩
@@ -57,7 +43,7 @@ theorem exists_elementaryAbelian_le_centralizer_of_odd {H Z : Subgroup G}
   have hPsyl : IsSylowOf 2 P H := hRsyl.inf_of_le_normalizer hHK hKN
   have hPcard : Nat.card P = 2 ^ n := by
     rw [hPsyl.card_eq, hcard, Nat.factorization_mul (by have := hZodd.pos; omega)
-      (by positivity), Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+      (by positivity), add_apply, Nat.factorization_eq_zero_of_not_dvd
       (fun h2 => (Nat.not_even_iff_odd.2 hZodd) (even_iff_two_dvd.2 h2)),
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same, zero_add]
   have hPp : IsPGroup 2 P := hPsyl.isPGroup
@@ -66,7 +52,7 @@ theorem exists_elementaryAbelian_le_centralizer_of_odd {H Z : Subgroup G}
   have hxP : ∀ p ∈ P, x * p * x⁻¹ ∈ P := fun p hp =>
     mem_inf.2 ⟨mul_mem (mul_mem hxR (mem_inf.1 hp).1) (inv_mem hxR),
       (mem_normalizer_iff.1 hxH p).1 (mem_inf.1 hp).2⟩
-  refine ⟨P, inf_le_right, fun p hp => ?_, isElementaryAbelian_two_of_forall
+  refine ⟨P, inf_le_right, fun p hp => ?_, IsElementaryAbelian.two_of_forall_mul_self
     (fun a ha b hb => ?_) (fun a ha => hPZ _ (mul_mem ha ha) (hsq a (mem_inf.1 ha).2)), hPcard⟩
   ·
     have h1 : x * p * x⁻¹ * p⁻¹ = 1 :=
@@ -207,24 +193,24 @@ theorem exists_elementaryAbelian_le_centralizer_of_two_covers {G₁ G₂ : Subgr
       rw [mem_center_iff]
       intro g
       exact Subtype.ext (hcomm g g.2 y (hE₂ hy.2))
-    have hP : IsPGroup 2 (zpowers y) := isPGroup_zpowers_of_mul_self (hsq E₁ y hy.1)
+    have hP : IsPGroup 2 (zpowers y) := isPGroup_two_zpowers_of_mul_self (hsq E₁ y hy.1)
     have hZ' : Odd (Nat.card ((center G₁).map G₁.subtype)) := by
       rw [card_map_of_injective G₁.subtype_injective]
       exact hZ₁
     exact mem_bot.2 (eq_one_of_mem_of_isPGroup_of_odd hP hZ' (mem_zpowers y) ⟨_, hyZ, rfl⟩)
   have hE₂N : E₂ ≤ normalizer (E₁ : Set G) := fun b hb =>
     mem_normalizer_fintype fun a ha => by rw [← hc12 a ha b hb, mul_inv_cancel_right]; exact ha
-  have hcard := Common.card_sup_mul_card_inf_eq hE₂N
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hE₂N
   rw [hinf, card_bot, mul_one, hE₁c, hE₂c] at hcard
   refine ⟨E₁ ⊔ E₂, sup_le_sup hE₁ hE₂, sup_le hE₁x hE₂x,
-    isElementaryAbelian_two_of_forall (fun a ha b hb => ?_) (fun a ha => ?_), by
+    IsElementaryAbelian.two_of_forall_mul_self (fun a ha b hb => ?_) (fun a ha => ?_), by
       rw [hcard]; ring⟩
-  · obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc12 ha
-    obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc12 hb
+  · obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc12 ha
+    obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc12 hb
     rw [mul_assoc, ← mul_assoc a₂, ← hc12 b₁ hb₁ a₂ ha₂, mul_assoc b₁, hcm E₂ a₂ ha₂ b₂ hb₂,
       ← mul_assoc, hcm E₁ a₁ ha₁ b₁ hb₁, mul_assoc, mul_assoc, ← mul_assoc a₁,
       hc12 a₁ ha₁ b₂ hb₂, mul_assoc]
-  · obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc12 ha
+  · obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc12 ha
     rw [mul_assoc, ← mul_assoc a₂, ← hc12 a₁ ha₁ a₂ ha₂, mul_assoc, hsq E₂ a₂ ha₂, mul_one,
       hsq E₁ a₁ ha₁]
 
@@ -237,7 +223,7 @@ theorem mem_normalizer_of_mem_normalizer_sup {G₁ G₂ : Subgroup G}
     mem_centralizer_iff.2 fun a ha => hcomm a ha b hb
   have hdec : ∀ c ∈ C, ∃ z ∈ G₁, (∀ g ∈ G₁ ⊔ G₂, z * g = g * z) ∧ ∃ b ∈ G₂, c = z * b := by
     intro c hc
-    obtain ⟨z, hz, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hc.1
+    obtain ⟨z, hz, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hc.1
     have hzc : ∀ a ∈ G₁, a * z = z * a := by
       intro a ha
       have h1 := mem_centralizer_iff.1 hc.2 a ha
@@ -250,28 +236,28 @@ theorem mem_normalizer_of_mem_normalizer_sup {G₁ G₂ : Subgroup G}
           _ = z * a * b := (mul_assoc _ _ _).symm
       exact mul_right_cancel this
     refine ⟨z, hz, fun g hg => ?_, b, hb, rfl⟩
-    obtain ⟨a, ha, b', hb', rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hg
+    obtain ⟨a, ha, b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hg
     rw [← mul_assoc, ← hzc a ha, mul_assoc, hcomm z hz b' hb', mul_assoc]
   have hCC : ⁅C, C⁆ = G₂ := by
     refine le_antisymm (commutator_le.2 fun c hc d hd => ?_) ?_
     · obtain ⟨z, hz, hzc, b, hb, rfl⟩ := hdec c hc
       obtain ⟨w, hw, hwc, b', hb', rfl⟩ := hdec d hd
-      have hzb' : z * b' = b' * z := hzc b' (mem_sup_right hb')
-      have hzw : z * w = w * z := hzc w (mem_sup_left hw)
-      have hwb : w * b = b * w := hwc b (mem_sup_right hb)
+      have hzb' : z * b' = b' * z := hzc b' (Subgroup.mem_sup_right hb')
+      have hzw : z * w = w * z := hzc w (Subgroup.mem_sup_left hw)
+      have hwb : w * b = b * w := hwc b (Subgroup.mem_sup_right hb)
       have e : ⁅z * b, w * b'⁆ = ⁅b, b'⁆ := by
         rw [commutatorElement_def, commutatorElement_def]
         have h1 : z * b * (w * b') * (z * b)⁻¹ * (w * b')⁻¹ =
             z * (b * w) * b' * b⁻¹ * z⁻¹ * b'⁻¹ * w⁻¹ := by group
         rw [h1, ← hwb, show z * (w * b) * b' * b⁻¹ * z⁻¹ * b'⁻¹ * w⁻¹ =
             (z * w) * (b * b' * b⁻¹) * z⁻¹ * b'⁻¹ * w⁻¹ by group, hzw]
-        have hzb : z * b = b * z := hzc b (mem_sup_right hb)
+        have hzb : z * b = b * z := hzc b (Subgroup.mem_sup_right hb)
         have hzbi : z * (b * b' * b⁻¹) = (b * b' * b⁻¹) * z := hzc _
-          (mem_sup_right (mul_mem (mul_mem hb hb') (inv_mem hb)))
+          (Subgroup.mem_sup_right (mul_mem (mul_mem hb hb') (inv_mem hb)))
         rw [mul_assoc w z, hzbi, show w * (b * b' * b⁻¹ * z) * z⁻¹ * b'⁻¹ * w⁻¹ =
             w * (b * b' * b⁻¹ * b'⁻¹) * w⁻¹ by group]
         have hwc' : w * (b * b' * b⁻¹ * b'⁻¹) = (b * b' * b⁻¹ * b'⁻¹) * w := hwc _
-          (mem_sup_right (mul_mem (mul_mem (mul_mem hb hb') (inv_mem hb)) (inv_mem hb')))
+          (Subgroup.mem_sup_right (mul_mem (mul_mem (mul_mem hb hb') (inv_mem hb)) (inv_mem hb')))
         rw [hwc', mul_inv_cancel_right]
       rw [e]
       exact hperf ▸ commutator_mem_commutator hb hb'

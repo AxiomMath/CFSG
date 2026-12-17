@@ -14,9 +14,6 @@ namespace D37Lift
 
 variable {V : Type} [CommGroup V]
 
-theorem le_stabSub_fixV (H : Subgroup (MulAut V)) : H ≤ stabSub (fixV H) :=
-  fun g hg => centSub_le_stabSub (fixV H) (show g ∈ centSub (fixV H) from fun _ hu => hu g hg)
-
 @[expose] def toQuot (C : Subgroup V) (H : Subgroup (MulAut V)) (hH : H ≤ stabSub C) :
     ↥H →* ↥(autQuot H C) :=
   ((quotHom C).comp (Subgroup.inclusion hH)).codRestrict (autQuot H C)
@@ -81,8 +78,8 @@ theorem fixV_eq_bot_of_hasMatModel {V : Type} [CommGroup V] (hexp : ∀ v : V, v
     (hmodel : HasMatModel (autQuot D (fixV (D ⊔ X))) (autQuot X (fixV (D ⊔ X)))) :
     fixV (D ⊔ X) = ⊥ := by
   obtain ⟨F, _, _, _, d, r, β, ρ, σ, -, -, hM⟩ := hmodel
-  have hD : D ≤ stabSub (fixV (D ⊔ X)) := le_sup_left.trans (D37Lift.le_stabSub_fixV (D ⊔ X))
-  have hX : X ≤ stabSub (fixV (D ⊔ X)) := le_sup_right.trans (D37Lift.le_stabSub_fixV (D ⊔ X))
+  have hD : D ≤ stabSub (fixV (D ⊔ X)) := le_sup_left.trans (LocalAnalysis.UniquenessCase.PartTwo.s16h_le_stabSub_fixV (D ⊔ X))
+  have hX : X ≤ stabSub (fixV (D ⊔ X)) := le_sup_right.trans (LocalAnalysis.UniquenessCase.PartTwo.s16h_le_stabSub_fixV (D ⊔ X))
   have I_irr' : ∀ W : AddSubgroup (Fin d → F),
       (∀ g : ↥D, ∀ w ∈ W,
         ((ρ.comp (D37Lift.toQuot _ D hD) g : Matrix.GeneralLinearGroup (Fin d) F) :

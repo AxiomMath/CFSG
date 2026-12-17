@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NFSat
 public import CFSG.ClassicalInvolution.Q3.Q3NHVertex
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -47,7 +48,7 @@ theorem hyp51_of_fuzzyFrame (hΩ : InClass3 Ω) (hBelow : CIT3Below (Nat.card G)
   obtain ⟨J, z, hJ, hAdef, hAe, hAc, hAt⟩ := hfr
   refine ⟨hAe, hAc, fun c hcA hc1 => ?_⟩
   have hc2 : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_zpowers_of_mem_isElemAbelian3 hAe hcA
-  have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G := Q3W.not_subset_center_of_ne_one hnab hc1
+  have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G := not_subset_center_of_ne_one hnab hc1
   have htq : ∀ i, J i ∈ tqMembers3 Ω c := fun i => ⟨(hJ i).1, hAt i hcA⟩
   have hΦ : SecData3 c (exactFamily3 Ω c) := secData3_exactFamily hΩ hc2 ⟨J 0, htq 0⟩
   obtain ⟨ι, -, ⟨D⟩⟩ := lieSystemMod3_exactPair3 hΩ hc2 hBelow hnc

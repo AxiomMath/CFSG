@@ -220,12 +220,12 @@ public theorem
   rcases hcompD with ⟨_hMFleD', hUleD, _hD_eq, _hMFUdisj⟩
   have hH0MF : H0 ≤ MF := case_9_7_a_H0_le_MF_sec9 hcase
   have hH0M : H0 ≤ M := (hH0MF.trans hMFleD).trans
-    (section12_ambientDerivedSubgroup_le (E := M))
+    (section15_ambientDerived_le (M := M))
   have hUprimeU : Uprime ≤ U := by
     rw [hUprimeEq, Subgroup.map_subtype_commutator]
     exact Subgroup.commutator_le_self U
   have hUprimeM : Uprime ≤ M := (hUprimeU.trans hUleD).trans
-    (section12_ambientDerivedSubgroup_le (E := M))
+    (section15_ambientDerived_le (M := M))
   have hH0subD : H0.subgroupOf M ≤ Dm := by
     intro x hx
     have hxH0 : ((x : M) : G) ∈ H0 := by
@@ -374,7 +374,7 @@ public theorem
   let eMFD : MFD ≃* MF :=
     (Subgroup.subgroupOfEquivOfLe (H := MF.subgroupOf M) (K := Dm) hMFDsubD).trans
       (Subgroup.subgroupOfEquivOfLe (H := MF) (K := M)
-        (hMFleD.trans (section12_ambientDerivedSubgroup_le (E := M))))
+        (hMFleD.trans (section15_ambientDerived_le (M := M))))
   have hH0D_le_MFD : H0D ≤ MFD := by
     intro x hx
     have hxH0 : (((x : Dm) : M) : G) ∈ H0 := by
@@ -399,7 +399,7 @@ public theorem
       simpa [Subgroup.mem_subgroupOf, hxval] using hyH0
     · intro hx
       let yM : M := ⟨(x : G),
-        (hMFleD.trans (section12_ambientDerivedSubgroup_le (E := M))) x.property⟩
+        (hMFleD.trans (section15_ambientDerived_le (M := M))) x.property⟩
       have hyDmem : yM ∈ Dm := hMFDsubD (by
         simp [Subgroup.mem_subgroupOf, yM])
       let yD : Dm := ⟨yM, hyDmem⟩
@@ -741,7 +741,7 @@ public theorem
           (m : Dm) * (w : Dm)⁻¹ = h0 * u0 := by
         simpa [div_eq_mul_inv] using hprod0.symm
       have huniq :=
-        internalSemidirectProduct_mul_unique_sec9 hBsemi
+        Section2.internalSemidirectProduct_mul_unique hBsemi
           hmMFD (hH0D_le_MFD hh0) (WB.inv_mem hwWB) (hUprimeD_le_WB hu0) hmul
       have hmA_D : (m : Dm) ∈ A := by
         rw [huniq.1]
@@ -1215,7 +1215,7 @@ public theorem
   rcases hcompD with ⟨_hMFleD', hUleD, _hD_eq, _hMFUdisj⟩
   have hMFDnormal : MFD.Normal := by
     simpa [Dm, MFD] using
-      theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+      CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
         M MF U W1 W2 H0 C p q a hcase
   let : MFD.Normal := hMFDnormal
   have hsemi : Section2.IsInternalSemidirectProduct (⊤ : Subgroup Dm) MFD W := by

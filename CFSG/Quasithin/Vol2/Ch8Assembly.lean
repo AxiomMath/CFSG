@@ -95,7 +95,7 @@ theorem stmt8_3_1_of (hmod : StmtFSUModule) (huniq : Input7_0_2_unique) (hQ : In
       have := sParam_le_rk hV
       rw [hs] at this
       exact this
-    obtain ⟨A, hAV, hA1, hAm⟩ := exists_mQuot_eq_two (isPGroup_of_isElemAbelian_two hV) h3
+    obtain ⟨A, hAV, hA1, hAm⟩ := exists_mQuot_eq_two (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV) h3
     intro h
     apply hA1
     rw [eq_bot_iff, ← h]

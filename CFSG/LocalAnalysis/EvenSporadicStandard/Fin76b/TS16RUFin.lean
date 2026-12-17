@@ -28,12 +28,12 @@ theorem mem_U43Ext_iff_cos {x : Equiv.Perm (Fin 820)} : x ∈ U43Ext ↔ InCos 0
     · obtain ⟨g₀, hg₀, hρ⟩ := rho_coset
       exact Or.inr (inCos_iff.2 ⟨g * g₀, P.mul_mem hg hg₀, by rw [hρ]; group⟩)
   · rintro (h | h)
-    · exact P_le_U43Ext (inCos_zero_iff.1 h)
+    · exact TS8J.P_le_U43Ext (inCos_zero_iff.1 h)
     · obtain ⟨g, hg, rfl⟩ := inCos_iff.1 h
       obtain ⟨g₀, hg₀, hρ⟩ := rho_coset
       have e : g * tP 5 = (g * g₀⁻¹) * rhoPerm := by rw [hρ]; group
       rw [e]
-      exact U43Ext.mul_mem (P_le_U43Ext (P.mul_mem hg (P.inv_mem hg₀))) rho_mem_U43Ext
+      exact U43Ext.mul_mem (TS8J.P_le_U43Ext (P.mul_mem hg (P.inv_mem hg₀))) rho_mem_U43Ext
 
 end Basic
 
@@ -74,8 +74,8 @@ theorem coset_vxi {σ v ξ : G} (hD : S16LData G L z t β E σ v ξ) :
       Em.f ξ * Em.f v = (Em.f v)⁻¹ * Em.f ξ ∧ Em.f v ∈ U43ExtStar ∧ Em.f ξ ∈ U43ExtStar := by
   have hcfg := c.hyp.outerE.cfg
   have hβ3 : orderOf β = 3 := c.hyp.outerB.beta_order
-  have hvK : v ∈ Kst β := mem_normalizer_zpowers_of_conj (Or.inr hD.v_β)
-  have hξK : ξ ∈ Kst β := mem_normalizer_zpowers_of_conj (Or.inr hD.ξ_β)
+  have hvK : v ∈ Kst β := Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hD.v_β)
+  have hξK : ξ ∈ Kst β := Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hD.ξ_β)
   have hv_notK : v ∉ centralizer ({β} : Set G) := not_mem_cent_of_inv hβ3 hD.v_β
   have hv8 : orderOf v = 8 := by
     have h8 : orderOf v = 2 ^ (2 + 1) := by
@@ -148,8 +148,8 @@ theorem S_dih {σ v ξ : G} (hD : S16LData G L z t β E σ v ξ) :
     ⟨hD.v_L, mem_centralizer_singleton_iff.2 hD.v_t⟩
   have hξEB : ξ ∈ L ⊓ centralizer ({t} : Set G) :=
     ⟨hD.ξ_L, mem_centralizer_singleton_iff.2 hD.ξ_t⟩
-  have hvK : v ∈ Kst β := mem_normalizer_zpowers_of_conj (Or.inr hD.v_β)
-  have hξK : ξ ∈ Kst β := mem_normalizer_zpowers_of_conj (Or.inr hD.ξ_β)
+  have hvK : v ∈ Kst β := Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hD.v_β)
+  have hξK : ξ ∈ Kst β := Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hD.ξ_β)
   have hc1 : ∀ r ∈ R, r * Em.f v = Em.f v * r := by
     intro r hr
     obtain ⟨g, hg, rfl⟩ := hRf r hr
@@ -301,7 +301,7 @@ theorem z_coset5 {σ v ξ : G} (hD : S16LData G L z t β E σ v ξ) : InCos 5 (E
     mem_centralizer_singleton_iff.2
       (mem_centralizer_singleton_iff.1 (c.hyp.outerB.B_cent c.hyp.outerB.beta_mem)).symm
   have htKst : t ∈ Kst β := cent_le_Kst β htK
-  have hvK : v ∈ Kst β := mem_normalizer_zpowers_of_conj (Or.inr hD.v_β)
+  have hvK : v ∈ Kst β := Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hD.v_β)
   have hft : Em.f t = (Em.f v) ^ 4 := by
     rw [← hD.v4]
     exact Em.f_pow (P := zpowers v) (zpowers_le.2 hvK) (mem_zpowers v) 4
@@ -315,7 +315,7 @@ theorem z_coset5 {σ v ξ : G} (hD : S16LData G L z t β E σ v ξ) : InCos 5 (E
   have hfz1 : Em.f z ≠ 1 := fun h =>
     not_odd_of_invol hcfg.z_sq hcfg.z_ne (odd_orderOf_OG ((Em.ker z hzKst).1 h))
   obtain ⟨c₀, hc₀, hcz⟩ := inner_involutions_conj hftP hfzP hft2 hfz2 hft1 hfz1
-  obtain ⟨g, hg⟩ := Em.lift_conj htKst hzKst hcfg.t_sq hcfg.z_sq (P_le_U43Ext hc₀) hcz
+  obtain ⟨g, hg⟩ := Em.lift_conj htKst hzKst hcfg.t_sq hcfg.z_sq (TS8J.P_le_U43Ext hc₀) hcz
   apply hcfg.conj_z_ne_t g⁻¹
   rw [← hg]
   group
@@ -345,7 +345,7 @@ theorem zsigma (e : ↥S ≃* DihedralGroup 8) {σ v ξ : G} (hD : S16LData G L 
   obtain ⟨R, hRP, hRn, hσR, hRc, hRexp, hRcard⟩ := c.exists_cent_64_sigma hS₀ hD hσs₀
   obtain ⟨hv7, hξ7, hv8, hξ2, hrel, hvKs, hξKs⟩ := c.coset_vxi Em hDP hD
   have hz5 := c.z_coset5 Em hDP hD
-  have hσK : σ ∈ Kst β := mem_normalizer_zpowers_of_conj (Or.inr hD.σ_β)
+  have hσK : σ ∈ Kst β := Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hD.σ_β)
   have hσ_notK : σ ∉ centralizer ({β} : Set G) := not_mem_cent_of_inv hβ3 hD.σ_β
   have hβL : β ∈ L := c.hyp.outerB.B_le c.hyp.outerB.beta_mem
   have hzK : z ∈ centralizer ({β} : Set G) :=
@@ -391,8 +391,8 @@ theorem zsigma (e : ↥S ≃* DihedralGroup 8) {σ v ξ : G} (hD : S16LData G L 
     rw [← Em.mul _ hzσKst _ hzσKst, hzσ2, Em.one]
   obtain ⟨c₀, hc₀, hcξ⟩ := inv_coset_conj (k := 7) (Or.inr rfl) (Em.mem _ hzσKst) hξKs hfzσ2 hξ2
     h7 hξ7
-  have hξK : ξ ∈ Kst β := mem_normalizer_zpowers_of_conj (Or.inr hD.ξ_β)
-  obtain ⟨g, hg⟩ := Em.lift_conj hzσKst hξK hzσ2 hD.ξ_sq (P_le_U43Ext hc₀) hcξ
+  have hξK : ξ ∈ Kst β := Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hD.ξ_β)
+  obtain ⟨g, hg⟩ := Em.lift_conj hzσKst hξK hzσ2 hD.ξ_sq (TS8J.P_le_U43Ext hc₀) hcξ
   exact ⟨g, hg⟩
 
 omit hDP in
@@ -428,7 +428,7 @@ theorem K0_facts {σ v ξ : G} (hD : S16LData G L z t β E σ v ξ)
   refine ⟨fun hk0 => ?_, fun hk0 => ?_⟩
   ·
     have hfkP : Em.f k ∈ P := (hmem k hk).1 hk0
-    have hvK : v ∈ Kst β := mem_normalizer_zpowers_of_conj (Or.inr hD.v_β)
+    have hvK : v ∈ Kst β := Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hD.v_β)
     have hft : Em.f t = (Em.f v) ^ 4 := by
       rw [← hD.v4]
       exact Em.f_pow (P := zpowers v) (zpowers_le.2 hvK) (mem_zpowers v) 4
@@ -438,7 +438,7 @@ theorem K0_facts {σ v ξ : G} (hD : S16LData G L z t β E σ v ξ)
     have hft1 : Em.f t ≠ 1 := fun h =>
       not_odd_of_invol hcfg.t_sq hcfg.t_ne (odd_orderOf_OG ((Em.ker t htKst).1 h))
     obtain ⟨c₀, hc₀, hck⟩ := inner_involutions_conj hftP hfkP hft2 hfk2 hft1 hfk1
-    exact Em.lift_conj htKst hkKst hcfg.t_sq hk2 (P_le_U43Ext hc₀) hck
+    exact Em.lift_conj htKst hkKst hcfg.t_sq hk2 (TS8J.P_le_U43Ext hc₀) hck
   ·
     have hfkP : Em.f k ∉ P := fun h => hk0 ((hmem k hk).2 h)
     have hk5 : InCos 5 (Em.f k) := by
@@ -450,7 +450,7 @@ theorem K0_facts {σ v ξ : G} (hD : S16LData G L z t β E σ v ξ)
       rw [← Em.mul z hzKst z hzKst, hcfg.z_sq, Em.one]
     obtain ⟨c₀, hc₀, hck⟩ := inv_coset_conj (k := 5) (Or.inl rfl) (Em.mem _ hzKst)
       (Em.mem _ hkKst) hfz2 hfk2 hz5 hk5
-    exact Em.lift_conj hzKst hkKst hcfg.z_sq hk2 (P_le_U43Ext hc₀) hck
+    exact Em.lift_conj hzKst hkKst hcfg.z_sq hk2 (TS8J.P_le_U43Ext hc₀) hck
 
 end OuterS16Ctx
 

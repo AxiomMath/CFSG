@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -52,21 +54,6 @@ variable {K : Type*} [Field K]
 
 @[expose] def e2 : Fin 2 → K := ![0, 1]
 
-omit [Field K] in
-theorem perm_apply_inv {α : Type*} (f : Equiv.Perm α) (x : α) : f (f⁻¹ x) = x := by
-  simp only [Equiv.Perm.coe_inv, Equiv.apply_symm_apply]
-
-omit [Field K] in
-theorem perm_inv_apply {α : Type*} (f : Equiv.Perm α) (x : α) : f⁻¹ (f x) = x := by
-  simp only [Equiv.Perm.coe_inv, Equiv.symm_apply_apply]
-
-omit [Field K] in
-theorem vec_ext {x y : Fin 2 → K} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
-  funext i
-  fin_cases i
-  · exact h0
-  · exact h1
-
 theorem e1_ne_zero : (e1 : Fin 2 → K) ≠ 0 := fun h => by
   have := congrFun h 0
   simp [e1] at this
@@ -101,7 +88,7 @@ theorem linPerm_apply (M : GL (Fin 2) K) (x : Fin 2 → K) :
 theorem linPerm_injective : Function.Injective (linPerm (K := K)) := by
   intro M N h
   refine Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => ?_))
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact congrArg (fun g : Equiv.Perm (Fin 2 → K) => g v) h
 
 @[expose] def tr (b : K) : GL (Fin 2) K :=
@@ -110,19 +97,19 @@ theorem linPerm_injective : Function.Injective (linPerm (K := K)) := by
 
 theorem tr_mulVec (b : K) (x : Fin 2 → K) :
     (tr b : Matrix (Fin 2) (Fin 2) K) *ᵥ x = ![x 0 + b * x 1, x 1] := by
-  refine vec_ext ?_ ?_ <;> simp [tr, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  refine vec2_ext ?_ ?_ <;> simp [tr, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem tr_add (b c : K) : tr (b + c) = tr b * tr c := by
   refine linPerm_injective (Equiv.ext fun x => ?_)
   rw [map_mul, Equiv.Perm.mul_apply, linPerm_apply, linPerm_apply, linPerm_apply, tr_mulVec,
     tr_mulVec, tr_mulVec]
-  refine vec_ext ?_ ?_ <;> simp
+  refine vec2_ext ?_ ?_ <;> simp
   ring
 
 theorem tr_zero : tr (0 : K) = 1 := by
   refine linPerm_injective (Equiv.ext fun x => ?_)
   rw [map_one, Equiv.Perm.one_apply, linPerm_apply, tr_mulVec]
-  refine vec_ext ?_ ?_ <;> simp
+  refine vec2_ext ?_ ?_ <;> simp
 
 theorem tr_injective : Function.Injective (tr (K := K)) := by
   intro b c h
@@ -139,21 +126,21 @@ theorem tr_mulVec_eq_self {b : K} (hb : b ≠ 0) (x : Fin 2 → K) :
     have : b * x 1 = 0 := by linear_combination h0
     exact (mul_eq_zero.mp this).resolve_left hb
   · intro h
-    refine vec_ext ?_ ?_ <;> simp [h]
+    refine vec2_ext ?_ ?_ <;> simp [h]
 
 theorem tr_mulVec_of {b : K} {x : Fin 2 → K} (hx : x 1 = 0) :
     (tr b : Matrix (Fin 2) (Fin 2) K) *ᵥ x = x := by
   rw [tr_mulVec]
-  refine vec_ext ?_ ?_ <;> simp [hx]
+  refine vec2_ext ?_ ?_ <;> simp [hx]
 
 theorem exists_mulVec_e1 {v : Fin 2 → K} (hv : v ≠ 0) :
     ∃ M : GL (Fin 2) K, (M : Matrix (Fin 2) (Fin 2) K) *ᵥ e1 = v := by
   by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := fun h1 => hv (vec_ext (by simp [h0]) (by simp [h1]))
+  · have h1 : v 1 ≠ 0 := fun h1 => hv (vec2_ext (by simp [h0]) (by simp [h1]))
     refine ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero !![0, 1; v 1, 0] (by simp [h1]), ?_⟩
-    refine vec_ext ?_ ?_ <;> simp [e1, Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
+    refine vec2_ext ?_ ?_ <;> simp [e1, Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
   · refine ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero !![v 0, 0; v 1, 1] (by simp [h0]), ?_⟩
-    refine vec_ext ?_ ?_ <;> simp [e1, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    refine vec2_ext ?_ ?_ <;> simp [e1, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem exists_mulVec_e1_e2 {u₁ u₂ : Fin 2 → K} (hu₁ : u₁ ≠ 0) (hu : ¬ ∃ s : K, u₂ = s • u₁) :
     ∃ N : GL (Fin 2) K, (N : Matrix (Fin 2) (Fin 2) K) *ᵥ e1 = u₁ ∧
@@ -163,20 +150,20 @@ theorem exists_mulVec_e1_e2 {u₁ u₂ : Fin 2 → K} (hu₁ : u₁ ≠ 0) (hu :
     intro hd
     apply hu
     by_cases h0 : u₁ 0 = 0
-    · have h1 : u₁ 1 ≠ 0 := fun h1 => hu₁ (vec_ext (by simp [h0]) (by simp [h1]))
+    · have h1 : u₁ 1 ≠ 0 := fun h1 => hu₁ (vec2_ext (by simp [h0]) (by simp [h1]))
       have h20 : u₂ 0 = 0 := by
         rw [h0, zero_mul, zero_sub, neg_eq_zero] at hd
         exact (mul_eq_zero.mp hd).resolve_right h1
-      refine ⟨u₂ 1 / u₁ 1, vec_ext ?_ ?_⟩
+      refine ⟨u₂ 1 / u₁ 1, vec2_ext ?_ ?_⟩
       · simp [h0, h20]
       · simp [div_mul_cancel₀ _ h1]
-    · refine ⟨u₂ 0 / u₁ 0, vec_ext ?_ ?_⟩
+    · refine ⟨u₂ 0 / u₁ 0, vec2_ext ?_ ?_⟩
       · simp [div_mul_cancel₀ _ h0]
       · simp only [Pi.smul_apply, smul_eq_mul]
         field_simp
         linear_combination hd
   refine ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero _ hdet, ?_, ?_⟩ <;>
-    refine vec_ext ?_ ?_ <;> simp [e1, e2, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    refine vec2_ext ?_ ?_ <;> simp [e1, e2, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem mulVec_eq_self_iff [CharP K 2] {N : GL (Fin 2) K}
     (h1 : (N : Matrix (Fin 2) (Fin 2) K) *ᵥ e1 = e1) (h2 : N * N = 1) (h3 : N ≠ 1)
@@ -203,7 +190,7 @@ theorem mulVec_eq_self_iff [CharP K 2] {N : GL (Fin 2) K}
     fin_cases i <;> fin_cases j <;> simp [h00, h01, h10, h11]
   have hN : ∀ y : Fin 2 → K, (N : Matrix (Fin 2) (Fin 2) K) *ᵥ y =
       ![y 0 + (N : Matrix (Fin 2) (Fin 2) K) 0 1 * y 1, y 1] := fun y => by
-    refine vec_ext ?_ ?_ <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h00, h10, h11]
+    refine vec2_ext ?_ ?_ <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h00, h10, h11]
   rw [hN]
   constructor
   · intro h
@@ -212,7 +199,7 @@ theorem mulVec_eq_self_iff [CharP K 2] {N : GL (Fin 2) K}
     have : (N : Matrix (Fin 2) (Fin 2) K) 0 1 * y 1 = 0 := by linear_combination h0
     exact (mul_eq_zero.mp this).resolve_left h01
   · intro h
-    refine vec_ext ?_ ?_ <;> simp [h]
+    refine vec2_ext ?_ ?_ <;> simp [h]
 
 end Algebra
 
@@ -257,7 +244,7 @@ theorem fix_line_of_mem (hq : Fintype.card K = 2 ^ n)
   have hfix : ∀ b y, (k⁻¹ y) 1 = 0 → P b y = y := by
     intro b y hy
     simp only [hP, Equiv.Perm.mul_apply, linPerm_apply]
-    rw [tr_mulVec_of hy, perm_apply_inv]
+    rw [tr_mulVec_of hy, ComponentClassification.RankTwoAlt.perm_apply_inv]
   choose M j hj hM using fun b => hΓL (P b) (hPF b) (hfix b 0 h0)
   obtain ⟨b, b', hbb', hjj⟩ := Fintype.exists_ne_map_eq_of_card_lt
     (fun b => (⟨j b, hj b⟩ : Fin n)) (by rw [Fintype.card_fin, hq]; exact Nat.lt_two_pow_self)
@@ -266,7 +253,7 @@ theorem fix_line_of_mem (hq : Fintype.card K = 2 ^ n)
   have hN : linPerm N = P b' * (P b)⁻¹ := by
     refine Equiv.ext fun z => ?_
     have h1 := hM b ((P b)⁻¹ z)
-    rw [perm_apply_inv] at h1
+    rw [ComponentClassification.RankTwoAlt.perm_apply_inv] at h1
     have h2 : ((M b)⁻¹ : GL (Fin 2) K) *ᵥ z = fun i => ((P b)⁻¹ z) i ^ 2 ^ j b := by
       calc ((M b)⁻¹ : GL (Fin 2) K) *ᵥ z = ((M b)⁻¹ : GL (Fin 2) K) *ᵥ
           ((M b : Matrix (Fin 2) (Fin 2) K) *ᵥ fun i => ((P b)⁻¹ z) i ^ 2 ^ j b) := by
@@ -287,7 +274,7 @@ theorem fix_line_of_mem (hq : Fintype.card K = 2 ^ n)
   rw [hQ] at hN
   have hNe1 : (N : Matrix (Fin 2) (Fin 2) K) *ᵥ e1 = e1 := by
     rw [← linPerm_apply, hN, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, linPerm_apply,
-      tr_mulVec_of h1, perm_apply_inv]
+      tr_mulVec_of h1, ComponentClassification.RankTwoAlt.perm_apply_inv]
   have hNN : N * N = 1 := by
     refine linPerm_injective ?_
     rw [map_mul, hN, map_one]
@@ -308,10 +295,10 @@ theorem fix_line_of_mem (hq : Fintype.card K = 2 ^ n)
     Equiv.Perm.mul_apply, linPerm_apply, ← tr_mulVec_eq_self hc0 (k⁻¹ x)]
   constructor
   · intro h
-    rw [h, perm_apply_inv]
+    rw [h, ComponentClassification.RankTwoAlt.perm_apply_inv]
   · intro h
     calc (tr c : Matrix (Fin 2) (Fin 2) K) *ᵥ k⁻¹ x =
-        k⁻¹ (k ((tr c : Matrix (Fin 2) (Fin 2) K) *ᵥ k⁻¹ x)) := (perm_inv_apply _ _).symm
+        k⁻¹ (k ((tr c : Matrix (Fin 2) (Fin 2) K) *ᵥ k⁻¹ x)) := (ComponentClassification.SolMax.NFOrb.perm_inv_apply _ _).symm
       _ = k⁻¹ x := by rw [h]
 
 theorem line_eq (hq : Fintype.card K = 2 ^ n) (hGL : ∀ M : GL (Fin 2) K, linPerm M ∈ F)
@@ -331,7 +318,7 @@ theorem line_eq (hq : Fintype.card K = 2 ^ n) (hGL : ∀ M : GL (Fin 2) K, linPe
       (by rw [_root_.mul_inv_rev, Equiv.Perm.mul_apply, hhc]; exact hc)
       (by rw [_root_.mul_inv_rev, Equiv.Perm.mul_apply, hhd]; exact hd) y
     rwa [_root_.mul_inv_rev, Equiv.Perm.mul_apply] at h'
-  rw [← perm_inv_apply h x, key g hg hc hd, key g' hg' hc' hd']
+  rw [← ComponentClassification.SolMax.NFOrb.perm_inv_apply h x, key g hg hc hd, key g' hg' hc' hd']
 
 omit [Fintype K] [CharP K 2] in
 theorem line_linPerm {M : GL (Fin 2) K} {v : Fin 2 → K}
@@ -342,7 +329,7 @@ theorem line_linPerm {M : GL (Fin 2) K} {v : Fin 2 → K}
   · intro h
     set y := ((M⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ x with hy
     refine ⟨y 0, ?_⟩
-    have e : y = y 0 • e1 := vec_ext (by simp [e1]) (by simp [e1, h])
+    have e : y = y 0 • e1 := vec2_ext (by simp [e1]) (by simp [e1, h])
     have hx : x = (M : Matrix (Fin 2) (Fin 2) K) *ᵥ y := by
       rw [hy, Matrix.mulVec_mulVec, ← Matrix.GeneralLinearGroup.coe_mul, mul_inv_cancel,
         Matrix.GeneralLinearGroup.coe_one, Matrix.one_mulVec]
@@ -372,12 +359,12 @@ theorem card_filter_perm [DecidableEq K] (g : Equiv.Perm (Fin 2 → K)) :
   rw [← Fintype.card_subtype]
   refine Fintype.card_congr
     { toFun := fun x => (g⁻¹ x.1) 0
-      invFun := fun t => ⟨g ![t, 0], by simp [perm_inv_apply]⟩
+      invFun := fun t => ⟨g ![t, 0], by simp [ComponentClassification.SolMax.NFOrb.perm_inv_apply]⟩
       left_inv := fun x => Subtype.ext ?_
-      right_inv := fun t => by simp [perm_inv_apply] }
-  have e : ![(g⁻¹ x.1) 0, 0] = g⁻¹ x.1 := vec_ext (by simp) (by simp [x.2])
+      right_inv := fun t => by simp [ComponentClassification.SolMax.NFOrb.perm_inv_apply] }
+  have e : ![(g⁻¹ x.1) 0, 0] = g⁻¹ x.1 := vec2_ext (by simp) (by simp [x.2])
   simp only
-  rw [e, perm_apply_inv]
+  rw [e, ComponentClassification.RankTwoAlt.perm_apply_inv]
 
 omit [CharP K 2] in
 theorem card_filter_addEquiv [DecidableEq K] (f : (Fin 2 → K) ≃+ (Fin 2 → K)) :
@@ -388,7 +375,7 @@ theorem card_filter_addEquiv [DecidableEq K] (f : (Fin 2 → K) ≃+ (Fin 2 → 
       invFun := fun t => ⟨f ![t, 0], by simp⟩
       left_inv := fun x => Subtype.ext ?_
       right_inv := fun t => by simp }
-  have e : ![(f.symm x.1) 0, 0] = f.symm x.1 := vec_ext (by simp) (by simp [x.2])
+  have e : ![(f.symm x.1) 0, 0] = f.symm x.1 := vec2_ext (by simp) (by simp [x.2])
   simp only
   rw [e, AddEquiv.apply_symm_apply]
 
@@ -400,16 +387,16 @@ theorem eq_smul_of_slope_eq [DecidableEq K] {x y : Fin 2 → K} (hx : x ≠ 0)
     (h : slope x = slope y) : ∃ s : K, y = s • x := by
   unfold slope at h
   by_cases hx0 : x 0 = 0
-  · have hx1 : x 1 ≠ 0 := fun h1 => hx (vec_ext (by simp [hx0]) (by simp [h1]))
+  · have hx1 : x 1 ≠ 0 := fun h1 => hx (vec2_ext (by simp [hx0]) (by simp [h1]))
     by_cases hy0 : y 0 = 0
-    · exact ⟨y 1 / x 1, vec_ext (by simp [hx0, hy0]) (by simp [div_mul_cancel₀ _ hx1])⟩
+    · exact ⟨y 1 / x 1, vec2_ext (by simp [hx0, hy0]) (by simp [div_mul_cancel₀ _ hx1])⟩
     · rw [ite_eq_left hx0, ite_eq_right hy0] at h
       exact absurd h (by simp)
   · by_cases hy0 : y 0 = 0
     · rw [ite_eq_right hx0, ite_eq_left hy0] at h
       exact absurd h (by simp)
     · rw [ite_eq_right hx0, ite_eq_right hy0, Option.some.injEq] at h
-      refine ⟨y 0 / x 0, vec_ext (by simp [div_mul_cancel₀ _ hx0]) ?_⟩
+      refine ⟨y 0 / x 0, vec2_ext (by simp [div_mul_cancel₀ _ hx0]) ?_⟩
       simp only [Pi.smul_apply, smul_eq_mul]
       field_simp at h ⊢
       linear_combination -h
@@ -536,7 +523,7 @@ theorem normal_form {h : (Fin 2 → K) →+ (Fin 2 → K)} (h1 : h e1 = e1) (h2 
     intro t
     obtain ⟨s, hs⟩ := hl e1 e1_ne_zero t
     rw [h1] at hs
-    refine vec_ext (by simp [hσ]) ?_
+    refine vec2_ext (by simp [hσ]) ?_
     rw [hs]
     simp [e1]
   have he2 : (e2 : Fin 2 → K) ≠ 0 := fun h => by
@@ -547,11 +534,11 @@ theorem normal_form {h : (Fin 2 → K) →+ (Fin 2 → K)} (h1 : h e1 = e1) (h2 
     intro t
     obtain ⟨s, hs⟩ := hl e2 he2 t
     rw [h2] at hs
-    refine vec_ext ?_ (by simp [hτ])
+    refine vec2_ext ?_ (by simp [hτ])
     rw [hs]
     simp [e2]
   have hsplit : ∀ x : Fin 2 → K, x = x 0 • e1 + x 1 • e2 := fun x =>
-    vec_ext (by simp [e1, e2]) (by simp [e1, e2])
+    vec2_ext (by simp [e1, e2]) (by simp [e1, e2])
   have hdiag : ∀ t, τ t = σ t := by
     intro t
     have hv : (e1 + e2 : Fin 2 → K) ≠ 0 := fun h => by
@@ -567,7 +554,7 @@ theorem normal_form {h : (Fin 2 → K) →+ (Fin 2 → K)} (h1 : h e1 = e1) (h2 
     intro x
     conv_lhs => rw [hsplit x]
     rw [map_add, hA, hB, hdiag]
-    refine vec_ext ?_ ?_ <;> simp
+    refine vec2_ext ?_ ?_ <;> simp
   refine ⟨hform, fun s t => ?_⟩
   have hσ1 : σ 1 = 1 := by
     change (h ((1 : K) • e1)) 0 = 1
@@ -661,8 +648,8 @@ theorem card_le_of_no_translations (hq : Fintype.card K = 2 ^ n)
         x + ((g' : Equiv.Perm (Fin 2 → K)) 0 - (g : Equiv.Perm (Fin 2 → K)) 0) := by
       intro x
       obtain ⟨y, rfl⟩ : ∃ y, (g : Equiv.Perm (Fin 2 → K)) y = x :=
-        ⟨(g : Equiv.Perm (Fin 2 → K))⁻¹ x, perm_apply_inv _ _⟩
-      rw [Equiv.Perm.mul_apply, perm_inv_apply, hform g' y, hform g y, hN, hσ]
+        ⟨(g : Equiv.Perm (Fin 2 → K))⁻¹ x, ComponentClassification.RankTwoAlt.perm_apply_inv _ _⟩
+      rw [Equiv.Perm.mul_apply, ComponentClassification.SolMax.NFOrb.perm_inv_apply, hform g' y, hform g y, hN, hσ]
       abel
     have hc := hnoT _ (mul_mem g'.2 (inv_mem g.2)) _ hT
     refine Subtype.ext (Equiv.ext fun x => ?_)
@@ -713,7 +700,7 @@ theorem translations_le (hn : 2 ≤ n) (hq : Fintype.card K = 2 ^ n)
     have hτ : τ = linPerm (Md * Mc⁻¹) * g * (linPerm (Md * Mc⁻¹))⁻¹ := by
       refine Equiv.ext fun x => ?_
       rw [hd, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hgc, linPerm_apply, Matrix.mulVec_add,
-        hMcd, ← linPerm_apply, perm_apply_inv]
+        hMcd, ← linPerm_apply, ComponentClassification.RankTwoAlt.perm_apply_inv]
     rw [hτ]
     exact mul_mem (mul_mem (hGL _) hg) (inv_mem (hGL _))
   · exfalso
@@ -742,7 +729,7 @@ theorem conj_mem_translations
   obtain ⟨c, hc⟩ := hτ
   refine ⟨f c, fun x => ?_⟩
   rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hc, hkf, map_add, ← add_assoc, ← hkf,
-    perm_apply_inv]
+    ComponentClassification.RankTwoAlt.perm_apply_inv]
 
 omit [CharP K 2] in
 theorem eq_bot_of_isPGroup (hn : 2 ≤ n) (hq : Fintype.card K = 2 ^ n)

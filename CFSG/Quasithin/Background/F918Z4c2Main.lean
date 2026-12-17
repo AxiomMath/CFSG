@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F918Z4c2TI
 public import CFSG.Quasithin.Background.F918Z4c2Real
 public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.Sporadic.He.Setup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,7 +50,7 @@ theorem orderOf_two_pow_zmod_seven_of_not_dvd {e : ℕ} (h : ¬ 3 ∣ e) :
 theorem six_le_of_psl2_eight {L : Type} [Group L] [Finite L] (hL : IsPSL 2 2 3 L) {F : Type}
     [Field F] [Finite F] {e d : ℕ} (hF : Nat.card F = 2 ^ e)
     (ρ : L →* Matrix.GeneralLinearGroup (Fin d) F) (hρ : Function.Injective ρ) : 6 ≤ d * e := by
-  have : CharP F 2 := charP_two_of_card_eq_two_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have h7 : 7 ∣ Nat.card L := by
     rw [card_of_isPSL_two_two hL]
     norm_num
@@ -91,7 +92,7 @@ theorem not_faithful_three {L : Type} [Group L] [Finite L] {n : ℕ} (hn : 2 ≤
     (hL : IsPSL 2 2 n L) {F : Type} [Field F] [Finite F] {e : ℕ} (hF : Nat.card F = 2 ^ e)
     (he : 3 * e < 2 * n + 2) (ρ : L →* Matrix.GeneralLinearGroup (Fin 3) F)
     (hρ : Function.Injective ρ) : False := by
-  have : CharP F 2 := charP_two_of_card_eq_two_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have he1 : 1 ≤ e := by
     rcases Nat.eq_zero_or_pos e with h | h
     · have := Finite.one_lt_card (α := F)

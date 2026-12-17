@@ -1,7 +1,9 @@
 module
 
-public import Certificates.Certificate733010
 import CFSG.Quasithin.Background.TwoM22TwoModelOfGens
+import Certificates.Kernel.G24B.Rad
+public import CFSG.Quasithin.Recognition.St84.G24ModelChevFacts
+public import CFSG.Quasithin.Recognition.St84.G24RadFacts
 
 public section
 
@@ -17,55 +19,53 @@ open scoped commutatorElement
 section Concrete
 
 
-theorem rad_facts (hC : ChevFacts) : RadFacts := Certificates.certificate733010 hC
+theorem Z1_eq (hC : ChevFacts) : Z1 = Subgroup.closure {pc1Y 8, pc1Y 9} := (KD.G24B.radFacts hC).Z1_eq
 
-theorem Z1_eq (hC : ChevFacts) : Z1 = Subgroup.closure {pc1Y 8, pc1Y 9} := (rad_facts hC).Z1_eq
+theorem card_Z1 (hC : ChevFacts) : Nat.card Z1 = 4 := (KD.G24B.radFacts hC).card_Z1
 
-theorem card_Z1 (hC : ChevFacts) : Nat.card Z1 = 4 := (rad_facts hC).card_Z1
+theorem sq_Z1 (hC : ChevFacts) : ∀ z ∈ Z1, z ^ 2 = 1 := (KD.G24B.radFacts hC).sq_Z1
 
-theorem sq_Z1 (hC : ChevFacts) : ∀ z ∈ Z1, z ^ 2 = 1 := (rad_facts hC).sq_Z1
+theorem sq_Q1 (hC : ChevFacts) : ∀ x ∈ Q1, x ^ 2 ∈ Z1 := (KD.G24B.radFacts hC).sq_Q1
 
-theorem sq_Q1 (hC : ChevFacts) : ∀ x ∈ Q1, x ^ 2 ∈ Z1 := (rad_facts hC).sq_Q1
-
-theorem comm_Q1 (hC : ChevFacts) : ∀ x ∈ Q1, ∀ y ∈ Q1, ⁅x, y⁆ ∈ Z1 := (rad_facts hC).comm_Q1
+theorem comm_Q1 (hC : ChevFacts) : ∀ x ∈ Q1, ∀ y ∈ Q1, ⁅x, y⁆ ∈ Z1 := (KD.G24B.radFacts hC).comm_Q1
 
 theorem Z2_eq (hC : ChevFacts) :
     Z2 = Subgroup.closure {pc2Y 6, pc2Y 7, pc2Y 8, pc2Y 9} :=
-  (rad_facts hC).Z2_eq
+  (KD.G24B.radFacts hC).Z2_eq
 
-theorem card_Z2 (hC : ChevFacts) : Nat.card Z2 = 16 := (rad_facts hC).card_Z2
+theorem card_Z2 (hC : ChevFacts) : Nat.card Z2 = 16 := (KD.G24B.radFacts hC).card_Z2
 
-theorem sq_Z2 (hC : ChevFacts) : ∀ z ∈ Z2, z ^ 2 = 1 := (rad_facts hC).sq_Z2
+theorem sq_Z2 (hC : ChevFacts) : ∀ z ∈ Z2, z ^ 2 = 1 := (KD.G24B.radFacts hC).sq_Z2
 
-theorem sq_Q2 (hC : ChevFacts) : ∀ x ∈ Q2, x ^ 2 ∈ Z2 := (rad_facts hC).sq_Q2
+theorem sq_Q2 (hC : ChevFacts) : ∀ x ∈ Q2, x ^ 2 ∈ Z2 := (KD.G24B.radFacts hC).sq_Q2
 
-theorem comm_Q2 (hC : ChevFacts) : ∀ x ∈ Q2, ∀ y ∈ Q2, ⁅x, y⁆ ∈ Z2 := (rad_facts hC).comm_Q2
+theorem comm_Q2 (hC : ChevFacts) : ∀ x ∈ Q2, ∀ y ∈ Q2, ⁅x, y⁆ ∈ Z2 := (KD.G24B.radFacts hC).comm_Q2
 
-theorem Q1_ne_Q2 (hC : ChevFacts) : Q1 ≠ Q2 := (rad_facts hC).Q1_ne_Q2
+theorem Q1_ne_Q2 (hC : ChevFacts) : Q1 ≠ Q2 := (KD.G24B.radFacts hC).Q1_ne_Q2
 
 theorem rels_pc1Q (hC : ChevFacts) :
     ∀ w ∈ CFSG.Quasithin.St84.G24Pc.relsQ1, CFSG.Certificates.signedProd pc1Q w = 1 :=
-  (rad_facts hC).rels_pc1Q
+  (KD.G24B.radFacts hC).rels_pc1Q
 
 theorem rels_pc2Q (hC : ChevFacts) :
     ∀ w ∈ CFSG.Quasithin.St84.G24Pc.relsQ2, CFSG.Certificates.signedProd pc2Q w = 1 :=
-  (rad_facts hC).rels_pc2Q
+  (KD.G24B.radFacts hC).rels_pc2Q
 
 theorem rels_A1Q (hC : ChevFacts) :
     ∀ w ∈ CFSG.Quasithin.St84.G24Pc.relsA, CFSG.Certificates.signedProd A1Q w = 1 :=
-  (rad_facts hC).rels_A1Q
+  (KD.G24B.radFacts hC).rels_A1Q
 
 theorem rels_A2Q (hC : ChevFacts) :
     ∀ w ∈ CFSG.Quasithin.St84.G24Pc.relsA, CFSG.Certificates.signedProd A2Q w = 1 :=
-  (rad_facts hC).rels_A2Q
+  (KD.G24B.radFacts hC).rels_A2Q
 
 theorem rels_A1imgQ (hC : ChevFacts) :
     ∀ w ∈ CFSG.Quasithin.St84.G24Pc.relsA, CFSG.Certificates.signedProd A1imgQ w = 1 :=
-  (rad_facts hC).rels_A1imgQ
+  (KD.G24B.radFacts hC).rels_A1imgQ
 
 theorem rels_A2imgQ (hC : ChevFacts) :
     ∀ w ∈ CFSG.Quasithin.St84.G24Pc.relsA, CFSG.Certificates.signedProd A2imgQ w = 1 :=
-  (rad_facts hC).rels_A2imgQ
+  (KD.G24B.radFacts hC).rels_A2imgQ
 
 end Concrete
 

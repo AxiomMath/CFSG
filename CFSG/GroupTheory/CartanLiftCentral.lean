@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecFQ3
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_cartan_in_borel_of_central_comap {L X : Type} [Group L] [Finite L
     intro hdvd
     exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow hdvd))
   have : Group.IsSolvable ↥(e.ker.subgroupOf H₀) :=
-    CFSG.Quasithin.Vol2.Ch11.SecF.isSolvable_of_isPGroup_two' hK2
+    isSolvable_of_isPGroup_two hK2
   have : Group.IsSolvable T₀ :=
     Group.isSolvable_of_comm (fun a b => Subtype.ext (hT₀ab a a.2 b b.2))
   have hsolv : Group.IsSolvable ↥H₀ := by

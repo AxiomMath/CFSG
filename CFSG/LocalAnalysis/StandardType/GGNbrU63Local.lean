@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5Lift
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5Torus
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5Cover
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,20 +46,6 @@ theorem commute_swapSU_of_mem_torus (hKd : UnitaryFieldData 2 n F)
   rw [hst]
   exact (swap_commute_diagHom ht01).eq.symm
 
-private theorem zpowers_ne_bot_isPGroup_two {P : Type*} [Group P] {g : P} (hg1 : g ≠ 1)
-    (hg2 : g ^ 2 = 1) : Subgroup.zpowers g ≠ ⊥ ∧ IsPGroup 2 (Subgroup.zpowers g) := by
-  refine ⟨by rw [Ne, Subgroup.zpowers_eq_bot]; exact hg1, ?_⟩
-  refine IsPGroup.of_card_dvd_pow (n := 1) ?_
-  rw [Nat.card_zpowers]
-  exact orderOf_dvd_of_pow_eq_one (by simpa using hg2)
-
-private theorem mem_normalizer_zpowers_of_commute {P : Type*} [Group P] {g h : P}
-    (hgh : Commute h g) :
-    h ∈ Subgroup.normalizer (Subgroup.zpowers g : Set P) := by
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun u hu => ?_)
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  exact (hgh.zpow_right k).eq.symm
-
 theorem exists_twoLocal_four_of_injective (hKd : UnitaryFieldData 2 n F) (hpq : 3 ∣ 2 ^ n + 1)
     {K P : Type*} [Group K] [Finite K] [Group P] (ψ : K →* P) (h2 : IsPGroup 2 ψ.ker)
     (φ : ↥(unitarySU 2 n F 6) →* P) (hφ : Function.Injective φ) (hφr : ∀ s, φ s ∈ ψ.range) :
@@ -82,7 +70,7 @@ theorem exists_twoLocal_four_of_injective (hKd : UnitaryFieldData 2 n F) (hpq : 
   have hE₁U : E₀.map φ ≤ Subgroup.normalizer
       (Subgroup.zpowers (φ (swapSU hKd)) : Set P) := by
     rintro _ ⟨s, hs, rfl⟩
-    exact mem_normalizer_zpowers_of_commute ((commute_swapSU_of_mem_torus hKd hE₀diag hs).map φ)
+    exact BenderSuzuki.PFchapter1section1.proposition_6_b_mem_normalizer_zpowers_of_commute ((commute_swapSU_of_mem_torus hKd hE₀diag hs).map φ)
   obtain ⟨U, E, hU, hU2, hEU, hE, hcard⟩ :=
     exists_lift_of_ker_two ψ h2 hE₁ab hE₁r hU₀2 hU₀r hU₀1 hE₁U
   refine ⟨U, E, hU, hU2, hEU, hE, ?_⟩
@@ -133,11 +121,11 @@ theorem exists_twoLocal_three_of_quot (hKd : UnitaryFieldData 2 n F) (hpq : 3 �
   set E₂ : Subgroup (LargeEvenProj (unitarySU 2 n F 6)) := Q.map Φ.range.subtype with hE₂
   have hE₂Φ : E₂ ≤ Φ.range := Subgroup.map_subtype_le Q
   have hE₂ab : CFSG.Open.IsElemAbelian 3 E₂ :=
-    CFSG.StandardType.TableB.isElemAbelian_mono hΦab hE₂Φ
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hΦab hE₂Φ
   have hE₂U : E₂ ≤ Subgroup.normalizer (Subgroup.zpowers (π (swapSU hKd)) : Set _) := by
     intro r hr
     obtain ⟨e, rfl⟩ := hE₂Φ hr
-    exact mem_normalizer_zpowers_of_commute
+    exact BenderSuzuki.PFchapter1section1.proposition_6_b_mem_normalizer_zpowers_of_commute
       ((commute_swapSU_of_mem_torus hKd hE₀diag e.2).map π)
   obtain ⟨U, E, hU, hU2, hEU, hE, hcard⟩ :=
     exists_lift_of_ker_two ψ h2 hE₂ab (fun r _ => hψ r) hU₀2 (fun r _ => hψ r) hU₀1 hE₂U

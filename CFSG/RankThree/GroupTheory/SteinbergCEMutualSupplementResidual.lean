@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GroupTheory.ThetaComponents
 import CFSG.RankThree.GroupTheory.SteinbergCEQuotientKernelMonotonicity
 import CFSG.RankThree.PerfectCover.SubnormalSolvableSupplement
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,38 +13,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThreeEvenClassificati
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem isSolvable_sup_of_le_normalizer {N T : Subgroup G}
-    (hTN : T ≤ Subgroup.normalizer (N : Set G)) (hN : Group.IsSolvable N)
-    (hT : Group.IsSolvable T) : Group.IsSolvable (N ⊔ T : Subgroup G) := by
-  set V := N ⊔ T
-  have hNV : N ≤ V := le_sup_left
-  have hTV : T ≤ V := le_sup_right
-  have hVN : V ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hTN
-  have : (N.subgroupOf V).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNV).mpr hVN
-  set π := QuotientGroup.mk' (N.subgroupOf V)
-  set f : T →* V ⧸ N.subgroupOf V := π.comp (Subgroup.inclusion hTV)
-  have hf : Function.Surjective f := by
-    intro q
-    obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    have hv : (v : G) ∈ ((T ⊔ N : Subgroup G) : Set G) := by
-      rw [sup_comm]
-      exact v.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right T N hTN] at hv
-    obtain ⟨t, ht, n, hn, htn⟩ := hv
-    refine ⟨⟨t, ht⟩, ?_⟩
-    change π (Subgroup.inclusion hTV ⟨t, ht⟩) = π v
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    have h : ((Subgroup.inclusion hTV ⟨t, ht⟩)⁻¹ * v : V) = (t⁻¹ * v : G) := rfl
-    rw [h, ← htn, inv_mul_cancel_left]
-    exact hn
-  have hNVsol : Group.IsSolvable (N.subgroupOf V) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe hNV).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hNV).injective
-  have hQsol : Group.IsSolvable (V ⧸ N.subgroupOf V) := Group.isSolvable_of_surjective hf
-  refine Group.isSolvable_of_ker_le_range (N.subgroupOf V).subtype π ?_
-  rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
 
 theorem inSubgroup_core_eq_inf_of_subgroupOf_isSubnormal [Finite G] {p : ℕ} (hp : p.Prime)
     {K C : Subgroup G} (hKC : K ≤ C) (hK : (K.subgroupOf C).IsSubnormal) :
@@ -131,7 +100,7 @@ theorem mutual_theta_supplements_identify_local_residual [Finite G] {p : ℕ} (h
   have hθLsol : Group.IsSolvable θL := hθLeq ▸ thetaCoreOf_solvable p hp L
   have hTsol : Group.IsSolvable T :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective inf_le_left)
-  have hVsol : Group.IsSolvable V := isSolvable_sup_of_le_normalizer hTN hNsol hTsol
+  have hVsol : Group.IsSolvable V := PartTwo.Sec6.isSolvable_sup_of_le_normalizer hTN hNsol hTsol
   have hVnorm : U ≤ Subgroup.normalizer (V : Set G) := by
     refine sup_le ?_ (le_sup_left.trans Subgroup.le_normalizer)
     refine le_trans ?_ (Subgroup.inf_normalizer_le_normalizer_sup N T)

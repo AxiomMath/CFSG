@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec717OrbitOdd
 public import CFSG.RankThree.GF2n.Stroth80.Sec717NormSylowProof
 public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsLinear
 import CFSG.RankThree.GF2n.Stroth80.Sec7TailRecogCtx
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -284,12 +285,12 @@ theorem MoveFrame.exists_sylow_conj_normalizes_L [Finite X] (F : MoveFrame B φ 
             (conjSubgroup h Nb ⊓ centralizer (V : Set X))).subgroupOf
           (Rb ⊓ centralizer ({h * z * h⁻¹} : Set X)) ≤ T₀ :=
         T₀.maximal_isPGroup.le_of_ge hE2.comap_subtype
-          (fun c hc => mem_subgroupOf.mpr (mem_sup_left ⟨c, hc, rfl⟩))
+          (fun c hc => mem_subgroupOf.mpr (Subgroup.mem_sup_left ⟨c, hc, rfl⟩))
       intro d hd
       have hdC := hDC hd
       have hd' : (⟨d, hdC⟩ : ↥(Rb ⊓ centralizer ({h * z * h⁻¹} : Set X))) ∈
           (T₀ : Subgroup ↥(Rb ⊓ centralizer ({h * z * h⁻¹} : Set X))) :=
-        hmax (mem_subgroupOf.mpr (mem_sup_right hd))
+        hmax (mem_subgroupOf.mpr (Subgroup.mem_sup_right hd))
       exact mem_inf.mpr ⟨⟨_, hd', rfl⟩, (mem_inf.mp hd).1⟩
   have hVcard : Nat.card ↥(conjSubgroup h V) = Nat.card V := natCard_conjSubgroup h V
   have hyNb : h * z * h⁻¹ ∈ Nb := F.L_le_Nb hyL
@@ -332,7 +333,7 @@ theorem MoveFrame.exists_sylow_conj_normalizes_L [Finite X] (F : MoveFrame B φ 
     simpa [mul_assoc] using F.conj_mem_Nb (inv_mem (mem_inf.mp hc).1) hn
   have hA : Nat.card ↥((Rb ⊓ centralizer ({h * z * h⁻¹} : Set X)) ⊔ Nb) =
       Nat.card ↥(Rb ⊓ centralizer ({h * z * h⁻¹} : Set X)) * Nat.card V := by
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hCNb
+    have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hCNb
     have hinf : Nb ⊓ (Rb ⊓ centralizer ({h * z * h⁻¹} : Set X)) =
         Nb ⊓ centralizer ({h * z * h⁻¹} : Set X) := by
       ext c
@@ -342,7 +343,7 @@ theorem MoveFrame.exists_sylow_conj_normalizes_L [Finite X] (F : MoveFrame B φ 
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (by rw [hprod]; ring)
   have hT : Nat.card ↥(Subgroup.map (Rb ⊓ centralizer ({h * z * h⁻¹} : Set X)).subtype T₀ ⊔
       conjSubgroup h Nb) = Nat.card T₀ * Nat.card V := by
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hT₀Nh
+    have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hT₀Nh
     rw [inf_comm (conjSubgroup h Nb), hD, hNh,
       Subgroup.card_map_of_injective Subtype.coe_injective, sup_comm (conjSubgroup h Nb)]
       at hprod

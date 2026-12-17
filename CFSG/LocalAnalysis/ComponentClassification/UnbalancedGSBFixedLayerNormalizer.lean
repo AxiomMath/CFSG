@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 import CFSG.LocalAnalysis.ComponentClassification.SolvablePrimeCoreLayerLift
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBSharedCore
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,7 +19,7 @@ theorem mem_normalizer_gsFixedLayer_of_commute {J : Subgroup G} {z g : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : (pLayer ↥(J ⊓ centralizer ({z} : Set G)) 2).Characteristic :=
     CatalogueBPrimeJoin.pLayer_characteristic
-  exact normalizer_le_normalizer_map_of_characteristic
+  exact normalizer_le_normalizer_map_characteristic
     (J ⊓ centralizer ({z} : Set G)) (pLayer ↥(J ⊓ centralizer ({z} : Set G)) 2)
     (inf_normalizer_le_normalizer_inf ⟨hgJ, le_normalizer (mem_centralizer_singleton_iff.mpr hgz)⟩)
 

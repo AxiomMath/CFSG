@@ -367,27 +367,12 @@ theorem mem_centralizer_of_isBlk0 {g : M5} (h : IsBlk0 g) :
   fin_cases i <;> fin_cases j <;>
     simp [Dm, Matrix.mul_diagonal, Matrix.diagonal_mul, c0, c1, c2, c3, r0, r1, r2, r3, mul_comm]
 
-theorem mem_zpowers_cases {M : Type*} [Group M] {y : M} (h : y ^ 3 = 1) {z : M}
-    (hz : z ∈ Subgroup.zpowers y) : z = 1 ∨ z = y ∨ z = y ^ 2 := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  have hn : y ^ n = y ^ (n % 3) := by
-    calc y ^ n = y ^ (n % 3 + 3 * (n / 3)) := by rw [Int.emod_add_mul_ediv]
-      _ = y ^ (n % 3) := by
-        rw [_root_.zpow_add, _root_.zpow_mul]
-        have : y ^ (3 : ℤ) = 1 := by exact_mod_cast h
-        rw [this, _root_.one_zpow, mul_one]
-  have : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rcases this with h0 | h0 | h0
-  · left; rw [hn, h0]; simp
-  · right; left; rw [hn, h0]; simp
-  · right; right; rw [hn, h0]; simp
-
 theorem range_inf_zpowers : Phi.range ⊓ Subgroup.zpowers yM5 = ⊥ := by
   rw [eq_bot_iff]
   rintro z ⟨hzr, hzp⟩
   rw [Subgroup.mem_bot]
   have hz1 := (mem_range_Phi_iff.1 hzr).2
-  rcases mem_zpowers_cases yM5_pow_three hzp with h | h | h
+  rcases UniquenessCase.PartTwo.s1614_sh_zpowers_three yM5_pow_three hzp with h | h | h
   · exact h
   · exfalso
     rw [h] at hz1

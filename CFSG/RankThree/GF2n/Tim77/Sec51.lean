@@ -32,7 +32,7 @@ end Sec51Bad
 theorem sec51_holds :
     Tim77Sec51Statement := by
   intro G _ _ A Abar S₀ B h hq _ S hS hSN _ hAb0S
-  refine sec51_dih_reduce hS hAb0S (sec51_isElemAbelian_of_le h.setup.elem_Ab h.setup.Lb_le) ?_
+  refine sec51_dih_reduce hS hAb0S (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le h.setup.elem_Ab h.setup.Lb_le) ?_
   rintro ⟨hh, hhS, a, ha, b, hb, ha2, hb2, hord⟩
   exact Sec51Bad.false_of_bad ⟨h, hq, hS, hSN, hAb0S, hhS, ha, hb, ha2, hb2, hord⟩
 

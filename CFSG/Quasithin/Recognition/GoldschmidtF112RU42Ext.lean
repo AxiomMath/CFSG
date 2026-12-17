@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RU42
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP1Hat
 public import CFSG.GH74.QTGen4.U42.ModelExtCore
+import CFSG.Shared.Quasithin.Recognition.GoldschmidtF112RY9
 
 public section
 
@@ -108,7 +109,7 @@ theorem y9U42_ext {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) (h2 : VA5 L2)
   have hH := hF.1
   have hN2 := parabolic_le_normalizer_right hH
   have hL2P : L2 ≤ L2 ⊔ bigB L1 L2 S := le_sup_left
-  have hc := card_eq_of_VA5 h2
+  have hc := St84.f112sa_card_L2 h2
   have hO2 : pCoreOf 2 ((L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S)) = ⊥ := by
     have hB : bigB L1 L2 S ≤ L1 ⊔ L2 ⊔ S :=
       sup_le (sup_le ((F1.borelOf_le L1 S).trans (le_sup_left.trans le_sup_left))

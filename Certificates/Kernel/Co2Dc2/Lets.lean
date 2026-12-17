@@ -29,7 +29,7 @@ theorem lets_S (hQ : ∀ p < 2300, Q p < 2300) : ∀ j < 5, ∀ p < 2300,
     L j p = P ((CFSG.Sporadic.Co2Inv.genPermWith CFSG.Sporadic.Co2Cert.co2PosTable j)[Q p]!) := by
   intro j hj p hp
   rw [CertificateChecks.KernelSpor.Co2Inv.genPerm_eq hj,
-    CertificateChecks.KernelSpor.Co2Inv.unpack_get (hQ p hp)]
+    KS.SporSch.unpack_getT (hQ p hp)]
   have h : sOK j = true := LS.all j hj
   unfold sOK at h
   exact Nat.eq_of_beq_eq_true (List.all_eq_true.1 h p (List.mem_range.2 hp))
@@ -39,7 +39,7 @@ theorem lets_ab (hQ : ∀ p < 2300, Q p < 2300) : ∀ k < 2, ∀ p < 2300,
   intro k hk p hp
   have e : CFSG.Sporadic.Co2Cert.co2OrigArrs[k]! = CFSG.Sporadic.Co2Schreier.aArrs[k]! := rfl
   rw [e, CertificateChecks.KernelSporSch.Co2M.aArrs_get hk,
-    CertificateChecks.KernelSpor.Co2Inv.unpack_get (hQ p hp)]
+    KS.SporSch.unpack_getT (hQ p hp)]
   have h : aOK k = true := LA.all k hk
   unfold aOK at h
   exact Nat.eq_of_beq_eq_true (List.all_eq_true.1 h p (List.mem_range.2 hp))

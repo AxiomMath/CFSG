@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.PGroup
 import CFSG.FeitThompson.Local.OddNoncyclicNormalPlane
 import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -21,7 +22,7 @@ theorem mem_of_pow_eq_one_of_lt_of_isCyclic_quotient [Finite Q] (hq : q.Prime)
   have := Fact.mk hq
   set f := QuotientGroup.mk' D with hf
   have hne : Q1.map f ≠ ⊥ := by
-    obtain ⟨y, hyQ1, hyD⟩ := _root_.IsConcreteLE.exists_of_lt hD1
+    obtain ⟨y, hyQ1, hyD⟩ := _root_.exists_mem_notMem_of_lt hD1
     intro h
     have hy : f y ∈ Q1.map f := Subgroup.mem_map_of_mem _ hyQ1
     rw [h, Subgroup.mem_bot] at hy
@@ -56,7 +57,7 @@ theorem isCyclic_of_isCyclic_quotient_of_lt_isCyclic [Finite Q] (hq : q.Prime) (
   have hcard : Nat.card E ∣ q := by
     rw [← IsCyclic.exponent_eq_card]
     exact Monoid.exponent_dvd_of_forall_pow_eq_one fun y => Subtype.ext (hEexp y)
-  rw [Nat.card_congr g.toEquiv, card_pi_multiplicative_zmod] at hcard
+  rw [Nat.card_congr g.toEquiv, StandardType.FrameBs.card_zmodFrame] at hcard
   have hle := Nat.le_of_dvd hq.pos hcard
   have hlt : q ^ 1 < q ^ 2 := Nat.pow_lt_pow_right hq.one_lt one_lt_two
   rw [pow_one] at hlt

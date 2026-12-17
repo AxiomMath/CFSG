@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS21Terminal
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,15 +22,6 @@ variable {X Y : Type} [Group X] [Group Y]
 theorem isElemAbelian_map (f : X →* Y) {B : Subgroup X} (hB : IsElemAbelian 3 B) :
     IsElemAbelian 3 (B.map f) := CFSG.Open.IsElemAbelian.map hB _
 
-theorem isPGroup_of_isElemAbelian {B : Subgroup X} (hB : IsElemAbelian 3 B) : IsPGroup 3 B :=
-  CFSG.Open.IsElemAbelian.isPGroup hB
-
-theorem map_conj_map_conj (B : Subgroup X) (x y : X) :
-    (B.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      B.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  rfl
-
 theorem HasFusionTarget.of_mulEquiv (e : X ≃* Y) (h : HasFusionTarget X) : HasFusionTarget Y := by
   obtain ⟨A₀, hA₀, hfuse⟩ := h
   refine ⟨A₀.map e.toMonoidHom, isElemAbelian_map _ hA₀, fun B hB => ?_⟩
@@ -44,7 +37,7 @@ theorem elemAbelianFusedIntoJ_of_hasFusionTarget {X : Type} [Group X] [Finite X]
     (h : HasFusionTarget X) : ElemAbelianFusedIntoJ X := by
   obtain ⟨A₀, hA₀, hfuse⟩ := h
   intro P B _ hB
-  obtain ⟨Q, hQ⟩ := (isPGroup_of_isElemAbelian hA₀).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA₀).exists_le_sylow
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq X Q P
   set A₁ := A₀.map (MulAut.conj h).toMonoidHom with hA₁def
   have hA₁P : A₁ ≤ (P : Subgroup X) := by
@@ -57,7 +50,7 @@ theorem elemAbelianFusedIntoJ_of_hasFusionTarget {X : Type} [Group X] [Finite X]
   have hA₁ : IsElemAbelian 3 A₁ := isElemAbelian_map _ hA₀
   have hcardA₁ : Nat.card A₁ = Nat.card A₀ :=
     Subgroup.card_map_of_injective (MulAut.conj h).injective
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hA₀).exists_card_eq
+  obtain ⟨n, hn⟩ := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA₀).exists_card_eq
   set E := A₁.subgroupOf (P : Subgroup X) with hEdef
   have hcardE : Nat.card E = Nat.card A₀ := by
     rw [← hcardA₁]
@@ -92,7 +85,7 @@ theorem elemAbelianFusedIntoJ_of_hasFusionTarget {X : Type} [Group X] [Finite X]
     rwa [hEdef, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hA₁P] at this
   obtain ⟨x, hx⟩ := hfuse B hB
   refine ⟨h * x, le_trans ?_ hA₁J⟩
-  rw [← map_conj_map_conj]
+  rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
   exact Subgroup.map_mono hx
 
 section Torus
@@ -354,12 +347,12 @@ theorem hasFusionTarget_of_torus [Finite X] [Finite V] (hτ : Function.Injective
   have hk0 : k ≠ 0 := by rintro rfl; exact hk (dvd_zero 3)
   have hcard : Nat.card (torusExt σ τ w hw3 hwτ) = 3 ^ (Nat.card X).factorization 3 := by
     rw [card_torusExt hτ hw3 hwτ hσ, hV, hX, Nat.factorization_mul (by positivity) hk0,
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd hk, add_zero, Finsupp.single_eq_same, pow_succ,
       mul_comm]
   let P₀ : Sylow 3 X := Sylow.ofCard _ hcard
   have hP₀ : (P₀ : Subgroup X) = torusExt σ τ w hw3 hwτ := rfl
-  obtain ⟨Q, hQ⟩ := (isPGroup_of_isElemAbelian hB).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hB).exists_le_sylow
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq X P₀ Q
   have hB₁ : B.map (MulAut.conj h⁻¹).toMonoidHom ≤ torusExt σ τ w hw3 hwτ := by
     rintro _ ⟨b, hb, rfl⟩
@@ -370,7 +363,7 @@ theorem hasFusionTarget_of_torus [Finite X] [Finite V] (hτ : Function.Injective
   obtain ⟨y, hy⟩ := exists_conj_le_torusOmega hτ hw3 hwτ hN hgc hgw
     (isElemAbelian_map _ hB) hB₁
   refine ⟨y * h⁻¹, ?_⟩
-  rw [← map_conj_map_conj]
+  rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
   exact hy
 
 theorem hasFusionTarget_of_torus_hom {G₀ : Type} [Group G₀] [Finite X] [Finite V]

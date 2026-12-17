@@ -128,3 +128,31 @@ theorem yamadaK₂_eq (d : G2Data L K) (hK : 4 ≤ Nat.card K) : yamadaK₂ d = 
 end Identify
 
 end CFSG.LocalAnalysis.EvenBN.G2
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.Setup
+open Subgroup
+open scoped commutatorElement Pointwise MatrixGroups
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite G] [Finite K] in
+public theorem yamadaK₂_le_inf (d : G2Data L K) : yamadaK₂ d ≤ L ⊓ normalizer (d.Y : Set G) :=
+  commutator_le.2 fun a ha b hb => by
+    rw [commutatorElement_def]
+    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
+
+end CFSG.LocalAnalysis.EvenBN.G2.Setup
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.Setup
+open Subgroup
+open scoped commutatorElement Pointwise MatrixGroups
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite G] [Finite K] [CharP K 2] in
+public theorem yamadaK₁_le_inf (d : G2Data L K) : yamadaK₁ d ≤ L ⊓ normalizer (d.U : Set G) :=
+  commutator_le.2 fun a ha b hb => by
+    rw [commutatorElement_def]
+    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
+
+end CFSG.LocalAnalysis.EvenBN.G2.Setup

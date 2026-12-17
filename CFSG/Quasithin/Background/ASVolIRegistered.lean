@@ -44,7 +44,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Steinberg.CentralExt.PSL2Multiplier
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
@@ -56,7 +55,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCentralSy
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAContainedSource
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
@@ -76,11 +74,7 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.SporadicTable
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Recognition.McLMultiplierMatrix
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -91,22 +85,11 @@ public import Certificates.Certificate10005
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
 public import Certificates.Certificate3008
@@ -115,9 +98,24 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate3951
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate8171
 public import Certificates.Certificate9124
+import CFSG.LieType.Steinberg.CentralExt.PSLAlternating
+import Certificates.Kernel.CosetJ.RhoRu
+import Certificates.Kernel.CosetJ.Ru
+import Certificates.Kernel.MatCC.M22.TabCheck
+import Certificates.Kernel.Misc.Perm.J3Seeds
+import Certificates.Kernel.Misc.RuDigits
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -233,13 +231,6 @@ theorem multCyc_psl {n p k d : ℕ} [Fact p.Prime]
   exact ⟨e.trans (AddEquiv.toMultiplicative
     (AddEquiv.prodUnique : ZMod d × (ZMod 1 × ZMod 1) ≃+ ZMod d))⟩
 
-theorem odd_pow_of_ne_two {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : Odd (p ^ k) :=
-  (hp.odd_of_ne_two hp2).pow
-
-theorem gcd_two_odd {q : ℕ} (hq : Odd q) : Nat.gcd 2 (q - 1) = 2 := by
-  obtain ⟨j, hj⟩ := hq
-  exact Nat.gcd_eq_left ⟨j, by omega⟩
-
 theorem pslExc_two {q : ℕ} (h4 : q ≠ 4) (h9 : q ≠ 9) : griessPSLExceptional 2 q = (1, 1) := by
   unfold griessPSLExceptional
   split_ifs <;> first | rfl | omega
@@ -294,7 +285,7 @@ theorem multCyc_psp4 (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p) :
     quasithinMultiplierCyclic (quasithinPSp 2 (ZMod p)) 2 := by
   obtain ⟨-, ⟨i⟩⟩ := CFSG.LieType.Steinberg.CentralExt.SpClosed.psp_hopfMultiplier
     (K := ZMod p) (n := 2) le_rfl (by rw [Nat.card_zmod]; exact hp)
-  rw [Nat.card_zmod, gcd_two_odd (Nat.Prime.odd_of_ne_two Fact.out (by omega))] at i
+  rw [Nat.card_zmod, gcd_two_sub_one_of_odd (Nat.Prime.odd_of_ne_two Fact.out (by omega))] at i
   exact multCyc_congr (pspEquiv (ZMod p)) ⟨i⟩
 
 theorem mcl_entries₁ :
@@ -345,8 +336,8 @@ theorem multCyc_J3 :
     multCyc_of_hopf_prime Nat.prime_three
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.J3Cover.card_hopfMultiplier_nativeJ3
   unfold quasithinJ3 quasithinSeedUnits
-  rw [← CFSG.Quasithin.decode_eq_quasithinDecodeMatrix CFSG.Quasithin.j3_entries₁,
-    ← CFSG.Quasithin.decode_eq_quasithinDecodeMatrix CFSG.Quasithin.j3_entries₂]
+  rw [← CFSG.Quasithin.decode_eq_quasithinDecodeMatrix CertificateChecks.KernelMisc.j3_entries₁,
+    ← CFSG.Quasithin.decode_eq_quasithinDecodeMatrix CertificateChecks.KernelMisc.j3_entries₂]
   exact h
 
 theorem multCyc_HS :
@@ -363,11 +354,11 @@ theorem multCyc_Ru :
   have h : quasithinMultiplierCyclic CFSG.Blueprint.NativeSporadic.Ru 2 :=
     multCyc_of_griess_prime Nat.prime_two
       (CFSG.Sporadic.Recognition.RuMultiplier.card_griessHopfMultiplier_Ru
-        Certificates.certificate15024 Certificates.certificate15025
-        Certificates.certificate15026)
+        Certificates.certificate15024 CertificateChecks.KernelCosetJ.RhoRu.check
+        CertificateChecks.KernelCosetJ.Ru.index_le)
   unfold quasithinRu quasithinSeedUnits
-  rw [← CFSG.Quasithin.decode_eq_quasithinDecodeMatrix CFSG.Quasithin.H13.ru_entries₁,
-    ← CFSG.Quasithin.decode_eq_quasithinDecodeMatrix CFSG.Quasithin.H13.ru_entries₂]
+  rw [← CFSG.Quasithin.decode_eq_quasithinDecodeMatrix CertificateChecks.KernelRu.ch7033_1,
+    ← CFSG.Quasithin.decode_eq_quasithinDecodeMatrix CertificateChecks.KernelRu.ch7033_2]
   exact h
 
 theorem multCyc_McL :
@@ -386,7 +377,7 @@ theorem multCyc_M22 :
     (fun i => CFSG.LieType.Multipliers.mk_commWords_mem_commutator
       (CFSG.Sporadic.Recognition.M22Multiplier.m22Comm i))
     (CFSG.Sporadic.Recognition.M22Multiplier.lift_m22CommWord
-      CFSG.Sporadic.Recognition.M22Multiplier.m22TabCheck_eq_true)
+      CertificateChecks.KernelM22Tab.m22TabCheck_true)
   obtain ⟨hc, hcard⟩ := CFSG.Quasithin.HM22.m22Pi_ker
   exact multCyc_of_hopf (isCyclic_of_surjective (hH := hc) e.symm e.symm.surjective)
     ((Nat.card_congr e.toEquiv).trans hcard)
@@ -429,9 +420,9 @@ theorem red_3 :
   ·
     intro p k _ hp2 h9
     have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp at h9)
-    have hodd := odd_pow_of_ne_two (k := k) (Fact.out : p.Prime) hp2
-    exact multCyc_psl (CFSG.Milestones.cl_lit_griess_schur_multipliers_lie_type p k 2 hk le_rfl
-      (fun _ => by omega)).2 (gcd_two_odd hodd) (pslExc_two (by omega) (by omega))
+    have hodd := odd_pow_of_ne_two (f := k) (Fact.out : p.Prime) hp2
+    exact multCyc_psl (LieType.Steinberg.CentralExt.SLClosed.griess_psl p k 2 hk le_rfl
+      (fun _ => by omega)).2 (gcd_two_sub_one_of_odd hodd) (pslExc_two (by omega) (by omega))
   ·
     exact multCyc_exc (griess CFSG.Quasithin.H13.lieModel_quasithinPSU_four_two) (by decide)
       (by decide)
@@ -441,14 +432,14 @@ theorem red_3 :
     exact multCyc_exc (griess CFSG.Quasithin.H13.lieModel_quasithinG2) (by decide) (by decide)
   ·
     intro p k _ hp2 hk h3
-    have hodd := odd_pow_of_ne_two (k := k) (Fact.out : p.Prime) hp2
+    have hodd := odd_pow_of_ne_two (f := k) (Fact.out : p.Prime) hp2
     obtain ⟨j, hj⟩ := hodd
-    exact multCyc_psl (CFSG.Milestones.cl_lit_griess_schur_multipliers_lie_type p k 3 hk
+    exact multCyc_psl (LieType.Steinberg.CentralExt.SLClosed.griess_psl p k 3 hk
       (by norm_num) (fun h => absurd h (by norm_num))).2 (Nat.gcd_eq_left h3)
       (pslExc_three (by omega) (by omega))
   ·
     intro p k _ hp2 hk h3
-    have hodd := odd_pow_of_ne_two (k := k) (Fact.out : p.Prime) hp2
+    have hodd := odd_pow_of_ne_two (f := k) (Fact.out : p.Prime) hp2
     obtain ⟨j, hj⟩ := hodd
     refine multCyc_gen (griess (lieModel_psu3 hk (by omega))) ?_ ?_
     · show (Nat.gcd 3 (p ^ k + 1), 1) = (3, 1)
@@ -534,24 +525,24 @@ theorem red_4 :
       Or.inr (Or.inl ⟨rfl, by decide,
         CFSG.Quasithin.B42G2Id.chevalleyExceptionalModel_cayleyGroup hK le_rfl⟩)
     have hmod : CFSG.Blueprint.LieModel ↥(quasithinG2 (GaloisField 2 2)) .G2 0 2 2 :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      Blueprint.LieModel.of_mulEquiv
         (MulEquiv.subgroupCongr CFSG.Quasithin.G11.P3G2.quasithinG2_eq_cayleyGroup).symm hcay
     exact multCyc_exc (griess hmod) (by decide) (by decide)
   ·
     intro p k _ hp2 hk h3 h9
-    have hodd := odd_pow_of_ne_two (k := k) (Fact.out : p.Prime) hp2
+    have hodd := odd_pow_of_ne_two (f := k) (Fact.out : p.Prime) hp2
     have hp3 : 3 ≤ p := by
       have := (Fact.out : p.Prime).two_le
       omega
     have hle : p ≤ p ^ k := Nat.le_self_pow (by omega) p
     obtain ⟨j, hj⟩ := hodd
-    exact multCyc_psl (CFSG.Milestones.cl_lit_griess_schur_multipliers_lie_type p k 2 hk le_rfl
-      (fun _ => by omega)).2 (gcd_two_odd ⟨j, hj⟩) (pslExc_two (by omega) h9)
+    exact multCyc_psl (LieType.Steinberg.CentralExt.SLClosed.griess_psl p k 2 hk le_rfl
+      (fun _ => by omega)).2 (gcd_two_sub_one_of_odd ⟨j, hj⟩) (pslExc_two (by omega) h9)
   ·
     intro p k _ hk h3 h4
     have h2 : p ^ k ≠ 2 := by
       intro h; rw [h] at h3; norm_num at h3
-    exact multCyc_psl (CFSG.Milestones.cl_lit_griess_schur_multipliers_lie_type p k 3 hk
+    exact multCyc_psl (LieType.Steinberg.CentralExt.SLClosed.griess_psl p k 3 hk
       (by norm_num) (fun h => absurd h (by norm_num))).2 (Nat.gcd_eq_left h3)
       (pslExc_three h2 h4)
   ·
@@ -566,7 +557,7 @@ theorem red_4 :
       (by decide)
       (MulEquiv.uniqueProd.trans (MulEquiv.prodMultiplicative _ _).symm)
   ·
-    obtain ⟨-, ⟨e⟩⟩ := CFSG.Milestones.cl_lit_griess_schur_multipliers_lie_type 2 2 3
+    obtain ⟨-, ⟨e⟩⟩ := LieType.Steinberg.CentralExt.SLClosed.griess_psl 2 2 3
       (by norm_num) (by norm_num) (fun h => absurd h (by norm_num))
     have hg : Nat.gcd 3 (2 ^ 2 - 1) = 3 := by norm_num
     have he : griessPSLExceptional 3 (2 ^ 2) = (4, 4) := by decide
@@ -574,47 +565,6 @@ theorem red_4 :
     exact ⟨e.trans (AddEquiv.toMultiplicative (AddEquiv.prodComm.trans AddEquiv.prodAssoc))⟩
 
 end Tables
-
-theorem card_groupCohomology_one {G V : Type} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
-    [Finite G] [Finite V] (ρ : Representation (ZMod 2) G V) :
-    Nat.card (groupCohomology (Rep.of ρ) 1) =
-      2 ^ Module.finrank (ZMod 2) (CFSG.Quasithin.JonesParshall.H1 ρ) := by
-  classical
-  set A := Rep.of ρ
-  have hZ : CFSG.Quasithin.JonesParshall.Z1 ρ = groupCohomology.cocycles₁ A := by
-    ext f
-    rw [groupCohomology.mem_cocycles₁_iff]
-    change (∀ g h, f (g * h) = f g + ρ g (f h)) ↔ _
-    constructor <;> intro h g k <;> rw [h g k, add_comm]
-  have hB : CFSG.Quasithin.JonesParshall.B1 ρ = groupCohomology.coboundaries₁ A := rfl
-  have hsurj : Function.Surjective (groupCohomology.H1π A) :=
-    (ModuleCat.epi_iff_surjective _).1 inferInstance
-  let φ := (groupCohomology.H1π A).hom
-  have hker : LinearMap.ker φ =
-      (groupCohomology.coboundaries₁ A).comap (groupCohomology.cocycles₁ A).subtype := by
-    ext x
-    rw [LinearMap.mem_ker, Submodule.mem_comap]
-    exact groupCohomology.H1π_eq_zero_iff x
-  let e1 : CFSG.Quasithin.JonesParshall.H1 ρ ≃ₗ[ZMod 2]
-      (↥(groupCohomology.cocycles₁ A) ⧸ LinearMap.ker φ) :=
-    Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ hZ) (by
-      rw [hker]
-      ext x
-      simp only [Submodule.mem_map, Submodule.mem_comap, Submodule.coe_subtype]
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        rw [← hB]
-        exact hy
-      · intro hx
-        refine ⟨(LinearEquiv.ofEq _ _ hZ).symm x, ?_, (LinearEquiv.ofEq _ _ hZ).apply_symm_apply x⟩
-        rw [hB]
-        exact hx)
-  let e2 := φ.quotKerEquivOfSurjective hsurj
-  have hfin : Finite (CFSG.Quasithin.JonesParshall.H1 ρ) :=
-    Finite.of_surjective (Submodule.mkQ _) (Submodule.mkQ_surjective _)
-  let := Fintype.ofFinite (CFSG.Quasithin.JonesParshall.H1 ρ)
-  rw [← Nat.card_congr (e1.trans e2).toEquiv, Nat.card_eq_fintype_card,
-    Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card]
 
 theorem isModel_nat {Γ ι K : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Field K]
     [Algebra (ZMod 2) K] (Γ₀ : Subgroup (GL ι K)) (φ : Γ →* Matrix ι ι K) (θ : Γ ≃* Γ₀)
@@ -656,7 +606,7 @@ theorem isModel_nat {Γ ι K : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [F
     change Multiplicative.ofAdd (Matrix.toLin' (φ γ) w) =
       Multiplicative.ofAdd (Matrix.mulVec (((θ γ : Γ₀) : GL ι K) : Matrix ι ι K)
         (Multiplicative.toAdd (m : Multiplicative (ι → K))))
-    rw [hm', hθ, Matrix.toLin'_apply]
+    rw [hm', hθ, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rfl
 
 theorem binaryNaturalSL_matrixRep (n : ℕ) (K : Type) [Field K] [Algebra (ZMod 2) K] :
@@ -664,14 +614,6 @@ theorem binaryNaturalSL_matrixRep (n : ℕ) (K : Type) [Field K] [Algebra (ZMod 
       .natural :=
   isModel_nat (CFSG.Assembly.LowTwoRank.StatedSL n K) (quasithinH1SLMatrix n K)
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL n K) (fun _ => rfl)
-
-theorem sp4_eq_statedSp (F : Type) [Field F] [CharP F 2] :
-    CFSG.Quasithin.Explicit.sp4 F = CFSG.Assembly.LowTwoRank.StatedSp 2 F := by
-  have hneg : (-1 : Matrix (Fin 2) (Fin 2) F) = 1 := by
-    ext i j
-    rw [Matrix.neg_apply, CharTwo.neg_eq]
-  rw [CFSG.Assembly.LowTwoRank.StatedSp, hneg]
-  exact (Subgroup.closure_eq (CFSG.Quasithin.Explicit.sp4 F)).symm
 
 theorem binaryNaturalSp4Derived_matrixRep (F : Type) [Field F] [CharP F 2] [Algebra (ZMod 2) F]
     (h4 : 4 ≤ Nat.card F) :
@@ -681,7 +623,7 @@ theorem binaryNaturalSp4Derived_matrixRep (F : Type) [Field F] [CharP F 2] [Alge
     CFSG.LieType.Steinberg.CentralExt.SpClosed.isPerfect_statedSp 2 F h4
   have hcomm : ⁅CFSG.Quasithin.Explicit.sp4 F, CFSG.Quasithin.Explicit.sp4 F⁆ =
       CFSG.Assembly.LowTwoRank.StatedSp 2 F := by
-    rw [sp4_eq_statedSp]
+    rw [Quasithin.Explicit.sp4_eq_statedSp]
     exact Subgroup.commutator_eq_self
   let θ : ↥(Matrix.symplecticGroup (Fin 2) F) ≃*
       ↥⁅CFSG.Quasithin.Explicit.sp4 F, CFSG.Quasithin.Explicit.sp4 F⁆ :=
@@ -713,14 +655,14 @@ theorem red_2
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro n hn
     let : Fintype (GaloisField 2 n) := Fintype.ofFinite _
-    rw [quasithinH1CardSL, card_groupCohomology_one,
+    rw [quasithinH1CardSL, ASVolI.burnsideB4b_card_groupCohomology_one,
       h1 (a := n) (hcardF n (by omega)) (by omega) (binaryNaturalSL_matrixRep 2 _)]
   · intro n hn
     let : Fintype (GaloisField 2 n) := Fintype.ofFinite _
-    rw [quasithinH1CardSL, card_groupCohomology_one,
+    rw [quasithinH1CardSL, ASVolI.burnsideB4b_card_groupCohomology_one,
       h3 (a := n) (hcardF n (by omega)) (by omega) (binaryNaturalSL_matrixRep 3 _),
       ite_eq_right (by omega), pow_zero]
-  · rw [quasithinH1CardSL, card_groupCohomology_one,
+  · rw [quasithinH1CardSL, ASVolI.burnsideB4b_card_groupCohomology_one,
       h3 (F := ZMod 2) (a := 1) (by rw [ZMod.card, pow_one]) (by norm_num)
         (binaryNaturalSL_matrixRep 3 _)]
     rfl
@@ -730,11 +672,11 @@ theorem red_2
       rw [GaloisField.card 2 n (by omega)]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-    rw [card_groupCohomology_one,
+    rw [ASVolI.burnsideB4b_card_groupCohomology_one,
       h4 (a := n) (hcardF n (by omega)) (by omega) (binaryNaturalSp4Derived_matrixRep _ h4F)]
-  · rw [quasithinH1CardSL, card_groupCohomology_one,
+  · rw [quasithinH1CardSL, ASVolI.burnsideB4b_card_groupCohomology_one,
       h5 (d := 4) (Or.inl rfl) (ZMod.card 2) (binaryNaturalSL_matrixRep 4 _), pow_zero]
-  · rw [quasithinH1CardSL, card_groupCohomology_one,
+  · rw [quasithinH1CardSL, ASVolI.burnsideB4b_card_groupCohomology_one,
       h5 (d := 5) (Or.inr rfl) (ZMod.card 2) (binaryNaturalSL_matrixRep 5 _), pow_zero]
 
 section Final
@@ -810,3 +752,37 @@ theorem registered_reduction :
 end Final
 
 end CFSG.Open.ASVolIRegistered
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+open Matrix
+variable {F : Type} [Field F]
+
+public lemma wcgapst_isSylowIn_unipotent [Finite F] [CharP F 2] :
+    IsSylowIn 2 (unipotent 2 F) ⊤ := by
+  obtain ⟨P, hP⟩ := exists_sylow_unipotent (K := F) 2 2
+  rw [← hP]
+  exact ⟨le_top, P.isPGroup, by rw [Subgroup.relIndex_top_right]; exact P.not_dvd_index⟩
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.ASVolI
+
+public theorem burnsideI2a_I_2_2_two {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K) :
+    (Nonempty (K ⧸ Subgroup.center K ≃* alternatingGroup (Fin 6)) ∨
+        Nonempty (K ⧸ Subgroup.center K ≃* alternatingGroup (Fin 7))) → CFSG.pRank 3 K = 2 := by
+  have : Group.IsPerfect K := hK.1
+  rintro (he | he)
+  · obtain ⟨e⟩ := he
+    obtain ⟨π, hπ, hker⟩ := exists_surjective_ker_eq_center e
+    exact burnsideTA12_pRank_three_cover_alternating (by norm_num) (by norm_num) π hπ hker.le
+  · obtain ⟨e⟩ := he
+    obtain ⟨π, hπ, hker⟩ := exists_surjective_ker_eq_center e
+    exact burnsideTA12_pRank_three_cover_alternating (by norm_num) (by norm_num) π hπ hker.le
+
+end CFSG.ASVolI

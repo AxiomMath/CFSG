@@ -11,7 +11,7 @@ open Subgroup
 @[expose] def FourPointBalance {G : Type} [Group G] (L : Subgroup G) {n : ℕ}
     (θ : L ≃* alternatingGroup (Fin n)) : Prop :=
   ∀ e : L, orderOf e = 2 →
-    ((θ e : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).support.card = 4 →
+    ((θ e : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).supportFinset.card = 4 →
       CFSG.oddCore (centralizer ({(e : G)} : Set G)) = ⊥
 
 @[expose] def CycTwoBigFalse : Prop :=

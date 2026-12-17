@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,13 +14,6 @@ namespace CFSG.HardMathSupport.Curtis.UnitaryLevi
 open Module
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
-
-theorem perfect_hom_eq_one {P S : Type*} [Group P] [Group.IsPerfect P] [Group S]
-    [Group.IsSolvable S] (φ : P →* S) (x : P) : φ x = 1 := by
-  have : Group.IsPerfect φ.range := Group.IsPerfect.range φ
-  by_contra hx
-  have : Nontrivial φ.range := ⟨⟨⟨φ x, x, rfl⟩, 1, fun h => hx (congrArg Subtype.val h)⟩⟩
-  exact Group.IsPerfect.not_isSolvable (G := φ.range) inferInstance
 
 theorem generalLinearGroup_comm_of_finrank_eq_one {M : Type*} [AddCommGroup M] [Module K M]
     (h1 : finrank K M = 1) (a b : LinearMap.GeneralLinearGroup K M) : a * b = b * a := by

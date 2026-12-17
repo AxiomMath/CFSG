@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915K1a
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3CharCls
 public import CFSG.GH74.KGroups.L3EpsLin
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,16 +18,11 @@ section Conj
 
 variable {L : Type*} [Group L]
 
-theorem k1_conj_mul_inv (r : MulAut L) (a : L) :
-    r * MulAut.conj a * r⁻¹ = MulAut.conj (r a) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
 theorem k1_comm_conj (r : MulAut L) (d : L) :
     MulAut.conj d * r * (MulAut.conj d)⁻¹ * r⁻¹ = MulAut.conj (d * (r d)⁻¹) := by
   calc MulAut.conj d * r * (MulAut.conj d)⁻¹ * r⁻¹
       = MulAut.conj d * (r * MulAut.conj d⁻¹ * r⁻¹) := by rw [map_inv]; group
-    _ = MulAut.conj d * MulAut.conj (r d⁻¹) := by rw [k1_conj_mul_inv]
+    _ = MulAut.conj d * MulAut.conj (r d⁻¹) := by rw [Fischer.mul_conj_mul_inv]
     _ = MulAut.conj (d * (r d)⁻¹) := by rw [← map_mul, map_inv]
 
 end Conj

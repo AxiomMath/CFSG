@@ -2,7 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYGrp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSFiveLocal
-public import Certificates.Certificate27261
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Misc.Perm.HS100.X3ClsGlue
+import Certificates.Kernel.Misc.Perm.HS100.X3Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYHsData
 
 public section
 
@@ -61,7 +64,7 @@ theorem X3Facts.card (f : X3Facts) :
   have hx : Rep 100 x3 ((hs100A * hs100U) * (hs100A * hs100U)) :=
     rep_compA (rep_compA ra ru) (rep_compA ra ru)
   rw [X3, permOfArr_eq_of_rep hx]
-  exact Certificates.card_centralizer_X3
+  exact CertificateChecks.KernelMisc.HS100.X3Cls.card_centralizer_AU2
 
 theorem X3Facts.card_P360 (f : X3Facts) :
     Nat.card ↥(hs100P ⊓ centralizer ({X3} : Set (Equiv.Perm (Fin 100)))) = 360 := by
@@ -70,7 +73,7 @@ theorem X3Facts.card_P360 (f : X3Facts) :
   have hx : Rep 100 x3 ((hs100A * hs100U) * (hs100A * hs100U)) :=
     rep_compA (rep_compA ra ru) (rep_compA ra ru)
   rw [X3, permOfArr_eq_of_rep hx]
-  exact Certificates.card_centralizer_X3P
+  exact CertificateChecks.KernelMisc.HS100.X3Cls.card_centralizer_AU2P
 
 section Conj
 
@@ -108,23 +111,23 @@ theorem exists_conj_hs100R_three {a b : ↥hs100R} (ha : orderOf a = 3) (hb : or
 
 theorem card_centralizer_hs100R_three {x : ↥hs100R}
     (hx : orderOf x = 3) : Nat.card ↥(centralizer ({x} : Set ↥hs100R)) = 720 := by
-  have f := x3Facts_of_check Certificates.certificate27261
+  have f := x3Facts_of_check CertificateChecks.KernelMisc.HS100.X3.x3OK_true
   set x₀ : ↥hs100R := ⟨X3, f.mem⟩ with hx₀
   have hx₀ord : orderOf x₀ = 3 := (Subgroup.orderOf_coe x₀).symm.trans f.order
   obtain ⟨c, hc⟩ := exists_conj_hs100R_three hx₀ord hx
-  rw [← hc, card_centralizer_conj, card_centralizer_subtype]
+  rw [← hc, natCard_centralizer_conj, card_centralizer_subgroup]
   exact f.card
 
 theorem card_centralizer_hs100P_three {x : Equiv.Perm (Fin 100)} (hxP : x ∈ hs100P)
     (hx : orderOf x = 3) : Nat.card ↥(hs100P ⊓ centralizer ({x} : Set (Equiv.Perm (Fin 100)))) =
       360 := by
-  have f := x3Facts_of_check Certificates.certificate27261
+  have f := x3Facts_of_check CertificateChecks.KernelMisc.HS100.X3.x3OK_true
   have hL : IsSporadic ↥hs100P .HS := ⟨hs100Equiv.symm⟩
   have hXP := mem_hs100P_of_order_three f.mem f.order
   obtain ⟨l, hl, hlx⟩ := Zassenhaus.hs_three_conj hL hXP hxP f.order hx
   have hc : (⟨l, hl⟩ : ↥hs100P) * ⟨X3, hXP⟩ * (⟨l, hl⟩ : ↥hs100P)⁻¹ = ⟨x, hxP⟩ := Subtype.ext hlx
-  rw [← card_centralizer_subtype hs100P ⟨x, hxP⟩, ← hc, card_centralizer_conj,
-    card_centralizer_subtype]
+  rw [← card_centralizer_subgroup hs100P ⟨x, hxP⟩, ← hc, natCard_centralizer_conj,
+    card_centralizer_subgroup]
   exact f.card_P360
 
 end Conj

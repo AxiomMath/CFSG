@@ -19,7 +19,7 @@ section Transfer
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem ggForkLatticeLabel_of_split {p : ℕ} {lab : LargeEvenLabel}
+public theorem ggForkLatticeLabel_of_split {p : ℕ} {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (hp5 : 5 ≤ p) (hs : LargeEvenSplit p lab) :
     GGForkLatticeLabel p lab := by
   have hprod : (2 ^ lab.n - 1) * (2 ^ lab.n + 1) = 4 ^ lab.n - 1 := by

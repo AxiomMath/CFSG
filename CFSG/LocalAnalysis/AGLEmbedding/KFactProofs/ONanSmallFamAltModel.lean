@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -86,62 +87,6 @@ theorem sign_altDg (l m : (ZMod p)ˣ) :
   rw [altDg, Perm.sign_prodCongrLeft, Fin.prod_univ_two]
   simp
 
-theorem sign_mulLeft₀_of_orderOf' (hp2 : p ≠ 2) {g : ZMod p}
-    (hg : orderOf g = p - 1) (hg0 : g ≠ 0) : Perm.sign (Equiv.mulLeft₀ g hg0) = -1 := by
-  have hp : p.Prime := Fact.out
-  have hp3 : 3 ≤ p := by have := hp.two_le; omega
-  have hg1 : g ≠ 1 := by
-    intro h1
-    rw [h1, orderOf_one] at hg
-    omega
-  set f := Equiv.mulLeft₀ g hg0 with hf
-  have hfapp : ∀ y, f y = g * y := fun y => rfl
-  have hsupp : f.support = Finset.univ.erase 0 := by
-    ext y
-    rw [Perm.mem_support, hfapp]
-    simp only [Finset.mem_erase, Finset.mem_univ, and_true]
-    constructor
-    · intro hy h0
-      apply hy
-      rw [h0, mul_zero]
-    · intro hy h
-      have : (g - 1) * y = 0 := by rw [sub_mul, h, one_mul, sub_self]
-      rcases mul_eq_zero.mp this with h' | h'
-      · exact hg1 (sub_eq_zero.mp h')
-      · exact hy h'
-  have hpow : ∀ n : ℕ, (f ^ n) 1 = g ^ n := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ', Perm.mul_apply, ih, hfapp, pow_succ']
-  have hcyc : f.IsCycle := by
-    refine ⟨1, ?_, fun y hy => ?_⟩
-    · rw [hfapp, mul_one]
-      exact hg1
-    · have hy0 : y ≠ 0 := by
-        intro h0
-        apply hy
-        rw [hfapp, h0, mul_zero]
-      let u : (ZMod p)ˣ := Units.mk0 g hg0
-      have hu : orderOf u = p - 1 := by rw [← hg, ← orderOf_units]; rfl
-      have hcard : Nat.card (Subgroup.zpowers u) = Nat.card (ZMod p)ˣ := by
-        rw [Nat.card_zpowers, hu, Nat.card_eq_fintype_card, ZMod.card_units]
-      have htop : Subgroup.zpowers u = ⊤ := Subgroup.eq_top_of_card_eq _ hcard
-      have hmem : Units.mk0 y hy0 ∈ Subgroup.zpowers u := by rw [htop]; exact Subgroup.mem_top _
-      rw [← mem_powers_iff_mem_zpowers] at hmem
-      obtain ⟨n, hn⟩ := hmem
-      refine ⟨n, ?_⟩
-      rw [zpow_natCast, hpow]
-      have := congrArg Units.val hn
-      simpa [u] using this
-  rw [hcyc.sign, hsupp, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
-    ZMod.card]
-  have hodd : Odd p := hp.eq_two_or_odd'.resolve_left hp2
-  obtain ⟨k, hk⟩ := hodd
-  have : p - 1 = 2 * k := by omega
-  rw [this, pow_mul]
-  simp
-
 
 theorem exists_sign_altMulPerm_eq_neg_one (hp2 : p ≠ 2) :
     ∃ g : (ZMod p)ˣ, Perm.sign (altMulPerm g) = -1 := by
@@ -149,7 +94,7 @@ theorem exists_sign_altMulPerm_eq_neg_one (hp2 : p ≠ 2) :
   have hord : orderOf g = p - 1 := by
     rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, Nat.card_zmod]
   refine ⟨g, ?_⟩
-  have := sign_mulLeft₀_of_orderOf' hp2 (g := (g : ZMod p)) (by rw [orderOf_units, hord]) g.ne_zero
+  have := sign_mulLeft₀_of_orderOf hp2 (g := (g : ZMod p)) (by rw [orderOf_units, hord]) g.ne_zero
   have h2 : altMulPerm g = Equiv.mulLeft₀ (g : ZMod p) g.ne_zero := Equiv.ext fun x => rfl
   rw [h2]
   exact this

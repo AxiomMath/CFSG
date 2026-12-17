@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Nu
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 import CFSG.GH74.GLS.Stage2.Local.Lemma23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,66 +19,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 section Commute
 
 variable {Q : Type*} [Group Q]
-
-private theorem exists_mul_of_mem_sup_of_forall_commute {A B : Subgroup Q}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : Q} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
-  have hAN : A ≤ Subgroup.normalizer (B : Set Q) := fun a ha =>
-    Subgroup.centralizer_le_normalizer (B : Set Q)
-      (Subgroup.mem_centralizer_iff.mpr fun b hb => (h a ha b hb).symm)
-  have hg' : g ∈ (↑(A ⊔ B) : Set Q) := hg
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hAN] at hg'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hg'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-private theorem card_sup_mul_card_inf_of_forall_commute [Finite Q] {A B : Subgroup Q}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  let φ : ↥A × ↥B →* Q := A.subtype.noncommCoprod B.subtype (fun a b => h a a.2 b b.2)
-  have hφ : ∀ (a : A) (b : B), φ (a, b) = (a : Q) * b := fun a b =>
-    MonoidHom.noncommCoprod_apply _ _ _ _
-  have hrange : φ.range = A ⊔ B := by
-    refine (MonoidHom.noncommCoprod_range A.subtype B.subtype _).trans ?_
-    rw [Subgroup.range_subtype, Subgroup.range_subtype]
-  have hker : Nat.card φ.ker = Nat.card ↥(A ⊓ B) := by
-    refine Nat.card_congr
-      { toFun := fun k => ⟨(k.1.1 : Q), k.1.1.2, by
-          have h1 : (k.1.1 : Q) * k.1.2 = 1 := by
-            have := k.2
-            rwa [MonoidHom.mem_ker, hφ] at this
-          have h2 : (k.1.1 : Q) = (k.1.2 : Q)⁻¹ := eq_inv_of_mul_eq_one_left h1
-          rw [h2]
-          exact B.inv_mem k.1.2.2⟩
-        invFun := fun g => ⟨(⟨g, g.2.1⟩, ⟨(g : Q)⁻¹, B.inv_mem g.2.2⟩), by
-          rw [MonoidHom.mem_ker, hφ]
-          exact mul_inv_cancel _⟩
-        left_inv := fun k => by
-          refine Subtype.ext (Prod.ext (Subtype.ext rfl) (Subtype.ext ?_))
-          have h1 : (k.1.1 : Q) * k.1.2 = 1 := by
-            have := k.2
-            rwa [MonoidHom.mem_ker, hφ] at this
-          exact inv_eq_of_mul_eq_one_right h1
-        right_inv := fun g => Subtype.ext rfl }
-  have h1 := Subgroup.card_ker_mul_card_range φ
-  rw [hrange, hker, Nat.card_prod] at h1
-  rw [mul_comm]
-  exact h1
-
-private theorem sup_le_normalizer_of_forall_commute {A B : Subgroup Q}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : A ⊔ B ≤ Subgroup.normalizer (A : Set Q) := by
-  refine sup_le Subgroup.le_normalizer ?_
-  intro b hb
-  apply Subgroup.centralizer_le_normalizer
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  exact h a ha b hb
-
-private theorem card_eq_of_hasSL2Model {K : Type} [Group K] {q : ℕ}
-    (hK : HasSL2Model K (fun r => r = q)) : Nat.card K = q * (q ^ 2 - 1) := by
-  obtain ⟨F, _, _, hFq, ⟨e⟩⟩ := hK
-  have hFq' : Nat.card F = q := hFq
-  rw [Nat.card_congr (e.trans (specialLinearGroupEquivStatedSL 2 F).symm).toEquiv,
-    CFSG.GorensteinWalter.sl2_card_formula F, hFq']
 
 private theorem two_le_relIndex_of_le_of_ne {X : Type*} [Group X] [Finite X] {H K : Subgroup X}
     (hHK : H ≤ K) (hne : H ≠ K) : 2 ≤ H.relIndex K := by
@@ -91,15 +36,15 @@ theorem isSylowOf_RC (hS : CFSG.ABGLocalTools.IsSylowOf 2 S (Cen z)) :
     CFSG.ABGLocalTools.IsSylowOf 2 (RC S z) (LC z) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN : ((LC z).subgroupOf (Cen z)).Normal := Stage1.Thm6.Prod.LC_normal z
-  exact hS.inf_of_le_normalizer (LC_le_Cen z)
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer (LC_le_Cen z)).mp hN)
+  exact hS.inf_of_le_normalizer (Stage1.Main.lc_le_cen z)
+    ((Subgroup.normal_subgroupOf_iff_le_normalizer (Stage1.Main.lc_le_cen z)).mp hN)
 
 theorem factorization_card_LC (z : G) :
     (Nat.card ↥(LC z)).factorization 2 = (Nat.card ↥(LBar z)).factorization 2 := by
   let H : Subgroup ↥(Cen z) := (LC z).subgroupOf (Cen z)
   let φ : ↥H →* CentralizerBar z := (toBar z).comp H.subtype
   have hH : Nat.card ↥H = Nat.card ↥(LC z) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (LC_le_Cen z)).toEquiv
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Stage1.Main.lc_le_cen z)).toEquiv
   have hrange : φ.range = LBar z := by
     show ((toBar z).comp H.subtype).range = LBar z
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
@@ -118,7 +63,7 @@ theorem factorization_card_LC (z : G) :
   have h3 : ¬ 2 ∣ Nat.card ↥φ.ker := by
     obtain ⟨k, hk⟩ := hker
     omega
-  rw [← h2, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  rw [← h2, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd h3, zero_add]
 
 theorem card_RC_eq_two_pow (hS : CFSG.ABGLocalTools.IsSylowOf 2 S (Cen z)) :
@@ -157,9 +102,9 @@ theorem LBar_le_normalizer {L₁ L₂ : Subgroup (CentralizerBar z)}
       LBar z ≤ normalizer (L₂ : Set (CentralizerBar z)) := by
   refine ⟨?_, ?_⟩
   · rw [← hprod.1]
-    exact sup_le_normalizer_of_forall_commute hprod.2.1
+    exact sup_le_normalizer_of_commute hprod.2.1
   · rw [← hprod.1, sup_comm]
-    exact sup_le_normalizer_of_forall_commute fun b hb a ha => (hprod.2.1 a ha b hb).symm
+    exact sup_le_normalizer_of_commute fun b hb a ha => (hprod.2.1 a ha b hb).symm
 
 omit [Finite G] in
 theorem mem_S1_of {s : G} (hsS : s ∈ S) (hs : s ∈ Cen z)
@@ -186,7 +131,7 @@ theorem toBar_mem_normalizer_of_mem_S1 {s : G} (hs : s ∈ S1 S z) (hsC : s ∈ 
 theorem RC_le_S1 {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
     (hp : Stage1Pair G z S q L₁ L₂) : RC S z ≤ S1 S z := by
   intro r hr
-  have hrC : r ∈ Cen z := LC_le_Cen z hr.2
+  have hrC : r ∈ Cen z := Stage1.Main.lc_le_cen z hr.2
   have hbar : toBar z ⟨r, hrC⟩ ∈ LBar z := ⟨⟨r, hrC⟩, hr.2, rfl⟩
   refine mem_S1_of hr.1 hrC fun K hK _ => ?_
   have hK' : K ∈ ({L₁, L₂} : Set (Subgroup (CentralizerBar z))) := by
@@ -210,7 +155,7 @@ theorem S1_ne_S {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
     exact this
   have hL₁ : L₁ ≤ LBar z := hp.prod.1 ▸ le_sup_left
   have hnorm := toBar_mem_normalizer_of_mem_S1 hsS1 hsC hK₁ hL₁
-  have := conjugate_eq_self_of_mem_normalizer hnorm
+  have := Quasithin.SteinbergBS.conjugate_of_mem_normalizer hnorm
   rw [hc1] at this
   exact hp.ne this.symm
 
@@ -236,7 +181,7 @@ theorem RC_ne_S1 {ε : Bool} {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
   have hπ : Function.Surjective π := by
     intro y
     obtain ⟨⟨y₀, hy₀⟩, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_forall_commute hp.pair.prod.2.1
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hp.pair.prod.2.1
       (hp.pair.prod.1 ▸ hYΛ hy₀)
     refine ⟨⟨a, ha⟩, ?_⟩
     show QuotientGroup.mk (⟨a, hL₁Y ha⟩ : ↥(L₁ ⊔ SBar (S1 S z) z)) = QuotientGroup.mk ⟨y₀, hy₀⟩

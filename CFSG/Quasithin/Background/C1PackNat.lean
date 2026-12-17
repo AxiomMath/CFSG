@@ -109,19 +109,11 @@ theorem exists_single_block {P S MP V : Subgroup G} (hV : IsElemAbelian 2 V)
   · rw [← hJL]
     exact autI_mono hV (B6.thompsonJ_le P)
 
-theorem fittingSubgroup_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.fittingSubgroup A).map e.toMonoidHom = CFSG.fittingSubgroup B :=
-  CFSG.WholeGroup.fittingSubgroup_map_mulEquiv e
-
-theorem generalizedFitting_eq_fittingSubgroup_of_isSolvable {A : Type*} [Group A]
-    [Group.IsSolvable A] : CFSG.generalizedFitting A = CFSG.fittingSubgroup A :=
-  CFSG.WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable
-
 theorem generalizedFitting_map_sl2 {A : Type*} [Group A] (ι : A ≃* SL2F2) :
     (CFSG.generalizedFitting A).map ι.toMonoidHom = commutator SL2F2 := by
   have : Group.IsSolvable A := Group.isSolvable_of_surjective (f := ι.symm.toMonoidHom) ι.symm.surjective
-  rw [generalizedFitting_eq_fittingSubgroup_of_isSolvable, fittingSubgroup_map_mulEquiv,
-    ← generalizedFitting_eq_fittingSubgroup_of_isSolvable, generalizedFitting_sl2]
+  rw [WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable, WholeGroup.fittingSubgroup_map_mulEquiv,
+    ← WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable, generalizedFitting_sl2]
 
 omit [Finite G] in
 theorem mem_fstarPre_iff {P V : Subgroup G} (hPN : P ≤ Subgroup.normalizer (V : Set G))
@@ -221,7 +213,7 @@ theorem isNatL2Section_fstarPre {P V : Subgroup G} (hV : IsElemAbelian 2 V)
       have hxV : ⁅v, k⁆ ∈ V := hW1V (Subgroup.commutator_mem_commutator hv hk)
       refine ⟨hxV, ?_⟩
       have hσ : (hP ⟨k, hKP hk⟩ : MulAut (IntMod V hV)) ∈ L := (hP ⟨k, hKP hk⟩).2
-      have h2 := (commV L).inv_mem (G6.mem_commV_of_mem hσ (IntMod.mk hV ⟨v, hv⟩))
+      have h2 := (commV L).inv_mem (AGLEmbeddingD2.GN.mem_commV_gen' hσ (IntMod.mk hV ⟨v, hv⟩))
       have heq : IntMod.mk hV ⟨⁅v, k⁆, hxV⟩ =
           ((hP ⟨k, hKP hk⟩ : MulAut (IntMod V hV)) (IntMod.mk hV ⟨v, hv⟩) *
             (IntMod.mk hV ⟨v, hv⟩)⁻¹)⁻¹ := by
@@ -272,7 +264,7 @@ theorem isNatL2Section_fstarPre {P V : Subgroup G} (hV : IsElemAbelian 2 V)
         (α k : Matrix (Fin 2) (Fin 2) (ZMod 2)) *ᵥ Multiplicative.toAdd (β u) := by
     intro k u v hv
     have hu : ((hP ⟨k, hKP k.2⟩ : ↥L) : MulAut (IntMod V hV)) (incl u : IntMod V hV) ∈ commV L :=
-      G6.apply_mem_commV (hnormL _) (incl u).2
+      commV_apply_mem_of_normalizes (hnormL _) (incl u).2
     have hv' : incl v = ⟨((hP ⟨k, hKP k.2⟩ : ↥L) : MulAut (IntMod V hV)) (incl u : IntMod V hV), hu⟩ := by
       apply Subtype.ext
       apply IntMod.val_injective
@@ -289,7 +281,7 @@ theorem isNatL2Section_fstarPre {P V : Subgroup G} (hV : IsElemAbelian 2 V)
     obtain ⟨y, hy⟩ := sl2_exists_sub_eq s hs3 hs1 (Multiplicative.toAdd x)
     set u₀ : ↥(commV L) := φ.symm (Multiplicative.ofAdd y) with hu₀
     have hu : ((hP ⟨k₀, hKP k₀.2⟩ : ↥L) : MulAut (IntMod V hV)) (u₀ : IntMod V hV) ∈ commV L :=
-      G6.apply_mem_commV (hnormL _) u₀.2
+      commV_apply_mem_of_normalizes (hnormL _) u₀.2
     have hu₀V : (u₀ : IntMod V hV).val ∈ V := (u₀ : IntMod V hV).val_mem
     have hw : ⁅(k₀ : G), (u₀ : IntMod V hV).val⁆ ∈ ⁅V, fstarPre P V⁆ := by
       have := Subgroup.commutator_mem_commutator k₀.2 hu₀V
@@ -362,7 +354,7 @@ theorem isNatL2Section_fstarPre {P V : Subgroup G} (hV : IsElemAbelian 2 V)
       commutator_sl2_eq]
     exact mem_sl2A3.2 (sl2_sq_pow_three _)
   · intro K J hKf hJP hK hJ hcomm
-    obtain ⟨k, hkK, hkC⟩ := IsConcreteLE.not_le_iff_exists.1 hK
+    obtain ⟨k, hkK, hkC⟩ := not_le_iff_exists_mem_notMem.1 hK
     obtain ⟨a, haJ, ha2, haC⟩ := hJ
     have hkP : k ∈ P := hKP (hKf hkK)
     have haP : a ∈ P := hJP haJ

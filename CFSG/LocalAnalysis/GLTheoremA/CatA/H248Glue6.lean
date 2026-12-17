@@ -9,16 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H248
 open CFSG.Open
 open scoped commutatorElement
 
-theorem commutator_eq_top_of_surjective {E F : Type} [Group E] [Group F] (f : E →* F)
-    (hf : Function.Surjective f) (hE : commutator E = ⊤) : commutator F = ⊤ := by
-  have htop : Subgroup.map f (⊤ : Subgroup E) = ⊤ := by
-    rw [← MonoidHom.range_eq_map, MonoidHom.range_eq_top.mpr hf]
-  have h : Subgroup.map f (commutator E) = commutator F := by
-    rw [commutator_def E, commutator_def F]
-    rw [Subgroup.map_commutator ⊤ ⊤ f, htop]
-  rw [hE, htop] at h
-  exact h.symm
-
 theorem exists_elemAbelian_mulAut_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T) {p : ℕ}
     (A : Subgroup (MulAut S)) (hA : CFSG.Open.IsElemAbelian p A) :
     ∃ A' : Subgroup (MulAut T), CFSG.Open.IsElemAbelian p A' ∧ Nat.card A' = Nat.card A := by

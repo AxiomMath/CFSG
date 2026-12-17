@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage4.T6Borel
 public import CFSG.GH74.Generic.S1.SL2Facts
 public import CFSG.GH74.GLS.Stage4.T6Grp
 public import CFSG.GH74.KGroups.L3EpsOuterLin
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -54,8 +55,8 @@ theorem p47_not_two_pow_dvd {r : ℕ} (hr : Odd r) (hr3 : 3 ≤ r) :
     (Nat.Prime.factorization_pos_of_dvd Nat.prime_two hb hb2)
   have hfac : (r * (r ^ 2 - 1)).factorization 2 =
       (r - 1).factorization 2 + (r + 1).factorization 2 := by
-    rw [hab, Nat.factorization_mul hr0 (Nat.mul_ne_zero ha hb), Finsupp.add_apply,
-      Nat.factorization_mul ha hb, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hr2,
+    rw [hab, Nat.factorization_mul hr0 (Nat.mul_ne_zero ha hb), add_apply,
+      Nat.factorization_mul ha hb, add_apply, Nat.factorization_eq_zero_of_not_dvd hr2,
       zero_add]
   rw [hfac] at hd
   have hcop : Nat.Coprime (2 ^ ((r - 1).factorization 2 + (r + 1).factorization 2)) r :=
@@ -87,7 +88,7 @@ theorem p47_factorization_card_sl2 {F : Type} [Field F] [Finite F] {p n : ℕ} (
       omega
     have : 4 ≤ (p ^ n) ^ 2 := by nlinarith
     omega
-  rw [Nat.factorization_mul h0 hne, Finsupp.add_apply, hp.factorization_pow,
+  rw [Nat.factorization_mul h0 hne, add_apply, hp.factorization_pow,
     Nat.factorization_eq_zero_of_not_dvd hpd]
   simp
 
@@ -153,17 +154,6 @@ theorem not_sylow2_le_normalizer_C43b {p : ℕ} {X : Subgroup A} (hp : p.Prime) 
   intro hQN
   exact p47_core φ hp2 hn hFq S T (p47_le_normalizer_of_map hS hT hQN)
 
-theorem p47_factorization_120_two : (120 : ℕ).factorization 2 = 3 := by
-  rw [show (120 : ℕ) = 2 ^ 3 * 15 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.prime_two.factorization_pow,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
-theorem p47_factorization_120_three : (120 : ℕ).factorization 3 = 1 := by
-  rw [show (120 : ℕ) = 3 * 40 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.prime_three.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem not_sylow2_le_normalizer_C43e {X : Subgroup A} (hX : C43e X) {Q : Subgroup A}
     (hQ : CFSG.ABGLocalTools.IsSylowOf 2 Q (ncl X)) : ¬ Q ≤ normalizer (X : Set A) := by
   classical
@@ -186,7 +176,7 @@ theorem not_sylow2_le_normalizer_C43e {X : Subgroup A} (hX : C43e X) {Q : Subgro
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXK).toEquiv]
     exact hcard
   have hTcard : Nat.card (T : Subgroup ↥(ncl X)) = 8 := by
-    rw [Sylow.card_eq_multiplicity T, hK, p47_factorization_120_two]
+    rw [Sylow.card_eq_multiplicity T, hK, factorization_two_one_twenty]
     norm_num
   have hTindex : (T : Subgroup ↥(ncl X)).index = 15 := by
     have h1 := Subgroup.card_mul_index (T : Subgroup ↥(ncl X))
@@ -194,7 +184,7 @@ theorem not_sylow2_le_normalizer_C43e {X : Subgroup A} (hX : C43e X) {Q : Subgro
     omega
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let PX : Sylow 3 ↥(ncl X) :=
-    Sylow.ofCard X' (by rw [hK, p47_factorization_120_three, hX'card]; norm_num)
+    Sylow.ofCard X' (by rw [hK, factorization_three_120, hX'card]; norm_num)
   have h1 := card_sylow_modEq_one 3 ↥(ncl X)
   rw [PX.card_eq_index_normalizer] at h1
   have h2 : (normalizer (X' : Set ↥(ncl X))).index ∣ (T : Subgroup ↥(ncl X)).index :=

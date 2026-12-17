@@ -17,13 +17,6 @@ open CFSG.RankThree.PartTwo.Sec19 (starIm IsList194 IsSmall194 IsTripleA6 IsProp
 
 variable {G : Type} [Group G] [Finite G] {A M N L K : Subgroup G} {c : G}
 
-private theorem parab_isSylowTwoOf_top (X : Type) [Group X] [Finite X] (T : Sylow 2 X) :
-    CFSG.QuasithinUnique.IsSylowTwoOf (T : Subgroup X) ⊤ := by
-  refine ⟨le_top, T.isPGroup, ?_⟩
-  change ¬ 2 ∣ (T : Subgroup X).relIndex ⊤
-  rw [Subgroup.relIndex_top_right]
-  exact Sylow.not_dvd_index T
-
 private theorem parab_normalizer_le_of_isSylowTwoOf {X : Type} [Group X] [Finite X]
     {T P : Subgroup X} (hT : CFSG.QuasithinUnique.IsSylowTwoOf T P)
     (hN : Subgroup.normalizer (T : Set X) ≤ P) :

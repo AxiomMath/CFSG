@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecKGBCa
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecB.C10KG
 
 variable {Y Y' P : Type*} [Group Y] [Group Y'] [Group P]
-
-theorem ker_comp_mulEquiv (φ : Y →* Y') (c : Y' ≃* P) :
-    (c.toMonoidHom.comp φ).ker = φ.ker := by
-  ext y
-  simp [MonoidHom.mem_ker]
 
 theorem isPGroup_commutator_of_mulEquiv (φ : Y →* Y') (e : Y' ≃* P) (S' : Subgroup Y')
     (h : IsPGroup 2 ↥⁅(Subgroup.normalizer ((S'.map e.toMonoidHom : Subgroup P) : Set P)).comap
@@ -38,7 +34,7 @@ theorem isPGroup_commutator_of_weyl_data [Finite Y] [Finite Y'] (φ : Y →* Y')
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y' U Q
   set d : Y' ≃* Y' := MulAut.conj g with hd
   set φ' : Y →* Y' := d.symm.toMonoidHom.comp φ with hφ'
-  have hker : φ'.ker = φ.ker := ker_comp_mulEquiv φ d.symm
+  have hker : φ'.ker = φ.ker := EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv φ d.symm
   have hφ's : Function.Surjective φ' := d.symm.surjective.comp hφ
   have hQ : (Q : Subgroup Y') = (U : Subgroup Y').map d.toMonoidHom := by
     rw [← hg]

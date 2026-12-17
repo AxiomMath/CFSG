@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.McLCls.Glue5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -204,7 +205,7 @@ theorem cent_fact : ∀ g ∈ mclP, (∀ w ∈ F.W, g * w = w * g) → g ∈ F.W
     obtain ⟨x, hx⟩ := hσ
     exact ⟨x, Subtype.ext hx⟩
   have hN' := hCs.map rhoA hsurj
-  have := CFSG.Quasithin.KGC31.A7.alt7_simple
+  have := CFSG.alt7_simple
   have hgCs : (⟨g, hgM⟩ : ↥F.M) ∈ Cs := by
     rw [Subgroup.mem_subgroupOf, mem_centralizer_iff]
     intro w hw

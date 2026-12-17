@@ -30,13 +30,6 @@ theorem sl3_centralizer_Qv : ∀ g : SL(3, ZMod 2), (∀ b c : ZMod 2, g * tq b 
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreOf_le_pCoreOf_LT {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
-    pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ T) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans le_sup_left)
-    (sup_le (le_normalizer_pCoreOf 2 L) (hTL.trans (normalizer_le_normalizer_pCoreOf 2 L)))
-    (pCoreOf_isPGroup 2 L)
-
 namespace Ctx
 
 variable {T L V V₂ K : Subgroup G} {g a z b d x : G} {D : HatModelU (fsuU T V)}
@@ -89,7 +82,7 @@ theorem exists_coordZ (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V))
   have hψ₀ : ∀ w : Multiplicative (Fin 3 → F),
       Multiplicative.toAdd (ψ₀ w) = e ∘ Multiplicative.toAdd w := fun w => rfl
   have hPO : ∀ l : ↥L, (l : G) ∈ pCoreOf 2 (L ⊔ T) ↔ (l : G) ∈ pCoreOf 2 L := fun l =>
-    ⟨fun h => inf_pCoreOf_LT l.2 h, fun h => pCoreOf_le_pCoreOf_LT c.T_le_normL h⟩
+    ⟨fun h => inf_pCoreOf_LT l.2 h, fun h => pCoreOf_le_pCoreOf_sup_of_normalizer c.T_le_normL h⟩
   have hUL := c.U_le_L hyp
   refine ⟨Φ.comp D'.θ, D'.ψ.trans ψ₀, hΦsurj.comp D'.surj, fun l => ?_, fun l v => ?_,
     fun v => ?_, fun u hu => ?_, fun q hq => ?_⟩
@@ -103,7 +96,7 @@ theorem exists_coordZ (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V))
   · have h1 := D'.equiv l v
     rw [natAct3_apply] at h1
     have he : conjAct V ⟨l, D'.hnorm l.2⟩ v = ⟨(l : G) * v * (l : G)⁻¹, c.conj_mem_V l.2 v.2⟩ :=
-      Subtype.ext (conjAct_coe_apply V _ _)
+      Subtype.ext (AutOn.coe_conjAct_apply V _ _)
     rw [he] at h1
     rw [MulEquiv.trans_apply, MulEquiv.trans_apply, hψ₀, hψ₀, h1, toAdd_ofAdd, MonoidHom.comp_apply]
     exact (hΦsmul _ _).symm

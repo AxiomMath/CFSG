@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscC25V1
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Out
 public import CFSG.ClassicalInvolution.Asc77.AscT7U1
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -105,7 +106,7 @@ theorem not_mem_lam {a : G} (haS : a ∈ (S : Subgroup G)) (hF' : IsFAut R' a) :
     h.mem_N_of_conj_R' haS (mem_normalizer_iff_conjSub_eq.mp hF'.1)
   have hPN : R ⊔ R' ≤ T7F2.Nsub S R := sup_le h.R_le_N h.R'_le_N
   rcases (mem_lam_iff' h).mp ha with hP | hP
-  · obtain ⟨r, hr, r', hr', hrr'⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute h.hcomm hP
+  · obtain ⟨r, hr, r', hr', hrr'⟩ := exists_mul_of_mem_sup_of_comm h.hcomm hP
     have hc : Commute r r' := h.hcomm r hr r' hr'
     have hcen : ∀ x ∈ R', r⁻¹ * x = x * r⁻¹ := fun x hx =>
       ((show Commute r x from h.hcomm r hr x hx).inv_left).eq

@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.J1.Simple
 public import Certificates.Certificate310101
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -53,7 +55,7 @@ theorem rep_conj (w : List ℤ) :
 
 theorem tabEq_iff {n : ℕ} {P Q : Table} : tabEq n P Q = true ↔ ∀ i < n, ap P i = ap Q i := by
   unfold tabEq
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   constructor
   · intro h i hi
     have := h i (Nat.zero_le _) hi
@@ -78,10 +80,6 @@ theorem ne_of_tabEq_false {g h : J} {P Q : Table} (hP : Rep 1540 P g) (hQ : Rep 
   rw [e] at this
   exact absurd this (by decide)
 
-theorem map_getElem! {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {p : ℕ}
-    (hp : p < a.size) : (a.map f)[p]! = f a[p]! := by
-  rw [getElem!_pos _ p (by simpa using hp), Array.getElem_map, getElem!_pos a p hp]
-
 abbrev tw : Array (List ℤ) := parseWords (tWordsStr ())
 
 abbrev nw : Array (List ℤ) := parseWords (nWordsStr ())
@@ -93,8 +91,6 @@ abbrev nw : Array (List ℤ) := parseWords (nWordsStr ())
 @[expose] noncomputable def vg (i : ℕ) : J := wordG genG nw[i]!
 
 @[expose] noncomputable def fg : J := vg (fIdx ())
-
-theorem false_of_not {b : Bool} (h : (!b) = true) : b = false := by simpa using h
 
 theorem false_of_not_and {b c : Bool} (h : (!b && !c) = true) : b = false ∧ c = false := by
   simpa using h
@@ -114,22 +110,22 @@ theorem sylow_parts :
   have rep_x : ∀ p, p < 2926 →
       Rep 1540 ((tw.map (conjT 1540 (genTables orb) (genTables orb 2)))[p]!) (xg p) := by
     intro p hp
-    rw [map_getElem! _ _ (by omega)]
+    rw [getElem!_map_of_lt _ _ (by omega)]
     exact rep_conj _
   have rep_x2 : ∀ p, p < 2926 →
       Rep 1540 ((Array.map (fun t => compT 1540 t t)
         (tw.map (conjT 1540 (genTables orb) (genTables orb 2))))[p]!) (xg p * xg p) := by
     intro p hp
-    rw [map_getElem! _ _ (by simpa using (by omega : p < tw.size))]
+    rw [getElem!_map_of_lt _ _ (by simpa using (by omega : p < tw.size))]
     exact Rep.compT (rep_x p hp) (rep_x p hp)
   have rep_v : ∀ i, i < 60 → Rep 1540 ((nw.map (wordT 1540 (genTables orb)))[i]!) (vg i) := by
     intro i hi
-    rw [map_getElem! _ _ (by omega)]
+    rw [getElem!_map_of_lt _ _ (by omega)]
     exact rep_word _
   have rep_vi : ∀ i, i < 60 →
       Rep 1540 ((nw.map fun w => wordT 1540 (genTables orb) (invWord w))[i]!) (vg i)⁻¹ := by
     intro i hi
-    rw [map_getElem! _ _ (by omega)]
+    rw [getElem!_map_of_lt _ _ (by omega)]
     have := rep_word (invWord nw[i]!)
     rw [wordG_invWord] at this
     exact this
@@ -147,13 +143,13 @@ theorem sylow_parts :
   · have : tw[0]! = [] := h0
     simp [tg, this, wordG]
   · intro p q hpq hq
-    have h5' := (allIn_eq_true.1 h5) p (Nat.zero_le _) (by omega)
-    have h5'' := (allIn_eq_true.1 h5') q (by omega) hq
+    have h5' := (KS.PK.mth_allIn_iff.1 h5) p (Nat.zero_le _) (by omega)
+    have h5'' := (KS.PK.mth_allIn_iff.1 h5') q (by omega) hq
     obtain ⟨e1, e2⟩ := false_of_not_and h5''
     exact ⟨ne_of_tabEq_false (rep_x p (by omega)) (rep_x q hq) e1,
       ne_of_tabEq_false (rep_x p (by omega)) (rep_x2 q hq) e2⟩
   · intro i hi
-    have h6' := (allIn_eq_true.1 h6) i (Nat.zero_le _) hi
+    have h6' := (KS.PK.mth_allIn_iff.1 h6) i (Nat.zero_le _) hi
     have rc := Rep.compT (rep_v i hi) (Rep.compT rep_b (rep_vi i hi))
     rw [Bool.or_eq_true] at h6'
     rcases h6' with e | e
@@ -162,21 +158,21 @@ theorem sylow_parts :
     · right
       simpa [mul_assoc] using eq_of_tabEq rc hb2 e
   · intro i j hij hj
-    have h7' := (allIn_eq_true.1 h7) i (Nat.zero_le _) (by omega)
-    have h7'' := (allIn_eq_true.1 h7') j (by omega) hj
-    exact ne_of_tabEq_false (rep_v i (by omega)) (rep_v j hj) (false_of_not h7'')
+    have h7' := (KS.PK.mth_allIn_iff.1 h7) i (Nat.zero_le _) (by omega)
+    have h7'' := (KS.PK.mth_allIn_iff.1 h7') j (by omega) hj
+    exact ne_of_tabEq_false (rep_v i (by omega)) (rep_v j hj) (Bool.eq_false_of_not_eq_true' h7'')
   · have e := tabEq_iff.1 h8
     have rp := Rep.powT (by norm_num : 1540 < 2 ^ 32) rep_f 5
     exact eq_of_tabEq rp (Rep.idT (by norm_num)) h8
-  · exact ne_of_tabEq_false rep_f (Rep.idT (by norm_num)) (false_of_not h9)
+  · exact ne_of_tabEq_false rep_f (Rep.idT (by norm_num)) (Bool.eq_false_of_not_eq_true' h9)
   · intro p hp hp'
-    have h10' := (allIn_eq_true.1 h10) p hp hp'
+    have h10' := (KS.PK.mth_allIn_iff.1 h10) p hp hp'
     obtain ⟨e1, e2⟩ := false_of_not_and h10'
     have rc := Rep.compT rep_f (Rep.compT (rep_x p hp') rep_fi)
     refine ⟨ne_of_tabEq_false (by simpa [mul_assoc] using rc) (rep_x p hp') e1,
       ne_of_tabEq_false (by simpa [mul_assoc] using rc) (rep_x2 p hp') e2⟩
   · intro p hp hp'
-    have h11' := (allIn_eq_true.1 h11) p hp hp'
+    have h11' := (KS.PK.mth_allIn_iff.1 h11) p hp hp'
     obtain ⟨e1, e2⟩ := false_of_not_and h11'
     have rc := Rep.compT rep_b (Rep.compT (rep_x p hp') hb2)
     rw [← hbinv] at rc

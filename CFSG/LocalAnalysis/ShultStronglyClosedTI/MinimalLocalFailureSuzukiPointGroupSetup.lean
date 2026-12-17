@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureChainI
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelInterface
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairLinearOrSuzuki
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiLayerKernelBasic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -16,12 +17,6 @@ open CFSG.Blueprint CFSG.LieType.Ree CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ShultStronglyClosedTI.ProperPairModel
 
 variable {G : Type} [Group G]
-
-theorem mem_rightConjugate_iff' (A : Subgroup G) (g x : G) :
-    x ∈ rightConjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  change x ∈ A.map (MulAut.conj g⁻¹).toMonoidHom ↔ _
-  rw [Subgroup.mem_map_equiv]
-  simp only [MulAut.conj_symm_apply, inv_inv]
 
 theorem proper_pair_suzuki_data
     [Finite G]
@@ -184,11 +179,11 @@ theorem map_flip_point_sylow_eq
     Suzuki_model_opposite_root_interface hm hk
   have hV : (suzukiU m k).map (MulAut.conj (suzukiWElt m k)).toMonoidHom =
       (suzukiU m k).map (MulAut.conj (ψ ⟨t, htK⟩)⁻¹).toMonoidHom := by
-    rw [← hPU, hPW, ← hφ0, ← hψt, hφ, hφi, coe_smul_sylow']
+    rw [← hPU, hPW, ← hφ0, ← hψt, hφ, hφi, Glauberman.sylow_smul_subgroup_eq_map_conj]
   rw [hV]
   ext g
   obtain ⟨y, rfl⟩ := ψ.surjective g
-  rw [mem_map_subgroupOf_iff, mem_rightConjugate_iff', Subgroup.mem_map_equiv,
+  rw [mem_map_subgroupOf_iff, ProperTwoGeneratedCore.Assembly.mem_rightConjugate_iff_conj_mem, Subgroup.mem_map_equiv,
     MulAut.conj_symm_apply, inv_inv, ← map_inv, ← map_mul, ← map_mul, ← hTU,
     mem_map_subgroupOf_iff]
   rfl

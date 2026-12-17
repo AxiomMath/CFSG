@@ -42,7 +42,7 @@ theorem stmtFaithfulExtraspecialRank : StmtFaithfulExtraspecialRank := by
     CFSG.SectionRank.Ccomm.nonabelian_prime_cube_central_structure (S := X) hXcard hXnc
   have hZc : Nat.card (commutator X) = p := by rw [hcomm]; exact hZcard
   have hφ : ∃ z ∈ commutator X, φX z ≠ 1 := by
-    obtain ⟨x, hxXX, hx⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+    obtain ⟨x, hxXX, hx⟩ := not_le_iff_exists_mem_notMem.mp hnc
     rw [← hmapc] at hxXX
     obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hxXX
     refine ⟨z, hz, fun h1 => hx ?_⟩

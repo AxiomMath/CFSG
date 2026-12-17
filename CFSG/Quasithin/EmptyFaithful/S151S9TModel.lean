@@ -102,17 +102,6 @@ theorem eq_of_mem_centerOf_of_orderOf_two {S₀ : Subgroup Γ} {z₀ w : Γ} (hz
     exact absurd rfl hw1
   · rw [h, zpow_one]
 
-theorem conj_mem_centerOf_of_mem_normalizer {S₀ : Subgroup Γ} {p w : Γ}
-    (hp : p ∈ Subgroup.normalizer (S₀ : Set Γ)) (hw : w ∈ centerOf S₀) :
-    p * w * p⁻¹ ∈ centerOf S₀ := by
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hp w).mp hw.1, Subgroup.mem_centralizer_iff.mpr ?_⟩
-  intro s hs
-  have hs' : p⁻¹ * s * p ∈ S₀ := (Subgroup.mem_normalizer_iff''.mp hp s).mp hs
-  have key := Subgroup.mem_centralizer_iff.mp hw.2 _ hs'
-  calc s * (p * w * p⁻¹) = p * ((p⁻¹ * s * p) * w) * p⁻¹ := by group
-    _ = p * (w * (p⁻¹ * s * p)) * p⁻¹ := by rw [key]
-    _ = p * w * p⁻¹ * s := by group
-
 theorem le_centralizer_of_le_normalizer_of_centerOf_eq {S₀ P₀ : Subgroup Γ} {z₀ : Γ}
     (hz₀ : orderOf z₀ = 2) (hc : centerOf S₀ = Subgroup.zpowers z₀)
     (hN : P₀ ≤ Subgroup.normalizer (S₀ : Set Γ)) :
@@ -120,7 +109,7 @@ theorem le_centralizer_of_le_normalizer_of_centerOf_eq {S₀ P₀ : Subgroup Γ}
   intro p hp
   have hz : z₀ ∈ centerOf S₀ := hc ▸ Subgroup.mem_zpowers z₀
   have hz1 : z₀ ≠ 1 := fun h => by simp [h] at hz₀
-  have h1 := conj_mem_centerOf_of_mem_normalizer (hN hp) hz
+  have h1 := F112R.St84.u4q_conj_mem_centerOf (hN hp) hz
   have h2 : p * z₀ * p⁻¹ ≠ 1 := fun h => hz1 (by simpa using h)
   have h3 := eq_of_mem_centerOf_of_orderOf_two hz₀ hc h1 h2
   refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_

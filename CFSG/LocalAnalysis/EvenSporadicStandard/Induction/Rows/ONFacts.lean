@@ -43,7 +43,7 @@ theorem on_perfect_le {G : Type} [Group G] [Finite G] {L K : Subgroup G} {u : G}
         ((P.subgroupOf L).map Ψ).subgroupOf onM := isPerfect_iff.mp hP₁
     rw [← h1]
     exact (Subgroup.commutator_mono le_top le_top).trans
-      (CFSG.Sporadic.SuzOddCore.commutator_le_of_index_two hEi)
+      (Sporadic.FischerOddCore.commutator_le_of_index_two' hEi)
   intro x hx
   have h2 : Ψ ⟨x, hPL hx⟩ ∈ onL := by
     have hmem : (⟨Ψ ⟨x, hPL hx⟩, hPM ⟨⟨x, hPL hx⟩, Subgroup.mem_subgroupOf.2 hx, rfl⟩⟩ : ↥onM) ∈

@@ -1,8 +1,14 @@
 module
 
-public import CFSG.Sporadic.SuzRecog.LocalRFusionCert
 public import CFSG.Sporadic.SuzRecog.Cover
 public import CFSG.Sporadic.HN.Local.ClassCount
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Fintype.Perm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Sporadic.OddCore.SuzRFF
+public import Certificates.Certificate15096
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -22,29 +28,29 @@ theorem sizes_facts :
     (∀ k < 10, (cTab k).size = 1782) ∧ (∀ i < 4, (lambdaTab i).size = 1782) ∧
       (∀ j < 13, (sylowGenTab j).size = 1782) ∧ (qProds[4]!).size = 1782 ∧
       (qProds[8]!).size = 1782 := by
-  have h := fusionSizes_check
-  simp only [sizesCheck, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at h
+  have h := CertificateChecks.KernelSpor.SuzRF.sizes_true
+  simp only [sizesCheck, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
 
 theorem gen_facts {k : ℕ} (hk : k < 10) :
     (∀ a ∈ cBackWords.getD k [], a < 2) ∧ orbWord (cBackWords.getD k []) = cTab k := by
-  have h := fusionGen_check
-  simp only [genCheck, allBelow_eq_true, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
+  have h := CertificateChecks.KernelSpor.SuzRF.gen_true
+  simp only [genCheck, KS.BfsReplay.allBelow_iff, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     decide_eq_true_eq] at h
   exact h k hk
 
 theorem orbit_facts {i : ℕ} (hi : i < 4) :
     orbitOK 1782 orbGens orbInvs (lambdaTab i) (lambdaOrbit2 i) = true ∧
       (lambdaOrbit2 i).tabs.size = lambdaSizes[i]! := by
-  have h := fusionOrbits_check
-  simp only [orbits2Check, allBelow_eq_true, Bool.and_eq_true, beq_iff_eq] at h
+  have h := CertificateChecks.KernelSpor.SuzRF.orbits_true
+  simp only [orbits2Check, KS.BfsReplay.allBelow_iff, Bool.and_eq_true, beq_iff_eq] at h
   exact h i hi
 
 theorem sylow_facts :
     enumOK 1782 s1Gens s1Enum = true ∧ s1Enum.tabs.size = 8192 ∧
       coverOK 1782 s1Enum.tabs lambdaOrbitTabs2 = true := by
-  have h := fusionSylow_check
+  have h := CertificateChecks.KernelSpor.SuzRF.sylow_true
   simp only [sylow2Check, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨h1, h2, h3⟩
@@ -53,9 +59,9 @@ theorem v0_facts :
     s1V0.size = 512 ∧
       (∀ j < 512, pow4Tab s1V0[j]! = idTab 1782 ∨ pow4Tab s1V0[j]! = tTab) ∧
       ∃ j < 512, pow4Tab s1V0[j]! = tTab := by
-  have h := fusionV0_check
-  simp only [v02Check, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, allBelow_eq_true,
-    anyBelow_eq_true] at h
+  have h := CertificateChecks.KernelSpor.SuzRF.v0_true
+  simp only [v02Check, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff,
+    KS.MaxD2.anyBelow_iff] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨h1, h2, h3⟩
 
@@ -66,9 +72,9 @@ theorem reps_facts :
     comp 1782 qProds[4]! (lambdaTab 1) = comp 1782 (lambdaTab 1) qProds[4]! ∧
     comp 1782 qProds[8]! (lambdaTab 1) = comp 1782 (lambdaTab 1) qProds[8]! ∧
     comp 1782 (comp 1782 (comp 1782 qProds[4]! qProds[8]!) qProds[4]!) qProds[8]! = tTab := by
-  have h := fusionReps_check
+  have h := CertificateChecks.KernelSpor.SuzRF.reps_true
   simp only [repsCheck, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq, beq_eq_false_iff_ne,
-    allBelow_eq_true] at h
+    KS.BfsReplay.allBelow_iff] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨fun i hi => ⟨(h1 i hi).1.1, (h1 i hi).1.2, (h1 i hi).2⟩, h2, h3, h4, h5, h6⟩
 
@@ -79,7 +85,7 @@ theorem reps_facts :
 theorem fusionGens_size : fusionGens.size = 10 := Array.size_ofFn
 
 theorem fusionGens_get {k : ℕ} (hk : k < 10) : fusionGens[k]! = cTab k := by
-  rw [fusionGens, getElem!_ofFn' _ hk]
+  rw [fusionGens, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
 
 theorem closure_cGens : closure cGens = invE 1 := by
   refine le_antisymm ((closure_le _).mpr ?_) ?_
@@ -90,27 +96,22 @@ theorem closure_cGens : closure cGens = invE 1 := by
     obtain ⟨k, hk, hrep⟩ := gen_rep hg
     exact subset_closure ⟨k, hk, (rep_cPerm hk).unique hrep⟩
 
-theorem orbGens_size : orbGens.size = 2 := rfl
-
-theorem getElem!_pair_literal {α : Type*} [Inhabited α] (a b : α) :
-    (#[a, b] : Array α)[0]! = a ∧ (#[a, b] : Array α)[1]! = b := ⟨rfl, rfl⟩
-
 theorem orbGens_get {j : ℕ} (hj : j < 2) : orbGens[j]! = cTab (2 + 2 * j) := by
   interval_cases j
-  · exact (getElem!_pair_literal _ _).1
-  · exact (getElem!_pair_literal _ _).2
+  · exact (getElem!_pair _ _).1
+  · exact (getElem!_pair _ _).2
 
 theorem tabRep_cPerm {k : ℕ} (hk : k < 10) : TabRep (cTab k) (cPerm k) :=
   ⟨sizes_facts.1 k hk, rep_cPerm hk⟩
 
 theorem cGens2_hA : ∀ a ∈ cGens2, ∃ j < orbGens.size, TabRep orbGens[j]! a := by
   rintro _ ⟨j, hj, rfl⟩
-  exact ⟨j, by rw [orbGens_size]; exact hj, by
+  exact ⟨j, by rw [CertificateChecks.KernelSpor.SuzRF.orbGens_size]; exact hj, by
     rw [orbGens_get hj]; exact tabRep_cPerm (by omega)⟩
 
 theorem cGens2_hgens : ∀ j < orbGens.size, ∃ a ∈ cGens2, TabRep orbGens[j]! a := by
   intro j hj
-  rw [orbGens_size] at hj
+  rw [CertificateChecks.KernelSpor.SuzRF.orbGens_size] at hj
   exact ⟨cPerm (2 + 2 * j), ⟨j, hj, rfl⟩, by
     rw [orbGens_get hj]; exact tabRep_cPerm (by omega)⟩
 
@@ -220,7 +221,7 @@ theorem card_isConj_lambda {i : ℕ} (hi : i < 4) :
 
 theorem card_centralizer_lambda {i : ℕ} (hi : i < 4) :
     Nat.card (centralizer ({lambdaElt i} : Set ↥(invE 1))) * lambdaSizes[i]! = 3317760 := by
-  have h := CFSG.Sporadic.HN.Local.card_conj_mul_card_centralizer (lambdaElt i)
+  have h := card_isConj_mul_card_centralizer (lambdaElt i)
   rw [card_isConj_lambda hi, card_invE (i := 1) (by norm_num)] at h
   rw [mul_comm]
   exact h
@@ -272,7 +273,7 @@ theorem sylowGenPerm_mem {j : ℕ} : sylowGenPerm j ∈ invE 1 := by
   · exact wPerm_mem sylowLiftWords_lt
 
 theorem s1Gens_get {j : ℕ} (hj : j < 4) : s1Gens[j]! = sylowGenTab (s1Idx.getD j 0) := by
-  rw [s1Gens, getElem!_ofFn' _ hj]
+  rw [s1Gens, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
 
 theorem s1Idx_lt {j : ℕ} (hj : j < 4) : s1Idx.getD j 0 < 13 := by
   interval_cases j <;> decide
@@ -302,7 +303,7 @@ theorem exists_conj_lambda {g : Equiv.Perm (Fin 1782)} (hg : g ∈ invE 1) (hg2 
     rw [Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv, card_fusionSylow,
       card_invE (i := 1) (by norm_num)]
     rw [show (CFSG.Sporadic.SuzOddCore.invInnerOrders.getD 1 0) = 2 ^ 13 * 405 by rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -324,7 +325,7 @@ theorem exists_conj_lambda {g : Equiv.Perm (Fin 1782)} (hg : g ∈ invE 1) (hg2 
     exists_of_coverOK fusionSylow_enumerates sylow_facts.2.2 hmem hh1 hh2
   have hi4 : i < 4 := by simpa [lambdaOrbitTabs2] using hi
   have hti : t ∈ (lambdaOrbit2 i).tabs.toList := by
-    rwa [lambdaOrbitTabs2, getElem!_ofFn' _ hi4] at ht
+    rwa [lambdaOrbitTabs2, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi4] at ht
   obtain ⟨d, hd, hdrep⟩ := (conj_lambdaOrbit hi4).1 t hti
   have heq : h = d * (lambdaElt i : Equiv.Perm (Fin 1782)) * d⁻¹ := hrep.perm_eq hdrep
   refine ⟨i, hi4, d⁻¹ * c₀, mul_mem (inv_mem hd) hc₀, ?_⟩
@@ -336,18 +337,6 @@ theorem exists_isConj_lambda (y : ↥(invE 1)) (hy : orderOf y = 2) :
   have hy2 : orderOf (y : Equiv.Perm (Fin 1782)) = 2 := by rwa [Subgroup.orderOf_coe]
   obtain ⟨i, hi, c, hc, he⟩ := exists_conj_lambda y.2 hy2
   exact ⟨i, hi, isConj_iff.mpr ⟨⟨c, hc⟩, Subtype.ext he⟩⟩
-
-theorem card_centralizer_coe {G : Type*} [Group G] (H : Subgroup G) (x : H) :
-    Nat.card (centralizer ({x} : Set H)) = Nat.card ↥(H ⊓ centralizer ({(x : G)} : Set G)) := by
-  have h : (centralizer ({x} : Set H)).map H.subtype = H ⊓ centralizer ({(x : G)} : Set G) := by
-    ext g
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, coe_subtype]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, congrArg Subtype.val hy⟩
-    · rintro ⟨hgH, hg⟩
-      exact ⟨⟨g, hgH⟩, Subtype.ext hg, rfl⟩
-  rw [← h, card_map_of_injective H.subtype_injective]
 
 theorem enumerates_centralizer_lambda4 :
     Enumerates (centralizer ({(lambda4 : Equiv.Perm (Fin 1782))} : Set (Equiv.Perm (Fin 1782))) ⊓
@@ -370,7 +359,7 @@ theorem enumerates_centralizer_lambda4 :
       Nat.card ↥(centralizer ({x} : Set (Equiv.Perm (Fin 1782))) ⊓ fusionSylow) = 512 := by
     rw [hE.card, Array.length_toList, v0_facts.1]
   have hcard2 : Nat.card ↥(invE 1 ⊓ centralizer ({x} : Set (Equiv.Perm (Fin 1782)))) = 512 := by
-    rw [← card_centralizer_coe, card_centralizer_lambda4]
+    rw [← CFSG.card_centralizer_subgroup, card_centralizer_lambda4]
   have hle : centralizer ({x} : Set (Equiv.Perm (Fin 1782))) ⊓ fusionSylow ≤
       invE 1 ⊓ centralizer ({x} : Set (Equiv.Perm (Fin 1782))) :=
     fun g hg => ⟨fusionSylow_le hg.2, hg.1⟩

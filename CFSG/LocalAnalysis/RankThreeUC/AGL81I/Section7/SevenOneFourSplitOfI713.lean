@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K7145Comp
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.PDecomposition
 public import CFSG.LieType.OutStructure
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -29,28 +30,6 @@ theorem outerAction_apply (L : Subgroup X) [L.Normal] (x : X) :
     outerAction L x =
       QuotientGroup.mk' (inner (↥L ⧸ Subgroup.center ↥L)) (centerQuotientAction L x) := rfl
 
-theorem conjNormal_eq_conj_mem {L : Subgroup X} [L.Normal] {x : X} (hx : x ∈ L) :
-    MulAut.conjNormal (H := L) x = MulAut.conj (⟨x, hx⟩ : ↥L) :=
-  MulAut.conjNormal_val (h := ⟨x, hx⟩)
-
-theorem conjNormal_eq_one_iff {L : Subgroup X} [L.Normal] {x : X} :
-    MulAut.conjNormal (H := L) x = 1 ↔ x ∈ Subgroup.centralizer (L : Set X) := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have h1 : ((MulAut.conjNormal (H := L) x) ⟨y, hy⟩) = (1 : MulAut ↥L) ⟨y, hy⟩ := by rw [h]
-    have h2 : x * (y : X) * x⁻¹ = (y : X) := by
-      simpa only [MulAut.conjNormal_apply, MulAut.one_apply] using
-        congrArg (fun z : ↥L => (z : X)) h1
-    calc y * x = (x * y * x⁻¹) * x := by rw [h2]
-      _ = x * y := by group
-  · intro h
-    ext y
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    have hcomm : (y : X) * x = x * (y : X) := Subgroup.mem_centralizer_iff.mp h (y : X) y.2
-    rw [← hcomm, mul_assoc, mul_inv_cancel, mul_one]
-
 theorem centerQuotientAction_ker (L : Subgroup X) [L.Normal] [Group.IsPerfect ↥L] :
     (centerQuotientAction L).ker = Subgroup.centralizer (L : Set X) := by
   ext x
@@ -60,7 +39,7 @@ theorem centerQuotientAction_ker (L : Subgroup X) [L.Normal] [Group.IsPerfect �
   have hiff : PerfectAutomorphisms.centerQuotientHom ↥L (MulAut.conjNormal (H := L) x) = 1 ↔
       MulAut.conjNormal (H := L) x = 1 := by
     rw [← map_one (PerfectAutomorphisms.centerQuotientHom ↥L), hinj.eq_iff]
-  rw [hiff, conjNormal_eq_one_iff]
+  rw [hiff, uc22s13d_conjNormal_eq_one_iff]
 
 theorem inner_eq_map_centerQuotientAction (L : Subgroup X) [L.Normal] :
     inner (↥L ⧸ Subgroup.center ↥L) = L.map (centerQuotientAction L) := by
@@ -69,9 +48,9 @@ theorem inner_eq_map_centerQuotientAction (L : Subgroup X) [L.Normal] :
   · rintro ⟨k, rfl⟩
     obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥L) k
     refine Subgroup.mem_map.mpr ⟨l, l.2, ?_⟩
-    rw [centerQuotientAction_apply, conjNormal_eq_conj_mem l.2, centerQuotient_conj]
+    rw [centerQuotientAction_apply, conjNormal_of_mem l.2, PerfectAutomorphisms.centerQuotientHom_conj]
   · rintro ⟨l, hl, rfl⟩
-    rw [centerQuotientAction_apply, conjNormal_eq_conj_mem hl, centerQuotient_conj]
+    rw [centerQuotientAction_apply, conjNormal_of_mem hl, PerfectAutomorphisms.centerQuotientHom_conj]
     exact ⟨_, rfl⟩
 
 theorem outerAction_ker_eq_sup_centralizer (L : Subgroup X) [L.Normal] [Group.IsPerfect ↥L] :
@@ -82,11 +61,11 @@ theorem outerAction_ker_eq_sup_centralizer (L : Subgroup X) [L.Normal] [Group.Is
   rw [Subgroup.mem_sup_of_normal_right] at hx
   obtain ⟨l, hl, c, hc, rfl⟩ := hx
   have hc1 : outerAction L c = 1 := by
-    have hconj : MulAut.conjNormal (H := L) c = 1 := conjNormal_eq_one_iff.mpr hc
+    have hconj : MulAut.conjNormal (H := L) c = 1 := uc22s13d_conjNormal_eq_one_iff.mpr hc
     rw [outerAction_apply, centerQuotientAction_apply, hconj, map_one, map_one]
   have hl1 : outerAction L l = 1 := by
-    rw [outerAction_apply, centerQuotientAction_apply, conjNormal_eq_conj_mem hl,
-      centerQuotient_conj]
+    rw [outerAction_apply, centerQuotientAction_apply, conjNormal_of_mem hl,
+      PerfectAutomorphisms.centerQuotientHom_conj]
     exact (QuotientGroup.eq_one_iff _).mpr ⟨_, rfl⟩
   rw [MonoidHom.mem_ker, map_mul, hl1, hc1, one_mul]
 

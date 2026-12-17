@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKL7s
 public import CFSG.Quasithin.Vol2.Ch10SecKL7r
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -119,7 +120,7 @@ theorem four_mem : 4 ∈ {c : ℕ | ∃ Y B S : Subgroup (MulAut W), Y ≤ B ∧
   have hord : orderOf (q * z) = 15 := by
     rw [hqz.orderOf_mul_eq_mul_orderOf_of_coprime (by rw [hq3, hz5]; norm_num), hq3, hz5]
   have hcommB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := by
-    refine comm_sup (comm_sup ?_ ?_ ?_) hR.comm ?_
+    refine comm_sup_of_comm (comm_sup_of_comm ?_ ?_ ?_) hR.comm ?_
     · rintro _ ⟨m, rfl⟩ _ ⟨n, rfl⟩
       exact (Commute.refl q).zpow_zpow m n
     · rintro _ ⟨m, rfl⟩ _ ⟨n, rfl⟩

@@ -21,7 +21,7 @@ theorem cand_okN3M : candChk wN3M = true := by
   simp only [candChk, Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · have ht : (tuples wN3M).length = 48 := by
-      simp only [tuples, wN3M, decE_toList, idK_eq, mulK_eq]
+      simp only [tuples, wN3M, CFSG.KC.O8.decE_toList_proved, idK_eq, CFSG.KC.O8.mulK_eq_proved]
       decide +kernel
     have hc : N3Split.Minus.cases.length = 2 := rfl
     rw [candCheckW, List.all_eq_true]
@@ -33,7 +33,7 @@ theorem cand_okN3M : candChk wN3M = true := by
     rw [Bool.and_eq_true, candP_eqN3M]
     constructor
     · apply linCheckWith_of_P
-      simp only [tuples, wN3M, decE_toList, idK_eq, N3Split.Minus.cases, mulK_eq]
+      simp only [tuples, wN3M, CFSG.KC.O8.decE_toList_proved, idK_eq, N3Split.Minus.cases, CFSG.KC.O8.mulK_eq_proved]
       interval_cases a <;> interval_cases b <;> decide +kernel
     · change spanAll (N3mLin a b).2.1 (N3mLin a b).2.2.length candPN3M = true
       interval_cases a
@@ -43,7 +43,7 @@ theorem cand_okN3M : candChk wN3M = true := by
       · rcases Nat.lt_or_ge b 24 with h | h
         · exact candN3M_2 b h
         · exact candN3M_3 b h hb
-  · simp only [invPair, mulK_eq, idK_eq]
+  · simp only [invPair, CFSG.KC.O8.mulK_eq_proved, idK_eq]
     decide +kernel
   · have hs2 : sortedK (decE EnN3MC2.D EnN3MC2.m).keys = true := (Enum.of_enumOK c2E_okN3M).2.1
     have h : (N3Split.Minus.samples.all fun c => enMemK EnN3MC2.D EnN3MC2.m c) = true := by
@@ -51,6 +51,6 @@ theorem cand_okN3M : candChk wN3M = true := by
     rw [List.all_eq_true] at h ⊢
     intro c hc
     have := h c hc
-    rwa [← memK_decE_eq hs2 (by decide +kernel)] at this
+    rwa [← CFSG.KC.O8.memK_decE_eq_proved hs2 (by decide +kernel)] at this
 
 end CertificateChecks.KernelO8

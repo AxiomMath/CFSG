@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeS
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_two_singular_lines_threeSix_plane {ℓ f : ℕ} (K : Type) [Field
   have hker : ∀ j : Fin TwistTag.D4.tag.rank, ∃ q : E, q ≠ 1 ∧ β q j = 1 := by
     intro j
     let χ : E →* Ωˣ := (Pi.evalMonoidHom (fun _ : Fin TwistTag.D4.tag.rank => Ωˣ) j).comp B
-    exact d4Q_exists_ne_one_ker_of_card_sq Nat.prime_three hEcard χ fun q => by
+    exact exists_ne_one_ker Nat.prime_three hEcard χ fun q => by
       exact congrFun (hβ3 q) j
   have hdata : ∀ (j : Fin TwistTag.D4.tag.rank) (q : E), q ≠ 1 → β q j = 1 →
       rootDiagUnit TwistTag.D4.tag (β q) ∈ threeSixTorus Ω Fr ε ∧

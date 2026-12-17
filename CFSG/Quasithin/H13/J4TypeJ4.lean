@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.J4TypeW
 public import CFSG.Quasithin.H13.J4TypeDefs
 public import CFSG.Quasithin.H13.J4Centralizer
+import Certificates.Kernel.J4Hub.Card
 
 public noncomputable section
 
@@ -145,10 +146,7 @@ theorem wCentEquiv_t
   rfl
 
 theorem finite_W
-    : Finite W := Nat.finite_of_card_ne_zero (by rw [card_W]; norm_num)
-
-theorem finite_J'
-    : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J j4Facts]; norm_num)
+    : Finite W := Nat.finite_of_card_ne_zero (by rw [Certificates.certificate7014]; norm_num)
 
 theorem isTypeJ4Core_C
     : IsTypeJ4Core (Subgroup.centralizer ({tJ} : Set J)) (selfC tJ) := by
@@ -167,17 +165,17 @@ theorem isAutTripleM22_C
 
 theorem card_C
     : Nat.card (Subgroup.centralizer ({tJ} : Set J)) = 21799895040 := by
-  rw [← Nat.card_congr wCentEquiv.toEquiv, card_W]
+  rw [← Nat.card_congr wCentEquiv.toEquiv, Certificates.certificate7014]
 
 theorem exists_sylow_le_C
     :
     ∃ S : Sylow 2 J, (S : Subgroup J) ≤ Subgroup.centralizer ({tJ} : Set J) := by
-  have := finite_J'
+  have := CertificateChecks.KernelJ4Hub.finite_J
   have hF : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨T⟩ := (inferInstance : Nonempty (Sylow 2 (Subgroup.centralizer ({tJ} : Set J))))
   have hfC : (21799895040 : ℕ).factorization 2 = 21 := by
     rw [show (21799895040 : ℕ) = 2 ^ 21 * 10395 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by decide), add_zero]
   have hcard : Nat.card ((T : Subgroup _).map (Subgroup.centralizer ({tJ} : Set J)).subtype) =

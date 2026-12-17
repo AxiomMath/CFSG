@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.EvenSporCocode.Data
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -57,12 +59,6 @@ open CFSG.KC.EvenSporCocode CFSG.EvenSporadicStandard.Induction.Balance.Cocode24
 theorem strictRB_eq (y : ℕ) (k : ℕ → Bool) : strictRB y k = k y := by
   cases y <;> rfl
 
-theorem boolRec_falseR (a b : Bool) : Bool.rec (motive := fun _ => Bool) false a b = (b && a) := by
-  cases b <;> rfl
-
-theorem boolRec_trueR (a b : Bool) : Bool.rec (motive := fun _ => Bool) a true b = (b || a) := by
-  cases b <;> rfl
-
 theorem digRw_eq (X i : ℕ) : digRw X i = dig X i := by
   change (X >>> (5 * i)) &&& (2 ^ 5 - 1) = (X >>> (5 * i)) % 2 ^ 5
   exact Nat.and_two_pow_sub_one_eq_mod _ _
@@ -90,12 +86,7 @@ theorem segMod_R (X b : ℕ) (hb : b + 10 ≤ 10240) :
     simp [hk, this]
   · simp [hk]
 
-theorem landMask_eqR (X n : ℕ) : Nat.land X (Nat.sub (Nat.shiftLeft 1 n) 1) = X % 2 ^ n := by
-  change X &&& ((1 <<< n) - 1) = _
-  rw [Nat.shiftLeft_eq, one_mul]
-  exact Nat.and_two_pow_sub_one_eq_mod _ _
-
-theorem mask10240R_eq (X : ℕ) : Nat.land X mask10240R = X % 2 ^ 10240 := landMask_eqR X 10240
+theorem mask10240R_eq (X : ℕ) : Nat.land X mask10240R = X % 2 ^ 10240 := CFSG.land_mask X 10240
 
 theorem tmulR_eq (S T : ℕ) : tmulR S T = tmulK S T := by
   rw [tmulR, tmulGen_eq, tmulK]
@@ -112,7 +103,7 @@ theorem fld_eq (EP k : ℕ) :
 
 theorem rowGoG_cons (c : ℕ → ℕ → Bool) (U : ℕ) (Us : List ℕ) (R : ℕ) :
     rowGoG c (U :: Us) R = (c U R && rowGoG c Us (Nat.shiftRight R 10)) :=
-  boolRec_falseR (rowGoG c Us (Nat.shiftRight R 10)) (c U R)
+  CFSG.brec_and (rowGoG c Us (Nat.shiftRight R 10)) (c U R)
 
 theorem rowGoR_spec (EP : ℕ) (RB : List ℕ) (i T : ℕ) :
     ∀ (Us : List ℕ) (j R : ℕ),
@@ -142,7 +133,7 @@ theorem ivMemR_eq (i : ℕ) : ∀ IV : List ℕ, ivMemR i IV = IV.contains i
   | v :: vs => by
     have ih := ivMemR_eq i vs
     have e : ivMemR i (v :: vs) = (Nat.beq v i || ivMemR i vs) :=
-      boolRec_trueR (ivMemR i vs) (Nat.beq v i)
+      CFSG.brec_or (ivMemR i vs) (Nat.beq v i)
     rw [e, List.contains_cons, ih]
     by_cases h : v = i
     · subst h

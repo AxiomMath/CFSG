@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PT
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82A10Perm
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PS
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_perm_embedding_n {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6) (G : Su
   set ψ := MulEquiv.ofBijective (MulAut.conjNormal (H := alternatingGroup (Fin n)) :
     Perm (Fin n) →* MulAut (alternatingGroup (Fin n))) hbij
   refine ⟨ψ.symm.toMonoidHom.comp ((MulAut.congr e).toMonoidHom.comp MulAut.conjNormal),
-    ψ.symm.injective.comp ((MulAut.congr e).injective.comp (conjNormal_injective' G hC)),
+    ψ.symm.injective.comp ((MulAut.congr e).injective.comp (conjNormal_injective_of_centralizer_eq_bot G hC)),
     fun s => ?_⟩
   apply ψ.injective
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]
@@ -56,52 +57,39 @@ theorem le_of_perfect_n {n : ℕ} (G : Subgroup X) (e : G ≃* alternatingGroup 
 
 theorem card_centralizer_inv {n : ℕ} {σ : Perm (Fin n)} (h : orderOf σ = 2) :
     Nat.card (centralizer ({σ} : Set (Perm (Fin n)))) =
-      (n - 2 * (σ.support.card / 2)).factorial * 2 ^ (σ.support.card / 2) *
-        (σ.support.card / 2).factorial := by
+      (n - 2 * (σ.supportFinset.card / 2)).factorial * 2 ^ (σ.supportFinset.card / 2) *
+        (σ.supportFinset.card / 2).factorial := by
   obtain ⟨hct, -, hm⟩ := cycleType_of_orderOf_two h
-  have hne : σ.support.card / 2 ≠ 0 := by omega
+  have hne : σ.supportFinset.card / 2 ≠ 0 := by omega
   rw [nat_card_centralizer, hct, Multiset.sum_replicate, Multiset.prod_replicate, smul_eq_mul,
     Fintype.card_fin, Multiset.toFinset_replicate]
   simp only [hne, ↓reduceIte, Finset.prod_singleton, Multiset.count_replicate_self,
-    mul_comm (σ.support.card / 2) 2]
-
-theorem ne_bot_of_isPComp' {Y : Type*} [Group Y] {L : Subgroup Y} (hL : IsPComponent 2 L) :
-    L ≠ ⊥ := by
-  obtain ⟨K, hK, -, hLK, -⟩ := hL
-  intro h
-  rw [h, Subgroup.map_bot] at hLK
-  subst hLK
-  obtain ⟨a, b, hab⟩ := hK.1.2.2
-  apply hab
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  have : a = b := Subsingleton.elim _ _
-  rw [this]
+    mul_comm (σ.supportFinset.card / 2) 2]
 
 theorem map_eq_altOn_n [Finite X] {n : ℕ} (φ : X →* Perm (Fin n)) (hinj : Function.Injective φ)
     (hA : alternatingGroup (Fin n) ≤ φ.range) (ι : X) (J : Subgroup X)
     (hJC : J ≤ centralizer ({ι} : Set X))
     (hJ : IsPComponent 2 (J.subgroupOf (centralizer ({ι} : Set X))))
-    (hS : (φ ι).support.card ≤ 4) (hT : 5 ≤ ((φ ι).support)ᶜ.card) :
-    J.map φ = altOn (φ ι).supportᶜ := by
+    (hS : (φ ι).supportFinset.card ≤ 4) (hT : 5 ≤ ((φ ι).supportFinset)ᶜ.card) :
+    J.map φ = altOn (φ ι).supportFinsetᶜ := by
   classical
   set C := centralizer ({ι} : Set X)
-  set T := (φ ι).supportᶜ
-  have hJperf : ⁅J, J⁆ = J := commutator_eq_of_isPComp hJC hJ
+  set T := (φ ι).supportFinsetᶜ
+  have hJperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJ
   have hmapperf : ⁅J.map φ, J.map φ⁆ = J.map φ := by rw [← Subgroup.map_commutator, hJperf]
-  have hpres : ∀ g ∈ J.map φ, ∀ x, g x ∈ (φ ι).support ↔ x ∈ (φ ι).support := by
+  have hpres : ∀ g ∈ J.map φ, ∀ x, g x ∈ (φ ι).supportFinset ↔ x ∈ (φ ι).supportFinset := by
     rintro _ ⟨j, hj, rfl⟩ x
     apply Catalog82A10.mem_support_iff_of_commute
     have hjc : ι * j = j * ι := mem_centralizer_iff.mp (hJC hj) ι rfl
     rw [← map_mul, ← map_mul, hjc]
-  have hfix := perfect_fix_small (J.map φ) hmapperf (φ ι).support hS hpres
+  have hfix := perfect_fix_small (J.map φ) hmapperf (φ ι).supportFinset hS hpres
   have halt := perfect_le_alternating (J.map φ) hmapperf
   have hle : J.map φ ≤ altOn T := by
     intro g hg
     refine mem_altOn.mpr ⟨halt hg, fun x hx => ?_⟩
     rw [Finset.mem_compl]
     intro hxσ
-    exact (Equiv.Perm.mem_support.mp hx) (hfix g hg x hxσ)
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hx) (hfix g hg x hxσ)
   set N := (altOn T).comap φ
   have hJN : J ≤ N := Subgroup.map_le_iff_le_comap.mp hle
   have hNC : N ≤ C := by
@@ -126,7 +114,7 @@ theorem map_eq_altOn_n [Finite X] {n : ℕ} (φ : X →* Perm (Fin n)) (hinj : F
     rwa [h2] at h1
   rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hNsimple hsubN with h | h
   · exfalso
-    apply ne_bot_of_isPComp' hJ
+    apply Catalog82A10.ne_bot_of_isPComp hJ
     rw [eq_bot_iff]
     intro x hx
     have h1 : (⟨x.val, hJN (mem_subgroupOf.mp hx)⟩ : N) ∈ J.subgroupOf N :=
@@ -188,7 +176,7 @@ theorem cf81E6P211Alt : CF81E6P211Alt := by
     (LocalCores.generalized_fitting_characteristic (G := X)).2
   obtain ⟨φ, hinj, hφe⟩ := exists_perm_embedding_n (by omega) (by omega) _ hC e
   have hA := alternating_le_range_n _ e φ hφe
-  have hKF := le_of_perfect_n _ e φ hinj hφe (commutator_eq_of_isPComp hKC hK)
+  have hKF := le_of_perfect_n _ e φ hinj hφe (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC hK)
   have hK20 := le_card_of_socle hp hp2 hf hKt
   have hcardF : Nat.card (generalizedFitting X) = n.factorial / 2 := by
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
@@ -204,12 +192,12 @@ theorem cf81E6P211Alt : CF81E6P211Alt := by
     rintro _ rfl
     rw [← map_mul, ← map_mul, mem_centralizer_iff.mp (hKC hk) b rfl]
   rw [card_centralizer_inv hb2] at hKcard
-  have hsupple := (φ b).support.card_le_univ
+  have hsupple := (φ b).supportFinset.card_le_univ
   rw [Fintype.card_fin] at hsupple
-  have hT : ((φ b).support)ᶜ.card = n - 2 * ((φ b).support.card / 2) := by
+  have hT : ((φ b).supportFinset)ᶜ.card = n - 2 * ((φ b).supportFinset.card / 2) := by
     rw [Finset.card_compl, Fintype.card_fin]
     omega
-  generalize hk : (φ b).support.card / 2 = k at hKcard hsupp hm1 hT
+  generalize hk : (φ b).supportFinset.card / 2 = k at hKcard hsupp hm1 hT
   obtain rfl | rfl | rfl : n = 8 ∨ n = 9 ∨ n = 11 := by omega
   · exact hb1 (eq_one_of_card_le hC hKF hKC (by rw [hcardF]; exact le_trans (by decide) hK20))
   · have hk4 : k ≤ 4 := by omega
@@ -217,7 +205,7 @@ theorem cf81E6P211Alt : CF81E6P211Alt := by
   · have hk5 : k ≤ 5 := by omega
     rcases (show k = 1 ∨ k = 2 ∨ 3 ≤ k by omega) with rfl | rfl | hk3
     · have hKmap := map_eq_altOn_n φ hinj hA b K hKC hK (by omega) (by omega)
-      have : IsSimpleGroup (altOn ((φ b).support)ᶜ) := isSimpleGroup_altOn _ (by omega)
+      have : IsSimpleGroup (altOn ((φ b).supportFinset)ᶜ) := isSimpleGroup_altOn _ (by omega)
       have hKsimple : IsSimpleGroup K :=
         ((K.equivMapOfInjective φ hinj).trans (MulEquiv.subgroupCongr hKmap)).isSimpleGroup
       have hKcard' : Nat.card K = 181440 := by

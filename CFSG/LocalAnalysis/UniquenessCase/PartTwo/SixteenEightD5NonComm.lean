@@ -33,7 +33,7 @@ private lemma s16e_d5_fix_of_comm (hfr : s16e_d5_Frame L K Z) {A : Subgroup (Mul
   have hZi : Z i = commSub ⊤ (Subgroup.zpowers (a i)) :=
     (s16e_d5_commSub_zpowers hfr (hfam.mem_cent i) (hfam.off i) (hfam.ne_one i)).symm
   have hmap : (Z i).map t.toMonoidHom = Z i := by
-    have h := Asc81c.commSub_map_conj (Subgroup.zpowers (a i)) t
+    have h := s15_Infra_commSub_top_map_conj (Subgroup.zpowers (a i)) t
     rw [hX] at h
     rw [← hZi] at h
     exact h.symm

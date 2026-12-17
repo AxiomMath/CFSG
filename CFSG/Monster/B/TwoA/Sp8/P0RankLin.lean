@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.CFSGNative.MonsterB.P0Rank
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Init.Data.Bool
+import CFSG.Shared.Mathlib.Algebra.Ring.Nat_2
+import CFSG.Shared.Mathlib.Data.Nat.Bitwise
 
 public section
 
@@ -9,20 +12,10 @@ namespace CFSG.Monster.B.TwoA.Sp8.P0Rank
 
 open MonsterB.P0Rank
 
-private theorem xor_mod_two (a b : ℕ) :
-    (a ^^^ b) % 2 = (a % 2) ^^^ (b % 2) := by
-  have h := Nat.xor_mod_two_pow (a := a) (b := b) (n := 1)
-  simpa using h
-
 private theorem xor_mul_two (a b : ℕ) :
     (a ^^^ b) * 2 = a * 2 ^^^ b * 2 := by
   have h : (a ^^^ b) <<< 1 = a <<< 1 ^^^ b <<< 1 := Nat.shiftLeft_xor_distrib
   simpa [Nat.shiftLeft_eq] using h
-
-private theorem two_mul_xor (a b : ℕ) :
-    2 * (a ^^^ b) = 2 * a ^^^ 2 * b := by
-  rw [Nat.mul_comm 2 (a ^^^ b), Nat.mul_comm 2 a, Nat.mul_comm 2 b]
-  exact xor_mul_two a b
 
 private theorem two_mul_div_two_xor_mod_two (x : ℕ) :
     2 * (x / 2) ^^^ (x % 2) = x := by
@@ -108,10 +101,6 @@ theorem colsAct_colsOf {n : ℕ} {f : ℕ → ℕ} (hf : ∀ a b, f (a ^^^ b) = 
       ← hf (x % 2) (2 * (x / 2)),
       Nat.xor_comm (x % 2) (2 * (x / 2)), two_mul_div_two_xor_mod_two]
 
-private theorem bool_xor_swap (a b c d : Bool) :
-    ((a ^^ b) ^^ (c ^^ d)) = ((a ^^ c) ^^ (b ^^ d)) := by
-  rcases a <;> rcases b <;> rcases c <;> rcases d <;> rfl
-
 theorem par_zero : par 0 = false := by
   rw [par.eq_1]
   simp
@@ -141,7 +130,7 @@ theorem par_xor (a b : ℕ) : par (a ^^^ b) = (par a ^^ par b) := by
             rcases Nat.mod_two_eq_zero_or_one b with hb | hb <;> simp [ha, hb]
         rw [par_step (a ^^^ b), xor_mod_two, Nat.xor_div_two, par_step a, par_step b, hbits,
           ih (a / 2 + b / 2) (by omega) (a / 2) (b / 2) rfl]
-        exact bool_xor_swap _ _ _ _
+        exact bxor_pair _ _ _ _
   exact key (a + b) a b rfl
 
 private theorem par_two_mul (y : ℕ) : par (2 * y) = par y := by
@@ -718,5 +707,31 @@ theorem farkasCase_sound {dat : Data} {F : List Fact} {node ks : List ℕ}
 theorem mem_of_mem_basisIn {l : List ℕ} {x : ℕ} (hx : x ∈ basisIn l) : x ∈ l := by
   simp only [basisIn, List.mem_filter] at hx
   exact _root_.List.contains_iff_mem.mp hx.2
+
+end CFSG.Monster.B.TwoA.Sp8.P0Rank
+
+end
+
+namespace CFSG.Monster.B.TwoA.Sp8.P0Rank
+open MonsterB.P0Rank
+
+public lemma emb_lt (z : ℕ) : emb z < 2 ^ 9 :=
+  colsAct_lt (cs := embCols) (w := 9) (by decide) z
+
+end CFSG.Monster.B.TwoA.Sp8.P0Rank
+
+namespace CFSG.Monster.B.TwoA.Sp8.P0Rank
+open MonsterB.P0Rank
+
+public lemma emb_xor (z z' : ℕ) : emb (z ^^^ z') = emb z ^^^ emb z' := by
+  simpa [emb] using colsAct_xor embCols z z'
+
+end CFSG.Monster.B.TwoA.Sp8.P0Rank
+
+namespace CFSG.Monster.B.TwoA.Sp8.P0Rank
+open MonsterB.P0Rank
+
+public lemma emb_zero : emb 0 = 0 := by
+  simpa [emb] using colsAct_zero embCols
 
 end CFSG.Monster.B.TwoA.Sp8.P0Rank

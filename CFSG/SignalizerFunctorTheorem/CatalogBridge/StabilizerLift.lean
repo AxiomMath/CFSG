@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldGlue
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -83,24 +84,12 @@ theorem mem_zpowers_of_fixes_of_outer_abelian {X : Type*} [Group X] {δ : MulAut
   have hmul : g * δ = δ * g := (commutatorElement_eq_one_iff_mul_comm.1 hcomm)
   exact hS g hmul hg
 
-theorem center_eq_bot_of_isSimpleGroup_of_noncomm {P : Type*} [Group P] (hs : IsSimpleGroup P)
-    (hn : ∃ a b : P, a * b ≠ b * a) : Subgroup.center P = ⊥ := by
-  have := hs
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center P) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    have ha : a ∈ Subgroup.center P := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 theorem isFStarSimple_of_derived_simple {G : Type*} [Group G] [Finite G]
     (hZ : Subgroup.center G = ⊥) (hs : IsSimpleGroup ↥(commutator G))
     (hn : ∃ a b : ↥(commutator G), a * b ≠ b * a) :
     McBride.Nonsolv.L514.IsFStarSimple G := by
   have : IsSimpleGroup ↥(commutator G) := hs
-  have hZ' := center_eq_bot_of_isSimpleGroup_of_noncomm hs hn
+  have hZ' := sd_center_eq_bot_of_simple hs hn
   refine isFStarSimple_of_simple_normal (commutator G) hn ?_
   rw [eq_bot_iff]
   intro d hd
@@ -138,7 +127,7 @@ theorem fixedClauses_of_simple_normal_stabilizer {P : Type*} [Group P] [Finite P
     (hNL : FStarSimple (signalizerFixedSubgroup a) → NonLocalized (signalizerFixedSubgroup a)) :
     FixedClauses p (signalizerFixedSubgroup a) := by
   have hN : signalizerFixedSubgroup a = N := Subgroup.ext hfix
-  have hZ := center_eq_bot_of_isSimpleGroup_of_noncomm hs hn
+  have hZ := sd_center_eq_bot_of_simple hs hn
   have hC : Subgroup.centralizer ((J.subgroupOf N : Subgroup N) : Set N) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx

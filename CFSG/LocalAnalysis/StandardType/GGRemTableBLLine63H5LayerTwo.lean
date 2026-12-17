@@ -94,7 +94,7 @@ theorem not_isComponentOf_layer_ggFix_diag_two (hKd : UnitaryFieldData 2 1 K)
   have : Finite K := hKd.finite
   intro hE
   set ē : GL (Fin 6) K ⧸ LargeEvenScalars (Fin 6) K := QuotientGroup.mk (diagHom 6 τ) with hē
-  have hJ := isComponentOf_map_of_injective (reducedToPGL K 1 6) reducedToPGL_injective hE
+  have hJ := E6ThreeModel.isComponentOf_map_of_injective (reducedToPGL K 1 6) reducedToPGL_injective hE
   rw [map_ggFix_eq hD] at hJ
   have hδ : ∀ e ∈ ({ē} : Set (GL (Fin 6) K ⧸ LargeEvenScalars (Fin 6) K)),
       (e, diagHom (5 + 1) ((fun _ => τ) e)) ∈ SUTorus.suPairs (suToPGL K 1 6) := by
@@ -120,3 +120,48 @@ theorem not_isComponentOf_layer_ggFix_diag_two (hKd : UnitaryFieldData 2 1 K)
 end CFSG.StandardType.Line63.H5
 
 end
+
+namespace CFSG.StandardType.UnitSixThreeKG
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.SectionRank.OddCover
+open CFSG.StandardType.TableBUE
+open CFSG.Assembly
+open CFSG.StandardType
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem not_isComponentOf_one (hKd : UnitaryFieldData 2 1 K) {τ : Fin 6 → Kˣ}
+    (hD : diagHom 6 τ ∈ Subgroup.normalizer (unitarySU 2 1 K 6 : Set (GL (Fin 6) K)))
+    (hb : ∀ (i : Fin 6) (S : Finset (Fin 6)), (∀ j, j ∈ S ↔ τ j = τ i) → S.card ≤ 3) :
+    ∀ Jb : Subgroup (LargeEvenProj (unitarySU 2 1 K 6)),
+      ¬ IsComponentOf Jb (ggFix (TableB.projConj (unitarySU 2 1 K 6) ⟨diagHom 6 τ, hD⟩)) := by
+  classical
+  have : Finite K := hKd.finite
+  intro Jb hE
+  set ē : GL (Fin 6) K ⧸ LargeEvenScalars (Fin 6) K := QuotientGroup.mk (diagHom 6 τ) with hē
+  have hJ := E6ThreeModel.isComponentOf_map_of_injective (Line63.H5.reducedToPGL K 1 6)
+    Line63.H5.reducedToPGL_injective hE
+  rw [Line63.H5.map_ggFix_eq hD] at hJ
+  have hδ : ∀ e ∈ ({ē} : Set (GL (Fin 6) K ⧸ LargeEvenScalars (Fin 6) K)),
+      (e, diagHom (5 + 1) ((fun _ => τ) e)) ∈ SUTorus.suPairs (Line63.H5.suToPGL K 1 6) := by
+    intro e he
+    rw [Set.mem_singleton_iff] at he
+    subst he
+    refine ⟨hD, fun u v huv => ?_⟩
+    show QuotientGroup.mk (diagHom 6 τ) * QuotientGroup.mk (u : GL (Fin 6) K) *
+      (QuotientGroup.mk (diagHom 6 τ))⁻¹ = QuotientGroup.mk (v : GL (Fin 6) K)
+    rw [huv, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+  obtain ⟨i, hi⟩ := SUTorus.exists_le_map_blockSU (m := 5) hKd Nat.prime_three (by norm_num)
+    (Line63.H5.ker_suToPGL_le_center) hδ hJ
+  have hcls : (LinTorus.diagClass {ē} (fun _ => τ) i).card ≤ 3 :=
+    hb i _ fun j => by simp [LinTorus.mem_diagClass]
+  have hcls1 : 1 ≤ (LinTorus.diagClass {ē} (fun _ => τ) i).card :=
+    Finset.card_pos.mpr ⟨i, LinTorus.self_mem_diagClass _ _ i⟩
+  have hBs : Group.IsSolvable ↥((TableBUE.blockSU (K := K) (n := 1)
+      (LinTorus.diagClass {ē} (fun _ => τ) i)).map (Line63.H5.suToPGL K 1 6)) :=
+    WitSU.isSolvable_map_blockSU_two_one hKd (Line63.H5.suToPGL K 1 6) hcls1 hcls
+  exact Line63.H5.isQuasisimple_not_isSolvable hJ.2.2
+    (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hi))
+
+end CFSG.StandardType.UnitSixThreeKG

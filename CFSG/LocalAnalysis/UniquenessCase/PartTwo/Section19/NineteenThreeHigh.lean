@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreStructFive
 public import CFSG.ClassicalGroups.PCoreSection
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecRank
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4g
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.Quasithin.Background.F1Models
 
 public section
 
@@ -57,7 +59,7 @@ theorem uniqueMax_of_commutator_le_pCoreOf (D : Data G) (h61 : UC6.R6_1 D) (h5 :
     Subgroup.commutator_le.2 fun a ha b hb =>
       H.mul_mem (H.mul_mem (H.mul_mem (hYH ha) (hJH hb)) (H.inv_mem (hYH ha))) (H.inv_mem (hJH hb))
   have hcore : pCoreOf 2 D.M ⊓ H ≤ pCoreOf 2 H := by
-    refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf inf_le_right ?_
+    refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal inf_le_right ?_
       ((CFSG.ClassicalGroups.PCoreSection.isPGroup_pCoreOf 2 D.M).to_le inf_le_left)
     intro x hx y hy
     exact ⟨CFSG.ClassicalGroups.PCoreSection.conj_mem_pCoreOf (hHM hx) hy.1,

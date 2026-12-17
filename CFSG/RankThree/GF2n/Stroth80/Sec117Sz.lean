@@ -90,7 +90,7 @@ theorem card_bar_LB_le_two_pow_mul_card_Z_of_suzukiModel [Finite G]
   intro A hA
   have hcenter := hc.center_Xbar_eq_bot_of_suzukiModel h
   have hSz : CFSG.Blueprint.SuzukiModel ↥(Xbar M Q Z B) 2 x :=
-    (CFSG.Blueprint.LieModel.of_quotient_center hcenter
+    (GH74.E2.lieModel_of_center_bot hcenter
       (CFSG.Blueprint.LieModel.twistedB2_iff.2 ⟨rfl, h⟩)).suzukiModel.2
   exact CFSG.LocalAnalysis.WeakClosure81.card_le_two_pow_of_isSzGp hSz hA
 

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSp4Def
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSp4X
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSp4II
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -317,12 +318,6 @@ theorem aI_comm_of {a : K} (ha : a ≠ 0) (Zw Zz : Matrix (Fin 2 ⊕ Fin 2) (Fin
     _ = dA a * sA a * dAinv a * (dA a * hz * dAinv a) := by
         simp only [Matrix.mul_assoc, dAinv_mul_dA_mul ha]
 
-theorem three_eq_zero_of_card_three {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) : (3 : F) = 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h := FiniteField.cast_card_eq_zero F
-  rw [← Nat.card_eq_fintype_card, hF] at h
-  exact_mod_cast h
-
 end Cross
 
 section CrossMain
@@ -340,7 +335,7 @@ theorem aI_cross {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2) {a : 
       X₀.map (proj 2 F) = X ∧ ∀ z ∈ X₀, gI ha (slT F) * z = z * gI ha (slT F) ∧
         gI ha (slT' F) * z = z * gI ha (slT' F) := by
     by_cases hF3 : Nat.card F = 3
-    · have h3 : (3 : F) = 0 := three_eq_zero_of_card_three hF3
+    · have h3 : (3 : F) = 0 := three_eq_zero_of_card hF3
       obtain ⟨X₀, hX₀p, hmap, hcard, hnorm⟩ := exists_lift hodd hp2 hXp
       refine ⟨X₀, hX₀p, hmap, fun z hz => ⟨?_, ?_⟩⟩
       · exact three_centralizes hodd hF3 hp2 hpl hX₀p hcard (gI ha (slT F))
@@ -397,7 +392,7 @@ theorem aI_cross {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2) {a : 
     have hcm := aI_comm_of ha _ _ hZ (symplectic_of_mem w) (symplectic_of_mem z) (hmat w hw).1
       (hmat w hw).2 (hmat z hz).1 (hmat z hz).2
     have hz' : z ∈ fixOf (conjSp 2 F (aIgsp ha)) :=
-      mem_fixOf_conjSp_of_comm (aIgsp ha) (by rw [coe_aIgsp]; exact hcm.symm)
+      GSThmB.ConfP.mem_fixOf_of_comm (aIgsp ha) (by rw [coe_aIgsp]; exact hcm.symm)
     rw [alphaI, conjAut_proj, mem_fixOf.mp hz']
   apply hX1
   rw [← hcomm, eq_bot_iff, Subgroup.closure_le]

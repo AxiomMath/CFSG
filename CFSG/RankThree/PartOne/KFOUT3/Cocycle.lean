@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KFOUT3.Root
 public import CFSG.RankThree.PartOne.KF.UnitaryTorus
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -16,19 +17,6 @@ variable {F : Type} [Field F] {n : ℕ}
 section Fin
 
 variable [Finite F]
-
-theorem exists_third (hn : 3 ≤ n) (a b : Fin n) : ∃ k : Fin n, k ≠ a ∧ k ≠ b := by
-  by_cases h0 : a.val ≠ 0 ∧ b.val ≠ 0
-  · exact ⟨⟨0, by omega⟩, fun e => h0.1 (by rw [← e]), fun e => h0.2 (by rw [← e])⟩
-  · by_cases h1 : a.val ≠ 1 ∧ b.val ≠ 1
-    · exact ⟨⟨1, by omega⟩, fun e => h1.1 (by rw [← e]), fun e => h1.2 (by rw [← e])⟩
-    · refine ⟨⟨2, by omega⟩, fun e => ?_, fun e => ?_⟩
-      · have := congrArg Fin.val e
-        simp only at this
-        omega
-      · have := congrArg Fin.val e
-        simp only at this
-        omega
 
 theorem exists_phi_d (hn : 3 ≤ n) (f : ∀ i j : Fin n, i ≠ j → F → F)
     (hadd : ∀ i j (h : i ≠ j) s s', f i j h (s + s') = f i j h s + f i j h s')
@@ -82,7 +70,7 @@ theorem exists_phi_d (hn : 3 ≤ n) (f : ∀ i j : Fin n, i ≠ j → F → F)
     · exact Ψ2 i l k hil hlk hik s
   have sym : ∀ a b (hab : a ≠ b) s, ψ a b hab s = ψ b a hab.symm s := by
     intro a b hab s
-    obtain ⟨k, hka, hkb⟩ := exists_third hn a b
+    obtain ⟨k, hka, hkb⟩ := exists_ne_ne hn a b
     calc ψ a b hab s = ψ a k hka.symm s := Ψ1 a b k hab hkb.symm hka.symm s
       _ = ψ b k hkb.symm s := Ψ2 a b k hab hkb.symm hka.symm s
       _ = ψ b a hab.symm s := Ψ1 b k a hkb.symm hka hab.symm s
@@ -149,7 +137,7 @@ theorem exists_phi_d (hn : 3 ≤ n) (f : ∀ i j : Fin n, i ≠ j → F → F)
     · rw [hir, cc_self, div_one]
     by_cases hjr : j = r1
     · rw [hjr, cc_self]
-      obtain ⟨k, hki, hkr⟩ := exists_third hn i r1
+      obtain ⟨k, hki, hkr⟩ := exists_ne_ne hn i r1
       have e1 := hC i r1 k hir hkr.symm hki.symm
       have e2 := hC r1 i k (Ne.symm hir) hki.symm hkr.symm
       rw [cc_of_ne i r1 hir, cc_of_ne r1 i (Ne.symm hir)]

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionBNotNormal
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzBranches
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotBLift
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

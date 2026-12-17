@@ -23,9 +23,9 @@ theorem classSum_mk (x : G) : classSum k (ConjClasses.mk x) = conjClassSum k x :
   refine MonoidAlgebra.coeff_inj.1 ?_
   ext g
   rw [coeff_classSum, conjClassSum_def, MonoidAlgebra.coeff_sum]
-  simp only [Finsupp.finsetSum_apply, MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single,
+  simp only [sum_apply, MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single,
     Finsupp.single_apply]
-  rw [Finset.sum_ite_eq' (conjClassFinset x) g (fun _ => (1 : k))]
+  rw [Finset.sum_ite_eq (conjClassFinset x) g (fun _ => (1 : k))]
   simp only [ConjClasses.mk_eq_mk_iff_isConj, mem_conjClassFinset]
   exact if_congr isConj_comm rfl rfl
 

@@ -48,21 +48,6 @@ theorem false_of_le_coreActionKernel [Finite X] {L P : Subgroup X} (hPperf : ⁅
   have : Subsingleton (↥P ⧸ pPrimeCore 2 ↥P) := QuotientGroup.subsingleton_iff.mpr htop
   exact false_of_nontrivial_of_subsingleton (↥P ⧸ pPrimeCore 2 ↥P)
 
-theorem map_conj_eq_of_le_centralizer {P : Subgroup X} {g : X}
-    (hP : P ≤ centralizer ({g} : Set X)) : P.map (MulAut.conj g).toMonoidHom = P := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change g * y * g⁻¹ ∈ P
-    rw [show g * y = y * g from (mem_centralizer_singleton_iff.mp (hP hy)).symm,
-      mul_inv_cancel_right]
-    exact hy
-  · intro hx
-    refine ⟨x, hx, ?_⟩
-    change g * x * g⁻¹ = x
-    rw [show g * x = x * g from (mem_centralizer_singleton_iff.mp (hP hx)).symm,
-      mul_inv_cancel_right]
-
 end SwapP2
 
 end CFSG.ComponentClassification.SolMax

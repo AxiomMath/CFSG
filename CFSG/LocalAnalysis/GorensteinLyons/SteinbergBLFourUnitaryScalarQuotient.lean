@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLFourUnitaryScalarCentralizer
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -129,9 +130,6 @@ instance scalarsGamma_normal : (scalarsGamma hF d).Normal := by
   rw [hc, mul_inv_cancel_right]
 
 end Groups
-
-theorem perm_apply_inv_self {α : Type*} (g : Equiv.Perm α) (x : α) : g (g⁻¹ x) = x :=
-  g.apply_symm_apply x
 
 section SemiUnitary
 

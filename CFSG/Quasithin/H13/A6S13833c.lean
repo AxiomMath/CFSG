@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13833b
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -153,14 +154,14 @@ theorem nat_V3_line {v : G} (hv : v ∈ S.V3) (r : ↥(evenWeight 6))
         simp
       rw [e]
       rcases h with h | h
-      · left; rw [h, vadd_self, vp_zero]
-      · right; rw [h, add_comm, ← add_assoc, vadd_self, zero_add]; exact vp_const τ
+      · left; rw [h, w6_add_self, vp_zero]
+      · right; rw [h, add_comm, ← add_assoc, w6_add_self, zero_add]; exact vp_const τ
     · have e : β ⟨S.u2 * S.u1⁻¹, S.V3_le_UH h12⟩ =
           β ⟨S.u2, S.V3_le_UH S.u2_mem_V3⟩ * (β ⟨S.u1, S.V3_le_UH S.u1_mem_V3⟩)⁻¹ := by
         rw [← map_inv, ← map_mul]; rfl
       rw [e, toAdd_mul, toAdd_inv, ← hra, ← hrb, QuotientAddGroup.mk_sub, sub_eq_add_neg]
-  have hsa : ∑ i, a i = 0 := by rw [ha, sum_vp]; exact sum_eq_zero ra
-  have hsb : ∑ i, b i = 0 := by rw [hb, sum_vp]; exact sum_eq_zero rb
+  have hsa : ∑ i, a i = 0 := by rw [ha, sum_vp]; exact A6Coc.sum_eq_zero_of_mem ra
+  have hsb : ∑ i, b i = 0 := by rw [hb, sum_vp]; exact A6Coc.sum_eq_zero_of_mem rb
   obtain ⟨hla, hlb⟩ := nat_line_cA6 a b hsa hsb ha0 hb0 hab hinv
   have hl := S.inLn_of_V3 hβk hra hrb hv r hr
   exact inLn_maps (vp_add τ⁻¹) (vp_const τ⁻¹) hla hlb hl
@@ -238,8 +239,8 @@ theorem normalizes_conjClosure_K2 {X : Subgroup G} {g : G}
     g ∈ Subgroup.normalizer (conjClosure X S.K2 : Set G) := by
   have hK := S.normalizer_V2_le_normalizer_K2 hg2
   have e : conjSub g (conjClosure X S.K2) = conjClosure X S.K2 := by
-    rw [conjSub_conjClosure_eq, F7.conjSub_eq_of_mem_normalizer hgX,
-      F7.conjSub_eq_of_mem_normalizer hK]
+    rw [conjSub_conjClosure_eq, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hgX,
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' hK]
   refine F7.mem_normalizer_of_conj_le e.le ?_
   rw [← e, conjSub_conjSub_inv, e]
 
@@ -267,7 +268,7 @@ theorem card_U21_le_nat : Nat.card S.U21 ≤ 16 := by
     exists_rep5 (Multiplicative.toAdd (β ⟨S.u1, S.V3_le_UH S.u1_mem_V3⟩))
   set q := vp τ⁻¹ (r₂ : Fin 6 → ZMod 2) with hq
   have hql := S.nat_V3_line hβk hβe hρ' hN' honto' S.u1_mem_V3 r₂ hr₂
-  have hqs : ∑ i, q i = 0 := by rw [hq, sum_vp]; exact sum_eq_zero r₂
+  have hqs : ∑ i, q i = 0 := by rw [hq, sum_vp]; exact A6Coc.sum_eq_zero_of_mem r₂
   have hq0 : ¬ (q = 0 ∨ q = onesV) := by
     intro h
     apply S.u1_not_V1

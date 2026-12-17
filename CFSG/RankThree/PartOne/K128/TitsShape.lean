@@ -13,7 +13,7 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Li
 
 theorem factorization_ordTits_five : (CFSG.Open.ordTits).factorization 5 = 2 := by
   have h : CFSG.Open.ordTits = 5 ^ 2 * 718848 := by norm_num [CFSG.Open.ordTits]
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

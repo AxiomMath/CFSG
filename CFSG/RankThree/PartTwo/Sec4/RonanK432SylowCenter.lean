@@ -29,7 +29,7 @@ theorem exists_sylow_center_conj {S : Type} [Group S] [Finite S] (n : ℕ) (Q : 
   have hfacC : (Nat.card C).factorization 3 = n := by
     have h1 : (Nat.card C * C.index).factorization 3 = (Nat.card S).factorization 3 := by
       rw [hCS]
-    rw [Nat.factorization_mul hCne hidxne, Finsupp.add_apply,
+    rw [Nat.factorization_mul hCne hidxne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hidx, add_zero] at h1
     omega
   have hzC : z ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl

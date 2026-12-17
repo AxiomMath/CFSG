@@ -30,6 +30,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -318,9 +319,6 @@ private theorem sympMinusA6_mk_eq_symm (K : Type) [Field K] [Finite K] [CharP K 
   rw [CFSG.SeitzReduction.F4Pilot.spProjEquiv_apply]
   rfl
 
-private theorem sympMinusA6_pow_eq_one {p : ℕ} (a : Multiplicative (ZMod p)) : a ^ p = 1 := by
-  rw [← ofAdd_toAdd a, ← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul, ofAdd_zero]
-
 theorem sympMinusA6_modelData {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ} [NeZero m]
     {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L' : Type} [Group L']
     (ψ₀ : L' →* LargeEvenProj (LargeEvenSpGroup K m))
@@ -354,7 +352,7 @@ theorem sympMinusA6_modelData {K : Type} [Field K] [Finite K] [CharP K 2] {m : �
   have hpK : (p : K) ≠ 0 := fun h => hp2
     ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp ((CharP.cast_eq_zero_iff K 2 p).mp h)).symm
   have hxp : spPlaneTorus m ζ f₀ ^ p = 1 := by
-    rw [← map_pow, show f₀ ^ p = 1 from funext fun i => sympMinusA6_pow_eq_one (f₀ i), map_one]
+    rw [← map_pow, show f₀ ^ p = 1 from funext fun i => ggTor_pow_m (f₀ i), map_one]
   have hbridge := sympMinusA6_fixedFactor_bridge (K := K) (m := m) hpK hxp hblocks
   have hW₀ : (SmallRule.fixSpaceOf SmallRule.spRep
       (Subgroup.zpowers (e.symm τ))).map

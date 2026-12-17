@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.AUTSL.OmegaDickson
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotOmegaRowUniqueReduce
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,9 +21,9 @@ theorem lagRank_sub_one_eq_finrank_commSpace {K : Type} [Field K] {d : ℕ} (A :
         1 := by
     refine LinearMap.ext fun v => ?_
     rw [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-      LinearEquiv.coe_coe, CFSG.RankThree.PartOne.AUTSL.matrixLinearIso_apply,
+      LinearEquiv.coe_toLinearMap, CFSG.RankThree.PartOne.AUTSL.matrixLinearIso_apply,
       one_apply_eq_self]
-  rw [Matrix.rank, h]
+  rw [← Matrix.finrank_range_mulVecLin, h]
 
 theorem matrixProjectiveConjugationHom_eq_conj {K : Type} [Field K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (s : matrixIsometries Q)
@@ -34,12 +36,6 @@ theorem matrixProjectiveConjugationHom_eq_conj {K : Type} [Field K] {d : ℕ}
     (matrixProjectiveProjection Q B) = _
   rw [matrixProjectiveConjugation_mk, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
   rfl
-
-theorem lagMulAut_mul_conj_mul_inv {X : Type*} [Group X] (β : MulAut X) (x : X) :
-    β * MulAut.conj x * β⁻¹ = MulAut.conj (β x) := by
-  refine MulEquiv.ext fun y => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 theorem lagMem_range_conj_of_congr {X Y : Type*} [Group X] [Group Y] (ε : X ≃* Y) (θ : MulAut X)
     {y : Y} (h : MulAut.congr ε θ = MulAut.conj y) :
@@ -76,7 +72,7 @@ theorem false_of_linearClass_of_even {κ : Sp2mKind} (h1 : SpOmegaStepOneInput �
   rw [matrixProjectiveConjugationHom_eq_conj Q s hsΩ] at hβ
   have hc : MulAut.congr ε ((spGlobal e).normalizerMonoidHom ⟨g⁻¹ * t * g, hg⟩) =
       MulAut.conj (β (matrixProjectiveProjection Q ⟨s, hsΩ⟩)) := by
-    rw [← lagMulAut_mul_conj_mul_inv, ← hβ]
+    rw [← Fischer.mul_conj_mul_inv, ← hβ]
     group
   exact h1 G L hset n f K hn hKc hf e t ht hKt hroot hglob g hg (lagMem_range_conj_of_congr ε _ hc)
 

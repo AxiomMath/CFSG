@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixCount
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +45,7 @@ theorem kdI278Alt_holds : KDI278Alt := by
   let θ : Z →* MulAut (alternatingGroup (Fin n)) :=
     (MulAut.congr e').toMonoidHom.comp (MulAut.conjNormal (H := K))
   have hθ : Function.Injective θ :=
-    (MulAut.congr e').injective.comp (P64Asm.conjNormal_injective hcen)
+    (MulAut.congr e').injective.comp (EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hcen)
   have hn3 : n < 3 * p := by
     by_contra hge
     push Not at hge
@@ -91,6 +93,6 @@ theorem kdI278Alt_holds : KDI278Alt := by
         simp
       have h3 : n / p < 3 := (Nat.div_lt_iff_lt_mul hp.pos).mpr (by omega)
       omega
-  exact P64Asm.isMulCommutative_of_card_dvd_sq hp (by rw [hk]; exact pow_dvd_pow p hk2)
+  exact isMulCommutative_of_card_dvd_sq hp (by rw [hk]; exact pow_dvd_pow p hk2)
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

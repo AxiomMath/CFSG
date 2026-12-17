@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoStdForm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoFrameSupp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoFrameNorm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoTransv
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -17,13 +18,6 @@ open CFSG.LocalAnalysis.GLTheoremA.T173X
 open scoped BigOperators
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-
-omit [FiniteDimensional (ZMod 2) V] in
-private theorem pow_apply_of_fixed (e : V ≃ₗ[ZMod 2] V) {w : V} (hw : e w = w) (n : ℕ) :
-    (e ^ n) w = w := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hw, ih]
 
 omit [FiniteDimensional (ZMod 2) V] in
 private theorem sum_pow_apply (e : V ≃ₗ[ZMod 2] V) (n : ℕ) (v : V) :
@@ -178,7 +172,7 @@ theorem lin_two_weightOne_innerClosure (hV : 6 ≤ Module.finrank (ZMod 2) V)
     intro w hw
     rw [S172A.GL.mem_fixSp] at hw
     rw [S172A.GL.mem_fixSp, hgk]
-    exact pow_apply_of_fixed (x i₀) hw k
+    exact EvenSporadicStandard.HNRecog.Swap.pow_apply_eq_self (x i₀) hw k
   have hfrfix : Module.finrank (ZMod 2) (fixSp (x i₀)) =
       Module.finrank (ZMod 2) (fixSp g) := by
     have h1 := S172A.GL.finrank_fixSp (hF.2.2.2.1 i₀)
@@ -204,7 +198,7 @@ theorem lin_two_weightOne_innerClosure (hV : 6 ≤ Module.finrank (ZMod 2) V)
   by_cases hij : j = i₀
   · subst hij
     rw [← hNsub]
-    exact le_closureIn_self _ _
+    exact T173S.le_closureIn_self _ _
   · have hji : i₀ ≠ j := fun h => hij h.symm
     obtain ⟨σ, hσN, hσconj, -, -⟩ := lin_two_frame_swap hF i₀ j hji
     have hmapN : GLBConj σ⁻¹ (Nsub hg3) = Nsub (hF.2.2.2.1 j) := by

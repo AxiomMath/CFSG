@@ -19,17 +19,17 @@ set_option maxRecDepth 100000
 
 theorem s_eq : stripMat s = G2 ^ 14 := by
   have e16 : stripMat Max15.r16 = G2 ^ 2 := by
-    rw [← mul1 wf_g2 wf_g2 (by bm_strips4 CFSG.KC.BM.Max15.c_r16 69), sq]
+    rw [← E35.mulA wf_g2 wf_g2 (by bm_strips4 CFSG.KC.BM.Max15.c_r16 69), sq]
   have e4 : stripMat q4 = G2 ^ 4 := by
-    rw [← mul1 wf_r16 wf_r16 (by bm_strips4 CFSG.KC.BM.FiveM.cq4 69), e16, ← pow_add]
+    rw [← E35.mulA wf_r16 wf_r16 (by bm_strips4 CFSG.KC.BM.FiveM.cq4 69), e16, ← pow_add]
   have e8 : stripMat q8 = G2 ^ 8 := by
-    rw [← mul1 wf_q4 wf_q4 (by bm_strips4 CFSG.KC.BM.FiveM.cq8 69), e4, ← pow_add]
+    rw [← E35.mulA wf_q4 wf_q4 (by bm_strips4 CFSG.KC.BM.FiveM.cq8 69), e4, ← pow_add]
   have e12 : stripMat q12 = G2 ^ 12 := by
-    rw [← mul1 wf_q8 wf_q4 (by bm_strips4 CFSG.KC.BM.FiveM.cq12 69), e8, e4, ← pow_add]
-  rw [← mul1 wf_q12 wf_r16 (by bm_strips4 CFSG.KC.BM.FiveM.cs 69), e12, e16, ← pow_add]
+    rw [← E35.mulA wf_q8 wf_q4 (by bm_strips4 CFSG.KC.BM.FiveM.cq12 69), e8, e4, ← pow_add]
+  rw [← E35.mulA wf_q12 wf_r16 (by bm_strips4 CFSG.KC.BM.FiveM.cs 69), e12, e16, ← pow_add]
 
 theorem y_eq : stripMat y = G2 ^ 15 := by
-  rw [← mul1 wf_s wf_g2 (by bm_strips4 CFSG.KC.BM.FiveM.cy 69), s_eq, ← pow_succ]
+  rw [← E35.mulA wf_s wf_g2 (by bm_strips4 CFSG.KC.BM.FiveM.cy 69), s_eq, ← pow_succ]
 
 theorem g1c_eq : stripMat g1c = G1 ^ 3 := by
   rw [← mul2 wf_g1 wf_g1 wf_g1 (by bm_strips4 CFSG.KC.BM.FiveM.cg1c 69), pow_three']

@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1U54
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU44
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -183,7 +187,7 @@ theorem rU_g2 : rU * g2U * rU⁻¹ = g1U :=
 
 theorem e9_E0 : CFSG.Assembly.IsElemAbelian 3 E0 ∧ Nat.card E0 = 9 :=
   e9_of_commute g1U_pow g1U_ne g2U_pow g12U
-    (not_mem_zpowers_of_ne g1U_pow g2U_ne g2U_ne_g1U g2U_ne_g1U_inv)
+    (Sporadic.Recognition.LyonsSims.notMem_zpowers g1U_pow g2U_ne g2U_ne_g1U g2U_ne_g1U_inv)
 
 theorem mem_E0 {x : U} (hx : x ∈ E0) :
     ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ x = g1U ^ i * g2U ^ j := by
@@ -232,7 +236,7 @@ theorem rU_not_mem (i j : ℕ) (h1 : u4R * (u4G1 ^ i * u4G2 ^ j) * u4Ri ≠ 1)
   have ht3 : (g1U ^ i * g2U ^ j) ^ 3 = 1 := e9_E0.1.2 _ hmem
   have hti : (g1U ^ i * g2U ^ j)⁻¹ = (g1U ^ i * g2U ^ j) ^ 2 :=
     inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact ht3)
-  refine not_mem_normalizer_of_conj (not_mem_zpowers_of_ne ht3 ?_ ?_ ?_)
+  refine not_mem_normalizer_of_conj (Sporadic.Recognition.LyonsSims.notMem_zpowers ht3 ?_ ?_ ?_)
   · intro h
     exact h1 (by rw [← hc, h, map_one])
   · intro h
@@ -271,19 +275,16 @@ noncomputable abbrev ZU : Subgroup U :=
 noncomputable def projEquiv : projSU 4 2 2 ≃* U ⧸ ZU :=
   CFSG.PGLModel.projSUEquivStatedProj 4 2 2
 
-theorem card_projSU : Nat.card (projSU 4 2 2) = 1018368000 :=
-  CFSG.PGLModel.card_projSU_four_four
-
 theorem card_ZU : Nat.card ZU = 1 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup ZU
-  rw [card_U, ← Nat.card_congr projEquiv.toEquiv, card_projSU] at h
+  rw [card_U, ← Nat.card_congr projEquiv.toEquiv, PGLModel.card_projSU_four_four] at h
   omega
 
 theorem e9Move_projSU44 : E9Move (projSU 4 2 2) :=
   (e9Move_quotient ZU (by rw [card_ZU]; norm_num) e9Move_U).of_mulEquiv projEquiv
 
 theorem rankTwo_projSU44 : RankTwoData (projSU 4 2 2) := by
-  have : Finite (projSU 4 2 2) := Nat.finite_of_card_ne_zero (by rw [card_projSU]; norm_num)
+  have : Finite (projSU 4 2 2) := Nat.finite_of_card_ne_zero (by rw [PGLModel.card_projSU_four_four]; norm_num)
   refine ⟨cubeInner_of_not_three_dvd_card_outer
     Item434SmallTwoOther.U44.not_three_dvd_card_outer_U44, fun E hE => ?_, ?_⟩
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -295,13 +296,13 @@ theorem rankTwo_projSU44 : RankTwoData (projSU 4 2 2) := by
       by_contra h
       push Not at h
       have h27 : 3 ^ 3 ∣ Nat.card (projSU 4 2 2) := (Nat.pow_dvd_pow 3 h).trans hd
-      rw [card_projSU] at h27
+      rw [PGLModel.card_projSU_four_four] at h27
       norm_num at h27
     calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) this
       _ = 9 := by norm_num
   · obtain ⟨hE, hE9⟩ := e9_map_mk ZU (by rw [card_ZU]; norm_num) e9_E0.1 e9_E0.2
     refine ⟨(E0.map (QuotientGroup.mk' ZU)).map projEquiv.symm.toMonoidHom,
-      isElemAbelian_map _ hE, ?_⟩
+      LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE, ?_⟩
     rw [Subgroup.card_map_of_injective projEquiv.symm.injective, hE9]
 
 theorem u44_orderChecks :
@@ -321,11 +322,11 @@ section Row
 
 theorem rowOf427_su44
     : RowOf427 (projSU 4 2 2) := by
-  have : Finite (projSU 4 2 2) := Nat.finite_of_card_ne_zero (by rw [card_projSU]; norm_num)
+  have : Finite (projSU 4 2 2) := Nat.finite_of_card_ne_zero (by rw [PGLModel.card_projSU_four_four]; norm_num)
   refine rowOf427_of_e9Move ?_ rankTwo_projSU44
-    (fun S _ _ ⟨e⟩ => e9Move_projSU44.of_mulEquiv e) (by rw [card_projSU]; norm_num)
+    (fun S _ _ ⟨e⟩ => e9Move_projSU44.of_mulEquiv e) (by rw [PGLModel.card_projSU_four_four]; norm_num)
   intro L _ _ hSL hL hZ3 ⟨e'⟩
-  exact center_eq_bot_of_card hSL hL hZ3 ((Nat.card_congr e'.toEquiv).trans card_projSU)
+  exact center_eq_bot_of_card hSL hL hZ3 ((Nat.card_congr e'.toEquiv).trans PGLModel.card_projSU_four_four)
     u44_orderChecks.1 u44_orderChecks.2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 

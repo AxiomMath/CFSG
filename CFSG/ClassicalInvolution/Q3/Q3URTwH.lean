@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3URTwG
 public import CFSG.ClassicalInvolution.Q3.Q3URTwE
 public import CFSG.ClassicalInvolution.Q3.Q3URPhanA3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -72,7 +74,7 @@ theorem exists_triple_of_completion (hC : PhanA3Completion3) {A B C : Subgroup G
         have hWe := typeU_standardPair_eq_sup hK hq2 hWp
         have := typeU_standardPair_subgroupOf (J := Gs)
           (hWe ▸ sup_le (hUle i) (hUle j)) hWp
-        rw [hWe, typeU_subgroupOf_sup_of_le (hUle i) (hUle j)] at this
+        rw [hWe, sup_subgroupOf_eq (hUle i) (hUle j)] at this
         exact this
       gen := iSup_subgroupOf_self U }
   obtain ⟨E, instE, p, ε, V, hpsurj, hker, hVp, hVε⟩ := hC hW
@@ -119,7 +121,7 @@ theorem exists_triple_of_completion (hC : PhanA3Completion3) {A B C : Subgroup G
         intro h
         have : (4 : ℕ) = 3 := (Prod.mk.inj h).1
         omega)).1
-    exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+    exact LocalCores.isQuasisimple_of_mulEquiv
       (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK 4)).symm h
   have hnontriv : ∃ k, θ₀ k ≠ 1 := by
     obtain ⟨a, haA, ha1⟩ := hA1

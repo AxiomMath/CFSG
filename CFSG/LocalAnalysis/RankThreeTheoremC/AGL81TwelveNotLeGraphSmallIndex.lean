@@ -4,16 +4,13 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.GroupTheory.PCore.NormalPCoreOf
 import CFSG.LieType.BorelTits.Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeGraphSymSub
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Small
 
 open CFSG.Open
-
-theorem card_map_mk'_eq_relIndex {G : Type*} [Group G] (N T : Subgroup G) [N.Normal] :
-    Nat.card (T.map (QuotientGroup.mk' N)) = N.relIndex T := by
-  rw [← Subgroup.relIndex_ker, QuotientGroup.ker_mk']
 
 theorem inf_normalCore_le_pCore {G : Type*} [Group G] {T : Subgroup G} (hT : IsPGroup 2 T) :
     (Subgroup.normalizer (T : Set G)).normalCore ⊓ T ≤ CFSG.pCore 2 G := by

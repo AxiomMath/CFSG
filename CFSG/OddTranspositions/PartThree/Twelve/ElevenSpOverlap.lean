@@ -21,10 +21,8 @@ open CFSG.RankThree.Classical CFSG.RankThree.PartOne.KCSpFull CFSG.OddTransposit
   CFSG.Open
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (fixing mem_fixing)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (fieldSp)
-open CFSG.RankThree.PartOne.KCSpComm (eq_of_spEnd_eq spEnd_fieldSp)
 open CFSG.RankThree.PartOne.CTP
   (spEnd_isometry spTransvection_conj spTransvection_smul spTransvection_zero)
-open CFSG.LocalAnalysis.WeakClosure81 (spConf_transvection_mul)
 
 variable {k : ℕ} {F : Type} [Field F]
 
@@ -357,7 +355,7 @@ private theorem spEnd_fieldSp_conj [CharP F 2] {σ : F ≃+* F}
   simp only [mul_apply_eq_comp]
   change spEnd m (spEnd (fieldSp k F σ g) (spEnd m⁻¹ (spEnd m (coordTwist σ x)))) =
     spEnd m (coordTwist σ (spEnd g x))
-  rw [hinv, coordTwist_eq_comp, spEnd_fieldSp]
+  rw [hinv, coordTwist_eq_comp, RankThree.PartOne.spEnd_fieldSp]
   rfl
 
 private theorem spTransvection_mem_fixing_of_spForm_eq_zero [CharP F 2]
@@ -372,7 +370,7 @@ private theorem conj_fieldSp_spTransvection [CharP F 2] {σ : F ≃+* F}
     (hIso : ∀ x w, spForm k F (A x) (A w) = σ (spForm k F x w))
     (hSurj : Function.Surjective A) (a : Fin k ⊕ Fin k → F) :
     (fieldSp k F σ).trans (MulAut.conj m) (spTransvection a 1) = spTransvection (A a) 1 := by
-  refine eq_of_spEnd_eq fun z => ?_
+  refine LocalAnalysis.WeakClosure81.borel86_spn_ext fun z => ?_
   obtain ⟨x, rfl⟩ := hSurj z
   rw [spEnd_fieldSp_conj hAm, spEnd_spTransvection, spEnd_spTransvection, hAdd, hSmul, hIso]
   simp only [one_mul]
@@ -447,7 +445,7 @@ private theorem exists_semilinear_isometry_extend [Finite F] [CharP F 2]
       (∀ x z, A (x + z) = A x + A z) ∧
       (∀ (c : F) x, A (c • x) = σ c • A x) ∧
       (∀ x z, spForm k F (A x) (A z) = σ (spForm k F x z)) ∧ A y = y' := by
-  obtain ⟨z₀, hz₀⟩ := exists_spForm_ne_zero hy
+  obtain ⟨z₀, hz₀⟩ := PartFour.spPlane_exists_spForm_ne_zero hy
   let z : Fin k ⊕ Fin k → F := (spForm k F z₀ y)⁻¹ • z₀
   have hz : spForm k F z y = 1 := by
     show spForm k F ((spForm k F z₀ y)⁻¹ • z₀) y = 1
@@ -585,8 +583,8 @@ private theorem exists_markedCenter_eq_mul_three [Fintype F] [CharP F 2]
   have hT : spTransvection y 1 * spTransvection (b • y) 1 *
       spTransvection ((1 + b) • y) 1 = 1 := by
     rw [spTransvection_smul b y 1, spTransvection_smul (1 + b) y 1,
-      spConf_transvection_mul, spConf_transvection_mul]
-    refine eq_of_spEnd_eq fun z => ?_
+      LocalAnalysis.WeakClosure81.SpSeitz.spTransvection_mul_same, LocalAnalysis.WeakClosure81.SpSeitz.spTransvection_mul_same]
+    refine LocalAnalysis.WeakClosure81.borel86_spn_ext fun z => ?_
     rw [spEnd_spTransvection, spEnd_one, one_apply_eq_self]
     simp only [mul_one, h3, zero_mul, zero_smul, add_zero]
   have hε : (Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 * Multiplicative.ofAdd 1 :
@@ -616,7 +614,7 @@ private theorem exists_spTransvection_of_commute [CharP F 2]
     rcases eq_or_ne a 0 with rfl | ha0
     · rw [map_zero]
     · exact (commute_spTransvection_one_iff ha0).mp (hcomm a ha0 ha)
-  obtain ⟨z₀, hz₀⟩ := exists_spForm_ne_zero hy
+  obtain ⟨z₀, hz₀⟩ := PartFour.spPlane_exists_spForm_ne_zero hy
   have hz : spForm k F ((spForm k F z₀ y)⁻¹ • z₀) y = 1 := by
     rw [LinearMap.BilinForm.smul_left, inv_mul_cancel₀ hz₀]
   refine exists_eq_spTransvection_of_sub_mem_span w fun x => ?_

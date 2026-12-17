@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210j
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 
 public section
 
@@ -161,10 +163,10 @@ theorem frattini211_of_sol_eq_bot
   set D := cenIn G A with hD
   set K := kOf N with hK
   have hKN : K ≤ N := kOf_le N
-  have hKne : K ≠ ⊥ := kOf_ne_bot hsol hbot
+  have hKne : K ≠ ⊥ := Lemma213.kOf_ne_bot hsol hbot
   have hKss : IsSemisimple K := isSemisimple_kOf hsol
   have hGAK : G ⊔ A ≤ Subgroup.normalizer (K : Set Γ) :=
-    hN.2.trans (normalizer_le_normalizer_kOf N)
+    hN.2.trans (Thm52Aux.normalizer_le_normalizer_kOf N)
   have hGK : G ≤ Subgroup.normalizer (K : Set Γ) := le_sup_left.trans hGAK
   have hAK : A ≤ Subgroup.normalizer (K : Set Γ) := le_sup_right.trans hGAK
   have hKG : K ≤ G := hKN.trans hNG

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2RootDef
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -70,11 +71,6 @@ end Relations
 section Tails
 
 variable {G : Type*} [Group G]
-
-theorem tail_of_commute {g h : G} (c : Commute g h) (Z : G) : h * (g * Z) = g * (h * Z) := by
-  calc h * (g * Z) = (h * g) * Z := (mul_assoc h g Z).symm
-    _ = (g * h) * Z := by rw [c.eq]
-    _ = g * (h * Z) := mul_assoc g h Z
 
 theorem tail_of_swap {g h w : G} (hs : h * g = g * h * w) (Z : G) :
     h * (g * Z) = g * (h * (w * Z)) := by

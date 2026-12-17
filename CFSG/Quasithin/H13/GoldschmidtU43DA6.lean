@@ -94,12 +94,6 @@ theorem rhoS_eq_one_iff (k : ↥(Subgroup.normalizer (Eg z t w a : Set G))) :
 
 end Swap
 
-theorem card_sympFour : Nat.card ↥sympFour = 720 := by
-  have e : ↥sympFour ≃ Equiv.Perm (Fin 6) :=
-    Equiv.ofBijective omegaPerm ⟨omegaPerm_injective, omegaPerm_surjective⟩
-  rw [Nat.card_congr e, Nat.card_perm]
-  simp [Nat.factorial]
-
 theorem card_commutator_sympFour : Nat.card ↥(commutator ↥sympFour) = 360 := by
   have hbij : Function.Bijective omegaPerm := ⟨omegaPerm_injective, omegaPerm_surjective⟩
   have h1 : (alternatingGroup (Fin 6)).comap omegaPerm =

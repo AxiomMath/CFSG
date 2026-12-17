@@ -2,6 +2,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Final4Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -49,8 +51,8 @@ theorem mem_klein_of_comm (h : InnerConfig G L z t T₀) (hE : EConfig L T₀ E 
   have hat : a ∈ zpowers t :=
     EConfig.le_zpowers_t h hE (hS2.to_le (zpowers_le.2 haS)) (zpowers_le.2 ha)
       (zpowers_le.2 (hSC haS)) (mem_zpowers a)
-  rcases mem_zpowers_sq_eq_one h.t_sq hat with ha1 | ha1 <;>
-    rcases mem_zpowers_sq_eq_one h.z_sq hc with hc1 | hc1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.t_sq hat with ha1 | ha1 <;>
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hc with hc1 | hc1
   · left; rw [hsac, ha1, hc1, mul_one]
   · right; left; rw [hsac, ha1, hc1, one_mul]
   · right; right; left; rw [hsac, ha1, hc1, mul_one]

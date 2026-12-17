@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviSUOdd
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -24,19 +26,19 @@ theorem exists_model_of_indexTwo {X : Type} [Group X] (d : TauCeti.ValidLieTypeI
   cases d with
   | A r q =>
     change q.card = 2 at hd
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hp, hf] at h
     exact ⟨_, _, Or.inl rfl, h⟩
   | twistedA r q =>
     change q.card = 2 at hd
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
     have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
     rw [hp, hf] at h
     exact ⟨_, _, Or.inr (Or.inr (Or.inr (Or.inr rfl))), h⟩
   | B r q =>
     change q.card = 2 at hd
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
     have hr := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
     by_cases h2 : r = 2
@@ -51,13 +53,13 @@ theorem exists_model_of_indexTwo {X : Type} [Group X] (d : TauCeti.ValidLieTypeI
   | C r q => exact hd.elim
   | D r q =>
     change q.card = 2 at hd
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
     have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hp e
     rw [hp, hf] at h
     exact ⟨_, _, Or.inr (Or.inr (Or.inl rfl)), h⟩
   | twistedD r q =>
     change q.card = 2 at hd
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
     have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even r q hv hp e
     rw [hp, hf] at h
     exact ⟨_, _, Or.inr (Or.inr (Or.inr (Or.inl rfl))), h⟩
@@ -81,7 +83,7 @@ theorem threeDichotomy_of_model_two (hGA : CFSG.Open.GriessAllModelsStatement) {
     ThreeDichotomy J₁ := by
   have : Finite X := Finite.of_surjective ρ₁ hρ₁
   obtain ⟨hTb, hNb, hJb, hperfb⟩ := map_overgroup_of_central hρ₁ hk T₁ hNJ hJ hperf
-  obtain ⟨Tb, hTb'⟩ := exists_sylow_of_isSylowTwoOf_top hTb
+  obtain ⟨Tb, hTb'⟩ := Quasithin.wj_sylow_of_top hTb
   rw [← hTb'] at hNb hJb
   have hiso : t ≠ .PSU → ThreeDichotomy J₁ := fun htu => by
     have ht' : t = .PSL ∨ t = .PSp ∨ t = .POmegaPlus ∨ t = .POmegaMinus := by
@@ -127,7 +129,7 @@ theorem kFactParabolicThreeSylowSmall_of (hGA : CFSG.Open.GriessAllModelsStateme
     KFactParabolicThreeSylowSmall := by
   intro Y _ _ hY hcl T J hT hNJ hJ hperf
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨S, rfl⟩ := Quasithin.wj_sylow_of_top hT
   refine ThreeDichotomy.clauses ?_
   have : Group.IsPerfect Y := ⟨hY.1⟩
   set O : Subgroup Y := primeComplementCore (G := Y) 3 with hOdef
@@ -139,10 +141,10 @@ theorem kFactParabolicThreeSylowSmall_of (hGA : CFSG.Open.GriessAllModelsStateme
       exact hO.trans ((Subgroup.center_le_normalizer _).trans hNJ)
     obtain ⟨hT₁, hN₁, hJ₁, hperf₁⟩ :=
       map_overgroup_of_central hρ₀ (hker₀.le.trans hO) S hNJ hJ hperf
-    obtain ⟨S₁, hS₁⟩ := exists_sylow_of_isSylowTwoOf_top hT₁
+    obtain ⟨S₁, hS₁⟩ := Quasithin.wj_sylow_of_top hT₁
     rw [← hS₁] at hN₁ hJ₁
     have hY₁ : Group.IsPerfect (Y ⧸ O) := Group.IsPerfect.ofSurjective hρ₀
-    have hX := center_centerQuotient_eq_bot hY
+    have hX := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hY
     obtain ⟨hTb, hNb, hJb, hperfb⟩ := map_overgroup_of_central
       (QuotientGroup.mk'_surjective (Subgroup.center Y)) (QuotientGroup.ker_mk' _).le S hNJ hJ
       hperf

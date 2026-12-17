@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3B57N
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3BDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LSp
 public import CFSG.RankThree.Classical.SteinbergBJOddSymplecticOuterOrder
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -42,7 +43,7 @@ theorem oddAutInner_of_sp_three {X : Type} [Group X] [Finite X] (hX : IsQuasisim
   have hΦconj : ∀ x : X, Φ (MulAut.conj x) = MulAut.conj (θ (QuotientGroup.mk' (center X) x)) :=
     fun x => by
       change MulAut.congr θ (PerfectAutomorphisms.onCenterQuotient (MulAut.conj x)) = _
-      rw [onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
+      rw [GMS78.onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
   have hconjΦ : ∀ y, ∃ x : X, MulAut.conj y = Φ (MulAut.conj x) := fun y => by
     obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective (center X) (θ.symm y)
     exact ⟨x, by rw [hΦconj, hx, MulEquiv.apply_symm_apply]⟩

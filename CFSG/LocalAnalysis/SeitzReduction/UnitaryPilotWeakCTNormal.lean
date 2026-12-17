@@ -87,7 +87,7 @@ theorem exists_mulEquiv_toPSL_eq_of_perfectCore (hn : 3 ≤ n) (hnq : (n, 2 ^ f)
   let Ψ := fixedSubgroupCongrEquiv ψ₀ τ
   obtain ⟨H, hH⟩ := eq_conj_graphFieldAut_conj_inv_of_isComponent h hn hβ₀
     (CFSG.LocalCores.isComponent_map_mulEquiv Ψ hcomp)
-    (LieType.CurtisTits.lieModel_of_mulEquiv
+    (LieModel.of_mulEquiv
       (((perfectCore (fixedSubgroup τ)).subgroupOf (fixedSubgroup τ)).equivMapOfInjective
         Ψ.toMonoidHom Ψ.injective) hm)
   set ψ₁ : M ≃* projectiveSL n K := ψ₀.trans (conjAut n K H)⁻¹ with hψ₁

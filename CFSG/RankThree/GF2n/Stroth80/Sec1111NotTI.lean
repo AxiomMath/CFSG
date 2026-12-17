@@ -56,7 +56,7 @@ theorem card_statedSLElations_le (u : Fin n → F) (hu : u ≠ 0) :
     apply Units.ext
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun x => ?_
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hf A x, hf B x, hfAB]
   have h1 := Nat.card_le_card_of_injective _ hinj
   refine h1.trans (le_of_eq ?_)
@@ -253,10 +253,11 @@ theorem tinvGL_mem_statedSLElations {u u' : Fin n → F} {A₀ : GL (Fin n) F}
       rw [add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero]
     exact h3
   have hmat : (A₀ : Matrix (Fin n) (Fin n) F) * (A₀ : Matrix (Fin n) (Fin n) F) = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun z => ?_
-    rw [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, hsq z, Matrix.toLin'_one,
+    rw [Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, hsq z, Matrix.mulVecLin_one,
       LinearMap.id_apply]
+
   have hinv : A₀⁻¹ = A₀ := by
     apply inv_eq_of_mul_eq_one_right
     exact Units.ext (by rw [Units.val_mul, Units.val_one]; exact hmat)
@@ -322,9 +323,9 @@ theorem not_isTIMod_of_core (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) (hn 
   have : CharP F 2 := charP_of_injective_ringHom C.θ₁.toRingHom.injective 2
   obtain ⟨x, hxM, hxV⟩ := hx
   have hSN₂ : ∀ s ∈ S, conjSubgroup s V₂ = V₂ := fun s hs =>
-    conjSubgroup_eq_self_iff.mpr (hact₂.1 hs)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hact₂.1 hs)
   have hSN₁ : ∀ s ∈ S, conjSubgroup s V₁ = V₁ := fun s hs =>
-    conjSubgroup_eq_self_iff.mpr (hact₁.1 hs)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hact₁.1 hs)
   have hSM : S ≤ M := fun y hy => (hSH hy).1
   have key : ∀ A : Subgroup G, Ctx M Q Z A → A ≤ V₁ → ¬ IsTIMod M Q (LB M Q A) := by
     intro A hcA hAV hTI
@@ -469,10 +470,10 @@ theorem not_isTIMod_of_core (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) (hn 
       exact ht'Q hmem
     · have hle : LB M Q A ≤ conjSubgroup m (LB M Q A) := inf_eq_left.mp h1
       have heq : conjSubgroup m (LB M Q A) = LB M Q A :=
-        (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])).symm
-      have hmN : m ∈ Subgroup.normalizer (LB M Q A : Set G) := conjSubgroup_eq_self_iff.mp heq
+        (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])).symm
+      have hmN : m ∈ Subgroup.normalizer (LB M Q A : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq
       have hmBZ := (stroth111a_holds G M Q Z A hcA n hw hn m hmM).mpr hmN
-      have hAZ : conjSubgroup m (A ⊔ Z : Subgroup G) = A ⊔ Z := conjSubgroup_eq_self_iff.mpr hmBZ
+      have hAZ : conjSubgroup m (A ⊔ Z : Subgroup G) = A ⊔ Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hmBZ
       have hAZV₁ : A ⊔ Z ≤ V₁ := sup_le hAV hZV₁
       have hAZV₂ : A ⊔ Z ≤ V₂ := by
         rw [← hmV, ← hAZ]
@@ -481,7 +482,7 @@ theorem not_isTIMod_of_core (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) (hn 
         have h2 : A ≤ V₁ ⊓ V₂ := le_inf hAV ((le_sup_left : A ≤ A ⊔ Z).trans hAZV₂)
         rwa [hinf] at h2
       obtain ⟨g, hg⟩ := hcA.conj
-      have hcardA : Nat.card ↥A = Nat.card ↥Z := by rw [hg, card_conjSubgroup]
+      have hcardA : Nat.card ↥A = Nat.card ↥Z := by rw [hg, natCard_conjSubgroup]
       exact hcA.ne (Subgroup.eq_of_le_of_card_ge hAZ' (by rw [hcardA]))
   rcases Smith81.linBInStatement_holds G M Q Z B n V₁ V₂ hc hLin hn3 with hB | hB
   · exact key B hc hB

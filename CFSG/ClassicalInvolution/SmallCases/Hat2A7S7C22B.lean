@@ -31,24 +31,15 @@ theorem isClassical_of_uniqueInvolution {K : Subgroup G} {z : G} (hz : IsUniqueI
   rw [hzu] at hu
   exact hu
 
-theorem isSubnormal_centralizer_of_classical {K : Subgroup G} {z : G}
-    (hu : Hat2A7.IsClassical2A7 ⊤ K z) : IsSubnormal K (Subgroup.centralizer ({z} : Set G)) := by
-  have h := hu.subnormal
-  rwa [top_inf_eq] at h
-
-theorem le_centralizer_of_isUniqueInvolution {K : Subgroup G} {z : G}
-    (hz : IsUniqueInvolution K z) : K ≤ Subgroup.centralizer ({z} : Set G) := fun _ hw =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (hz.commute_of_mem hw).symm
-
 variable [Finite G]
 
 theorem isComponent_modOdd_of_classical {K : Subgroup G} {z : G}
     (hu : Hat2A7.IsClassical2A7 ⊤ K z) : CFSG.IsComponent (modOdd z K) := by
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G)
   have hKC : K ≤ C := hu.le_centralizer
-  have hsn : IsSubnormal K C := isSubnormal_centralizer_of_classical hu
+  have hsn : IsSubnormal K C := A7Core.isSubnormal_centralizer hu
   have hsubH : (K.subgroupOf C).IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+    IsSubnormal.mathlib
       ((CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hKC).mpr hsn)
       Subgroup.IsSubnormal.top
   let π : ↥C →* OddQuot z := oddQuotMk z
@@ -77,8 +68,8 @@ theorem isComponent_modOdd_of_classical {K : Subgroup G} {z : G}
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).symm.trans
       (QuotientGroup.quotientMulEquivOfEq hψker)
   have hqs : CFSG.IsQuasisimple ↥(modOdd z K) :=
-    CFSG.ComponentClassification.AS76b.Lemma34.isQuasisimple_of_open
-      (CFSG.ComponentClassification.Components.quasisimple_of_equiv e' hu.witness.1)
+    ModelFacts.native_isQuasisimple
+      (Open.IsQuasisimple.of_mulEquiv e' hu.witness.1)
   exact ⟨hqs, hsubH.map hπs⟩
 
 theorem isComponent_modOdd_of_member {K : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
@@ -96,7 +87,7 @@ theorem modOdd_commute_of_twin (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K
     (hcl : ∃ u : G, Hat2A7.IsClassical2A7 ⊤ K u) :
     ∀ x ∈ modOdd z K, ∀ y ∈ modOdd z J, x * y = y * x := by
   have hsn : IsSubnormal K (Subgroup.centralizer ({z} : Set G)) :=
-    isSubnormal_centralizer_of_classical (isClassical_of_uniqueInvolution hzK hcl)
+    A7Core.isSubnormal_centralizer (isClassical_of_uniqueInvolution hzK hcl)
   have hcomm := Sec6Gen.comm_le_oddCore_of_twin hΩ hK hJ hKJ hzK hzJ
   rintro _ ⟨a, haK, rfl⟩ _ ⟨b, hbJ, rfl⟩
   have haK' : (a : G) ∈ K := haK
@@ -115,7 +106,7 @@ theorem modOdd_ne_of_twin (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K ∈ 
     (hcl : ∃ u : G, Hat2A7.IsClassical2A7 ⊤ K u) : modOdd z K ≠ modOdd z J := by
   intro h
   obtain ⟨x, hx, y, hy, hxy⟩ :=
-    LocalBalance.exists_noncomm_of_isQuasisimple (isComponent_modOdd_of_member hzK hcl).1
+    GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (isComponent_modOdd_of_member hzK hcl).1
   have hy' : y ∈ modOdd z J := h ▸ hy
   exact hxy (modOdd_commute_of_twin hΩ hK hJ hKJ hzK hzJ hcl x hx y hy')
 
@@ -125,8 +116,8 @@ theorem oddQuotMk_mul_commute_of_ne {K K' : Subgroup G} {z : G} (hz : IsUniqueIn
     (hLK : modOdd z K ≠ L) (hLK' : modOdd z K' ≠ L) {a b : G} (ha : a ∈ K) (hb : b ∈ K')
     (hab : a * b ∈ Subgroup.centralizer ({z} : Set G)) :
     ∀ y ∈ L, oddQuotMk z ⟨a * b, hab⟩ * y = y * oddQuotMk z ⟨a * b, hab⟩ := by
-  have haC := le_centralizer_of_isUniqueInvolution hz ha
-  have hbC := le_centralizer_of_isUniqueInvolution hz' hb
+  have haC := Q3.PhilipHall.Frame.le_centralizer_of_unique hz ha
+  have hbC := Q3.PhilipHall.Frame.le_centralizer_of_unique hz' hb
   intro y hy
   have h1 := LocalBalance.commute_of_isComponent_of_ne hK hL hLK _
     (oddQuotMk_mem_modOdd ha haC) y hy
@@ -158,7 +149,7 @@ theorem Frame3.exists_centralizing_element [Finite G] (hΩ : HypOmegaGen Ω)
   have hyB : u₂ * u₃ ∈ B := Subgroup.subset_closure (by simp)
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact F.z_sq) F.z_ne_one
   have notz : ∀ b : G, b ≠ 1 → b ≠ z → b ∉ Subgroup.zpowers z := fun b h1 h2 hb =>
-    (T7A.eq_one_or_eq_of_mem_zpowers hz2 hb).elim h1 h2
+    (eq_one_or_eq_of_mem_zpowers_two hz2 hb).elim h1 h2
   have c₁ := isComponent_modOdd_of_member F.hz₁ (hcl K₁ F.mem₁)
   have c₂ := isComponent_modOdd_of_member F.hz₂ (hcl K₂ F.mem₂)
   have c₃ := isComponent_modOdd_of_member F.hz₃ (hcl K₃ F.mem₃)
@@ -179,8 +170,8 @@ theorem Frame3.exists_centralizing_element [Finite G] (hΩ : HypOmegaGen Ω)
     ·
       have hbC : u₁ * u₃ ∈ Subgroup.centralizer ({z} : Set G) :=
         (Subgroup.centralizer ({z} : Set G)).mul_mem
-          (le_centralizer_of_isUniqueInvolution F.hz₁ F.mem_K₁)
-          (le_centralizer_of_isUniqueInvolution F.hz₃ F.mem_K₃)
+          (Q3.PhilipHall.Frame.le_centralizer_of_unique F.hz₁ F.mem_K₁)
+          (Q3.PhilipHall.Frame.le_centralizer_of_unique F.hz₃ F.mem_K₃)
       have hbB : u₁ * u₃ ∈ B := by
         rw [← F.x_mul_z_mul_y]
         exact B.mul_mem (B.mul_mem hxB hzB) hyB

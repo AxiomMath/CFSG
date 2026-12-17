@@ -12,6 +12,10 @@ import CFSG.FeitThompson.Local.PowerCentralizerTiCriterion
 import CFSG.FeitThompson.Local.CanonicalSignalizerConjugation
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.Local.SigmaCoreConjugation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_5
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -25,14 +29,6 @@ open _root_.CFSG.FeitThompson
   _root_.CFSG.FeitThompson.Prep09
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_singleton_le_centralizer_zpowers (x : G) :
-    centralizer ({x} : Set G) ≤ centralizer ((zpowers x : Subgroup G) : Set G) := by
-  intro h hh
-  rw [mem_centralizer_iff] at hh ⊢
-  intro g hg
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-  exact ((Commute.symm (mem_centralizer_singleton_iff.1 hh)).zpow_left n)
 
 variable [Finite G]
 
@@ -53,7 +49,7 @@ theorem exists_prime_order_subgroup_le_of_mem {A : Subgroup G} {x : G} (hxA : x 
   obtain ⟨w, hw, hwo⟩ := exists_mem_orderOf_eq_of_dvd hq hqcard
   refine ⟨q, zpowers w, hq, (zpowers_le.2 hw).trans (zpowers_le.2 hxA),
     by rw [Nat.card_zpowers, hwo], ?_⟩
-  exact (centralizer_singleton_le_centralizer_zpowers x).trans
+  exact (centralizer_singleton_le_zpowers x).trans
     (centralizer_le (SetLike.coe_subset_coe.2 (zpowers_le.2 hw)))
 
 theorem conj_image_smul_coe_sigmaSignalizer (x g : G) :

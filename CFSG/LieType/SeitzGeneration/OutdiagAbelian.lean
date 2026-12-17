@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.CTP.SeitzDiag
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -18,13 +19,6 @@ variable {F : Type*} [Field F] {n : ℕ}
   FixSL (x : Matrix (Fin n) (Fin n) F) ∪ FixSL (y : Matrix (Fin n) (Fin n) F) ∪
     FixSL ((x * y : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) ∪
     FixSL ((x * y ^ 2 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
-
-theorem commute_scalarGL (c : Fˣ) (g : GL (Fin n) F) :
-    Commute (Matrix.GeneralLinearGroup.scalar (Fin n) c) g := by
-  show _ * _ = _ * _
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar]
-  exact Matrix.scalar_commute _ (fun r => Commute.all _ r) _
 
 theorem coe_scalarGL_mul (c : Fˣ) (g : GL (Fin n) F) :
     ((Matrix.GeneralLinearGroup.scalar (Fin n) c * g : GL (Fin n) F) :
@@ -105,8 +99,8 @@ theorem closure_planeFix_abelian [Finite F] (hF3 : 3 ∣ Nat.card F - 1)
       ← mul_pow, inv_mul_cancel₀ hμy0, one_pow, one_smul, Units.val_one]
   have hxyn : Commute xn yn := by
     rw [hxn, hyn]
-    exact Commute.mul_left (Commute.mul_right (commute_scalarGL ux _) (commute_scalarGL ux _))
-      (Commute.mul_right (commute_scalarGL uy x).symm hc)
+    exact Commute.mul_left (Commute.mul_right (scalar_commute_n ux _) (scalar_commute_n ux _))
+      (Commute.mul_right (scalar_commute_n uy x).symm hc)
   have hpair : ({xn, yn} : Set (GL (Fin 3) F)).Pairwise Commute := by
     rw [Set.pairwise_pair]; exact fun _ => ⟨hxyn, hxyn.symm⟩
   have hcomE : IsMulCommutative (Subgroup.closure ({xn, yn} : Set (GL (Fin 3) F))) :=

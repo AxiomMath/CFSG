@@ -34,45 +34,10 @@ open CFSG.Assembly CFSG.Open CFSG.StandardType CFSG.StandardType.GGFinModel
         2 ≤ compRank P.rootsJ →
         (K.subgroupOf G₀).map P.η = rationalComponent P.ρ P.Δ.Γ (P.chiAt e) iK
 
-private theorem lk0xu7n_image_eq_of_componentOrbitLength_eq_one {τ : Tag}
-    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
-    (h : componentOrbitLength ρ Ψ = 1) :
-    (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) '' Ψ = Ψ := by
-  let S : Set ℕ := {s : ℕ | 0 < s ∧
-    (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ))^[s] '' Ψ = Ψ}
-  have hS : componentOrbitLength ρ Ψ = sInf S := rfl
-  have hne : S.Nonempty := by
-    by_contra hc
-    rw [Set.not_nonempty_iff_eq_empty] at hc
-    simp [hS, hc] at h
-  have hmem := Nat.sInf_mem hne
-  rw [← hS, h] at hmem
-  simpa [S] using hmem.2
-
-private theorem lk0xu7n_ratOrbit_eq_of_image_eq_self {τ : Tag}
-    {ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
-    (h : ρ '' Ψ = Ψ) : LieCore.ratOrbit ρ Ψ = Ψ := by
-  ext γ
-  constructor
-  · rintro ⟨k, δ, hδ, rfl⟩
-    induction k with
-    | zero => simpa using hδ
-    | succ k ih =>
-        rw [Function.iterate_succ_apply']
-        simpa [h] using Set.mem_image_of_mem ρ ih
-  · intro hγ
-    exact ⟨0, γ, hγ, rfl⟩
-
 private theorem lk0xu7n_ratOrbit_eq_self_of_componentOrbitLength_eq_one {τ : Tag}
     {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
     (h : componentOrbitLength ρ Ψ = 1) : LieCore.ratOrbit ρ Ψ = Ψ :=
-  lk0xu7n_ratOrbit_eq_of_image_eq_self (lk0xu7n_image_eq_of_componentOrbitLength_eq_one h)
-
-private theorem lk0xu7n_componentRoots_nonempty {τ : Tag} {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (i : KernelComponent χ) :
-    ∃ γ, γ ∈ componentRoots χ i := by
-  obtain ⟨x, rfl⟩ := Quotient.exists_rep i
-  exact ⟨x, x.2, rfl⟩
+  lk0xu7n_ratOrbit_eq_of_image_eq_self (u1aE3i_image_eq_of_componentOrbitLength_eq_one h)
 
 private theorem lk0xu7n_class_eq {X : Type} [Group X] {f p : ℕ}
     {G₀ B₁ D J : Subgroup X} {x : X} {R Rm : Subgroup X}
@@ -102,7 +67,7 @@ private theorem lk0xu7n_class_eq {X : Type} [Group X] {f p : ℕ}
       ⟨0, γ, hγ, rfl⟩
     rw [horbit, hratK] at hmem
     exact hmem
-  obtain ⟨α, hα⟩ := lk0xu7n_componentRoots_nonempty i
+  obtain ⟨α, hα⟩ := LocalAnalysis.GLTheoremB.MovingAround.InputsL33d.exists_mem_componentRoots i
   exact eq_of_mem_componentRoots hα (hsub hα)
 
 theorem excNbrDictTwo_holds :
@@ -166,7 +131,7 @@ theorem excNbrDictTwo_holds :
   obtain ⟨i, hKi, hiq⟩ :=
     CFSG.HardMathSupport.Timmesfeld.LangTorus.exists_eq_rationalComponent_of_isComponentOf
       S hp hT hap h1
-      (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime
+      (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime
         S hp hpL (fun h => absurd h (by decide)) hT hap h1)
       hcomp
   have hiq' : CFSG.IsQuasisimple ↥(rationalComponent P.ρ P.Δ.Γ (P.chiAt e) i) := hiq

@@ -74,10 +74,6 @@ theorem polarBilin_resQ (D : Submodule K V) (x y : D) :
     polarBilin (resQ Q D) x y = polarBilin Q (x : V) (y : V) := by
   simp only [polarBilin_apply_apply, polar, resQ_apply, Submodule.coe_add]
 
-theorem polarBilin_isRefl (Q : QuadraticForm K V) : (polarBilin Q).IsRefl := fun x y h => by
-  rw [polarBilin_apply_apply, polar_comm] at h
-  rwa [polarBilin_apply_apply]
-
 theorem polarBilin_apply_of_mem_orthogonalGroup {f : V ≃ₗ[K] V}
     (hf : f ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (x y : V) :
     polarBilin Q (f x) (f y) = polarBilin Q x y := by

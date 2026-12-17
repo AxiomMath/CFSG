@@ -11,13 +11,9 @@ open CFSG.Fischer CFSG.F4.Native CFSG.SmithE Matrix Module
 
 attribute [local irreducible] CFSG.F4.Native.uPts ptIdx uVec
 
-theorem F4_add_self (a : F4) : a + a = 0 := by
-  revert a
-  decide
-
 theorem W_add_self (v : W) : v + v = 0 := by
   funext k
-  exact F4_add_self (v k)
+  exact EvenSmallLie.UnitarySix.YamadaN2.add_self_F4 (v k)
 
 @[expose] noncomputable def tvG (v : W) : GU0 :=
   if h : hermStd v v = 0 then tvGU v h else 1
@@ -112,7 +108,7 @@ theorem piGU_tvG_mem {i : ℕ} (hi : i < 891) {v : W}
       rw [tvG, dite_eq_left hvi, tvP, piSU_apply]
       change ptIdx (tvM v *ᵥ uVec q) = ptIdx (tvM (uVec (ptOf v hv0 hvi)) *ᵥ uVec q)
       obtain ⟨c, hc, hcv⟩ := uVec_ptOf v hv0 hvi
-      rw [hcv, tvM_smul' hc]
+      rw [hcv, Sporadic.Fi22.tvM_smul hc]
     rw [he]
     exact tvP_mem_UAloc hp
 
@@ -210,7 +206,7 @@ theorem piGU_mem_UAloc_of_fix
     rw [hermStd_add_left]
     have h1 := hermStd_mulVec A x (w k)
     rw [hA _ (hwS k)] at h1
-    rw [h1, F4_add_self]
+    rw [h1, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4]
   have hH : ∀ j, ∃ c : Fin 3 → F4, ∑ a, c a • w a = M *ᵥ f j + f j :=
     fun j => (mem_planeSub_iff i _).1 (hN (f j))
   choose H hH using hH
@@ -220,7 +216,7 @@ theorem piGU_mem_UAloc_of_fix
       rw [mem_planeSub_iff_orth hi]
       intro k
       rw [hermStd_add_left, hermStd_sum_smul_left, Finset.sum_eq_single k]
-      · rw [hf, ite_eq_left rfl, mul_one, F4_add_self]
+      · rw [hf, ite_eq_left rfl, mul_one, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4]
       · intro b _ hb
         rw [hf, ite_eq_right (Ne.symm hb), mul_zero]
       · simp
@@ -251,18 +247,18 @@ theorem piGU_mem_UAloc_of_fix
     rw [ex, ey, hermStd_add_left, hermStd_add_right, hermStd_add_right, hxy, zero_add] at e
     have e2 : hermStd nx y + hermStd x ny = 0 := by
       have := congrArg (· + hermStd x y) e
-      rw [add_assoc, add_assoc, F4_add_self, add_zero] at this
+      rw [add_assoc, add_assoc, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, add_zero] at this
       exact this
     calc hermStd nx y = hermStd nx y + (hermStd nx y + hermStd x ny) := by rw [e2, add_zero]
-      _ = hermStd x ny := by rw [← add_assoc, F4_add_self, zero_add]
+      _ = hermStd x ny := by rw [← add_assoc, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, zero_add]
   have hherm : ∀ a b, H a b = H b a ^ 2 := by
     intro a b
     have h2 : hermStd (M *ᵥ f a + f a) (f b) = H a b := by
       rw [← hH a, hermStd_sum_smul_left, Finset.sum_eq_single b]
-      · rw [hermStd_swap', hf, ite_eq_left rfl]
+      · rw [CFSG.Fischer.hermStd_swap, hf, ite_eq_left rfl]
         ring
       · intro c _ hc
-        rw [hermStd_swap', hf, ite_eq_right hc]
+        rw [CFSG.Fischer.hermStd_swap, hf, ite_eq_right hc]
         ring
       · simp
     have h3 : hermStd (f a) (M *ᵥ f b + f b) = H b a ^ 2 := by

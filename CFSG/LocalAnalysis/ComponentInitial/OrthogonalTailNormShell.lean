@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasThree
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem shellAdj_symm {a : K} {x y : V} (h : ShellAdj Q a x y) : ShellAdj Q a y 
 theorem polar_eichler_apply_self {u v : V} (hu : Q u = 0) (hv : Q v = 0) (huv : polar Q u v = 0)
     (z : V) : polar Q z (eichler Q u v z) = 2 * Q z := by
   rw [eichler_apply hu huv, hv, zero_mul, add_zero, polar_sub_right, polar_add_right,
-    polar_smul_right_eq, polar_smul_right_eq, polar_self_eq_two_mul]
+    polar_smul_right_eq, polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   ring
 
 theorem exists_singular_decomposition [FiniteDimensional K V]

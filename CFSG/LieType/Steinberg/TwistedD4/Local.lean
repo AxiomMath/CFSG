@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.TwistedD4.Roots
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -69,7 +70,7 @@ theorem mem_sup3_iff
         mul_mem' := by
           rintro _ _ ⟨c, d, f, rfl⟩ ⟨c', d', f', rfl⟩
           refine ⟨c + c', d + d', f + f', ?_⟩
-          rw [mul3_mul_mul3' (hab c' d).symm (hae c' f).symm (hbe d' f).symm, ← xPar_add,
+          rw [prod_three_mul (hab c' d).symm (hae c' f).symm (hbe d' f).symm, ← xPar_add,
             ← xPar_add, ← xPar_add]
         one_mem' := ⟨0, 0, 0, by rw [xPar_zero, xPar_zero, xPar_zero, mul_one, mul_one]⟩
         inv_mem' := by
@@ -198,7 +199,7 @@ theorem commute_of_mem_twistedRootSubgroupD4
 theorem xOrbit_add
     {γ : Fin d4.rank → ℤ} (hγ : IsRoot d4 γ) (hne : rho γ ≠ γ) (c d : K) :
     xOrbit σ γ (c + d) = xOrbit σ γ c * xOrbit σ γ d := by
-  rw [xOrbit, xOrbit, xOrbit, mul3_mul_mul3' (commute_xPar_rho hγ hne _ _).symm
+  rw [xOrbit, xOrbit, xOrbit, prod_three_mul (commute_xPar_rho hγ hne _ _).symm
     (commute_xPar_rho_rho hγ hne _ _).symm
     (commute_xPar_rho (isRoot_rho hγ) (rho_rho_ne_rho hne) _ _).symm, ← xPar_add, ← xPar_add,
     ← xPar_add]
@@ -490,7 +491,7 @@ theorem twistC_twistC_mem_rankOne_zero
       (commute_rankOne_outer (a := nd 1) (b := nd 3) (by decide) (by decide) (by decide)
         (twistC_mem_rankOne_zero σ y'.2) (twistC_twistC_mem_rankOne_zero σ y.2)).symm
     simp only [Subgroup.coe_mul, map_mul]
-    exact (mul3_mul_mul3' h1 h2 h3).symm
+    exact (prod_three_mul h1 h2 h3).symm
 
 theorem phiShort_apply
     (y : 𝕃 (nd 0)) :
@@ -655,3 +656,43 @@ theorem hHat_le_rankOne
 end Short
 
 end CFSG.LieType.Steinberg.TwistedD4
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.LieType
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.TwistedD4
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.LieType.HighestRoot.isPGroup_twistedD4_rootGroup (σ : K →+* K) (hσ : ∀ c, σ (σ (σ c)) = c) {p : ℕ}
+    [Fact p.Prime] [CharP K p] {β : Fin (Tag.rank .G2) → ℤ} (hβ : IsRoot .G2 β) :
+    IsPGroup p (twistedRootGroup σ β) := by
+  rw [IsPGroup.iff_orderOf]
+  rintro ⟨x, hx⟩
+  have hpc : ∀ c : K, p • c = 0 := fun c => by
+    rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
+  have hxp : (⟨x, hx⟩ : twistedRootGroup σ β) ^ p = 1 := by
+    apply Subtype.ext
+    apply Subtype.ext
+    have hg := (mem_twistedRootGroup (σ := σ)).1 hx
+    obtain ⟨α, hα, hproj⟩ := exists_proj_eq hβ
+    show ((x : twistedGroup σ) : adjointGroup d4 K) ^ p = 1
+    by_cases hfix : rho α = α
+    · obtain ⟨c, -, hc⟩ := (mem_twistedRootSubgroupD4_iff_of_fixed hσ hα hproj hfix _).1 hg
+      rw [hc, xPar_pow', hpc, xPar_zero]
+    · obtain ⟨c, hc⟩ := (mem_twistedRootSubgroupD4_iff_of_orbit hσ hα hproj hfix _).1 hg
+      have hadd : ∀ n : ℕ, xOrbit σ α c ^ n = xOrbit σ α (n • c) := fun n => by
+        induction n with
+        | zero => simp [xOrbit_zero]
+        | succ n ih => rw [pow_succ, ih, ← xOrbit_add σ hα hfix, succ_nsmul]
+      rw [hc, hadd, hpc, xOrbit_zero]
+  have hdvd : orderOf (⟨x, hx⟩ : twistedRootGroup σ β) ∣ p := orderOf_dvd_of_pow_eq_one hxp
+  rcases (Nat.dvd_prime Fact.out).1 hdvd with h | h
+  · exact ⟨0, by rw [h, pow_zero]⟩
+  · exact ⟨1, by rw [h, pow_one]⟩
+
+end CFSG.ClassicalInvolution.ModelFacts

@@ -38,7 +38,7 @@ theorem inner_component_actions_force_layer {G : Type*} [Group G] [Finite G]
         iSup₂_le fun K' hK' => le_centralizer_iff.mp (hcomm K' hK')
       refine ⟨h * k, ?_, fun K' hK' x hx => ?_⟩
       · rw [Finset.iSup_insert]
-        exact mul_mem (mem_sup_right hh) (mem_sup_left hk)
+        exact mul_mem (Subgroup.mem_sup_right hh) (Subgroup.mem_sup_left hk)
       rcases Finset.mem_insert.mp hK' with hKK | hK's
       · subst hKK
         have hxh : x * h = h * x := mem_centralizer_iff.mp (hsupc hh) x hx

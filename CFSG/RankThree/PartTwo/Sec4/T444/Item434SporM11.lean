@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporKit
 public import CFSG.GH74.KGroups.M11
 public import Certificates.Certificate8037
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -16,18 +20,13 @@ namespace Item434SporM11
 
 open CFSG.GH74.KGroups CFSG.GH74.KGroups.M11 Equiv
 
-theorem m11_cent3_check :
-    ∀ x ∈ NativeSporadic.M11, x ^ 3 = 1 → x ≠ 1 →
-      Nat.card ↥(NativeSporadic.M11 ⊓ Subgroup.centralizer ({x} : Set (Perm (Fin 11)))) = 18 :=
-  Certificates.certificate8037
-
 theorem card_inf_centralizer_eq
     {x : Perm (Fin 11)} (hx : x ∈ CFSG.GH74.KGroups.M11.Q.originalSubgroup) (hx3 : x ^ 3 = 1)
     (hx1 : x ≠ 1) :
     Nat.card (CFSG.GH74.KGroups.M11.Q.originalSubgroup ⊓
       Subgroup.centralizer ({x} : Set (Perm (Fin 11))) : Subgroup (Perm (Fin 11))) = 18 := by
   rw [Q_subgroup] at hx ⊢
-  exact m11_cent3_check x hx hx3 hx1
+  exact Certificates.certificate8037 x hx hx3 hx1
 
 theorem card_centralizer_eq
     {x : NativeSporadic.M11} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) :
@@ -49,24 +48,6 @@ theorem card_centralizer_eq
   · rw [← Subgroup.coe_pow, hx3, Subgroup.coe_one]
   · intro h
     exact hx1 (Subtype.ext h)
-
-theorem eq_of_mem_of_card_eq_two {Y : Type*} [Group Y] {W : Subgroup Y} (hW : Nat.card W = 2)
-    {s t : Y} (hs : s ∈ W) (ht : t ∈ W) (hs1 : s ≠ 1) (ht1 : t ≠ 1) : s = t := by
-  have : Finite W := Nat.finite_of_card_ne_zero (by omega)
-  have hot : orderOf t = 2 := by
-    have hdvd : orderOf t ∣ 2 := hW ▸ Subgroup.orderOf_dvd_natCard W ht
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-    · exact absurd (orderOf_eq_one_iff.mp h1) ht1
-    · exact h2
-  have hWt : Subgroup.zpowers t = W :=
-    Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr ht)
-      (by rw [hW, Nat.card_zpowers, hot])
-  rw [← hWt] at hs
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  rw [← zpow_mod_orderOf, hot] at hs1 ⊢
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · exact absurd (by rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h0, zpow_zero]) hs1
-  · rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h1, zpow_one]
 
 theorem eq_bot_of_le_normalizer
     {B Y : Subgroup NativeSporadic.M11} (hB : CFSG.Assembly.IsElemAbelian 3 B)
@@ -124,7 +105,7 @@ theorem eq_bot_of_le_normalizer
       apply ht1
       calc t = c⁻¹ * (c * t * c⁻¹) * c := by group
         _ = 1 := by rw [h1]; group
-    have heq := eq_of_mem_of_card_eq_two hWc hctc htW hne1 ht1
+    have heq := LieType.Multipliers.L34Upper.eq_of_card_two hWc hctc htW hne1 ht1
     calc t * c = c * t * c⁻¹ * c := by rw [heq]
       _ = c * t := by group
   have htBmem : t ∈ B := centralizer3 hX B hBe hB9 t htB
@@ -143,9 +124,9 @@ theorem eq_bot_of_le_normalizer_mulAut
   have hX : NativeSporadic.IsSporadic NativeSporadic.M11 .M11 := ⟨MulEquiv.refl _⟩
   have : IsSimpleGroup NativeSporadic.M11 := CFSG.Sporadic.Mathieu.fam_m11_simplicity.2.2
   have hcen : Subgroup.center NativeSporadic.M11 = ⊥ :=
-    center_eq_bot_of_simple (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num)
   set ι := (MulAut.conj : NativeSporadic.M11 →* MulAut NativeSporadic.M11) with hι
-  have hinj : Function.Injective ι := conj_injective_of_center_eq_bot hcen
+  have hinj : Function.Injective ι := conj_injective_of_center_bot hcen
   have hsurj : Function.Surjective ι := by
     have : Finite (MulAut NativeSporadic.M11) := finite_mulAut hX
     have hle : Nat.card (MulAut NativeSporadic.M11) ≤ Nat.card NativeSporadic.M11 := by
@@ -159,7 +140,7 @@ theorem eq_bot_of_le_normalizer_mulAut
     rw [← Subgroup.card_map_of_injective hinj, hBmap, hR9]
   have hY₀ : Nat.card Y₀ = Nat.card Y := by
     rw [← Subgroup.card_map_of_injective hinj, hYmap]
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_of_map_injective hinj (hBmap ▸ hR)
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hBmap ▸ hR)
   have hBY : B ≤ Subgroup.normalizer (Y₀ : Set NativeSporadic.M11) := by
     intro b hb
     rw [Subgroup.mem_normalizer_iff]
@@ -187,7 +168,7 @@ theorem false_of_m11
     CFSG.GH74.KGroups.M11.autRank3_le_two hX _
       ⟨fun a ha b hb => congrArg Subtype.val (hRe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩), hRe.2⟩
   have h9 : Nat.card (A.map (quotConj e)) = 9 := by
-    rw [card_map_quotConj h e] at hle ⊢
+    rw [Item434Cover.card_map_quotConj_eq h e] at hle ⊢
     rcases h.card_layerStar with h9 | ⟨h27, -⟩
     · exact h9
     · omega

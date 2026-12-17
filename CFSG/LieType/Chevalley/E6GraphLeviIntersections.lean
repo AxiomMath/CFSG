@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.E6GraphLeviTheta
 public import CFSG.LieType.Chevalley.E6GraphLeviUnitary
 public import CFSG.LieType.Chevalley.GraphFixedParabolicLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -12,17 +13,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley.E6GraphHighe
 open scoped commutatorElement
 
 variable {E : Type} [Field E]
-
-theorem map_conj_eq_of_forall {G : Type*} [Group G] {P : G} (hP : P * P = 1) {Y : Subgroup G}
-    (h : ∀ y ∈ Y, P * y * P⁻¹ ∈ Y) : Y.map (MulAut.conj P).toMonoidHom = Y := by
-  have hPinv : P⁻¹ = P := (eq_inv_of_mul_eq_one_left hP).symm
-  refine le_antisymm ?_ fun y hy => ⟨P * y * P⁻¹, h y hy, ?_⟩
-  · rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  · change P * (P * y * P⁻¹) * P⁻¹ = y
-    rw [hPinv]
-    calc P * (P * y * P) * P = (P * P) * y * (P * P) := by group
-      _ = y := by rw [hP, one_mul, mul_one]
 
 @[expose] def foldedSetA : Set (Fin TwistTag.E6.foldedTag.rank) := {a | a.val ≠ 3}
 
@@ -111,7 +101,7 @@ theorem twistHom_pinnedX_theta
     twistHom TwistTag.E6 E σ
         (pinnedX TwistTag.E6.tag E (if t then e6HighestRoot else -e6HighestRoot) c) =
       pinnedX TwistTag.E6.tag E (if t then e6HighestRoot else -e6HighestRoot) (σ c) := by
-  rw [twistHom_apply, units_map_entrywiseHom_pinnedX']
+  rw [twistHom_apply, LocalAnalysis.WeakClosure81.units_map_entrywiseHom_pinnedX_E6]
   exact diagramMap_conj_pinnedX_theta h2 t (σ c)
 
 section Twisted
@@ -557,7 +547,7 @@ theorem _root_.CFSG.LieType.Chevalley.even_E6_graph_finite_Levi_intersections
         CFSG.LieType.Universal.Unitary.statedClassicalModel_center_quotient (F := K) (p := 2)
           (f := f) (n := 6) ⟨Nat.prime_two, hf, by norm_num, by simp⟩ hK
       exact ⟨hadm, F, i1, i2, hF, ⟨(e.symm.trans (QuotientGroup.congr _ _ (unitarySLEquiv hσ)
-        (CFSG.LieType.Universal.Unitary.map_center_mulEquiv _))).trans iso⟩⟩
+        (ComponentClassification.OuterAutomorphisms.center_map_equiv _))).trans iso⟩⟩
     have hC0map := map_conj_diagramMap_graphFixedRootGroup σE hσE hσσ
     have hPK := diagram_parabolic_maps (E := K)
     have hinter : ∀ {A : Subgroup (ModGL TwistTag.E6.tag K)},
@@ -582,7 +572,7 @@ theorem _root_.CFSG.LieType.Chevalley.even_E6_graph_finite_Levi_intersections
       fun B hB => ⟨map_mem_unitarySL hσσ hB, diagramMap_conj_realize_of_mem_unitarySL hK2 hB⟩,
       hQeq, fun x hx => ?_, ?_, fun a c => rootTorusSL2_conj_pinnedX_map hK2 _ a c⟩
     · rw [MonoidHom.comp_apply, map_uSL, thetaSL2_uSL hK2]
-    · rw [MonoidHom.comp_apply, map_vSL, thetaSL2_vSL hK2]
+    · rw [MonoidHom.comp_apply, HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL, thetaSL2_vSL hK2]
     · have h' : thetaTorusHom K (Units.map (algebraMap k K).toMonoidHom a) =
           thetaTorusHom K (Units.map (algebraMap k K).toMonoidHom b) := by
         rwa [thetaTorusHom_apply, thetaTorusHom_apply]

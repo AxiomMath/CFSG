@@ -1,6 +1,14 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongLemma14
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,7 +17,7 @@ namespace CFSG.Sporadic.Recognition.JankoWong
 open Equiv Equiv.Perm Subgroup CFSG.GH74 CFSG.GH74.GLS CFSG.Open
 
 theorem exists_fixed_of_inverts_of_odd_support {σ c : Perm (Fin 8)} (hσ : σ ^ 2 = 1)
-    (hodd : Odd c.support.card) (hinv : σ * c * σ⁻¹ = c⁻¹) : ∃ x, σ x = x := by
+    (hodd : Odd c.supportFinset.card) (hinv : σ * c * σ⁻¹ = c⁻¹) : ∃ x, σ x = x := by
   have hσσ : ∀ x, σ (σ x) = x := by
     intro x
     have := congrArg (fun q : Perm (Fin 8) => q x) hσ
@@ -17,9 +25,9 @@ theorem exists_fixed_of_inverts_of_odd_support {σ c : Perm (Fin 8)} (hσ : σ ^
   have h1 : σ * c = c⁻¹ * σ := by
     calc σ * c = (σ * c * σ⁻¹) * σ := by group
       _ = c⁻¹ * σ := by rw [hinv]
-  have hmem : ∀ x, x ∈ c.support → σ x ∈ c.support := by
+  have hmem : ∀ x, x ∈ c.supportFinset → σ x ∈ c.supportFinset := by
     intro x hx
-    rw [mem_support] at hx ⊢
+    rw [mem_supportFinset_iff] at hx ⊢
     intro hcx
     apply hx
     have h2 : σ (c x) = c⁻¹ (σ x) := by
@@ -28,9 +36,9 @@ theorem exists_fixed_of_inverts_of_odd_support {σ c : Perm (Fin 8)} (hσ : σ ^
     have h3 : c⁻¹ (σ x) = σ x := (Equiv.Perm.inv_eq_iff_eq).mpr hcx.symm
     rw [h3] at h2
     exact σ.injective h2
-  let f : c.support → c.support := fun x => ⟨σ x, hmem x x.2⟩
+  let f : c.supportFinset → c.supportFinset := fun x => ⟨σ x, hmem x x.2⟩
   have hf : ∀ x, f (f x) = x := fun x => Subtype.ext (hσσ x)
-  have hcard : Odd (Nat.card c.support) := by
+  have hcard : Odd (Nat.card c.supportFinset) := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe]
     exact hodd
   obtain ⟨x, hx⟩ := exists_fixed_of_sq_eq_one_odd hf hcard
@@ -102,37 +110,6 @@ section Gen
 
 variable {G : Type*} [Group G]
 
-theorem conj_eq_or_inv_gen {x g : G} (hx3 : orderOf x = 3)
-    (hg : g ∈ normalizer (zpowers x : Set G)) :
-    g * x * g⁻¹ = x ∨ g * x * g⁻¹ = x⁻¹ := by
-  have hx1 : x ≠ 1 := fun e => by rw [e, orderOf_one] at hx3; omega
-  have hmem : g * x * g⁻¹ ∈ zpowers x :=
-    (Subgroup.mem_normalizer_iff.mp hg x).mp (Subgroup.mem_zpowers x)
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  have hmod : x ^ (n % 3) = x ^ n := by
-    have := zpow_mod_orderOf x n
-    rwa [hx3] at this
-  have h3 : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rcases h3 with h | h | h
-  · exfalso
-    rw [h] at hmod
-    have h1 : g * x * g⁻¹ = 1 := by rw [← hn, ← hmod]; simp
-    apply hx1
-    calc x = g⁻¹ * (g * x * g⁻¹) * g := by group
-      _ = 1 := by rw [h1]; group
-  · left
-    rw [h] at hmod
-    rw [← hn, ← hmod]; simp
-  · right
-    rw [h] at hmod
-    rw [← hn, ← hmod]
-    have h2 : x ^ 2 * x = 1 := by
-      rw [← pow_succ]
-      have := pow_orderOf_eq_one x
-      rwa [hx3] at this
-    calc x ^ ((2 : ℤ)) = x ^ 2 := by norm_cast
-      _ = x⁻¹ := eq_inv_of_mul_eq_one_left h2
-
 theorem card_eq_two_mul_inf_centralizer {x e : G} (hx3 : orderOf x = 3) {U : Subgroup G}
     (hUN : U ≤ normalizer (zpowers x : Set G)) (heU : e ∈ U) (hex : e * x * e⁻¹ = x⁻¹) :
     Nat.card U = 2 * Nat.card (U ⊓ centralizer ({x} : Set G) : Subgroup G) := by
@@ -152,7 +129,7 @@ theorem card_eq_two_mul_inf_centralizer {x e : G} (hx3 : orderOf x = 3) {U : Sub
     rw [Subgroup.index_eq_two_iff]
     refine ⟨⟨e, heU⟩, fun b => ?_⟩
     have hbe : (b * ⟨e, heU⟩ : U) = ⟨(b : G) * e, U.mul_mem b.2 heU⟩ := rfl
-    rcases conj_eq_or_inv_gen hx3 (hUN b.2) with hb | hb
+    rcases conj_eq_or_eq_inv hx3 (hUN b.2) with hb | hb
     · refine Or.inr ⟨(hmem b).mpr hb, fun hbeK => ?_⟩
       have h1 := (hmem _).mp hbeK
       rw [hbe] at h1
@@ -179,41 +156,6 @@ theorem card_eq_two_mul_inf_centralizer {x e : G} (hx3 : orderOf x = 3) {U : Sub
   have h1 := Subgroup.card_mul_index K
   rw [hidx, hKcard] at h1
   omega
-
-theorem mem_normalizer_zpowers_of_inv {x e : G} (hex : e * x * e⁻¹ = x⁻¹) :
-    e ∈ normalizer (zpowers x : Set G) := by
-  have h1 : e⁻¹ * x⁻¹ * e = x := by
-    calc e⁻¹ * x⁻¹ * e = e⁻¹ * (e * x * e⁻¹) * e := by rw [hex]
-      _ = x := by group
-  have hex' : e⁻¹ * x * e = x⁻¹ := by
-    calc e⁻¹ * x * e = (e⁻¹ * x⁻¹ * e)⁻¹ := by group
-      _ = x⁻¹ := by rw [h1]
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have : e * x ^ n * e⁻¹ = (x⁻¹) ^ n := by rw [← hex]; exact conj_zpow.symm
-    rw [this]
-    exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers x)) n
-  · intro hh
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have : h = (x⁻¹) ^ m := by
-      calc h = e⁻¹ * (e * h * e⁻¹) * e := by group
-        _ = e⁻¹ * x ^ m * e := by rw [← hm]
-        _ = (e⁻¹ * x * e) ^ m := by
-            have := conj_zpow (a := e⁻¹) (b := x) (i := m)
-            simpa using this.symm
-        _ = (x⁻¹) ^ m := by rw [hex']
-    rw [this]
-    exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers x)) m
-
-theorem centralizer_le_normalizer_zpowers (x : G) :
-    centralizer ({x} : Set G) ≤ normalizer (zpowers x : Set G) := by
-  have h := Subgroup.centralizer_le_normalizer (G := G) ((zpowers x : Subgroup G) : Set G)
-  have e : centralizer (((zpowers x : Subgroup G)) : Set G) = centralizer ({x} : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rwa [e] at h
 
 end Gen
 
@@ -375,9 +317,9 @@ theorem false_of_centralizing_inverting_pair {v w : G} (hv2 : v ^ 2 = 1) (hw2 : 
     · exfalso
       exact S.not_isConj_type3_type33 c.ha3 ha'3 c.cycleType_a ht
         (isConj_iff.mpr ⟨k⁻¹, by show k⁻¹ * (c.a : G) * k⁻¹⁻¹ = k⁻¹ * (c.a : G) * k; simp⟩)
-  have hs3 : (S.ρ a').support.card = 3 := by rw [← sum_cycleType, hcyc]; simp
+  have hs3 : (S.ρ a').supportFinset.card = 3 := by rw [← sum_cycleType, hcyc]; simp
   have hty := S.cover.type2222_of_involution hw'2 hw'1 hw'z
-  have hfpf := fpf_of_type2222 hty
+  have hfpf := ne_self_of_cycleType_two_four hty
   have hinv : w' * a' * w'⁻¹ = a'⁻¹ := by
     apply Subtype.ext
     show k⁻¹ * w * k * (k⁻¹ * (c.a : G) * k) * (k⁻¹ * w * k)⁻¹ = (k⁻¹ * (c.a : G) * k)⁻¹
@@ -476,11 +418,11 @@ theorem false_of_klein_four_normalizing_a {u v : G} (hu : u ^ 2 = 1) (hv : v ^ 2
   have hv2' : v * v = 1 := by rwa [← pow_two]
   have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2'
   have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2'
-  rcases conj_eq_or_inv_gen hord hun with hu' | hu'
-  · rcases conj_eq_or_inv_gen hord hvn with hv' | hv'
+  rcases conj_eq_or_eq_inv hord hun with hu' | hu'
+  · rcases conj_eq_or_eq_inv hord hvn with hv' | hv'
     · exact c.false_of_klein_four_centralizing_a hu hv hu1 hv1 huv hc (hcomm hu') (hcomm hv')
     · exact c.false_of_centralizing_inverting_pair hu hv hu1 hv1 huv (hcomm hu') hc.symm hv'
-  · rcases conj_eq_or_inv_gen hord hvn with hv' | hv'
+  · rcases conj_eq_or_eq_inv hord hvn with hv' | hv'
     · exact c.false_of_centralizing_inverting_pair hv hu hv1 hu1 huv.symm (hcomm hv') hc hu'
     ·
       have huv2 : (u * v) ^ 2 = 1 := by
@@ -526,18 +468,18 @@ theorem card_ocl_a_ne_ten
     rw [hn10, hNG] at h
     omega
   set U : Subgroup G := c.NG ⊓ normalizer (zpowers (c.a : G) : Set G) with hU
-  have heU : e ∈ U := ⟨heNG, mem_normalizer_zpowers_of_inv hea⟩
+  have heU : e ∈ U := ⟨heNG, mem_normalizer_zpowers_of_conj_inv hea⟩
   have hUCa : U ⊓ centralizer ({(c.a : G)} : Set G) = c.NG ⊓ centralizer ({(c.a : G)} : Set G) := by
     ext y
     constructor
     · rintro ⟨⟨h1, -⟩, h2⟩; exact ⟨h1, h2⟩
-    · rintro ⟨h1, h2⟩; exact ⟨⟨h1, centralizer_le_normalizer_zpowers _ h2⟩, h2⟩
+    · rintro ⟨h1, h2⟩; exact ⟨⟨h1, ggSix_centralizer_le_normalizer_zpowers _ h2⟩, h2⟩
   have hUcard : Nat.card U = 2 * 5832 := by
     rw [card_eq_two_mul_inf_centralizer hord inf_le_right heU hea, hUCa, hCacard]
   have hf2U : (Nat.card U).factorization 2 = 4 := by
     rw [hUcard]
     have : (2 * 5832 : ℕ) = 2 ^ 4 * 729 := by norm_num
-    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two]
     have h729 : (729 : ℕ).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)
@@ -554,7 +496,7 @@ theorem card_ocl_a_ne_ten
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT₁GNG).toEquiv, hT₁Gcard,
       c.factorization_two_NG]; norm_num
   let T₂ : Sylow 2 ↥c.NG := Sylow.ofCard (T₁G.subgroupOf c.NG) hT₂card
-  obtain ⟨g, hg⟩ := sylow_conj_mem c.SylBn T₂
+  obtain ⟨g, hg⟩ := exists_conj_sylow c.SylBn T₂
   have hT₂mem : ∀ x : ↥c.NG, x ∈ (T₂ : Subgroup ↥c.NG) → (x : G) ∈ T₁G := fun x hx => by
     have : x ∈ T₁G.subgroupOf c.NG := by simpa [T₂] using hx
     exact Subgroup.mem_subgroupOf.mp this
@@ -623,7 +565,7 @@ theorem ne_one_of_mem_ocl {x y : G} (hx : x ≠ 1) (hy : y ∈ c.ocl x) : y ≠ 
 
 theorem factorization_58320 : (58320 : ℕ).factorization 2 = 4 := by
   have : (58320 : ℕ) = 2 ^ 4 * 3645 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two]
   have h : (3645 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
   simp [h]
@@ -659,7 +601,7 @@ theorem two_dvd_card_ocl_a
     have := c.ocl_nonempty (c.a : G)
     exact Nat.card_pos.ne'
   have := congrArg (fun m => m.factorization 2) h
-  simp only [Nat.factorization_mul hn0 Nat.card_pos.ne', Finsupp.add_apply, factorization_58320]
+  simp only [Nat.factorization_mul hn0 Nat.card_pos.ne', add_apply, factorization_58320]
     at this
   exact (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two hn0).mpr (by omega)
 
@@ -708,13 +650,6 @@ theorem card_ocl_a
     exact Nat.card_pos
   omega
 
-theorem factorization_three_58320 : (58320 : ℕ).factorization 3 = 6 := by
-  have : (58320 : ℕ) = 3 ^ 6 * 80 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three]
-  have h : (80 : ℕ).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h]
-
 theorem card_NG_inf_centralizer_a
     :
     Nat.card (c.NG ⊓ centralizer ({(c.a : G)} : Set G) : Subgroup G) = 2916 := by
@@ -736,7 +671,7 @@ theorem exists_sylow_three_NG
   have hf3 : (Nat.card Ca').factorization 3 = 6 := by
     rw [hCacard]
     have : (2916 : ℕ) = 3 ^ 6 * 4 := by norm_num
-    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three]
     have h : (4 : ℕ).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
     simp [h]
@@ -749,7 +684,7 @@ theorem exists_sylow_three_NG
   have hW₁' : IsPGroup 3 (W₁.subgroupOf c.NG) :=
     hW₁p.of_equiv (Subgroup.subgroupOfEquivOfLe hW₁NG).symm
   obtain ⟨W₂, hW₂⟩ := hW₁'.exists_le_sylow
-  have hf3NG : (Nat.card c.NG).factorization 3 = 6 := by rw [hNG]; exact factorization_three_58320
+  have hf3NG : (Nat.card c.NG).factorization 3 = 6 := by rw [hNG]; exact CFSG.factorization_58320
   have hW₂card : Nat.card W₂ = 3 ^ 6 := by rw [W₂.card_eq_multiplicity, hf3NG]
   set W : Subgroup G := (W₂ : Subgroup ↥c.NG).map c.NG.subtype with hW
   have hWcard : Nat.card W = 3 ^ 6 := by

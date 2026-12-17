@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.OddInvProof.A5OddBase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.A5CentBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -17,19 +18,10 @@ open scoped Classical
 private def a5CentCardOdd (x : alternatingGroup (Fin 5)) : ℕ :=
   ((Finset.univ : Finset (alternatingGroup (Fin 5))).filter fun y => y * x = x * y).card
 
-private theorem a5_pow_eq_one_or :
-    ∀ k : alternatingGroup (Fin 5), k ^ 2 = 1 ∨ k ^ 3 = 1 ∨ k ^ 5 = 1 := by
-  decide +kernel
-
-private theorem isConj_orderOf_eq {x y : alternatingGroup (Fin 5)} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq (c : alternatingGroup (Fin 5)) hc
-
 private theorem a5_orderOf_eq_one_or_three_or_five {k : alternatingGroup (Fin 5)}
     (hodd : Odd (orderOf k)) :
     orderOf k = 1 ∨ orderOf k = 3 ∨ orderOf k = 5 := by
-  rcases a5_pow_eq_one_or k with h2 | h3 | h5
+  rcases alt_five_orders k with h2 | h3 | h5
   · left
     rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h2) with h | h
     · exact h
@@ -100,7 +92,7 @@ theorem oddInv_wr_card_three {u v : A5WrTwo} (hu : u ∉ _root_.commutator A5WrT
       rw [hkeq]
       exact oddInv_wr_orderOf_baseEmb hconj
     rw [← h1, h3]
-  have hk'3 : orderOf k' = 3 := (isConj_orderOf_eq hconj).symm.trans hk3
+  have hk'3 : orderOf k' = 3 := (CFSG.isConj_orderOf_eq hconj).symm.trans hk3
   have hk3pow : k ^ 3 = 1 := by
     have h := pow_orderOf_eq_one k
     rwa [hk3] at h
@@ -128,7 +120,7 @@ theorem oddInv_wr_card_five {u v : A5WrTwo} (hu : u ∉ _root_.commutator A5WrTw
       rw [hkeq]
       exact oddInv_wr_orderOf_baseEmb hconj
     rw [← h1, h5]
-  have hk'5 : orderOf k' = 5 := (isConj_orderOf_eq hconj).symm.trans hk5
+  have hk'5 : orderOf k' = 5 := (CFSG.isConj_orderOf_eq hconj).symm.trans hk5
   have hk5pow : k ^ 5 = 1 := by
     have h := pow_orderOf_eq_one k
     rwa [hk5] at h

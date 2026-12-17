@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W15TenIdx
 public import CFSG.LocalAnalysis.WeakClosure81.W15TenOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,35 +54,6 @@ private theorem b15_le_normalizer_commutator {C Q V : Subgroup G}
     | mem g hg =>
         obtain ⟨a, ha, b, hb, rfl⟩ := hg
         exact h d hd a ha b hb
-    | one => simp
-    | mul x y _ _ ihx ihy =>
-        have he : d * (x * y) * d⁻¹ = (d * x * d⁻¹) * (d * y * d⁻¹) := by group
-        rw [he]
-        exact Subgroup.mul_mem _ ihx ihy
-    | inv x _ ih =>
-        have he : d * x⁻¹ * d⁻¹ = (d * x * d⁻¹)⁻¹ := by group
-        rw [he]
-        exact Subgroup.inv_mem _ ih
-  intro x
-  exact ⟨key c hc x, fun hx => by
-    have h1 := key c⁻¹ (C.inv_mem hc) (c * x * c⁻¹) hx
-    simpa [mul_assoc] using h1⟩
-
-omit [Finite G] in
-private theorem b15_le_normalizer_sup {C A B : Subgroup G}
-    (hA : C ≤ normalizer (A : Set G))
-    (hB : ∀ c ∈ C, ∀ b ∈ B, c * b * c⁻¹ ∈ A ⊔ B) :
-    C ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ d ∈ C, ∀ x ∈ A ⊔ B, d * x * d⁻¹ ∈ A ⊔ B := by
-    intro d hd x hx
-    rw [Subgroup.sup_eq_closure] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem g hg =>
-        rcases hg with hgA | hgB
-        · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 (hA hd) g).1 hgA)
-        · exact hB d hd g hgB
     | one => simp
     | mul x y _ _ ihx ihy =>
         have he : d * (x * y) * d⁻¹ = (d * x * d⁻¹) * (d * y * d⁻¹) := by group
@@ -203,7 +175,7 @@ theorem le_commutator_sup (hI : NamedInputs15 G) (hW : W15Eight1 G)
     (le_inf hV_norm_L Subgroup.le_normalizer).trans
       (Subgroup.inf_normalizer_le_normalizer_sup L V₀)
   have hQ_norm_N : Q₀ ≤ normalizer (N : Set G) := by
-    refine b15_le_normalizer_sup (C := Q₀) (A := L) (B := V₀) hQ_norm_L fun c hc b hb => ?_
+    refine b15_le_normalizer_sup (K := Q₀) (I := L) (C := V₀) hQ_norm_L fun c hc b hb => ?_
     have hcomm : ⁅c, b⁆ ∈ D := Subgroup.commutator_mem_commutator hc hb
     have he : c * b * c⁻¹ = ⁅c, b⁆ * b := by
       rw [commutatorElement_def]

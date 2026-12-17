@@ -61,3 +61,14 @@ set_option maxRecDepth 400000
   CertificateChecks.KernelLC.L39.sylowBaseArr 4 CFSG.EvenSmallLie.Child3.SelL39.sylowWords
 
 end
+
+namespace CertificateChecks.KernelHSStd.PumpU3
+open CFSG.KC.Enum
+open CFSG.KS
+open CertificateChecks.KernelLC.L39
+set_option maxRecDepth 400000
+
+public theorem permLT : allN 7 (fun j => permOK 182 8 (mask 8) (182 * 8) (LT.S j) (LT.SI j)) = true := by
+  quickRfl
+
+end CertificateChecks.KernelHSStd.PumpU3

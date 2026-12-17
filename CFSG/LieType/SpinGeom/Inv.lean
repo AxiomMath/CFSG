@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LieType.SpinGeom.Elt
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -171,15 +174,6 @@ theorem orderOf_torus_dvd {i j : Fin 3} (hij : i ≠ j) {ω : K} (hω : ω ≠ 0
     exact Matrix.diagonal_one
   exact Subtype.ext (h2.trans Matrix.SpecialLinearGroup.coe_one.symm)
 
-theorem odd_card_sub_one : Odd (Nat.card K - 1) := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hq⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hq]
-  have h2 : Even (2 ^ (n : ℕ)) := (Nat.even_pow.2 ⟨even_two, n.ne_zero⟩)
-  obtain ⟨k, hk⟩ := h2
-  have h3 : 0 < 2 ^ (n : ℕ) := pow_pos (by norm_num) _
-  exact ⟨k - 1, by omega⟩
-
 omit [Finite K] [CharP K 2] in
 theorem diag_mul_transvection (d : Fin 3 → K) (i j : Fin 3) (hdj : d j ≠ 0) (s : K) :
     Matrix.diagonal d * Matrix.transvection i j s =
@@ -290,16 +284,6 @@ theorem tvE_act (i j : Fin 3) (hij : i ≠ j) (r : K) (v : Fin (2 * 4) → K) :
     Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) *ᵥ v = _
   rw [sE_act, coe_tvSL]
 
-omit [CharP K 2] in
-theorem exists_ne_zero_one (hq : 4 ≤ Nat.card K) : ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-  have := Fintype.ofFinite K
-  classical
-  have hc : ({0, 1} : Finset K).card < (Finset.univ : Finset K).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact lt_of_le_of_lt Finset.card_le_two (by omega)
-  obtain ⟨ω, -, hω⟩ := Finset.exists_mem_notMem_of_card_lt_card hc
-  exact ⟨ω, fun h => hω (by simp [h]), fun h => hω (by simp [h])⟩
-
 theorem inv_root_elements {W : AddSubgroup ((Fin (2 * 4) → K) × C)}
     {A : Subgroup (GL (Fin (2 * 4)) K)} (hq : 4 ≤ Nat.card K)
     (hodd : ∀ M ∈ spinSeven K, Odd (orderOf M) →
@@ -314,7 +298,7 @@ theorem inv_root_elements {W : AddSubgroup ((Fin (2 * 4) → K) × C)}
     ∀ i j : Fin 3, i ≠ j → ∀ r : K, ∃ M : GL (Fin (2 * 4)) K,
       (∀ v, (M : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) *ᵥ v =
         spinElt K 0 0 (Matrix.transvection i j r) v) ∧ ∀ a ∈ A, M * a * M⁻¹ ∈ A := by
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one hq
+  obtain ⟨ω, hω0, hω1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq
   have hT : ∀ (i j : Fin 3) (hij : i ≠ j) (r : K), InvAt W A (tvE i j hij r) := fun i j hij r =>
     InvAt.of_root hodd (x := tvE i j hij) (tvE_mul i j hij) (fun a => sE_mem 0 0 _)
       (fun a => sE_fix 0 0 _) (t := spinIota (torusSL i j hij hω0)) (sE_mem 0 0 _)

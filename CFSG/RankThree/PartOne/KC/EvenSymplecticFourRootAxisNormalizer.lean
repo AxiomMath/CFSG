@@ -192,7 +192,7 @@ theorem normalForm_unique {v v' : Fin 2 → K} {c c' : K} {l l' : Kˣ} {M M' : S
 variable (K) in
 @[expose] def rootU₂ : Subgroup (antiSp K) where
   carrier := {g | ∃ c : K, g = uElt 0 0 c 0}
-  one_mem' := ⟨0, uElt_zero_eq_one.symm⟩
+  one_mem' := ⟨0, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm⟩
   mul_mem' := by
     rintro _ _ ⟨c, rfl⟩ ⟨e, rfl⟩
     exact ⟨c + e, by rw [uElt_mul]; congr 1 <;> ring⟩
@@ -203,7 +203,7 @@ variable (K) in
 variable (K) in
 @[expose] def rootU₁ : Subgroup (antiSp K) where
   carrier := {g | ∃ b : K, g = uElt 0 b 0 0}
-  one_mem' := ⟨0, uElt_zero_eq_one.symm⟩
+  one_mem' := ⟨0, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm⟩
   mul_mem' := by
     rintro _ _ ⟨b, rfl⟩ ⟨e, rfl⟩
     exact ⟨b + e, by rw [uElt_mul]; congr 1 <;> ring⟩

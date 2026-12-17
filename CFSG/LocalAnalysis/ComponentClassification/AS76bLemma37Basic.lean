@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,19 +16,6 @@ open Lemma34 Lemma22
 variable {G : Type*} [Group G]
 
 section Transfer
-
-theorem centralizer_subgroupOf {L X : Subgroup G} (hLX : L ≤ X) :
-    centralizer ((L.subgroupOf X : Subgroup X) : Set X) =
-      (centralizer (L : Set G)).subgroupOf X := by
-  ext c
-  rw [mem_subgroupOf, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h l hl
-    have hl' : (⟨l, hLX hl⟩ : X) ∈ (L.subgroupOf X : Set X) := hl
-    simpa using congrArg Subtype.val (h _ hl')
-  · intro h l hl
-    apply Subtype.ext
-    simpa using h l hl
 
 theorem conj_subgroupOf (L : Subgroup G) {X : Subgroup G} (g : X) :
     conj (L.subgroupOf X) g = (conj L (g : G)).subgroupOf X := by
@@ -47,8 +35,8 @@ theorem isSylowOf_subgroupOf_iff [Finite G] {p : ℕ} [Fact p.Prime] {P Q X : Su
 
 theorem isQuasisimple_subgroupOf_iff {L X : Subgroup G} (hLX : L ≤ X) :
     CFSG.Open.IsQuasisimple ↥(L.subgroupOf X) ↔ CFSG.Open.IsQuasisimple ↥L :=
-  ⟨isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hLX),
-    isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hLX).symm⟩
+  ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (subgroupOfEquivOfLe hLX),
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (subgroupOfEquivOfLe hLX).symm⟩
 
 theorem isSolvable_subgroupOf {K X : Subgroup G} (hKX : K ≤ X) (h : Group.IsSolvable ↥K) :
     Group.IsSolvable ↥(K.subgroupOf X) :=
@@ -60,11 +48,6 @@ end Transfer
 section Sylow
 
 variable [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_of_le_of_even {K Q : Subgroup G} (hK : TightlyEmbedded K) (hQK : Q ≤ K)
-    (hQ : Even (Nat.card Q)) : normalizer (Q : Set G) ≤ normalizer (K : Set G) :=
-  StandardSubgroupAPI.normalizer_le_normalizer_of_le_of_even hK hQK hQ
 
 theorem isSylowOf_of_isSylowOf_inf_normalizer {R X : Subgroup G}
     (h : IsSylowOf 2 R (X ⊓ normalizer (R : Set G))) : IsSylowOf 2 R X := by
@@ -106,7 +89,7 @@ theorem isSolvable_oddCoreIn_sup {G : Type} [Group G] [Finite G] {K R : Subgroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := oddCoreIn K with hOdef
   set X := O ⊔ R with hX
-  have hXK : X ≤ K := sup_le (oddCoreIn_le K) hR.le
+  have hXK : X ≤ K := sup_le (Asc76X.oddCoreIn_le K) hR.le
   have hOX : O ≤ X := le_sup_left
   have hOn : (O.subgroupOf X).Normal :=
     (normal_subgroupOf_iff_le_normalizer hOX).mpr
@@ -117,7 +100,7 @@ theorem isSolvable_oddCoreIn_sup {G : Type} [Group G] [Finite G] {K R : Subgroup
     exact odd_card_oddCoreIn K
   have hXOsolv : Group.IsSolvable (↥X ⧸ O.subgroupOf X) := by
     have hidx : O.relIndex X = O.relIndex R :=
-      AschbacherTheorem3.relIndex_sup_of_le_normalizer
+      zb_relIndex_sup
         (hR.le.trans ((le_normalizer).trans (normalizer_le_normalizer_oddCoreIn K)))
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hR.isPGroup
     have hdvd : Nat.card (↥X ⧸ O.subgroupOf X) ∣ 2 ^ m := by

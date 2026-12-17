@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PTheta
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PSMono
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,15 +16,6 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V} {G : Type} [Group G] {L : Subgroup G}
 
-private theorem ffOutFF6PSyl1_relIndex_map_dvd {M P : Type*} [Group M] [Group P]
-    (f : M →* P) (A B : Subgroup M) :
-    (A.map f).relIndex (B.map f) ∣ A.relIndex B := by
-  have hB : B.map f = (f.comp B.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hB, ← Subgroup.index_comap]
-  exact Subgroup.index_dvd_of_le fun b hb =>
-    Subgroup.mem_comap.mpr (Subgroup.mem_map.mpr ⟨b, hb, rfl⟩)
-
 omit [FiniteDimensional (ZMod 3) V] in
 theorem ff6p_thetaImg_isSylow2Of (θ : ↥(Subgroup.normalizer (L : Set G)) →* ProjSim Q)
     {H S₁ : Subgroup G} (hHN : H ≤ Subgroup.normalizer (L : Set G)) (hS : IsSylow2Of S₁ H) :
@@ -34,7 +26,7 @@ theorem ff6p_thetaImg_isSylow2Of (θ : ↥(Subgroup.normalizer (L : Set G)) →*
     exact mem_ffThetaImg_iff.mpr ⟨s, hs, hS.1 hsS, rfl⟩
   · intro hdvd
     have hdvd' : (ffThetaImg θ S₁).relIndex (ffThetaImg θ H) ∣ S₁.relIndex H := by
-      have h := ffOutFF6PSyl1_relIndex_map_dvd θ
+      have h := relIndex_map_dvd_relIndex θ
         (S₁.subgroupOf (Subgroup.normalizer (L : Set G)))
         (H.subgroupOf (Subgroup.normalizer (L : Set G)))
       rw [Subgroup.relIndex_subgroupOf hHN] at h

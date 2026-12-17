@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.KGroups.L3EpsUniBlock
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearData
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -20,12 +22,6 @@ variable {p f : ℕ} {F : Type} [Field F]
     (∀ g ∈ Ω, ∃ c : Fˣ, B * glAut σ (g : GL (Fin 3) F) * B⁻¹ =
       (g : GL (Fin 3) F) * GeneralLinearGroup.scalar (Fin 3) c) →
     ∀ g ∈ Ω, B * glAut σ (g : GL (Fin 3) F) * B⁻¹ = (g : GL (Fin 3) F)
-
-theorem scalar_injective_GL3 :
-    Function.Injective (GeneralLinearGroup.scalar (Fin 3) : Fˣ → GL (Fin 3) F) := by
-  intro c d hcd
-  have h1 := congrArg (fun x : GL (Fin 3) F => (x : Matrix (Fin 3) (Fin 3) F) 0 0) hcd
-  simpa [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Units.ext_iff] using h1
 
 theorem centOK_of_perfect {Ω : Subgroup ↥(unitarySU p f F 3)} (hperf : Group.IsPerfect ↥Ω) :
     CentOK p f Ω := by
@@ -60,7 +56,7 @@ theorem centOK_of_perfect {Ω : Subgroup ↥(unitarySU p f F 3)} (hperf : Group.
                       GeneralLinearGroup.scalar (Fin 3) (c y) := by rw [hcomm]
                 _ = _ := by rw [map_mul]; group
       exact mul_left_cancel this
-    exact scalar_injective_GL3 h4
+    exact RankThree.PartTwo.Sec4.scalar_injective_three h4
   let cf : ↥Ω →* Fˣ := MonoidHom.mk' (fun x => c (x : ↥(unitarySU p f F 3)))
     (fun x y => hmul x x.2 y y.2)
   have hker : commutator ↥Ω ≤ cf.ker := Group.Abelianization.commutator_le_ker cf

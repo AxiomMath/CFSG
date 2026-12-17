@@ -22,7 +22,7 @@ variable {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card
   (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n) {Ω : Type} [Field Ω] [Algebra K Ω]
   [IsAlgClosure K Ω] (Fr : Ω →+* Ω) (hFr : ∀ c, Fr c = c ^ 2 ^ n)
 
-private lemma mem_coTorus_of_mem_thetaTorus {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
+public lemma mem_coTorus_of_mem_thetaTorus {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ n) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n)
     {Ω : Type} [Field Ω] [Algebra K Ω] [IsAlgClosure K Ω] (Fr : Ω →+* Ω)
     (hFr : ∀ c, Fr c = c ^ 2 ^ n) (h3 : 3 ∣ 2 ^ n + 1) {g : ModGL Tag.E6 Ω}
@@ -49,7 +49,7 @@ private lemma mem_coTorus_of_mem_thetaTorus {n : ℕ} (hn : 1 ≤ n) {K : Type} 
   rw [Subgroup.mem_comap] at hx'
   simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hx'
 
-private lemma map_conj_coTorus_le_iSup {n : ℕ} {Ω : Type} [Field Ω] {R : Type} [Group R]
+public lemma map_conj_coTorus_le_iSup {n : ℕ} {Ω : Type} [Field Ω] {R : Type} [Group R]
     (g : ModGL Tag.E6 Ω) (Ψ : R →* ModGL Tag.E6 Ω)
     (d : Fin Tag.E6.rank → rootsOfUnity (2 ^ n + 1) Ω →* R)
     (hΨd : ∀ (j : Fin Tag.E6.rank) (s : rootsOfUnity (2 ^ n + 1) Ω),

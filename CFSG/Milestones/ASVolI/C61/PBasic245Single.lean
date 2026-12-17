@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Single
 public import CFSG.Milestones.ASVolI.C61.CS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,7 +37,7 @@ theorem H_le_normalizer (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S L = 
 
 theorem H_pow_mem (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S L = L) :
     ∀ g ∈ H, ∃ k : ℕ, g ^ 2 ^ k ∈ L := fun _ hg =>
-  C1.exists_pow_mem_of_mem_sup (isPGroup_S hcs) (S_le_normalizer hj) (H_eq hcs hj ▸ hg)
+  exists_pow_mem (isPGroup_S hcs) (S_le_normalizer hj) (H_eq hcs hj ▸ hg)
 
 theorem inf_centralizer_eq (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S L = L) :
     H ⊓ centralizer (blockU L : Set G) = pCoreOf 2 H :=
@@ -42,12 +48,12 @@ theorem pCoreOf_le_S (hcs : burnsideC56_CS G T M H S L) : pCoreOf 2 H ≤ S :=
 
 theorem blockQ_le_pCoreOf (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S L = L) :
     blockQ L ≤ pCoreOf 2 H :=
-  C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans (le_H hcs))
+  C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans (le_H hcs))
     (fun _ hg => C1.mem_normalizer_blockQ (H_le_normalizer hcs hj hg)) (C1.blockQ_isPGroup L)
 
 theorem blockU_le_pCoreOf (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S L = L) :
     blockU L ≤ pCoreOf 2 H :=
-  (C1.blockU_le_blockQ (isShort hcs)).trans (blockQ_le_pCoreOf hcs hj)
+  (H13.Ch4.G2Ru.blockU_le_blockQ (isShort hcs)).trans (blockQ_le_pCoreOf hcs hj)
 
 theorem noCommonNormal (hcs : burnsideC56_CS G T M H S L) {M₀ : Subgroup G} (hSM : S ≤ M₀)
     (hMT : M₀ ≤ T) (hne : S ≠ M₀) : C5.NoCommonNormal S H M₀ := by
@@ -62,7 +68,7 @@ theorem noCommonNormal (hcs : burnsideC56_CS G T M H S L) {M₀ : Subgroup G} (h
 theorem blockQ_le_pCoreOf_conjJoin (hcs : burnsideC56_CS G T M H S L) :
     blockQ L ≤ pCoreOf 2 (conjJoin S L) := by
   have hLK : L ≤ conjJoin S L := le_conjJoin L (one_mem _)
-  refine C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans hLK) ?_ (C1.blockQ_isPGroup L)
+  refine C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans hLK) ?_ (C1.blockQ_isPGroup L)
   rcases hcs.blocks with hj | ⟨t, ht, hne, hK, hcomm⟩
   · rw [hj]
     exact C1.le_normalizer_blockQ L
@@ -71,8 +77,8 @@ theorem blockQ_le_pCoreOf_conjJoin (hcs : burnsideC56_CS G T M H S L) :
     have hc : L.map (MulAut.conj t).toMonoidHom ≤ centralizer (L : Set G) := by
       rw [Subgroup.le_centralizer_iff]
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
-    exact C5.le_normalizer_of_commute fun u hu a ha =>
-      (Subgroup.mem_centralizer_iff.mp (hc hu) a (C1.blockQ_le L ha)).symm
+    exact shift_le_normalizer_of_comm fun u hu a ha =>
+      (Subgroup.mem_centralizer_iff.mp (hc hu) a (Setup.Campbell.blockQ_le_self L ha)).symm
 
 theorem pCoreOf_conjJoin_le (hcs : burnsideC56_CS G T M H S L) :
     pCoreOf 2 (conjJoin S L) ≤ pCoreOf 2 H := by
@@ -88,7 +94,7 @@ theorem pCoreOf_conjJoin_le (hcs : burnsideC56_CS G T M H S L) :
 
 theorem blockU_le_pCoreOf_general (hcs : burnsideC56_CS G T M H S L) :
     blockU L ≤ pCoreOf 2 H :=
-  (C1.blockU_le_blockQ (isShort hcs)).trans
+  (H13.Ch4.G2Ru.blockU_le_blockQ (isShort hcs)).trans
     ((blockQ_le_pCoreOf_conjJoin hcs).trans (pCoreOf_conjJoin_le hcs))
 
 theorem exists_index_two (hcs : burnsideC56_CS G T M H S L) :
@@ -256,7 +262,7 @@ theorem single_rank1 (hN : NaturalModuleStructure)
   have hBX : B ≤ X := le_sup_right
   have hXN : X ≤ normalizer (L : Set G) := sup_le Subgroup.le_normalizer hBN
   have hXpow : ∀ g ∈ X, ∃ k : ℕ, g ^ 2 ^ k ∈ L := fun _ hg =>
-    C1.exists_pow_mem_of_mem_sup hB2 hBN hg
+    exists_pow_mem hB2 hBN hg
   have hC111X : X ⊓ centralizer (U : Set G) = pCoreOf 2 X :=
     C1.inf_centralizer_blockU_eq hLsh hLX hXN hXpow
   have hQX : Q = pCoreOf 2 X := by
@@ -269,16 +275,16 @@ theorem single_rank1 (hN : NaturalModuleStructure)
     rw [hQX]
     exact hLX.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 X)
   have hQLX : blockQ L ≤ pCoreOf 2 X :=
-    C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans hLX)
+    C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans hLX)
       (fun _ hg => C1.mem_normalizer_blockQ (hXN hg)) (C1.blockQ_isPGroup L)
   have hUQ : U ≤ Q := by
     rw [hQX]
-    exact (C1.blockU_le_blockQ hLsh).trans hQLX
+    exact (H13.Ch4.G2Ru.blockU_le_blockQ hLsh).trans hQLX
   have hR1 : C5.Rank1 B Q U W q :=
     { U_le_Q := hUQ
       Q_le_B := inf_le_left
-      B_le_normQ := fun _ hb => C5.mem_normalizer_inf (Subgroup.le_normalizer hb)
-        (C5.mem_normalizer_centralizer (hBU hb))
+      B_le_normQ := fun _ hb => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hb)
+        (mem_normalizer_centralizer_of_mem (hBU hb))
       B_le_normU := hBU
       Q_eq := rfl
       W_le_U := hWU
@@ -313,10 +319,10 @@ theorem single_rank1 (hN : NaturalModuleStructure)
     intro x hx hxS
     obtain ⟨hx1, hx2⟩ := hxfacts x hx hxS
     refine ⟨(hR1.relIndex_inf_conj (normalizer_le_normalizer_baum S
-      (normalizer_of_relIndex_two hSM h2 hx)) hx1).1, ?_⟩
-    exact C5.Rank1.rank1_main hR1 hC rfl hq2 (normalizer_of_relIndex_two hSM h2 hx)
+      (le_normalizer_of_relIndex_two hSM h2 hx)) hx1).1, ?_⟩
+    exact C5.Rank1.rank1_main hR1 hC rfl hq2 (le_normalizer_of_relIndex_two hSM h2 hx)
       (mul_self_mem_of_relIndex_two h2 hx hxS) hx1 hx2 (C1.blockU_sq hLsh)
-      ((C1.blockU_le_blockQ hLsh).trans (C1.blockQ_le L)) hKQ hZ hgen hSN
+      ((H13.Ch4.G2Ru.blockU_le_blockQ hLsh).trans (Setup.Campbell.blockQ_le_self L)) hKQ hZ hgen hSN
       (S_le_normalizer_blockU hj) (H_eq hcs hj ▸ le_rfl)
       (le_sup_zpowers_of_relIndex_two h2 hx hxS) (pCoreOf_le_S hcs)
       hSP hHP hUP hQP hPU hCRU
@@ -327,7 +333,7 @@ theorem single_rank1 (hN : NaturalModuleStructure)
     exact hne (le_antisymm hSM hcon)
   obtain ⟨hx1, hx2⟩ := hxfacts x₀ hx₀ hx₀S
   have hxB : x₀ ∈ normalizer (B : Set G) :=
-    normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hSM h2 hx₀)
+    normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hSM h2 hx₀)
   obtain ⟨-, -, -, -, -, hQe, -⟩ := hmain x₀ hx₀ hx₀S
   have hQ2 : IsPGroup 2 Q := hB2.to_le inf_le_left
   have hLQ' : blockQ L ≤ Q := by
@@ -338,7 +344,7 @@ theorem single_rank1 (hN : NaturalModuleStructure)
   have hXX₁ : L ⊔ Q ≤ X := sup_le hLX (inf_le_left.trans hBX)
   have hXN₁ : X ≤ normalizer ((L ⊔ Q : Subgroup G) : Set G) :=
     sup_le (fun l hl => Subgroup.le_normalizer (Subgroup.mem_sup_left hl))
-      (fun b hb => C1.mem_normalizer_sup (hBN hb) (hR1.B_le_normQ hb))
+      (fun b hb => mem_normalizer_sup' (hBN hb) (hR1.B_le_normQ hb))
   have hP₁ : IsSylowTwoOf (B ⊓ (L ⊔ Q)) (L ⊔ Q) :=
     RankOneRecog.isSylowTwoOf_inf_of_subnormal hBsyl hXX₁
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hXX₁).mpr hXN₁).isSubnormal
@@ -359,7 +365,7 @@ theorem single_rank1 (hN : NaturalModuleStructure)
     refine le_antisymm (sup_le hCP (le_inf inf_le_left hQX₁)) fun g hg => ?_
     obtain ⟨hgB, hgX⟩ := hg
     rw [← hBeq] at hgB
-    obtain ⟨a, ha, q', hq', rfl⟩ := C5.mem_sup_of_le_normalizer hUxN hgB
+    obtain ⟨a, ha, q', hq', rfl⟩ := mem_sup_of_normalizer hUxN hgB
     have haX : a ∈ L ⊔ Q := by
       have := Subgroup.mul_mem _ hgX (Subgroup.inv_mem _ (hQX₁ hq'))
       simpa using this
@@ -394,7 +400,7 @@ theorem c56_7_single (hN : NaturalModuleStructure)
     push Not at hcon
     exact hne (le_antisymm hSM hcon)
   obtain ⟨-, o1, o2, -, o4, -, o6, -, -, o9, -, o11⟩ := hmain x₀ hx₀ hx₀S
-  have hUL : U ≤ L := (C1.blockU_le_blockQ hLsh).trans (C1.blockQ_le L)
+  have hUL : U ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLsh).trans (Setup.Campbell.blockQ_le_self L)
   have hbaumD : baumD S L = Q ⊓ centralizer (L : Set G) := by
     have hCLU : centralizer (L : Set G) ≤ centralizer (U : Set G) :=
       Subgroup.centralizer_le (fun u hu => hUL hu)
@@ -413,7 +419,7 @@ theorem c56_7_single (hN : NaturalModuleStructure)
   unfold C56_7Concl
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hblockU0, hj]
-    exact le_antisymm (C1.blockU_le_blockQ hLsh) hUeq
+    exact le_antisymm (H13.Ch4.G2Ru.blockU_le_blockQ hLsh) hUeq
   · rw [hbaumD]
     exact C5.isElemAbelian_two_iff.mpr o2
   · rw [hbaumD, hblockD]

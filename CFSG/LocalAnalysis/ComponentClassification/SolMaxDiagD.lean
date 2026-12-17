@@ -19,7 +19,7 @@ theorem nonempty_coreQuot_of_le_centralizer [Finite X] {M : Subgroup X} {m : ℕ
     {H : Subgroup X} (hHN : H ≤ normalizer (M : Set X))
     (hker : ∀ g ∈ H, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g))
     {e₀ : X} (he₀H : e₀ ∈ H) (he₀2 : e₀ * e₀ = 1)
-    (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 4) {k : ℕ} (hk : 5 ≤ k) (hmk : m = k + 4)
+    (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 4) {k : ℕ} (hk : 5 ≤ k) (hmk : m = k + 4)
     {N : Subgroup X} (hNH : N ≤ H) (hNC : N ≤ centralizer ({e₀} : Set X)) (hN : ⁅N, N⁆ = N)
     (ψ : ↥N ⧸ Open.fusionZStar ↥N ≃* alternatingGroup (Fin k)) :
     Nonempty (↥N ⧸ pPrimeCore 2 ↥N ≃* alternatingGroup (Fin k)) := by
@@ -33,7 +33,7 @@ theorem nonempty_coreQuot_of_le_centralizer [Finite X] {M : Subgroup X} {m : ℕ
     rintro _ ⟨y, rfl⟩
     have hy : (y : X) ∈ oddGen N := by rw [oddGen_eq_of_perfect hN]; exact y.2
     exact rho_mem_fixAlt_of_mem_oddGen (hHN he₀H) he₀2 he₀4.le hNM hNC hy (hNM y.2)
-  have hmk' : m - (ρ ⟨e₀, hHN he₀H⟩).support.card = k := by omega
+  have hmk' : m - (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = k := by omega
   have hcard1 : Nat.card f.range ≤ k.factorial / 2 := by
     have h1 := card_le_of_le hrange
     rw [card_map_of_injective (alternatingGroup (Fin m)).subtype_injective,
@@ -79,7 +79,7 @@ theorem nonempty_coreQuot_of_diagonal [Finite X] {M : Subgroup X}
     {H : Subgroup X} (hHN : H ≤ normalizer (M : Set X))
     (hker : ∀ g ∈ H, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g))
     {e₀ e₁ : X} (he₀H : e₀ ∈ H) (he₀2 : e₀ * e₀ = 1)
-    (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 4) (he₁2 : e₁ * e₁ = 1)
+    (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 4) (he₁2 : e₁ * e₁ = 1)
     (he₁C : e₁ ∈ centralizer ({e₀} : Set X))
     (hCC : centralizer ({e₁} : Set X) ⊓ centralizer ({e₀} : Set X) ≤ H)
     (hOC : coreNOf (centralizer ({e₀} : Set X)) ≤ H)
@@ -99,7 +99,7 @@ theorem nonempty_coreQuot_of_diagonal [Finite X] {M : Subgroup X}
     Nonempty (↥N ⧸ pPrimeCore 2 ↥N ≃* alternatingGroup (Fin 7)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
+  have hN : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
   obtain ⟨hNsC, hNspc⟩ := isPComponent_conj hNC hNpc he₁C
   have hNsK : N.map (MulAut.conj e₁).toMonoidHom ≤ UnbalancedLayer.coreActionKernel N :=
     GSThmB.B5a.le_coreActionKernel_of_ne hNC hNsC hNpc hNspc (Ne.symm hne)
@@ -110,7 +110,7 @@ theorem nonempty_coreQuot_of_diagonal [Finite X] {M : Subgroup X}
     pPrimeCore_le_of_isPComponent hNC hNpc
   have hOH : coreNOf N ≤ H := hNO.trans hOC
   have hL₀H : L₀ ≤ H := hL₀C.trans hCC
-  have hL₀perf : ⁅L₀, L₀⁆ = L₀ := UnbalancedCorr.commutator_eq_of_isPComponent hL₀C hL₀pc
+  have hL₀perf : ⁅L₀, L₀⁆ = L₀ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL₀C hL₀pc
   have hres := primeResidual_eq_top_of_isPComponent hL₀C hL₀pc
   obtain ⟨ρZ, hρZ⟩ := exists_isPermActionZ (N := N) (by norm_num) (by norm_num) ψ
   obtain ⟨DN, hDN, hDNs⟩ := exists_support_of_diagonal hNC hNpc he₁C hL₀N
@@ -126,7 +126,7 @@ theorem nonempty_coreQuot_of_diagonal [Finite X] {M : Subgroup X}
         change (c : X)⁻¹ * f * (c : X)⁻¹⁻¹ = _
         group
       rw [h4]
-      exact mul_mem (mem_sup_right ho) (mem_sup_left hf)
+      exact mul_mem (Subgroup.mem_sup_right ho) (Subgroup.mem_sup_left hf)
     simpa using inv_mem h1
   have hδ : ∀ x ∈ N, x * (e₁ * x * e₁⁻¹) ∈ H := fun x hx =>
     mul_conj_mem he₁C he₁2 hNC hNsK hNO hCC hOC hx

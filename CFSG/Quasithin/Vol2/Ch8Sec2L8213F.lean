@@ -20,10 +20,6 @@ section L8213F
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem pCoreOf_eq_map_pCore_82 (C : Subgroup G) :
-    pCoreOf 2 C = (CFSG.pCore 2 ↥C).map C.subtype := CFSG.openPCoreOf_eq_map_pCore 2 C
-
 theorem card_inf_eq_82 {T L V : Subgroup G} [IsMulCommutative ↥V]
     (hVT : V ≤ T) (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (hCLV : L ⊓ Subgroup.centralizer (V : Set G) = V) (hVc : Nat.card ↥V = 2 ^ 11)
@@ -43,7 +39,7 @@ theorem card_inf_eq_82 {T L V : Subgroup G} [IsMulCommutative ↥V]
       exact ⟨⟨hVT hx, hVL hx⟩, hVC hx⟩
   have h3 : (Nat.card ↥(autOn L V)).factorization 2 = 10 := by
     rw [hLc, show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   rw [h2, hVc, hSc, h3] at h1
@@ -117,14 +113,14 @@ theorem le_and_isAutTripleM22_82
       Subgroup.mem_centralizer_singleton_iff.mp hg
     have h1 : (c : G) ∈ pCoreOf 2 C := by
       refine mem_pCoreOf_of_commutator_82 hz2 hzCm hchar c.2 fun q hq => ?_
-      rw [pCoreOf_eq_map_pCore_82] at hq
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore] at hq
       obtain ⟨e, he, rfl⟩ := hq
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hc e he)
       refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
       have h2 := congrArg Subtype.val hk
       rw [Subgroup.coe_zpow] at h2
       exact h2
-    rw [pCoreOf_eq_map_pCore_82] at h1
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore] at h1
     obtain ⟨c', hc', hcc'⟩ := h1
     have hcc : c' = c := Subtype.ext hcc'
     rw [← hcc]
@@ -195,7 +191,7 @@ theorem stmt8_2_13_of
         rw [hzV]
         exact Subgroup.mem_zpowers z
       exact h1.2
-    have hTLc := card_inf_eq_82 hVT hLN hCLV (card_V_of_cocode24_82 hM) (card_of_cocode24_82 hM)
+    have hTLc := card_inf_eq_82 hVT hLN hCLV (H.Mathieu.cocode24_card hM) (card_of_cocode24_82 hM)
       hSc
     obtain ⟨hTL', hX⟩ := le_and_isAutTripleM22_82 hT12 hOut hEven hT hTLc hz hzT hJ4 K hKC hCK
       hKq hKZ hKM
@@ -220,7 +216,7 @@ theorem stmt8_2_13_of
     exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L
   have hML : Subgroup.normalizer (L : Set G) = L :=
     normalizer_eq_of_82 hEven hT hT1 hV hTL' hLN hCLV hTCL hNV (normalizer_of_cocode24_82 hM)
-  refine ⟨⟨hco, hVL, hLN, hCLV, card_V_of_cocode24_82 hM, nativeCocode24_of_82 hM⟩, ?_,
+  refine ⟨⟨hco, hVL, hLN, hCLV, H.Mathieu.cocode24_card hM, nativeCocode24_of_82 hM⟩, ?_,
     fun z hz hzV => (key z hz hzV).2.2⟩
   show L = Subgroup.normalizer (fsuL0 T L : Set G)
   rw [hL0, hML]

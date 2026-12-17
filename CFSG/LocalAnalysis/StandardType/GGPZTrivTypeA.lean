@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1Defs
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBAutCard
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndModel
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBPSL
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -43,7 +44,7 @@ private theorem pzta_exists_perm_of_conj_mem_normalizer {d p : ℕ} {K : Type} [
     have hDijm : (Dij : Matrix (Fin d) (Fin d) K) = diagonal (rootT ζ i j) := rfl
     have haij : MulAut.conj (φ' Dij) ∈ A :=
       hfull Dij ⟨rootT ζ i j, hDijm⟩
-        (TypeANbrDvd.pow_eq_one_of_diagonal hDijm (rootT_pow hζ.pow_eq_one i j))
+        (pow_eq_one_of_pow_diagonal hDijm (rootT_pow hζ.pow_eq_one i j))
     have hbij : MulAut.conj (φ' s) * MulAut.conj (φ' Dij) * (MulAut.conj (φ' s))⁻¹ ∈ A :=
       (Subgroup.mem_normalizer_iff.mp hs (MulAut.conj (φ' Dij))).mp haij
     obtain ⟨w, hwb⟩ := hdiag (MulAut.conj (φ' s) * MulAut.conj (φ' Dij) *

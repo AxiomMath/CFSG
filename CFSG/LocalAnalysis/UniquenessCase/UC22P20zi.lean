@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20zc
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20zf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -98,7 +101,7 @@ theorem uc22pwe_mem_sup_iff {Z : Subgroup X} (hZ : Z ≤ normalizer (U : Set X))
     x ∈ Z ⊔ U ↔ ∃ z ∈ Z, x * z⁻¹ ∈ U := by
   constructor
   · intro hx
-    obtain ⟨z, hz, u, hu, rfl⟩ := uc22pws_exists_mul_of_mem_sup hZ hx
+    obtain ⟨z, hz, u, hu, rfl⟩ := mem_sup_decomp hZ hx
     exact ⟨z, hz, (Subgroup.mem_normalizer_iff.1 (hZ hz) u).1 hu⟩
   · rintro ⟨z, hz, hxz⟩
     have e : x = (x * z⁻¹) * z := by group

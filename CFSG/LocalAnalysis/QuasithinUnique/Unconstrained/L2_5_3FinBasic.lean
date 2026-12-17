@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3Main
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -77,20 +80,10 @@ section Components
 
 variable {G : Type} [Group G]
 
-theorem subgroupOf_isSubnormal_of_le {L C A : Subgroup G} (hCA : C ≤ A)
-    (h : (L.subgroupOf A).IsSubnormal) : (L.subgroupOf C).IsSubnormal := by
-  have h1 : ((L.subgroupOf A).subgroupOf (C.subgroupOf A)).IsSubnormal := h.subgroupOf
-  have hcomap : L.subgroupOf C = ((L.subgroupOf A).subgroupOf (C.subgroupOf A)).comap
-      (Subgroup.subgroupOfEquivOfLe hCA).symm.toMonoidHom := by
-    ext x
-    rfl
-  rw [hcomap]
-  exact h1.comap _
-
 theorem subgroupOf_isSubnormal_iff {L C A : Subgroup G} (hLC : L ≤ C) (hCA : C ≤ A)
     (hC : (C.subgroupOf A).IsSubnormal) :
     (L.subgroupOf A).IsSubnormal ↔ (L.subgroupOf C).IsSubnormal := by
-  refine ⟨subgroupOf_isSubnormal_of_le hCA, fun h => ?_⟩
+  refine ⟨isSubnormal_subgroupOf_mono hCA, fun h => ?_⟩
   have hcomap : (L.subgroupOf A).subgroupOf (C.subgroupOf A) =
       (L.subgroupOf C).comap (Subgroup.subgroupOfEquivOfLe hCA).toMonoidHom := by
     ext x
@@ -106,27 +99,6 @@ theorem isComponentIn_of_le_of_isSubnormal {L X H : Subgroup G} (hL : IsComponen
   exact ⟨hLH, CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLH).symm
     (BenderBranch.isQuasisimple_of_isComponentIn hL), hsub⟩
 
-theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
-    Subgroup.normalizer (V : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  have hfwd : ∀ g ∈ Subgroup.normalizer (V : Set G), ∀ c ∈ Subgroup.centralizer (V : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have hw : g⁻¹ * v * g⁻¹⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) v).1 hv
-    have hwc := Subgroup.mem_centralizer_iff.1 hc _ hw
-    calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g⁻¹⁻¹) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * v * g⁻¹⁻¹)) * g⁻¹ := by rw [hwc]
-      _ = g * c * g⁻¹ * v := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨hfwd g hg c, fun hc => ?_⟩
-  have h := hfwd g⁻¹ (inv_mem hg) _ hc
-  have e : g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c := by group
-  rwa [e] at h
-
 theorem charTwo_of_normal_of_quotient {N X : Subgroup G} (hNX : N ≤ X)
     (hXN : X ≤ Subgroup.normalizer (N : Set G)) (hN : CharTwo N)
     (hquot : ∀ x ∈ X, ∃ k : ℕ, x ^ 2 ^ k ∈ N) : CharTwo X := by
@@ -134,7 +106,7 @@ theorem charTwo_of_normal_of_quotient {N X : Subgroup G} (hNX : N ≤ X)
   have hXQ : X ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 X
   have hON : pCoreOf 2 N ≤ Q := by
-    refine le_pCoreOf_of_normal_pGroup
+    refine ASVolI.burnsideF4nB_le_pCoreOf
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 N).trans hNX) ?_
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 N)
     exact hXN.trans
@@ -156,9 +128,9 @@ theorem charTwo_of_normal_of_quotient {N X : Subgroup G} (hNX : N ≤ X)
     rw [pow_add, pow_mul]
     exact this
   have hXC : X ≤ Subgroup.normalizer (C : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf X X _
-      Subgroup.le_normalizer (hXQ.trans (normalizer_le_normalizer_centralizer Q))
-  have hCQ : C ≤ Q := le_pCoreOf_of_normal_pGroup inf_le_left hXC hC2
+    SignalizerFunctor.Helpers.normalizer_inf_of_le X X _
+      Subgroup.le_normalizer (hXQ.trans (normalizer_le_normalizer_CE Q))
+  have hCQ : C ≤ Q := ASVolI.burnsideF4nB_le_pCoreOf inf_le_left hXC hC2
   exact fun c hc => hCQ hc
 
 end Components

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -22,39 +24,7 @@ theorem liftTwo_map_conj (hker : ψ.ker ≤ Subgroup.center H)
       (liftTwo ψ W).map (MulAut.conj u).toMonoidHom := by
   have h2 : IsPGroup 2 ((liftTwo ψ W).map (MulAut.conj u).toMonoidHom) :=
     (isPGroup_liftTwo ψ W).map _
-  rw [← liftTwo_map ψ hker hinv h2, map_map_conj, map_liftTwo ψ hker hW hWr]
-
-omit [Finite H] in
-theorem commutatorElement_mul_mul_center (a b : H) {z w : H} (hz : z ∈ Subgroup.center H)
-    (hw : w ∈ Subgroup.center H) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : ∀ g, z * g * z⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hz g, mul_inv_cancel_right]
-  have h2 : ∀ g, w * g * w⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hw g, mul_inv_cancel_right]
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [h1]; group
-    _ = ⁅a, b⁆ := by rw [h2, commutatorElement_def]
-
-omit [Finite H] in
-theorem eq_top_of_sup_eq_top_of_le_center (hperf : commutator H = ⊤) {A Z : Subgroup H}
-    (hZ : Z ≤ Subgroup.center H) (h : A ⊔ Z = ⊤) : A = ⊤ := by
-  have hZn : Z.Normal := ⟨fun z hz g => by
-    rw [Subgroup.mem_center_iff.1 (hZ hz) g, mul_inv_cancel_right]
-    exact hz⟩
-  have hmul : ∀ x : H, ∃ a ∈ A, ∃ z ∈ Z, a * z = x := by
-    intro x
-    have hx : x ∈ ((A ⊔ Z : Subgroup H) : Set H) := by rw [h]; exact Subgroup.mem_top x
-    rw [Subgroup.mul_normal] at hx
-    obtain ⟨a, ha, z, hz, e⟩ := hx
-    exact ⟨a, ha, z, hz, e⟩
-  rw [eq_top_iff, ← hperf, commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨a, ha, z, hz, rfl⟩ := hmul x
-  obtain ⟨b, hb, w, hw, rfl⟩ := hmul y
-  rw [commutatorElement_mul_mul_center a b (hZ hz) (hZ hw)]
-  rw [commutatorElement_def]
-  exact A.mul_mem (A.mul_mem (A.mul_mem ha hb) (A.inv_mem ha)) (A.inv_mem hb)
+  rw [← liftTwo_map ψ hker hinv h2, subgroup_map_conjugate, map_liftTwo ψ hker hW hWr]
 
 theorem GGOppRadGood.of_map (hker : ψ.ker ≤ Subgroup.center H)
     (hinv : ∀ z ∈ ψ.ker, z ^ 2 = 1 → z = 1)

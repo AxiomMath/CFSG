@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitInStage1R
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,11 +72,11 @@ theorem Dsub_le_K [Finite G] :
     Dsub t Q ≤ centralizer (hS.Wsub hZ : Set G) ⊔ zpowers t := by
   intro d hd
   rcases hS.mem_Wsub_or hZ hd with h | h
-  · exact mem_sup_left (hS.Wsub_le_centralizer hZ h)
+  · exact Subgroup.mem_sup_left (hS.Wsub_le_centralizer hZ h)
   · have : d = d * t * t⁻¹ := by group
     rw [this]
-    exact mul_mem (mem_sup_left (hS.Wsub_le_centralizer hZ h))
-      (inv_mem (mem_sup_right (mem_zpowers t)))
+    exact mul_mem (Subgroup.mem_sup_left (hS.Wsub_le_centralizer hZ h))
+      (inv_mem (Subgroup.mem_sup_right (mem_zpowers t)))
 
 theorem isPGroup_Dsub [Finite G] : IsPGroup 2 (Dsub t Q) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -82,7 +84,7 @@ theorem isPGroup_Dsub [Finite G] : IsPGroup 2 (Dsub t Q) := by
 
 theorem t_normalizes_C [Finite G] :
     t ∈ normalizer (centralizer (hS.Wsub hZ : Set G) : Set G) :=
-  mem_normalizer_centralizer (hS.t_mem_normalizer_Wsub hZ)
+  mem_normalizer_centralizer_of_mem (hS.t_mem_normalizer_Wsub hZ)
 
 theorem mem_K_iff [Finite G] {x : G} :
     x ∈ centralizer (hS.Wsub hZ : Set G) ⊔ zpowers t ↔
@@ -115,20 +117,20 @@ theorem mem_D_of_mem_centralizer_normalizer [Finite G] (hW2 : ∀ w ∈ hS.Wsub 
     change c * e * c⁻¹ ∈ (Q ⊔ zpowers t : Subgroup G)
     obtain ⟨q, hq, h | h⟩ := (hS.shape.mem_sup_iff hS.rad.Q_le_L).1 he <;> rw [h]
     · rw [← mem_centralizer_iff.1 hcQ q hq, mul_inv_cancel_right]
-      exact mem_sup_left hq
+      exact Subgroup.mem_sup_left hq
     · have : c * (q * t) * c⁻¹ = q * (c * t * c⁻¹ * t) * t := by
         rw [show c * (q * t) * c⁻¹ = (c * q * c⁻¹) * (c * t * c⁻¹) by group,
           ← mem_centralizer_iff.1 hcQ q hq, mul_inv_cancel_right]
         rw [mul_assoc q, mul_assoc (c * t * c⁻¹), hS.shape.mul_self, mul_one]
       rw [this]
-      exact mul_mem (mul_mem (mem_sup_left hq) (mem_sup_left hwQ)) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_left hwQ)) (Subgroup.mem_sup_right (mem_zpowers t))
   exact ⟨hcE, hcQ⟩
 
 theorem Dsub_maximal [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) (T : Subgroup G)
     (hTK : T ≤ centralizer (hS.Wsub hZ : Set G) ⊔ zpowers t) (hT : IsPGroup 2 T)
     (hDT : Dsub t Q ≤ T) : T = Dsub t Q := by
   by_contra hne
-  obtain ⟨n, hnT, hnN, hnD⟩ := exists_mem_normalizer_not_mem hT (lt_of_le_of_ne hDT (Ne.symm hne))
+  obtain ⟨n, hnT, hnN, hnD⟩ := exists_mem_normalizer_ssub_twoGroup hT (lt_of_le_of_ne hDT (Ne.symm hne))
   rcases (hS.mem_K_iff hZ).1 (hTK hnT) with hn | hn
   · exact hnD (hS.mem_D_of_mem_centralizer_normalizer hZ hW2 hn hnN)
   · have htN : t ∈ normalizer (Dsub t Q : Set G) := le_normalizer hS.t_mem_D
@@ -195,10 +197,10 @@ theorem mem_P_sup_of_comm [Finite G] {y : G} (hyt : y * t = t * y)
       ∀ e ∈ (Q ⊔ zpowers t : Subgroup G), y * e * y⁻¹ ∈ (Q ⊔ zpowers t : Subgroup G) := by
     intro y hyt hyW e he
     obtain ⟨q, hq, h | h⟩ := (hS.shape.mem_sup_iff hS.rad.Q_le_L).1 he <;> rw [h]
-    · exact mem_sup_left (hS.conj_Q_mem_Q hZ hyt hyW hq)
+    · exact Subgroup.mem_sup_left (hS.conj_Q_mem_Q hZ hyt hyW hq)
     · have : y * (q * t) * y⁻¹ = y * q * y⁻¹ * (y * t * y⁻¹) := by group
       rw [this, hyt, mul_inv_cancel_right]
-      exact mul_mem (mem_sup_left (hS.conj_Q_mem_Q hZ hyt hyW hq)) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left (hS.conj_Q_mem_Q hZ hyt hyW hq)) (Subgroup.mem_sup_right (mem_zpowers t))
   have hyt' : y⁻¹ * t = t * y⁻¹ := by
     calc y⁻¹ * t = y⁻¹ * (t * y) * y⁻¹ := by group
       _ = y⁻¹ * (y * t) * y⁻¹ := by rw [hyt]
@@ -222,9 +224,9 @@ theorem mem_sup_of_comm [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) {x : 
       _ = 1 := by rw [ht2, mul_one, mul_inv_cancel]
   have hsK : s ∈ centralizer (hS.Wsub hZ : Set G) ⊔ zpowers t := by
     rw [show s = (x * t * x⁻¹ * t⁻¹) * t by rw [hs]; group]
-    exact mul_mem (mem_sup_left hc) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨k, hk, hks⟩ := exists_conj_le_of_maximal (hS.Dsub_le_K hZ) (hS.isPGroup_Dsub hZ)
-    (hS.Dsub_maximal hZ hW2) (zpowers_le.2 hsK) (isPGroup_zpowers_of_sq hs2)
+    (hS.Dsub_maximal hZ hW2) (zpowers_le.2 hsK) (isPGroup_two_zpowers_of_mul_self hs2)
   have hd : k * s * k⁻¹ ∈ Dsub t Q := hks s (mem_zpowers s)
   have hdC : k * s * k⁻¹ * t⁻¹ ∈ centralizer (hS.Wsub hZ : Set G) := by
     have h1 := hS.comm_t_mem_C hZ hk
@@ -260,8 +262,8 @@ theorem mem_sup_of_comm [Finite G] (hW2 : ∀ w ∈ hS.Wsub hZ, w * w = 1) {x : 
   rw [← e]
   exact mul_mem (mul_mem (sup_le_sup_left (le_sup_right : zpowers t ≤ P ⊔ zpowers x₀ ⊔ zpowers t)
     (centralizer (hS.Wsub hZ : Set G)) (inv_mem hk))
-    (mem_sup_left (hS.Wsub_le_centralizer hZ hrW)))
-    (mem_sup_right (hS.mem_P_sup_of_comm hZ hyt hyN))
+    (Subgroup.mem_sup_left (hS.Wsub_le_centralizer hZ hrW)))
+    (Subgroup.mem_sup_right (hS.mem_P_sup_of_comm hZ hyt hyN))
 
 end SetupX
 

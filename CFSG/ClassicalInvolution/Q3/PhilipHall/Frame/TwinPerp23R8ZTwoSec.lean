@@ -166,19 +166,6 @@ theorem AEData.ofIdent_map {X : Type} [Group X] {Φ : Set (Subgroup X)}
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y}
 
-theorem twins_tq (hc : P23Cfg n Y R S t K' W u e g) :
-    tightCore R ∈ tqMembers3 (Om R) e ∧ K' ∈ tqMembers3 (Om R) e := by
-  have hd := hc.data
-  have hΩ := hΩ_of hc
-  have hK : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
-  obtain ⟨R₁, R₁', b₁, b', hR₁, hR₁', hRD, hR'D, hcomm, hb₁R, hb'R', ob₁, ob', hub, hne_ue⟩ :=
-    e_decomp hc
-  have hNe := normalizer_le_centralizer_e hd
-  have hR₁e : R₁ ≤ Subgroup.centralizer ({e} : Set Y) := hRD.2.trans hNe
-  have hR₁'e : R₁' ≤ Subgroup.centralizer ({e} : Set Y) := hR'D.2.trans hNe
-  exact ⟨⟨hK, TwinADescent3.mem_tq_of_sylCent hΩ (h2_of hc) hK ⟨R₁, hR₁, hR₁e⟩⟩,
-    ⟨hc.std.hK'.1, TwinADescent3.mem_tq_of_sylCent hΩ (h2_of hc) hc.std.hK'.1 ⟨R₁', hR₁', hR₁'e⟩⟩⟩
-
 theorem exists_cover (hc : P23Cfg n Y R S t K' W u e g)
     (hAE : SecAE R e 6) : Nonempty (AECover (SecQ R e) (TwinDisc.secFam (Om R) e)) := by
   classical
@@ -193,8 +180,8 @@ theorem exists_cover (hc : P23Cfg n Y R S t K' W u e g)
   have hgen : pSpan (TwinDisc.secFam (Om R) e) = ⊤ := TwinDisc.AE5.hgen_of hS
   have hn5 : 5 ≤ 6 := by norm_num
   have h8 := TwinDisc.AE5.members_card8 hn5 hS I
-  have hKtq := (twins_tq hc).1
-  have hK'tq := (twins_tq hc).2
+  have hKtq := (p23_twin_tq hc).1
+  have hK'tq := (p23_twin_tq hc).2
   obtain ⟨htC, htY, hzA⟩ := isUniqueInvolution_secImg hΩ hc2' hKtq hz
   obtain ⟨htC', htY', hzA'⟩ := isUniqueInvolution_secImg hΩ hc2' hK'tq hz'
   have hne_img := secImg_ne_of_twins hΩ hc2' hKtq hK'tq hc.std.hne hz hz'

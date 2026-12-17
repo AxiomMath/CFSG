@@ -117,8 +117,8 @@ theorem commutator_injective {a : G} (ha : a ∈ A) (haL : a ∉ L) :
   exact Subtype.ext h1.symm
 
 theorem card_Lb_eq : Nat.card Lb = Nat.card L := by
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   exact le_antisymm (Nat.card_le_card_of_injective _ (S.commutator_injective ha haL))
     (Nat.card_le_card_of_injective _ (S.symm.commutator_injective hb hbL))
 
@@ -135,12 +135,8 @@ variable [(M.subgroupOf (A ⊔ Ab)).Normal]
 local notation "πm" => QuotientGroup.mk' (Subgroup.subgroupOf M (A ⊔ Ab))
 
 omit S [Finite G] in
-theorem mk_eq_one_iff (y : ↥(A ⊔ Ab)) : πm y = 1 ↔ (y : G) ∈ M := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-
-omit S [Finite G] in
 theorem pow_mem_of_mk {y : ↥(A ⊔ Ab)} {k : ℕ} (hk : (πm y) ^ k = 1) : ((y : G) ^ k) ∈ M := by
-  rw [← map_pow, mk_eq_one_iff] at hk
+  rw [← map_pow, Tim77.Prop24Setup.mk_eq_one_iff] at hk
   simpa using hk
 
 variable (P : QuotPair ((A.subgroupOf (A ⊔ Ab)).map (QuotientGroup.mk' (M.subgroupOf (A ⊔ Ab))))

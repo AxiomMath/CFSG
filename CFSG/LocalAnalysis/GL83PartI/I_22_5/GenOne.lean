@@ -88,7 +88,7 @@ theorem IsFam.layer_le_normJoin_cyclic (hF : IsFam p B 𝒦) {K₀ : Subgroup G}
   have hbp : b ^ p = 1 := hF.elem.2 b hb
   have hc : NormComm p K₀ b := hF.normComm hK₀ hb hbA
   have hS : IsSimpleGroup (K₀ ⧸ Subgroup.center K₀) := hQ.2
-  have hnab := quasisimple_quotient_nonabelian hQ
+  have hnab := CFSG.LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hQ
   let W := normJoin hF K₀
   let Θ := normPi hc
   let X : Subgroup (ZMod p → K₀ ⧸ Subgroup.center K₀) := (W.comap Θ).map (quotPi K₀)

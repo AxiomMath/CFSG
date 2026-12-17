@@ -7,6 +7,7 @@ public import CFSG.CGT.PushingUpLit.BHS7.FifteenMain
 public import CFSG.CGT.PushingUpLit.BHS6.ThreeEightLinBlock
 public import CFSG.CGT.PushingUpLit.BHS6.ThreeEightS3
 public import CFSG.CGT.PushingUpLit.BHS7.Final
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,7 +61,7 @@ theorem false_of_natTail_ih (h : MinCex G T) (h4 : Seven4 G T) (h38 : ThreeEight
   have hBT : baum T ≤ T := inf_le_left
   have hB2 : IsPGroup 2 ↥(baum T) := hT2.2.1.to_le hBT
   have hTC : T ≤ cStarIn G T := le_cStarIn_of_minCex h
-  have hÊG : Ê ≤ G := le_of_isSubnormal_bhs hd.subnormal
+  have hÊG : Ê ≤ G := LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hd.subnormal
   have hBG : baum T ≤ G := hBT.trans hT2.1
   have hHG : baum T ⊔ Ê ≤ G := sup_le hBG hÊG
   by_cases hH : baum T ⊔ Ê = G
@@ -90,7 +91,7 @@ theorem false_of_natTail_ih (h : MinCex G T) (h4 : Seven4 G T) (h38 : ThreeEight
     have hHC : ¬ baum T ⊔ Ê ≤ cStarIn G T := fun hle =>
       hd.not_le ((le_sup_right : Ê ≤ baum T ⊔ Ê).trans hle)
     have hHl : baum T ⊔ Ê ∈ lSet G T := ⟨hHlt, le_sup_left, hHC⟩
-    have hSÊ : IsSylowTwoOf (T ⊓ Ê) Ê := isSylowTwoOf_inf_of_isSubnormal hd.subnormal hT2
+    have hSÊ : IsSylowTwoOf (T ⊓ Ê) Ê := L246C127.isSylowTwoOf_inf_of_isSubnormal' hd.subnormal hT2
     have hSH : IsSylowTwoOf (T ⊓ (Ê ⊔ baum T)) (Ê ⊔ baum T) :=
       isSylowTwoOf_inf_sup_baum hT2.2.1 hd.baum_le hSÊ
     rw [sup_comm Ê (baum T)] at hSH
@@ -114,9 +115,9 @@ theorem false_of_natTail_ih (h : MinCex G T) (h4 : Seven4 G T) (h38 : ThreeEight
       have hx' : x ∈ Ê ⊔ baum T := by
         have := hFb.le hx
         rwa [sup_comm] at this
-      exact mem_of_odd_orderOf_sup hB2 hd.baum_le hx' hodd
+      exact odd_mem_of_sup hB2 hd.baum_le hx' hodd
     have hFsub : IsSubnormal F Ê := A3.subnormal_of_le_of_le hsubH hFÊ le_sup_right
-    exact false_of_subnormal_block h h4 hFG hFn (A3.subnormal_trans hFsub hd.subnormal)
+    exact false_of_subnormal_block h h4 hFG hFn (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hFsub hd.subnormal)
 
 structure Sec7RestIH : Prop where
   sl2EvenMultiplier : SL2EvenMultiplierTrivial

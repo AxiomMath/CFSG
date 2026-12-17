@@ -4,6 +4,14 @@ public import Certificates.Data.Kernel.VecK
 public import Certificates.Data.CFSGNative.HS.Cert
 public import CFSG.Certificates.Kernel.Spor.TabWords
 import Mathlib.Data.Finset.Card
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Range.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat_3
+import CFSG.Shared.Mathlib.Data.Fintype.EquivFin
+import CFSG.Shared.Mathlib.Data.List.GetD
+import CFSG.Shared.Mathlib.Order.SuccPred.Nat
 
 public section
 
@@ -11,18 +19,6 @@ namespace CFSG.KC.VecK
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Th.Native CFSG.Perm.Native
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
-private theorem orB_eq (a b : Bool) : orB a b = (a || b) := by
-  cases a <;> rfl
-
-private theorem notB_eq (a : Bool) : notB a = !a := by
-  cases a <;> rfl
 
 private theorem bif_eq (c a b : Bool) :
     (Bool.rec (motive := fun _ => Bool) b a c = true) = (if c = true then a = true else b = true) := by
@@ -37,7 +33,7 @@ private theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ 
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | succ n ih =>
     change andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, ih]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
@@ -51,7 +47,7 @@ private theorem allL_iff {α : Type} {f : α → Bool} : ∀ L : List α, allL f
   | [] => by simp [allL]
   | a :: L => by
     change andB (f a) (allL f L) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, allL_iff L]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, allL_iff L]
     simp
 
 private theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L[i]?.getD x
@@ -62,11 +58,8 @@ private theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L
     rw [getL_eq x L i]
     rfl
 
-private theorem getL_list {L : List Nat} {i : Nat} (hi : i < L.length) : getL 0 L i = L[i] := by
-  rw [getL_eq, List.getElem?_eq_getElem hi, Option.getD_some]
-
-private theorem getL_array (A : Array Nat) {i : Nat} (hi : i < A.size) : getL 0 A.toList i = A[i]! := by
-  rw [getL_list (by simpa using hi), Array.getElem_toList, getElem!_pos A i hi]
+public theorem getL_array (A : Array Nat) {i : Nat} (hi : i < A.size) : getL 0 A.toList i = A[i]! := by
+  rw [Co1M.getL_lt (by simpa using hi), Array.getElem_toList, getElem!_pos A i hi]
 
 inductive Reach (good : Nat → Prop) (f : Nat → Nat → Nat) (r : Nat) : Nat → Prop
   | root : Reach good f r r
@@ -137,50 +130,15 @@ theorem TreeFacts.congr {n m r : Nat} {good good' : Nat → Prop} {f f' : Nat �
     obtain ⟨u, hu, l, hl, e⟩ := H.par t ht h0
     exact ⟨u, hu, l, (hg l).2 hl, by rw [hf l hl _ (hpt u (by omega))]; exact e⟩
 
-private theorem forIn_yield_inv {α β : Type} (l0 : List α) (R : List α → β → Prop) (g : α → β → β)
-    (hg : ∀ pre a b, a ∈ l0 → R pre b → R (pre ++ [a]) (g a b)) :
-    ∀ (l pre : List α) (b : β), (∀ a ∈ l, a ∈ l0) → R pre b →
-      R (pre ++ l) (forIn (m := Id) l b fun a b => pure (ForInStep.yield (g a b)))
-  | [], pre, b, _, h => by
-    rw [List.append_nil, List.forIn_nil]
-    exact h
-  | a :: l, pre, b, hl, h => by
-    rw [List.forIn_cons]
-    have := forIn_yield_inv l0 R g hg l (pre ++ [a]) (g a b) (fun x hx => hl x (by simp [hx]))
-      (hg pre a b (hl a (by simp)) h)
-    rw [List.append_assoc, List.singleton_append] at this
-    exact this
-
-private theorem range_size (N : Nat) : ([0:N] : Std.Legacy.Range).size = N := by
-  simp [Std.Legacy.Range.size]
-
-private theorem forIn_range_yield {β : Type} (N : Nat) (R : List Nat → β → Prop) (g : Nat → β → β)
+public theorem forIn_range_yield {β : Type} (N : Nat) (R : List Nat → β → Prop) (g : Nat → β → β)
     (init : β) (h0 : R [] init) (hg : ∀ pre j b, j < N → R pre b → R (pre ++ [j]) (g j b)) :
     R (List.range' 0 N) (forIn (m := Id) [0:N] init fun j b => pure (ForInStep.yield (g j b))) := by
-  rw [Std.Legacy.Range.forIn_eq_forIn_range', range_size]
+  rw [Std.Legacy.Range.forIn_eq_forIn_range', Misc.Lines.legacyRange_size]
   have := forIn_yield_inv (List.range' 0 N) R g
     (fun pre a b ha hR => hg pre a b (by have := List.mem_range'_1.1 ha; omega) hR)
     (List.range' 0 N) [] init (fun a ha => ha) h0
   rw [List.nil_append] at this
   exact this
-
-private theorem forIn_range_inv {β : Type} (R : Nat → β → Prop) (Q : β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ j b, j < E → R j b →
-      (∃ b', f j b = pure (.yield b') ∧ R (j + 1) b') ∨ (∃ b', f j b = pure (.done b') ∧ Q b'))
-    (hE : ∀ b, R E b → Q b) :
-    ∀ k a (init : β), a + k = E → R a init → Q (forIn (List.range' a k) init f)
-  | 0, a, init, hk, h => by
-    rw [List.range'_zero, List.forIn_nil]
-    rw [Nat.add_zero] at hk
-    subst hk
-    exact hE init h
-  | k + 1, a, init, hk, h => by
-    rcases hf a init (by omega) h with ⟨b', hb, hR⟩ | ⟨b', hb, hQ⟩
-    · rw [List.range'_succ, List.forIn_cons, hb]
-      exact forIn_range_inv R Q E f hf hE k (a + 1) b' (by omega) hR
-    · rw [List.range'_succ, List.forIn_cons, hb]
-      exact hQ
 
 abbrev TSt := Table × Table × Table × Table
 
@@ -239,15 +197,6 @@ theorem TInv.mono {n root : Nat} {letters : Array Table} {lv : Array Nat} {D D' 
     TInv n root letters lv D' s :=
   { H with clos := fun k hk l hl hd => H.clos k hk l hl (hD k l hl hd) }
 
-private theorem ap_push_lt {a : Table} {x : UInt32} {k : Nat} (hk : k < a.size) :
-    ap (a.push x) k = ap a k := by
-  unfold ap
-  rw [getElem!_pos _ k (by simp; omega), Array.getElem_push_lt hk, getElem!_pos a k hk]
-
-private theorem ap_push_eq (a : Table) (x : UInt32) : ap (a.push x) a.size = x.toNat := by
-  unfold ap
-  rw [getElem!_pos _ _ (by simp), Array.getElem_push_eq]
-
 private theorem ap_set_ne {a : Table} {q x : Nat} {v : UInt32} (hx : x ≠ q) :
     ap (a.set! q v) x = ap a x := by
   unfold ap
@@ -256,23 +205,6 @@ private theorem ap_set_ne {a : Table} {q x : Nat} {v : UInt32} (hx : x ≠ q) :
 private theorem ap_push_eq' {a : Table} {x : UInt32} {k : Nat} (hk : k = a.size) :
     ap (a.push x) k = x.toNat := by
   rw [hk, ap_push_eq]
-
-private theorem toNat_ofNat {x : Nat} (hx : x < 2 ^ 32) : (UInt32.ofNat x).toNat = x := by
-  rw [UInt32.toNat_ofNat', Nat.mod_eq_of_lt hx]
-
-private theorem none32_toNat : (none32 ()).toNat = 4294967295 := rfl
-
-private theorem le_of_inj {m n : Nat} {f : Nat → Nat} (hf : ∀ k < m, f k < n)
-    (hinj : ∀ i < m, ∀ j < m, f i = f j → i = j) : m ≤ n := by
-  have h := Finset.card_le_card_of_injOn f (s := Finset.range m) (t := Finset.range n)
-    (by
-      intro a ha
-      have ha' : a < m := by simpa using ha
-      simpa using hf a ha')
-    (by
-      intro a ha b hb e
-      exact hinj a (by simpa using ha) b (by simpa using hb) e)
-  simpa using h
 
 private theorem insL_pre (letters : Array Table) (p h l : Nat) (s : TSt) :
     s.2.1.size ≤ (insL letters p h l s).2.1.size ∧
@@ -306,10 +238,10 @@ theorem tree_ins_step {n root : Nat} {letters : Array Table} {lv : Array Nat} {D
       have h1 := H.pt_pos k hk
       rw [e] at h1
       unfold ap at h1
-      rw [hnone, none32_toNat] at h1
+      rw [hnone, KS.TBfs.none32_toNat] at h1
       omega
     have hm1 : pts.size + 1 ≤ n := by
-      refine le_of_inj (f := fun k => if k < pts.size then ap pts k else q) (fun k hk => ?_) ?_
+      refine le_of_inj' (f := fun k => if k < pts.size then ap pts k else q) (fun k hk => ?_) ?_
       · by_cases hk' : k < pts.size
         · rw [ite_eq_left hk']
           exact H.pt_lt k hk'
@@ -331,10 +263,10 @@ theorem tree_ins_step {n root : Nat} {letters : Array Table} {lv : Array Nat} {D
       · rw [ite_eq_left hk', ap_push_lt hk']
       · rw [ite_eq_right hk']
         have : k = pts.size := by omega
-        rw [this, ap_push_eq, toNat_ofNat (by omega)]
+        rw [this, ap_push_eq, toNat_ofNat_lt (by omega)]
     have hposq : ap (pos.set! q (UInt32.ofNat pts.size)) q = pts.size := by
       unfold ap
-      rw [Array.getElem!_set!_self _ _ _ (by rw [H.pos_size]; exact hqn), toNat_ofNat (by omega)]
+      rw [Array.getElem!_set!_self _ _ _ (by rw [H.pos_size]; exact hqn), toNat_ofNat_lt (by omega)]
     have hposx : ∀ x, x ≠ q → (pos.set! q (UInt32.ofNat pts.size))[x]! = pos[x]! := fun x hx =>
       Array.getElem!_set!_ne _ _ _ _ (Ne.symm hx)
     have hpar : par.size = pts.size := H.par_size
@@ -359,7 +291,7 @@ theorem tree_ins_step {n root : Nat} {letters : Array Table} {lv : Array Nat} {D
     · rw [Array.size_push]
       by_cases hxq : x = q
       · subst hxq
-        rw [hposq, ap_push_eq, toNat_ofNat (by omega)]
+        rw [hposq, ap_push_eq, toNat_ofNat_lt (by omega)]
         exact ⟨by omega, rfl⟩
       · have hne' : pos[x]! ≠ none32 := by rwa [hposx x hxq] at hne
         obtain ⟨a1, a2⟩ := H.pos_pt x hx hne'
@@ -377,8 +309,8 @@ theorem tree_ins_step {n root : Nat} {letters : Array Table} {lv : Array Nat} {D
         rw [ap_push_lt (by omega), ap_push_lt hk']
         exact ⟨a1, a2, a3⟩
       · have hk2 : k = pts.size := by omega
-        rw [hk2, ap_push_eq' hpar.symm, ap_push_eq' hlab.symm, toNat_ofNat (by omega), toNat_ofNat hl32,
-          ap_push_lt hh, ap_push_eq, toNat_ofNat (by omega)]
+        rw [hk2, ap_push_eq' hpar.symm, ap_push_eq' hlab.symm, toNat_ofNat_lt (by omega), toNat_ofNat_lt hl32,
+          ap_push_lt hh, ap_push_eq, toNat_ofNat_lt (by omega)]
         exact ⟨hh, hl, hq'⟩
     · rw [Array.size_push] at hk
       rcases hd with hd | ⟨rfl, rfl⟩
@@ -387,7 +319,7 @@ theorem tree_ins_step {n root : Nat} {letters : Array Table} {lv : Array Nat} {D
         refine ⟨k', by rw [Array.size_push]; omega, ?_⟩
         rw [ap_push_lt hk'1, ap_push_lt hk', e]
       · refine ⟨pts.size, by rw [Array.size_push]; omega, ?_⟩
-        rw [ap_push_eq, toNat_ofNat (by omega), ap_push_lt hh, hq']
+        rw [ap_push_eq, toNat_ofNat_lt (by omega), ap_push_lt hh, hq']
   · rw [ite_eq_right hc]
     dsimp only
     have hne : pos[q]! ≠ none32 := by
@@ -464,7 +396,7 @@ private theorem bfs_init {n root : Nat} {letters : Array Table} {lv : Array Nat}
   have hrs : (Array.replicate n (none32 ())).size = n := Array.size_replicate
   have hpt : ap #[UInt32.ofNat root] 0 = root := by
     change (UInt32.ofNat root).toNat = root
-    exact toNat_ofNat (by omega)
+    exact toNat_ofNat_lt (by omega)
   have hpos : ap ((Array.replicate n (none32 ())).set! root 0) root = 0 := by
     unfold ap
     rw [Array.getElem!_set!_self _ _ _ (by rw [hrs]; exact hr)]
@@ -529,7 +461,7 @@ theorem treeBFS_spec {n root : Nat} {letters : Array Table} {lv : Array Nat} (hn
   rw [treeBFS_eq]
   apply spec_of_closed
   unfold bfsRun
-  rw [Std.Legacy.Range.forIn_eq_forIn_range', range_size]
+  rw [Std.Legacy.Range.forIn_eq_forIn_range', Misc.Lines.legacyRange_size]
   refine forIn_range_inv (fun j s => TInv n root letters lv (fun k _ => k < j) s ∧ j ≤ s.2.1.size)
     (fun s => TInv n root letters lv (fun k _ => k < s.2.1.size) s) n (tBody letters lv)
     (fun j s _ ⟨H, hj⟩ => ?_) (fun s ⟨H, hs⟩ => ?_) n 0 _ (Nat.zero_add n) ⟨bfs_init hn hr, by simp⟩
@@ -619,7 +551,7 @@ theorem fixB_iff {LT : Nat → Nat → Nat} {B : Nat → Nat} {i l : Nat} :
     fixB LT B i l = true ↔ ∀ k < i, lk (LT l) 32 (B k) = B k := by
   unfold fixB
   rw [allN_iff]
-  simp only [strictB_eq, Nat.beq_eq]
+  simp only [SurjK.Pf.strictB_m, Nat.beq_eq]
 
 theorem level_iff {n kL i : Nat} {L : Array Table} {LT : Nat → Nat → Nat} {base : Array Nat}
     (hLs : L.size = kL) (hLeq : ∀ l < kL, ∀ x < n, ap L[l]! x = lk (LT l) 32 x)
@@ -629,35 +561,11 @@ theorem level_iff {n kL i : Nat} {L : Array Table} {LT : Nat → Nat → Nat} {b
   refine and_congr_right fun hl => forall_congr' fun k => forall_congr' fun hk => ?_
   rw [getL_array base (by omega), hLeq l hl _ (hb k hk)]
 
-theorem onto_of_inj {m : Nat} {φ : Nat → Nat} (hφ : ∀ t < m, φ t < m)
-    (hinj : ∀ a < m, ∀ b < m, φ a = φ b → a = b) : ∀ t < m, ∃ u < m, φ u = t := by
-  have hsub : (Finset.range m).image φ ⊆ Finset.range m := by
-    intro x hx
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.1 hx
-    exact Finset.mem_range.2 (hφ u (Finset.mem_range.1 hu))
-  have hcard : ((Finset.range m).image φ).card = m := by
-    rw [Finset.card_image_of_injOn, Finset.card_range]
-    intro a ha b hb e
-    exact hinj a (by simpa using ha) b (by simpa using hb) e
-  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hcard, Finset.card_range])
-  intro t ht
-  have hmem : t ∈ (Finset.range m).image φ := by
-    rw [heq]
-    exact Finset.mem_range.2 ht
-  obtain ⟨u, hu, e⟩ := Finset.mem_image.1 hmem
-  exact ⟨u, Finset.mem_range.1 hu, e⟩
-
-theorem right_inv {n : Nat} {g g' : Nat → Nat} (hg : ∀ x < n, g x < n) (hgg : ∀ x < n, g' (g x) = x) :
-    ∀ x < n, g (g' x) = x := by
-  intro x hx
-  obtain ⟨y, hy, rfl⟩ := onto_of_inj hg (fun a ha b hb e => by rw [← hgg a ha, ← hgg b hb, e]) x hx
-  rw [hgg y hy]
-
 theorem clos_inv {n m : Nat} {pt ix g g' : Nat → Nat} (hix : ∀ t < m, ix (pt t) = t)
     (hpt : ∀ t < m, pt t < n) (hgg : ∀ x < n, g' (g x) = x)
     (hcl : ∀ t < m, ix (g (pt t)) < m ∧ pt (ix (g (pt t))) = g (pt t)) :
     ∀ t < m, ∃ u < m, g' (pt t) = pt u := by
-  have hon := onto_of_inj (m := m) (φ := fun t => ix (g (pt t))) (fun t ht => (hcl t ht).1)
+  have hon := surj_of_inj (n := m) (f := fun t => ix (g (pt t))) (fun t ht => (hcl t ht).1)
     (fun a ha b hb e => by
       have e1 : g (pt a) = g (pt b) := by
         rw [← (hcl a ha).2, ← (hcl b hb).2]
@@ -689,7 +597,7 @@ theorem clos_all {n kL m i : Nat} {LT : Nat → Nat → Nat} {B pt ix : Nat → 
     have hf0 : fixB LT B i (2 * j) = true := by
       rw [fixB_iff] at hf ⊢
       intro k hk
-      have := right_inv (g := fun x => lk (LT (2 * j)) 32 x) (g' := fun x => lk (LT (2 * j + 1)) 32 x)
+      have := KS.PC.pair_inv (f := fun x => lk (LT (2 * j)) 32 x) (g := fun x => lk (LT (2 * j + 1)) 32 x)
         hg hgg (B k) (hB k hk)
       have e : lk (LT (2 * j)) 32 (lk (LT (2 * j + 1)) 32 (B k)) = B k := this
       rw [hf k hk] at e
@@ -711,7 +619,7 @@ theorem tree_dec {n kL m i r : Nat} {LT : Nat → Nat → Nat} {B Ot IX Op Ol : 
   intro t ht
   have := h t ht
   unfold CFSG.KC.VecK.treeAt at this
-  simp only [strictB_eq, andB_eq, orB_eq, notB_eq, bif_eq, Bool.and_eq_true, Bool.or_eq_true,
+  simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, O8.PA.ctNotB_eq, bif_eq, Bool.and_eq_true, Bool.or_eq_true,
     Bool.not_eq_true', Nat.blt_eq, Nat.beq_eq, allN_iff] at this
   exact this
 
@@ -735,7 +643,7 @@ theorem kernel_tree {n kL m i r : Nat} {LT : Nat → Nat → Nat} {B Ot IX Op Ol
       lk Ot 32 (lk IX 32 (lk (LT l) 32 (lk Ot 32 t))) = lk (LT l) 32 (lk Ot 32 t) := by
     by_cases hmn : m = n
     · intro l hl _ t ht
-      obtain ⟨u, hu, e⟩ := onto_of_inj (m := m) (φ := lk Ot 32)
+      obtain ⟨u, hu, e⟩ := surj_of_inj (n := m) (f := lk Ot 32)
         (fun t ht => by rw [hmn]; exact (dec t ht).1)
         (fun a ha b hb e => by rw [← (dec a ha).2.1, ← (dec b hb).2.1, e]) _
         (by rw [hmn]; exact hLn l hl _ (dec t ht).1)
@@ -770,7 +678,7 @@ theorem sub_dec {n kL m j Jk Jt r : Nat} {LT : Nat → Nat → Nat} {B St LB PS 
   intro t ht
   have := h t ht
   unfold subAt at this
-  simp only [strictB_eq, andB_eq, orB_eq, notB_eq, bif_eq, Bool.and_eq_true, Bool.or_eq_true,
+  simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, O8.PA.ctNotB_eq, bif_eq, Bool.and_eq_true, Bool.or_eq_true,
     Bool.not_eq_true', Nat.blt_eq, Nat.beq_eq, allN_iff] at this
   exact this
 
@@ -825,7 +733,7 @@ theorem letter_inj {n kL : Nat} {LT : Nat → Nat → Nat} (hkE : kL % 2 = 0)
   obtain ⟨j, rfl | rfl⟩ : ∃ j, l = 2 * j ∨ l = 2 * j + 1 := ⟨l / 2, by omega⟩
   · have hp := hpair j (by omega)
     rw [← hp a ha, ← hp b hb, e]
-  · have hr := right_inv (g := fun x => lk (LT (2 * j)) 32 x) (g' := fun x => lk (LT (2 * j + 1)) 32 x)
+  · have hr := KS.PC.pair_inv (f := fun x => lk (LT (2 * j)) 32 x) (g := fun x => lk (LT (2 * j + 1)) 32 x)
       (hLn _ (by omega)) (hpair j hl)
     have ea : lk (LT (2 * j)) 32 (lk (LT (2 * j + 1)) 32 a) = a := hr a ha
     have eb : lk (LT (2 * j)) 32 (lk (LT (2 * j + 1)) 32 b) = b := hr b hb
@@ -844,7 +752,7 @@ theorem clos_compl {n k Jk : Nat} {g LB PS sz : Nat → Nat} {pt : Nat → Nat �
     exact ⟨h2, h3⟩
   · exfalso
     obtain ⟨hf, hc⟩ := hoth _ h1 hj
-    obtain ⟨u, hu, e⟩ := onto_of_inj (m := sz (LB (g x))) (φ := fun t => PS (g (pt (LB (g x)) t)))
+    obtain ⟨u, hu, e⟩ := surj_of_inj (n := sz (LB (g x))) (f := fun t => PS (g (pt (LB (g x)) t)))
       (fun t ht => (hc t ht).1) (fun a ha b hb e => by
         have e1 : g (pt (LB (g x)) a) = g (pt (LB (g x)) b) := by
           rw [← (hc a ha).2, ← (hc b hb).2]
@@ -886,7 +794,7 @@ theorem clos_of_tree {m r : Nat} {good : Nat → Prop} {f : Nat → Nat → Nat}
     obtain ⟨u, hu, e⟩ := hsub t ht
     rw [← e, H1.ix_pt u hu]
     exact hu
-  have honto := onto_of_inj (φ := fun t => ix1 (pt t)) hlt (fun a ha b hb e => by
+  have honto := surj_of_inj (f := fun t => ix1 (pt t)) hlt (fun a ha b hb e => by
     have hab : pt a = pt b := by
       rw [← hm1 a ha, ← hm1 b hb]
       exact congrArg pt1 e
@@ -921,7 +829,7 @@ theorem bfs_of_kernel {n kL m i r : Nat} {L : Array Table} {LT : Nat → Nat →
 private theorem letAt_lt {d n N : Nat} {P T : Nat → Nat} {h : Nat} (hh : letAt d n N P T h = true) :
     lk T 32 h < n := by
   unfold letAt at hh
-  simp only [strictB_eq, andB_eq, Bool.and_eq_true, Nat.blt_eq] at hh
+  simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] at hh
   exact hh.1
 
 theorem pair_of_inv {n kL : Nat} {L : Array Table} {LT : Nat → Nat → Nat}
@@ -959,14 +867,14 @@ theorem chainTree_facts (D : VecData) {d kL : Nat} {L : Array Table} {LM : List 
     ∀ i < D.base.size, TreeFacts (getL 0 D.orbSizes i) (getL 0 D.base.toList i)
       (fun l => l < kL ∧ fixB LT (getL 0 D.base.toList) i l = true) (fun l x => lk (LT l) 32 x)
       (lk (Ot i) 32) (lk (IX i) 32) := by
-  simp only [andB_eq, Bool.and_eq_true] at hchain
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hchain
   obtain ⟨hlen, -, hpos, -, -⟩ := hchain
   have hlen := Nat.eq_of_beq_eq_true hlen
   rw [allL_iff] at hpos
   have hLn : ∀ l < kL, ∀ x < D.n, lk (LT l) 32 x < D.n := fun l hl x hx => letAt_lt (hLT l hl x hx)
   have hmpos : ∀ i < D.base.size, 0 < getL 0 D.orbSizes i := fun i hi => by
     have hi' : i < D.orbSizes.length := by omega
-    rw [getL_list hi']
+    rw [Co1M.getL_lt hi']
     have := hpos _ (List.getElem_mem hi')
     simpa using this
   have hb : ∀ k < D.base.size, D.base[k]! < D.n := fun k hk => by
@@ -995,17 +903,17 @@ theorem chainTrees_spec (D : VecData) {d kL : Nat} {L : Array Table} {LM : List 
     orbitSizes (chainTrees D.n L D.base) = D.orbSizes ∧
       ∀ i < D.base.size, (chainTrees D.n L D.base)[i]! = treeBFS D.n D.base[i]! L (levelLetters L D.base i) ∧
         BFSSpec D.n D.base[i]! L (levelLetters L D.base i) (chainTrees D.n L D.base)[i]! := by
-  rw [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, pw2_eq] at hn
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, pw2_eq] at hn
   rw [Nat.blt_eq, pw2_eq] at hkL32
   have hn32 : D.n < 2 ^ 32 := lt_trans hn.2 (by decide)
-  simp only [andB_eq, Bool.and_eq_true] at hchain
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hchain
   obtain ⟨hlen, -, hpos, -, -⟩ := hchain
   have hlen := Nat.eq_of_beq_eq_true hlen
   rw [allL_iff] at hpos
   have hLn : ∀ l < kL, ∀ x < D.n, lk (LT l) 32 x < D.n := fun l hl x hx => letAt_lt (hLT l hl x hx)
   have hmpos : ∀ i < D.base.size, 0 < getL 0 D.orbSizes i := fun i hi => by
     have hi' : i < D.orbSizes.length := by omega
-    rw [getL_list hi']
+    rw [Co1M.getL_lt hi']
     have := hpos _ (List.getElem_mem hi')
     simpa using this
   have hpair := pair_of_inv hL hLn hinv
@@ -1025,7 +933,7 @@ theorem chainTrees_spec (D : VecData) {d kL : Nat} {L : Array Table} {LM : List 
     · intro i h1 h2
       have hi : i < D.base.size := by simpa [chainTrees] using h1
       rw [List.getElem_map, Array.getElem_toList, ← getElem!_pos _ i (by simpa [chainTrees] using hi),
-        chainTrees_get hi, ← getL_array _ hi, (hBFS i hi).2.1, getL_list h2]
+        chainTrees_get hi, ← getL_array _ hi, (hBFS i hi).2.1, Co1M.getL_lt h2]
   · rw [chainTrees_get hi, ← getL_array _ hi]
     exact (hBFS i hi).1
 
@@ -1056,10 +964,10 @@ theorem subChecks_ok (D : VecData) {d kL : Nat} {L : Array Table} {LM : List Nat
     (hlab : ∀ p < D.n, labAt D.subReps.size D.subSizes STs LB PS p = true) :
     subChecks D L (levelLetters L D.base 1)
       (D.subReps.map fun r => treeBFS D.n r L (levelLetters L D.base 1)) = true := by
-  rw [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, pw2_eq] at hn
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, pw2_eq] at hn
   rw [Nat.blt_eq, pw2_eq] at hkL32
   have hn32 : D.n < 2 ^ 32 := lt_trans hn.2 (by decide)
-  simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq] at hsub0
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] at hsub0
   obtain ⟨hb0, hB0, hk0, hR0, hlen, hpos⟩ := hsub0
   have hB0 := Nat.eq_of_beq_eq_true hB0
   have hR0 := Nat.eq_of_beq_eq_true hR0
@@ -1068,7 +976,7 @@ theorem subChecks_ok (D : VecData) {d kL : Nat} {L : Array Table} {LM : List Nat
   have hLn : ∀ l < kL, ∀ x < D.n, lk (LT l) 32 x < D.n := fun l hl x hx => letAt_lt (hLT l hl x hx)
   have hmpos : ∀ j < D.subReps.size, 0 < getL 0 D.subSizes j := fun j hj => by
     have hj' : j < D.subSizes.length := by omega
-    rw [getL_list hj']
+    rw [Co1M.getL_lt hj']
     have := hpos _ (List.getElem_mem hj')
     simpa using this
   have hb : ∀ k < 1, D.base[k]! < D.n := fun k hk => by
@@ -1089,7 +997,7 @@ theorem subChecks_ok (D : VecData) {d kL : Nat} {L : Array Table} {LM : List Nat
       ∀ t < getL 0 D.subSizes j, lk (getF STs j) 32 t < D.n ∧ lk LB 32 (lk (getF STs j) 32 t) = j :=
     fun j hj hjT => by
       subst hjT
-      simp only [orB_eq, andB_eq, Bool.or_eq_true, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq,
+      simp only [HeAutK.oB_eq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.or_eq_true, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq,
         Nat.beq_eq] at hJt
       rcases hJt with h0 | ⟨h1, hr, hs⟩
       · omega
@@ -1108,7 +1016,7 @@ theorem subChecks_ok (D : VecData) {d kL : Nat} {L : Array Table} {LM : List Nat
       lk (getF STs (lk LB 32 p)) 32 (lk PS 32 p) = p := fun p hp => by
     have hl := hlab p hp
     unfold labAt at hl
-    simp only [strictB_eq, andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hl
+    simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hl
     exact hl
   have hK : ∀ j (hj : j < D.subReps.size),
       TreeFacts (getL 0 D.subSizes j) (getL 0 D.subReps.toList j)
@@ -1149,7 +1057,7 @@ theorem subChecks_ok (D : VecData) {d kL : Nat} {L : Array Table} {LM : List Nat
       exact ((hK j hj).2 t' ht').2
     · have hl := hlab p hp
       unfold labAt at hl
-      simp only [strictB_eq, andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hl
+      simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hl
       obtain ⟨h1, h2, h3⟩ := hl
       refine ⟨lk LB 32 p, by rw [hSs]; exact h1, ?_⟩
       rw [hS _ h1]
@@ -1164,12 +1072,12 @@ theorem subChecks_ok (D : VecData) {d kL : Nat} {L : Array Table} {LM : List Nat
     · intro j h1 h2
       have hj : j < D.subReps.size := by simpa [hSs] using h1
       rw [List.getElem_map, Array.getElem_toList, ← getElem!_pos _ j (by omega), hS j hj,
-        (hBFS j hj).2.1, getL_list h2]
+        (hBFS j hj).2.1, Co1M.getL_lt h2]
   · rw [hS j hj, ← getL_array _ hj]
     exact (hBFS j hj).1.ok
   · have hl := hlab p hp
     unfold labAt at hl
-    simp only [strictB_eq, andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hl
+    simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hl
     obtain ⟨h1, h2, h3⟩ := hl
     rw [hlabs p hp, hS _ h1]
     refine ⟨h1, ?_⟩

@@ -97,7 +97,7 @@ theorem c15K_sound {wa wb : List ℕ} (hwa : ∀ l ∈ wa, l < 6) (hwb : ∀ l �
     · rw [notB_eq, hz] at hn
       exact absurd hn (by decide)
     unfold zOK at hz'
-    rw [strictB_eq, strictB_eq] at hz'
+    rw [KC.J4NPV.vj_strictB_eq, KC.J4NPV.vj_strictB_eq] at hz'
     obtain ⟨e1, hz'⟩ := andB_true hz'
     obtain ⟨e2, e3⟩ := andB_true hz'
     obtain ⟨ha, ea⟩ := hA i hi
@@ -115,7 +115,7 @@ theorem c15K_sound {wa wb : List ℕ} (hwa : ∀ l ∈ wa, l < 6) (hwb : ∀ l �
   · obtain ⟨i, hi, hz⟩ := anyK_spec h3
     obtain ⟨hz, hn⟩ := andB_true hz
     unfold neZ at hn
-    rw [strictB_eq, strictB_eq] at hn
+    rw [KC.J4NPV.vj_strictB_eq, KC.J4NPV.vj_strictB_eq] at hn
     obtain ⟨n1, hn⟩ := andB_true hn
     obtain ⟨n2, hn⟩ := andB_true hn
     obtain ⟨n3, n4⟩ := andB_true hn

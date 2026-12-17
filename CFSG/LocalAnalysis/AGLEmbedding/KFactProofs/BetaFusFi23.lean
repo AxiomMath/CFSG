@@ -13,14 +13,9 @@ open CFSG.ComponentClassification.OuterAutomorphisms CFSG.RankThree.PartOne.Stro
 open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.CTP.Fus CFSG.SectionRank
 open CFSG.SectionRank.Native CFSG.Blueprint
 
-theorem fi23_beta_fus3_check :
-    fusCheck (ops3 253) NativeSporadic.Fi23Seed1 NativeSporadic.Fi23Seed2
-      betaFi23P3N betaFi23P3Prog betaFi23P3 = true :=
-  Certificates.certificate9484
-
 theorem fusionGenerationOf_Fi23_three :
     FusionGenerationOf NativeSporadic.Fi23 3 :=
-  fusionGenerationOf_of_check (spec3 253) (D := betaFi23P3) Nat.prime_three fi23_beta_fus3_check
+  fusionGenerationOf_of_check (spec3 253) (D := betaFi23P3) Nat.prime_three Certificates.certificate9484
 
 theorem sporadicBetaData_Fi23 :
     SporadicBetaData (NativeSporadic.Carrier .Fi23) := by

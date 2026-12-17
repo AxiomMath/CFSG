@@ -66,7 +66,7 @@ omit [Finite G] in
 theorem isHat_map (hL : IsHat ↥L ↥CFSG.Blueprint.NativeSporadic.M22)
     (hinj : Function.Injective (ρ.comp L.subtype)) :
     IsHat ↥(L.map ρ) ↥CFSG.Blueprint.NativeSporadic.M22 := by
-  refine M22Link.isHat_of_mulEquiv'
+  refine H12Pf.isHat_of_mulEquiv
     ((MonoidHom.ofInjective (f := ρ.comp L.subtype) hinj).trans
       (MulEquiv.subgroupCongr (by rw [MonoidHom.range_comp, Subgroup.range_subtype]))) hL
 

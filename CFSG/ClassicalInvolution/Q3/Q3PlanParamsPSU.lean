@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsComp
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParams
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -172,7 +173,7 @@ theorem su_commute_of_isSubnormal_std (hF : Nat.card F = (p ^ f) ^ 2) (hq : 5 �
     intro x
     rw [Matrix.mul_neg, Matrix.neg_mul, neg_inj]
   have hNC : N ≤ Subgroup.centralizer ({g} : Set (Su F p f n)) :=
-    CFSG.ClassicalInvolution.isSubnormal_le hNs
+    Open.IsSubnormal.le hNs
   have key : ∀ (A : Subgroup (Su F p f n)) (k : ℕ) (e : Su F p f k ≃* A),
       A ≤ Subgroup.centralizer ({g} : Set (Su F p f n)) →
       (∀ c ∈ Subgroup.centralizer ({g} : Set (Su F p f n)), ∀ x ∈ A, c * x * c⁻¹ ∈ A) →
@@ -180,9 +181,9 @@ theorem su_commute_of_isSubnormal_std (hF : Nat.card F = (p ^ f) ^ 2) (hq : 5 �
     intro A k e hAC hAn x hx a ha
     by_cases hk : 2 ≤ k
     · have hq' : CFSG.Open.IsQuasisimple ↥A :=
-        CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm
+        Open.IsQuasisimple.of_mulEquiv e.symm
           (open_isQuasisimple_su hF hq hk)
-      exact commute_of_isSubnormal_of_isSolvable hq' hAC (le_normalizer_of_forall_conj_mem hAn)
+      exact commute_of_isSubnormal_of_isSolvable hq' hAC (le_normalizer_of_forall_conj hAn)
         hNs hsolv x hx a ha
     · have : Subsingleton (Su F p f k) := subsingleton_su_of_le_one (by omega)
       obtain ⟨u, hu⟩ := e.surjective ⟨a, ha⟩

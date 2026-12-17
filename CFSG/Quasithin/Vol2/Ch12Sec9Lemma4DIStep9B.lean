@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep9
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep8
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep9A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -62,7 +63,7 @@ theorem ccF_sq (E : DIEnv T L V V₁ V₂ K₁ g D) {k : G}
   have haU : E.a ∈ u128 V V₁ := le_conjClosure V _ (E.hs.v2.1 E.haV₂)
   have ha2 : E.a ^ 2 = 1 := sq_eq_one_of_cx E.hcx E.a (E.hs.v2.1 E.haV₂)
   have hcomm : E.a * ccF E.a k = ccF E.a k * E.a :=
-    (mem_centerOf_iff'.1 hcZ).2 E.a haU
+    (AGLEmbedding.mem_centerOf_iff_commute.1 hcZ).2 E.a haU
   have hka : k * E.a * k⁻¹ = ccF E.a k * E.a := by
     unfold ccF; group
   have hsq : (k * E.a * k⁻¹) ^ 2 = 1 := by
@@ -159,7 +160,7 @@ theorem DIEnv.ccF_mem_IV1 (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2
     {k : G} (hk : k ∈ k0Sub K₁ D (D.π E.a)) : ccF E.a k ∈ E.I ⊔ V₁ := by
   classical
   have hcomm : ∀ x ∈ zU128 V V₁, ∀ y ∈ zU128 V V₁, x * y = y * x := fun x hx y hy =>
-    (mem_centerOf_iff'.1 hy).2 x (zU_le_u128 hx)
+    (AGLEmbedding.mem_centerOf_iff_commute.1 hy).2 x (zU_le_u128 hx)
   have hIJ : E.I ⊔ V₁ ≤ zU128 V V₁ := sup_le E.hIZ (V₁_le_zU h1222 h12213 E.hs)
   have hKZ : ∀ k' ∈ k0Sub K₁ D (D.π E.a), ∀ z ∈ zU128 V V₁, k' * z * k'⁻¹ ∈ zU128 V V₁ := by
     intro k' hk' z hz
@@ -215,7 +216,7 @@ theorem DIEnv.ccF_odd_mem_I (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12
     {k : G} (hk : k ∈ k0Sub K₁ D (D.π E.a)) (hodd : Odd (orderOf k)) : ccF E.a k ∈ E.I := by
   classical
   have hcomm : ∀ x ∈ zU128 V V₁, ∀ y ∈ zU128 V V₁, x * y = y * x := fun x hx y hy =>
-    (mem_centerOf_iff'.1 hy).2 x (zU_le_u128 hx)
+    (AGLEmbedding.mem_centerOf_iff_commute.1 hy).2 x (zU_le_u128 hx)
   have hKZ : ∀ k' ∈ k0Sub K₁ D (D.π E.a), ∀ z ∈ zU128 V V₁, k' * z * k'⁻¹ ∈ zU128 V V₁ := by
     intro k' hk' z hz
     obtain ⟨-, hkN, -⟩ := mem_k0Sub.1 hk'

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.PushS3Setting
 public import CFSG.Quasithin.Background.C118Partner
 public import CFSG.Quasithin.MS93.PUEquiv
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -94,7 +95,7 @@ theorem bsHyp (h : IsNatQuotSetting R M V ρ φ)
   have hQSeq : Q ⊓ H₀ = Q ⊓ S :=
     le_antisymm (le_inf inf_le_left (hQH₀.trans hQ₀S)) (inf_le_inf_left Q hSH₀)
   have hQ₀map : (CFSG.pCore 2 ↥H₀).map H₀.subtype = Q ⊓ H₀ := by
-    rw [← pCoreOf_eq 2 H₀]; exact hQ₀eq
+    rw [← H13.A7.pCoreOf_eq_map_cfsgPCore 2 H₀]; exact hQ₀eq
   have hmem₀ : ∀ x : H₀, ρ (x : H) ∈ slGamma k := fun x =>
     hρH₀' ▸ Subgroup.mem_map_of_mem ρ x.2
   let ρ₀ : H₀ →* slGamma k := (ρ.comp H₀.subtype).codRestrict (slGamma k) hmem₀
@@ -454,12 +455,6 @@ end Weak
 
 section Ambient
 
-theorem baum_map_inj {T G' : Type*} [Group T] [Group G'] {f : T →* G'}
-    (hf : Function.Injective f) (X : Subgroup T) : baum (X.map f) = (baum X).map f := by
-  unfold baum
-  rw [thompsonJ_map_of_injective' hf, MS93.PU.omegaOneCenterOf_map hf,
-    map_inf_centralizer hf]
-
 variable {G : Type*} [Group G] [Finite G] {k : Type} [Field k] [Finite k] [CharP k 2]
 
 omit [Finite G] in
@@ -476,7 +471,7 @@ theorem noCharNormal_subgroupOf {B Y P : Subgroup G} (hBP : B ≤ P) (hYP : Y �
     hC'ne ((Subgroup.map_eq_bot_iff_of_injective _ P.subtype_injective).1 hb)
   have hchar : (C.subgroupOf B).Characteristic := by
     let e : ↥(B.subgroupOf P) ≃* ↥B := Subgroup.subgroupOfEquivOfLe hBP
-    have h1 := Wreath.characteristic_map_mulEquiv e hC'char
+    have h1 := characteristic_map_equiv e hC'char
     have h2 : (C'.subgroupOf (B.subgroupOf P)).map e.toMonoidHom = C.subgroupOf B := by
       ext x
       constructor
@@ -525,7 +520,7 @@ theorem push_up {S P Mx W : Subgroup G} (hSyl : IsSylowTwoOf S P)
   have hXP : X ≤ P := hX.trans hYP
   obtain ⟨ϱ', φ, hset⟩ := F6.PushS3.natQuotSetting_of_module hSyl hnn hSM hMP hmax hred ϱ hϱ ψ
     hψ hψϱ hψker
-  have hchar' := F6.PushS3.charTwo_top_of_charTwo hchar
+  have hchar' := F112R.St84.f112_charTwo_top hchar
   have hJ' : ⁅elemThompsonIn 2 (S.subgroupOf P), W.subgroupOf P⁆ ≠ ⊥ := by
     intro hbot
     apply hJ

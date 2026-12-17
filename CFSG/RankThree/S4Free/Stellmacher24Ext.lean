@@ -4,6 +4,9 @@ public import CFSG.RankThree.S4Free.StellmacherL24
 public import CFSG.Blueprint.Catalog
 import CFSG.LieType.Ree.SuzukiSimple
 import TauCeti.Algebra.Group.Subgroup.ModularLaw
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -142,7 +145,7 @@ theorem IsL24Core.eq_of_le (h : IsL24Core S M A L) (hKL : K ≤ L) (hAK : A ≤ 
   obtain ⟨x, hxK, hxM⟩ := Set.not_subset.mp hKM
   refine le_antisymm hKL ?_
   rw [← h.sup_conj x (hKL hxK) hxM]
-  exact sup_le hAK (map_conj_le hAK hxK)
+  exact sup_le hAK (Quasithin.MS93.S59.map_conj_le_of_mem hAK hxK)
 
 theorem IsL24Core.oTwo_le [Finite H] (h : IsL24Core S M A L) (hS : IsPGroup 2 S) (hSM : S ≤ M) :
     (oTwo ↥L).map L.subtype ≤ M := by
@@ -175,7 +178,7 @@ theorem IsL24Core.map_subtype {U : Subgroup H} (hAU : A ≤ U) {L' : Subgroup U}
     rintro _ ⟨x, hx, rfl⟩ hxM
     have hxM' : x ∉ M.subgroupOf U := by rwa [mem_subgroupOf]
     have := congrArg (Subgroup.map U.subtype) (h.sup_conj x hx hxM')
-    rwa [Subgroup.map_sup, map_map_conj, subgroupOf_map_subtype, inf_of_le_left hAU] at this
+    rwa [Subgroup.map_sup, subgroup_map_conjugate, subgroupOf_map_subtype, inf_of_le_left hAU] at this
 
 theorem IsL24Sz.map_subtype [Finite H] {U : Subgroup H} (hAU : A ≤ U) {L' : Subgroup U}
     (h : IsL24Sz (S.subgroupOf U) (M.subgroupOf U) (A.subgroupOf U) L') :
@@ -250,7 +253,7 @@ theorem IsL24Sz.four_le [Finite H] (h : IsL24Sz S M A L)
   set x' : ↥L := ⟨x, hxL⟩ with hx'
   have hsup' : A' ⊔ A'.map (MulAut.conj x').toMonoidHom = ⊤ := by
     apply map_injective L.subtype_injective
-    rw [Subgroup.map_sup, map_map_conj, subgroupOf_map_subtype, inf_of_le_left h.le,
+    rw [Subgroup.map_sup, subgroup_map_conjugate, subgroupOf_map_subtype, inf_of_le_left h.le,
       ← MonoidHom.range_eq_map, range_subtype]
     exact h.sup_conj x hxL hxM
   set y := φ x' with hy
@@ -261,7 +264,7 @@ theorem IsL24Sz.four_le [Finite H] (h : IsL24Sz S M A L)
     rw [eq_top_iff]
     have h1 : (A' ⊔ A'.map (MulAut.conj x').toMonoidHom).map φ = ⊤ := by
       rw [hsup', map_top_of_surjective φ hφs]
-    rw [← h1, Subgroup.map_sup, map_map_conj]
+    rw [← h1, Subgroup.map_sup, subgroup_map_conjugate]
     refine sup_le_sup hAs ?_
     calc ((A'.map φ).map (MulAut.conj (φ x')).toMonoidHom)
         ≤ (zpowers s).map (MulAut.conj (φ x')).toMonoidHom := map_mono hAs
@@ -338,11 +341,11 @@ theorem exists_isL24_or_isL24Sz_of_oTwo_ne_bot (hPq : P (H ⧸ oTwo H)) (ih : IH
     · rw [← relIndex_map_of_ker_le π (by rw [hker]; exact hOS), hLmap]
       exact hLbc.not_dvd_relIndex
     · intro x hxL hxM
-      refine hmin _ ⟨le_sup_left, sup_le hAL (map_conj_le hAL hxL) |>.trans hLL₁, ?_⟩
-        (sup_le hAL (map_conj_le hAL hxL))
+      refine hmin _ ⟨le_sup_left, sup_le hAL (Quasithin.MS93.S59.map_conj_le_of_mem hAL hxL) |>.trans hLL₁, ?_⟩
+        (sup_le hAL (Quasithin.MS93.S59.map_conj_le_of_mem hAL hxL))
       intro hle
       apply hLbc.not_le
-      rw [← hLbc.sup_conj (π x) (hLL₁ hxL) (hnotM x hxM), ← map_map_conj, ← Subgroup.map_sup]
+      rw [← hLbc.sup_conj (π x) (hLL₁ hxL) (hnotM x hxM), ← subgroup_map_conjugate, ← Subgroup.map_sup]
       exact map_mono hle
   have hfker : (π.subgroupMap L).ker = O.comap L.subtype := by
     ext x
@@ -389,7 +392,7 @@ theorem exists_isL24_or_isL24Sz_of_sup_normalCore {U : Subgroup H} (hPU : P U)
         rw [htop]
         exact mem_top _
       exact this
-    · obtain ⟨k, hkK, hkM⟩ := _root_.IsConcreteLE.exists_of_lt hK
+    · obtain ⟨k, hkK, hkM⟩ := _root_.exists_mem_notMem_of_lt hK
       have hKD : K.map U.subtype ⊔ D = ⊤ := by
         apply h.isCoatom.2
         refine lt_of_le_of_ne (fun m hm => ?_) fun heq => hkM ?_
@@ -401,7 +404,7 @@ theorem exists_isL24_or_isL24Sz_of_sup_normalCore {U : Subgroup H} (hPU : P U)
           rw [sup_comm]
           exact mul_mem_sup hd ⟨_, hu'K, rfl⟩
         · rw [mem_subgroupOf, heq]
-          exact mem_sup_left ⟨k, hkK, rfl⟩
+          exact Subgroup.mem_sup_left ⟨k, hkK, rfl⟩
       rw [eq_top_iff]
       rintro ⟨u, hu⟩ -
       have hg : u ∈ ((K.map U.subtype ⊔ D : Subgroup H) : Set H) := by
@@ -421,11 +424,11 @@ theorem exists_isL24_or_isL24Sz_of_sup_normalCore {U : Subgroup H} (hPU : P U)
     intro hle
     apply h.not_le_normalCore
     intro a ha
-    rw [mem_normalCore_iff]
+    rw [mem_normalCore']
     intro g
     obtain ⟨d, hd, u, hu, rfl⟩ := hdec g
     have h1 : u * a * u⁻¹ ∈ M := by
-      have := mem_normalCore_iff.mp
+      have := mem_normalCore'.mp
         (hle (show (⟨a, hAU ha⟩ : U) ∈ A.subgroupOf U from ha)) ⟨u, hu⟩
       rwa [mem_subgroupOf] at this
     have := M.mul_mem (M.mul_mem (hDM hd) h1) (M.inv_mem (hDM hd))
@@ -486,7 +489,7 @@ theorem exists_isL24_or_isL24Sz_of_comap_ne_top {Lb : Subgroup (H ⧸ M.normalCo
         rw [htop]
         exact mem_top _
       exact this
-    · obtain ⟨k, hkK, hkM⟩ := _root_.IsConcreteLE.exists_of_lt hK
+    · obtain ⟨k, hkK, hkM⟩ := _root_.exists_mem_notMem_of_lt hK
       have hkM' : (k : H) ∉ M := by rwa [mem_subgroupOf] at hkM
       set K₁ := K.map L₁.subtype with hK₁
       have hMK : M ⊓ L₁ ≤ K₁ := by
@@ -511,12 +514,12 @@ theorem exists_isL24_or_isL24Sz_of_comap_ne_top {Lb : Subgroup (H ⧸ M.normalCo
     have hxL₁ : x ∈ L₁ := hxbL
     have hconj : A.map (MulAut.conj x).toMonoidHom ≤ M := by
       intro z hz
-      obtain ⟨a, ha, rfl⟩ := mem_map_conj.mp hz
-      have := mem_normalCore_iff.mp
+      obtain ⟨a, ha, rfl⟩ := ct2_mem_map_conj.mp hz
+      have := mem_normalCore'.mp
         (hle (show (⟨a, hAL₁ ha⟩ : L₁) ∈ A.subgroupOf L₁ from ha)) ⟨x, hxL₁⟩
       rwa [mem_subgroupOf] at this
     apply hLb.not_le
-    rw [← hLb.sup_conj (π x) hxbL hxbM, ← map_map_conj, ← Subgroup.map_sup]
+    rw [← hLb.sup_conj (π x) hxbL hxbM, ← subgroup_map_conjugate, ← Subgroup.map_sup]
     exact map_mono (sup_le (h.le_S.trans h.le_M) hconj)
   have hcard : Nat.card L₁ < Nat.card H := by
     have := card_lt_of_lt (lt_top_iff_ne_top.mpr hL₁)
@@ -549,7 +552,7 @@ theorem isL24Sz_top_of_comap_eq_top (h : Hyp24 S M A) (hO : oTwo H = ⊥)
     set U := A ⊔ A.map (MulAut.conj x).toMonoidHom with hU
     have hUD : U ⊔ D = ⊤ := by
       have := hLb.sup_conj (π x) (by rw [hLbtop]; exact mem_top _) (hnotM x hx)
-      rw [hLbtop, ← map_map_conj, ← Subgroup.map_sup] at this
+      rw [hLbtop, ← subgroup_map_conjugate, ← Subgroup.map_sup] at this
       rw [← hker, ← comap_map_eq, this, comap_top]
     have hUi : ¬ 2 ∣ U.index := by
       rw [← relIndex_top_right, ← hUD, relIndex_sup_of_normal]
@@ -634,7 +637,7 @@ theorem exists_isL24_of_minimalNormal_solvable (h : Hyp24 S M A) (hO : oTwo H = 
   have hcop : Nat.Coprime 2 (Nat.card N) := by
     rw [hNcard]
     exact Nat.Coprime.pow_right _ ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
-  have hNc : ∀ x ∈ N, ∀ y ∈ N, x * y = y * x := fun x hx y hy => isElemAbelian_comm hNel hx hy
+  have hNc : ∀ x ∈ N, ∀ y ∈ N, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hNel hx hy
   obtain ⟨B, hBA, hcardB, c, ⟨hcN, hcB⟩, a, haA, hy⟩ :=
     exists_hyperplane_conj_not_mem h hNc hcop hMN
   set y := c⁻¹ * (a * c * a⁻¹) with hydef
@@ -651,7 +654,7 @@ theorem exists_isL24_of_minimalNormal_solvable (h : Hyp24 S M A) (hO : oTwo H = 
     have hcaB : a * c * a⁻¹ ∈ centralizer (B : Set H) := by
       rw [mem_centralizer_iff]
       intro b hb
-      have hba : Commute b a := (isElemAbelian_comm h.elemAb haA (hBA hb)).symm
+      have hba : Commute b a := (StandardType.a8nr_comm_of_mem h.elemAb haA (hBA hb)).symm
       have hbc : Commute b c := hBc b hb
       exact ((hba.mul_right hbc).mul_right hba.inv_right).eq
     exact mul_mem (inv_mem hcB) hcaB
@@ -733,7 +736,7 @@ theorem exists_isL24_or_isL24Sz_of_step_subgroup (P : ∀ (G : Type u) [Group G]
   have hcore : ¬ A.subgroupOf H ≤ (M.subgroupOf H).normalCore := by
     intro hle
     obtain ⟨g, hg, a, ha, hgaM⟩ := hAD
-    have := mem_normalCore_iff.mp (hle (show (⟨a, hAH ha⟩ : H) ∈ A.subgroupOf H from ha))
+    have := mem_normalCore'.mp (hle (show (⟨a, hAH ha⟩ : H) ∈ A.subgroupOf H from ha))
       ⟨g, hg⟩
     rw [mem_subgroupOf] at this
     exact hgaM this

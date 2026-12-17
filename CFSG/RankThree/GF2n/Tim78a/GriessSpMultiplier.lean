@@ -16,85 +16,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley
 open CFSG.LieType CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint
 open CFSG.RankThree.PerfectCover
 
-private theorem cert113_g2_check : g2Certificate.check = true := by decide +kernel
-private theorem cert113_f4_check : f4Certificate.check = true := by decide +kernel
-private theorem cert113_d4_check : d4Certificate.check = true := by decide +kernel
-private theorem cert113_e6_check : e6Certificate.check = true := by decide +kernel
-private theorem cert113_e7_check : e7Certificate.check = true := by decide +kernel
-private theorem cert113_e8_check : e8Certificate.check = true := by decide +kernel
-private theorem cert113_g2_signs : g2Certificate.checkSigns = true := by decide +kernel
-private theorem cert113_f4_signs : f4Certificate.checkSigns = true := by decide +kernel
-private theorem cert113_d4_signs : d4Certificate.checkSigns = true := by decide +kernel
-private theorem cert113_e6_signs : e6Certificate.checkSigns = true := by decide +kernel
-private theorem cert113_e7_signs : e7Certificate.checkSigns = true := by decide +kernel
-private theorem cert113_e8_signs : e8Certificate.checkSigns = true := by decide +kernel
-private theorem cert113_g2_nodup : g2Certificate.checkNodup = true := by decide +kernel
-private theorem cert113_f4_nodup : f4Certificate.checkNodup = true := by decide +kernel
-private theorem cert113_d4_nodup : d4Certificate.checkNodup = true := by decide +kernel
-private theorem cert113_e6_nodup : e6Certificate.checkNodup = true := by decide +kernel
-private theorem cert113_e7_nodup : e7Certificate.checkNodup = true := by decide +kernel
-private theorem cert113_e8_nodup : e8Certificate.checkNodup = true := by decide +kernel
-
-open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley in
-private theorem certificate113_local : (g2Certificate.check = true)
-    ∧ (f4Certificate.check = true)
-    ∧ (d4Certificate.check = true)
-    ∧ (e6Certificate.check = true)
-    ∧ (e7Certificate.check = true)
-    ∧ (e8Certificate.check = true)
-    ∧ (g2Certificate.checkSigns = true)
-    ∧ (f4Certificate.checkSigns = true)
-    ∧ (d4Certificate.checkSigns = true)
-    ∧ (e6Certificate.checkSigns = true)
-    ∧ (e7Certificate.checkSigns = true)
-    ∧ (e8Certificate.checkSigns = true)
-    ∧ (g2Certificate.checkNodup = true)
-    ∧ (f4Certificate.checkNodup = true)
-    ∧ (d4Certificate.checkNodup = true)
-    ∧ (e6Certificate.checkNodup = true)
-    ∧ (e7Certificate.checkNodup = true)
-    ∧ (e8Certificate.checkNodup = true) :=
-  ⟨cert113_g2_check, cert113_f4_check, cert113_d4_check, cert113_e6_check,
-    cert113_e7_check, cert113_e8_check, cert113_g2_signs, cert113_f4_signs,
-    cert113_d4_signs, cert113_e6_signs, cert113_e7_signs, cert113_e8_signs,
-    cert113_g2_nodup, cert113_f4_nodup, cert113_d4_nodup, cert113_e6_nodup,
-    cert113_e7_nodup, cert113_e8_nodup⟩
-
-private theorem cert114_g2_check : g2StringData.check g2Certificate = true := by decide +kernel
-private theorem cert114_f4_check : f4StringData.check f4Certificate = true := by decide +kernel
-private theorem cert114_d4_check : d4StringData.check d4Certificate = true := by decide +kernel
-private theorem cert114_e6_check : e6StringData.check e6Certificate = true := by decide +kernel
-private theorem cert114_e7_check : e7StringData.check e7Certificate = true := by decide +kernel
-private theorem cert114_e8_check : e8StringData.check e8Certificate = true := by decide +kernel
-
-open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley in
-private theorem certificate114_local : (g2StringData.check g2Certificate = true)
-    ∧ (f4StringData.check f4Certificate = true)
-    ∧ (d4StringData.check d4Certificate = true)
-    ∧ (e6StringData.check e6Certificate = true)
-    ∧ (e7StringData.check e7Certificate = true)
-    ∧ (e8StringData.check e8Certificate = true) :=
-  ⟨cert114_g2_check, cert114_f4_check, cert114_d4_check, cert114_e6_check,
-    cert114_e7_check, cert114_e8_check⟩
-
-private theorem cert117_f4_tables : f4Data.checkTables = true := by decide +kernel
-private theorem cert117_f4_simple : f4Data.checkSimple = true := by decide +kernel
-private theorem cert117_f4_weyl : f4Data.checkWeyl = true := by decide +kernel
-private theorem cert117_f4_pairs : f4Data.checkPairs = true := by decide +kernel
-private theorem cert117_e8_tables : e8Data.checkTables = true := by decide +kernel
-private theorem cert117_e8_simple : e8Data.checkSimple = true := by decide +kernel
-
-open CFSG CFSG.LieType CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint in
-open CFSG.Blueprint.Chevalley in
-private theorem certificate117_local : (f4Data.checkTables = true)
-    ∧ (f4Data.checkSimple = true)
-    ∧ (f4Data.checkWeyl = true)
-    ∧ (f4Data.checkPairs = true)
-    ∧ (e8Data.checkTables = true)
-    ∧ (e8Data.checkSimple = true) :=
-  ⟨cert117_f4_tables, cert117_f4_simple, cert117_f4_weyl, cert117_f4_pairs,
-    cert117_e8_tables, cert117_e8_simple⟩
-
 private noncomputable def statedSpProjEquiv (n : ℕ) (K : Type) [Field K] [CharP K 2] [NeZero n] :
     StatedSp n K ≃* StatedProj (StatedSp n K) :=
   MulEquiv.ofBijective (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.proj n K)
@@ -121,15 +42,6 @@ private theorem statedClassicalModel_statedSp {n f : ℕ} (hn : 2 ≤ n) (hf : 1
     exact hne2 (by rw [hn2, hf1])
   exact ⟨hadm, GaloisField 2 f, inferInstance, inferInstance, hK,
     ⟨statedSpProjEquiv n (GaloisField 2 f)⟩⟩
-
-private theorem genericOrders_psp_two_pow_eq_one {m f : ℕ} (hf : 1 ≤ f) :
-    CFSG.Blueprint.Multiplier.genericOrders .PSp m 2 f = (1, 1) := by
-  have h : Nat.gcd 2 (2 ^ f - 1) = 1 := by
-    have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-    have hodd : Odd (2 ^ f - 1) :=
-      Nat.Even.sub_odd h1 (Nat.even_pow.mpr ⟨even_two, by omega⟩) odd_one
-    exact Nat.Coprime.gcd_eq_one (Nat.coprime_two_left.mpr hodd)
-  simp [CFSG.Blueprint.Multiplier.genericOrders, h]
 
 private theorem exceptionalOrders_psp_two_pow_eq_one {m f : ℕ} (hf : 2 ≤ f) :
     CFSG.Blueprint.Multiplier.exceptionalOrders .PSp m 2 f = (1, 1) := by
@@ -237,7 +149,7 @@ private theorem ker_eq_bot_statedSp_one {f : ℕ} (hf3 : 3 ≤ f) {Γ : Type} [G
     rw [h] at h2
     omega
   obtain ⟨σ', hσ'⟩ :=
-    CFSG.LocalAnalysis.EvenBN.Common.exists_section_of_central_sl2 hk hk9 hφ' hcen'
+    CentralExt.SL2Closed.sl2_exists_section_of_central hk hk9 hφ' hcen'
   let σ : StatedSp 1 K →* Γ := σ'.comp e.symm.toMonoidHom
   have hσ : ∀ g, φ (σ g) = g := by
     intro g

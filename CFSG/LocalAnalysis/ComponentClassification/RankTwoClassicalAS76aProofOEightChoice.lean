@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOEightSym
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviSym
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOEightSwap
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -77,7 +79,7 @@ theorem sym_oEight (hA : commutator ↥A = ⊤) (hker : θ.ker = center ↥A)
       rightConjugate D' s = D' ∧ x ∈ levLift θ (oBarOne oe hQ hSL) ∧ orderOf x = 5 ∧
       AS76b.layerCentralizer A (D' ⊔ zpowers x) = levLift θ (oBarTwo oe hQ hSL) ∧
       NoInvolutoryCentralizing A (D' ⊔ zpowers x ⊔ levLift θ (oBarTwo oe hQ hSL)) := by
-  have hK4 := four_le_card hK hm
+  have hK4 := four_le_of_card hK hm
   obtain ⟨sA, hsA⟩ := hθ (oProj Q s₀)
   have hsθ : (θ ⟨(sA : G), sA.2⟩)⁻¹ = oProj Q s₀ := by
     rw [show (⟨(sA : G), sA.2⟩ : ↥A) = sA from rfl, hsA, ← map_inv, swap_inv hs₂ hs₀]
@@ -121,7 +123,7 @@ theorem leviChoice_orth_four_of {m : ℕ} (hm2 : 2 ≤ m) (hK : Nat.card K = 2 ^
       NoInvolutoryCentralizing A (D' ⊔ zpowers x ⊔ levLift θ (oBarTwo oe hQ hSL))) :
     LeviChoice D p (levLift θ (oBarTwo oe hQ hSL))
       (levLift θ (oBarTwo oe hQ hSL) ⊔ levLift θ (oBarL oe hQ)) := by
-  have hK4 := four_le_card hK hm2
+  have hK4 := four_le_of_card hK hm2
   have hlayer := layerCentralizer_eq_oLeviW₂ (θ := θ) (oe := oe) (hQ := hQ) (hSL := hSL) hK4 hker
     hθ hinj hcomm hsm hw₀ ht0 ht1 hperf
   refine

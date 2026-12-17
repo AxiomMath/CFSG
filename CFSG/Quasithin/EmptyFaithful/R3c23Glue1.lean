@@ -14,10 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_pCoreOf_of_mem_pCore {X : Subgroup G} {x : ↥X} (hx : x ∈ CFSG.pCore 2 ↥X) :
-    (x : G) ∈ pCoreOf 2 X := (CFSG.mem_openPCoreOf_iff x).mpr hx
-
 theorem pair_structure {X T L : Subgroup G} (h38 : A38Part3 (↥X ⧸ CFSG.pCore 2 ↥X))
     (hT : IsSylowTwoOf T X) (hL : L ∈ cComp X) (hXeq : X = L ⊔ T)
     (hTN : ¬ T ≤ Subgroup.normalizer (L : Set G)) :
@@ -71,7 +67,7 @@ theorem pair_structure {X T L : Subgroup G} (h38 : A38Part3 (↥X ⧸ CFSG.pCore
       have h3 := Subgroup.commutator_mem_commutator h1 h2
       rw [hcomm, Subgroup.mem_bot, ← map_commutatorElement, QuotientGroup.mk'_apply,
         QuotientGroup.eq_one_iff] at h3
-      exact mem_pCoreOf_of_mem_pCore h3
+      exact H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h3
     · intro x hx
       have hLx : L.map (MulAut.conj x).toMonoidHom ∈ cComp X := map_conj_mem_cComp hL hx
       have hLxb := modO2Image_mem_cComp hLx

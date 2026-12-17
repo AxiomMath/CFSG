@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofOuterPair
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
 public import CFSG.RankThree.PartTwo.Sec8.Hering88FSwapRest
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -60,7 +62,7 @@ theorem even_two_part_of_isGammaIndex {G : Type} [Group G] [Finite G] {A M : Sub
     · exact KFacts.InducesStdKind.inducesOuterTheta M h' (by decide)
     · exact KFacts.InducesStdKind.inducesOuterTheta M h' (by decide)
   have hWM : inSubgroup perfectResidual (M ⊓ Subgroup.centralizer ({a} : Set G)) ≤ M :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hW_img : imageModTheta M (inSubgroup perfectResidual (M ⊓ Subgroup.centralizer ({a} : Set G))) =
       inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) M) :=
     KFacts.imageModTheta_perfectResidual_centralizer_eq haN ⟨1, by simpa using ha3⟩
@@ -88,7 +90,7 @@ theorem even_two_part_of_isGammaIndex {G : Type} [Group G] [Finite G] {A M : Sub
     have hperfF : Group.IsPerfect (ReeTag.F4.reeGamma k' b') :=
       ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb1 hk'⟩
     have hsimpF : IsSimpleGroup (ReeTag.F4.reeGamma k' b') :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb1 hk'
+      StandardType.gff_isSimpleGroup_reeGamma hb1 hk'
     have hCperf : Group.IsPerfect C :=
       Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
     rw [key hCperf φ.isSimpleGroup, Nat.card_congr φ.toEquiv,
@@ -153,9 +155,9 @@ theorem even_two_part_of_isGammaIndex {G : Type} [Group G] [Finite G] {A M : Sub
       rw [key hpC ψ.isSimpleGroup, Nat.card_congr ι.toEquiv,
         Sec19.Step1911Proof.card_projSp_two (by omega)]
       refine ⟨n * 4, ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 4 - 1), ⟨n * 2, by ring⟩, ?_, rfl⟩
-      exact (Item87Proof.odd_two_pow_sq_sub_one (by omega)).mul
+      exact (StandardType.l02qu6_odd_card_sub_one (by omega)).mul
         (by
-          have h := Item87Proof.odd_two_pow_sq_sub_one (f := 2 * n) (by omega)
+          have h := StandardType.l02qu6_odd_card_sub_one (m := 2 * n) (by omega)
           rwa [← pow_mul, show 2 * n * 2 = n * 4 by ring, pow_mul] at h)
 
 theorem false_of_swap_pgu (h84 : Pair84A)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecC37E
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -104,7 +106,7 @@ theorem exists_conj_le_of_normal_sylow {X P D E : Subgroup G}
   have hE' : (N : Set ↥Y) * ((E.subgroupOf Y : Subgroup ↥Y) : Set ↥Y) = Set.univ := by
     refine Set.eq_univ_of_forall fun y => ?_
     have hEP : E ≤ Subgroup.normalizer (P : Set G) := hEX.trans hPn
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_le_normalizer hEP
+    obtain ⟨a, ha, b, hb, hab⟩ := SBd8.mem_sup_of_le_normalizer hEP
       (show (y : G) ∈ P ⊔ E by rw [sup_comm]; exact y.2)
     refine Set.mem_mul.mpr ⟨⟨a, hPY ha⟩, ha, ⟨b, hEY hb⟩, hb, Subtype.ext ?_⟩
     exact hab.symm
@@ -152,7 +154,7 @@ theorem image_K_inf_M {F : Type} [Field F] [Finite F]
   have hT := s.sylow
   have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
   have hTM : T ≤ Subgroup.normalizer (L : Set G) := s.hyp.normal
-  refine ⟨fun hBt => s.h31.hstar.2.1 ((oTwoUpper_sup_eq hT).ge.trans (sup_le (le_of_map_eq_top
+  refine ⟨fun hBt => s.h31.hstar.2.1 ((C1Pack12.oTwoUpper_sup_eq_of_sylow hT).ge.trans (sup_le (le_of_map_eq_top
     (fun y hy => hTM (s.pCoreOf_K_le_T ((hφker y).mp hy))) hBt) hTM)), ?_⟩
   have hodd' : ¬ 2 ∣ ((Subgroup.normalizer (L : Set G)).subgroupOf (oTwoUpper H)).index := by
     have h2 : ((Subgroup.normalizer (L : Set G)).subgroupOf (oTwoUpper H)).index ∣

@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Bridge.RootClosureCox
 public import CFSG.Timmesfeld.Bridge.RootStructQCenter
 public import CFSG.Timmesfeld.Bridge.RootSetsBasic
 public import CFSG.Timmesfeld.Bridge.RootStructOD
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,7 +93,7 @@ theorem exists_orderOf_eq_three_of_collinear_class (hclass : ∃ d₀ : G, D = {
   have h3 := pow_three_eq_one_of_four_group ha2 hx2 hp2 hup.symm hap hwv hzu haQp hodd
   have hax : ¬ Commute a x := by
     intro h
-    have hsq : (a * x) ^ 2 = 1 := (commute_iff_mul_sq_eq_one ha2 hx2).1 h
+    have hsq : (a * x) ^ 2 = 1 := (commute_iff_sq_eq_one ha2 hx2).1 h
     have h1 : a * x = 1 := by
       have e : (a * x) ^ 3 = (a * x) ^ 2 * (a * x) := pow_succ _ 2
       rw [h3, hsq, one_mul] at e
@@ -145,7 +146,7 @@ theorem exists_orderOf_eq_three (h : Hyp G D) {u : G} (hu : u ∈ D) :
     have hT := mem_rootSet_of_mem_rootGroup hclass hu hubD hW
     rw [← hvuv] at hT
     have hc := commute_of_conj_mem_rootSet hclass hD hu hv (by rwa [hD.inv_eq hv])
-    have hdvd := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hu)
+    have hdvd := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one hu)
       (hD.mul_self_eq_one hv)).1 hc)
     rw [h4] at hdvd
     exact absurd hdvd (by decide)
@@ -173,7 +174,7 @@ theorem opposite_of_orderOf_eq_three (hD : IsRootInvolutionSet D) {d t y : G} (h
     (hs : s ∈ rootSet D d) : ¬ Commute s y ∧ Odd (orderOf (s * y)) := by
   have hty : ¬ Commute t y := by
     intro hc
-    have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one ht.1)
+    have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one ht.1)
       (hD.mul_self_eq_one hy)).1 hc)
     rw [h3] at this
     exact absurd this (by decide)

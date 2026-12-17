@@ -20,7 +20,7 @@ theorem oddA6Shape_E6 (_hO : LieOrderFormulasInput)
     (_hgls : CatLeafProof.GLS3OddFamilyInput .E6) : OddA6Shape .E6 := by
   refine oddA6Shape_of_concrete fun S _ _ n p f hp hp2 hadm hm => ?_
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup Tag.E6
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2 :
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2 :
       UntwistedChevalleyModel S Tag.E6 (p ^ f))
   refine ⟨adjointGroup Tag.E6 F, inferInstance, Finite.of_equiv S e.toEquiv, e,
     fun σ D hσ hD => ?_⟩
@@ -33,7 +33,7 @@ theorem oddA6Shape_E7 (_hO : LieOrderFormulasInput)
     (_hgls : CatLeafProof.GLS3OddFamilyInput .E7) : OddA6Shape .E7 := by
   refine oddA6Shape_of_concrete fun S _ _ n p f hp hp2 hadm hm => ?_
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup Tag.E7
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2 :
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2 :
       UntwistedChevalleyModel S Tag.E7 (p ^ f))
   refine ⟨adjointGroup Tag.E7 F, inferInstance, Finite.of_equiv S e.toEquiv, e,
     fun σ D hσ hD => ?_⟩

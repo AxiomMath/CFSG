@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockPermutationAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockSupport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem apply_label {G Index : Type*} [Group G] [Finite G]
       UniversalOrbitBlock.conjugate (label point).val actor.val := by
   change (label (label.symm _)).val = _
   rw [label.apply_symm_apply]
-  simp only [Equiv.trans_apply, Equiv.symm_symm]
+  simp only [Equiv.symm_symm]
   rfl
 
 theorem support_label {G Index : Type*} [Group G] [Finite G]
@@ -45,7 +46,7 @@ theorem support_label {G Index : Type*} [Group G] [Finite G]
   change (UniversalOrbitBlock.conjugate (label point).val actor.val ∈ UniversalOrbitBlock.block component ∧ _) ↔
     ((label point).val ∈ UniversalOrbitBlock.block component ∧ _)
   rw [and_iff_right hmem, and_iff_right (label point).property]
-  exact not_congr (CommutingFamilySupport.centralizer_transport (MulAut.conj actor.val) (label point).val member)
+  exact not_congr (centralizer_transport (MulAut.conj actor.val) (label point).val member)
 
 @[expose] noncomputable def image {G Index : Type*} [Group G] [Finite G]
     (component : Subgroup G) (heven : Even (Nat.card component))

@@ -136,16 +136,16 @@ theorem det_eq_det_blockRes (hM : IsBlockOn S M) : M.det = (blockRes S M).det :=
   rw [Matrix.twoBlockTriangular_det M (· ∈ S) fun i hi j hj => by
     have hne : i ≠ j := fun h => hi (h ▸ hj)
     rw [hM i j (Or.inl hi), Matrix.one_apply_ne hne]]
-  have h2 : M.toSquareBlockProp (fun i => ¬ i ∈ S) = 1 := by
+  have h2 : M.toBlock (fun i => ¬ i ∈ S) (fun i => ¬ i ∈ S) = 1 := by
     ext ⟨i, hi⟩ ⟨j, hj⟩
-    simp only [Matrix.toSquareBlockProp_def, Matrix.of_apply]
+    simp only [Matrix.toBlock_apply]
     rw [hM i j (Or.inl hi)]
     by_cases h : i = j
     · subst h
       simp
     · rw [Matrix.one_apply_ne h, Matrix.one_apply_ne fun h' => h (congrArg Subtype.val h')]
   have h1 : blockRes S M =
-      (M.toSquareBlockProp (· ∈ S)).submatrix S.equivFin.symm S.equivFin.symm := by
+      (M.toBlock (· ∈ S) (· ∈ S)).submatrix S.equivFin.symm S.equivFin.symm := by
     ext a b
     rfl
   rw [h2, Matrix.det_one, mul_one, h1, Matrix.det_submatrix_equiv_self]

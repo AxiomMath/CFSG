@@ -38,26 +38,26 @@ theorem equiv_frob_twist (d : ℕ) (e : ι → ℕ) {m : ℕ} (A : SL(2, F) → 
   let ψ : ((ι → Fin 2) → E) →ₗ[E] (Fin m → E) := Φ.toLinearEquiv.symm.toLinearMap
   let M : Matrix (ι → Fin 2) (Fin m) E := LinearMap.toMatrix' φ
   let N : Matrix (Fin m) (ι → Fin 2) E := LinearMap.toMatrix' ψ
-  have hφ : Matrix.toLin' M = φ := Matrix.toLin'_toMatrix' φ
-  have hψ : Matrix.toLin' N = ψ := Matrix.toLin'_toMatrix' ψ
+  have hφ : M.mulVecLin = φ := LinearMap.mulVecLin_toMatrix' φ
+  have hψ : N.mulVecLin = ψ := LinearMap.mulVecLin_toMatrix' ψ
   have hMN : M * N = 1 := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, hφ, hψ, Matrix.toLin'_one]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, hφ, hψ, Matrix.mulVecLin_one]
     exact LinearMap.ext fun x => Φ.toLinearEquiv.apply_symm_apply x
   have hNM : N * M = 1 := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, hφ, hψ, Matrix.toLin'_one]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, hφ, hψ, Matrix.mulVecLin_one]
     exact LinearMap.ext fun x => Φ.toLinearEquiv.symm_apply_apply x
   have hint : ∀ g, M * A g = tmatE E e g * M := by
     intro g
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, hφ]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, hφ]
     apply LinearMap.ext
     intro x
     have h1 := equiv_apply Φ g x
-    simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+    simp only [LinearMap.comp_apply, Matrix.mulVecLin_apply]
     rw [← hσ g x]
-    exact h1.trans (by rw [tensorRep_eq_toLin, Matrix.toLin'_apply]; rfl)
+    exact h1.trans (by rw [tensorRep_eq_toLin, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; rfl)
   let M' : Matrix (ι → Fin 2) (Fin m) E := M.map τ
   let N' : Matrix (Fin m) (ι → Fin 2) E := N.map τ
   have hMN' : M' * N' = 1 := by
@@ -72,12 +72,15 @@ theorem equiv_frob_twist (d : ℕ) (e : ι → ℕ) {m : ℕ} (A : SL(2, F) → 
     exact h1
   refine ⟨Representation.Equiv.mk
     (LinearEquiv.ofLinearMap (Matrix.toLin' M') (Matrix.toLin' N') ?_ ?_) ?_⟩
-  · rw [← Matrix.toLin'_mul, hMN', Matrix.toLin'_one]
-  · rw [← Matrix.toLin'_mul, hNM', Matrix.toLin'_one]
+  · rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hMN',
+      Matrix.mulVecLin_one]
+  · rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hNM',
+      Matrix.mulVecLin_one]
   · intro g
     refine LinearMap.ext fun x => ?_
     show Matrix.toLin' M' (σ g x) = tensorRep F E (fun i => e i + d) g (Matrix.toLin' M' x)
-    rw [hσ g x, tensorRep_eq_toLin, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [hσ g x, tensorRep_eq_toLin, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
       Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hint' g]
 
 end FrobTwist
@@ -135,7 +138,7 @@ theorem frobTensor_empty_apply {F : Type*} [Field F] {k : Type*} [Field k] [Alge
     have : x' = x := Subsingleton.elim x' x
     subst this
     simp [tmatE]
-  rw [frobTensor, tensorRep_eq_toLin, h1, Matrix.toLin'_one]
+  rw [frobTensor, tensorRep_eq_toLin, h1, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   rfl
 
 theorem descent_core {n : ℕ} (hn : 1 ≤ n) {F : Type*} [Field F]
@@ -181,7 +184,7 @@ theorem descent_core {n : ℕ} (hn : 1 ≤ n) {F : Type*} [Field F]
       intro x
       have := hid x
       rw [matRepE_apply] at this
-      simpa [Matrix.toLin'_apply] using this
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have hmat' : matRep b g = 1 := by
       have : (matRep b g).map ιD = (1 : Matrix (Fin _) (Fin _) (EndRing ρ)).map ιD := by
         rw [hmat, Matrix.map_one ιD (map_zero ιD) (map_one ιD)]

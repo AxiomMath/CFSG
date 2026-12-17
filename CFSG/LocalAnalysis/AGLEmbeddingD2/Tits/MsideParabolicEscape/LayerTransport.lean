@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.LayerGNDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.GNSettingM
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.LayerAutImageProved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -57,35 +58,6 @@ theorem map_normalizer_subtype {G : Type} [Group G] (M : Subgroup G) (C' : Subgr
       have : c1 = c := Subtype.ext hc1e
       rw [← this]; exact hc1
 
-theorem characteristic_map_equiv' {A B : Type*} [Group A] [Group B] (φ : A ≃* B) {H : Subgroup A}
-    (h : H.Characteristic) : (H.map φ.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq] at h ⊢
-  intro ψ
-  have hσ := h (φ.trans (ψ.trans φ.symm))
-  calc (H.map φ.toMonoidHom).map ψ.toMonoidHom = H.map ((φ.trans ψ).toMonoidHom) := by
-        rw [Subgroup.map_map]; rfl
-    _ = (H.map (φ.trans (ψ.trans φ.symm)).toMonoidHom).map φ.toMonoidHom := by
-        rw [Subgroup.map_map]; congr 1; ext x; simp
-    _ = H.map φ.toMonoidHom := by rw [hσ]
-
-
-theorem characteristic_subgroupOf_map {G : Type} [Group G] {M T : Subgroup G} (hTM : T ≤ M)
-    {C' : Subgroup ↥M} (hC'T : C' ≤ T.subgroupOf M)
-    (h : (C'.subgroupOf (T.subgroupOf M)).Characteristic) :
-    ((C'.map M.subtype).subgroupOf T).Characteristic := by
-  let ι : ↥(T.subgroupOf M) ≃* ↥T := Subgroup.subgroupOfEquivOfLe hTM
-  have hc := characteristic_map_equiv' ι h
-  have heq : (C'.subgroupOf (T.subgroupOf M)).map ι.toMonoidHom =
-      (C'.map M.subtype).subgroupOf T := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.1, hy, rfl⟩
-    · rintro ⟨c, hc', hcx⟩
-      have hcT : c ∈ T.subgroupOf M := hC'T hc'
-      refine ⟨⟨c, hcT⟩, hc', Subtype.ext ?_⟩
-      exact hcx
-  rwa [heq] at hc
 
 theorem gnLocal_of_core {G : Type} [Group G] [Finite G] {M T : Subgroup G}
     (hT : IsSylowTwoOf T M)
@@ -171,7 +143,7 @@ theorem exists_isRankTwoLayer_of_quotient {G : Type} [Group G] [Finite G] {M : S
     refine ⟨⟨fun a b => ?_⟩⟩
     have := hc.is_comm.comm (eK a) (eK b)
     exact eK.injective (by rw [map_mul, map_mul]; exact this)
-  have hK't : IsRankTwoLayerType ↥K' := S3AmalgamBound.isRankTwoLayerType_of_equiv eK hKt
+  have hK't : IsRankTwoLayerType ↥K' := isRankTwoLayerType_of_mulEquiv eK hKt
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨x, -, rfl⟩; exact x.2
   · intro g hg

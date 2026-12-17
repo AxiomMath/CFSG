@@ -15,16 +15,6 @@ open CFSG.ComponentClassification.AS76b (gammaOneOn)
 
 variable {G : Type} [Group G]
 
-theorem frattini_ne_bot_of_sq [Finite G] {D : Subgroup G} (hD : IsPGroup 2 D) {y : G} (hy : y ∈ D)
-    (hy2 : y * y ≠ 1) : frattini D ≠ ⊥ := by
-  intro hbot
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (IsPGroup 2 D) := ⟨hD⟩
-  have hel : IsElementaryAbelian 2 D := (frattini_eq_bot_iff_isElementaryAbelian (p := 2)).mp hbot
-  exact hy2 (by
-    rw [← sq]
-    exact elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := D) y hy)
-
 theorem exists_fourGroup_of_card [Finite G] {E : Subgroup G} (hE2 : IsPGroup 2 E)
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hsq : ∀ x ∈ E, x * x = 1)
     (h4 : 4 ≤ Nat.card E) :
@@ -52,7 +42,7 @@ theorem rightConjugate_conj_inf {R : Subgroup G} {x s : G}
   have h1 : rightConjugate (conjSubgroup x R ⊓ Subgroup.normalizer (R : Set G)) s =
       conjSubgroup s⁻¹ (conjSubgroup x R ⊓ Subgroup.normalizer (R : Set G)) := rfl
   rw [h1, conjSubgroup_inf, ← conjSubgroup_mul,
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.inv_mem _ hs))]
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.inv_mem _ hs))]
 
 namespace FinalCase
 
@@ -162,7 +152,7 @@ theorem Z_comm_of_le {h k : G}
     (F.isPGroup_Z.map (MulAut.conj k).toMonoidHom) (comm_conj_zCenter R k) (F.sq_conj_Z k)
     (by
       show 4 ≤ Nat.card ↥(conjSubgroup k (zCenter R))
-      rw [CFSG.RankThree.GF2n.card_conjSubgroup]
+      rw [Stroth80.natCard_conjSubgroup]
       exact F.Z_card)
   have hUA : U ≤ conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G) ⊔ qGroup R :=
     hUZ.trans (hZkQ.trans le_sup_right)
@@ -188,13 +178,13 @@ theorem Z_comm_of_le {h k : G}
     unfold gammaOneOn
     refine iSup_le fun U₀ => iSup_le fun hU₀ => iSup_le fun hU₀ne x hx => ?_
     have hxN := (Subgroup.mem_inf.mp hx).2
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     refine conjSubgroup_eq_of_isTI (isTI_conjSubgroup F.isTI_Z k) fun hbot => hU₀ne ?_
     rw [eq_bot_iff]
     intro w hw
     have h1 : w ∈ conjSubgroup k (zCenter R) := hUZ (hU₀ hw)
     have h2 : w ∈ conjSubgroup x (conjSubgroup k (zCenter R)) := by
-      rw [← conjSubgroup_eq_self_iff.mpr hxN] at hw
+      rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hxN] at hw
       exact Subgroup.map_mono (hU₀.trans hUZ) hw
     have : w ∈ conjSubgroup k (zCenter R) ⊓ conjSubgroup x (conjSubgroup k (zCenter R)) :=
       Subgroup.mem_inf.mpr ⟨h1, h2⟩

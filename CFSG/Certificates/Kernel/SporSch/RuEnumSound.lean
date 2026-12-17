@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Spor.HexText
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import CFSG.Sporadic.Schreier.RuArrays
 public import CFSG.Sporadic.Schreier.RuEnum
+import CFSG.Init.Core
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -65,7 +67,7 @@ private theorem hexPack_spec {wd bd cnt start len w F : Nat} {L : List Char} (hb
       exact Nat.blt_eq.mp h1
     cases h3 : Nat.beq (Nat.succ t) wd <;> rw [h3] at h
     · have htw' : t + 1 < wd := by
-        have := PackFld.false_of_beq h3
+        have := nbeq_ne h3
         omega
       have e1 : wd * e + t + 1 = wd * e + (t + 1) := by omega
       rw [e1] at h
@@ -179,21 +181,6 @@ theorem hexPackK_sound {wd bd cnt start len w F : Nat} {cs : List Char} (hbd : b
   unfold entF
   simp [hk, show start + k < cnt by omega]
 
-private theorem all_iffK {n : Nat} {f : Nat → Bool} :
-    (Nat.all n fun i _ => f i) = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Nat.all_succ, Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
-      · exact h1 i h
-      · subst h
-        exact h2
-    · intro h
-      exact ⟨fun i hi => h i (by omega), h n (by omega)⟩
-
 theorem posK_sound {n m w F POS : Nat} (h : posK n m w F POS = true) :
     ruPosTab n (unpack m w F) = unpack n w POS := by
   unfold posK at h
@@ -293,62 +280,6 @@ theorem resK_sound {n m w w' F POS G R : Nat} (hF : ∀ i < m, pg w (mask w) F i
     rw [e3]
     exact (Nat.eq_of_beq_eq_true (allN_spec h2 i hi)).symm
 
-theorem canon_eqA {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
-    (hq : canonK n w (mask w) (n * w) q = true) :
-    eqA n (unpack n w p) (unpack n w q) = Nat.beq p q := by
-  unfold canonK szOK at hp hq
-  obtain ⟨hsz, hp2⟩ := (bAnd_iff _ _).1 hp
-  obtain ⟨hp0, -⟩ := (bAnd_iff _ _).1 hp2
-  obtain ⟨-, hq2⟩ := (bAnd_iff _ _).1 hq
-  obtain ⟨hq0, -⟩ := (bAnd_iff _ _).1 hq2
-  have hw : 0 < w := by
-    obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 hsz
-    have h2 := Nat.blt_eq.mp h2
-    rw [PackFld.shl_eq, Nat.one_mul] at h2
-    rcases Nat.eq_zero_or_pos w with h0 | h0
-    · subst h0
-      simp at h2
-    · exact h0
-  have hp0 : p >>> (n * w) = 0 := Nat.eq_of_beq_eq_true hp0
-  have hq0 : q >>> (n * w) = 0 := Nat.eq_of_beq_eq_true hq0
-  have hget : ∀ {v P : Nat}, v < n → (unpack n w P)[v]! = pg w (mask w) P v := by
-    intro v P hv
-    rw [unpack, getElem!_pos _ v (by simpa using hv), Array.getElem_ofFn]
-  have hall : eqA n (unpack n w p) (unpack n w q) = true ↔
-      ∀ i < n, pg w (mask w) p i = pg w (mask w) q i := by
-    unfold eqA CFSG.Monster.B.Co2.Native.allLt
-    rw [all_iffK]
-    simp only [beq_iff_eq]
-    constructor
-    · intro h i hi
-      rw [← hget hi, ← hget hi]
-      exact h i hi
-    · intro h i hi
-      rw [hget hi, hget hi]
-      exact h i hi
-  cases e : Nat.beq p q
-  · have hne : p ≠ q := fun he => by rw [he, Nat.beq_refl] at e; exact absurd e (by decide)
-    apply Bool.eq_false_iff.2
-    intro he
-    apply hne
-    apply Nat.eq_of_testBit_eq
-    intro j
-    by_cases hj : j < n * w
-    · have hd := Nat.div_add_mod j w
-      have hi : j / w < n := (Nat.div_lt_iff_lt_mul hw).2 hj
-      have hk : j % w < w := Nat.mod_lt j hw
-      have tp := PackFld.testBit_pgM w p (j / w) (j % w)
-      have tq := PackFld.testBit_pgM w q (j / w) (j % w)
-      rw [hd] at tp tq
-      rw [(hall.1 he) _ hi] at tp
-      simp only [hk, decide_true, Bool.true_and] at tp tq
-      rw [← tp, tq]
-    · have e : j = n * w + (j - n * w) := by omega
-      rw [e, ← Nat.testBit_shiftRight, ← Nat.testBit_shiftRight, hp0, hq0]
-  · have hpq := Nat.eq_of_beq_eq_true e
-    subst hpq
-    exact hall.2 fun i _ => rfl
-
 private theorem prod2_facts {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
     {S : Array (Array Nat)} {base : Array Nat} {p : Array Nat → Bool} {pK : Nat → Bool}
     (hb : Binds n w PS kS nb BP S base)
@@ -390,7 +321,7 @@ private theorem prod2_facts {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat
     unfold canonK szOK
     have h1 : Nat.blt n 16777216 = true := Nat.blt_eq.mpr (by have := hb.2.2.1; omega)
     have h2' : Nat.blt (Nat.succ n) (Nat.shiftLeft 1 w) = true := by
-      rw [Nat.blt_eq, PackFld.shl_eq, Nat.one_mul]
+      rw [Nat.blt_eq, PF.shl_eq, Nat.one_mul]
       exact hb.2.1
     have h3 : Nat.beq (Nat.shiftRight (pcomp n w (mask w) T0 T1) (n * w)) 0 = true := by
       rw [Nat.beq_eq]
@@ -409,7 +340,7 @@ private theorem prod2_facts {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat
   · intro i h1 _
     have hi : i < n := by simpa [compA] using h1
     rw [← getElem!_pos _ i h1, ← getElem!_pos _ i (by simpa [unpack] using hi),
-      CFSG.Monster.B.Co2.compA_get hi, Raw.Orb.unpack_get hi, PackFld.pg_pcomp hn32 hi,
+      CertificateChecks.KernelSpor.OddCore.compA_get hi, unpack_getT hi, PackFld.pg_pcomp hn32 hi,
       R1 ⟨i, hi⟩, ← hP1 ⟨i, hi⟩, R0 ⟨_, hT1 i hi⟩, ← hP0 ⟨_, hT1 i hi⟩]
 
 private theorem row2K_iff {n w : Nat} {LR TR : Nat → Nat} {pK : Nat → Bool} {a : Nat} :

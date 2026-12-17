@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.Cover
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandStructPSL
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -17,27 +20,6 @@ theorem card_eq_two_pow_of_charP_two {K : Type} [Field K] [Finite K] [CharP K 2]
   obtain ⟨n, -, hn⟩ := FiniteField.card K 2
   exact ⟨n, n.2.ne', by rw [Nat.card_eq_fintype_card, hn]⟩
 
-theorem odd_card_sub_one_of_charP_two {K : Type} [Field K] [Finite K] [CharP K 2] :
-    Odd (Nat.card K - 1) := by
-  obtain ⟨n, hn, hcard⟩ := card_eq_two_pow_of_charP_two (K := K)
-  have heven : Even (Nat.card K) := by
-    rw [hcard]
-    exact even_two.pow_of_ne_zero hn
-  exact Nat.Even.sub_odd (m := Nat.card K) (n := 1)
-    (by have := Finite.one_lt_card (α := K); omega) heven odd_one
-
-theorem four_le_card_of_charP_two_ne_two {K : Type} [Field K] [Finite K] [CharP K 2]
-    (h : Nat.card K ≠ 2) : 4 ≤ Nat.card K := by
-  obtain ⟨n, hn, hcard⟩ := card_eq_two_pow_of_charP_two (K := K)
-  have hn2 : 2 ≤ n := by
-    rcases Nat.lt_or_ge n 2 with hlt | hge
-    · have hn1 : n = 1 := by omega
-      exact absurd (by rw [hcard, hn1]; norm_num) h
-    · exact hge
-  rw [hcard]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
-
 theorem not_two_dvd_index_range_toGL {K : Type} [Field K] [Finite K] [CharP K 2] (m : ℕ) :
     ¬ 2 ∣ (Matrix.SpecialLinearGroup.toGL :
       Matrix.SpecialLinearGroup (Fin m) K →* GL (Fin m) K).range.index := by
@@ -48,7 +30,7 @@ theorem not_two_dvd_index_range_toGL {K : Type} [Field K] [Finite K] [CharP K 2]
     have := Subgroup.card_subgroup_dvd_card
       (Matrix.GeneralLinearGroup.det (n := Fin m) (R := K)).range
     rwa [Nat.card_units] at this
-  have hodd := odd_card_sub_one_of_charP_two (K := K)
+  have hodd := odd_card_sub_one (F := K)
   exact Nat.not_even_iff_odd.mpr hodd (even_iff_two_dvd.mpr (h2.trans hdvd))
 
 theorem range_toGL_cases {K : Type} [Field K] [Finite K] [CharP K 2] (m : ℕ) :
@@ -70,12 +52,12 @@ theorem range_toGL_cases {K : Type} [Field K] [Finite K] [CharP K 2] (m : ℕ) :
   rcases Nat.lt_or_ge m 2 with hm | hm
   · refine Or.inl ?_
     have : Subsingleton (Matrix.SpecialLinearGroup (Fin m) K) :=
-      CFSG.AGLEmbedding.LeviBlock.subsingleton_specialLinear_of_lt_two (K := K) hm
+      subsingleton_specialLinear_of_lt_two (K := K) hm
     have : Subsingleton ↥S := Equiv.subsingleton e.symm.toEquiv
     exact Subgroup.eq_bot_of_subsingleton S
   · by_cases h2 : Nat.card K = 2 ∧ m = 2
     · obtain ⟨hK, rfl⟩ := h2
-      obtain ⟨f⟩ := CFSG.StandardType.RCSPSL.nonempty_sl2_equiv_perm (F := K) hK
+      obtain ⟨f⟩ := TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK
       exact Or.inr (Or.inl ⟨hK, rfl, Or.inl ⟨e.symm.trans f⟩⟩)
     · refine Or.inr (Or.inr ⟨?_, ?_⟩)
       · have hq : 2 ≤ m ∧ (3 ≤ m ∨ ∃ s : Finset K, s.card = 4) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F7TwoE2Base
 public import CFSG.Quasithin.Background.F7TwoInvDefs
 public import CFSG.Quasithin.Background.A1bGroups
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,7 +27,7 @@ theorem center_eq_bot_of_isComponent (hrad : CFSG.solvableRadical Γ = ⊥) {L :
     rw [this]
     infer_instance
   have hZsub : IsSubnormal Z ⊤ :=
-    A3.subnormal_top_iff.mpr (Subgroup.IsSubnormal.step Z L hZL hL.2 hZn)
+    IsSubnormal.top_iff.mpr (Subgroup.IsSubnormal.step Z L hZL hL.2 hZn)
   have hZs : Group.IsSolvable ↥Z := by
     let e : Subgroup.center ↥L ≃* ↥Z :=
       Subgroup.equivMapOfInjective _ L.subtype L.subtype_injective
@@ -45,23 +47,6 @@ theorem isSimpleGroup_of_isComponent (hrad : CFSG.solvableRadical Γ = ⊥) {L :
   let e : ↥L ⧸ Subgroup.center ↥L ≃* ↥L :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   exact e.symm.isSimpleGroup
-
-omit [Finite Γ] in
-theorem exists_mul_ne_of_isComponent {L : Subgroup Γ} (hL : CFSG.IsComponent L) :
-    ∃ x y : ↥L, x * y ≠ y * x := by
-  obtain ⟨-, -, a, b, hab⟩ := hL.1
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-
-theorem not_isPGroup_two_of_isComponent {L : Subgroup Γ} (hL : CFSG.IsComponent L) :
-    ¬ IsPGroup 2 ↥L := by
-  intro hP
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥L := CFSG.LocalCores.isQuasisimple_nontrivial hL.1
-  have : Group.IsPerfect ↥L := hL.1.1
-  have : Group.IsNilpotent ↥L := hP.isNilpotent
-  exact Group.IsPerfect.not_isSolvable ↥L inferInstance
 
 end Simple
 
@@ -118,7 +103,7 @@ theorem le_closure_nonTwoConj_of_swap {Γ : Type*} [Group Γ] [Finite Γ]
       refine Subgroup.mul_mem _ (Subgroup.mem_sup_right ?_) (Subgroup.mem_sup_left (B.inv_mem hbB))
       rw [mem_conjSubgroup_iff]
       simpa [mul_assoc] using hbB
-    obtain ⟨k, hk⟩ := pow_eq_one_of_mem_isPGroup hP hdP
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hP hdP
     have hc : Commute y⁻¹ (b * y * b⁻¹) :=
       hcomm' _ (L.inv_mem hyL) _ (mem_conjSub_of_mem hyL)
     have hdd : (y⁻¹ * b * y) * b⁻¹ = y⁻¹ * (b * y * b⁻¹) := by group
@@ -139,7 +124,7 @@ theorem le_closure_nonTwoConj_of_swap {Γ : Type*} [Group Γ] [Finite Γ]
     rw [hZ, Subgroup.mem_bot] at hcen
     exact ⟨k, congrArg Subtype.val hcen⟩
   have := isSimpleGroup_of_isComponent hrad hL
-  have hgen := closure_not_two_power_eq_top (L := ↥L) (not_isPGroup_two_of_isComponent hL)
+  have hgen := closure_not_two_power_eq_top (L := ↥L) (ComponentClassification.GMS78.GoldExcl.not_isPGroup_of_isComponent hL)
   have hsub : {y : ↥L | ¬ ∃ k : ℕ, y ^ 2 ^ k = 1} ⊆
       ((Subgroup.closure (nonTwoConj B ⊤)).comap L.subtype : Set ↥L) := by
     intro y hy

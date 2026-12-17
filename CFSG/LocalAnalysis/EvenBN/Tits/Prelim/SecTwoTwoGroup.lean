@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 namespace CFSG.LocalAnalysis.EvenBN.Tits
@@ -38,31 +43,6 @@ theorem secTwo_exists_conj_le {p : ℕ} [Fact p.Prime] {H R P : Subgroup X}
     simpa [MulAut.inv_def, MulAut.conj_symm_apply, mul_assoc] using hxT
   rw [hc] at h1
   exact h1
-
-theorem secTwo_exists_mem_normalizer {H P : Subgroup X} (hP : IsPGroup 2 P) (hHP : H ≤ P)
-    (hne : H ≠ P) : ∃ s ∈ P, s ∉ H ∧ s ∈ normalizer (H : Set X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : H.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun htop => hne (le_antisymm hHP fun x hx => ?_)
-    have : (⟨x, hx⟩ : P) ∈ H.subgroupOf P := htop ▸ Subgroup.mem_top _
-    exact this
-  obtain ⟨s, hs, hsH⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  refine ⟨s, s.2, hsH, ?_⟩
-  rw [mem_normalizer_iff]
-  intro x
-  by_cases hx : x ∈ P
-  · have := (mem_normalizer_iff.mp hs) ⟨x, hx⟩
-    exact this
-  · constructor
-    · intro hxH; exact absurd (hHP hxH) hx
-    · intro hxH
-      exfalso; apply hx
-      have h1 : (s : X) * x * (s : X)⁻¹ ∈ P := hHP hxH
-      have : x = (s : X)⁻¹ * ((s : X) * x * (s : X)⁻¹) * s := by group
-      rw [this]
-      exact mul_mem (mul_mem (inv_mem s.2) h1) s.2
 
 end Sylow
 
@@ -229,28 +209,10 @@ theorem conj_z_ne_t (g : X) : g * u ^ 2 * g⁻¹ ≠ t := by
   rw [← conj_pow]
   exact h.sq_ne_t _
 
-omit h [Finite X] in
-theorem isPGroup_of_sq_eq_one {E : Subgroup X} (hE : ∀ e ∈ E, e ^ 2 = 1) : IsPGroup 2 E := by
-  intro e
-  refine ⟨1, ?_⟩
-  rw [pow_one, Subtype.ext_iff, Subgroup.coe_pow, Subgroup.coe_one]
-  exact hE e e.2
-
-omit h [Finite X] in
-theorem mul_comm_of_sq_eq_one {E : Subgroup X} (hE : ∀ e ∈ E, e ^ 2 = 1) {a b : X} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := by
-  have h1 : a * a = 1 := by rw [← sq]; exact hE a ha
-  have h2 : b * b = 1 := by rw [← sq]; exact hE b hb
-  have h3 : a * b * (a * b) = 1 := by rw [← sq]; exact hE _ (mul_mem ha hb)
-  calc a * b = a * b * (a * b) * (b * a) := by
-        rw [show a * b * (a * b) * (b * a) = a * b * a * (b * b) * a by group, h2, mul_one,
-          mul_assoc, mul_assoc, h1, mul_one]
-    _ = b * a := by rw [h3, one_mul]
-
 theorem card_le_four_of_le_centralizer {E : Subgroup X} (hE : ∀ e ∈ E, e ^ 2 = 1)
     (hEt : E ≤ centralizer ({t} : Set X)) : Nat.card E ≤ 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨c, -, hcR⟩ := secTwo_exists_conj_le h.sylow hEt (isPGroup_of_sq_eq_one hE)
+  obtain ⟨c, -, hcR⟩ := secTwo_exists_conj_le h.sylow hEt (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE)
   classical
   let F : Finset X := {1, t, u ^ 2, t * u ^ 2}
   have hmap : ∀ e : E, c * (e : X) * c⁻¹ ∈ F := by
@@ -272,12 +234,12 @@ theorem card_le_four {E : Subgroup X} (hE : ∀ e ∈ E, e ^ 2 = 1)
   by_cases htmem : t ∈ E
   · refine h.card_le_four_of_le_centralizer hE fun e he => ?_
     rw [mem_centralizer_singleton_iff]
-    exact mul_comm_of_sq_eq_one hE he htmem
+    exact ComponentClassification.FooteLit.commute_of_sq_eq_one hE he htmem
   let E₀ : Subgroup X := E ⊓ centralizer ({t} : Set X)
   have hE₀ : ∀ e ∈ E₀, e ^ 2 = 1 := fun e he => hE e he.1
   have hE₀card : Nat.card E₀ ≤ 2 := by
     obtain ⟨c, hc, hcR⟩ := secTwo_exists_conj_le h.sylow (inf_le_right : E₀ ≤ _)
-      (isPGroup_of_sq_eq_one hE₀)
+      (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE₀)
     have hct : c * t * c⁻¹ = t := by
       rw [mem_centralizer_singleton_iff] at hc
       rw [hc, mul_assoc, mul_inv_cancel, mul_one]
@@ -338,7 +300,7 @@ theorem card_le_four {E : Subgroup X} (hE : ∀ e ∈ E, e ^ 2 = 1)
         _ = F.card := Nat.card_eq_finsetCard F
         _ ≤ 2 := Finset.card_le_two
   have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_sq_eq_one hE ha hb
+    ComponentClassification.FooteLit.commute_of_sq_eq_one hE ha hb
   let φ : E →* E :=
     { toFun := fun e => ⟨e * (t * e * t⁻¹), mul_mem e.2 (htE e e.2)⟩
       map_one' := by apply Subtype.ext; simp
@@ -402,7 +364,7 @@ theorem exists_conj_t_eq {S : Subgroup X} (hS : IsPGroup 2 S) (hRS : secTwoR t u
     (hne : secTwoR t u ≠ S) :
     ∃ s ∈ S, s ∉ secTwoR t u ∧ s ∈ normalizer (secTwoR t u : Set X) ∧
       s * t * s⁻¹ = t * u ^ 2 := by
-  obtain ⟨s, hsS, hsR, hsN⟩ := secTwo_exists_mem_normalizer hS hRS hne
+  obtain ⟨s, hsS, hsR, hsN⟩ := Sporadic.Recognition.LyonsSims.exists_mem_normalizer_of_lt hS hRS hne
   refine ⟨s, hsS, hsR, hsN, ?_⟩
   have hmem : s * t * s⁻¹ ∈ secTwoR t u := (mem_normalizer_iff.mp hsN t).mp t_mem_R
   have hsq : (s * t * s⁻¹) ^ 2 = 1 := by rw [conj_pow, h.t_sq]; group

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.ZS.ClassReflClosure
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelBasic
 import CFSG.LocalAnalysis.StandardType.GGWitOrthSpin
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelBasic
 
 public section
 
@@ -84,13 +85,6 @@ private theorem classRefl_reflect_eq_module_reflection {Q : QuadraticForm (ZMod 
   ext v
   rw [CFSG.ClassicalGroups.Orthogonal.reflect_apply ha, Module.reflection_apply,
     LinearMap.smul_apply, QuadraticMap.polarBilin_apply_apply, smul_eq_mul, div_eq_inv_mul]
-
-private theorem orderOf_reflection_mul_dvd_of_four (hp : p ≠ 2) {a b : U}
-    {φ ψ : Module.Dual (ZMod p) U} (hφ : φ a = 2) (hψ : ψ b = 2) (h4 : φ b * ψ a = 4) :
-    orderOf (Module.reflection hφ * Module.reflection hψ) ∣ p := by
-  rw [orderOf_dvd_iff_pow_eq_one]
-  exact CFSG.StandardType.reflection_mul_reflection_pow_char hφ hψ
-    ((Fact.out : p.Prime).odd_of_ne_two hp) h4
 
 theorem mem_classRefl_of_isRefl_mem_closure (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     {Q : QuadraticForm (ZMod p) U} (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeInner
 import CFSG.Assembly.ComponentTypeDefs
 import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

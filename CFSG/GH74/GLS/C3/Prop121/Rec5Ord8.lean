@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Prop121.CentralQuot
 public import CFSG.GH74.GLS.Pattern
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -29,7 +30,7 @@ theorem alt9_no_order_eight (σ : Perm (Fin 9)) (hs : sign σ = 1) : orderOf σ 
     omega
   have hsum : σ.cycleType.sum ≤ 9 := by
     rw [sum_cycleType]
-    calc σ.support.card ≤ Fintype.card (Fin 9) := Finset.card_le_univ _
+    calc σ.supportFinset.card ≤ Fintype.card (Fin 9) := Finset.card_le_univ _
       _ = 9 := by simp
   obtain ⟨rest, hrest⟩ := Multiset.exists_cons_of_mem h8mem
   have hrest0 : rest = 0 := by
@@ -60,7 +61,7 @@ theorem no_order_eight_of_approx_nine {G : Type} [Group G] [Finite G]
   obtain ⟨Q, hQ⟩ := hpg.exists_le_sylow
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq G S Q
   have hmQ : m' ∈ (Q : Subgroup G) := hQ (Subgroup.mem_zpowers m')
-  rw [← hh, mem_smul_sylow_iff] at hmQ
+  rw [← hh, mem_conj_sylow] at hmQ
   let y : ↥(S : Subgroup G) := ⟨h⁻¹ * m' * h, hmQ⟩
   have hy : orderOf y = 8 := by
     rw [← Subgroup.orderOf_coe]

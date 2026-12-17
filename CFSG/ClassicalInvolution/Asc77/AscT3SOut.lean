@@ -159,7 +159,7 @@ theorem commutator_decomp_mod [Finite G] {K K' : Subgroup G}
     Subgroup.inv_mem _ (Subgroup.le_normalizer
       (Subgroup.mul_mem _ (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hk')))
   have hwM : w ∈ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) := by
-    rw [mem_normalizer_iff_conjSub_eq, late_conjSub_sup]
+    rw [mem_normalizer_iff_conjSub_eq, Disconnected.AschTight.Sec7.conjSub_sup_eq]
     rw [mem_normalizer_iff_conjSub_eq.mp hwK, mem_normalizer_iff_conjSub_eq.mp hwK']
   have heM : (k * k')⁻¹ * w ∈ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) :=
     Subgroup.mul_mem _ hkk hwM

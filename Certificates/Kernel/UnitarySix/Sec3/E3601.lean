@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.UnitarySix.Sec3.E3601Chk
 public import Certificates.Kernel.UnitarySix.Sec3.G3601
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -37,18 +38,6 @@ theorem commFail_unpack {L : List ℕ} (hL : ∀ t ∈ L, canonK 693 10 (mask 10
   rw [unpack_get hp', prodL_get hL (canon_lt hY hp'), prodL_get hL hp',
     unpack_get (ptL_lt hL hp')]
 
-theorem range_all_congr {n : ℕ} {f g : ℕ → Bool} (h : ∀ j < n, f j = g j) :
-    (List.range n).all f = (List.range n).all g :=
-  Bool.eq_iff_iff.2 (by
-    simp only [List.all_eq_true, List.mem_range]
-    exact forall₂_congr fun j hj => by rw [h j hj])
-
-theorem range_any_congr {n : ℕ} {f g : ℕ → Bool} (h : ∀ j < n, f j = g j) :
-    (List.range n).any f = (List.range n).any g :=
-  Bool.eq_iff_iff.2 (by
-    simp only [List.any_eq_true, List.mem_range]
-    exact exists_congr fun j => and_congr_right fun hj => by rw [h j hj])
-
 theorem O_all_comm {c : ChainData} {kS nb BP NS : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
     (h : ChainK c kS nb BP NS PS PSI LR TR TRI)
     (hP : ∀ j < c.gens.length, PermK (PS j) (PSI j) = true) {X : ℕ}
@@ -56,7 +45,7 @@ theorem O_all_comm {c : ChainData} {kS nb BP NS : ℕ} {PS PSI LR TR TRI : ℕ �
     (c.O.all fun s => commA (unpack 693 10 X) s) =
       (List.range c.gens.length).all fun j => commK X (PS j) := by
   rw [h.O_all]
-  exact range_all_congr fun j hj => commA_unpack hX (PermK.canon (hP j hj))
+  exact CFSG.all_range_congr fun j hj => commA_unpack hX (PermK.canon (hP j hj))
 
 theorem chS_P' : ∀ j < chS.gens.length, PermK (CS.S j) (CS.SI j) = true := chS_P
 

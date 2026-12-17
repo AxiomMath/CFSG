@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSigV
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -34,7 +35,7 @@ theorem oddCent_inf_le {u b : G} (hu : u * u = 1) (hub : u * b = b * u)
     exact comm_of_mem_zpowers hub.symm hc
   have hP : IsPGroup 2 (zpowers u) := fun g => ⟨1, Subtype.ext (by
     rw [pow_one, sq, Subgroup.coe_mul]
-    rcases eq_one_or_of_mem_zpowers hu g.2 with h | h <;> rw [h]
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu g.2 with h | h <;> rw [h]
     · rw [one_mul]; rfl
     · rw [hu]; rfl)⟩
   have key := pPrimeCore_common_centralizer_eq G 2 Cb (zpowers u) hPH hP hch

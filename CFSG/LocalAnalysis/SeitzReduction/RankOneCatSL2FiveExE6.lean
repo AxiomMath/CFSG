@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveEx
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6GraphMain
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6TwistedOuter
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExTwoPartE
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -22,8 +25,8 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 theorem F4OrC4CentralQuotient.of_mulEquiv {p f : ℕ} {L L' : Type} [Group L] [Group L']
     (e : L ≃* L') (h : F4OrC4CentralQuotient p f L') : F4OrC4CentralQuotient p f L :=
-  h.imp (FiveList.lieModel_centerQuotient_of_mulEquiv e.symm)
-    (FiveList.lieModel_centerQuotient_of_mulEquiv e.symm)
+  h.imp (LinearPilot.lieModel_quotient_center_congr e.symm)
+    (LinearPilot.lieModel_quotient_center_congr e.symm)
 
 section Graph
 
@@ -53,7 +56,7 @@ theorem f4OrC4_rationalRootGroup
         graphFixedRootGroup TwistTag.E6 (fixSubfield σ) (RingHom.id _) := by
       rw [graphFixedRootGroup, graphFixedPosUnipotent, graphFixedNegUnipotent,
         twistedFixedGroup_id_eq]
-    exact Or.inl (FiveList.lieModel_centerQuotient_of_mulEquiv (MulEquiv.subgroupCongr hinner).symm
+    exact Or.inl (LinearPilot.lieModel_quotient_center_congr (MulEquiv.subgroupCongr hinner).symm
       (ComponentClassification.CatLeafProof.graphFixedRootGroup_E6_id_recognition hp2 hK).2)
   · exact Or.inr (ComponentClassification.CatLeafProof.rootGenerated_recognition hp hp2 hK).2
 
@@ -103,7 +106,7 @@ theorem f4OrC4_of_isComponent_E6_graph
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   have hKodd : Odd (Nat.card K) := by
     rw [hK]
     exact (hp.eq_two_or_odd'.resolve_left hp2).pow
@@ -136,13 +139,13 @@ theorem f4OrC4_of_isComponent_twistedE6_outer {J : Type} [Group J] {p f : ℕ} (
   have hf : 1 ≤ f := hadm.2.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨F, _, _, σ, hF, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card TwistTag.E6 hp hf
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   have hF2 : Nat.card F = (p ^ f) ^ 2 := hF
   have : CharP F p := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
     (show 1 ≤ f * 2 by omega) (by rw [hF2, ← pow_mul])
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have halg := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have halg := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   have hα' : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hα'2 : MulAut.congr e α ^ 2 = 1 := by
@@ -151,7 +154,7 @@ theorem f4OrC4_of_isComponent_twistedE6_outer {J : Type} [Group J] {p f : ℕ} (
   have hα'o : MulAut.congr e α ∉ twistedE6Inn F σ := by
     rintro ⟨c, hc⟩
     refine hαo ⟨e.symm c, (MulAut.congr e).injective ?_⟩
-    rw [ComponentClassification.CatLeafProof.mulAut_congr_conj_twistedE6,
+    rw [congr_conj_eq,
       MulEquiv.apply_symm_apply]
     exact hc
   obtain ⟨x, hxR, hx2, ⟨Φ⟩⟩ :=
@@ -169,7 +172,7 @@ theorem false_of_catSL2Hyp_E6 {J : Type} [Group J] [Finite J] {m f : ℕ}
   obtain rfl := FiveEx.eq_zero_of_lieModel_exc (by decide) hJm
   have hA := fiveA5Group_of_catSL2Hyp hτ
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E6
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hJm).2 :
+    ((ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hJm).2 :
       UntwistedChevalleyModel J .E6 (5 ^ f))
   let e' : J ≃* adjointGroup TwistTag.E6.tag F := e
   have : Finite (adjointGroup TwistTag.E6.tag F) := Finite.of_equiv J e'.toEquiv
@@ -184,7 +187,7 @@ theorem false_of_catSL2Hyp_E6 {J : Type} [Group J] [Finite J] {m f : ℕ}
     have hD' := FiveEx.f4OrC4_of_isComponent_E6_graph F 5 f (by norm_num) (by norm_num) hF β g
       a hga hβ D hD
     exact FiveEx.not_lieModel_PSL_two_two_of_f4OrC4 (by norm_num) (by norm_num)
-      (FiveEx.one_le_of_card hF) hD' hDm
+      (one_le_of_card_eq_pow hF) hD' hDm
 
 theorem oddFiveSL2BoundFamilyInput_E6 : OddFiveSL2BoundFamilyInput .E6 :=
   fun _ _ _ _ _ _ _ _ hJm _ hτ => (false_of_catSL2Hyp_E6 hJm hτ).elim
@@ -197,7 +200,7 @@ theorem false_of_catSL2Hyp_twistedE6 (hinner : ∀ f, TwistedE6InnerTwoPartInput
   by_cases hi : τ ∈ (MulAut.conj : J →* MulAut J).range
   · exact hA.not_dvd (hinner f J hJm τ hτ.1 hi)
   · obtain ⟨⟨D, hD, hDm⟩, -⟩ := hA
-    have hadm := SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hJm
+    have hadm := LieModel.admissible hJm
     exact FiveEx.not_lieModel_PSL_two_two_of_f4OrC4 (by norm_num) (by norm_num) hadm.2.1
       (FiveEx.f4OrC4_of_isComponent_twistedE6_outer (by norm_num) (by norm_num) hadm hJm τ hτ.1
         hi D hD) hDm

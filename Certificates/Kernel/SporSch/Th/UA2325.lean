@@ -6,6 +6,11 @@ public import Certificates.Kernel.SporSch.Th.Row2322
 public import CFSG.Sporadic.ThSchreier.UASpaceInputs
 meta import CFSG.Sporadic.ThSchreier.UASpaceInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.SporSch.ThIdProved
+import CFSG.Certificates.Kernel.SporSch.ThPayProved
+import CFSG.Certificates.Kernel.SporSch.ThRowsProved
+import CFSG.Certificates.Kernel.SporSch.ThTextProved
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,7 +25,7 @@ namespace CertificateChecks.KernelSporSch.ThUA
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch CFSG.Sporadic.Th.Native CFSG.Sporadic.ThSchreier
 open CertificateChecks.KernelSporSch
-open CertificateChecks.KernelSporSch.ThRow (sh1 lt_of)
+open CertificateChecks.KernelSporSch.ThRow (lt_of)
 open CertificateChecks.KernelSporSch.ThCent (scan0 NV)
 
 @[expose] noncomputable def UB (k i : Nat) : Nat := ThU (Nat.add (Nat.mul 248 k) i)
@@ -37,7 +42,7 @@ namespace CertificateChecks.KernelSporSch.ThUA
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch CFSG.Sporadic.Th.Native CFSG.Sporadic.ThSchreier
 open CertificateChecks.KernelSporSch
-open CertificateChecks.KernelSporSch.ThRow (sh1 lt_of)
+open CertificateChecks.KernelSporSch.ThRow (lt_of)
 open CertificateChecks.KernelSporSch.ThCent (scan0 NV)
 
 @[expose] noncomputable def D120 (i : Nat) : Nat := nIf(Nat.blt i 120, Nat.shiftLeft 1 i, 0)
@@ -116,11 +121,11 @@ theorem q7 : allBlk 217 fQ 31 = true := by quickRfl
 
 theorem ltUB (k : Nat) (hk : k < 4) : ∀ i < 248, UB k i < 2 ^ 248 := fun i hi => by
   have := Nat.blt_eq.mp (allN_spec ltU (248 * k + i) (by omega))
-  rwa [sh1] at this
+  rwa [CFSG.shl_one] at this
 
 theorem block_eq (k : Nat) (hk : k < 4) : uaBlock k = rowsV (UB k) := by
   have hb := Nat.eq_of_beq_eq_true bindU
-  obtain ⟨hl0, hv0⟩ := thBind_sound (hex := true) (R := ThU) (cs := ThUAT.chars) (by rw [hb])
+  obtain ⟨hl0, hv0⟩ := SporSch.thBind_sound_proved (hex := true) (R := ThU) (cs := ThUAT.chars) (by rw [hb])
   have hl : (hexsOf (String.ofList ThUAT.chars)).length = thBindK true ThU ThUAT.chars / 2 := hl0
   have hv : ∀ t < (hexsOf (String.ofList ThUAT.chars)).length,
       (hexsOf (String.ofList ThUAT.chars)).getD t 0 = ThU t := hv0
@@ -134,7 +139,7 @@ theorem block_eq (k : Nat) (hk : k < 4) : uaBlock k = rowsV (UB k) := by
 
 theorem rowsA_eq : CFSG.Sporadic.Th.Max3.rowsA = rowsV ThA := by
   rw [CFSG.Sporadic.Th.Max3.rowsA, ThSeedA.eq]
-  exact thPay_sound seedA_ok
+  exact SporSch.thPay_sound_proved seedA_ok
 
 theorem un {f : Nat → Bool} {g : Nat → Nat} {h : Nat → Nat} (hf : ∀ i, f i = Nat.beq (g i) (h i))
     (H : ∀ i < 248, f i = true) : ∀ i < 248, g i = h i :=
@@ -150,45 +155,45 @@ theorem facts : eqRows (mulRows (mulRows rowsUAP rowsAmI) rowsUAQ) rowsD120 = tr
   have bQI := ltUB 3 (by omega)
   have bA : ∀ i < 248, ThA i < 2 ^ 248 := fun i hi => by
     have := Nat.blt_eq.mp (allN_spec ltA i hi)
-    rwa [sh1] at this
+    rwa [CFSG.shl_one] at this
   have bAMI : ∀ i < 248, AMI i < 2 ^ 248 := fun i hi => by
     have := Nat.blt_eq.mp (allN_spec ltAMI i hi)
-    rwa [sh1] at this
+    rwa [CFSG.shl_one] at this
   have bPA : ∀ i < 248, ThPA i < 2 ^ 248 := fun i hi => by
     have := Nat.blt_eq.mp (allN_spec ltPA i hi)
-    rwa [sh1] at this
+    rwa [CFSG.shl_one] at this
   have hAMI : rowsAmI = rowsV AMI := by
-    rw [rowsAmI_sound rowsA_eq bA]
+    rw [SporSch.rowsAmI_sound_proved rowsA_eq bA]
     congr 1
     funext i
-    rw [AMI, sh1]
+    rw [AMI, CFSG.shl_one]
   have hPA : mulRows rowsUAP rowsAmI = rowsV ThPA := by
     rw [rowsUAP, block_eq 0 (by omega), hAMI]
-    exact mulRows_sound bP bAMI (un (fun _ => rfl) (all8 pa0 pa1 pa2 pa3 pa4 pa5 pa6 pa7))
+    exact SporSch.mulRows_sound_proved bP bAMI (un (fun _ => rfl) (all8 pa0 pa1 pa2 pa3 pa4 pa5 pa6 pa7))
   have hD : ∀ i < 248, vmT (UB 1) (ThPA i) = if i < 120 then 2 ^ i else 0 := by
     intro i hi
     rw [un (g := fun i => vmT (UB 1) (ThPA i)) (h := D120) (fun _ => rfl)
       (all8 d0 d1 d2 d3 d4 d5 d6 d7) i hi, D120]
     by_cases hc : i < 120
     · simp only [hc, ↓reduceIte]
-      rw [Nat.blt_eq.mpr hc, sh1]
+      rw [Nat.blt_eq.mpr hc, CFSG.shl_one]
     · simp only [hc, ↓reduceIte]
       have : Nat.blt i 120 = false := Bool.eq_false_iff.mpr fun h' => hc (Nat.blt_eq.mp h')
       rw [this]
   have hP : ∀ i < 248, vmT (UB 0) (UB 2 i) = 2 ^ i := fun i hi => by
     rw [un (g := fun i => vmT (UB 0) (UB 2 i)) (h := fun i => Nat.shiftLeft 1 i) (fun _ => rfl)
-      (all8 p0 p1 p2 p3 p4 p5 p6 p7) i hi, sh1]
+      (all8 p0 p1 p2 p3 p4 p5 p6 p7) i hi, CFSG.shl_one]
   have hQ : ∀ i < 248, vmT (UB 3) (UB 1 i) = 2 ^ i := fun i hi => by
     rw [un (g := fun i => vmT (UB 3) (UB 1 i)) (h := fun i => Nat.shiftLeft 1 i) (fun _ => rfl)
-      (all8 q0 q1 q2 q3 q4 q5 q6 q7) i hi, sh1]
+      (all8 q0 q1 q2 q3 q4 q5 q6 q7) i hi, CFSG.shl_one]
   have hs := scan0 scanU
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [hPA, rowsUAQ, block_eq 1 (by omega)]
-    exact mulD120_sound bPA bQ hD
+    exact SporSch.mulD120_sound_proved bPA bQ hD
   · rw [rowsUAPInv, rowsUAP, block_eq 2 (by omega), block_eq 0 (by omega)]
-    exact mulId_sound bPI bP hP
+    exact SporSch.mulId_sound_proved bPI bP hP
   · rw [rowsUAQ, rowsUAQInv, block_eq 1 (by omega), block_eq 3 (by omega)]
-    exact mulId_sound bQ bQI hQ
+    exact SporSch.mulId_sound_proved bQ bQI hQ
   · rw [ThUAT.eq]
     exact hs.2
   · rw [ThUAT.eq]

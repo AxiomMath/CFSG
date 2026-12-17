@@ -17,13 +17,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec8s_centerIn_commute {H : Subgroup G} {w b : G} (hw : w ∈ centerIn H)
-    (hb : b ∈ H) : w * b = b * w := by
-  rw [centerIn, Subgroup.mem_map] at hw
-  obtain ⟨w', hw', rfl⟩ := hw
-  have h := Subgroup.mem_center_iff.mp hw' (⟨b, hb⟩ : ↥H)
-  exact (congrArg Subtype.val h).symm
-
 theorem sec8s_core {t z x : G} {Lg B : Subgroup G} (_ht2 : t * t = 1) (_ht1 : t ≠ 1)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) (hBLg : B ≤ Lg) (hzB : z ∈ B)
     (hBe : ∀ b ∈ B, b * b = 1) (hBc : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b)
@@ -188,7 +181,7 @@ theorem asc82Lemma87_of (h36 : Asc82Lemma36) (h68 : Asc82Lemma68) (h85 : Asc82Le
     Subgroup.mem_centralizer_singleton_iff.mp (hS.component.le (hB'le hb).1)
   have htz : ∀ n ∈ CFSG.conjugate L g, n * (t * z) = (t * z) * n := by
     intro n hn
-    have hmL : g * n * g⁻¹ ∈ L := mem_conjugate_iff'.mp hn
+    have hmL : g * n * g⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hn
     have hmt : (g * n * g⁻¹) * t = t * (g * n * g⁻¹) :=
       Subgroup.mem_centralizer_singleton_iff.mp (hS.component.le hmL)
     calc n * (t * z) = (g⁻¹ * (g * n * g⁻¹) * g) * (g⁻¹ * t * g) := by
@@ -242,12 +235,12 @@ theorem asc82Lemma87_of (h36 : Asc82Lemma36) (h68 : Asc82Lemma68) (h85 : Asc82Le
     have hlmem : l ∈ CFSG.conjugate L g ⊓ centralizer (B' : Set G) := ⟨hl, hlcent⟩
     rw [hcentB] at hlmem
     obtain ⟨b, hbB, w, hwCenter, hl_eq⟩ :=
-      exists_mul_of_mem_sup_of_commute (H := B') (K := centerIn (CFSG.conjugate L g))
-        (fun b hb w hw => (sec8s_centerIn_commute hw (hBLg hb)).symm) hlmem
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := B') (C := centerIn (CFSG.conjugate L g))
+        (fun b hb w hw => (centerIn_commute hw (hBLg hb)).symm) hlmem
     refine ⟨b, hbB, w,
       Subgroup.map_subtype_le (Subgroup.center (CFSG.conjugate L g)) hwCenter, ?_, hl_eq⟩
     intro l' hl'
-    exact sec8s_centerIn_commute hwCenter hl'
+    exact centerIn_commute hwCenter hl'
   have hodd : ∀ w ∈ CFSG.conjugate L g,
       (∀ l' ∈ CFSG.conjugate L g, w * l' = l' * w) → Odd (orderOf w) := by
     intro w hw hwc

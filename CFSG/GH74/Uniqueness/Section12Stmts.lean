@@ -169,3 +169,43 @@ theorem thm121_of (h122 : Lemma122Stmt Z M) (h141 : Prop141Stmt Z M) (h151 : Pro
 end Stmts
 
 end CFSG.GH74.Uniqueness
+
+end
+
+namespace CFSG.GH74.Uniqueness.Sec128
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} {c : Ctx12 Z M} {n : ℕ} {i : ℕ}
+
+public theorem ncard_inter_centralizer (h : LData c n i) (v : X) :
+    (Z ∩ ((centralizer ({v} : Set X) ⊓ M : Subgroup X) : Set X)).ncard = qU Z M v - 1 := by
+  have hset : Z ∩ ((centralizer ({v} : Set X) ⊓ M : Subgroup X) : Set X) =
+      ((centralizer ({v} : Set X) ⊓ zHull Z M : Subgroup X) : Set X) \ {1} := by
+    ext x
+    constructor
+    · rintro ⟨hxZ, hxCM⟩
+      obtain ⟨hxC, hxM⟩ := Subgroup.mem_inf.mp hxCM
+      have hx : x ∈ zM Z M := ⟨hxZ, hxM⟩
+      rw [h.zM_eq] at hx
+      exact ⟨Subgroup.mem_inf.mpr ⟨hxC, hx.1⟩, hx.2⟩
+    · rintro ⟨hxCM, hx1⟩
+      obtain ⟨hxC, hxH⟩ := Subgroup.mem_inf.mp hxCM
+      have hx : x ∈ zM Z M := by
+        rw [h.zM_eq]
+        exact ⟨hxH, hx1⟩
+      exact ⟨hx.1, Subgroup.mem_inf.mpr ⟨hxC, hx.2⟩⟩
+  rw [hset, Set.ncard_sdiff_singleton_of_mem (Subgroup.one_mem _), ← Nat.card_coe_set_eq]
+  rfl
+
+end CFSG.GH74.Uniqueness.Sec128
+
+namespace CFSG.GH74.Uniqueness
+open Subgroup
+open scoped Pointwise
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
+
+public theorem _root_.CFSG.GH74.Uniqueness.LData.sec126_zHull_comm {c : Ctx12 Z M} {n i : ℕ} (h : LData c n i) {x y : X}
+    (hx : x ∈ zHull Z M) (hy : y ∈ zHull Z M) : x * y = y * x := by
+  have h1 := h.m_abelian.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
+  exact congrArg Subtype.val h1
+
+end CFSG.GH74.Uniqueness

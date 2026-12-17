@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8312B
 public import CFSG.Quasithin.Vol2.Ch7Lem734WrLie
 public import CFSG.Quasithin.Background.C124Perf
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -16,32 +19,6 @@ open scoped IsMulCommutative commutatorElement
 namespace Ch837
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_prime_dvd_two_pow_sub_one {n : ℕ} (hn : 3 ≤ n) :
-    ∃ p : ℕ, p.Prime ∧ p ∣ 2 ^ n - 1 ∧ p ≠ 2 ∧ p ≠ 3 := by
-  have h8 : 8 ∣ 2 ^ n := by
-    have : 2 ^ 3 ∣ 2 ^ n := Nat.pow_dvd_pow 2 hn
-    simpa using this
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have hm7 : (2 ^ n - 1) % 8 = 7 := by omega
-  by_contra hcon
-  push Not at hcon
-  have hm0 : 2 ^ n - 1 ≠ 0 := by omega
-  have hall : ∀ {d : ℕ}, d.Prime → d ∣ 2 ^ n - 1 → d = 3 := by
-    intro d hd hdm
-    refine hcon d hd hdm ?_
-    rintro rfl
-    have := Nat.mod_eq_zero_of_dvd hdm
-    omega
-  have heq := Nat.eq_prime_pow_of_unique_prime_dvd hm0 hall
-  have h3 : ∀ k : ℕ, 3 ^ k % 8 = 1 ∨ 3 ^ k % 8 = 3 := by
-    intro k
-    induction k with
-    | zero => left; rfl
-    | succ k ih =>
-      rw [pow_succ, Nat.mul_mod]
-      rcases ih with h | h <;> rw [h] <;> norm_num
-  rcases h3 (2 ^ n - 1).primeFactorsList.length with h | h <;> rw [← heq] at h <;> omega
 
 theorem mul_sq_sub_one_ne {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 3 ≤ n) :
     p * (p ^ 2 - 1) ≠ 2 * (2 ^ n * ((2 ^ n) ^ 2 - 1)) := by
@@ -91,10 +68,6 @@ theorem mul_sq_sub_one_ne {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 3 ≤
   · have hpZ : (p : ℤ) = (q : ℤ) + 1 := by exact_mod_cast h1
     rw [hpZ] at hZ
     nlinarith
-
-theorem card_of_isPSL_two_two {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X) :
-    Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_two h
 
 theorem two_mul_card_of_isPSL_two_prime {X : Type} [Group X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : IsPSL 2 p 1 X) : 2 * Nat.card X = p * (p ^ 2 - 1) := by
@@ -171,14 +144,6 @@ theorem false_of_mem_inf_of_orderOf_prime (h326 : Stmt3_2_6C) {T L I : Subgroup 
   have hdvd : p ∣ 2 ^ k := hxo ▸ orderOf_dvd_of_pow_eq_one hk'
   exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd))
 
-omit [Finite G] in
-theorem isSylowTwoOf_subgroupOf_top {S Y : Subgroup G} (hS : IsSylowTwoOf S Y) :
-    IsSylowTwoOf (S.subgroupOf Y) ⊤ := by
-  refine ⟨le_top, hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm, ?_⟩
-  rw [show ((S.subgroupOf Y).subgroupOf (⊤ : Subgroup ↥Y)).index = S.relIndex Y from
-    Subgroup.relIndex_top_right (S.subgroupOf Y)]
-  exact hS.2.2
-
 theorem exists_orderOf_eq_of_isBorelIn {M H K : Subgroup G} {n p : ℕ} (hn : 2 ≤ n)
     (hX : E2.IsBenderOf n ↥(E2.star M H K) ∨ IsPSL 3 2 n ↥(E2.star M H K) ∨
       IsPSp4 2 n ↥(E2.star M H K))
@@ -187,7 +152,7 @@ theorem exists_orderOf_eq_of_isBorelIn {M H K : Subgroup G} {n p : ℕ} (hn : 2 
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨S, hS, hBeq⟩ := hB
   set Y := E2.star M H K with hYdef
-  have hS' : IsSylowTwoOf (S.subgroupOf Y) ⊤ := isSylowTwoOf_subgroupOf_top hS
+  have hS' : IsSylowTwoOf (S.subgroupOf Y) ⊤ := isSylowTwoOf_top_subgroupOf hS
   obtain ⟨Yt, -, -, hYtN, -, -, -, -, hcard, -⟩ :=
     e22TorusFacts_holds ↥Y n hn hX (S.subgroupOf Y) hS'
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥Yt) p (by rw [hcard]; exact hpd)
@@ -261,10 +226,10 @@ theorem eq_or_eq_of_mem_cComp_of_le_sup (hK : LocalSQTK G) (h37 : Vol2Native.A37
   have c1 := (Vol2Native.lemma_1_2_1_two hK h37 hH hK'c hKc h1).1
   have c2 := (Vol2Native.lemma_1_2_1_two hK h37 hH hK'c hK₂c h2).1
   have hKN : K ≤ Subgroup.normalizer (K' : Set G) :=
-    le_normalizer_of_commutator_le (c1.trans (inf_le_left.trans
+    le_normalizer_of_commutator_le_self (c1.trans (inf_le_left.trans
       (CFSG.LieType.BorelTits.pCoreOf_le 2 K')))
   have hK₂N : K₂ ≤ Subgroup.normalizer (K' : Set G) :=
-    le_normalizer_of_commutator_le (c2.trans (inf_le_left.trans
+    le_normalizer_of_commutator_le_self (c2.trans (inf_le_left.trans
       (CFSG.LieType.BorelTits.pCoreOf_le 2 K')))
   have hNO : K ⊔ K₂ ≤ Subgroup.normalizer (pCoreOf 2 K' : Set G) :=
     (sup_le hKN hK₂N).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K')
@@ -309,7 +274,7 @@ theorem exists_lieCases_of_l2 (hNoN : E2.E22StatementNoN) (hKl : LocalSQTK G)
       obtain ⟨k, hk⟩ := h2q y (hK'H₀ hy)
       exact ⟨k, K'.pow_mem hy _, hk⟩
     have h3 := twoResidual_le_of_isTwoQuotient inf_le_left hnorm h2
-    rw [C124.twoResidual_eq_self_of_perfect' (perfect_of_mem_cComp hK'c)] at h3
+    rw [C126.Nat.twoResidual_eq_of_perfect (perfect_of_mem_cComp hK'c)] at h3
     exact fun x hx => (h3 hx).2
   have hK'eq := eq_or_eq_of_mem_cComp_of_le_sup hKl h37 hPH₀ hKc hK₂c hK'c hK'le
   have hmod' : IsPSL 2 2 n (↥K' ⧸ CFSG.pCore 2 ↥K') := by
@@ -350,7 +315,7 @@ theorem exists_lieCases_of_l2 (hNoN : E2.E22StatementNoN) (hKl : LocalSQTK G)
     rw [hψ, MonoidHom.range_comp, Subgroup.inclusion_range]
     rfl
   have hker : ψ.ker = CFSG.pCore 2 ↥K' := by
-    rw [← Vol2.Ch10.SecA.subgroupOf_pCoreOf, ← hinf]
+    rw [← subgroupOf_pCoreOf_eq, ← hinf]
     ext k
     rw [MonoidHom.mem_ker, hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, hJ]
@@ -412,7 +377,7 @@ theorem not_isHStar_of_l2_four
     exact hz1 (Subgroup.zpowers_eq_bot.mp (le_bot_iff.mp hzO))
   have hSQ : IsSQTKIn H₀ :=
     sqtkGroup_of_pCoreOf_ne_bot hyp.fsu.qtke hyp.fsu.simple hyp.fsu.nonabelian hPH₀
-  have hTH₀ : IsSylowTwoOf T H₀ := isSylowTwoOf_of_le hyp.fsu.sylow le_sup_right
+  have hTH₀ : IsSylowTwoOf T H₀ := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow le_sup_right
   have hKH₀ : K ≤ H₀ := by
     rw [hH₀def, hKz]
     exact le_sup_left.trans le_sup_left

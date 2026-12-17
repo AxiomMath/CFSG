@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.B610.CompA
 public import CFSG.Milestones.ASVolI.B610.Targets
 public import CFSG.Quasithin.Background.C116Bridge.Main
 public import CFSG.Milestones.ASVolI.B610.FamA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -56,7 +58,7 @@ theorem burnsideB610_isComponentOf_cjSub (hV : IsElemAbelian 2 V)
     (h4 : ∃ s : Finset F, s.card = 4) {h : G} (hh : h ∈ H) :
     IsComponentOf (autI hV (cjSub h (L ⊔ (H ⊓ Subgroup.centralizer (V : Set G))))) (autI hV H) := by
   rw [burnsideB610_autI_cjSub' (hHV hh)]
-  exact B113.isComponentOf_conj (burnsideB610_isComponentOf hV hHV hL D h4)
+  exact CGT.Foote82.BranchAAux.isComponentOf_conj (burnsideB610_isComponentOf hV hHV hL D h4)
     (convI_mem_autI hV hh (hHV hh))
 
 omit [Finite G] in
@@ -66,7 +68,7 @@ theorem burnsideB610_cent_le_cjSub (hHV : H ≤ Subgroup.normalizer (V : Set G))
   rintro c ⟨hcH, hcV⟩
   rw [mem_cjSub]
   refine Subgroup.mem_sup_right ⟨H.mul_mem (H.mul_mem (H.inv_mem hh) hcH) hh, ?_⟩
-  have := B6.conj_mem_centralizer_of_mem_normalizer (V := V)
+  have := conj_mem_centralizer_of_mem_normalizer (T := V)
     ((Subgroup.normalizer (V : Set G)).inv_mem (hHV hh)) hcV
   simpa using this
 
@@ -133,7 +135,7 @@ theorem burnsideB610_le_normalizer_cjSub (hV : IsElemAbelian 2 V)
     rw [e]
     exact Subgroup.mul_mem _ h3 hx
   intro y hy
-  exact B6.mem_normalizer_of_forall_mem (fun x hx => key y hy x hx)
+  exact r5e_mem_normalizer_of_conj (fun x hx => key y hy x hx)
     (fun x hx => by simpa using key y⁻¹ (Subgroup.inv_mem _ hy) x hx)
 
 omit [Fintype F] in
@@ -323,11 +325,11 @@ theorem burnsideB610_compFamTarget_holds : burnsideB610_CompFamTarget := by
       rw [burnsideB610_cjSub_cjSub, inv_mul_cancel_right]
     ·
       intro i _
-      exact burnsideB610_fixV_img_twoResidual (Dx i) h4 (hXV i) (F6.twoResidual_mono (hXle i))
+      exact burnsideB610_fixV_img_twoResidual (Dx i) h4 (hXV i) (E1.twoResidual_mono (hXle i))
     ·
       intro i _ P hPX hP2 hPc
       obtain ⟨k, hk, hgen⟩ := burnsideB610_gen (Dx i) h4 hV (hXV i) hPX hP2 hPc
-      exact ⟨k, ⟨twoResidual_le _ hk, F6.twoResidual_mono (hXle i) hk⟩, hgen⟩
+      exact ⟨k, ⟨twoResidual_le _ hk, E1.twoResidual_mono (hXle i) hk⟩, hgen⟩
     ·
       intro i _
       exact burnsideB610_thompsonJ_le_normalizer hred hT hL D h4 i.2

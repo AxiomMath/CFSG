@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.W67.CentralExt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCls2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -29,34 +31,13 @@ theorem zB_ne_zA : cA * zA * cA⁻¹ ≠ zA := by decide +kernel
 theorem zC_eq : (zA * (cA * zA * cA⁻¹))⁻¹ * (cA * (cA * zA * cA⁻¹) * cA⁻¹) = 1 := by
   decide +kernel
 
-theorem alt5_commutator_eq_top : commutator (alternatingGroup (Fin 5)) = ⊤ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 5))) with
-    h | h
-  · exfalso
-    let a : alternatingGroup (Fin 5) :=
-      ⟨swap 0 1 * swap 1 2, Equiv.Perm.mem_alternatingGroup.2 (by decide +kernel)⟩
-    let b : alternatingGroup (Fin 5) :=
-      ⟨swap 0 1 * swap 1 3, Equiv.Perm.mem_alternatingGroup.2 (by decide +kernel)⟩
-    have h1 : ⁅a, b⁆ ∈ commutator (alternatingGroup (Fin 5)) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at h1
-    have h2 := congrArg Subtype.val h1
-    revert h2
-    decide +kernel
-  · exact h
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide +kernel
-
 theorem card_eq_four_of_two_involutions (H : Subgroup (alternatingGroup (Fin 5)))
     (hH : ∀ x ∈ H, x * x = 1) {a b : alternatingGroup (Fin 5)} (ha : a ∈ H) (hb : b ∈ H)
     (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : b ≠ a) : Nat.card H = 4 := by
   have hp : IsPGroup 2 H := fun x => ⟨1, Subtype.ext (by simpa [pow_two] using hH x x.2)⟩
   have hdvd : Nat.card H ∣ 60 := by
     have := Subgroup.card_subgroup_dvd_card H
-    rwa [card_alt5] at this
+    rwa [card_alternatingGroup_fin_five] at this
   obtain ⟨n, hn⟩ := hp.exists_card_eq
   have hn2 : n ≤ 2 := by
     by_contra hcon
@@ -81,7 +62,7 @@ theorem card_eq_four_of_two_involutions (H : Subgroup (alternatingGroup (Fin 5))
       refine Subgroup.eq_of_le_of_card_ge hz ?_
       rw [hcard]; simpa using hn.le
     rw [← heq] at hb
-    rcases eq_one_or_of_mem_zpowers (by rw [pow_two]; exact hH a ha) hb with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq (by rw [pow_two]; exact hH a ha) hb with h | h
     · exact hb1 h
     · exact hab h
   · simpa using hn
@@ -127,7 +108,7 @@ theorem central_cover_trivial {Λ : Type*} [Group Λ] [Finite Λ]
     have hCtop : C.map ᾱ = commutator (alternatingGroup (Fin 5)) := by
       rw [hC, commutator_def, commutator_def, Subgroup.map_commutator,
         Subgroup.map_top_of_surjective _ hᾱ]
-    rw [alt5_commutator_eq_top] at hCtop
+    rw [commutator_alt_five] at hCtop
     have hCK : ∀ y : Λ ⧸ U, ∃ z ∈ ᾱ.ker, ∃ c ∈ C, y = z * c := by
       intro y
       have hy : ᾱ y ∈ C.map ᾱ := by rw [hCtop]; trivial
@@ -270,7 +251,7 @@ theorem central_cover_trivial {Λ : Type*} [Group Λ] [Finite Λ]
       exact zB_ne_zA this
   have hE : Nat.card (Λ ⧸ U) = Nat.card ᾱ.ker * 60 := by
     have h := Subgroup.card_ker_mul_card_range ᾱ
-    rw [MonoidHom.range_eq_top.2 hᾱ, Subgroup.card_top, card_alt5] at h
+    rw [MonoidHom.range_eq_top.2 hᾱ, Subgroup.card_top, card_alternatingGroup_fin_five] at h
     exact h.symm
   have hRcard : Nat.card (Subgroup.closure s) = Nat.card ᾱ.ker * 4 := by
     have h := Subgroup.card_ker_mul_card_range (ᾱ.domRestrict (Subgroup.closure s))

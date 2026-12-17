@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.S7Proof.Hyps
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.Conj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.PerpProof.PerpRows
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -11,17 +12,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
-
-private theorem s7_isConj_conj {u v : G} (k : G) (h : IsConj u v) : IsConj u (k * v * k⁻¹) :=
-  h.trans (isConj_iff.mpr ⟨k, rfl⟩)
-
-private theorem s7_conj_fix {a k : G} (hk : k ∈ Gx a) : k * a * k⁻¹ = a := by
-  rw [← mem_Gx.mp hk]
-  group
-
-private theorem s7_mul_conj {a t k : G} (hk : k ∈ Gx a) :
-    a * (k * t * k⁻¹) = k * (a * t) * k⁻¹ :=
-  mul_conj_of_fix (s7_conj_fix hk)
 
 theorem s7_sq_of_isConj_a {a z t : G} (H : S7Hyps a z) (ht : IsConj a t) : t ^ 2 = 1 := by
   have h := pow_orderOf_eq_one t
@@ -93,9 +83,9 @@ theorem s7_E3_subset {a z x : G} (H : S7Hyps a z) (hx : IsConj a x) :
 
 theorem s7_conj_orb2A {a x t : G} (k : G) (ht : t ∈ orb2A a x) :
     k * t * k⁻¹ ∈ orb2A a (k * x * k⁻¹) := by
-  refine ⟨s7_isConj_conj k ht.1, ?_⟩
+  refine ⟨isConj_conj_conj k ht.1, ?_⟩
   rw [show k * x * k⁻¹ * (k * t * k⁻¹) = k * (x * t) * k⁻¹ by group]
-  exact s7_isConj_conj k ht.2
+  exact isConj_conj_conj k ht.2
 
 theorem s7_conj_D {a x t k : G} (hk : k ∈ Gxy a x) (ht : t ∈ orb2A a a ∩ orb2A a x) :
     k * t * k⁻¹ ∈ orb2A a a ∩ orb2A a x := by
@@ -104,20 +94,20 @@ theorem s7_conj_D {a x t k : G} (hk : k ∈ Gxy a x) (ht : t ∈ orb2A a a ∩ o
 theorem s7_conj_E2 {a z x t k : G} (hk : k ∈ Gxy a x) (ht : t ∈ orb2B a z a ∩ orb2B a z x) :
     k * t * k⁻¹ ∈ orb2B a z a ∩ orb2B a z x := by
   obtain ⟨hk1, hk2⟩ := mem_Gxy.mp hk
-  refine ⟨⟨s7_isConj_conj k ht.1.1, ?_⟩, ⟨s7_isConj_conj k ht.2.1, ?_⟩⟩
-  · rw [s7_mul_conj hk1]
-    exact s7_isConj_conj k ht.1.2
-  · rw [s7_mul_conj hk2]
-    exact s7_isConj_conj k ht.2.2
+  refine ⟨⟨isConj_conj_conj k ht.1.1, ?_⟩, ⟨isConj_conj_conj k ht.2.1, ?_⟩⟩
+  · rw [mul_conj_eq hk1]
+    exact isConj_conj_conj k ht.1.2
+  · rw [mul_conj_eq hk2]
+    exact isConj_conj_conj k ht.2.2
 
 theorem s7_conj_E3 {a z x t k : G} (hk : k ∈ Gxy a x) (ht : t ∈ orb2BB a z a ∩ orb2BB a z x) :
     k * t * k⁻¹ ∈ orb2BB a z a ∩ orb2BB a z x := by
   obtain ⟨hk1, hk2⟩ := mem_Gxy.mp hk
-  refine ⟨⟨s7_isConj_conj k ht.1.1, ?_⟩, ⟨s7_isConj_conj k ht.2.1, ?_⟩⟩
-  · rw [s7_mul_conj hk1]
-    exact s7_isConj_conj k ht.1.2
-  · rw [s7_mul_conj hk2]
-    exact s7_isConj_conj k ht.2.2
+  refine ⟨⟨isConj_conj_conj k ht.1.1, ?_⟩, ⟨isConj_conj_conj k ht.2.1, ?_⟩⟩
+  · rw [mul_conj_eq hk1]
+    exact isConj_conj_conj k ht.1.2
+  · rw [mul_conj_eq hk2]
+    exact isConj_conj_conj k ht.2.2
 
 theorem s7_disjoint {a z : G} (H : S7Hyps a z) (x : G) :
     ∀ i j : Fin 3, i ≠ j → Disjoint (s7Set a z x i) (s7Set a z x j) := by

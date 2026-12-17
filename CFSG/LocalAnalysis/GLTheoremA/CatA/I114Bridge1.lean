@@ -16,7 +16,7 @@ theorem card_le_of_glaIsBmax {p : ℕ} (hp : p.Prime) {B F U : Subgroup G} (hBma
     (hF : IsElemAbelian p F) (hFU : F ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥)
     (hUp : IsPGroup 2 U) : Nat.card F ≤ Nat.card B := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hp hF
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hF
   have hk : m ≤ CFSG.Open.pRank p (Subgroup.normalizer (U : Set G)) :=
     CFSG.SectionRank.le_pRank hp.one_lt hFU hF hm
   have hN : CFSG.Open.pRank p (Subgroup.normalizer (U : Set G)) ≤ GLATwoLocalRank p G := by
@@ -30,7 +30,7 @@ theorem twoLocalRank_le_of_glaIsBmax {p : ℕ} (hp : p.Prime) {X B : Subgroup G}
     (hBmax : GLAIsBmax p B) : GLATwoLocalRank p ↥X ≤ CFSG.Open.pRank p B := by
   have : Fact p.Prime := ⟨hp⟩
   have hB : IsElemAbelian p B := hBmax.1
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hp hB
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hB
   have hBm : m ≤ CFSG.Open.pRank p B := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hB hm
   refine le_trans ?_ hBm
   unfold GLATwoLocalRank CFSG.Open.twoLocalPrimeRank

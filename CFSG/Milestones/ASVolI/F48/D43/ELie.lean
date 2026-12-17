@@ -60,14 +60,10 @@ theorem burnsideF48dE_ev_KW (e j i : ℕ) :
     burnsideF48dE_L_two]
   rfl
 
-theorem burnsideF48dE_L_mem_T {i : Fin 17} (h2 : 2 ≤ (i : ℕ)) (h4 : (i : ℕ) ≤ 4) :
-    burnsideF48d_L i ∈ burnsideF48d_T :=
-  Subgroup.subset_closure ⟨i, ⟨h2, h4⟩, rfl⟩
-
 theorem burnsideF48dE_T_inj (hM : burnsideF48d_ModelFacts) {i j : ℕ} (hi : i < 26) (hj : j < 2)
     (h : burnsideF48d_L 2 ^ i * burnsideF48d_L 3 ^ j = 1) : i = 0 ∧ j = 0 := by
-  have h2 : burnsideF48d_L 2 ∈ burnsideF48d_T := burnsideF48dE_L_mem_T (by decide) (by decide)
-  have h3 : burnsideF48d_L 3 ∈ burnsideF48d_T := burnsideF48dE_L_mem_T (by decide) (by decide)
+  have h2 : burnsideF48d_L 2 ∈ burnsideF48d_T := burnsideF48d_L_mem_T (by decide) (by decide)
+  have h3 : burnsideF48d_L 3 ∈ burnsideF48d_T := burnsideF48d_L_mem_T (by decide) (by decide)
   let φ : Fin 26 × Fin 2 → ↥burnsideF48d_T := fun p =>
     ⟨burnsideF48d_L 2 ^ (p.1 : ℕ) * burnsideF48d_L 3 ^ (p.2 : ℕ),
       burnsideF48d_T.mul_mem (burnsideF48d_T.pow_mem h2 _) (burnsideF48d_T.pow_mem h3 _)⟩
@@ -189,8 +185,8 @@ theorem burnsideF48dE_comm_cand (hM : burnsideF48d_ModelFacts) {e i j : ℕ} (hi
     exact h1
   have hT : t₀ ∈ burnsideF48d_T :=
     burnsideF48d_T.mul_mem
-      (burnsideF48d_T.pow_mem (burnsideF48dE_L_mem_T (by decide) (by decide)) _)
-      (burnsideF48d_T.pow_mem (burnsideF48dE_L_mem_T (by decide) (by decide)) _)
+      (burnsideF48d_T.pow_mem (burnsideF48d_L_mem_T (by decide) (by decide)) _)
+      (burnsideF48d_T.pow_mem (burnsideF48d_L_mem_T (by decide) (by decide)) _)
   exact burnsideF48dE_T_inj hM hi hj (hM.comm_T t₀ hT h2)
 
 theorem burnsideF48dE_xy6_rel (hM : burnsideF48d_ModelFacts) :

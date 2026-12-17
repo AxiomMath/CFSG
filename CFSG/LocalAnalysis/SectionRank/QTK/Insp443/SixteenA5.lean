@@ -79,12 +79,12 @@ theorem KConfig.conclK_of_sixteen_a5
     let := hFld
     let := hFintype
     have h2n : (2 : F) ^ 2 = 0 := by
-      have h := FiniteField.cast_card_eq_zero F
+      have h := Nat.cast_card_eq_zero F
       rw [hFcard] at h
       norm_num at h ⊢
       exact h
     have h2 : (2 : F) = 0 := (pow_eq_zero_iff (by norm_num : (2 : ℕ) ≠ 0)).1 h2n
-    have hU : blockU L = CFSG.Open.pCoreOf 2 L := blockU_eq_pCoreOf a5Facts a5Facts.groupN hpre M
+    have hU : blockU L = CFSG.Open.pCoreOf 2 L := GH74.QTGen4.DSGen4.omega_blockU_eq_pCoreOf Certificates.certificate320030 Certificates.certificate320030.groupN hpre M
     have hUV : blockU L = V := hU.trans hO
     have hV2 : ∀ v ∈ blockU L, v ^ 2 = 1 := by
       intro v hv
@@ -107,7 +107,7 @@ theorem KConfig.conclK_of_sixteen_a5
       CFSG.QuasithinUnique.C1.le_normalizer_blockU L
     have hFF' : IsFFModule (V := ↥(blockU L))
         (autOn (Subgroup.normalizer (blockU L : Set G)) (blockU L)) :=
-      CFSG.Quasithin.H13.Prop329.isFFModule_of_le
+      B1Red.isFFModule_mono
         (CFSG.Quasithin.AutOn.autOn_mono hLU) hFFL
     let : IsMulCommutative ↥V := h.elemAbelian.1
     have hFF : IsFFModule (V := ↥V) (autOn (Subgroup.normalizer (V : Set G)) V) :=
@@ -136,9 +136,9 @@ theorem KConfig.conclK_of_sixteen_a5
       rw [hV] at h64
       norm_num at h64
   ·
-    have hU : blockU L = CFSG.Open.pCoreOf 2 L := blockU_eq_pCoreOf a5Facts a5Facts.groupO hpre M
+    have hU : blockU L = CFSG.Open.pCoreOf 2 L := GH74.QTGen4.DSGen4.omega_blockU_eq_pCoreOf Certificates.certificate320030 Certificates.certificate320030.groupO hpre M
     have hUV : blockU L = V := hU.trans hO
-    have hZ : blockZ L = ⊥ := blockZ_eq_bot (fixZero_HO a5Facts) M hU
+    have hZ : blockZ L = ⊥ := blockZ_eq_bot (fixZero_HO Certificates.certificate320030) M hU
     have hFA5 : DSLeaf LeafFaithfulA5 := ⟨leafFaithfulA5⟩
     have hShA5 : DSLeaf LeafShort2OfA5 := ⟨leafShort2OfA5 hFA5⟩
     have hM3L : DSLeaf LeafM3 := ⟨leafM3⟩

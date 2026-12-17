@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsWeakClosure
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Quasithin.Background.D2Basic
 
 public section
 
@@ -9,13 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma c23a_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  intro x y h
-  rw [mkTil_eq_iff] at h
-  exact IntMod.val_injective (mul_inv_eq_one.1 (Subgroup.mem_bot.1 h))
 
 omit [Finite G] in
 private lemma c23a_commElt_le {V : Subgroup G} (_hV : IsElemAbelian 2 V) {t : G}
@@ -50,51 +45,11 @@ private lemma c23a_tau_inv_mul_inv {V : Subgroup G} (hV : IsElemAbelian 2 V) {t 
   rw [← map_inv (actTil (⊥ : Subgroup G) V hV) ⟨t, ht⟩, actTil_mk,
     ← map_inv (mkTil (⊥ : Subgroup G) V hV) y, ← map_mul]
 
-private lemma c23a_zpow_succ_apply {W : Type*} [Group W] (τ : MulAut W) (k : ℤ) (u : W) :
-    (τ ^ (k + 1)) u = τ ((τ ^ k) u) := by
-  rw [Int.add_comm k 1, zpow_one_add, MulAut.mul_apply]
-
-private lemma c23a_zpow_pred_apply {W : Type*} [Group W] (τ : MulAut W) (k : ℤ) (u : W) :
-    (τ ^ (k - 1)) u = τ⁻¹ ((τ ^ k) u) := by
-  have h : k - 1 = (-1 : ℤ) + k := by ring
-  rw [h, zpow_add, zpow_neg_one, MulAut.mul_apply]
-
 private lemma c23a_mul_eq_inv {W : Type*} [Group W] (τ : MulAut W) (u : W) :
     τ u * u⁻¹ = (τ⁻¹ (τ u) * (τ u)⁻¹)⁻¹ := by
   have h : τ⁻¹ (τ u) = u := by
     rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
   rw [h, mul_inv_rev, inv_inv]
-
-private lemma c23a_zpow_mul_inv_mem {W : Type*} [CommGroup W] (τ : MulAut W)
-    (C' : Subgroup W) (hB1 : ∀ u : W, τ u * u⁻¹ ∈ C')
-    (hB2 : ∀ u : W, τ⁻¹ u * u⁻¹ ∈ C') (k : ℤ) (u : W) :
-    (τ ^ k) u * u⁻¹ ∈ C' := by
-  induction k using Int.induction_on with
-  | zero =>
-      have h : (τ ^ (0 : ℤ)) u * u⁻¹ = 1 := by simp
-      rw [h]
-      exact C'.one_mem
-  | succ i ih =>
-      rw [c23a_zpow_succ_apply]
-      rw [show τ ((τ ^ (i : ℤ)) u) * u⁻¹ =
-          (τ ((τ ^ (i : ℤ)) u) * ((τ ^ (i : ℤ)) u)⁻¹) *
-            (((τ ^ (i : ℤ)) u) * u⁻¹) from by group]
-      exact C'.mul_mem (hB1 _) ih
-  | pred i ih =>
-      rw [c23a_zpow_pred_apply]
-      rw [show τ⁻¹ ((τ ^ (-(i : ℤ))) u) * u⁻¹ =
-          (τ⁻¹ ((τ ^ (-(i : ℤ))) u) * ((τ ^ (-(i : ℤ))) u)⁻¹) *
-            (((τ ^ (-(i : ℤ))) u) * u⁻¹) from by group]
-      exact C'.mul_mem (hB2 _) ih
-
-private lemma c23a_commSub_zpowers_le {W : Type*} [CommGroup W] (τ : MulAut W)
-    (C' : Subgroup W) (hB1 : ∀ u : W, τ u * u⁻¹ ∈ C')
-    (hB2 : ∀ u : W, τ⁻¹ u * u⁻¹ ∈ C') :
-    commSub ⊤ (Subgroup.zpowers τ) ≤ C' := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro c ⟨x, hx, u, -, rfl⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  exact c23a_zpow_mul_inv_mem τ C' hB1 hB2 k u
 
 omit [Finite G] in
 theorem c23a_preTil_commSub_zpowers {V : Subgroup G} (hV : IsElemAbelian 2 V) {t : G}
@@ -154,7 +109,7 @@ theorem c23a_preTil_commSub_zpowers {V : Subgroup G} (hV : IsElemAbelian 2 V) {t
         imgTil (⊥ : Subgroup G) V hV (commElt V t) := hC' hg
     rw [mem_imgTil] at hgC'
     obtain ⟨x, hxmem, hxeq⟩ := hgC'
-    have hx_eq : x = IntMod.mk hV ⟨g, hgV⟩ := c23a_mkTil_bot_injective hV hxeq
+    have hx_eq : x = IntMod.mk hV ⟨g, hgV⟩ := s16c167_mkTil_bot_injective hV hxeq
     rw [hx_eq] at hxmem
     exact hxmem
   exact le_antisymm h2 h1

@@ -185,7 +185,7 @@ theorem el_Pk {γ : H ≃* H} {k : ℕ} (hk : k < D.nk) (hγ : OnK Φ D γ k) {v
     rw [hγ i hi, hF.kf.f_el Φ (hF.P_lt k hk i hi), hF.kf.co_lin _ (hF.P_lt k hk i hi)]
   rw [← hF.kf.el_psi Φ hchar γ hv, hF.kf.psi_eq_xorBits Φ hchar γ hv]
   unfold AutData.Pk
-  rw [xorBits_congr hps]
+  rw [KC.Misc.Sp6.Snd.xorBits_congr_f hps]
 
 include hF hchar in
 theorem conj_el_eq {x : H} {v w : ℕ} (hv : v < 2 ^ D.K.n)

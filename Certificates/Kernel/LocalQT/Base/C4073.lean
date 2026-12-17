@@ -16,7 +16,7 @@ theorem cert : FusionCert.FusionCertS 8330 heB heTa heTb heProg heQp heEnum.1 he
     heEnum.2.2 10 heZI heWit heGW := by
   unfold heEnum heSLP
   rw [C4141.ta_eq, C4141.tb_eq]
-  exact fusB_sound (hw := by norm_num) (s := 10) (R := 16) (CP := CP) (h := hd)
+  exact Pf.core (hw := by norm_num) (s := 10) (R := 16) (CP := CP) (h := hd)
     (hnd := C4141.N.all) (hcp := Q.all) (hwit := W.all)
 
 end CFSG.KD.LQT.C4073

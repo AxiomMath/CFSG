@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.LargeExtraspecial.A2ModSL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -136,12 +137,6 @@ section SteinbergGenerate
 
 open Matrix Subgroup
 
-open scoped commutatorElement in
-theorem kgl34_commutator_mem {G : Type*} [Group G] (H : Subgroup G) {a b : G}
-    (ha : a ∈ H) (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem eq_top_of_row_transvections {n : ℕ} (hn : 3 ≤ n) {F : Type*} [Field F]
     (H : Subgroup (SpecialLinearGroup (Fin n) F)) (p : Fin n)
     (h1 : ∀ a b : Fin n, ∀ hab : a ≠ b, SpecialLinearGroup.transvection hab (1 : F) ∈ H)
@@ -169,7 +164,7 @@ theorem eq_top_of_row_transvections {n : ℕ} (hn : 3 ≤ n) {F : Type*} [Field 
     have key := Matrix.SpecialLinearGroup.commutatorElement_transvection hip hpj hij (1 : F) c
     rw [one_mul] at key
     rw [← key]
-    exact kgl34_commutator_mem H (h1 i p hip) (hrow j hpj c)
+    exact commutator_mem_of_mem H (h1 i p hip) (hrow j hpj c)
   have hall : ∀ (i j : Fin n) (hij : i ≠ j) (c : F),
       SpecialLinearGroup.transvection hij c ∈ H := by
     intro i j hij c
@@ -185,7 +180,7 @@ theorem eq_top_of_row_transvections {n : ℕ} (hn : 3 ≤ n) {F : Type*} [Field 
         rw [mul_one] at key
         subst hjp
         rw [← key]
-        exact kgl34_commutator_mem H hA hB
+        exact commutator_mem_of_mem H hA hB
       · exact hcore i j hij hip hjp c
   rw [eq_top_iff, ← Matrix.SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field
     (ι := Fin n) (K := F), Subgroup.closure_le]
@@ -263,7 +258,7 @@ theorem closure_eq_top_of_isotropic_coord {n : ℕ} (hn : 3 ≤ n) {F : Type*} [
         (1 : F)
       rw [mul_one] at key
       rw [← key]
-      exact kgl34_commutator_mem H hA (h1 k l hlk.symm)
+      exact commutator_mem_of_mem H hA (h1 k l hlk.symm)
     · exact transvection_row_mem_of_tv H p j0 l hpj0 hpl (fun h => hl h.symm) r hrp hj0
         (h1 j0 l (fun h => hl h.symm)) hX c
   have htop := eq_top_of_row_transvections hn H p h1 hrow

@@ -42,7 +42,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -51,10 +50,7 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -219,11 +215,6 @@ private lemma perm_image_twFaceS1 : TwistTag.E6.perm '' twFaceS1 = twFaceS2 := b
     simp only [twFaceS1, twFaceS2, Set.mem_image, Set.mem_insert_iff, Set.mem_singleton_iff] <;>
     decide
 
-private lemma mod_three_of_dvd_two_pow_add_one {n : ℕ} (h3 : 3 ∣ 2 ^ n + 1) :
-    2 ^ n % 3 = 2 := by
-  have h := Nat.mod_eq_zero_of_dvd h3
-  omega
-
 private lemma four_le_card_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ}
     (hn : 1 ≤ n) (hF : Nat.card F = (2 ^ n) ^ 2) : 4 ≤ Nat.card F := by
   have h2n : 2 ≤ 2 ^ n := by
@@ -233,11 +224,6 @@ private lemma four_le_card_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ}
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ (2 ^ n) ^ 2 := Nat.pow_le_pow_left h2n 2
   omega
-
-private lemma three_ne_zero_of_charP_two {F : Type} [Field F] [CharP F 2] :
-    (3 : F) ≠ 0 := by
-  intro h
-  exact absurd ((CharP.cast_eq_zero_iff F 2 3).mp h) (by norm_num)
 
 private lemma ringChar_ne_three_of_charP_two {F : Type} [Field F] [CharP F 2] :
     ringChar F ≠ 3 := by
@@ -384,7 +370,7 @@ theorem card_le_pow_three_of_le_levi_sup_diag_A2A1 {F : Type} [Field F] [Finite 
       omega
     have : CharP F 2 := CFSG.SeitzReduction.TwistedE6Pilot.charP_two_of_card hn hF
     have hq : 2 ^ n % 3 = 2 := mod_three_of_dvd_two_pow_add_one h3
-    have h3F : (3 : F) ≠ 0 := three_ne_zero_of_charP_two
+    have h3F : (3 : F) ≠ 0 := three_ne_zero_char_two
     have hrc : ringChar F ≠ 3 := ringChar_ne_three_of_charP_two
     have h4F : 4 ≤ Nat.card F := four_le_card_of_card_sq hn hF
     obtain ⟨f₁, -⟩ := TwFace.exists_leviFactor_sl3 (F := F) (i := ⟨0, by decide⟩)

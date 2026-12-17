@@ -22,7 +22,7 @@ include D
 theorem normalizer_W_le_F4 (h1332 : Stmt13_3_2_F4) :
     normalizer (W : Set G) ≤ normalizer (K : Set G) := by
   obtain ⟨-, ⟨-, -, -, huniqK⟩, -, -⟩ := h1332 G T L S.h13 K D.Kf
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨W, D.Wirr.2.1, S.h13.sylow.1.to_le D.W_le_T, rfl⟩ : IsTwoLocal (normalizer (W : Set G)))
   have := huniqK M' hM' ((sup_le D.Wirr.2.2.1 D.TW).trans hle)
   exact this ▸ hle

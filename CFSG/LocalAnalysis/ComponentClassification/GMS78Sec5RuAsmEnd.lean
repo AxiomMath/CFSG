@@ -6,6 +6,10 @@ public import CFSG.GH74.Uniqueness.Statements
 import CFSG.GH74.GLS.Stage12.McLEndgame
 import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma38Core
 import CFSG.Goldschmidt.Steps.G37Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -144,49 +148,13 @@ section Surj
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem card_centralizer_subtype (H : Subgroup G) (x : ↥H) :
-    Nat.card (centralizer ({x} : Set ↥H)) = Nat.card ↥(H ⊓ centralizer ({(x : G)} : Set G)) := by
-  have h : (centralizer ({x} : Set ↥H)).map H.subtype =
-      H ⊓ centralizer ({(x : G)} : Set G) := by
-    ext y
-    rw [mem_map, mem_inf]
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      rw [mem_centralizer_singleton_iff] at hw
-      exact ⟨w.2, mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hw)⟩
-    · rintro ⟨hyH, hy⟩
-      refine ⟨⟨y, hyH⟩, ?_, rfl⟩
-      rw [mem_centralizer_singleton_iff] at hy ⊢
-      exact Subtype.ext hy
-  rw [← h, card_map_of_injective H.subtype_injective]
-
-omit [Finite G] in
-theorem card_centralizer_conj_eq (g t : G) :
-    Nat.card (centralizer ({g * t * g⁻¹} : Set G)) = Nat.card (centralizer ({t} : Set G)) := by
-  have h : (centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * t * g⁻¹} : Set G) := by
-    ext x
-    simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      calc g * y * g⁻¹ * (g * t * g⁻¹) = g * (y * t) * g⁻¹ := by group
-        _ = g * (t * y) * g⁻¹ := by rw [hy]
-        _ = g * t * g⁻¹ * (g * y * g⁻¹) := by group
-    · intro hx
-      refine ⟨g⁻¹ * x * g, ?_, by group⟩
-      calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx]
-        _ = t * (g⁻¹ * x * g) := by group
-  rw [← h, card_map_of_injective (MulAut.conj g).injective]
-
-omit [Finite G] in
 theorem exists_elemAbelian_four {u a : G} (hu : orderOf u = 2) (ha : orderOf a = 2)
     (hua : u * a = a * u) (hne : u ≠ a) :
     ∃ V : Subgroup G, CFSG.Open.IsElemAbelian 2 V ∧ Nat.card V = 4 := by
   have hu2 : u ^ 2 = 1 := by rw [← hu, pow_orderOf_eq_one]
   have ha2 : a ^ 2 = 1 := by rw [← ha, pow_orderOf_eq_one]
   have hz : ∀ {w y : G}, w ^ 2 = 1 → y ∈ zpowers w → y = 1 ∨ y = w := fun hw hy =>
-    CFSG.Goldschmidt.G37.eq_one_or_eq_of_mem_zpowers hw hy
+    mem_zpowers_of_sq hw hy
   have hN : zpowers a ≤ normalizer (zpowers u : Set G) :=
     zpowers_le.mpr (centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun y hy => by
       rcases hz hu2 hy with rfl | rfl
@@ -203,7 +171,7 @@ theorem exists_elemAbelian_four {u a : G} (hu : orderOf u = 2) (ha : orderOf a =
       · exact absurd h hne
   have hmem : ∀ y ∈ zpowers u ⊔ zpowers a, y = 1 ∨ y = u ∨ y = a ∨ y = u * a := by
     intro y hy
-    obtain ⟨p, hp, q, hq, rfl⟩ := AS76b.exists_mul_of_mem_sup_of_le_normalizer hN hy
+    obtain ⟨p, hp, q, hq, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hN hy
     rcases hz hu2 hp with rfl | rfl <;> rcases hz ha2 hq with rfl | rfl
     · exact Or.inl (one_mul 1)
     · exact Or.inr (Or.inr (Or.inl (one_mul _)))
@@ -221,7 +189,7 @@ theorem exists_elemAbelian_four {u a : G} (hu : orderOf u = 2) (ha : orderOf a =
     · exact ha2
     · rw [sq, show u * a * (u * a) = (u * u) * (a * a) by
         rw [mul_assoc, ← mul_assoc a u a, ← hua]; group, hu', ha', one_mul]
-  · rw [AS76b.card_sup_eq_mul hN hdisj, Nat.card_zpowers, Nat.card_zpowers, hu, ha]
+  · rw [inv_card_sup hN hdisj, Nat.card_zpowers, Nat.card_zpowers, hu, ha]
 
 theorem range_eq_top_of_ruHom
     {P : Type} [Group P]
@@ -257,7 +225,7 @@ theorem range_eq_top_of_ruHom
     rcases hF.card_centralizer z' hz'2 with h | h
     · exact h
     · exfalso
-      rw [card_centralizer_subtype, inf_eq_right.mpr hzC] at h
+      rw [natCard_centralizer_subgroup, inf_eq_right.mpr hzC] at h
       rw [h] at hzc
       norm_num at hzc
   have he'c : Nat.card (centralizer ({e'} : Set ↥H)) = 116480 := by
@@ -265,12 +233,12 @@ theorem range_eq_top_of_ruHom
     · exfalso
       have h1 : Nat.card ↥(H ⊓ centralizer ({e} : Set G)) ≤
           Nat.card (centralizer ({e} : Set G)) := card_le_of_le inf_le_right
-      rw [← card_centralizer_subtype H e', h, hec] at h1
+      rw [← natCard_centralizer_subgroup H e', h, hec] at h1
       norm_num at h1
     · exact h
   have heC : centralizer ({e} : Set G) ≤ H := by
     have h1 : H ⊓ centralizer ({e} : Set G) = centralizer ({e} : Set G) :=
-      eq_of_le_of_card_ge inf_le_right (by rw [hec, ← card_centralizer_subtype H e', he'c])
+      eq_of_le_of_card_ge inf_le_right (by rw [hec, ← natCard_centralizer_subgroup H e', he'c])
     rw [← h1]
     exact inf_le_left
   have hconjC : ∀ u c : ↥H, centralizer ({(u : G)} : Set G) ≤ H →
@@ -305,9 +273,9 @@ theorem range_eq_top_of_ruHom
     have hv'2 : orderOf (⟨g * u * g⁻¹, hg⟩ : ↥H) = 2 := (Subgroup.orderOf_coe _).symm.trans hv2
     have hcuv : Nat.card (centralizer ({(⟨g * u * g⁻¹, hg⟩ : ↥H)} : Set ↥H)) =
         Nat.card (centralizer ({(⟨u, hu⟩ : ↥H)} : Set ↥H)) := by
-      rw [card_centralizer_subtype, card_centralizer_subtype, inf_eq_right.mpr (hcent u hu hu2),
+      rw [natCard_centralizer_subgroup, natCard_centralizer_subgroup, inf_eq_right.mpr (hcent u hu hu2),
         inf_eq_right.mpr (hcent _ hg hv2)]
-      exact card_centralizer_conj_eq g u
+      exact nat_card_centralizer_conj g u
     have hconj : IsConj (⟨u, hu⟩ : ↥H) ⟨g * u * g⁻¹, hg⟩ := by
       rcases hF.card_centralizer _ hu'2 with h | h
       · exact hF.isConj_A _ _ hu'2 hv'2 h (hcuv.trans h)

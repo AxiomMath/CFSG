@@ -55,7 +55,7 @@ theorem w115_fourConj_of_isSpor
     exact CFSG.ComponentClassification.OuterAutomorphisms.congr_conj ψ l
   have hZ : Subgroup.center ↥L = ⊥ := by
     have hZnat : Subgroup.center ↥NativeSporadic.M22 = ⊥ :=
-      CFSG.Sporadic.Schreier.m22_center_eq_bot'
+      H13.J4.center_M22
     have hcard : Nat.card (Subgroup.center ↥L) =
         Nat.card (Subgroup.center ↥NativeSporadic.M22) :=
       Nat.card_congr (Subgroup.centerCongr ψ).toEquiv

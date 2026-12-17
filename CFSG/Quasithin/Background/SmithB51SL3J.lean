@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB51SL3I
 public import CFSG.Quasithin.Background.SmithB51SL3H
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -148,12 +149,6 @@ section Main
 
 variable {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {K : Type} [Field K] [Finite K]
   [CharP K 2]
-
-omit [Finite K] in
-theorem sq_eq_one_vec (s : Multiplicative (Fin 3 → K)) : s ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [toAdd_pow, two_nsmul, toAdd_one, Pi.add_apply, CharTwo.add_self_eq_zero, Pi.zero_apply]
 
 theorem exists_equivariant_section (hV : ∀ v : V, v ^ 2 = 1) {W I : Subgroup V} (hIW : I ≤ W)
     (hLW : L ≤ stabSub W) (hLI : L ≤ stabSub I) (e₁ : NatSec L I ⊥ K) (c : NatSec L W I K)

@@ -387,7 +387,7 @@ theorem exists_restrict_frame (X : GGNineDepCtx h α r s x) :
     apply Subtype.ext
     show (((ggLinRestrictHom T ⟨r i, X.hA (hrg i)⟩) v : ↥T) : V) =
       (v : V) - α i (v : V) • h i
-    rw [l04nD2_restrict_apply, X.case.lin.refl_form i (v : V)]
+    rw [l6f2_restrict_apply, X.case.lin.refl_form i (v : V)]
   · intro i j
     show α i (h j) = (CartanMatrix.A (N - 1) i j : ZMod p)
     exact X.case.lin.pair i j

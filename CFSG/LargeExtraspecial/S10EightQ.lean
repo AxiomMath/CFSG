@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightP
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -91,7 +92,7 @@ theorem false_of_fix_y (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) (h7 : 7 �
     rw [← F.base, ← F.beta_eq]
     exact (beta_aV_eq_zero_iff Y.H Y.C Y.ht Y.ht1 Y.hVQ fv').mpr hkP
   have hq := fix_τ₂_qf _ hτ₂ hτ₁ hpf
-  have hne : fv' ≠ 0 := fun h => cl_conj_z_ne_zero S (conj_mem_QG' S k.2 X.haQ)
+  have hne : fv' ≠ 0 := fun h => Setting.cl_conj_z_ne_zero S (conj_mem_QG' S k.2 X.haQ)
     (conj_ne_z' S k.2 X.H.conj_ne) (congrArg Subtype.val h)
   obtain ⟨e, ⟨r, hrR, hre⟩, hea⟩ := (F.sing fv' hne).mpr hq
   obtain ⟨kr, rfl⟩ := MonoidHom.mem_range.mp (Rbar_le_Mbar hrR)
@@ -140,10 +141,10 @@ theorem false_of_not_fix_y (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) (h7 : 
     S.mem_fixLbar.mp (S.cl_mem_fixLbar_self X.haQ) x₀ hx₀.1
   have hz₁L : x₀ * y ∈ S.Lbar g := mul_mem hx₀.1 hyL
   have hz₁f : ((x₀ * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) fv = fv := by
-    rw [coe_mul_apply, hyf', map_add, hx₀f', hx₀a, add_assoc, add_self_zmod2, add_zero]
+    rw [coe_mul_apply, hyf', map_add, hx₀f', hx₀a, add_assoc, f2_add_self, add_zero]
   obtain ⟨mz, hmz⟩ := MonoidHom.mem_range.mp (S.Lbar_le_Mbar g hz₁L)
   have hLab : ∀ a ∈ S.Lbar g, ∀ b ∈ S.Lbar g, a * b = b * a := fun a ha b hb =>
-    S4.Lbar_comm S X.haQ ha hb
+    Setting.Lbar_comm S X.haQ ha hb
   have hyy : y⁻¹ = y := inv_eq_of_mul_eq_one_right (S4.mul_self_of_mem_Lbar S X.haQ hyL)
   set B₀ := (S.Lbar g ⊓ Xb).map (cK S k) ⊓ vecFix S av with hB₀
   set P₁ := S.Lbar g ⊓ (S.Lbar g ⊓ Xb).map (cK S k) with hP₁
@@ -271,7 +272,7 @@ theorem map_commutator_eq_of_mem_clSub_mul (hCE : CentralExtInput.{u}) (hP : NoP
   have hk : k = k₀ * m := by rw [hm]; group
   rw [hk]
   have e : ⁅Yb, Yb⁆.map (cK S (k₀ * m)) = (⁅Yb, Yb⁆.map (cK S m)).map (cK S k₀) := by
-    rw [cK, cK, cK, map_conj_map_conj, map_mul]
+    rw [cK, cK, cK, Subgroup.map_conj_map_conj, map_mul]
   rw [e, hmY, hk₀]
 
 end Dec108

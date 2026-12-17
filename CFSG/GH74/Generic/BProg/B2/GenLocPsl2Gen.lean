@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.PSL2Facts.OddMaximal
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,16 +12,6 @@ namespace CFSG.GH74.Generic.BProg.B2
 open Subgroup CFSG.Walter CFSG.BenderSuzuki.MatrixGroups
 
 namespace GenLocPsl2Gen
-
-theorem mem_zpowers_two {X : Type*} [Group X] {u a : X} (hu : orderOf u = 2) (ha : a ∈ zpowers u) :
-    a = 1 ∨ a = u := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
-  have h2 : (orderOf u : ℤ) = 2 := by rw [hu]; rfl
-  rw [← zpow_mod_orderOf, h2]
-  have : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases this with h | h
-  · rw [h]; exact Or.inl (zpow_zero u)
-  · rw [h]; exact Or.inr (zpow_one u)
 
 theorem centralizer_ne_of_center {X : Type*} [Group X] {u u' : X} (hu : orderOf u = 2)
     (hu' : orderOf u' = 2) (hne : u ≠ u')
@@ -36,7 +28,7 @@ theorem centralizer_ne_of_center {X : Type*} [Group X] {u u' : X} (hu : orderOf 
   have h3 : u' ∈ zpowers u := by
     rw [← hZ]
     exact ⟨_, h2, rfl⟩
-  rcases mem_zpowers_two hu h3 with h4 | h4
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hu h3 with h4 | h4
   · rw [h4, orderOf_one] at hu'
     omega
   · exact hne h4.symm

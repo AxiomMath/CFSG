@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B5P4Num
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,26 +12,6 @@ variable {W : Type} [CommGroup W]
 section Product
 
 variable {G₁ G₂ : Subgroup (MulAut W)}
-
-theorem exists_mul_of_mem_sup (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a) {x : MulAut W}
-    (hx : x ∈ G₁ ⊔ G₂) : ∃ a ∈ G₁, ∃ b ∈ G₂, a * b = x := by
-  let S : Subgroup (MulAut W) :=
-    { carrier := {x | ∃ a ∈ G₁, ∃ b ∈ G₂, a * b = x}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', G₁.mul_mem ha ha', b * b', G₂.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [hc a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      one_mem' := ⟨1, G₁.one_mem, 1, G₂.one_mem, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, G₁.inv_mem ha, b⁻¹, G₂.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact hc _ (G₁.inv_mem ha) _ (G₂.inv_mem hb) }
-  have hle : G₁ ⊔ G₂ ≤ S := sup_le (fun a ha => ⟨a, ha, 1, G₂.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, G₁.one_mem, b, hb, one_mul b⟩)
-  exact hle hx
 
 @[expose] def prj (G₁ G₂ K : Subgroup (MulAut W)) (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a) :
     Subgroup (MulAut W) where
@@ -99,7 +80,7 @@ theorem card_le_card_prj_mul (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a
     Nat.card K ≤ Nat.card (prj G₁ G₂ K hc) * Nat.card ↥(K ⊓ G₂) := by
   classical
   have hdec : ∀ k : ↥K, ∃ a ∈ G₁, ∃ b ∈ G₂, a * b = (k : MulAut W) := fun k =>
-    exists_mul_of_mem_sup hc (hK k.2)
+    f4g_mem_sup hc (hK k.2)
   choose a ha b hb hab using hdec
   have hrep : ∀ p : ↥(prj G₁ G₂ K hc), ∃ c ∈ G₂, (p : MulAut W) * c ∈ K := fun p => p.2.2
   choose c hc' hcK using hrep
@@ -133,7 +114,7 @@ theorem fixV_prj_inf (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a) {K : S
   constructor
   · rintro ⟨hy, hyY⟩
     refine ⟨fun k hk => ?_, hyY⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc (hK hk)
+    obtain ⟨a, ha, b, hb, rfl⟩ := f4g_mem_sup hc (hK hk)
     rw [MulAut.mul_apply, hY b hb y hyY]
     exact hy a ⟨ha, b, hb, hk⟩
   · rintro ⟨hy, hyY⟩
@@ -195,7 +176,7 @@ theorem exists_isFFStarMin_le_left {G G₁ G₂ : Subgroup (MulAut W)} (hJ : G =
     intro hbot
     apply hAG₂
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc (hAG hx)
+    obtain ⟨a, ha, b, hb, rfl⟩ := f4g_mem_sup hc (hAG hx)
     have haB : a ∈ B := ⟨ha, b, hb, hx⟩
     rw [hbot, Subgroup.mem_bot] at haB
     rw [haB, one_mul]

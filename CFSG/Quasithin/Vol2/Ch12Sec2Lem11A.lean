@@ -78,7 +78,7 @@ theorem perm3_sl_three :
   perm3_of_model Vol2Native.A312L.Seven.z8Equiv CertL32.isSylow_D KGBorelThree.z8_three_dvd
 
 theorem perm3_alt_eight : Perm3 ↥(alternatingGroup (Fin 8)) :=
-  perm3_of_model (MulEquiv.refl _) KGMinPar.a8_sylow KGBorelThree.a8_three_dvd
+  perm3_of_model (MulEquiv.refl _) CFSG.QuasithinUnique.L246C127.Even8.isSylow_D KGBorelThree.a8_three_dvd
 
 theorem perm3_gl_five :
     Perm3 (GL (Fin 5) (ZMod 2)) :=

@@ -35,16 +35,6 @@ theorem commute_ordThreeMinus {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool) (
   exact ((minusFrame n b c).commute_longRoot_longRoot_left hij hij s t (!t) a 1).mul_right
     ((minusFrame n b c).commute_longRoot_longRoot_right hij hij s t (!s) a (-1))
 
-theorem upper_mul_lower_pow_three [CharP K 2] :
-    (upperSL2 (1 : K) * lowerSL2 1) ^ 3 = 1 := by
-  have h2 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_mul]
-  change ((!![(1 : K), 1; 0, 1] * !![(1 : K), 0; 1, 1]) ^ 3) i j =
-    (1 : Matrix (Fin 2) (Fin 2) K) i j
-  fin_cases i <;> fin_cases j <;>
-    simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two, h2]
-
 theorem spinAction_ordThreeMinus_vec {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool) :
     spinAction (quadMinus n K b c) (ordThreeMinus hij s t) ((minusFrame n b c).vec i (!s)) =
       (minusFrame n b c).vec i (!s) - (minusFrame n b c).vec j (!t) := by

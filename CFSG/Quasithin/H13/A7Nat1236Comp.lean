@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native36
 public import CFSG.Quasithin.Background.A4Reduced
 public import CFSG.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -21,69 +24,6 @@ open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.Steinberg
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
   {ψ : V ≃* Multiplicative (evenWeight 7)}
-
-theorem not_isSolvable_alternating_six : ¬ Group.IsSolvable (alternatingGroup (Fin 6)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-    alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
-  rw [← IsSimpleGroup.comm_iff_isSolvable]
-  intro h
-  have h1 := h ⟨swap 0 1 * swap 1 2, by rw [mem_alternatingGroup]; decide⟩
-    ⟨swap 1 2 * swap 2 3, by rw [mem_alternatingGroup]; decide⟩
-  have h2 := congrArg Subtype.val h1
-  exact absurd h2 (by decide)
-
-omit [Finite G] in
-theorem mem_zpowers_of_orderOf_two {r x : G} (hr : orderOf r = 2) (hx : x ∈ zpowers r) :
-    x = 1 ∨ x = r := by
-  obtain ⟨k, rfl⟩ := hx
-  show r ^ k = 1 ∨ r ^ k = r
-  rw [← zpow_mod_orderOf, hr, Nat.cast_ofNat]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
-omit [Finite G] in
-theorem normalizer_zpowers_eq_centralizer' {r : G} (hr : orderOf r = 2) :
-    normalizer ((zpowers r : Subgroup G) : Set G) = centralizer ({r} : Set G) := by
-  have hr1 : r ≠ 1 := fun h => by simp [h] at hr
-  ext g
-  constructor
-  · intro hg
-    have h1 : g * r * g⁻¹ ∈ zpowers r := (mem_normalizer_iff.1 hg r).1 (mem_zpowers r)
-    rcases mem_zpowers_of_orderOf_two hr h1 with h1 | h1
-    · exfalso
-      apply hr1
-      calc r = g⁻¹ * (g * r * g⁻¹) * g := by group
-        _ = 1 := by rw [h1]; group
-    · rw [mem_centralizer_singleton_iff]
-      calc g * r = g * r * g⁻¹ * g := by group
-        _ = r * g := by rw [h1]
-  · intro hg
-    have hc : Commute g r := (mem_centralizer_singleton_iff.1 hg)
-    have hconj : ∀ k : ℤ, g * r ^ k * g⁻¹ = r ^ k := fun k => by
-      rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-    rw [mem_normalizer_iff]
-    intro x
-    constructor
-    · rintro ⟨k, rfl⟩
-      exact ⟨k, (hconj k).symm⟩
-    · rintro ⟨k, hk⟩
-      refine ⟨k, ?_⟩
-      have hk' : g * x * g⁻¹ = r ^ k := hk.symm
-      show r ^ k = x
-      calc r ^ k = g⁻¹ * (g * r ^ k * g⁻¹) * g := by group
-        _ = g⁻¹ * (g * x * g⁻¹) * g := by rw [hconj k, hk']
-        _ = x := by group
-
-omit [Finite G] in
-theorem isTwoLocal_centralizer' {r : G} (hr : orderOf r = 2) :
-    IsTwoLocal (centralizer ({r} : Set G)) := by
-  have hr1 : r ≠ 1 := fun h => by simp [h] at hr
-  refine ⟨zpowers r, ?_, ?_, (normalizer_zpowers_eq_centralizer' hr).symm⟩
-  · rwa [Ne, Subgroup.zpowers_eq_bot]
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr, pow_one])
 
 theorem not_case34_of_le {H K B : Subgroup G} (hI2 : InspSL2NoA6) (hK : K ∈ cComp H)
     (hBK : B ≤ K) {g : ↥B →* alternatingGroup (Fin 6)} (hgs : Function.Surjective g)
@@ -127,7 +67,7 @@ theorem not_case34_of_le {H K B : Subgroup G} (hI2 : InspSL2NoA6) (hK : K ∈ cC
   rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hs _ hNn with h | h
   · exact (Subgroup.map_eq_bot_iff _).1 h
   · exfalso
-    apply not_isSolvable_alternating_six
+    apply not_isSolvable_alt_six
     have hsurj : Function.Surjective ((g.comp N.subtype).codRestrict (N.map g)
         fun x => ⟨x, x.2, rfl⟩) := by
       rintro ⟨y, x, hx, rfl⟩
@@ -194,7 +134,7 @@ theorem A7Le_comp_six
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)) ?_
         (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, he2, pow_one]))
-      rw [normalizer_zpowers_eq_centralizer' he2]
+      rw [normalizer_zpowers_eq he2]
     intro hbot
     apply he1
     have := hle (mem_zpowers (e : G))
@@ -224,7 +164,7 @@ theorem A7Le_comp_six
   have hHchar : QuasithinUnique.CharTwo (hyp.Gv e) := by
     obtain ⟨Ts, hTs⟩ : ∃ Ts : Sylow 2 G, (Ts : Subgroup G) = T :=
       ⟨_, IsPGroup.toSylow_coe hyp.sylow.1 hyp.sylow.2⟩
-    exact hyp.qtke.2.1 _ (isTwoLocal_centralizer' he2) ⟨Ts, hTs ▸ hTe⟩
+    exact hyp.qtke.2.1 _ (LocalAnalysis.GLTheoremA.Timm.isTwoLocal_centralizer he2) ⟨Ts, hTs ▸ hTe⟩
   have hKchar : QuasithinUnique.CharTwo K := A4.charTwo_of_subnormal (subnormal_of_mem_cComp hK)
     hHchar
   have hLeK' : hyp.Lv e = K := by

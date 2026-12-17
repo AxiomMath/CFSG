@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Def
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Grp
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,7 +56,7 @@ theorem RankOneSyl.trans [Finite Y] (hR : RankOneSyl X S q) {g₁ g₂ : Y} (hg�
     have h3 : g₁⁻¹ * t * g₁ ∈ Subgroup.normalizer (S : Set Y) := by
       have : (g₁⁻¹ * (s : Y)⁻¹) * (s' * g₁) = g₁⁻¹ * t * g₁ := by simp [ht, mul_assoc]
       simpa [Subgroup.coe_mul, Subgroup.coe_inv, mul_assoc, this] using h2
-    obtain ⟨k, hk⟩ := exists_two_pow_eq_one_of_mem_cs5 hR.isPGroup htS
+    obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem hR.isPGroup htS
     have h4 : g₁⁻¹ * t * g₁ ∈ S :=
       hR.mem_of_two_elt (X.mul_mem (X.mul_mem (X.inv_mem hg₁) (hSX htS)) hg₁) h3
         ⟨k, pow_two_pow_conj_cs5 g₁ t hk⟩
@@ -161,7 +162,7 @@ theorem RankOneSyl.fpf [Finite Y] (hR : RankOneSyl X S q) {g : Y} (hg : g ∈ X)
     have := hR.three_le
     omega
   by_contra hs1
-  obtain ⟨k, hk⟩ := exists_two_pow_eq_one_of_mem_cs5 hR.isPGroup hs
+  obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem hR.isPGroup hs
   classical
   have hex : ∃ m : ℕ, s ^ 2 ^ m = 1 := ⟨k, hk⟩
   have hm : s ^ 2 ^ (Nat.find hex) = 1 := Nat.find_spec hex
@@ -247,7 +248,7 @@ theorem RankOneSyl.rigidity [Finite Y] [X.Normal] (hR : RankOneSyl X S q)
           have e : s⁻¹ * d * s * d⁻¹ = s⁻¹ * (d * s * d⁻¹) := by group
           rw [e]
           exact S.mul_mem (S.inv_mem hs) ((Subgroup.mem_normalizer_iff.mp hdN s).mp hs)
-        obtain ⟨k, hk⟩ := exists_two_pow_eq_one_of_mem_cs5 hR.isPGroup h5
+        obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem hR.isPGroup h5
         have h6 := hR.eq_one_of_two_elt_twoPtStab hg hgN h4 ⟨k, hk⟩
         have h7 : d * s = s * d := by
           have : s⁻¹ * d * s = d := by

@@ -12,19 +12,18 @@ public import Certificates.Certificate1021
 public import Certificates.Certificate1022
 public import Certificates.Certificate10091
 public import Certificates.Certificate10092
-public import Certificates.Certificate9013
 public import Certificates.Certificate10088
 public import Certificates.Certificate10089
 public meta import CFSG.Sporadic.Th.Max3.Relations
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.KernelAut
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -78,19 +77,10 @@ theorem isRows_fQ
   · exact (isRows_q 3).mul (isRows_q 6)
   · exact (isRows_q 3).mul (isRows_q 4)
 
-private theorem native_symplectic_facts :
-    (∀ i : Fin 4, eqRows (mulRows (rowsEQ i) (rowsEQ i)) idRows = true) ∧
-    (∀ i j : Fin 4, eqRows (mulRows (rowsEQ i) (rowsEQ j)) (mulRows (rowsEQ j) (rowsEQ i)) = true) ∧
-    (∀ i : Fin 4, eqRows (mulRows (rowsFQ i) (rowsEQ i))
-      (mulRows (mulRows (rowsEQ i) rowsZ) (rowsFQ i)) = true) ∧
-    (∀ i j : Fin 4, i ≠ j →
-      eqRows (mulRows (rowsFQ j) (rowsEQ i)) (mulRows (rowsEQ i) (rowsFQ j)) = true) := by
-  exact Certificates.certificate9014
-
 theorem symplectic_facts :
     (∀ i, eQ i * eQ i = 1) ∧ (∀ i j, eQ i * eQ j = eQ j * eQ i) ∧
       (∀ i, fQ i * eQ i * (fQ i)⁻¹ = eQ i * z) ∧ (∀ i j, i ≠ j → fQ j * eQ i = eQ i * fQ j) := by
-  obtain ⟨h1, h2, h3, h4⟩ := native_symplectic_facts
+  obtain ⟨h1, h2, h3, h4⟩ := Certificates.certificate9014
   refine ⟨fun i => ((isRows_eQ i).mul (isRows_eQ i)).eq_of_eqRows IsRows.one (h1 i),
     fun i j => ((isRows_eQ i).mul (isRows_eQ j)).eq_of_eqRows
       ((isRows_eQ j).mul (isRows_eQ i)) (h2 i j), fun i => ?_,
@@ -135,14 +125,14 @@ theorem inf_M_eq_bot
     have hgM : g ∈ M := Q_le_M hg
     have hcA : b * g * b⁻¹ * g⁻¹ ∈ A := by
       have h1 : g * b⁻¹ * g⁻¹ ∈ A :=
-        CFSG.OddInversion.conj_mem_of_mem_normalizer (hAN g hgM) (A.inv_mem hbA)
+        uq_conj_mem (hAN g hgM) (A.inv_mem hbA)
       have := A.mul_mem hbA h1
       rwa [show b * (g * b⁻¹ * g⁻¹) = b * g * b⁻¹ * g⁻¹ by group] at this
     have hcM : b * g * b⁻¹ * g⁻¹ ∈ M :=
       M.mul_mem (M.mul_mem (M.mul_mem hbM hgM) (M.inv_mem hbM)) (M.inv_mem hgM)
     have hcQ : b * g * b⁻¹ * g⁻¹ ∈ Q := by
       have h1 : b * g * b⁻¹ ∈ Q :=
-        CFSG.OddInversion.conj_mem_of_mem_normalizer (M_le_normalizer_Q hbM) hg
+        uq_conj_mem (M_le_normalizer_Q hbM) hg
       exact Q.mul_mem h1 (Q.inv_mem hg)
     have hc1 : b * g * b⁻¹ * g⁻¹ = 1 := by
       have hodd : Odd (orderOf (b * g * b⁻¹ * g⁻¹)) := by
@@ -248,7 +238,7 @@ theorem eq_M_of_isolated
   have hinv : ∀ u ∈ A, a * u * a⁻¹ = u⁻¹ := by
     have haN := hAF a haF
     let φ : A →* A := MonoidHom.mk' (fun u => ⟨a * u * a⁻¹,
-        CFSG.OddInversion.conj_mem_of_mem_normalizer haN u.2⟩) (fun u v => by
+        uq_conj_mem haN u.2⟩) (fun u v => by
       apply Subtype.ext
       simp only [Subgroup.coe_mul]
       group)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGA11NbrDefs
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -8,90 +9,30 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.StandardType CFSG.StandardType.A8Coord Ma
 
 namespace CFSG.StandardType.A11
 
-private theorem a11b8_fPow_add {G : Type} [Group G] (f : Fin 4 → G)
-    (hcomm : ∀ i j, f i * f j = f j * f i) (hord : ∀ i, orderOf (f i) = 7)
-    (v w : Fin 4 → ZMod 7) : fPow f (v + w) = fPow f v * fPow f w := by
-  let H : Subgroup G := Subgroup.closure (Set.range f)
-  have hpair : (Set.range f).Pairwise Commute := by
-    intro a ha b hb _
-    obtain ⟨i, rfl⟩ := ha
-    obtain ⟨j, rfl⟩ := hb
-    exact hcomm i j
-  have : IsMulCommutative H := Subgroup.isMulCommutative_closure hpair
-  let : CommGroup H := IsMulCommutative.instCommGroup
-  let fH : Fin 4 → H := fun i => ⟨f i, Subgroup.subset_closure ⟨i, rfl⟩⟩
-  have hordH : ∀ i, orderOf (fH i) = 7 := by
-    intro i
-    have h := Subgroup.orderOf_mk (H := H) (f i) (Subgroup.subset_closure ⟨i, rfl⟩)
-    simp [fH, hord i]
-  have hper : ∀ i, fH i ^ ((v + w) i).val = fH i ^ (v i).val * fH i ^ (w i).val := by
-    intro i
-    have hval := ZMod.val_add (v i) (w i)
-    have hmod : fH i ^ (v i + w i).val = fH i ^ ((v i).val + (w i).val) := by
-      have h := pow_mod_orderOf (fH i) ((v i).val + (w i).val)
-      rw [hordH i] at h
-      rwa [← hval] at h
-    change fH i ^ (v i + w i).val = fH i ^ (v i).val * fH i ^ (w i).val
-    rw [hmod, pow_add]
-  have keyprod : (∏ i, fH i ^ ((v + w) i).val) =
-      (∏ i, fH i ^ (v i).val) * (∏ i, fH i ^ (w i).val) := by
-    calc (∏ i, fH i ^ ((v + w) i).val)
-        = ∏ i, (fH i ^ (v i).val * fH i ^ (w i).val) :=
-          Finset.prod_congr rfl (fun i _ => hper i)
-      _ = (∏ i, fH i ^ (v i).val) * (∏ i, fH i ^ (w i).val) := Finset.prod_mul_distrib
-  have key : fPow fH (v + w) = fPow fH v * fPow fH w := by
-    simpa only [fPow, Fin.prod_univ_four] using keyprod
-  simpa [fPow, fH] using congrArg Subtype.val key
-
-private theorem a11b8_fPow_zero {G : Type} [Group G] (f : Fin 4 → G) :
-    fPow f (0 : Fin 4 → ZMod 7) = 1 := by
-  simp [fPow]
-
-private theorem a11b8_val_one : (1 : ZMod 7).val = 1 := by decide
-
-private theorem a11b8_fPow_single {G : Type} [Group G] (f : Fin 4 → G) (i : Fin 4) :
-    fPow f (Pi.single i (1 : ZMod 7)) = f i := by
-  fin_cases i <;> simp [fPow, Pi.single_eq_same, Pi.single_eq_of_ne, a11b8_val_one]
-
 private theorem a11b8_fPow_neg {G : Type} [Group G] (f : Fin 4 → G)
     (hcomm : ∀ i j, f i * f j = f j * f i) (hord : ∀ i, orderOf (f i) = 7)
     (v : Fin 4 → ZMod 7) : fPow f (-v) = (fPow f v)⁻¹ := by
   have h1 : fPow f (-v) * fPow f v = 1 := by
-    rw [← a11b8_fPow_add f hcomm hord (-v) v]
+    rw [← a11nl_fPow_add f hcomm hord (-v) v]
     rw [_root_.neg_add_cancel]
-    exact a11b8_fPow_zero f
+    exact a11br_fpow_zero f
   exact eq_inv_of_mul_eq_one_left h1
-
-private theorem a11b8_fPow_mem {G : Type} [Group G] (f : Fin 4 → G)
-    (v : Fin 4 → ZMod 7) : fPow f v ∈ Subgroup.closure (Set.range f) := by
-  have h0 : f 0 ∈ Subgroup.closure (Set.range f) := Subgroup.subset_closure ⟨0, rfl⟩
-  have h1 : f 1 ∈ Subgroup.closure (Set.range f) := Subgroup.subset_closure ⟨1, rfl⟩
-  have h2 : f 2 ∈ Subgroup.closure (Set.range f) := Subgroup.subset_closure ⟨2, rfl⟩
-  have h3 : f 3 ∈ Subgroup.closure (Set.range f) := Subgroup.subset_closure ⟨3, rfl⟩
-  have p0 := Subgroup.pow_mem (Subgroup.closure (Set.range f)) h0 (v 0).val
-  have p1 := Subgroup.pow_mem (Subgroup.closure (Set.range f)) h1 (v 1).val
-  have p2 := Subgroup.pow_mem (Subgroup.closure (Set.range f)) h2 (v 2).val
-  have p3 := Subgroup.pow_mem (Subgroup.closure (Set.range f)) h3 (v 3).val
-  simp only [fPow]
-  exact Subgroup.mul_mem (Subgroup.closure (Set.range f))
-    (Subgroup.mul_mem (Subgroup.closure (Set.range f))
-      (Subgroup.mul_mem (Subgroup.closure (Set.range f)) p0 p1) p2) p3
 
 private theorem a11b8_fPow_range {G : Type} [Group G] (f : Fin 4 → G)
     (hcomm : ∀ i j, f i * f j = f j * f i) (hord : ∀ i, orderOf (f i) = 7) :
     Set.range (fPow f) = (Subgroup.closure (Set.range f) : Set G) := by
   let R : Subgroup G :=
     { carrier := Set.range (fPow f)
-      one_mem' := ⟨0, a11b8_fPow_zero f⟩
-      mul_mem' := by rintro _ _ ⟨v, rfl⟩ ⟨w, rfl⟩; exact ⟨v + w, a11b8_fPow_add f hcomm hord v w⟩
+      one_mem' := ⟨0, a11br_fpow_zero f⟩
+      mul_mem' := by rintro _ _ ⟨v, rfl⟩ ⟨w, rfl⟩; exact ⟨v + w, a11nl_fPow_add f hcomm hord v w⟩
       inv_mem' := by rintro _ ⟨v, rfl⟩; exact ⟨-v, a11b8_fPow_neg f hcomm hord v⟩ }
   refine Set.Subset.antisymm ?_ ?_
   · rintro _ ⟨v, rfl⟩
-    exact a11b8_fPow_mem f v
+    exact a11nl_fPow_mem f v
   · intro x hx
     exact (Subgroup.closure_le R).2 (fun y hy => by
       obtain ⟨i, rfl⟩ := hy
-      exact ⟨Pi.single i (1 : ZMod 7), a11b8_fPow_single f i⟩) hx
+      exact ⟨Pi.single i (1 : ZMod 7), a11br_fpow_single f i⟩) hx
 
 private theorem a11b8_fPow_injective {G : Type} [Group G] [Finite G] (f : Fin 4 → G)
     (hcomm : ∀ i j, f i * f j = f j * f i) (hord : ∀ i, orderOf (f i) = 7)

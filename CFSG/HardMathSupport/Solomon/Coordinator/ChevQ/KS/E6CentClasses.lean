@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6CentData
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6CentFin
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.TwE6UniqFacts
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.TwE6InnerCompStd
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -119,7 +120,7 @@ theorem exists_frames_a0 {ω : Lˣ}
   have h6 : (componentRoots (rootCharHom (a0 ω)) i).ncard = 6 := by
     rw [he i]
     exact ncard_classRoots _
-  exact (kac_facts TwE6InnerAbs.natCast_three_ne_zero_of_charTwo hap).frame i h6
+  exact (kac_facts ggTw_cast_three_ne_zero hap).frame i h6
 
 end Classes
 

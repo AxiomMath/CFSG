@@ -3,6 +3,12 @@ module
 public import CFSG.Goldschmidt.Steps.Red2Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightTypes
 public import CFSG.Holt.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,22 +21,11 @@ section Embedding
 
 variable {X : Type*} [Group X]
 
-private theorem orderOf_conj_eq (g x : X) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (orderOf_eq_of_isConj (isConj_iff.mpr ⟨g, rfl⟩)).symm
-
-private theorem mem_map_conj_inv_iff {M : Subgroup X} {g t : X} :
-    t ∈ M.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * t * g⁻¹ ∈ M := by
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hm
-  · intro h
-    exact ⟨g * t * g⁻¹, h, by simp [mul_assoc]⟩
-
 theorem mem_of_conj_mem_of_fusionStronglyEmbedded {B : Subgroup X}
     (hB : fusionStronglyEmbedded B) {s y : X} (hs : s ∈ B) (hys : y * s * y⁻¹ ∈ B)
     (hs2 : orderOf s = 2) : y ∈ B := by
   by_contra hy
-  have hmem : s ∈ B ⊓ B.map (MulAut.conj y⁻¹).toMonoidHom := ⟨hs, mem_map_conj_inv_iff.mpr hys⟩
+  have hmem : s ∈ B ⊓ B.map (MulAut.conj y⁻¹).toMonoidHom := ⟨hs, mem_conjMap.mpr hys⟩
   have hdvd := orderOf_dvd_natCard (⟨s, hmem⟩ : ↥(B ⊓ B.map (MulAut.conj y⁻¹).toMonoidHom))
   rw [Subgroup.orderOf_mk, hs2] at hdvd
   exact (Nat.not_even_iff_odd.mpr (hB.2.2 y hy)) (even_iff_two_dvd.mpr hdvd)
@@ -41,10 +36,10 @@ theorem exists_inv_mul_mul_mem_sylow {P : Sylow 2 X} {H : Subgroup X}
     (hPH : (P : Subgroup X) ≤ H) {t : X} (htH : t ∈ H) (ht : orderOf t = 2) :
     ∃ h ∈ H, h⁻¹ * t * h ∈ (P : Subgroup X) := by
   have ht' : IsPGroup 2 (Subgroup.zpowers (⟨t, htH⟩ : H)) :=
-    isPGroup_zpowers_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, ht])
+    isPGroup_zpowers_of_orderOf_two (by rw [Subgroup.orderOf_mk, ht])
   obtain ⟨Q, hQ⟩ := ht'.exists_le_sylow
   obtain ⟨h, rfl⟩ := exists_smul_eq H (P.subtype hPH) Q
-  have hmem := mem_smul_sylow_iff.mp (hQ (Subgroup.mem_zpowers _))
+  have hmem := Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff.mp (hQ (Subgroup.mem_zpowers _))
   rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf] at hmem
   exact ⟨h, h.2, by simpa using hmem⟩
 
@@ -59,13 +54,13 @@ theorem fusionStronglyEmbedded_of_le {B H : Subgroup X} (hBH : B ≤ H)
   set t : X := (t' : X)
   have ht : orderOf t = 2 := (Subgroup.orderOf_coe t').trans ht'
   have htH : t ∈ H := (Subgroup.mem_inf.mp t'.2).1
-  have htg : g * t * g⁻¹ ∈ H := mem_map_conj_inv_iff.mp (Subgroup.mem_inf.mp t'.2).2
+  have htg : g * t * g⁻¹ ∈ H := mem_conjMap.mp (Subgroup.mem_inf.mp t'.2).2
   obtain ⟨h₁, hh₁, hs₁⟩ := exists_inv_mul_mul_mem_sylow (hPB.trans hBH) htH ht
   obtain ⟨h₂, hh₂, hs₂⟩ := exists_inv_mul_mul_mem_sylow (hPB.trans hBH) htg
-    ((orderOf_conj_eq g t).trans ht)
+    ((Monster.GMS.orderOf_conj_aux g t).trans ht)
   have hy : h₂⁻¹ * g * h₁ ∈ B := by
     refine mem_of_conj_mem_of_fusionStronglyEmbedded hB (hPB hs₁) ?_
-      (by simpa using (orderOf_conj_eq h₁⁻¹ t).trans ht)
+      (by simpa using (Monster.GMS.orderOf_conj_aux h₁⁻¹ t).trans ht)
     have e : h₂⁻¹ * g * h₁ * (h₁⁻¹ * t * h₁) * (h₂⁻¹ * g * h₁)⁻¹ =
         h₂⁻¹ * (g * t * g⁻¹) * h₂ := by group
     rw [e]
@@ -81,31 +76,12 @@ section Simple
 
 variable {X : Type*} [Group X] [IsSimpleGroup X]
 
-theorem center_eq_bot_of_isSimpleGroup (hnonab : ∃ a b : X, a * b ≠ b * a) :
-    Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact absurd ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a) hab
-
-theorem isQuasisimple_of_isSimpleGroup (hnonab : ∃ a b : X, a * b ≠ b * a) :
-    CFSG.Open.IsQuasisimple X := by
-  refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isSimpleGroup hnonab)).trans
-    QuotientGroup.quotientBot).isSimpleGroup⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact absurd (commutatorElement_eq_one_iff_mul_comm.mp h1) hab
-  · exact h
-
 theorem isComponentOf_top (hnonab : ∃ a b : X, a * b ≠ b * a) :
     CFSG.Open.IsComponentOf (⊤ : Subgroup X) ⊤ := by
   have : IsSimpleGroup (⊤ : Subgroup X) :=
     (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X).isSimpleGroup
   obtain ⟨a, b, hab⟩ := hnonab
-  exact ⟨le_rfl, CFSG.Open.IsSubnormal.refl ⊤, isQuasisimple_of_isSimpleGroup
+  exact ⟨le_rfl, CFSG.Open.IsSubnormal.refl ⊤, HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple
     ⟨⟨a, trivial⟩, ⟨b, trivial⟩, fun h => hab (congrArg Subtype.val h)⟩⟩
 
 theorem normalClosure_eq_top {A : Subgroup X} (hA : A ≠ ⊥) :
@@ -131,9 +107,9 @@ theorem goldschmidtSimpleType_of_top {X : Type} [Group X] [IsSimpleGroup X]
   have : IsSimpleGroup (⊤ : Subgroup X) :=
     (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X).isSimpleGroup
   obtain ⟨a, b, hab⟩ := hnonab
-  have hZ : Subgroup.center ↥(⊤ : Subgroup X) = ⊥ := center_eq_bot_of_isSimpleGroup
+  have hZ : Subgroup.center ↥(⊤ : Subgroup X) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
     ⟨⟨a, trivial⟩, ⟨b, trivial⟩, fun h => hab (congrArg Subtype.val h)⟩
-  exact Goldschmidt.Red2.goldschmidtSimpleType_of_mulEquiv
+  exact ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv
     ((((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans
       Subgroup.topEquiv).symm) h
 
@@ -150,7 +126,7 @@ theorem fusionIsBenderGroup_or_card_dvd {L : Type} [Group L] (h : goldschmidtSim
   · exact Or.inl (Or.inr (Or.inl ⟨f, hf, e⟩))
   · right
     obtain ⟨k, hk, hkeq⟩ :=
-      ComponentClassification.AschbacherTheorem3.FourEight.psl2_card_two_part h8
+      psl2_card_two_part h8
     refine ⟨k, hk, ?_⟩
     have hp2 : p ≠ 2 := by
       rintro rfl

@@ -4,6 +4,7 @@ module
 public import Certificates.Data.Kernel.ONanB2K
 public import CFSG.Certificates.Kernel.ONanCMKSound
 public import CFSG.LocalAnalysis.OddStandard.ONanB2Facts
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -160,7 +161,7 @@ theorem orbKey_eq (H : Hyp) {rs : List (List ℕ)} {ps : List (ℕ × ℕ)}
   refine List.foldl_ext _ _ _ fun acc cp hcp => ?_
   have hp := hps cp hcp
   have hu : ∀ c ∈ w ++ rs.getD cp.1 [] ++ invWord w, c < 12 :=
-    lt12_append (lt12_append hw (lt12_getD hrs cp.1)) (invWord_lt hw)
+    msg_lt_app (msg_lt_app hw (lt12_getD hrs cp.1)) (invWord_lt hw)
   have e : (⟨cp.2 % 480, Nat.mod_lt _ (by norm_num)⟩ : Fin 480) = ⟨cp.2, hp⟩ :=
     Fin.ext (Nat.mod_eq_of_lt hp)
   rw [ptK_eq H.letters hu hp, wordPerm_append, wordPerm_append, wordPerm_inv hl hw, e]
@@ -264,7 +265,7 @@ theorem lt12_csWords : ∀ w ∈ csWords, ∀ c ∈ w, c < 12 := by
   intro w hw
   simp only [csWords, List.mem_flatMap, List.mem_map] at hw
   obtain ⟨i, -, j, -, k, -, l, -, rfl⟩ := hw
-  exact lt12_append (lt12_append (lt12_rW i j) (lt12_wpow lt12_yW k)) (lt12_wpow lt12_fW l)
+  exact msg_lt_app (msg_lt_app (lt12_rW i j) (lt12_wpow lt12_yW k)) (lt12_wpow lt12_fW l)
 
 theorem wordPerm_conj (h : cmLettersOK = true) {s r : List ℕ} (hs : ∀ c ∈ s, c < 12) :
     wordPerm (s ++ r ++ invWord s) = wordPerm s * wordPerm r * (wordPerm s)⁻¹ := by
@@ -335,13 +336,13 @@ theorem b2Facts_of (H : Hyp) (K : Checks) : B2Facts := by
       t_quot := fun w hw l hl' hsq => ?_
       yP_four := ?_
       yP_sq_ne := ?_ }
-  · have e := eqB_eq H (lt12_append (lt12_gen i i.2) lt12_fW)
-      (lt12_append lt12_fW (lt12_gen i i.2)) (hf i i.2)
+  · have e := eqB_eq H (msg_lt_app (lt12_gen i i.2) lt12_fW)
+      (msg_lt_app lt12_fW (lt12_gen i i.2)) (hf i i.2)
     rwa [wordPerm_append, wordPerm_append, hgen] at e
-  · have e := eqB_eq H (lt12_append lt12_zW lt12_zW) lt12_fW hz2
+  · have e := eqB_eq H (msg_lt_app lt12_zW lt12_zW) lt12_fW hz2
     rwa [wordPerm_append] at e
   · have hw : ∀ c ∈ [2 * i.val] ++ zW ++ [2 * i.val + 1], c < 12 :=
-      lt12_append (lt12_append (lt12_gen i i.2) lt12_zW) (lt12_genInv i i.2)
+      msg_lt_app (msg_lt_app (lt12_gen i i.2) lt12_zW) (lt12_genInv i i.2)
     have e : wordPerm ([2 * i.val] ++ zW ++ [2 * i.val + 1]) =
         genPerm i * zP * (genPerm i)⁻¹ := by
       rw [wordPerm_append, wordPerm_append, (wordPerm_genCode hl i).1, (wordPerm_genCode hl i).2]
@@ -357,18 +358,18 @@ theorem b2Facts_of (H : Hyp) (K : Checks) : B2Facts := by
     rwa [wordPerm_wpow, wordPerm_nil] at e
   · have e := eqB_eq H (lt12_wpow lt12_r2W 3) lt12_nil hr2
     rwa [wordPerm_wpow, wordPerm_nil] at e
-  · have e := eqB_eq H (lt12_append lt12_r1W lt12_r2W) (lt12_append lt12_r2W lt12_r1W) hrc
+  · have e := eqB_eq H (msg_lt_app lt12_r1W lt12_r2W) (msg_lt_app lt12_r2W lt12_r1W) hrc
     rwa [wordPerm_append, wordPerm_append] at e
   · have hn := allNeB_sound H rWords lt12_rWords hnd
     have ew : wordPerm (rW i j) = wordPerm (rW i' j') := by rw [wordPerm_rW, wordPerm_rW, he]
     exact rW_inj hi hj hi' hj'
       (List.inj_on_of_nodup_map hn (mem_rWords hi hj) (mem_rWords hi' hj') ew)
-  · have e := eqB_eq H (lt12_append (lt12_append lt12_yW lt12_r1W) (invWord_lt lt12_yW))
+  · have e := eqB_eq H (msg_lt_app (msg_lt_app lt12_yW lt12_r1W) (invWord_lt lt12_yW))
       (lt12_rW 0 2) hy1
     rw [ey, wordPerm_rW] at e
     change yP * wordPerm r1W * yP⁻¹ = r2P ^ 2
     simpa using e
-  · have e := eqB_eq H (lt12_append (lt12_append lt12_yW lt12_r2W) (invWord_lt lt12_yW))
+  · have e := eqB_eq H (msg_lt_app (msg_lt_app lt12_yW lt12_r2W) (invWord_lt lt12_yW))
       (lt12_rW 1 0) hy2
     rw [ey, wordPerm_rW] at e
     change yP * wordPerm r2W * yP⁻¹ = r1P
@@ -378,30 +379,30 @@ theorem b2Facts_of (H : Hyp) (K : Checks) : B2Facts := by
     rcases hirr i hi j hj with h0 | ⟨⟨h1, h2⟩, h3⟩
     · exact absurd h0 hne
     have hw : ∀ c ∈ yW ++ rW i j ++ invWord yW, c < 12 :=
-      lt12_append (lt12_append lt12_yW (lt12_rW i j)) (invWord_lt lt12_yW)
+      msg_lt_app (msg_lt_app lt12_yW (lt12_rW i j)) (invWord_lt lt12_yW)
     have e : wordPerm (yW ++ rW i j ++ invWord yW) = yP * (r1P ^ i * r2P ^ j) * yP⁻¹ := by
       rw [ey, wordPerm_rW]
     refine ⟨fun he => ?_, fun he => ?_, fun he => ?_⟩
     · exact eqB_ne H hw lt12_nil h1 (by rw [e, he, wordPerm_nil])
     · exact eqB_ne H hw (lt12_rW i j) h2 (by rw [e, he, wordPerm_rW])
-    · exact eqB_ne H hw (lt12_append (lt12_rW i j) (lt12_rW i j)) h3
+    · exact eqB_ne H hw (msg_lt_app (lt12_rW i j) (lt12_rW i j)) h3
         (by rw [e, he, wordPerm_append, wordPerm_rW])
-  · have e := eqB_eq H (lt12_append lt12_zW lt12_r1W) (lt12_append lt12_r1W lt12_zW) hzr1
+  · have e := eqB_eq H (msg_lt_app lt12_zW lt12_r1W) (msg_lt_app lt12_r1W lt12_zW) hzr1
     rwa [wordPerm_append, wordPerm_append] at e
-  · have e := eqB_eq H (lt12_append lt12_zW lt12_r2W) (lt12_append lt12_r2W lt12_zW) hzr2
+  · have e := eqB_eq H (msg_lt_app lt12_zW lt12_r2W) (msg_lt_app lt12_r2W lt12_zW) hzr2
     rwa [wordPerm_append, wordPerm_append] at e
-  · have e := eqB_eq H (lt12_append lt12_dW lt12_r1W) (lt12_append lt12_r1W lt12_dW) hdr1
+  · have e := eqB_eq H (msg_lt_app lt12_dW lt12_r1W) (msg_lt_app lt12_r1W lt12_dW) hdr1
     rwa [wordPerm_append, wordPerm_append] at e
-  · have e := eqB_eq H (lt12_append lt12_dW lt12_r2W) (lt12_append lt12_r2W lt12_dW) hdr2
+  · have e := eqB_eq H (msg_lt_app lt12_dW lt12_r2W) (msg_lt_app lt12_r2W lt12_dW) hdr2
     rwa [wordPerm_append, wordPerm_append] at e
   · have e := eqB_eq H (lt12_wpow lt12_zW 4) lt12_nil hz4
     rwa [wordPerm_wpow, wordPerm_nil] at e
   · intro he
-    exact eqB_ne H (lt12_append lt12_zW lt12_zW) lt12_nil hz2'
+    exact eqB_ne H (msg_lt_app lt12_zW lt12_zW) lt12_nil hz2'
       (by rw [wordPerm_append, wordPerm_nil]; exact he)
-  · have e := eqB_eq H (lt12_append lt12_dW lt12_dW) lt12_nil hd2
+  · have e := eqB_eq H (msg_lt_app lt12_dW lt12_dW) lt12_nil hd2
     rwa [wordPerm_append, wordPerm_nil] at e
-  · have e := eqB_eq H (lt12_append (lt12_append lt12_dW lt12_zW) lt12_dW) (invWord_lt lt12_zW) hdz
+  · have e := eqB_eq H (msg_lt_app (msg_lt_app lt12_dW lt12_zW) lt12_dW) (invWord_lt lt12_zW) hdz
     rwa [wordPerm_append, wordPerm_append, wordPerm_inv hl lt12_zW] at e
   · exact fun he => eqB_ne H lt12_dW (lt12_wpow lt12_zW k) (Bool.of_not_eq_true (hdk k hk))
       (by rw [wordPerm_wpow]; exact he)
@@ -415,7 +416,7 @@ theorem b2Facts_of (H : Hyp) (K : Checks) : B2Facts := by
     rw [List.any_eq_true] at hcl'
     obtain ⟨l'', hl'', he⟩ := hcl'
     refine ⟨l'', hl'', ?_⟩
-    have e := eqB_eq H (lt12_append (lt12_tWord l) (lt12_tGens' s hs')) (lt12_tWord l'') he
+    have e := eqB_eq H (msg_lt_app (lt12_tWord l) (lt12_tGens' s hs')) (lt12_tWord l'') he
     rwa [wordPerm_append] at e
   · have hr12 : ∀ c ∈ r, c < 12 := by
       simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr'
@@ -425,9 +426,9 @@ theorem b2Facts_of (H : Hyp) (K : Checks) : B2Facts := by
     have hs12 := lt12_tGens' s hs'
     have hc' := hnorm s hs' r hr'
     obtain ⟨i, j, hi, hj, e1⟩ :=
-      exists_rW_of_any H (lt12_append (lt12_append hs12 hr12) (invWord_lt hs12)) hc'.1
+      exists_rW_of_any H (msg_lt_app (msg_lt_app hs12 hr12) (invWord_lt hs12)) hc'.1
     obtain ⟨i', j', hi', hj', e2⟩ :=
-      exists_rW_of_any H (lt12_append (lt12_append (invWord_lt hs12) hr12) hs12) hc'.2
+      exists_rW_of_any H (msg_lt_app (msg_lt_app (invWord_lt hs12) hr12) hs12) hc'.2
     rw [wordPerm_conj hl hs12] at e1
     rw [wordPerm_conj' hl hs12] at e2
     exact ⟨⟨i, j, hi, hj, e1⟩, ⟨i', j', hi', hj', e2⟩⟩
@@ -436,9 +437,9 @@ theorem b2Facts_of (H : Hyp) (K : Checks) : B2Facts := by
     · exfalso
       rw [Bool.and_eq_false_iff] at h1
       rcases h1 with h1 | h1
-      · exact eqB_ne H (lt12_append hT lt12_zW) (lt12_append lt12_zW hT) h1
+      · exact eqB_ne H (msg_lt_app hT lt12_zW) (msg_lt_app lt12_zW hT) h1
           (by rw [wordPerm_append, wordPerm_append]; exact hz)
-      · exact eqB_ne H (lt12_append hT lt12_dW) (lt12_append lt12_dW hT) h1
+      · exact eqB_ne H (msg_lt_app hT lt12_dW) (msg_lt_app lt12_dW hT) h1
           (by rw [wordPerm_append, wordPerm_append]; exact hd)
     · rw [List.any_eq_true] at h1
       obtain ⟨v, hv, he⟩ := h1
@@ -452,14 +453,14 @@ theorem b2Facts_of (H : Hyp) (K : Checks) : B2Facts := by
       simp only [List.mem_cons, List.mem_nil_iff, or_false] at hw
       rcases hw with rfl | rfl
       · exact lt12_yW
-      · exact lt12_append lt12_yW lt12_fW
+      · exact msg_lt_app lt12_yW lt12_fW
     have hT := lt12_tWord l
     obtain ⟨m, hm, hsq⟩ := hsq
     rcases hq w hw l hl' with h1 | h1
     · exfalso
       rw [List.any_eq_false] at h1
       refine h1 (wpow w m) (List.mem_map_of_mem (List.mem_range.2 hm)) ?_
-      rw [eqB_iff H (lt12_append hT hT) (lt12_wpow hw12 m), wordPerm_append, wordPerm_wpow]
+      rw [eqB_iff H (msg_lt_app hT hT) (lt12_wpow hw12 m), wordPerm_append, wordPerm_wpow]
       exact hsq
     · rw [List.any_eq_true] at h1
       obtain ⟨v, hv, he⟩ := h1
@@ -471,7 +472,7 @@ theorem b2Facts_of (H : Hyp) (K : Checks) : B2Facts := by
   · have e := eqB_eq H (lt12_wpow lt12_yW 4) lt12_nil hy4
     rwa [wordPerm_wpow, wordPerm_nil] at e
   · intro he
-    exact eqB_ne H (lt12_append lt12_yW lt12_yW) lt12_nil hy2'
+    exact eqB_ne H (msg_lt_app lt12_yW lt12_yW) lt12_nil hy2'
       (by rw [wordPerm_append, wordPerm_nil]; exact he)
 
 theorem comm_of_gens {x : Equiv.Perm (Fin 480)} (hx : ∀ i : Fin 6, genPerm i * x = x * genPerm i)
@@ -499,12 +500,12 @@ theorem b2Chain_of (H : Hyp) (K : Checks) : B2Chain := by
   have hyz : yP * zP = zP * yP := by
     have hy := K.y
     simp only [yK, Bool.and_eq_true] at hy
-    have e := eqB_eq H (lt12_append lt12_yW lt12_zW) (lt12_append lt12_zW lt12_yW) hy.1.2
+    have e := eqB_eq H (msg_lt_app lt12_yW lt12_zW) (msg_lt_app lt12_zW lt12_yW) hy.1.2
     rwa [wordPerm_append, wordPerm_append] at e
   have hyd : yP * dP = dP * yP := by
     have hy := K.y
     simp only [yK, Bool.and_eq_true] at hy
-    have e := eqB_eq H (lt12_append lt12_yW lt12_dW) (lt12_append lt12_dW lt12_yW) hy.2
+    have e := eqB_eq H (msg_lt_app lt12_yW lt12_dW) (msg_lt_app lt12_dW lt12_yW) hy.2
     rwa [wordPerm_append, wordPerm_append] at e
   have hR : ∀ g ∈ M480, g * r1P = r1P * g →
       ∃ i j k l, i < 3 ∧ j < 3 ∧ k < 4 ∧ l < 2 ∧ g = r1P ^ i * r2P ^ j * (zP ^ k * dP ^ l) := by
@@ -548,8 +549,8 @@ theorem b2Chain_of (H : Hyp) (K : Checks) : B2Chain := by
         rw [sq]
         exact F.zP_sq
     · exfalso
-      have hu := lt12_append (lt12_rW i j) (lt12_sW k l)
-      refine eqB_ne H (lt12_append hu (lt12_gen a ha)) (lt12_append (lt12_gen a ha) hu) hne ?_
+      have hu := msg_lt_app (lt12_rW i j) (lt12_sW k l)
+      refine eqB_ne H (msg_lt_app hu (lt12_gen a ha)) (msg_lt_app (lt12_gen a ha) hu) hne ?_
       simp only [wordPerm_append, wordPerm_rW, wordPerm_sW, hgen' a ha]
       exact (hcomm ⟨a, ha⟩).symm
   · have hmem : g ∈ csWords.map wordPerm := by
@@ -582,7 +583,7 @@ theorem b2Chain_of (H : Hyp) (K : Checks) : B2Chain := by
     simp only [csWords, List.mem_flatMap, List.mem_map, List.mem_range] at hw
     obtain ⟨i, hi, j, hj, k, hk, l, hl', rfl⟩ := hw
     have hu : ∀ c ∈ cW i j k l, c < 12 :=
-      lt12_append (lt12_append (lt12_rW i j) (lt12_wpow lt12_yW k)) (lt12_wpow lt12_fW l)
+      msg_lt_app (msg_lt_app (lt12_rW i j) (lt12_wpow lt12_yW k)) (lt12_wpow lt12_fW l)
     have hodd : k = 1 ∨ k = 3 := by
       by_contra hk'
       have hk02 : k = 0 ∨ k = 2 := by omega
@@ -595,7 +596,7 @@ theorem b2Chain_of (H : Hyp) (K : Checks) : B2Chain := by
           rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
         rw [wordPerm_wpow, wordPerm_nil, e4]
         exact h4
-      · have e := eqB_eq H (lt12_append hu hu) lt12_nil h5
+      · have e := eqB_eq H (msg_lt_app hu hu) lt12_nil h5
         rw [wordPerm_append, wordPerm_nil] at e
         exact h2' e
     refine ⟨i, j, k, l, hi, hj, hodd, hl', ?_⟩

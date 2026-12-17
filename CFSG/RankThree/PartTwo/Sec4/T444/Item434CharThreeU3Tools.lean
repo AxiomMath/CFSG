@@ -31,12 +31,6 @@ theorem heisenbergMatrix_apply01 {F : Type} [Field F] (σ : F ≃+* F) (a b : F)
   rw [CFSG.LieType.Steinberg.heisenbergMatrix_three]
   simp
 
-omit [Field F] in
-theorem heisenbergMatrix_apply02 {F : Type} [Field F] (σ : F ≃+* F) (a b : F) :
-    heisenbergMatrix σ (0 : Fin 3) 1 a b 0 2 = b := by
-  rw [CFSG.LieType.Steinberg.heisenbergMatrix_three]
-  simp
-
 variable {hσ}
 
 theorem ent01_mul {g g' : SU σ 3} (hg : g ∈ heisU hσ) (hg' : g' ∈ heisU hσ) :
@@ -76,7 +70,7 @@ theorem commute_iff_of_mem_heisU {g g' : SU σ 3} (hg : g ∈ heisU hσ) (hg' : 
   constructor
   · intro h
     have h2 := congrFun (congrFun h 0) 2
-    rw [heisenbergMatrix_apply02, heisenbergMatrix_apply02] at h2
+    rw [PartOne.StrongP.heisenbergMatrix_entry3, PartOne.StrongP.heisenbergMatrix_entry3] at h2
     linear_combination -h2
   · intro h
     have e1 : a + a' = a' + a := add_comm _ _
@@ -180,7 +174,7 @@ theorem card_lineU_ge {a₀ : F} (ha₀ : a₀ ≠ 0) :
     have h1 := congrFun (congrFun h' 0) 1
     have h2 := congrFun (congrFun h' 0) 2
     rw [heisenbergMatrix_apply01, heisenbergMatrix_apply01] at h1
-    rw [heisenbergMatrix_apply02, heisenbergMatrix_apply02] at h2
+    rw [PartOne.StrongP.heisenbergMatrix_entry3, PartOne.StrongP.heisenbergMatrix_entry3] at h2
     have hs : (s : F) = s' := mul_right_cancel₀ ha₀ h1
     have hs' : s = s' := Subtype.ext hs
     subst hs'
@@ -220,7 +214,7 @@ theorem statedScalars_subgroupOf_statedSU_eq_bot {K : Type} [Field K] [CharP K 3
   obtain ⟨c, hc⟩ := hx
   have hc' : Matrix.GeneralLinearGroup.scalar (Fin 3) c = x := hc
   have hdet : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 :=
-    det_eq_one_of_mem_statedSU hxSU
+    GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hxSU
   rw [← hc'] at hdet
   have hc3 : (c : K) ^ 3 = 1 := by
     simpa [Matrix.GeneralLinearGroup.scalar, Matrix.det_fin_three] using hdet

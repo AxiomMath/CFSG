@@ -38,19 +38,6 @@ theorem orbitWord_zero_five :
     TwistTag.E6.orbitWord (f4FoldedIndex ⟨3, by decide⟩) = [⟨0, by decide⟩, ⟨5, by decide⟩] := by
   decide
 
-theorem embE6F4_xE_coe' (L : Type) [Field L] (j : Fin Tag.F4.rank) (c : L) :
-    ((embE6F4 L (xE Tag.F4 L j c) : adjointGroup .E6 L) : ModGL Tag.E6 L) = f4OrbitXUnit L j c := by
-  have hT : (e6FixedF4EquivAll L).symm (xE Tag.F4 L j c) = OX j c := by
-    rw [MulEquiv.symm_apply_eq, psi_OX]
-  have h1 : ((embE6F4 L (xE Tag.F4 L j c) : adjointGroup .E6 L) : ModGL Tag.E6 L) =
-      (((e6FixedF4EquivAll L).symm (xE Tag.F4 L j c) :
-        twistedFixedGroup TwistTag.E6 L (RingHom.id L)) : ModGL TwistTag.E6.tag L) := by
-    unfold embE6F4 isoE6F4
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-    rfl
-  rw [h1, hT]
-  rfl
-
 theorem xUnit_one_sq (τ : Tag) (i : Fin τ.rank) :
     xUnit τ K i 1 * xUnit τ K i 1 = 1 := by
   have h : xElement (τ := τ) (K := K) i 1 * xElement i 1 = 1 := by
@@ -71,39 +58,26 @@ theorem xUnit_weylElt_xUnit (τ : Tag) (i : Fin τ.rank) :
         group
     _ = yUnit τ K i 1 := by rw [xUnit_one_sq, one_mul, mul_one]
 
-theorem embE6F4_yE_coe' (L : Type) [Field L] (j : Fin Tag.F4.rank) (c : L) :
-    ((embE6F4 L (yE Tag.F4 L j c) : adjointGroup .E6 L) : ModGL Tag.E6 L) = f4OrbitYUnit L j c := by
-  have hT : (e6FixedF4EquivAll L).symm (yE Tag.F4 L j c) = OY j c := by
-    rw [MulEquiv.symm_apply_eq, psi_OY]
-  have h1 : ((embE6F4 L (yE Tag.F4 L j c) : adjointGroup .E6 L) : ModGL Tag.E6 L) =
-      (((e6FixedF4EquivAll L).symm (yE Tag.F4 L j c) :
-        twistedFixedGroup TwistTag.E6 L (RingHom.id L)) : ModGL TwistTag.E6.tag L) := by
-    unfold embE6F4 isoE6F4
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-    rfl
-  rw [h1, hT]
-  rfl
-
 omit [CharP K 2] in
 theorem iota_xE : ∀ j : Fin Tag.F4.rank, (embE6F4 K (xE Tag.F4 K j 1) : ModGL Tag.E6 K) =
     (E6Bits.evalG K (wordOfCodes6 (orbitNodes j)) : ModGL Tag.E6 K)
   | ⟨0, _⟩ => by
-    rw [embE6F4_xE_coe', coe_evalG6]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.coe_embE6F4_xE, coe_evalG6]
     simp only [f4OrbitXUnit, orbitWord_one, wordOfCodes6, orbitNodes, List.map,
       List.prod_cons, List.prod_nil]
     rfl
   | ⟨1, _⟩ => by
-    rw [embE6F4_xE_coe', coe_evalG6]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.coe_embE6F4_xE, coe_evalG6]
     simp only [f4OrbitXUnit, orbitWord_three, wordOfCodes6, orbitNodes, List.map,
       List.prod_cons, List.prod_nil]
     rfl
   | ⟨2, _⟩ => by
-    rw [embE6F4_xE_coe', coe_evalG6]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.coe_embE6F4_xE, coe_evalG6]
     simp only [f4OrbitXUnit, orbitWord_two_four, wordOfCodes6, orbitNodes, List.map,
       List.prod_cons, List.prod_nil]
     rfl
   | ⟨3, _⟩ => by
-    rw [embE6F4_xE_coe', coe_evalG6]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.coe_embE6F4_xE, coe_evalG6]
     simp only [f4OrbitXUnit, orbitWord_zero_five, wordOfCodes6, orbitNodes, List.map,
       List.prod_cons, List.prod_nil]
     rfl
@@ -146,14 +120,14 @@ theorem iota_yE : ∀ j : Fin Tag.F4.rank, (embE6F4 K (yE Tag.F4 K j 1) : ModGL 
         [E6Bits.Letter.x ⟨1, by decide⟩, E6Bits.Letter.n ⟨1, by decide⟩,
           E6Bits.Letter.x ⟨1, by decide⟩] := rfl
     rw [hw]
-    exact (embE6F4_yE_coe' K ⟨0, by decide⟩ 1).trans
+    exact (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.coe_embE6F4_yE K ⟨0, by decide⟩ 1).trans
       (f4OrbitYUnit_one.trans (coe_evalG6_xnx ⟨1, by decide⟩).symm)
   | ⟨1, _⟩ => by
     have hw : wordOfCodes6 ((orbitNodes 1).flatMap fun i => [i, 6 + i, i]) =
         [E6Bits.Letter.x ⟨3, by decide⟩, E6Bits.Letter.n ⟨3, by decide⟩,
           E6Bits.Letter.x ⟨3, by decide⟩] := rfl
     rw [hw]
-    exact (embE6F4_yE_coe' K ⟨1, by decide⟩ 1).trans
+    exact (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.coe_embE6F4_yE K ⟨1, by decide⟩ 1).trans
       (f4OrbitYUnit_three.trans (coe_evalG6_xnx ⟨3, by decide⟩).symm)
   | ⟨2, _⟩ => by
     have hw : wordOfCodes6 ((orbitNodes 2).flatMap fun i => [i, 6 + i, i]) =
@@ -162,7 +136,7 @@ theorem iota_yE : ∀ j : Fin Tag.F4.rank, (embE6F4 K (yE Tag.F4 K j 1) : ModGL 
         [E6Bits.Letter.x ⟨4, by decide⟩, E6Bits.Letter.n ⟨4, by decide⟩,
           E6Bits.Letter.x ⟨4, by decide⟩] := rfl
     rw [hw, E6Bits.evalG_append, Subgroup.coe_mul]
-    exact (embE6F4_yE_coe' K ⟨2, by decide⟩ 1).trans
+    exact (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.coe_embE6F4_yE K ⟨2, by decide⟩ 1).trans
       (f4OrbitYUnit_two_four.trans
         (congrArg₂ (· * ·) (coe_evalG6_xnx ⟨2, by decide⟩).symm (coe_evalG6_xnx ⟨4, by decide⟩).symm))
   | ⟨3, _⟩ => by
@@ -172,7 +146,7 @@ theorem iota_yE : ∀ j : Fin Tag.F4.rank, (embE6F4 K (yE Tag.F4 K j 1) : ModGL 
         [E6Bits.Letter.x ⟨5, by decide⟩, E6Bits.Letter.n ⟨5, by decide⟩,
           E6Bits.Letter.x ⟨5, by decide⟩] := rfl
     rw [hw, E6Bits.evalG_append, Subgroup.coe_mul]
-    exact (embE6F4_yE_coe' K ⟨3, by decide⟩ 1).trans
+    exact (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.coe_embE6F4_yE K ⟨3, by decide⟩ 1).trans
       (f4OrbitYUnit_zero_five.trans
         (congrArg₂ (· * ·) (coe_evalG6_xnx ⟨0, by decide⟩).symm (coe_evalG6_xnx ⟨5, by decide⟩).symm))
 

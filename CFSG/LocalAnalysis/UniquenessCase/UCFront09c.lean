@@ -55,7 +55,7 @@ theorem isSolvable_img9_of_strong3 (hG3 : Gls3StronglyThreeEmbeddedPlus)
     Group.IsSolvable ↥(img9 H (H ⊓ M)) :=
   CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.isSolvable_of_isStronglyPEmbedded_three hG3
     hSch
-    (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient'
+    (Open.IsKGroup.quotient
       (CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper hK hH) (CFSG.pPrimeCore 3 ↥H))
     (CFSG.pPrimeCore_quotient_eq_bot Nat.prime_three)
     (CFSG.LocalAnalysis.UniquenessCase.UC6.R869S.two_le_pRank_quotient_pPrimeCore Nat.prime_three

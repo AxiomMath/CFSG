@@ -5,6 +5,9 @@ import all Certificates.Data.Asc82Fact59
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5InputsB2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BHeartCoord
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BHeartPerm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.PosDef
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -186,21 +189,8 @@ theorem exists_perm_heart (g : (Fin 6 → ZMod 2) → (Fin 6 → ZMod 2))
   rw [← hb i, hσz i, hσ6]
   exact (hz_hp i).symm
 
-private lemma permVec_single (σ : Equiv.Perm (Fin 8)) (i : Fin 8) :
-    permVec σ (Pi.single i (1 : ZMod 2)) = Pi.single (σ i) 1 := by
-  funext j
-  simp only [permVec, Function.comp_apply, Pi.single_apply]
-  by_cases h : j = σ i
-  · have h' : σ.symm j = i := by rw [Equiv.symm_apply_eq]; exact h
-    simp [h]
-  · have h' : σ.symm j ≠ i := fun hh => h ((Equiv.symm_apply_eq σ).mp hh)
-    simp [h, h']
-
 private def evenLift (v : Fin 6 → ZMod 2) : Fin 8 → ZMod 2 :=
   Fin.snoc (Fin.snoc v (∑ i, v i)) 0
-
-private lemma castLE6_8_eq (i : Fin 6) :
-    Fin.castLE (by norm_num : 6 ≤ 8) i = Fin.castSucc (Fin.castSucc i) := rfl
 
 private lemma snoc_add {n : ℕ} (f g : Fin n → ZMod 2) (a b : ZMod 2) :
     Fin.snoc (α := fun _ => ZMod 2) (f + g) (a + b)
@@ -227,7 +217,7 @@ private lemma evenLift_even (v : Fin 6 → ZMod 2) : IsEvenVec (evenLift v) := b
 
 private lemma heartCoord_evenLift (v : Fin 6 → ZMod 2) : heartCoord (evenLift v) = v := by
   funext i
-  simp only [heartCoord, evenLift, castLE6_8_eq, Fin.snoc_castSucc]
+  simp only [heartCoord, evenLift, CFSG.castLE_castSucc_castSucc, Fin.snoc_castSucc]
   exact add_zero (v i)
 
 private lemma evenLift_single (i : Fin 6) :
@@ -254,7 +244,7 @@ private lemma eq_of_agree_single {f h : (Fin 6 → ZMod 2) → (Fin 6 → ZMod 2
       have hij : i ≠ j := by intro hh; rw [hh] at hi; exact hi.2 hj
       change (Pi.single (M := fun _ => ZMod 2) i (1 : ZMod 2)) j = 0
       rw [Pi.single_eq_of_ne (Ne.symm hij)]
-    · have hvj : v j = 1 := zmod2_eq_one_of_ne_zero hj
+    · have hvj : v j = 1 := zmod_two_eq_one hj
       rw [hvj]
       symm
       have hsingle : ∑ i ∈ Finset.univ.filter (fun i => v i ≠ 0),
@@ -307,7 +297,7 @@ theorem asc82Fact59_proof : Asc82Fact59 := by
     have hgσ : gσ (Pi.single i (1 : ZMod 2))
         = heartCoord (Pi.single (σ (Fin.castLE (by norm_num : 6 ≤ 8) i)) (1 : ZMod 2)
             + Pi.single (σ 6) 1) := by
-      simp only [gσ, evenLift_single, sec5b_permVec_add, permVec_single]
+      simp only [gσ, evenLift_single, sec5b_permVec_add, l16f4_permVec_single]
     rw [hgσ, ← vecOfNat_natOfVec (g (Pi.single i 1)), hbasis i, ← natOfVec_heartCoord_pair hne,
       vecOfNat_natOfVec]
   have hg_eq : g = gσ := eq_of_agree_single had hgσ_add hagree

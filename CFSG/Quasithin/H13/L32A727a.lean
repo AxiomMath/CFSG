@@ -19,10 +19,6 @@ abbrev Concl (T L V H : Subgroup G) : Prop :=
   (K.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥H))).map H.subtype
 
 omit [Finite G] in
-theorem mem_pCoreOf_iff (x : ↥H) : (x : G) ∈ pCoreOf 2 H ↔ x ∈ CFSG.pCore 2 ↥H :=
-  CFSG.mem_openPCoreOf_iff x
-
-omit [Finite G] in
 theorem mem_pre {K : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)} (x : ↥H) :
     (x : G) ∈ pre H K ↔ QuotientGroup.mk' (CFSG.pCore 2 ↥H) x ∈ K := by
   exact (Subgroup.mem_map_iff_mem H.subtype_injective).trans Subgroup.mem_comap
@@ -74,7 +70,7 @@ theorem pow_mem_of_isPGroup {p : ℕ} {K : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)
     rw [map_pow]
     exact congrArg Subtype.val hk
   have h2 := (QuotientGroup.eq_one_iff _).mp h1
-  rw [← mem_pCoreOf_iff] at h2
+  rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h2
   simpa using h2
 
 theorem l1T_le_M (hyp : Hyp147 G T L V) (h1332 : Stmt13_3_2) :
@@ -126,7 +122,7 @@ theorem le_M_of_concl {H₀ : Subgroup G} (S₀ : Setting147 G T L V H₀) (h133
     obtain ⟨k, hk⟩ := h3 n hn
     refine ⟨k, Subtype.ext ?_⟩
     have h1 : n ^ 3 ^ k ∈ CFSG.pCore 2 ↥H₀ := by
-      rw [← mem_pCoreOf_iff]
+      rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
       simpa using hRO hk
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
     rw [← map_pow]
@@ -138,14 +134,14 @@ theorem le_M_of_concl {H₀ : Subgroup G} (S₀ : Setting147 G T L V H₀) (h133
     hNP ⟨⟨n, hNH hn⟩, Subgroup.mem_subgroupOf.mpr hn, rfl⟩
   rcases hC with h | h
   · rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      ← mem_pCoreOf_iff] at hmem
+      ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hmem
     exact le_sup_right.trans hLM (hOT hmem)
   · rw [h] at hmem
     obtain ⟨a, ha, hae⟩ := mem_modO2Image'.mp hmem
     have h1 : a⁻¹ * ⟨n, hNH hn⟩ ∈ CFSG.pCore 2 ↥H₀ := by
       rw [← QuotientGroup.eq]
       exact hae
-    rw [← mem_pCoreOf_iff] at h1
+    rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h1
     have e : n = (a : G) * ((a⁻¹ * ⟨n, hNH hn⟩ : ↥H₀) : G) := by simp
     rw [e]
     exact Subgroup.mul_mem _ (le_sup_left.trans hLM ha) (le_sup_right.trans hLM (hOT h1))

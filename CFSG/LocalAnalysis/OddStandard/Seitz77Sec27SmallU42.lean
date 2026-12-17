@@ -3,7 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27SmallAut
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43Model
 public import Certificates.Data.Seitz77Sec27SmallU42
-public import CFSG.Permutation.AlternatingAutomorphism
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -22,11 +25,6 @@ theorem centLenA_enumA {n : ℕ} (Q : RawSchreierDatum n) (hQ : ValidSchreier Q)
   funext g
   simp only [Function.comp_apply]
   exact eqA_eq_decide (rep_compA (rep_toA g) (rep_toA τ)) (rep_compA (rep_toA τ) (rep_toA g))
-
-theorem toA_mem_enumA' {n : ℕ} (Q : RawSchreierDatum n) (hQ : ValidSchreier Q)
-    {g : Equiv.Perm (Fin n)} (hg : g ∈ Q.originalSubgroup) : toA g ∈ enumA Q := by
-  rw [enumA_eq]
-  exact List.mem_map.2 ⟨g, (mem_elemsT Q hQ g).2 hg, rfl⟩
 
 theorem u42CensusCheck_sound
     (h : Certificates.Seitz77Sec27.u42CensusCheck = true) :

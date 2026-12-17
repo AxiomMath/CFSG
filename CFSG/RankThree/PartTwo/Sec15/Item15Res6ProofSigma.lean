@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res6ProofInner
 import CFSG.RankThree.PartTwo.Sec14.Item143Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_10
 
 public section
 
@@ -29,58 +32,7 @@ namespace Proof15Res6
 
 section Fixed
 
-theorem exists_fixedPoint_of_iterate_eq_id' {S : Type*} [Finite S] {p : ℕ} (hp : p.Prime)
-    (φ : S → S) (hφ : φ^[p] = id) (hS : ¬ p ∣ Nat.card S) : ∃ s, φ s = s := by
-  classical
-  have := Fintype.ofFinite S
-  have : Fact p.Prime := ⟨hp⟩
-  let f : Function.End S := φ
-  have hf : f ^ p ^ 1 = 1 := by
-    rw [pow_one]
-    exact hφ
-  have h := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := p) (n := 1) hf
-  by_contra hno
-  have h0 : Fintype.card f.fixedPoints = 0 := by
-    rw [Fintype.card_eq_zero_iff]
-    exact ⟨fun ⟨s, hs⟩ => hno ⟨s, hs⟩⟩
-  rw [h0] at h
-  apply hS
-  rw [Nat.card_eq_fintype_card]
-  exact (Nat.modEq_zero_iff_dvd.mp h)
-
 variable {I' P : Type*} [Group I'] [Group P]
-
-theorem card_fibre' (ψ : I' →* P) (y₀ : I') :
-    Nat.card {y : I' // ψ y = ψ y₀} = Nat.card ψ.ker :=
-  Nat.card_congr
-    { toFun := fun y => ⟨y₀⁻¹ * y.1, by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, y.2, inv_mul_cancel]⟩
-      invFun := fun k => ⟨y₀ * k.1, by
-        rw [map_mul, MonoidHom.mem_ker.mp k.2, mul_one]⟩
-      left_inv := fun y => Subtype.ext (by simp)
-      right_inv := fun k => Subtype.ext (by simp) }
-
-theorem exists_fixed_lift' [Finite I'] {p : ℕ} (hp : p.Prime) (ψ : I' →* P)
-    (hψ : Function.Surjective ψ) (hnd : ¬ p ∣ Nat.card ψ.ker) (σ : MulAut I') (hσp : σ ^ p = 1)
-    (β : MulAut P) (hσβ : ∀ y, ψ (σ y) = β (ψ y)) {t : P} (ht : β t = t) :
-    ∃ y : I', σ y = y ∧ ψ y = t := by
-  obtain ⟨y₀, rfl⟩ := hψ t
-  let φ : {y : I' // ψ y = ψ y₀} → {y : I' // ψ y = ψ y₀} :=
-    fun s => ⟨σ s.1, by rw [hσβ, s.2, ht]⟩
-  have hiter : ∀ (n : ℕ) (s : {y : I' // ψ y = ψ y₀}), (φ^[n] s).1 = (σ ^ n) s.1 := by
-    intro n
-    induction n with
-    | zero => intro s; rfl
-    | succ n ih =>
-      intro s
-      rw [Function.iterate_succ_apply', pow_succ', MulAut.mul_apply, ← ih s]
-  have hφ : φ^[p] = id := by
-    funext s
-    apply Subtype.ext
-    rw [hiter, hσp]
-    rfl
-  obtain ⟨s, hs⟩ := exists_fixedPoint_of_iterate_eq_id' hp φ hφ (by rwa [card_fibre'])
-  exact ⟨s.1, congrArg Subtype.val hs, s.2⟩
 
 end Fixed
 
@@ -183,7 +135,7 @@ theorem step158InnerSigmaR_of_kfacts (h134 : Item134) (h48 : Sec4.Item4_8)
     exact congrArg Subtype.val (hA.1.is_comm.comm (a : ↥A) (b : ↥A))
   have hEab : CFSG.Assembly.IsElemAbelian 3 ρ.range := by
     rw [MonoidHom.range_eq_map]
-    exact isElemAbelian_map_hom hAtop ρ
+    exact Quasithin.H.ZTrans.isElemAbelian_map_hom hAtop ρ
   obtain ⟨β, hβ, hβ1, H, hHfix, hHns⟩ :=
     hK1 (↥X ⧸ N) r f hr3 hf hε hpi ρ.range hEab hcard
   obtain ⟨a, rfl⟩ := MonoidHom.mem_range.mp hβ
@@ -203,7 +155,7 @@ theorem step158InnerSigmaR_of_kfacts (h134 : Item134) (h48 : Sec4.Item4_8)
   have hHle : H ≤ ((X ⊓ Subgroup.centralizer ({(a : G)} : Set G)).subgroupOf X).map
       (QuotientGroup.mk' N) := by
     intro t ht
-    obtain ⟨y, hy, rfl⟩ := Proof15Res6.exists_fixed_lift' Nat.prime_three
+    obtain ⟨y, hy, rfl⟩ := PartOne.S15K.exists_fixed_lift Nat.prime_three
       (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
       (by rw [QuotientGroup.ker_mk']; exact hN3) σ hσ3 (ρ a) (fun y => rfl) (hHfix t ht)
     refine ⟨y, ?_, rfl⟩

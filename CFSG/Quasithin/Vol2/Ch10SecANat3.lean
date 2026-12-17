@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecAElemAb
 public import CFSG.Quasithin.Background.B4Models
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -10,16 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecA
 open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem mulAutPiEquivGL_symm_apply (d : ℕ) (γ : GL (Fin d) (ZMod 2))
-    (x : Multiplicative (Fin d → ZMod 2)) :
-    (mulAutPiEquivGL d).symm γ x =
-      Multiplicative.ofAdd ((γ : Matrix (Fin d) (Fin d) (ZMod 2)).mulVec
-        (Multiplicative.toAdd x)) := by
-  simp [mulAutPiEquivGL, mulAutPiEquivLinearEquiv, LinearMap.GeneralLinearGroup.generalLinearEquiv]
-
-theorem mem_statedSL_three_two (g : GL (Fin 3) (ZMod 2)) : g ∈ StatedSL 3 (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two g
 
 theorem realizesVia_mk_top {V : Type*} [CommGroup V] {Γ : Type} [Group Γ] {A : Type}
     [CommGroup A] (act : Γ → A → A) (hact1 : ∀ γ, act γ 1 = 1) {H : Subgroup (MulAut V)}
@@ -75,20 +67,20 @@ theorem realizesVia_mk_top {V : Type*} [CommGroup V] {Γ : Type} [Group Γ] {A :
 theorem binaryNaturalSL_three_of_eq_top {W : Type} [CommGroup W] [Finite W]
     (h2 : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 2 ^ 3) {H : Subgroup (MulAut W)}
     (hH : H = ⊤) : BinaryNaturalSL H ⊤ ⊥ 3 1 := by
-  obtain ⟨e⟩ := nonempty_mulEquiv_pi_of_sq_eq_one h2 hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_vec h2 hcard
   set φ : MulAut W ≃* GL (Fin 3) (ZMod 2) := (MulAut.congr e).trans (mulAutPiEquivGL 3)
   let π : ↥(StatedSL 3 (ZMod 2)) →* ↥H :=
     ((φ.symm.toMonoidHom).comp (StatedSL 3 (ZMod 2)).subtype).codRestrict H
       fun _ => hH ▸ Subgroup.mem_top _
   have hπs : Function.Surjective π := fun h =>
-    ⟨⟨φ h, mem_statedSL_three_two _⟩, Subtype.ext (φ.symm_apply_apply (h : MulAut W))⟩
+    ⟨⟨φ h, S153E58.mem_statedSL_three_two _⟩, Subtype.ext (φ.symm_apply_apply (h : MulAut W))⟩
   have hπ : ∀ (γ : ↥(StatedSL 3 (ZMod 2))) (u : W),
       e (((π γ : ↥H) : MulAut W) u) = natAct (StatedSL 3 (ZMod 2)) γ (e u) := by
     intro γ u
     simp only [π, φ, MonoidHom.codRestrict_apply, MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom,
       Function.comp_apply, Subgroup.coe_subtype, MulEquiv.symm_trans_apply,
       MulAut.congr_symm_apply, MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
-    rw [mulAutPiEquivGL_symm_apply]
+    rw [ASVolI.ChIJK.RuType.BridgeOne.mulAutPiEquivGL_symm_apply]
     rfl
   exact ⟨ZMod 2, inferInstance, inferInstance, by simp, π,
     realizesVia_mk_top (natAct (StatedSL 3 (ZMod 2))) (fun _ => by simp [natAct]) π hπs e hπ⟩

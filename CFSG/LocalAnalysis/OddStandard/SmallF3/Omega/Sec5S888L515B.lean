@@ -30,7 +30,7 @@ private theorem ds_l515b_card_twoRes_conj (I : Subgroup G) {l : G} (hl : l ∈ I
     Nat.card ↥(twoRes (I ⊓ centralizer ({l * w * l⁻¹} : Set G))) =
       Nat.card ↥(twoRes (I ⊓ centralizer ({w} : Set G))) := by
   have hI : CFSG.conjugate I l⁻¹ = I :=
-    (sec5b513_conjugate_eq_iff).mpr (Subgroup.le_normalizer (inv_mem hl))
+    (sec63P_conjugate_eq_iff).mpr (Subgroup.le_normalizer (inv_mem hl))
   have hC : centralizer ({l * w * l⁻¹} : Set G) =
       CFSG.conjugate (centralizer ({w} : Set G)) l⁻¹ := by
     simpa using (sec5b517_centralizer_conj w l⁻¹)

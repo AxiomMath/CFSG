@@ -10,6 +10,9 @@ public import CFSG.LieType.Universal.Catalog
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerCentralKernel
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Split
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -21,105 +24,6 @@ open SevOm CoordOm CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal
 open CFSG.RankThree.Classical2 (orthDerived)
 
 namespace A8Coord
-
-private theorem om10_polar_isometry {K : Type} [Field K] {V : Type} [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} {T : V ≃ₗ[K] V} (hT : ∀ v, Q (T v) = Q v) (x y : V) :
-    QuadraticMap.polar Q (T x) (T y) = QuadraticMap.polar Q x y := by
-  simp only [QuadraticMap.polar, ← map_add, hT]
-
-private theorem om10_singular_of_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} {T : V ≃ₗ[K] V} (hT : ∀ v, Q (T v) = Q v) {u : V}
-    {ν : K} (hTu : T u = ν • u) (hν : ν ^ 2 ≠ 1) : Q u = 0 := by
-  have h := hT u
-  rw [hTu, QuadraticMap.map_smul, smul_eq_mul, ← sq] at h
-  have : (ν ^ 2 - 1) * Q u = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hν)
-
-private theorem om10_pow_apply_of_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V]
-    [Module K V] {T : V ≃ₗ[K] V} {u : V} {ν : K} (h : T u = ν • u) (n : ℕ) :
-    (T ^ n) u = ν ^ n • u := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
-
-private theorem om10_seven_eq_one {K : Type} [Field K] [CharP K 2] : (7 : K) = 1 := by
-  have := CharTwo.two_eq_zero (R := K)
-  linear_combination 3 * this
-
-private theorem om10_polar_self_eq_zero {K : Type} [Field K] [CharP K 2] {V : Type}
-    [AddCommGroup V] [Module K V] (Q : QuadraticForm K V) (x : V) :
-    QuadraticMap.polar Q x x = 0 := by
-  rw [QuadraticMap.polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-
-private theorem om10_exists_eigen {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] (hK : Nat.card K = 8) {g : V ≃ₗ[K] V} (hg : g ^ 7 = 1)
-    {Y : Submodule K V} (hY : Y ≠ ⊥) (hYg : ∀ y ∈ Y, g y ∈ Y) :
-    ∃ y ∈ Y, y ≠ 0 ∧ ∃ c : K, g y = c • y := by
-  classical
-  set f : Module.End K Y := g.toLinearMap.restrict hYg with hf
-  have hpow : ∀ n : ℕ, ∀ y : Y, ((f ^ n) y : V) = (g ^ n) y := by
-    intro n
-    induction n with
-    | zero => intro y; rfl
-    | succ n ih =>
-      intro y
-      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
-      rfl
-  have hf8 : aeval f (X ^ 8 - X : K[X]) = 0 := by
-    rw [map_sub, map_pow, aeval_X]
-    refine LinearMap.ext fun y => Subtype.ext ?_
-    rw [LinearMap.sub_apply, Submodule.coe_sub, hpow 8, LinearMap.zero_apply,
-      Submodule.coe_zero, pow_succ, hg, one_mul]
-    exact sub_self _
-  have hspl : (X ^ 8 - X : K[X]).Splits := by
-    have := Polynomial.splits_X_pow_nat_card_sub_X (K := K)
-    rwa [hK] at this
-  have hne : (X ^ 8 - X : K[X]) ≠ 0 := by
-    intro h
-    have := congrArg (Polynomial.natDegree) h
-    rw [natDegree_sub_eq_left_of_natDegree_lt (by simp), natDegree_X_pow] at this
-    simp at this
-  have hdvd : minpoly K f ∣ X ^ 8 - X := minpoly.dvd K f hf8
-  have hms : (minpoly K f).Splits := hspl.of_dvd hne hdvd
-  have : Nontrivial Y := Submodule.nontrivial_iff_ne_bot.mpr hY
-  have hdeg : (minpoly K f).degree ≠ 0 := by
-    have := minpoly.natDegree_pos (Algebra.IsIntegral.isIntegral (R := K) f)
-    intro h
-    rw [Polynomial.natDegree_eq_of_degree_eq_some h] at this
-    exact lt_irrefl 0 this
-  obtain ⟨c, hc⟩ := hms.exists_eval_eq_zero hdeg
-  have hev : f.HasEigenvalue c := Module.End.hasEigenvalue_of_isRoot hc
-  obtain ⟨y, hy⟩ := hev.exists_hasEigenvector
-  refine ⟨y, y.2, fun h0 => hy.2 (Subtype.ext h0), c, ?_⟩
-  have := congrArg Subtype.val hy.apply_eq_smul
-  simpa [hf] using this
-
-private theorem om10_exists_zeta {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8) :
-    ∃ ζ : Kˣ, orderOf ζ = 7 := by
-  classical
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have := Fintype.ofFinite K
-  have hc : Nat.card Kˣ = 7 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  exact exists_prime_orderOf_dvd_card' 7 (by rw [hc])
-
-private theorem om10_exists_mem_ne_zero_polar_eq_zero₂ {K : Type} [Field K] {V : Type}
-    [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
-    {Y : Submodule K V} (hY : 3 ≤ finrank K Y) (x x' : V) :
-    ∃ y ∈ Y, y ≠ 0 ∧ QuadraticMap.polar Q x y = 0 ∧ QuadraticMap.polar Q x' y = 0 := by
-  by_contra H
-  push Not at H
-  let f : Y →ₗ[K] K × K := LinearMap.prod ((QuadraticMap.polarBilin Q x).domRestrict Y)
-    ((QuadraticMap.polarBilin Q x').domRestrict Y)
-  have hinj : Function.Injective f := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro y hy
-    by_contra hy0
-    exact H y y.2 (fun h => hy0 (Subtype.ext h)) (congrArg Prod.fst hy) (congrArg Prod.snd hy)
-  have := LinearMap.finrank_le_finrank_of_injective hinj
-  rw [Module.finrank_prod, Module.finrank_self] at this
-  omega
 
 private noncomputable def om10_diagP {K : Type} [Field K] {V : Type} [AddCommGroup V]
     [Module K V] {Q : QuadraticForm K V} (P : HypPair Q) (l : K) : V ≃ₗ[K] V :=
@@ -301,14 +205,14 @@ private theorem om10_exists_inv_eigen_avg {K : Type} [Field K] [Finite K] [CharP
     rw [smul_smul, inv_mul_cancel₀ hl0, one_smul]
   · have hk : ∀ k : ℕ, QuadraticMap.polar Q u (f k) = QuadraticMap.polar Q u x := by
       intro k
-      have h := om10_polar_isometry (om10_isometry_pow hT k) u x
-      rw [om10_pow_apply_of_eigen hu k, QuadraticMap.polar_smul_left, smul_eq_mul] at h
+      have h := polar_map (om10_isometry_pow hT k) u x
+      rw [omf_pow_apply_of_eigen hu k, QuadraticMap.polar_smul_left, smul_eq_mul] at h
       rw [hf, QuadraticMap.polar_smul_right, smul_eq_mul, h]
     change QuadraticMap.polarBilin Q u _ = _
     rw [map_sum]
     simp only [QuadraticMap.polarBilin_apply_apply, hk, Finset.sum_const, Finset.card_range,
       nsmul_eq_mul]
-    rw [show ((7 : ℕ) : K) = 7 by norm_num, om10_seven_eq_one, one_mul]
+    rw [show ((7 : ℕ) : K) = 7 by norm_num, om9_seven_eq_one, one_mul]
 
 private theorem om10_exists_piece_pair {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
@@ -320,13 +224,13 @@ private theorem om10_exists_piece_pair {K : Type} [Field K] [Finite K] [CharP K 
   set T := F.ι (ofAdd (Pi.single i (1 : ZMod 7))) with hTdef
   have hT : ∀ v, Q (T v) = Q v := om10_frame_iso hAΩ F _
   have hT7 : T ^ 7 = 1 := F.pow_p _
-  obtain ⟨u, hu, hu0, l, hTu⟩ := om10_exists_eigen hK hT7 (F.ne_bot i) (F.mapsTo _ i)
+  obtain ⟨u, hu, hu0, l, hTu⟩ := om9_exists_eigen hK hT7 (F.ne_bot i) (F.mapsTo _ i)
   have hl1 : l ≠ 1 := by
     rintro rfl
     rw [one_smul] at hTu
     exact hu0 (F.fpf _ i (by simp) u hu hTu)
   have hl7 : l ^ 7 = 1 := by
-    have h := om10_pow_apply_of_eigen hTu 7
+    have h := omf_pow_apply_of_eigen hTu 7
     rw [hT7] at h
     change u = _ at h
     have : (l ^ 7 - 1) • u = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
@@ -335,7 +239,7 @@ private theorem om10_exists_piece_pair {K : Type} [Field K] [Finite K] [CharP K 
     rintro rfl
     norm_num at hl7
   have hl2 := om10_sq_ne_one_of_pow_seven hl1 hl7
-  have hQu : Q u = 0 := om10_singular_of_eigen hT hTu hl2
+  have hQu : Q u = 0 := om6_singular_of_eigen hT hTu hl2
   obtain ⟨x, hx, hux⟩ : ∃ x ∈ F.U i, QuadraticMap.polar Q u x ≠ 0 := by
     by_contra h
     push Not at h
@@ -345,7 +249,7 @@ private theorem om10_exists_piece_pair {K : Type} [Field K] [Finite K] [CharP K 
   set d := QuadraticMap.polar Q u y with hd
   have hinv1 : l⁻¹ ≠ 1 := fun h => hl1 (by rw [← inv_inv l, h, inv_one])
   have hinv7 : l⁻¹ ^ 7 = 1 := by rw [inv_pow, hl7, inv_one]
-  have hQy : Q y = 0 := om10_singular_of_eigen hT hTy (om10_sq_ne_one_of_pow_seven hinv1 hinv7)
+  have hQy : Q y = 0 := om6_singular_of_eigen hT hTy (om10_sq_ne_one_of_pow_seven hinv1 hinv7)
   refine ⟨l, hl1, hl7, ⟨u, d⁻¹ • y, hQu, ?_, ?_⟩, hu, (F.U i).smul_mem _ hy, hTu, ?_⟩
   · rw [QuadraticMap.map_smul, hQy, smul_zero]
   · rw [QuadraticMap.polar_smul_right, smul_eq_mul, ← hd, inv_mul_cancel₀ hux]
@@ -356,8 +260,8 @@ private theorem om10_diagP_pow_seven {K : Type} [Field K] {V : Type} [AddCommGro
     [Module K V] {Q : QuadraticForm K V} (P : HypPair Q) {l : K} (hl0 : l ≠ 0) (hl7 : l ^ 7 = 1) :
     om10_diagP P l ^ 7 = 1 := by
   refine om10_ext_pair P ?_ ?_ ?_
-  · rw [om10_pow_apply_of_eigen (om10_diagP_e P hl0) 7, hl7, one_smul]; rfl
-  · rw [om10_pow_apply_of_eigen (om10_diagP_f P hl0) 7, inv_pow, hl7, inv_one, one_smul]; rfl
+  · rw [omf_pow_apply_of_eigen (om10_diagP_e P hl0) 7, hl7, one_smul]; rfl
+  · rw [omf_pow_apply_of_eigen (om10_diagP_f P hl0) 7, inv_pow, hl7, inv_one, one_smul]; rfl
   · intro x hx
     have : ∀ k : ℕ, (om10_diagP P l ^ k) x = x := by
       intro k
@@ -379,10 +283,10 @@ private theorem om10_comm_diagP {K : Type} [Field K] {V : Type} [AddCommGroup V]
     have hgx : g x ∈ P.perp := by
       rw [HypPair.mem_perp] at hx ⊢
       constructor
-      · have h := om10_polar_isometry hg P.e x
+      · have h := polar_map hg P.e x
         rw [hge, QuadraticMap.polar_smul_left, smul_eq_mul, hx.1] at h
         exact (mul_eq_zero.mp h).resolve_left hμ0
-      · have h := om10_polar_isometry hg P.f x
+      · have h := polar_map hg P.f x
         rw [hgf, QuadraticMap.polar_smul_left, smul_eq_mul, hx.2] at h
         exact (mul_eq_zero.mp h).resolve_left (inv_ne_zero hμ0)
     simp only [mul_apply_eq_comp]
@@ -393,7 +297,7 @@ private theorem om10_frame_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V
     {i : Fin r} {e : V} (he : e ∈ F.U i) {l : K}
     (hTe : F.ι (ofAdd (Pi.single i 1)) e = l • e) (s : Fin r → ZMod 7) :
     F.ι (ofAdd s) e = l ^ (s i).val • e := by
-  rw [frame_apply_eq_pow F s i he, om10_pow_apply_of_eigen hTe]
+  rw [frame_apply_eq_pow F s i he, omf_pow_apply_of_eigen hTe]
 
 private theorem om10_ne_zero_of_hypPair {K : Type} [Field K] {V : Type} [AddCommGroup V]
     [Module K V] {Q : QuadraticForm K V} (P : HypPair Q) : P.e ≠ 0 := by
@@ -460,7 +364,7 @@ private theorem om10_finrank_piece {K : Type} [Field K] [Finite K] [CharP K 2] {
   by_contra hne
   have h3 : 3 ≤ finrank K (F.U i) := by have := F.two_le_finrank i; omega
   obtain ⟨z, hz, hz0, hze, hzf⟩ :=
-    om10_exists_mem_ne_zero_polar_eq_zero₂ (Q := Q) h3 P.e P.f
+    om9_exists_mem_ne_zero_polar_eq_zero₂ (Q := Q) h3 P.e P.f
   exact hz0 (om10_piece_perp_eq_zero hQ hAΩ F hmax hl1 hl7 P he hf hTe hTf hz hze hzf)
 
 private noncomputable def om10_cMap {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
@@ -542,11 +446,11 @@ private theorem om10_exists_hypPair_in {K : Type} [Field K] [CharP K 2] {V : Typ
       QuadraticMap.polar_smul_right, h1', smul_zero, add_zero, smul_eq_mul, mul_one,
       CharTwo.add_self_eq_zero]
   · rw [QuadraticMap.polar_add_right, h1, QuadraticMap.polar_smul_right,
-      om10_polar_self_eq_zero Q e, smul_zero, add_zero]
+      rckFlagOm_polar_self Q e, smul_zero, add_zero]
 
 private theorem om10_zeta_facts {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8) :
     ∃ m : K, m ≠ 0 ∧ m ≠ 1 ∧ m ^ 7 = 1 ∧ ∃ ζ : Kˣ, orderOf ζ = 7 ∧ (ζ : K) = m := by
-  obtain ⟨ζ, hζ⟩ := om10_exists_zeta hK
+  obtain ⟨ζ, hζ⟩ := om9_exists_zeta hK
   refine ⟨ζ, ζ.ne_zero, ?_, ?_, ζ, hζ, rfl⟩
   · intro h
     have : ζ = 1 := Units.ext h
@@ -629,7 +533,7 @@ private theorem om10_r_le_three {K : Type} [Field K] [Finite K] [CharP K 2] {V :
     (fun m n => ?_) hx
   by_cases hmn : m = n
   · subst hmn
-    exact om10_polar_self_eq_zero Q _
+    exact rckFlagOm_polar_self Q _
   · exact F.orth (c m) (c n) (hinj.ne hmn) _ (he (c m)) _ (he (c n))
 
 private theorem om10_pow_val_neg {K : Type} [Field K] {l : K} (hl7 : l ^ 7 = 1) (x : ZMod 7) :
@@ -677,10 +581,10 @@ private theorem om10_perp_of_eigen {K : Type} [Field K] {V : Type} [AddCommGroup
     (hx : x ∈ P.perp) : g x ∈ P.perp := by
   rw [HypPair.mem_perp] at hx ⊢
   constructor
-  · have h := om10_polar_isometry hg P.e x
+  · have h := polar_map hg P.e x
     rw [hge, QuadraticMap.polar_smul_left, smul_eq_mul, hx.1] at h
     exact (mul_eq_zero.mp h).resolve_left hμ0
-  · have h := om10_polar_isometry hg P.f x
+  · have h := polar_map hg P.f x
     rw [hgf, QuadraticMap.polar_smul_left, smul_eq_mul, hx.2] at h
     exact (mul_eq_zero.mp h).resolve_left (inv_ne_zero hμ0)
 
@@ -804,7 +708,7 @@ private theorem om10_odd_rel {K : Type} [Field K] [Finite K] [CharP K 2] {V : Ty
     have hbx : F.ι (ofAdd s') x ∈ P.perp :=
       om10_perp_of_eigen P hb (inv_ne_zero hL0) hbe (by rw [inv_inv]; exact hbf) hx
     have hpolb : QuadraticMap.polar Q c (F.ι (ofAdd s') x) = QuadraticMap.polar Q c x := by
-      have h := om10_polar_isometry hb c x
+      have h := polar_map hb c x
       rwa [om10_frame_fix_C F _ hcC] at h
     simp only [mul_apply_eq_comp]
     rw [hR1 _ (hRc x hx), hR1 _ (hRc _ hbx), reflect_apply hc, reflect_apply hc, map_sub,

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0SuzTests
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Defs
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSymplecticCentralProduct
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -22,9 +23,6 @@ theorem bitVec_xor (v w : ℕ) : bitVec (v ^^^ w) = bitVec v + bitVec w := by
 theorem bitVec_zero : bitVec 0 = 0 := by
   funext i
   simp [bitVec]
-
-theorem xor_lt {v w : ℕ} (hv : v < 64) (hw : w < 64) : v ^^^ w < 64 :=
-  Nat.xor_lt_two_pow (n := 6) hv hw
 
 theorem bitVec_inj : ∀ v < 64, ∀ w < 64, bitVec v = bitVec w → v = w := by
   decide
@@ -49,9 +47,6 @@ theorem qMinusBit_lt (v : ℕ) : qMinusBit v < 2 := Nat.mod_lt _ (by norm_num)
 theorem polar_nondegenerate :
     ∀ v < 64, v ≠ 0 → ∃ w < 64, (gammaBit v w + gammaBit w v) % 2 = 1 := by
   decide
-
-theorem xor_xor_cancel (u v : ℕ) : u ^^^ (u ^^^ v) = v := by
-  rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
 
 theorem exists_xor_lt : ∀ v < 64, v ≠ 0 → ∃ i < 6, 2 ^ i ^^^ v < v := by
   decide
@@ -101,7 +96,7 @@ def Q : Subgroup H where
   carrier := {x | ∃ v < 64, ∃ a < 2, x = q v * t ^ a}
   mul_mem' := by
     rintro _ _ ⟨v, hv, a, -, rfl⟩ ⟨w, hw, b, -, rfl⟩
-    exact ⟨v ^^^ w, xor_lt hv hw, _, Nat.mod_lt _ (by norm_num), C.mul_mul hv hw a b⟩
+    exact ⟨v ^^^ w, Certificates.Kernel.RouteCK.xor_lt64 hv hw, _, Nat.mod_lt _ (by norm_num), C.mul_mul hv hw a b⟩
   one_mem' := ⟨0, by norm_num, 0, by norm_num, by rw [C.q_zero, pow_zero, mul_one]⟩
   inv_mem' := by
     rintro _ ⟨v, hv, a, -, rfl⟩
@@ -144,7 +139,7 @@ theorem psi_mul {x y : H} (hx : x ∈ C.Q) (hy : y ∈ C.Q) :
     psi (t := t) (q := q) (x * y) = psi (t := t) (q := q) x + psi (t := t) (q := q) y := by
   obtain ⟨v, hv, a, ha, rfl⟩ := hx
   obtain ⟨w, hw, b, hb, rfl⟩ := hy
-  rw [C.mul_mul hv hw, C.psi_eq (xor_lt hv hw) (Nat.mod_lt _ (by norm_num)), C.psi_eq hv ha,
+  rw [C.mul_mul hv hw, C.psi_eq (Certificates.Kernel.RouteCK.xor_lt64 hv hw) (Nat.mod_lt _ (by norm_num)), C.psi_eq hv ha,
     C.psi_eq hw hb, bitVec_xor]
 
 theorem psi_surj (u : Fin 6 → ZMod 2) : ∃ x ∈ C.Q, psi (t := t) (q := q) x = u := by
@@ -196,7 +191,7 @@ theorem commutator_eq {v w : ℕ} (hv : v < 64) (hw : w < 64) (a b : ℕ) :
       t ^ ((gammaBit v w + gammaBit w v) % 2) := by
   have e : q v * t ^ a * (q w * t ^ b) * (q v * t ^ a)⁻¹ * (q w * t ^ b)⁻¹ =
       (q v * t ^ a * (q w * t ^ b)) * (q w * t ^ b * (q v * t ^ a))⁻¹ := by group
-  rw [e, C.mul_mul hv hw, C.mul_mul hw hv, Nat.xor_comm w v, C.mul_inv_eq (xor_lt hv hw)]
+  rw [e, C.mul_mul hv hw, C.mul_mul hw hv, Nat.xor_comm w v, C.mul_inv_eq (Certificates.Kernel.RouteCK.xor_lt64 hv hw)]
   congr 1
   omega
 
@@ -276,7 +271,7 @@ theorem not_exists_elemAbelian (hts : noTS3 = true) :
     intro v hv w hw
     obtain ⟨hv, a, -, hva⟩ := hmemΨ.mp hv
     obtain ⟨hw, b, -, hwb⟩ := hmemΨ.mp hw
-    refine hmemΨ.mpr ⟨xor_lt hv hw, (gammaBit v w + a + b) % 2, Nat.mod_lt _ (by norm_num), ?_⟩
+    refine hmemΨ.mpr ⟨Certificates.Kernel.RouteCK.xor_lt64 hv hw, (gammaBit v w + a + b) % 2, Nat.mod_lt _ (by norm_num), ?_⟩
     rw [← C.mul_mul hv hw]
     exact U.mul_mem hva hwb
   have hsing : ∀ v ∈ Ψ, qMinusBit v = 0 := by
@@ -331,11 +326,11 @@ theorem not_exists_elemAbelian (hts : noTS3 = true) :
       · simp [hcon v hv h0 h1 h2])).trans Finset.card_le_four
     omega
   have h := hts
-  rw [noTS3, allBelow_eq_true] at h
+  rw [noTS3, KS.BfsReplay.allBelow_iff] at h
   have h' := h a (hlt a ha)
-  rw [allBelow_eq_true] at h'
+  rw [KS.BfsReplay.allBelow_iff] at h'
   have h'' := h' b (hlt b hb)
-  rw [allBelow_eq_true] at h''
+  rw [KS.BfsReplay.allBelow_iff] at h''
   have h3 := h'' c (hlt c hc)
   simp only [Bool.or_eq_true, beq_iff_eq, List.any_cons, List.any_nil, Bool.or_false] at h3
   rcases h3 with ((((((h3 | h3) | h3) | h3) | h3) | h3) | h3) | h3
@@ -378,8 +373,8 @@ theorem mem_normalizer [Finite H] {c : H} (hct : c * t = t * c)
       have hi64 : 2 ^ i < 64 := by
         calc 2 ^ i < 2 ^ 6 := Nat.pow_lt_pow_right (by norm_num) hi
           _ = 64 := by norm_num
-      have hw := C.mul (2 ^ i) hi64 _ (xor_lt hi64 hv)
-      rw [xor_xor_cancel] at hw
+      have hw := C.mul (2 ^ i) hi64 _ (Certificates.Kernel.RouteCK.xor_lt64 hi64 hv)
+      rw [Nat.xor_xor_cancel_left] at hw
       have e : q v = q (2 ^ i) * q (2 ^ i ^^^ v) * (t ^ gammaBit (2 ^ i) (2 ^ i ^^^ v))⁻¹ := by
         rw [hw, mul_inv_cancel_right]
       have e' : c * q v * c⁻¹ = (c * q (2 ^ i) * c⁻¹) * (c * q (2 ^ i ^^^ v) * c⁻¹) *
@@ -387,7 +382,7 @@ theorem mem_normalizer [Finite H] {c : H} (hct : c * t = t * c)
         rw [e]
         group
       rw [e', hctk]
-      exact C.Q.mul_mem (C.Q.mul_mem (hcq i hi) (ih _ hiv (xor_lt hi64 hv)))
+      exact C.Q.mul_mem (C.Q.mul_mem (hcq i hi) (ih _ hiv (Certificates.Kernel.RouteCK.xor_lt64 hi64 hv)))
         (C.Q.inv_mem (pow_mem C.t_mem _))
   refine mem_normalizer_fintype fun x hx => ?_
   obtain ⟨v, hv, a, -, rfl⟩ := hx

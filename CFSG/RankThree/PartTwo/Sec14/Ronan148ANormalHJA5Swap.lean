@@ -13,6 +13,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item148MainProofHyp
 import TauCeti.GroupTheory.OrderOfElement.PPart
 public import CFSG.RankThree.PartOne.S12.Sec12FusSyl
 public import CFSG.RankThree.PartTwo.Sec18.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -54,7 +57,7 @@ theorem pow_three_mem_centralizer_of_a5 {X : Type*} [Group X] {T : Subgroup X}
   intro t ht
   have h1 : ((τ ^ 3) ⟨t, ht⟩ : X) = t := by rw [hτ3]; rfl
   have h2 : ((τ ^ 3) ⟨t, ht⟩ : X) = g ^ 3 * t * (g ^ 3)⁻¹ := by
-    rw [hτ, ← map_pow, Sec4.normalizerMonoidHom_apply_coe]
+    rw [hτ, ← map_pow, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     rfl
   rw [h2] at h1
   calc t * g ^ 3 = g ^ 3 * t * (g ^ 3)⁻¹ * g ^ 3 := by rw [h1]
@@ -102,7 +105,7 @@ theorem card_frame_eq_three {X : Type} [Group X] [Finite X] {E T K : Subgroup X}
   have hcard9 : ∀ {H : Subgroup X} {u : X}, H ≤ E → u ∈ E → u ≠ 1 → u ∉ H →
       H ⊔ Subgroup.zpowers u = E → Nat.card H = 9 := by
     intro H u hHE hu hu1 huH hsup
-    have h := Sec6.card_sup_mul_card_inf (hnorm hHE (Subgroup.zpowers_le.mpr hu))
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hnorm hHE (Subgroup.zpowers_le.mpr hu))
     rw [hsup, hdisj hu hu1 huH, Subgroup.card_bot, mul_one, hE27, hord hu hu1] at h
     omega
   have hCT9 : Nat.card CT = 9 := hcard9 inf_le_left htE ht1 (fun h => htC h.2) hET
@@ -127,7 +130,7 @@ theorem card_frame_eq_three {X : Type} [Group X] [Finite X] {E T K : Subgroup X}
   set W := CT ⊓ CK with hW
   have hW3 : Nat.card W = 3 := by
     have h : Nat.card ↥(CT ⊔ CK) * Nat.card ↥(CT ⊓ CK) = Nat.card CT * Nat.card CK :=
-      Sec6.card_sup_mul_card_inf (hnorm (inf_le_left : CT ≤ E) (inf_le_left : CK ≤ E))
+      Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hnorm (inf_le_left : CT ≤ E) (inf_le_left : CK ≤ E))
     rw [hsup27, hCT9, hCK9] at h
     change 27 * Nat.card W = 9 * 9 at h
     omega
@@ -135,7 +138,7 @@ theorem card_frame_eq_three {X : Type} [Group X] [Finite X] {E T K : Subgroup X}
   have hWt : W ⊔ Subgroup.zpowers t = CK := by
     refine Subgroup.eq_of_le_of_card_ge
       (sup_le (inf_le_right : W ≤ CK) (Subgroup.zpowers_le.mpr htCK)) ?_
-    have h := Sec6.card_sup_mul_card_inf (hnorm (inf_le_left.trans inf_le_left : W ≤ E)
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hnorm (inf_le_left.trans inf_le_left : W ≤ E)
       (Subgroup.zpowers_le.mpr htE))
     rw [hdisj htE ht1 htW, Subgroup.card_bot, mul_one, hW3, hord htE ht1] at h
     rw [hCK9, h]
@@ -163,15 +166,15 @@ theorem le_centralizer_of_frame {X : Type} [Group X] [Finite X] {E T K Q : Subgr
   set W := E ⊓ Subgroup.centralizer (T : Set X) ⊓ (E ⊓ Subgroup.centralizer (K : Set X)) with hW
   have hQW : Q ≤ Subgroup.centralizer (W : Set X) := by
     refine Res6Order.le_centralizer_of_card_three hQ hW3 ?_
-    have hCTn := Late.le_normalizer_inf hQE
-      (hQT.trans (Sec5.normalizer_le_normalizer_centralizer T))
-    have hCKn := Late.le_normalizer_inf hQE
-      (hQK.trans (Sec5.normalizer_le_normalizer_centralizer K))
-    exact Late.le_normalizer_inf hCTn hCKn
+    have hCTn := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQE
+      (hQT.trans (normalizer_le_centralizer_normalizer T))
+    have hCKn := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQE
+      (hQK.trans (normalizer_le_centralizer_normalizer K))
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hCTn hCKn
   have hQT' : Q ≤ Subgroup.centralizer ((E ⊓ T : Subgroup X) : Set X) :=
-    Res6Order.le_centralizer_of_card_three hQ hET3 (Late.le_normalizer_inf hQE hQT)
+    Res6Order.le_centralizer_of_card_three hQ hET3 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQE hQT)
   have hQK' : Q ≤ Subgroup.centralizer ((E ⊓ K : Subgroup X) : Set X) :=
-    Res6Order.le_centralizer_of_card_three hQ hEK3 (Late.le_normalizer_inf hQE hQK)
+    Res6Order.le_centralizer_of_card_three hQ hEK3 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQE hQK)
   intro q hq
   have hle : W ⊔ (E ⊓ T) ⊔ (E ⊓ K) ≤ Subgroup.centralizer ({q} : Set X) := by
     refine sup_le (sup_le ?_ ?_) ?_ <;> intro y hy <;>
@@ -217,7 +220,7 @@ theorem exists_order_nine_of_not_sylow {X : Type} [Group X] [Finite X] {E T K H 
       exact hu1 (Subgroup.mem_bot.mp (this ▸ Subgroup.mem_inf.mpr ⟨huE, huS⟩))
     · exact h
   set E' := E.map (MulAut.conj x).toMonoidHom with hE'
-  obtain ⟨P, hP, hEP⟩ := Sec13.Item134SylowBarProof.exists_isSylowOf_le hEH hEp
+  obtain ⟨P, hP, hEP⟩ := Ronan148D.exists_isSylowOf_ge hEH hEp
   by_cases hPE : P = E
   ·
     exfalso
@@ -226,14 +229,14 @@ theorem exists_order_nine_of_not_sylow {X : Type} [Group X] [Finite X] {E T K H 
       Subgroup.card_map_of_injective (MulAut.conj x).injective
     have hP' : CFSG.ABGLocalTools.IsSylowOf 3 E' H :=
       CFSG.ABGLocalTools.isSylowOf_of_card hxH (by rw [hE'card]; exact hP.card_eq)
-    obtain ⟨n, hnH, hn⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hP hP'
+    obtain ⟨n, hnH, hn⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hP hP'
     apply hnat (n⁻¹ * x)
     · rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       show E.map (MulAut.conj (n⁻¹ * x)).toMonoidHom = E
       rw [← Late.map_conj_map_conj, ← hE', hn, Late.map_conj_map_conj, inv_mul_cancel,
-        Late.map_conj_one]
+        LieType.Steinberg.map_conj_one]
     · rw [← Late.map_conj_map_conj, hxT]
-      exact Late.map_conj_eq_of_mem_normalizer (inv_mem (hHK hnH))
+      exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem (hHK hnH))
   obtain ⟨g, hgP, hgE, hgN⟩ := CFSG.RankThree.PartOne.Sec12Fus.exists_mem_normalizer_sdiff hEP
     hP.isPGroup (Ne.symm hPE)
   have hgH : g ∈ H := hP.le hgP
@@ -399,7 +402,7 @@ theorem pow_mem_zpowers_of_isLBConfig
     exact Dvd.dvd.mul_right (by norm_num) _
   have hzN : z ∈ Subgroup.normalizer (Lb : Set G) := by
     have huniq := (hS.chosen136.2 b hc.2.1 Lb hLb).2
-    have hmem := Sec6.map_conj_mem_thetaComponentsAt hzb hLb.1
+    have hmem := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hzb hLb.1
     have h3 : 3 ∣ Nat.card ↥(Lb.map (MulAut.conj z).toMonoidHom) := by
       rw [Subgroup.card_map_of_injective (MulAut.conj z).injective]
       exact h3Lb
@@ -419,7 +422,7 @@ theorem pow_mem_zpowers_of_isLBConfig
     rw [hπ, QuotientGroup.mk'_apply, hσ, Sec4.thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have hze := Subgroup.mem_centralizer_iff.mp hzA (e : G) (Subgroup.mem_subgroupOf.mp he)
     change z * e * z⁻¹ = e
     rw [← hze, mul_inv_cancel_right]
@@ -433,7 +436,7 @@ theorem pow_mem_zpowers_of_isLBConfig
   have hS' := Item148HJ.sec14Std_of_isLBConfig hS hc
   obtain ⟨-, hAL9, -⟩ := j2_point_facts hS'.toSec13Data ⟨φ⟩
   have hθ3 : ¬ 3 ∣ Nat.card ↥(aschbacherSolvableCore 3 ↥Lb) := by
-    have h := (Sec6.theta_solvable_and_not_dvd Lb).2
+    have h := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Lb).2
     rwa [inSubgroup, Subgroup.card_map_of_injective Lb.subtype_injective] at h
   have hinj : Function.Injective (π.comp (A.subgroupOf Lb).subtype) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -486,7 +489,7 @@ theorem pow_mem_zpowers_of_isLBConfig
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1,
         mul_inv_cancel]
     refine ⟨_, h2, ?_⟩
-    rw [Subgroup.coe_subtype, Subgroup.coe_mul, Sec4.normalizerMonoidHom_apply_coe,
+    rw [Subgroup.coe_subtype, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom,
       Subgroup.coe_inv, Subgroup.coe_pow]
   have hzb' := hLb.2.2.1
   have hmem : z ^ 3 ^ (m - 1) ∈ (Subgroup.zpowers b : Set G) := hzb' ▸ hwsc
@@ -589,21 +592,21 @@ theorem false_of_three_cycle148 {A L : Subgroup G} {c : G} (hS : Sec14Std G A c 
         Nonempty (↥(S.map (MulAut.conj y).toMonoidHom) ≃* alternatingGroup (Fin 5)) :=
     fun φ y => ⟨(Subgroup.equivMapOfInjective _ _ (MulAut.conj y).injective).symm.trans φ⟩
   have hTc : IsComponent T := by
-    have h := Res2LBal.isComponent_conj hKc x⁻¹
-    rwa [← hxT, Res2LBal.map_conj_map_conj, inv_mul_cancel, Res2LBal.map_conj_one] at h
+    have h := Sec4.dmr_conj_isComponent hKc x⁻¹
+    rwa [← hxT, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one] at h
   have hTK' : T ≠ K := by
     intro h
     obtain ⟨t, htT, -, -, htZ⟩ := exists_three_of_a5 φT
     apply htZ
     have := hTK htT
     rwa [← h] at this
-  have hT₃c : IsComponent (K.map (MulAut.conj x).toMonoidHom) := Res2LBal.isComponent_conj hKc x
+  have hT₃c : IsComponent (K.map (MulAut.conj x).toMonoidHom) := Sec4.dmr_conj_isComponent hKc x
   obtain ⟨φ₃⟩ := hiso φK x
   have h3K : K.map (MulAut.conj x).toMonoidHom ≠ K := fun h =>
     hTK' (hinj T K x (hxT.trans h.symm))
   have h4 : (K.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom = T := by
     by_contra h4
-    have hT₄c := Res2LBal.isComponent_conj hT₃c x
+    have hT₄c := Sec4.dmr_conj_isComponent hT₃c x
     obtain ⟨φ₄⟩ := hiso φ₃ x
     have h4K : (K.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom ≠ K :=
       fun h => hxK (hinj _ T x (h.trans hxT.symm))

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SNoCQ
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSpor
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -13,7 +15,7 @@ theorem map_centralizer_inf_conj {G : Type*} [Group G] {P : Subgroup G} {y k : G
     (hy : y ^ 3 = 1) {e : ℕ} (he : e = 1 ∨ e = 2) :
     (Subgroup.centralizer {y} ⊓ P : Subgroup G).map (MulAut.conj k).toMonoidHom =
       Subgroup.centralizer {k * y ^ e * k⁻¹} ⊓ P := by
-  rw [← KFacts.K426Rest.centralizer_pow_eq hy he]
+  rw [← centralizer_pow_eq_of_pow_three hy he]
   ext w
   simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
     MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -94,7 +96,7 @@ theorem card_comm_J3_le
   have hA : Nat.card (Subgroup.centralizer {((Sec21.Item228CensusProof.j3CarrierEquiv t :
       CFSG.Sporadic.Schreier.j3P) : Equiv.Perm (Fin 6156))} ⊓ CFSG.Sporadic.Schreier.j3P :
       Subgroup (Equiv.Perm (Fin 6156))) = 1080 :=
-    Eq.trans (KFacts.K426Rest.card_centralizer_of_mulEquiv
+    Eq.trans (card_centralizer_of_mulEquiv
       Sec21.Item228CensusProof.j3CarrierEquiv t).symm hC
   exact card_comm_le_of_mulEquiv Sec21.Item228CensusProof.j3CarrierEquiv t
     (card_comm_j3P_le (Sec21.Item228CensusProof.j3CarrierEquiv t).2 hord hA)

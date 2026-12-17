@@ -17,7 +17,7 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem s16h_L3_le_stabSub (L : Subgroup (MulAut W)) :
+public theorem s16h_L3_le_stabSub (L : Subgroup (MulAut W)) :
     L ≤ stabSub (commSub ⊤ L) := by
   intro g hg
   rw [mem_stabSub]
@@ -119,17 +119,6 @@ private theorem s16h_L3_resHom_injective {A L : Subgroup (MulAut W)} {t : MulAut
   have hkerbot : (s16h_L3_resHom L).ker = ⊥ := le_bot_iff.mp (hcenter ▸ hker)
   exact (s16h_L3_resHom L).ker_eq_bot_iff.mp hkerbot
 
-private theorem s16h_L3_isQuasisimple_of_mulEquiv {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (h : CFSG.Open.IsQuasisimple H) : CFSG.Open.IsQuasisimple G := by
-  obtain ⟨hperf, hsimple⟩ := h
-  have : Group.IsPerfect H := ⟨hperf⟩
-  have : Group.IsPerfect G :=
-    Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  refine ⟨Group.IsPerfect.commutator_eq_top, ?_⟩
-  have : IsSimpleGroup (H ⧸ Subgroup.center H) := hsimple
-  exact (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e
-    (Subgroup.map_center_eq e)).isSimpleGroup
-
 private noncomputable def s16h_L3_equiv {A L : Subgroup (MulAut W)} {t : MulAut W}
     (hc : s16h_H5Cfg A L t) (hL3 : IsSLn ↥L 3 1) :
     ↥L ≃* ↥(autSub L (commSub ⊤ L)) :=
@@ -198,7 +187,7 @@ private theorem s16h_L3_res_normal {A L : Subgroup (MulAut W)} {t : MulAut W}
 private theorem s16h_L3_res_quasi {A L : Subgroup (MulAut W)} {t : MulAut W}
     (hc : s16h_H5Cfg A L t) (hL3 : IsSLn ↥L 3 1) :
     CFSG.Open.IsQuasisimple ↥(autSub L (commSub ⊤ L)) :=
-  s16h_L3_isQuasisimple_of_mulEquiv (s16h_L3_equiv hc hL3).symm hc.comp.2.2
+  Open.IsQuasisimple.of_mulEquiv (s16h_L3_equiv hc hL3).symm hc.comp.2.2
 
 private theorem s16h_L3_res_sl3 {A L : Subgroup (MulAut W)} {t : MulAut W}
     (hc : s16h_H5Cfg A L t) (hL3 : IsSLn ↥L 3 1) :

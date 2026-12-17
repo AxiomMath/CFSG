@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Families
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 
@@ -49,10 +50,6 @@ theorem card_fixedAdd_dvd {F : Type} [Field F] (hF : Nat.card F = 2) (S : Set (G
     Nat.card (fixedAdd S) ∣ 16 := by
   have := AddSubgroup.card_addSubgroup_dvd_card (fixedAdd S)
   rwa [card_fun_four hF] at this
-
-theorem eq_one_or_sixteen {n : ℕ} (h : n ∣ 16) (h5 : n ≡ 1 [MOD 5]) : n = 1 ∨ n = 16 := by
-  have hle : n ≤ 16 := Nat.le_of_dvd (by norm_num) h
-  interval_cases n <;> simp_all [Nat.ModEq]
 
 @[expose, instance_reducible] def actOn {F : Type} [Field F] (A : Subgroup (GL (Fin 4) F))
     (C : AddSubgroup (Fin 4 → F)) (h : ∀ a ∈ A, ∀ c ∈ C, a • c ∈ C) : MulAction A C where
@@ -214,7 +211,7 @@ theorem kc3For_L4 : Kc3For Kc3L4 := by
   let pQ : Subgroup ↥K := (blockQ L).subgroupOf K
   let H : Subgroup (GL (Fin 4) F) := pL.map φ
   let Q : Subgroup (GL (Fin 4) F) := pQ.map φ
-  have hQL : blockQ L ≤ L := C1.blockQ_le L
+  have hQL : blockQ L ≤ L := Setup.Campbell.blockQ_le_self L
   have hQH : Q ≤ H := by
     refine Subgroup.map_mono ?_
     intro y hy

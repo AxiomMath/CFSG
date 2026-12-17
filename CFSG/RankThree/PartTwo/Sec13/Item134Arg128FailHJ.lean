@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Lift
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec14.Item14J2
 import CFSG.RankThree.PartTwo.Sec13.Item13Prod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -54,18 +57,12 @@ theorem heis_inf_centralizer_le_of_card_nine {P : Subgroup X} (hH : Sec4.IsHeisT
   rw [hcomm] at hcle
   intro z hz
   have hzc : (⟨z, hz.1⟩ : ↥P) ∈ Subgroup.center ↥P := by
-    rw [← Sec14.map_subtype_center_eq] at hz
+    rw [← map_center] at hz
     obtain ⟨w, hw, hwz⟩ := hz
     have : w = ⟨z, hz.1⟩ := Subtype.ext hwz
     rw [← this]
     exact hw
   exact Subgroup.mem_subgroupOf.mp (hcle hzc)
-
-omit [Finite X] in
-theorem card_inf_centralizer_of_heis {P : Subgroup X} (hH : Sec4.IsHeisThree P) :
-    Nat.card (P ⊓ Subgroup.centralizer (P : Set X) : Subgroup X) = 3 := by
-  rw [← Sec14.map_subtype_center_eq, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact hH.1.2.2.2
 
 omit [Finite X] in
 theorem commutator_mem_inf_centralizer_of_heis {P : Subgroup X} (hH : Sec4.IsHeisThree P)
@@ -74,7 +71,7 @@ theorem commutator_mem_inf_centralizer_of_heis {P : Subgroup X} (hH : Sec4.IsHei
   have h1 : ⁅(⟨x, hx⟩ : ↥P), (⟨y, hy⟩ : ↥P)⁆ ∈ Subgroup.center ↥P := by
     rw [← hH.1.2.1, commutator_def]
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-  rw [← Sec14.map_subtype_center_eq]
+  rw [← map_center]
   refine ⟨_, h1, ?_⟩
   simp [commutatorElement_def]
 
@@ -213,7 +210,7 @@ theorem exists_mem_conj_eq_inv_of_mk {J : Subgroup G} {d : G} (hdJ : d ∈ J) (h
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 J) with hπ
   set d' : J := ⟨d, hdJ⟩ with hd'
   have hD3 : IsPGroup 3 (Subgroup.zpowers d') :=
-    isPGroup_zpowers_of_pow (k := 1) (by rw [pow_one]; exact Subtype.ext (by simpa using hd3))
+    a6vi_isPGroup_zpowers (e := 1) (by rw [pow_one]; exact Subtype.ext (by simpa using hd3))
   have hgbN : gb ∈ Subgroup.normalizer (((Subgroup.zpowers d').map π :
       Subgroup (J ⧸ aschbacherSolvableCore 3 J)) : Set (J ⧸ aschbacherSolvableCore 3 J)) := by
     refine Subgroup.mem_normalizer_fintype fun y hy => ?_

@@ -20,10 +20,6 @@ theorem cqt_M_le_normalizer_Q (H : StrothHyp M Q Z) :
   rw [H.hQ]
   exact (inSubgroup_pCore_two M).2.2
 
-theorem cqt_Z_le_Q (H : StrothHyp M Q Z) : Z ≤ Q := by
-  rw [H.hZ]
-  exact Subgroup.map_subtype_le _
-
 theorem cqt_conj_mem_Z (H : StrothHyp M Q Z) {m : G} (hm : m ∈ M) {z : G} (hz : z ∈ Z) :
     m * z * m⁻¹ ∈ Z :=
   (Subgroup.mem_normalizer_iff.mp (H.maxAb.prop.2.1 hm) z).mp hz

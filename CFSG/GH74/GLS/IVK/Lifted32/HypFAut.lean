@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Lifted32.HypSetting
 public import CFSG.GH74.GLS.IVK.Lifted.SLSign
 import all CFSG.GH74.GLS.Stage1.Thm4.L97b
 import all CFSG.GH74.GLS.Stage1.Thm4.L98b
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GH74.GLS.IVK.Lifted.SL2Aut
 
 public section
 
@@ -22,15 +24,6 @@ section Dict
 theorem stableAut_one {F : Type} [Field F] (g : IVK.SL2 F) :
     stableAut (StatedSL 2 F) (fieldStable_statedSL 2) 1 g = g :=
   Subtype.ext (Units.ext (by ext i j; rfl))
-
-theorem stableAut_eq_slFieldAut' {F : Type} [Field F] [Finite F] (σ : F ≃+* F)
-    (g : Matrix.SpecialLinearGroup (Fin 2) F) :
-    stableAut (StatedSL 2 F) (fieldStable_statedSL 2) σ (specialLinearGroupEquivStatedSL 2 F g) =
-      specialLinearGroupEquivStatedSL 2 F (IVK.Lifted.slFieldAut σ g) := by
-  apply Subtype.ext
-  apply Units.ext
-  ext i j
-  rfl
 
 theorem dict_indFAut (h2A7 : IVK.Lifted.II4_2A7) {Q : Type} [Group Q] [Finite Q]
     (hO : IVK.Lifted.HatOK Q) (φ : MulAut Q) (hφ2 : φ * φ = 1) (hφ : IsFAutomorphism Q φ) :
@@ -58,7 +51,7 @@ theorem dict_indFAut (h2A7 : IVK.Lifted.II4_2A7) {Q : Type} [Group Q] [Finite Q]
           simp only [MulAut.mul_apply, MulAut.congr_apply] at this
           simpa using this
         show specialLinearGroupEquivStatedSL 2 F ((eH.trans β⁻¹) (φ x)) = _
-        rw [h1, ← stableAut_eq_slFieldAut']
+        rw [h1, ← Prod3.stableAut_eq_slFieldAut]
         rfl
   · right
     refine ⟨h7, ?_⟩
@@ -68,7 +61,7 @@ theorem dict_indFAut (h2A7 : IVK.Lifted.II4_2A7) {Q : Type} [Group Q] [Finite Q]
       have hcz : c ∈ Subgroup.center Q :=
         IVK.Lifted.dict_inner h2A7 hO.sl2 c (by rw [hc]; exact hφ)
       rw [← hc]
-      exact IVK.Lifted.conj_eq_one_of_mem_center hcz
+      exact conj_eq_one_of_mem_center hcz
     · right
       exact hin
 

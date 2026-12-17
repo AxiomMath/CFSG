@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L107bAux
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_5
 
 public section
 
@@ -9,34 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-private lemma inv_mul_mem_of_index_le_two {A : Type*} [Group A] [Finite A] {K : Subgroup A}
-    (hidx : K.index ≤ 2) {x y : A} (hx : x ∉ K) (hy : y ∉ K) : x⁻¹ * y ∈ K := by
-  have h2 : K.index = 2 := by
-    have h0 : K.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-    have h1 : K.index ≠ 1 := by
-      intro h1
-      have htop : K = ⊤ := Subgroup.index_eq_one.mp h1
-      exact hx (by rw [htop]; exact Subgroup.mem_top x)
-    omega
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff'.mp h2
-  have hx' : a * x ∈ K := (xor_iff_iff_not.mp (ha x)).2 hx
-  have hy' : a * y ∈ K := (xor_iff_iff_not.mp (ha y)).2 hy
-  have hm : (a * x)⁻¹ * (a * y) ∈ K := K.mul_mem (K.inv_mem hx') hy'
-  have he : (a * x)⁻¹ * (a * y) = x⁻¹ * y := by group
-  rwa [he] at hm
-
-private lemma inv_mul_mem_of_relIndex_le_two [Finite G] {I N : Subgroup G}
-    (hidx : I.relIndex N ≤ 2) {x y : G} (hx : x ∈ N) (hy : y ∈ N) (hxI : x ∉ I)
-    (hyI : y ∉ I) : x⁻¹ * y ∈ I := by
-  have hxI' : (⟨x, hx⟩ : N) ∉ I.subgroupOf N := by
-    simpa only [Subgroup.mem_subgroupOf] using hxI
-  have hyI' : (⟨y, hy⟩ : N) ∉ I.subgroupOf N := by
-    simpa only [Subgroup.mem_subgroupOf] using hyI
-  have hK : (I.subgroupOf N).index ≤ 2 := hidx
-  have h := inv_mul_mem_of_index_le_two (A := N) (K := I.subgroupOf N) hK
-    (x := (⟨x, hx⟩ : N)) (y := (⟨y, hy⟩ : N)) hxI' hyI'
-  simpa only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] using h
 
 private lemma comm_mem_of_mem_inf {t : G} {L S : Subgroup G}
     (hSN : S ≤ normalizer (L : Set G))

@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.NonLocal.UMain
 public import CFSG.SignalizerFunctorTheorem.NonLocal.HeisDist
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadical
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -25,19 +26,14 @@ noncomputable def pad (u : Fin m → k) : Fin (m + 2) → k :=
 noncomputable def isoVec (ι : k) : Fin (m + 2) → k :=
   (Fin.cons 1 (Fin.cons ι 0 : Fin (m + 1) → k) : Fin (m + 2) → k)
 
-theorem hform_apply {n : ℕ} (x y : Fin n → k) :
-    gramForm h₀ (1 : Matrix (Fin n) (Fin n) k) x y = ∑ a, h₀.bar (x a) * y a := by
-  rw [gramForm_apply, one_mulVec]
-  rfl
-
 theorem hform_pad (u u' : Fin m → k) :
     gramForm h₀ (1 : Matrix (Fin (m + 2)) (Fin (m + 2)) k) (pad u) (pad u') =
       ∑ j, h₀.bar (u j) * u' j := by
-  simp [hform_apply, pad, Fin.sum_univ_succ]
+  simp [RankThree.PartOne.KCUnitaryDefining.gramForm_one_apply, pad, Fin.sum_univ_succ]
 
 theorem hform_isoVec_isoVec {ι : k} (hι : h₀.norm ι = -1) :
     gramForm h₀ (1 : Matrix (Fin (m + 2)) (Fin (m + 2)) k) (isoVec ι) (isoVec ι) = 0 := by
-  simp [hform_apply, isoVec, Fin.sum_univ_succ]
+  simp [RankThree.PartOne.KCUnitaryDefining.gramForm_one_apply, isoVec, Fin.sum_univ_succ]
   rw [mul_comm]
   have := hι
   rw [UnitaryFieldData.norm] at this
@@ -45,11 +41,11 @@ theorem hform_isoVec_isoVec {ι : k} (hι : h₀.norm ι = -1) :
 
 theorem hform_isoVec_pad (ι : k) (u : Fin m → k) :
     gramForm h₀ (1 : Matrix (Fin (m + 2)) (Fin (m + 2)) k) (isoVec ι) (pad u) = 0 := by
-  simp [hform_apply, isoVec, pad, Fin.sum_univ_succ]
+  simp [RankThree.PartOne.KCUnitaryDefining.gramForm_one_apply, isoVec, pad, Fin.sum_univ_succ]
 
 theorem hform_pad_isoVec (ι : k) (u : Fin m → k) :
     gramForm h₀ (1 : Matrix (Fin (m + 2)) (Fin (m + 2)) k) (pad u) (isoVec ι) = 0 := by
-  simp [hform_apply, isoVec, pad, Fin.sum_univ_succ]
+  simp [RankThree.PartOne.KCUnitaryDefining.gramForm_one_apply, isoVec, pad, Fin.sum_univ_succ]
 
 theorem pad_add (u u' : Fin m → k) : pad (u + u') = pad u + pad u' := by
   ext a
@@ -150,10 +146,6 @@ theorem eichSU_inv {ι : k} (hι : h₀.norm ι = -1) {u : Fin m → k} {c : k}
     rw [hc]
     ring
   exact (eichSU_ext hι _ (by simp) (by rw [h0, h1])).trans (eichSU_zero h₀ hι)
-
-theorem exists_norm_neg_one : ∃ ι : k, h₀.norm ι = -1 := by
-  obtain ⟨ι, hι⟩ := h₀.normHom_surjective ⟨-1, neg_mem (one_mem _)⟩
-  exact ⟨ι, by simpa using congrArg Subtype.val hι⟩
 
 theorem exists_trace_eq_one : ∃ κ : k, κ + h₀.bar κ = 1 := by
   obtain ⟨x, hx⟩ : ∃ x : k, x + h₀.bar x ≠ 0 := by
@@ -426,7 +418,7 @@ theorem unitary_heisenberg_system_add_two (m : ℕ) : UnitaryHeisenbergSystem h�
   have hfin : Finite k := h₀.finite
   have : Fact ℓ.Prime := ⟨h₀.prime⟩
   have : CharP k ℓ := h₀.charP
-  obtain ⟨ι, hι⟩ := exists_norm_neg_one h₀
+  obtain ⟨ι, hι⟩ := OddUnitaryInvolutionSylow.exists_norm_eq_neg_one h₀
   obtain ⟨ι₁, hι₁⟩ := h₀.exists_bar_ne
   obtain ⟨κ, hκ⟩ := exists_trace_eq_one h₀
   have hκ₀ := bar_bar_sub_self (h₀ := h₀) ι₁

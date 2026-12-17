@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalChoice
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalReduce
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -64,7 +66,7 @@ theorem mem_sup {e : F} (he : e ≠ 1) {a : G}
       rw [hd]
       linear_combination this
   rw [← h3]
-  exact mul_mem (mem_sup_left h1) (mem_sup_right h2)
+  exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
 
 end SplitData
 
@@ -93,7 +95,7 @@ theorem caseB (I : Inputs74) (hTy : RankTwoClassicalEvenType (rankTwoQuot A))
     (hc.orderOf_aPart I.h32 ht ht1 hρ) hnp hn hI
   rw [← hTJ] at hsd
   obtain ⟨m, hm⟩ := D.exists_q_eq
-  have : CharP F 2 := charP_two_of_card (k := m) (by rw [hF, hm])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := m) (by rw [hF, hm])
   have := Fintype.ofFinite F
   have hcardF : 1 < ((Finset.univ.erase (0 : F)).erase 1).card := by
     have h1 : Fintype.card F = D.q := by rw [← Nat.card_eq_fintype_card, hF]
@@ -144,7 +146,7 @@ theorem caseB (I : Inputs74) (hTy : RankTwoClassicalEvenType (rankTwoQuot A))
     have hle : T ⊔ rightConjugate T a ≤ sec3V T (rightConjugate T a) := le_sec3V_of ⟨a, rfl⟩
     refine (eq_of_le_of_card_ge hle (le_of_eq ?_)).symm
     rw [(hc.card_derived I hTy D hfam hq hcen hne).2,
-      card_sup_eq_mul (hcen.trans (centralizer_le_normalizer _)) hinf,
+      inv_card_sup (hcen.trans (centralizer_le_normalizer _)) hinf,
       rightConjugate_card, hTq]
   have hV₁ := hVeq a₁ hcen₁ hinf₁ hne₁
   have hV₂ := hVeq a₂ hcen₂ hinf₂ hne₂
@@ -154,8 +156,8 @@ theorem caseB (I : Inputs74) (hTy : RankTwoClassicalEvenType (rankTwoQuot A))
       obtain ⟨d, rfl⟩ := (hsd.mem_rightConjugate_iff ha₂).mp hv
       exact hsd.mem_sup he₁.1 ha₁ d (e₂ * d)
     refine eq_of_le_of_card_ge hle ?_
-    rw [card_sup_eq_mul (hcen₁.trans (centralizer_le_normalizer _)) hinf₁,
-      card_sup_eq_mul (hcen₂.trans (centralizer_le_normalizer _)) hinf₂, rightConjugate_card,
+    rw [inv_card_sup (hcen₁.trans (centralizer_le_normalizer _)) hinf₁,
+      inv_card_sup (hcen₂.trans (centralizer_le_normalizer _)) hinf₂, rightConjugate_card,
       rightConjugate_card]
   have hcov : ∃ a : G, rightConjugate T a ≤ T ⊔ rightConjugate T a₁ ∧
       sec3V T (rightConjugate T a) = T ⊔ rightConjugate T a₁ ∧

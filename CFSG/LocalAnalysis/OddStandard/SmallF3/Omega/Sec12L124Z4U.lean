@@ -52,7 +52,7 @@ theorem sec124_exists_u (F : Sec12Frame t L S) {X0 : Subgroup G}
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
     obtain ⟨v, hv, rfl⟩ := (hperm.2.2.1 c).mp hc
-    have hv' : IsEvenVec (permVec sec124Sigma v) := isEvenVec_permVec _ hv
+    have hv' : IsEvenVec (permVec sec124Sigma v) := permVec_even _ hv
     have h2 : x * x * φ v * (x * x)⁻¹ = φ v := by
       calc x * x * φ v * (x * x)⁻¹ = x * (x * φ v * x⁻¹) * x⁻¹ := by group
         _ = x * φ (permVec sec124Sigma v) * x⁻¹ := by rw [hact v hv]

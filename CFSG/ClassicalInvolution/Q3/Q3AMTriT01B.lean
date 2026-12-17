@@ -91,9 +91,9 @@ theorem table_dispatch (D : LieSystemData3 ι Z Φ) (hconj : ConjInvariant Φ)
         exfalso
         apply hne
         have e1 : J₁ = (D.hom i₁).range := by
-          rw [hJ₁, Q3Y.eq_top_of_mem_fund_sl23 hk hR₁, Subgroup.map_top]
+          rw [hJ₁, Q3W.eq_top_of_mem_fund_sl23 hk hR₁, Subgroup.map_top]
         have e2 : J₂ = (D.hom i₁).range := by
-          rw [hJ₂, Q3Y.eq_top_of_mem_fund_sl23 hk hR₂, Subgroup.map_top]
+          rw [hJ₂, Q3W.eq_top_of_mem_fund_sl23 hk hR₂, Subgroup.map_top]
         rw [e1, e2]
       obtain ⟨f, hfc, hfz⟩ : ∃ f ∈ Subgroup.center (D.kind i₁).G, D.hom i₁ f = zb := by
         refine ⟨r₁ * r₂, ?_, by rw [map_mul, hr₁, hr₂, hab]⟩
@@ -116,7 +116,7 @@ theorem table_dispatch (D : LieSystemData3 ι Z Φ) (hconj : ConjInvariant Φ)
         have hkind' : D'.kind i₁ = compModel 3 1 t n := hkind
         let M : Ih8Model 3 1 Φ t n 1 :=
           Q3T6.ih8ModelOfSystemU D' i₁ hconj hft hadm (Or.inl rfl) hkind'
-        rcases muKind_cases3 false t n with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+        rcases MuTab.muKind_cases false t n with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
           ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
           ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | hlarge
         ·
@@ -213,9 +213,9 @@ theorem table_dispatch (D : LieSystemData3 ι Z Φ) (hconj : ConjInvariant Φ)
         (fun y => by rw [hr₂]; exact (hbcen (D.hom i₂ y)).symm)
       exact hb.ne_one (by rw [← hr₂, hr2, map_one])
     have hJ₁r : J₁ = (D.hom i₁).range := by
-      rw [hJ₁, Q3Y.eq_top_of_mem_fund_sl23 hk₁ hR₁, Subgroup.map_top]
+      rw [hJ₁, Q3W.eq_top_of_mem_fund_sl23 hk₁ hR₁, Subgroup.map_top]
     have hJ₂r : J₂ = (D.hom i₂).range := by
-      rw [hJ₂, Q3Y.eq_top_of_mem_fund_sl23 hk₂ hR₂, Subgroup.map_top]
+      rw [hJ₂, Q3W.eq_top_of_mem_fund_sl23 hk₂ hR₂, Subgroup.map_top]
     have hab_ne : a ≠ b := fun h => hzb (by rw [← hab, h]; exact hb.sq)
     exact ⟨i₁, i₂, h12, hall, hk₁, hk₂, a, b, hle₁ ha.mem, hle₂ hb.mem, hab_ne, ha.sq, hb.sq,
       ha.ne_one, hb.ne_one, hacen, hbcen, fun u hu hu2 => ha.unique u (hJ₁r ▸ hu) hu2,

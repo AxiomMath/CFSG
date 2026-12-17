@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorsionDefs
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDetExc
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -133,7 +134,7 @@ private theorem tn_Tits_ordA_one_ne {a : ℕ} (ha : 1 ≤ a)
   have hAr' : CFSG.Open.ordA 1 (2 ^ a) = 2 ^ a * r := by simpa using hAr
   have heq : 2 ^ 11 * 8775 = 2 ^ a * r := by
     rw [← CFSG.Timmesfeld.Orders.ordTits_eq, h, hAr']
-  have h11 : 11 = a := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd hr heq
+  have h11 : 11 = a := eq_of_pow_mul_odd hodd hr heq
   subst h11
   have hlt : CFSG.Open.ordTits < CFSG.Open.ordA 1 (2 ^ 11) :=
     lt_of_lt_of_le tn_ordTits_lt

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81F3
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Fus3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -31,11 +37,11 @@ theorem D_sup_tau_inf_P (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (F
   rw [eq_bot_iff]
   intro w hw
   obtain ⟨hw1, hw2⟩ := mem_inf.mp hw
-  obtain ⟨x, hx, y, hy, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hc hw1
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hw1
   have hwS : x * y ∈ h.S := mul_mem (h.toHyp52.D_le_S hx)
     ((zpowers_le.mpr d.tau_mem_S) hy)
   have hwP : x * y ∈ h.P := mem_inf.mpr ⟨hwS, hw2⟩
-  rcases eq_one_or_of_mem_zpowers_of_mul_self d.tau_sq hy with h1 | h1
+  rcases mem_zpowers_involution d.tau_sq hy with h1 | h1
   · rw [h1, mul_one] at hwP ⊢
     rw [← h.toHyp52.D_inf_P_eq_bot H₁.center_J]
     exact mem_inf.mpr ⟨hx, hwP⟩
@@ -55,18 +61,18 @@ theorem card_elem_D (hRk : CFL2Rank) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCe
     exact (Commute.zpow_right (show Commute x d.tau from (d.D_comm_tau F (hXD hx)).symm) k).eq
   have hτ2 : ∀ y ∈ zpowers d.tau, y * y = 1 := by
     intro y hy
-    rcases eq_one_or_of_mem_zpowers_of_mul_self d.tau_sq hy with h1 | h1
+    rcases mem_zpowers_involution d.tau_sq hy with h1 | h1
     · rw [h1, one_mul]
     · rw [h1]; exact d.tau_sq
   have hdisj : X ⊓ zpowers d.tau = ⊥ := by
     rw [eq_bot_iff]
     intro w hw
     obtain ⟨hwX, hwτ⟩ := mem_inf.mp hw
-    rcases eq_one_or_of_mem_zpowers_of_mul_self d.tau_sq hwτ with h1 | h1
+    rcases mem_zpowers_involution d.tau_sq hwτ with h1 | h1
     · exact h1
     · exfalso
-      exact d.tau_not_mem_DP hCF1 hCF2 F (mem_sup_left (h1 ▸ hXD hwX))
-  have hcard := Seven.card_sup_of_commute hc hdisj
+      exact d.tau_not_mem_DP hCF1 hCF2 F (Subgroup.mem_sup_left (h1 ▸ hXD hwX))
+  have hcard := card_sup_eq_mul hc hdisj
   have hτord : Nat.card (zpowers d.tau) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact d.tau_sq)
@@ -133,7 +139,7 @@ theorem rhoS_inf_centralizer_le (hC : CFL2C) (hCF1 : CFSec8Simple)
     have := (h.toHyp52.D_inf_P_eq_bot H₁.center_J) ▸ mem_inf.mpr ⟨d.z_D, hzP⟩
     exact d.z_ne_one (mem_bot.mp this)
   have hτ1 : ρτ ≠ 1 := fun h1 => d.tau_not_mem_DP hCF1 hCF2 F
-    (mem_sup_right ((rho_eq_one_iff (h := h) d.tau_mem_S).mp h1))
+    (Subgroup.mem_sup_right ((rho_eq_one_iff (h := h) d.tau_mem_S).mp h1))
   have hzτ : ρz ≠ ρτ := by
     intro h1
     have h2 : rhoS (mul_mem (inv_mem hzS) d.tau_mem_S) = 1 := by
@@ -164,12 +170,12 @@ theorem rhoS_inf_centralizer_le (hC : CFL2C) (hCF1 : CFSec8Simple)
     rw [eq_bot_iff]
     intro w hw
     obtain ⟨hw1, hw2⟩ := mem_inf.mp hw
-    rcases eq_one_or_of_mem_zpowers_of_mul_self hz2 hw1 with h1 | h1
+    rcases mem_zpowers_involution hz2 hw1 with h1 | h1
     · exact h1
-    · rcases eq_one_or_of_mem_zpowers_of_mul_self hτ2 hw2 with h2 | h2
+    · rcases mem_zpowers_involution hτ2 hw2 with h2 | h2
       · exact h2
       · exact absurd (h1.symm.trans h2) hzτ
-  have hcardW := Seven.card_sup_of_commute hcW hdW
+  have hcardW := card_sup_eq_mul hcW hdW
   rw [hcz, hcτ] at hcardW
   have hWC : zpowers ρz ⊔ zpowers ρτ ≤ C := sup_le (zpowers_le.mpr hzC) (zpowers_le.mpr hτC)
   have hCW : C = zpowers ρz ⊔ zpowers ρτ := (eq_of_le_of_card_ge hWC (by omega)).symm
@@ -205,10 +211,10 @@ theorem le_D_sup_R0 (hRk : CFL2Rank) (hJ : CFL2J) (hC : CFL2C) (hCF1 : CFSec8Sim
     (rhoImg_mul_self hE2) h8
   rw [hinn] at h4
   have h5 : Seven.rhoImg h.J E ≤ Seven.rhoImg h.J (h.D ⊔ zpowers d.tau) :=
-    h4.trans (sup_le (map_mono fun x hx => mem_subgroupOf.mpr (mem_sup_left
+    h4.trans (sup_le (map_mono fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_left
       (mem_subgroupOf.mp hx))) ((d.rhoS_inf_centralizer_le hC hCF1 hCF2 F).trans
-        (sup_le (zpowers_le.mpr (rhoS_mem (h.toHyp52.D_le_S d.z_D) (mem_sup_left d.z_D)))
-          (zpowers_le.mpr (rhoS_mem d.tau_mem_S (mem_sup_right (mem_zpowers _)))))))
+        (sup_le (zpowers_le.mpr (rhoS_mem (h.toHyp52.D_le_S d.z_D) (Subgroup.mem_sup_left d.z_D)))
+          (zpowers_le.mpr (rhoS_mem d.tau_mem_S (Subgroup.mem_sup_right (mem_zpowers _)))))))
   intro e he
   obtain ⟨w, hw, hwe⟩ := mem_map.mp (h5 (rhoS_mem (hES he) he))
   have hwS : (w : H) ∈ h.S :=
@@ -222,11 +228,11 @@ theorem le_D_sup_R0 (hRk : CFL2Rank) (hJ : CFL2J) (hC : CFL2C) (hCF1 : CFSec8Sim
       show d.tau = d.tau * d.b * d.b
       rw [mul_assoc, d.b_mul_self, mul_one]
     rw [this]
-    exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left d.b_mem_P)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left d.b_mem_P)
   have hle : h.D ⊔ zpowers d.tau ≤ h.D ⊔ d.R0 := sup_le le_sup_left
-    (zpowers_le.mpr (mem_sup_right hτR))
+    (zpowers_le.mpr (Subgroup.mem_sup_right hτR))
   rw [show e = (w : H) * ((w : H)⁻¹ * e) by group]
-  exact mul_mem (hle (mem_subgroupOf.mp hw)) (mem_sup_right (mem_sup_left h6))
+  exact mul_mem (hle (mem_subgroupOf.mp hw)) (Subgroup.mem_sup_right (Subgroup.mem_sup_left h6))
 
 theorem eq_sup_of_card_eq (hRk : CFL2Rank) (hJ : CFL2J) (hC : CFL2C) (hCF1 : CFSec8Simple)
     (hCF2 : CFSec8InnerCentralizer) (F : d.Facts) {E : Subgroup H} (hES : E ≤ h.S)

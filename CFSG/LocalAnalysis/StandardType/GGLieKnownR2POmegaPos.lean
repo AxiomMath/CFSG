@@ -15,14 +15,6 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
 
 namespace CFSG.StandardType.LieKnownR2.POmega
 
-private theorem pomega_ns_of_component {X : Type} [Group X] {J G₀ D : Subgroup X}
-    (h : CFSG.Assembly.IsComponentOf J (G₀ ⊓ Subgroup.centralizer (D : Set X))) :
-    ¬ Group.IsSolvable ↥J := by
-  have : Group.IsPerfect ↥J := Group.isPerfect_def.mpr h.2.2.1
-  have : IsSimpleGroup (↥J ⧸ Subgroup.center ↥J) := h.2.2.2
-  have : Nontrivial ↥J := (QuotientGroup.mk'_surjective (Subgroup.center ↥J)).nontrivial
-  exact Group.IsPerfect.not_isSolvable ↥J
-
 private theorem pomega_itemTwo_orth
     {t'' : StatedLieTag} (ht'' : t'' = .POmegaPlus ∨ t'' = .POmegaMinus) {f mK : ℕ}
     (hf : 1 ≤ f) (hmK : 3 ≤ mK) (hf2 : mK = 3 → 2 ≤ f) {X : Type} [Group X] [Finite X]

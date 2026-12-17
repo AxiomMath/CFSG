@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBJTwE6ThreeTwoWeylAux
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -29,7 +30,7 @@ theorem tw1w_three_le_compRank
   by_contra hle
   rw [not_le] at hle
   have h3 : ((3 : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerAbs.natCast_three_ne_zero_of_charTwo
+    ggTw_cast_three_ne_zero
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hfinΨ : (componentRoots (rootCharHom a) i).Finite :=
     (finite_setOf_isRoot Tag.E6).subset fun γ hγ => hγ.1.1

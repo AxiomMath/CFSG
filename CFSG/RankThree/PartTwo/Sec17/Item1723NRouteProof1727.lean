@@ -7,6 +7,12 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
 public import CFSG.RankThree.PartTwo.Sec17.Item1727HJ
 public import CFSG.RankThree.PartTwo.Sec17.Item1727Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -55,15 +61,15 @@ theorem exists_normalizes_inverts (h415 : Sec4.Item4_15) (h1715 : Item1715)
   have htc : t * c = c * t := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer_c htL)
   have htA : t ∈ Subgroup.normalizer (A : Set G) := by
     rw [hAeq]
-    exact mem_normalizer_sup
-      (Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer (h.le_centralizer_c htL))
+    exact mem_normalizer_sup_of_mem
+      (mem_normalizer_zpowers_uc6b (h.le_centralizer_c htL))
       htAL
   obtain ⟨x, hx, hxQ⟩ := htr Q h.mem_qStar_G _ (map_conj_mem_qStarTop htA h.mem_qStar_G)
   have hxC : x ∈ Subgroup.centralizer (A : Set G) := pPrimeCoreOf_le 3 _ hx
-  have hxA : x ∈ Subgroup.normalizer (A : Set G) := xA_le_normalizer A hx
+  have hxA : x ∈ Subgroup.normalizer (A : Set G) := Proof162.xA_le_normalizer A hx
   set t₁ := x⁻¹ * t with ht₁def
   have ht₁Q : t₁ ∈ Subgroup.normalizer (Q : Set G) :=
-    inv_mul_mem_normalizer_of_map_conj_eq hxQ.symm
+    inv_mul_mem_normalizer_of_map_conjHom_eq hxQ.symm
   have ht₁A : t₁ ∈ Subgroup.normalizer (A : Set G) := mul_mem (inv_mem hxA) htA
   have ht₁a : ∀ a ∈ A, t₁ * a * t₁⁻¹ = t * a * t⁻¹ := by
     intro a ha
@@ -74,7 +80,7 @@ theorem exists_normalizes_inverts (h415 : Sec4.Item4_15) (h1715 : Item1715)
       _ = t * a * t⁻¹ := by rw [hxta, inv_mul_cancel_left]
   obtain ⟨j, hj⟩ := exists_conj_eq_pow h1723 h.toSec17W ht₁A
   refine ⟨(w ^ j)⁻¹ * t₁, mul_mem (inv_mem (pow_mem h.w_normalizes_Q j)) ht₁Q,
-    inv_mul_mem_normalizer_of_map_conj_eq hj.symm, ?_, ?_⟩
+    inv_mul_mem_normalizer_of_map_conjHom_eq hj.symm, ?_, ?_⟩
   ·
     have hwjc : w ^ j * c = c * w ^ j :=
       (Commute.pow_left (show Commute w c from h.w_commute_c.symm) j).eq
@@ -91,17 +97,17 @@ theorem exists_normalizes_inverts (h415 : Sec4.Item4_15) (h1715 : Item1715)
       have hle : Subgroup.zpowers e ⊔ Subgroup.zpowers d ≤ A ⊓ L :=
         sup_le (Subgroup.zpowers_le.mpr heAL) hdAL
       have hdN : Subgroup.zpowers d ≤ Subgroup.normalizer (Subgroup.zpowers e : Set G) :=
-        Subgroup.zpowers_le.mpr (Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer
+        Subgroup.zpowers_le.mpr (mem_normalizer_zpowers_uc6b
           (Subgroup.mem_centralizer_singleton_iff.mpr hde))
       have hdisj : Disjoint (Subgroup.zpowers e) (Subgroup.zpowers d) := by
         rw [disjoint_iff, inf_comm]
-        exact inf_zpowers_eq_bot heo hed
+        exact inf_zpowers_eq_bot_of_not_mem' heo hed
       have hcard : Nat.card (Subgroup.zpowers e ⊔ Subgroup.zpowers d : Subgroup G) = 9 := by
         rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hdN hdisj,
           Nat.card_zpowers, Nat.card_zpowers, heo, orderOf_eq_prime hd3 h.d_ne_one]
       exact (Subgroup.eq_of_le_of_card_ge hle (by rw [h9, hcard])).symm
     have heC : e ∈ Subgroup.centralizer (Subgroup.zpowers d : Set G) := by
-      rw [KFacts.KS14.centralizer_zpowers_eq]
+      rw [centralizer_zpowers']
       exact Subgroup.mem_centralizer_singleton_iff.mpr hde.symm
     have hweAL' := hweAL
     rw [hAL] at hweAL'
@@ -189,23 +195,23 @@ theorem item1727_at (h415 : Sec4.Item4_15) (h1715 : Item1715) (h1719 : Item1719)
     have hle : Subgroup.zpowers e ⊔ Subgroup.zpowers d ≤ A ⊓ L :=
       sup_le (Subgroup.zpowers_le.mpr heAL) hdAL
     have hdN : Subgroup.zpowers d ≤ Subgroup.normalizer (Subgroup.zpowers e : Set G) :=
-      Subgroup.zpowers_le.mpr (Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer
+      Subgroup.zpowers_le.mpr (mem_normalizer_zpowers_uc6b
         (Subgroup.mem_centralizer_singleton_iff.mpr hde))
     have hdisj : Disjoint (Subgroup.zpowers e) (Subgroup.zpowers d) := by
       rw [disjoint_iff, inf_comm]
-      exact inf_zpowers_eq_bot heo hed
+      exact inf_zpowers_eq_bot_of_not_mem' heo hed
     have hcard : Nat.card (Subgroup.zpowers e ⊔ Subgroup.zpowers d : Subgroup G) = 9 := by
       rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hdN hdisj,
         Nat.card_zpowers, Nat.card_zpowers, heo, orderOf_eq_prime hd3 h.d_ne_one]
     exact (Subgroup.eq_of_le_of_card_ge hle (by rw [h9, hcard])).symm
   have heC : e ∈ Subgroup.centralizer (Subgroup.zpowers d : Set G) := by
-    rw [KFacts.KS14.centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     exact Subgroup.mem_centralizer_singleton_iff.mpr hde.symm
   have hdzC : Subgroup.zpowers d ≤ Subgroup.centralizer (Z₁ : Set G) :=
     Subgroup.zpowers_le.mpr hdC
   obtain ⟨hsL, -⟩ := h.zpowers_conj_s h415 h1721
   have hsAL : s ∈ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
-    le_normalizer_inf (Subgroup.zpowers_le.mpr h.s_mem_W) (Subgroup.zpowers_le.mpr hsL)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr h.s_mem_W) (Subgroup.zpowers_le.mpr hsL)
       (Subgroup.mem_zpowers s)
   have hseAL : s * e * s⁻¹ ∈ A ⊓ L := (Subgroup.mem_normalizer_iff.mp hsAL e).mp heAL
   rw [hAL] at hseAL
@@ -214,7 +220,7 @@ theorem item1727_at (h415 : Sec4.Item4_15) (h1715 : Item1715) (h1719 : Item1719)
     exists_normalizes_inverts h415 h1715 h1721 h1723 h htr heAL hed
   obtain ⟨hZ₁p2, -⟩ := Proof1724N.card_omegaOneZ h1725 h.toSec17S hQc
   have hZ₁e : CFSG.Assembly.IsElemAbelian p Z₁ :=
-    isElemAbelian_of_le (isElemAbelian_omegaOneZ p Q) inf_le_left
+    Quasithin.S153D.isElemAbelian_mono_152 (isElemAbelian_omegaOneZ p Q) inf_le_left
   have hfix : Z₁ ⊓ Subgroup.centralizer ({c} : Set G) = ⊥ :=
     le_bot_iff.mp ((inf_le_inf_right _ (inf_le_left.trans (omegaOneZ_le p Q))).trans hQc.le)
   have heZ : e ∈ Subgroup.centralizer (Z₁ : Set G) :=
@@ -246,7 +252,7 @@ theorem item1727_at (h415 : Sec4.Item4_15) (h1715 : Item1715) (h1719 : Item1719)
     have hbot : ⁅P, Subgroup.zpowers c⁆ = ⊥ := by
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro x hx
-      rw [KFacts.KS14.centralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff]
+      rw [centralizer_zpowers', Subgroup.mem_centralizer_singleton_iff]
       exact Subgroup.mem_centralizer_iff.mp hcP x hx
     rw [hbot]
     exact bot_le

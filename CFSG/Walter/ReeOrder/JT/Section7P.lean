@@ -3,6 +3,9 @@ module
 public import CFSG.Walter.ReeOrder.JT.Section7O
 public import CFSG.Walter.ReeOrder.JT.AuxHH
 public import CFSG.Walter.ReeOrder.JT.Section7M
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -83,7 +86,7 @@ theorem false_of_isCyclic_omegaZ
   have hP₀p : IsPGroup p P₀ := P.isPGroup.to_le hP₀P
   have hPN₀ : (P : Subgroup G) ≤ Subgroup.normalizer (P₀ : Set G) := by
     intro x hx
-    refine mem_normalizer_of_conj_mem fun z hz => ⟨P.mul_mem (P.mul_mem hx hz.1) (P.inv_mem hx), ?_⟩
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ⟨P.mul_mem (P.mul_mem hx hz.1) (P.inv_mem hx), ?_⟩
     obtain ⟨w, hw, hwx⟩ := hconj x hx
     have hz' : z * e₀ = e₀ * z := Subgroup.mem_centralizer_singleton_iff.mp hz.2
     have hzw : w * z = z * w := hWc w hw z hz.1
@@ -96,7 +99,7 @@ theorem false_of_isCyclic_omegaZ
       _ = e₀ * (x * z * x⁻¹) := by group
   have hTN₀ : c.T₀ ≤ Subgroup.normalizer (P₀ : Set G) := by
     intro τ hτ
-    refine mem_normalizer_of_conj_mem fun z hz =>
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz =>
       ⟨(Subgroup.mem_normalizer_iff.mp (hT₀P hτ) z).mp hz.1, ?_⟩
     have hz' : z * e₀ = e₀ * z := Subgroup.mem_centralizer_singleton_iff.mp hz.2
     have hτe : τ⁻¹ * e₀ * τ ∈ Subgroup.zpowers e₀ := by
@@ -332,7 +335,7 @@ theorem false_of_isCyclic_omegaZ
         rw [ha, hb]
         exact Nat.Coprime.pow _ _ ((Nat.coprime_primes Nat.prime_three hp.out).mpr (by omega))
       have hMGcard : Nat.card MG = Nat.card R * Nat.card (pCore p X) * Nat.card ψ.ker := by
-        rw [Subgroup.card_map_of_injective NE.subtype_injective, card_comap_of_surjective hψ,
+        rw [Subgroup.card_map_of_injective NE.subtype_injective, FeitThompson.natCard_comap_of_surjective hψ,
           hMcard]
       have hMG2 : ¬ 2 ∣ Nat.card MG := by
         rw [hMGcard]
@@ -383,7 +386,7 @@ theorem false_of_isCyclic_omegaZ
   have hEs1' : 1 < Nat.card Es := by
     rw [Finite.one_lt_card_iff_nontrivial]
     exact ⟨⟨⟨e₀, he₀Es⟩, 1, fun h0 => he₀1 (congrArg Subtype.val h0)⟩⟩
-  obtain ⟨a, ha1, hafix⟩ := exists_ne_one_fixed hEsp hEs1' hYp
+  obtain ⟨a, ha1, hafix⟩ := exists_ne_one_fixed_of_pgroup hEsp hEs1' hYp
   have hfixG : ∀ {H : Subgroup G}, IsPGroup p H → (hHN : H ≤ NE) → ∀ x ∈ H,
       x * (a : G) = (a : G) * x := by
     intro H hH hHN x hx

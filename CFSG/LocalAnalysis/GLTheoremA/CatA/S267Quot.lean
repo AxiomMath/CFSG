@@ -124,12 +124,6 @@ section Core
 
 variable {A Ω : Type} [Group A] [Finite A] [Group Ω]
 
-omit [Finite A] in
-theorem mem_glaPPrimeCoreOf_iff {p : ℕ} {H : Subgroup A} {g : A} :
-    g ∈ GLAPPrimeCoreOf p H ↔ ∃ h ∈ GLAPPrimeCore p ↥H, (h : A) = g := by
-  unfold GLAPPrimeCoreOf
-  simp [Subgroup.mem_map]
-
 theorem map_glaPPrimeCoreOf {p : ℕ} (hp : p.Prime) (π : A →* Ω) (hN : ¬ p ∣ Nat.card π.ker)
     (Y : Subgroup A) :
     (GLAPPrimeCoreOf p Y).map π = GLAPPrimeCoreOf p (Y.map π) := by
@@ -144,7 +138,7 @@ theorem inf_ker_le_glaPPrimeCoreOf {p : ℕ} (hp : p.Prime) (π : A →* Ω) (hN
   have hker : (π.subgroupMap Y).ker ≤ GLAPPrimeCore p ↥Y :=
     le_sSup ⟨MonoidHom.normal_ker _, coprime_card_ker_subgroupMap π Y (coprime_inf_ker hp π hN Y)⟩
   intro x hx
-  rw [mem_glaPPrimeCoreOf_iff]
+  rw [H81.mem_glaPPrimeCoreOf_iff']
   refine ⟨⟨x, hx.1⟩, hker ?_, rfl⟩
   rw [MonoidHom.mem_ker]
   exact Subtype.ext (MonoidHom.mem_ker.1 hx.2)
@@ -206,14 +200,6 @@ theorem mem_centModSubgroup_map_iff {p : ℕ} (hp : p.Prime) (π : A →* Ω)
 end Core
 
 
-theorem map_gLBConj {G G' : Type*} [Group G] [Group G'] (π : G →* G') (g : G) (H : Subgroup G) :
-    (GLBConj g H).map π = GLBConj (π g) (H.map π) := by
-  unfold GLBConj
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 section Layer
 
 variable {A Ω : Type} [Group A] [Finite A] [Group Ω]
@@ -232,7 +218,7 @@ theorem glaPLayer_ne_bot_iff {G : Type} [Group G] [Finite G] (p : ℕ) (Y : Subg
   · rintro ⟨J, hJ⟩ h
     have hle : J ≤ GLAPLayer p Y := le_sSup hJ
     rw [h] at hle
-    exact CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJ (le_bot_iff.1 hle)
+    exact MovingAround.glaPComponent_ne_bot' hJ (le_bot_iff.1 hle)
 
 theorem glaPLayer_map_ne_bot_iff {p : ℕ} (hp : p.Prime) [Finite Ω] (π : A →* Ω)
     (hN : ¬ p ∣ Nat.card π.ker) (Y : Subgroup A) :
@@ -282,7 +268,7 @@ theorem exists_glaPComponent_lift_invariant {p : ℕ} (hp : p.Prime) [Finite Ω]
   rw [mem_normalizer_iff_gLBConj_eq.1 hbX'] at hJb
   have hπb : π b ∈ Subgroup.normalizer (J' : Set Ω) := hBJ ⟨b, hb, rfl⟩
   have himg : (GLBConj b⁻¹ J).map π = J.map π := by
-    rw [map_gLBConj, map_inv, hJmap]
+    rw [AGLEmbedding.map_glbConj, map_inv, hJmap]
     exact mem_normalizer_iff_gLBConj_eq.1 (Subgroup.inv_mem _ hπb)
   have heq := CFSG.LocalAnalysis.GLTheoremA.glaPComponent_eq_of_map_eq hp π (coprime_inf_ker hp π hN _) hJb hJ himg
   rw [mem_normalizer_iff_gLBConj_eq]

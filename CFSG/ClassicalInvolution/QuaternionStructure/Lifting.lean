@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.QuaternionStructure.CentralQuotient
 public import CFSG.LieType.CentralExt.SL2Lift
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DerivedSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -40,35 +42,6 @@ theorem isPGroup_of_isPGroup_quotient {G : Type*} [Group G] [Finite G] (Z : Subg
 section SL2
 
 variable {K : Type*} [Field K]
-
-theorem mem_center_specialLinearGroup_two_iff {A : SL(2, K)} :
-    A ∈ Subgroup.center SL(2, K) ↔ A = 1 ∨ A = -1 := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff, Fintype.card_fin]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have : (r - 1) * (r + 1) = 0 := by linear_combination hr
-    rcases mul_eq_zero.mp this with h | h
-    · left
-      apply Subtype.ext
-      rw [← hA, sub_eq_zero.mp h]
-      simp
-    · right
-      apply Subtype.ext
-      rw [← hA, Matrix.SpecialLinearGroup.coe_neg, eq_neg_of_add_eq_zero_left h]
-      ext i j
-      by_cases hij : i = j
-      · subst hij
-        simp
-      · simp [hij, Matrix.one_apply_ne hij]
-  · rintro (rfl | rfl)
-    · exact ⟨1, by norm_num, by simp⟩
-    · refine ⟨-1, by norm_num, ?_⟩
-      rw [Matrix.SpecialLinearGroup.coe_neg]
-      ext i j
-      by_cases hij : i = j
-      · subst hij
-        simp
-      · simp [hij, Matrix.one_apply_ne hij]
 
 theorem orderOf_neg_one_specialLinearGroup_two (h2 : (2 : K) ≠ 0) :
     orderOf (-1 : SL(2, K)) = 2 :=
@@ -172,7 +145,7 @@ theorem exists_mulEquiv_specialLinearGroup [Finite G] [(Subgroup.zpowers z).Norm
     · exact one_mem _
     · exact absurd hx1 hβneg
   have hcardM : Nat.card M = Nat.card SL(2, K) := by
-    rw [natCard_comap_eq π hπ N, hker, h.natCard_zpowers, natCard_specialLinearGroup_two h2,
+    rw [natCard_comap_eq_card_ker_mul π hπ N, hker, h.natCard_zpowers, natCard_specialLinearGroup_two h2,
       Nat.card_congr e.toEquiv]
     ring
   have hbij : Function.Bijective β := hinj.bijective_of_nat_card_le (le_of_eq hcardM)
@@ -287,34 +260,6 @@ theorem exists_normal_psl2_core_of_pgl2 {R : Type u} [Group R] [Finite R] (N : S
     exact CFSG.GorensteinWalter.exists_normal_psl2_core_of_normal_mulEquiv_pgl2_card_gt_three N hN
       K hK hgt e
 
-theorem ringChar_ne_two_of_odd_natCard (K : Type*) [Field K] [Finite K]
-    (hodd : Odd (Nat.card K)) : ringChar K ≠ 2 := by
-  intro hr
-  have h2 : (2 : K) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K hodd
-  apply h2
-  have h0 : ((ringChar K : ℕ) : K) = 0 := ringChar.Nat.cast_ringChar
-  rw [hr] at h0
-  simpa using h0
-
-theorem odd_natCard_of_isOddPrimePower {n : ℕ} (hK : IsOddPrimePower n) : Odd n := by
-  obtain ⟨p, f, -, hpodd, -, hq⟩ := hK
-  rw [hq]
-  exact hpodd.pow
-
-theorem sylow_le_of_normal_of_odd_index {G : Type*} [Group G] [Finite G] (L : Subgroup G)
-    [L.Normal] (hL : Odd L.index) (P : Sylow 2 G) : (P : Subgroup G) ≤ L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro x hx
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp P.isPGroup) ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have h1 : orderOf (QuotientGroup.mk' L x) ∣ 2 ^ k := hk ▸ orderOf_map_dvd (QuotientGroup.mk' L) x
-  have h2 : orderOf (QuotientGroup.mk' L x) ∣ L.index :=
-    (Subgroup.index_eq_card L) ▸ orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) L.index := (Nat.coprime_two_left.mpr hL).pow_left k
-  have h3 : orderOf (QuotientGroup.mk' L x) = 1 :=
-    Nat.eq_one_of_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd h1 h2)
-  exact (QuotientGroup.eq_one_iff x).mp (orderOf_eq_one_iff.mp h3)
-
 namespace QuaternionSetting
 
 variable {G : Type u} [Group G] {z : G} {r : ℕ} (h : QuaternionSetting G z r)
@@ -325,7 +270,7 @@ theorem sylow_equiv_of_odd_index [Finite G] (L : Subgroup G) [L.Normal] (hL : Od
     (T : Sylow 2 L) : Nonempty ((T : Subgroup L) ≃* QuaternionGroup (2 ^ (r - 2))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P⟩ : Nonempty (Sylow 2 G) := inferInstance
-  have hPL := sylow_le_of_normal_of_odd_index L hL P
+  have hPL := Wreathed.SimpleOddIndexQuotient.Sylow_le_normal_of_odd_index L hL P
   obtain ⟨e⟩ := h.sylow_equiv P
   exact ⟨((Sylow.equiv T (P.subtype hPL)).trans (Subgroup.subgroupOfEquivOfLe hPL)).trans e⟩
 

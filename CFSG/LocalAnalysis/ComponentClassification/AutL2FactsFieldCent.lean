@@ -69,7 +69,7 @@ theorem psl2Sub_mem_fieldCent (hK₀ : ∀ x, x ∈ K₀ ↔ σ x = x) (x : PSL2
   rw [psl2FieldAut_toPGL, toPGL_psl2Sub]
   obtain ⟨A, hA⟩ := Matrix.ProjGenLinGroup.mk_surjective
     (Matrix.ProjectiveSpecialLinearGroup.toPGL x)
-  rw [← hA, h826_pglMap_mk, pgl2FieldAut_mk]
+  rw [← hA, h826_pglMap_mk, Quasithin.H13.pgl2FieldAut_mk614]
   congr 1
   ext i j
   simp only [Matrix.GeneralLinearGroup.map, RingEquiv.toRingHom_eq_coe, Units.coe_map]
@@ -80,7 +80,7 @@ theorem mem_range_of_pgl2FieldAut_fixed (hK₀ : ∀ x, x ∈ K₀ ↔ σ x = x)
     (h90 : ∀ c : F, c * σ c = 1 → ∃ y : Fˣ, (y : F) / σ y = c) (hσσ : ∀ x, σ (σ x) = x)
     {g : PGL2 F} (hg : pgl2FieldAut F σ g = g) : g ∈ (h826_pglMap K₀.subtype).range := by
   obtain ⟨G, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
-  rw [pgl2FieldAut_mk] at hg
+  rw [Quasithin.H13.pgl2FieldAut_mk614] at hg
   obtain ⟨c, hc⟩ := Matrix.ProjGenLinGroup.mk_eq_mk_iff.mp hg
   have hent : ∀ i j, σ ((G : Matrix (Fin 2) (Fin 2) F) i j) * (c : F) =
       (G : Matrix (Fin 2) (Fin 2) F) i j := by
@@ -157,18 +157,6 @@ theorem card_fieldCent_le [Finite F] (hK₀ : ∀ x, x ∈ K₀ ↔ σ x = x)
     _ = Nat.card (PGL2 K₀) := (Nat.card_congr (MonoidHom.ofInjective
         (h826_pglMap_injective _ K₀.subtype_injective)).toEquiv).symm
 
-theorem isOddPrimePower_of_odd_card (K : Type) [Field K] [Finite K] (h : Odd (Nat.card K)) :
-    IsOddPrimePower (Nat.card K) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  refine ⟨ringChar K, n, hp, ?_, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-  rcases hp.eq_two_or_odd' with h2 | h2
-  · exfalso
-    rw [Nat.card_eq_fintype_card, hn, h2] at h
-    have : Even (2 ^ (n : ℕ)) := (Nat.even_pow' n.ne_zero).mpr even_two
-    exact Nat.not_even_iff_odd.mpr h this
-  · exact h2
-
 theorem even_psl2_card {K : Type} [Field K] [Finite K] (hK : IsOddPrimePower (Nat.card K)) :
     Even (Nat.card (PSL2 K)) := by
   rw [psl2_card_formula K hK]
@@ -182,19 +170,6 @@ theorem even_psl2_card {K : Type} [Field K] [Finite K] (hK : IsOddPrimePower (Na
   rw [e, Nat.mul_div_cancel_left _ two_pos]
   exact even_two_mul _
 
-theorem pgl2_card_eq_two_mul {K : Type} [Field K] [Finite K]
-    (hK : IsOddPrimePower (Nat.card K)) :
-    Nat.card (PGL2 K) = 2 * Nat.card (PSL2 K) := by
-  rw [pgl2_card_formula, psl2_card_formula K hK]
-  obtain ⟨p, n, -, hpodd, -, hc⟩ := hK
-  obtain ⟨k, hk⟩ := (hpodd.pow : Odd (p ^ n))
-  rw [hc, hk]
-  have e : (2 * k + 1) * ((2 * k + 1) ^ 2 - 1) = 2 * (2 * ((2 * k + 1) * (k * k + k))) := by
-    have : (2 * k + 1) ^ 2 = 4 * (k * k + k) + 1 := by ring
-    rw [this, Nat.add_sub_cancel]
-    ring
-  rw [e, Nat.mul_div_cancel_left _ two_pos]
-
 theorem eq_bot_of_odd_normal_fieldCent (hK₀ : ∀ x, x ∈ K₀ ↔ σ x = x)
     (h90 : ∀ c : F, c * σ c = 1 → ∃ y : Fˣ, (y : F) / σ y = c) (hσσ : ∀ x, σ (σ x) = x)
     (hcard : Nat.card F = Nat.card K₀ ^ 2) (hodd : IsOddPrimePower (Nat.card F))
@@ -202,7 +177,7 @@ theorem eq_bot_of_odd_normal_fieldCent (hK₀ : ∀ x, x ∈ K₀ ↔ σ x = x)
     (hNn : ∀ c ∈ fieldCent σ, ∀ n ∈ N, c * n * c⁻¹ ∈ N) (hNodd : Odd (Nat.card N)) :
     N = ⊥ := by
   have hK₀odd : IsOddPrimePower (Nat.card K₀) := by
-    apply isOddPrimePower_of_odd_card
+    apply GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd
     have hFodd : Odd (Nat.card F) := by
       obtain ⟨p, n, -, hpodd, -, hc⟩ := hodd
       rw [hc]

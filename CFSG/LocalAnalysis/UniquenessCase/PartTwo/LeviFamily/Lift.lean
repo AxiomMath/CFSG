@@ -7,6 +7,7 @@ public import CFSG.Quasithin.AppendixH.H9.H92.CoreRad.PCoreOfBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Rank13
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Rank13
 
 public section
 
@@ -61,12 +62,6 @@ private theorem pCoreOf_comap {φ : X →* Y} (hφ : Function.Surjective φ)
     · rw [← Subgroup.comap_normalizer_eq_of_surjective (pCoreOf 2 H) hφ]
       exact Subgroup.comap_mono (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
     · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).comap_of_ker_isPGroup φ hker
-
-omit [Finite Y] in
-private theorem opp_comap_map {φ : X →* Y} (hφ : Function.Surjective φ) (H : Subgroup Y) :
-    (Opp 2 (H.comap φ)).map φ = Opp 2 H := by
-  simp only [Opp]
-  rw [s13_pElementSubgroup_map Nat.prime_two, Subgroup.map_comap_eq_self_of_surjective hφ]
 
 omit [Finite Y] in
 private theorem opp_map_eq {φ : X →* Y} (H : Subgroup X) :
@@ -137,7 +132,7 @@ private theorem comap_eq_opp_sup {φ : X →* Y} (hφ : Function.Surjective φ)
   rw [hO]
   let R : Subgroup X := Opp 2 ((L i).comap φ) ⊔ (pCoreOf 2 P).comap φ
   have hRmap : R.map φ = L i := by
-    rw [Subgroup.map_sup, opp_comap_map hφ (L i),
+    rw [Subgroup.map_sup, map_opp_comap hφ (L i),
       Subgroup.map_comap_eq_self_of_surjective hφ (pCoreOf 2 P)]
     exact (hL.eq_opp_sup i).symm
   have hR : R = (L i).comap φ := by
@@ -182,7 +177,7 @@ private theorem comap_iSup_eq {φ : X →* Y} (hφ : Function.Surjective φ)
     simp_rw [Subgroup.map_comap_eq_self_of_surjective hφ]
     rw [hL.iSup_eq]
   have hSmap : S.map φ = Opp 2 P ⊔ pCoreOf 2 P := by
-    rw [Subgroup.map_sup, opp_comap_map hφ P,
+    rw [Subgroup.map_sup, map_opp_comap hφ P,
       Subgroup.map_comap_eq_self_of_surjective hφ (pCoreOf 2 P)]
   have hR : R = (Opp 2 P ⊔ pCoreOf 2 P).comap φ := by
     calc

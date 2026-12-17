@@ -19,28 +19,6 @@ open Polynomial Module QuadraticMap CFSG.RankThree.Classical2 CFSG.RankThree.Par
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V] {Q : QuadraticForm F V} {p : ℕ}
 
-omit [Finite F] [CharP F 2] in
-private theorem i167COrth_witt_triv_aux1 {g : V ≃ₗ[F] V} {P : Submodule F V} (hP : RegOn Q P)
-    (hgP : ∀ y ∈ P, g y ∈ P) (hgP' : ∀ y ∈ polarPerp Q P, g y ∈ polarPerp Q P)
-    (hfix : ∀ y ∈ P, g y = y → y = 0) : fixedSpace g ≤ polarPerp Q P := by
-  intro w hw
-  have hc := isCompl_polarPerp (nondegenerate_of_regOn hP)
-  obtain ⟨u, hu, z, hz, rfl⟩ := Submodule.mem_sup.1 (hc.sup_eq_top ▸ Submodule.mem_top (x := w))
-  rw [mem_fixedSpace, map_add] at hw
-  have h1 : g u - u ∈ P := Submodule.sub_mem _ (hgP u hu) hu
-  have h2 : g u - u ∈ polarPerp Q P := by
-    have : g u - u = z - g z := by
-      rw [← sub_eq_zero, show g u - u - (z - g z) = g u + g z - (u + z) by abel]
-      exact sub_eq_zero.2 hw
-    rw [this]
-    exact Submodule.sub_mem _ hz (hgP' z hz)
-  have h3 : g u - u = 0 := by
-    have := (disjoint_iff.1 hc.disjoint) ▸ (show g u - u ∈ P ⊓ polarPerp Q P from ⟨h1, h2⟩)
-    exact (Submodule.mem_bot F).1 this
-  have hu0 : u = 0 := hfix u hu (sub_eq_zero.1 h3)
-  rw [hu0, zero_add]
-  exact hz
-
 theorem i167COrth_witt_triv (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card F + 1) {m : ℕ} (hdim : Module.finrank F V = 2 * m) (hm : 4 ≤ m)
     {A : Subgroup ↥(orthDerived Q)} (hA : IsElemAbelian p A)
@@ -59,7 +37,7 @@ theorem i167COrth_witt_triv (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp
   obtain ⟨h, hhp, hhP, hhperp, hhcomm⟩ :=
     i167COrth_partial_rotation hQ hp hp2 hT hA hgA hPreg hPinv
   have hWperp : fixedSpace (g : V ≃ₗ[F] V) ≤ polarPerp Q P :=
-    i167COrth_witt_triv_aux1 hPreg (hPinv g hgA)
+    fixedSpace_le_polarPerp_aux1 hPreg (hPinv g hgA)
       (fun y hy => apply_mem_polarPerp hPinv hgA hy) hPfix
   have hhA : h ∈ A := by
     have hE := rk2_isElemAbelian_sup_zpowers hA hhp (fun a ha => (hhcomm a ha).symm)

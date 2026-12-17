@@ -13,7 +13,7 @@ theorem f4ThreeCheck_spec :
     orbitCheck3 .F4 f4ThreeReps f4ThreeOrbit = true ∧
       ∀ S ∈ [f4ThreeStab0, f4ThreeStab1, f4ThreeStab2, f4ThreeStab3],
         S.check f4Certificate = true ∧ (S.passing f4Certificate).length ≤ 1 := by
-  have h := Certificates.certificate13604
+  have h := CertificateChecks.Batch13604.f4_three_check_0
   simpa only [f4ThreeCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] using h
 
 theorem f4ThreeOrbit_check :
@@ -27,13 +27,13 @@ theorem card_kernelPosStabilizer_le_F4_three :
   rw [hlen] at hρ
   interval_cases ρ
   · obtain ⟨hc, hp⟩ := (f4ThreeCheck_spec).2 f4ThreeStab0 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le f4Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (f4ThreeCheck_spec).2 f4ThreeStab1 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le f4Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (f4ThreeCheck_spec).2 f4ThreeStab2 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le f4Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (f4ThreeCheck_spec).2 f4ThreeStab3 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le f4Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check hc).trans hp
 
 theorem charStabilizer_eq_kernelWeylGroup_F4_three
     (χ : Multiplicative (Fin Tag.F4.rank → ℤ) →* Z3) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSteps182
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,24 +12,13 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
-omit [Fact p.Prime] in
-theorem subgroupOf_map_subtype' {Y : Subgroup G} (L' : Subgroup Y) :
-    (L'.map Y.subtype).subgroupOf Y = L' :=
-  Subgroup.comap_map_eq_self_of_injective Y.subtype_injective L'
-
-omit [Fact p.Prime] in
-theorem inf_subgroupOf_eq (K J Y : Subgroup G) :
-    K.subgroupOf Y ⊓ J.subgroupOf Y = (K ⊓ J).subgroupOf Y := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
-
 theorem mem_restrictFamily_iff {Y : Subgroup G} {L' : Subgroup Y} :
     L' ∈ restrictFamily Ω Y ↔ L'.map Y.subtype ∈ Ω := by
   constructor
   · rintro ⟨L, hL, hLY, rfl⟩
     rwa [Subgroup.map_subgroupOf_eq_of_le hLY]
   · intro h
-    exact ⟨L'.map Y.subtype, h, Subgroup.map_subtype_le L', (subgroupOf_map_subtype' L').symm⟩
+    exact ⟨L'.map Y.subtype, h, Subgroup.map_subtype_le L', (EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq L').symm⟩
 
 theorem subgroupOf_mem_restrictFamily {Y K : Subgroup G} (hK : K ∈ Ω) (hKY : K ≤ Y) :
     K.subgroupOf Y ∈ restrictFamily Ω Y :=
@@ -167,7 +157,7 @@ theorem HypOmegaMod.restrict [Finite G] (hΩ : HypOmegaMod p f Ω) (Y : Subgroup
     have hKJ : K ≠ J := fun h => hne (by rw [h])
     obtain ⟨h1, h2⟩ := hΩ.omega4 K hK J hJ hKJ
     have hcard : Nat.card ↥(K.subgroupOf Y ⊓ J.subgroupOf Y) = Nat.card ↥(K ⊓ J) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKY)).toEquiv
     rw [hcard]
     refine ⟨h1, fun h => ?_⟩
@@ -249,20 +239,13 @@ theorem twinSet_subgroupOf {Y K J : Subgroup G} (hKY : K ≤ Y) (hJY : J ≤ Y)
   exact ⟨subgroupOf_mem_restrictFamily hJ hJY, ⟨z, hKY hzK.mem⟩,
     isUniqueInvolution_subgroupOf hzK hKY, isUniqueInvolution_subgroupOf hzJ hJY⟩
 
-omit [Fact p.Prime] in
-theorem map_closure_pair_subtype {Y : Subgroup G} (a b : Y) :
-    (Subgroup.closure ({a, b} : Set Y)).map Y.subtype =
-      Subgroup.closure ({(a : G), (b : G)} : Set G) := by
-  rw [MonoidHom.map_closure, Set.image_pair]
-  rfl
-
 theorem E187C.AEmpty.restrict_of [Finite G]
     (hsyl : ∀ {J T : Subgroup G}, J ∈ Ω → T ∈ RSet Ω → T ≤ J → IsSylow2In T J)
     {Y K : Subgroup G}
     (hKY : K ≤ Y) (hA : AEmpty Ω K) : AEmpty (restrictFamily Ω Y) (K.subgroupOf Y) := by
   intro J' hJ'star hJ'nbr zK' zJ' hzK' hzJ'
   set J : Subgroup G := J'.map Y.subtype with hJdef
-  have hJ'eq : J.subgroupOf Y = J' := subgroupOf_map_subtype' J'
+  have hJ'eq : J.subgroupOf Y = J' := EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq J'
   have hJY : J ≤ Y := Subgroup.map_subtype_le J'
   have hJ : J ∈ Ω := mem_restrictFamily_iff.mp hJ'star.1
   have hstar : J ∈ omegaStarNbr Ω K :=
@@ -275,7 +258,7 @@ theorem E187C.AEmpty.restrict_of [Finite G]
   obtain ⟨g, hg, hgK⟩ := hA J hstar hnbr _ _ hzK hzJ
   set Z' : Subgroup Y := Subgroup.closure ({zK', zJ'} : Set Y) with hZ'
   have hZ : Z'.map Y.subtype = Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :=
-    map_closure_pair_subtype zK' zJ'
+    map_closure_pair zK' zJ'
   have hZY : Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) ≤ Y := by
     rw [← hZ]; exact Subgroup.map_subtype_le _
   have hgY : g ∈ Y := by
@@ -291,7 +274,7 @@ theorem E187C.AEmpty.restrict_of [Finite G]
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hx
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mpr hx.1, ?_⟩
     have := (mem_normalizer_subgroupOf_iff hZY).mp hx.2
-    rwa [← hZ, subgroupOf_map_subtype'] at this
+    rwa [← hZ, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at this
   have hAY : K ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
       Subgroup G) : Set G) ≤ Y := inf_le_left.trans hKY
   have hBY : J ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
@@ -315,5 +298,46 @@ theorem E187C.AEmpty.restrict_of [Finite G]
 theorem AEmpty.restrict [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {Y K : Subgroup G}
     (hKY : K ≤ Y) (hA : AEmpty Ω K) : AEmpty (restrictFamily Ω Y) (K.subgroupOf Y) :=
   E187C.AEmpty.restrict_of (fun hJ hT hTJ => hΩ.isSylow2In_of_mem_RSet_of_le hp hJ hT hTJ) hKY hA
+
+end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.AscAET
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_USet_restrict_of_sylow {Φ : Set (Subgroup G)} {Y J R U : Subgroup G} (hJ : J ∈ Φ)
+    (hJY : J ≤ Y) (hR : IsSylow2In R J) (hUR : U ≤ R) (hcyc : IsCyclic ↥U)
+    (hidx : U.relIndex R = 2) : U.subgroupOf Y ∈ USet (restrictFamily Φ Y) := by
+  have hRY : R ≤ Y := hR.1.trans hJY
+  have hUY : U ≤ Y := hUR.trans hRY
+  have hrel' : (U.subgroupOf Y).relIndex (R.subgroupOf Y) = 2 := by
+    have h2 := Subgroup.relIndex_map_map_of_injective (U.subgroupOf Y) (R.subgroupOf Y)
+      Y.subtype_injective
+    rw [Subgroup.map_subgroupOf_eq_of_le hUY, Subgroup.map_subgroupOf_eq_of_le hRY] at h2
+    rw [← h2]
+    exact hidx
+  exact ⟨R.subgroupOf Y, mem_RSet_restrict hJ hJY hR, Subgroup.subgroupOf_mono Y hUR,
+    (MulEquiv.isCyclic (Subgroup.subgroupOfEquivOfLe hUY)).mpr hcyc, hrel'⟩
+
+end CFSG.ClassicalInvolution.Asc77.AscAET
+
+namespace CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
+
+public theorem twinSet_map {Y K : Subgroup G} (hKY : K ≤ Y) {L' : Subgroup Y}
+    (h : L' ∈ twinSet (restrictFamily Ω Y) (K.subgroupOf Y)) :
+    L'.map Y.subtype ∈ twinSet Ω K := by
+  obtain ⟨hL', z, hzK, hzL⟩ := h
+  refine ⟨mem_restrictFamily_iff.mp hL', (z : G), isUniqueInvolution_of_subgroupOf hzK hKY, ?_⟩
+  exact isUniqueInvolution_of_subgroupOf (by rwa [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq])
+    (Subgroup.map_subtype_le L')
 
 end CFSG.ClassicalInvolution.Asc77

@@ -6,7 +6,6 @@ public import CFSG.GroupTheory.InnerCentralizerProjection
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.Lift
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
-public import CFSG.RankThree.GroupTheory.SteinbergCESolvableLayerQuasisimple
 public import CFSG.RankThree.PartOne.S11d.LieComponentLift
 public import TauCeti.GroupTheory.FixedSubgroup
 public import CFSG.GroupTheory.LocalCores.Fitting
@@ -20,6 +19,8 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.GroupTheory.ThetaComponents
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -361,7 +362,7 @@ theorem coverComponent_eq_layer (hx : x ∈ Subgroup.centralizer (L : Set G))
       Group.IsPerfect.ofSurjective (G := ↥K)
         (f := (Subgroup.subgroupOfEquivOfLe hK.1).symm.toMonoidHom) (MulEquiv.surjective _)
     exact CFSG.LocalCores.le_of_subgroupOf_le hK.1
-      (CFSG.RankThree.GroupTheory.le_of_isPerfect_of_isSolvable_quotient hsolvC hKCperf)
+      (le_of_isPerfect_of_isSolvable_quotient hsolvC hKCperf)
   have hle_layer : J₁ ≤ LargeEvenLayer C := le_sSup hJcmp
   exact ⟨le_antisymm hle_layer hlayer_le, hJcmp, hnorm, fun _ => hsolvC⟩
 

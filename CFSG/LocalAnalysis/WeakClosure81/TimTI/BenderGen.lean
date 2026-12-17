@@ -9,6 +9,7 @@ public import CFSG.GH74.Bender.Suzuki
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsGrp
 import CFSG.LocalAnalysis.WeakClosure81.TimTI.BenderGenAux1
 public import CFSG.LocalAnalysis.WeakClosure81.TimTI.Quot
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -150,7 +151,7 @@ theorem bender_gen
       have hnm : n = 2 * a + 1 :=
         Nat.pow_right_injective (by norm_num : 2 ≤ 2) (hTcard.symm.trans hcardm)
       have e' : X ⧸ Subgroup.center X ≃* CFSG.Open.Sz a :=
-        e.trans (MulEquiv.subgroupCongr (CFSG.GH74.Bender.szModel_eq_sz a))
+        e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz a))
       have hL2 : SevenK.IsL2OrSz (X ⧸ Subgroup.center X) (2 * a + 1) :=
         Or.inr (CFSG.GH74.Bender.suzukiModel_of_mulEquiv_sz ha e')
       obtain ⟨g, hg⟩ := h_exists_conj

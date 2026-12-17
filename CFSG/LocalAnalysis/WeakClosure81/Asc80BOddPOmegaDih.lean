@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPOmega
 public import CFSG.SignalizerFunctorTheorem.NonLocal.OrthRat
 public import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPSpAniso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -172,7 +173,7 @@ theorem lift_eq_smul (hc : IsOrthogonalCover Q π) {E : Subgroup P} (hE : IsElem
     rw [← this]
     change (g : V ≃ₗ[K] V) v = ((g : V ≃ₗ[K] V) * (h : V ≃ₗ[K] V)⁻¹) ((h : V ≃ₗ[K] V) v)
     simp
-  rcases SpSeitz.mem_four hE h4 ha hb hg ha1 hb1 hab with h | h | h | h
+  rcases PSpOuter.mem_four' hE h4 ha hb hg ha1 hb1 hab with h | h | h | h
   · obtain ⟨c, hc⟩ := key 1 (by rw [h, map_one])
     exact ⟨c, 1, Or.inl rfl, hc⟩
   · obtain ⟨c, hc⟩ := key a h
@@ -803,32 +804,6 @@ theorem sign_of_mem_ker (hc : IsOrthogonalCover Q π) [Nontrivial V] {g : elemen
     have : (c * c - 1) * Q a₀ = 0 := by linear_combination h1
     exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right ha₀)
   exact ⟨c, mul_self_eq_one_iff.1 hc2, hcv⟩
-
-theorem exists_two_of_card_four {E : Subgroup P} (h4 : Nat.card E = 4) :
-    ∃ e₁ ∈ E, ∃ e₂ ∈ E, e₁ ≠ 1 ∧ e₂ ≠ 1 ∧ e₁ ≠ e₂ := by
-  classical
-  have hfin : Finite E := Nat.finite_of_card_ne_zero (by rw [h4]; norm_num)
-  have hne : E ≠ ⊥ := by
-    rintro rfl
-    rw [Subgroup.card_bot] at h4
-    exact absurd h4 (by norm_num)
-  obtain ⟨⟨e₁, he₁⟩, he₁1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  have he₁1' : e₁ ≠ 1 := fun h => he₁1 (Subtype.ext h)
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective (fun x : E => decide ((x : P) = 1)) := by
-    intro x y hxy
-    simp only at hxy
-    by_cases hx : (x : P) = 1
-    · have hy : (y : P) = 1 := by simpa [hx] using hxy.symm
-      exact Subtype.ext (hx.trans hy.symm)
-    · have hy : (y : P) ≠ 1 := by simpa [hx] using hxy.symm
-      have hx' := hcon e₁ he₁ x x.2 he₁1' hx
-      have hy' := hcon e₁ he₁ y y.2 he₁1' hy
-      exact Subtype.ext (hx'.symm.trans hy')
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [h4, Nat.card_eq_fintype_card, Fintype.card_bool] at this
-  omega
 
 theorem exists_lifts (hc : IsOrthogonalCover Q π) [Nontrivial V] {E : Subgroup P}
     (hE : IsElemAbelian 2 E) (h4 : Nat.card E = 4) :

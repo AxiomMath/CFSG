@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GH72.Sec4Conj
 public import CFSG.LocalAnalysis.GH72.Coprime
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorNontrivial
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,14 +23,14 @@ theorem le_O_of_le_normalizer {D H : Subgroup G} (hDH : D ≤ H)
   have hn : (D.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hDH).mpr hHD
   have hodd : Odd (Nat.card (D.subgroupOf H)) := by
     rwa [Nat.card_congr (subgroupOfEquivOfLe hDH).toEquiv]
-  have hle := ABGLocalTools.le_oddCore_of_normal hn hodd
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hn hodd
   intro d hd
   exact ⟨⟨d, hDH hd⟩, hle hd, rfl⟩
 
 theorem O_inf_le_O_of_le [Finite G] {H K : Subgroup G} (hHK : H ≤ K) : O K ⊓ H ≤ O H := by
   refine le_O_of_le_normalizer inf_le_right ?_ ?_
   · intro h hh
-    exact inf_normalizer_le_normalizer_inf ⟨le_normalizer_O K (hHK hh), le_normalizer hh⟩
+    exact inf_normalizer_le_normalizer_inf ⟨G4c.le_normalizer_O K (hHK hh), le_normalizer hh⟩
   · exact (card_O_odd K).of_dvd_nat (card_dvd_of_le inf_le_left)
 
 end OddCores
@@ -36,20 +38,6 @@ end OddCores
 section Coprime
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_of_le_normalizer {N H : Subgroup G} (hHN : H ≤ normalizer (N : Set G)) {g : G}
-    (hg : g ∈ N ⊔ H) : ∃ n ∈ N, ∃ h ∈ H, n * h = g := by
-  have hg' : g ∈ ((N ⊔ H : Subgroup G) : Set G) := hg
-  rw [coe_mul_of_right_le_normalizer_left N H hHN] at hg'
-  obtain ⟨n, hn, h, hh, rfl⟩ := hg'
-  exact ⟨n, hn, h, hh, rfl⟩
-
-theorem mem_sup_of_le_normalizer' {N H : Subgroup G} (hHN : H ≤ normalizer (N : Set G)) {g : G}
-    (hg : g ∈ H ⊔ N) : ∃ h ∈ H, ∃ n ∈ N, h * n = g := by
-  have hg' : g ∈ ((H ⊔ N : Subgroup G) : Set G) := hg
-  rw [coe_mul_of_left_le_normalizer_right H N hHN] at hg'
-  obtain ⟨h, hh, n, hn, rfl⟩ := hg'
-  exact ⟨h, hh, n, hn, rfl⟩
 
 variable [Finite G]
 
@@ -101,13 +89,13 @@ theorem exists_mul_of_eq_O_sup {K N X : Subgroup G} (hX : IsPGroup 2 X) (hXK : X
     (hk : k ∈ K ⊓ centralizer (X : Set G)) :
     ∃ o ∈ O K ⊓ centralizer (X : Set G), ∃ n ∈ N ⊓ centralizer (X : Set G), o * n = k := by
   obtain ⟨hkK, hkX⟩ := hk
-  have hON : N ≤ normalizer (O K : Set G) := hNK.trans (le_normalizer_O K)
+  have hON : N ≤ normalizer (O K : Set G) := hNK.trans (G4c.le_normalizer_O K)
   have hk' : k ∈ O K ⊔ N := hK ▸ hkK
-  obtain ⟨o, ho, m, hm, rfl⟩ := mem_sup_of_le_normalizer hON hk'
+  obtain ⟨o, ho, m, hm, rfl⟩ := linodd_mem_sup_decomp hON hk'
   set D : Subgroup G := O K ⊓ N
   have hDodd : Odd (Nat.card D) := (card_O_odd K).of_dvd_nat (card_dvd_of_le inf_le_left)
   have hXD : X ≤ normalizer (D : Set G) := fun x hx =>
-    inf_normalizer_le_normalizer_inf ⟨le_normalizer_O K (hXK hx), hXN hx⟩
+    inf_normalizer_le_normalizer_inf ⟨G4c.le_normalizer_O K (hXK hx), hXN hx⟩
   have hcomm : ∀ x ∈ X, x * (o * m) * x⁻¹ = o * m := fun x hx =>
     (mem_centralizer_iff.mp hkX x hx).symm ▸ by group
   have hstab : ∀ x ∈ X, x * m * x⁻¹ * m⁻¹ ∈ D := by
@@ -117,7 +105,7 @@ theorem exists_mul_of_eq_O_sup {K N X : Subgroup G} (hX : IsPGroup 2 X) (hXK : X
       have h1 : x * m * x⁻¹ * m⁻¹ = (x * o * x⁻¹)⁻¹ * (x * (o * m) * x⁻¹) * m⁻¹ := by group
       rw [h1, hcomm x hx, show (x * o * x⁻¹)⁻¹ * (o * m) * m⁻¹ = (x * o * x⁻¹)⁻¹ * o by group]
       exact (O K).mul_mem ((O K).inv_mem
-        ((mem_normalizer_iff.mp (le_normalizer_O K (hXK hx)) o).mp ho)) ho
+        ((mem_normalizer_iff.mp (G4c.le_normalizer_O K (hXK hx)) o).mp ho)) ho
     · exact N.mul_mem ((mem_normalizer_iff.mp (hXN hx) m).mp hm) (N.inv_mem hm)
   obtain ⟨d, ⟨hdO, hdN⟩, hfix⟩ := exists_fixed_mem_coset_of_isPGroup hX hDodd hXD hstab
   have hdm : d * m ∈ N ⊓ centralizer (X : Set G) := by
@@ -141,9 +129,9 @@ theorem covers_of_eq_O_sup {K N X M₀ M : Subgroup G} (hX : IsPGroup 2 X) (hXK 
     (hM : M = centralizer (X : Set G)) (hM₀M : M₀ ≤ M) (hOM₀ : O M ≤ M₀)
     (hOKM : O K ⊓ M ≤ O M) (hcov : Covers K M₀ (O M)) : Covers N M₀ (O M) := by
   intro m hm
-  have hOMn : M₀ ≤ normalizer (O M : Set G) := hM₀M.trans (le_normalizer_O M)
+  have hOMn : M₀ ≤ normalizer (O M : Set G) := hM₀M.trans (G4c.le_normalizer_O M)
   obtain ⟨k, ⟨hkK, hkM₀⟩, o, ho, rfl⟩ :=
-    mem_sup_of_le_normalizer' (inf_le_right.trans hOMn) (hcov hm)
+    exists_mul_mem_sup (inf_le_right.trans hOMn) (hcov hm)
   obtain ⟨o', ⟨ho'K, ho'X⟩, n', ⟨hn'N, hn'X⟩, rfl⟩ :=
     exists_mul_of_eq_O_sup hX hXK hXN hNK hK ⟨hkK, hM ▸ hM₀M hkM₀⟩
   have ho'M : o' ∈ O M := hOKM ⟨ho'K, hM ▸ ho'X⟩
@@ -164,16 +152,6 @@ section MaxInv
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem exists_isMaxInvIn_ge {p : ℕ} {A H Q : Subgroup G} (hQH : Q ≤ H) (hQ : IsPGroup p Q)
-    (hAQ : A ≤ normalizer (Q : Set G)) : ∃ P, IsMaxInvIn p A H P ∧ Q ≤ P := by
-  set 𝒮 : Set (Subgroup G) :=
-    {P | P ≤ H ∧ IsPGroup p P ∧ A ≤ normalizer (P : Set G) ∧ Q ≤ P}
-  obtain ⟨P, hQP, hP⟩ := (Set.toFinite 𝒮).exists_le_maximal
-    (show Q ∈ 𝒮 from ⟨hQH, hQ, hAQ, le_rfl⟩)
-  obtain ⟨⟨hPH, hPp, hAP, -⟩, hmax⟩ := hP
-  refine ⟨P, ⟨hPH, hPp, hAP, fun R hRH hR hAR hPR => ?_⟩, hQP⟩
-  exact le_antisymm (hmax ⟨hRH, hR, hAR, hQP.trans hPR⟩ hPR) hPR
-
 end MaxInv
 
 section Frattini
@@ -189,7 +167,7 @@ theorem eq_sup_inf_normalizer_of_isSylowOf {p : ℕ} [Fact p.Prime] {K O T : Sub
     exact map_mono hT.le
   obtain ⟨c, hcO, hc⟩ := exists_mem_map_conj_le_of_isSylowOf hT hTk
     (hT.isPGroup.map (MulAut.conj k).toMonoidHom)
-  rw [G4b.map_conj_map_conj] at hc
+  rw [Subgroup.map_conj_map_conj] at hc
   have heq : T.map (MulAut.conj (c * k)).toMonoidHom = T :=
     eq_of_le_of_card_ge hc (by rw [card_map_of_injective (MulAut.conj (c * k)).injective])
   have hck : c * k ∈ K ⊓ normalizer (T : Set G) :=
@@ -225,22 +203,22 @@ theorem exists_pLocal_covers_of_pConstrainedWrt {G : Type} [Group G] [Finite G] 
       fun z hz => inf_normalizer_le_normalizer_inf
         ⟨le_normalizer (hZK hz), le_normalizer (hAT (hZA hz))⟩
     have hFr : C x = O (C x) ⊔ (C x ⊓ normalizer (T : Set G)) :=
-      eq_sup_inf_normalizer_of_isSylowOf (map_subtype_le _) (le_normalizer_O _) hT
+      eq_sup_inf_normalizer_of_isSylowOf (map_subtype_le _) (G4c.le_normalizer_O _) hT
     have hMK : centralizer (Z : Set G) ≤ C x :=
       centralizer_le (Set.singleton_subset_iff.mpr hxZ)
     have hcov : Covers (C x) M₀ (O (centralizer (Z : Set G))) :=
-      fun m hm => mem_sup_left ⟨hMK (hM₀ hm), hm⟩
+      fun m hm => Subgroup.mem_sup_left ⟨hMK (hM₀ hm), hm⟩
     have h := covers_of_eq_O_sup hZ2 hZK hZN inf_le_left hFr rfl hM₀ hOM₀
       (O_inf_le_O_of_le hMK) hcov
     unfold Covers at h ⊢
     exact h.trans (sup_le_sup_right (inf_le_inf_right _ inf_le_right) _)
   ·
     have hTO : T ≤ O (normalizer (T : Set G)) := le_O_of_le_normalizer le_normalizer le_rfl hTodd
-    obtain ⟨P', hP', hTP'⟩ := exists_isMaxInvIn_ge (A := A) (H := normalizer (T : Set G))
+    obtain ⟨P', hP', hTP'⟩ := exists_isMaxInvIn_le (A := A) (H := normalizer (T : Set G))
       le_normalizer hT.isPGroup hAT
     refine ⟨P' ⊓ O (normalizer (T : Set G)),
       isSylowOf_inf_O_of_isMaxInvIn hq hA2 (hAT.trans le_normalizer) hP', fun a ha =>
-        inf_normalizer_le_normalizer_inf ⟨hP'.2.2.1 ha, le_normalizer_O _ (hAT ha)⟩, ?_⟩
+        inf_normalizer_le_normalizer_inf ⟨hP'.2.2.1 ha, G4c.le_normalizer_O _ (hAT ha)⟩, ?_⟩
     intro hW
     exact hWT (hW.trans (centralizer_le (le_inf hTP' hTO)))
 
@@ -273,20 +251,13 @@ theorem O_N_le_N₀ (A : Subgroup G) : O (𝔖.N A) ≤ 𝔖.N₀ A := le_sup_ri
 include 𝔖 in
 theorem oddCore_eq_bot : CFSG.oddCore G = ⊥ := 𝔖.mc.hyp.1
 
-private theorem odd_card_of_isPGroup' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : Subgroup G}
-    (hP : IsPGroup p P) : Odd (Nat.card P) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
-
 include 𝔖 in
 theorem ne_top_of_isPLocal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H : Subgroup G}
     (hH : CFSG.IsPLocal p H) : H ≠ ⊤ := by
   obtain ⟨R, hR1, hRp, rfl⟩ := hH
   intro htop
   have hRn : R.Normal := normalizer_eq_top_iff.mp htop
-  have hle := ABGLocalTools.le_oddCore_of_normal hRn (odd_card_of_isPGroup' hp hp2 hRp)
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hRn (odd_card_of_pgroup_ne_two hp hp2 hRp)
   rw [oddCore_eq_bot 𝔖, le_bot_iff] at hle
   exact hR1 hle
 

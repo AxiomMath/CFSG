@@ -1,21 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5Tensor
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin.H.Om4
-
-private theorem s16c11_v1_exists_unit_order_three {K : Type} [Field K] [Finite K]
-    (hK4 : Nat.card K = 4) : ∃ ω : Kˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  obtain ⟨ω, hω⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
-  have hcard : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK4]
-  rw [hcard] at hω
-  refine ⟨ω, ?_, ?_⟩
-  · rw [← hω]; exact pow_orderOf_eq_one ω
-  · intro h; rw [h] at hω; simp at hω
 
 private theorem s16c11_v1_diag_mul_eq_self {K : Type} [Field K] {v : Fin 2 → K}
     (h0 : v 0 ≠ 1) (h1 : v 1 ≠ 1) {X : Matrix (Fin 2) (Fin 2) K}
@@ -48,7 +40,7 @@ private theorem s16c11_v1_om4_tensor_fpf {K : Type} [Field K] [Finite K]
       (∀ X : VM K, t₁ X = X → X = 1) ∧ (∀ X : VM K, t₂ X = X → X = 1) ∧
       (rho (K := K)).range ≤ Subgroup.closure {x | x ∈ (rho (K := K)).range ∧
         (x * t₁ = t₁ * x ∨ x * t₂ = t₂ * x)} := by
-  obtain ⟨ω, hω3, hωne⟩ := s16c11_v1_exists_unit_order_three (K := K) hK4
+  obtain ⟨ω, hω3, hωne⟩ := exists_cube_root_unit (K := K) hK4
   have hω3inv : (ω⁻¹ : Kˣ) ^ 3 = 1 := by rw [inv_pow, hω3, inv_one]
   let v : Fin 2 → K := ![(ω : K), ((ω⁻¹ : Kˣ) : K)]
   have hv0 : v 0 = (ω : K) := rfl

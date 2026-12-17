@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Basic
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Orb9
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,54 +20,6 @@ open scoped IsMulCommutative commutatorElement
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem isPGroup_two_of_sq (H : Subgroup G) (h : ∀ x ∈ H, x ^ 2 = 1) : IsPGroup 2 ↥H :=
-  fun x => ⟨1, Subtype.ext (by simpa using h x.1 x.2)⟩
-
-theorem commutator_le_left_of_le_normalizer' {V L : Subgroup G}
-    (hLV : L ≤ Subgroup.normalizer (V : Set G)) : ⁅V, L⁆ ≤ V := by
-  refine Subgroup.commutator_le.2 fun v hv l hl => ?_
-  have h1 : l * v⁻¹ * l⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 (hLV hl) v⁻¹).1 (V.inv_mem hv)
-  have e : ⁅v, l⁆ = v * (l * v⁻¹ * l⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact V.mul_mem hv h1
-
-theorem exists_fixed_ne_one_of_isPGroup [Finite G] {P X : Subgroup G} (hP : IsPGroup 2 ↥P)
-    (hPX : P ≤ Subgroup.normalizer (X : Set G)) (hX : IsPGroup 2 ↥X) (hne : X ≠ ⊥) :
-    ∃ f ∈ X, f ≠ 1 ∧ ∀ t ∈ P, t * f * t⁻¹ = f := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let act : MulAction ↥P ↥X :=
-    { smul := fun t x => ⟨(t : G) * x * (t : G)⁻¹,
-        (Subgroup.mem_normalizer_iff.1 (hPX t.2) x).1 x.2⟩
-      one_smul := fun x => by
-        apply Subtype.ext
-        change (1 : G) * (x : G) * (1 : G)⁻¹ = (x : G)
-        simp
-      mul_smul := fun a b x => by
-        apply Subtype.ext
-        change ((a : G) * (b : G)) * (x : G) * ((a : G) * (b : G))⁻¹ =
-          (a : G) * ((b : G) * (x : G) * (b : G)⁻¹) * (a : G)⁻¹
-        simp [mul_assoc] }
-  let := act
-  have hdvd : 2 ∣ Nat.card ↥X := by
-    obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hX
-    have hn0 : n ≠ 0 := by
-      rintro rfl
-      exact hne ((Subgroup.eq_bot_iff_card X).2 (by rw [hn, pow_zero]))
-    rw [hn]
-    exact dvd_pow_self 2 hn0
-  have h1 : (1 : ↥X) ∈ MulAction.fixedPoints ↥P ↥X := by
-    rw [MulAction.mem_fixedPoints]
-    intro t
-    apply Subtype.ext
-    change (t : G) * 1 * (t : G)⁻¹ = 1
-    simp
-  obtain ⟨b, hb, hab⟩ := hP.exists_fixed_point_of_prime_dvd_card_of_fixed_point ↥X hdvd h1
-  refine ⟨b.1, b.2, fun hb1 => hab (Subtype.ext hb1.symm), fun t ht => ?_⟩
-  exact congrArg Subtype.val (MulAction.mem_fixedPoints.1 hb ⟨t, ht⟩)
 
 theorem mem_omegaOne_of_fixed {T : Subgroup G} {f : G} (hfT : f ∈ T) (hf2 : f ^ 2 = 1)
     (hfc : ∀ t ∈ T, t * f * t⁻¹ = f) : f ∈ quasithinOmegaOneCenter T :=
@@ -93,28 +49,6 @@ theorem mem_normalizer_conjClosure_of {Z L : Subgroup G} {k : G}
   have e : k⁻¹ * (k * x * k⁻¹) * k⁻¹⁻¹ = x := by group
   rwa [e] at this
 
-theorem mem_normalizer_commutator_of {A B : Subgroup G} {k : G}
-    (hkA : k ∈ Subgroup.normalizer (A : Set G)) (hkB : k ∈ Subgroup.normalizer (B : Set G)) :
-    k ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ k : G, k ∈ Subgroup.normalizer (A : Set G) →
-      k ∈ Subgroup.normalizer (B : Set G) → ∀ x ∈ ⁅A, B⁆, k * x * k⁻¹ ∈ ⁅A, B⁆ := by
-    intro k hkA hkB
-    have hle : ⁅A, B⁆ ≤ (⁅A, B⁆ : Subgroup G).comap (MulAut.conj k).toMonoidHom := by
-      refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-      rw [Subgroup.mem_comap]
-      show k * ⁅a, b⁆ * k⁻¹ ∈ ⁅A, B⁆
-      have e : k * ⁅a, b⁆ * k⁻¹ = ⁅k * a * k⁻¹, k * b * k⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.1 hkA a).1 ha)
-        ((Subgroup.mem_normalizer_iff.1 hkB b).1 hb)
-    exact fun x hx => hle hx
-  refine Subgroup.mem_normalizer_iff.2 fun x => ⟨fun hx => key k hkA hkB x hx, fun hx => ?_⟩
-  have := key k⁻¹ (Subgroup.inv_mem _ hkA) (Subgroup.inv_mem _ hkB) _ hx
-  have e : k⁻¹ * (k * x * k⁻¹) * k⁻¹⁻¹ = x := by group
-  rwa [e] at this
-
 end Generic
 
 namespace A2Cfg
@@ -135,9 +69,9 @@ theorem inf_centralizer_L_eq_bot (h36 : A36ForSQTK)
   by_contra hne
   have hFT : T ≤ Subgroup.normalizer
       ((vPlus L T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf hTV (c.TL.trans (F7.normalizer_le_normalizer_centralizer _))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hTV (c.TL.trans (F7.normalizer_le_normalizer_centralizer _))
   have hF2 : IsPGroup 2 ↥(vPlus L T ⊓ Subgroup.centralizer (L : Set G)) :=
-    isPGroup_two_of_sq _ fun x hx => hVe.2 x (Subgroup.mem_inf.1 hx).1
+    LocalAnalysis.GLTheoremA.kd_isPGroup_two _ fun x hx => hVe.2 x (Subgroup.mem_inf.1 hx).1
   obtain ⟨f, hfF, hf1, hfT⟩ :=
     exists_fixed_ne_one_of_isPGroup c.nf.hyp.sylow.1 hFT hF2 hne
   obtain ⟨hfV, hfC⟩ := Subgroup.mem_inf.1 hfF
@@ -154,7 +88,7 @@ theorem inf_commutator_ne (h36 : A36ForSQTK)
     (h39 : A39ForSQTKCat) :
     quasithinOmegaOneCenter T ⊓ ⁅vPlus L T, L⁆ ≠ ⊥ := by
   obtain ⟨hVe, hLV, hTV, -, -, -, -⟩ := L3321.setting_facts c.nf.hyp c.TL
-  have hWV : ⁅vPlus L T, L⁆ ≤ vPlus L T := commutator_le_left_of_le_normalizer' hLV
+  have hWV : ⁅vPlus L T, L⁆ ≤ vPlus L T := comm_le_of_le_normalizer hLV
   have hWne : ⁅vPlus L T, L⁆ ≠ ⊥ := by
     intro hbot
     have hC : vPlus L T ≤ Subgroup.centralizer (L : Set G) := by
@@ -168,9 +102,9 @@ theorem inf_commutator_ne (h36 : A36ForSQTK)
     rw [c.inf_centralizer_L_eq_bot h36 h5 h128 h37 h38 h39] at h1
     exact c.V_ne_bot h1.symm
   have hT2 : T ≤ Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_commutator_of (hTV ht) (c.TL ht)
+    mem_normalizer_commutator' (hTV ht) (c.TL ht)
   have hX2 : IsPGroup 2 ↥⁅vPlus L T, L⁆ :=
-    isPGroup_two_of_sq _ fun x hx => hVe.2 x (hWV hx)
+    LocalAnalysis.GLTheoremA.kd_isPGroup_two _ fun x hx => hVe.2 x (hWV hx)
   obtain ⟨f, hfW, hf1, hfT⟩ := exists_fixed_ne_one_of_isPGroup c.nf.hyp.sylow.1 hT2 hX2 hWne
   have hfV : f ∈ vPlus L T := hWV hfW
   have hfZ : f ∈ quasithinOmegaOneCenter T :=
@@ -209,7 +143,7 @@ theorem card_commutator_le (h36 : A36ForSQTK)
     Nat.finite_of_card_ne_zero (by rw [CFSG.Quasithin.B513N.card_wedge4]; norm_num)
   have hle := Nat.card_le_card_of_injective D₀.β hβ
   rw [CFSG.Quasithin.B513N.card_wedge4, AutOn.commV_autOn_eq hLV,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (commutator_le_left_of_le_normalizer' hLV)).toEquiv]
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (comm_le_of_le_normalizer hLV)).toEquiv]
     at hle
   exact hle
 
@@ -256,7 +190,7 @@ theorem leaf_P9b_of (h36 : A36ForSQTK) (h5 : Stmt3_3_5)
     rw [hVeq]
     exact mem_normalizer_conjClosure_of hwM hwZN
   have hwW : w ∈ Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_commutator_of hwV hwM
+    mem_normalizer_commutator' hwV hwM
   obtain ⟨⟨x₀, hx₀⟩, hx₀ne⟩ :=
     Subgroup.ne_bot_iff_exists_ne_one.1 (c.inf_commutator_ne h36 h5 h128 h37 h38 h39)
   have hx₀1 : x₀ ≠ 1 := fun h => hx₀ne (Subtype.ext h)
@@ -265,7 +199,7 @@ theorem leaf_P9b_of (h36 : A36ForSQTK) (h5 : Stmt3_3_5)
   have hcomm : Commute w x₀ := (Subgroup.mem_centralizer_iff.1 hwZ x₀ hx₀Z).symm
   have hfix : w ^ 3 * x₀ * (w ^ 3)⁻¹ = x₀ :=
     mul_inv_eq_iff_eq_mul.2 (hcomm.pow_left 3).eq
-  have hWV : ⁅vPlus L T, L⁆ ≤ vPlus L T := commutator_le_left_of_le_normalizer' hLV
+  have hWV : ⁅vPlus L T, L⁆ ≤ vPlus L T := comm_le_of_le_normalizer hLV
   have hW2 : ∀ x ∈ ⁅vPlus L T, L⁆, x ^ 2 = 1 := fun x hx => hVe.2 x (hWV hx)
   have hWc : ∀ x ∈ ⁅vPlus L T, L⁆, ∀ y ∈ ⁅vPlus L T, L⁆, x * y = y * x := by
     intro x hx y hy

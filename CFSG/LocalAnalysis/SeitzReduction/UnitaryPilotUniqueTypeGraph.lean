@@ -28,7 +28,7 @@ theorem not_two_pow_dvd_two_mul_card_mulAut_unitaryPSU (hn : 3 ≤ n) (hnq : (n,
   have h0 : 2 * Nat.card (MulAut (unitaryPSU h n)) ≠ 0 :=
     mul_ne_zero two_ne_zero Nat.card_pos.ne'
   have hv := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two h0).1 hd
-  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
     Nat.Prime.factorization_self Nat.prime_two] at hv
   have hA := factorization_card_mulAut_unitaryPSU_le h hn hnq
   have hN : n * (n - 1) / 2 = r * (2 * r - 1) := by

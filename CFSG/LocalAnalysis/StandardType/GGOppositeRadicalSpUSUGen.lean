@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUSUStd
 public import CFSG.LieType.Universal.Unitary.Roots
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,12 +30,6 @@ theorem mem_flagStab_natRep_of_block [Finite F] {ι : Type*} [Fintype ι] [Decid
   by_cases hca : ℓ c = ℓ a
   · rw [hv a (by omega), mul_zero]
   · rw [hg c a hca, zero_mul]
-
-theorem mem_normalizer_sup {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply GGTwoSig.mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_sup, GGTwoSig.map_conj_eq hA, GGTwoSig.map_conj_eq hB]
 
 theorem mem_normalizer_of_support [Finite F] [CharP F 2] {n M : ℕ} {ℓ : Fin n → ℕ}
     (hℓ : IsSULevel M ℓ) {g : SU σ n} (P : Fin n → Fin n → Prop)
@@ -61,7 +57,7 @@ theorem mem_normalizer_of_support [Finite F] [CharP F 2] {n M : ℕ} {ℓ : Fin 
       have := hℓ a
       simp only [Function.comp_apply]
       omega
-    exact mem_normalizer_sup
+    exact mem_normalizer_sup'
       (flagStab_le_normalizer_flagKernel _ _ (mem_flagStab_natRep_of_block hblk))
       (flagStab_le_normalizer_flagKernel _ _ (mem_flagStab_natRep_of_block hblk'))
 
@@ -183,39 +179,6 @@ theorem eq_one_of_mem_center_su (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hn : 
     rw [Matrix.GeneralLinearGroup.coe_scalar, hc1, Units.val_one, Matrix.scalar_apply,
       Matrix.diagonal_one]
   exact e.injective (by rw [hez1, map_one])
-
-theorem le_center_or_eq_top_of_perfect {G : Type*} [Group G] (h1 : commutator G = ⊤)
-    (h2 : IsSimpleGroup (G ⧸ Subgroup.center G)) (N : Subgroup G) [hN : N.Normal] :
-    N ≤ Subgroup.center G ∨ N = ⊤ := by
-  have := h2
-  set π := QuotientGroup.mk' (Subgroup.center G)
-  have hnorm : (N.map π).Normal := Subgroup.Normal.map hN π (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π) with h | h
-  · left
-    intro x hx
-    have : π x ∈ N.map π := Subgroup.mem_map_of_mem π hx
-    rw [h, Subgroup.mem_bot] at this
-    exact (QuotientGroup.eq_one_iff x).mp this
-  · right
-    have hdec : ∀ g : G, ∃ n ∈ N, n⁻¹ * g ∈ Subgroup.center G := by
-      intro g
-      have : π g ∈ N.map π := by
-        rw [h]
-        exact Subgroup.mem_top _
-      obtain ⟨n, hn, hng⟩ := this
-      exact ⟨n, hn, QuotientGroup.eq.mp hng⟩
-    rw [eq_top_iff, ← h1, commutator_def, Subgroup.commutator_le]
-    intro g _ h _
-    obtain ⟨n, hn, hz⟩ := hdec g
-    have hzc := Subgroup.mem_center_iff.mp hz h
-    have hcomm : ⁅g, h⁆ = n * (h * n⁻¹ * h⁻¹) := by
-      have hg : g = n * (n⁻¹ * g) := by group
-      rw [commutatorElement_def]
-      calc g * h * g⁻¹ * h⁻¹ = n * ((n⁻¹ * g) * h) * (n⁻¹ * g)⁻¹ * n⁻¹ * h⁻¹ := by group
-        _ = n * (h * (n⁻¹ * g)) * (n⁻¹ * g)⁻¹ * n⁻¹ * h⁻¹ := by rw [← hzc]
-        _ = n * (h * n⁻¹ * h⁻¹) := by group
-    rw [hcomm]
-    exact mul_mem hn (hN.conj_mem _ (inv_mem hn) h)
 
 theorem sup_suU_comp_rev (hF : Nat.card F = (2 ^ f) ^ 2) {n M : ℕ} (hn : 3 ≤ n)
     (hnq : (n, 2 ^ f) ≠ (3, 2)) {ℓ : Fin n → ℕ} (hℓ : IsSULevel M ℓ)

@@ -25,6 +25,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Omega
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -293,7 +294,7 @@ theorem exists_fiveFrameData_plus (hQ : (QuadraticMap.polarBilin Q).Nondegenerat
     push Not at h
     have hzero : ∀ y ∈ perpL Q l, polar Q e y = 0 := by
       intro y hy
-      rcases zmod_two_cases (polar Q e y) with h0 | h1
+      rcases zmod2_cases (polar Q e y) with h0 | h1
       · exact h0
       · exact absurd h1 (h y hy)
     have hzeroV : ∀ y : V, polar Q e y = 0 := by
@@ -372,7 +373,7 @@ theorem exists_fiveFrameData_minus (hQ : (QuadraticMap.polarBilin Q).Nondegenera
     push Not at h
     have hzero : ∀ y ∈ perpL Q l, polar Q e y = 0 := by
       intro y hy
-      rcases zmod_two_cases (polar Q e y) with h0 | h1
+      rcases zmod2_cases (polar Q e y) with h0 | h1
       · exact h0
       · exact absurd h1 (h y hy)
     have hzeroV : ∀ y : V, polar Q e y = 0 := by

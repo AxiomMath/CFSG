@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LangTorusSylowFree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.Timmesfeld.DefChar
   CFSG.RankThree.Lattice CFSG.RankThree.Classical CFSG.RankThree.PartOne.KGD
 open scoped Matrix MatrixGroups
-
-private theorem sl2_map_HSL {K₀ L : Type} [Field K₀] [Field L] (ι : K₀ →+* L) (t : K₀ˣ) :
-    Matrix.SpecialLinearGroup.map ι (HSL t) = HSL (Units.map ι.toMonoidHom t) := by
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
 
 section Big
 
@@ -75,7 +69,7 @@ theorem mem_bigComponentSet_of_sl2 {τ : Tag} {L : Type} [Field L] [IsAlgClosed 
     rw [← hXp]
     exact Subgroup.commutator_mono (le_inf hXspan hXΓ) (le_inf hXspan hXΓ)
   have hRΓ : rationalComponent S.ρ S.Γ (rootCharHom a) i₀ ≤ S.Γ :=
-    (commutator_self_le_self _).trans inf_le_right
+    (Subgroup.commutator_le_self _).trans inf_le_right
   have : Finite (rationalComponent S.ρ S.Γ (rootCharHom a) i₀) :=
     Finite.of_injective (Subgroup.inclusion hRΓ) (Subgroup.inclusion_injective hRΓ)
   obtain ⟨ζ, hζord, _, ⟨A', rfl⟩, hA'⟩ := hζ
@@ -106,7 +100,7 @@ theorem commutator_adjointGroup_exc_eq_top {τ : Tag}
     commutator ↥(adjointGroup τ K) = ⊤ := by
   rcases hτ with rfl | rfl | rfl | rfl
   · exact commutator_adjointGroup_F4_eq_top K
-  · exact commutator_adjointGroup_E6_eq_top K
+  · exact Dickson.Sec6.I923.commutator_adjointGroup_e6 K
   · exact commutator_adjointGroup_E7_eq_top K
   · exact commutator_adjointGroup_E8_eq_top K
 
@@ -175,7 +169,7 @@ theorem setupRigid_ofFrobenius_one {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ �
     refine ⟨Units.map (algebraMap K L).toMonoidHom ζ₀, ?_, ?_⟩
     · rw [orderOf_injective _ (Units.map_injective (algebraMap K L).injective) ζ₀, hζ₀]
     · exact ⟨Matrix.SpecialLinearGroup.map (algebraMap K L) (HSL ζ₀), ⟨HSL ζ₀, rfl⟩, by
-        rw [conjSL_one, sl2_map_HSL]⟩
+        rw [conjSL_one, LieType.Chevalley.map_HSL]⟩
   have hΓ : S.Γ = (adjointGroup τ K).map (baseChangeGL (algebraMap K L)) := by
     rw [show S.Γ = S.D.Γ from rfl, hSD]
     exact Γ_ofFrobenius_one_eq hτ K hFr hg0C hg0
@@ -190,7 +184,7 @@ theorem setupRigid_ofFrobenius_one {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ �
     | mem B hB =>
       rcases hB with ⟨t, rfl⟩ | ⟨t, rfl⟩
       · change simpleRootSL2 τ L i (Matrix.SpecialLinearGroup.map (algebraMap K L) (uSL t)) ∈ _
-        rw [sl2_map_uSL, simpleRootSL2_uSL]
+        rw [E6GraphLevi.map_uSL, simpleRootSL2_uSL]
         exact Subgroup.subset_closure ⟨i, t, Or.inl rfl⟩
       · change simpleRootSL2 τ L i (Matrix.SpecialLinearGroup.map (algebraMap K L) (vSL t)) ∈ _
         rw [sl2_map_vSL, simpleRootSL2_vSL]
@@ -207,13 +201,13 @@ theorem setupRigid_ofFrobenius_one {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ �
     refine Subgroup.closure_mono ?_
     rintro _ ⟨i, c, rfl | rfl⟩
     · have h := hbig i (uSL c)
-      rwa [conjSL_one, sl2_map_uSL, rootSL2_single, simpleRootSL2_uSL] at h
+      rwa [conjSL_one, E6GraphLevi.map_uSL, rootSL2_single, simpleRootSL2_uSL] at h
     · have h := hbig i (vSL c)
       rwa [conjSL_one, sl2_map_vSL, rootSL2_single, simpleRootSL2_vSL] at h
   have hX : bigComponentSet S D₁ ⊆ S.Γ := by
     rintro x ⟨a, -, -, i, -, hx⟩
     exact (inf_le_right : rationalSpan S.ρ S.Γ (rootCharHom a) i ≤ S.Γ)
-      (commutator_self_le_self _ hx)
+      (Subgroup.commutator_le_self _ hx)
   have hcl := closure_eq_top_of_le_closure hX hgen
   rw [← fixSub_eq_top_iff, eq_top_iff, ← hcl, Subgroup.closure_le]
   intro x hx
@@ -246,11 +240,11 @@ theorem langTorusPlaneBalance_one_of_not_dvd {τ : Tag} {p : ℕ} (hp : p.Prime)
       change canonicalRep (coxeterSystem τ) (AlgebraicClosure K) 1 *
         Units.map (entrywiseHom Fr) (rootDiagUnit τ a) *
           (canonicalRep (coxeterSystem τ) (AlgebraicClosure K) 1)⁻¹ = rootDiagUnit τ a at h
-      rwa [canonicalRep_one, one_mul, inv_one, mul_one, units_map_entrywiseHom_rootDiagUnit] at h
-    have hpa : a ^ p = 1 := rootDiagUnit_injective (by
+      rwa [canonicalRep_one, one_mul, inv_one, mul_one, RankThree.PartOne.KE.qplus_map_rootDiagUnit] at h
+    have hpa : a ^ p = 1 := C14W1.rootDiagUnit_injective' (by
       change rootDiagUnitHom τ (AlgebraicClosure K) (a ^ p) = rootDiagUnitHom τ _ 1
       rw [map_pow, htp, map_one])
-    have hFa := rootDiagUnit_injective htF'
+    have hFa := C14W1.rootDiagUnit_injective' htF'
     have ha1 : a = 1 := by
       funext i
       have hpi : a i ^ p = 1 := by simpa using congrFun hpa i

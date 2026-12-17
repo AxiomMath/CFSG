@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Split
 import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TwE6Aux.Field
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Diag
 public import CFSG.LieType.Chevalley.DiagramCoordinateFixedStructure
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -26,7 +27,7 @@ private theorem outerSubThree_fieldActor_twE6 {d : ℕ} (hd : 1 ≤ d) {K : Type
   obtain ⟨fr, hfr, -⟩ :=
     finite_field_automorphism_fixed_field_cardinality Nat.prime_three (by omega) hKdp
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ 3 ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hσ₀ : ∀ c : fixSubfield κ, (fixSubfieldRestrict T κ c : K) = (c : K) ^ 3 ^ d :=
     fun c => by rw [coe_fixSubfieldRestrict, hT]
   obtain ⟨-, hcardk, hJC, -, hder, hsimple, hnc, -⟩ :=

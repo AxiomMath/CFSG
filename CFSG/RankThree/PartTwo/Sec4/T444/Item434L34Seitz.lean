@@ -8,6 +8,13 @@ import all CFSG.Fischer.F4
 import CFSG.RankThree.PartTwo.Sec4.Item413Cases
 import CFSG.RankThree.PartTwo.Sec4.Census.CoverSLThree46
 import CFSG.RankThree.PartTwo.KFacts.KS12SLCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -146,7 +153,7 @@ theorem exists_eq_slConjugation (hK : Nat.card K = 4)
       Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) ^ 3 = 1 → a = 0 ∧ b = 0 := by
     decide
   obtain ⟨rfl, rfl⟩ := hab a b hr
-  refine ⟨A, Sec4.descendAut_three_injective ?_⟩
+  refine ⟨A, Quasithin.F6.G22M12Ident.descendAut_injective_three ?_⟩
   rw [hnf, LinearThreeFourOuter.nf_zero_zero]
   rfl
 
@@ -405,7 +412,7 @@ theorem exists_conj_diagTau (hK : Nat.card K = 4) {τ : K} (hτ : τ ^ 3 = 1) (h
     rw [← hc]
     refine scalar_mem_zPi hKpi hq hτ hτ1 ?_
     rw [mem_rootsOfUnity]
-    exact LinearThreeFourOuter.units_pow_three hK c
+    exact units_pow_three_of_card_four hK c
   have hinner : ∃ l ∈ slPi true 3 (2 ^ 2) K, ∀ m ∈ slPi true 3 (2 ^ 2) K,
       B₀ * m * B₀⁻¹ = l * m * l⁻¹ := by
     refine ⟨B₀, Subgroup.subset_closure ?_, fun m _ => rfl⟩
@@ -455,16 +462,6 @@ theorem entry_eq_zero_of_mul_diagonal {A : Matrix (Fin 3) (Fin 3) K} {d : Fin 3 
   rw [mul_diagonal, Matrix.smul_apply, diagonal_mul, smul_eq_mul] at h1
   have h2 : A i j * (d j - c * d i) = 0 := by linear_combination h1
   exact (mul_eq_zero.mp h2).resolve_right (sub_ne_zero.mpr hij)
-
-theorem mul_eq_smul_of_conj {A D : GL (Fin 3) K} {c : Kˣ}
-    (h : A * D * A⁻¹ = GeneralLinearGroup.scalar (Fin 3) c * D) :
-    (A : Matrix (Fin 3) (Fin 3) K) * D = (c : K) • ((D : Matrix (Fin 3) (Fin 3) K) * A) := by
-  have h1 : A * D = GeneralLinearGroup.scalar (Fin 3) c * D * A := by
-    rw [← h, inv_mul_cancel_right]
-  have h2 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) h1
-  simp only [Units.val_mul, GeneralLinearGroup.coe_scalar] at h2
-  rw [h2, Matrix.mul_assoc, scalar_apply, ← smul_one_eq_diagonal, Matrix.smul_mul,
-    Matrix.one_mul]
 
 theorem eq_diagUnits_of_commute_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {A : GL (Fin 3) K}
     (h : (A : Matrix (Fin 3) (Fin 3) K) * (diagTau hτ : Matrix (Fin 3) (Fin 3) K) =
@@ -546,18 +543,11 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
     Subgroup (MulAut (Matrix.SpecialLinearGroup (Fin 3) K)) :=
   ((slConjugation 3 K).comp (Sec4.diagHom (K := K))).range
 
-theorem diagUnits_self (c : Kˣ) : diagUnits c c c = GeneralLinearGroup.scalar (Fin 3) c := by
-  apply Units.ext
-  rw [Sec4.coe_diagUnits, GeneralLinearGroup.coe_scalar, scalar_apply]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
 theorem card_diagAut_le (hK : Nat.card K = 4) : Nat.card (diagAut K) ≤ 9 := by
   have := LinearFieldFour.finite_of_card_eq_four hK
   set f := (slConjugation 3 K).comp (Sec4.diagHom (K := K)) with hf
-  have h := Item434L34.card_ker_mul_card_range f
-  have hunits : Nat.card Kˣ = 3 := LinearThreeFourOuter.card_units_eq_three hK
+  have h := Subgroup.card_ker_mul_card_range f
+  have hunits : Nat.card Kˣ = 3 := nat_card_units_of_card_four hK
   rw [Nat.card_prod, Nat.card_prod, hunits] at h
   set ι : Kˣ →* Kˣ × Kˣ × Kˣ := (MonoidHom.id _).prod ((MonoidHom.id _).prod (MonoidHom.id _))
   have hι : Function.Injective ι := fun x y hxy => congrArg Prod.fst hxy
@@ -694,12 +684,6 @@ section Main
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-theorem scalar_mul_comm (c : Kˣ) (B : GL (Fin 3) K) :
-    GeneralLinearGroup.scalar (Fin 3) c * B = B * GeneralLinearGroup.scalar (Fin 3) c := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar]
-  exact (Matrix.scalar_commute (c : K) (fun r => Commute.all _ r) _).eq
-
 theorem inv_conj_eq_of_conj {A D : GL (Fin 3) K} {c : Kˣ}
     (h : A * D * A⁻¹ = GeneralLinearGroup.scalar (Fin 3) c * D) :
     A⁻¹ * D * A⁻¹⁻¹ = GeneralLinearGroup.scalar (Fin 3) c⁻¹ * D := by
@@ -707,20 +691,12 @@ theorem inv_conj_eq_of_conj {A D : GL (Fin 3) K} {c : Kˣ}
     calc GeneralLinearGroup.scalar (Fin 3) c * (A⁻¹ * D * A)
         = GeneralLinearGroup.scalar (Fin 3) c * A⁻¹ * D * A := by simp only [mul_assoc]
       _ = A⁻¹ * (GeneralLinearGroup.scalar (Fin 3) c * D) * A := by
-          rw [scalar_mul_comm]; simp only [mul_assoc]
+          rw [km4_scalar_comm]; simp only [mul_assoc]
       _ = A⁻¹ * (A * D * A⁻¹) * A := by rw [h]
       _ = D := by group
   rw [inv_inv]
   conv_rhs => rw [← h1]
   rw [← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]
-
-theorem det_diagTau_eq_one {τ : K} (hτ : τ ^ 3 = 1) : GeneralLinearGroup.det (diagTau hτ) = 1 := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, coe_diagTau_eq_diagonal, det_diagonal, Fin.prod_univ_three,
-    Units.val_one]
-  show τ * τ ^ 2 * 1 = 1
-  rw [mul_one, ← pow_succ']
-  exact hτ
 
 theorem fixClosure_eq_top_sl (hK : Nat.card K = 4)
     {E : Subgroup (MulAut (Matrix.SpecialLinearGroup (Fin 3) K))}
@@ -731,7 +707,7 @@ theorem fixClosure_eq_top_sl (hK : Nat.card K = 4)
   have := LinearFieldFour.finite_of_card_eq_four hK
   obtain ⟨A₀, B₀, hA₀E, hdA, hB₀E, hdB, hB₀1⟩ := exists_outer_inner hK hEe hE9 hout
   obtain ⟨u, hu⟩ := CFSG.RankThree.PartTwo.KFacts.L34.exists_units_ne_one hK
-  have hu3 : u ^ 3 = 1 := LinearThreeFourOuter.units_pow_three hK u
+  have hu3 : u ^ 3 = 1 := units_pow_three_of_card_four hK u
   have hτ : (u : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hu3, Units.val_one]
   have hτ1 : (u : K) ≠ 1 := fun h => hu (Units.ext h)
   obtain ⟨g, hg⟩ := exists_conj_diagTau hK hτ hτ1 hdB hB₀1 (hEe.2 _ hB₀E)
@@ -747,7 +723,7 @@ theorem fixClosure_eq_top_sl (hK : Nat.card K = 4)
   have hE'9 : Nat.card E' = 9 := by
     rw [hE', Subgroup.card_map_of_injective (f := (MulAut.conj ψ).toMonoidHom)
       (MulAut.conj ψ).injective, hE9]
-  have hE'e : CFSG.Assembly.IsElemAbelian 3 E' := Sec4.isElemAbelian_map _ hEe
+  have hE'e : CFSG.Assembly.IsElemAbelian 3 E' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hEe
   set D := diagTau hτ with hD
   have hDE' : slConjugation 3 K D ∈ E' := by rw [← hg]; exact hmem B₀ hB₀E
   set A₁ := g⁻¹ * A₀ * g with hA₁
@@ -768,12 +744,12 @@ theorem fixClosure_eq_top_sl (hK : Nat.card K = 4)
     rwa [show g * (g⁻¹ * B₀ * g) * g⁻¹ = B₀ by group] at h2
   rcases CFSG.RankThree.PartTwo.KFacts.L34.units_eq hK hu c with h | h | h <;> rw [h] at hc
   ·
-    have hm := mul_eq_smul_of_conj hc
+    have hm := mat_of_conj_scalar hc
     rw [Units.val_one] at hm
     obtain ⟨a, b, c', hA⟩ := eq_diagUnits_of_commute_diagTau hτ hτ1 hm
     refine fixClosure_eq_top_of_diagonal hK hE'9 hDE' hA₁E'
       (MonoidHom.mem_range.mpr ⟨(u, u ^ 2, 1), ?_⟩) (MonoidHom.mem_range.mpr ⟨(a, b, c'), hA.symm⟩)
-      (det_diagTau_eq_one hτ) hD1 (hE'e.2 _ hDE') hdA₁
+      (Sec13.Ronan138V.det_diagTau hτ) hD1 (hE'e.2 _ hDE') hdA₁
     apply Units.ext
     rw [Sec4.coe_diagHom, hD, coe_diagTau_eq_diagonal]
     congr 1
@@ -781,14 +757,14 @@ theorem fixClosure_eq_top_sl (hK : Nat.card K = 4)
     have hc' := inv_conj_eq_of_conj hc
     have hu' : u⁻¹ = u * u := inv_eq_of_mul_eq_one_right (by rw [← pow_three]; exact hu3)
     rw [hu'] at hc'
-    have hm := mul_eq_smul_of_conj hc'
+    have hm := mat_of_conj_scalar hc'
     rw [Units.val_mul, ← sq] at hm
     refine fixClosure_eq_top_of_shape hK hτ hτ1 hDE' (by rw [map_inv]; exact inv_mem hA₁E') ?_
       (entries_of_mul_diagTau hτ hτ1 hm)
     rw [map_inv]
     exact inv_ne_one.mpr hdA₁
   ·
-    have hm := mul_eq_smul_of_conj hc
+    have hm := mat_of_conj_scalar hc
     rw [Units.val_mul, ← sq] at hm
     exact fixClosure_eq_top_of_shape hK hτ hτ1 hDE' hA₁E' hdA₁ (entries_of_mul_diagTau hτ hτ1 hm)
 
@@ -837,28 +813,12 @@ theorem fixClosure_eq_top_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (ψ : X 
   · change ψ.symm (ψ (φ (ψ.symm y))) = φ (ψ.symm y)
     exact ψ.symm_apply_apply _
 
-theorem not_le_range_conj_map {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y)
-    {E : Subgroup (MulAut X)} (hout : ¬ E ≤ (MulAut.conj : X →* MulAut X).range) :
-    ¬ E.map (MulAut.congr ψ).toMonoidHom ≤ (MulAut.conj : Y →* MulAut Y).range := by
-  intro hle
-  apply hout
-  intro φ hφ
-  obtain ⟨y, hy⟩ := hle ⟨φ, hφ, rfl⟩
-  refine ⟨ψ.symm y, MulEquiv.ext fun x => ?_⟩
-  have h := congrArg (fun χ : MulAut Y => χ (ψ x)) hy
-  simp only [MulAut.conj_apply] at h
-  change ψ.symm y * x * (ψ.symm y)⁻¹ = φ x
-  apply ψ.injective
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, h]
-  change ψ (φ (ψ.symm (ψ x))) = ψ (φ x)
-  rw [MulEquiv.symm_apply_apply]
-
 theorem fixClosure_eq_top_psl (hK : Nat.card K = 4) {E : Subgroup (MulAut (projectiveSL 3 K))}
     (hEe : CFSG.Assembly.IsElemAbelian 3 E) (hE9 : Nat.card E = 9)
     (hout : ¬ E ≤ (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range) :
     fixClosure E = ⊤ := by
   have := LinearFieldFour.finite_of_card_eq_four hK
-  have hinj : Function.Injective (descendAut 3 K) := Sec4.descendAut_three_injective
+  have hinj : Function.Injective (descendAut 3 K) := Quasithin.F6.G22M12Ident.descendAut_injective_three
   set Et := E.comap (descendAut 3 K) with hEt
   have hmap : Et.map (descendAut 3 K) = E := by
     refine le_antisymm (Subgroup.map_comap_le _ _) fun φ hφ => ?_
@@ -936,19 +896,19 @@ theorem seitzL34Outer : SeitzL34Outer := by
       (quotientCenterEquivOfBot hZ).symm.trans (e.trans (KFacts.L34.projSLEquivProjectiveSL 3 _))
       with hψ
     refine fixClosure_eq_top_of_mulEquiv ψ (fixClosure_eq_top_psl
-      KFacts.L34.card_galoisField_two_two (isElemAbelian_map _ hEe) ?_
-      (not_le_range_conj_map ψ hout))
+      card_galoisField_two_two (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hEe) ?_
+      (LieType.SeitzGeneration.not_le_range_conj_map_congr ψ hout))
     rw [Subgroup.card_map_of_injective (f := (MulAut.congr ψ).toMonoidHom)
       (MulAut.congr ψ).injective, hE9]
   · obtain ⟨K, _, _, ⟨hK, ⟨ψ₀⟩⟩ | ⟨hK, ⟨ψ₀⟩⟩⟩ := Census.coverSLThree46 X hX hZ3 hZ 2 2
       (by norm_num) (Or.inl rfl) (Or.inl ⟨by norm_num, ⟨e⟩⟩)
     swap
-    · exact absurd (KFacts.center_eq_bot_of_mulEquiv ψ₀
+    · exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv ψ₀
         (KFacts.center_statedSU_three_eq_bot (p := 2) (f := 2) (by norm_num) hK (by norm_num))) hZ
     have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
     set ψ : X ≃* Matrix.SpecialLinearGroup (Fin 3) K := ψ₀.trans (statedSLEquiv 3 K) with hψ
-    refine fixClosure_eq_top_of_mulEquiv ψ (fixClosure_eq_top_sl hK4 (isElemAbelian_map _ hEe) ?_
-      (not_le_range_conj_map ψ hout))
+    refine fixClosure_eq_top_of_mulEquiv ψ (fixClosure_eq_top_sl hK4 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hEe) ?_
+      (LieType.SeitzGeneration.not_le_range_conj_map_congr ψ hout))
     rw [Subgroup.card_map_of_injective (f := (MulAut.congr ψ).toMonoidHom)
       (MulAut.congr ψ).injective, hE9]
 

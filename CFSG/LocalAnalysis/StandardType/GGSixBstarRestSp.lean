@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarRestDefs
 public import CFSG.LieType.Steinberg.Classical.Symplectic
 public import CFSG.LieType.Universal.SymplecticExtras
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentInitial.SwappedQuasisimple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -146,7 +149,7 @@ theorem exists_root_of_frame {ψ : StatedSp n F →* G}
       rintro ⟨d, hd⟩
       set Y := frameDiag A₀ (T d) with hY
       have hfix : Y * ⁅y₁, y₂⁆ * Y⁻¹ = ⁅y₁, y₂⁆ := by
-        have h := RootPlaneA.commutatorElement_mul_central (hcent d hd y₁ ha) (hcent d hd y₂ hb)
+        have h := commutatorElement_mul_central' (hcent d hd y₁ ha) (hcent d hd y₂ hb)
           y₁ y₂
         simp only [inv_mul_cancel_right] at h
         have hconj : ⁅Y * y₁ * Y⁻¹, Y * y₂ * Y⁻¹⁆ = Y * ⁅y₁, y₂⁆ * Y⁻¹ := by
@@ -170,7 +173,7 @@ theorem exists_root_of_frame {ψ : StatedSp n F →* G}
       rw [hΔ, SpExtras.mat_equiv_diagonal] at hm
       exact hm
     have hle : J ≤ Subgroup.closure S := by
-      calc J = ⁅J, J⁆ := (RootPlaneA.commutator_eq_of_isQuasisimple hJ).symm
+      calc J = ⁅J, J⁆ := (commutator_self_eq_of_isQuasisimple hJ).symm
         _ ≤ Subgroup.closure S := Subgroup.commutator_le.mpr fun a ha b hb =>
             Subgroup.subset_closure (hcomm a ha b hb)
     have hab := Subgroup.isMulCommutative_closure hcommS

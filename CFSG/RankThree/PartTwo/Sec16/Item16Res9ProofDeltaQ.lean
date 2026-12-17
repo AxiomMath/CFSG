@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 import CFSG.RankThree.PartTwo.Sec16.Item16Res9ProofA10
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -29,7 +30,7 @@ theorem le_pCoreOf_of_cover {P Y L : Subgroup G} (hP2 : IsPGroup 2 P) (hPY : P �
   set M := P ⊔ O with hM
   have hMY : M ≤ Y := sup_le hPY (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)
   have hM2 : IsPGroup 2 M := IsPGroup.to_sup_of_normal_right' hP2 hO2 (hPY.trans hYO)
-  have hLM : L ≤ Subgroup.normalizer (M : Set G) := Sec14.le_normalizer_sup hLP (hLY.trans hYO)
+  have hLM : L ≤ Subgroup.normalizer (M : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hLP (hLY.trans hYO)
   have hOM : O ≤ Subgroup.normalizer (M : Set G) := le_sup_right.trans Subgroup.le_normalizer
   have hYM : Y ≤ Subgroup.normalizer (M : Set G) :=
     hcov.le.trans (sup_le (inf_le_right.trans hLM) hOM)
@@ -47,7 +48,7 @@ theorem le_sup_pCoreOf_of_card {L Y : Subgroup G} (hLY : L ≤ Y)
   have hLO : L ⊓ O = ⊥ := by
     rw [eq_bot_iff, ← hO]
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (Late.le_normalizer_inf Subgroup.le_normalizer (hLY.trans hYO))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hLY.trans hYO))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y).to_le inf_le_right)
   set φ : ↥L →* ↥Y ⧸ N := (QuotientGroup.mk' N).comp (Subgroup.inclusion hLY) with hφ
   have hinj : Function.Injective φ := by
@@ -85,7 +86,7 @@ theorem le_pCoreOf_of_alternating {P Y L : Subgroup G} (hP2 : IsPGroup 2 P) (hPY
   have hπA : ∀ y, π y ∈ alternatingGroup (Fin 10) := fun y => (φ (QuotientGroup.mk' N y)).2
   have hπ1 : ∀ y : ↥Y, π y = 1 → (y : G) ∈ O := by
     intro y h
-    rw [← Step163Alt.mem_pCore_two_iff]
+    rw [← Quasithin.szN4_mem_pCore_iff]
     have h' : φ (QuotientGroup.mk' N y) = 1 := Subtype.val_injective h
     exact (QuotientGroup.eq_one_iff y).mp ((map_eq_one_iff φ φ.injective).mp h')
   have hYO : Y ≤ Subgroup.normalizer (O : Set G) :=
@@ -96,8 +97,8 @@ theorem le_pCoreOf_of_alternating {P Y L : Subgroup G} (hP2 : IsPGroup 2 P) (hPY
   have hLM : L ⊓ M = ⊥ := by
     rw [eq_bot_iff, ← hO]
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (Late.le_normalizer_inf Subgroup.le_normalizer
-        (Sec14.le_normalizer_sup hLP (hLY.trans hYO))) (hM2.to_le inf_le_right)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+        (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hLP (hLY.trans hYO))) (hM2.to_le inf_le_right)
   set fL : ↥L →* Equiv.Perm (Fin 10) := π.comp (Subgroup.inclusion hLY) with hfL
   set fP : ↥P →* Equiv.Perm (Fin 10) := π.comp (Subgroup.inclusion hPY) with hfP
   have hfLinj : Function.Injective fL := by
@@ -247,7 +248,7 @@ theorem Res9DeltaQ.mem_scriptQ_of_alternating_ten (h142 : Concl142R) (h1514 : It
   have hcY : c ∈ Y := Step163Alt.le_of_alternating_ten hmax hD.isElemAbelian hY.prop.1.1.2
     hY.prop.2.2 φ hD.mem_A
   have hQ0 : CFSG.Open.pCoreOf 2 Y ∈ scriptQ A (lB A) :=
-    ProofVB167.pCoreOf_mem_scriptQ_of_cover hR.toSec14Std (h1444 G A c L hR.toSec14Std)
+    Sec17.Proof17Q0.pCoreOf_mem_scriptQ_of_cover hR.toSec14Std (h1444 G A c L hR.toSec14Std)
       (h146 G A c L hR.toSec14Std) (hbot G A c L hR.toSec14Std) (h142 G A c L hR) hY.prop.1
       (Or.inr hcY)
   set P := CFSG.Open.pCoreOf 2 (R ⊔ L) with hP
@@ -255,7 +256,7 @@ theorem Res9DeltaQ.mem_scriptQ_of_alternating_ten (h142 : Concl142R) (h1514 : It
   have hAR : A ≤ Subgroup.normalizer (R : Set G) := hgood.1.1.1.1.2.2
   have hAL : A ≤ Subgroup.normalizer (L : Set G) := hD.le_normalizer
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
-    (Sec14.le_normalizer_sup hAR hAL).trans
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAR hAL).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (R ⊔ L))
   have hLP : L ≤ Subgroup.normalizer (P : Set G) :=
     le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (R ⊔ L))

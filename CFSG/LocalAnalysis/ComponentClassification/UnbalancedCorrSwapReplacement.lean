@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSwapRank
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalTwoGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -54,14 +58,14 @@ theorem swapped_correspondence_large_kernel_centralizer_replacement {a b : G} {J
     have h1 : IsPGroup 2 ((P₀ : Subgroup HJ).map HJ.subtype) := P₀.isPGroup.map HJ.subtype
     rwa [hP₀, map_subgroupOf_eq_of_le hSH] at h1
   have hQJN : HJ ≤ normalizer (QJ : Set G) := fun g hg =>
-    normalizer_inf_mem (le_normalizer hg)
+    mem_normalizer_inf_of_mem (le_normalizer hg)
       (normalizer_le_normalizer_coreActionKernel J (mem_inf.mp hg).2)
   have hPS : P ≤ S := inf_le_left
   have hPn : (P.subgroupOf S).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer hPS]
-    exact fun s hs => normalizer_inf_mem (le_normalizer hs) (hQJN (hSH hs))
+    exact fun s hs => mem_normalizer_inf_of_mem (le_normalizer hs) (hQJN (hSH hs))
   have haJ : a ∈ normalizer (J : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_le_centralizer hJa)
+    LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (StandardType.GGPumpup.conjugate_eq_of_le_centralizer hJa)
   have haHJ : a ∈ HJ := mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr rfl, haJ⟩
   have haS : a ∈ S := by
     have hza : zpowers a ≤ HJ := zpowers_le.mpr haHJ
@@ -111,7 +115,7 @@ theorem swapped_correspondence_large_kernel_centralizer_replacement {a b : G} {J
     have hqJ : q ∈ normalizer (J : Set G) := (mem_inf.mp (hSH hqS)).2
     have hqK := (hnc q (mem_inf.mpr ⟨hqb, hqJ⟩)).1
     have hqP : q * u * q⁻¹ ∈ P :=
-      (mem_normalizer_iff.mp (normalizer_inf_mem (le_normalizer hqS) (hQJN (hSH hqS))) u).mp
+      (mem_normalizer_iff.mp (mem_normalizer_inf_of_mem (le_normalizer hqS) (hQJN (hSH hqS))) u).mp
         (mem_inf.mp (hRT hu)).1
     have hqT : q * u * q⁻¹ ∈ T := mem_inf.mpr ⟨hqP, mul_mem (mul_mem hqb (hRT hu |>
       fun h1 => (mem_inf.mp h1).2)) (inv_mem hqb)⟩
@@ -125,7 +129,7 @@ theorem swapped_correspondence_large_kernel_centralizer_replacement {a b : G} {J
         rwa [inv_inv] at h1
       have h1 := hu'.2 _ hk'
       have hqN : q ∈ normalizer (N : Set G) :=
-        UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Cb (pPrimeCore 2 Cb)
+        normalizer_le_normalizer_map_characteristic Cb (pPrimeCore 2 Cb)
           (le_normalizer hqb)
       have h2 := (mem_normalizer_iff.mp hqN _).mp h1
       rwa [show q * ((q⁻¹ * k * q)⁻¹ * u⁻¹ * (q⁻¹ * k * q) * u) * q⁻¹ =
@@ -171,23 +175,23 @@ theorem swapped_correspondence_large_kernel_centralizer_replacement {a b : G} {J
   have hzR' : (z : G) ∈ R := (mem_inf.mp hzR).1
   have hzRw : (z : G) ∈ conjugate R (w : G) := by
     have h1 := (mem_inf.mp hzR).2
-    rw [mem_conjugate_iff] at h1 ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj] at h1 ⊢
     exact h1
   have hzT := hRT hzR'
   have hzP : (z : G) ∈ P := (mem_inf.mp hzT).1
   have hzQJ := (mem_inf.mp hzP).2
   have hQe : Q ≤ S ⊓ centralizer ({(z : G)} : Set G) := by
     intro y hy
-    have h1 := hQz (mem_sup_left (show (⟨y, hQS hy⟩ : S) ∈ Q.subgroupOf S from hy))
+    have h1 := hQz (Subgroup.mem_sup_left (show (⟨y, hQS hy⟩ : S) ∈ Q.subgroupOf S from hy))
     rw [mem_centralizer_singleton_iff] at h1
     exact mem_inf.mpr ⟨hQS hy, mem_centralizer_singleton_iff.mpr (congrArg Subtype.val h1)⟩
   have hwe : (w : G) ∈ S ⊓ centralizer ({(z : G)} : Set G) := by
-    have h1 := hQz (mem_sup_right (mem_zpowers w))
+    have h1 := hQz (Subgroup.mem_sup_right (mem_zpowers w))
     rw [mem_centralizer_singleton_iff] at h1
     exact mem_inf.mpr ⟨w.2, mem_centralizer_singleton_iff.mpr (congrArg Subtype.val h1)⟩
   have hQlt' : Q < S ⊓ centralizer ({(z : G)} : Set G) := by
     refine lt_of_le_of_ne hQe fun heq => ?_
-    obtain ⟨x, hx, hxQ⟩ := IsConcreteLE.exists_of_lt hQlt
+    obtain ⟨x, hx, hxQ⟩ := exists_mem_notMem_of_lt hQlt
     apply hxQ
     have h1 : (x : G) ∈ S ⊓ centralizer ({(z : G)} : Set G) := by
       rw [mem_centralizer_singleton_iff] at hx
@@ -201,7 +205,7 @@ theorem swapped_correspondence_large_kernel_centralizer_replacement {a b : G} {J
   have hze : ∀ y ∈ Q, (z : G) * y = y * z := fun y hy =>
     (mem_centralizer_singleton_iff.mp (mem_inf.mp (hQe hy)).2).symm
   refine ⟨hPn, hTPQ, R, hRset, hRQ, hRQn, hzbot, hzsup, hzcomm, (w : G), hwP,
-    mem_normalizer_of_subgroupOf hQS hwN, hwQ, ?_, (z : G), ?_, mem_inf.mpr ⟨hzR', hzRw⟩,
+    AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hQS hwN, hwQ, ?_, (z : G), ?_, mem_inf.mpr ⟨hzR', hzRw⟩,
     sup_le hQe (zpowers_le.mpr hwe), hQlt', hzP, (mem_inf.mp (mem_inf.mp hzQJ).1).2,
     (mem_coreActionKernel.mp (mem_inf.mp hzQJ).2).2, hzK, hze a (hTQ haT),
     hze b (mem_inf.mpr ⟨hbS, mem_centralizer_singleton_iff.mpr rfl⟩), hze⟩

@@ -57,7 +57,7 @@ theorem four_lt_rParam (hF : Fact10_2_7Six) (h37 : Vol2Native.A37ForSQTKCat)
       fsuM T L ⊓ Subgroup.centralizer (U : Set G) :=
     inf_le_inf_left _ fun x hx => Subgroup.mem_centralizer_iff.mpr fun u hu =>
       Subgroup.mem_centralizer_iff.mp hx u (hUV hu)
-  obtain ⟨x, ⟨hxM, hxU⟩, hxV⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hle (Ne.symm hCM))
+  obtain ⟨x, ⟨hxM, hxU⟩, hxV⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hle (Ne.symm hCM))
   have hxC : x ∉ Subgroup.centralizer (fsuVM T L I : Set G) := fun h => hxV ⟨hxM, h⟩
   have hxN : x ∈ Subgroup.normalizer (fsuVM T L I : Set G) :=
     SecA.fsuM_le_normalizer_fsuVM T L I hxM

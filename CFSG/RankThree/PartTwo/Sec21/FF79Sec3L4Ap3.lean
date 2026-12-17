@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Ap2
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4KA5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Sec3L4KA5
 
 
 public section
@@ -13,22 +16,6 @@ open CFSG.Assembly (KProper InCatalog)
 
 section Generic
 
-theorem mapEquiv_of_injOn {X Y : Type*} [Group X] [Group Y] (T : Subgroup X) (f : X →* Y)
-    (hinj : ∀ x ∈ T, ∀ y ∈ T, f x = f y → x = y) : Nonempty (↥T ≃* ↥(T.map f)) := by
-  have : Function.Injective (f.subgroupMap T) := by
-    intro x y hxy
-    exact Subtype.ext (hinj x x.2 y y.2 (congrArg Subtype.val hxy))
-  exact ⟨MulEquiv.ofBijective _ ⟨this, f.subgroupMap_surjective T⟩⟩
-
-theorem not_isPGroup_three_of_card_sixty {Y : Type*} [Group Y] [Finite Y] (K : Subgroup Y)
-    (h : Nat.card K = 60) : ¬ IsPGroup 3 K := by
-  intro hK
-  obtain ⟨n, hn⟩ := hK.exists_card_eq
-  rw [h] at hn
-  have h5 : 5 ∣ 3 ^ n := hn ▸ (by norm_num : 5 ∣ 60)
-  have := Nat.Prime.dvd_of_dvd_pow (by norm_num : Nat.Prime 5) h5
-  omega
-
 end Generic
 
 section K
@@ -36,17 +23,11 @@ section K
 variable {G : Type} [Group G] [Finite G]
 variable {b : G} {J B A P D : Subgroup G} {a : G}
 
-theorem sec34_K1_a5 (hU : FF79Sec34UFacts b a J A) (hK : IsLnq 2 2 2 (Lay (J ⊓ Cen a))) :
-    Nonempty ((Lay (J ⊓ Cen a)).subgroupOf (CenS (U34 b a J A)) ≃*
-      alternatingGroup (Fin 5)) := by
-  obtain ⟨e⟩ := nonempty_equiv_alt5_of_isLnq hK
-  exact ⟨(Subgroup.subgroupOfEquivOfLe hU.K_cen_U).trans e⟩
-
 theorem sec34_K_inf_core (hU : FF79Sec34UFacts b a J A) (hK : IsLnq 2 2 2 (Lay (J ⊓ Cen a))) :
     ∀ x ∈ (Lay (J ⊓ Cen a)).subgroupOf (CenS (U34 b a J A)),
       x ∈ pPrimeCore 3 ↥(CenS (U34 b a J A)) → x = 1 := by
   have : (pPrimeCore 3 ↥(CenS (U34 b a J A))).Normal := pPrimeCore_normal
-  have e := sec34_K1_a5 hU hK
+  have e := H4.sec34_K1_a5 hU hK
   refine a5_inf_eq_bot _ _ e fun hle => ?_
   have h60 : Nat.card ((Lay (J ⊓ Cen a)).subgroupOf (CenS (U34 b a J A))) = 60 :=
     a5_card_dvd _ e
@@ -54,11 +35,11 @@ theorem sec34_K_inf_core (hU : FF79Sec34UFacts b a J A) (hK : IsLnq 2 2 2 (Lay (
   rw [h60] at hdvd
   have h3 : 3 ∣ Nat.card (pPrimeCore 3 ↥(CenS (U34 b a J A))) :=
     dvd_trans (by norm_num) hdvd
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_pPrimeCore _) h3
+  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (H4.coprime_pPrimeCore _) h3
 
 theorem sec34_ap_K_a5 (hU : FF79Sec34UFacts b a J A) (hK : IsLnq 2 2 2 (Lay (J ⊓ Cen a))) :
     Nonempty (cqImg (U34 b a J A) (Lay (J ⊓ Cen a)) ≃* alternatingGroup (Fin 5)) := by
-  obtain ⟨e⟩ := sec34_K1_a5 hU hK
+  obtain ⟨e⟩ := H4.sec34_K1_a5 hU hK
   obtain ⟨f⟩ := mapEquiv_of_injOn ((Lay (J ⊓ Cen a)).subgroupOf (CenS (U34 b a J A)))
     (QuotientGroup.mk' (pPrimeCore 3 ↥(CenS (U34 b a J A)))) (by
       intro x hx y hy hxy
@@ -102,7 +83,7 @@ theorem sec34_ap_K (_hs : FF79Sec3 b J) (h : FF79Sec34In b J B A P D)
   refine ⟨ha5, ?_, sec34_ap_K_nor h hU, ?_⟩
   · intro k hk
     obtain ⟨d, hdK, rfl⟩ := mem_cqImg.mp hk
-    exact cqβ_mk_of_cen hU.b_nor d (hU.K_cen_b hdK)
+    exact H4.cqβ_mk_of_cen hU.b_nor d (hU.K_cen_b hdK)
   · intro y hyR hy k hk
     have hkn := sec34_ap_K_nor h hU y hy k hk
     have hz : y * k * y⁻¹ * k⁻¹ ∈ cqImg (U34 b a J A) (Lay (J ⊓ Cen a)) :=

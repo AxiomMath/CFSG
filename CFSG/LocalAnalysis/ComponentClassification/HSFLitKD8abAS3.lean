@@ -22,20 +22,30 @@ public import CFSG.LocalAnalysis.ComponentClassification.KProper
 public import CFSG.LocalAnalysis.ComponentClassification.LabeledBlockPermutation
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
 public import CFSG.Sporadic.Th.Chain
 public import CFSG.Sporadic.ThSchreier.AutCore
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Walter.Defs
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+public import Certificates.Certificate7014
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public noncomputable section
 
@@ -66,10 +76,6 @@ omit [Finite X] in
 theorem exists_φ : ∃ φ : (Fin 3 → Multiplicative (ZMod 2)) →* X,
     φ (e3 0) = P.z ∧ φ (e3 1) = P.k ∧ φ (e3 2) = P.w :=
   exists_evHom3 P.zk_comm P.zw_comm P.kw P.zz P.kk P.ww
-
-theorem vec_cases : ∀ v : Fin 3 → Multiplicative (ZMod 2), v = 1 ∨ v = e3 0 ∨ v = e3 1 ∨
-    v = e3 2 ∨ v = e3 0 * e3 1 ∨ v = e3 0 * e3 2 ∨ v = e3 1 * e3 2 ∨ v = e3 0 * e3 1 * e3 2 := by
-  decide
 
 omit [Finite X] in
 theorem φ_injective {φ : (Fin 3 → Multiplicative (ZMod 2)) →* X} (e0 : φ (e3 0) = P.z)
@@ -149,7 +155,7 @@ omit [Finite X] in
 theorem T₂_le_T₃ : P.T₂ ≤ E.T₃ := le_sup_left
 
 omit [Finite X] in
-theorem s_mem_T₃ : E.s ∈ E.T₃ := mem_sup_right (mem_zpowers _)
+theorem s_mem_T₃ : E.s ∈ E.T₃ := Subgroup.mem_sup_right (mem_zpowers _)
 
 omit [Finite X] in
 theorem T₃_le_Q : E.T₃ ≤ E.Q := sup_le E.hTQ (zpowers_le.mpr E.hsQ)
@@ -159,7 +165,7 @@ theorem isPGroup_T₃ : IsPGroup 2 E.T₃ := E.hQ.to_le E.T₃_le_Q
 
 omit [Finite X] in
 theorem mem_T₃ {g : X} (hg : g ∈ E.T₃) : g ∈ P.T₂ ∨ g * E.s⁻¹ ∈ P.T₂ :=
-  Sec7.mem_or_of_mem_sup_zpowers E.hN (by rw [pow_two]; exact E.hs2) hg
+  mem_or_of_mem_sup_zpowers E.hN (by rw [pow_two]; exact E.hs2) hg
 
 omit [Finite X] in
 theorem card_T₃ : Nat.card E.T₃ = 2 * Nat.card P.T₂ :=
@@ -246,11 +252,11 @@ theorem Y₃ (ht2 : t * t = 1) (hw : E.s * P.w * E.s⁻¹ = P.w) {g : X} (hg : g
 
 theorem h_z (ht2 : t * t = 1) {h : X} (hh : h ∈ normalizer (E.T₃ : Set X)) :
     h * P.z * h⁻¹ = P.z := by
-  have hzT : h * P.z * h⁻¹ ∈ E.T₃ := Sec7.conj_mem_of_mem_normalizer hh (E.T₂_le_T₃ P.z_mem)
+  have hzT : h * P.z * h⁻¹ ∈ E.T₃ := conj_mem_of_normalizer hh (E.T₂_le_T₃ P.z_mem)
   have hc : ∀ g ∈ E.T₃, h * P.z * h⁻¹ * g = g * (h * P.z * h⁻¹) := by
     intro g hg
     have hg' : h⁻¹ * g * h ∈ E.T₃ := by
-      have := Sec7.conj_mem_of_mem_normalizer (inv_mem hh) hg; rwa [inv_inv] at this
+      have := conj_mem_of_normalizer (inv_mem hh) hg; rwa [inv_inv] at this
     have h1 : P.z * (h⁻¹ * g * h) = (h⁻¹ * g * h) * P.z := by
       have := E.conj_z₃ hg'
       calc P.z * (h⁻¹ * g * h) = (h⁻¹ * g * h) * P.z * (h⁻¹ * g * h)⁻¹ * (h⁻¹ * g * h) := by
@@ -268,12 +274,12 @@ theorem h_z (ht2 : t * t = 1) {h : X} (hh : h ∈ normalizer (E.T₃ : Set X)) :
 theorem h_w (ht2 : t * t = 1) (hw : E.s * P.w * E.s⁻¹ = P.w) {h : X}
     (hh : h ∈ normalizer (E.T₃ : Set X)) : h * P.w * h⁻¹ = P.w ∨ h * P.w * h⁻¹ = P.z * P.w := by
   have hzh := E.h_z ht2 hh
-  have hwT : h * P.w * h⁻¹ ∈ E.T₃ := Sec7.conj_mem_of_mem_normalizer hh (E.T₂_le_T₃ P.w_mem)
+  have hwT : h * P.w * h⁻¹ ∈ E.T₃ := conj_mem_of_normalizer hh (E.T₂_le_T₃ P.w_mem)
   have hY : ∀ g ∈ E.T₃, g * (h * P.w * h⁻¹) * g⁻¹ = h * P.w * h⁻¹ ∨
       g * (h * P.w * h⁻¹) * g⁻¹ = P.z * (h * P.w * h⁻¹) := by
     intro g hg
     have hg' : h⁻¹ * g * h ∈ E.T₃ := by
-      have := Sec7.conj_mem_of_mem_normalizer (inv_mem hh) hg; rwa [inv_inv] at this
+      have := conj_mem_of_normalizer (inv_mem hh) hg; rwa [inv_inv] at this
     have e : g * (h * P.w * h⁻¹) * g⁻¹ = h * ((h⁻¹ * g * h) * P.w * (h⁻¹ * g * h)⁻¹) * h⁻¹ := by
       group
     rcases E.conj_w₃ hw hg' with h1 | h1 <;> rw [e, h1]

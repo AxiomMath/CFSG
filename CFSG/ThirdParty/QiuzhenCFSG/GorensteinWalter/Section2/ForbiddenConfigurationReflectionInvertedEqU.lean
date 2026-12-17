@@ -11,6 +11,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma28Helpers
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27Infra
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PreambleInvolutions
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Reflection
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -48,7 +49,7 @@ private lemma eq_sup_zpowers_of_index_two_probe
   refine le_antisymm ?_ ?_
   · intro y hy
     by_cases hyq : QuotientGroup.mk (s := K.subgroupOf H) (⟨y, hy⟩ : ↥H) = q1
-    · exact _root_.IsConcreteLE.le_iff.mp le_sup_left (by
+    · exact _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (by
         simpa [inv_inv] using (K.inv_mem (by
           simpa [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
             using (QuotientGroup.eq.mp hyq))))
@@ -60,8 +61,8 @@ private lemma eq_sup_zpowers_of_index_two_probe
       have hxEq : x * (y⁻¹ * x)⁻¹ = y := by group
       rw [← hxEq]
       exact (K ⊔ Subgroup.zpowers x).mul_mem
-        (_root_.IsConcreteLE.le_iff.mp le_sup_right (Subgroup.mem_zpowers x))
-        (_root_.IsConcreteLE.le_iff.mp le_sup_left (K.inv_mem hmem))
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (Subgroup.mem_zpowers x))
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (K.inv_mem hmem))
   · exact sup_le hK (by
       intro z hz
       rcases (Subgroup.mem_zpowers_iff.mp hz) with ⟨k, hk⟩
@@ -266,61 +267,12 @@ private lemma involution_centralizing_nontrivial_invertedSubgroup_eq_t_probe
     have hxsub1 := eq_one_of_sq_eq_one_of_coprime_two hIodd hxsub2
     exact False.elim (hx'ne (congrArg Subtype.val hxsub1))
 
-private lemma card_conjClass_eq_index_probe
-    {G : Type u} [Group G] [Finite G] (x : G) :
-    Nat.card (ConjClasses.mk x).carrier =
-      (Subgroup.centralizer ({x} : Set G)).index := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  have hst := MulAction.card_orbit_mul_card_stabilizer_eq_card_group (ConjAct G) x
-  have hst' : Fintype.card (ConjClasses.mk x).carrier *
-      Fintype.card (MulAction.stabilizer (ConjAct G) x) = Fintype.card G := by
-    simpa [ConjAct.orbit_eq_carrier_conjClasses] using hst
-  let e : MulAction.stabilizer (ConjAct G) x ≃
-      ↑(Subgroup.centralizer ({x} : Set G)) :=
-    { toFun := fun y ↦
-        ⟨ConjAct.ofConjAct y.1, by
-          rw [Subgroup.mem_centralizer_iff]
-          intro z hz
-          simp at hz
-          rw [hz]
-          have hy : y.1 • x = x := y.2
-          rw [ConjAct.smul_def] at hy
-          have hmain : ConjAct.ofConjAct y.1 * x = x * ConjAct.ofConjAct y.1 := by
-            calc
-              ConjAct.ofConjAct y.1 * x =
-                  (ConjAct.ofConjAct y.1 * x * (ConjAct.ofConjAct y.1)⁻¹) *
-                    ConjAct.ofConjAct y.1 := by group
-              _ = x * ConjAct.ofConjAct y.1 := by rw [hy]
-          exact hmain.symm⟩
-      invFun := fun z ↦ ⟨ConjAct.toConjAct (z : G), by
-        change ConjAct.toConjAct (z : G) • x = x
-        rw [ConjAct.toConjAct_smul]
-        exact mul_inv_eq_of_eq_mul
-          ((Subgroup.mem_centralizer_iff.mp z.2) x (by simp)).symm⟩
-      left_inv := by intro y; apply Subtype.ext; rfl
-      right_inv := by intro z; apply Subtype.ext; rfl }
-  have hC : Fintype.card (MulAction.stabilizer (ConjAct G) x) =
-      Nat.card (↑(Subgroup.centralizer ({x} : Set G))) := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.card_congr e
-  have hN : (Subgroup.centralizer ({x} : Set G)).index *
-      Fintype.card (MulAction.stabilizer (ConjAct G) x) = Fintype.card G := by
-    rw [hC]
-    rw [← Nat.card_eq_fintype_card]
-    exact Subgroup.index_mul_card (Subgroup.centralizer ({x} : Set G))
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.mul_right_cancel
-    (by positivity : 0 < Fintype.card (MulAction.stabilizer (ConjAct G) x)) (by
-      rw [← hN] at hst'
-      exact hst')
-
 private lemma card_t_orbit_eq_H_index_probe
     {G : Type u} [Group G] [Finite G]
     (c : BenderGlauberman.Hyp11 G) :
     Nat.card (↑(MulAction.orbit (ConjAct G) c.t)) = c.H.index := by
   rw [ConjAct.orbit_eq_carrier_conjClasses]
-  rw [card_conjClass_eq_index_probe, c.H_eq_centralizer]
+  rw [card_conjClass_eq_index, c.H_eq_centralizer]
 
 public theorem invertedSubgroup_card_coprime_H_index
     {G : Type u} [Group G] [Finite G]
@@ -609,8 +561,8 @@ public theorem forbiddenConfiguration_reflection_inverted_eq_U
           x hxU with ⟨b, hb, i, hi, hxi⟩
       rw [hxi]
       exact (bg.B1 ⊔ I1).mul_mem
-        (_root_.IsConcreteLE.le_iff.mp le_sup_left hb)
-        (_root_.IsConcreteLE.le_iff.mp le_sup_right (by
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left hb)
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (by
           change i ∈ (I1 : Set G)
           rw [hI1]
           exact hi))

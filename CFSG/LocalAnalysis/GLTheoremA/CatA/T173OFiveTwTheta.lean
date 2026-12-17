@@ -10,14 +10,10 @@ public import CFSG.Certificates.CentralKernel
 public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.D4Dichotomy
@@ -82,22 +78,17 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotNeighbourStandard
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
@@ -155,11 +146,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.J4.QT2LocProof
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
@@ -167,13 +154,6 @@ public import Certificates.Certificate16005
 public import Certificates.Certificate16041
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
@@ -188,6 +168,22 @@ public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -230,7 +226,7 @@ theorem twistedE6DiagGL_le_normalizer_su6Levi {f : ℕ} (_hf : 1 ≤ f) {k F : T
     twistedE6DiagGL F σ ≤ Subgroup.normalizer (su6Levi σ.toRingHom : Set (Γ₂ F)) := by
   intro d hd
   obtain ⟨b, hb, rfl⟩ := (mem_twistedE6DiagGL_iff F σ).1 hd
-  exact mem_normalizer_inf_of_mem_normalizer_twE6
+  exact CFSG.mem_normalizer_inf_of_mem
     (rootDiagUnit_mem_normalizer_subsystemGroup setA b)
     (rootDiagUnit_mem_normalizer_graphFixedRootGroup hb)
 
@@ -327,16 +323,6 @@ private theorem conj_rootDiagUnit_eq_conj_thetaTorus {f : ℕ} (hf : 1 ≤ f) {k
             by group
         _ = (thetaTorusHom F u * y * (thetaTorusHom F u)⁻¹)⁻¹ := by rw [ih]
         _ = thetaTorusHom F u * y⁻¹ * (thetaTorusHom F u)⁻¹ := by group
-
-private lemma not_three_dvd_two_pow_sub_one {f : ℕ} (h3 : 3 ∣ 2 ^ f + 1) :
-    ¬ 3 ∣ 2 ^ f - 1 := by
-  intro h
-  have hsub : 3 ∣ (2 ^ f + 1) - (2 ^ f - 1) := Nat.dvd_sub h3 h
-  have htwo : (2 ^ f + 1) - (2 ^ f - 1) = 2 := by
-    have := Nat.one_le_two_pow (n := f)
-    omega
-  rw [htwo] at hsub
-  omega
 
 private theorem exists_conj_eq_thetaTorus_of_mem_sup {f : ℕ} (hf : 1 ≤ f)
     {k F : Type} [Field k] [Field F] [Algebra k F] [Finite F]
@@ -454,7 +440,7 @@ private theorem eq_one_of_pow_thetaTorus_eq_one {f : ℕ} (hf : 1 ≤ f) {k F : 
     rw [e1, e2]
   have hcop : Nat.Coprime (3 ^ n) (2 ^ f - 1) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2
-      (not_three_dvd_two_pow_sub_one h3) |>.pow_left n
+      (not_three_dvd_two_pow_sub_one_of_add_one h3) |>.pow_left n
   have hdvd : orderOf l ∣ Nat.gcd (3 ^ n) (2 ^ f - 1) :=
     Nat.dvd_gcd (hordhl ▸ hordh) hordl
   rw [hcop.gcd_eq_one, Nat.dvd_one] at hdvd
@@ -504,17 +490,6 @@ theorem le_centralizer_thetaRankOneGroup {f : ℕ} (hf : 1 ≤ f) {k F : Type} [
   rw [← hn]
   exact Subgroup.orderOf_dvd_natCard A ha
 
-private lemma uSL_mul_vSL_ne_one_charTwo {F : Type} [Field F] (h2 : (2 : F) = 0) :
-    (uSL (1 : F) * vSL 1 : SL2 F) ≠ 1 := by
-  intro h
-  have h00 := congrArg (fun B : SL2 F => ((B : Matrix (Fin 2) (Fin 2) F)) 0 0) h
-  have hz : ((uSL (1 : F) * vSL 1 : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 0 = 0 := by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-    simp [uSL, vSL]
-    rw [show (1 : F) + 1 = 2 by ring, h2]
-  rw [hz] at h00
-  exact one_ne_zero h00.symm
-
 private theorem orderOf_pinnedX_mul_theta {F : Type} [Field F] (h2 : (2 : F) = 0) :
     orderOf (pinnedX TwistTag.E6.tag F e6HighestRoot 1 *
       pinnedX TwistTag.E6.tag F (-e6HighestRoot) 1) = 3 := by
@@ -528,7 +503,7 @@ private theorem orderOf_pinnedX_mul_theta {F : Type} [Field F] (h2 : (2 : F) = 0
     have h1 : (uSL (1 : F) * vSL 1 : SL2 F) = 1 :=
       E6GraphLevi.thetaSL2_injective h2 (by
         rw [map_mul, E6GraphLevi.thetaSL2_uSL h2 1, E6GraphLevi.thetaSL2_vSL h2 1, h, map_one])
-    exact uSL_mul_vSL_ne_one_charTwo h2 h1
+    exact StandardType.TableBF4Two.S0_ne_one h2 h1
   exact orderOf_eq_prime (hp := ⟨Nat.prime_three⟩) hcube hne
 
 theorem exists_involution_pair_thetaRankOneGroup {f : ℕ} (hf : 1 ≤ f) {k F : Type} [Field k]

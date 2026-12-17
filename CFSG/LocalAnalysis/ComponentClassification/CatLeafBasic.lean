@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedL34
 public import CFSG.CharacterTheory.Semidihedral.CoreFreeDihedral
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,7 +39,7 @@ theorem ProperFixedComponent.map [Finite S] [Finite T] (e : S ≃* T) {σ : MulA
     (P.equivMapOfInjective e.toMonoidHom e.injective)⟩
   · change e (σ (e.symm (e (σ (e.symm y))))) = y
     rw [MulEquiv.symm_apply_apply, hσ, MulEquiv.apply_symm_apply]
-  · rw [← Sporadic.HeldB.fixedSubgroup_map_congr]
+  · rw [← Sporadic.ONOddCore.fixedSubgroup_map_congr]
     exact map_mono hPF
   · rw [← subgroupOf_map_fixedSubgroupCongr]
     exact LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 _ hP
@@ -65,32 +68,10 @@ theorem ProperFixedComponent.ne_one [Finite S] [IsSimpleGroup S] {σ : MulAut S}
       P.subgroupOf (fixedSubgroup (1 : MulAut S)) := h ▸ mem_top _
   exact hx
 
-theorem center_eq_bot_of_simple [IsSimpleGroup S] (hnab : ∃ x y : S, x * y ≠ y * x) :
-    center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with hc | hc
-  · exact hc
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hnab
-    exact hxy (mem_center_iff.mp (hc ▸ mem_top y) x)
-
-theorem mulAut_conj_injective_of_simple [IsSimpleGroup S] (hnab : ∃ x y : S, x * y ≠ y * x) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro a b hab
-  have hc : a⁻¹ * b ∈ center S := by
-    rw [mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut S => φ g) hab
-    simp only [MulAut.conj_apply] at h1
-    calc g * (a⁻¹ * b) = a⁻¹ * (a * g * a⁻¹) * b := by group
-      _ = a⁻¹ * (b * g * b⁻¹) * b := by rw [h1]
-      _ = a⁻¹ * b * g := by group
-  rw [center_eq_bot_of_simple hnab, mem_bot, inv_mul_eq_one] at hc
-  exact hc
-
 theorem generalizedFitting_mulAut_eq_range {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) :
     CFSG.generalizedFitting (MulAut S) = (MulAut.conj : S →* MulAut S).range := by
-  have hκ := mulAut_conj_injective_of_simple hna
+  have hκ := conj_injective_of_simple hna
   set Inn := (MulAut.conj : S →* MulAut S).range with hInn
   let e : S ≃* Inn := MonoidHom.ofInjective hκ
   have : Inn.Normal := OuterAutomorphisms.inner_normal S
@@ -130,7 +111,7 @@ theorem ProperFixedComponent.inner [Finite S] [IsSimpleGroup S] (hnab : ∃ x y 
     change t * x * t⁻¹ = x ↔ x * t = t * x
     rw [mul_inv_eq_iff_eq_mul]
     exact eq_comm
-  have hinj := mulAut_conj_injective_of_simple hnab
+  have hinj := conj_injective_of_simple hnab
   have ht2 : t ^ 2 = 1 := by
     apply hinj
     rw [map_pow, map_one, ← ht]
@@ -159,7 +140,7 @@ theorem exists_conj_or_not_mem_range (σ : MulAut S) :
 theorem fusionZStar_eq_center_of_quasisimple {L : Type*} [Group L] (hq : IsQuasisimple L)
     (hO : pPrimeCore 2 L ≠ ⊤) : Open.fusionZStar L = center L := by
   have hOc : pPrimeCore 2 L ≤ center L :=
-    (LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq inferInstance).resolve_left hO
+    (LocalCores.quasisimple_normal_subgroups hq inferInstance).resolve_left hO
   obtain ⟨-, hs, hnab⟩ := hq
   have hZ : center (L ⧸ center L) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (L ⧸ center L)) with hc | hc
@@ -214,3 +195,32 @@ theorem ProperFixedComponent.fusionZStar_equiv_of_quasisimple [Finite S] {σ : M
   exact ⟨⟨hq, hP.choose_spec.2.1⟩, ⟨eP.trans (QuotientGroup.quotientMulEquivOfEq hZ)⟩⟩
 
 end CFSG.ComponentClassification.CatLeaf
+
+end
+
+namespace CFSG.ComponentClassification.GS82PumpInputs.SporSmall
+open CFSG
+open Subgroup
+open CatLeaf
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.ComponentClassification.GrSLit.L34Sec5S.orderOf_eq_two_of_properFixedComponent {S : Type} [Group S] [Finite S] [IsSimpleGroup S] {σ : MulAut S}
+    {P : Subgroup S} (h : ProperFixedComponent σ P) : orderOf σ = 2 :=
+  orderOf_eq_prime (by rw [sq]; exact MulEquiv.ext fun y => h.1 y) h.ne_one
+
+end CFSG.ComponentClassification.GS82PumpInputs.SporSmall
+
+namespace CFSG.ComponentClassification.GrSLit.L34PF
+
+public theorem fusionZStar_eq_bot_of_simple {Y : Type*} [Group Y] [Finite Y] [IsSimpleGroup Y]
+    (hna : ∃ a b : Y, a * b ≠ b * a) (h2 : 2 ∣ Nat.card Y) : Open.fusionZStar Y = ⊥ := by
+  have hO : pPrimeCore 2 Y ≠ ⊤ := by
+    intro h
+    have hc := pPrimeCore_coprime_card (p := 2) (G := Y)
+    rw [h, Subgroup.card_top] at hc
+    exact Nat.not_coprime_of_dvd_of_dvd one_lt_two dvd_rfl h2 hc
+  rw [CatLeaf.fusionZStar_eq_center_of_quasisimple (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hna) hO]
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
+
+end CFSG.ComponentClassification.GrSLit.L34PF

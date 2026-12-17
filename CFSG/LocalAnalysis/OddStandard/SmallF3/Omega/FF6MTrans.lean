@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CenterRes
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFInduces
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem ff6m_centralizer_iff_eq_one (hq : CFSG.IsQuasisimple ↥L) (hQ : Q.Nonde
     apply MulEquiv.ext
     intro w
     obtain ⟨l, rfl⟩ := ff6mPhi_surjective e w
-    have hl' : s * (l : G) * s⁻¹ ∈ L := ff_conj_mem hs.1 l
+    have hl' : s * (l : G) * s⁻¹ ∈ L := mem_normalizer_conj hs.1 l
     let l' : ↥L := ⟨s * (l : G) * s⁻¹, hl'⟩
     have key := ff6m_phi_conj hQ h2 e hs l l' rfl
     rw [key, MulAut.one_apply]
@@ -75,9 +76,9 @@ theorem ff6m_induces_sq (hQ : Q.Nondegenerate) (h5 : 5 ≤ Module.finrank (ZMod 
   apply MulEquiv.ext
   intro w
   obtain ⟨l, rfl⟩ := ff6mPhi_surjective e w
-  have hl : s * (l : G) * s⁻¹ ∈ L := ff_conj_mem hs.1 l
+  have hl : s * (l : G) * s⁻¹ ∈ L := mem_normalizer_conj hs.1 l
   let l' : ↥L := ⟨s * (l : G) * s⁻¹, hl⟩
-  have hl2 : s * (l' : G) * s⁻¹ ∈ L := ff_conj_mem hs.1 l'
+  have hl2 : s * (l' : G) * s⁻¹ ∈ L := mem_normalizer_conj hs.1 l'
   have k1 := ff6m_phi_conj hQ h2 e hs l l' rfl
   have k2 := ff6m_phi_conj hQ h2 e hs l' ⟨_, hl2⟩ rfl
   rw [MulAut.mul_apply, k1, k2, MulAut.one_apply]
@@ -274,7 +275,7 @@ theorem ff6m_central_layer [Finite G] (h : IsOm6M L) {s : G}
   have hL : layerCent L s = L := sec5_layerCent_of_mem_centralizer h.1 hs
   rw [XOut, hC, hL]
   have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp h.1.1
-  have htwo : twoRes L = L := CFSG.Quasithin.C2Nine.oTwoUpper_eq_of_perfect hperf
+  have htwo : twoRes L = L := Quasithin.H13.A5.oTwoUpper_eq_of_perfect' hperf
   have htwo' : twoPrimeRes L = L := sec5_twoPrimeRes_eq_self h.1 h2
   rw [htwo, htwo']
 

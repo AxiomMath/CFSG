@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.PhanS12Close
 public import CFSG.ClassicalInvolution.Phan.PhanS13BLin
 public import CFSG.ClassicalInvolution.Phan.PhanS11Adj
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 

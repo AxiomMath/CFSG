@@ -18,9 +18,9 @@ theorem chP2_le : chP2.grp ≤ chLam.grp ⊔ chSig.grp ⊔ chA3.grp := by
     revert w
     decide
   rcases hw' with h | h | h
-  · exact mem_sup_left (mem_sup_left (wP_mem_grp h))
-  · exact mem_sup_left (mem_sup_right (wP_mem_grp h))
-  · exact mem_sup_right (wP_mem_grp h)
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (wP_mem_grp h))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (wP_mem_grp h))
+  · exact Subgroup.mem_sup_right (wP_mem_grp h)
 
 theorem chP2_le_normalizer : chP2.grp ≤ normalizer (chA3.grp : Set (Equiv.Perm (Fin 693))) :=
   chP2_le.trans (sup_le (sup_le xNorm_spec.2.1 xNorm_spec.2.2.1) le_normalizer)

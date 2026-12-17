@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128ClPerf
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128F4
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem sec128_closure_inter {G : Type} [Group G] [Finite G] (V : Subgroup G)
   have hZperf : ⁅Zy, Zy⁆ = Zy := sec128_normalClosure_perfect Xy hXperf
   set Z : Subgroup (MulAut ↥V) := Zy.map Y.subtype with hZdef
   have hZ : _root_.commutator ↥Z = ⊤ := by
-    apply sec128_perfect_of_comm_eq
+    apply ka_commutator_top_of_perfect
     rw [hZdef, ← Subgroup.map_commutator, hZperf]
   refine (Subgroup.eq_bot_iff_forall _).mpr fun c hc => ?_
   obtain ⟨hcZ, hcO⟩ := Subgroup.mem_inf.mp hc

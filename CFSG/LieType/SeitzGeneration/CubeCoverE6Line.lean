@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.HighestRoot.CentToralPGroup
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2Conj
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLayerGen
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -130,7 +131,7 @@ theorem exists_threeA2_frames
         (m = 0 → ∀ i, ∃ γ : GL (Fin 3) k, ∀ a, ε (ρ i a) = ρ i (conjSL γ a))) ∧
       (∀ c : adjointGroup Tag.E6 k, Commute c s → (∃ n : ℕ, c ^ (ringChar k ^ n) = 1) →
         c ∈ ⨆ i, (ρ i).range) := by
-  obtain ⟨ω, hω3, hω1⟩ := e6Line_exists_cube_root_unit h3
+  obtain ⟨ω, hω3, hω1⟩ := exists_prim_three h3
   have hs3 : s ^ 3 = 1 := by
     have hc3 : MulAut.conj (s ^ 3) = 1 := by
       rw [map_pow]

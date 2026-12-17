@@ -47,7 +47,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -73,11 +72,8 @@ public import CFSG.RankThree.GF2n.Tim79aSec2
 public import CFSG.RankThree.GF2n.Tim79aWCQInputs
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.Sporadic.Th.Max3.Involutions
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -93,22 +89,6 @@ open scoped commutatorElement Matrix
 private abbrev l10scsp_J (n : ℕ) (F : Type) [Field F] :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F :=
   Matrix.fromBlocks 0 1 (-1) 0
-
-private theorem l10scsp_vecMul_J {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (v : Fin n ⊕ Fin n → F) :
-    v ᵥ* (Matrix.fromBlocks 0 1 (-1) 0 :
-        Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
-        Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) v := by
-  have hJ : (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)ᵀ =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-    ext i j
-    rcases i with i | i <;> rcases j with j | j <;>
-      simp [Matrix.fromBlocks, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-  have h := Matrix.vecMul_transpose (Matrix.fromBlocks 0 1 (-1) 0 :
-    Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) v
-  rwa [hJ] at h
 
 private theorem l10scsp_transv_mul {n : ℕ} {F : Type} [Field F]
     (c d : F) (W : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (hW : W * W = 0) :
@@ -176,13 +156,13 @@ private theorem l10scsp_isTransGroup_of_map_eq {n : ℕ} {F : Type} [Field F] [C
         CFSG.Timmesfeld.ARS.CaseM.spTrans v c
       rw [hc]
       simp only [CFSG.Timmesfeld.ARS.CaseM.spTrans, CFSG.Timmesfeld.ARS.CaseM.spNil,
-        CFSG.Timmesfeld.ARS.CaseM.spGram, l10scsp_vecMul_J, l10scsp_J]
+        CFSG.Timmesfeld.ARS.CaseM.spGram, vecMul_J, l10scsp_J]
     · rintro ⟨c, hc⟩
       refine ⟨c, ?_⟩
       change mat n F x = 1 + c • Matrix.vecMulVec v (l10scsp_J n F *ᵥ v)
       rw [hc]
       simp only [CFSG.Timmesfeld.ARS.CaseM.spTrans, CFSG.Timmesfeld.ARS.CaseM.spNil,
-        CFSG.Timmesfeld.ARS.CaseM.spGram, l10scsp_vecMul_J, l10scsp_J]
+        CFSG.Timmesfeld.ARS.CaseM.spGram, vecMul_J, l10scsp_J]
   · exact CFSG.Timmesfeld.Transvection.ModelRank.exists_mat_eq_spTrans v c
 
 private theorem l10scsp_coreFour_statedSp {n : ℕ} {F : Type} [Field F] [CharP F 2] [Finite F]

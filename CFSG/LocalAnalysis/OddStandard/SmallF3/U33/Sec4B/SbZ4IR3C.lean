@@ -24,16 +24,6 @@ private lemma toZE_Y_sq (h : Z4IData N Q Y V V' B K ρ t τ l) :
   rw [← map_mul, h.Y_sq y hy, map_one]
 
 omit [Finite X] in
-private lemma toZE_normal {A : Subgroup X}
-    (hA : ∀ g x : X, x ∈ A → g * x * g⁻¹ ∈ A) :
-    ∀ g x : X ⧸ N, x ∈ A.map (z4iπ N) → g * x * g⁻¹ ∈ A.map (z4iπ N) := by
-  intro g x hx
-  obtain ⟨g0, rfl⟩ := z4iπ_surjective N g
-  obtain ⟨x0, hx0, rfl⟩ := hx
-  rw [← map_mul, ← map_inv, ← map_mul]
-  exact Subgroup.mem_map_of_mem (z4iπ N) (hA g0 x0 hx0)
-
-omit [Finite X] in
 private lemma toZE_t_sq (h : Z4IData N Q Y V V' B K ρ t τ l) :
     z4iπ N t * z4iπ N t = 1 := by
   rw [← map_mul, h.t_sq, map_one]
@@ -77,13 +67,6 @@ omit [Finite X] in
 private lemma toZE_l_rho (h : Z4IData N Q Y V V' B K ρ t τ l) :
     z4iπ N l * z4iπ N ρ * (z4iπ N l)⁻¹ = (z4iπ N ρ)⁻¹ := by
   rw [← map_mul, ← map_inv, ← map_mul, h.l_rho, map_inv]
-
-omit [Finite X] in
-private lemma toZE_norm {A : Subgroup X} {a : X} (ha : ∀ x ∈ A, a * x * a⁻¹ ∈ A) :
-    ∀ x ∈ A.map (z4iπ N), z4iπ N a * x * (z4iπ N a)⁻¹ ∈ A.map (z4iπ N) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [← map_mul, ← map_inv, ← map_mul]
-  exact Subgroup.mem_map_of_mem (z4iπ N) (ha x hx)
 
 omit [Finite X] in
 private lemma toZE_comm_t_K (h : Z4IData N Q Y V V' B K ρ t τ l) :
@@ -195,9 +178,9 @@ theorem Z4IData.toZEData (h : Z4IData N Q Y V V' B K ρ t τ l) :
   { toZIKData := h.toZIKData
     card_B := toZE_card_B h
     Y_sq := toZE_Y_sq h
-    normal_Q := toZE_normal h.normal_Q
-    normal_Y := toZE_normal h.normal_Y
-    normal_V := toZE_normal h.normal_V
+    normal_Q := zj_normal h.normal_Q
+    normal_Y := zj_normal h.normal_Y
+    normal_V := zj_normal h.normal_V
     t_sq := toZE_t_sq h
     tau_sq := toZE_tau_sq h
     l_sq := toZE_l_sq h
@@ -207,9 +190,9 @@ theorem Z4IData.toZEData (h : Z4IData N Q Y V V' B K ρ t τ l) :
     t_rho := toZE_t_rho h
     tau_rho := toZE_tau_rho h
     l_rho := toZE_l_rho h
-    t_norm_K := toZE_norm h.t_norm_K
-    tau_norm_K := toZE_norm h.tau_norm_K
-    l_norm_K := toZE_norm h.l_norm_K
+    t_norm_K := zj_norm h.t_norm_K
+    tau_norm_K := zj_norm h.tau_norm_K
+    l_norm_K := zj_norm h.l_norm_K
     comm_t_K := toZE_comm_t_K h
     tau_inv := toZE_tau_inv h
     tau_not_mem_Q := toZE_tau_not_mem_Q h

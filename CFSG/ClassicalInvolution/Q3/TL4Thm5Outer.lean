@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3C269Sec
 public import CFSG.Goldschmidt.Steps.Rank2List
 public import CFSG.ClassicalInvolution.Q3.TL4Res2FOLie
 public import CFSG.ClassicalInvolution.Q3.TL4Res2FOAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -22,38 +25,12 @@ section Alpha
 
 variable {X : Type} [Group X]
 
-theorem alphaOf_eq_bot_of_oddCoreOf {A : Subgroup X} (hA : ∃ a ∈ A, a ≠ 1)
-    (h : ∀ a ∈ A, a ≠ 1 → oddCoreOf (Subgroup.centralizer ({a} : Set X)) = ⊥) :
-    alphaOf A = ⊥ := by
-  obtain ⟨a₀, ha₀, ha₀1⟩ := hA
-  refine le_bot_iff.mp (sup_le ?_ ?_)
-  · refine iSup₂_le fun a ha => iSup_le fun ha1 => ?_
-    rw [h a ha ha1, Subgroup.commutator_bot_left]
-  · exact (iInf₂_le a₀ ha₀).trans ((iInf_le _ ha₀1).trans (h a₀ ha₀ ha₀1).le)
-
-theorem mem_closure_pair {z t g : X} (hz : z * z = 1) (ht : t * t = 1) (hzt : z * t = t * z)
-    (hg : g ∈ Subgroup.closure ({z, t} : Set X)) : g = 1 ∨ g = z ∨ g = t ∨ g = z * t := by
-  have c : t * z = z * t := hzt.symm
-  have s1 : ∀ b, z * (z * b) = b := fun b => by rw [← mul_assoc, hz, one_mul]
-  have c' : ∀ b, t * (z * b) = z * (t * b) := fun b => by rw [← mul_assoc, c, mul_assoc]
-  have i1 : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  have i2 : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  refine Subgroup.closure_induction
-    (p := fun g _ => g = 1 ∨ g = z ∨ g = t ∨ g = z * t) ?_ ?_ ?_ ?_ hg
-  · intro u hu
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu
-    rcases hu with hu | hu <;> subst hu <;> simp
-  · simp
-  · rintro a b - - (ha | ha | ha | ha) (hb | hb | hb | hb) <;> subst ha <;> subst hb <;>
-      simp [mul_assoc, hz, ht, s1, c, c']
-  · rintro a - (ha | ha | ha | ha) <;> subst ha <;> simp [i1, i2, c]
-
 theorem alphaOf_pair_eq_bot {z t : X} (hz : z * z = 1) (ht : t * t = 1) (hzt : z * t = t * z)
     (hz1 : z ≠ 1) (h : ∀ a, (a = z ∨ a = t ∨ a = z * t) → a ≠ 1 →
       oddCoreOf (Subgroup.centralizer ({a} : Set X)) = ⊥) :
     alphaOf (Subgroup.closure ({z, t} : Set X)) = ⊥ := by
-  refine alphaOf_eq_bot_of_oddCoreOf ⟨z, Subgroup.subset_closure (by simp), hz1⟩ fun a ha ha1 => ?_
-  rcases mem_closure_pair hz ht hzt ha with rfl | rfl | rfl | rfl
+  refine Disc3.alphaOf_eq_bot_of_oddCentralizers ⟨z, Subgroup.subset_closure (by simp), hz1⟩ fun a ha ha1 => ?_
+  rcases fzfus_mem_four hz ht hzt ha with rfl | rfl | rfl | rfl
   · exact absurd rfl ha1
   · exact h _ (Or.inl rfl) ha1
   · exact h _ (Or.inr (Or.inl rfl)) ha1
@@ -68,7 +45,7 @@ variable {X : Type} [Group X] [Finite X]
 theorem fstar_le_of_normal (hs : IsSimpleGroup ↥(genFittingFStar X))
     (hnab : ∃ a b : ↥(genFittingFStar X), a * b ≠ b * a) {N : Subgroup X} (hN : N.Normal)
     (hN1 : N ≠ ⊥) : genFittingFStar X ≤ N := by
-  have hFn := genFittingFStar_normal X
+  have hFn := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have := hN.subgroupOf (genFittingFStar X)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf (genFittingFStar X)) with h | h
   · exfalso
@@ -125,7 +102,7 @@ theorem nonabelian_fstar_sec (hnab : ∃ a b : ↥(genFittingFStar X), a * b ≠
 theorem fstar_sec_eq (hs : IsSimpleGroup ↥(genFittingFStar X))
     (hnab : ∃ a b : ↥(genFittingFStar X), a * b ≠ b * a) (hFY : genFittingFStar X ≤ Y) :
     genFittingFStar ↥Y = (genFittingFStar X).subgroupOf Y := by
-  have : ((genFittingFStar X).subgroupOf Y).Normal := (genFittingFStar_normal X).subgroupOf Y
+  have : ((genFittingFStar X).subgroupOf Y).Normal := (Quasithin.G11.SzG11S.B5b.fstar_normal X).subgroupOf Y
   have := isSimpleGroup_fstar_sec hs hFY
   exact genFittingFStar_eq_of_normal_simple _ (nonabelian_fstar_sec hnab hFY)
     (centralizer_fstar_sec_eq_bot hs hnab hFY)
@@ -141,7 +118,7 @@ theorem oddCore_sec_eq_bot (hO : classicalInvolutionOddCore X = ⊥)
     (hnab : ∃ a b : ↥(genFittingFStar X), a * b ≠ b * a) (hFY : genFittingFStar X ≤ Y) :
     classicalInvolutionOddCore ↥Y = ⊥ := by
   set F' : Subgroup ↥Y := (genFittingFStar X).subgroupOf Y with hF'
-  have hF'n : F'.Normal := (genFittingFStar_normal X).subgroupOf Y
+  have hF'n : F'.Normal := (Quasithin.G11.SzG11S.B5b.fstar_normal X).subgroupOf Y
   have := isSimpleGroup_fstar_sec hs hFY
   have hOn := classicalInvolutionOddCore_normal ↥Y
   have := hOn.subgroupOf F'
@@ -163,20 +140,11 @@ theorem oddCore_sec_eq_bot (hO : classicalInvolutionOddCore X = ⊥)
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFY).toEquiv] at h2
       exact h1.of_dvd_nat h2
     have hFO : genFittingFStar X ≤ classicalInvolutionOddCore X :=
-      le_sSup ⟨genFittingFStar_normal X, hodd⟩
+      le_sSup ⟨Quasithin.G11.SzG11S.B5b.fstar_normal X, hodd⟩
     rw [hO, le_bot_iff] at hFO
     obtain ⟨a, b, hab⟩ := hnab
     have ha : a = 1 := Subtype.ext (by simpa [hFO] using a.2)
     exact hab (by rw [ha, one_mul, mul_one])
-
-omit [Finite X] in
-theorem conjSub_le_of_mem {H : Subgroup X} (hHY : H ≤ Y) {g : X} (hg : g ∈ Y) :
-    conjSub g H ≤ Y := by
-  intro x hx
-  rw [mem_conjSub_iff] at hx
-  have e : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-  rw [e]
-  exact Y.mul_mem (Y.mul_mem hg (hHY hx)) (Y.inv_mem hg)
 
 theorem natCard_sec_lt (hs : IsSimpleGroup ↥(genFittingFStar X))
     (hnab : ∃ a b : ↥(genFittingFStar X), a * b ≠ b * a) {r : ℕ} {Φ : Set (Subgroup X)}
@@ -195,7 +163,7 @@ theorem iSup_conjSub_sec (hs : IsSimpleGroup ↥(genFittingFStar X))
   set N := ⨆ g : ↥Y, conjSub (g : X) K with hN
   have hKY : K ≤ Y := le_sup_left
   have hFY : genFittingFStar X ≤ Y := le_sup_right
-  have hFn := genFittingFStar_normal X
+  have hFn := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hKN : K ≤ N := by
     have h1 := le_iSup (fun g : ↥Y => conjSub (g : X) K) 1
     rwa [OneMemClass.coe_one, conjSub_one] at h1
@@ -209,7 +177,7 @@ theorem iSup_conjSub_sec (hs : IsSimpleGroup ↥(genFittingFStar X))
       rw [← conjSub_mul]
       exact le_iSup (fun g : ↥Y => conjSub (g : X) K) ⟨y * g, Y.mul_mem hy g.2⟩
     exact h1 (conj_mem_conjSub hn)
-  refine le_antisymm (iSup_le fun g => conjSub_le_of_mem hKY g.2) (sup_le hKN ?_)
+  refine le_antisymm (iSup_le fun g => Q3Y.conjSub_le_of_mem hKY g.2) (sup_le hKN ?_)
   have hNF : (N.subgroupOf (genFittingFStar X)).Normal := by
     refine ⟨fun a ha f => ?_⟩
     rw [Subgroup.mem_subgroupOf] at ha ⊢
@@ -262,7 +230,7 @@ theorem tightCls_sec (hO : classicalInvolutionOddCore X = ⊥)
   have e2 : ∀ g : ↥Y, (conjSub g (K.subgroupOf Y)).map Y.subtype = conjSub (g : X) K := by
     intro g
     rw [conjSub_subgroupOf, Subgroup.map_subgroupOf_eq_of_le]
-    exact conjSub_le_of_mem hKY g.2
+    exact Q3Y.conjSub_le_of_mem hKY g.2
   simp_rw [e2]
   exact iSup_conjSub_sec hs hnab hz
 
@@ -318,7 +286,7 @@ theorem mem_omegaNbr_sec [Finite X] (hΩ : HypOmegaGen Φ) {Y : Subgroup X} (hKY
     {J : Subgroup X} (hJ : J ∈ omegaNbr Φ K) {c : X} (hc : c ∈ Y) (hJc : J = conjSub c K) :
     J.subgroupOf Y ∈ omegaNbr (CoreAssembly.conjClass (K.subgroupOf Y)) (K.subgroupOf Y) := by
   obtain ⟨hJΦ, hne, T, hT, hTJ, hTN⟩ := hJ
-  have hJY : J ≤ Y := hJc ▸ conjSub_le_of_mem hKY hc
+  have hJY : J ≤ Y := hJc ▸ Q3Y.conjSub_le_of_mem hKY hc
   have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΦ hT hTJ
   have hJ' : J.subgroupOf Y ∈ CoreAssembly.conjClass (K.subgroupOf Y) :=
     ⟨⟨c, hc⟩, by show conjSub _ _ = _; rw [conjSub_subgroupOf, ← hJc]⟩
@@ -330,14 +298,6 @@ theorem mem_omegaNbr_sec [Finite X] (hΩ : HypOmegaGen Φ) {Y : Subgroup X} (hKY
 end Members
 
 section Exits
-
-theorem invConj_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : ∀ a b : B, orderOf a = 2 → orderOf b = 2 → IsConj a b) :
-    ∀ a b : A, orderOf a = 2 → orderOf b = 2 → IsConj a b := by
-  intro a b ha hb
-  have h1 := MonoidHom.map_isConj e.symm.toMonoidHom
-    (h (e a) (e b) (by rwa [MulEquiv.orderOf_eq]) (by rwa [MulEquiv.orderOf_eq]))
-  simpa using h1
 
 variable {Y : Type} [Group Y]
 
@@ -440,7 +400,7 @@ theorem false_of_exit (hs : IsSimpleGroup ↥(genFittingFStar X))
   have hKY : K ≤ Y := le_sup_left
   have hFY : genFittingFStar X ≤ Y := le_sup_right
   have hFe := fstar_sec_eq hs hnab hFY
-  have : (genFittingFStar ↥Y).Normal := genFittingFStar_normal ↥Y
+  have : (genFittingFStar ↥Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal ↥Y
   obtain ⟨w, hwK, hww, hw4⟩ := exists_sq_eq_of_typeR hΦ hK hz
   have hw' : (⟨w, hKY hwK⟩ : ↥Y) ^ 4 = 1 := Subtype.ext (by simp [hw4])
   have hz'F : (⟨z, hKY hz.mem⟩ : ↥Y) ∈ genFittingFStar ↥Y := by
@@ -451,7 +411,7 @@ theorem false_of_exit (hs : IsSimpleGroup ↥(genFittingFStar X))
     rw [hFe] at hz'F
     exact Subgroup.mem_subgroupOf.mp hz'F
   obtain ⟨g, hg⟩ := exists_conj_of_trans htr hK hz hJ.1 ht
-  have htF : t ∈ genFittingFStar X := hg ▸ (genFittingFStar_normal X).conj_mem z hzF g
+  have htF : t ∈ genFittingFStar X := hg ▸ (Quasithin.G11.SzG11S.B5b.fstar_normal X).conj_mem z hzF g
   have ht'F : (⟨t, hFY htF⟩ : ↥Y) ∈ genFittingFStar ↥Y := by
     rw [hFe]
     exact Subgroup.mem_subgroupOf.mpr htF
@@ -493,7 +453,7 @@ theorem oddCoreOf_eq_bot_of_m12 (hs : IsSimpleGroup ↥(genFittingFStar X))
     (hnab : ∃ a b : ↥(genFittingFStar X), a * b ≠ b * a)
     (hS : Nonempty (↥(genFittingFStar X) ≃* NativeSporadic.M12)) {a : X} (ha : orderOf a = 2) :
     oddCoreOf (Subgroup.centralizer ({a} : Set X)) = ⊥ := by
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   obtain ⟨ψ⟩ := hS
   have h := CFSG.Sporadic.Schreier.oddCore_centralizer_eq_bot_of_normal
     CFSG.Sporadic.Schreier.m12_inner_oddCore CFSG.Sporadic.Schreier.m12_mulAut_card
@@ -526,7 +486,7 @@ theorem nonempty_fstar_equiv_of_quot (hs : IsSimpleGroup ↥(genFittingFStar X))
   let e0 : ↥Y ≃* ↥Y ⧸ Subgroup.center ↥Y :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   have : IsSimpleGroup ↥Y := (e0.trans e).isSimpleGroup
-  have : ((genFittingFStar X).subgroupOf Y).Normal := (genFittingFStar_normal X).subgroupOf Y
+  have : ((genFittingFStar X).subgroupOf Y).Normal := (Quasithin.G11.SzG11S.B5b.fstar_normal X).subgroupOf Y
   have htop : (genFittingFStar X).subgroupOf Y = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((genFittingFStar X).subgroupOf Y) with h | h
     · exfalso
@@ -544,7 +504,7 @@ theorem layer_eq_fstar (hs : IsSimpleGroup ↥(genFittingFStar X))
     CFSG.IsComponent (genFittingFStar X) ∧ layer X = genFittingFStar X := by
   have hFc : CFSG.IsComponent (genFittingFStar X) :=
     ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab).1,
-      (genFittingFStar_normal X).isSubnormal⟩
+      (Quasithin.G11.SzG11S.B5b.fstar_normal X).isSubnormal⟩
   refine ⟨hFc, le_antisymm ?_ (CFSG.LocalCores.component_le_layer hFc)⟩
   rw [← genFittingLayer_eq_layer]
   exact le_sup_right
@@ -588,7 +548,7 @@ theorem lie_sec (hO : classicalInvolutionOddCore X = ⊥) (hs : IsSimpleGroup �
     have h2 := congrArg (fun x => g⁻¹ * x * g) h1
     simpa [mul_assoc] using h2
   set F' : Subgroup ↥Y := (genFittingFStar X).subgroupOf Y with hF'
-  have hF'n : F'.Normal := (genFittingFStar_normal X).subgroupOf Y
+  have hF'n : F'.Normal := (Quasithin.G11.SzG11S.B5b.fstar_normal X).subgroupOf Y
   have := isSimpleGroup_fstar_sec hs hFY
   have hnF' := nonabelian_fstar_sec hnab hFY
   have hQ : CFSG.IsComponent F' :=
@@ -600,7 +560,7 @@ theorem lie_sec (hO : classicalInvolutionOddCore X = ⊥) (hs : IsSimpleGroup �
   have hrange : (MonoidHom.id ↥Y).range.Normal := by
     rw [MonoidHom.range_eq_top.mpr fun y => ⟨y, rfl⟩]
     infer_instance
-  rcases Q3CH.eq_range_or_commutes ModelFacts.modelClauseZero m11Facts D (MonoidHom.id ↥Y)
+  rcases Q3CH.eq_range_or_commutes ModelFacts.modelClauseZero MilestoneAssembly.m11Facts D (MonoidHom.id ↥Y)
       (fun _ _ h => h) hnc hrange ((CFSG.isComponent_iff_open F').mp hQ) with ⟨i₀, hi₀⟩ | hcomm
   · obtain ⟨i, R₀, -, hL'⟩ := D.fundamental L' (CoreAssembly.mem_conjClass_self L')
     have hzL := hcl.mem
@@ -647,7 +607,7 @@ theorem thm5OuterR_three_of {n : ℕ} (hA : CIT3Below n) (hP : TightBelowRPlus 3
     fun h => hz.ne_one (congrArg Subtype.val h)
   obtain ⟨g, hg⟩ := Outer.exists_conj_of_trans htr hK hz hJ.1 ht
   have htF : z ∈ genFittingFStar X → t ∈ genFittingFStar X := fun hzF =>
-    hg ▸ (genFittingFStar_normal X).conj_mem z hzF g
+    hg ▸ (Quasithin.G11.SzG11S.B5b.fstar_normal X).conj_mem z hzF g
   have hsY : IsSimpleGroup ↥(genFittingFStar ↥Y) := by
     rw [Outer.fstar_sec_eq hs hnab hFY]
     exact Outer.isSimpleGroup_fstar_sec hs hFY

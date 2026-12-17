@@ -114,7 +114,7 @@ theorem top_copies (hB492 : AsB492Split) (hV : ∀ v : V, v ^ 2 = 1) (h : B51Hyp
   have hU₀ : rkSub A U₀ = k * (n - finrank (ZMod 2) (fixN (pre π₀ A))) := by
     rw [← hsum, rkSub_iSup I hinv hind, Finset.sum_congr rfl (fun i _ => (hI i).rkSub_eq hAL),
       Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, fixM_mat]
-  have e1 := rkSub_ge_sec hV (le_top : U₀ ≤ ⊤) (le_stabSub_top A)
+  have e1 := rkSub_ge_sec hV (le_top : U₀ ≤ ⊤) (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' A)
   have e2 := rkSub_top A
   have e3 := rkIdx_fixV_le_rk hV hA.1
   rcases hRtop.align hn3 (Or.inl rfl) hπ₀ with hT | hT
@@ -157,7 +157,7 @@ theorem top_copies (hB492 : AsB492Split) (hV : ∀ v : V, v ^ 2 = 1) (h : B51Hyp
       have := hRtop.commSub_sup (Or.inl rfl) hn2
       rwa [le_bot_iff.1 hle, bot_sup_eq] at this)
     have c : SecCtx G L A ⊤ ⊥ := ⟨hA.1.1, hA.1.2.2.1, hAne, bot_le,
-      sup_le (le_stabSub_top L) (le_stabSub_top A), stabSub_bot_le _, hnc⟩
+      sup_le (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' L) (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' A), stabSub_bot_le _, hnc⟩
     obtain ⟨X, hXinv, -, -, hXU, hXU'⟩ := split_sec hB492 hV h hn hA.1 hAL hquad c h1 (Or.inr hT)
     have hRX : RealM L X ⊥ π₀ dmat := hT.complement le_top (by rw [sup_comm, hXU'])
       (by rw [inf_comm, hXU]) (fun l x hx => hXinv l l.2 x hx)
@@ -185,7 +185,7 @@ theorem top_sumNatDual_false (hV : ∀ v : V, v ^ 2 = 1) (hn : n = 4 ∨ n = 5)
   have hinv2 : ∀ b ∈ A, ∀ x ∈ U₂, b x ∈ U₂ := fun b hb x hx => hR2.2.2.1 ⟨b, hAL hb⟩ x hx
   have hU₀ := rkSub_sup hinv1 hinv2 hinf
   rw [hsup, hR1.rkSub_eq hAL, hR2.rkSub_eq hAL, fixM_mat, fixM_dmat, hD] at hU₀
-  have e1 := rkSub_ge_sec hV (le_top : U₀ ≤ ⊤) (le_stabSub_top A)
+  have e1 := rkSub_ge_sec hV (le_top : U₀ ≤ ⊤) (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' A)
   have e2 := rkSub_top A
   have e3 := rkIdx_fixV_le_rk hV hA.1
   rcases hRtop.align hm3 (Or.inl rfl) hπ₀ with hT | hT

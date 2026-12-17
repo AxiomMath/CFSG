@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.UnitaryModel
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_conj_primeFormFieldHom_of_outer (h : UnitaryFieldData p f K) {n :
   · have hσp : orderOf (primeFormFieldFactor h hC hn hq β) = p :=
       orderOf_eq_prime (by rw [← map_pow, hβp, map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn hq hp hp2
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq hp hp2
         β hβ _ rfl hσp
     refine ⟨primeFormFieldFactor h hC hn hq β, primeFormConjHom h _ M, hσp, ?_⟩
     rw [← hM]
@@ -80,7 +81,7 @@ theorem outerCentData_primeFormP (h : UnitaryFieldData p f K) {n : ℕ} (hn : 3 
   rintro ⟨a, ha⟩
   apply hout
   refine ⟨g a, ?_⟩
-  rw [← CFSG.HardMathSupport.Dickson.I271.mulAut_mul_conj_mul_inv, ha]
+  rw [← mul_conj_mul_inv, ha]
 
 end Unitary
 

@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralOppositeReflectionConjugator
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralUniqueCentralInvolution
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27Infra
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG
@@ -24,7 +25,7 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem exists_involution_conjugator_in_product_centralizer_of_dihedral_sylow_core
+public theorem exists_involution_conjugator_in_product_centralizer_of_dihedral_sylow_core
     {G : Type u} [Group G] [Finite G]
     (P0 : Sylow 2 G) {m : ℕ}
     (e0 : P0 ≃* DihedralGroup (2 ^ m))
@@ -446,33 +447,6 @@ private theorem exists_involution_conjugator_in_product_centralizer_of_dihedral_
     simpa [hPGQc] using hyQc
   change y ∈ ((PC : Subgroup C).map C.subtype)
   exact hyPG
-
-/-- An involutory conjugator inside a prescribed Sylow subgroup of the
-product centralizer.
-
-If distinct commuting involutions have a product centralizer of order
-divisible by eight, a Sylow subgroup of that centralizer transports into an
-ambient dihedral Sylow subgroup.  The product is then the central rotation and
-the two involutions are opposite reflections, so an involution inside the
-given Sylow subgroup of the product centralizer interchanges them. -/
-public theorem exists_involution_conjugator_in_product_centralizer_of_dihedral_sylow_in_sylow
-    {G : Type u} [Group G] [Finite G]
-    (P0 : Sylow 2 G) {m : ℕ}
-    (e0 : P0 ≃* DihedralGroup (2 ^ m))
-    (t s : G) (ht : IsInvolution t) (hs : IsInvolution s)
-    (hts : Commute t s) (htsne : t ≠ s)
-    (h8 : 8 ∣ Nat.card
-      (Subgroup.centralizer ({t * s} : Set G)))
-    (PC : Sylow 2 (Subgroup.centralizer ({t * s} : Set G)))
-    (hV : (Subgroup.zpowers t ⊔ Subgroup.zpowers s).subgroupOf
-      (Subgroup.centralizer ({t * s} : Set G)) ≤
-      (PC : Subgroup (Subgroup.centralizer ({t * s} : Set G)))) :
-    ∃ y : G, IsInvolution y ∧
-      y * t * y⁻¹ = s ∧
-      y ∈ ((PC : Subgroup (Subgroup.centralizer ({t * s} : Set G))).map
-        (Subgroup.centralizer ({t * s} : Set G)).subtype) :=
-  exists_involution_conjugator_in_product_centralizer_of_dihedral_sylow_core
-    P0 e0 t s ht hs hts htsne h8 PC hV
 
 /-- An involutory conjugator inside the product centralizer of two distinct
 commuting involutions whose product has a centralizer of order divisible by

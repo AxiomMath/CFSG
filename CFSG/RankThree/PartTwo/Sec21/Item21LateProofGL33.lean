@@ -1,23 +1,16 @@
 module
 
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.Item21LateProof
 
 variable {G : Type*} [Group G]
-
-theorem pow_eq_pow_mod_three {x : G} (hx : x ^ 3 = 1) (k : ℕ) : x ^ k = x ^ (k % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod k 3]
-  rw [pow_add, pow_mul, hx, one_pow, one_mul]
-
-theorem exists_pow_lt_three_of_mem_zpowers {h x : G} (hh : h ^ 3 = 1)
-    (hx : x ∈ Subgroup.zpowers h) : ∃ k : ℕ, k < 3 ∧ x = h ^ k := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  refine ⟨(k % 3).toNat, by omega, ?_⟩
-  have h1 : h ^ k = h ^ (k % 3) := zpow_eq_zpow_emod' k hh
-  rw [h1, ← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))]
 
 theorem exists_pow_mul_of_card [Finite G] {H K : Subgroup G}
     (hcomm : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) (h3 : ∀ x ∈ H, x ^ 3 = 1) (hKH : K ≤ H)
@@ -269,24 +262,9 @@ section Rho
 
 variable {c d : G}
 
-theorem pow_mul_pow_mul_pow_mul_pow (hcd : Commute c d) (a b a' b' : ℕ) :
-    c ^ a * d ^ b * (c ^ a' * d ^ b') = c ^ (a + a') * d ^ (b + b') := by
-  have h : d ^ b * c ^ a' = c ^ a' * d ^ b := (hcd.symm.pow_pow b a').eq
-  calc c ^ a * d ^ b * (c ^ a' * d ^ b') = c ^ a * (d ^ b * c ^ a') * d ^ b' := by
-        simp only [mul_assoc]
-    _ = c ^ a * (c ^ a' * d ^ b) * d ^ b' := by rw [h]
-    _ = c ^ (a + a') * d ^ (b + b') := by simp only [pow_add, mul_assoc]
-
-theorem pow_mul_pow_pow (hcd : Commute c d) (a b k : ℕ) :
-    (c ^ a * d ^ b) ^ k = c ^ (a * k) * d ^ (b * k) := by
-  rw [(hcd.pow_pow a b).mul_pow, pow_mul, pow_mul]
-
 theorem pow_mul_pow_mod (hc3 : c ^ 3 = 1) (hd3 : d ^ 3 = 1) (a b : ℕ) :
     c ^ a * d ^ b = c ^ (a % 3) * d ^ (b % 3) := by
-  rw [pow_eq_pow_mod_three hc3 a, pow_eq_pow_mod_three hd3 b]
-
-theorem sq_eq_inv_of_pow_three {x : G} (hx : x ^ 3 = 1) : x ^ 2 = x⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← pow_succ, hx]
+  rw [pow_mod_three hc3 a, pow_mod_three hd3 b]
 
 end Rho
 
@@ -315,7 +293,7 @@ theorem conj_sq_eq_inv [Finite G] {B : Subgroup G} (hcomm : ∀ x ∈ B, ∀ y �
       c ^ (2 * a + b) * d ^ (a + b) := by
     intro a b
     rw [hconj, hconjpow, hconjpow, hφc, hφd, pow_mul_pow_pow hcd, pow_mul_pow_pow hcd,
-      pow_mul_pow_mul_pow_mul_pow hcd]
+      pow_pair_mul hcd]
     congr 2 <;> ring
   have htρ : ∀ a b : ℕ, (w * v * (w * v)) * (c ^ a * d ^ b) * (w * v * (w * v))⁻¹ =
       c ^ (5 * a + 3 * b) * d ^ (3 * a + 2 * b) := by
@@ -329,13 +307,13 @@ theorem conj_sq_eq_inv [Finite G] {B : Subgroup G} (hcomm : ∀ x ∈ B, ∀ y �
     rw [pow_one, pow_zero, mul_one] at h
     rw [h, pow_mul_pow_mod hc3 hd3]
     norm_num
-    exact sq_eq_inv_of_pow_three hc3
+    exact pow_two_eq_inv hc3
   have htd : (w * v * (w * v)) * d * (w * v * (w * v))⁻¹ = d⁻¹ := by
     have h := htρ 0 1
     rw [pow_zero, one_mul, pow_one] at h
     rw [h, pow_mul_pow_mod hc3 hd3]
     norm_num
-    exact sq_eq_inv_of_pow_three hd3
+    exact pow_two_eq_inv hd3
   intro y hy
   have hZc : Nat.card (Subgroup.zpowers c) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hc3 hc1]

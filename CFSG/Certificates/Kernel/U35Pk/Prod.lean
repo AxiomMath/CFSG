@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.U35Pk.Lanes
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -105,10 +106,6 @@ theorem ev_window {n p : ℕ} (s : ℕ) {W : ℕ → ℕ} (hW : ∀ m < n, W m <
   simp only [ev_succ, ev_zero]
   ring_nf
 
-theorem testBit_div_mod (N t w b : ℕ) :
-    (N / 2 ^ t % 2 ^ w).testBit b = (decide (b < w) && N.testBit (b + t)) := by
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
-
 theorem testBit_split {lo : ℕ} (hi : ℕ) (h : lo < 2 ^ 1024) (i : ℕ) :
     (lo + 2 ^ 1024 * hi).testBit i = if i < 1024 then lo.testBit i else hi.testBit (i - 1024) := by
   rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ h]
@@ -117,7 +114,7 @@ theorem window_lo {lo : ℕ} (hi : ℕ) (hlo : lo < 2 ^ 1024) {s t : ℕ} (h : s
     (lo + 2 ^ 1024 * hi) / 2 ^ s % 2 ^ 1024 / 2 ^ t % 2 ^ 54 = lo / 2 ^ (s + t) % 2 ^ 54 := by
   apply Nat.eq_of_testBit_eq
   intro b
-  rw [testBit_div_mod, testBit_div_mod, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow,
+  rw [testBit_ent, testBit_ent, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow,
     testBit_split _ hlo]
   by_cases hb : b < 54
   · have h1 : b + t < 1024 := by omega

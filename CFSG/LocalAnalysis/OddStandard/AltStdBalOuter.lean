@@ -37,7 +37,7 @@ theorem exists_outer_sq_mem (h : Setting G L n) (d : Cyc L Q z)
     apply hcQ
     have : c = (l : G)⁻¹ * ((l : G) * c) := by group
     rw [this]
-    exact mul_mem (inv_mem (mem_sup_left l.2)) hu
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left l.2)) hu
   · have hu2C : ((l : G) * c) ^ 2 ∈ centralizer ({z} : Set G) := pow_mem hucC 2
     have huN : (l : G) * c ∈ normalizer (L : Set G) := mul_mem hlN hcN
     let u' : normalizer (L : Set G) := ⟨(l : G) * c, huN⟩

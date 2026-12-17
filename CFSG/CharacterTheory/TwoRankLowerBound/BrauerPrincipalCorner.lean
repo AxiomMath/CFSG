@@ -37,11 +37,11 @@ theorem normalSubgroupAverage_augmentation {ring group : Type*}
     (((cardUnit⁻¹ : ringˣ) : ring) • (∑ member : subgroup,
       MonoidAlgebra.single member.val 1 : MonoidAlgebra ring group)) = 1
   rw [groupAlgebraAugmentation_sum]
-  simp only [MonoidAlgebra.coeff_smul_apply, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, smul_eq_mul]
+  simp only [MonoidAlgebra.coeff_smul_apply, MonoidAlgebra.coeff_sum, sum_apply, smul_eq_mul]
   rw [← Finset.mul_sum, Finset.sum_comm]
   have hsum : ∑ member : subgroup, ∑ element : group,
       (MonoidAlgebra.single member.val (1 : ring)).coeff element = Nat.card subgroup := by
-    simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq,
+    simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq',
       Finset.mem_univ, ite_true, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one,
       Nat.card_eq_fintype_card]
   rw [hsum, ← hcard, Units.inv_mul]
@@ -53,7 +53,7 @@ theorem normalSubgroupAverage_map_ringHom {ring target group : Type*}
       normalSubgroupAverage subgroup (Units.map embedding.toMonoidHom cardUnit) := by
   ext element
   simp only [MonoidAlgebra.coeff_mapRingHom, normalSubgroupAverage, MonoidAlgebra.coeff_smul_apply,
-    MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
+    MonoidAlgebra.coeff_sum, sum_apply]
   change embedding ((↑(cardUnit⁻¹) : ring) * ∑ member : subgroup,
       (MonoidAlgebra.single member.val (1 : ring)).coeff element) =
     embedding (↑(cardUnit⁻¹)) * ∑ member : subgroup,

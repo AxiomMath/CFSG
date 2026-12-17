@@ -119,10 +119,10 @@ theorem Datum.dvd_card_S (h : Hyp G A) (d : Datum A) {z : G} (hz : z ∈ A)
   rw [d.S_sylow.card_eq, hcardA]
   have h6 : (20160 : ℕ).factorization 2 = 6 := by
     have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 315 by norm_num)]
-  rw [Nat.factorization_mul (by norm_num) hne, Finsupp.add_apply, h6]
+  rw [Nat.factorization_mul (by norm_num) hne, add_apply, h6]
   have h2 : k ≤ (Nat.card (center ↥A)).factorization 2 :=
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hne).1 hdvd
   exact pow_dvd_pow 2 (by omega)

@@ -5,6 +5,7 @@ public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,11 +14,6 @@ namespace CFSG.ComponentClassification.RankTwoAlt
 open Equiv Equiv.Perm Subgroup CFSG.ComponentClassification.Sol78
 
 variable {N m : ℕ} {H : Subgroup (Perm (Fin N))}
-
-theorem ncard_orbit_le (ω : Fin N) : (MulAction.orbit H ω).ncard ≤ N := by
-  calc (MulAction.orbit H ω).ncard ≤ (Set.univ : Set (Fin N)).ncard :=
-        Set.ncard_le_ncard (Set.subset_univ _)
-    _ = N := by rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem le_ncard_orbit (hm : 5 ≤ m) (e : H ≃* alternatingGroup (Fin m)) {ω : Fin N}
     (hω : MulAction.stabilizer H ω ≠ ⊤) : m ≤ (MulAction.orbit H ω).ncard := by
@@ -61,7 +57,7 @@ theorem normalizer_stabilizer_le (hm : 5 ≤ m) (hNm : N < 2 * m)
     nlinarith
   have hSN : MulAction.stabilizer H ω ≤ normalizer (MulAction.stabilizer H ω : Set H) :=
     le_normalizer
-  have hle := ncard_orbit_le (H := H) ω
+  have hle := ncard_orbit_le (E := H) ω
   rw [← MulAction.index_stabilizer] at hle
   by_cases hNtop : normalizer (MulAction.stabilizer H ω : Set H) = ⊤
   · exfalso
@@ -158,7 +154,7 @@ theorem exists_stabilizer_ne_top (hm : 5 ≤ m) (e : H ≃* alternatingGroup (Fi
 
 theorem card_support_le_of_commute (hm : 5 ≤ m) (hNm : N < 2 * m)
     (e : H ≃* alternatingGroup (Fin m)) {σ : Perm (Fin N)} (hσ : ∀ h ∈ H, h * σ = σ * h) :
-    σ.support.card ≤ N - m := by
+    σ.supportFinset.card ≤ N - m := by
   obtain ⟨ω₀, hω₀⟩ := exists_stabilizer_ne_top hm e
   have horbbig : ∀ ω ∈ MulAction.orbit H ω₀, MulAction.stabilizer H ω ≠ ⊤ := by
     intro ω hω htop
@@ -168,9 +164,9 @@ theorem card_support_le_of_commute (hm : 5 ≤ m) (hNm : N < 2 * m)
       rw [← MulAction.index_stabilizer, htop, Subgroup.index_top]
     rw [h1] at h3
     omega
-  have h1 : ((σ.support : Finset (Fin N)) : Set (Fin N)) ⊆ (MulAction.orbit H ω₀)ᶜ := by
+  have h1 : ((σ.supportFinset : Finset (Fin N)) : Set (Fin N)) ⊆ (MulAction.orbit H ω₀)ᶜ := by
     intro ω hω hmem
-    exact (mem_support.mp hω) (fix_of_commute hm hNm e hσ (horbbig ω hmem))
+    exact (mem_supportFinset_iff.mp hω) (fix_of_commute hm hNm e hσ (horbbig ω hmem))
   have h2 := Set.ncard_le_ncard h1 (Set.toFinite _)
   rw [Set.ncard_coe_finset] at h2
   have h3 := Set.ncard_add_ncard_compl (MulAction.orbit H ω₀) (Set.toFinite _) (Set.toFinite _)
@@ -179,7 +175,7 @@ theorem card_support_le_of_commute (hm : 5 ≤ m) (hNm : N < 2 * m)
   omega
 
 theorem isThreeCycle_of_card_support_le_four {σ : Perm (Fin N)} (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1)
-    (h4 : σ.support.card ≤ 4) : σ.IsThreeCycle := by
+    (h4 : σ.supportFinset.card ≤ 4) : σ.IsThreeCycle := by
   have hord : orderOf σ = 3 := orderOf_eq_prime h3 h1
   have hall : ∀ x ∈ σ.cycleType, x = 3 := by
     intro x hx
@@ -197,7 +193,7 @@ theorem isThreeCycle_of_card_support_le_four {σ : Perm (Fin N)} (h3 : σ ^ 3 = 
     intro h0
     rw [Multiset.card_eq_zero, cycleType_eq_zero] at h0
     exact h1 h0
-  rw [← card_support_eq_three_iff]
+  rw [← card_supportFinset_eq_three_iff]
   omega
 
 theorem isThreeCycle_of_commute (hm : 5 ≤ m) (hNm : N < 2 * m) (hN4 : N ≤ m + 4)

@@ -30,3 +30,12 @@ abbrev carmRels8 := restrictWords (subsetOf 10 [0, 1, 2, 3, 4, 5]) relsN8Ten
 @[expose] def evalM8 (w : List (Fin 6)) : Cols := w.foldr (fun i C => compC (modelCols8 i) C) idC
 
 end CFSG.CGT.M24R
+
+end
+
+namespace CFSG.CGT.M24R
+
+public theorem modelCols8_lt : ∀ i : Fin 6, ∀ j, (modelCols8 i).col j < 16 := by
+  decide
+
+end CFSG.CGT.M24R

@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.U43Pk.Sound
 public import Certificates.Data.Kernel.U43Pk.Cover
 public import CFSG.Certificates.Kernel.Common.StrSplit
 import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Certificates.Kernel.SporSch.LyLoop
 
 public section
 
@@ -32,7 +33,7 @@ theorem mulK_lt (G P : ℕ) : mulK G P < 16 ^ 17 := by
 
 theorem nrmK_lt (R : ℕ) : nrmK R < 16 ^ 17 := by
   unfold nrmK
-  rw [strictN_eq]
+  rw [QMdlK.strictN_q]
   exact add_shl_lt (packK_lt fun k => dg_lt _ _) (dg_lt _ _)
 
 theorem dec_inj {P Q : ℕ} (hP : P < 16 ^ 17) (hQ : Q < 16 ^ 17) (h : dec P = dec Q) : P = Q :=
@@ -74,20 +75,17 @@ theorem cls_flags (a b : Bool) :
       (Bool.rec (motive := fun _ => ℕ) 0 2 b)) 2) 1 = b := by
   cases a <;> cases b <;> exact ⟨rfl, rfl⟩
 
-theorem band_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem clsK_o8 (P : ℕ) : Nat.beq (Nat.mod (clsK P) 2) 1 =
     (isZK (mulK (mulK (mulK P P) (mulK P P)) (mulK (mulK P P) (mulK P P))) &&
       !isZK (mulK (mulK P P) (mulK P P))) := by
   unfold clsK
-  simp only [strictN_eq]
-  rw [(cls_flags _ _).1, band_eq, notK_eq]
+  simp only [QMdlK.strictN_q]
+  rw [(cls_flags _ _).1, KC.C690.gcBA, notK_eq]
 
 theorem clsK_inv (P : ℕ) : Nat.beq (Nat.div (clsK P) 2) 1 = (isZK (mulK P P) && !isZK P) := by
   unfold clsK
-  simp only [strictN_eq]
-  rw [(cls_flags _ _).2, band_eq, notK_eq]
+  simp only [QMdlK.strictN_q]
+  rw [(cls_flags _ _).2, KC.C690.gcBA, notK_eq]
 
 theorem dg_mapK (B P : ℕ) {m : ℕ} (hm : m < 16) : dg (mapK B P) m = dg B (dg P m) := by
   unfold mapK
@@ -148,7 +146,7 @@ theorem fnz_zero {R : ℕ} (h : fnzK R = 0) {k : ℕ} (hk : k < 16) : dg R k = 0
 
 theorem dg_nrmK {R : ℕ} {k : ℕ} (hk : k < 16) : dg (nrmK R) k = mT (dg MCT (fnzK R)) (dg R k) := by
   unfold nrmK
-  simp only [strictN_eq]
+  simp only [QMdlK.strictN_q]
   unfold mapK
   rw [dg_pack16 (fun k => dg_lt _ _) (dg_lt _ _), ite_eq_left hk, dg_shr]
   rfl
@@ -184,7 +182,7 @@ theorem pairK_spec {W x t : ℕ} (hx : Dig x) (ht : Dig t) (h : pairK W x t = tr
     eqZ (mulRaw (dec x) (dec t)) (mulRaw (dec t) (dec x)) = Nat.beq W 65535 := by
   rw [mulRaw_dec hx ht, mulRaw_dec ht hx, eqZ_dec (mulK_dig hx ht) (mulK_dig ht hx)]
   unfold pairK at h
-  rw [bIf_eq] at h
+  rw [ON.bIfE] at h
   by_cases hw : Nat.beq W 65535 = true
   · rw [ite_eq_left hw] at h
     rw [hw]
@@ -193,7 +191,7 @@ theorem pairK_spec {W x t : ℕ} (hx : Dig x) (ht : Dig t) (h : pairK W x t = tr
   · rw [ite_eq_right hw] at h
     rw [Bool.not_eq_true] at hw
     rw [hw]
-    obtain ⟨hlt, hc⟩ := bAnd_spec h
+    obtain ⟨hlt, hc⟩ := SporSch.Pf.band_t h
     have hW : W < 256 := Eq.mp Nat.blt_eq hlt
     unfold crossK at hc
     simp only [strictB_eq, notK_eq, Bool.not_eq_true'] at hc
@@ -211,7 +209,7 @@ theorem conjK_spec {s i j x t : ℕ} (hs : Dig s) (hi : Dig i) (hj : Dig j) (hx 
     eqZ (mulRaw (dec s) (dec i)) (mulRaw (dec x) (dec s)) = true ∧
       eqZ (mulRaw (dec s) (dec j)) (mulRaw (dec t) (dec s)) = true := by
   unfold conjK at h
-  obtain ⟨h1, h2⟩ := bAnd_spec h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   rw [mulRaw_dec hs hi, mulRaw_dec hx hs, mulRaw_dec hs hj, mulRaw_dec ht hs,
     eqZ_dec (mulK_dig hs hi) (mulK_dig hx hs), eqZ_dec (mulK_dig hs hj) (mulK_dig ht hs)]
   exact ⟨h1, h2⟩

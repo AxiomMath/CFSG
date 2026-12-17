@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockData
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -83,7 +86,7 @@ theorem delBlockImageProp
   have hLSnormGj : ∀ j, LS ≤ Subgroup.normalizer ((LS ⊓ rhoPreimage V ⊤ hX (Lc j) :
       Subgroup G) : Set G) := by
     intro j
-    refine le_normalizer_inf_of_le Subgroup.le_normalizer ?_
+    refine le_normalizer_inf' Subgroup.le_normalizer ?_
     rw [rhoPreimage_top_eq_comap]
     exact le_normalizer_comap_conjNormal (hLSnorm j)
   have hLSnormB : ∀ j, LS ≤ Subgroup.normalizer
@@ -153,13 +156,13 @@ theorem delBlockImageProp
       exact le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 _) h1
     · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 LS).to_le inf_le_right)
-      exact le_normalizer_inf_of_le Subgroup.le_normalizer
+      exact le_normalizer_inf' Subgroup.le_normalizer
         (hle.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 LS))
   ·
     intro i
     set B := blockOf (⊤ : Subgroup G) R V hX (Lc i) with hB
     have hBn : B ≤ Subgroup.normalizer (B : Set G) := Subgroup.le_normalizer
-    have hDB : ⁅B, B⁆ ≤ B := commutator_le_of_le_normalizer hBn
+    have hDB : ⁅B, B⁆ ≤ B := commutator_le_left_of_le_normalizer hBn
     have hDn : (⁅B, B⁆.subgroupOf B).Normal := normal_commutator_subgroupOf hBn
     have hodd : oddOrderSubgroup B = B := by
       rw [hB, hBdef, oddOrderSubgroup_idem]

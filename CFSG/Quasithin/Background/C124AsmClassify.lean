@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.C124AsmQuot
 public import CFSG.Quasithin.Background.C124AsmOrder
 public import CFSG.Quasithin.Background.FFC4Ext
 public import CFSG.Quasithin.Background.FFC4Real
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 set_option linter.unusedSectionVars false
 
@@ -34,13 +36,6 @@ section Classify
 
 variable {W : Type} [CommGroup W] {H : Subgroup (MulAut W)} {U Z : Subgroup W} {m : ℕ}
 
-theorem card_eq_of_faithful {D : FFModel} (hD : D.Faithful) {π : D.Gam →* ↥H}
-    (h : D.RealizesVia H U Z π) : Nat.card ↥H = Nat.card D.Gam :=
-  (Nat.card_congr (MulEquiv.ofBijective π ⟨FFC.injective_of_faithful_sec hD h, h.1⟩).toEquiv).symm
-
-theorem sixteen_dvd_pow_mul {k : ℕ} (hk : 4 ≤ k) (a : ℕ) : 16 ∣ 2 ^ k * a :=
-  Dvd.dvd.mul_right ((show (16 : ℕ) = 2 ^ 4 by norm_num) ▸ pow_dvd_pow 2 hk) _
-
 theorem eq_of_alt_model {n : ℕ} (hn : 5 ≤ n) (hm : 5 ≤ m) {Γ : Type} [Group Γ]
     (π : Γ →* ↥H) (hs : Function.Surjective π) (e : Γ ≃* ↥(alternatingGroup (Fin n)))
     (ψ : ↥H →* ↥(alternatingGroup (Fin m))) (hψ : Function.Surjective ψ) : n = m :=
@@ -70,10 +65,10 @@ theorem classify (hm : m = 5 ∨ m = 6 ∨ m = 7)
   rcases hB with ⟨n, h⟩ | ⟨n, h⟩ | ⟨n, h⟩ | ⟨n, h⟩ | h | h | h | h | h | h | h | h | h | h
   ·
     obtain ⟨K, _, _, hK, π, hπ⟩ := h
-    have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hN : Nat.card ↥H = 2 ^ n * (2 ^ (2 * n) - 1) := by
       rw [card_eq_of_faithful (FFModel.nat_faithful _) hπ]
-      exact card_statedSL_two_pow hK
+      exact R3c23.pairB_card_statedSL_two_pow hK
     have hn : n = 2 := by
       rw [hN] at h60 h16
       rcases Nat.lt_or_ge n 4 with hn | hn
@@ -92,7 +87,7 @@ theorem classify (hm : m = 5 ∨ m = 6 ∨ m = 7)
     exfalso
     have hN : Nat.card ↥H = 2 ^ (3 * n) * ((2 ^ (3 * n) - 1) * (2 ^ (2 * n) - 1)) := by
       rw [card_eq_of_faithful (FFModel.nat_faithful _) hπ]
-      exact (card_statedSL 3 K).trans (card_SL_three_pow hK)
+      exact (StatedAPI.card_statedSL 3 K).trans (Vol2.Ch11.SecC.B51.card_SL3_eq_pow hK)
     rw [hN] at h60 h16
     rcases Nat.lt_or_ge n 2 with hn | hn
     · interval_cases n
@@ -138,26 +133,26 @@ theorem classify (hm : m = 5 ∨ m = 6 ∨ m = 7)
     norm_num at this
   ·
     obtain ⟨π, hπ⟩ := h
-    have hinj := FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
     have hnm : 5 = m := eq_of_alt_model (by norm_num) hm5 π hπ.1 (MulEquiv.refl _) ψ hψs
     subst hnm
     exact Or.inr (Or.inl ⟨rfl, π, hπ, hinj⟩)
   ·
     obtain ⟨π, hπ⟩ := h
-    have hinj := FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
     have hnm : 6 = m := eq_of_alt_model (by norm_num) hm5 π hπ.1 (MulEquiv.refl _) ψ hψs
     subst hnm
     exact Or.inr (Or.inr (Or.inl ⟨rfl, π, hπ, hinj⟩))
   ·
     obtain ⟨π, hπ⟩ := h
-    have hinj := FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
     have hnm : 7 = m := eq_of_alt_model (by norm_num) hm5 π hπ.1 (MulEquiv.refl _) ψ hψs
     subst hnm
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, π, hπ, hinj⟩)))
   ·
     have h' := h
     obtain ⟨α, π, hπ⟩ := h
-    have hinj := FFC.injective_of_faithful_sec (FFC.a7Four_faithful α) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.a7Four_faithful α) hπ
     have hnm : 7 = m := eq_of_alt_model (by norm_num) hm5 π hπ.1 (MulEquiv.refl _) ψ hψs
     subst hnm
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
@@ -165,13 +160,13 @@ theorem classify (hm : m = 5 ∨ m = 6 ∨ m = 7)
   ·
     have h' := h
     obtain ⟨K, _, _, Γ₀, hK, -, hhat, -, π, hπ⟩ := h
-    have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful Γ₀) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful Γ₀) hπ
     let π' : ↥Γ₀ →* ↥H := π
     have e : ↥Γ₀ ≃* ↥H := MulEquiv.ofBijective π' ⟨hinj, hπ.1⟩
     have hN : Nat.card ↥H = 1080 := by
       obtain ⟨-, h3, ⟨e6⟩⟩ := hhat
       rw [← Nat.card_congr e.toEquiv, (Subgroup.center ↥Γ₀).card_eq_card_quotient_mul_card_subgroup,
-        h3, Nat.card_congr e6.toEquiv, card_alt_six]
+        h3, Nat.card_congr e6.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
       ⟨eq_six_of_card hm hzo hzN hN, h', IsHat.of_mulEquiv e hhat⟩))))
   ·
@@ -180,7 +175,7 @@ theorem classify (hm : m = 5 ∨ m = 6 ∨ m = 7)
     have hK2 : Nat.card K = 2 := by simpa using hK
     have hN : Nat.card ↥H = 20160 := by
       rw [card_eq_of_faithful (FFModel.nat_faithful _) hπ]
-      exact (card_statedSL 4 K).trans (card_SL_four_of_two hK2)
+      exact (StatedAPI.card_statedSL 4 K).trans (card_sl_four hK2)
     rw [hN] at h16
     exact h16 (by norm_num)
   ·
@@ -189,7 +184,7 @@ theorem classify (hm : m = 5 ∨ m = 6 ∨ m = 7)
     have hK2 : Nat.card K = 2 := by simpa using hK
     have hN : Nat.card ↥H = 9999360 := by
       rw [card_eq_of_faithful (FFModel.nat_faithful _) hπ]
-      exact (card_statedSL 5 K).trans (card_SL_five_of_two hK2)
+      exact (StatedAPI.card_statedSL 5 K).trans (card_sl_five hK2)
     rw [hN] at h16
     exact h16 (by norm_num)
   ·
@@ -197,7 +192,7 @@ theorem classify (hm : m = 5 ∨ m = 6 ∨ m = 7)
     exfalso
     have hN : Nat.card ↥H = 20160 := by
       rw [card_eq_of_faithful (FFC.extSq_faithful (by norm_num)) hπ]
-      exact (card_statedSL 4 (ZMod 2)).trans (card_SL_four_of_two (Nat.card_zmod 2))
+      exact (StatedAPI.card_statedSL 4 (ZMod 2)).trans (card_sl_four (Nat.card_zmod 2))
     rw [hN] at h16
     exact h16 (by norm_num)
   ·
@@ -205,7 +200,7 @@ theorem classify (hm : m = 5 ∨ m = 6 ∨ m = 7)
     exfalso
     have hN : Nat.card ↥H = 9999360 := by
       rw [card_eq_of_faithful (FFC.extSq_faithful (by norm_num)) hπ]
-      exact (card_statedSL 5 (ZMod 2)).trans (card_SL_five_of_two (Nat.card_zmod 2))
+      exact (StatedAPI.card_statedSL 5 (ZMod 2)).trans (card_sl_five (Nat.card_zmod 2))
     rw [hN] at h16
     exact h16 (by norm_num)
 

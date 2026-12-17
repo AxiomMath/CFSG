@@ -272,7 +272,7 @@ theorem noB2derInput_exceptionalBig :
     have hq : q.card = 2 ^ n := TauCeti.PrimePower.card_def q
     have hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid := by simp
     let d : TauCeti.ValidLieTypeIndex := ⟨TauCeti.LieTypeIndex.twistedE6 q, hv⟩
-    have : CharP K 2 := TCJ.tcjDatum_charP_two_of_card (m := n * 2) (by rw [hcard, pow_mul])
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n * 2) (by rw [hcard, pow_mul])
     let σ : K →+* K := iterateFrobenius K 2 n
     have hσ : ∀ c, σ c = c ^ 2 ^ n := fun c => by
       change (iterateFrobenius K 2 n) c = c ^ 2 ^ n

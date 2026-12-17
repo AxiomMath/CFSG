@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSigned
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalCoxeterCollapse
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCRankOneCenter
 public import CFSG.YGroups.Y443.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 

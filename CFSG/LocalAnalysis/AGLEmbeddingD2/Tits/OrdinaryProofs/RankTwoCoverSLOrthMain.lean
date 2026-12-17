@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.RankTwoCoverSLOrthCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.RankTwoCoverSLOrth
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.RankTwoCoverSLProofs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 namespace CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.RankTwoCoverSLOrthMain
 
@@ -171,7 +172,7 @@ public theorem coe_mul_root {m : ℕ} {F : Type} [Field F] (hF : Nat.card F = 2)
       = 1 + Sx F k.castSucc k.succ := by
   obtain ⟨c, hc⟩ := RankTwoCoverSLOrth.mem_rootGroup_single k x hx
   obtain ⟨d, hd⟩ := RankTwoCoverSLOrth.mem_rootGroup_neg_single k y hy
-  exact coe_mul_of_transvections h2 (RankTwoCoverSLOrth.eq_zero_or_one_of_card_two hF)
+  exact coe_mul_of_transvections h2 (eq_zero_or_eq_one_of_card hF)
     (Fin.castSucc_lt_succ (i := k)).ne x y c d hc hd hxy3 hxy1
 
 public theorem sl_orth {m : ℕ} {F : Type} [Field F] (hF : Nat.card F = 2) (i j : Fin m)
@@ -187,7 +188,7 @@ public theorem sl_orth {m : ℕ} {F : Type} [Field F] (hF : Nat.card F = 2) (i j
         (x * y) ^ 3 = 1 → x * y ≠ 1 → ∀ g : Matrix.SpecialLinearGroup (Fin (m + 1)) F,
           ∀ e : ℕ, g * (x * y) ^ e * g⁻¹ ≠ xi * yi * (xj * yj) := by
   have h2 : (1 : F) + 1 = 0 := by
-    rcases RankTwoCoverSLOrth.eq_zero_or_one_of_card_two hF (1 + 1) with h | h
+    rcases eq_zero_or_eq_one_of_card hF (1 + 1) with h | h
     · exact h
     · have h1 : (1 : F) = 0 := by linear_combination h
       exact absurd h1 one_ne_zero

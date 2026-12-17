@@ -62,7 +62,7 @@ theorem famX_twoGroup (h2 : ∀ M ∈ Ω, IsPGroup 2 (↥M ⧸ classicalInvoluti
     (Subgroup.centralizer ({c} : Set G)) h1
   have h2X := isPGroup_two_quotient_subgroupOf
     ((TwinADescent.coreAt c M).subgroupOf (Subgroup.centralizer ({c} : Set G))) X h2C
-  exact isPGroup_two_quotient_map (CFSG.ComponentClassification.OddCore.odd_card ↥X) h2X
+  exact TL4.twoGroup_map (CFSG.ComponentClassification.OddCore.odd_card ↥X) h2X
 
 theorem restrictCFam_q8 (hc2 : IsPGroup 2 (Subgroup.zpowers c))
     (hq : ∀ M ∈ Ω, ∀ P : Subgroup G, IsSylow2In P M → Nonempty (↥P ≃* QuaternionGroup 2))

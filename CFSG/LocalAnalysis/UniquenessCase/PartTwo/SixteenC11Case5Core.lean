@@ -50,7 +50,7 @@ private theorem s16c11_case5_scalHom_injective (K : Type) [Field K] :
     Units.coe_map] at h1
   exact Units.ext (Matrix.scalar_inj.mp h1)
 
-private theorem s16c11_case5_card_scal (K : Type) [Field K] [Finite K]
+public theorem s16c11_case5_card_scal (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = 4) : Nat.card ↥(s16c11C5Scal K) = 3 := by
   rw [s16c11_case5_scal_eq_range]
   have hcard : Nat.card ↥((s16c11_case5_scalHom K).range) = Nat.card Kˣ := by

@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Source.OrderThreeMinimalTwoGroup
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.LocalAnalysis.SignalizerFunctor.HyperplaneGeneration
 import CFSG.GroupTheory.ThompsonAxB
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -22,14 +25,6 @@ theorem exists_minimal_subgroup [Finite G] (P : Subgroup G → Prop) {H : Subgro
   refine ⟨S, hS, fun S' hle hS' => Subgroup.eq_of_le_of_card_ge hle ?_⟩
   rw [hcard]
   exact Nat.find_min' hex ⟨S', hS', rfl⟩
-
-theorem not_two_dvd_card_of_isPGroup_three [Finite G] {R : Subgroup G} (hR : IsPGroup 3 R) :
-    ¬ 2 ∣ Nat.card R := by
-  obtain ⟨k, hk⟩ := hR.exists_card_eq
-  rw [hk]
-  intro h
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_two h
-  omega
 
 theorem mem_normalizer_centralizer {g : G} {H : Subgroup G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) :
@@ -70,24 +65,6 @@ theorem mem_normalizer_commutator {g : G} {H K : Subgroup G}
   have := key g⁻¹ (inv_mem hH) (inv_mem hK) _ hc
   rwa [show g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c by group] at this
 
-theorem le_normalizer_iSup {ι : Sort*} {X : Subgroup G} {S : ι → Subgroup G}
-    (h : ∀ i, X ≤ Subgroup.normalizer (S i : Set G)) :
-    X ≤ Subgroup.normalizer ((⨆ i, S i : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ X, ∀ c ∈ ⨆ i, S i, g * c * g⁻¹ ∈ ⨆ i, S i := by
-    intro g hg c hc
-    have hle : (⨆ i, S i) ≤ (⨆ i, S i).comap (MulAut.conj g).toMonoidHom := by
-      refine iSup_le fun i => ?_
-      intro d hd
-      rw [Subgroup.mem_comap]
-      exact le_iSup S i ((Subgroup.mem_normalizer_iff.mp (h i hg) d).mp hd)
-    exact hle hc
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hc
-  rwa [show g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c by group] at this
-
 theorem inf_centralizer_eq_of_eq_bot {X H : Subgroup G} (hH : H = ⊥) :
     X ⊓ Subgroup.centralizer (H : Set G) = X := by
   subst hH
@@ -96,21 +73,6 @@ theorem inf_centralizer_eq_of_eq_bot {X H : Subgroup G} (hH : H = ⊥) :
   intro h hh
   rw [SetLike.mem_coe, Subgroup.mem_bot] at hh
   rw [hh, one_mul, mul_one]
-
-theorem centralizer_sup_eq (H K : Subgroup G) :
-    Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) =
-      Subgroup.centralizer (H : Set G) ⊓ Subgroup.centralizer (K : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left))
-      (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_right))
-  · intro g hg
-    have h1 : Subgroup.zpowers g ≤ Subgroup.centralizer (H : Set G) :=
-      Subgroup.zpowers_le.mpr hg.1
-    have h2 : Subgroup.zpowers g ≤ Subgroup.centralizer (K : Set G) :=
-      Subgroup.zpowers_le.mpr hg.2
-    have h3 : H ⊔ K ≤ Subgroup.centralizer (Subgroup.zpowers g : Set G) :=
-      sup_le (Subgroup.le_centralizer_iff.mp h1) (Subgroup.le_centralizer_iff.mp h2)
-    exact Subgroup.zpowers_le.mp (Subgroup.le_centralizer_iff.mp h3)
 
 theorem eq_of_le_of_le_of_card_mul_three [Finite G] {Y Y' X : Subgroup G} (h1 : Y ≤ Y')
     (h2 : Y' ≤ X) (hne : Y' ≠ X) (hY : Nat.card Y * 3 = Nat.card X) : Y = Y' := by
@@ -303,7 +265,7 @@ theorem IsCommutatorPiece.kleinFour_or_quaternion [Finite G] {X T S : Subgroup G
   have hSZ : ⁅S, Z⁆ = S := by
     have hZS : Z ≤ Subgroup.normalizer (S : Set G) := hZX.trans hXS
     have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3
-      Nat.prime_three Z S hZ3' (not_three_dvd_card_of_isPGroup_two (hT.to_le hST)) hZS
+      Nat.prime_three Z S hZ3' (not_three_dvd_of_isPGroup_two (hT.to_le hST)) hZS
     refine hZmin _ (Subgroup.le_normalizer_iff_commutator_le_left.mp hZS) hidem ?_
     intro hbot
     apply hSbot
@@ -343,7 +305,7 @@ theorem exists_commutatorPiece_le_centralizer [Finite G] {X T B : Subgroup G}
       refine iSup_le fun Y => iSup_le fun hYX => iSup_le fun hY3 => ?_
       exact Subgroup.le_centralizer_iff.mp (hcon Y hYX hY3)
     have hAT := le_centralizer_of_le_centralizer_inf_centralizer (p := 2) hT
-      (not_two_dvd_card_of_isPGroup_three (hX3.to_le inf_le_left)) hBT
+      (not_two_dvd_of_three (hX3.to_le inf_le_left)) hBT
       (inf_le_left.trans hXT) inf_le_right (Subgroup.le_centralizer_iff.mp hCA)
     apply hA
     rw [eq_bot_iff, ← hfaith]
@@ -362,7 +324,7 @@ theorem exists_commutatorPiece_le_centralizer [Finite G] {X T B : Subgroup G}
   have hUW : U ≤ W := Subgroup.le_normalizer_iff_commutator_le_left.mp hXW
   have hUX : ⁅U, X⁆ = U :=
     CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3 Nat.prime_three X W
-      hX3 (not_three_dvd_card_of_isPGroup_two hW2) hXW
+      hX3 (not_three_dvd_of_isPGroup_two hW2) hXW
   have hUbot : U ≠ ⊥ := by
     intro h
     apply hAW
@@ -422,7 +384,7 @@ theorem exists_commutatorPieces [Finite G] {X T : Subgroup G} {n : ℕ}
     set B := ⨆ j < k, S j with hB_def
     have hBT : B ≤ T := iSup₂_le fun j hj => (hpiece j hj).1
     have hXB : X ≤ Subgroup.normalizer (B : Set G) :=
-      le_normalizer_iSup fun j => le_normalizer_iSup fun hj =>
+      le_normalizer_iSup_of_le fun j => le_normalizer_iSup_of_le fun hj =>
         Subgroup.le_normalizer_iff_commutator_le_left.mpr (hpiece j hj).2.1.le
     have hAne : X ⊓ Subgroup.centralizer (B : Set G) ≠ ⊥ := by
       intro h
@@ -455,7 +417,7 @@ theorem exists_commutatorPieces [Finite G] {X T : Subgroup G} {n : ℕ}
         congr 1
         · exact iSup_congr fun j => iSup_congr fun hj => by simp only [hj, ↓reduceIte]
         · simp only [lt_irrefl, ↓reduceIte]
-      rw [hsup, centralizer_sup_eq, inf_inf_distrib_left, pow_succ', ← mul_assoc]
+      rw [hsup, centralizer_sup_eq_inf, inf_inf_distrib_left, pow_succ', ← mul_assoc]
       have hAY : ¬ X ⊓ Subgroup.centralizer (B : Set G) ≤
           X ⊓ Subgroup.centralizer (Snew : Set G) := fun h => hAS (h.trans inf_le_right)
       rw [card_inf_mul_three_eq hXn inf_le_left inf_le_left hSpiece.2.2.2.2 hAY]
@@ -489,7 +451,7 @@ theorem three_le_card_inf_centralizer_iSup_ne [Finite G] {X : Subgroup G} {S : �
         simp only [Nat.lt_succ_self, ↓reduceIte]
         nlinarith [ih']
       · have hS : (⨆ (_ : m ≠ i), S m) = S m := iSup_pos hmi
-        rw [hS, centralizer_sup_eq, inf_inf_distrib_left]
+        rw [hS, centralizer_sup_eq_inf, inf_inf_distrib_left]
         have hc : (if i < m + 1 then 3 else 1) = (if i < m then 3 else 1) := by
           by_cases h : i < m
           · simp [h, Nat.lt_succ_of_lt h]
@@ -530,7 +492,7 @@ theorem minimal_faithful_central_product [Finite G] {X T : Subgroup G} {n : ℕ}
   have hXS : ∀ j < n, X ≤ Subgroup.normalizer (S j : Set G) := fun j hj =>
     Subgroup.le_normalizer_iff_commutator_le_left.mpr (hpiece j hj).2.1.le
   have hXB : X ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_iSup fun j => le_normalizer_iSup fun hj => hXS j hj
+    le_normalizer_iSup_of_le fun j => le_normalizer_iSup_of_le fun hj => hXS j hj
   have hAB : X ⊓ Subgroup.centralizer (B : Set G) = ⊥ := by
     rw [hXn] at hcard
     have hpos : 0 < 3 ^ n := by positivity
@@ -557,7 +519,7 @@ theorem minimal_faithful_central_product [Finite G] {X T : Subgroup G} {n : ℕ}
     rintro g ⟨⟨hgX, hgO⟩, hgS⟩
     refine ⟨hgX, ?_⟩
     have hg : g ∈ Subgroup.centralizer ((S i ⊔ O i : Subgroup G) : Set G) := by
-      rw [centralizer_sup_eq]
+      rw [centralizer_sup_eq_inf]
       exact ⟨hgS, hgO⟩
     exact Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (hTsplit i hi)) hg
   have hXscard : ∀ i < n, Nat.card (Xs i) = 3 := by
@@ -590,7 +552,7 @@ theorem minimal_faithful_central_product [Finite G] {X T : Subgroup G} {n : ℕ}
       have hXR : X ≤ Subgroup.normalizer (R : Set G) := fun x hx =>
         mem_normalizer_commutator (hXS i hi hx) (Subgroup.centralizer_le_normalizer _ (hXsC hx))
       have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3
-        Nat.prime_three (Xs i) (S i) (hX3.to_le (hXsX i)) (not_three_dvd_card_of_isPGroup_two hS2)
+        Nat.prime_three (Xs i) (S i) (hX3.to_le (hXsX i)) (not_three_dvd_of_isPGroup_two hS2)
         hXsN
       rcases commutator_eq_bot_or_eq_of_minimal hX3 hS2 (hpiece i hi).2.2.2.1 hRS hXR with h | h
       · exfalso

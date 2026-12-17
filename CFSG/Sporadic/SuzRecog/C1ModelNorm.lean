@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.C1ModelT0
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Sporadic.OddCore.SuzC1EF
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -14,39 +18,6 @@ namespace CFSG.Sporadic.SuzRecog.C1Model
 open Subgroup CFSG.ComponentClassification.AS81.SuzB0 CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
   CFSG.Sporadic.SuzOddCore CFSG.Sporadic.SuzRecog
-
-theorem card_le_card_mul_of_conj {G : Type*} [Group G] [Finite G] (K : Subgroup G) (x : G)
-    (X : Set G) (hX : ∀ k ∈ K, k * x * k⁻¹ ∈ X) :
-    Nat.card K ≤ Nat.card X * Nat.card ↥(K ⊓ centralizer ({x} : Set G)) := by
-  classical
-  let rep : G → G := fun y => if h : ∃ k ∈ K, k * x * k⁻¹ = y then h.choose else 1
-  have hrep : ∀ k ∈ K, rep (k * x * k⁻¹) ∈ K ∧
-      rep (k * x * k⁻¹) * x * (rep (k * x * k⁻¹))⁻¹ = k * x * k⁻¹ := by
-    intro k hk
-    have h : ∃ k' ∈ K, k' * x * k'⁻¹ = k * x * k⁻¹ := ⟨k, hk, rfl⟩
-    simp only [rep, dite_eq_left h]
-    exact h.choose_spec
-  have hmem : ∀ k : K, (rep ((k : G) * x * (k : G)⁻¹))⁻¹ * k ∈ K ⊓ centralizer ({x} : Set G) := by
-    intro k
-    obtain ⟨h1, h2⟩ := hrep k k.2
-    refine mem_inf.mpr ⟨mul_mem (inv_mem h1) k.2, mem_centralizer_singleton_iff.mpr ?_⟩
-    calc (rep ((k : G) * x * (k : G)⁻¹))⁻¹ * k * x =
-        (rep ((k : G) * x * (k : G)⁻¹))⁻¹ * ((k : G) * x * (k : G)⁻¹) * k := by group
-      _ = (rep ((k : G) * x * (k : G)⁻¹))⁻¹ * (rep ((k : G) * x * (k : G)⁻¹) * x *
-          (rep ((k : G) * x * (k : G)⁻¹))⁻¹) * k := by rw [h2]
-      _ = x * ((rep ((k : G) * x * (k : G)⁻¹))⁻¹ * k) := by group
-  let F : K → X × ↥(K ⊓ centralizer ({x} : Set G)) := fun k =>
-    (⟨(k : G) * x * (k : G)⁻¹, hX k k.2⟩, ⟨_, hmem k⟩)
-  have hF : Function.Injective F := by
-    intro k k' hkk'
-    have h1 : (k : G) * x * (k : G)⁻¹ = k' * x * (k' : G)⁻¹ :=
-      congrArg (fun p => (p.1 : G)) hkk'
-    have h2 : (rep ((k : G) * x * (k : G)⁻¹))⁻¹ * k =
-        (rep ((k' : G) * x * (k' : G)⁻¹))⁻¹ * k' := congrArg (fun p => (p.2 : G)) hkk'
-    rw [h1] at h2
-    exact Subtype.ext (mul_left_cancel h2)
-  rw [← Nat.card_prod]
-  exact Nat.card_le_card_of_injective F hF
 
 theorem card_mul_le_card_of_conj {G : Type*} [Group G] [Finite G] {K V : Subgroup G} {x : G}
     (hV : V ≤ K) (hVx : V ≤ centralizer ({x} : Set G)) (Y : Set G)
@@ -92,7 +63,7 @@ section Norm
 theorem norm_parts : orbitOK 1782 b0Tabs b0Invs w0T b0Orbit = true ∧ b0Orbit.tabs.size = 3 ∧
     normalOK 1782 t0Enum.tabs nt0Tabs nt0Invs t0Tabs = true ∧
     orbitOK 1782 nt0Tabs nt0Invs w0T nt0Orbit = true ∧ nt0Orbit.tabs.size = 24 := by
-  have h := c1Norm_check
+  have h := CertificateChecks.KernelSpor.SuzC1EF.normCheck_true
   unfold normCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h2, h3⟩, h4⟩, h5⟩, h6⟩ := h
@@ -140,7 +111,7 @@ theorem b0Gen_set : {g | ∃ j < 7, b0Gen j = g} =
 theorem b0Tabs_spec : (∀ a ∈ {g | ∃ j < 7, b0Gen j = g}, ∃ j < b0Tabs.size, TabRep b0Tabs[j]! a) ∧
     ∀ j < b0Tabs.size, ∃ a ∈ {g | ∃ j < 7, b0Gen j = g}, TabRep b0Tabs[j]! a := by
   have hsize : b0Tabs.size = 7 := Array.size_ofFn
-  have hget : ∀ {j : ℕ}, j < 7 → b0Tabs[j]! = b0Tab j := fun hj => getElem!_ofFn' _ hj
+  have hget : ∀ {j : ℕ}, j < 7 → b0Tabs[j]! = b0Tab j := fun hj => GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj
   refine ⟨fun a ha => ?_, fun j hj => ?_⟩
   · obtain ⟨j, hj, rfl⟩ := ha
     exact ⟨j, by rw [hsize]; exact hj, by rw [hget hj]; exact tabRep_b0Tab j⟩

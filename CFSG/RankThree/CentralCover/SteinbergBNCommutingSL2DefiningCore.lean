@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.OddCover.AltForm
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
 public import CFSG.RankThree.CentralCover.SteinbergBNSL2Elements
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

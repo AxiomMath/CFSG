@@ -169,7 +169,7 @@ theorem not_isSolvable_and_of_model_uni_aux {S : Type} [Group S] [Finite S]
     omega
   have h3dvd : 3 ∣ 2 ^ labL.n + 1 := by
     rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod,
-      CFSG.two_pow_mod_three_of_odd hT.core.odd_labL_n]
+      T123C.two_pow_mod_three hT.core.odd_labL_n]
   have hunique : ∀ T' : Subgroup (primeFormP hU (idGram K d)),
       CFSG.Open.IsComponentOf T' (fixSubgroup (primeFormConjHom hU (idGram K d) A)) →
       T' = blockImage hU (Matrix.GeneralLinearGroup.toLin (A : GL (Fin d) K)) (X - C μ) := by
@@ -259,7 +259,7 @@ theorem u3TorusCoreOn_uni : U3TorusCoreOn FamUni := by
   classical
   have h3dvd : 3 ∣ 2 ^ labL.n + 1 := by
     rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod,
-      CFSG.two_pow_mod_three_of_odd hT.core.odd_labL_n]
+      T123C.two_pow_mod_three hT.core.odd_labL_n]
   have hM := CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel
     hT.core.hasLabel_of_innDiag
   rcases hF with htag | ⟨htag, hrank⟩
@@ -278,9 +278,9 @@ theorem u3TorusCoreOn_uni : U3TorusCoreOn FamUni := by
     have hSCM : StatedClassicalModel (S ⧸ Subgroup.center S) .PSU
         (labL.rank + 1) 2 labL.n := hLM.statedClassicalModel (by decide)
     have hSCM' : StatedClassicalModel S .PSU (labL.rank + 1) 2 labL.n :=
-      CFSG.StandardType.statedClassicalModel_of_mulEquiv'
+      StatedAPI.statedClassicalModel_of_mulEquiv
         (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hT.core.center_eq_bot) hSCM
-    obtain ⟨K, hKf, hU, -, ⟨eP⟩⟩ := exists_primeFormP_mulEquiv_of_statedModel_uni hSCM'
+    obtain ⟨K, hKf, hU, -, ⟨eP⟩⟩ := HardMathSupport.Curtis.Coordinator.SeitzTower.exists_primeFormP_mulEquiv_of_statedModel hSCM'
     exact not_isSolvable_and_of_model_uni hT (Or.inl htag) hU
       hSCM'.1.2.2.1 hd6
       (by rintro ⟨h1, h2⟩; exact hSCM'.1.2.2.2 (by rw [h1, h2])) eP
@@ -289,9 +289,9 @@ theorem u3TorusCoreOn_uni : U3TorusCoreOn FamUni := by
     have hSCM : StatedClassicalModel (S ⧸ Subgroup.center S) .PSU 4 2 labL.n :=
       hLM.statedClassicalModel (by decide)
     have hSCM' : StatedClassicalModel S .PSU 4 2 labL.n :=
-      CFSG.StandardType.statedClassicalModel_of_mulEquiv'
+      StatedAPI.statedClassicalModel_of_mulEquiv
         (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hT.core.center_eq_bot) hSCM
-    obtain ⟨K, hKf, hU, -, ⟨eP⟩⟩ := exists_primeFormP_mulEquiv_of_statedModel_uni hSCM'
+    obtain ⟨K, hKf, hU, -, ⟨eP⟩⟩ := HardMathSupport.Curtis.Coordinator.SeitzTower.exists_primeFormP_mulEquiv_of_statedModel hSCM'
     exact not_isSolvable_and_of_model_uni hT (Or.inr ⟨htag, hrank⟩) hU (by norm_num)
       (by norm_num) (by rintro ⟨h1, -⟩; omega) eP
 

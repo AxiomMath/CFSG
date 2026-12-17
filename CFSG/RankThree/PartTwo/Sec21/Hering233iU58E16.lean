@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering233iF8
 public import CFSG.RankThree.PartTwo.Sec21.HeringRootsU58
 import CFSG.RankThree.PartTwo.Sec6.Item63
 public import CFSG.RankThree.PartTwo.Sec21.Hering233iE16Transport
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -151,7 +155,7 @@ theorem su_E16_of_pair {N₁ N₂ : Matrix (Fin 5) (Fin 5) K} (P₁ P₂ : AddSu
     exact ⟨det_eq_one_of_mul_self (gMat_sq h two_eq_zero s t) two_eq_zero,
       gMat_unitary (iterateFrobenius K 2 3) h two_eq_zero hs₁ hs₂ hf₁ hf₂
         (frob_of_mem_F8 (hP₁ hs)) (frob_of_mem_F8 (hP₂ ht))⟩
-  refine ⟨E.subgroupOf (StatedSU 5 (2 ^ 3) K), isElemAbelian_subgroupOf hEab _, ?_, ?_⟩
+  refine ⟨E.subgroupOf (StatedSU 5 (2 ^ 3) K), LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hEab _, ?_, ?_⟩
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
     exact hEcard
   · intro g hg
@@ -211,19 +215,6 @@ theorem two_le_card_F2 : 2 ≤ Nat.card F2 := by
   have : Nontrivial F2 :=
     ⟨⟨⟨0, Or.inl rfl⟩, ⟨1, Or.inr rfl⟩, fun h => zero_ne_one (congrArg Subtype.val h)⟩⟩
   exact Finite.one_lt_card
-
-theorem mem_normalizer_of_involution {H : Type*} [Group H] {S : Subgroup H} {g : H}
-    (hg : g * g = 1) (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set H) := by
-  have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h2 := h _ hx
-  have e : g * (g * x * g⁻¹) * g⁻¹ = x := by
-    rw [hinv]
-    calc g * (g * x * g) * g = (g * g) * x * (g * g) := by simp only [mul_assoc]
-      _ = x := by rw [hg, one_mul, mul_one]
-  rwa [e] at h2
 
 theorem nU_idOutside {S : Set (Fin 5)} {i j : Fin 5} (hi : i ∈ S) (hj : j ∈ S) {x y : Fin 5}
     (hxy : x ∉ S ∨ y ∉ S) : nU i j x y = 0 := by
@@ -388,8 +379,6 @@ theorem su_zero_model :
   · obtain ⟨hgg, -, hz⟩ := key g hg
     exact mem_normalizer_of_involution hgg hz
 
-theorem fin4_cases : ∀ i : Fin 4, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by decide
-
 theorem su_model (i : Fin 4) {c : SUI} (hc : c = δ (Multiplicative.ofAdd (std i))) :
     ∃ E₀ : Subgroup SUI, IsElemAbelian 2 E₀ ∧ Nat.card E₀ = 2 ^ 4 ∧
       E₀ ≤ Subgroup.normalizer ((Subgroup.zpowers c : Subgroup SUI) : Set SUI) ∧
@@ -415,7 +404,7 @@ theorem su_model (i : Fin 4) {c : SUI} (hc : c = δ (Multiplicative.ofAdd (std i
       rw [h1]
       exact hE₀ hg
     · have := isComponent_normal_U (std i) hY
-      exact hE₀.trans (Sec6.le_normalizer_map_subtype Y)
+      exact hE₀.trans (burnsideA315y_le_normalizer_map Y)
   rcases fin4_cases i with rfl | rfl | rfl | rfl
   · obtain ⟨E₀, h1, h2, h3, h4⟩ := su_zero_model
     refine ⟨E₀, h1, h2, h3, fun Y hY => ?_⟩
@@ -475,7 +464,7 @@ theorem exists_std_pos_U {G : Type} [Group G] {I A : Subgroup G} (hAI : A ≤ I)
   · refine ⟨Φ₁.trans (reindexSU σ), i, b, hbI, rfl, ?_⟩
     rw [hΦσ, h, res3_ext3]
   · refine ⟨Φ₁.trans (reindexSU σ), i, b ^ 2, Subgroup.pow_mem I hbI 2,
-      CFSG.RankThree.PartTwo.Sec21.TablesL44.zpowers_sq hb3, ?_⟩
+      zpowers_sq_eq hb3, ?_⟩
     have hsq : (⟨b ^ 2, Subgroup.pow_mem I hbI 2⟩ : I) = ⟨b, hbI⟩ ^ 2 := rfl
     rw [hsq, map_pow, hΦσ, h, res3_ext3, δ_two_smul, ← pow_mul]
     calc δ (Multiplicative.ofAdd (std i)) ^ (2 * 2)
@@ -490,7 +479,7 @@ theorem terminalE16U58 : TerminalE16U58 := by
   intro G _ _ I A hAI hAe hT B hBA hB3 X hX
   obtain ⟨⟨e⟩, hA⟩ := hT
   obtain ⟨Φ₁, hΦ₁A⟩ := RootsU58.exists_Phi hAI hAe e hA
-  obtain ⟨b, hbB, hb1, hBb⟩ := exists_gen_of_card_three hB3
+  obtain ⟨b, hbB, hb1, hBb⟩ := AGLEmbeddingD2.exists_eq_zpowers_of_card_three hB3
   have hbA : b ∈ A := hBA hbB
   obtain ⟨Φ, i, b₀, hb₀I, hzp, hΦb₀⟩ := exists_std_pos_U hAI Φ₁ hΦ₁A hAe hbA hb1
   have hBb₀ : B = Subgroup.zpowers b₀ := hBb.trans hzp.symm

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCTFacts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,9 +36,6 @@ theorem isPGroup_q8_prod : IsPGroup 2 (QuaternionGroup 2 × QuaternionGroup 2) :
   refine IsPGroup.of_card (n := 6) ?_
   rw [Nat.card_prod, Nat.card_eq_fintype_card, QuaternionGroup.card]
   norm_num
-
-theorem q8_noncomm : (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0 ≠
-    QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by decide
 
 theorem not_isT_of_q8_pair {K : Type} [Group K] [Finite K] (T : Sylow 2 K)
     (hT : IsT (T : Subgroup K)) (α₁ α₂ : QuaternionGroup 2 →* K)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86ModelAssembly
 public import CFSG.Quasithin.Recognition.CertTwoF4AmalgamLocalFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,30 +51,25 @@ set_option linter.unusedSectionVars false
 theorem card_twoF4Lattice_S : Nat.card twoF4Lattice.S = 2 ^ 12 := by
   have h := card_toLattice_S twoF4Data
   change Nat.card twoF4Lattice.S = 2 * Nat.card (titsS.subgroupOf twoF4M) at h
-  rw [h, card_subgroupOf_eq titsS_le_twoF4M, titsQS_facts.2.2.2]
+  rw [h, natCard_subgroupOf titsS_le_twoF4M, titsQS_facts.2.2.2]
   norm_num
 
 theorem card_twoF4Lattice_P₁ : Nat.card twoF4Lattice.P₁ = 5 * 2 ^ 12 := by
   have h := card_toLattice_P₁ twoF4Data
   change Nat.card twoF4Lattice.P₁ = 2 * Nat.card (titsH.subgroupOf twoF4M) at h
-  rw [h, card_subgroupOf_eq titsH_le_twoF4M, titsQH_facts.2.2.2]
+  rw [h, natCard_subgroupOf titsH_le_twoF4M, titsQH_facts.2.2.2]
   norm_num
 
 theorem card_twoF4Lattice_P₂ : Nat.card twoF4Lattice.P₂ = 3 * 2 ^ 12 := by
   have h := card_toLattice_P₂ twoF4Data
   change Nat.card twoF4Lattice.P₂ = 2 * Nat.card (titsN.subgroupOf twoF4M) at h
-  rw [h, card_subgroupOf_eq titsN_le_twoF4M, titsQN_facts.2.2.2]
+  rw [h, natCard_subgroupOf titsN_le_twoF4M, titsQN_facts.2.2.2]
   norm_num
 
 theorem card_pCoreOf_twoF4Lattice_P₁ : Nat.card (pCoreOf 2 twoF4Lattice.P₁) = 2 ^ 10 := by
   rw [twoF4Lattice_P₁, card_pCoreOf_eq_of_mulEquiv
     (Subgroup.subgroupOfEquivOfLe twoF4H_le_twoF4M), card_pCoreOf_twoF4H]
   norm_num
-
-theorem twoF4_titsH_le_normalizer :
-    titsH ≤ Subgroup.normalizer (titsJ : Set (Equiv.Perm (Fin 1755))) := by
-  obtain ⟨-, -, -, -, -, -, hJn, -⟩ := AT_Tits_intrinsic_local_pair
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer titsJ_le_titsH).1 hJn
 
 theorem twoF4_titsN_le_normalizer :
     titsN ≤ Subgroup.normalizer (titsK : Set (Equiv.Perm (Fin 1755))) := by
@@ -87,16 +83,16 @@ theorem charTwo_twoF4Lattice_P₁ : CharTwo twoF4Lattice.P₁ := by
     (fun _ hx => titsJ_le_titsH hx) ?_ (inf_centralizer_subgroupOf_le titsJ_le_twoF4M hCJ)
   · exact (relIndex_toLattice_P₁ twoF4Data).le
   · exact IsPGroup.of_card (n := 9) (by
-      rw [card_subgroupOf_eq titsJ_le_twoF4M, titsQJ_facts.2.2.2]
+      rw [natCard_subgroupOf titsJ_le_twoF4M, titsQJ_facts.2.2.2]
       norm_num)
   · intro x hx
     rcases hx with hx | hx
-    · exact mem_normalizer_subgroupOf (twoF4_titsH_le_normalizer hx)
+    · exact aor_mem_normalizer_subgroupOf_of_mem (CFSG.Quasithin.titsH_le_normalizer_titsJ hx)
     · have hx' : ((x * twoF4Q⁻¹ : twoF4M) : Equiv.Perm (Fin 1755)) ∈ titsH := hx
-      have h1 := mem_normalizer_subgroupOf (M := twoF4M) (g := x * twoF4Q⁻¹)
-        (twoF4_titsH_le_normalizer hx')
+      have h1 := aor_mem_normalizer_subgroupOf_of_mem (M := twoF4M) (g := x * twoF4Q⁻¹)
+        (CFSG.Quasithin.titsH_le_normalizer_titsJ hx')
       have h2 : twoF4Q ∈ Subgroup.normalizer ((titsJ.subgroupOf twoF4M : Subgroup twoF4M) :
-          Set twoF4M) := mem_normalizer_subgroupOf tπ_norm_J
+          Set twoF4M) := aor_mem_normalizer_subgroupOf_of_mem tπ_norm_J
       simpa using Subgroup.mul_mem _ h1 h2
 
 theorem charTwo_twoF4Lattice_P₂ : CharTwo twoF4Lattice.P₂ := by
@@ -106,16 +102,16 @@ theorem charTwo_twoF4Lattice_P₂ : CharTwo twoF4Lattice.P₂ := by
     (fun _ hx => titsK_le_titsN hx) ?_ (inf_centralizer_subgroupOf_le titsK_le_twoF4M hCK)
   · exact (relIndex_toLattice_P₂ twoF4Data).le
   · exact IsPGroup.of_card (n := 10) (by
-      rw [card_subgroupOf_eq titsK_le_twoF4M, titsQK_facts.2.2.2]
+      rw [natCard_subgroupOf titsK_le_twoF4M, titsQK_facts.2.2.2]
       norm_num)
   · intro x hx
     rcases hx with hx | hx
-    · exact mem_normalizer_subgroupOf (twoF4_titsN_le_normalizer hx)
+    · exact aor_mem_normalizer_subgroupOf_of_mem (twoF4_titsN_le_normalizer hx)
     · have hx' : ((x * twoF4Q⁻¹ : twoF4M) : Equiv.Perm (Fin 1755)) ∈ titsN := hx
-      have h1 := mem_normalizer_subgroupOf (M := twoF4M) (g := x * twoF4Q⁻¹)
+      have h1 := aor_mem_normalizer_subgroupOf_of_mem (M := twoF4M) (g := x * twoF4Q⁻¹)
         (twoF4_titsN_le_normalizer hx')
       have h2 : twoF4Q ∈ Subgroup.normalizer ((titsK.subgroupOf twoF4M : Subgroup twoF4M) :
-          Set twoF4M) := mem_normalizer_subgroupOf tπ_norm_K
+          Set twoF4M) := aor_mem_normalizer_subgroupOf_of_mem tπ_norm_K
       simpa using Subgroup.mul_mem _ h1 h2
 
 theorem modelFacts_twoF4 :

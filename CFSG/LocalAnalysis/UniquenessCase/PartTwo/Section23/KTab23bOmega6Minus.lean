@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bSp6
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailEqClosure
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailRankOneLeviMinus
 public import CFSG.RankThree.GF2n.Smith81.OrthTensorModel
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -357,19 +358,6 @@ noncomputable abbrev T2Q (K : Type) [Field K] (b c : K) : QuadraticForm K (T2V K
 
 noncomputable abbrev T2G (K : Type) [Field K] (b c : K) : Subgroup (T2V K ≃ₗ[K] T2V K) :=
   orthElementaryGroup (T2Q K b c)
-
-omit [Finite K] [CharP K 2] in
-theorem t2q_anisotropic (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    (minusTailForm K b c).Anisotropic :=
-  anisotropic_minusTailForm hirr
-
-omit [CharP K 2] in
-theorem t2q_regular (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    (polarBilin (minusTailForm K b c)).Nondegenerate :=
-  nondegenerate_minusTailForm hirr
-
-omit [Finite K] [CharP K 2] in
-theorem t2q_finrank : Module.finrank K (Fin 2 → K) = 2 := finrank_fin_two_fun
 
 instance t2G_finite (K : Type) [Field K] [Finite K] (b c : K) : Finite ↥(T2G K b c) := by
   have : Fintype K := Fintype.ofFinite K
@@ -1325,10 +1313,10 @@ theorem T2H_line (K : Type) [Field K] [Finite K] [CharP K 2] (b c : K)
   dsimp only
   intro Tstar hTnorm hT2 hST Pstar hmin
   have hSylS : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup ↥(T2H K b c)) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hSylStd : CFSG.QuasithinUnique.IsSylowTwoOf
       (T2SH K b c hirr : Subgroup ↥(T2H K b c)) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow _
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow _
   obtain ⟨h, -, hconj⟩ :=
     CFSG.QuasithinUnique.IsSylowTwoOf.exists_conj hSylStd hSylS
   let SH : Subgroup (MulAut (Multiplicative (T2V K))) :=
@@ -1346,7 +1334,7 @@ theorem T2H_line (K : Type) [Field K] [Finite K] [CharP K 2] (b c : K)
     rw [fixedPointSubgroup_sylow_map S, fixedPointSubgroup_eq_fixV]
   have hℓ : ℓ = (linFixV (tailUnipotent 2 (minusTailForm K b c))).map
       ((h : ↥(T2H K b c)) : MulAut (Multiplicative (T2V K))).toMonoidHom := by
-    rw [hfixV, hSH, fixV_map_conj, T2UH_map_subtype, fixV_map_linMulAut]
+    rw [hfixV, hSH, H13.fixV_conj627, T2UH_map_subtype, fixV_map_linMulAut]
   have hPℓ : Pℓ = (T2Pℓ0H K b c).map (MulAut.conj h).toMonoidHom := by
     have hstab := stabilizer_map_conj_subgroup (T2H K b c) h
       (linFixV (tailUnipotent 2 (minusTailForm K b c)))
@@ -1426,7 +1414,7 @@ theorem T2H_line (K : Type) [Field K] [Finite K] [CharP K 2] (b c : K)
         (MulAut.conj t).injective])
   have hℓ_t : ∀ t ∈ Tstar, ℓ.map t.toMonoidHom = ℓ := by
     intro t ht
-    rw [hfixV, ← fixV_map_conj SH t, hSH_normal t ht]
+    rw [hfixV, ← H13.fixV_conj627 SH t, hSH_normal t ht]
   have hPℓ_t : ∀ t ∈ Tstar,
       (Pℓ.map (T2H K b c).subtype).map (MulAut.conj t).toMonoidHom =
         Pℓ.map (T2H K b c).subtype := by

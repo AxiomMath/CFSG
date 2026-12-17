@@ -208,3 +208,11 @@ structure IIbData (A R T V₀ P : Subgroup G) (t z₀ a σ c₁ : G) : Prop wher
     IIbData A R T V₀ P t z₀ a σ c₁ → NativeSporadic.IsSporadic (rankTwoX A) .M12
 
 end CFSG.ComponentClassification.RankTwoAltFive
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoAltFive.IIbSyl
+
+public theorem c1_mem_P : c1 ∈ P := ⟨⟨Multiplicative.ofAdd (1, 0), Multiplicative.ofAdd (1, 0)⟩, rfl⟩
+
+end CFSG.ComponentClassification.RankTwoAltFive.IIbSyl

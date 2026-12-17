@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.FOC.OuterLayer
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityNoninnerDescent
 public import CFSG.RankThree.PartOne.S11c.Sec66TFamily
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,16 +13,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 open CFSG.RankThree.Chevalley CFSG.RankThree.PartOne
 open CFSG.RankThree.PartOne.Sec66T (innerAut fixSub fixSubEquiv)
 
-
-theorem fixSub_le_of_mem_zpowers {G : Type} [Group G] {α β : MulAut G}
-    (h : α ∈ Subgroup.zpowers β) : fixSub β ≤ fixSub α := by
-  intro x hx
-  have hs : β ∈ MulAction.stabilizer (MulAut G) x := by
-    rw [MulAction.mem_stabilizer_iff]
-    exact hx
-  have := Subgroup.zpowers_le.2 hs h
-  rw [MulAction.mem_stabilizer_iff] at this
-  exact this
 
 section D4
 
@@ -70,8 +61,8 @@ theorem outerComp_D4 {f p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf : 1 ≤ f) (
   set η : K ≃+* K := Θ β with hη
   have hηp : η ^ p = 1 := hηord ▸ pow_orderOf_eq_one η
   have hδp : δ ^ p = 1 := hδord ▸ pow_orderOf_eq_one δ
-  have hηδ : η ∈ Subgroup.zpowers δ := mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hδord hηp
-  have hδη : δ ∈ Subgroup.zpowers η := mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hηord hδp
+  have hηδ : η ∈ Subgroup.zpowers δ := mem_zpowers_of_pow_eq_one hp.pos hδord hηp
+  have hδη : δ ∈ Subgroup.zpowers η := mem_zpowers_of_pow_eq_one hp.pos hηord hδp
   have hact : ∀ {a b : K ≃+* K}, a ∈ Subgroup.zpowers b →
       fieldActor (t := TwistTag.D4) σ a ∈ Subgroup.zpowers (fieldActor (t := TwistTag.D4) σ b) := by
     intro a b hab
@@ -79,7 +70,7 @@ theorem outerComp_D4 {f p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf : 1 ≤ f) (
     exact ⟨k, (map_zpow (fieldActorHom (t := TwistTag.D4) σ) b k).symm⟩
   have hfix : fixSub (fieldActor (t := TwistTag.D4) σ η) =
       fixSub (fieldActor (t := TwistTag.D4) σ δ) :=
-    le_antisymm (fixSub_le_of_mem_zpowers (hact hδη)) (fixSub_le_of_mem_zpowers (hact hηδ))
+    le_antisymm (F106.fixSub_le_of_mem_zpowers' (hact hδη)) (F106.fixSub_le_of_mem_zpowers' (hact hηδ))
   have hcg : MulAut.congr (MulAut.conj h0) β = fieldActor σ η := hh0
   let e1 : ↥(fixSub β) ≃* ↥(fixSub (fieldActor (t := TwistTag.D4) σ η)) :=
     (fixSubEquiv (MulAut.conj h0) β).trans (MulEquiv.subgroupCongr (by rw [hcg]))

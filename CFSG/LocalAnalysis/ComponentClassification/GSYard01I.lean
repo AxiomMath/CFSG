@@ -152,24 +152,6 @@ section Alt
 open CFSG.Alternating.Multipliers.Spin Equiv Equiv.Perm
 open scoped commutatorElement
 
-private theorem altConjCentral {G : Type} [Group G] {a g : G} (ha : a ∈ center G) :
-    a * g * a⁻¹ = g := by
-  rw [← Subgroup.mem_center_iff.mp ha g]; group
-
-private theorem altCommutatorMulCentralLeft {G : Type} [Group G] {a u w : G}
-    (ha : a ∈ center G) : ⁅a * u, w⁆ = ⁅u, w⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * u * w * (a * u)⁻¹ * w⁻¹ = (a * (u * w * u⁻¹) * a⁻¹) * w⁻¹ := by group
-    _ = u * w * u⁻¹ * w⁻¹ := by rw [altConjCentral ha]
-
-private theorem altCommutatorMulCentralRight {G : Type} [Group G] {b u v : G}
-    (hb : b ∈ center G) : ⁅u, b * v⁆ = ⁅u, v⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc u * (b * v) * u⁻¹ * (b * v)⁻¹ = (u * b) * v * u⁻¹ * v⁻¹ * b⁻¹ := by group
-    _ = (b * u) * v * u⁻¹ * v⁻¹ * b⁻¹ := by rw [Subgroup.mem_center_iff.mp hb u]
-    _ = b * (u * v * u⁻¹ * v⁻¹) * b⁻¹ := by group
-    _ = u * v * u⁻¹ * v⁻¹ := altConjCentral hb
-
 private theorem altCommE {m : ℕ} (hm : 6 ≤ m) {p q s t : Fin (m + 2)} (hpq : p ≠ q) (hps : p ≠ s)
     (hpt : p ≠ t) (hqs : q ≠ s) (hqt : q ≠ t) (hst : s ≠ t) (e₁ e₂ : E (m + 2))
     (h₁ : permH (n := m + 2) (e₁ : H (m + 2)) = swap p q * swap s t)
@@ -200,7 +182,7 @@ private theorem altCommE {m : ℕ} (hm : 6 ≤ m) {p q s t : Fin (m + 2)} (hpq :
   have hd₂' : d₂ = k₂ * (e₂ : H (m + 2)) := by
     rw [← Subgroup.mem_center_iff.mp hc₂ (e₂ : H (m + 2)), hk₂def]; group
   have key : ⁅d₁, d₂⁆ = ⁅(e₁ : H (m + 2)), (e₂ : H (m + 2))⁆ := by
-    rw [hd₁', hd₂', altCommutatorMulCentralLeft hc₁, altCommutatorMulCentralRight hc₂]
+    rw [hd₁', hd₂', commutatorElement_central_left hc₁, commutatorElement_central_right hc₂]
   have hval : ((⁅d₁, d₂⁆ : H (m + 2)) : monomial (m + 2)) = negOne := by
     have h := commutator_dd hpq hps hpt hqs hqt hst
     rw [← hd₁, ← hd₂] at h
@@ -290,7 +272,7 @@ theorem centralSquareFour_of_quasisimple_catalogue
     {Q : Type} [Group Q] [Finite Q] (hQ : IsQuasisimple Q) (hO : pPrimeCore 2 Q = ⊥)
     (hcat : Blueprint.Catalog (Q ⧸ center Q)) (hr : 3 ≤ CFSG.pRank 2 Q) (hz : center Q ≠ ⊥)
     (hZ : ∀ Z : Subgroup Q, Z ≤ center Q → ¬ IsKleinFour Z) : CentralSquareFour Q := by
-  have h2 : IsPGroup 2 (center Q) := center_isPGroup_two_of_pPrimeCore_eq_bot hO
+  have h2 : IsPGroup 2 (center Q) := OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
   by_cases hS : ∃ S : Sylow 2 Q, ∀ A : Subgroup Q, (S : Subgroup Q) ≤ normalizer (A : Set Q) →
       (∀ a ∈ A, a * a = 1) → Nat.card A < 8
   · obtain ⟨S, hS8⟩ := hS

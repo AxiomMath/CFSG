@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFBlockLift
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFBaumannSetup
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Pair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,38 +17,6 @@ namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open CFSG.AGLEmbedding
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_twoResidual_of_odd {H : Subgroup G} {x : G} (hx : x ∈ H) (hodd : Odd (orderOf x)) :
-    x ∈ twoResidual H := by
-  unfold twoResidual
-  rw [Subgroup.mem_iInf]
-  intro N
-  rw [Subgroup.mem_iInf]
-  rintro ⟨hNH, hHN, hq⟩
-  obtain ⟨k, hk⟩ := hq x hx
-  have hcop : Nat.Coprime (2 ^ k) (orderOf x) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-  by_cases h1 : orderOf x = 1
-  · rw [orderOf_eq_one_iff.mp h1]; exact N.one_mem
-  have hlt : 1 < orderOf x := by
-    have := orderOf_pos x; omega
-  obtain ⟨j, hj⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hlt
-  have e : x ^ (2 ^ k * j) = x := by rw [← pow_mod_orderOf, hj.2, pow_one]
-  have : x = (x ^ 2 ^ k) ^ j := by rw [← pow_mul, e]
-  rw [this]
-  exact N.pow_mem hk j
-
-theorem exists_pow_two_odd (h : G) : ∃ a : ℕ, Odd (orderOf (h ^ 2 ^ a)) := by
-  set a := (orderOf h).factorization 2 with ha
-  refine ⟨a, ?_⟩
-  have hmodd : Odd (orderOf h / 2 ^ a) := by
-    have : ¬ 2 ∣ orderOf h / 2 ^ a := Nat.not_dvd_ordCompl Nat.prime_two (orderOf_pos h).ne'
-    exact Nat.odd_iff.mpr (by omega)
-  have : orderOf (h ^ 2 ^ a) = orderOf h / 2 ^ a := by
-    rw [orderOf_pow' _ (by positivity)]
-    have hg : Nat.gcd (orderOf h) (2 ^ a) = 2 ^ a := Nat.gcd_eq_right (Nat.ordProj_dvd _ _)
-    rw [hg]
-  rw [this]; exact hmodd
 
 omit [Finite G] in
 theorem not_isLin2Type_of_solvable {Y : Subgroup G} (hY : Group.IsSolvable ↥Y) {n : ℕ} (hn : 1 < n) :
@@ -149,10 +119,10 @@ theorem FFCtx.not_twoResidual_le_centralizer :
   obtain ⟨ℓ, hℓ⟩ := exists_prime_orderOf_dvd_card' (G := ↥L) 3 h3
   have hℓL : (ℓ : MulAut (IntMod V hU)) ∈ autI hU H₀ := hLB ▸ le_sup_left (a := L) ℓ.2
   obtain ⟨g, hg, hgℓ⟩ := (mem_autI hU).1 hℓL
-  obtain ⟨a, ha⟩ := exists_pow_two_odd (g : G)
+  obtain ⟨a, ha⟩ := exists_odd_pow (g : G)
   intro hY
   have hyH : (g : G) ^ 2 ^ a ∈ H₀ := pow_mem hg _
-  have hyY := mem_twoResidual_of_odd hyH ha
+  have hyY := GN.mem_O2_of_odd hyH ha
   have hyC := hY hyY
   have hgn : g ^ 2 ^ a = ⟨(g : G) ^ 2 ^ a, by simpa using pow_mem g.2 (2 ^ a)⟩ := by
     apply Subtype.ext; simp
@@ -192,7 +162,7 @@ theorem FFCtx.blockLift (hsolv : Group.IsSolvable ↥H₀)
   set C' := Subgroup.centralizer (V : Set G) ⊓ M with hC'
   set S := Y ⊔ C' with hS
   have hCM : M ≤ Subgroup.normalizer (C' : Set G) := fun m hm =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨le_normalizer_centralizer hMN hm,
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨le_normalizer_centralizer_of hMN hm,
       Subgroup.le_normalizer hm⟩
   have hYK : Y ≤ K := ctx.twoResidual_le_preAutM hL hH₀M hLB
   have hCK : C' ≤ K := centralizer_inf_le_preAutM hU hMN L

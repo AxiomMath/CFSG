@@ -2,6 +2,9 @@ module
 
 public import CFSG.Milestones.ASVolI.A3L3.Core
 public import CFSG.Milestones.ASVolI.A3L3.Pull
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -246,7 +249,7 @@ theorem burnsideA315y_finish {G P : Type} [Group G] [Group P] [Finite P] {L T B 
   have hB'perm : ((B.map α : Subgroup (MulAut P)) : Set (MulAut P)) * (M.S : Set (MulAut P)) =
       (M.S : Set (MulAut P)) * ((B.map α : Subgroup (MulAut P)) : Set (MulAut P)) := by
     rw [← hTS]
-    exact burnsideA315x_map_permute α (burnsideA315y_perm_inf h.sylow.2.1 h.odd h.perm)
+    exact GroupTheory.map_permutes_map α (burnsideA315y_perm_inf h.sylow.2.1 h.odd h.perm)
   rcases M.dichotomy hfit hB'c hB'ab hB'odd hB'3 hB'perm with hz | hE'
   · right
     obtain ⟨U, hU, hUD⟩ := hU

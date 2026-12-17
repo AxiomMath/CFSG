@@ -42,7 +42,7 @@ private theorem CFSG.section11_conjBy_le_centralizer_self
       simp [MulAut.conj_apply]
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+public theorem CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
     {H R : Subgroup G} (hRnorm : R ≤ Subgroup.normalizer (H : Set G))
     (hinf : H ⊓ R = ⊥) :
     (H.subgroupOf (R ⊔ H)).IsComplement' (R.subgroupOf (R ⊔ H)) := by
@@ -101,7 +101,7 @@ public theorem CFSG.section11_obtain_g_and_A_le_Mg
     hA_conj_inv_le_Pamb.trans hPamb_le_M
   have hA_le_Mg : A ≤ M.conjBy g := by
     simpa using
-      (section11_le_conjBy_inv_of_conjBy_le
+      (CFSG.section9_c93_le_conjBy_inv_of_conjBy_le
         (G := G) (H := A) (K := M) (g := g⁻¹) hA_conj_inv_le_M)
   exact ⟨g, hgN, hgM, hA_le_Mg⟩
 
@@ -149,7 +149,7 @@ public theorem CFSG.theorem_11_3
   have hsolvS : Group.IsSolvable S :=
     section11_solvable_of_le_maximal h11.maximal hS_le_M
   have hoddS : Odd (Nat.card S) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card S)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card S)
   have hKsub_normal : (K.subgroupOf S).Normal := by
     simpa [S] using
       (Subgroup.normal_subgroupOf_sup_of_le_normalizer (H := R) (N := K) hR_norm_K)

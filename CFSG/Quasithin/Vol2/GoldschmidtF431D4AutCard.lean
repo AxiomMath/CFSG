@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Model
 public import CFSG.LargeExtraspecial.S63CD4Iso
 public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -11,35 +14,6 @@ namespace CFSG.Quasithin.D4Hex
 
 open CFSG.LargeExtraspecial.S63 CFSG.Quasithin CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CFSG.Quasithin.RankTwoAmalgam
-
-theorem mulAut_conj_injective_of_center_bot {X : Type*} [Group X] (h : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have := congrArg (fun a : MulAut X => a x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = g * x * g⁻¹ * g := by rw [this]
-      _ = g * x := by group
-  rw [h] at hc
-  exact Subgroup.mem_bot.1 hc
-
-theorem mulAut_conj_injective_of_equiv {Y X : Type*} [Group Y] [Group X] (e : Y ≃* X)
-    (h : Function.Injective (MulAut.conj : X →* MulAut X)) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hcentral : ∀ c : X, e g * c * (e g)⁻¹ = c := by
-    intro c
-    obtain ⟨y, rfl⟩ := e.surjective c
-    have := congrArg (fun a : MulAut Y => e (a y)) hg
-    simpa [MulAut.conj_apply, map_mul, map_inv] using this
-  have h1 : (MulAut.conj : X →* MulAut X) (e g) = 1 := by
-    ext c
-    simpa [MulAut.conj_apply] using hcentral c
-  exact e.injective (by rw [h (h1.trans (map_one _).symm), map_one])
 
 theorem conj_range_index_three {Y : Type} [Group Y] [Finite Y]
     (hcard : Nat.card (MulAut Y) = 3 * Nat.card Y)
@@ -86,7 +60,7 @@ theorem card_mulAut_of_lieModel_d4 (X : Type) [Group X] (h : IsLieOverTwo .trial
     obtain ⟨-, -, ⟨Θ, -, hΘsurj, hΘker, -⟩, -, hcardK, -, hcenter, ⟨E⟩⟩ :=
       even_triality_exact_automorphism_normal_form (le_refl 1) K hK σ hσ
     let eXC := e.trans E
-    have hinjC := mulAut_conj_injective_of_center_bot hcenter
+    have hinjC := conj_injective_of_center_bot hcenter
     have hcardC : Nat.card (MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) =
         3 * Nat.card (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
       have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup Θ.ker
@@ -96,7 +70,7 @@ theorem card_mulAut_of_lieModel_d4 (X : Type) [Group X] (h : IsLieOverTwo .trial
         rw [hΘker]
         exact (Nat.card_congr (MonoidHom.ofInjective hinjC).toEquiv).symm
       rw [h1, h2, h3]
-    refine ⟨?_, mulAut_conj_injective_of_equiv eXC hinjC⟩
+    refine ⟨?_, conj_injective_of_mulEquiv eXC hinjC⟩
     rw [Nat.card_congr (MulAut.congr eXC).toEquiv, hcardC, Nat.card_congr eXC.toEquiv]
   · exact absurd hree (by decide)
   · exact absurd hsz (by decide)
@@ -113,7 +87,7 @@ theorem d4_card_aut : Nat.card (MulAut D) = 3 * Nat.card D ∧
     Function.Injective (MulAut.conj : D →* MulAut D) := by
   obtain ⟨e⟩ := nonempty_equiv_trialityGroup8 D' hD'
   obtain ⟨h1, h2⟩ := card_mulAut_of_lieModel_d4 D' hD'
-  refine ⟨?_, mulAut_conj_injective_of_equiv e.symm h2⟩
+  refine ⟨?_, conj_injective_of_mulEquiv e.symm h2⟩
   rw [← Nat.card_congr (MulAut.congr e).toEquiv, h1, Nat.card_congr e.toEquiv]
 
 include hD' in
@@ -122,7 +96,7 @@ theorem d4_card_aut_dvd : Nat.card (MulAut D) ∣ 3 * Nat.card D :=
 
 include hD' in
 theorem d4_conj_index : (MulAut.conj : D →* MulAut D).range.index = 3 := by
-  have : Finite D := Nat.finite_of_card_ne_zero (by rw [card_trialityGroup8]; norm_num)
+  have : Finite D := Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelD4.card8078]; norm_num)
   exact conj_range_index_three (d4_card_aut hD').1 (d4_card_aut hD').2
 
 include hD' in

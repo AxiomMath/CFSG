@@ -62,7 +62,7 @@ theorem exists_conj_eq_mul_forall_le_centralizer_plus_four_of_mem (hset : SeitzS
   have h₁₂ : (plusPair K 0).Orth (flipPair (plusPair K 1)) := plusPair_orth_flip (by decide)
   have h₁₃ : (plusPair K 0).Orth (plusPair K 2) := plusPair_orth (by decide)
   have h₂₃ : (flipPair (plusPair K 1)).Orth (plusPair K 2) :=
-    orth_flipPair_left (plusPair_orth (by decide))
+    orth_flipPair (plusPair_orth (by decide))
   obtain ⟨x, z, -, hxz, ⟨hzL, hzl⟩, ⟨hzx, hzl'⟩⟩ := hR5
   have hc : ∃ c, c * e ⟨z, hzL⟩ * c⁻¹ = plusZ K := isConj_iff.mp (isConj_of_isLongRoot hQ h₁₂
     h₁₃ h₂₃ hzl (isLongRoot_rootPairElt hQ h₁₂ h₁₃ h₂₃))

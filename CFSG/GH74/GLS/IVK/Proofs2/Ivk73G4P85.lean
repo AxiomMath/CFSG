@@ -122,7 +122,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf4X
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf5Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6C205
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6Orb
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf8Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C178
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C206
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LargeFrameExits
@@ -199,7 +198,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415K2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415K2U
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU4
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Props
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L32Props
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxClaimA11Q
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxClaimA9H
@@ -249,15 +247,11 @@ public import CFSG.LocalAnalysis.SteinbergCEOddResidualE6Graph
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Open.StandardDefs
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.H13.J4Core
 public import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
 public import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
@@ -272,7 +266,6 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Timmesfeld.Moufang.Three
 public import Certificates.Certificate16005
 public import Certificates.Certificate3044
@@ -284,7 +277,8 @@ public import Certificates.Certificate3134
 public import Certificates.Certificate3136
 public import Certificates.Certificate3137
 public import Certificates.Certificate3179
-public import Certificates.Certificate7233Base
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -358,7 +352,7 @@ theorem b_thm2_p85_of_B2_g4
       hnat ⟨hsocle.le, hsocle.normal, hsocle.simple, hsocle.centralizer_trivial⟩
       (imgM_mono hL.1) hKq hU2' hSyl hrk' hterm'
     have hstruct : P85Struct x y K T S M L :=
-      ⟨hsetup, hterm, hsocle, isElementaryAbelian_of_mulEquiv' eQ hel,
+      ⟨hsetup, hterm, hsocle, Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm eQ hel,
         (Nat.card_congr eQ.toEquiv).trans hcard⟩
     rcases hcase with ⟨h5, hs, hc⟩ | ⟨h5, hs, hc⟩ | ⟨hN, n, hn, hK, hL'⟩ | ⟨hl34, -⟩ | ⟨hl34, -⟩
     · exact hspor G x y K T S M L hstruct

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.F106.OddRadGen
 public import CFSG.RankThree.PartOne.KE.SuzukiFinal
 import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.RankThree.PartOne.F106.OddRadAt
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,18 +13,6 @@ namespace CFSG.RankThree.PartOne.F106
 open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Ree
   CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.SignalizerFunctorTheorem.NearModels.Suzuki (szFieldAut)
-
-theorem eqLocus_mulAut_conj {G : Type*} [Group G] (g : G) :
-    ((MulAut.conj g : MulAut G) : G →* G).eqLocus (MonoidHom.id G) = Subgroup.centralizer {g} := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  show (MulAut.conj g) x = x ↔ _
-  rw [MulAut.conj_apply]
-  constructor
-  · intro h
-    exact ((mul_inv_eq_iff_eq_mul.1 h).symm)
-  · intro h
-    rw [← h, mul_inv_cancel_right]
 
 theorem mulAut_congr_conj {G : Type*} [Group G] (h : G) (β : MulAut G) :
     MulAut.congr (MulAut.conj h) β = MulAut.conj h * β * (MulAut.conj h)⁻¹ := by

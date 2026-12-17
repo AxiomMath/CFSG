@@ -9,6 +9,7 @@ public import CFSG.RankThree.CentralCover.SteinbergBNCommutingSL2CrossPrime
 public import CFSG.RankThree.CentralCover.SteinbergBNF4SplitTorus
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -68,7 +69,7 @@ theorem ordinary_higher_exceptional_small_field {X : Type} [Group X] [Finite X]
     (ℓ ≠ 2 → ℓ ^ f = 3) ∧ (τ = .F4 → ℓ = 2 → ℓ ^ f = 2) := by
   obtain ⟨K, _, _, hK, φ, hφ, hker⟩ := exists_surj_adjointGroup_of_model hm
   have : Fintype K := Fintype.ofFinite K
-  have hcharK : ringChar K = ℓ := ringChar_eq_of_card hℓ hf hK
+  have hcharK : ringChar K = ℓ := ComponentClassification.CatLeafProof.ringChar_eq_of_card hℓ hf hK
   have hKcard : Fintype.card K = ℓ ^ f := by rw [Fintype.card_eq_nat_card, hK]
   refine ⟨fun hℓ2 => ?_, fun hτF hℓ2 => ?_⟩
   · by_contra h3
@@ -101,7 +102,7 @@ theorem twisted_E6_odd_small_field {X : Type} [Group X] [Finite X]
   by_contra h3
   obtain ⟨K, _, _, hK, σ, hσ, φ, hφ, hker⟩ := exists_surj_graphFixedRootGroup_of_model hℓ hf hm
   have hchar : ringChar K ≠ 2 := by
-    rw [ringChar_eq_of_card hℓ (by omega : 1 ≤ f * 2) (by rw [hK, ← pow_mul])]
+    rw [ComponentClassification.CatLeafProof.ringChar_eq_of_card hℓ (by omega : 1 ≤ f * 2) (by rw [hK, ← pow_mul])]
     exact hℓ2
   obtain ⟨ι, hι, hcomm⟩ := twisted_E6_four_commuting_faithful_fixed_SL2 K hchar σ
   have : Fintype (RingHom.eqLocusField σ (RingHom.id K)) := Fintype.ofFinite _

@@ -67,7 +67,7 @@ theorem exists_odd_mem_centralizer (h3 : Case10_1_1Three T L I) (hc : fsuCVM T L
   · intro hC
     have hlkN : l ^ 2 ^ k ∈ Subgroup.normalizer (fsuUL T L I : Set G) :=
       (Subgroup.normalizer _).pow_mem hlN _
-    have h1 := (conjAct_eq_one_iff ⟨l ^ 2 ^ k, hlkN⟩).mpr hC
+    have h1 := (a6br_conjAct_eq_one_iff ⟨l ^ 2 ^ k, hlkN⟩).mpr hC
     have h2 : conjAct (fsuUL T L I) ⟨l ^ 2 ^ k, hlkN⟩ = D.rho (γ ^ 2 ^ k) := by
       have e : (⟨l ^ 2 ^ k, hlkN⟩ : Subgroup.normalizer (fsuUL T L I : Set G)) =
           ⟨l, hlN⟩ ^ 2 ^ k := Subtype.ext (by simp)
@@ -89,17 +89,6 @@ theorem conjugate_le_centralizer_V1 (h : Hyp10 G T L I) {t : G} (ht : t ∈ T)
   obtain ⟨_, -, -, hall, -⟩ := h.three
   exact Subgroup.le_centralizer_iff.mp (hall t ht htn).2.2
 
-theorem V2_le_centralizer_L (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
-    (h : Hyp10 G T L I) {t : G} (ht : t ∈ T) (htn : t ∉ Subgroup.normalizer (L : Set G)) :
-    ⁅fsuVM T L I, CFSG.conjugate L t⁆ ≤ Subgroup.centralizer (L : Set G) := by
-  intro x hx
-  have hx' : x ∈ CFSG.conjugate ⁅fsuVM T L I, L⁆ t := by
-    rw [SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht)]
-    exact hx
-  rw [SecA.mem_conjugate_iff] at hx'
-  obtain ⟨_, -, -, hall, -⟩ := h.three
-  exact mem_centralizer_L_of_conj h37 h38 h ht htn ((hall t ht htn).2.2 hx')
-
 theorem pCoreOf_XzT_le_T1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h : Hyp10 G T L I) (h3 : Case10_1_1Three T L I) (hc : fsuCVM T L I = ⊥) {t v₁ v₂ : G}
     (hd : IsData10_2_11 T L I t v₁ v₂) : pCoreOf 2 (Xz T L (v₁ * v₂) ⊔ T) ≤ T1 T L := by
@@ -112,7 +101,7 @@ theorem pCoreOf_XzT_le_T1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
   obtain ⟨ht, htn, hv1, hv11, hv2, -⟩ := hd
   obtain ⟨l, hlL, hlo, hlv, hlC⟩ := exists_odd_mem_centralizer h3 hc hv1.1 hv11
   have hlv2 : l * v₂ = v₂ * l :=
-    (Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hv2.1)) l hlL
+    (Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hv2.1)) l hlL
   have hlz : l ∈ Subgroup.centralizer ({v₁ * v₂} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hlv1 : l * v₁ = v₁ * l := by
@@ -136,7 +125,7 @@ theorem pCoreOf_XzT_le_T1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
       rwa [inv_inv] at this
     have hconj := SecA.conjugate_eq_of_not_mem h37 h38 h ht htn (T.inv_mem hsT) hsn'
     refine conjugate_le_centralizer_V1 h ht htn ?_
-    rw [← hconj, SecA.mem_conjugate_iff]
+    rw [← hconj, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using L.inv_mem hlL
   have hlN : l ∈ Subgroup.normalizer (fsuUL T L I : Set G) := L_le_normalizer_V1 hlL
   have hslN : s * l⁻¹ * s⁻¹ ∈ Subgroup.normalizer (fsuUL T L I : Set G) :=
@@ -149,7 +138,7 @@ theorem pCoreOf_XzT_le_T1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
       conjAct (fsuUL T L I) ⟨l * s * l⁻¹ * s⁻¹, hyN⟩ := by
     have e : (⟨l * s * l⁻¹ * s⁻¹, hyN⟩ : Subgroup.normalizer (fsuUL T L I : Set G)) =
         ⟨l, hlN⟩ * ⟨s * l⁻¹ * s⁻¹, hslN⟩ := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
-    rw [e, map_mul, (conjAct_eq_one_iff ⟨_, hslN⟩).mpr hsl, mul_one]
+    rw [e, map_mul, (a6br_conjAct_eq_one_iff ⟨_, hslN⟩).mpr hsl, mul_one]
   have hy2 : ∃ k : ℕ, (l * s * l⁻¹ * s⁻¹) ^ 2 ^ k = 1 := by
     obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _ ⟨_, hy⟩
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩

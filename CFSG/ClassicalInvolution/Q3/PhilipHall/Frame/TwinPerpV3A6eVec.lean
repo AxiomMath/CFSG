@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6eComb
 public import CFSG.ClassicalInvolution.Q3.TL3T32
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -22,13 +23,10 @@ theorem ind_univ (z : Fin 8) : ind Finset.univ z = 1 := by
 theorem ind_empty (z : Fin 8) : ind (∅ : Finset (Fin 8)) z = 0 := by
   simp [ind]
 
-theorem ofVec_mul' (v w : Fin 8 → ZMod 2) : ofVec v * ofVec w = ofVec (v + w) :=
-  Wr.ext (funext fun _ => rfl) rfl
-
 theorem ofVec_mul_self (v : Fin 8 → ZMod 2) : ofVec v * ofVec v = 1 := by
   rw [ofVec_mul']
   refine Wr.ext (funext fun z => ?_) rfl
-  exact zmod_two_add_self (v z)
+  exact zmod2_add_self (v z)
 
 @[expose] def vq (S : Finset (Fin 8)) : AEQ 8 := mkQ 8 (ofVec (ind S))
 
@@ -103,7 +101,7 @@ theorem conj_vq (g : AEQ 8) (S : Finset (Fin 8)) :
   have e : (QuotientGroup.mk a : AEQ 8) = mkQ 8 a := rfl
   rw [e]
   unfold vq
-  rw [← map_inv, ← map_mul, ← map_mul, conj_ofVec]
+  rw [← map_inv, ← map_mul, ← map_mul, TwinThinPf10.conj_ofVec]
   congr 2
   funext z
   show ind S (a.perm.symm z) = ind (S.map (permQ 8 (mkQ 8 a)).toEmbedding) z
@@ -123,7 +121,7 @@ theorem vq_mem_aeBar8 {S : Finset (Fin 8)} (hS : Even S.card) : vq S ∈ aeBar8 
     obtain ⟨m, hm⟩ := hS
     rw [hm]
     push_cast
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   · show Equiv.Perm.sign (1 : Equiv.Perm (Fin 8)) = 1
     exact Equiv.Perm.sign_one
 

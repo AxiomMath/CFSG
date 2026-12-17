@@ -33,12 +33,6 @@ end Norm
 
 namespace FzbCoding
 
-private theorem range_map_getElem! (f : ℕ → ℕ) {n i : ℕ} (hi : i < n) :
-    ((Array.range n).map f)[i]! = f i := by
-  have hsize : i < ((Array.range n).map f).size := by
-    simpa [Array.size_map, Array.size_range] using hi
-  rw [getElem!_pos ((Array.range n).map f) i hsize, Array.getElem_map, Array.getElem_range]
-
 private theorem gensU_lt {i : ℕ} (hi : i < 4) : gensU[i]! < 64 := by
   interval_cases i <;> decide
 

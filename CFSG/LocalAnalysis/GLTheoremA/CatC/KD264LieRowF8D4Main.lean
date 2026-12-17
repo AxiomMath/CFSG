@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8D4Adj
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8D4Orbit
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8D4Desc
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8ClsOm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -55,7 +59,7 @@ theorem d4_inner_part {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ 3)
     have hEfix : E₀.map ι ≤ fixSubgroup a := by
       rintro _ ⟨v, -, rfl⟩
       exact mem_fixSubgroup.2 (hιfix v)
-    have hEab : IsElemAbelian 3 (E₀.map ι) := isElemAbelian_map_gen ι hE₀
+    have hEab : IsElemAbelian 3 (E₀.map ι) := StandardType.ExcFrames.isElemAbelian_map_frame ι hE₀
     have h1 := hout a haA hnin _ hEfix hEab
     have h2 : 4 ≤ CFSG.Open.pRank 3 (E₀.map ι) := by
       apply four_le_pRank_of_card hEab
@@ -78,7 +82,7 @@ theorem d4_inner_part {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ 3)
   have hEbab : IsElemAbelian 3 Eb :=
     om_isElemAbelian_of_map_injective _ hconjinj (by
       rw [hEbmap]
-      exact om_isElemAbelian_of_le hA₀le hAab)
+      exact GorensteinLyons.isElemAbelian_of_le_elem hA₀le hAab)
   refine ⟨Eb, hEbab, ?_, ?_⟩
   · rw [hEbcard]
     have : 3 ^ 4 ≤ 3 * Nat.card A₀ := by rw [← hcard]; exact hA₀card
@@ -86,7 +90,7 @@ theorem d4_inner_part {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ 3)
   · intro c hc x hx
     have hcomm : Commute c (MulAut.conj x) := kd264F8_commute hAab hc (hA₀le hx)
     have h1 : MulAut.conj (c x) = MulAut.conj x := by
-      rw [← mulAut_conj_conj, hcomm.eq]
+      rw [← Fischer.mul_conj_mul_inv, hcomm.eq]
       group
     exact hconjinj h1
 
@@ -135,7 +139,7 @@ theorem d4_adjoint_part {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ 3
       apply Φ.injective
       rw [h1, MulEquiv.apply_symm_apply]
     have hEabP : IsElemAbelian 3 (E.map (Φ.symm : adjointGroup Tag.D4 K →*
-        matrixProjectiveDerived (coordinateQuadPlus 4 K))) := isElemAbelian_map_gen _ hEab
+        matrixProjectiveDerived (coordinateQuadPlus 4 K))) := StandardType.ExcFrames.isElemAbelian_map_frame _ hEab
     have h1 := hout bP hbPA hbPnin _ hfixP hEabP
     have h2 : 4 ≤ CFSG.Open.pRank 3 (E.map (Φ.symm : adjointGroup Tag.D4 K →*
         matrixProjectiveDerived (coordinateQuadPlus 4 K))) := by
@@ -151,11 +155,11 @@ theorem d4_adjoint_part {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ 3
       rw [mem_fixSubgroup]
       show Φ (bP (Φ.symm (Φ x))) = Φ x
       rw [MulEquiv.symm_apply_apply, hEbfix bP hbPA x hx]
-    have hECab : IsElemAbelian 3 EC := isElemAbelian_map_gen _ hEbab
+    have hECab : IsElemAbelian 3 EC := StandardType.ExcFrames.isElemAbelian_map_frame _ hEbab
     have hECcard : 3 ^ 3 ≤ Nat.card EC := by
       rw [Subgroup.card_map_of_injective Φ.injective]
       exact hEb27
-    obtain ⟨j, hj⟩ := X1Sp.Gen.card_eq_three_pow' hECab
+    obtain ⟨j, hj⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hECab
     have hj3 : 3 ≤ j := by
       rw [hj] at hECcard
       exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hECcard
@@ -169,7 +173,7 @@ theorem d4_adjoint_part {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ 3
     have hE27card : Nat.card E27 = 27 := by
       rw [Subgroup.card_map_of_injective EC.subtype_injective, hH]
       norm_num
-    have hE27ab : IsElemAbelian 3 E27 := om_isElemAbelian_of_le
+    have hE27ab : IsElemAbelian 3 E27 := GorensteinLyons.isElemAbelian_of_le_elem
       (show E27 ≤ EC from fun x hx => by obtain ⟨y, -, rfl⟩ := hx; exact y.2) hECab
     let Ef : Subgroup ↥(fixSubgroup bC) := E27.subgroupOf (fixSubgroup bC)
     have : Finite ↥(fixSubgroup bC) := inferInstance
@@ -221,17 +225,17 @@ theorem clsD4_model {S : Type} [Group S] [Finite S] (hM : StatedClassicalModel S
       4 2 3 hM' K hK (MulEquiv.refl _)
   obtain ⟨-, hnd, hT, -⟩ := coordinate_model_witness_plus hM K hK e
   have hcen := center_matrix_eq_bot (by norm_num : 0 < 2 * 4) hnd hT
-  have hconjinj := conj_injective' hcen
+  have hconjinj := conj_injective_of_center_bot hcen
   have hrank4 : 4 ≤ CFSG.Open.pRank 3 A := by
     let k : Subfield K := ⊥
     have hk2 : Nat.card k = 2 := Subfield.card_bot K 2
     obtain ⟨E₀, hE₀, hcard₀⟩ := bigElem_matrixProj_plus_four hk2
     have hinj := incl_injective k (coordinateQuadPlus_isExtension k 4) (by norm_num : 0 < 2 * 4)
     have hEab : IsElemAbelian 3 (E₀.map (incl k (coordinateQuadPlus_isExtension k 4))) :=
-      isElemAbelian_map_gen _ hE₀
+      StandardType.ExcFrames.isElemAbelian_map_frame _ hE₀
     have h1 : 4 ≤ CFSG.Open.pRank 3
         (⊤ : Subgroup (matrixProjectiveDerived (coordinateQuadPlus 4 K))) := by
-      obtain ⟨j, hj⟩ := X1Sp.Gen.card_eq_three_pow' hEab
+      obtain ⟨j, hj⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hEab
       have hcard : 3 ^ 4 ≤ 3 ^ j := by
         rw [← hj, Subgroup.card_map_of_injective hinj]
         exact hcard₀
@@ -246,7 +250,7 @@ theorem clsD4_model {S : Type} [Group S] [Finite S] (hM : StatedClassicalModel S
     (f := (MulAut.congr (coordinatePlusWitnessEquiv K e)).toMonoidHom)
     (MulAut.congr (coordinatePlusWitnessEquiv K e)).injective
   rw [hcardA] at hcardAP
-  obtain ⟨b, hbA, hbout⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b, hbA, hbout⟩ := not_le_iff_exists_mem_notMem.1 hnot
   exact d4_glue hK hg hconjinj _ hAab' hcardAP (hpAP ▸ h4) hout' _
     (Subgroup.mem_map_of_mem _ hbA)
     (fun h => hbout ((mem_innAutDerived_congr (coordinatePlusWitnessEquiv K e)).1 h))
@@ -261,7 +265,7 @@ theorem KD264F8ClsD4_holds : KD264F8ClsD4 := by
   obtain ⟨d1, hd1⟩ := d
   obtain ⟨q, rfl⟩ := hP
   have hq : q.card = 8 := hov
-  have hp2 := primePower_p_eq_two_of_card_eight q hq
+  have hp2 := caseU_prime_eq_two_of_card_eight q hq
   have hexp : q.exponent = 3 := by
     have h8 : q.card = 2 ^ 3 := by rw [hq]; norm_num
     rw [TauCeti.PrimePower.card_def, hp2] at h8

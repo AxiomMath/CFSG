@@ -7,6 +7,10 @@ public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaMixedBalance
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977StandardCyclic
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalAlmostSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -57,8 +61,8 @@ theorem map_inSubgroup_aschbacherSolvableCore_centralizer_le {H K : Type*} [Grou
     (inSubgroup (aschbacherSolvableCore p) (centralizer ({a} : Set H))).map φ ≤
       inSubgroup (aschbacherSolvableCore p) (centralizer ({φ a} : Set K)) := by
   have h := local_solvable_core_image_under_solvable_quotient hp φ hφ hN ha
-  rwa [MonoidHom.map_zpowers, ← SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-    ← SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at h
+  rwa [MonoidHom.map_zpowers, ← centralizer_singleton_eq_centralizer_zpowers,
+    ← centralizer_singleton_eq_centralizer_zpowers] at h
 
 theorem subgroupOf_inSubgroup_aschbacherSolvableCore_le [Finite G] {p : ℕ} (hp : p.Prime)
     (J : Subgroup G) {a : G} (ha : a ∈ J) :
@@ -85,7 +89,7 @@ theorem faithful_component_local_core_almost_simple_image [Finite G] {p : ℕ} (
       (Finkelstein1977.automizer L).comp (inclusion (sup_le (sup_le le_normalizer hSL) hEL))
     let B := π.range
     let Ebar : Subgroup B := (E.subgroupOf J).map π.rangeRestrict
-    let tbar : B := π.rangeRestrict ⟨t, mem_sup_right ht⟩
+    let tbar : B := π.rangeRestrict ⟨t, Subgroup.mem_sup_right ht⟩
     let W := ⁅S, E⁆ ⊔ thetaT p E
     let Wbar : Subgroup B :=
       ⁅inSubgroup (aschbacherSolvableCore p) (centralizer ({tbar} : Set B)), Ebar⁆ ⊔ thetaT p Ebar
@@ -107,7 +111,7 @@ theorem faithful_component_local_core_almost_simple_image [Finite G] {p : ℕ} (
   have : Group.IsPerfect L := hLq.1
   have : IsSimpleGroup (L ⧸ center L) := hLq.2.1
   have hEcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    SteinbergBY.mul_comm_of_isMulCommutative hx hy
+    suzPlane_mul_comm_of_mem hx hy
   have hθN : ∀ H : Subgroup G, H ≤ normalizer
       (inSubgroup (aschbacherSolvableCore p) H : Set G) := fun H =>
     le_normalizer.trans (SteinbergBY.normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore p H)
@@ -136,7 +140,7 @@ theorem faithful_component_local_core_almost_simple_image [Finite G] {p : ℕ} (
     Subtype.ext (hEcomm x x.2 y y.2)
   have hKsolv : Group.IsSolvable (J ⊓ centralizer (L : Set G) : Subgroup G) := by
     have h := isSolvable_inf_centralizer_of_sup (sup_le hSL hEL)
-      (isSolvable_sup_of_le_normalizer hES hSsolv hEsolv)
+      (PartTwo.Sec6.isSolvable_sup_of_le_normalizer hES hSsolv hEsolv)
     rwa [← sup_assoc] at h
   have hkerSolv : Group.IsSolvable π.ker := by
     rw [← hker] at hKsolv

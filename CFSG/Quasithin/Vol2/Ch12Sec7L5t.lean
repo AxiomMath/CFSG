@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4Statements
 public import CFSG.Quasithin.Vol2.Ch12Sec7Orb
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,22 +56,6 @@ theorem exists_involution_center {T N : Subgroup G} (hT : IsPGroup 2 T) (hNT : N
     rw [h0, orderOf_one] at h3
     norm_num at h3
 
-omit [Finite G] in
-theorem le_normalizer_inf_centralizer {T L : Subgroup G}
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
-    T ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun x hx w hw => ?_
-  refine Subgroup.mem_inf.mpr ⟨T.mul_mem (T.mul_mem hx hw.1) (T.inv_mem hx), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have hl' : x⁻¹ * l * x ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.mp (hTL (T.inv_mem hx)) l).mp hl
-    simpa using this
-  have hc := Subgroup.mem_centralizer_iff.mp hw.2 _ hl'
-  calc l * (x * w * x⁻¹) = x * ((x⁻¹ * l * x) * w) * x⁻¹ := by group
-    _ = x * (w * (x⁻¹ * l * x)) * x⁻¹ := by rw [hc]
-    _ = x * w * x⁻¹ * l := by group
-
 theorem exists_conj_le {H T S : Subgroup G} (hT : QuasithinUnique.IsSylowTwoOf T H)
     (hS : IsPGroup 2 S) (hSH : S ≤ H) : ∃ c ∈ H, ∀ s ∈ S, c * s * c⁻¹ ∈ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -107,7 +92,7 @@ theorem lemma12_7_12_of (h1222 : Stmt12_2_2) (h129 : Stmt12_2_9) (h1241 : Lemma1
   have hVab : IsElemAbelian 2 V := ⟨hcomm, fun x hx => S127.sq_eq_one_of_mem hy hx⟩
   by_contra hne
   obtain ⟨y, hyN, hyZ, hy2, hy1⟩ := exists_involution_center hT2 inf_le_left
-    (le_normalizer_inf_centralizer hy.normalizes) hne
+    (normalizer_inf_centralizer hy.normalizes) hne
   have hZ : quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥ := by
     intro hb
     have hmem : y ∈ quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G) :=

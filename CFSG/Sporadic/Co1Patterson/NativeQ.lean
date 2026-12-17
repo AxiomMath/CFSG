@@ -3,7 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Cen2A
 public import CFSG.LargeExtraspecial.S3Qa
 public import CFSG.LargeExtraspecial.BridgeNat
-public import Certificates.Certificate21140
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Co1B.C2044
+import Certificates.Kernel.Co1B.C21140
+public import CFSG.Sporadic.Co1Patterson.NativeQInputs
 
 public section
 
@@ -15,14 +18,6 @@ open scoped commutatorElement
 section Closure
 
 variable {G : Type*} [Group G] {s : Set G} {c : G}
-
-theorem mul_comm_of_mem_closure (hc : ∀ x ∈ s, x * c = c * x) {x : G} (hx : x ∈ closure s) :
-    x * c = c * x := by
-  have hle : closure s ≤ centralizer {c} := by
-    rw [closure_le]
-    intro y hy
-    exact mem_centralizer_singleton_iff.mpr (hc y hy)
-  exact mem_centralizer_singleton_iff.mp (hle hx)
 
 theorem mul_comm_of_mem_zpowers (hc : ∀ x ∈ s, x * c = c * x) {x n : G}
     (hx : x ∈ closure s) (hn : n ∈ zpowers c) : x * n = n * x := by
@@ -84,10 +79,6 @@ theorem sq_mem_zpowers_of_mem_closure (hc : ∀ x ∈ s, x * c = c * x)
 
 end Closure
 
-theorem twoAQ_extra_check :
-    Native.qExtraOK iotaARows twoAQRows = true :=
-  Certificates.certificate21140
-
 theorem twoAQ_extra_parts :
     (∀ q ∈ twoAQRows, Co1Schreier.Native.mul q q = Co1Schreier.Native.one ∨
       Co1Schreier.Native.mul q q = iotaARows) ∧
@@ -95,7 +86,7 @@ theorem twoAQ_extra_parts :
       Co1Schreier.Native.mul p q = Co1Schreier.Native.mul q p ∨
         Co1Schreier.Native.mul p q =
           Co1Schreier.Native.mul iotaARows (Co1Schreier.Native.mul q p) := by
-  have h := twoAQ_extra_check
+  have h := CertificateChecks.KernelCo1B.c21140
   simp only [Native.qExtraOK, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true,
     beq_iff_eq] at h
   exact h
@@ -104,12 +95,8 @@ theorem iotaQRows_mem {k : ℕ} (hk : k < 8) : iotaQRows k ∈ twoAQRows :=
   List.mem_map.2 ⟨k, List.mem_range.2 hk, rfl⟩
 
 theorem twoAQ_eq_closure : twoAQ = Subgroup.closure (twoAQg '' {l | l < 8}) := by
-  rw [← twoAQRows_length]
+  rw [← CertificateChecks.KernelCo1B.C2044.qRows_len]
   rfl
-
-theorem twoAQg_mem_twoAQ {k : ℕ} (hk : k < 8) : twoAQg k ∈ twoAQ := by
-  rw [twoAQ_eq_closure]
-  exact subset_closure ⟨k, hk, rfl⟩
 
 theorem twoAQg_sq_mem
     {k : ℕ} (hk : k < 8) :
@@ -145,7 +132,7 @@ theorem eq_one_or_eq_aG_of_mem_twoAQ
     {x : GL24} (hx : x ∈ twoAQ)
     (hc : ∀ y ∈ twoAQ, x * y = y * x) : x = 1 ∨ x = aG :=
   CFSG.ComponentClassification.RankTwoSporadic.Co1.eq_one_or_eq_aG_of_comm (twoAQ_le hx)
-    fun _ hk => hc _ (twoAQg_mem_twoAQ hk)
+    fun _ hk => hc _ (LocalAnalysis.UniquenessCase.UC22.F10.Co1K.twoAQg_mem hk)
 
 theorem mul_aG_comm_of_mem_twoAQ
     {y : GL24} (hy : y ∈ twoAQ) :
@@ -165,7 +152,7 @@ theorem twoAQ_extraspecial : CFSG.Open.timmesfeldIsExtraspecial (twoAQ : Subgrou
     exact twoAQg_sq_mem hk
   have hz : ∀ n ∈ zpowers aG, n = 1 ∨ n = aG := by
     intro n hn
-    have h := @CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self GL24 inferInstance aG n
+    have h := @SectionRank.mem_zpowers_iff_eq_or_of_sq GL24 inferInstance aG n
       aG_sq
     exact h.mp hn
   have hZ : ∀ x ∈ twoAQ, (∀ y ∈ twoAQ, x * y = y * x) ↔ x = 1 ∨ x = aG := by

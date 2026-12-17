@@ -14,12 +14,6 @@ open scoped commutatorElement
 
 variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F}
 
-private theorem h80_tv_unitary (hσ : ∀ c, σ (σ c) = c) {a b : Fin 6} (hb : b = partner a)
-    {c : F} (hc : σ c = c) :
-    conjTr σ (Matrix.transvection a b c) * hypGram F * Matrix.transvection a b c = hypGram F := by
-  subst hb
-  exact transvection_long_unitary hσ a hc
-
 theorem tInv1_unitary (hσ : ∀ c, σ (σ c) = c) :
     conjTr σ ((tInv1 F : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) * hypGram F *
       ((tInv1 F : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) = hypGram F := by
@@ -66,18 +60,6 @@ theorem adm1_cover (I : Set.powersetCard (Fin 6) 3) : ∃ a ∈ I.val, ∃ b, b 
   have key : ∀ J : Finset (Fin 6), J.card = 3 → ∃ a ∈ J, ∃ b, b ∉ J ∧ (a ≠ 1 ∧ b ≠ 0) := by
     decide
   exact key I.val (Set.powersetCard.mem_iff.mp I.property)
-
-private theorem h81_Nop_ub {a b : Fin 6} (hab : a ≠ b) (i j k i' j' k' : Fin 6)
-    (hij : i < j) (hjk : j < k) (hij' : i' < j') (hjk' : j' < k')
-    (hc : b ∈ ({i, j, k} : Finset (Fin 6))) (ha : a ∉ ({i, j, k} : Finset (Fin 6)))
-    (he : insert a (({i, j, k} : Finset (Fin 6)).erase b) = {i', j', k'}) :
-    Nop F a b hab (ub F i j k hij hjk) = ub F i' j' k' hij' hjk' := by
-  unfold ub
-  rw [Nop_cubeBasis]
-  split_ifs with h
-  · congr 1
-    exact Subtype.ext he
-  · exact (h ⟨hc, ha⟩).elim
 
 private theorem h81_mem_ker (j : Fin 14) : kerG1 F j ∈ LinearMap.ker (rho F (tInv1 F) - 1) := by
   rw [(ker_range_eq1 (K := F)).1]

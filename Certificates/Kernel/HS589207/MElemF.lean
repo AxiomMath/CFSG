@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.HS589207.M
 public import CFSG.Certificates.Kernel.DcHSOutKSound
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -16,7 +18,7 @@ open CFSG.KC.DcK CFSG.KC.DcHSOutK CFSG.KC.Enum CFSG.Quasithin.H13.LocDbl.HSLoc
 theorem rowEqF_spec {a b : Nat} {g : Nat → Nat} (h : rowEqF a b g = true) :
     (List.range 100).map (CFSG.KC.LQT.PW.imgW 14 a) =
       ((List.range 100).map (CFSG.KC.LQT.PW.imgW 14 b)).map g := by
-  rw [rowEqF, allN_eq', List.all_eq_true] at h
+  rw [rowEqF, KS.Raw.Orb.allN_eq, List.all_eq_true] at h
   rw [List.map_map]
   exact List.map_congr_left fun q hq => Nat.eq_of_beq_eq_true (h q hq)
 
@@ -60,18 +62,9 @@ theorem elemK_of_elemMF {G : Nat → Nat → Nat} {T : Nat → Nat} {k : Nat}
     rw [beq_iff_eq]
     exact (rowEqF_spec h2b).symm
 
-theorem allBlk_ofM {b : Nat} {f : Nat → Bool} : ∀ {len : Nat},
-    (∀ l < len, f (Nat.add b l) = true) → allBlk b f len = true
-  | 0, _ => rfl
-  | len + 1, h => by
-    have h2 : allBlk b f len = true := allBlk_ofM fun l hl => h l (Nat.lt_succ_of_lt hl)
-    have h' : Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) =
-        true := (CFSG.KS.bAnd_iff _ _).2 ⟨h len (Nat.lt_succ_self len), h2⟩
-    exact h'
-
 theorem allBlk_cat {b a c : Nat} {f : Nat → Bool} (h1 : allBlk b f a = true)
     (h2 : allBlk (b + a) f c = true) : allBlk b f (a + c) = true :=
-  allBlk_ofM fun l hl => by
+  KS.PackFld.allBlk_of fun l hl => by
     rcases Nat.lt_or_ge l a with hla | hla
     · exact CFSG.KS.allBlk_spec h1 l hla
     · have := CFSG.KS.allBlk_spec h2 (l - a) (by omega)

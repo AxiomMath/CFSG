@@ -11,48 +11,26 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173O
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.StandardType
 
-private theorem reflect_add
-    {τ : Tag} (i : Fin τ.rank) (x y : Fin τ.rank → ℤ) :
-    reflect τ i (x + y) = reflect τ i x + reflect τ i y := by
-  rw [← reflection_cartan, ← reflection_cartan, ← reflection_cartan, map_add]
-
-theorem exists_weyl_smul_single_of_cartan
-    {τ : Tag} {i j : Fin τ.rank}
-    (hij : τ.cartan i j = -1) (hji : τ.cartan j i = -1) :
-    ∃ w : WeylGroup τ, w • (Pi.single i 1 : Fin τ.rank → ℤ) = Pi.single j 1 := by
-  have hj : simple τ j • (Pi.single i 1 : Fin τ.rank → ℤ) =
-      Pi.single i 1 + Pi.single j 1 := by
-    rw [simple_smul, reflect_single, hji, neg_one_smul, sub_neg_eq_add]
-  refine ⟨simple τ i * simple τ j, ?_⟩
-  calc (simple τ i * simple τ j) • (Pi.single i 1 : Fin τ.rank → ℤ)
-      = simple τ i • (simple τ j • (Pi.single i 1 : Fin τ.rank → ℤ)) := mul_smul _ _ _
-    _ = simple τ i • (Pi.single i 1 + Pi.single j 1) := by rw [hj]
-    _ = reflect τ i (Pi.single i 1 + Pi.single j 1) := by rw [simple_smul]
-    _ = reflect τ i (Pi.single i 1) + reflect τ i (Pi.single j 1) := reflect_add i _ _
-    _ = Pi.single j 1 := by
-      rw [reflect_single, reflect_single, Tag.cartan_self, hij]
-      module
-
 private theorem simpleConj_E6
     (i : Fin Tag.E6.rank) :
     ∃ w : WeylGroup Tag.E6, w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) =
       Pi.single (⟨3, by decide⟩ : Fin Tag.E6.rank) 1 := by
   fin_cases i
-  · obtain ⟨w1, hw1⟩ := exists_weyl_smul_single_of_cartan (i := (⟨0, by decide⟩ : Fin Tag.E6.rank))
+  · obtain ⟨w1, hw1⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨0, by decide⟩ : Fin Tag.E6.rank))
       (j := ⟨2, by decide⟩) (by decide) (by decide)
-    obtain ⟨w2, hw2⟩ := exists_weyl_smul_single_of_cartan (i := (⟨2, by decide⟩ : Fin Tag.E6.rank))
+    obtain ⟨w2, hw2⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨2, by decide⟩ : Fin Tag.E6.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
     exact ⟨w2 * w1, by rw [mul_smul, hw1, hw2]⟩
-  · exact exists_weyl_smul_single_of_cartan (i := (⟨1, by decide⟩ : Fin Tag.E6.rank))
+  · exact GGFinModel.G5.g5_edge_conj (i := (⟨1, by decide⟩ : Fin Tag.E6.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
-  · exact exists_weyl_smul_single_of_cartan (i := (⟨2, by decide⟩ : Fin Tag.E6.rank))
+  · exact GGFinModel.G5.g5_edge_conj (i := (⟨2, by decide⟩ : Fin Tag.E6.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
   · exact ⟨1, one_smul _ _⟩
-  · exact exists_weyl_smul_single_of_cartan (i := (⟨4, by decide⟩ : Fin Tag.E6.rank))
+  · exact GGFinModel.G5.g5_edge_conj (i := (⟨4, by decide⟩ : Fin Tag.E6.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
-  · obtain ⟨w1, hw1⟩ := exists_weyl_smul_single_of_cartan (i := (⟨5, by decide⟩ : Fin Tag.E6.rank))
+  · obtain ⟨w1, hw1⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨5, by decide⟩ : Fin Tag.E6.rank))
       (j := ⟨4, by decide⟩) (by decide) (by decide)
-    obtain ⟨w2, hw2⟩ := exists_weyl_smul_single_of_cartan (i := (⟨4, by decide⟩ : Fin Tag.E6.rank))
+    obtain ⟨w2, hw2⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨4, by decide⟩ : Fin Tag.E6.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
     exact ⟨w2 * w1, by rw [mul_smul, hw1, hw2]⟩
 
@@ -61,28 +39,28 @@ private theorem simpleConj_E7
     ∃ w : WeylGroup Tag.E7, w • (Pi.single i 1 : Fin Tag.E7.rank → ℤ) =
       Pi.single (⟨3, by decide⟩ : Fin Tag.E7.rank) 1 := by
   fin_cases i
-  · obtain ⟨w1, hw1⟩ := exists_weyl_smul_single_of_cartan (i := (⟨0, by decide⟩ : Fin Tag.E7.rank))
+  · obtain ⟨w1, hw1⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨0, by decide⟩ : Fin Tag.E7.rank))
       (j := ⟨2, by decide⟩) (by decide) (by decide)
-    obtain ⟨w2, hw2⟩ := exists_weyl_smul_single_of_cartan (i := (⟨2, by decide⟩ : Fin Tag.E7.rank))
+    obtain ⟨w2, hw2⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨2, by decide⟩ : Fin Tag.E7.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
     exact ⟨w2 * w1, by rw [mul_smul, hw1, hw2]⟩
-  · exact exists_weyl_smul_single_of_cartan (i := (⟨1, by decide⟩ : Fin Tag.E7.rank))
+  · exact GGFinModel.G5.g5_edge_conj (i := (⟨1, by decide⟩ : Fin Tag.E7.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
-  · exact exists_weyl_smul_single_of_cartan (i := (⟨2, by decide⟩ : Fin Tag.E7.rank))
+  · exact GGFinModel.G5.g5_edge_conj (i := (⟨2, by decide⟩ : Fin Tag.E7.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
   · exact ⟨1, one_smul _ _⟩
-  · exact exists_weyl_smul_single_of_cartan (i := (⟨4, by decide⟩ : Fin Tag.E7.rank))
+  · exact GGFinModel.G5.g5_edge_conj (i := (⟨4, by decide⟩ : Fin Tag.E7.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
-  · obtain ⟨w1, hw1⟩ := exists_weyl_smul_single_of_cartan (i := (⟨5, by decide⟩ : Fin Tag.E7.rank))
+  · obtain ⟨w1, hw1⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨5, by decide⟩ : Fin Tag.E7.rank))
       (j := ⟨4, by decide⟩) (by decide) (by decide)
-    obtain ⟨w2, hw2⟩ := exists_weyl_smul_single_of_cartan (i := (⟨4, by decide⟩ : Fin Tag.E7.rank))
+    obtain ⟨w2, hw2⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨4, by decide⟩ : Fin Tag.E7.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
     exact ⟨w2 * w1, by rw [mul_smul, hw1, hw2]⟩
-  · obtain ⟨w1, hw1⟩ := exists_weyl_smul_single_of_cartan (i := (⟨6, by decide⟩ : Fin Tag.E7.rank))
+  · obtain ⟨w1, hw1⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨6, by decide⟩ : Fin Tag.E7.rank))
       (j := ⟨5, by decide⟩) (by decide) (by decide)
-    obtain ⟨w2, hw2⟩ := exists_weyl_smul_single_of_cartan (i := (⟨5, by decide⟩ : Fin Tag.E7.rank))
+    obtain ⟨w2, hw2⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨5, by decide⟩ : Fin Tag.E7.rank))
       (j := ⟨4, by decide⟩) (by decide) (by decide)
-    obtain ⟨w3, hw3⟩ := exists_weyl_smul_single_of_cartan (i := (⟨4, by decide⟩ : Fin Tag.E7.rank))
+    obtain ⟨w3, hw3⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨4, by decide⟩ : Fin Tag.E7.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
     exact ⟨w3 * (w2 * w1), by rw [mul_smul, mul_smul, hw1, hw2, hw3]⟩
 
@@ -91,37 +69,37 @@ private theorem simpleConj_E8
     ∃ w : WeylGroup Tag.E8, w • (Pi.single i 1 : Fin Tag.E8.rank → ℤ) =
       Pi.single (⟨3, by decide⟩ : Fin Tag.E8.rank) 1 := by
   fin_cases i
-  · obtain ⟨w1, hw1⟩ := exists_weyl_smul_single_of_cartan (i := (⟨0, by decide⟩ : Fin Tag.E8.rank))
+  · obtain ⟨w1, hw1⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨0, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨2, by decide⟩) (by decide) (by decide)
-    obtain ⟨w2, hw2⟩ := exists_weyl_smul_single_of_cartan (i := (⟨2, by decide⟩ : Fin Tag.E8.rank))
+    obtain ⟨w2, hw2⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨2, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
     exact ⟨w2 * w1, by rw [mul_smul, hw1, hw2]⟩
-  · exact exists_weyl_smul_single_of_cartan (i := (⟨1, by decide⟩ : Fin Tag.E8.rank))
+  · exact GGFinModel.G5.g5_edge_conj (i := (⟨1, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
-  · exact exists_weyl_smul_single_of_cartan (i := (⟨2, by decide⟩ : Fin Tag.E8.rank))
+  · exact GGFinModel.G5.g5_edge_conj (i := (⟨2, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
   · exact ⟨1, one_smul _ _⟩
-  · exact exists_weyl_smul_single_of_cartan (i := (⟨4, by decide⟩ : Fin Tag.E8.rank))
+  · exact GGFinModel.G5.g5_edge_conj (i := (⟨4, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
-  · obtain ⟨w1, hw1⟩ := exists_weyl_smul_single_of_cartan (i := (⟨5, by decide⟩ : Fin Tag.E8.rank))
+  · obtain ⟨w1, hw1⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨5, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨4, by decide⟩) (by decide) (by decide)
-    obtain ⟨w2, hw2⟩ := exists_weyl_smul_single_of_cartan (i := (⟨4, by decide⟩ : Fin Tag.E8.rank))
+    obtain ⟨w2, hw2⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨4, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
     exact ⟨w2 * w1, by rw [mul_smul, hw1, hw2]⟩
-  · obtain ⟨w1, hw1⟩ := exists_weyl_smul_single_of_cartan (i := (⟨6, by decide⟩ : Fin Tag.E8.rank))
+  · obtain ⟨w1, hw1⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨6, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨5, by decide⟩) (by decide) (by decide)
-    obtain ⟨w2, hw2⟩ := exists_weyl_smul_single_of_cartan (i := (⟨5, by decide⟩ : Fin Tag.E8.rank))
+    obtain ⟨w2, hw2⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨5, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨4, by decide⟩) (by decide) (by decide)
-    obtain ⟨w3, hw3⟩ := exists_weyl_smul_single_of_cartan (i := (⟨4, by decide⟩ : Fin Tag.E8.rank))
+    obtain ⟨w3, hw3⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨4, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
     exact ⟨w3 * (w2 * w1), by rw [mul_smul, mul_smul, hw1, hw2, hw3]⟩
-  · obtain ⟨w1, hw1⟩ := exists_weyl_smul_single_of_cartan (i := (⟨7, by decide⟩ : Fin Tag.E8.rank))
+  · obtain ⟨w1, hw1⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨7, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨6, by decide⟩) (by decide) (by decide)
-    obtain ⟨w2, hw2⟩ := exists_weyl_smul_single_of_cartan (i := (⟨6, by decide⟩ : Fin Tag.E8.rank))
+    obtain ⟨w2, hw2⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨6, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨5, by decide⟩) (by decide) (by decide)
-    obtain ⟨w3, hw3⟩ := exists_weyl_smul_single_of_cartan (i := (⟨5, by decide⟩ : Fin Tag.E8.rank))
+    obtain ⟨w3, hw3⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨5, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨4, by decide⟩) (by decide) (by decide)
-    obtain ⟨w4, hw4⟩ := exists_weyl_smul_single_of_cartan (i := (⟨4, by decide⟩ : Fin Tag.E8.rank))
+    obtain ⟨w4, hw4⟩ := GGFinModel.G5.g5_edge_conj (i := (⟨4, by decide⟩ : Fin Tag.E8.rank))
       (j := ⟨3, by decide⟩) (by decide) (by decide)
     exact ⟨w4 * (w3 * (w2 * w1)),
       by rw [mul_smul, mul_smul, mul_smul, hw1, hw2, hw3, hw4]⟩

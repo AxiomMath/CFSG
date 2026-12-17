@@ -27,29 +27,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.Assembly (IsElemAbelian)
 open Item185Proof
 
-private theorem isElemAbelian_of_ker_trivial {H K : Type} [Group H] [Group K] {p : ℕ}
-    (f : H →* K) {F : Subgroup H} (hF : ∀ x ∈ F, f x = 1 → x = 1)
-    (h : IsElemAbelian p (F.map f)) : IsElemAbelian p F := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · have hcomm : f a * f b = f b * f a :=
-      congrArg Subtype.val (h.1.is_comm.comm ⟨f a, Subgroup.mem_map_of_mem f a.2⟩
-        ⟨f b, Subgroup.mem_map_of_mem f b.2⟩)
-    have hmem : (a : H) * b * ((b : H) * a)⁻¹ ∈ F :=
-      F.mul_mem (F.mul_mem a.2 b.2) (F.inv_mem (F.mul_mem b.2 a.2))
-    have hker : f ((a : H) * b * ((b : H) * a)⁻¹) = 1 := by
-      simp only [map_mul, map_inv]
-      rw [hcomm, mul_inv_cancel]
-    exact Subtype.ext (mul_inv_eq_one.mp (hF _ hmem hker))
-  · have h1 : f x ^ p = 1 := h.2 (f x) (Subgroup.mem_map_of_mem f hx)
-    have h2 : f (x ^ p) = 1 := by rw [map_pow, h1]
-    exact hF _ (F.pow_mem hx p) h2
-
-private theorem isElemAbelian_of_le_elemAbelian {G : Type} [Group G] {p : ℕ} {E F : Subgroup G}
-    (hFE : F ≤ E) (hE : IsElemAbelian p E) : IsElemAbelian p F := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hE.2 x (hFE hx)⟩
-  have h1 := hE.1.is_comm.comm (⟨a, hFE a.2⟩ : E) ⟨b, hFE b.2⟩
-  exact Subtype.ext (congrArg (fun x : E => (x : G)) h1)
-
 private theorem exists_elemAbelian_lift {X : Type} [Group X] [Finite X] {N : Subgroup X}
     [N.Normal] (hN : IsPGroup 2 N) {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     {E : Subgroup (X ⧸ N)} (hE : IsElemAbelian p E) :
@@ -97,7 +74,7 @@ private theorem exists_elemAbelian_lift {X : Type} [Group X] [Finite X] {N : Sub
         Subgroup.mem_subgroupOf.mpr ((QuotientGroup.eq_one_iff (a : X)).mp hx1)
       have ha1 : a = 1 := Subgroup.disjoint_def.mp hA'.disjoint haN ha
       rw [ha1, map_one]
-    · refine isElemAbelian_of_le_elemAbelian ?_ hE
+    · refine LocalAnalysis.RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono ?_ hE
       rintro _ ⟨x, hx, rfl⟩
       exact hFE₀ hx
   · rw [Subgroup.card_map_of_injective E₀.subtype_injective, hcardA, hidx]
@@ -177,7 +154,7 @@ private theorem comm_oTwoP_of_planeQ8 {G : Type} [Group G] [Finite G] {A B T M :
   have hAM : A ≤ M := (Subgroup.le_normalizer (H := A)).trans hWM
   have hBM : B ≤ M := hBA.trans hAM
   have hTM : T ≤ M := hQ.le_normalizer.trans hWM
-  have hBe : IsElemAbelian 3 B := isElemAbelian_of_le_elemAbelian hBA hQ.isElemAbelian
+  have hBe : IsElemAbelian 3 B := LocalAnalysis.RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hBA hQ.isElemAbelian
   have hQO : CFSG.Open.pCoreOf 2 M ≤ (Sec4.oTwoP 3 ↥M).map M.subtype := by
     rintro z ⟨w, hw, rfl⟩
     refine Subgroup.mem_map.mpr ⟨w, ?_, rfl⟩
@@ -280,7 +257,7 @@ theorem item185_of
   have hBO := inf_oTwoP_eq_bot hC.planeQ8 hWM hnot
   have hcent := comm_oTwoP_of_planeQ8 hH.toSec18Std hC.planeQ8 hWM hAT hBO
   have hBe : IsElemAbelian 3 (A ⊓ inSubgroup perfectResidual H) :=
-    isElemAbelian_of_le_elemAbelian inf_le_left hC.planeQ8.isElemAbelian
+    LocalAnalysis.RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono inf_le_left hC.planeQ8.isElemAbelian
   have hB9 : Nat.card ↥(A ⊓ inSubgroup perfectResidual H) = 9 := hC.planeQ8.card_plane
   have hB3 : IsPGroup 3 ↥(A ⊓ inSubgroup perfectResidual H) := fun x =>
     ⟨1, Subtype.ext (by simpa using hBe.2 x x.2)⟩

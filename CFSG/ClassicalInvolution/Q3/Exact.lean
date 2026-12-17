@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Frame
 public import CFSG.ClassicalInvolution.Q3.Induction
 public import CFSG.ClassicalInvolution.Generic.Generation.DeltaClosureBasic
 public import CFSG.ClassicalInvolution.SmallCases.FrameRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -90,7 +92,7 @@ theorem exists_card_four_le_axisSub {E K : Subgroup G} (hE : ∀ x ∈ E, x * x 
     rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLE).toEquiv] at h1
     omega
   have hLsq : ∀ x ∈ L, x * x = 1 := fun x hx => hE x (hLE hx)
-  obtain ⟨m, hm⟩ := (isPGroup_two_of_mul_self_eq_one hLsq).exists_card_eq
+  obtain ⟨m, hm⟩ := (isPGroup_of_mul_self hLsq).exists_card_eq
   have h8L : 2 ^ 2 ∣ Nat.card L := by
     rw [hm]
     refine Nat.pow_dvd_pow 2 ?_

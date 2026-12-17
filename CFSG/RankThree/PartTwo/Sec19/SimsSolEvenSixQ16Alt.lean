@@ -27,11 +27,12 @@ import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 import CFSG.RankThree.PartTwo.Toolkit.M12Local
 import CFSG.RankThree.S4Free.SuzukiEight
 import Certificates.Certificate14953
-import Certificates.Certificate2246
 import Certificates.Certificate5133
 import Certificates.Certificate8166
 import Certificates.Certificate8169
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
 
 public section
 
@@ -322,7 +323,7 @@ theorem q16_false_alt (hR : Nat.card ↥(Rc X) ≤ 2) (hQ : Nat.card ↥(CFSG.Op
   have hOn : ∀ k ∈ H, ∀ o ∈ O, k * o * k⁻¹ ∈ O := fun k hk o ho => pCoreOf_normalized H hk ho
   have hOM : O ≤ M := hOT.trans (TOf_le_M M z)
   have hKz : H = Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) :=
-    centralizer_singleton_eq_zpowers z
+    y10xA_centralizer_singleton_eq z
   obtain ⟨hzO, hO32, hZO, hcommO⟩ := D.q16_lemma5 hR hQ hz hπz hOM hθO hQO
     (fun q hq o ho => hOn q (hQH hq) o ho)
     (fun y hy o ho => hOn y (by rw [hKz]; exact (Subgroup.mem_inf.1 hy).2) o ho)
@@ -332,13 +333,13 @@ theorem q16_false_alt (hR : Nat.card ↥(Rc X) ≤ 2) (hQ : Nat.card ↥(CFSG.Op
   have hOT' : O ≤ (T : Subgroup G) := hS0.trans hST
   have hC : ∀ t ∈ (T : Subgroup G), (∀ x ∈ O, t * x = x * t) → t ∈ O := by
     intro t ht htc
-    exact CFSG.RankThree.PartTwo.Sec15.inf_centralizer_le_pCoreOf_of_fitting
+    exact SolSeven.inf_centralizer_le_of_fitting
       (C.S.cent z hz hz1)
       (Subgroup.mem_inf.2 ⟨hTH ht, Subgroup.mem_centralizer_iff.2 fun x hx => (htc x hx).symm⟩)
   have hexp : ∀ t ∈ (T : Subgroup G), t ^ 4 ∈ O :=
     Q16Grp.pow_four_mem hOT' T.isPGroup (fun t ht x hx => hOn t (hTH ht) x hx) hzO hz1 hz2 hzT
       hZO hcommO hO32 hC
-  obtain ⟨q, hqQ, hqO⟩ := IsConcreteLE.not_le_iff_exists.1 hQO
+  obtain ⟨q, hqQ, hqO⟩ := not_le_iff_exists_mem_notMem.1 hQO
   have hqq : q * q = 1 := D.q16_mul_self_eq_one hR hQ hqQ
   have hcent : ∀ t ∈ (T : Subgroup G), t * q * t⁻¹ * q⁻¹ ∈ O → t ∈ C.q16S0 := by
     intro t ht htq

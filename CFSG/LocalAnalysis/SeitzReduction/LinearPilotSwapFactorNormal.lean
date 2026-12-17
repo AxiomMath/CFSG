@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUnique
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 import CFSG.RankThree.CentralLift.LinearScalarCover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -204,7 +207,7 @@ theorem exists_factorAut {L : Subgroup G} (hZL : center L = ⊥) {n : ℕ} {K : 
     rw [hτ, F4Pilot.coe_normalizerMonoidHom_mk_apply] at h4
     calc a * t = t * a * t⁻¹ * t := by rw [h4]
       _ = t * a := by group
-  · rw [← hfix, card_map_of_injective A.subtype_injective, hθ, card_fixedSubgroup_congr,
+  · rw [← hfix, card_map_of_injective A.subtype_injective, hθ, HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr,
       card_fixedSubgroup_eq_of_odd hτ2 hodd, ← map_inf _ _ _ A.subtype_injective,
       card_map_of_injective A.subtype_injective]
   · rw [← hcore, card_map_of_injective A.subtype_injective, hθ,
@@ -221,7 +224,7 @@ theorem exists_factorAut {L : Subgroup G} (hZL : center L = ⊥) {n : ℕ} {K : 
         _ = a * (x * b) * b⁻¹ * a⁻¹ := by rw [hbx]
         _ = a * x * a⁻¹ := by group
     refine ⟨ψ (QuotientGroup.mk' (center A) ⟨a, ha⟩), ?_⟩
-    rw [hθ, hτa, F4Pilot.centerQuotientAut_conj, mulAut_congr_conj]
+    rw [hθ, hτa, F4Pilot.centerQuotientAut_conj, congr_mulAutConj]
 
 end Factor
 
@@ -244,17 +247,6 @@ theorem mul_dvd_card_sup_of_commute {H₁ H₂ Z : Subgroup G}
     ring
   exact ⟨k * j, h⟩
 
-omit [Finite G] in
-theorem eq_one_or_eq_self_of_mem_zpowers {t x : G} (ht : orderOf t = 2) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 by norm_num, h, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 by norm_num, h, zpow_one]
-
 theorem card_dvd_card_mulAut_of_not_mem {L : Subgroup G}
     (hL : CFSG.Open.standardComponentIsStandard L) {n : ℕ} {K : Type*} [Field K]
     (e : L ≃* projectiveSL n K) {t : G} (ht : orderOf t = 2)
@@ -271,7 +263,7 @@ theorem card_dvd_card_mulAut_of_not_mem {L : Subgroup G}
     have h1 : (inclusion hDN x : normalizer (L : Set G)) ∈ (normalizerAut e).ker := hx
     rw [ker_normalizerAut, mem_subgroupOf, coe_inclusion] at h1
     have h2 : (x : G) ∈ zpowers t := hKt ▸ mem_inf.2 ⟨h1, hDt x.2⟩
-    rcases eq_one_or_eq_self_of_mem_zpowers ht h2 with h3 | h3
+    rcases eq_one_or_eq_of_mem_zpowers_two ht h2 with h3 | h3
     · rw [mem_bot]
       exact Subtype.ext h3
     · exact absurd (h3 ▸ x.2) htD

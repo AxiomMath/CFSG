@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Cfg
 public import CFSG.Adapters.StatedSLPerfect
 public import CFSG.Quasithin.MS93.S32Nat
 public import CFSG.Quasithin.Background.Asc81cTenFourA
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Quasithin.MS93.S32Nat
 
 public section
 
@@ -14,46 +16,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 open scoped Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-open Matrix in
-private theorem s16h_sl4_mulVec_e0_eq_of_ne_zero {K : Type} [Field K] {u : Fin 2 → K}
-    (hu : u ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) K,
-      (g : Matrix (Fin 2) (Fin 2) K).mulVec ![1, 0] = u := by
-  by_cases h0 : u 0 = 0
-  · have h1 : u 1 ≠ 0 := by
-      intro h1
-      exact hu (by ext i; fin_cases i <;> simp [h0, h1])
-    refine ⟨⟨!![u 0, -(u 1)⁻¹; u 1, 0], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h1]
-    · ext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![u 0, 0; u 1, (u 0)⁻¹], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h0]
-    · ext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-open Matrix in
-private theorem s16h_sl4_mulVec_eq_of_ne_zero {K : Type} [Field K] {u v : Fin 2 → K}
-    (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) K,
-      (g : Matrix (Fin 2) (Fin 2) K).mulVec u = v := by
-  obtain ⟨a, ha⟩ := s16h_sl4_mulVec_e0_eq_of_ne_zero hu
-  obtain ⟨b, hb⟩ := s16h_sl4_mulVec_e0_eq_of_ne_zero hv
-  refine ⟨b * a⁻¹, ?_⟩
-  have h1 : ((a⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K).mulVec u = ![1, 0] := by
-    rw [← ha, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul,
-      inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, h1, hb]
-
-private theorem s16h_sl4_isTransNZ_statedSL_two (K : Type) [Field K] :
-    CFSG.Quasithin.MS93.S32.IsTransNZ (CFSG.Open.StatedSL 2 K) := by
-  intro x y hx hy
-  obtain ⟨g, hg⟩ := s16h_sl4_mulVec_eq_of_ne_zero (K := K) hx hy
-  refine ⟨CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K g, ?_⟩
-  rw [CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe]
-  exact hg
 
 omit [Finite W] in
 theorem s16h_sl4_quotient_fixV_aux {L : Subgroup (MulAut W)}
@@ -89,7 +51,7 @@ theorem s16h_sl4_quotient_fixV_aux {L : Subgroup (MulAut W)}
       rw [hdcent a ha, mul_assoc, mul_inv_cancel, mul_one]
   have hdU : ∀ w ∈ U, d w ∈ U := by
     intro w hw
-    have hcomm := CFSG.Quasithin.Asc81c.commSub_map_conj (X := L) d
+    have hcomm := s15_Infra_commSub_top_map_conj (X := L) d
     have h1 : d w ∈ (commSub ⊤ L).map d.toMonoidHom := ⟨w, hw, rfl⟩
     rw [← hcomm, hmapL] at h1
     exact h1
@@ -112,7 +74,7 @@ theorem s16h_sl4_quotient_fixV_aux {L : Subgroup (MulAut W)}
   let : Field K := hKf
   let : Finite K := hKfin
   have htrans : CFSG.Quasithin.MS93.S32.IsTransNZ (CFSG.Open.StatedSL 2 K) :=
-    s16h_sl4_isTransNZ_statedSL_two K
+    s16h_isTransNZ_statedSL_two K
   have hirr : ∀ J : Subgroup W, (∀ x ∈ L, ∀ w ∈ J, x w ∈ J) → Z ≤ J → J ≤ U →
       J = Z ∨ J = U :=
     fun J hJ hZJ hJU => CFSG.Quasithin.MS93.S32.natReal_inv_eq htrans hπ hJ hZJ hJU

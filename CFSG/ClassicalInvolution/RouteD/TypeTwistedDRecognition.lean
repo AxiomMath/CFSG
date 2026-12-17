@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.TypeTwistedDModel
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedDWeak
 public import CFSG.ClassicalInvolution.RouteD.LocalTwin
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Universal.Spin
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 open CFSG.ClassicalInvolution.Models.TwistedPairs (TwistedB2BlockPair spinMinusModel)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (linearBlockStandardPair_subgroupOf
-  linearBlockStandardPair_le_sup iSup_subgroupOf_eq_top)
+  linearBlockStandardPair_le_sup)
 open scoped MatrixGroups
 
 section TwistedPair
@@ -89,7 +90,7 @@ theorem weakCT_spinMinus_subgroup {n : ℕ} (hadm : StatedLieAdmissible .POmegaM
   have hUle : ∀ k, U k ≤ Gs := fun k => le_iSup U k
   obtain ⟨Ψ', hsurj, hker, -, -, -, hblk⟩ :=
     CFSG.ClassicalInvolution.WeakCT.weakCT_spinMinus_of_pair hadm hp2 hF hq hirr (X := ↥Gs)
-    (fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_eq_top U)
+    (fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_self U)
     (fun i j hij x hx y hy => Subtype.ext (hcomm i j hij x.1 hx y.1 hy))
     (fun i j hij hj => by
       obtain ⟨W, hW⟩ := hpair i j hij hj

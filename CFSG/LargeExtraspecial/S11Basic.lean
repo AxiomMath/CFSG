@@ -153,7 +153,7 @@ theorem Hyp.V_le_Qa_of (hy : Hyp S g) {g' : G} (hQ : g' * S.z * g'⁻¹ ∈ S.QG
   rw [V_le_Qa_iff hQ hz]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨h, hth, rfl⟩
-  obtain ⟨y, hy1, rfl⟩ := (mem_Lbar S).mp ht
+  obtain ⟨y, hy1, rfl⟩ := (Setting.mem_Lbar_iff S).mp ht
   have hyQ : (y : G) ∉ S.QG := fun h' => ht1 ((S.ρ_eq_one_iff y).mpr h')
   have hbQ := conj_mem_QG' S h.2 hQ
   have hbz := conj_ne_z' S h.2 hz

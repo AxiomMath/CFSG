@@ -15,20 +15,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.E6 CFSG.Monster.B.Short CFSG.Mon
   CFSG.Monster.B.TwoA.Sp8
 open CFSG.Monster.B.Co2 (v0 wAct_mul wAct_inv_apply)
 
-private theorem mem_sphereFour_symm'
-    {v w : CVert} : w ∈ sphereFour v ↔ v ∈ sphereFour w := by
-  have hord : ∀ a b : CVert, LabelFour a b → LabelFour b a := by
-    intro a b h
-    have e : lblOrd b a = lblOrd a b := by
-      rw [lblOrd, lblOrd, ← MulEquiv.orderOf_eq (MulAut.conj (clabel a)) (clabel b * clabel a),
-        MulAut.conj_apply]
-      congr 1
-      group
-    rw [LabelFour, e]
-    exact h
-  exact ⟨fun h => ⟨SimpleGraph.dist_comm.trans h.1, hord v w h.2⟩,
-    fun h => ⟨SimpleGraph.dist_comm.trans h.1, hord w v h.2⟩⟩
-
 theorem exists_switch_lift
     {k : Jhat} (hτ : wAct v0 (jhatToKv0 k) Unitary.sigmaW = Unitary.tauW) :
     ∃ g : Jhat, jhatToKv0 g = Unitary.swG ∧ cvMul (cvOf (jhatS k)) (jhatS g) = cv0 := by
@@ -61,7 +47,7 @@ theorem exists_base_transv
   obtain ⟨g, k, hwg, hvg, hτ⟩ := exists_normalized_base hw
   have h4 : cvOf (jhatS k) ∈ sphereFour cv0 := by
     rw [← hwg, ← hvg]
-    exact sphereFour_cvMul (mem_sphereFour_symm'.1 hw) g
+    exact sphereFour_cvMul (mem_sphereFour_symm.1 hw) g
   obtain ⟨hk0', hk, -⟩ := cgraph_dist_eq_two_iff.1 h4.1
   have hadj₀ : cgraph.Adj cv0 (cvMul u g) := by
     rw [← hwg]
@@ -70,7 +56,7 @@ theorem exists_base_transv
     rw [← hvg]
     exact sphereDistThree_cvMul hu g
   obtain ⟨hP, R, hR, hsR⟩ := hT k (cvMul u g) h4 hτ
-    (hX.2 (cvOf (jhatS k)) cv0 (mem_sphereFour_symm'.1 h4) ⟨hadj₀, hd₀⟩)
+    (hX.2 (cvOf (jhatS k)) cv0 (mem_sphereFour_symm.1 h4) ⟨hadj₀, hd₀⟩)
   exact ⟨g, k, hvg, Ne.symm hk0', hk, hτ, hP, R, hR, hsR⟩
 
 theorem exists_Q4_conj_genU

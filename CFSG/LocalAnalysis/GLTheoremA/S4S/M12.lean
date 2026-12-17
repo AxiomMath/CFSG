@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PComp
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.Lift
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_1Aut
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10FiCover
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Basic
 
 public section
 
@@ -18,31 +19,10 @@ section M12
 
 variable {G : Type} [Group G]
 
-private theorem m12_catalogIs_of_mulEquiv {S T : Type} [Group S] [Group T]
-    {Q : TauCeti.CFSGIndex → Prop} (e : S ≃* T) (h : catalogIs S Q) : catalogIs T Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
 private theorem m12_isPGroup_center_pQuot [Finite G] (K : Subgroup G) :
     IsPGroup 3 (Subgroup.center (PQuot 3 K)) :=
-  isPGroup_center_of_pPrimeCore_eq_bot (by norm_num : Nat.Prime 3)
+  Lemma55Ns.t4_isPGroup_center (by norm_num : Nat.Prime 3)
     (glaPPrimeCore_quotient_eq_bot (by norm_num : Nat.Prime 3))
-
-private theorem m12_centralizerQuot_eq_centModSubgroup (p : ℕ) (L : Subgroup G) :
-    CFSG.HardMathSupport.Solomon.LocalBalance.centralizerQuot L (GLAPPrimeCoreOf p L) =
-      centModSubgroup p L := by
-  ext g
-  constructor
-  · rintro ⟨hgL, -, hg⟩
-    exact ⟨hgL, fun l hl => by simpa [commutatorElement_def] using hg l hl⟩
-  · rintro ⟨hgL, hg⟩
-    exact ⟨hgL, CFSG.LocalAnalysis.GLTheoremA.normalizer_le_normalizer_glaPPrimeCoreOf p L hgL,
-      fun l hl => by simpa [commutatorElement_def] using hg l hl⟩
-
-private theorem m12_isPGroup_three_of_isElemAbelian {A : Subgroup G} (hA : IsElemAbelian 3 A) :
-    IsPGroup 3 A :=
-  isPGroup_iff_pow_pow_eq_one.2 fun a =>
-    ⟨1, Subtype.ext (by simpa using hA.2 (a : G) a.2)⟩
 
 theorem i71M12At_of [Finite G] (h : KDM12) : I71M12At G := by
   intro X L B hL hcat hB hBN
@@ -53,7 +33,7 @@ theorem i71M12At_of [Finite G] (h : KDM12) : I71M12At G := by
     (h (PSimple 3 L) hcat).1 (PQuot 3 L) hq hZ ⟨MulEquiv.refl _⟩
   have e : PSimple 3 L ≃* PQuot 3 L :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hM : catalogIs (PQuot 3 L) isM12 := m12_catalogIs_of_mulEquiv e hcat
+  have hM : catalogIs (PQuot 3 L) isM12 := I2018.catalogIs_congr' e hcat
   have hbound : ∀ D : Subgroup (MulAut (PQuot 3 L)), IsElemAbelian 3 D → Nat.card D ≤ 9 :=
     (h (PQuot 3 L) hM).2.1
   set N : Subgroup G := Subgroup.normalizer (L : Set G) with hN
@@ -62,7 +42,7 @@ theorem i71M12At_of [Finite G] (h : KDM12) : I71M12At G := by
     (CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 L).domRestrict B'
   have hker : ∀ b : ↥B', b ∈ φ.ker ↔ (((b : ↥N) : G) ∈ centModSubgroup 3 L) := by
     intro b
-    rw [MonoidHom.mem_ker, ← m12_centralizerQuot_eq_centModSubgroup,
+    rw [MonoidHom.mem_ker, ← L6364.centralizerQuot_eq_centModSubgroup,
       CFSG.HardMathSupport.Solomon.Coordinator.mem_centralizerQuot_iff_barAut_eq_one]
     rfl
   have hkercard : Nat.card φ.ker = Nat.card ↥(B ⊓ centModSubgroup 3 L) := by
@@ -85,7 +65,7 @@ theorem i71M12At_of [Finite G] (h : KDM12) : I71M12At G := by
   have hrange : IsElemAbelian 3 φ.range := by
     rw [MonoidHom.domRestrict_range]
     exact CFSG.SectionRank.isElemAbelian_map
-      (CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_subgroupOf hB N)
+      (IsElemAbelian.subgroupOf hB N)
       (CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 L)
   have hbd : Nat.card φ.range ≤ 9 := hbound φ.range hrange
   calc Nat.card B = Nat.card ↥B' := hB'card.symm
@@ -121,12 +101,6 @@ private theorem m12_primeCoreOf_le_pre (L : Subgroup G) (K : Subgroup (PQuot 3 L
   obtain ⟨hoL, h1⟩ := m12_mem_primeCoreOf_iff.1 ho
   exact m12_mem_pre_iff.2 ⟨hoL, by rw [h1]; exact K.one_mem⟩
 
-private theorem m12_not_dvd_card_O [Finite G] (L : Subgroup G) :
-    ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 L) :=
-  (Nat.Prime.coprime_iff_not_dvd (by norm_num : Nat.Prime 3)).1
-    (CFSG.HardMathSupport.Solomon.Coordinator.i183_coprime_card_glaPPrimeCoreOf
-      (by norm_num : Nat.Prime 3) L)
-
 private theorem m12_comm_mem {L A : Subgroup G} (hAC : ∀ a ∈ A, CentMod 3 L a) {a e : G}
     (ha : a ∈ A) (he : e ∈ L) : a * e * a⁻¹ * e⁻¹ ∈ GLAPPrimeCoreOf 3 L := by
   have hc : ⁅e⁻¹, a⁆ ∈ GLAPPrimeCoreOf 3 L :=
@@ -150,7 +124,7 @@ private theorem m12_coset_fix [Finite G] {L A : Subgroup G} (hA : IsElemAbelian 
     e ∈ (L ⊓ Subgroup.centralizer (A : Set G)) ⊔ GLAPPrimeCoreOf 3 L := by
   classical
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have hA3 : IsPGroup 3 A := m12_isPGroup_three_of_isElemAbelian hA
+  have hA3 : IsPGroup 3 A := H1017.isPGroup_of_elemAbelian3' hA
   have hact : ∀ a ∈ A, ∀ x : G, x * e⁻¹ ∈ GLAPPrimeCoreOf 3 L →
       a * x * a⁻¹ * e⁻¹ ∈ GLAPPrimeCoreOf 3 L := by
     intro a ha x hx
@@ -178,7 +152,7 @@ private theorem m12_coset_fix [Finite G] {L A : Subgroup G} (hA : IsElemAbelian 
         left_inv := fun x => Subtype.ext (by simp)
         right_inv := fun o => Subtype.ext (by simp) }
     rw [Nat.card_congr eqv]
-    exact m12_not_dvd_card_O L
+    exact KU6D0.not_dvd_card_O L
   obtain ⟨x0, hx0⟩ := hA3.nonempty_fixed_point_of_prime_not_dvd_card _ hX
   have hfix : ∀ a ∈ A, a * x0.1 * a⁻¹ = x0.1 := fun a ha =>
     congrArg Subtype.val (MulAction.mem_fixedPoints.1 hx0 ⟨a, ha⟩)
@@ -209,7 +183,7 @@ private theorem m12_lift [Finite G] {L A : Subgroup G} {Dbar : Subgroup (PQuot 3
   classical
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hp : Nat.Prime 3 := by norm_num
-  have hO3 : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 L) := m12_not_dvd_card_O L
+  have hO3 : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 L) := KU6D0.not_dvd_card_O L
   have hEL : m12Pre L Dbar ≤ L := fun g hg => by
     obtain ⟨hgL, -⟩ := m12_mem_pre_iff.1 hg
     exact hgL
@@ -326,7 +300,7 @@ private theorem m12_sylow_two [Finite G] {L S : Subgroup G} {Ubar : Subgroup (PQ
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : Nat.Prime 3 := by norm_num
-  have hO3 : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 L) := m12_not_dvd_card_O L
+  have hO3 : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 L) := KU6D0.not_dvd_card_O L
   have hTL : m12Pre L Ubar ≤ L := fun g hg => by
     obtain ⟨hgL, -⟩ := m12_mem_pre_iff.1 hg
     exact hgL
@@ -409,11 +383,11 @@ theorem i1016At_of [Finite G] (h : KDM12) : I1016At G := by
     (h (PSimple 3 L) hcat).1 (PQuot 3 L) hq hZ ⟨MulEquiv.refl _⟩
   have e : PSimple 3 L ≃* PQuot 3 L :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hM : catalogIs (PQuot 3 L) isM12 := m12_catalogIs_of_mulEquiv e hcat
+  have hM : catalogIs (PQuot 3 L) isM12 := I2018.catalogIs_congr' e hcat
   obtain ⟨Dbar, Ubar, hD, hDcard, hU1, hU2, hDN⟩ := (h (PQuot 3 L) hM).2.2
   refine ⟨hc, ?_⟩
   obtain ⟨W, hWLC, hWp, hWE, hWab, hWcard⟩ := m12_lift hA hAN hAC hD hDcard
-  have hA3 : IsPGroup 3 A := m12_isPGroup_three_of_isElemAbelian hA
+  have hA3 : IsPGroup 3 A := H1017.isPGroup_of_elemAbelian3' hA
   have hWA : W ≤ Subgroup.normalizer (A : Set G) := fun w hw =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.1 (hWLC hw)).2
   have hS3 : IsPGroup 3 ↥(A ⊔ W) := IsPGroup.to_sup_of_normal_left' hA3 hWp hWA

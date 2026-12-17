@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431TS3Std
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Out
 public import CFSG.Quasithin.Vol2.GoldschmidtF431AGLie
 public import CFSG.LieType.BorelTits.AllModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431TSLift
 
 public section
 
@@ -15,34 +17,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open CFSG.Blueprint CFSG.Blueprint
   CFSG.LieType.BorelTits
 
 section Aux
-
-theorem map_conj_inv_map_aux {Cg : Type} [Group Cg] (S : Subgroup Cg) (c : Cg) :
-    (S.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  ext x
-  simp [MulAut.conj_apply]
-  constructor <;> intro h <;> simpa [mul_assoc] using h
-
-theorem iK_eq_innK_aux {D : Type} [Group D] (A : LieAmalgamExt D)
-    (hgen : (MulAut.conj : D →* MulAut D).range ≤ A.K) : iK A hgen = AG.innK A hgen :=
-  MonoidHom.ext fun _ => rfl
-
-theorem not_two_dvd_index_of_odd {D : Type} [Group D] [Finite D] (A : LieAmalgamExt D)
-    (hgen : (MulAut.conj : D →* MulAut D).range ≤ A.K) (hcen : Subgroup.center D = ⊥)
-    (hodd : Odd (Nat.card ↥A.K / Nat.card D)) : ¬ 2 ∣ (iK A hgen).range.index := by
-  have hι := iK_injective A hgen hcen
-  have hfin : Finite (MulAut D) :=
-    Finite.of_injective (fun φ : MulAut D => (φ : D → D)) DFunLike.coe_injective
-  have hcard : Nat.card (iK A hgen).range = Nat.card D :=
-    Nat.card_congr (MonoidHom.ofInjective hι).toEquiv.symm
-  have h1 : (iK A hgen).range.index * Nat.card D = Nat.card ↥A.K := by
-    rw [← hcard]
-    exact Subgroup.index_mul_card (H := (iK A hgen).range)
-  have hpos : 0 < Nat.card D := Nat.card_pos
-  have h2 : Nat.card ↥A.K / Nat.card D = (iK A hgen).range.index := by
-    rw [← h1, Nat.mul_div_cancel _ hpos]
-  rw [h2] at hodd
-  exact Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hodd)
 
 end Aux
 
@@ -72,13 +46,13 @@ theorem exists_std_iso_f4 {D : Type} [Group D] {f : ℕ} (hD : LieModel D .twist
     rfl
   refine ⟨a, K, inferInstance, inferInstance, inferInstance, hK, ha, e.trans (MulAut.conj c⁻¹),
     ?_, ?_⟩
-  · rw [hε, hTD, map_conj_inv_map_aux]
+  · rw [hε, hTD, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   · rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
-      rw [hε, hε, h1, h2, map_conj_inv_map_aux, map_conj_inv_map_aux]
+      rw [hε, hε, h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
     · right
-      rw [hε, hε, h1, h2, map_conj_inv_map_aux, map_conj_inv_map_aux]
+      rw [hε, hε, h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
 
 theorem f431Local_twistedF4_of_std (f : ℕ)
@@ -97,8 +71,8 @@ theorem f431Local_twistedF4_of_std (f : ℕ)
   have := hmodel.1
   have hcen := hmodel.2
   have hgen := f431Generation_f4 f D hD E.toLieAmalgamExt
-  have hinj : Function.Injective (MulAut.conj : D →* MulAut D) := conj_injective_of_center hcen
-  have hodd' := not_two_dvd_index_of_odd E.toLieAmalgamExt hgen hcen hodd
+  have hinj : Function.Injective (MulAut.conj : D →* MulAut D) := conj_inj_of_center_bot hcen
+  have hodd' := Un.unOdd_index_iK E.toLieAmalgamExt hgen hcen hodd
   have hyp := hyps.2.2.2.1 (by decide)
   have hBT : Holds D 2 := holds_of_lieModel hD (by decide)
   have hS : Yam.YamStd (Gm K a) (Ug K a) (Pg K a ⟨0, by decide⟩) (Pg K a ⟨1, by decide⟩) :=
@@ -121,7 +95,7 @@ theorem f431Local_twistedF4_of_std (f : ℕ)
         Subgroup.normalizer (E' : Set ↥E.K) ≤ E.Mb1 ∨
           Subgroup.normalizer (E' : Set ↥E.K) ≤ E.Mb2 := by
       intro E' hE'
-      rw [iK_eq_innK_aux] at hE'
+      rw [G2.iK_eq_innK] at hE'
       refine AG.ag_of_borelTits E.toLieAmalgamExt hinj hgen hBT ?_ hE'
       intro X hX hne
       have := above_of_std E.toLieAmalgamExt ε habove' hQP hQP' hU X hX hne

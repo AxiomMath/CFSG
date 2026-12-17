@@ -46,7 +46,7 @@ theorem commutes_iff_of_d4 (cx : ETCtx p f .POmegaPlus 6 Ω N x)
   obtain ⟨W₃₅, hW₃₅⟩ := p35
   have a32 : Gaps.ModelAdj (Subgroup.center (modelUniv .POmegaPlus 6 p f Fact.out).K) R₃ R₂ :=
     cx.modelAdj_of_adj h₃.1 h₂.1 hR₃ hR₂ h₃R h₂R hw₃ hw₂ (ne_of_linearBlockStandardPair hW₂₃).symm
-      (fun h => not_commutes_of_linearBlockStandardPair hW₂₃ (Gaps.commutes_symm h))
+      (fun h => not_commutes_of_linearBlockStandardPair hW₂₃ (Generic.Commutes.symm h))
       (Gaps.standardPair_involutions_commute h2 hW₂₃ hw₂.mem hw₃.mem hw₂.orderOf_eq_two
         hw₃.orderOf_eq_two).symm
       (Gaps.conjSub_eq_of_standardPair h2 hW₂₃.symm hw₂.mem hw₂.orderOf_eq_two)

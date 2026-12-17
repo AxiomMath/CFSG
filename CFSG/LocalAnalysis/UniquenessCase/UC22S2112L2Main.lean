@@ -29,7 +29,7 @@ theorem s21_12L2_of_r847Four {D : Data G} {Ch : Choice2011 G} (h5 : S21_5 D Ch)
     refine (Subgroup.closure_le _).2 ?_
     rintro x ⟨hx, hx3⟩
     exact ⟨⟨x, hBN hx⟩, MonoidHom.mem_ker.2 (uc22s2112_rhoL_eq_one hSyl hp hp2 hLp hBN hBS
-      c.hB.2.1 (uc22s13xe_odd_card_B c) hx hx3), rfl⟩
+      c.hB.2.1 (uc22p22f_odd_card_B c) hx hx3), rfl⟩
   rw [Subgroup.commutator_le]
   intro x hx l hl
   obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.1 (hOK hx)

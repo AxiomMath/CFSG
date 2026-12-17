@@ -36,12 +36,12 @@ theorem weylTuple_map_eq_iff (w : WeylGroup τ) (Fr : L →+* L) (a : Fin τ.ran
     Subgroup (Fin τ.rank → Lˣ) where
   carrier := {a | weylTuple w (fun i => Units.map Fr.toMonoidHom (a i)) = a}
   mul_mem' {a b} ha hb := (weylTuple_map_eq_iff w Fr (a * b)).2 fun u => by
-    rw [CTTorus.rootChar_mul, CTTorus.rootChar_mul, (weylTuple_map_eq_iff w Fr a).1 ha u,
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, (weylTuple_map_eq_iff w Fr a).1 ha u,
       (weylTuple_map_eq_iff w Fr b).1 hb u, map_mul]
   one_mem' := (weylTuple_map_eq_iff w Fr 1).2 fun u => by
     rw [CTTorus.rootChar_one, CTTorus.rootChar_one, map_one]
   inv_mem' {a} ha := (weylTuple_map_eq_iff w Fr a⁻¹).2 fun u => by
-    rw [rootChar_inv_apply, rootChar_inv_apply, (weylTuple_map_eq_iff w Fr a).1 ha u, map_inv]
+    rw [HardMathSupport.C14Torus.rootChar_inv_left, HardMathSupport.C14Torus.rootChar_inv_left, (weylTuple_map_eq_iff w Fr a).1 ha u, map_inv]
 
 theorem mem_twistedFixedTuples_iff {w : WeylGroup τ} {Fr : L →+* L} {a : Fin τ.rank → Lˣ} :
     a ∈ twistedFixedTuples w Fr ↔
@@ -91,3 +91,22 @@ theorem rootChar_ne_one_of_mem_twistedFixedTuples {τ : Tag} {L : Type} [Field L
   exact rootChar_ne_one_of_mem_fixedCharTuples M Fr hFr hp ha hap ha1 A hA hpA
 
 end CFSG.RankThree.PartOne.KE
+
+end
+
+namespace CFSG.Quasithin.B45Tor
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.RankThree.PartOne.KE
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped commutatorElement
+variable {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
+
+omit [CharP L 2] [IsAlgClosed L] in
+public theorem _root_.CFSG.LieType.Chevalley.F4NativeNormalForm.f4_rootChar_neg_single (b : Fin ReeTag.F4.tag.rank → Lˣ) (k : Fin ReeTag.F4.tag.rank) :
+    rootChar b (-(Pi.single k 1 : Fin ReeTag.F4.tag.rank → ℤ)) = (b k)⁻¹ := by
+  rw [← zero_sub, rootChar_sub, rootChar_zero, CTTorus.rootChar_single, one_mul]
+
+end CFSG.Quasithin.B45Tor

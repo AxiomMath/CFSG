@@ -41,7 +41,7 @@ include S
 theorem ker_starHom_eq {H : Subgroup G} (hF : HypF91 T V L (fsuV1 T V) S.V3 H) :
     (S1549C.starHom hF).ker = CFSG.pCore 2 ↥H := by
   ext x
-  rw [MonoidHom.mem_ker, S1549C.starHom_eq_one_iff hF, ← pCoreOf_subgroupOf_eq H,
+  rw [MonoidHom.mem_ker, S1549C.starHom_eq_one_iff hF, ← subgroupOf_pCoreOf_eq H,
     Subgroup.mem_subgroupOf]
 
 @[expose] noncomputable def modO2EquivKst {H : Subgroup G} (hF : HypF91 T V L (fsuV1 T V) S.V3 H) :

@@ -25,7 +25,7 @@ theorem not_inducesFAut_of_bal1 (h44 : II4_44) (hBal1 : Bal1S) (h293 : L293) {z 
   have hx : t ∈ normalizer (K : Set G) := hf.fst
   obtain ⟨y, hyK, hy2, hyC, hyL⟩ :=
     hBal1 G hC.simple z t hC.hz hC.t_orderOf hC.tC K hK hx hf
-  have hyz : y ∈ centralizer ({z} : Set G) := (rr_pcomp hK).1 hyK
+  have hyz : y ∈ centralizer ({z} : Set G) := (IVK.Lifted.rigid_isPCompIn hK).1 hyK
   obtain ⟨L, hL⟩ := rigid_nonempty hC.t_orderOf hC.t_mem_rigidProduct
   exact h293 G z t S hC y hy2 hyz hyC K hK (rr_inv_mem_cSec h44 hC.simple hK hyK hy2) L hL (hyL L hL)
 
@@ -119,7 +119,7 @@ theorem l294b_of (h44 : II4_44) (hquat : II4_4_quat) (hBalSwap : BalSwapS) (h293
       rw [this]
       exact inv_eq_of_mul_eq_one_right h2
   have huz : z₁ * z₂ ∈ centralizer ({z} : Set G) :=
-    mul_mem ((rr_pcomp hK).1 q₁.mem.2) ((rr_pcomp hK').1 q₂.mem.2)
+    mul_mem ((IVK.Lifted.rigid_isPCompIn hK).1 q₁.mem.2) ((IVK.Lifted.rigid_isPCompIn hK').1 q₂.mem.2)
   have hut : z₁ * z₂ ∈ centralizer ({t} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 : t * (z₁ * z₂) * t⁻¹ = z₂ * z₁ := by
@@ -132,7 +132,7 @@ theorem l294b_of (h44 : II4_44) (hquat : II4_4_quat) (hBalSwap : BalSwapS) (h293
     exact this.symm
   have hzK : z₁ * z₂ ∈ cSec K :=
     mul_mem (rr_inv_mem_cSec h44 hC.simple hK q₁.mem.2 hz₁2)
-      (le_cSec_of_ne (rr_pcomp hK') (rr_pcomp hK) hne.symm q₂.mem.2)
+      (le_cSec_of_ne (IVK.Lifted.rigid_isPCompIn hK') (IVK.Lifted.rigid_isPCompIn hK) hne.symm q₂.mem.2)
   have hzL := hBalSwap G hC.simple z t hC.hz hC.t_orderOf hC.tC K (cmap t K) hK hK' hne rfl S
     hC.sylow hC.tS z₁ z₂ q₁.mem q₂.mem hz₁2 hz₂2 hz₁₂
   obtain ⟨L, hL⟩ := rigid_nonempty hC.t_orderOf hC.t_mem_rigidProduct

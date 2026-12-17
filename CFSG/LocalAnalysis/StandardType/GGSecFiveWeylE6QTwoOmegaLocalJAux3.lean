@@ -39,7 +39,7 @@ theorem exists_pow_of_commute_of_finrank_two (hK : Nat.card K = 2)
     ∃ j : ℕ, ∀ u ∈ U, b u = (y ^ j) u := by
   classical
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   have h2K : (2 : K) = 0 := by simpa using CharP.cast_eq_zero K 2
   have hadd2 : ∀ z : V, z + z = 0 := by
     intro z

@@ -1,18 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Beta
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup
-
-theorem card_of_mulEquiv_alternatingGroup {G : Type} [Group G] {B : Subgroup G}
-    (e : ↥B ≃* alternatingGroup (Fin 5)) : Nat.card ↥B = 60 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  rfl
 
 theorem eq_one_of_mem_E_of_mem_B {G : Type} [Group G] {E B : Subgroup G}
     (eB : ↥B ≃* alternatingGroup (Fin 5)) (hcardE : Nat.card ↥E = 32)
@@ -35,20 +30,20 @@ theorem eq_one_of_mem_E_of_mem_B {G : Type} [Group G] {E B : Subgroup G}
         exact Subgroup.mem_top _
       exact (Subgroup.mem_subgroupOf.1 hmem).1
     have hdvd := Subgroup.card_dvd_of_le hBE
-    rw [hcardE, card_of_mulEquiv_alternatingGroup eB] at hdvd
+    rw [hcardE, card_eq_sixty eB] at hdvd
     exact absurd hdvd (by norm_num)
 
 theorem EB_eq_sup {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {E B : Subgroup G}
     {β : G} (hW : WFacts L t E) (hB : OuterB L t B β) (hEt : ∀ e ∈ E, e * t = t * e) :
     L ⊓ Subgroup.centralizer ({t} : Set G) = E ⊔ B := by
   obtain ⟨eB⟩ := hB.B_iso
-  have hcardB : Nat.card ↥B = 60 := card_of_mulEquiv_alternatingGroup eB
+  have hcardB : Nat.card ↥B = 60 := card_eq_sixty eB
   have hnorm : ∀ b ∈ B, ∀ e ∈ E, b * e * b⁻¹ ∈ E := fun b hb e he =>
     hW.normal b (hB.B_le hb) (mem_centralizer_singleton_iff.1 (hB.B_cent hb)) e he
   have hinf : ∀ x ∈ E, x ∈ B → x = 1 := fun x hxE hxB =>
     eq_one_of_mem_E_of_mem_B eB hW.card_E hnorm hxE hxB
   let f : ↥E × ↥B → ↥(E ⊔ B) := fun p =>
-    ⟨(p.1 : G) * (p.2 : G), mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
+    ⟨(p.1 : G) * (p.2 : G), mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
   have hf : Function.Injective f := by
     rintro ⟨e₁, b₁⟩ ⟨e₂, b₂⟩ hfe
     have hmul : (e₁ : G) * (b₁ : G) = (e₂ : G) * (b₂ : G) := congrArg Subtype.val hfe

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42SL3Trace
 public import CFSG.Quasithin.Background.SmithB42SL3Base
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -108,7 +109,7 @@ theorem traceHom_surjective {ρ : Representation (ZMod 2) SL(3, F) U} (hirr : ρ
   have hR : ∀ g, ∀ u ∈ Rg, ρ g u ∈ Rg := by
     rintro g _ ⟨v, rfl⟩
     exact ⟨R g *ᵥ v, hH g v⟩
-  rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2 Rg hR with h0 | h1
+  rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).2 Rg hR with h0 | h1
   · exfalso
     obtain ⟨v, hv⟩ := hH0
     have : H v ∈ Rg := ⟨v, rfl⟩
@@ -131,7 +132,7 @@ theorem two_pow_le_card_of_stable {κ : Type} [Fintype κ] [DecidableEq κ]
     | add x y _ _ hx hy => rw [map_add]; exact S.add_mem hx hy
     | smul c x _ hx => rw [map_smul]; exact S.smul_mem c hx
   have hStop : S = ⊤ := by
-    rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hR).2 S hSinv with h0 | h1
+    rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp hR).2 S hSinv with h0 | h1
     · exfalso
       apply hne
       rw [eq_bot_iff]

@@ -38,7 +38,7 @@ theorem gap17_25_comap_centralizer_isPGroup
   have hcardK : Nat.card ↥K = 604800 :=
     (Nat.card_congr eK.toEquiv).trans CFSG.Sporadic.J2.card_J2
   have hcenterK : Subgroup.center ↥K = ⊥ :=
-    @CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_card_not_prime ↥K _ hsimpleK (by
+    @EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ↥K _ hsimpleK (by
       rw [hcardK]
       norm_num)
   have hKnormal : K.Normal := gap17_25_barSub_normal c hMnorm

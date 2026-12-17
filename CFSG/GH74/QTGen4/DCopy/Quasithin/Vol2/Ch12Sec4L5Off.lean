@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4L5Off
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4L5Mbar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,17 +28,17 @@ theorem mem_commutator_of_le_T_F4 [IsMulCommutative ↥V] (h1222 : Stmt12_2_2_F4
   have hW2 : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hf.sq w w.2)
   have hAN : A ≤ Subgroup.normalizer (V : Set G) := hAT.trans hf.T_le
   have hX := hf.mbar_eq_F4 h1222 h3228 h12210 h1229 hpre h42 hcx h5
-  have hTL : autOn T V ≤ autOn L V := (autOn_mono le_sup_right).trans hX.le
-  have hAT' : autOn A V ≤ autOn T V := autOn_mono hAT
+  have hTL : autOn T V ≤ autOn L V := (SBc17.autOn_mono_left le_sup_right).trans hX.le
+  have hAT' : autOn A V ≤ autOn T V := SBc17.autOn_mono_left hAT
 
   have hA2 : IsA2 (autOn (L ⊔ T) V) (autOn A V) :=
-    ⟨autOn_mono (hAT.trans le_sup_right), hA1, isElemAbelian2_autOn' hA⟩
+    ⟨SBc17.autOn_mono_left (hAT.trans le_sup_right), hA1, isElemAbelian2_autOn' hA⟩
   obtain ⟨B, hBA, hB, -⟩ := B1_4_4_le hW2 hA2 ((rAV_le_one_iff hW2 hA2).2 hr)
   have hBL : B ≤ autOn L V := hB.1.trans hX.le
 
   have hc := h42 ↥V hW2 (autOn (L ⊔ T) V) (autOn L V) (hf.b4Hyp_F4 h1222 h3228 h12210 hcx h5) B hB
   obtain ⟨-, -, -, -, π, hπ, hrad⟩ := b42Case11_of_card hf.card (hf.card_lbar h5) hc
-  have hGam : Nat.card (FFModel.extSq (ZMod 2) 5).Gam = 9999360 := card_statedSL_five_two
+  have hGam : Nat.card (FFModel.extSq (ZMod 2) 5).Gam = 9999360 := StatedAPI.card_statedSL_five_zmod_two
   have : Finite (FFModel.extSq (ZMod 2) 5).Gam :=
     Nat.finite_of_card_ne_zero (by rw [hGam]; norm_num)
   have hinj : Function.Injective π :=
@@ -45,7 +46,7 @@ theorem mem_commutator_of_le_T_F4 [IsMulCommutative ↥V] (h1222 : Stmt12_2_2_F4
 
   have hTB : ∀ s ∈ autOn T V, ∀ b ∈ B, s * b * s⁻¹ ∈ B := by
     have hTp : IsPGroup 2 ↥((autOn T V).subgroupOf (autOn L V)) :=
-      (isPGroup_autOn hyp.sylow.1).comap_subtype
+      (autOn_isPGroup hyp.sylow.1).comap_subtype
     have hSp : IsPGroup 2 ↥(((autOn T V).subgroupOf (autOn L V)).comap π) :=
       hTp.comap_of_injective π hinj
     have hRS : (B.subgroupOf (autOn L V)).comap π ≤
@@ -97,7 +98,7 @@ theorem mem_commutator_of_le_T_F4 [IsMulCommutative ↥V] (h1222 : Stmt12_2_2_F4
       have hτ : conjAct V ⟨t, hf.T_le ht⟩ ∈ autOn T V :=
         Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 ht)
       refine ⟨conjAct V ⟨t, hf.T_le ht⟩ w, hWB _ (hTB _ hτ) w hw, ?_⟩
-      exact A1b.conjAct_coe V ⟨t, hf.T_le ht⟩ w
+      exact AutOn.coe_conjAct_apply V ⟨t, hf.T_le ht⟩ w
     intro t ht
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -119,10 +120,10 @@ theorem mem_commutator_of_le_T_F4 [IsMulCommutative ↥V] (h1222 : Stmt12_2_2_F4
     exact mul_inv_eq_one.1 (Subtype.ext h2)
 
   obtain ⟨⟨w, hwW, hwC⟩, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1
-    (inf_centralizer_ne_bot_of_isPGroup hyp.sylow.1 (hWV.trans hf.le_T) hTW hW1)
+    (inf_centralizer_ne_bot_of_le hyp.sylow.1 (hWV.trans hf.le_T) hTW hW1)
   have hw1' : w ≠ 1 := fun h => hw1 (Subtype.ext h)
   have hwz : w = z := hf.eq_of_mem_centralizer_T (hWV hwW) hwC hw1'
-  rw [← hwz, ← map_commV_autOn hAN]
+  rw [← hwz, ← NQRigid.commV_autOn_map hAN]
   refine Subgroup.map_mono (Subgroup.closure_mono ?_) hwW
   rintro _ ⟨g, hg, v, hv⟩
   exact ⟨g, hBA hg, v, hv⟩

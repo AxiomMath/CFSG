@@ -2,16 +2,14 @@ module
 
 public import CFSG.Open.FusionDefs
 import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.InvCent
 
 open Subgroup CFSG.Open
-
-private theorem card_perm_fin_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  norm_num
 
 theorem exists_order_five_commute {G : Type*} [Group G] [Finite G] {g : G}
     (f : ↥(centralizer ({g} : Set G)) ⧸ fusionOddCore ↥(centralizer ({g} : Set G)) ≃*
@@ -21,7 +19,7 @@ theorem exists_order_five_commute {G : Type*} [Group G] [Finite G] {g : G}
   set C : Subgroup G := centralizer ({g} : Set G) with hC
   let O : Subgroup ↥C := fusionOddCore ↥C
   have hquot : Nat.card (↥C ⧸ O) = 120 := by
-    rw [Nat.card_congr f.toEquiv, card_perm_fin_five]
+    rw [Nat.card_congr f.toEquiv, card_perm_five]
   have h5quot : 5 ∣ Nat.card (↥C ⧸ O) := by rw [hquot]; norm_num
   have hdvd : 5 ∣ Nat.card ↥C := dvd_trans h5quot (Subgroup.card_quotient_dvd_card O)
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -51,7 +49,7 @@ theorem false_of_simple_le_centralizer {G : Type*} [Group G] [Finite G] {g : G}
   · have hinj : Function.Injective ψ' := (MonoidHom.ker_eq_bot_iff ψ').mp hN
     have hle : Nat.card ↥X' ≤ Nat.card (Equiv.Perm (Fin 5)) :=
       Nat.card_le_card_of_injective ψ' hinj
-    rw [hcardX', card_perm_fin_five] at hle
+    rw [hcardX', card_perm_five] at hle
     omega
   · have hker : ∀ x : ↥X', ψ' x = 1 := by
       intro x
@@ -64,7 +62,7 @@ theorem false_of_simple_le_centralizer {G : Type*} [Group G] [Finite G] {g : G}
       exact (QuotientGroup.eq_one_iff x).mp h3
     have hdvd : Nat.card ↥X' ∣ Nat.card O := Subgroup.card_dvd_of_le hX'O
     have hOddO : Odd (Nat.card O) :=
-      CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore ↥C
+      CGT.Timmesfeld75.odd_card_fusionOddCore ↥C
     have hOddX' : Odd (Nat.card ↥X') := Odd.of_dvd_nat hOddO hdvd
     have hEven : Even (Nat.card ↥X') := by rw [hcardX']; norm_num
     exact (Nat.not_even_iff_odd.2 hOddX') hEven

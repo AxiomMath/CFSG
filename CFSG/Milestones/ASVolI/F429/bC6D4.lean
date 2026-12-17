@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F429.bC6
 public import CFSG.Milestones.ASVolI.F429.bC5D4
 public import CFSG.LieType.Chevalley.EvenTrialityCanonicalFieldCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -313,10 +314,10 @@ theorem burnsideF429b_c6_D4tw {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
   have hφx : ∀ x, φ x = ((Ψ x : ↥Gp) : E) := fun x => rfl
   have hGB : Gp ⊓ (M₁ ⊓ M₂) = (Pst0 σ ⊓ Pst1 σ).map φ :=
-    burnsideF429_inf_eq_map Ψ (burnsideF429b_inf_subgroupOf Ψ h1 h2)
+    burnsideF4m_inf_eq_map Ψ (burnsideF429b_inf_subgroupOf Ψ h1 h2)
   have hS : S = (Ust σ).map φ := by
-    rw [hSdef, hGB, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ hφ,
-      burnsideF429b_D4_pCore_B σ hf1 hK hσq]
+    rw [hSdef, hGB, burnsideB46_pCoreOf_map _ hφ,
+      burnsideF4gD4Inv_pCore_B σ hf1 hK hσq]
   have hmemS : ∀ x, x ∈ T → x ∈ Gp → x ∈ S := fun x hx hg => by
     rw [hSdef, ← burnsideF429_T_inf_Gp hyp hT]
     exact ⟨hx, hg⟩
@@ -338,7 +339,7 @@ theorem burnsideF429b_c6_D4tw {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
     exact Subgroup.map_mono hR₀U
   ·
     intro A hAT hAe hAS
-    obtain ⟨t, htA, htS⟩ := IsConcreteLE.not_le_iff_exists.1 hAS
+    obtain ⟨t, htA, htS⟩ := not_le_iff_exists_mem_notMem.1 hAS
     have hinvA : ∀ a ∈ A, a * a = 1 := fun a ha => by rw [← sq]; exact hAe.2 a ha
     have hcommA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := isMulCommutative_iff_of_setLike.mp hAe.1
     have hnotG : ∀ a ∈ A, a ∉ S → a ∉ Gp := fun a ha haS haG => haS (hmemS a (hAT ha) haG)

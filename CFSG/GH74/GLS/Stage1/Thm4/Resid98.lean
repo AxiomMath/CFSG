@@ -34,7 +34,7 @@ theorem dvd_card_of_cover {n : ℕ} (hX : IsDoubleCoverOfAlt X n) (hn : 4 ≤ n)
 theorem oPrimeResidual_eq_top_of_cover {n : ℕ} (hX : IsDoubleCoverOfAlt X n) (hn : 4 ≤ n) :
     oPrimeResidual 2 X = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hX.1
+  rcases LocalCores.quasisimple_normal_subgroups hX.1
     (oPrimeResidual_normal 2 X) with h | h
   · exact h
   · exfalso
@@ -54,7 +54,7 @@ theorem oPrimeResidual_eq_top_of_cover {n : ℕ} (hX : IsDoubleCoverOfAlt X n) (
 theorem oResidual_eq_top_of_cover {n : ℕ} (hX : IsDoubleCoverOfAlt X n) (hn : 4 ≤ n) :
     oResidual 2 X = ⊤ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hX.1
+  rcases LocalCores.quasisimple_normal_subgroups hX.1
     (oResidual_normal 2 X) with h | h
   · exact h
   · exfalso

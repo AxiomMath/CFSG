@@ -41,7 +41,7 @@ theorem card_inf_centralizer_of_card_eight {Y : Type*} [Group Y] [Finite Y] {Q :
     exact ⟨by norm_num, fun h => absurd h (by norm_num)⟩
   · set H := zpowers a ⊔ Z
     have hZH : Z ≤ H := le_sup_right
-    have haH : a ∈ H := mem_sup_left (mem_zpowers a)
+    have haH : a ∈ H := Subgroup.mem_sup_left (mem_zpowers a)
     have hHC : H ≤ C := sup_le (zpowers_le.2 haC) hZC
     have hZcard : Nat.card Z < Nat.card H := by
       by_contra hnot
@@ -99,17 +99,11 @@ theorem card_eq_eight_of_isSylowOf_alternating {Y : Type*} [Group Y] [Finite Y]
     decide
   have hf : (2520 : ℕ).factorization 2 = 3 := by
     have h : (2520 : ℕ) = 2 ^ 3 * 315 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [hQ.card_eq, hN, hf]
   norm_num
-
-theorem natCard_sup_eq_mul {Y : Type*} [Group Y] {H₁ H₂ : Subgroup Y}
-    (hcomm : H₂ ≤ centralizer (H₁ : Set Y)) (hdisj : Disjoint H₁ H₂) :
-    Nat.card ↥(H₁ ⊔ H₂) = Nat.card H₁ * Nat.card H₂ := by
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (mulEquivProdSup hcomm hdisj).toEquiv).symm
 
 theorem sylow_prod_centralizer {Y : Type} [Group Y] [Finite Y] {N1 N2 T : Subgroup Y}
     (e1 : Nonempty (N1 ≃* alternatingGroup (Fin 7)))

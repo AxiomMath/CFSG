@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTWPat2W
 public import CFSG.LocalAnalysis.StandardType.GGTWDFalse
 public import CFSG.LocalAnalysis.StandardType.GGTWPat1
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -110,7 +111,7 @@ theorem ggTWUp_false_twoW {G : Type} [Group G] [Finite G] {p N : ℕ} [Fact p.Pr
       have h1c := hcast i j
       have h2c : ((CK' (Sum.inl j) (Sum.inl i) : ℤ) : ZMod p) =
           ((CartanMatrix.A (N - 1) i.1 j.1 : ℤ) : ZMod p) := by
-        rw [hcast j i, CFSG.ClassicalInvolution.ModelFacts.cartanA_symm (N - 1) j.1 i.1]
+        rw [hcast j i, cartanA_symm (N - 1) j.1 i.1]
       exact (ggTW_cast_cartan_pair hp hpair _hb h1c h2c).1
   have hvalJ : ∀ (c : Fin (N - 1)) (hc : ggTWInJ N pos c.val), (eJ ⟨c, hc⟩).1 = e c :=
     fun c hc => rfl

@@ -1,53 +1,14 @@
 module
 
 public import CFSG.Walter.J1.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
 namespace CFSG.Walter.J1
 
 open scoped Pointwise
-
-open scoped IsMulCommutative in
-theorem eq_one_of_mem_sylow_of_commute_normalizer {G : Type*} [Group G] [Finite G]
-    [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) {p : ℕ} [Fact p.Prime] (S : Sylow p G)
-    [IsMulCommutative (S : Subgroup G)] {z : G} (hzS : z ∈ S)
-    (hz : ∀ n ∈ Subgroup.normalizer ((S : Subgroup G) : Set G), n * z = z * n) : z = 1 := by
-  classical
-  let φ : G →* S := MonoidHom.transfer (MonoidHom.id S)
-  have key : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * z ^ k * g₀ ∈ (S : Subgroup G) →
-      g₀⁻¹ * z ^ k * g₀ = z ^ k := by
-    intro k g₀ hk
-    obtain ⟨n, hn, heq⟩ := Sylow.conj_eq_normalizer_conj_of_mem S (z ^ k) g₀
-      (S.toSubgroup.pow_mem hzS k) hk
-    rw [heq]
-    have hc : Commute n (z ^ k) := Commute.pow_right (hz n hn) k
-    rw [mul_assoc, ← hc.eq, ← mul_assoc, inv_mul_cancel, one_mul]
-  have hφz : φ z = ⟨z ^ (S : Subgroup G).index, _⟩ :=
-    MonoidHom.transfer_eq_pow (MonoidHom.id S) z key
-  have hker : φ.ker = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnonab
-      apply hab
-      apply (MonoidHom.ker_eq_bot_iff φ).mp h
-      rw [map_mul, map_mul, mul_comm]
-    · exact h
-  have h1 : z ^ (S : Subgroup G).index = 1 := by
-    have h : φ z = 1 := (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top z)
-    rw [hφz] at h
-    exact congrArg Subtype.val h
-  have h2 : orderOf z ∣ Nat.card (S : Subgroup G) := Subgroup.orderOf_dvd_natCard _ hzS
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd
-    (Nat.Coprime.coprime_dvd_left h2 S.card_coprime_index) (orderOf_dvd_of_pow_eq_one h1))
-
-theorem disjoint_orbit_of_not_mem {A X : Type*} [Group A] [MulAction A X] {x y : X}
-    (hy : y ∉ MulAction.orbit A x) : Disjoint (MulAction.orbit A x) (MulAction.orbit A y) := by
-  rw [Set.disjoint_left]
-  intro w hwx hwy
-  have h1 : MulAction.orbit A w = MulAction.orbit A x := MulAction.orbit_eq_iff.mpr hwx
-  have h2 : MulAction.orbit A w = MulAction.orbit A y := MulAction.orbit_eq_iff.mpr hwy
-  exact hy (MulAction.orbit_eq_iff.mp (h2.symm.trans h1))
 
 theorem orbit_eq_of_ncard_eq_seven {A X : Type*} [Group A] [MulAction A X] [Finite X]
     (T : Set X) (hT : T.ncard = 7) (hTinv : ∀ a : A, ∀ x ∈ T, a • x ∈ T)
@@ -70,7 +31,7 @@ theorem orbit_eq_of_ncard_eq_seven {A X : Type*} [Group A] [MulAction A X] [Fini
     exact hne (Set.Subset.antisymm (hsub x hx) h)
   have hxy : (MulAction.orbit A x ∪ MulAction.orbit A y).ncard =
       (MulAction.orbit A x).ncard + (MulAction.orbit A y).ncard :=
-    Set.ncard_union_eq (disjoint_orbit_of_not_mem hyx)
+    Set.ncard_union_eq (CFSG.disjoint_orbit_of_not_mem hyx)
   have hxyle : (MulAction.orbit A x ∪ MulAction.orbit A y).ncard ≤ 7 :=
     hT ▸ Set.ncard_le_ncard (Set.union_subset (hsub x hx) (hsub y hyT))
   have hx3 : (MulAction.orbit A x).ncard = 3 := by
@@ -87,8 +48,8 @@ theorem orbit_eq_of_ncard_eq_seven {A X : Type*} [Group A] [MulAction A X] [Fini
     have := Set.ncard_le_ncard h
     omega
   have hdz : Disjoint (MulAction.orbit A x ∪ MulAction.orbit A y) (MulAction.orbit A z) :=
-    Disjoint.union_left (disjoint_orbit_of_not_mem fun h => hzxy (Or.inl h))
-      (disjoint_orbit_of_not_mem fun h => hzxy (Or.inr h))
+    Disjoint.union_left (CFSG.disjoint_orbit_of_not_mem fun h => hzxy (Or.inl h))
+      (CFSG.disjoint_orbit_of_not_mem fun h => hzxy (Or.inr h))
   have hall := Set.ncard_union_eq hdz
   have hallle : (MulAction.orbit A x ∪ MulAction.orbit A y ∪ MulAction.orbit A z).ncard ≤ 7 :=
     hT ▸ Set.ncard_le_ncard (Set.union_subset (Set.union_subset (hsub x hx) (hsub y hyT))
@@ -127,7 +88,7 @@ theorem sylow_two_card_eight_transitive {G : Type*} [Group G] [Finite G] [IsSimp
     intro x hx
     apply Subtype.ext
     have : IsMulCommutative (S : Subgroup G) := hS
-    refine eq_one_of_mem_sylow_of_commute_normalizer hnonab S x.2 ?_
+    refine CFSG.eq_one_of_mem_sylow_of_commute_normalizer hnonab S x.2 ?_
     intro n hn
     have h := congrArg Subtype.val (hx ⟨φ ⟨n, hn⟩, ⟨n, hn⟩, rfl⟩)
     change (n : G) * x * n⁻¹ = x at h

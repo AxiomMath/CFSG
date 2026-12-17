@@ -40,7 +40,7 @@ omit [Finite G] in
 theorem barImage_inf_centralizer_eq_bot {M X : Subgroup G}
     (hXA : IsA5xA5 ↥(barImage M X)) :
     barImage M X ⊓ Subgroup.centralizer (barImage M X : Set (Bar2 M)) = ⊥ :=
-  CFSG.AGLEmbedding.inf_centralizer_eq_bot_of_center (center_eq_bot_of_isA5xA5 hXA)
+  inf_centralizer_eq_bot_of_center_eq_bot (center_eq_bot_of_isA5xA5 hXA)
 
 theorem pRank_add_pRank_le_of_le_centralizer {D : Data G} {X : Subgroup G} {q : ℕ}
     (hq : q.Prime) (_hq2 : q ≠ 2) (hXA : IsA5xA5 ↥(barImage D.M X)) {C : Subgroup (Bar2 D.M)}
@@ -75,7 +75,7 @@ theorem pRank_centralizer_le_one {D : Data G} {X : Subgroup G} {q : ℕ}
         ≤ CFSG.Open.pRank q (⊤ : Subgroup (Bar2 D.M)) :=
           CFSG.SectionRank.pRank_mono hprime.one_lt le_top
       _ = CFSG.Open.pRank q D.M := s13_pRank_bar_top hprime hq2 D.M
-      _ ≤ eM D.M := pRank_le_eM_of_odd_prime hprime hq2
+      _ ≤ eM D.M := Inputs1719.UC410.pRank_le_eM hprime hq2
       _ ≤ CFSG.Open.evenRank G := eM_le_evenRank D
       _ = 3 := he3
   omega
@@ -91,7 +91,7 @@ theorem barImage_le_centralizer {D : Data G} {L L' J : Subgroup G}
     fun a ha b hb => uc22p22l_barImage_commute hL hJ hJL.symm a ha b hb
   have hcommL' : ∀ a ∈ barImage D.M L', ∀ b ∈ barImage D.M J, a * b = b * a :=
     fun a ha b hb => uc22p22l_barImage_commute hL' hJ hJL'.symm a ha b hb
-  rw [hX, s13_barImage_sup hLM hL'M, CFSG.centralizer_sup_eq]
+  rw [hX, UC22.u4x_barImage_sup hLM hL'M, CFSG.centralizer_sup_eq]
   refine le_inf ?_ ?_
   · intro x hx
     exact Subgroup.mem_centralizer_iff.mpr fun a ha => hcommL a ha x hx

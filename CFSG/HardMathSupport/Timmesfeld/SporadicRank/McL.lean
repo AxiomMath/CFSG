@@ -23,7 +23,7 @@ theorem pRank_McL_le :
     CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.McL) ≤ 6 := by
   have hN : Nat.card NativeSporadic.McL = 898128000 := CFSG.Sporadic.McL.card_McL
   have : Finite NativeSporadic.McL := Nat.finite_of_card_ne_zero (by rw [hN]; norm_num)
-  refine pRank_le_of_not_dvd (G := NativeSporadic.McL) (k := 6) Nat.prime_three ?_
+  refine LocalAnalysis.RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card (G := NativeSporadic.McL) (k := 6) Nat.prime_three ?_
   rw [hN]
   norm_num
 

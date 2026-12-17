@@ -4,6 +4,7 @@ public import CFSG.GF2Type.Smith1979.IdxFourBridge
 public import CFSG.GF2Type.Smith1979.IdxFourTransport
 public import CFSG.GF2Type.Smith1979.IdxFourHMain
 public import CFSG.GF2Type.Smith1979.IdxFourModelFacts
+import Certificates.Kernel.IdxFour.M0Coset
 
 public section
 
@@ -21,7 +22,7 @@ open CFSG.GF2Type.Smith1979.GammaU
 
 theorem modelInput_holds :
     ModelInput :=
-  ⟨card_M0, _, _, _, _, _, modelFacts⟩
+  ⟨KD.IF4M.card_M0, _, _, _, _, _, modelFacts⟩
 
 variable {G : Type} [Group G] [Finite G]
 

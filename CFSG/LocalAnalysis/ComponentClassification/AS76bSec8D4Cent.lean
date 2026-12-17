@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Cell
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -117,10 +121,10 @@ theorem torus_eq_one_of_sq
     rw [map_mul, trialityTorusHom_apply, h, map_one]
   have hp1 : a * a = 1 := congrArg Prod.fst hp
   have hp2 : β * β = 1 := congrArg Prod.snd hp
-  have ha : a = 1 := Units.ext (eq_one_of_mul_self_eq_one_of_two_eq_zero h2
+  have ha : a = 1 := Units.ext (eq_one_of_mul_self_eq_one_char_two h2
     (by rw [← Units.val_mul, hp1, Units.val_one]))
   have hβ : β = 1 := by
-    refine Units.ext (Subtype.ext (eq_one_of_mul_self_eq_one_of_two_eq_zero h2 ?_))
+    refine Units.ext (Subtype.ext (eq_one_of_mul_self_eq_one_char_two h2 ?_))
     have h3 := congrArg (fun u : (trialityFixedField K σ.toRingHom)ˣ =>
       ((u : trialityFixedField K σ.toRingHom) : K)) hp2
     simp only [Units.val_mul, Subfield.coe_mul, Units.val_one, Subfield.coe_one] at h3
@@ -167,10 +171,6 @@ theorem commute_d4x₆_of_mem
   obtain ⟨a, b, c₁, d, e, f, -, -, -, rfl⟩ := exists_d4coord σ (toRingHom_pow_three_d4 σ hσ) hu
   rw [mul_assoc, d4v_commute_d4x₆ σ hσ, ← mul_assoc, (commute_d4x₁_d4x₆ σ a c).eq, mul_assoc]
 
-theorem conj_eq_of_commute_d4 {G : Type*} [Group G] {u x : G} (h : u * x = x * u) :
-    u * x * u⁻¹ = x := by
-  rw [h, mul_inv_cancel_right]
-
 include hσ in
 theorem centre_inv_z
     [Finite K] {w : ModGL TwistTag.D4.tag K} (hw : w ∈ d4C K σ)
@@ -185,7 +185,7 @@ theorem centre_inv_z
     intro u
     constructor
     · intro hu
-      rwa [conj_eq_of_commute_d4 (hU u hu)]
+      rwa [conj_eq_of_comm (hU u hu)]
     · intro hu
       have h1 := hU _ hu
       have h2 : w * u * w⁻¹ = u := by
@@ -202,7 +202,7 @@ theorem centre_inv_z
     fun hx hxz => hwc _ hx hxz
   have h4 : ∀ δ : K, (a * δ + σ (a * δ) + σ (σ (a * δ))) = 0 ∧
       (δ * c + σ (δ * c) + σ (σ (δ * c))) = 0 := fun δ => by
-    have h := conj_eq_of_commute_d4 (hcw (d4x_short_mem σ hσ3 δ).2.2
+    have h := conj_eq_of_comm (hcw (d4x_short_mem σ hσ3 δ).2.2
       (commute_d4x₄_d4x₆ σ δ 1).eq)
     rw [coord_conj_d4x₄ σ hσ, d4x₄_eq_d4v σ] at h
     have h' := d4v_injective σ h
@@ -231,7 +231,7 @@ theorem d4v_conj_d4v
     (b c d e f B C D E F : K) :
     ∃ F', d4v K σ b c d e f * d4v K σ B C D E F * (d4v K σ b c d e f)⁻¹ = d4v K σ B C D E F' := by
   rw [d4v_inv σ hσ, d4v_mul σ hσ, d4v_mul σ hσ]
-  have h : ∀ x y : K, x + y + x = y := fun x y => by rw [add_comm x y, add_assoc, add_self_d4,
+  have h : ∀ x y : K, x + y + x = y := fun x y => by rw [add_comm x y, add_assoc, add_self_K,
     add_zero]
   exact ⟨_, d4v_congr σ (h b B) (h c C) (h d D) (h e E) rfl⟩
 
@@ -281,7 +281,7 @@ theorem centre_inv_t
   have hσ3 := toRingHom_pow_three_d4 σ hσ
   have h5C := (d4x_long_mem σ (map_one σ)).2.1
   have h5t : d4x₅ K 1 * d4t K σ = d4t K σ * d4x₅ K 1 := (commute_d4x₅_d4x₄ σ 1 1).eq
-  have hwz : w * d4z K * w⁻¹ = d4z K := conj_eq_of_commute_d4
+  have hwz : w * d4z K * w⁻¹ = d4z K := conj_eq_of_comm
     (hwc _ (d4x_long_mem σ (map_one σ)).2.2 (commute_d4x₄_d4x₆ σ 1 1).eq.symm)
   obtain ⟨v, hv, b, hb, b', hb', rfl⟩ := exists_cell_d4 σ hw
   have hθ := (weyl_theta_of_commute σ hσ hb hb' hwz).1
@@ -294,7 +294,7 @@ theorem centre_inv_t
       fun hx hxt => hwc _ hx hxt
     have h4 : ∀ δ : K, (a * δ + σ (a * δ) + σ (σ (a * δ))) = 0 ∧
         (δ * c + σ (δ * c) + σ (σ (δ * c))) = 0 := fun δ => by
-      have h := conj_eq_of_commute_d4 (hcw (d4x_short_mem σ hσ3 δ).2.2
+      have h := conj_eq_of_comm (hcw (d4x_short_mem σ hσ3 δ).2.2
         (by rw [d4t, ← d4x₄_add, ← d4x₄_add, add_comm]))
       rw [coord_conj_d4x₄ σ hσ, d4x₄_eq_d4v σ] at h
       have h' := d4v_injective σ h
@@ -351,13 +351,13 @@ theorem centre_inv_t
       calc trialityMiddleRep K * d4t K σ =
           trialityMiddleRep K * d4t K σ * (trialityMiddleRep K)⁻¹ * trialityMiddleRep K := by group
         _ = d4t K σ * trialityMiddleRep K := by rw [h]
-    have hn := conj_eq_of_commute_d4 (hcw (trialityRep_mem σ).2 hna).symm
+    have hn := conj_eq_of_comm (hcw (trialityRep_mem σ).2 hna).symm
     subst hb0 he0
     rw [trialityMiddleRep_conj_d4v σ hσ] at hn
     have hf0 := (d4v_injective σ hn).2.2.2.1
     exact ⟨d, hd, by rw [d4x₄_eq_d4v σ, hf0]⟩
   · exfalso
-    have h5 := conj_eq_of_commute_d4 (hwc _ h5C h5t)
+    have h5 := conj_eq_of_comm (hwc _ h5C h5t)
     obtain ⟨ε, φ, hε, hεσ, h₁⟩ := borel_conj_d4x₅ σ hσ hb'
     obtain ⟨μ, hμ, hfst⟩ := borel_conj_d4v_fst σ hσ hb
     have e1 : ∀ x, b * trialityOuterRep K * b' * x * (b * trialityOuterRep K * b')⁻¹ =
@@ -458,11 +458,6 @@ theorem conj_d4x₆_of_commute
   obtain ⟨w, -, b, hb, b', hb', rfl⟩ := exists_cell_d4 σ hg
   exact (weyl_theta_of_commute σ hσ hb hb' hz).2 c
 
-theorem commute_of_conj_eq_d4 {G : Type*} [Group G] {g x : G} (h : g * x * g⁻¹ = x) :
-    g * x = x * g := by
-  calc g * x = g * x * g⁻¹ * g := by group
-    _ = x * g := by rw [h]
-
 include hσ in
 theorem d4_centreData_z
     [Finite K] {z : ↥(d4C K σ)}
@@ -483,8 +478,8 @@ theorem d4_centreData_z
     exact d4x₆_mul_self K c
   · intro a ha g hg hgz
     obtain ⟨c, -, rfl⟩ := (mem_d4Zz σ).1 ha
-    exact (commute_of_conj_eq_d4 (conj_d4x₆_of_commute σ hσ hg
-      (conj_eq_of_commute_d4 hgz) c)).symm
+    exact (commute_of_conj_eq (conj_d4x₆_of_commute σ hσ hg
+      (conj_eq_of_comm hgz) c)).symm
   · intro w hw _ hwc hw2
     obtain ⟨f, hf, rfl⟩ := centre_inv_z σ hσ hw hwc hw2
     exact (mem_d4Zz σ).2 ⟨f, hf, rfl⟩
@@ -509,8 +504,8 @@ theorem d4_centreData_t
     exact d4x₄_mul_self σ c
   · intro a ha g hg hgt
     obtain ⟨c, hc, rfl⟩ := (mem_d4Zt σ).1 ha
-    exact (commute_of_conj_eq_d4 (conj_d4x₄_of_commute σ hσ hg
-      (conj_eq_of_commute_d4 hgt) hc)).symm
+    exact (commute_of_conj_eq (conj_d4x₄_of_commute σ hσ hg
+      (conj_eq_of_comm hgt) hc)).symm
   · intro w hw _ hwc hw2
     obtain ⟨d, hd, rfl⟩ := centre_inv_t σ hσ hw hwc hw2
     exact (mem_d4Zt σ).2 ⟨d, hd, rfl⟩

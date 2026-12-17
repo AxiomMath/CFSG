@@ -151,8 +151,8 @@ theorem cgsIn_twoCore_inf_of_le_or_le (hHM : pCoreOf 2 H ≤ M)
   refine iSup_le fun C => iSup_le fun hCU => iSup_le fun hC1 => iSup_le fun hchar => ?_
   have hNC : H ⊓ M ≤ H ⊓ Subgroup.normalizer (C : Set G) := by
     refine le_inf inf_le_left ?_
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := pCoreOf 2 (H ⊓ M)) (C.subgroupOf (pCoreOf 2 (H ⊓ M)))
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := pCoreOf 2 (H ⊓ M)) (C.subgroupOf (pCoreOf 2 (H ⊓ M)))
     rw [Subgroup.map_subgroupOf_eq_of_le hCU] at h1
     exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (H ⊓ M)).trans h1
   rcases hY hNC inf_le_left with h | h

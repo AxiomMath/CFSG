@@ -48,7 +48,7 @@ theorem uSL_mul (φ φ' : X →ₗ[k] E) (χ χ' : E →ₗ[k] X) (ψ ψ' : E �
   intro v
   change (unipElt φ χ ψ * unipElt φ' χ' ψ') v =
     unipElt (φ + φ') (χ + χ') (ψ + ψ' + φ ∘ₗ χ') v
-  rw [unipElt_mul]
+  rw [unipElt_mul_aux]
 
 theorem uSL_zero : uSL (0 : X →ₗ[k] E) (0 : E →ₗ[k] X) (0 : E →ₗ[k] E) = 1 := by
   apply SpecialLinearGroup.ext

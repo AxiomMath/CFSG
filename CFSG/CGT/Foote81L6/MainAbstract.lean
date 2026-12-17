@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5HallSDClose
 public import CFSG.Holt.TwoGroups
 public import CFSG.CGT.Foote81L6.Star
 public import CFSG.ClassicalInvolution.NormalQuaternion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,17 +19,9 @@ section Lift
 
 variable {H : Type} [Group H]
 
-theorem mem_comm_of_center_eq {S : Subgroup H} {z : H}
-    (hZ : (center ↥S).map S.subtype = zpowers z) : z ∈ S ∧ ∀ s ∈ S, s * z = z * s := by
-  have hz : z ∈ (center ↥S).map S.subtype := hZ ▸ mem_zpowers z
-  obtain ⟨y, hy, rfl⟩ := hz
-  refine ⟨y.2, fun s hs => ?_⟩
-  have := mem_center_iff.1 hy ⟨s, hs⟩
-  exact congrArg Subtype.val this
-
 theorem le_centralizer_of_center_eq {S : Subgroup H} {z : H}
     (hZ : (center ↥S).map S.subtype = zpowers z) : S ≤ centralizer ({z} : Set H) :=
-  fun s hs => mem_centralizer_singleton_iff.2 ((mem_comm_of_center_eq hZ).2 s hs)
+  fun s hs => mem_centralizer_singleton_iff.2 ((comm_of_center hZ).2 s hs)
 
 variable [Finite H]
 
@@ -70,7 +65,7 @@ theorem normalQuaternionAt_of_closed (S : Sylow 2 H) {z : H}
   set π : C →* centralizerQuot z := QuotientGroup.mk' Zc
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective Zc
   have hSz := le_centralizer_of_center_eq hZ
-  have hzS := (mem_comm_of_center_eq hZ).1
+  have hzS := (comm_of_center hZ).1
   set T := sylowQuotSylow S hSz
   have hT : (T : Subgroup (centralizerQuot z)) = sylowQuot S z := rfl
   set A₀ := D₀.A
@@ -134,7 +129,7 @@ theorem normalQuaternionAt_of_closed (S : Sylow 2 H) {z : H}
       have := congrArg Subtype.val hx
       rw [hφ] at this
       exact (QuotientGroup.eq_one_iff _).1 this
-    have h2 := mul_self_eq_one_of_mem_zpowers hzz hxZ
+    have h2 := Semidihedral.AllPrime.qdloc_sq_of_mem_zpowers hzz hxZ
     rw [pow_one, sq]
     exact Subtype.ext (Subtype.ext (by simpa using h2))
   have hrange : (AK : Subgroup ↥K) ≤ φ.range := by

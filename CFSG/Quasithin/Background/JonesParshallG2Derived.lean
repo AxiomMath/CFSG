@@ -24,10 +24,6 @@ variable {F : Type} [Field F] [CharP F 2]
     rfl
 
 omit [CharP F 2] in
-theorem mem_zornO0 {x : Multiplicative (quasithinZorn F)} :
-    x ∈ zornO0 F ↔ cayleyTr (Multiplicative.toAdd x) = 0 := Iff.rfl
-
-omit [CharP F 2] in
 @[expose] noncomputable def secEquivOfHom (D : FFModel) {M : Type*} [CommGroup M]
     (φ : ↥D.sec →* M) (hker : ∀ x, φ x = 1 → x ∈ D.ker.subgroupOf D.sec)
     (hker' : ∀ x ∈ D.ker.subgroupOf D.sec, φ x = 1) (hsurj : Function.Surjective φ) :

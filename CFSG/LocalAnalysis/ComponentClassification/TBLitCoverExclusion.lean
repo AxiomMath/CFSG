@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -18,7 +20,7 @@ theorem IsUnbalancingConfig.normalizes {b a : X} {Y E : Subgroup X}
   obtain ⟨-, -, -, -, -, -, -, hYa, hYE⟩ := id hC
   have hYn : (Y.subgroupOf (hull Y a E)).Normal := hull_normal hYa.le hYE.le
   have hJ : ∀ g : hull Y a E, (g : X) ∈ normalizer (Y : Set X) := fun g =>
-    UnbalancedLayer.mem_normalizer_of_subgroupOf (le_hull_left Y a E) (by
+    AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf (le_hull_left Y a E) (by
       rw [normalizer_eq_top_iff.mpr hYn]
       exact mem_top g)
   exact ⟨hJ ⟨a, mem_hull_elem Y a E⟩, fun e he => hJ ⟨e, le_hull_right Y a E he⟩⟩
@@ -152,10 +154,10 @@ theorem coverExclusion_of_inputs (hI : TBInputs) :
       (hI.solomon X hnonab hK hz hU b n Y hb hn h7 hYb hYc ⟨e⟩)
   by_contra hcen
   have hq := twoComponent_coreQuotient_quasisimple hYb hYc
-  have hZ2 := center_isPGroup_two_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
-    (Q := Y ⧸ pPrimeCore 2 Y)
+  have hZ2 := Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    (G := Y ⧸ pPrimeCore 2 Y)
   obtain ⟨hf, hfact, ⟨eSL⟩⟩ := psl_two_double_cover hI.griessTable hI.griessCovers hq hZ2 hcen hp
-    hp2 (LieType.CurtisTits.lieModel_of_mulEquiv (coreQuotientCenterEquiv Y).symm hm)
+    hp2 (LieModel.of_mulEquiv (coreQuotientCenterEquiv Y).symm hm)
   obtain ⟨haY, hEY⟩ := hC.normalizes
   obtain ⟨z, -, hz2, hz1, hzc, hzu⟩ := exists_central_involution hp2 hf
     ((Subgroup.topEquiv).trans eSL)

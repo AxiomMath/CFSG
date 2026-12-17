@@ -58,6 +58,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import Certificates.Data.E27Q2O
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -75,15 +76,9 @@ instance {n : ℕ} (x₀ xa xb : Fin n → ZMod 2) (g : Equiv.Perm (Fin n)) :
   unfold S16C11AltTriple
   infer_instance
 
-theorem s16c11_alt_sw2_mem {n : ℕ} (a b c d : Fin n) (h₁ : a ≠ b) (h₂ : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin n) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap h₁,
-    Equiv.Perm.sign_swap h₂]
-  decide
-
 @[expose] def S16C11AltSw2 {n : ℕ} (a b c d : Fin n) (h₁ : a ≠ b) (h₂ : c ≠ d) :
     ↥(alternatingGroup (Fin n)) :=
-  ⟨Equiv.swap a b * Equiv.swap c d, s16c11_alt_sw2_mem a b c d h₁ h₂⟩
+  ⟨Equiv.swap a b * Equiv.swap c d, sign_two_swaps a b c d h₁ h₂⟩
 
 instance s16c11AltModFinite (n : ℕ) : Finite (FFModel.altDn n).Mod := by
   have : Finite (FFModel.altDn n).Amb := by

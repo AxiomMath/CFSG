@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T6Fields
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -27,30 +33,6 @@ theorem t6RFacts_of (h11b : IVK_11_1b_nat) (h : T6Ctx N u p) {y : G} {R : Subgro
     R₂_center_of h hm hn hMod hTS.yK hy1 hTS.y_ord hRle hTS.R_card hTS.y_cent hTS.X_comm,
     K₁_irred_of h hm hn hMod hTS.yK hy1 hTS.y_ord hRle hTS.R_card hTS.y_cent⟩
 
-omit [Finite G] in
-theorem t6_mem_sup_of_le_normalizer {A B : Subgroup G} (hB : B ≤ Subgroup.normalizer (A : Set G))
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hn : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A := fun b hb a ha =>
-    (Subgroup.mem_normalizer_iff.1 (hB hb) a).1 ha
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := hy
-    refine ⟨a * (b * a' * b⁻¹), A.mul_mem ha (hn b hb a' ha'), b * b', B.mul_mem hb hb', ?_⟩
-    group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨b⁻¹ * a⁻¹ * b, ?_, b⁻¹, B.inv_mem hb, ?_⟩
-    · have := hn b⁻¹ (B.inv_mem hb) a⁻¹ (A.inv_mem ha)
-      simpa using this
-    · group
-
 theorem F_cent_z (h : T6Ctx N u p) {f : G} (hf : f ∈ N.F) : f * N.z = N.z * f :=
   h.FS f hf _ h.sec5.loc.z_mem_S
 
@@ -73,7 +55,7 @@ theorem X₁_inf_X₂ (h : T6Ctx N u p) : N.X₁ ⊓ N.X₂ = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   rw [Subgroup.mem_bot]
-  rcases t2C_zpowers_cases h.ctx.zz (h.sec5.loc.K_inter ⟨X₁_le_K₁ h hx.1, X₂_le_K₂ h hx.2⟩) with h1 | h1
+  rcases zpowers_cases h.ctx.zz (h.sec5.loc.K_inter ⟨X₁_le_K₁ h hx.1, X₂_le_K₂ h hx.2⟩) with h1 | h1
   · exact h1
   · exact absurd (h1 ▸ hx.1) (z_not_mem_pGroup h hX₁p)
 
@@ -134,14 +116,14 @@ theorem P_card (h : T6Ctx N u p) (hR : T6RFacts N p) :
 
 theorem F_norm_P (h : T6Ctx N u p) {f : G} (hf : f ∈ N.F) :
     ∀ x ∈ R₂ N p ⊔ N.X₁, f * x * f⁻¹ ∈ R₂ N p ⊔ N.X₁ :=
-  t6_norm_sup (fun _ hr => R₂_norm N p (F_le_M₂ h hf) hr)
+  keyRR_fwd (fun _ hr => R₂_norm N p (F_le_M₂ h hf) hr)
     (fun x hx => h.sec5.F5.F_normX₁ f hf x hx)
 
 theorem P_inf_F (h : T6Ctx N u p) : (R₂ N p ⊔ N.X₁) ⊓ N.F = ⊥ := by
   rw [eq_bot_iff]
   rintro f ⟨hfP, hfF⟩
   rw [Subgroup.mem_bot]
-  obtain ⟨r, hr, x, hx, rfl⟩ := t6_mem_sup_of_le_normalizer (X₁_le_normalizer_R₂ h) hfP
+  obtain ⟨r, hr, x, hx, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (X₁_le_normalizer_R₂ h) hfP
   have hzf := F_cent_z h hfF
   have hzx := z_cent_X₁ h hx
   have hrz : N.z * r * N.z⁻¹ = r := by
@@ -188,11 +170,11 @@ theorem Pst_pGroup (h : T6Ctx N u p) (hR : T6RFacts N p) {P₀ : Subgroup G} (hP
 
 theorem P_normU (h : T6Ctx N u p) {g : G} (hg : g ∈ t2U N.z u) :
     ∀ k ∈ R₂ N p ⊔ N.X₁, g * k * g⁻¹ ∈ R₂ N p ⊔ N.X₁ :=
-  t6_norm_sup (fun _ hr => R₂_norm N p (U_le_M₂ h hg) hr) (fun _ hx => U_norm_X₁ h hg hx)
+  keyRR_fwd (fun _ hr => R₂_norm N p (U_le_M₂ h hg) hr) (fun _ hx => U_norm_X₁ h hg hx)
 
 theorem Pst_normU (h : T6Ctx N u p) {P₀ : Subgroup G} (hP₀F : P₀ ≤ N.F) {g : G}
     (hg : g ∈ t2U N.z u) : ∀ k ∈ R₂ N p ⊔ N.X₁ ⊔ P₀, g * k * g⁻¹ ∈ R₂ N p ⊔ N.X₁ ⊔ P₀ := by
-  refine t6_norm_sup (P_normU h hg) (fun f hf => ?_)
+  refine keyRR_fwd (P_normU h hg) (fun f hf => ?_)
   rw [U_cent_F h hg (hP₀F hf)]; exact hf
 
 theorem X₁_faithful (h : T6Ctx N u p) (hR : T6RFacts N p) {x : G} (hx : x ∈ N.X₁)
@@ -242,7 +224,7 @@ theorem X₁_faithful (h : T6Ctx N u p) (hR : T6RFacts N p) {x : G} (hx : x ∈ 
   rcases hQ with hle | hle
   ·
     have hxK : x ∈ Kker := ⟨X₁_le_K₁ h hx, hxc⟩
-    rcases t2C_zpowers_cases h.ctx.zz (hle hxK) with h1 | h1
+    rcases zpowers_cases h.ctx.zz (hle hxK) with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hx) (z_not_mem_pGroup h hX₁p)
   ·
@@ -285,27 +267,13 @@ theorem t6_sq_root {x : G} (hx : Odd (orderOf x)) : ∃ k : ℕ, x ^ k * x ^ k =
   have h1 : x ^ (2 * j + 1) = 1 := by rw [← hj]; exact pow_orderOf_eq_one x
   rw [← pow_add, show j + 1 + (j + 1) = (2 * j + 1) + 1 by ring, pow_succ, h1, one_mul]
 
-omit [Finite G] in
-theorem t6_conj_mem_commutator {A B : Subgroup G} {x : G} (hA : ∀ a ∈ A, x * a * x⁻¹ ∈ A)
-    (hB : ∀ b ∈ B, x * b * x⁻¹ ∈ B) {l : G} (hl : l ∈ ⁅A, B⁆) : x * l * x⁻¹ ∈ ⁅A, B⁆ := by
-  let f : G →* G := (MulAut.conj x).toMonoidHom
-  have h1 : f l ∈ (⁅A, B⁆).map f := Subgroup.mem_map_of_mem f hl
-  rw [Subgroup.map_commutator] at h1
-  have hAf : A.map f ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact hA a ha
-  have hBf : B.map f ≤ B := by
-    rintro _ ⟨b, hb, rfl⟩
-    exact hB b hb
-  exact Subgroup.commutator_mono hAf hBf h1
-
 theorem X₁_le_comm (h : T6Ctx N u p) {P₀ : Subgroup G} :
     N.X₁ ≤ ⁅R₂ N p ⊔ N.X₁ ⊔ P₀, t2U N.z u⁆ := by
   have hX₁p : IsPGroup p ↥N.X₁ := by
     obtain ⟨m, hm⟩ := h.q₁_pow
     exact IsPGroup.of_card (n := m) (by rw [h.sec5.loc.card_X₁, hm])
   intro x hx
-  obtain ⟨k, hk⟩ := t6_sq_root (t6_odd_of_pGroup h.prime h.p_ne_two hX₁p hx)
+  obtain ⟨k, hk⟩ := t6_sq_root (odd_orderOf_of_isPGroup h.prime h.p_ne_two hX₁p hx)
   have hxk : x ^ k ∈ N.X₁ := N.X₁.pow_mem hx k
   have hinv := h.sec5.loc.u_inv_X₁ _ hxk
   have hu : u ∈ t2U N.z u := by
@@ -322,7 +290,7 @@ theorem X₁_le_comm (h : T6Ctx N u p) {P₀ : Subgroup G} :
 theorem X₂_le_comm (h : T6Ctx N u p) {P₀ : Subgroup G} :
     N.X₂ ≤ ⁅R₂ N p ⊔ N.X₁ ⊔ P₀, t2U N.z u⁆ := by
   intro x hx
-  obtain ⟨k, hk⟩ := t6_sq_root (t6_odd_of_pGroup h.prime h.p_ne_two (R₂_pGroup N h.prime) (X₂_le_R₂ h hx))
+  obtain ⟨k, hk⟩ := t6_sq_root (odd_orderOf_of_isPGroup h.prime h.p_ne_two (R₂_pGroup N h.prime) (X₂_le_R₂ h hx))
   have hxk : x ^ k ∈ N.X₂ := N.X₂.pow_mem hx k
   have hinv := h.sec5.loc.u_inv_X₂ _ hxk
   have hu : u ∈ t2U N.z u := by
@@ -377,7 +345,7 @@ theorem comm_le_P (h : T6Ctx N u p) {P₀ : Subgroup G} (hP₀F : P₀ ≤ N.F) 
   intro g hg v hv
   have hnorm : P₀ ≤ Subgroup.normalizer ((R₂ N p ⊔ N.X₁ : Subgroup G) : Set G) := fun f hf =>
     Subgroup.mem_normalizer_fintype (fun x hx => F_norm_P h (hP₀F hf) x hx)
-  obtain ⟨a, ha, f, hf, rfl⟩ := t6_mem_sup_of_le_normalizer hnorm hg
+  obtain ⟨a, ha, f, hf, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hnorm hg
   have hvf := U_cent_F h hv (hP₀F hf)
   have hfv : f * v * f⁻¹ = v := by
     have h1 : v * f = f * v := by
@@ -402,14 +370,14 @@ theorem norm_P_of (h : T6Ctx N u p) {P₀ : Subgroup G} (hP₀F : P₀ ≤ N.F) 
     ∀ k ∈ R₂ N p ⊔ N.X₁, x * k * x⁻¹ ∈ R₂ N p ⊔ N.X₁ := by
   intro k hk
   rw [← comm_eq_P h hP₀F] at hk ⊢
-  exact t6_conj_mem_commutator hxP hxU hk
+  exact conj_mem_commutator_VL hxP hxU hk
 
 theorem P_center_eq (h : T6Ctx N u p) (hR : T6RFacts N p) :
     ∀ y ∈ R₂ N p ⊔ N.X₁, (∀ x ∈ R₂ N p ⊔ N.X₁, x * y = y * x) ↔ y ∈ N.X₂ := by
   intro y hy
   constructor
   · intro hcen
-    obtain ⟨r, hr, x₀, hx₀, rfl⟩ := t6_mem_sup_of_le_normalizer (X₁_le_normalizer_R₂ h) hy
+    obtain ⟨r, hr, x₀, hx₀, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (X₁_le_normalizer_R₂ h) hy
     have hx₀1 : x₀ = 1 := by
       refine X₁_faithful h hR hx₀ (fun s hs => ?_)
       have hys : r * x₀ * s = s * (r * x₀) :=
@@ -427,7 +395,7 @@ theorem P_center_eq (h : T6Ctx N u p) (hR : T6RFacts N p) :
     rw [mul_one] at hcen ⊢
     exact (hR.center r hr).1 (fun x hx => hcen x (Subgroup.mem_sup_left hx))
   · intro hyX x hx
-    obtain ⟨a, ha, w, hw, rfl⟩ := t6_mem_sup_of_le_normalizer (X₁_le_normalizer_R₂ h) hx
+    obtain ⟨a, ha, w, hw, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (X₁_le_normalizer_R₂ h) hx
     have h1 : a * y = y * a := by
       have := R₂_cent h a ha y hyX
       calc a * y = (a * y * a⁻¹) * a := by group

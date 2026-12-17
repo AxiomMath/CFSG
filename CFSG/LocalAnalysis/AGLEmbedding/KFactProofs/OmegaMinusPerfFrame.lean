@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusPerfField
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusPerfExt
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,10 +107,10 @@ theorem Frame.polar_add_psi_coord (v : V) (z : Fin k → OmegaField) :
   refine Finset.sum_eq_zero fun j _ => ?_
   have ha : polar Q (v + F.psi (F.coord v)) (F.P j).a = 0 := by
     rw [polar_add_left, F.polar_psi_a, F.omegaIm_coord]
-    exact add_self_eq_zero'' _
+    exact two_add_self _
   have hb : polar Q (v + F.psi (F.coord v)) (F.P j).b = 0 := by
     rw [polar_add_left, F.polar_psi_b, F.omegaRe_coord]
-    exact add_self_eq_zero'' _
+    exact two_add_self _
   rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, ha, hb]
   simp
 
@@ -117,7 +118,7 @@ theorem AnisoPair.map_smul_add (P : AnisoPair Q) (α β : ZMod 2) :
     Q (α • P.a + β • P.b) = α + β + α * β := by
   rw [QuadraticMap.map_add Q, QuadraticMap.map_smul, QuadraticMap.map_smul, polar_smul_left_eq,
     polar_smul_right_eq, P.Q_a, P.Q_b, P.polar_ab]
-  rcases zmod_two_cases' α with rfl | rfl <;> rcases zmod_two_cases' β with rfl | rfl <;> decide
+  rcases zmod2_cases α with rfl | rfl <;> rcases zmod2_cases β with rfl | rfl <;> decide
 
 theorem Frame.algebraMap_map_psi (z : Fin k → OmegaField) :
     algebraMap (ZMod 2) OmegaField (Q (F.psi z)) = ∑ i, z i ^ 3 := by
@@ -143,7 +144,7 @@ theorem Frame.coord_x (hx : x ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (v : V
   funext i
   have hxx : x (x (F.P i).b) = (F.P i).a := by
     rw [F.x_b, map_add, ← F.b_eq, F.x_b]
-    have := add_self_eq_zero' (F.P i).b
+    have := f2_add_self (F.P i).b
     calc (F.P i).b + ((F.P i).a + (F.P i).b) = (F.P i).a + ((F.P i).b + (F.P i).b) := by abel
       _ = (F.P i).a := by rw [this, add_zero]
   have h1 : polar Q (x v) (F.P i).b = polar Q v (F.P i).a := by
@@ -307,7 +308,7 @@ theorem diagGL_pow_three (i₀ i₁ : Fin k) : diagGL i₀ i₁ ^ 3 = 1 := by
 
 theorem Frame.theta_diagGL {i₀ i₁ : Fin k} (h : i₀ ≠ i₁) :
     F.theta ⟨diagGL i₀ i₁, diagGL_mem h⟩ ((F.P i₀).a) = x ((F.P i₀).a) := by
-  rw [Frame.theta_apply, ← F.psi_single i₀, extEquiv_apply', F.coord_psi, add_self_eq_zero',
+  rw [Frame.theta_apply, ← F.psi_single i₀, extEquiv_apply', F.coord_psi, f2_add_self,
     zero_add, F.x_psi]
   congr 1
   rw [actEquiv_apply]

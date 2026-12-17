@@ -104,7 +104,7 @@ theorem hasCols_eichL {j : ℕ} (hj : j < 8) :
     rw [bv, eichL, ← h2]
     obtain ⟨hq, hb, -, -⟩ := pair0_ok hj
     exact congrArg plusCoords.symm (eichler_vecK card_zmod_two hq hb x)
-  rw [LinearEquiv.coe_coe, e, eichCols, List.getD_eq_getElem _ _ (by simpa using hk)]
+  rw [LinearEquiv.coe_toLinearMap, e, eichCols, List.getD_eq_getElem _ _ (by simpa using hk)]
   simp [pair0]
 
 theorem iotaC_eichL {j : ℕ} (hj : j < 8) : iotaC (eichL j) = ⟨gen j, gen_mem_omegaT hj⟩ := by

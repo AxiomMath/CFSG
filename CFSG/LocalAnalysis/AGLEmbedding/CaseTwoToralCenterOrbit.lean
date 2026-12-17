@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalCount
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

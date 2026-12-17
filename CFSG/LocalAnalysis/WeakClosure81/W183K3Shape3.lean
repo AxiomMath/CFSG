@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Quasithin.Background.F6SQTK
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Groups
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -20,37 +22,15 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsL2 IsL3 IsU3 IsSp4 IsAlt)
 open CFSG.Blueprint.Multiplier (genericOrders exceptionalOrders)
 open CFSG.RankThree.PartTwo.Sec4.Census (tableOrder)
 
-private lemma w183K3Shape3_isQuasisimple_of_open {J : Type} [Group J]
-    (hq : CFSG.Open.IsQuasisimple J) : CFSG.IsQuasisimple J := by
-  have : Group.IsPerfect J := ⟨hq.1⟩
-  exact CFSG.RankThree.PartTwo.Sec4.Census.isQuasisimple_of_isPerfect hq.2
-
-private lemma w183K3Shape3_models_of_blueprint {X : Type} [Group X] {t : StatedLieTag}
-    {n p f : ℕ} (h : CFSG.Blueprint.LieModel X t n p f)
-    (ht : t ∈ CFSG.Blueprint.classicalTags) : CFSG.Models.LieModel X t n p f := by
-  have hc : StatedClassicalModel X t n p f := CFSG.Blueprint.LieModel.statedClassicalModel h ht
-  exact ⟨hc.1, Or.inl hc⟩
-
-private lemma w183K3Shape3_false_of_dvd_two {J : Type} [Group J] [Finite J]
-    (hodd : Odd (Nat.card ↥(Subgroup.center J))) (hZ : Nontrivial ↥(Subgroup.center J))
-    (hdiv : Nat.card ↥(Subgroup.center J) ∣ 2) : False := by
-  have : Nontrivial ↥(Subgroup.center J) := hZ
-  have h1 : Nat.card ↥(Subgroup.center J) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdiv with h1 | h2
-    · exact h1
-    · rw [h2] at hodd
-      exact absurd hodd (by decide)
-  exact (Finite.one_lt_card (α := ↥(Subgroup.center J))).ne' h1
-
 private lemma w183K3Shape3_false_of_models {J X : Type} [Group J] [Finite J] [Group X]
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     (hq : CFSG.Open.IsQuasisimple J) (hodd : Odd (Nat.card ↥(Subgroup.center J)))
     (hZ : Nontrivial ↥(Subgroup.center J)) (e : J ⧸ Subgroup.center J ≃* X)
     {t : StatedLieTag} {n p f : ℕ} (hm : CFSG.Models.LieModel X t n p f)
     (htab : tableOrder t n p f ∣ 2) : False := by
-  have hq' : CFSG.IsQuasisimple J := w183K3Shape3_isQuasisimple_of_open hq
+  have hq' : CFSG.IsQuasisimple J := Quasithin.E2.isQuasisimple_of_open hq
   have hdiv := CFSG.RankThree.PartTwo.Sec4.Census.card_center_dvd_tableOrder hGA hq' e hm
-  exact w183K3Shape3_false_of_dvd_two hodd hZ (hdiv.trans htab)
+  exact w183K3Shape_false_of_dvd_two hodd hZ (hdiv.trans htab)
 
 private lemma w183K3Shape3_exc_psl2 {s f : ℕ} (hs2 : s ≠ 2) (h92 : ¬ (s = 3 ∧ f = 2)) :
     exceptionalOrders .PSL 2 s f = (1, 1) := by
@@ -67,9 +47,6 @@ private lemma w183K3Shape3_exc_psu3 {s f : ℕ} :
   unfold exceptionalOrders
   split <;> first | rfl | omega | (simp_all)
 
-private lemma w183K3Shape3_exc_psp2 {s f : ℕ} :
-    exceptionalOrders .PSp 2 s f = (1, 1) := rfl
-
 theorem kstar_false_of_L24U34
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     {J X : Type} [Group J] [Finite J] [Group X] (hq : CFSG.Open.IsQuasisimple J)
@@ -77,9 +54,9 @@ theorem kstar_false_of_L24U34
     (e : J ⧸ Subgroup.center J ≃* X) (h : IsL2 X 2 ∨ IsU3 X 2) : False := by
   rcases h with hL2 | hU3
   · exact w183K3Shape3_false_of_models hGA hq hodd hZ e
-      (w183K3Shape3_models_of_blueprint hL2 (by decide)) (by decide)
+      (w183K3Shape_models_of_blueprint hL2 (by decide)) (by decide)
   · exact w183K3Shape3_false_of_models hGA hq hodd hZ e
-      (w183K3Shape3_models_of_blueprint hU3 (by decide)) (by decide)
+      (w183K3Shape_models_of_blueprint hU3 (by decide)) (by decide)
 
 theorem kstar_false_of_L32
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
@@ -87,7 +64,7 @@ theorem kstar_false_of_L32
     (hodd : Odd (Nat.card ↥(Subgroup.center J))) (hZ : Nontrivial ↥(Subgroup.center J))
     (e : J ⧸ Subgroup.center J ≃* X) (h : IsL3 X 1) : False := by
   exact w183K3Shape3_false_of_models hGA hq hodd hZ e
-    (w183K3Shape3_models_of_blueprint h (by decide)) (by decide)
+    (w183K3Shape_models_of_blueprint h (by decide)) (by decide)
 
 theorem kstar_false_of_sp44
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
@@ -95,7 +72,7 @@ theorem kstar_false_of_sp44
     (hodd : Odd (Nat.card ↥(Subgroup.center J))) (hZ : Nontrivial ↥(Subgroup.center J))
     (e : J ⧸ Subgroup.center J ≃* X) (h : IsSp4 X 2) : False := by
   exact w183K3Shape3_false_of_models hGA hq hodd hZ e
-    (w183K3Shape3_models_of_blueprint h (by decide)) (by decide)
+    (w183K3Shape_models_of_blueprint h (by decide)) (by decide)
 
 theorem kstar_false_of_L2q
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
@@ -126,9 +103,9 @@ theorem kstar_false_of_psp4
   have hgcd : Nat.gcd 2 (p ^ 1 - 1) = 2 := by
     simpa using Nat.gcd_eq_left h2dvd
   have htab : tableOrder .PSp 2 p 1 = 2 := by
-    simp only [tableOrder, genericOrders, w183K3Shape3_exc_psp2, hgcd]
+    simp only [tableOrder, genericOrders, CFSG.LocalAnalysis.WeakClosure81.W183K3.w183K3Shape_exc_psp2, hgcd]
   exact w183K3Shape3_false_of_models hGA hq hodd hZ e
-    (w183K3Shape3_models_of_blueprint hSp (by decide)) (by rw [htab])
+    (w183K3Shape_models_of_blueprint hSp (by decide)) (by rw [htab])
 
 theorem kstar_mod12_of_L3
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
@@ -139,9 +116,9 @@ theorem kstar_mod12_of_L3
   have hZ' : Nat.card ↥(Subgroup.center J) ≠ 1 := by
     have : Nontrivial ↥(Subgroup.center J) := hZ
     exact (Finite.one_lt_card (α := ↥(Subgroup.center J))).ne'
-  have hq' : CFSG.IsQuasisimple J := w183K3Shape3_isQuasisimple_of_open hq
+  have hq' : CFSG.IsQuasisimple J := Quasithin.E2.isQuasisimple_of_open hq
   have hm : CFSG.Models.LieModel X .PSL 3 p 1 :=
-    w183K3Shape3_models_of_blueprint hL3 (by decide)
+    w183K3Shape_models_of_blueprint hL3 (by decide)
   have hdiv := CFSG.RankThree.PartTwo.Sec4.Census.card_center_dvd_tableOrder hGA hq' e hm
   have htab : tableOrder .PSL 3 p 1 = Nat.gcd 3 (p - 1) := by
     simp only [tableOrder, genericOrders, w183K3Shape3_exc_psl3 hne]
@@ -172,9 +149,9 @@ theorem kstar_mod12_of_U3
   have hZ' : Nat.card ↥(Subgroup.center J) ≠ 1 := by
     have : Nontrivial ↥(Subgroup.center J) := hZ
     exact (Finite.one_lt_card (α := ↥(Subgroup.center J))).ne'
-  have hq' : CFSG.IsQuasisimple J := w183K3Shape3_isQuasisimple_of_open hq
+  have hq' : CFSG.IsQuasisimple J := Quasithin.E2.isQuasisimple_of_open hq
   have hm : CFSG.Models.LieModel X .PSU 3 p 1 :=
-    w183K3Shape3_models_of_blueprint hU3 (by decide)
+    w183K3Shape_models_of_blueprint hU3 (by decide)
   have hdiv := CFSG.RankThree.PartTwo.Sec4.Census.card_center_dvd_tableOrder hGA hq' e hm
   have htab : tableOrder .PSU 3 p 1 = Nat.gcd 3 (p + 1) := by
     simp only [tableOrder, genericOrders, w183K3Shape3_exc_psu3]

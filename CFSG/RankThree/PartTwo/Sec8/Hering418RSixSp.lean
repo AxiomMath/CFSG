@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering418RSix
 public import CFSG.RankThree.PartTwo.Sec8.Hering418ROuter
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp4
 public import CFSG.Models.PGLOrders
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -39,35 +40,23 @@ theorem exists_mul_pow_inn_sp4 {F : Type} [Field F] [Finite F] [CharP F 2] {f : 
   exact hj
 
 
-theorem isSimpleGroup_projSp_two {j : ℕ} (hj : 2 ≤ j) :
-    IsSimpleGroup (projSp 2 (GaloisField 2 j)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hF : Nat.card (GaloisField 2 j) = 2 ^ j := GaloisField.card 2 j (by omega)
-  have hq : 4 ≤ 2 ^ j := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) hj
-  have := CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp
-    (GaloisField 2 j) 2 (by norm_num) (Or.inl (Or.inr (by rw [hF]; exact hq)))
-  exact (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage
-    (CFSG.Assembly.LowTwoRank.StatedSp 2 (GaloisField 2 j))).symm.isSimpleGroup
-
 theorem kF418OuterOn_SpFourSix : KF418OuterOn (fun X _ => IsSpFourSix X) := by
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa hbk
   obtain ⟨k, hk1, ⟨m, rfl⟩, ⟨φ⟩⟩ := hl
   have hm1 : 1 ≤ m := by omega
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hβ : Sec4.InducesOuterTheta b L := by
     rcases hbk with h | h
     · exact KFacts.InducesStdKind.inducesOuterTheta (k := .field) L h (by decide)
     · exact KFacts.InducesStdKind.inducesOuterTheta (k := .graphField) L h (by decide)
   obtain ⟨-, ⟨eC⟩⟩ := KFacts.barCentralizer_mulEquiv_projSp (n := m) (by omega) hb3 hβ ⟨φ⟩
   have hF3 : IsSimpleGroup (projSp 2 (GaloisField 2 (3 * m))) :=
-    isSimpleGroup_projSp_two (by omega)
+    Sec21.isSimpleGroup_projSp_two (by omega)
   have : IsSimpleGroup (L ⧸ aschbacherSolvableCore 3 L) := φ.isSimpleGroup
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_isQuasisimple_of_isSimpleGroup hL.2.2
+    Quasithin.SmithD37.center_eq_bot_b hL.2.2
   by_cases hm : m = 1
   ·
     subst hm
@@ -83,7 +72,7 @@ theorem kF418OuterOn_SpFourSix : KF418OuterOn (fun X _ => IsSpFourSix X) := by
     omega
   ·
     have hm2 : 2 ≤ m := by omega
-    have := isSimpleGroup_projSp_two hm2
+    have := Sec21.isSimpleGroup_projSp_two hm2
     have : IsSimpleGroup ↥(Sec8.barCentralizer (Subgroup.zpowers b) L) := eC.isSimpleGroup
     have hC := barCentralizer_le_imageModTheta_of_simple c.hbL hb3 hK inferInstance
       (imageModTheta_ne_bot c.hKL hKq)

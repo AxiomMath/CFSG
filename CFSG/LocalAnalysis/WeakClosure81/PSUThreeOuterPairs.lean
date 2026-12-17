@@ -69,7 +69,7 @@ theorem outer_pair_psu3 {L : Subgroup G}
     ∀ t₁ t₂ : G, t₁ ∉ L → t₂ ∉ L →
       orderOf t₁ = 2 → orderOf t₂ = 2 → t₁ * t₂ = t₂ * t₁ → t₁ * t₂ ∈ L :=
   outer_pair_psu3_of_statedModel hAS
-    (CFSG.GH74.Generic.stated_of_lieModel_PSU hL)
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hL)
 
 end CFSG.LocalAnalysis.WeakClosure81
 

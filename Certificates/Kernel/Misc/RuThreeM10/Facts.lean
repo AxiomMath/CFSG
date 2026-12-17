@@ -53,11 +53,11 @@ theorem pTA : ∀ i < EA.N, permB 11 4 (EA.T i) = true := allN_spec EA.perm
 
 theorem pTT : ∀ i < ET.N, permB 11 4 (ET.T i) = true := allN_spec ET.perm
 
-theorem get0 (p : Nat) : (unpack 11 4 p)[0]! = pg 4 (mask 4) p 0 := Orb.unpack_get (by norm_num)
+theorem get0 (p : Nat) : (unpack 11 4 p)[0]! = pg 4 (mask 4) p 0 := SporSch.unpack_getT (by norm_num)
 
 theorem invA_unpack {p : Nat} (hp : permB 11 4 p = true) : invA 11 (unpack 11 4 p) = invK p := by
   unfold invA invK
-  rw [comp_unpack' szOK' hp hp, eqA_id szOK' hp, eqA_id szOK' (permB_pcomp szOK' hp hp)]
+  rw [comp_unpack' szOK' hp hp, eqA_id szOK' hp, eqA_id szOK' (CFSG.KC.Wit3.permB_mul szOK' hp hp)]
   cases Nat.beq p (pidn 11 4) <;> rfl
 
 theorem stab : ruThreeStabOK = true := by
@@ -97,7 +97,7 @@ theorem center : ruThreeCenterOK = true := by
   have h3 : ruThreeM.size = 3 := by decide +kernel
   have hc : (allLt 3 fun l => commA 11 ruThreeTCert.pts[k]! ruThreeM[l]!) =
       allN 3 (fun l => CFSG.KC.FiveLocK.commK 11 4 (ET.T k) (ET.G l)) := by
-    refine CFSG.KC.FiveLocK.allLt_eq_allN fun l hl => ?_
+    refine KernelU6.Sec3.allLt_congrN fun l hl => ?_
     have hl' : l < ET.ng := by rwa [← bindT.1, h3]
     rw [enumT.2.2 k hk, bindT.2 l hl', CFSG.KC.FiveLocK.commA_unpack szOK' (pTT k hk) (pGT l hl')]
   rw [h3, hc, enumT.2.2 k hk, eqA_id szOK' (pTT k hk)]
@@ -133,9 +133,9 @@ theorem odd : oddNormalOK 11 ruThreeTCert = true := by
       change invA 11 (compA 11 (unpack 11 4 (ET.T k)) (conjA 11 (unpack 11 4 (ET.T g))
         (unpack 11 4 (ET.T k)))) = true
       rw [conj_unpack' szOK' (pTT g hg') hp, comp_unpack' szOK' hp
-        (permB_pcomp szOK' (pTT g hg') (permB_pcomp szOK' hp (permB_pinvS szOK' (pTT g hg'))))]
-      rw [invA_unpack (permB_pcomp szOK' hp (permB_pcomp szOK' (pTT g hg')
-        (permB_pcomp szOK' hp (permB_pinvS szOK' (pTT g hg')))))]
+        (CFSG.KC.Wit3.permB_mul szOK' (pTT g hg') (CFSG.KC.Wit3.permB_mul szOK' hp (CFSG.KC.Wit3.permB_inv szOK' (pTT g hg'))))]
+      rw [invA_unpack (CFSG.KC.Wit3.permB_mul szOK' hp (CFSG.KC.Wit3.permB_mul szOK' (pTT g hg')
+        (CFSG.KC.Wit3.permB_mul szOK' hp (CFSG.KC.Wit3.permB_inv szOK' (pTT g hg')))))]
       exact hgi
     · left
       rw [anyNP_eq] at h1

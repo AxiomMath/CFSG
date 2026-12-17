@@ -13,6 +13,7 @@ public import CFSG.Certificates.Kernel.Spor.PinvSSound
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 public import CFSG.Open.Defs
+import CFSG.Shared.Certificates.Data.Fi22Twist
 
 public section
 
@@ -34,14 +35,6 @@ open CFSG.RankThree.Native CFSG.LocalAnalysis.GLTheoremA.H1017.Fi22TwistNative
 #kc_forall_tree smallAll (fun c => ch431010small c = true) 57
   CertificateChecks.KernelFi22Rank.Q2.ch431010small
 
-theorem szA : szOK 3510 12 = true := by decide
-
-theorem hexNums_same (d : Nat) (s : String) :
-    hexNums d s = CFSG.Sporadic.FischerOddCore.hexNums d s := rfl
-
-theorem rowsOf_same (m : Nat) (a : Array Nat) :
-    rowsOf m a = CFSG.LocalAnalysis.GLTheoremA.H1017.Fi24RankNative.rowsOf m a := rfl
-
 theorem qGens_eq : qGens 2 = CFSG.LocalAnalysis.GLTheoremA.H1017.Fi24RankNative.rowsOf 3510
     (unpack (3510 * 5) 12 CertificateChecks.KernelFi22Rank.T.F) := by
   have e : qGens 2 = rowsOf 3510 (hexNums 3 qGensHex2) := rfl
@@ -54,7 +47,7 @@ theorem prep_of_PP {P : ℕ} (hP : PP 3510 12 P) :
   have hrep := (rep_permOfArr (CFSG.KS.Raw.Orb.isInvA_unpack
     (CFSG.KS.PinvS.permOK_pinvS hP.1 hP.2))).1
   refine ⟨(CFSG.KS.PF.canon_facts hP.1).2.2.1, fun i => ?_⟩
-  rw [MonoidHom.id_apply, ← hrep i, CFSG.KS.Raw.Orb.unpack_get i.isLt]
+  rw [MonoidHom.id_apply, ← hrep i, SporSch.unpack_getT i.isLt]
 
 theorem GI_vals : GI 0 = 1 ∧ GI 1 = 345 ∧ GI 2 = 2 ∧ GI 3 = 3 ∧ GI 4 = 292 := by
   decide +kernel
@@ -62,7 +55,7 @@ theorem GI_vals : GI 0 = 1 ∧ GI 1 = 345 ∧ GI 2 = 2 ∧ GI 3 = 3 ∧ GI 4 = 2
 theorem q2_abelian (A : Subgroup (Equiv.Perm (Fin 3510)))
     (hA : A ≤ Subgroup.closure (permsA 3510 (qGens 2)))
     (hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) : Nat.card A < 243 := by
-  obtain ⟨hsz, hget⟩ := CFSG.KC.Fi22RkS.rows_of (m := 3510) (K := 5) (w := 12) (by norm_num) szA
+  obtain ⟨hsz, hget⟩ := CFSG.KC.Fi22RkS.rows_of (m := 3510) (K := 5) (w := 12) (by norm_num) KernelFi22Twist.szTX
     rowsT
   have hPP : ∀ k < 5, PP 3510 12 (key (GI k)) := fun k hk => (hget k hk).2
   obtain ⟨g0, -, g2, g3, -⟩ := GI_vals

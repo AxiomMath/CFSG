@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainTargetProduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem map_pLayer_le_normalizer {X A : Subgroup G} (hAX : A ≤ X)
     · exact ((CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two _ B hA
         hB).2 hAB).1
   rintro y ⟨y', hy', rfl⟩
-  exact mem_normalizer_of_subgroupOf hAX (hEN hy')
+  exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hAX (hEN hy')
 
 theorem map_mk_eq_of_sup_pPrimeCore {b : G} {X T : Subgroup G}
     (hXb : X ≤ centralizer ({b} : Set G))
@@ -162,11 +164,11 @@ theorem orbit_fixed_component_comparison {a b : G} (ha : orderOf a = 2) (hab : a
     intro h
     have h1 := UnbalancingLocal.Correspondence.gsFixedLayer_subgroupOf hKHb haHb
     rw [← hK'eq] at h1
-    apply eq_of_subgroupOf_eq ((gsFixedLayer_le_inf _ a).trans (inf_le_left.trans hKHb)) hTHb
+    apply subgroupOf_injective_of_le ((gsFixedLayer_le_inf _ a).trans (inf_le_left.trans hKHb)) hTHb
     rw [h1]
     exact h
   refine ⟨hle, fun hne => hfix (hswap fun h => hne ?_), fun hidx => ?_⟩
-  · exact eq_of_subgroupOf_eq hMHb hMaHb (h.trans hconj)
+  · exact subgroupOf_injective_of_le hMHb hMaHb (h.trans hconj)
   · obtain ⟨hlay, hcov⟩ := heqc hidx
     refine ⟨hfix hlay, fun hMa => ?_⟩
     have hcov' := congrArg (map Hb.subtype) (hcov (by rw [hconj, ← hMa]))

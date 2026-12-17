@@ -202,7 +202,7 @@ theorem isGood_of_torus {N : ℕ} (hN1 : 1 ≤ N) (hN4 : 4 ≤ N) (i0 : Fin N) (
     IsSubnormal.step hKW_le hKW_normal
       (IsSubnormal.step hLbar_le_X hLbar_normal (IsSubnormal.refl X))
   have hcomp : GLAPComponent 3 X KW :=
-    CFSG.LocalAnalysis.GLTheoremA.S12.glaPComponent_of_quasisimple' (by norm_num) hsub hq hdvd
+    S10.glaPComponent_of_quasisimple (by norm_num) hsub hq hdvd
   show GLAPLayer 3 X ≠ ⊥
   intro hbot
   have hle : KW ≤ GLAPLayer 3 X := le_sSup hcomp

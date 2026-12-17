@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallInner
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBProjectiveInvolutionNonsquareComponents
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -168,10 +169,6 @@ end Neg
 section Quad4
 
 variable {K : Type} [Field K] [Finite K]
-
-omit [Finite K] in
-theorem card_units_of_card_three (hK : Nat.card K = 3) : Nat.card Kˣ = 2 := by
-  rw [Nat.card_units, hK]
 
 theorem card_range_quad_ge (hK : Nat.card K = 3) {A : GL (Fin 4) K} {lambda : Kˣ}
     (hns : ¬ IsSquare lambda.val) (hsq : A ^ 2 = GeneralLinearGroup.scalar (Fin 4) lambda) :

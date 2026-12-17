@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL312
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -79,7 +83,7 @@ theorem isGoodFor_of_mem_third (hq : QuasisimpleTwoPartInput)
   have hsc : t ∈ centralizer (E : Set G) := mem_centralizer_iff.mpr fun e he =>
     mem_centralizer_singleton_iff.mp (hEt he)
   obtain ⟨hAe, hA8⟩ :=
-    isElemAbelian_sup_zpowers_two (isElemAbelian_of_isKleinFour hE) ht2 htE hsc
+    isElemAbelian_sup_zpowers_two (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hE) ht2 htE hsc
   have htQ : t ∈ coreActionKernel K' := mem_coreActionKernel_of_ne hK'' hK' hK''K' htK''
   have hAQ : E ⊔ zpowers t ≤ coreActionKernel K' := sup_le (hEB.trans hBQ) (zpowers_le.mpr htQ)
   have htV : t ∈ centralizer (V : Set G) := mem_centralizer_iff.mpr fun w hw =>
@@ -93,7 +97,7 @@ theorem isGoodFor_of_mem_third (hq : QuasisimpleTwoPartInput)
       (wGroup_eq_of_le_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hE hEB hEK hE hEB)
   exact ⟨ht1, K, K', V, E ⊔ zpowers t, ⟨hK, hK', hne, hV, hVK', hAQ, hAV, hAe,
     by rw [hA8, hE.card_four], hAN, E, hE, le_sup_left, hEK⟩, hW,
-    Or.inl (mem_sup_right (mem_zpowers t))⟩
+    Or.inl (Subgroup.mem_sup_right (mem_zpowers t))⟩
 
 theorem isGoodFor_of_mem_right (hq : QuasisimpleTwoPartInput)
     (hR1 : Lemma32ConditionTwoInputFor simpleAmbient) (hG : SimpleAmbient G)
@@ -108,13 +112,13 @@ theorem isGoodFor_of_mem_right (hq : QuasisimpleTwoPartInput)
   obtain ⟨hK, hK', hne, hV, hVK', hBQ, hBV, hB, hB8, hBN, -⟩ := hP
   have h32 := lemma32FullFor_simple_of_twoPart hq hR1
   obtain ⟨htK', htB⟩ := mem_inf.mp htY
-  have hB2 : IsPGroup 2 B := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 B hB
+  have hB2 : IsPGroup 2 B := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 B hB
   have hsupB := inf_centralizer_sup_oddCoreIn_eq hB2 hBQ
   have hBt : B ≤ centralizer ({t} : Set G) := fun b hb =>
     mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp htB) b hb)
   have hEt : E ≤ centralizer ({t} : Set G) := hEB.trans hBt
-  obtain ⟨v, hvV, hv1⟩ := exists_mem_ne_one_of_isKleinFour hV
-  have hv2 := orderOf_eq_two_of_isKleinFour hV hvV hv1
+  obtain ⟨v, hvV, hv1⟩ := exists_ne_one_of_isKleinFour hV
+  have hv2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hvV hv1
   have hEV : E ≤ centralizer (V : Set G) := hEB.trans hBV
   have hvY : v ∈ K' ⊓ centralizer (E : Set G) := ⟨hVK' hvV, mem_centralizer_iff.mpr fun e he =>
     ((mem_centralizer_iff.mp (hEV he)) v hvV).symm⟩
@@ -188,7 +192,7 @@ theorem exists_isGoodFor_of_mem_left (hq : QuasisimpleTwoPartInput)
     obtain ⟨m, hm, hmS⟩ := exists_conj_mem_of_sup_oddCoreIn inf_le_left
       (inf_centralizer_sup_oddCoreIn_eq hS2' hSQ') htK'' ht2
     refine ⟨m, hm, ?_⟩
-    have hm2 : orderOf (m⁻¹ * t * m) = 2 := by rw [orderOf_inv_mul_mul, ht2]
+    have hm2 : orderOf (m⁻¹ * t * m) = 2 := by rw [orderOf_kconj, ht2]
     obtain ⟨hmK'', hmC⟩ := mem_inf.mp hmS
     exact isGoodFor_of_mem_third hq hR1 hG hN hP hE hEB hEK hK'' hK''K' hmK'' hm2
       (fun e he => mem_centralizer_singleton_iff.mpr
@@ -202,13 +206,13 @@ theorem exists_isGoodFor_of_mem_left (hq : QuasisimpleTwoPartInput)
     push Not at h
     exact hTF fun x hx => h x hx
   have ht'1 : t' ≠ 1 := fun h => ht'F (h ▸ F.one_mem)
-  have ht'2 : orderOf t' = 2 := orderOf_eq_two_of_isKleinFour hT ht'T ht'1
+  have ht'2 : orderOf t' = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hT ht'T ht'1
   have ht'K'' : t' ∈ K'' := (hTY.trans inf_le_left) ht'T
   have ht'S : t' ∈ centralizer ((F ⊔ V : Subgroup G) : Set G) := (hTY.trans inf_le_right) ht'T
   have ht'F' : t' ∈ centralizer (F : Set G) := centralizer_le (by exact_mod_cast le_sup_left) ht'S
   have ht'V : t' ∈ centralizer (V : Set G) := centralizer_le (by exact_mod_cast le_sup_right) ht'S
   obtain ⟨hAe, hA8⟩ :=
-    isElemAbelian_sup_zpowers_two (isElemAbelian_of_isKleinFour hF) ht'2 ht'F ht'F'
+    isElemAbelian_sup_zpowers_two (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hF) ht'2 ht'F ht'F'
   have hAQ : F ⊔ zpowers t' ≤ coreActionKernel K' :=
     sup_le (hFK.trans (le_coreActionKernel_of_ne hK' hK hne.symm))
       (zpowers_le.mpr (mem_coreActionKernel_of_ne hK'' hK' hK''K' ht'K''))
@@ -219,7 +223,7 @@ theorem exists_isGoodFor_of_mem_left (hq : QuasisimpleTwoPartInput)
       le_sup_left).symm.trans hWF
   have ht1 : t ≠ 1 := fun h => by rw [h, orderOf_one] at ht2; norm_num at ht2
   exact ⟨ht1, K, K', V, F ⊔ zpowers t', ⟨hK, hK', hne, hV, hVK', hAQ, hAV, hAe,
-    by rw [hA8, hF.card_four], hAN, F, hF, le_sup_left, hFK⟩, hW, Or.inl (mem_sup_left htF)⟩
+    by rw [hA8, hF.card_four], hAN, F, hF, le_sup_left, hFK⟩, hW, Or.inl (Subgroup.mem_sup_left htF)⟩
 
 theorem exists_isGoodFor_of_connected (hq : QuasisimpleTwoPartInput)
     (hR1 : Lemma32ConditionTwoInputFor simpleAmbient) (hG : SimpleAmbient G)
@@ -241,17 +245,17 @@ theorem exists_isGoodFor_of_connected (hq : QuasisimpleTwoPartInput)
     have hVQ : V ≤ coreActionKernel K'' := hVK'.trans (le_coreActionKernel_of_ne hK hK' hne)
     obtain ⟨k, hk, hkV⟩ := exists_conj_mem_of_sup_oddCoreIn inf_le_left
       (inf_centralizer_sup_oddCoreIn_eq hV2 hVQ) hx hx2
-    have hk2 : orderOf (k⁻¹ * x * k) = 2 := by rw [orderOf_inv_mul_mul, hx2]
+    have hk2 : orderOf (k⁻¹ * x * k) = 2 := by rw [orderOf_kconj, hx2]
     obtain ⟨g, hg, hgood⟩ := exists_isGoodFor_of_mem_left hq hR1 hG hN hP hE hEB hEK hconn hK₃ hK₃K
       hK₃K' hkV hk2
     refine ⟨k * g, mul_mem (hKH K'' hK hk) (hKH K₃ hK₃ hg), ?_⟩
     rwa [show (k * g)⁻¹ * x * (k * g) = g⁻¹ * (k⁻¹ * x * k) * g by group]
   by_cases h2 : K'' = K'
   · subst h2
-    have hB2 : IsPGroup 2 B := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 B hB
+    have hB2 : IsPGroup 2 B := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 B hB
     obtain ⟨k, hk, hkB⟩ := exists_conj_mem_of_sup_oddCoreIn inf_le_left
       (inf_centralizer_sup_oddCoreIn_eq hB2 hBQ) hx hx2
-    have hk2 : orderOf (k⁻¹ * x * k) = 2 := by rw [orderOf_inv_mul_mul, hx2]
+    have hk2 : orderOf (k⁻¹ * x * k) = 2 := by rw [orderOf_kconj, hx2]
     exact ⟨k, hKH K'' hK' hk, isGoodFor_of_mem_right hq hR1 hG hN hP hE hEB hEK hconn' hkB hk2⟩
   · have hE2 := isPGroup_of_isKleinFour hE
     have hEV : E ≤ centralizer (V : Set G) := hEB.trans hBV
@@ -261,7 +265,7 @@ theorem exists_isGoodFor_of_connected (hq : QuasisimpleTwoPartInput)
         (hVK'.trans (le_coreActionKernel_of_ne hK'' hK' h2))
     obtain ⟨m, hm, hmS⟩ := exists_conj_mem_of_sup_oddCoreIn inf_le_left
       (inf_centralizer_sup_oddCoreIn_eq hS2 hSQ) hx hx2
-    have hm2 : orderOf (m⁻¹ * x * m) = 2 := by rw [orderOf_inv_mul_mul, hx2]
+    have hm2 : orderOf (m⁻¹ * x * m) = 2 := by rw [orderOf_kconj, hx2]
     obtain ⟨hmK'', hmC⟩ := mem_inf.mp hmS
     exact ⟨m, hKH K'' hK'' hm, isGoodFor_of_mem_third hq hR1 hG hN hP hE hEB hEK hK'' h2 hmK'' hm2
       (fun e he => mem_centralizer_singleton_iff.mpr

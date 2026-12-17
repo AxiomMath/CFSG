@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.Sec15.Item1510ProofTools
 import CFSG.RankThree.PartTwo.Sec20.Step208MSPairProof
 import CFSG.RankThree.PartTwo.Sec18.Tools
 import CFSG.RankThree.PartTwo.Sec11.Item116R1LemP
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -27,7 +30,7 @@ private theorem card_eq_of_sup_inf {M N L : Subgroup G} (hLN : L ≤ N)
     (hNL : N ≤ Subgroup.normalizer (L : Set G)) (hsup : L ⊔ (N ⊓ M) = N)
     (hidx : (L ⊓ M).relIndex L = 280) :
     Nat.card N = 280 * Nat.card (N ⊓ M : Subgroup G) := by
-  have h1 := relIndex_sup_eq_of_le_normalizer (H := N ⊓ M) (N := L) (inf_le_left.trans hNL)
+  have h1 := relIndex_sup_right_of_le_normalizer (A := N ⊓ M) (D := L) (inf_le_left.trans hNL)
   rw [sup_comm, hsup] at h1
   have h2 := Subgroup.relIndex_mul_card L N
   rw [inf_eq_left.mpr hLN] at h2
@@ -100,12 +103,12 @@ theorem alt20_of_hyp1921
       sylow_top := ?_ }
   intro P hP
   obtain ⟨P₀, hP₀, hAP₀⟩ :=
-    exists_isSylowOf_le h.isE27.isPGroup (le_inf h.le_M h.le_N : A ≤ M ⊓ N)
+    LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le h.isE27.isPGroup (le_inf h.le_M h.le_N : A ≤ M ⊓ N)
   obtain ⟨hP₀M, -, hΩ₀, -⟩ := h6 P₀ hP₀ hAP₀
   have hP₀A : P₀ ≤ Subgroup.normalizer (A : Set G) :=
     Subgroup.le_normalizer.trans (Sec15.Proof1510.normalizer_le_of_eq_omegaOneThree hΩ₀.symm)
   have hP₀N : IsSylowOf 3 P₀ (Subgroup.normalizer (A : Set G)) := hP₀M.of_le hP₀A hNAM
-  obtain ⟨g, hg, rfl⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hP₀N hP
+  obtain ⟨g, hg, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hP₀N hP
   have hgA : A.map (MulAut.conj g).toMonoidHom = A := Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
   have hΩ : Sec18.omegaOneThree (P₀.map (MulAut.conj g).toMonoidHom) = A := by
     rw [Sec18.Item1810Proof.omegaOneThree_map_conj, hΩ₀, hgA]
@@ -119,7 +122,7 @@ theorem alt20_of_hyp1921
       ((Sec15.Proof1510.normalizer_le_of_eq_omegaOneThree hΩ.symm).trans hNAM),
     h7 _ hPM (hAP hcA), ?_⟩
   have hAe := h.isE27.1
-  have hΦ : frattini ↥A = ⊥ := Sec11.lemPc_frattini_eq_bot Nat.prime_three
+  have hΦ : frattini ↥A = ⊥ := lemPc_frattini_eq_bot Nat.prime_three
     (fun a b => Subtype.ext (hAe.1.is_comm.comm a b ▸ rfl))
     (fun x => Subtype.ext (by simpa using hAe.2 x x.2))
   rw [hΩ, hΦ, Subgroup.map_bot, Subgroup.mem_bot]

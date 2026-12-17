@@ -12,6 +12,12 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Ronan138SRefl
 public import CFSG.RankThree.PartTwo.Sec13.Ronan138SEnd
 public import CFSG.RankThree.PartTwo.Sec13.Ronan138SKPGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -59,8 +65,8 @@ theorem exists_pow_mul_pow_of_card {Z : Subgroup G} {a b : G} (haZ : a ∈ Z) (h
     exact hz
   rw [hset] at hz'
   obtain ⟨u, hu, v, hv, rfl⟩ := hz'
-  obtain ⟨α, rfl⟩ := exists_pow_eq_of_mem_zpowers hu
-  obtain ⟨β, rfl⟩ := exists_pow_eq_of_mem_zpowers hv
+  obtain ⟨α, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers hu
+  obtain ⟨β, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers hv
   exact ⟨α, β, rfl⟩
 
 omit [Finite G] in
@@ -107,7 +113,7 @@ theorem item138SN_of (h131 : Item131) (hspor : SporadicModels131) (h414 : Sec4.I
     Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hl)
   obtain ⟨π, p, f, Kf, _, hKf, hq, φ, -⟩ := hC
   have hq2 := two_lt_of_mulEquiv (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL) hKf hq φ
-  have hZL := Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hKf hq hq2)
+  have hZL := GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hKf hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h hZL
   have hcZ : c ∈ E ⊓ F := Subgroup.mem_inf.mpr ⟨hcE, hcF⟩
   have heE : e ∈ E := (zpowers_mem_omegaA_iff.mp heΩ).1
@@ -168,7 +174,7 @@ theorem item138SN_of (h131 : Item131) (hspor : SporadicModels131) (h414 : Sec4.I
       exact h3L
     have heq := eq_of_mem_thetaComponentsAt_of_maximal h.orderOf_eq hL hZL hFcL hF3
       (fun B hB hFB => (hFmax B hB hFB) ▸ le_rfl) hL' h3L'
-    exact map_conj_eq_iff_mem_normalizer.mp heq
+    exact dcm_map_conj_eq_iff.mp heq
   have hPL : P ⊓ L = F ⊓ L := by
     have hL9 := factorization_card_three_of_hyp138 hH hPGL
     have hP3 : IsPGroup 3 P := IsPGroup.of_card (n := 4) (by rw [h81]; norm_num)

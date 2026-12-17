@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29D2
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29D3
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
 
 public section
 
@@ -67,7 +68,7 @@ theorem mul_mem_normalizer_of_not (h : Ctx29w G x K A B Q y y D J) (hO : Obs52 B
     (hgB : g ∈ B) (hgN : g ∉ normalizer (J : Set G)) (heB : e ∈ B) (heN : e ∉ normalizer (J : Set G)) :
     e * g ∈ normalizer (J : Set G) := by
   have h8 := S3Sec29D2.eight_le_card_normalizer h hO
-  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := S3Sec29D2.exists_E h
+  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := Ctx29w.exists_E h
   obtain ⟨-, -, -, hB16, -⟩ := S3Sec29D2.B_decomp h ⟨hEK, hAE, hEel, hE4⟩
   set H : Subgroup ↥B := (B ⊓ normalizer (J : Set G)).subgroupOf B with hH
   have hcardH : Nat.card ↥H = Nat.card ↥(B ⊓ normalizer (J : Set G)) :=

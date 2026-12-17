@@ -89,8 +89,4 @@ theorem lieGoodComponentFixT_trialityD4_of : LieGoodComponentFixT .trialityD4 :=
 
 end Main
 
-theorem lieGoodComponentFixT_trialityD4 :
-    LieGoodComponentFixT .trialityD4 := by
-  exact lieGoodComponentFixT_trialityD4_of
-
 end CFSG.RankThree.PartOne.KLC

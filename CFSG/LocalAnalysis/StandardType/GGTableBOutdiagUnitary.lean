@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagProj
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -14,12 +15,6 @@ namespace TableB
 section Unitary
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem transpose_map_smul (σ : K →+* K) (c : K) (M : Matrix ι ι K) :
-    ((c • M).map σ)ᵀ = σ c • (M.map σ)ᵀ := by
-  ext i j
-  simp [Matrix.map_apply, map_mul]
 
 @[expose] def unitGroup (σ : K →+* K) : Subgroup (GL ι K) where
   carrier := {A | ((A : Matrix ι ι K).map σ)ᵀ * (A : Matrix ι ι K) = 1}
@@ -197,7 +192,7 @@ theorem ggOutdiagCyclic_unitary [Finite K] {n : ℕ} (hK : Nat.card K = (2 ^ n) 
   obtain ⟨l, hl⟩ := exists_norm_eq hq hK hμ0 hμq
   set A' := Matrix.GeneralLinearGroup.scalar ι l⁻¹ * A with hA'
   have hA'U : A' ∈ U := by
-    rw [mem_unitGroup, hA', coe_scalar_mul, transpose_map_smul, Matrix.smul_mul, Matrix.mul_smul,
+    rw [mem_unitGroup, hA', coe_scalar_mul, adj_smul, Matrix.smul_mul, Matrix.mul_smul,
       hA, smul_smul, smul_smul, hσ, ← hl]
     have h0 : ((l⁻¹ : Kˣ) : K) ^ 2 ^ n * ((l⁻¹ : Kˣ) : K) * (l : K) ^ (2 ^ n + 1) = 1 := by
       have hinv : ((l⁻¹ : Kˣ) : K) * (l : K) = 1 := Units.inv_mul l

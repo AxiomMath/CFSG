@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent0
 public import CFSG.Quasithin.EmptyFaithful.SBc17N2
 public import CFSG.Quasithin.EmptyFaithful.SBc17Cases
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -17,7 +19,7 @@ variable {G : Type} [Group G]
 @[expose] noncomputable def actOn {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set G)) :
     ↥J →* ↥(autOn J V) :=
   ((conjAct V).comp (Subgroup.inclusion hJV)).codRestrict (autOn J V)
-    (fun x => mem_autOn_iff.mpr ⟨x, hJV x.2, x.2, rfl⟩)
+    (fun x => FLc.mem_autOn_iff.mpr ⟨x, hJV x.2, x.2, rfl⟩)
 
 theorem coe_actOn {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set G)) (x : ↥J) :
     ((actOn hJV x : ↥(autOn J V)) : MulAut ↥V) = conjAct V ⟨x, hJV x.2⟩ := rfl
@@ -25,7 +27,7 @@ theorem coe_actOn {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set G
 theorem actOn_surjective {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set G)) :
     Function.Surjective (actOn hJV) := by
   rintro ⟨a, ha⟩
-  obtain ⟨x, hx, hxJ, rfl⟩ := mem_autOn_iff.mp ha
+  obtain ⟨x, hx, hxJ, rfl⟩ := FLc.mem_autOn_iff.mp ha
   exact ⟨⟨x, hxJ⟩, Subtype.ext rfl⟩
 
 theorem actOn_eq_one_iff {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set G)) (x : ↥J) :
@@ -37,7 +39,7 @@ theorem actOn_eq_one_iff {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V 
       have := congrArg (fun a : ↥(autOn J V) => (a : MulAut ↥V)) h
       exact this
     have h2 := congrArg (fun a : MulAut ↥V => ((a ⟨v, hv⟩ : ↥V) : G)) h1
-    simp only [conjAct_coe, MulAut.one_apply] at h2
+    simp only [SimsF5.tr_conjAct_apply, MulAut.one_apply] at h2
     calc v * (x : G) = ((x : G) * v * (x : G)⁻¹) * x := by rw [h2]
       _ = x * v := by group
   · intro h
@@ -47,7 +49,7 @@ theorem actOn_eq_one_iff {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V 
     apply Subtype.ext
     have h1 := h (v : G) v.2
     show ((conjAct V ⟨x, hJV x.2⟩ v : ↥V) : G) = (v : G)
-    rw [conjAct_coe]
+    rw [SimsF5.tr_conjAct_apply]
     calc (x : G) * v * (x : G)⁻¹ = (v * x) * (x : G)⁻¹ := by rw [← h1]
       _ = v := by group
 
@@ -118,7 +120,7 @@ theorem isBorelOfBlock_of_isBorelIn_autOn [Finite G] {J V B : Subgroup G}
         ∀ s ∈ Ss, ((actOn hJV ⟨x, hx⟩ : ↥(autOn J V)) : MulAut ↥V) * s *
           ((actOn hJV ⟨x, hx⟩ : ↥(autOn J V)) : MulAut ↥V)⁻¹ ∈ Ss := by
       intro x hx hxN s hs
-      obtain ⟨y, hyN, hyJ, rfl⟩ := mem_autOn_iff.mp (hSs.1 hs)
+      obtain ⟨y, hyN, hyJ, rfl⟩ := FLc.mem_autOn_iff.mp (hSs.1 hs)
       have hyS : y ∈ S := (hmemS y).mpr ⟨hyJ, hs⟩
       have hxyS : x * y * x⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hxN y).mp hyS
       obtain ⟨hxyJ, hxyA⟩ := (hmemS _).mp hxyS
@@ -163,7 +165,7 @@ theorem isBorelOfBlock_of_isBorelIn_autOn [Finite G] {J V B : Subgroup G}
     · refine sup_le (fun b hb => ⟨hBJ hb, ?_⟩) (fun o ho => ⟨pCoreOf_le 2 J ho, ?_⟩)
       · have hbJ := hBJ hb
         refine (hnorm b hbJ).mpr ?_
-        have h1 : conjAct V ⟨b, hJV hbJ⟩ ∈ autOn B V := mem_autOn_iff.mpr ⟨b, hJV hbJ, hb, rfl⟩
+        have h1 : conjAct V ⟨b, hJV hbJ⟩ ∈ autOn B V := FLc.mem_autOn_iff.mpr ⟨b, hJV hbJ, hb, rfl⟩
         rw [hBS] at h1
         exact h1.2
       · have hoJ := pCoreOf_le 2 J ho
@@ -180,7 +182,7 @@ theorem isBorelOfBlock_of_isBorelIn_autOn [Finite G] {J V B : Subgroup G}
       have h2 : ((actOn hJV ⟨x, hxJ⟩ : ↥(autOn J V)) : MulAut ↥V) ∈ autOn B V := by
         rw [hBS]
         exact ⟨(actOn hJV ⟨x, hxJ⟩).2, h1⟩
-      obtain ⟨b, hbN, hbB, hb⟩ := mem_autOn_iff.mp h2
+      obtain ⟨b, hbN, hbB, hb⟩ := FLc.mem_autOn_iff.mp h2
       have hbJ := hBJ hbB
       have h3 : b⁻¹ * x ∈ pCoreOf 2 J := by
         apply hCO
@@ -199,23 +201,6 @@ theorem isBorelOfBlock_of_isBorelIn_autOn [Finite G] {J V B : Subgroup G}
       have e : x = b * (b⁻¹ * x) := by group
       rw [e]
       exact mul_mem (Subgroup.mem_sup_left hbB) (Subgroup.mem_sup_right h3)
-
-theorem center_sl_two_charTwo_eq_bot {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  rw [Subgroup.mem_bot]
-  have hr1 : r = 1 := by
-    have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-    have h0 : (r - 1) ^ 2 = 0 := by
-      calc (r - 1) ^ 2 = r ^ 2 - 2 * r + 1 := by ring
-        _ = 0 := by rw [hr]; linear_combination (1 - r) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h0)
-  ext i j
-  rw [← hA', hr1]
-  simp [Matrix.one_apply]
 
 theorem card_ne_three_of_quasisimple {Γ : Type*} [Group Γ] (h : CFSG.IsQuasisimple Γ) :
     Nat.card Γ ≠ 3 := by
@@ -243,15 +228,15 @@ theorem isL2BorelBlock_of_C27L2 [Finite G] {H R M J : Subgroup G}
   obtain ⟨hchi, ⟨n, hn, hlin⟩, -, hB⟩ := h
   refine ⟨hchi.1.1, ⟨n, hn, hlin⟩, ?_⟩
   set V := omegaOneCenterOf (pCoreOf 2 (J ⊔ R)) with hV
-  have hJV : J ≤ Subgroup.normalizer (V : Set G) := le_normalizer_V J R
+  have hJV : J ≤ Subgroup.normalizer (V : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup J R
   have hOC : pCoreOf 2 J ≤ Subgroup.centralizer (V : Set G) := fun x hx =>
-    (h1a (pCoreOf_le_pCoreOf_sup hR hx)).2
+    (h1a (pCoreOf_le_pCoreOf_sup_of_normalizer hR hx)).2
   have hD : J ⊓ Subgroup.centralizer (V : Set G) ≤ oTwoZIn J := inf_centralizer_le_oTwoZIn h1b
   have hCO : J ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 J := by
     intro x hx
     obtain ⟨F, hF, hFin, hcard, α, hα, hker, -⟩ := hlin
     have : CharP F 2 := charP_two_of_card_eq_pow hcard
-    obtain ⟨hxJ, hxc⟩ := mem_oTwoZIn_iff.mp (hD hx)
+    obtain ⟨hxJ, hxc⟩ := H13.Sec1211Nq.mem_oTwoZIn.mp (hD hx)
     have h1 : α ⟨x, hxJ⟩ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
       refine Subgroup.mem_center_iff.mpr fun g => ?_
       obtain ⟨ℓ, rfl⟩ := hα g
@@ -262,7 +247,7 @@ theorem isL2BorelBlock_of_C27L2 [Finite G] {H R M J : Subgroup G}
         exact h2
       rw [map_mul, map_inv, map_mul, map_mul, inv_mul_eq_one] at h3
       exact h3
-    rw [center_sl_two_charTwo_eq_bot, Subgroup.mem_bot] at h1
+    rw [center_SL2_eq_bot', Subgroup.mem_bot] at h1
     exact (map_eq_one_iff_mem_pCoreOf hker ⟨x, hxJ⟩).mp h1
   have h3 : Nat.card (↥J ⧸ CFSG.pCore 2 ↥J) ≠ 3 := card_ne_three_of_quasisimple hq
   have := isBorelOfBlock_of_isBorelIn_autOn hJV hOC hCO h3 (inf_le_right : M ⊓ J ≤ J) hB

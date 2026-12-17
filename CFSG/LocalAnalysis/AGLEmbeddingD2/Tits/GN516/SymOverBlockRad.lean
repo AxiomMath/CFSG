@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.BlockLift
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFBlockLiftBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,24 +20,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type*} [Group G]
-
-private theorem isPGroup_two_of_sq {V : Subgroup G} (h : ∀ x ∈ V, x ^ 2 = 1) :
-    IsPGroup 2 V := by
-  intro g
-  exact ⟨1, Subtype.ext (by simpa using h (g : G) g.2)⟩
-
-private theorem le_normalizer_inf_of {A B N : Subgroup G}
-    (hA : N ≤ Subgroup.normalizer (A : Set G)) (hB : N ≤ Subgroup.normalizer (B : Set G)) :
-    N ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact and_congr (Subgroup.mem_normalizer_iff.mp (hA hg) x)
-    (Subgroup.mem_normalizer_iff.mp (hB hg) x)
-
-private theorem conj_mem_of_mem_normalizer {V : Subgroup G} {x v : G}
-    (hx : x ∈ Subgroup.normalizer (V : Set G)) (hv : v ∈ V) : x * v * x⁻¹ ∈ V :=
-  (Subgroup.mem_normalizer_iff.mp hx v).mp hv
 
 private theorem conj_mem_centralizer_of_le {K V : Subgroup G}
     (hKV : K ≤ Subgroup.normalizer (V : Set G)) {g x : G} (hg : g ∈ K)
@@ -46,30 +34,6 @@ private theorem conj_mem_centralizer_of_le {K V : Subgroup G}
     _ = g * (x * (g⁻¹ * v * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
     _ = g * x * g⁻¹ * v := by group
 
-private theorem le_normalizer_centralizer_of_le {K V : Subgroup G}
-    (hKV : K ≤ Subgroup.normalizer (V : Set G)) :
-    K ≤ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact conj_mem_centralizer_of_le hKV hg
-  · intro hx
-    simpa [mul_assoc] using conj_mem_centralizer_of_le hKV (K.inv_mem hg) hx
-
-private theorem radFree_exists_pow_two_odd [Finite G] (h : G) :
-    ∃ a : ℕ, Odd (orderOf (h ^ 2 ^ a)) := by
-  set a := (orderOf h).factorization 2 with ha
-  refine ⟨a, ?_⟩
-  have hmodd : Odd (orderOf h / 2 ^ a) := by
-    have : ¬ 2 ∣ orderOf h / 2 ^ a := Nat.not_dvd_ordCompl Nat.prime_two (orderOf_pos h).ne'
-    exact Nat.odd_iff.mpr (by omega)
-  have : orderOf (h ^ 2 ^ a) = orderOf h / 2 ^ a := by
-    rw [orderOf_pow' _ (by positivity)]
-    have hg : Nat.gcd (orderOf h) (2 ^ a) = 2 ^ a := Nat.gcd_eq_right (Nat.ordProj_dvd _ _)
-    rw [hg]
-  rw [this]; exact hmodd
-
 private def radFreeD (K Q V : Subgroup G) (hV : K ≤ Subgroup.normalizer (V : Set G)) :
     Subgroup G where
   carrier := {x | x ∈ K ∧ ∀ q ∈ Q, ⁅q, x⁆ ∈ V}
@@ -83,7 +47,7 @@ private def radFreeD (K Q V : Subgroup G) (hV : K ≤ Subgroup.normalizer (V : S
     have e : ⁅q, x * y⁆ = ⁅q, x⁆ * (x * ⁅q, y⁆ * x⁻¹) := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact V.mul_mem (hxq q hq) (conj_mem_of_mem_normalizer (hV hx) (hyq q hq))
+    exact V.mul_mem (hxq q hq) (uq_conj_mem (hV hx) (hyq q hq))
   inv_mem' := by
     rintro x ⟨hx, hxq⟩
     show x⁻¹ ∈ K ∧ ∀ q ∈ Q, ⁅q, x⁻¹⁆ ∈ V
@@ -91,7 +55,7 @@ private def radFreeD (K Q V : Subgroup G) (hV : K ≤ Subgroup.normalizer (V : S
     have e : ⁅q, x⁻¹⁆ = x⁻¹ * ⁅q, x⁆⁻¹ * x := by
       simp only [commutatorElement_def]; group
     rw [e]
-    have h := conj_mem_of_mem_normalizer (hV (K.inv_mem hx)) (V.inv_mem (hxq q hq))
+    have h := uq_conj_mem (hV (K.inv_mem hx)) (V.inv_mem (hxq q hq))
     rwa [inv_inv] at h
 
 private theorem mem_radFreeD {K Q V : Subgroup G} {hV : K ≤ Subgroup.normalizer (V : Set G)}
@@ -108,7 +72,7 @@ private theorem comm_pCore_le_blockU [Finite G] {K K' : Subgroup G} (hK'K : K' �
     le_inf (Subgroup.le_normalizer_iff_commutator_le_left.1 hK'Q)
       (Subgroup.le_normalizer_iff_commutator_le_right.1 hQN)
   have hN : K' ≤ Subgroup.normalizer ((pCoreOf 2 K ⊓ K' : Subgroup G) : Set G) :=
-    le_normalizer_inf_of hK'Q Subgroup.le_normalizer
+    H13.QRC.le_normalizer_inf hK'Q Subgroup.le_normalizer
   have hI : pCoreOf 2 K ⊓ K' ≤ pCoreOf 2 K' :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hN
       (hQ2.to_le inf_le_left)
@@ -132,7 +96,7 @@ private theorem blockU_le_comm_sup_blockZ [Finite G] {K K' V : Subgroup G}
   have hK'Z : K' ≤ Subgroup.normalizer (blockZ K' : Set G) :=
     (Subgroup.le_centralizer_iff.1 hZC).trans (Subgroup.centralizer_le_normalizer _)
   have hW : K' ≤ Subgroup.normalizer ((⁅V, K'⁆ ⊔ blockZ K' : Subgroup G) : Set G) :=
-    fun y hy => mem_normalizer_sup (hK'N1 hy) (hK'Z hy)
+    fun y hy => mem_normalizer_sup' (hK'N1 hy) (hK'Z hy)
   rcases hK'.2.2.2.2.2 (⁅V, K'⁆ ⊔ blockZ K') le_sup_right (sup_le hN1U inf_le_left) hW with h | h
   · exfalso
     have hN1Z : ⁅V, K'⁆ ≤ blockZ K' := le_sup_left.trans h.le
@@ -194,7 +158,7 @@ private theorem conjClosure_le_radFreeD {K K' V : Subgroup G} (hK'K : K' ≤ K)
   have e : ⁅q, h * z * h⁻¹⁆ = h * ⁅h⁻¹ * q * h, z⁆ * h⁻¹ := by
     simp only [commutatorElement_def]; group
   rw [e]
-  exact conj_mem_of_mem_normalizer (hKV hh) (hzD _ hq')
+  exact uq_conj_mem (hKV hh) (hzD _ hq')
 
 private theorem twoResidual_le_conjClosure [Finite G] {K K' S : Subgroup G}
     (hS : IsSylowTwoOf S K) (hK'K : K' ≤ K) (hgen : K ≤ conjClosure K' K ⊔ S) :
@@ -210,7 +174,7 @@ private theorem exists_pow_two_eq_one [Finite G] {K V : Subgroup G} (hF : CharTw
     (hKV : K ≤ Subgroup.normalizer (V : Set G)) {y : G}
     (hyD : y ∈ radFreeD K (pCoreOf 2 K) V hKV) (hyC : y ∈ Subgroup.centralizer (V : Set G)) :
     ∃ k : ℕ, y ^ 2 ^ k = 1 := by
-  obtain ⟨a, ha⟩ := radFree_exists_pow_two_odd y
+  obtain ⟨a, ha⟩ := GN.exists_pow_two_odd y
   refine ⟨a, ?_⟩
   have hxD := (radFreeD K (pCoreOf 2 K) V hKV).pow_mem hyD (2 ^ a)
   have hxC := (Subgroup.centralizer (V : Set G)).pow_mem hyC (2 ^ a)
@@ -271,7 +235,7 @@ theorem radFree_of_shortBlock {G : Type} [Group G] [Finite G] {K S V K' : Subgro
     inf_le_left.trans (twoResidual_le K)
   have hKR : K ≤ Subgroup.normalizer
       ((twoResidual K ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf_of (le_normalizer_twoResidual K) (le_normalizer_centralizer_of_le hKV)
+    H13.QRC.le_normalizer_inf (le_normalizer_twoResidual K) (B6.le_normalizer_centralizer hKV)
   have hR2 : IsPGroup 2 (twoResidual K ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) := by
     intro g
     have hg := g.2

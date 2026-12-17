@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.DadeMapWellDefinedLinear
 import CFSG.FeitThompson.Representations.DadeSupportPacketCount
 import CFSG.FeitThompson.Representations.DadeSupportPacketsLocalClasses
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -26,8 +27,8 @@ theorem natCard_inf_centralizer_eq_of_conj [Finite G] (L : Subgroup G) {a b l : 
       exact ⟨m * l⁻¹, mul_mem hm (inv_mem hl), by rw [← hab]; group⟩
     · rintro ⟨m, hm, rfl⟩
       exact ⟨m * l, mul_mem hm hl, by rw [← hab]; group⟩
-  have ha := ncard_setOf_conj_mul_natCard_inf_centralizer L a
-  have hb := ncard_setOf_conj_mul_natCard_inf_centralizer L b
+  have ha := ncard_conj_mul_card_inf_centralizer L a
+  have hb := ncard_conj_mul_card_inf_centralizer L b
   rw [hclass] at ha
   have hne : {c : G | ∃ m ∈ L, m * b * m⁻¹ = c}.ncard ≠ 0 := by
     intro hzero
@@ -95,7 +96,7 @@ theorem natCard_mul_sum_eq_natCard_mul_sum [Fintype G] (hD : IsDadeData L A H) {
           = {b : G | ∃ l ∈ L, l * a₀ * l⁻¹ = b}.ncard := by
         rw [← Set.ncard_coe_finset, hset]
       rw [hcard]
-      have horb := ncard_setOf_conj_mul_natCard_inf_centralizer L a₀
+      have horb := ncard_conj_mul_card_inf_centralizer L a₀
       calc ({b : G | ∃ l ∈ L, l * a₀ * l⁻¹ = b}.ncard : ℂ) * (c a₀ * w a₀)
           = (({b : G | ∃ l ∈ L, l * a₀ * l⁻¹ = b}.ncard *
               Nat.card ↥(L ⊓ Subgroup.centralizer ({a₀} : Set G)) : ℕ) : ℂ) * w a₀ := by

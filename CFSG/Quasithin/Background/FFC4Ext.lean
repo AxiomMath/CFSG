@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B4ModelsLie
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -43,35 +45,6 @@ theorem wedgeForm_comm (x : E →ₗ[ZMod 2] E) (α β : Dual (ZMod 2) E) (a b :
     funext i
     fin_cases i <;> rfl
   rw [this, wedgeForm_ιMulti]
-
-theorem notMem_span_pair {a b x : E} (h0 : x ≠ 0) (ha : x ≠ a) (hb : x ≠ b) (hab : x ≠ a + b) :
-    x ∉ span (ZMod 2) {a, b} := by
-  intro hx
-  obtain ⟨s, t, hst⟩ := mem_span_pair.1 hx
-  rcases zmod_two_eq_zero_or_one s with rfl | rfl <;>
-    rcases zmod_two_eq_zero_or_one t with rfl | rfl
-  · exact h0 (by rw [← hst]; simp)
-  · exact hb (by rw [← hst]; simp)
-  · exact ha (by rw [← hst]; simp)
-  · exact hab (by rw [← hst]; simp)
-
-theorem exists_form_pair {a b x : E} (hx : x ∉ span (ZMod 2) {a, b}) :
-    ∃ α : Dual (ZMod 2) E, α x = 1 ∧ α a = 0 ∧ α b = 0 := by
-  obtain ⟨α, hα, hαx⟩ := exists_dual_eq_one_of_notMem hx
-  exact ⟨α, hαx, hα a (subset_span (by simp)), hα b (subset_span (by simp))⟩
-
-theorem exists_form_single {a x : E} (hx : x ∉ span (ZMod 2) {a}) :
-    ∃ α : Dual (ZMod 2) E, α x = 1 ∧ α a = 0 := by
-  obtain ⟨α, hα, hαx⟩ := exists_dual_eq_one_of_notMem hx
-  exact ⟨α, hαx, hα a (subset_span (by simp))⟩
-
-theorem notMem_span_singleton {a x : E} (h0 : x ≠ 0) (ha : x ≠ a) : x ∉ span (ZMod 2) {a} := by
-  rw [← SetLike.mem_coe, ← Set.singleton_subset_iff, ← span_le]
-  intro h
-  have hx : x ∈ span (ZMod 2) {a} := h (subset_span rfl)
-  rcases (mem_span_singleton_iff_two).1 hx with h1 | h1
-  · exact h0 h1
-  · exact ha h1
 
 theorem eq_one_of_forall_extSq [FiniteDimensional (ZMod 2) E] (hd : 3 ≤ finrank (ZMod 2) E)
     (x : E ≃ₗ[ZMod 2] E) (h : ∀ m, exteriorPower.map 2 (x : E →ₗ[ZMod 2] E) m = m) : x = 1 := by

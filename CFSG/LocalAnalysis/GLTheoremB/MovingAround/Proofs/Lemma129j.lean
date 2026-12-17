@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129Q
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,23 +51,6 @@ end Impl
 section Perm
 
 variable {G : Type} [Group G] [Finite G] {N K F : Subgroup G}
-
-theorem perm_comm_of_fix_of_supp {Ω₀ : Set (Fin 13)} {a b : Equiv.Perm (Fin 13)}
-    (ha : ∀ j ∈ Ω₀, a j = j) (hb : ∀ j, j ∉ Ω₀ → b j = j) : a * b = b * a := by
-  refine Equiv.ext fun p => ?_
-  by_cases hp : p ∈ Ω₀
-  · have hbp : b p ∈ Ω₀ := by
-      by_contra h
-      have hbpp : b p = p := b.injective (hb _ h)
-      apply h
-      rw [hbpp]
-      exact hp
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ha _ hp, ha _ hbp]
-  · have hap : a p ∉ Ω₀ := by
-      intro h
-      have happ : a p = p := a.injective (ha _ h)
-      exact hp (happ ▸ h)
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hb _ hp, hb _ hap]
 
 omit [Finite G] in
 theorem exists_x_zeta {n : ℕ} (hn13 : n = 13)
@@ -250,20 +235,6 @@ end Perm
 
 section Lift
 
-theorem mem_normalizer_of_pow_three {Y : Type*} [Group Y] {H : Subgroup Y} {x : Y} (hx : x ^ 3 = 1)
-    (h : ∀ w ∈ H, x * w * x⁻¹ ∈ H) : x ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨h w, fun hw => ?_⟩
-  have h1 := h _ (h _ hw)
-  have e : x * (x * (x * w * x⁻¹) * x⁻¹) * x⁻¹ = w := by
-    have hx' : x * (x * x) = 1 := by rw [← pow_three]; exact hx
-    calc x * (x * (x * w * x⁻¹) * x⁻¹) * x⁻¹ = (x * (x * x)) * w * (x * (x * x))⁻¹ := by
-          simp only [mul_inv_rev, mul_assoc]
-      _ = w := by rw [hx']; group
-  rw [e] at h1
-  exact h1
-
 theorem exists_order_three_lift {G : Type} [Group G] [Finite G] {N : Subgroup G} {x₂ : G}
     (hx₂N : x₂ ∈ N) {xb : ↥N ⧸ GLAPPrimeCore 3 ↥N}
     (hx₂ : QuotientGroup.mk' (GLAPPrimeCore 3 ↥N) ⟨x₂, hx₂N⟩ = xb) (hxb : orderOf xb = 3) :
@@ -382,16 +353,16 @@ theorem alt_E5 (h128 : Lemma128Statement) (h23 : Lemma129e.Input23_5) (h121 : Pr
     exact h1
   have hFel : IsElemAbelian 3 F := (A_el h).mono hFA'
   have hFcard : Nat.card (barX 3 N F) = 9 := by
-    rw [card_barX_of_isPGroup hp hFN hFel.isPGroup, card_eq_pow_pRank hp hFel, hr2]
+    rw [card_barX_of_isPGroup hp hFN hFel.isPGroup, Claims1116.card_eq_pow_pRank' hp hFel, hr2]
     norm_num
   have hA3 : CFSG.Open.pRank 3 A = 3 := by
     have h1 := card_A_of_ne hp hs hFA
-    rw [card_eq_pow_pRank hp (A_el h), card_eq_pow_pRank hp hFel, hr2] at h1
+    rw [Claims1116.card_eq_pow_pRank' hp (A_el h), Claims1116.card_eq_pow_pRank' hp hFel, hr2] at h1
     have h2 : (3 : ℕ) ^ CFSG.Open.pRank 3 A = 3 ^ 3 := by rw [h1]; norm_num
     exact (Nat.pow_right_injective hp.two_le) h2
   have haN : a ∈ N := hAN haA
   have hap : a ^ 3 = 1 := (A_el h).2 a haA
-  have hFa' : ∀ f ∈ F, f * a = a * f := fun f hf => elemAbelian_comm (A_el h) (hFA' hf) haA
+  have hFa' : ∀ f ∈ F, f * a = a * f := fun f hf => StandardType.a8nr_comm_of_mem (A_el h) (hFA' hf) haA
   obtain ⟨y, hy1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 (A0_inf_F_ne_bot h hs)
   have hyEA : (y : G) ∈ E ⊓ A := y.2.1
   have hyF : (y : G) ∈ F := y.2.2
@@ -421,7 +392,7 @@ theorem alt_E5 (h128 : Lemma128Statement) (h23 : Lemma129e.Input23_5) (h121 : Pr
     hσsupp hperm'
   have hSN : S ≤ N := hs.hS.le.trans h.hO
   have hS₂ : IsPGroup 2 ↥(barX 3 N S) :=
-    Lemma129.isPGroup_barX ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le hs.hS.le) hSN
+    GLTheoremA.S10.lemma105more_r4_isPGroup_map ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le hs.hS.le) hSN
   have hSF : ∀ s ∈ barX 3 N S, ∀ f ∈ barX 3 N F, s * f = f * s := by
     rintro _ ⟨⟨σ₁, hσ₁N⟩, hσ₁, rfl⟩ _ ⟨⟨f₁, hf₁N⟩, hf₁, rfl⟩
     have hσS : σ₁ ∈ S := (Subgroup.mem_subgroupOf).1 hσ₁

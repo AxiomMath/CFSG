@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.S10.HyperplaneObstructionSupplement
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.PartTwo.Sec14.Concl143Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -67,7 +68,7 @@ theorem commutator_le : ⁅k142 A (lB A) c, A⁆ ≤ L ⊔ pPrimeCoreOf 3 (k142 
   set R := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) with hR
   set M := L ⊔ pPrimeCoreOf 3 K with hM
   have hAM : A ≤ Subgroup.normalizer (M : Set G) :=
-    le_normalizer_sup hD.le_normalizer
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hD.le_normalizer
       ((le_normalizer_k142 A c).trans (normalizer_le_normalizer_pPrimeCoreOf 3 K))
   rw [Subgroup.commutator_le]
   intro k hk a ha
@@ -125,7 +126,7 @@ theorem mem_pCore_of_sigma_eq_one {r : G}
           ((Subgroup.mem_normalizer_iff.mp (hKOK (d.l_le hl)) o).mp ho)
     exact hle hm
   have hRM : R ≤ Subgroup.normalizer (M : Set G) := by
-    refine le_normalizer_sup ?_ (d.o''_le.trans hKOK)
+    refine Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 ?_ (d.o''_le.trans hKOK)
     intro r' hr'
     refine Subgroup.mem_normalizer_fintype fun y hy => ?_
     obtain ⟨⟨y, hyR⟩, hy1, rfl⟩ := hy
@@ -314,33 +315,7 @@ variable {A : Subgroup G} {c : G} [(ker142 A (lB A) c).Normal]
 theorem img_mono {X Y : Subgroup G} (h : X ≤ Y) : img142 A (lB A) c X ≤ img142 A (lB A) c Y :=
   Subgroup.map_mono (Subgroup.comap_mono h)
 
-theorem img_le_normalizer_img {X Y : Subgroup G} (hXY : X ≤ Subgroup.normalizer (Y : Set G)) :
-    img142 A (lB A) c X ≤ Subgroup.normalizer (img142 A (lB A) c Y :
-      Set (↥(kA142 A (lB A) c) ⧸ ker142 A (lB A) c)) := by
-  rintro _ ⟨u, hu, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    refine ⟨u * v * u⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
-    exact Subgroup.mem_subgroupOf.mpr
-      ((Subgroup.mem_normalizer_iff.mp (hXY (Subgroup.mem_subgroupOf.mp hu)) _).mp
-        (Subgroup.mem_subgroupOf.mp hv))
-  · rintro ⟨v, hv, hve⟩
-    refine ⟨u⁻¹ * v * u, ?_, ?_⟩
-    · have h1 := (Subgroup.mem_normalizer_iff.mp (inv_mem (hXY (Subgroup.mem_subgroupOf.mp hu)))
-        (v : G)).mp (Subgroup.mem_subgroupOf.mp hv)
-      exact Subgroup.mem_subgroupOf.mpr (by simpa using h1)
-    · rw [map_mul, map_mul, map_inv, hve]
-      group
-
 end Img
-
-theorem mem_normalizer_inf {Γ : Type*} [Group Γ] [Finite Γ] {X Y : Subgroup Γ} {g : Γ}
-    (hX : g ∈ Subgroup.normalizer (X : Set Γ)) (hY : g ∈ Subgroup.normalizer (Y : Set Γ)) :
-    g ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup Γ) : Set Γ) :=
-  Subgroup.mem_normalizer_fintype fun y hy =>
-    ⟨(Subgroup.mem_normalizer_iff.mp hX y).mp hy.1, (Subgroup.mem_normalizer_iff.mp hY y).mp hy.2⟩
 
 namespace Pow142
 
@@ -548,13 +523,13 @@ theorem typesOne_of_list_comm {Q : Subgroup G}
       alpha142 A (lB A) c b hb ∈ Subgroup.normalizer (img142 A (lB A) c X :
         Set (↥(kA142 A (lB A) c) ⧸ ker142 A (lB A) c)) := by
     intro b hb X hX
-    exact img_le_normalizer_img hX
+    exact Wales1411W.img_le_normalizer_img hX
       ⟨⟨b, Subgroup.mem_sup_right hb⟩, Subgroup.mem_subgroupOf.mpr hb, rfl⟩
   have hWA : ∀ (b : G) (hb : b ∈ A), ∀ y ∈ W,
       alpha142 A (lB A) c b hb * y * (alpha142 A (lB A) c b hb)⁻¹ ∈ W := by
     intro b hb y hy
     exact (Subgroup.mem_normalizer_iff.mp
-      (mem_normalizer_inf (hαN b hb hAQ) (hαN b hb hD.le_normalizer)) y).mp hy
+      (LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hαN b hb hAQ) (hαN b hb hD.le_normalizer)) y).mp hy
   obtain ⟨a, ha, ha1, hle⟩ := d.exists_le_thetaC_of_list hlist inf_le_right hW3 hWA
   set x := alpha142 A (lB A) c a ha with hx
   have hθ : inSubgroup (aschbacherSolvableCore 3) (img142 A (lB A) c L ⊓
@@ -563,7 +538,7 @@ theorem typesOne_of_list_comm {Q : Subgroup G}
     unfold thetaC142
     refine Sec13.inSubgroup_theta_le_of_normal (inf_le_inf_right _ (img_mono d.l_le)) ?_
     rintro w ⟨hwK, hwx⟩
-    exact mem_normalizer_inf (img_le_normalizer_img d.k_le_normalizer hwK)
+    exact LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (Wales1411W.img_le_normalizer_img d.k_le_normalizer hwK)
       (Subgroup.le_normalizer hwx)
   set θ₁ := thetaC142 A (lB A) c x with hθ₁
   set θ₂ := thetaCA142 A (lB A) c with hθ₂
@@ -612,13 +587,13 @@ theorem typesOne_of_list_comm {Q : Subgroup G}
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hxA) hzCA
     have h1 : z ∈ Subgroup.normalizer (θ₁ : Set (↥(kA142 A (lB A) c) ⧸ ker142 A (lB A) c)) :=
       normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore 3 _
-        (mem_normalizer_inf hzK (Subgroup.le_normalizer hzx))
+        (LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hzK (Subgroup.le_normalizer hzx))
     have h2 : z ∈ Subgroup.normalizer (θ₂ : Set (↥(kA142 A (lB A) c) ⧸ ker142 A (lB A) c)) :=
       normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore 3 _
-        (mem_normalizer_inf hzK (Subgroup.le_normalizer hzCA))
+        (LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hzK (Subgroup.le_normalizer hzCA))
     have h3 : z ∈ Subgroup.normalizer ((θ₁ ⊔ θ₂ : Subgroup _) :
         Set (↥(kA142 A (lB A) c) ⧸ ker142 A (lB A) c)) :=
-      le_normalizer_sup (Subgroup.zpowers_le.mpr h1) (Subgroup.zpowers_le.mpr h2)
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Subgroup.zpowers_le.mpr h1) (Subgroup.zpowers_le.mpr h2)
         (Subgroup.mem_zpowers z)
     exact (Subgroup.mem_normalizer_iff.mp h3 y).mp hy
   exact ⟨a, ha, ha1, (d.eq_img_of_le hQ hVK hV3 hVA hQV).symm⟩

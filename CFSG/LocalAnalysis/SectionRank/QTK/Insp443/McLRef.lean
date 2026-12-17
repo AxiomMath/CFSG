@@ -1,11 +1,17 @@
 module
 
-public import Certificates.Certificate589305
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.CheckEnum
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.J3Ref
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Alt7Concl
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.E8Concl
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.RankThreeConcl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+public import Certificates.Kernel.McLCls.Glue6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_4
 
 public section
 
@@ -20,12 +26,6 @@ open CFSG.Sporadic.SmallOddCore (genOf tp rep_tp commTT commTT_iff mcl_groupData
   permOK mclSift mclCentTbl mclT0 mclCt mclT0_facts mcl_normalizing_model mclU mclOuterTbl selOK
   selOK_iff tblEq_idT_iff)
 open CFSG.EvenSporadicStandard.M12Std.PropA (Enum enumP_spec)
-open J3Cls (le_or_le_of_forall_mem_or map_conj_one card_le_of_conj_mem')
-
-theorem map_map_mulEquiv {G : Type*} [Group G] (H : Subgroup G) (σ τ : G ≃* G) :
-    (H.map σ.toMonoidHom).map τ.toMonoidHom = H.map (σ.trans τ).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
 
 theorem mem_357 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hd : q ∣ 40320) : q ∈ [3, 5, 7] := by
   have h : (40320 : ℕ) = 2 ^ 7 * (3 ^ 2 * (5 * 7)) := by norm_num
@@ -89,10 +89,8 @@ theorem card_oSet : oSet.card = 7 := by decide +kernel
 
 section Data
 
-theorem k_facts : Facts := Certificates.certificate589305
-
 theorem tp_mem_mclP {T : Table} (hT : T ∈ allTbls) : tp 275 T ∈ mclP :=
-  (k_facts.tbls.1 T hT).2
+  (CertificateChecks.KernelMcLCls.facts.tbls.1 T hT).2
 
 theorem coe_vK (i : Fin 4) :
     (vK i : Equiv.Perm (Fin 275)) = tp 275 (eB.getD i (idT 275)) :=
@@ -102,7 +100,7 @@ theorem vK_eq : (fun i => (vK i : Equiv.Perm (Fin 275))) = F.v := funext coe_vK
 
 theorem basisP : EBasis fun i => (vK i : Equiv.Perm (Fin 275)) := by
   rw [vK_eq]
-  exact k_facts.basis
+  exact CertificateChecks.KernelMcLCls.facts.basis
 
 theorem eSubP_eq : eSub basisP = F.W := by
   rw [eSub_eq_closure, vK_eq]
@@ -136,9 +134,9 @@ theorem coe_mem_eSub {y : ↥mclP} (hy : y ∈ eSub basisK) :
 
 theorem mem_eNorm_of_coe {y : ↥mclP} (hy : (y : Equiv.Perm (Fin 275)) ∈ eNorm basisP) :
     y ∈ eNorm basisK := by
-  rw [mem_eNorm_iff basisK]
+  rw [M22.mem_eNorm_iff basisK]
   intro i
-  obtain ⟨c, hc⟩ := (mem_eNorm_iff basisP _).mp hy i
+  obtain ⟨c, hc⟩ := (M22.mem_eNorm_iff basisP _).mp hy i
   refine ⟨c, Subtype.ext ?_⟩
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_eElt]
   exact hc
@@ -151,12 +149,12 @@ theorem genOf_le_mclP {gs : List Table} (hgs : ∀ g ∈ gs, g ∈ allTbls) : ge
 theorem card_Mk : Nat.card Mk = 40320 := by
   rw [Mk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe
     (genOf_le_mclP fun _ h => mem_allTbls_of_mGens h)).toEquiv]
-  exact k_facts.mOne.2.2.1
+  exact CertificateChecks.KernelMcLCls.facts.mOne.2.2.1
 
 theorem card_Sk : Nat.card Sk = 128 := by
   rw [Sk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe
     (genOf_le_mclP fun _ h => mem_allTbls_of_sGens h)).toEquiv]
-  exact k_facts.sTwo.2
+  exact CertificateChecks.KernelMcLCls.facts.sTwo.2
 
 theorem mem_eSub_of_coe {y : ↥mclP} (hy : (y : Equiv.Perm (Fin 275)) ∈ F.W) :
     y ∈ eSub basisK := by
@@ -171,12 +169,12 @@ theorem eSub_le_Mk : eSub basisK ≤ Mk := by
   rw [Mk, mem_subgroupOf]
   have h := coe_mem_eSub hx
   rw [eSubP_eq] at h
-  exact k_facts.mOne.1 h
+  exact CertificateChecks.KernelMcLCls.facts.mOne.1 h
 
 theorem Mk_le_eNorm : Mk ≤ eNorm basisK := by
   intro x hx
   apply mem_eNorm_of_coe
-  have h := k_facts.mOne.2.1 (mem_subgroupOf.mp hx)
+  have h := CertificateChecks.KernelMcLCls.facts.mOne.2.1 (mem_subgroupOf.mp hx)
   change (x : Equiv.Perm (Fin 275)) ∈ normalizer ((eSub basisP : Subgroup _) : Set _)
   rw [eSubP_eq]
   exact h
@@ -188,7 +186,7 @@ theorem genOf_cGens_eq : genOf 275 cGens = mclCt := by
 theorem cent_K : centralizer (eSub basisK : Set ↥mclP) ≤ eSub basisK := by
   intro x hx
   apply mem_eSub_of_coe
-  refine k_facts.cent.1 _ x.2 fun w hw => ?_
+  refine CertificateChecks.KernelMcLCls.facts.cent.1 _ x.2 fun w hw => ?_
   rw [← eSubP_eq] at hw
   obtain ⟨c, rfl⟩ := (mem_eSub_iff basisP w).mp hw
   have h := congrArg Subtype.val (mem_centralizer_iff.mp hx (eElt vK c) (eElt_mem basisK c))
@@ -206,9 +204,9 @@ theorem mem_of_normCent {y : ↥mclP}
     have h0 := congrArg Subtype.val (mem_centralizer_singleton_iff.mp hy.2)
     rw [Subgroup.coe_mul, Subgroup.coe_mul, vK_zero] at h0
     exact h0
-  · rw [mem_eNorm_iff basisP]
+  · rw [M22.mem_eNorm_iff basisP]
     intro i
-    obtain ⟨c, hc⟩ := (mem_eNorm_iff basisK y).mp hy.1 i
+    obtain ⟨c, hc⟩ := (M22.mem_eNorm_iff basisK y).mp hy.1 i
     refine ⟨c, ?_⟩
     have h1 := congrArg Subtype.val hc
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_eElt] at h1
@@ -228,7 +226,7 @@ theorem card_normCent_le :
     exact Subgroup.mem_inf.mpr ⟨h1, h2'⟩
   refine le_trans (Nat.card_le_card_of_injective
     (fun y => (⟨((y : ↥mclP) : Equiv.Perm (Fin 275)), hmem y⟩ :
-      ↥(F.H ⊓ normalizer (F.W : Set (Equiv.Perm (Fin 275)))))) ?_) k_facts.cent.2
+      ↥(F.H ⊓ normalizer (F.W : Set (Equiv.Perm (Fin 275)))))) ?_) CertificateChecks.KernelMcLCls.facts.cent.2
   intro a b hab
   exact Subtype.ext (Subtype.ext (congrArg (fun z => (z.1 : Equiv.Perm (Fin 275))) hab))
 
@@ -242,7 +240,7 @@ theorem card_eNorm_le : Nat.card (eNorm basisK) ≤ 40320 := by
     have h2 : g * vK 0 * g⁻¹ = 1 := h1
     calc vK 0 = g⁻¹ * (g * vK 0 * g⁻¹) * g := by group
       _ = 1 := by rw [h2]; group
-  have h1 := card_le_of_conj_mem' (eNorm basisK) (vK 0) (Set.toFinite _) hconj
+  have h1 := Ru.card_le_of_conj_mem (eNorm basisK) (vK 0) (Set.toFinite _) hconj
   have hE16 : (eSub basisK : Set ↥mclP).ncard = 16 := by
     rw [← Nat.card_coe_set_eq]
     exact (card_eSub basisK).trans (by norm_num)
@@ -262,7 +260,7 @@ theorem oSet_eq : oSet = F.O := rfl
 
 theorem genOf_mGens_le_setStab : genOf 275 mGens ≤ setStab oSet := by
   rw [oSet_eq]
-  exact k_facts.mOne.2.2.2.1
+  exact CertificateChecks.KernelMcLCls.facts.mOne.2.2.2.1
 
 theorem Mk_le_setStab (x : ↥Mk) :
     (mclP.subtype.comp Mk.subtype) x ∈ setStab oSet :=
@@ -281,7 +279,7 @@ theorem fix_W {y : ↥mclP} (hy : y ∈ eSub basisK) (i : Fin 275) (hi : i.val �
     (y : Equiv.Perm (Fin 275)) i = i := by
   have h := coe_mem_eSub hy
   rw [eSubP_eq] at h
-  exact k_facts.mOne.2.2.2.2.1 _ h i (by rw [← oSet_eq, mem_oSet]; exact hi)
+  exact CertificateChecks.KernelMcLCls.facts.mOne.2.2.2.2.1 _ h i (by rw [← oSet_eq, mem_oSet]; exact hi)
 
 theorem ker_mAct : mAct.ker = (eSub basisK).subgroupOf Mk := by
   classical
@@ -294,7 +292,7 @@ theorem ker_mAct : mAct.ker = (eSub basisK).subgroupOf Mk := by
   refine le_antisymm (fun x hx => ?_) hle
   rw [mem_subgroupOf]
   apply mem_eSub_of_coe
-  refine k_facts.mOne.2.2.2.2.2 _ (mem_subgroupOf.mp (x : ↥Mk).2) fun i hi => ?_
+  refine CertificateChecks.KernelMcLCls.facts.mOne.2.2.2.2.2 _ (mem_subgroupOf.mp (x : ↥Mk).2) fun i hi => ?_
   rw [← oSet_eq, mem_oSet] at hi
   exact (mAct_eq_one_iff x).mp (MonoidHom.mem_ker.mp hx) i hi
 
@@ -323,7 +321,7 @@ theorem refData_K : RefData (eSub basisK) Mk where
   norm := Mk_le_eNorm
   perf := fun _ hK _ => Mk_eq ▸ hK
   simple := by
-    have := A7.alt7_simple
+    have := alt7_simple
     exact simple_of_surj mAlt mAlt_surjective ker_mAlt
 
 theorem conclK_K (MK : Subgroup ↥mclP) : ConclK ↥mclP Mk (eSub basisK) MK :=
@@ -354,7 +352,7 @@ theorem cls_K (x : ↥mclP) (hxS : x ∈ Sk) (hx2 : x * x = 1)
   have hx2' : (x : Equiv.Perm (Fin 275)) * x = 1 := by
     rw [← Subgroup.coe_mul, hx2]
     rfl
-  rcases k_facts.cls _ hxS hx2' with h | ⟨w, hw, hwx⟩ | h
+  rcases CertificateChecks.KernelMcLCls.facts.cls _ hxS hx2' with h | ⟨w, hw, hwx⟩ | h
   ·
     exact Or.inl (mem_eSub_of_coe h)
   ·
@@ -406,7 +404,7 @@ theorem exists_aut_eq {V : Subgroup ↥mclP} (hV : IsElemAbelian 2 V) (h16 : 16 
   have hcov : ∀ x ∈ W, x ∈ eSub basisK ∨ x ∈ (eSub basisK).map sig.toMonoidHom :=
     fun x hx => cls_K x (hWS hx) (hWab.mul_self_eq_one hx) (sixteen_le_count hWab hWS hW16 hx)
   have hVW : V = W.map (MulAut.conj c⁻¹).toMonoidHom := by
-    rw [hWdef, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [hWdef, map_conj_map_conj, inv_mul_cancel, map_conj_one']
   have hE16 : Nat.card (eSub basisK) = 16 := (card_eSub basisK).trans (by norm_num)
   rcases le_or_le_of_forall_mem_or hcov with hle | hle
   · have heq : W = eSub basisK :=
@@ -422,7 +420,7 @@ theorem e8_perm {x a b : Equiv.Perm (Fin 275)} (hx : x ∈ mclCt) (ha : a ∈ mc
     (hx1 : x ≠ 1) (hxp : ∃ p ∈ [3, 5, 7], x ^ p = 1) (ha2 : a * a = 1) (ha1 : a ≠ 1)
     (hat : a ≠ mclT0) (hb2 : b * b = 1) (hb1 : b ≠ 1) (hbt : b ≠ mclT0) (hxa : x * a = a * x)
     (hxb : x * b = b * x) (hab : a * b = b * a) : b = a ∨ b = a * mclT0 :=
-  k_facts.e8 x hx a ha b hb hx1 hxp ha2 ha1 hat hb2 hb1 hbt hxa hxb hab
+  CertificateChecks.KernelMcLCls.facts.e8 x hx a ha b hb hx1 hxp ha2 ha1 hat hb2 hb1 hbt hxa hxb hab
 
 theorem false_of_mem_cent {W : Subgroup ↥mclP} (hW : IsElemAbelian 2 W) (h8 : Nat.card W = 8)
     {x : ↥mclP} (hx : x ∈ centralizer (W : Set ↥mclP)) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)

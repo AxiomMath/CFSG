@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bExist
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -40,40 +47,23 @@ theorem isElemAbelian_rightConjugate {p : ℕ} {E : Subgroup G} (hE : IsElemAbel
     rw [conj_pow] at h
     simpa using h
 
-theorem tightlyEmbedded_rightConjugate {K : Subgroup G} (hK : TightlyEmbedded K) (g : G) :
-    TightlyEmbedded (rightConjugate K g) :=
-  StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g
-
 variable [Finite G]
-
-omit [Finite G] in
-theorem exists_isSylowOf_le {P H : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2 P) :
-    ∃ S : Subgroup G, IsSylowOf 2 S H ∧ P ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype : IsPGroup 2 (P.subgroupOf H)).exists_le_sylow
-  exact ⟨(Q : Subgroup H).map H.subtype, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hPH hx⟩, hQ hx, rfl⟩⟩
-
-omit [Finite G] in
-theorem tightlyEmbedded_inf_subgroupOf_of_tightlyEmbedded {Q M : Subgroup G}
-    (hQ : TightlyEmbedded Q) (heven : Even (Nat.card (Q ⊓ M : Subgroup G))) :
-    TightlyEmbedded ((Q ⊓ M).subgroupOf M) :=
-  StandardSubgroupAPI.tightlyEmbedded_inf_subgroupOf hQ heven
 
 theorem sylowInTightTwoNilpotent_of_tightlyEmbedded {K R : Subgroup G} (hR : IsSylowOf 2 R K)
     (hK : Even (Nat.card K)) (htight : TightlyEmbedded (oddCoreIn K ⊔ R)) (B : Subgroup G) :
     SylowInTightTwoNilpotent R B := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hRQ : R ≤ oddCoreIn K ⊔ R := le_sup_right
-  have hQK : oddCoreIn K ⊔ R ≤ K := sup_le (oddCoreIn_le K) hR.le
+  have hQK : oddCoreIn K ⊔ R ≤ K := sup_le (Asc76X.oddCoreIn_le K) hR.le
   have hRX : R ≤ (oddCoreIn K ⊔ R) ⊓ (R ⊔ B) := le_inf hRQ le_sup_left
   refine ⟨(oddCoreIn K ⊔ R) ⊓ (R ⊔ B), inf_le_right, hR.of_le hRX (inf_le_left.trans hQK), ?_,
-    tightlyEmbedded_inf_subgroupOf_of_tightlyEmbedded htight (even_iff_two_dvd.mpr
+    CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_inf_subgroupOf htight (even_iff_two_dvd.mpr
       ((two_dvd_card_of_isSylowOf hR hK).trans (card_dvd_of_le hRX)))⟩
   refine IsTwoNilpotent.mono ⟨oddCoreIn K, le_sup_left, ?_, odd_card_oddCoreIn K, ?_⟩ inf_le_left
   · exact (normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (hQK.trans (le_normalizer_oddCoreIn K))
   · have hidx : (oddCoreIn K).relIndex (oddCoreIn K ⊔ R) = (oddCoreIn K).relIndex R :=
-      AschbacherTheorem3.relIndex_sup_of_le_normalizer (hR.le.trans (le_normalizer_oddCoreIn K))
+      zb_relIndex_sup (hR.le.trans (le_normalizer_oddCoreIn K))
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hR.isPGroup
     have hdvd : (oddCoreIn K).relIndex (oddCoreIn K ⊔ R) ∣ 2 ^ m := by
       rw [hidx, ← hm]
@@ -97,7 +87,7 @@ theorem isElemAbelian_of_isSylowOf_rightConjugate (h32 : Lemma32) {A : Subgroup 
     (hA : Hyp31 A) {g : G} {T : Subgroup G}
     (hTK : IsSylowOf 2 T (rightConjugate (centralizer (A : Set G)) g)) : IsElemAbelian 2 T := by
   have hT' : IsSylowOf 2 (rightConjugate T g⁻¹) (centralizer (A : Set G)) := by
-    have := AschbacherTheorem3.isSylowOf_rightConjugate hTK g⁻¹
+    have := RankTwoSporadic.J2End.isSylowOf_conj hTK g⁻¹
     rwa [rightConjugate_mul, mul_inv_cancel, rightConjugate_one] at this
   have h := isElemAbelian_rightConjugate (h32 G A hA _ hT') g
   rwa [rightConjugate_mul, inv_mul_cancel, rightConjugate_one] at h
@@ -106,7 +96,7 @@ theorem sylowInTightTwoNilpotent_of_hyp31 (h32 : Lemma32) (h4 : Asc75Theorem4)
     (h34 : Asc08Lemma34) {A : Subgroup G} (hA : Hyp31 A) {g : G} {T : Subgroup G}
     (hTK : IsSylowOf 2 T (rightConjugate (centralizer (A : Set G)) g)) (B : Subgroup G) :
     SylowInTightTwoNilpotent T B := by
-  have htight := tightlyEmbedded_rightConjugate (tightlyEmbedded_centralizer hA.standard) g
+  have htight := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard) g
   exact sylowInTightTwoNilpotent_of_tightlyEmbedded hTK htight.1
     (lemma21 h4 htight hTK (isElemAbelian_of_isSylowOf_rightConjugate h32 hA hTK)
       (h34 G A hA).2 (not_normal_rightConjugate_centralizer hA g)).1 B
@@ -115,12 +105,12 @@ theorem section3Config_of (h32 : Lemma32) (h33 : Lemma33Three) (h4 : Asc75Theore
     (h34 : Asc08Lemma34) : Section3Config := by
   intro G _ _ A hA
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htight := tightlyEmbedded_centralizer hA.standard
+  have htight := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hNK := normalizer_centralizer_eq hA.standard
   obtain ⟨g, hg, T, hTN, hTK⟩ := h33 G A hA
   have hTNA : T ≤ normalizer (A : Set G) := hTN.le.trans inf_le_right
   have hTKN : T ≤ normalizer (centralizer (A : Set G) : Set G) := by rw [hNK]; exact hTNA
-  obtain ⟨S, hS, hTS⟩ := exists_isSylowOf_le (le_sup_right : T ≤ centralizer (A : Set G) ⊔ T)
+  obtain ⟨S, hS, hTS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_sup_right : T ≤ centralizer (A : Set G) ⊔ T)
     hTK.isPGroup
   have hR : IsSylowOf 2 (S ⊓ centralizer (A : Set G)) (centralizer (A : Set G)) :=
     hS.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hTKN)
@@ -146,7 +136,7 @@ theorem section3Config_of (h32 : Lemma32) (h33 : Lemma33Three) (h4 : Asc75Theore
   have hcomm : ⁅T, R⁆ = ⊥ := by
     rw [commutator_comm]
     exact commutator_eq_bot_iff_le_centralizer.mpr hRC
-  have hKgt := tightlyEmbedded_rightConjugate htight g
+  have hKgt := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj htight g
   have hRN : R ≤ normalizer (rightConjugate A g : Set G) := by
     intro x hx
     have hxT := mem_centralizer_iff.mp (hRC hx)
@@ -174,7 +164,7 @@ theorem section3Config_of (h32 : Lemma32) (h33 : Lemma33Three) (h4 : Asc75Theore
 theorem lemma33Two_of (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34) : Lemma33Two := by
   intro G _ _ A hA R hR g hg T hTN hT1 hTR hTK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htight := tightlyEmbedded_centralizer hA.standard
+  have htight := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hNK := normalizer_centralizer_eq hA.standard
   refine hA.hypII G A T ⟨MulEquiv.refl _⟩ ⟨isElemAbelian_of_isSylowOf_rightConjugate h32 hA hTK,
     ?_, hTN.le.trans inf_le_right, ?_⟩ (sylowInTightTwoNilpotent_of_hyp31 h32 h4 h34 hA hTK A)
@@ -186,7 +176,7 @@ theorem lemma33Two_of (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34) 
     exact Nat.le_of_dvd Nat.card_pos (by simpa using pow_dvd_card_of_isSylowOf hTK h4K)
   ·
     rw [← hNK] at hg
-    refine eq_bot_of_isPGroup_of_odd (hTK.isPGroup.to_le inf_le_left) ?_
+    refine eq_bot_of_two_group_odd (hTK.isPGroup.to_le inf_le_left) ?_
     exact (htight.2 g hg).of_dvd_nat (card_dvd_of_le (le_inf inf_le_right
       (inf_le_left.trans hTK.le)))
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S46R468FF
 public import CFSG.Quasithin.MS93.S46SL2Sec
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem natural_comm_of_ff [Finite K] [Finite V] {F : Type*} [Field F] [Fintype 
         Multiplicative.toAdd (β v) =
           (θ k : Matrix (Fin 2) (Fin 2) F) *ᵥ Multiplicative.toAdd (β u) := by
   classical
-  have hN : (Z.subgroupOf V).Normal := subgroupOf_normal_of_comm hZV hVc
+  have hN : (Z.subgroupOf V).Normal := normal_subgroupOf_of_commutator hZV hVc
   let _ : CommGroup (V ⧸ Z.subgroupOf V) :=
     { (QuotientGroup.Quotient.group (Z.subgroupOf V)) with
       mul_comm := fun a b => by

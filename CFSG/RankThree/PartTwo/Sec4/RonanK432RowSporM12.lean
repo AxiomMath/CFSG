@@ -130,7 +130,7 @@ end M12Codes
 theorem listRow_m12 : ListRow NativeSporadic.M12 :=
   listRow_of_gen (x := m12Sx) (y := m12Sy) m12Sf m12σx m12σy m12Sf_inj m12Sf_mem m12Sf_one
     m12Sf_σx m12Sf_σy m12S_gen.1 m12S_gen.2 m12Sf_exp3 3 (by simp)
-    (by rw [CFSG.Sporadic.Schreier.m12_card]; norm_num) m12Sw m12Sf_wit
+    (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num) m12Sw m12Sf_wit
 
 theorem outerRow_m12 :
     OuterRow NativeSporadic.M12 := by

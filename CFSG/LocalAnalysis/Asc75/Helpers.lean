@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.Asc75.Unique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -29,18 +32,6 @@ theorem exists_pow_orderOf_two {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx 
     rw [← pow_succ]; congr 1; omega
   rw [this, Nat.gcd_eq_right (dvd_mul_right _ _)]
   exact Nat.mul_div_cancel_left 2 ((Nat.two_pow_pos _))
-
-theorem mul_self_eq_one_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← sq]; exact hx ▸ pow_orderOf_eq_one x
-
-theorem orderOf_eq_two_of_mul_self_eq_one {x : G} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    orderOf x = 2 := by
-  apply orderOf_eq_prime _ hx1
-  rw [sq]; exact hx
-
-theorem isPGroup_zpowers_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) :
-    IsPGroup 2 (Subgroup.zpowers x) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
 
 theorem exists_conj_mem_sylow [Finite G] (K : Subgroup G) (T : Sylow 2 G)
     (hTK : (T : Subgroup G) ≤ K) (W : Subgroup G) (hWK : W ≤ K) (hW : IsPGroup 2 W) :
@@ -101,54 +92,11 @@ section More
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : IsElemAbelian 2 (Subgroup.closure ({a, b} : Set G)) := by
-  have hcomm : IsMulCommutative (Subgroup.closure ({a, b} : Set G)) :=
-    Subgroup.isMulCommutative_closure (by
-      intro x hx y hy _
-      rcases hx with rfl | hx <;> rcases hy with rfl | hy
-      · exact Commute.refl _
-      · rw [Set.mem_singleton_iff.mp hy]; exact hab
-      · rw [Set.mem_singleton_iff.mp hx]; exact hab.symm
-      · rw [Set.mem_singleton_iff.mp hx, Set.mem_singleton_iff.mp hy])
-  refine ⟨hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | hy
-    · rw [sq]; exact ha
-    · rw [Set.mem_singleton_iff.mp hy, sq]; exact hb
-  | one => simp
-  | mul y z hy' hz' hy hz =>
-    have hc : y * z = z * y := by
-      have h := hcomm.is_comm.comm (⟨y, hy'⟩ : Subgroup.closure ({a, b} : Set G)) ⟨z, hz'⟩
-      exact congrArg Subtype.val h
-    rw [sq] at hy hz ⊢
-    calc y * z * (y * z) = y * (z * y) * z := by group
-      _ = y * (y * z) * z := by rw [← hc]
-      _ = (y * y) * (z * z) := by group
-      _ = 1 := by rw [hy, hz, one_mul]
-  | inv y _ hy => rw [inv_pow, hy, inv_one]
-
-theorem three_le_card_of_distinct {E : Subgroup G} {a b : G} (haE : a ∈ E) (hbE : b ∈ E)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) : 3 ≤ Nat.card E := by
-  have hsub : ({1, a, b} : Set G) ⊆ (E : Set G) := by
-    intro x hx
-    rcases hx with rfl | rfl | rfl
-    · exact E.one_mem
-    · exact haE
-    · exact hbE
-  have h3 : ({1, a, b} : Set G).ncard = 3 :=
-    Set.ncard_eq_three.2 ⟨1, a, b, ha1.symm, hb1.symm, hne, rfl⟩
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : Nat.card E = (E : Set G).ncard := Nat.card_coe_set_eq (E : Set G)
-  omega
-
 theorem two_le_pRank_of_pair {H : Subgroup G} {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) (haH : a ∈ H)
     (hbH : b ∈ H) : 2 ≤ CFSG.Open.pRank 2 H := by
   set E := Subgroup.closure ({a, b} : Set G) with hE
-  have hEel : IsElemAbelian 2 E := isElemAbelian_closure_pair ha hb hab
+  have hEel : IsElemAbelian 2 E := LocalAnalysis.WeakClosure81.Sp44.w183finSp44_isElemAbelian_closure_pair ha hb hab
   have haE : a ∈ E := Subgroup.subset_closure (by simp)
   have hbE : b ∈ E := Subgroup.subset_closure (by simp)
   have hEH : E ≤ H := (Subgroup.closure_le _).2 (by
@@ -160,7 +108,7 @@ theorem two_le_pRank_of_pair {H : Subgroup G} {a b : G} (ha : a * a = 1) (hb : b
     apply Subtype.ext
     simpa using hEel.2 x x.2⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hpg
-  have h3 : 3 ≤ Nat.card E := three_le_card_of_distinct haE hbE ha1 hb1 hne
+  have h3 : 3 ≤ Nat.card E := three_le_card_of_ne haE hbE ha1 hb1 hne
   have hn2 : 2 ≤ n := by
     by_contra hlt
     push Not at hlt
@@ -182,7 +130,7 @@ theorem two_le_pRank_inf_centralizer {P : Subgroup G} (hP : IsPGroup 2 P)
   obtain ⟨z₀, hz₀⟩ : ∃ z₀ : G, z₀ = (z : G) ^ n := ⟨_, rfl⟩
   rw [← hz₀] at hn
   have hz₀P : z₀ ∈ P := by rw [hz₀]; exact P.pow_mem hzP n
-  have hz₀2 : z₀ * z₀ = 1 := mul_self_eq_one_of_orderOf_eq_two hn
+  have hz₀2 : z₀ * z₀ = 1 := mul_self_of_orderOf_eq_two hn
   have hz₀1 : z₀ ≠ 1 := fun e => by
     rw [e, orderOf_one] at hn
     omega
@@ -239,7 +187,7 @@ theorem isPGroup_le_of_fixedOnlyElt {H P : Subgroup G} (hP : IsPGroup 2 P) {a : 
     exact (Subgroup.mem_subgroupOf.mp this).1
   · exfalso
     have hlt : W < Subgroup.normalizer (W : Set ↥P) := hnc W (lt_top_iff_ne_top.mpr htop)
-    obtain ⟨u, hun, huW⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hlt).2
+    obtain ⟨u, hun, huW⟩ := (lt_iff_le_and_exists_mem_notMem.mp hlt).2
     have haW : (⟨a, haP⟩ : ↥P) ∈ W := Subgroup.mem_subgroupOf.mpr ⟨h.1, haP⟩
     have h1 : u⁻¹ * ⟨a, haP⟩ * u ∈ W := by
       have := (Subgroup.mem_normalizer_iff.mp
@@ -299,7 +247,7 @@ omit [Finite G] in
 theorem centralizer_singleton_conj (u c : G) :
     Subgroup.centralizer ({c⁻¹ * u * c} : Set G) = conjugate (Subgroup.centralizer ({u} : Set G)) c := by
   ext x
-  rw [mem_conjugate_iff, Subgroup.mem_centralizer_singleton_iff,
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
@@ -324,23 +272,18 @@ theorem FixedOnlyElt.centralizer_le {H : Subgroup G} {a : G} (h : FixedOnlyElt H
     _ = x⁻¹ * (x * a) := by rw [hxa]
     _ = a := by group
 
-theorem relIndex_conjugate (P K : Subgroup G) (c : G) :
-    (conjugate P c).relIndex (conjugate K c) = P.relIndex K := by
-  unfold conjugate
-  exact Subgroup.relIndex_map_map_of_injective P K (MulAut.conj c⁻¹).injective
-
 theorem not_two_dvd_relIndex_inf_conjugate {S K P : Subgroup G} {c : G} (hPK : P ≤ K)
     (hPS : ∀ w ∈ P, c⁻¹ * w * c ∈ S) (hsyl : ¬ 2 ∣ P.relIndex K) :
     ¬ 2 ∣ (S ⊓ conjugate K c).relIndex (conjugate K c) := by
   have hle : conjugate P c ≤ S ⊓ conjugate K c := by
     intro y hy
-    have hw : c * y * c⁻¹ ∈ P := mem_conjugate_iff.1 hy
-    refine ⟨?_, mem_conjugate_iff.2 (hPK hw)⟩
+    have hw : c * y * c⁻¹ ∈ P := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
+    refine ⟨?_, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 (hPK hw)⟩
     have := hPS _ hw
     rwa [show c⁻¹ * (c * y * c⁻¹) * c = y by group] at this
   have hmul := Subgroup.relIndex_mul_relIndex (conjugate P c) (S ⊓ conjugate K c)
     (conjugate K c) hle (inf_le_right : S ⊓ conjugate K c ≤ conjugate K c)
-  rw [relIndex_conjugate] at hmul
+  rw [Quasithin.H13.A7.relIndex_conjugate_conjugate] at hmul
   intro hd
   exact hsyl (hd.trans (Dvd.intro_left _ hmul))
 
@@ -348,9 +291,6 @@ end MoreFixed
 
 
 section CoprimeGeneration
-
-theorem isElementaryAbelian_of_isElemAbelian' {A : Subgroup G} (hA : IsElemAbelian 2 A) :
-    CFSG.IsElementaryAbelian 2 A := CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hA
 
 theorem le_of_forall_inf_centralizer_le' [Finite G] {B V W : Subgroup G}
     (hB : CFSG.IsElementaryAbelian 2 B) (hBcard : 2 ^ 2 ≤ Nat.card B) (hpV : ¬ 2 ∣ Nat.card V)

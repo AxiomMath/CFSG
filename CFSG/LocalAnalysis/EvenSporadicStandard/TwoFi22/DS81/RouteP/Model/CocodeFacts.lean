@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.CocodeMask
 public import Certificates.Certificate450260
 public import Certificates.Data.RouteP.M24Defect
+import CFSG.Shared.Certificates.Data.RouteP.M24Defect
 
 public section
 
@@ -185,11 +186,8 @@ theorem CocodeParts.of_cocodeOKAt {tabs : Array Table} (h : cocodeOKAt tabs = tr
 section Parts
 
 
-theorem cocodeOK_eq_true : cocodeOK () = true :=
-  Certificates.certificate450260
-
 theorem cocodeParts : CocodeParts objTabs :=
-  CocodeParts.of_cocodeOKAt cocodeOK_eq_true
+  CocodeParts.of_cocodeOKAt Certificates.certificate450260
 
 end Parts
 
@@ -263,8 +261,6 @@ theorem relLetters_eq : relLetters () = relWords.map (List.map letterInt) := by 
 
 theorem length_relWords : relWords.length = 7 := rfl
 
-theorem lt_two_of_mem_relWords : ∀ w ∈ relWords, ∀ l ∈ w, l.1 < 2 := by decide +kernel
-
 section CertsAll
 
 
@@ -330,7 +326,7 @@ theorem wordProd_relWords_getElem {i : ℕ} (hi : i < 7) :
   rw [wordG_epsWord, relLetters_eq,
     getElem!_pos (relWords.map (List.map letterInt)) i (by simp [length_relWords, hi]),
     List.getElem_map, ← getElem!_pos relWords i (by simp [length_relWords, hi]),
-    wordG_map_letterInt _ (lt_two_of_mem_relWords _ (by
+    wordG_map_letterInt _ (relWords_letters _ (by
       rw [getElem!_pos relWords i (by simp [length_relWords, hi])]
       exact List.getElem_mem _))] at h2
   exact h2

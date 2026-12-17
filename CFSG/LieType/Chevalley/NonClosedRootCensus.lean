@@ -213,7 +213,7 @@ theorem nonClosedRootCensus_holds :
     rcases hτ with h | h | h <;> simp [h]
   have hcardΨ := CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_eq_card hΨ
   have hle8 : compRank Ψ ≤ 8 :=
-    (CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le Ψ).trans
+    (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ).trans
       (CFSG.HardMathSupport.Timmesfeld.RootAut.rank_le_eight τ)
   have hne : Ψ.Nonempty := by
     by_contra h0
@@ -259,7 +259,7 @@ theorem nonClosedRootCensus_holds :
     · rw [h.2] at h9; norm_num at h9
   have hrk8 : compRank Ψ = 8 := by rw [hcardΨ, htr, hr]
   have hτE8 : τ = .E8 := by
-    have h := CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le Ψ
+    have h := HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ
     rw [hrk8] at h
     rcases hτ with rfl | rfl | rfl
     · exact absurd h (by decide)
@@ -274,7 +274,7 @@ theorem nonClosedRootCensus_holds :
     have h1 : compRank Ψ ≤ compRank Ψ' := by
       unfold compRank
       exact Submodule.finrank_mono (Submodule.span_mono (Set.image_mono hΨΨ'))
-    have h2 := CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le Ψ'
+    have h2 := HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ'
     change compRank Ψ' ≤ 8 at h2
     omega
   have hcard' : (simpleRoots Ψ).card = (simpleRoots Ψ').card := by

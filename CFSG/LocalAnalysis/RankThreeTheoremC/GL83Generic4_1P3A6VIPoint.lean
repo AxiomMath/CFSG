@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowLift
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6VICore
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6VITools
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -93,7 +94,7 @@ theorem a6vi_shape_of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : The
     push Not at hcon
     exact hnwc hcon
   have hgJ := (hfus g hgQ).resolve_left hgne
-  rw [a6vi_map_conj_zpowers] at hgQ hgJ
+  rw [spw_zpowers_conj] at hgQ hgJ
   have hyQ : g * x * g⁻¹ ∈ Q := zpowers_le.mp hgQ
   have hyT : g * x * g⁻¹ ∈ T := ⟨hyQ.1, zpowers_le.mp hgJ⟩
   obtain ⟨n, hnN, hnx⟩ := a6vi_exists_normalizer_conj hQsyl hQcomm hyQ
@@ -120,7 +121,7 @@ theorem a6vi_shape_of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : The
   have hTM : T ≤ M := inf_le_left.trans hPM
   have hLO : ∀ g : G, g * x * g⁻¹ ∈ T → IsLargeObstruction 3 M (g * x * g⁻¹) := fun g hg =>
     isLargeObstruction_conj_of_map_le hS hU0 hp hM hxP hxLO
-      (by rw [a6vi_map_conj_zpowers]; exact zpowers_le.mpr hg.1)
+      (by rw [spw_zpowers_conj]; exact zpowers_le.mpr hg.1)
   have hL33 : ∀ g₁ g₂ g₃ : G, g₁ * x * g₁⁻¹ ∈ T → g₂ * x * g₂⁻¹ ∈ T → g₃ * x * g₃⁻¹ ∈ T →
       zpowers (g₁ * x * g₁⁻¹) ≠ zpowers (g₂ * x * g₂⁻¹) →
       zpowers (g₁ * x * g₁⁻¹) ≠ zpowers (g₃ * x * g₃⁻¹) →

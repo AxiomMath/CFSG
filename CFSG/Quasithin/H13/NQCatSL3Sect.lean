@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NNC
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag4
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -151,25 +152,9 @@ end Core
 
 section Main
 
-theorem charP_two_of_card {F : Type} [Field F] [Fintype F] {k : ℕ}
-    (hF : Fintype.card F = 2 ^ k) : CharP F 2 := by
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F (ringChar F)
-  have hn0 : (n : ℕ) ≠ 0 := by
-    intro h
-    rw [h, pow_zero] at hn
-    have := Fintype.one_lt_card (α := F)
-    omega
-  have h2 : ringChar F = 2 := by
-    have h1 : ringChar F ∣ 2 ^ k := by
-      rw [← hF, hn]
-      exact dvd_pow_self _ hn0
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h1)
-  rw [← h2]
-  exact ringChar.charP F
-
 theorem lem1211NNSL3_holds : Lem1211NNSL3 := by
   intro Y _ _ X P D F _ _ k m _ hF hX hP hDP hm π hπ _
-  have : CharP F 2 := charP_two_of_card hF
+  have : CharP F 2 := SBc17.charP_two_of_card_eq_pow hF
   have hK : ∃ k : ℕ, Nat.card F = 2 ^ k := ⟨k, by rw [Nat.card_eq_fintype_card, hF]⟩
   obtain ⟨e₀⟩ := hX
   let e : ↥X ≃* SpecialLinearGroup (Fin 3) F :=
@@ -197,7 +182,7 @@ theorem lem1211NNSL3_holds : Lem1211NNSL3 := by
     have : y = ⟨x, hx⟩ := e.injective hyx
     rw [this] at hy
     exact hy
-  obtain ⟨φ, -, hres⟩ := (SzN2.sl3_residualOvergroupsAt hK).exists_iso_of_isSylow
+  obtain ⟨φ, -, hres⟩ := (QA12.residualOvergroupsAt_sl3 hK).exists_iso_of_isSylow
     (MulEquiv.refl _) (SzN2.isSylowTwoOf_unitriangular (by norm_num)) hS'syl
   obtain ⟨A, hA, hPA⟩ := (eq_top_or_exists_le_coatom P').resolve_left hP'top
   obtain ⟨j, rfl⟩ := (hres.2.2.1 A (hSP'.trans hPA)).1 hA.covBy_top

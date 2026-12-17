@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO1I
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4J
 public import CFSG.Quasithin.Vol2.Ch11SecO1B
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -86,7 +87,7 @@ theorem natV3_sp4 (hS : SecD.NatSetting11 G T L I n) (hk : KindSp4 L (fsuV T I) 
     have haV := hLV ha
     have hτH : ∀ h ∈ autOn L (fsuV T I), conjV (fsuV T I) a haV * h *
         (conjV (fsuV T I) a haV)⁻¹ ∈ autOn L (fsuV T I) :=
-      fun h hh => (Subgroup.mem_normalizer_iff.mp (autOn_le_normalizer
+      fun h hh => (Subgroup.mem_normalizer_iff.mp (L1296.autOn_le_normalizer
         (Subgroup.le_normalizer : L ≤ _) (conjV_mem_autOn haL haV)) h).mp hh
     have h1 : conjV (fsuV T I) a haV ∈ stabW (V₁.subgroupOf (fsuV T I)) :=
       (conjV_mem_stabW_iff hV₁V haV).mpr ((perfectCore_le _ ha).2)

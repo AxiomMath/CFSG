@@ -5,6 +5,7 @@ public import CFSG.ClassicalGroups.SpecialLinear.QuasisimpleCartanRank
 public import CFSG.LieType.SteinbergBRTriangularSolvable
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
 public import CFSG.GroupTheory.SylowTwoOfConj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,7 +36,7 @@ theorem isSolvable_normalizer_sylow_of_component
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular (m + 1) F
   have hU2 : IsPGroup 2 U := hU.2.1
   have hZcenter : Z ≤ Subgroup.center SL := hker
-  have hoddF : Odd (Nat.card F - 1) := odd_card_sub_one_of_char_two
+  have hoddF : Odd (Nat.card F - 1) := odd_card_sub_one
   have hcenter_dvd : Nat.card (Subgroup.center SL) ∣ Nat.card F - 1 := by
     rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center]
     exact CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_scalars_dvd

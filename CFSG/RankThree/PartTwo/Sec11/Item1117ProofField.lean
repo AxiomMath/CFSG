@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ProofBasic
 public import CFSG.RankThree.PartTwo.Sec11.FieldCentRigid82Item1116
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,14 +18,6 @@ namespace Item1117Proof
 section Elementary
 
 variable {X : Type*} [Group X]
-
-theorem isPGroup_zpowers {y : X} {k : ℕ} (hy : y ^ 3 ^ k = 1) :
-    IsPGroup 3 (Subgroup.zpowers y) := by
-  rintro ⟨z, hz⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy, one_zpow]
 
 theorem commute_of_isPGroup_of_sylow [Finite X]
     (hS : ∀ Q : Sylow 3 X, IsMulCommutative (Q : Subgroup X)) {S : Subgroup X}
@@ -50,7 +46,7 @@ theorem sylow_commutative_of_field (h82 : Sec8.Item82One) (h118 : Item118)
     intro p n _ hp hn h4 e
     obtain ⟨h3, h4'⟩ := ringChar_ne_three_and_four_le hp hn h4
     have hcyc : IsCyclic (Q : Subgroup (Y ⧸ aschbacherSolvableCore 3 Y)) :=
-      isCyclic_sylow_of_mulEquiv_of_isCyclic (e.trans (Sec4.projSLEquivPSL _))
+      isCyclic_sylow_of_mulEquiv (e.trans (Sec4.projSLEquivPSL _))
         (KFacts.isCyclic_sylow_three_psl2 h3 h4') Q
     infer_instance
   rcases h.isList82One_of_field h82 h118 hf with ⟨⟨e⟩⟩ | ⟨p, n, hp, hp3, hn, ⟨e⟩⟩ |
@@ -116,8 +112,8 @@ theorem conj_g_x_cube_of_field (h82 : Sec8.Item82One) (h118 : Item118)
     have : g' ^ 3 ^ k' = 1 := Subtype.ext (by simpa [hg'] using hk')
     rw [this, map_one]
   have hS : IsPGroup 3 ↥(Subgroup.zpowers (q g') ⊔ Subgroup.zpowers (q y')) :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers hg3) (isPGroup_zpowers hy3)
-      (Subgroup.zpowers_le.mpr (Sec10.mem_normalizer_zpowers_of_conj_mem hqconj))
+    IsPGroup.to_sup_of_normal_right' (Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hg3) (Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hy3)
+      (Subgroup.zpowers_le.mpr (mem_normalizer_zpowers hqconj))
   have hcomm := commute_of_isPGroup_of_sylow (sylow_commutative_of_field h82 h118 h hf) hS
     (Subgroup.mem_sup_left (Subgroup.mem_zpowers (q g')))
     (Subgroup.mem_sup_right (Subgroup.mem_zpowers (q y')))

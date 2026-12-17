@@ -11,6 +11,8 @@ public import Mathlib.GroupTheory.Commutator.Basic
 public import CFSG.GF2Type.Smith1979.GammaU.SigmaBase
 public import CFSG.GF2Type.Smith1979.GammaU.Enum
 public import CFSG.GF2Type.Smith1979.GammaU.ResidualPairBase
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 @[expose] public section
 
@@ -111,16 +113,6 @@ theorem mulPk_eq_of_fld : ∀ (k : Nat) (g h g' h' : Nat),
     have e2 : (h' &&& 4095) = fld h' 0 := rfl
     rw [e1, e2, h0, ht]
 
-theorem fld_lt (m j : Nat) : fld m j < 4096 :=
-  Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
-
-theorem linP_single (m : Nat) (j : Fin 12) : linP m (Pi.single j 1) = vecOf (fld m j) := by
-  rw [linP_apply, Finset.sum_eq_single j]
-  · simp
-  · intro b _ hb
-    simp [hb]
-  · simp
-
 theorem mulP_eq_of_linP {g h g' h' : Nat} (H : ∀ v, linP (mulP g h) v = linP (mulP g' h') v) :
     mulP g h = mulP g' h' := by
   refine mulPk_eq_of_fld 12 g h g' h' fun j hj => ?_
@@ -217,22 +209,8 @@ theorem pairsOK_spec {cp : List (Nat × Nat)} {n : Nat} (h : pairsOK cp n = true
 
 theorem nthD_mem {α : Type} (d : α) {l : List α} {k : Nat} (hk : k < l.length) :
     nthD d l k ∈ l := by
-  rw [nthD_eq, getD_of_lt d hk]
+  rw [nthD_eq, Mtx.getD_of_lt d hk]
   exact List.getElem_mem hk
-
-theorem mem_normalizer_of_conj {G : Type*} [Group G] [Finite G] {P : Subgroup G} {g : G}
-    (h : ∀ x ∈ P, g * x * g⁻¹ ∈ P) : g ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : P → P := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have : g * (a : G) * g⁻¹ = g * b * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa using this)
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.1 hf) ⟨_, hx⟩
-  have : g * (y : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hy
-  have hxy : (y : G) = x := by simpa using this
-  exact hxy ▸ y.2
 
 theorem sigmaBasis_lt (i : ℕ) : ∀ b ∈ sigmaBasis i, b < 4096 := by
   unfold sigmaBasis

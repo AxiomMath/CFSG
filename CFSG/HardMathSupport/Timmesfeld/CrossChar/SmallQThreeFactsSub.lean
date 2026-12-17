@@ -57,12 +57,9 @@ theorem subLin_single {m : ℕ} (e : Fin m → Fin τ.rank → ZMod 3) (i : Fin 
     simp [hj]
   · simp
 
-theorem length_stdBasis' (m : ℕ) : (Native.stdBasis m).length = m := by
-  simp [Native.stdBasis]
-
 theorem listVec_stdBasis' (m : ℕ) (j : Fin (Native.stdBasis m).length) :
     listVec m ((Native.stdBasis m).get j) =
-      Pi.single (⟨j.val, by simpa [length_stdBasis'] using j.2⟩ : Fin m) 1 := by
+      Pi.single (⟨j.val, by simpa [length_stdBasis] using j.2⟩ : Fin m) 1 := by
   funext i
   have hget : (Native.stdBasis m).get j =
       (List.range m).map fun l => if l = j.val then 1 else 0 := by
@@ -334,9 +331,9 @@ theorem gLAPPrimeCoreOf_centralizer_subS (hω3 : orderOf ω = 3) {m : ℕ}
       obtain ⟨a, rfl⟩ := hz
       have hgen : ∀ i, genS he i ∈ Subgroup.centralizer {x} := by
         intro i
-        have hj := h ⟨i.val, by simp [length_stdBasis']⟩
-        have e1 : ((Native.stdBasis m).map (liftL e)).get ⟨i.val, by simp [length_stdBasis']⟩ =
-            liftL e ((Native.stdBasis m).get ⟨i.val, by simp [length_stdBasis']⟩) := by simp
+        have hj := h ⟨i.val, by simp [length_stdBasis]⟩
+        have e1 : ((Native.stdBasis m).map (liftL e)).get ⟨i.val, by simp [length_stdBasis]⟩ =
+            liftL e ((Native.stdBasis m).get ⟨i.val, by simp [length_stdBasis]⟩) := by simp
         rw [e1, listVec_liftL, listVec_stdBasis', subLin_single] at hj
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact Subtype.ext hj.symm

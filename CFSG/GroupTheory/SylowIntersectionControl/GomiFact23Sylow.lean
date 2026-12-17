@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B6Defs
 import CFSG.GroupTheory.PermSylowTwo.Alt
 import CFSG.GroupTheory.SylowInfNormal
 import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,12 +26,6 @@ theorem isPGroup_of_isPGroup_inf {p : ℕ} {N X : Subgroup G} [N.Normal]
   have h := congrArg Subtype.val hj
   simp only [SubgroupClass.coe_pow, OneMemClass.coe_one] at h ⊢
   rw [pow_add, pow_mul, h]
-
-theorem twoResidual_eq_bot_of_isPGroup {X : Subgroup G} (hX : IsPGroup 2 X) :
-    twoResidual X = ⊥ := by
-  refine eq_bot_iff.mpr (iInf₂_le ⊥ ⟨bot_le, le_normalizer_of_normal, fun x hx => ?_⟩)
-  obtain ⟨k, hk⟩ := hX ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem two_dvd_card_alternatingGroup {n : ℕ} (hn : 4 ≤ n) :
     2 ∣ Nat.card (alternatingGroup (Fin n)) := by
@@ -61,16 +56,6 @@ theorem normalizer_le_normalizer_inf_of_normal {H N : Subgroup G} [N.Normal] :
     normalizer (H : Set G) ≤ normalizer ((H ⊓ N : Subgroup G) : Set G) := fun x hx =>
   inf_normalizer_le_normalizer_inf ⟨hx, le_normalizer_of_normal (H := N) (K := ⊤) (mem_top x)⟩
 
-private theorem normalizer_le_normalizer_centralizer (J : Subgroup G) :
-    normalizer (J : Set G) ≤ normalizer (centralizer (J : Set G) : Set G) :=
-  le_normalizer_iff.mpr fun m hm c hc => mem_centralizer_iff.mpr fun j hj => by
-    have h1 : m⁻¹ * j * m ∈ J := by
-      simpa [mul_assoc] using (mem_normalizer_iff.mp (inv_mem hm) j).mp hj
-    have h2 := mem_centralizer_iff.mp hc _ h1
-    calc j * (m * c * m⁻¹) = m * ((m⁻¹ * j * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * j * m)) * m⁻¹ := by rw [h2]
-      _ = m * c * m⁻¹ * j := by group
-
 theorem charTwo_normalizer_of_isSylowTwoOf {N J : Subgroup G} [N.Normal]
     (hGN : IsPGroup 2 (G ⧸ N)) (hJ : IsSylowTwoOf J N) (hNJ : N ⊓ centralizer (J : Set G) ≤ J) :
     CharTwo (normalizer (J : Set G)) ∧
@@ -83,7 +68,7 @@ theorem charTwo_normalizer_of_isSylowTwoOf {N J : Subgroup G} [N.Normal]
     isPGroup_of_isPGroup_inf hGN (hJ.2.1.to_le fun x hx => hNJ ⟨hx.2, hx.1.2⟩)
   have hXn : ((M ⊓ centralizer (J : Set G)).subgroupOf M).Normal :=
     (normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun m hm =>
-      inf_normalizer_le_normalizer_inf ⟨le_normalizer hm, normalizer_le_normalizer_centralizer J hm⟩
+      inf_normalizer_le_normalizer_inf ⟨le_normalizer hm, normalizer_le_normalizer_CE J hm⟩
   have hC : M ⊓ centralizer (pCoreOf 2 M : Set G) ≤ M ⊓ centralizer (J : Set G) :=
     inf_le_inf_left M (centralizer_le hJM)
   exact ⟨hC.trans (PreuniquenessRankFour.Helpers.normal_pSubgroup_le_pCoreOf 2 inf_le_left hXn hX),
@@ -96,7 +81,7 @@ theorem odd_index_normalizer_of_isSylowTwoOf {N J : Subgroup G} [hN : N.Normal]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨T, hJT⟩ := hJ.2.1.exists_le_sylow
   set T' : Subgroup G := (T : Subgroup G)
-  have hTN : T' ⊓ N ≤ J := PermSylowTwo.le_of_isSylowTwoOf_of_isPGroup hJ
+  have hTN : T' ⊓ N ≤ J := H13.NQCore.le_of_sylowTwo hJ
     (le_inf hJT hJ.1) inf_le_right (T.isPGroup.to_le inf_le_left)
   have hT : T' ≤ normalizer (J : Set G) := by
     intro t ht

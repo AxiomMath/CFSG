@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3316A
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3316I
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 namespace CFSG.Quasithin.H13
@@ -38,7 +43,7 @@ theorem sl3_endgame_F4
   have hF' : Fintype.card F = 4 := by rwa [← Nat.card_eq_fintype_card]
   have hF4 : ∃ s : Finset F, s.card = 4 := ⟨Finset.univ, by rw [Finset.card_univ, hF']⟩
   have hF4' : 4 ≤ Nat.card F := hF.ge
-  have : CharP F 2 := SzN15.charP_two_of_card (m := 2) (by rw [hF]; norm_num)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hF]; norm_num)
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
     mem_normalizer_perfectCore (hTP ht)
   have hYL : Y ≤ L := liftCore_le α (Q3 F j)
@@ -191,7 +196,7 @@ theorem sl3_endgame_F4
     have hyL := hYL hy
     have h2 := mem_pCoreOf_of_ker hker (l := x₀ * ⟨y, hyL⟩ * x₀⁻¹ * (⟨y, hyL⟩ : ↥L)⁻¹) (by
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hzc, mul_inv_cancel_right, mul_inv_cancel])
-    exact inf_pCoreOf_le' hYL ⟨h1, by simpa [hxdef] using h2⟩
+    exact U3.inf_pCoreOf_le_pCoreOf_of_le hYL ⟨h1, by simpa [hxdef] using h2⟩
   obtain ⟨⟨eY⟩, ⟨eK⟩⟩ := hc
   have hKH : Kc ≤ H₁ := le_of_mem_cComp hKc
   have hKn : (modO2Image H₁ Kc).Normal := L3312.modO2Image_normal hKH hHK
@@ -214,7 +219,7 @@ theorem sl3_endgame_F4
         have h2 := (CFSG.pCore_isPGroup (p := 2) (G := ↥Y)).map f
         rw [h1] at h2
         obtain ⟨k, hk⟩ := (h2.of_equiv Subgroup.topEquiv).exists_card_eq
-        rw [card_alt 5 (by norm_num)] at hk
+        rw [Vol2.Ch10.SecA.card_alt 5 (by norm_num)] at hk
         have h3 : 3 ∣ 2 ^ k := by rw [← hk]; decide
         have := Nat.prime_three.dvd_of_dvd_pow h3
         norm_num at this
@@ -309,7 +314,7 @@ theorem sl3_endgame_F4
         g ∈ Nmap := by
       intro g hg hgT
       refine ⟨⟨g, hg⟩, ?_, rfl⟩
-      exact L3316.mem_normalizer_inf (L3312.mk_mem_normalizer_modO2Image hg hgT) (hCbN _)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (L3312.mk_mem_normalizer_modO2Image hg hgT) (hCbN _)
     intro g hg
     have hgH : g ∈ H₁ := (sup_le hTH hDH) hg
     have hgN : g ∈ Subgroup.normalizer (T : Set G) := by rw [h.ND]; exact hg
@@ -475,7 +480,7 @@ theorem sl3_endgame_F4
     exact ⟨⟨k, hk⟩, rfl⟩
   have hKLn : ((Kc ⊓ L).subgroupOf Kc).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun k hk =>
-      L3316.mem_normalizer_inf (Subgroup.le_normalizer hk) (hKL hk)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk) (hKL hk)
   have hNm : ((Kc ⊓ L).subgroupOf Kc).map πK = ⊤ := by
     have : (((Kc ⊓ L).subgroupOf Kc).map πK).Normal := hKLn.map πK hπK
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (((Kc ⊓ L).subgroupOf Kc).map πK) with h1 | h1
@@ -483,7 +488,7 @@ theorem sl3_endgame_F4
       obtain ⟨b, hb⟩ : ∃ b : ↥(modO2Image H₁ Y), b ≠ 1 := by
         have : Nontrivial ↥(modO2Image H₁ Y) := by
           rw [← Finite.one_lt_card_iff_nontrivial, Nat.card_congr eY.toEquiv,
-            card_alt 5 (by norm_num)]
+            Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
           decide
         exact exists_ne 1
       obtain ⟨⟨y, hy⟩, rfl⟩ := hπY b

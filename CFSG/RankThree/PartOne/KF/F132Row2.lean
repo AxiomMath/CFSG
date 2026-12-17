@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.KF.F132Center
 public import CFSG.RankThree.PartOne.KF.LayerTransfer
 public import CFSG.RankThree.PartOne.KFOUT3.KtyCore
 public import CFSG.RankThree.PartOne.KLAY.G2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

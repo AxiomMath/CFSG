@@ -8,7 +8,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,20 +18,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint.Multiplier
 open CFSG.LieType.Steinberg.CentralExt.GriessClassical
-
-theorem ggQ2s08bc_center_eq_bot {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (hperf : commutator X = ⊤) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hc : commutator X = ⊥ := by
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro a _
-      rw [Subgroup.mem_centralizer_iff]
-      intro b _
-      have hb : b ∈ Subgroup.center X := h ▸ Subgroup.mem_top b
-      exact (Subgroup.mem_center_iff.mp hb a).symm
-    exact (top_ne_bot (α := Subgroup X)) (hperf.symm.trans hc)
 
 theorem ggQ2s08bc_card_center_dvd {X : Type} [Group X] (hZ : Subgroup.center X = ⊥)
     (L' : Type) [Group L'] [Finite L'] (ψ : L' →* X) (hψ : Function.Surjective ψ)
@@ -49,19 +37,6 @@ theorem ggQ2s08bc_card_center_dvd {X : Type} [Group X] (hZ : Subgroup.center X =
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
   exact CFSG.AGLEmbedding.card_center_dvd_card_griessHopfMultiplier hP e
 
-theorem ggQ2s08bc_card_mult {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : Nonempty (CFSG.Open.griessHopfMultiplier X ≃* generic t n p f × exceptional t n p f)) :
-    Nat.card (CFSG.Open.griessHopfMultiplier X) =
-      (genericOrders t n p f).1 * (genericOrders t n p f).2 *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_prod, Nat.card_prod,
-    Nat.card_congr (Multiplicative.toAdd (α := ZMod (genericOrders t n p f).1)),
-    Nat.card_congr (Multiplicative.toAdd (α := ZMod (genericOrders t n p f).2)),
-    Nat.card_congr (Multiplicative.toAdd (α := ZMod (exceptionalOrders t n p f).1)),
-    Nat.card_congr (Multiplicative.toAdd (α := ZMod (exceptionalOrders t n p f).2)),
-    Nat.card_zmod, Nat.card_zmod, Nat.card_zmod, Nat.card_zmod]
-
 section Rows
 
 variable {K : Type} [Field K] [Finite K]
@@ -80,13 +55,13 @@ theorem ggQ2s08bc_unitary (hK : Nat.card K = (2 ^ 1) ^ 2) {d : ℕ} (hd : 10 ≤
     · exact psu_row hmod he (Or.inr (Or.inl ⟨by norm_num, by omega⟩))
     · exact psu_odd_row hmod (Nat.not_even_iff_odd.mpr ho)
   have hZ := ggQ2s08bc_center_eq_bot
-    (CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod) hrow.1
+    (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod) hrow.1
   refine (ggQ2s08bc_card_center_dvd hZ L' ψ hψ hker hperf).trans ?_
   have hg : genericOrders .PSU d 2 1 = (Nat.gcd d 3, 1) := by simp [genericOrders]
   have he : exceptionalOrders .PSU d 2 1 = (1, 1) := by
     unfold exceptionalOrders
     split <;> simp_all
-  rw [ggQ2s08bc_card_mult hrow.2, hg, he]
+  rw [AGLEmbedding.card_of_row hrow.2, hg, he]
   simpa using Nat.gcd_dvd_right d 3
 
 theorem ggQ2s08bc_symplectic (hK : Nat.card K = 2 ^ 1) {m : ℕ} (hm : 9 ≤ m) (L' : Type)
@@ -97,13 +72,13 @@ theorem ggQ2s08bc_symplectic (hK : Nat.card K = 2 ^ 1) {m : ℕ} (hm : 9 ≤ m) 
     ⟨Nat.prime_two, le_rfl, by omega, fun h => by simp at h; omega⟩
   have hrow := psp_row hmod (Or.inr (Or.inr (Or.inl ⟨by norm_num, by omega⟩)))
   have hZ := ggQ2s08bc_center_eq_bot
-    (CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod) hrow.1
+    (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod) hrow.1
   refine (ggQ2s08bc_card_center_dvd hZ L' ψ hψ hker hperf).trans ?_
   have hg : genericOrders .PSp m 2 1 = (1, 1) := by simp [genericOrders]
   have he : exceptionalOrders .PSp m 2 1 = (1, 1) := by
     unfold exceptionalOrders
     split <;> simp_all
-  rw [ggQ2s08bc_card_mult hrow.2, hg, he]
+  rw [AGLEmbedding.card_of_row hrow.2, hg, he]
   norm_num
 
 theorem ggQ2s08bc_omegaPlus (hK : Nat.card K = 2 ^ 1) {m : ℕ} (hm : 9 ≤ m) (L' : Type)
@@ -113,13 +88,13 @@ theorem ggQ2s08bc_omegaPlus (hK : Nat.card K = 2 ^ 1) {m : ℕ} (hm : 9 ≤ m) (
   have hmod := statedClassicalModel_omegaPlus (K := K) m 1 hK ⟨Nat.prime_two, le_rfl, by omega⟩
   have hrow := pomegaPlus_row hmod (Or.inr ⟨by norm_num, by omega⟩)
   have hZ := ggQ2s08bc_center_eq_bot
-    (CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod) hrow.1
+    (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod) hrow.1
   refine (ggQ2s08bc_card_center_dvd hZ L' ψ hψ hker hperf).trans ?_
   have hg : genericOrders .POmegaPlus m 2 1 = (1, 1) := by simp [genericOrders]
   have he : exceptionalOrders .POmegaPlus m 2 1 = (1, 1) := by
     unfold exceptionalOrders
     split <;> simp_all
-  rw [ggQ2s08bc_card_mult hrow.2, hg, he]
+  rw [AGLEmbedding.card_of_row hrow.2, hg, he]
   norm_num
 
 theorem ggQ2s08bc_omegaMinus (hK : Nat.card K = 2 ^ 1) {m : ℕ} (hm : 9 ≤ m) {b c : K}
@@ -131,7 +106,7 @@ theorem ggQ2s08bc_omegaMinus (hK : Nat.card K = 2 ^ 1) {m : ℕ} (hm : 9 ≤ m) 
     ⟨Nat.prime_two, le_rfl, by omega⟩
   have hrow := pomegaMinus_row hmod
   have hZ := ggQ2s08bc_center_eq_bot
-    (CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod) hrow.1
+    (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod) hrow.1
   refine (ggQ2s08bc_card_center_dvd hZ L' ψ hψ hker hperf).trans ?_
   have hodd : Odd ((2 ^ 1) ^ m + 1) := by
     rw [pow_one]
@@ -144,7 +119,7 @@ theorem ggQ2s08bc_omegaMinus (hK : Nat.card K = 2 ^ 1) {m : ℕ} (hm : 9 ≤ m) 
   have he : exceptionalOrders .POmegaMinus m 2 1 = (1, 1) := by
     unfold exceptionalOrders
     split <;> simp_all
-  rw [ggQ2s08bc_card_mult hrow.2, hg, he]
+  rw [AGLEmbedding.card_of_row hrow.2, hg, he]
   norm_num
 
 end Rows

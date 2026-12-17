@@ -49,7 +49,7 @@ theorem exists_thetaComponent_ge {G : Type} [Group G] [Finite G] {p : ℕ} (hp :
     set D' : Subgroup G := Mc.map D.subtype with hD'def
     have hD'D : D' ≤ D := Subgroup.map_subtype_le Mc
     have hD'M : D' ≤ M := hD'D.trans hDM
-    have hD'el : IsElementaryAbelian p ↥D' := isElementaryAbelian_of_le' hDel hD'D
+    have hD'el : IsElementaryAbelian p ↥D' := AlphaTheory.isElementaryAbelian_of_le_alpha hDel hD'D
     have hcardlt : Nat.card ↥D' < n := by
       rw [← hDn, hD'def, Subgroup.card_map_of_injective D.subtype_injective]
       refine lt_of_le_of_ne (Subgroup.card_le_card_group Mc) fun h => hMc.1 ?_
@@ -96,7 +96,7 @@ theorem exists_thetaComponent_ge {G : Type} [Group G] [Finite G] {p : ℕ} (hp :
     set x : ↥H := ⟨a, haH⟩ with hx
     have hxord : orderOf x = p := by
       rw [← Subgroup.orderOf_coe]
-      exact EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp haD ha1
+      exact SteinbergBY.orderOf_eq_of_isElementaryAbelian hp haD ha1
     have hHK : CFSG.IsKGroup ↥H := hKM H inf_le_left
     have hHE : CFSG.Assembly.evenRank ↥H ≤ 3 :=
       (CFSG.RankThree.PartOne.Sec9A.evenRank_subgroup_le H).trans hrk

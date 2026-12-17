@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.M24G.Orbits
 public import Certificates.Data.Kernel.M24G.TrioSexts
 public import CFSG.Certificates.Kernel.M24G.ListChecksSound
 public import CFSG.Certificates.Kernel.M24G.DualSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -11,30 +15,8 @@ namespace CFSG.KC.M24G
 
 open CFSG.KC.ONanSmall CFSG.Quasithin.H13.AS91.M24G
 
-theorem getD_eq_getElem' {α : Type} {L : List α} {i : Nat} (d : α) (hi : i < L.length) :
-    L.getD i d = L[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
-  rfl
-
-theorem getD_mem_of_lt {α : Type} [Inhabited α] {L : List α} {j : Nat} (hj : j < L.length) :
-    L.getD j default ∈ L := by
-  rw [getD_eq_getElem' _ hj]
-  exact List.getElem_mem hj
-
-theorem testBit_foldl_or : ∀ (L : List Nat) (acc q : Nat),
-    (L.foldl (fun m x => m ||| (1 <<< x)) acc).testBit q = (acc.testBit q || L.contains q)
-  | [], acc, q => by simp
-  | x :: L, acc, q => by
-    rw [List.foldl_cons, testBit_foldl_or L, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
-      List.contains_cons]
-    by_cases h : x = q
-    · subst h
-      simp
-    · have h' : (q == x) = false := beq_eq_false_iff_ne.2 (Ne.symm h)
-      simp [h, h']
-
 theorem testBit_maskL (L : List Nat) (q : Nat) : (maskL L).testBit q = L.contains q := by
-  rw [maskL, testBit_foldl_or]
+  rw [maskL, foldl_or_testBit]
   simp
 
 theorem contains_cls (n : Nat) (f : Nat → List Bool) (i : Nat) {q : Nat} (hq : q < n) :
@@ -83,18 +65,18 @@ theorem reachOK_of_reachK {n : Nat} {steps : List (Nat → Nat)} {p : Nat} {c : 
     | nil => simp at hb
     | cons x L =>
       simp only [List.head?_cons, Option.some.injEq] at hb
-      rw [toArray_getElem!_eq_getD, List.getD_cons_zero, hb]
+      rw [toArray_get!, List.getD_cons_zero, hb]
   · unfold Native.allLt
     rw [range_all_iff]
     intro j hj
-    simp only [toArray_getElem!_eq_getD, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true,
+    simp only [toArray_get!, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true,
       beq_iff_eq]
     refine ⟨of_decide_eq_true (List.all_eq_true.1 hlt _ (getD_mem_of_lt hj)), ?_⟩
     rcases Nat.eq_zero_or_pos j with rfl | hj0
     · exact Or.inl rfl
     · obtain ⟨q1, q2, q3⟩ := ht j hj0 hj
       refine Or.inr ⟨⟨q1, q2⟩, ?_⟩
-      rw [getD_eq_getElem' _ hj]
+      rw [Mtx.getD_of_lt _ hj]
       exact q3
   · rw [List.all_eq_true] at hc ⊢
     intro q hq
@@ -157,11 +139,6 @@ theorem trioItem_lt {t : Nat × Nat × Nat} (h : trioItem t = true) :
   · exact this.1.2
   · exact this.2
 
-theorem imgTrio_lt' {g : Array Nat} (hg : ∀ x ∈ g.toList, x < 24) (t : Nat × Nat × Nat) :
-    ∀ x ∈ Native.octsT (Native.imgTrio g t), x < 2 ^ 24 := by
-  intro x hx
-  rcases mem_sort3 hx with rfl | rfl | rfl <;> exact img_lt hg _
-
 theorem imgTrio_eq {g : Array Nat} (hg : ∀ x ∈ g.toList, x < 24) :
     Native.imgTrio g = imgTrioF g.toList := by
   funext x
@@ -182,9 +159,9 @@ theorem trioSteps_eq_trioStepsK {TL : List (Nat × Nat × Nat)}
   simp only [Native.trioSteps, trioStepsK]
   refine List.map_congr_left fun g hgs => ?_
   funext i
-  rw [trioIdx_eq_idxNat, hT, toArray_getElem!_eq_getD,
+  rw [trioIdx_eq_idxNat, hT, toArray_get!,
     idxNat_eq_idxK hpos (by rw [hTl]; rfl) fun y hy e =>
-      key3_inj (trioItem_lt (List.all_eq_true.1 hTi y hy)) (imgTrio_lt' (hg g hgs) _) e,
+      key3_inj (trioItem_lt (List.all_eq_true.1 hTi y hy)) (imgTrio_octsT_lt (hg g hgs) _) e,
     imgTrio_eq (hg g hgs)]
 
 theorem sextSteps_eq_sextStepsK {SL : List (List Nat)}
@@ -196,7 +173,7 @@ theorem sextSteps_eq_sextStepsK {SL : List (List Nat)}
   simp only [Native.sextSteps, sextStepsK]
   refine List.map_congr_left fun g hgs => ?_
   funext i
-  rw [hS, toArray_getElem!_eq_getD]
+  rw [hS, toArray_get!]
   by_cases hi : i < Native.nSext
   · rw [ite_eq_left hi]
     have hi' : i < SL.length := by
@@ -229,7 +206,7 @@ theorem tsRows_lt {TL : List (Nat × Nat × Nat)} {SL : List (List Nat)} {TS : L
   unfold tsRowOK at e
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at e
   intro q hq
-  rw [getD_eq_getElem' _ (by omega)] at hq
+  rw [Mtx.getD_of_lt _ (by omega)] at hq
   exact (e.2 q hq).1
 
 theorem deltaCheck_eq : Native.deltaCheck () =
@@ -269,7 +246,7 @@ theorem sextFactsF_xi1 {sl : Nat → List Nat} {tr : Nat → Nat × Nat × Nat} 
   have hK : ((List.range Native.nTrio).map fun p => (p, kappaBF sl tr ts xi1 0 p)) =
       (List.range Native.nTrio).map fun p => (p, kappaBF sl tr ts xi1' 0 p) := by
     refine List.map_congr_left fun p hp => ?_
-    have e : (ts p).any xi1 = (ts p).any xi1' := any_congr_mem (h p (List.mem_range.1 hp))
+    have e : (ts p).any xi1 = (ts p).any xi1' := KTabPack.any_congr_mem (h p (List.mem_range.1 hp))
     simp only [kappaBF, e]
   simp only [sextFactsF, hK]
 

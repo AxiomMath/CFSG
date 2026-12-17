@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.Orbit
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L52
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -140,10 +141,10 @@ theorem centralizer_le (c : CE G M J) (h : ZData J z₀) {z : G} (hz : z ∈ zSu
   have hJ : rightConjugate J 1 ≤
       Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
     intro y hy
-    exact mem_normalizer_zpowers (c.zSub_centralizes h hz M.one_mem hy).symm
+    exact LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (c.zSub_centralizes h hz M.one_mem hy).symm
   intro k hk
   rw [Subgroup.mem_centralizer_singleton_iff] at hk
-  exact c.normalizer_le hA hA1 M.one_mem hJ (mem_normalizer_zpowers hk)
+  exact c.normalizer_le hA hA1 M.one_mem hJ (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hk)
 
 theorem isPGroup_zg (c : CE G M J) (h : ZData J z₀) (g : G) :
     IsPGroup 2 (rightConjugate (zSub M z₀) g) :=
@@ -155,7 +156,7 @@ theorem normalizer_zg (g : G) :
       Subgroup.normalizer ((rightConjugate (zSub M z₀) g : Subgroup G) : Set G) := by
   intro x hx
   rw [mem_rightConjugate_iff] at hx
-  exact mem_normalizer_rightConjugate.2 (le_normalizer_zSub hx)
+  exact ComponentClassification.Asc76.Sec5.mem_normalizer_rightConjugate.2 (le_normalizer_zSub hx)
 
 theorem centralizer_le_zg (c : CE G M J) (h : ZData J z₀) {g z : G}
     (hz : z ∈ rightConjugate (zSub M z₀) g) (hz1 : z ≠ 1) :

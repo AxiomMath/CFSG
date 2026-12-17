@@ -11,12 +11,6 @@ namespace CFSG.Timmesfeld.Moufang.Deep
 
 open CFSG.Certificates CFSG.CosetTable
 
-theorem allNear_card_le :
-    (Finite (PG 7 (relsAN ++ [prodAN])) ∧ Nat.card (PG 7 (relsAN ++ [prodAN])) ≤ 1) ∧
-    (Finite (PG 7 (relsAN ++ [prodAN ++ [letAN 0 false]])) ∧
-      Nat.card (PG 7 (relsAN ++ [prodAN ++ [letAN 0 false]])) ≤ 1) :=
-  Certificates.certificate8053
-
 theorem allNear_collapse
     {K : Type*} [Group K] {p w : K} {y : Fin 5 → K} (hp : p * p = 1)
     (hw : w * w = 1) (hpw : (p * w) ^ 3 = 1) (hy : ∀ i, y i * y i = 1)
@@ -77,7 +71,7 @@ theorem allNear_collapse
   have hxp : signedProd x prodAN = y 0 * y 1 * y 2 * y 3 * y 4 := by
     rw [show prodAN = [letAN 2, letAN 3, letAN 4, letAN 5, letAN 6] from rfl]
     simp [x, letAN, signedProd, mul_assoc]
-  obtain ⟨⟨hf1, hc1⟩, ⟨hf2, hc2⟩⟩ := allNear_card_le
+  obtain ⟨⟨hf1, hc1⟩, ⟨hf2, hc2⟩⟩ := Certificates.certificate8053
   rcases hprod with h1 | h1
   · have hx' : ∀ r ∈ relsAN ++ [prodAN], signedProd x r = 1 := by
       intro r hr

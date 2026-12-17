@@ -76,7 +76,7 @@ theorem borelOf_eq_normalizer (h : Hyp111R Li Lj S) :
     have hsyl : Li ≤ S ⊓ Li := by
       have h2 : conjSub x⁻¹ Li ≤ S ⊓ Li := (le_conjSub_iff x).mp hx
       have h3 : conjSub x⁻¹ Li = Li :=
-        conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer (Li.inv_mem hxLi))
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer (Li.inv_mem hxLi))
       rwa [h3] at h2
     apply h.r1.borel_ne
     have e : S ⊓ Li = Li := le_antisymm inf_le_right hsyl
@@ -104,9 +104,9 @@ theorem borelOf_le_normalizer_borelOf (h : Hyp111R Li Lj S) :
     intro b hb
     have hbX : b ∈ X := Subgroup.mem_sup_right hb
     have hbLi : b ∈ Subgroup.normalizer (Li : Set G) := hi.borel_le hb
-    have hcLi : conjSub b Li = Li := conjSub_eq_of_mem_normalizer hbLi
+    have hcLi : conjSub b Li = Li := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hbLi
     have hbY : conjSub b (X ⊓ Li) = X ⊓ Li :=
-      conjSub_eq_of_mem_normalizer (mem_normalizer_inf (Subgroup.le_normalizer hbX) hbLi)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hbX) hbLi)
     have hM1 : conjSub b (borelOf Li S) ≤ Li :=
       (conjSub_mono b (borelOf_le Li S)).trans hcLi.le
     have hM2 : S ⊓ Li ≤ conjSub b (borelOf Li S) :=
@@ -156,7 +156,7 @@ theorem coe_bigB (h : Hyp111R L1 L2 S) :
   have hB2 : borelOf L2 S ≤ Subgroup.normalizer ((borelOf L1 S : Subgroup G) : Set G) :=
     borelOf_le_normalizer_borelOf h
   have hS : S ≤ Subgroup.normalizer ((borelOf L1 S ⊔ borelOf L2 S : Subgroup G) : Set G) :=
-    le_normalizer_sup (le_normalizer_borelOf h.hyp.h1.normalizes)
+    A1a.le_normalizer_sup (le_normalizer_borelOf h.hyp.h1.normalizes)
       (le_normalizer_borelOf h.hyp.h2.normalizes)
   ext x
   simp only [bigB, SetLike.mem_coe, Set.mem_mul]
@@ -248,3 +248,25 @@ theorem parabolic_inf_parabolic (h : Hyp111R L1 L2 S) :
 end F1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.WBN
+
+public theorem bigB_le_sup {G : Type} [Group G] (L1 L2 S : Subgroup G) :
+    bigB L1 L2 S ≤ L1 ⊔ L2 ⊔ S :=
+  sup_le (sup_le ((F1.borelOf_le L1 S).trans (le_sup_left.trans le_sup_left))
+    ((F1.borelOf_le L2 S).trans (le_sup_right.trans le_sup_left))) le_sup_right
+
+end CFSG.Quasithin.WBN
+
+namespace CFSG.GH74.QTGen4.DSGen4
+open CFSG.Quasithin
+open scoped commutatorElement
+
+public theorem oi_S_le_bigB {G : Type} [Group G] (L1 L2 S : Subgroup G) :
+    S ≤ bigB L1 L2 S := by
+  unfold bigB
+  exact le_sup_right
+
+end CFSG.GH74.QTGen4.DSGen4

@@ -9,7 +9,6 @@ public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.GH74.GLS.Stage2.Final.LayerFDerive
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Case1
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LieType.Ree.LargeReeEightTorus
@@ -43,7 +42,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesEmbed
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -82,7 +80,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecA03Basic
 public import CFSG.Quasithin.Vol2.Ch11SecA04Glue
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
@@ -104,7 +101,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -136,33 +132,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_e3_map_conj_one {T : Type*} [Group T] (X : Subgroup T) :
-    X.map (MulAut.conj (1 : T)).toMonoidHom = X := by
-  ext x
-  simp [Subgroup.mem_map]
-
-private theorem s16h_e3_map_conj_mul {T : Type*} [Group T] (X : Subgroup T) (x y : T) :
-    (X.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      X.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext t
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem s16h_e3_exists_conj_eq {D : Data G} {V₀ V L : Subgroup G}
-    (_h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) {φ : MulAut (Vtil V₀ V hV)}
-    (hφ : φ ∈ Mbar D.M V₀ V hV) :
-    ∃ m : G, m ∈ D.M ∧ barSub V₀ V hV (conjSubgroup L m) =
-      (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom := by
-  obtain ⟨g, hgM, hgφ⟩ := (mem_barSub V₀ V hV D.M φ).1 hφ
-  have hgm : (g : G)⁻¹ ∈ stabTil V₀ V := (stabTil _ _).inv_mem g.2
-  have hgt : actTil V₀ V hV ⟨(g : G)⁻¹, hgm⟩ = (actTil V₀ V hV g)⁻¹ := by
-    rw [show (⟨(g : G)⁻¹, hgm⟩ : stabTil V₀ V) = ⟨g, g.2⟩⁻¹ from rfl, map_inv]
-  refine ⟨(g : G)⁻¹, D.M.inv_mem hgM, ?_⟩
-  rw [← hgφ, s15_Infra_barSub_conjSubgroup V₀ V hV hgm L]
-  congr 1
-  rw [hgt, inv_inv]
-
 private theorem s16h_e3_relIndex_stabilizer_eq_two {T : Type*} [Group T]
     {X K : Subgroup (MulAut T)} {x₁ : MulAut T} (hx₁ : x₁ ∈ X)
     (hx₁K : K.map (MulAut.conj x₁).toMonoidHom ≠ K)
@@ -181,15 +150,15 @@ private theorem s16h_e3_relIndex_stabilizer_eq_two {T : Type*} [Group T]
     fun b _ _ h => Subgroup.map_injective (MulAut.conj b).injective h
   rw [Subgroup.index_eq_two_iff]
   refine ⟨⟨x₁, hx₁⟩, fun b => xor_iff_iff_not.mpr ⟨fun hbg hb => ?_, fun hb => ?_⟩⟩
-  · rw [hmemA, Subgroup.coe_mul, ← s16h_e3_map_conj_mul] at hbg
+  · rw [hmemA, Subgroup.coe_mul, ← Subgroup.map_conj_map_conj] at hbg
     rw [hmemA] at hb
     exact hx₁K (hinj b K' K (hbg.trans hb.symm))
   · rw [hmemA] at hb
-    rw [hmemA, Subgroup.coe_mul, ← s16h_e3_map_conj_mul]
+    rw [hmemA, Subgroup.coe_mul, ← Subgroup.map_conj_map_conj]
     by_contra hne
     have h1 := huniq _ (X.mul_mem b.2 hx₁) _ b.2
-      (by rw [← s16h_e3_map_conj_mul]; exact hne) hb
-    rw [← s16h_e3_map_conj_mul] at h1
+      (by rw [← Subgroup.map_conj_map_conj]; exact hne) hb
+    rw [← Subgroup.map_conj_map_conj] at h1
     exact hx₁K (hinj b K' K h1)
 
 private def s16h_e3_TwoData {T : Type*} [CommGroup T]
@@ -217,7 +186,7 @@ private theorem s16h_e3_two_data (D : Data G) (h1217 : R1217 D)
   have hAS : lBar V₀ V hV L ∈ {X : Subgroup (MulAut (Vtil V₀ V hV)) |
       ∃ φ ∈ Mbar D.M V₀ V hV,
         X = (lBar V₀ V hV L).map (MulAut.conj φ).toMonoidHom} :=
-    ⟨1, (Mbar D.M V₀ V hV).one_mem, (s16h_e3_map_conj_one _).symm⟩
+    ⟨1, (Mbar D.M V₀ V hV).one_mem, (map_conj_one' _).symm⟩
   have hSxy' : {X : Subgroup (MulAut (Vtil V₀ V hV)) |
       ∃ φ ∈ Mbar D.M V₀ V hV,
         X = (lBar V₀ V hV L).map (MulAut.conj φ).toMonoidHom} = {x, y} := hSxy
@@ -237,7 +206,7 @@ private theorem s16h_e3_two_data (D : Data G) (h1217 : R1217 D)
     exact Set.mem_insert_of_mem _ (Set.mem_singleton _)
   obtain ⟨ψ, hψM, hBψ⟩ := hBS
   have hAB : (lBar V₀ V hV L).map (MulAut.conj ψ).toMonoidHom = B := hBψ.symm
-  obtain ⟨m₀, hm₀M, hKm₀⟩ := s16h_e3_exists_conj_eq h hV hψM
+  obtain ⟨m₀, hm₀M, hKm₀⟩ := s16n9b_exists_conj_eq h hV hψM
   have hKB : barSub V₀ V hV (conjSubgroup L m₀) = B := hKm₀.trans hAB
   have hne1 : m₀ * (1 : G)⁻¹ ∉ nBar D.M V₀ V hV L := by
     intro hmem
@@ -438,7 +407,7 @@ theorem s16h_e3_frame_of_setting (D : Data G) (_S : s16h_Std D) (h1217 : R1217 D
       hHtB, ← hu'eq]
   refine ⟨B, (wTil V₀ V hV L).map ψ.toMonoidHom, ?_⟩
   refine
-    { exp2 := fun w => s15_Infra_vtil_sq_eq_one V₀ V hV w
+    { exp2 := fun w => s15_LP_vtil_sq_eq_one V₀ V hV w
       inf_eq := hinf
       sup_eq := hsup
       le_x := hHle
@@ -467,7 +436,7 @@ theorem s16h_e3_frame_of_setting (D : Data G) (_S : s16h_Std D) (h1217 : R1217 D
           have h3 : lBar V₀ V hV L ∈ {X : Subgroup (MulAut (Vtil V₀ V hV)) |
               ∃ θ ∈ Mbar D.M V₀ V hV,
                 X = (lBar V₀ V hV L).map (MulAut.conj θ).toMonoidHom} :=
-            ⟨1, (Mbar D.M V₀ V hV).one_mem, (s16h_e3_map_conj_one _).symm⟩
+            ⟨1, (Mbar D.M V₀ V hV).one_mem, (map_conj_one' _).symm⟩
           ext Y
           constructor
           · intro hY
@@ -486,7 +455,7 @@ theorem s16h_e3_frame_of_setting (D : Data G) (_S : s16h_Std D) (h1217 : R1217 D
               {X : Subgroup (MulAut (Vtil V₀ V hV)) |
                 ∃ θ ∈ Mbar D.M V₀ V hV,
                   X = (lBar V₀ V hV L).map (MulAut.conj θ).toMonoidHom} := by
-            rw [hB, s16h_e3_map_conj_mul]
+            rw [hB, Subgroup.map_conj_map_conj]
             exact ⟨φ * ψ, (Mbar D.M V₀ V hV).mul_mem hφ hψM, rfl⟩
           rw [hS] at hmem
           rcases (by simpa only [Set.mem_insert_iff, Set.mem_singleton_iff]

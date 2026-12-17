@@ -100,7 +100,7 @@ theorem bootData_of_indepTriple {Ω : Set (Subgroup G)} (h : IndepTriple p f Ω)
     obtain ⟨i, rfl⟩ := hg
     by_cases hi : i = 0
     · subst hi
-      have := Subgroup.mem_centralizer_iff.mp (le_centralizer (hmem 0).2 hk) (z 0)
+      have := Subgroup.mem_centralizer_iff.mp (RouteD.le_centralizer_of_isClassicalMember (hmem 0).2 hk) (z 0)
         (Set.mem_singleton _)
       exact this
     · exact (hcomm 0 i (Ne.symm hi) k hk (z i) (hmem i).2.mem).symm
@@ -355,7 +355,7 @@ theorem oddLieType_of_frame_linear [IsSimpleGroup G] (hp2 : p ≠ 2) (hf : 0 < f
   obtain ⟨-, -, -, -, hmodel⟩ := weakCT_recognition_of_frame_three_of_linear Fact.out hF hq Fr
     hcard hS hfib hconn hd hlin hinj hspan
   exact ⟨.PSL, 4, p, f, Fact.out, hp2, ⟨Fact.out, hf, by norm_num, by simp, by simp⟩,
-    CFSG.Timmesfeld.lieModel_of_center_eq_bot hZ hmodel⟩
+    LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZ hmodel⟩
 
 theorem oddLieType_of_frame_unitary [IsSimpleGroup G] {K₀ : Type} [Field K₀] [Finite K₀]
     [CharP K₀ p] (hK : Nat.card K₀ = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
@@ -373,7 +373,7 @@ theorem oddLieType_of_frame_unitary [IsSimpleGroup G] {K₀ : Type} [Field K₀]
   obtain ⟨L, hL, hne, hnc⟩ := Fr.exists_not_commutes hconn hP
   rcases hlin P hP L hL hne with h | h | h
   · exact absurd h hnc
-  · exact nonempty_equiv_left_of_a2Pair hK h
-  · exact nonempty_equiv_right_of_a2Pair hK h
+  · exact UnitaryA2Pair.nonempty_equiv_left hK h
+  · exact UnitaryA2Pair.nonempty_equiv_right hK h
 
 end CFSG.ClassicalInvolution.ConnectedA2

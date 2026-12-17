@@ -64,7 +64,7 @@ theorem exists_sq_eq_V {v : G} (hv : v ∈ ruV M.L) : ∃ x ∈ M.S1, x ^ 2 = v 
 
 theorem mem_L_of_normalizes_S3 {n : G} (hn : ∀ x ∈ M.S3, n * x * n⁻¹ ∈ M.S3) : n ∈ M.L := by
   rw [M.one.eq_normalizer]
-  refine mem_normalizer_of_conj_mem fun v hv => ?_
+  refine A4.mem_normalizer_of_conj_mem fun v hv => ?_
   obtain ⟨x, hx, rfl⟩ := M.exists_sq_eq_V hv
   rw [← conj_pow]
   exact M.sq_mem_V (M.S3_le_S (hn x (M.S1_le_S3 hx)))
@@ -146,9 +146,9 @@ theorem conj_S0_eq
       hY9 ((Nat.prime_two.pow_dvd_iff_le_factorization hpos).mpr h)
     omega
   have hc1 : Nat.card (M.S3.subgroupOf Y) = 2 ^ (Nat.card Y).factorization 2 := by
-    rw [card_subgroupOf_of_le hS3Y, M.card_S3, hfac]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hS3Y, M.card_S3, hfac]
   have hc2 : Nat.card (S3g.subgroupOf Y) = 2 ^ (Nat.card Y).factorization 2 := by
-    rw [card_subgroupOf_of_le hS3gY, Subgroup.card_map_of_injective (MulAut.conj g).injective,
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hS3gY, Subgroup.card_map_of_injective (MulAut.conj g).injective,
       M.card_S3, hfac]
   let P1 : Sylow 2 Y := Sylow.ofCard _ hc1
   let P2 : Sylow 2 Y := Sylow.ofCard _ hc2
@@ -183,7 +183,7 @@ theorem odd_index_S3
   intro h2
   apply M.not_dvd_card_centralizer hs hs1
   have h := (M.S3.subgroupOf (Cen s)).card_mul_index
-  rw [card_subgroupOf_of_le (M.S3_le_Cen hs hs1), M.card_S3] at h
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq (M.S3_le_Cen hs hs1), M.card_S3] at h
   rw [← h, show 2 ^ 9 = 2 ^ 8 * 2 by norm_num]
   exact Nat.mul_dvd_mul_left _ h2
 

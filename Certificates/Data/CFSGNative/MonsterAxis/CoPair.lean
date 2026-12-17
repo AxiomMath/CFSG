@@ -124,3 +124,21 @@ structure EqTables where
     allFrom (fun j => T.rep[j]! < 2 ^ 24 && rd16 T.pl T.rep[j]! == j + 1) 0 n
 
 end CFSG.Monster.Existence.CoPair.Native
+
+end
+
+namespace CFSG.KC.CoPair
+open CFSG.Monster.Existence.CoPair.Native
+
+public theorem genXY_zero_eq (v : Nat) : genXY 0 v = actLetters xWordN v := by
+  simp [genXY, actXY]
+
+end CFSG.KC.CoPair
+
+namespace CFSG.KC.CoPair
+open CFSG.Monster.Existence.CoPair.Native
+
+public theorem genXY_one_eq (v : Nat) : genXY 1 v = actLetters yWordN v := by
+  simp [genXY, actXY]
+
+end CFSG.KC.CoPair

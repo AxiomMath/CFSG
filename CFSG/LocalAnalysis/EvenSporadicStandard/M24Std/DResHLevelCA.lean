@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSQuasi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResHPigeon
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResHGL
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -30,7 +34,7 @@ theorem kerOn_normalized {S : Subgroup Y} {D : Subgroup V} (hD : ∀ s ∈ S, �
   intro g hg n hn
   refine ⟨S.mul_mem (S.mul_mem hg hn.1) (S.inv_mem hg), fun v hv => ?_⟩
   have hv' : ρ g⁻¹ v ∈ D := hD g⁻¹ (S.inv_mem hg) v hv
-  rw [Fixed.rho_mul_apply, Fixed.rho_mul_apply, hn.2 _ hv', Fixed.rho_rho_inv_apply]
+  rw [Fixed.rho_mul_apply, Fixed.rho_mul_apply, hn.2 _ hv', rho_rho_inv_apply]
 
 @[expose] def actAut (S : Subgroup Y) (D : Subgroup V) (hD : ∀ s ∈ S, ∀ v ∈ D, ρ s v ∈ D) :
     S →* MulAut D where
@@ -38,7 +42,7 @@ theorem kerOn_normalized {S : Subgroup Y} {D : Subgroup V} (hD : ∀ s ∈ S, �
     { toFun := fun x => ⟨ρ s x, hD s s.2 x x.2⟩
       invFun := fun x => ⟨ρ s⁻¹ x, hD s⁻¹ (S.inv_mem s.2) x x.2⟩
       left_inv := fun x => Subtype.ext (Fixed.rho_inv_rho_apply ρ s x)
-      right_inv := fun x => Subtype.ext (Fixed.rho_rho_inv_apply ρ s x)
+      right_inv := fun x => Subtype.ext (rho_rho_inv_apply ρ s x)
       map_mul' := fun x y => Subtype.ext (map_mul (ρ s) (x : V) (y : V)) }
   map_one' := by
     ext x
@@ -72,51 +76,18 @@ theorem cube_eq_one_of_card_three {Z : Subgroup Y'} (hZ : Nat.card Z = 3) {x : Y
   rw [← pow_three']
   exact orderOf_dvd_iff_pow_eq_one.1 h
 
-theorem zpowers_eq_of_card_three {Z : Subgroup Y'} (hZ : Nat.card Z = 3) {z : Y'} (hz : z ∈ Z)
-    (hz1 : z ≠ 1) : zpowers z = Z := by
-  have hfin : Finite Z := Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
-  have hd : orderOf z ∣ 3 := hZ ▸ Subgroup.orderOf_dvd_natCard Z hz
-  have hxo : orderOf z = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).1 hd with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hz1
-    · exact h
-  refine eq_of_le_of_card_ge (zpowers_le.2 hz) ?_
-  rw [Nat.card_zpowers, hxo, hZ]
-
-theorem eq_one_or_eq_or_eq_inv_of_card_three {Z : Subgroup Y'} (hZ : Nat.card Z = 3) {z : Y'}
-    (hz : z ∈ Z) (hz1 : z ≠ 1) {y : Y'} (hy : y ∈ Z) : y = 1 ∨ y = z ∨ y = z⁻¹ := by
-  have hd : orderOf z ∣ 3 := by
-    have hfin : Finite Z := Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
-    exact hZ ▸ Subgroup.orderOf_dvd_natCard Z hz
-  have hxo : orderOf z = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).1 hd with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hz1
-    · exact h
-  rw [← zpowers_eq_of_card_three hZ hz hz1] at hy
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-  rw [← zpow_mod_orderOf, hxo]
-  have : (k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2) := by omega
-  rcases this with h | h | h
-  · left; simp [h]
-  · right; left; simp [h]
-  · right; right
-    simp only [Nat.cast_ofNat, h]
-    have h3 : z ^ (3 : ℕ) = 1 := hxo ▸ pow_orderOf_eq_one z
-    calc z ^ (2 : ℤ) = z ^ (2 : ℕ) := by norm_cast
-      _ = z⁻¹ := by rw [eq_inv_iff_mul_eq_one, ← pow_succ]; exact h3
-
 theorem card_quasi {K0 Z : Subgroup Y'} {π : K0 →* alternatingGroup (Fin 6)}
     (h : QuasiData K0 Z π) : Nat.card K0 = 1080 := by
   have h1 := Subgroup.card_ker_mul_card_of_surjective h.surj
   have h2 : Nat.card π.ker = 3 := by
     rw [← h.subgroupOf_eq_ker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.Z_le).toEquiv,
       h.card_Z]
-  rw [← h1, h2, card_alt6]
+  rw [← h1, h2, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem mem_of_central {K0 Z : Subgroup Y'} {π : K0 →* alternatingGroup (Fin 6)}
     (h : QuasiData K0 Z π) {x : Y'} (hx : x ∈ K0) (hc : ∀ g ∈ K0, x * g = g * x) : x ∈ Z := by
   have h1 : π ⟨x, hx⟩ = 1 := by
-    apply alt6_central
+    apply eq_one_of_forall_commute_alternatingGroup_six
     intro c
     obtain ⟨g, rfl⟩ := h.surj c
     rw [← map_mul, ← map_mul]
@@ -248,7 +219,7 @@ theorem faithful_of_fpf [Finite V] (hV2 : ∀ v : V, v * v = 1) (hV : Nat.card V
     intro s hs hsD
     by_contra hs1
     have hsN : s ∈ kerOn ρ S D := ⟨hs, hsD⟩
-    have hzp : zpowers s = Z := zpowers_eq_of_card_three q.card_Z (hle hsN) hs1
+    have hzp : zpowers s = Z := zpowers_eq_of_card_eq_three q.card_Z (hle hsN) hs1
     have hzz : z ∈ zpowers s := by rw [hzp]; exact hz
     exact hzN ((zpowers_le.2 hsN) hzz)
   refine ⟨hfaith, ?_⟩

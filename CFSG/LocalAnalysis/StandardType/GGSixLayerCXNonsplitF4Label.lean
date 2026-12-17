@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGSLMark
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivExcToral
 public import CFSG.LocalAnalysis.EvenBN.GMSK.TypeDetBender
 public import CFSG.RankThree.PartOne.S12K.Rigidity
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -260,7 +262,7 @@ theorem F4Nonsplit.not_halfSplit_of_isComponentOf_top {τ : Tag} {K : Type} [Fie
   have hQ : CFSG.IsQuasisimple ↥(⊤ : Subgroup ↥(adjointGroup τ K)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hQτ
   have hc' : ⁅(⊤ : Subgroup ↥(adjointGroup τ K)), ⊤⁆ = ⊤ :=
-    CFSG.RankThree.Chevalley.commutator_eq_self_of_isPerfect hQ.1
+    RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hQ.1
   have hQ' : CFSG.IsQuasisimple ↥(⁅(⊤ : Subgroup ↥(adjointGroup τ K)), ⊤⁆ :
       Subgroup ↥(adjointGroup τ K)) := by
     rw [hc']
@@ -296,7 +298,7 @@ theorem F4Nonsplit.not_halfSplit_of_isComponentOf_top {τ : Tag} {K : Type} [Fie
       rfl
     rw [hT] at hM'
     have h3K : 3 ∣ Nat.card K ^ 2 - 1 := by
-      obtain ⟨f, -, hK⟩ := F4Nonsplit.exists_card_eq_two_pow K
+      obtain ⟨f, -, hK⟩ := spHomTriv_card K
       rw [hK, ← pow_mul, mul_comm, pow_mul]
       have h43 := Nat.sub_dvd_pow_sub_pow (2 ^ 2) 1 f
       rw [one_pow, show (2 : ℕ) ^ 2 - 1 = 3 by norm_num] at h43

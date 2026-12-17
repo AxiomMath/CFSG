@@ -197,9 +197,6 @@ theorem phi_rows_complete_codes (K : Finset El) (hSC : ∀ x ∈ K, x ∈ SClist
       obtain ⟨g, hg, hgne⟩ := noE16 r' hr' hlen3 w' hw'I2 hw'NotSpan
       exact absurd (hEcomm g (hspanR'E g (w183finSp44_row_gen_mem_span2 hr' hg)) w' hw'E) hgne
 
-private theorem w183finSp44_validB_oneE : validB oneE = true := by
-  decide +kernel
-
 private theorem w183finSp44_gmulE_oneE : gmulE oneE oneE = oneE := by
   decide +kernel
 
@@ -258,13 +255,13 @@ private theorem w183finSp44_autOf_inj {x y : El} (hx : validB x = true) (hy : va
 
 private lemma w183finSp44_gmulE_one_left {x : El} (hx : validB x = true) :
     gmulE oneE x = x := by
-  refine w183finSp44_autOf_inj (validB_gmulE w183finSp44_validB_oneE hx) hx ?_
-  rw [autOf_gmulE w183finSp44_validB_oneE hx, autOf_oneE, one_mul]
+  refine w183finSp44_autOf_inj (validB_gmulE validB_oneE hx) hx ?_
+  rw [autOf_gmulE validB_oneE hx, autOf_oneE, one_mul]
 
 private lemma w183finSp44_gmulE_one_right {x : El} (hx : validB x = true) :
     gmulE x oneE = x := by
-  refine w183finSp44_autOf_inj (validB_gmulE hx w183finSp44_validB_oneE) hx ?_
-  rw [autOf_gmulE hx w183finSp44_validB_oneE, autOf_oneE, mul_one]
+  refine w183finSp44_autOf_inj (validB_gmulE hx validB_oneE) hx ?_
+  rw [autOf_gmulE hx validB_oneE, autOf_oneE, mul_one]
 
 private lemma w183finSp44_gmulE_assoc {x y z : El} (hx : validB x = true)
     (hy : validB y = true) (hz : validB z = true) :
@@ -456,7 +453,7 @@ private lemma w183finSp44_span2_good (gens : List El)
     w183finSp44_Good (span2 gens) := by
   have h0 : w183finSp44_Good [oneE] := by
     refine ⟨?_, ?_, ?_, ?_⟩
-    · intro x hx; rw [List.mem_singleton.mp hx]; exact w183finSp44_validB_oneE
+    · intro x hx; rw [List.mem_singleton.mp hx]; exact validB_oneE
     · intro x hx; rw [List.mem_singleton.mp hx]; exact w183finSp44_gmulE_oneE
     · intro x hx y hy; rw [List.mem_singleton.mp hx, List.mem_singleton.mp hy]
     · intro x hx y hy; rw [List.mem_singleton.mp hx, List.mem_singleton.mp hy]
@@ -531,7 +528,7 @@ private lemma w183finSp44_span2_autOf_mem {gens : List El} (hg : commInv gens = 
   refine w183finSp44_foldl_autOf_mem gens [oneE]
     (Subgroup.closure (autOf '' {y | y ∈ gens}))
     (by intro z hz; rw [List.mem_singleton.mp hz, autOf_oneE]; exact one_mem _)
-    (by intro z hz; rw [List.mem_singleton.mp hz]; exact w183finSp44_validB_oneE)
+    (by intro z hz; rw [List.mem_singleton.mp hz]; exact validB_oneE)
     (fun g hgmem => Subgroup.subset_closure (Set.mem_image_of_mem autOf hgmem)) hv
     (w183finSp44_commInv_comm hg)
     (by intro z hz g hgmem; rw [List.mem_singleton.mp hz,

@@ -16,7 +16,7 @@ theorem jSub_exists_x
     {F1 : Subgroup (Carrier .M22)} (hmem1 : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16 1) :
     ∃ x ∈ jSub, x ∉ innerImage (Carrier .M22) ⊤ ∧
       Nat.card {v : Carrier .M22 // v ∈ F1 ∧ x v = v} = 4 := by
-  have hx : xProp := of_decide_eq_true Certificates.certificate25911
+  have hx : xProp := of_decide_eq_true CertificateChecks.Batch25911.check_0
   obtain ⟨l, hlJ, hlO, -, hlf⟩ := hx
   obtain ⟨a, ha⟩ := exists_of_mem_s0Outer hlO
   have hmem : a ∈ jSub := by

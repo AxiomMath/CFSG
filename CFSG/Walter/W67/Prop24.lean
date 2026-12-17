@@ -79,7 +79,7 @@ theorem case_of_q_eq_three :
     push Not at hidx
     obtain ⟨L, hLn, htop, hbot, hOC, ⟨K', hK'L, hJK', hLH, ⟨eK⟩⟩, -⟩ := prop_2_4 G h hq hidx
     set O := CFSG.pPrimeCore 2 G
-    have hO : Odd (Nat.card O) := odd_card_pPrimeCore G
+    have hO : Odd (Nat.card O) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G
     have hidxL : L.index = Nat.card O := by
       have hc : ∀ x ∈ L, ∀ y ∈ O, x * y = y * x := fun x hx y hy =>
         Subgroup.mem_centralizer_iff.mp (hOC hy) x hx

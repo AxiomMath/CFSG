@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143KD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -182,11 +183,6 @@ theorem IsBasis.coordsOf_e3 : coordsOf e0 e1 e2 e3 e3 = ⟨false, false, false, 
   ⟨coordsOf e0 e1 e2 e3 (γ * e0 * γ⁻¹), coordsOf e0 e1 e2 e3 (γ * e1 * γ⁻¹),
     coordsOf e0 e1 e2 e3 (γ * e2 * γ⁻¹), coordsOf e0 e1 e2 e3 (γ * e3 * γ⁻¹)⟩
 
-omit h in
-theorem conj_mem_of_mem_normalizer {γ : G} (hγ : γ ∈ Subgroup.normalizer (A : Set G)) {a : G}
-    (ha : a ∈ A) : γ * a * γ⁻¹ ∈ A :=
-  (Subgroup.mem_normalizer_iff.mp hγ a).mp ha
-
 theorem IsBasis.cmat_spec {γ : G} (hγ : γ ∈ Subgroup.normalizer (A : Set G)) {a : G} (ha : a ∈ A) :
     coordsOf e0 e1 e2 e3 (γ * a * γ⁻¹) = vm (coordsOf e0 e1 e2 e3 a) (cmat e0 e1 e2 e3 γ) := by
   set v := coordsOf e0 e1 e2 e3 a with hv
@@ -198,7 +194,7 @@ theorem IsBasis.cmat_spec {γ : G} (hγ : γ ∈ Subgroup.normalizer (A : Set G)
     intro b e he
     cases b
     · simp
-    · simpa using conj_mem_of_mem_normalizer hγ he
+    · simpa using conj_mem_of_norm hγ he
   have h0 := hm v.x0 e0 h.mem0
   have h1 := hm v.x1 e1 h.mem1
   have h2 := hm v.x2 e2 h.mem2
@@ -220,7 +216,7 @@ theorem IsBasis.cmat_mul {γ₁ γ₂ : G} (h₁ : γ₁ ∈ Subgroup.normalizer
   have key : ∀ e ∈ A, coordsOf e0 e1 e2 e3 (γ₁ * γ₂ * e * (γ₁ * γ₂)⁻¹) =
       vm (coordsOf e0 e1 e2 e3 (γ₂ * e * γ₂⁻¹)) (cmat e0 e1 e2 e3 γ₁) := by
     intro e he
-    rw [← h.cmat_spec h₁ (conj_mem_of_mem_normalizer h₂ he)]
+    rw [← h.cmat_spec h₁ (conj_mem_of_norm h₂ he)]
     congr 1
     group
   show (⟨coordsOf e0 e1 e2 e3 (γ₁ * γ₂ * e0 * (γ₁ * γ₂)⁻¹), coordsOf e0 e1 e2 e3 (γ₁ * γ₂ * e1 * (γ₁ * γ₂)⁻¹),
@@ -239,7 +235,7 @@ theorem IsBasis.cmat_eq_one_iff {γ : G} (hγ : γ ∈ Subgroup.normalizer (A : 
     cmat e0 e1 e2 e3 γ = I4 ↔ ∀ a ∈ A, γ * a * γ⁻¹ = a := by
   constructor
   · intro hI a ha
-    apply h.coordsOf_inj (conj_mem_of_mem_normalizer hγ ha) ha
+    apply h.coordsOf_inj (conj_mem_of_norm hγ ha) ha
     rw [h.cmat_spec hγ ha, hI, vm_I4]
   · intro hc
     show (⟨coordsOf e0 e1 e2 e3 (γ * e0 * γ⁻¹), coordsOf e0 e1 e2 e3 (γ * e1 * γ⁻¹),
@@ -253,7 +249,7 @@ theorem IsBasis.cmat_eq_iff {γ γ' : G} (hγ : γ ∈ Subgroup.normalizer (A : 
     cmat e0 e1 e2 e3 γ = cmat e0 e1 e2 e3 γ' ↔ ∀ a ∈ A, γ * a * γ⁻¹ = γ' * a * γ'⁻¹ := by
   constructor
   · intro hI a ha
-    apply h.coordsOf_inj (conj_mem_of_mem_normalizer hγ ha) (conj_mem_of_mem_normalizer hγ' ha)
+    apply h.coordsOf_inj (conj_mem_of_norm hγ ha) (conj_mem_of_norm hγ' ha)
     rw [h.cmat_spec hγ ha, h.cmat_spec hγ' ha, hI]
   · intro hc
     show (⟨coordsOf e0 e1 e2 e3 (γ * e0 * γ⁻¹), coordsOf e0 e1 e2 e3 (γ * e1 * γ⁻¹),

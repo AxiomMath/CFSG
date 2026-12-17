@@ -37,7 +37,7 @@ theorem twE6_pCoreOf_normalizer_le_rad
     rw [h]
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (2 * f) := by
-        exact pow_le_pow_right' (show (1 : ℕ) ≤ 2 by norm_num) (by omega)
+        exact pow_le_pow_right (show (1 : ℕ) ≤ 2 by norm_num) (by omega)
   have hcu : 1 < Fintype.card (GaloisField 2 (2 * f))ˣ := by
     rw [Fintype.card_units]
     omega

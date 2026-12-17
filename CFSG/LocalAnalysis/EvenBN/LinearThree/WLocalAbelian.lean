@@ -7,6 +7,8 @@ public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.RingTheory.LocalRing.Basic
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -68,26 +70,6 @@ theorem dmat_conj_upper (l : Kˣ) (s : K) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   ext i j; fin_cases i <;> fin_cases j <;> simp [dmat, upper, Matrix.mul_apply, Fin.sum_univ_two]
   ring
-
-omit [Field K] in
-theorem vec_eq (v : Fin 2 → K) : v = ![v 0, v 1] := by
-  ext i; fin_cases i <;> rfl
-
-theorem exists_SL_mulVec_e₁ {v : Fin 2 → K} (hv : v ≠ 0) :
-    ∃ B : SL(2, K), (B : Matrix (Fin 2) (Fin 2) K) *ᵥ ![1, 0] = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := fun h1 => hv (by ext i; fin_cases i <;> simp [h0, h1])
-    refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], by simp [Matrix.det_fin_two, h1]⟩, ?_⟩
-    ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], by simp [Matrix.det_fin_two, h0]⟩, ?_⟩
-    ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem exists_SL_mulVec_eq {v w : Fin 2 → K} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ B : SL(2, K), (B : Matrix (Fin 2) (Fin 2) K) *ᵥ v = w := by
-  obtain ⟨B, hB⟩ := exists_SL_mulVec_e₁ hv
-  obtain ⟨C, hC⟩ := exists_SL_mulVec_e₁ hw
-  refine ⟨C * B⁻¹, ?_⟩
-  rw [← hB, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel_right, hC]
 
 end Matrices
 

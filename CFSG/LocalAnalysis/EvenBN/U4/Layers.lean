@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenBN.U4.LayersGMS
 public import CFSG.LocalAnalysis.EvenBN.GMS.NormalClosure
 import CFSG.LocalAnalysis.EvenBN.GMSK.ConsumerSections
 import CFSG.LocalAnalysis.EvenBN.Common.SL2Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -243,8 +247,8 @@ theorem sec3_12_one (hS : Setting h L η t Q T) :
     have hsub : (miyamotoM1G h L η t).subgroupOf Hs = X := by
       rw [hM]
       exact comap_map_eq_self_of_injective Hs.subtype_injective X
-    rw [← card_subgroupOf_of_le (inf_le_left : Hs ⊓ centralizer
-      (miyamotoM1G h L η t : Set G) ≤ Hs), inf_subgroupOf_left, ← centralizer_subgroupOf hMH,
+    rw [← UniquenessCase.PartTwo.card_subgroupOf_of_le (inf_le_left : Hs ⊓ centralizer
+      (miyamotoM1G h L η t : Set G) ≤ Hs), inf_subgroupOf_left, ← subgroupOf_centralizer_eq hMH,
       hsub, hCX]
     exact hRodd
   exact ⟨hMH, hHN, hNM, hMM, hWM, hZodd, hZbot, hXor', hCodd⟩

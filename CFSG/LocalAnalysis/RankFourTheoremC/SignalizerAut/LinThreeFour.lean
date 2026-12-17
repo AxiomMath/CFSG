@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.SignalizerAut.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Proved
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.L34Exp3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +33,7 @@ theorem center_eq_bot_of_linThreeFour {K : Type} [Group K] {d : TauCeti.ValidLie
   obtain ⟨F, _, hF, ⟨ψ⟩⟩ :=
     CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.exists_equiv_projectiveSL_of_l34Index
       (isL34Index_of_linThreeFour hd) e
-  exact center_eq_bot_of_mulEquiv ψ
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv ψ
     (CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourOuter.center_projectiveSL_three_eq_bot hF)
 
 theorem not_gl83OuterType24_linThreeFour {p : ℕ} {d : TauCeti.ValidLieTypeIndex}

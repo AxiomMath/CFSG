@@ -303,22 +303,6 @@ theorem exists_lift_five {Z : Subgroup G} [Z.Normal] (hZ : Z ≤ center G) {a b 
   rw [hc1, one_mul] at hABc
   exact mul_inv_eq_iff_eq_mul.1 hABc
 
-theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) {K : Subgroup Q}
-    (hK : K.Normal) : K = ⊤ ∨ K ≤ center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hK.map (QuotientGroup.mk' (center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.map (QuotientGroup.mk' (center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : K ⊔ center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (center Q)) K
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hcomm : commutator Q ≤ K :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := center Q) hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
 end Lift
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6.ProjFive
@@ -344,7 +328,7 @@ theorem projRep_eq_one_of_five (J : Type*) [Group J] (hq : CFSG.Open.IsQuasisimp
   have hker : x ^ s * y ^ t ∈ f.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_pow, map_pow, ← hA, ← hB, ← QuotientGroup.mk_pow, ← QuotientGroup.mk_pow,
       ← QuotientGroup.mk_mul, h1, QuotientGroup.mk_one]
-  rcases normal_eq_top_or_le_center hq f.normal_ker with h | h
+  rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hq f.normal_ker with h | h
   · ext z
     have hz : z ∈ f.ker := h ▸ Subgroup.mem_top z
     rw [MonoidHom.mem_ker] at hz

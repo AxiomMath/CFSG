@@ -64,7 +64,7 @@ theorem sym8C_eq_formPerm : sym8C = List.formPerm [(0 : Fin 8), 1, 2, 3, 4] := b
 theorem cycleType_sym8C : sym8C.cycleType = {5} := by
   have hl : ([(0 : Fin 8), 1, 2, 3, 4]).Nodup := by decide
   rw [sym8C_eq_formPerm, (List.isCycle_formPerm hl (by decide)).cycleType,
-    List.support_formPerm_of_nodup _ hl (by decide)]
+    List.supportFinset_formPerm_of_nodup _ hl (by decide)]
   simp
 
 theorem exists_conj_sym8C {ρ : Perm (Fin 8)} (hρ : orderOf ρ = 5) :
@@ -82,7 +82,7 @@ theorem exists_conj_sym8C {ρ : Perm (Fin 8)} (hρ : orderOf ρ = 5) :
     Multiset.eq_replicate.2 ⟨rfl, hall⟩
   have hsum : ρ.cycleType.sum ≤ 8 := by
     rw [Equiv.Perm.sum_cycleType]
-    have := Finset.card_le_univ ρ.support
+    have := Finset.card_le_univ ρ.supportFinset
     simpa using this
   have hne : ρ.cycleType ≠ 0 := by
     intro h0

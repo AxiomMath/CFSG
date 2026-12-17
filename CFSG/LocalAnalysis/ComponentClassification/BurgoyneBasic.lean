@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitInputs
 public import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -26,19 +27,6 @@ theorem burgoynePropA_iff : BurgoynePropA ↔
 section Transport
 
 variable {X X' : Type} [Group X] [Group X']
-
-theorem map_centralizer_singleton (e : X ≃* X') (u : X) :
-    (centralizer ({u} : Set X)).map e.toMonoidHom = centralizer ({e u} : Set X') := by
-  ext y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' := congrArg e h
-    rwa [map_mul, map_mul, e.apply_symm_apply] at h'
-  · intro h
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact h
 
 theorem ActsProperly.map (e : X ≃* X') {t : X} {Y A B : Subgroup X}
     (h : ActsProperly t Y A B) :
@@ -196,14 +184,6 @@ theorem propAConclusionIn_of_core [Finite G] {B : Subgroup G} {t u : G} {Y S : S
     rw [mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
     exact h1.symm
 
-theorem even_card_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q] (hQ : IsQuasisimple Q) :
-    Even (Nat.card Q) := by
-  by_contra h
-  have hs : Group.IsSolvable Q := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.not_even_iff_odd.1 h)
-  have : Nontrivial Q := LocalCores.isQuasisimple_nontrivial hQ
-  have : Group.IsPerfect Q := hQ.1
-  exact Group.IsPerfect.not_isSolvable Q hs
-
 theorem isPComponent_two_of_quasisimple [Finite G] {H J : Subgroup G} (hJH : J ≤ H)
     (hJq : IsQuasisimple J) (hJs : (J.subgroupOf H).IsSubnormal) (hJe : Even (Nat.card J)) :
     IsPComponent 2 (J.subgroupOf H) := by
@@ -271,26 +251,12 @@ theorem isPComponent_subgroupOf_map_iff [Finite X] (p : ℕ) (hp : p.Prime) {f :
   rw [← hmap]
   exact (LocalAnalysis.ComponentInitial.p_component_isomorphism_transport p hp e).1 _
 
-theorem map_centralizer_singleton_of_injective {f : X →* G} (hf : Function.Injective f)
-    (u : X) : (centralizer ({u} : Set X)).map f = f.range ⊓ centralizer ({f u} : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : Commute x u := mem_centralizer_singleton_iff.1 hx
-    refine mem_inf.2 ⟨⟨x, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    exact hx'.map f
-  · intro hy
-    obtain ⟨⟨x, rfl⟩, hx⟩ := mem_inf.1 hy
-    refine ⟨x, mem_centralizer_singleton_iff.2 ?_, rfl⟩
-    have hx' := mem_centralizer_singleton_iff.1 hx
-    exact Commute.of_map hf hx'
-
 theorem map_oddCentralizerCore_of_injective [Finite X] {f : X →* G}
     (hf : Function.Injective f) (t : X) :
     (oddCentralizerCore t).map f = oddCoreIn f.range (f t) := by
   set C := centralizer ({t} : Set X) with hC
   set D := f.range ⊓ centralizer ({f t} : Set G) with hD
-  have hCD : C.map f = D := map_centralizer_singleton_of_injective hf t
+  have hCD : C.map f = D := map_cen_eq hf t
   let e : C ≃* D := (C.equivMapOfInjective f hf).trans (MulEquiv.subgroupCongr hCD)
   have he : ∀ c : C, ((e c : D) : G) = f c := fun c => rfl
   have hcore := CFSG.pPrimeCore_map_iso 2 e
@@ -340,7 +306,7 @@ theorem PropAConclusion.of_injective [Finite X] {f : X →* G} (hf : Function.In
     have hfx := mem_centralizer_singleton_iff.1 (hSu hx)
     exact mem_centralizer_singleton_iff.2 (Commute.of_map hf hfx)
   · rw [isPComponent_subgroupOf_map_iff 2 Nat.prime_two hf, hS₀map,
-      map_centralizer_singleton_of_injective hf]
+      map_cen_eq hf]
     exact hSc
   · obtain ⟨p, n, hp, hp2, hn, ⟨e⟩⟩ := hSL
     exact ⟨p, n, hp, hp2, hn, ⟨((S₀.equivMapOfInjective f hf).trans
@@ -364,26 +330,6 @@ variable {X : Type} [Group X]
 
 attribute [local instance] GeneralizedFitting.normal
 
-theorem centralizer_generalizedFitting_eq_bot [Finite X]
-    (hsimple : IsSimpleGroup (GeneralizedFitting.subgroup X))
-    (hnab : ∃ a b : GeneralizedFitting.subgroup X, a * b ≠ b * a) :
-    centralizer (GeneralizedFitting.subgroup X : Set X) = ⊥ := by
-  set F := GeneralizedFitting.subgroup X
-  have hle : centralizer (F : Set X) ≤ F := GeneralizedFitting.centralizer_le X
-  have hcenter : center F = ⊥ := by
-    rcases hsimple.eq_bot_or_eq_top_of_normal (center F) with h | h
-    · exact h
-    · obtain ⟨a, b, hab⟩ := hnab
-      exact absurd (mem_center_iff.mp (h ▸ mem_top b) a) hab
-  refine eq_bot_iff.2 fun x hx => ?_
-  have hz : (⟨x, hle hx⟩ : F) ∈ center F := by
-    rw [mem_center_iff]
-    intro y
-    exact Subtype.ext ((mem_centralizer_iff.1 hx) y y.2)
-  rw [hcenter, mem_bot] at hz
-  rw [mem_bot]
-  exact congrArg Subtype.val hz
-
 @[expose] def socleAction {T : Type*} [Group T] (θ : GeneralizedFitting.subgroup X ≃* T) :
     X →* MulAut T :=
   (MulAut.congr θ).toMonoidHom.comp MulAut.conjNormal
@@ -401,7 +347,7 @@ theorem socleAction_injective [Finite X] {T : Type*} [Group T]
     (hnab : ∃ a b : GeneralizedFitting.subgroup X, a * b ≠ b * a)
     (θ : GeneralizedFitting.subgroup X ≃* T) : Function.Injective (socleAction θ) := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff,
-    ← centralizer_generalizedFitting_eq_bot hsimple hnab]
+    ← GrSLit.GoldB1.centralizer_fStar_eq_bot hsimple hnab]
   intro x hx
   rw [mem_centralizer_iff]
   intro y hy
@@ -426,3 +372,46 @@ theorem conj_mem_range_socleAction {T : Type*} [Group T]
 end Embedding
 
 end CFSG.ComponentClassification.Burgoyne
+
+end
+
+namespace CFSG.ComponentClassification.Burgoyne.O
+
+public theorem socleAction_trans {X : Type} [Group X] {T T' : Type*} [Group T] [Group T']
+    (θ : GeneralizedFitting.subgroup X ≃* T) (Θ : T ≃* T') (x : X) :
+    socleAction (θ.trans Θ) x = MulAut.congr Θ (socleAction θ x) := rfl
+
+end CFSG.ComponentClassification.Burgoyne.O
+
+namespace CFSG.GH74.Generic.BProg.B3.SolvKG
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.Burgoyne (oddCoreIn)
+open scoped MatrixGroups
+
+public theorem oddCoreIn_map {N N' : Type} [Group N] [Group N'] (Φ : N ≃* N') (B : Subgroup N) (t : N) :
+    (oddCoreIn B t).map Φ.toMonoidHom = oddCoreIn (B.map Φ.toMonoidHom) (Φ t) := by
+  have hC : (B ⊓ centralizer ({t} : Set N)).map Φ.toMonoidHom =
+      B.map Φ.toMonoidHom ⊓ centralizer ({Φ t} : Set N') := by
+    ext y
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      obtain ⟨hzB, hzt⟩ := Subgroup.mem_inf.1 hz
+      refine Subgroup.mem_inf.2 ⟨⟨z, hzB, rfl⟩, ?_⟩
+      rw [mem_centralizer_singleton_iff] at hzt ⊢
+      simp only [MulEquiv.coe_toMonoidHom]
+      exact hzt.map Φ.toMonoidHom
+    · intro hy
+      obtain ⟨⟨z, hzB, rfl⟩, hzt⟩ := Subgroup.mem_inf.1 hy
+      refine ⟨z, Subgroup.mem_inf.2 ⟨hzB, ?_⟩, rfl⟩
+      rw [mem_centralizer_singleton_iff] at hzt ⊢
+      exact hzt.of_map Φ.injective
+  set C : Subgroup N := B ⊓ centralizer ({t} : Set N) with hCdef
+  set C' : Subgroup N' := B.map Φ.toMonoidHom ⊓ centralizer ({Φ t} : Set N') with hC'def
+  let ψ : ↥C ≃* ↥C' := (Φ.subgroupMap C).trans (MulEquiv.subgroupCongr hC)
+  have h := pPrimeCore_map_iso 2 ψ
+  unfold oddCoreIn
+  rw [← h, Subgroup.map_map, Subgroup.map_map]
+  congr 1
+
+end CFSG.GH74.Generic.BProg.B3.SolvKG

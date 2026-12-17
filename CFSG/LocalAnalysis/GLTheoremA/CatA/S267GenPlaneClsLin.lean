@@ -10,6 +10,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.LinearInner
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.RankThree.PartOne.KC.OrthogonalSelfDualBlock
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -109,23 +110,16 @@ theorem exists_unitsHom_of_smul {E : Type*} [Field E] {W : Submodule K (Fin n �
 
 theorem glA_apply_eq_mulVec (B : GL (Fin n) K) (v : Fin n → K) :
     (glA B : Module.End K (Fin n → K)) v = (B : Matrix (Fin n) (Fin n) K) *ᵥ v :=
-  Matrix.toLin'_apply _ _
-
-theorem glScalar_mulVec (u : Kˣ) (v : Fin n → K) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin n) u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
-      v = (u : K) • v := by
-  ext i
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.mulVec_diagonal]
-  rfl
+  Matrix.mulVecLin_apply _ _
 
 theorem eq_one_of_mulVec_eq_self {B : GL (Fin n) K}
     (h : ∀ v : Fin n → K, (B : Matrix (Fin n) (Fin n) K) *ᵥ v = v) : B = 1 := by
   apply Units.ext
   rw [Units.val_one]
-  have h1 : Matrix.toLin' (B : Matrix (Fin n) (Fin n) K) = Matrix.toLin' 1 := by
+  have h1 : (B : Matrix (Fin n) (Fin n) K).mulVecLin = Matrix.mulVecLin 1 := by
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, h, Matrix.toLin'_one, LinearMap.id_apply]
-  exact Matrix.toLin'.injective h1
+    rw [Matrix.mulVecLin_apply, h, Matrix.mulVecLin_one, LinearMap.id_apply]
+  exact Matrix.mulVecLin_injective h1
 
 variable [Finite K]
 
@@ -169,7 +163,7 @@ theorem planeNoComp_projectiveSL (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : 
   set F := specialFactor A h with hFdef
   have hperfF : ⁅F, F⁆ = F := by
     have := (isQuasisimple_specialFactor hsqA hh hgood).1
-    exact CFSG.GroupTheory.commutator_eq_self_of_isPerfect_subgroup
+    exact Subgroup.commutator_eq_self
   set W := primaryComponent (glA A : Module.End K (Fin n → K)) h with hWdef
   have hm : 2 ≤ finrank (AdjoinRoot h) W := by
     rcases hgood with h3 | ⟨h2, -⟩
@@ -252,7 +246,7 @@ theorem planeNoComp_projectiveSL (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : 
     have hsqB := squarefree_minpoly_glA hpK hd
     have hperf' : ⁅specialFactor B' h', specialFactor B' h'⁆ = specialFactor B' h' := by
       have := (isQuasisimple_specialFactor hsqB hh' hgood').1
-      exact CFSG.GroupTheory.commutator_eq_self_of_isPerfect_subgroup
+      exact Subgroup.commutator_eq_self
     have hFeq : specialFactor B' h' = F := le_antisymm
       (CFSG.ComponentClassification.SolMax.le_of_map_le_of_perfect _ hker hperf'
         (by rw [← hJeq', ← hJeq]))

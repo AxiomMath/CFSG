@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -22,42 +24,13 @@ theorem card_inSubgroup_theta (L : Subgroup G) :
       Nat.card (aschbacherSolvableCore 3 ↥L) :=
   Subgroup.card_map_of_injective L.subtype_injective
 
-theorem not_three_dvd_card_theta (L : Subgroup G) :
-    ¬ 3 ∣ Nat.card (inSubgroup (aschbacherSolvableCore 3) L) := by
-  rw [card_inSubgroup_theta]
-  exact (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.2.1
-
-theorem isSolvable_theta (L : Subgroup G) :
-    Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) L) := by
-  have hs := (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).1
-  exact Group.isSolvable_of_surjective
-    (f := (L.subtype.subgroupMap (aschbacherSolvableCore 3 ↥L)))
-    (MonoidHom.subgroupMap_surjective _ _)
-
-theorem inf_eq_bot_of_coprime {X Y : Subgroup G} (hX : IsPGroup 3 X) (hY : ¬ 3 ∣ Nat.card Y) :
-    X ⊓ Y = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hX.to_le (inf_le_left : X ⊓ Y ≤ X))
-  have h2 : Nat.card (X ⊓ Y : Subgroup G) ∣ Nat.card Y := Subgroup.card_dvd_of_le inf_le_right
-  rcases n with _ | n
-  · rw [pow_zero] at hn
-    exact Subgroup.eq_bot_of_card_eq _ hn
-  · exfalso
-    apply hY
-    rw [hn] at h2
-    exact (dvd_pow_self 3 (Nat.succ_ne_zero n)).trans h2
-
-omit [Finite G] in
-theorem isPGroup_of_card_nine {S : Subgroup G} (hS9 : Nat.card S = 9) : IsPGroup 3 S :=
-  IsPGroup.of_card (n := 2) (by rw [hS9]; norm_num)
-
 section Image
 
 variable {L S : Subgroup G}
 
 theorem card_map_mk_of_card_nine (hSL : S ≤ L) (hS9 : Nat.card S = 9) :
     Nat.card ((S.subgroupOf L).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L))) = 9 := by
-  have h := Sec19.Step1914TriProof.card_map_mul_card_ker_subgroupOf
+  have h := card_map_mul_card_ker_subgroupOf
     (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L)) (S.subgroupOf L)
   have hSc : Nat.card (S.subgroupOf L) = 9 := by
     rw [← hS9]
@@ -89,7 +62,7 @@ theorem mk_ne_one_of_mem (hSL : S ≤ L) (hS9 : Nat.card S = 9) {b : G} (hbS : b
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
   have hb : b ∈ S ⊓ inSubgroup (aschbacherSolvableCore 3) L :=
     ⟨hbS, ⟨⟨b, hSL hbS⟩, h, rfl⟩⟩
-  rw [inf_eq_bot_of_coprime (isPGroup_of_card_nine hS9) (not_three_dvd_card_theta L)] at hb
+  rw [inf_eq_bot_of_pGroup_of_not_dvd (isPGroup_of_card_nine hS9) (Sec11.not_three_dvd_card_inSubgroup_theta L)] at hb
   exact hb1 hb
 
 end Image
@@ -110,7 +83,7 @@ theorem inf_centralizer_le_sup_theta {L S : Subgroup G} (hSL : S ≤ L) (hS9 : N
   have hb'1 : ψ (π b') ≠ 1 := by
     rw [ne_eq, MulEquiv.map_eq_one_iff]
     exact mk_ne_one_of_mem hSL hS9 hbS hb1
-  have hC := KFacts.L34.centralizer_eq_of_card_eq_nine KFacts.L34.card_galoisField_two_two hE9
+  have hC := KFacts.L34.centralizer_eq_of_card_eq_nine card_galoisField_two_two hE9
     (⟨π b', hb'S, rfl⟩ : ψ (π b') ∈ E) hb'1
   rintro g ⟨hgL, hgb⟩
   set g' : ↥L := ⟨g, hgL⟩ with hg'
@@ -151,7 +124,7 @@ theorem le_theta_of_le_normalizer {L S Y : Subgroup G} (hSL : S ≤ L) (hS9 : Na
   have hY'3 : ¬ 3 ∣ Nat.card Y' := by
     intro h3
     apply hY3
-    have h1 := Sec19.Step1914TriProof.card_map_mul_card_ker_subgroupOf π (Y.subgroupOf L)
+    have h1 := card_map_mul_card_ker_subgroupOf π (Y.subgroupOf L)
     have h2 : Nat.card (Y.subgroupOf L) = Nat.card Y :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYL).toEquiv
     rw [← h2, ← h1]
@@ -163,7 +136,7 @@ theorem le_theta_of_le_normalizer {L S Y : Subgroup G} (hSL : S ≤ L) (hS9 : Na
     (Subgroup.map_mono hSY').trans (Subgroup.le_normalizer_map _)
   have hY''3 : ¬ 3 ∣ Nat.card (Y'.map ψ.toMonoidHom) := by
     rwa [Subgroup.card_map_of_injective ψ.injective]
-  have hbot := KFacts.L34.eq_bot_of_le_normalizer KFacts.L34.card_galoisField_two_two hE9 hY''3
+  have hbot := KFacts.L34.eq_bot_of_le_normalizer card_galoisField_two_two hE9 hY''3
     hEY
   rw [Subgroup.map_eq_bot_iff_of_injective _ ψ.injective, hY', Subgroup.map_eq_bot_iff,
     hπ, QuotientGroup.ker_mk'] at hbot
@@ -203,7 +176,7 @@ theorem theta_eq_pCoreOf_of_quot {A L : Subgroup G} {c : G} (hD : Sec13Data G A 
       (CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans le_sup_right
     rw [kerAO2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle').toEquiv]
     exact Subgroup.card_map_of_injective L.subtype_injective
-  have hsup := Sec6.card_sup_mul_card_inf hD.le_normalizer
+  have hsup := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hD.le_normalizer
   rw [h9, hD.card_eq, hN, hL] at hsup
   have hcard : Nat.card (aschbacherSolvableCore 3 ↥L) ≤ Nat.card (CFSG.Open.pCore 2 ↥L) := by
     omega
@@ -226,7 +199,7 @@ theorem inf_eq_of_isPGroup {L S P : Subgroup G} (hSL : S ≤ L) (hS9 : Nat.card 
     have := P.mul_mem (P.inv_mem (hSP hs)) hz.1
     simpa using this
   have ht1 : t ∈ P ⊓ inSubgroup (aschbacherSolvableCore 3) L := ⟨htP, ht⟩
-  rw [inf_eq_bot_of_coprime hP (not_three_dvd_card_theta L), Subgroup.mem_bot] at ht1
+  rw [inf_eq_bot_of_pGroup_of_not_dvd hP (Sec11.not_three_dvd_card_inSubgroup_theta L), Subgroup.mem_bot] at ht1
   rw [ht1]
   simpa using hs
 

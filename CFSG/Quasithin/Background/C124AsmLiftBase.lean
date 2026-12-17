@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C124AsmFrattini
 public import CFSG.Quasithin.Background.C124BlockLift
 public import CFSG.Quasithin.Background.C124L2PMP
 public import CFSG.Quasithin.Background.C124Star
+import CFSG.Shared.Open.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -114,11 +115,11 @@ theorem closure_lift {Y : Subgroup G} (hYL : Y ≤ L)
     have : x ∈ σ.ker := hx
     rw [ker_starHom hV E.hLN, Subgroup.mem_subgroupOf] at this
     exact this.2
-  have hq := B1Red.isQuasisimple_to_open E.quasi
+  have hq := LocalAnalysis.GLTheoremA.T263.DX.open_of_native E.quasi
   set Nb := (N.subgroupOf L).map σ with hNb
   have hNbn : Nb.Normal := Subgroup.Normal.map hNn σ hσs
   have hNbtop : Nb = ⊤ := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq Nb with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq Nb with h | h
     · exfalso
       obtain ⟨y, hy, l, hl, hncl⟩ := hnc
       apply hncl
@@ -152,7 +153,7 @@ theorem closure_lift {Y : Subgroup G} (hYL : Y ≤ L)
     have : x ∈ (⊥ : Subgroup ↥(autI hV L)) := by rw [hpcN]; trivial
     exact Subgroup.mem_bot.1 this
   have hNsub : IsSubnormal N X :=
-    A3.subnormal_trans (A3.subnormal_of_normal hNL hNn) (subnormal_of_mem_cComp E.comp)
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hNL hNn) (subnormal_of_mem_cComp E.comp)
   have hMsub := A3.subnormal_perfectCore hNsub
   by_contra hLN
   have hMlt : perfectCore N < L :=

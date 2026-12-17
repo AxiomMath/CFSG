@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.FoursGroupExceptionalBasic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotZStar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,9 +15,6 @@ open Subgroup CFSG.Open CFSG.EvenSmallLie CFSG.LocalAnalysis.ComponentInitial.Fi
 section SylowOrderTwo
 
 variable {C : Type*} [Group C] [Finite C]
-
-theorem odd_card_pPrimeCore_two : Odd (Nat.card (pPrimeCore 2 C)) :=
-  Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := C))
 
 theorem index_pPrimeCore_two_eq_two (S : Sylow 2 C) (hS : Nat.card S = 2) :
     (pPrimeCore 2 C).index = 2 := by
@@ -27,7 +27,7 @@ theorem mem_pPrimeCore_two_iff_odd_orderOf (S : Sylow 2 C) (hS : Nat.card S = 2)
     y ∈ pPrimeCore 2 C ↔ Odd (orderOf y) := by
   constructor
   · intro hy
-    exact Odd.of_dvd_nat odd_card_pPrimeCore_two (Subgroup.orderOf_dvd_natCard _ hy)
+    exact Odd.of_dvd_nat ComponentClassification.Burgoyne.C.odd_card_pPrimeCore (Subgroup.orderOf_dvd_natCard _ hy)
   · rintro ⟨k, hk⟩
     have hy2 : (y ^ (k + 1)) ^ 2 = y := by
       rw [← pow_mul, show (k + 1) * 2 = orderOf y + 1 by omega, pow_succ, pow_orderOf_eq_one,
@@ -41,27 +41,11 @@ section Zpowers
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_or_eq_of_mem_zpowers {t y : G} (ht : orderOf t = 2) (hy : y ∈ zpowers t) :
-    y = 1 ∨ y = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
 end Zpowers
 
 section Standard
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-theorem exists_orderOf_eq_two_mem_centralizer (hset : StandardSetting G L) :
-    ∃ t ∈ centralizer (L : Set G), orderOf t = 2 := by
-  have h2 : 2 ∣ Nat.card (centralizer (L : Set G)) := even_iff_two_dvd.1 hset.standard.2.1
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  exact ⟨u, u.2, by rwa [orderOf_coe]⟩
 
 theorem conj_eq_inv_of_odd_of_standard (hset : StandardSetting G L)
     (hsyl : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {t : G}
@@ -86,7 +70,7 @@ theorem conj_eq_inv_of_odd_of_standard (hset : StandardSetting G L)
       exact ⟨⟨x, hxC⟩, (mem_pPrimeCore_two_iff_odd_orderOf S hS _).2 (by rwa [orderOf_mk]), rfl⟩
   have hAodd : Odd (Nat.card A) := by
     rw [hAdef, card_map_of_injective C.subtype_injective]
-    exact odd_card_pPrimeCore_two
+    exact ComponentClassification.Burgoyne.C.odd_card_pPrimeCore
   have hCtN : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
     centralizer_le_normalizer_of_standard hset.standard htC ht
   have hAt : ∀ x ∈ A, t * x * t⁻¹ = x → x = 1 := by
@@ -199,7 +183,7 @@ theorem centralizer_eq_zpowers_iff_centralizer_eq_normalizer (hset : StandardSet
   · intro h
     refine le_antisymm hCtN fun n hn => ?_
     have hnt : n * t * n⁻¹ ∈ zpowers t := h ▸ conj_mem_centralizer_of_mem_normalizer hn htC
-    rcases eq_one_or_eq_of_mem_zpowers ht hnt with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hnt with h1 | h1
     · exfalso
       have h1' : t = 1 := by
         calc t = n⁻¹ * (n * t * n⁻¹) * n := by group
@@ -245,7 +229,7 @@ theorem centralizer_eq_zpowers_iff_oddCore_eq_bot
     refine centralizer_eq_zpowers_of_pPrimeCore_eq_bot hsyl htC ht ?_
     have hle : pPrimeCore 2 (centralizer (L : Set G)) ≤
         standardComponentOddCore (centralizer (L : Set G)) :=
-      le_sSup ⟨pPrimeCore_normal, odd_card_pPrimeCore_two⟩
+      le_sSup ⟨pPrimeCore_normal, ComponentClassification.Burgoyne.C.odd_card_pPrimeCore⟩
     rwa [h, le_bot_iff] at hle
 
 theorem centralizer_eq_zpowers_iff_forall_odd
@@ -255,7 +239,7 @@ theorem centralizer_eq_zpowers_iff_forall_odd
       ∀ x ∈ centralizer (L : Set G), Odd (orderOf x) → x = 1 := by
   constructor
   · intro h x hx hxo
-    rcases eq_one_or_eq_of_mem_zpowers ht (h ▸ hx) with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht (h ▸ hx) with h1 | h1
     · exact h1
     · rw [h1, ht] at hxo
       exact absurd hxo (by decide)
@@ -297,7 +281,7 @@ theorem kernel (hset : StandardSetting G L) (hZ : center L = ⊥)
       (∀ u ∈ centralizer (L : Set G), orderOf u = 2 →
         ∃ c ∈ centralizer (L : Set G), Odd (orderOf c) ∧ c * t * c⁻¹ = u) ∧
       ∀ x ∈ centralizer (L : Set G), Odd (orderOf x) → t * x * t⁻¹ = x⁻¹ := by
-  obtain ⟨t, htC, ht⟩ := exists_orderOf_eq_two_mem_centralizer hset
+  obtain ⟨t, htC, ht⟩ := OmegaEight.Stage1.exists_involution_mem_centralizer hset
   have hsyl := card_sylow_eq_two_of_standard_of_center_eq_bot hset hZ hI
   exact ⟨t, ht, htC, hsyl,
     inf_centralizer_eq_zpowers_of_standard_of_center_eq_bot hset hZ hI htC ht,
@@ -326,7 +310,7 @@ theorem exists_conj_mem_normalizer_not_mem_centralizer (hset : StandardSetting G
   refine ⟨g, hne, hc, centralizer_le_normalizer_of_standard hset.standard htC ht hmem,
     fun hC => ?_⟩
   have hz : g⁻¹ * t * g ∈ zpowers t := hK ▸ mem_inf.2 ⟨hC, hmem⟩
-  rcases eq_one_or_eq_of_mem_zpowers ht hz with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hz with h1 | h1
   · have h1' : t = 1 := by
       calc t = g * (g⁻¹ * t * g) * g⁻¹ := by group
         _ = 1 := by rw [h1]; group
@@ -351,7 +335,7 @@ theorem eq_or_eq_mul_of_conj_eq {t : G} (htC : t ∈ centralizer (L : Set G))
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC l hl)
   have hz : l⁻¹ * x ∈ zpowers t :=
     hK ▸ mem_inf.2 ⟨hlC, mul_mem (inv_mem hlt) hx⟩
-  rcases eq_one_or_eq_of_mem_zpowers ht hz with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hz with h1 | h1
   · left
     calc x = l * (l⁻¹ * x) := by group
       _ = l := by rw [h1, mul_one]
@@ -366,8 +350,8 @@ theorem mem_sup_zpowers_of_conj_eq {t : G} (htC : t ∈ centralizer (L : Set G))
     (hx : x ∈ centralizer ({t} : Set G)) (hl : l ∈ L)
     (hxl : ∀ y ∈ L, x * y * x⁻¹ = l * y * l⁻¹) : x ∈ L ⊔ zpowers t := by
   rcases eq_or_eq_mul_of_conj_eq htC ht hK hx hl hxl with rfl | rfl
-  · exact mem_sup_left hl
-  · exact mul_mem (mem_sup_left hl) (mem_sup_right (mem_zpowers t))
+  · exact Subgroup.mem_sup_left hl
+  · exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right (mem_zpowers t))
 
 omit [Finite G] in
 theorem automizer_ker_eq_zpowers {t : G}

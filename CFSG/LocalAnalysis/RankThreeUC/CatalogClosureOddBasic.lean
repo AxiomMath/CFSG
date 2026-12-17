@@ -79,3 +79,17 @@ theorem Standing.theoremThreeHyp (hS : Standing G) (hC : InCatalog G) :
 end Entry
 
 end CFSG.LocalAnalysis.RankThreeUC
+
+end
+
+namespace CFSG.LocalAnalysis.UniqueFourCatalog
+
+public theorem oddExc_cube_free_4245696 :
+    ∀ p : ℕ, p.Prime → p ≠ 2 → p ∉ ({3} : Finset ℕ) → ¬ p ^ 3 ∣ 4245696 := by
+  refine CFSG.LocalAnalysis.RankThreeUC.not_pow_three_dvd_of_primeFactors (by norm_num)
+    {2, 3, 7, 13} _ (by norm_num [Nat.primeFactors]) ?_
+  intro p hp
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+  rcases hp with rfl | rfl | rfl | rfl <;> norm_num
+
+end CFSG.LocalAnalysis.UniqueFourCatalog

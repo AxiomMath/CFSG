@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSUNonsplitTwoBlockRestrict
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionNonsplitRestBlock
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -62,7 +64,7 @@ theorem ker_aeval_le_range (hpK : (p : K) ≠ 0) (hpp : p.Prime) {g : K[X]}
   rw [map_add, map_mul, map_mul, LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     hv, map_zero, add_zero, map_sub, aeval_X, aeval_C, map_one] at h1
   have hc : Commute (aeval y a) (y - 1) :=
-    (OrdPNS.commute_aeval (Commute.refl y) a).sub_right (Commute.one_right _)
+    (GH74.GLS.Stage2.OddAut.commute_aeval (Commute.refl y) a).sub_right (Commute.one_right _)
   calc (y - 1) (aeval y a v) = ((y - 1) * aeval y a) v := rfl
     _ = (aeval y a * (y - 1)) v := by rw [hc.eq]
     _ = v := h1
@@ -142,7 +144,7 @@ theorem MaxElemAb.odd (hA : MaxElemAb p A) : Odd p := hA.prime.odd_of_ne_two hA.
 theorem MaxElemAb.natCast_ne_zero (h : UnitaryFieldData 2 f K) (hA : MaxElemAb p A) :
     (p : K) ≠ 0 := by
   have : CharP K 2 := h.charP
-  rw [natCast_odd_eq_one hA.odd]
+  rw [cast_odd_eq_one hA.odd]
   exact one_ne_zero
 
 theorem MaxElemAb.lin_pow (hA : MaxElemAb p A) {a : ↥(unitarySU 2 f K n)} (ha : a ∈ A) :

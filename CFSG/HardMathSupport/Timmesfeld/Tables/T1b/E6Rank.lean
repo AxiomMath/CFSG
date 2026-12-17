@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.CoverSplit
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.Split
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -33,12 +34,6 @@ theorem nine_dvd_pow_three_sub_one {x : ℕ} (h : 3 ∣ x ^ 3 - 1) (hx : 1 ≤ x
   have h4 : x % 9 < 9 := Nat.mod_lt _ (by norm_num)
   interval_cases hx9 : x % 9 <;> omega
 
-theorem nine_dvd_pow_three_add_one {x : ℕ} (h : 3 ∣ x ^ 3 + 1) : 9 ∣ x ^ 3 + 1 := by
-  have h2 : x ^ 3 % 9 = (x % 9) ^ 3 % 9 := Nat.pow_mod _ _ _
-  have h3 : x ^ 3 % 3 = 2 := by omega
-  have h4 : x % 9 < 9 := Nat.mod_lt _ (by norm_num)
-  interval_cases hx9 : x % 9 <;> omega
-
 theorem nine_dvd_of_three_dvd_exponent {r f : ℕ} (hf : 3 ∣ f)
     (h : 3 ∣ r ^ f - 1) : 9 ∣ r ^ f - 1 := by
   rcases Nat.eq_zero_or_pos r with rfl | hr
@@ -53,7 +48,7 @@ theorem nine_dvd_of_three_dvd_exponent' {r f : ℕ} (hf : 3 ∣ f) (h : 3 ∣ r 
     9 ∣ r ^ f + 1 := by
   obtain ⟨g, rfl⟩ := hf
   rw [mul_comm, pow_mul] at h ⊢
-  exact nine_dvd_pow_three_add_one h
+  exact od_nine_dvd_cube_add_one h
 
 theorem t1bLieHardAt_E6_of_rank (hU : E6RankUpper) (hL : E6RankLower) : T1bLieHardAt .E6 := by
   intro L _ _ hLC hq hK p hp hp2 hcond ⟨n, r, f, hm, hE⟩

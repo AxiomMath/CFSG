@@ -17,6 +17,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 public import CFSG.RankThree.PartTwo.Sec14.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,64 +30,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 namespace Sylow155T51
 
-private theorem card_mul_card_le_of_inf_eq_bot {X : Type*} [Group X] [Finite X]
-    {H K M : Subgroup X} (hHK : H ⊓ K = ⊥) (hH : H ≤ M) (hK : K ≤ M) :
-    Nat.card H * Nat.card K ≤ Nat.card M := by
-  let f : ↥H × ↥K → ↥M := fun p => ⟨(p.1 : X) * (p.2 : X), M.mul_mem (hH p.1.2) (hK p.2.2)⟩
-  have hf : Function.Injective f := by
-    rintro ⟨h, k⟩ ⟨h', k'⟩ heq
-    have heq' : (h : X) * (k : X) = (h' : X) * (k' : X) := congrArg Subtype.val heq
-    have hmem : (h' : X)⁻¹ * (h : X) = (k' : X) * (k : X)⁻¹ := by
-      calc (h' : X)⁻¹ * (h : X) = (h' : X)⁻¹ * ((h : X) * (k : X)) * (k : X)⁻¹ := by group
-        _ = (h' : X)⁻¹ * ((h' : X) * (k' : X)) * (k : X)⁻¹ := by rw [heq']
-        _ = (k' : X) * (k : X)⁻¹ := by group
-    have hI : (h' : X)⁻¹ * (h : X) ∈ H ⊓ K := by
-      refine Subgroup.mem_inf.mpr ⟨H.mul_mem (H.inv_mem h'.2) h.2, ?_⟩
-      rw [hmem]
-      exact K.mul_mem k'.2 (K.inv_mem k.2)
-    rw [hHK, Subgroup.mem_bot] at hI
-    have hhh : (h : X) = (h' : X) := (inv_mul_eq_one.mp hI).symm
-    have hkk : (k : X) = (k' : X) := by
-      rw [hmem] at hI
-      exact (mul_inv_eq_one.mp hI).symm
-    exact Prod.ext (Subtype.ext hhh) (Subtype.ext hkk)
-  have hle := Nat.card_le_card_of_injective f hf
-  rwa [Nat.card_prod] at hle
-
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_normalizer_centralizer {B : Subgroup G} {w : G}
-    (hw : w ∈ Subgroup.normalizer (B : Set G)) :
-    w ∈ Subgroup.normalizer ((Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) := by
-  have hw' : w⁻¹ ∈ Subgroup.normalizer (B : Set G) := inv_mem hw
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx b hb
-    have hb' : w⁻¹ * b * w ∈ B := by
-      have := (Subgroup.mem_normalizer_iff.mp hw' b).mp hb
-      rwa [inv_inv] at this
-    have h := hx _ hb'
-    calc b * (w * x * w⁻¹) = w * ((w⁻¹ * b * w) * x) * w⁻¹ := by group
-      _ = w * (x * (w⁻¹ * b * w)) * w⁻¹ := by rw [h]
-      _ = w * x * w⁻¹ * b := by group
-  · intro hx b hb
-    have hb' : w * b * w⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hw b).mp hb
-    have h := hx _ hb'
-    calc b * x = w⁻¹ * ((w * b * w⁻¹) * (w * x * w⁻¹)) * w := by group
-      _ = w⁻¹ * ((w * x * w⁻¹) * (w * b * w⁻¹)) * w := by rw [h]
-      _ = x * b := by group
-
-omit [Finite G] in
-private theorem map_conj_map_conj (H : Subgroup G) (x y : G) :
-    (H.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      H.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext g
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem exists_centralizer_component_data (h1 : Sec4.Item4_1LargePrime)
     (h2 : Sec4.Item4_1ThreeCover) (h43 : Sec4.Item4_3) (hin : Sec4.Census.CoverInputs46)
@@ -211,7 +157,7 @@ theorem map_conj_inf_comap_eq {B : Subgroup G}
         (Subgroup.centralizer (B : Set G)).subtype := by
   have hwC : w ∈ Subgroup.normalizer
       ((Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_centralizer hwB
+    mem_normalizer_centralizer_of_mem_normalizer hwB
   set φ := (Subgroup.centralizer (B : Set G)).normalizerMonoidHom ⟨w, hwC⟩
   have hNφ : (CFSG.pPrimeCore 3 ↥(Subgroup.centralizer (B : Set G))).map φ.toMonoidHom =
       CFSG.pPrimeCore 3 ↥(Subgroup.centralizer (B : Set G)) :=
@@ -452,7 +398,7 @@ theorem isPConstrained_of_case3 (h1 : Sec4.Item4_1LargePrime) (h2 : Sec4.Item4_1
       calc (Subgroup.zpowers c).map (MulAut.conj y).toMonoidHom
           = ((Subgroup.zpowers c).map (MulAut.conj x).toMonoidHom).map
               (MulAut.conj (y * x⁻¹)).toMonoidHom := by
-            rw [map_conj_map_conj, inv_mul_cancel_right]
+            rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel_right]
         _ = F.map (MulAut.conj (y * x⁻¹)).toMonoidHom := by rw [← hxF]
         _ = F := hFinv' _ hyx
     have hle : (omegaA A).ncard ≤ 1 :=

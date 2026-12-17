@@ -97,10 +97,10 @@ theorem exists_bridge_members_td5_3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
     rw [hφr, hcomp, ← Subgroup.map_map, hT₁r]
   refine ⟨N₁, hN₁, N₂, hN₂, ?_, ?_, ?_, ?_, ?_, ?_, n₂, hn₂,
     locImg_injOn3 hΩ hex hP1 hO3 hmemc hN₁ key⟩
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₁ hK hT₁ hN₁T hKR).mpr c10)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₁ hβ hT₁ hN₁T hβR).mpr c11)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₂ hK hT₂ hN₂T hKR).mpr c20)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₂ hβ hT₂ hN₂T hβR).mpr c21)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₁ hK hT₁ hN₁T hKR).mpr c10)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₁ hβ hT₁ hN₁T hβR).mpr c11)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₂ hK hT₂ hN₂T hKR).mpr c20)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₂ hβ hT₂ hN₂T hβR).mpr c21)
   · exact fun h => hnc ((e.commutes_iff hY hΩ hex hP1 hO3 hN₁ hN₂ hT₁ hN₁T hN₂T).mp h)
   · intro h
     exact hne (eq_of_map_eq_of_pow3 e.φ e.ker_le (e.ker_cop hY) (hY.pow3 T₁ hT₁)

@@ -29,7 +29,7 @@ theorem Setting146.lemma115Hyp_of_isIStar (S : Setting146 G T M) {H : Subgroup G
     (hsyl : IsSylowTwoOf (T ⊓ I) I) {z : G} (hz : z ∈ quasithinOmegaOneCenter T) (hz1 : z ≠ 1) :
     CFSG.QuasithinUnique.Lemma115Hyp I (T ⊓ I) (mcOf T) z := by
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
-  have hTG : T ≤ mcOf T := le_centralizer_quasithinOmegaOneCenter T
+  have hTG : T ≤ mcOf T := H13.A5.T_le_centralizer_omegaOneCenter T
   have hQ1T : pCoreOf 2 (mcOf T) ≤ T := S.pCoreOf_mcOf_le
   have huT : u ∈ tU T u := S.mem_tU_of_isInvU hH hu
   have huQ : u ∈ pCoreOf 2 (mcOf T) := S.conjClosure_le_pCoreOf_mcOf hH hu.mem
@@ -96,7 +96,7 @@ theorem Setting146.oddCoreIn_eq_bot (S : Setting146 G T M) {H : Subgroup G}
   have hVI : V ≤ I := fun v hv => hI.1.1.1 <|
     (S146T.mem_tU_iff).mpr ⟨hUT (hVU hv), commutatorElement_eq_one_iff_mul_comm.mpr
       (congrArg Subtype.val (hUab.1.is_comm.comm (⟨v, hVU hv⟩ : U) ⟨u, huU⟩))⟩
-  have hVN : V ≤ Subgroup.normalizer (O : Set G) := fun v hv => le_normalizer_oddCoreIn I (hVI hv)
+  have hVN : V ≤ Subgroup.normalizer (O : Set G) := fun v hv => E3.le_normalizer_oddCoreIn I (hVI hv)
   have hodd : Odd (Nat.card O) := odd_card_oddCoreIn I
   have hpower : ∀ member : V, member ^ 2 = 1 := fun member =>
     Subtype.ext (by simpa using hUab.2 (member : G) (hVU member.2))
@@ -181,7 +181,7 @@ theorem Setting146.oddCoreIn_eq_bot (S : Setting146 G T M) {H : Subgroup G}
           hgen
       _ ≤ mcOf T := iSup_le fun v => iSup_le fun hv => hterm v hv
   rw [eq_bot_iff, ← hO]
-  exact le_inf le_rfl (le_inf (oddCoreIn_le I) hOle)
+  exact le_inf le_rfl (le_inf (E3.oddCoreIn_le I) hOle)
 
 theorem le_centralizer_of_isPerfect_card_four {K V : Subgroup G} [Group.IsPerfect K]
     (hV : Nat.card V = 4) (hKV : K ≤ Subgroup.normalizer (V : Set G)) :
@@ -236,7 +236,7 @@ theorem Setting146.lemma_14_6_7_four (S : Setting146 G T M) {H : Subgroup G}
   have hKI : K ≤ I := hK.1
   have hJI : K ⊔ (T ⊓ I) ≤ I := sup_le hKI inf_le_right
   have hQJ : pCoreOf 2 I ≤ K ⊔ (T ⊓ I) :=
-    (pCoreOf_two_le_of_isSylowTwoOf hsyl).trans le_sup_right
+    (F53Push.pCoreOf_le_of_sylow hsyl).trans le_sup_right
   have hQJ' : pCoreOf 2 I ≤ pCoreOf 2 (K ⊔ (T ⊓ I)) :=
     le_pCoreOf_of_le_normalizer hQJ (hJI.trans (le_normalizer_pCoreOf 2 I)) (pCoreOf_isPGroup 2 I)
   have hTu : tU T u ≤ T ⊓ I := le_inf inf_le_left hI.1.1.1

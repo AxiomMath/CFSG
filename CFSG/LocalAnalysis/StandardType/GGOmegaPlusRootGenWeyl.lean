@@ -9,11 +9,9 @@ import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
 import CFSG.ClassicalInvolution.QuaternionStructure
 import CFSG.ClassicalInvolution.WeakCT.Main
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -92,15 +90,10 @@ import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.Sporadic.Schreier.LyChain11
 import CFSG.Sporadic.Schreier.TitsOther
@@ -115,14 +108,11 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 import Certificates.Certificate10
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
 import Certificates.Certificate11
 import Certificates.Certificate12
 import Certificates.Certificate3
-import Certificates.Certificate3085Base
 import Certificates.Certificate4
 import Certificates.Certificate42
 import Certificates.Certificate44
@@ -131,6 +121,9 @@ import Certificates.Certificate6
 import Certificates.Certificate7
 import Certificates.Certificate8
 import Certificates.Certificate9
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -154,23 +147,6 @@ theorem omPlusTorusGL_injective [NeZero p] (hζ : ζ ^ p = 1) (hζo : orderOf ζ
     rw [map_mul, map_inv, h1, mul_inv_cancel]
   have h3 := (TableBSymp.zmodPowHom_eq_one_iff hζ hζo).mp h2
   exact mul_inv_eq_one.mp h3
-
-private theorem omPlusRefl_true_apply {i j : Fin m} (hij : i < j)
-    (f : Fin m → Multiplicative (ZMod p)) (k : Fin m) :
-    (omPlusRefl p (⟨(i, j), hij⟩, true) f) k =
-      if k = i then (f j)⁻¹ else if k = j then (f i)⁻¹ else f k := by
-  rw [omPlusRefl_true (p := p) (i := i) (j := j) hij, MulAut.mul_apply, MulAut.mul_apply,
-    SpCoord.sgnAut_apply, SpCoord.sgnAut_apply, SpCoord.permAut_apply, Function.comp_apply,
-    Equiv.swap_inv]
-  by_cases hki : k = i
-  · rw [hki]
-    simp [Function.update_self, Function.update_of_ne (ne_of_lt hij), Equiv.swap_apply_left]
-  · rw [Function.update_of_ne hki]
-    by_cases hkj : k = j
-    · rw [hkj]
-      simp [Function.update_self, Equiv.swap_apply_right, (ne_of_lt hij).symm]
-    · simp [Function.comp_apply,
-        Equiv.swap_apply_of_ne_of_ne hki hkj, hki, hkj]
 
 private theorem omPlusRefl_true_conj_apply {i j : Fin m} (hij : i < j)
     (f : Fin m → Multiplicative (ZMod p)) (k : Fin m) :

@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.GoldschmidtListedSolv
 public import CFSG.ClassicalInvolution.PerfectCase.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,35 +17,9 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Assembly.LowTwoRank CFSG.HardMathSupport.Solomon.LocalBalance
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-theorem map_center_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') :
-    (Subgroup.center K).map e.toMonoidHom = Subgroup.center K' := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff] at hy
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hy g]
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_center_iff] at hx
-    show e.symm x ∈ Subgroup.center K
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hx (e g)
-
 theorem card_quotient_center_mul {K : Type*} [Group K] [Finite K] :
     Nat.card (K ⧸ Subgroup.center K) * Nat.card (Subgroup.center K) = Nat.card K :=
   (Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center K)).symm
-
-theorem card_statedSU_three_of_card {F : Type} [Field F] [Finite F] {q : ℕ}
-    (hK : Nat.card F = q ^ 2) :
-    Nat.card ↥(StatedSU 3 q F) = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) :=
-  CFSG.SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK
 
 theorem exc_facts_SL {K : Type} [Group K] [Finite K] {F : Type} [Field F] [Finite F]
     (hq9 : Nat.card F % 9 = 4 ∨ Nat.card F % 9 = 7) (e : K ≃* ↥(StatedSL 3 F)) :
@@ -84,7 +59,7 @@ theorem exc_facts_SL {K : Type} [Group K] [Finite K] {F : Type} [Field F] [Finit
     have := Nat.factorization_mul hL0 (show (3 : ℕ) ≠ 0 by norm_num)
     rw [hL] at this
     have h4 := congrArg (fun f : ℕ →₀ ℕ => f 3) this
-    simp only [Finsupp.add_apply] at h4
+    simp only [add_apply] at h4
     have h33 : (3 : ℕ).factorization 3 = 1 := Nat.Prime.factorization_self Nat.prime_three
     omega
   · have hq4' : q = 4 := by
@@ -106,7 +81,7 @@ theorem exc_facts_SL {K : Type} [Group K] [Finite K] {F : Type} [Field F] [Finit
       e.trans (specialLinearGroupEquivStatedSL 3 F).symm
     exact ⟨(QuotientGroup.congr (Subgroup.center K)
       (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F)) e'
-      (map_center_mulEquiv e')).trans
+      (center_map_mulEquiv e')).trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 3
         F)⟩
 
@@ -127,7 +102,7 @@ theorem exc_facts_SU {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimp
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
     exact CFSG.Quasithin.Vol2.Ch11.SecA.C10KG.card_center_statedSU_three hFq (by omega)
   have hN : Nat.card K = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) := by
-    rw [Nat.card_congr e.toEquiv, card_statedSU_three_of_card hFq]
+    rw [Nat.card_congr e.toEquiv, SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hFq]
   have hL := card_quotient_center_mul (K := K)
   rw [hZ, hN] at hL
   set L := Nat.card (K ⧸ Subgroup.center K) with hLdef
@@ -150,7 +125,7 @@ theorem exc_facts_SU {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimp
   have := Nat.factorization_mul hL0 (show (3 : ℕ) ≠ 0 by norm_num)
   rw [hL] at this
   have h4 := congrArg (fun f : ℕ →₀ ℕ => f 3) this
-  simp only [Finsupp.add_apply] at h4
+  simp only [add_apply] at h4
   have h33 : (3 : ℕ).factorization 3 = 1 := Nat.Prime.factorization_self Nat.prime_three
   omega
 

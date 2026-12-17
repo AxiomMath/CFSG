@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.E2.Cl2E2
 public import CFSG.GH74.E2.Cl2Tensor
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -15,9 +17,6 @@ section Aux
 variable {Q : Type*} [Group Q] {a b : MulAut Q} {N : Subgroup Q}
 
 namespace Enum
-
-theorem abInv (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) : AbInv2 a b (dsub Q) :=
-  ⟨h.dsub_comm hQ, h.dsub_inva, h.dsub_invb⟩
 
 theorem eps_eq_of_fix {n : Q} (hn : n * n = 1) (ha : a n = n) : eps a n = n := by
   unfold eps
@@ -41,7 +40,7 @@ theorem eps_eq_one (h : Cl3 Q a b N) (hfpf : ∀ n ∈ N, a n = n → n = 1) {n 
   have h2 := h.N_inva _ h1
   have hmem : eps a n ∈ N := N.mul_mem (N.mul_mem hn h1) h2
   apply hfpf _ hmem
-  have h3 : a (a (a n)) = n := Cl2Wt.cube_apply ha3 n
+  have h3 : a (a (a n)) = n := cC_cube ha3 n
   unfold eps
   rw [map_mul, map_mul, h3]
   calc a n * a (a n) * n = n * (a n * a (a n)) := (N_comm h _ (N.mul_mem h1 h2) n hn)
@@ -183,7 +182,7 @@ theorem Cl3.NTypeM_toP (_hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hM : NTypeM a b N
     NTypeP a b⁻¹ N := by
   have hb3 := h.bpair.b_cube
   refine ⟨fun n hn => ?_, hM.2⟩
-  have h3 : b (b (b n)) = n := Cl2Wt.cube_apply hb3 n
+  have h3 : b (b (b n)) = n := cC_cube hb3 n
   have hinv : b⁻¹ n = b (b n) := by
     have := MulAut.inv_apply_self Q b (b (b n))
     rw [h3] at this

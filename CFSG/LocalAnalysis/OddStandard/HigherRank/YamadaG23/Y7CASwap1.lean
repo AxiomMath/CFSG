@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CAJ
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -18,34 +20,10 @@ private lemma y7c_conj_mul_conj {G : Type*} [Group G] {t x y : G} (ht : t * t = 
   simp only [mul_assoc]
   rw [← mul_assoc t t (y * t), ht, one_mul]
 
-private lemma y7c_conj_conj_self {G : Type*} [Group G] {t x : G} (ht : t * t = 1) :
-    t * (t * x * t⁻¹) * t⁻¹ = x := by
-  rw [show t⁻¹ = t from inv_eq_of_mul_eq_one_left ht]
-  simp only [mul_assoc]
-  rw [← mul_assoc t t (x * (t * t)), ht, one_mul, mul_one]
-
 private lemma y7c_conj_phi {G : Type*} [Group G] {t x : G} (ht : t * t = 1) :
     t * (x * (t * x * t⁻¹)) * t⁻¹ = (t * x * t⁻¹) * x := by
   rw [show t⁻¹ = t from inv_eq_of_mul_eq_one_left ht]
   simp only [mul_assoc, ht, mul_one]
-
-private lemma y7c_commutator_mul_left_of_central {G : Type*} [Group G] {z x c : G}
-    (hzx : Commute z x) (hzc : Commute z c) : ⁅z * x, c⁆ = ⁅x, c⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, hzc.commutator_eq, mul_one]
-  calc z * ⁅x, c⁆ * z⁻¹ = ⁅z * x * z⁻¹, z * c * z⁻¹⁆ := conjugate_commutatorElement x c z
-    _ = ⁅x, c⁆ := by rw [hzx.eq, hzc.eq]; simp [mul_assoc]
-
-private lemma y7c_commutator_mul_right_of_central {G : Type*} [Group G] {x w y : G}
-    (hwx : Commute w x) (hwy : Commute w y) : ⁅x, w * y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj, hwx.symm.commutator_eq, one_mul]
-  calc w * ⁅x, y⁆ * w⁻¹ = ⁅w * x * w⁻¹, w * y * w⁻¹⁆ := conjugate_commutatorElement x y w
-    _ = ⁅x, y⁆ := by rw [hwx.eq, hwy.eq]; simp [mul_assoc]
-
-private lemma y7c_commutator_mul_of_central {G : Type*} [Group G] {z x w y : G}
-    (hzx : Commute z x) (hzw : Commute z w) (hzy : Commute z y)
-    (hwx : Commute w x) (hwy : Commute w y) : ⁅z * x, w * y⁆ = ⁅x, y⁆ := by
-  rw [y7c_commutator_mul_left_of_central hzx (hzw.mul_right hzy),
-    y7c_commutator_mul_right_of_central hwx hwy]
 
 @[expose] def y7cPhi (t : Γ) (K : Subgroup Γ)
     (hcomm : ∀ a ∈ K, ∀ b ∈ conjSub t K, a * b = b * a) : ↥K →* Γ where
@@ -134,7 +112,7 @@ theorem y7c_J_le_phi (c : K7Abs ρ t J Q P M6 M7) (_hK : CFSG.IsComponent K)
     have hf : y7cPhi t K hcomm ⟨t * k' * t⁻¹, hk0⟩ = (t * k' * t⁻¹) * k' := by
       rw [y7cPhi_apply]
       congr 1
-      exact y7c_conj_conj_self htt
+      exact gconj_cancel htt
     have hkz : k * (k⁻¹ * (t * k' * t⁻¹)) = t * k' * t⁻¹ := by
       rw [← mul_assoc, mul_inv_cancel, one_mul]
     have hk_eq : k = (k⁻¹ * (t * k' * t⁻¹))⁻¹ * (t * k' * t⁻¹) := by

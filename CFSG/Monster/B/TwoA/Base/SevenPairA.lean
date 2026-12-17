@@ -8,8 +8,6 @@ public meta import CFSG.Monster.B.TwoA.Census.PermCert
 public meta import CFSG.Monster.B.TwoA.Census.PermBFS
 public import CFSG.Monster.B.TwoA.Base.SevenPairAInputs
 public import Certificates.Certificate3052
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 
 public section
 
@@ -274,16 +272,16 @@ theorem Pconj_eq_closure :
   rw [Pconj, Pperm_eq_closure, conjGenP_image, MonoidHom.map_closure]
 
 theorem orbA2Cert_ok : certOK aconj gensP sig2Arr orbA2Cert = true :=
-  Certificates.certificate3052.1
+  CertificateChecks.Batch3052.orbits.1
 
 theorem orbA3Cert_ok : certOK aconj gensP sig3Arr orbA3Cert = true :=
-  Certificates.certificate3052.2.1
+  CertificateChecks.Batch3052.orbits.2.1
 
 theorem orbA2Cert_size : orbA2Cert.pts.size = 1155 :=
-  Certificates.certificate3052.2.2.1
+  CertificateChecks.Batch3052.orbits.2.2.1
 
 theorem orbA3Cert_size : orbA3Cert.pts.size = 330 :=
-  Certificates.certificate3052.2.2.2
+  CertificateChecks.Batch3052.orbits.2.2.2
 
 theorem ncard_orbit_sig2 :
     (MulAction.orbit Pconj sig2).ncard = 1155

@@ -46,7 +46,7 @@ theorem factorization_sq_sub_one_three {q : ℕ} (hq : q % 3 = 2) :
     obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
     rw [show (r + 1) ^ 2 = (r + 1 - 1) * (r + 1 + 1) + 1 by
       rw [Nat.add_sub_cancel]; ring, Nat.add_sub_cancel]
-  rw [hsq, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+  rw [hsq, Nat.factorization_mul (by omega) (by omega), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (by omega), zero_add]
 
 theorem exists_three_pow_mul_card_SU {q : ℕ} (hq : q % 3 = 2) :

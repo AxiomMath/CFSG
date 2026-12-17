@@ -11,6 +11,7 @@ public import Certificates.Data.E4QuatArr
 public import Certificates.Data.E4QuatCheck
 public import Certificates.Data.E4QuatO8
 public import Certificates.Data.O8p2NoDatum
+import Certificates.Kernel.OmegaEight.Roots127Glue
 
 public section
 
@@ -24,21 +25,17 @@ open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution.O8Data CFSG.ClassicalInvolution.Q3.TL4.E4O8Data
 open CFSG.ClassicalInvolution.Q3.TL4.E4A CFSG.ClassicalInvolution.Q3.TL4.E4C
 
-theorem rels : gen 8 * (gen 8 * gen 8) = 1 ∧ gen 9 * gen 9 = 1 ∧
-    gen 9 * gen 8 * gen 9 = gen 8 * gen 8 :=
-  Certificates.certificate127.1
-
 @[expose] noncomputable def sig : List (Equiv.Perm (Fin 360)) :=
   [1, gen 8, gen 8 * gen 8, gen 9, gen 9 * gen 8, gen 9 * (gen 8 * gen 8)]
 
 theorem rho_tau : gen 8 * gen 9 = gen 9 * (gen 8 * gen 8) := by
-  obtain ⟨-, h2, h3⟩ := rels
+  obtain ⟨-, h2, h3⟩ := CertificateChecks.KernelO8.rels127
   calc gen 8 * gen 9 = gen 9 * gen 9 * (gen 8 * gen 9) := by rw [h2, one_mul]
     _ = gen 9 * (gen 9 * gen 8 * gen 9) := by group
     _ = gen 9 * (gen 8 * gen 8) := by rw [h3]
 
 theorem rho_mul_mem {s : Equiv.Perm (Fin 360)} (hs : s ∈ sig) : gen 8 * s ∈ sig := by
-  obtain ⟨h1, -, -⟩ := rels
+  obtain ⟨h1, -, -⟩ := CertificateChecks.KernelO8.rels127
   have hrt := rho_tau
   simp only [sig, List.mem_cons, List.not_mem_nil, or_false] at hs ⊢
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl
@@ -62,7 +59,7 @@ theorem rho_mul_mem {s : Equiv.Perm (Fin 360)} (hs : s ∈ sig) : gen 8 * s ∈ 
       _ = gen 9 * gen 8 := by rw [h1, mul_one]
 
 theorem tau_mul_mem {s : Equiv.Perm (Fin 360)} (hs : s ∈ sig) : gen 9 * s ∈ sig := by
-  obtain ⟨-, h2, -⟩ := rels
+  obtain ⟨-, h2, -⟩ := CertificateChecks.KernelO8.rels127
   simp only [sig, List.mem_cons, List.not_mem_nil, or_false] at hs ⊢
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl
   · simp
@@ -94,7 +91,7 @@ theorem mul_mem_sig {s s' : Equiv.Perm (Fin 360)} (hs : s ∈ sig) (hs' : s' ∈
 theorem inv_mem_sig {s : Equiv.Perm (Fin 360)} (hs : s ∈ sig) : s⁻¹ ∈ sig := by
   have hfin : ∀ s ∈ sig, ∃ s' ∈ sig, s * s' = 1 := by
     intro s hs
-    obtain ⟨h1, h2, -⟩ := rels
+    obtain ⟨h1, h2, -⟩ := CertificateChecks.KernelO8.rels127
     have hrt := rho_tau
     simp only [sig, List.mem_cons, List.not_mem_nil, or_false] at hs
     rcases hs with rfl | rfl | rfl | rfl | rfl | rfl

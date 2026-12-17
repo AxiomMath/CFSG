@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Q8
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Qg
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,17 +18,6 @@ variable {G : Type} [Group G]
 theorem mem_sec11Y_iff {p y : G} {Q : Subgroup G} : y ∈ sec11Y p Q ↔ y ∈ Q ∧ y * p = p * y := by
   rw [sec11Y, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
   exact ⟨fun h => ⟨h.2, h.1⟩, fun h => ⟨h.2, h.1⟩⟩
-
-private theorem sec11_zp_comm {z q u : G} (hqz : q * z = z * q) (hu : u ∈ zpowers z) :
-    q * u = u * q := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  exact (show Commute q z from hqz).zpow_right k
-
-private theorem sec11_zp_mul_comm {z a b : G} (ha : a ∈ zpowers z) (hb : b ∈ zpowers z) :
-    a * b = b * a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  rw [← zpow_add, ← zpow_add, add_comm]
 
 private theorem sec11_zp_le_Y {z p : G} {Q : Subgroup G} (hzQ : z ∈ Q)
     (hzp : z * p = p * z) : zpowers z ≤ sec11Y p Q :=
@@ -105,7 +95,7 @@ theorem Sec11Q8.comm_mem_zpowers_of_mem_Y [Finite G] {z : G} {Q : Subgroup G}
     (hup : u * p * u⁻¹ * p⁻¹ ∈ zpowers z) {y : G} (hy : y ∈ sec11Y p Q) :
     u * y * u⁻¹ * y⁻¹ ∈ zpowers z := by
   by_cases hyZ : y ∈ zpowers z
-  · have huy : u * y = y * u := sec11_zp_comm huz hyZ
+  · have huy : u * y = y * u := threeComm_cent huz hyZ
     have h1 : u * y * u⁻¹ * y⁻¹ = 1 := by rw [huy]; group
     rw [h1]; exact (zpowers z).one_mem
   · have hpY : p ∈ sec11Y p Q := sec11_mem_Y_self hp
@@ -113,7 +103,7 @@ theorem Sec11Q8.comm_mem_zpowers_of_mem_Y [Finite G] {z : G} {Q : Subgroup G}
     have hwZ : w ∈ zpowers z := by
       rw [hw]
       exact Sec11Q8.inv_mul_mem_of_mem_Y h hp hpz hpY hy hpz hyZ
-    have huw : u * w = w * u := sec11_zp_comm huz hwZ
+    have huw : u * w = w * u := threeComm_cent huz hwZ
     have hy_eq : y = p * w := by rw [hw]; group
     have h_eq : u * y * u⁻¹ * y⁻¹ = u * p * u⁻¹ * p⁻¹ := by
       calc u * y * u⁻¹ * y⁻¹
@@ -135,10 +125,10 @@ theorem Sec11Q8.comm_mem_Y [Finite G] {z : G} {Q : Subgroup G} (h : Sec11Q8 G z 
   have hq'Q : q' ∈ Q := by rw [hq']; exact hun q hq
   have heZ : e ∈ zpowers z := by rw [he]; exact hup
   have hwZ : w ∈ zpowers z := by rw [hw]; exact (h.el q hq p hp).1
-  have hue : u * e = e * u := sec11_zp_comm huz heZ
-  have hqe : q * e = e * q := sec11_zp_comm (h.z_cent q hq) heZ
-  have huw : u * w = w * u := sec11_zp_comm huz hwZ
-  have hqw : q * w = w * q := sec11_zp_comm (h.z_cent q hq) hwZ
+  have hue : u * e = e * u := threeComm_cent huz heZ
+  have hqe : q * e = e * q := threeComm_cent (h.z_cent q hq) heZ
+  have huw : u * w = w * u := threeComm_cent huz hwZ
+  have hqw : q * w = w * q := threeComm_cent (h.z_cent q hq) hwZ
   have hqpe : q * p * q⁻¹ = w * p := by rw [hw]; group
   have hupe : u * p * u⁻¹ = e * p := by rw [he]; group
   have hupe_inv : u⁻¹ * p * u = e⁻¹ * p := by
@@ -175,7 +165,7 @@ theorem Sec11Q8.comm_mem_Y [Finite G] {z : G} {Q : Subgroup G} (h : Sec11Q8 G z 
       _ = w * p := by
             have hwe : e⁻¹ * w * e = w := by
               rw [show e⁻¹ * w * e = e⁻¹ * (w * e) by group,
-                show w * e = e * w from sec11_zp_mul_comm hwZ heZ]
+                show w * e = e * w from sec4F_commute_mem_zpowers hwZ heZ]
               group
             rw [show e⁻¹ * w * (e * p) = (e⁻¹ * w * e) * p by group, hwe]
   have hqinvp : q⁻¹ * p * q = w⁻¹ * p := by
@@ -197,7 +187,7 @@ theorem Sec11Q8.comm_mem_Y [Finite G] {z : G} {Q : Subgroup G} (h : Sec11Q8 G z 
       _ = q' * w⁻¹ * p * q'⁻¹ := by group
       _ = w⁻¹ * (q' * p * q'⁻¹) := by
             rw [show q' * w⁻¹ = w⁻¹ * q' from
-              sec11_zp_comm (h.z_cent q' hq'Q) ((zpowers z).inv_mem hwZ)]
+              threeComm_cent (h.z_cent q' hq'Q) ((zpowers z).inv_mem hwZ)]
             group
       _ = w⁻¹ * (w * p) := by rw [key]
       _ = p := by group
@@ -282,7 +272,7 @@ theorem sec11_act_mul [Finite G] {z : G} {Q : Subgroup G} (h : Sec11Q8 G z Q) {u
     rw [hid]
     have huvq : u * (v * q * v⁻¹ * q⁻¹) * u⁻¹ = v * q * v⁻¹ * q⁻¹ := by
       rw [show u * (v * q * v⁻¹ * q⁻¹) = (v * q * v⁻¹ * q⁻¹) * u from
-        sec11_zp_comm huz hvqZ]
+        threeComm_cent huz hvqZ]
       group
     rw [huvq]
     exact (zpowers z).mul_mem hvqZ huqZ

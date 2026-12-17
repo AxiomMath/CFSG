@@ -50,7 +50,7 @@ theorem s828N_solv (hmod : StmtFSUModule) {T L I H : Subgroup G} {h : G} {k : �
     E2.twoResidual_eq_pCore hpp hp2 hquot
   have hO : oTwoUpper (⊤ : Subgroup (↥H ⧸ CFSG.Open.pCore 2 ↥H)) =
       CFSG.Open.pCore p (↥H ⧸ CFSG.Open.pCore 2 ↥H) := by
-    rw [← CFSG.Quasithin.Vol2.Ch10.SecE.twoResidual_eq_oTwoUpper]
+    rw [← twoResidual_eq_oTwoUpper']
     exact hOt
   have hHIT : H = ch82I (fsuV T I) h ⊔ T := H_eq_ch82I_sup_T_829 hmod hyp hH hC
   have hIH : ch82I (fsuV T I) h ≤ H := by

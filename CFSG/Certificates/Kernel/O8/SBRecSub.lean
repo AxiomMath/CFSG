@@ -11,18 +11,6 @@ open CFSG.EvenSmallLie.OmegaEight.SpBranch CFSG.KC.SBCls CFSG.KC.SBLow MulAction
 variable {H : Type*} [Group H] {N : ℕ} {mul : ℕ → ℕ → ℕ} (Φ : CodeIso H N mul) {inv : ℕ → ℕ}
   {gens : List ℕ} (h0 : mul 0 0 = 0)
 
-include Φ in
-theorem mul_lt0 {a b : ℕ} (ha : a < N) (hb : b < N) : mul a b < N := by
-  rw [← Φ.f_g ha, ← Φ.f_g hb, ← Φ.map_mul]
-  exact Φ.lt _
-
-include Φ h0 in
-omit h0 in
-theorem mul_assoc_c {a b c : ℕ} (ha : a < N) (hb : b < N) (hc : c < N) :
-    mul (mul a b) c = mul a (mul b c) := by
-  rw [← Φ.f_g ha, ← Φ.f_g hb, ← Φ.f_g hc, ← Φ.map_mul, ← Φ.map_mul, ← Φ.map_mul, ← Φ.map_mul,
-    mul_assoc]
-
 include Φ h0 in
 theorem foldl_mul_c : ∀ (w : List ℕ) {c : ℕ}, c < N → (∀ a ∈ w, a < N) →
     w.foldl mul c = mul c (w.foldl mul 0) ∧ w.foldl mul c < N
@@ -34,7 +22,7 @@ theorem foldl_mul_c : ∀ (w : List ℕ) {c : ℕ}, c < N → (∀ a ∈ w, a < 
     have hw' : ∀ b ∈ w, b < N := fun b hb => hw b (List.mem_cons_of_mem _ hb)
     have h0a : mul 0 a = a := by
       rw [← Φ.f_g ha, ← Φ.f_one h0, ← Φ.map_mul, one_mul]
-    obtain ⟨e1, l1⟩ := foldl_mul_c w (mul_lt0 Φ hc ha) hw'
+    obtain ⟨e1, l1⟩ := foldl_mul_c w (mul_lt Φ hc ha) hw'
     obtain ⟨e2, -⟩ := foldl_mul_c w ha hw'
     obtain ⟨-, l0⟩ := foldl_mul_c w (Φ.pos) hw'
     refine ⟨?_, by rw [List.foldl_cons]; exact l1⟩
@@ -56,7 +44,7 @@ theorem gen_of_words {gs : List ℕ} (hG : Gen mul gens N) (hgs : ∀ g ∈ gs, 
     intro c hc
     induction hc with
     | zero => exact Φ.pos
-    | step _ hg ih => exact mul_lt0 Φ ih (hgs _ hg)
+    | step _ hg ih => exact mul_lt Φ ih (hgs _ hg)
   intro c hc
   have key : ∀ c, Reach mul gens c → Reach mul gs c := by
     intro c hc

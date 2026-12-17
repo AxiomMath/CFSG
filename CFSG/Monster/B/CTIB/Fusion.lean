@@ -2,28 +2,17 @@ module
 
 public import CFSG.Monster.B.CTIB.Fourteen
 public import CFSG.Monster.B.CTIB.CoreCensus
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3027
@@ -38,6 +27,8 @@ public import CFSG.Monster.B.TwoA.Sp8.SubgeomFive
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomFiveBase
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomIsoBase
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomStdBase
+import CFSG.Mathlib.GroupTheory.FreeAbelianGroup
+import Certificates.Kernel.BabyMonster.CTIB.Fusion
 
 public section
 
@@ -50,39 +41,6 @@ open MulOpposite CFSG.Blueprint CFSG.Monster.B CFSG.Monster.B.Bin Native Matrix
 
 local notation "MatB" => Matrix (Fin 4370) (Fin 4370) (ZMod 2)
 local notation "βr" s => ((betaRow Dyadic.betaS s : MatBˣ) : MatB)
-
-theorem isConj_of_odd {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1) {m : ℕ}
-    (hm : Odd m) (h : (a * b) ^ m = 1) : IsConj a b := by
-  set c := a * b with hc
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have hcinv : a * c⁻¹ * a = c := by
-    rw [hc, _root_.mul_inv_rev, ha', hb']
-    calc a * (b * a) * a = a * b * (a * a) := by group
-      _ = a * b := by rw [ha, mul_one]
-  have hpow : ∀ k : ℕ, a * (c⁻¹) ^ k * a = c ^ k := by
-    intro k
-    induction k with
-    | zero => rw [pow_zero, pow_zero, mul_one, ha]
-    | succ k ih =>
-      calc a * c⁻¹ ^ (k + 1) * a = (a * c⁻¹ ^ k * a) * (a * c⁻¹ * a) := by
-            rw [pow_succ]
-            calc a * (c⁻¹ ^ k * c⁻¹) * a = a * c⁻¹ ^ k * (a * a) * c⁻¹ * a := by
-                  rw [ha]; group
-              _ = (a * c⁻¹ ^ k * a) * (a * c⁻¹ * a) := by group
-        _ = c ^ (k + 1) := by rw [ih, hcinv, pow_succ]
-  obtain ⟨j, hj⟩ := hm
-  rw [isConj_iff]
-  refine ⟨(c ^ (j + 1))⁻¹, ?_⟩
-  calc (c ^ (j + 1))⁻¹ * a * (c ^ (j + 1))⁻¹⁻¹
-      = (a * a) * (c⁻¹) ^ (j + 1) * a * c ^ (j + 1) := by rw [ha, inv_pow, inv_inv]; group
-    _ = a * (a * c⁻¹ ^ (j + 1) * a) * c ^ (j + 1) := by group
-    _ = a * c ^ (j + 1) * c ^ (j + 1) := by rw [hpow]
-    _ = a * (c ^ m * c) := by
-        rw [mul_assoc, ← pow_add, hj, ← pow_succ]
-        congr 2
-        omega
-    _ = b := by rw [h, one_mul, hc, ← mul_assoc, ha, one_mul]
 
 abbrev IsLetter3 (l : ℤ) : Prop := IsLetter2 l ∨ l = 3 ∨ l = -3
 
@@ -131,7 +89,7 @@ theorem gs2_inv :
 
 theorem beta_gs2 :
     (βr (gs 2)) = Qn 25 := by
-  have h := betaS_explicit.gen 25 (by norm_num)
+  have h := CFSG.Monster.B.betaS_explicit.gen 25 (by norm_num)
   rw [gSeq_last] at h
   exact h
 
@@ -173,7 +131,7 @@ theorem fusion_eq
     {f : ℕ × ℕ × ℕ × List ℤ} (hf : f ∈ globalFusion) :
     (rs f.2.1 * (wordS' f.2.2.2)⁻¹ * rs f.1 * wordS' f.2.2.2) ^ f.2.2.1 = 1 := by
   obtain ⟨-, -, -, hw⟩ := globalFusion_ok f hf
-  obtain ⟨C, hC, hm⟩ := Certificates.certificate3012 f hf
+  obtain ⟨C, hC, hm⟩ := CertificateChecks.KernelBM.CTIB.factFusion_of f hf
   have hc := beta_conj_of (w := wordS' f.2.2.2) (r := rs f.1) (A := C) (by
     rw [beta_wordS3 hw, beta_rs]
     exact hC)
@@ -182,7 +140,7 @@ theorem fusion_eq
   rw [hc, ← beta_rs, ← Units.val_mul, ← map_mul, ← Units.val_pow_eq_pow_val, ← map_pow,
     ← Units.val_one, ← map_one (betaRow Dyadic.betaS)] at hm
   rw [e]
-  exact betaRow_inj betaS_explicit.injective hm
+  exact betaRow_inj CFSG.Monster.B.betaS_explicit.injective hm
 
 theorem rs_mem_cosetInv
     {i : ℕ} (hi : 4 ≤ i) (hi' : i < 14) :
@@ -232,7 +190,7 @@ theorem fusion_conj
           ((wordS' f.2.2.2)⁻¹ * rs f.1 * wordS' f.2.2.2)
         = (wordS' f.2.2.2)⁻¹ * (rs f.1 * rs f.1) * wordS' f.2.2.2 := by group
       _ = 1 := by rw [rs_mul_self hs]; group
-  have h := isConj_of_odd (rs_mul_self ht) hb hm (by
+  have h := isConj_of_odd_pow (rs_mul_self ht) hb hm (by
     rw [← fusion_eq hf]
     congr 1
     group)

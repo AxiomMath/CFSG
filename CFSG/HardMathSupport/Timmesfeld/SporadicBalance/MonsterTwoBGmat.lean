@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.FixedFreeRank
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveGmat
 public import CFSG.Milestones.CL_LIT_Monster_existence_Griess_Conway
 public import CFSG.YGroups.Y443.Tri.AssemblyLit
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Monster.Tri.GmatF1Type
 
 public section
 
@@ -52,8 +54,8 @@ theorem isConj_xGmat_of_twoB (φ : MGriess ≃* Gmat) {z : MGriess} (hz : orderO
   · exact h
   · exfalso
     obtain ⟨c, hc⟩ := isConj_iff.1 h
-    have h1 := card_centralizer_mulEquiv_apply φ z
-    rw [← hc, card_centralizer_conj_eq, MonsterFiveGmat.natCard_centralizer_tGmat] at h1
+    have h1 := card_centralizer_equiv φ z
+    rw [← hc, natCard_centralizer_conj, MonsterFiveGmat.natCard_centralizer_tGmat] at h1
     have h2 : Nat.card (Subgroup.centralizer ({z} : Set MGriess)) = twoBCentralizerOrder :=
       hB.2.2.2.2.1
     rw [h2] at h1

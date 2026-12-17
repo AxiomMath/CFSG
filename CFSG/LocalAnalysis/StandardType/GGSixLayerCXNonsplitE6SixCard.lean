@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KE6.Phi6A2A2Case
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnSyl
 public import CFSG.CharacterTheory.BrauerLinearThree.LocalRecognition
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -56,7 +58,7 @@ theorem phi6_A2_layer_card {K : Type} [Field K] [Finite K] [Algebra K Ω] [IsAlg
   have : Fact p.Prime := ⟨hp⟩
   have hq0 : ((ℓ ^ f : ℕ) : Ω) = 0 := by
     rw [Nat.cast_pow, CharP.cast_eq_zero, zero_pow (by omega)]
-  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq
+  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq
   have hxp' : x ^ p = 1 := hxp ▸ pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := fun h => by
     rw [h, orderOf_one] at hxp
@@ -94,7 +96,7 @@ theorem phi6_A2A2_layer_card {K : Type} [Field K] [Finite K] [Algebra K Ω] [IsA
   have : Fact p.Prime := ⟨hp⟩
   have hq0 : ((ℓ ^ f : ℕ) : Ω) = 0 := by
     rw [Nat.cast_pow, CharP.cast_eq_zero, zero_pow (by omega)]
-  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq
+  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq
   have hxp' : x ^ p = 1 := hxp ▸ pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := fun h => by
     rw [h, orderOf_one] at hxp
@@ -143,7 +145,7 @@ theorem phi6_A2A2_layer_card {K : Type} [Field K] [Finite K] [Algebra K Ω] [IsA
   have hmul : Nat.card SL(3, ↥k₂) = Nat.card ψ.range * Nat.card ψ.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker, Nat.card_congr hquot.toEquiv]
   have hdvdSL : p ∣ Nat.card SL(3, ↥k₂) := by
-    rw [CFSG.BrauerLinearThree.card_SL_three, hk₂card, ← pow_mul]
+    rw [card_SL_three_field, hk₂card, ← pow_mul]
     exact Dvd.dvd.mul_right (Dvd.dvd.mul_left
       (dvd_pow_six_sub_one_of_dvd_sq_sub_add_one (Nat.one_le_pow _ _ hℓ.pos) hpq) _) _
   have hker : ¬ p ∣ Nat.card ψ.ker := fun h => by

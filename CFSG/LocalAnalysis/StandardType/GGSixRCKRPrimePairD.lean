@@ -27,7 +27,7 @@ theorem rckPairDInner_holds
   obtain ⟨hkind, h4, hn⟩ := hshape
   have hτ := rckSpin_tag S hT i h4 hn
   have hinner := rckD_twistInner hkind h4 hn
-  have hpL := rckA4_cast_ne_zero hp hp2
+  have hpL := rck_natCast_ne_zero_GGL hp hp2
   obtain ⟨n, β, l, hnr, hβroot, hΨβ, hgram, hframe⟩ :=
     rckD_labelled hτ S hp hpL hTp i h4 hn
   obtain ⟨σ, -, hfin, hcard, f, hf1, hf2, hf3, hz⟩ := rckInnerCoverExplicit S hT i hinner

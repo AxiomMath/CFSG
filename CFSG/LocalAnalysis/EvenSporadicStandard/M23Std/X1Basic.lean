@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.NOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -120,30 +122,10 @@ theorem centralizer_X_z_inf_C (h : OneClassData L z t) (D : NData L F)
     · exact mem_centralizer_iff.2 fun x hx => hcomm x hx f (hFL1 hf)
 
 omit [Finite G] in
-theorem exists_mul_of_normalizes {N L1 : Subgroup G} (hN : ∀ l ∈ L1, ∀ x ∈ N, l * x * l⁻¹ ∈ N)
-    {c : G} (hc : c ∈ N ⊔ L1) : ∃ n ∈ N, ∃ l ∈ L1, c = n * l := by
-  let S : Subgroup G :=
-    { carrier := {c | ∃ n ∈ N, ∃ l ∈ L1, c = n * l}
-      mul_mem' := by
-        rintro _ _ ⟨n, hn, l, hl, rfl⟩ ⟨n', hn', l', hl', rfl⟩
-        refine ⟨n * (l * n' * l⁻¹), Subgroup.mul_mem _ hn (hN l hl n' hn'),
-          l * l', Subgroup.mul_mem _ hl hl', by group⟩
-      one_mem' := ⟨1, Subgroup.one_mem _, 1, Subgroup.one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨n, hn, l, hl, rfl⟩
-        refine ⟨l⁻¹ * n⁻¹ * l, ?_, l⁻¹, Subgroup.inv_mem _ hl, by group⟩
-        have := hN l⁻¹ (Subgroup.inv_mem _ hl) n⁻¹ (Subgroup.inv_mem _ hn)
-        simpa using this }
-  have hle : N ⊔ L1 ≤ S := by
-    refine sup_le (fun n hn => ⟨n, hn, 1, Subgroup.one_mem _, by simp⟩)
-      (fun l hl => ⟨1, Subgroup.one_mem _, l, hl, by simp⟩)
-  exact hle hc
-
-omit [Finite G] in
 theorem mem_complement_of_odd {N L1 : Subgroup G} (hN : ∀ l ∈ L1, ∀ x ∈ N, l * x * l⁻¹ ∈ N)
     (hdisj : Disjoint N L1) (hsq : ∀ x ∈ L1, x * x = 1) {c : G} (hc : c ∈ N ⊔ L1)
     (hodd : Odd (orderOf c)) : c ∈ N := by
-  obtain ⟨n, hn, l, hl, rfl⟩ := exists_mul_of_normalizes hN hc
+  obtain ⟨n, hn, l, hl, rfl⟩ := mem_sup_of_normalizes hN hc
   obtain ⟨k, hk⟩ := hodd
   have hpow : ∀ j : ℕ, ∃ n' ∈ N, (n * l) ^ j = n' * l ^ j := by
     intro j

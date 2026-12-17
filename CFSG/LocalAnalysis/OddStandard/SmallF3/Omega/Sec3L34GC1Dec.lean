@@ -12,7 +12,7 @@ open Subgroup
 variable {A : Type} [Group A] [Finite A] {H : Subgroup A} {𝒮 : Set (Subgroup A)} {x : A}
 
 omit [Finite A] in
-private theorem mem_conjugate_mul_conj {S : Subgroup A} {d : A} (hx : x * x = 1) (hd : d ∈ S) :
+public theorem mem_conjugate_mul_conj {S : Subgroup A} {d : A} (hx : x * x = 1) (hd : d ∈ S) :
     x * d * x⁻¹ ∈ CFSG.conjugate S x := by
   unfold CFSG.conjugate
   rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]

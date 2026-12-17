@@ -15,64 +15,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
 
-private lemma ggQ2x_nsmul_model {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
-    {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K) (n : ℕ) (b : ↥Bs) :
-    M.model (n • Additive.ofMul b) = n • M.model (Additive.ofMul b) :=
-  (M.model.toAddMonoidHom).map_nsmul n (Additive.ofMul b)
-
-private lemma ggQ2x_zsmul_model {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
-    {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K) (n : ℤ) (b : ↥Bs) :
-    M.model (n • Additive.ofMul b) = n • M.model (Additive.ofMul b) :=
-  (M.model.toAddMonoidHom).map_zsmul n (Additive.ofMul b)
-
-private lemma ggQ2x_zp_span_iff {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
-    (a b : ↥Bs) :
-    Subgroup.zpowers a = Subgroup.zpowers b ↔
-      Submodule.span (ZMod p) {M.model (Additive.ofMul a)} =
-        Submodule.span (ZMod p) {M.model (Additive.ofMul b)} := by
-  have key : ∀ c d : ↥Bs, c ∈ Subgroup.zpowers d →
-      M.model (Additive.ofMul c) ∈ Submodule.span (ZMod p) {M.model (Additive.ofMul d)} := by
-    intro c d h
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp h
-    rw [← hm, ofMul_zpow]
-    rw [ggQ2x_zsmul_model M m d]
-    rw [← Int.cast_smul_eq_zsmul (R := ZMod p)]
-    exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
-  have key' : ∀ c d : ↥Bs,
-      M.model (Additive.ofMul c) ∈ Submodule.span (ZMod p) {M.model (Additive.ofMul d)} →
-      c ∈ Subgroup.zpowers d := by
-    intro c d h
-    rw [Submodule.mem_span_singleton] at h
-    obtain ⟨k, hk⟩ := h
-    rw [← ZMod.natCast_zmod_val k, Nat.cast_smul_eq_nsmul,
-      ← ggQ2x_nsmul_model M k.val d, ← ofMul_pow] at hk
-    have h2 : Additive.ofMul (d ^ k.val) = Additive.ofMul c := M.model.injective hk
-    have h3 : d ^ k.val = c := Additive.ofMul.injective h2
-    rw [← h3]
-    exact Subgroup.npow_mem_zpowers d k.val
-  constructor
-  · intro h
-    have hab : a ∈ Subgroup.zpowers b := by rw [← h]; exact Subgroup.mem_zpowers a
-    have hba : b ∈ Subgroup.zpowers a := by rw [h]; exact Subgroup.mem_zpowers b
-    refine le_antisymm ?_ ?_
-    · rw [Submodule.span_le, Set.singleton_subset_iff]
-      exact key a b hab
-    · rw [Submodule.span_le, Set.singleton_subset_iff]
-      exact key b a hba
-  · intro h
-    have hab : M.model (Additive.ofMul a) ∈
-        Submodule.span (ZMod p) {M.model (Additive.ofMul b)} := by
-      rw [← h]; exact Submodule.mem_span_singleton_self _
-    have hba : M.model (Additive.ofMul b) ∈
-        Submodule.span (ZMod p) {M.model (Additive.ofMul a)} := by
-      rw [h]; exact Submodule.mem_span_singleton_self _
-    refine le_antisymm ?_ ?_
-    · rw [Subgroup.zpowers_le]
-      exact key' a b hab
-    · rw [Subgroup.zpowers_le]
-      exact key' b a hba
-
 theorem ggQ2_caseI_nondeg_of_lin {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hp : p = 3) (hLN : GGLNoncyclicInput) (h3 : GGQTwoNoWeylA3) {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hS : GGQTwoSetting p B Bs x L D J) {y : G} {K : Subgroup G}
@@ -191,7 +133,7 @@ theorem ggQ2_caseI_nondeg_of_lin {G : Type} [Group G] [Finite G] {p : ℕ} [Fact
               {((ggLin (p := p) M.model) ra) (M.model (Additive.ofMul d))} := hsp
         rw [ggLin_apply_ofMul, ggLin_apply_ofMul] at hsp'
         exact hsp'
-      exact (ggQ2x_zp_span_iff M (φ u) (ra d)).mpr hsp2
+      exact (ggQ2x_zpowers_iff_span M (φ u) (ra d)).mpr hsp2
 
 end CFSG.StandardType
 

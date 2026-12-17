@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenN2Kernel
 public import CFSG.GroupTheory.AlternatingFive.NoSubgroupsTwentyThirty
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 public section
@@ -53,13 +54,6 @@ theorem hGL_mem_center_of_scalar {W : Type*} [CommGroup W] [Finite W]
     rw [← hstep, hc (e.symm u), LinearEquiv.map_smul, e.apply_symm_apply]
   exact mem_center_of_mulVec_smul (hGL hw2 x hx3 hfix h hcomm hW) c hM
 
-theorem card_units_galoisField_two_two :
-    Nat.card (GaloisField 2 2)ˣ = 3 := by
-  have hF : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  rw [Nat.card_units, hF]
-
 theorem card_GL_two_galoisField_two :
     Nat.card (Matrix.GeneralLinearGroup (Fin 2) (GaloisField 2 2)) = 180 := by
   have : Fintype (GaloisField 2 2) := Fintype.ofFinite _
@@ -84,7 +78,7 @@ theorem card_range_scalar_GL_two :
       (A : Matrix (Fin 2) (Fin 2) (GaloisField 2 2)) 0 0) huv
     simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] using h
   have hcard := Nat.card_congr (Equiv.ofInjective _ hinj)
-  rw [card_units_galoisField_two_two] at hcard
+  rw [F112R.St84.Sp44.card_units_galoisField] at hcard
   exact hcard.symm
 
 theorem card_eq_thirty_or_sixty_or_ninety_or_180 {n : ℕ}
@@ -254,7 +248,7 @@ theorem isNatGL4_or_card_thirty_of_transitive {W : Type} [CommGroup W] [Finite W
     refine ⟨t ^ 2, ?_⟩
     have ht3 : t ^ 3 = 1 := by
       have := pow_card_eq_one' (G := (GaloisField 2 2)ˣ) (x := t)
-      rwa [card_units_galoisField_two_two] at this
+      rwa [F112R.St84.Sp44.card_units_galoisField] at this
     calc (t ^ 2) ^ 2 = t ^ (2 * 2) := by rw [pow_mul]
       _ = t ^ 4 := by norm_num
       _ = t ^ (3 + 1) := by norm_num
@@ -277,7 +271,7 @@ theorem isNatGL4_or_card_thirty_of_transitive {W : Type} [CommGroup W] [Finite W
   have hg_range : g.range = ⊤ := MonoidHom.range_eq_top.mpr hdet_surj
   have hg_card_range : Nat.card g.range = 3 := by
     rw [hg_range, Subgroup.card_top]
-    exact card_units_galoisField_two_two
+    exact F112R.St84.Sp44.card_units_galoisField
   have hcard_ker : Nat.card g.ker * 3 = Nat.card H := by
     have h := Subgroup.card_ker_mul_card_range g
     rwa [hg_card_range] at h

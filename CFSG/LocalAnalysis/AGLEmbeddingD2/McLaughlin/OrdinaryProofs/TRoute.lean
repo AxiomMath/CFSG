@@ -11,33 +11,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding
 
-theorem three_dvd_card_of_two_le_pRank {G : Type} [Group G] [Finite G] {X : Subgroup G}
-    (h : 2 ≤ Open.pRank 3 X) : 3 ∣ Nat.card X := by
-  set S := {k | ∃ E : Subgroup G, E ≤ X ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k} with hS
-  have hne : S.Nonempty := by
-    refine ⟨0, ⊥, bot_le, ?_, by simp⟩
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-    · have ha : (a : G) = 1 := Subgroup.mem_bot.mp a.2
-      have hb : (b : G) = 1 := Subgroup.mem_bot.mp b.2
-      exact Subtype.ext (by simp [ha, hb])
-    · rw [Subgroup.mem_bot] at hx
-      simp [hx]
-  have hbdd : BddAbove S := by
-    refine ⟨Nat.card X, ?_⟩
-    rintro k ⟨E, hE, -, hcard⟩
-    have h1 : 3 ^ k ≤ Nat.card X := by
-      rw [← hcard]
-      exact Subgroup.card_le_of_le hE
-    exact ((Nat.lt_pow_self (by norm_num : 1 < 3)).trans_le h1).le
-  obtain ⟨E, hEX, -, hEcard⟩ := Nat.sSup_mem hne hbdd
-  have hsup : sSup S ≠ 0 := by
-    have : Open.pRank 3 X = sSup S := rfl
-    omega
-  have h3 : 3 ∣ Nat.card E := by
-    rw [hEcard]
-    exact dvd_pow_self 3 hsup
-  exact h3.trans (Subgroup.card_dvd_of_le hEX)
-
 theorem normalizer_ne_top_of_twoGroup {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
     (hnonab : ∃ a b : G, a * b ≠ b * a) {C : Subgroup G} (hC : C ≠ ⊥) (hC2 : IsPGroup 2 C) :
     Subgroup.normalizer (C : Set G) ≠ ⊤ := by
@@ -87,7 +60,7 @@ theorem PairStrongCtx.normalizer_char_facts {G : Type} [Group G] [Finite G]
   have hNtop : Subgroup.normalizer (C : Set G) ≠ ⊤ :=
     normalizer_ne_top_of_twoGroup hctx.glob.simple hctx.glob.nonab hC hC2
   have hp : 3 ∣ Nat.card (Subgroup.normalizer (C : Set G) ⊓ M : Subgroup G) :=
-    three_dvd_card_of_two_le_pRank h2
+    LocalAnalysis.UniquenessCase.PartOne.Section8.r875le_three_dvd_card_of_two_le_pRank h2
   have hstr := glbStronglyEmbedded_subgroupOf_inf hctx.strong hNCM hp
   exact d2PerfectThreePrime_of_strongly hK hctx.glob.kProper hNtop hstr h2
 

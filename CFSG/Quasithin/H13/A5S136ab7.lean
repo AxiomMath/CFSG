@@ -1,13 +1,15 @@
 module
 
 public import CFSG.Quasithin.H13.A5S136ab5
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.Quasithin.H13.A5
 
 open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A5Model
-open CFSG.Quasithin.Vol2.Ch11.SecA (le_center_of_normal_ne_top card_range_dvd pRank_subgroupOf_eq)
+open CFSG.Quasithin.Vol2.Ch11.SecA (pRank_subgroupOf_eq)
 
 namespace Setting
 
@@ -162,7 +164,7 @@ theorem inner_all_of_case2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     · exact ⟨0, by rw [h, pow_zero]⟩
     · exact ⟨1, by rw [h, pow_one]⟩
   have hβu : ConfAB.indHom K (MulEquiv.refl _) ⟨y, hyN⟩ u = u := by
-    refine ConfAB.apply_eq_of_commute_conj hZ ?_
+    refine fix_of_commute_conj hZ ?_
     rw [← hγa]
     exact ConfAB.indHom_commute_of_mem_centralizer _ hyN haN hya
   have hfix : ∀ (g : G) (hg : g ∈ Gv) (x : ↥K ⧸ CFSG.pCore 2 ↥K),
@@ -208,7 +210,7 @@ theorem inner_all_of_case2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       intro t ht
       obtain ⟨t₀, ht₀, ht₀T, he⟩ := hPbT t ht
       have hc : ConfAB.indHom K (MulEquiv.refl _) ⟨t₀, hGvN ht₀⟩ u = u := by
-        refine ConfAB.apply_eq_of_commute_conj hZ ?_
+        refine fix_of_commute_conj hZ ?_
         rw [← hγa]
         have hC : S.a * t₀ * S.a⁻¹ * t₀⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
           obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (S.comm_a_Tv ht₀T)
@@ -224,7 +226,7 @@ theorem inner_all_of_case2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       intro t ht
       obtain ⟨t₀, ht₀, ht₀T, he⟩ := hPbT t ht
       have hc : ConfAB.indHom K (MulEquiv.refl _) ⟨t₀, hGvN ht₀⟩ w = w := by
-        refine ConfAB.apply_eq_of_commute_conj hZ ?_
+        refine fix_of_commute_conj hZ ?_
         rw [← hγz]
         have hC : S.z * t₀ * S.z⁻¹ * t₀⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
           have h1 := S.conj_z_of_mem_T ht₀T.1
@@ -273,7 +275,7 @@ theorem inner_all_of_case2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     apply hyz
     refine ConfAB.comm_mem_centralizer_of_indHom_commute hqs (MulEquiv.refl _) hyN hzN ?_
     rw [hγz]
-    exact ConfAB.commute_conj_of_apply_eq hβw
+    exact mul_conj_eq_of_apply hβw
   ·
     obtain ⟨e', L₀, hL₀n, hq', hPSL₀, hcard3, -, h3L₀⟩ := hcirc
     have hee : e = e' := Nat.pow_right_injective (le_refl 2) hq'

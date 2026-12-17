@@ -140,7 +140,7 @@ theorem rho_eq_of_caseD_caseD [CharP F 2] [Finite F] [Finite V] (ρ : SL3 F →*
     intro z hz
     have he : rootElt i j c = pmat σ * rootElt 0 2 c * (pmat σ)⁻¹ := by
       rw [pmat_conj_rootElt, hσ0, hσ2]
-    rw [he, rho_mul, rho_mul, h02 c _ (hZinv _ z hz), rho_rho_inv]
+    rw [he, ML3.rho_mul_apply, ML3.rho_mul_apply, h02 c _ (hZinv _ z hz), rho_rho_inv]
   exact fix_of_comm_fix ρ v (fun g k =>
     (hfixer ▸ Subgroup.mem_top g : g ∈ fixer ρ Z) _ (hC (comm_mem_commV ρ k v))) g
 

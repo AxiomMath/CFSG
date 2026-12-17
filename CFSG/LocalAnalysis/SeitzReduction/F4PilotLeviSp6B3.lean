@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
 public import CFSG.LieType.Chevalley.EvenF4ExceptionalRootLayers
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -58,10 +62,6 @@ theorem dualRoot_mem_b3LeviRoots_iff {γ : Fin (Tag.rank .F4) → ℤ} (hγ : Is
   rw [ReeTag.dualRoot_dualRoot (t := .F4) hγ] at h2
   exact h2
 
-theorem exists_sq_eq_charTwo {K : Type} [Field K] [Finite K] [CharP K 2] (c : K) :
-    ∃ d : K, d ^ 2 = c :=
-  Finite.surjective_of_injective (CharTwo.sq_injective (R := K)) c
-
 section Levi
 
 
@@ -113,7 +113,7 @@ theorem map_graphAutF4_C3Levi : (C3Levi K).map (graphAutF4 K).toMonoidHom = B3Le
       rw [ReeTag.shortRoots_union_longRoots]
       exact hγroot
     rcases hsl with hs | hl
-    · obtain ⟨d, rfl⟩ := exists_sq_eq_charTwo c
+    · obtain ⟨d, rfl⟩ := exists_sq_eq c
       refine ⟨⟨pinnedX .F4 K (ReeTag.F4.dualRoot δ) d, pinnedX_mem_adjointGroup _ d⟩,
         ⟨_, hγ, d, rfl⟩, ?_⟩
       have e := finiteExceptionalAut_pinnedX_short (K := K) hs d
@@ -150,7 +150,7 @@ theorem center_B3Levi_eq_bot [Finite K] [CharP K 2] : center (B3Levi K) = ⊥ :=
   rw [← map_center_eq (b3LeviEquiv (K := K)), center_statedSp_eq_bot, Subgroup.map_bot]
 
 theorem isQuasisimple_B3Levi [Finite K] [CharP K 2] : CFSG.IsQuasisimple (B3Levi K) :=
-  Unitary.isQuasisimple_of_mulEquiv (b3LeviEquiv (K := K))
+  LocalCores.isQuasisimple_of_mulEquiv (b3LeviEquiv (K := K))
     (Symplectic.isQuasisimple 3 K (by norm_num) sp6_field_condition)
 
 theorem isSimpleGroup_B3Levi [Finite K] [CharP K 2] : IsSimpleGroup (B3Levi K) := by
@@ -165,19 +165,35 @@ variable {f : ℕ}
 
 theorem B3Levi_mulEquiv (hK : Nat.card K = 2 ^ f) :
     Nonempty (↥(B3Levi K) ≃* (lieUniversal .PSp 3 2 f Nat.prime_two).K) := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have : CharP K ReeTag.F4.prime := ‹CharP K 2›
   obtain ⟨e⟩ := C3Levi_mulEquiv (K := K) hK
   exact ⟨(c3LeviEquivB3Levi K).symm.trans e⟩
 
 theorem lieModel_B3Levi (hK : Nat.card K = 2 ^ f) :
     CFSG.Blueprint.LieModel (B3Levi K) .PSp 3 2 f := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have : CharP K ReeTag.F4.prime := ‹CharP K 2›
-  exact CurtisTits.lieModel_of_mulEquiv (c3LeviEquivB3Levi K) (lieModel_C3Levi hK)
+  exact Blueprint.LieModel.of_mulEquiv (c3LeviEquivB3Levi K) (lieModel_C3Levi hK)
 
 end Main
+
+end CFSG.SeitzReduction.F4Pilot
+
+end
+
+namespace CFSG.SeitzReduction.F4Pilot
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem trans_graphAutF4_symm_symm_apply (e : L ≃* adjointGroup .F4 K) (m : adjointGroup .F4 K) :
+    (e.trans (graphAutF4 K).symm).symm m = e.symm (graphAutF4 K m) := by
+  rw [MulEquiv.symm_trans_apply, MulEquiv.symm_symm]
 
 end CFSG.SeitzReduction.F4Pilot

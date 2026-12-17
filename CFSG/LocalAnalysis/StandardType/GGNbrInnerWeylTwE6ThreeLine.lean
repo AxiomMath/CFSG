@@ -15,7 +15,7 @@ theorem pow_succ_le_card_of_ne {p k : ℕ} (hp : p.Prime) {H : Type} [Group H]
     {A : Subgroup H} [Finite A] (hA : IsElemAbelian p A) (hle : p ^ k ≤ Nat.card A)
     (hne : Nat.card A ≠ p ^ k) : p ^ (k + 1) ≤ Nat.card A := by
   have := Fact.mk hp
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hA)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
   rw [hm] at hle hne ⊢
   have h1 : k ≤ m := (Nat.pow_le_pow_iff_right hp.one_lt).mp hle
   have h2 : k ≠ m := fun h => hne (by rw [h])

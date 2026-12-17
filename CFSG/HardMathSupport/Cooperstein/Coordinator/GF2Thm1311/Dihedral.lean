@@ -75,7 +75,7 @@ theorem false_of_prime_dvd_orderOf_conj_pair (hV : ∀ v : V, v ^ 2 = 1) {A : Su
       rw [this, ha]; group
     refine false_of_seven_pair (fun v => by simpa [pow_two] using hV v) ha hb hc ?_
     have h4 := index_fixV_zpowers_le_four haA h
-    rw [index_fixV_conj]
+    rw [HatM22.index_fixV_conj]
     exact Nat.mul_le_mul h4 h4
   have : Fact p.Prime := ⟨hp⟩
   have h4 := orderOf_two_le_four_of_conj_pair hV h haA c hp2 hc

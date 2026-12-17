@@ -1,9 +1,11 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CompatModel.WitSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.SylowCover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableISpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClasses
+import Certificates.Kernel.HN1408.W441872Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CompatModel.Basic
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CompatModel.WitCheck
 
 public section
 
@@ -13,7 +15,7 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog
 
 private theorem factorization_80640 : (80640 : ℕ).factorization 2 = 8 := by
   rw [show (80640 : ℕ) = 2 ^ 8 * 315 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 section Cert
@@ -22,7 +24,7 @@ section Cert
 theorem exists_modelVertex (hP : Nat.card ↥P1408 = 177408000) {τ : ↥P1408} (hτ : orderOf τ = 2)
     (hc : pB * τ = τ * pB) (h1 : τ ≠ pA) (h2 : τ ≠ pB) (h3 : τ ≠ pA * pB) :
     ∃ w : ↥P1408, ModelVertex w ∧ w * τ = τ * w := by
-  obtain ⟨hcard, hle, hcov⟩ := witSylow_spec
+  obtain ⟨hcard, hle, hcov⟩ := KD.HN1408.W441872.facts441872
   have hbcard : Nat.card ↥(P1408 ⊓ centralizer ({elemB} : Set (Equiv.Perm (Fin 1408)))) = 80640 :=
     (invClasses_classSpec hP).2.2.1.cent_card
   have hSord : Nat.card ↥(closure (elemW '' {w | w ∈ witSylow})) =

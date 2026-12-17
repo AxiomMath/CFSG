@@ -70,13 +70,13 @@ theorem isCharacteristicP : IsCharacteristicP 2 ↥M :=
 
 theorem normalizer_eq : Subgroup.normalizer (M : Set G) = M := by
   have hlocal : IsPLocal 2 (Subgroup.normalizer (oTwoIn M : Set G)) :=
-    isPLocal_normalizer_of_isPGroup (isPGroup_oTwoIn M) c.oTwoIn_ne_bot
+    isPLocal_normalizer_of_isPGroup (SixThree.isPGroup_oTwoIn M) c.oTwoIn_ne_bot
   have hMH : M ≤ Subgroup.normalizer (oTwoIn M : Set G) :=
-    Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn M)
+    Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn M)
   have hHM : Subgroup.normalizer (oTwoIn M : Set G) ≤ M := by
     by_contra hnot
     exact c.maxLocal.2 _ (lt_of_le_of_ne hMH fun h => hnot (h ▸ le_rfl)) hlocal
-  exact le_antisymm ((normalizer_le_normalizer_oTwoIn M).trans hHM) Subgroup.le_normalizer
+  exact le_antisymm ((ThreeFromEight.normalizer_le_normalizer_oTwoIn M).trans hHM) Subgroup.le_normalizer
 
 theorem maxLocal_eq {M' : Subgroup G} (hM' : IsMaximalTwoLocal M') {m : G} (hm : m ∈ M)
     (hX : conjSub m X ≤ M') : M' = M := by
@@ -161,3 +161,20 @@ theorem exists_order_three :
 end A4Cfg
 
 end CFSG.CGT.PushingUpLit.A4
+
+end
+
+namespace CFSG.CGT.PushingUpLit.A4.L34
+open CFSG
+open CFSG.CGT.PushingUpLit
+open CFSG.CGT.PushingUpLit.A4
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem conjSub_injective (g : G) : Function.Injective (conjSub g : Subgroup G → Subgroup G) := by
+  intro H K h
+  have h2 := congrArg (conjSub g⁻¹) h
+  rwa [conjSub_conjSub, inv_mul_cancel, conjSub_one, conjSub_conjSub, inv_mul_cancel,
+    conjSub_one] at h2
+
+end CFSG.CGT.PushingUpLit.A4.L34

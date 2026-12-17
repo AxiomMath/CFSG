@@ -6,10 +6,9 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporLatWit
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHSCheckInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporLatWitLit
-public import Certificates.Certificate4089
-public import Certificates.Certificate4102
 public import Certificates.Certificate4140
-public import Certificates.Certificate3167
+import Certificates.Kernel.LocalQT.HS4089.G
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHSLit
 
 public section
 
@@ -18,15 +17,6 @@ namespace CFSG.QuasithinUnique.Vol2Native.L239.HSPairs
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1.SporLat CFSG.QuasithinUnique.Ch1.SporLat.HS
   CFSG.QuasithinUnique.K1.SporadicPerm CFSG.Sporadic.SmallF2 CFSG.Blueprint
 open CFSG.Sporadic.HS.Native (hsData)
-
-theorem hs_wit_cert :
-    (OmegaSpec ptAct hsL1.toArray hsDelta hsOm1 ∧ hsOm1.lbl.size = 15 ∧
-      Wit3Ok hsData.n ptAct hsL1 hsOm1.lbl.toList b31 q31a q31b ∧
-      WitPOk hsData.n ptAct hsL1 hsOm1.lbl.toList 5 b51 q51) ∧
-    (OmegaSpec ptAct hsL2.toArray hsDelta hsOm2 ∧ hsOm2.lbl.size = 21 ∧
-      Wit3Ok hsData.n ptAct hsL2 hsOm2.lbl.toList b32 q32a q32b ∧
-      WitPOk hsData.n ptAct hsL2 hsOm2.lbl.toList 7 b72 q72) :=
-  Certificates.certificate4089
 
 theorem hs_J1 : 1 < (hsCtx hsLat_of_cert).J := by rw [hs_J hsLat_of_cert]; norm_num
 
@@ -80,10 +70,10 @@ theorem hs_member_eq {wg : List ℕ} (hw : ∀ l ∈ wg, l < 2)
     interval_cases j <;> simp at h2
 
 theorem hs_goodLocal_Y1 : GoodLocal ((hsCtx hsLat_of_cert).Y 1) := by
-  obtain ⟨⟨hΩ, hsz, h3, hP⟩, -⟩ := hs_wit_cert
+  obtain ⟨⟨hΩ, hsz, h3, hP⟩, -⟩ := KD.LQT.H4089.facts
   have hw : ∀ l ∈ hsW1, l < 2 := by decide
   have hZ := hs_member_eq hw hΩ (j := 1) (by norm_num) hsz (by decide)
-  refine (hsCtx hsLat_of_cert).goodLocal_of_lit hs_J1 hs_odd1 (base_lt hs_facts) (base_property hs_facts) hw ?_ hZ
+  refine (hsCtx hsLat_of_cert).goodLocal_of_lit hs_J1 hs_odd1 (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts) hw ?_ hZ
     Nat.prime_five le_rfl hsz (b := b31) (q₁ := q31a) (q₂ := q31b) (b' := b51) (q' := q51) ?_ ?_
   · rw [hs_sTabs]
     exact hΩ
@@ -93,10 +83,10 @@ theorem hs_goodLocal_Y1 : GoodLocal ((hsCtx hsLat_of_cert).Y 1) := by
     exact hP
 
 theorem hs_goodLocal_Y2 : GoodLocal ((hsCtx hsLat_of_cert).Y 2) := by
-  obtain ⟨-, ⟨hΩ, hsz, h3, hP⟩⟩ := hs_wit_cert
+  obtain ⟨-, ⟨hΩ, hsz, h3, hP⟩⟩ := KD.LQT.H4089.facts
   have hw : ∀ l ∈ hsW2, l < 2 := by decide
   have hZ := hs_member_eq hw hΩ (j := 2) (by norm_num) hsz (by decide)
-  refine (hsCtx hsLat_of_cert).goodLocal_of_lit hs_J2 hs_odd2 (base_lt hs_facts) (base_property hs_facts) hw ?_ hZ
+  refine (hsCtx hsLat_of_cert).goodLocal_of_lit hs_J2 hs_odd2 (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts) hw ?_ hZ
     (p := 7) (by norm_num) (by norm_num) hsz (b := b32) (q₁ := q32a) (q₂ := q32b) (b' := b72)
     (q' := q72) ?_ ?_
   · rw [hs_sTabs]

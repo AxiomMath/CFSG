@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.NormalSubgroups
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGen
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,8 +16,8 @@ theorem z18_grow {V K D : Subgroup G} (hV : IsPGroup 2 V) (hKD : K < D) (hDV : D
     (htV : t ∈ V) (htD : ∀ d ∈ D, t * d * t⁻¹ ∈ D) (htK : ∀ k ∈ K, t * k * t⁻¹ ∈ K) :
     ∃ z ∈ D, z ∉ K ∧ (∀ k ∈ K, z * k * z⁻¹ ∈ K) ∧ ∃ k ∈ K, t * z * t⁻¹ = z * k := by
   have hD2 : IsPGroup 2 D := hV.to_le hDV
-  obtain ⟨n₀, hn₀D, hn₀N, hn₀K⟩ := exists_mem_normalizer_not_mem hD2 hKD
-  have htN : t ∈ normalizer (K : Set G) := mem_normalizer_of_conj_mem htK
+  obtain ⟨n₀, hn₀D, hn₀N, hn₀K⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hD2 hKD
+  have htN : t ∈ normalizer (K : Set G) := HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem htK
   obtain ⟨N, hNdef⟩ : ∃ N : Subgroup G, N = D ⊓ normalizer (K : Set G) := ⟨_, rfl⟩
   have hn₀N' : n₀ ∈ N := by
     rw [hNdef]
@@ -44,7 +45,7 @@ theorem z18_grow {V K D : Subgroup G} (hV : IsPGroup 2 V) (hKD : K < D) (hDV : D
   have hHN : H ≤ normalizer (N : Set G) := by
     rw [hHdef]
     exact sup_le Subgroup.le_normalizer
-      (Subgroup.zpowers_le.mpr (mem_normalizer_of_conj_mem htNN))
+      (Subgroup.zpowers_le.mpr (HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem htNN))
   have hKN : K ≤ N := by
     rw [hNdef]
     exact le_inf hKD.le Subgroup.le_normalizer

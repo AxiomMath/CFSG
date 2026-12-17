@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2Count
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCPf
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2Pi
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -93,15 +95,15 @@ theorem Q_inf_le : s2Q1 S L ⊓ s2Q1 S (cj t L) ≤ pCoreOf 2 H := by
   obtain ⟨hc1, hi1, hs1⟩ := c.dir₁
   obtain ⟨hc2, hi2, hs2⟩ := c.dir₂
   have hIN : s2I S L ≤ Subgroup.normalizer (blockU L : Set G) :=
-    C5.le_normalizer_of_commute fun i hi u hu => by
+    shift_le_normalizer_of_comm fun i hi u hu => by
       have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc1 hu
       exact Subgroup.mem_centralizer_iff.mp this i hi
   have hDN : s2I S (cj t L) ≤ Subgroup.normalizer (blockU (cj t L) : Set G) :=
-    C5.le_normalizer_of_commute fun i hi u hu => by
+    shift_le_normalizer_of_comm fun i hi u hu => by
       have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc2 hu
       exact Subgroup.mem_centralizer_iff.mp this i hi
   rw [← hs1] at hq1
-  obtain ⟨u₁, hu₁, i, hi, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hIN).1 hq1
+  obtain ⟨u₁, hu₁, i, hi, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hIN).1 hq1
   have hu₁Q₂ : u₁ ∈ s2Q1 S (cj t L) := by
     rw [c.q₂]
     exact ⟨c.u₁R hu₁, Subgroup.mem_centralizer_iff.2 fun v hv => (h.comm_U u₁ hu₁ v hv).symm⟩
@@ -109,7 +111,7 @@ theorem Q_inf_le : s2Q1 S L ⊓ s2Q1 S (cj t L) ≤ pCoreOf 2 H := by
     have := (s2Q1 S (cj t L)).mul_mem ((s2Q1 S (cj t L)).inv_mem hu₁Q₂) hq2
     simpa using this
   rw [← hs2] at hiQ₂
-  obtain ⟨u₂, hu₂, d, hd, hid⟩ := (Lin2.mem_sup_iff_of_le_normalizer hDN).1 hiQ₂
+  obtain ⟨u₂, hu₂, d, hd, hid⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDN).1 hiQ₂
   have hu₂I : u₂ ∈ s2I S L :=
     ⟨c.u₂R hu₂, Subgroup.mem_centralizer_iff.2 fun l hl =>
       (h.comm_elem l hl u₂ (Data.U₂_le_L₂ hu₂))⟩
@@ -120,7 +122,7 @@ theorem Q_inf_le : s2Q1 S L ⊓ s2Q1 S (cj t L) ≤ pCoreOf 2 H := by
   have hdD : d ∈ baumD S L := by
     refine ⟨hdI.1, Subgroup.mem_centralizer_iff.2 fun x hx => ?_⟩
     rw [h.join] at hx
-    obtain ⟨l, hl, l₂, hl₂, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer h.L₂_le_normalizer).1 hx
+    obtain ⟨l, hl, l₂, hl₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' h.L₂_le_normalizer).1 hx
     have e1 := Subgroup.mem_centralizer_iff.1 hdI.2 l hl
     have e2 := Subgroup.mem_centralizer_iff.1 hd.2 l₂ hl₂
     calc l * l₂ * d = l * (l₂ * d) := by group
@@ -146,12 +148,12 @@ theorem A_le {P₁ : A5Pi L} {P₂ : A5Pi (cj t L)} (hE₁ : P₁.im (baum S) = 
     (hE₂ : P₂.im (baum S) = Estd) {A : Subgroup G} (hA : IsMaxElemAbelian S A) :
     A ≤ s2Q1 S L ⊔ s2Q1 S (cj t L) :=
   c.data.A_le_sup_Q P₁ P₂ hE₁ hE₂ c.rn₁ c.rn₂ c.u₁R c.u₂R c.q₁ c.q₂ c.poH c.maxQ c.Q_inf_le hA
-    ((GammaExtra.le_thompsonJ hA).trans c.baumJ.ge)
+    ((B6.le_thompsonJ hA).trans c.baumJ.ge)
 
 theorem R_le {P₁ : A5Pi L} {P₂ : A5Pi (cj t L)} (hE₁ : P₁.im (baum S) = Estd)
     (hE₂ : P₂.im (baum S) = Estd) : baum S ≤ s2Q1 S L ⊔ s2Q1 S (cj t L) := by
   rw [c.baumJ]
-  exact GammaExtra.thompsonJ_le fun A hA => c.A_le hE₁ hE₂ hA
+  exact Setup.Campbell.thompsonJ_le_of_forall fun A hA => c.A_le hE₁ hE₂ hA
 
 theorem Q₂_le_normalizer_Q₁ : s2Q1 S (cj t L) ≤ Subgroup.normalizer (s2Q1 S L : Set G) := by
   have hQ₂R : s2Q1 S (cj t L) ≤ baum S := c.q₂ ▸ inf_le_left
@@ -168,15 +170,15 @@ theorem exists_P₂ : ∃ P₂ : A5Pi (cj t L), P₂.im (baum S) = Estd ∧ P₂
   obtain ⟨r, hr, hrσ⟩ := (P₂.toPiData.mem_im_pf c.rn₂).1 hσ'
   have hr12 : r ∈ s2Q1 S L ⊔ s2Q1 S (cj t L) := c.R_le hE₁ hE₂ hr
   obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ :=
-    (Lin2.mem_sup_iff_of_le_normalizer c.Q₂_le_normalizer_Q₁).1 hr12
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' c.Q₂_le_normalizer_Q₁).1 hr12
   obtain ⟨hc1, hi1, hs1⟩ := c.dir₁
   have hIN : s2I S L ≤ Subgroup.normalizer (blockU L : Set G) :=
-    C5.le_normalizer_of_commute fun i hi u hu => by
+    shift_le_normalizer_of_comm fun i hi u hu => by
       have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc1 hu
       exact Subgroup.mem_centralizer_iff.mp this i hi
   have hq₁' := hq₁
   rw [← hs1] at hq₁'
-  obtain ⟨u, hu, i, hi, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hIN).1 hq₁'
+  obtain ⟨u, hu, i, hi, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hIN).1 hq₁'
   have hQ₁R : s2Q1 S L ≤ baum S := c.q₁ ▸ inf_le_left
   have hQ₂R : s2Q1 S (cj t L) ≤ baum S := c.q₂ ▸ inf_le_left
   have huN : u ∈ Subgroup.normalizer (cj t L : Set G) :=

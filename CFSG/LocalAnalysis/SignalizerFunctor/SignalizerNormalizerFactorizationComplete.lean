@@ -26,7 +26,7 @@ theorem signalizer_normalizer_factorization_complete
     solvableSignalizerCompatible prime rank actor values
       (⨆ selected ∈ signalizerFunctorEk prime rank actor, values selected) := by
   have generation_large : prime ^ (rank + 1) ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
+    (pow_le_pow_right prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
   obtain ⟨sylow, normalized, nontrivial⟩ := signalizer_factorization_invariant_sylow_exists prime rank
     groupPrime prime_prime groupPrime_prime actor model elementary generation_large values conditions
     locally_complete prime_member model_compatible factorization

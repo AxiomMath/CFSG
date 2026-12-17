@@ -22,7 +22,7 @@ theorem xbar_ne_top {X₁ X₂ : Subgroup G} (hT : IsSylowTwoOf T M) (hL : L ∈
   have hLX : L ≤ X₁ ⊔ pCoreOf 2 L := le_sup_of_xbar_le le_rfl (htop ▸ le_top)
   have hLN : L ≤ Subgroup.normalizer (X₁ : Set G) :=
     hLX.trans (sup_le Subgroup.le_normalizer (pCoreOf_le_normalizer hT hL hX₁ hX₁L))
-  have hsub : IsSubnormal X₁ M := A3.subnormal_trans
+  have hsub : IsSubnormal X₁ M := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans'
     (A3.subnormal_of_normal hX₁L ((Subgroup.normal_subgroupOf_iff_le_normalizer hX₁L).mpr hLN))
     (subnormal_of_mem_cComp hL)
   have hX₁' : X₁ ∈ cComp (X₁ ⊔ T) := hX₁

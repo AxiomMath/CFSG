@@ -5,6 +5,9 @@ public meta import CFSG.Quasithin.H13.L32ARuU1Inputs
 import Certificates.Kernel.SporSch.Ru.C7152
 import Certificates.Kernel.SporSch.Ru.C2248P
 import Certificates.Kernel.SporSch.Ru.C2253P
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.SporSch CFSG.KC.Misc.RuInv
   CFSG.KC.BfsPin CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
@@ -93,11 +96,11 @@ theorem cmz_eq {G X : Nat} (hG : canonK 1920 11 (mask 11) (1920 * 11) G = true)
     eqA1920 (canonK_pcomp hG hX) (canonK_pcomp hX hG),
     eqA1920 (canonK_pcomp hG hX) (canonK_pcomp RuP.cZF (canonK_pcomp hX hG))]
   unfold cmz
-  rw [sb_eq, sb_eq]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP]
   exact or_bIf _ _
 
 theorem beq_false_of_pg {P Q x : Nat} (h : Nat.beq (pg 11 (mask 11) P x) (pg 11 (mask 11) Q x) = false) :
-    Nat.beq P Q = false := RuCt.beq_false_of_ne fun e => by
+    Nat.beq P Q = false := CFSG.nbeqF fun e => by
   rw [e, Nat.beq_refl] at h
   exact Bool.false_ne_true h.symm
 
@@ -105,8 +108,8 @@ theorem scr1_spec {T0 T X x : Nat} (hX : canonK 1920 11 (mask 11) (1920 * 11) X 
     (hx : x < 1920) (h : scr1 T0 T X x = true) :
     cmz (pcomp 1920 11 (mask 11) T0 T) X = false := by
   unfold scr1 at h
-  rw [sb_eq, sb_eq] at h
-  have hXx : pg 11 (mask 11) X x < 1920 := lt_of_blt (allN_spec (range_of_canonK hX) x hx)
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+  have hXx : pg 11 (mask 11) X x < 1920 := CFSG.lt_of_blt (allN_spec (range_of_canonK hX) x hx)
   have h32 : (1920 : Nat) < 2 ^ 32 := by norm_num
   have e1 : pg 11 (mask 11) (pcomp 1920 11 (mask 11) (pcomp 1920 11 (mask 11) T0 T) X) x =
       pg 11 (mask 11) T0 (pg 11 (mask 11) T (pg 11 (mask 11) X x)) := by
@@ -119,7 +122,7 @@ theorem scr1_spec {T0 T X x : Nat} (hX : canonK 1920 11 (mask 11) (1920 * 11) X 
       pg 11 (mask 11) RuF.ZF (pg 11 (mask 11) X (pg 11 (mask 11) T0 (pg 11 (mask 11) T x))) := by
     rw [CFSG.KS.PF.pg_pcomp h32 hx, e2]
   unfold cmz
-  rw [sb_eq, sb_eq]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP]
   cases hab : Nat.beq (pg 11 (mask 11) T0 (pg 11 (mask 11) T (pg 11 (mask 11) X x)))
       (pg 11 (mask 11) X (pg 11 (mask 11) T0 (pg 11 (mask 11) T x)))
   · rw [hab] at h
@@ -171,7 +174,7 @@ theorem row_imp {LR TR : Nat → Nat} {a : Nat} (h : u1RowG LR TR a = true) :
     row2K 1920 11 (mask 11) (1920 * 11) LR TR u1pK a = true := by
   unfold u1RowG at h
   unfold row2K
-  simp only [sb_eq] at h ⊢
+  simp only [CFSG.KS.PF.strictB_eqP] at h ⊢
   exact inner_imp h
 
 theorem rowsS : all2 1920 (rawLevels 1920 (ruField1920 1) (ruBaseArr 1920 ruSBase))
@@ -182,7 +185,7 @@ theorem rowsS : all2 1920 (rawLevels 1920 (ruField1920 1) (ruBaseArr 1920 ruSBas
       (ch7152R.all a (lt_of_lt_of_eq ha (Nat.eq_of_beq_eq_true ch7152cnt))))
   have hA : (allLt 6 fun j => ruCommZ1920 (unpack 1920 11 G) (ruJF j)) =
       allN 6 (fun j => cmz G (RuT1920.L (Nat.add 24 j))) :=
-    allLt_eq_allN fun j hj => by
+    KernelU6.Sec3.allLt_congrN fun j hj => by
       rw [jf_eq (by omega)]
       exact cmz_eq hG (cLj (by omega))
   unfold u1pK at h
@@ -192,7 +195,7 @@ theorem rowsS : all2 1920 (rawLevels 1920 (ruField1920 1) (ruBaseArr 1920 ruSBas
   · rw [hc] at h
     have h' : anyK 32 (fun i => Nat.beq G (UF i)) = true := h
     obtain ⟨i, hi, hb⟩ := anyK_spec h'
-    rw [not_true_or]
+    rw [CFSG.not_true_or]
     refine nat_any_of hi ?_
     rw [uf_eq hi, ← Nat.eq_of_beq_eq_true hb]
     exact eqK_sound (Nat.beq_refl G)
@@ -200,16 +203,16 @@ theorem rowsS : all2 1920 (rawLevels 1920 (ruField1920 1) (ruBaseArr 1920 ruSBas
 theorem mulF : ∀ i < 32, ∀ j < 32,
     eqA 4060 (compA 4060 ruU1Arr[i]! ruU1Arr[j]!) ruU1Arr[i ^^^ j]! = true := fun i hi j hj => by
   have h := (bAnd_iff _ _).1 (allN_spec (ch7152m.all i hi) j hj)
-  have hx : i ^^^ j < 32 := lt_of_blt h.1
+  have hx : i ^^^ j < 32 := CFSG.lt_of_blt h.1
   rw [ua_eq hi, ua_eq hj, ua_eq hx, compA_unpack (cUA hi) (cUA hj),
     eqA_canon (canonK_pcomp (cUA hi) (cUA hj)) (cUA hx)]
   exact h.2
 
 theorem neF : ∀ i < 32, 0 < i → eqA 4060 ruU1Arr[i]! (idA 4060) = false := fun i hi h0 => by
   have h := allN_spec ch7152ne i hi
-  rw [RuCt.beq_false_of_ne (by omega : i ≠ 0)] at h
+  rw [CFSG.nbeqF (by omega : i ≠ 0)] at h
   have h' : (!Nat.beq (UA i) (pidn 4060 12)) = true := h
-  rw [ua_eq hi, RuB1K.idA_eq, eqA_canon (cUA hi) RuB1K.cId]
+  rw [ua_eq hi, RuPres.hidA, eqA_canon (cUA hi) RuB1K.cId]
   cases e : Nat.beq (UA i) (pidn 4060 12)
   · rfl
   · rw [e] at h'
@@ -218,7 +221,7 @@ theorem neF : ∀ i < 32, 0 < i → eqA 4060 ruU1Arr[i]! (idA 4060) = false := f
 theorem sigF : ∀ k < 4, ∀ i < 32, eqA 4060 (ruConjA ruSGensA[k]! ruU1Arr[i]!)
     ruU1Arr[(ruU1Sig.getD k []).getD i 0]! = true := fun k hk i hi => by
   have h := (bAnd_iff _ _).1 (allN_spec (allN_spec ch7152t3 k hk) i hi)
-  have hr : lgN (lgL ruU1Sig k) i < 32 := lt_of_blt h.1
+  have hr : lgN (lgL ruU1Sig k) i < 32 := CFSG.lt_of_blt h.1
   have hS : canonK 4060 12 (mask 12) (4060 * 12) (SG k) = true := allN_spec RuCe.cSG k hk
   have hSI : canonK 4060 12 (mask 12) (4060 * 12) (SGI k) = true := allN_spec ch7152cs k hk
   have hinv : invCand 4060 ruSGensA[k]! = unpack 4060 12 (SGI k) :=
@@ -230,14 +233,14 @@ theorem sigF : ∀ k < 4, ∀ i < 32, eqA 4060 (ruConjA ruSGensA[k]! ruU1Arr[i]!
 
 theorem tauF : ∀ m < 7, eqA 4060 ruEArr[m]! ruU1Arr[ruU1Tau.getD m 0]! = true := fun m hm => by
   have h := (bAnd_iff _ _).1 (allN_spec ch7152t4 m hm)
-  have hr : lgN ruU1Tau m < 32 := lt_of_blt h.1
+  have hr : lgN ruU1Tau m < 32 := CFSG.lt_of_blt h.1
   rw [← lgN_eq, e_eq hm, ua_eq hr, eqA_canon (cEi hm) (cUA hr)]
   exact h.2
 
 theorem piF : ∀ k < 2, ∀ m < 7, eqA 4060 (ruConjA ruNGensA[k]! ruEArr[m]!)
     ruEArr[(ruEPi.getD k []).getD m 0]! = true := fun k hk m hm => by
   have h := (bAnd_iff _ _).1 (allN_spec (allN_spec ch7152n k hk) m hm)
-  have hr : lgN (lgL ruEPi k) m < 7 := lt_of_blt h.1
+  have hr : lgN (lgL ruEPi k) m < 7 := CFSG.lt_of_blt h.1
   rw [conj_eq hk hm, ← lgL_eq, ← lgN_eq, e_eq hr, eqA_canon (cConj hk hm) (cEi hr)]
   exact h.2
 
@@ -260,7 +263,7 @@ theorem pow_id {P e : Nat} (hP : canonK 4060 12 (mask 12) (4060 * 12) P = true)
     (h : Nat.beq (pw P e) (pidn 4060 12) = true) :
     eqA 4060 (powA 4060 (unpack 4060 12 P) e) (idA 4060) = true := by
   have e1 : pw P e = pidn 4060 12 := Nat.eq_of_beq_eq_true h
-  rw [pwE hP, e1, RuB1K.idA_eq]
+  rw [pwE hP, e1, RuPres.hidA]
   exact eqK_sound (Nat.beq_refl _)
 
 theorem oddF : ∀ k < 6, ruOddM k % 2 = 1 ∧ ruOddMA k % 2 = 1 ∧ ruOddMB k % 2 = 1 ∧

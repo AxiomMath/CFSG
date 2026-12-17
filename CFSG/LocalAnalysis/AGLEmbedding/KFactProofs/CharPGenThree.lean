@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2314Abstract
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.KFactLinThreeCore
+import CFSG.Mathlib.RingTheory.Ideal.Defs
 
 public section
 

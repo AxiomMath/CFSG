@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 open Subgroup DihedralGroup
 
 variable {m : ℕ}
-
-theorem zmod_four_ne_zero (hm : 3 ≤ m) : (4 : ZMod (2 ^ m)) ≠ 0 := by
-  intro h
-  have h4 : ((4 : ℕ) : ZMod (2 ^ m)) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h4
-  have := Nat.le_of_dvd (by norm_num) h4
-  have h8 : 8 ≤ 2 ^ m := by
-    calc 8 = 2 ^ 3 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  omega
 
 theorem r_mem_center_of_two_mul (i : ZMod (2 ^ m)) (hi : 2 * i = 0) :
     r i ∈ center (DihedralGroup (2 ^ m)) := by
@@ -45,7 +36,7 @@ theorem dihedral_normal_le_center (hm : 3 ≤ m) (N : Subgroup (DihedralGroup (2
     have h2 := hN _ hp
     rw [sq, r_mul_r, ← r_zero] at h2
     have h4 := r.inj h2
-    apply zmod_four_ne_zero hm
+    apply four_ne_zero_zmod hm
     have : (j - 1 + -1 - j) + (j - 1 + -1 - j) = -4 := by ring
     rw [this, neg_eq_zero] at h4
     exact h4
@@ -61,7 +52,7 @@ theorem dihedral_involution_mem_center (hm : 3 ≤ m) (d : DihedralGroup (2 ^ m)
     rw [inv_sr, inv_r, sr_mul_r, sr_mul_sr, r_mul_r] at h1
     have h2 := (mem_center_iff.mp h1) (sr 0)
     rw [sr_mul_r, r_mul_sr, sr.injEq] at h2
-    apply zmod_four_ne_zero hm
+    apply four_ne_zero_zmod hm
     have : (0 : ZMod (2 ^ m)) + (j - (j + -1) + 1) - (0 - (j - (j + -1) + 1)) = 4 := by ring
     rw [← this, h2, sub_self]
 

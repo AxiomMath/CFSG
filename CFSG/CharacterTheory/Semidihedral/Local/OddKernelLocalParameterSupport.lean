@@ -6,6 +6,9 @@ public import CFSG.Dihedral.FourgroupFixedOrder
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveSeventeenSupport
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,20 +28,6 @@ theorem quotient_index_ne_two (K : Subgroup G) [K.Normal]
     rw [h]
     exact hU)
 
-theorem inf_eq_bot_of_isPGroup_of_odd [Finite G] {S K : Subgroup G} (hS : IsPGroup 2 S)
-    (hK : Odd (Nat.card K)) : S ⊓ K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxS, hxK⟩
-  rw [Subgroup.mem_bot, ← orderOf_eq_one_iff]
-  obtain ⟨k, hk⟩ := hS ⟨x, hxS⟩
-  have h1 : orderOf x ∣ 2 ^ k := by
-    rw [← Subgroup.orderOf_mk x hxS]
-    exact orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card K := by
-    rw [← Subgroup.orderOf_mk x hxK]
-    exact orderOf_dvd_natCard _
-  exact Nat.eq_one_of_dvd_coprimes ((Nat.coprime_two_left.mpr hK).pow_left k) h1 h2
-
 theorem injective_mk_comp_subtype [Finite G] (K : Subgroup G) [K.Normal]
     (hK : Odd (Nat.card K)) {S : Subgroup G} (hS : IsPGroup 2 S) :
     Function.Injective ((QuotientGroup.mk' K).comp S.subtype) := by
@@ -46,7 +35,7 @@ theorem injective_mk_comp_subtype [Finite G] (K : Subgroup G) [K.Normal]
   intro x hx
   have hxK : (x : G) ∈ K := (QuotientGroup.eq_one_iff (x : G)).mp hx
   have h : (x : G) ∈ S ⊓ K := ⟨x.2, hxK⟩
-  rw [inf_eq_bot_of_isPGroup_of_odd hS hK, Subgroup.mem_bot] at h
+  rw [inf_eq_bot_of_two hS hK, Subgroup.mem_bot] at h
   exact Subtype.ext h
 
 section Centralizer
@@ -67,11 +56,6 @@ theorem centralizerMap_apply (x : C t) :
 theorem centralizerMap_tInC :
     centralizerMap K t (tInC t) = tInC (QuotientGroup.mk' K t) := rfl
 
-theorem centralizer_zpowers_eq (g : G) :
-    Subgroup.centralizer ((Subgroup.zpowers g : Subgroup G) : Set G) =
-      Subgroup.centralizer ({g} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem centralizerMap_surjective [Finite G] (hK : Odd (Nat.card K)) (ht : orderOf t = 2) :
     Function.Surjective (centralizerMap K t) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -81,7 +65,7 @@ theorem centralizerMap_surjective [Finite G] (hK : Odd (Nat.card K)) (ht : order
     rw [← even_iff_two_dvd, Nat.not_even_iff_odd]
     exact hK
   have h := map_centralizer_eq_of_coprime 2 K hK2 (Subgroup.zpowers t) hpt
-  rw [MonoidHom.map_zpowers, centralizer_zpowers_eq, centralizer_zpowers_eq] at h
+  rw [MonoidHom.map_zpowers, centralizer_zpowers', centralizer_zpowers'] at h
   intro y
   have hy : (y : G ⧸ K) ∈ (Subgroup.centralizer ({t} : Set G)).map (QuotientGroup.mk' K) := by
     rw [h]
@@ -225,25 +209,6 @@ theorem card_inf_centralizer_eq_of_isConj (K : Subgroup G) [K.Normal] {a b : G}
       left_inv := fun x => Subtype.ext (by simp only; group)
       right_inv := fun x => Subtype.ext (by simp only; group) }
 
-theorem centralizer_zpowers_sup (a b : G) :
-    Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) =
-      Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b} : Set G) := by
-  ext x
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact ⟨(h a (Subgroup.mem_sup_left (Subgroup.mem_zpowers a))).symm,
-      (h b (Subgroup.mem_sup_right (Subgroup.mem_zpowers b))).symm⟩
-  · rintro ⟨ha, hb⟩ v hv
-    have hle : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ Subgroup.centralizer ({x} : Set G) := by
-      apply sup_le
-      · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
-        exact ha.symm
-      · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
-        exact hb.symm
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hle hv)
-
 theorem excess_eq_of_odd_kernel [Finite G] (n : ℕ) (hn : 4 ≤ n)
     (hG : ∀ U : Subgroup G, U.index ≠ 2) (S : Sylow 2 G)
     (fS : SemidihedralGroup n ≃* (S : Subgroup G)) (t : G)
@@ -271,7 +236,7 @@ theorem excess_eq_of_odd_kernel [Finite G] (n : ℕ) (hn : 4 ≤ n)
   have htp : IsPGroup 2 (Subgroup.zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht2, pow_one])
   have hCt := map_centralizer_eq_of_coprime 2 K hK2 (Subgroup.zpowers t) htp
-  rw [MonoidHom.map_zpowers, centralizer_zpowers_eq, centralizer_zpowers_eq] at hCt
+  rw [MonoidHom.map_zpowers, centralizer_zpowers', centralizer_zpowers'] at hCt
   have hCV := map_centralizer_eq_of_coprime 2 K hK2 V hVp
   rw [hVdef, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers,
     centralizer_zpowers_sup, centralizer_zpowers_sup] at hCV

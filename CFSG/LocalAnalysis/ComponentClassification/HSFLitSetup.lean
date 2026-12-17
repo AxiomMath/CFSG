@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerSemidihedralTwoComponents
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -129,32 +130,6 @@ theorem ne_bot [Finite X] (h : Config t L) : L ≠ ⊥ := by
   rw [this] at h8
   norm_num at h8
 
-private theorem card_sup_eq_mul {G : Type*} [Group G] {N H : Subgroup G}
-    (hle : H ≤ normalizer (N : Set G)) (hdisj : N ⊓ H = ⊥) :
-    Nat.card (N ⊔ H : Subgroup G) = Nat.card N * Nat.card H := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun p : N × H => (⟨p.1 * p.2, mul_mem_sup p.1.2 p.2.2⟩ : (N ⊔ H : Subgroup G))) ⟨?_, ?_⟩)
-  · rintro ⟨n, k⟩ ⟨n', k'⟩ he
-    have he' : (n : G) * k = n' * k' := congrArg Subtype.val he
-    have hmem : (n' : G)⁻¹ * n ∈ N ⊓ H := by
-      refine ⟨N.mul_mem (N.inv_mem n'.2) n.2, ?_⟩
-      have heq : (n' : G)⁻¹ * n = k' * (k : G)⁻¹ := by
-        rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← he', mul_inv_cancel_right]
-      rw [heq]
-      exact H.mul_mem k'.2 (H.inv_mem k.2)
-    rw [hdisj, mem_bot, inv_mul_eq_one] at hmem
-    have hn : n' = n := Subtype.ext hmem
-    subst hn
-    rw [Subtype.ext (mul_left_cancel he')]
-  · rintro ⟨g, hg⟩
-    have hg' : g ∈ (N : Set G) * (H : Set G) := by
-      rw [← coe_mul_of_right_le_normalizer_left N H hle]
-      exact hg
-    obtain ⟨n, hn, k, hk, rfl⟩ := hg'
-    exact ⟨(⟨n, hn⟩, ⟨k, hk⟩), rfl⟩
-
 theorem pRank_eq_two [Finite X] (h : Config t L) : Open.pRank 2 (⊤ : Subgroup L) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := SectionRank.pRank_quotient_eq (G := L) (p := 2) (pPrimeCore 2 L) (by
@@ -198,7 +173,7 @@ theorem three_le_twoRank [Finite X] (h : Config t L) : 3 ≤ Open.twoRank X := b
     · rw [h1] at hyE
       exact absurd (hE'L hyE) h.not_mem
   have hcardF : Nat.card (E' ⊔ zpowers t : Subgroup X) = 2 ^ 3 := by
-    rw [card_sup_eq_mul hle hdisj, hcardE', Nat.card_zpowers, h.orderOf_eq]
+    rw [inv_card_sup hle hdisj, hcardE', Nat.card_zpowers, h.orderOf_eq]
     norm_num
   have hform : ∀ x ∈ E' ⊔ zpowers t, ∃ e ∈ E', x = e ∨ x = e * t := by
     intro x hx

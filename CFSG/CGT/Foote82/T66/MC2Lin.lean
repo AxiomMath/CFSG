@@ -178,7 +178,7 @@ theorem isIrr_range_rhoT {L : Subgroup (GLV V)} (hirr : HasIrrTildeV L) :
   refine ⟨invariant_top _, ⟨bot_lt_iff_ne_bot.2 ?_, fun J hJ _ _ => ?_⟩⟩
   ·
     intro htop
-    obtain ⟨w, hw, hwC⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨w, hw, hwC⟩ := _root_.exists_mem_notMem_of_lt hlt
     have : (Submodule.Quotient.mk ⟨w, hw⟩ : TildeV L) ∈ (⊤ : Submodule (ZMod 2) (TildeV L)) :=
       Submodule.mem_top
     rw [htop, Submodule.mem_bot, Submodule.Quotient.mk_eq_zero] at this

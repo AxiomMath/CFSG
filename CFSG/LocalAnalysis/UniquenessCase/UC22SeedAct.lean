@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Quasithin CFSG.Open
 section Act
 
 variable {G : Type} [Group G] {V : Subgroup G} [V.Normal] (hV : IsElemAbelian 2 V)
-
-theorem mem_normalizer_of_normal (g : G) : g ∈ Subgroup.normalizer (V : Set G) := by
-  rw [Subgroup.normalizer_eq_top]
-  exact Subgroup.mem_top g
 
 @[expose] noncomputable def actHom : G →* MulAut (IntMod V hV) where
   toFun g := convI hV ⟨g, mem_normalizer_of_normal g⟩

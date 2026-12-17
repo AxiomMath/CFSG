@@ -5,6 +5,10 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.End.PermSixPowNine
+import CFSG.Mathlib.GroupTheory.Perm.Sign.PermSixPowSix
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,20 +16,9 @@ namespace CFSG.RankThree.PartTwo.Sec15.LiebeckA6
 
 local notation "A6" => alternatingGroup (Fin 6)
 
-private theorem perm_pow_nine : ∀ y : Equiv.Perm (Fin 6), y ^ 9 = 1 → y ^ 3 = 1 := by
-  decide +kernel
-
-private theorem perm_pow_six : ∀ y : Equiv.Perm (Fin 6), y.sign = 1 → y ^ 6 = 1 →
-    y ^ 2 = 1 ∨ y ^ 3 = 1 := by
-  decide +kernel
-
 private theorem perm_pow_ten : ∀ y : Equiv.Perm (Fin 6), y.sign = 1 → y ^ 10 = 1 →
     y ^ 2 = 1 ∨ y ^ 5 = 1 := by
   decide +kernel
-
-private theorem card_A6 : Nat.card A6 = 360 := by
-  rw [nat_card_alternatingGroup]
-  norm_num [Nat.factorial]
 
 private theorem coe_pow_eq_one {n : ℕ} {y : A6} :
     (y : Equiv.Perm (Fin 6)) ^ n = 1 ↔ y ^ n = 1 := by
@@ -38,7 +31,7 @@ private theorem orderOf_ne_six (y : A6) : orderOf y ≠ 6 := by
   have h6 : y ^ 6 = 1 := by
     have := pow_orderOf_eq_one y
     rwa [h] at this
-  rcases perm_pow_six _ hy (coe_pow_eq_one.2 h6) with h2 | h3
+  rcases perm_six_pow_six _ hy (coe_pow_eq_one.2 h6) with h2 | h3
   · have hd := orderOf_dvd_of_pow_eq_one (coe_pow_eq_one.1 h2)
     rw [h] at hd
     norm_num at hd
@@ -91,7 +84,7 @@ theorem pow_three_eq_one_of_isPGroup {x : alternatingGroup (Fin 6)}
   obtain ⟨k, hk⟩ := hx ⟨x, Subgroup.mem_zpowers x⟩
   have hk' : x ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one hk')
-  have h360 : orderOf x ∣ 360 := card_A6 ▸ orderOf_dvd_natCard x
+  have h360 : orderOf x ∣ 360 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six ▸ orderOf_dvd_natCard x
   have hj2 : j ≤ 2 := by
     by_contra hc
     have h27 : 3 ^ 3 ∣ orderOf x := by
@@ -104,12 +97,12 @@ theorem pow_three_eq_one_of_isPGroup {x : alternatingGroup (Fin 6)}
       rw [hj]
       exact pow_dvd_pow 3 hj2
     simpa using orderOf_dvd_iff_pow_eq_one.1 h
-  exact coe_pow_eq_one.1 (perm_pow_nine _ (coe_pow_eq_one.2 h9))
+  exact coe_pow_eq_one.1 (perm_six_pow_nine _ (coe_pow_eq_one.2 h9))
 
 private theorem card_two_group {R : Subgroup A6} (hR : IsPGroup 2 R) (hR1 : R ≠ ⊥) :
     Nat.card R = 2 ∨ Nat.card R = 4 ∨ Nat.card R = 8 := by
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hR
-  have hdvd : Nat.card R ∣ 360 := card_A6 ▸ Subgroup.card_subgroup_dvd_card R
+  have hdvd : Nat.card R ∣ 360 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six ▸ Subgroup.card_subgroup_dvd_card R
   have hn3 : n ≤ 3 := by
     by_contra hc
     have h16 : 2 ^ 4 ∣ 360 := (pow_dvd_pow 2 (by omega)).trans (hn ▸ hdvd)
@@ -172,12 +165,12 @@ private theorem prime_dvd_card_sub_one {W : Subgroup A6} {g : A6}
     (hfix : ∀ a ∈ W, a ≠ 1 → g * a * g⁻¹ ≠ a) : p ∣ Nat.card W - 1 := by
   classical
   have : Fintype ↥((W : Set A6) \ {1}) := Fintype.ofFinite _
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1)
     (σ := conjNontriv W hg) (by rw [pow_one]; exact conjNontriv_pow W hg hgp)
-  have hsupp : (conjNontriv W hg).supportᶜ = ∅ := by
+  have hsupp : (conjNontriv W hg).supportFinsetᶜ = ∅ := by
     rw [Finset.eq_empty_iff_forall_notMem]
     intro a ha
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at ha
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at ha
     have h1 : g * (a : A6) * g⁻¹ = a := by
       rw [← conjNontriv_apply W hg a, ha]
     have ha' := (Set.mem_sdiff _).1 a.2
@@ -283,7 +276,7 @@ theorem eq_of_card_twelve {K K₀ W : Subgroup (alternatingGroup (Fin 6))} (hK�
         _ = w * g' := by rw [hgw]
     obtain ⟨k, hk⟩ := exists_pow_two_eq_one hW hwW
     exact not_commute_two_power (Or.inr hg5) hc hw1 hk
-  have hK360 : Nat.card K ∣ 360 := card_A6 ▸ Subgroup.card_subgroup_dvd_card K
+  have hK360 : Nat.card K ∣ 360 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six ▸ Subgroup.card_subgroup_dvd_card K
   have h12K : 12 ∣ Nat.card K := h12 ▸ Subgroup.card_dvd_of_le hK₀
   have hKlt : Nat.card K < 361 := Nat.lt_succ_of_le (Nat.le_of_dvd (by norm_num) hK360)
   have hK24 : Nat.card K = 12 ∨ Nat.card K = 24 := by

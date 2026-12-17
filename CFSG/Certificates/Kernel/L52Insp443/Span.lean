@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.L52Insp443.Act
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermKit
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -16,13 +17,13 @@ theorem listBeq_iff : ∀ (L M : List ℕ), listBeq L M = true ↔ L = M
   | _ :: _, [] => by simp [listBeq]
   | x :: L, y :: M => by
     change CFSG.KC.Ord.andB (Nat.beq x y) (listBeq L M) = true ↔ _
-    rw [andB_true, listBeq_iff L M, Nat.beq_eq, List.cons.injEq]
+    rw [LQT.P.andB_iff, listBeq_iff L M, Nat.beq_eq, List.cons.injEq]
 
 theorem nodupK_iff : ∀ L : List ℕ, nodupK L = true ↔ L.Nodup
   | [] => by simp [nodupK]
   | x :: L => by
     change CFSG.KC.Ord.andB (CFSG.KC.Ord.notB (memK x L)) (nodupK L) = true ↔ _
-    rw [andB_true, notB_true, nodupK_iff L, List.nodup_cons, ← memK_iff, Bool.not_eq_true]
+    rw [LQT.P.andB_iff, KS.SlpPc.slw_not, nodupK_iff L, List.nodup_cons, ← memK_iff, Bool.not_eq_true]
 
 theorem mapMulK_eq (b : ℕ) : ∀ S : List ℕ, mapMulK b S = S.map (mmulK b)
   | [] => rfl
@@ -99,7 +100,7 @@ theorem inSp_of_mem_spanK {n : ℕ} (hn : n < 2 ^ 32) (φ : Γ →* Equiv.Perm (
   unfold inSp spanTabs
   rw [List.any_eq_true]
   exact ⟨maskProd n Ts m, List.mem_map.mpr ⟨m, List.mem_range.mpr hm, rfl⟩,
-    (tblEq_iff_eq hr hT).mpr rfl⟩
+    (KS.Tbl.tblEq_iff_eq hr hT).mpr rfl⟩
 
 include hmul hinj in
 theorem mem_of_comm_card [Finite Γ] {bs S : List ℕ} (hf : ∀ b ∈ bs, κ (f b) = b)

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.U43Twin.Wit
 public import Certificates.Data.U43TwinCheck
 public import CFSG.Certificates.Kernel.U43Pk.CoverSound
 import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Certificates.Kernel.SporSch.LyLoop
 
 public section
 
@@ -17,7 +18,7 @@ theorem idK_dig : Dig IDK := by
   decide +kernel
 
 theorem powK_succ (P n : ℕ) : powK P (n + 1) = mulK P (powK P n) :=
-  strictN_eq (powK P n) fun a => mulK P a
+  QMdlK.strictN_q (powK P n) fun a => mulK P a
 
 theorem powK_dig {P : ℕ} (hP : Dig P) : ∀ n, Dig (powK P n)
   | 0 => idK_dig
@@ -44,11 +45,11 @@ theorem powRaw_dec {P : ℕ} (hP : Dig P) : ∀ n, powRaw (dec P) n = dec (powK 
 theorem conjBy_dec {C X : ℕ} (hC : Dig C) (hX : Dig X) :
     conjBy (dec C) (dec X) = dec (cbK C X) := by
   unfold conjBy cbK
-  rw [strictN_eq, conjT_dec hC, mulRaw_dec hC hX, mulRaw_dec (mulK_dig hC hX) (conjTK_dig C hC)]
+  rw [QMdlK.strictN_q, conjT_dec hC, mulRaw_dec hC hX, mulRaw_dec (mulK_dig hC hX) (conjTK_dig C hC)]
 
 theorem cbK_dig {C X : ℕ} (hC : Dig C) (hX : Dig X) : Dig (cbK C X) := by
   unfold cbK
-  rw [strictN_eq]
+  rw [QMdlK.strictN_q]
   exact mulK_dig (mulK_dig hC hX) (conjTK_dig C hC)
 
 theorem q8Elts_dec {P Q : ℕ} (hP : Dig P) (hQ : Dig Q) :
@@ -61,7 +62,7 @@ theorem q8Elts_dec {P Q : ℕ} (hP : Dig P) (hQ : Dig Q) :
 theorem evenC_dec {W : ℕ} (hW : W < 16 ^ 17) (hd : Dig W) : evenC (dec W) = evenK W := by
   unfold evenC evenK
   rw [powRaw_dec hd 2, powRaw_dec hd 4, isZ_dec (powK_lt W 2), isZ_dec hW, isZ_dec (powK_lt W 4),
-    strictB_eq, bIf_eq, band_eq, band_eq, notK_eq, notK_eq]
+    strictB_eq, ON.bIfE, KC.C690.gcBA, KC.C690.gcBA, notK_eq, notK_eq]
   by_cases h : (isZK (powK W 2) && !isZK W) = true
   · rw [ite_eq_left h, h, Bool.true_or]
   · rw [ite_eq_right h, Bool.not_eq_true] at *
@@ -72,7 +73,7 @@ theorem neqK_spec {A1 A2 B1 B2 W : ℕ} (hA1 : Dig A1) (hA2 : Dig A2) (hB1 : Dig
     eqZ (mulRaw (dec A1) (dec A2)) (mulRaw (dec B1) (dec B2)) = false := by
   rw [mulRaw_dec hA1 hA2, mulRaw_dec hB1 hB2, eqZ_dec (mulK_dig hA1 hA2) (mulK_dig hB1 hB2)]
   unfold neqK at h
-  obtain ⟨hlt, hc⟩ := bAnd_spec h
+  obtain ⟨hlt, hc⟩ := SporSch.Pf.band_t h
   have hW : W < 256 := Eq.mp Nat.blt_eq hlt
   simp only [strictB_eq, notK_eq, Bool.not_eq_true'] at hc
   have hp : Nat.div W 16 < 16 := by change W / 16 < 16; omega
@@ -124,13 +125,13 @@ theorem invK_spec {T F W : ℕ → ℕ} {Z i : ℕ} {cands : Array (Array ℕ)} 
       cands.toList.any fun e => rawValid e && eqZ (mulRaw e (dec (T i))) (mulRaw t0 e)) = true := by
   obtain ⟨hlt, hd, -⟩ := rawValidK_spec hT
   unfold invK at h
-  rw [strictB_eq, strictB_eq, bIf_eq, band_eq, notK_eq] at h
+  rw [strictB_eq, strictB_eq, ON.bIfE, KC.C690.gcBA, notK_eq] at h
   rw [mulRaw_dec hd hd, isZ_dec (mulK_lt _ _), isZ_dec hlt]
   by_cases hi : (isZK (mulK (T i) (T i)) && !isZK (T i)) = true
   · rw [ite_eq_left hi] at h
     rw [strictB_eq, strictB_eq] at h
-    obtain ⟨h1, h⟩ := bAnd_spec h
-    obtain ⟨h2, h3⟩ := bAnd_spec h
+    obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h
     have hw : W i < 35 := Eq.mp Nat.blt_eq h1
     have hed := (rawValidK_spec h2).2.1
     rw [Bool.or_eq_true, hc]
@@ -147,9 +148,9 @@ theorem sqK_spec {T SP R : ℕ → ℕ} {Z i : ℕ} (hd : Dig (T i)) (hZ : Dig Z
     ∃ k < 96, R k = i := by
   rw [mulRaw_dec hd hd, eqZ_dec (mulK_dig hd hd) hZ] at hs
   unfold sqK at h
-  rw [strictB_eq, bIf_eq, ite_eq_left hs, strictB_eq] at h
-  obtain ⟨h1, h⟩ := bAnd_spec h
-  obtain ⟨h2, h3⟩ := bAnd_spec h
+  rw [strictB_eq, ON.bIfE, ite_eq_left hs, strictB_eq] at h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h
   have e1 : 0 < SP i := Eq.mp Nat.blt_eq h1
   have e2 : SP i < 97 := Eq.mp Nat.blt_eq h2
   exact ⟨SP i - 1, by omega, Nat.eq_of_beq_eq_true h3⟩
@@ -159,11 +160,11 @@ theorem sqpK_spec {T R : ℕ → ℕ} {X : ℕ → ℕ → ℕ} {C Z k : ℕ} (h
       X 2 k = mulK Z (T (R k)) ∧ X 3 k = cbK C (T (R k)) := by
   unfold sqpK at h
   rw [strictB_eq] at h
-  obtain ⟨h1, h⟩ := bAnd_spec h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
   rw [strictB_eq] at h
-  obtain ⟨h2, h⟩ := bAnd_spec h
-  obtain ⟨h3, h⟩ := bAnd_spec h
-  obtain ⟨h4, h5⟩ := bAnd_spec h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h5⟩ := SporSch.Pf.band_t h
   have e2 := Nat.eq_of_beq_eq_true h2
   refine ⟨Eq.mp Nat.blt_eq h1, e2, ?_, Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5⟩
   rw [Nat.eq_of_beq_eq_true h3, powK_succ, e2]
@@ -186,17 +187,17 @@ theorem q8pK_spec {T R : ℕ → ℕ} {X EL : ℕ → ℕ → ℕ} {w k l C Z : 
   have di := (rawValidK_spec hi).2.1
   have dj := (rawValidK_spec hj).2.1
   unfold q8pK at h
-  rw [strictB_eq, strictB_eq, strictB_eq, bIf_eq] at h
+  rw [strictB_eq, strictB_eq, strictB_eq, ON.bIfE] at h
   simp only [Bool.or_eq_true]
   by_cases t0' : Nat.beq (fld(w, 0, 3)) 0 = true
   · rw [ite_eq_left t0', x2] at h
     have := neqK_spec dj di (mulK_dig hZd di) dj h
     rw [hZ, mulRaw_dec hZd di, this]
     simp
-  rw [ite_eq_right t0', bIf_eq] at h
+  rw [ite_eq_right t0', ON.bIfE] at h
   by_cases t1 : Nat.beq (fld(w, 0, 3)) 1 = true
   · rw [ite_eq_left t1, strictB_eq] at h
-    obtain ⟨h1, h2⟩ := bAnd_spec h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
     have hu := land_lt (a := Nat.shiftRight w 3) (m := 7)
     have hv := land_lt (a := Nat.shiftRight w 6) (m := 7)
     rcases land1 (Nat.shiftRight w 2) with hs | hs <;> rw [hs] at h1 h2
@@ -211,7 +212,7 @@ theorem q8pK_spec {T R : ℕ → ℕ} {X EL : ℕ → ℕ → ℕ} {w k l C Z : 
       rw [Bool.and_eq_true]
       exact ⟨memL_dec di d1 m1 h1, memL_dec dj d2 m2 h2⟩
   rw [ite_eq_right t1] at h
-  obtain ⟨-, h⟩ := bAnd_spec h
+  obtain ⟨-, h⟩ := SporSch.Pf.band_t h
   right
   refine List.any_eq_true.2 ⟨c, hc, ?_⟩
   rw [x0, x1] at h
@@ -245,14 +246,14 @@ theorem q8pK_spec {T R : ℕ → ℕ} {X EL : ℕ → ℕ → ℕ} {w k l C Z : 
       exact dj
   unfold vioK at h
   simp only [strictB_eq] at h
-  obtain ⟨n0, h⟩ := bAnd_spec h
-  obtain ⟨n1, h⟩ := bAnd_spec h
-  obtain ⟨n2, h⟩ := bAnd_spec h
-  obtain ⟨n3, h⟩ := bAnd_spec h
-  obtain ⟨n4, h⟩ := bAnd_spec h
-  obtain ⟨n5, h⟩ := bAnd_spec h
-  obtain ⟨n6, h⟩ := bAnd_spec h
-  obtain ⟨n7, hn⟩ := bAnd_spec h
+  obtain ⟨n0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨n1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨n2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨n3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨n4, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨n5, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨n6, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨n7, hn⟩ := SporSch.Pf.band_t h
   rw [hcC, q8Elts_dec di dj]
   apply violC_of_wit (y := dec Fa) (x := dec Eb)
   · rw [List.mem_map]
@@ -284,18 +285,18 @@ theorem permK_spec {T W : ℕ → ℕ} {EL : ℕ → ℕ → ℕ} {P1 Q1 i : ℕ
   have hH := conjTK_dig _ hd
   unfold permK at h
   rw [strictB_eq, strictB_eq, strictB_eq] at h
-  obtain ⟨h1, h⟩ := bAnd_spec h
-  obtain ⟨h2, h⟩ := bAnd_spec h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
   rw [strictB_eq] at h
-  obtain ⟨h3, h4⟩ := bAnd_spec h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
   have c1 : conjBy (dec (T i)) (dec P1) = dec (mulK (mulK (T i) P1) (conjTK (T i))) := by
     rw [conjBy_dec hd hP1]
     unfold cbK
-    rw [strictN_eq]
+    rw [QMdlK.strictN_q]
   have c2 : conjBy (dec (T i)) (dec Q1) = dec (mulK (mulK (T i) Q1) (conjTK (T i))) := by
     rw [conjBy_dec hd hQ1]
     unfold cbK
-    rw [strictN_eq]
+    rw [QMdlK.strictN_q]
   have d1 := mulK_dig (mulK_dig hd hP1) hH
   have d2 := mulK_dig (mulK_dig hd hQ1) hH
   have hu := land_lt (a := Nat.shiftRight (W i) 1) (m := 7)
@@ -316,13 +317,13 @@ theorem halfK_spec {P A B w : ℕ} {L : ℕ → ℕ} {Ls : List (Array ℕ)} (hP
     (hB : Dig B) (hL : ∀ v < 24, Dig (L v) ∧ dec (L v) ∈ Ls) (h : halfK P A B L w = true) :
     (!(commC (dec P) (dec A) && commC (dec P) (dec B)) || memL (dec P) Ls) = true := by
   unfold halfK at h
-  rw [strictB_eq, strictB_eq, bIf_eq] at h
+  rw [strictB_eq, strictB_eq, ON.bIfE] at h
   by_cases t0 : Nat.beq (fld(w, 0, 3)) 0 = true
   · rw [ite_eq_left t0] at h
-    obtain ⟨h1, h2⟩ := bAnd_spec h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
     obtain ⟨d, m⟩ := hL _ (Eq.mp Nat.blt_eq h1)
     rw [memL_dec hP d m h2, Bool.or_true]
-  rw [ite_eq_right t0, bIf_eq] at h
+  rw [ite_eq_right t0, ON.bIfE] at h
   by_cases t1 : Nat.beq (fld(w, 0, 3)) 1 = true
   · rw [ite_eq_left t1] at h
     rw [commC_false hP hA h]
@@ -338,18 +339,18 @@ theorem oddK_spec {T W G : ℕ → ℕ} {i : ℕ} {Gs : List (Array ℕ)} (hT : 
         (powRaw g 3))) = true := by
   obtain ⟨hlt, hd, -⟩ := rawValidK_spec hT
   unfold oddK at h
-  rw [strictB_eq, bIf_eq] at h
+  rw [strictB_eq, ON.bIfE] at h
   rw [isZ_dec hlt]
   by_cases z : isZK (T i) = true
   · rw [z]
     rfl
-  rw [ite_eq_right z, strictB_eq, bIf_eq] at h
+  rw [ite_eq_right z, strictB_eq, ON.bIfE] at h
   rw [Bool.not_eq_true] at z
   have e9 : powK (T i) 9 = mulK (T i) (powK (T i) 8) := powK_succ _ 8
   rw [z, Bool.false_or, powRaw_dec hd 9, e9, isZ_dec (mulK_lt _ _)]
   by_cases z9 : isZK (mulK (T i) (powK (T i) 8)) = true
   · rw [ite_eq_left z9, strictB_eq] at h
-    obtain ⟨h1, h⟩ := bAnd_spec h
+    obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
     rw [strictB_eq] at h
     obtain ⟨dg, mg⟩ := hG _ (Eq.mp Nat.blt_eq h1)
     rw [z9, Bool.not_true, Bool.false_or]

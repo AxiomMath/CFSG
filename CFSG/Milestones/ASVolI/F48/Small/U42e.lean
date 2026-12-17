@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.F48.Small.AutChart
 public import CFSG.Milestones.ASVolI.F48.Small.Rel
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -20,9 +21,9 @@ theorem burnsideF48s_small_U4_two_ext (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Gr
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hext := burnsideF48s_isLieExtGroup_E ChF.nativeChartCompatibility hyp
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨θ, hBθ, hor⟩ := burnsideF48s_autc_u42_chart hyp hGp
-  have hcardE : Nat.card E = 51840 := by rw [← Nat.card_congr θ.toEquiv]; exact card_A
+  have hcardE : Nat.card E = 51840 := by rw [← Nat.card_congr θ.toEquiv]; exact RankThree.GF2n.Parrott.card_QA45
   have hcGp : Nat.card ↥Gp = 25920 := by
     obtain ⟨e⟩ := nonempty_mulEquiv_Y (burnsideF48_lieModel_U4 hyp.model)
     rw [Nat.card_congr e.toEquiv]

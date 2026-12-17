@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5Inputs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -85,7 +86,7 @@ theorem card_le_two_mul_inf_pslRange {F : Type} [Field F] [Finite F] {p f : ℕ}
         rcases ha₀ y with h1 | h1 <;> rw [h1]
         · exact Finset.mem_insert_self _ _
         · exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-      exact (SmallLocal.card_le_of_forall_mem_finset _ hsub).trans Finset.card_le_two
+      exact (card_le_of_forall_mem_finset _ hsub).trans Finset.card_le_two
     refine (card_le_two_mul_ker φ hrange).trans (Nat.mul_le_mul_left 2 ?_)
     refine Nat.card_le_card_of_injective
       (fun x : φ.ker => (⟨((x : E) : PGammaL2 F), mem_inf.mpr ⟨(x : E).2, ?_⟩⟩ :

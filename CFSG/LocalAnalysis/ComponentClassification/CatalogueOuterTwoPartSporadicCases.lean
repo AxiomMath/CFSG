@@ -15,6 +15,7 @@ public import CFSG.Sporadic.Schreier.PairHePairs
 public import CFSG.Sporadic.Schreier.Fi24Schreier
 public import CFSG.Sporadic.SuzOddCore.Outer
 public import CFSG.Monster.B.Fischer.Fi22Model
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
@@ -34,7 +35,7 @@ theorem outerTwoPartBound_of_card_outer_le {T : Type} [Group T] {m k : ℕ} (hm 
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   refine ⟨h4.trans h1, lt_of_lt_of_le ?_ h1⟩
   by_cases h0 : Nat.card (Outer T) = 0
-  · rw [h0, Nat.factorization_zero, Finsupp.zero_apply, pow_zero]
+  · rw [h0, Nat.factorization_zero, zero_apply, pow_zero]
     exact lt_of_lt_of_le (by norm_num) h4
   · exact lt_of_le_of_lt ((Nat.ordProj_le 2 h0).trans hout) hk
 
@@ -92,16 +93,6 @@ theorem sporadicOuterTwoPart_He : SporadicOuterTwoPart .He :=
   outerTwoPartBound_of_card_outer_le (T := NativeSporadic.He) (m := 2) le_rfl
     (by rw [Sporadic.He.card_He]; norm_num)
     (by rw [Sporadic.He.card_He]; norm_num) Sporadic.Schreier.AT_He_Schreier.1 (by norm_num)
-
-theorem card_outer_fi22 : Nat.card (Outer NativeSporadic.Fi22) = 2 := by
-  obtain ⟨⟨e, -⟩, -⟩ := @CFSG.LocalAnalysis.ComponentInitial.outer_isomorphism
-    NativeSporadic.Fi22 Monster.B.Fischer.fi22P Units.instGroup _ Monster.B.Fischer.fi22PermEquiv
-  obtain ⟨f⟩ := Monster.B.Fischer.CTUC_Fi22_full_automorphism_permutation_model.2.2.2.2.2.2.2
-  rw [Nat.card_congr e.toEquiv]
-  change Nat.card (MulAut Monster.B.Fischer.fi22P ⧸
-    (MulAut.conj : Monster.B.Fischer.fi22P →* MulAut Monster.B.Fischer.fi22P).range) = 2
-  rw [Nat.card_congr f.toEquiv]
-  simp
 
 theorem sporadicOuterTwoPart_Fi22 : SporadicOuterTwoPart .Fi22 :=
   outerTwoPartBound_of_card_outer_le (T := NativeSporadic.Fi22) (m := 2) le_rfl

@@ -64,14 +64,6 @@ section Simple
 
 variable {X : Type*} [Group X]
 
-theorem isSimpleGroup_of_isComponentOf {K : Subgroup X} (hK : IsComponentOf K ⊤)
-    (hZ : center K = ⊥) : IsSimpleGroup K := by
-  have h1 : IsSimpleGroup (K ⧸ center K) := hK.2.2.2
-  have e : (K ⧸ center K) ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have := h1
-  exact MulEquiv.isSimpleGroup e.symm
-
 theorem exists_noncomm_of_isComponentOf {K : Subgroup X} (hK : IsComponentOf K ⊤) :
     ∃ a b : K, a * b ≠ b * a := by
   obtain ⟨a, b, hab⟩ :=
@@ -105,7 +97,7 @@ theorem bal3NoPermute_of_schreier
     push Not at hall
     exact hnorm' (hred.le_normalizer_of_forall hQ hall hK)
   obtain ⟨K₁, hK₁, hDK₁⟩ := hexK
-  obtain ⟨d, hdD, hdN⟩ := IsConcreteLE.not_le_iff_exists.1 hDK₁
+  obtain ⟨d, hdD, hdN⟩ := not_le_iff_exists_mem_notMem.1 hDK₁
   have hd3 : d ^ 3 = 1 := hred.elem.2 d hdD
   obtain ⟨K₂, K₃, hK₂eq, hK₃eq, hK₂, hK₃, h12, h13, h23, hc₃, hall⟩ :=
     orbit_three hd3 hK₁ hdN hred.card_components_le
@@ -198,7 +190,7 @@ theorem bal3NoPermute_of_schreier
     (hcm hK₃ hK₁ h13.symm) (hcm hK₃ hK₂ h23.symm) hZ₁
   have hd₀p : IsPGroup 3 (zpowers d₀) :=
     (elementary_isPGroup 3 D hconf.elem).to_le (zpowers_le.2 hd₀D)
-  have : IsSimpleGroup K₁ := isSimpleGroup_of_isComponentOf hK₁ hZ₁
+  have : IsSimpleGroup K₁ := AGLEmbedding.isSimpleGroup_of_center_eq_bot hK₁ hZ₁
   have hpK : 3 ∣ Nat.card K₁ :=
     (prime_dvd_card_center_quotient_of_isComponentOf hp3 hred.core hK₁).trans
       (Subgroup.card_quotient_dvd_card (center K₁))

@@ -15,12 +15,6 @@ open scoped commutatorElement Matrix
 variable {G : Type} [Group G] [Finite G]
   {M Q Z B : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G}
 
-private theorem charP_two_of_card_two_pow {K : Type} [Field K] [Finite K] {k : ℕ}
-    (h : Nat.card K = 2 ^ k) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact _root_.charP_of_card_eq_prime_pow (f := k) (by rw [← Nat.card_eq_fintype_card, h])
-
 private theorem scalar_eq_one_of_sq_eq_one {K : Type} [Field K] [CharP K 2] {n : ℕ}
     (hn : 0 < n) {r : K} (hr : Matrix.scalar (Fin n) r * Matrix.scalar (Fin n) r = 1) :
     Matrix.scalar (Fin n) r = 1 := by
@@ -46,7 +40,7 @@ theorem LinSetup.Lgen_eq_of_le_V₁ (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n 
     have h2 := (Subgroup.mem_normalizer_iff.mp (Lgen_normalizes M (LB M Q B) hm) _).mp h1
     rwa [show m * (m⁻¹ * x * m) * m⁻¹ = x by group] at h2
   have hQL : Q ≤ Lgen M (LB M Q A) :=
-    (le_sup_left : Q ≤ LB M Q A).trans (le_Lgen_self M (LB M Q A))
+    (le_sup_left : Q ≤ LB M Q A).trans (le_Lgen_aux M (LB M Q A))
   have hnorm : ∀ s ∈ Lgen M (LB M Q B), ∀ x ∈ Lgen M (LB M Q A),
       s * x * s⁻¹ ∈ Lgen M (LB M Q A) := fun s hs x hx =>
     (Subgroup.mem_normalizer_iff.mp (Lgen_normalizes M (LB M Q A) (hLM hs)) x).mp hx
@@ -66,14 +60,14 @@ theorem LinSetup.Lgen_eq_of_le_V₁ (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n 
     have hQpos : 0 < Nat.card Q := Nat.card_pos
     linarith
   have htL : t ∈ Lgen M (LB M Q B) := hLA ht
-  have ht' : t ∈ Lgen M (LB M Q A) := le_Lgen_self M (LB M Q A) ht
+  have ht' : t ∈ Lgen M (LB M Q A) := le_Lgen_aux M (LB M Q A) ht
   have htt : t * t ∈ Q := by
     have h2 := hA.sq_mem_Q_of_mem_LB ht
     rwa [pow_two] at h2
   obtain ⟨K, hK, hfin, hcard, φ, hrange, hker, -, -, -, -, -, -, -, -, -, -⟩ := hS
   have : CharP K 2 := by
     obtain ⟨m, -, hZ2, -⟩ := hc.hyp.cp
-    exact charP_two_of_card_two_pow (hcard.trans hZ2)
+    exact HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hcard.trans hZ2)
   have hsurj : ∀ g : GL (Fin n) K, g ∈ φ.range →
       ∃ a : Matrix.SpecialLinearGroup (Fin n) K, Matrix.SpecialLinearGroup.toGL a = g := by
     intro g hg

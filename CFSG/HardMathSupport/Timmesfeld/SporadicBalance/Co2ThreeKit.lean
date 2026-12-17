@@ -4,6 +4,7 @@ public import Certificates.Data.CFSGNative.Co3Schreier.Basic
 public import CFSG.Certificates.NativeSchreierEnum
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
 public import CFSG.RankThree.Native.PrimeLines
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -60,7 +61,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_card_lt_three_mul {G : Type*} [Group G] [Finit
       calc w = t⁻¹ * (t * w * t⁻¹) * t := by group
         _ = 1 := by rw [h']; group
     have hne' : (⟨w, hw⟩ : ↥N) ≠ 1 := fun h => hw1 (congrArg Subtype.val h)
-    have heq := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.eq_of_ne_one_of_card_le_two hN2
+    have heq := eq_of_ne_one_of_card_le_two hN2
       hne hne'
     have heq' : t * w * t⁻¹ = w := congrArg Subtype.val heq
     calc t * w = t * w * t⁻¹ * t := by group
@@ -78,13 +79,6 @@ theorem gLAPPrimeCoreOf_eq_bot_of_card_lt_three_mul {G : Type*} [Group G] [Finit
   exact hw1 (congrArg Subtype.val h1)
 
 variable {n : ℕ}
-
-theorem anyLt_true {n : ℕ} {p : ℕ → Bool} (h : CFSG.Sporadic.Schreier.Co3.Native.anyLt n p = true) :
-    ∃ i < n, p i = true := by
-  unfold CFSG.Sporadic.Schreier.Co3.Native.anyLt at h
-  rw [Nat.any_eq_finRange_any, List.any_eq_true] at h
-  obtain ⟨⟨i, hi⟩, -, h⟩ := h
-  exact ⟨i, hi, h⟩
 
 theorem card_le_length_of_rep {X : Subgroup (Equiv.Perm (Fin n))} {ls : List (Array ℕ)}
     (h : ∀ c ∈ X, ∃ e ∈ ls, Rep n e c) : Nat.card X ≤ ls.length := by

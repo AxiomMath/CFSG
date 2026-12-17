@@ -119,7 +119,7 @@ theorem Hyp.thm51
     · exact hd.A_facts.2.2.1
     · exact hd.B_facts.2.2.1
   have htD : d.t ∈ D := by
-    rcases hD with rfl | rfl <;> exact mem_sup_right (mem_zpowers _)
+    rcases hD with rfl | rfl <;> exact Subgroup.mem_sup_right (mem_zpowers _)
   refine ⟨?_, h3, h2⟩
   ext s
   constructor

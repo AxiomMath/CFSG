@@ -1,16 +1,13 @@
 module
 
 public import Certificates.Data.Kernel.GH74Tab.Defs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
 namespace CFSG.KC.GH74Tab
 
 open CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model
-
-theorem vget_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) : (Vector.ofFn f).get i = f i := by
-  simp [Vector.get]
-  rfl
 
 variable {n : ℕ} [NeZero n]
 

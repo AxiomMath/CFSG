@@ -25,14 +25,14 @@ private theorem CFSG.section12_card_ambientDerived_eq_derived_local (H : Subgrou
   exact (Nat.card_congr e.toEquiv).symm
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_prime_mem_derivedSubgroup_of_mem_ambientDerived_local
+public theorem CFSG.section12_prime_mem_derivedSubgroup_of_mem_ambientDerived_local
     {H : Subgroup G} {p : Nat.Primes}
     (hp : p ∈ subgroupPrimeSet (ambientDerivedSubgroup H)) :
     p ∈ subgroupPrimeSet (derivedSubgroup H) := by
   simpa [subgroupPrimeSet, section12_card_ambientDerived_eq_derived_local (G := G) H] using hp
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_derived_card_conjBy_local
+public theorem CFSG.section12_derived_card_conjBy_local
     (H : Subgroup G) (g : G) :
     Nat.card (derivedSubgroup (H.conjBy g)) = Nat.card (derivedSubgroup H) := by
   let e : H ≃* H.conjBy g := (MulAut.conj g).subgroupMap H
@@ -70,14 +70,14 @@ private theorem CFSG.section12_tau1_not_mem_ambientDerived_of_le
   intro hpUder
   have hpMambient : p ∈ subgroupPrimeSet (ambientDerivedSubgroup M) :=
     section8_subgroupPrimeSet_mono
-      (section12_ambientDerivedSubgroup_mono (G := G) hUM) hpUder
+      (CFSG.section10_ambientDerivedSubgroup_le_of_le (G := G) hUM) hpUder
   have hpMder : p ∈ subgroupPrimeSet (derivedSubgroup M) :=
     section12_prime_mem_derivedSubgroup_of_mem_ambientDerived_local
       (G := G) (H := M) hpMambient
   exact hpτ1.2.1 hpMder
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_derived_le_sup_commutator_local
+public theorem CFSG.section12_derived_le_sup_commutator_local
     {K U : Subgroup G} [K.Normal] (hKU : K ⊔ U = ⊤) :
     derivedSubgroup G ≤ K ⊔ ⁅U, U⁆ := by
   change ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ ≤ K ⊔ ⁅U, U⁆
@@ -124,49 +124,6 @@ private theorem CFSG.section12_derived_le_sup_commutator_local
     simp [mul_assoc]
   rw [hrepr]
   exact (K ⊔ ⁅U, U⁆).mul_mem (Subgroup.mem_sup_left hk₀K) (Subgroup.mem_sup_right hcUU)
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_isPiSubgroup_sup_of_normal_right_local
-    {π : Set Nat.Primes} {H K : Subgroup G}
-    (hH : IsPiSubgroup (G := G) π H) (hK : IsPiSubgroup (G := G) π K)
-    [K.Normal] :
-    IsPiSubgroup (G := G) π (H ⊔ K) := by
-  intro p hpSup
-  have hmul : (↑(H ⊔ K) : Set G) = (H : Set G) * (K : Set G) := by
-    simpa using (Subgroup.mul_normal H K)
-  have hcard_sup_set :
-      Nat.card (↑(H ⊔ K) : Set G) =
-        Nat.card ((H : Set G) * (K : Set G) : Set G) :=
-    Nat.card_congr (Set.equivOfEq hmul)
-  have hcard_sup :
-      Nat.card (↥(H ⊔ K)) = Nat.card ((H : Set G) * (K : Set G) : Set G) := by
-    simpa using hcard_sup_set
-  have hcard_mul :
-      Nat.card ((H : Set G) * (K : Set G) : Set G) =
-        Nat.card K * Nat.card ((H : Set G).image (↑) : Set (G ⧸ K)) := by
-    simpa using
-      (Subgroup.card_mul_eq_card_subgroup_mul_card_quotient (s := K) (t := (H : Set G)))
-  have hset_image :
-      ((H : Set G).image (↑) : Set (G ⧸ K)) =
-        (H.map (QuotientGroup.mk' K) : Set (G ⧸ K)) := by
-    simp [Subgroup.coe_map]
-  have hcard_image_set :
-      Nat.card ((H : Set G).image (↑) : Set (G ⧸ K)) =
-        Nat.card (H.map (QuotientGroup.mk' K) : Set (G ⧸ K)) :=
-    Nat.card_congr (Set.equivOfEq hset_image)
-  have hcard_image_subgroup :
-      Nat.card ((H : Set G).image (↑) : Set (G ⧸ K)) =
-        Nat.card (H.map (QuotientGroup.mk' K)) := by
-    exact hcard_image_set
-  have hp_mul :
-      p.val ∣ Nat.card K * Nat.card ((H : Set G).image (↑) : Set (G ⧸ K)) := by
-    rw [← hcard_mul, ← hcard_sup]
-    exact hpSup
-  rcases p.2.dvd_mul.mp hp_mul with hpK | hpImg
-  · exact hK p hpK
-  · have hpMap : p.val ∣ Nat.card (H.map (QuotientGroup.mk' K)) := by
-      rwa [hcard_image_subgroup] at hpImg
-    exact hH p (hpMap.trans (Subgroup.card_map_dvd (H := H) (QuotientGroup.mk' K)))
 
 omit [IsMinCE G] in
 private theorem CFSG.section12_not_mem_ambientDerived_of_product_pprime
@@ -223,7 +180,7 @@ private theorem CFSG.section12_not_mem_ambientDerived_of_product_pprime
     exact hpUder (by simpa [hmap_eq] using hpCommMap)
   have hsupπ :
       IsPiSubgroup (G := H) ({p}ᶜ : Set Nat.Primes) (⁅Usub, Usub⁆ ⊔ Ksub) :=
-    section12_isPiSubgroup_sup_of_normal_right_local hcommπ hKπ
+    IsPiSubgroup.sup_of_normal_right hcommπ hKπ
   have hpSup' : p ∈ subgroupPrimeSet (⁅Usub, Usub⁆ ⊔ Ksub) := by
     simpa [sup_comm] using hpSup
   exact (by simpa using hsupπ p hpSup')
@@ -247,7 +204,7 @@ private theorem CFSG.section12_corollary_12_16_derived_exclusion_of_le_msigma
     ⟨q, X, hXleY, hXne, hXq, hNormY_le_NormX⟩
   have : Fact q.val.Prime := ⟨q.property⟩
   have hXσ : X ≤ section10Msigma M := hXleY.trans hYleσ
-  have hX_le_M : X ≤ M := hXσ.trans (section12_Msigma_le M)
+  have hX_le_M : X ≤ M := hXσ.trans (CFSG.section11_msigma_le M)
   have hqY : q ∈ subgroupPrimeSet Y := by
     have hXnontrivial : Nontrivial X := (Subgroup.nontrivial_iff_ne_bot X).2 hXne
     exact
@@ -367,7 +324,7 @@ private theorem CFSG.section12_corollary_12_16_derived_exclusion_of_le_msigma
           have hcard :
               Nat.card ((section10Msigma Mstar).subgroupOf Mstar) =
                 Nat.card (section10Msigma Mstar) :=
-            section12_card_subgroupOf_eq (section12_Msigma_le Mstar)
+            section12_card_subgroupOf_eq (CFSG.section11_msigma_le Mstar)
           exact hpσstar
             (hσHall.p_in_pi_of_p_dvd_card p
               (by simpa [subgroupPrimeSet, hcard] using hpK))
@@ -378,15 +335,15 @@ private theorem CFSG.section12_corollary_12_16_derived_exclusion_of_le_msigma
           exact
             section12_local_sup_eq_top_of_sup_eq
               (G := G) (H := Mstar) (A := section10Msigma Mstar) (B := U)
-              (section12_Msigma_le Mstar) hU_le_Mstar hsup
+              (CFSG.section11_msigma_le Mstar) hU_le_Mstar hsup
         exact
           section12_not_mem_ambientDerived_of_product_pprime
             (G := G) (H := Mstar) (K := section10Msigma Mstar) (U := U)
-            (section12_Msigma_le Mstar) hU_le_Mstar hKU hpK hpUder
+            (CFSG.section11_msigma_le Mstar) hU_le_Mstar hKU hpK hpUder
     intro hpNder
     exact hpMstar_der
       (section8_subgroupPrimeSet_mono
-        (section12_ambientDerivedSubgroup_mono (G := G) hN_le_Mstar) hpNder)
+        (CFSG.section10_ambientDerivedSubgroup_le_of_le (G := G) hN_le_Mstar) hpNder)
 
 private theorem CFSG.section12_corollary_12_16_derived_exclusion
     {M E E₁₂ E₁ E₂ E₃ Y H : Subgroup G} {p : Nat.Primes}
@@ -411,10 +368,10 @@ private theorem CFSG.section12_corollary_12_16_derived_exclusion
   have hYgσ : IsPiSubgroup (G := G) (section10SigmaPrimes M) Yg := by
     intro r hrYg
     have hrY : r ∈ subgroupPrimeSet Y := by
-      simpa [Yg, subgroupPrimeSet, section12_card_conjBy_local (G := G) Y g] using hrYg
+      simpa [Yg, subgroupPrimeSet, CFSG.section10_conjBy_card (G := G) Y g] using hrYg
     exact hYσ r hrY
   have hHg_cont : Hg ∈ section9MaximalSubgroupsContaining Yg := by
-    refine ⟨section12_maximal_conjBy_local (G := G) hH.1 g, ?_⟩
+    refine ⟨CFSG.section10_maximal_conjBy (G := G) hH.1 g, ?_⟩
     change Y.map ((MulAut.conj g).toMonoidHom) ≤
       H.map ((MulAut.conj g).toMonoidHom)
     exact Subgroup.map_mono hH.2
@@ -462,3 +419,54 @@ public theorem CFSG.corollary_12_16_b
       hM hE hYne hYσ hpE hpβ hH hpτ1⟩
 
 end Section12
+
+section
+open CFSG
+open scoped Pointwise
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [Finite G] [IsMinCE G] in
+public theorem CFSG.section12_isPiSubgroup_sup_of_le_normalizer_alpha_local
+    {π : Set Nat.Primes} {H K : Subgroup G}
+    (hHπ : IsPiSubgroup (G := G) π H) (hKπ : IsPiSubgroup (G := G) π K)
+    (hHnormK : H ≤ Subgroup.normalizer (K : Set G)) :
+    IsPiSubgroup (G := G) π (H ⊔ K) := by
+  classical
+  let S : Subgroup G := H ⊔ K
+  let Hs : Subgroup S := H.subgroupOf S
+  let Ks : Subgroup S := K.subgroupOf S
+  have hHsπ : IsPiSubgroup (G := S) π Hs := by
+    intro q hq
+    have hcard : Nat.card Hs = Nat.card H := by
+      exact Nat.card_congr
+        (Subgroup.subgroupOfEquivOfLe (H := H) (K := S)
+          (by simp [S])).toEquiv
+    exact hHπ q (by simpa [hcard] using hq)
+  have hKsπ : IsPiSubgroup (G := S) π Ks := by
+    intro q hq
+    have hcard : Nat.card Ks = Nat.card K := by
+      exact Nat.card_congr
+        (Subgroup.subgroupOfEquivOfLe (H := K) (K := S)
+          (by simp [S])).toEquiv
+    exact hKπ q (by simpa [hcard] using hq)
+  let _ : Ks.Normal := by
+    simpa [S, Ks] using
+      (Subgroup.normal_subgroupOf_sup_of_le_normalizer
+        (H := H) (N := K) hHnormK)
+  have hHsKs_top : Hs ⊔ Ks = ⊤ := by
+    calc
+      Hs ⊔ Ks = S.subgroupOf S := by
+        symm
+        exact Subgroup.subgroupOf_sup
+          (A := H) (A' := K) (B := S)
+          (by simp [S])
+          (by simp [S])
+      _ = ⊤ := by simp
+  have htopπ : IsPiSubgroup (G := S) π (⊤ : Subgroup S) := by
+    rw [← hHsKs_top]
+    exact IsPiSubgroup.sup_of_normal_right
+      (G := S) (π := π) (H := Hs) (K := Ks) hHsπ hKsπ
+  intro q hq
+  exact htopπ q (by simpa using hq)
+
+end

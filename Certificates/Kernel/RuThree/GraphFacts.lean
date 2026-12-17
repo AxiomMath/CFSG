@@ -182,7 +182,7 @@ theorem ker_at {j : Nat} (hj : j < 2160) :
         (compA 4060 ruThreeLines[0]! ruThreeLines[0]!)) = true := by
   have hk := Orb.allN_iff.1 kKerT j hj
   unfold kerAtT at hk
-  rw [strictB_tab] at hk
+  rw [CFSG.KS.PF.strictB_eqP] at hk
   unfold kerAt at hk
   have hrM := rep_treeArr ctree (fun k hk => mRep hk) j hj
   have hfM := mt_repF j hj

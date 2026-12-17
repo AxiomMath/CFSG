@@ -14,6 +14,7 @@ public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -33,10 +34,6 @@ theorem exists_monoidHom_units_of_mem_Irr {β : Q → ℂ} (hβ : β ∈ Irr Q) 
   let _ : CommGroup Q := IsMulCommutative.instCommGroup
   obtain ⟨ψ, hψ⟩ := exists_linearCharFun_eq_of_mem_Irr (A := Q) hβ
   exact ⟨ψ, fun q => (linearCharFun_apply ψ q).symm.trans (congrFun hψ q)⟩
-
-theorem Irr.apply_one_eq_one_of_isMulCommutative {β : Q → ℂ} (hβ : β ∈ Irr Q) : β 1 = 1 := by
-  let _ : CommGroup Q := IsMulCommutative.instCommGroup
-  exact Irr.apply_one_eq_one (A := Q) hβ
 
 theorem card_irrFinset_of_isMulCommutative [Finite Q] : (irrFinset Q).card = Nat.card Q := by
   let _ : CommGroup Q := IsMulCommutative.instCommGroup

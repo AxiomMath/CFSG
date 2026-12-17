@@ -16,12 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.DoubleA3
 
 namespace StdCfg
 
-private theorem cert14951_swap_zero_one_mem_Eset : Equiv.swap (0 : Fin 5) 1 ∈ Eset := by
-  decide +kernel
-
-private theorem cert14951_swap_two_three_mem_Eset : Equiv.swap (2 : Fin 5) 3 ∈ Eset := by
-  decide +kernel
-
 end StdCfg
 
 end CFSG.QuasithinUnique.A5

@@ -5,6 +5,14 @@ public import CFSG.GH74.GLS.C3.Layer1.BkA5Facts
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L2Act
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,31 +22,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.Th2 CFSG.GH74.
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem factorization_sixty : (60 : ℕ).factorization 2 = 2 := by
-  have h : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
-theorem factorization_two_card_of_equiv_A5 [Finite G] {K : Subgroup G}
-    (e : kBar K ≃* alternatingGroup (Fin 5)) : (Nat.card ↥K).factorization 2 = 2 := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥K)
-  have h2 : Nat.card (kBar K) = 60 := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  have hodd : Odd (Nat.card (pPrimeCore 2 ↥K)) :=
-    Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
-  have hne : Nat.card (pPrimeCore 2 ↥K) ≠ 0 := Nat.card_pos.ne'
-  have h3 : Nat.card ↥K = 60 * Nat.card (pPrimeCore 2 ↥K) := by
-    rw [h1]
-    show Nat.card (kBar K) * _ = _
-    rw [h2]
-  rw [h3, Nat.factorization_mul (by norm_num) hne, Finsupp.add_apply, factorization_sixty,
-    Setup91.factorization_two_of_odd hodd]
-
-theorem alt5_no_order_four : ∀ g : alternatingGroup (Fin 5), g ^ 4 = 1 → g * g = 1 := by
-  decide +kernel
 
 theorem centerlessBar_of_A5 {K : Subgroup G} (h : Nonempty (kBar K ≃* alternatingGroup (Fin 5))) :
     CenterlessBar K := by
@@ -70,13 +53,13 @@ theorem inf_embeds_alt5 [Finite G] {T K : Subgroup G} (hT2 : IsPGroup 2 ↥T)
     have h2 : Subgroup.inclusion (inf_le_right : T ⊓ K ≤ K) p ∈ pPrimeCore 2 ↥K :=
       (QuotientGroup.eq_one_iff _).1 h1
     have h3 : ((p : G)) ∈ T ⊓ pPrimeCoreOf 2 K :=
-      ⟨p.2.1, Setup91.mem_pPrimeCoreOf_iff.2 ⟨p.2.2, h2⟩⟩
+      ⟨p.2.1, Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨p.2.2, h2⟩⟩
     rw [Setup91.inf_pPrimeCoreOf_eq_bot K hT2, Subgroup.mem_bot] at h3
     exact Subgroup.mem_bot.2 (Subtype.ext h3)
   refine ⟨e5.toMonoidHom.comp ((QuotientGroup.mk' (pPrimeCore 2 ↥K)).comp
     (Subgroup.inclusion (inf_le_right : T ⊓ K ≤ K))), hinj, ?_, fun p => rfl⟩
   have hPcard : Nat.card ↥(T ⊓ K) = 4 := by
-    rw [hP.card_eq, factorization_two_card_of_equiv_A5 e5]
+    rw [hP.card_eq, Aux113E.factorization_two_card_of_equiv_A5 e5]
     norm_num
   rw [← hPcard]
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
@@ -90,19 +73,19 @@ theorem aconfigW_five_P [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
   have hP := aconfigW_inf_sylow h
   obtain ⟨ι, hι, hcard, -⟩ := inf_embeds_alt5 hT2 hP e5
   have hPcard : Nat.card ↥(T ⊓ K) = 4 := by
-    rw [hP.card_eq, factorization_two_card_of_equiv_A5 e5]
+    rw [hP.card_eq, Aux113E.factorization_two_card_of_equiv_A5 e5]
     norm_num
   refine ⟨hPcard, ?_⟩
   have hPcomm : IsMulCommutative ↥(T ⊓ K) :=
     IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by rw [hPcard]; norm_num)
-  refine isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
   · exact congrArg Subtype.val (hPcomm.is_comm.comm (⟨u, hu⟩ : ↥(T ⊓ K)) ⟨v, hv⟩)
   · set p : ↥(T ⊓ K) := ⟨u, hu⟩
     have h4 : p ^ 4 = 1 := by
       have := pow_card_eq_one' (G := ↥(T ⊓ K)) (x := p)
       rwa [hPcard] at this
     have h5 : ι p ^ 4 = 1 := by rw [← map_pow, h4, map_one]
-    have h6 := alt5_no_order_four _ h5
+    have h6 := OddStandard.Seitz77.A5SylowAux.mul_self_eq_one_of_pow_four _ h5
     have h7 : p * p = 1 := hι (by rw [map_mul, h6, map_one])
     exact congrArg Subtype.val h7
 
@@ -114,7 +97,7 @@ theorem aconfigW_Q_norm [Finite G] {n : ℕ} {x : G} {K T Q S : Subgroup G} {a :
     (h : IsAConfigW n x K T Q S a) : ∀ t ∈ T, ∀ q ∈ Q, t * q * t⁻¹ ∈ Q := by
   intro t ht q hq
   have hCnorm : centralizer ({x} : Set G) ≤ normalizer (K : Set G) := fun c hc =>
-    mem_normalizer_of_two_sided (fun w hw => h.normalInC c hc w hw) (fun w hw => by
+    mem_normalizer_of_conj' (fun w hw => h.normalInC c hc w hw) (fun w hw => by
       simpa using h.normalInC c⁻¹ ((centralizer ({x} : Set G)).inv_mem hc) w hw)
   have hNxK : t ∈ NxK x K := ⟨h.T_le_C ht, hCnorm (h.T_le_C ht)⟩
   have hQ := h.hQ
@@ -124,7 +107,7 @@ theorem aconfigW_Q_norm [Finite G] {n : ℕ} {x : G} {K T Q S : Subgroup G} {a :
 
 theorem aconfigW_five_commDisj [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
     (h : IsAConfigW 5 x K T Q S a) : CommDisj (T ⊓ K) Q := by
-  have hCD := commDisj_inf_CxK (x := x) h.sylowT.isPGroup (centerlessBar_of_A5 h.kbar)
+  have hCD := L627.commDisj_inf (t := x) h.sylowT.isPGroup (centerlessBar_of_A5 h.kbar)
   rw [← h.hQ] at hCD
   exact hCD
 
@@ -134,13 +117,13 @@ theorem aconfigW_five_R [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
   obtain ⟨hPcard, hPel⟩ := aconfigW_five_P h
   have hCD := aconfigW_five_commDisj h
   exact ⟨isElementaryAbelian_sup_of_commute hPel h.elemQ hCD.comm, by
-    rw [card_sup_of_commute_of_disjoint hCD.comm hCD.inf, hPcard, h.card_Q]⟩
+    rw [card_sup_of_commute_of_inf hCD.comm hCD.inf, hPcard, h.card_Q]⟩
 
 theorem aconfigW_five_R_norm [Finite G] {n : ℕ} {x : G} {K T Q S : Subgroup G} {a : G}
     (h : IsAConfigW n x K T Q S a) (hCD : CommDisj (T ⊓ K) Q) :
     ∀ t ∈ T, ∀ r ∈ (T ⊓ K) ⊔ Q, t * r * t⁻¹ ∈ (T ⊓ K) ⊔ Q := by
   intro t ht r hr
-  obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hCD.comm hr
+  obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm hr
   have e : t * (p * q) * t⁻¹ = (t * p * t⁻¹) * (t * q * t⁻¹) := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (aconfigW_P_norm h t ht p hp))
@@ -167,12 +150,12 @@ theorem aconfigW_five_y [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
     rw [hTeq] at ht
     have hnorm : zpowers y ≤ normalizer (((T ⊓ K) ⊔ Q : Subgroup G) : Set G) := by
       rw [zpowers_le]
-      refine mem_normalizer_of_two_sided (fun w hw => hRnorm y hyT w hw) (fun w hw => ?_)
+      refine mem_normalizer_of_conj' (fun w hw => hRnorm y hyT w hw) (fun w hw => ?_)
       have := hRnorm y⁻¹ (T.inv_mem hyT) w hw
       simpa using this
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm] at ht
     obtain ⟨r, hr, u, hu, rfl⟩ := ht
-    rcases mem_zpowers_of_sq hyy hu with rfl | rfl
+    rcases zpowers_cases hyy hu with rfl | rfl
     · left
       simpa using hr
     · right
@@ -258,7 +241,7 @@ theorem aconfigW_five_card_centralizer_R [Finite G] {x : G} {K T Q S : Subgroup 
   have hle : ((T ⊓ K) ⊔ Q) ⊓ centralizer ({y} : Set G) ≤
       ((T ⊓ K) ⊓ centralizer ({y} : Set G)) ⊔ (Q ⊓ centralizer ({y} : Set G)) := by
     rintro r ⟨hrR, hrC⟩
-    obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hCD.comm hrR
+    obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm hrR
     have h1 : y * p * y⁻¹ * (y * q * y⁻¹) = p * q := by
       have := mem_centralizer_singleton_iff.1 hrC
       calc y * p * y⁻¹ * (y * q * y⁻¹) = y * (p * q) * y⁻¹ := by group
@@ -278,37 +261,10 @@ theorem aconfigW_five_card_centralizer_R [Finite G] {x : G} {K T Q S : Subgroup 
       ≤ Nat.card ↥(((T ⊓ K) ⊓ centralizer ({y} : Set G)) ⊔ (Q ⊓ centralizer ({y} : Set G))) :=
         Subgroup.card_le_of_le hle
     _ ≤ Nat.card ↥((T ⊓ K) ⊓ centralizer ({y} : Set G)) *
-          Nat.card ↥(Q ⊓ centralizer ({y} : Set G)) := card_sup_le_of_commute hcomm
+          Nat.card ↥(Q ⊓ centralizer ({y} : Set G)) := OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm hcomm
     _ ≤ 2 * 2 := Nat.mul_le_mul (card_inf_centralizer_le_two hPcard hyP)
           (card_inf_centralizer_le_two h.card_Q hyQ)
     _ = 4 := by norm_num
-
-theorem eq_one_or_eq_of_card_le_two [Finite G] {C : Subgroup G} (hC : Nat.card ↥C ≤ 2) {x c : G}
-    (hx : x ∈ C) (hx1 : x ≠ 1) (hc : c ∈ C) : c = 1 ∨ c = x := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hc1, hcx⟩ := hcon
-  have hsub : (({1, x, c} : Finset G) : Set G) ⊆ (C : Set G) := by
-    intro y hy
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hy
-    rcases hy with rfl | rfl | rfl
-    · exact one_mem _
-    · exact hx
-    · exact hc
-  have hcard3 : ({1, x, c} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simp only [Finset.mem_singleton]
-      exact fun h0 => hcx h0.symm
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h0 => hx1 h0.symm, fun h0 => hc1 h0.symm⟩
-  have h3 : 3 ≤ Nat.card ↥C := by
-    calc 3 = ({1, x, c} : Finset G).card := hcard3.symm
-      _ = (({1, x, c} : Finset G) : Set G).ncard := (Set.ncard_coe_finset _).symm
-      _ ≤ (C : Set G).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-      _ = Nat.card ↥C := (Nat.card_coe_set_eq _).symm
-  omega
 
 theorem aconfigW_five_E_le_R [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
     (h : IsAConfigW 5 x K T Q S a) {y : G}
@@ -317,7 +273,7 @@ theorem aconfigW_five_E_le_R [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
     {E : Subgroup G} (hET : E ≤ T) (hEel : CFSG.IsElementaryAbelian 2 ↥E)
     (hE : 9 ≤ Nat.card ↥E) : E ≤ (T ⊓ K) ⊔ Q := by
   by_contra hnot
-  obtain ⟨e, heE, heR⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨e, heE, heR⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨hRel, hRcard⟩ := aconfigW_five_R h
   obtain ⟨hRc, hRs⟩ := forall_of_isElementaryAbelian hRel
   obtain ⟨hEc, hEs⟩ := forall_of_isElementaryAbelian hEel
@@ -379,18 +335,18 @@ theorem aconfigW_five_a_normalizes_R [Finite G] {x : G} {K T Q S : Subgroup G} {
   have hRT : (T ⊓ K) ⊔ Q ≤ T := sup_le inf_le_left h.Q_le_T
   have hle : conjugate ((T ⊓ K) ⊔ Q) a ≤ T := by
     intro u hu
-    have h1 : a * u * a⁻¹ ∈ T := hRT (mem_conjugate_iff'.1 hu)
+    have h1 : a * u * a⁻¹ ∈ T := hRT (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hu)
     have h2 := haNT' _ h1
     have e : a⁻¹ * (a * u * a⁻¹) * a = u := by group
     rwa [e] at h2
-  have hE := aconfigW_five_E_le_R h hTcases hCy hle (isElementaryAbelian_conjugate hRel a)
-    (by rw [card_conjugate', hRcard]; norm_num)
+  have hE := aconfigW_five_E_le_R h hTcases hCy hle (Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hRel a)
+    (by rw [Stage1.Thm3.Sec8.conjugate_card, hRcard]; norm_num)
   have heq : conjugate ((T ⊓ K) ⊔ Q) a = (T ⊓ K) ⊔ Q :=
-    Subgroup.eq_of_le_of_card_ge hE (le_of_eq (card_conjugate' _ _).symm)
-  refine mem_normalizer_of_two_sided (fun w hw => ?_) (fun w hw => ?_)
+    Subgroup.eq_of_le_of_card_ge hE (le_of_eq (Stage1.Thm3.Sec8.conjugate_card _ _).symm)
+  refine mem_normalizer_of_conj' (fun w hw => ?_) (fun w hw => ?_)
   · have : w ∈ conjugate ((T ⊓ K) ⊔ Q) a := by rw [heq]; exact hw
-    exact mem_conjugate_iff'.1 this
-  · rw [← heq, mem_conjugate_iff']
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
+  · rw [← heq, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : a * (a⁻¹ * w * a) * a⁻¹ = w := by group
     rw [e]
     exact hw
@@ -413,7 +369,7 @@ theorem aconfigW_five_NSQ [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
     fun g q => rfl
   have hyS : y ∈ S := h.T_lt_S.le hyT
   have hyN : y ∈ normalizer (Q : Set G) :=
-    mem_normalizer_of_two_sided (fun w hw => hQn y hyT w hw) (fun w hw => by
+    mem_normalizer_of_conj' (fun w hw => hQn y hyT w hw) (fun w hw => by
       simpa using hQn y⁻¹ (T.inv_mem hyT) w hw)
   have hmod := IsPGroup.card_modEq_card_fixedPoints hH2 (α := ↥Q)
   have hxF : (⟨x, hxQ⟩ : ↥Q) ∈ MulAction.fixedPoints ↥H ↥Q := by
@@ -433,7 +389,7 @@ theorem aconfigW_five_NSQ [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
           refine ⟨q.2, mem_centralizer_singleton_iff.2 ?_⟩
           calc (q : G) * y = (y * (q : G) * y⁻¹) * y := by rw [hqy']
             _ = y * q := by group
-        rcases eq_one_or_eq_of_card_le_two hC hxC hx1 hqC with h1 | h1
+        rcases deqi_E_mem_of_card_le_two hC hxC hx1 hqC with h1 | h1
         · exact Set.mem_singleton_iff.2 (Subtype.ext h1)
         · exfalso
           apply hxF
@@ -488,11 +444,11 @@ theorem aconfigW_five_S1_cases [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
   rcases horbit s hsN with hs1 | hs1
   · left
     refine ⟨hNSQ s hsS ?_, hs1⟩
-    refine mem_normalizer_of_two_sided (fun w hw => ?_) (fun w hw => ?_)
+    refine mem_normalizer_of_conj' (fun w hw => ?_) (fun w hw => ?_)
     · have : w ∈ conjugate Q s := by rw [hs1]; exact hw
-      exact mem_conjugate_iff'.1 this
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
     · have : s⁻¹ * w * s ∈ conjugate Q s := by
-        rw [mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         have e : s * (s⁻¹ * w * s) * s⁻¹ = w := by group
         rw [e]
         exact hw
@@ -501,22 +457,22 @@ theorem aconfigW_five_S1_cases [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
     refine ⟨?_, hs1⟩
     have hsa : conjugate Q s = conjugate Q a := by rw [hs1, hQa]
     have hn : a * s⁻¹ ∈ normalizer (Q : Set G) := by
-      refine mem_normalizer_of_two_sided (fun w hw => ?_) (fun w hw => ?_)
+      refine mem_normalizer_of_conj' (fun w hw => ?_) (fun w hw => ?_)
       · have h1 : s⁻¹ * w * s ∈ conjugate Q s := by
-          rw [mem_conjugate_iff']
+          rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
           have e : s * (s⁻¹ * w * s) * s⁻¹ = w := by group
           rw [e]
           exact hw
-        rw [hsa, mem_conjugate_iff'] at h1
+        rw [hsa, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h1
         have e : a * s⁻¹ * w * (a * s⁻¹)⁻¹ = a * (s⁻¹ * w * s) * a⁻¹ := by group
         rw [e]
         exact h1
       · have h1 : a⁻¹ * w * a ∈ conjugate Q a := by
-          rw [mem_conjugate_iff']
+          rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
           have e : a * (a⁻¹ * w * a) * a⁻¹ = w := by group
           rw [e]
           exact hw
-        rw [← hsa, mem_conjugate_iff'] at h1
+        rw [← hsa, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h1
         have e : (a * s⁻¹)⁻¹ * w * (a * s⁻¹) = s * (a⁻¹ * w * a) * s⁻¹ := by group
         rw [e]
         exact h1
@@ -542,7 +498,7 @@ theorem aconfigW_five_E_le_R_S1 [Finite G] {x : G} {K T Q S : Subgroup G} {a : G
   have hCD := aconfigW_five_commDisj h
   by_cases hET : E ≤ T
   · exact hnot (aconfigW_five_E_le_R h hTcases hCy hET hEel (by omega))
-  · obtain ⟨e₂, he₂E, he₂T⟩ := IsConcreteLE.not_le_iff_exists.1 hET
+  · obtain ⟨e₂, he₂E, he₂T⟩ := not_le_iff_exists_mem_notMem.1 hET
     have he₂ : e₂ * a⁻¹ ∈ T ∧ conjugate Q e₂ = T ⊓ K := by
       rcases hS1c e₂ (hE e₂ he₂E).1 (hE e₂ he₂E).2 with h1 | h1
       · exact absurd h1.1 he₂T
@@ -551,7 +507,7 @@ theorem aconfigW_five_E_le_R_S1 [Finite G] {x : G} {K T Q S : Subgroup G} {a : G
       intro v hvE hvQ
       have hc := hEc e₂ he₂E v hvE
       have h1 : e₂⁻¹ * v * e₂ ∈ conjugate Q e₂ := by
-        rw [mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         have e : e₂ * (e₂⁻¹ * v * e₂) * e₂⁻¹ = v := by group
         rw [e]
         exact hvQ
@@ -583,7 +539,7 @@ theorem aconfigW_five_E_le_R_S1 [Finite G] {x : G} {K T Q S : Subgroup G} {a : G
         intro hbot
         have hcomm : ∀ u ∈ E ⊓ T, ∀ v ∈ Q, u * v = v * u := fun u hu v hv =>
           hRc u (hFR hu) v (Subgroup.mem_sup_right hv)
-        have h1 := card_sup_of_commute_of_disjoint hcomm hbot
+        have h1 := card_sup_of_commute_of_inf hcomm hbot
         have h2 : Nat.card ↥((E ⊓ T) ⊔ Q) ≤ 16 := by
           rw [← hRcard]
           exact Subgroup.card_le_of_le (sup_le hFR (le_sup_right))
@@ -592,7 +548,7 @@ theorem aconfigW_five_E_le_R_S1 [Finite G] {x : G} {K T Q S : Subgroup G} {a : G
       obtain ⟨⟨v, hv⟩, hv1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hdisj
       exact hv1 (Subtype.ext (hvQ v (hFE hv.1) hv.2))
     ·
-      obtain ⟨f, hfF, hfR⟩ := IsConcreteLE.not_le_iff_exists.1 hFR
+      obtain ⟨f, hfF, hfR⟩ := not_le_iff_exists_mem_notMem.1 hFR
       obtain ⟨r_f, hr_f, hfy⟩ : ∃ r ∈ (T ⊓ K) ⊔ Q, f = r * y := by
         rcases hTcases f hfF.2 with h1 | h1
         · exact absurd h1 hfR
@@ -654,7 +610,7 @@ theorem aconfigW_five_fusion_two_of_orbit [Finite G] {x : G} {K T Q S : Subgroup
     · exact h1
   have hconj1 : a * x * a⁻¹ ∈ T ⊓ K := by
     have h1 : a⁻¹ * x * a ∈ conjugate Q a := by
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : a * (a⁻¹ * x * a) * a⁻¹ = x := by group
       rw [e]
       exact h.x_mem_Q
@@ -681,23 +637,23 @@ theorem aconfigW_five_fusion_two_of_orbit [Finite G] {x : G} {K T Q S : Subgroup
     have hE : conjugate ((T ⊓ K) ⊔ Q) n⁻¹ ≤ (T ⊓ K) ⊔ Q := by
       refine aconfigW_five_E_le_R_S1 h hTcases hCy hyT hS1c
         (E := conjugate ((T ⊓ K) ⊔ Q) n⁻¹) (fun u hu => ?_)
-        (isElementaryAbelian_conjugate hRel n⁻¹) (by rw [card_conjugate', hRcard]; norm_num)
-      rw [mem_conjugate_iff'] at hu
+        (Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hRel n⁻¹) (by rw [Stage1.Thm3.Sec8.conjugate_card, hRcard]; norm_num)
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hu
       have h1 := (hnnorm _ (hRN hu)).1
       have e : n * (n⁻¹ * u * n⁻¹⁻¹) * n⁻¹ = u := by group
       rw [e] at h1
       exact h1
     have heq : conjugate ((T ⊓ K) ⊔ Q) n⁻¹ = (T ⊓ K) ⊔ Q :=
-      Subgroup.eq_of_le_of_card_ge hE (le_of_eq (card_conjugate' _ _).symm)
-    refine mem_normalizer_of_two_sided (fun w hw => ?_) (fun w hw => ?_)
+      Subgroup.eq_of_le_of_card_ge hE (le_of_eq (Stage1.Thm3.Sec8.conjugate_card _ _).symm)
+    refine mem_normalizer_of_conj' (fun w hw => ?_) (fun w hw => ?_)
     · have : n * w * n⁻¹ ∈ conjugate ((T ⊓ K) ⊔ Q) n⁻¹ := by
-        rw [mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         have e : n⁻¹ * (n * w * n⁻¹) * n⁻¹⁻¹ = w := by group
         rw [e]
         exact hw
       rwa [heq] at this
     · rw [← heq] at hw
-      have := mem_conjugate_iff'.1 hw
+      have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hw
       simpa using this
   refine ⟨hconj1, le_antisymm (fun s hs => ?_)
     (sup_le h.T_lt_S.le (zpowers_le.2 h.a_mem.1))⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAKN6
 public import CFSG.Quasithin.Vol2.Ch11SecAKN4
 public import CFSG.Quasithin.Vol2.Ch11SecAKN5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -103,7 +104,7 @@ theorem factModulesSL3_holds : FactModulesSL3 := by
         hBcard ▸ Subgroup.card_dvd_of_le inf_le_right
       rw [hj] at h1 ⊢
       exact (hcop j).dvd_of_dvd_mul_right h1
-    · have h1 := AKN.card_sup_mul_card_inf hSB₁
+    · have h1 := card_sup_mul_card_inf_of_normalizes hSB₁
       have h2 := Subgroup.relIndex_mul_card (H := S.map φ) (K := S.map φ ⊔ B.map φ)
       rw [inf_of_le_left le_sup_left] at h2
       have h3 : ¬ 2 ∣ (S.map φ).relIndex (S.map φ ⊔ B.map φ) := by

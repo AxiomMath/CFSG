@@ -45,7 +45,7 @@ theorem linBlock_eq_two_of_l28 {K : Type} [Field K] [Finite K] {f : ℕ} (hK : N
     (h504 : Nat.card (↥(linBlockSL K n I a) ⧸ Subgroup.center ↥(linBlockSL K n I a)) = 504) :
     linBlockLen n I a = 2 ∧ Nat.card K = 8 := by
   have h2 := two_le_of_isQuasisimple_specialLinear
-    (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) (linBlockLen n I a)).symm hq)
+    (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) (linBlockLen n I a)).symm hq)
   rw [card_range_toGL_quotient_center (by omega)] at h504
   obtain ⟨h1, h8⟩ := (ordA_eq_504_iff hK).mp h504
   exact ⟨by omega, h8⟩

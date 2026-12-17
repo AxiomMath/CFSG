@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Shared.ClassicalInvolution.Phan.PhanS4Std
 
 public section
 
@@ -15,9 +16,6 @@ namespace CFSG.ClassicalInvolution.PhanB3.S.Std.D
 open CFSG.ClassicalInvolution.PhanB3.S.Std
 
 variable {K : Type} [Field K] (M : Model K)
-
-theorem bf_add_right (x y z : Vec K) : bf M x (y + z) = bf M x y + bf M x z := by
-  rw [bf_comm, bf_add_left, bf_comm M y, bf_comm M z]
 
 @[expose] def bfL : LinearMap.BilinForm K (Vec K) :=
   LinearMap.mk₂ K (bf M) (bf_add_left M) (fun c x y => by simpa using bf_smul_left M c x y)
@@ -39,27 +37,12 @@ theorem bf_ev_inr (x : Vec K) (i : Fin 3) : bf M x (ev (.inr (.inl i))) = x (.in
 theorem bf_ev_c (x : Vec K) : bf M x (ev (.inr (.inr ()))) = M.κ * x (.inr (.inr ())) := by
   simp [bf, ev]
 
-theorem eq_zero_of_bf_eq_zero {x : Vec K} (h : ∀ y, bf M x y = 0) : x = 0 := by
-  funext s
-  rcases s with i | i | u
-  · have := h (ev (.inr (.inl i)))
-    rwa [bf_ev_inr] at this
-  · have := h (ev (.inl i))
-    rwa [bf_ev_inl] at this
-  · have := h (ev (.inr (.inr ())))
-    rw [bf_ev_c] at this
-    exact (mul_eq_zero.mp this).resolve_left M.κ_ne
-
 theorem bfL_nondegenerate : (bfL M).Nondegenerate := by
   have h1 : (bfL M).SeparatingLeft := fun x hx =>
-    eq_zero_of_bf_eq_zero M fun y => by simpa [bfL_apply] using hx y
-  refine ⟨h1, fun y hy => eq_zero_of_bf_eq_zero M fun x => ?_⟩
+    T.eq_zero_of_bf_eq_zero M fun y => by simpa [bfL_apply] using hx y
+  refine ⟨h1, fun y hy => T.eq_zero_of_bf_eq_zero M fun x => ?_⟩
   rw [bf_comm]
   simpa [bfL_apply] using hy x
-
-theorem finrank_vec : Module.finrank K (Vec K) = 7 := by
-  rw [Module.finrank_fintype_fun_eq_card]
-  simp
 
 @[expose] def orthSpan (s : Set (Vec K)) : Submodule K (Vec K) :=
   (bfL M).orthogonal (Submodule.span K s)

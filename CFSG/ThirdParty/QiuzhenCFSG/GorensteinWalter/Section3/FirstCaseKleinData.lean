@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Theorem26
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseCyclicTwoCore
 import Mathlib.Tactic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -47,46 +49,6 @@ open scoped Pointwise
 namespace CFSG.GorensteinWalter
 
 universe u
-
-/-- Cardinality of the join of a subgroup and a subgroup normalizing it,
-when the two subgroups are disjoint. -/
-private theorem card_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type u} [Group G]
-    (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
-/-- The ambient two-core `O₂(Ĥ)` is a Klein four group whenever the
-type-level `pCore 2 Ĥ` is. -/
-public theorem firstCase_klein_V_klein
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) (hklein : IsKleinFour (pCore 2 c.Hhat)) :
-    IsKleinFour (twoCoreOf c.Hhat) := by
-  let e : pCore 2 c.Hhat ≃* twoCoreOf c.Hhat :=
-    Subgroup.equivMapOfInjective (pCore 2 c.Hhat) c.Hhat.subtype
-      c.Hhat.subtype_injective
-  exact {
-    card_four := (Nat.card_congr e.toEquiv).symm.trans hklein.card_four
-    exponent_two := (Monoid.exponent_eq_of_mulEquiv e).symm.trans hklein.exponent_two
-  }
 
 /-- In the first case the Klein-four branch has `Ĥ / VU` isomorphic to the
 dihedral group of order six (the `DihedralGroup 3` used by
@@ -145,7 +107,7 @@ public theorem firstCase_klein_S_card
     have : N.Normal := by infer_instance
     simp [Subgroup.normalizer_eq_top]
   have hKcard : Nat.card (↥K) = Nat.card N * Nat.card O := by
-    exact card_sup_eq_mul_of_disjoint_of_le_normalizer N O hOleN hNdisjO
+    exact lemma101_natCard_sup_eq_mul N O hOleN hNdisjO
   have hq : Nonempty ((H ⧸ K) ≃* DihedralGroup 3) := by
     simpa [H, N, O, K] using firstCase_klein_quotient_d6 hmin c hfirst hklein
   obtain ⟨eq⟩ := hq

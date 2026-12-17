@@ -15,7 +15,7 @@ open CFSG.LieType CFSG.LieType.Steinberg Matrix CFSG.LieType.RootSystem CFSG.Lie
   CFSG.LieType.Universal.Unitary CFSG.LieType.Universal.Unitary.SUExtras
   CFSG.Timmesfeld.Transvection.Pres CFSG.StandardType.ClassicalPosition
 
-private theorem toStd_weylAction_long {n : ℕ} (w : (coxeterMatrix (isFiniteType_cartan n)).Group)
+public theorem toStd_weylAction_long {n : ℕ} (w : (coxeterMatrix (isFiniteType_cartan n)).Group)
     {γ : Fin (n / 2) → ℤ} {i : Fin n} (hi : i ≠ Fin.rev i) (h : toStd n γ = 2 • weight n i) :
     ∃ j : Fin n, j ≠ Fin.rev j ∧
       toStd n (weylAction (isFiniteType_cartan n) w γ) = 2 • weight n j := by
@@ -176,12 +176,6 @@ private theorem map_conj_rootGroup_SU {n : ℕ} {F : Type} [Field F] [CharP F 2]
     exact ⟨u * suLong σ b c * u⁻¹, ⟨suLong σ b c,
       (mem_rootGroup_iff_suLong_odd hσ b hγ _).2 ⟨c, hc, rfl⟩, rfl⟩,
       Units.ext ((key c hc).trans hg.symm)⟩
-
-private theorem exists_crd {n : ℕ} {i : Fin n} (hi : i ≠ Fin.rev i) :
-    ∃ b : Fin (n / 2) ⊕ Fin (n / 2), crd b = i := by
-  obtain ⟨a, rfl | rfl⟩ := exists_lowIdx hi
-  · exact ⟨Sum.inl a, rfl⟩
-  · exact ⟨Sum.inr a, rfl⟩
 
 theorem exists_unitTransvGroup_eq_conj_rootGroup_SU {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2) (n : ℕ)

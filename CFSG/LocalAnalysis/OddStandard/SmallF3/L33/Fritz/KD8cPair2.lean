@@ -70,7 +70,7 @@ theorem rho_conj_yW : (P.V.vN⁻¹ * P.W.D.w₁) * P.W.yi * (P.V.vN⁻¹ * P.W.D
         rw [P.V.ki_comm P.W.yi_mem_TE, mul_assoc, ← mul_assoc P.V.ki,
           P.V.ki_comm (R_le_TE S (z_mem_R S)), mul_assoc]
     _ = S.z * P.W.yi := by
-        rw [P.V.ki_sq, mul_one, ← central_of_mem_B S Frame.z_mem_B P.W.yi_mem_TE]
+        rw [P.V.ki_sq, mul_one, ← KD46.comm_B_TE S Frame.z_mem_B P.W.yi_mem_TE]
 
 theorem rho_not_mem_xB : S.x⁻¹ * (P.V.vN⁻¹ * P.W.D.w₁) ∉ S.B := by
   intro hb0
@@ -91,7 +91,7 @@ theorem rho_not_mem_xB : S.x⁻¹ * (P.V.vN⁻¹ * P.W.D.w₁) ∉ S.B := by
       _ = P.V.ki * (S.x * b' * S.x) * b := by
           rw [P.V.vN_conj_x, hvv, mul_one]; group
       _ = P.V.ki * ((S.x * S.x) * b') * b := by
-          rw [mul_assoc S.x, central_of_mem_B S hb'B (R_le_TE S S.x_mem)]; group
+          rw [mul_assoc S.x, KD46.comm_B_TE S hb'B (R_le_TE S S.x_mem)]; group
       _ = S.z * P.V.ki * (b' * b) := by
           rw [xx S, ← P.V.ki_comm (R_le_TE S (z_mem_R S))]; group
   rw [e] at hsq
@@ -135,7 +135,7 @@ theorem exists_m_eq : ∃ c ∈ (zpowers S.z ⊔ zpowers P.V.ki : Subgroup X),
       _ = (S.x * P.W.yi) * (P.V.vN * b * P.V.vN⁻¹) * ((S.x * P.W.yi) * b) := by
           rw [h1, hvv, mul_one]
       _ = (P.V.vN * b * P.V.vN⁻¹) * ((S.x * P.W.yi) * (S.x * P.W.yi)) * b := by
-          rw [← central_of_mem_B S hb'B hxyTE]; group
+          rw [← KD46.comm_B_TE S hb'B hxyTE]; group
       _ = (P.V.vN * b * P.V.vN⁻¹) * b := by rw [hxy, mul_one]
   rw [e] at hsq
   rcases P.V.mem_B_cases hb with h | h
@@ -151,7 +151,7 @@ theorem exists_m_eq' : ∃ c ∈ (zpowers S.z ⊔ zpowers P.V.ki : Subgroup X),
   obtain ⟨c, hc, hm⟩ := P.exists_m_eq
   rw [P.x_mul_yW] at hm
   refine ⟨S.z * c, mul_mem P.V.z_mem_zk hc, ?_⟩
-  rw [hm, central_of_mem_B S Frame.z_mem_B P.V.yi_mem_TE]; group
+  rw [hm, KD46.comm_B_TE S Frame.z_mem_B P.V.yi_mem_TE]; group
 
 end CPair
 

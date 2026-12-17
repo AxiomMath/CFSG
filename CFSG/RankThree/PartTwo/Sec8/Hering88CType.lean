@@ -8,6 +8,8 @@ import CFSG.Quasithin.H13.L32NSp4S6
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec4.Item419Res2ProofTools
 import CFSG.Quasithin.Background.FFC2G2
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -78,7 +80,7 @@ theorem type419_of_isoGTwoEven {C : Type} [Group C] {m : ℕ} (hm : 1 ≤ m) (h 
       have := congrArg (MulEquiv.subgroupCongr (commutator_def Q)) h'
       simpa using this
     have hcp : Group.IsPerfect (commutator Q) :=
-      Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
     have hres : perfectResidual Q = commutator Q := perfectResidual_eq_commutator hcp
     set eR : perfectResidual C ≃* projSU 3 3 1 :=
       ((perfectResidualEquiv e).trans (MulEquiv.subgroupCongr hres)).trans eU with heR

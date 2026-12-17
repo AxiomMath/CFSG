@@ -216,7 +216,7 @@ theorem act_mem_img_QInfQB (Pk : GlobalModelAction M Q Z K γ M₀) (hc : Ctx M 
 
 theorem conj_CN_eq_of_mem_Rt (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {r : G}
     (hr : r ∈ Rt M (LB M Q B) t) : conjSubgroup r (hc.CN t) = hc.CN t :=
-  HS9.conj_eq_of_le (HS9.conj_le_of_forall fun _x hx => hc.CN_conj_mem ht hr hx)
+  HS9.conj_eq_of_le (CGT.Timmesfeld75.conjSubgroup_le_of_forall_mem fun _x hx => hc.CN_conj_mem ht hr hx)
 
 theorem LA_inf_CN_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {r : G}
     (hr : r ∈ Rt M (LB M Q B) t) :
@@ -242,14 +242,14 @@ theorem card_img_Vt_inf_QB_conj (Pk : GlobalModelAction M Q Z K γ M₀) (hc : C
   have hcA : Ctx M Q Z (conjSubgroup r B) := hc.conj_of_mem hrM
   have hV4 := h91 G M Q Z B hc n t hs _ rfl
   have hVr : conjSubgroup r (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.toSec5.mem hr)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.toSec5.mem hr)
   have hset : Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B) =
       conjSubgroup r (Vt M (LB M Q B) B Z t ⊓ QB B) := by
     rw [conjSubgroup_inf, hVr, QB_conj]
   have hcard4 : Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B)) = Nat.card Z ^ 4 := by
-    rw [hset, card_conjSubgroup, hV4]
+    rw [hset, natCard_conjSubgroup, hV4]
   have hZS : Z ≤ Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B) :=
-    le_inf sec39_Z_le_Vt hcA.Z_le_QB.1
+    le_inf aux_Z_le_Vt hcA.Z_le_QB.1
   have hSQ : Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup r B) ≤ Q :=
     inf_le_left.trans (hc.Vt_le_Q t)
   have h := M₀.card_eq hSQ hZS
@@ -320,7 +320,7 @@ theorem exists_act_psi_eq (Pk : GlobalModelAction M Q Z K γ M₀) (h34 : Stroth
   have hLAH0 : LB M Q A ≤ H0 M Z := hcA.LB_le_H0_cb
   have hTAH0 : TA ≤ H0 M Z := inf_le_left.trans hLAH0
   have hQLA : Q ≤ LB M Q A := le_sup_left
-  have hQTA : Q ≤ TA := le_inf hQLA (sec9_Q_le_CN hc hs5.mem)
+  have hQTA : Q ≤ TA := le_inf hQLA (endgO_Q_le_CN hc hs5.mem)
   obtain ⟨hWn, hWp, hWs⟩ := hcA.imgQInfQB_lagr hs5.width hs5.n_gt hnoA Pk.h
   have hWmem := hcA.mem_imgQInfQB_iff hs5.width hs5.n_gt hnoA Pk.h
   have : Finite (Pk.lam A) := Pk.finite_lam A

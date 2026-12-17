@@ -155,28 +155,6 @@ theorem commFlag_iff {B W : Subgroup G} (ψ : ↥V ⧸ Z.subgroupOf V ≃* Multi
 
 end Flag
 
-theorem exists_mul_of_mem_sup {B Z' : Subgroup G} (hc : ∀ b ∈ B, ∀ z ∈ Z', b * z = z * b) {y : G}
-    (hy : y ∈ B ⊔ Z') : ∃ b ∈ B, ∃ z ∈ Z', y = b * z := by
-  let S : Subgroup G :=
-    { carrier := {y | ∃ b ∈ B, ∃ z ∈ Z', y = b * z}
-      mul_mem' := by
-        rintro _ _ ⟨b₁, hb₁, z₁, hz₁, rfl⟩ ⟨b₂, hb₂, z₂, hz₂, rfl⟩
-        refine ⟨b₁ * b₂, B.mul_mem hb₁ hb₂, z₁ * z₂, Z'.mul_mem hz₁ hz₂, ?_⟩
-        have h : z₁ * b₂ = b₂ * z₁ := (hc b₂ hb₂ z₁ hz₁).symm
-        calc b₁ * z₁ * (b₂ * z₂) = b₁ * (z₁ * b₂) * z₂ := by group
-          _ = b₁ * (b₂ * z₁) * z₂ := by rw [h]
-          _ = b₁ * b₂ * (z₁ * z₂) := by group
-      one_mem' := ⟨1, B.one_mem, 1, Z'.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨b, hb, z, hz, rfl⟩
-        refine ⟨b⁻¹, B.inv_mem hb, z⁻¹, Z'.inv_mem hz, ?_⟩
-        have h : z⁻¹ * b⁻¹ = b⁻¹ * z⁻¹ := (hc b⁻¹ (B.inv_mem hb) z⁻¹ (Z'.inv_mem hz)).symm
-        rw [_root_.mul_inv_rev, h] }
-  have hle : B ⊔ Z' ≤ S :=
-    sup_le (fun b hb => ⟨b, hb, 1, Z'.one_mem, by simp⟩)
-      (fun z hz => ⟨1, B.one_mem, z, hz, by simp⟩)
-  exact hle hy
-
 section Corollaries
 
 variable {R : Subgroup G}

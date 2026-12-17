@@ -63,12 +63,12 @@ theorem DStarAdj.rightConjugate (hΩ : Assumption41 Ω) {K J : Subgroup G} (h : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hK, hJ, ⟨T, V, hT, hV, hVK⟩, ⟨R, U, hR, hU, hUJ⟩⟩ := h
   refine ⟨hΩ.conj_mem K hK g, hΩ.conj_mem J hJ g,
-    ⟨_, _, isSylowOf_rightConjugate hT g, hV.rightConjugate g, ?_⟩,
-    ⟨_, _, isSylowOf_rightConjugate hR g, hU.rightConjugate g, ?_⟩⟩
+    ⟨_, _, FourEight.isSylowOf_rightConjugate' hT g, hV.rightConjugate g, ?_⟩,
+    ⟨_, _, FourEight.isSylowOf_rightConjugate' hR g, hU.rightConjugate g, ?_⟩⟩
   · rw [normalizer_rightConjugate]
-    exact rightConjugate_le_rightConjugate hVK g
+    exact AschbacherTheorem3.rightConjugate_le_rightConjugate hVK g
   · rw [normalizer_rightConjugate]
-    exact rightConjugate_le_rightConjugate hUJ g
+    exact AschbacherTheorem3.rightConjugate_le_rightConjugate hUJ g
 
 theorem reflTransGen_dStarAdj_rightConjugate (hΩ : Assumption41 Ω) {K J : Subgroup G}
     (h : Relation.ReflTransGen (DStarAdj Ω) K J) (g : G) :

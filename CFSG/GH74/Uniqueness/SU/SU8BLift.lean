@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU8BDefs
 public import CFSG.GH74.Uniqueness.SU.SU8LocA
 public import CFSG.GH74.Uniqueness.SU.SU8UAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,43 +19,11 @@ open scoped commutatorElement
 
 namespace BLift
 
-theorem exists_ppart {M N : Type*} [Group M] [Finite M] [Group N] (f : M →* N) {p : ℕ}
-    (hp : p.Prime) {m : M} {s : ℕ} (hs : f m ^ (p ^ s) = 1) :
-    ∃ g ∈ Subgroup.zpowers m, (∃ e : ℕ, g ^ (p ^ e) = 1) ∧ f g = f m := by
-  have hn : orderOf m ≠ 0 := (orderOf_pos m).ne'
-  obtain ⟨e, b, hpb, hnb⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn p hp.ne_one
-  have hcop : Nat.Coprime b (p ^ s) :=
-    Nat.Coprime.pow_right s ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpb).symm
-  obtain ⟨k, hk1, hk2⟩ := Nat.chineseRemainder hcop 0 1
-  refine ⟨m ^ k, Subgroup.pow_mem _ (Subgroup.mem_zpowers m) k, ⟨e, ?_⟩, ?_⟩
-  · have hb : b ∣ k := (Nat.modEq_zero_iff_dvd.mp hk1)
-    obtain ⟨c, hc⟩ := hb
-    rw [← pow_mul, hc]
-    have : m ^ (b * c * p ^ e) = (m ^ (orderOf m)) ^ c := by
-      rw [← pow_mul]
-      congr 1
-      rw [hnb]; ring
-    rw [this, pow_orderOf_eq_one, one_pow]
-  · rw [map_pow]
-    have h1 : orderOf (f m) ∣ p ^ s := orderOf_dvd_of_pow_eq_one hs
-    have h2 : k ≡ 1 [MOD orderOf (f m)] := Nat.ModEq.of_dvd h1 hk2
-    have := (pow_eq_pow_iff_modEq (x := f m) (n := k) (m := 1)).mpr h2
-    rw [this, pow_one]
-
 theorem conj_split {Y : Type*} [Group Y] {e w c : Y} (hc : c * e⁻¹ = e⁻¹ * c) :
     e * (w * c) * e⁻¹ * (w * c)⁻¹ = e * w * e⁻¹ * w⁻¹ := by
   calc e * (w * c) * e⁻¹ * (w * c)⁻¹ = e * w * (c * e⁻¹) * c⁻¹ * w⁻¹ := by group
     _ = e * w * (e⁻¹ * c) * c⁻¹ * w⁻¹ := by rw [hc]
     _ = e * w * e⁻¹ * w⁻¹ := by group
-
-theorem exists_pow_eq {Y : Type*} [Group Y] [Finite Y] {yh y : Y} (hy' : y ∈ Subgroup.zpowers yh) :
-    ∃ j : ℕ, yh ^ j = y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy'
-  refine ⟨(k % (orderOf yh : ℤ)).toNat, ?_⟩
-  have hnn : 0 ≤ k % (orderOf yh : ℤ) := Int.emod_nonneg _ (by
-    have := orderOf_pos yh
-    exact_mod_cast this.ne')
-  rw [← zpow_natCast, Int.toNat_of_nonneg hnn, zpow_mod_orderOf]
 
 variable {X Y : Type} [Group X] [Group Y] {O L A : Subgroup X} [O.Normal] [L.Normal]
 
@@ -150,7 +124,7 @@ theorem act_C {g : X} (hgL : g ∈ L) (hgN : g ∈ normalizer (A : Set X)) {c : 
     rw [this, ← commutatorElement_inv]
     exact O.inv_mem h1
   have h3 : (g * c * g⁻¹) * c⁻¹ = 1 := by
-    refine eq_one_of_mem_odd h.odd h2 (k := 1) ?_
+    refine eq_one_of_mem_odd h.odd h2 (a := 1) ?_
     have hm : (g * c * g⁻¹) * c⁻¹ ∈ A := A.mul_mem hd (A.inv_mem hc.1)
     simpa [pow_one, sq] using h.exp _ hm
   exact mul_inv_eq_one.mp h3
@@ -227,13 +201,13 @@ theorem card_A (hLoc : LocOut (L.map θ) (A.map θ) Yh 3) :
     exact ⟨fun h1 => ⟨a.2.1, h1⟩, fun h1 => h1.2⟩
   have hleC : A ⊓ θ.ker ≤ ACx O L A := fun a ha => h.ker_le_ACx ha.1 (MonoidHom.mem_ker.mp ha.2)
   have hAcard : Nat.card A = Nat.card Ah * Nat.card ↥(A ⊓ θ.ker) := by
-    have := UAbs.card_eq_range_mul_ker θA
+    have := card_eq_range_mul_ker θA
     rw [hθA_range, hkA,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : A ⊓ θ.ker ≤ A)).toEquiv] at this
     exact this
   have hCcard : Nat.card (ACx O L A) =
       Nat.card ↥(Ah ⊓ centralizer (Kh : Set Y)) * Nat.card ↥(A ⊓ θ.ker) := by
-    have := UAbs.card_eq_range_mul_ker θC
+    have := card_eq_range_mul_ker θC
     rw [hθC_range, hkC, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hleC).toEquiv] at this
     exact this
   have hAhcard : Nat.card Ah = 8 * Nat.card ↥(Ah ⊓ centralizer (Kh : Set Y)) := by
@@ -299,7 +273,7 @@ theorem gen (hLoc : LocOut (L.map θ) (A.map θ) Yh 3) :
     intro y hy
     have : (⟨y, hy⟩ : ↥Yh) ∈ Subgroup.zpowers y₀ := hy₀ _
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp this
-    exact exists_pow_eq (Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩)
+    exact exists_pow_eq_of_mem_zpowers (Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩)
   obtain ⟨y₁, hy₁L, hy₁⟩ : ∃ y₁ ∈ L, θ y₁ = yh := id hyhK
   have hdec := h.dec hLoc
   have hyhN : yh ∈ normalizer (Ah : Set Y) := hLoc.norm hyhY
@@ -404,7 +378,7 @@ theorem gen (hLoc : LocOut (L.map θ) (A.map θ) Yh 3) :
     exact (hcomm' _ hcacb (θ m) ⟨m, hm, rfl⟩).symm
   · intro m hm
     have hmθK : θ m ∈ Kh := ⟨m, hm.1, rfl⟩
-    have hmθN : θ m ∈ normalizer (Ah : Set Y) := mem_normalizer_of_conj_le (fun x hx => by
+    have hmθN : θ m ∈ normalizer (Ah : Set Y) := mem_normalizer_of_forall (fun x hx => by
       obtain ⟨a, ha, rfl⟩ := hx
       exact ⟨m * a * m⁻¹, (Subgroup.mem_normalizer_iff.mp hm.2 a).mp ha, by simp [map_mul]⟩)
     obtain ⟨y, hyY, hy⟩ := hLoc.action (θ m) hmθK hmθN

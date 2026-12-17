@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1531InspBasic
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.EmptyFaithful.T1531In68b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -124,16 +125,6 @@ section SQTK
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem sqtkGroup_of_le {P L : Subgroup G} (hS : SQTKGroup ↥P) (hLP : L ≤ P) : SQTKGroup ↥L := by
-  refine ⟨fun p hp hp2 => ?_, ?_⟩
-  · have h1 : CFSG.Open.pRank p (⊤ : Subgroup ↥L) ≤ CFSG.Open.pRank p (⊤ : Subgroup ↥P) :=
-      CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt (Subgroup.inclusion hLP)
-        (Subgroup.inclusion_injective hLP)
-    have h2 : CFSG.Open.pRank p (⊤ : Subgroup ↥P) ≤ 2 := hS.1 p hp hp2
-    show CFSG.Open.pRank p (⊤ : Subgroup ↥L) ≤ 2
-    omega
-  · exact (hS.2.subgroup (L.subgroupOf P)).of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLP).symm
-
 theorem b53Hyp_autI_thompsonJ {I V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hIN : I ≤ Subgroup.normalizer (V : Set G)) (hVI : V ≤ I) (Q : Subgroup ↥I) [Q.Normal]
     (hQ : Q = (I ⊓ Subgroup.centralizer (V : Set G)).subgroupOf I)
@@ -167,17 +158,11 @@ theorem isSylowTwoOf_TE_G0 (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153 T 
 omit [Finite G] in
 theorem thompsonJ_TE_le_R (r67 : Res15367 T Mc M V₁ V₂ E) :
     thompsonJ (TE153 T E) ≤ T ⊓ Subgroup.centralizer (VZ T M : Set G) :=
-  (B6.thompsonJ_le_baum _).trans r67.baum_le
-
-omit [Finite G] in
-theorem R_le_TE (L : LineData153 T M V₁ V₂ E) :
-    T ⊓ Subgroup.centralizer (VZ T M : Set G) ≤ TE153 T E := fun _ hx =>
-  ⟨hx.1, Subgroup.centralizer_le_normalizer _
-    (Subgroup.centralizer_le (fun _ he => L.le_V he) hx.2)⟩
+  (C5.thompsonJ_le_baum' _).trans r67.baum_le
 
 theorem thompsonJ_R_eq (r67 : Res15367 T Mc M V₁ V₂ E) (L : LineData153 T M V₁ V₂ E) :
     thompsonJ (T ⊓ Subgroup.centralizer (VZ T M : Set G)) = thompsonJ (TE153 T E) :=
-  B6.thompsonJ_eq_of_le (thompsonJ_TE_le_R r67) (R_le_TE L)
+  GammaExtra.thompsonJ_eq_of_le (thompsonJ_TE_le_R r67) (C1Pack153.R_le_TE L)
 
 theorem G1_le_normalizer_thompsonJ_TE (c : Ctx153 G T Mc M V₁ V₂ t)
     (L : LineData153 T M V₁ V₂ E) (r67 : Res15367 T Mc M V₁ V₂ E) (gl : GoldLine153 T V₁ E s) :
@@ -244,7 +229,7 @@ theorem V0_le_centralizer_of_mem_pCore (r68 : Res15368 T Mc M E s) {q : G}
 theorem isElemAbelian_V0 (c : Ctx153 G T Mc M V₁ V₂ t) (r68 : Res15368 T Mc M E s) :
     IsElemAbelian 2 (V0_153 T Mc M E s) := by
   have hV := c.hyp.elemAbelian
-  refine B2F.isElemAbelian_closure
+  refine Sporadic.Th.Max3.Rank.isElemAbelian_closure
     (S := {x | ∃ h ∈ G0_153 T Mc M E s, ∃ z ∈ VZ T M, h * z * h⁻¹ = x}) ?_ ?_
   · intro a ha b hb
     have haV : a ∈ V0_153 T Mc M E s := Subgroup.subset_closure ha
@@ -277,9 +262,9 @@ theorem inf_centralizer_V0_le_pCore (c : Ctx153 G T Mc M V₁ V₂ t) (r67 : Res
   have key : ∀ g ∈ G0_153 T Mc M E s, ∀ x ∈ N₁, g * x * g⁻¹ ∈ N₁ := fun g hg x hx =>
     ⟨(G0_153 T Mc M E s).mul_mem ((G0_153 T Mc M E s).mul_mem hg hx.1)
         ((G0_153 T Mc M E s).inv_mem hg),
-      B6.conj_mem_centralizer_of_mem_normalizer (V0_normal hg) hx.2⟩
+      conj_mem_centralizer_of_mem_normalizer (V0_normal hg) hx.2⟩
   have hnorm : G0_153 T Mc M E s ≤ Subgroup.normalizer (N₁ : Set G) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem (key g hg) (fun x hx => by
+    r5e_mem_normalizer_of_conj (key g hg) (fun x hx => by
       simpa using key g⁻¹ ((G0_153 T Mc M E s).inv_mem hg) x hx)
   exact le_pCoreOf_of_le_normalizer 2 inf_le_left hnorm hp
 

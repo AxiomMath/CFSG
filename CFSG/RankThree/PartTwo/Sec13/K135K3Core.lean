@@ -1,25 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG Subgroup
-
-theorem conj_injective_of_center_eq_bot {S : Type*} [Group S] (hcen : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro z hz
-  have hz' : z ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun a : MulAut S => a g) hz
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    exact (mul_inv_eq_iff_eq_mul.mp h).symm
-  rw [hcen] at hz'
-  exact hz'
 
 theorem inner_of_not_dvd_outer {S : Type*} [Group S] {p : ℕ} (hp : p.Prime)
     (hout : ¬ p ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S)) :
@@ -58,7 +46,7 @@ theorem k3_of_data {S : Type*} [Group S] {p : ℕ} (hcen : Subgroup.center S = �
       (∀ g ∈ Q, l * g = g * l) → l = 1)
     (P : Subgroup (MulAut S)) (hP : IsPGroup p P) (hcard : p ^ 3 ≤ Nat.card P)
     (α : MulAut S) (hα : α ^ 3 = 1) (hcomm : ∀ π ∈ P, α * π = π * α) : α = 1 := by
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hodd3 : Odd (orderOf α) :=
     Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one hα)
   obtain ⟨l, rfl⟩ := hodd α hodd3

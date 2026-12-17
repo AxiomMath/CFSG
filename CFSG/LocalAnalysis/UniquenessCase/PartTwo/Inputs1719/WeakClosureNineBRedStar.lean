@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBRedPair
 public import CFSG.LocalAnalysis.WeakClosure81.NineCalP
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,7 +56,7 @@ theorem mem_sup_pCoreOf_iff (ψ : ↥N →* Z) (hψk : ∀ x : ↥N, ψ x = 1 �
     have h2 := (hψk _).mp h1
     have e : (x : G) = a * ((a⁻¹ * x : ↥N) : G) := by simp
     rw [e]
-    exact mul_mem (mem_sup_left ha) (mem_sup_right h2)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right h2)
 
 theorem map_subgroupOf_conjSubgroup (ψ : ↥N →* Z) (A : Subgroup G) {t : G} (ht : t ∈ N) :
     ((conjSubgroup A t).subgroupOf N).map ψ =
@@ -141,7 +142,7 @@ theorem mem_of_mem_sup_pCoreOf [Finite G] {N A : Subgroup G}
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N).of_equiv (subgroupOfEquivOfLe hQH).symm
   have hsup : A.subgroupOf (A ⊔ pCoreOf 2 N) ⊔ (pCoreOf 2 N).subgroupOf (A ⊔ pCoreOf 2 N) = ⊤ := by
     rw [← subgroupOf_sup hAH hQH, subgroupOf_self]
-  have hq := NF914.isPGroup_quotient_of_sup_eq_top hQ2 hsup
+  have hq := isPGroup_quotient_of_sup hQ2 hsup
   set w := QuotientGroup.mk' (A.subgroupOf (A ⊔ pCoreOf 2 N)) ⟨y, hy⟩ with hw
   obtain ⟨k, hk⟩ := hq w
   have h3 : w ^ 3 = 1 := by

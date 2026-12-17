@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152FinGeom
 public import CFSG.Quasithin.EmptyFaithful.S152FinConj
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.EmptyFaithful.S152FinBasic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,12 +15,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.CosetG
 variable {G : Type} [Group G] [Finite G]
 
 namespace S152Fin
-
-theorem relIndex_eq_two_of_not_le {Q X : Subgroup G} (hle : Q.relIndex X ≤ 2) (hnot : ¬ X ≤ Q) :
-    Q.relIndex X = 2 := by
-  have h1 : Q.relIndex X ≠ 1 := fun h => hnot (Subgroup.relIndex_eq_one.mp h)
-  have h0 : Q.relIndex X ≠ 0 := Subgroup.index_ne_zero_of_finite
-  omega
 
 omit [Finite G] in
 theorem mQuot_eq_one_of_relIndex_two {Q X : Subgroup G} (h : Q.relIndex X = 2) :
@@ -75,7 +70,7 @@ theorem final_core {M H T V Z : Subgroup G} (hAm : AmalgamHypV (M ⊔ H) M H T V
     exact conjSub_mono _ (le_conjClosure V H)
   have hWH : conjSub (g * h) V ≤ H := hWU.trans hUg
   have hUab' : IsElemAbelian 2 (conjSub g (conjClosure V H)) := F7.isElemAbelian_conjSub hUab
-  have hWab : IsElemAbelian 2 (conjSub (g * h) V) := F7.isElemAbelian_mono hUab' hWU
+  have hWab : IsElemAbelian 2 (conjSub (g * h) V) := RankThree.PartTwo.Sec5.isElemAbelian_of_le hUab' hWU
   have hcomm_VW : ⁅V, conjSub (g * h) V⁆ ≠ ⊥ := fun hc =>
     hnc (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc)
   have hWQ : ¬ conjSub (g * h) V ≤ pCoreOf 2 H := by
@@ -104,7 +99,7 @@ theorem final_core {M H T V Z : Subgroup G} (hAm : AmalgamHypV (M ⊔ H) M H T V
     have hD'ab : IsElemAbelian 2
         (conjSub (g * h)⁻¹ (conjSub g (pCoreOf 2 H) ⊓ conjClosure V H)) := by
       rw [hD'eq]
-      exact F7.isElemAbelian_mono (F7.isElemAbelian_conjSub hUab) inf_le_right
+      exact RankThree.PartTwo.Sec5.isElemAbelian_of_le (F7.isElemAbelian_conjSub hUab) inf_le_right
     have h1 := hRankM _ hD'M hD'ab
     have h2 := relIndex_centralizer_conjSub (g * h) V
       (conjSub (g * h)⁻¹ (conjSub g (pCoreOf 2 H) ⊓ conjClosure V H))
@@ -129,7 +124,7 @@ theorem final_core {M H T V Z : Subgroup G} (hAm : AmalgamHypV (M ⊔ H) M H T V
     have h2 : (pCoreOf 2 H).relIndex (conjSub g (conjClosure V H)) ≤ 4 := hRankH _ hUg hUab'
     have h3 : (Subgroup.centralizer (V : Set G)).relIndex
         (pCoreOf 2 H ⊓ conjSub g (conjClosure V H)) ≤ 2 :=
-      hRankM _ (inf_le_left.trans hQM) (F7.isElemAbelian_mono hUab' inf_le_right)
+      hRankM _ (inf_le_left.trans hQM) (RankThree.PartTwo.Sec5.isElemAbelian_of_le hUab' inf_le_right)
     calc _ ≤ _ := h1
       _ ≤ 4 * 2 := Nat.mul_le_mul h2 h3
   have hV'Q : ¬ conjSub g⁻¹ V ≤ pCoreOf 2 H := fun hle => hVQg ((le_conjSub_iff g).mpr hle)
@@ -141,9 +136,9 @@ theorem final_core {M H T V Z : Subgroup G} (hAm : AmalgamHypV (M ⊔ H) M H T V
     rw [h1]
     exact hV'2
   have hDHab : IsElemAbelian 2 (conjSub g (pCoreOf 2 H) ⊓ conjClosure V H) :=
-    F7.isElemAbelian_mono hUab inf_le_right
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hUab inf_le_right
   have hDγab : IsElemAbelian 2 (pCoreOf 2 H ⊓ conjSub g (conjClosure V H)) :=
-    F7.isElemAbelian_mono hUab' inf_le_right
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hUab' inf_le_right
   have c1 : ⁅conjSub g (pCoreOf 2 H) ⊓ conjClosure V H, pCoreOf 2 H ⊓ conjSub g (conjClosure V H)⁆ ≤ Z :=
     (Subgroup.commutator_mono inf_le_right
       (le_lambdaOf_of_isElemAbelian hDγab inf_le_left)).trans h28

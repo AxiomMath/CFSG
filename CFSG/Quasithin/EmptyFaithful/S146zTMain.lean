@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zTOrbit
 public import CFSG.Quasithin.EmptyFaithful.S146zRImg
 public import CFSG.Quasithin.EmptyFaithful.S146zMSol
 public import CFSG.Quasithin.EmptyFaithful.S146zQLists
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

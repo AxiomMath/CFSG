@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6GrpA
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -50,12 +52,6 @@ structure CoverP (P : Type*) [Group P] (σ : MulAut P) (Zh : Subgroup P) : Prop 
 
 variable {P : Type*} [Group P] [Finite P] {σ : MulAut P} {Zh : Subgroup P}
 
-private theorem mk_comm_iff {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (a b : G) :
-    (a : G ⧸ N) * (b : G ⧸ N) = (b : G ⧸ N) * (a : G ⧸ N) ↔ a * b * a⁻¹ * b⁻¹ ∈ N := by
-  rw [← QuotientGroup.eq_one_iff]
-  simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-
 omit [Finite P] in
 private theorem mem_covW_iff_mem_center [Zh.Normal] (hZc : Zh ≤ Subgroup.center P) (p : P) :
     p ∈ covW Zh hZc ↔ (p : P ⧸ Zh) ∈ Subgroup.center (P ⧸ Zh) := by
@@ -79,10 +75,6 @@ private theorem covQ_nonab [Zh.Normal] (h : CoverP P σ Zh) :
   obtain ⟨x, y, hxy⟩ := h.nonab
   exact ⟨x, y, fun heq => hxy ((mk_comm_iff Zh x y).mp heq)⟩
 
-private theorem conj_eq_of_mem_center {G : Type*} [Group G] {z : G}
-    (hz : z ∈ Subgroup.center G) (p : G) : p * z * p⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.mp hz p, mul_inv_cancel_right]
-
 omit [Finite P] in
 theorem Zh_le_covW (h : CoverP P σ Zh) : Zh ≤ covW Zh h.central := by
   intro z hz
@@ -98,7 +90,7 @@ theorem Zh_le_covW (h : CoverP P σ Zh) : Zh ≤ covW Zh h.central := by
 omit [Finite P] in
 theorem covW_card (h : CoverP P σ Zh) : Nat.card (covW Zh h.central) = 9 := by
   have : Zh.Normal := Subgroup.normal_of_le_center h.central
-  have hZ := CFSG.Quasithin.SzN31.card_center_eq_three_of_card_27 (covQ_card_quot h)
+  have hZ := Quasithin.SzN31.SmD6Grp.card_center_eq_three (covQ_card_quot h)
     (covQ_nonab h)
   have hidx : (covW Zh h.central).index = 9 := by
     have e : covW Zh h.central = (Subgroup.center (P ⧸ Zh)).comap (QuotientGroup.mk' Zh) := by
@@ -137,7 +129,7 @@ theorem conj_mem_covW (h : CoverP P σ Zh) {w : P} (hw : w ∈ covW Zh h.central
   have e : p * w * p⁻¹ * q * (p * w * p⁻¹)⁻¹ * q⁻¹ =
       p * (w * (p⁻¹ * q * p) * w⁻¹ * (p⁻¹ * q * p)⁻¹) * p⁻¹ := by
     group
-  rw [e, conj_eq_of_mem_center (h.central hz) p]
+  rw [e, conj_central (h.central hz) p]
   exact hz
 
 omit [Finite P] in

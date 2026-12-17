@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Lift
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Inner
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -110,7 +111,7 @@ theorem d4PairData (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hadm : StatedLieAdmissibl
     Gaps.fundPerfect_modelUniv hp2 (t := .POmegaPlus) (n := 4) (e := f) trivial hadm (by omega)
   have hnc : ∀ R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 (GaloisField p f) hn3),
       ∀ r ∈ R, r ∈ Subgroup.center (spinGroup (quadPlus 4 (GaloisField p f))) → r = 1 :=
-    fund_noncentral_modelUniv (p := p) (e := f) (t := .POmegaPlus) (n := 4) trivial hadm (by simp)
+    S28.fund_noncentral_center (p := p) (f := f) (t := .POmegaPlus) (n := 4) trivial hadm (by simp)
   have hcorr := (Exotic.fundCorr_plus hp2 hq (le_refl 4)).1
   refine ⟨hperf R hpair.mem, hperf R' hpair.mem', hcorr R hpair.mem, hcorr R' hpair.mem', ?_, ?_⟩
   · exact injOn_of_ker_le_center (ker_spinAction_le_center _) fun r hr hcen =>
@@ -186,7 +187,7 @@ theorem outerOn_of_pair_ord_d4 (hfl : D4FixLift p f) (hp2 : p ≠ 2) (hq : 5 ≤
     hvS (ψ r) (Or.inl ⟨r, hr, rfl⟩) (mem_normalizer_range ψ r)
   have hvR' : ∀ r ∈ R', v * spinInd ψ r = spinInd ψ r * v := fun r hr =>
     hvS (ψ r) (Or.inr ⟨r, hr, rfl⟩) (mem_normalizer_range ψ r)
-  exact alphaOf_spin_twin_pair_outer_ord hodd (five_le_card_galoisField hq)
+  exact alphaOf_spin_twin_pair_outer_ord hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadPlus 4 _) (range_spinAction_quadPlus hn3) (by omega) hRp hR'p
     hRc hR'c hinj hinj' hpair.ne hpair.hx hpair.hx2 hpair.hx1 hpair.hx' hpair.hx'2 hpair.hx'1 hord
     hpair.ker hlift v hvR hvR' hy2 hy1 (hyz (mem_normalizer_range ψ x))

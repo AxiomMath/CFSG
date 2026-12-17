@@ -13,25 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
 
-private theorem card_center_eq_card_inf_centralizer {M : Type} [Group M] (L' : Subgroup M) :
-    Nat.card (Subgroup.center L') =
-      Nat.card (L' ⊓ Subgroup.centralizer (L' : Set M) : Subgroup M) := by
-  have hmap : (Subgroup.center L').map L'.subtype =
-      L' ⊓ Subgroup.centralizer (L' : Set M) := by
-    ext g
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      refine ⟨c.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
-      intro y hy
-      exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hc ⟨y, hy⟩)
-    · rintro ⟨hgL, hgc⟩
-      refine ⟨⟨g, hgL⟩, Subgroup.mem_center_iff.mpr ?_, rfl⟩
-      intro y
-      exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hgc y.1 y.2)
-  rw [← hmap]
-  exact Nat.card_congr
-    ((Subgroup.center L').equivMapOfInjective L'.subtype L'.subtype_injective).toEquiv
-
 theorem position_innerModel_twE6
     {n p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ n) ^ 2) (hpq : p ∣ 2 ^ n + 1) {M : Type} [Group M] [Finite M]
@@ -56,7 +37,7 @@ theorem position_innerModel_twE6
     exact hpos.2.2.2.1 ⟨(x : M), hx⟩
   have hA : IsElemAbelian p A := by
     rw [hAdef]
-    exact ggIsElemAbelian_map (ggIsElemAbelian_subgroupOf hpos.2.1 _) (ggLAut L' θ)
+    exact ggIsElemAbelian_map (Open.IsElemAbelian.subgroupOf hpos.2.1 _) (ggLAut L' θ)
   have hperf : commutator (TwE6Delta.RecipeR K n) = ⊤ := by
     rw [eq_top_iff]
     intro y _
@@ -74,7 +55,7 @@ theorem position_innerModel_twE6
   have hZc : ¬ p ∣ Nat.card (Subgroup.center L') :=
     hcp ↥L' (ggQuotHom θ) (ggQuotHom_surjective θ) (by rw [ker_ggQuotHom]) hpos.1
   have hZ' : ¬ p ∣ Nat.card (L' ⊓ Subgroup.centralizer (L' : Set M) : Subgroup M) := by
-    rw [← card_center_eq_card_inf_centralizer L']
+    rw [← card_center_eq_inf L']
     exact hZc
   have hscA : GGTorusSelfCent p A := by
     rw [hAdef]

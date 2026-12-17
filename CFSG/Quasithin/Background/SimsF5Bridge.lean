@@ -39,22 +39,6 @@ theorem br_pResidual_eq_top {M : Type} [Group M] [Finite M]
   rw [he] at hle
   exact hle (Subgroup.mem_top x)
 
-theorem br_pCoreOf_map {A B : Type*} [Group A] [Group B] {f : A →* B}
-    (hf : Function.Injective f) (p : ℕ) (L : Subgroup A) :
-    pCoreOf p (L.map f) = (pCoreOf p L).map f := by
-  let e : ↥L ≃* ↥(L.map f) := L.equivMapOfInjective f hf
-  have he := CFSG.pCore_map_iso p e
-  ext y
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [← he] at hw
-    obtain ⟨v, hv, rfl⟩ := hw
-    exact ⟨v, ⟨v, hv, rfl⟩, rfl⟩
-  · rintro ⟨x, ⟨v, hv, rfl⟩, rfl⟩
-    refine ⟨e v, ?_, rfl⟩
-    rw [← he]
-    exact ⟨v, hv, rfl⟩
-
 
 section Normalizers
 

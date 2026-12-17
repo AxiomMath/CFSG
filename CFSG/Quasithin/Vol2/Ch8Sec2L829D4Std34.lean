@@ -77,11 +77,6 @@ theorem hX_sd4 (m : ℕ) : rho9 x2G (toW 9 m) = toW 9 (actM colsX2 m) := actsBy_
 
 theorem hY_sd4 (m : ℕ) : rho9 y2G (toW 9 m) = toW 9 (actM colsY2 m) := actsBy_rho9_y2 m
 
-theorem toW9_inv_sd4 (m : ℕ) : (toW 9 m)⁻¹ = toW 9 m := by
-  have h := toW_xor 9 m m
-  rw [Nat.xor_self, toW_zero] at h
-  exact inv_eq_of_mul_eq_one_right h.symm
-
 theorem inv_action_sd4 {g : MulAut (Wn 9)} {c c' : List ℕ}
     (h : ∀ m, g (toW 9 m) = toW 9 (actM c m))
     (hc : ∀ m < 2 ^ 9, actM c (actM c' m) = m) (m : ℕ) (hm : m < 2 ^ 9) :
@@ -127,13 +122,13 @@ def Sst_sd4 : Subgroup (MulAut (Wn 9)) where
 theorem x_mem_Sst_sd4 : rho9 x2G ∈ Sst_sd4 := by
   intro v
   obtain ⟨m, hm, rfl⟩ := toW_surj 9 v
-  rw [hX_sd4, toW9_inv_sd4, ← toW_xor]
+  rw [hX_sd4, CFSG.Quasithin.H.L34Z.toW_inv, ← toW_xor]
   exact toW_mem_maskSub (c_gen_mask_sd4 m (c_mem512_sd4 m hm)).1
 
 theorem y_mem_Sst_sd4 : rho9 y2G ∈ Sst_sd4 := by
   intro v
   obtain ⟨m, hm, rfl⟩ := toW_surj 9 v
-  rw [hY_sd4, toW9_inv_sd4, ← toW_xor]
+  rw [hY_sd4, CFSG.Quasithin.H.L34Z.toW_inv, ← toW_xor]
   exact toW_mem_maskSub (c_gen_mask_sd4 m (c_mem512_sd4 m hm)).2
 
 theorem comm_le_M_sd4 : comm_sd4 P2 ≤ maskSub 9 N0L_sd4 := by
@@ -168,13 +163,13 @@ theorem gen_mem_comm_sd4 (i : ℕ) : toW 9 (actM colsX2 (2 ^ i) ^^^ 2 ^ i) ∈ c
   have h1 : rho9 x2G (toW 9 (2 ^ i)) * (toW 9 (2 ^ i))⁻¹ ∈ comm_sd4 P2 :=
     Subgroup.subset_closure ⟨rho9 x2G, Subgroup.subset_closure (Set.mem_insert _ _),
       toW 9 (2 ^ i), rfl⟩
-  rwa [hX_sd4, toW9_inv_sd4, ← toW_xor] at h1
+  rwa [hX_sd4, CFSG.Quasithin.H.L34Z.toW_inv, ← toW_xor] at h1
 
 theorem genY_mem_comm_sd4 (i : ℕ) : toW 9 (actM colsY2 (2 ^ i) ^^^ 2 ^ i) ∈ comm_sd4 P2 := by
   have h1 : rho9 y2G (toW 9 (2 ^ i)) * (toW 9 (2 ^ i))⁻¹ ∈ comm_sd4 P2 :=
     Subgroup.subset_closure ⟨rho9 y2G, Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl),
       toW 9 (2 ^ i), rfl⟩
-  rwa [hY_sd4, toW9_inv_sd4, ← toW_xor] at h1
+  rwa [hY_sd4, CFSG.Quasithin.H.L34Z.toW_inv, ← toW_xor] at h1
 
 theorem gensList_comm_sd4 : ∀ g ∈ gensList_sd4, toW 9 g ∈ comm_sd4 P2 := by
   intro g hg
@@ -204,7 +199,7 @@ theorem irr_sd4 (C : Subgroup (Wn 9)) (hUC : U0 ≤ C) (hCM : C ≤ maskSub 9 N0
   · exact Or.inl hCU
   right
   have hlt : U0 < C := lt_of_le_of_ne hUC (Ne.symm hCU)
-  obtain ⟨c, hcC, hcU⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨c, hcC, hcU⟩ := _root_.exists_mem_notMem_of_lt hlt
   obtain ⟨m, hm, rfl⟩ := hCM hcC
   have hmU : m ∉ combos U0Basis := fun h => hcU (toW_mem_maskSub h)
   obtain ⟨r, hr, hmr⟩ := c_red_sd4 m hm hmU
@@ -260,7 +255,7 @@ theorem nonab_sd4 : ∃ p ∈ P2, ∃ q ∈ P2, ∃ n ∈ maskSub 9 N0L_sd4,
   have hlt2 : ∀ m, actM colsY2i m < 2 ^ 9 := fun m => actM_lt (by decide) m
   rw [e1]
   simp only [MulAut.mul_apply]
-  rw [hXi_sd4 32 h32, hYi_sd4 _ (hlt1 32), hX_sd4, hY_sd4, toW9_inv_sd4, ← toW_xor]
+  rw [hXi_sd4 32 h32, hYi_sd4 _ (hlt1 32), hX_sd4, hY_sd4, CFSG.Quasithin.H.L34Z.toW_inv, ← toW_xor]
   intro h
   obtain ⟨m, hm, hmk⟩ := h
   have hm_eq := toW_inj (combos_lt U0Basis_lt m hm) c_nonab2_lt_sd4 hmk

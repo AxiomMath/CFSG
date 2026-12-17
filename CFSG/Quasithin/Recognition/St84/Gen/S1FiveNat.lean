@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421F112
 
 import CFSG.GroupTheory.ConjQuot
 import CFSG.Walter.PSL2Facts.Even
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -121,7 +122,7 @@ theorem NatQuot.exists_conj_mul_mem {L E Z : Subgroup G} [Finite ↥L] {n : ℕ}
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L), Nat.mul_comm]
   have hcardO : Nat.card (oTwoQuot ↥L) = q * (q ^ 2 - 1) := by
     obtain ⟨e⟩ := hq
-    rw [Nat.card_congr e.toEquiv, CFSG.Walter.psl2_even_card (by omega : n ≠ 0)]
+    rw [Nat.card_congr e.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega : n ≠ 0)]
   have hpar : Odd (q ^ 2 - 1) := by
     have hqeven : Even q := by
       dsimp [q]

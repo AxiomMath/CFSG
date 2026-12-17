@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86ChiefFixed
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -154,7 +155,7 @@ theorem relIndex_le_pow_of_fixedPointFree
       (sup_le hYHi hstep.2.2.1.le) hcommSup
     have hrel : (Y ⊓ L).relIndex Y = L.relIndex (Y ⊔ L) := by
       rw [inf_comm, Subgroup.inf_relIndex_right]
-      exact (B6.relIndex_sup_eq_of_le_normalizer hYLnorm).symm
+      exact (relIndex_sup_of_le_normalizer_ctl hYLnorm).symm
     have hmul : Lo.relIndex (Y ⊓ L) * (Y ⊓ L).relIndex Y = Lo.relIndex Y :=
       Subgroup.relIndex_mul_relIndex (H := Lo) (K := Y ⊓ L) (L := Y) hLoY' inf_le_left
     rw [← hmul]

@@ -103,7 +103,7 @@ theorem exists_point_involution {H : Subgroup G} {z u v : G}
   have hvinv : v⁻¹ ∈ Subgroup.centralizer ({u} : Set G) := Subgroup.inv_mem _ hvu
   have hvv : v⁻¹ * v⁻¹ = 1 := by rw [← mul_inv_rev, hv2, inv_one]
   let vΔ : elementFixedSet H u → elementFixedSet H u := fun δ =>
-    ⟨pointRightCosetMul H δ v⁻¹, original_centralizer_preserves_full_fixedSet H u _ hvinv _ δ.2⟩
+    ⟨pointRightCosetMul H δ v⁻¹, LocalCriterionDenominator.centralizer_preserves_elementFixedSet H u _ hvinv _ δ.2⟩
   have hcomm : ∀ (l : localInvolutionPointHull z u) (δ : elementFixedSet H u),
       vΔ (l • δ) = normalizerConj _ hv l • vΔ δ := by
     intro l δ

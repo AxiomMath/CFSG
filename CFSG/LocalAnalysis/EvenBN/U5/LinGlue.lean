@@ -28,6 +28,10 @@ public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofTenThree
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofTwelveA
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofTwelveB
 public import CFSG.Yardstones.M41b0c98b3153.Definitions
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.EvenBN.U5.CaseBBasic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -109,15 +113,6 @@ theorem lin_nonempty_caseData (hl : d.LinCtx) (hs : d.Sec3_11) : Nonempty d.Case
     fun x hx => ⟨⟨x, hPL hx⟩, hQ hx, rfl⟩, k, hk, ψ, α, hdiag, hswap⟩⟩
 
 end Data
-
-theorem lin_isPerfect_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hna : ∃ a b : X, a * b ≠ b * a) : Group.IsPerfect X :=
-  ⟨(IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X)).resolve_left fun hb => by
-    obtain ⟨a, b, hab⟩ := hna
-    have hmem : ⁅a, b⁆ ∈ commutator X :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [hb, Subgroup.mem_bot] at hmem
-    exact hab (commutatorElement_eq_one_iff_mul_comm.1 hmem)⟩
 
 namespace LinCase
 
@@ -239,7 +234,7 @@ theorem LinSteps.false_of_linCtx (hl : d.LinCtx) : False := by
   have hout := st.a6 G f K h d hl k12 c R hR hSR
   have hkc := Data.sec43_three hl k12 c h42 h44 R hout
   have : IsSimpleGroup G := hd.setting.std.simple
-  have : Group.IsPerfect G := lin_isPerfect_of_simple hd.setting.std.nonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hd.setting.std.nonab
   have hDS : d.D ≤ c.S := (k12.s9_1 c.S c.S_syl c.P_le_S).1 ▸ le_sup_right
   have hne : c.Bc ≠ c.Bt := by
     intro heq

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLatPerpBase
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -25,7 +26,7 @@ theorem ggPerpComp_reflect (τ : Tag) (p : ℕ) (i : Fin τ.rank) {α : Fin τ.r
     rw [hperp] at hβ hγ ⊢
     obtain ⟨β', hβ', rfl⟩ := hβ
     obtain ⟨γ', hγ', rfl⟩ := hγ
-    exact (latLinked_image_iff _ (reflect τ i) (reflect_injective τ i) (reflect_invol τ i) rfl
+    exact (latLinked_image_iff _ (reflect τ i) (reflect_injective τ i) (CFSG.Blueprint.Chevalley.reflect_reflect τ i) rfl
       (latGram_reflect τ i)).mpr (hconn β' hβ' γ' hγ')
   · refine (Nat.card_congr ?_).trans hcard
     rw [hperp]
@@ -76,10 +77,6 @@ theorem eq_smul_of_mulVec_supported {N : ℕ} {K : Type*} [Field K]
       simp
   exact sub_eq_zero.mp (Matrix.eq_zero_of_mulVec_eq_zero hT hsub)
 
-theorem latGram_single_single {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (i j : Fin N) :
-    latGram S (Pi.single i 1) (Pi.single j 1) = S i j := by
-  simp [latGram, Pi.single_apply]
-
 theorem ggSymmCartan_diag_ne_zero (τ : Tag) (j : Fin τ.rank) :
     Tag.symmetrizedCartan τ j j ≠ 0 := by
   cases τ <;> fin_cases j <;> decide +kernel
@@ -112,8 +109,8 @@ theorem ggCertDet_ne_zero {τ : Tag} {j : Fin τ.rank} {p : ℕ}
   rcases hval with h | h | h | h <;> rw [h]
   · rw [Int.cast_one]; exact lat_zmod_one_ne_zero hp
   · rw [Int.cast_neg, Int.cast_one]; exact neg_ne_zero.mpr (lat_zmod_one_ne_zero hp)
-  · rw [Int.cast_ofNat]; exact lat_zmod_two_ne_zero hp hp2
-  · rw [Int.cast_neg, Int.cast_ofNat]; exact neg_ne_zero.mpr (lat_zmod_two_ne_zero hp hp2)
+  · rw [Int.cast_ofNat]; exact CFSG.two_ne_zero_zmod hp hp2
+  · rw [Int.cast_neg, Int.cast_ofNat]; exact neg_ne_zero.mpr (CFSG.two_ne_zero_zmod hp hp2)
 
 section Cert
 
@@ -189,7 +186,7 @@ theorem ggPerpComp_basis {τ : Tag} (j : Fin τ.rank) (p : ℕ) (hp : p.Prime) (
     rw [hg, latChar_corootCoord, ((ggCartCheck_sound hcart j hβroot).2.2).mpr hβgram]
     simp
   have hgj : g j = 2 := ggCorootCoord_basis_apply τ j p
-  have hgne : g j ≠ 0 := by rw [hgj]; exact lat_zmod_two_ne_zero hp hp2
+  have hgne : g j ≠ 0 := by rw [hgj]; exact CFSG.two_ne_zero_zmod hp hp2
   have hg0 : g ≠ 0 := fun h0 => hgne (by rw [h0]; rfl)
   have hTdet : (ggCertT τ j p).det ≠ 0 := by
     have hmap : (ggCertT τ j p).det = (((ggCertMat τ j).det : ℤ) : ZMod p) := by

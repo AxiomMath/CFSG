@@ -2,7 +2,6 @@ module
 
 public import CFSG.Sporadic.Co2Jc.Native.Forms
 
-public import Certificates.Data.Kernel.RangeSplit
 public import Certificates.Data.Kernel.BitT
 import CFSG.Certificates.Kernel.Common.Harness
 
@@ -12,7 +11,7 @@ set_option maxHeartbeats 0
 
 namespace CertificateChecks.KernelCo2Jc
 
-open CFSG.KC.RangeSplit CFSG.Sporadic.Co2Jc.Native CFSG.Sporadic.Co2Jc.Data
+open CFSG.Sporadic.Co2Jc.Native CFSG.Sporadic.Co2Jc.Data
 
 theorem forms_check_bilinCheck : CFSG.Sporadic.Co2Jc.Native.bilinCheck = true := by quickRfl
 
@@ -96,13 +95,13 @@ theorem forms_check_wedge9 : ((List.range 10).all fun j =>
 theorem forms_check_wedgeCheck : CFSG.Sporadic.Co2Jc.Native.wedgeCheck = true := by
   unfold wedgeCheck
   simp only [foldEqs_eq]
-  refine andT (by quickRfl) (List.all_eq_true.2 fun i hi => ?_)
+  refine Bool.and_intro (by quickRfl) (List.all_eq_true.2 fun i hi => ?_)
   have h := List.mem_range.1 hi
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 := by omega
   exacts [forms_check_wedge0, forms_check_wedge1, forms_check_wedge2, forms_check_wedge3, forms_check_wedge4, forms_check_wedge5, forms_check_wedge6, forms_check_wedge7, forms_check_wedge8, forms_check_wedge9]
 
 theorem forms_check : CFSG.Sporadic.Co2Jc.Native.formsOK = true := by
   unfold CFSG.Sporadic.Co2Jc.Native.formsOK
-  exact andT forms_check_bilinCheck forms_check_wedgeCheck
+  exact Bool.and_intro forms_check_bilinCheck forms_check_wedgeCheck
 
 end CertificateChecks.KernelCo2Jc

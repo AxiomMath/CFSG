@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.PairStabilizer.CentralizerOfV
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,19 +18,6 @@ abbrev W1sub (m : ℕ) : Subgroup (PairN (m + 1)) :=
 
 abbrev W2sub (m : ℕ) : Subgroup (PairN (m + 1)) :=
   V2n (m + 1) ⊓ perpN (m + 1) (Subgroup.zpowers (pairVec (ez m) 0) ⊔ Subgroup.zpowers (pairVec 0 (ez m)))
-
-private theorem zmod_two_eq_zero_or_one (t : ZMod 2) : t = 0 ∨ t = 1 := by
-  revert t
-  decide
-
-private theorem eq_one_or_eq_of_mem_zpowers_sq {G : Type*} [Group G] {v x : G}
-    (hv : v ^ 2 = 1) (hx : x ∈ Subgroup.zpowers v) : x = 1 ∨ x = v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨t, ht | ht⟩ := Int.even_or_odd' k
-  · left
-    rw [ht, zpow_mul, zpow_ofNat, hv, one_zpow]
-  · right
-    rw [ht, zpow_add, zpow_mul, zpow_one, zpow_ofNat, hv, one_zpow, one_mul]
 
 private def polarAnn (x : PairN (m + 1)) : Subgroup (PairN (m + 1)) where
   carrier := {y | polarN (m + 1) x y = 0}
@@ -56,7 +44,7 @@ private theorem polarN_eq_zero_of_mem_zpowers {x v y : PairN (m + 1)}
 
 private theorem smul_ez_mem_zpowers (t : ZMod 2) :
     pairVec (t • ez m) 0 ∈ Subgroup.zpowers (pairVec (ez m) 0) := by
-  rcases zmod_two_eq_zero_or_one t with rfl | rfl
+  rcases zmod2_cases t with rfl | rfl
   · rw [zero_smul, ← pairVec_one]
     exact Subgroup.one_mem _
   · rw [one_smul]
@@ -64,7 +52,7 @@ private theorem smul_ez_mem_zpowers (t : ZMod 2) :
 
 private theorem smul_ez_mem_zpowers_v2 (t : ZMod 2) :
     pairVec 0 (t • ez m) ∈ Subgroup.zpowers (pairVec 0 (ez m)) := by
-  rcases zmod_two_eq_zero_or_one t with rfl | rfl
+  rcases zmod2_cases t with rfl | rfl
   · rw [zero_smul, ← pairVec_one]
     exact Subgroup.one_mem _
   · rw [one_smul]
@@ -308,7 +296,7 @@ theorem polar_W1_W2 : ∀ w ∈ W1sub m, w ≠ 1 → ∃ w' ∈ W2sub m, polarN 
     exact pairVec_one.symm
   obtain ⟨i, hi⟩ := Function.ne_iff.mp ha
   have hai : a i = 1 := by
-    rcases zmod_two_eq_zero_or_one (a i) with h | h
+    rcases zmod2_cases (a i) with h | h
     · exact absurd h hi
     · exact h
   have hi0 : i ≠ 0 := by
@@ -329,7 +317,7 @@ theorem polar_W2_W1 : ∀ w' ∈ W2sub m, w' ≠ 1 → ∃ w ∈ W1sub m, polarN
     exact pairVec_one.symm
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hb
   have hbi : b i = 1 := by
-    rcases zmod_two_eq_zero_or_one (b i) with h | h
+    rcases zmod2_cases (b i) with h | h
     · exact absurd h hi
     · exact h
   have hi0 : i ≠ 0 := by

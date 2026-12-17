@@ -22,10 +22,6 @@ theorem fixGood_bot (m : ℕ) (P : Subgroup (MulAut Y)) (t : MulAut Y) :
   · simp
   · simp
 
-theorem isInv_iff {Λ : Subgroup (MulAut Y)} {U : Subgroup Y} :
-    XMod.IsInv ↥Λ U ↔ ∀ l ∈ Λ, ∀ u ∈ U, l u ∈ U :=
-  ⟨fun h l hl u hu => h ⟨l, hl⟩ u hu, fun h a u hu => h a a.2 u hu⟩
-
 theorem exists_iso_fix {Λ : Subgroup (MulAut Y)} {N M : Subgroup Y} (h : XMod.Iso ↥Λ N M) :
     ∃ φ : ↥N ≃* ↥M, ∀ Q : Subgroup (MulAut Y), Q ≤ Λ → ∀ n : ↥N, (n : Y) ∈ fixV Q →
       ((φ n : ↥M) : Y) ∈ fixV Q := by
@@ -85,33 +81,6 @@ theorem fix_components {q : MulAut Y} {U₁ U₂ : Subgroup Y} (h₁ : ∀ u ∈
   rw [h0] at hfix
   exact mul_left_cancel hfix
 
-theorem card_sup_of_inf_eq_bot {U₁ U₂ : Subgroup Y} (hd : U₁ ⊓ U₂ = ⊥) :
-    Nat.card ↥(U₁ ⊔ U₂) = Nat.card ↥U₁ * Nat.card ↥U₂ := by
-  let f : ↥U₁ × ↥U₂ → ↥(U₁ ⊔ U₂) := fun p =>
-    ⟨(p.1 : Y) * (p.2 : Y), Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Bijective f := by
-    refine ⟨?_, ?_⟩
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-      have e : (a : Y) * b = a' * b' := congrArg Subtype.val hab
-      have h0 : (a' : Y)⁻¹ * a ∈ U₁ ⊓ U₂ := by
-        refine ⟨U₁.mul_mem (U₁.inv_mem a'.2) a.2, ?_⟩
-        have : (a' : Y)⁻¹ * a = b' * (b : Y)⁻¹ := by
-          calc (a' : Y)⁻¹ * a = (a' : Y)⁻¹ * (a * b) * (b : Y)⁻¹ := by group
-            _ = (a' : Y)⁻¹ * (a' * b') * (b : Y)⁻¹ := by rw [e]
-            _ = b' * (b : Y)⁻¹ := by group
-        rw [this]
-        exact U₂.mul_mem b'.2 (U₂.inv_mem b.2)
-      rw [hd, Subgroup.mem_bot, inv_mul_eq_one] at h0
-      have ha : a = a' := Subtype.ext h0.symm
-      subst ha
-      have : (b : Y) = b' := mul_left_cancel e
-      exact Prod.ext rfl (Subtype.ext this)
-    · rintro ⟨y, hy⟩
-      obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := Subgroup.mem_sup.1 hy
-      exact ⟨(⟨u₁, hu₁⟩, ⟨u₂, hu₂⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
-
 theorem FixGood.sup {m : ℕ} {P : Subgroup (MulAut Y)} {t : MulAut Y} {Λ : Subgroup (MulAut Y)}
     (hP : P ≤ Λ) (ht : t ∈ Λ) {U₁ U₂ : Subgroup Y} (h₁ : ∀ l ∈ Λ, ∀ u ∈ U₁, l u ∈ U₁)
     (h₂ : ∀ l ∈ Λ, ∀ u ∈ U₂, l u ∈ U₂) (hd : U₁ ⊓ U₂ = ⊥) (g₁ : FixGood m P t U₁)
@@ -131,7 +100,7 @@ theorem FixGood.sup {m : ℕ} {P : Subgroup (MulAut Y)} {t : MulAut Y} {Λ : Sub
     rw [← hd]
     exact inf_le_inf inf_le_left inf_le_left
   refine ⟨?_, fun k hk => ?_⟩
-  · rw [card_sup_of_inf_eq_bot hd, hsupfix, card_sup_of_inf_eq_bot hdisj, mul_pow, g₁.1, g₂.1]
+  · rw [cbs_card_sup_of_inf_eq_bot hd, hsupfix, cbs_card_sup_of_inf_eq_bot hdisj, mul_pow, g₁.1, g₂.1]
   · refine (Subgroup.eq_bot_iff_forall _).2 fun y hy => ?_
     obtain ⟨⟨hyU, hyP⟩, hyZ⟩ := hy
     have hZ : Subgroup.zpowers (t ^ k) ≤ Λ := Subgroup.zpowers_le.2 (pow_mem ht k)

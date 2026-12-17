@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitRootData
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -153,9 +155,6 @@ variable {r : ℕ} {k : Type} [Field k]
 
 @[simp] theorem coordIdx_swap (a : Fin r ⊕ Fin r) : coordIdx a.swap = coordIdx a := by
   rcases a with i | i <;> rfl
-
-theorem swap_ne_self (a : Fin r ⊕ Fin r) : a.swap ≠ a := by
-  rcases a with i | i <;> simp
 
 variable {a b : Fin r ⊕ Fin r}
 
@@ -531,14 +530,6 @@ end Conj
 
 section Commute
 
-theorem eichler_swap {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {u v : V} (hu : Q u = 0) (hv : Q v = 0) (huv : polar Q u v = 0) :
-    eichler Q u v = eichler Q v (-u) := by
-  have hvu : polar Q v (-u) = 0 := by rw [polar_neg_right, polar_comm, huv, neg_zero]
-  refine LinearEquiv.ext fun x => ?_
-  rw [eichler_apply hu huv, eichler_apply hv hvu, hv, QuadraticMap.map_neg, hu, polar_neg_right]
-  module
-
 variable {r : ℕ} {k : Type} [Field k]
 
 theorem eichler_single_mem_rootGroup {c d : Fin r ⊕ Fin r} (h : d ≠ c.swap) (t : k) :
@@ -550,7 +541,7 @@ theorem eichler_single_mem_rootGroup' {c d : Fin r ⊕ Fin r} (h : d ≠ c.swap)
     eichler (quadPlus r k) (Pi.single c 1) (t • Pi.single d 1) ∈
       rootGroup (quadPlus r k) (Pi.single d 1) := by
   have hc : c ≠ d.swap := fun h' => h (by rw [h', Sum.swap_swap])
-  rw [eichler_swap (quadPlus_single c)
+  rw [SeitzReduction.OmegaPilot.eichler_eq_eichler_neg (quadPlus_single c)
     (by rw [map_smul_eq_sq, quadPlus_single, mul_zero]) (polar_single_smul_single h t),
     eichler_smul_left, smul_neg, ← neg_smul]
   exact eichler_single_mem_rootGroup hc _

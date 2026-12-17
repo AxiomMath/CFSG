@@ -5,6 +5,8 @@ import CFSG.GroupTheory.WielandtProductBasic
 import CFSG.RankThree.PartOne.S12.Sec15Final
 import CFSG.RankThree.PartTwo.Sec11.Item113
 import CFSG.RankThree.PartTwo.Sec18.Item183NMProofCb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -62,7 +64,7 @@ theorem normalizer_le_of_le_normalizer_zpowers (h1812 : Item181_2) (h184 : Item1
   have hA3 : IsPGroup 3 A := fun x => ⟨1, Subtype.ext (by simpa using hA.1.2 _ x.2)⟩
   have hAP : A ≤ P := le_of_isSylowOf (Subgroup.le_normalizer (H := A)) hA3 hP
   have hPC : P ≤ Subgroup.centralizer ({c} : Set G) :=
-    Sec11.le_centralizer_of_le_normalizer_zpowers (orderOf_eq_three_of_sec18H h184 hH)
+    Sec12.le_centralizer_of_isPGroup (orderOf_eq_three_of_sec18H h184 hH)
       hP.isPGroup (hP.le.trans hWc)
   have hBK := SylowFusion.isSylowOf_lc h1812 h184 hH
   have hPK : P ⊓ lc H c = B :=
@@ -124,6 +126,6 @@ theorem item184_6_of (h1812 : Item181_2) (h184 : Item184_1) (h1842 : Item184_2)
   refine isSylowOf_top_of_normalizer_le hP ?_
   rcases h1845 G A M H c hH P hP with ⟨hWc, -, -⟩ | ⟨-, -, hAP, hchar, -⟩
   · exact normalizer_le_of_le_normalizer_zpowers h1812 h184 h1842 h1844 hH hP hWc
-  · exact CFSG.RankThree.PartOne.Sec15Final.normalizer_le_normalizer_of_characteristic hAP hchar
+  · exact normalizer_le_normalizer_of_characteristic_subgroupOf hAP hchar
 
 end CFSG.RankThree.PartTwo.Sec18

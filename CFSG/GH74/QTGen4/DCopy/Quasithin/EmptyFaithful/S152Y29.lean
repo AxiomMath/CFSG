@@ -65,8 +65,8 @@ theorem exists_Y1_of_line_F4 (hs : Setting152 T Mc M) (h : Data T Mc M) (h5 : St
       rw [← map_piStar_imageOTwoQuot h h.T_le]
       exact ⟨u, hu, rfl⟩
     exact hinvT _ hπu _ hw.2
-  have hT2G : IsPGroup 2 T := (isSylowTwoOf_of_le151 h.qtfe.sylow h.T_le).2.1
-  have hTs2 : IsPGroup 2 (imageOTwoQuot M T) := imageOTwoQuot_isPGroup h.T_le hT2G
+  have hT2G : IsPGroup 2 T := (isSylowTwoOf_of_isSylowTwo h.qtfe.sylow h.T_le).2.1
+  have hTs2 : IsPGroup 2 (imageOTwoQuot M T) := isPGroup_image_of_le h.T_le hT2G
 
   obtain ⟨W', -, hW'W, hTsW', hsup, hinf⟩ := B6.exists_isCompl_of_coprime_section (p := 3)
     (by norm_num) (K := Ws) (Φ := ⊥) (W := Ks) (T := imageOTwoQuot M T) bot_le hKW
@@ -93,7 +93,7 @@ theorem exists_Y1_of_line_F4 (hs : Setting152 T Mc M) (h : Data T Mc M) (h5 : St
     exact inf_eq_right.mpr hW'Ys
   have himg₁ : imageOTwoQuot M Y₁ = W' := by
     rw [hY₁, imageOTwoQuot_oTwoUpper hY₀M, himg₀]
-    exact oTwoUpper_eq_self_of_odd hW'odd
+    exact EmptyFaithfulMultiple.L15412.oTwoUpper_eq_self hW'odd
   have hTY₀ : T ≤ Subgroup.normalizer (Y₀ : Set G) := by
     rw [hY₀]
     intro t ht
@@ -152,7 +152,7 @@ theorem exists_Y1_of_line_F4 (hs : Setting152 T Mc M) (h : Data T Mc M) (h5 : St
   obtain ⟨d⟩ := S152N2.nonempty_d3_equiv_perm
   have hunique := isUniqueM_of_five_F4 h h5 hs hY₁M
     (not_le_Mc hRY₁ hodd (exists_nontrivial_action h hY₁M hactY₁))
-  exact ⟨Y₁, isY1_of_star h hY₁Y hTY₁ (by rw [hY₁]; exact (A4.oTwoUpper_oTwoUpper Y₀).symm)
+  exact ⟨Y₁, isY1_of_star h hY₁Y hTY₁ (by rw [hY₁]; exact (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' Y₀).symm)
     (Or.inl ⟨e.trans d⟩) hK hodd hunique⟩
 
 end S152Y

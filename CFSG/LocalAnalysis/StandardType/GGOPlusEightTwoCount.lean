@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOPlusEightTwoLayer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -109,18 +111,6 @@ theorem qsum_sq (hK : ∀ c : K, c = 0 ∨ c = 1) (Q : QuadraticForm K V) (S : S
           simp [hu]
         · intro h
           exact absurd (Finset.mem_univ _) h
-
-omit [CharP K 2] in
-theorem eq_zero_or_one_of_card_two [Finite K] (hcard : Nat.card K = 2) :
-    ∀ c : K, c = 0 ∨ c = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  intro a
-  have h := FiniteField.pow_card a
-  rw [← Nat.card_eq_fintype_card, hcard, pow_two] at h
-  have h' : a * (a - 1) = 0 := by rw [mul_sub, mul_one, h, sub_self]
-  rcases mul_eq_zero.mp h' with h0 | h0
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.mp h0)
 
 theorem qsum_eq [Finite K] [Module.Finite K V] (hcard : Nat.card K = 2) (Q : QuadraticForm K V)
     (S : Submodule K V)

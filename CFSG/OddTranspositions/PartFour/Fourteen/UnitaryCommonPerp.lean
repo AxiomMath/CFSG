@@ -17,9 +17,9 @@ public import CFSG.LargeExtraspecial.S9TIXC
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKGen
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfPSU
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Timmesfeld.Bridge.Asc72Triangle
 import CFSG.Timmesfeld.Bridge.OddLocalDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
@@ -464,25 +464,6 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
 
 local notation "σ₂" => unitaryInvolution F 2 n
 
-omit [Finite F] [CharP F 2] in
-private theorem rank_vecMulVec_eq_one {m : ℕ} {u w : Fin m → F} (hu : u ≠ 0) (hw : w ≠ 0) :
-    (Matrix.vecMulVec u w).rank = 1 := by
-  apply le_antisymm (Matrix.rank_vecMulVec_le u w)
-  obtain ⟨j, hj⟩ := Function.ne_iff.1 hw
-  rw [Nat.one_le_iff_ne_zero]
-  intro h0
-  rw [Matrix.rank_eq_finrank_span_cols, Submodule.finrank_eq_zero] at h0
-  have hcol : (Matrix.vecMulVec u w).col j ∈
-      Submodule.span F (Set.range (Matrix.vecMulVec u w).col) :=
-    Submodule.subset_span ⟨j, rfl⟩
-  rw [h0, Submodule.mem_bot] at hcol
-  apply hu
-  have h1 : w j • u = 0 := by
-    rw [← hcol]
-    ext i
-    simp [Matrix.vecMulVec_apply, mul_comm]
-  exact (smul_eq_zero.1 h1).resolve_left hj
-
 private theorem isUnitaryTransvectionIn_kFactsSuProjTv (hF : Nat.card F = (2 ^ n) ^ 2) {k : ℕ}
     {e : Fin k → F} (he0 : e ≠ 0) (he : herm σ₂ e e = 0) :
     IsUnitaryTransvectionIn k n (kFactsSuProjTv hF k e 1) := by
@@ -496,7 +477,7 @@ private theorem isUnitaryTransvectionIn_kFactsSuProjTv (hF : Nat.card F = (2 ^ n
   change Matrix.rank ((((suTv hσ e 1 : SUid σ₂ k) : GL (Fin k) F) :
     Matrix (Fin k) (Fin k) F) - 1) = 1
   rw [hM, tvMat, add_sub_cancel_left, one_smul]
-  refine rank_vecMulVec_eq_one he0 ?_
+  refine sp_rank_vecMulVec_eq_one he0 ?_
   obtain ⟨i, hi⟩ := Function.ne_iff.1 he0
   intro h0
   exact (map_ne_zero σ₂).mpr hi (congrFun h0 i)
@@ -647,7 +628,7 @@ private theorem center_statedSU_two (hF : Nat.card F = (2 ^ n) ^ 2) :
     rw [← hrA, h5, map_one]
     rfl
   have hZ : Subgroup.center (StatedSU 2 (2 ^ n) F) = ⊥ := by
-    rw [← map_center_mulEquiv e, hc, Subgroup.map_bot]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv e, hc, Subgroup.map_bot]
   rw [hZ]
   symm
   refine (Subgroup.eq_bot_iff_forall _).mpr fun g hg => ?_
@@ -675,7 +656,7 @@ private theorem ker_kFactsSuProj_eq_center (hF : Nat.card F = (2 ^ n) ^ 2) {k : 
     (kFactsSuProj hF k).ker = Subgroup.center (SUid σ₂ k) := by
   have hN := center_statedSU hF hk hk3
   let eSU : SUid σ₂ k ≃* StatedSU k (2 ^ n) F := MulEquiv.subgroupCongr (SUid_eq_statedSU hF k)
-  have hmap := map_center_mulEquiv eSU
+  have hmap := ComponentClassification.OuterAutomorphisms.center_map_equiv eSU
   ext g
   rw [MonoidHom.mem_ker]
   have h1 : kFactsSuProj hF k g = 1 ↔
@@ -774,7 +755,7 @@ theorem isUnitaryTransvection_closure_commonCommute {X : Type} [Group X]
     let Φ : SUid (unitaryInvolution F 2 f) k ≃* ↥(Subgroup.closure S) :=
       (MonoidHom.ofInjective hΘ'inj).trans (MulEquiv.subgroupCongr hL)
     have hΦc : (Subgroup.center (SUid (unitaryInvolution F 2 f) k)).map Φ.toMonoidHom =
-        Subgroup.center ↥(Subgroup.closure S) := map_center_mulEquiv Φ
+        Subgroup.center ↥(Subgroup.closure S) := ComponentClassification.OuterAutomorphisms.center_map_equiv Φ
     let e₁ : SUid (unitaryInvolution F 2 f) k ⧸
         Subgroup.center (SUid (unitaryInvolution F 2 f) k) ≃*
         ↥(Subgroup.closure S) ⧸ Subgroup.center ↥(Subgroup.closure S) :=

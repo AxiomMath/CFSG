@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.SylowTwoNormalizer.Sym
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -44,7 +45,7 @@ theorem eq_one_of_mem_normalizer_of_isPretransitive (h8 : 8 ≤ Nat.card Ω)
   have h2 : 2 ≤ Nat.card Ω := by omega
   have hRtwo : 2 * Nat.card R = 2 ^ (2 ^ a - 1) := by
     have h := two_mul_card_eq_of_not_two_dvd_relIndex h2 hRA hR hRi
-    rwa [hn, padicValNat_two_factorial_two_pow] at h
+    rwa [hn, padicValNat_factorial_two_pow] at h
   have hRcard : Nat.card R = 2 ^ (2 ^ a - 2) := by
     have h1 := eq_two_pow_pred_of_two_mul_eq_two_pow (n := 2 ^ a - 1) (by omega) hRtwo
     rwa [show 2 ^ a - 1 - 1 = 2 ^ a - 2 by omega] at h1
@@ -85,13 +86,13 @@ theorem eq_one_of_mem_normalizer_of_isPretransitive (h8 : 8 ≤ Nat.card Ω)
   have hpdata : ∃ p ≤ 2 ^ (a - 1) - 1, Nat.card (restr R₀ B) = 2 ^ p := by
     have hdvd : Nat.card (restr R₀ B) ∣ 2 ^ padicValNat 2 (Nat.card ↥B).factorial :=
       card_dvd_of_isPGroup (Ω := ↥B) (isPGroup_restr hR₀ B)
-    rw [hBpow, padicValNat_two_factorial_two_pow] at hdvd
+    rw [hBpow, padicValNat_factorial_two_pow] at hdvd
     exact (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   obtain ⟨p, hp_le, hpcard⟩ := hpdata
   have hqdata : ∃ q ≤ 2 ^ (a - 1) - 1, Nat.card (restr R₀ Bᶜ) = 2 ^ q := by
     have hdvd : Nat.card (restr R₀ Bᶜ) ∣ 2 ^ padicValNat 2 (Nat.card ↥Bᶜ).factorial :=
       card_dvd_of_isPGroup (Ω := ↥Bᶜ) (isPGroup_restr hR₀ Bᶜ)
-    rw [hBcpow, padicValNat_two_factorial_two_pow] at hdvd
+    rw [hBcpow, padicValNat_factorial_two_pow] at hdvd
     exact (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   obtain ⟨q, hq_le, hqcard⟩ := hqdata
   have hsum_ge : 2 ^ a - 3 ≤ p + q := by
@@ -116,10 +117,10 @@ theorem eq_one_of_mem_normalizer_of_isPretransitive (h8 : 8 ≤ Nat.card Ω)
       exact restr_inf_stabilizer R Bᶜ
     have hsylB : ¬ 2 ∣ (restr R₀ B).index := by
       refine not_two_dvd_index_of_dvd_card (Ω := ↥B) (isPGroup_restr hR₀ B) ?_
-      rw [hBpow, padicValNat_two_factorial_two_pow, hpcard, hpM]
+      rw [hBpow, padicValNat_factorial_two_pow, hpcard, hpM]
     have hsylBc : ¬ 2 ∣ (restr R₀ Bᶜ).index := by
       refine not_two_dvd_index_of_dvd_card (Ω := ↥Bᶜ) (isPGroup_restr hR₀ Bᶜ) ?_
-      rw [hBcpow, padicValNat_two_factorial_two_pow, hqcard, hqM]
+      rw [hBcpow, padicValNat_factorial_two_pow, hqcard, hqM]
     have hnormB : restrictHom B ⟨σ, hσB⟩ ∈
         normalizer ((restr R₀ B : Subgroup (Perm ↥B)) : Set (Perm ↥B)) := by
       have h := restrictHom_mem_normalizer hσB hσR
@@ -149,12 +150,12 @@ theorem eq_one_of_mem_normalizer_of_isPretransitive (h8 : 8 ≤ Nat.card Ω)
     by_cases hpM : p = 2 ^ (a - 1) - 1
     · have hsylB : ¬ 2 ∣ (restr R₀ B).index := by
         refine not_two_dvd_index_of_dvd_card (Ω := ↥B) (isPGroup_restr hR₀ B) ?_
-        rw [hBpow, padicValNat_two_factorial_two_pow, hpcard, hpM]
+        rw [hBpow, padicValNat_factorial_two_pow, hpcard, hpM]
       exact (false_of_card_eq_mul' (s := B) hR₀A hR₀ inf_le_right h2B hsylB hcardmul).elim
     · have hqM : q = 2 ^ (a - 1) - 1 := by omega
       have hsylBc : ¬ 2 ∣ (restr R₀ Bᶜ).index := by
         refine not_two_dvd_index_of_dvd_card (Ω := ↥Bᶜ) (isPGroup_restr hR₀ Bᶜ) ?_
-        rw [hBcpow, padicValNat_two_factorial_two_pow, hqcard, hqM]
+        rw [hBcpow, padicValNat_factorial_two_pow, hqcard, hqM]
       exact (false_of_card_eq_mul (s := B) hR₀A hR₀ inf_le_right h2Bc hsylBc hcardmul).elim
   rcases hcases with hpq | hpq
   · exact hother hpq

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCSteps
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCFive
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -102,13 +105,13 @@ theorem false_of_not_le_Q (hO : OrbitStmt) (hK : KillStmt) {U : Subgroup G} {u :
   set W0 := E3.wClos V 0 T with hW0
   have hUΩ : conjSubgroup V h ≤ zOmega W0 := fun x hx =>
     ⟨conjSubgroup_le_wClos_zero w.le_T hx, w.cent_W0 hx,
-      (isElemAbelian_conjSubgroup' c.elem h).2 x hx⟩
+      (Quasithin.conjSubgroup_isElemAbelian c.elem h).2 x hx⟩
   have hΩT : zOmega W0 ≤ T := fun x hx => E3.wClos_le 0 T hx.1
   have hTW0 : T ≤ normalizer (W0 : Set G) :=
     Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_wClos T)
-  have hTΩ : T ≤ normalizer (zOmega W0 : Set G) := NFW.le_normalizer_of_conj_mem fun t ht x hx =>
+  have hTΩ : T ≤ normalizer (zOmega W0 : Set G) := le_normalizer_of_forall_conj fun t ht x hx =>
     ⟨(Subgroup.mem_normalizer_iff.1 (hTW0 ht) x).1 hx.1,
-      (Subgroup.mem_normalizer_iff.1 (mem_normalizer_centralizer (hTW0 ht)) x).1 hx.2.1,
+      (Subgroup.mem_normalizer_iff.1 (CFSG.mem_normalizer_centralizer_of_mem (hTW0 ht)) x).1 hx.2.1,
       by rw [conj_pow, hx.2.2, mul_one, mul_inv_cancel]⟩
   set Eb := barSub ψ (zOmega W0) with hEb
   have hEbT : Eb ≤ barSub ψ T := barSub_mono hΩT

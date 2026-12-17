@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S8Final
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -82,7 +83,7 @@ theorem mem_normalizer_L {x : G} (hx : x * f ^ 2 = f ^ 2 * x) : x ∈ normalizer
 
 theorem y_conj_mem_LF : ∀ a ∈ L ⊔ zpowers f, y * a * y⁻¹ ∈ L ⊔ zpowers f := by
   intro a ha
-  obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup (hcom H) ha
+  obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers (hcom H) ha
   have e : y * (l * f ^ i) * y⁻¹ = (y * l * y⁻¹) * (y * f * y⁻¹) ^ i := by
     rw [conj_zpow]; group
   rw [e, H.yf]
@@ -93,10 +94,10 @@ theorem sq_mem_L {a : G} (ha : a * f ^ 2 = f ^ 2 * a) : a * a ∈ L := by
   have hf2 : f ^ 2 ∈ L := H.four.sq_mem
   have haN : a ∈ centralizer ({f ^ 2} : Set G) := mem_centralizer_singleton_iff.2 ha
   rw [H.cent_eq] at haN
-  rcases mem_or_exists_of_mem_sup_zpowers H.yy (y_conj_mem_LF H) haN with h | ⟨b, hb, rfl⟩
+  rcases mem_sup_zpowers_of_sq H.yy (y_conj_mem_LF H) haN with h | ⟨b, hb, rfl⟩
   · have := sq_mem_of_mem_sup_zpowers (hcom H) hf2 h
     rwa [sq] at this
-  · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup (hcom H) hb
+  · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers (hcom H) hb
     have hyb : y * (l * f ^ i) * y⁻¹ = (y * l * y⁻¹) * f⁻¹ ^ i := by
       rw [← H.yf, conj_zpow]; group
     have hl' : y * l * y⁻¹ ∈ L := (mem_normalizer_iff.1 (hyL H) l).1 hl
@@ -118,7 +119,7 @@ theorem sq_mem_L {a : G} (ha : a * f ^ 2 = f ^ 2 * a) : a * a ∈ L := by
 theorem comm_mem_L {e x : G} (he : e ∈ L ⊔ zpowers f) (hx : x * f ^ 2 = f ^ 2 * x) :
     e * x * e⁻¹ * x⁻¹ ∈ L := by
   have hf2 : f ^ 2 ∈ L := H.four.sq_mem
-  obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup (hcom H) he
+  obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers (hcom H) he
   have hxn := mem_normalizer_L H hx
   have hl' : x * l * x⁻¹ ∈ L := (mem_normalizer_iff.1 hxn l).1 hl
   have hxe : x * (l * f ^ i) * x⁻¹ = (x * l * x⁻¹) * (x * f * x⁻¹) ^ i := by
@@ -139,7 +140,7 @@ theorem comm_mem_L {e x : G} (he : e ∈ L ⊔ zpowers f) (hx : x * f ^ 2 = f ^ 
     exact L.mul_mem (L.mul_mem hl (zpow_mem hf2 i)) (L.inv_mem hl')
 
 theorem H1_cases {x : G} (hx : x ∈ L ⊔ zpowers y) : x ∈ L ∨ ∃ a ∈ L, x = a * y :=
-  mem_or_exists_of_mem_sup_zpowers H.yy
+  mem_sup_zpowers_of_sq H.yy
     (fun a ha => (mem_normalizer_iff.1 (hyL H) a).1 ha) hx
 
 theorem f_not_mem_H1 : f ∉ L ⊔ zpowers y := by

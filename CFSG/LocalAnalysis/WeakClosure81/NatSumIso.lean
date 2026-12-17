@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1521SA5Two
 public import CFSG.GH74.GLS.LU.Local.FiveCbarF
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -87,13 +88,7 @@ private theorem nat_card_mulAut_of_equiv_alt5 {X : Type} [Group X]
     (hA5 : Nonempty (X ≃* alternatingGroup (Fin 5))) : Nat.card (MulAut X) = 120 := by
   obtain ⟨e⟩ := hA5
   rw [Nat.card_congr (MulAut.congr e).toEquiv]
-  exact CFSG.GH74.GLS.LU.Local.Five.nat_card_mulAut_alternatingGroup_five
-
-private theorem nat_card_of_equiv_alt5 {X : Type} [Group X]
-    (hA5 : Nonempty (X ≃* alternatingGroup (Fin 5))) : Nat.card X = 60 := by
-  obtain ⟨e⟩ := hA5
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.GH74.GLS.LU.Local.Five.nat_card_alternatingGroup_five
+  exact RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five
 
 private theorem conj_injective_of_equiv_alt5 {X : Type} [Group X]
     (hA5 : Nonempty (X ≃* alternatingGroup (Fin 5))) :
@@ -111,7 +106,7 @@ private theorem conj_injective_of_equiv_alt5 {X : Type} [Group X]
     calc x * y = x * y * x⁻¹ * x := by group
       _ = y * x := by rw [h1]
   have hcent : e x = 1 := by
-    apply CFSG.GH74.GLS.LU.Local.Five.alternatingGroup_five_central_eq_one
+    apply alternatingGroup_five_central_eq_one
     intro b
     obtain ⟨y, rfl⟩ := e.surjective b
     show e y * e x = e x * e y
@@ -122,7 +117,7 @@ private theorem inner_index_two {X : Type} [Group X]
     (hA5 : Nonempty (X ≃* alternatingGroup (Fin 5))) :
     (MulAut.conj : X →* MulAut X).range.index = 2 := by
   have hinj := conj_injective_of_equiv_alt5 hA5
-  have hcardX := nat_card_of_equiv_alt5 hA5
+  have hcardX := card_eq_60_of_alt5 hA5
   have hcardAut := nat_card_mulAut_of_equiv_alt5 hA5
   have hker : Nat.card (MulAut.conj : X →* MulAut X).ker = 1 := by
     rw [(MonoidHom.ker_eq_bot_iff _).mpr hinj]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLoc442E
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpTrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -33,23 +35,9 @@ section Normalizer
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_conj_mem {W : Subgroup G} {g : G} (h1 : ∀ w ∈ W, g * w * g⁻¹ ∈ W)
-    (h2 : ∀ w ∈ W, g⁻¹ * w * g ∈ W) : g ∈ Subgroup.normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨h1 w, fun hw => ?_⟩
-  have := h2 _ hw
-  rwa [show g⁻¹ * (g * w * g⁻¹) * g = w by group] at this
-
-theorem le_normalizer_of_comm {S W : Subgroup G} (h : ∀ s ∈ S, ∀ w ∈ W, s * w = w * s) :
-    S ≤ Subgroup.normalizer (W : Set G) :=
-  le_normalizer_of_conj fun s hs w hw => by
-    rw [h s hs w hw]
-    simpa using hw
-
 theorem le_nS_of_comm {S W A : Subgroup G} (hAS : A ≤ S)
     (h : ∀ a ∈ A, ∀ w ∈ W, a * w = w * a) : A ≤ nS S W :=
-  fun _ ha => ⟨le_normalizer_of_comm h ha, hAS ha⟩
+  fun _ ha => ⟨CFSG.q_normalizes_of_comm h ha, hAS ha⟩
 
 theorem le_nS {S W : Subgroup G} (hWS : W ≤ S) : W ≤ nS S W :=
   fun _ hw => ⟨Subgroup.le_normalizer hw, hWS hw⟩

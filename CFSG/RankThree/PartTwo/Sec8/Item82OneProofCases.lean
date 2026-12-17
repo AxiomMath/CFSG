@@ -13,6 +13,10 @@ import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedReverse
 public import CFSG.RankThree.PartTwo.Sec4.Item47CasesOdd
 public import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -22,19 +26,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.KFacts
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
-
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  exact KP7.two_pow_odd_mod_three k
-
-theorem two_pow_mod_three_of_even {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem three_dvd_two_pow_add_one_of_odd {m : ℕ} (hm : Odd m) : 3 ∣ 2 ^ m + 1 := by
-  have := two_pow_mod_three_of_odd hm
-  omega
 
 theorem exists_eq_pow_of_pow_three_eq {p x m : ℕ} (hp : p.Prime) (h : x ^ 3 = p ^ m) :
     ∃ j, x = p ^ j ∧ m = 3 * j := by
@@ -98,7 +89,7 @@ theorem isList82One_of_psl2 {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
       obtain ⟨j, hj, hje⟩ := exists_eq_pow_of_pow_three_eq Nat.prime_three hcard
       obtain rfl : j = e' := by omega
       have hE9 := (e9Closed_psl2_of_card_eq_three_pow hj he2).of_mulEquiv ι
-      have hZ := KFacts.center_eq_bot_of_mulEquiv_fwd E.symm
+      have hZ := center_eq_bot_congr E.symm
         (CFSG.GorensteinWalter.psl2_center_eq_bot _)
       exact false_of_e9Closed h h27 hAN hcyc hZ hE9
   · exact Or.inr (Or.inl ⟨p, e', inferInstance, hp3, he', ⟨e₁⟩⟩)
@@ -110,12 +101,12 @@ theorem isList82One_of_projSL3 (hL3 : KF82LThreeWrong) {n : ℕ} (hn : 1 ≤ n)
   have hout := h.inducesOuterTheta
   rcases Nat.even_or_odd n with hne | hno
   · exfalso
-    have hq := two_pow_mod_three_of_even hne
+    have hq := two_pow_mod_three_even hne
     have hE9 := hL3 G L a n hne hn ⟨e₁⟩ ha3 h.inducesStdKind
     have hZ :=
-      KFacts.center_eq_bot_of_mulEquiv_fwd e₁.symm (Sec13.isPerfect_center_projSL 2 n hn hq).2
+      center_eq_bot_congr e₁.symm (Sec13.isPerfect_center_projSL 2 n hn hq).2
     exact false_of_e9Closed h h27 hAN hcyc hZ hE9
-  · have hq := two_pow_mod_three_of_odd hno
+  · have hq := two_pow_mod_three_odd hno
     have hK := card_galoisField 2 n hn
     have : Finite (GaloisField 2 n ≃+* GaloisField 2 n) := finite_ringAut Nat.prime_two hK
     set E := e₁.trans (projSLEquivProjectiveSL 3 (GaloisField 2 n))
@@ -130,7 +121,7 @@ theorem isList82One_of_projSL3 (hL3 : KF82LThreeWrong) {n : ℕ} (hn : 1 ≤ n)
 
 omit h27 hAN hcyc in
 theorem false_of_isSolvable (hs : Group.IsSolvable (L ⧸ aschbacherSolvableCore 3 L)) : False :=
-  false_of_isQuasisimple_of_isSolvable
+  Quasithin.H13.A5.false_of_isQuasisimple_isSolvable
     (Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_thetaComponentsAt) hs
 
 theorem isList82One_of_projSU (hPGU : KF82E9PGUThree) {m : ℕ} (hm : 1 ≤ m)
@@ -148,7 +139,7 @@ theorem isList82One_of_projSU (hPGU : KF82E9PGUThree) {m : ℕ} (hm : 1 ≤ m)
     lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hm2)
   rcases Nat.even_or_odd m with hme | hmo
   ·
-    have hq := two_pow_mod_three_of_even hme
+    have hq := two_pow_mod_three_even hme
     have : Finite (GaloisField 2 (2 * m) ≃+* GaloisField 2 (2 * m)) :=
       finite_ringAut Nat.prime_two hU.card
     set E := e₁.trans (projSUEquivUnitaryPSU 2 m hU)
@@ -163,7 +154,7 @@ theorem isList82One_of_projSU (hPGU : KF82E9PGUThree) {m : ℕ} (hm : 1 ≤ m)
     have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) = CFSG.Open.ordTwistedA 2 (2 ^ m) :=
       (Nat.card_congr e₁.toEquiv).trans (card_projSU_three_two hm)
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      KFacts.center_eq_bot_of_mulEquiv_fwd (e₁.trans (projSUEquivUnitaryPSU 2 m hU)).symm
+      center_eq_bot_congr (e₁.trans (projSUEquivUnitaryPSU 2 m hU)).symm
         (center_unitaryPSU_three_eq_bot hU hq2)
     have hodd := not_oddCharStdModel_of_mulEquiv_projSU hm2 e₁
     rcases h.inducesStdKind with hk | hk
@@ -184,7 +175,7 @@ theorem isList82One_of_statedSU (hPGU : KF82E9PGUThree) {m : ℕ} (hm : 1 ≤ m)
   have hU : UnitaryFieldData 2 m K := ⟨Nat.prime_two, hm, by rw [hK, ← pow_mul, mul_comm]⟩
   rcases Nat.even_or_odd m with hme | hmo
   · obtain ⟨e₂⟩ :=
-      nonempty_statedSU_mulEquiv_projSU hm (two_pow_mod_three_of_even hme) hK
+      nonempty_statedSU_mulEquiv_projSU hm (two_pow_mod_three_even hme) hK
     exact isList82One_of_projSU h h27 hAN hcyc hPGU hm (e₁.trans e₂)
   rcases Nat.lt_or_ge m 3 with hm3 | hm3
   ·
@@ -201,13 +192,13 @@ theorem isList82One_of_statedSU (hPGU : KF82E9PGUThree) {m : ℕ} (hm : 1 ≤ m)
         (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)
     exact false_of_isSolvable h
       (Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective)
-  have hm3' : 3 ∣ 2 ^ m + 1 := three_dvd_two_pow_add_one_of_odd hmo
+  have hm3' : 3 ∣ 2 ^ m + 1 := three_dvd_two_pow_add_one hmo
   have hL : IsoSUThree (L ⧸ aschbacherSolvableCore 3 L) (2 ^ m) :=
     ⟨K, inferInstance, inferInstance, hK, ⟨e₁⟩⟩
   rcases h.inducesStdKind with hk | hk
   · obtain ⟨K', _, hU', hq', hk'⟩ := inducesKindSU3_of_inducesStdKind hm3 hm3' hL hk
     obtain ⟨f₀, rfl, -⟩ := isoSUThree_barCentralizer_of_field hq' ha3 hk'
-    have hq : 2 ^ (3 * f₀) % 3 = 2 := two_pow_mod_three_of_odd hmo
+    have hq : 2 ^ (3 * f₀) % 3 = 2 := two_pow_mod_three_odd hmo
     exact Or.inr (Or.inr ⟨f₀, by omega, Or.inr (Or.inr
       ⟨K, inferInstance, inferInstance, Or.inr ⟨hK, hq, ⟨e₁⟩⟩⟩)⟩)
   · exact (not_inducesStdKind_graphField_of_isoSUThree hm3 hm3' hL hk).elim
@@ -249,7 +240,7 @@ theorem false_of_projSp {n : ℕ}
   set E := e₁.trans (projSpEquivStatedProj 2 (GaloisField 2 n))
   obtain ⟨-, σ, -, -, ⟨ι⟩⟩ := exists_barCentralizer_mulEquiv_sp4 ha3 h.inducesOuterTheta E
   have hE9 := (e9Closed_statedSp_two (F := CFSG.GH74.GLS.IVK.fixedField σ)).of_mulEquiv ι
-  have hZ := KFacts.center_eq_bot_of_mulEquiv_fwd E.symm
+  have hZ := center_eq_bot_congr E.symm
     (CFSG.QuasithinUnique.Lin2.Five.center_statedProj_eq_bot (GaloisField 2 n))
   exact false_of_e9Closed h h27 hAN hcyc hZ hE9
 
@@ -274,7 +265,7 @@ theorem false_of_g2 (hG2 : KF82E9GTwo) {n : ℕ} (hn : Odd n)
   obtain ⟨j, hj, rfl⟩ := exists_eq_pow_of_pow_three_eq Nat.prime_two hcard
   have hjo : Odd j := (Nat.odd_mul.mp hn).2
   have hE9 := (hG2 _ j hjo hj).of_mulEquiv ι
-  have hZ := KFacts.center_eq_bot_of_mulEquiv_fwd E.symm
+  have hZ := center_eq_bot_congr E.symm
     CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
   exact false_of_e9Closed h h27 hAN hcyc hZ hE9
 
@@ -291,7 +282,7 @@ theorem false_of_ree (hRee : KF82E9ReeF4) {n : ℕ} (hn : Odd n)
   have hE9 := e9Closed_barCentralizer_of_autFix h
     (hRee _ n hn hX _ h.induced_pow_three h.not_isInnerAut_induced)
   obtain ⟨-, b, -, -, K, _, _, _, hK, ⟨E⟩⟩ := exists_mulEquiv_reeGamma hX
-  have hZ := KFacts.center_eq_bot_of_mulEquiv_fwd E.symm
+  have hZ := center_eq_bot_congr E.symm
     (CFSG.LieType.Ree.ReeTag.large_Ree_fixed_group_center_trivial b K hK)
   exact false_of_e9Closed h h27 hAN hcyc hZ hE9
 
@@ -301,7 +292,7 @@ theorem false_of_trialityD4 (hD4 : KF82E9TrialityD4) {n : ℕ}
   have hE9 := e9Closed_barCentralizer_of_autFix h
     (hD4 _ n hX _ h.induced_pow_three h.not_isInnerAut_induced)
   obtain ⟨K, _, _, σ, -, -, ⟨E⟩⟩ := exists_mulEquiv_graphFixedRootGroup_D4 hX
-  have hZ := KFacts.center_eq_bot_of_mulEquiv_fwd E.symm
+  have hZ := center_eq_bot_congr E.symm
     (CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective)
   exact false_of_e9Closed h h27 hAN hcyc hZ hE9
 

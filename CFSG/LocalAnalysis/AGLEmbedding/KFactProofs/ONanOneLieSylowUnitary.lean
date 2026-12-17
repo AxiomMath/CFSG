@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOneLieSylowCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -17,7 +19,7 @@ theorem card_sylow_unitary {L : Type} [Group L] [Finite L] {p : ℕ} {d : TauCet
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd h)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hU : (U : Subgroup L).map e'.toMonoidHom = rootGroup J hJ := he'.trans hS
   have h2 := isMultiplyPretransitive_two J hJ (p ^ d.1.fieldExponent) hK hfix
   have : MulAction.IsPretransitive (ProjectiveSpecialUnitaryMatrixGroup J) (IsoPoint J) :=

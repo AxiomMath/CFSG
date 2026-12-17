@@ -85,7 +85,7 @@ theorem exists_equiv_natural_module
     exact (LinearMap.toMatrix b b).injective h1
   obtain ⟨T, hT⟩ := exists_conj_natural (matRep b ρ) hE'
   have hφ : ∀ v, Matrix.toLinearEquiv' (T : Mat24) (Units.invertible T) v = (T : Mat24) *ᵥ v :=
-    fun v => Matrix.toLin'_apply (T : Mat24) v
+    fun v => Matrix.mulVecLin_apply (T : Mat24) v
   refine ⟨b.equivFun.trans (Matrix.toLinearEquiv' (T : Mat24) (Units.invertible T)),
     fun x w => ?_⟩
   rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, hφ, hφ, Module.Basis.equivFun_apply,

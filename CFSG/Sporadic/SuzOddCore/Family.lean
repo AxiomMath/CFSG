@@ -1,8 +1,10 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.SuzIso
-public import CFSG.Sporadic.SuzOddCore.FamilyCheck
 public import CFSG.Certificates.NativeRefine
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.Sporadic.OddCore.Suz2289
+public import Certificates.Certificate2293
 
 public noncomputable section
 
@@ -19,7 +21,7 @@ theorem famOK_parts :
     (∀ d < 1782, suzFam[b0Arr[d]!]! = imgSorted (certArr 0) suzFam[d]!) ∧
     (∀ d < 1782, suzFam[b1Arr[d]!]! = imgSorted (certArr 1) suzFam[d]!) ∧
     (∀ d < 1782, d ≠ 0 → suzFam[d]! ≠ suzFam[0]!) := by
-  have h := family_check.1
+  have h := Certificates.certificate2293.1
   simp only [famOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨_hs, _hsz⟩, hpt⟩, himg⟩, hne⟩ := h
   refine ⟨fun d hd => ?_, fun d hd => ?_, fun d hd => ?_, fun d hd hd0 => ?_⟩
@@ -73,23 +75,23 @@ theorem th_rep_of_rep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : R
 
 theorem smallTree_facts :
     TreeFacts 1782 smallTree #[0, 1, 2, 3] (pairG smallGs) 0 := by
-  obtain ⟨-, hT, -, h0, h1, h0i, h1i, -⟩ := family_check
+  obtain ⟨-, hT, -, h0, h1, h0i, h1i, -⟩ := Certificates.certificate2293
   have hsz0 : b0Arr.size = 1782 := by
-    have := arrays_check.2.2.2.2.2.2.2.2.1
+    have := CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.1
     simp only [permOK, Bool.and_eq_true, beq_iff_eq] at this
     exact this.1
   have hsz1 : b1Arr.size = 1782 := by
-    have := arrays_check.2.2.2.2.2.2.2.2.2.1
+    have := CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.2.1
     simp only [permOK, Bool.and_eq_true, beq_iff_eq] at this
     exact this.1
-  have hsz0i : (invCand 1782 b0Arr).size = 1782 := family_check.2.2.2.2.2.2.2.2.1
-  have hsz1i : (invCand 1782 b1Arr).size = 1782 := family_check.2.2.2.2.2.2.2.2.2
+  have hsz0i : (invCand 1782 b0Arr).size = 1782 := Certificates.certificate2293.2.2.2.2.2.2.2.2.1
+  have hsz1i : (invCand 1782 b1Arr).size = 1782 := Certificates.certificate2293.2.2.2.2.2.2.2.2.2
   have hT' : CFSG.Perm.Native.treeOK 1782 0 smallTree smallLetters #[0, 1, 2, 3] = true := by
     simp only [smallTreeOK, Bool.and_eq_true] at hT
     exact hT.1
   refine treeOK_facts (fun l hl => ?_) hT'
-  have hb0inv := (rep_permC (Bool.and_eq_true_iff.1 arrays_check.2.2.2.2.2.2.2.2.1).2).2
-  have hb1inv := (rep_permC (Bool.and_eq_true_iff.1 arrays_check.2.2.2.2.2.2.2.2.2.1).2).2
+  have hb0inv := (rep_permC (Bool.and_eq_true_iff.1 CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.1).2).2
+  have hb1inv := (rep_permC (Bool.and_eq_true_iff.1 CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.2.1).2).2
   have key : ∀ (L : Array CFSG.Sporadic.Th.Native.Table)
       (t0 t1 t2 t3 : CFSG.Sporadic.Th.Native.Table), L = #[t0, t1, t2, t3] →
       CFSG.Sporadic.Th.Rep 1782 t0 suzB0 → CFSG.Sporadic.Th.Rep 1782 t1 suzB0⁻¹ →
@@ -108,7 +110,7 @@ theorem smallTree_facts :
     (th_rep_of_rep hb1inv hsz1i h1i) l hl
 
 theorem smallTree_size : smallTree.pts.size = 1782 := by
-  have h := family_check.2.1
+  have h := Certificates.certificate2293.2.1
   simp only [smallTreeOK, Bool.and_eq_true, beq_iff_eq] at h
   exact h.2
 
@@ -150,7 +152,7 @@ theorem suzH_famSet
   | inv x _ hx =>
     rw [Prod.fst_inv, Prod.snd_inv]
     have h := hx (x.2⁻¹ d)
-    rw [perm_apply_inv'] at h
+    rw [perm_apply_inv_self] at h
     rw [← h, inv_smul_smul]
 
 theorem suzH_snd_mem {m : Equiv.Perm (Fin 1782)} (hm : m ∈ suzM) : ∃ g, (g, m) ∈ suzH := by
@@ -190,7 +192,7 @@ theorem famSet_injective :
   obtain ⟨g, hg⟩ := suzH_snd_mem (suzM.inv_mem hm)
   have h1 := suzH_famSet hg d
   have h2 := suzH_famSet hg d'
-  have hd0 : m⁻¹ d = 0 := by rw [← hmd, perm_inv_apply']
+  have hd0 : m⁻¹ d = 0 := by rw [← hmd, pinv_apply_self]
   simp only at h1 h2
   rw [hd0] at h1
   have h3 : famSet (m⁻¹ d') = famSet 0 := by rw [← h2, ← hdd', h1]
@@ -279,7 +281,7 @@ theorem suzB0_ne_one : suzB0 ≠ 1 := by
   intro h
   have h0 := rep_b0 0
   rw [h, Equiv.Perm.one_apply] at h0
-  exact family_check.2.2.2.2.2.2.2.1 h0
+  exact Certificates.certificate2293.2.2.2.2.2.2.2.1 h0
 
 theorem suzP_closure : Subgroup.closure ({suzA0P, suzA1P} : Set suzP) = ⊤ := by
   rw [eq_top_iff]
@@ -364,3 +366,16 @@ theorem suzM_card :
   rw [← Nat.card_congr suzTheta.toEquiv, suzP_card]
 
 end CFSG.Sporadic.SuzOddCore
+
+end
+
+namespace CFSG.RankThree.Native
+open CFSG.Sporadic.SuzOddCore
+
+public theorem factorization_card_suzM_five : (Nat.card suzM).factorization 5 = 2 := by
+  rw [CFSG.Sporadic.SuzOddCore.suzM_card, show (448345497600 : ℕ) = 5 ^ 2 * 17933819904 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+
+end CFSG.RankThree.Native

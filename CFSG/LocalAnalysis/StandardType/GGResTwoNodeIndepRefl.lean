@@ -11,66 +11,6 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l6aR_moves {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {Λ : Type} {φ : Option Λ → MulAut ↥Bs} {h : Option Λ → V}
-    {α : Option Λ → Module.Dual (ZMod p) V}
-    (hφ : ∀ o w, ggLin (p := p) ι (φ o) w = w - α o w • h o)
-    (U : Submodule (ZMod p) V) (hU : ∀ o, h o ∈ U)
-    (A' : Subgroup (MulAut ↥Bs)) (hA' : A' = Subgroup.closure (Set.range φ)) :
-    ∀ a ∈ A'.map (ggLin (p := p) ι), ∀ w, a w - w ∈ U := by
-  intro a ha
-  obtain ⟨ψ, hψ, rfl⟩ := Subgroup.mem_map.mp ha
-  rw [hA'] at hψ
-  let Q : MulAut ↥Bs → Prop := fun ψ => ∀ w, ggLin (p := p) ι ψ w - w ∈ U
-  have hgenQ : ∀ o : Option Λ, Q (φ o) := by
-    intro o w
-    have h1 := hφ o w
-    rw [h1]
-    have hsub : w - α o w • h o - w = -(α o w) • h o := by
-      rw [sub_sub_cancel_left, ← neg_smul]
-    rw [hsub]
-    exact U.smul_mem _ (hU o)
-  have honeQ : Q 1 := by
-    intro w
-    show ggLin (p := p) ι (1 : MulAut ↥Bs) w - w ∈ U
-    rw [map_one]
-    simp
-  have hmulQ : ∀ a b : MulAut ↥Bs, Q a → Q b → Q (a * b) := by
-    intro a b ha hb w
-    have h1 : ggLin (p := p) ι b w - w ∈ U := hb w
-    have h2 : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) -
-        (ggLin (p := p) ι b w - w) ∈ U := ha (ggLin (p := p) ι b w - w)
-    have h3 : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) ∈ U := by
-      have hsum : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) =
-          (ggLin (p := p) ι a (ggLin (p := p) ι b w - w) -
-            (ggLin (p := p) ι b w - w)) + (ggLin (p := p) ι b w - w) := by abel_nf
-      rw [hsum]
-      exact Submodule.add_mem _ h2 h1
-    have h4 : ggLin (p := p) ι a w - w ∈ U := ha w
-    have hmul : ggLin (p := p) ι a (ggLin (p := p) ι b w) - w =
-        ggLin (p := p) ι a (ggLin (p := p) ι b w - w) + (ggLin (p := p) ι a w - w) := by
-      rw [map_sub]
-      abel_nf
-    rw [map_mul, mul_apply_eq_comp, hmul]
-    exact Submodule.add_mem _ h3 h4
-  have hinvQ : ∀ a : MulAut ↥Bs, Q a → Q a⁻¹ := by
-    intro a ha w
-    have h := ha ((ggLin (p := p) ι a)⁻¹ w)
-    have hw : w - (ggLin (p := p) ι a)⁻¹ w ∈ U := by simpa using h
-    have hneg : (ggLin (p := p) ι a)⁻¹ w - w =
-        -(w - (ggLin (p := p) ι a)⁻¹ w) := by abel_nf
-    rw [map_inv, hneg]
-    exact Submodule.neg_mem _ hw
-  refine Subgroup.closure_induction (k := Set.range φ) (p := fun a _ => Q a) ?_ ?_ ?_ ?_ hψ
-  · rintro x ⟨o, rfl⟩
-    exact hgenQ o
-  · exact honeQ
-  · intro x y _ _ hx hy
-    exact hmulQ x y hx hy
-  · intro x _ hx
-    exact hinvQ x hx
-
 theorem ggIndep_card_A1 {p N : ℕ} [Fact p.Prime] (_hp : p ≠ 2) (hN : 5 ≤ N)
     {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {z : G} (hz : z ∈ Bs) (ι : Additive ↥Bs ≃+ V)
@@ -228,7 +168,7 @@ theorem ggIndep_card
     cases o with
     | none => exact hhaW
     | some i => exact hhW i
-  have hmoves := l6aR_moves (p := p) ι hΦform W hWmem A0 rfl
+  have hmoves := l05nTK3_moves (p := p) ι hΦform W hWmem A0 rfl
   have hR_eq : R = A0.map (ggLin (p := p) ι) := by
     show Subgroup.closure (Set.range r ∪ {ra}) = Subgroup.map (ggLin (p := p) ι) A0
     rw [show A0 = Subgroup.closure (Set.range Φ) from rfl, MonoidHom.map_closure]

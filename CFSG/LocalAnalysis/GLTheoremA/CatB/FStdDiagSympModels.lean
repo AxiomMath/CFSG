@@ -48,7 +48,7 @@ theorem fstdSymp_sp_false {S : Type} [Group S] {I : Subgroup S} (hord : SmallOrd
     {K : Type} [Field K] [Finite K] (hs : 2 ≤ s) (hk : 1 ≤ k) (hK : Nat.card K = 2 ^ k)
     (hne : ¬(s = 2 ∧ Nat.card K = 2)) (eX : X ≃* ↥(StatedSp s K)) : False := by
   obtain ⟨e1⟩ := hQ
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨e2⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sp hs hne
     hchar eX
   have h2 : (s, 2 ^ k) ≠ (2, 2) := by
@@ -90,7 +90,7 @@ theorem fstdSymp_su_case {S : Type} [Group S] {I : Subgroup S} (hord : SmallOrd 
   obtain ⟨-, hZ⟩ :=
     CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 2) (f := k) hE hm hmq
   obtain ⟨e1⟩ := hQ
-  obtain ⟨e2⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv eX
+  obtain ⟨e2⟩ := psimple_equiv eX
   let e3 : (↥(StatedSU m (2 ^ k) E) ⧸ Subgroup.center ↥(StatedSU m (2 ^ k) E)) ≃*
       StatedProj (StatedSU m (2 ^ k) E) := QuotientGroup.quotientMulEquivOfEq hZ
   have hmodel : StatedClassicalModel (↥I ⧸ Subgroup.center ↥I) .PSU m 2 k :=
@@ -113,7 +113,7 @@ theorem fstdSymp_commutator_sp_four_equiv {k : Type} [Field k] [Finite k] (hk : 
       CFSG.ComponentClassification.PresentationLocal.sympFour)) := by
   let e : StatedSp 2 k ≃* CFSG.ComponentClassification.PresentationLocal.sympFour :=
     (CFSG.Monster.Existence.Compat.statedProjEquivOfBot (StatedSp 2 k)
-      (CFSG.Monster.Existence.Compat.statedScalars_eq_bot hk)).symm.trans
+      (RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hk)).symm.trans
       (CFSG.RankThree.PartOne.KCSpComm.statedProjEquivSympFour hk)
   have hmap : (commutator (StatedSp 2 k)).map e.toMonoidHom =
       commutator CFSG.ComponentClassification.PresentationLocal.sympFour := by

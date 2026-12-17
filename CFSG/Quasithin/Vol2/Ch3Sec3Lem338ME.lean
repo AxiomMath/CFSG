@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338MD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -26,14 +28,8 @@ variable {J K₁ K₂ G₁ G₂ : Subgroup (MulAut V)}
 
 theorem exists_noncomm {K : Subgroup (MulAut V)} (hq : CFSG.IsQuasisimple ↥K) :
     ∃ a ∈ K, ∃ b ∈ K, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hq
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
   exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩
-
-theorem ne_bot_of_quasisimple {K : Subgroup (MulAut V)} (hq : CFSG.IsQuasisimple ↥K) : K ≠ ⊥ := by
-  intro hb
-  obtain ⟨a, ha, b, -, hab⟩ := exists_noncomm hq
-  rw [hb, Subgroup.mem_bot] at ha
-  exact hab (by rw [ha, one_mul, mul_one])
 
 include hq₁ hs₁ hq₂ hs₂ hc hinf hK₁J hK₂J hJK in
 theorem assign (hsup : G₁ ⊔ G₂ = J) (hinf₁₂ : G₁ ⊓ G₂ = ⊥)
@@ -42,9 +38,9 @@ theorem assign (hsup : G₁ ⊔ G₂ = J) (hinf₁₂ : G₁ ⊓ G₂ = ⊥)
     (InCore K₁ G₁ ∧ InCore K₂ G₂) ∨ (InCore K₁ G₂ ∧ InCore K₂ G₁) := by
   have hperf₁ : ⁅K₁, K₁⁆ = K₁ := commutator_self_of_isPerfect hq₁.1
   have hperf₂ : ⁅K₂, K₂⁆ = K₂ := commutator_self_of_isPerfect hq₂.1
-  have hK₂N : K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut V)) := le_normalizer_of_commute hc
+  have hK₂N : K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut V)) := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc
   have hK₁N : K₁ ≤ Subgroup.normalizer (K₂ : Set (MulAut V)) :=
-    le_normalizer_of_commute fun a ha b hb => (hc b hb a ha).symm
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => (hc b hb a ha).symm
   have hKN₁ : K₁ ⊔ K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut V)) :=
     sup_le Subgroup.le_normalizer hK₂N
   have hKN₂ : K₁ ⊔ K₂ ≤ Subgroup.normalizer (K₂ : Set (MulAut V)) :=
@@ -54,10 +50,10 @@ theorem assign (hsup : G₁ ⊔ G₂ = J) (hinf₁₂ : G₁ ⊓ G₂ = ⊥)
   have hG₂J : G₂ ≤ J := by rw [← hsup]; exact le_sup_right
   have hJG₁ : J ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) := by
     rw [← hsup]
-    exact sup_le Subgroup.le_normalizer (le_normalizer_of_commute hc₁₂)
+    exact sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc₁₂)
   have hJG₂ : J ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := by
     rw [← hsup]
-    exact sup_le (le_normalizer_of_commute hc₂₁) Subgroup.le_normalizer
+    exact sup_le (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc₂₁) Subgroup.le_normalizer
   have hdich : ∀ N : Subgroup (MulAut V), N ≤ J → J ≤ Subgroup.normalizer (N : Set (MulAut V)) →
       (K₁ ≤ N ∨ ∀ a ∈ K₁, ∀ b ∈ N, a * b = b * a) ∧
         (K₂ ≤ N ∨ ∀ a ∈ K₂, ∀ b ∈ N, a * b = b * a) := by
@@ -73,7 +69,7 @@ theorem assign (hsup : G₁ ⊔ G₂ = J) (hinf₁₂ : G₁ ⊓ G₂ = ⊥)
       InCore K A := by
     intro A B K K' hAB hfA hAJ hJA hq hKA hK'B hKK'
     rcases factorList_core hfA with h0 | ⟨Q, hQA, hQ, hQp, -⟩
-    · exact absurd (h0 K hKA hq.1) (ne_bot_of_quasisimple hq)
+    · exact absurd (h0 K hKA hq.1) (C116Three.case3_ne_bot_of_qs hq)
     have hKQ : K ≤ Q := hQp K hKA hq.1
     have hKs : K ⊔ K' = K₁ ⊔ K₂ := by
       rcases hKK' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -85,7 +81,7 @@ theorem assign (hsup : G₁ ⊔ G₂ = J) (hinf₁₂ : G₁ ⊓ G₂ = ⊥)
       · exact hK₁N
     have hKA' : ∀ x ∈ K ⊔ K', x ∈ A → x ∈ K := by
       intro x hx hxA
-      obtain ⟨k, hk, k', hk', rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hKN).mp hx
+      obtain ⟨k, hk, k', hk', rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hKN).mp hx
       have hk'A : k' ∈ A := by
         have : k' = k⁻¹ * (k * k') := by group
         rw [this]
@@ -96,7 +92,7 @@ theorem assign (hsup : G₁ ⊔ G₂ = J) (hinf₁₂ : G₁ ⊓ G₂ = ⊥)
       rw [hk'1, mul_one]
       exact hk
     have hAN : A ≤ Subgroup.normalizer (K : Set (MulAut V)) := by
-      refine le_normalizer_of_conj fun x hx k hk => hKA' _ ?_ ?_
+      refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx k hk => hKA' _ ?_ ?_
       · rw [hKs]
         exact (Subgroup.mem_normalizer_iff.mp (hJK (hAJ hx)) k).mp
           (hKs ▸ Subgroup.mem_sup_left hk)
@@ -124,9 +120,9 @@ theorem assign (hsup : G₁ ⊔ G₂ = J) (hinf₁₂ : G₁ ⊓ G₂ = ⊥)
       False := by
     intro A hfA hAJ h₁ h₂
     rcases factorList_core hfA with h0 | ⟨Q, hQA, hQ, hQp, -⟩
-    · exact ne_bot_of_quasisimple hq₁ (h0 K₁ h₁ hq₁.1)
+    · exact C116Three.case3_ne_bot_of_qs hq₁ (h0 K₁ h₁ hq₁.1)
     exact false_of_isNormalRigid hQ (hQp K₁ h₁ hq₁.1) (hQp K₂ h₂ hq₂.1)
-      (hQA.trans (hAJ.trans hJK)) hKN₁ (exists_noncomm hq₁) (ne_bot_of_quasisimple hq₂) hinf
+      (hQA.trans (hAJ.trans hJK)) hKN₁ (exists_noncomm hq₁) (C116Three.case3_ne_bot_of_qs hq₂) hinf
   rcases hK₁in with h₁ | h₁ <;> rcases hK₂in with h₂ | h₂
   · exact (hsame hf₁ hG₁J h₁ h₂).elim
   · exact Or.inl ⟨hcore hinf₁₂ hf₁ hG₁J hJG₁ hq₁ h₁ h₂ (Or.inl ⟨rfl, rfl⟩),

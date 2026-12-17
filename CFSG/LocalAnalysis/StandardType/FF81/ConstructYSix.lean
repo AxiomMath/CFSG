@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.FF81.CurtisA2Linear
 public import CFSG.LocalAnalysis.StandardType.FF81.ConstructYBlocks
 public import CFSG.LocalAnalysis.StandardType.FF81.ConstructYLin
 import CFSG.ClassicalInvolution.WeakCT.Standard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -72,12 +73,6 @@ theorem LinearBlockStandardPair.exists_conj_two {G : Type} [Group G] {W U V : Su
     · rw [h1, h2] at hmem
       exact sup_comm (V) (U) ▸ hmem
     · rw [← h1, ← h2, hmap, Blocks.map_swap3_B23]
-
-theorem map_conj_eq_of_mem_normalizer {G : Type} [Group G] {H : Subgroup G} {β : G}
-    (hβ : β ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj β).toMonoidHom = H := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, Subgroup.mem_normalizer_iff.1 hβ]
-  constructor <;> intro hx <;> convert hx using 1 <;> group
 
 variable {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G} {K : ℕ → Subgroup G}
   {t : G}
@@ -167,7 +162,7 @@ theorem FrameSystem.commute_one_six (hA : HypA G 6 b L) (hF : FrameSystem 6 b L 
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hβmem)
   have hβN := hA.centralizer_conj_le_normalizer α hβc
   have hK6 : K 6 ≤ L.map (MulAut.conj α).toMonoidHom := by
-    rw [← hβ, ← map_conj_eq_of_mem_normalizer hβN]
+    rw [← hβ, ← map_conj_eq_self hβN]
     exact Subgroup.map_mono hK7
   intro a ha c hc
   have hcL4 : c ∈ ψ4.range := by

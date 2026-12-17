@@ -13,7 +13,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPShape
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKGen
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 
 public section

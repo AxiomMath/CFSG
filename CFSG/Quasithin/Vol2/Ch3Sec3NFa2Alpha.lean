@@ -54,7 +54,7 @@ theorem exists_alpha_ext_of_TL (h9 : Stmt3_3_9) (hGA : GriessAllModelsStatement)
   have hUPz : FLc.Ut 4 ≤ Pz := by
     rw [← hαU]
     refine Subgroup.map_mono (Subgroup.subgroupOf_mono L fun t ht => ⟨ht.2, ?_⟩)
-    exact CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T ht.1
+    exact A5.T_le_centralizer_omegaOneCenter T ht.1
   have hP2Pz : P2 ≤ Pz := by
     intro g hg
     obtain ⟨l, rfl⟩ := hαs g

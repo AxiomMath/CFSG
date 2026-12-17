@@ -307,8 +307,8 @@ private theorem iotaL_longRootHom_zero_mem_sup {σ : F ≃+* F} (hσσ : ∀ c, 
       (by decide) (Multiplicative.ofAdd t) : GL (Fin 4) F),
       (rootHom σ hσσ (i := (0 : Fin 4)) (j := (2 : Fin 4)) (by decide) (by decide) (by decide)
         (Multiplicative.ofAdd (1 : F)) : GL (Fin 4) F)⁆ ∈ _
-    exact mul_mem (mul_mem (mul_mem (mem_sup_left hx) (mem_sup_right hy))
-      (inv_mem (mem_sup_left hx))) (inv_mem (mem_sup_right hy))
+    exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy))
+      (inv_mem (Subgroup.mem_sup_left hx))) (inv_mem (Subgroup.mem_sup_right hy))
   have hcomm_eq : ((⁅rootHom σ hσσ (i := (1 : Fin 4)) (j := (0 : Fin 4)) (by decide) (by decide)
       (by decide) (Multiplicative.ofAdd t),
       rootHom σ hσσ (i := (0 : Fin 4)) (j := (2 : Fin 4)) (by decide) (by decide) (by decide)
@@ -357,8 +357,8 @@ private theorem iotaL_longRootHom_one_mem_sup {σ : F ≃+* F} (hσσ : ∀ c, �
       (by decide) (Multiplicative.ofAdd (1 : F)) : GL (Fin 4) F),
       (rootHom σ hσσ (i := (0 : Fin 4)) (j := (1 : Fin 4)) (by decide) (by decide) (by decide)
         (Multiplicative.ofAdd t) : GL (Fin 4) F)⁆ ∈ _
-    exact mul_mem (mul_mem (mul_mem (mem_sup_right hx) (mem_sup_left hy))
-      (inv_mem (mem_sup_right hx))) (inv_mem (mem_sup_left hy))
+    exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left hy))
+      (inv_mem (Subgroup.mem_sup_right hx))) (inv_mem (Subgroup.mem_sup_left hy))
   have hcomm_eq : ((⁅rootHom σ hσσ (i := (2 : Fin 4)) (j := (0 : Fin 4)) (by decide) (by decide)
       (by decide) (Multiplicative.ofAdd (1 : F)),
       rootHom σ hσσ (i := (0 : Fin 4)) (j := (1 : Fin 4)) (by decide) (by decide) (by decide)

@@ -117,8 +117,8 @@ theorem exists_block_conj {e s r : ℕ} {A₀ : GL (Fin n ⊕ Fin n) K}
       Matrix.toLin' Φ with hemb₁d
   have hemb₀ : ∀ z, emb₀ z = frameΦ A₀ ε (Pi.single i₀ z, 0) := fun z => rfl
   have hemb₁ : ∀ z, emb₁ z = frameΦ A₀ ε (Pi.single i₁ (Φ *ᵥ z), 0) := fun z => by
-    simp only [hemb₁d, LinearMap.comp_apply, Matrix.toLin'_apply, LinearMap.inl_apply,
-      LinearMap.coe_single, LinearEquiv.coe_coe]
+    simp only [hemb₁d, LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.inl_apply,
+      LinearMap.coe_single, LinearEquiv.coe_toLinearMap]
   have hf00 : ∀ z z', form (emb₀ z) (emb₀ z') = blockForm A₀ ε i₀ z z' := fun z z' => by
     rw [hemb₀, hemb₀, blockForm_apply]
   have hf11 : ∀ z z', form (emb₁ z) (emb₁ z') = blockForm A₀ ε i₀ z z' := fun z z' => by
@@ -157,27 +157,27 @@ theorem exists_block_conj {e s r : ℕ} {A₀ : GL (Fin n ⊕ Fin n) K}
   set κ₁ := b.constr K (fun x => (Pi.single (basisIdx c' x) 1 : Fin n ⊕ Fin n → K)) with hκ₁
   have hAκ₀ : ∀ z, mat n K A₁ *ᵥ κ₀ z = emb₀ z := by
     have : (Matrix.toLin' (mat n K A₁)) ∘ₗ κ₀ = emb₀ := b.ext fun x => by
-      rw [LinearMap.comp_apply, hκ₀, Basis.constr_basis, Matrix.toLin'_apply]
+      rw [LinearMap.comp_apply, hκ₀, Basis.constr_basis, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       rcases x with k | k
       · exact (hcol₀ k).2
       · exact (hcol₀ k).1
     intro z
-    rw [← this, LinearMap.comp_apply, Matrix.toLin'_apply]
+    rw [← this, LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hAκ₁ : ∀ z, mat n K A₁ *ᵥ κ₁ z = emb₁ z := by
     have : (Matrix.toLin' (mat n K A₁)) ∘ₗ κ₁ = emb₁ := b.ext fun x => by
-      rw [LinearMap.comp_apply, hκ₁, Basis.constr_basis, Matrix.toLin'_apply]
+      rw [LinearMap.comp_apply, hκ₁, Basis.constr_basis, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       rcases x with k | k
       · exact (hcol₁ k).2
       · exact (hcol₁ k).1
     intro z
-    rw [← this, LinearMap.comp_apply, Matrix.toLin'_apply]
+    rw [← this, LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   set P := permSp K (blockSwap n d) with hP
   have hPκ : ∀ z, mat n K P *ᵥ κ₀ z = κ₁ z := by
     have : (Matrix.toLin' (mat n K P)) ∘ₗ κ₀ = κ₁ := b.ext fun x => by
       rw [LinearMap.comp_apply, hκ₀, hκ₁, Basis.constr_basis, Basis.constr_basis,
-        Matrix.toLin'_apply, hP, mat_permSp_mulVec_single, sumMap_blockSwap_castAdd]
+        Matrix.toLin'_apply', Matrix.mulVecLin_apply, hP, mat_permSp_mulVec_single, sumMap_blockSwap_castAdd]
     intro z
-    rw [← this, LinearMap.comp_apply, Matrix.toLin'_apply]
+    rw [← this, LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hAinv : ∀ z w, mat n K A₁ *ᵥ z = w → mat n K A₁⁻¹ *ᵥ w = z := fun z w h => by
     rw [← h, mulVec_inv_mulVec]
   set X₀ := A₁⁻¹ * X * A₁ with hX₀

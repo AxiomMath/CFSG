@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Field
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Quaternion
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Dickson
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -17,7 +20,7 @@ theorem two_le_of_ringEquiv_ne_one {K : Type} [Field K] [Finite K] {p f : ℕ} (
     ext x
     exact congrFun h x)
   have h1 : 1 < Nat.card (K ≃+* K) := Finite.one_lt_card_iff_nontrivial.mpr ⟨σ, 1, hσ⟩
-  rw [card_ringEquiv_of_card hp hKcard] at h1
+  rw [card_ringEquiv_eq hp hKcard] at h1
   omega
 
 @[expose] noncomputable def restrictConjPSL {K : Type} [Field K] [Finite K]
@@ -51,10 +54,6 @@ theorem conjPSL_eq_self_of_commute {K : Type} [Field K] [Finite K]
     {x : PSL2 K} (h : γ * psl2Incl K x = psl2Incl K x * γ) : conjPSL K hK hcard γ x = x := by
   rw [conjPSL_eq_iff, h]
   group
-
-theorem perm_four_eq_one_of_commute_alternating : ∀ σ : Equiv.Perm (Fin 4),
-    (∀ a : alternatingGroup (Fin 4), σ * a = a * σ) → σ = 1 := by
-  decide
 
 theorem case_three_psl2 {K : Type} [Field K] [Finite K] {p f : ℕ} [hp : Fact p.Prime]
     (hKcard : Nat.card K = p ^ f) (hK : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K)
@@ -115,7 +114,7 @@ theorem case_three_psl2 {K : Type} [Field K] [Finite K] {p f : ℕ} [hp : Fact p
   · exact h
   ·
     exfalso
-    obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_nine hp.out (hKcard ▸ h9)
+    obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_nine hp.out (hKcard ▸ h9)
     let α := restrictConjPSL hK hcard hu2 H hinvu
     let β := restrictConjPSL hK hcard huz2 H hinvuz
     have hfixα := (fix_commutator_of_equiv_perm_four e α
@@ -154,7 +153,7 @@ theorem case_three_psl2 {K : Type} [Field K] [Finite K] {p f : ℕ} [hp : Fact p
       rw [h2, ← _root_.commutator_def, commutator_perm_fin_four_eq_alternatingGroup] at h1
       exact h1
     have hez : e ⟨z, hzH⟩ = 1 := by
-      apply perm_four_eq_one_of_commute_alternating
+      apply eq_one_of_forall_commute
       intro a
       have ha : (a : Equiv.Perm (Fin 4)) ∈ (commutator H).map e.toMonoidHom := by
         rw [hmap]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Obs3324
 public import CFSG.Quasithin.EmptyFaithful.LRed3Four
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -13,11 +15,11 @@ open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 namespace L3316
 
 theorem odd_two_pow_mul_sub_one {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) : Odd (2 ^ (n * k) - 1) :=
-  SzN15.odd_two_pow_sub_one (Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega)))
+  odd_two_pow_sub_one' (Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega)))
 
 theorem exp_eq_of_mul {a b u w c : ℕ} (hc : c = 1 ∨ c = 3) (hu : Odd u) (hw : Odd w)
     (h : c * (2 ^ a * u) = 2 ^ b * w) : a = b :=
-  SzN15.two_pow_mul_odd_inj (SzN15.odd_mul_c hc hu) hw (by rw [← h]; ring)
+  eq_of_pow_mul_odd (odd_mul_c hc hu) hw (by rw [← h]; ring)
 
 theorem sp4_ne_sl3 {n m c : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (hc : c = 1 ∨ c = 3)
     (h : c * (2 ^ (n * 4) * ((2 ^ (n * 2) - 1) * (2 ^ (n * 4) - 1))) =
@@ -116,21 +118,6 @@ section Models
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem isPSL3_of_equiv {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) (e : X ≃* StatedProj (StatedSL 3 K)) : IsPSL 3 2 n X :=
-  ⟨⟨Nat.prime_two, hn, by norm_num, fun h => absurd (congrArg Prod.fst h) (by norm_num),
-    fun h => absurd (congrArg Prod.fst h) (by norm_num)⟩, K, inferInstance, inferInstance, hK,
-    ⟨e⟩⟩
-
-theorem isPSL3_of_cover (hY : CFSG.IsQuasisimple Y)
-    (cq : X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y) {K : Type} [Field K] [Finite K]
-    {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) (e : Y ≃* StatedSL 3 K) :
-    IsPSL 3 2 n (X ⧸ Subgroup.center X) := by
-  obtain ⟨eY⟩ := lred3_cq_stated hY (StatedSL 3 K)
-    (lred3_simple_statedProj_sl (by norm_num) (Or.inl le_rfl)) e.symm.toMonoidHom
-    e.symm.surjective
-  exact isPSL3_of_equiv hn hK (cq.trans eY)
-
 theorem isPSp4_of_equiv {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n)
     (hK : Nat.card K = 2 ^ n) (e : X ≃* StatedProj (StatedSp 2 K)) : IsPSp4 2 n X := by
   have h4 : 4 ≤ 2 ^ n :=
@@ -228,9 +215,9 @@ theorem card_le_of_small_block {L : Subgroup G}
     (hb : CFSG.Quasithin.IsG2Block L ∨ IsAltBlockType L 6 ∨ CFSG.Quasithin.IsHatA6Block L) :
     Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) ≤ 6048 := by
   rcases hb with hb | hb | hb
-  · rw [SBc11.card_of_isPSU_three_three hb.2.1]
+  · rw [Vol2.Ch11.SecA.card_of_isPSU_three hb.2.1]
   · obtain ⟨-, α, hαs, hαk, -⟩ := hb
-    obtain ⟨e⟩ := Obs3324.nonempty_quot_equiv α hαs hαk
+    obtain ⟨e⟩ := S153D.nonempty_quot_mulEquiv_of_surjective α hαs hαk
     rw [SBc11.card_of_isAlt_six ⟨e⟩]
     norm_num
   · obtain ⟨-, ⟨-, h3, ⟨e⟩⟩, -⟩ := hb
@@ -276,7 +263,7 @@ theorem stmt3_3_16_of (h6 : Stmt3_3_6) (h14 : Stmt3_3_14) (hC32 : ASInputs.AS_C_
   have hdvd := L3316.card_dvd hLV hker
   have hsp4 : IsSp4Block L → Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 979200 := fun hb => by
     obtain ⟨-, F, _, _, hF, α, hαs, hαk, -⟩ := hb
-    obtain ⟨e'⟩ := Obs3324.nonempty_quot_equiv α hαs hαk
+    obtain ⟨e'⟩ := S153D.nonempty_quot_mulEquiv_of_surjective α hαs hαk
     have hF' : Nat.card F = 2 ^ 2 := by rw [Nat.card_eq_fintype_card, hF]; norm_num
     rw [Nat.card_congr e'.toEquiv, L3316.card_sp4 hF']
     norm_num
@@ -285,7 +272,7 @@ theorem stmt3_3_16_of (h6 : Stmt3_3_6) (h14 : Stmt3_3_14) (hC32 : ASInputs.AS_C_
       1 ≤ m ∧ ∃ c : ℕ, (c = 1 ∨ c = 3) ∧ c * Nat.card ↥(autOn L (vPlus L T)) =
         2 ^ (m * 3) * ((2 ^ (m * 2) - 1) * (2 ^ (m * 3) - 1)) := by
     intro m F _ _ α hF hmod hnt
-    obtain ⟨e'⟩ := Obs3324.nonempty_quot_equiv α hmod.1 hmod.2
+    obtain ⟨e'⟩ := S153D.nonempty_quot_mulEquiv_of_surjective α hmod.1 hmod.2
     have hF' : Nat.card F = 2 ^ m := by rw [Nat.card_eq_fintype_card, hF]
     have hm : 1 ≤ m := by
       by_contra hm0
@@ -304,7 +291,7 @@ theorem stmt3_3_16_of (h6 : Stmt3_3_6) (h14 : Stmt3_3_14) (hC32 : ASInputs.AS_C_
     obtain ⟨⟨cq⟩, hle⟩ := Obs3324.quot_data hLV hker hnt hq
     have hr : IsRankTwoLie2Derived
         ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) :=
-      Or.inl ⟨n, L3316.isPSL3_of_cover (SzN15.isQuasisimple_of_equiv_sl3 e) cq (by omega) hK e⟩
+      Or.inl ⟨n, B42ListF.isPSL3_of_cover (SzN15.isQuasisimple_of_equiv_sl3 e) cq (by omega) hK e⟩
     rcases hc132 hr with hb | hb | hb | hb | ⟨m, F, _, _, α, hF, hmod⟩
     · have := L3316.card_le_of_small_block (L := L) (Or.inl hb); omega
     · have := L3316.card_le_of_small_block (L := L) (Or.inr (Or.inl hb)); omega

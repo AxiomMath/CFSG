@@ -187,3 +187,47 @@ theorem ggTWNDecode_surj {p : ℕ} [Fact p.Prime] (n : ℕ) (v : Fin n → ZMod 
         simp
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.TWLK
+open Certificates.TwoDepSmall
+
+public lemma kHK_add_length {p N : ℕ} {a b : List ℕ} (ha : a.length = N) (hb : b.length = N) :
+    (ggTWNAdd p a b).length = N := by
+  simp only [ggTWNAdd, List.length_zipWith, ha, hb, min_self]
+
+end CFSG.StandardType.TWLK
+
+namespace CFSG.StandardType.TWLK
+open Certificates.TwoDepSmall
+open CFSG.StandardType
+
+end CFSG.StandardType.TWLK
+
+namespace CFSG.StandardType
+open Certificates.DepASmall
+
+public lemma l05nLN_dot_cast {p N : ℕ} [Fact p.Prime] {a b : List ℕ}
+    (ha : a.length = N - 1) (hb : b.length = N - 1) :
+    ((ggDepANDot p a b : ℕ) : ZMod p) =
+      ggTWdot (ggTWNToZ p N a) (ggTWNToZ p N b) := by
+  have h := ggDepANDot_cast (p := p) (N := N - 1) a b ha hb
+  simpa only [ggTWNToZ, ggTWdot] using h
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nLC_pat1_wit {N : ℕ} {pos : GGTWPos} {c0 : ℕ} {m n : ℤ}
+    (h : GGTWPat1 N pos c0 m n) :
+    ∃ mi ni : ℕ, (mi = 1 ∨ mi = 2) ∧ (ni = 1 ∨ ni = 2) ∧
+      m = -(mi : ℤ) ∧ n = -(ni : ℤ) := by
+  obtain ⟨hm, hn⟩ := ggTWPat1_mn h
+  rcases hm with rfl | rfl <;> rcases hn with rfl | rfl
+  · exact ⟨1, 1, Or.inl rfl, Or.inl rfl, rfl, rfl⟩
+  · exact ⟨1, 2, Or.inl rfl, Or.inr rfl, rfl, rfl⟩
+  · exact ⟨2, 1, Or.inr rfl, Or.inl rfl, rfl, rfl⟩
+  · exact ⟨2, 2, Or.inr rfl, Or.inr rfl, rfl, rfl⟩
+
+end CFSG.StandardType

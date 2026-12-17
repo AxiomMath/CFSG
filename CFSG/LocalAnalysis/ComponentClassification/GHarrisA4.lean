@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisA3
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisB2
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public noncomputable section
 
@@ -106,7 +107,7 @@ theorem hsTwo (hC : GorensteinHaradaThmCInput) (hOM : pPrimeCore 2 ↥D.M = ⊥)
     refine pCoreOf_eq_of hQN (hker ▸ θ.normal_ker) (D.S.isPGroup.to_le D.Q_le_S)
       fun K hK hK2 => ?_
     have hKn : (K.map θ).Normal := hK.map θ hθ
-    rcases isSimpleGroup_GL32_gh.eq_bot_or_eq_top_of_normal (K.map θ) with hb | ht
+    rcases ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two.eq_bot_or_eq_top_of_normal (K.map θ) with hb | ht
     · rw [← hker]
       exact (Subgroup.map_eq_bot_iff _).mp hb
     · exfalso

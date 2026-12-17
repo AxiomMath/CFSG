@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
 import CFSG.RankThree.PartTwo.Sec14.Item1417
 import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiagK
 import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Descent2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -25,7 +28,7 @@ theorem eq_of_zpowers_mul_eq {X : Type} [Group X] {a b u δ : X}
     (hu3 : u ^ 3 = 1) (hau3 : (a * u) ^ 3 = 1) (huδ : u ∉ Subgroup.zpowers δ)
     (h : Subgroup.zpowers (a * u) = Subgroup.zpowers (b * u)) : a = b := by
   have hbu' : b * u ∈ Subgroup.zpowers (a * u) := h ▸ Subgroup.mem_zpowers _
-  rcases inner_a5_mem_zpowers hau3 hbu' with h1 | h1 | h1
+  rcases eq_one_or_self_or_inv hau3 hbu' with h1 | h1 | h1
   · exfalso
     apply huδ
     have hu : u = b⁻¹ := eq_inv_of_mul_eq_one_right h1
@@ -44,21 +47,6 @@ theorem eq_of_zpowers_mul_eq {X : Type} [Group X] {a b u δ : X}
     have e4 : u = (u * u)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_three]; exact hu3)
     rw [e4, e3, inv_inv]
     exact mul_mem ha hb
-
-theorem card_centralizer_subtype_eq {X : Type*} [Group X] {P : Subgroup X} (x : ↥P) :
-    Nat.card (Subgroup.centralizer ({x} : Set ↥P)) =
-      Nat.card ↥(P ⊓ Subgroup.centralizer {(x : X)}) := by
-  have heq : (Subgroup.centralizer ({x} : Set ↥P)).map P.subtype =
-      P ⊓ Subgroup.centralizer {(x : X)} := by
-    ext g
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨p, hp, rfl⟩
-      exact ⟨p.2, Commute.map hp P.subtype⟩
-    · rintro ⟨hg, hgx⟩
-      exact ⟨⟨g, hg⟩, Subtype.ext (by simpa using Commute.eq hgx), rfl⟩
-  rw [← heq, Subgroup.card_map_of_injective P.subtype_injective]
 
 section Quot
 
@@ -111,15 +99,11 @@ theorem alpha148_conj (w : ↥(Y ⊔ A)) {a : G} (ha : a ∈ A) (hwa : (w : G) *
   rfl
 
 omit [Finite G] in
-theorem alpha148_one' : alpha148 A Y 1 A.one_mem = 1 :=
-  (alpha148_eq_mk' A.one_mem).trans (mk'_ker148_eq_one_iff.mpr (Subgroup.one_mem _))
-
-omit [Finite G] in
 theorem alpha148_mem_of_mem_zpowers (hA3 : ∀ a ∈ A, a ^ 3 = 1) {x v : G} (hx : x ∈ A)
     (hv : v ∈ A) (hvx : v ∈ Subgroup.zpowers x) {P : Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y)}
     (hxP : alpha148 A Y x hx ∈ P) : alpha148 A Y v hv ∈ P := by
-  rcases inner_a5_mem_zpowers (hA3 x hx) hvx with rfl | rfl | rfl
-  · rw [alpha148_one']
+  rcases eq_one_or_self_or_inv (hA3 x hx) hvx with rfl | rfl | rfl
+  · rw [Ronan148A.alpha148_one_eq]
     exact one_mem _
   · exact hxP
   · rw [alpha148_inv hx]
@@ -148,7 +132,7 @@ theorem ncard_omegaA_cases_of_isLBConfig (h134 : Item134) (h48 : Sec4.Item4_8)
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
@@ -209,12 +193,12 @@ theorem four_le_ncard_omegaA_of_j2_factor {A L : Subgroup G} {c : G} (hS : Sec14
   have hδα3 : δα ^ 3 = 1 := hAq3 _ hδαA
   have huα3 : uα ^ 3 = 1 := hAq3 _ huαA
   have hδα1 : δα ≠ 1 := fun h =>
-    hδ1 (alpha148_injective hA3 hδA A.one_mem (h.trans alpha148_one'.symm))
+    hδ1 (alpha148_injective hA3 hδA A.one_mem (h.trans Ronan148A.alpha148_one_eq.symm))
   have huδα : uα ∉ Subgroup.zpowers δα := by
     intro h
     apply huδ
-    rcases inner_a5_mem_zpowers hδα3 h with h1 | h1 | h1
-    · rw [alpha148_injective hA3 huA A.one_mem (h1.trans alpha148_one'.symm)]
+    rcases eq_one_or_self_or_inv hδα3 h with h1 | h1 | h1
+    · rw [alpha148_injective hA3 huA A.one_mem (h1.trans Ronan148A.alpha148_one_eq.symm)]
       exact one_mem _
     · rw [alpha148_injective hA3 huA hδA h1]
       exact Subgroup.mem_zpowers δ
@@ -241,7 +225,7 @@ theorem four_le_ncard_omegaA_of_j2_factor {A L : Subgroup G} {c : G} (hS : Sec14
   have hAPeq : img148 A Y A ⊓ P = Subgroup.zpowers δα ⊔ Subgroup.zpowers uα :=
     (Subgroup.eq_of_le_of_card_ge hsub (by rw [h9]; exact hle9)).symm
   have h27' : 27 ∣ Nat.card (Subgroup.centralizer ({⟨δα, hδP⟩} : Set ↥P)) := by
-    rw [card_centralizer_subtype_eq]
+    rw [card_centralizer_singleton]
     exact h27
   have hcnd : (⟨uα, huP⟩ : ↥P) ∉ Subgroup.zpowers (⟨δα, hδP⟩ : ↥P) := by
     intro h
@@ -294,7 +278,7 @@ theorem four_le_ncard_omegaA_of_j2_factor {A L : Subgroup G} {c : G} (hS : Sec14
     simpa [MulAut.conj_apply] using hle ha
   have hyN : (y : ↥(Y ⊔ A) ⧸ ker148 A Y) ∈
       Subgroup.normalizer (img148 A Y A : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
-    Item148HJ.mem_normalizer_of_conj_mem hyA
+    mem_normalizer_of_forall hyA
   obtain ⟨w, hwN, hwy⟩ := exists_normalizer_lift148 hAp hyN
   have hwA : ∀ a ∈ A, (w : G) * a * (w : G)⁻¹ ∈ A := fun a ha =>
     (Subgroup.mem_normalizer_iff.mp hwN a).mp ha

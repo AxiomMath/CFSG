@@ -3,6 +3,7 @@ module
 import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Layer
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Stmt
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,11 +16,6 @@ section Transport
 
 variable {Y T : Type} [Group Y] [Group T]
 
-theorem congr_conj_iso (e : Y ≃* T) (g : Y) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem hbar_map (e : Y ≃* T) (V : Subgroup (MulAut Y)) (z : MulAut Y) :
     hbar T (V.map (MulAut.congr e).toMonoidHom) (MulAut.congr e z) =
       (hbar Y V z).map (MulAut.congr e).toMonoidHom := by
@@ -30,9 +26,9 @@ theorem hbar_map (e : Y ≃* T) (V : Subgroup (MulAut Y)) (z : MulAut Y) :
   constructor
   · rintro ⟨g, rfl⟩
     exact ⟨MulAut.conj (e.symm g), ⟨e.symm g, rfl⟩, by
-      simp only [MulEquiv.coe_toMonoidHom, congr_conj_iso, MulEquiv.apply_symm_apply]⟩
+      simp only [MulEquiv.coe_toMonoidHom, congr_conj', MulEquiv.apply_symm_apply]⟩
   · rintro ⟨_, ⟨g, rfl⟩, rfl⟩
-    exact ⟨e g, by simp only [MulEquiv.coe_toMonoidHom, congr_conj_iso]⟩
+    exact ⟨e g, by simp only [MulEquiv.coe_toMonoidHom, congr_conj']⟩
 
 theorem no911_of_mulEquiv (e : Y ≃* T) (h : No911 T) : No911 Y := by
   rintro p V z ⟨hp, hpodd, hVe, hVc, hz1, hzz, hVz, ⟨O, hOH, hVO, hOodd, hOz, hON⟩, hH2⟩

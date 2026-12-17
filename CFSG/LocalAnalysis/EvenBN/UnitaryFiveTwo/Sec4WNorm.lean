@@ -52,7 +52,7 @@ theorem normalizer_ZR_eq_sup
   · obtain ⟨c, hcH, hcz, w, hw, rfl⟩ := h.exists_eq_mul_of_mem_normalizer_ZR hg
     have hcA : c ∈ normalizer (d.A₁ : Set G) :=
       mem_normalizer_fintype fun a ha => h.conj_mem_A₁_of_comm_z hcH hcz ha
-    exact mul_mem (mem_sup_left (Subgroup.mem_inf.2 ⟨hcA, hcH⟩)) (mem_sup_right hw)
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨hcA, hcH⟩)) (Subgroup.mem_sup_right hw)
   · obtain ⟨hgA, hgH⟩ := Subgroup.mem_inf.1 hg
     exact h.mem_normalizer_ZR_of_comm_z hgH (comm_z_of_mem_NHA₁ hgA)
 
@@ -81,22 +81,22 @@ theorem normalizer_withT_A₁_le_normalizer_ZR
       mem_centralizer_iff.1 (h.withT_A₁_le_centralizer_ZR hx) r hr
     simpa using this
   refine h.mem_ZR_of_comm_A₁ (mem_centralizer_singleton_iff.2 ?_) fun a ha =>
-    hcen a (mem_sup_left ha)
-  exact hcen d.t (mem_sup_right (mem_zpowers _))
+    hcen a (Subgroup.mem_sup_left ha)
+  exact hcen d.t (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem normalizer_ZR_le_normalizer_withT_A₁
     (h : d.Hyp) :
     normalizer (d.ZR : Set G) ≤ normalizer ((d.withT d.A₁ : Subgroup G) : Set G) := by
   intro g hg
   have hle : d.withT d.A₁ ≤ (d.withT d.A₁).comap (MulAut.conj g).toMonoidHom := by
-    refine sup_le (fun a ha => mem_sup_left (h.conj_mem_A₁_of_mem_normalizer_ZR hg ha)) ?_
+    refine sup_le (fun a ha => Subgroup.mem_sup_left (h.conj_mem_A₁_of_mem_normalizer_ZR hg ha)) ?_
     rw [zpowers_le]
     change g * d.t * g⁻¹ ∈ d.withT d.A₁
     have hc := (h.conj_of_mem_normalizer_ZR (inv_mem hg)).1
     rw [inv_inv] at hc
     rw [show g * d.t * g⁻¹ = g * d.t * g⁻¹ * d.t * d.t by
       rw [mul_assoc _ d.t d.t, h.t_mul_t, mul_one]]
-    exact mul_mem (mem_sup_left (ZX₄_le_A₁ hc)) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (ZX₄_le_A₁ hc)) (Subgroup.mem_sup_right (mem_zpowers _))
   exact mem_normalizer_fintype fun x hx => hle hx
 
 theorem normalizer_ZR_eq_normalizer_withT_A₁
@@ -159,7 +159,7 @@ theorem normalizer_withT_W_le_normalizer_W
   intro g hg
   have hE : d.W.map (MulAut.conj g).toMonoidHom ≤ d.withT d.W := by
     rintro _ ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.1 hg x).1 (mem_sup_left hx)
+    exact (mem_normalizer_iff.1 hg x).1 (Subgroup.mem_sup_left hx)
   have hsq : ∀ x ∈ d.W.map (MulAut.conj g).toMonoidHom, x * x = 1 := by
     rintro _ ⟨x, hx, rfl⟩
     change g * x * g⁻¹ * (g * x * g⁻¹) = 1
@@ -173,7 +173,7 @@ theorem normalizer_withT_W_le_normalizer_W
         h.card_ZR_eq_four])
     have ht : d.t ∈ d.W.map (MulAut.conj g).toMonoidHom := by
       rw [hEq]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     obtain ⟨x, hx, hxt⟩ := ht
     apply h.conj_t_not_mem_Y g
     have e : g⁻¹ * d.t * g = x := by

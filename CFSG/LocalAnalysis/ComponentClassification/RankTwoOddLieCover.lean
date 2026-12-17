@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.CentralLiftE6
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,50 +19,6 @@ theorem isFundTag_of_admissible {t : StatedLieTag} {n p f : ℕ} (hadm : StatedL
     | exact absurd rfl hG
     | (obtain ⟨-, -, -, h2, -⟩ := hadm; exact absurd h2 hp2)
 
-theorem reeTitsModel_of_lieModel {X : Type} [Group X] {n p f : ℕ}
-    (h : LieModel X .twistedG2 n p f) : ReeTitsModel X .twistedG2 p f :=
-  (CFSG.Blueprint.LieModel.reeTitsModel h (by decide)).2
-
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hna : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have : a ∈ center G := h ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp this b).symm)
-
-theorem exists_ne_comm_quotient_center {B : Type*} [Group B] (hB : Open.IsQuasisimple B) :
-    ∃ a b : B ⧸ center B, a * b ≠ b * a := by
-  have : IsSimpleGroup (B ⧸ center B) := hB.2
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨x, hx⟩ := exists_ne (1 : B ⧸ center B)
-  apply hx
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-  have hxB : x ∈ commutator B := hB.1 ▸ Subgroup.mem_top x
-  have hle : commutator B ≤ (QuotientGroup.mk' (center B)).ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def,
-      hcon (QuotientGroup.mk' _ g₁) (QuotientGroup.mk' _ g₂), mul_inv_cancel_right,
-      mul_inv_cancel]
-  exact MonoidHom.mem_ker.mp (hle hxB)
-
-theorem commutatorElement_mul_center {G : Type*} [Group G] (a b : G) {z z' : G}
-    (hz : z ∈ center G) (hz' : z' ∈ center G) : ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  have hzc : ∀ w : G, w * z = z * w := Subgroup.mem_center_iff.mp hz
-  have hz'c : ∀ w : G, w * z' = z' * w := Subgroup.mem_center_iff.mp hz'
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * z') * (a * z)⁻¹ * (b * z')⁻¹
-      = a * (z * b) * z' * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z' * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by rw [← hzc b]
-    _ = a * b * (z * z') * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by group
-    _ = a * b * (z' * z) * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by rw [← hzc z']
-    _ = a * b * (z' * a⁻¹) * z'⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z') * z'⁻¹ * b⁻¹ := by rw [← hz'c a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem exists_surjective_of_lieModel {B : Type} [Group B] [Finite B] (hB : Open.IsQuasisimple B)
     (hZ : IsPGroup 2 (center B))
     {t : StatedLieTag} {n p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hFT : IsFundTag t)
@@ -69,7 +26,7 @@ theorem exists_surjective_of_lieModel {B : Type} [Group B] [Finite B] (hB : Open
     ∃ φ : (modelUniv t n p e hp).K →* B,
       Function.Surjective φ ∧ φ.ker ≤ center (modelUniv t n p e hp).K := by
   have : IsSimpleGroup (B ⧸ center B) := hB.2
-  have hna := exists_ne_comm_quotient_center hB
+  have hna := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hB
   obtain ⟨ψ, hψs, hψk⟩ :=
     Upgrade.lieModelCentralCover t n p e hp hp2 hFT hadm (B ⧸ center B) hL
   have hker : ψ.ker = center (modelUniv t n p e hp).K := by
@@ -79,7 +36,7 @@ theorem exists_surjective_of_lieModel {B : Type} [Group B] [Finite B] (hB : Open
       intro g
       obtain ⟨g, rfl⟩ := hψs g
       rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hk) g]
-    rw [center_eq_bot_of_simple hna, Subgroup.mem_bot] at hc
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hna, Subgroup.mem_bot] at hc
     exact hc
   obtain ⟨ψ', hψ'⟩ := ClassicalInvolution.ModelFacts.centralLift p hp2 t n e hp hFT hadm B
     (B ⧸ center B) hna (QuotientGroup.mk' _) ψ (QuotientGroup.mk'_surjective _) hψs ⟨hB.1⟩
@@ -99,7 +56,7 @@ theorem exists_surjective_of_lieModel {B : Type} [Group B] [Finite B] (hB : Open
       intro x _ y _
       obtain ⟨k, z, hz, rfl⟩ := hdec x
       obtain ⟨k', z', hz', rfl⟩ := hdec y
-      exact ⟨⁅k, k'⁆, by rw [map_commutatorElement, commutatorElement_mul_center _ _ hz hz']⟩
+      exact ⟨⁅k, k'⁆, by rw [map_commutatorElement, comm_mul_central _ _ hz hz']⟩
     intro x
     have : x ∈ ψ'.range := hle (hB.1 ▸ Subgroup.mem_top x)
     exact this

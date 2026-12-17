@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bDiagram
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpSuzukiCentralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -243,25 +244,13 @@ end EvenRank
 
 section Residual
 
-theorem commutator_self_of_perfect {X : Type} [Group X] (C : Subgroup X) (hC : Group.IsPerfect C) :
-    ⁅C, C⁆ = C := by
-  have h1 : ⁅(⊤ : Subgroup C), (⊤ : Subgroup C)⁆ = ⊤ := by
-    rw [← commutator_def]
-    exact hC.commutator_eq_top
-  have h2 := Subgroup.map_commutator (⊤ : Subgroup C) ⊤ C.subtype
-  have h3 : (⊤ : Subgroup C).map C.subtype = C := by
-    rw [← MonoidHom.range_eq_map]
-    exact Subgroup.range_subtype C
-  rw [h1, h3] at h2
-  exact h2.symm
-
 theorem card_residual_sympFour :
     Nat.card (residual CFSG.ComponentClassification.PresentationLocal.sympFour) = 360 := by
   have hC := CFSG.ComponentClassification.PresentationLocal.isPerfect_commutator_sympFour
   have hstable : Subgroup.derivedSeries CFSG.ComponentClassification.PresentationLocal.sympFour (1 + 1) =
       Subgroup.derivedSeries CFSG.ComponentClassification.PresentationLocal.sympFour 1 := by
     rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
-    exact commutator_self_of_perfect _ hC
+    exact LocalAnalysis.UniquenessCase.PartTwo.Seven.ksu3s_commutator_eq_self _ hC
   rw [residual_eq_of_stable hstable, Subgroup.derivedSeries_one]
   rw [Nat.card_congr
     CFSG.ComponentClassification.PresentationLocal.commutatorEquivAlternating.toEquiv,

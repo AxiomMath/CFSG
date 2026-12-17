@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.FLcLn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,11 +17,11 @@ theorem ln_setup [Finite A] {L X S P₀ : Subgroup A} {n : ℕ} (hn : 1 ≤ n) (
     (hpar : IsMinParabolicOf L P₀) (hP₀n : ∀ s ∈ S, ∀ p ∈ P₀, s * p * s⁻¹ ∈ P₀) :
     ∃ D : BorelIso n L (S ⊓ L), S ⊓ L ≤ P₀ ∧ P₀ ≤ L ∧ ∃ x₀, IsNode n x₀ ∧ x₀ ∉ D.cutsOf P₀ ∧
       ∀ y, IsNode n y → y ∉ D.cutsOf P₀ → y = x₀ := by
-  have hXn : X ≤ Subgroup.normalizer (L : Set A) := le_normalizer_of_conj_mem hLn
+  have hXn : X ≤ Subgroup.normalizer (L : Set A) := CFSG.le_normalizer_of_conj hLn
   have hBL : IsSylowTwoOf (S ⊓ L) L := B6.isSylowTwoOf_inf_normal hS hLX hXn
   obtain ⟨D⟩ := exists_borelIso hn hBL iso
   have hBN₀ : S ⊓ L ≤ Subgroup.normalizer (P₀ : Set A) :=
-    inf_le_left.trans (le_normalizer_of_conj_mem' hP₀n)
+    inf_le_left.trans (CFSG.le_normalizer_of_conj hP₀n)
   obtain ⟨hBP₀, hP₀L, hunique⟩ := minParabolic_transfer hpar hBL hBN₀
   obtain ⟨x₀, hx₀, hx₀P, hx₀u⟩ := D.exists_unique_node_of_unique_max hBL.1 hBP₀ hP₀L hunique
   exact ⟨D, hBP₀.le, hP₀L, x₀, hx₀, hx₀P, hx₀u⟩

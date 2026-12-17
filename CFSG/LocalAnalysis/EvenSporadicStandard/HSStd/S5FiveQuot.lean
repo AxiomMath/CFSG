@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 import CFSG.Mathlib.GroupTheory.PermCommute
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -43,11 +45,6 @@ theorem center_prod_two_perm_five :
   CFSG.perm_eq_one_of_forall_commute (by simp) fun σ =>
     (congr_arg Prod.snd (mem_center_iff.1 hc (1, σ))).symm
 
-theorem eq_one_of_pow_odd_of_sq_eq_one {H : Type*} [Group H] {x : H} {n : ℕ} (hn : Odd n)
-    (hx : x ^ n = 1) (hx2 : x ^ 2 = 1) : x = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rwa [pow_succ, pow_mul, hx2, one_pow, one_mul] at hx
-
 theorem sq_eq_one_multiplicative_zmod_two (x : Multiplicative (ZMod 2)) : x ^ 2 = 1 := by
   revert x
   decide
@@ -57,26 +54,6 @@ theorem exists_pow_eq_multiplicative_zmod_five {g : Multiplicative (ZMod 5)} (hg
   have key : ∀ g b : Multiplicative (ZMod 5), g ≠ 1 → ∃ k : Fin 5, g ^ (k : ℕ) = b := by decide
   obtain ⟨k, hk⟩ := key g b hg
   exact ⟨k, hk⟩
-
-theorem eq_bot_of_normal_odd_perm_five (N : Subgroup (Perm (Fin 5))) [N.Normal]
-    (hN : Odd (Nat.card N)) : N = ⊥ := by
-  have hle : N ≤ alternatingGroup (Fin 5) := by
-    intro σ hσ
-    rw [Equiv.Perm.mem_alternatingGroup]
-    have hpow : σ ^ Nat.card N = 1 :=
-      orderOf_dvd_iff_pow_eq_one.1 (N.orderOf_dvd_natCard hσ)
-    exact eq_one_of_pow_odd_of_sq_eq_one hN (by rw [← map_pow, hpow, map_one]) (Int.units_sq _)
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf (alternatingGroup (Fin 5))) with
-    h | h
-  · exact (subgroupOf_eq_bot.1 h).eq_bot_of_le hle
-  · exfalso
-    have h60 := card_dvd_of_le (subgroupOf_eq_top.1 h)
-    rw [nat_card_alternatingGroup] at h60
-    obtain ⟨k, hk⟩ := hN
-    obtain ⟨j, hj⟩ := h60
-    simp [Nat.factorial] at hj
-    omega
 
 theorem normal_odd_le_prod_five
     {M : Subgroup (Multiplicative (ZMod 2) × Multiplicative (ZMod 5) × Perm (Fin 5))}
@@ -91,7 +68,7 @@ theorem normal_odd_le_prod_five
   refine ⟨?_, ?_⟩
   · have hpow : m ^ Nat.card M = 1 :=
       orderOf_dvd_iff_pow_eq_one.1 (M.orderOf_dvd_natCard hm)
-    exact eq_one_of_pow_odd_of_sq_eq_one hM (congr_arg Prod.fst hpow)
+    exact eq_one_of_pow_odd_sq hM (congr_arg Prod.fst hpow)
       (sq_eq_one_multiplicative_zmod_two _)
   · have hmem : m.2.2 ∈ M.map p := ⟨m, hm, rfl⟩
     rwa [hbot, mem_bot] at hmem
@@ -117,7 +94,7 @@ theorem exists_mulEquiv_quotient_prod_five {A : Type*} [Group A]
   have hf5 : f ^ 5 = 1 := by
     rw [hf, ← map_pow, hr5', map_one]
   have hf1 : f.1 = 1 :=
-    eq_one_of_pow_odd_of_sq_eq_one (n := 5) (by decide) (congr_arg Prod.fst hf5)
+    eq_one_of_pow_odd_sq (n := 5) (by decide) (congr_arg Prod.fst hf5)
       (sq_eq_one_multiplicative_zmod_two _)
   have hf2 : f.2.1 ≠ 1 := fun h2 => by
     have : f = 1 := Prod.ext hf1 (Prod.ext h2 hf3)

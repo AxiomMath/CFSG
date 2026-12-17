@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2Base
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81NoNilp
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33Tools
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,7 +17,7 @@ theorem not_isPGroup_of_fixed_perfect {Y : Type} [Group Y] [Finite Y] {α : MulA
     ¬ IsPGroup 2 (↥(fixedPoints α) ⧸ pPrimeCore 2 ↥(fixedPoints α)) := by
   obtain ⟨P, hP, he, hfix⟩ := h
   exact not_isPGroup_of_perfect (fun s hs => mem_fixedPoints.2 (hfix s hs))
-    (GSThmB.NoNilp.commutator_self hP) (even_iff_two_dvd.1 he)
+    (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hP) (even_iff_two_dvd.1 he)
 
 theorem not_isPGroup_of_fixed_odd {Y : Type} [Group Y] [Finite Y] {α : MulAut Y}
     (h : ∃ T : Set Y, (∀ t ∈ T, α t = t ∧ Odd (orderOf t)) ∧ 2 ∣ Nat.card (closure T)) :
@@ -44,12 +45,6 @@ theorem exists_fixed_odd_conj {S : Type*} [Group S] {α β γ : MulAut S}
 
 variable {K : Type*} [Field K] {n : ℕ}
 
-theorem eq_one_of_pow_char {p : ℕ} [Fact p.Prime] [CharP K p] {u : Kˣ} (hu : u ^ p = 1) :
-    u = 1 := by
-  have h : ((u : K) - 1) ^ p = 0 := by
-    rw [sub_pow_char, one_pow, ← Units.val_pow_eq_pow_val, hu, Units.val_one, sub_self]
-  exact Units.ext (sub_eq_zero.1 ((pow_eq_zero_iff (Fact.out : p.Prime).ne_zero).1 h))
-
 theorem elementary_pow_char {p m : ℕ} [CharP K p] {s : SpecialLinearGroup (Fin m) K}
     (hs : s ∈ LinearGroups.elementarySet m K) : s ^ p = 1 := by
   obtain ⟨i, j, hij, c, rfl⟩ := hs
@@ -69,7 +64,7 @@ theorem exists_fixed_odd_of_hom {p : ℕ} [CharP K p] (hp : p.Prime) (hp2 : p �
     rw [closure_le]
     intro s hs
     rw [SetLike.mem_coe, MonoidHom.mem_ker]
-    refine eq_one_of_pow_char (p := p) ?_
+    refine Burgoyne.Sp.eq_one_of_pow_char (ℓ := p) ?_
     rw [← map_pow, hSp s hs, map_one]
   have hdet : ∀ g, (ρ g : Matrix (Fin n) (Fin n) K).det = 1 := fun g => by
     have h := hker (hS ▸ mem_top g)

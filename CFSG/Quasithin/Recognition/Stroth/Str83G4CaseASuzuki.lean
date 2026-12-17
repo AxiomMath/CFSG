@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.SzSimpleTransport
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Frame
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -301,7 +302,7 @@ theorem caseA_le_sup_pCoreOf_of_natural_section
   have hTqScoe : (TqS : Subgroup (oTwoQuot ↥H)) = Tq := by
     rw [Sylow.coe_mapSurjective, hScoe]
   have hTq : IsSylowTwoOf Tq ⊤ := hTqScoe ▸
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow TqS
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow TqS
   let P : Subgroup ↥(suzukiGroup a (F a)) := Tq.map e'.toMonoidHom
   have hP : IsSylowTwoOf P ⊤ := by
     have htop : (⊤ : Subgroup (oTwoQuot ↥H)).map e'.toMonoidHom = ⊤ :=
@@ -329,7 +330,7 @@ theorem caseA_le_sup_pCoreOf_of_natural_section
         exact hy)
   have hQsub : (pCoreOf 2 H).subgroupOf H = pCore 2 ↥H := by
     ext x
-    rw [Subgroup.mem_subgroupOf, CFSG.Quasithin.F1.mem_pCore_iff_coe]
+    rw [Subgroup.mem_subgroupOf, A38c8.mem_pCore_iff_coe']
   have hQq : ((pCoreOf 2 H).subgroupOf H).map mk = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -346,7 +347,7 @@ theorem caseA_le_sup_pCoreOf_of_natural_section
         have hsq : (a : G) ^ 2 ∈ pCoreOf 2 H :=
           ((hA (a : G)).mp (Subgroup.mem_sup_left haA')).2
         have hsqH : a * a ∈ pCore 2 ↥H :=
-          (CFSG.Quasithin.F1.mem_pCore_iff_coe (a * a)).mpr (by simpa [pow_two] using hsq)
+          (A38c8.mem_pCore_iff_coe' (a * a)).mpr (by simpa [pow_two] using hsq)
         show (mk a) ^ 2 = 1
         rw [pow_two, ← map_mul]
         exact (QuotientGroup.eq_one_iff (a * a)).mpr hsqH
@@ -360,7 +361,7 @@ theorem caseA_le_sup_pCoreOf_of_natural_section
           change mk (t * t) = 1
           rw [pow_two, ← map_mul] at hx2
           exact hx2
-        simpa [pow_two] using (CFSG.Quasithin.F1.mem_pCore_iff_coe (t * t)).mp h1
+        simpa [pow_two] using (A38c8.mem_pCore_iff_coe' (t * t)).mp h1
       have htmem : (t : G) ∈ A ⊔ pCoreOf 2 H := (hA (t : G)).mpr ⟨htT, ht2⟩
       have htmem' : t ∈ (A ⊔ pCoreOf 2 H).subgroupOf H :=
         Subgroup.mem_subgroupOf.mpr htmem
@@ -379,7 +380,7 @@ theorem caseA_le_sup_pCoreOf_of_natural_section
     exact CFSG.ProperTwoGeneratedCore.RootCenter.map_omega₁_map e' Tq
   have hZ' : (suzukiZ0 a (F a)).map (MulAut.conj g).toMonoidHom = Aq.map e'.toMonoidHom :=
     hZ.symm.trans hA'.symm
-  obtain ⟨a₀, ha₀A, ha₀ne⟩ := IsConcreteLE.not_le_iff_exists.mp hAne
+  obtain ⟨a₀, ha₀A, ha₀ne⟩ := not_le_iff_exists_mem_notMem.mp hAne
   have ha₀H : a₀ ∈ H := hT.1 (hAT ha₀A)
   let aH : ↥H := ⟨a₀, ha₀H⟩
   have haH_sub : aH ∈ A.subgroupOf H := Subgroup.mem_subgroupOf.mpr ha₀A
@@ -388,7 +389,7 @@ theorem caseA_le_sup_pCoreOf_of_natural_section
   have hā'ne : e' (mk aH) ≠ 1 := by
     intro h
     have h1 : mk aH = 1 := e'.injective (by rw [h, map_one])
-    exact ha₀ne ((CFSG.Quasithin.F1.mem_pCore_iff_coe aH).mp
+    exact ha₀ne ((A38c8.mem_pCore_iff_coe' aH).mp
       ((QuotientGroup.eq_one_iff aH).mp h1))
   have hā'conj : e' (mk aH) ∈ (suzukiZ0 a (F a)).map (MulAut.conj g).toMonoidHom := by
     rw [hZ']; exact hā'mem
@@ -515,7 +516,7 @@ theorem caseA_le_sup_pCoreOf_of_natural_section
       apply (QuotientGroup.eq_one_iff (aH'⁻¹ * eH)).mp
       change mk (aH'⁻¹ * eH) = 1
       rw [map_mul, map_inv, haH'eq, inv_mul_cancel]
-    have h2 := (CFSG.Quasithin.F1.mem_pCore_iff_coe (aH'⁻¹ * eH)).mp h1
+    have h2 := (A38c8.mem_pCore_iff_coe' (aH'⁻¹ * eH)).mp h1
     simpa using h2
   have heq : e0 = (aH' : G) * ((aH' : G)⁻¹ * e0) := by group
   rw [heq]

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongTh
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Transfer
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Core
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.StrongThreeAutomizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -15,7 +16,7 @@ theorem exists_elemAbelian_le_sylow {N : Type*} [Group N] [Finite N] {N₀ R : S
     (hRN₀ : R ≤ N₀) (hR3 : IsPGroup 3 R) (hRidx : ¬ 3 ∣ R.relIndex N₀) :
     ∃ E : Subgroup N, E ≤ R ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ CFSG.Open.pRank 3 N₀ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨E₀, hE₀N, hE₀, hcard⟩ := exists_isElemAbelian_card_pRank Nat.prime_three N₀
+  obtain ⟨E₀, hE₀N, hE₀, hcard⟩ := GH74.E2.assembly_pRank_attained Nat.prime_three N₀
   have hE₀3 : IsPGroup 3 E₀ := fun x => ⟨1, Subtype.ext (by simpa using hE₀.2 x x.2)⟩
   have hR₁p : IsPGroup 3 (R.subgroupOf N₀) :=
     hR3.of_surjective (Subgroup.subgroupOfEquivOfLe hRN₀).symm.toMonoidHom
@@ -26,7 +27,7 @@ theorem exists_elemAbelian_le_sylow {N : Type*} [Group N] [Finite N] {N₀ R : S
       (Subgroup.subgroupOfEquivOfLe hE₀N).symm.surjective
   obtain ⟨Q, hQ⟩ := hE₁p.exists_le_sylow
   obtain ⟨u, hu⟩ := sylow_conj_mem Q R₁
-  refine ⟨E₀.map (MulAut.conj (u : N)).toMonoidHom, ?_, isElemAbelian_map _ hE₀, ?_⟩
+  refine ⟨E₀.map (MulAut.conj (u : N)).toMonoidHom, ?_, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE₀, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     have hxE : (⟨x, hE₀N hx⟩ : ↥N₀) ∈ E₀.subgroupOf N₀ := hx
     have := (hu _).mp (hQ hxE)
@@ -56,7 +57,7 @@ theorem kFactStrongThreeAutomizer_of_gls3Plus (hG : Gls3StronglyThreeEmbeddedPlu
   obtain ⟨E, hEM, hE, hEcard⟩ := exists_elemAbelian_coreImage hstr h2'
   have D : CoreFree (coreImage N₀) E :=
     ⟨hstr', normalCore_coreImage, hEM, hE, hEcard⟩
-  have hX := isKGroup_quotient hN N₀.normalCore
+  have hX := Open.IsKGroup.quotient hN N₀.normalCore
   obtain ⟨K, hKn, hKs, hKnc, hKc⟩ := D.exists_simple_normal
   have hK0 : K ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot K).mp inferInstance
   have hK3 := D.three_dvd_of_normal hK0
@@ -105,7 +106,7 @@ theorem kFactStrongThreeAutomizer_of_gls3Plus (hG : Gls3StronglyThreeEmbeddedPlu
     obtain ⟨E₂, hE₂R, hE₂el, hE₂c⟩ := exists_elemAbelian_le_sylow hRN₀ hR3 hRidx
     rw [h2] at hE₂c
     have hE₂3 : IsPGroup 3 E₂ := hR3.to_le hE₂R
-    refine le_pRank Nat.prime_three (E := E₂.map f) ?_ (isElemAbelian_map f hE₂el) (k := 2) ?_
+    refine le_pRank Nat.prime_three (E := E₂.map f) ?_ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map f hE₂el) (k := 2) ?_
     · rw [hPe]; exact Subgroup.map_mono hE₂R
     · rw [card_map_core hC3 hE₂3, hE₂c]
   have hΓX : gammaCore 3 1 ⊤ (P : Subgroup (N ⧸ N₀.normalCore)) < ⊤ :=

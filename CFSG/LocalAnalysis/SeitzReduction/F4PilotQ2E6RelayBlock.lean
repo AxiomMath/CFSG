@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6RelayRigid
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6ChainModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -68,7 +70,7 @@ theorem relay_eq_one_of_commute (hK : Nat.card K = 2) {I : Finset (Fin n)}
   have hnz : ∀ p : Fin n, (∀ x, x ≠ p → (h : Matrix (Fin n) (Fin n) K) x p = 0) →
       (h : Matrix (Fin n) (Fin n) K) p p = 1 := by
     intro p hp
-    refine SymplecticPilot.q2_eq_one_of_ne_zero hK fun h0 => ?_
+    refine eq_one_of_card_two hK fun h0 => ?_
     have hz : (h : Matrix (Fin n) (Fin n) K).det = 0 :=
       Matrix.det_eq_zero_of_column_eq_zero p fun x => by
         by_cases hx : x = p
@@ -162,10 +164,6 @@ theorem relay_a5Root_rho_check :
 end Plane
 
 section Glue
-
-theorem relay_subgroupToG_le {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
-    (e : L ≃* adjointGroup .F4 K) (A : Subgroup (adjointGroup .F4 K)) : subgroupToG e A ≤ L :=
-  Subgroup.map_subtype_le _
 
 theorem relay_conj_mem_centralizerPerfectCore {G : Type} [Group G] [Finite G] {J : Subgroup G}
     {t : G} (ht : ∀ y ∈ J, t * y = y * t) {a : G} (ha : a ∈ centralizerPerfectCore J) :
@@ -322,7 +320,7 @@ theorem relay_mem_alignedSubgroup_of_edge (hK : Nat.card K = 2) {e : L ≃* adjo
     have hy : y = 1 := Subtype.ext hy1
     rw [hy, map_one]
   have hJL : subgroupToG e X₀ ⊔ subgroupToG e (zpowers (chainZ K β)) ≤ L :=
-    sup_le (relay_subgroupToG_le e _) (relay_subgroupToG_le e _)
+    sup_le (subgroupToG_le e _) (subgroupToG_le e _)
   have hJ : ∀ y ∈ subgroupToG e X₀ ⊔ subgroupToG e (zpowers (chainZ K β)), t * y = y * t :=
     fun y hy => (mem_centralizer_iff.1 ht y (hJL hy)).symm
   have hJ' : ∀ y ∈ subgroupToG e X₀ ⊔ subgroupToG e (zpowers (chainZ K β)),

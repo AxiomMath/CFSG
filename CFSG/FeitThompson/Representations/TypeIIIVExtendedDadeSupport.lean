@@ -25,6 +25,8 @@ public import Mathlib
 import CFSG.FeitThompson.Representations.CoreCoherentIrreducibleArrayOrthogonality
 import CFSG.FeitThompson.Representations.CyclicTIIsometryExistence
 import CFSG.FeitThompson.Representations.InducedFamilyIrreducibleRowOrthogonal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -47,11 +49,6 @@ theorem orderOf_dvd_natCard_of_mem [Finite G] {W : Subgroup G} {w : G} (hw : w �
     rw [Subgroup.orderOf_coe]; exact orderOf_dvd_natCard _
   exact h
 
-theorem orderOf_eq_of_isConj {a b : G} (h : IsConj a b) : orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have he : ((MulAut.conj c).toMonoidHom) a = b := hc
-  rw [← he, orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective a]
-
 theorem mem_mixedConj {M W₁ W₂ : Subgroup G} {x : G} :
     x ∈ Prep06.mixedConj M W₁ W₂ ↔ ∃ m ∈ M, ∃ v ∈ cyclicTIset W₁ W₂, m⁻¹ * v * m = x := by
   rw [Prep06.mixedConj_eq]
@@ -61,17 +58,6 @@ theorem mem_of_conj_mem_of_isTIWithNormalizer {D : Set G} {L : Subgroup G}
     (h : IsTIWithNormalizer D L) {v g : G} (hv : v ∈ D) (hvg : g⁻¹ * v * g ∈ D) : g ∈ L := by
   by_contra hg
   exact Set.disjoint_left.1 (h.disjoint_image_conj_inv hg) hvg ⟨v, hv, rfl⟩
-
-theorem centralizer_le_of_isTIWithNormalizer {D : Set G} {L : Subgroup G}
-    (h : IsTIWithNormalizer D L) {v : G} (hv : v ∈ D) : centralizer ({v} : Set G) ≤ L := by
-  intro g hg
-  refine mem_of_conj_mem_of_isTIWithNormalizer h hv ?_
-  have hcomm : v * g = g * v := (Subgroup.mem_centralizer_iff.1 hg) v rfl
-  have he : g⁻¹ * v * g = v := by
-    calc g⁻¹ * v * g = g⁻¹ * (v * g) := by group
-      _ = g⁻¹ * (g * v) := by rw [hcomm]
-      _ = v := by group
-  rw [he]; exact hv
 
 theorem mem_centralizer_conj {m v g : G} (hg : g ∈ centralizer ({m⁻¹ * v * m} : Set G)) :
     m * g * m⁻¹ ∈ centralizer ({v} : Set G) := by
@@ -170,7 +156,7 @@ theorem not_isConj_mixedConj_commutator [Finite G] {M E W₁ W₂ : Subgroup G}
   obtain ⟨m, hm, v, hv, rfl⟩ := mem_mixedConj.1 ha
   have hva : IsConj v (m⁻¹ * v * m) := isConj_iff.2 ⟨m⁻¹, by group⟩
   refine not_coprime_orderOf_of_mem_cyclicTIset hc hv ?_
-  rw [orderOf_eq_of_isConj (hva.trans hab)]
+  rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (hva.trans hab)]
   exact Nat.Coprime.coprime_dvd_left (orderOf_dvd_natCard_of_mem hb)
     hc.coprime_natCard_W₁_natCard_commutator.symm
 
@@ -190,7 +176,7 @@ theorem centralizer_le_M_of_mem_mixedConj [Finite G] {M E W₁ W₂ : Subgroup G
   obtain ⟨m, hm, v, hv, rfl⟩ := mem_mixedConj.1 ha
   intro g hg
   have hmg : m * g * m⁻¹ ∈ M := hc.le_M_sup_W₁_W₂
-    (centralizer_le_of_isTIWithNormalizer hc.isTIWithNormalizer_cyclicTIset hv
+    (centralizer_singleton_le_of_isTIWithNormalizer hc.isTIWithNormalizer_cyclicTIset hv
       (mem_centralizer_conj hg))
   have he : g = m⁻¹ * (m * g * m⁻¹) * m := by group
   rw [he]

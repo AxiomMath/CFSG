@@ -32,7 +32,7 @@ theorem false_of_alternating {M : Type} [Group M] [Finite M] (hZ : IsPGroup 2 (c
   have hcard : Nat.card (↥L ⧸ pPrimeCore 2 ↥L) * 2 =
       (p' ^ f') ^ 4 * (((p' ^ f') ^ 2 - 1) * ((p' ^ f') ^ 4 - 1)) := by
     rw [Nat.card_congr eK.toEquiv, ClassicalInvolution.card_statedProj_statedSp_of_two_ne_zero
-      (ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp' hp'2 hK) (by norm_num), hK,
+      (two_ne_zero_of_card_eq hp' hp'2 hK) (by norm_num), hK,
       show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
     norm_num
   obtain ⟨ν, hν, hker⟩ := exists_hom_of_mulEquiv e

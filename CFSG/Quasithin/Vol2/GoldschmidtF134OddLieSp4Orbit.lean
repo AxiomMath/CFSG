@@ -34,7 +34,7 @@ theorem le_stabilizer_one_of_le_stabilizer_two_of_dvd [Finite K] {P : Subgroup (
   set e := (Pi.single (Sum.inl 0) 1 : Fin 2 ⊕ Fin 2 → K) with he
   have he0 : e ≠ 0 := single_inl_zero_ne_zero
   have heF : e ∈ flag 2 K 2 := by
-    rw [mem_flag_two_iff]
+    rw [GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two]
     simp [he]
   suffices hfix : ∀ y ∈ P, M[y] *ᵥ e ∈ flag 2 K 1 by
     intro y hy
@@ -45,7 +45,7 @@ theorem le_stabilizer_one_of_le_stabilizer_two_of_dvd [Finite K] {P : Subgroup (
   obtain ⟨y₀, hy₀, hv₀⟩ := not_forall₂.mp hne
   set v := M[y₀] *ᵥ e with hv
   have hvF : v ∈ flag 2 K 2 := mulVec_mem_of_mem_stabilizer (hPF hy₀) heF
-  obtain ⟨hv0, hv1⟩ := mem_flag_two_iff.mp hvF
+  obtain ⟨hv0, hv1⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two.mp hvF
   have hvl : v (Sum.inl 1) ≠ 0 := fun h => hv₀ (mem_flag_one_iff.mpr ⟨hv0, hv1, h⟩)
   set p₀ := SpPoint.ofVec e he0
   have hsmul : ∀ y : P, y • p₀ = SpPoint.ofVec (M[(y : StatedSp 2 K)] *ᵥ e)
@@ -64,7 +64,7 @@ theorem le_stabilizer_one_of_le_stabilizer_two_of_dvd [Finite K] {P : Subgroup (
         apply hM
         rw [line_ofVec]
         exact mem_span_singleton_self w
-      obtain ⟨hw0, hw1⟩ := mem_flag_two_iff.mp hwF
+      obtain ⟨hw0, hw1⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two.mp hwF
       by_cases hwl : w (Sum.inl 1) = 0
       · have hw' : w = w (Sum.inl 0) • e := eq_smul_e1_of_mem_flag_one
           (mem_flag_one_iff.mpr ⟨hw0, hw1, hwl⟩)

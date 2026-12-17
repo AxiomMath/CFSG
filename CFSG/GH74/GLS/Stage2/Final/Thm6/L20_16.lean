@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_16Cnt
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_16I
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_16J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,15 +19,6 @@ open scoped commutatorElement
 section Final
 
 variable {G : Type} [Group G]
-
-theorem comm_of_sq_one {X : Subgroup G} (hX : ∀ x ∈ X, x * x = 1) : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a := by
-  intro a ha b hb
-  have hab := hX (a * b) (X.mul_mem ha hb)
-  have h1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hX a ha)
-  have h2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hX b hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [h1, h2]
 
 theorem Q4_sq {z y : G} (hz2 : z * z = 1) (hy2 : y * y = 1) (hzy : z * y = y * z) :
     ∀ x ∈ Q4 z y hz2 hy2 hzy, x * x = 1 := by
@@ -86,8 +82,8 @@ theorem final16 {z u : G} {S R I J : Subgroup G}
   set Y := Q4 u v hu2 hv2 huv with hY
   have hX2 : ∀ x ∈ X, x * x = 1 := Q4_sq hx₁2 hx₂2 hx₁₂
   have hY2 : ∀ y ∈ Y, y * y = 1 := Q4_sq hu2 hv2 huv
-  have hXc := comm_of_sq_one hX2
-  have hYc := comm_of_sq_one hY2
+  have hXc := abelian_of_sq hX2
+  have hYc := abelian_of_sq hY2
   have hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x := fun x hx y hy => hIJ x (hXI hx) y (hYJ hy)
   have hbot : ∀ g ∈ X, g ∈ Y → g = 1 := fun g hgX hgY =>
     hIcen g (hXI hgX) (fun w hw => hIJ w hw g (hYJ hgY)) (hX2 g hgX)
@@ -95,7 +91,7 @@ theorem final16 {z u : G} {S R I J : Subgroup G}
   have hYcard : Nat.card Y = 4 := card_Q4 hu2 hv2 huv hu1 hv1 (Ne.symm hvu)
   obtain ⟨t, htD, ht2, ht1, T, htT, htc⟩ := central_involution_mem_D hrank hX2 hY2 hXc hYc hXY hbot hXcard hYcard
   have htz : IsConj z t := hcen t ht2 ht1 ⟨T, htT, htc⟩
-  obtain ⟨xa, hxa, ya, hya, rfl⟩ := CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute hXY htD
+  obtain ⟨xa, hxa, ya, hya, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hXY htD
   have hxa1 : xa ≠ 1 := by
     intro h1
     subst h1
@@ -226,7 +222,7 @@ theorem lemma20_16_thm (h12 : Lemma20_12) : Lemma20_16 := by
   obtain ⟨hI4, hIc, hIcen⟩ := I_facts hpair hK hz2 hz1' hyC' hy2 hsw
   have hIEm : Em ((K₁ ⊔ K₂) ⊓ centralizer ({zc z g} : Set G)) ≤ Em (Cen z) := by
     rw [hK.layer]
-    exact (Em_le _).trans inf_le_left
+    exact (Bender.Thm1.Em_le _).trans inf_le_left
   have hIz : ∀ x ∈ Em ((K₁ ⊔ K₂) ⊓ centralizer ({zc z g} : Set G)), x * x = 1 → x ≠ 1 → ¬ IsConj z x := by
     intro x hx hx2 hx1 hconj
     have hxz : x = z := h12b x (hIEm hx) hconj
@@ -258,7 +254,7 @@ theorem lemma20_16_thm (h12 : Lemma20_12) : Lemma20_16 := by
     hctx.std.rank.2 hctx.sylow_top
     (fun a ha b hb haR hbR => inv_mul_mem_of_relIndex_two hpsp4.index ha hb haR hbR) hzR hcen hS.u_not
     (fun a ha b hb => ?_) hI4 hIc hIz hIcen huJ hu2 hu1 ⟨v, hvJ, hv2, hv1, hvu, huv⟩ hJc
-  have hbH : b ∈ Hy z g := Em_le _ hb
+  have hbH : b ∈ Hy z g := Bender.Thm1.Em_le _ hb
   rw [hHy] at hbH
   exact Subgroup.mem_centralizer_iff.mp hbH a ha
 

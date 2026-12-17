@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -239,11 +241,6 @@ theorem conjAut3_ker :
       apply Subtype.ext
       simp [conjAut_apply, coe_conjSL]
 
-theorem Aut.natCard_gl2Three : Nat.card (GL (Fin 2) (ZMod 3)) = 48 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Matrix.card_GL_field (𝔽 := ZMod 3) 2]
-  simp [Fin.prod_univ_two]
-
 theorem Aut.orderOf_neg_one_gl3 : orderOf (-1 : GL (Fin 2) (ZMod 3)) = 2 := by
   refine orderOf_eq_prime (by simp) ?_
   intro h
@@ -271,7 +268,7 @@ theorem Aut.natCard_center_gl3 : Nat.card (Subgroup.center (GL (Fin 2) (ZMod 3))
 theorem sl2Three_card_mulAut : Nat.card (MulAut SL(2, ZMod 3)) = 24 := by
   have h := Subgroup.card_ker_mul_card_range
     (conjAut : GL (Fin 2) (ZMod 3) →* MulAut SL(2, ZMod 3))
-  rw [conjAut3_ker, Aut.natCard_center_gl3, Aut.natCard_gl2Three,
+  rw [conjAut3_ker, Aut.natCard_center_gl3, card_GL_two_three,
     MonoidHom.range_eq_top_of_surjective _ conjAut3_surjective, Subgroup.card_top] at h
   omega
 
@@ -300,3 +297,16 @@ theorem mulAutEquivPGL2_conjAut (g : GL (Fin 2) (ZMod 3)) :
 end PGL
 
 end CFSG.ClassicalInvolution.Q3.Q3T6
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T6B
+open Matrix
+open scoped MatrixGroups
+open CFSG.ClassicalInvolution.Q3.Q3T6
+
+public theorem gl_center_iff (g : GL (Fin 2) (ZMod 3)) :
+    conjAut g = 1 ↔ g = 1 ∨ g = -1 := by
+  rw [← MonoidHom.mem_ker, conjAut3_ker, Aut.mem_center_gl3_iff]
+
+end CFSG.ClassicalInvolution.Q3.Q3T6B

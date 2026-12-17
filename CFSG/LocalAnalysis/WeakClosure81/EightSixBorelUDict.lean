@@ -25,7 +25,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
 
 public section
 
@@ -56,13 +56,6 @@ private theorem borel86_ud_adjM_eq (h : UnitaryFieldData 2 n F) {G : StatedSU m 
     _ = (adjM h.bar (G : GL (Fin m) F).val * (G : GL (Fin m) F).val) *
           (G : GL (Fin m) F).val := by rw [mul_assoc]
     _ = (G : GL (Fin m) F).val := by rw [h1, one_mul]
-
-omit [Finite F] in
-private theorem borel86_ud_one_le_of_ne_zero {u : Fin m → F} (hu : u ≠ 0) : 1 ≤ m := by
-  by_contra h
-  have hm0 : m = 0 := by omega
-  subst hm0
-  exact hu (funext fun i => i.elim0)
 
 omit [Finite F] in
 private theorem borel86_ud_one_add_sq (h : UnitaryFieldData 2 n F) (hm : 1 ≤ m) {u : Fin m → F}

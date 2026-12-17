@@ -19,12 +19,12 @@ omit [Finite V] in
 theorem eq_one_of_stab (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} (hO2 : pCoreOf 2 X = ⊥)
     {U : Subgroup V} (hU : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) {g : MulAut V} (hg : g ∈ X)
     (hgU : ∀ u ∈ U, g u = u) (hgQ : ∀ v : V, g v * v⁻¹ ∈ U) : g = 1 := by
-  have hXst : X ≤ stabSub U := B1.le_stabSub_of_invariant hU
+  have hXst : X ≤ stabSub U := le_stabSub_of_forall hU
   set Q : Subgroup (MulAut V) := X ⊓ (centSub U ⊓ centQuot U) with hQ
   have hQX : Q ≤ X := inf_le_left
   have hconj : ∀ x ∈ X, ∀ q ∈ Q, x * q * x⁻¹ ∈ Q := by
     intro x hx q hq
-    refine ⟨X.mul_mem (X.mul_mem hx hq.1) (X.inv_mem hx), conj_mem_centSub (hXst hx) hq.2.1,
+    refine ⟨X.mul_mem (X.mul_mem hx hq.1) (X.inv_mem hx), B15P4.conj_mem_centSub (hXst hx) hq.2.1,
       conj_mem_centQuot (hXst hx) hq.2.2⟩
   have hnorm : X ≤ Subgroup.normalizer (Q : Set (MulAut V)) := by
     intro x hx

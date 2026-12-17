@@ -40,7 +40,7 @@ theorem V.val_zero (j : ℕ) : V.zero.val j = 0 := by
 
 theorem V.wf_zero : V.zero.wf = true := by decide
 
-private theorem neg_table : ∀ p m : Bool, (p && m) = false → bitVal m p = -bitVal p m := by
+public theorem neg_table : ∀ p m : Bool, (p && m) = false → bitVal m p = -bitVal p m := by
   decide
 
 theorem V.val_neg (a : V) (j : ℕ) (h : a.wf = true) : a.neg.val j = -a.val j := by
@@ -323,3 +323,76 @@ theorem RowsWF.rowsOf (d : ℕ) (s : String) : RowsWF (rowsOf d s) := by
   · rw [getElem!_neg _ j (by simpa using hj)]; exact V.wf_zero
 
 end CFSG.F3.Native
+
+end
+
+namespace CFSG.F3.Native
+
+public theorem bitVal_inj : ∀ p m p' m' : Bool, (p && m) = false → (p' && m') = false →
+    bitVal p m = bitVal p' m' → p = p' ∧ m = m' := by
+  decide
+
+end CFSG.F3.Native
+
+namespace CFSG.F3.Native
+
+public theorem _root_.CFSG.F3.Native.idM_size' (d : ℕ) : (idM d).size = d := by unfold Native.idM; simp
+
+end CFSG.F3.Native
+
+namespace CFSG.F3.Native
+
+public theorem _root_.CFSG.KS.ONOut.mul_size' (d : ℕ) (X Y : Array V) : (mul d X Y).size = X.size := by
+  unfold Native.mul; simp
+
+end CFSG.F3.Native
+
+namespace CFSG.F3.Native.BfsSpec
+
+public theorem eq_of_beqV {a b : V} (h : a.beq b = true) : a = b := by
+  obtain ⟨p, m⟩ := a
+  obtain ⟨p', m'⟩ := b
+  obtain ⟨h1, h2⟩ := V.beq_iff.1 h
+  simp only at h1 h2
+  rw [h1, h2]
+
+end CFSG.F3.Native.BfsSpec
+
+namespace CFSG.KS.ON
+open CFSG.KS
+open CFSG.F3.Native
+open scoped Matrix
+
+public theorem comb_congr {d : Nat} {Y Y' : Array V} (h : ∀ j < d, Y[j]! = Y'[j]!) (r : V) :
+    comb d Y r = comb d Y' r := by
+  induction d with
+  | zero => simp only [CFSG.F3.Native.comb, Nat.fold_zero]
+  | succ d ih =>
+    simp only [CFSG.F3.Native.comb] at ih ⊢
+    rw [Nat.fold_succ, Nat.fold_succ, ih (fun j hj => h j (by omega)), h d (by omega)]
+
+end CFSG.KS.ON
+
+namespace CFSG.KS.F3L
+open CFSG.F3.Native
+
+public theorem eqM_self {d : Nat} {X : Array V} (h : X.size = d) : eqM d X X = true := by
+  unfold eqM
+  simp only [h, beq_self_eq_true, Bool.true_and]
+  rw [Nat.all_eq_finRange_all, List.all_eq_true]
+  intro i _
+  simp [V.beq]
+
+end CFSG.KS.F3L
+
+namespace CFSG.EvenSporadicStandard.Induction.Fi
+open CFSG.Blueprint.NativeSporadic
+set_option linter.unusedSectionVars false
+
+public theorem card_of_isSporadic {X : Type} [Group X] {s : TauCeti.SporadicName} {n : ℕ}
+    (hs : Nat.card (Carrier s) = n) (h : IsSporadic X s) : Nat.card X = n := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv]
+  exact hs
+
+end CFSG.EvenSporadicStandard.Induction.Fi

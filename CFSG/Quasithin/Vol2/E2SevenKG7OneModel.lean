@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP6EI
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -48,7 +50,7 @@ theorem model_sp4_one_ext {S B E : Subgroup A} (hS : IsSylowTwoOf S ⊤)
   have hFn : (K ⊔ E).Normal := by
     have hle : K ⊔ S ≤ Subgroup.normalizer ((K ⊔ E : Subgroup A) : Set A) := by
       refine sup_le (le_sup_left.trans Subgroup.le_normalizer) fun s hs => ?_
-      refine mem_normalizer_sup ?_ (hSE hs)
+      refine mem_normalizer_sup_of_mem ?_ (hSE hs)
       rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
       exact Subgroup.mem_top _
     rw [hKS] at hle

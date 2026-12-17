@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.L5R.L2SubDL
+import Certificates.Kernel.M24L2.L5
 
 public section
 
@@ -20,7 +21,7 @@ theorem dCheckL_spec :
     (∀ z ∈ dListL (mkCtx ()), commT ((mkCtx ()).tab z) (dT2 0) = false ∨
       commT ((mkCtx ()).tab z) (dT2 1) = false ∨ ((mkCtx ()).tab z == idT 16) = true) ∧
     ∀ i : Fin 2, (evT2 dT2 (thDW i) == thT2 i) = true ∧ (evT2 thT2 (thDW i) == dT2 i) = true := by
-  have h := Certificates.certificate21196.2.2.2.2.1
+  have h := CertificateChecks.KernelM24L2.l5_facts.2.2.2.2.1
   simp only [dCheckL, Bool.and_eq_true, List.all_eq_true, List.mem_finRange, forall_const,
     Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -39,7 +40,7 @@ theorem wCheckL_spec :
     conjIn (wTab nzW10) (evT2 dT2 z1DW) b8List = true ∧
     (mkCtx ()).isTt (evT2 dT2 z2DW) = false ∧
     ((mkCtx ()).commCount (evT2 dT2 z2DW) == 4) = true := by
-  have h := Certificates.certificate21196.2.2.2.2.2.1
+  have h := CertificateChecks.KernelM24L2.l5_facts.2.2.2.2.2.1
   simp only [wCheckL, Bool.and_eq_true, List.all_eq_true, List.mem_finRange, forall_const,
     Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h

@@ -29,7 +29,7 @@ variable [DecidableEq ι] [DecidableEq ι']
     (LinearEquiv.funCongrLeft k k (Equiv.arrowCongr σ (Equiv.refl (Fin 2))).symm)
     (fun g => by
       refine LinearMap.ext fun f => funext fun y => ?_
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_apply,
         LinearMap.funLeft_apply, tensorRep_apply]
       refine (Fintype.sum_equiv (Equiv.arrowCongr σ (Equiv.refl (Fin 2))).symm _ _ fun y' => ?_).symm
       rw [tmatE_reindex σ e e' he]

@@ -9,8 +9,6 @@ namespace CFSG.KC.FzUT
 open CFSG.GH74.GLS.Bg.TwoGroups CFSG.GH74.GLS.Bg.TwoGroups.L23
 open CFSG.OddStandard.SmallF3.FritzII
 
-theorem kcF4_add_self : ∀ a : F4c, a + a = 0 := by decide +kernel
-
 theorem kcF4_frob_add : ∀ a b : F4c, (a + b) * (a + b) = a * a + b * b := by decide +kernel
 
 theorem kcInZ_iff : ∀ x : FzUT, (x.a = 0 ∧ x.b = 0) ↔ ∀ y : FzUT, x * y = y * x := by

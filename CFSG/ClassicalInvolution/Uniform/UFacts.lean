@@ -120,7 +120,7 @@ theorem nonempty_equiv_sl2Three (h : IsClassicalMemberU t L z) (hs : t.IsSolvabl
     obtain ⟨hp, ⟨e⟩⟩ := h.witness
     have := hp
     have h3 : Nat.card (GaloisField p f) = 3 := by
-      rw [natCard_galoisField_eq h.admissible.2.2]
+      rw [ComponentClassification.TBLit.L34P.card_galoisField h.admissible.2.2]
       exact hs
     obtain ⟨e'⟩ := nonempty_mulEquiv_sl2Three_of_natCard_eq_three h3
     exact ⟨e.trans e'⟩
@@ -136,9 +136,9 @@ theorem isQuasisimple_quot (h : IsClassicalMemberU t L z) (hns : ¬ t.IsSolvable
       three_le_pow_of_odd_prime h.admissible.1 h.admissible.2.1 h.admissible.2.2
     have hns' : p ^ f ≠ 3 := hns
     have h4 : 4 ≤ Nat.card (GaloisField p f) := by
-      rw [natCard_galoisField_eq h.admissible.2.2]
+      rw [ComponentClassification.TBLit.L34P.card_galoisField h.admissible.2.2]
       omega
-    exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e
+    exact Open.IsQuasisimple.of_mulEquiv e
       (isQuasisimple_specialLinearGroup_two h4)
   | twoA7 => exact h.witness.1
 

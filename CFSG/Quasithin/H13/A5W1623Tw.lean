@@ -263,7 +263,7 @@ theorem exists_conj_radical (hu' : u' ∈ unitriangular 4 (ZMod 2))
     ∃ y ∈ Ln2P.flagRadical 4 (ZMod 2) 2, ρ (g * y * g⁻¹) =
       ((InternalSec.autOnHom hKW k : ↥(autOn K (S.WK K))) : MulAut ↥(S.WK K)) := by
   have hu'Q : u'⁻¹ ∈ stabilizer (flagSpace 4 (ZMod 2) 2) :=
-    mem_flagStabilizer.mp (unitriangular_le_flagStabilizer {2} (Subgroup.inv_mem _ hu')) 2 rfl
+    mem_flagStabilizer.mp (KG1297.unitriangular_le_flag {2} (Subgroup.inv_mem _ hu')) 2 rfl
   have hnorm := Ln2P.stabilizer_le_normalizer_flagRadical (n := 4) (K := ZMod 2) 2 hu'Q
   have hconj : ∀ y ∈ Ln2P.flagRadical 4 (ZMod 2) 2, u'⁻¹ * y * u' ∈ Ln2P.flagRadical 4 (ZMod 2) 2 :=
     fun y hy => by simpa using (Subgroup.mem_normalizer_iff.mp hnorm y).mp hy

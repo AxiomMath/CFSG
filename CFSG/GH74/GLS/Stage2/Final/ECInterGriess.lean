@@ -6,6 +6,10 @@ public import CFSG.GH74.GLS.Stage2.Final.Named
 public import CFSG.GH74.Generic.GKFTables
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.GH74.Generic.Certificates
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -118,17 +122,6 @@ section Core
 open CFSG.ComponentClassification.TBLit CFSG.Blueprint CFSG.Blueprint.Multiplier CFSG.RankThree.PerfectCover
   CFSG.GH74.Generic CFSG.Assembly.LowTwoRank
 
-theorem exists_prime_pow_card' (F : Type) [Field F] [Finite F] :
-    ∃ (p n : ℕ), p.Prime ∧ 1 ≤ n ∧ Nat.card F = p ^ n := by
-  have := Fintype.ofFinite F
-  obtain ⟨p, hp0⟩ : ∃ p, CharP F p := ⟨ringChar F, ringChar.charP F⟩
-  obtain ⟨n, hp, hpn⟩ := FiniteField.card F p
-  exact ⟨p, n, hp, n.pos, by rw [Nat.card_eq_fintype_card]; exact hpn⟩
-
-theorem statedScalars_central {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (H : Subgroup (GL ι K)) : (StatedScalars ι K).subgroupOf H ≤ Subgroup.center H :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _
-
 theorem lift_inf_eq_bot (hGA : GriessMultipliersAllModels) {X : Type} [Group X] [Finite X]
     (N : Subgroup X) [N.Normal] [IsCyclic ↥N] (hNodd : Odd (Nat.card ↥N))
     (L : Subgroup (X ⧸ N)) (K : Subgroup X) (hK : IsQuasisimple ↥K)
@@ -140,7 +133,7 @@ theorem lift_inf_eq_bot (hGA : GriessMultipliersAllModels) {X : Type} [Group X] 
   classical
   obtain ⟨F, iF, fF, hFq, ⟨e⟩⟩ := hL
   have hFq' : Nat.card F = q := hFq
-  obtain ⟨p, n, hp, hn, hcard⟩ := exists_prime_pow_card' F
+  obtain ⟨p, n, hp, hn, hcard⟩ := Generic.exists_prime_pow_card F
   have hoddq : Odd (p ^ n) := by rw [← hcard, hFq']; exact hq
   have hp2 : p ≠ 2 := by
     rintro rfl
@@ -166,7 +159,7 @@ theorem lift_inf_eq_bot (hGA : GriessMultipliersAllModels) {X : Type} [Group X] 
     intro w hw
     have hw' : e (f₀ w) ∈ (StatedScalars (Fin 2) F).subgroupOf (StatedSL 2 F) :=
       (QuotientGroup.eq_one_iff _).mp (MonoidHom.mem_ker.mp hw)
-    have hwc : e (f₀ w) ∈ Subgroup.center ↥(StatedSL 2 F) := statedScalars_central _ hw'
+    have hwc : e (f₀ w) ∈ Subgroup.center ↥(StatedSL 2 F) := Open.StatedAPI.statedScalars_subgroupOf_le_center _ hw'
     have hcl : ∀ l : ↥L, (f₀ w) * l = l * (f₀ w) := fun l => e.injective (by
       rw [map_mul, map_mul]
       exact (Subgroup.mem_center_iff.mp hwc (e l)).symm)
@@ -268,18 +261,6 @@ theorem commute_of_comm_mem {X : Type*} [Group X] (K : Subgroup X) [Group.IsPerf
   have h2 : g ⟨b, hb⟩ = 1 := MonoidHom.mem_ker.mp hy
   have h3 : ⁅a, b⁆ = 1 := congrArg Subtype.val h2
   exact commutatorElement_eq_one_iff_mul_comm.mp h3
-
-theorem eq_one_of_sq_eq_one_of_odd {X : Type*} [Group X] (N : Subgroup X) (hN : Odd (Nat.card ↥N)) {x : X}
-    (hx : x ∈ N) (hx2 : x * x = 1) : x = 1 := by
-  let y : ↥N := ⟨x, hx⟩
-  have hy2 : y ^ 2 = 1 := Subtype.ext (by simpa [pow_two] using hx2)
-  have h1 : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one hy2
-  have h2 : orderOf y ∣ Nat.card ↥N := orderOf_dvd_natCard y
-  have h3 : orderOf y ∣ Nat.gcd 2 (Nat.card ↥N) := Nat.dvd_gcd h1 h2
-  have h4 : Nat.gcd 2 (Nat.card ↥N) = 1 := (Nat.coprime_comm.mp hN.coprime_two_right)
-  rw [h4] at h3
-  have h5 : y = 1 := orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-  exact congrArg Subtype.val h5
 
 theorem layer_inf_eq_bot (hGA : GriessMultipliersAllModels) {X : Type} [Group X] [Finite X]
     (N : Subgroup X) [N.Normal] [IsCyclic ↥N] (hNodd : Odd (Nat.card ↥N))
@@ -391,7 +372,7 @@ theorem layer_inf_eq_bot (hGA : GriessMultipliersAllModels) {X : Type} [Group X]
       _ = a * (a * b) * b := by rw [← h]
       _ = (a * a) * (b * b) := by group
       _ = 1 := by rw [ha2, hb2]; simp
-  exact eq_one_of_sq_eq_one_of_odd N hNodd hxN hx2
+  exact caseES_eq_one_of_odd N hNodd hxN hx2
 
 end Core
 

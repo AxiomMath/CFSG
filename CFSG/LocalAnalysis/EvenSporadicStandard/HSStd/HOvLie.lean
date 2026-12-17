@@ -14,12 +14,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.HOv
 
 open Equiv Equiv.Perm Subgroup CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem statedClassicalModel_of_lieModel {G : Type} [Group G]
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (hn : n ≠ 0)
-    (h : CFSG.Blueprint.LieModel G t n p f) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel G t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h
-
 theorem not_exists_elemAbelian_sixteen_of_normal {D : Type*} [Group D] [Finite D]
     (hZ : ∀ N : Subgroup D, N.Normal → Odd (Nat.card N) → N = ⊥) {t : D} (ht : orderOf t = 2)
     (e : Nonempty (↥(centralizer ({t} : Set D)) ≃* Multiplicative (ZMod 2) × Perm (Fin 5)))
@@ -43,7 +37,7 @@ theorem not_exists_elemAbelian_sixteen_of_psl_three_five {D : Type} [Group D] [F
     (e : Nonempty (↥(centralizer ({t} : Set D)) ≃* Multiplicative (ZMod 2) × Perm (Fin 5)))
     (hL : CFSG.Blueprint.LieModel ↥(commutator D) .PSL 3 5 1) :
     ¬ ∃ A : Subgroup D, CFSG.Open.IsElemAbelian 2 A ∧ Nat.card ↥A = 16 := by
-  have hM := statedClassicalModel_of_lieModel (by norm_num) hL
+  have hM := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   obtain ⟨hcard, -, -, -, hout⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound ↥(commutator D) 3 5 1 hM
   have hcard' : Nat.card ↥(commutator D) = 372000 := by rw [hcard]; decide
@@ -73,8 +67,8 @@ theorem not_exists_elemAbelian_sixteen_of_psu_three_five {D : Type} [Group D] [F
     ¬ ∃ A : Subgroup D, CFSG.Open.IsElemAbelian 2 A ∧ Nat.card ↥A = 16 := by
   obtain ⟨H, hHn, ⟨eH⟩⟩ := exists_normal_commutator_commutator D
   have hLH : CFSG.Blueprint.LieModel ↥H .PSU 3 5 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eH hL
-  have hM := statedClassicalModel_of_lieModel (by norm_num) hLH
+    Blueprint.LieModel.of_mulEquiv eH hL
+  have hM := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLH
   have hcard := (CFSG.RankThree.Classical.unitary_three_five_model ↥H hM).1
   have hout := (CFSG.LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound ↥H 3 5 1
     hM).2.2.1

@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
 public import CFSG.GH74.GLS.Stage2.OddAut.BTCanon
 public import CFSG.GH74.GLS.Stage2.OddAut.PFix
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -44,34 +48,7 @@ end Defs
 
 section Main
 
-theorem exists_mul_of_mem_sup_comm {M : Type*} [Group M] {H K : Subgroup M}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : M} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  let S : Subgroup M :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h, hh, k, hk, rfl⟩ ⟨h', hh', k', hk', rfl⟩
-        refine ⟨h * h', H.mul_mem hh hh', k * k', K.mul_mem hk hk', ?_⟩
-        calc h * k * (h' * k') = h * (k * h') * k' := by group
-          _ = h * (h' * k) * k' := by rw [← hc h' hh' k hk]
-          _ = h * h' * (k * k') := by group
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        rw [mul_inv_rev]
-        exact (hc _ (H.inv_mem hh) _ (K.inv_mem hk)).symm }
-  have hH : H ≤ S := fun h hh => ⟨h, hh, 1, K.one_mem, by simp⟩
-  have hK : K ≤ S := fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩
-  exact (sup_le hH hK) hx
-
 variable {Y : Type} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
-
-omit [Finite Y] in
-theorem normal_range_conj : ((MulAut.conj : Y →* MulAut Y).range).Normal := by
-  refine ⟨fun x ⟨a, ha⟩ φ => ⟨φ a, ?_⟩⟩
-  rw [← ha]
-  exact (mulAut_conj_conj φ a).symm
 
 omit [Finite Y] [Fact p.Prime] in
 theorem map_radInf_zpowers {y : Y} (α : MulAut Y) (hα : α y = y) :
@@ -88,7 +65,7 @@ theorem false_of_rp {A : Subgroup (MulAut Y)} (hBT : Holds Y p) (hcen : Subgroup
   obtain ⟨-, -, hVe, -, hZab, -, hZcop, hZbot, hcomm⟩ := h2
   obtain ⟨v, hvV, hv1, ⟨y, rfl⟩⟩ := hin
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   have := hVe
   have hvp : (MulAut.conj y) ^ p = 1 := elemPow_eq_one_of_isElementaryAbelian _ hvV
   have hyp : y ^ p = 1 := by
@@ -111,7 +88,7 @@ theorem false_of_rp {A : Subgroup (MulAut Y)} (hBT : Holds Y p) (hcen : Subgroup
   have hfix : ∀ α : MulAut Y, α * MulAut.conj y = MulAut.conj y * α → α y = y := by
     intro α hα
     apply hinj
-    have := mulAut_conj_conj α y
+    have := mul_conj_mul_inv α y
     rw [← this, hα]
     group
   have hVcomm : ∀ a ∈ V, a * MulAut.conj y = MulAut.conj y * a := fun a ha =>
@@ -144,7 +121,7 @@ theorem false_of_rp {A : Subgroup (MulAut Y)} (hBT : Holds Y p) (hcen : Subgroup
       group
   have hchar : IsCharacteristicP p ↥G :=
     hpc R hRne hRp hcore hNne hSyl G hGA hconjG (fun α hα => hα.2)
-  have := normal_range_conj (Y := Y)
+  have := conj_range_normal (D := Y)
   set Rhat : Subgroup ↥G := (R.map (MulAut.conj : Y →* MulAut Y)).subgroupOf G with hRhat
   have hRhatN : Rhat.Normal := by
     refine ⟨fun x hx g => ?_⟩
@@ -154,7 +131,7 @@ theorem false_of_rp {A : Subgroup (MulAut Y)} (hBT : Holds Y p) (hcen : Subgroup
       rw [← hg]
       exact Subgroup.mem_map_of_mem _ hr
     refine Subgroup.mem_subgroupOf.2 ⟨(g : MulAut Y) r, hgr, ?_⟩
-    have := mulAut_conj_conj (g : MulAut Y) r
+    have := mul_conj_mul_inv (g : MulAut Y) r
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [← hrx]
     simpa using this.symm
@@ -178,7 +155,7 @@ theorem false_of_rp {A : Subgroup (MulAut Y)} (hBT : Holds Y p) (hcen : Subgroup
         congrArg Subtype.val hc
       have hwZ : (w : MulAut Y) ∈ Z := Subgroup.mem_subgroupOf.1 hw
       obtain ⟨ιu, ⟨u, rfl⟩, x, hx, hcx⟩ := Subgroup.mem_sup_of_normal_left.1 c.2.1
-      obtain ⟨a, ha, b, hb, hxab⟩ := exists_mul_of_mem_sup_comm hVZc hx
+      obtain ⟨a, ha, b, hb, hxab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hVZc hx
       have hab : (a * b) * MulAut.conj y = MulAut.conj y * (a * b) := by
         calc (a * b) * MulAut.conj y = a * (b * MulAut.conj y) := by group
           _ = a * (MulAut.conj y * b) := by rw [hZcomm b hb]

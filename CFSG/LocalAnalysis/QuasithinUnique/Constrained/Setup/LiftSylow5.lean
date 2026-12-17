@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -11,38 +12,6 @@ open Equiv Equiv.Perm CFSG.ABGLocalTools
 section Five
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-
-theorem exists_avoiding_five (h5 : Fintype.card Ω = 5) (x y z t : Ω) :
-    ∃ ω : Ω, ω ≠ x ∧ ω ≠ y ∧ ω ≠ z ∧ ω ≠ t := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset Ω) ⊆ {x, y, z, t} := by
-    intro ω _
-    by_cases h1 : ω = x
-    · simp [h1]
-    by_cases h2 : ω = y
-    · simp [h2]
-    by_cases h3 : ω = z
-    · simp [h3]
-    simp [hcon ω h1 h2 h3]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, h5] at h1
-  have h2 : ({x, y, z, t} : Finset Ω).card ≤ 4 := Finset.card_le_four
-  omega
-
-theorem forall_eq_five (h5 : Fintype.card Ω = 5) {x y z w ω : Ω} (hxy : x ≠ y) (hxz : x ≠ z)
-    (hxw : x ≠ w) (hxω : x ≠ ω) (hyz : y ≠ z) (hyw : y ≠ w) (hyω : y ≠ ω) (hzw : z ≠ w)
-    (hzω : z ≠ ω) (hwω : w ≠ ω) : ∀ p : Ω, p = x ∨ p = y ∨ p = z ∨ p = w ∨ p = ω := by
-  have hS : ({x, y, z, w, ω} : Finset Ω).card = 5 := by
-    rw [Finset.card_insert_of_notMem (by simp [hxy, hxz, hxw, hxω]),
-      Finset.card_insert_of_notMem (by simp [hyz, hyw, hyω]),
-      Finset.card_insert_of_notMem (by simp [hzw, hzω]),
-      Finset.card_insert_of_notMem (by simp [hwω]), Finset.card_singleton]
-  have hU : ({x, y, z, w, ω} : Finset Ω) = Finset.univ :=
-    Finset.eq_univ_of_card _ (by rw [hS, h5])
-  intro p
-  have : p ∈ ({x, y, z, w, ω} : Finset Ω) := by rw [hU]; exact Finset.mem_univ p
-  simpa using this
 
 theorem swaps_disjoint_of_card_eight (P : Subgroup (Perm Ω)) (hP : Nat.card P = 8) {a b c d : Ω}
     (hab : a ≠ b) (hcd : c ≠ d) (h1 : swap a b ∈ P) (h2 : swap c d ∈ P)
@@ -159,7 +128,7 @@ theorem mem_four_of_pairs (h5 : Fintype.card Ω = 5) {a b c d : Ω} (hab : a ≠
     (h1 : (σ a = a ∧ σ b = b) ∨ (σ a = b ∧ σ b = a))
     (h2 : (σ c = c ∧ σ d = d) ∨ (σ c = d ∧ σ d = c)) :
     σ = 1 ∨ σ = swap a b ∨ σ = swap c d ∨ σ = swap a b * swap c d := by
-  obtain ⟨ω, hωa, hωb, hωc, hωd⟩ := exists_avoiding_five h5 a b c d
+  obtain ⟨ω, hωa, hωb, hωc, hωd⟩ := exists_avoiding h5 a b c d
   have hall := forall_eq_five h5 hab hac had hωa.symm hbc hbd hωb.symm hcd hωc.symm hωd.symm
   have hσω : σ ω = ω := by
     rcases hall (σ ω) with h | h | h | h | h
@@ -224,8 +193,8 @@ theorem sylow_two_swaps (h5 : Fintype.card Ω = 5) (P : Subgroup (Perm Ω)) (hP 
     intro h
     rw [← h, swap_apply_right] at hswω
     exact hxy hswω
-  obtain ⟨z, hzx, hzy, hzω, -⟩ := exists_avoiding_five h5 x y ω ω
-  obtain ⟨w, hwx, hwy, hwz, hwω⟩ := exists_avoiding_five h5 x y z ω
+  obtain ⟨z, hzx, hzy, hzω, -⟩ := exists_avoiding h5 x y ω ω
+  obtain ⟨w, hwx, hwy, hwz, hwω⟩ := exists_avoiding h5 x y z ω
   have hzw : z ≠ w := hwz.symm
   have hall := forall_eq_five h5 hxy hzx.symm hwx.symm hxω hzy.symm hwy.symm hyω hzw hzω hwω
   have hex : ∃ q ∈ P, ¬ ((q x = x ∨ q x = y) ∧ (q y = x ∨ q y = y)) := by
@@ -310,8 +279,8 @@ theorem card_sylow_sym_five (h5 : Fintype.card Ω = 5) {P : Subgroup (Perm Ω)}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h120 : (120 : ℕ).factorization 2 = 3 := by
     have h : (120 : ℕ) = 2 ^ 3 * 15 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization Nat.prime_two,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization Nat.prime_two,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rfl
   have h120' : Nat.card (Perm Ω) = 120 := by

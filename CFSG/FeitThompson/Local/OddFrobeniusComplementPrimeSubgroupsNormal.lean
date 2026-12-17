@@ -9,6 +9,9 @@ import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 import CFSG.FeitThompson.Foundations.PrimeCoreLargestNormalPSubgroup
 import CFSG.FeitThompson.Foundations.CharacteristicSubgroupInvariance
 import CFSG.FeitThompson.Local.InvariantRankTwoFactorsFixedFreeCycle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 open Pointwise
 
@@ -22,11 +25,6 @@ namespace CFSG.FeitThompson
 open Subgroup
 
 variable {L : Type*} [Group L] {p : ℕ}
-
-theorem characteristic_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C]
-    (K : Subgroup C) : K.Characteristic :=
-  Subgroup.characteristic_iff_map_eq.2 fun φ =>
-    eq_of_natCard_eq_of_isCyclic (Subgroup.card_map_of_injective (EquivLike.injective φ))
 
 theorem isCyclic_pCore_of_isZGroup {X : Type*} [Group X] [Finite X] [IsZGroup X] (hp : p.Prime) :
     IsCyclic ↥(pCore p X) := by
@@ -106,7 +104,7 @@ theorem le_pCoreIn_of_natCard_eq_prime (hodd : Odd (Nat.card L)) {H E : Subgroup
     (hH : H ≠ ⊥) (hnil : Group.IsNilpotent ↥H)
     (hfree : ∀ e ∈ E, e ≠ 1 → H ⊓ Subgroup.centralizer {e} = ⊥)
     (hp : p.Prime) {P : Subgroup L} (hPE : P ≤ E) (hP : Nat.card ↥P = p) : P ≤ pCoreIn p E := by
-  have hcard : Nat.card ↥(P.subgroupOf E) = p := by rw [natCard_subgroupOf_of_le' hPE, hP]
+  have hcard : Nat.card ↥(P.subgroupOf E) = p := by rw [natCard_subgroupOf hPE, hP]
   rw [pCoreIn_eq, ← Subgroup.map_subgroupOf_eq_of_le hPE]
   exact Subgroup.map_mono (le_pCore_of_natCard_eq_prime hodd hH hnil hfree hp hcard)
 
@@ -124,8 +122,8 @@ theorem le_normalizer_of_natCard_eq_prime (hodd : Odd (Nat.card L))
     (hfree : ∀ e ∈ E, e ≠ 1 → H ⊓ Subgroup.centralizer {e} = ⊥)
     (hp : p.Prime) {P : Subgroup L} (hPE : P ≤ E) (hP : Nat.card ↥P = p) :
     E ≤ Subgroup.normalizer (P : Set L) := by
-  have hcard : Nat.card ↥(P.subgroupOf E) = p := by rw [natCard_subgroupOf_of_le' hPE, hP]
-  exact le_normalizer_of_normal_subgroupOf hPE
+  have hcard : Nat.card ↥(P.subgroupOf E) = p := by rw [natCard_subgroupOf hPE, hP]
+  exact le_normalizer_of_subgroupOf_normal hPE
     (normal_of_natCard_eq_prime hodd hH hnil hfree hp hcard)
 
 theorem characteristic_and_normal_of_frobenius_decomposition
@@ -160,7 +158,7 @@ theorem characteristic_and_normal_of_frobenius_decomposition_ambient
   refine ⟨P.map E.subtype, ⟨Subgroup.map_subtype_le P, ?_⟩, ?_⟩
   · rw [Subgroup.card_map_of_injective E.subtype_injective, hP]
   · rintro Q ⟨hQE, hQ⟩
-    have hcard : Nat.card ↥(Q.subgroupOf E) = q := by rw [natCard_subgroupOf_of_le' hQE, hQ]
+    have hcard : Nat.card ↥(Q.subgroupOf E) = q := by rw [natCard_subgroupOf hQE, hQ]
     rw [← Subgroup.map_subgroupOf_eq_of_le hQE, huniq _ hcard]
 
 end CFSG.FeitThompson

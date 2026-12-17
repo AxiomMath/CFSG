@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S38G2Ms23
 public import CFSG.Quasithin.MS93.S38G2End
 public import CFSG.Quasithin.MS93.S38EndStmt
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -33,14 +34,14 @@ theorem g2Hyp
   b4 := by
     obtain ⟨α, α', hc⟩ := exists_isCritical _ h.hyp20
     exact (hR.ms23_aSub hX hW hb hc).1
-  fin := fun _ hγ => finite_stab h hγ
+  fin := fun _ hγ => S310.finite_stab_of_isMVtx h hγ
   lt_le := fun γ _ => puTrans_le_stab h.le L γ
-  lt_nor := fun γ _ => stab_le_normalizer_puTrans h.le (l_normal h) γ
+  lt_nor := fun γ _ => stab_le_normalizer_puTrans h.le (PUHyp.L_subgroupOf_normal h) γ
   lt_perf := fun _ hγ => lt_perf h hγ
   lt_sup := fun _ _ hγ hγρ => lt_sup h hγ hγρ
   lt_gen := fun _ _ hγ hγρ _ hx hxQ => h.puTrans_L_le_closure hγ hγρ hx hxQ
   ut_le := fun _ hγ => ut_le h hγ
-  ut_nor := fun γ _ => stab_le_normalizer_puTrans h.le (uq_normal h) γ
+  ut_nor := fun γ _ => stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ
   wt_eq := fun _ hγ => wt_eq h hγ
   zm_comm := fun _ hγ => zm_comm h hγ
   xm_eq := fun _ hγ => xm_eq h hX hγ

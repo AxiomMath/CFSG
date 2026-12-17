@@ -59,7 +59,7 @@ theorem cl24_e8_toral_D8_component
   have hq := LocalCores.isQuasisimple_of_mulEquiv (e₂.trans e₁.symm).symm hqs
   have hMeq := eq_of_isComponent_of_normal_quasisimple hq hsolv hM
   let e : M ≃* ↥(⨆ k, e8D8Chain K k) := (MulEquiv.subgroupCongr hMeq).trans (e₂.trans e₁.symm)
-  exact ⟨.POmegaPlus, 8, f, hRel f rfl, hadm, lieModel_of_mulEquiv
+  exact ⟨.POmegaPlus, 8, f, hRel f rfl, hadm, Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie⟩
 
 end
@@ -83,7 +83,7 @@ theorem cl24_excInnerDiag_E8
   obtain ⟨b, hb, hb1, ⟨Θ⟩⟩ :=
     exists_toralCentralizer_equiv_of_innerDiag (Or.inr (Or.inr (Or.inr rfl))) hKodd hαg hα
   refine cl24_of_mulEquiv (L.equivMapOfInjective Θ.toMonoidHom Θ.injective)
-    (cl24_toralCentralizer_component_of_orbitCheck hK2 e8SignOrbit_check
+    (cl24_toralCentralizer_component_of_orbitCheck hK2 CertificateChecks.Batch3952.e8SignOrbit_check_0
       (fun ρ hρ hne N hN => ?_) hb
       (hb1 hα1) (LocalCores.isComponent_map_mulEquiv Θ hL))
   have hlen : e8SignReps.length = 3 := rfl

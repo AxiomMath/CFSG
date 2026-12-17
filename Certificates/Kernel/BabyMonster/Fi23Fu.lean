@@ -6,8 +6,6 @@ public import Certificates.Kernel.BabyMonster.ChainN
 public import Certificates.Kernel.BabyMonster.FiveA.RankLin
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.Fi23InBCheck
 public import CFSG.Certificates.Kernel.BabyMonster.Chain4Pair
-public import CFSG.Certificates.Kernel.BabyMonster.Fu.All
-public import CFSG.Certificates.Kernel.BabyMonster.Max2.All
 public import CFSG.Certificates.Kernel.BabyMonster.Fu.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Fu.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.Fu.Check2

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGenModel
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGenCoatom
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -103,7 +105,7 @@ theorem fourFixSup_eq_top {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.c
       rw [← ht₁, ← ht₂, h]
     exact SemidirectProduct.inl_injective h'
   obtain ⟨z, hz⟩ := exists_psl2_tor_neg_one hsq
-  have h2 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   have hz2 : orderOf z = 2 := by
     refine orderOf_eq_prime ?_ ?_
     · apply incl_injective F

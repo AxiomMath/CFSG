@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G12FourHyp
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -150,7 +151,7 @@ theorem fourQ_eq {q : FourV → ZMod 2} (hq : ∀ x y, q (x + y) = q x + q y + f
     exact h2
   have hsm : ∀ (c : ZMod 2) (y : FourV), q (c • y) = c * q y := by
     intro c y
-    rcases g12_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, hq0, zero_mul]
     · rw [one_smul, one_mul]
   have hx : x = x 0 • fourBasisVec 0 + x 1 • fourBasisVec 1 + x 2 • fourBasisVec 2 + x 3 • fourBasisVec 3 := by

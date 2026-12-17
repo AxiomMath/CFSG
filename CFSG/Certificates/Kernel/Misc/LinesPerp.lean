@@ -8,6 +8,10 @@ import CFSG.Certificates.Kernel.Misc.LinesAlg
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.Kernel.Misc.Polar
 
 public section
 
@@ -35,26 +39,10 @@ theorem bitK_eq_testBit (S i : Nat) : bitK S i = S.testBit i := by
   rw [e, Bool.eq_iff_iff]
   simp
 
-theorem hermR_eq_hermC (c d : Nat) : hermR c d = hermC c d := by
-  have h : hermR c d = (List.range 6).foldl
-      (fun acc i => Nat.xor acc (f4K (crdK c i) (f4K (crdK d i) (crdK d i)))) 0 := rfl
-  rw [h]
-  unfold hermC
-  simp only [f4K_eq, crdK_eq]
-  rfl
-
-theorem nat_beq_eq_false_iff (a b : Nat) : Nat.beq a b = false ↔ a ≠ b := by
-  constructor
-  · exact Nat.ne_of_beq_eq_false
-  · intro h
-    cases hh : Nat.beq a b
-    · rfl
-    · exact absurd (Nat.eq_of_beq_eq_true hh) h
-
 theorem isPt_iff (c : Nat) : isPt c = true ↔ c ≠ 0 ∧ hermC c c = 0 ∧ normC c = c := by
   unfold isPt
-  simp only [andB_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq, hermR_eq_hermC,
-    normK_eq, nat_beq_eq_false_iff]
+  simp only [andB_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq, KD.Misc.Polar.hermR_eq,
+    normK_eq, beq_false_iff]
 
 theorem posK_spec {UL : List Nat} {UP PP : Nat} (h : posK UL UP PP = true) :
     (∀ c ∈ UL, isPt c = true) ∧ ∀ c < 4096,
@@ -98,8 +86,6 @@ theorem f4K_lt (x y : Nat) : f4K x y < 4 := by
   have h : ∀ a b : Nat, a % 2 + 2 * (b % 2) < 4 := by omega
   exact h _ _
 
-theorem crdK_lt (c i : Nat) : crdK c i < 4 := Nat.mod_lt _ (by decide)
-
 theorem lnCj_lt (c i : Nat) : lnCj c i < 4 := f4K_lt _ _
 
 theorem f4K_bit0 : ∀ u < 4, ∀ a < 4,
@@ -108,9 +94,6 @@ theorem f4K_bit0 : ∀ u < 4, ∀ a < 4,
 
 theorem f4K_bit1 : ∀ u < 4, ∀ a < 4, (f4K u a).testBit 1 =
     ((u.testBit 0 && a.testBit 1) ^^ ((u.testBit 1 && a.testBit 0) ^^ (u.testBit 1 && a.testBit 1))) := by
-  decide
-
-theorem lt4_beq_zero : ∀ h < 4, (h == 0) = !(h.testBit 0 || h.testBit 1) := by
   decide
 
 theorem crdK_testBit (c i b : Nat) (hb : b < 2) : (crdK c i).testBit b = c.testBit (2 * i + b) := by
@@ -140,7 +123,7 @@ theorem perpLH_testBit (UP c y : Nat) (hy : y < 693) :
     (perpLH (lnCol UP 0) (lnCol UP 1) (lnCol UP 2) (lnCol UP 3) (lnCol UP 4) (lnCol UP 5) (lnCol UP 6)
       (lnCol UP 7) (lnCol UP 8) (lnCol UP 9) (lnCol UP 10) (lnCol UP 11) c).testBit y =
       !(hermR (CFSG.KC.Misc.O73.at' 12 UP y) c == 0) := by
-  rw [lt4_beq_zero _ (hermR_lt _ _), Bool.not_not, hermR_unf]
+  rw [mr_beq0 _ (hermR_lt _ _), Bool.not_not, hermR_unf]
   have ex : ∀ a b : Nat, Nat.xor a b = a ^^^ b := fun _ _ => rfl
   have eo : ∀ a b : Nat, Nat.lor a b = a ||| b := fun _ _ => rfl
   simp only [perpLH, letN_eq, mulLo, mulHi, ex, eo, Nat.testBit_or, Nat.testBit_xor,
@@ -175,7 +158,7 @@ theorem perpK_spec {UP : Nat} {PB : Nat → Nat} (h : ∀ k < 21, perpK UP PB (3
   have t5 := congrArg (fun n => n.testBit y) h5
   simp only [ea, eo, e3, Nat.testBit_and, Nat.testBit_or, Nat.zero_testBit,
     Nat.testBit_two_pow_sub_one, perpLH_testBit UP _ y hy, at'_eq, hy, decide_true] at t4 t5
-  rw [bitK_eq_testBit, ← hermR_eq_hermC]
+  rw [bitK_eq_testBit, ← KD.Misc.Polar.hermR_eq]
   cases hP : (PB x).testBit y <;> cases hH : (hermR (fd 12 UP y) (fd 12 UP x) == 0) <;>
     simp_all
 
@@ -272,14 +255,6 @@ theorem uPosG_get {c : Nat} (hc : c < 4096) : (uPosG UL.toArray)[c]! = fd 10 PP 
 
 end Pts
 
-theorem ap_tvTableG (U : Array Nat) (v : Nat) {i : Nat} (hi : i < 693) :
-    ap (tvTableG U v) i = (UInt32.ofNat ((uPosG U)[normC (tvC v U[i]!)]!)).toNat := by
-  have h1 : (tvTableG U v)[i]! = UInt32.ofNat ((uPosG U)[normC (tvC v U[i]!)]!) := by
-    unfold tvTableG
-    rw [getElem!_pos _ _ (by simpa using hi), Array.getElem_ofFn]
-  unfold ap
-  rw [h1]
-
 theorem perpTabG_getElem (U : Array Nat) {x y : Nat} (hx : x < 693) (hy : y < 693) :
     ((perpTabG U)[x]!)[y]! = (ap (tvTableG U U[x]!) y == y) := by
   unfold perpTabG
@@ -325,24 +300,13 @@ theorem perpTabG_get {U : Array Nat} {UL : List Nat} {UP PP : Nat} {PB : Nat →
     rw [h]
     exact H.pos_getD hy
 
-theorem normTab_get {c : Nat} (hc : c < 4096) : (normTab ())[c]! = normC c := by
-  unfold normTab
-  rw [getElem!_pos _ c (by simpa using hc), Array.getElem_ofFn]
-
-theorem scaleTab_get (a : Nat) {c : Nat} (hc : c < 4096) : (scaleTab a)[c]! = scaleC a c := by
-  unfold scaleTab
-  rw [getElem!_pos _ c (by simpa using hc), Array.getElem_ofFn]
-
-theorem list_toArray_getElem! (l : List Nat) (i : Nat) : l.toArray[i]! = l.getD i 0 := by
-  simp [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-
 theorem ap_tvTabsG_zero {UL : List Nat} {UP PP : Nat} (H : Pts UL UP PP) {q : Nat} (hq : q < 693) :
     ap ((tvTabsG UL.toArray)[0]!) q =
       fd 10 PP (normC (tvC (fd 12 UP 0) (fd 12 UP q))) := by
   have h0 : (tvTabsG UL.toArray)[0]! = tvTableG UL.toArray UL.toArray[0]! := by
     unfold tvTabsG
     rw [getElem!_pos _ 0 (by simp), Array.getElem_ofFn]
-  rw [h0, ap_tvTableG _ _ hq, list_toArray_getElem! UL 0, list_toArray_getElem! UL q,
+  rw [h0, ap_tvTableG _ _ hq, arr_get UL 0, arr_get UL q,
     ← H.fd12 0 (by norm_num), ← H.fd12 q hq, H.uPosG_get (normC_lt _)]
   have hf : fd 10 PP (normC (tvC (fd 12 UP 0) (fd 12 UP q))) < 1024 := fd_lt 10 PP _
   rw [UInt32.toNat_ofNat']

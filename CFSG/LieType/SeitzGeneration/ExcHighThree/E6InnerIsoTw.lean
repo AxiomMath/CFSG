@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.E6HeisCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -13,21 +14,6 @@ open CFSG.LieType.SeitzGeneration CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.LieType.SeitzGeneration.ExcWideThree
 open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross (E6DiagIsotropic TwistedE6DiagIsotropic)
 
-
-theorem mem_normalizer_of_map_conj_eq {G : Type*} [Group G] (R : Subgroup G) (x : G)
-    (h : R.map (MulAut.conj x).toMonoidHom = R) : x ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h]
-    exact ⟨y, hy, by simp [MulAut.conj_apply]⟩
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨r, hr, hry⟩ := hy
-    have : r = y := by
-      simpa [MulAut.conj_apply] using hry
-    rwa [← this]
 
 @[expose] def TwIsoLiftX (K : Type) [Field K] (σ : K ≃+* K)
     (E₀ : Subgroup (twistedE6RootGroup K σ)) : Prop :=
@@ -123,7 +109,7 @@ theorem twHighIsotropic_twoX_of_frame (h : TwE6HeisFrameNormalizesR) :
       hcardE hd hiso
     obtain ⟨R, hR1, hRp, hRfix⟩ := h (ringChar K) f hp hℓ3 hf K hK σ hσ E hd hEab hcardE F
     exact hnorm ⟨R, hR1, hRp, fun x hx =>
-      mem_normalizer_of_map_conj_eq R x (hRfix _ ⟨x, hx, rfl⟩)⟩
+      mem_normalizer_of_map_conj R x (hRfix _ ⟨x, hx, rfl⟩)⟩
 
 theorem twHighIsotropic_two_of_frame (h : TwE6HeisFrameNormalizesR) : TwHighIsotropic_two :=
   twHighIsotropic_twoX_of_frame h

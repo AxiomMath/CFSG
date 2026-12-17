@@ -23,11 +23,11 @@ theorem componentLift_of_image (p : ℕ) (Y K : Subgroup G)
     exact Subgroup.mem_map_of_mem Y.subtype hk
   have hchain : IsSubnormal K Y := by
     apply (subnormal_subgroupOf_iff hKY).mp
-    have h := (Components.mathlib_subnormal_of_chain himage.2.1
+    have h := (IsSubnormal.mathlib himage.2.1
       Subgroup.IsSubnormal.top).comap q
     change ((K.subgroupOf Y).map q).comap q |>.IsSubnormal at h
     rw [Subgroup.comap_map_eq_self hker] at h
-    exact Components.chain_of_mathlib_subnormal h
+    exact IsSubnormal.of_mathlib h
   have hnormal : ((lBalancePrimeCore p Y).subgroupOf K).Normal := by
     apply (Subgroup.normal_subgroupOf_iff hcore).mpr
     intro member actor hmember hactor
@@ -35,7 +35,7 @@ theorem componentLift_of_image (p : ℕ) (Y K : Subgroup G)
       (primeCore_normal p Y) member actor hmember (hKY hactor)
   refine ⟨hcore, hchain, hnormal, ?_⟩
   let : ((lBalancePrimeCore p Y).subgroupOf K).Normal := hnormal
-  exact Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (coreQuotientEquivImage p Y K hKY) himage.2.2
 
 theorem pComponent_iff_minimal_image (p : ℕ) (Y L : Subgroup G) (hLY : L ≤ Y) :
@@ -67,7 +67,7 @@ theorem pComponent_exists_lift [Finite G] (p : ℕ) (Y : Subgroup G)
   let : Group.IsPerfect C := ⟨hC.2.2.1⟩
   obtain ⟨L₀, hchain, hmap, _, hminimal⟩ := Components.perfect_subnormal_lift
     q (QuotientGroup.mk'_surjective _) C
-    (Components.mathlib_subnormal_of_chain hC.2.1 Subgroup.IsSubnormal.top)
+    (IsSubnormal.mathlib hC.2.1 Subgroup.IsSubnormal.top)
   let L := L₀.map Y.subtype
   have hLY : L ≤ Y := Subgroup.map_subtype_le _
   have hinternal : L.subgroupOf Y = L₀ :=

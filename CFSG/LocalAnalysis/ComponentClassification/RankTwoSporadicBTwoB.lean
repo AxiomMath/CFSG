@@ -5,45 +5,30 @@ public import CFSG.LocalAnalysis.ComponentClassification.BMCaseCo2Local
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicMovedPerfect
 public import CFSG.Monster.B.CTIB.CoreCensus
 public import CFSG.Monster.B.CTIB.FourClasses
-public import Certificates.Certificate2049
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
-public import Certificates.Certificate2054
 public import Certificates.Certificate2055
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
 public import Certificates.Certificate2059
 public import Certificates.Certificate2060
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Open.MonsterY443Defs
-public import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Schreier.RuLocal
 public import CFSG.Sporadic.SchreierLemmas.FrattiniProfile
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -69,7 +54,7 @@ theorem twoB_perfect_centralizer
       centralizer (P : Set Blueprint.NativeSporadic.B) ≤ zpowers xTwoB := by
   obtain ⟨hJ, -⟩ := CFSG.ComponentClassification.BMCase.jbar_perfect_and_inner
   have hJJ : ⁅Jbar, Jbar⁆ = Jbar :=
-    commutator_self_of_commutator_eq_top ((Group.isPerfect_def).1 hJ)
+    commutator_self_eq_of_commutator_eq_top ((Group.isPerfect_def).1 hJ)
   have hx : xTwoB = cbarEquiv.symm xbar⁻¹ := by
     rw [← cbarEquiv_xTwoB, MulEquiv.symm_apply_apply]
   refine ⟨Jbar.map (cbarEquiv.symm : Cbar →* Blueprint.NativeSporadic.B), ?_, ?_, ?_⟩

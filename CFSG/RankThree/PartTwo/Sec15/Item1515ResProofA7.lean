@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec15.Item1517StepsProofTools
 import CFSG.RankThree.PartTwo.Sec15.Item156StepsProofCover
 import CFSG.RankThree.PartTwo.Sec15.Item156StepsProofHJ
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -36,7 +39,7 @@ theorem theta_eq_pCore_two_of_isSimpleGroup {Y : Subgroup G}
   have : (aschbacherSolvableCore 3 ↥Y).Characteristic := hθc
   have : (aschbacherSolvableCore 3 ↥Y).Normal := Subgroup.normal_of_characteristic _
   have hZ0 : Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊥ :=
-    Proof1517.center_eq_bot_of_isSimpleGroup hq.1
+    center_eq_bot_of_simple_perfect hq.1
   refine Proof1515.normal_eq_pCore_two_of hq
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3) (hcore 2 Nat.prime_two (by norm_num))
     (fun htop => hθ3 ?_) fun Z _ hZc _ _ => le_bot_iff.mp (hZ0 ▸ hZc)
@@ -54,7 +57,7 @@ theorem thetaQuotMulAut_pow_three {Y : Subgroup G} {c : G}
     rw [Sec4.thetaQuotMulAut_mk, Sec4.thetaQuotMulAut_mk, Sec4.thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    simp only [Sec4.normalizerMonoidHom_apply_coe]
+    simp only [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have hccc : c * c * c = 1 := by rw [← pow_three']; exact hc3
     calc c * (c * (c * (y : G) * c⁻¹) * c⁻¹) * c⁻¹
         = (c * c * c) * (y : G) * (c * c * c)⁻¹ := by group
@@ -71,9 +74,9 @@ theorem step1515HJListA7_of (h142 : Item142R) (haut : KS1515A7Aut) (hJ2 : KS1515
   have hD := h.toSec13Data
   have hY4 : Y ∈ scriptY4 A (lB A) := hY.prop.1
   have hYc : Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) = 2520 := by
-    rw [Nat.card_congr φY.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr φY.toEquiv, card_alt7]
   have hsY : IsSimpleGroup (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
-    Proof1514.isSimpleGroup_of_mulEquiv_alternating (by norm_num) φY
+    isSimpleGroup_of_alt (by norm_num) φY
   have := hsY
   have h3Y : 3 ∣ Nat.card Y :=
     (show 3 ∣ 2520 by norm_num).trans (hYc ▸ Subgroup.card_quotient_dvd_card _)
@@ -90,7 +93,7 @@ theorem step1515HJListA7_of (h142 : Item142R) (haut : KS1515A7Aut) (hJ2 : KS1515
     rw [← Nat.card_congr eYQ.toEquiv, hYc]
   have h3Q : 3 ∣ Nat.card (↥Y ⧸ aschbacherSolvableCore 3 ↥Y) := by rw [hQc]; norm_num
   have hZQ : Subgroup.center (↥Y ⧸ aschbacherSolvableCore 3 ↥Y) = ⊥ :=
-    Proof1517.center_eq_bot_of_isSimpleGroup hq.1
+    center_eq_bot_of_simple_perfect hq.1
   have hX3 : 3 ∣ Nat.card ((↥Y ⧸ aschbacherSolvableCore 3 ↥Y) ⧸
       Subgroup.center (↥Y ⧸ aschbacherSolvableCore 3 ↥Y)) := by
     rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZQ).trans
@@ -120,7 +123,7 @@ theorem step1515HJListA7_of (h142 : Item142R) (haut : KS1515A7Aut) (hJ2 : KS1515
   have hσx : σ xb = xb := by
     rw [hσ, hxb, Sec4.thetaQuotMulAut_mk]
     congr 1
-    exact Subtype.ext (by rw [Sec4.normalizerMonoidHom_apply_coe]; exact hxc)
+    exact Subtype.ext (by rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]; exact hxc)
   have hxb5 : orderOf xb = 5 := by
     refine orderOf_eq_prime ?_ ?_
     · rw [hxb, ← QuotientGroup.mk_pow]

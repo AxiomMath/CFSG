@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Balance.CompCentralizer
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Diagonal
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -69,15 +70,6 @@ theorem eq_conjSub_pow_of_conjSub_pow_eq (hp : p.Prime) {f : Y} (hf : f ^ p = 1)
 theorem pow_eq_one_of_dvd {f : Y} (hf : f ^ p = 1) {n : ℕ} (hn : p ∣ n) : f ^ n = 1 := by
   obtain ⟨c, rfl⟩ := hn
   rw [pow_mul, hf, one_pow]
-
-theorem conj_ofFn_prod (d : Y) : ∀ {n : ℕ} (g : Fin n → Y),
-    d * (List.ofFn g).prod * d⁻¹ = (List.ofFn fun i => d * g i * d⁻¹).prod
-  | 0, g => by simp
-  | n + 1, g => by
-    have ih := conj_ofFn_prod d (fun i : Fin n => g i.succ)
-    simp only [List.ofFn_succ, List.prod_cons]
-    rw [← ih]
-    group
 
 theorem commute_prod_ofFn_iff (hp : 0 < p) (w : Y) (g : Fin p → Y)
     (h : ∀ i : Fin p, (i : ℕ) ≠ 0 → Commute w (g i)) :
@@ -164,7 +156,7 @@ theorem commute_of_moved_p (hp : p.Prime) {L : Subgroup Y} (hL : IsComponent L)
     push Not at hcon
     have hne : ∀ i : ℕ, conjSub (f ^ i) (conjSub d L) ≠ L := fun i hi =>
       hcon (i * (p - 1)) (eq_conjSub_pow_of_conjSub_pow_eq hp hf hi)
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_noncomm_of_isQuasisimple hL.1
+    obtain ⟨a, ha, b, hb, hab⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hL.1
     have hall : ∀ x ∈ L, ∀ w ∈ L, w * x = x * w := by
       intro x hx w hw
       have hy : ∀ i : Fin p,

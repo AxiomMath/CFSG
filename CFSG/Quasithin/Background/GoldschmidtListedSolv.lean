@@ -7,6 +7,8 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 public import CFSG.Quasithin.Background.GoldschmidtRankOneSUTwo
 public import CFSG.Quasithin.EmptyFaithful.S1421L2Two
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3_2
 
 public section
 
@@ -17,12 +19,6 @@ open CFSG.Open CFSG.BenderSuzuki CFSG.BenderSuzuki.MatrixGroups
 section Generic
 
 variable {K K' : Type*} [Group K] [Group K']
-
-theorem isSolvable_of_ker_le_center (π : K →* K') (hZ : π.ker ≤ Subgroup.center K)
-    [Group.IsSolvable K'] : Group.IsSolvable K := by
-  have : Group.IsSolvable ↥π.ker :=
-    Group.isSolvable_of_comm fun a b => Subtype.ext (Subgroup.mem_center_iff.mp (hZ b.2) a)
-  exact Group.isSolvable_of_ker_le_range π.ker.subtype π (by rw [Subgroup.range_subtype])
 
 theorem not_isSolvable_of_isPerfect_of_ne_one [Group.IsPerfect K] {a : K} (h : a ≠ 1) :
     ¬ Group.IsSolvable K := by
@@ -46,7 +42,7 @@ theorem not_isSolvable_psl_two_pow {n : ℕ} (hn : 2 ≤ n) :
   obtain ⟨hnt, -, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := GaloisField 2 n) le_rfl
     (Or.inr hs4)
   have := CFSG.LinearGroups.linear_projective_perfect (K := GaloisField 2 n) le_rfl (Or.inr hs4)
-  exact CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect
+  exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect
 
 theorem not_isSolvable_sz {a : ℕ} (ha : 1 ≤ a) : ¬ Group.IsSolvable ↥(Sz a) := by
   intro hs
@@ -54,7 +50,7 @@ theorem not_isSolvable_sz {a : ℕ} (ha : 1 ≤ a) : ¬ Group.IsSolvable ↥(Sz 
     Group.isSolvable_of_isSolvable_injective
       (f := (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a).symm.toMonoidHom)
       (MulEquiv.injective _)
-  have := CFSG.SectionRank.suzukiMatrixGroup_isPerfect a ha
+  have := External.suzukiMatrixGroup_isPerfect a ha
   obtain ⟨x, y, hxy⟩ := CFSG.SectionRank.suzukiMatrixGroup_nonabelian a ha
   have hne : x * y * (y * x)⁻¹ ≠ 1 := fun h => hxy (mul_inv_eq_one.mp h)
   exact (not_isSolvable_of_isPerfect_of_ne_one hne) hS

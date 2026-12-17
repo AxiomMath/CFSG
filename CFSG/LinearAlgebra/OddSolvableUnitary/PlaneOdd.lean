@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.OddSolvableUnitary.LowDegreeScalar
 public import CFSG.LinearAlgebra.OddSolvableUnitary.MonomialIndex
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -174,7 +175,7 @@ theorem commute_of_odd_of_finrank_two_of_injective (hodd : Odd (Nat.card G))
       refine h1.trans ((Set.ncard_insert_le _ _).trans ?_)
       rw [Set.ncard_singleton]
     have hdvd : C.ncard ∣ Nat.card G := by
-      have h := ncard_conj_mul_card_inf_centralizer (⊤ : Subgroup G) x₀
+      have h := ncard_uClass_mul_card (⊤ : Subgroup G) x₀
       rw [card_top] at h
       exact Dvd.intro _ h
     have hpos : 0 < C.ncard := Set.ncard_pos (Set.toFinite _) |>.2 ⟨x₀, 1, mem_top 1, by group⟩

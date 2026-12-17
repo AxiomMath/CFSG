@@ -13,13 +13,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.StandardType
 open CFSG.StandardType.TableBF4TwoTB (tE)
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
-private theorem fixSubgroup_conj_eq_centralizer {G : Type*} [Group G] (a : G) :
-    fixSubgroup (MulAut.conj a) = Subgroup.centralizer ({a} : Set G) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff,
-    mul_inv_eq_iff_eq_mul]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
 section F4Eight
 
 variable
@@ -69,7 +62,7 @@ private theorem glaPLayer_fix_of_emb {σ : K ≃+* K}
     (hιr : ι.range = fixSubgroup (entrywiseAdjointAut .F4 σ)) {a : adjointGroup .F4 (fixSubfield σ)}
     (ha : GLAPLayer 3 (Subgroup.centralizer ({a} : Set (adjointGroup .F4 (fixSubfield σ)))) ≠ ⊥) :
     GLAPLayer 3 (fixSubgroup (entrywiseAdjointAut .F4 σ) ⊓ fixSubgroup (MulAut.conj (ι a))) ≠ ⊥ := by
-  rw [← hιr, fixSubgroup_conj_eq_centralizer]
+  rw [← hιr, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
   exact glaPLayer_range_inf_centralizer_ne_bot Nat.prime_three ι hι ha
 
 theorem exists_fix_glaPLayer_of_card_ge_81 (hK : Nat.card K = 2 ^ 3) {σ : K ≃+* K}

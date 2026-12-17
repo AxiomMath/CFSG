@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim81.Sec6.M0Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -24,8 +27,8 @@ private theorem Sec5Hyp.exists_mul_of_mem_xOf (hS : Sec5Hyp M V) {g : G}
     exact conjSubgroup_le_xOf_of_mem hyH
   have hQN : Pc M V ⊓ Tim79a.xOf V (hOf M V g) ≤
       Subgroup.normalizer (conjSubgroup g V : Set G) := by
-    refine le_normalizer_of_comm (X := Pc M V ⊓ Tim79a.xOf V (hOf M V g))
-      (N := conjSubgroup g V) fun a ha b hb => ?_
+    refine shift_le_normalizer_of_comm (A := Pc M V ⊓ Tim79a.xOf V (hOf M V g))
+      (B := conjSubgroup g V) fun a ha b hb => ?_
     have : IsMulCommutative ↥(Tim79a.xOf V (hOf M V g)) := (hSg.isElemAbelian hR).1
     exact setLike_mul_comm (s := Tim79a.xOf V (hOf M V g)) ha.2 (hAW hb)
   have hbot : Pc M V ⊓ Tim79a.xOf V (hOf M V g) ⊓ conjSubgroup g V = ⊥ := by
@@ -37,7 +40,7 @@ private theorem Sec5Hyp.exists_mul_of_mem_xOf (hS : Sec5Hyp M V) {g : G}
     omega
   have hprod := CFSG.QuasithinUnique.C5.card_sup_mul_card_inf_of_le_normalizer
     (A := Pc M V ⊓ Tim79a.xOf V (hOf M V g)) (B := conjSubgroup g V) hQN
-  rw [hSg.card_inf_Pc_xOf hR, card_conjSubgroup g V, hbot, Subgroup.card_bot, mul_one]
+  rw [hSg.card_inf_Pc_xOf hR, Stroth80.natCard_conjSubgroup g V, hbot, Subgroup.card_bot, mul_one]
     at hprod
   have hprod' : Nat.card ↥(conjSubgroup g V ⊔ (Pc M V ⊓ Tim79a.xOf V (hOf M V g))) =
       Nat.card V * Nat.card V ^ 3 := by
@@ -56,7 +59,7 @@ private theorem Sec5Hyp.exists_mul_of_mem_xOf (hS : Sec5Hyp M V) {g : G}
     rw [hsup]
     exact hx
   obtain ⟨a, haA, p, hpQ, hxap⟩ :=
-    exists_mul_of_mem_sup (V := conjSubgroup g V) (U := Pc M V ⊓ Tim79a.xOf V (hOf M V g))
+    exists_mul_of_sup (N := conjSubgroup g V) (H := Pc M V ⊓ Tim79a.xOf V (hOf M V g))
       hQN hxsup
   exact ⟨a, haA, p, hpQ.1, hxap⟩
 

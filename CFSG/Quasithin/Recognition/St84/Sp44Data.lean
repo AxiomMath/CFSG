@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Recognition.GoldschmidtF112RY9
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.Quasithin.EmptyFaithful.F112HypW
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.Lin2OfNaturalA
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -56,20 +57,6 @@ theorem Sp44LocalData.symm {L1 L2 S : Subgroup G} (h : Sp44LocalData L1 L2 S) :
   card_inf := by rw [inf_comm]; exact h.card_inf
 
 namespace Sp44
-
-theorem exists_orderOf_eq_three_of_isL2Quot [Finite G] {L : Subgroup G}
-    (h : IsL2Quot 2 (oTwoQuot ↥L)) : ∃ x ∈ L, orderOf x = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h60 : Nat.card (oTwoQuot ↥L) = 60 := by
-    rw [CFSG.Quasithin.IsL2Quot.card (by norm_num : 1 ≤ 2) h]
-    norm_num
-  have hcard : Nat.card ↥L = Nat.card (oTwoQuot ↥L) * Nat.card (pCore 2 ↥L) :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup (pCore 2 ↥L)
-  have h3dvd : 3 ∣ Nat.card ↥L := by
-    rw [hcard, h60]
-    exact (show (3 : ℕ) ∣ 60 by norm_num).trans (dvd_mul_right 60 _)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3dvd
-  exact ⟨(x : G), x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
 
 theorem oTwo_eq [Finite G] {L P : Subgroup G} (hLP : L ≤ P)
     (hPn : P ≤ Subgroup.normalizer (L : Set G)) (hidx : L.relIndex P = 3) :
@@ -192,7 +179,7 @@ theorem Sp44Side.sup_eq {L P S Q' : Subgroup G} [Finite G] (h : Sp44Side L P S Q
   have hQ'N : Q' ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     h.other_le.trans (h.sylL.1.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L))
   have hformula :=
-    CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := pCoreOf 2 L) (B := Q') hQ'N
   rw [h.card_inf, h.card_other, h.card] at hformula
   have hcard : Nat.card ↥(pCoreOf 2 L ⊔ Q') = 2 ^ 8 := by

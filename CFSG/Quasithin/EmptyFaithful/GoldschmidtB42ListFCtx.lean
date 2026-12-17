@@ -34,7 +34,7 @@ theorem star_data (h37 : A37ForSQTK) (h38 : A38ForSQTK)
         · exact absurd (le_sup_right.trans
             ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mp hn)) hSN
         · exact Vol2Native.L122A.isSimpleGroup_of_a38Types htypes
-      have hcenter := LJ.center_eq_bot_of_simple hc.hL.quasi hsimple
+      have hcenter := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hc.hL.quasi hsimple
       have hz : ∀ x : ↥L ⧸ CFSG.pCore 2 ↥L, (∀ y, y * x = x * y) → x = 1 := fun x hx => by
         have : x ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) := Subgroup.mem_center_iff.mpr hx
         rw [hcenter] at this
@@ -44,7 +44,7 @@ theorem star_data (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hred := C1GN.isTwoReducedIn_VZ hX hSyl
   have hVe : IsElemAbelian 2 (VZ S (L ⊔ S)) := hred.2.2.1
   have : IsMulCommutative ↥(VZ S (L ⊔ S)) := hVe.1
-  have hO2 := LJ.pCoreOf_le_centralizer hred
+  have hO2 := H13.U3.pCoreOf_le_centralizer_of_reduced hred
   have hZ₁T : Z₁ ≤ T := hSet.z1_le_T hq hMf
   have hLnV : ¬ L ≤ Subgroup.centralizer (VZ S (L ⊔ S) : Set G) := by
     intro hLV
@@ -80,7 +80,7 @@ theorem star_data (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hLN : L ≤ Subgroup.normalizer (VZ S (L ⊔ S) : Set G) := le_sup_left.trans hred.2.1
   have hsub : IsSubnormal L (L ⊔ S) := subnormal_of_mem_cComp hLX
   have hO2L : pCoreOf 2 L ≤ Subgroup.centralizer (VZ S (L ⊔ S) : Set G) := fun x hx =>
-    hO2 (S151S5.pCoreOf_le_of_isSubnormal' hsub hx)
+    hO2 (H13.A5.pCoreOf_two_le_of_subnormal hsub hx)
   have hle : CFSG.pCore 2 ↥L ≤ (InternalSec.autOnHom hLN).ker := by
     intro x hx
     rw [InternalSec.mem_ker_autOnHom]

@@ -114,7 +114,7 @@ theorem minus_fixed_of_nodes_ge3 (hMFZ : FundNoncentral p) {u : ℕ}
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < u + 3 + 5 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < u + 3 + 5 - 1), 2 ≤ a →
       ∃ b, ∃ hb : b < u + 3 + 5 - 1, 2 ≤ b ∧ DNodes.Adj (⟨a, h⟩ : Fin (u + 3 + 5 - 1)) ⟨b, hb⟩ := by
     intro a h ha
@@ -179,7 +179,7 @@ theorem minus_fixed_of_nodes_ge3 (hMFZ : FundNoncentral p) {u : ℕ}
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map
       (locAut hΩ.conjInvariant htz).toMonoidHom = locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]

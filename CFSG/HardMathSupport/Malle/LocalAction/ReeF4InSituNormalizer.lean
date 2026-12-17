@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4Defs
 public import CFSG.Quasithin.Background.SmithB45TorOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -48,24 +49,6 @@ theorem inf_eq_bot_of_coprime {p : ℕ} [Fact p.Prime] [Finite Y] {W T : Subgrou
   rw [this, pow_zero] at hk
   exact Subgroup.eq_bot_of_card_eq _ hk
 
-theorem le_centralizer_of_disjoint {W T : Subgroup Y} (hWT : W ≤ Subgroup.normalizer (T : Set Y))
-    (hTW : T ≤ Subgroup.normalizer (W : Set Y)) (hd : W ⊓ T = ⊥) :
-    W ≤ Subgroup.centralizer (T : Set Y) := by
-  intro w hw
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  have h1 : w * t * w⁻¹ * t⁻¹ ∈ T := by
-    have := (Subgroup.mem_normalizer_iff.mp (hWT hw) t).mp ht
-    exact mul_mem this (inv_mem ht)
-  have h2 : w * t * w⁻¹ * t⁻¹ ∈ W := by
-    have : t * w⁻¹ * t⁻¹ ∈ W := by
-      have := (Subgroup.mem_normalizer_iff.mp (hTW ht) w⁻¹).mp (inv_mem hw)
-      simpa using this
-    simpa [mul_assoc] using mul_mem hw this
-  have : w * t * w⁻¹ * t⁻¹ ∈ (W ⊓ T : Subgroup Y) := ⟨h2, h1⟩
-  rw [hd, Subgroup.mem_bot] at this
-  exact (mul_inv_eq_one.mp (by simpa [mul_assoc] using this)).symm
-
 end Generic
 
 section Dichotomy
@@ -88,7 +71,7 @@ theorem normal_dichotomy_of_lines {T N W : Subgroup Y}
   by_cases hWT : W ⊓ T = ⊥
   · left
     have h1 : W ≤ Subgroup.centralizer (T : Set Y) :=
-      le_centralizer_of_disjoint (hW.trans hNT) (hTN.trans hWN) hWT
+      TauCeti.le_centralizer_of_le_normalizer_of_inf_eq_bot (hW.trans hNT) (hTN.trans hWN) hWT
     have h2 : Subgroup.centralizer (T : Set Y) ≤ Subgroup.centralizer (Z : Set Y) :=
       Subgroup.centralizer_le hZT
     have h3 : W ≤ T := by
@@ -165,18 +148,6 @@ end Dichotomy
 
 section Counting
 
-theorem map_conj_eq_of_mem_normalizer {Y : Type*} [Group Y] {F : Subgroup Y} {y : Y}
-    (hy : y ∈ Subgroup.normalizer (F : Set Y)) : F.map (MulAut.conj y).toMonoidHom = F := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hy k).mp hk
-  · intro hx
-    refine ⟨y⁻¹ * x * y, ?_, by group⟩
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hy) x).mp hx
-    simpa using this
-
 theorem card_conj_set_le_relIndex {Y : Type*} [Group Y] [Finite Y] {Y₀ Y₁ F : Subgroup Y}
     (hF : Y₁ ≤ Subgroup.normalizer (F : Set Y)) (S : Finset (Subgroup Y))
     (hS : ∀ K' ∈ S, ∃ g ∈ Y₀, K' = F.map (MulAut.conj g).toMonoidHom) :
@@ -190,7 +161,7 @@ theorem card_conj_set_le_relIndex {Y : Type*} [Group Y] [Finite Y] {Y₀ Y₁ F 
       have hy : ((g : Y)⁻¹ * (g' : Y)) ∈ Y₁ := by simpa [Subgroup.mem_subgroupOf] using hgg'
       have hn := hF hy
       have h1 : F.map (MulAut.conj ((g : Y)⁻¹ * (g' : Y))).toMonoidHom = F :=
-        map_conj_eq_of_mem_normalizer hn
+        map_conj_eq_of_mem_normalizer' hn
       have h2 : (g' : Y) = (g : Y) * ((g : Y)⁻¹ * (g' : Y)) := by group
       show F.map (MulAut.conj (g : Y)).toMonoidHom = F.map (MulAut.conj (g' : Y)).toMonoidHom
       have h3 : F.map (MulAut.conj ((g : Y) * ((g : Y)⁻¹ * (g' : Y)))).toMonoidHom =
@@ -328,7 +299,7 @@ theorem reeF4InSitu_normalizer_of_solvable {Y : Type} [Group Y] [Finite Y] (T : 
     intro W hW hWN hcop
     have hWT : W ⊓ (T : Subgroup Y) = ⊥ := inf_eq_bot_of_coprime T.isPGroup hcop
     have h1 : W ≤ Subgroup.centralizer ((T : Subgroup Y) : Set Y) :=
-      le_centralizer_of_disjoint (hW.trans hNT) (hTN.trans hWN) hWT
+      TauCeti.le_centralizer_of_le_normalizer_of_inf_eq_bot (hW.trans hNT) (hTN.trans hWN) hWT
     have h3 : W ≤ (T : Subgroup Y) :=
       (h1.trans (Subgroup.centralizer_le hZT)).trans hC.le
     rw [eq_bot_iff, ← hWT]

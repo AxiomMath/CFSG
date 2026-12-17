@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAutUBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionBasic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,7 +19,7 @@ section Basic
 
 theorem proj_transvection_mem_projUnitriangular {i j : Fin n} (hij : i < j) (c : K) :
     proj n K (Matrix.SpecialLinearGroup.transvection hij.ne c) ∈ projUnitriangular n K :=
-  Subgroup.mem_map_of_mem _ (transvection_mem_unitriangular hij c)
+  Subgroup.mem_map_of_mem _ (QuasithinUnique.K1.transvection_mem_unitriangular hij c)
 
 theorem single_apply_self_eq_zero {i j : Fin n} (hij : i ≠ j) (c : K) (k : Fin n) :
     single i j c k k = 0 :=
@@ -259,11 +260,6 @@ section Transport
 
 variable {X : Type*} [Group X] [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
 
-theorem mulAut_congr_conj {Y : Type*} [Group Y] (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 omit [CharP K p] in
 theorem exists_sylow_map_of_mulEquiv (e : X ≃* projectiveSL n K) (U : Sylow p X) :
     ∃ U' : Sylow p (projectiveSL n K), ∀ x : X,
@@ -283,7 +279,7 @@ theorem mem_range_conj_of_fix_sylow_of_mulEquiv (hn : 3 ≤ n) (e : X ≃* proje
     rw [hβ x ((hU' x).2 hu)]
   refine ⟨e.symm y, ?_⟩
   apply (MulAut.congr e).injective
-  rw [mulAut_congr_conj, MulEquiv.apply_symm_apply, ← hy]
+  rw [congr_mulAutConj, MulEquiv.apply_symm_apply, ← hy]
 
 omit [Fact p.Prime] [CharP K p] in
 theorem isInvolutionClass_one_of_commute_sylow_of_mulEquiv [CharP K 2] (hn : 2 ≤ n)

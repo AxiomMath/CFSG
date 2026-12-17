@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6Main
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Facts
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Push29Defs
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6Local
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -99,7 +103,7 @@ theorem exists_four_le_centralizer_oddQuotImageC (h3 : Sec3 G L T) {K : Subgroup
       exact hx
     have hbot : E' ⊓ standardComponentOddCore G₁ = ⊥ := by
       have h2 : IsPGroup 2 E' := IsPGroup.of_card (n := 2) (by rw [hE'4]; norm_num)
-      exact AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ _ h2.to_inf_left
+      exact two_in_odd_eq_bot _ _ h2.to_inf_left
         odd_card_standardComponentOddCore' inf_le_right
     have h3' : (x : G₁) ∈ E' ⊓ standardComponentOddCore G₁ := mem_inf.mpr ⟨x.2, hxO⟩
     rw [hbot, mem_bot] at h3'
@@ -180,7 +184,7 @@ theorem false_of_u3MinCounterC (h61 : GMS61InductionC) (hL2 : L2Res) {L : Subgro
       intro y
       obtain ⟨w, rfl⟩ := eX'.surjective y
       rw [← map_mul, ← map_mul, (mem_center_iff.mp hz) w]
-    rw [u3_center_SL2_eq_bot, mem_bot] at h1
+    rw [center_sl_eq_bot, mem_bot] at h1
     rw [mem_bot]
     exact eX'.injective (h1.trans (map_one eX').symm)
   have heven : Even (Nat.card (rankTwoQuot X₀')) := by

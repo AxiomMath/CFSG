@@ -244,3 +244,19 @@ theorem pureGraphAction_sq (n : ℕ) (K : Type u) [Field K]
 end
 
 end CFSG.ComponentClassification.CatalogueBGraphForm
+
+end
+
+namespace CFSG.SeitzReduction.F4Pilot
+open CFSG.ComponentClassification.CatalogueBGraphForm (slGraphAut slGraphAut_matrix)
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem slGraphAut_transvection {i j : Fin n} (hij : i ≠ j) (c : F) :
+    slGraphAut n F (Matrix.SpecialLinearGroup.transvection hij c) =
+      Matrix.SpecialLinearGroup.transvection hij.symm (-c) := by
+  refine Subtype.ext ?_
+  rw [slGraphAut_matrix, Matrix.SpecialLinearGroup.transvection_inv]
+  change Matrix.transpose (1 + Matrix.single i j (-c)) = 1 + Matrix.single j i (-c)
+  rw [Matrix.transpose_add, Matrix.transpose_one, Matrix.transpose_single]
+
+end CFSG.SeitzReduction.F4Pilot

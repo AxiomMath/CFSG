@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588E7
 public import CFSG.LocalAnalysis.StronglyEmbedded.WeaklyClosed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -25,7 +28,7 @@ theorem sup_zpowers_inf_E_ne_bot {t : G} (htA : t ∈ m.A) (htZ : t ∉ m.Z) :
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (hel.2 t htA) ht1
   have hZt : m.Z ⊓ zpowers t = ⊥ := by
-    have h := inf_eq_bot_of_not_le_of_card_prime m.hr htcard
+    have h := inf_eq_bot_of_natCard_eq_prime m.hr htcard
       (fun h => htZ (h (mem_zpowers t)))
     rw [inf_comm] at h
     exact h
@@ -33,11 +36,11 @@ theorem sup_zpowers_inf_E_ne_bot {t : G} (htA : t ∈ m.A) (htZ : t ∉ m.Z) :
   have hcommZt : ∀ z ∈ m.Z, ∀ s ∈ zpowers t, z * s = s * z := fun z hz s hs =>
     congrArg Subtype.val (hel.1.is_comm.comm ⟨z, m.Z_le_A hz⟩ ⟨s, zpowers_le.2 htA hs⟩)
   have hX : Nat.card ↥(m.Z ⊔ zpowers t) = m.r ^ 2 := by
-    rw [card_sup_of_commute_of_disjoint hcommZt hZt, m.card_Z, htcard, pow_two]
+    rw [card_sup_of_comm hcommZt hZt, m.card_Z, htcard, pow_two]
   intro hbot
   have hcomm : ∀ a ∈ m.Z ⊔ zpowers t, ∀ e ∈ m.E, a * e = e * a := fun a ha e he =>
     congrArg Subtype.val (hel.1.is_comm.comm ⟨a, hXA ha⟩ ⟨e, m.E_le_A he⟩)
-  have hcard := card_sup_of_commute_of_disjoint hcomm hbot
+  have hcard := card_sup_of_comm hcomm hbot
   rw [hX, m.d.E_card] at hcard
   have hle : Nat.card ↥(m.Z ⊔ zpowers t ⊔ m.E) ≤ Nat.card ↥m.A :=
     Subgroup.card_le_of_le (sup_le hXA m.E_le_A)
@@ -46,34 +49,6 @@ theorem sup_zpowers_inf_E_ne_bot {t : G} (htA : t ∈ m.A) (htZ : t ∉ m.Z) :
     rw [← pow_add]
     exact Nat.pow_lt_pow_right m.hr.one_lt (by norm_num)
   omega
-
-theorem N588.card_sup_of_le_normalizer {X : Type*} [Group X] [Finite X] {N T : Subgroup X}
-    (hT : T ≤ normalizer (N : Set X)) (hNT : N ⊓ T = ⊥) :
-    Nat.card ↥(N ⊔ T) = Nat.card N * Nat.card T := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective (fun p : ↥N × ↥T =>
-    (⟨p.1 * p.2, mul_mem_sup p.1.2 p.2.2⟩ : ↥(N ⊔ T))) ⟨?_, ?_⟩)
-  · rintro ⟨n, t⟩ ⟨n', t'⟩ h
-    have e : (n : X) * t = n' * t' := congrArg Subtype.val h
-    have h1 : (n' : X)⁻¹ * n = t' * (t : X)⁻¹ := by
-      calc (n' : X)⁻¹ * n = (n' : X)⁻¹ * (n * t) * (t : X)⁻¹ := by group
-        _ = (n' : X)⁻¹ * (n' * t') * (t : X)⁻¹ := by rw [e]
-        _ = t' * (t : X)⁻¹ := by group
-    have h2 : (n' : X)⁻¹ * n ∈ N ⊓ T :=
-      ⟨N.mul_mem (N.inv_mem n'.2) n.2, h1 ▸ T.mul_mem t'.2 (T.inv_mem t.2)⟩
-    rw [hNT, mem_bot] at h2
-    have hn : n = n' := Subtype.ext (by
-      calc (n : X) = n' * ((n' : X)⁻¹ * n) := by group
-        _ = n' := by rw [h2, mul_one])
-    subst hn
-    have ht : t = t' := Subtype.ext (mul_left_cancel e)
-    rw [ht]
-  · rintro ⟨x, hx⟩
-    have h : x ∈ ((N ⊔ T : Subgroup X) : Set X) := hx
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left N T hT] at h
-    obtain ⟨n, hn, t, ht, rfl⟩ := h
-    exact ⟨(⟨n, hn⟩, ⟨t, ht⟩), rfl⟩
 
 theorem mem_M_of_conj_le {W : Subgroup G} (hWA : W ≤ m.A) (hZW : m.Z ≤ W) (hWZ : ¬ W ≤ m.Z)
     {y : G} (hy : ∀ w ∈ W, y * w * y⁻¹ ∈ N588.rCore m.r m.L ⊔ W) : y ∈ m.M := by
@@ -96,10 +71,10 @@ theorem mem_M_of_conj_le {W : Subgroup G} (hWA : W ≤ m.A) (hZW : m.Z ≤ W) (h
     exact (mem_bot).2 (orderOf_eq_one_iff.1 hk)
   have hWsyl : IsSylowOf m.r W P := by
     apply isSylowOf_of_card le_sup_right
-    rw [N588.card_sup_of_le_normalizer hWn hOW]
+    rw [WeakClosure81.w16g_card_sup_of_inf_eq_bot hWn hOW]
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hWp
     rw [hk, Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero k m.hr.ne_zero),
-      Finsupp.add_apply, Nat.Prime.factorization_pow m.hr, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow m.hr, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd m.hr).1 hOc),
       zero_add]
   set W' : Subgroup G := W.map (MulAut.conj y).toMonoidHom with hW'
@@ -178,7 +153,7 @@ theorem isStronglyPEmbedded_star_M (hSch : UCK.KSch) :
     intro x hx hxo
     have hxp : IsPGroup m.r (zpowers x) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hxo, pow_one])
-    obtain ⟨T, hT, hxT⟩ := exists_isSylowOf_ge (zpowers_le.2 hx) hxp
+    obtain ⟨T, hT, hxT⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (zpowers_le.2 hx) hxp
     obtain ⟨k, hkM, hk⟩ := hSyl.exists_mem_conj hT
     refine ⟨k⁻¹, (m.star m.M).inv_mem hkM, ?_⟩
     rw [inv_inv]
@@ -208,7 +183,7 @@ theorem isStronglyPEmbedded_star_M (hSch : UCK.KSch) :
         rw [← h2, mul_inv_cancel_right]
       obtain ⟨u, hu, hue⟩ := m.conj_mem_of_sig_eq hKM hK3 h69 hSch h1
       rw [hue]
-      exact mul_mem (mem_sup_right (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _)))
         ((sup_le_sup_left (le_sup_left : m.Z ≤ W) (N588.rCore m.r m.L)) hu)
     have hWle : W ≤ (N588.rCore m.r m.L ⊔ W).comap (MulAut.conj (y : G)).toMonoidHom := by
       refine sup_le (fun z hz => ?_) (zpowers_le.2 ?_)
@@ -216,11 +191,11 @@ theorem isStronglyPEmbedded_star_M (hSch : UCK.KSch) :
         have : (y : G) * z * (y : G)⁻¹ = z := by
           rw [← mem_centralizer_iff.1 (m.LA_le_H y.2) z hz, mul_inv_cancel_right]
         rw [this]
-        exact mem_sup_right (mem_sup_left hz)
+        exact Subgroup.mem_sup_right (Subgroup.mem_sup_left hz)
       · rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         exact hya
     refine m.sigX_mem_star (m.mem_M_of_conj_le (W := W) (sup_le m.Z_le_A (zpowers_le.2 ha'))
-      le_sup_left (fun h => haZ (h (mem_sup_right (mem_zpowers _)))) fun w hw => ?_)
+      le_sup_left (fun h => haZ (h (Subgroup.mem_sup_right (mem_zpowers _)))) fun w hw => ?_)
     have h1 := hWle hw
     rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h1
     exact h1
@@ -236,7 +211,7 @@ theorem isStronglyPEmbedded_star_M (hSch : UCK.KSch) :
     obtain ⟨u, hu, hue⟩ := m.conj_mem_of_sig_eq hKM hK3 h69 hSch h2
     show (y : G) * w * (y : G)⁻¹ ∈ _
     rw [hue]
-    exact mul_mem (mem_sup_right ha') ((sup_le_sup_left m.Z_le_A (N588.rCore m.r m.L)) hu)
+    exact mul_mem (Subgroup.mem_sup_right ha') ((sup_le_sup_left m.Z_le_A (N588.rCore m.r m.L)) hu)
 
 theorem k35_Xs (hSch : UCK.KSch) (hK35 : UCK.K35Ω) :
     IsSimpleGroup ↥m.Xs ∧ (LieModel ↥m.Xs .PSL 2 m.r 2 ∨ IsAlt ↥m.Xs (2 * m.r) ∨
@@ -280,7 +255,7 @@ theorem A_le_Z_sup_L (hSch : UCK.KSch) (hK35 : UCK.K35Ω) : m.A ≤ m.Z ⊔ m.L 
   have h4 : (ℓ : G)⁻¹ * a ∈ m.Z ⊔ m.L := hle h3
   have : a = (ℓ : G) * ((ℓ : G)⁻¹ * a) := by group
   rw [this]
-  exact mul_mem (mem_sup_right ℓ.2) h4
+  exact mul_mem (Subgroup.mem_sup_right ℓ.2) h4
 
 theorem nonempty_mulEquiv_Xs (hSch : UCK.KSch) (hK35 : UCK.K35Ω) :
     Nonempty (m.Lbar ≃* ↥m.Xs) :=

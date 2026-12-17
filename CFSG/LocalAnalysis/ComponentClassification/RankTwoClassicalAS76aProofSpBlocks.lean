@@ -6,6 +6,11 @@ public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviProj
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -81,12 +86,6 @@ variable {K : Type} [Field K] [CharP K 2] {m : ℕ}
 theorem proj_sp_injective : Function.Injective (proj (m + 1) K) :=
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.proj_bijective_of_charTwo.1
 
-theorem eq_one_of_mul_self_eq_one {c : K} (h : c * c = 1) : c = 1 := by
-  have h3 : (c - 1) ^ 2 = 0 := by
-    rw [sub_sq, sq, h, mul_one, CharTwo.two_eq_zero, zero_mul, sub_zero, one_pow,
-      CharTwo.add_self_eq_zero]
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3)
-
 theorem mem_range_spL_of_commute {g : StatedSp (m + 1) K}
     (h₁ : g * spW K m (sl2Upper 1) = spW K m (sl2Upper 1) * g)
     (h₂ : g * spW K m (sl2Lower 1) = spW K m (sl2Lower 1) * g) : g ∈ (spL K m).range := by
@@ -125,7 +124,7 @@ theorem mem_range_spL_of_commute {g : StatedSp (m + 1) K}
     · intro c _ hc
       rw [show (mat (m + 1) K) g c e = 0 from c1 c hc, zero_mul]
     · simp
-  have hc : M e e = 1 := eq_one_of_mul_self_eq_one (by rw [← hform, ← c3])
+  have hc : M e e = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by rw [← hform, ← c3])
   intro t ht r
   have ht' : t ∈ coords (Fin.last m) := not_not.mp ht
   rcases mem_coords.1 ht' with rfl | rfl
@@ -186,7 +185,7 @@ theorem isQuasisimple_spBarL (hm : 1 ≤ m) (h4 : ∃ s : Finset K, s.card = 4) 
 theorem center_statedSp_eq_bot (hm : 1 ≤ m) : center (StatedSp m K) = ⊥ := by
   have : NeZero m := ⟨by omega⟩
   rw [CFSG.LieType.Universal.Symplectic.center_eq,
-    ← CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.spScalars_eq_bot_of_charTwo (r := m)]
+    ← RankThree.PartOne.AUTSL.spScalars_eq_bot_of_charTwo (r := m)]
 
 theorem card_center_spBarL (hm : 1 ≤ m) : Nat.card (center (spBarL K m)) = 1 := by
   rw [← card_center_congr (spBarLEquiv K m), center_statedSp_eq_bot hm, Subgroup.card_bot]

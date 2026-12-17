@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSpLin
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSp
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSocle
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinUniq
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -36,7 +40,7 @@ theorem sp_socle_false_of_noComm {A : Type} [Group A] {W : Subgroup A} [W.Normal
     obtain ⟨x, y, hxy⟩ := hWnab
     refine ⟨θ x, θ y, fun h => hxy (θ.injective ?_)⟩
     rw [map_mul, map_mul, h]
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨ρ, X, hinj, hinn, hX, hLX, ⟨eLX⟩, hUP⟩ :=
     fixed_component_of_socle_noComm hCW θ hZ hLCW hU
   have hαα : ρ a * ρ a = 1 := by
@@ -69,8 +73,8 @@ theorem sp_socle_false_of_noComm {A : Type} [Group A] {W : Subgroup A} [W.Normal
     have hX' : CFSG.Assembly.IsComponentOf (X.map e'.toMonoidHom)
         (fixedSubgroup (projectiveConjugation (pairedSympForm K r)
           (matrixLinIso (Am : GL (Fin r ⊕ Fin r) K)) μ (matrix_similitude _ μ hμ))) := by
-      rw [← map_fixedSubgroup_of_comm e' _ _ hint]
-      exact SymmetricLocal.isComponentOf_map_of_injective _ e'.injective hX
+      rw [← CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining e' _ _ hint]
+      exact StandardType.E6ThreeModel.isComponentOf_map_of_injective _ e'.injective hX
     have hsquare : ∀ x, matrixLinIso (Am : GL (Fin r ⊕ Fin r) K)
         (matrixLinIso (Am : GL (Fin r ⊕ Fin r) K) x) = (dd : K) • x :=
       semilinearCoordMap_sq _ 1 hσ2 dd hdd
@@ -91,7 +95,7 @@ theorem sp_socle_false_of_noComm {A : Type} [Group A] {W : Subgroup A} [W.Normal
     have hU1 : NoCommQS (fixedSubgroup (projectiveConjugation (pairedSympForm K r)
         (matrixLinIso (Am : GL (Fin r ⊕ Fin r) K)) μ (matrix_similitude _ μ hμ)))
         (X.map e'.toMonoidHom) := by
-      rw [← map_fixedSubgroup_of_comm e' _ _ hint]
+      rw [← CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining e' _ _ hint]
       exact hUP'
     obtain ⟨Y, hY, ⟨σY, hσYs, hσYk, hσYmk⟩, -⟩ := central_lift
       (scalarSigns (pairedSympForm K r)) (scalarSigns_central _) _
@@ -121,8 +125,8 @@ theorem sp_socle_false_of_noComm {A : Type} [Group A] {W : Subgroup A} [W.Normal
         (fixedSubgroup (projectiveSemilinearConjugation (pairedSympForm K r) τσ
           (semilinearCoordMap (Am : GL (Fin r ⊕ Fin r) K) τσ) μ (semilinearCoordMap_smul _ τσ)
           (semilinearCoordMap_form _ τσ μ hμ))) := by
-      rw [← map_fixedSubgroup_of_comm e' _ _ hint]
-      exact SymmetricLocal.isComponentOf_map_of_injective _ e'.injective hX
+      rw [← CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining e' _ _ hint]
+      exact StandardType.E6ThreeModel.isComponentOf_map_of_injective _ e'.injective hX
     have hsquare := semilinearCoordMap_sq (Am : GL (Fin r ⊕ Fin r) K) τσ hσ2 dd hdd
     have hinv : ∀ x, (semilinearCoordMap (Am : GL (Fin r ⊕ Fin r) K) τσ).symm
         ((semilinearCoordMap (Am : GL (Fin r ⊕ Fin r) K) τσ).symm x) = (dd : K)⁻¹ • x :=
@@ -153,20 +157,20 @@ theorem false_of_psp_ge_three (hnab : ∃ a b : Y, a * b ≠ b * a) {r ℓ e : �
     (hp : p.Prime) (hp2 : p ≠ 2) (hm : 1 ≤ m) (h16 : 16 ∣ p ^ (2 * m) - 1) {τ : MulAut Y}
     (hτ : orderOf τ = 2)
     (hL : Blueprint.LieModel ↥(GSThmB.layerIn (fixedPoints τ)) .PSL 2 p m) : False := by
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, hWs, hWnab, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hF := CatLeaf.generalizedFitting_mulAut_eq_range hnab
   obtain ⟨⟨-, he, -⟩, K, _, _, hK, ⟨φ₀⟩⟩ := hY
   have hcomp := isComponentOf_map_conj_layer hZ hL
   have hLCW : CFSG.Assembly.IsComponentOf
       ((GSThmB.layerIn (fixedPoints τ)).map (MulAut.conj : Y →* MulAut Y))
       (generalizedFitting (MulAut Y) ⊓ centralizer {τ}) :=
-    LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp (le_inf (hLW τ) hcomp.1)
+    Assembly.IsComponentOf.of_le_of_le hcomp (le_inf (hLW τ) hcomp.1)
       inf_le_right
   have hU : NoCommQS (generalizedFitting (MulAut Y) ⊓ centralizer {τ})
       ((GSThmB.layerIn (fixedPoints τ)).map (MulAut.conj : Y →* MulAut Y)) := by
-    have h := (noCommQS_layerIn hL).map _ (conj_injective_of_center hZ)
+    have h := (noCommQS_layerIn hL).map _ (conj_inj_of_center_bot hZ)
     rwa [map_conj_fixedPoints hZ τ, ← hF] at h
   exact sp_socle_false_of_noComm hWs hWnab hWC hτ hLCW hU (smallSource_layerMap hZ hp hp2 hm h16 hL)
     hℓ hℓ2 he hK hr (eW.symm.trans φ₀)

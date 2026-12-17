@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
 
 public section
 
@@ -39,14 +40,6 @@ theorem LocalCoreTrivialOn.of_mulEquiv {p : ℕ} (hp : p.Prime) {T T' : Type*} [
   rw [← map_inSubgroup_theta_centralizer_mulEquiv hp φ B α] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ φ.injective).mp h1
 
-theorem mulAutCongr_not_mem_range_conj {T T' : Type*} [Group T] [Group T'] (e : T ≃* T')
-    {α : MulAut T} (hα : α ∉ (MulAut.conj : T →* MulAut T).range) :
-    MulAut.congr e α ∉ (MulAut.conj : T' →* MulAut T').range := by
-  intro h
-  rw [← map_conj_range_mulAutCongr e] at h
-  obtain ⟨γ, hγ, hγα⟩ := Subgroup.mem_map.mp h
-  exact hα (by rwa [← (MulAut.congr e).injective hγα])
-
 theorem component_local_core_product_centralizes_of_localCoreTrivialOn {G : Type*} [Group G]
     [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E : Subgroup G}
     (hE : IsElementaryAbelian p E) (hEcard : Nat.card E = p ^ 2) {t : G} (ht : t ∈ E)
@@ -75,10 +68,10 @@ theorem component_local_core_product_centralizes_of_localCoreTrivialOn {G : Type
       with hπ
     set B := π.range with hB
     set Ebar : Subgroup B := (E.subgroupOf J).map π.rangeRestrict with hEbar_def
-    set tbar : B := π.rangeRestrict ⟨t, mem_sup_right ht⟩ with htbar_def
+    set tbar : B := π.rangeRestrict ⟨t, Subgroup.mem_sup_right ht⟩ with htbar_def
     set W := ⁅S, E⁆ ⊔ thetaT p E with hW
     have htbarE : tbar ∈ Ebar :=
-      Subgroup.mem_map.mpr ⟨⟨t, mem_sup_right ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
+      Subgroup.mem_map.mpr ⟨⟨t, Subgroup.mem_sup_right ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
     have htbarp : orderOf tbar = p := by
       have hp1 : tbar ^ p = 1 := by
         have := hEbar
@@ -133,6 +126,6 @@ theorem noninner_component_local_core_product_centralizes {G : Type*} [Group G] 
         centralizer (L : Set G) :=
   component_local_core_product_centralizes_of_localCoreTrivialOn hp hp2 hE hEcard ht ht1 hL hEL
     hSL (P := fun α => α ∉ (MulAut.conj : L ⧸ center L →* MulAut (L ⧸ center L)).range)
-    (hcore.of_mulEquiv hp e.symm fun _ hα => mulAutCongr_not_mem_range_conj e.symm hα) hnon
+    (hcore.of_mulEquiv hp e.symm fun _ hα => OddStandard.GH71.S55.congr_not_mem_range_conj e.symm hα) hnon
 
 end CFSG.RankThree.Chevalley

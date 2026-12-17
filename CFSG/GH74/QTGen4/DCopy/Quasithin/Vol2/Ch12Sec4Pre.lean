@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4Pre
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -33,7 +39,7 @@ theorem modules_cases_of_hyp1223_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222 : Stmt12
   have hO2 : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) :=
     pCoreOf_le_centralizer_of_isPrimeReduced_sup hyp.normalizes hVLT hred
   have hcardU : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSU 3 3 1 →
-      Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := card_of_lieModel_psu_three_three
+      Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := LieModel.card_psu_three_three
   have hsimp5 : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) →
       IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := fun ⟨e⟩ => by
     have := (isSimpleGroup_sl_zmod_two (m := 5) (by norm_num)).1
@@ -47,22 +53,22 @@ theorem modules_cases_of_hyp1223_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222 : Stmt12
     · rw [card_quot_of_sl_three h] at hQ
       rcases hm with rfl | rfl | rfl
       · rw [hVn]; norm_num
-      · rw [card_sl_four_zmod_two] at hQ; norm_num at hQ
+      · rw [card_SL_four_two] at hQ; norm_num at hQ
       · rw [card_sl_five_zmod_two] at hQ; norm_num at hQ
     · exfalso
       rw [hcardU h] at hQ
       rcases hm with rfl | rfl | rfl
-      · rw [card_sl_three_zmod_two] at hQ; norm_num at hQ
-      · rw [card_sl_four_zmod_two] at hQ; norm_num at hQ
+      · rw [E9P2.FinL3.card_sl3] at hQ; norm_num at hQ
+      · rw [card_SL_four_two] at hQ; norm_num at hQ
       · rw [card_sl_five_zmod_two] at hQ; norm_num at hQ
     · exfalso
       rw [card_quot_of_sl_five h] at hQ
       rcases hm with rfl | rfl | rfl
-      · rw [card_sl_three_zmod_two] at hQ; norm_num at hQ
-      · rw [card_sl_four_zmod_two] at hQ; norm_num at hQ
+      · rw [E9P2.FinL3.card_sl3] at hQ; norm_num at hQ
+      · rw [card_SL_four_two] at hQ; norm_num at hQ
       · rw [hVn] at hV10; norm_num at hV10
   · have hQ := Nat.card_congr e.toEquiv
-    rw [card_sl_three_zmod_two] at hQ
+    rw [E9P2.FinL3.card_sl3] at hQ
     refine ⟨fun _ => hV4.le, fun h => ?_, fun h _ => ?_⟩
     · rw [hcardU h] at hQ; norm_num at hQ
     · rw [card_quot_of_sl_five h] at hQ; norm_num at hQ
@@ -98,7 +104,7 @@ theorem modules_cases_of_hyp1223_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222 : Stmt12
     refine ⟨fun h => ?_, fun _ => hg2, fun h _ => ?_⟩
     · rw [card_quot_of_sl_three h] at hQ; norm_num at hQ
     · rw [card_quot_of_sl_five h] at hQ; norm_num at hQ
-  · have hQ := card_of_hatA6 hZ3 e
+  · have hQ := card_hat6 hZ3 e
     refine ⟨fun h => ?_, fun h => ?_, fun h _ => ?_⟩
     · rw [card_quot_of_sl_three h] at hQ; norm_num at hQ
     · rw [hcardU h] at hQ; norm_num at hQ
@@ -168,7 +174,7 @@ theorem pre1242_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hG2c : G2Na
   have hZT : quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
     (Subgroup.closure_le _).mpr fun _ hz => hz.1.2
   have hcardU : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSU 3 3 1 →
-      Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := card_of_lieModel_psu_three_three
+      Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := LieModel.card_psu_three_three
   have hsimp5 : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) →
       IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := fun ⟨e⟩ => by
     have := (isSimpleGroup_sl_zmod_two (m := 5) (by norm_num)).1
@@ -206,10 +212,10 @@ theorem pre1242_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hG2c : G2Na
           omega
         ·
           have hg2 := hcases.2.1 hU
-          have hfix := fixV_autOn_eq (K := L) (V := V) hLV
+          have hfix := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf (L := L) (V := V) hLV
           have h1 := hG2 ↥V (fun v => Subtype.ext (by simpa using hsq v v.2)) (autOn L V)
-            (commV_autOn_eq_top hLV hcomm) (by rw [hfix]; exact hg2)
-          rw [hfix, card_subgroupOf_eq_card_inf] at h1
+            (Vol2.Ch11.SecB.BK4.commV_autOn_top hLV hcomm) (by rw [hfix]; exact hg2)
+          rw [hfix, uc22p22w_card_subgroupOf] at h1
           exact h1
       have hne1 : Nat.card ↥(V ⊓ Subgroup.centralizer (L : Set G)) ≠ 1 := fun h =>
         hZV (Subgroup.card_eq_one.1 h)
@@ -249,11 +255,11 @@ theorem pre1242_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hG2c : G2Na
     obtain ⟨eA⟩ := nonempty_autOn_mulEquiv_quotient hLV hO2 hs5 hnc
     have hsylTL : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
       A4.isSylowTwoOf_inf_normal
-        (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
+        (isSylowTwoOf_of_isSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
         (sup_le Subgroup.le_normalizer hyp.normalizes)
     have hline := hL52 G L V (T ⊓ L) hLV hsq hab hcard hirr ⟨eA.trans e5⟩ hsylTL
     have hCT : V ⊓ Subgroup.centralizer (T : Set G) ≠ ⊥ :=
-      inf_centralizer_ne_bot_of_isPGroup hyp.sylow.1 hVT hTV hV1
+      inf_centralizer_ne_bot_of_le hyp.sylow.1 hVT hTV hV1
     have hle : V ⊓ Subgroup.centralizer (T : Set G) ≤
         V ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
       inf_le_inf_left _ (Subgroup.centralizer_le inf_le_left)

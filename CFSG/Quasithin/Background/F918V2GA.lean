@@ -60,7 +60,7 @@ theorem v2g_comm_map [Finite W] (hD : D3Std M L T L V) (m : MulAut W) (hm : m �
   obtain ⟨-, hVcomm, -, -⟩ := mem_irrPlus_top_iff.1 hD.hyp.irr
   have hLconj : L.map (MulAut.conj m).toMonoidHom = L :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hD.hyp.Mp_normal hm)
-  have := commSub_map_conj m V L
+  have := ASVolI.burnsideKC_commSub_map_conj m V L
   rw [hLconj, hVcomm] at this
   exact this
 
@@ -69,7 +69,7 @@ theorem v2g_stab_of_smul_eq [Finite W] (hD : D3Std M L T L V) (π : W →* Q)
     (t : ↥M) (h : t • V.map π = V.map π) : (t : MulAut W) ∈ stabSub V := by
   obtain ⟨-, hVcomm, -, -⟩ := mem_irrPlus_top_iff.1 hD.hyp.irr
   rw [v2g_smul_map π hπM] at h
-  rw [mem_stabSub_iff_map_eq]
+  rw [StabLat.mem_stabSub_iff_map]
   have h1 : V.map (t : MulAut W).toMonoidHom ≤ V ⊔ fixV L := by
     intro x hx
     have : π x ∈ V.map π := by rw [← h]; exact ⟨x, hx, rfl⟩

@@ -13,22 +13,6 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s16h_conjSubgroup_le_of_mem {A M : Subgroup G} (hA : A ≤ M) {x : G}
-    (hx : x ∈ M) : conjSubgroup A x ≤ M := by
-  intro y hy
-  rw [mem_conjSubgroup_iff] at hy
-  have h1 : x⁻¹ * (x * y * x⁻¹) * x ∈ M := M.mul_mem (M.mul_mem (M.inv_mem hx) (hA hy)) hx
-  have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-  rwa [e] at h1
-
-omit [Finite G] in
-private theorem s16h_barSub_sup {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
-    {A B : Subgroup G} (hA : A ≤ stabTil V₀ V) (hB : B ≤ stabTil V₀ V) :
-    barSub V₀ V hV (A ⊔ B) = barSub V₀ V hV A ⊔ barSub V₀ V hV B := by
-  unfold barSub
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
-
 private theorem s16h_e3_le_preBarSub_conj
     (D : Data G) {V₀ V L : Subgroup G} (h : Setting16 D V₀ V L) {x : G} (hx : x ∈ D.M)
     {E : Subgroup G} (hE : E ≤ conjSubgroup L x ⊔ F11.CTilde D.M V₀ V) :
@@ -38,7 +22,7 @@ private theorem s16h_e3_le_preBarSub_conj
   have hnorm : D.M ≤ normalizer (V : Set G) := h.hyp151.hyp125.pairFacts.le_normalizer
   have hMs : D.M ≤ stabTil V₀ V :=
     le_stabTil hnorm h.hyp151.hyp125.pairFacts.le_normalizer₀
-  have hLxM : conjSubgroup L x ≤ D.M := s16h_conjSubgroup_le_of_mem h.hyp151.le hx
+  have hLxM : conjSubgroup L x ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hx
   have hCTM : F11.CTilde D.M V₀ V ≤ D.M := fun g hg => ((mem_cTilde_iff hV hnorm).1 hg).1
   have hEM : E ≤ D.M := hE.trans (sup_le hLxM hCTM)
   have hsub : (conjSubgroup L x ⊔ F11.CTilde D.M V₀ V).subgroupOf (stabTil V₀ V) ≤
@@ -91,7 +75,7 @@ theorem s16h_e3_unique₁_of_rank_two_LxC (D : Data G) (S : s16h_Std D) {V₀ V 
   · have hpre := s16h_e3_preBarSub_conj_le_cElt D h.hyp151 hx hxn hw
     have hECE : E ≤ F11.CElt D.M V₀ w := hEpre.trans hpre
     have hwV : w ∈ V := (sup_le (preTil_le V₀ V hV (wTil V₀ V hV L))
-      (fun v hv => s15_Infra_v1Sub_le h.hyp151.hyp125 hV hv)) hw
+      (fun v hv => s15_LP_v1Sub_le h.hyp151.hyp125 hV hv)) hw
     have hEp : IsPGroup p E := hEab.isPGroup
     have hEnc : ¬ IsCyclic ↥E := s16c7_not_isCyclic_of_elemAbelian hp hEab hEcard
     rcases hpσ with hpσ | ⟨rfl, hk⟩
@@ -113,7 +97,7 @@ theorem s16h_e3_unique₁_of_dvd_cTil (D : Data G) (S : s16h_Std D) {V₀ V L : 
   have hMs : D.M ≤ stabTil V₀ V :=
     le_stabTil hnorm h.hyp151.hyp125.pairFacts.le_normalizer₀
   obtain ⟨x, hx, hxn⟩ := s16c34_exists_not_mem_nBar D h.hyp151 (by rw [hs2]; norm_num)
-  have hLxM : conjSubgroup L x ≤ D.M := s16h_conjSubgroup_le_of_mem h.hyp151.le hx
+  have hLxM : conjSubgroup L x ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hx
   have hCTM : F11.CTilde D.M V₀ V ≤ D.M := fun g hg => ((mem_cTilde_iff hV hnorm).1 hg).1
   let Hsub : Subgroup G := conjSubgroup L x ⊔ F11.CTilde D.M V₀ V
   have hHM : Hsub ≤ D.M := sup_le hLxM hCTM

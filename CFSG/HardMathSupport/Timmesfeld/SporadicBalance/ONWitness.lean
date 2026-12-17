@@ -6,8 +6,10 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Plane
 public import CFSG.RankThree.Native.ONThreeCentralizer
 public import CFSG.RankThree.Native.ONThreeFusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.ONAut
-public import Certificates.Certificate13606
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
+import Certificates.Kernel.Sporadic.ONW.Glue
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ONWitnessInputs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -19,7 +21,7 @@ open CFSG.Sporadic.ON.Native
 theorem onThreeWitness_of_certificate :
     ∃ u g : Equiv.Perm (Fin N), u ∈ onThreeK ∧ orderOf u = 5 ∧ g ∈ onThreeK ∧
       g * u * g⁻¹ ∉ Subgroup.zpowers u := by
-  have h := Certificates.certificate13606
+  have h := CertificateChecks.KernelSpor.ONW.onWitnessChecks_true
   unfold Native.onWitnessChecks Native.onWitnessCore at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨h5, h1⟩, hk⟩ := h
@@ -73,7 +75,7 @@ theorem onThreeWitness_of_certificate :
 theorem gLAPPrimeCoreOf_centralizer_onThreeP :
     CFSG.Open.GLAPPrimeCoreOf 3 (Subgroup.centralizer ({onThreeP} : Set Pv)) = ⊥ := by
   have hC : Nat.card (Subgroup.centralizer ({onThreeP} : Set Pv)) = 3 ^ 4 * 40 := by
-    rw [card_centralizer_eq_inf_of_mulEquiv (MulEquiv.refl Pv) onThreeP]
+    rw [card_centralizer_of_mulEquiv (MulEquiv.refl Pv) onThreeP]
     exact card_centralizer_onThreeT
   refine gLAPPrimeCoreOf_eq_bot_of_card_forty (a := 4) (by norm_num) hC ?_ ?_
   · intro w hw Q hQ hle

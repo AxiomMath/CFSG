@@ -14,10 +14,6 @@ section Tuples
 
 variable {τ : Tag} {S : TcrSys}
 
-theorem tcr_getD_ofFn_nat {n : ℕ} (f : Fin n → ℕ) (j : Fin n) :
-    (List.ofFn f).getD j.val 0 = f j := by
-  simp [List.getD_eq_getElem?_getD]
-
 end Tuples
 
 end CFSG.StandardType.TableCRes

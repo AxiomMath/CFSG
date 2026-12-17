@@ -61,7 +61,7 @@ theorem exists_commuting_conj {C : Type} [Group C] [Finite C] (O : Subgroup C) [
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
     CFSG.ClassicalInvolution.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hx
   obtain ⟨P, hP, heP⟩ := IsSylow2In.exists_ge he2 (Subgroup.zpowers_le.mpr heD)
-  obtain ⟨d, hdD, hxd⟩ := exists_conj_of_isSylow2In hP hx2 (Subgroup.zpowers_le.mpr hxD)
+  obtain ⟨d, hdD, hxd⟩ := Sec7.exists_conj_le_of_isSylow2In hP hx2 (Subgroup.zpowers_le.mpr hxD)
   have hxP : d⁻¹ * x * d ∈ P := by
     have := hxd (Subgroup.mem_zpowers x)
     rwa [mem_conjSub_iff] at this

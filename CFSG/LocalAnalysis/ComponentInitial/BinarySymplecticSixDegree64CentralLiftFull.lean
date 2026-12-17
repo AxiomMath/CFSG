@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64CentralLift
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -113,7 +117,7 @@ theorem degree64_central_lift_full [Finite G] [FiniteDimensional (ZMod 2) V] {D�
     obtain ⟨v, rfl⟩ := (mem_ptA_iff he hb φ).1 ha
     have h := hact₁ d hd v 0
     rw [zero_mul, zero_smul, add_zero, zero_smul, add_zero, ptHom_pt] at h
-    exact comm_of_inv_mul_mul_eq h
+    exact iii_comm_of_conj h
   have hγA : ∀ c ∈ C₁, z⁻¹ * c⁻¹ * z * c ∈ 𝒜₁ := fun c hc => by
     rw [hτz c hc, ptHom_pt]
     exact (mem_ptA_iff he hb φ).2 ⟨_, rfl⟩
@@ -122,7 +126,7 @@ theorem degree64_central_lift_full [Finite G] [FiniteDimensional (ZMod 2) V] {D�
     obtain ⟨c, hc, hcv⟩ := hτsurj v
     exact ⟨c, hc, by rw [hτz c hc, hcv, ptHom_pt]⟩
   have hα : α = 0 := by
-    rcases zmod_two_eq_zero_or_eq_one α with h | h
+    rcases zmod2_cases α with h | h
     · exact h
     · exact (false_of_alpha_eq_one he hb hnd φ hzC hsup hinf hz σ hσ hσcol hσker hact₂ hRD₂
         hprod₂ hD₁H hA₁c hKz hC₁D hC₁n hC₁z hC₁B hγA hγsurj (hα1 h)).elim
@@ -149,7 +153,7 @@ theorem degree64_central_lift_full [Finite G] [FiniteDimensional (ZMod 2) V] {D�
       congr 2
       ext <;> simp
     rw [h]
-    rcases zmod_two_eq_zero_or_eq_one t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [Prod.mk_zero_zero, Prod.mk_zero_zero, ofAdd_zero, map_one]
       exact one_mem _
     · exact mem_zpowers _
@@ -165,7 +169,7 @@ theorem degree64_central_lift_full [Finite G] [FiniteDimensional (ZMod 2) V] {D�
   have hκinj : ∀ x : 𝔼, ptHom he hb φ hzC hz (Multiplicative.ofAdd ((x, 0), 0)) ∈
       zpowers (ptB₁ he hb φ hzC hz) → x = 0 := by
     intro x hx
-    rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord hx with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord hx with h | h
     · rw [← map_one (ptHom he hb φ hzC hz), ← ofAdd_zero] at h
       have h2 := Multiplicative.ofAdd.injective (ptHom_injective he hb φ hzC hz hinf h)
       exact congrArg (fun p => p.1.1) h2
@@ -204,8 +208,8 @@ theorem degree64_central_lift_full [Finite G] [FiniteDimensional (ZMod 2) V] {D�
       e₀⁻¹ * x⁻¹ * e₀ * x ∈ zpowers (ptB₁ he hb φ hzC hz) := fun x hx =>
     comm_mem_zpowers_of_fixed he hb hnd φ hzC hsup hinf hz hA₁c hb₁c (hC₁D he₀C) hgz hfix hx
   have hcomA : ∀ a ∈ 𝒜₂, e₀⁻¹ * a⁻¹ * e₀ * a ∈ zpowers (ptB₁ he hb φ hzC hz) := fun a ha =>
-    hcomN a (mem_inf.2 ⟨radSub_le_normalizer_ptSub he hb hnd φ hzC (mem_sup_left ha),
-      radSub_le_centralizer φ hsup (mem_sup_left ha)⟩)
+    hcomN a (mem_inf.2 ⟨radSub_le_normalizer_ptSub he hb hnd φ hzC (Subgroup.mem_sup_left ha),
+      radSub_le_centralizer φ hsup (Subgroup.mem_sup_left ha)⟩)
   obtain ⟨he₀D₂, hκ0⟩ := kappa_eq_zero_of_comm he hb φ hzC hz σ hσ hσker hact₂ hRD₂ hprod₂ hκ₂
     hgz hcomA
   refine ⟨hκ0, C₁, τ₁, β, hC₁D, hC₁n, hC₁c, hC₁z, hC₁B, hτz, hτmul, hτsurj, hτker,

@@ -4,6 +4,9 @@ public import Certificates.Kernel.SmithL6K.GluePr
 public import Certificates.Kernel.SmithL6K.GlueT
 public import Certificates.Kernel.SmithL6K.ChecksO
 public import CFSG.Certificates.Kernel.SmithL6KOSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -29,7 +32,7 @@ theorem meetK_eq {j : Nat} (hj : j < 1395) : meetK wmP j = meetCard 0 j := by
 
 theorem dRoot_eq (c : Nat) : dRoot c = dRootK wmP c := by
   unfold dRoot dRootK
-  rw [find?_congr (q := fun j => meetK wmP j == c) fun j hj => by
+  rw [CFSG.find?_congr' (q := fun j => meetK wmP j == c) fun j hj => by
     rw [meetK_eq (List.mem_range.mp hj)]]
 
 theorem sgn_facts : ∀ s < sgn.length, sgn.getD s 0 < 1953 ∧ planeImg (sgn.getD s 0) 0 = 0 ∧
@@ -39,21 +42,21 @@ theorem sgn_facts : ∀ s < sgn.length, sgn.getD s 0 < 1953 ∧ planeImg (sgn.ge
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨hlt, hmap⟩, hfix⟩ := h
   have hp : sgn.getD s 0 < 1953 := by
-    rw [getD_of_lt hs]
+    rw [CFSG.KC.U6Three.getD_lt hs]
     exact hlt _ (List.getElem_mem hs)
   have key : ∀ (L : List Nat) (M : List (List Nat)), L.map (fun p => tcl.getD p []) = M →
       s < L.length → M.length = L.length ∧ M.getD s [] = tcl.getD (L.getD s 0) [] := by
     intro L M e hL
     subst e
     refine ⟨List.length_map .., ?_⟩
-    rw [getD_of_lt (by rw [List.length_map]; exact hL), List.getElem_map, getD_of_lt hL]
+    rw [CFSG.KC.U6Three.getD_lt (by rw [List.length_map]; exact hL), List.getElem_map, CFSG.KC.U6Three.getD_lt hL]
   obtain ⟨hlen, hget⟩ := key sgn sgc hmap hs
   have hs' : s < sgc.length := by rw [hlen]; exact hs
   have hc : (tvCols (sgn.getD s 0)).toList = sgc.getD s [] := by
     rw [tvCols_eq hp, hget]
   refine ⟨hp, planeImg_wt hp (by decide) (by decide) ?_, hc⟩
   have e := hfix _ (List.getElem_mem hs')
-  rw [← getD_of_lt (d := []) hs', ← hc, wtP_eq (by decide)] at e
+  rw [← CFSG.KC.U6Three.getD_lt (a := []) hs', ← hc, wtP_eq (by decide)] at e
   rw [← applyCols_toArray, Array.toArray_toList] at e
   exact e.symm
 
@@ -84,8 +87,8 @@ theorem p0_planePts : planePts 0 = p0.toArray := by
 
 theorem sgu_get {s : Nat} (hs : s < sgn.length) :
     sgu.getD s [] = ucolsK tcP idxP p0 (sgn.getD s 0) := by
-  rw [← sgu_ok, getD_of_lt (by rw [List.length_map]; exact hs), List.getElem_map,
-    getD_of_lt hs]
+  rw [← sgu_ok, CFSG.KC.U6Three.getD_lt (by rw [List.length_map]; exact hs), List.getElem_map,
+    CFSG.KC.U6Three.getD_lt hs]
 
 theorem u_reach : Reach 512 1953 (fun v => v == uRoot uSums (uCls uSums v))
     (fun p u v => planeImg p 0 == 0 && uCls uSums u == uCls uSums v &&

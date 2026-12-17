@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGJ
 public import CFSG.Quasithin.Vol2.Ch11SecA14Lines
 public import CFSG.Quasithin.Vol2.Ch11SecAKA14
 public import CFSG.Quasithin.Vol2.Ch11SecO2B
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -80,21 +84,21 @@ theorem inf_centralizer_le_pCoreOf (hS : SecD.NatSetting11 G T L I n) :
   have hT2 : IsPGroup 2 T := hS.sylow.1
   have hCV : Subgroup.normalizer (fsuV T I : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (fsuV T I : Set G) : Set G) :=
-    fun t ht => SecA.mem_normalizer_centralizer ht
+    fun t ht => mem_normalizer_centralizer_of_mem_normalizer ht
   have hXV : L ⊔ T ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     sup_le hS.le_normalizer (SecA.T_le_normalizer_fsuV T I)
   set N := (L ⊔ T) ⊓ Subgroup.centralizer (fsuV T I : Set G) with hN
-  have hN2 : IsPGroup 2 N := isPGroup_two_of_forall fun x hx => by
-    obtain ⟨j, hj⟩ := E1.exists_pow_mem_of_mem_sup hT2 hS.normal hx.1
+  have hN2 : IsPGroup 2 N := RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun x hx => by
+    obtain ⟨j, hj⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hT2 hS.normal hx.1
     have hjC : x ^ 2 ^ j ∈ L ⊓ Subgroup.centralizer (fsuV T I : Set G) :=
       ⟨hj, Subgroup.pow_mem _ hx.2 _⟩
     rw [SecO1.inf_centralizer_eq hS] at hjC
-    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hjC
     exact ⟨j + k, by rw [pow_add, pow_mul, hk]⟩
   exact CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2
-      fun x hx => SecD.mem_normalizer_inf (Subgroup.le_normalizer hx) (hCV (hXV hx))) hN2
+      fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hCV (hXV hx))) hN2
 
 theorem le_sup_of_autOn_le (hS : SecD.NatSetting11 G T L I n) {A : Subgroup G}
     (hA : A ≤ L ⊔ T) (h : autOn L (fsuV T I) ≤ autOn A (fsuV T I)) :
@@ -129,7 +133,7 @@ theorem factSp4Gen_holds : FactSp4Gen := by
         ((π (trv y₁ c) : ↥(autOn L (fsuV T I))) : MulAut ↥(fsuV T I)) := fun p hp => by
     rw [hy₁]
     exact exists_trv_of_r1 hS hK hπ hf hV₁ (hV₁g V₁ hV₁) (hV₃g V₃ hV₃) (hP hp)
-      (SecF.O2.mul_comm_of_commutator_eq_bot hPV₃ hp)
+      (StandardType.SmallExc.E6Node.commute_of_commutator_eq_bot hPV₃ hp)
   obtain ⟨p₀, hp₀, c₀, hc₀, hp₀c⟩ : ∃ p, ∃ hp : p ∈ P, ∃ c : K, c ≠ 0 ∧
       SecA.conjV (fsuV T I) p (r1_le hS hV₁ (hP hp)).1.1.1 =
         ((π (trv y₁ c) : ↥(autOn L (fsuV T I))) : MulAut ↥(fsuV T I)) := by
@@ -249,7 +253,7 @@ theorem factSp4Gen_holds : FactSp4Gen := by
           mul_zero, zero_smul, add_zero, mat_inv_mulVec]
       have h1 := hL₁ _ (KA.mem_N0_of_fix hK4 hfix)
       rw [psiSp_apply, show g * (g⁻¹ * trv a c * g) * g⁻¹ = trv a c by group] at h1
-      exact SecA.autOn_mono le_sup_left h1
+      exact SBc17.autOn_mono_left le_sup_left h1
     ·
       obtain ⟨u, hu⟩ : ∃ u : Fin 2 ⊕ Fin 2 → K, u = mat 2 K g⁻¹ *ᵥ y₂ := ⟨_, rfl⟩
       obtain ⟨u', hu'⟩ : ∃ u' : Fin 2 ⊕ Fin 2 → K, u' = mat 2 K g⁻¹ *ᵥ a := ⟨_, rfl⟩
@@ -288,8 +292,8 @@ theorem factSp4Gen_holds : FactSp4Gen := by
         rw [trv_conj, hδ, trv_smul, ← mul_assoc, ← mul_pow, mul_inv_cancel₀ hr0, one_pow, one_mul]
       have h1 : ((π (g * N₁ * g⁻¹) : ↥(autOn L (fsuV T I))) : MulAut ↥(fsuV T I)) ∈
           autOn (LOf L V₁ ⊔ conjSubgroup P y) (fsuV T I) :=
-        SecA.autOn_mono le_sup_left (hL₁ _ (Subgroup.map_subtype_le _ hN₁mem))
-      have h2 := SecA.autOn_mono (le_sup_right : conjSubgroup P y ≤ LOf L V₁ ⊔ conjSubgroup P y)
+        SBc17.autOn_mono_left le_sup_left (hL₁ _ (Subgroup.map_subtype_le _ hN₁mem))
+      have h2 := SBc17.autOn_mono_left (le_sup_right : conjSubgroup P y ≤ LOf L V₁ ⊔ conjSubgroup P y)
         (hPy ((u (.inr 0) / u' (.inr 0))⁻¹ ^ 2 * c))
       rw [heq, map_mul, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ h1 h2) (Subgroup.inv_mem _ h1)

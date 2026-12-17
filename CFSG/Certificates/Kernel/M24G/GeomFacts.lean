@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.M24G.ReplayFacts
 public import CFSG.Certificates.Kernel.M24G.ImgSound
 public import CFSG.Certificates.Kernel.M24G.ListsSound
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -92,19 +94,6 @@ theorem keyL_lt : ∀ l : List Nat, (∀ m ∈ l, m < 2 ^ 24) → Native.keyL l 
       _ = (m + 1) * 2 ^ (24 * l.length) := by ring
       _ ≤ 2 ^ 24 * 2 ^ (24 * l.length) := Nat.mul_le_mul_right _ hm
 
-theorem mul_add_inj {P m m' K K' : Nat} (hK : K < P) (hK' : K' < P) (e : m * P + K = m' * P + K') :
-    m = m' ∧ K = K' := by
-  have hP : 0 < P := by omega
-  have h1 : (m * P + K) / P = m := by
-    rw [Nat.add_comm, Nat.add_mul_div_right _ _ hP, Nat.div_eq_of_lt hK, Nat.zero_add]
-  have h2 : (m * P + K) % P = K := by rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hK]
-  have h1' : (m' * P + K') / P = m' := by
-    rw [Nat.add_comm, Nat.add_mul_div_right _ _ hP, Nat.div_eq_of_lt hK', Nat.zero_add]
-  have h2' : (m' * P + K') % P = K' := by
-    rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hK']
-  rw [e] at h1 h2
-  exact ⟨h1.symm.trans h1', h2.symm.trans h2'⟩
-
 theorem keyL_inj : ∀ (l l' : List Nat), l.length = l'.length → (∀ m ∈ l, m < 2 ^ 24) →
     (∀ m ∈ l', m < 2 ^ 24) → Native.keyL l = Native.keyL l' → l = l'
   | [], [], _, _, _, _ => rfl
@@ -118,7 +107,7 @@ theorem keyL_inj : ∀ (l l' : List Nat), l.length = l'.length → (∀ m ∈ l,
     have k1 := keyL_lt l h1'
     have k2 := keyL_lt l' h2'
     rw [hl] at k1
-    obtain ⟨rfl, e'⟩ := mul_add_inj k1 k2 e
+    obtain ⟨rfl, e'⟩ := grid_inj k1 k2 e
     rw [keyL_inj l l' hl h1' h2' e']
 
 theorem key3_eq_keyL (a b c : Nat) : Native.key3 (a, b, c) = Native.keyL [a, b, c] := by
@@ -171,9 +160,21 @@ theorem treeOK_of_replay {α : Type} [Inhabited α] [DecidableEq α] {key : α �
   · exact Or.inl rfl
   · right
     obtain ⟨q1, q2, q3⟩ := ht p h1 hp
-    rw [toArray_getElem!_eq_getD par, toArray_getElem!_eq_getD gen, toArray_getElem!_eq_getD L]
+    rw [toArray_get! par, toArray_get! gen, toArray_get! L]
     have d : (default : Nat) = 0 := rfl
     rw [d, q3, hidx p hp]
     exact ⟨⟨q1, q2⟩, rfl⟩
+
+end CFSG.KC.M24G
+
+end
+
+namespace CFSG.KC.M24G
+open CFSG.Quasithin.H13.AS91.M24G
+
+public theorem imgTrio_octsT_lt {g : Array Nat} (hg : ∀ x ∈ g.toList, x < 24) (t : Nat × Nat × Nat) :
+    ∀ x ∈ Native.octsT (Native.imgTrio g t), x < 2 ^ 24 := by
+  intro x hx
+  rcases mem_sort3 hx with rfl | rfl | rfl <;> exact img_lt hg _
 
 end CFSG.KC.M24G

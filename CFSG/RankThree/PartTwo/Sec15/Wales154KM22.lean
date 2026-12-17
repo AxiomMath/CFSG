@@ -4,16 +4,14 @@ public import CFSG.RankThree.PartTwo.Sec15.Wales154KFacts
 import CFSG.GH74.Generic.S45.LSporMathB
 import CFSG.RankThree.PartTwo.Sec16.Item16Res9ProofA10
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Wales154
 
 open Subgroup CFSG.Blueprint CFSG.ComponentClassification
-
-private theorem card_fix_congr {Q R : Type*} [Group Q] [Group R] (e : Q ≃* R) (α : MulAut Q) :
-    Nat.card {q : Q // α q = q} = Nat.card {r : R // MulAut.congr e α r = r} :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv fun q => by simp)
 
 private theorem card_fix_m22
     {Q : Type*} [Group Q] (e : Q ≃* NativeSporadic.M22) {α : MulAut Q} (hα : α * α = 1)
@@ -41,7 +39,7 @@ private theorem card_fix_conj_m22
       simp only [MulAut.conj_apply, MulAut.one_apply] at h1
       calc g * e t = e t * g * (e t)⁻¹ * e t := by rw [h1]
         _ = e t * g := by group
-    rw [Sporadic.Schreier.m22_center_eq_bot', Subgroup.mem_bot, map_eq_one_iff _ e.injective]
+    rw [Quasithin.H13.J4.center_M22, Subgroup.mem_bot, map_eq_one_iff _ e.injective]
       at hZ
     rw [hZ, orderOf_one] at ht
     exact absurd ht (by norm_num)
@@ -58,7 +56,7 @@ theorem ks154M22A7 :
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have hcard : Nat.card Q = 443520 :=
-    (Nat.card_congr e.toEquiv).trans Sporadic.Schreier.m22_card
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M22
   set c : Q →* MulAut Q := MulAut.conj with hc
   have hcZ : ∀ q : Q, c q = 1 → q = 1 := by
     intro q hq
@@ -70,7 +68,7 @@ theorem ks154M22A7 :
       calc g * q = q * g * q⁻¹ * q := by rw [h1]
         _ = q * g := by group
     have hZ := OuterAutomorphisms.center_map_equiv e
-    rw [Sporadic.Schreier.m22_center_eq_bot'] at hZ
+    rw [Quasithin.H13.J4.center_M22] at hZ
     rw [(Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp hZ, Subgroup.mem_bot] at hqZ
     exact hqZ
   have hinv : ∀ t g : Q, orderOf t = 2 → t * g = g * t → orderOf g ∣ 384 := by
@@ -109,7 +107,7 @@ theorem ks154M22A7 :
     have hD : IsPGroup p (zpowers g) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hgp, pow_one])
     have hDS : zpowers g ≤ normalizer (S : Set Q) := zpowers_le.mpr (hKS hgK)
-    have h1 := Sec16.Res9A10.card_modEq_card_inf_centralizer hD hDS
+    have h1 := card_modEq_inf_centralizer hD hDS
     have h2 : S ⊓ centralizer ((zpowers g : Subgroup Q) : Set Q) = ⊥ := by
       by_contra hne
       have hW2 : IsPGroup 2 (S ⊓ centralizer ((zpowers g : Subgroup Q) : Set Q) :

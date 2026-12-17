@@ -36,7 +36,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4SecIdLeaves
 public import CFSG.ClassicalInvolution.Q3.TL4SepSub
 public import CFSG.ClassicalInvolution.Q3.TL4VtxFree
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -49,8 +48,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -125,7 +124,7 @@ section SL3
 open CFSG.GH74.GLS.LU in
 theorem sl3_noC4C2 : NoC4C2 SL(3, 𝔽₃) := by
   intro u z hu4 hu2 hz2 hz1 hcomm
-  have h2 := ModelFacts.TG3.two_ne_zero_three
+  have h2 := two_ne_zero_gf3
   have hw2 : u ^ 2 * u ^ 2 = 1 := by rw [← pow_add]; exact hu4
   have hZZ : (z : Matrix (Fin 3) (Fin 3) 𝔽₃) * z = 1 := by
     rw [← Matrix.SpecialLinearGroup.coe_mul, hz2, Matrix.SpecialLinearGroup.coe_one]
@@ -188,22 +187,6 @@ theorem sl3_noC4C2 : NoC4C2 SL(3, 𝔽₃) := by
     Models.mem_eigSpace_neg_one.mp hv₁, Models.mem_eigSpace_one.mp (hle hv₂),
     Models.mem_eigSpace_one.mp hv₂]
 
-theorem center_sl3_eq_bot : Subgroup.center SL(3, 𝔽₃) = ⊥ := by
-  rw [eq_bot_iff]
-  intro c hc
-  obtain ⟨r, hr, hrc⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
-  rw [Fintype.card_fin] at hr
-  rw [Subgroup.mem_bot]
-  rcases ModelFacts.TG3.eq_zero_or_one_or_neg_one_three r with h | h | h
-  · rw [h] at hr
-    norm_num at hr
-  · apply Subtype.ext
-    rw [← hrc, h, map_one, Matrix.SpecialLinearGroup.coe_one]
-  · exfalso
-    rw [h] at hr
-    have h1 : (2 : 𝔽₃) = 0 := by linear_combination -hr
-    exact ModelFacts.TG3.two_ne_zero_three h1
-
 end SL3
 
 section Cit3
@@ -217,11 +200,11 @@ theorem lieKindZ2NoStar_proved : LieKindZ2NoStar := by
   rcases hc with rfl | rfl
   · have hinj : Function.Injective ψ := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-      exact hker.trans (le_of_eq center_sl3_eq_bot)
+      exact hker.trans (le_of_eq center_sl_three_eq_bot)
     exact sl3_noC4C2.of_bijective ψ ⟨hinj, hψ⟩
   · have hinj : Function.Injective ψ := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-      exact hker.trans (le_of_eq Q3W.center_m11_eq_bot)
+      exact hker.trans (le_of_eq ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot)
     exact NoC4C2.of_bijective (fun _ _ hu4 hu2 hz2 hz1 hc => Q3MT.m11_no_c4_c2 hu4 hu2 hz2 hz1 hc)
       ψ ⟨hinj, hψ⟩
 

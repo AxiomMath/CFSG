@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,8 +11,6 @@ namespace CFSG.GH74.GLS.Stage2.Local.P27
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem conj_cancel_left (c x : G) : c⁻¹ * (c * x * c⁻¹) * c = x := by group
 
 abbrev cj (c : G) (H : Subgroup G) : Subgroup G := H.map (MulAut.conj c).toMonoidHom
 
@@ -64,20 +64,10 @@ theorem card_cj (c : G) (H : Subgroup G) : Nat.card ↥(cj c H) = Nat.card ↥H 
 theorem relIndex_cj (c : G) (H K : Subgroup G) : (cj c H).relIndex (cj c K) = H.relIndex K :=
   Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj c).toMonoidHom) H K (MulAut.conj c).injective
 
-theorem mem_center_map_iff {H : Subgroup G} {y : G} :
-    y ∈ (center ↥H).map H.subtype ↔ y ∈ H ∧ ∀ a ∈ H, a * y = y * a := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, fun a ha => ?_⟩
-    have := congrArg Subtype.val (Subgroup.mem_center_iff.1 hc ⟨a, ha⟩)
-    simpa using this
-  · rintro ⟨hy, h⟩
-    exact ⟨⟨y, hy⟩, Subgroup.mem_center_iff.2 (fun a => Subtype.ext (h a a.2)), rfl⟩
-
 theorem center_map_cj (c : G) (H : Subgroup G) :
     (center ↥(cj c H)).map (cj c H).subtype = cj c ((center ↥H).map H.subtype) := by
   ext y
-  rw [mem_cj, mem_center_map_iff, mem_center_map_iff, mem_cj]
+  rw [mem_cj, LyonsUnitaryFour.mem_map_center_iff, LyonsUnitaryFour.mem_map_center_iff, mem_cj]
   constructor
   · rintro ⟨hy, h⟩
     refine ⟨hy, fun a ha => ?_⟩
@@ -97,14 +87,9 @@ noncomputable def cjEquiv (c : G) (H : Subgroup G) : ↥H ≃* ↥(cj c H) :=
 theorem isCyclic_cj {c : G} {H : Subgroup G} (h : IsCyclic ↥H) : IsCyclic ↥(cj c H) :=
   isCyclic_of_surjective (cjEquiv c H).toMonoidHom (cjEquiv c H).surjective
 
-theorem isDihedralOrder_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {m : ℕ}
-    (h : IVK.IsDihedralOrder Y m) : IVK.IsDihedralOrder Y' m := by
-  obtain ⟨k, hk, hk2, ⟨f⟩⟩ := h
-  exact ⟨k, hk, hk2, ⟨e.symm.trans f⟩⟩
-
 theorem isDihedralTwoGroup_cj {c : G} {H : Subgroup G} {n : ℕ} (h : IVK.IsDihedralTwoGroup ↥H n) :
     IVK.IsDihedralTwoGroup ↥(cj c H) n :=
-  ⟨h.1, isDihedralOrder_of_mulEquiv (cjEquiv c H) h.2⟩
+  ⟨h.1, Stage1.Thm3.Sec7.dihOrder_transport (cjEquiv c H) h.2⟩
 
 theorem isSylowOf_cj [Finite G] {c : G} {P K : Subgroup G} (h : CFSG.ABGLocalTools.IsSylowOf 2 P K) :
     CFSG.ABGLocalTools.IsSylowOf 2 (cj c P) (cj c K) := by

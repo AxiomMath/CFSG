@@ -66,7 +66,7 @@ theorem p21_hypYW (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09
     p21_alpha_t_ne_one h19 h20 htIg (ht ▸ congrArg Subtype.val h1)
   have hx_c : x ∈ centralizer ({t} : Set ↥(Ialpha d)) := by
     rw [hcent]
-    exact mem_sup_right (mem_sup_left (mem_zpowers x))
+    exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers x))
   refine ⟨finrank_Ws h19, rhoI_injective _, p21_secTwoHyp htt ht1 hF hdisj hcent, hF.orderOf_x, ?_,
     (mem_centralizer_singleton_iff.1 hx_c).symm, Or.inr hF.conj,
     hcent.trans (p21_closure_three t u x).symm, ?_⟩

@@ -83,7 +83,7 @@ theorem card_fixV_autSub_le_of_realizes {V L : Subgroup G} (hV : IsElemAbelian 2
       (autSub (barSub ⊥ V hV L) (wTil ⊥ V hV L)) ⊤
       (fixV (autSub (barSub ⊥ V hV L) (wTil ⊥ V hV L)))) :
     Nat.card ↥(fixV (autSub (barSub ⊥ V hV L) (wTil ⊥ V hV L))) ≤ 2 ^ n := by
-  have : CharP K 2 := uc22p22d_charP_two (by omega) hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hK
   let : Fintype K := Fintype.ofFinite K
   have hst : barSub ⊥ V hV L ≤ stabSub (wTil ⊥ V hV L) := by
     intro g hg
@@ -96,7 +96,7 @@ theorem card_fixV_autSub_le_of_realizes {V L : Subgroup G} (hV : IsElemAbelian 2
       Subgroup.range_subtype]
   have hW2 : ∀ w : ↥(wTil ⊥ V hV L), w ^ 2 = 1 :=
     fun w => Subtype.ext (by
-      simpa using s15_Infra_vtil_sq_eq_one ⊥ V hV (w : Vtil ⊥ V hV))
+      simpa using s15_LP_vtil_sq_eq_one ⊥ V hV (w : Vtil ⊥ V hV))
   exact CFSG.Quasithin.ASInputs.C10KH.sl2Cover_card_le (K := K) hW2 le_rfl hcomm hR
     (d := n) fun ρ hρ => by
       have hF : Fintype.card K = 2 ^ n := by rw [Fintype.card_eq_nat_card, hK]
@@ -135,7 +135,7 @@ theorem delta15_lt_of_p18_6_5_of_nat (D : Data G) {V : Subgroup G} {p : ℕ}
       simpa [Subgroup.card_top] using h
     have hW2 : ∀ w : ↥(wTil ⊥ V hV L), w ^ 2 = 1 :=
       fun w => Subtype.ext (by
-        simpa using s15_Infra_vtil_sq_eq_one ⊥ V hV (w : Vtil ⊥ V hV))
+        simpa using s15_LP_vtil_sq_eq_one ⊥ V hV (w : Vtil ⊥ V hV))
     have hZ2 : ∀ z : ↥(fixV (autSub (barSub ⊥ V hV L) (wTil ⊥ V hV L))), z ^ 2 = 1 :=
       fun z => Subtype.ext (by
         have h := hW2 (z : ↥(wTil ⊥ V hV L))

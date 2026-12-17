@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Frattini
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma51Cover
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Pick
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -46,35 +47,11 @@ theorem aux_pPrimeCoreOf_eq_inf_of_covers_le {F K : Subgroup X} (hFK : F ≤ K)
   have h2 : Subgroup.inclusion hFK a ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h1
   exact ⟨Subgroup.inclusion hFK a, h2, rfl⟩
 
-theorem aux_pPrimeCoreOf_eq_inf_of_covers_ge {F K : Subgroup X} (hFK : F ≤ K) :
-    F ⊓ pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 F := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set M : Subgroup ↥F := (F ⊓ pPrimeCoreOf 2 K).subgroupOf F with hM
-  have hMnormal : M.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    rw [hM, Subgroup.mem_subgroupOf] at hn ⊢
-    refine ⟨F.mul_mem (F.mul_mem g.2 hn.1) (F.inv_mem g.2), ?_⟩
-    exact (Subgroup.mem_normalizer_iff.1 (mem_normalizer_pPrimeCoreOf_of_mem (hFK g.2))
-      (n : X)).1 hn.2
-  have hMcard : Nat.Coprime 2 (Nat.card M) := by
-    have h1 : Nat.card M = Nat.card ↥(F ⊓ pPrimeCoreOf 2 K) :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-    have h2 : Nat.card ↥(F ⊓ pPrimeCoreOf 2 K) ∣ Nat.card ↥(pPrimeCoreOf 2 K) :=
-      Subgroup.card_dvd_of_le inf_le_right
-    have h3 : Nat.card ↥(pPrimeCoreOf 2 K) = Nat.card (pPrimeCore 2 ↥K) :=
-      Subgroup.card_map_of_injective K.subtype_injective
-    rw [h1]
-    exact Nat.Coprime.coprime_dvd_right (h3 ▸ h2) pPrimeCore_coprime_card
-  have hMle : M ≤ pPrimeCore 2 ↥F := le_sSup ⟨hMnormal, hMcard⟩
-  intro x hx
-  have hxM : (⟨x, hx.1⟩ : ↥F) ∈ M := hx
-  exact ⟨⟨x, hx.1⟩, hMle hxM, rfl⟩
-
 omit [Finite X] in
 theorem aux_pPrimeCoreOf_eq_inf_of_covers_decomp {F K : Subgroup X} (hFK : F ≤ K) {k : X}
     (hk : k ∈ F ⊔ pPrimeCoreOf 2 K) : ∃ f ∈ F, ∃ o ∈ pPrimeCoreOf 2 K, f * o = k := by
   have hle : F ≤ normalizer (pPrimeCoreOf 2 K : Set X) := fun f hf =>
-    mem_normalizer_pPrimeCoreOf_of_mem (hFK hf)
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hFK hf)
   have hmem : k ∈ ((F ⊔ pPrimeCoreOf 2 K : Subgroup X) : Set X) := hk
   rw [Subgroup.coe_mul_of_left_le_normalizer_right F (pPrimeCoreOf 2 K) hle] at hmem
   exact hmem
@@ -82,20 +59,20 @@ theorem aux_pPrimeCoreOf_eq_inf_of_covers_decomp {F K : Subgroup X} (hFK : F ≤
 theorem pPrimeCoreOf_eq_inf_of_covers {F K : Subgroup X} (hFK : F ≤ K)
     (hcov : F ⊔ pPrimeCoreOf 2 K = K) : pPrimeCoreOf 2 F = F ⊓ pPrimeCoreOf 2 K :=
   le_antisymm (le_inf (Subgroup.map_subtype_le _) (aux_pPrimeCoreOf_eq_inf_of_covers_le hFK hcov))
-    (aux_pPrimeCoreOf_eq_inf_of_covers_ge hFK)
+    (inf_pPrimeCoreOf_le_pPrimeCoreOf hFK)
 
 theorem zStar_le_zStar_of_covers {F K : Subgroup X} (hFK : F ≤ K)
     (hcov : F ⊔ pPrimeCoreOf 2 K = K) : zStar F ≤ zStar K := by
   intro w hw
   obtain ⟨hwF, -, -, hwc⟩ := hw
   have hwK : w ∈ K := hFK hwF
-  refine ⟨hwK, Subgroup.le_normalizer hwK, mem_normalizer_pPrimeCoreOf_of_mem hwK,
+  refine ⟨hwK, Subgroup.le_normalizer hwK, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hwK,
     fun k hk => ?_⟩
   have hk' : k ∈ F ⊔ pPrimeCoreOf 2 K := hcov.ge hk
   obtain ⟨f, hf, o, ho, rfl⟩ := aux_pPrimeCoreOf_eq_inf_of_covers_decomp hFK hk'
   have hOw : ⁅o, w⁆ ∈ pPrimeCoreOf 2 K := by
     have h1 : w * o⁻¹ * w⁻¹ ∈ pPrimeCoreOf 2 K :=
-      (Subgroup.mem_normalizer_iff.1 (mem_normalizer_pPrimeCoreOf_of_mem hwK) _).1
+      (Subgroup.mem_normalizer_iff.1 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hwK) _).1
         ((pPrimeCoreOf 2 K).inv_mem ho)
     have h2 : ⁅o, w⁆ = o * (w * o⁻¹ * w⁻¹) := by
       simp only [commutatorElement_def]
@@ -103,7 +80,7 @@ theorem zStar_le_zStar_of_covers {F K : Subgroup X} (hFK : F ≤ K)
     rw [h2]
     exact (pPrimeCoreOf 2 K).mul_mem ho h1
   have hfN : f ∈ normalizer (pPrimeCoreOf 2 K : Set X) :=
-    mem_normalizer_pPrimeCoreOf_of_mem (hFK hf)
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hFK hf)
   have hFw : ⁅f, w⁆ ∈ pPrimeCoreOf 2 K :=
     (pPrimeCoreOf_eq_inf_of_covers hFK hcov ▸ hwc f hf : ⁅f, w⁆ ∈ F ⊓ pPrimeCoreOf 2 K).2
   have hid : ⁅f * o, w⁆ = f * ⁅o, w⁆ * f⁻¹ * ⁅f, w⁆ := by
@@ -120,7 +97,7 @@ theorem zStar_le_sup_of_covers {F K : Subgroup X} (hFK : F ≤ K)
   obtain ⟨f, hf, o, ho, hfo⟩ := aux_pPrimeCoreOf_eq_inf_of_covers_decomp hFK hw'
   have hfw : f = w * o⁻¹ := eq_mul_inv_iff_mul_eq.2 hfo
   have hfz : f ∈ zStar F := by
-    refine ⟨hf, Subgroup.le_normalizer hf, mem_normalizer_pPrimeCoreOf_of_mem hf,
+    refine ⟨hf, Subgroup.le_normalizer hf, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hf,
       fun x hx => ?_⟩
     rw [pPrimeCoreOf_eq_inf_of_covers hFK hcov]
     refine ⟨F.mul_mem (F.mul_mem (F.mul_mem hx hf) (F.inv_mem hx)) (F.inv_mem hf), ?_⟩
@@ -128,7 +105,7 @@ theorem zStar_le_sup_of_covers {F K : Subgroup X} (hFK : F ≤ K)
     have hxw : ⁅x, w⁆ ∈ pPrimeCoreOf 2 K := hwc x hxK
     have hxo : ⁅x, o⁻¹⁆ ∈ pPrimeCoreOf 2 K := by
       have h1 : x * o⁻¹ * x⁻¹ ∈ pPrimeCoreOf 2 K :=
-        (Subgroup.mem_normalizer_iff.1 (mem_normalizer_pPrimeCoreOf_of_mem hxK) _).1
+        (Subgroup.mem_normalizer_iff.1 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hxK) _).1
           ((pPrimeCoreOf 2 K).inv_mem ho)
       have h2 : ⁅x, o⁻¹⁆ = (x * o⁻¹ * x⁻¹) * o := by
         simp only [commutatorElement_def]
@@ -153,10 +130,10 @@ theorem aux_relIndex_zStar_eq_of_covers_pPrimeCoreOf_le_zStar (K : Subgroup X) :
   have hoK : o ∈ K := by
     obtain ⟨w, -, rfl⟩ := ho
     exact w.2
-  refine ⟨hoK, Subgroup.le_normalizer hoK, mem_normalizer_pPrimeCoreOf_of_mem hoK,
+  refine ⟨hoK, Subgroup.le_normalizer hoK, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hoK,
     fun k hk => ?_⟩
   have h1 : k * o * k⁻¹ ∈ pPrimeCoreOf 2 K :=
-    (Subgroup.mem_normalizer_iff.1 (mem_normalizer_pPrimeCoreOf_of_mem hk) o).1 ho
+    (Subgroup.mem_normalizer_iff.1 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hk) o).1 ho
   rw [commutatorElement_def]
   exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ ho)
 
@@ -178,7 +155,7 @@ theorem relIndex_zStar_eq_of_covers {F K : Subgroup X} (hFK : F ≤ K)
     exact le_inf (inf_le_right.trans hBF) inf_le_left
   have hnorm : ((pPrimeCoreOf 2 K).subgroupOf (zStar K)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hOA).2
-      (fun a ha => mem_normalizer_pPrimeCoreOf_of_mem (hAK ha))
+      (fun a ha => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hAK ha))
   have h1 := Subgroup.relIndex_sup_right ((zStar F).subgroupOf (zStar K))
     ((pPrimeCoreOf 2 K).subgroupOf (zStar K))
   have htop : (zStar F).subgroupOf (zStar K) ⊔ (pPrimeCoreOf 2 K).subgroupOf (zStar K) = ⊤ := by
@@ -188,32 +165,6 @@ theorem relIndex_zStar_eq_of_covers {F K : Subgroup X} (hFK : F ≤ K)
   calc (pPrimeCoreOf 2 K).relIndex (zStar K) = (pPrimeCoreOf 2 K).relIndex (zStar F) := h1
     _ = (pPrimeCoreOf 2 K ⊓ zStar F).relIndex (zStar F) := (Subgroup.inf_relIndex_right _ _).symm
     _ = (pPrimeCoreOf 2 F).relIndex (zStar F) := by rw [hinf]
-
-omit [Finite X] in
-theorem pPrimeCoreOf_le_zStar (K : Subgroup X) : pPrimeCoreOf 2 K ≤ zStar K := by
-  intro o ho
-  have hoK : o ∈ K := by
-    obtain ⟨w, -, rfl⟩ := ho
-    exact w.2
-  refine ⟨hoK, Subgroup.le_normalizer hoK, mem_normalizer_pPrimeCoreOf_of_mem hoK,
-    fun k hk => ?_⟩
-  have h1 : k * o * k⁻¹ ∈ pPrimeCoreOf 2 K :=
-    (Subgroup.mem_normalizer_iff.1 (mem_normalizer_pPrimeCoreOf_of_mem hk) o).1 ho
-  rw [commutatorElement_def]
-  exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ ho)
-
-theorem aux_card_eq_relIndex_of_isSylowTwoIn_odd (K : Subgroup X) :
-    Odd (Nat.card (pPrimeCoreOf 2 K)) := by
-  have h1 : Nat.card (pPrimeCoreOf 2 K) = Nat.card (pPrimeCore 2 ↥K) :=
-    Subgroup.card_map_of_injective K.subtype_injective
-  rw [h1]
-  exact Nat.coprime_two_left.1 pPrimeCore_coprime_card
-
-omit [Finite X] in
-theorem aux_card_eq_relIndex_of_isSylowTwoIn_mul {H A : Subgroup X} (h : H ≤ A) :
-    H.relIndex A * Nat.card H = Nat.card A := by
-  have := Subgroup.relIndex_mul_card H A
-  rwa [inf_eq_left.2 h] at this
 
 theorem aux_card_eq_relIndex_of_isSylowTwoIn_pow_eq {m m' a e : ℕ} (hm : Odd m) (hm' : Odd m')
     (h : m * 2 ^ e = 2 ^ a * m') : a = e := by
@@ -230,10 +181,10 @@ theorem card_eq_relIndex_of_isSylowTwoIn {K Z : Subgroup X} (hZ : IsSylowTwoIn (
     Nat.card Z = (pPrimeCoreOf 2 K).relIndex (zStar K) := by
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hZA, hZp, hZidx⟩ := hZ
-  have hOA : pPrimeCoreOf 2 K ≤ zStar K := pPrimeCoreOf_le_zStar K
-  have hA1 := aux_card_eq_relIndex_of_isSylowTwoIn_mul hOA
-  have hA2 := aux_card_eq_relIndex_of_isSylowTwoIn_mul hZA
-  have hOodd : Odd (Nat.card (pPrimeCoreOf 2 K)) := aux_card_eq_relIndex_of_isSylowTwoIn_odd K
+  have hOA : pPrimeCoreOf 2 K ≤ zStar K := aux_relIndex_zStar_eq_of_covers_pPrimeCoreOf_le_zStar K
+  have hA1 := relIndex_mul_card_of_le hOA
+  have hA2 := relIndex_mul_card_of_le hZA
+  have hOodd : Odd (Nat.card (pPrimeCoreOf 2 K)) := Stage2.Signalizer.L52Two.odd_card_O K
   have hZodd : Odd (Z.relIndex (zStar K)) := Nat.odd_iff.2 (by omega)
   obtain ⟨e, he⟩ := exists_relIndex_zStar_eq_two_pow K
   obtain ⟨a, ha⟩ := hZp.exists_card_eq
@@ -243,27 +194,14 @@ theorem card_eq_relIndex_of_isSylowTwoIn {K Z : Subgroup X} (hZ : IsSylowTwoIn (
     aux_card_eq_relIndex_of_isSylowTwoIn_pow_eq hOodd hZodd (hA1.trans hA2.symm)
   rw [ha, he, hae]
 
-theorem aux_isSylowTwoIn_zStar_of_card_eq_odd (K : Subgroup X) :
-    Odd (Nat.card (pPrimeCoreOf 2 K)) := by
-  have h1 : Nat.card (pPrimeCoreOf 2 K) = Nat.card (pPrimeCore 2 ↥K) :=
-    Subgroup.card_map_of_injective K.subtype_injective
-  rw [h1]
-  exact Nat.coprime_two_left.1 pPrimeCore_coprime_card
-
-omit [Finite X] in
-theorem aux_isSylowTwoIn_zStar_of_card_eq_mul {H A : Subgroup X} (h : H ≤ A) :
-    H.relIndex A * Nat.card H = Nat.card A := by
-  have := Subgroup.relIndex_mul_card H A
-  rwa [inf_eq_left.2 h] at this
-
 theorem isSylowTwoIn_zStar_of_card_eq {K Z : Subgroup X} (hZK : Z ≤ zStar K)
     (hZ : IsPGroup 2 ↥Z) (hcard : Nat.card Z = (pPrimeCoreOf 2 K).relIndex (zStar K)) :
     IsSylowTwoIn (zStar K) Z := by
   refine ⟨hZK, hZ, ?_⟩
-  have hOA : pPrimeCoreOf 2 K ≤ zStar K := pPrimeCoreOf_le_zStar K
-  have hA1 := aux_isSylowTwoIn_zStar_of_card_eq_mul hOA
-  have hA2 := aux_isSylowTwoIn_zStar_of_card_eq_mul hZK
-  have hOodd : Odd (Nat.card (pPrimeCoreOf 2 K)) := aux_isSylowTwoIn_zStar_of_card_eq_odd K
+  have hOA : pPrimeCoreOf 2 K ≤ zStar K := aux_relIndex_zStar_eq_of_covers_pPrimeCoreOf_le_zStar K
+  have hA1 := relIndex_mul_card_of_le hOA
+  have hA2 := relIndex_mul_card_of_le hZK
+  have hOodd : Odd (Nat.card (pPrimeCoreOf 2 K)) := Stage2.Signalizer.L52Two.odd_card_O K
   have hpos : 0 < Nat.card Z := Nat.card_pos
   rw [← hcard] at hA1
   have heq : Z.relIndex (zStar K) = Nat.card (pPrimeCoreOf 2 K) :=

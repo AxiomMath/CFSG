@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalComponentFacts
 public import CFSG.RankThree.PartOne.KC.OrthogonalFactorization
 public import CFSG.RankThree.PartOne.KC.OrthogonalProjectiveCore
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -107,7 +108,7 @@ theorem orthogonal_primary_local_components_and_fixed_residue
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
   have hinj : Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_center_eq_bot hcenterT
+    conj_injective_of_center_bot hcenterT
   obtain ⟨x₀, ⟨hx₀a, hx₀p⟩, huniq, hcent⟩ := hlift p hp (by omega) a ha
   have hxx₀ : x = x₀ := huniq x hxa hxp
   subst hxx₀
@@ -275,3 +276,32 @@ theorem orthogonal_primary_local_components_and_fixed_residue
       exact Subgroup.mem_centralizer_iff.mp (hDS ⟨ρ kΩ, hkD, rfl⟩) s hs
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.RankThree.PartOne.AUTSL.Four
+open CFSG
+open CFSG.RankThree.Classical2
+open Module
+set_option linter.unusedSectionVars false
+
+public theorem projOrth_conj_injective {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V]
+    [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
+    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
+    (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
+    Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) := by
+  have : Finite V := Module.finite_of_finite K
+  have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
+    fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
+  obtain ⟨-, -, -, hsimple, hnonab, -⟩ :=
+    CFSG.RankThree.Classical.orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ hT
+  have hTcenter : Subgroup.center (ProjOrthDerived Q) = ⊥ := by
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (ProjOrthDerived Q)) with
+      h0 | h0
+    · exact h0
+    · exfalso
+      obtain ⟨a, b, hab⟩ := hnonab
+      exact hab (Subgroup.mem_center_iff.mp (h0 ▸ Subgroup.mem_top b) a)
+  exact conj_injective_of_center_bot hTcenter
+
+end CFSG.RankThree.PartOne.AUTSL.Four

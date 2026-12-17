@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Quasithin.Background.F9Section
 public import CFSG.Quasithin.EmptyFaithful.S145Two
 public import CFSG.Quasithin.EmptyFaithful.S146A0
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -22,7 +24,7 @@ theorem Setting146.conjClosure_le_pCoreOf (S : Setting146 G T M) {H : Subgroup G
 
 theorem Setting146.pCoreOf_le_T (S : Setting146 G T M) {H : Subgroup G} (hH : IsHTM T M H) :
     pCoreOf 2 H ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1.1)
+  F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1.1)
 
 omit [Finite G] in
 theorem Z_le_conjClosure_VZ (T M H : Subgroup G) :
@@ -33,12 +35,12 @@ theorem Setting146.conjClosure_le_normalizer_Z (S : Setting146 G T M) {H : Subgr
     (hH : IsHTM T M H) :
     conjClosure (VZ T M) H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
   fun _ hx => Subgroup.centralizer_le_normalizer _
-    (le_centralizer_quasithinOmegaOneCenter T ((S.pCoreOf_le_T hH) (S.conjClosure_le_pCoreOf hH hx)))
+    (H13.A5.T_le_centralizer_omegaOneCenter T ((S.pCoreOf_le_T hH) (S.conjClosure_le_pCoreOf hH hx)))
 
 omit [Finite G] in
 theorem uHi_le_conjClosure {H Hi : Subgroup G} (hHi : Hi ≤ H) :
     uHi T M H Hi ≤ conjClosure (VZ T M) H :=
-  sup_le (S145.commutator_le_of_le_normalizer (hHi.trans (le_normalizer_conjClosure _ _)))
+  sup_le (commutator_le_left_of_le_normalizer (hHi.trans (le_normalizer_conjClosure _ _)))
     (Z_le_conjClosure_VZ T M H)
 
 omit [Finite G] in
@@ -56,7 +58,7 @@ theorem IsDec12.relIndex_uHi_sup (S : Setting146 G T M) {H PQ : Subgroup G} {p :
   have hHU : H ≤ Subgroup.normalizer (conjClosure (VZ T M) H : Set G) :=
     le_normalizer_conjClosure _ _
   have hUN := S.conjClosure_le_normalizer_Z hH
-  have hKU : uK T M H ≤ conjClosure (VZ T M) H := S145.commutator_le_of_le_normalizer hHU
+  have hKU : uK T M H ≤ conjClosure (VZ T M) H := commutator_le_left_of_le_normalizer hHU
   have hZN : quasithinOmegaOneCenter T ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     Subgroup.le_normalizer
   have hKN : uK T M H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) := hKU.trans hUN
@@ -90,7 +92,7 @@ theorem IsDec12.relIndex_uHi_eq_four (S : Setting146 G T M) {H PQ : Subgroup G} 
   have hU₂ : uHi T M H H₂ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure hH₂H
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) H) := S.lemma_14_5_15_two hH
   have hc : ∀ x ∈ uHi T M H H₁, ∀ y ∈ uHi T M H H₂, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm hUab (hU₁ hx) (hU₂ hy)
+    StandardType.a8nr_comm_of_mem hUab (hU₁ hx) (hU₂ hy)
   obtain ⟨hprod, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (uHi T M H H₁)
     (uHi T M H H₂) hc
   rw [hdec.dir_inf] at hprod

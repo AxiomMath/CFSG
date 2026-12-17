@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.GMS.ComponentAction
 public import CFSG.LocalAnalysis.EvenBN.GMS.NormalForms
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGoldschmidt
 public import CFSG.LocalAnalysis.EvenBN.GMS.GoldschmidtLayer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,19 +12,6 @@ namespace CFSG.LocalAnalysis.EvenBN.GMS
 
 open Subgroup CFSG.Open CFSG.ComponentClassification CFSG.ABGLocalTools
 open scoped MatrixGroups
-
-theorem isElementaryAbelian_of_mul_self {G : Type*} [Group G] {E : Subgroup G}
-    (hE : ∀ x ∈ E, x * x = 1) : IsElementaryAbelian 2 E where
-  is_comm := ⟨fun a b => by
-    apply Subtype.ext
-    have ha : (a : G)⁻¹ = a := inv_eq_of_mul_eq_one_right (hE _ a.2)
-    have hb : (b : G)⁻¹ = b := inv_eq_of_mul_eq_one_right (hE _ b.2)
-    have hab : ((a : G) * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (hE _ (mul_mem a.2 b.2))
-    rw [mul_inv_rev, ha, hb] at hab
-    simp only [coe_mul]
-    exact hab.symm⟩
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
-    Subtype.ext (by rw [pow_two]; exact hE _ g.2)
 
 namespace LocalSetting
 
@@ -76,7 +64,7 @@ theorem alternative_two (h : LocalSetting A t U V D n)
     let e1 : (K ⧸ center K) ≃* K :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
     let e2 : K ≃* CFSG.layer H := MulEquiv.subgroupCongr hLK.symm
-    exact CFSG.Goldschmidt.Red2.goldschmidtSimpleType_of_mulEquiv (e1.trans e2).symm hT
+    exact AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv (e1.trans e2).symm hT
   have h16 : 16 ∣ Nat.card (CFSG.layer H) := by
     have h1 : Nat.card V ∣ Nat.card (CFSG.layer H) := card_dvd_of_le hVL
     rw [h.card_V] at h1
@@ -102,7 +90,7 @@ theorem alternative_two (h : LocalSetting A t U V D n)
       intro h1
       exact h.t_ne_one (congrArg Subtype.val h1)
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hot, pow_one])
-    · rw [CFSG.SeitzReduction.RankOne.normalizer_zpowers_eq_centralizer_of_involution hot]
+    · rw [normalizer_zpowers_eq_centralizer hot]
       intro a ha
       rw [mem_centralizer_singleton_iff]
       exact Subtype.ext (mem_centralizer_singleton_iff.mp (h.le_centralizer (mem_subgroupOf.mp ha)))
@@ -137,7 +125,7 @@ theorem alternative_two (h : LocalSetting A t U V D n)
     have hE2' : ∀ y ∈ E.map (CFSG.layer H).subtype, y * y = 1 := by
       rintro _ ⟨x, hx, rfl⟩
       exact congrArg Subtype.val (hE2 x hx)
-    have h1 := h.card_lt_of_le_centralizer hE' (isElementaryAbelian_of_mul_self hE2')
+    have h1 := h.card_lt_of_le_centralizer hE' (RankThree.PartTwo.KFacts.KP4.isElementaryAbelian_of_sq hE2')
     rwa [card_map_of_injective (CFSG.layer H).subtype_injective] at h1
   have hW : ∃ W : Subgroup (CFSG.layer H), (∀ x ∈ W, x * x = 1) ∧
       (2 ^ n) ^ 2 ≤ Nat.card W := by

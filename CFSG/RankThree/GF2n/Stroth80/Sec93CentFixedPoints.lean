@@ -86,7 +86,7 @@ theorem mem_of_mul_self_eq_one_of_fixedPoints {Y : Type} [Group Y] [Finite Y] {�
     refine h.trans (dvd_of_eq (Finset.sum_congr rfl fun y _ => ?_))
     exact (Nat.card_eq_fintype_card (α := {i : α // φ y i = i})).symm
   have ht₀a : fc t₀ = a := by
-    rcases hinv t₀ (elemAbelian_mul_self hT.1 ht₀) ht₀1' with h | h
+    rcases hinv t₀ (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 ht₀) ht₀1' with h | h
     · exact h
     · exfalso
       have hs := hsumT (fc t₀) hc
@@ -102,7 +102,7 @@ theorem mem_of_mul_self_eq_one_of_fixedPoints {Y : Type} [Group Y] [Finite Y] {�
     rcases hinv e he2 he1 with h8 | h0
     · exfalso
       refine heT (mem_of_isConj_of_mem_wc hT ?_ he1 ht₀
-        (hone e t₀ he2 he1 (elemAbelian_mul_self hT.1 ht₀) ht₀1' h8 ht₀a))
+        (hone e t₀ he2 he1 (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 ht₀) ht₀1' h8 ht₀a))
       exact Subgroup.mem_centralizer_iff.2 fun t ht => hE.comm (hTE.le ht) heE
     · exact h0
   have hdivE : Nat.card E ∣ ∑ e : ↥E, fc (e : Y) := by

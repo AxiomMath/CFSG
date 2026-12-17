@@ -13,8 +13,6 @@ public import CFSG.RankThree.Native.LyFaithful
 public import CFSG.RankThree.Native.LyFiveData
 public meta import CFSG.RankThree.Native.LyFiveDataBase
 public import CFSG.RankThree.Native.LyFiveDataBase
-public meta import CFSG.RankThree.Native.LySeedCheckBase
-public import CFSG.RankThree.Native.LySeedCheckBase
 public meta import CFSG.RankThree.Native.LySeedOperatorBase
 public import CFSG.RankThree.Native.LySeedOperatorBase
 public import CFSG.Sporadic.Bridge.LyData
@@ -23,10 +21,7 @@ public import CFSG.Sporadic.Bridge.TableSurj
 public meta import CFSG.Sporadic.Bridge.TableSurj
 public meta import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
-public meta import CFSG.Sporadic.Presentation.Ly
-public meta import Certificates.Certificate3085Base
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

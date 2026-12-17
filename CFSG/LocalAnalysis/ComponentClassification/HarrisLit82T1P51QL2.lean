@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QFAt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -23,48 +25,6 @@ theorem card_two_nsmul_eq_zero_le {k : ℕ} [NeZero k] :
   have h := IsAddCyclic.card_nsmul_eq_zero_le (α := ZMod k) (n := 2) (by norm_num)
   convert h using 3 with j
   rw [two_nsmul]
-
-theorem card_le_four_of_dihedral {k : ℕ} [NeZero k] (P : Subgroup (DihedralGroup k))
-    (hP : ∀ x ∈ P, x * x = 1) : Nat.card P ≤ 4 := by
-  classical
-  set S := Finset.univ.filter fun j : ZMod k => j + j = 0 with hSdef
-  have hS : S.card ≤ 2 := card_two_nsmul_eq_zero_le
-  have hcard : Nat.card P = (Finset.univ.filter fun x => x ∈ P).card := by
-    rw [Nat.card_eq_fintype_card, ← Fintype.card_subtype]
-  have hrot : ∀ j : ZMod k, r j ∈ P → j ∈ S := fun j hj => by
-    have h1 := hP _ hj
-    rw [r_mul_r, ← r_zero] at h1
-    simpa [hSdef] using r.inj h1
-  by_cases hrefl : ∃ i, sr i ∈ P
-  · obtain ⟨i, hi⟩ := hrefl
-    have hsub : (Finset.univ.filter fun x => x ∈ P) ⊆
-        S.image r ∪ S.image fun j => sr (j + i) := by
-      intro x hx
-      rw [Finset.mem_filter] at hx
-      have hx2 := hx.2
-      cases x with
-      | r j => exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨j, hrot j hx2, rfl⟩)
-      | sr j =>
-        refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨j - i, ?_, by rw [sub_add_cancel]⟩)
-        have h1 := hP _ (mul_mem hi hx2)
-        rw [sr_mul_sr, r_mul_r, ← r_zero] at h1
-        simpa [hSdef] using r.inj h1
-    calc Nat.card P = (Finset.univ.filter fun x => x ∈ P).card := hcard
-      _ ≤ (S.image r ∪ S.image fun j => sr (j + i)).card := Finset.card_le_card hsub
-      _ ≤ (S.image r).card + (S.image fun j => sr (j + i)).card := Finset.card_union_le _ _
-      _ ≤ S.card + S.card := add_le_add Finset.card_image_le Finset.card_image_le
-      _ ≤ 4 := by omega
-  · simp only [not_exists] at hrefl
-    have hsub : (Finset.univ.filter fun x => x ∈ P) ⊆ S.image r := by
-      intro x hx
-      rw [Finset.mem_filter] at hx
-      cases x with
-      | r j => exact Finset.mem_image.mpr ⟨j, hrot j hx.2, rfl⟩
-      | sr j => exact absurd hx.2 (hrefl j)
-    calc Nat.card P = (Finset.univ.filter fun x => x ∈ P).card := hcard
-      _ ≤ (S.image r).card := Finset.card_le_card hsub
-      _ ≤ S.card := Finset.card_image_le
-      _ ≤ 4 := by omega
 
 theorem fAt_of_dihedral {X : Type} [Group X] {z : X} {k : ℕ} [NeZero k]
     (φ : centralizer ({z} : Set X) ≃* DihedralGroup k) : FAt X z := by
@@ -98,20 +58,13 @@ theorem fAt_of_dihedral {X : Type} [Group X] {z : X} {k : ℕ} [NeZero k]
     have := card_le_four_of_dihedral P' h2
     omega
 
-theorem map_centralizer_singleton {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (z : X) :
-    (centralizer ({z} : Set X)).map e.toMonoidHom = centralizer ({e z} : Set Y) := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-    MulEquiv.symm_apply_apply, commute_map_iff e.injective]
-
 theorem fAt_psl_two {X : Type} [Group X] {K : Type} [Field K] [Finite K] {p f : ℕ}
     [Fact p.Prime] (hK : Nat.card K = p ^ f) (hp : Odd p) (hf : 0 < f) (h5 : 5 ≤ p ^ f)
     (e : X ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) {z : X} (hz : orderOf z = 2) :
     FAt X z := by
   have ht : orderOf (e z) = 2 := by rw [MulEquiv.orderOf_eq]; exact hz
   have ψ : centralizer ({z} : Set X) ≃* centralizer ({e z} : Set _) :=
-    (e.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton e z))
+    (e.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e z))
   obtain ⟨h1, h3⟩ := Walter.psl2_centralizer_involution K hK hp hf ht
   have hq : Odd (p ^ f) := hp.pow
   rcases Nat.odd_mod_four_iff.mp (Nat.odd_iff.mp hq) with h | h

@@ -15,9 +15,9 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import Certificates.Certificate3084
-public import Certificates.Certificate3139
-public import Certificates.Certificate3168
-public import Certificates.Certificate3169
+import CFSG.Mathlib.Algebra.Field.Defs
+public import Certificates.Data.CFSGNative.J3.Data
+public import Certificates.Data.CFSGNative.J2.Certificate
 
 public section
 
@@ -91,25 +91,6 @@ variable {F : Type} [Field F] [CharP F 2]
 
 local notation "V₄" => Fin 2 ⊕ Fin 2
 
-omit [CharP F 2] in
-theorem sp_mat_pow_three {g : ↥(StatedSp 2 F)} (h : g ^ 3 = 1) :
-    ((g : GL V₄ F) : Matrix V₄ V₄ F) ^ 3 = 1 := by
-  have := congrArg (fun x : ↥(StatedSp 2 F) => ((x : GL V₄ F) : Matrix V₄ V₄ F)) h
-  simpa using this
-
-omit [CharP F 2] in
-theorem sq_ne_one_of_cube {l : F} (hl3 : l ^ 3 = 1) (hl1 : l ≠ 1) : l ^ 2 ≠ 1 := by
-  intro h
-  apply hl1
-  calc l = l * l ^ 2 := by rw [h, mul_one]
-    _ = l ^ 3 := by ring
-    _ = 1 := hl3
-
-omit [CharP F 2] in
-theorem sq_pow_three {l : F} (hl3 : l ^ 3 = 1) : (l ^ 2) ^ 3 = 1 := by
-  calc (l ^ 2) ^ 3 = (l ^ 3) ^ 2 := by ring
-    _ = 1 := by rw [hl3, one_pow]
-
 theorem sp4_four_inner {ω : F} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1)
     {g₁ g₂ : ↥(StatedSp 2 F)} (h1 : g₁ ^ 3 = 1) (h2 : g₂ ^ 3 = 1) (hc : g₁ * g₂ = g₂ * g₁)
     (h11 : g₁ ≠ 1) :
@@ -122,7 +103,7 @@ theorem sp4_four_inner {ω : F} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1)
     simpa using this
   have hM1 : ((g₁ : GL V₄ F) : Matrix V₄ V₄ F) ≠ 1 := fun h => h11 (Subtype.ext (Units.ext h))
   obtain ⟨v, l, m, hv, hMv, hNv, hl3, hm3, hl1⟩ := exists_joint_eigenvector hω hω1
-    (sp_mat_pow_three h1) (sp_mat_pow_three h2) hMN hM1
+    (KFacts.coe_statedSp_pow_three h1) (KFacts.coe_statedSp_pow_three h2) hMN hM1
   have hmul := spRoot_add v
   have hinj : ∀ s t, spRoot v s = spRoot v t → s = t := fun s t h => spRoot_inj hv h
   refine ⟨rootFourOf (spRoot v) ω, (rootFourOf_spec hmul hinj hω hω1).1,
@@ -130,7 +111,7 @@ theorem sp4_four_inner {ω : F} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1)
     rootFourOf_normalized hmul hω (sq_pow_three hl3) (spRoot_conj v g₁ hMv),
     rootFourOf_normalized hmul hω (sq_pow_three hm3) (spRoot_conj v g₂ hNv),
     spRoot v 1, mem_rootFourOf_one ω,
-    rootFourOf_moved hinj (sq_ne_one_of_cube hl3 hl1) (spRoot_conj v g₁ hMv)⟩
+    rootFourOf_moved hinj (sq_ne_one_of hl3 hl1) (spRoot_conj v g₁ hMv)⟩
 
 theorem sp4_four_fixed {σ : F ≃+* F} {ω : F} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1)
     (hσω : σ ω = ω) {g : ↥(StatedSp 2 F)} (h3 : g ^ 3 = 1) (hg1 : g ≠ 1)
@@ -138,7 +119,7 @@ theorem sp4_four_fixed {σ : F ≃+* F} {ω : F} (hω : ω ^ 2 + ω + 1 = 0) (h�
     ∃ W : Subgroup ↥(StatedSp 2 F), IsElemAbelian 2 W ∧ Nat.card W = 4 ∧
       (∀ w ∈ W, fieldSp 2 F σ w = w) ∧ (∀ w ∈ W, g * w * g⁻¹ ∈ W) ∧
       ∃ w ∈ W, g * w * g⁻¹ ≠ w := by
-  have hM := sp_mat_pow_three h3
+  have hM := KFacts.coe_statedSp_pow_three h3
   have hM1 : ((g : GL V₄ F) : Matrix V₄ V₄ F) ≠ 1 := fun h => hg1 (Subtype.ext (Units.ext h))
   have hMσ : ((g : GL V₄ F) : Matrix V₄ V₄ F).map σ = ((g : GL V₄ F) : Matrix V₄ V₄ F) := by
     have := congrArg (fun x : ↥(StatedSp 2 F) => ((x : GL V₄ F) : Matrix V₄ V₄ F)) hfix
@@ -157,7 +138,7 @@ theorem sp4_four_fixed {σ : F ≃+* F} {ω : F} (hω : ω ^ 2 + ω + 1 = 0) (h�
     (rootFourOf_spec hmul hinj hω hω1).2, ?_,
     rootFourOf_normalized hmul hω (sq_pow_three hl3) (spRoot_conj v g hMv),
     spRoot v 1, mem_rootFourOf_one ω,
-    rootFourOf_moved hinj (sq_ne_one_of_cube hl3 hl1) (spRoot_conj v g hMv)⟩
+    rootFourOf_moved hinj (sq_ne_one_of hl3 hl1) (spRoot_conj v g hMv)⟩
   let Fix : Subgroup ↥(StatedSp 2 F) :=
     MonoidHom.eqLocus (fieldSp 2 F σ).toMonoidHom (MonoidHom.id _)
   have hW : rootFourOf (spRoot v) ω ≤ Fix := by

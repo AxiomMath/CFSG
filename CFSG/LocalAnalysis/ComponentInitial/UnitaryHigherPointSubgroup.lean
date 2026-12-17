@@ -11,12 +11,6 @@ open scoped Pointwise
 
 variable {p f : ℕ} {K : Type} [Field K] {n : ℕ}
 
-theorem unitarySU_ext_mulVecLin {g g' : unitarySU p f K n}
-    (hgg : mulVecLin ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      mulVecLin ((g' : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) : g = g' :=
-  Subtype.ext (Units.ext (Matrix.toLin'.injective (by
-    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', hgg])))
-
 @[expose] noncomputable def ptTransvection (h : UnitaryFieldData p f K) {a : Fin n → K}
     (ha : stdHermForm h n a a = 0) (c : h.traceZero) : unitarySU p f K n :=
   Classical.choose (exists_mem_unitarySU_hermTransvection h ha c.2)
@@ -66,12 +60,6 @@ theorem ptTransvectionHom_injective (h : UnitaryFieldData p f K) {a : Fin n → 
   rcases smul_eq_zero.mp hca with h0 | h0
   · exact Multiplicative.toAdd.injective (Subtype.ext (sub_eq_zero.mp h0))
   · exact absurd h0 ha0
-
-theorem norm_mul_mem_traceZero (h : UnitaryFieldData p f K) (μ : K) {c : K}
-    (hc : c ∈ h.traceZero) : h.norm μ * c ∈ h.traceZero := by
-  rw [UnitaryFieldData.mem_traceZero, UnitaryFieldData.trace] at hc ⊢
-  rw [map_mul, (UnitaryFieldData.mem_fixedField h).mp (h.norm_mem_fixedField μ), ← mul_add, hc,
-    mul_zero]
 
 theorem unitary_point_subgroup (h : UnitaryFieldData p f K) {L : Submodule K (Fin n → K)}
     (hL : L ∈ isotropicLines h n) {a : Fin n → K} (haL : a ∈ L) (ha0 : a ≠ 0) :

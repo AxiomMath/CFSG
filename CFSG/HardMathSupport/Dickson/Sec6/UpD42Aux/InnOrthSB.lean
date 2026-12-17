@@ -104,7 +104,7 @@ theorem false_of_specialBlock_isD42_paired
           have h2dvd : 2 ∣ 2 ^ e' := dvd_pow_self 2 (by omega)
           rw [h3] at h2dvd
           norm_num at h2dvd
-      have hmodel := lieModel_centerQuotient_of_equiv_SL_c2 hadm hEcard' eSL
+      have hmodel := lieModel_centerQuotient_of_equiv_SL hadm hEcard' eSL
       exact absurd (classical_type_of_isD42 (t := .PSL) (n := m) (f := e')
         (by decide) hmodel hD).1 (by decide)
 
@@ -238,7 +238,7 @@ theorem false_of_specialBlock_isD42_selfDual
             have h2dvd : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega : f ≠ 0)
             rw [h3] at h2dvd
             norm_num at h2dvd
-        have hmodel := lieModel_centerQuotient_of_equiv_SL_c2 hadm hU.card_fixedField eSL
+        have hmodel := lieModel_centerQuotient_of_equiv_SL hadm hU.card_fixedField eSL
         exact absurd (classical_type_of_isD42 (t := .PSL) (n := 2) (f := f)
           (by decide) hmodel hD).1 (by decide)
     · have hm3 : 3 ≤ m := by omega

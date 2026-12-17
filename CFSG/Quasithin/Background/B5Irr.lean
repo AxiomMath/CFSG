@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B5B42
 public import CFSG.Quasithin.Background.B5Gen
 public import CFSG.Quasithin.Background.B5Bot
 public import CFSG.Quasithin.Background.B6Offenders
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -134,12 +135,12 @@ theorem alpha_branch (hI16 : AsI16Cover) (hnon : AsB51NonsplitOff) (hV : ∀ v :
   have hAMle : A ≤ L ⊔ T := hAT.trans le_sup_right
   by_cases hq1 : qOf (autSec (L ⊔ T) (commV L) C) = ((1 : ℚ) : WithTop ℚ)
   · have hoff := (hq1clause hq1).1
-    have h1 : autSec A (commV L) C ≤ autSec L (commV L) C := hJ ▸ B6.le_ffJ hoff
+    have h1 : autSec A (commV L) C ≤ autSec L (commV L) C := hJ ▸ B19.le_ffJ hoff
     exact le_of_autSec_le hMU hMC hfM hLM hAMle h1
   · by_cases hC0 : C = ⊥
     · subst hC0
       have hoff := isFFStarOffender_autSec_bot hAM hMU hfaithA
-      have h1 : autSec A (commV L) ⊥ ≤ autSec L (commV L) ⊥ := hJ ▸ B6.le_ffJ hoff
+      have h1 : autSec A (commV L) ⊥ ≤ autSec L (commV L) ⊥ := hJ ▸ B19.le_ffJ hoff
       exact le_of_autSec_le hMU hMC hfM hLM hAMle h1
     · have hCne : fixV L ⊓ commV L ≠ ⊥ := hC ▸ hC0
       have hAon := isFFStarOffenderOn_of hA hAT (commV L)
@@ -197,7 +198,7 @@ theorem beta_branch (hI : B51IrrInputs) (hV : ∀ v : V, v ^ 2 = 1) (h : B51Hyp 
   have hLU : L ≤ stabSub (commV L) := hLG.trans hGU
   have hLC : L ≤ stabSub C := hLG.trans hGC
   obtain ⟨hGJ, hLcomm, hstruct, hmodels⟩ := hbeta
-  have hcommle : ⁅L ⊔ T, L ⊔ T⁆ ≤ L ⊔ T := commutator_le_self _
+  have hcommle : ⁅L ⊔ T, L ⊔ T⁆ ≤ L ⊔ T := Subgroup.commutator_le_self _
   have hLeq : L = ⁅L ⊔ T, L ⊔ T⁆ := by
     refine eq_of_autSec_eq hMU hMC hfM le_sup_left hcommle ?_
     rw [autSec_commutator hMU hMC]

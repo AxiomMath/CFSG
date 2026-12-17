@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S6Four
 public import CFSG.LargeExtraspecial.S5Q
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem card_zpowers_eq_two (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) (ht1 
 
 theorem mem_zpowers_iff_of_mem_Lbar (H : Hyp4 S g) {t x : S.O} (ht : t ∈ S.Lbar g) :
     x ∈ zpowers t ↔ x = 1 ∨ x = t :=
-  Setting.mem_zpowers_iff_of_mul_self (mul_self_of_mem_Lbar S H.conj_mem ht)
+  SectionRank.mem_zpowers_iff_eq_or_of_sq (mul_self_of_mem_Lbar S H.conj_mem ht)
 
 theorem Lbar_inf_Nbar_eq {t : S.O} (ht : t ∈ S.Lbar g) (hN : Nbar S g t = zpowers t) :
     S.Lbar g ⊓ Nbar S g t = zpowers t := by
@@ -38,9 +39,6 @@ theorem two_pow_width_sub_one (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t
   rw [C.card_Lbar, Lbar_inf_Nbar_eq ht hN, card_zpowers_eq_two H ht ht1] at h1
   rw [h1, mul_comm]
 
-theorem eq_of_two_pow_eq {a b : ℕ} (h : 2 ^ a = 2 ^ b) : a = b :=
-  Nat.pow_right_injective le_rfl h
-
 section Cases
 
 variable (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : S.O} (ht : t ∈ S.Lbar g)
@@ -51,7 +49,7 @@ theorem width_eq_of_linCase (hL : LinCase S g ht) :
     S.width = finrank (ZMod 2) (Vt S g t) + 1 := by
   have h1 := two_pow_width_sub_one H C ht ht1 hN
   rw [hL.LmodN_eq, card_centreGroup (aV_ne_zero H ht), ← pow_succ'] at h1
-  have h2 := eq_of_two_pow_eq h1
+  have h2 := two_pow_inj h1
   have h3 := hL.two_le_finrank
   have h4 := H.two_lt_width
   omega
@@ -68,7 +66,7 @@ theorem width_eq_finrank_of_omegaCase {hVQ : ¬ V S g t ≤ S.Qa g}
     (hΩ : OmegaCase H C ht ht1 hVQ) : S.width = finrank (ZMod 2) (Vt S g t) := by
   have h1 := two_pow_width_sub_one H C ht ht1 hN
   rw [card_LmodN_of_omegaCase H C ht ht1 hΩ, ← pow_succ'] at h1
-  have h2 := eq_of_two_pow_eq h1
+  have h2 := two_pow_inj h1
   have h3 := four_le_finrank_Vt H C ht ht1 hVQ hNo
   have h4 := H.two_lt_width
   omega

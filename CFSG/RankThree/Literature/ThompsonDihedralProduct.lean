@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.CharacterTheory.Semidihedral.Principal.ThreeCentralizerSymmetricLocal
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -116,7 +117,7 @@ theorem thompson_of_dihedralBasis [Finite G] {X T : Subgroup G} {n : ℕ}
     have hle : (⨆ j, A j) ≤ centralizer ({s} : Set G) := iSup_le fun j a ha =>
       mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (h j)) a ha)
     have : s ∈ T ⊓ centralizer ((⨆ i, A i : Subgroup G) : Set G) :=
-      ⟨hs, mem_centralizer_of_le hle⟩
+      ⟨hs, mem_centralizer_of_le_centralizer_singleton hle⟩
     rw [hB.faithful] at this
     exact this
   have htT : ∀ i, t i ∈ thompsonT T A i := fun i =>
@@ -129,14 +130,14 @@ theorem thompson_of_dihedralBasis [Finite G] {X T : Subgroup G} {n : ℕ}
       refine hfaith s hsT fun j => ?_
       by_cases hj : j = i
       · subst hj
-        exact mem_centralizer_of_conj_eq h
+        exact mem_centralizer_of_forall h
       · exact hsc j hj
     · right
       have hst : s * t i = 1 := by
         refine hfaith _ (T.mul_mem hsT (hB.mem i)) fun j => ?_
         by_cases hj : j = i
         · subst hj
-          refine mem_centralizer_of_conj_eq fun a ha => ?_
+          refine mem_centralizer_of_forall fun a ha => ?_
           calc s * t j * a * (s * t j)⁻¹ = s * (t j * a * (t j)⁻¹) * s⁻¹ := by group
             _ = (s * a * s⁻¹)⁻¹ := by rw [hB.inv j a ha]; group
             _ = a := by rw [h a ha, inv_inv]
@@ -211,7 +212,7 @@ theorem thompson_of_dihedralBasis [Finite G] {X T : Subgroup G} {n : ℕ}
       subst h
       obtain ⟨a, ha, ha1, -⟩ := hgen i
       apply hinvne i a ha ha1
-      exact (conj_eq_of_mem_centralizer (hle hx') ha).symm.trans (hB.inv i a ha)
+      exact (conj_of_centralizes (hle hx') ha).symm.trans (hB.inv i a ha)
   have hTsup : ⨆ i, thompsonT T A i = T := by
     refine Subgroup.eq_of_le_of_card_ge (iSup_le hTle) ?_
     rw [card_iSup_of_iSupIndep _ (fun i j hij x y hx hy => hTcomm' hij x hx y hy) hTind, hTcard]
@@ -272,11 +273,11 @@ theorem thompson_of_dihedralBasis [Finite G] {X T : Subgroup G} {n : ℕ}
         nlinarith
       have hne : thompsonD T A i ⊓ centralizer (A i : Set G) ≠ thompsonD T A i := by
         intro h
-        have htD : t i ∈ thompsonD T A i := mem_sup_right (htT i)
+        have htD : t i ∈ thompsonD T A i := Subgroup.mem_sup_right (htT i)
         rw [← h] at htD
         obtain ⟨a, ha, ha1, -⟩ := hgen i
         apply hinvne i a ha ha1
-        exact (conj_eq_of_mem_centralizer (mem_inf.mp htD).2 ha).symm.trans (hB.inv i a ha)
+        exact (conj_of_centralizes (mem_inf.mp htD).2 ha).symm.trans (hB.inv i a ha)
       have hmul := relIndex_mul_relIndex (A i) (thompsonD T A i ⊓ centralizer (A i : Set G))
         (thompsonD T A i) hCD inf_le_left
       rw [hrel] at hmul
@@ -378,7 +379,7 @@ theorem thompson_lemma_5_34 [Finite G] (hG : Group.IsSolvable G)
     e'.trans (MulEquiv.piCongrRight eD)
   refine ⟨le_sup_right, sup_le_sup_right (iSup_le fun i => hB.le i) T, ⟨e2⟩, ?_⟩
   rintro rfl
-  obtain ⟨s3⟩ := CFSG.Semidihedral.Principal.nonempty_perm_three_mulEquiv_dihedralGroup_three
+  obtain ⟨s3⟩ := Quasithin.E2.nonempty_perm_three_mulEquiv_dihedral
   exact ⟨e2.trans (MulEquiv.piCongrRight fun _ => s3.symm)⟩
 
 end CFSG.RankThree.Literature

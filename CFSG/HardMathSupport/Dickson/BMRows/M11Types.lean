@@ -60,7 +60,7 @@ theorem not_sq_dvd_card_mulAut_goodM12
   have := isSimpleGroup_of_goodM12 h
   have hnc := noncomm_of_goodM12 h
   have hZ : Subgroup.center T = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnc
+    Solomon.Coordinator.b3Lie_center_eq_bot hnc
   have hO : Nat.card (Outer T) ≤ 2 := hOut T inferInstance hnc .M12 h
   have hinj : Function.Injective (MulAut.conj : T →* MulAut T) := by
     rw [injective_iff_map_eq_one]

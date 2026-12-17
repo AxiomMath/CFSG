@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwDecSplit
 public import CFSG.GH74.Generic.S1.RCard
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwDecRho
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -11,7 +12,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KFU CFSG.RankThree.PartOne.KE6 CFSG.RankThree.Classical2
-  CFSG.HardMathSupport.Lang.SeitzPlane CFSG.RankThree.PartOne.KD4T
+  CFSG.HardMathSupport.Lang.SeitzPlane
   CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.RankThree.PartOne.KE (diagGL3 conjDiag3 card_fixSubfield_twisted)
 
@@ -26,10 +27,6 @@ set_option linter.unusedSectionVars false
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem twDec_conj_eq_of_commute {b y : G} (h : Commute b y) : b * y * b⁻¹ = y := by
-  rw [h.eq]
-  group
 
 theorem twDec_prod_conj₀ {l₀ l₁ l₂ r : G} (h1 : Commute l₁ r) (h2 : Commute l₂ r) :
     l₀ * l₁ * l₂ * r * (l₀ * l₁ * l₂)⁻¹ = l₀ * r * l₀⁻¹ := by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecBNPCase
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.Quasithin.Vol2.Ch11SecBL2OOrd
 public import CFSG.Quasithin.Vol2.Ch11SecBL2OPSL
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -21,10 +22,6 @@ theorem L2BadType.isSimpleGroup {k : ℕ} (hk : 2 ≤ k) {Y : Type} [Group Y] (h
     split_ifs at h with hk1
     · omega
     · exact CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp Y 2 2 k h
-
-theorem isSolvable_SL2_three : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) :=
-  CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3) (b := 1)
-    Nat.prime_two Nat.prime_three (by norm_num) (by decide)
 
 theorem false_of_surjective_SL2
     {K Y : Type} [Group K] [Group Y] [Finite Y] [Group.IsPerfect K]

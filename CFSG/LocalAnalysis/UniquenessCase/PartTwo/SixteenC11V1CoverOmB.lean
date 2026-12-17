@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.H13.VolII16SLNat
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,10 +22,6 @@ private theorem s16c11_v1_minusQuadCore_map {m : ℕ} {K : Type} [Field K] (e : 
       e.symm (CFSG.MatrixModel.minusQuadCore m K b c v) := by
   simp only [CFSG.MatrixModel.minusQuadCore, map_add, map_mul, map_pow, map_sum, hb, hc,
     one_mul]
-
-private theorem s16c11_v1_zmod2_eq_zero_or_eq_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 theorem s16c11_v1_statedOmega_minus_ringEquiv {m : ℕ} {K : Type} [Field K] [Finite K] {b c : K}
     (hK : Nat.card K = 2) (hpoly : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -64,14 +61,14 @@ theorem s16c11_v1_statedOmega_minus_ringEquiv {m : ℕ} {K : Type} [Field K] [Fi
       rwa [e.apply_symm_apply, map_zero] at this
     exact h2
   have hc1 : e.symm c = 1 := by
-    rcases s16c11_v1_zmod2_eq_zero_or_eq_one (e.symm c) with h | h
+    rcases zmod2_cases (e.symm c) with h | h
     · exfalso
       have hzero : (0 : ZMod 2) ^ 2 + e.symm b * 0 + e.symm c = 0 := by
         rw [h]; simp
       exact hpoly' 0 hzero
     · exact h
   have hb1 : e.symm b = 1 := by
-    rcases s16c11_v1_zmod2_eq_zero_or_eq_one (e.symm b) with h | h
+    rcases zmod2_cases (e.symm b) with h | h
     · exfalso
       have hzero : (1 : ZMod 2) ^ 2 + e.symm b * 1 + e.symm c = 0 := by
         rw [h, hc1]; decide

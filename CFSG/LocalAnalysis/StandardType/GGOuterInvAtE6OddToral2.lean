@@ -29,7 +29,7 @@ theorem exists_conj_le_of_isPGroup_of_not_dvd_relIndex {G : Type*} [Group G] [Fi
     exact h.symm
   have hrel0 : H.relIndex Y ≠ 0 := fun h => hrel (h ▸ dvd_zero p)
   have hord : (Nat.card Y).factorization p = (Nat.card H).factorization p := by
-    rw [hcard, Nat.factorization_mul Nat.card_pos.ne' hrel0, Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul Nat.card_pos.ne' hrel0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hrel, add_zero]
   obtain ⟨S₁⟩ : Nonempty (Sylow p ↥H) := inferInstance
   let P₀ : Subgroup ↥Y := (S₁ : Subgroup ↥H).map (Subgroup.inclusion hHY)
@@ -93,7 +93,7 @@ theorem exists_conj_le_torusGroup_E6_of_isPGroup {K : Type} [Field K] [Finite K]
   have : Fact p.Prime := ⟨hp⟩
   have : Finite (ModGL Tag.E6 K) := CFSG.LieType.Chevalley.finite_modGL
   have hle : torusGroup Tag.E6 K ≤ adjointGroup Tag.E6 K :=
-    CFSG.RankThree.PartOne.K128.torusGroup_le_adjointGroup'
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
   have hord : (Nat.card (adjointGroup Tag.E6 K)).factorization p =
       (Nat.card (torusGroup Tag.E6 K)).factorization p := by
     rw [factorization_card_adjointGroup_E_of_dvd_sub_one (Or.inl rfl) hp (by omega) hpq

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIFinal2
 public import CFSG.CGT.Timmesfeld75.Fusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,7 +66,7 @@ theorem conj_comm_iff {c e t : G} :
 omit [Finite G] in
 theorem sec4E_subset_normD {e : G} (he : e ∈ sec4E T T₁ T₂) : e ∈ normD T := by
   obtain ⟨n, hn, d, hdD, hdR, rfl⟩ := he
-  exact ⟨conj_mem_classD hdD n, (Subgroup.normalizer (T : Set G)).mul_mem
+  exact ⟨Timmesfeld75.classD_conj_mul hdD n, (Subgroup.normalizer (T : Set G)).mul_mem
     ((Subgroup.normalizer (T : Set G)).mul_mem hn (sec4R_le_normalizer_left hdR))
     ((Subgroup.normalizer (T : Set G)).inv_mem hn)⟩
 
@@ -106,7 +108,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.comm_of_pGroup (h : Sec4Hyp T T₁ 
   obtain ⟨hvN, hvD, hvT⟩ := key hv hve hv'
   have hcomm : (c * u * c⁻¹) * (c * v * c⁻¹) = (c * v * c⁻¹) * (c * u * c⁻¹) :=
     elemAbelian_mul_comm h.isElemAbelian_sec4N huN hvN
-  refine ⟨conj_comm_iff.1 hcomm, fun t ht => ?_⟩
+  refine ⟨CFSG.CGT.T75L.conj_comm_iff.1 hcomm, fun t ht => ?_⟩
   have hct : c * t * c⁻¹ ∈ T := conj_mem_of_mem_normalizer hc ht
   have h1 := h.comm_iff_mem_normIn huN huD huT hct
   have h2 := h.comm_iff_mem_normIn hvN hvD hvT hct
@@ -121,24 +123,6 @@ end Basic
 section Dihedral
 
 variable {u v : G}
-
-theorem dih_left (huu : u * u = 1) (hvv : v * v = 1) : u * (u * v) * u⁻¹ = (u * v)⁻¹ := by
-  have hu : u⁻¹ = u := inv_eq_of_mul_eq_one_right huu
-  have hv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hvv
-  rw [mul_inv_rev, hu, hv]
-  calc u * (u * v) * u = (u * u) * v * u := by group
-    _ = v * u := by rw [huu, one_mul]
-
-theorem dih_right (huu : u * u = 1) (hvv : v * v = 1) : v * (u * v) * v⁻¹ = (u * v)⁻¹ := by
-  have hu : u⁻¹ = u := inv_eq_of_mul_eq_one_right huu
-  have hv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hvv
-  rw [mul_inv_rev, hu, hv]
-  calc v * (u * v) * v = v * u * (v * v) := by group
-    _ = v * u := by rw [hvv, mul_one]
-
-theorem dih_left_pow (huu : u * u = 1) (hvv : v * v = 1) (n : ℕ) :
-    u * (u * v) ^ n * u⁻¹ = ((u * v) ^ n)⁻¹ := by
-  rw [← conj_pow, dih_left huu hvv, inv_pow]
 
 theorem dih_comm_left (huu : u * u = 1) (hvv : v * v = 1) {n : ℕ}
     (hc : (u * v) ^ n * (u * v) ^ n = 1) :
@@ -204,10 +188,10 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.central_involution_centralizes
     refine ⟨(u * v) ^ (k + 1) * t₀ * ((u * v) ^ (k + 1))⁻¹, conj_mem_of_mem_normalizer hδK ht₀,
       fun hh => hne ?_⟩
     rw [hcu] at hh
-    exact conj_comm_iff.1 hh
+    exact CFSG.CGT.T75L.conj_comm_iff.1 hh
   have hV2 : IsPGroup 2 (Subgroup.zpowers u ⊔ Subgroup.zpowers c : Subgroup G) := by
-    refine IsPGroup.to_sup_of_normal_right' (isPGroup_two_zpowers_of_mul_self_eq_one huu)
-      (isPGroup_two_zpowers_of_mul_self_eq_one hrn) ?_
+    refine IsPGroup.to_sup_of_normal_right' (isPGroup_two_zpowers_of_mul_self huu)
+      (isPGroup_two_zpowers_of_mul_self hrn) ?_
     rw [Subgroup.zpowers_le]
     refine Subgroup.centralizer_le_normalizer ((Subgroup.zpowers c : Subgroup G) : Set G) ?_
     rw [Subgroup.mem_centralizer_iff]
@@ -238,7 +222,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.central_involution_centralizes
   have hcut : (c * u) * ((u * v) ^ (k + 1) * t * ((u * v) ^ (k + 1))⁻¹) =
       ((u * v) ^ (k + 1) * t * ((u * v) ^ (k + 1))⁻¹) * (c * u) := by
     rw [hcu]
-    exact conj_comm_iff.2 htv
+    exact CFSG.CGT.T75L.conj_comm_iff.2 htv
   have hut := (hB.2 _ hδt).2 hcut
   have hct := part1 _ hδt hut
   have hcδ : (u * v) ^ (k + 1) * c * ((u * v) ^ (k + 1))⁻¹ = c := by
@@ -253,7 +237,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.central_involution_centralizes
         ((u * v) ^ (k + 1) * c * ((u * v) ^ (k + 1))⁻¹) := by
     rw [hcδ]
     exact hct
-  exact conj_comm_iff.1 hct'
+  exact CFSG.CGT.T75L.conj_comm_iff.1 hct'
 
 end LemmaC
 
@@ -307,7 +291,7 @@ omit [Finite G] in
 theorem exists_noncomm_conj {u δ : G} (hδ : δ ∈ Subgroup.normalizer (T : Set G))
     (hu : ∃ t ∈ T, u * t ≠ t * u) : ∃ t ∈ T, (δ * u * δ⁻¹) * t ≠ t * (δ * u * δ⁻¹) := by
   obtain ⟨t₀, ht₀, hne⟩ := hu
-  exact ⟨δ * t₀ * δ⁻¹, conj_mem_of_mem_normalizer hδ ht₀, fun hh => hne (conj_comm_iff.1 hh)⟩
+  exact ⟨δ * t₀ * δ⁻¹, conj_mem_of_mem_normalizer hδ ht₀, fun hh => hne (CFSG.CGT.T75L.conj_comm_iff.1 hh)⟩
 
 theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.false_of_two_pow_dvd (h : Sec4Hyp T T₁ a T₂)
     (hE : EClosure T T₁ T₂) {x α : G} (hx : x * x = 1) (hα : α * α = 1)
@@ -358,7 +342,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.false_of_two_pow_dvd (h : Sec4Hyp T
       _ = x * ρ := by rw [hkey]
   have hKρ : ρ ∈ Subgroup.normalizer (T : Set G) := Subgroup.pow_mem _ hKr _
   have hV2 : IsPGroup 2 (Subgroup.zpowers x ⊔ Subgroup.zpowers ρ : Subgroup G) := by
-    refine IsPGroup.to_sup_of_normal_right' (isPGroup_two_zpowers_of_mul_self_eq_one hx)
+    refine IsPGroup.to_sup_of_normal_right' (isPGroup_two_zpowers_of_mul_self hx)
       (IsPGroup.of_card_dvd_pow (n := e' + 1) (by
         rw [Nat.card_zpowers]
         exact orderOf_dvd_of_pow_eq_one hρpow)) ?_

@@ -5,6 +5,9 @@ public import CFSG.Monster.GMS.R433Cover.Y432Transport
 public import CFSG.Monster.GMS.Facts.Section4
 public import CFSG.Monster.Schur.CentralEps
 public import CFSG.YGroups.Y433.Bound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.B433Alt.Bound
 
 public section
 
@@ -14,11 +17,6 @@ open CFSG.Monster.GMS
 open CFSG.Blueprint.NativeSporadic (B)
 open CFSG.Certificates.CosetEnumeration (evalWord)
 open CFSG.YGroups (R433 yGen spiderWord)
-
-/-- `R433` is finite.  This is recorded as a global instance here (rather than as a concrete
-instance hypothesis) so that the results below can use it freely. -/
-instance Wiring_finiteR433 : Finite R433 :=
-  CFSG.YGroups.R433.finite_iff.2 CFSG.YGroups.B433_finite_card_le.1
 
 theorem equiv_R433_of_isTwoBabyCentralizer {G : Type} [Group G] {a : G}
     (h : IsTwoBabyCentralizer a) {ρ : R433 →* B} (hρ : Function.Surjective ρ)
@@ -31,11 +29,11 @@ theorem equiv_R433_of_isTwoBabyCentralizer {G : Type} [Group G] {a : G}
       ha2]
   obtain ⟨z, hzK, -, hzall⟩ := CFSG.Monster.Schur.exists_ker_elem φ hk2
   have hzc : ∀ x, x * z = z * x := fun x =>
-    Subgroup.mem_center_iff.mp (CFSG.Monster.Schur.mem_center_of_mem_ker φ hk2 hzK) x
+    Subgroup.mem_center_iff.mp (mem_center_of_mem_ker φ hk2 hzK) x
   have hz2 : z * z = 1 := by
     rw [← sq]; exact CFSG.Monster.Schur.sq_eq_one_of_mem_ker φ hk2 hzK
   have hcardE : Nat.card R433 ≤ Nat.card (Subgroup.centralizer ({a} : Set G)) := by
-    rw [CFSG.Monster.Schur.card_eq_mul_card_ker φ hφ, hk2, mul_comm]
+    rw [card_eq_mul_card_ker φ hφ, hk2, mul_comm]
     exact hcard
   exact nonempty_mulEquiv_of_cover ⟨hzc, hz2, by simpa using hzK, hzall⟩ hφ hρ hYlt hY h1 hperf
     hcardE

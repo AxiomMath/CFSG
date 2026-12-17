@@ -63,7 +63,7 @@ theorem isSimpleGroup_of_hom3 (hp2 : p ≠ 2) {Y : Type} [Group Y] (t : StatedLi
   have he : e ≠ 0 := by
     rintro rfl
     simp at h3
-  have h2 := C25W.two_ne_zero_gf (p := p) e hp2
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   have h4 : Nat.card (GaloisField p e) = 3 := by
     rw [GaloisField.card p e he]
     exact h3
@@ -140,7 +140,7 @@ theorem exists_sl2_equiv_of_isOm5 {K₀ K₀' : Type} [Group K₀] [Group K₀']
     Nonempty (K₀ ≃* SL(2, GaloisField 3 1)) ∧ Nonempty (K₀' ≃* SL(2, GaloisField 3 1)) := by
   obtain ⟨Φ, z', a₀, b₀, hD⟩ := hL
   obtain ⟨fr⟩ := C5O.M.exists_frame hD
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := C5O.M.two_ne_zero_gf 1 (by norm_num)
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := ModelFacts.two_ne_zero_galoisField 1 (by norm_num)
   have key : ∀ (k : Fin 2) (B : Subgroup L.X),
       B = (longRootSp2 (GaloisField 3 1) 2 k).map fr.ψ →
         Nonempty (SL(2, GaloisField 3 1) ≃* B) := by
@@ -191,7 +191,7 @@ theorem diagThree_proved : DiagThree := by
   classical
   intro K₀ K₀' _ _ L₁ L₂ L₃ h₁ h₂ h₃
   obtain ⟨⟨eK⟩, ⟨eK'⟩⟩ := exists_sl2_equiv_of_isOm5 h₁
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := C5O.M.two_ne_zero_gf 1 (by norm_num)
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := ModelFacts.two_ne_zero_galoisField 1 (by norm_num)
   have hchar : ringChar (GaloisField 3 1) = 3 := ringChar.eq (GaloisField 3 1) 3
   have hTC : TwoClasses 3 K₀ := by
     have := twoClasses_of_mulEquiv eK (twoClasses_sl2 h2)

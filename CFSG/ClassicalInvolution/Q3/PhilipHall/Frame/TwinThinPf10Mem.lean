@@ -17,22 +17,6 @@ theorem loc_perm : ∀ τ : Equiv.Perm (Fin 4),
     ((∀ k ∈ kList, ofPerm τ * k * (ofPerm τ)⁻¹ ∈ kStarList) ∧
       (∀ k ∈ kStarList, ofPerm τ * k * (ofPerm τ)⁻¹ ∈ kList)) := by decide +kernel
 
-theorem mem_memBar_true {α : Finset (Fin n)} {hα : α.card = 4} {x : AEQ n} :
-    x ∈ memBar α hα true ↔ ∃ k ∈ kList, x = mkQ n (embed (emb α hα) k) := by
-  constructor
-  · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩
-    exact ⟨k, hk, rfl⟩
-  · rintro ⟨k, hk, rfl⟩
-    exact mkQ_embed_mem_true α hα hk
-
-theorem mem_memBar_false {α : Finset (Fin n)} {hα : α.card = 4} {x : AEQ n} :
-    x ∈ memBar α hα false ↔ ∃ k ∈ kStarList, x = mkQ n (embed (emb α hα) k) := by
-  constructor
-  · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩
-    exact ⟨k, hk, rfl⟩
-  · rintro ⟨k, hk, rfl⟩
-    exact mkQ_embed_mem_false α hα hk
-
 theorem map_conj_eq_of_le (hn : 5 ≤ n) (s : AEQ n) {α β : Finset (Fin n)} {hα : α.card = 4}
     {hβ : β.card = 4} {a b : Bool}
     (h : (memBar α hα a).map (MulAut.conj s).toMonoidHom ≤ memBar β hβ b) :
@@ -55,11 +39,11 @@ theorem conj_memBar_vec_even (hn : 5 ≤ n) (β : Finset (Fin n)) (hβ : β.card
   refine map_conj_eq_of_le hn _ ?_
   rintro _ ⟨x, hx, rfl⟩
   cases c
-  · obtain ⟨k, hk, rfl⟩ := mem_memBar_false.mp hx
+  · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_false.mp hx
     show mkQ n (ofVec u) * _ * (mkQ n (ofVec u))⁻¹ ∈ _
     rw [conj_mkQ_embed_vec]
     exact mkQ_embed_mem_false β hβ (hev.2 k hk)
-  · obtain ⟨k, hk, rfl⟩ := mem_memBar_true.mp hx
+  · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_true.mp hx
     show mkQ n (ofVec u) * _ * (mkQ n (ofVec u))⁻¹ ∈ _
     rw [conj_mkQ_embed_vec]
     exact mkQ_embed_mem_true β hβ (hev.1 k hk)
@@ -71,11 +55,11 @@ theorem conj_memBar_vec_odd (hn : 5 ≤ n) (β : Finset (Fin n)) (hβ : β.card 
   refine map_conj_eq_of_le hn _ ?_
   rintro _ ⟨x, hx, rfl⟩
   cases c
-  · obtain ⟨k, hk, rfl⟩ := mem_memBar_false.mp hx
+  · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_false.mp hx
     show mkQ n (ofVec u) * _ * (mkQ n (ofVec u))⁻¹ ∈ _
     rw [conj_mkQ_embed_vec]
     exact mkQ_embed_mem_true β hβ (hod.2 k hk)
-  · obtain ⟨k, hk, rfl⟩ := mem_memBar_true.mp hx
+  · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_true.mp hx
     show mkQ n (ofVec u) * _ * (mkQ n (ofVec u))⁻¹ ∈ _
     rw [conj_mkQ_embed_vec]
     exact mkQ_embed_mem_false β hβ (hod.1 k hk)
@@ -120,22 +104,22 @@ theorem conj_memBar_perm (hn : 5 ≤ n) (p : Equiv.Perm (Fin n)) (β : Finset (F
   · refine ⟨c, map_conj_eq_of_le hn _ ?_⟩
     rintro _ ⟨x, hx, rfl⟩
     cases c
-    · obtain ⟨k, hk, rfl⟩ := mem_memBar_false.mp hx
+    · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_false.mp hx
       show mkQ n (ofPerm p) * _ * (mkQ n (ofPerm p))⁻¹ ∈ _
       rw [key]
       exact mkQ_embed_mem_false _ _ (h2 k hk)
-    · obtain ⟨k, hk, rfl⟩ := mem_memBar_true.mp hx
+    · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_true.mp hx
       show mkQ n (ofPerm p) * _ * (mkQ n (ofPerm p))⁻¹ ∈ _
       rw [key]
       exact mkQ_embed_mem_true _ _ (h1 k hk)
   · refine ⟨!c, map_conj_eq_of_le hn _ ?_⟩
     rintro _ ⟨x, hx, rfl⟩
     cases c
-    · obtain ⟨k, hk, rfl⟩ := mem_memBar_false.mp hx
+    · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_false.mp hx
       show mkQ n (ofPerm p) * _ * (mkQ n (ofPerm p))⁻¹ ∈ _
       rw [key]
       exact mkQ_embed_mem_true _ _ (h2 k hk)
-    · obtain ⟨k, hk, rfl⟩ := mem_memBar_true.mp hx
+    · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_true.mp hx
       show mkQ n (ofPerm p) * _ * (mkQ n (ofPerm p))⁻¹ ∈ _
       rw [key]
       exact mkQ_embed_mem_false _ _ (h1 k hk)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -8,12 +9,9 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-theorem mem_centralizer_self {Y : Type*} [Group Y] (z : Y) :
-    z ∈ centralizer ({z} : Set Y) := Subgroup.mem_centralizer_singleton_iff.mpr rfl
-
 theorem Sl23PocketIn.top_of_centralizer_equiv {Y A : Type} [Group Y] [Group A] {z : Y}
     (ψ : ↥(centralizer ({z} : Set Y)) ≃* A) (S : Subgroup A) [S.Normal]
-    (hz : ψ ⟨z, mem_centralizer_self z⟩ ∈ S) (hS : IsSL23Mod ↥S) :
+    (hz : ψ ⟨z, self_mem_centralizer z⟩ ∈ S) (hS : IsSL23Mod ↥S) :
     ∃ K : Subgroup Y, Sl23PocketIn (⊤ : Subgroup Y) z K := by
   let ι : A →* Y := (centralizer ({z} : Set Y)).subtype.comp ψ.symm.toMonoidHom
   have hι : Function.Injective ι :=
@@ -22,7 +20,7 @@ theorem Sl23PocketIn.top_of_centralizer_equiv {Y A : Type} [Group Y] [Group A] {
   have hιψ : ∀ c : ↥(centralizer ({z} : Set Y)), ι (ψ c) = (c : Y) := fun c => by
     change ((ψ.symm (ψ c) : ↥(centralizer ({z} : Set Y))) : Y) = c
     rw [MulEquiv.symm_apply_apply]
-  refine ⟨S.map ι, ⟨ψ ⟨z, mem_centralizer_self z⟩, hz, hιψ _⟩, ?_, ?_, ?_⟩
+  refine ⟨S.map ι, ⟨ψ ⟨z, self_mem_centralizer z⟩, hz, hιψ _⟩, ?_, ?_, ?_⟩
   · rintro _ ⟨s, -, rfl⟩
     exact ⟨Subgroup.mem_top _, hιC s⟩
   · have hn : ((S.map ι).subgroupOf (⊤ ⊓ centralizer ({z} : Set Y))).Normal := by
@@ -38,7 +36,7 @@ theorem Sl23PocketIn.top_of_centralizer_equiv {Y A : Type} [Group Y] [Group A] {
 
 theorem isI4PlusIn_top_of_centralizer_equiv {Y A : Type} [Group Y] [Group A] {z : Y}
     (hz2 : orderOf z = 2) (ψ : ↥(centralizer ({z} : Set Y)) ≃* A) (S : Subgroup A) [S.Normal]
-    (hz : ψ ⟨z, mem_centralizer_self z⟩ ∈ S) (hS : IsSL23Mod ↥S) :
+    (hz : ψ ⟨z, self_mem_centralizer z⟩ ∈ S) (hS : IsSL23Mod ↥S) :
     IsI4PlusIn (⊤ : Subgroup Y) z :=
   ⟨hz2, Sl23PocketIn.top_of_centralizer_equiv ψ S hz hS⟩
 

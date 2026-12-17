@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P33d
 public import CFSG.Quasithin.Background.BlueprintB2Thompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,7 +61,7 @@ theorem Env33.exists_g (E : Env33 x y K T V W f z) (hconj : IsConj z f) :
     refine isSylowOf_of_card hV'z ?_
     rw [hV', Subgroup.card_map_of_injective (MulAut.conj h).injective, E.cfg.sylowV.card_eq, hcardCz]
   obtain ⟨k, hk, hkV⟩ := hVsyl.exists_mem_conj hV'syl
-  refine ⟨k⁻¹ * h, Thm1L3.mem_normalizer_of_conj_le (fun v hv => ?_), ?_⟩
+  refine ⟨k⁻¹ * h, mem_normalizer_of_forall_conj_mem (fun v hv => ?_), ?_⟩
   · have h1 : h * v * h⁻¹ ∈ V' := ⟨v, hv, rfl⟩
     have h2 := (hkV _).1 h1
     have : (k⁻¹ * h) * v * (k⁻¹ * h)⁻¹ = k⁻¹ * (h * v * h⁻¹) * k := by group
@@ -108,13 +113,13 @@ theorem Env33.omega1_le_PD (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD 
 theorem Env33.false_f_card4 (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD K f V) = 4) {g : G}
     (hgN : g ∈ normalizer (V : Set G)) (hgf : g * f * g⁻¹ = z) : False := by
   have hg : (secD K f V).map (MulAut.conj g).toMonoidHom ≠ secD K f V := fun h =>
-    E.hzD (by rw [← h]; exact mem_map_conj.2 ⟨f, E.hfD, hgf⟩)
+    E.hzD (by rw [← h]; exact conj_map_mem.2 ⟨f, E.hfD, hgf⟩)
   have hxZ := E.key_d hD4 hgN hg
   obtain ⟨n, hn3, hdih⟩ := E.hdih
   obtain ⟨c, hcP, hcc⟩ := exists_sq_eq_of_dihedral hn3 hdih E.hzP E.hz1
     (fun q hq => (E.cfg.z_mem.2.2 q hq.1).symm)
   have hqΩ : g⁻¹ * c * g ∈ omega1 V := omega1_conj_mem hgN c (E.hP_le_omega1 hcP)
-  obtain ⟨p, hp, d, hd, hqpd⟩ := Thm1P310.exists_mul_of_mem_sup (E.hPcD4 hD4)
+  obtain ⟨p, hp, d, hd, hqpd⟩ := exists_mul_of_mem_sup_of_comm (E.hPcD4 hD4)
     (E.omega1_le_PD hD4 hxZ hqΩ)
   have hdd : d * d = 1 := mul_self_eq_one_of_mem_klein E.hx2 E.hf2' E.cfg.hxf (E.hDeq4 hD4 ▸ hd)
   have hpd : p * d = d * p := E.hPcD4 hD4 p hp d hd
@@ -134,25 +139,14 @@ theorem Env33.false_f_card4 (E : Env33 x y K T V W f z) (hD4 : Nat.card ↥(secD
   rw [E.hPD, Subgroup.mem_bot] at this
   exact E.hf1 this
 
-omit [Finite G] in
-theorem elemAbelian_zpowers {u : G} (hu : u * u = 1) : IsElementaryAbelian 2 ↥(zpowers u) := by
-  refine Back.isElementaryAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
-  · obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 ha
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb
-    exact (Commute.zpow_zpow_self u i j).eq
-  · obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 ha
-    rw [← zpow_add, ← two_mul, zpow_mul]
-    have : u ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hu
-    rw [this, one_zpow]
-
 theorem elemAbelian_sup_of_commute {A B : Subgroup G} (hA : IsElementaryAbelian 2 ↥A)
     (hB : IsElementaryAbelian 2 ↥B) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hi : A ⊓ B = ⊥) :
     IsElementaryAbelian 2 ↥(A ⊔ B) ∧ Nat.card ↥A * Nat.card ↥B ≤ Nat.card ↥(A ⊔ B) := by
   obtain ⟨habA, hsqA⟩ := Back.forall_of_isElementaryAbelian hA
   obtain ⟨habB, hsqB⟩ := Back.forall_of_isElementaryAbelian hB
-  refine ⟨Back.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_), ?_⟩
-  · obtain ⟨a, ha, b, hb, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hcomm hu
-    obtain ⟨a', ha', b', hb', rfl⟩ := Thm1P310.exists_mul_of_mem_sup hcomm hv
+  refine ⟨Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_), ?_⟩
+  · obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hu
+    obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hv
     calc a * b * (a' * b') = a * (b * a') * b' := by group
       _ = a * (a' * b) * b' := by rw [← hcomm a' ha' b hb]
       _ = (a * a') * (b * b') := by group
@@ -160,7 +154,7 @@ theorem elemAbelian_sup_of_commute {A B : Subgroup G} (hA : IsElementaryAbelian 
       _ = a' * (a * b') * b := by group
       _ = a' * (b' * a) * b := by rw [hcomm a ha b' hb']
       _ = a' * b' * (a * b) := by group
-  · obtain ⟨a, ha, b, hb, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hcomm hu
+  · obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hu
     calc a * b * (a * b) = a * (b * a) * b := by group
       _ = a * (a * b) * b := by rw [← hcomm a ha b hb]
       _ = (a * a) * (b * b) := by group
@@ -219,13 +213,13 @@ omit [Finite G] in
 theorem elemAbelian_map_conj {U : Subgroup G} (h : IsElementaryAbelian 2 ↥U) (g : G) :
     IsElementaryAbelian 2 ↥(U.map (MulAut.conj g).toMonoidHom) := by
   obtain ⟨hab, hsq⟩ := Back.forall_of_isElementaryAbelian h
-  refine Back.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
-  · obtain ⟨a, ha, rfl⟩ := mem_map_conj.1 hu
-    obtain ⟨b, hb, rfl⟩ := mem_map_conj.1 hv
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+  · obtain ⟨a, ha, rfl⟩ := conj_map_mem.1 hu
+    obtain ⟨b, hb, rfl⟩ := conj_map_mem.1 hv
     calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
       _ = g * (b * a) * g⁻¹ := by rw [hab a ha b hb]
       _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
-  · obtain ⟨a, ha, rfl⟩ := mem_map_conj.1 hu
+  · obtain ⟨a, ha, rfl⟩ := conj_map_mem.1 hu
     calc g * a * g⁻¹ * (g * a * g⁻¹) = g * (a * a) * g⁻¹ := by group
       _ = 1 := by rw [hsq a ha]; group
 
@@ -245,7 +239,7 @@ theorem Env33.false_f_V_eq_W (E : Env33 x y K T V W f z) (hG : C3Hyp G)
   have hgz : g * z * g⁻¹ = z * f := by
     have hgzZ : g * z * g⁻¹ ∈ zpowers z ⊔ zpowers f := by
       rw [← hZV]; exact (zCenter_conj hgN).1 z hzZ
-    rcases klein_cases E.hz2' E.hf2' hzf_comm hgzZ with h | h | h | h
+    rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hz2' E.hf2' hzf_comm hgzZ with h | h | h | h
     · exfalso
       apply E.hz1
       calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
@@ -281,9 +275,9 @@ theorem Env33.false_f_V_eq_W (E : Env33 x y K T V W f z) (hG : C3Hyp G)
   set D'' := D.map (MulAut.conj (g * g)).toMonoidHom with hD''
   have hcomm' : ∀ e ∈ D', ∀ e' ∈ D'', e * e' = e' * e := by
     intro e he e' he'
-    obtain ⟨d, hd, rfl⟩ := mem_map_conj.1 he
-    obtain ⟨d'', hd'', rfl⟩ := mem_map_conj.1 he'
-    have h := hcommD d hd (g * d'' * g⁻¹) (mem_map_conj.2 ⟨d'', hd'', rfl⟩)
+    obtain ⟨d, hd, rfl⟩ := conj_map_mem.1 he
+    obtain ⟨d'', hd'', rfl⟩ := conj_map_mem.1 he'
+    have h := hcommD d hd (g * d'' * g⁻¹) (conj_map_mem.2 ⟨d'', hd'', rfl⟩)
     calc g * d * g⁻¹ * (g * g * d'' * (g * g)⁻¹) = g * (d * (g * d'' * g⁻¹)) * g⁻¹ := by group
       _ = g * ((g * d'' * g⁻¹) * d) * g⁻¹ := by rw [h]
       _ = g * g * d'' * (g * g)⁻¹ * (g * d * g⁻¹) := by group
@@ -291,10 +285,10 @@ theorem Env33.false_f_V_eq_W (E : Env33 x y K T V W f z) (hG : C3Hyp G)
   have hxne : zpowers x ⊓ zpowers f = ⊥ := by
     refine eq_bot_iff.2 (fun w hw => ?_)
     obtain ⟨h1, h2⟩ := hw
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers E.hx2 h1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self E.hx2 h1 with h | h
     · rw [h]; exact Subgroup.one_mem _
     · exfalso
-      rcases Thm1P310.eq_one_or_eq_of_mem_zpowers E.hf2' h2 with h' | h'
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self E.hf2' h2 with h' | h'
       · exact E.hx1 (h.symm.trans h')
       · exact E.hxf_ne (h.symm.trans h')
   obtain ⟨hE₁ea, hE₁card⟩ := elemAbelian_sup_of_commute (elemAbelian_zpowers E.hx2)
@@ -325,7 +319,7 @@ theorem Env33.false_f_V_eq_W (E : Env33 x y K T V W f z) (hG : C3Hyp G)
     rw [hE₂card] at hE₁₂card
     nlinarith
   set x₃ : G := (g * g) * x * (g * g)⁻¹ with hx₃
-  have hx₃D'' : x₃ ∈ D'' := mem_map_conj.2 ⟨x, E.hxD, rfl⟩
+  have hx₃D'' : x₃ ∈ D'' := conj_map_mem.2 ⟨x, E.hxD, rfl⟩
   have hx₃2 : x₃ * x₃ = 1 := by
     calc x₃ * x₃ = (g * g) * (x * x) * (g * g)⁻¹ := by rw [hx₃]; group
       _ = 1 := by rw [E.hx2]; group
@@ -336,7 +330,7 @@ theorem Env33.false_f_V_eq_W (E : Env33 x y K T V W f z) (hG : C3Hyp G)
       _ = 1 := by rw [h]; group
   have hx₃c : ∀ a ∈ E₁ ⊔ E₂, a * x₃ = x₃ * a := by
     intro a ha
-    obtain ⟨u, hu, v, hv, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hcomm12 ha
+    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm12 ha
     have h1 : u * x₃ = x₃ * u := hcommD'' u (hE₁D hu) x₃ hx₃D''
     have h2 : v * x₃ = x₃ * v := hcomm' v (hE₂D' hv) x₃ hx₃D''
     calc u * v * x₃ = u * (v * x₃) := by group
@@ -347,7 +341,7 @@ theorem Env33.false_f_V_eq_W (E : Env33 x y K T V W f z) (hG : C3Hyp G)
   have hx₃nm : x₃ ∉ E₁ ⊔ E₂ := by
     intro hmem
     have hmemD : x₃ ∈ D ⊔ D' := (sup_le_sup hE₁D hE₂D') hmem
-    obtain ⟨a, ha, b, hb, hab⟩ := Thm1P310.exists_mul_of_mem_sup hcommD hmemD
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcommD hmemD
     have haZ : a ∈ zCenter D := by
       refine ⟨ha, fun d hd => ?_⟩
       have h1 : x₃ * d = d * x₃ := (hcommD'' d hd x₃ hx₃D'').symm
@@ -373,10 +367,10 @@ theorem Env33.false_f_V_eq_W (E : Env33 x y K T V W f z) (hG : C3Hyp G)
           _ = a * b * e := h1
           _ = a * (b * e) := by group
       exact mul_left_cancel h3
-    obtain ⟨b', hb', hb'eq⟩ := mem_map_conj.1 hb
+    obtain ⟨b', hb', hb'eq⟩ := conj_map_mem.1 hb
     have hb'Z : b' ∈ zCenter D := by
       refine ⟨hb', fun d hd => ?_⟩
-      have h1 := hbZ (g * d * g⁻¹) (mem_map_conj.2 ⟨d, hd, rfl⟩)
+      have h1 := hbZ (g * d * g⁻¹) (conj_map_mem.2 ⟨d, hd, rfl⟩)
       rw [← hb'eq] at h1
       calc d * b' = g⁻¹ * (g * d * g⁻¹ * (g * b' * g⁻¹)) * g := by group
         _ = g⁻¹ * (g * b' * g⁻¹ * (g * d * g⁻¹)) * g := by rw [h1]
@@ -400,7 +394,7 @@ theorem Env33.false_f_V_eq_W (E : Env33 x y K T V W f z) (hG : C3Hyp G)
     exact hdx (hxZ.2 d (E.hDV hd))
   have hE₃bot : (E₁ ⊔ E₂) ⊓ zpowers x₃ = ⊥ := by
     refine eq_bot_iff.2 (fun w hw => ?_)
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers hx₃2 hw.2 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx₃2 hw.2 with h | h
     · rw [h]; exact Subgroup.one_mem _
     · exact absurd (h ▸ hw.1) hx₃nm
   obtain ⟨hEea, hEcard⟩ := elemAbelian_sup_of_commute hE₁₂ea (elemAbelian_zpowers hx₃2)

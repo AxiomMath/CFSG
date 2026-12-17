@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 
 public section
 
@@ -12,92 +15,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 open CFSG.ComponentClassification.CatLeaf (lieOrderNumerator lieOrderDivisor)
 
 namespace CatDistinct
-
-private theorem orderG2_two_pow_four {a : ℕ} (ha : 1 ≤ a) :
-    ∃ O, Odd O ∧ O % 4 = 1 ∧ orderG2 (2 ^ a) = 2 ^ (a * 6) * O := by
-  have h6 := four_dvd_pow_two_mul ha (by norm_num : 2 ≤ 6)
-  have h2 := four_dvd_pow_two_mul ha (by norm_num : 2 ≤ 2)
-  have p6 : 1 ≤ (2 ^ a) ^ 6 := Nat.one_le_pow _ _ (by positivity)
-  have p2 : 1 ≤ (2 ^ a) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  have e1 : ((2 ^ a) ^ 6 - 1) % 4 = 3 := by omega
-  have e2 : ((2 ^ a) ^ 2 - 1) % 4 = 3 := by omega
-  have hmod : (((2 ^ a) ^ 6 - 1) * ((2 ^ a) ^ 2 - 1)) % 4 = 1 := by
-    rw [Nat.mul_mod, e1, e2]
-  refine ⟨((2 ^ a) ^ 6 - 1) * ((2 ^ a) ^ 2 - 1),
-    (odd_pow_two_pow_sub_one ha (by norm_num)).mul (odd_pow_two_pow_sub_one ha (by norm_num)),
-    hmod, ?_⟩
-  simp only [orderG2]
-  rw [pow_mul 2 a 6, mul_assoc]
-
-private theorem g2_ne_A2 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
-    orderG2 (2 ^ a) ≠ orderA 2 (2 ^ b) := by
-  intro h
-  obtain ⟨O₁, hO₁, hm₁, e₁⟩ := orderG2_two_pow_four ha
-  have hg := orderA_two_mul_gcd (2 ^ b)
-  rw [← h, e₁] at hg
-  have hodd_g : Odd (Nat.gcd 3 (2 ^ b - 1)) :=
-    Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left _ _)
-  have hP : Odd (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 - 1)) :=
-    (odd_pow_two_pow_sub_one hb (by norm_num)).mul (odd_pow_two_pow_sub_one hb (by norm_num))
-  have hg' : 2 ^ (a * 6) * (O₁ * Nat.gcd 3 (2 ^ b - 1)) =
-      2 ^ (b * 3) * (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 - 1)) := by
-    rw [← mul_assoc, hg, ← pow_mul]
-  obtain ⟨h12, hprod⟩ := two_pow_mul_odd_inj (hO₁.mul hodd_g) hP hg'
-  have hb2 : b = 2 * a := by omega
-  have hQ3 : (2 ^ b) % 3 = 1 := by
-    rw [hb2, pow_mul]
-    norm_num [Nat.pow_mod]
-  have hg3 : Nat.gcd 3 (2 ^ b - 1) = 3 := by
-    apply Nat.gcd_eq_left
-    omega
-  rw [hg3] at hprod
-  have e2 := mod_four_sq hb
-  have e3 := mod_four_cube_sub hb
-  have h4 := congrArg (· % 4) hprod
-  simp only [Nat.mul_mod O₁ 3, Nat.mul_mod (((2 ^ b) ^ 2 - 1)), hm₁, e2, e3] at h4
-  omega
-
-private theorem g2_ne_U3 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
-    orderG2 (2 ^ a) ≠ orderTwistedA 2 (2 ^ b) := by
-  intro h
-  obtain ⟨O₁, hO₁, hm₁, e₁⟩ := orderG2_two_pow_four ha
-  have hg := orderTwistedA_mul_gcd (r := 2) (m := b) (by norm_num) hb
-  rw [← h, e₁, twP_two] at hg
-  have hodd_g : Odd (Nat.gcd (2 + 1) (2 ^ b + 1)) := odd_gcd_twisted hb
-  have hP : Odd (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 + 1)) :=
-    (odd_pow_two_pow_sub_one hb (by norm_num)).mul (odd_pow_two_pow_add_one hb (by norm_num))
-  have hg' : 2 ^ (a * 6) * (O₁ * Nat.gcd (2 + 1) (2 ^ b + 1)) =
-      2 ^ (b * 3) * (((2 ^ b) ^ 2 - 1) * ((2 ^ b) ^ 3 + 1)) := by
-    rw [← mul_assoc, hg, ← pow_mul]
-  obtain ⟨h12, hprod⟩ := two_pow_mul_odd_inj (hO₁.mul hodd_g) hP hg'
-  have hb2 : b = 2 * a := by omega
-  have hQ3 : (2 ^ b) % 3 = 1 := by
-    rw [hb2, pow_mul]
-    norm_num [Nat.pow_mod]
-  have hg3 : Nat.gcd (2 + 1) (2 ^ b + 1) = 1 := by
-    have h3 : ¬ 3 ∣ 2 ^ b + 1 := by omega
-    exact (Nat.prime_three.coprime_iff_not_dvd).2 h3
-  rw [hg3] at hprod
-  have e2 := mod_four_sq hb
-  have e3 := mod_four_cube_add hb
-  have h4 := congrArg (· % 4) hprod
-  simp only [mul_one, Nat.mul_mod (((2 ^ b) ^ 2 - 1)), hm₁, e2, e3] at h4
-  omega
-
-private theorem orderA_two_ge {c : ℕ} (hc : 4 ≤ c) : 20160 ≤ orderA 2 c := by
-  have hg := orderA_two_mul_gcd c
-  have hg3 : Nat.gcd 3 (c - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
-  have h1 : 4 ^ 3 ≤ c ^ 3 := Nat.pow_le_pow_left hc 3
-  have h2 : 4 ^ 2 - 1 ≤ c ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hc 2) 1
-  have h3 : 4 ^ 3 - 1 ≤ c ^ 3 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hc 3) 1
-  have hX : 20160 * 3 ≤ c ^ 3 * ((c ^ 2 - 1) * (c ^ 3 - 1)) := by
-    have := Nat.mul_le_mul h1 (Nat.mul_le_mul h2 h3)
-    norm_num at this ⊢
-    exact this
-  have hmul : c ^ 3 * ((c ^ 2 - 1) * (c ^ 3 - 1)) ≤ orderA 2 c * 3 := by
-    rw [← hg]
-    exact Nat.mul_le_mul_left _ hg3
-  omega
 
 private theorem orderTwistedA_two_ge {c : ℕ} (hc : 5 ≤ c) : 126000 ≤ orderTwistedA 2 c := by
   have hg : orderTwistedA 2 c * Nat.gcd (2 + 1) (c + 1) =
@@ -218,7 +135,7 @@ theorem field_u33_exc (hc : Ctx) (S : Type) [Group S] [Finite S] (h1 : catalogIs
         rw [TauCeti.PrimePower.card_def]
         omega
       have hcard' : Nat.card S = orderA 2 q'.card := hc.bridge ⟨.A 2 q', hv'⟩ S ⟨f⟩
-      have hge := orderA_two_ge h4
+      have hge := orderA_two_ge_20160 h4
       omega
     | twistedA r q' =>
       rcases r with _ | _ | _ | r <;> simp [excIndex] at hi

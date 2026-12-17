@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Balance.StrongLocalBalance
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceLinearDiag
 public import CFSG.ClassicalInvolution.ModelFacts.LinearAutMain
 public import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -59,7 +60,7 @@ theorem act_diagonal_of_mem_involutionOddCore (hn : 3 ≤ n) (h2 : (2 : k) ≠ 0
     ∃ u : Fin n → kˣ, (∀ i j, σ i = σ j → u i = u j) ∧
       ∀ y, d * Ψ y * d⁻¹ = Ψ (slConjugation n k (diagGL u) y) := by
   have hsub : CFSG.Open.IsSubnormal Ψ.range ⊤ :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   have hdc : ∀ b, 2 ≤ (coordSet σ b).card → ∀ s ∈ coordBlockSL k (coordSet σ b),
       d * Ψ s = Ψ s * d := by
     intro b hb s hs
@@ -146,12 +147,6 @@ variable {X : Type} [Group X]
 theorem signOf_eq_signUnit (b : Bool) :
     (CFSG.ClassicalInvolution.Models.signOf k b : k) = ((signUnit k b : kˣ) : k) := by
   cases b <;> simp [CFSG.ClassicalInvolution.Models.signOf, signUnit]
-
-theorem slConjugation_toGL (x z : SL(n, k)) :
-    slConjugation n k (Matrix.SpecialLinearGroup.toGL x) z = x * z * x⁻¹ := by
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation, map_mul,
-    map_mul, map_inv]
 
 theorem chart_of_lift {P x : SL(n, k)} {σ : Fin n → Bool} {s : k} (hs : s ≠ 0)
     (hx : (x : Matrix (Fin n) (Fin n) k) * (P : Matrix (Fin n) (Fin n) k) =
@@ -542,10 +537,6 @@ theorem coe_mul_self_eq_one {k : Type} [Field k] {n : ℕ} {x : SL(n, k)} (h : x
   have := congrArg (fun z : SL(n, k) => (z : Matrix (Fin n) (Fin n) k)) h
   simpa only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] using this
 
-theorem conj_eq_of_mem_center {K : Type} [Group K] {x : K} (hx : x ∈ Subgroup.center K) (y : K) :
-    x * y * x⁻¹ = y := by
-  rw [(Subgroup.mem_center_iff.mp hx y).symm, mul_inv_cancel_right]
-
 open CFSG.ClassicalInvolution.ModelFacts (mul_self_eq_one_of_mem_center_longRootSet)
 open CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank
 
@@ -580,7 +571,7 @@ theorem strongLocalTwoBalanceFrameAt_PSL : StrongLocalTwoBalanceFrameAt .PSL := 
     have h1 : f * ψ y * f⁻¹ = ψ y := by
       rw [hxa y]
       congr 1
-      exact conj_eq_of_mem_center hcen y
+      exact central_conj_eq hcen y
     exact mul_inv_eq_iff_eq_mul.mp h1
 
 end FramePSL

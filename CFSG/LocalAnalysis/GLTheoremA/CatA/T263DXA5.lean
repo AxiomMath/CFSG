@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXNorm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXQuasi
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263GRed
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -95,7 +97,7 @@ theorem exists_norm_isComponentOf {p : ℕ} (hp : p.Prime) {X J : Subgroup Ω} {
   have hker : N.rangeRestrict.ker ≤ Subgroup.center J := fun j hj => by
     rw [MonoidHom.ker_rangeRestrict] at hj
     exact Subgroup.mem_center_iff.mpr (hN4 j hj)
-  obtain ⟨-, hquasi, ⟨hiso⟩⟩ := central_cover (native_of_open_dx hJ.2.2) N.rangeRestrict
+  obtain ⟨-, hquasi, ⟨hiso⟩⟩ := central_cover (SeitzReduction.isQuasisimple_native_of_open hJ.2.2) N.rangeRestrict
     N.rangeRestrict_surjective hker
   have hΔY : N.range ≤ Y := by
     rintro _ ⟨j, rfl⟩
@@ -110,13 +112,13 @@ theorem exists_norm_isComponentOf {p : ℕ} (hp : p.Prime) {X J : Subgroup Ω} {
     have hge' : g * e = e * g := Subgroup.mem_centralizer_singleton_iff.mp hge
     have hg := Subgroup.mem_normalizer_iff.mp (hYN hgY) j
     exact ⟨⟨g * j * g⁻¹, hg.mp j.2⟩, (hN3 g hge' j _ rfl).symm⟩
-  refine ⟨N.range, ⟨le_inf (hΔY.trans hYX) hΔC, ?_, open_of_native_dx hquasi⟩, ⟨hiso⟩⟩
+  refine ⟨N.range, ⟨le_inf (hΔY.trans hYX) hΔC, ?_, open_of_native hquasi⟩, ⟨hiso⟩⟩
   exact IsSubnormal.step hΔle hnorm (hYsub.inf _)
 
 private theorem card_mulAut_of_card_sixty {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q]
     (h60 : Nat.card Q = 60) : Nat.card (MulAut Q) = 120 := by
   obtain ⟨e⟩ :=
-    CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h60
+    QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h60
   have hbij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 le_rfl
     (by norm_num)
   rw [Nat.card_congr (MulAut.congr e).toEquiv, ← Nat.card_congr (Equiv.ofBijective _ hbij),
@@ -190,8 +192,8 @@ private theorem exists_layer_of_extend {S B D J : Subgroup Ω} (hBel : IsElemAbe
     rcases hcase with h27 | hBJ
     · exact ⟨D, h27, le_rfl, le_inf hDB hDJ⟩
     · have hcard := card_le_three_mul_of_a5 hJ.2.2 h60 hBel hBJ
-      obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three
-        (isElemAbelian_mono hBel (inf_le_left : B ⊓ Subgroup.centralizer (J : Set Ω) ≤ B))
+      obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three
+        (MovingAround.l1110_isElemAbelian_of_le hBel (inf_le_left : B ⊓ Subgroup.centralizer (J : Set Ω) ≤ B))
       have h3k : 3 ≤ k := by
         have h1 : 3 ^ 3 ≤ 3 ^ k := by
           rw [← hk]
@@ -202,7 +204,7 @@ private theorem exists_layer_of_extend {S B D J : Subgroup Ω} (hBel : IsElemAbe
       exact ⟨E, h1, h2, h3⟩
   have hEB : E ≤ B := hEBJ.trans inf_le_left
   have hEJ : E ≤ Subgroup.centralizer (J : Set Ω) := hEBJ.trans inf_le_right
-  refine ⟨E, hEB, isElemAbelian_mono hBel hEB, hE27, ?_⟩
+  refine ⟨E, hEB, MovingAround.l1110_isElemAbelian_of_le hBel hEB, hE27, ?_⟩
   have hJE : J ≤ Subgroup.centralizer (E : Set Ω) := Subgroup.le_centralizer_iff.1 hEJ
   have hCED : Subgroup.centralizer (E : Set Ω) ≤ Subgroup.centralizer (D : Set Ω) :=
     Subgroup.centralizer_le hDE
@@ -221,7 +223,7 @@ private theorem exists_larger_of_a5 {S B D J : Subgroup Ω} (hSn : S.Normal)
       IsComponentOf J' (S ⊓ Subgroup.centralizer (D' : Set Ω)) ∧
       Nat.card (↥J' ⧸ Subgroup.center ↥J') = 60 := by
   have hepow : e ^ 3 = 1 := hBel.2 e heB
-  have heC : ∀ d ∈ D, d * e = e * d := fun d hd => isElemAbelian_commute hBel (hDB hd) heB
+  have heC : ∀ d ∈ D, d * e = e * d := fun d hd => RankThreeUC.S15.tiPair_comm hBel (hDB hd) heB
   have heCD : e ∈ Subgroup.centralizer (D : Set Ω) := Subgroup.mem_centralizer_iff.2 heC
   have heX : e ∈ Subgroup.normalizer
       ((S ⊓ Subgroup.centralizer (D : Set Ω) : Subgroup Ω) : Set Ω) := by
@@ -267,8 +269,8 @@ private theorem exists_larger_of_a5 {S B D J : Subgroup Ω} (hSn : S.Normal)
       _ ≤ Nat.card (D : Set Ω) * Nat.card (Subgroup.zpowers e : Set Ω) := Set.natCard_mul_le
       _ ≤ Nat.card ↥D * 3 := Nat.mul_le_mul_left _ hz
   have hdvd : Nat.card ↥(D ⊔ Subgroup.zpowers e) ∣ 3 ^ 3 := by
-    obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three
-      (isElemAbelian_mono hBel hD'B)
+    obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three
+      (MovingAround.l1110_isElemAbelian_of_le hBel hD'B)
     have hD9 : Nat.card ↥D ≤ 9 := by
       obtain ⟨m, hm, hmD⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hD
       have hm2 : m ≤ 2 := by
@@ -314,7 +316,7 @@ theorem exists_layer_of_a5 {S B D J : Subgroup Ω} (hSn : S.Normal) (hBel : IsEl
     · exact exists_layer_of_extend hBel hB hDB hD hJ h60 (Or.inr hBJ)
     by_cases h27 : Nat.card ↥D = 3 ^ 3
     · exact exists_layer_of_extend hBel hB hDB hD hJ h60 (Or.inl h27)
-    obtain ⟨e, heB, heJ⟩ := IsConcreteLE.not_le_iff_exists.1 hBJ
+    obtain ⟨e, heB, heJ⟩ := not_le_iff_exists_mem_notMem.1 hBJ
     obtain ⟨D', J', hD'B, hlt, hD'dvd, hJ', h60'⟩ :=
       exists_larger_of_a5 hSn hBel hDB hD h27 hJ h60 heB heJ
     refine ih D' J' ?_ hD'B hD'dvd hJ' h60'

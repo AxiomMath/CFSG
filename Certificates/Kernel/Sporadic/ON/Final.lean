@@ -59,3 +59,14 @@ theorem perm_facts' : ∀ x < 245520, ∀ j < 7, TT j x < 245520 ∧ UU j x < 24
 end CertificateChecks.KernelSpor.ON
 
 end
+
+namespace CertificateChecks.KernelSpor.ONVec
+open CFSG.KS
+open CFSG.KS.ON
+open CertificateChecks.KernelSpor
+set_option maxRecDepth 400000
+
+public theorem canon_key : ∀ h < 245520, canon (key ONV.K h) = true := fun h hh =>
+  (mvAt_spec (ON.pt_of ON.mvAll (fun _ => rfl) h hh)).1
+
+end CertificateChecks.KernelSpor.ONVec

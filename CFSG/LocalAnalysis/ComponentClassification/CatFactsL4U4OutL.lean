@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.ScalarSemilinearNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -61,13 +62,6 @@ theorem commutator_mem_range_conj_of_mulEquiv {X Y : Type*} [Group X] [Group Y] 
   rw [MulAut.conj_apply]
   apply e.injective
   rw [← h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-theorem range_conj_normal (G : Type*) [Group G] :
-    ((MulAut.conj : G →* MulAut G).range).Normal where
-  conj_mem := by
-    rintro _ ⟨g, rfl⟩ α
-    refine ⟨α g, MulEquiv.ext fun x => ?_⟩
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem exists_pow_four_eq_of_pow_odd_eq_one {G : Type*} [Monoid G] {m : ℕ} (hm : Odd m)
     {z : G} (hz : z ^ m = 1) : ∃ e : G, z = e ^ 4 := by
@@ -167,7 +161,7 @@ theorem out_comm_projectiveSL_four [Fintype K] (hK : Fintype.card K % 4 = 3)
     intro C hC
     obtain ⟨e, he⟩ := exists_pow_four_eq_of_pow_odd_eq_one hodd hC
     exact conjAut_mem_range_of_det C e he
-  have hNn : N.Normal := range_conj_normal _
+  have hNn : N.Normal := normal_range_conj _
   have hNsymm : ∀ x y : MulAut (projectiveSL 4 K), ⁅x, y⁆ ∈ N → ⁅y, x⁆ ∈ N := fun x y h => by
     have := inv_mem h
     rwa [commutatorElement_inv] at this

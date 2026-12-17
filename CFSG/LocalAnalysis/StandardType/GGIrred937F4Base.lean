@@ -155,7 +155,7 @@ theorem f4ThreeKernelDichotomy_holds :
       exact hz _
     have := (hker _).2 h0
     change rootChar a (Pi.single i 1) = 1 at this
-    rwa [CFSG.LieType.Chevalley.rootChar_single] at this
+    rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at this
   · exact Or.inr f4_kernelSizes_C3.1
   · exact Or.inl f4_kernelSizes_A2A2t.1
   · exact Or.inr f4_kernelSizes_B3.1
@@ -304,16 +304,6 @@ theorem exists_lang_w0_F4_three
 end B0
 
 section Assembly
-
-private theorem isCyclic_false_of_elemAbelian_nine {H : Type} [Group H] {P : Subgroup H}
-    (hP : IsElemAbelian 3 P) (h9 : Nat.card P = 9) : ¬ IsCyclic P := by
-  intro hc
-  have : Finite P := Nat.finite_of_card_ne_zero (by rw [h9]; norm_num)
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := P)
-  have h3 : g ^ 3 = 1 := Subtype.ext (by simpa using hP.2 g g.2)
-  have := orderOf_dvd_of_pow_eq_one h3
-  rw [hg, h9] at this
-  norm_num at this
 
 theorem not_fixCompCyclic_of_a2a2
     (hB : F4ThreeA2A2TwoComponents)

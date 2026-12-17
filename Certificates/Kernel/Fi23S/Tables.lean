@@ -157,7 +157,7 @@ theorem lf13_cases {k j : Nat} (h : lf13 k j = true) :
   split_ifs at h with h3
   · refine Or.inr (Or.inr (Or.inl ⟨h2, _, Nat.blt_eq.mp h3, fun b hb => ?_⟩))
     have := fixB_spec h b hb
-    simp only [strictN_eq] at this
+    simp only [CFSG.KS.QMdlK.strictN_q] at this
     exact this
   · rw [strictB_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
     have ht : Nat.land (code k j - 2) 3 < 4 := lt_of_le_of_lt Nat.and_le_right (by norm_num)

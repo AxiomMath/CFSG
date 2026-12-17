@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.SporSch.MathieuOCSound
 public import CFSG.Certificates.Kernel.Spor.BindList
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Certificates.Kernel.SporSch.ChainKRepsL
 
 public section
 
@@ -91,7 +93,7 @@ theorem img_word {wd : List Int} {P : Nat} (hw : abOK wd = true)
     (h : Nat.beq (abWordK 11 4 (mask 4) (pidn 11 4) (M11Q.S 0) (M11Q.SI 0) (M11Q.S 1) (M11Q.SI 1)
       wd) P = true) :
     imageList (evalCodes [m11gA, m11gB] wd) = (unpack 11 4 P).toList := by
-  rw [abWordK_rep szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
+  rw [SporSch.MOC.abWordK_rep' szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
 
 theorem imgOne : imageList (1 : Equiv.Perm (Fin 11)) = (unpack 11 4 One).toList := by
   decide
@@ -133,7 +135,7 @@ theorem cover : repsOK 11 (pairTables m11gA m11gB) (pairTables m11gA⁻¹ m11gB�
       repSizes 11 (pairTables m11gA m11gB) (pairTables m11gA⁻¹ m11gB⁻¹)
         (m11InvReps.map toTable) 400 = [165] ∧
       (m11InvReps.map toTable).all (ordTest 11 2) = true := by
-  obtain ⟨h1, h2, h3⟩ := chainK_reps tA_eq tB_eq szOK' clsOK' disjOK hR (by norm_num)
+  obtain ⟨h1, h2, h3⟩ := SporSch.MOC.chainK_reps' tA_eq tB_eq szOK' clsOK' disjOK hR (by norm_num)
     (X := cosetOrderTables m11Certificate 1 2) (by rw [cosetX]; decide) neOK (by norm_num)
   exact ⟨h1, h2.trans (by decide), h3⟩
 
@@ -149,16 +151,16 @@ theorem cent1 : m11CentQ1.check = true ∧ m11CentQ1.orderCertificate = 48 ∧
   have hj4 : j < 4 := by simpa [m11CentWords1] using hj
   have himg := chainC1.2.2.2.1 j hj
   rw [List.getD_eq_getElem _ _ hj] at himg
-  exact commT_of_commK himg imgRep (allN_spec commC1 j hj4)
+  exact SporSch.MOC.commT_of_commK' himg imgRep (allN_spec commC1 j hj4)
 
 theorem aut : ordTest 11 2 (toTable m11gA) = true ∧ ordTest 11 4 (toTable m11gB) = true ∧
       wordsTest 11 2 4 m11AutWords (toTable m11gA) (toTable m11gB) = true ∧
       repsTotal 11 (pairTables m11gA m11gB) (pairTables m11gA⁻¹ m11gB⁻¹)
         (m11InvReps.map toTable) (orderTables m11Certificate 4) 400
         (wordsTest 11 2 4 m11AutWords) = 7920 := by
-  refine ⟨ordTest_of_ordIs szOK' imgA cA (by norm_num) ordA,
-    ordTest_of_ordIs szOK' imgB cB (by norm_num) ordB,
-    wordsTest_of_wordOrdK szOK' imgA imgB wordsAB, ?_⟩
+  refine ⟨SporSch.MOC.ordTest_of_ordIs' szOK' imgA cA (by norm_num) ordA,
+    SporSch.MOC.ordTest_of_ordIs' szOK' imgB cB (by norm_num) ordB,
+    SporSch.MOC.wordsTest_of_wordOrdK' szOK' imgA imgB wordsAB, ?_⟩
   have h := chainK_repsTotal (mx := 2) (my := 4) (by decide) (by decide) chainQ tA_eq tB_eq
     (by norm_num) clsOK' hR (by norm_num) (by norm_num) (CW := [M11Y.CS])
     ⟨rfl, fun j hj => by

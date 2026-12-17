@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SecNatRealizes
 public import CFSG.Quasithin.Background.FFC7A
 public import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Setup
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -30,7 +33,7 @@ theorem k146FFL2_holds :
     (CFSG.RankThree.FFModules.autRep_injective (E := W)).comp Y.subtype_injective
   let L' : Subgroup Y := L.subgroupOf Y
   have hLmap : L'.map Y.subtype = L := Subgroup.map_subgroupOf_eq_of_le hcomp.1
-  have hcomp' : IsComponentOf L' ⊤ := CFSG.Quasithin.RonanF615.isComponentOf_subgroupOf hcomp
+  have hcomp' : IsComponentOf L' ⊤ := ASVolI.burnside_isComponentOf_subgroupOf hcomp
   have hL2' : UC22.IsL2 ↥L' n :=
     CFSG.Blueprint.LieModel.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hcomp.1).symm hL2
   have hsimple' : IsSimpleGroup ↥L' :=
@@ -71,8 +74,8 @@ theorem k146FFL2_holds :
     have hsimple : IsSimpleGroup ↥L :=
       CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL2
     have hperf : Group.IsPerfect ↥L :=
-      CFSG.Quasithin.F6.isPerfect_of_isSimpleGroup
-        (CFSG.ComponentClassification.HarrisLit.L415.simple_nonabelian_of_lieModel hL2).2
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup
+        (ComponentClassification.GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hL2).2
     have hVne : CFSG.Quasithin.commV L ≠ ⊥ := by
       intro hbot
       have hLbot : L = ⊥ := by

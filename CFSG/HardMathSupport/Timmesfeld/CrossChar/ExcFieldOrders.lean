@@ -34,7 +34,7 @@ theorem not_coprime_card_adjointE8 (k : Type) [Field k] [Finite k] {p : ℕ} (hp
     ¬ Nat.Coprime p (Nat.card (adjointGroup Tag.E8 k)) := by
   obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card k : ℕ) : ZMod p) = e := ⟨_, rfl⟩
   rw [he] at hcnt
-  rcases degCount_E8_eq_two hcnt with rfl | rfl | rfl | rfl
+  rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E8_eq_two hcnt with rfl | rfl | rfl | rfl
   · exact not_coprime_card_of_sylowTorus (sylowTorus_E8_five k hp he) hp (by norm_num)
   · exact not_coprime_card_of_sylowTorus (sylowTorus_E8_eight k hp he) hp (by norm_num)
   · exact not_coprime_card_of_sylowTorus (sylowTorus_E8_ten k hp he) hp (by norm_num)
@@ -45,7 +45,7 @@ theorem not_coprime_card_adjointE7 (k : Type) [Field k] [Finite k] {p : ℕ} (hp
     ¬ Nat.Coprime p (Nat.card (adjointGroup Tag.E7 k)) := by
   obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card k : ℕ) : ZMod p) = e := ⟨_, rfl⟩
   rw [he] at hcnt
-  obtain rfl := degCount_E7_eq_two hcnt
+  obtain rfl := LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E7_eq_two hcnt
   exact not_coprime_card_of_sylowTorus (sylowTorus_E7_four k hp he) hp (by norm_num)
 
 theorem not_coprime_card_adjointE6 (k : Type) [Field k] [Finite k] {p : ℕ} (hp : p.Prime)
@@ -53,7 +53,7 @@ theorem not_coprime_card_adjointE6 (k : Type) [Field k] [Finite k] {p : ℕ} (hp
     ¬ Nat.Coprime p (Nat.card (adjointGroup Tag.E6 k)) := by
   obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card k : ℕ) : ZMod p) = e := ⟨_, rfl⟩
   rw [he] at hcnt
-  rcases degCount_E6_eq_two hcnt with rfl | rfl
+  rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E6_eq_two hcnt with rfl | rfl
   · exact not_coprime_card_of_sylowTorus (sylowTorus_E6_four k hp he) hp (by norm_num)
   · exact not_coprime_card_of_sylowTorus (sylowTorus_E6_six k hp he) hp (by norm_num)
 

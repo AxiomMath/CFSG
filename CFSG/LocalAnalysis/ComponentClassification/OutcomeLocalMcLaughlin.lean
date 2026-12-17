@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLSym
 public import CFSG.ClassicalGroups.Alternating.Generation
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.AlternatingForm
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -18,11 +21,6 @@ open Module Submodule CFSG.LocalAnalysis.ComponentInitial CFSG.Fischer.Classific
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 variable {G : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V)}
 
-theorem gl_apply_ne_zero (g : LinearMap.GeneralLinearGroup (ZMod 2) V) {v : V} (hv : v ≠ 0) :
-    (g : V →ₗ[ZMod 2] V) v ≠ 0 := by
-  have h := (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V g).map_ne_zero_iff.mpr hv
-  rwa [LinearMap.GeneralLinearGroup.coeFn_generalLinearEquiv] at h
-
 theorem eq_one_of_finrank_eq_one [FiniteDimensional (ZMod 2) V] (h1 : finrank (ZMod 2) V = 1)
     (g : LinearMap.GeneralLinearGroup (ZMod 2) V) : g = 1 := by
   obtain ⟨v, hv⟩ : ∃ v : V, v ≠ 0 :=
@@ -30,11 +28,11 @@ theorem eq_one_of_finrank_eq_one [FiniteDimensional (ZMod 2) V] (h1 : finrank (Z
   have hspan := (finrank_eq_one_iff_of_ne_zero' v hv).mp h1
   obtain ⟨c, hc⟩ := hspan ((g : V →ₗ[ZMod 2] V) v)
   have hc1 : c = 1 := by
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       exact absurd hc.symm (gl_apply_ne_zero g hv)
     · rfl
-  refine tv_ext fun w => ?_
+  refine i285_ext fun w => ?_
   obtain ⟨c', rfl⟩ := hspan w
   rw [map_smul, ← hc, hc1, one_smul]
   rfl
@@ -93,15 +91,15 @@ theorem eq_bilinIsometryGroup_of_forall (hgen : GenByTransvections G) (halt : �
   by_cases h1 : c = 1 ∧ a ≠ 0
   · obtain ⟨rfl, ha⟩ := h1
     have heq : CFSG.ClassicalGroups.Alternating.symplecticTransvection f hB a 1 =
-        tv (f a) a (halt a) := tv_ext fun x => by
+        tv (f a) a (halt a) := i285_ext fun x => by
       rw [CFSG.ClassicalGroups.Alternating.symplecticTransvection_apply, tv_apply, one_mul,
         hcomm]
     rw [SetLike.mem_coe, heq]
     exact (hF5 a (hall a ha)).2
   · have heq : CFSG.ClassicalGroups.Alternating.symplecticTransvection f hB a c = 1 :=
-      tv_ext fun x => by
+      i285_ext fun x => by
         rw [CFSG.ClassicalGroups.Alternating.symplecticTransvection_apply]
-        rcases zmod2_eq_zero_or_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_mul, zero_smul, add_zero]
           rfl
         · have ha : a = 0 := by
@@ -147,13 +145,13 @@ theorem eq_comap_orthogonalGroup (hgen : GenByTransvections G) (halt : ∀ v, f 
         G.map (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V).toMonoidHom := by
       rw [Subgroup.closure_le]
       rintro _ ⟨v, rfl⟩
-      rcases zmod2_eq_zero_or_one (Q v) with h0 | h1
+      rcases zmod2_cases (Q v) with h0 | h1
       · rw [CFSG.ClassicalGroups.Orthogonal.reflect_of_map_eq_zero h0]
         exact (G.map _).one_mem
       · refine ⟨tv (f v) v (halt v), ((hF5 v ((hQ v).mpr h1)).2), ?_⟩
         refine LinearEquiv.ext fun x => ?_
         rw [MulEquiv.coe_toMonoidHom, LinearMap.GeneralLinearGroup.coeFn_generalLinearEquiv,
-          CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one h1, tv_apply, hpol,
+          BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one h1, tv_apply, hpol,
           hcomm]
     obtain ⟨g', hg', hgg'⟩ := hle hg
     rw [MulEquiv.coe_toMonoidHom] at hgg'
@@ -319,7 +317,7 @@ theorem mclaughlin_transvection_groups_F2 [FiniteDimensional (ZMod 2) V]
       have hyx : y ∉ span (ZMod 2) {x} := by
         intro hmem
         obtain ⟨c, rfl⟩ := mem_span_singleton.mp hmem
-        rcases zmod2_eq_zero_or_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · exact P.ne_zero_of_mem hy' (zero_smul _ _)
         · exact hxy (one_smul _ _).symm
       have hz : z ∉ span (ZMod 2) {x} ⊔ span (ZMod 2) {y} := by

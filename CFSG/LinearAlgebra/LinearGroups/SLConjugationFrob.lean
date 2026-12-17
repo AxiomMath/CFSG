@@ -60,29 +60,6 @@ private lemma natCard_fixF_eq {F : Type} [Field F] [Finite F] {q : ℕ} (hq : 2 
   rw [card_fixF]
   exact CFSG.ClassicalInvolution.Phan.card_fixed_eq (σ := σ) hσU hF
 
-private lemma isPGroup_of_isElemAbelian {p : ℕ} {X : Type*} [Group X]
-    {E : Subgroup X} (hE : CFSG.Open.IsElemAbelian p E) : IsPGroup p E := by
-  rw [isPGroup_iff_orderOf_dvd_pow]
-  intro x
-  exact ⟨1, by
-    rw [pow_one, orderOf_dvd_iff_pow_eq_one]
-    exact Subtype.ext (by simpa using hE.2 x.1 x.2)⟩
-
-private lemma isElemAbelian_range {X Y : Type*} [Group X] [Group Y] {p : ℕ}
-    {E : Subgroup X} (f : X →* Y) (hE : CFSG.Open.IsElemAbelian p E) :
-    CFSG.Open.IsElemAbelian p (E.map f) := by
-  constructor
-  · refine IsMulCommutative.of_comm fun a b => ?_
-    obtain ⟨x, hx, hfx⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨y, hy, hfy⟩ := Subgroup.mem_map.mp b.2
-    apply Subtype.ext
-    show a.1 * b.1 = b.1 * a.1
-    rw [← hfx, ← hfy, ← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-  · intro a ha
-    obtain ⟨x, hx, hfx⟩ := Subgroup.mem_map.mp ha
-    rw [← hfx, ← map_pow, hE.2 x hx, map_one]
-
 private lemma isElemAbelian_range_of_subgroup {X Y : Type*} [Group X] [Group Y] {p : ℕ}
     {E : Subgroup X} (f : ↥E →* Y) (hE : CFSG.Open.IsElemAbelian p E) :
     CFSG.Open.IsElemAbelian p f.range := by
@@ -261,7 +238,7 @@ private lemma exists_isElemAbelian_card_of_hom {X Y : Type*} [Group X] [Finite X
       refine Subgroup.mem_map.mpr ⟨s, hs, ?_⟩
       rw [← hus, map_mul, MonoidHom.mem_ker.mp hu, one_mul]
   exact ⟨S.map H.subtype,
-    isElemAbelian_range H.subtype (isElemAbelian_of_injective φH hinj (by rw [hSmap]; exact hR)),
+    StandardType.ltqSl_isElemAbelian_map H.subtype (isElemAbelian_of_injective φH hinj (by rw [hSmap]; exact hR)),
     by rw [Subgroup.card_map_of_injective H.subtype_injective, hScard]⟩
 
 theorem card_le_three_mul_card_ker_of_range_le_slConjugation_frob {F : Type} [Field F]

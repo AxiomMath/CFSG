@@ -185,7 +185,7 @@ theorem kact_gen3_bits (s : Fin 12) :
 
 theorem kact_gen3 (s : Fin 12) :
     kact (gen3 s) = bdN (n := 9) (genA s) (genA s) := by
-  have h := kGenCheck_eq_true
+  have h := CertificateChecks.Batch3700.kGenCheck_eq_true_0
   simp only [kGenCheck, List.all_eq_true, List.mem_finRange, beq_iff_eq, true_implies] at h
   rw [kact_gen3_bits, h s, toMat_bd9Bits]
   rfl
@@ -199,7 +199,7 @@ theorem pairOf_genIdx {a b : Fin 3} (hab : a ≠ b) (β : Fin 2) : pairOf (genId
   revert a b β; decide
 
 theorem coefOf_genIdx (a b : Fin 3) (β : Fin 2) : coefOf (genIdx a b β) = ⟨Fin.ofNat 4 (β + 1)⟩ :=
-  f4_ext (by revert a b β; decide)
+  Quasithin.F112R.St84.Heis.F4.ext_code (by revert a b β; decide)
 
 theorem gen3_genIdx {a b : Fin 3} (hab : a ≠ b) (β : Fin 2) :
     gen3 (genIdx a b β) = st3 a b ⟨Fin.ofNat 4 (β + 1)⟩ := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm11_1RowM
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4ChainL
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi23
 import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.MDichotomy
+import Certificates.Kernel.SlpRelC.Fi23Glue
 
 public section
 
@@ -29,7 +30,7 @@ theorem w4Thm11_1RowM4_Fi23_holds :
   let f : NativeSporadic.Fi23 →* MulAut W :=
     L.subtype.comp (eL.symm : NativeSporadic.Fi23 →* ↥L)
   have hf_inj : Function.Injective f := L.subtype_injective.comp eL.symm.injective
-  obtain ⟨cx, cy, cz, hcfg, _hy⟩ := fi23_heisCfg
+  obtain ⟨cx, cy, cz, hcfg, _hy⟩ := CertificateChecks.KernelSlpRel.fi23_heisCfg_exists
   have hfz : f cz ≠ 1 := by
     intro h1
     exact hcfg.z1 (hf_inj (by rw [h1, map_one]))

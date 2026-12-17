@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpStdAssembly
 public import CFSG.LocalAnalysis.StandardType.GGSharedInvolution
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRestGen
 public import CFSG.GroupTheory.GLS2.GroupTheory.PiComponents
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -106,7 +107,7 @@ theorem GGTorusModelAt.iSup_rankOneIn_eq
         exact orderOf_dvd_of_pow_eq_one hpow
       exact hd.trans (orderOf_dvd_natCard wi)
     have ht := CFSG.SecondGeneration.oPrimeResidual_eq_top_of_isQuasisimple
-      (p := 2) ((TableBSymp.isQuasisimple_iff (S i)).mp (hcomp i).2.2) h2
+      (p := 2) ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native (S i)).mp (hcomp i).2.2) h2
     change Subgroup.closure {z : S i | ∃ n : ℕ, z ^ (2 ^ n) = 1} = ⊤ at ht
     exact ht.ge
   have hSle : ∀ i, (S i).map X.subtype ≤ ggRankOneIn X Bs (r i) := by
@@ -248,7 +249,7 @@ theorem ggF4N2OmegaK_le_sup_of_automizer_le
       (hR.2.2.1.2 y K hNbr) hZK
   have hF4W : GGIsWeylMatrix CoxeterMatrix.F₄ :=
     Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+      ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
   have hpres : GGCoxeterPres 5 (ggAutomizer L Bs ⊔ ggAutomizer A Bs)
       CoxeterMatrix.F₄ eNew := ⟨hF4W, heNew⟩
   have hWind : ggAutomizer L Bs ⊔ ggAutomizer A Bs ≤ ggInduced ⊤ Bs := by

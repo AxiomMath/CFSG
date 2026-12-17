@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23Six5BHelp
 public import CFSG.Quasithin.EmptyFaithful.S151bRank
 public import CFSG.Quasithin.EmptyFaithful.T1515A
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Gl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,40 +27,6 @@ structure ReflData (T Mc M : Subgroup G) {hVe : IsElemAbelian 2 (V154 T Mc M)}
   jbar : autI hVe (thompsonJi T 1) = Subgroup.closure {x₁, x₂}
   vE : vE1516 T Mc M = (d.S.vEMod x₁ x₂).map (valHomI hVe)
 
-theorem twoPart_eq_of_card' {Y : Type*} [Group Y] {X : Subgroup Y} {k m : ℕ} (hm : ¬ 2 ∣ m)
-    (h : Nat.card X = 2 ^ k * m) : twoPart X = 2 ^ k := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 2)
-  unfold twoPart
-  rw [h, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
-
-omit [Finite G] in
-theorem le_normalizer_of_commute {L R : Subgroup G} (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    R ≤ Subgroup.normalizer (L : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hc' : ∀ a ∈ L, b * a * b⁻¹ = a := fun a ha => by
-    rw [← hc a ha b hb]
-    group
-  constructor
-  · intro hh
-    rw [hc' h hh]
-    exact hh
-  · intro hh
-    have e : b⁻¹ * (b * h * b⁻¹) * b = b * h * b⁻¹ := by
-      have h1 := hc _ hh b⁻¹ (R.inv_mem hb)
-      calc b⁻¹ * (b * h * b⁻¹) * b = ((b * h * b⁻¹) * b⁻¹) * b := by rw [h1]
-        _ = b * h * b⁻¹ := by group
-    have h2 : h = b * h * b⁻¹ := by
-      calc h = b⁻¹ * (b * h * b⁻¹) * b := by group
-        _ = b * h * b⁻¹ := e
-    rw [h2]
-    exact hh
-
 section Reflections
 
 variable {X : Type*} [Group X] [Finite X]
@@ -72,7 +39,7 @@ theorem exists_involution_of_sylow {Tb A₀ A : Subgroup X} {m : ℕ} (hm : ¬ 2
     rw [inf_assoc, inf_eq_right.mpr hAA₀]
   rw [h2] at h1
   have h3 : twoPart A = 2 := by
-    have := twoPart_eq_of_card' (X := A) (k := 1) hm (by rw [hcard]; ring)
+    have := H13.F431.Un.OL.tfc_twoPart_eq_of_card (H := A) (n := 1) hm (by rw [hcard]; ring)
     simpa using this
   have h4 : Nat.card ↥(Tb ⊓ A) = 2 := by rw [h1.card_eq, h3]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -100,9 +67,9 @@ theorem exists_reflData (h5 : Ce15Six T Mc M 5) (h113 : Lemma15113Four T Mc M) :
   have hcard₂ : Nat.card d.S.A₂ = 2 * 5 := by
     rw [Nat.card_congr d.S.e₂.toEquiv, Nat.card_eq_fintype_card, DihedralGroup.card]
   have hn₁ : d.S.A₁ ⊔ d.S.A₂ ≤ Subgroup.normalizer (d.S.A₁ : Set _) :=
-    sup_le Subgroup.le_normalizer (le_normalizer_of_commute d.S.comm)
+    sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm d.S.comm)
   have hn₂ : d.S.A₁ ⊔ d.S.A₂ ≤ Subgroup.normalizer (d.S.A₂ : Set _) :=
-    sup_le (le_normalizer_of_commute fun x hx y hy => (d.S.comm y hy x hx).symm)
+    sup_le (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun x hx y hy => (d.S.comm y hy x hx).symm)
       Subgroup.le_normalizer
   obtain ⟨x₁, hx₁, hx₁2⟩ := exists_involution_of_sylow (m := 5) (by norm_num) hS0 le_sup_left
     hn₁ hcard₁
@@ -114,7 +81,7 @@ theorem exists_reflData (h5 : Ce15Six T Mc M 5) (h113 : Lemma15113Four T Mc M) :
     rw [h]
     norm_num
   have hPcard : Nat.card ↥(autI hVe T ⊓ (d.S.A₁ ⊔ d.S.A₂)) = 4 := by
-    rw [hS0.card_eq, twoPart_eq_of_card' (k := 2) (m := 25) (by norm_num) hA0card]
+    rw [hS0.card_eq, H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 2) (m := 25) (by norm_num) hA0card]
     norm_num
   have hcl : autI hVe T ⊓ (d.S.A₁ ⊔ d.S.A₂) = Subgroup.closure {x₁, x₂} := by
     have hle : Subgroup.closure ({x₁, x₂} : Set (MulAut (IntMod (V154 T Mc M) hVe))) ≤

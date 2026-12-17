@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,25 +16,6 @@ variable {H : Type} [Group H] [Finite H] {Q Y V V' B : Subgroup H} {ρ t τ l y 
 
 @[expose] def IsZJMc (ρ : H) (Q Mh Mc : Subgroup H) : Prop :=
   ∀ g : H, g ∈ Mc ↔ g ∈ Mh ∧ zjNorm ρ g ∈ Q
-
-private theorem mul_self_mul_self_eq_one_of_pow_three {G : Type*} [Group G] {r : G}
-    (h : r ^ 3 = 1) : r * (r * r) = 1 := by
-  rw [show r * (r * r) = r ^ 3 by
-    rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_add, pow_two, pow_one]
-    group]
-  exact h
-
-private theorem mul_self_eq_inv_of_pow_three {G : Type*} [Group G] {r : G} (h : r ^ 3 = 1) :
-    r * r = r⁻¹ :=
-  (inv_eq_of_mul_eq_one_right (mul_self_mul_self_eq_one_of_pow_three h)).symm
-
-private theorem inv_mul_inv_eq_self_of_pow_three {G : Type*} [Group G] {r : G}
-    (h : r ^ 3 = 1) : r⁻¹ * r⁻¹ = r := by
-  have h3 := mul_self_mul_self_eq_one_of_pow_three h
-  rw [inv_eq_of_mul_eq_one_right h3]
-  calc r * r * (r * r) = r * (r * (r * r)) := by group
-    _ = r * 1 := by rw [h3]
-    _ = r := by rw [mul_one]
 
 private theorem mul_six_eq {G : Type*} [Group G] {p₁ p₂ p₃ q₁ q₂ q₃ : G}
     (h₂ : p₂ * q₁ = q₁ * p₂) (h₃ : p₃ * q₁ = q₁ * p₃) (h₆ : p₃ * q₂ = q₂ * p₃) :
@@ -119,7 +101,7 @@ private theorem zjNorm_conj_of_l {l : H} (hl : l * ρ * l⁻¹ = ρ⁻¹) (hli :
 omit [Finite H] in
 theorem zjNorm_comm_rho (hρ : ρ ^ 3 = 1) (m : H) :
     zjNorm ρ (m * (ρ * m⁻¹ * ρ⁻¹)) = 1 := by
-  have hρ2 : ρ⁻¹ * ρ⁻¹ = ρ := inv_mul_inv_eq_self_of_pow_three hρ
+  have hρ2 : ρ⁻¹ * ρ⁻¹ = ρ := inv_mul_inv_of_cube hρ
   have h1 : ρ * (m * (ρ * m⁻¹ * ρ⁻¹)) * ρ⁻¹ =
       (ρ * m * ρ⁻¹) * (ρ⁻¹ * m⁻¹ * ρ) := by
     calc ρ * (m * (ρ * m⁻¹ * ρ⁻¹)) * ρ⁻¹

@@ -199,3 +199,80 @@ theorem specialRho_kernel_le_center : (specialRho (K := K)).ker ≤
     exact (Matrix.GeneralLinearGroup.scalar_commute c _).symm
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.X10Orth
+open Matrix
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit (specialRho specialRho_apply specialRho_eq_one_iff)
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.LocalAnalysis.ComponentInitial.specialRho_inr_injective {E : Type*} [Field E] :
+    Function.Injective ((specialRho (K := E)).comp (MonoidHom.inr _ _)) := by
+  rw [injective_iff_map_eq_one]
+  intro A hA
+  obtain ⟨c, -, h1, h2⟩ := (specialRho_eq_one_iff _).1 hA
+  change Matrix.SpecialLinearGroup.toGL (1 : SL(2, E)) = _ at h1
+  change Matrix.SpecialLinearGroup.toGL A = _ at h2
+  rw [map_one] at h1
+  rw [← h1] at h2
+  exact Matrix.SpecialLinearGroup.toGL_injective (h2.trans (map_one _).symm)
+
+end CFSG.ComponentClassification.GSThmB.X10Orth
+
+namespace CFSG.ComponentClassification.GSThmB.Catalog7L4EU
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
+
+public theorem _root_.CFSG.StandardType.LayerExcThree.injective_specialRho_inr (k : Type*) [Field k] :
+    Function.Injective ((specialRho (K := k)).comp (MonoidHom.inr _ _)) := by
+  rw [injective_iff_map_eq_one]
+  intro U hU
+  have h1 := congrArg (fun g : DeterminantIsometries k => g.val 1) hU
+  simp only [MonoidHom.comp_apply, MonoidHom.inr_apply, specialRho_apply] at h1
+  have h2 : ((U⁻¹ : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) = 1 := by
+    simpa using h1
+  have h3 : U⁻¹ = 1 := Subtype.ext h2
+  rw [inv_eq_one] at h3
+  exact h3
+
+end CFSG.ComponentClassification.GSThmB.Catalog7L4EU
+
+namespace CFSG.ComponentClassification.GSThmB.X10Orth
+open Matrix
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit (specialRho specialRho_apply specialRho_eq_one_iff)
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.LocalAnalysis.ComponentInitial.specialRho_inl_injective {E : Type*} [Field E] :
+    Function.Injective ((specialRho (K := E)).comp (MonoidHom.inl _ _)) := by
+  rw [injective_iff_map_eq_one]
+  intro A hA
+  obtain ⟨c, -, h1, h2⟩ := (specialRho_eq_one_iff _).1 hA
+  change Matrix.SpecialLinearGroup.toGL A = _ at h1
+  change Matrix.SpecialLinearGroup.toGL (1 : SL(2, E)) = _ at h2
+  rw [map_one] at h2
+  rw [← h2] at h1
+  exact Matrix.SpecialLinearGroup.toGL_injective (h1.trans (map_one _).symm)
+
+end CFSG.ComponentClassification.GSThmB.X10Orth
+
+namespace CFSG.ComponentClassification.GSThmB.Catalog7L4EU
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
+
+public theorem _root_.CFSG.StandardType.LayerExcThree.injective_specialRho_inl (k : Type*) [Field k] :
+    Function.Injective ((specialRho (K := k)).comp (MonoidHom.inl _ _)) := by
+  rw [injective_iff_map_eq_one]
+  intro U hU
+  have h1 := congrArg (fun g : DeterminantIsometries k => g.val 1) hU
+  simp only [MonoidHom.comp_apply, MonoidHom.inl_apply, specialRho_apply] at h1
+  apply Subtype.ext
+  simpa using h1
+
+end CFSG.ComponentClassification.GSThmB.Catalog7L4EU

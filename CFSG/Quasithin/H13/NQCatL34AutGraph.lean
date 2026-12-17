@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.NQCatL34AutPoint
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -98,19 +101,19 @@ theorem swap_nf (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 
   have hdA : ∀ W : Submodule k (Fin 3 → k),
       finrank k (W.map (mulVecLin (A : Matrix (Fin 3) (Fin 3) k))) = finrank k W :=
     finrank_map_mulVecLin_gl A
-  rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases b with rfl | rfl
   · exfalso
-    rcases zmod_two_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · simp only [nf, ZMod.val_zero, pow_zero, mul_one] at h1
       rw [map_projStabilizer_conjAut] at h1
-      have h3 := eq_of_projStabilizer_eq (by rw [hdA, finrank_flag_one]; omega)
+      have h3 := LocalAnalysis.UniquenessCase.UC22.KDiagL3.eq_of_projStabilizer_eq (by rw [hdA, finrank_flag_one]; omega)
         (by rw [finrank_flag_two]; omega) h1
       have h4 := congrArg (fun W : Submodule k (Fin 3 → k) => finrank k W) h3
       simp only [hdA, finrank_flag_one, finrank_flag_two] at h4
       omega
     · simp only [nf, ZMod.val_zero, val_one_two, pow_zero, pow_one, mul_one] at h1
-      rw [map_mul_toMonoidHom', map_projStabilizer_fieldAut, map_projStabilizer_conjAut] at h1
-      have h3 := eq_of_projStabilizer_eq
+      rw [map_mul_toMonoidHom, map_projStabilizer_fieldAut, map_projStabilizer_conjAut] at h1
+      have h3 := LocalAnalysis.UniquenessCase.UC22.KDiagL3.eq_of_projStabilizer_eq
         (by rw [hdA, finrank_coordImage, finrank_flag_one]; omega)
         (by rw [finrank_flag_two]; omega) h1
       have h4 := congrArg (fun W : Submodule k (Fin 3 → k) => finrank k W) h3
@@ -125,22 +128,22 @@ theorem swap_nf (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 
         rw [finrank_dotOrth, finrank_flag_one]
       have hd2 : finrank k (dotOrth (flagSpace 3 k 2)) = 1 := by
         rw [finrank_dotOrth, finrank_flag_two]
-      rcases zmod_two_cases a with rfl | rfl
+      rcases zmod2_cases a with rfl | rfl
       · simp only [nf, ZMod.val_zero, val_one_two, pow_zero, pow_one, mul_one] at h1 h2
-        rw [map_mul_toMonoidHom', map_projStabilizer_dualAut, map_projStabilizer_conjAut] at h1 h2
-        exact ⟨eq_of_projStabilizer_eq (by rw [hdA, hd1]; omega)
+        rw [map_mul_toMonoidHom, map_projStabilizer_dualAut, map_projStabilizer_conjAut] at h1 h2
+        exact ⟨LocalAnalysis.UniquenessCase.UC22.KDiagL3.eq_of_projStabilizer_eq (by rw [hdA, hd1]; omega)
             (by rw [finrank_flag_two]; omega) h1,
-          eq_of_projStabilizer_eq (by rw [hdA, hd2]; omega) (by rw [finrank_flag_one]; omega) h2⟩
+          LocalAnalysis.UniquenessCase.UC22.KDiagL3.eq_of_projStabilizer_eq (by rw [hdA, hd2]; omega) (by rw [finrank_flag_one]; omega) h2⟩
       · simp only [nf, val_one_two, pow_one] at h1 h2
-        rw [map_mul_toMonoidHom', map_mul_toMonoidHom', map_projStabilizer_dualAut,
+        rw [map_mul_toMonoidHom, map_mul_toMonoidHom, map_projStabilizer_dualAut,
           map_projStabilizer_fieldAut, map_projStabilizer_conjAut,
           coordImage_dotOrth_flag_one] at h1
-        rw [map_mul_toMonoidHom', map_mul_toMonoidHom', map_projStabilizer_dualAut,
+        rw [map_mul_toMonoidHom, map_mul_toMonoidHom, map_projStabilizer_dualAut,
           map_projStabilizer_fieldAut, map_projStabilizer_conjAut,
           coordImage_dotOrth_flag_two] at h2
-        exact ⟨eq_of_projStabilizer_eq (by rw [hdA, hd1]; omega)
+        exact ⟨LocalAnalysis.UniquenessCase.UC22.KDiagL3.eq_of_projStabilizer_eq (by rw [hdA, hd1]; omega)
             (by rw [finrank_flag_two]; omega) h1,
-          eq_of_projStabilizer_eq (by rw [hdA, hd2]; omega) (by rw [finrank_flag_one]; omega) h2⟩
+          LocalAnalysis.UniquenessCase.UC22.KDiagL3.eq_of_projStabilizer_eq (by rw [hdA, hd2]; omega) (by rw [finrank_flag_one]; omega) h2⟩
     have he2 : (A : Matrix (Fin 3) (Fin 3) k) *ᵥ Pi.single 2 1 ∈ flagSpace 3 k 1 := by
       rw [← hA.2]
       exact Submodule.mem_map_of_mem (mem_dotOrth_flag_two.2 ⟨by simp, by simp⟩)
@@ -255,7 +258,7 @@ theorem swap_aut_square (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a, σ 
     intro M
     rw [← conjAut_toGL, ← nf_zero_zero σ, nf_mul σ hff, twistD_zero, twistF_zero, zero_add,
       zero_add, nf_mul σ hff, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, nf_zero_zero]
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   ·
     set D : GL (Fin 3) k := midDiagGL (GeneralLinearGroup.det C) with hDdef
     have hdetD : GeneralLinearGroup.det D = GeneralLinearGroup.det C := by
@@ -309,7 +312,7 @@ theorem swap_aut_square (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a, σ 
         rw [nf_mul σ hff, CharTwo.add_self_eq_zero, nf_zero_zero]
       rw [h3, conjAut_mem_range_conj_iff hk, map_mul, det_twist hσ hk] at hinn
       simp only [CharTwo.add_self_eq_zero, ↓reduceIte] at hinn
-      have h4 := units_pow_three hk (GeneralLinearGroup.det A)
+      have h4 := units_pow_three_of_card_four hk (GeneralLinearGroup.det A)
       calc GeneralLinearGroup.det A = GeneralLinearGroup.det A ^ 3 *
             (GeneralLinearGroup.det A * GeneralLinearGroup.det A)⁻¹ := by group
         _ = 1 := by rw [h4, hinn, inv_one, one_mul]
@@ -436,7 +439,7 @@ theorem swap_graph_fixed [Finite k] (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ 
   obtain ⟨u, hu⟩ := CFSG.RankThree.PartTwo.KFacts.L34.exists_units_ne_one hk
   set ω : k := (u : k) with hωdef
   have hω3 : ω ^ 3 = 1 := by
-    have h1 := congrArg Units.val (units_pow_three hk u)
+    have h1 := congrArg Units.val (units_pow_three_of_card_four hk u)
     rwa [Units.val_pow_eq_pow_val, Units.val_one] at h1
   have hω1 : ω ≠ 1 := fun h => hu (Units.ext h)
   have hω : ω ^ 2 + ω + 1 = 0 := by

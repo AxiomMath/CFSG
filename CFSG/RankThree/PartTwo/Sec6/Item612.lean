@@ -46,27 +46,16 @@ theorem commutator_eq_of_mem_fourGroups {A E U V : Subgroup G} (hA : A ∈ partT
   have hQN : Subgroup.centralizer (U : Set G) ⊓ Subgroup.centralizer {c} ≤
       Subgroup.normalizer ((Q ⊓ Subgroup.centralizer {c} : Subgroup G) : Set G) := by
     refine (inf_le_inf (Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 (Subgroup.centralizer (U : Set G))))) Subgroup.le_normalizer).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hUc : U ≤ Subgroup.centralizer ({c} : Set G) := fun u hu =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hcU u hu)
   refine commutator_eq_of_not_le_theta hLp hLq hUL fun hUθ => hLV ?_
   exact commutator_le_theta_of_le_thetaQuotCentralizer_abelian hLp hLq
-    (Sec5.isPGroup_of_isElemAbelian hEmem.1) hEL hLE hEθ hU2 hUUab hUL
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEmem.1) hEL hLE hEθ hU2 hUUab hUL
     ((commutator_le_theta_iff hUL).mp hUθ) hEU hVL hVQ hQ2 hQN
     (le_centralizer_of_mem_thetaComponentsAt hL) hUc
-
-theorem mem_thetaQuotCentralizer_of_mem_thetaComponentsAt {c : G} {L : Subgroup G}
-    (hL : L ∈ thetaComponentsAt 3 c) : c ∈ thetaQuotCentralizer L := by
-  have hLc := le_centralizer_of_mem_thetaComponentsAt hL
-  have hcC : c ∈ Subgroup.centralizer (L : Set G) :=
-    Subgroup.mem_centralizer_iff.mpr fun l hl => Subgroup.mem_centralizer_singleton_iff.mp (hLc hl)
-  refine mem_thetaQuotCentralizer_iff.mpr ⟨Subgroup.centralizer_le_normalizer _ hcC,
-    fun l hl => ?_⟩
-  have h1 : l * c = c * l := Subgroup.mem_centralizer_iff.mp hcC l hl
-  rw [show l⁻¹ * (c * l * c⁻¹) = 1 by rw [← h1]; group]
-  exact one_mem _
 
 theorem mem_lZeroStarAt_of_inf_le_zpowers (h45 : Sec4.Item4_5) (hG : PartTwoStanding G)
     {A E L : Subgroup G} (hA : A ∈ partTwoS G) (hE : E ∈ collectionIn (partTwoE G) A) {c : G}
@@ -101,7 +90,7 @@ theorem exists_pair_of_mem_fourGroupsMinus (hG : PartTwoStanding G) (h45 : Sec4.
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hEmem, hEA⟩ := hE
   have hAab := hA.1.1
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEmem.1
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEmem.1
   set Q := inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (U : Set G)) with hQ
   set V := ⁅Q ⊓ Subgroup.centralizer {c}, F⁆ with hVdef
   have hirr : ∀ X : Subgroup G, X ≤ U → E ≤ Subgroup.normalizer (X : Set G) → X = ⊥ ∨ X = U := by
@@ -272,7 +261,7 @@ theorem rank3II_6_12_sec21 (h45 : Sec4.Item4_5) (h49 : Sec4.Item4_9) (h65 : Item
   intro G _ _ hG A hA E hE U hU
   have hEmem := hE.1
   have hEab := hEmem.1
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEab
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
   obtain ⟨hU2, hU1⟩ := isPGroup_two_and_ne_bot_of_mem_fourGroups hU
   rcases mem_fourGroupsPlus_or_mem_fourGroupsMinus hE3 hU with hUp | ⟨hUm, -⟩
   · have hEU : E ≤ Subgroup.centralizer (U : Set G) := (mem_fourGroupsPlus_iff.mp hUp).2

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage4.Q9.CFacts5a3
 public import CFSG.GH74.GLS.Stage4.Q9.Sylow5
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -40,8 +44,8 @@ theorem card_centralizer_five_K₁ :
   intro x hx hx5
   obtain ⟨k, hk, hxk⟩ := S.conj_x5_into_Hs x hx hx5
   have hx'K : k * x * k⁻¹ ∈ K₁ := mul_mem (mul_mem hk hx) (inv_mem hk)
-  have hx'5 : orderOf (k * x * k⁻¹) = 5 := by rw [orderOf_conj_eq_of_conj, hx5]
-  rw [card_centralizer_eq_of_isConj (isConj_iff.mpr ⟨k, rfl⟩ : IsConj x (k * x * k⁻¹))]
+  have hx'5 : orderOf (k * x * k⁻¹) = 5 := by rw [Monster.GMS.orderOf_conj_aux, hx5]
+  rw [natCard_centralizer_eq_of_isConj (isConj_iff.mpr ⟨k, rfl⟩ : IsConj x (k * x * k⁻¹))]
   have hle := S.hK5₁ _ hx'K hx'5
   have := S.card_C_inf_centralizer_five _ ⟨hx'K, hxk⟩ hx'5
   rwa [inf_eq_left.mpr hle] at this
@@ -52,8 +56,8 @@ theorem card_centralizer_five :
   intro r hr
   obtain ⟨-, hconj, -⟩ := S.sylow5
   obtain ⟨h, hh⟩ := hconj r hr
-  have hx5 : orderOf (h * r * h⁻¹) = 5 := by rw [orderOf_conj_eq_of_conj, hr]
-  rw [card_centralizer_eq_of_isConj (isConj_iff.mpr ⟨h, rfl⟩ : IsConj r (h * r * h⁻¹))]
+  have hx5 : orderOf (h * r * h⁻¹) = 5 := by rw [Monster.GMS.orderOf_conj_aux, hr]
+  rw [natCard_centralizer_eq_of_isConj (isConj_iff.mpr ⟨h, rfl⟩ : IsConj r (h * r * h⁻¹))]
   rcases hh with hh | hh
   · exact S.card_centralizer_five_K₁ _ hh hx5
   · exact S.swap.card_centralizer_five_K₁ _ hh hx5

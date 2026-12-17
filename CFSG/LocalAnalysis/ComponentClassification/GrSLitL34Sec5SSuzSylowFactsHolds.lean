@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SSuzSylowFacts
 public import CFSG.Sporadic.SuzOddCore.SylowFactsModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,46 +18,6 @@ theorem isElemTwo_comap_of_injective {X Y : Type} [Group X] [Group Y] (f : X →
     exact hA.1 (f a) ha (f b) hb
   · rw [map_mul, map_one]
     exact hA.2 (f a) ha
-
-theorem centralizer_map_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (Q : Subgroup X) :
-    (Subgroup.centralizer (Q : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ((Q.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    intro z hz
-    obtain ⟨q, hq, rfl⟩ := hz
-    rw [← map_mul, ← map_mul]
-    exact congrArg e (Subgroup.mem_centralizer_iff.mp hx q hq)
-  · intro hy
-    refine Subgroup.mem_map.mpr ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    intro q hq
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact Subgroup.mem_centralizer_iff.mp hy (e q)
-      (Subgroup.mem_map_of_mem e.toMonoidHom hq)
-
-theorem map_subtype_centralizer_of_subgroupOf {G : Type} [Group G] {X U : Subgroup G}
-    (hUX : U ≤ X) :
-    (Subgroup.centralizer ((U.subgroupOf X : Subgroup X) : Set X)).map X.subtype =
-      X ⊓ Subgroup.centralizer (U : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y ∈ Subgroup.centralizer ((U.subgroupOf X : Subgroup X) : Set X) := hy
-    refine ⟨y.2, ?_⟩
-    show (y : G) ∈ Subgroup.centralizer (U : Set G)
-    rw [Subgroup.mem_centralizer_iff] at hy' ⊢
-    intro u hu
-    exact congrArg Subtype.val (hy' ⟨u, hUX hu⟩ (Subgroup.mem_subgroupOf.mpr hu))
-  · rintro ⟨hxX, hxC⟩
-    have hxC' : x ∈ Subgroup.centralizer (U : Set G) := hxC
-    refine ⟨⟨x, hxX⟩, ?_, rfl⟩
-    show (⟨x, hxX⟩ : X) ∈ Subgroup.centralizer ((U.subgroupOf X : Subgroup X) : Set X)
-    rw [Subgroup.mem_centralizer_iff] at hxC' ⊢
-    intro u hu
-    exact Subtype.ext (hxC' u (Subgroup.mem_subgroupOf.mp hu))
 
 theorem sylowFacts_of_mulEquiv {X Y : Type} [Group X] [Finite X] [Group Y] [Finite Y]
     (e : X ≃* Y) (n : ℕ) (R₀ : Sylow 2 Y)
@@ -113,7 +74,7 @@ theorem sylowFacts_of_mulEquiv {X Y : Type} [Group X] [Finite X] [Group Y] [Fini
       _ = n := hzCard
   have hcent : (Subgroup.centralizer (Q : Set X)).map f.toMonoidHom =
       Subgroup.centralizer (Q₀ : Set Y) := by
-    rw [centralizer_map_mulEquiv f Q, hQmap]
+    rw [map_centralizer_subgroup f Q, hQmap]
   have hsup : (R : Subgroup X) ⊔ Subgroup.centralizer (Q : Set X) = ⊤ := by
     apply top_le_iff.mp
     rw [← Subgroup.map_le_map_iff_of_injective (f := f.toMonoidHom) f.injective
@@ -142,7 +103,7 @@ theorem suzSylowFacts_of_model
     rw [CFSG.Sporadic.SuzOddCore.suzM_card]
     show (448345497600 : ℕ).factorization 2 = 13
     rw [show (448345497600 : ℕ) = 2 ^ 13 * 54729675 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hR₀'syl : Nat.card R₀' = 2 ^ (Nat.card ↥CFSG.Sporadic.SuzOddCore.suzM).factorization 2 := by

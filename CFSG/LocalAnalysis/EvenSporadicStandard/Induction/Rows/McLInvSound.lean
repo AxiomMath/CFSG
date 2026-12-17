@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.McLInvData
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundSylow
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
-public import CFSG.Sporadic.McL
 import Certificates.Kernel.Sporadic.OddCore.McL27214D
 import Certificates.Kernel.CosPresTab.JWTab
 import CFSG.Certificates.Kernel.Lie.CT.Core
@@ -21,6 +20,7 @@ import CFSG.Certificates.Kernel.BfsPinSetSound
 import Certificates.Kernel.Sporadic.OddCore.McL27214CD
 public import CFSG.Sporadic.Th.F2Spec
 import CFSG.Certificates.Kernel.HeAutKSound
+public import CFSG.Sporadic.McL.Simple
 
 public section
 

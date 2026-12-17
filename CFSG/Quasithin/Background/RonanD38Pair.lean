@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanD38Sz
 public import CFSG.Quasithin.Background.RonanD38Restrict
+import CFSG.Shared.LieType.Ree.SuzukiOrder
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -80,7 +82,7 @@ theorem d38_qsec (hD : D31 M Mp T L V) (htT : t ∈ T)
   have hex := d38_exists_ne hD htT htL hMp hV0 hL38
   have hne : autSub L V ≠ ⊥ := autSub_ne_bot_of_exists hLs le_rfl hex
   have hle : autSub L V ≤ autSub (Mp ⊔ T) V :=
-    autSub_mono ((insp5a_sec_L_le_Mp hD).trans le_sup_left) V
+    autSub_mono ((n1_L_le_Mp hD).trans le_sup_left) V
   have hstab := insp5a_sec_stab hD
   have hfix := insp5a_sec_fix hD
   have hsimple := insp5a_sec_isSimpleGroup hL38
@@ -106,7 +108,7 @@ theorem d38_sqtk (hA21 : AsA21SQTKSection) (hD : D31 M Mp T L V)
     (hex : ∃ l ∈ L, ∃ v ∈ V, l v ≠ v) (hL38 : A38Types ↥L) : SQTKGroup ↥(autSub L V) := by
   have hLs : L ≤ stabSub V := insp5a_le_stabSub hD
   have hLq : CFSG.IsQuasisimple ↥L := insp5a_sec_isQuasisimple hD hL38
-  have hq : CFSG.IsQuasisimple ↥(autSub L V) := lred3_isQuasisimple_autSub hLs hLq hex
+  have hq : CFSG.IsQuasisimple ↥(autSub L V) := n7_isQuasisimple_autSub hLs hLq hex
   obtain ⟨S, _, _, hSQT, hK, φ, hφ⟩ := hD.qsqtk
   have hS : SQTKGroup S := ⟨fun p hp hp2 => hSQT p hp hp2, hK⟩
   have hSL : SQTKGroup ↥L := B69.sqtk_subgroup hA21 hS φ hφ (le_of_mem_cComp hD.comp) hLq
@@ -122,12 +124,12 @@ theorem d38_pair
       V = commSub (orbSup T V) L ∧ V ≤ fixV (conjAutSub t L) ∧
       fixV (conjAutSub t L) ⊓ orbSup T V = V ⊔ (orbSup T V ⊓ fixV Mp) := by
   have h3 : ¬ 3 ∣ Nat.card ↥L :=
-    CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hszL
+    RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hszL
   have hL38 : A38Types ↥L := Or.inr (Or.inl ⟨n, hszL⟩)
   have hLs : IsSimpleGroup ↥L := insp5a_sec_isSimpleGroup hL38
-  have hLMp : L ≤ Mp := insp5a_sec_L_le_Mp hD.hyp
+  have hLMp : L ≤ Mp := n1_L_le_Mp hD.hyp
   have hLtMp : conjAutSub t L ≤ Mp := le_of_le_of_eq le_sup_right hMp.symm
-  have hTn : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := insp5a_sec_T_le_normalizer hD.hyp
+  have hTn : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := n1_T_le_normalizer hD.hyp
   have hLY : L ≤ stabSub (orbSup T V) := (hLMp.trans le_sup_left).trans (d38r_sup_le_stabSub hD)
   obtain ⟨hV0, ⟨hsum0, -⟩, hqU, hU⟩ := hc
   have hUV : commSub (orbSup T V) L = V := hU.resolve_right fun h =>
@@ -146,7 +148,7 @@ theorem d38_pair
       simp only [MulAut.mul_apply, MulEquiv.coe_toMonoidHom, MulAut.inv_apply_self] at h1
       exact t.injective h1
     have hv₀Mp : v₀ ∈ fixV Mp := by
-      rw [hMp, fixV_sup_eq_inf_fixV]
+      rw [hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact ⟨hv₀L, hVfix hv₀⟩
     refine ⟨map_le_orbSup htT ⟨v₀, hv₀, rfl⟩, fun m hm => ?_⟩
     have hm' : t⁻¹ * m * t ∈ Mp := (Subgroup.mem_normalizer_iff''.mp (hTn htT) m).mp hm
@@ -194,12 +196,12 @@ theorem d38_pair
     let e' : ↥(autSub L V) ≃* ↥(autSec (autSub L V) ⊤ ((V ⊓ fixV Mp).subgroupOf V)) :=
       B5.secEquiv _ (InternalSec.le_stabSub_top _) hQ.stabKC hQ.faithful
     exact eq_of_binaryNaturalSz_of_suzukiModel hf (H13.suzukiModel_congr e'.symm hszK)
-  have hLZ : L ≤ stabSub (V ⊓ fixV Mp) := le_stabSub_of_forall_mem fun l hl z hz => by
+  have hLZ : L ≤ stabSub (V ⊓ fixV Mp) := RonanD34.leStab_of_inv fun l hl z hz => by
     rw [hz.2 l (hLMp hl)]
     exact hz
   have hBN := binaryNaturalSz_of_qsec hLV hLZ inf_le_left hfaith hQ hf
   have hfixVL : V ⊓ fixV Mp = V ⊓ fixV L := by
-    rw [hMp, fixV_sup_eq_inf_fixV]
+    rw [hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     exact le_antisymm (inf_le_inf_left _ inf_le_left)
       (le_inf inf_le_left (le_inf inf_le_right (inf_le_left.trans hVfix)))
   rw [hfixVL, hfn] at hBN
@@ -211,17 +213,17 @@ theorem d38_lt_of_pair (h37 : D37) (hD : D3Std M Mp T L V)
     V < orbSup T V := by
   refine lt_of_le_of_ne (le_orbSup T V) fun hVT => ?_
   have h3 : ¬ 3 ∣ Nat.card ↥L :=
-    CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hszL
+    RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hszL
   have hdvd : Nat.card ↥(autSub L V) ∣ Nat.card ↥L := card_autSub_dvd (insp5a_le_stabSub hD.hyp)
   rcases h37 W M Mp T L V hD hVT t htT htn hMp with ⟨m, hm, -⟩ | ⟨hm, -⟩
-  · exact h3 (dvd_trans (H13.three_dvd_card_of_isPSL_two_two hm) hdvd)
+  · exact h3 (dvd_trans (Vol2.Ch11.SecA.C10KH.three_dvd_card_of_isPSL hm) hdvd)
   · exact h3 (dvd_trans (H13.three_dvd_card_of_isPSL_three_two hm) hdvd)
 
 theorem d38_VT_of_eq (h35 : D35)
     (hD : D3Std M Mp T L V) (hMp : Mp = L) (hLs : IsSimpleGroup ↥L) {n : ℕ}
     (hszL : CFSG.Blueprint.SuzukiModel ↥L 2 n) : V = orbSup T V := by
   have h3 : ¬ 3 ∣ Nat.card ↥L :=
-    CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hszL
+    RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hszL
   have hL38 : A38Types ↥L := Or.inr (Or.inl ⟨n, hszL⟩)
   by_contra hne
   have hlt : V < orbSup T V := lt_of_le_of_ne (le_orbSup T V) hne
@@ -265,7 +267,7 @@ theorem d38_eq_case (h35 : D35)
     let e' : ↥(autSub L V) ≃* ↥(autSec (autSub L V) ⊤ ((V ⊓ fixV Mp).subgroupOf V)) :=
       B5.secEquiv _ (InternalSec.le_stabSub_top _) hQ.stabKC hQ.faithful
     exact eq_of_binaryNaturalSz_of_suzukiModel hf (H13.suzukiModel_congr e'.symm hszK)
-  have hLZ : L ≤ stabSub (V ⊓ fixV Mp) := le_stabSub_of_forall_mem fun l hl z hz => by
+  have hLZ : L ≤ stabSub (V ⊓ fixV Mp) := RonanD34.leStab_of_inv fun l hl z hz => by
     rw [hz.2 l (hLMp hl)]
     exact hz
   have hBN := binaryNaturalSz_of_qsec hLV hLZ inf_le_left hfaith hQ hf

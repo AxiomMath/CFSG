@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDMainG
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPReduction
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -35,8 +36,8 @@ theorem rationalLieType_of_twoD_highG {p : ℕ} (hp : p.Prime) {τ : Tag} {L : T
     RationalLieType (ringChar L) (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hkind : twistKind S.ρ (rootCharHom a) i = .twoD := by
     unfold twistKind
     rw [ite_eq_right hout, ite_eq_right, ite_eq_left ⟨by omega, hn⟩]

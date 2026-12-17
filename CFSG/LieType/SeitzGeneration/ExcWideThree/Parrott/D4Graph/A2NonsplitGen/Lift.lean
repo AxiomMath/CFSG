@@ -36,17 +36,6 @@ theorem exists_fixed_mul_of_not_dvd {F : Type*} [FunLike F G G] [MonoidHomClass 
   calc α (w * m) = w * (w⁻¹ * α (w * m)) := by group
     _ = w * m := by rw [h]
 
-theorem pow_eq_one_of_mem_closure {S : Set G} (hS : S.Pairwise Commute) {n : ℕ}
-    (hn : ∀ s ∈ S, s ^ n = 1) {g : G} (hg : g ∈ Subgroup.closure S) : g ^ n = 1 := by
-  have hle := Subgroup.closure_le_centralizer_centralizer S
-  have hc : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, Commute x y := fun x hx y hy =>
-    Set.centralizer_centralizer_comm_of_comm hS x (hle hx) y (hle hy)
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => exact hn x hx
-  | one => exact one_pow n
-  | mul x y hx hy ihx ihy => rw [(hc x hx y hy).mul_pow, ihx, ihy, one_mul]
-  | inv x hx ih => rw [inv_pow, ih, inv_one]
-
 theorem not_dvd_card_of_pow_eq_one {p n : ℕ} (hp : p.Prime) (hpn : ¬p ∣ n) (H : Subgroup G)
     [Finite H] (hH : ∀ g ∈ H, g ^ n = 1) : ¬p ∣ Nat.card H := by
   intro hdvd
@@ -72,11 +61,5 @@ theorem not_dvd_card_of_pow_eq_one {p n : ℕ} (hp : p.Prime) (hpn : ¬p ∣ n) 
     rw [e]
     exact (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (N : Set G)).inv_mem ha) _).1
       (N.inv_mem ha')
-
-theorem commutatorElement_mul_of_commute {x v n : G} (h : Commute x n) : ⁅x, v * n⁆ = ⁅x, v⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h' : n * x⁻¹ = x⁻¹ * n := h.inv_left.eq.symm
-  calc x * (v * n) * x⁻¹ * (v * n)⁻¹ = x * v * (n * x⁻¹) * n⁻¹ * v⁻¹ := by group
-    _ = x * v * x⁻¹ * v⁻¹ := by rw [h']; group
 
 end CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2NonsplitGen

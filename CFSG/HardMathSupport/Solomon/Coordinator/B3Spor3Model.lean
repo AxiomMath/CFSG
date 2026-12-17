@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Phi
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ theorem b3SporPair_of_centralizer_phi {name : TauCeti.SporadicName} {p : ℕ} (h
   intro S _ _ hs hnc he β hβ
   have := hs
   have : Fact p.Prime := ⟨hp⟩
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnc
+  have hcen : Subgroup.center S = ⊥ := b3Lie_center_eq_bot hnc
   have hout : Nat.card (Outer S) ≤ 2 := hOut S hs hnc name he
   obtain ⟨s, rfl, hsp⟩ := exists_conj_of_pow hp hp2 hcen hout β hβ
   by_cases hs1 : s = 1
@@ -31,19 +32,6 @@ theorem b3SporPair_of_centralizer_phi {name : TauCeti.SporadicName} {p : ℕ} (h
   · have hord : orderOf s = p := orderOf_eq_prime hsp hs1
     rw [fixSubgroup_conj]
     exact h S he s hord
-
-theorem map_centralizer_mulEquiv {S M : Type*} [Group S] [Group M] (e : S ≃* M) (s : S) :
-    (Subgroup.centralizer ({s} : Set S)).map e.toMonoidHom =
-      Subgroup.centralizer ({e s} : Set M) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact hz.map e.toMonoidHom
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, hy]
 
 theorem b3SporPair_of_model {name : TauCeti.SporadicName} (hOut : SporadicOuterLeTwo)
     (M : Type) [Group M] [Finite M]
@@ -55,7 +43,7 @@ theorem b3SporPair_of_model {name : TauCeti.SporadicName} (hOut : SporadicOuterL
   let e : S ≃* M := he.some.trans hM.some.symm
   have ho : orderOf (e s) = 3 := by simp [hs]
   have h1 := h (e s) ho
-  rw [← map_centralizer_mulEquiv e s] at h1
+  rw [← map_centralizer_singleton_eq e s] at h1
   exact (b3Phi_map_iff Nat.prime_three e.toMonoidHom e.injective).1 h1
 
 theorem map_centralizer_subtype {G : Type*} [Group G] (P : Subgroup G) (x : P) :
@@ -76,5 +64,26 @@ theorem b3Phi_centralizer_of_perm {G : Type*} [Group G] [Finite G] (P : Subgroup
   intro x hx
   rw [← b3Phi_map_iff Nat.prime_three P.subtype P.subtype_injective, map_centralizer_subtype]
   exact h x x.2 (by rw [Subgroup.orderOf_coe]; exact hx)
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Open
+open CFSG.HardMathSupport.Timmesfeld.Coordinator
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
+set_option linter.unusedSectionVars false
+variable {G : Type*} [Group G] [Finite G] {p : ℕ}
+
+public theorem oPrimeCoreTrivialAt_subgroup_of_inf (P : Subgroup G)
+    (h : ∀ y ∈ P, orderOf y = p → GLAPPrimeCoreOf p (Subgroup.centralizer ({y} : Set G) ⊓ P) = ⊥) :
+    OPrimeCoreTrivialAt p ↥P := by
+  intro x hx
+  have hy := h x x.2 (by rw [Subgroup.orderOf_coe]; exact hx)
+  have hmap := map_glaPPrimeCoreOf_of_injective p P.subtype P.subtype_injective
+    (Subgroup.centralizer ({x} : Set ↥P))
+  rw [map_centralizer_subtype, hy] at hmap
+  exact (Subgroup.map_eq_bot_iff_of_injective _ P.subtype_injective).1 hmap
 
 end CFSG.HardMathSupport.Solomon.Coordinator

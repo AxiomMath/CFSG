@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L23b
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -45,14 +47,10 @@ theorem modules_g_of_1222 (h1222 : Stmt12_2_2) {T L V : Subgroup G} (h : Hyp1271
   · exfalso
     rcases hU with ⟨-, hU⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · have h135 := dvd_card_quot_pCore h.hatA6 (MulEquiv.refl _)
-      rw [F420.card_of_u33 hU] at h135
+      rw [StatedAPI.card_of_statedClassicalModel_psu_three_three hU] at h135
       exact absurd h135 (by decide)
     all_goals exact absurd h0 (by norm_num)
   · exact hg
-
-omit [Finite G] in
-theorem XOf_le (L : Subgroup G) : XOf L ≤ L :=
-  (oTwoUpper_le _).trans (Subgroup.map_subtype_le _)
 
 theorem commutator_mem_centralizer_of_mem_XOf (h1222 : Stmt12_2_2) {T L V : Subgroup G}
     (h : Hyp1271 G T L V) {x : G} (hx : x ∈ XOf L) {l : G} (hl : l ∈ L) :
@@ -131,7 +129,7 @@ theorem centralizer_z_le (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h128 : Stmt12_
     exact Dvd.intro _ (Subgroup.relIndex_mul_card (H := pCoreOf 2 (XOf L)) (K := XOf L))
   obtain ⟨⟨x, hxX⟩, hx3⟩ := exists_prime_orderOf_dvd_card' 3 h3X
   rw [Subgroup.orderOf_mk] at hx3
-  have hxM : x ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer (XOf_le L hxX)
+  have hxM : x ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer (L5.XOf_le L hxX)
   have hxV : x ∉ Subgroup.centralizer (V : Set G) :=
     fun hc => not_orderOf_three_of_mem_centralizer h1222 h128 hS.hyp hxM hc hx3
   have hx2X : x ^ 2 ∈ XOf L := Subgroup.pow_mem _ hxX 2

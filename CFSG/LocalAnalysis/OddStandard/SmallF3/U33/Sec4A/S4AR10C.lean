@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AY11F
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR10B
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -223,7 +224,7 @@ theorem r10_cent_mul (h : L41GPh8 t L S x₁ x₂ lam rho) {r k : G}
 theorem r10_cent_V_F2 (h : L41GPh9 t L S x₁ x₂ lam rho) :
     l41V S t x₁ x₂ ⊓ centralizer ((fourGrp x₁ x₂ : Subgroup G) : Set G) = l41F t x₁ x₂ rho := by
   have htF2 : ∀ x ∈ fourGrp x₁ x₂, t * x = x * t := fun x hx =>
-    m13_t_comm_base h.toL41GPh5 (m11_fourGrp_le_B x₁ x₂ hx)
+    m13_t_comm_base h.toL41GPh5 (pt_four_le_base x₁ x₂ hx)
   have hρ3 := n4_rho_cube h.toCtx0
   have htl : t * lam = lam * t := m13_t_comm_L h.toL41GPh5 (generators_mem_L h.toCtx0).2.2
   have hfix : ∀ x ∈ fourGrp x₁ x₂, rho * x = x * rho → x = 1 := fun x hx hxρ =>

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Misc.GL52MatCode
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_6
 
 public section
 
@@ -70,15 +71,6 @@ theorem mcode_bit (A : Mat) (i j : Fin 5) : (mcode A).testBit (5 * i + j) = zb (
   have e : (j : Nat) = 1 * j + 0 := by omega
   rw [e]
   exact h
-
-theorem bitK_eq (x i : Nat) : bitK x i = x.testBit i := by
-  have e : Nat.land (Nat.shiftRight x i) 1 = x / 2 ^ i % 2 := by
-    change (x >>> i) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  unfold bitK
-  change Nat.beq (Nat.land (Nat.shiftRight x i) 1) 1 = _
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ i) with h | h <;> rw [h] <;> rfl
 
 theorem rowK_bit (c i j : Nat) : (rowK c i).testBit j = (decide (j < 5) && c.testBit (5 * i + j)) := by
   unfold rowK

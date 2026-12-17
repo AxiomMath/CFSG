@@ -45,14 +45,6 @@ public section
 
 namespace CFSG.QuasithinUnique.Setup.Offender
 
-theorem char_two_add_self (F : Type*) [Field F] [CharP F 2] {W : Type*} [AddCommGroup W]
-    [Module F W] (w : W) : w + w = 0 := by
-  rw [← two_smul F w, show (2 : F) = 0 from CharP.cast_eq_zero F 2, zero_smul]
-
-theorem neg_eq_self_of_char_two_module (F : Type*) [Field F] [CharP F 2] {W : Type*}
-    [AddCommGroup W] [Module F W] (w : W) : -w = w :=
-  neg_eq_of_add_eq_zero_right (char_two_add_self F w)
-
 theorem charP_two_of_card_two (k : Type*) [Field k] (hk : Nat.card k = 2) : CharP k 2 := by
   have h2 : (2 : k) = 0 := by
     have := card_nsmul_eq_zero' (G := k) (x := (1 : k))

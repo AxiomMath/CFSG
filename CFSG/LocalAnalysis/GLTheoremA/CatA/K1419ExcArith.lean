@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -53,10 +54,6 @@ theorem two_pow_three_mul (n : ℕ) : (2 : ℕ) ^ (3 * n) = 8 ^ n := by
   rw [pow_mul]
   norm_num
 
-theorem two_pow_two_mul (n : ℕ) : (2 : ℕ) ^ (2 * n) = 4 ^ n := by
-  rw [pow_mul]
-  norm_num
-
 theorem odd_four_pow_sub_one {n : ℕ} (hn : n ≠ 0) : Odd (4 ^ n - 1) := by
   have h1 : 1 ≤ 4 ^ n := Nat.one_le_pow _ _ (by norm_num)
   have he : Even (4 ^ n) := (Nat.even_pow.2 ⟨by decide, hn⟩)
@@ -78,7 +75,7 @@ theorem L3U3Order.padicValNat_three {N : ℕ} (h : L3U3Order N) : padicValNat 3 
   · have hn : n ≠ 0 := by omega
     have h3 : ¬ 3 ∣ n := by omega
     have he : Even n := Nat.even_iff.2 (by omega)
-    rw [two_pow_three_mul, two_pow_two_mul] at hN
+    rw [two_pow_three_mul, CFSG.KS.Fi24Pc.two_pow_two_mul'] at hN
     have h4 : 4 ^ n - 1 ≠ 0 := (odd_four_pow_sub_one hn).pos.ne'
     have h8 : 8 ^ n - 1 ≠ 0 := (odd_eight_pow_sub_one hn).pos.ne'
     have hN0 : N ≠ 0 := by
@@ -100,7 +97,7 @@ theorem L3U3Order.padicValNat_three {N : ℕ} (h : L3U3Order N) : padicValNat 3 
   · have hn : n ≠ 0 := by omega
     have h3 : ¬ 3 ∣ n := by omega
     have ho : Odd n := Nat.odd_iff.2 (by omega)
-    rw [two_pow_three_mul, two_pow_two_mul] at hN
+    rw [two_pow_three_mul, CFSG.KS.Fi24Pc.two_pow_two_mul'] at hN
     have h4 : 4 ^ n - 1 ≠ 0 := (odd_four_pow_sub_one hn).pos.ne'
     have h8 : 8 ^ n + 1 ≠ 0 := by positivity
     have hN0 : N ≠ 0 := by
@@ -133,7 +130,7 @@ theorem L3U3Order.padicValNat_two {N : ℕ} (h : L3U3Order N) :
   obtain ⟨n, ⟨hn6, hN⟩ | ⟨hn6, hn1, hN⟩⟩ := h
   · have hn : n ≠ 0 := by omega
     refine ⟨n, by omega, by omega, ?_⟩
-    have h4 : Odd (2 ^ (2 * n) - 1) := by rw [two_pow_two_mul]; exact odd_four_pow_sub_one hn
+    have h4 : Odd (2 ^ (2 * n) - 1) := by rw [CFSG.KS.Fi24Pc.two_pow_two_mul']; exact odd_four_pow_sub_one hn
     have h8 : Odd (2 ^ (3 * n) - 1) := by rw [two_pow_three_mul]; exact odd_eight_pow_sub_one hn
     have hn4 := Nat.odd_iff.1 h4
     have hn8 := Nat.odd_iff.1 h8
@@ -148,7 +145,7 @@ theorem L3U3Order.padicValNat_two {N : ℕ} (h : L3U3Order N) :
     omega
   · have hn : n ≠ 0 := by omega
     refine ⟨n, by omega, by omega, ?_⟩
-    have h4 : Odd (2 ^ (2 * n) - 1) := by rw [two_pow_two_mul]; exact odd_four_pow_sub_one hn
+    have h4 : Odd (2 ^ (2 * n) - 1) := by rw [CFSG.KS.Fi24Pc.two_pow_two_mul']; exact odd_four_pow_sub_one hn
     have h8 : Odd (2 ^ (3 * n) + 1) := by rw [two_pow_three_mul]; exact odd_eight_pow_add_one hn
     have hn4 := Nat.odd_iff.1 h4
     have hn8 := Nat.odd_iff.1 h8
@@ -179,7 +176,7 @@ theorem L3U3Order.cases {N : ℕ} (h : L3U3Order N) : (5 ∣ N ∧ 7 ∣ N) ∨ 
   obtain ⟨n, ⟨hn6, hN⟩ | ⟨hn6, hn1, hN⟩⟩ := h
   · left
     obtain ⟨m, rfl⟩ : Even n := Nat.even_iff.2 (by omega)
-    rw [two_pow_three_mul, two_pow_two_mul] at hN
+    rw [two_pow_three_mul, CFSG.KS.Fi24Pc.two_pow_two_mul'] at hN
     have h5 : 5 ∣ 4 ^ (m + m) - 1 := by
       rw [← two_mul, pow_mul]
       norm_num

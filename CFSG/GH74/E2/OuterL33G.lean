@@ -30,16 +30,12 @@ attribute [local instance] instDecEqSD16
 
 attribute [local instance] instDecEqSD16
 
-theorem sd16_exists_central :
-    ∃ z : SD16M, (∀ w : SD16M, w * z = z * w) ∧ z * z = 1 ∧ z ≠ 1 :=
-  Certificates.certificate5015
-
 theorem exists_central_involution_sylow
     {G : Type} [Group G] {K SK S₁ : Subgroup G}
     (hSKK : SK ≤ K) (hSKS : SK ≤ S₁) (hKn : ∀ x ∈ S₁, ∀ k ∈ K, x * k * x⁻¹ ∈ K)
     (hS₁K : ∀ y ∈ S₁, y ∈ K → y ∈ SK) (eK : ↥SK ≃* SD16M) :
     ∃ s ∈ SK, s ≠ 1 ∧ s * s = 1 ∧ ∀ x ∈ S₁, x * s = s * x := by
-  obtain ⟨z, hzc, hz2, hz1⟩ := sd16_exists_central
+  obtain ⟨z, hzc, hz2, hz1⟩ := CertificateChecks.Batch5015.sd16_exists_central_0
   have hz : (∀ w : SD16M, w * z = z * w) ∧ z * z = 1 := ⟨hzc, hz2⟩
   refine ⟨(eK.symm z : G), (eK.symm z).2, ?_, ?_, ?_⟩
   · intro h

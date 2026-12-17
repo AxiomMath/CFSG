@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117Out
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117Defs
 public import CFSG.HardMathSupport.Timmesfeld.DFour.Triality
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -46,23 +48,14 @@ theorem d4Facts2 {K : Type} [Field K] [Finite K] {r f : ℕ} (hr : r.Prime) (_hr
   exact ⟨hQ0, hab, CFSG.RankThree.PartOne.KCOrthogonalSubfield.center_matrix_eq_bot
     (by norm_num) hnd hT⟩
 
-theorem one_le_of_card_field {K : Type} [Field K] [Finite K] {r f : ℕ} (hK : Nat.card K = r ^ f) :
-    1 ≤ f := by
-  rcases Nat.eq_zero_or_pos f with h | h
-  · subst h
-    have : 1 < Nat.card K := Finite.one_lt_card
-    rw [hK] at this
-    simp at this
-  · exact h
-
 theorem d4TrialityRankData_of (h1 : D4TrialityCentRank) (h2 : D4FourRank) (h3 : D4FieldFour) :
     D4TrialityRankData := by
   intro K _ _ r f hr hr2 hr3 hK X hX hXE
-  have hf : 1 ≤ f := one_le_of_card_field hK
+  have hf : 1 ≤ f := one_le_of_card_eq_pow hK
   obtain ⟨hQ0, hab2, hcen⟩ := d4Facts2 hr hr2 hf hK
   obtain ⟨-, -, -, -, hidx⟩ := d4Facts hr hr2 hf hK
   set Q := coordinateQuadPlus 4 K with hQdef
-  have hQv := CFSG.ComponentClassification.CatalogueBOrthogonalSemilinearFiltration.exists_nonzero_value Q hQ0
+  have hQv := exists_nonzero_value Q hQ0
   obtain ⟨g, hgE, hg⟩ := exists_gen_image Q
   obtain ⟨hEX, hXI⟩ := card_le_of_tower Nat.prime_three le_rfl (linearRange_normal Q) hidx g hgE hg
     (fun δ hδ hδp => mem_inner_of_mem_linearRange Q hQv hab2 Nat.prime_three (by norm_num) hδ hδp)

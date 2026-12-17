@@ -2,7 +2,7 @@ module
 
 public import Certificates.Kernel.OmegaEight.Bridge3009
 public import Certificates.Kernel.OmegaEight.DW27K
-public import Certificates.Certificate3119
+public import Certificates.Data.CFSGNative.J1.Certificate
 
 public section
 
@@ -132,9 +132,5 @@ end CertificateChecks.KernelO8
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate21101 :
-    CFSG.LargeExtraspecial.DW.Insp.dw27Check = true :=
-  KernelO8.dw27_k
 
 end Certificates

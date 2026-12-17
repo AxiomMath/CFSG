@@ -36,24 +36,18 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
 namespace CFSG.Monster.Existence
 
-private theorem commutator_le_of_index_eq_two {G : Type*} [Group G] {K : Subgroup G}
-    (hK : K.index = 2) : commutator G ≤ K := by
-  have : K.Normal := Subgroup.normal_of_index_eq_two hK
-  have hc : Nat.card (G ⧸ K) = 2 := hK
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (G ⧸ K) := isCyclic_of_prime_card hc
-  exact (Subgroup.Normal.quotient_commutative_iff_commutator_le).1 inferInstance
-
 theorem eq_commutator_of_index_eq_two {G : Type*} [Group G] (h2 : (commutator G).index = 2)
     {K : Subgroup G} (hK : K.index = 2) : K = commutator G := by
   have : K.FiniteIndex := ⟨by rw [hK]; norm_num⟩
   have : (commutator G).FiniteIndex := ⟨by rw [h2]; norm_num⟩
-  exact (Subgroup.eq_of_index_dvd_index (commutator_le_of_index_eq_two hK)
+  exact (Subgroup.eq_of_index_dvd_index (Wreathed.BrauerWong.commutator_le_of_index_two hK)
     (by rw [h2, hK])).symm
 
 theorem not_mem_of_relIndex_eq_two {G G' : Type*} [Group G] [Group G'] (ρ : G ≃* G')

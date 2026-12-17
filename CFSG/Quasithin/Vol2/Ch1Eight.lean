@@ -52,12 +52,12 @@ theorem lemma_1_2_8_one_le (hQ : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
   have hQ' := sqtkHyp_quotient_of_pCoreOf_ne_bot hQ hs hnab hHne
   have hsH : s ∈ K ⊔ S := (le_sup_right : S ≤ K ⊔ S) hs'.1
   have hKs : K.map (MulAut.conj s).toMonoidHom ∈ cComp (K ⊔ S) := map_conj_mem_cComp hKH hsH
-  have hLs : L.map (MulAut.conj s).toMonoidHom = L := A38.map_conj_eq_iff.mpr hs'.2
+  have hLs : L.map (MulAut.conj s).toMonoidHom = L := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hs'.2
   have hLKs : L ≤ K.map (MulAut.conj s).toMonoidHom :=
     calc L = L.map (MulAut.conj s).toMonoidHom := hLs.symm
       _ ≤ K.map (MulAut.conj s).toMonoidHom := Subgroup.map_mono hLK
   have heq := lemma_1_2_4_unique (h37 _ hQ') (mem_lFamily_of_isLocal hL) hKH hKs hLK hLKs
-  exact ⟨hs'.1, A38.map_conj_eq_iff.mp heq.symm⟩
+  exact ⟨hs'.1, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp heq.symm⟩
 
 theorem lemma_1_2_8_one (hQ : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) (h37 : A37ForSQTK) (h128 : Lemma128One) {S L K : Subgroup G}
@@ -74,9 +74,9 @@ theorem lemma_1_2_8_one_conj (hQ : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
       L ⊔ L.map (MulAut.conj s).toMonoidHom ≤ K ⊔ K.map (MulAut.conj s).toMonoidHom := by
   have heq := lemma_1_2_8_one hQ hs hnab h37 h128 hL hK hLK
   refine ⟨fun h => hne ?_, sup_le_sup hLK (Subgroup.map_mono hLK)⟩
-  have hsK : s ∈ S ⊓ Subgroup.normalizer (K : Set G) := ⟨hsS, A38.map_conj_eq_iff.mp h⟩
+  have hsK : s ∈ S ⊓ Subgroup.normalizer (K : Set G) := ⟨hsS, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h⟩
   rw [← heq] at hsK
-  exact A38.map_conj_eq_iff.mpr hsK.2
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hsK.2
 
 theorem lemma_1_2_8_three (h128 : Lemma128Two) (hQ : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) {S L : Subgroup G} (hL : quasithinIsLocal S L)

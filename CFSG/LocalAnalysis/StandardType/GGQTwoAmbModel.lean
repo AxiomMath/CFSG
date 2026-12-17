@@ -68,3 +68,37 @@ attribute [instance] GGQTwoAmbModel.instFintype GGQTwoAmbModel.instDecEq
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem lup10j_card_Bs {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
+    {x y : G} {L H : Subgroup G} (M : GGQTwoAmbModel p Bs x y L H) (e : Fin 5 ≃ M.ι)
+    (hbas : M.toLin.Basis) : Nat.card Bs = p ^ 5 := by
+  have h1 : Nat.card Bs = Nat.card M.V := Nat.card_congr M.model.toEquiv
+  have h3 : Fintype.card M.ι = Module.finrank (ZMod p) M.V := hbas.2
+  have h2 : Module.finrank (ZMod p) M.V = 5 := by
+    rw [← h3, Fintype.card_congr e.symm, Fintype.card_fin]
+  have : Module.Finite (ZMod p) M.V := Module.finite_of_finrank_pos (by rw [h2]; norm_num)
+  rw [h1, Module.natCard_eq_pow_finrank (K := ZMod p), Nat.card_zmod, h2]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem lup10aj_model_pow {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
+    {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (b : ↥Bs) (n : ℕ) :
+    M.model (Additive.ofMul (b ^ n)) = n • M.model (Additive.ofMul b) := by
+  rw [ofMul_pow, map_nsmul]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem lup10aj_smul_model {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
+    {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (b : ↥Bs) (t : ZMod 3) :
+    t • M.model (Additive.ofMul b) = M.model (Additive.ofMul (b ^ t.val)) := by
+  rw [show t • M.model (Additive.ofMul b) =
+      (t.val : ZMod 3) • M.model (Additive.ofMul b) from by rw [ZMod.natCast_zmod_val],
+    Nat.cast_smul_eq_nsmul, lup10aj_model_pow]
+
+end CFSG.StandardType

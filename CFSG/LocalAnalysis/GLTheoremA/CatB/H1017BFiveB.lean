@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017BFiveDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017BFiveA
 public import CFSG.RankThree.Native.FiveLocalForms
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,10 +24,6 @@ private theorem map_conj_le_centralizer (g : G) {F W : Subgroup G}
   rw [mem_centralizer_iff]
   rintro _ ⟨y, hy, rfl⟩
   rw [← map_mul, ← map_mul, mem_centralizer_iff.1 (hFW hx) y hy]
-
-private theorem card_map_conj (g : G) (H : Subgroup G) :
-    Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-  card_map_of_injective (MulAut.conj g).injective
 
 private theorem pure_map_conj (g : G) {z : G} {F : Subgroup G}
     (h : ∀ f ∈ F, f ≠ 1 → ∃ (c : ℕ) (k : G), k * z ^ c * k⁻¹ = f) :
@@ -148,7 +145,7 @@ theorem false_of_five_two_four_B
     Sylow.exists_subgroup_card_pow_prime_of_le_card Nat.prime_two hW.isPGroup hWc
   have hW0W : W'.map W.subtype ≤ W := map_subtype_le W'
   refine false_of_card_eq (P := PFive) CFSG.RankThree.Native.bFiveRel.orderOf_z orderOf_sFiveA
-    (CFSG.RankThree.Native.bFiveRel.P_sylow CFSG.RankThree.Native.factorization_card_B_five)
+    (CFSG.RankThree.Native.bFiveRel.P_sylow RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.BScal.factorization_card_B_five)
     (fun y hy => (CFSG.RankThree.Native.bFiveRel.mem_H0.1
       (CFSG.RankThree.Native.bFiveRel.P_le_H0 hy)).2)
     CFSG.HardMathSupport.Dickson.I271.tabBFive_hconj

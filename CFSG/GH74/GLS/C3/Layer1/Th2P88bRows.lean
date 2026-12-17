@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P88bNV
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,32 +19,6 @@ theorem two_le_pRank_Q_of_struct {x y : G} {K T S M L : Subgroup G}
   have h2 : (2 : ℕ) ^ pRank 2 ↥(T ⊓ CxK x K) = 2 ^ 2 := by omega
   have h3 : pRank 2 ↥(T ⊓ CxK x K) = 2 := Nat.pow_right_injective (le_refl 2) h2
   omega
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers (x : G) :
-    centralizer ({x} : Set G) ≤ normalizer ((zpowers x : Subgroup G) : Set G) := by
-  intro n hn
-  have hc : n * x = x * n := Subgroup.mem_centralizer_singleton_iff.1 hn
-  have hcomm : ∀ k : ℤ, n * x ^ k * n⁻¹ = x ^ k := fun k => by
-    have h1 : n * x ^ k = x ^ k * n := (Commute.zpow_right (show Commute n x from hc) k).eq
-    rw [h1]
-    group
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-    rw [hcomm k]
-    exact Subgroup.zpow_mem_zpowers x k
-  · intro hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hh
-    have : h = x ^ k := by
-      have h2 : n * h * n⁻¹ = x ^ k := hk.symm
-      have h3 : n * x ^ k * n⁻¹ = x ^ k := hcomm k
-      have h4 : n * h * n⁻¹ = n * x ^ k * n⁻¹ := h2.trans h3.symm
-      simpa using h4
-    rw [this]
-    exact Subgroup.zpow_mem_zpowers x k
 
 theorem cent_core_A7 (hG : C3Hyp G) {x y : G} {K T S M : Subgroup G} (hstd : Th2Std x y K T S)
     (h7 : Nonempty (kBar K ≃* alternatingGroup (Fin 7))) (hKM : K ≤ M)
@@ -72,7 +47,7 @@ theorem cent_core_A7 (hG : C3Hyp G) {x y : G} {K T S M : Subgroup G} (hstd : Th2
     (Subgroup.zpowers_le).2 ⟨hstd.x_mem_T, hstd.x_mem_CxK⟩
   have hVA : (zpowers x : Subgroup G) ≤ A := (Subgroup.zpowers_le).2 hxA
   have hCN : centralizer ({x} : Set G) ≤ normalizer ((zpowers x : Subgroup G) : Set G) :=
-    centralizer_le_normalizer_zpowers x
+    ggCentralizer_le_normalizer_zpowers x
   have hAN : A ≤ normalizer ((zpowers x : Subgroup G) : Set G) := by
     intro a ha
     apply hCN
@@ -97,7 +72,7 @@ theorem cent_core_A7 (hG : C3Hyp G) {x y : G} {K T S M : Subgroup G} (hstd : Th2
     have heq : normalizer ((zpowers x : Subgroup G) : Set G) ⊓ (T ⊓ CxK x K) = T ⊓ CxK x K :=
       inf_eq_right.2 hQN
     rw [heq]
-    exact isSylowOf_of_le_of_le hQ (le_inf hQN hQ.le) inf_le_right
+    exact C3.Layer1.Thm1.isSylowOf_of_le hQ (le_inf hQN hQ.le) inf_le_right
   exact hCN.trans (nv7_term hG hstd h7 hKM hQ hterm hVQ hVel hVne hQ1 hO hU hFUV)
 
 theorem cent_r3c (h82 : B_thm2_l82) (hG : C3Hyp G) {x y : G} {K T S M B : Subgroup G}

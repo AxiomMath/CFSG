@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HStandard
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,15 +11,6 @@ open CFSG.Quasithin CFSG.Quasithin.H
 open scoped Matrix
 
 variable {K : Type} [Field K]
-
-theorem two_eq_zero_of_card [Finite K] (hK : Nat.card K = 4) : (2 : K) = 0 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  have h4 : (2 : K) * 2 = 0 := by
-    rw [← h]
-    norm_num
-  exact mul_self_eq_zero.mp h4
 
 theorem exists_omega [Finite K] (hK : Nat.card K = 4) :
     ∃ ω : K, ω ≠ 1 ∧ ω ^ 3 = 1 ∧ ω ^ 2 + ω + 1 = 0 := by
@@ -176,12 +168,12 @@ theorem card_modEq_fix {α : Type*} [Finite α] (σ : Equiv.Perm α) (h : σ ^ 1
   have := Fintype.ofFinite α
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have h' : σ ^ 11 ^ 1 = 1 := by rw [pow_one]; exact h
-  have hc := Equiv.Perm.card_compl_support_modEq h'
-  have e : (σ.supportᶜ : Finset α).card = Nat.card {x // σ x = x} := by
+  have hc := Equiv.Perm.card_compl_supportFinset_modEq h'
+  have e : (σ.supportFinsetᶜ : Finset α).card = Nat.card {x // σ x = x} := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     congr 1
     ext x
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
   rw [Nat.card_eq_fintype_card, ← e]
   exact hc.symm
 
@@ -231,7 +223,7 @@ theorem mulVec_eq_of_orderOf_eleven [Finite K] (hK : Nat.card K = 4) (E : Submod
 theorem eig_one_eq_bot [Finite K] (hK : Nat.card K = 4) (hperf : commutator ↥Γ₀ = ⊤)
     {z : ↥Γ₀} (hz : z ∈ Subgroup.center ↥Γ₀) (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) {g : ↥Γ₀}
     (hg : orderOf g = 11) : eig (mat z) 1 = ⊥ := by
-  have h2 := two_eq_zero_of_card hK
+  have h2 := two_eq_zero_of_card_four hK
   obtain ⟨ω, hω1, hω3, hω⟩ := exists_omega hK
   have hω6 : (ω ^ 2) ^ 3 = 1 := by
     rw [← pow_mul, show 2 * 3 = 3 * 2 from rfl, pow_mul, hω3, one_pow]

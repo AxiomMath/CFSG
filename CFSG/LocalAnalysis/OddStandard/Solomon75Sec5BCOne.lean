@@ -73,7 +73,7 @@ private theorem bcOne_permData (hn : 8 ≤ n) {B : Subgroup X} (MB : AhatModel X
     y := MB.permX P.y
     w := MB.permX P.x
     c := MB.permX P.a
-    τ_sq := perm_sq_eq_one hn MB hzN hzz
+    τ_sq := AhatModel.perm_mul_self_eq_one hn MB hzN hzz
     τ_ne := hτ
     card_W := ?_
     W_zpowers := ?_
@@ -146,7 +146,7 @@ private theorem bcOne_sec5Comp_K0 (h : Sec5Data X n z Z S) (h1 : Sec5One X n Z) 
   obtain ⟨g, hgZ, hg1⟩ := hs.conj
   have hgz : g⁻¹ * s * g = z := by
     rw [hZ] at hgZ
-    rcases (mem_zpowers_iff_of_orderOf_two hz2).1 hgZ with h0 | h0
+    rcases (gzNo_mem_zpowers_iff hz2).1 hgZ with h0 | h0
     · exact absurd h0 hg1
     · exact h0
   have hgs : (g⁻¹)⁻¹ * z * g⁻¹ = s := by

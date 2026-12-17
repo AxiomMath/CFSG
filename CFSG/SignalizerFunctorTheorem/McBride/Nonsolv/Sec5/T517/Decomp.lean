@@ -220,7 +220,7 @@ theorem inf_jTilde_eq_projIn {J : Subgroup Γ} (hJ : J ∈ lcal H) :
       obtain ⟨b, hb, hb1⟩ := S.exists_ne_one
       exact le_thetaSup hb hb1 (thetaOf_le_apply hb hb1 (w ⟨J, hJ⟩).2)
     have hsup := hdp.sup_eq ▸ haW
-    obtain ⟨y, hy, l, hl, hyl⟩ := (mem_sup_iff_of_commute hdp.commute).mp hsup
+    obtain ⟨y, hy, l, hl, hyl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hdp.commute).mp hsup
     have hlcJ := S.sSup_Y_diff_le_centralizer hJ hl
     have hyH : y ∈ H := S.thetaSup_le_H (Subgroup.mem_inf.mp hy).1
     have hyJ : y ∈ jTilde H J := (Subgroup.mem_inf.mp hy).2

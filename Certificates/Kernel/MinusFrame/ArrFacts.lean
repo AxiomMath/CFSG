@@ -13,19 +13,13 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.PermPi
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.RankThree.Native
 open CertificateChecks.KernelMinusEnum
 
-theorem gC {k : Nat} (hk : k < 65) : canonK 65 7 (mask 7) (65 * 7) (ME.G k) = true :=
-  allN_spec kG k (by rw [nums.1]; exact hk)
-
-theorem rowE {k : Nat} (hk : k < 65) : minusTable[k]! = unpack 65 7 (ME.G k) :=
-  bind.2 k (by rw [nums.1]; exact hk)
-
 theorem notMem : MinusFrame.notMemCheck () = true := by
   unfold MinusFrame.notMemCheck
   dsimp only
   rw [bindX.1, List.all_eq_true]
   intro k hk
   rw [List.mem_range] at hk
-  rw [rowE hk, eqA_unpack (canonX (by omega)) (gC hk)]
+  rw [KernelMinusEnum.rowM hk, eqA_unpack (canonX (by omega)) (gC hk)]
   exact allN_spec kNotMemP k hk
 
 theorem cent : MinusFrame.centCheck () = true := by
@@ -35,7 +29,7 @@ theorem cent : MinusFrame.centCheck () = true := by
   intro k hk
   rw [List.mem_range] at hk
   have hX := canonX (k := 0) (by omega)
-  rw [rowE hk]
+  rw [KernelMinusEnum.rowM hk]
   unfold commutesA
   rw [compA_unpack hX (gC hk), compA_unpack (gC hk) hX,
     eqA_unpack (canonK_pcomp hX (gC hk)) (canonK_pcomp (gC hk) hX)]
@@ -50,7 +44,7 @@ theorem notMul : MinusFrame.notMulCheck () = true := by
   intro b _
   have ha := cent_lt' a
   have hb := cent_lt' b
-  rw [rowE ha, rowE hb, compA_unpack (gC ha) (gC hb),
+  rw [KernelMinusEnum.rowM ha, KernelMinusEnum.rowM hb, compA_unpack (gC ha) (gC hb),
     eqA_unpack (canonK_pcomp (gC ha) (gC hb)) (canonX (by omega))]
   exact allN_spec (allN_spec kNotMulP a a.2) b b.2
 

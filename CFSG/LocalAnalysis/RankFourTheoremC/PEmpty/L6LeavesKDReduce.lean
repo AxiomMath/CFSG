@@ -18,21 +18,12 @@ theorem fusionIsSylowIn_of_isSylowOf {Y : Type} [Group Y] [Finite Y]
     {S K : Subgroup Y} (h : CFSG.ABGLocalTools.IsSylowOf 2 S K) : fusionIsSylowIn 2 S K :=
   ⟨h.le, h.isPGroup, fun _P hPK hP hSP => (h.eq_of_le hSP hPK hP)⟩
 
-theorem isSylowOf_subgroupOf_top {Y : Type} [Group Y] [Finite Y]
-    {Xs Vb : Subgroup Y} (hV : CFSG.ABGLocalTools.IsSylowOf 2 Vb Xs) :
-    CFSG.ABGLocalTools.IsSylowOf 2 (Vb.subgroupOf Xs) ⊤ := by
-  apply (CFSG.ABGLocalTools.isSylowOf_map_subtype_iff Xs).mp
-  have htop : (⊤ : Subgroup ↥Xs).map Xs.subtype = Xs := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hV.le, htop]
-  exact hV
-
 theorem exists_mem_sylow_component {Y : Type} [Group Y] [Finite Y] {Xs Vb : Subgroup Y}
     (hV : CFSG.ABGLocalTools.IsSylowOf 2 Vb Xs) (hpc : pCore 2 ↥Xs = ⊥)
     (hodd : oddCore ↥Xs = ⊥) {K : Subgroup ↥Xs} (hK : IsComponent K) :
     ∃ x : ↥Xs, x ≠ 1 ∧ (x : Y) ∈ Vb ∧ x ∈ K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVs := isSylowOf_subgroupOf_top hV
+  have hVs := GH74.GLS.Stage2.Final.Thm6.L2012.isSylowOf_subgroupOf hV
   have hE : (layer ↥Xs).Normal := layer_normal_of_group ↥Xs
   have hEtop : (⊤ : Subgroup ↥Xs) ≤ normalizer ((layer ↥Xs : Subgroup ↥Xs) : Set ↥Xs) :=
     le_of_eq (Subgroup.normalizer_eq_top_iff.mpr hE).symm
@@ -300,7 +291,7 @@ theorem abstract_reduction {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Pri
   have hEnorm : (layer ↥Xs).Normal := layer_normal_of_group ↥Xs
   have hEtop : (⊤ : Subgroup ↥Xs) ≤ normalizer ((layer ↥Xs : Subgroup ↥Xs) : Set ↥Xs) :=
     le_of_eq (Subgroup.normalizer_eq_top_iff.mpr hEnorm).symm
-  have hVs := isSylowOf_subgroupOf_top hV
+  have hVs := GH74.GLS.Stage2.Final.Thm6.L2012.isSylowOf_subgroupOf hV
   have hWs : CFSG.ABGLocalTools.IsSylowOf 2 (Vb.subgroupOf Xs ⊓ layer ↥Xs) (layer ↥Xs) :=
     hVs.inf_of_le_normalizer le_top hEtop
   have hKE : K₀ ≤ layer ↥Xs := by

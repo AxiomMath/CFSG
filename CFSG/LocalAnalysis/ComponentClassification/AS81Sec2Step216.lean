@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step215
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2LocalQ
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2OmegaPts
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Psi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,14 +37,6 @@ theorem exists_eq_act_add : ∀ v : Fin 5 → ZMod 2, Sec2V4.IsEven v →
 theorem eq_zero_of_act_add : ∀ u : Fin 5 → ZMod 2, Sec2V4.IsEven u →
     Sec2V4.act σ5 u + u = 0 → u = 0 := by
   decide +kernel
-
-theorem not_isMulCommutative : ¬ IsMulCommutative (alternatingGroup (Fin 5)) := by
-  intro h
-  let a : alternatingGroup (Fin 5) :=
-    ⟨swap 0 1 * swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  let b : alternatingGroup (Fin 5) :=
-    ⟨swap 0 1 * swap 1 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  exact absurd (h.is_comm.comm a b) (by decide)
 
 end Sec2Five
 
@@ -160,7 +155,7 @@ theorem exists_t_of (h21 : Step21) (h24 : Step24) (h26 : Step26) (h212 : Step212
   have hQHT : sec2H E F ⊔ sec2T E T₀ ≤ normalizer (hD.Q : Set G) :=
     C.le_normalizer_Qt hS hHS ht hTH
   have hQeq : hD.Q = Q := hQ.unique _ (C.isQ8Cube_Qt hS hHS hx ht hzZ hz1 hz) (hD.Q_le hST htT)
-    (hQHT (mem_sup_left hyH))
+    (hQHT (Subgroup.mem_sup_left hyH))
   refine ⟨t, hQeq ▸ hS.t_mem_Qt ht.normS ht.sq, hTH, hS.Wt t, C.card_Wt hS hx ht,
     hQeq ▸ hS.Wt_le_Qt ht.normS ht.sq, hS.Wt_le, fun s hs hst => ⟨hs, hst⟩⟩
 
@@ -225,7 +220,7 @@ theorem rho_mem_omega_of_mem_sec2H (h24 : Step24) (h26 : Step26) (hZQ : sec2Z A 
     simpa only [commutatorElement_def, map_mul, map_inv] using this
   have hperf : commutator (alternatingGroup (Fin 5)) = ⊤ :=
     CFSG.GroupTheory.commutator_eq_top_of_isSimpleGroup (alternatingGroup.isSimpleGroup (by simp))
-      Sec2Five.not_isMulCommutative
+      not_isMulCommutative_five
   set f : ↥(sec2H E F) →* ((Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 → ZMod 2)) :=
     ρ.comp (inclusion hHK) with hf
   have hY : commutator ↥(sec2H E F) ⊔ (sec2S A R E F).subgroupOf (sec2H E F) ≤
@@ -247,7 +242,7 @@ theorem rho_mem_omega_of_mem_sec2H (h24 : Step24) (h26 : Step26) (hZQ : sec2Z A 
       rw [← C.ker, MonoidHom.mem_ker, map_mul, map_inv, hkk', inv_mul_cancel]
     have e : k = k' * (k'⁻¹ * k) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hk') (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left hk') (Subgroup.mem_sup_right h1)
   exact hY (htop ▸ mem_top (⟨h, hh⟩ : ↥(sec2H E F)))
 
 include hQ in
@@ -302,15 +297,15 @@ theorem le_card_map_sec2H (h24 : Step24) (h26 : Step26) (h212 : Step212)
     rintro _ ⟨k, ⟨hkH, hk1⟩, rfl⟩
     have hkS : (k : G) ∈ sec2S A R E F := hstep k hkH hk1
     exact hWt k hkS (hzZ ((rho_eq_one_iff hadd hsurj hker hK k).mp hk1 t htQ))
-  have h1 := Sec2.card_eq_card_inf_ker_mul_card_map' ρ ((sec2H E F).subgroupOf K)
+  have h1 := card_eq_mul_card_map ρ ((sec2H E F).subgroupOf K)
   have h2 : Nat.card ((sec2H E F).subgroupOf K ⊓ ρ.ker : Subgroup ↥K) ≤ 64 := by
     rw [← hW64, ← card_map_of_injective K.subtype_injective]
     exact Subgroup.card_le_of_le hle
   have hH : Nat.card ((sec2H E F).subgroupOf K) = 61440 := by
-    rw [NXKernel.card_subgroupOf, inf_eq_left.mpr hHK]
+    rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr hHK]
     have hidx : (sec2S A R E F).relIndex (sec2H E F) = 60 := by
       rw [Subgroup.relIndex, ← C.ker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr C.surj,
-        Subgroup.card_top, Sec2V4.card_alternatingGroup_five]
+        Subgroup.card_top, card_alternatingGroup_fin_five]
     have h3 := Subgroup.relIndex_mul_card (sec2S A R E F) (sec2H E F)
     rw [hidx, inf_eq_left.mpr hSH, C.card_S hSp] at h3
     omega
@@ -506,11 +501,11 @@ theorem step216_of (h21 : Step21) (h24 : Step24) (h26 : Step26)
           have h1 : sec2S A R E F ⊓ sec2P E = sec2P E := inf_eq_right.mpr fun p hp => hall p hp
           rw [h1, hPE] at hSPE
           norm_num at hSPE
-        have h1 : C.φ ⟨p, mem_sup_left hp⟩ ∈
+        have h1 : C.φ ⟨p, Subgroup.mem_sup_left hp⟩ ∈
             ((sec2M Q (sec2T E T₀)).subgroupOf (sec2H E F)).map C.φ :=
-          ⟨⟨p, mem_sup_left hp⟩, hTM (le_sup_left.trans hPST hp), rfl⟩
+          ⟨⟨p, Subgroup.mem_sup_left hp⟩, hTM (le_sup_left.trans hPST hp), rfl⟩
         rw [hb, mem_bot] at h1
-        have h2 : (⟨p, mem_sup_left hp⟩ : ↥(sec2H E F)) ∈ C.φ.ker := h1
+        have h2 : (⟨p, Subgroup.mem_sup_left hp⟩ : ↥(sec2H E F)) ∈ C.φ.ker := h1
         rw [C.ker] at h2
         exact hpS h2
       · intro h hh
@@ -530,7 +525,7 @@ theorem step216_of (h21 : Step21) (h24 : Step24) (h26 : Step26)
       intro h
       apply hcw
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp h
-      rw [conj_zpow_eq (mem_centralizer_singleton_iff.mp hc.2) k]
+      rw [a1413CaseI_conj_zpow_eq (mem_centralizer_singleton_iff.mp hc.2) k]
       exact hwZ
     have hwQ : w ∈ Q := hZQ hwZ
     have hp₀ : ψ w ≠ 0 := fun h => hwz ((hker w hwQ).mp h)
@@ -547,7 +542,7 @@ theorem step216_of (h21 : Step21) (h24 : Step24) (h26 : Step26)
         apply hwz
         obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h'
         have e : w = h⁻¹ * (h * w * h⁻¹) * h := by group
-        have h2 := conj_zpow_eq (mem_centralizer_singleton_iff.mp (inv_mem (hNz (hHN hh)))) k
+        have h2 := a1413CaseI_conj_zpow_eq (mem_centralizer_singleton_iff.mp (inv_mem (hNz (hHN hh)))) k
         rw [inv_inv] at h2
         rw [e, ← hk, h2]
         exact zpow_mem (mem_zpowers z) k
@@ -568,7 +563,7 @@ theorem step216_of (h21 : Step21) (h24 : Step24) (h26 : Step26)
       have hcI : Nat.card (I.subgroupOf (timmesfeldOmega qMinus)) =
           Nat.card (MulAction.stabilizer ↥(timmesfeldOmega qMinus) (ψ w)) := by
         refine le_antisymm (Subgroup.card_le_of_le hle) ?_
-        rw [Sec2Omega.card_stabilizer hp₀ hq₀, NXKernel.card_subgroupOf,
+        rw [Sec2Omega.card_stabilizer hp₀ hq₀, natCard_subgroupOf_eq_inf,
           inf_eq_left.mpr hIΩ]
         exact hcard
       have heq := Subgroup.eq_of_le_of_card_ge hle hcI.ge
@@ -619,7 +614,7 @@ theorem step216_of (h21 : Step21) (h24 : Step24) (h26 : Step26)
       have h1 := (hker _ hcwQ).mp h
       have e : w = c⁻¹ * (c * w * c⁻¹) * c := by group
       obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h1
-      have h2 := conj_zpow_eq (mem_centralizer_singleton_iff.mp (inv_mem hc.2)) k
+      have h2 := a1413CaseI_conj_zpow_eq (mem_centralizer_singleton_iff.mp (inv_mem hc.2)) k
       rw [inv_inv] at h2
       rw [e, ← hk, h2]
       exact zpow_mem (mem_zpowers z) k

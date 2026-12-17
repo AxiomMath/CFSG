@@ -31,6 +31,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Main
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294SporJ3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294SporRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294SporRankFive
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -53,7 +54,7 @@ theorem gl83GenericKFacts_unconditional
           CFSG.HardMathSupport.Solomon.Coordinator.defCharInnerCoreFree_holds
           Bal3.kDOutDerived_holds Bal3.i294OuterDiag_holds
           (CFSG.AGLEmbedding.not_dvd_card_outer_sporadic
-              CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group)
+              RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group)
           (Bal3.sporadicCentralizerPPart_of_three Bal3.sporadicThreeRankThree_holds
               Bal3.j3ThreeCentralizer_holds)
           (Bal3.i294InnerLieCross_of_inputs Bal3.i294CrossLargePrime_holds

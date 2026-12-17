@@ -36,8 +36,8 @@ theorem false_of_map_conj_eq_map_of_l34SuzOdd
   obtain ⟨hdK, hd1, hd2, hau, hatd, havd, hadd⟩ :=
     root_identities_of_l34SuzOdd hS hD hu hu1 hc hPu hcomp hK hv hvP haP ha hat hd
   have hdA : d ∈ A := le_A_of_l34SuzOddData hD hdK
-  have hEu := sup_zpowers_le_centralizer_inf_of_l34SuzOdd hS hD (mem_sup_left hu)
-  have hEv := sup_zpowers_le_centralizer_inf_of_l34SuzOdd hS hD (mem_sup_left hv)
+  have hEu := sup_zpowers_le_centralizer_inf_of_l34SuzOdd hS hD (Subgroup.mem_sup_left hu)
+  have hEv := sup_zpowers_le_centralizer_inf_of_l34SuzOdd hS hD (Subgroup.mem_sup_left hv)
   have hud : u * d = d * u := (mem_centralizer_iff.mp hEu.2 d hdK).symm
   have hvd : v * d = d * v := (mem_centralizer_iff.mp hEv.2 d hdK).symm
   have huA : u ∈ A := hD.le_A hu

@@ -22,7 +22,7 @@ theorem exists_flag_of_le {R T : Submodule K (Fin 6 → K)} (hR : finrank K R = 
     have h3 := hT.1
     rw [← h, hR] at h3
     exact absurd h3 (by decide)
-  obtain ⟨v, hvT, hvR⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨v, hvT, hvR⟩ := exists_mem_notMem_of_lt hlt
   have hv0 : v ≠ 0 := fun h => hvR (h ▸ R.zero_mem)
   have hdisj : R ⊓ K ∙ v = ⊥ := by
     rw [eq_bot_iff]

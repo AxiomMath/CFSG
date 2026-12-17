@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthMaxTS
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,15 +14,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal
 section Prelim
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-private theorem nondeg_polarBilin_of_forall (h : ∀ v, (∀ w, polar Q v w = 0) → v = 0) :
-    (polarBilin Q).Nondegenerate :=
-  ⟨fun v hv => h v fun w => by simpa using hv w,
-    fun w hw => h w fun v => by rw [polar_comm]; simpa using hw v⟩
-
-private theorem polar_self_eq_zero_charTwo [CharP K 2] (Q : QuadraticForm K V) (v : V) :
-    polar Q v v = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
 
 end Prelim
 
@@ -53,10 +47,10 @@ theorem eq_span_or_eq_orth_of_eichlerStable_of_map_ne_zero [Finite K] [CharP K 2
   have hau : a • u ∈ X := X.smul_mem a (hLX (Submodule.mem_span_singleton_self u))
   have hsX : y + a • u ∈ X := X.add_mem hyX hau
   have hs : Q (y + a • u) = 0 := by
-    rw [QuadraticMap.map_add Q, map_smul_eq_sq, polar_smul_right_eq, polar_comm Q y u, hyu, hay]
+    rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_right_eq, polar_comm Q y u, hyu, hay]
     linear_combination (Q y) * h2
   have hus : polar Q u (y + a • u) = 0 := by
-    rw [polar_add_right, polar_smul_right_eq, hyu, polar_self_eq_zero_charTwo Q u]
+    rw [polar_add_right, polar_smul_right_eq, hyu, polar_self_char_two Q u]
     ring
   have hsL : y + a • u ∉ Submodule.span K {u} := by
     intro hs'
@@ -77,7 +71,7 @@ theorem card_le_sq_of_fixes_perp [FiniteDimensional K V]
     (Γ : Finset (K × (V ≃ₗ[K] V)))
     (hΓ : ∀ t ∈ Γ, (∀ x, Q (t.2 x) = Q x) ∧ ∀ a, polar Q a u = 0 → t.2 a = a) :
     Γ.card ≤ Nat.card K ^ 2 := by
-  have hQ := nondeg_polarBilin_of_forall hnd
+  have hQ := nondeg_of_forall hnd
   obtain ⟨a₀, ha₀⟩ : ∃ a, polar Q u a ≠ 0 := by
     by_contra h
     push Not at h
@@ -138,11 +132,11 @@ theorem card_le_sq_of_fix_pair_of_map_ne_zero
     (hΓ : ∀ t ∈ Γ, (∀ v, Q (t.2 v) = Q v) ∧ t.2 u = u ∧ t.2 b = b ∧
       ∃ k : K, t.2 g + t.1 • b - g = k • u) :
     Γ.card ≤ Nat.card K ^ 2 := by
-  have hQ := nondeg_polarBilin_of_forall hnd
+  have hQ := nondeg_of_forall hnd
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hu0 : u ≠ 0 := fun h => hu (by rw [h, QuadraticMap.map_zero])
-  have hbb : polar Q b b = 0 := polar_self_eq_zero_charTwo Q b
-  have huu : polar Q u u = 0 := polar_self_eq_zero_charTwo Q u
+  have hbb : polar Q b b = 0 := polar_self_char_two Q b
+  have huu : polar Q u u = 0 := polar_self_char_two Q u
   have hbu' : polar Q b u = 0 := by rw [polar_comm]; exact hub
   have hli : LinearIndependent K ![u, b] := by
     rw [LinearIndependent.pair_iff]
@@ -175,8 +169,8 @@ theorem card_le_sq_of_fix_pair_of_map_ne_zero
   have hcd : polar Q c d = 0 := by
     rw [hc, polar_add_left, polar_smul_left_eq, hbd]
     linear_combination (polar Q (g' 0) d) * h2
-  have hcc : polar Q c c = 0 := polar_self_eq_zero_charTwo Q c
-  have hdd : polar Q d d = 0 := polar_self_eq_zero_charTwo Q d
+  have hcc : polar Q c c = 0 := polar_self_char_two Q c
+  have hdd : polar Q d d = 0 := polar_self_char_two Q d
   have hdu : polar Q d u = 0 := by rw [polar_comm]; exact hud
   have hdb : polar Q d b = 1 := by rw [polar_comm]; exact hbd
   have hcu' : polar Q c u = 1 := by rw [polar_comm]; exact hcu
@@ -231,7 +225,7 @@ theorem card_le_sq_of_fix_pair_of_map_ne_zero
     exact Submodule.eq_top_of_finrank_eq (by omega)
   have hQuad : ∀ x y : K, Q (x • u + y • b) = x ^ 2 * Q u + y ^ 2 * Q b := by
     intro x y
-    rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, polar_smul_left_eq,
+    rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_left_eq,
       polar_smul_right_eq, hub]
     ring
   have hcoord : ∀ o : V ≃ₗ[K] V, (∀ x, Q (o x) = Q x) → o u = u → o b = b →
@@ -334,7 +328,7 @@ theorem snd_mem_span_of_eichlerStable_of_map_ne_zero {qU : QuadraticForm K (ι �
       ∀ p ∈ D, (eichler qU s w p.1, eichler qU s w p.2) ∈ D) :
     ∀ p ∈ D, p.2 ∈ Submodule.span K {u} := by
   have hu0 : u ≠ 0 := fun h => hu (by rw [h, QuadraticMap.map_zero])
-  have hQ := nondeg_polarBilin_of_forall hnd
+  have hQ := nondeg_of_forall hnd
   have hfin : 5 ≤ Module.finrank K (ι → K) := by
     rw [Module.finrank_fintype_fun_eq_card K]; exact h5
   set S : Submodule K (ι → K) := D.map (LinearMap.snd K (ι → K) (ι → K)) with hS
@@ -348,7 +342,7 @@ theorem snd_mem_span_of_eichlerStable_of_map_ne_zero {qU : QuadraticForm K (ι �
       exact mem_orth_span_single_iff.mpr (hSu p hp)
     · intro x hx
       obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hx
-      rw [mem_orth_span_single_iff, polar_smul_right_eq, polar_self_eq_zero_charTwo qU u, mul_zero]
+      rw [mem_orth_span_single_iff, polar_smul_right_eq, polar_self_char_two qU u, mul_zero]
   have hXst : EichlerStable qU u X := by
     intro a w ha haw hua huw x hx
     obtain ⟨s, hs, t, ht, rfl⟩ := Submodule.mem_sup.mp hx
@@ -379,7 +373,7 @@ theorem snd_mem_span_of_eichlerStable_of_map_ne_zero {qU : QuadraticForm K (ι �
     apply hm
     rw [polar_add_left, polar_add_right, polar_add_right, polar_smul_left_eq,
       polar_smul_right_eq, polar_smul_right_eq, polar_smul_left_eq, hSS p₁ hp₁ p₂ hp₂,
-      polar_comm qU p₁.2 u, hSu p₁ hp₁, polar_self_eq_zero_charTwo qU u, hSu p₂ hp₂]
+      polar_comm qU p₁.2 u, hSu p₁ hp₁, polar_self_char_two qU u, hSu p₂ hp₂]
     ring
 
 omit [Finite K] [CharP K 2] [Fintype ι] in
@@ -453,7 +447,7 @@ theorem false_of_stable_nonsingular_of_sq_lt {qU : QuadraticForm K (ι → K)}
     simp only [Prod.smul_fst, map_zero, smul_zero, add_zero] at hk
     have h1 : t.2 a = a + k • v := by rw [← hk.1]; abel
     have h2 := (hΓ t ht).1 a
-    rw [h1, QuadraticMap.map_add qU, map_smul_eq_sq, polar_smul_right_eq, ha] at h2
+    rw [h1, QuadraticMap.map_add qU, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_right_eq, ha] at h2
     have h3 : k ^ 2 * qU v = 0 := by linear_combination h2
     have hk0 : k = 0 := by
       rcases mul_eq_zero.mp h3 with h | h

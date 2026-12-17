@@ -4,6 +4,7 @@ public import CFSG.LieType.SpecialLinear.ExteriorModel.Weights
 public import CFSG.LieType.SpecialLinear.ExteriorModel.OrbitCount
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.InvolutionMovedBlocks
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.WeylOrbitBounds
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 

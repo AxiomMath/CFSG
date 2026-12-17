@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zYJGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,8 +33,8 @@ theorem j1_no_five :
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBL).toEquiv] at hqB
   have hyw : orderOf (ε ⟨y, hyL⟩) = 5 := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hy]
-  exact janko_no_five jankoHyp₀ card_walterJ1' hUw hUwi
+  exact janko_no_five jankoHyp₀ CFSG.Walter.J1Props.card_walterJ1 hUw hUwi
     (Subgroup.map_mono (Subgroup.subgroupOf_mono L hUB)) hBw
-    ((mem_map_subgroupOf_iff' ε ⟨y, hyL⟩).2 hyB) hyw
+    ((mem_map_subgroupOf_iff ε ⟨y, hyL⟩).2 hyB) hyw
 
 end CFSG.Quasithin.S146zY

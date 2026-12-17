@@ -113,9 +113,9 @@ theorem mem_U4_iff (hU : UData z t) {a : G} : a ∈ U4 z t ↔ a = 1 ∨ a = z �
     exact this h
   · rintro (h | h | h | h) <;> rw [h]
     · exact one_mem _
-    · exact mem_sup_left (mem_zpowers z)
-    · exact mem_sup_right (mem_zpowers t)
-    · exact mul_mem (mem_sup_left (mem_zpowers z)) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left (mem_zpowers z)
+    · exact Subgroup.mem_sup_right (mem_zpowers t)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers z)) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem mem_barIn_U4_iff {H : Subgroup G} (hU : UData z t) (hz : z ∈ H) (ht : t ∈ H)
     {y : HBar H} :
@@ -133,10 +133,10 @@ theorem mem_barIn_U4_iff {H : Subgroup G} (hU : UData z t) (hz : z ∈ H) (ht : 
     · exact Or.inr (Or.inr (Or.inr (by rw [show h = ⟨z * t, H.mul_mem hz ht⟩ from Subtype.ext hh])))
   · rintro (rfl | rfl | rfl | rfl)
     · exact ⟨1, one_mem _, map_one _⟩
-    · exact ⟨⟨z, hz⟩, Subgroup.mem_subgroupOf.2 (mem_sup_left (mem_zpowers z)), rfl⟩
-    · exact ⟨⟨t, ht⟩, Subgroup.mem_subgroupOf.2 (mem_sup_right (mem_zpowers t)), rfl⟩
+    · exact ⟨⟨z, hz⟩, Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_left (mem_zpowers z)), rfl⟩
+    · exact ⟨⟨t, ht⟩, Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_right (mem_zpowers t)), rfl⟩
     · exact ⟨⟨z * t, H.mul_mem hz ht⟩, Subgroup.mem_subgroupOf.2
-        (mul_mem (mem_sup_left (mem_zpowers z)) (mem_sup_right (mem_zpowers t))), rfl⟩
+        (mul_mem (Subgroup.mem_sup_left (mem_zpowers z)) (Subgroup.mem_sup_right (mem_zpowers t))), rfl⟩
 
 end FourGroup
 
@@ -176,7 +176,7 @@ theorem center_facts [Finite Y] {a b : Y} {V W : Subgroup Y} (hab : a * b = b * 
       rw [Subgroup.subgroupOf_eq_top] at htop
       exact le_antisymm htop hVW
     have : Group.IsNilpotent ↥W := hW2.isNilpotent
-    obtain ⟨w, hwn, hwV⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    obtain ⟨w, hwn, hwV⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     rw [← Subgroup.subgroupOf_normalizer_eq hVW] at hwn
     have hwn' : (w : Y) ∈ normalizer (V : Set Y) := hwn
     have hwV' : (w : Y) ∉ V := hwV

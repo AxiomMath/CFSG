@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNonsolv3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aTwist
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -86,9 +89,9 @@ theorem exists_lift_of_inner {f : ℕ} (hf : 1 ≤ f) (hNat : Nat.card F = 2 ^ f
     simpa using h3
   have hproj : proj 3 F (y ^ k) = proj 3 F y := by
     rw [map_pow]
-    exact pow_eq_self_of_sq hpp hkodd
+    exact pow_odd_of_mul_self_eq_one hpp hkodd
   have hdesc : descendAut 3 F (MulAut.conj (y ^ k)) = normalizerHom ρ hker A hA a := by
-    rw [descendAut_conj, hproj, hp]
+    rw [HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320.descend_conj, hproj, hp]
   have hb := intertwines_psi ρ (normalizerHom ρ hker A hA a) (MulAut.conj (y ^ k)) hdesc
     (a : U ≃ₗ[ZMod 2] U) (exists_induced ρ hker A hA a)
   set t := y ^ k with ht
@@ -279,7 +282,7 @@ theorem finrank_range_conj (g x : SL(3, F)) :
       (repEquiv ρ g⁻¹).toLinearMap ∘ₗ (ρ x - 1) ∘ₗ (repEquiv ρ g).toLinearMap := by
     refine LinearMap.ext fun u => ?_
     simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.coe_comp,
-      Function.comp_apply, LinearEquiv.coe_coe, map_mul, mul_apply_eq_comp]
+      Function.comp_apply, LinearEquiv.coe_toLinearMap, map_mul, mul_apply_eq_comp]
     show ρ g⁻¹ (ρ x (ρ g u)) - u = ρ g⁻¹ (ρ x (ρ g u) - ρ g u)
     rw [map_sub, ← mul_apply_eq_comp (ρ g⁻¹) (ρ g), ← map_mul, inv_mul_cancel, map_one]
     rfl
@@ -315,9 +318,9 @@ theorem card_mul_card_fix_lt {f : ℕ} (hf : 2 ≤ f) (hF : Fintype.card F = 2 ^
   set R := Module.finrank (ZMod 2) (LinearMap.range (ρ (up3 0 0 1) - 1)) with hRdef
   have hcardA := card_le_two_mul_innerPart ρ hker A hA (by omega) hF hirr hsd
   have hfix : Nat.card {u : U // ∀ a ∈ A, a u = u} = 2 ^ Module.finrank (ZMod 2) (fixOf A) := by
-    rw [← natCard_eq_two_pow_finrank]
+    rw [← H.SL3Rep.natCard_eq_two_pow]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun u => mem_fixOf.symm)
-  rw [hfix, natCard_eq_two_pow_finrank U]
+  rw [hfix, H.SL3Rep.natCard_eq_two_pow U]
   set n := Module.finrank (ZMod 2) U with hn
   by_cases hI : innerPart ρ hker A hA = ⊥
   ·

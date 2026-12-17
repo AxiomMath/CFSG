@@ -3,6 +3,8 @@ module
 import CFSG.RankThree.PartTwo.Sec21.Item221ProofCover
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutJ
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutSteps
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -31,7 +33,7 @@ theorem CoverOut.decomp_F (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a : G}
   have hfl : (⟨f, hfL⟩ : ↥L) * l = l * ⟨f, hfL⟩ := Subtype.ext (hab.1 f hfA l hlA)
   have hmem : (⟨f, hfL⟩ : ↥L) ∈ Subgroup.zpowers l ⊔ I' := by
     rw [hCeq]; exact Subgroup.mem_centralizer_singleton_iff.2 hfl
-  obtain ⟨x, hx, y, hy, hxy⟩ := (mem_sup_of_commute
+  obtain ⟨x, hx, y, hy, hxy⟩ := (GL83.CompFam.mem_sup_of_commute
     (fun x hx y hy => hDcomm x hx y (hI'C hy))).1 hmem
   refine ⟨(x : G), ?_, (y : G), ?_, ?_⟩
   · rw [hDL]
@@ -85,7 +87,7 @@ theorem CoverOut.exists_U0 (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a : G}
   have hdisj : Disjoint D (Subgroup.zpowers y) := by
     rw [Subgroup.disjoint_def]
     intro x hxD hxi
-    rcases mem_zpowers_of_pow_three hy3 hxi with h1 | h1 | h1
+    rcases mem_zpowers_cube hy3 hxi with h1 | h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hxD) hyD
     · exfalso
@@ -159,7 +161,7 @@ theorem CoverOut.exists_U0 (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a : G}
     intro x hx z hz
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact ((show Commute x y from hcommDI x hx y hy).zpow_right j).eq
-  obtain ⟨d'', hd'', z, hz, hdz⟩ := (mem_sup_of_commute hDy).1 hbE'
+  obtain ⟨d'', hd'', z, hz, hdz⟩ := (GL83.CompFam.mem_sup_of_commute hDy).1 hbE'
   have hbu : u * b = b * u := Subgroup.mem_centralizer_iff.1 hbC u huW
   have hd''u : d'' * u = u * d'' := hcommDI d'' hd'' u huI
   have hzu : u * z = z * u := by
@@ -173,7 +175,7 @@ theorem CoverOut.exists_U0 (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a : G}
         _ = d'' * (z * u) := by rw [mul_assoc]
     exact mul_left_cancel h1
   have hz1 : z = 1 := by
-    rcases mem_zpowers_of_pow_three hy3 hz with h1 | h1 | h1
+    rcases mem_zpowers_cube hy3 hz with h1 | h1 | h1
     · exact h1
     · exfalso
       rw [h1] at hzu
@@ -208,7 +210,7 @@ theorem CoverOut.frame_of_mem_D (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact ((show Commute (l : G) c from hab.1 _ hlA c h.c_mem_A).zpow_zpow j k).eq
   rw [hDeq] at hbD
-  obtain ⟨x, hx, y, hy, hxy⟩ := (mem_sup_of_commute hcomm').1 hbD
+  obtain ⟨x, hx, y, hy, hxy⟩ := (GL83.CompFam.mem_sup_of_commute hcomm').1 hbD
   have hx1 : x ≠ 1 := by
     intro hx1
     apply hbc
@@ -229,7 +231,7 @@ theorem CoverOut.frame_of_mem_D (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a
   · rw [Subgroup.mem_centralizer_iff]
     intro z hz
     exact ((show Commute c z from h.c_comm z hz).zpow_left k).eq.symm
-  · rcases mem_zpowers_of_pow_three hl3L hxz with h1 | h1 | h1
+  · rcases mem_zpowers_cube hl3L hxz with h1 | h1 | h1
     · exact absurd h1 hx1L
     · rw [h1]; exact hlnc
     · have hlq3 : (l : ↥L ⧸ center ↥L) ^ 3 = 1 := by

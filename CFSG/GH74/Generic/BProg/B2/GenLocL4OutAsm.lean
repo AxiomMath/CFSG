@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutAbs2
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutSel
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutSplit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 
@@ -142,17 +148,10 @@ theorem card_le_two_mul_innerSub [Finite F] (hF4 : Nat.card F % 4 = 3) [Finite A
     (hA : CFSG.IsElementaryAbelian 2 A) (α : A →* MulAut SL(4, F))
     (hsect : SectionalTwoRankLE ↥(innJoin α) 4) {u : A} (hu : ¬ IsInnerDiag4 (α u)) :
     Nat.card A ≤ 2 * Nat.card ↥(innerSub α) := by
-  have hidx := GenLocL4Ext.index_le_two_of_cover (innerSub α) u (innerSub_cover hF4 hA α hsect hu)
+  have hidx := index_le_two_of_cover (innerSub α) u (innerSub_cover hF4 hA α hsect hu)
   have h := Subgroup.card_mul_index (innerSub α)
   have : Nat.card ↥(innerSub α) * (innerSub α).index ≤ Nat.card ↥(innerSub α) * 2 := Nat.mul_le_mul_left _ hidx
   omega
-
-theorem exists_ne_one_of_one_lt [Finite A] (H : Subgroup A) (h : 1 < Nat.card H) : ∃ a : A, a ∈ H ∧ a ≠ 1 := by
-  have h1 : H ≠ ⊥ := fun hb => by
-    rw [hb] at h
-    simp at h
-  obtain ⟨a, ha⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 h1
-  exact ⟨a, a.2, fun h => ha (Subtype.ext h)⟩
 
 theorem exists_two_ne_one [Finite A] (H : Subgroup A) (h : 2 < Nat.card H) :
     ∃ a b : A, a ∈ H ∧ b ∈ H ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by

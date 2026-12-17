@@ -175,6 +175,7 @@ theorem tcrGo_spec (N : ℕ) (perm : Array ℕ) (cs : List ℕ) (m : Array Bool)
   | succ k ih =>
     intro t e he
     rw [tcrOrbitLen.go.eq_2, ← Function.iterate_succ_apply' (tcrImgSet perm) t cs] at he
+    simp only [] at he
     split_ifs at he with hc
     · have hP : tcrMaskOf N ((tcrImgSet perm)^[t + 1] cs) = m := beq_iff_eq.1 hc
       subst he

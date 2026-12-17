@@ -7,6 +7,11 @@ import CFSG.LocalAnalysis.StandardType.GGSporKBMTransportA
 import CFSG.LocalAnalysis.StandardType.GGSporKCompConj
 import CFSG.Assembly.LargeEvenGLABridge
 import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporBurnside
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,14 +26,6 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance (orderOf_dG orderOf_zG orde
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterSevenCensus (monsterSevenClasses)
 open CFSG.StandardType.SporadicShape (BMPCentralF1At BMOpCent)
 open CFSG.Assembly (LargeEvenPComponent)
-
-private theorem factorization_monster_seven :
-    (808017424794512875886459904961710757005754368000000000 : ℕ).factorization 7 = 6 := by
-  rw [show (808017424794512875886459904961710757005754368000000000 : ℕ) =
-      7 ^ 6 * 6868034788179354485685895374900855570432000000000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 private theorem dvd_of_dvd_monster_of_dvd_GL {n r s : ℕ} (hr : r ≤ 6)
     (hM : n ∣ 808017424794512875886459904961710757005754368000000000)
@@ -110,7 +107,7 @@ private theorem gmat_sevenA :
           CFSG.Monster.Existence.twoBCentralizerOrder →
         Nat.card ↥(Subgroup.centralizer ({u} : Set Gmat) ⊓
           Subgroup.centralizer ({dG} : Set Gmat)) = 150528) := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   obtain ⟨hcls, h2A, h2B, hG5⟩ := gmat_seven_bounds
   obtain ⟨hHk, ⟨e⟩⟩ := tabMSeven_he_le_cent_dG
   exact tabMSeven_sevenA_facts hePE8 hcls h2A h2B hG5 orderOf_dG hHk e
@@ -124,7 +121,7 @@ private theorem gmat_zG_not_conj_dG : ∀ (g : Gmat) (m : ℕ), g * zG * g⁻¹ 
     simpa [mul_assoc] using h'
   · have h1 : Nat.card ↥(Subgroup.centralizer ({zG} : Set Gmat)) = 7 * 4030387200 := by
       have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-      rw [← card_centralizer_conj g zG, h, centralizer_pow_eq_of_prime orderOf_dG hm,
+      rw [← natCard_centralizer_conj g zG, h, centralizer_pow_eq_of_prime orderOf_dG hm,
         gmat_sevenA.1]
     have h6 := seven_pow_dvd_card_cent_zG
     rw [h1] at h6
@@ -138,13 +135,13 @@ private theorem gmat_sevenB : ∃ z f : Gmat, IsConj z zG ∧ orderOf f = 5 ∧ 
   rcases monsterSevenClasses z hz with h | h
   · exfalso
     obtain ⟨c, hc⟩ := isConj_iff.1 h
-    have huo : orderOf (c * tG * c⁻¹) = 2 := by rw [orderOf_conj_eq, orderOf_tG]
+    have huo : orderOf (c * tG * c⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, orderOf_tG]
     have hud : c * tG * c⁻¹ * dG = dG * (c * tG * c⁻¹) := by
       rw [← hc]
       exact Commute.conj hzt.symm c
     have huc : Nat.card ↥(Subgroup.centralizer ({c * tG * c⁻¹} : Set Gmat)) =
         CFSG.Monster.Existence.twoBCentralizerOrder := by
-      rw [card_centralizer_conj]
+      rw [natCard_centralizer_conj]
       exact isTwoBCentralizer_tG.2.2.2.2.1
     have hf' : c * f * c⁻¹ ∈ Subgroup.centralizer ({c * tG * c⁻¹} : Set Gmat) ⊓
         Subgroup.centralizer ({dG} : Set Gmat) := by
@@ -153,13 +150,13 @@ private theorem gmat_sevenB : ∃ z f : Gmat, IsConj z zG ∧ orderOf f = 5 ∧ 
       rw [← hc]
       exact Commute.conj hzf.symm c
     have h5 := Subgroup.orderOf_dvd_natCard _ hf'
-    rw [gmat_sevenA.2.2.2 _ huo hud huc, orderOf_conj_eq, hf] at h5
+    rw [gmat_sevenA.2.2.2 _ huo hud huc, Monster.GMS.orderOf_conj_aux, hf] at h5
     norm_num at h5
   · exact h
 
 private theorem gmat_noComp_zG :
     ∀ J : Subgroup Gmat, ¬ GLAPComponent 7 (Subgroup.centralizer ({zG} : Set Gmat)) J := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   obtain ⟨-, htA, huB, -⟩ := gmat_sevenA
   have hQ : ∃ S : Subgroup Gmat, S ≤ Subgroup.centralizer ({zG} : Set Gmat) ∧
       Nonempty (↥S ≃* QuaternionGroup 4) := by
@@ -178,7 +175,7 @@ private theorem gmat_noComp_zG :
 private theorem gmat_isConj_zG {x : Gmat} (hx : orderOf x = 7)
     (h76 : 7 ^ 6 ∣ Nat.card ↥(Subgroup.centralizer ({x} : Set Gmat))) : IsConj x zG := by
   rcases monsterSevenClasses x hx with h | h
-  · rw [card_centralizer_eq_of_isConj h, gmat_sevenA.1] at h76
+  · rw [natCard_centralizer_eq_of_isConj h, gmat_sevenA.1] at h76
     norm_num at h76
   · exact h
 
@@ -186,7 +183,7 @@ private theorem gmat_no_largeEvenPComponent {x : Gmat} (hx : orderOf x = 7)
     (h76 : 7 ^ 6 ∣ Nat.card ↥(Subgroup.centralizer ({x} : Set Gmat))) :
     ∀ C : Subgroup Gmat,
       ¬ LargeEvenPComponent 7 (Subgroup.centralizer ({x} : Set Gmat)) C := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   intro C hC
   obtain ⟨c, hc⟩ := isConj_iff.1 (gmat_isConj_zG hx h76)
   obtain ⟨C', hC'⟩ := CFSG.StandardType.SporadicShape.bmPComponent_of_conj_pow
@@ -198,13 +195,13 @@ private theorem gmat_no_largeEvenPComponent {x : Gmat} (hx : orderOf x = 7)
 private theorem gmat_bmPCentralF1At {x : Gmat} (hx : orderOf x = 7)
     (h76 : 7 ^ 6 ∣ Nat.card ↥(Subgroup.centralizer ({x} : Set Gmat))) :
     BMPCentralF1At 7 x := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   exact CFSG.StandardType.SporadicShape.ggSporK_bmPCentralF1F4_gmat_seven.1 x hx
     (gmat_no_largeEvenPComponent hx h76)
 
 private theorem gmat_card_centralizer_zG_dvd :
     Nat.card ↥(Subgroup.centralizer ({zG} : Set Gmat)) ∣ 2 ^ 16 * 3 ^ 8 * 5 ^ 2 * 7 ^ 6 * 19 := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
   set C := Subgroup.centralizer ({zG} : Set Gmat)
   obtain ⟨-, -, -, hle⟩ := gmat_bmPCentralF1At orderOf_zG seven_pow_dvd_card_cent_zG
@@ -252,9 +249,9 @@ theorem card_centralizer_dvd_M_of_seven_central {L : Type} [Group L] [Finite L]
     (h76 : 7 ^ 6 ∣ Nat.card (Subgroup.centralizer ({z} : Set L))) :
     Nat.card (Subgroup.centralizer ({z} : Set L)) ∣ 2 ^ 16 * 3 ^ 8 * 5 ^ 2 * 7 ^ 6 * 19 := by
   obtain ⟨f⟩ := nonempty_mulEquiv_gmat_M e
-  rw [← natCard_centralizer_map f z] at h76 ⊢
+  rw [← card_centralizer_equiv f z] at h76 ⊢
   have hfz : orderOf (f z) = 7 := by rw [MulEquiv.orderOf_eq]; exact hz
-  rw [card_centralizer_eq_of_isConj (gmat_isConj_zG hfz h76)]
+  rw [natCard_centralizer_eq_of_isConj (gmat_isConj_zG hfz h76)]
   exact gmat_card_centralizer_zG_dvd
 
 theorem not_pow_dvd_card_mul_card_centralizer_M {L : Type} [Group L] [Finite L]
@@ -272,7 +269,7 @@ theorem not_pow_dvd_card_mul_card_centralizer_M {L : Type} [Group L] [Finite L]
     rw [← hL]
     exact hdY.trans (Subgroup.card_subgroup_dvd_card Y)
   intro z hz h76 hd'
-  rw [hL, factorization_monster_seven] at h76
+  rw [hL, ordBM_factorization_M_seven] at h76
   have hN0 : (7 ^ 3 - 1) * (7 ^ 3 - 7) * (7 ^ 3 - 7 ^ 2) *
       Nat.card (Subgroup.centralizer ({z} : Set L)) ∣ 2 ^ 22 * 3 ^ 12 * 5 ^ 2 * 7 ^ 9 * 19 ^ 2 := by
     have hP : (7 ^ 3 - 1) * (7 ^ 3 - 7) * (7 ^ 3 - 7 ^ 2) = 2 ^ 6 * 3 ^ 4 * 7 ^ 3 * 19 := by
@@ -289,20 +286,20 @@ theorem five_dvd_card_centralizer_M_seven {L : Type} [Group L] [Finite L]
     (e : L ≃* Carrier .M) {x : L} (hx : orderOf x = 7) :
     5 ∣ Nat.card (Subgroup.centralizer ({x} : Set L)) := by
   obtain ⟨f⟩ := nonempty_mulEquiv_gmat_M e
-  rw [← natCard_centralizer_map f x]
+  rw [← card_centralizer_equiv f x]
   have hfx : orderOf (f x) = 7 := by rw [MulEquiv.orderOf_eq]; exact hx
   rcases monsterSevenClasses (f x) hfx with h | h
-  · rw [card_centralizer_eq_of_isConj h, gmat_sevenA.1]
+  · rw [natCard_centralizer_eq_of_isConj h, gmat_sevenA.1]
     norm_num
   · obtain ⟨z, g, hz, hg, hzg, -⟩ := gmat_sevenB
-    rw [card_centralizer_eq_of_isConj h, ← card_centralizer_eq_of_isConj hz, ← hg]
+    rw [natCard_centralizer_eq_of_isConj h, ← natCard_centralizer_eq_of_isConj hz, ← hg]
     exact Subgroup.orderOf_dvd_natCard _ (Subgroup.mem_centralizer_singleton_iff.2 hzg.symm)
 
 theorem bmPCentralF1At_of_seven_central_M {L : Type} [Group L] [Finite L]
     (e : L ≃* Carrier .M) {z : L} (hz : orderOf z = 7)
     (h76 : 7 ^ 6 ∣ Nat.card (Subgroup.centralizer ({z} : Set L))) :
     CFSG.StandardType.SporadicShape.BMPCentralF1At 7 z := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   obtain ⟨f⟩ := nonempty_mulEquiv_gmat_M e
   have hF1 : CFSG.StandardType.SporadicShape.BMPCentralF1 7 L :=
     CFSG.StandardType.SporadicShape.bmPCentralF1_of_mulEquiv 7 f.symm
@@ -310,9 +307,9 @@ theorem bmPCentralF1At_of_seven_central_M {L : Type} [Group L] [Finite L]
   refine hF1 z hz fun C hC => ?_
   have hfz : orderOf (f z) = 7 := by rw [MulEquiv.orderOf_eq]; exact hz
   have h76' : 7 ^ 6 ∣ Nat.card (Subgroup.centralizer ({f z} : Set Gmat)) := by
-    rw [natCard_centralizer_map]; exact h76
+    rw [card_centralizer_equiv]; exact h76
   apply gmat_no_largeEvenPComponent hfz h76' (C.map f.toMonoidHom)
-  rw [← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton f z]
+  rw [← Walter.map_centralizer_singleton_mulEquiv f z]
   exact (CFSG.StandardType.SporadicShape.largeEvenPComponent_map_mulEquiv 7 f _ C).2 hC
 
 end Monster

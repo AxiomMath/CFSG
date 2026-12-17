@@ -6,31 +6,14 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PTInd
 import CFSG.Walter.AStar.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem odd_card_oddCore_l34g (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem l34g_noncomm_of_simple {Y : Type} [Group Y] [IsSimpleGroup Y]
-    (hcent : center Y = ⊥) : ∃ a b : Y, a * b ≠ b * a := by
-  by_contra hnab
-  push Not at hnab
-  have htop : center Y = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact (hnab x y).symm
-  rw [htop] at hcent
-  exact bot_ne_top hcent.symm
 
 private theorem oddCore_eq_bot_of_simpleFStar {Y : Type} [Group Y] [Finite Y]
     (h : SimpleFStarQuotient Y) : CFSG.oddCore Y = ⊥ := by
@@ -40,25 +23,10 @@ private theorem oddCore_eq_bot_of_simpleFStar {Y : Type} [Group Y] [Finite Y]
   · exact hbot
   · exfalso
     have hodd : Odd (Nat.card Y) := by
-      have hO := odd_card_oddCore_l34g Y
+      have hO := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y
       rwa [htop, Subgroup.card_top] at hO
     exact Nat.not_even_iff_odd.mpr hodd
-      (CFSG.Walter.even_card_of_isSimpleGroup (l34g_noncomm_of_simple hcent))
-
-private theorem smallF3StarQuotient_of_mulEquiv {Q Q' : Type} [Group Q] [Group Q']
-    (e : Q ≃* Q') (h : SmallF3StarQuotient Q) : SmallF3StarQuotient Q' := by
-  unfold SmallF3StarQuotient at h ⊢
-  rcases h with h | h | h | h
-  · exact Or.inl (LieModel.of_mulEquiv e h)
-  · exact Or.inr (Or.inl (LieModel.of_mulEquiv e h))
-  · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h)))
-  · exact Or.inr (Or.inr (Or.inr (LieModel.of_mulEquiv e h)))
-
-private theorem false_of_component_isSolvable_l34g {X : Type} [Group X] {K : Subgroup X}
-    (hK : CFSG.IsComponent K) (hs : Group.IsSolvable ↥K) : False := by
-  have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
-  have : Group.IsPerfect ↥K := hK.1.1
-  exact Group.IsPerfect.not_isSolvable ↥K hs
+      (CFSG.Walter.even_card_of_isSimpleGroup (exists_noncomm_of_center_eq_bot hcent))
 
 private theorem l34g_fix_one_eq_top (Y : Type) [Group Y] : L34GFix (1 : MulAut Y) = ⊤ := by
   ext y
@@ -70,7 +38,7 @@ theorem l34g_isQuasisimple_of_starQuotient {Y : Type} [Group Y] [Finite Y]
   · obtain ⟨hsimp, hcent⟩ := l34g_simple_of_simpleFStar h
     have : IsSimpleGroup Y := hsimp
     exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (Q := Y)
-      (l34g_noncomm_of_simple hcent)).1
+      (exists_noncomm_of_center_eq_bot hcent)).1
   · exact h.1
 
 theorem l34g_inFStar_top_of_starQuotient {Y : Type} [Group Y] [Finite Y]
@@ -85,12 +53,12 @@ theorem l34g_inFStar_top_of_starQuotient {Y : Type} [Group Y] [Finite Y]
       unfold SimpleFStarQuotient at h
       rcases h with hΩ | hS
       · exact Or.inl ⟨hq, Or.inl (smallF3OmegaQuotient_of_mulEquiv e.symm hΩ)⟩
-      · exact Or.inr ⟨hq, smallF3StarQuotient_of_mulEquiv e.symm hS⟩
+      · exact Or.inr ⟨hq, HypA2.smallF3StarQuotient_of_mulEquiv e.symm hS⟩
     · obtain ⟨hq, htwo⟩ := h
       have hne : CFSG.oddCore Y ≠ ⊤ := by
         intro htop
         have hodd : Odd (Nat.card Y) := by
-          have hO := odd_card_oddCore_l34g Y
+          have hO := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y
           rwa [htop, Subgroup.card_top] at hO
         have h2dvd : 2 ∣ Nat.card Y := by
           have hcd := Subgroup.card_dvd_of_le (show center Y ≤ (⊤ : Subgroup Y) from le_top)
@@ -99,7 +67,7 @@ theorem l34g_inFStar_top_of_starQuotient {Y : Type} [Group Y] [Finite Y]
       have : Nontrivial (Y ⧸ CFSG.oddCore Y) := QuotientGroup.nontrivial_iff.mpr hne
       have hle : CFSG.oddCore Y ≤ center Y :=
         sec63PT_oddCore_le_center hq (MulEquiv.refl (Y ⧸ CFSG.oddCore Y))
-      have hoddO := odd_card_oddCore_l34g Y
+      have hoddO := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y
       have hdvd : Nat.card (CFSG.oddCore Y) ∣ 2 := by
         rw [← htwo.1]
         exact Subgroup.card_dvd_of_le hle
@@ -140,7 +108,7 @@ theorem l34g_eq_top_of_isComponentIn_top {Y : Type} [Group Y] [Finite Y]
   · exfalso
     have hle : J.subgroupOf (⊤ : Subgroup Y) ≤ center X :=
       Subgroup.commutator_top_right_eq_bot_iff_le_center.mp h
-    exact false_of_component_isSolvable_l34g hK
+    exact GH74.GLS.Stage2.Local.Prop28.false_of_component_isSolvable hK
       (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle))
 
 theorem l34g_coreKGA_one {Y : Type} [Group Y] [Finite Y] (hY : L34GStarQuotient Y)

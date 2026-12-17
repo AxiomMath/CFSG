@@ -40,7 +40,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.EmptyFaithful.S143Pre
@@ -58,7 +57,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -181,7 +179,7 @@ theorem mem_normalizer_d4U_iff
     (g : C₀) :
     g ∈ N₀ ↔
       (g : ModGL TwistTag.D4.tag K) ∈ graphFixedRootBorel TwistTag.D4 K σ.toRingHom := by
-  rw [mem_normalizer_subgroupOf_iff (graphFixedPosUnipotent_le_graphFixedRootGroup _ _ _),
+  rw [Setup.Lift.mem_normalizer_subgroupOf_iff (graphFixedPosUnipotent_le_graphFixedRootGroup _ _ _),
     ← graphFixedRootGroup_inf_normalizer_graphFixedPosUnipotent σ.surjective, Subgroup.mem_inf]
   exact ⟨fun h => ⟨g.2, h⟩, fun h => h.2⟩
 
@@ -270,19 +268,12 @@ theorem comap_centMod_d4
   · exact congrArg Units.val (mul_inv_eq_one.mp h.2)
   · exact mul_inv_eq_one.mpr (Units.ext h)
 
-theorem map_fieldActor_d4U
-    (δ : K ≃+* K) :
-    (U₀).map (fieldActor σ δ).toMonoidHom = U₀ := by
-  have h := (normalActor_mem (t := TwistTag.D4) σ 1 δ).1
-  rw [normalActor_one_left] at h
-  exact h
-
 theorem centMod_d4
     (g : C₀) (δ : K ≃+* K)
     (h : (U₀).map (MulAut.conj g * fieldActor σ δ).toMonoidHom = U₀) :
     centMod U₀ (MulAut.conj g * fieldActor σ δ) =
       centMod U₀ (fieldActor σ δ) :=
-  centMod_conj_mul_eq (d4_comm_mem σ) (map_fieldActor_d4U σ δ) h
+  centMod_conj_mul_eq (d4_comm_mem σ) (OddStandard.GH71.S55.d4_fieldActor_map_U σ δ) h
 
 variable {σ}
 

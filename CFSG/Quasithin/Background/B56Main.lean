@@ -17,17 +17,6 @@ section Glue
 
 variable {V : Type} [CommGroup V] [Finite V] {G : Subgroup (MulAut V)}
 
-theorem exists_isFFStarMin (hne : G ≠ ⊥) (hJ : G = ffJ G) : ∃ A, IsFFStarMin G A := by
-  by_contra hnone
-  push Not at hnone
-  have hno : ∀ A, ¬ IsFFStarOffender G A := fun A hA => by
-    obtain ⟨B, hB, -⟩ := B1Red.exists_isFFStarMin_below hA
-    exact hnone B hB
-  have hJ' : ffJ G = ⊥ := by
-    unfold ffJ
-    simp [hno]
-  exact hne (hJ.trans hJ')
-
 omit [Finite V] in
 theorem le_fittingOf_of_nilpotent_normal {N : Subgroup (MulAut V)} (hNG : N ≤ G)
     (hn : (N.subgroupOf G).Normal) (hnil : Group.IsNilpotent ↥N) : N ≤ fittingOf G := by

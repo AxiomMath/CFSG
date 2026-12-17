@@ -13,14 +13,6 @@ section Z0
 
 variable {I : Type} [Group I]
 
-theorem card_par_eq_zero {d : ℕ} [NeZero d] (hd : 2 ∣ d) :
-    Nat.card {k : ZMod d // par hd k = 0} = d / 2 := by
-  have h := OrdCnt.card_zmod_val_dvd (d := 2) (δ := d) (by norm_num) hd
-  rw [← h]
-  refine Nat.card_congr (Equiv.subtypeEquivRight fun k => ?_)
-  rw [par_eq_val_mod_two hd]
-  omega
-
 theorem card_Z0 [Finite I] (σ : MulAut I) (hσ : σ * σ = 1) {d : ℕ} [NeZero d] (hd : 2 ∣ d) :
     Nat.card ↥(Z0 σ hσ hd) = d / 2 + Nat.card {i : I // orderOf i = 2} := by
   set A' : Set (I ⋊[dihAct σ hσ hd] DihedralGroup d) :=
@@ -57,7 +49,7 @@ theorem card_Z0 [Finite I] (σ : MulAut I) (hσ : σ * σ = 1) {d : ℕ} [NeZero
   have hfinB : B'.Finite := Set.Finite.image _ (Set.toFinite _)
   have hA : A'.ncard = d / 2 := by
     rw [hA', Set.ncard_image_of_injective _ hinjA, ← Nat.card_coe_set_eq]
-    exact card_par_eq_zero hd
+    exact card_par_zero hd
   have hB : B'.ncard = Nat.card {i : I // orderOf i = 2} := by
     rw [hB', Set.ncard_image_of_injective _ hinjB, ← Nat.card_coe_set_eq]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun i => ?_)

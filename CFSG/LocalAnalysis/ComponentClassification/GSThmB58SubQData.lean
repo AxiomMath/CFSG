@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubCorr
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubSec
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubStar
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -115,7 +116,7 @@ theorem exists_hyp59_subQuot_of_sylow (hc : h.SecCond y) (S' : Subgroup ↥(h.se
       (h.secImage y h.T).subgroupOf (h.secSubImg y) := by
     show (S' ⊓ normalizer ((h.subB y : Subgroup ↥(h.secSubImg y)) : Set ↥(h.secSubImg y))) ⊓
       (S' ⊓ coreActionKernel (h.subJ y)) = _
-    rw [hQ', hc.secImage_T_eq, Sub58.inf_subgroupOf, ← coreActionKernel_subJ]
+    rw [hQ', hc.secImage_T_eq, inf_subgroupOf, ← coreActionKernel_subJ]
     apply le_antisymm
     · exact inf_le_inf_left _ inf_le_right
     · exact le_inf inf_le_left (le_inf (inf_le_left.trans hQS) inf_le_right)
@@ -159,7 +160,7 @@ theorem SecCond.exists_hyp59_subQuot_of_T_eq (hc : h.SecCond y)
     normalizer ((h.subJ y : Subgroup ↥(h.secSubImg y)) : Set ↥(h.secSubImg y)) with hC
   have hSC : h.subS y ≤ C := hc.subS_le
   have hS2 : IsPGroup 2 (h.subS y) :=
-    (((B5a.isPGroup_S h).comap_subtype (K := h.secG0 y)).map (h.secMk y)).comap_subtype
+    (((isPGroup_S_aux h).comap_subtype (K := h.secG0 y)).map (h.secMk y)).comap_subtype
   obtain ⟨R, hR⟩ := (hS2.comap_subtype (K := C)).exists_le_sylow
   set S' := (R : Subgroup ↥C).map C.subtype with hS'
   have hS'le : S' ≤ C := map_subtype_le _

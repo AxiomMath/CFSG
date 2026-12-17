@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.LeviThree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.Omega8Cover
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.Omega8ParabolicSplit
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.GL32
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -258,8 +261,8 @@ theorem exists_elemAbelian_card_nine {L₁ L₂ : Subgroup G} (h₁ : Nat.card L
     rw [Nat.card_zpowers, orderOf_eq_prime hc3 hc]
   have hZ₁ : Subgroup.zpowers c₁ ≤ L₁ := (Subgroup.zpowers_le).mpr hc₁
   have hZ₂ : Subgroup.zpowers c₂ ≤ L₂ := (Subgroup.zpowers_le).mpr hc₂
-  have c12 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
-    (le_normalizer_of_commute (A := Subgroup.zpowers c₁) (B := Subgroup.zpowers c₂)
+  have c12 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+    (le_normalizer_of_commute' (A := Subgroup.zpowers c₁) (B := Subgroup.zpowers c₂)
       fun a ha b hb => h12 a (hZ₁ ha) b (hZ₂ hb))
   have hi12 : Subgroup.zpowers c₁ ⊓ Subgroup.zpowers c₂ = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf hZ₁ hZ₂).trans (inf_eq_bot_of_commutes_of_card_six h₁ hnc₁ h12).le)
@@ -485,7 +488,7 @@ theorem kFactOmega8ParabolicL32_of_GL (hGL2 : IsLThreeTwo (GL (Fin 3) (ZMod 2)))
   have hT₀L : T₀ ≤ Lb := hT₀.1
   have hNJ : Subgroup.normalizer ((T : Subgroup ↥Lb) : Set ↥Lb) ≤ P.subgroupOf Lb := by
     intro y hy
-    rw [hT, mem_normalizer_iff_map, Subgroup.map_subgroupOf_eq_of_le hT₀L] at hy
+    rw [hT, mem_normalizer_map_subtype_iff, Subgroup.map_subgroupOf_eq_of_le hT₀L] at hy
     exact Subgroup.mem_subgroupOf.mpr (hN ⟨y.2, hy⟩)
   obtain ⟨⟨-, -, -⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ := Lie.statedClassicalModel_of_isOmegaEightPlus hΩ
   have := Fintype.ofFinite F

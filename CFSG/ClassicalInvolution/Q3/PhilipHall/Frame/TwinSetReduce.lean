@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinReduce
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinSetDefs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,12 +31,12 @@ theorem conjSub_oddCl (c : Y) (B : Subgroup Y) : conjSub c (oddCl B) = oddCl (co
     refine ⟨?_, ?_⟩
     · exact conj_mem_conjSub hxB
     · show Odd (orderOf ((MulAut.conj c) x))
-      rw [MulAut.conj_apply, orderOf_conj_eq]
+      rw [MulAut.conj_apply, Monster.GMS.orderOf_conj_aux]
       exact hxo
   · rintro ⟨hyB, hyo⟩
     refine ⟨c⁻¹ * y * c, ⟨?_, ?_⟩, ?_⟩
     · exact mem_conjSub_iff.mp hyB
-    · have h := orderOf_conj_eq c⁻¹ y
+    · have h := Monster.GMS.orderOf_conj_aux c⁻¹ y
       rw [inv_inv] at h
       rw [h]
       exact hyo

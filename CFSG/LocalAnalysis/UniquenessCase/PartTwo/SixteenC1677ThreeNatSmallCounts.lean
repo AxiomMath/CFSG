@@ -32,9 +32,9 @@ theorem s168e3_false_of_sumOfNat_zero
     simpa [wTil, lBar] using hle
   have hEA : IsElemAbelian2 (lBar V₀ V hV L) :=
     CFSG.Quasithin.AppendixH.H11.isElemAbelian2_of_isQuadratic
-      (s15_Infra_vtil_sq_eq_one V₀ V hV) hquad
+      (s15_LP_vtil_sq_eq_one V₀ V hV) hquad
   obtain ⟨a, ha, b, hb, hab⟩ :=
-    CFSG.ComponentClassification.AS76b.Lemma34.exists_not_commute hcomp.2.2
+    WeakClosure81.W183K3.quasi_exists_noncomm hcomp.2.2
   exact hab (hEA.1 a ha b hb)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -188,3 +188,37 @@ theorem ggCorFiveTwentyInputs_of_reflections (ha₀ : GGLNoncyclicInput)
     ggOmegaOneInput_of_noTransvection hc₃⟩
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.HdRo7D
+open CFSG.Assembly
+
+public theorem hdRo7DStabAux_kstab
+    {G : Type} [Group G] [Finite G] {p : ℕ}
+    {B Bs : Subgroup G} {y : G} {K : Subgroup G}
+    (hS : LargeEvenSStar p B y K)
+    (hnc : ∃ S : Subgroup G, S ≤ K ∧ IsPGroup p S ∧ ¬ IsCyclic S)
+    (hy : y ∈ Bs) {ψ : MulAut ↥Bs} (hψ : ψ ∈ ggAutomizer ⊤ Bs)
+    (hψy : ψ ⟨y, hy⟩ = ⟨y, hy⟩) :
+    ∀ φ ∈ ggAutomizer K Bs, ψ * φ * ψ⁻¹ ∈ ggAutomizer K Bs := by
+  obtain ⟨g, -, hgN, hφg⟩ := mem_ggAutomizer_iff.mp hψ
+  have hgy_eq : g * y * g⁻¹ = y := by
+    have h1 : g * (⟨y, hy⟩ : ↥Bs) * g⁻¹ = (⟨y, hy⟩ : ↥Bs) := by
+      rw [← hφg (⟨y, hy⟩ : ↥Bs), hψy]
+    simpa using h1
+  have hgy : g ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) :=
+    mem_normalizer_zpowers_of_mem (by
+      rw [hgy_eq]
+      exact Subgroup.mem_zpowers y)
+  have hgK : g ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_sstar' hS hnc hgy
+  intro φ hφ
+  obtain ⟨l, hl, hlN, hφl⟩ := mem_ggAutomizer_iff.mp hφ
+  refine mem_ggAutomizer_iff.mpr ⟨g * l * g⁻¹, ?_, ?_, ?_⟩
+  · exact (Subgroup.mem_normalizer_iff.mp hgK l).mp hl
+  · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hgN hlN) (Subgroup.inv_mem _ hgN)
+  · intro b
+    rw [MulAut.mul_apply, MulAut.mul_apply, hφg, hφl, inv_apply_of_forall hφg]
+    group
+
+end CFSG.StandardType.HdRo7D

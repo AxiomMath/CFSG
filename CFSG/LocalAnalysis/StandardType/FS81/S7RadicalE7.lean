@@ -1,12 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.FS81.S7R120
 import CFSG.LocalAnalysis.StandardType.FS81.S7AutAt
 import CFSG.LocalAnalysis.StandardType.FS81.S7ModelIdent
 import CFSG.LocalAnalysis.StandardType.FS81.RootD6ModelDefs
 import CFSG.LocalAnalysis.StandardType.GGFrameRouteE7Models
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -18,7 +18,7 @@ theorem e8RadicalAt_E7 :
     E8RadicalAt Row.E7 := by
   intro G _ _ b₀ K E B Y h
   let F := GaloisField 2 1
-  have hK2 : Nat.card F = 2 := natCard_galoisField_two_one
+  have hK2 : Nat.card F = 2 := card_galoisField_two_one
   have hA : E8AutAt Row.E7 := e8AutAt_E7
   obtain ⟨ι, hι_inj, hι_range⟩ := exists_injective_hom_range_eq_of_isEm_eight h.isEm
   have h120 : (normalizerLines ι.range E b₀).ncard = 120 := by

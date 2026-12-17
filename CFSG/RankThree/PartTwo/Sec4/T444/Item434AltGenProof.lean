@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltCtx
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltGen
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,16 +18,6 @@ open Equiv Equiv.Perm Subgroup Item434AltPerm
 section PermFacts
 
 variable {n : ℕ}
-
-theorem map_conj_alternatingGroup (g : Perm (Fin n)) :
-    (alternatingGroup (Fin n)).map (MulAut.conj g).toMonoidHom = alternatingGroup (Fin n) := by
-  have hN : (alternatingGroup (Fin n)).Normal := inferInstance
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact hN.conj_mem x hx g
-  · intro x hx
-    refine ⟨g⁻¹ * x * g⁻¹⁻¹, hN.conj_mem x hx g⁻¹, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
 
 theorem conj_mem_and_coprime {g τ : Perm (Fin n)} (hτ : sign τ = 1) (hτ2 : τ ^ 2 = 1) :
     g * τ * g⁻¹ ∈ alternatingGroup (Fin n) ∧ Nat.Coprime (orderOf (g * τ * g⁻¹)) 3 := by
@@ -61,13 +55,6 @@ theorem exists_le_commute {G : Type*} [Group G] (β : G →* Perm (Fin n)) {A : 
     calc g * x * g⁻¹ * (g * τ * g⁻¹) = g * (x * τ) * g⁻¹ := by group
       _ = g * (τ * x) * g⁻¹ := by rw [h]
       _ = g * τ * g⁻¹ * (g * x * g⁻¹) := by group
-
-theorem sign_eq_one_of_pow_three {σ : Perm (Fin n)} (hσ : σ ^ 3 = 1) : sign σ = 1 := by
-  have h : sign σ ^ 3 = 1 := by rw [← map_pow, hσ, map_one]
-  rcases Int.units_eq_one_or (sign σ) with h1 | h1
-  · exact h1
-  · rw [h1] at h
-    exact absurd h (by decide)
 
 theorem card_sup_zpowers_eq_nine {x y : Perm (Fin n)} (hx : x ^ 3 = 1) (hx1 : x ≠ 1)
     (hy : y ^ 3 = 1) (hxy : x * y = y * x) (hne : ∀ k : Fin 3, y ≠ x ^ (k : ℕ)) :
@@ -140,8 +127,8 @@ theorem false_of_altF0 (h : Ctx434Core G A M Q) (hn : n = 5 ∨ 7 ≤ n)
       have := congrFun (hf.inj ![0, 1] (by rw [hf.e2, h1])) 1
       simp at this
     rcases hcomm with hc | hc
-    · exact ⟨c1 n, mem_sup_left (mem_zpowers _), hab.2 _ (mem_sup_left (mem_zpowers _)), h1, hc⟩
-    · exact ⟨c2 n, mem_sup_right (mem_zpowers _), hab.2 _ (mem_sup_right (mem_zpowers _)), h2',
+    · exact ⟨c1 n, Subgroup.mem_sup_left (mem_zpowers _), hab.2 _ (Subgroup.mem_sup_left (mem_zpowers _)), h1, hc⟩
+    · exact ⟨c2 n, Subgroup.mem_sup_right (mem_zpowers _), hab.2 _ (Subgroup.mem_sup_right (mem_zpowers _)), h2',
         hc⟩
   have hcP : ∀ x ∈ zpowers c, x * gens i = gens i * x := by
     intro x hx
@@ -163,7 +150,7 @@ theorem false_of_alt_seven (h : Ctx434Core G A M Q)
 
 theorem false_of_alt_eight (h : Ctx434Core G A M Q)
     (e : layer G ⧸ Subgroup.center (layer G) ≃* alternatingGroup (Fin 8)) : False :=
-  false_of_altF0 h (Or.inr (by norm_num)) e f0Facts_eight factorization_eight gens8
+  false_of_altF0 h (Or.inr (by norm_num)) e f0Facts_eight HardMathSupport.Curtis.Coordinator.SeitzOuter.factorization_perm_eight gens8
     closure_gens8 fun i => by
       obtain ⟨h1, h2, h3, h4⟩ := gens8_spec i
       refine ⟨h1, h2, ?_⟩
@@ -179,7 +166,7 @@ variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G} {n : ℕ} [NeZero 
 
 theorem A0_le_alternatingGroup (hf : A0Facts n) : A0 n ≤ alternatingGroup (Fin n) := by
   intro x hx
-  exact sign_eq_one_of_pow_three ((isElemAbelian_A0 hf).2 x hx)
+  exact j217_sign_eq_one_of_pow_three ((isElemAbelian_A0 hf).2 x hx)
 
 theorem exists_E27_le_layer (h : Ctx434Core G A M Q) (hn : n = 5 ∨ 7 ≤ n)
     (e : layer G ⧸ Subgroup.center (layer G) ≃* alternatingGroup (Fin n)) (hf : A0Facts n)
@@ -257,11 +244,11 @@ structure PairFacts (n : ℕ) [NeZero n] : Prop where
   c31 : ∀ k : Fin 3, c3 n ≠ c1 n ^ (k : ℕ)
   c32 : ∀ k : Fin 3, c3 n ≠ c2 n ^ (k : ℕ)
 
-theorem c1_mem_A0 : c1 n ∈ A0 n := mem_sup_left (mem_sup_left (mem_zpowers _))
+theorem c1_mem_A0 : c1 n ∈ A0 n := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
 
-theorem c2_mem_A0 : c2 n ∈ A0 n := mem_sup_left (mem_sup_right (mem_zpowers _))
+theorem c2_mem_A0 : c2 n ∈ A0 n := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 
-theorem c3_mem_A0 : c3 n ∈ A0 n := mem_sup_right (mem_zpowers _)
+theorem c3_mem_A0 : c3 n ∈ A0 n := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem pairFacts_ten : PairFacts 10 where
   c1_ne := by decide +kernel

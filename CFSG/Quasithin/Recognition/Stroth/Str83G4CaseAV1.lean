@@ -24,7 +24,7 @@ theorem caseA_Z_commute_Qy (v : f112Gamma L1 L2 S) {z y : (f112Amalgam L1 L2 S).
   have hz' : z ∈ omegaOneCenterOf (CosetGeom.Qy v) := hz
   have hcent : z ∈ Subgroup.centralizer (CosetGeom.Qy v : Set (f112Amalgam L1 L2 S).Ghat) :=
     (A4.centerOf_le_centralizer (CosetGeom.Qy v))
-      ((A4.omegaOneCenterOf_le_centerOf (CosetGeom.Qy v)) hz')
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (CosetGeom.Qy v)) hz')
   exact (Subgroup.mem_centralizer_iff.mp hcent y hy).symm
 
 private theorem v1a_mem_pCoreOf_bigB_of_two_elem {a : ℕ}
@@ -81,7 +81,7 @@ private theorem v1a_mem_caseAS_of_two_elem_base {a : ℕ}
       rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
     have hpc0 : CFSG.Open.pCoreOf 2 P =
         (CFSG.Open.pCoreOf 2 (⊤ : Subgroup ↥P)).map P.subtype := by
-      have h := CFSG.Quasithin.H.ZTrans.pCoreOf_map_of_injective 2 P.subtype
+      have h := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 P.subtype
         P.subtype_injective (⊤ : Subgroup ↥P)
       rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
     calc (CFSG.Open.pCoreOf 2 P).map (caseATheta L1 L2 S)
@@ -89,7 +89,7 @@ private theorem v1a_mem_caseAS_of_two_elem_base {a : ℕ}
             (caseATheta L1 L2 S) := by rw [hpc0]
       _ = (CFSG.Open.pCoreOf 2 (⊤ : Subgroup ↥P)).map ψ := by rw [Subgroup.map_map]
       _ = CFSG.Open.pCoreOf 2 ((⊤ : Subgroup ↥P).map ψ) :=
-          (CFSG.Quasithin.H.ZTrans.pCoreOf_map_of_injective 2 ψ hψ
+          (LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 ψ hψ
             (⊤ : Subgroup ↥P)).symm
       _ = CFSG.Open.pCoreOf 2 (P.map (caseATheta L1 L2 S)) := by rw [htop]
       _ = CFSG.Open.pCoreOf 2 (bigB L1 L2 S) := by

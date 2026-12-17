@@ -80,7 +80,7 @@ variable {G : Type} [Group G]
 theorem eq_zpowers_sup_of_mem {U : Subgroup G} (hU : IVK.IsFourSubgroup U) {a b : G} (ha : a ∈ U)
     (hb : b ∈ U) (ha1 : a ≠ 1) (hba : b ∉ zpowers a) : zpowers a ⊔ zpowers b = U := by
   have hle : zpowers a ⊔ zpowers b ≤ U := sup_le ((zpowers_le).mpr ha) ((zpowers_le).mpr hb)
-  have hsq := four_sq_eq_one hU ha
+  have hsq := Stage1.Thm3.Sec6.P49T.sq_of_four hU ha
   have ho : orderOf a = 2 := orderOf_eq_prime (by rw [pow_two]; exact hsq) ha1
   have hcard : Nat.card ↥(zpowers a) = 2 := by rw [Nat.card_zpowers, ho]
   have hfU : Finite ↥U := Nat.finite_of_card_ne_zero (by rw [hU.2]; norm_num)
@@ -124,7 +124,7 @@ theorem lemma29Alt_of_swap_twoClass {z : G} {k : Kind} {S : Subgroup G}
     rw [h, orderOf_one] at this
     omega
   have hu1 : u ≠ 1 := fun h => hu (h ▸ one_mem _)
-  have hu2 : u * u = 1 := four_sq_eq_one hU huU
+  have hu2 : u * u = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU huU
   have huo : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact hu2) hu1
   have hcomm : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := by
     have := hU.1.toIsMulCommutative

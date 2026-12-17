@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCAFiveEquiv
 public import CFSG.Quasithin.Background.C124YLA6Grp
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L102Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -28,24 +30,10 @@ theorem s16e_omc_le_layer_of_equiv_prod {H : Type} [Group H] [Finite H] {N : Sub
   rw [hN, Subgroup.map_top, Subgroup.range_subtype] at h2
   exact h2
 
-private theorem s16e_omc_alt_five_nonabelian :
-    ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  by_contra h
-  have hcomm : ∀ a b : alternatingGroup (Fin 5), a * b = b * a := fun a b =>
-    by_contra fun hne => h ⟨a, b, hne⟩
-  obtain ⟨x, hx⟩ := exists_ne (1 : alternatingGroup (Fin 5))
-  have hc : x ∈ Subgroup.center (alternatingGroup (Fin 5)) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact hcomm g x
-  rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at hc
-  exact hx hc
-
 theorem s16e_omc_le_layer_of_equiv_alt_five {H : Type} [Group H] [Finite H] {N : Subgroup H}
     [N.Normal] (e : ↥N ≃* alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) :
     N ≤ CFSG.layer H := by
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  exact s16e_omc_le_layer_of_equiv_prod s16e_omc_alt_five_nonabelian e
+  exact s16e_omc_le_layer_of_equiv_prod RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian e
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

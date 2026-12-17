@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.FixedCount
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56PermFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,26 +88,6 @@ theorem conj_eq_of_mem_normalizer_of_fusion {K A : Subgroup G} {x : G}
     exact (hPz _ hs''K hs''z hne').trans (isConj_iff.mpr ⟨n, rfl⟩)
   by_contra hne
   exact hnotP (n * z * n⁻¹) hnK (isConj_iff.mpr ⟨n, rfl⟩) hne hPn
-
-theorem eq_of_ne_one_of_card_eq_two {S : Subgroup G} (hS : Nat.card S = 2) {a b : G} (ha : a ∈ S)
-    (hb : b ∈ S) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  have ha2 : orderOf a = 2 := by
-    have hdvd : orderOf a ∣ 2 := hS ▸ Subgroup.orderOf_dvd_natCard S ha
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) ha1
-    · exact h
-  have hzp : Subgroup.zpowers a = S := by
-    apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr ha)
-    rw [hS, Nat.card_zpowers, ha2]
-  have hbz : b ∈ Subgroup.zpowers a := hzp ▸ hb
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hbz
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · exfalso
-    apply hb1
-    rw [← zpow_mod_orderOf, ha2]
-    exact_mod_cast (by rw [h0, zpow_zero] : a ^ (k % 2) = 1)
-  · rw [← zpow_mod_orderOf, ha2]
-    exact_mod_cast (by rw [h1, zpow_one] : a ^ (k % 2) = a).symm
 
 theorem false_of_commute_on_elemAbelian_thirtyTwo {K : Subgroup G} (hK : IsElemAbelian 2 K)
     (hK32 : Nat.card K = 2 ^ 5) {y e : G} (hy5 : IsPGroup 5 (Subgroup.zpowers y))
@@ -214,8 +195,8 @@ theorem false_of_commute_on_elemAbelian_thirtyTwo {K : Subgroup G} (hK : IsElemA
       have := congrArg (fun w => e⁻¹ * w * e) h1
       simpa [mul_assoc] using this
     have heq : e * k * e⁻¹ = k :=
-      (eq_of_ne_one_of_card_eq_two hCKy2 hek hc₀ hek1 hc₀1).trans
-        (eq_of_ne_one_of_card_eq_two hCKy2 hk hc₀ hk1 hc₀1).symm
+      (eq_of_card_two_subgroup hCKy2 hek hc₀ hek1 hc₀1).trans
+        (eq_of_card_two_subgroup hCKy2 hk hc₀ hk1 hc₀1).symm
     exact hmemF.mpr ⟨hkK, heq⟩
   have hFy : F ⊓ Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) = CKy := by
     apply le_antisymm

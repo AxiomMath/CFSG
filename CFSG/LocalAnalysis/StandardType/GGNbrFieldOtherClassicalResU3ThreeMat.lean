@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Algebra.CharP.Two
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.FinCases
+import CFSG.Init.Core
 
 public section
 
@@ -354,16 +355,12 @@ theorem regU3Three_of_not_cube {F' : Type*} [Field F'] [CharP F' 2] (j : F →+*
   rw [hBX]
   exact (regU3Three_of_prj_ne_zero hωj hX hne).smul he0
 
-theorem fin_three_cases_U3Three : ∀ u v : Fin 3, u ≠ v →
-    ∃ w : Fin 3, w ≠ u ∧ w ≠ v ∧ ∀ i : Fin 3, i = u ∨ i = v ∨ i = w := by
-  decide
-
 theorem not_forall_swap_U3Three {G : Type*} [CommGroup G] {d : Fin 3 → G}
     (hd : ¬ Function.Injective d) {u v : Fin 3} (huv : d u ≠ d v) (z : G) (m : ℤ) :
     ¬ ∀ i, d (Equiv.swap u v i) = z * d i ^ m := by
   intro h
   have huv' : u ≠ v := fun h' => huv (by rw [h'])
-  obtain ⟨w, hwu, hwv, hall⟩ := fin_three_cases_U3Three u v huv'
+  obtain ⟨w, hwu, hwv, hall⟩ := fin3_third u v huv'
   have hu := h u
   have hv := h v
   have hw := h w
@@ -389,26 +386,6 @@ theorem not_forall_swap_U3Three {G : Type*} [CommGroup G] {d : Fin 3 → G}
     rw [hu, ← hwu', ← hw]
   · apply huv
     rw [hv, ← hwv', ← hw]
-
-theorem exists_odd_U3Three {α : Type*} {d : Fin 3 → α} (hd : ¬ Function.Injective d)
-    (hc : ∃ a b, d a ≠ d b) : ∃ i, ∀ j, j ≠ i → d j ≠ d i := by
-  obtain ⟨x, y, hxy, hxy'⟩ : ∃ x y, d x = d y ∧ x ≠ y := by
-    by_contra hc'
-    push Not at hc'
-    exact hd fun a b hab => hc' a b hab
-  obtain ⟨w, hwx, hwy, hall⟩ := fin_three_cases_U3Three x y hxy'
-  have hwne : d w ≠ d x := by
-    intro hw
-    obtain ⟨a, b, hab⟩ := hc
-    apply hab
-    rcases hall a with rfl | rfl | rfl <;> rcases hall b with rfl | rfl | rfl <;>
-      simp_all
-  refine ⟨w, fun i hi => ?_⟩
-  rcases hall i with rfl | rfl | rfl
-  · exact fun h => hwne h.symm
-  · rw [← hxy]
-    exact fun h => hwne h.symm
-  · exact absurd rfl hi
 
 end ResU3Three
 

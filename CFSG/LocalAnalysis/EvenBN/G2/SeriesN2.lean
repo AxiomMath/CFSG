@@ -5,6 +5,11 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusThree
 import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusFour
 import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.EvenBN.G2.LocalQ55
 
 public section
 
@@ -36,7 +41,7 @@ theorem sl2_center_trivial {k : Type} [Field k] [Fintype k] [CharP k 2]
     rw [h] at this
     exact mem_bot.1 this
   · exfalso
-    obtain ⟨x, y, hxy⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.sl2_exists_mul_ne (K := k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
     have : x ∈ center SL(2, k) := h ▸ mem_top x
     exact hxy (mem_center_iff.1 this y).symm
 
@@ -166,12 +171,12 @@ theorem sup_eq_of_exactClosure {M : Type} [Group M] [Finite M] {A : Subgroup M} 
   obtain ⟨-, -, hVN, ⟨P, hP⟩, hxor⟩ := hex
   refine le_antisymm (sup_le hVN hAN) ?_
   set T : Subgroup N := (V ⊔ A).subgroupOf N with hT
-  have hTA : ∀ x : N, (x : M) ∈ A → x ∈ T := fun x hx => mem_subgroupOf.2 (mem_sup_right hx)
+  have hTA : ∀ x : N, (x : M) ∈ A → x ∈ T := fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_right hx)
   have hxV : ∀ x ∈ (P : Subgroup N), (x : M) ∈ V := by
     intro x hx
     rw [← hP]
     exact ⟨x, hx, rfl⟩
-  have hPT : ∀ x ∈ (P : Subgroup N), x ∈ T := fun x hx => mem_subgroupOf.2 (mem_sup_left (hxV x hx))
+  have hPT : ∀ x ∈ (P : Subgroup N), x ∈ T := fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_left (hxV x hx))
   suffices hTtop : T = ⊤ by
     intro x hx
     have : (⟨x, hx⟩ : N) ∈ T := hTtop ▸ mem_top _
@@ -241,36 +246,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_commutator_self {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : g ∈ normalizer (⁅H, H⁆ : Subgroup G) := by
-  have key : ∀ g ∈ normalizer (H : Set G), ∀ x ∈ ⁅H, H⁆, g * x * g⁻¹ ∈ ⁅H, H⁆ := by
-    intro g hg x hx
-    have hle : ⁅H, H⁆ ≤ (⁅H, H⁆).comap (MulAut.conj g).toMonoidHom := by
-      refine commutator_le.2 fun a ha b hb => ?_
-      simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      rw [conjugate_commutatorElement]
-      exact commutator_mem_commutator ((mem_normalizer_iff.1 hg a).1 ha)
-        ((mem_normalizer_iff.1 hg b).1 hb)
-    exact hle hx
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at this
-
-theorem conj_mem_centralizer_of_mem_normalizer {Y : Subgroup G} {n z : G}
-    (hn : n ∈ normalizer (Y : Set G)) (hz : z ∈ centralizer (Y : Set G)) :
-    n * z * n⁻¹ ∈ centralizer (Y : Set G) := by
-  rw [mem_centralizer_iff]
-  intro y hy
-  have hy' : n⁻¹ * y * n ∈ Y := by
-    have := (mem_normalizer_iff.1 (inv_mem hn) y).1 hy
-    simpa using this
-  have e := mem_centralizer_iff.1 hz _ hy'
-  calc y * (n * z * n⁻¹) = n * ((n⁻¹ * y * n) * z) * n⁻¹ := by group
-    _ = n * (z * (n⁻¹ * y * n)) * n⁻¹ := by rw [e]
-    _ = n * z * n⁻¹ * y := by group
-
 end Generic
 
 section Local
@@ -280,15 +255,6 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G}
 variable
   {K : Type} [Field K] [Finite K]
   [CharP K 2]
-
-theorem K₂_le_normalizer (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
-    (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    yamadaK₂ d ≤ normalizer (yamadaM₆ d t : Set G) :=
-  (commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb) :
-      yamadaK₂ d ≤ L ⊓ normalizer (d.Y : Set G)).trans
-    (h.normalizer_L_le_yamadaD₇_M₆ hW d hK hQ).2
 
 theorem N₂_le_normalizer_M₆ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
@@ -309,11 +275,6 @@ theorem P_le_normalizer_M₆ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f
   obtain ⟨-, hPR₈, -, -, -, -, -⟩ := h.yamadaP_facts hW d hK hQ
   obtain ⟨-, ⟨-, hR₈M⟩⟩ := h.yamada_5_56 hW d hK hQ
   exact hPR₈.trans hR₈M
-
-theorem t_mem_normalizer_M₆ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
-    (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    t ∈ normalizer (yamadaM₆ d t : Set G) :=
-  ((h.yamada_5_44_1 hW d hK hQ).1).2.1
 
 theorem normalizer_M₆_le_normalizer_Y₂ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
@@ -345,7 +306,7 @@ theorem eq_M₆_or_eq_N₂ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t
     (hZt : ∀ z ∈ Z, t * z * t⁻¹ ∈ Z) : Z = yamadaM₆ d t ∨ Z = yamadaN₂ d t := by
   have hKN := K₂_le_normalizer hW h d hK hQ
   have hN₂ := N₂_le_normalizer_M₆ hW h d hK hQ
-  have ht := t_mem_normalizer_M₆ hW h d hK hQ
+  have ht := Setup.Q44.t_mem_normalizer_M₆ hW h d hK hQ
   have hbar := barSub_yamadaN₂ d t hKN
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right h.t_mul_t
   have key := eq_bot_or_eq_normalClosure (C := barSub (yamadaM₆ d t) Z)
@@ -414,7 +375,7 @@ theorem N₂_inf_centralizer_Y₂ (hW : CFSG.Walter.WalterOrderForm) (h : Setup 
     yamadaN₂ d t ⊓ centralizer (yamadaY₂ d t : Set G) = yamadaM₆ d t := by
   have hN₂ := N₂_le_normalizer_M₆ hW h d hK hQ
   have hMY := normalizer_M₆_le_normalizer_Y₂ hW h d hK hQ
-  have ht := t_mem_normalizer_M₆ hW h d hK hQ
+  have ht := Setup.Q44.t_mem_normalizer_M₆ hW h d hK hQ
   have hMC := Setup.Q44.M₆_le_centralizer_Y₂ hW h d hK hQ
   have hMN := yamadaM₆_le_yamadaN₂ d t
   have hD := hQ.doubling
@@ -488,18 +449,18 @@ theorem P_inf_map_wb (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
   refine le_antisymm (fun x hx => ?_) (le_inf (h.yamadaM₆_le_yamadaP hW d hK hQ)
     (hMw.ge.trans (Subgroup.map_mono (h.yamadaM₆_le_yamadaP hW d hK hQ))))
   obtain ⟨hxP, hxPs⟩ := Subgroup.mem_inf.1 hx
-  rw [mem_map_conj_iff] at hxPs
+  rw [mem_map_conj_iff'] at hxPs
   rw [← hCY]
   refine ⟨hxP, mem_centralizer_iff.2 fun y hy => ?_⟩
   have h1 : y * x * y⁻¹ * x⁻¹ ∈ yamadaU₁ d t := ((mem_Y₂_iff hW h d hK hQ).1 hy).2 x hxP
-  have hy' : d.wb⁻¹ * y * d.wb ∈ yamadaY₂ d t := Setup.Q44.inv_conj_mem hwY hy
+  have hy' : d.wb⁻¹ * y * d.wb ∈ yamadaY₂ d t := conj_inv_mem_of_mem_normalizer hwY hy
   have h2 : d.wb⁻¹ * (y * x * y⁻¹ * x⁻¹) * d.wb ∈ yamadaU₁ d t := by
     have := ((mem_Y₂_iff hW h d hK hQ).1 hy').2 _ hxPs
     have e : (d.wb⁻¹ * y * d.wb) * (d.wb⁻¹ * x * d.wb) * (d.wb⁻¹ * y * d.wb)⁻¹ *
         (d.wb⁻¹ * x * d.wb)⁻¹ = d.wb⁻¹ * (y * x * y⁻¹ * x⁻¹) * d.wb := by group
     rwa [e] at this
   have h3 : y * x * y⁻¹ * x⁻¹ ∈ yamadaU₁ d t ⊓ (yamadaU₁ d t).map (MulAut.conj d.wb).toMonoidHom :=
-    Subgroup.mem_inf.2 ⟨h1, mem_map_conj_iff.2 h2⟩
+    Subgroup.mem_inf.2 ⟨h1, mem_map_conj_iff'.2 h2⟩
   rw [h.yamadaU₁_inf_map_wb d hK hD, Subgroup.mem_bot] at h3
   exact (commutatorElement_eq_one_iff_mul_comm.1 (by rw [commutatorElement_def]; exact h3))
 
@@ -527,7 +488,7 @@ theorem K₂_le_P_sup (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     have hx : ∀ c : K, d.emb ⟨pinnedX .G2 K g2a c, pinnedX_mem_adjointGroup g2a c⟩ ∈
         yamadaP d t := fun c => hSP (hSb (hx0 c))
     rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-    · exact d.mem_preimage.2 (Subgroup.mem_inf.2 ⟨mem_sup_left (hx c), d.emb_mem _⟩)
+    · exact d.mem_preimage.2 (Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_left (hx c), d.emb_mem _⟩)
     · refine d.mem_preimage (g := ⟨pinnedX .G2 K g2na c, pinnedX_mem_adjointGroup g2na c⟩) |>.2
         (Subgroup.mem_inf.2 ⟨?_, d.emb_mem _⟩)
       have h1 := (d.yamada_3_7_G hK4).2.2.2.2.2 (s := g2a) isRoot_g2a c
@@ -538,7 +499,7 @@ theorem K₂_le_P_sup (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
           d.wb * d.emb ⟨pinnedX .G2 K g2a c, pinnedX_mem_adjointGroup g2a c⟩ * d.wb⁻¹ := by
         rw [h2, ← h1, Setup.Q44.wb_inv h d hK]
       rw [h3]
-      exact mem_sup_right ⟨_, hx c, rfl⟩
+      exact Subgroup.mem_sup_right ⟨_, hx c, rfl⟩
   calc d.leviB = d.image (Model.leviB K) := rfl
     _ ≤ d.image (d.preimage
         ((yamadaP d t ⊔ (yamadaP d t).map (MulAut.conj d.wb).toMonoidHom) ⊓ L)) :=
@@ -550,7 +511,7 @@ theorem K₂_le_P_sup (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
 theorem T₂_mem_normalizer_barP₂ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
     yamadaT₂ d t ∈ normalizer (yamadaBarP₂ d t : Set (BarM (yamadaM₆ d t))) := by
-  have htN := t_mem_normalizer_M₆ hW h d hK hQ
+  have htN := Setup.Q44.t_mem_normalizer_M₆ hW h d hK hQ
   have htP := t_mem_normalizer_P hW h d hK hQ
   have hDP := h.yamadaM₆_le_yamadaP hW d hK hQ
   rw [yamadaT₂_eq d htN, mem_normalizer_iff]
@@ -589,7 +550,7 @@ theorem N₂_eq_P_sup (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
         yamadaP d t ⊔ (yamadaP d t).map (MulAut.conj d.wb).toMonoidHom := hMP.trans le_sup_left
     have hle : yamadaBarP₂ d t ⊔ yamadaBarK₂ d t ≤ barSub (yamadaM₆ d t)
         (yamadaP d t ⊔ (yamadaP d t).map (MulAut.conj d.wb).toMonoidHom) :=
-      sup_le (Subgroup.map_mono fun x hx => mem_subgroupOf.2 (mem_sup_left (mem_subgroupOf.1 hx)))
+      sup_le (Subgroup.map_mono fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_left (mem_subgroupOf.1 hx)))
         (Subgroup.map_mono fun x hx =>
           mem_subgroupOf.2 (K₂_le_P_sup hW h d hK hQ (mem_subgroupOf.1 hx)))
     exact (CFSG.LocalAnalysis.SymplecticFourStandard.BothTrivialClosure.mem_barSub_iff hMH

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpRes
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeSpBlockAnFixed
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneAlt6
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -57,7 +58,7 @@ theorem sympMinusZ_spPlaneTorus_pow {K : Type} [Field K] {p m : ℕ}
     (ζ : Multiplicative (ZMod p) →* SpecialLinearGroup (Fin 2) K)
     (f : Fin m → Multiplicative (ZMod p)) :
     spPlaneTorus m ζ f ^ p = 1 := by
-  rw [← map_pow, CFSG.StandardType.ReflInner.pow_eq_one_of_zmod, map_one]
+  rw [← map_pow, pow_eq_one_of_fin, map_one]
 
 theorem sympMinusZ_basis_fixed {K : Type} [Field K] {p m : ℕ}
     (ζ : Multiplicative (ZMod p) →* SpecialLinearGroup (Fin 2) K)
@@ -100,7 +101,7 @@ theorem sympMinusZ_mulVec_coord_of_blk {K : Type} [Field K] {m : ℕ}
     (h : ∀ y : Fin m, blk A y i = if y = i then 1 else 0) (a : Fin 2) :
     A *ᵥ Pi.single (WitSpNs.coord a i) (1 : K) = Pi.single (WitSpNs.coord a i) (1 : K) := by
   funext r
-  rw [mulVec_single_one_apply]
+  rw [CFSG.ClassicalInvolution.Models.SymplecticPairs.mulVec_single_one_apply]
   rcases r with j | j
   · change (blk A j i) 0 a = (Pi.single (WitSpNs.coord a i) (1 : K) :
       Fin m ⊕ Fin m → K) (Sum.inl j)
@@ -227,7 +228,7 @@ theorem sympMinusZ_eq_one_of_hsupp {K : Type} [Field K] {p m : ℕ} (g : StatedS
   have hmat : mat m K g = 1 := by
     ext r c
     have h := congrFun (hfix c) r
-    rw [mulVec_single_one_apply] at h
+    rw [CFSG.ClassicalInvolution.Models.SymplecticPairs.mulVec_single_one_apply] at h
     rw [h]
     simp [Matrix.one_apply, Pi.single_apply]
   exact mat_injective (by rw [hmat, map_one])
@@ -441,7 +442,7 @@ theorem sympMinusZ_mat_lam {K : Type} [Field K] {m : ℕ} (i : Fin m)
     mat m K (lam i g) = WitSpNs.planeMat (Function.update
       (fun _ => (1 : Matrix (Fin 2) (Fin 2) K)) i
       ((g : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)) := by
-  rw [sympMinus_lam_eq_longBlock i g]
+  rw [SpJoin.lam_eq_longBlock i g]
   exact WitSpNs.mat_longBlock_eq_planeMat i g
 
 theorem sympMinusZ_mat_spPlaneTorus {K : Type} [Field K] {p m : ℕ}
@@ -477,7 +478,7 @@ theorem sympMinusZ_lam_fixes_coord {K : Type} [Field K] {m : ℕ} {i j : Fin m} 
       pairMat (Sum.inl i) (Sum.inr i)
         ((g : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) :=
     coe_lam i g
-  rw [hmat, mulVec_single_one_apply]
+  rw [hmat, CFSG.ClassicalInvolution.Models.SymplecticPairs.mulVec_single_one_apply]
   have hy1 : WitSpNs.coord c j ≠ (Sum.inl i : Fin m ⊕ Fin m) := by
     intro h
     exact hij (by simpa using (congrArg WitSpNs.plane h).symm)
@@ -495,13 +496,6 @@ theorem sympMinusZ_lam_mem_fixedFactor {K : Type} [Field K] {p m : ℕ}
   intro j hj a
   exact sympMinusZ_lam_fixes_coord (fun h => hj (by rw [← h, hi]))
     (sl2W : SpecialLinearGroup (Fin 2) K) a
-
-theorem sympMinusZ_permSp_mulVec_single {K : Type} [Field K] {m : ℕ}
-    (π : Equiv.Perm (Fin m)) (x : Fin m ⊕ Fin m) :
-    mat m K (permSp K π) *ᵥ Pi.single x (1 : K) =
-      Pi.single (Sum.map π π x) (1 : K) := by
-  funext a
-  rw [mulVec_single_one_apply, mat_permSp, spIncl_apply, Pi.single_apply]
 
 theorem sympMinusZ_permAut_swap_fixed {p m : ℕ}
     (f₀ : Fin m → Multiplicative (ZMod p)) {a b : Fin m} (ha : f₀ a = 1) (hb : f₀ b = 1) :
@@ -539,7 +533,7 @@ theorem sympMinusZ_permSp_fixes_coord {K : Type} [Field K] {m : ℕ} {a b j : Fi
     (mat_apply _).symm
   rw [hmat]
   have h := congrFun
-    (sympMinusZ_permSp_mulVec_single (K := K) (Equiv.swap a b) (WitSpNs.coord c j)) r
+    (WitClSp.mat_permSp_mulVec_single (K := K) (Equiv.swap a b) (WitSpNs.coord c j)) r
   rw [h]
   congr 1
   fin_cases c <;> simp [WitSpNs.coord, Equiv.swap_apply_of_ne_of_ne hja hjb]

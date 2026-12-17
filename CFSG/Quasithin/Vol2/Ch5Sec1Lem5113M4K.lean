@@ -771,7 +771,7 @@ theorem not_le_normalizer_thompsonJ_of_six {T K Kh W : Subgroup G}
       obtain ⟨h0y, h5y, h6y⟩ := hfix _ (hAJ hy) τ hτ
       have hτσ : τ * σ = σ * τ := by
         have hya : (g : G)⁻¹ * x * g * a = a * ((g : G)⁻¹ * x * g) :=
-          B2F.isElemAbelian_comm hA.2.1 hy ha
+          LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hy ha
         have h1 := acts_of_coe_eq hYU β
           (y := ⟨_, Subgroup.mem_sup_right (hAT hy)⟩ * ⟨a, hAY ha⟩)
           (y' := ⟨a, hAY ha⟩ * ⟨_, Subgroup.mem_sup_right (hAT hy)⟩) hya (acts_mul hYU β hτ hσa)

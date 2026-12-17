@@ -34,10 +34,10 @@ theorem orbit_cases {x : G} (hx : x ∈ S) :
   have hmem : conjByElt x L ∈ conjSubgroupsBy S L := ⟨x, hx, rfl⟩
   rw [hW.pair] at hmem
   rcases hmem with h | h
-  · exact Or.inl (GoldMLA.mem_normalizer_of_conjByElt_eq h)
-  · refine Or.inr (GoldMLA.mem_normalizer_of_conjByElt_eq ?_)
+  · exact Or.inl (mem_normalizer_of_conjByElt_eq_aux h)
+  · refine Or.inr (mem_normalizer_of_conjByElt_eq_aux ?_)
     rw [GoldMLA.conjByElt_mul', h, ← GoldMLA.conjByElt_mul', inv_mul_cancel,
-      GoldMLA.conjByElt_one']
+      C2Eleven.conjByElt_one]
 
 theorem mul_self_mem_normalizer : t * t ∈ Subgroup.normalizer (L : Set G) := by
   rcases hW.orbit_cases (S.mul_mem hW.mem hW.mem) with h | h
@@ -52,10 +52,10 @@ theorem normalizer_conj {x : G} (hx : x ∈ S) (hxN : x ∈ Subgroup.normalizer 
   · exfalso
     apply hW.not_norm
     have hxt : x * t ∈ Subgroup.normalizer (L : Set G) :=
-      GoldMLA.mem_normalizer_of_conjByElt_eq h
+      mem_normalizer_of_conjByElt_eq_aux h
     have := Subgroup.mul_mem _ (Subgroup.inv_mem _ hxN) hxt
     simpa using this
-  · refine GoldMLA.mem_normalizer_of_conjByElt_eq ?_
+  · refine mem_normalizer_of_conjByElt_eq_aux ?_
     calc conjByElt x (conjByElt t L) = conjByElt (x * t) L := (GoldMLA.conjByElt_mul' x t L).symm
       _ = conjByElt t L := h
 
@@ -63,11 +63,11 @@ theorem conj_mem_normalizer {x : G} (hx : x ∈ S) (hxN : x ∈ Subgroup.normali
     t⁻¹ * x * t ∈ Subgroup.normalizer (L : Set G) := by
   have h1 : conjByElt x (conjByElt t L) = conjByElt t L :=
     GoldMLA.conjByElt_eq_of_mem_normalizer (hW.normalizer_conj hx hxN)
-  refine GoldMLA.mem_normalizer_of_conjByElt_eq ?_
+  refine mem_normalizer_of_conjByElt_eq_aux ?_
   calc conjByElt (t⁻¹ * x * t) L = conjByElt t⁻¹ (conjByElt x (conjByElt t L)) := by
         rw [GoldMLA.conjByElt_mul', GoldMLA.conjByElt_mul']
     _ = conjByElt t⁻¹ (conjByElt t L) := by rw [h1]
-    _ = L := by rw [← GoldMLA.conjByElt_mul', inv_mul_cancel, GoldMLA.conjByElt_one']
+    _ = L := by rw [← GoldMLA.conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
 
 theorem le_normalizer : conjByElt t L ≤ Subgroup.normalizer (L : Set G) :=
   GoldMLA.conj_le_normalizer_of_orbits hW.le hW.memX hW.orbits hW.pair hW.not_norm
@@ -84,7 +84,7 @@ theorem inf_central (hL : SzComponent1521 L) :
     have : x ∈ (L ⊔ pCoreOf 2 X) ⊓ (conjByElt t L ⊔ pCoreOf 2 X) :=
       ⟨Subgroup.mem_sup_left hx.1, Subgroup.mem_sup_left hx.2⟩
     rwa [hW.inter] at this
-  exact hL.pCoreOf_central (GoldMLA.inf_pCoreOf_le_pCoreOf hW.le ⟨h1, hx.1⟩)
+  exact hL.pCoreOf_central (H13.L32A.C.pCoreOf_inf_le_of_le hW.le ⟨h1, hx.1⟩)
 
 theorem commute (hL : SzComponent1521 L) {l : G} (hl : l ∈ L) {l' : G}
     (hl' : l' ∈ conjByElt t L) : l * l' = l' * l := by
@@ -122,18 +122,12 @@ theorem commute (hL : SzComponent1521 L) {l : G} (hl : l ∈ L) {l' : G}
       congr 1
       exact Subtype.ext (hcen x g g.2).symm
 
-omit hW [Finite G] in
-theorem conj_mem_conjByElt' {b : G} (hb : b ∈ L) : t * b * t⁻¹ ∈ conjByElt t L := by
-  rw [mem_conjByElt]
-  have : t⁻¹ * (t * b * t⁻¹) * t = b := by group
-  rwa [this]
-
 theorem diag_conj_mem (hL : SzComponent1521 L)
     (hP : IsSylowTwoOf (S ⊓ L) L) (hS : ∀ m ∈ S, ∃ k : ℕ, m ^ 2 ^ k = 1) {b : G}
     (hb : b ∈ L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G)) {x : G} (hx : x ∈ S) :
     (b * (t * b * t⁻¹)) * x * (b * (t * b * t⁻¹))⁻¹ ∈ S := by
-  have hb'L' : t * b * t⁻¹ ∈ conjByElt t L := conj_mem_conjByElt' hb.1
-  have hbi : t * b⁻¹ * t⁻¹ ∈ conjByElt t L := conj_mem_conjByElt' (L.inv_mem hb.1)
+  have hb'L' : t * b * t⁻¹ ∈ conjByElt t L := C2Eleven.conj_mem_conjByElt hb.1
+  have hbi : t * b⁻¹ * t⁻¹ ∈ conjByElt t L := C2Eleven.conj_mem_conjByElt (L.inv_mem hb.1)
   have hcomm : b * (t * b⁻¹ * t⁻¹) = (t * b⁻¹ * t⁻¹) * b := hW.commute hL hb.1 hbi
   have first : ∀ y ∈ S, y ∈ Subgroup.normalizer (L : Set G) →
       b * ((t * b * t⁻¹) * y * (t * b * t⁻¹)⁻¹) * b⁻¹ ∈ S := by
@@ -181,7 +175,7 @@ theorem diag_mem_normalizer (hL : SzComponent1521 L)
   have hb' : b⁻¹ ∈ L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
     Subgroup.inv_mem _ hb
   have h1 := hW.diag_conj_mem hL hP hS hb' hx
-  have hbi : t * b⁻¹ * t⁻¹ ∈ conjByElt t L := conj_mem_conjByElt' (L.inv_mem hb.1)
+  have hbi : t * b⁻¹ * t⁻¹ ∈ conjByElt t L := C2Eleven.conj_mem_conjByElt (L.inv_mem hb.1)
   have hcomm : b⁻¹ * (t * b⁻¹ * t⁻¹) = (t * b⁻¹ * t⁻¹) * b⁻¹ :=
     hW.commute hL (L.inv_mem hb.1) hbi
   have e1 : (b * (t * b * t⁻¹))⁻¹ = b⁻¹ * (t * b⁻¹ * t⁻¹) := by
@@ -207,11 +201,11 @@ theorem nrm1521_of_sz_wreath
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨b, hb, rfl⟩
     exact hW.diag_mem_normalizer hL hP hS hb
-  refine ⟨oTwoUpper Δ, ?_, ?_, oTwoUpper_oTwoUpper1521 Δ, ?_⟩
+  refine ⟨oTwoUpper Δ, ?_, ?_, S15221.oTwoUpper_idem_eq Δ, ?_⟩
   · refine (oTwoUpper_le Δ).trans ?_
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨b, hb, rfl⟩
-    refine Subgroup.mul_mem _ (le_conjJoin hb) ?_
+    refine Subgroup.mul_mem _ (L246Double.le_conjJoin_self hb) ?_
     exact Subgroup.mem_iSup_of_mem (⟨t, hW.mem⟩ : S) ⟨b, hb, by simp [MulAut.conj_apply]⟩
   · exact ((oTwoUpper_le Δ).trans hΔN).trans (normalizer_le_normalizer_thompsonJ S)
   · intro v hvS hvN hvB
@@ -220,7 +214,7 @@ theorem nrm1521_of_sz_wreath
     intro h hh hodd
     have hg : h⁻¹ ∈ BL := Subgroup.inv_mem _ hh
     have hgodd : Odd (orderOf h⁻¹) := by rwa [orderOf_inv]
-    have hg'L' : t * h⁻¹ * t⁻¹ ∈ conjByElt t L := WreathData1521.conj_mem_conjByElt' hg.1
+    have hg'L' : t * h⁻¹ * t⁻¹ ∈ conjByElt t L := C2Eleven.conj_mem_conjByElt hg.1
     have hd₁odd : Odd (orderOf (h⁻¹ * (t * h⁻¹ * t⁻¹))) := by
       refine hgodd.of_dvd_nat (orderOf_dvd_of_pow_eq_one ?_)
       rw [Commute.mul_pow (hW.commute hL hg.1 hg'L'), conj_pow, pow_orderOf_eq_one]

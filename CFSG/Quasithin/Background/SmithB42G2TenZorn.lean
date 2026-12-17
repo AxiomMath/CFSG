@@ -6,7 +6,6 @@ public import CFSG.Quasithin.Background.SmithCurtisBasic
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Borel
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.LieType.SteinbergBRSemidirectSL2
@@ -31,7 +30,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -65,6 +63,12 @@ public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Mathlib.Data.Multiset.Fintype
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public noncomputable section
 
@@ -229,7 +233,7 @@ theorem fixSub_zPos_tRep [Fintype F] (hF : Fintype.card F = 2 ^ f) (lab : Fin f 
 
 theorem isSimpleRep_tRep [Fintype F] (hF : Fintype.card F = 2 ^ f) (lab : Fin f → G2L) :
     SmithCurtis.IsSimpleRep (matRep (tRep F k lab)) :=
-  (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp (tRep_fixed_irreducible F k hF lab).2
+  (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp (tRep_fixed_irreducible F k hF lab).2
 
 theorem tHwZ_ne_zero (lab : Fin f → G2L) : tHwZ F k lab ≠ 0 := by
   intro h
@@ -252,30 +256,20 @@ variable {F : Type} [Field F] [CharP F 2]
   | 0 => wL0
   | 1 => wS0
 
-theorem single_zero_eq_hexRoot : (Pi.single (0 : Fin 2) 1 : Fin 2 → ℤ) =
-    CFSG.Timmesfeld.RankTwo.hexRoot 5 := by
-  funext k
-  fin_cases k <;> decide
-
-theorem single_one_eq_hexRoot : (Pi.single (1 : Fin 2) 1 : Fin 2 → ℤ) =
-    CFSG.Timmesfeld.RankTwo.hexRoot 0 := by
-  funext k
-  fin_cases k <;> decide
-
 theorem zPsi_single (i : Fin 2) (c : F) :
     zPsi (Pi.single i 1) c = if i = 0 then zPos 5 c else zPos 0 c := by
   fin_cases i
-  · rw [show ((⟨0, by decide⟩ : Fin 2)) = 0 from rfl, single_zero_eq_hexRoot, zPsi_pos]
+  · rw [show ((⟨0, by decide⟩ : Fin 2)) = 0 from rfl, Timmesfeld.ARS.CaseH.Coords.single_zero_eq, zPsi_pos]
     rfl
-  · rw [show ((⟨1, by decide⟩ : Fin 2)) = 1 from rfl, single_one_eq_hexRoot, zPsi_pos]
+  · rw [show ((⟨1, by decide⟩ : Fin 2)) = 1 from rfl, Timmesfeld.ARS.CaseH.Coords.single_one_eq, zPsi_pos]
     rfl
 
 theorem zPsi_neg_single (i : Fin 2) (c : F) :
     zPsi (-Pi.single i 1) c = if i = 0 then zNeg 5 c else zNeg 0 c := by
   fin_cases i
-  · rw [show ((⟨0, by decide⟩ : Fin 2)) = 0 from rfl, single_zero_eq_hexRoot, zPsi_neg]
+  · rw [show ((⟨0, by decide⟩ : Fin 2)) = 0 from rfl, Timmesfeld.ARS.CaseH.Coords.single_zero_eq, zPsi_neg]
     rfl
-  · rw [show ((⟨1, by decide⟩ : Fin 2)) = 1 from rfl, single_one_eq_hexRoot, zPsi_neg]
+  · rw [show ((⟨1, by decide⟩ : Fin 2)) = 1 from rfl, Timmesfeld.ARS.CaseH.Coords.single_one_eq, zPsi_neg]
     rfl
 
 theorem nW_mul_hecke (i : Fin 2) (c : F) :
@@ -425,11 +419,6 @@ section Hecke
 variable (F : Type) [Field F] [CharP F 2] (k : Type) [Field k] [Algebra F k] [CharP k 2]
   {f : ℕ}
 
-omit [CharP F 2] [Algebra F k] [CharP k 2] in
-theorem sum_two_pow_fin (f : ℕ) : ∑ i : Fin f, 2 ^ (i : ℕ) = 2 ^ f - 1 := by
-  rw [Fin.sum_univ_eq_sum_range (fun i => 2 ^ i) f, Nat.geomSum_eq (le_refl 2)]
-  simp
-
 omit [CharP F 2] in
 theorem sum_prod_frK_affine [Fintype F] (hF : Fintype.card F = 2 ^ f) (a b : Fin f → k) :
     ∑ c : F, ∏ j : Fin f, (frK k (j : ℕ) c * a j + b j) = ∏ j, a j := by
@@ -443,7 +432,7 @@ theorem sum_prod_frK_affine [Fintype F] (hF : Fintype.card F = 2 ^ f) (a b : Fin
   · simp only [Finset.sdiff_self, Finset.prod_empty, mul_one, Finset.prod_mul_distrib]
     rw [← Finset.sum_mul]
     simp_rw [hpow]
-    rw [← map_sum, sum_two_pow_fin, ← hF, CFSG.QuasithinUnique.Setup.X7a.sum_pow_card_sub_one F,
+    rw [← map_sum, sum_two_pow_fin, ← hF, sum_pow_card_sub_one F,
       map_neg, map_one, CharTwo.neg_eq, one_mul]
   · intro t _ ht
     simp only [Finset.prod_mul_distrib]

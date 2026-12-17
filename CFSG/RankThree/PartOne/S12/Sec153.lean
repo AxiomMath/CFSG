@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S12.Sec153Defs
 public import CFSG.RankThree.PartOne.S12.Sec1322Reflect
 import CFSG.LieType.Simplicity.Classical
 public import CFSG.RankThree.PartOne.S12.PhanAssembly
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -20,9 +22,6 @@ theorem exists_perm_two (a b i j : Fin 5) (hab : a ≠ b) (hij : i ≠ j) :
   · revert a b i j; decide +kernel
   · revert a b i j; decide +kernel
 
-theorem exists_third (i j : Fin 5) : ∃ k : Fin 5, k ≠ i ∧ k ≠ j := by
-  revert i j; decide +kernel
-
 @[expose] def GoodPair5 (t d : Equiv.Perm (Fin 5)) : Prop :=
   t * t = 1 ∧ t ≠ 1 ∧ d ^ 5 = 1 ∧ d ≠ 1 ∧ (t * d) ^ 4 = 1 ∧ (t * d) ^ 2 ≠ 1
 
@@ -30,20 +29,8 @@ instance (t d : Equiv.Perm (Fin 5)) : Decidable (GoodPair5 t d) := by
   unfold GoodPair5
   infer_instance
 
-theorem closure_s5 :
-    Subgroup.closure ({finRotate 5, Equiv.swap 0 1} : Set (Equiv.Perm (Fin 5))) = ⊤ := by
-  have := Equiv.Perm.closure_cycle_adjacent_swap (σ := finRotate 5) isCycle_finRotate
-    support_finRotate 0
-  have h : Equiv.swap (0 : Fin 5) (finRotate 5 0) = Equiv.swap 0 1 := by decide
-  rw [h] at this
-  exact this
-
 theorem pairs_conj5 : ∀ t d : Equiv.Perm (Fin 5), GoodPair5 t d →
     ∃ g : Equiv.Perm (Fin 5), g * Equiv.swap 0 1 * g⁻¹ = t ∧ g * finRotate 5 * g⁻¹ = d := by
-  decide +kernel
-
-theorem center5 : ∀ g : Equiv.Perm (Fin 5), g * Equiv.swap 0 1 = Equiv.swap 0 1 * g →
-    g * finRotate 5 = finRotate 5 * g → g = 1 := by
   decide +kernel
 
 theorem good5 : GoodPair5 (Equiv.swap 0 1) (finRotate 5) := by decide +kernel
@@ -66,14 +53,11 @@ theorem sym5_conj_surjective :
   obtain ⟨g, hgs, hgc⟩ := pairs_conj5 _ _ hgood
   refine ⟨g, ?_⟩
   have e : (MulAut.conj g).toMonoidHom = φ.toMonoidHom := by
-    refine MonoidHom.eq_of_eqOn_dense closure_s5 ?_
+    refine MonoidHom.eq_of_eqOn_dense closure_S5 ?_
     rintro x (rfl | rfl)
     · exact hgc
     · exact hgs
   exact MulEquiv.ext fun x => DFunLike.congr_fun e x
-
-theorem sym5_center : ∀ σ : Equiv.Perm (Fin 5), (∀ τ, σ * τ = τ * σ) → σ = 1 :=
-  fun σ h => center5 σ (h _) (h _)
 
 section Module
 
@@ -98,7 +82,7 @@ theorem dvd_of_fixed_swap {p : ℕ} (v : Fin 5 → M)
     (a : Fin 5 → ℤ) {i j : Fin 5} (t : M ≃* M) (ht : ∀ k, t (v k) = v (Equiv.swap i j k))
     (hfx : t (∏ k, v k ^ a k) = ∏ k, v k ^ a k) : (p : ℤ) ∣ a j - a i := by
   obtain ⟨m, hm⟩ := exists_const_of_fixed_perm v hrel a (Equiv.swap i j) t ht hfx
-  obtain ⟨k₀, hk₀i, hk₀j⟩ := exists_third i j
+  obtain ⟨k₀, hk₀i, hk₀j⟩ := exists_ne_ne_five i j
   have h3 := hm k₀
   rw [Equiv.symm_swap, Equiv.swap_apply_of_ne_of_ne hk₀i hk₀j, sub_self, zero_sub] at h3
   have hpm : (p : ℤ) ∣ m := (dvd_neg.1 h3)

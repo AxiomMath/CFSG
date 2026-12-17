@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,15 +14,6 @@ open Subgroup
 
 variable {B : Type*} [Group B]
 
-private lemma comm_of_sq_eq_one {x y : B} (hx : x * x = 1) (hy : y * y = 1)
-    (h : (x * y) * (x * y) = 1) : x * y = y * x := by
-  have h1 : (x * y)⁻¹ = x * y := mul_eq_one_iff_inv_eq.mp h
-  rw [mul_inv_rev] at h1
-  have hx' : x⁻¹ = x := mul_eq_one_iff_inv_eq.mp hx
-  have hy' : y⁻¹ = y := mul_eq_one_iff_inv_eq.mp hy
-  rw [hx', hy'] at h1
-  exact h1.symm
-
 private lemma sq_eq_of_not_commute {a₁ l₁ : B} (hexp : ∀ x : B, x ^ 4 = 1)
     (ha₁ : a₁ * a₁ = 1) (_hl₁ : l₁ * l₁ = 1) (hcomm : a₁ * l₁ = l₁ * a₁)
     (hC : ∀ x : B, x * a₁ = a₁ * x → x = 1 ∨ x = a₁ ∨ x = l₁ ∨ x = a₁ * l₁)
@@ -27,7 +22,7 @@ private lemma sq_eq_of_not_commute {a₁ l₁ : B} (hexp : ∀ x : B, x ^ 4 = 1)
   have hainv : a₁⁻¹ = a₁ := mul_eq_one_iff_inv_eq.mp ha₁
   have h2inv : a₂⁻¹ = a₂ := mul_eq_one_iff_inv_eq.mp ha₂
   have hu2 : (a₁ * a₂) * (a₁ * a₂) ≠ 1 := fun h =>
-    hna (comm_of_sq_eq_one (x := a₁) (y := a₂) ha₁ ha₂ h).symm
+    hna (CFSG.comm_of_sq_eq_one (a := a₁) (b := a₂) ha₁ ha₂ h).symm
   have hz2 : ((a₁ * a₂) * (a₁ * a₂)) * ((a₁ * a₂) * (a₁ * a₂)) = 1 := by
     rw [← pow_two (a₁ * a₂), ← pow_two ((a₁ * a₂) ^ 2), ← pow_mul]
     exact hexp (a₁ * a₂)
@@ -184,53 +179,6 @@ private lemma commute_l {a l : B} (hexp : ∀ x : B, x ^ 4 = 1)
             _ = l := hlinv
         rw [this]
 
-private lemma mem_closure_pair_iff' {a l x : B} (ha : a * a = 1) (hl : l * l = 1)
-    (hcomm : a * l = l * a) :
-    x ∈ Subgroup.closure ({a, l} : Set B) ↔ x = 1 ∨ x = a ∨ x = l ∨ x = a * l := by
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hla : ∀ y, l * (a * y) = a * (l * y) := fun y => by rw [← mul_assoc, ← hcomm, mul_assoc]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hli : l⁻¹ = l := inv_eq_of_mul_eq_one_right hl
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, ha, hl, ha', hla, hcomm.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hai, hli, mul_inv_rev, hcomm.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact subset_closure (by simp)
-    · exact subset_closure (by simp)
-    · exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
-
-private lemma mem_zpowers_of_sq_eq_one {g x : B} (hg : g * g = 1) :
-    x ∈ Subgroup.zpowers g → x = 1 ∨ x = g := by
-  rw [Subgroup.zpowers_eq_closure]
-  refine Subgroup.closure_induction (p := fun x _ => x = 1 ∨ x = g) ?_ ?_ ?_ ?_
-  · intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    exact Or.inr hy
-  · exact Or.inl rfl
-  · intro x y _ _ hx hy
-    rcases hx with hx | hx <;> rcases hy with hy | hy
-    · left; rw [hx, hy, one_mul]
-    · right; rw [hx, hy, one_mul]
-    · right; rw [hx, hy, mul_one]
-    · left; rw [hx, hy, hg]
-  · intro x _ hx
-    rcases hx with hx | hx
-    · left; rw [hx, inv_one]
-    · right; rw [hx, mul_eq_one_iff_inv_eq.mp hg]
-
 private lemma zpowers_order_four_inv [Finite B] {c l : B} (hc2 : c * c = l) (_hl : l * l = 1)
     (hl1 : l ≠ 1) (hc4 : (c*c)*(c*c) = 1) :
     ∀ x, x ∈ Subgroup.zpowers c → x*x = 1 → x = 1 ∨ x = l := by
@@ -346,7 +294,7 @@ private lemma zpow_even_mem {c l : B} (hc2 : c * c = l) (hl : l * l = 1) {k : �
   obtain ⟨m, hm⟩ := hk
   have hc2z : c ^ (2:ℤ) = l := by rw [zpow_ofNat, pow_two]; exact hc2
   rw [hm, show m + m = 2 * m by ring, zpow_mul, hc2z]
-  exact mem_zpowers_of_sq_eq_one hl (Subgroup.zpow_mem_zpowers l m)
+  exact mem_zpowers_involution hl (Subgroup.zpow_mem_zpowers l m)
 
 private lemma zpow_odd_sq {c l : B} (hc4 : c^4 = 1) (hc2 : c * c = l) (_hl : l * l = 1)
     {k : ℤ} (hk : Odd k) : (c^k)*(c^k) = l := by
@@ -376,13 +324,13 @@ theorem exists_index_two_of_four_centralizer {B : Type*} [Group B] [Finite B]
   have hlc : ∀ x : B, x * l = l * x := commute_l hexp ha' hl' ha1 hl1 hal hcomm hC hnc
   let E : Subgroup B := Subgroup.closure ({a, l} : Set B)
   have hEmem : ∀ x : B, x ∈ E ↔ x = 1 ∨ x = a ∨ x = l ∨ x = a * l :=
-    fun x => mem_closure_pair_iff' ha' hl' hcomm (x := x)
+    fun x => mem_closure_pair_of_invol ha' hl' hcomm (x := x)
   by_cases hEt : E = ⊤
   · refine ⟨Subgroup.zpowers l, ?_, ?_, ?_⟩
     · rw [Subgroup.index_eq_two_iff_exists_notMem_and]
       refine ⟨a, ?_, ?_⟩
       · intro hmem
-        rcases mem_zpowers_of_sq_eq_one hl' hmem with h | h
+        rcases mem_zpowers_involution hl' hmem with h | h
         · exact ha1 h
         · exact hal h
       · intro b
@@ -396,18 +344,18 @@ theorem exists_index_two_of_four_centralizer {B : Type*} [Group B] [Finite B]
           rw [h, this]
           exact Subgroup.mem_zpowers l
     · intro hmem
-      rcases mem_zpowers_of_sq_eq_one hl' hmem with h | h
+      rcases mem_zpowers_involution hl' hmem with h | h
       · exact ha1 h
       · exact hal h
     · intro x hx hx2
-      exact mem_zpowers_of_sq_eq_one (g := l) hl' hx
+      exact mem_zpowers_involution (t := l) hl' hx
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Group.IsNilpotent B := IsPGroup.isNilpotent (p := 2) hB
     have hncB : NormalizerCondition B := Group.normalizerCondition_of_isNilpotent
     have hEne : E ≠ Subgroup.normalizer E := by
       intro h
       exact hEt ((normalizerCondition_iff_only_full_group_self_normalizing.mp hncB E) h.symm)
-    obtain ⟨c, hcN, hcE⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne le_normalizer hEne)
+    obtain ⟨c, hcN, hcE⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne le_normalizer hEne)
     have haE : a ∈ E := subset_closure (by simp)
     have hca_mem : c*a*c⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp hcN a).mp haE
     have hca' : c*a*c⁻¹ = a*l := by
@@ -515,7 +463,7 @@ theorem exists_index_two_of_four_centralizer {B : Type*} [Group B] [Finite B]
       have hDne' : D ≠ Subgroup.normalizer D := by
         intro h
         exact hDne ((normalizerCondition_iff_only_full_group_self_normalizing.mp hncB D) h.symm)
-      obtain ⟨e, heN, heD⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne le_normalizer hDne')
+      obtain ⟨e, heN, heD⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne le_normalizer hDne')
       have haD : a ∈ D := Subgroup.subset_closure (by simp)
       have hpaD : e*a*e⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp heN a).mp haD
       have hpcD : e*c'*e⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp heN c').mp hc'D
@@ -554,7 +502,7 @@ theorem exists_index_two_of_four_centralizer {B : Type*} [Group B] [Finite B]
               have hc'2z : c' ^ (2:ℤ) = l := by rw [zpow_ofNat, pow_two]; exact hc'2
               rw [show m+m = 2*m by ring, zpow_mul, hc'2z]
             have hlm : l^m = 1 ∨ l^m = l :=
-              mem_zpowers_of_sq_eq_one hl' (Subgroup.zpow_mem_zpowers l m)
+              mem_zpowers_involution hl' (Subgroup.zpow_mem_zpowers l m)
             rw [hm] at hk
             rcases hlm with hlm | hlm
             · have hpa_a : e*a*e⁻¹ = a := by rw [hk, hcm, hlm, mul_one]

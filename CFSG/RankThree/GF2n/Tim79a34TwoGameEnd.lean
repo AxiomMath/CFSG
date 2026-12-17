@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34TwoGame
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,11 +12,6 @@ section Part1
 
 open CFSG.CGT.Timmesfeld75
 open scoped commutatorElement
-
-theorem dec_conj_one {G : Type} [Group G] {V : Subgroup G} : conjSubgroup (1 : G) V = V := by
-  ext t
-  rw [mem_conjSubgroup]
-  simp
 
 theorem dec_mem_conj {G : Type} [Group G] {V : Subgroup G} (y : G) {v : G} (hv : v ∈ V) :
     y * v * y⁻¹ ∈ conjSubgroup y V := by
@@ -58,23 +55,6 @@ theorem dec_conj_inter_Q {G : Type} [Group G] {V M Q : Subgroup G} {a v₀ : G}
     have h2 := Q.mul_mem (Q.inv_mem huQ) htQ
     rw [inv_mul_cancel_left] at h2
     exact (hsQ h2).elim
-
-theorem dec_mul_ne_one {G : Type} [Group G] {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {x₀ y₀ : G}
-    (hx : x₀ ∈ A) (hy : y₀ ∈ B) (hx1 : x₀ ≠ 1) : x₀ * y₀ ≠ 1 := by
-  intro e
-  have hx' : x₀ = y₀⁻¹ := eq_inv_of_mul_eq_one_left e
-  have hxB : x₀ ∈ B := by
-    rw [hx']
-    exact B.inv_mem hy
-  have hxAB : x₀ ∈ A ⊓ B := Subgroup.mem_inf.mpr ⟨hx, hxB⟩
-  rw [hAB] at hxAB
-  exact hx1 (Subgroup.mem_bot.mp hxAB)
-
-theorem dec_conj_commute {G : Type} [Group G] (ρ b t : G) (hbt : b * t = t * b) :
-    (ρ * b * ρ⁻¹) * (ρ * t * ρ⁻¹) = (ρ * t * ρ⁻¹) * (ρ * b * ρ⁻¹) := by
-  calc (ρ * b * ρ⁻¹) * (ρ * t * ρ⁻¹) = ρ * (b * t) * ρ⁻¹ := by group
-    _ = ρ * (t * b) * ρ⁻¹ := by rw [hbt]
-    _ = (ρ * t * ρ⁻¹) * (ρ * b * ρ⁻¹) := by group
 
 theorem dec_comm_conj_V {G : Type} [Group G] {V Q P M : Subgroup G} {a v₀ b : G}
     (h : TIData V Q P M a v₀ b) (L : LocalFacts V M a v₀) {x u z t : G}

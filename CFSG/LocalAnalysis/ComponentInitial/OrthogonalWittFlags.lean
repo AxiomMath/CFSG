@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasTwo
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagExtension
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagData
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -24,10 +25,6 @@ theorem polar_sum_smul_right {ι : Type*} (s : Finset ι) (c : ι → K) (u : ι
     polar Q w (∑ i ∈ s, c i • u i) = ∑ i ∈ s, c i * polar Q w (u i) := by
   rw [polar_comm, polar_sum_smul_left]
   simp only [polar_comm Q (u _) w]
-
-theorem polar_eq_zero_of_singular {X : Submodule K V} (hX : ∀ x ∈ X, Q x = 0) {x y : V}
-    (hx : x ∈ X) (hy : y ∈ X) : polar Q x y = 0 := by
-  rw [QuadraticMap.polar, hX _ (X.add_mem hx hy), hX x hx, hX y hy, sub_zero, sub_zero]
 
 theorem span_e_sup_inf_perp (P : HypPair Q) {X : Submodule K V} (heX : P.e ∈ X)
     (hX : ∀ x ∈ X, polar Q P.e x = 0) : span K {P.e} ⊔ (X ⊓ P.perp) = X := by

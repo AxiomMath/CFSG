@@ -26,18 +26,18 @@ theorem s148_W148BenderA_conjugate_eq_iff (P : Subgroup K) (c c' : K) :
   · intro h
     apply s148_W148BenderA_mem_borel_of_conjugate_eq
     rw [show CFSG.conjugate P (c' * c⁻¹) =
-        CFSG.conjugate (CFSG.conjugate P c') c⁻¹ from (conjugate_conjugate P c' c⁻¹).symm,
-      ← h, conjugate_conjugate, mul_inv_cancel]
+        CFSG.conjugate (CFSG.conjugate P c') c⁻¹ from (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul P c' c⁻¹).symm,
+      ← h, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel]
     exact conjugate_eq_of_mem_borel (borel P).one_mem
   · intro h
     have hP : CFSG.conjugate (CFSG.conjugate P c') c⁻¹ = P := by
-      rw [conjugate_conjugate]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       exact conjugate_eq_of_mem_borel h
     calc CFSG.conjugate P c =
           CFSG.conjugate (CFSG.conjugate (CFSG.conjugate P c') c⁻¹) c := by
           rw [hP]
       _ = CFSG.conjugate P c' := by
-          rw [conjugate_conjugate, inv_mul_cancel]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel]
           exact conjugate_eq_of_mem_borel (CFSG.GH74.Uniqueness.Bender.borel _).one_mem
 
 omit [Finite K] in
@@ -97,14 +97,14 @@ theorem exists_involution_conjugate_eq_of_benderCore {q i e : ℕ} {P : Subgroup
       conjugate_eq_of_mem_borel ((borel P).inv_mem hm)
     calc CFSG.conjugate P (m⁻¹ * t * m)
         = CFSG.conjugate (CFSG.conjugate P m⁻¹) (t * m) := by
-          rw [show m⁻¹ * t * m = m⁻¹ * (t * m) by group, conjugate_conjugate]
+          rw [show m⁻¹ * t * m = m⁻¹ * (t * m) by group, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       _ = CFSG.conjugate (CFSG.conjugate (CFSG.conjugate P m⁻¹) t) m :=
-          (conjugate_conjugate (CFSG.conjugate P m⁻¹) t m).symm
+          (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul (CFSG.conjugate P m⁻¹) t m).symm
       _ = CFSG.conjugate (CFSG.conjugate P t) m := by rw [hm']
       _ = CFSG.conjugate (CFSG.conjugate (CFSG.conjugate P p) t) m := by rw [hp']
       _ = CFSG.conjugate (CFSG.conjugate P p) (t * m) :=
-          conjugate_conjugate (CFSG.conjugate P p) t m
-      _ = CFSG.conjugate P (p * (t * m)) := conjugate_conjugate P p (t * m)
+          Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul (CFSG.conjugate P p) t m
+      _ = CFSG.conjugate P (p * (t * m)) := Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul P p (t * m)
       _ = CFSG.conjugate P (p * t * m) := by rw [mul_assoc]
 
 theorem mul_mul_eq_inv_of_mem_cartan {q i : ℕ} {P : Subgroup K} {t : K}
@@ -147,7 +147,7 @@ theorem exists_conjugate_eq_conjugate_eq_of_benderCore {q i e : ℕ} {P : Sylow 
   · rw [hS₁]
     exact (s148_W148BenderA_conjugate_eq_iff _ _ _).mpr
       (by simpa using QuotientGroup.eq.mp hγ1'.symm)
-  · rw [hS₂, conjugate_conjugate]
+  · rw [hS₂, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact (s148_W148BenderA_conjugate_eq_iff _ _ _).mpr
       (by simpa [mul_inv_rev] using QuotientGroup.eq.mp hγ2'.symm)
 

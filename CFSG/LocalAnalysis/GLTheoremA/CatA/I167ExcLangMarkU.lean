@@ -35,7 +35,7 @@ private theorem excLang_untw_marking_aux_pow {τ : Tag} {K : Type} [Field K] [Fi
     Subtype.ext hwj
   rw [hw', CFSG.StandardType.RecipeExcLang.inndiagConj_of_mem] at h
   have hjp : j' ^ p = 1 :=
-    CFSG.SeitzReduction.mulAut_conj_injective_of_center_eq_bot
+    conj_injective_of_center_bot
       CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (by rw [map_pow, h, map_one])
   have hjpow : j ^ p = 1 := by
     have hc := congrArg (fun x : ↥(adjointGroup τ K) => (x : ModGL τ K)) hjp
@@ -176,7 +176,7 @@ private theorem excLang_untw_marking_aux1 {p : ℕ} {Ω : Type} [Group Ω] [Fini
     hqc ▸ CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_F4 qc hv e
   have hmark := CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hperf hm
   obtain ⟨labm, ⟨htagm, -, -, -⟩, hlabm⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.K144I.exists_label_of_hasLabel hmark
+    K1419.exists_label_of_marking_aux hmark
   have hboth := MI.marking_transport (indRel p X x) hdiag hmark
   obtain ⟨-, lab, hΛ, hraw⟩ := hboth
   have hlab : CFSG.LocalAnalysis.GLTheoremA.Y10F.HasLabel (PQuot p X) (· = lab) :=
@@ -227,7 +227,7 @@ private theorem excLang_untw_marking_aux2 {p : ℕ} {Ω : Type} [Group Ω] [Fini
     hqc ▸ CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_E6 qc hv e
   have hmark := CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hperf hm
   obtain ⟨labm, ⟨htagm, -, -, -⟩, hlabm⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.K144I.exists_label_of_hasLabel hmark
+    K1419.exists_label_of_marking_aux hmark
   have hboth := MI.marking_transport (indRel p X x) hdiag hmark
   obtain ⟨-, lab, hΛ, hraw⟩ := hboth
   have hlab : CFSG.LocalAnalysis.GLTheoremA.Y10F.HasLabel (PQuot p X) (· = lab) :=
@@ -278,7 +278,7 @@ private theorem excLang_untw_marking_aux3 {p : ℕ} {Ω : Type} [Group Ω] [Fini
     hqc ▸ CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_E7 qc hv e
   have hmark := CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hperf hm
   obtain ⟨labm, ⟨htagm, -, -, -⟩, hlabm⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.K144I.exists_label_of_hasLabel hmark
+    K1419.exists_label_of_marking_aux hmark
   have hboth := MI.marking_transport (indRel p X x) hdiag hmark
   obtain ⟨-, lab, hΛ, hraw⟩ := hboth
   have hlab : CFSG.LocalAnalysis.GLTheoremA.Y10F.HasLabel (PQuot p X) (· = lab) :=
@@ -329,7 +329,7 @@ private theorem excLang_untw_marking_aux4 {p : ℕ} {Ω : Type} [Group Ω] [Fini
     hqc ▸ CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_E8 qc hv e
   have hmark := CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hperf hm
   obtain ⟨labm, ⟨htagm, -, -, -⟩, hlabm⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.K144I.exists_label_of_hasLabel hmark
+    K1419.exists_label_of_marking_aux hmark
   have hboth := MI.marking_transport (indRel p X x) hdiag hmark
   obtain ⟨-, lab, hΛ, hraw⟩ := hboth
   have hlab : CFSG.LocalAnalysis.GLTheoremA.Y10F.HasLabel (PQuot p X) (· = lab) :=

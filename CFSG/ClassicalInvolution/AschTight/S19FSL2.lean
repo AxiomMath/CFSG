@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Lin
 public import CFSG.LocalAnalysis.ComponentInitial.SLTwoInvolution
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -28,7 +30,7 @@ theorem glConjSL_of_mem_center {Z : GL (Fin 2) F} (hZ : Z ∈ Subgroup.center (G
   have hc : (Z : Matrix (Fin 2) (Fin 2) F) * (A : Matrix (Fin 2) (Fin 2) F) =
       (A : Matrix (Fin 2) (Fin 2) F) * Z :=
     congrArg Units.val ((Subgroup.mem_center_iff.mp hZ) (SpecialLinearGroup.toGL A)).symm
-  rw [glConjSL_coe, hc, Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one]
+  rw [glConjSL_coe, hc, Matrix.mul_assoc, mul_glInv, Matrix.mul_one]
 
 theorem glConjSL_scalar (s : Fˣ) (A : SL2 F) :
     glConjSL (GeneralLinearGroup.scalar (Fin 2) s) A = A :=
@@ -43,7 +45,7 @@ theorem glConjSL_neg_one (D : GL (Fin 2) F) : glConjSL D (-1) = -1 := by
   rw [glConjSL_coe]
   change (D : Matrix (Fin 2) (Fin 2) F) * (-1 : Matrix (Fin 2) (Fin 2) F) *
     ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = -1
-  rw [Matrix.mul_neg, Matrix.mul_one, Matrix.neg_mul, gl_mul_inv]
+  rw [Matrix.mul_neg, Matrix.mul_one, Matrix.neg_mul, mul_glInv]
 
 end Entrywise
 
@@ -53,21 +55,6 @@ variable {F : Type} [Field F] [Finite F] {r : ℕ} (hF : Nat.card F = r ^ 2) {δ
   (hδ : ∀ c, δ c = c ^ r)
 
 include hF hδ
-
-theorem frob_frob (c : F) : δ (δ c) = c := by
-  have := Fintype.ofFinite F
-  rw [hδ, hδ, ← pow_mul, ← sq, ← hF, Nat.card_eq_fintype_card, FiniteField.pow_card]
-
-omit hδ in
-theorem two_le_of_card_sq : 2 ≤ r := by
-  have := Fintype.ofFinite F
-  have h1 : 1 < Nat.card F := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  rw [hF] at h1
-  rcases Nat.lt_or_ge r 2 with h | h
-  · interval_cases r <;> simp at h1
-  · exact h
 
 omit hδ in
 theorem orderOf_generator {γ : Fˣ} (hγ : ∀ x, x ∈ Subgroup.zpowers γ) :
@@ -329,32 +316,16 @@ theorem slMap_quatJ (δ : F ≃+* F) {a b : F} (h : a ^ 2 + b ^ 2 = -1) (ha : δ
   ext i j
   fin_cases i <;> fin_cases j <;> simp [quatJ, ha, hb]
 
-theorem two_ne_zero_of_odd [Finite F] (hodd : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  classical
-  have := Fintype.ofFinite F
-  refine Ring.two_ne_zero fun h => ?_
-  rw [Nat.card_eq_fintype_card, Nat.odd_iff, FiniteField.even_card_iff_char_two.1 h] at hodd
-  exact zero_ne_one hodd
-
-theorem odd_card_of_two_ne_zero [Finite F] (h2 : (2 : F) ≠ 0) : Odd (Nat.card F) := by
-  classical
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card, Nat.odd_iff]
-  refine FiniteField.odd_card_of_char_ne_two fun hc => h2 ?_
-  have h := ringChar.Nat.cast_ringChar (R := F)
-  rw [hc] at h
-  exact_mod_cast h
-
 theorem odd_card_fixField [Finite F] (hodd : Odd (Nat.card F)) (δ : F ≃+* F) :
     Odd (Nat.card (RingHom.eqLocusField δ.toRingHom (RingHom.id F))) := by
-  refine odd_card_of_two_ne_zero fun h => two_ne_zero_of_odd hodd ?_
+  refine odd_card_of_two_ne_zero fun h => two_ne_zero_of_odd_card' hodd ?_
   have := congrArg (RingHom.eqLocusField δ.toRingHom (RingHom.id F)).subtype h
   rwa [map_ofNat, map_zero] at this
 
 theorem scalar_of_glConjSL_eq [Finite F] (hodd : Odd (Nat.card F)) {N : GL (Fin 2) F}
     (hN : ∀ A : SL2 F, glConjSL N A = A) :
     ∃ μ : F, (N : Matrix (Fin 2) (Fin 2) F) = μ • 1 := by
-  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_neg_one hodd
+  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_neg_one' hodd
   have hcomm : ∀ X : SL2 F, (N : Matrix (Fin 2) (Fin 2) F) * X = X * N := by
     intro X
     have h := congrArg Subtype.val (hN X)
@@ -366,7 +337,7 @@ theorem scalar_of_glConjSL_eq [Finite F] (hodd : Odd (Nat.card F)) {N : GL (Fin 
             Matrix (Fin 2) (Fin 2) F)) * N := by
             rw [Units.val_mul, Matrix.mul_assoc _ _ (N : Matrix (Fin 2) (Fin 2) F)]
       _ = X * N := by rw [h]
-  exact scalar_of_commute_quat hab (two_ne_zero_of_odd hodd) (hcomm quatI) (hcomm (quatJ hab))
+  exact scalar_of_commute_quat hab (two_ne_zero_of_odd_card' hodd) (hcomm quatI) (hcomm (quatJ hab))
 
 variable [Finite F] {r : ℕ} (hF : Nat.card F = r ^ 2) {δ : F ≃+* F} (hδ : ∀ c, δ c = c ^ r)
 
@@ -379,8 +350,8 @@ theorem exists_fixed_quaternion_pair (hodd : Odd (Nat.card F)) (D : GL (Fin 2) F
       glConjSL D (SpecialLinearGroup.map δ.toRingHom x) = x ∧
       glConjSL D (SpecialLinearGroup.map δ.toRingHom y) = y := by
   classical
-  have hδδ := frob_frob hF hδ
-  have htwo := two_ne_zero_of_odd hodd
+  have hδδ := sigma_sigma_of_card hF hδ
+  have htwo := two_ne_zero_of_odd_card' hodd
   have hN : ∀ A : SL2 F, glConjSL (D * GeneralLinearGroup.map δ.toRingHom D) A = A := by
     intro A
     have h := hD A
@@ -389,7 +360,7 @@ theorem exists_fixed_quaternion_pair (hodd : Odd (Nat.card F)) (D : GL (Fin 2) F
   set Dm : Matrix (Fin 2) (Fin 2) F := (D : Matrix (Fin 2) (Fin 2) F) with hDm
   set Di : Matrix (Fin 2) (Fin 2) F := ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
     with hDi
-  have hDiD : Di * Dm = 1 := gl_inv_mul D
+  have hDiD : Di * Dm = 1 := glInv_mul D
   have hmm : ∀ X : Matrix (Fin 2) (Fin 2) F,
       δ.toRingHom.mapMatrix (δ.toRingHom.mapMatrix X) = X := fun X => by ext i j; simp [hδδ]
   have hsm : ∀ (c : F) (X : Matrix (Fin 2) (Fin 2) F),
@@ -404,7 +375,7 @@ theorem exists_fixed_quaternion_pair (hodd : Odd (Nat.card F)) (D : GL (Fin 2) F
     rw [zero_smul] at hDD
     have h1 : Dm * δ.toRingHom.mapMatrix Dm *
         δ.toRingHom.mapMatrix Di = Dm := by
-      rw [Matrix.mul_assoc, ← RingHom.map_mul, gl_mul_inv, RingHom.map_one, Matrix.mul_one]
+      rw [Matrix.mul_assoc, ← RingHom.map_mul, mul_glInv, RingHom.map_one, Matrix.mul_one]
     rw [hDD, Matrix.zero_mul] at h1
     have h2 : Di * Dm = 0 := by rw [← h1, Matrix.mul_zero]
     rw [hDiD] at h2
@@ -449,7 +420,7 @@ theorem exists_fixed_quaternion_pair (hodd : Odd (Nat.card F)) (D : GL (Fin 2) F
       glConjSL D (SpecialLinearGroup.map δ.toRingHom (glConjSL C Y)) = glConjSL C Y := by
     intro Y hY
     rw [map_glConjSL, hY, ← glConjSL_mul, hDC, glConjSL_scalar_mul]
-  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_neg_one (odd_card_fixField hodd δ)
+  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_neg_one' (odd_card_fixField hodd δ)
   have hab' : (a : F) ^ 2 + (b : F) ^ 2 = -1 := by
     have := congrArg (RingHom.eqLocusField δ.toRingHom (RingHom.id F)).subtype hab
     rwa [map_add, map_pow, map_pow, map_neg, map_one] at this
@@ -484,12 +455,12 @@ theorem exists_fixed_quaternion_of_chart (hodd : Odd (Nat.card F)) {C : Type*} [
   set e : SL2 F →* C := (MulAut.conj g).toMonoidHom.comp Φ with he
   have he_apply : ∀ A, e A = g * Φ A * g⁻¹ := fun A => rfl
   have he_inj : Function.Injective e := (MulAut.conj g).injective.comp hΦ
-  have hchar : ringChar F ≠ 2 := fun hc => two_ne_zero_of_odd hodd (by
+  have hchar : ringChar F ≠ 2 := fun hc => two_ne_zero_of_odd_card' hodd (by
     have h := ringChar.Nat.cast_ringChar (R := F)
     rw [hc] at h
     exact_mod_cast h)
   have hz1 : e (-1) ≠ 1 := fun h =>
-    CFSG.LocalAnalysis.ComponentInitial.sl2_neg_one_ne_one hchar
+    Quasithin.H13.KGInspOdd.neg_one_ne_one hchar
       (he_inj (h.trans (map_one e).symm))
   have hn1 : (-1 : SL2 F) ^ 2 = 1 := by
     apply Subtype.ext

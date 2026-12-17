@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S4A431C
 public import CFSG.Quasithin.MS93.S4A431
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -125,12 +126,12 @@ theorem not_commutator_vv_ltil_le_bloc (hb : 2 < critDist (puAmalgam h.le))
   have hPn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn Subgroup.le_normalizer) hZn).trans
+    (le_inf (CFSG.le_normalizer_commutator_of hVn Subgroup.le_normalizer) hZn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hKn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) α, Qv (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn hQn) hZn).trans
+    (le_inf (CFSG.le_normalizer_commutator_of hVn hQn) hZn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hPV : ⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α ≤
       Vv _ α := sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hVn) (zm_le_vv h hα)
@@ -185,7 +186,7 @@ theorem not_commutator_vv_ltil_le_bloc (hb : 2 < critDist (puAmalgam h.le))
       (secVec_eq_zero_iff hnat _).mpr (by simpa using hfixK v s s.2)
     rw [secVec_mul, secVec_inv, add_neg_eq_zero] at hdiff
     exact hdiff
-  have h0 := eq_zero_of_forall_mulVec_eq hfix
+  have h0 := eq_zero_of_fixed hfix
   rw [hv] at h0
   have := congrFun h0 0
   simp at this
@@ -200,7 +201,7 @@ theorem sq_le_card_commutator_vv (hC : CentHyp (puAmalgam h.le))
   have h20 := h.hyp20
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hβ : ¬ IsMVtx (puAmalgam h.le) β := by
     rw [← isMVtx_iff_of_adj _ hαβ]
     exact hα
@@ -237,7 +238,7 @@ theorem sq_le_card_commutator_vv (hC : CentHyp (puAmalgam h.le))
   have hPn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn Subgroup.le_normalizer) hZn).trans
+    (le_inf (CFSG.le_normalizer_commutator_of hVn Subgroup.le_normalizer) hZn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hKB : ⁅Vv (puAmalgam h.le) α, Qv (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α ≤
       Bloc h.le L α := hPiB ▸ inf_le_right
@@ -304,7 +305,7 @@ theorem sq_le_card_commutator_vv (hC : CentHyp (puAmalgam h.le))
       refine eq_one_of_mulVec_eq_self fun v => ?_
       have : ((Matrix.toLin' ((g₀ : SL3 F') : Matrix (Fin 3) (Fin 3) F') - LinearMap.id :
           (Fin 3 → F') →ₗ[F'] (Fin 3 → F')) v) ∈ W := ⟨v, rfl⟩
-      rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply,
+      rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply,
         sub_eq_zero] at this
       exact this
     have hcardW := card_le_of_ne_bot hWne
@@ -325,7 +326,7 @@ theorem sq_le_card_commutator_vv (hC : CentHyp (puAmalgam h.le))
       rw [show (Subgroup.inclusion inf_le_right ⟨_, hyY, hyP⟩ : ↥(⁅Vv (puAmalgam h.le) α,
           stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α)) = ⟨_, hsp⟩ * p⁻¹ from rfl,
         secVec_mul, secVec_inv, secVec_conj hnat ⟨x₀, hXs hx₀⟩ p ⟨_, hsp⟩ rfl, hp,
-        LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply, sub_eq_add_neg]
+        LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply, sub_eq_add_neg]
     calc Nat.card F' ≤ Nat.card ↥W := hcardW
       _ ≤ Nat.card f.range :=
         Nat.card_le_card_of_injective (fun w : ↥W => (⟨_, hmem w w.2⟩ : ↥f.range))
@@ -342,12 +343,12 @@ theorem sq_le_card_commutator_vv (hC : CentHyp (puAmalgam h.le))
     refine le_inf ?_ (Subgroup.commutator_mono ((uloc_le_zm h hfull hα).trans (zm_le_vv h hα))
       le_rfl)
     refine le_sup_right.trans' ((Subgroup.le_normalizer_iff_commutator_le_left.mp
-      (hXs.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α))).trans
+      (hXs.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α))).trans
         (uloc_le_zm h hfull hα))
   have hfinK : Finite ↥((⁅Vv (puAmalgam h.le) α, Qv (puAmalgam h.le) α⁆ ⊔
       ZM (puAmalgam h.le) α) ⊓ ⁅Vv (puAmalgam h.le) α, X⁆) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (inf_le_right.trans (hYV.trans hVβ)))
-  have hmul := relIndex_mul_card_inf (⁅Vv (puAmalgam h.le) α, Qv (puAmalgam h.le) α⁆ ⊔
+  have hmul := Subgroup.relIndex_mul_card (⁅Vv (puAmalgam h.le) α, Qv (puAmalgam h.le) α⁆ ⊔
     ZM (puAmalgam h.le) α) ⁅Vv (puAmalgam h.le) α, X⁆
   rw [← hmul, sq]
   have hq' : Nat.card F' = Nat.card F := by
@@ -356,5 +357,33 @@ theorem sq_le_card_commutator_vv (hC : CentHyp (puAmalgam h.le))
   exact Nat.mul_le_mul (hq' ▸ hrel) (hU1.trans (Subgroup.card_le_of_le hUK))
 
 end IV
+
+end CFSG.Quasithin.MS93.S4A
+
+end
+
+namespace CFSG.Quasithin.MS93.S4A
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.Assembly.LowTwoRank
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] {K : Subgroup G} {V : Subgroup G} {Z : Subgroup G} {F : Type} [Field F] {φ : ↥K →* ↥(StatedSL 3 F)}
+
+public theorem relIndex_eq_of_isSum (h : IsSumOfNaturalModulesVia K V Z φ false 1) :
+    Z.relIndex V = Nat.card F ^ 3 := by
+  have hker : (secHom h).ker = Z.subgroupOf V := by
+    ext v
+    rw [MonoidHom.mem_ker, secHom_apply, ofAdd_eq_one, secVec_eq_zero_iff,
+      Subgroup.mem_subgroupOf]
+  have hsurj : Function.Surjective (secHom h) := by
+    intro y
+    obtain ⟨v, hv⟩ := secVec_surjective h (Multiplicative.toAdd y)
+    exact ⟨v, by rw [secHom_apply, hv]; rfl⟩
+  rw [Subgroup.relIndex, ← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj,
+    Subgroup.card_top]
+  change Nat.card (Fin 3 → F) = _
+  rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
 
 end CFSG.Quasithin.MS93.S4A

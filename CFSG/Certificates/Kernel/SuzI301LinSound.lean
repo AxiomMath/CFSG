@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.LinRep.Sound
 public import CFSG.Sporadic.SuzI301.Inputs
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS81Sec3B0SuzTests
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.KC.SuzI301Lin
 
 open CFSG.PSL3Four.Native CFSG.KS.BfsReplay CFSG.KC.LinRepSound
 open CFSG.Sporadic.SuzI301 CFSG.ComponentClassification.AS81.SuzB0 CFSG.Monster.B.Co2.Native
-
-theorem comp_get {n : Nat} {p q : Tab} {x : Nat} (hx : x < n) : (comp n p q)[x]! = p[q[x]!]! := by
-  unfold comp
-  rw [getElem!_pos _ x (by simpa using hx)]
-  simp
 
 theorem idTab_get {n x : Nat} (hx : x < n) : (idTab n)[x]! = x := by
   unfold idTab
@@ -32,13 +29,6 @@ theorem anyBelow_true {m k : Nat} {f : Nat → Bool} (hk : k < m) (h : f k = tru
   rw [List.any_eq_true]
   exact ⟨k, List.mem_range.2 hk, h⟩
 
-theorem allBelow_true {m : Nat} {f : Nat → Bool} (h : ∀ k < m, f k = true) :
-    allBelow m f = true := by
-  unfold allBelow
-  rw [List.all_eq_true]
-  intro k hk
-  exact h k (List.mem_range.1 hk)
-
 theorem mat64_eq (c : Array Nat) :
     mat64 c = linTab (fun i => qIdx c (invCand 1782 c) i / 2) := by
   unfold mat64 linTab
@@ -55,8 +45,6 @@ theorem matTab_eq (k : Nat) : matTab k = linTab (fun i => (act k i).1) := by
   congr 1
   funext v
   exact foldl_eq_ev _ _
-
-theorem act_lt : ∀ k < 10, ∀ i < 6, (act k i).1 < 64 := by decide
 
 @[expose] def genCols (m : Nat → Nat) (j : Nat) : Nat → Nat :=
   if j < 10 then fun i => (act j i).1 else m
@@ -173,7 +161,7 @@ theorem centPow12 {A : Array Tab} {md : Tab}
     (h : ∀ k < A.size, (∃ x < 64, (A[k]!)[md[x]!]! ≠ md[(A[k]!)[x]!]!) ∨
       ((∀ y < 64, (A[k]!)[y]! < 64) ∧ ∀ x < 64, (fun y => (A[k]!)[y]!)^[12] x = x)) :
     allBelow A.size (fun k => !(comm64 A[k]! md) || pow12 A[k]! == idTab 64) = true := by
-  refine allBelow_true fun k hk => ?_
+  refine KD.LQT.TA.allBelow_of fun k hk => ?_
   rcases h k hk with ⟨x, hx, hne⟩ | ⟨hlt, hfix⟩
   · rw [comm64_false hx hne]
     rfl

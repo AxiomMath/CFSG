@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.MathTwE6.ExtraspecialComponentsApply
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,7 +16,7 @@ theorem perm_pow_eq_one {α : Type*} [Fintype α] [DecidableEq α] (σ : Equiv.P
   intro k hk
   have h2 := Equiv.Perm.two_le_of_mem_cycleType hk
   exact hm k (by omega)
-    ((Equiv.Perm.le_card_support_of_mem_cycleType hk).trans (Finset.card_le_univ _))
+    ((Equiv.Perm.le_card_supportFinset_of_mem_cycleType hk).trans (Finset.card_le_univ _))
 
 variable {G : Type*} [Group G]
 
@@ -33,9 +35,9 @@ theorem relIndex_dvd_card_mulAut_exp [Finite G] (w : G) (Q L : Subgroup G) (S : 
   classical
   let act : L → S → S := fun g J => ⟨J.1.map (MulAut.conj (g : G)).toMonoidHom, hS g g.2 J J.2⟩
   have hact_mul : ∀ a b : L, ∀ J : S, act (a * b) J = act a (act b J) := fun a b J =>
-    Subtype.ext (by simp only [act, Subgroup.coe_mul]; exact (map_conj_map_conj J.1 b a).symm)
+    Subtype.ext (by simp only [act, Subgroup.coe_mul]; exact (Subgroup.map_conj_map_conj J.1 b a).symm)
   have hact_one : ∀ J : S, act 1 J = J := fun J =>
-    Subtype.ext (by simp only [act, OneMemClass.coe_one]; exact map_conj_one J.1)
+    Subtype.ext (by simp only [act, OneMemClass.coe_one]; exact map_conj_one' J.1)
   let φ : L →* Equiv.Perm S :=
     { toFun := fun g =>
         { toFun := act g
@@ -107,7 +109,7 @@ theorem relIndex_dvd_card_mulAut_exp [Finite G] (w : G) (Q L : Subgroup G) (S : 
   have hKnorm : ∀ g ∈ L, g ^ m ∈ Subgroup.normalizer (K : Set G) := by
     intro g hg
     have h1 := hLQ (hpowN g hg)
-    have h2 := mem_normalizer_centralizer (hpowJ g hg J hJ)
+    have h2 := mem_normalizer_centralizer_of_mem (hpowJ g hg J hJ)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     simp only [hKdef, Subgroup.mem_inf]

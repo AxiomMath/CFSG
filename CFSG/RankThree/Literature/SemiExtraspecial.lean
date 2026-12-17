@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.Short.InvolutionCentralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,10 +17,6 @@ variable {p : ℕ} {P : Type*} [Group P]
     (∀ K : Subgroup P, N < K → K ≤ center P → K = center P) → IsExtraspecialPGroup p (P ⧸ N)
 
 namespace Beisiegel
-
-theorem commutatorElement_mem (x y : P) : ⁅x, y⁆ ∈ commutator P := by
-  rw [_root_.commutator_def]
-  exact commutator_mem_commutator (mem_top x) (mem_top y)
 
 theorem exists_maximal_between [Finite P] {K H : Subgroup P} (hKH : K < H) :
     ∃ N : Subgroup P, K ≤ N ∧ N < H ∧ ∀ L : Subgroup P, N < L → L ≤ H → L = H := by
@@ -39,11 +36,6 @@ theorem map_center_le (N : Subgroup P) [N.Normal] :
     change (y : P ⧸ N) * (z : P ⧸ N) = (z : P ⧸ N) * (y : P ⧸ N)
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, mem_center_iff.mp hz y]
 
-theorem map_commutator_mk (N : Subgroup P) [N.Normal] :
-    (commutator P).map (QuotientGroup.mk' N) = commutator (P ⧸ N) := by
-  rw [_root_.commutator_def, _root_.commutator_def, map_commutator,
-    map_top_of_surjective _ (QuotientGroup.mk'_surjective N)]
-
 theorem sup_eq_of_map_eq {N H₁ H₂ : Subgroup P} [N.Normal] (hN : N ≤ H₂)
     (h : H₁.map (QuotientGroup.mk' N) = H₂.map (QuotientGroup.mk' N)) : H₁ ⊔ N = H₂ := by
   have := congrArg (comap (QuotientGroup.mk' N)) h
@@ -55,7 +47,7 @@ theorem center_quotient_eq_map [Finite P] (hp : p.Prime) {N : Subgroup P} [N.Nor
   have hle := map_center_le (P := P) N
   have hne : Nat.card ((center P).map (QuotientGroup.mk' N)) ≠ 1 := by
     intro h1
-    obtain ⟨z, hz, hzN⟩ := IsConcreteLE.exists_of_lt hNZ
+    obtain ⟨z, hz, hzN⟩ := exists_mem_notMem_of_lt hNZ
     have h := Subgroup.eq_bot_of_card_eq _ h1
     have : (QuotientGroup.mk' N z) ∈ (center P).map (QuotientGroup.mk' N) := mem_map_of_mem _ hz
     rw [h, mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
@@ -144,7 +136,7 @@ theorem IsSemiExtraspecial.special [Finite P] (hp : p.Prime) (hP : IsPGroup p P)
   have hcommp : ∀ x y : P, ⁅x, y⁆ ^ p = 1 := by
     intro x y
     have hc : Commute x ⁅x, y⁆ :=
-      (mem_center_iff.mp (hcomm_le (commutatorElement_mem x y)) x)
+      (mem_center_iff.mp (hcomm_le (commutatorElement_mem_commutator x y)) x)
     rw [hc.commutatorElement_pow_left p, commutatorElement_eq_one_iff_mul_comm]
     exact (mem_center_iff.mp (hpow x) y).symm
   have hexp : ∀ z ∈ center P, z ^ p = 1 := by
@@ -216,7 +208,7 @@ theorem IsSemiExtraspecial.commutator_map [Finite P] (hp : p.Prime) (hP : IsPGro
     ext z
     constructor
     · rintro ⟨y, rfl⟩
-      exact hc (commutatorElement_mem x y)
+      exact hc (commutatorElement_mem_commutator x y)
     · intro hz
       obtain ⟨y, hy⟩ := hsurj ⟨z, hz⟩
       exact ⟨y, by show ⁅x, y⁆ = z; rw [← hfapp, hy]⟩

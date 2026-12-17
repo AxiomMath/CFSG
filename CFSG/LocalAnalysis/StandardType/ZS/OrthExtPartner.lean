@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSeven
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,7 +20,7 @@ private theorem exists_root_reflect_of_isIsom (hp : p ≠ 2) [Module.Finite (ZMo
   have hcl : ClassicalGroups.Orthogonal.reflect Q e ∈ ClassRefl p Q (Q e) :=
     (mem_classRefl_iff hp hQ heQ _).mpr ⟨e, rfl, rfl⟩
   have hre : ClassicalGroups.Orthogonal.reflect Q e e = -e :=
-    reflect_apply_self heQ
+    ComponentClassification.HarrisLit.Hin.reflect_self_eq heQ
   have he0 : e ≠ 0 := fun h => heQ (by rw [h, map_zero])
   exact ⟨e, heQ, hge, DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hg' hgi
     hcl.1 hcl.2.1 he0 hge hre⟩
@@ -160,7 +161,7 @@ private theorem exists_smul_sub_mem_reflStab (hp : p ≠ 2) [Module.Finite (ZMod
       rw [hVH, LinearMap.mem_ker, QuadraticMap.polarBilin_apply_apply,
         ClassicalGroups.Orthogonal.polar_self_eq_zero h0])
   have hβff : QuadraticMap.polar Q f f ≠ 0 := by
-    rw [ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero (ZMod.prime_ne_zero p 2 hp) hQf
   refine ⟨QuadraticMap.polar Q f x / QuadraticMap.polar Q f f, ?_⟩
   rw [commutatorSpace_reflStab_eq_inf hp hD h4 hQ hoH]
@@ -542,7 +543,7 @@ private theorem exists_unipotent_of_t_polar [Module.Finite (ZMod p) U]
       hβfw, hβww, mul_zero, add_zero]
   have hβaf : QuadraticMap.polar Q a f = 2 * α * Q f := by
     rw [ha, QuadraticMap.polar_add_left, ClassicalGroups.Orthogonal.polar_smul_left_eq,
-      ClassicalGroups.Orthogonal.polar_self_eq_two_mul, QuadraticMap.polar_comm, hβfw,
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, QuadraticMap.polar_comm, hβfw,
       add_zero]
     ring
   have hQa : Q a = α ^ 2 * Q f := by
@@ -584,7 +585,7 @@ private theorem Q_ne_zero_of_span (hp : p ≠ 2) [Module.Finite (ZMod p) U]
       rw [hVH, LinearMap.mem_ker, QuadraticMap.polarBilin_apply_apply,
         ClassicalGroups.Orthogonal.polar_self_eq_zero h0])
   refine ⟨hQf, ?_⟩
-  rw [ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   exact mul_ne_zero (ZMod.prime_ne_zero p 2 hp) hQf
 
 private theorem unipotent_formula {g : U ≃ₗ[ZMod p] U} {f w : U} (hgw : g w = w)
@@ -597,10 +598,10 @@ private theorem unipotent_formula {g : U ≃ₗ[ZMod p] U} {f w : U} (hgw : g w 
     change g w - w = 0
     rw [hgw, sub_self]
   have hNf : N f ∈ Submodule.span (ZMod p) ({w} : Set U) := by
-    simpa only [N, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] using hgf
+    simpa only [N, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap] using hgf
   have hNmem : ∀ x : U, N x ∈ Submodule.span (ZMod p) ({f, w} : Set U) := by
     intro x
-    simpa only [N, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] using hspan x
+    simpa only [N, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap] using hspan x
   have hNzerow : ∀ y ∈ Submodule.span (ZMod p) ({w} : Set U), N y = 0 := by
     intro y hy
     rw [Submodule.mem_span_singleton] at hy
@@ -635,7 +636,7 @@ private theorem unipotent_formula {g : U ≃ₗ[ZMod p] U} {f w : U} (hgw : g w 
         rw [hj, hc]
         module
   intro x
-  simpa only [N, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] using hformula k x
+  simpa only [N, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap] using hformula k x
 
 private theorem pow_eq_one_of_unipotent {g : U ≃ₗ[ZMod p] U} {f w : U} (hp : p ≠ 2)
     (hgw : g w = w)

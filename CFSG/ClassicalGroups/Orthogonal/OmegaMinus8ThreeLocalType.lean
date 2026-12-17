@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalModel
 import CFSG.ClassicalInvolution.RouteD.TWYType
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,15 +12,6 @@ open Module QuadraticMap CFSG.GroupTheory.WeirSylow
 open CFSG.LieType.Universal.Spin (quadMinus)
 
 variable {K : Type} [Field K]
-
-theorem three_ne_zero_of_card_eq [Finite K] {r f : ℕ} [Fact r.Prime] (hq : Nat.card K = r ^ f)
-    (hr : r ≠ 3) : (3 : K) ≠ 0 := by
-  have := Fintype.ofFinite K
-  have hq' : Fintype.card K = r ^ f := by rw [← Nat.card_eq_fintype_card]; exact hq
-  have : CharP K r := charP_of_card_eq_prime_pow hq'
-  intro h3
-  have hdvd : r ∣ 3 := (CharP.cast_eq_zero_iff K r 3).mp h3
-  exact hr ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).mp hdvd)
 
 private theorem card_mod_three_of_isSplit [Finite K] (h3 : (3 : K) ≠ 0) (h : IsSplit K) :
     Nat.card K % 3 = 1 := by
@@ -94,7 +86,7 @@ theorem nondegenerate_polarBilin_binForm {b c : K} (h : b ^ 2 - 4 * c ≠ 0) :
     rw [polar, binForm_apply, binForm_apply, binForm_apply]
     simp only [Prod.fst_add, Prod.snd_add]
     ring
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   have h1 : 2 * v.1 + b * v.2 = 0 := by
     have := hv (1, 0)
     rw [hpolar] at this

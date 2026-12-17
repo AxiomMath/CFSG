@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedIII
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SpFourEightRank
 import CFSG.Sporadic.J3
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeFacts
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -142,7 +144,7 @@ theorem kFactOneLieListInvolveW_of (hId : KFactOneLieIdent) (hKR8 : KFactReeOrde
     apply hab
     rw [← map_mul, ← map_mul]
     exact congrArg φ (Subtype.ext (hc a' b'))
-  have hZ : Subgroup.center L = ⊥ := center_bot_of_simple_nonab hLnab
+  have hZ : Subgroup.center L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLnab
   have hO : Nonempty (L ≃* alternatingGroup (Fin (3 * p))) ∨
       (p = 3 ∧ (Nat.card L = 1451520 ∨ Nat.card L = 1056706560 ∨
         Nat.card L = 4329310519296 ∨ Nat.card L = 50232960) ∧

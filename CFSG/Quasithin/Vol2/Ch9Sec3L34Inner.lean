@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34Facts
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34Diag
 public import CFSG.Quasithin.Vol2.Ch5Sec1M23L34Fact
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -41,7 +42,7 @@ theorem factM23L34Inner_holds :
         _ = (l₀ : Γ) * ((l₀ : Γ) ^ n * x * ((l₀ : Γ) ^ n)⁻¹) * (l₀ : Γ)⁻¹ := hconj _ hxn
         _ = (l₀ : Γ) ^ (n + 1) * x * ((l₀ : Γ) ^ (n + 1))⁻¹ := by group
   have hl₀N : (l₀ : Γ) ∈ Subgroup.normalizer (A : Set Γ) := by
-    refine L34.mem_normalizer_of_forall fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     rw [← hconj x (hAL hx)]
     exact (Subgroup.mem_normalizer_iff.mp hrA x).mp hx
   have hidx : (A.subgroupOf (L ⊓ Subgroup.normalizer (A : Set Γ))).index = 2 :=

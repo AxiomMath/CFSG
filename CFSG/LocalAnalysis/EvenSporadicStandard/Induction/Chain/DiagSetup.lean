@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.InnCover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Cover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -65,7 +68,7 @@ theorem diag_setup {R T₀ K' A N₀ : Subgroup H} (hKq : CFSG.IsQuasisimple ↥
         _ = g * (a * k) * g⁻¹ := by rw [hall k hk a ha]
         _ = (g * a * g⁻¹) * (g * k * g⁻¹) := by group
         _ = (g * a * g⁻¹) * k := by rw [hk']
-    exact not_forall_commute_of_isQuasisimple hKq fun a ha b hb =>
+    exact GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hKq fun a ha b hb =>
       Subgroup.mem_centralizer_iff.1 (hPC (hK'P hb)) a ha
   have hK'N : K' ≤ normalizer (A : Set H) := hK'P.trans hPN
   have hKAC : ∀ k ∈ K', ∃ a ∈ A, ∃ c ∈ centralizer (A : Set H), k = a * c := fun k hk =>
@@ -76,7 +79,7 @@ theorem diag_setup {R T₀ K' A N₀ : Subgroup H} (hKq : CFSG.IsQuasisimple ↥
     (mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer hg) c).1 hc
   refine ⟨?_, ?_⟩
   · intro s hsN hsA x hx
-    have hsn : s ∈ normalizer (A : Set H) := Solomon78.mem_normalizer_iff_map_conj_eq.2 hsA
+    have hsn : s ∈ normalizer (A : Set H) := sz32b_mem_normalizer_iff_map.2 hsA
     have hsK' : ∀ k ∈ K', k * s = s * k := fun k hk =>
       Subgroup.mem_centralizer_iff.1 (hN₀K' hsN) k hk
     set Z : Subgroup H := A ⊓ centralizer (A : Set H) with hZdef
@@ -117,7 +120,7 @@ theorem diag_setup {R T₀ K' A N₀ : Subgroup H} (hKq : CFSG.IsQuasisimple ↥
     have hcomm := commutes_of_commutator_mem (A := A) (Z := Z) hZ hZA hc x hx
     calc s * x * s⁻¹ = (x * s) * s⁻¹ := by rw [hcomm]
       _ = x := by group
-  · obtain ⟨e₁⟩ := cqEquiv_of_central_cover π₀ hπ₀ hker₀
+  · obtain ⟨e₁⟩ := cqEquiv_of_cover π₀ hπ₀ hker₀
     exact ⟨e₁⟩
 
 end CFSG.EvenSporadicStandard.Induction

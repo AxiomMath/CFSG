@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthClassDim3Aux
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -134,12 +135,6 @@ theorem owD3_exists_orth_norm {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type
             ring
 
 
-private theorem owD3_two_ne_zero {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdiv : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdiv
-  exact hp2 (le_antisymm hle hp.two_le)
-
 theorem owD3_wit_cr_mu {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type}
     [AddCommGroup U] [Module (ZMod p) U] [Module.Finite (ZMod p) U]
     (Q : QuadraticForm (ZMod p) U) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -152,7 +147,7 @@ theorem owD3_wit_cr_mu {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type}
   classical
   have : NeZero p := ⟨hp.ne_zero⟩
   let : Field (ZMod p) := @ZMod.instField p ⟨hp⟩
-  have h2 : (2 : ZMod p) ≠ 0 := owD3_two_ne_zero hp hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp hp2
   have : Fintype (ZMod p) := ZMod.fintype p
   have : Fintype (Fin (Module.finrank (ZMod p) U) →₀ ZMod p) := Finsupp.fintype
   have : Finite U := by

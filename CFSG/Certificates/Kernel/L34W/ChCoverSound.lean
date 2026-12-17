@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.L34W.ChCover
 public import CFSG.Certificates.Kernel.L34W.ModelSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -11,10 +13,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.OddStandard.ChengHeldData
 open CFSG.ComponentClassification.GrSLit.L34Facts.Real
 
 variable {T A : ℕ → ℕ}
-
-theorem bAnd_and (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem dec_zero_one : dec 0 = oneM := by decide
 
 theorem evalC_var (σ : ℕ → ℕ) (i : ℕ) : evalC T σ (.var i) = σ i := rfl
 theorem evalC_one (σ : ℕ → ℕ) : evalC T σ .one = 0 := rfl
@@ -36,7 +34,7 @@ theorem evalC_lt (hb : boundsOK T A = true) {σ : ℕ → ℕ} (hσ : ∀ i, σ 
 theorem evalM_eq (hT : T1Of T) (hb : boundsOK T A = true) {σ : ℕ → ℕ} (hσ : ∀ i, σ i < 1024) :
     ∀ t : Tm, t.evalM (fun i => dec (σ i)) = dec (evalC T σ t)
   | .var i => rfl
-  | .one => by rw [evalC_one, dec_zero_one]; rfl
+  | .one => by rw [evalC_one, dec_zero]; rfl
   | .mul a b => by
     rw [evalC_mul, dec_mulC hT (evalC_lt hb hσ a) (evalC_lt hb hσ b), ← evalM_eq hT hb hσ a,
       ← evalM_eq hT hb hσ b]
@@ -59,11 +57,6 @@ theorem n2_aux : ∀ r : ℕ, r < 4 → ∀ s : ℕ, s < 4 →
     ((((r : ZMod 4) - (s : ZMod 4)).val % 2 == 0) = Nat.beq (r % 2) (s % 2)) := by
   decide +kernel
 
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem beq_div (x y : ℕ) : ((dec x).1 == (dec y).1) = Nat.beq (x / 16) (y / 16) := by
   simp only [dec]
   cases h : Nat.beq (x / 16) (y / 16)
@@ -72,21 +65,21 @@ theorem beq_div (x y : ℕ) : ((dec x).1 == (dec y).1) = Nat.beq (x / 16) (y / 1
 
 theorem eqKM12_dec (x y : ℕ) : eqKM ((1 : ZMod 4), (2 : ZMod 4)) (dec x) (dec y) = eqKC 1 2 x y := by
   unfold eqKM eqKC
-  rw [beq_div, bAnd_and]
+  rw [beq_div, Raw.Orb.bAnd_eq]
   congr 1
   exact inKC12_aux _ (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num)) _
     (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num))
 
 theorem eqKM10_dec (x y : ℕ) : eqKM ((1 : ZMod 4), (0 : ZMod 4)) (dec x) (dec y) = eqKC 1 0 x y := by
   unfold eqKM eqKC
-  rw [beq_div, bAnd_and]
+  rw [beq_div, Raw.Orb.bAnd_eq]
   congr 1
   exact inKC10_aux _ (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num)) _
     (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num))
 
 theorem eqN2_dec (x y : ℕ) : eqN2 (dec x) (dec y) = eqN2C x y := by
   unfold eqN2 eqN2C
-  rw [beq_div, bAnd_and]
+  rw [beq_div, Raw.Orb.bAnd_eq]
   congr 1
   simp only [dec]
   rw [n2_aux _ (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num))]
@@ -94,11 +87,11 @@ theorem eqN2_dec (x y : ℕ) : eqN2 (dec x) (dec y) = eqN2C x y := by
 
 theorem relsC_cons (E : ℕ → ℕ → Bool) (σ : ℕ → ℕ) (e : Tm × Tm) (l : List (Tm × Tm)) :
     relsC T E σ (e :: l) = (E (evalC T σ e.1) (evalC T σ e.2) && relsC T E σ l) :=
-  bAnd_and _ _
+  Raw.Orb.bAnd_eq _ _
 
 theorem actC_cons (E : ℕ → ℕ → Bool) (σ : ℕ → ℕ) (i : ℕ) (e : ℕ × Tm) (l : List (ℕ × Tm)) :
     actC T A E σ i (e :: l) = (E (betaRepC A i (σ e.1)) (evalC T σ e.2) && actC T A E σ i l) :=
-  bAnd_and _ _
+  Raw.Orb.bAnd_eq _ _
 
 theorem relsOK_eq (hT : T1Of T) (hb : boundsOK T A = true) {σ : ℕ → ℕ} (hσ : ∀ i, σ i < 1024)
     {eqf : MElt → MElt → Bool} {E : ℕ → ℕ → Bool} (hE : ∀ x y, eqf (dec x) (dec y) = E x y) :
@@ -133,7 +126,7 @@ theorem frM_eq {α : ℕ} (hα : α < 3) : frM α = fun i => dec (frC α i) := b
   all_goals interval_cases α
   all_goals first
     | decide
-    | (have h : ∀ k, k < 6 → Nat.beq (i + 6) k = false := fun k hk => beq_false (by omega)
+    | (have h : ∀ k, k < 6 → Nat.beq (i + 6) k = false := fun k hk => nbeqF (by omega)
        simp only [frM, frC, h 0 (by norm_num), h 1 (by norm_num), h 2 (by norm_num),
          h 3 (by norm_num), h 4 (by norm_num), h 5 (by norm_num)]
        decide)

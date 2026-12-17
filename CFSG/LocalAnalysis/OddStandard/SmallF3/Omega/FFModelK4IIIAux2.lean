@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelK4IIIAux1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelFix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -113,7 +115,7 @@ theorem ff_K4III_C_lieModel (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 
     have hdet : LinearEquiv.det (e gD) = 1 := by
       by_contra hdet1
       have hdetm : LinearEquiv.det (e gD) = -1 := by
-        rcases aux_unit_eq_one_or_neg_one (LinearEquiv.det (e gD)) with h | h
+        rcases units_three (LinearEquiv.det (e gD)) with h | h
         · exact absurd h hdet1
         · exact h
       have hdetprod : LinearEquiv.det (e (gD * piD)) = 1 := by
@@ -129,14 +131,14 @@ theorem ff_K4III_C_lieModel (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 
         have h1 : g⁻¹ * (g * piOrth Q) ∈ omegaGroup hQ :=
           (omegaGroup hQ).mul_mem (Subgroup.inv_mem _ hgω) (by simpa using hmemω)
         simpa [mul_assoc] using h1
-      exact ff_piOrth_not_mem_omega hQ hdim hsgn hpiω
+      exact ff_piOrth_not_mem_omegaGroup_six_plus hQ hdim hsgn hpiω
     have : gD ∈ Ebig := by
       rw [Subgroup.mem_comap, hSLsub]
       exact hdet
     exact Subgroup.mem_map.mpr ⟨gD, this, rfl⟩
   have hCeq : omegaGroup hQ ⊓ D = E := le_antisymm hC_le_E hE_le_C
   have hcenter : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ :=
-    ff_center_specialLinear_fin_three_zmod_three
+    center_SL3_three
   let ePSL : Matrix.SpecialLinearGroup (Fin 3) (ZMod 3) ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3) :=
     (QuotientGroup.quotientBot (G := Matrix.SpecialLinearGroup (Fin 3) (ZMod 3))).symm.trans

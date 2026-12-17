@@ -102,7 +102,7 @@ theorem le_of_member [IsSimpleGroup G] {M : Subgroup G} (hM : M ∈ Ω) {b : G}
     (hb : IsUniqueInvolution M b) (hbzj : b = z ∨ b = H.C.D.F.j)
     (haM : H.a ∈ trivialOnQuot M) : M ≤ Subgroup.centralizer ({H.a} : Set G) := by
   refine le_centralizer_of_tq H.ha2 haM fun x hx => ?_
-  have hsub := T7A.isSubnormal_centralizer H.C.hs.stand.hyp hM hb
+  have hsub := AscE184Sect.isSubnormal_member H.C.hs.stand.hyp hM hb
   have hxO := oddCoreIn_le_of_isSubnormal hsub hx
   rw [Subgroup.mem_centralizer_singleton_iff]
   rcases hbzj with rfl | rfl

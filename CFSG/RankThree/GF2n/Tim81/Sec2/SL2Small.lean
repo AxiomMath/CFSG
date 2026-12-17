@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFou
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.Quasithin.Background.SmithB45L2Herm
 public import CFSG.Timmesfeld.Bridge.RootStructR2HigmanIrr
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -40,17 +41,6 @@ private theorem eq_one_of_two_pow_lt_four {k : ℕ} (hk : 1 ≤ k) (h : 2 ^ k < 
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) h2
   exact (not_le_of_gt h) h4
-
-private theorem dvd_of_shift_card_one {n d : ℕ} {J : Finset ℕ} (hJ : J.card = 1)
-    (hJn : ∀ i ∈ J, i < n) (hshift : J.image (fun i => (i + d) % n) = J) : n ∣ d := by
-  classical
-  obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp hJ
-  have hj : j < n := hJn j (Finset.mem_singleton_self j)
-  have hjd : (j + d) % n = j := by
-    simpa using hshift
-  have h1 : (j + d) % n = (j + 0) % n := by
-    rw [hjd, add_zero, Nat.mod_eq_of_lt hj]
-  exact Nat.modEq_zero_iff_dvd.mp (Nat.ModEq.add_left_cancel' j h1)
 
 private theorem eq_two_mul_of_shift_card_two {n d : ℕ} (hn : 0 < n) (hd : 1 ≤ d) {J : Finset ℕ}
     (hJ : J.card = 2) (hJne : J.Nonempty) (hJn : ∀ i ∈ J, i < n)
@@ -172,7 +162,7 @@ theorem card_fixedSub_eq_card_endRing (hn : 1 ≤ n) (hF : Fintype.card F = 2 ^ 
   let b := Module.finBasis (EndRing ρ) W
   obtain ⟨_, _, _, _, ιF, ιD, J, hJne, hJn, ⟨Φ⟩, hshift, _⟩ := hdesc b
   have h := card_fixed_eq_of_card ρ hF b ιF ιD J hJn Φ A hA2 hA
-  simpa [fixedSub] using h
+  exact h
 
 theorem isNaturalModule_of_dvd {d : ℕ} (hn : 1 ≤ n) (hF : Fintype.card F = 2 ^ n)
     (ρ : Representation (ZMod 2) SL(2, F) W) [Fact ρ.IsIrreducible]

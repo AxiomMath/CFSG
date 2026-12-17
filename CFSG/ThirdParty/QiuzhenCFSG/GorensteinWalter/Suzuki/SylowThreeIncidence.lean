@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.SylowThreeCount
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 namespace CFSG
 end CFSG
@@ -55,7 +56,7 @@ public theorem sylow3_orbit_card
 
 /-- A Sylow 3-subgroup containing `U` centralizes `U` (groups of order
 `p²` are commutative). -/
-private lemma sylow3_le_centralizer_U
+public lemma sylow3_le_centralizer_U
     {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) (d : FirstCaseCountData c)
     (P : Sylow 3 G) (hPU : c.U ≤ (P : Subgroup G)) :
@@ -72,7 +73,7 @@ private lemma sylow3_le_centralizer_U
       ⟨p, hp⟩ ⟨u, hPU hu⟩)).symm
 
 /-- A Sylow 3-subgroup containing `U` lies in `Ĥ = N_G(U)`. -/
-private lemma sylow3_le_hhat
+public lemma sylow3_le_hhat
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G) (hfirst : FirstCase c) (d : FirstCaseCountData c)
@@ -108,7 +109,7 @@ private lemma sylow3_le_hhat
       rw [h_eq]
       exact hu
   have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
-  have hVK : IsKleinFour (twoCoreOf c.Hhat) := firstCase_klein_V_klein c hklein
+  have hVK : IsKleinFour (twoCoreOf c.Hhat) := twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hO2 : twoCoreOf c.Hhat ≠ ⊥ := by
     intro hbot
     have hcard : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
@@ -116,11 +117,11 @@ private lemma sylow3_le_hhat
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNorm : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
   exact hPleC.trans (hCleN.trans (le_of_eq hNorm))
 
 /-- `|Ĥ| = 72` from `[G : Ĥ] = 35` and `|G| = 2520`. -/
-private lemma hhat_card
+public lemma hhat_card
     {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) (d : FirstCaseCountData c) :
     Nat.card (↥c.Hhat) = 72 := by
@@ -132,74 +133,6 @@ private lemma hhat_card
     norm_num
   exact Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 35) (by
     exact hm')
-
-/-- If a subgroup `H` contains a Sylow 3-subgroup `P`, then the number of
-Sylow 3-subgroups of `H` is the relative index `[N_G(P) : N_G(P) ∩ H]`. -/
-private lemma sylow3_count_eq_relIndex
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G)
-    (P : Sylow 3 G) (hPleH : (P : Subgroup G) ≤ H) :
-    Nat.card (Sylow 3 (↥H)) =
-      (Subgroup.normalizer (((P : Subgroup G) : Set G))).relIndex H := by
-  classical
-  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let Q : Sylow 3 (↥H) := P.subtype hPleH
-  have hQ : (Q : Subgroup (↥H)) = (P : Subgroup G).subgroupOf H := by
-    exact Sylow.coe_subtype P hPleH
-  have hQset : (Q : Set (↥H)) = (((P : Subgroup G).subgroupOf H) : Set (↥H)) := by
-    exact congrArg (fun S : Subgroup (↥H) => (S : Set (↥H))) hQ
-  have hnorm : Subgroup.normalizer (Q : Set (↥H)) =
-      (Subgroup.normalizer (((P : Subgroup G) : Set G))).subgroupOf H := by
-    ext x
-    rw [Subgroup.mem_subgroupOf]
-    rw [hQset]
-    rw [Subgroup.mem_normalizer_iff]
-    have hmemP : (x : G) ∈ Subgroup.normalizer (((P : Subgroup G) : Set G)) ↔
-        ∀ g : G, g ∈ (P : Subgroup G) ↔ (x : G) * g * (x : G)⁻¹ ∈ (P : Subgroup G) :=
-      Subgroup.mem_normalizer_iff
-    rw [hmemP]
-    constructor
-    · intro hx g
-      constructor
-      · intro hgP
-        have hx' := hx (⟨g, hPleH hgP⟩ : ↥H)
-        have hleft : (⟨g, hPleH hgP⟩ : ↥H) ∈ (P : Subgroup G).subgroupOf H := by
-          rw [Subgroup.mem_subgroupOf]
-          exact hgP
-        have hz : x * (⟨g, hPleH hgP⟩ : ↥H) * x⁻¹ ∈ (P : Subgroup G).subgroupOf H :=
-          hx'.mp hleft
-        rw [Subgroup.mem_subgroupOf] at hz
-        change (x : G) * g * (x : G)⁻¹ ∈ P
-        exact hz
-      · intro hg'
-        have hgH : g ∈ H := by
-          have hxmem : (x : G) ∈ H := x.2
-          have hxg : (x : G) * g * (x : G)⁻¹ ∈ H := hPleH hg'
-          have hg_eq : g = (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * (x : G) := by
-            group
-          rw [hg_eq]
-          exact H.mul_mem (H.mul_mem (H.inv_mem hxmem) hxg) x.2
-        have hx' := hx (⟨g, hgH⟩ : ↥H)
-        have hright : x * (⟨g, hgH⟩ : ↥H) * x⁻¹ ∈ (P : Subgroup G).subgroupOf H := by
-          rw [Subgroup.mem_subgroupOf]
-          change (x : G) * g * (x : G)⁻¹ ∈ P
-          exact hg'
-        have hz : (⟨g, hgH⟩ : ↥H) ∈ (P : Subgroup G).subgroupOf H := hx'.mpr hright
-        rw [Subgroup.mem_subgroupOf] at hz
-        exact hz
-    · intro hxR h
-      constructor
-      · intro hh
-        rw [Subgroup.mem_subgroupOf] at hh ⊢
-        simpa using ((hxR (h : G)).mp hh)
-      · intro hh
-        rw [Subgroup.mem_subgroupOf] at hh ⊢
-        simpa using ((hxR (h : G)).mpr hh)
-  have hcard := Q.card_eq_index_normalizer
-  rw [hnorm] at hcard
-  change Nat.card (Sylow 3 (↥H)) =
-    (Subgroup.normalizer (((P : Subgroup G) : Set G))).relIndex H
-  exact hcard
 
 /-- For a Sylow 3-subgroup `P` containing `U`, the intersection
 `N_G(P) ∩ Ĥ` has order 18: `n₃(Ĥ) = [Ĥ : N_G(P) ∩ Ĥ] = 4`, because `Ĥ`
@@ -337,9 +270,9 @@ public theorem firstCase_hhat_sylow3_orbit_eq_containing
       intro hbot
       have hcard : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
       have hfour : Nat.card (twoCoreOf c.Hhat) = 4 :=
-        (firstCase_klein_V_klein c hklein).card_four
+        (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
       omega
-    exact theorem26_normalizer_U_eq_Hhat hmin c hO2 (lemma_2_2 hmin c).2
+    exact branch_one_normalizer_U_eq_Hhat hmin c hO2 (lemma_2_2 hmin c).2
   intro Q
   constructor
   · intro hQ

@@ -49,7 +49,7 @@ theorem isTwoRadicalIn_barM (hA : Asc81bHyp (L ⊔ S) S) (hSL : S ≤ Subgroup.n
   have hQS : Q ≤ S := hA.twoCore_le
   have hMQ : M ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 M
-  have hO2 : ∀ x : ↥M, x ∈ CFSG.pCore 2 ↥M → (x : G) ∈ S := fun x hx => hQS (coe_mem_pCoreOf hx)
+  have hO2 : ∀ x : ↥M, x ∈ CFSG.pCore 2 ↥M → (x : G) ∈ S := fun x hx => hQS (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hx)
   have hS2 : IsPGroup 2 S := hA.twoRadical.isPGroup
   have hPL : barM M S ≤ barM M L := by
     intro x hx
@@ -64,7 +64,7 @@ theorem isTwoRadicalIn_barM (hA : Asc81bHyp (L ⊔ S) S) (hSL : S ≤ Subgroup.n
     have e : (⟨s, hsM⟩ : ↥M) = ⟨l, hLM hl⟩ * ⟨q, hqM⟩ := Subtype.ext hlq
     rw [e, QuotientGroup.mk_mul]
     have : (QuotientGroup.mk (⟨q, hqM⟩ : ↥M) : ↥M ⧸ CFSG.pCore 2 ↥M) = 1 :=
-      (QuotientGroup.eq_one_iff _).2 (mem_pCore_of_coe_mem hq)
+      (QuotientGroup.eq_one_iff _).2 (E2.BorelLift.mem_pCore_of_coe hq)
     rw [this, mul_one]
   have hP0 : barM M S ≠ ⊥ := by
     intro h
@@ -73,7 +73,7 @@ theorem isTwoRadicalIn_barM (hA : Asc81bHyp (L ⊔ S) S) (hSL : S ≤ Subgroup.n
       have h1 : (QuotientGroup.mk (⟨x, hSM hx⟩ : ↥M) : ↥M ⧸ CFSG.pCore 2 ↥M) ∈ barM M S :=
         (mem_barM _).2 ⟨⟨x, hSM hx⟩, hx, rfl⟩
       rw [h, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at h1
-      exact coe_mem_pCoreOf h1
+      exact H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h1
     have hSeq : S = Q := le_antisymm hSQ' hQS
     apply hne
     intro l hl

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Rho
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Cz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -30,7 +35,7 @@ theorem mul_self_mem_zpowers (hQ8 : IsQ8Cube Q) (hcen : centerIn Q = zpowers z) 
 
 theorem commutator_mem_zpowers (hQ8 : IsQ8Cube Q) (hcen : centerIn Q = zpowers z) {a b : G}
     (ha : a ∈ Q) (hb : b ∈ Q) : a * b * a⁻¹ * b⁻¹ ∈ zpowers z := by
-  have h := CFSG.RankThree.Literature.FSmith.commutatorElement_mem_center hQ8.1
+  have h := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ8.1
     (⟨a, ha⟩ : ↥Q) ⟨b, hb⟩
   rw [← hcen, centerIn_eq_map]
   exact ⟨_, h, by simp [commutatorElement_def]⟩
@@ -50,7 +55,7 @@ theorem comm_eq_one_iff_polarMinus (hQ8 : IsQ8Cube Q) (hcen : centerIn Q = zpowe
   have hq : ∀ x ∈ Q, qMinus (ψ x) = if x * x = 1 then 0 else 1 := fun x hx => by
     split_ifs with h
     · exact (hsq x hx).mpr h
-    · rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (qMinus (ψ x)) with h' | h'
+    · rcases zmod2_cases (qMinus (ψ x)) with h' | h'
       · exact absurd ((hsq x hx).mp h') h
       · exact h'
   have hpol : Sec2Omega.polarMinus (ψ a) (ψ b) =
@@ -64,9 +69,9 @@ theorem comm_eq_one_iff_polarMinus (hQ8 : IsQ8Cube Q) (hcen : centerIn Q = zpowe
     simpa [sq, commutatorElement_def, mul_assoc] using h
   have hinv : a * b * a⁻¹ * b⁻¹ = (b * a * b⁻¹ * a⁻¹)⁻¹ := by group
   rw [hinv, inv_eq_one, hpol, hq _ hab, hq _ ha, hq _ hb, hprod]
-  rcases eq_one_or_eq_of_mem_zpowers hz (commutator_mem_zpowers hQ8 hcen hb ha) with hc | hc <;>
-  rcases eq_one_or_eq_of_mem_zpowers hz (mul_self_mem_zpowers hQ8 hcen ha) with h1 | h1 <;>
-  rcases eq_one_or_eq_of_mem_zpowers hz (mul_self_mem_zpowers hQ8 hcen hb) with h2 | h2 <;>
+  rcases eq_one_or_eq_of_mem_zpowers_two hz (commutator_mem_zpowers hQ8 hcen hb ha) with hc | hc <;>
+  rcases eq_one_or_eq_of_mem_zpowers_two hz (mul_self_mem_zpowers hQ8 hcen ha) with h1 | h1 <;>
+  rcases eq_one_or_eq_of_mem_zpowers_two hz (mul_self_mem_zpowers hQ8 hcen hb) with h2 | h2 <;>
   simp [hc, h1, h2, hz2, hz1] <;> decide
 
 theorem exists_mem_inv_mul_mem_centralizer (hQ8 : IsQ8Cube Q) (hcen : centerIn Q = zpowers z)
@@ -93,7 +98,7 @@ theorem exists_mem_inv_mul_mem_centralizer (hQ8 : IsQ8Cube Q) (hcen : centerIn Q
   have hzcw : ∀ w ∈ zpowers z, c * w * c⁻¹ = w := by
     intro w hw
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-    exact conj_zpow_eq hzc k
+    exact a1413CaseI_conj_zpow_eq hzc k
   set f : G → G := fun a => c * a * c⁻¹ * a⁻¹ with hf
   have hfmul : ∀ x ∈ Q, ∀ y ∈ Q, f (x * y) = f x * f y := by
     intro x hx y hy
@@ -116,13 +121,13 @@ theorem exists_mem_inv_mul_mem_centralizer (hQ8 : IsQ8Cube Q) (hcen : centerIn Q
   set ind : G → ZMod 2 := fun w => if w = 1 then 0 else 1 with hind
   have hind_mul : ∀ w ∈ zpowers z, ∀ w' ∈ zpowers z, ind (w * w') = ind w + ind w' := by
     intro w hw w' hw'
-    rcases eq_one_or_eq_of_mem_zpowers hz hw with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers hz hw' with rfl | rfl <;>
+    rcases eq_one_or_eq_of_mem_zpowers_two hz hw with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_two hz hw' with rfl | rfl <;>
       simp [hind, hz2, hz1, show (1 : ZMod 2) + 1 = 0 from rfl]
   have hind_inj : ∀ w ∈ zpowers z, ∀ w' ∈ zpowers z, ind w = ind w' → w = w' := by
     intro w hw w' hw' h
-    rcases eq_one_or_eq_of_mem_zpowers hz hw with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers hz hw' with rfl | rfl <;>
+    rcases eq_one_or_eq_of_mem_zpowers_two hz hw with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_two hz hw' with rfl | rfl <;>
       simp_all
   have hfψ : ∀ x ∈ Q, f (s (ψ x)) = f x := by
     intro x hx
@@ -163,7 +168,7 @@ theorem exists_mem_inv_mul_mem_centralizer (hQ8 : IsQ8Cube Q) (hcen : centerIn Q
       rw [hfψ a ha]
     have h2 : ind (s u * a * (s u)⁻¹ * a⁻¹) = Sec2Omega.polarMinus (ψ (s u)) (ψ a) := by
       have h3 := comm_eq_one_iff_polarMinus hQ8 hcen hz hadd hsq (hsQ u) ha
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one
+      rcases zmod2_cases
         (Sec2Omega.polarMinus (ψ (s u)) (ψ a)) with h | h
       · rw [h]
         simp [hind, h3.mpr h]
@@ -313,7 +318,7 @@ theorem ker_rho_eq [Finite G] {Q : Subgroup G} {z : G} (hQ8 : IsQ8Cube Q)
       rw [mul_assoc, ← hko]
       group
     rw [e]
-    exact mul_mem (mem_sup_left (mul_mem hq₀ (zpow_mem hzQ k))) (mem_sup_right ho)
+    exact mul_mem (Subgroup.mem_sup_left (mul_mem hq₀ (zpow_mem hzQ k))) (Subgroup.mem_sup_right ho)
   · intro hm
     rw [mem_subgroupOf] at hm
     have hY : Q ⊔ AS76b.oddCoreIn (K ⊓ centralizer (Q : Set G)) ≤
@@ -321,9 +326,9 @@ theorem ker_rho_eq [Finite G] {Q : Subgroup G} {z : G} (hQ8 : IsQ8Cube Q)
       refine sup_le (fun q hq => ⟨⟨q, hQK hq⟩, MonoidHom.mem_ker.mpr
         ((rho_eq_one_iff hadd hsurj hker hK _).mpr fun a ha =>
           commutator_mem_zpowers hQ8 hcen hq ha), rfl⟩)
-        (fun o ho => ⟨⟨o, (AS76b.oddCoreIn_le _ ho).1⟩, MonoidHom.mem_ker.mpr
+        (fun o ho => ⟨⟨o, (Asc76X.oddCoreIn_le _ ho).1⟩, MonoidHom.mem_ker.mpr
           ((rho_eq_one_iff hadd hsurj hker hK _).mpr fun a ha => ?_), rfl⟩)
-      have hoC := (AS76b.oddCoreIn_le _ ho).2
+      have hoC := (Asc76X.oddCoreIn_le _ ho).2
       have e : o * a * o⁻¹ * a⁻¹ = 1 := by
         rw [← mem_centralizer_iff.mp hoC a ha, mul_inv_cancel_right, mul_inv_cancel]
       exact e ▸ one_mem _
@@ -357,8 +362,8 @@ theorem sylow_zpowers_centralizer_of (h24 : Step24) (h26 : Step26) (h212 : Step2
     have : Group.IsNilpotent ↥(sec2T E T₀) := hT2.isNilpotent
     have hN' : ((T₀ ⊓ centralizer (Q : Set G) ⊓ sec2T E T₀).subgroupOf (sec2T E T₀)).Normal :=
       (normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun t ht =>
-        Sec2.mem_normalizer_inf (Sec2.mem_normalizer_inf (le_normalizer (hQ.T_le_T₀ ht))
-          (Sec2.normalizer_le_normalizer_centralizer Q (hT₀N (hQ.T_le_T₀ ht)))) (le_normalizer ht)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hQ.T_le_T₀ ht))
+          (normalizer_le_normalizer_CE Q (hT₀N (hQ.T_le_T₀ ht)))) (le_normalizer ht)
     have h1 := Sec2.le_center_of_inf_le
       ((T₀ ⊓ centralizer (Q : Set G) ⊓ sec2T E T₀).subgroupOf (sec2T E T₀)) (by
         rintro x ⟨hx1, hx2⟩
@@ -386,7 +391,7 @@ theorem sylow_zpowers_centralizer_of (h24 : Step24) (h26 : Step26) (h212 : Step2
     have h1 : s⁻¹ * d⁻¹ * s * d ∈ T₀ ⊓ centralizer (Q : Set G) ⊓ sec2T E T₀ := by
       refine mem_inf.mpr ⟨mem_inf.mpr
         ⟨mul_mem (mul_mem (mul_mem (inv_mem hsT₀) (inv_mem hdT)) hsT₀) hdT, ?_⟩, ?_⟩
-      · have := (mem_normalizer_iff.mp (Sec2.normalizer_le_normalizer_centralizer Q
+      · have := (mem_normalizer_iff.mp (normalizer_le_normalizer_CE Q
           (inv_mem (hT₀N hsT₀))) d⁻¹).mp (inv_mem hdC)
         rw [inv_inv] at this
         exact mul_mem this hdC
@@ -421,7 +426,7 @@ theorem sylow_zpowers_centralizer_of (h24 : Step24) (h26 : Step26) (h212 : Step2
   have h1 : IsSylowOf 2 T₀ (centralizer ({z} : Set G) ⊓ normalizer (Q : Set G)) :=
     (hQ.sylow_T₀_centralizer h212).of_le (le_inf (hQ.T₀_le_centralizer h212) hT₀N) inf_le_left
   have h2 := h1.inf_of_le_normalizer (le_inf hCz hCN)
-    (inf_le_right.trans (Sec2.normalizer_le_normalizer_centralizer Q))
+    (inf_le_right.trans (normalizer_le_normalizer_CE Q))
   rwa [hDz] at h2
 
 end Sec2Q

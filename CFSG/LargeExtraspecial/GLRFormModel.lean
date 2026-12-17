@@ -95,7 +95,7 @@ theorem comap {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] {β : LinearMap.B
         simpa [g'] using this)
     refine LinearMap.ext fun v => ?_
     have := LinearMap.congr_fun hg' (e v)
-    simp only [g', LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [g', LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearMap.id_apply] at this
     exact e.injective this
   card_le := by
@@ -108,7 +108,7 @@ theorem comap {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] {β : LinearMap.B
   exists_vectors := by
     obtain ⟨a, b, c, d, f, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h.exists_vectors
     refine ⟨e.symm a, e.symm b, e.symm c, e.symm d, e.symm f, ?_⟩
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
       ← map_add]
     exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
 

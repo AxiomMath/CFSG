@@ -39,7 +39,7 @@ theorem exists_eq_smul_of_commute_of_irreducible [Finite K] [FiniteDimensional K
   set y' : Module.End K U := y.toLinearMap with hy'
   have hy'q : y' ^ Fintype.card K = y' := by
     refine LinearMap.ext fun u => ?_
-    rw [FunLike.coe_pow_eq_iterate, hy', LinearEquiv.coe_coe, ← FunLike.coe_pow_eq_iterate, hyq]
+    rw [FunLike.coe_pow_eq_iterate, hy', LinearEquiv.coe_toLinearMap, ← FunLike.coe_pow_eq_iterate, hyq]
   obtain ⟨a, ha⟩ := exists_hasEigenvalue_of_pow_card y' hy'q
   rw [Module.End.hasEigenvalue_iff] at ha
   have hinv : ∀ w ∈ y'.eigenspace a, x w ∈ y'.eigenspace a := by

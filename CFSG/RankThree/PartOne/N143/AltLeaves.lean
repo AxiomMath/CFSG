@@ -47,7 +47,7 @@ theorem lowTwoRankSectionFor_alternating :
     have hn11 : n ≤ 11 := by
       by_contra h
       obtain ⟨U, hU', hUc⟩ := exists_isElementaryAbelian_two_pow_five (n := n) (by omega)
-      obtain ⟨hU'', hc⟩ := CFSG.RankThree.Coprime.isElementaryAbelian_map_mulEquiv e.symm hU'
+      obtain ⟨hU'', hc⟩ := isElementaryAbelian_map_of_mulEquiv e.symm hU'
       exact hU ⟨U.map e.symm.toMonoidHom, hU'', hc.trans hUc⟩
     refine ⟨?_, ?_⟩
     · rw [CFSG.RankThree.OddKernel.evenRank_eq_twoLocalOddRank,

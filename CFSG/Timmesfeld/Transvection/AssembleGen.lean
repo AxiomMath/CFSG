@@ -18,19 +18,6 @@ variable {H : Type*} [Group H]
     Set (Subgroup H) :=
   {X | X ∈ Δ ∧ ∀ i : Fin r, i.val < j → Commuting X (P i) ∧ Commuting X (Q i)}
 
-theorem conjSub_mem_lineOf {Δ : Set (Subgroup H)} (hΔ : IsRootClass Δ) {A B D : Subgroup H}
-    (hD : D ∈ lineOf Δ A B) (g : H) : conjSub D g ∈ lineOf Δ (conjSub A g) (conjSub B g) := by
-  refine ⟨hΔ.conjSub_mem hD.1 g, fun Y hY hYA hYB => ?_⟩
-  have hY' : conjSub (conjSub Y g⁻¹) g = Y := by rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
-  have h1 : Commuting (conjSub Y g⁻¹) A := by
-    have := hYA.conjSub g⁻¹
-    rwa [Aux.conjSub_conjSub_inv] at this
-  have h2 : Commuting (conjSub Y g⁻¹) B := by
-    have := hYB.conjSub g⁻¹
-    rwa [Aux.conjSub_conjSub_inv] at this
-  have h3 := (hD.2 _ (hΔ.conjSub_mem hY g⁻¹) h1 h2).conjSub g
-  rwa [hY'] at h3
-
 variable [Finite H]
 
 theorem eq_top_of_isSmallFrame {Δ : Set (Subgroup H)} (hΔ : IsTransvectionClass Δ)
@@ -102,7 +89,7 @@ theorem eq_top_of_isSmallFrame {Δ : Set (Subgroup H)} (hΔ : IsTransvectionClas
       suffices hX'M : conjSub X m ≤ M by
         refine ⟨hX.1, ?_⟩
         have := conjSub_le hX'M (M.inv_mem hm)
-        rwa [Aux.conjSub_conjSub_inv] at this
+        rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
       by_cases hX'a : conjSub X m = P ⟨j, by omega⟩
       · rw [hX'a]
         exact (ha _).1
@@ -123,9 +110,9 @@ theorem eq_top_of_isSmallFrame {Δ : Set (Subgroup H)} (hΔ : IsTransvectionClas
         ⟨⟨hPm _, (ha _).1⟩, hPperp (j + 1) ⟨j + 1, hj1⟩ le_rfl⟩ W' ⟨ihj hW'perp, hW'perp⟩
       have hPa : conjSub (P ⟨j, by omega⟩) m'⁻¹ = P ⟨j, by omega⟩ := by
         conv_lhs => rw [← (hm'fix ⟨j, by omega⟩ (by simp only; omega)).1]
-        exact Aux.conjSub_conjSub_inv _ _
+        exact RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' _ _
       have hPb : conjSub W' m'⁻¹ = P ⟨j + 1, hj1⟩ := by
-        rw [← hW'm', Aux.conjSub_conjSub_inv]
+        rw [← hW'm', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
       have hline := lineOf_eq_of_mem_of_ne hΔ hpts (hPm _) hX'Δ (Ne.symm hX'a) hX'P.symm hW'l hW'a
       have hX'l : conjSub X m ∈ lineOf Δ (P ⟨j, by omega⟩) W' := by
         rw [hline]

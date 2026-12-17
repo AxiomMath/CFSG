@@ -6,6 +6,12 @@ import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1123Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1125Proof
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -19,16 +25,6 @@ namespace Item1121Proof
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_eq_of_zpowers_eq {y z : G} (h : Subgroup.zpowers y = Subgroup.zpowers z) :
-    Subgroup.centralizer ({y} : Set G) = Subgroup.centralizer ({z} : Set G) := by
-  rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-    GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, h]
-
-theorem conj_inv_pow (h c : G) (n : ℕ) : (h⁻¹ * c * h) ^ n = h⁻¹ * c ^ n * h := by
-  have e := conj_pow (a := h⁻¹) (b := c) (i := n)
-  rw [inv_inv] at e
-  exact e
 
 theorem conj_mem_zpowers_conj {c y : G} (hc : c ∈ Subgroup.zpowers y) (h : G) :
     h⁻¹ * c * h ∈ Subgroup.zpowers (h⁻¹ * y * h) := by
@@ -119,10 +115,10 @@ theorem commutator_r_a_mem (h45 : Sec4.Item4_5) (h113 : Item113)
     congrArg Subtype.val (h.mem_partTwoF.1.1.is_comm.comm ⟨c, h.mem_A⟩ ⟨a, h.a_mem⟩)
   have hra : r * a * r⁻¹ ∈ Subgroup.closure ({c, a} : Set G) :=
     (Subgroup.mem_normalizer_iff.mp hrN a).mp (Subgroup.subset_closure (by simp))
-  obtain ⟨i, j, hij⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hca hra
+  obtain ⟨i, j, hij⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hca hra
   have hrc : r ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := h.isSylowOf.le hrR
   have haNc : a ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     rw [← hca, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers c
   refine Item1123Proof.conj_mul_inv_mem_of_pow_three_mem hrc haNc
@@ -155,7 +151,7 @@ theorem exists_conj_eq_mul (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117
       _ = a * r := by rw [h1, one_mul]
   have hcy : c ∈ Subgroup.zpowers y₀ := mem_zpowers_of_mem_of_ne_one hc3' hy₀c hy₀1
   have hdz : d ∈ Subgroup.zpowers z₀ := mem_zpowers_of_mem_of_ne_one hd3' hz₀d hz₀1
-  obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hcd hw
+  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hcd hw
   obtain ⟨α, hα⟩ := Subgroup.mem_zpowers_iff.mp hcy
   obtain ⟨β, hβ⟩ := Subgroup.mem_zpowers_iff.mp hdz
   have hrc : r * c = c * r :=
@@ -265,7 +261,7 @@ theorem c_mem_zpowers_r (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     rw [hij]
     exact Subgroup.mul_mem _ hri (Subgroup.zpow_mem _ hsI j)
   have hr3i : (r ^ i) ^ 3 ∈ Subgroup.zpowers s := by
-    have h1 := Item1115Proof.inv_pow_mul_pow_mem (Subgroup.zpow_mem _ hrs i)
+    have h1 := inv_pow_mul_pow_mem (Subgroup.zpow_mem _ hrs i)
       (Subgroup.zpow_mem_zpowers s j) 3
     rw [← hij, h.mem_partTwoF.1.2 a h.a_mem, mul_one] at h1
     simpa using Subgroup.inv_mem _ h1
@@ -286,7 +282,7 @@ theorem c_mem_zpowers_r (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
       exact Subgroup.zpowers_le.mpr hr3i (Item1125Proof.mem_zpowers_pow_three hu3' h1 h9)
     · exfalso
       exact hri (Subgroup.zpowers_le.mpr (hcdI hucd) h1)
-  obtain ⟨α, β, hαβ⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hcd hucd
+  obtain ⟨α, β, hαβ⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hcd hucd
   have hdβ : d ^ β = 1 := by
     have h1 : d ^ β ∈ Subgroup.zpowers s := by
       have e : d ^ β = (c ^ α)⁻¹ * u := by rw [hαβ]; group
@@ -395,7 +391,7 @@ theorem conj_c_facts (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h113 : Item113) 
       Subgroup.mem_normalizer_iff_map_conj_eq.mp hwd
     calc Subgroup.zpowers c = ((Subgroup.zpowers c).map (MulAut.conj w).toMonoidHom).map
           (MulAut.conj w⁻¹).toMonoidHom := by
-          rw [map_conj_map_conj, inv_mul_cancel, map_one]
+          rw [Subgroup.map_conj_map_conj, inv_mul_cancel, map_one]
           ext z
           simp
       _ = (Subgroup.zpowers d).map (MulAut.conj w⁻¹).toMonoidHom := by rw [heq]
@@ -440,7 +436,7 @@ theorem fusion_mem_preU (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h113 : Item11
     obtain ⟨p, hpP, hpF⟩ := h.htrans hcdN hNd F hFcd hFc hne
     set n := p⁻¹ * h₀⁻¹ with hn
     have hnc : (Subgroup.zpowers c).map (MulAut.conj n).toMonoidHom = Subgroup.zpowers c := by
-      rw [hn, ← map_conj_map_conj, ← hF, hpF, map_conj_map_conj, inv_mul_cancel, map_one]
+      rw [hn, ← Subgroup.map_conj_map_conj, ← hF, hpF, Subgroup.map_conj_map_conj, inv_mul_cancel, map_one]
       ext y
       simp
     have hnH : n ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
@@ -474,7 +470,7 @@ theorem fusion_mem_preU (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h113 : Item11
   have hconjA : ∀ y : G, y ∈ R → y ^ 3 = 1 → y ∈ A := fun y hy hy3 =>
     Item1119Proof.mem_A_of_mem_R h113 h hy hy3
   have hcc3 : (h₀⁻¹ * c * h₀) ^ 3 = 1 := by
-    rw [conj_inv_pow, hc3]
+    rw [Wreathed.BrauerWong.inv_conj_pow, hc3]
     group
   by_cases hr0c : r₀ ∈ Subgroup.zpowers c
   · have hr0U : r₀ ∈ U := hsxU (Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp))
@@ -488,7 +484,7 @@ theorem fusion_mem_preU (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h113 : Item11
       obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hr0c
       rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc3, one_zpow]
     have hz3 : z ^ 3 = 1 := by
-      rw [hzdef, conj_inv_pow, hr03]
+      rw [hzdef, Wreathed.BrauerWong.inv_conj_pow, hr03]
       group
     by_cases hzR : z ∈ R
     · exact key (hconjA _ (Subgroup.zpowers_le.mpr hzR (conj_mem_zpowers_conj hcr0 h₀)) hcc3)
@@ -499,7 +495,7 @@ theorem fusion_mem_preU (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h113 : Item11
     have hc3r : c ∈ Subgroup.zpowers (r₀ ^ 3) := Item1125Proof.mem_zpowers_pow_three hc3 hcr0 h9
     have h1 := conj_mem_zpowers_conj hc3r h₀
     have hz3R : z ^ 3 ∈ R := pow_three_mem_R h45 h1115 h1120 hbig π hπ hz
-    have e : h₀⁻¹ * r₀ ^ 3 * h₀ = z ^ 3 := by rw [hzdef, conj_inv_pow]
+    have e : h₀⁻¹ * r₀ ^ 3 * h₀ = z ^ 3 := by rw [hzdef, Wreathed.BrauerWong.inv_conj_pow]
     rw [e] at h1
     exact key (hconjA _ (Subgroup.zpowers_le.mpr hz3R h1) hcc3)
 

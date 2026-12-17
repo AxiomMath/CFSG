@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3a
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoSyl
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineFour
 import CFSG.LocalAnalysis.AGLEmbedding.EscapeTwoCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -62,7 +64,7 @@ theorem mem_invStar9_of_not_calCGS_le (D : Data G) (h910 : R910 D) {Y : Subgroup
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((le_sup_right.trans hSK.le).trans hS.le) hYK hK2
   by_contra hR₁R
-  obtain ⟨x, hxR₁, hxR, hxN⟩ := CFSG.AGLEmbedding.exists_mem_normalizer_not_mem_of_lt_of_isPGroup
+  obtain ⟨x, hxR₁, hxR, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt
     hR₁.2.1 (lt_of_le_of_ne hRR₁ fun h => hR₁R h.ge)
   exact hxR (hKR (mem_inf.2 ⟨hxR₁, hxN⟩))
 
@@ -85,7 +87,7 @@ theorem calCGS_le_of_mem_invStar9 (D : Data G) {L X Y : Subgroup G} (hLM : L ≤
     (hR.1.2.1.to_le inf_le_left)
   set C₀ := F08.CentOverO2 D.M L with hC₀def
   have hmemC : ∀ {c : G}, c ∈ C₀ ↔ c ∈ D.M ∧ ∀ l ∈ L, c * l * c⁻¹ * l⁻¹ ∈ O :=
-    PartTwo.mem_centOverO2_iff
+    PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410
   have hRC : R ≤ C₀ := fun r hr => hmemC.2 ⟨hR.1.1 hr, fun l hl => hRL (mem_inf.2
     ⟨by simpa [mul_assoc] using
         R.mul_mem hr ((mem_normalizer_iff.1 (hLR hl) r⁻¹).1 (R.inv_mem hr)),

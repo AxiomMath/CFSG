@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.RuB1XList
 import CFSG.Sporadic.Schreier.RuSEnum
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem rep_ruConjA_c {g : ℕ} (hg : g < 2) {e : Array ℕ}
     {E : Equiv.Perm (Fin 4060)} (he : Rep 4060 e E) :
     Rep 4060 (ruConjA #[ruC0A, ruC1A][g]! e)
       ([ruC0, ruC1].getD g 1 * E * ([ruC0, ruC1].getD g 1)⁻¹) := by
-  have hc := rep_pair_getD rep_ruC0 rep_ruC1 g hg
+  have hc := EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruC0 rep_ruC1 g hg
   have hinv : isInvA 4060 #[ruC0A, ruC1A][g]! (invCand 4060 #[ruC0A, ruC1A][g]!) = true := by
     interval_cases g
     · simpa [ruInv] using ruBasic_check.2.2.2.2.2.2.1
@@ -112,11 +113,6 @@ theorem ruZ_mem_ruXN :
     ruZ ∈ ruXN :=
   Subgroup.subset_closure ⟨1, ruC.one_mem, ruZ,
     mem_ruESub.2 (Or.inr ⟨0, by norm_num, ruEElt_zero⟩), by group⟩
-
-theorem ruZ_ne_one_of_E :
-    ruZ ≠ 1 := by
-  rw [← ruEElt_zero]
-  exact ruEElt_ne_one (by norm_num)
 
 theorem ruG5_pow_five (h : ruB1XCheck = true) : ruG5 ^ 5 = 1 := by
   obtain ⟨-, -, -, -, -, -, -, -, h9, -⟩ := check_parts h
@@ -232,7 +228,7 @@ theorem ruXN_le_of_check
   · exact ruS.one_mem
   · have hs : ruSift 4060 (ruField4060 4) ruS4060ChainBase xList[j]! = true := allLt_spec h4 hj
     rw [← ruChainS4060_sub]
-    exact ((ruChain_sift ruInv_check.1 (rep_xList hj)).1 hs :
+    exact ((ruChain_sift Certificates.certificate2250.1 (rep_xList hj)).1 hs :
       ruXElt j ∈ ruChainS4060.originalSubgroup)
 
 theorem ruG5_mem : ruG5 ∈ ruC := ruC.pow_mem ruC0_memC 4
@@ -326,9 +322,9 @@ theorem ruG5_gen_of_check
       rcases hx with hx | hx
       · rw [hx, mul_one, mul_inv_cancel]
       · rw [hx, ruG5_mul_ruZ, mul_inv_cancel_right]
-  have hsupp : σ.supportᶜ = {⟨1, U.one_mem⟩, ⟨ruZ, hzU⟩} := by
+  have hsupp : σ.supportFinsetᶜ = {⟨1, U.one_mem⟩, ⟨ruZ, hzU⟩} := by
     ext x
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not, hfix, Finset.mem_insert,
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, hfix, Finset.mem_insert,
       Finset.mem_singleton]
     constructor
     · rintro (hx | hx)
@@ -337,24 +333,24 @@ theorem ruG5_gen_of_check
     · rintro (rfl | rfl)
       · exact Or.inl rfl
       · exact Or.inr rfl
-  have hcard2 : σ.supportᶜ.card = 2 := by
+  have hcard2 : σ.supportFinsetᶜ.card = 2 := by
     rw [hsupp, Finset.card_insert_of_notMem, Finset.card_singleton]
     rw [Finset.mem_singleton]
     intro e
-    exact RuB1X.ruZ_ne_one_of_E (congrArg Subtype.val e).symm
+    exact CFSG.Sporadic.RuSchreier.ruZ_ne_one (congrArg Subtype.val e).symm
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) hσ5
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) hσ5
   rw [hcard2] at hmod
-  have hu_supp : (⟨u, huU⟩ : U) ∈ σ.support := by
-    rw [Equiv.Perm.mem_support]
+  have hu_supp : (⟨u, huU⟩ : U) ∈ σ.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff]
     intro e
     rcases (hfix _).1 e with e1 | e1
     · exact hu1 e1
     · exact huz e1
-  have hcompl := Finset.card_compl σ.support
+  have hcompl := Finset.card_compl σ.supportFinset
   rw [hcard2] at hcompl
-  have hle_univ := Finset.card_le_univ σ.support
-  have hpos : 0 < σ.support.card := Finset.card_pos.2 ⟨_, hu_supp⟩
+  have hle_univ := Finset.card_le_univ σ.supportFinset
+  have hpos : 0 < σ.supportFinset.card := Finset.card_pos.2 ⟨_, hu_supp⟩
   have hdvd : Nat.card U ∣ 2 ^ 5 := by
     have hd := Subgroup.card_dvd_of_le hUX
     rw [card_ruXN_of_check h] at hd

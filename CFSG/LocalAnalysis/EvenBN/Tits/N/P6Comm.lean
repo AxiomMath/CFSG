@@ -10,10 +10,6 @@ open Subgroup CFSG.Open
 
 variable {Γ : Type*} [Group Γ]
 
-theorem mul_comm_of_isElemAbelian {p : ℕ} {A : Subgroup Γ} (hA : IsElemAbelian p A) {a b : Γ}
-    (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a :=
-  congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 open scoped IsMulCommutative in
 theorem exists_comm_eq_of_card [Finite Γ] {A : Subgroup Γ} {τ : Γ} (hA : IsElemAbelian 2 A)
     (hτ : τ ∈ normalizer (A : Set Γ)) (hτ2 : τ * τ = 1)
@@ -93,6 +89,6 @@ theorem mem_of_isPGroup_of_central_sylow {A C : Subgroup Γ} (hA : fusionIsSylow
   have heq : A ⊔ zpowers w = A :=
     hA.2.2 _ (sup_le hA.1 (zpowers_le.2 hwC)) hpg le_sup_left
   rw [← heq]
-  exact mem_sup_right (mem_zpowers w)
+  exact Subgroup.mem_sup_right (mem_zpowers w)
 
 end CFSG.LocalAnalysis.EvenBN.Tits.N.P6

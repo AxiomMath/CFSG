@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A2Norm
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A1ModC
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A1RegD
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem y7a_exists_D (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     constructor
     · intro hx
       obtain ⟨y, hy, v, hv, hxy⟩ :=
-        CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hcommD hx
+        HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommD hx
       obtain ⟨a, ha, haeq⟩ := Subgroup.mem_map.mp hy
       exact ⟨a, Subgroup.mem_comap.mp ha, v, hv,
         hxy.trans (congrArg (fun z => z * v) haeq.symm)⟩

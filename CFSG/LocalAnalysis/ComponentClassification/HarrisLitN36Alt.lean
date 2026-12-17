@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36Normal
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36AltPerm
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36AltCover
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinAlt
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -187,7 +188,7 @@ theorem rowFor_alt : RowFor IsAlt := by
       exact h1
     refine ⟨e (y * l * y⁻¹), ⟨y * l * y⁻¹, hconj, rfl⟩, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, map_mul, map_inv, Subgroup.coe_subtype, hey]
-  have hs := isSimpleGroup_of_lieModel_psl2 h.lieModel_bar
+  have hs := Blueprint.LieModel.isSimpleGroup_psl_two h.lieModel_bar
   have hna := nonabelian_of_lieModel_psl2 h.lieModel_bar
   let ι : ↥Kb →* Perm (Fin n) := LP.subtype.comp eLP.toMonoidHom
   have hι : Function.Injective ι := LP.subtype_injective.comp eLP.injective
@@ -213,10 +214,10 @@ theorem rowFor_alt : RowFor IsAlt := by
     rw [hMbot, mem_bot] at hkM
     rw [hkM, map_one] at hk
     exact (congrArg Subtype.val hk).symm
-  have hLPalt : LP ≤ altOn π.supportᶜ := le_altOn_of_inf_eq_bot hππ hLPperf hLPC
+  have hLPalt : LP ≤ altOn π.supportFinsetᶜ := le_altOn_of_inf_eq_bot hππ hLPperf hLPC
     (fun x hx hxA => hLPn x hxA (mem_centralizer_singleton_iff.mp
       (pairSub_le_centralizer hππ hx))) hLPB
-  set T := π.supportᶜ with hTdef
+  set T := π.supportFinsetᶜ with hTdef
   have hLP168 : 168 ≤ Nat.card ↥LP := by
     rw [← Nat.card_congr eLP.toEquiv]
     exact h168.trans (Nat.le_of_dvd Nat.card_pos hKq)
@@ -256,9 +257,9 @@ theorem rowFor_alt : RowFor IsAlt := by
         Perm.sign_swap (hne 2 3 (by decide))]
       decide
     · intro x hx
-      have hx' := Perm.support_mul_le (swap (f 0) (f 1)) (swap (f 2) (f 3)) hx
-      rw [Finset.mem_union, support_swap (hne 0 1 (by decide)),
-        support_swap (hne 2 3 (by decide))] at hx'
+      have hx' := Perm.supportFinset_mul_subset (swap (f 0) (f 1)) (swap (f 2) (f 3)) hx
+      rw [Finset.mem_union, supportFinset_swap (hne 0 1 (by decide)),
+        supportFinset_swap (hne 2 3 (by decide))] at hx'
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx'
       rcases hx' with (rfl | rfl) | (rfl | rfl) <;> exact hfT _
   obtain ⟨_, ⟨kb, hkb, rfl⟩, hkbδ⟩ := hAltLP hδA

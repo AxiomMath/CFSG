@@ -23,10 +23,8 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.G11Stmts
 import CFSG.RankThree.GF2n.Stroth80.FrobClause
@@ -41,11 +39,11 @@ import CFSG.RankThree.GF2n.Tim79CentL
 import CFSG.RankThree.GF2n.Tim79Mod
 import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M12
 import CFSG.Sporadic.Mathieu.M24
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -57,7 +55,7 @@ private noncomputable def sl2EquivPSL (F : Type) [Field F] [CharP F 2] :
     Matrix.SpecialLinearGroup (Fin 2) F ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
   QuotientGroup.quotientBot.symm.trans
     (QuotientGroup.quotientMulEquivOfEq
-      CFSG.RankThree.PartOne.KCOrthogonal.sl2_center_eq_bot.symm)
+      center_SL2_eq_bot'.symm)
 
 private theorem exists_ne_comm_of_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
     (h : ¬ ∀ x y : H, x * y = y * x) : ∃ x y : G, x * y ≠ y * x := by
@@ -79,7 +77,7 @@ private theorem sl2_not_commutative {F : Type} [Field F] [CharP F 2] (h4 : 4 ≤
     ¬ ∀ x y : Matrix.SpecialLinearGroup (Fin 2) F, x * y = y * x := by
   intro hc
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    CFSG.RankThree.PartOne.KCOrthogonal.sl2_isSimpleGroup h4
+    Quasithin.H.Om4.sl2_isSimple h4
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) :=
     CFSG.RankThree.PartOne.KCOrthogonal.sl2_isPerfect h4
   have : IsMulCommutative (Matrix.SpecialLinearGroup (Fin 2) F) := ⟨⟨fun a b => hc a b⟩⟩
@@ -96,7 +94,7 @@ theorem isSLModel_two_facts {q : ℕ} {X : Type} [Group X] (hq : ∃ a : ℕ, 2 
   let eSL : X ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
     eX.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).symm
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) :=
-    CFSG.RankThree.PartOne.KCOrthogonal.sl2_isSimpleGroup h4
+    Quasithin.H.Om4.sl2_isSimple h4
   refine ⟨eSL.isSimpleGroup, exists_ne_comm_of_equiv eSL (sl2_not_commutative h4), ?_, ?_⟩
   · exact CFSG.ComponentClassification.CatalogueSchreierLinearTwo.outer_solvable_of_equiv K
       (eSL.trans (sl2EquivPSL K))

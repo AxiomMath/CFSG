@@ -12,12 +12,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (NoThreeCover)
 
 section Gen
 
-theorem isSLThreePiAt_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {q : ℕ}
-    (h : IsSLThreePiAt Y q) : IsSLThreePiAt X q := by
-  obtain ⟨F, _, _, ⟨hF, hq, ⟨f⟩⟩ | ⟨hF, hq, ⟨f⟩⟩⟩ := h
-  · exact ⟨F, inferInstance, inferInstance, Or.inl ⟨hF, hq, ⟨e.trans f⟩⟩⟩
-  · exact ⟨F, inferInstance, inferInstance, Or.inr ⟨hF, hq, ⟨e.trans f⟩⟩⟩
-
 variable {G : Type} [Group G]
 
 theorem eq_of_le_of_isQuasisimple {J N C : Subgroup G} (hJN : J ≤ N) (hNC : N ≤ C)
@@ -29,7 +23,7 @@ theorem eq_of_le_of_isQuasisimple {J N C : Subgroup G} (hJN : J ≤ N) (hNC : N 
       ext x
       simp [Subgroup.mem_subgroupOf]
     rwa [heq] at h
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hN hsN with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hN hsN with h | h
   · refine le_antisymm hJN fun x hx => ?_
     have : (⟨x, hx⟩ : ↥N) ∈ J.subgroupOf N := h ▸ Subgroup.mem_top _
     exact this
@@ -162,7 +156,7 @@ theorem row425_of_three {S C : Type} [Group S] [Group C] (eSC : S ≃* C) (h3 : 
   have hz1 : ψ ⟨c, hcL⟩ ≠ 1 := by
     rw [Ne, map_eq_one_iff _ ψ.injective]
     exact fun h => hc1 (congrArg Subtype.val h)
-  exact Or.inr (Or.inl ⟨p, f, isSLThreePiAt_of_mulEquiv eKJ (hJ _ hz3 hz1 J hJC hJq hJs hzJ),
+  exact Or.inr (Or.inl ⟨p, f, Res417.isSLThreePiAt_congr eKJ (hJ _ hz3 hz1 J hJC hJq hJs hzJ),
     hmodel L ⟨φ⟩⟩)
 
 end Model

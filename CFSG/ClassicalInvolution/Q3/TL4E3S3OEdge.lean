@@ -28,16 +28,6 @@ theorem isSylow2In_comap {ι : H →* Y} (hι : Function.Injective ι) {P M : Su
       rwa [Subgroup.map_comap_eq_self (hP.1.trans hM)] at h1
   rw [← hVmap, Subgroup.comap_map_eq_self_of_injective hι]
 
-omit [Finite H] [Finite Y] in
-theorem isUniqueInvolution_comap {ι : H →* Y} (hι : Function.Injective ι) {M : Subgroup Y}
-    {z : Y} (hz : IsUniqueInvolution M z) {w : H} (hw : ι w = z) :
-    IsUniqueInvolution (M.comap ι) w := by
-  refine ⟨by rw [Subgroup.mem_comap, hw]; exact hz.mem, fun h => hz.ne_one (by rw [← hw, h,
-    map_one]), hι (by rw [map_mul, hw, hz.sq, map_one]), fun y hy hy2 => ?_⟩
-  rcases hz.unique (ι y) hy (by rw [← map_mul, hy2, map_one]) with h | h
-  · exact Or.inl (hι (by rw [h, map_one]))
-  · exact Or.inr (hι (by rw [h, hw]))
-
 omit [Finite Y] in
 theorem map_ne_of_isUniqueInvolution {N : Subgroup H} [N.Normal] (hN : Odd (Nat.card N))
     {A B : Subgroup H} {a b : H} (ha : IsUniqueInvolution A a) (hb : IsUniqueInvolution B b)
@@ -55,7 +45,7 @@ theorem map_ne_of_isUniqueInvolution {N : Subgroup H} [N.Normal] (hN : Odd (Nat.
       _ = (a * a) * (b * b) := by group
       _ = 1 := by rw [ha.sq, hb.sq, one_mul]
   exact hne (inv_mul_eq_one.mp (eq_one_of_isPGroup_of_mem_odd hN hmem
-    (Balance.isPGroup_zpowers_of_mul_self_eq_one hsq)))
+    (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hsq)))
 
 theorem mem_omegaNbr_quot {r : ℕ} {ι : H →* Y} (hι : Function.Injective ι) {N : Subgroup H}
     [N.Normal] (hN : Odd (Nat.card N)) {Ω : Set (Subgroup Y)} (hΩ : TypeRFam r Ω)
@@ -79,8 +69,8 @@ theorem mem_omegaNbr_quot {r : ℕ} {ι : H →* Y} (hι : Function.Injective ι
   obtain ⟨w₂, hw₂⟩ := h₂ hz₂.mem
   have hw12 : w₁ * w₂ = w₂ * w₁ := hι (by rw [map_mul, map_mul, hw₁, hw₂, hz12])
   have hwne : w₁ ≠ w₂ := fun e => hzne (by rw [← hw₁, ← hw₂, e])
-  refine ⟨hΦ₂, (map_ne_of_isUniqueInvolution hN (isUniqueInvolution_comap hι hz₁ hw₁)
-    (isUniqueInvolution_comap hι hz₂ hw₂) hw12 hwne).symm, (P.comap ι).map (QuotientGroup.mk' N),
+  refine ⟨hΦ₂, (map_ne_of_isUniqueInvolution hN (PhilipHall.Frame.Twin1711.uniqueInv_of_comap hι hz₁ hw₁)
+    (PhilipHall.Frame.Twin1711.uniqueInv_of_comap hι hz₂ hw₂) hw12 hwne).symm, (P.comap ι).map (QuotientGroup.mk' N),
     mem_RSet_of_isSylow2In hΦ₂ (isSylow2In_map_mk hN (isSylow2In_comap hι h₂ hPs)),
     Subgroup.map_mono (Subgroup.comap_mono hPM), ?_⟩
   rintro _ ⟨p, hp, rfl⟩

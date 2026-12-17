@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item419Res3ProofU4
 import CFSG.RankThree.PartTwo.Sec4.Item419Res3ProofU4Inner
 import CFSG.RankThree.PartTwo.Sec4.Item426A6Outer
 public import CFSG.RankThree.PartTwo.Sec21.Item223RankResProof
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -50,7 +53,7 @@ theorem false_of_projSU_four
     rw [hJdef, Subgroup.card_map_of_injective φ.injective]
     exact (Nat.card_congr (MonoidHom.ofInjective c.ι_inj).toEquiv).symm
   have hZJ : Subgroup.center J = ⊥ := by
-    refine Sec21.Item223RankResProof.center_eq_bot_of_mulEquiv
+    refine GorensteinWalter.center_eq_bot_of_mulEquiv
       (((Subgroup.equivMapOfInjective c.ι.range φ.toMonoidHom φ.injective).symm).trans
         (MonoidHom.ofInjective c.ι_inj).symm) c.center_eq
   by_cases hin : IsInnerAut β
@@ -60,7 +63,7 @@ theorem false_of_projSU_four
       have hαin : α ∈ (MulAut.conj : _ →* MulAut (L ⧸ aschbacherSolvableCore 3 L)).range :=
         (isInnerAut_congr φ α).mp ⟨x, hx⟩
       exact c.false_of_inner hαin (Sec4.quotientCenterCongr φ)
-        (pRank_projSU_four_le_two (by norm_num) hn (Sec21.two_pow_mod_three_of_even hne))
+        (pRank_projSU_four_le_two (by norm_num) hn (two_pow_mod_three_even hne))
     ·
       have hx3 : x ^ 3 = 1 := by
         have h1 : MulAut.conj (x ^ 3) = 1 := by rw [map_pow, hx, hβ3]

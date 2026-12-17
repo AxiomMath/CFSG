@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.GuralnickMalle.BasicGeneral
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderBasic
 public import CFSG.Open.LocalVocabulary
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SubrepresentationLattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,7 +30,7 @@ theorem weight1Gen_mul_le_sup_mul_inf [Finite G] [Finite V]
         (Nat.card (fixSubGen ρ A) * Nat.card (fixSubGen ρ B)) := by ring
     _ ≤ (Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B)) *
         (Nat.card (fixSubGen ρ (A ⊔ B)) * Nat.card (fixSubGen ρ (A ⊓ B))) :=
-      Nat.mul_le_mul (card_mul_card_le_sup_inf A B) (card_mul_card_fixSubGen_le ρ A B)
+      Nat.mul_le_mul (card_mul_card_le_sup A B) (card_mul_card_fixSubGen_le ρ A B)
     _ = Nat.card ↥(A ⊔ B) * Nat.card (fixSubGen ρ (A ⊔ B)) *
         (Nat.card ↥(A ⊓ B) * Nat.card (fixSubGen ρ (A ⊓ B))) := by ring
 

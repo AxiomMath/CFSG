@@ -39,9 +39,7 @@ import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -87,6 +85,9 @@ import CFSG.RankThree.PartOne.S11d.OutUnitary
 import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -153,7 +154,7 @@ private theorem pPrimeCore_map_le_of_isKComp {M N J' : Subgroup G}
   have hJ'D : J' ≤ Subgroup.normalizer
       ((CFSG.pPrimeCore 3 ↥J').map J'.subtype : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pPrimeCore 3 ↥J'))
   have hDnormal :
       ((((CFSG.pPrimeCore 3 ↥J').map J'.subtype).subgroupOf (kSub 3 M N)).subgroupOf
@@ -186,7 +187,7 @@ private theorem pPrimeCore_map_le_of_isKComp {M N J' : Subgroup G}
     (le_inf h.E_le_H h.E_le_M).trans (inf_le_normalizer_kSub 3 M N)
   have hEOn : E ≤ Subgroup.normalizer
       ((CFSG.pPrimeCore 3 ↥(kSub 3 M N)).map (kSub 3 M N).subtype : Set G) :=
-    hEK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    hEK.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pPrimeCore 3 ↥(kSub 3 M N)))
   have hOnot : ¬ 3 ∣ Nat.card
       ((CFSG.pPrimeCore 3 ↥(kSub 3 M N)).map (kSub 3 M N).subtype) := by
@@ -203,13 +204,13 @@ theorem HypCGen.eq_one_of_mem_starCentralizer (h : HypCGen G M 3 E N)
   have hJ'D : J' ≤ Subgroup.normalizer
       ((CFSG.pPrimeCore 3 ↥J').map J'.subtype : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pPrimeCore 3 ↥J'))
   have heN : e ∈ Subgroup.normalizer (J' : Set G) :=
     quotientCentralizer_le (Subgroup.normalizer (J' : Set G)) J' (CFSG.pPrimeCore 3 ↥J')
       Subgroup.le_normalizer le_rfl heJ
   have heD : e ∈ Subgroup.normalizer ((CFSG.pPrimeCore 3 ↥J').map J'.subtype : Set G) :=
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pPrimeCore 3 ↥J')) heN
   have hcomm_mem : ∀ j ∈ J',
       e * j * e⁻¹ * j⁻¹ ∈ (CFSG.pPrimeCore 3 ↥J').map J'.subtype :=
@@ -255,14 +256,6 @@ theorem HypCGen.eq_one_of_mem_starCentralizer (h : HypCGen G M 3 E N)
     pPrimeCore_map_le_of_isKComp h hJ'
   exact (IsKComp.not_le_M hJ' hLN)
     (hcover.trans (sup_le (inf_le_right.trans hC) hDM))
-
-private theorem mulAut_congr_symm_conj {A B : Type*} [Group A] [Group B]
-    (φ : A ≃* B) (y : B) :
-    (MulAut.congr φ).symm (MulAut.conj y) = MulAut.conj (φ.symm y) := by
-  apply (MulAut.congr φ).injective
-  rw [MulEquiv.apply_symm_apply]
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 private theorem exists_conj_of_centerQuotient_eq_conj {S : Type*} [Group S]
     (hS : Group.IsPerfect S) {α : MulAut S} {z : S ⧸ Subgroup.center S}
@@ -358,7 +351,7 @@ private theorem exists_mem_sylow_of_jStarAct_eq_conj {J' T : Subgroup G} {e : G}
       (Tstar : Set (threeStar J')) :=
     congrArg (fun H : Subgroup (threeStar J') => (H : Set (threeStar J'))) hQbarSub
   have hy3c : y ^ 3 ∈ Subgroup.center (threeStar J') := by
-    rw [← CFSG.QuasithinUnique.Setup.Layer.conj_eq_one_iff]
+    rw [← HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center]
     calc MulAut.conj (y ^ 3) = (MulAut.conj y) ^ 3 := map_pow (MulAut.conj) y 3
       _ = (jStarAct J' ⟨e, hJN⟩) ^ 3 := by rw [hy]
       _ = jStarAct J' 1 := by
@@ -425,7 +418,7 @@ private theorem exists_conj_jStarAct_of_isA6Type {M N J' : Subgroup G} {e : G}
       (threeStar J') (jStarAct J' ⟨e, hJN⟩) = MulAut.conj (eA6.symm a) := by
     rw [show CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom
         (threeStar J') (jStarAct J' ⟨e, hJN⟩) = ᾱ from rfl, ← h1,
-      mulAut_congr_symm_conj]
+      HardMathSupport.Timmesfeld.ComponentBalance.congr_symm_conj]
   obtain ⟨y, -, hy⟩ := exists_conj_of_centerQuotient_eq_conj hJ'.isQuasisimple.1 hbar
   exact ⟨y, hy⟩
 
@@ -472,19 +465,19 @@ theorem gammaClBelow_le_of_rankThreeGamma_le {M E : Subgroup G}
     CFSG.HardMathSupport.Solomon.UniquenessMaximal.gammaClBelow E Y ≤ M := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hrankE : CFSG.Open.pRank 3 E = 2 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.i271_pRank_eq Nat.prime_three hE hcard
+    HardMathSupport.Solomon.LocalBalance.pRank_eq_of_card Nat.prime_three hE hcard
   unfold CFSG.HardMathSupport.Solomon.UniquenessMaximal.gammaClBelow
   refine iSup₂_le fun E' hE' => ?_
   have h1 : 1 ≤ CFSG.Open.pRank 3 E' := by
     have h2 := hE'.2
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.i271h_pRank_coe 3 E,
-      CFSG.HardMathSupport.Solomon.Coordinator.i271h_pRank_coe 3 E'] at h2
+    rw [SectionRank.pRank_coe_eq_openPRank 3 E,
+      SectionRank.pRank_coe_eq_openPRank 3 E'] at h2
     rw [hrankE] at h2
     norm_num at h2
     exact h2
   have hEM : Y ⊓ Subgroup.centralizer (E' : Set G) ≤ M :=
     inf_le_right.trans ((Subgroup.centralizer_le_normalizer (E' : Set G)).trans
-      ((CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (p := 3) (k := 1)
+      ((MovingAround.Lemma1210.normalizer_le_GLBCore' (p := 3) (k := 1)
         hE'.1 h1).trans (by simpa only [CFSG.Open.rankThreeGamma] using hΓ)))
   refine sup_le ?_ ?_
   · unfold CFSG.Open.GLAPPrimeCoreOf

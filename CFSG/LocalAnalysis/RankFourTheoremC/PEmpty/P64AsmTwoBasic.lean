@@ -64,38 +64,17 @@ theorem exists_noncomm_of_ne (hp : p.Prime) {Q B U : Subgroup Z} (hQ : Open.pRan
   by_contra hcon
   push Not at hcon
   obtain ⟨hel, hcard⟩ := SU1.sup_isElemAbelian_card hp hBel hBc hUel hUc hne hcon
-  obtain ⟨m, hm⟩ := SU1.IsElemAbelian.exists_card hp hel
+  obtain ⟨m, hm⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hel
   rw [hm] at hcard
   have h3 : 3 ≤ m := (Nat.pow_le_pow_iff_right hp.one_lt).mp (by simpa using hcard)
   have := SU1.le_pRank hp.one_lt (sup_le hBQ hUQ : B ⊔ U ≤ Q) hel hm
   omega
 
-omit [Finite Z] in
-theorem isSimpleGroup_of_center_eq_bot {K : Subgroup Z} (hK : IsComponentOf K ⊤)
-    (hcen : Subgroup.center ↥K = ⊥) : IsSimpleGroup ↥K ∧ ∃ a b : ↥K, a * b ≠ b * a := by
-  have hsimp := hK.2.2.2
-  have : IsSimpleGroup ↥K := by
-    have e : (↥K ⧸ Subgroup.center ↥K) ≃* ↥K :=
-      (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
-    exact e.symm.isSimpleGroup
-  refine ⟨inferInstance, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨x, hx1⟩ := exists_ne (1 : ↥K)
-  have hcomm : IsMulCommutative ↥K := ⟨⟨fun a b => hcon a b⟩⟩
-  have h1 : commutator ↥K = ⊥ := (commutator_eq_bot_iff _).mpr hcomm
-  have h2 : commutator ↥K = ⊤ := hK.2.2.1
-  have hx : x ∈ commutator ↥K := by
-    rw [h2]
-    exact mem_top x
-  rw [h1, Subgroup.mem_bot] at hx
-  exact hx1 hx
-
 theorem centralizer_eq_bot_of_unique_component [Fact p.Prime] {L : Subgroup Z}
     (hL : IsComponentOf L ⊤) (huniq : ∀ K : Subgroup Z, IsComponentOf K ⊤ → K = L)
     (hcenL : Subgroup.center ↥L = ⊥) (hZ : primeComplementCore (G := Z) p = ⊥)
     (hOp : CFSG.pCore p Z = ⊥) : centralizer (L : Set Z) = ⊥ := by
-  have hlayer : CFSG.layer Z = L := layer_eq_of_unique_component hL huniq
+  have hlayer : CFSG.layer Z = L := RankThreeTheoremC.Generic41Spor.nf5_layer_comp_eq hL huniq
   have hcore : CFSG.pPrimeCore p Z = ⊥ := hZ
   have hF : CFSG.generalizedFitting Z = L := by
     rw [CFSG.generalizedFitting.eq_sup, CFSG.Fitting_eq_pcore Z p hcore, hOp, hlayer, bot_sup_eq]

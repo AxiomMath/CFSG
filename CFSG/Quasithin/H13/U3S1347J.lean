@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.VolIH5
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,7 +65,7 @@ theorem ker_cases (K : AddSubgroup (Fin 8 → ZMod 2)) (he0 : eF 0 ∈ K)
   classical
   have hsmul : ∀ (c : ZMod 2) (f : Fin 8 → ZMod 2), f ∈ K → c • f ∈ K := by
     intro c f hf
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]; exact K.zero_mem
     · rw [one_smul]; exact hf
   by_cases heL : eL ∈ K

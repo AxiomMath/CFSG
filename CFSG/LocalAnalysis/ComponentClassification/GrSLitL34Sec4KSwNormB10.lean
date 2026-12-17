@@ -76,22 +76,22 @@ theorem l34Lemma43TwistedNarrowStep_of_unitary
   have hTM := hTsyl.1
   have haT : a ∈ T := hST haS
   have htM := hTM htT
-  have hKt : conjugate K t ≠ K := fun e => htK (mem_normalizer_of_conjugate_eq e)
+  have hKt : conjugate K t ≠ K := fun e => htK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   have hKne : ∀ {y : G}, y ∈ M → y ∉ normalizer (K : Set G) → conjugate K y = conjugate K t :=
-    fun {y} hy hyK => (hr2 y hy).resolve_left fun e => hyK (mem_normalizer_of_conjugate_eq e)
+    fun {y} hy hyK => (hr2 y hy).resolve_left fun e => hyK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   have hsqN : ∀ y ∈ M, y * y ∈ normalizer (K : Set G) := by
     intro y hy
     by_cases hyK : y ∈ normalizer (K : Set G)
     · exact mul_mem hyK hyK
     · rcases hr2 (y * y) (mul_mem hy hy) with h1 | h1
-      · exact mem_normalizer_of_conjugate_eq h1
+      · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1
       · exfalso
         apply hyK
-        apply mem_normalizer_of_conjugate_eq
+        apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         have h3 : conjugate (conjugate K y) y = conjugate K y := by
-          rw [conjugate_conjugate, h1, hKne hy hyK]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, hKne hy hyK]
         have h4 := congrArg (fun H => conjugate H y⁻¹) h3
-        simpa only [conjugate_conjugate, mul_inv_cancel_right, mul_inv_cancel, conjugate_one]
+        simpa only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_right, mul_inv_cancel, LiteratureLocal.conjugate_one']
           using h4
   have hidx := HeSN.relIndex_eq_two htM htK (hsqN t htM) hr2
   have hM₀n : M ≤ normalizer ((M ⊓ normalizer (K : Set G) : Subgroup G) : Set G) :=
@@ -128,10 +128,10 @@ theorem l34Lemma43TwistedNarrowStep_of_unitary
   have hnorm : ∀ y ∈ T, y ∉ normalizer (K : Set G) → t * y * t⁻¹ ∉ normalizer (K : Set G) := by
     intro y hyT hyK hN
     have h1 : conjugate K (t * y) = conjugate K t := by
-      rw [show t * y = t * y * t⁻¹ * t by group, ← conjugate_conjugate,
+      rw [show t * y = t * y * t⁻¹ * t by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
         conjugate_eq_of_mem_normalizer hN]
     have h3 : conjugate K (y * y) = conjugate K t := by
-      rw [← conjugate_conjugate, hKne (hTM hyT) hyK, conjugate_conjugate, h1]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hKne (hTM hyT) hyK, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1]
     exact hKt (by rw [← h3]; exact conjugate_eq_of_mem_normalizer (hsqN y (hTM hyT)))
   have haext : IsExtremalIn T a := KSw.isExtremalIn_of_isSylowTwoIn
     (GrS4.isSylowTwoIn_of_le hSsyl (fun s hs => mem_centralizer_singleton_iff.mpr (hcent s hs))

@@ -24,7 +24,7 @@ private theorem exc_label_of_catalog_aux1 {S : Type} [Group S] {t : StatedLieTag
     ∃ labm : GLALabel, CFSG.StandardType.markTag labm = t ∧
       CFSG.StandardType.markDeg labm = f ∧ lab = labm := by
   obtain ⟨labm, ⟨hlt, -, -, hlf⟩, hlabm⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.K144I.exists_label_of_hasLabel hmark
+    K1419.exists_label_of_marking_aux hmark
   have hE : CFSG.LocalAnalysis.GLTheoremA.K1419E.ExcGLATag labm :=
     CFSG.LocalAnalysis.GLTheoremA.K1419E.excGLATag_of_markTag ht hlt
   obtain ⟨hlamm, -, hGlamm⟩ :=

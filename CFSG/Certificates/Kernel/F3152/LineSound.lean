@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.CFSGNative.Fi22Pinned.Forms
 public import CFSG.Certificates.Kernel.F3152.LoopSound
+import CFSG.Shared.F3.Spec
 
 public section
 
@@ -227,12 +228,12 @@ theorem bytesK_spec : ∀ (n N P M : Nat), bytesK n N P M = true →
   | 0, N, P, M, h => by
     change Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false
       (Nat.beq M 0) (Nat.beq P 0)) (Nat.beq N 10) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [KC.C690.gcBA, Bool.and_eq_true] at h
     exact ⟨fun m hm => absurd hm (Nat.not_lt_zero m), Nat.eq_of_beq_eq_true h.1⟩
   | n + 1, N, P, M, h => by
     change Bool.rec (motive := fun _ => Bool) false (bytesK n (N >>> 8) (P >>> 4) (M >>> 4))
       (Nat.beq (N &&& 255) (40 + (tri4 (P &&& 15) + 2 * tri4 (M &&& 15)))) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [KC.C690.gcBA, Bool.and_eq_true] at h
     obtain ⟨h1, h2⟩ := h
     obtain ⟨ih1, ih2⟩ := bytesK_spec n _ _ _ h2
     have e255 : ∀ x : Nat, x &&& 255 = x % 256 := fun x => Nat.and_two_pow_sub_one_eq_mod x 8
@@ -265,7 +266,7 @@ theorem bytesK_inj : ∀ (n N N' P M : Nat), bytesK n N P M = true → bytesK n 
       (Nat.beq (N &&& 255) (40 + (tri4 (P &&& 15) + 2 * tri4 (M &&& 15)))) = true at h
     change Bool.rec (motive := fun _ => Bool) false (bytesK n (N' >>> 8) (P >>> 4) (M >>> 4))
       (Nat.beq (N' &&& 255) (40 + (tri4 (P &&& 15) + 2 * tri4 (M &&& 15)))) = true at h'
-    rw [bAnd_eq, Bool.and_eq_true] at h h'
+    rw [KC.C690.gcBA, Bool.and_eq_true] at h h'
     have e1 := bytesK_inj n _ _ _ _ h.2 h'.2
     have e2 : N &&& 255 = N' &&& 255 := by
       rw [Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h'.1]
@@ -305,7 +306,7 @@ theorem lineOK_parts {S : V} {N : Nat} (h : lineOK S N = true) :
     S.wf = true ∧ S = symOf (upperOf S) ∧
       bytesK 751 N (plOf (upperOf S).p) (plOf (upperOf S).m) = true := by
   unfold lineOK at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [KC.C690.gcBA, KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨?_, eqV_iff.1 h2, h3⟩
   unfold V.wf
@@ -404,24 +405,6 @@ theorem formRows_val (b : ByteArray) (off : Nat) {i j : Nat} (hi : i < 77) (hj :
     ite_eq_left hj]
   split_ifs <;> simp
 
-theorem formRows_size (b : ByteArray) (off : Nat) : (formRows b off).size = 77 := by
-  unfold formRows
-  rw [Array.size_ofFn]
-
-theorem formRows_wf (b : ByteArray) (off : Nat) : RowsWF (formRows b off) := by
-  intro i
-  by_cases hi : i < 77
-  · unfold formRows
-    rw [getElem!_pos _ i (by rw [Array.size_ofFn]; exact hi), Array.getElem_ofFn]
-    exact V.wf_ofFn _ _
-  · rw [getElem!_neg _ i (by rw [formRows_size]; exact hi)]
-    exact V.wf_zero
-
-theorem polarRows_get (b : ByteArray) (off : Nat) {i : Nat} (hi : i < 77) :
-    (polarRows b off)[i]! = (formRows b off)[i]!.add (transpose 77 (formRows b off))[i]! := by
-  unfold polarRows
-  rw [getElem!_pos _ i (by rw [Array.size_ofFn]; exact hi), Array.getElem_ofFn]
-
 theorem polarRows_val (b : ByteArray) (off : Nat) {i j : Nat} (hi : i < 77) (hj : j < 77) :
     (polarRows b off)[i]!.val j =
       (formRows b off)[i]!.val j + (formRows b off)[j]!.val i := by
@@ -456,11 +439,6 @@ theorem canon_of_high {a : V} (hw : a.wf = true)
 theorem polarRows_size (b : ByteArray) (off : Nat) : (polarRows b off).size = 77 := by
   unfold polarRows
   rw [Array.size_ofFn]
-
-theorem formRows_get (b : ByteArray) (off : Nat) {i : Nat} (hi : i < 77) :
-    (formRows b off)[i]! = V.ofFn 77 fun j => if i ≤ j then trit b off (pairIdx i j) else 0 := by
-  unfold formRows
-  rw [getElem!_pos _ i (by rw [Array.size_ofFn]; exact hi), Array.getElem_ofFn]
 
 theorem transpose_get (X : Array V) {i : Nat} (hi : i < 77) :
     (transpose 77 X)[i]! = V.ofFn 77 fun i' => X[i']!.get i := by

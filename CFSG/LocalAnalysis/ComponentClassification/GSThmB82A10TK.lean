@@ -15,18 +15,11 @@ variable {X : Type} [Group X] [Finite X]
 
 abbrev fixR : Finset (Fin 10) := {0, 1, 2, 3, 4, 5, 6, 7}
 
-private theorem mem_fixR_of_r0 : ∀ i : Fin 10, r0 i = i → i ∈ fixR := by
+public theorem mem_fixR_of_r0 : ∀ i : Fin 10, r0 i = i → i ∈ fixR := by
   decide
 
-private theorem r0_of_mem_fixR : ∀ i : Fin 10, i ∈ fixR → r0 i = i := by
+public theorem r0_of_mem_fixR : ∀ i : Fin 10, i ∈ fixR → r0 i = i := by
   decide
-
-omit [Finite X] in
-private theorem card_fusionZStar_conjugate (M : Subgroup X) (g : X) :
-    Nat.card (↥(conjugate M g) ⧸ Open.fusionZStar ↥(conjugate M g)) =
-      Nat.card (↥M ⧸ Open.fusionZStar ↥M) :=
-  (Nat.card_congr (Sol78.fusionZStarQuotCongr (M.equivMapOfInjective
-    (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective)).toEquiv).symm
 
 omit [Finite X] in
 private theorem card_of_isRep {N Y : Subgroup X} {φ : ↥N →* Perm (Fin 10)}
@@ -79,7 +72,7 @@ private theorem conjugate_centralizer_z' (d : c.PropBData) :
   have h : d.g⁻¹⁻¹ * d.z' * d.g⁻¹ = c.Z.z := by
     show d.g⁻¹⁻¹ * (d.g⁻¹ * c.Z.z * d.g) * d.g⁻¹ = c.Z.z
     group
-  rw [conjugate_centralizer_singleton, h]
+  rw [ASVolI.burnsideJ410_conj_centralizer, h]
 
 variable {c} in
 private theorem Lay_inf_le (d : c.PropBData) :
@@ -146,19 +139,19 @@ theorem PropBData.exists_caseIIIp
     le_layerIn_of_isPComponent_inf_centralizer (c.s.h.isPGroup_secB0 c.s.y)
       ((secB0_le_centralizer_z' d).trans le_normalizer) hYC' hY
   have hYz : conjugate Y d.g⁻¹ ≤ layerIn (centralizer ({c.Z.z} : Set X)) := by
-    rw [← conjugate_centralizer_z' d, ← B5a.conjugate_layerIn_eq]
+    rw [← conjugate_centralizer_z' d, ← Six.conjugate_layerIn]
     exact map_mono hYlay
   obtain ⟨hYg, hYgpc⟩ := Six.isPComponent_conjugate hYC' hY d.g⁻¹
   have h64 : 64 ∣ Nat.card (↥(conjugate Y d.g⁻¹) ⧸ Open.fusionZStar ↥(conjugate Y d.g⁻¹)) := by
-    rw [card_fusionZStar_conjugate, card_of_isRep hYrep]
+    rw [propM_card_conjugate, card_of_isRep hYrep]
     norm_num
   obtain ⟨Js, hJsC, hJs, -, hYJs, -, -⟩ := c.exists_Jstar hYz
     (isPerfect_of_isPComponent hYg hYgpc) (isQuasisimple_of_isPComponent hYg hYgpc) h64
   obtain ⟨hK1, hK2⟩ := Six.isPComponent_conjugate hJsC hJs d.g
-  rw [conjugate_centralizer_singleton] at hK1 hK2
+  rw [ASVolI.burnsideJ410_conj_centralizer] at hK1 hK2
   refine ⟨⟨d, hw, ha, Y, hYC, hY, hYrep, conjugate Js d.g, hK1, hK2, ?_⟩, rfl⟩
   calc Y = conjugate (conjugate Y d.g⁻¹) d.g := by
-        rw [conjugate_conjugate, inv_mul_cancel, conjugate_one]
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one']
     _ ≤ conjugate Js d.g := map_mono hYJs
 
 namespace CaseIIIp
@@ -190,9 +183,9 @@ theorem mem_normalizer_K {u : X} (huw : u ∈ centralizer ({e.w} : Set X))
   have hA : e.A8 ≤ conjugate e.K u :=
     calc e.A8 = conjugate e.A8 u := (conjugate_eq_of_mem_normalizer huA).symm
       _ ≤ conjugate e.K u := map_mono e.A8_le_K
-  have hns : ¬ Group.IsSolvable ↥e.A8 := not_isSolvable_of_isQuasisimple
+  have hns : ¬ Group.IsSolvable ↥e.A8 := GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple
     (isQuasisimple_of_isPComponent (e.A8_le.trans (Lay_inf_le e.d)) e.isPComponent_A8)
-  exact mem_normalizer_of_conjugate_eq
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     (eq_of_le_of_le_of_not_isSolvable h1 e.K_le h2 e.isPComponent_K hA e.A8_le_K hns)
 
 theorem mem_normalizer_A8 {u : X} (huH : u ∈ c.s.h.secSub c.s.y)
@@ -233,14 +226,14 @@ theorem jstarData {m : ℕ}
   have hYJs : conjugate e.A8 e.d.g⁻¹ ≤ conjugate e.K e.d.g⁻¹ := map_mono e.A8_le_K
   have h64 : 64 ∣ Nat.card (↥(conjugate e.A8 e.d.g⁻¹) ⧸
       Open.fusionZStar ↥(conjugate e.A8 e.d.g⁻¹)) := by
-    rw [card_fusionZStar_conjugate, e.card_A8]
+    rw [propM_card_conjugate, e.card_A8]
     norm_num
   have hYq := isQuasisimple_of_isPComponent hYg hYgpc
   obtain ⟨Js', hJs'C, hJs', hJ0, hYJs', hx, -⟩ :=
-    c.exists_Jstar (hYJs.trans (le_layerIn_of_isPComponent hJsC hJs))
+    c.exists_Jstar (hYJs.trans (CatLeafProof.X10C.le_layerIn_of_pComponent hJsC hJs))
       (isPerfect_of_isPComponent hYg hYgpc) hYq h64
   have heq : conjugate e.K e.d.g⁻¹ = Js' := eq_of_le_of_le_of_not_isSolvable hJsC hJs'C hJs hJs'
-    hYJs hYJs' (not_isSolvable_of_isQuasisimple hYq)
+    hYJs hYJs' (GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple hYq)
   rw [← heq] at hJ0 hx
   let ψ : ↥e.K ≃* ↥(conjugate e.K e.d.g⁻¹) := e.K.equivMapOfInjective
     (MulAut.conj e.d.g⁻¹⁻¹).toMonoidHom (MulAut.conj e.d.g⁻¹⁻¹).injective

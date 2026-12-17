@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -35,8 +36,8 @@ theorem pow_two_eq_one_of_conj_le {C : Type*} [Group C] {E : Subgroup (MulAut C)
   set γ := MulAut.conj ψ⁻¹ with hγdef
   have hγ : ∀ (y : MulAut C) (c : C), γ y c = ψ⁻¹ (y (ψ c)) := fun y c => by
     rw [hγdef, MulAut.conj_apply, inv_inv, MulAut.mul_apply, MulAut.mul_apply]
-  have hxE : γ x ∈ E := hψ (mem_map_of_mem _ (mem_sup_left (mem_zpowers x)))
-  have hβE : γ β ∈ E := hψ (mem_map_of_mem _ (mem_sup_right (mem_zpowers β)))
+  have hxE : γ x ∈ E := hψ (mem_map_of_mem _ (Subgroup.mem_sup_left (mem_zpowers x)))
+  have hβE : γ β ∈ E := hψ (mem_map_of_mem _ (Subgroup.mem_sup_right (mem_zpowers β)))
   have hx2 : orderOf (γ x) = 2 := by rw [MulEquiv.orderOf_eq, hx]
   have hcomm : γ β * γ x = γ x * γ β := by rw [← map_mul, ← map_mul, hβx]
   have hfix : ∀ c : C, γ x c = c → Odd (orderOf c) → γ β c = c := by
@@ -60,7 +61,7 @@ theorem noNormalZ4OrZ2xZ4_of_conj_le {C : Type*} [Group C]
     NoNormalZ4OrZ2xZ4 ↥(H ⊓ centralizer ({x} : Set (MulAut C))) := by
   have hmem : ∀ c : C, x c = c →
       MulAut.conj c ∈ H ⊓ centralizer ({x} : Set (MulAut C)) := fun c hc =>
-    mem_inf.2 ⟨hH ⟨c, rfl⟩, mem_centralizer_singleton_iff.2 (conj_mul_eq_mul_conj_of_apply_eq hc)⟩
+    mem_inf.2 ⟨hH ⟨c, rfl⟩, mem_centralizer_singleton_iff.2 (mulAut_conj_commute_of_fixed hc)⟩
   refine noNormalZ4OrZ2xZ4_of_forall_commute
     (S := {y | ∃ c : C, x c = c ∧ Odd (orderOf c) ∧ (y : MulAut C) = MulAut.conj c}) ?_ ?_
   · rintro y ⟨c, -, hc, hy⟩
@@ -69,7 +70,7 @@ theorem noNormalZ4OrZ2xZ4_of_conj_le {C : Type*} [Group C]
   · intro β hβ hβ4
     have hβx : (β : MulAut C) * x = x * β := mem_centralizer_singleton_iff.1 (mem_inf.1 β.2).2
     have hfix : ∀ c : C, x c = c → Odd (orderOf c) → (β : MulAut C) c = c := fun c hxc hc =>
-      apply_eq_of_mul_conj_eq hinj
+      apply_eq_of_commute hinj
         (congrArg Subtype.val (hβ ⟨MulAut.conj c, hmem c hxc⟩ ⟨c, hxc, hc, rfl⟩))
     have hβ4' : orderOf (β : MulAut C) = 2 ^ 2 := by rw [Subgroup.orderOf_coe, hβ4]; norm_num
     have hdvd : orderOf (β : MulAut C) ∣ 2 :=

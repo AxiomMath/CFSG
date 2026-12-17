@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofDefs
 import CFSG.RankThree.PartTwo.Sec14.Item148StepPGLAbel
 import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofE9
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,15 +23,6 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 section Cube
 
 variable {K : Type} [Field K]
-
-theorem three_dvd_qSubPi {π : Bool} {q : ℕ} (hq : ModThree π q) : 3 ∣ qSubPi π q := by
-  cases π
-  · change q % 3 = 2 at hq
-    change 3 ∣ q + 1
-    omega
-  · change q % 3 = 1 at hq
-    change 3 ∣ q - 1
-    omega
 
 theorem exists_cube_root_of_pow_div_three {π : Bool} {p f : ℕ} (hK : PiField π p f K)
     (hq : ModThree π (p ^ f)) {x : Kˣ} (hxm : x ^ (qSubPi π (p ^ f) / 3) = 1) :
@@ -52,7 +46,7 @@ theorem exists_cube_root_of_pow_div_three {π : Bool} {p f : ℕ} (hK : PiField 
       have h1 : 1 ≤ p ^ f := by omega
       zify [h1, Nat.one_le_pow 2 (p ^ f) (by omega)]
       ring
-  obtain ⟨m, hm⟩ := three_dvd_qSubPi hq
+  obtain ⟨m, hm⟩ := CFSG.RankThree.PartTwo.Sec4.three_dvd_qSubPi hq
   have hmpos : 0 < m := by
     have : 0 < qSubPi π (p ^ f) := by
       cases π
@@ -87,7 +81,7 @@ theorem detPow_eq_one_of_mem_center {π : Bool} {p f : ℕ} (hK : PiField π p f
   obtain ⟨u, rfl⟩ := hAc
   have hu := (scalar_mem_glPi_iff hK u).mp hA
   rw [mem_rootsOfUnity] at hu
-  rw [det_scalar148, ← pow_mul, Nat.mul_div_cancel' (three_dvd_qSubPi hq), hu]
+  rw [det_scalar_three, ← pow_mul, Nat.mul_div_cancel' (CFSG.RankThree.PartTwo.Sec4.three_dvd_qSubPi hq), hu]
 
 theorem mk_mem_projImage_slPi_of_detPow {π : Bool} {p f : ℕ} (hK : PiField π p f K)
     (hq : ModThree π (p ^ f)) {g : GL (Fin 3) K} (hg : g ∈ glPi π 3 (p ^ f) K)
@@ -134,7 +128,7 @@ theorem exists_tau_of_isZ3PGLThreeAt (hX : IsZ3PGLThreeAt ↥(J ⊔ E) p f)
     (projImage (glPi π 3 (p ^ f) K)).subtype.comp ((MonoidHom.snd _ _).comp φ₀) with hτ
   have hτapp : ∀ j : ↥J, τ j = ((φ₀ j).2 : ProjGenLinGroup (Fin 3) K) := fun j => rfl
   have h1 : ∀ j : ↥J, (φ₀ j).1 = 1 := fun j =>
-    Item148PtRes2.eq_one_of_isPerfect ((MonoidHom.fst _ _).comp φ₀) j
+    Sec19.SimsC198.U48Comp.perfect_hom_eq_one ((MonoidHom.fst _ _).comp φ₀) j
   have hτinj : Function.Injective τ := by
     rw [injective_iff_map_eq_one]
     intro j hj
@@ -224,7 +218,7 @@ theorem e9Closed_of_isZ3PGLThreeAt (hX : IsZ3PGLThreeAt ↥(J ⊔ E) p f)
       Subtype.ext (show ((φ (Subgroup.inclusion le_sup_left j)).2 : ProjGenLinGroup (Fin 3) K) =
         1 from congrArg Subtype.val hj)
     have h1 : (φ (Subgroup.inclusion le_sup_left j)).1 = 1 :=
-      Item148PtRes2.eq_one_of_isPerfect
+      Sec19.SimsC198.U48Comp.perfect_hom_eq_one
         ((MonoidHom.fst _ _).comp (φ.toMonoidHom.comp (Subgroup.inclusion le_sup_left))) j
     have h12 : φ (Subgroup.inclusion le_sup_left j) = 1 := Prod.ext h1 h2
     have h3 : Subgroup.inclusion (le_sup_left : J ≤ J ⊔ E) j = 1 :=

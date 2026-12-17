@@ -52,33 +52,6 @@ private theorem alphaCommHom_surjective (hc : Ctx M Q Z B) (hs : Sit M Q Z X x)
   refine ⟨⟨h, hQ1⟩, Subtype.ext ?_⟩
   exact R.eq_of_γ_eq (comm_mem_Z hs.hyp hhQ hαQ) z'.2 hγ
 
-omit [Finite G] in
-private theorem mem_Ut_of_eq_sub_one (hs : Sit M Q Z X x)
-    {K : Type} [Field K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ} (A : XAct M₀ x)
-    {α : G} (hαQ : α ∈ Q) {f : M₀.E}
-    (hf : (A.T : M₀.E →ₗ[K] M₀.E) f - f = M₀.π α) : α ∈ Ut Q Z x := by
-  obtain ⟨q, hq, hπq⟩ := M₀.π_surj f
-  have hxqQ : x * q * x⁻¹ ∈ Q :=
-    (Subgroup.mem_normalizer_iff.mp (hs.hyp.Q_normal.2 hs.memM) q).mp hq
-  have hπd : M₀.π (x * q * x⁻¹ * q⁻¹) = M₀.π α := by
-    rw [M₀.π_mul (x * q * x⁻¹) hxqQ q⁻¹ (Q.inv_mem hq), A.hπ q hq,
-      Tim79.QuadModel.pi_inv M₀ hq, hπq]
-    simpa [sub_eq_add_neg] using hf
-  have hz : α⁻¹ * (x * q * x⁻¹ * q⁻¹) ∈ Z := by
-    refine (M₀.π_ker _ (Q.mul_mem (Q.inv_mem hαQ) (Q.mul_mem hxqQ (Q.inv_mem hq)))).mp ?_
-    rw [M₀.π_mul (α⁻¹) (Q.inv_mem hαQ) (x * q * x⁻¹ * q⁻¹)
-      (Q.mul_mem hxqQ (Q.inv_mem hq)), Tim79.QuadModel.pi_inv M₀ hαQ, hπd]
-    exact neg_add_cancel _
-  have hcomm : (x * q * x⁻¹ * q⁻¹) ∈ ⁅Q, Subgroup.zpowers x⁆ := by
-    have h := Subgroup.commutator_mem_commutator hq (Subgroup.mem_zpowers x)
-    have e : (x * q * x⁻¹ * q⁻¹) = ⁅q, x⁆⁻¹ := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact (⁅Q, Subgroup.zpowers x⁆).inv_mem h
-  have hαd : α = (x * q * x⁻¹ * q⁻¹) * (α⁻¹ * (x * q * x⁻¹ * q⁻¹))⁻¹ := by group
-  rw [hαd]
-  simpa [Ut] using Subgroup.mul_mem_sup hcomm (Z.inv_mem hz)
-
 private theorem alphaCommHom_surjective_of_not_mem_Ut (hc : Ctx M Q Z B) (hs : Sit M Q Z X x)
     {α : G} (hα : α ∈ Q ⊓ QB X) (hαU : α ∉ Ut Q Z x) :
     Function.Surjective (alphaCommHom hc (t := x) (α := α) hs.memM hα.1) := by
@@ -92,7 +65,7 @@ private theorem alphaCommHom_surjective_of_not_mem_Ut (hc : Ctx M Q Z B) (hs : S
       (A.T : M₀.E →ₗ[K] M₀.E) A.hB (fun e => A.T_T hs.hyp hs.memM hs.x_sq e)
   have hnotrange : M₀.π α ∉ LinearMap.range N := by
     rintro ⟨f, hf⟩
-    exact hαU (mem_Ut_of_eq_sub_one hs A hα.1 (by simpa [N] using hf))
+    exact hαU (mem_Ut_of_mem_range_sub_one hs A hα.1 (by simpa [N] using hf))
   obtain ⟨f, hfker, hfB⟩ : ∃ f, f ∈ LinearMap.ker N ∧ M₀.B f (M₀.π α) ≠ 0 := by
     by_contra hcon
     push Not at hcon

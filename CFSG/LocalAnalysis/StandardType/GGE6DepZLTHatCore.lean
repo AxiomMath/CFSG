@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE6DepZLScBase
 public import CFSG.LocalAnalysis.StandardType.GGE6DepZLRowA
 public import CFSG.LocalAnalysis.StandardType.GGE6DepZLRowC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public section
 
@@ -16,12 +18,12 @@ open scoped commutatorElement
 private theorem zl_pi_nt {k : Type} [Field k] [Finite k] (i : Fin 6) (s : kˣ) :
     ((e6Isogeny k (e6Data_valid.nt k i s) : ↥(adjointGroup Tag.E6 k)) : ModGL Tag.E6 k) =
       weylElt Tag.E6 k i s :=
-  CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_nt_eq i s
+  HardMathSupport.Cooperstein.Coordinator.CurtisTw.e6Isogeny_nt i s
 
 private theorem zl_pi_hm {k : Type} [Field k] [Finite k] (i : Fin 6) (s : kˣ) :
     ((e6Isogeny k (e6Data_valid.hm k i s) : ↥(adjointGroup Tag.E6 k)) : ModGL Tag.E6 k) =
       torusElt Tag.E6 k i s :=
-  (CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_hm_eq i s).trans
+  (InnerDiagTwE6.e6Isogeny_hm i s).trans
     (torusElt_eq_rootDiagUnit (τ := Tag.E6) (K := k) i s).symm
 
 theorem zl_hat_core {F E : Type} [Field F] [Finite F] [Field E] [Finite E] (ι : F →+* E)
@@ -108,7 +110,7 @@ theorem zl_hat_core {F E : Type} [Field F] [Finite F] [Field E] [Finite E] (ι :
   have hsc_comm : ∀ i, scBase ι ⁅û i, b i⁆ = bE i := by
     intro i
     rw [map_commutatorElement, hsc_u i, hsc_b i,
-      CFSG.LieType.Steinberg.Isogeny.commutatorElement_mul_mul_of_mem_center (uE i) (bE i)
+      comm_mul_central (uE i) (bE i)
         (hc_center i) (hd_center i)]
     exact hcommUE i
   refine ⟨?_, ?_, ?_⟩
@@ -116,8 +118,8 @@ theorem zl_hat_core {F E : Type} [Field F] [Finite F] [Field E] [Finite E] (ι :
     intro i
     apply scBase_injective ι
     rw [map_commutatorElement, hsc_comm i, hsc_u i]
-    have h := CFSG.LieType.Steinberg.Isogeny.commutatorElement_mul_mul_of_mem_center
-      (a := uE i) (b := bE i) (z := c i) (w := 1) (hc_center i) (Subgroup.one_mem _)
+    have h := comm_mul_central
+      (a := uE i) (b := bE i) (z₁ := c i) (z₂ := 1) (hc_center i) (Subgroup.one_mem _)
     rw [mul_one] at h
     rw [h, hcommUE i]
   ·

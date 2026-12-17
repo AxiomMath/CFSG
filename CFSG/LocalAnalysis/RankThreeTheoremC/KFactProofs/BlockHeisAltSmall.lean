@@ -34,17 +34,17 @@ theorem exists_four_disjoint_threeCycles {n : ℕ} (hn : 12 ≤ n) :
     exact ⟨⟨hne _ _ (by omega) (by omega) (by omega), hne _ _ (by omega) (by omega) (by omega)⟩,
       hne _ _ (by omega) (by omega) (by omega)⟩
   have h3 : ∀ i : Fin 4, (σ i).IsThreeCycle := fun i => by
-    refine card_support_eq_three_iff.1 ?_
+    refine card_supportFinset_eq_three_iff.1 ?_
     simp only [σ]
-    rw [support_swap_mul_swap (hnd i)]
+    rw [supportFinset_swap_mul_swap (hnd i)]
     exact Finset.card_eq_three.2 ⟨_, _, _, hne _ _ (by omega) (by omega) (by omega),
       hne _ _ (by omega) (by omega) (by omega), hne _ _ (by omega) (by omega) (by omega), rfl⟩
   refine ⟨fun i => ⟨σ i, (h3 i).mem_alternatingGroup⟩, h3, fun i j hij => ?_⟩
   have hij' : (i : ℕ) ≠ j := fun h => hij (Fin.ext h)
   dsimp only
-  rw [disjoint_iff_disjoint_support]
+  rw [disjoint_iff_disjoint_supportFinset]
   simp only [σ]
-  rw [support_swap_mul_swap (hnd i), support_swap_mul_swap (hnd j), Finset.disjoint_left]
+  rw [supportFinset_swap_mul_swap (hnd i), supportFinset_swap_mul_swap (hnd j), Finset.disjoint_left]
   intro v hv hv'
   simp only [Finset.mem_insert, Finset.mem_singleton] at hv hv'
   rcases hv with rfl | rfl | rfl <;> rcases hv' with h | h | h <;>
@@ -150,7 +150,7 @@ theorem heisCoreSmall_holds :
     have hm := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hi e
     rw [hqp.1, hqp.2] at hm
     obtain ⟨e₁⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel
-      (CFSG.GH74.lieModel_of_statedClassicalModel (by decide) hm)
+      (GH74.Filter.lieModel_of_classical (by decide) hm)
     refine noHeisAut_of_not_dvd (X := L ⧸ Subgroup.center L) ?_
     · rw [CFSG.GH74.KGroups.U33.card_mulAut e₁]
       exact not_pow_three_dvd_of_le hp hp5 (Or.inr (Or.inr rfl))

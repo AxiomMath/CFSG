@@ -77,3 +77,17 @@ theorem spinQ_spinH {h : MulAut SpinW} (hh : h ∈ spinH) (w : SpinW) : spinQ (h
   exact CFSG.LieType.SpinGeom.coordinateQuadPlus_mulVec_om8 g _
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+
+public theorem sixteenC8SpinForm_polarQ_eq (x y : SpinW) :
+    polarQ spinQ x y = QuadraticMap.polar (coordinateQuadPlus 4 (ZMod 2))
+      (Multiplicative.toAdd x) (Multiplicative.toAdd y) := by
+  unfold polarQ spinQ
+  rw [toAdd_mul]
+  rfl
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

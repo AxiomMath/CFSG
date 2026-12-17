@@ -40,7 +40,7 @@ theorem exists_prime_pow_of_hasSL2Model {K : Type} [Group K] {q : ℕ} (hodd : O
 theorem ivk95_l3 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     Ivk95Fam (fun X _ => LieModel X .PSL 3 p f) := by
   intro p f hp hp2 hf J _ _ hJ z hz q hodd hq5 hsl hcyc
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   have hE : IsLnEps 3 J 1 (p ^ f) := CFSG.GH74.Generic.S1.isLnEps_of_model (Or.inl ⟨rfl, hst⟩)
   obtain ⟨hzK, -, -⟩ := ivk95_z_facts hz hodd hsl hcyc
   obtain ⟨p', n, hp', hp'2, -, hqn, hsl'⟩ := exists_prime_pow_of_hasSL2Model hodd hsl
@@ -53,7 +53,7 @@ theorem ivk95_l3 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
 theorem ivk95_u3 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     Ivk95Fam (fun X _ => LieModel X .PSU 3 p f) := by
   intro p f hp hp2 hf J _ _ hJ z hz q hodd hq5 hsl hcyc
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have hE : IsLnEps 3 J (-1) (p ^ f) := CFSG.GH74.Generic.S1.isLnEps_of_model (Or.inr ⟨rfl, hst⟩)
   obtain ⟨hzK, -, -⟩ := ivk95_z_facts hz hodd hsl hcyc
   obtain ⟨p', n, hp', hp'2, -, hqn, hsl'⟩ := exists_prime_pow_of_hasSL2Model hodd hsl

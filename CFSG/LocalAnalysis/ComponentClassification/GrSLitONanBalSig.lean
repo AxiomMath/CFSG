@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitONanBalL34
+import Certificates.Kernel.PermCent.KG5124Glue
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +24,7 @@ theorem odd_eq_one_of_commute_l34
     intro h1
     rw [h1, orderOf_one] at hyo
     omega
-  obtain ⟨c, hcP, hcy⟩ := CFSG.GH74.KGroups.L34.one_class_P y (e t).2 hy2 hy1
+  obtain ⟨c, hcP, hcy⟩ := Certificates.Kernel.PkCV.KGrp.K5124.one_class' y (e t).2 hy2 hy1
   have hhy : h * y = y * h := by
     rw [hh, hy, ← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hc]
   have hmem : c⁻¹ * h * c ∈ CFSG.GH74.KGroups.L34.QP.originalSubgroup ⊓
@@ -35,7 +37,7 @@ theorem odd_eq_one_of_commute_l34
       _ = c⁻¹ * (y * h) * c := by rw [hhy]
       _ = c⁻¹ * y * c * (c⁻¹ * h * c) := by group
   have hdvd : orderOf (c⁻¹ * h * c) ∣ 64 := by
-    rw [← CFSG.GH74.KGroups.L34.card_CP, ← Subgroup.orderOf_mk (c⁻¹ * h * c) hmem]
+    rw [← Certificates.Kernel.PkCV.KGrp.K5124.card_CP', ← Subgroup.orderOf_mk (c⁻¹ * h * c) hmem]
     exact orderOf_dvd_natCard _
   have ho : orderOf (c⁻¹ * h * c) = orderOf g := by
     rw [show c⁻¹ * h * c = MulAut.conj c⁻¹ h by simp, MulEquiv.orderOf_eq,
@@ -216,7 +218,7 @@ theorem mem_theta_z_of_odd
   have hxjm1 : (𝔵 ^ j) ^ m = 1 := by
     have hz : (𝔵 ^ j) ^ m ∈ zpowers 𝔵 ⊓ theta 𝔵 :=
       mem_inf.2 ⟨pow_mem (zpow_mem (mem_zpowers 𝔵) j) m, hxjm⟩
-    have hp : IsPGroup 2 (zpowers 𝔵) := isPGroup_zpowers_of_pow_two (k := 2) (by
+    have hp : IsPGroup 2 (zpowers 𝔵) := HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 2) (by
       rw [show (2 : ℕ) ^ 2 = 4 by norm_num]
       exact D.x_pow_four)
     rw [CFSG.RankThree.OddKernel.inf_eq_bot_of_odd hp (odd_card_theta 𝔵), mem_bot] at hz

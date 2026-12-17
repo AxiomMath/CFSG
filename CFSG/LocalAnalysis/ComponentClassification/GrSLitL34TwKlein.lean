@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwRADefs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -20,10 +22,6 @@ theorem mk_sq (a b : Equiv.Perm (Fin 42)) (ha : a * a = 1) (hb : b * b = 1) :
 theorem mk_comm (a b c d : Equiv.Perm (Fin 42)) (h₁ : a * c = c * a) (h₂ : b * d = d * b) :
     (⟨a, b, false⟩ : WrE) * ⟨c, d, false⟩ = ⟨c, d, false⟩ * ⟨a, b, false⟩ := by
   rw [mk_mul_mk, mk_mul_mk, h₁, h₂]
-
-theorem mul_e (x y : WrE) : (x * y).e = xor x.e y.e := by
-  rw [WrE.mul_def]
-  split <;> rfl
 
 private def noSwapB (L : Subgroup (Equiv.Perm (Fin 42))) : Subgroup WrE where
   carrier := {x | x.e = false ∧ x.b ∈ L}
@@ -84,7 +82,7 @@ theorem klein_violation {X : Subgroup WrE} (hN : N0w ≤ X) {g : WrE}
   have hCD : C * D = D * C := by rw [hC, hD]; exact mk_comm _ _ _ _ (hm1 1) hff
   have hA1 : A ≠ 1 := fun h => he₁1 (by rw [hA] at h; exact congrArg WrE.a h)
   have hBA : B ∉ zpowers A := fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers hA2 h with h | h
+    rcases mem_zpowers_involution hA2 h with h | h
     · exact he₂1 (by rw [hB] at h; exact congrArg WrE.a h)
     · exact he₁₂ (by rw [hA, hB] at h; exact (congrArg WrE.a h).symm)
   have hQ : zpowers B ⊔ zpowers A ≤ noSwapB ⊥ :=
@@ -102,7 +100,7 @@ theorem klein_violation {X : Subgroup WrE} (hN : N0w ≤ X) {g : WrE}
   have hDF : D ∉ zpowers C ⊔ (zpowers B ⊔ zpowers A) := fun h => by
     have := (hF h).2
     rw [hD] at this
-    rcases eq_one_or_eq_of_mem_zpowers hf₁2 this with h | h
+    rcases mem_zpowers_involution hf₁2 this with h | h
     · exact hf₂1 h
     · exact hf₁₂ h
   refine ⟨zpowers C ⊔ (zpowers B ⊔ zpowers A), ?_, hE8, D, mem_inf.2 ⟨hDX, hDg⟩, hD2, ?_, hDF⟩

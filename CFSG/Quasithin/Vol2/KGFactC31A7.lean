@@ -2,16 +2,15 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31Hex
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
 namespace CFSG.Quasithin.KGC31.A7
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.Hex
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem eq_alt7_of_card {H : Subgroup (Equiv.Perm (Fin 7))} (h : Nat.card H = 2520) :
     H = alternatingGroup (Fin 7) := by
@@ -29,17 +28,6 @@ theorem eq_alt7_of_card {H : Subgroup (Equiv.Perm (Fin 7))} (h : Nat.card H = 25
     rw [SetLike.mem_coe, hc4]
     exact Subgroup.sq_mem_of_index_two hi _
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [h, card_alt7])).symm
-
-theorem alt7_simple : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt7_nonabelian : ∃ x y : alternatingGroup (Fin 7), x * y ≠ y * x := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {v : Fin 4 → Γ} (hv : EBasis v)
 
@@ -84,7 +72,7 @@ theorem isExcA7Block_of {L : Subgroup Γ} (hperf : ⁅L, L⁆ = L) (hO : pCoreOf
         refine hC ⟨hl, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
         have hx' : x ∈ blockZ L := h ▸ hx
         exact (Subgroup.mem_centralizer_iff.mp hx'.2 l hl).symm
-      obtain ⟨x, y, hxy⟩ := alt7_nonabelian
+      obtain ⟨x, y, hxy⟩ := alt7_nonab
       obtain ⟨a, rfl⟩ := hsurj x
       have ha : α a = 1 := by
         rw [← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
@@ -94,7 +82,7 @@ theorem isExcA7Block_of {L : Subgroup Γ} (hperf : ⁅L, L⁆ = L) (hO : pCoreOf
     (QuotientGroup.quotientMulEquivOfEq hpk.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective α hsurj)
   have hshort : IsShort2 L := by
-    refine ⟨fun N _ hN => eq_top_of_isPGroup_quot' N hN, ?_, ⟨?_, ?_⟩, Or.inl ?_, ?_⟩
+    refine ⟨fun N _ hN => eq_top_of_isPGroup_quot N hN, ?_, ⟨?_, ?_⟩, Or.inl ?_, ?_⟩
     · unfold CharTwo
       rw [hO]
       exact hC
@@ -108,8 +96,8 @@ theorem isExcA7Block_of {L : Subgroup Γ} (hperf : ⁅L, L⁆ = L) (hO : pCoreOf
     · have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := by
         have := alt7_simple
         exact eQ.isSimpleGroup
-      refine isQuasisimple_of_simple hs ?_
-      obtain ⟨x, y, hxy⟩ := alt7_nonabelian
+      refine H13.S126T2.isQuasisimple_of_simple_nc hs ?_
+      obtain ⟨x, y, hxy⟩ := alt7_nonab
       refine ⟨eQ.symm x, eQ.symm y, fun h => hxy ?_⟩
       have := congrArg eQ h
       simpa using this

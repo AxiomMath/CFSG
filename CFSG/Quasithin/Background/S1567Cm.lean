@@ -166,7 +166,7 @@ theorem centralizer_V_le_T (k : Ctx67 G T Mc M V₁ V₂ E t)
     rwa [IsThreePrimeGroup, inf_eq_right.mpr hCM] at this
   have hp2 := isPGroup_two_of_twoThree h23 h3
   have hnorm : M ≤ Subgroup.normalizer (Subgroup.centralizer (VZ T M : Set G) : Set G) :=
-    B2F.le_normalizer_centralizer h.le_normalizer
+    B6.le_normalizer_centralizer h.le_normalizer
   exact A4.le_of_normal_of_isSylowTwoOf h.isSylowTwoOf hCM
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hCM).mpr hnorm) hp2
 

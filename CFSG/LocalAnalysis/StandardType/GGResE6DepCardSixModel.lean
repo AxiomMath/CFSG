@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGResE6DepCardSixDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepECheck
 public import CFSG.Mathlib.Decide.Nodup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -199,17 +201,10 @@ private lemma cs6_word_gen {ha aa : List Nat} (hha : ha.length = 6) (haa : aa.le
 private lemma cs6_refl_smul_center (k : ZMod 3) (c f : CS6E) (hk : k * k = 1) :
     ggDepARefl (k • c) (k • f) = ggDepARefl c f := by
   apply LinearMap.ext; intro v; ext j
-  simp only [l05nNC_refl_apply, Pi.sub_apply, Pi.smul_apply, l05nNC_dot_smul_left, smul_eq_mul]
+  simp only [l05nPT_refl_apply, Pi.sub_apply, Pi.smul_apply, l05nNB_dot_smul_left, smul_eq_mul]
   congr 1
   calc k * ggDepAdot f v * (k * c j) = (k * k) * (ggDepAdot f v * c j) := by ring
     _ = ggDepAdot f v * c j := by rw [hk, one_mul]
-
-private lemma cs6_refl_toZ_sub {c f v : List Nat} (hc : c.length = 6) (hf : f.length = 6)
-    (hv : v.length = 6) :
-    ggDepARefl (ggDepANToZ 3 6 c) (ggDepANToZ 3 6 f) (ggDepANToZ 3 6 v) =
-      ggDepANToZ 3 6 (ggDepANSub 3 v (ggDepANSmul 3 (ggDepANDot 3 f v) c)) := by
-  rw [l05nNC_refl_apply, ← ggDepANDot_cast f v hf hv,
-    l05nNC_toZ_sub hv (l05nNC_smul_length hc), l05nNC_toZ_smul hc]
 
 private lemma cs6Apply_length (ha aa : List Nat) (hha : ha.length = 6) (haa : aa.length = 6)
     (w : List Nat) (v : List Nat) (hv : v.length = 6) : (cs6Apply ha aa w v).length = 6 := by
@@ -269,13 +264,6 @@ private lemma cs6_fold_fst (ha aa : List Nat) (tree : List (Nat × Nat))
   | cons e t ih =>
       rw [List.foldl_cons, List.foldl_cons]
       exact ih _ _
-
-private lemma cs6_getD_append_singleton {α : Type*} (l : List α) (a d : α) {n : ℕ}
-    (h : n = l.length) : (l ++ [a]).getD n d = a := by
-  subst h
-  rw [List.getD_append_right (l := l) (l' := [a]) (d := d) (n := l.length) (le_refl _),
-    Nat.sub_self]
-  rfl
 
 private lemma cs6_fold_inv (ha aa : List Nat) (hha : ha.length = 6) (haa : aa.length = 6)
     (tree : List (Nat × Nat)) (v : List (List Nat))
@@ -354,22 +342,6 @@ private lemma cs6_fold_inv (ha aa : List Nat) (hha : ha.length = 6) (haa : aa.le
         have hh := hpar (k + 1) (by simpa using hk)
         simp only [List.getD_cons_succ, List.length_append, List.length_singleton] at hh ⊢
         omega
-
-private lemma cs6_key_append (p : ℕ) (a : List ℕ) (x : ℕ) :
-    ggDepAThreeKey p (a ++ [x]) = ggDepAThreeKey p a * p + x % p := by
-  simp only [ggDepAThreeKey, List.foldl_append, List.foldl_cons, List.foldl_nil]
-
-private lemma cs6_key_mod (p : ℕ) (a : List ℕ) :
-    ggDepAThreeKey p a = ggDepAThreeKey p (a.map (· % p)) := by
-  induction a using List.reverseRecOn with
-  | nil => rfl
-  | append_singleton a x ih =>
-      rw [List.map_append, List.map_cons, List.map_nil, cs6_key_append, cs6_key_append, ih,
-        Nat.mod_mod]
-
-private lemma cs6_key_congr {p : ℕ} {a b : List ℕ} (h : a.map (· % p) = b.map (· % p)) :
-    ggDepAThreeKey p a = ggDepAThreeKey p b := by
-  rw [cs6_key_mod p a, cs6_key_mod p b, h]
 
 private lemma cs6_key_eq_of_toZ_eq {a b : List ℕ} (ha : a.length = 6) (hb : b.length = 6)
     (h : ggDepANToZ 3 6 a = ggDepANToZ 3 6 b) :
@@ -639,48 +611,6 @@ private theorem cs6WitOK_sound (jj : Fin 5) (pi yi : Nat) (ha aa : List Nat)
         obtain ⟨k, -, hk⟩ := hv
         exact ⟨wf k, hwcl k, hk⟩
 
-private lemma cs6_mem_allVecs {p : Nat} (l : List Nat) (h : ∀ a ∈ l, a < p) :
-    l ∈ ggDepEAllVecs p l.length := by
-  induction l with
-  | nil => simp [ggDepEAllVecs]
-  | cons a t ih =>
-      have ha : a ∈ List.range p := List.mem_range.mpr (h a (by simp))
-      have ht : ∀ b ∈ t, b < p := fun b hb => h b (by simp [hb])
-      have hmap : a :: t ∈ (ggDepEAllVecs p t.length).map (a :: ·) :=
-        List.mem_map.mpr ⟨t, ih ht, rfl⟩
-      show a :: t ∈ ggDepEAllVecs p (t.length + 1)
-      simp only [ggDepEAllVecs]
-      exact List.mem_flatMap.mpr ⟨a, ha, hmap⟩
-
-private lemma cs6_allVecs_three (n : Nat) (v : Fin n → ZMod 3) :
-    ∃ l ∈ ggDepEAllVecs 3 n, l.length = n ∧ (∀ a ∈ l, a < 3) ∧ ggDepANToZ 3 n l = v := by
-  set l : List Nat := (List.range n).map fun j => if h : j < n then (v ⟨j, h⟩).val else 0
-    with hl_def
-  have hl_len : l.length = n := by simp [hl_def]
-  have hl_lt : ∀ a ∈ l, a < 3 := by
-    intro a ha
-    rw [hl_def, List.mem_map] at ha
-    obtain ⟨j, _, rfl⟩ := ha
-    by_cases h : j < n
-    · rw [dite_eq_left h]; exact ZMod.val_lt _
-    · rw [dite_eq_right h]; omega
-  have hl_getD : ∀ j : Fin n, l.getD j.val 0 = (v j).val := by
-    intro j
-    have hj : j.val < l.length := by rw [hl_len]; exact j.isLt
-    rw [List.getD_eq_getElem l 0 hj]
-    simp only [hl_def, List.getElem_map, List.getElem_range]
-    rw [dite_eq_left j.isLt]
-  have hl_toZ : ggDepANToZ 3 n l = v := by
-    funext j
-    rw [ggDepANToZ, hl_getD j, ZMod.natCast_zmod_val]
-  exact ⟨l, by rw [← hl_len]; exact cs6_mem_allVecs l hl_lt, hl_len, hl_lt, hl_toZ⟩
-
-private lemma cs6_zmod_eq_of_lt {x y : Nat} (hx : x < 3) (hy : y < 3)
-    (h : (x : ZMod 3) = (y : ZMod 3)) : x = y := by
-  have h2 := congrArg ZMod.val h
-  rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at h2
-  exact h2
-
 private lemma cs6_pat_components_lt (jj : Fin 5) :
     ∀ pat ∈ CS6Data.patterns.getD jj [], ∀ x ∈ pat, x.1 < 3 ∧ x.2 < 3 := by
   fin_cases jj <;> decide
@@ -701,8 +631,8 @@ theorem cs6_cells (jj : Fin 5) (pi : Nat) (ha aa y : CS6E)
     exact hyrep_eq.symm
   set ydata : List Nat := (CS6Data.yReps.getD jj []).getD yi [] with hydatadef
   rw [hyrep_eq'] at hyr
-  obtain ⟨hal, hhal_mem, hhal_len, hhal_lt, hhal_toZ⟩ := cs6_allVecs_three 6 ha
-  obtain ⟨aal, haal_mem, haal_len, haal_lt, haal_toZ⟩ := cs6_allVecs_three 6 aa
+  obtain ⟨hal, hhal_mem, hhal_len, hhal_lt, hhal_toZ⟩ := lr7ec_allVecs_three 6 ha
+  obtain ⟨aal, haal_mem, haal_len, haal_lt, haal_toZ⟩ := lr7ec_allVecs_three 6 aa
   have hdot : ggDepANDot 3 aal hal = 2 % 3 := by
     have hh := ggDepANDot_cast (p := 3) (N := 6) aal hal haal_len hhal_len
     rw [hhal_toZ, haal_toZ, hdot2] at hh
@@ -734,7 +664,7 @@ theorem cs6_cells (jj : Fin 5) (pi : Nat) (ha aa y : CS6E)
     have hR : (cs6PatPair jj pi i).1 = ((pat.getD i (0, 0)).1 : ZMod 3) := by
       rw [cs6PatPair, ← hpatdef]
     rw [hL, hR] at hp
-    exact cs6_zmod_eq_of_lt (by rw [ggDepANDot]; exact Nat.mod_lt _ (by norm_num))
+    exact rc_cast_inj (by rw [ggDepANDot]; exact Nat.mod_lt _ (by norm_num))
       (hxlt i).1 hp
   have hpair2N : ∀ i : Fin 4, ggDepANDot 3 aal (cs6RootL (cs6J jj i).val) =
       (pat.getD i (0, 0)).2 := by
@@ -748,7 +678,7 @@ theorem cs6_cells (jj : Fin 5) (pi : Nat) (ha aa y : CS6E)
     have hR : (cs6PatPair jj pi i).2 = ((pat.getD i (0, 0)).2 : ZMod 3) := by
       rw [cs6PatPair, ← hpatdef]
     rw [hL, hR] at hp
-    exact cs6_zmod_eq_of_lt (by rw [ggDepANDot]; exact Nat.mod_lt _ (by norm_num))
+    exact rc_cast_inj (by rw [ggDepANDot]; exact Nat.mod_lt _ (by norm_num))
       (hxlt i).2 hp
   have hdotr : ggDepAdot aa (ggDepANToZ 3 6 ydata) = 0 := by
     rcases hyr with hyr | hyr
@@ -759,7 +689,7 @@ theorem cs6_cells (jj : Fin 5) (pi : Nat) (ha aa y : CS6E)
         simp only [ggDepAdot, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
       rw [hneg, neg_eq_zero] at hdoty; exact hdoty
   have hdotANy : ggDepANDot 3 aal ydata = 0 := by
-    refine cs6_zmod_eq_of_lt (by rw [ggDepANDot]; exact Nat.mod_lt _ (by norm_num))
+    refine rc_cast_inj (by rw [ggDepANDot]; exact Nat.mod_lt _ (by norm_num))
       (by norm_num) ?_
     rw [ggDepANDot_cast (p := 3) (N := 6) aal ydata haal_len
       (by rw [hydatadef]; exact cs6_yReps_getD_length jj hyi_lt), haal_toZ]

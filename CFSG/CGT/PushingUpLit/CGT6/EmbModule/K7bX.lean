@@ -3,7 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2ThreeRep
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2ThreeCrit
 public import CFSG.LieType.Ree.ExceptionalAutomorphismData
-public import Certificates.Certificate271038
+import Certificates.Kernel.G2Three.K7bFinal
+public import Certificates.Data.G23K7b
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87G2ThreeRep
 
 public section
 
@@ -127,9 +129,6 @@ theorem ne_one_of_nz {x : G3} {a : Array ℕ} {p : ℕ} (hx : mt x = M a) (hp : 
   simp only [nzFlat, bne_iff_ne, ne_eq] at h
   exact h (Nat.mod_eq_zero_of_dvd h4)
 
-theorem pow_exponent' (i : Fin Tag.G2.rank) (c : ZMod 3) : c ^ ReeTag.G2.exponent i = c := by
-  rcases fin_rank_cases i with rfl | rfl <;> revert c <;> decide
-
 section Phi
 
 @[expose] noncomputable def phiG : MulAut G3 := ReeTag.G2.finiteReeAut (ZMod 3) 0
@@ -153,14 +152,14 @@ theorem phi_gens : ∀ k < 8,
     phiG (gensG k) = gensG Certificates.G2ThreeMax.outerInput.sigma[k]! := by
   intro k hk
   interval_cases k
-  · exact (phi_xElement i0 _).trans (by rw [pow_exponent']; rfl)
-  · exact (phi_xElement i0 _).trans (by rw [pow_exponent']; rfl)
-  · exact (phi_xElement i1 _).trans (by rw [pow_exponent']; rfl)
-  · exact (phi_xElement i1 _).trans (by rw [pow_exponent']; rfl)
-  · exact (phi_yElement i0 _).trans (by rw [pow_exponent']; rfl)
-  · exact (phi_yElement i0 _).trans (by rw [pow_exponent']; rfl)
-  · exact (phi_yElement i1 _).trans (by rw [pow_exponent']; rfl)
-  · exact (phi_yElement i1 _).trans (by rw [pow_exponent']; rfl)
+  · exact (phi_xElement i0 _).trans (by rw [GH74.GLS.Stage2.Signalizer.Odd87.pow_exponent]; rfl)
+  · exact (phi_xElement i0 _).trans (by rw [GH74.GLS.Stage2.Signalizer.Odd87.pow_exponent]; rfl)
+  · exact (phi_xElement i1 _).trans (by rw [GH74.GLS.Stage2.Signalizer.Odd87.pow_exponent]; rfl)
+  · exact (phi_xElement i1 _).trans (by rw [GH74.GLS.Stage2.Signalizer.Odd87.pow_exponent]; rfl)
+  · exact (phi_yElement i0 _).trans (by rw [GH74.GLS.Stage2.Signalizer.Odd87.pow_exponent]; rfl)
+  · exact (phi_yElement i0 _).trans (by rw [GH74.GLS.Stage2.Signalizer.Odd87.pow_exponent]; rfl)
+  · exact (phi_yElement i1 _).trans (by rw [GH74.GLS.Stage2.Signalizer.Odd87.pow_exponent]; rfl)
+  · exact (phi_yElement i1 _).trans (by rw [GH74.GLS.Stage2.Signalizer.Odd87.pow_exponent]; rfl)
 
 theorem phi_word : ∀ (w : List ℕ), (∀ k ∈ w, k < 8) →
     phiG (wordElem gensG w) = wordElem gensG (swapK7b w)
@@ -247,7 +246,7 @@ theorem g23_pinned :
       Nat.card (Subgroup.closure (Set.range s)) = 8 ∧
       (∀ i, g₀ * s i * g₀⁻¹ ∈ Subgroup.closure (Set.range s)) ∧
       Subgroup.closure (Set.range u ∪ Set.range fun i => g₀ * u i * g₀⁻¹) = ⊤ := by
-  have h := Certificates.certificate271038
+  have h := KD.G2Three.k7bCheck_ok
   simp only [k7bCheck, Bool.and_eq_true, and_assoc] at h
   obtain ⟨hGG, hu0, hu1, hu2, hs0, hs1, hs2, hfu0, hfu1, hfu2, hfs0, hfs1, hfs2, hnu0, hnu1,
     hnu2, hc01, hc02, hc12, hn1, hn2, hn3, hn12, hn13, hn23, hn123, hg0, hg1, hg2, hr0, hr1, hr2,

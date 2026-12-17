@@ -158,7 +158,7 @@ theorem t5BaseAtC_nt_of_hybrid {t : StatedLieTag} {k e : ℕ} (hG2 : t ≠ .G2)
   have hB := involutionCentralizerB_of_isOddLieComponent hLq hlie
   have : π.range.Normal := hnorm
   have hsubL : IsSubnormal π.range ⊤ :=
-    isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   have hnormπ : ∀ g : ↥(inducedAutOn L),
       g ∈ Subgroup.normalizer (π.range : Set ↥(inducedAutOn L)) :=
     fun g => by

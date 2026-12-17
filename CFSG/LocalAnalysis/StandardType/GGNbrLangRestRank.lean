@@ -7,6 +7,7 @@ public import CFSG.LinearAlgebra.SteinbergBQEvenSL2OddCyclic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -71,14 +72,6 @@ end Config
 
 section LinearTwo
 
-theorem center_eq_bot_of_simple {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
-    (hna : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center Q := by rw [h]; exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
-
 theorem conj_injective_of_simple {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
     (hna : ∃ a b : Q, a * b ≠ b * a) : Function.Injective (MulAut.conj : Q →* MulAut Q) := by
   rw [injective_iff_map_eq_one]
@@ -89,11 +82,8 @@ theorem conj_injective_of_simple {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
       simpa only [MulAut.conj_apply, MulAut.one_apply] using this
     calc s * r = r * s * r⁻¹ * r := by rw [h1]
       _ = r * s := by group
-  rw [center_eq_bot_of_simple hs hna] at hz
+  rw [sd_center_eq_bot_of_simple hs hna] at hz
   exact Subgroup.mem_bot.mp hz
-
-theorem isElemAbelian_of_le' {M : Type*} [Group M] {p : ℕ} {E E₀ : Subgroup M}
-    (hE : IsElemAbelian p E) (h : E₀ ≤ E) : IsElemAbelian p E₀ := CFSG.Open.IsElemAbelian.mono hE h
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
@@ -204,7 +194,7 @@ theorem ggAutRankLeTwo_linear_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     rw [← hJ]
     exact ha'
   have hker : Nat.card χ.ker ≤ p :=
-    hE₀card ▸ card_le_of_forall_mem_conjImage_two hp hp2 hs hna E₀ (isElemAbelian_of_le' hE hE₀E)
+    hE₀card ▸ card_le_of_forall_mem_conjImage_two hp hp2 hs hna E₀ (Open.IsElemAbelian.mono hE hE₀E)
       hE₀I
   have h1 := Subgroup.card_ker_mul_card_range χ
   calc Nat.card E = Nat.card χ.ker * Nat.card χ.range := h1.symm

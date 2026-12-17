@@ -93,3 +93,43 @@ variable {G : Type*} [Group G]
     ∃ B : Subgroup G, IsBOneMax p B ∧ ∃ M₀ : Subgroup G, IsPreUniquenessSubgroup p B M₀
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type*} [Group G]
+
+public theorem le_bClosure (B L : Subgroup G) : L ≤ bClosure B L :=
+  le_iSup₂_of_le (1 : G) B.one_mem (by rw [gLBConj_one])
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma210Ns
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.HardMathSupport.Solomon.Coordinator
+open scoped Pointwise
+set_option linter.unusedSectionVars false
+
+public theorem K1a_le_normalizer_bClosure {G : Type*} [Group G] [Finite G] {B : Subgroup G}
+    (L : Subgroup G) : B ≤ Subgroup.normalizer (bClosure B L : Set G) := by
+  intro g hg
+  apply Subgroup.mem_normalizer_fintype
+  intro x hx
+  have key : ∀ b ∈ B, ∀ y ∈ GLBConj b L, g * y * g⁻¹ ∈ bClosure B L := by
+    intro b hb y hy
+    have hb' : b * g⁻¹ ∈ B := B.mul_mem hb (B.inv_mem hg)
+    have : g * y * g⁻¹ ∈ GLBConj (b * g⁻¹) L := by
+      rw [mem_gLBConj] at hy ⊢
+      simpa [mul_assoc] using hy
+    exact le_iSup₂ (f := fun b (_ : b ∈ B) => GLBConj b L) (b * g⁻¹) hb' this
+  have hle : bClosure B L ≤ (bClosure B L).comap (MulAut.conj g).toMonoidHom :=
+    iSup₂_le fun b hb y hy => by
+      have := key b hb y hy
+      simpa using this
+  have := hle hx
+  simpa using this
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma210Ns

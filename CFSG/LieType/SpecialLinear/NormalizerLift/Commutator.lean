@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SpecialLinear.NormalizerLift.IndexBounds
 public import CFSG.ClassicalGroups.SpecialLinear.QuasisimpleCartanRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,7 +74,7 @@ theorem liftAut_apply_eq_of_commute (hker : π.ker ≤ LinearFlag.scalars n F) (
         (Φ : SpecialLinearGroup (Fin n) F →* SpecialLinearGroup (Fin n) F) u).trans
         (by rw [ha'])
   have hZodd : Odd (Nat.card (LinearFlag.scalars n F)) :=
-    (CFSG.ClassicalGroups.SpecialLinear.odd_card_sub_one_of_char_two (F := F)).of_dvd_nat
+    (odd_card_sub_one (F := F)).of_dvd_nat
       (LinearFlag.card_scalars_dvd (K := F) (n := n) (by omega))
   have hz_card : orderOf z ∣ Nat.card (LinearFlag.scalars n F) :=
     (LinearFlag.scalars n F).orderOf_dvd_natCard hz_scal

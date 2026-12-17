@@ -18,7 +18,7 @@ theorem isElemAbelian_gmsA_and_card
     (hS : SzR G L T R 1 y d) : IsElemAbelian 2 (gmsA L T) ∧ Nat.card (gmsA L T) = 8 := by
   obtain ⟨-, hVel, -, -, -⟩ := hS.facts.vFacts hS.sec3 hS.foundation
   obtain ⟨hA₁c, -, -⟩ := hS.facts.sylow hS.sec3
-  exact ⟨isElemAbelian_of_le hVel le_sup_left, by rw [hA₁c]; norm_num⟩
+  exact ⟨OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel le_sup_left, by rw [hA₁c]; norm_num⟩
 
 theorem map_normalizer_eq_top
     (hS : SzR G L T R 1 y d) (h34 : NoStronglyClosedAbelian G)
@@ -48,17 +48,17 @@ theorem map_normalizer_eq_top
     have hd : ρ ⟨d, hNA hS.mem_normalizer⟩ = hS.torus.aut := by
       refine MulEquiv.ext fun b => Subtype.ext ?_
       rw [hρ, normalizerMonoidHom_apply_apply_coe, IsTorus.aut, normalizerMonoidHom_apply_apply_coe]
-      exact hS.conj_eq b (mem_sup_left (mem_inf.mp b.2).1)
+      exact hS.conj_eq b (Subgroup.mem_sup_left (mem_inf.mp b.2).1)
     have ho : orderOf hS.torus.aut = 7 := by
       rw [hS.torus.orderOf_aut hS.facts hS.sec3]
       norm_num
     rw [← ho, ← hd]
     exact Subgroup.orderOf_dvd_natCard H (hmemH d hS.mem_normalizer)
   have h2 : 2 ∣ Nat.card H := by
-    obtain ⟨S, hS', hRS⟩ := AS76b.exists_isSylowOf_le (le_normalizer : R ≤ normalizer (R : Set G))
+    obtain ⟨S, hS', hRS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_normalizer : R ≤ normalizer (R : Set G))
       hS.isR.isPGroup
     have hne : R ≠ S := fun h => hNS (by subst h; exact hS')
-    obtain ⟨z, hzS, hzR⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hRS hne)
+    obtain ⟨z, hzS, hzR⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hRS hne)
     have hzN : z ∈ normalizer (R : Set G) := hS'.le hzS
     obtain ⟨k, hk⟩ := hS'.isPGroup ⟨z, hzS⟩
     have hzk : z ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk

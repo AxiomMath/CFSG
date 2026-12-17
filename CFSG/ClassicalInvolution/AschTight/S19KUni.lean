@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutMain
 public import CFSG.ClassicalInvolution.AschTight.S19KGen
 public import CFSG.ClassicalInvolution.AschTight.S19KUniStd
 public import CFSG.ClassicalInvolution.AschTight.S19KTrace
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
 
 public section
 
@@ -28,10 +29,6 @@ theorem trace_slMap2 {F₁ F₂ : Type} [Field F₁] [Field F₂] (e : F₁ ≃+
     Matrix (Fin 2) (Fin 2) F₂).trace = _
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.trace_fin_two, Matrix.trace_fin_two]
   simp
-
-theorem trace_mapMatrixU {K : Type} [Field K] (τ : K ≃+* K) (M : Matrix (Fin 3) (Fin 3) K) :
-    (τ.mapMatrix M).trace = τ M.trace := by
-  simp [RingEquiv.mapMatrix_apply, Matrix.trace]
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 
@@ -90,7 +87,7 @@ theorem uni_lift_data (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤
     simp only [MulEquiv.trans_apply, trace_slMap2] at h1
     have h2 := ρ.injective h1
     have h3 := hι₀ (liftRestrict α hαR r)
-    rw [coe_liftRestrict, hform, Matrix.trace_units_conj, trace_mapMatrixU, h2, ← hι₀] at h3
+    rw [coe_liftRestrict, hform, Matrix.trace_units_conj, trace_mapMatrix, h2, ← hι₀] at h3
     exact h3
   have hτ : ∀ c : K, unitaryInvolution K p f c = c → τ c = c := by
     intro c hc
@@ -113,7 +110,7 @@ theorem uni_lift_data (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤
       have h5 := hcl2.orderOf_eq_two
       rw [h4, orderOf_one] at h5
       exact absurd h5 (by norm_num)
-  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have h1 := hform z₀
   rw [hαz, coe_rootInvSU_three] at h1
   have hτz : τ.mapMatrix !![(-1 : K), 0, 0; 0, -1, 0; 0, 0, 1] =

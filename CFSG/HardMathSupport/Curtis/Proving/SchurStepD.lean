@@ -99,7 +99,7 @@ theorem rhoLin_comm_Q {M L Q : Subgroup G} [Fact (IsShort2 L)] (hML : IsTwoPrime
 theorem mul_inv_mem_blockZ_of_inv_mul {L : Subgroup G} (hL : IsShort2 L) {x u : G}
     (hx : x ∈ blockU L) (hu : u ∈ blockU L) (h : x⁻¹ * u ∈ blockZ L) :
     x * u⁻¹ ∈ blockZ L := by
-  have hc : x * u = u * x := blockU_comm hL hx hu
+  have hc : x * u = u * x := AppC.blockU_comm_blockU hL hx hu
   have e : x * u⁻¹ = (x⁻¹ * u)⁻¹ := by
     calc x * u⁻¹ = u⁻¹ * (u * x) * u⁻¹ := by group
       _ = u⁻¹ * (x * u) * u⁻¹ := by rw [hc]
@@ -115,7 +115,7 @@ theorem commutator_le_actsTrivSubgroup [Finite G] {M L Q : Subgroup G}
     ⁅Q, Q⁆ ≤ actsTrivSubgroup L := by
   have : Fact (IsShort2 L) := ⟨hL⟩
   have : Nontrivial (Additive (UZ L)) := by
-    obtain ⟨u, hu, hnot⟩ := _root_.IsConcreteLE.exists_of_lt hL.2.2.2.2.1
+    obtain ⟨u, hu, hnot⟩ := _root_.exists_mem_notMem_of_lt hL.2.2.2.2.1
     exact ⟨⟨piU L ⟨u, hu⟩, 0, fun h => hnot ((piU_eq_zero_iff ⟨u, hu⟩).1 h)⟩⟩
   have : Finite (Additive (UZ L)) := inferInstance
   rw [Subgroup.commutator_le]

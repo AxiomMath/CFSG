@@ -63,10 +63,6 @@ theorem bil_smul {g : GL Ix F} (hg : g ∈ sp4 F) (x y : Ix → F) :
     bil (g • x) (g • y) = bil x y :=
   bil_mulVec hg x y
 
-theorem spJ_mul_spJ : spJ F * spJ F = 1 := by
-  rw [spJ, fromBlocks_multiply]
-  simp [fromBlocks_one]
-
 @[expose] def spUnit (M : Matrix Ix Ix F) (hM : Mᵀ * spJ F * M = spJ F) : GL Ix F where
   val := M
   inv := spJ F * Mᵀ * spJ F

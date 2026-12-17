@@ -21,6 +21,7 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -74,7 +75,7 @@ theorem FTS_core_nonregular_element_with_tau_two_prime
   have hPE : (zpowers x : Subgroup G) ≤ E := hPy.trans hyEsub
   have hPcard : Nat.card ↥(zpowers x : Subgroup G) = p := by rw [Nat.card_zpowers, hxord]
   have hcentle : centralizer ({y} : Set G) ≤ centralizer ((zpowers x : Subgroup G) : Set G) := by
-    rw [← centralizer_coe_zpowers y]
+    rw [← centralizer_zpowers_om y]
     exact centralizer_le (SetLike.coe_subset_coe.2 hPy)
   have hCP : sigmaCore M ⊓ centralizer ((zpowers x : Subgroup G) : Set G) ≠ ⊥ := by
     intro h

@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfSylow
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -96,7 +97,7 @@ theorem ggTorusReflGenW_F4Plus_of_four
     GGTorusReflGenW p 3 (TableBF4.RecipeGroup K) (TableBF4.RecipeID K) := by
   have hp2 : p ≠ 2 := by omega
   have := TableBF4.finite_recipeGroup (K := K)
-  have he := ExcFramesHalf.orderOf_eq_two_of_dvd_add_one hp hp2 hpq
+  have he := orderOf_natCast_eq_two_of_dvd_add_one hp hp2 hpq
   have hT : SylowTorus (TableBF4.RecipeGroup K) p 4 :=
     (OrdPInnerExc.sylowTorus_F4_two K hp hp3 he).of_mulEquiv (TableBF4.recipeEquiv K).symm
   refine ggTorusReflGenW_of_selfCent_card hp (TableBF4.center_recipeGroup_eq_bot K)

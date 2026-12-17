@@ -6,23 +6,15 @@ public import CFSG.Quasithin.Background.A3FactsClassical
 import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 import CFSG.ClassicalInvolution.Q3.TL4MFMuZ2Ord
 public import CFSG.Quasithin.EmptyFaithful.T1515M11
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Assembly.LowTwoRank
-
-theorem card_statedProj_statedSL_three_mul_gcd (K : Type) [Field K] [Finite K] :
-    Nat.card (StatedProj (StatedSL 3 K)) * Nat.gcd 3 (Nat.card K - 1) =
-      Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) :=
-  CFSG.ClassicalInvolution.Q3.TL4.MFMuZ2.card_psl3_mul K
-
-theorem card_statedProj_statedSU_three_mul_gcd {K : Type} [Field K] {p f : ℕ} (hp : p.Prime)
-    (hf : 1 ≤ f) (hK : Nat.card K = (p ^ f) ^ 2) :
-    Nat.card (StatedProj (StatedSU 3 (p ^ f) K)) * Nat.gcd 3 (p ^ f + 1) =
-      (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) :=
-  CFSG.Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp hf hK
 
 theorem forall_of_forall_lt1515e {N B : ℕ} (hN : 0 < N) (hB : N < B ^ 3) {P : ℕ → Prop}
     (h : ∀ q < B, 2 ≤ q → q ^ 3 ∣ N → P q) : ∀ q, 2 ≤ q → q ^ 3 ∣ N → P q := by
@@ -82,7 +74,7 @@ theorem A318Exclusion.of_card_exc {X : Type} [Group X] [Finite X] {N q₀ : ℕ}
   cases s
   ·
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hY
-    have hc := card_statedProj_statedSU_three_mul_gcd hp hk hK
+    have hc := Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp hk hK
     rw [← Nat.card_congr e.toEquiv, hcard] at hc
     have hq2 : 2 ≤ p ^ k := (hp.two_le).trans (Nat.le_self_pow (by omega) p)
     have hcop : Nat.Coprime ((p ^ k) ^ 3) (Nat.gcd 3 (p ^ k + 1)) := by
@@ -95,7 +87,7 @@ theorem A318Exclusion.of_card_exc {X : Type} [Group X] [Finite X] {N q₀ : ℕ}
     exact hL.su _ hq2 hm (hcop.dvd_of_dvd_mul_right (hc ▸ Dvd.intro _ rfl)) hc
   ·
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hY
-    have hc := card_statedProj_statedSL_three_mul_gcd K
+    have hc := ClassicalInvolution.Q3.TL4.MFMuZ2.card_psl3_mul K
     rw [← Nat.card_congr e.toEquiv, hcard, hK] at hc
     have hq2 : 2 ≤ p ^ k := (hp.two_le).trans (Nat.le_self_pow (by omega) p)
     have hcop : Nat.Coprime ((p ^ k) ^ 3) (Nat.gcd 3 (p ^ k - 1)) := by
@@ -173,22 +165,17 @@ end Checks
 
 section Clauses
 
-theorem card_alt_fin1515e (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
 theorem a318Exclusion_alt7 : A318Exclusion (alternatingGroup (Fin 7)) :=
   A318Exclusion.of_card (N := 2520)
     (alternatingGroup.isSimpleGroup (by simp))
     (CFSG.Quasithin.A3Facts.two_le_pRank_alternating (by norm_num))
-    (by rw [card_alt_fin1515e 7 (by norm_num)]; decide) l3Free_2520
+    (by rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)]; decide) l3Free_2520
 
 theorem a318Exclusion_alt6 : A318Exclusion (alternatingGroup (Fin 6)) :=
   A318Exclusion.of_card (N := 360)
     (alternatingGroup.isSimpleGroup (by simp))
     (CFSG.Quasithin.A3Facts.two_le_pRank_alternating (by norm_num))
-    (by rw [card_alt_fin1515e 6 (by norm_num)]; decide) l3Free_360
+    (by rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]; decide) l3Free_360
 
 theorem two_le_pRank_of_isPSL1515e {n p e : ℕ} (hn : 4 ≤ n) {X : Type} [Group X] [Finite X]
     (h : IsPSL n p e X) : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by

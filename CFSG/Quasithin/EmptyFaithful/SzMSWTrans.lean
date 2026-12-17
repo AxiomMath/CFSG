@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S45Z
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem caseW_of_baseA (h : PUHyp M T L) {W : Subgroup (puAmalgam h.le).Universa
       Subgroup.centralizer (frattiniIn ⁅Qv (puAmalgam h.le) (baseA _),
         Ltil h.le L (baseA _)⁆ : Set _))) :
     MS93Case13W (Vq M L) L := by
-  have hOM : pCoreOf 2 M ≤ M := pCoreOf_le' M
+  have hOM : pCoreOf 2 M ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   have hVM : Vq M L ≤ M := Vq_le h.L_le
   have hQ : Qv (puAmalgam h.le) (baseA _) = imM h.le (pCoreOf 2 M) :=
     puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le
@@ -67,14 +68,14 @@ theorem caseW_of_baseA (h : PUHyp M T L) {W : Subgroup (puAmalgam h.le).Universa
   · rw [← imM_le_imM_iff h.le hW'M, hiW, eC]
     exact h₂
   · rw [Subgroup.le_normalizer_iff_commutator_le_left,
-      ← imM_le_imM_iff h.le (commutator_le_of_le hW'M h.L_le),
+      ← imM_le_imM_iff h.le (commutator_le_M hW'M h.L_le),
       imM_commutator h.le hW'M h.L_le, hiW, ← hLt]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp h₃
   · intro x hx y hy
     have hxW : (puAmalgam h.le).ofA ⟨x, hW'M hx⟩ ∈ imM h.le (S46.imMPull h.le W) :=
-      (S46.ofA_mem_imM h.le ⟨x, hW'M hx⟩).mpr hx
+      (S512N.ofA_mem_imM_iff h.le ⟨x, hW'M hx⟩).mpr hx
     have hyW : (puAmalgam h.le).ofA ⟨y, hW'M hy⟩ ∈ imM h.le (S46.imMPull h.le W) :=
-      (S46.ofA_mem_imM h.le ⟨y, hW'M hy⟩).mpr hy
+      (S512N.ofA_mem_imM_iff h.le ⟨y, hW'M hy⟩).mpr hy
     rw [hiW] at hxW hyW
     have := h₄ _ hxW _ hyW
     rw [← map_mul, ← map_mul] at this

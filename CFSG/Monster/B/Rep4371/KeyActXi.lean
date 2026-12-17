@@ -166,12 +166,12 @@ theorem keyAct_xi_sound (κ : Model.Key) (hκ : KeyValid κ) :
       rfl
     rw [theta_keyVec_W, xiSignPair_spin, xiSignPair_mat, wvec_vecMul_gXi, Evec_vecMul_xiSign, hk,
       interp_append, interp_range_map, interp_range_map, ← neg_one_smul ℚ wvec, tensor_smul_right,
-      inW_smul, tensor_add_left, tensor_sum_left, tensor_sum_left]
+      Griess.inW_smul', tensor_add_left, tensor_sum_left, tensor_sum_left]
     have hW : ∀ (s : Fin 64 → ℚ) (F : Fin 64 → SpinIdx → ℚ),
         inW (∑ n, tensor (s n • F n) wvec) = ∑ n, s n • inW (tensor (F n) wvec) := by
       intro s F
       rw [inW_sum]
-      exact Finset.sum_congr rfl fun n _ => by rw [tensor_smul_left, inW_smul]
+      exact Finset.sum_congr rfl fun n _ => by rw [tensor_smul_left, Griess.inW_smul']
     have hadd : ∀ x y : SpaceW, inW (x + y) = inW x + inW y := fun x y => by
       simp [inW, Prod.mk_add_mk]
     rw [hadd, hW, hW, smul_add, Finset.smul_sum, Finset.smul_sum]

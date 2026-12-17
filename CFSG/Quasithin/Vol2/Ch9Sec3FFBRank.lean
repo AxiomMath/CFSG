@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Carrier.G2EvenRank
 public import CFSG.Quasithin.Vol2.Ch9Sec3FFBBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,69 +17,6 @@ open CFSG.RankThree.PartTwo.Census.Carrier (ThreeRankLeOne)
 section SL2
 
 variable {K : Type*} [Field K]
-
-theorem sq_add_self_add_one_eq_zero_of_pow_three {g : Matrix.SpecialLinearGroup (Fin 2) K}
-    (hg : g ^ 3 = 1) (hg1 : g ≠ 1) :
-    (g : Matrix (Fin 2) (Fin 2) K) ^ 2 + (g : Matrix (Fin 2) (Fin 2) K) + 1 = 0 := by
-  obtain ⟨M, hM⟩ : ∃ M : Matrix (Fin 2) (Fin 2) K, M = g := ⟨_, rfl⟩
-  rw [← hM]
-  obtain ⟨t, ht⟩ : ∃ t : K, t = M 0 0 + M 1 1 := ⟨_, rfl⟩
-  have hdet : M 0 0 * M 1 1 - M 0 1 * M 1 0 = 1 := by
-    rw [← Matrix.det_fin_two, hM]
-    exact g.2
-  have hCH : M * M = t • M - 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two, ht] <;>
-      first | linear_combination (-1 : K) * hdet | ring
-  have hM3 : M ^ 3 = 1 := by
-    rw [hM, ← Matrix.SpecialLinearGroup.coe_pow, hg, Matrix.SpecialLinearGroup.coe_one]
-  have h3 : M ^ 3 = (t * t - 1) • M - t • (1 : Matrix (Fin 2) (Fin 2) K) := by
-    rw [pow_succ', pow_two, hCH, mul_sub, mul_one, Matrix.mul_smul, hCH, smul_sub, smul_smul,
-      sub_smul, one_smul]
-    abel
-  have hlin : (t * t - 1) • M - t • (1 : Matrix (Fin 2) (Fin 2) K) = 1 := h3.symm.trans hM3
-  by_cases ht1 : t = -1
-  · rw [pow_two, hCH, ht1, neg_one_smul]
-    abel
-  exfalso
-  have ht1' : t + 1 ≠ 0 := fun h => ht1 (eq_neg_of_add_eq_zero_left h)
-  have htt : t * t - 1 ≠ 0 := by
-    intro h
-    rw [h, zero_smul, zero_sub] at hlin
-    have h00 := congrFun (congrFun hlin 0) 0
-    simp at h00
-    exact ht1 (by linear_combination -h00)
-  have hfac : t * t - 1 = (t - 1) * (t + 1) := by ring
-  have htm : t - 1 ≠ 0 := fun h => htt (by rw [hfac, h, zero_mul])
-  have hscal : M = (t - 1)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) K) := by
-    have h1 : (t * t - 1) • M = (t + 1) • (1 : Matrix (Fin 2) (Fin 2) K) := by
-      rw [add_smul, one_smul, add_comm]
-      exact eq_add_of_sub_eq hlin
-    calc M = ((t * t - 1)⁻¹ * (t * t - 1)) • M := by rw [inv_mul_cancel₀ htt, one_smul]
-      _ = (t * t - 1)⁻¹ • ((t + 1) • (1 : Matrix (Fin 2) (Fin 2) K)) := by rw [← smul_smul, h1]
-      _ = (t - 1)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) K) := by
-        rw [smul_smul, hfac, mul_inv, mul_assoc, inv_mul_cancel₀ ht1', mul_one]
-  obtain ⟨c, hc⟩ : ∃ c : K, c = (t - 1)⁻¹ := ⟨_, rfl⟩
-  rw [← hc] at hscal
-  have hc2 : c * c = 1 := by
-    have h := hdet
-    rw [hscal] at h
-    simpa using h
-  have hc3 : c ^ 3 = 1 := by
-    have h := hM3
-    rw [hscal, smul_pow, one_pow] at h
-    have h00 := congrFun (congrFun h 0) 0
-    simpa using h00
-  have hc1 : c = 1 := by
-    have e : c ^ 3 = c * (c * c) := by ring
-    rw [hc2, mul_one] at e
-    rw [← e, hc3]
-  apply hg1
-  ext i j
-  have h := congrFun (congrFun hscal i) j
-  rw [hc1, one_smul, hM] at h
-  simpa using h
 
 theorem threeRankLeOne_SL2_of_three_ne_zero (h3 : (3 : K) ≠ 0) :
     ThreeRankLeOne (Matrix.SpecialLinearGroup (Fin 2) K) := by
@@ -133,14 +74,6 @@ end SL2
 section Hom
 
 variable {X : Type} [Group X]
-
-theorem eq_one_of_pow_three_of_coprime {N : Subgroup X} [Finite N]
-    (hN : Nat.Coprime 3 (Nat.card N)) {x : X} (hx : x ∈ N) (h3 : x ^ 3 = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hx⟩ : N) ∣ 3 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using h3))
-  have h2 : orderOf (⟨x, hx⟩ : N) ∣ Nat.card N := orderOf_dvd_natCard _
-  have h := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hN) h2
-  exact congrArg Subtype.val (orderOf_eq_one_iff.mp h)
 
 theorem threeRankLeOne_of_hom {K : Type*} [Field K] (h3 : (3 : K) ≠ 0)
     (ψ : X →* Matrix.SpecialLinearGroup (Fin 2) K)
@@ -224,7 +157,7 @@ theorem isQuasisimple_o2q (h36 : A36ForSQTK) {Y KY : Subgroup G} (hSQ : SQTKGrou
   have h2 : ∀ x : ↥Y, π x = 1 → (x : G) ^ 3 = 1 → (x : G) = 1 := by
     intro x hx hx3
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
-    have h := CFSG.RankThree.PartTwo.Census.Carrier.eq_one_of_mem_of_pow_three
+    have h := RankThree.S4Free.eq_one_of_pow_three
       CFSG.pCore_isPGroup hx (Subtype.ext (by simpa using hx3))
     exact congrArg Subtype.val h
   set a' : ↥(modO2Image Y KY) := ⟨π ⟨a, hKYY haK⟩, ⟨a, hKYY haK⟩,

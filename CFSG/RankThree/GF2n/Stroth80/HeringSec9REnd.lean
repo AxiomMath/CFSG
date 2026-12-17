@@ -38,13 +38,6 @@ section Aux
     simpa using this
 
 omit [Finite G] in
-theorem conj_normalizer (g : G) (Y : Subgroup G) :
-    conjSubgroup g (Subgroup.normalizer (Y : Set G)) =
-      Subgroup.normalizer (conjSubgroup g Y : Set G) :=
-  Subgroup.map_normalizer_eq_of_bijective (f := (MulAut.conj g).toMonoidHom) Y
-    (MulAut.conj g).bijective
-
-omit [Finite G] in
 theorem mem_of_comm_mem_Q {Y Q : Subgroup G} {q : ℕ} (h4 : 4 ≤ q) (hq2 : ∃ s : ℕ, q = 2 ^ s)
     (h : QuotSat Y Q (IsSLModel 2 q)) {c : G} (hcY : c ∈ Y) (hc : ∀ y ∈ Y, ⁅c, y⁆ ∈ Q) :
     c ∈ Q := by
@@ -213,7 +206,7 @@ theorem CN_le_Y (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     rw [← hgL']
     have h1 : conjSubgroup g L ≤ conjSubgroup g (Subgroup.normalizer (Y : Set G)) :=
       Subgroup.map_mono hLY
-    rw [conj_normalizer, hgY] at h1
+    rw [Tim77.conjSubgroup_map_normalizer, hgY] at h1
     exact h1
   have hM₀Y₁ : M₀ ≤ Subgroup.normalizer (Y₁ : Set G) := fun g hg =>
     normalizer_centMod (hM₀M hg) (hM₀Y hg)
@@ -228,7 +221,7 @@ theorem CN_le_Y (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     rw [← hgL']
     have hLeq : L = (L ⊓ X) ⊔ (L ⊓ Y) := h4.2.2
     conv_lhs => rw [hLeq]
-    rw [conjSubgroup_sup']
+    rw [Tim77.conjSubgroup_sup_t77]
     refine sup_le_sup ?_ ?_
     · intro z hz
       have he : g⁻¹ * z * g ∈ X := (Subgroup.mem_inf.mp (mem_conjSubgroup.mp hz)).2
@@ -253,14 +246,14 @@ theorem CN_le_Y (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     conj_CN_eq hc hyM hcY₁.1 (hcY₁.2 y hyY)
   let P : Subgroup G := ((N ⊔ Y) ⊓ Y₁) ⊓ M₀
   have hQP : Q ≤ P := fun q hq =>
-    ⟨⟨(le_sup_right : Y ≤ N ⊔ Y) (hQY hq), hQY₁ hq⟩, le_Lgen_self M L (hQL hq)⟩
+    ⟨⟨(le_sup_right : Y ≤ N ⊔ Y) (hQY hq), hQY₁ hq⟩, Smith81.le_Lgen_aux M L (hQL hq)⟩
   have hPY : P ⊓ Y = Q := le_antisymm (fun x hx => hY₁Y ⟨hx.1.1.2, hx.2⟩) (le_inf hQP hQY)
   have hPY₁ : P ≤ Y₁ := fun x hx => hx.1.2
   have hPNY : P ≤ N ⊔ Y := fun x hx => hx.1.1
   have hPnorm : P ≤ Subgroup.normalizer (Y : Set G) := hPY₁.trans hY₁N
   have hP2 : IsPGroup 2 ↥P := by
-    have h1 : Y.relIndex (P ⊔ Y) = Y.relIndex P := relIndex_sup_right_of_le_normalizer hPnorm
-    have h2 : Y.relIndex (N ⊔ Y) = Y.relIndex N := relIndex_sup_right_of_le_normalizer hNnY
+    have h1 : Y.relIndex (P ⊔ Y) = Y.relIndex P := Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' hPnorm
+    have h2 : Y.relIndex (N ⊔ Y) = Y.relIndex N := Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' hNnY
     have h3 : Y.relIndex (P ⊔ Y) ∣ Y.relIndex (N ⊔ Y) :=
       Dvd.intro _ (Subgroup.relIndex_mul_relIndex Y (P ⊔ Y) (N ⊔ Y) le_sup_right
         (sup_le hPNY le_sup_right))
@@ -292,7 +285,7 @@ theorem CN_le_Y (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     have hcM₀ : c ∈ M₀ := hc'.2
     have hcNY : c ∈ Subgroup.normalizer (Y : Set G) := hY₁N hcY₁
     have hconj : conjSubgroup c (N ⊔ Y) = N ⊔ Y := by
-      rw [conjSubgroup_sup', hY₁N' c hcY₁, conjSubgroup_eq_self_iff.mpr hcNY]
+      rw [Tim77.conjSubgroup_sup_t77, hY₁N' c hcY₁, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hcNY]
     refine ⟨⟨?_, Y₁.mul_mem (Y₁.mul_mem hcY₁ hx.1.2) (Y₁.inv_mem hcY₁)⟩,
       M₀.mul_mem (M₀.mul_mem hcM₀ hx.2) (M₀.inv_mem hcM₀)⟩
     rw [← hconj]

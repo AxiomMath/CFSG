@@ -2,19 +2,17 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
 namespace CFSG.Quasithin.SzN28P
 
 open Equiv
-
-theorem card_le_pow_of_isPGroup {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ} [Fact p.Prime]
-    {X : Subgroup Γ} (hX : IsPGroup p X) :
-    Nat.card X ≤ p ^ (Nat.card Γ).factorization p := by
-  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
-  have h1 : Nat.card X ≤ Nat.card Q := Subgroup.card_le_of_le hQ
-  rwa [Sylow.card_eq_multiplicity] at h1
 
 theorem card_lt_pow_of_abelian_of_nonabelian {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ}
     [Fact p.Prime] {P X : Subgroup Γ} (hP : IsPGroup p P) (hPn : ¬ IsMulCommutative ↥P)
@@ -46,24 +44,12 @@ theorem card_lt_pow_of_abelian_of_nonabelian {Γ : Type*} [Group Γ] [Finite Γ]
     _ = g * (t * s) * g⁻¹ := by rw [hst]
     _ = g * t * g⁻¹ * (g * s * g⁻¹) := by group
 
-theorem isPGroup_two_of_sq_eq_one {Γ : Type*} [Group Γ] {X : Subgroup Γ}
-    (hX : ∀ x ∈ X, x * x = 1) : IsPGroup 2 X := by
-  intro x
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  have := hX x x.2
-  simpa [pow_two] using this
-
-theorem isMulCommutative_of_comm {Γ : Type*} [Group Γ] {X : Subgroup Γ}
-    (h : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) : IsMulCommutative ↥X :=
-  ⟨⟨fun a b => Subtype.ext (h a a.2 b b.2)⟩⟩
-
 theorem card_le_of_elemAbelian {Γ : Type*} [Group Γ] [Finite Γ] {P X : Subgroup Γ}
     (hP : IsPGroup 2 P) (hPn : ¬ IsMulCommutative ↥P) (hX2 : ∀ x ∈ X, x * x = 1)
     (hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) {m : ℕ}
     (hm : (Nat.card Γ).factorization 2 = m + 1) : Nat.card X ≤ 2 ^ m := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hXp := isPGroup_two_of_sq_eq_one hX2
+  have hXp := isPGroup_of_mul_self hX2
   have hlt := card_lt_pow_of_abelian_of_nonabelian hP hPn hXp (isMulCommutative_of_comm hXc)
   rw [hm] at hlt
   obtain ⟨n, hn⟩ := hXp.exists_card_eq
@@ -178,15 +164,6 @@ theorem map_nonabelian {Q Γ : Type*} [Group Q] [Group Γ] (f : Q →* Γ)
   apply hf
   simpa using h3
 
-theorem factorization_two_720 : Nat.factorization 720 2 = 4 := by
-  decide +kernel
-
-theorem factorization_two_360 : Nat.factorization 360 2 = 3 := by
-  decide +kernel
-
-theorem factorization_two_2160 : Nat.factorization 2160 2 = 4 := by
-  decide +kernel
-
 theorem card_le_eight_of_S3S5 {Γ : Type*} [Group Γ] [Finite Γ]
     (e : Γ ≃* Perm (Fin 3) × Perm (Fin 5)) {X : Subgroup Γ} (hX2 : ∀ x ∈ X, x * x = 1)
     (hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) : Nat.card X ≤ 8 := by
@@ -194,7 +171,7 @@ theorem card_le_eight_of_S3S5 {Γ : Type*} [Group Γ] [Finite Γ]
     rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_perm, Nat.card_perm]
     simp [Nat.factorial]
   have hm : (Nat.card Γ).factorization 2 = 3 + 1 := by
-    rw [hcard, factorization_two_720]
+    rw [hcard, factorization_720]
   let f : Perm (Fin 5) →* Γ := e.symm.toMonoidHom.comp (MonoidHom.inr _ _)
   have hf : Function.Injective f := e.symm.injective.comp (fun a b hab => by
     simpa [MonoidHom.inr] using congrArg Prod.snd hab)
@@ -212,8 +189,8 @@ theorem card_le_eight_of_S3A5 {Γ : Type*} [Group Γ] [Finite Γ]
   have hcard : Nat.card Γ = 360 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_perm, hA5]
     simp [Nat.factorial]
-  have := card_le_pow_of_isPGroup (isPGroup_two_of_sq_eq_one hX2)
-  rw [hcard, factorization_two_360] at this
+  have := RankThree.PartTwo.Sec4.Item434AltPerm.card_le_of_isPGroup (isPGroup_of_mul_self hX2)
+  rw [hcard, factorization_360] at this
   simpa using this
 
 theorem card_le_eight_of_A6 {Γ : Type*} [Group Γ] [Finite Γ] (hcard : Nat.card Γ = 2160)
@@ -221,7 +198,7 @@ theorem card_le_eight_of_A6 {Γ : Type*} [Group Γ] [Finite Γ] (hcard : Nat.car
     (hX2 : ∀ x ∈ X, x * x = 1) (hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) :
     Nat.card X ≤ 8 := by
   have hm : (Nat.card Γ).factorization 2 = 3 + 1 := by
-    rw [hcard, factorization_two_2160]
+    rw [hcard, factorization_2160K]
   let f : ↥(alternatingGroup (Fin 6)) →* Γ := N.subtype.comp e.symm.toMonoidHom
   have hf : Function.Injective f := N.subtype_injective.comp e.symm.injective
   obtain ⟨hP, hPn⟩ := map_nonabelian f hf d8Alt6_isPGroup d8Alt6_nonabelian

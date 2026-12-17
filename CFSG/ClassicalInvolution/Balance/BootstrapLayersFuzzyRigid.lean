@@ -2,6 +2,8 @@ module
 
 import CFSG.ClassicalInvolution.Balance.CentralizedDeltaBasic
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,7 +81,7 @@ theorem centralizes_of_isComponent_of_commutator_mem [Finite Y] {Q : Subgroup Y}
   set Q' : Subgroup Y := Q.map (MulAut.conj s).toMonoidHom with hQ'
   let ε : ↥Q ≃* ↥Q' :=
     Subgroup.equivMapOfInjective Q (MulAut.conj s).toMonoidHom (MulAut.conj s).injective
-  have hQ'q : CFSG.Open.IsQuasisimple ↥Q' := Components.quasisimple_of_equiv ε.symm hQq
+  have hQ'q : CFSG.Open.IsQuasisimple ↥Q' := Open.IsQuasisimple.of_mulEquiv ε.symm hQq
   have hQ'sub : IsSubnormal Q' ⊤ := by
     have h1 := isSubnormal_map_conj hQ.2.1 s
     rwa [Subgroup.map_top_of_surjective _ (MulAut.conj s).surjective] at h1
@@ -150,7 +152,7 @@ omit [Finite G] in
 theorem isSectionMember_self_of_isClassicalMember {J : Subgroup G} {v : G}
     (h : IsClassicalMember p f J v) :
     IsSectionMember p f (Subgroup.centralizer ({v} : Set G)) J v where
-  le := isSubnormal_le h.subnormal
+  le := IsSubnormal.le h.subnormal
   orderOf_eq_two := h.orderOf_eq_two
   mem := h.mem
   perfect := h.perfect
@@ -162,16 +164,16 @@ theorem isComponentOf_modOdd {J : Subgroup G} {v : G} (hJ : IsClassicalMember p 
   have hmem : IsInvolutionMember (modOdd v J) :=
     isInvolutionMember_modOdd_of_isSectionMember (isSectionMember_self_of_isClassicalMember hJ) hq
   have hsub : IsSubnormal (modOdd v J) ⊤ := by
-    have h := isSubnormal_subgroupOf hJ.subnormal (Subgroup.centralizer ({v} : Set G))
+    have h := LBalance.subnormal_subgroupOf hJ.subnormal (Subgroup.centralizer ({v} : Set G))
     rw [Subgroup.subgroupOf_self] at h
     have hsurj : Function.Surjective (oddQuotMk v) := QuotientGroup.mk'_surjective _
-    have h2 := Components.chain_map (oddQuotMk v) h
+    have h2 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (oddQuotMk v) h
     rw [Subgroup.map_top_of_surjective _ hsurj] at h2
     exact h2
   have hO : componentClassificationOddCore ↥(modOdd v J) = ⊥ := by
     have hK : (oddCoreIn (modOdd v J)).IsSubnormal := by
       have h1 : IsSubnormal (oddCoreIn (modOdd v J)) ⊤ :=
-        isSubnormal_trans (isSubnormal_oddCoreIn _) hsub
+        IsSubnormal.trans (isSubnormal_oddCoreIn _) hsub
       exact (AssemblyBPredicates.isSubnormal_top_iff_mathlib _).mp
         ((AssemblyBPredicates.isSubnormal_iff_open _ _).mpr h1)
     have h2 := CFSG.Walter.eq_bot_of_isSubnormal_of_odd (pPrimeCore_oddQuot_eq_bot v) hK
@@ -180,7 +182,7 @@ theorem isComponentOf_modOdd {J : Subgroup G} {v : G} (hJ : IsClassicalMember p 
   have hqs : CFSG.Open.IsQuasisimple ↥(modOdd v J) := by
     have e : (↥(modOdd v J) ⧸ componentClassificationOddCore ↥(modOdd v J)) ≃* ↥(modOdd v J) :=
       (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
-    exact Components.quasisimple_of_equiv e.symm hmem.quasisimple
+    exact Open.IsQuasisimple.of_mulEquiv e.symm hmem.quasisimple
   exact ⟨le_top, hsub, hqs⟩
 
 theorem centralizes_modOdd_of_commutator_mem {J I W : Subgroup G} {v s : G}
@@ -190,7 +192,7 @@ theorem centralizes_modOdd_of_commutator_mem {J I W : Subgroup G} {v s : G}
     (hIW : I ≤ Subgroup.normalizer (W : Set G)) (hIJ : I ≤ J) (hs : ∀ i ∈ I, ⁅s, i⁆ ∈ W) :
     ∀ y ∈ modOdd v J, oddQuotMk v ⟨s, hsC⟩ * y = y * oddQuotMk v ⟨s, hsC⟩ := by
   set C : Subgroup G := Subgroup.centralizer ({v} : Set G) with hC
-  have hJC : J ≤ C := isSubnormal_le hJ.subnormal
+  have hJC : J ≤ C := IsSubnormal.le hJ.subnormal
   have hIC : I ≤ C := hIJ.trans hJC
   have hOJ : oddCoreIn J ≤ oddCoreIn C := oddCoreIn_le_of_isSubnormal hJ.subnormal
   have hQI : ∀ q ∈ modOdd v J, ∃ i ∈ I, ∃ hiC : i ∈ C, q = oddQuotMk v ⟨i, hiC⟩ := by
@@ -250,7 +252,7 @@ theorem mem_trivialOnQuot_of_centralizes_modOdd {J : Subgroup G} {v s : G}
   rw [involutionOddCore_eq_oddCoreIn] at hcan
   set C : Subgroup G := Subgroup.centralizer ({v} : Set G) with hC
   set N : Subgroup G := oddCoreIn C with hN
-  have hJC : J ≤ C := isSubnormal_le hJ.subnormal
+  have hJC : J ≤ C := IsSubnormal.le hJ.subnormal
   have hJN : J ≤ Subgroup.normalizer (N : Set G) := hJC.trans (normalizer_oddCoreIn C)
   have hcomm : ∀ j ∈ J, ⁅s, j⁆ ∈ N := fun j hj =>
     (mk_comm_eq_iff (Y := C) hsC (hJC hj)).mp (hcent _ ⟨⟨j, hJC hj⟩, hj, rfl⟩)
@@ -285,7 +287,7 @@ theorem mem_trivialOnQuot_of_centralizes_modOdd {J : Subgroup G} {v s : G}
     refine le_oddCoreIn_of_normalizes inf_le_left ?_
       ((odd_card_oddCoreIn C).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right))
     intro y hy
-    exact mem_normalizer_inf (Subgroup.le_normalizer hy) (hJN hy)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy) (hJN hy)
   refine ⟨hnormJ, fun x hx => hS ⟨?_, hcomm x hx⟩⟩
   have : ⁅s, x⁆ = (s * x * s⁻¹) * x⁻¹ := rfl
   rw [this]
@@ -368,10 +370,10 @@ theorem commute_of_mem_trivialOnQuot {J : Subgroup G} {x y : G} (hxJ : x ∈ tri
 theorem axisResidual_single {J : Subgroup G} {z a : G} (hJ : IsClassicalMember p f J z)
     (ha2 : a * a = 1) (haJ : a ∈ trivialOnQuot J) :
     AxisResidual J (Subgroup.zpowers a) (triangleResidual J a) z := by
-  have c := isCentralInvolution_of_isClassicalMember hJ
+  have c := IsClassicalMember.isCentralInvolution hJ
   have h := axisResidual_perfectResidual hJ.perfect hJ.mem c.sq (fun x hx => (c.central x hx).symm)
-    hJ.subnormal (isPGroup_zpowers_of_mul_self_eq_one ha2) (Subgroup.zpowers_le.mpr haJ)
-  simpa only [triangleResidual, centralizer_zpowers_eq_singleton'] using h
+    hJ.subnormal (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ha2) (Subgroup.zpowers_le.mpr haJ)
+  simpa only [triangleResidual, centralizer_zpowers'] using h
 
 theorem oddCoreIn_le_trivialOnQuot {K X : Subgroup G} (hKX : IsSubnormal K X)
     (hK : Group.IsPerfect ↥K) : oddCoreIn X ≤ trivialOnQuot K := by
@@ -427,9 +429,9 @@ theorem exists_axisTriangle_of_residuals_commute {M J N : Subgroup G} {a t u : G
     (hJN : ∀ i ∈ triangleResidual J a, ∀ j ∈ triangleResidual N a,
       ⁅i, j⁆ ∈ involutionOddCore a) :
     ∃ x ∈ involutionOddCore a, AxisTriangle p f M J (conjSub x N) a t (x * u * x⁻¹) := by
-  have cM := isCentralInvolution_of_isClassicalMember hM
-  have cJ := isCentralInvolution_of_isClassicalMember hJ
-  have cN := isCentralInvolution_of_isClassicalMember hN
+  have cM := IsClassicalMember.isCentralInvolution hM
+  have cJ := IsClassicalMember.isCentralInvolution hJ
+  have cN := IsClassicalMember.isCentralInvolution hN
   have ha2 := cM.sq
   have ht2 := cJ.sq
   have hu2 := cN.sq
@@ -439,7 +441,7 @@ theorem exists_axisTriangle_of_residuals_commute {M J N : Subgroup G} {a t u : G
   have hIC : ∀ {K I : Subgroup G} {z : G}, AxisResidual K (Subgroup.zpowers a) I z → I ≤ C := by
     intro K I z r y hy
     have := (r.le_inf hy).2
-    rwa [centralizer_zpowers_eq_singleton'] at this
+    rwa [centralizer_zpowers'] at this
   have hIJC : triangleResidual J a ≤ C := hIC rJ
   have hINC : triangleResidual N a ≤ C := hIC rN
   have htC : t ∈ C := hIJC rJ.mem
@@ -473,14 +475,14 @@ theorem exists_axisTriangle_of_residuals_commute {M J N : Subgroup G} {a t u : G
   have hu'J : x * u * x⁻¹ ∈ trivialOnQuot J := by
     have hu'Ct : x * u * x⁻¹ ∈ Subgroup.centralizer ({t} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hxc.symm
-    have hJCt : J ≤ Subgroup.centralizer ({t} : Set G) := isSubnormal_le hJ.subnormal
+    have hJCt : J ≤ Subgroup.centralizer ({t} : Set G) := IsSubnormal.le hJ.subnormal
     refine mem_trivialOnQuot_of_centralizes_modOdd hJ hJcan hu'Ct ?_
     refine centralizes_modOdd_of_commutator_mem hJ hq (I := triangleResidual J a)
       (W := involutionOddCore a ⊓ Subgroup.centralizer ({t} : Set G)) rJ.cover hu'Ct
       ((odd_card_oddCoreIn C).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)) ?_
       (rJ.le_inf.trans inf_le_left) fun i hi => ?_
     · intro i hi
-      exact mem_normalizer_inf (normalizer_oddCoreIn _ (hIJC hi))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (normalizer_oddCoreIn _ (hIJC hi))
         (Subgroup.le_normalizer (hJCt (rJ.le_inf hi).1))
     · refine Subgroup.mem_inf.mpr ⟨hcomm1 i hi, ?_⟩
       have hi' : i ∈ Subgroup.centralizer ({t} : Set G) := hJCt (rJ.le_inf hi).1
@@ -489,7 +491,7 @@ theorem exists_axisTriangle_of_residuals_commute {M J N : Subgroup G} {a t u : G
     have htCu : t ∈ Subgroup.centralizer ({x * u * x⁻¹} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hxc
     have hN'Cu : conjSub x N ≤ Subgroup.centralizer ({x * u * x⁻¹} : Set G) :=
-      isSubnormal_le hN'.subnormal
+      IsSubnormal.le hN'.subnormal
     have rN' := axisResidual_single hN' ha2 haN'
     have hI'C : triangleResidual (conjSub x N) a ≤ C := hIC rN'
     refine mem_trivialOnQuot_of_centralizes_modOdd hN' hN'can htCu ?_
@@ -498,7 +500,7 @@ theorem exists_axisTriangle_of_residuals_commute {M J N : Subgroup G} {a t u : G
       ((odd_card_oddCoreIn C).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)) ?_
       (rN'.le_inf.trans inf_le_left) fun i hi => ?_
     · intro i hi
-      exact mem_normalizer_inf (normalizer_oddCoreIn _ (hI'C hi))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (normalizer_oddCoreIn _ (hI'C hi))
         (Subgroup.le_normalizer (hN'Cu (rN'.le_inf hi).1))
     · refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · rw [triangleResidual_conjSub N hxC] at hi

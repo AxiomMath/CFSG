@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3PumpFinal
 public import CFSG.GH74.Generic.BProg.B3.S3HLOMain
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem hLO_proved
   obtain ⟨q, hqodd, -, -, hqdvd⟩ := S3HLOCard.sl2Quot_card_data (S3HLOMain.hasSL2Quot_bar h)
   have heven : 2 ∣ Nat.card ↥(barSub y (Ly K y)) :=
     (Dvd.dvd.mul_left (even_iff_two_dvd.1 (Nat.Odd.sub_odd hqodd.pow odd_one)) q).trans hqdvd
-  have hOb : pPrimeCore 2 ↥(barSub y (Ly K y)) = ⊥ := S3SL2AltTr.pPrimeCore_eq_bot hHb.1 hZ2 heven
+  have hOb : pPrimeCore 2 ↥(barSub y (Ly K y)) = ⊥ := ComponentClassification.GrSLit.L34R.pPrimeCore_eq_bot hHb.1 hZ2 heven
   have hL : IsPCompIn 2 (K ⊓ centralizer ({y} : Set G)) (Ly K y) := (Setup30.layer h).1
   have hLC : Ly K y ≤ centralizer ({y} : Set G) := hL.1.trans inf_le_right
   let φ : ↥(Ly K y) →* CentralizerBar y := (proj y).comp (Subgroup.inclusion hLC)

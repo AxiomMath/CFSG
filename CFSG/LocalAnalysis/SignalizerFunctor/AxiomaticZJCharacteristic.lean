@@ -21,7 +21,7 @@ theorem embedded_order_thompson_center_map_of_injective
     (embeddedOrderThompsonCenter parent).map homomorphism =
       embeddedOrderThompsonCenter (parent.map homomorphism) := by
   unfold embeddedOrderThompsonCenter
-  rw [order_thompson_center_eq_maxCardZJ, order_thompson_center_eq_maxCardZJ]
+  rw [orderThompsonCenter_eq_canonical, orderThompsonCenter_eq_canonical]
   exact CFSG.map_maxCardZJ_map_subtype_of_injective homomorphism parent
     (injective.comp parent.subtype_injective)
 

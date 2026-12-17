@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3State
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitTwoGroupShapes
 public import CFSG.StronglyEmbedded.TheoremSE.BenderLowRank
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -80,14 +81,6 @@ theorem shape_of_index_two {S R : Subgroup X} (hS : IsPGroup 2 S) (hRS : R ≤ S
     · exact Or.inl h
     · exact Or.inr (Or.inr h)
 
-omit [Finite X] in
-theorem conj_eq_inv_of_mem_zpowers {c u d : X} (hinv : u * c * u⁻¹ = c⁻¹)
-    (hd : d ∈ Subgroup.zpowers c) : u * d * u⁻¹ = d⁻¹ := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hd
-  have h := congrArg (· ^ j) hinv
-  rw [conj_zpow, inv_zpow'] at h
-  rw [h, zpow_neg]
-
 theorem shape_of_inverting {R : Subgroup X} (hR : IsPGroup 2 R) {c u : X} (hcR : c ∈ R)
     (hidx : (Subgroup.zpowers c).relIndex R = 2) (huR : u ∈ R)
     (huc : u ∉ Subgroup.zpowers c) (hinv : u * c * u⁻¹ = c⁻¹) :
@@ -152,7 +145,7 @@ theorem shape_of_inverting {R : Subgroup X} (hR : IsPGroup 2 R) {c u : X} (hcR :
       set d := (s : X) * u⁻¹
       have hsd : (s : X) = d * u := by simp [d]
       have hsq : (s : X) ^ 2 = u ^ 2 := by
-        have hdu := conj_eq_inv_of_mem_zpowers hinv hd
+        have hdu := conj_inv_of_mem_zpowers hinv hd
         calc (s : X) ^ 2 = (d * u) * (d * u) := by rw [pow_two, hsd]
           _ = d * (u * d * u⁻¹) * (u * u) := by group
           _ = u ^ 2 := by rw [hdu, pow_two]; group

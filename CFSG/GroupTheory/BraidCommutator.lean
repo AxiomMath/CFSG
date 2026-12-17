@@ -345,21 +345,6 @@ private theorem quotientTransvection_sq {P V : Subgroup G} [(V.subgroupOf P).Nor
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
     simpa only [commutatorIn] using hαα (x : G) x.2
 
-private theorem quotientTransvection_beta_sq {P V : Subgroup G} [(V.subgroupOf P).Normal]
-    (hPP : ∀ x ∈ P, ∀ y ∈ P, ⁅x, y⁆ ∈ V) (hsq : ∀ x ∈ P, x * x ∈ V) {b : G}
-    (hbP : b ∈ Subgroup.normalizer (P : Set G))
-    (hbV : b ∈ Subgroup.normalizer (V : Set G))
-    (hββ : ∀ x ∈ P, ⁅b, ⁅b, x⁆⁆ ∈ V) :
-    ∀ q : ↥P ⧸ V.subgroupOf P,
-      quotientTransvection P V hPP hsq b hbP hbV
-        (quotientTransvection P V hPP hsq b hbP hbV q) = 1 := by
-  intro q
-  induction q using QuotientGroup.induction_on with
-  | H x =>
-    simp only [quotientTransvection_mk]
-    rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-    simpa only [commutatorIn] using hββ (x : G) x.2
-
 private theorem quotientTransvection_alpha_beta_alpha {P V : Subgroup G}
     [(V.subgroupOf P).Normal]
     (hPP : ∀ x ∈ P, ∀ y ∈ P, ⁅x, y⁆ ∈ V) (hsq : ∀ x ∈ P, x * x ∈ V) {a b : G}
@@ -447,7 +432,7 @@ private theorem quotientConjAut_braid_cube {P V : Subgroup G} [(V.subgroupOf P).
     group
   have hcube := braid_cube_eq hcommQ hsqQ α β
     (quotientTransvection_sq hPP hsq haP haV hαα)
-    (quotientTransvection_beta_sq hPP hsq hbP hbV hββ)
+    (quotientTransvection_sq hPP hsq hbP hbV hββ)
     (quotientTransvection_alpha_beta_alpha hPP hsq haP haV hbP hbV hαβα)
     (quotientTransvection_beta_alpha_beta hPP hsq haP haV hbP hbV hβαβ)
     hs ht (QuotientGroup.mk x)

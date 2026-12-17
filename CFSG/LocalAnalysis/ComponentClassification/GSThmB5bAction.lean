@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bConj
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bBasic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,7 +39,7 @@ theorem oddBarConj_apply_mk (L : Subgroup G) (g : ↥(normalizer (L : Set G))) (
 theorem mem_coreActionKernel_of_oddBarConj_eq_one {L : Subgroup G}
     {g : ↥(normalizer (L : Set G))} (hg : oddBarConj L g = 1) : (g : G) ∈ coreActionKernel L := by
   have hON : (g : G) ∈ normalizer ((pPrimeCore 2 L).map L.subtype : Set G) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 L) g.2
+    normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 L) g.2
   rw [mem_coreActionKernel]
   refine ⟨g.2, fun j hj => ?_⟩
   have h1 := congrArg (fun φ : MulAut (L ⧸ pPrimeCore 2 L) =>
@@ -57,7 +59,7 @@ theorem exists_fixed_lift {L : Subgroup G} {t : ↥(normalizer (L : Set G))}
     (hy : oddBarConj L t (y : L ⧸ pPrimeCore 2 L) = y) :
     ∃ y' : L, (y' : L ⧸ pPrimeCore 2 L) = y ∧ (t : G) * y' = y' * t := by
   have hON : (t : G) ∈ normalizer ((pPrimeCore 2 L).map L.subtype : Set G) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 L) t.2
+    normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 L) t.2
   rw [oddBarConj_apply_mk, QuotientGroup.eq] at hy
   have ho := mem_map_of_mem L.subtype hy
   simp only [map_mul, map_inv, subtype_apply] at ho
@@ -151,13 +153,13 @@ theorem exists_elementary_lift {L : Subgroup G} {t : ↥(normalizer (L : Set G))
     have hk0 : Nat.card f.ker ≠ 0 := Nat.card_pos.ne'
     have hodd : ¬ 2 ∣ Nat.card f.ker := fun h2 =>
       absurd (Nat.Coprime.coprime_dvd_right h2 hkerodd) (by norm_num)
-    rw [Nat.factorization_mul (by positivity) hk0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) hk0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
   have hRker : ∀ r : M, r ∈ (R : Subgroup M) → r ∈ f.ker → r = 1 := by
     intro r hr hrk
     have h1 : (R : Subgroup M) ⊓ f.ker = ⊥ := by
-      apply eq_bot_of_isPGroup_two_of_coprime (R.isPGroup.to_le inf_le_left)
+      apply eq_bot_of_isPGroup_of_coprime (R.isPGroup.to_le inf_le_left)
       exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right) hkerodd
     have : r ∈ (R : Subgroup M) ⊓ f.ker := mem_inf.mpr ⟨hr, hrk⟩
     rw [h1] at this
@@ -181,3 +183,22 @@ theorem exists_elementary_lift {L : Subgroup G} {t : ↥(normalizer (L : Set G))
 end Action
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsSmall
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.GSThmB
+variable {H : Type} [Group H] [Finite H]
+
+omit [Finite H] in
+public theorem oddBarConj_of_mem {L : Subgroup H} (k : L) (hk : (k : H) ∈ normalizer (L : Set H)) :
+    oddBarConj L ⟨k, hk⟩ = MulAut.conj (k : L ⧸ pPrimeCore 2 L) := by
+  ext y
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
+  rw [oddBarConj_apply_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
+    ← QuotientGroup.mk_mul]
+  rfl
+
+end CFSG.ComponentClassification.CatFactsSmall

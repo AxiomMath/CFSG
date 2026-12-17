@@ -14,11 +14,11 @@ open CFSG.RankThree.S4Free.SzNatural
 
 @[expose] noncomputable def torusSzHom (a : ℕ) : (F a)ˣ →* ↥(Sz a) where
   toFun := torusSz a
-  map_one' := torusSz_one a
+  map_one' := RankThree.GF2n.Tim78.szTorus_one a
   map_mul' x y := (torusSz_mul_torusSz a x y).symm
 
 theorem torusSz_inv (a : ℕ) (x : (F a)ˣ) : (torusSz a x)⁻¹ = torusSz a x⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one, torusSz_mul_torusSz, mul_inv_cancel, torusSz_one]
+  rw [inv_eq_iff_mul_eq_one, torusSz_mul_torusSz, mul_inv_cancel, RankThree.GF2n.Tim78.szTorus_one]
 
 theorem torusSz_conj_rootSz (a : ℕ) (x : (F a)ˣ) (u w : F a) :
     torusSz a x * rootSz a u w * (torusSz a x)⁻¹ =

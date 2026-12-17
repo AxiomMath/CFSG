@@ -5,57 +5,15 @@ public import CFSG.GroupTheory.PCore.PrimeCoreImages
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.SeitzReduction.RankOne
 
 open Subgroup CFSG.Open
-
-theorem eq_one_or_eq_of_mem_zpowers_of_sq_eq_one {X : Type*} [Group X] {w : X} (hw : w ^ 2 = 1)
-    {x : X} (hx : x ∈ zpowers w) : x = 1 ∨ x = w := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have h2 : w ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, hw]
-  rw [zpow_eq_zpow_emod k h2]
-  have h0 := Int.emod_nonneg k (by norm_num : (2 : ℤ) ≠ 0)
-  have hlt := Int.emod_lt_of_pos k (by norm_num : (0 : ℤ) < 2)
-  rcases (by omega : k % 2 = 0 ∨ k % 2 = 1) with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero w)
-  · exact Or.inr (zpow_one w)
-
-theorem zpowers_normal_of_mem_center {X : Type*} [Group X] {w : X} (hw : w ∈ center X) :
-    (zpowers w).Normal :=
-  ⟨fun n hn g => by
-    have hnZ : n ∈ center X := zpowers_le.mpr hw hn
-    have : g * n * g⁻¹ = n := by
-      rw [mem_center_iff.mp hnZ g]
-      group
-    rw [this]
-    exact hn⟩
-
-theorem card_comap_eq_card_mul_card_ker {A B : Type*} [Group A] [Group B] [Finite A]
-    (f : A →* B) (hf : Function.Surjective f) (U : Subgroup B) :
-    Nat.card (U.comap f) = Nat.card U * Nat.card f.ker := by
-  have : Finite B := Finite.of_surjective f hf
-  have h1 := (U.comap f).card_mul_index
-  have h3 : (U.comap f).index = U.index := U.index_comap_of_surjective hf
-  have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  have h5 : Nat.card (A ⧸ f.ker) = Nat.card B :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv
-  have hpos : 0 < (U.comap f).index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  calc Nat.card (U.comap f) * (U.comap f).index = Nat.card A := h1
-    _ = Nat.card B * Nat.card f.ker := by rw [h4, h5]
-    _ = Nat.card U * U.index * Nat.card f.ker := by rw [U.card_mul_index]
-    _ = Nat.card U * Nat.card f.ker * (U.comap f).index := by rw [h3]; ring
-
-theorem pPrimeCore_eq_bot_of_standardComponentOddCore_eq_bot {X : Type*} [Group X]
-    (hO : standardComponentOddCore X = ⊥) : CFSG.pPrimeCore 2 X = ⊥ := by
-  rw [eq_bot_iff]
-  refine sSup_le fun N hN => ?_
-  rw [← hO]
-  exact le_sSup ⟨hN.1, Nat.coprime_two_left.mp hN.2⟩
 
 variable {H : Type} [Group H] [Finite H]
 
@@ -64,8 +22,8 @@ theorem pPrimeCore_quotient_zpowers_eq_bot {w : H} (hwZ : w ∈ center H) (hw : 
     CFSG.pPrimeCore 2 (H ⧸ zpowers w) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [CFSG.central_p_subgroup_prime_core_quotient (zpowers w) (zpowers_le.mpr hwZ)
-    (isPGroup_zpowers_of_sq_eq_one_two hw),
-    pPrimeCore_eq_bot_of_standardComponentOddCore_eq_bot hO, Subgroup.map_bot]
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one hw),
+    LocalAnalysis.EvenBN.GMSK.pPrimeCore_eq_bot_of_oddCore_eq_bot hO, Subgroup.map_bot]
 
 omit [Finite H] in
 theorem mem_centralizer_of_mk_mem_centralizer {w t : H} (hwZ : w ∈ center H) (hw : w ^ 2 = 1)
@@ -176,10 +134,10 @@ theorem card_le_two_of_le_centralizer_map_mk {w t : H} (hwZ : w ∈ center H) (h
   have hw2 : w ^ 2 = 1 := by rw [← hw]; exact pow_orderOf_eq_one w
   have hker : π.ker = zpowers w := QuotientGroup.ker_mk' _
   have hcardker : Nat.card π.ker = 2 := by rw [hker, Nat.card_zpowers, hw]
-  have hcard := card_comap_eq_card_mul_card_ker π (QuotientGroup.mk'_surjective _) U
+  have hcard := ggRCSS_card_comap_of_surjective π (QuotientGroup.mk'_surjective _) U
   rw [hcardker] at hcard
   have hUp : IsPGroup 2 (U.comap π) :=
-    hU.comap_of_ker_isPGroup π (by rw [hker]; exact isPGroup_zpowers_of_sq_eq_one_two hw2)
+    hU.comap_of_ker_isPGroup π (by rw [hker]; exact GroupTheory.isPGroup_zpowers_of_sq_eq_one hw2)
   have hinj := injective_mk_comp_subtype hwZ hDs hDnab
   have hle : U.comap π ≤ centralizer ({t} : Set H) ⊓ centralizer (D : Set H) := by
     intro g hg
@@ -212,10 +170,10 @@ theorem two_mul_card_le_of_le_centralizer_mk {w t : H} (hwZ : w ∈ center H) (h
   have hw2 : w ^ 2 = 1 := by rw [← hw]; exact pow_orderOf_eq_one w
   have hker : π.ker = zpowers w := QuotientGroup.ker_mk' _
   have hcardker : Nat.card π.ker = 2 := by rw [hker, Nat.card_zpowers, hw]
-  have hcard := card_comap_eq_card_mul_card_ker π (QuotientGroup.mk'_surjective _) U
+  have hcard := ggRCSS_card_comap_of_surjective π (QuotientGroup.mk'_surjective _) U
   rw [hcardker] at hcard
   have hUp : IsPGroup 2 (U.comap π) :=
-    hU.comap_of_ker_isPGroup π (by rw [hker]; exact isPGroup_zpowers_of_sq_eq_one_two hw2)
+    hU.comap_of_ker_isPGroup π (by rw [hker]; exact GroupTheory.isPGroup_zpowers_of_sq_eq_one hw2)
   have hle : U.comap π ≤ centralizer ({t} : Set H) := fun g hg =>
     mem_centralizer_of_mk_mem_centralizer hwZ hw2 h5 (hUle hg)
   have := hN _ hUp hle

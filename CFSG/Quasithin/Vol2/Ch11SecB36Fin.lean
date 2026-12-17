@@ -31,7 +31,7 @@ theorem false_of_VH (hFV : FactsVM) (hFL : FactsL2) (hG16 : ASInputs.AS_G_1_6)
   have hVHel : IsElemAbelian 2 (VZ T H) := hVR.2.1
   have hR : IsTwoReducedIn H (VZ T H) := hVR.2.2
   have hHVH : H ≤ Subgroup.normalizer (VZ T H : Set G) := hR.2.1
-  have hKdef : K = twoResidual H := by rw [hKO, Ch10.SecE.twoResidual_eq_oTwoUpper]
+  have hKdef : K = twoResidual H := by rw [hKO, H13.twoResidual_eq_oTwoUpper']
   have hKH : K ≤ H := hKO ▸ oTwoUpper_le H
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := hKO ▸ le_normalizer_oTwoUpper H
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := h31.hstar.1.1.trans hHK
@@ -49,7 +49,7 @@ theorem false_of_VH (hFV : FactsVM) (hFL : FactsL2) (hG16 : ASInputs.AS_G_1_6)
     refine iSup₂_le fun A hA => ?_
     obtain ⟨hAT, g, hAg, hA0⟩ := hA
     have hAeq : A = conjSubgroup (VM T L I) g := (E3.mQuot_eq_zero_iff
-      (E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hW) g) hAg).mp hA0
+      (E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hW) g) hAg).mp hA0
     subst hAeq
     exact hall g hAT
   have hBN : conjSubgroup (VM T L I) g ≤ Subgroup.normalizer (VZ T H : Set G) :=
@@ -64,7 +64,7 @@ theorem false_of_VH (hFV : FactsVM) (hFL : FactsL2) (hG16 : ASInputs.AS_G_1_6)
     ⟨F, inferInstance, inferInstance, hF, ⟨eG⟩⟩
   obtain ⟨-, hBS, hBcard⟩ := hFL.offender (IntMod (VZ T H) hVHel) IntMod.sq_eq_one
     (autI hVHel H) (autI hVHel K) (autI hVHel T) (2 * n) (by omega) hGm
-    (B6.isPGroup_autOn hyp.fsu.sylow.1 (VZ T H)) (autI_le_normalizer_autI hVHel hTK)
+    (B6.isPGroup_autOn hyp.fsu.sylow.1 (VZ T H)) (U3.GC137.autI_le_normalizer_autI_gc hVHel hTK)
     (by rw [← autI_sup hVHel hKN (h31.hstar.1.1.trans hHVH), hHKT])
     (C1Pack.pCoreOf_autI_eq_bot hVHel hR) _ haS
   have hBm : E3.mQuot (conjSubgroup (VM T L I) g)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRCMonomialRefl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -115,36 +117,17 @@ private lemma l05nK43a_coord_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommG
     b.coord i (b k) = if k = i then 1 else 0 := by
   rw [Module.Basis.coord_apply, Module.Basis.repr_self_apply]
 
-private lemma l05nK43a_coord_apply_self {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i : Fin n) :
-    b.coord i (b i) = 1 := by
-  rw [l05nK43a_coord_apply, ite_eq_left rfl]
-
 private lemma l05nK43a_coord_apply_ne {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) {i k : Fin n}
     (hki : k ≠ i) : b.coord i (b k) = 0 := by
   rw [l05nK43a_coord_apply, ite_eq_right hki]
-
-private lemma l05nK43a_two_ne_zero {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  omega
-
-private lemma l05nK43a_three_ne_zero {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) :
-    (3 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 3 := (CharP.cast_eq_zero_iff (ZMod p) p 3).mp h
-  have hle : p ≤ 3 := Nat.le_of_dvd (by norm_num) hdvd
-  omega
 
 private lemma l05nK43a_four_ne_one {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) :
     (4 : ZMod p) ≠ 1 := by
   rw [← sub_ne_zero]
   have h41 : (4 : ZMod p) - 1 = 3 := by norm_num
   rw [h41]
-  exact l05nK43a_three_ne_zero hp5
+  exact three_ne_zero_of_five_le hp5
 
 private noncomputable def l05nK43a_hcan {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
@@ -204,7 +187,7 @@ private lemma l05nK43a_reflShape {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {V : T
     (hrb : ∀ i, r (b i) = c i • b (σ i)) :
     l05nK43a_ReflShape b r α h := by
   have hp2 : p ≠ 2 := by omega
-  have h2nz : (2 : ZMod p) ≠ 0 := l05nK43a_two_ne_zero hp5
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_five_le hp5
   have h0 : h ≠ 0 := by
     intro hh
     rw [hh, map_zero] at h2
@@ -238,7 +221,7 @@ private lemma l05nK43a_reflShape {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {V : T
       intro k
       by_cases hk : k = i
       · rw [hk]
-        simpa [LinearMap.smul_apply, l05nK43a_coord_apply_self, smul_eq_mul] using ha.symm
+        simpa [LinearMap.smul_apply, coord_basis_self, smul_eq_mul] using ha.symm
       · have hk0 : α (b k) = 0 := by
           have := hsub (b k)
           rw [hbk k hk, sub_self] at this
@@ -258,7 +241,7 @@ private lemma l05nK43a_reflShape {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {V : T
     set a := α (b i) with ha
     have hcoord_i : a * (b.coord i h) = 1 := by
       have hc1 := congrArg (b.coord i) hai
-      simp only [map_smul, smul_eq_mul, map_sub, l05nK43a_coord_apply_self,
+      simp only [map_smul, smul_eq_mul, map_sub, coord_basis_self,
         l05nK43a_coord_apply_ne b (i := i) (k := j) (Ne.symm hij), mul_zero, sub_zero] at hc1
       simpa using hc1
     have ha0 : a ≠ 0 := by
@@ -269,12 +252,12 @@ private lemma l05nK43a_reflShape {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {V : T
       rw [← hai, ← mul_smul, inv_mul_cancel₀ ha0, one_smul]
     have hcoord_i' : b.coord i h = a⁻¹ := by
       rw [hh]
-      simp only [map_smul, smul_eq_mul, map_sub, l05nK43a_coord_apply_self,
+      simp only [map_smul, smul_eq_mul, map_sub, coord_basis_self,
         l05nK43a_coord_apply_ne b (i := i) (k := j) (Ne.symm hij), mul_zero, sub_zero, mul_one]
     have hbjdata : α (b j) • h = b j - C⁻¹ • b i := by rw [hsub (b j), hbj]
     have hbjd : α (b j) = -C⁻¹ * a := by
       have hc1 := congrArg (b.coord i) hbjdata
-      simp only [map_smul, smul_eq_mul, map_sub, l05nK43a_coord_apply_self,
+      simp only [map_smul, smul_eq_mul, map_sub, coord_basis_self,
         l05nK43a_coord_apply_ne b (i := i) (k := j) (Ne.symm hij), mul_one, zero_sub] at hc1
       rw [hcoord_i'] at hc1
       calc α (b j) = α (b j) * (a⁻¹ * a) := by rw [inv_mul_cancel₀ ha0, mul_one]
@@ -605,7 +588,7 @@ private lemma l05nK43a_construct_one_line {p : ℕ} [Fact p.Prime] (_hp5 : 5 ≤
     rw [hL, hR] at hcomm_i
     have hneL : c * ζ'⁻¹ ≠ 0 := mul_ne_zero hc (inv_ne_zero hζ'0)
     have h1 := congrArg (b.coord j) hcomm_i
-    simp only [map_smul, smul_eq_mul, l05nK43a_coord_apply_self, mul_one,
+    simp only [map_smul, smul_eq_mul, coord_basis_self, mul_one,
       l05nK43a_coord_apply_ne b (Ne.symm hjk), mul_zero] at h1
     exact hneL h1
 
@@ -657,7 +640,7 @@ private lemma l05nK43a_construct_same {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {
       rw [h] at this
       ring_nf at this
       exact this
-    exact l05nK43a_three_ne_zero hp5 h3
+    exact three_ne_zero_of_five_le hp5 h3
   have hζm1 : ζ ≠ -1 := by
     intro h
     have h1 : (1 : ZMod p) = 0 := by
@@ -741,7 +724,7 @@ private lemma l05nK43a_construct_same {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {
     have hcomm_i := congrArg (fun f : V ≃ₗ[ZMod p] V => f (b i)) hcomm
     rw [hL, hR] at hcomm_i
     have h1 := congrArg (b.coord j) hcomm_i
-    simp only [map_smul, smul_eq_mul, l05nK43a_coord_apply_self, mul_one,
+    simp only [map_smul, smul_eq_mul, coord_basis_self, mul_one,
       l05nK43a_coord_apply_ne b (Ne.symm hjk), mul_zero] at h1
     exact hd h1
 private def l05nK43a_TriangleConclusion {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]

@@ -25,7 +25,7 @@ private theorem matrixToLin'_scalar_apply {K : Type} [Field K] {N : ℕ} (u : K�
     (v : Fin N → K) :
     Matrix.toLin' (((Matrix.GeneralLinearGroup.scalar (Fin N) u : GL (Fin N) K) :
       Matrix (Fin N) (Fin N) K)) v = u • v := by
-  rw [Matrix.toLin'_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
   have hmv : (Matrix.diagonal (fun _ => (u : K)) *ᵥ v) = (u : K) • v := by
     funext i
     rw [Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
@@ -63,13 +63,15 @@ theorem card_le_pow_centralizer_of_scalar_pow {K : Type} [Field K] [Finite K] {p
   let x : Module.End K (Fin N → K) :=
     Matrix.toLin' ((D : GL (Fin N) K) : Matrix (Fin N) (Fin N) K)
   have hxl : aeval x (X ^ p - C (lam : K) : K[X]) = 0 := by
-    rw [map_sub, map_pow, aeval_X, aeval_C, ← Matrix.toLin'_pow, sub_eq_zero]
+    rw [map_sub, map_pow, aeval_X, aeval_C,
+      show x = ((D : GL (Fin N) K) : Matrix (Fin N) (Fin N) K).mulVecLin from rfl,
+      ← Matrix.mulVecLin_pow, sub_eq_zero]
     have hmat : ((D : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) ^ p =
         Matrix.scalar (Fin N) (lam : K) := by
       rw [← Units.val_pow_eq_pow_val, hDp, Matrix.GeneralLinearGroup.coe_scalar]
     rw [hmat]
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.scalar_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.scalar_apply]
     have hmv : (Matrix.diagonal (fun _ => (lam : K)) *ᵥ v) = (lam : K) • v := by
       funext i
       rw [Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
@@ -121,20 +123,20 @@ theorem card_le_pow_centralizer_of_scalar_pow {K : Type} [Field K] [Finite K] {p
       Matrix.toLin' (((a : GL (Fin N) K) : Matrix (Fin N) (Fin N) K)) *
         Matrix.toLin' (((b : GL (Fin N) K) : Matrix (Fin N) (Fin N) K)) =
       Matrix.toLin' ((((a * b : C) : GL (Fin N) K)) : Matrix (Fin N) (Fin N) K) := by
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul]
     rfl
   have hEnd_one :
       Matrix.toLin' ((((1 : C) : GL (Fin N) K)) : Matrix (Fin N) (Fin N) K) =
         LinearMap.id := by
     rw [show ((((1 : C) : GL (Fin N) K)) : Matrix (Fin N) (Fin N) K) = 1 by simp]
-    rw [Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one]
   have hcommD (h : C) :
       Matrix.toLin' (((h : GL (Fin N) K) : Matrix (Fin N) (Fin N) K)) * x =
         x * Matrix.toLin' (((h : GL (Fin N) K) : Matrix (Fin N) (Fin N) K)) := by
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp h.2
     have h2 := congrArg (fun g : Matrix (Fin N) (Fin N) K => Matrix.toLin' g)
       (congrArg (fun g : GL (Fin N) K => (g : Matrix (Fin N) (Fin N) K)) h1)
-    rw [Units.val_mul, Units.val_mul, Matrix.toLin'_mul, Matrix.toLin'_mul] at h2
+    rw [Units.val_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul] at h2
     exact h2
   have hxcent (h : C) :
       x ∈ Subalgebra.centralizer K
@@ -184,7 +186,7 @@ theorem card_le_pow_centralizer_of_scalar_pow {K : Type} [Field K] [Finite K] {p
     rw [hlinF_apply]
     show Matrix.toLin' ((((1 : C) : GL (Fin N) K)) : Matrix (Fin N) (Fin N) K) v = v
     rw [show ((((1 : C) : GL (Fin N) K)) : Matrix (Fin N) (Fin N) K) = 1 by simp]
-    rw [Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hleft (h : C) : (linF h) ∘ₗ (linF h⁻¹) = LinearMap.id := by
     rw [← Module.End.mul_eq_comp, hlinF_mul, mul_inv_cancel, hlinF_one]

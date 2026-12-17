@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootSL2Aut
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -19,17 +22,6 @@ section Descend
 
 variable {E Q : Type*} [Group E] [Group Q]
 
-theorem ker_eq_center_of_surjective_of_center_eq_bot {p : E →* Q} (hp : Function.Surjective p)
-    (hpker : p.ker ≤ center E) (hQ : center Q = ⊥) : p.ker = center E := by
-  refine le_antisymm hpker fun z hz => ?_
-  have hpz : p z ∈ center Q := by
-    rw [mem_center_iff]
-    intro q
-    obtain ⟨y, rfl⟩ := hp q
-    rw [← map_mul, ← map_mul, mem_center_iff.mp hz y]
-  rw [hQ, mem_bot] at hpz
-  exact hpz
-
 @[expose] noncomputable def descendCenterHom (p : E →* Q) (hp : Function.Surjective p) (γ : E →* E)
     (hγ : p.ker ≤ (p.comp γ).ker) : Q →* Q :=
   p.liftOfSurjective hp ⟨p.comp γ, hγ⟩
@@ -37,16 +29,6 @@ theorem ker_eq_center_of_surjective_of_center_eq_bot {p : E →* Q} (hp : Functi
 theorem descendCenterHom_apply (p : E →* Q) (hp : Function.Surjective p) (γ : E →* E)
     (hγ : p.ker ≤ (p.comp γ).ker) (y : E) : descendCenterHom p hp γ hγ (p y) = p (γ y) :=
   p.liftOfRightInverse_comp_apply _ _ ⟨p.comp γ, hγ⟩ y
-
-theorem ker_le_ker_comp_of_eq_center (p : E →* Q) (hker : p.ker = center E) (γ : MulAut E) :
-    p.ker ≤ (p.comp γ.toMonoidHom).ker := by
-  intro z hz
-  rw [hker, mem_center_iff] at hz
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, ← MonoidHom.mem_ker,
-    hker, mem_center_iff]
-  intro w
-  obtain ⟨w', rfl⟩ := γ.surjective w
-  rw [← map_mul, ← map_mul, hz w']
 
 @[expose] noncomputable def descendCenterAut (p : E →* Q) (hp : Function.Surjective p)
     (hker : p.ker = center E) (γ : MulAut E) : MulAut Q where
@@ -176,7 +158,7 @@ theorem proj_normalizerMonoidHom_torus_eq [Finite G] [Finite K] [CharP K 2] [Fin
   set g : G := ((e.symm (LinearFlag.proj n K (torusDiagSL c)) : L) : G) with hgdef
   have hker : p.ker = center (centralizerPerfectCore X) :=
     ker_eq_center_of_surjective_of_center_eq_bot hp hpker
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hm)
+      (center_projectiveSL_eq_bot' hm)
   set γ : MulAut (centralizerPerfectCore X) :=
     (centralizerPerfectCore X).normalizerMonoidHom ⟨g, hg⟩ with hγ
   set γb : MulAut (LinearFlag.projectiveSL m F) := descendCenterMulAut p hp hker γ with hγb
@@ -242,7 +224,7 @@ theorem proj_normalizerMonoidHom_torus_eq [Finite G] [Finite K] [CharP K 2] [Fin
   set r := Nat.card Kˣ with hr
   have hrodd : Odd r := by
     rw [hr, Nat.card_units]
-    exact odd_natCard_sub_one
+    exact odd_card_sub_one_of_charTwo
   have hcr : c ^ r = 1 := by
     apply Subtype.ext
     funext i

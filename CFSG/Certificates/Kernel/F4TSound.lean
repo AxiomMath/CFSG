@@ -90,11 +90,6 @@ theorem matN_OK {l : List Nat} (h : codeOK l = true) : OK (matN l) := by
   exact ⟨getD_lt h.2 _, getD_lt h.2 _, getD_lt h.2 _, getD_lt h.2 _, getD_lt h.2 _,
     getD_lt h.2 _, getD_lt h.2 _, getD_lt h.2 _, getD_lt h.2 _⟩
 
-theorem mEq_eq {A B : M3 Nat} (h : mEq A B = true) : A = B := by
-  simp only [mEq, Bool.and_eq_true, Nat.beq_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
-  exact M3.ext h0 h1 h2 h3 h4 h5 h6 h7 h8
-
 @[expose] def GensIn (H : Subgroup (Matrix.GeneralLinearGroup (Fin 3) F4)) (gens : List (M3 Nat)) :
     Prop :=
   ∀ g ∈ gens, OK g ∧ InM H (toMT g)

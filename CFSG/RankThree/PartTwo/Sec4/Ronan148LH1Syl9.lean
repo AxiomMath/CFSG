@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LH1Inner
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT2Tor
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -83,7 +84,7 @@ theorem sylNineMove_of_elements [Finite X] {g h t σ w : X}
     rw [← ofAdd_nsmul, h3, ofAdd_zero]
   have hE₀ : CFSG.Assembly.IsElemAbelian 3 ψ.range := by
     rw [MonoidHom.range_eq_map]
-    exact isElemAbelian_map ψ hTop
+    exact LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ hTop
   have hE₀9 : Nat.card ψ.range = 9 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hψinj).toEquiv,
       Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 3 × ZMod 3) ≃ ZMod 3 × ZMod 3),
@@ -408,7 +409,7 @@ noncomputable def equivL45 : CFSG.Assembly.RankThreeEven.projSL 4 (GaloisField 5
     StatedProj (StatedSL 4 (ZMod 5)) :=
   ((Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 4 (GaloisField 5 1)))).symm.trans
+        (PGLModel.projImage_statedSL 4 (GaloisField 5 1)))).symm.trans
     (Adapters.RankTwoModelTransports.statedProjCongr
       (Adapters.RankTwoModelTransports.glCongr gf51Equiv)
       (Adapters.RankTwoModelTransports.glCongr_statedSL gf51Equiv 4)
@@ -418,7 +419,7 @@ noncomputable def equivSp45 : CFSG.Assembly.RankThreeEven.projSp 2 (GaloisField 
     StatedProj (StatedSp 2 (ZMod 5)) :=
   ((Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedSp_eq_projSp 2 (GaloisField 5 1)))).symm.trans
+        (PGLModel.projImage_statedSp 2 (GaloisField 5 1)))).symm.trans
     (Adapters.RankTwoModelTransports.statedProjCongr
       (Adapters.RankTwoModelTransports.glCongr gf51Equiv)
       (Adapters.RankTwoModelTransports.glCongr_statedSp gf51Equiv 2)
@@ -467,7 +468,7 @@ theorem noThreeCover_projSp45 :
       StatedProj (StatedSp 2 (GaloisField 5 1)) :=
     ((Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedSp_eq_projSp 2 (GaloisField 5 1)))).symm
+        (PGLModel.projImage_statedSp 2 (GaloisField 5 1)))).symm
   have hSp : StatedClassicalModel (CFSG.Assembly.RankThreeEven.projSp 2 (GaloisField 5 1))
       .PSp 2 5 1 :=
     ⟨⟨by norm_num, by norm_num, by norm_num, by decide⟩, GaloisField 5 1, inferInstance,
@@ -488,7 +489,7 @@ theorem noThreeCover_projSL45 :
       StatedProj (StatedSL 4 (GaloisField 5 1)) :=
     ((Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 4 (GaloisField 5 1)))).symm
+        (PGLModel.projImage_statedSL 4 (GaloisField 5 1)))).symm
   have hSL : StatedClassicalModel (CFSG.Assembly.RankThreeEven.projSL 4 (GaloisField 5 1))
       .PSL 4 5 1 :=
     ⟨⟨by norm_num, by norm_num, by norm_num, by decide, by decide⟩, GaloisField 5 1,
@@ -524,7 +525,7 @@ theorem not_three_dvd_card_outer_projSp45 :
       CFSG.Open.StatedProj (CFSG.Open.StatedSp 2 (GaloisField 5 1)) :=
     ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedSp_eq_projSp 2 (GaloisField 5 1)))).symm
+        (PGLModel.projImage_statedSp 2 (GaloisField 5 1)))).symm
   have hodd : ringChar (GaloisField 5 1) ≠ 2 := by
     rw [ringChar.eq (GaloisField 5 1) 5]
     norm_num

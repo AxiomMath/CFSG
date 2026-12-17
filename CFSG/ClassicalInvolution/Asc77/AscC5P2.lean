@@ -78,7 +78,7 @@ theorem exists_sl2_equiv_of_isOm5 {K₀ K₀' : Type} [Group K₀] [Group K₀']
     Nonempty (K₀ ≃* SL(2, GaloisField p f)) ∧ Nonempty (K₀' ≃* SL(2, GaloisField p f)) := by
   obtain ⟨Φ, z', a₀, b₀, hD⟩ := hL
   obtain ⟨fr⟩ := C5O.M.exists_frame hD
-  have h2 : (2 : GaloisField p f) ≠ 0 := C5O.M.two_ne_zero_gf f hD.odd
+  have h2 : (2 : GaloisField p f) ≠ 0 := ModelFacts.two_ne_zero_galoisField f hD.odd
   have key : ∀ (k : Fin 2) (B : Subgroup L.X),
       B = (longRootSp2 (GaloisField p f) 2 k).map fr.ψ →
         Nonempty (SL(2, GaloisField p f) ≃* B) := by
@@ -138,7 +138,7 @@ theorem diagThree_proved : DiagThree p f := by
   have hp2 : p ≠ 2 := by
     obtain ⟨Φ, z', a₀, b₀, hD⟩ := h₁
     exact hD.odd
-  have h2 : (2 : GaloisField p f) ≠ 0 := C5O.M.two_ne_zero_gf f hp2
+  have h2 : (2 : GaloisField p f) ≠ 0 := ModelFacts.two_ne_zero_galoisField f hp2
   have hchar : ringChar (GaloisField p f) = p := ringChar.eq (GaloisField p f) p
   have hTC : C5P.TwoClasses p K₀ := by
     have := C5P.twoClasses_of_mulEquiv eK (C5P.twoClasses_sl2 h2)

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.HeSylQEK
 public import CFSG.Certificates.Kernel.HexaKSound
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowQETests
 import CFSG.Certificates.Kernel.HeSylKSound
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -37,7 +38,7 @@ theorem interCountN_of {es qs : List (Array Nat)} {cE cQ NE NQ k l : Nat}
   have sE := PP_pts pE.ok pE.perm
   have sQ := PP_pts pQ.ok pQ.perm
   unfold interK at h
-  rw [andB_eq, Bool.and_eq_true, cntR_eq, cntR_eq] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, cntR_eq, cntR_eq] at h
   obtain ⟨h1, h2⟩ := h
   unfold interCountN
   rw [eltsN_eq pE.size pE.bind pE.ok pE.fuel, eltsN_eq pQ.size pQ.bind pQ.ok pQ.fuel,
@@ -49,7 +50,7 @@ theorem interCountN_of {es qs : List (Array Nat)} {cE cQ NE NQ k l : Nat}
     rw [Function.comp_apply, inLN_eq (sE i (List.mem_range.1 hi)) sQ]
   · congr 1
     refine List.filter_congr fun i hi => ?_
-    rw [Function.comp_apply, inLN_eq (sE i (List.mem_range.1 hi)) sQ, notB_eq]
+    rw [Function.comp_apply, inLN_eq (sE i (List.mem_range.1 hi)) sQ, O8.PA.ctNotB_eq]
 
 theorem centQN_of {gs qs : List (Array Nat)} {cX cQ NX NQ P : Nat}
     {GX TX EX SX GQ TQ EQ SQ : Nat → Nat}
@@ -67,8 +68,8 @@ theorem centQN_of {gs qs : List (Array Nat)} {cX cQ NX NQ P : Nat}
   have hi' := List.mem_range.1 hi
   have pi := sX i hi'
   have h1 := allN_spec h i hi'
-  rw [strictB_eq', orB_eq, notB_eq, allN_eq'] at h1
-  rw [Function.comp_apply, all_map_congr (p := commN n (unpack n w (TX i)))
+  rw [CFSG.KS.PF.strictB_eqP, oB_eq, O8.PA.ctNotB_eq, allN_eq'] at h1
+  rw [Function.comp_apply, all_mapL (p := commN n (unpack n w (TX i)))
     fun k hk => commN_PP pi (qQ k (List.mem_range.1 hk)), inZN_PP pz pi]
   exact h1
 

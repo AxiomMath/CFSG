@@ -58,7 +58,7 @@ theorem three_le_pRank_ONan_three :
   AbelianSylowDatum.three_le_pRank Nat.prime_three
     (by
       show 3 ^ 3 ∣ Nat.card NativeSporadic.ON
-      rw [CFSG.Sporadic.ON.card_ON]
+      rw [CFSG.Sporadic.ON.card_ON_eq]
       norm_num)
     abelianSylowDatum_ON_three
 

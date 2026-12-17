@@ -14,10 +14,6 @@ open CFSG.QuasithinUnique.Setup.Layer.Actor CFSG.QuasithinUnique.Setup
 open CFSG.Quasithin.RuType
 open scoped MatrixGroups LinearAlgebra.Projectivization
 
-theorem card_sl24 : Nat.card SL(2, F4) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 variable {U : Type} [CommGroup U] [Finite U]
 
 theorem exists_natural_of_fixed (hU2 : ∀ u : U, u * u = 1) {X : Subgroup (MulAut U)}
@@ -103,7 +99,7 @@ theorem exists_natural_of_fixed (hU2 : ∀ u : U, u * u = 1) {X : Subgroup (MulA
     have hP'4 : Nat.card P' = 4 := by
       rw [hP', Subgroup.card_map_of_injective e.injective,
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPX).toEquiv, hP4]
-    have h2 := card_fix_le_two F4.card card_sl24 hP'4
+    have h2 := card_fix_le_two F4.card CFSG.Quasithin.H13.L32A.card_SL_two_F4 hP'4
     let f : ↥D → {w : ↥(evenWeight (ℙ F4 (Fin 2 → F4))) // ∀ g ∈ P',
         SL2Modules.permAct (MulAction.toPerm g) (w : ℙ F4 (Fin 2 → F4) → ZMod 2) = w} := fun d =>
       ⟨φ' (Multiplicative.toAdd (θ (QuotientGroup.mk ⟨(d : U), Subgroup.mem_top _⟩))), by

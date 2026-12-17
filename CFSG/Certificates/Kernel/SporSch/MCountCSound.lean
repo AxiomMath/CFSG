@@ -7,6 +7,7 @@ public import CFSG.Sporadic.Schreier.CountSpec
 import CFSG.Certificates.Kernel.Spor.PK.MCnt
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 import CFSG.Certificates.Kernel.Spor.PK.MBase
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -19,14 +20,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.M11 CFSG.KS.MEnum CFSG.KS.Raw CFSG.KS.Prim
 section McHelpers
 
 open CFSG.KS.PK
-
-private theorem mcc_sum_ite_eq_countP {α : Type*} (L : List α) (p : α → Prop) [DecidablePred p] :
-    (L.map fun x => if p x then 1 else 0).sum = L.countP fun x => decide (p x) := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    rw [List.map_cons, List.sum_cons, ih, List.countP_cons]
-    by_cases h : p a <;> simp [h, Nat.add_comm]
 
 private theorem mcc_products_nil {M : Type*} [Monoid M] :
     products ([] : List (List M)) = [1] := rfl
@@ -65,13 +58,6 @@ private theorem mcc_idx_cfn {n : ℕ} (g : Equiv.Perm (Fin n)) {i : ℕ} (hi : i
   rw [CFSG.Sporadic.Th.idx_of_lt g hi]
   unfold cfn
   rw [dite_eq_left hi]
-  rfl
-
-private theorem mcc_ap_compT {n : ℕ} (P Q : CFSG.Sporadic.Th.Native.Table) {i : ℕ} (hi : i < n) :
-    CFSG.Sporadic.Th.Native.ap (CFSG.Sporadic.Th.Native.compT n P Q) i =
-      CFSG.Sporadic.Th.Native.ap P (CFSG.Sporadic.Th.Native.ap Q i) := by
-  unfold CFSG.Sporadic.Th.Native.compT
-  rw [CFSG.Sporadic.Th.ap_ofFn _ hi]
   rfl
 
 private theorem mcc_ap_packed {n w P i : ℕ} (hn : n < 2 ^ 16) (hi : i < n)
@@ -144,10 +130,6 @@ private theorem mcc_sliceC_five {n w : ℕ} {F : ℕ → ℕ → ℕ} {s : ℕ �
   simp only [mcc_lastC_eq, Nat.zero_add, lcnt_recBS hn16 hw (hg _)]
   rfl
 
-private theorem mcc_allLt_iff {n : ℕ} {p : ℕ → Bool} :
-    CFSG.Monster.B.Co2.Native.allLt n p = true ↔ ∀ i < n, p i = true :=
-  CFSG.Monster.B.Co2.allLt_iff
-
 private theorem mcc_test_iff {n w K : ℕ} (hn16 : n < 2 ^ 16) {D : ℕ → ℕ}
     {Ds : Array (Array ℕ)} (hDs : Ds.size = K ∧ ∀ j < K, Ds[j]! = unpack n w (D j))
     (hD : ∀ j < K, canonK n w (mask w) (n * w) (D j) = true)
@@ -167,10 +149,10 @@ private theorem mcc_test_iff {n w K : ℕ} (hn16 : n < 2 ^ 16) {D : ℕ → ℕ}
     have hd := mcc_pg_lt (hD j hj) hi
     have hgi := cfn_lt g hi
     have hdi := mcc_pg_lt (hD j hj) hgi
-    rw [mcc_ap_compT _ _ hi, mcc_ap_compT _ _ hi, hDs.2 j hj, mcc_ap_packed hn16 hi hd,
+    rw [Fi23Tr.ap_compT_lt _ _ hi, Fi23Tr.ap_compT_lt _ _ hi, hDs.2 j hj, mcc_ap_packed hn16 hi hd,
       hT _ hd, mcc_idx_cfn g hd, hT i hi, mcc_idx_cfn g hi, mcc_ap_packed hn16 hgi hdi]
     simp
-  simp only [mcc_allLt_iff]
+  simp only [Monster.B.Co2.allLt_iff]
   exact ⟨fun h j hj i hi => (hpt j hj i hi).1 (h j hj i hi),
     fun h j hj i hi => (hpt j hj i hi).2 (h j hj i hi)⟩
 
@@ -287,7 +269,7 @@ theorem mCntC_sound {n w k K : ℕ} {gA gB : Equiv.Perm (Fin n)} {words : List (
   rw [countProducts_spec (fun T g hT => mcc_test_iff hn16 hDs hD T g hT)
     (forall₂_levelTables hn32 (certificate hn [gA, gB] words bv hbs)) hid]
   simp only [one_mul, List.map_id']
-  rw [← mcc_sum_ite_eq_countP]
+  rw [← sum_ite_eq_countP]
   exact mcc_chain_sum hn16 hw (fun j hj x hx => mcc_pg_lt (hD j hj) hx) hgood hsub' hperm hCS' hc'
 
 end CFSG.KS.SporSch

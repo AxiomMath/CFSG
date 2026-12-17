@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Defs
 import CFSG.RankThree.PartTwo.Sec4.RonanK432RowTools
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -19,28 +21,13 @@ theorem conjAsPerm_pow_three {G : Type} [Group G] {g : G} (hg : g ^ 3 = 1) :
   unfold conjAsPerm
   rw [← map_pow, ← map_pow, hg, map_one, map_one]
 
-theorem zpow_eq_zpow_mod_three_of_pow_three {G : Type} [Group G] {g : G} (hg : g ^ 3 = 1)
-    (n : ℤ) : g ^ n = g ^ (n % 3) := by
-  have h3 : g ^ (3 : ℤ) = 1 := by exact_mod_cast hg
-  conv_lhs => rw [← Int.mul_ediv_add_emod n 3]
-  rw [zpow_add, zpow_mul, h3, one_zpow, one_mul]
-
-theorem mem_zpowers_of_pow_three {G : Type} [Group G] {g y : G} (hg : g ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers g) : y = 1 ∨ y = g ∨ y = g ^ 2 := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [zpow_eq_zpow_mod_three_of_pow_three hg n]
-  obtain h | h | h : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  · exact Or.inl (by simp [h])
-  · exact Or.inr (Or.inl (by simp [h]))
-  · exact Or.inr (Or.inr (by simp [h]))
-
 theorem natCard_modEq_three_of_perm {α : Type} [Finite α] (P : Equiv.Perm α) (hP : P ^ 3 = 1) :
     Nat.card α ≡ Nat.card {x : α // P x = x} [MOD 3] := by
   classical
   have := Fintype.ofFinite α
-  have h := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) (σ := P)
+  have h := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) (σ := P)
     (by simpa using hP)
-  have hcard : Nat.card {x : α // P x = x} = P.supportᶜ.card := by
+  have hcard : Nat.card {x : α // P x = x} = P.supportFinsetᶜ.card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     congr 1
     ext x
@@ -148,16 +135,10 @@ theorem not_weaklyClosed_of_three_dvd_index {S : Type} [Group S] [Finite S] {z :
       MulAut.conj x * (MulAut.conj y * τ * (MulAut.conj y)⁻¹) * (MulAut.conj x)⁻¹
     simp [mul_assoc]
 
-theorem mul_conj_eq_conj_mul_aut {S : Type} [Group S] (σ : MulAut S) (x : S) :
-    σ * MulAut.conj x = MulAut.conj (σ x) * σ := by
-  ext y
-  show σ (x * y * x⁻¹) = σ x * σ y * (σ x)⁻¹
-  simp [map_mul, map_inv]
-
 theorem conj_conj_eq_aut {S : Type} [Group S] (σ : MulAut S) (x : S) :
     σ * (MulAut.conj x * σ * (MulAut.conj x)⁻¹) * σ⁻¹ =
       MulAut.conj (σ x) * σ * (MulAut.conj (σ x))⁻¹ := by
-  have h := mul_conj_eq_conj_mul_aut σ x
+  have h := mulAut_mul_conj_eq σ x
   calc σ * (MulAut.conj x * σ * (MulAut.conj x)⁻¹) * σ⁻¹
       = (σ * MulAut.conj x) * σ * (σ * MulAut.conj x)⁻¹ := by group
     _ = (MulAut.conj (σ x) * σ) * σ * (MulAut.conj (σ x) * σ)⁻¹ := by rw [h]
@@ -165,7 +146,7 @@ theorem conj_conj_eq_aut {S : Type} [Group S] (σ : MulAut S) (x : S) :
 
 theorem conj_mul_inv_eq_aut {S : Type} [Group S] (σ : MulAut S) (x : S) :
     (MulAut.conj x * σ * (MulAut.conj x)⁻¹) * σ⁻¹ = MulAut.conj (x * σ x⁻¹) := by
-  have h := mul_conj_eq_conj_mul_aut σ x⁻¹
+  have h := mulAut_mul_conj_eq σ x⁻¹
   rw [← map_inv (MulAut.conj : S →* MulAut S) x, map_mul]
   calc MulAut.conj x * σ * MulAut.conj x⁻¹ * σ⁻¹
       = MulAut.conj x * (σ * MulAut.conj x⁻¹ * σ⁻¹) := by group
@@ -197,7 +178,7 @@ theorem three_not_dvd_index_of_autWeaklyClosed {S : Type} [Group S] [Finite S] {
     obtain ⟨x, rfl⟩ := MulAction.mem_orbit_iff.mp hτ
     have hfx' : σ * (x • σ) * σ⁻¹ = x • σ := hfx
     have hcomm : (x • σ) * σ = σ * (x • σ) := (mul_inv_eq_iff_eq_mul.mp hfx').symm
-    have hzp : x • σ ∈ Subgroup.zpowers σ := h x (mem_normalizer_zpowers_of_commute hcomm)
+    have hzp : x • σ ∈ Subgroup.zpowers σ := h x (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hcomm)
     have hrange : (x • σ) * σ⁻¹ ∈ (MulAut.conj : S →* MulAut S).range := by
       show (MulAut.conj x * σ * (MulAut.conj x)⁻¹) * σ⁻¹ ∈ _
       rw [conj_mul_inv_eq_aut σ x]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3AltEightL34
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelDefs
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6TwoFactorAltNode
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public noncomputable section
 
@@ -121,15 +122,15 @@ theorem alt8_layer_facts
   obtain ⟨ha2, hinj, hrange, hJC, hinfJ, hsupJ⟩ :=
     lay_centralizer_facts C₂ z (leviHom φ he) hS.order hLX hzX ψ hψ
   have hXne' : layX C₂ ≠ ⊤ := hXne hS.simple hS.nonab
-  have hKX := CFSG.QuasithinUnique.isKGroupCat_of_kProper hS.kProper hXne'
+  have hKX := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hS.kProper hXne'
   have hKF : CFSG.SectionRank.IsKGroupCat (LayF C₂) := hKX.quotient _
   let eJ : GL (Fin 3) (ZMod 2) ≃* layJL C₂ (leviHom φ he) :=
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
   have hJs : IsSimpleGroup (layJL C₂ (leviHom φ he)) := by
-    have := isSimpleGroup_GL_three_two
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     exact eJ.symm.isSimpleGroup
   have hJn : ∃ x y : layJL C₂ (leviHom φ he), x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := SteinbergBU.exists_mul_ne_mul_GL_three_two
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_GL_three_two
     exact ⟨eJ x, eJ y, fun h => hxy (eJ.injective (by rw [map_mul, map_mul, h]))⟩
   have hJ4 : ∃ E : Subgroup (LayF C₂), E ≤ layJL C₂ (leviHom φ he) ∧
       CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 4 := by

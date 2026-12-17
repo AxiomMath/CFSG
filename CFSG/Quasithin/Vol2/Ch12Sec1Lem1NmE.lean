@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Basic
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NmC
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -114,7 +117,7 @@ theorem false_of_alt3 (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m)
     exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)
   have hO₂B : pCoreOf 2 B ≤ Q :=
     (Setup.Campbell.pCoreOf_le_of_isSubnormal 2 hBY hB.1.2.2).trans
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hQY)
+      (pCoreOf_le_of_isSylowTwoOf hQY)
   obtain ⟨α, hα, hαk, -⟩ := id h3
   have hA3 : Nat.card (alternatingGroup (Fin 3)) = 3 := by
     rw [Nat.card_eq_fintype_card]
@@ -143,7 +146,7 @@ theorem false_of_alt3 (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m)
       exact h3'
     exact ⟨⟨x, hx.1⟩, by exact hmem, rfl⟩
   have hidx : Q.relIndex (B ⊔ Q) = 3 := by
-    have h1 := Lin2.card_sup_mul_card_inf hQB
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hQB
     rw [sup_comm, inf_comm, hBQ, hcardB] at h1
     have h2 := Subgroup.relIndex_mul_card Q (B ⊔ Q)
     rw [inf_of_le_left (le_sup_right : Q ≤ B ⊔ Q)] at h2
@@ -181,7 +184,7 @@ theorem false_of_alt3 (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m)
   have hC : C5.NoCommonNormal Q (B ⊔ Q) (L ⊔ T) := by
     intro X hXQ hX1 hHX hMX
     have hX2 : IsPGroup 2 X := hQ2.to_le hXQ
-    obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hNM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨X, hX1, hX2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (X : Set G)))
     have hM'M : M' = M := huniq.2 M' ⟨hM', hMX.trans hNM'⟩
     exact hBM ((le_sup_left.trans hHX).trans (hM'M ▸ hNM'))
@@ -191,7 +194,7 @@ theorem false_of_alt3 (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m)
       rw [← h]; exact inf_le_right
     have hO := pCoreOf_ne_bot_of_short hB.1.1
     have hO2 : IsPGroup 2 (pCoreOf 2 B) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 B
-    obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hNM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨_, hO, hO2, rfl⟩ : IsTwoLocal (Subgroup.normalizer ((pCoreOf 2 B : Subgroup G) : Set G)))
     have hBO : Subgroup.normalizer (B : Set G) ≤
         Subgroup.normalizer ((pCoreOf 2 B : Subgroup G) : Set G) :=
@@ -215,7 +218,7 @@ theorem false_of_alt3 (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m)
       hQY.2.2 P (hP.trans (sup_le hBY hQY.1)) hP2 hQP⟩
   have hcBQ : CharTwo (B ⊔ Q) :=
     charTwo_of_le_of_pCoreOf_le (sup_le hBY hQY.1)
-      ((B6.pCoreOf_two_le_of_isSylowTwoOf hQY).trans le_sup_right) hcY
+      ((pCoreOf_le_of_isSylowTwoOf hQY).trans le_sup_right) hcY
   have h2 := Ch4.C57.relIndex_eq_two_of_block rfl hQB hblock (Or.inr (Or.inl h3))
     hsylBQ hcBQ hum (inf_le_left.trans le_sup_right) hQLT hC hJ hmax
   rw [hNBeq] at h2
@@ -239,7 +242,7 @@ theorem false_of_alt5 (hA318 : Lem1211NormalA318) (F : Frame S m) (hm : 3 ≤ m)
   obtain ⟨α, hα, hαk, -⟩ := id h5
   have hcard : Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = 60 := by
     rw [← hαk, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hα).toEquiv,
-      A5Syl.card_alt5]
+      card_alternatingGroup_fin_five]
   unfold IsBorelOfBlock at hBor
   split_ifs at hBor with h60
   · rw [hcard] at h60
@@ -254,7 +257,7 @@ theorem false_of_alt5 (hA318 : Lem1211NormalA318) (F : Frame S m) (hm : 3 ≤ m)
   have hP4 : Nat.card P = 4 := by
     obtain ⟨j, hj⟩ := hP2.exists_card_eq
     have h1 := Subgroup.card_mul_index P
-    rw [hj, A5Syl.card_alt5] at h1
+    rw [hj, card_alternatingGroup_fin_five] at h1
     have hj6 : j < 6 := by
       by_contra h
       have : 2 ^ 6 ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -264,9 +267,9 @@ theorem false_of_alt5 (hA318 : Lem1211NormalA318) (F : Frame S m) (hm : 3 ≤ m)
     interval_cases j <;> omega
   obtain ⟨g, hgN, hg3⟩ := A5Syl.exists_orderOf_three P hP4
   obtain ⟨z, hz⟩ := hα g
-  have hO₂S : pCoreOf 2 B ≤ S' := B6.pCoreOf_two_le_of_isSylowTwoOf hS'
+  have hO₂S : pCoreOf 2 B ≤ S' := pCoreOf_le_of_isSylowTwoOf hS'
   have hzS : (z : G) ∈ Subgroup.normalizer (S' : Set G) := by
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have hsB : s ∈ B := hS'.1 hs
     have h1 : α (z * ⟨s, hsB⟩ * z⁻¹) ∈ P := by
       rw [map_mul, map_mul, map_inv, hz]

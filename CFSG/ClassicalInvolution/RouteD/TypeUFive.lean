@@ -11,12 +11,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Models
   CFSG.ClassicalInvolution.Phan CFSG.Assembly.LowTwoRank CFSG.LieType.Universal CFSG.Timmesfeld
 open scoped MatrixGroups
 
-theorem typeU_standardPair_symm {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
-    [CharP K p] {X : Type} [Group X] {W U V : Subgroup X}
-    (h : UnitaryBlockStandardPair K p f W U V) : UnitaryBlockStandardPair K p f W V U := by
-  obtain ⟨θ, c, h1, h2, h3⟩ := h
-  exact ⟨θ, c, h1, h2, h3.symm⟩
-
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {z : G}
 

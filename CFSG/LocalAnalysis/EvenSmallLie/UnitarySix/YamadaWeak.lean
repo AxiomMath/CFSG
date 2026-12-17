@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInner
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.WeakClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -12,29 +18,18 @@ namespace CFSG.EvenSmallLie.UnitarySix.Yamada
 
 open Subgroup CFSG.Quasithin
 open scoped Pointwise
-open SolomonWong (mul_comm_of_sq_eq_one card_conjSubgroup conjSubgroup_sq)
 
 section Q
 
 variable {Q : Type} [Group Q]
-
-theorem card_sylow_two (D : ToddParabolic Q) (P : Sylow 2 Q) : Nat.card P = 2 ^ 15 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := D.finite
-  rw [P.card_eq_multiplicity, D.card_Q]
-  congr 1
-  rw [show (9196830720 : ℕ) = 2 ^ 15 * 280665 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem card_le_of_sq (D : ToddParabolic Q) {Y : Subgroup Q} (hY : ∀ y ∈ Y, y ^ 2 = 1) :
     Nat.card Y ≤ 2 ^ 9 ∧
       (Nat.card Y = 2 ^ 9 → ∃ k : Q, Y = D.A.map (MulAut.conj k).toMonoidHom) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := D.finite
-  obtain ⟨P, hYP⟩ := (isPGroup_of_sq hY).exists_le_sylow
-  obtain ⟨g, hg⟩ := D.exists_conj_le_S (card_sylow_two D P)
+  obtain ⟨P, hYP⟩ := (OddStandard.Solomon75.isPGroup_two_of_sq hY).exists_le_sylow
+  obtain ⟨g, hg⟩ := D.exists_conj_le_S (ToddParabolic.card_sylow D P)
   have hψ : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
   have hle : Y.map (MulAut.conj g).toMonoidHom ≤ D.S := by
     rintro _ ⟨y, hy, rfl⟩
@@ -42,7 +37,7 @@ theorem card_le_of_sq (D : ToddParabolic Q) {Y : Subgroup Q} (hY : ∀ y ∈ Y, 
   have hc : ∀ x ∈ Y.map (MulAut.conj g).toMonoidHom, ∀ y ∈ Y.map (MulAut.conj g).toMonoidHom,
       x * y = y * x := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, mul_comm_of_sq_eq_one hY hx hy]
+    rw [← map_mul, ← map_mul, ComponentClassification.FooteLit.commute_of_sq_eq_one hY hx hy]
   obtain ⟨h1, h2⟩ := D.abelian_S _ hle hc
   rw [Subgroup.card_map_of_injective hψ] at h1 h2
   refine ⟨h1, fun h9 => ⟨g⁻¹, ?_⟩⟩
@@ -86,28 +81,18 @@ theorem toddA_sq (D : ToddParabolic L) : ∀ a ∈ toddA D, a ^ 2 = 1 := by
 theorem toddA_le_toddE (D : ToddParabolic L) (t : G) : toddA D ≤ toddE D t := le_sup_left
 
 theorem t_mem_toddE (D : ToddParabolic L) (t : G) : t ∈ toddE D t :=
-  mem_sup_right (mem_zpowers t)
-
-theorem eq_one_or_eq_of_mem_zpowers {z c : G} (hz : z ^ 2 = 1) (hc : c ∈ zpowers z) :
-    c = 1 ∨ c = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hc
-  rw [zpow_eq_zpow_emod k (n := 2) (by rw [zpow_two, ← sq, hz])]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
+  Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem exists_eq_or_eq_mul {Y : Subgroup G} {z : G} (hz : z ^ 2 = 1)
     (hc : ∀ y ∈ Y, y * z = z * y) {x : G} (hx : x ∈ Y ⊔ zpowers z) :
     ∃ y ∈ Y, x = y ∨ x = y * z := by
   have hcomm : ∀ a ∈ Y, ∀ b ∈ zpowers z, a * b = b * a := by
     intro a ha b hb
-    rcases eq_one_or_eq_of_mem_zpowers hz hb with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz hb with rfl | rfl
     · rw [mul_one, one_mul]
     · exact hc a ha
   obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcomm hx
-  rcases eq_one_or_eq_of_mem_zpowers hz hb with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq hz hb with rfl | rfl
   · exact ⟨a, ha, Or.inl (mul_one a)⟩
   · exact ⟨a, ha, Or.inr rfl⟩
 
@@ -157,7 +142,7 @@ theorem card_toddE (h : Setting G L D t) : Nat.card (toddE D t) = 2 ^ 10 := by
     rw [relIndex_bot_left, relIndex_bot_left, card_toddA] at e
     have h1 : (toddA D).relIndex (toddE D t) ≠ 1 := fun h1 =>
       h.t_not_mem (toddA_le D ((relIndex_eq_one.1 h1) (t_mem_toddE D t)))
-    have h0 : (toddA D).relIndex (toddE D t) ≠ 0 := relIndex_ne_zero_of_finite _ _
+    have h0 : (toddA D).relIndex (toddE D t) ≠ 0 := relIndex_ne_zero_of_finite' _ _
     rw [← e]
     calc 2 ^ 10 = 2 ^ 9 * 2 := by norm_num
       _ ≤ 2 ^ 9 * (toddA D).relIndex (toddE D t) := Nat.mul_le_mul_left _ (by omega)
@@ -216,8 +201,8 @@ theorem conjSubgroup_le (h : Setting G L D t) {g : G}
       (by rw [← hτ2]; exact pow_orderOf_eq_one τ) hτF hB hB2).trans_lt (by norm_num))
     (fun y hy hy2 => by
       obtain ⟨l, hl, -, rfl | rfl⟩ := h.eq_or_eq_mul_t hy hy2
-      · exact mem_sup_left hl
-      · exact mul_mem (mem_sup_left hl) (mem_sup_right (mem_zpowers t)))
+      · exact Subgroup.mem_sup_left hl
+      · exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right (mem_zpowers t)))
     hg
 
 theorem sylowType (h : Setting G L D t) {g : G}
@@ -225,11 +210,11 @@ theorem sylowType (h : Setting G L D t) {g : G}
     ∃ l ∈ L, conjSubgroup (toddE D t) g = conjSubgroup (toddE D t) l := by
   set X := conjSubgroup (toddE D t) g with hXdef
   have hXLt : X ≤ L ⊔ zpowers t := h.conjSubgroup_le hg
-  have hX2 : ∀ x ∈ X, x ^ 2 = 1 := conjSubgroup_sq h.toddE_sq g
-  have hXc : Nat.card X = 2 ^ 10 := by rw [card_conjSubgroup, h.card_toddE]
+  have hX2 : ∀ x ∈ X, x ^ 2 = 1 := OmegaEight.sq_eq_one_of_mem_conjSubgroup h.toddE_sq g
+  have hXc : Nat.card X = 2 ^ 10 := by rw [S153E.card_conjSubgroup153, h.card_toddE]
   have hcLt : ∀ y ∈ L, y * t = t * y := fun y hy => h.comm hy
   have hidx : L.relIndex X ≤ 2 := by
-    apply SolomonWong.index_le_two_of_forall
+    apply index_le_two_of_forall
     intro v₁ v₂ hv₁ hv₂
     rw [mem_subgroupOf] at hv₁ hv₂ ⊢
     obtain ⟨l₁, hl₁, h₁ | h₁⟩ := exists_eq_or_eq_mul h.t_sq hcLt (hXLt v₁.2)
@@ -267,7 +252,7 @@ theorem sylowType (h : Setting G L D t) {g : G}
   have hl'e : l' = x * t := by rw [hxl, mul_assoc, ← sq, h.t_sq, mul_one]
   have hl'c : ∀ y ∈ L ⊓ X, y * l' = l' * y := by
     intro y hy
-    have h1 : y * x = x * y := mul_comm_of_sq_eq_one hX2 hy.2 hxX
+    have h1 : y * x = x * y := ComponentClassification.FooteLit.commute_of_sq_eq_one hX2 hy.2 hxX
     have h2 : y * t = t * y := hcLt y hy.1
     rw [hl'e]
     calc y * (x * t) = (y * x) * t := by group
@@ -282,7 +267,7 @@ theorem sylowType (h : Setting G L D t) {g : G}
       rw [hY9]
       exact (card_le_of_le_L D hYsup hYsq).1)
   have hl'X : l' ∈ X := by
-    have : l' ∈ (L ⊓ X : Subgroup G) := hYeq ▸ mem_sup_right (mem_zpowers l')
+    have : l' ∈ (L ⊓ X : Subgroup G) := hYeq ▸ Subgroup.mem_sup_right (mem_zpowers l')
     exact this.2
   have htX : t ∈ X := by
     have : t = l'⁻¹ * x := by rw [hxl]; group
@@ -306,11 +291,11 @@ theorem sylowType (h : Setting G L D t) {g : G}
         rwa [show l * (l⁻¹ * a * l) * l⁻¹ = a by group]
       rw [hy']
       exact mul_mem this.2 htX
-  · rw [hXc, card_conjSubgroup, h.card_toddE]
+  · rw [hXc, S153E.card_conjSubgroup153, h.card_toddE]
 
 theorem fusion (h : Setting G L D t) {g : G} (hg : g⁻¹ * t * g ∈ toddE D t) :
     ∃ n ∈ normalizer (toddE D t : Set G), g⁻¹ * t * g = n⁻¹ * t * n :=
-  exists_normalizer_conj_eq (fun _ hb _ hc => mul_comm_of_sq_eq_one h.toddE_sq hb hc)
+  exists_normalizer_conj_eq (fun _ hb _ hc => ComponentClassification.FooteLit.commute_of_sq_eq_one h.toddE_sq hb hc)
     (fun _ hg' => by
       obtain ⟨l, hl, e⟩ := h.sylowType hg'
       exact ⟨l, h.le_H hl, e⟩) hg

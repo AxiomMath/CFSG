@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenDefs
 import CFSG.GroupTheory.Frattini.PSubgroupLift
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CDefs
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -144,14 +146,14 @@ private lemma exists_sylow_three_map_of_card_three {L H : Type*} [Group L] [Fini
   let N : Subgroup L := Astar.comap f
   have hNcard : Nat.card N = Nat.card f.ker * 3 := by
     rw [show N = Astar.comap f from rfl,
-      CFSG.GroupTheory.card_comap_eq_card_ker_mul_card f hf Astar, hAstar]
+      Semidihedral.FixedFieldCentralizer.preimage_card f hf Astar, hAstar]
   obtain ⟨Q⟩ : Nonempty (Sylow 3 N) := inferInstance
   let A : Subgroup L := (Q : Subgroup N).map N.subtype
   have hAsyl : CFSG.ABGLocalTools.IsSylowOf 3 A N := ⟨Q, rfl⟩
   have hA3 : Nat.card A = 3 := by
     rw [hAsyl.card_eq]
     have hfac : (Nat.card N).factorization 3 = 1 := by
-      rw [hNcard, Nat.factorization_mul (Nat.card_pos.ne') (by norm_num), Finsupp.add_apply,
+      rw [hNcard, Nat.factorization_mul (Nat.card_pos.ne') (by norm_num), add_apply,
         Nat.factorization_eq_zero_of_not_dvd hker3, Nat.Prime.factorization_self (by norm_num)]
     rw [hfac, pow_one]
   have hA3grp : IsPGroup 3 A := Q.isPGroup.map N.subtype
@@ -299,7 +301,7 @@ private lemma exists_mem_lift_pCore_quotient {I C : Subgroup G} (hCI : C ≤ I)
   let P : Subgroup G := (pCore 2 ↥I).map I.subtype
   have hPI : P ≤ I := Subgroup.map_subtype_le _
   have hPin : I ≤ Subgroup.normalizer (P : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype I (pCore 2 ↥I)
+    le_normalizer_map_subtype' I (pCore 2 ↥I)
   obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (pCore 2 ↥I) xb
   have : (P.subgroupOf I).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hPI).mpr hPin
@@ -333,7 +335,7 @@ theorem exists_card_three_inverted_of_sup_pCore_eq {n : ℕ} {I C : Subgroup G}
   have hPI : P ≤ I := Subgroup.map_subtype_le _
   have hPp : IsPGroup 2 P := (CFSG.pCore_isPGroup (p := 2) (G := ↥I)).map I.subtype
   have hPin : I ≤ Subgroup.normalizer (P : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype I (pCore 2 ↥I)
+    le_normalizer_map_subtype' I (pCore 2 ↥I)
   let φ : ↥I →* (↥I ⧸ pCore 2 ↥I) := QuotientGroup.mk' (pCore 2 ↥I)
   obtain ⟨xb, wb, hxb1, hxb3, hwb⟩ :=
     exists_ne_one_pow_three_eq_one_inv_of_isPSLType_two hI

@@ -177,3 +177,15 @@ theorem exact_model :
         .PSL 3 2 2 h)⟩
 
 end CFSG.ComponentClassification.PSL3Four
+
+end
+
+namespace CFSG.OddStandard.Seitz77.CaseBFin
+open CFSG.ComponentClassification.PSL3Four
+open scoped commutatorElement
+
+public theorem F4_two : (2 : F4) = 0 := by
+  have : ((2 : ℕ) : F4) = 0 := CharP.cast_eq_zero F4 2
+  exact_mod_cast this
+
+end CFSG.OddStandard.Seitz77.CaseBFin

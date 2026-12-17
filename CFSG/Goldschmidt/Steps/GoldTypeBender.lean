@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGoldsc
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvBasic
 public import CFSG.GroupTheory.SuzukiTwoGroups
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGoldschmidtBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,7 +19,7 @@ open CFSG.ComponentClassification.AschbacherToolkit.Bender (sylowCenter mem_sylo
   le_sylowCenter_of_card card_sylow_eq_of_mulEquiv)
 open CFSG.ComponentClassification.AschbacherToolkit.BenderExt (benderData_of_isBenderGroup)
 open CFSG.ComponentClassification.AschbacherToolkit.Goldschmidt (mem_sylowCenter_of_sq_eq_one
-  mem_center_of_conj_eq_one conjAct conjAct_apply)
+  conjAct conjAct_apply)
 
 section Omega
 
@@ -26,11 +28,8 @@ variable {G : Type*} [Group G]
 theorem omega1_le (T : Subgroup G) : Omega1 T ≤ T :=
   (Subgroup.closure_le _).2 fun _ ht => ht.1
 
-theorem mem_omega1 {T : Subgroup G} {t : G} (ht : t ∈ T) (ht2 : t ^ 2 = 1) : t ∈ Omega1 T :=
-  Subgroup.subset_closure ⟨ht, ht2⟩
-
 theorem omega1_eq_self {T : Subgroup G} (h : ∀ t ∈ T, t ^ 2 = 1) : Omega1 T = T :=
-  le_antisymm (omega1_le T) fun t ht => mem_omega1 ht (h t ht)
+  le_antisymm (omega1_le T) fun t ht => G310.mem_omega1 ht (h t ht)
 
 theorem conj_mem_omega1 {T : Subgroup G} {n : G} (hn : n ∈ Subgroup.normalizer (T : Set G))
     {x : G} (hx : x ∈ Omega1 T) : n * x * n⁻¹ ∈ Omega1 T := by
@@ -38,7 +37,7 @@ theorem conj_mem_omega1 {T : Subgroup G} {n : G} (hn : n ∈ Subgroup.normalizer
     refine (Subgroup.closure_le _).2 fun t ht => ?_
     rw [SetLike.mem_coe, Subgroup.mem_comap]
     change n * t * n⁻¹ ∈ Omega1 T
-    refine mem_omega1 ((Subgroup.mem_normalizer_iff.mp hn t).mp ht.1) ?_
+    refine G310.mem_omega1 ((Subgroup.mem_normalizer_iff.mp hn t).mp ht.1) ?_
     rw [conj_pow, ht.2, mul_one, mul_inv_cancel]
   exact h hx
 
@@ -64,7 +63,7 @@ theorem omega1_eq_sylowCenter_of_bender
   obtain ⟨-, hZ2, -, -⟩ := benderBorel_sylowCenter hB T
   refine le_antisymm ((Subgroup.closure_le _).2 fun t ht => ?_) fun z hz => ?_
   · exact mem_sylowCenter_of_sq_eq_one hB (by omega) T ht.1 ht.2
-  · exact mem_omega1 (sylowCenter_le _ hz) (hZ2 z hz)
+  · exact G310.mem_omega1 (sylowCenter_le _ hz) (hZ2 z hz)
 
 theorem omega1_props_of_bender
     (hX : fusionIsBenderGroup X) (T : Sylow 2 X) :
@@ -93,27 +92,11 @@ theorem isMulCommutative_of_psl2_even
     {f : ℕ} (hf : 2 ≤ f) (e : X ≃* PSL(2, GaloisField 2 f))
     (T : Sylow 2 X) : IsMulCommutative (T : Subgroup X) := by
   have : Finite PSL(2, GaloisField 2 f) := Finite.of_equiv X e.toEquiv
-  have hB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+  have hB := (Open.bender_psl2_borel_full
     f hf).map_mulEquiv e.symm
   obtain ⟨-, -, hZ, hT⟩ := benderBorel_sylowCenter hB T
   have hle := le_sylowCenter_of_card (T := (T : Subgroup X)) (by rw [hZ, hT, pow_one])
   exact ⟨⟨fun a b => Subtype.ext ((mem_sylowCenter.mp (hle b.2)).2 a a.2)⟩⟩
-
-omit [Finite X] in
-theorem exists_ne_one_of_two_lt {S : Subgroup X} [Finite S] (h : 2 < Nat.card S) :
-    ∃ a ∈ S, ∃ b ∈ S, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  have : Fintype S := Fintype.ofFinite _
-  obtain ⟨a, b, c, hab, hac, hbc⟩ :=
-    (Fintype.two_lt_card_iff (α := S)).mp (by rwa [← Nat.card_eq_fintype_card])
-  have hne : ∀ u v : S, u ≠ v → (u : X) ≠ v := fun u v h h' => h (Subtype.ext h')
-  have h1 : ∀ u : S, u ≠ 1 → (u : X) ≠ 1 := fun u h h' => h (Subtype.ext h')
-  by_cases ha : a = 1
-  · exact ⟨b, b.2, c, c.2, h1 b fun h => hab (ha.trans h.symm),
-      h1 c fun h => hac (ha.trans h.symm), hne b c hbc⟩
-  by_cases hb : b = 1
-  · exact ⟨a, a.2, c, c.2, h1 a ha, h1 c fun h => hbc (hb.trans h.symm), hne a c hac⟩
-  · exact ⟨a, a.2, b, b.2, h1 a ha, h1 b hb, hne a b hab⟩
 
 theorem commutator_le_sylowCenter_of_bender
     (hX : fusionIsBenderGroup X) (T : Sylow 2 X) :
@@ -151,7 +134,7 @@ theorem commutator_le_sylowCenter_of_bender
   have hS : CFSG.GroupTheory.IsSuzukiTwoGroup (T : Subgroup X) := by
     refine ⟨inferInstance, T.isPGroup, hab, ?_, (conjAct hDle).range, ?_, ?_⟩
     · obtain ⟨a, ha, b, hb, ha1, hb1, hab'⟩ :=
-        exists_ne_one_of_two_lt (S := sylowCenter (T : Subgroup X)) (by omega)
+        exists_ne_one_of_two_lt (B := sylowCenter (T : Subgroup X)) (by omega)
       exact ⟨_, _, hord a ha ha1, hord b hb hb1, fun h => hab' (congrArg Subtype.val h)⟩
     · have : IsCyclic D := hDcyc
       exact isCyclic_of_surjective _ (conjAct hDle).rangeRestrict_surjective
@@ -267,7 +250,7 @@ theorem card_sylow_of_bender
   · have : Finite PSL(2, GaloisField 2 f) := Finite.of_equiv X e.toEquiv
     obtain ⟨R'⟩ := (inferInstance : Nonempty (Sylow 2 PSL(2, GaloisField 2 f)))
     obtain ⟨-, -, -, hR'⟩ := benderBorel_sylowCenter
-      (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f hf) R'
+      (Open.bender_psl2_borel_full f hf) R'
     refine card_sylow_eq_card_add_one_of_mulEquiv e (R' := R') ?_ R
     rw [CFSG.Walter.psl2_even_card_sylow (by omega), hR', pow_one]
   · let k := GaloisField 2 f

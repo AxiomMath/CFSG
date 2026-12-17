@@ -84,7 +84,7 @@ theorem stdSubSmallAt_of_cover_facts (hcov : StdSubCoverAt G) (hinn4 : StdSubInn
   have hZ3 : ∀ z' ∈ L, (∀ l ∈ L, l * z' = z' * l) → ¬ 3 ∣ orderOf z' := by
     intro z' hz'L hz'c h3
     have hcent : z' ∈ Subgroup.centralizer (L : Set G) := Subgroup.mem_centralizer_iff.2 hz'c
-    have hcm : CentMod 3 L z' := centMod_of_mem_centralizer hcent
+    have hcm : CentMod 3 L z' := Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hcent
     have hO : z' ∈ GLAPPrimeCoreOf 3 L := mem_glaPPrimeCoreOf_of_centMod hZb hz'L hcm
     have hd : orderOf z' ∣ Nat.card ↥(GLAPPrimeCoreOf 3 L) := Subgroup.orderOf_dvd_natCard _ hO
     exact not_dvd_card_glaPPrimeCoreOf Nat.prime_three L (h3.trans hd)
@@ -95,7 +95,7 @@ theorem stdSubSmallAt_of_cover_facts (hcov : StdSubCoverAt G) (hinn4 : StdSubInn
       by_contra hnb
       exact hD4 (hbinn b (hBN hb) (hBel.2 b hb) hnb)
   obtain ⟨hxnL, hcard, T, hTL, hT2, hT1, hBT, hTO⟩ := cover_core hS hperf hOz hZ3 hinn'
-  have hAel : IsElemAbelian 3 (B ⊓ L) := isElemAbelian_mono hBel inf_le_left
+  have hAel : IsElemAbelian 3 (B ⊓ L) := MovingAround.l1110_isElemAbelian_of_le hBel inf_le_left
   have hAN : B ⊓ L ≤ Subgroup.normalizer (T : Set G) := inf_le_left.trans hBT
   obtain ⟨hc27, hc9⟩ := hc (B ⊓ L) T inf_le_right hAel hTL hT2 hTO hAN
   have hB81 : 81 ≤ Nat.card B := by simpa using hB4
@@ -113,7 +113,7 @@ theorem stdSubSmallAt_of_cover_facts (hcov : StdSubCoverAt G) (hinn4 : StdSubInn
       (MulEquiv.refl (PSimple 3 L))
     have hker : ¬ 3 ∣ Nat.card π.ker := CatB.not_three_dvd_card_ker L hπk hZb
     obtain ⟨W, hW3, hWmap, hWinj⟩ := CatB.exists_pSubgroup_lift Nat.prime_three π hker
-      (isPGroup_of_isElemAbelian hE₀) (by rw [MonoidHom.range_eq_top.2 hπs]; exact le_top)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₀) (by rw [MonoidHom.range_eq_top.2 hπs]; exact le_top)
     obtain ⟨hEel, hEcard⟩ := CatB.map_subtype_isElemAbelian_card π hWmap hWinj hE₀
     have hsq := three_mul_card_le hS hxnL hz2 hz1 hzL hzcL hEel (Subgroup.map_subtype_le W)
     rw [hEcard, hE₀c] at hsq

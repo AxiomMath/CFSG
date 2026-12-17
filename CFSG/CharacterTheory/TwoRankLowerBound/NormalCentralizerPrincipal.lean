@@ -298,7 +298,7 @@ theorem normalCentralizer_principal_detection {group : Type*} [Group group] [Fin
       rw [← hvalue] at hresidue
       by_contra hnot
       rw [ite_eq_right hnot] at hresidue
-      exact one_ne_zero hresidue
+      exact (Ideal.Quotient.zero_ne_one_iff.mpr ‹ideal.IsMaximal›.ne_top).symm hresidue
     exact (sameCoefficientBlock_iff_centralCharacterResidueHom_eq localBasis ideal localLabel localPrincipal).mp
       (sameCoefficientBlock_symm localBasis _ ((coefficientBlock_mem_iff _ _ _ _).mp hmember))
   · intro hequal

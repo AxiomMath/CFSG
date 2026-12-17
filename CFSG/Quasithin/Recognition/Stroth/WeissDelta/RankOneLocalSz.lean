@@ -63,7 +63,7 @@ theorem rankOneData_suzukiGroup
         (mem_suzukiB_iff hK).2 ⟨u, v, l, rfl⟩, suzukiSElt a K c d,
         suzukiU_le_suzukiB a K (suzukiSElt_mem_suzukiU a K c d), ?_⟩
       simp [h]
-  refine ⟨CFSG.LieType.SteinbergBR.isPGroup_suzukiU hK, hUbot,
+  refine ⟨AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK, hUbot,
     exists_sylow_eq_suzukiU hK, suzukiU_le_suzukiB a K, ?_, ?_, ?_⟩
   · have : IsSimpleGroup (suzukiGroup a K) := (suzuki_simple ha hK).2.2
     intro M hUM hM

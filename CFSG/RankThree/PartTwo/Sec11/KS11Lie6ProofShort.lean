@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie5ProofConjRep
 public import CFSG.RankThree.PartOne.KGD.D4Frame
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

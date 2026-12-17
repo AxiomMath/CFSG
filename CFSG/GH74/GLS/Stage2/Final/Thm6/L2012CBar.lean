@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012Y
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.SL2BoundBar
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L208g2Inst
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -170,7 +173,7 @@ theorem relIndex_R_S1_le_two (hSC : S ≤ Cen z) (hP : Stage1Pair G z S q L₁ L
   have hRS1 := rc_le_S1 hSC hP
   have e2 := Subgroup.relIndex_mul_relIndex (RC S z) (S1 S z) S hRS1 bar_S1_le_S
   have hc : 2 ≤ (S1 S z).relIndex S := by
-    have h0 : (S1 S z).relIndex S ≠ 0 := bar_relIndex_ne_zero _ _
+    have h0 : (S1 S z).relIndex S ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
     have h1 : (S1 S z).relIndex S ≠ 1 := fun h => not_S_le_S1 hP (Subgroup.relIndex_eq_one.1 h)
     omega
   by_contra hgt
@@ -191,7 +194,7 @@ theorem Rb_idx_S1 (hSC : S ≤ Cen z) (hP : Stage1Pair G z S q L₁ L₂) (hidx 
   · right
     have hyR' : y' ∉ RC S z := fun h => hyR ⟨⟨y', hy'C⟩, Subgroup.mem_subgroupOf.mpr h, rfl⟩
     have hidx2 : ((RC S z).subgroupOf (S1 S z)).index = 2 := by
-      have h0 : (RC S z).relIndex (S1 S z) ≠ 0 := bar_relIndex_ne_zero _ _
+      have h0 : (RC S z).relIndex (S1 S z) ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
       have h1 : (RC S z).relIndex (S1 S z) ≠ 1 := fun h => hyR' (Subgroup.relIndex_eq_one.1 h hy'S')
       show (RC S z).relIndex (S1 S z) = 2
       omega

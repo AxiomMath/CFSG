@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PBranch
 public import CFSG.ClassicalInvolution.Q3.Generation
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -41,7 +42,7 @@ theorem le_centralizer_pair (h : IsEdge3 Ω K₁ K₂ z₁ z₂) :
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
   rcases hx with rfl | hx
-  · exact (Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.cls₁.subnormal hk)).symm
+  · exact (Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.cls₁.subnormal hk)).symm
   · rw [Set.mem_singleton_iff] at hx
     subst hx
     exact (h.comm k hk _ h.cls₂.mem).symm
@@ -134,7 +135,7 @@ theorem exists_edge3 [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
     have := hall g
     calc g * z = g * z * g⁻¹ * g := by group
       _ = z * g := by rw [this]
-  exact Balance.not_subset_center_of_ne_one hnab hz.ne_one (Set.singleton_subset_iff.mpr hcen)
+  exact not_subset_center_of_ne_one hnab hz.ne_one (Set.singleton_subset_iff.mpr hcen)
 
 end Class
 

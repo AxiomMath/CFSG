@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.K133Spor.HSPairSound
 public import CFSG.RankThree.Native.HSMcLFiveCentralizers
+import Certificates.Kernel.HS100.Five
+import Certificates.Kernel.HSMcLFive.HSFacts
 
 public section
 
@@ -56,13 +58,13 @@ theorem hsRecordFree
   obtain ⟨⟨h0, h2⟩, h23⟩ := hcheck
   rcases hi with rfl | rfl | rfl
   · rw [← hC0] at hu hf
-    exact pairFree_of_check hs100FiveKeys_lt hs100FiveC0_enum (rep_hs100FiveLine 0) h0 hu hf hu2
+    exact pairFree_of_check CertificateChecks.KernelHSMcLFive.hpk CertificateChecks.KernelHS100.c0_enumOK (rep_hs100FiveLine 0) h0 hu hf hu2
       hu1 hf5 hf1 hfi hcomm
   · rw [← hC2] at hu hf
-    exact pairFree_of_check hs100FiveKeys_lt hs100FiveC2_enum (rep_hs100FiveLine 2) h2 hu hf hu2
+    exact pairFree_of_check CertificateChecks.KernelHSMcLFive.hpk CertificateChecks.KernelHS100.c2_enumOK (rep_hs100FiveLine 2) h2 hu hf hu2
       hu1 hf5 hf1 hfi hcomm
   · rw [← hC23] at hu hf
-    exact pairFree_of_check hs100FiveKeys_lt hs100FiveC23_enum (rep_hs100FiveLine 23) h23 hu hf
+    exact pairFree_of_check CertificateChecks.KernelHSMcLFive.hpk CertificateChecks.KernelHS100.c23_enumOK (rep_hs100FiveLine 23) h23 hu hf
       hu2 hu1 hf5 hf1 hfi hcomm
 
 theorem hsPairFree

@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item116FusionCases
 import CFSG.RankThree.PartTwo.Sec11.Item116TheoremO
 import CFSG.RankThree.PartTwo.Sec6.Item65Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,38 +21,10 @@ section General
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem exists_zpow_mul_zpow_of_mem_closure_pair {x y : G} (hxy : x * y = y * x) {z : G}
-    (hz : z ∈ Subgroup.closure ({x, y} : Set G)) : ∃ i j : ℤ, z = x ^ i * y ^ j := by
-  induction hz using Subgroup.closure_induction with
-  | mem w hw =>
-    rcases hw with rfl | hw
-    · exact ⟨1, 0, by simp⟩
-    · rw [Set.mem_singleton_iff] at hw
-      subst hw
-      exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul u v _ _ hu hv =>
-    obtain ⟨i, j, rfl⟩ := hu
-    obtain ⟨k, l, rfl⟩ := hv
-    refine ⟨i + k, j + l, ?_⟩
-    have hcom : y ^ j * x ^ k = x ^ k * y ^ j :=
-      ((Commute.zpow_zpow (hxy : Commute x y) k j).eq).symm
-    calc x ^ i * y ^ j * (x ^ k * y ^ l) = x ^ i * (y ^ j * x ^ k) * y ^ l := by group
-      _ = x ^ i * (x ^ k * y ^ j) * y ^ l := by rw [hcom]
-      _ = x ^ (i + k) * y ^ (j + l) := by rw [zpow_add, zpow_add]; group
-  | inv u _ hu =>
-    obtain ⟨i, j, rfl⟩ := hu
-    refine ⟨-i, -j, ?_⟩
-    have hcom : y ^ (-j) * x ^ (-i) = x ^ (-i) * y ^ (-j) :=
-      ((Commute.zpow_zpow (hxy : Commute x y) (-i) (-j)).eq).symm
-    calc (x ^ i * y ^ j)⁻¹ = y ^ (-j) * x ^ (-i) := by group
-      _ = x ^ (-i) * y ^ (-j) := hcom
-
-omit [Finite G] in
 theorem exists_zpowers_eq_mul {c a : G} (hca : c * a = a * c) (ha3 : a ^ 3 = 1) {e : G}
     (he : e ∈ Subgroup.closure ({c, a} : Set G)) (hec : e ∉ Subgroup.zpowers c) :
     ∃ b ∈ Subgroup.zpowers c, Subgroup.zpowers e = Subgroup.zpowers (a * b) := by
-  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hca he
+  obtain ⟨i, j, rfl⟩ := mem_closure_pair_of_commute hca he
   have ha3' : a ^ (3 : ℤ) = 1 := by exact_mod_cast ha3
   have hj := zpow_eq_zpow_emod j ha3'
   have hj0 : 0 ≤ j % 3 := Int.emod_nonneg j (by norm_num)
@@ -72,19 +48,6 @@ theorem exists_zpowers_eq_mul {c a : G} (hca : c * a = a * c) (ha3 : a ^ 3 = 1) 
     calc (c ^ i * a ^ j)⁻¹ = c ^ (-i) * a ^ (-j) := by rw [hcomm i j]; group
       _ = a * c ^ (-i) := by rw [hj', hcomm1 (-i)]
 
-omit [Finite G] in
-theorem centralizer_eq_of_zpowers_eq {x y : G} (h : Subgroup.zpowers x = Subgroup.zpowers y) :
-    Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G) := by
-  rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-    GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, h]
-
-omit [Finite G] in
-theorem thetaComponentsAt_eq_of_zpowers_eq {x y : G}
-    (h : Subgroup.zpowers x = Subgroup.zpowers y) :
-    thetaComponentsAt 3 x = thetaComponentsAt 3 y := by
-  rw [thetaComponentsAt_eq_thetaComponentsIn, thetaComponentsAt_eq_thetaComponentsIn,
-    centralizer_eq_of_zpowers_eq h]
-
 theorem zpowers_eq_of_mem_of_ne_one {x y : G} (hx3 : x ^ 3 = 1) (hy : y ∈ Subgroup.zpowers x)
     (hy1 : y ≠ 1) : Subgroup.zpowers y = Subgroup.zpowers x := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -103,7 +66,7 @@ theorem card_theta_centralizer_conj (x g : G) :
     Nat.card (inSubgroup (aschbacherSolvableCore 3)
         (Subgroup.centralizer ({g * x * g⁻¹} : Set G))) =
       Nat.card (inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({x} : Set G))) := by
-  rw [← MulAut.conj_apply, ← map_centralizer_singleton, ← map_inSubgroup_aschbacherSolvableCore,
+  rw [← MulAut.conj_apply, ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, ← map_inSubgroup_aschbacherSolvableCore,
     Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 omit [Finite G] in
@@ -111,7 +74,7 @@ theorem map_conj_sec11K (L : Subgroup G) (x g : G) :
     (sec11K L x).map (MulAut.conj g).toMonoidHom =
       sec11K (L.map (MulAut.conj g).toMonoidHom) (g * x * g⁻¹) := by
   rw [sec11K, sec11K, map_inSubgroup_perfectResidual,
-    Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_centralizer_singleton, MulAut.conj_apply]
+    Subgroup.map_inf _ _ _ (MulAut.conj g).injective, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, MulAut.conj_apply]
 
 omit [Finite G] in
 theorem sec11K_mul_eq {L : Subgroup G} {x b : G} (hb : ∀ l ∈ L, l * b = b * l) :
@@ -187,7 +150,7 @@ theorem mem_sec11K_d (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R Y) {d : G}
   have hA : A = Subgroup.closure {c, a, d} := by
     rw [← Item116Fusion.closure_cda_eq h hdL hdc, Set.pair_comm d a]
   have haB : a ∉ Subgroup.closure ({c, d} : Set G) := fun ha =>
-    Item116Fusion.not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
+    Sec11Std.a_not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
   exact (basic_facts_of_conj h45 h hdL hA h.a_mem haB).2.2.2.2
 
 theorem exists_orderOf_eq_two_mem_sec11K (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R Y)
@@ -224,7 +187,7 @@ theorem map_conj_sec11K_eq (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R Y) {w 
     calc w * c = w * c * w⁻¹ * w := by group
       _ = c * w := by rw [hwc]
   have hwH : w ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at hwC
+    rw [centralizer_singleton_eq_centralizer_zpowers] at hwC
     exact Subgroup.centralizer_le_normalizer _ hwC
   have hwL : L.map (MulAut.conj w).toMonoidHom = L :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (h.normalizer_le_normalizer_L h45 hwH)
@@ -257,7 +220,7 @@ theorem false_of_bcD8_of_odd_core (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R
   have hc1 := h.ne_one
   have hcB : c ∈ Subgroup.closure ({c, d} : Set G) := Subgroup.subset_closure (by simp)
   have haB : a ∉ Subgroup.closure ({c, d} : Set G) := fun ha =>
-    Item116Fusion.not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
+    Sec11Std.a_not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
   have hac : a ∉ Subgroup.zpowers c := fun ha => haB (Subgroup.zpowers_le.mpr hcB ha)
   set F := Subgroup.closure ({c, a} : Set G) with hF
   have hFA : F ≤ A := by
@@ -283,7 +246,7 @@ theorem false_of_bcD8_of_odd_core (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R
   have htLa : t ∈ L ⊓ Subgroup.centralizer ({a} : Set G) := Subgroup.map_subtype_le _ htK
   have hLc := Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
   have hFT : F ≤ Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
-    rw [← GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, hF,
+    rw [← centralizer_singleton_eq_centralizer_zpowers, hF,
       Subgroup.closure_le]
     intro y hy
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
@@ -296,7 +259,7 @@ theorem false_of_bcD8_of_odd_core (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R
       _ = 1 := by rw [h1]; group)
   have hYnL : Y.map (MulAut.conj n).toMonoidHom ∈ thetaComponentsAt 3 a := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj n) h.mem_thetaComponentsAt_Y
-    rwa [MulAut.conj_apply, thetaComponentsAt_eq_of_zpowers_eq
+    rwa [MulAut.conj_apply, Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq
       (zpowers_eq_of_mem_of_ne_one (hexp a haA) hna hna1)] at h1
   have hcYn := mem_map_conj_of_conj_mem_zpowers h45 h hdL hdc hnd
   have htr := Item116Fusion.exists_transvection_eq h hdL hWB hirr hdc
@@ -309,7 +272,7 @@ theorem false_of_bcD8_of_odd_core (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R
     rw [hwa]
     exact he
   have hea : thetaComponentsAt 3 e = thetaComponentsAt 3 (w * a * w⁻¹) :=
-    thetaComponentsAt_eq_of_zpowers_eq he'
+    Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq he'
   have hKw := map_conj_sec11K_eq h45 h hwc hwa hb
   refine ⟨Y.map (MulAut.conj w).toMonoidHom, ?_,
     (Y.map (MulAut.conj n).toMonoidHom).map (MulAut.conj w).toMonoidHom, ?_, ?_, ?_, ?_, ?_⟩
@@ -324,7 +287,7 @@ theorem false_of_bcD8_of_odd_core (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R
     rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hwc] at this
   · intro hY
     exact hYn (Subgroup.map_injective (MulAut.conj w).injective hY).symm
-  · rw [centralizer_eq_of_zpowers_eq he', card_theta_centralizer_conj]
+  · rw [centralizer_singleton_eq_of_zpowers_eq he', card_theta_centralizer_conj]
     exact hodd
 
 theorem false_of_bcD8_of_odd (hP2b : Item116P2b) (h45 : Sec4.Item4_5)
@@ -375,7 +338,7 @@ theorem exists_bcD8_of_not_mem (h : Sec11Std G A c L a R Y) {d : G}
     · exact h.mem_A
     · exact hdA
   have haB : a ∉ B := fun ha =>
-    Item116Fusion.not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
+    Sec11Std.a_not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
   have hconjB : ∀ g ∈ W, ∀ y ∈ B, g * y * g⁻¹ ∈ B := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp (hWB hg) y).mp hy
   have hwW' : w⁻¹ ∈ W := W.inv_mem hwW
@@ -388,7 +351,7 @@ theorem exists_bcD8_of_not_mem (h : Sec11Std G A c L a R Y) {d : G}
     · exfalso
       apply hwx
       have hvH : w⁻¹ ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-        apply mem_normalizer_of_forall_conj_mem
+        apply uc611_fus_mem_normalizer_of_conj_le
         intro u hu
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
         have hc3 : c ^ 3 = 1 := hexp c h.mem_A

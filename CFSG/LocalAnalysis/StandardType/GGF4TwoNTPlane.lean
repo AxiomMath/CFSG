@@ -48,16 +48,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 section CertFree
 
-private theorem rootChar_mul {L : Type} [Field L] (a b : Fin Tag.F4.rank → Lˣ)
-    (v : Fin Tag.F4.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-private theorem rootChar_inv {L : Type} [Field L] (a : Fin Tag.F4.rank → Lˣ)
-    (v : Fin Tag.F4.rank → ℤ) :
-    rootChar a⁻¹ v = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.inv_apply, inv_zpow, Finset.prod_inv_distrib]
-
 private theorem rootDiagUnit_pow_three {L : Type} [Field L] (a : Fin Tag.F4.rank → Lˣ) :
     rootDiagUnit .F4 (a ^ 3) = rootDiagUnit .F4 a ^ 3 :=
   map_pow (rootDiagUnitHom .F4 L) a 3
@@ -135,7 +125,7 @@ theorem threeC_data_of_regular_plane (K : Type) [Field K] [Finite K] [CharP K 2]
     rw [hHcard, hPc] at hcard_eq
     norm_num at hcard_eq
   obtain ⟨-, f, hfP, hfH⟩ :=
-    (IsConcreteLE.lt_iff_le_and_exists).1 (lt_of_le_of_ne hHle hHne)
+    (lt_iff_le_and_exists_mem_notMem).1 (lt_of_le_of_ne hHle hHne)
   have hgen : P = Subgroup.closure ({e, f} : Set (adjointGroup .F4 K)) := by
     set C : Subgroup (adjointGroup .F4 K) :=
       Subgroup.closure ({e, f} : Set (adjointGroup .F4 K)) with hC
@@ -268,12 +258,12 @@ theorem threeC_data_of_regular_plane (K : Type) [Field K] [Finite K] [CharP K 2]
         obtain ⟨ay, hay, hcy⟩ := hpy
         refine ⟨ax * ay, ?_, ?_⟩
         · rw [rootDiagUnit_mul, hax, hay, map_mul]
-        · rw [rootChar_mul, hcx, hcy, mul_one]
+        · rw [ClassicalInvolution.Balance.Bootstrap.rootChar_mul_tuple', hcx, hcy, mul_one]
       · intro x hx hpx
         obtain ⟨ax, hax, hcx⟩ := hpx
         refine ⟨ax⁻¹, ?_, ?_⟩
         · rw [← rootDiagUnit_inv, hax, map_inv]
-        · rw [rootChar_inv, hcx, inv_one]
+        · rw [RankThree.PartTwo.Sec8.ReeF4Conj2Proof.rootChar_inv', hcx, inv_one]
     have hcard := card_triPairing_eq_twelve (k ⟨e, heP⟩) (k ⟨f, hfP⟩) hy hno
     refine ⟨a ⟨e, heP⟩, ?_, ?_⟩
     · rw [← ha ⟨e, heP⟩]

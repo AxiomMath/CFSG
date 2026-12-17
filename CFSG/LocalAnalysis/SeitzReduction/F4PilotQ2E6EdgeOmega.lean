@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6EdgeMat
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaCTParamMinus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -169,7 +170,7 @@ theorem eq_one_of_mem_center_SL4_two (hK : Nat.card K = 2) {g : SpecialLinearGro
     (hg : g ∈ center (SpecialLinearGroup (Fin 4) K)) : g = 1 := by
   obtain ⟨r, hr, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hg
   have hr1 : r = 1 := by
-    rcases SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hK r with h | h
+    rcases eq_zero_or_eq_one_of_card hK r with h | h
     · rw [h, Fintype.card_fin, zero_pow (by norm_num)] at hr
       exact absurd hr zero_ne_one
     · exact h

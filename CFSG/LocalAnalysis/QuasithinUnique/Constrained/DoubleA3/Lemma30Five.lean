@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma30
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Statements
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -51,7 +53,7 @@ theorem normalizer_eq_baum (hD : AppC.C56DoubleA3)
         conjSubgroup_conjSubgroup L s n
       exact conjSubgroup_eq_iff_mem_normalizer.mp (e.trans h1)
   have hnU₂ : S ⊓ normalizer (L : Set G) ≤ normalizer (blockU2 L s : Set G) := fun g hg => by
-    have e : blockU2 L s = blockU (conjR L s) := (blockU_conjR L s).symm
+    have e : blockU2 L s = blockU (conjR L s) := (YG.DoubleA3.blockU_conjR L s).symm
     rw [e]
     exact C1.mem_normalizer_blockU (hNLs hg)
   have hntU : ¬ S ⊓ normalizer (L : Set G) ≤ centralizer (blockU L : Set G) := fun hle => by
@@ -133,10 +135,10 @@ theorem normalizer_eq_baum (hD : AppC.C56DoubleA3)
           rw [hh]; exact hdLs l hl
       exact (Subgroup.mem_centralizer_iff.mp (hle hy) d (Set.mem_singleton d)).symm
     have hu12 : u₁ * u₂ ∈ blockU0 S L := by
-      rw [hU0eq]; exact mul_mem (mem_sup_left hu₁U) (mem_sup_right hu₂U)
+      rw [hU0eq]; exact mul_mem (Subgroup.mem_sup_left hu₁U) (Subgroup.mem_sup_right hu₂U)
     have hg : g = (u₁ * u₂) * d := by rw [hd]; group
     rw [hQ, hg]
-    exact mul_mem (mem_sup_right hu12) (mem_sup_left ⟨hdS, hdC⟩)
+    exact mul_mem (Subgroup.mem_sup_right hu12) (Subgroup.mem_sup_left ⟨hdS, hdC⟩)
   have hcardN : Nat.card ↥(S ⊓ normalizer (L : Set G)) ≤ 4 * Nat.card ↥(pCoreOf 2 H) := by
     have h1 := C5.card_eq_card_mul_relIndex
       (inf_le_left.trans inf_le_left : ((S ⊓ normalizer (L : Set G) ⊓ centralizer (blockU L : Set G)) ⊓
@@ -153,7 +155,7 @@ theorem normalizer_eq_baum (hD : AppC.C56DoubleA3)
     pCoreOf_le_centralizer hcfg hU0 hQ
   obtain ⟨x, hxT, hxS, hc1, hc0, -, -, -⟩ := exists_good_elt hD hcfg hcs.le_T le_rfl hidx
   have hxN : x ∈ normalizer (baum S : Set G) :=
-    normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hcs.le_T hidx hxT)
+    normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hcs.le_T hidx hxT)
   have hUxB : conjSubgroup (blockU L) x ≤ baum S :=
     (C5.conjSubgroup_mono hUB x).trans (le_of_eq (C5.conjSubgroup_eq_self hxN))
   have hcc : ∀ a ∈ blockU L ⊔ conjR (blockU L) x, ∀ b ∈ blockU2 L s ⊔ conjR (blockU2 L s) x,
@@ -162,7 +164,7 @@ theorem normalizer_eq_baum (hD : AppC.C56DoubleA3)
       b hb).symm
   have hUxC₂ : conjSubgroup (blockU L) x ≤ centralizer (blockU2 L s : Set G) := fun a ha =>
     Subgroup.mem_centralizer_iff.mpr fun b hb =>
-      (hcc a (mem_sup_right ha) b (mem_sup_left hb)).symm
+      (hcc a (Subgroup.mem_sup_right ha) b (Subgroup.mem_sup_left hb)).symm
   have hQ₁₂ : baum S ⊓ centralizer (blockU L : Set G) ≠
       baum S ⊓ centralizer (blockU2 L s : Set G) := by
     intro heq
@@ -261,10 +263,10 @@ theorem lemma2_4_30_five (hD : AppC.C56DoubleA3)
   have hS : S = baum S ⊔ Subgroup.zpowers s := by
     refine le_antisymm (fun g hg => ?_) (sup_le inf_le_left (Subgroup.zpowers_le.mpr hs))
     rcases hdich g hg with h | h
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have : g = (g * s⁻¹) * s := by group
       rw [this]
-      exact mul_mem (mem_sup_left h) (mem_sup_right (Subgroup.mem_zpowers s))
+      exact mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (Subgroup.mem_zpowers s))
   have hsq : s * s ∈ baum S := by
     rcases hdich (s * s) (S.mul_mem hs hs) with h | h
     · exact h

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A5Sit15g
 public import CFSG.Quasithin.H13.A5SitSp4Card
 public import CFSG.Quasithin.H13.A5SitSp4Norm
 public import CFSG.Quasithin.H13.A5Sit15e
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -37,7 +38,7 @@ theorem no_index_five {X Ω : Subgroup (MulAut (Multiplicative V4))} (hXS : X �
   have hmod := card_sylow_modEq_one 3 ↥X
   rw [Sylow.card_eq_index_normalizer Syl, hSyl'] at hmod
   have hΩN : Ω.subgroupOf X ≤ Subgroup.normalizer (P' : Set ↥X) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun g hg p hp => ?_
+    refine CFSG.le_normalizer_of_conj fun g hg p hp => ?_
     rw [Subgroup.mem_subgroupOf] at hg
     rw [hP'def, Subgroup.mem_subgroupOf] at hp ⊢
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -93,7 +94,7 @@ theorem H_eq_of_U (h36 : Nat.card P.Φ.range = 36) {G₁ : Subgroup G}
   have hUU1 : conjClosure V₃ H ≤ conjClosure V₃ G₁ := conjClosure_mono le_rfl hHG1
   have hU1Q1 : conjClosure V₃ G₁ ≤ pCoreOf 2 G₁ := hF1.conjClosure_Vp_le_pCoreOf
   have hU1 : conjClosure V₃ G₁ = conjClosure V₃ H := le_antisymm (hU1Q1.trans hQ1.le) hUU1
-  have hQ1T : pCoreOf 2 G₁ ≤ T := pCoreOf_two_le_of_isSylowTwoOf hF1.sylow_H
+  have hQ1T : pCoreOf 2 G₁ ≤ T := F53Push.pCoreOf_le_of_sylow hF1.sylow_H
   have hQ1Q : pCoreOf 2 G₁ ≤ pCoreOf 2 H :=
     le_pCoreOf_of_le_normalizer 2 (hQ1T.trans S.T_le_H)
       (hHG1.trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
@@ -181,7 +182,7 @@ theorem H_eq_of_Q (h36 : Nat.card P.Φ.range = 36) {G₁ : Subgroup G}
     apply le_antisymm
     · have hK : φ.ker.map G₁.subtype ≤ pCoreOf 2 G₁ :=
         le_pCoreOf_of_le_normalizer 2 (Subgroup.map_subtype_le _)
-          (A5.le_normalizer_of_forall_conj_mem fun g hg k hk => by
+          (CFSG.le_normalizer_of_conj fun g hg k hk => by
             obtain ⟨k', hk', rfl⟩ := hk
             exact ⟨⟨g, hg⟩ * k' * ⟨g, hg⟩⁻¹,
               (MonoidHom.normal_ker φ).conj_mem k' hk' _, rfl⟩)

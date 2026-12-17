@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.CertTwoLocal
 public import CFSG.Quasithin.Recognition.CertF6Bridge
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,39 +15,18 @@ section Transport
 
 variable {G H : Type*} [Group G] [Group H]
 
-private theorem map_symm_map' (φ : G ≃* H) (M : Subgroup G) :
-    (M.map φ.toMonoidHom).map φ.symm.toMonoidHom = M := by
-  ext g
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    simpa using hm
-  · intro hg
-    exact ⟨φ g, ⟨g, hg, rfl⟩, by simp⟩
-
-theorem isSylowTwoOf_top_map (φ : G ≃* H) {S : Subgroup G} (h : IsSylowTwoOf S ⊤) :
-    IsSylowTwoOf (S.map φ.toMonoidHom) ⊤ := by
-  obtain ⟨-, hp, hidx⟩ := h
-  refine ⟨le_top, hp.map _, ?_⟩
-  have e1 : (S.subgroupOf ⊤).index = S.index := Subgroup.relIndex_top_right S
-  have e2 : ((S.map φ.toMonoidHom).subgroupOf ⊤).index = (S.map φ.toMonoidHom).index :=
-    Subgroup.relIndex_top_right _
-  have e3 : (S.map φ.toMonoidHom).index = S.index := Subgroup.index_map_equiv S φ
-  rw [e2, e3]
-  rwa [e1] at hidx
-
 theorem TwoLocalPairProp.of_mulEquiv (φ : G ≃* H) (h : TwoLocalPairProp G) : TwoLocalPairProp H := by
   intro S K₁ K₂ hS h₁ h₂ hne hS₁ hS₂
-  have hS' : IsSylowTwoOf (S.map φ.symm.toMonoidHom) ⊤ := isSylowTwoOf_top_map φ.symm hS
+  have hS' : IsSylowTwoOf (S.map φ.symm.toMonoidHom) ⊤ := H13.F431.U42.isSylowTwoOf_top_map' φ.symm hS
   have h₁' : IsMaximalTwoLocal (K₁.map φ.symm.toMonoidHom) := isMaximalTwoLocal_map φ.symm h₁
   have h₂' : IsMaximalTwoLocal (K₂.map φ.symm.toMonoidHom) := isMaximalTwoLocal_map φ.symm h₂
   have hne' : K₁.map φ.symm.toMonoidHom ≠ K₂.map φ.symm.toMonoidHom := fun e =>
     hne (Subgroup.map_injective φ.symm.injective e)
   have hpair := h _ _ _ hS' h₁' h₂' hne' (Subgroup.map_mono hS₁) (Subgroup.map_mono hS₂)
   have := IsYAmalgamPair.map φ hpair
-  rwa [show (S.map φ.symm.toMonoidHom).map φ.toMonoidHom = S from map_symm_map' φ.symm S,
-    show (K₁.map φ.symm.toMonoidHom).map φ.toMonoidHom = K₁ from map_symm_map' φ.symm K₁,
-    show (K₂.map φ.symm.toMonoidHom).map φ.toMonoidHom = K₂ from map_symm_map' φ.symm K₂] at this
+  rwa [show (S.map φ.symm.toMonoidHom).map φ.toMonoidHom = S from map_symm_map_mulEquiv φ.symm S,
+    show (K₁.map φ.symm.toMonoidHom).map φ.toMonoidHom = K₁ from map_symm_map_mulEquiv φ.symm K₁,
+    show (K₂.map φ.symm.toMonoidHom).map φ.toMonoidHom = K₂ from map_symm_map_mulEquiv φ.symm K₂] at this
 
 end Transport
 
@@ -110,7 +90,7 @@ theorem OvergroupData.Extra.isYAmalgamPair_of_two_locals [Finite G] (e : d.Extra
   let φ : G ≃* G := (MulAut.conj k).symm
   have hSφ : S.map φ.toMonoidHom = d.T := by
     rw [hSmap]
-    exact map_symm_map' (MulAut.conj k) d.T
+    exact map_symm_map_mulEquiv (MulAut.conj k) d.T
   have hK₁ : IsMaximalTwoLocal (K₁.map φ.toMonoidHom) := isMaximalTwoLocal_map φ h₁
   have hK₂ : IsMaximalTwoLocal (K₂.map φ.toMonoidHom) := isMaximalTwoLocal_map φ h₂
   have hT₁ : d.T ≤ K₁.map φ.toMonoidHom := by
@@ -123,7 +103,7 @@ theorem OvergroupData.Extra.isYAmalgamPair_of_two_locals [Finite G] (e : d.Extra
     hne (Subgroup.map_injective φ.injective h)
   have hpair := e.isYAmalgamPair_T hK₁ hK₂ hne' hT₁ hT₂
   have hh := IsYAmalgamPair.map φ.symm hpair
-  rw [map_symm_map' φ K₁, map_symm_map' φ K₂] at hh
+  rw [map_symm_map_mulEquiv φ K₁, map_symm_map_mulEquiv φ K₂] at hh
   have hTS : d.T.map φ.symm.toMonoidHom = S := by
     rw [hSmap]
     rfl

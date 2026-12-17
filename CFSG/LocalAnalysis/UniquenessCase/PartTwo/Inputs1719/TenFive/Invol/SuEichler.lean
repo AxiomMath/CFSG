@@ -113,35 +113,6 @@ theorem isometry_hypEichler (h : UnitaryFieldData p f K) {v w : HypIndex r ε �
     LinearMap.smul_apply, smul_eq_mul, hv, hvw, hwv, hxw, hxv, map_mul]
   linear_combination (h.bar (hypForm h r ε v x) * hypForm h r ε v y) * hγ
 
-private theorem det_one_sub_of_isNilpotent_hyp {N : Matrix (HypIndex r ε) (HypIndex r ε) K}
-    (hN : IsNilpotent N) : (1 - N).det = 1 := by
-  have h1 : N.charpoly = Polynomial.X ^ Fintype.card (HypIndex r ε) :=
-    sub_eq_zero.mp (Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hN).eq_zero
-  have h2 := Matrix.eval_charpoly N 1
-  rw [h1, Polynomial.eval_pow, Polynomial.eval_X, one_pow, map_one] at h2
-  exact h2.symm
-
-private theorem det_eq_one_of_sub_one_pow_three_hyp {M : Matrix (HypIndex r ε) (HypIndex r ε) K}
-    (hM : (M - 1) ^ 3 = 0) : M.det = 1 := by
-  have hN : IsNilpotent (1 - M) :=
-    ⟨3, by rw [show (1 : Matrix (HypIndex r ε) (HypIndex r ε) K) - M = -(M - 1) by abel,
-      neg_pow, hM, mul_zero]⟩
-  rw [← det_one_sub_of_isNilpotent_hyp hN, sub_sub_cancel]
-
-private theorem eq_zero_of_forall_mulVec_eq_zero_hyp
-    {N : Matrix (HypIndex r ε) (HypIndex r ε) K} (hN : ∀ v, N *ᵥ v = 0) : N = 0 := by
-  ext i j
-  have h1 := congrFun (hN (Pi.single j 1)) i
-  rwa [mulVec_single_one, col_apply] at h1
-
-private theorem sub_one_pow_three_eq_zero_hyp {M : Matrix (HypIndex r ε) (HypIndex r ε) K}
-    (hM : ∀ v, M *ᵥ (M *ᵥ (M *ᵥ v - v) - (M *ᵥ v - v)) -
-      (M *ᵥ (M *ᵥ v - v) - (M *ᵥ v - v)) = 0) : (M - 1) ^ 3 = 0 := by
-  refine eq_zero_of_forall_mulVec_eq_zero_hyp fun v => ?_
-  rw [pow_three, ← mulVec_mulVec, ← mulVec_mulVec]
-  simp only [sub_mulVec, one_mulVec]
-  exact hM v
-
 theorem det_hypEichler (h : UnitaryFieldData p f K) {v w : HypIndex r ε → K} (γ : K)
     (hv : hypForm h r ε v v = 0) (hvw : hypForm h r ε v w = 0) :
     (hypEichler h v w γ).det = 1 := by

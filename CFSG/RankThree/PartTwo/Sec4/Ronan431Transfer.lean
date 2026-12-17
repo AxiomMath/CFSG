@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan431Cfg
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.Sec8.Item83ProofAfter
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,10 +12,10 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan431
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.RankThree.PartTwo.KFacts
 open CFSG.RankThree.PartTwo.Sec4.RonanK429 (descAut aBar descAut_mk descAut_eq_one_iff
-  descAut_mem_aBar mem_aBar_iff isE27_aBar isPGroup_center_of_isComponent quotPCoreTwoCongr
-  equivBar map_le_autFix isSubnormal_bar descAut_mem_bar mk_comp_injective_of_inf_eq_bot
+  descAut_mem_aBar mem_aBar_iff isE27_aBar isPGroup_center_of_isComponent quotPCoreTwoCongr equivBar
+  map_le_autFix isSubnormal_bar descAut_mem_bar mk_comp_injective_of_inf_eq_bot
   inf_eq_bot_of_center_eq_bot mem_centralizer_of_conj_mem_pCoreOf map_mem_pCoreOf_map_iff
-  pCoreOf_map_of_injective quotCenterEquivOfEqBot pCore_two_le_center)
+  pCoreOf_map_of_injective quotCenterEquivOfEqBot)
 open CFSG.Assembly.RankThreeEven (projSp)
 
 @[expose] def Item4_31List42 : Prop :=
@@ -29,14 +32,6 @@ open CFSG.Assembly.RankThreeEven (projSp)
 section Rank
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem isElemAbelian_of_le {p : ℕ} {A F : Subgroup X} (hA : CFSG.Open.IsElemAbelian p A)
-    (hFA : F ≤ A) : CFSG.Open.IsElemAbelian p F :=
-  ⟨⟨⟨fun x y => Subtype.ext (by
-    have h := congrArg Subtype.val (hA.1.is_comm.comm ⟨x, hFA x.2⟩ ⟨y, hFA y.2⟩)
-    exact h)⟩⟩,
-    fun x hx => hA.2 x (hFA hx)⟩
 
 omit [Finite X] in
 theorem elemAbelian_sup_of_commute {E F : Subgroup X} (hE : CFSG.Open.IsElemAbelian 3 E)
@@ -90,10 +85,6 @@ theorem false_of_pRank_le_of_card {E : Subgroup X} (hrank : CFSG.Open.pRank 3 (�
     False := by
   have := CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) le_top hE hcard
   omega
-
-theorem pRank_top_le_of_subgroup (H : Subgroup X) :
-    CFSG.Open.pRank 3 (⊤ : Subgroup H) ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
-  CFSG.SectionRank.pRank_top_le_of_injective (by norm_num) H.subtype H.subtype_injective
 
 end Rank
 
@@ -156,20 +147,6 @@ theorem normal_of_pRank_le (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 3) 
     rw [← h]
     exact ⟨n, hn, rfl⟩⟩
 
-theorem eq_top_of_isComponent {Q : Type} [Group Q] [Finite Q] (hQ : IsQuasisimple Q)
-    {K : Subgroup Q} (hK : IsComponent K) : K = ⊤ := by
-  have htop : IsComponent (⊤ : Subgroup Q) :=
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ,
-      Subgroup.IsSubnormal.top⟩
-  rcases CFSG.LocalCores.distinct_components_commute hK htop with h | h
-  · exact h
-  · exfalso
-    have : Group.IsPerfect K := hK.1.1
-    have : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
-    have hle : ⁅K, K⁆ ≤ ⁅K, (⊤ : Subgroup Q)⁆ := Subgroup.commutator_mono le_rfl le_top
-    rw [h, le_bot_iff, Subgroup.commutator_eq_self] at hle
-    exact (Subgroup.nontrivial_iff_ne_bot K).mp inferInstance hle
-
 end Fix
 
 section Config
@@ -187,7 +164,7 @@ theorem zpowers_eq_inf_centralizer (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup G)
     rw [Subgroup.zpowers_le]
     refine ⟨hc, Subgroup.mem_centralizer_iff.mpr fun k hk => ?_⟩
     exact Subgroup.mem_centralizer_singleton_iff.mp (hK'c hk)
-  have hFe : CFSG.Open.IsElemAbelian 3 F := isElemAbelian_of_le hA.1 inf_le_left
+  have hFe : CFSG.Open.IsElemAbelian 3 F := LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA.1 inf_le_left
   have hcomm : ∀ f ∈ F, ∀ e ∈ E, f * e = e * f := fun f hf e he =>
     (Subgroup.mem_centralizer_iff.mp hf.2 e (hEK' he)).symm
   have hinf : F ⊓ E = ⊥ := by
@@ -306,7 +283,7 @@ theorem center_eq_bot_of_pRank (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤
     exact hz1 this
   ·
     obtain ⟨-, hcard⟩ := CFSG.RankThree.PartTwo.sup_zpowers_card (p := 3) hA.1.1 hzmem hzpow hzA
-    have hE := Sec15.isElemAbelian_sup_zpowers hA.1 hzpow hzA
+    have hE := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hA.1 hzpow hzA
     exact false_of_pRank_le_of_card hrank hE (k := 4) le_rfl (by rw [hcard, hA.2]; norm_num)
 
 omit [Finite G] in
@@ -317,7 +294,7 @@ theorem inf_center_eq_bot431 {L K' : Subgroup G} (hK'L : K' ≤ L) (hK'q : IsQua
   have hZK' : Subgroup.center (K' ⧸ CFSG.pCore 2 K') = ⊥ := center_quot_eq_bot_of_isType431 hK'type
   exact inf_eq_bot_of_center_eq_bot (Γ := L)
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hK'q)
-    (RonanK429.center_eq_bot_of_mulEquiv (quotPCoreTwoCongr e) hZK') le_rfl hZ
+    (GorensteinWalter.center_eq_bot_of_mulEquiv (quotPCoreTwoCongr e) hZK') le_rfl hZ
 
 theorem cfgS431_of (hθ : aschbacherSolvableCore 3 G = ⊥)
     {A : Subgroup G} (hA : Late.IsE27 A) {c : G} (hc : c ∈ A)
@@ -393,7 +370,7 @@ theorem cfgS431_of (hθ : aschbacherSolvableCore 3 G = ⊥)
 
 theorem pCore_two_eq_bot_of_isComponent (hθ : aschbacherSolvableCore 3 G = ⊥) {L : Subgroup G}
     (hL : IsComponent L) : CFSG.pCore 2 L = ⊥ := by
-  have hle := pCore_two_le_center hL.1
+  have hle := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hL.1
   have hZ3 := isPGroup_center_of_isComponent hθ hL
   rw [eq_bot_iff]
   intro x hx
@@ -508,7 +485,7 @@ theorem item4_31List42_of_rowsS (R : K431RowsS) : Item4_31List42 := by
     have hML : (L ⊓ Subgroup.centralizer {c} : Subgroup G) = L := inf_eq_left.mpr hLc
     have hMq : IsQuasisimple (L ⊓ Subgroup.centralizer {c} : Subgroup G) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr hML).symm hL.1
-    have hKtop : K = ⊤ := eq_top_of_isComponent hMq hK
+    have hKtop : K = ⊤ := GH74.GLS.Stage2.Local.Prop28.isComponent_eq_top_of_isQuasisimple hMq hK
     set eKL : K ≃* L := ((MulEquiv.subgroupCongr hKtop).trans Subgroup.topEquiv).trans
       (MulEquiv.subgroupCongr hML) with heKL
     have hO2 := pCore_two_eq_bot_of_isComponent hθ hL

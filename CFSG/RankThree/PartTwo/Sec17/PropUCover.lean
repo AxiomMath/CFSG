@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec17.PropUGFree
 public import CFSG.RankThree.PartTwo.Sec14.Item146General
 public import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -328,13 +331,6 @@ theorem oPrimeResidualOf_covers {G : Type} [Group G] [Finite G]
   · exact sup_le ((Subgroup.map_subtype_le (oPrimeResidual 3 ↥X)).trans hXY)
       (Subgroup.map_subtype_le (CFSG.pCore 2 ↥Y₀))
 
-theorem pu_pCoreOf_le (p : ℕ) {G : Type} [Group G] (H : Subgroup G) :
-    CFSG.Open.pCoreOf p H ≤ H := by
-  intro x hx
-  rw [pu_pCoreOf_eq_map] at hx
-  obtain ⟨y, _, rfl⟩ := Subgroup.mem_map.mp hx
-  exact y.2
-
 theorem pu_ker_comp_eq {G : Type} [Group G] [Finite G] {Y₀ X : Subgroup G} (hXY : X ≤ Y₀)
     (hcov : Y₀ = X ⊔ CFSG.Open.pCoreOf 2 Y₀) :
     ((QuotientGroup.mk' (CFSG.pCore 2 ↥Y₀)).comp (Subgroup.inclusion hXY)).ker =
@@ -409,19 +405,6 @@ theorem covers_of_sup_eq_top {G : Type} [Group G] {Y₀ X : Subgroup G} (hXY : X
   rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hXY, ← MonoidHom.range_eq_map,
     Subgroup.range_subtype] at h1
   exact h1.symm
-
-theorem mem_normalizer_centralizer_singleton {G : Type} [Group G] {a c : G} (h : a * c = c * a) :
-    a ∈ Subgroup.normalizer ((Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ a : G, Commute a c → ∀ g ∈ Subgroup.centralizer ({c} : Set G),
-      a * g * a⁻¹ ∈ Subgroup.centralizer ({c} : Set G) := by
-    intro a ha g hg
-    rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    have hg' : Commute g c := hg
-    exact (ha.mul_left hg').mul_left ha.inv_left
-  have ha : Commute a c := h
-  refine Subgroup.mem_normalizer_iff.mpr fun g => ⟨key a ha g, fun hg => ?_⟩
-  have := key a⁻¹ ha.inv_left _ hg
-  simpa [mul_assoc] using this
 
 theorem delta_covers
     (hgen : J2GenByTwoSubgroups) {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G}
@@ -523,14 +506,14 @@ theorem delta_covers
       intro a ha
       have haY : a ∈ Y₀ := hALY ha
       have haD : a ∈ Subgroup.normalizer (D : Set G) :=
-        pu_le_normalizer_inf hAC
+        le_normalizer_inf_of_le hAC
           (fun a' ha' => mem_normalizer_centralizer_singleton (hAab a' ha' c hcA)) ha.1
       have haS : π ⟨a, haY⟩ ∈ Subgroup.normalizer (S : Set (↥Y₀ ⧸ N)) :=
         hBS ⟨⟨a, haY⟩, Subgroup.mem_subgroupOf.mpr ha, rfl⟩
       exact mem_normalizer_map_comap_inf S haY haD haS
     have hUQ : U ∈ scriptQ A (lB A) := by
       refine mem_scriptQ_of_concl142 h142 hΩ ⟨hUc.trans
-        (centralizer_singleton_le_normalizer_zpowers c), ?_, hAU⟩
+        (ggCentralizer_le_normalizer_zpowers c), ?_, hAU⟩
       rw [isPiSubgroup_piCompl_iff Nat.prime_three]
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hU2
       rw [hn]

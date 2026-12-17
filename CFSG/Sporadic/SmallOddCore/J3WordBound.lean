@@ -17,8 +17,9 @@ public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Sporadic.Schreier.PairJ3Check
 public import Certificates.Data.CFSGNative.PairSchreier.Preds
 public import CFSG.Sporadic.SmallOddCore.J3WordBoundInputs
-public import Certificates.Certificate2283
 public import CFSG.Sporadic.SmallOddCore.J3CentFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.PairJ3.Check2283
 
 public section
 
@@ -28,11 +29,11 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Pai
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
 theorem j3_wOrderOK : ordB PairJ3.bs (patW PairJ3.wA PairJ3.wB j3WPat) 17 = true :=
-  Certificates.certificate2283.1
+  CertificateChecks.KernelSporSch.PJ3W2283.facts.1
 
 theorem j3_wCountOK :
     PairJ3.parCount (pairPred PairJ3.bs 3 PairJ3.wA j3WConds) PairJ3.blocks = 3840 :=
-  Certificates.certificate2283.2
+  CertificateChecks.KernelSporSch.PJ3W2283.facts.2
 
 theorem j3_word_order :
     orderOf (j3Gen 0 * j3Gen 1 * j3Gen 0 * j3Gen 1 * j3Gen 0 * j3Gen 1 ^ 2) = 17 := by
@@ -60,7 +61,7 @@ theorem j3_card_wordConds : Nat.card {y : j3P // WordConds j3a y} = 3840 := by
 theorem j3_card_mulAut_le : Nat.card (MulAut j3P) ≤ 100465920 := by
   classical
   have hgen : closure ({j3a, j3b} : Set j3P) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl _ _
+    closure_pair_top rfl _ _
   obtain ⟨ha, hb, hab, hc, h2, -, -⟩ := AT_J3_image_pair_count
   have hab' : WordConds j3a j3b := by
     refine (wordConds_map j3P.subtype j3P.subtype_injective j3a j3b).1 ?_

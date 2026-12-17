@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Mem
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Three7
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -97,7 +98,7 @@ theorem aeBlocks_of_prim (hn5 : 5 ≤ n) (hn7 : n ≤ 7) (hP : FourSetPrim n) : 
       have hs : mkQ n (ofVec (pairVec a c')) ∈ Hn n := ⟨_, ofVec_pairVec_mem a c', rfl⟩
       have hsα : ∑ i, pairVec a c' (emb α hα i) = 0 := by
         rw [sum_pairVec_emb, ite_eq_left haα, ite_eq_left hcα]
-        exact zmod_two_add_self _
+        exact zmod2_add_self _
       have hsβ : ∑ i, pairVec a c' (emb β hβ0 i) = 1 := by
         rw [sum_pairVec_emb, ite_eq_right haβ, ite_eq_left hcβ]
         simp

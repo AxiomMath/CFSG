@@ -352,12 +352,12 @@ private theorem conjSubgroup_eq_of_imgK_conjSubgroup_eq_of_mem_Pc
     (imgK_eq_iff_sup_kOf_eq (conjSubgroup_le_of_le_of_mem hPH hg)
       (conjSubgroup_le_of_le_of_mem hPH hzy)).mp himg
   have hKzy : conjSubgroup ((z * y)⁻¹) (kOf V H) = kOf V H :=
-    conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (H.inv_mem hzy))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (H.inv_mem hzy))
   have hsup' : conjSubgroup ((z * y)⁻¹ * g) (Pc M V) ⊔ kOf V H =
       Pc M V ⊔ kOf V H := by
     have h := congrArg (conjSubgroup ((z * y)⁻¹)) hsup
-    rw [CFSG.CGT.Timmesfeld75.conjSubgroup_sup,
-      CFSG.CGT.Timmesfeld75.conjSubgroup_sup, hKzy,
+    rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup,
+      CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hKzy,
       CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
       CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup, inv_mul_cancel,
       conjSubgroup_one] at h
@@ -393,11 +393,11 @@ theorem inf_Pc_sup_conjSubgroup_le_xOf_of_ne (h : RootHyp M V) (hPH : Pc M V ≤
     have h := inf_Pc_sup_conj_le_xOf h hPH hVH hH hnM hK ψ hl horth
     rwa [hPy] at h
   have hzW : conjSubgroup z (Tim79a.xOf V H) = Tim79a.xOf V H :=
-    conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H hzH)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H hzH)
   have hzPc : conjSubgroup z (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (H := Pc M V) hzP)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (H := Pc M V) hzP)
   have hconj := conjSubgroup_mono (g := z) hC20
-  rw [conjSubgroup_inf, CFSG.CGT.Timmesfeld75.conjSubgroup_sup, hzPc, hzW,
+  rw [conjSubgroup_inf, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hzPc, hzW,
     CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup] at hconj
   rw [hPg_eq]
   exact hconj
@@ -428,12 +428,12 @@ theorem inf_conj_Pc_sup_conjSubgroup_le_xOf_of_ne (h : RootHyp M V) (hPH : Pc M 
     have hsup_u : conjSubgroup (y⁻¹ * g) (Pc M V) ⊔ kOf V H = Pc M V ⊔ kOf V H :=
       (imgK_eq_iff_sup_kOf_eq hu_le hPH).mp heq
     have hKy : conjSubgroup y (kOf V H) = kOf V H :=
-      conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H hyH)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H hyH)
     have h1 : conjSubgroup g (Pc M V) ⊔ kOf V H =
         conjSubgroup y (Pc M V) ⊔ kOf V H := by
       have h2 := congrArg (conjSubgroup y) hsup_u
-      rw [CFSG.CGT.Timmesfeld75.conjSubgroup_sup,
-        CFSG.CGT.Timmesfeld75.conjSubgroup_sup, hKy,
+      rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup,
+        CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hKy,
         CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup] at h2
       rw [show y * (y⁻¹ * g) = g by group] at h2
       exact h2
@@ -442,9 +442,9 @@ theorem inf_conj_Pc_sup_conjSubgroup_le_xOf_of_ne (h : RootHyp M V) (hPH : Pc M 
       (conjSubgroup_le_of_le_of_mem hPH hyH)).mpr h1
   have hC := inf_Pc_sup_conjSubgroup_le_xOf_of_ne h hPH hVH hH hnM hK ψ hl horth huH hne'
   have hWy : conjSubgroup y (Tim79a.xOf V H) = Tim79a.xOf V H :=
-    conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H hyH)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H hyH)
   have hconj := conjSubgroup_mono (g := y) hC
-  rw [conjSubgroup_inf, CFSG.CGT.Timmesfeld75.conjSubgroup_sup, hWy,
+  rw [conjSubgroup_inf, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hWy,
     CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup] at hconj
   rw [show y * (y⁻¹ * g) = g by group] at hconj
   rw [hPy]

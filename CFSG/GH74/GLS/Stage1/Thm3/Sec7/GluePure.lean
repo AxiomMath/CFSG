@@ -6,6 +6,10 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.QuatMod
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.IV2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Glue
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,9 +54,9 @@ theorem ig_10_32_P (hII : II4_4_4_center) : IG_10_32_P := by
       exact hy
     · exact zpowers_le.2 ⟨hzP₁, ⟨hzS, hM.z_mem_comp (Or.inr rfl)⟩⟩
   have hz2 : z * z = 1 := hM.z_sq
-  have hx2 : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hxo
+  have hx2 : x * x = 1 := mul_self_of_orderOf_eq_two hxo
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
-  have hv2' : v * v = 1 := mul_self_eq_one_of_orderOf_eq_two hv2
+  have hv2' : v * v = 1 := mul_self_of_orderOf_eq_two hv2
   have hzc : ∀ s ∈ S, s * z = z * s := fun s hs =>
     Subgroup.mem_centralizer_singleton_iff.1 (hM.S_syl.1 hs)
   obtain ⟨hc1, hc2⟩ := (interchanges_iff x).1 hxint
@@ -65,7 +69,7 @@ theorem ig_10_32_P (hII : II4_4_4_center) : IG_10_32_P := by
       have : p ∈ M.cj K₁ x := by rw [hc1]; exact hp.2
       exact M.mem_cj.1 this⟩
   obtain ⟨p₁, hp₁, p₂, hp₂, hvp⟩ :=
-    A.mem_sup_of_commute hcom (hPeq ▸ hv : v * x⁻¹ ∈ Pof S K₁ ⊔ Pof S K₂)
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcom (hPeq ▸ hv : v * x⁻¹ ∈ Pof S K₁ ⊔ Pof S K₂)
   have hv' : v = p₁ * p₂ * x := by
     have : v = v * x⁻¹ * x := by group
     rw [this, hvp]
@@ -101,9 +105,9 @@ theorem ig_10_32_P (hII : II4_4_4_center) : IG_10_32_P := by
       _ = p₁ * (x⁻¹ * (p₁⁻¹ * (p₁ * a)) * x) * x := by rw [← hp₂']
       _ = p₁ * x⁻¹ * p₁⁻¹ * (p₁ * a) * (x * x) := by group
       _ = p₁ * x * p₁⁻¹ * (p₁ * a) := by rw [hx2, mul_one, hxinv]
-  have hPmem : p₁ ∈ Pz S z := hPeq ▸ mem_sup_left hp₁
+  have hPmem : p₁ ∈ Pz S z := hPeq ▸ Subgroup.mem_sup_left hp₁
   refine ⟨p₁, hPmem, ?_⟩
-  rcases B.zpow_of_sq_eq_one hz2 k with h3 | h3
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 k with h3 | h3
   · left
     have : p₁ * a = 1 := hk.symm.trans h3
     rw [hvε, this, mul_one]

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusChar2
 public import CFSG.CGT.T75O.Orders
 public import CFSG.Open.StatedZModTwo
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -177,7 +178,7 @@ theorem olRow_six_SL3 (n : ℕ) (hn : 1 ≤ n) :
         CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3) (b := 3)
           Nat.prime_two Nat.prime_three (by norm_num)
           (by rw [← Nat.card_eq_fintype_card, h216]; norm_num)
-      exact Sec4.false_of_isQuasisimple_of_isSolvable hqL
+      exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hqL
         (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)
     · have h62400 : Nat.card (StatedSU 3 (2 ^ 2) K) = 62400 := by
         norm_num at hc; exact_mod_cast hc

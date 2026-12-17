@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCls2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -26,7 +27,7 @@ theorem mem_B_of_pf {a : G} (haS : a ∈ S) (hπ : C.P.pf a ∈ Eset) : a ∈ ba
   exact mul_mem (mul_mem (m.V_le_B C hv) (C.blockU_le_baum hu)) (m.D_le_B C hd)
 
 theorem card_VD : Nat.card ↥(conjR (blockU L) x ⊔ blockD S L) = 16 * Nat.card ↥(blockD S L) := by
-  have h := B2F.card_sup_mul_card_inf_of_commute (A := conjR (blockU L) x) (B := blockD S L)
+  have h := card_sup_mul_card_inf_of_comm (A := conjR (blockU L) x) (B := blockD S L)
     (fun v hv d hd => (m.D_comm_V C hd hv).symm)
   rw [m.V_inf_D C, Subgroup.card_bot, card_V (x := x) C] at h
   omega
@@ -51,14 +52,14 @@ theorem eq_VD_of_type_E {A : Subgroup G} (hA : IsMaxElemAbelian S A)
     intro v hv u hu hvu
     have hcom := comm_of_sq (hA.2.1.2 _ hvu) (V_sq (x := x) C hv) (C.hU.2 u hu)
     exact (C.P.comm_iff (hVN hv) hu).1 hcom
-  obtain ⟨v₁, hv₁, u₁, hu₁, h₁A, hp₁⟩ := hex (swap 0 1) t1_mem_Eset
-  obtain ⟨v₂, hv₂, u₂, hu₂, h₂A, hp₂⟩ := hex (swap 2 3) t2_mem_Eset
+  obtain ⟨v₁, hv₁, u₁, hu₁, h₁A, hp₁⟩ := hex (swap 0 1) A5.StdCfg.cert14951_swap_zero_one_mem_Eset
+  obtain ⟨v₂, hv₂, u₂, hu₂, h₂A, hp₂⟩ := hex (swap 2 3) A5.StdCfg.cert14951_swap_two_three_mem_Eset
   have hf₁ := hfixu v₁ hv₁ u₁ hu₁ h₁A
   have hf₂ := hfixu v₂ hv₂ u₂ hu₂ h₂A
   rw [hp₁] at hf₁
   rw [hp₂] at hf₂
   have hcomm12 : (v₁ * u₁) * (v₂ * u₂) = (v₂ * u₂) * (v₁ * u₁) :=
-    B2F.isElemAbelian_comm hA.2.1 h₁A h₂A
+    LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 h₁A h₂A
   have hrel := (C.P.comm_vu (hVN hv₁) (hVN hv₂) hu₁ hu₂ (V_comm (x := x) C hv₁ hv₂)).1 hcomm12
   rw [hp₁, hp₂, Equiv.swap_inv, Equiv.swap_inv] at hrel
   have hrel' : pact (swap 2 3) (C.P.bf u₁).1 + (C.P.bf u₂).1 =
@@ -82,14 +83,14 @@ theorem eq_VD_of_type_E {A : Subgroup G} (hA : IsMaxElemAbelian S A)
       exact this
     have hfix1 : vact (swap 0 1) (C.P.bf u) = C.P.bf u := by
       have hcom : (v * u) * (v₁ * u₁) = (v₁ * u₁) * (v * u) :=
-        B2F.isElemAbelian_comm hA.2.1 hvu h₁A
+        LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hvu h₁A
       have h := (C.P.comm_vu (hVN hv) (hVN hv₁) hu hu₁ (V_comm (x := x) C hv hv₁)).1 hcom
       rw [hp₁, Equiv.swap_inv, hF1' _ hinvE] at h
       rw [add_comm (C.P.bf u₁) (C.P.bf u)] at h
       exact add_right_cancel h
     have hfix2 : vact (swap 2 3) (C.P.bf u) = C.P.bf u := by
       have hcom : (v * u) * (v₂ * u₂) = (v₂ * u₂) * (v * u) :=
-        B2F.isElemAbelian_comm hA.2.1 hvu h₂A
+        LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hvu h₂A
       have h := (C.P.comm_vu (hVN hv) (hVN hv₂) hu hu₂ (V_comm (x := x) C hv hv₂)).1 hcom
       rw [hp₂, Equiv.swap_inv, hF2' _ hinvE] at h
       rw [add_comm (C.P.bf u₂) (C.P.bf u)] at h
@@ -119,8 +120,8 @@ theorem Qx_type_E : ∀ g, g ∈ C.P.im (conjR (pCoreOf 2 H) x) ↔ g ∈ Eset :
     intro g hg
     have : g ∈ C.P.im (conjR (blockU L) x) := by rw [m.im_V C]; exact (mem_Estd g).2 hg
     exact C.P.im_mono hVle this
-  have ht1 := hmem _ t1_mem_Eset
-  have ht2 := hmem _ t2_mem_Eset
+  have ht1 := hmem _ A5.StdCfg.cert14951_swap_zero_one_mem_Eset
+  have ht2 := hmem _ A5.StdCfg.cert14951_swap_two_three_mem_Eset
   rcases m.type_cases C hQx with h | h | h | h
   · exact absurd ((h _).1 ht1) (by decide)
   · rcases (h _).1 ht2 with h' | h'
@@ -197,7 +198,7 @@ theorem eq_conj_Yv_of_type_t2 {r : G} (hrS : r ∈ S) (hrL : r ∈ L) (hrB : r �
           group
   have heq := m.eq_Yv_of_type_t1 C hA' hty' hv hπ
   rw [C56.conjR_eq, ← heq]
-  exact (C5.conjSubgroup_inv_conjSubgroup A r).symm
+  exact (E3.conjSubgroup_inv_conj A r).symm
 
 end Mate
 

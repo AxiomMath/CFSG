@@ -76,7 +76,7 @@ theorem module_lemma (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))
   have hH : ∀ i : K, sylowH m K 0 i ∈ W := fun i => hHW 0 i
   have hB : ∀ x ∈ W, sylowB m K 1 0 * x * (sylowB m K 1 0)⁻¹ ∈ W := fun x hx =>
     hX₂ _ (phi4ml_B_mem hK 1 0) x hx
-  obtain ⟨w, hwW, hwS⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨w, hwW, hwS⟩ := not_le_iff_exists_mem_notMem.mp hne
   obtain ⟨a, d, e, f, g, h₁, i₁, j, k, l, rfl⟩ := phi4ml_V2_coords hK (hWV hwW)
   have hstart : ∃ e' k' l' g' i' : K, phi4ml_Lam m W e' k' l' g' i' ∧
       (e' ≠ 0 ∨ k' ≠ 0 ∨ l' ≠ 0 ∨ g' ≠ 0) := by

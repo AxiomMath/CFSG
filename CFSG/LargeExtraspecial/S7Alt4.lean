@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S7SevenMain
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -14,29 +16,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.LargeExtraspecial.
 open CFSG.Open
 
 universe u
-
-theorem eq_bot_of_normal_of_isPGroup {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    (hperf : commutator X = ⊤) {P : Subgroup X} (hPn : P.Normal) (hP : IsPGroup 2 P) :
-    P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal P with h | h
-  · exact h
-  · exfalso
-    have hX : IsPGroup 2 X := (h ▸ hP).of_equiv Subgroup.topEquiv
-    have hc := hX.center_nontrivial
-    have hZ : center X = ⊤ := by
-      rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h' | h'
-      · exfalso
-        rw [h'] at hc
-        exact not_nontrivial _ hc
-      · exact h'
-    have hcomm : commutator X = ⊥ := (commutator_eq_bot_iff_center_eq_top (G := X)).mpr hZ
-    rw [hperf] at hcomm
-    obtain ⟨a, b, hab⟩ := exists_pair_ne X
-    have ha : a ∈ (⊥ : Subgroup X) := hcomm ▸ mem_top a
-    have hb : b ∈ (⊥ : Subgroup X) := hcomm ▸ mem_top b
-    rw [mem_bot] at ha hb
-    exact hab (ha.trans hb.symm)
 
 theorem zpowers_subgroupOf_normal {X : Type*} [Group X] {R : Subgroup X} {x : X}
     (hcomm : ∀ r ∈ R, r * x = x * r) : ((zpowers x).subgroupOf R).Normal := by
@@ -103,7 +82,7 @@ omit hN in
 theorem pCore_le_ker :
     CFSG.Open.pCore 2 ((Rbar S g t).subgroupOf S.Mbar) ≤ (resRM S g H.conj_mem t).ker := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have hrange := range_resRM H.conj_mem t
   obtain ⟨hs, hn⟩ := (S45Q.hyp45Q H C).omega ht ht1 hVQ hΩ h6
   have hperf := commutator_eq_top_RmodN hs hn

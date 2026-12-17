@@ -87,7 +87,7 @@ theorem factSp4FourExt_holds : FactSp4FourExt := by
       U₀ := U.subgroupOf V
       index₀ := hU2
       z_not_mem₀ := hzU }
-  have hcomm : commV C.H = ⊤ := K7.commV_autOn_eq_top hLV hVL
+  have hcomm : commV C.H = ⊤ := BK4.commV_autOn_top hLV hVL
   obtain ⟨Ψ, hΨ⟩ := C.exists_psi hK4 hcomm
   have hbij : Function.Bijective π := ⟨hf.injective_nat, hf.onto⟩
   have hCpi : ∀ γ, C.pi' γ = ((π γ : ↥(autOn L V)) : MulAut ↥V) := fun _ => rfl

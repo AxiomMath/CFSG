@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem518D5TS331
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518D5
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 namespace CFSG.Quasithin.H13
@@ -47,12 +50,12 @@ theorem parabolic_facts_F4 (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4)
   obtain ⟨e⟩ := hL2K₂
   have e' : ↥K₂ ⧸ CFSG.pCore 2 ↥K₂ ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2)
       (GaloisField 2 2) := (QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥K₂ 2)).trans e
-  have := isSimpleGroup_psl24
+  have := isSimpleGroup_psl_two_galoisField_two
   obtain ⟨eA⟩ := CFSG.BenderSuzuki.nonempty_mulEquiv_alternatingGroup_five
-    (G := Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) card_psl24'
+    (G := Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) K1.Alt.card_psl_two_four
   have hq : CFSG.IsQuasisimple (↥K₂ ⧸ CFSG.pCore 2 ↥K₂) := isQuasisimple_of_nonempty_psl24 ⟨e'⟩
   have hsub : IsSubnormal K₂ (K₂ ⊔ (T ⊓ Subgroup.normalizer (U : Set G))) :=
-    A4.subnormal_of_normal le_sup_left
+    A3.subnormal_of_normal le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hT₀K₂))
   have hlfam : K₂ ∈ lFamily (T ⊓ Subgroup.normalizer (U : Set G)) :=
@@ -89,9 +92,9 @@ theorem pCoreOf_X₁_ne_bot_F4 (hF : L2TorusFact) (h510 : Stmt5_1_10_F4) (h331 :
   have hT₀X : T ⊓ Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer
       ((oTwoUpper (oTwoUpper H ⊓ Subgroup.normalizer (U : Set G)) ⊔ sd5 T L H B D D₅ :
         Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le
+    Ch4.CentK.le_normalizer_sup_centKU5
       (fun x hx => Hyp5_1_14.mem_normalizer_oTwoUpper_inf (hTMp hx.1) hx.2)
-      (inf_le_left.trans (le_normalizer_sup_of_le (s.T_le_normalizer_z518 hF)
+      (inf_le_left.trans (Ch4.CentK.le_normalizer_sup_centKU5 (s.T_le_normalizer_z518 hF)
         (le_sup_right.trans hSN)))
   have hOX := le_pCoreOf_of_le_normalizer 2
     ((pCoreOf_le 2 (oTwoUpper (oTwoUpper H ⊓ Subgroup.normalizer (U : Set G)) ⊔

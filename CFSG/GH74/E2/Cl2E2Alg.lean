@@ -1,28 +1,14 @@
 module
 
 public import CFSG.GH74.E2.Cl2Rank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.GH74.E2
 
 open Subgroup
-
-theorem exists_cube_root_exp {D : Type*} [Group D] [Finite D] (hD : IsPGroup 2 D) :
-    ∃ m : ℕ, ∀ x : D, (x ^ m) ^ 3 = x := by
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hD
-  by_cases hn0 : n = 0
-  · subst hn0
-    have h1 : Nat.card D = 1 := by simpa using hn
-    have : Subsingleton D := (Nat.card_eq_one_iff_unique.mp h1).1
-    exact ⟨0, fun x => by rw [Subsingleton.elim x 1]; simp⟩
-  · have hlt : 1 < 2 ^ n := Nat.one_lt_two_pow hn0
-    have hcop : Nat.Coprime 3 (2 ^ n) :=
-      Nat.Coprime.pow_right n (by norm_num)
-    obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hlt
-    refine ⟨m, fun x => ?_⟩
-    have hx : x ^ (2 ^ n) = 1 := by rw [← hn]; exact pow_card_eq_one'
-    rw [← pow_mul, pow_eq_pow_mod (m * 3) hx, mul_comm m 3, hm, pow_one]
 
 
 theorem eps_mul_of_central {G : Type*} [Group G] (b : MulAut G) (x : G) {y : G}
@@ -49,7 +35,7 @@ theorem e2_alg {G : Type*} [Group G] [Finite G] (hG : IsPGroup 2 G) {a b : MulAu
     (hbz0 : ∀ i, b (z i 0) = z i 1) (hbz1 : ∀ i, b (z i 1) = (z i 0 * z i 1)⁻¹)
     {u : G} (hu : u ∈ D) (hbu : b u = u) (hnu : eps a u = 1) : u = 1 := by
   classical
-  obtain ⟨m, hm⟩ := exists_cube_root_exp hG
+  obtain ⟨m, hm⟩ := exists_cube_root hG
   have hcube : ∀ x : G, x ^ 3 = 1 → x = 1 := fun x hx => by
     calc x = (x ^ m) ^ 3 := (hm x).symm
       _ = (x ^ 3) ^ m := by rw [← pow_mul, ← pow_mul, mul_comm]
@@ -101,7 +87,7 @@ theorem e2_alg {G : Type*} [Group G] [Finite G] (hG : IsPGroup 2 G) {a b : MulAu
   have hu' : u ∈ X ⊔ Z := by rw [hXZ]; exact hu
   have hcomm : ∀ x ∈ X, ∀ y ∈ Z, x * y = y * x := fun x hx y _ =>
     (Subgroup.mem_center_iff.1 (hDz (hXD hx)) y).symm
-  obtain ⟨χ, hχ, ζ, hζ, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hu'
+  obtain ⟨χ, hχ, ζ, hζ, rfl⟩ := (mem_sup_iff_of_comm hcomm).mp hu'
   have hχa : a χ = χ := (hXle hχ).1
   have hχb : b χ = χ := (hXle hχ).2
   have hbζ : b ζ = ζ := by

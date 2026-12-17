@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SOInputs
 public import CFSG.Sporadic.ONOddCore.SeedOrders
-public import Certificates.Certificate27142
+import Certificates.Kernel.Sporadic.ONOrd.Ord27142
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.ONOrderEightCheck
 
 public section
 
@@ -72,7 +73,7 @@ theorem exists_orderOf_eight_of_check {a b : Array Nat} (ha : PRep N a a0) (hb :
 
 theorem on_sporadicOrderEight : SporadicOrderEight .ONan := by
   obtain ⟨ha, hb⟩ := seed_facts
-  obtain ⟨g, hg⟩ := exists_orderOf_eight_of_check ha hb Certificates.certificate27142
+  obtain ⟨g, hg⟩ := exists_orderOf_eight_of_check ha hb CertificateChecks.KernelSpor.ONOrd.ord27142
   obtain ⟨e⟩ := on_equiv_Pv (Y := Carrier .ONan) ⟨MulEquiv.refl _⟩
   exact ⟨e.symm g, by rw [MulEquiv.orderOf_eq]; exact hg⟩
 

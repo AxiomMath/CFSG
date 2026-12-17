@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,7 +17,7 @@ theorem c13_R'_decomp (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {a : G}
     (∃ q ∈ ctxQ t tau x₁ x₂ rho, a = q) ∨ (∃ q ∈ ctxQ t tau x₁ x₂ rho, a = q * tau) ∨
       (∃ q ∈ ctxQ t tau x₁ x₂ rho, a = q * t) ∨
       (∃ q ∈ ctxQ t tau x₁ x₂ rho, a = q * (t * tau)) := by
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have htau2 : tau * tau = 1 := by simpa [pow_two] using hc.l44.1
   have htt : t * tau = tau * t :=
     (S4A.mem_invCent_iff.mp (hc.le_invCent hc.tau_mem)).symm
@@ -121,7 +122,7 @@ theorem c13_E32_le (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {A : Subgroup G}
     (hA : CFSG.Open.IsElemAbelian 2 A) (hcard : Nat.card A = 32) :
     A ≤ ctxQ t tau x₁ x₂ rho ⊔ zpowers tau := by
   by_contra h
-  obtain ⟨a, haA, ha⟩ := IsConcreteLE.not_le_iff_exists.mp h
+  obtain ⟨a, haA, ha⟩ := not_le_iff_exists_mem_notMem.mp h
   have hle : A ⊓ ctxQ t tau x₁ x₂ rho ≤ fourGrp x₁ x₂ :=
     c13_inf_Q_le_V hc hAR hA haA ha
   have hcard_inf : Nat.card ↥(A ⊓ ctxQ t tau x₁ x₂ rho) ≤ 4 := by

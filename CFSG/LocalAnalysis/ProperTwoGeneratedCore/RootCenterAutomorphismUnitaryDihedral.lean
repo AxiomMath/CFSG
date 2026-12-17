@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismUnitaryDecomp
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitarySublineCentralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -16,11 +19,6 @@ variable {K : Type} [Field K] (J : HermitianForm 3 K)
 
 abbrev diagBar : Subgroup (MulAut (ProjectiveSpecialUnitaryMatrixGroup J)) :=
   (diagHom J hJ).range ⊔ Subgroup.zpowers (barAut J hJ)
-
-theorem mul_conj_mul_inv {G : Type*} [Group G] (γ : MulAut G) (r : G) :
-    γ * MulAut.conj r * γ⁻¹ = MulAut.conj (γ r) := by
-  ext x
-  simp [MulAut.mul_apply, map_mul, map_inv]
 
 theorem barAut_mul_diagAut (c : normOne J) :
     barAut J hJ * diagAut J hJ c = diagAut J hJ c⁻¹ * barAut J hJ := by
@@ -115,13 +113,13 @@ theorem conj_root_normal :
   have hle : (unitaryCoverRoot J hJ).map MulAut.conj ≤
       rootCenterAut (unitaryCoverRoot J hJ) (unitaryRootCenter J hJ) := by
     rintro _ ⟨r, hr, rfl⟩
-    refine ⟨map_conj_of_mem hr, ?_⟩
+    refine ⟨map_conj_self_of_mem hr, ?_⟩
     rintro _ ⟨z, hz, rfl⟩
     obtain ⟨y, rfl⟩ := hr
     rw [conj_hermitianUnipotentPSU, ← mul_comm_of_fst_eq_zero J hz y, mul_inv_cancel_right]
   rw [Subgroup.normal_subgroupOf_iff hle]
   rintro _ γ ⟨r, hr, rfl⟩ hγ
-  rw [mul_conj_mul_inv]
+  rw [Fischer.mul_conj_mul_inv]
   refine ⟨γ r, ?_, rfl⟩
   rw [← hγ.1]
   exact Subgroup.mem_map_of_mem _ hr

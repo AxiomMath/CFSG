@@ -5,6 +5,8 @@ import CFSG.Certificates.Kernel.SporSch.LyRunB
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Sporadic.Schreier.LyCheckSylow
+import CFSG.Std.Data.HashMap.Basic
+import CFSG.Shared.Std.Data.HashMap.Basic
 
 public section
 
@@ -35,7 +37,7 @@ private theorem plOK_spec {W PL : Nat → Nat} {n j : Nat} (h : plOK W PL n j = 
     rw [hb2] at a4
     exact Eq.mp Nat.blt_eq a4
   · have h3 := allN_spec h2 k hk
-    simp only [strictB_eqB] at h3
+    simp only [KC.C690.gcSB] at h3
     obtain ⟨b1, b2⟩ := (bAnd_iff _ _).1 h3
     refine ⟨Eq.mp Nat.blt_eq b1, ?_⟩
     by_cases h0 : lamK W k j = 0
@@ -57,45 +59,6 @@ private theorem ofFn_set {α : Type} (F : Nat → α) {n k : Nat} (_hk : k < n) 
       · simp [e]
       · simp [e, Ne.symm e]
     · simpa using h2
-
-private theorem allIn_iff' {lo hi : Nat} {p : Nat → Bool} :
-    allIn lo hi p = true ↔ ∀ k, lo ≤ k → k < hi → p k = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h k hk1 hk2
-    have := h ⟨k - lo, by omega⟩ (List.mem_finRange _)
-    simp only at this
-    rwa [Nat.add_sub_cancel' hk1] at this
-  · intro h i _
-    exact h _ (Nat.le_add_right _ _) (by have := i.isLt; omega)
-
-private theorem index_fold {α : Type} [BEq α] [Hashable α] [LawfulBEq α] [Inhabited α]
-    (pts : Array α) : ∀ n, (∀ a < n, ∀ b < n, pts[a]! = pts[b]! → a = b) →
-      ∀ k < n, ((List.range n).foldl (fun m k => m.insert pts[k]! k)
-        (∅ : Std.HashMap α Nat))[pts[k]!]? = some k
-  | 0, _ => fun k hk => absurd hk (Nat.not_lt_zero k)
-  | n + 1, hinj => by
-    intro k hk
-    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-      Std.HashMap.getElem?_insert]
-    by_cases hkn : k = n
-    · subst hkn
-      rw [ite_eq_left (beq_self_eq_true _)]
-    · have hne : (pts[n]! == pts[k]!) = false := by
-        rw [beq_eq_false_iff_ne]
-        intro e
-        exact hkn (hinj k hk n (by omega) e.symm)
-      rw [hne]
-      exact index_fold pts n (fun a ha b hb e => hinj a (by omega) b (by omega) e) k (by omega)
-
-private theorem index_getD {α : Type} [BEq α] [Hashable α] [LawfulBEq α] [Inhabited α]
-    (pts : Array α) {n : Nat} (hinj : ∀ a < n, ∀ b < n, pts[a]! = pts[b]! → a = b) {k : Nat}
-    (hk : k < n) :
-    ((List.range n).foldl (fun m k => m.insert pts[k]! k)
-      (∅ : Std.HashMap α Nat)).getD pts[k]! n = k := by
-  rw [Std.HashMap.getD_eq_getD_getElem?, index_fold pts n hinj k hk]
-  rfl
 
 private noncomputable def lamRow (W : Nat → Nat) (k m : Nat) : Array Nat :=
   Array.ofFn (n := m) fun i => lamK W k i.val
@@ -163,10 +126,10 @@ theorem bfs_sound {w S T L H CM RM ONE LV HV kg c cap nS Hh : Nat} {UG E W PL SO
     have := hCq nS le_rfl
     rw [hcap, hCn] at this
     exact this.symm
-  have hF : c < failC := by rw [failC_val]; omega
+  have hF : c < failC := by rw [ClP.failC_eq]; omega
   have habs := fun l s hs => fold_absorb (fun h s => sH h s) failC
     (fun h => (stH_absorb hc512 h).1) (fun h => (stH_absorb hc512 h).2) l s hs
-  have h1F : (1 : Nat) ≤ failC := by rw [failC_val]; omega
+  have h1F : (1 : Nat) ≤ failC := by rw [ClP.failC_eq]; omega
   have hGt : ∀ t ≤ c, stG t ≤ c ∧ stG t ≠ failC := by
     intro t ht
     have e := range_split (fun h s => sH h s) 1 ht
@@ -493,36 +456,36 @@ theorem bfs_sound {w S T L H CM RM ONE LV HV kg c cap nS Hh : Nat} {UG E W PL SO
       change 1 ≤ c at this
       omega
     rw [gP 0 hc0, hidE]
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro k _ hk
     rw [beq_iff_eq, Array.size_ofFn]
-    refine index_getD _ (fun a ha b hb e => ?_) hk
+    refine LySvB.index_getD _ (fun a ha b hb e => ?_) hk
     rw [gP a ha, gP b hb] at e
     exact hP a ha b hb e
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro i _ hi
-    rw [allIn_iff']
+    rw [PK.mth_allIn_iff]
     intro k _ hk
     have hl := (hpl2 i hi k hk).1
     rw [beq_iff_eq, gLam k hk i hi, gP i hi, gP _ hl, hus.2 k hk]
     change mulM 5 111 (unpackL 111 w S (UG k)) (unpackL 111 w S (E i)) = unpackL 111 w S (E _)
     rw [mulR_unpack hc (hU k hk) (hE i hi), hmul i hi k hk]
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro j hj1 hj
     obtain ⟨t1, t2, t3, -⟩ := hpl1 j hj (by omega)
     rw [gPar j hj, gLab j hj, gLam _ t2 _ (by omega)]
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
     exact ⟨⟨t1, t2⟩, t3⟩
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro j hj1 hj
     obtain ⟨-, -, -, t4⟩ := hpl1 j (by omega) (by omega)
     unfold sylowPos
     rw [gPar j (by omega), gLab j (by omega), gPar (j + 1) (by omega), gLab (j + 1) (by omega),
       decide_eq_true_eq]
     exact t4 (by omega)
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro i _ hi
-    rw [allIn_iff']
+    rw [PK.mth_allIn_iff]
     intro k _ hk
     obtain ⟨t1, t2⟩ := hpl2 i hi k hk
     rw [gLam k hk i hi, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq]

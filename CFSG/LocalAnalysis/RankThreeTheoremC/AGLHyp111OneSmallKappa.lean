@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111B3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111StarAt
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3AConfig
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,12 +15,6 @@ open CFSG.PreuniquenessRankFour.Helpers
 section AutTwo
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-theorem mul_conj_mul_inv (f : MulAut K) (x : K) :
-    f * MulAut.conj x * f⁻¹ = MulAut.conj (f x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 omit [Finite K] in
 theorem aut_twoGroup_eq_bot (hZ : Subgroup.center K = ⊥) {T : Subgroup K}

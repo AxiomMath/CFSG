@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LagInner
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaClasses
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -40,7 +42,7 @@ theorem exists_reflection_of_finrank_eq_one [CharP K 2] [FiniteDimensional K V]
           change u ∈ omegaInvSpace g at hu
           rw [hspan] at hu
           obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hu
-          rw [map_smul_eq_sq, hQw, mul_zero]
+          rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hQw, mul_zero]
     rw [h1] at hev
     exact Nat.not_even_one hev
   refine ⟨w, hQw, fun v => ?_⟩
@@ -53,7 +55,7 @@ theorem exists_reflection_of_finrank_eq_one [CharP K 2] [FiniteDimensional K V]
       have h0 := (omegaInvNil_eq_zero_iff hQ hg hgg).1 hNv w hw
       rw [hc0, zero_mul, polar_comm, h0]
     · have e := map_omegaInvNil hg v
-      rw [← hc, map_smul_eq_sq, polar_smul_right_eq] at e
+      rw [← hc, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_right_eq] at e
       have e' : c * (c * Q w - polar Q v w) = 0 := by linear_combination e
       have e'' := sub_eq_zero.1 ((mul_eq_zero.1 e').resolve_left hc0)
       rw [polar_comm]
@@ -61,7 +63,7 @@ theorem exists_reflection_of_finrank_eq_one [CharP K 2] [FiniteDimensional K V]
   have hgv : g v = v + omegaInvNil g v := by
     rw [omegaInvNil_apply]
     abel
-  rw [hgv, ← hc, key, omegaInv_sub_eq_add K]
+  rw [hgv, ← hc, key, OrthogonalLagrangian.vec_sub_eq_add K]
 
 end Reflections
 
@@ -86,7 +88,7 @@ theorem reflMat_smul (w : Fin d → K) (hw : Q w ≠ 0) {c : K} (hc : c ≠ 0)
   apply matrixLinearIso.injective
   refine LinearEquiv.ext fun v => ?_
   rw [matrixLinearIso_apply, matrixLinearIso_apply, reflMat_mulVec, reflMat_mulVec,
-    polar_smul_left_eq, map_smul_eq_sq, smul_smul]
+    polar_smul_left_eq, ClassicalGroups.Orthogonal.map_smul_eq_sq, smul_smul]
   congr 2
   field_simp
 
@@ -101,7 +103,7 @@ theorem exists_conj_reflMat [Finite K] [CharP K 2] (hQ : Q.polarBilin.Nondegener
     rintro rfl
     rw [mul_zero, div_eq_zero_iff] at hc
     exact hc.elim hw' hw
-  have hQcw : Q (c • w) = Q w' := by rw [map_smul_eq_sq, _root_.sq, ← hc, div_mul_cancel₀ _ hw]
+  have hQcw : Q (c • w) = Q w' := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, _root_.sq, ← hc, div_mul_cancel₀ _ hw]
   have hcw0 : c • w ≠ 0 := smul_ne_zero hc0 fun h => hw (by rw [h, QuadraticMap.map_zero])
   have hw'0 : w' ≠ 0 := fun h => hw' (by rw [h, QuadraticMap.map_zero])
   obtain ⟨γ₀, hγ₀E, hγ₀⟩ := exists_mem_elementaryGroup_apply_eq hQ hP01 hcw0 hw'0 hQcw

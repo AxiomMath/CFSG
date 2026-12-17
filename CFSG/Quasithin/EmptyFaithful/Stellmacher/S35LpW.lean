@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35LpPair
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,14 +31,6 @@ theorem Wb_le_stab_γ (hS : Sit H M S) (hp : S34.PD β α') (hb : Back H M β α
   have h1 := dist_triangle rfl ρ β γ'
   have h2 := back_dist_γ hp hb
   omega
-
-omit [Finite G] in
-theorem comm_of_commutator_eq_bot {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥) {x y : G} (hx : x ∈ A)
-    (hy : y ∈ B) : x * y = y * x := by
-  have h1 : ⁅x, y⁆ ∈ ⁅A, B⁆ := Subgroup.commutator_mem_commutator hx hy
-  rw [h, Subgroup.mem_bot, commutatorElement_def] at h1
-  calc x * y = (x * y * x⁻¹ * y⁻¹) * (y * x) := by group
-    _ = y * x := by rw [h1, one_mul]
 
 theorem image_alt (hS : Sit H M S) (hneg : ¬ ClaimLP H M) (hp : S34.PD β α')
     (hb : Back H M β α' m γ') (c : Ch.Chart γ') {ρ : Geo H M} (hρ : dist ρ β = 2) {v : G}
@@ -72,12 +67,12 @@ theorem Wb_le_stab_inf (hS : Sit H M S) (hneg : ¬ ClaimLP H M) (hp : S34.PD β 
   have hWs := Wb_le_stab_γ hS hp hb
   obtain ⟨a, ha⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp (F53.Zv_ne_bot hS.glob.amalg α')
   have hz0m : (a : G) ∈ Zv m := Std.Zv_le_Zv_of_nbr hS hp.vδ' hb.1 a.2
-  have hz0V : (a : G) ∈ Vn γ' := Std.Zv_le_Vn hml hz0m
+  have hz0V : (a : G) ∈ Vn γ' := S34.Zv_le_Vn_nbr hml hz0m
   have hπ : c.π ⟨(a : G), hz0V⟩ = vp (fixPt (c.Dl m)) := by
     have hZ' : Zv γ' ≤ Zv m := Std.Zv_le_Zv_of_nbr hS hγ hml
     have h1 := (c.mem_img_iff hZ' ⟨(a : G), hz0V⟩).mpr hz0m
     rw [show c.img (Zv m) = _ from hZγ,
-      mem_zpowers_iff_of_mul_self (vp_mul_self _)] at h1
+      mem_zpowers_sq (vp_mul_self _)] at h1
     rcases h1 with h1 | h1
     · exfalso
       have h2 := (c.π_eq_one ⟨(a : G), hz0V⟩).mp h1

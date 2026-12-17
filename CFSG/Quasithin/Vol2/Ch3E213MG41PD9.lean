@@ -52,11 +52,6 @@ theorem exists_sub_eq {z₁ z₂ : Fin 4 → k} (hc : spBil z₁ z₂ ≠ 0) (α
   rw [sub_mul, div_mul_cancel₀ α hc]
   ring
 
-omit [CharP k 2] in
-theorem act_sub_vec (g : antiSp k) (x y : Fin 4 → k) :
-    natAct g (x - y) = natAct g x - natAct g y :=
-  Matrix.mulVec_sub _ _ _
-
 theorem act_trv_trv (u x : Fin 4 → k) : natAct (trv u 1) (natAct (trv u 1) x) = x := by
   rw [← natAct_mul, trv_mul_self, natAct_one]
 
@@ -122,7 +117,7 @@ theorem CaseA.act_sub [Finite k] (hA : CaseA G₀) {z₁ z₂ z : Fin 4 → k} (
     rw [hy', natAct_mul, act_trv_trv, act_trv_trv]
   have key := CaseA.act_fix hA hz₁ hz₂ hz hc hpz hfib hy'2
   rw [natAct_mul, natAct_mul, natAct_mul, e1, act_trv_trv] at key
-  rw [act_sub_vec, key, e1]
+  rw [natAct_sub, key, e1]
   funext i
   simp only [Pi.sub_apply]
   linear_combination (y' i - natAct (trv z 1) y i) * h2

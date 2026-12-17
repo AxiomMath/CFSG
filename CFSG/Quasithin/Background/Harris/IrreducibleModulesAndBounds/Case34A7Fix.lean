@@ -15,7 +15,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem card_fixed_modEq [Finite V] {g : GLV V} {p : ℕ} [Fact p.Prime] (hg : orderOf g = p) :
     Nat.card V ≡ Nat.card {v : V // g v = v} [MOD p] := by
-  have hfin : Finite (GLV V) := OrdinaryProofs.finite_GLV_of_finite (V := V)
+  have hfin : Finite (GLV V) := SzG11S.M12Vec.finite_glv (V := V)
   have hG : IsPGroup p (Subgroup.zpowers g) := by
     have hc : Nat.card (Subgroup.zpowers g) = p ^ 1 := by
       rw [Nat.card_zpowers, hg, pow_one]

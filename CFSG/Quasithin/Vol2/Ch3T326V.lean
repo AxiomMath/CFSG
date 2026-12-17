@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3T326E
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.Background.InternalSecB51
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -74,7 +75,7 @@ theorem commute_of_mem_pCoreOf [IsMulCommutative ↥(conjClosure (conjClosure V�
       rw [Subgroup.subgroupOf_eq_top] at h
       exact not_isPGroup_two_of_isPSL hL32 (hA2p.to_le h)
   intro b hb
-  obtain ⟨m, hm, rfl⟩ := Setup.mem_autOn_iff.mp hb
+  obtain ⟨m, hm, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hb
   have hcP : p * ((m : G) * p⁻¹ * (m : G)⁻¹) ∈ P :=
     P.mul_mem hp ((Subgroup.mem_normalizer_iff.mp (hLP hm) p⁻¹).mp (P.inv_mem hp))
   have hcL : p * (m : G) * p⁻¹ * (m : G)⁻¹ ∈ L :=
@@ -87,7 +88,7 @@ theorem commute_of_mem_pCoreOf [IsMulCommutative ↥(conjClosure (conjClosure V�
     rw [e]
     exact hcP
   have h1 : conjAct VM (⟨p, hpVM⟩ * m * ⟨p, hpVM⟩⁻¹ * m⁻¹) ∈ autOn (P ⊓ L) VM :=
-    Setup.mem_autOn_iff.mpr ⟨_, hc, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, hc, rfl⟩
   rw [hA2, Subgroup.mem_bot, map_mul, map_mul, map_mul, map_inv, map_inv] at h1
   calc conjAct VM ⟨p, hpVM⟩ * conjAct VM m =
       (conjAct VM ⟨p, hpVM⟩ * conjAct VM m * (conjAct VM ⟨p, hpVM⟩)⁻¹ * (conjAct VM m)⁻¹) *

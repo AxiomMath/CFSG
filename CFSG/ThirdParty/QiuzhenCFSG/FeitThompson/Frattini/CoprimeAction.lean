@@ -13,6 +13,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Lemmas
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Quotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Conjugacy
+import CFSG.Mathlib.GroupTheory.Frattini
 
 namespace CFSG
 end CFSG
@@ -285,10 +286,79 @@ public theorem CFSG.actsTrivially_of_trivial_quotient_frattini_of_sup_eq_top
           exact sup_le_sup_left hcomm_le_frattini (fixedPointSubgroup A R)
     exact top_le_iff.mp htop_le
   have hfixed_top : fixedPointSubgroup A R = ⊤ :=
-    lemma_1_7_a (R := R) (p := p) (H := fixedPointSubgroup A R) hsup_frattini
+    CFSG.frattini_nongenerating_of_isPGroup (R := R) (p := p) (H := fixedPointSubgroup A R) hsup_frattini
   intro a g
   have hg_mem : g ∈ fixedPointSubgroup A R := by
     simp [hfixed_top]
   have hg_fixed : ∀ b : A, b • g = g := by
     simpa [fixedPointSubgroup] using hg_mem
   exact hg_fixed a
+
+namespace CFSG.Section6
+
+public theorem nilpotent_commutator_lt_self_of_normal
+    {G : Type*} [Group G] [Group.IsNilpotent G]
+    (N : Subgroup G) [N.Normal] (hN : N ≠ ⊥) :
+    ⁅N, (⊤ : Subgroup G)⁆ < N := by
+  have hle : ⁅N, (⊤ : Subgroup G)⁆ ≤ N :=
+    Subgroup.commutator_le_left (H₁ := N) (H₂ := (⊤ : Subgroup G))
+  refine lt_of_le_of_ne hle ?_
+  intro hEq
+  have hEq' : N = ⁅N, (⊤ : Subgroup G)⁆ := hEq.symm
+  have hN_le_lcs : ∀ n, N ≤ (⊤ : Subgroup G).lowerCentralSeries n := by
+    intro n
+    induction n with
+    | zero =>
+        simp [Subgroup.lowerCentralSeries_zero]
+    | succ n ih =>
+        calc
+          N = ⁅N, (⊤ : Subgroup G)⁆ := hEq'
+          _ ≤ ⁅(⊤ : Subgroup G).lowerCentralSeries n, (⊤ : Subgroup G)⁆ :=
+            Subgroup.commutator_mono ih le_rfl
+          _ = (⊤ : Subgroup G).lowerCentralSeries (n + 1) := rfl
+  rcases (Subgroup.nilpotent_iff_lowerCentralSeries (G := G)).1
+      (show Group.IsNilpotent G from inferInstance) with ⟨n, hn⟩
+  apply hN
+  exact le_bot_iff.mp (by simpa [hn] using hN_le_lcs n)
+
+end CFSG.Section6
+
+section
+
+public theorem CFSG.isPGroup_quotient_map_subtype_of_extension
+    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (H : Subgroup G) [H.Normal] (K : Subgroup H) [K.Characteristic]
+    (hHKp : IsPGroup p (H ⧸ K)) (hGHp : IsPGroup p (G ⧸ H)) :
+    IsPGroup p (G ⧸ K.map H.subtype) := by
+  classical
+  let N : Subgroup G := K.map H.subtype
+  have hN_le_H : N ≤ H := by
+    intro x hx
+    rcases Subgroup.mem_map.mp hx with ⟨k, _hk, rfl⟩
+    exact k.property
+  have : N.Normal := by
+    dsimp [N]
+    infer_instance
+  let qN : G →* G ⧸ N := QuotientGroup.mk' N
+  let Hbar : Subgroup (G ⧸ N) := H.map qN
+  have : Hbar.Normal := by
+    exact Subgroup.Normal.map (inferInstance : H.Normal) qN (QuotientGroup.mk'_surjective N)
+  have hHbar_p : IsPGroup p Hbar := by
+    let eHN : H ⧸ N.subgroupOf H ≃* H ⧸ K :=
+      QuotientGroup.quotientMulEquivOfEq (by
+        simpa [N] using (subgroupOf_map_subtype_eq (K := H) K))
+    let eRange : H ⧸ N.subgroupOf H ≃* Hbar := quotientSubgroupRangeEquiv H N
+    exact hHKp.of_equiv (eHN.symm.trans eRange)
+  have hquot_p : IsPGroup p ((G ⧸ N) ⧸ Hbar) := by
+    let e : (G ⧸ N) ⧸ Hbar ≃* G ⧸ H :=
+      QuotientGroup.quotientQuotientEquivQuotient (N := N) (M := H) hN_le_H
+    exact hGHp.of_equiv e.symm
+  obtain ⟨a, ha⟩ := hquot_p.exists_card_eq
+  obtain ⟨b, hb⟩ := hHbar_p.exists_card_eq
+  have hcard :
+      Nat.card (G ⧸ N) = Nat.card ((G ⧸ N) ⧸ Hbar) * Nat.card Hbar := by
+    simpa using (Subgroup.card_eq_card_quotient_mul_card_subgroup (s := Hbar))
+  refine IsPGroup.of_card (p := p) (G := G ⧸ N) (n := a + b) ?_
+  rw [hcard, ha, hb, Nat.pow_add]
+
+end

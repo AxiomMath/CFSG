@@ -148,7 +148,7 @@ theorem centralizer_le_normalizer (h : Mem3 K z) {x : F} (hx : x ∈ K)
     Subgroup.centralizer ({x} : Set F) ≤ Subgroup.normalizer (K : Set F) := by
   intro c hc
   rw [Subgroup.mem_centralizer_singleton_iff] at hc
-  apply AscHypOmega.mem_normalizer_of_conjSub_eq
+  apply Asc77.ih8_mem_normalizer_of_conjSub_eq
   have hKc := h.conj c
   have hxc : x ∈ conjSub c K := by
     have := conj_mem_conjSub (n := c) hx

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6E27
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Datum
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Endgame
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,19 +16,6 @@ open CFSG.Open CFSG.Quasithin A6Facts
 section Aux
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_centralizer_of_mem_normalizer {K : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) (hc : c ∈ Subgroup.centralizer (K : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  have hk' : g⁻¹ * k * g ∈ K := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) k).mp hk
-    simpa using this
-  have hcomm : g⁻¹ * k * g * c = c * (g⁻¹ * k * g) := Subgroup.mem_centralizer_iff.mp hc _ hk'
-  calc k * (g * c * g⁻¹) = g * ((g⁻¹ * k * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * k * g)) * g⁻¹ := by rw [hcomm]
-    _ = g * c * g⁻¹ * k := by group
 
 theorem pCoreOf_conj_mem {C : Subgroup G} [Finite G] {g : G} (hg : ∀ x ∈ C, g * x * g⁻¹ ∈ C)
     (hg' : ∀ x ∈ C, g⁻¹ * x * g ∈ C) {r : G} (hr : r ∈ pCoreOf 2 C) :
@@ -199,7 +187,7 @@ theorem A6Datum.centralizer_t_le_H {t zK : G} (D : A6Datum N) (h : Lv2521 N t zK
       have hxb := hxS _ (hRS b.2)
       have h1 := D.inv_mul_mem_SC hK0 hxa hxb hab
       have hmem : (a : G)⁻¹ * b ∈ CFSG.conjugate N.SC N.x := by
-        rw [mem_conjugate_iff]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         have e : N.x * ((a : G)⁻¹ * b) * N.x⁻¹ =
             (N.x * (a : G) * N.x⁻¹)⁻¹ * (N.x * (b : G) * N.x⁻¹) := by group
         rw [e]

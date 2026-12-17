@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Certificate5123Base
 
 public import CFSG.GH74.KGroups.L34AutInputs
 import CFSG.Certificates.Kernel.PermCent.KGrpCSound
@@ -32,7 +31,7 @@ theorem certificate5123 : (QA.check = true ∧ QA.orderCertificate = 241920)
     (orderCertificate_eq_orderV _).trans K5123.kQA.2⟩, ?_, ?_, ?_, ?_⟩
   · rw [← ev_cOf PA, ← ev_cOf PB, orderIs_C, orderIs_C, pairInvB_C]
     exact K5123.kOrd
-  · rw [← map_cOf_ev QA.original.toList, ← ev_cOf PA, ← ev_cOf PB, norm_C]
+  · rw [← Gs03.map_ev_cOf QA.original.toList, ← ev_cOf PA, ← ev_cOf PB, norm_C]
     exact K5123.kNorm
   · rw [elemsT_eq_elemsC, ← ev_cOf PA, ← ev_cOf PB, centTriv_C]
     exact K5123.kCent
@@ -40,3 +39,17 @@ theorem certificate5123 : (QA.check = true ∧ QA.orderCertificate = 241920)
       K5123.kInv]
 
 end Certificates
+
+end
+
+namespace CFSG.GH74.Uniqueness.SU.K.R4.L34M
+open CFSG.Certificates
+open CFSG.GH74.KGroups
+open CFSG.GH74.KGroups.L34
+
+public theorem gens_mem_QA : ∀ g ∈ [PA, PB, sg0, sg1, sg2], g ∈ QA.originalSubgroup := by
+  intro g hg
+  rw [QA_closure']
+  exact Subgroup.subset_closure hg
+
+end CFSG.GH74.Uniqueness.SU.K.R4.L34M

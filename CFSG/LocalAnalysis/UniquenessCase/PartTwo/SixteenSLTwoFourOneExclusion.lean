@@ -111,7 +111,7 @@ private theorem s168e3_three_mem_and_mBarGT_one_of_sl2_four_realization
     let : Finite K' := hK'fin
     obtain ⟨s, hsN, hs2, hs1, hrk⟩ :=
       s16h_sl24_cover_transfer (W := W) (L := H)
-        (hW := s15_Infra_vtil_sq_eq_one V₀ V hV) hK'card hπ's hβ's hβ'k hβ'e
+        (hW := s15_LP_vtil_sq_eq_one V₀ V hV) hK'card hπ's hβ's hβ'k hβ'e
         hτN hτ2 hτU
     have h2s : 2 ≤ rkIdx (fixV (Subgroup.zpowers s)) :=
       s16h_sl4_natNorm_involution hK'card hsN hs2 hs1
@@ -122,7 +122,7 @@ private theorem s168e3_three_mem_and_mBarGT_one_of_sl2_four_realization
         _ = rk (commSub ⊤ (Subgroup.zpowers τ)) := by rw [commV_eq_commSub]
     have hcard : Nat.card ↥(commSub ⊤ (Subgroup.zpowers τ)) =
         2 ^ rk ↥(commSub ⊤ (Subgroup.zpowers τ)) :=
-      card_eq_two_pow (s15_Infra_vtil_sq_eq_one V₀ V hV) _
+      card_eq_two_pow (s15_LP_vtil_sq_eq_one V₀ V hV) _
     rw [hcard]
     exact Nat.pow_le_pow_right (by norm_num) h2rk
   exact ⟨h3, hm⟩
@@ -224,7 +224,7 @@ theorem s168e3_false_of_sl2_four_of_s_eq_one
         Nat.card_fin, hK4]
       norm_num
     simpa [hker, hsec] using h1
-  have hWsq : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hWsq : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hAutdvd : Nat.card (MulAut W) ∣ Nat.card (GL (Fin 4) (ZMod 2)) :=
     CFSG.LocalAnalysis.UniquenessCase.UC6.N588.card_mulAut_dvd_card_GL
       (q := 2) (d := 4) (V := W) (fun a b => mul_comm a b) hWsq

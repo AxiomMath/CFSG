@@ -23,9 +23,6 @@ structure Frame3 (L : Subgroup Y) (F' : Type) [Field F'] (x t : Y) (J₂ J₄ : 
 variable {L : Subgroup Y} {F' : Type} [Field F'] {x t : Y} {J₂ J₄ : Subgroup Y}
   {R : Subgroup Y} {S : Sylow 2 R}
 
-theorem mem_cent {g : Y} : g ∈ Subgroup.centralizer ({t} : Set Y) ↔ g * t = t * g :=
-  Subgroup.mem_centralizer_singleton_iff
-
 theorem Frame3.x_sq (hfr : Frame3 L F' x t J₂ J₄) (ht : t * t = 1) : x * x = 1 := by
   have h := pow_orderOf_eq_one (x * t)
   rw [hfr.orderOf_xt, sq] at h
@@ -45,8 +42,8 @@ theorem Frame3.oddCore_inf_eq_one [Finite Y] [Finite F'] (hfr : Frame3 L F' x t 
     (odd_natCard_oddCoreImg R).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have hN := hfr.toFrame.comm_of_odd hodd (by rw [hfr.card]) inf_le_right
     (fun n hn => hD.cent (oddCoreImg_le R hn.1)) hNodd (fun g hg hgt n hn =>
-      ⟨datum_conj_mem_oddCoreImg hD (mem_cent.mpr hgt) hn.1, hLn.conj_mem _ hn.2 g⟩)
-  have hot : o * t = t * o := mem_cent.mp (hD.cent (oddCoreImg_le R ho.1))
+      ⟨datum_conj_mem_oddCoreImg hD (LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mpr hgt) hn.1, hLn.conj_mem _ hn.2 g⟩)
+  have hot : o * t = t * o := LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp (hD.cent (oddCoreImg_le R ho.1))
   obtain ⟨j, hj, hoj⟩ := hfr.cent_mem o ho.2 hot fun b hb _ => hN.1 o ho b hb
   have ht2 := t_mul_self hD
   have hjc : ∀ w ∈ J₄, w * j = j * w := by
@@ -54,7 +51,7 @@ theorem Frame3.oddCore_inf_eq_one [Finite Y] [Finite F'] (hfr : Frame3 L F' x t 
     rcases hoj with rfl | rfl
     · exact (hN.2 _ ho w hw).symm
     · have h1 := hN.2 _ ho w hw
-      have h2 : w * t = t * w := mem_cent.mp (hfr.toFrame.cent₄ hw)
+      have h2 : w * t = t * w := LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp (hfr.toFrame.cent₄ hw)
       have : t * (w * j) = t * (j * w) := by
         rw [← mul_assoc, ← h2, mul_assoc, ← h1, mul_assoc]
       exact mul_left_cancel this
@@ -120,7 +117,7 @@ theorem comm_of_inter [Finite Y] (hD : TightDatum R S t) (hLn : L.Normal) {J : S
   have ht2 := t_mul_self hD
   have hgen : ∀ g ∈ J, Odd (orderOf g) → g * r = r * g := by
     intro g hg hodd
-    have hgt : g * t = t * g := mem_cent.mp (hJt hg)
+    have hgt : g * t = t * g := LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp (hJt hg)
     have hc : r * g * r⁻¹ * g⁻¹ ∈ R := by
       rw [mul_assoc, mul_assoc]
       refine R.mul_mem hr ?_
@@ -147,8 +144,8 @@ theorem comm_of_inter [Finite Y] (hD : TightDatum R S t) (hLn : L.Normal) {J : S
   have hle : J ≤ Subgroup.centralizer ({r} : Set Y) := by
     rw [← hJ, Subgroup.closure_le]
     rintro g ⟨hg, hodd⟩
-    exact mem_cent.mpr (hgen g hg hodd)
+    exact LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mpr (hgen g hg hodd)
   intro j hj
-  exact (mem_cent.mp (hle hj)).symm
+  exact (LocalAnalysis.EvenBN.Tits.Thm49E.memC_iff.mp (hle hj)).symm
 
 end CFSG.ClassicalInvolution.Q3.TA3.TwinFr

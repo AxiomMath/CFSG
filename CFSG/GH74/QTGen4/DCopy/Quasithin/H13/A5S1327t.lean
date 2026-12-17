@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327r
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327s
 public import CFSG.Quasithin.H13.A5S1327s
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -76,8 +77,8 @@ theorem L1_le_centralizer_UH_F4 (h331 : Stmt3_3_1_F4)
       rw [e, h1]
     · rw [← hŨ] at hw ⊢
       have h1 : g w ∈ (commV (autI hUel (twoResidual H))).map g.toMonoidHom := ⟨w, hw, rfl⟩
-      rw [commV_map_conjAut] at h1
-      refine commV_mono' ?_ h1
+      rw [AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut] at h1
+      refine Mat.commV_mono_mat ?_ h1
       intro x hx
       rw [B1.mem_conjAut] at hx
       have := hg _ hx
@@ -113,7 +114,7 @@ theorem L1_le_centralizer_UH_F4 (h331 : Stmt3_3_1_F4)
       g w₀ = w₀ → g ũ = ũ := by
     intro g hgC hgŨ hgw
     rw [← hcũ, map_mul] at hgw
-    exact (S1417.eq_of_mul_eq_of_inf_eq_bot B.fix_inf (hgC c hc) hc (hgŨ ũ hũ) hũ hgw).2
+    exact (eq_of_mul_eq_mul B.fix_inf (hgC c hc) hc (hgŨ ũ hũ) hũ hgw).2
 
   obtain ⟨t₀, ht₀T, rfl⟩ := (mem_autI hUel).1 htT
   have hTL : T ≤ Subgroup.normalizer (twoResidual H : Set G) :=

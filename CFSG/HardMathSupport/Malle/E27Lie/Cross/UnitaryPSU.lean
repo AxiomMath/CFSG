@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.SPLCellUniBlock
 public import CFSG.HardMathSupport.Malle.E27Lie.Cross.MapPerfect
 public import CFSG.HardMathSupport.Malle.E27Lie.Cross.UnitaryBlockCard
 public import CFSG.HardMathSupport.Malle.E27Lie.Cross.PrimaryCount
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -66,7 +67,7 @@ theorem exists_perfect_three_dvd_autFix_of_quasisimple [Finite K] (y : primeForm
       exact Units.ext hcomm.eq.symm
     change (y : GL (Fin n) K) * g * (y : GL (Fin n) K)⁻¹ = g
     rw [hc, mul_inv_cancel_right]
-  have h1 : ⁅Bq, Bq⁆ = Bq := commutator_eq_of_isPerfect hBqq.1
+  have h1 : ⁅Bq, Bq⁆ = Bq := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hBqq.1
   have h2 : ⁅R, R⁆ = R := by rw [hR, ← Subgroup.map_commutator, h1]
   have h3Bq : 3 ∣ Nat.card Bq := by
     have e : ↥Bq ≃* ↥Q := (Subgroup.equivMapOfInjective Bq (phiS h) phiS_injective).trans
@@ -91,7 +92,7 @@ theorem exists_quasisimple_three_dvd_block [Finite K] (h3K : ((3 : ℕ) : K) ≠
       (∀ g ∈ Q, LinearMap.det (g : Module.End K (Fin n → K)) = 1) ∧
       CFSG.IsQuasisimple ↥Q ∧ 3 ∣ Nat.card Q := by
   have HU := primaryData_toLinU y hx
-  have hF := specialBlockFacts_of_good HU (two_le_pow h) a ha
+  have hF := specialBlockFacts_of_good HU (UnitaryHigher.two_le_q h) a ha
   refine ⟨specialBlock (idForm h n) (toLinU h n y) (a : K[X]), specialBlock_le_unitaryCentralizer,
     hF.detK, hF.quasisimple ha.1, ?_⟩
   by_cases hself : dualPoly h.bar (a : K[X]) = a

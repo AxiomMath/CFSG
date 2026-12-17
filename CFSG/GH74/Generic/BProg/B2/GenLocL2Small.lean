@@ -4,6 +4,11 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocL2SL
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2OddInnerFixingKleinFour
 public import CFSG.LieType.SteinbergBRSemidirectSL2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,16 +29,6 @@ theorem f_le_two {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : p ^ f ∈ ({5,
   have h2 : 3 ^ f ≤ p ^ f := Nat.pow_le_pow_left hp3 f
   simp only [Finset.mem_insert, Finset.mem_singleton] at hq
   omega
-
-theorem mem_psl2Range_of_odd {F : Type} [Field F] (t : PGL2 F) (ht : Odd (orderOf t)) :
-    t ∈ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime (Nat.coprime_two_left.mpr ht)
-  rw [← hm]
-  apply Subgroup.pow_mem
-  obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective t
-  rw [← map_pow, pgl2_mk_mem_psl2_range_iff_det_isSquare, Matrix.GeneralLinearGroup.val_det_apply,
-    Units.val_pow_eq_pow_val, Matrix.det_pow]
-  exact ⟨_, sq _⟩
 
 section PGammaLevel
 
@@ -228,25 +223,13 @@ end Instance
 section Criterion
 variable {J : Type} [Group J]
 
-theorem conj_injective_of_center (hZ : ∀ z : J, (∀ g : J, g * z = z * g) → z = 1) :
-    Function.Injective (MulAut.conj : J →* MulAut J) := by
-  intro g h hgh
-  have hc : ∀ x : J, g * x * g⁻¹ = h * x * h⁻¹ := fun x => by
-    simpa [MulAut.conj_apply] using congrArg (fun φ : MulAut J => φ x) hgh
-  have := hZ (h⁻¹ * g) fun x => by
-    have := hc x
-    calc x * (h⁻¹ * g) = h⁻¹ * (h * x * h⁻¹) * g := by group
-      _ = h⁻¹ * (g * x * g⁻¹) * g := by rw [this]
-      _ = (h⁻¹ * g) * x := by group
-  exact (inv_mul_eq_one.1 this).symm
-
 theorem orderOf_eq_two_of_conj (hZ : ∀ z : J, (∀ g : J, g * z = z * g) → z = 1)
     {D : Subgroup (MulAut J)} (hD : CFSG.IsElementaryAbelian 2 ↥D) {b : ↥D} (hb1 : b ≠ 1) {s : J}
     (hs : (b : MulAut J) = MulAut.conj s) : orderOf s = 2 := by
   have hsq : (b : MulAut J) * (b : MulAut J) = 1 :=
     congrArg Subtype.val (WeakSigGen.mul_self_eq_one_of_isElementaryAbelian hD b)
   rw [hs, ← map_mul] at hsq
-  have h1 : s * s = 1 := conj_injective_of_center hZ (by rw [hsq, map_one])
+  have h1 : s * s = 1 := conj_injective_of_center_trivial hZ (by rw [hsq, map_one])
   have hs1 : s ≠ 1 := by
     rintro rfl
     apply hb1
@@ -260,7 +243,7 @@ theorem commute_of_conj (hZ : ∀ z : J, (∀ g : J, g * z = z * g) → z = 1)
   have h := congrArg Subtype.val (mul_comm' b b')
   change (b : MulAut J) * (b' : MulAut J) = (b' : MulAut J) * (b : MulAut J) at h
   rw [hs, hs', ← map_mul, ← map_mul] at h
-  exact conj_injective_of_center hZ h
+  exact conj_injective_of_center_trivial hZ h
 
 theorem locE_of_klein_data
     (hZ : ∀ z : J, (∀ g : J, g * z = z * g) → z = 1)
@@ -365,42 +348,6 @@ end Main
 section CriterionSL
 variable {J : Type} [Group J]
 
-theorem apply_eq_of_mem_center (hZc : Nat.card ↥(Subgroup.center J) = 2) (φ : MulAut J) {z : J}
-    (hz : z ∈ Subgroup.center J) : φ z = z := by
-  have hφz : φ z ∈ Subgroup.center J := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    have h := congrArg φ (hz (φ.symm g))
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h
-  by_cases hz1 : z = 1
-  · rw [hz1, map_one]
-  · have hu := (Nat.card_eq_two_iff' (1 : ↥(Subgroup.center J))).1 hZc
-    obtain ⟨y, -, hy⟩ := hu
-    have h1 : (⟨z, hz⟩ : ↥(Subgroup.center J)) = y := hy _ (fun h => hz1 (congrArg Subtype.val h))
-    have h2 : (⟨φ z, hφz⟩ : ↥(Subgroup.center J)) = y := hy _ (fun h => hz1 (φ.injective
-      ((congrArg Subtype.val h).trans (map_one φ).symm)))
-    exact congrArg Subtype.val (h2.trans h1.symm)
-
-theorem mul_self_eq_one_of_mem_center (hZc : Nat.card ↥(Subgroup.center J) = 2) {z : J}
-    (hz : z ∈ Subgroup.center J) : z * z = 1 := by
-  have h := pow_card_eq_one' (G := ↥(Subgroup.center J)) (x := ⟨z, hz⟩)
-  rw [hZc] at h
-  have h' := congrArg Subtype.val h
-  simpa [pow_two] using h'
-
-theorem conj_eq_one_iff (s : J) : MulAut.conj s = 1 ↔ s ∈ Subgroup.center J := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := congrArg (fun φ : MulAut J => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * s = (s * g * s⁻¹) * s := by rw [this]
-      _ = s * g := by group
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h g]
-    group
 end CriterionSL
 
 section CriterionSL2
@@ -474,11 +421,11 @@ theorem locE_of_klein_data_sl2
     intro b s hb1 hs hsc
     apply hb1
     apply Subtype.ext
-    rw [hs, (conj_eq_one_iff s).2 hsc]
+    rw [hs, (mulAut_conj_eq_one_iff s).2 hsc]
     rfl
   have hsq : ∀ (b : ↥D) (s : J), (b : MulAut J) = MulAut.conj s → s * s ∈ Subgroup.center J := by
     intro b s hs
-    rw [← conj_eq_one_iff, map_mul, ← hs]
+    rw [← mulAut_conj_eq_one_iff, map_mul, ← hs]
     exact congrArg Subtype.val (WeakSigGen.mul_self_eq_one_of_isElementaryAbelian hEA b)
   obtain ⟨a, b, ha1, hb1, hab, -⟩ :=
     GenLocL2.exists_klein_gens (GenLocBasic.isEA_subgroup hEA B) hB4
@@ -521,13 +468,13 @@ theorem locE_of_klein_data_sl2
     refine hK φ hφodd (hodd φ hφodd) s₁ s₂ (hnc _ s₁ ha1' hs₁) (hnc _ s₂ hb1' hs₂)
       (hsq _ s₁ hs₁) (hsq _ s₂ hs₂) ?_ ?_
       (hφ _ (le_gammaAct D.subtype hE₁ hs₁fix)) (hφ _ (le_gammaAct D.subtype hE₂ hs₂fix))
-    · rw [← conj_eq_one_iff]
+    · rw [← mulAut_conj_eq_one_iff]
       simp only [map_mul, map_inv, ← hs₁, ← hs₂]
       have hcomm : (a.1 : MulAut J) * (b.1 : MulAut J) = (b.1 : MulAut J) * (a.1 : MulAut J) :=
         congrArg Subtype.val (mul_comm' a.1 b.1)
       rw [hcomm]
       group
-    · rw [← conj_eq_one_iff]
+    · rw [← mulAut_conj_eq_one_iff]
       simp only [map_mul, map_inv, ← hs₁, ← hs₂]
       intro h
       apply hab
@@ -536,7 +483,7 @@ theorem locE_of_klein_data_sl2
       exact (mul_inv_eq_one.1 h)
   · refine ⟨E₁, hE₁, s₁, hs₁fix, ?_, ?_⟩
     · refine ⟨2, ?_⟩
-      have h := mul_self_eq_one_of_mem_center hZc (hsq _ s₁ hs₁)
+      have h := mul_self_eq_one_of_mem_center_of_card_two hZc (hsq _ s₁ hs₁)
       calc s₁ ^ 2 ^ 2 = (s₁ * s₁) * (s₁ * s₁) := by simp [pow_succ, mul_assoc]
         _ = 1 := h
     · by_contra h
@@ -547,16 +494,8 @@ end CriterionSL3
 section SL2Instance
 variable {K : Type} [Field K] [Finite K]
 
-theorem ringChar_ne_two (h : Odd (Nat.card K)) : ringChar K ≠ 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  intro h2
-  have h1 := FiniteField.even_card_iff_char_two.1 h2
-  have h3 := Nat.odd_iff.1 h
-  rw [Nat.card_eq_fintype_card] at h3
-  omega
-
 theorem card_center_sl2 (h : Odd (Nat.card K)) : Nat.card ↥(Subgroup.center SL(2, K)) = 2 :=
-  CFSG.LieType.SteinbergBR.card_center_SL2_eq_two (ringChar_ne_two h)
+  CFSG.LieType.SteinbergBR.card_center_SL2_eq_two (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card h)
 
 theorem exists_inner_of_odd_sl2 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hq : p ^ f ∈ ({5, 7, 9} : Finset ℕ)) (hK : Nat.card K = p ^ f) (hodd : Odd (Nat.card K))
@@ -587,7 +526,7 @@ theorem commute_lift_two_power {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hmem : x ^ 2 ^ k ∈ Subgroup.center SL(2, K) := by
     rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_pow]
     exact hk
-  have h1 := GLS.IVK.Lifted.sq_eq_one_of_mem_center_sl2 hmem
+  have h1 := center_mul_self hmem
   rw [pow_succ, pow_mul, pow_two]
   exact h1
 end SL2Instance
@@ -615,7 +554,7 @@ theorem klein_fix_trivial_sl2
   have hm : (MulAut.conj (π a)) ^ orderOf (MulAut.conj a) = 1 := by
     have h1 : (MulAut.conj a) ^ orderOf (MulAut.conj a) = 1 := pow_orderOf_eq_one _
     rw [← map_pow] at h1
-    have h2 : a ^ orderOf (MulAut.conj a) ∈ Subgroup.center SL(2, K) := (conj_eq_one_iff _).1 h1
+    have h2 : a ^ orderOf (MulAut.conj a) ∈ Subgroup.center SL(2, K) := (mulAut_conj_eq_one_iff _).1 h1
     rw [← map_pow, ← map_pow, (hπ1 _).2 h2, map_one]
   have hfixed : ∀ x : SL(2, K), (MulAut.conj a) x = x → (MulAut.conj (π a)) (π x) = π x := by
     intro x hx
@@ -631,9 +570,9 @@ theorem klein_fix_trivial_sl2
       calc π t * π s = (π t * π s * (π t)⁻¹ * (π s)⁻¹) * (π s * π t) := by group
         _ = π s * π t := by rw [h1, one_mul])
     (hfixed t hφt) (hfixed s hφs) ⟨π a, rfl⟩
-  have hac : π a ∈ Subgroup.center (PSL2 K) := (conj_eq_one_iff _).1 key
+  have hac : π a ∈ Subgroup.center (PSL2 K) := (mulAut_conj_eq_one_iff _).1 key
   rw [psl2_center_eq_bot K, Subgroup.mem_bot] at hac
-  exact (conj_eq_one_iff a).2 ((hπ1 a).1 hac)
+  exact (mulAut_conj_eq_one_iff a).2 ((hπ1 a).1 hac)
 end SL2Klein
 
 section SL2Main

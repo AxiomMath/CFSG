@@ -195,14 +195,6 @@ theorem exists_weyl_su4 [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
   exact exists_conj_into_d8Tor_su_prime (n := 4) (Or.inl rfl) d8Comb_four hF Nat.prime_three
     (by norm_num) h3 E' hE'
 
-theorem projSU_eq_map (n p f : ℕ) [Fact p.Prime] :
-    projSU n p f = (StatedSU n (p ^ f) (GaloisField p (2 * f))).map
-      (ProjGenLinGroup.mk : GL (Fin n) _ →* _) := by
-  rw [projSU, StatedSU]
-  congr 2
-  ext A
-  simp [Units.ext_iff]
-
 theorem census424_of_projSU_four {X : Type} [Group X] [Finite X] {p f : ℕ} [Fact p.Prime]
     (hf : 1 ≤ f) (h3 : 3 ∣ p ^ f - 1) (eX : X ≃* projSU 4 p f) : Census424 X := by
   set F := GaloisField p (2 * f) with hFdef
@@ -210,10 +202,10 @@ theorem census424_of_projSU_four {X : Type} [Group X] [Finite X] {p f : ℕ} [Fa
     rw [GaloisField.card p (2 * f) (by omega), ← pow_mul, mul_comm]
   let π₀ : StatedSU 4 (p ^ f) F →* projSU 4 p f :=
     ((ProjGenLinGroup.mk : GL (Fin 4) F →* _).comp (StatedSU 4 (p ^ f) F).subtype).codRestrict
-      (projSU 4 p f) (fun x => by rw [projSU_eq_map]; exact ⟨x, x.2, rfl⟩)
+      (projSU 4 p f) (fun x => by rw [projSU_eq_map_statedSU]; exact ⟨x, x.2, rfl⟩)
   have hπ₀ : Function.Surjective π₀ := by
     rintro ⟨y, hy⟩
-    rw [projSU_eq_map, Subgroup.mem_map] at hy
+    rw [projSU_eq_map_statedSU, Subgroup.mem_map] at hy
     obtain ⟨x, hx, rfl⟩ := hy
     exact ⟨⟨x, hx⟩, rfl⟩
   let e := equivStatedSU hF 4
@@ -229,7 +221,7 @@ theorem census424_of_projSU_four {X : Type} [Group X] [Finite X] {p f : ℕ} [Fa
     congrArg Subtype.val h1
   rw [ProjGenLinGroup.mk_eq_one, Matrix.GeneralLinearGroup.center_eq_range_scalar] at h2
   obtain ⟨c, hc⟩ := h2
-  have hdet := det_eq_one_of_mem_statedSU (e z).2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (e z).2
   rw [← hc] at hdet
   have hc4 : (c : F) ^ 4 = 1 := by
     simpa [Matrix.GeneralLinearGroup.scalar] using hdet

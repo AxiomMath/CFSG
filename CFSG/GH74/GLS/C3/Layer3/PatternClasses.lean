@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.GLS.C3.Layer3.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +21,7 @@ theorem exists_centralizer_mulEquiv_of_sameCentralizerOfInvolutionPattern
   obtain ⟨g, hg⟩ := exists_conj_mem_sylow_two S hz
   have hconj : IsConj z (g * z * g⁻¹) := isConj_iff.2 ⟨g, rfl⟩
   have hz' : orderOf (g * z * g⁻¹) = 2 := by
-    rw [← orderOf_eq_of_isConj' hconj]
+    rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj]
     exact hz
   let u : ↥(S : Subgroup G) := ⟨g * z * g⁻¹, hg⟩
   have hu : orderOf u = 2 := by
@@ -45,8 +48,8 @@ theorem pattern_two_classes {G G' : Type*} [Group G] [Finite G] [Group G'] [Fini
   set b' : G' := g₂ * b * g₂⁻¹ with hb'
   have haa' : IsConj a a' := (isConj_iff.2 ⟨g₁, rfl⟩)
   have hbb' : IsConj b b' := (isConj_iff.2 ⟨g₂, rfl⟩)
-  have ha'o : orderOf a' = 2 := by rw [← orderOf_eq_of_isConj' haa']; exact ha
-  have hb'o : orderOf b' = 2 := by rw [← orderOf_eq_of_isConj' hbb']; exact hb
+  have ha'o : orderOf a' = 2 := by rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five haa']; exact ha
+  have hb'o : orderOf b' = 2 := by rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hbb']; exact hb
   set sa : ↥(S : Subgroup G) := φ.symm ⟨a', hg₁⟩ with hsa
   set sb : ↥(S : Subgroup G) := φ.symm ⟨b', hg₂⟩ with hsb
   have hφa : φ sa = ⟨a', hg₁⟩ := by rw [hsa]; exact φ.apply_symm_apply _
@@ -68,7 +71,7 @@ theorem pattern_two_classes {G G' : Type*} [Group G] [Finite G] [Group G'] [Fini
     have hw'o : orderOf w' = 2 := by
       rw [← Subgroup.orderOf_coe]
       change orderOf (g * w * g⁻¹) = 2
-      rw [← orderOf_eq_of_isConj' (isConj_iff.2 ⟨g, rfl⟩)]; exact hw
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.2 ⟨g, rfl⟩)]; exact hw
     have hww' : IsConj w (w' : G) := isConj_iff.2 ⟨g, rfl⟩
     have hφw : orderOf ((φ w' : ↥(S' : Subgroup G')) : G') = 2 := by
       rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]; exact hw'o

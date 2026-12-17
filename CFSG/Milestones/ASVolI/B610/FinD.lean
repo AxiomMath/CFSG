@@ -13,8 +13,8 @@ open CFSG.Quasithin CFSG.Quasithin.B610T CFSG.Quasithin.B610T.Fin CFSG.Open CFSG
 theorem burnsideB610_B_6_10_of_compFam (hcomp : CFSG.Quasithin.B610T.burnsideB610_CompFamTarget) :
     CFSG.ASVolI.B_6_10 := by
   intro G _ _ H T M V L n hMP _hFstar hred hL hnat hJ0
-  rw [burnsideB610_Jj_zero] at hJ0 ⊢
-  rw [burnsideB610_baumOf_eq]
+  rw [burnsideB2a_Jj_zero] at hJ0 ⊢
+  rw [burnsideB2a_baumOf_eq_baum]
   have hV : IsElemAbelian 2 V := hred.2.2.1
   have hJ : ¬ thompsonJ T ≤ Subgroup.centralizer (V : Set G) := fun h => hJ0 (by
     rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer]

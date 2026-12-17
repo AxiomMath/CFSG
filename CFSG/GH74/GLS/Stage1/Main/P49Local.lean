@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Rest5
 public import CFSG.GH74.GLS.Stage1.Main.P49Out
 public import CFSG.GH74.GLS.Stage1.Main.P49X
 public import CFSG.GH74.GLS.Stage1.Main.P49N
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -25,10 +26,10 @@ theorem sl2_product_of_kd {Y : Type} [Group Y] [Finite Y] {Kb Hb : Subgroup Y} {
     HasSL2ProductOfIndexTwoStage1 (oPrimeResidual 2 Y) 3 := by
   have h3 : Nat.card (ZMod 3) = 3 := Nat.card_zmod 3
   have h24 : (Nat.card ↥(StatedSL 2 (ZMod 3))).factorization 2 = 3 := by
-    rw [card_statedSL_two', h3]
+    rw [Open.StatedAPI.card_statedSL_two, h3]
     have : (3 * (3 ^ 2 - 1) : ℕ) = 2 ^ 3 * 3 := by norm_num
     rw [this]
-    exact two_val_pow_mul_odd' 3 (by decide)
+    exact two_val_pow_mul_odd 3 (by decide)
   exact ⟨Fq, ZMod 3, inferInstance, inferInstance, inferInstance, inferInstance, hodd, by rw [h3]; decide,
     by rw [h3]; omega, h3, h5, by rw [hv, h24], Kb ⊔ Hb, hle, hidx, Kb, Hb, rfl, hcomm, hcard, ⟨eK⟩, hH⟩
 

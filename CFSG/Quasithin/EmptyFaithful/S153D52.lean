@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153D33
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ConfinedInvolution
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.EmptyFaithful.S153Nine
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -99,23 +100,12 @@ namespace S153D
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_mono_152 {p : ℕ} {V W : Subgroup G} (h : IsElemAbelian p W) (hle : V ≤ W) :
-    IsElemAbelian p V := CFSG.Open.IsElemAbelian.mono h hle
-
-omit [Finite G] in
-theorem opResidual_two_oTwoUpper_152 (X : Subgroup G) :
-    opResidual 2 (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (opResidual_le 2 _) ?_
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact mem_opResidual_of_coprime (Subgroup.subset_closure hx) (Nat.coprime_two_right.mpr hx.2)
-
 theorem input15311Eight_of_stages (h113 : StageLemma14113) : Input15311Eight := by
   intro G _ _ T Mc M V₁ V₂ Yp t h I hI
   have hYI : Yp ≤ I := le_sup_left.trans hI.1.1
   have hYp : oTwoUpper Yp = Yp := h.oTwoUpper_eq
   have hX : opResidual 2 Yp = Yp := by
-    have := opResidual_two_oTwoUpper_152 Yp
+    have := opResidual_two_oTwoUpper152 Yp
     rwa [hYp] at this
   have hrank : ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p (pCoreOf p I) ≤ 2 := fun p hp hp2 =>
     (CFSG.SectionRank.pRank_mono hp.one_lt (pCoreOf_le p I)).trans
@@ -162,16 +152,16 @@ theorem input15311Eight_of_stages (h113 : StageLemma14113) : Input15311Eight := 
       · intro x hx
         exact h3.2.2.1 (Subgroup.centralizer_le_normalizer _ hx)
   have hcent : V₀ ≤ Subgroup.centralizer (fusionOddCoreOf I : Set G) :=
-    a126_one hYI hX hV₀I (B2F.isPGroup_of_isElemAbelian hV₀) hcomm hrank
+    a126_one hYI hX hV₀I (G92.isPGroup_two_of_elem hV₀) hcomm hrank
       (C2Nine.frattiniIn_eq_bot_of_isElemAbelian hV₀)
   have hOM : oddCoreIn I ≤ M ⊓ I := by
     intro x hx
-    refine ⟨hV₀M ?_, oddCoreIn_le I hx⟩
+    refine ⟨hV₀M ?_, E3.oddCoreIn_le I hx⟩
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     exact ((Subgroup.mem_centralizer_iff.mp (hcent hv)) x hx).symm
   exact CharTwo.eq_bot_of_odd_card (h.hyp.charTwo_inf h.decomp (le_sup_right.trans hI.1.1)) hOM
-    (inf_le_right.trans (le_normalizer_oddCoreIn I)) (odd_card_oddCoreIn I)
+    (inf_le_right.trans (E3.le_normalizer_oddCoreIn I)) (odd_card_oddCoreIn I)
 
 end S153D
 

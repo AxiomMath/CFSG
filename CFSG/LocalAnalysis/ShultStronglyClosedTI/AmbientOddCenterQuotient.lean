@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.TIHullCentralWitness
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.QuotientStrongClosure
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.ElementaryHull
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public noncomputable section
 
@@ -39,7 +40,7 @@ theorem ambientOddCenter_odd_card [Finite G] (L : Subgroup G) :
 theorem ambientOddCenter_restriction_kernel (L : Subgroup G) [L.Normal] :
     ((QuotientGroup.mk' (ambientOddCenter L)).subgroupMap L).ker =
       oddCenterSubgroup L := by
-  rw [central_lift_subgroup_map_kernel, QuotientGroup.ker_mk',
+  rw [subgroupMap_kernel_eq, QuotientGroup.ker_mk',
     ambientOddCenter_subgroupOf]
 
 @[expose] def ambientOddCenterHullEquiv (L : Subgroup G) [L.Normal] :
@@ -83,7 +84,7 @@ theorem ambient_odd_center_hull_structure [Finite G] (L : Subgroup G) [L.Normal]
     exact oddCenterSubgroup_le_center L
   refine ⟨Subgroup.Normal.map inferInstance q (QuotientGroup.mk'_surjective _),
     Group.IsPerfect.map q,
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm hquot.1,
+    Open.IsQuasisimple.of_mulEquiv e.symm hquot.1,
     hpcenter, ?_⟩
   exact central_lift_model_transport
     (centralLiftCenterQuotientEquiv f (q.subgroupMap_surjective L) hcentral).symm hmodel

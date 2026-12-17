@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrCl
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -31,12 +32,8 @@ set_option maxRecDepth 10000 in
 theorem fixO_V4 : ∀ u : Fin 5 → ZMod 2, IsO u → pv va u = u → pv vb u = u → u = 0 ∨ u = wv 4 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-theorem exists_sign_apply : ∀ k : Fin 5, ∃ γ : Perm (Fin 5), Perm.sign γ = 1 ∧ γ 4 = k := by
-  decide +kernel
-
 theorem exists_alt_apply (k : Fin 5) : ∃ γ ∈ alternatingGroup (Fin 5), γ 4 = k := by
-  obtain ⟨γ, hγ, hk⟩ := exists_sign_apply k
+  obtain ⟨γ, hγ, hk⟩ := exists_even_perm_moving_four k
   exact ⟨γ, Perm.mem_alternatingGroup.mpr hγ, hk⟩
 
 theorem card_O : Nat.card {u : Fin 5 → ZMod 2 // IsO u} = 16 := by
@@ -51,10 +48,6 @@ variable {W : Type*} [CommGroup W]
     (∀ w, IsO (Ψ w)) ∧ (∀ u, IsO u → ∃ w, Ψ w = u) ∧
     ∀ (γ : alternatingGroup (Fin 5)) (w : W), Ψ ((π γ : MulAut W) w) = pv γ (Ψ w)
 
-theorem allOnes_not_mem : G6.allOnes 5 ∉ G6.coreMod 5 := by
-  change ¬ (∑ i, Multiplicative.toAdd (G6.allOnes 5) i = 0)
-  decide
-
 theorem altDn5_ker {m : G6.PermMod 5} (hm : m ∈ (FFModel.altDn 5).ker) : m = 1 := by
   obtain ⟨hz, hc⟩ := hm
   have h2 : G6.allOnes 5 * G6.allOnes 5 = 1 := by decide
@@ -62,7 +55,7 @@ theorem altDn5_ker {m : G6.PermMod 5} (hm : m ∈ (FFModel.altDn 5).ker) : m = 1
     (Subgroup.zpowers_le).mpr (Or.inr rfl)
   rcases hle hz with h | h
   · exact h
-  · exact absurd (h ▸ hc) allOnes_not_mem
+  · exact absurd (h ▸ hc) H13.VolI.allOnes_not_mem
 
 theorem exists_isA5Coord {Λ : Subgroup (MulAut W)} (h : AlternatingNatural Λ ⊤ ⊥ 5) :
     ∃ π Ψ, IsA5Coord Λ π Ψ := by

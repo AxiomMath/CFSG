@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CBBase
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79w
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

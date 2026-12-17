@@ -128,17 +128,13 @@ theorem isElementaryAbelian_of {p : ℕ} (hW : IsElemAbelian p W) : IsElementary
   exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
     Subtype.ext (by simpa using hW.2 g g.2)
 
-theorem card_GL_eight_two : Nat.card (GL (Fin 8) (ZMod 2)) = 5348063769211699200 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  simp [Fin.prod_univ_eight]
-
 theorem card_mulAut_dvd [Finite G] (hW : IsElemAbelian 2 W) (hW256 : Nat.card W = 256) :
     Nat.card (MulAut ↥W) ∣ 5348063769211699200 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := isElementaryAbelian_of hW
   obtain ⟨f⟩ := RankThree.PartOne.LinAlg.exists_coords (p := 2) W (n := 8) (by rw [hW256]; norm_num)
   have h := Subgroup.card_dvd_of_injective _ (RankThree.PartOne.LinAlg.coordGL_injective f)
-  rwa [card_GL_eight_two] at h
+  rwa [card_GL_eight] at h
 
 theorem card_le_twentyfive_of_isPGroup [Finite G] (hW : IsElemAbelian 2 W)
     (hW256 : Nat.card W = 256) {A : Subgroup (MulAut ↥W)} (hA : IsPGroup 5 A) :

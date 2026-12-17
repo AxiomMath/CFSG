@@ -28,7 +28,7 @@ theorem l212in_descend_injective {L X : Type} [Group L] [Group X] [Group.IsPerfe
 
 theorem l212in_descend_conj {L X : Type} [Group L] [Group X] (e : L ⧸ center L ≃* X) (l : L) :
     l212in_descend e (MulAut.conj l) = MulAut.conj (e (QuotientGroup.mk l)) := by
-  have h := CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_conj l
+  have h := ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj l
   change MulAut.congr e (centerQuotientHom L (MulAut.conj l)) = _
   rw [h]
   exact CFSG.ComponentClassification.OuterAutomorphisms.congr_conj e _

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KF.ClsExcE6
 public import CFSG.RankThree.PartOne.KF.ClsSz
 public import CFSG.RankThree.PartOne.Q1327C.BBase
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -25,11 +26,6 @@ theorem false_of_four_le_twoLocalOddRank_B (h : Q1327.T123Base p X A₀ F)
     ← CFSG.RankThree.OddKernel.evenRank_eq_twoLocalOddRank] at h4
   omega
 
-theorem not_dvd_two_pow_of_five_le {f : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : ¬ p ∣ 2 ^ f := by
-  intro hd
-  have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd)
-  omega
-
 theorem false_of_G2
     (h : Q1327.T123Base p X A₀ F)
     (hLie : ∃ n f : ℕ, StatedLieAdmissible .G2 n 2 f ∧
@@ -37,7 +33,7 @@ theorem false_of_G2
   obtain ⟨n, f, hadm, hmodel⟩ := hLie
   have hn0 : n = 0 := (show n = 0 ∧ 3 ≤ 2 ^ f from hadm.2.2).1
   subst hn0
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := hch
   have hC : Subgroup.center (adjointGroup .G2 K) = ⊥ := center_adjointGroup_eq_bot
   let e : (↥X ⧸ Subgroup.center ↥X) ≃* adjointGroup .G2 K :=
@@ -58,7 +54,7 @@ theorem false_of_trialityD4
     (hLie : ∃ n f : ℕ, StatedLieAdmissible .trialityD4 n 2 f ∧
       CFSG.Blueprint.LieModel (↥X ⧸ Subgroup.center ↥X) .trialityD4 n 2 f) : False := by
   obtain ⟨n, f, hadm, hmodel⟩ := hLie
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   exact false_of_pow_three_triality_five hch h.prime h.five_le (E := bar X F) (barF_exp h)
     (barF_card h)
 
@@ -165,7 +161,7 @@ theorem false_of_E7
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   have hU : UntwistedChevalleyModel (↥X ⧸ Subgroup.center ↥X) .E7 (2 ^ f) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf1⟩
@@ -196,7 +192,7 @@ theorem false_of_E8
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   have hU : UntwistedChevalleyModel (↥X ⧸ Subgroup.center ↥X) .E8 (2 ^ f) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf1⟩
@@ -227,7 +223,7 @@ theorem false_of_F4
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   have hU : UntwistedChevalleyModel (↥X ⧸ Subgroup.center ↥X) .F4 (2 ^ f) := hch.2
   have hp := h.prime
   have hp5 := h.five_le
@@ -299,7 +295,7 @@ theorem false_of_E6
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   have hU : UntwistedChevalleyModel (↥X ⧸ Subgroup.center ↥X) .E6 (2 ^ f) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf1⟩
@@ -335,7 +331,7 @@ theorem false_of_twistedE6
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   have hU : TwistedChevalleyModel (↥X ⧸ Subgroup.center ↥X) .E6 (2 ^ f) := hch.2
   obtain ⟨K, hKf, hKfin, hK, σ, hσ, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf1⟩

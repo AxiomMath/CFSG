@@ -20,24 +20,6 @@ namespace Vtx
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-theorem isPGroup_center_of_oddFree (hO : classicalInvolutionOddCore Y = ⊥) :
-    IsPGroup 2 ↥(Subgroup.center Y) := by
-  intro z
-  obtain ⟨a, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (z : Y)).ne'
-  have hwZ : (z : Y) ^ 2 ^ a ∈ Subgroup.center Y := Subgroup.pow_mem _ z.2 _
-  have hord : orderOf ((z : Y) ^ 2 ^ a) = m := by
-    rw [orderOf_pow_of_dvd (pow_ne_zero a two_ne_zero) ⟨m, hn⟩, hn]
-    exact Nat.mul_div_cancel_left m (pow_pos two_pos a)
-  have hn' : (Subgroup.zpowers ((z : Y) ^ 2 ^ a)).Normal := ⟨fun x hx g => by
-    have hxZ : x ∈ Subgroup.center Y := Subgroup.zpowers_le.mpr hwZ hx
-    rw [Subgroup.mem_center_iff.mp hxZ g, mul_inv_cancel_right]
-    exact hx⟩
-  have hle : Subgroup.zpowers ((z : Y) ^ 2 ^ a) ≤ classicalInvolutionOddCore Y :=
-    le_sSup ⟨hn', by rw [Nat.card_zpowers, hord]; exact hm⟩
-  rw [hO] at hle
-  have hw1 : (z : Y) ^ 2 ^ a = 1 := Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers _))
-  exact ⟨a, Subtype.ext (by simpa using hw1)⟩
-
 omit [Finite Y] in
 theorem not_mem_center_of_not_tightInO2 {t : Y} (ht : orderOf t = 2) (hO2 : ¬ TightInO2 t) :
     t ∉ Subgroup.center Y := by
@@ -160,9 +142,9 @@ theorem quatTwinDatum_quot (hd : TightDatum R S t) (hc : TightCls Y R S t)
       (QuotientGroup.mk' (Subgroup.center Y) t) := by
   have hO := secIdE4OddCent_proved Y R S t hd hc hO2 hZ hM
   have h2R := hd.isPGroup_of_oddCent hO
-  have hcore := tightCore_eq_self_of_isPGroup h2R
+  have hcore := TA3.tightCore_eq_of_pGroup h2R
   have h2 : IsPGroup 2 ↥(tightCore R) := by rw [hcore]; exact h2R
-  have hN2 := isPGroup_center_of_oddFree hc.2.2
+  have hN2 := Generic.isPGroup_center_of_corefree hc.2.2
   have htN := not_mem_center_of_not_tightInO2 hd.order hO2
   have hconj : ∀ c ∈ Subgroup.centralizer ({t} : Set Y),
       conjSub (QuotientGroup.mk' (Subgroup.center Y) c)

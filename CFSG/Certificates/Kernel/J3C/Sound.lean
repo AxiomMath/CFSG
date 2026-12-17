@@ -590,7 +590,7 @@ theorem centOK_sound {r0 r1 c0 c1 b0 b1 m k : Nat} {L : Nat → Nat → Nat} {LV
       ((Finset.range c1).filter fun j => tw σ PAR1 LAB1 j ((t⁻¹ * a * t) ⟨b1, root_lt R1⟩) =
         (t⁻¹ * a * t) (tw σ PAR1 LAB1 j ⟨b1, root_lt R1⟩)).card := by
     unfold centCnt
-    rw [Raw.Orb.strictN_eq, cntN_eq]
+    rw [QMdlK.strictN_q, cntN_eq]
     congr 1
     apply Finset.filter_congr
     intro j hj

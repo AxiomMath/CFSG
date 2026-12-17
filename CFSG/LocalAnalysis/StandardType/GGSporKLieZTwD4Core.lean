@@ -29,7 +29,7 @@ private theorem l937z_d4_layerCentre
   have hinj : Function.Injective C₀.subtype := C₀.subtype_injective
   have hperfS : ⁅E, E⁆ = E :=
     Subgroup.isPerfect_iff.mp (CFSG.LocalAnalysis.GLTheoremA.glaLayer_perfect X)
-  have hEXS : E ≤ X := CFSG.LocalAnalysis.GLTheoremA.I142N.GLALayer_le X
+  have hEXS : E ≤ X := HardMathSupport.Solomon.Coordinator.i25_layer_le X
   have hEnS : ∀ x ∈ X, ∀ e ∈ E, x * e * x⁻¹ ∈ E := by
     intro x hx e he
     exact CFSG.LocalAnalysis.GLTheoremA.glaLayer_conj_le X hx ⟨e, he, rfl⟩
@@ -158,9 +158,9 @@ private theorem l937z_d4_layerCentre
         (graphFixedParabolic TwistTag.D4 K σ.toRingHom J).map φ with hP
       set M : Subgroup (ModGL TwistTag.D4.tag K) :=
         (graphFixedParabolicLevi TwistTag.D4 K σ.toRingHom J).map φ with hM
-      have hSφ : C₀.map φ = C₀ := GGTwoSig.map_conj_eq (Subgroup.le_normalizer hgS)
+      have hSφ : C₀.map φ = C₀ := map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hgS)
       have hPeq : C₀ ⊓ normalizer (R : Set (ModGL TwistTag.D4.tag K)) = P := by
-        rw [hP, ← hN0, GGTwoSig.map_conj_inf, hSφ, GGTwoSig.map_conj_normalizer, ← hRJ]
+        rw [hP, ← hN0, burnsideJ4NP_map_conj_inf, hSφ, GGTwoSig.map_conj_normalizer, ← hRJ]
       have hAP : A.map C₀.subtype ≤ P := by
         rw [← hPeq]
         rintro _ ⟨a, ha, rfl⟩
@@ -174,7 +174,7 @@ private theorem l937z_d4_layerCentre
         rw [← hPeq]; exact inf_le_right
       have hMP : M ≤ P := Subgroup.map_mono hMP0
       have hQM : R ⊓ M = ⊥ := by
-        rw [hRJ, hM, ← GGTwoSig.map_conj_inf, hQM0, Subgroup.map_bot]
+        rw [hRJ, hM, ← burnsideJ4NP_map_conj_inf, hQM0, Subgroup.map_bot]
       have hdecP : ∀ x ∈ P, ∃ u ∈ R, ∃ m ∈ M, x = u * m := by
         rintro _ ⟨p, hp, rfl⟩
         obtain ⟨⟨q, m⟩, ⟨hq, hm, hpqm⟩, -⟩ := huniq0 p hp

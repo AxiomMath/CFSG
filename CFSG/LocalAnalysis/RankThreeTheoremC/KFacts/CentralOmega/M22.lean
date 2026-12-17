@@ -58,13 +58,6 @@ theorem m22a_conj_u : m22a * m22u * m22a⁻¹ = m22u⁻¹ := Subtype.ext m22A_co
 
 theorem m22a_conj_v : m22a * m22v * m22a⁻¹ = m22v⁻¹ := Subtype.ext m22A_conj_V
 
-theorem card_m22 : Nat.card Blueprint.NativeSporadic.M22 = 443520 := by
-  obtain ⟨e⟩ := M22.nonempty_mulEquiv
-  obtain ⟨-, hle⟩ := M22.tauCeti_finite_card_le
-  have hge := M22.le_card_native
-  rw [Nat.card_congr e.toEquiv] at hge ⊢
-  omega
-
 theorem isPGroup_closure_m22 :
     IsPGroup 3 (Subgroup.closure ({m22u, m22v} : Set Blueprint.NativeSporadic.M22)) :=
   isPGroup_closure_of_conj_eq_mul (Subgroup.one_mem _) (one_pow 3) m22u_cube m22v_cube
@@ -89,10 +82,6 @@ theorem nine_le_card_closure_m22 :
     exact m22Param_injective h2
   have h := Nat.card_le_card_of_injective f hf
   rwa [Nat.card_prod, Nat.card_eq_fintype_card, Fintype.card_fin] at h
-
-theorem not_dvd_card_m22 : ¬ 27 ∣ Nat.card Blueprint.NativeSporadic.M22 := by
-  rw [card_m22]
-  norm_num
 
 theorem exists_sylow_m22 : ∃ Q : Sylow 3 Blueprint.NativeSporadic.M22,
     (Q : Subgroup Blueprint.NativeSporadic.M22) = Subgroup.closure {m22u, m22v} :=

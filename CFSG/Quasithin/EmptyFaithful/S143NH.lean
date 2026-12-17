@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143NG
 public import CFSG.Quasithin.EmptyFaithful.S143NE
 public import CFSG.Quasithin.EmptyFaithful.S152RDef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -43,7 +47,7 @@ theorem commutator_mem_Z_of_rU {x : G} (hx : x ∈ rOf T M ⊔ uOfL22 T M) :
     δ * x * δ⁻¹ * x⁻¹ ∈ quasithinOmegaOneCenter T := by
   have hURN : uOfL22 T M ≤ Subgroup.normalizer (rOf T M : Set G) := fun u hu =>
     le_normalizer_pCoreOf 2 (iTwo T M) (le_conjClosure _ _ hu)
-  obtain ⟨ρ, hρ, u, hu, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hURN).1 hx
+  obtain ⟨ρ, hρ, u, hu, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hURN).1 hx
   have hcu : δ * u = u * δ := (Subgroup.mem_centralizer_iff.mp hδD.2 u hu).symm
   have e : δ * (ρ * u) * δ⁻¹ * (ρ * u)⁻¹ = δ * ρ * δ⁻¹ * ρ⁻¹ := by
     calc δ * (ρ * u) * δ⁻¹ * (ρ * u)⁻¹ = δ * ρ * (u * δ⁻¹) * u⁻¹ * ρ⁻¹ := by group
@@ -79,7 +83,7 @@ theorem relIndex_rU_inf_centralizer_le :
       have := sq_eq_one_of_mem_omegaOneCenter T hz
       rwa [pow_two] at this
     have hzcen : ∀ u ∈ T, u * z = z * u := fun u hu =>
-      Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T hz).2 u hu
+      Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 u hu
     have hcomm : ∀ x ∈ X, x ∉ C → δ * x * δ⁻¹ = z * x := by
       intro x hx hxC
       have hZ := commutator_mem_Z_of_rU c hδD hx
@@ -218,7 +222,7 @@ theorem sd_le_normalizer_kd
       _ = (s' * k * s'⁻¹) * (h' * s' * s'⁻¹) := by rw [← hs]
       _ = (s' * k * s'⁻¹) * h' := by group
   intro s' hs'
-  refine mem_normalizer_of_conj_mem (fun k hk => key s' hs' k hk) (fun k hk => ?_)
+  refine mem_normalizer_of_both (fun k hk => key s' hs' k hk) (fun k hk => ?_)
   have := key s'⁻¹ ((sdOf T M δ).inv_mem hs') k hk
   simpa using this
 
@@ -233,7 +237,7 @@ theorem isLocal_kd_sd
   refine ⟨c.hyp.sylow.1.to_le (fun w hw => hRQT hw.1),
     (mem_cComp_iff).mp (kd_cComp hS htT htRQ hM hδD hδ hδA hcoc hy₅ hy₅o hSN), ?_, ?_⟩
   ·
-    have hKS := card_sup_mul_card_inf_of_le_normalizer hSN
+    have hKS := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hSN
     have h1 := Subgroup.relIndex_mul_card (sdOf T M δ)
       (kdOf (kOf T M (c.Ac hrW hrV hr2)) δ ⊔ sdOf T M δ)
     rw [inf_eq_left.mpr le_sup_right] at h1
@@ -264,8 +268,8 @@ theorem isLocal_kd_sd
       exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord]; simp)
     have hle : Subgroup.zpowers δ ≤ pCoreOf 2 (kdOf (kOf T M (c.Ac hrW hrV hr2)) δ ⊔ sdOf T M δ) :=
       le_pCoreOf_of_le_normalizer 2 (Subgroup.zpowers_le.mpr (Subgroup.mem_sup_right hδS))
-        (sup_le (inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers δ))
-          (inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers δ))) hzp
+        (sup_le (inf_le_right.trans (ggCentralizer_le_normalizer_zpowers δ))
+          (inf_le_right.trans (ggCentralizer_le_normalizer_zpowers δ))) hzp
     have hδmem : δ ∈ pCoreOf 2 (kdOf (kOf T M (c.Ac hrW hrV hr2)) δ ⊔ sdOf T M δ) :=
       hle (Subgroup.mem_zpowers δ)
     rw [hbot] at hδmem

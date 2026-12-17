@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -14,48 +18,6 @@ variable {W : Type} [CommGroup W] [Finite W]
 private def w16gC_Faith {W : Type*} [CommGroup W] (G : Subgroup (MulAut W))
     (U : Subgroup W) : Prop :=
   ∀ y ∈ G, (∀ u ∈ U, y u = u) → y = 1
-
-private theorem w16gC_mem_map_subtype {W : Type*} [CommGroup W] {V₀ : Subgroup W}
-    {U : Subgroup ↥V₀} {u : ↥V₀} : (u : W) ∈ U.map V₀.subtype ↔ u ∈ U :=
-  Subgroup.mem_map_iff_mem V₀.subtype_injective
-
-private theorem w16gC_map_inclusion_subgroupOf {W : Type} [CommGroup W]
-    {G K : Subgroup (MulAut W)} (hGK : G ≤ K) {P : Subgroup (MulAut W)} (hPG : P ≤ G) :
-    (P.subgroupOf G).map (Subgroup.inclusion hGK) = P.subgroupOf K := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact Subgroup.mem_subgroupOf.mp hy
-  · intro hx
-    exact ⟨⟨(x : MulAut W), hPG (Subgroup.mem_subgroupOf.mp hx)⟩,
-      Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mp hx), Subtype.ext rfl⟩
-
-private theorem w16gC_subgroupOf_commutator {M : Type} [Group M] {H₁ H₂ K : Subgroup M}
-    (h₁ : H₁ ≤ K) (h₂ : H₂ ≤ K) :
-    ⁅H₁.subgroupOf K, H₂.subgroupOf K⁆ = (⁅H₁, H₂⁆).subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le h₁,
-    Subgroup.map_subgroupOf_eq_of_le h₂,
-    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le h₁ h₂)]
-
-private theorem w16gC_stableUnder_range {W : Type} [CommGroup W]
-    {G : Subgroup (MulAut W)} {V₀ : Subgroup W}
-    (σ : G →* MulAut ↥V₀)
-    (hσ : ∀ (x : G) (u : ↥V₀), ((σ x) u : W) = (x : MulAut W) (u : W))
-    (U : Subgroup ↥V₀) :
-    StableUnder σ.range U ↔ StableUnder G (U.map V₀.subtype) := by
-  constructor
-  · intro hstable x hx w hw
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hw
-    have hmem : σ ⟨x, hx⟩ u ∈ U :=
-      hstable _ (MonoidHom.mem_range.mpr ⟨⟨x, hx⟩, rfl⟩) u hu
-    exact Subgroup.mem_map.mpr ⟨_, hmem, hσ ⟨x, hx⟩ u⟩
-  · intro hstable y hy u hu
-    obtain ⟨xg, rfl⟩ := MonoidHom.mem_range.mp hy
-    have hmem : (xg : MulAut W) (u : W) ∈ U.map V₀.subtype :=
-      hstable xg xg.2 (u : W) (Subgroup.mem_map.mpr ⟨u, hu, rfl⟩)
-    rw [← hσ xg u] at hmem
-    exact w16gC_mem_map_subtype.mp hmem
 
 private theorem w16gC_faith_range {W : Type} [CommGroup W]
     {G : Subgroup (MulAut W)} {V₀ : Subgroup W}
@@ -196,7 +158,7 @@ theorem w16g_exists_minRestr (hW : ∀ w : W, w * w = 1) {t : MulAut W} (ht : or
     rw [show σ = (resHom V₀).comp (Subgroup.inclusion hGV) from rfl]
     rw [← Subgroup.map_map (K := P.subgroupOf G)
       (g := resHom V₀) (f := Subgroup.inclusion hGV)]
-    rw [w16gC_map_inclusion_subgroupOf hGV hPG]
+    rw [w16g_map_inclusion_subgroupOf hGV hPG]
     rfl
   have hzp : ((Subgroup.zpowers t).subgroupOf G).map σ = Subgroup.zpowers t' := by
     have h1 : (Subgroup.zpowers t).subgroupOf G = Subgroup.zpowers (⟨t, htG⟩ : G) := by
@@ -230,7 +192,7 @@ theorem w16g_exists_minRestr (hW : ∀ w : W, w * w = 1) {t : MulAut W} (ht : or
     · rw [map_mul, map_mul, map_inv]
   have hcomm' : ⁅autSub P V₀, Subgroup.zpowers t'⁆ = autSub P V₀ := by
     have hcommG : ⁅P.subgroupOf G, (Subgroup.zpowers t).subgroupOf G⁆ = P.subgroupOf G := by
-      rw [w16gC_subgroupOf_commutator hPG (Subgroup.zpowers_le.mpr htG), hc]
+      rw [CFSG.subgroupOf_commutator_eq hPG (Subgroup.zpowers_le.mpr htG), hc]
     have hmap := Subgroup.map_commutator (P.subgroupOf G)
       ((Subgroup.zpowers t).subgroupOf G) σ
     rw [hcommG, hmapσ, hzp] at hmap
@@ -240,7 +202,7 @@ theorem w16g_exists_minRestr (hW : ∀ w : W, w * w = 1) {t : MulAut W} (ht : or
       U = ⊤ := by
     intro U hU hUf
     have hU0stab : StableUnder G (U.map V₀.subtype) := by
-      rw [← w16gC_stableUnder_range σ hσ U, ← hG'eq]
+      rw [← w16g_stableUnder_range σ hσ U, ← hG'eq]
       exact hU
     have hU0f : w16gC_Faith G (U.map V₀.subtype) := by
       rw [← w16gC_faith_range σ hσ hσinj U, ← hG'eq]
@@ -283,7 +245,7 @@ theorem w16g_exists_minRestr (hW : ∀ w : W, w * w = 1) {t : MulAut W} (ht : or
       rw [show ρ = σ.comp (Subgroup.inclusion hPG) from rfl,
         ← Subgroup.map_map (K := Q.subgroupOf P) (g := σ)
           (f := Subgroup.inclusion hPG)]
-    rw [hmapρ, w16gC_map_inclusion_subgroupOf hPG hQ]
+    rw [hmapρ, w16g_map_inclusion_subgroupOf hPG hQ]
     have h := w16gC_map_commSub_eq σ hσ (Q.subgroupOf G)
     rw [Subgroup.map_subgroupOf_eq_of_le (hQ.trans hPG)] at h
     exact h

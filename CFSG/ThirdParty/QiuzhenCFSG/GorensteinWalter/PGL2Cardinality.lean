@@ -81,3 +81,24 @@ public theorem pgl2_card_formula
         (Nat.card K * (Nat.card K ^ 2 - 1)) := by ring
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.ComponentClassification.AutL2Facts
+open CFSG
+open GorensteinWalter
+
+public theorem pgl2_card_eq_two_mul {K : Type} [Field K] [Finite K]
+    (hK : IsOddPrimePower (Nat.card K)) :
+    Nat.card (PGL2 K) = 2 * Nat.card (PSL2 K) := by
+  rw [pgl2_card_formula, psl2_card_formula K hK]
+  obtain ⟨p, n, -, hpodd, -, hc⟩ := hK
+  obtain ⟨k, hk⟩ := (hpodd.pow : Odd (p ^ n))
+  rw [hc, hk]
+  have e : (2 * k + 1) * ((2 * k + 1) ^ 2 - 1) = 2 * (2 * ((2 * k + 1) * (k * k + k))) := by
+    have : (2 * k + 1) ^ 2 = 4 * (k * k + k) + 1 := by ring
+    rw [this, Nat.add_sub_cancel]
+    ring
+  rw [e, Nat.mul_div_cancel_left _ two_pos]
+
+end CFSG.ComponentClassification.AutL2Facts

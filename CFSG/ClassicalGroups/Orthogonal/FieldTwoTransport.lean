@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,25 +14,14 @@ variable {F F' : Type} [Field F] [Field F']
   {W W' : Type} [AddCommGroup W] [Module F W]
   [AddCommGroup W'] [Module F' W']
 
-private theorem eq_zero_or_eq_one_of_natCard_eq_two (hF : Nat.card F = 2) (c : F) :
-    c = 0 ∨ c = 1 := by
-  classical
-  have hFin : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  let : Fintype F := Fintype.ofFinite F
-  have hc : ({0, 1} : Finset F).card = Fintype.card F := by
-    rw [Finset.card_pair zero_ne_one, ← Nat.card_eq_fintype_card, hF]
-  have h := Finset.eq_univ_of_card _ hc
-  have hr : c ∈ ({0, 1} : Finset F) := h ▸ Finset.mem_univ c
-  simpa using hr
-
 private theorem eq_iff_eq_zero_iff_of_natCard_eq_two (hF : Nat.card F = 2)
     {a b : F} : a = b ↔ (a = 0 ↔ b = 0) := by
   constructor
   · intro h
     rw [h]
   · intro h
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hF a with ha | ha <;>
-      rcases eq_zero_or_eq_one_of_natCard_eq_two hF b with hb | hb <;>
+    rcases eq_zero_or_eq_one_of_card hF a with ha | ha <;>
+      rcases eq_zero_or_eq_one_of_card hF b with hb | hb <;>
       simp_all
 
 private noncomputable def addConj {A B : Type} [AddCommGroup A] [AddCommGroup B]
@@ -41,9 +31,9 @@ private noncomputable def addConj {A B : Type} [AddCommGroup A] [AddCommGroup B]
 private noncomputable def conjMulEquiv (hF : Nat.card F = 2) (hF' : Nat.card F' = 2)
     (κ : W ≃+ W') : (W ≃ₗ[F] W) ≃* (W' ≃ₗ[F'] W') where
   toFun g := (addConj κ g.toAddEquiv).toLinearEquiv (fun c x => by
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hF' c with rfl | rfl <;> simp)
+    rcases eq_zero_or_eq_one_of_card hF' c with rfl | rfl <;> simp)
   invFun g' := (addConj κ.symm g'.toAddEquiv).toLinearEquiv (fun c x => by
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hF c with rfl | rfl <;> simp)
+    rcases eq_zero_or_eq_one_of_card hF c with rfl | rfl <;> simp)
   left_inv g := by
     ext x
     simp [addConj, AddEquiv.trans_apply]

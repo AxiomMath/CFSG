@@ -52,11 +52,6 @@ theorem coe_inv_eq_conjTr (g : SUid σ n) :
     rw [coe_inv_eq_conjTr]
     exact hk _ (hg j i)
 
-theorem conjTr_conjTr (hσ : ∀ c, σ (σ c) = c) (M : Matrix (Fin n) (Fin n) K) :
-    conjTr σ (conjTr σ M) = M := by
-  ext i j
-  simp [conjTr, hσ]
-
 theorem coe_inv_eq_conjTr_of_unitary (A : GL (Fin n) K)
     (hA : conjTr σ (A : Matrix (Fin n) (Fin n) K) * (A : Matrix (Fin n) (Fin n) K) = 1) :
     ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =

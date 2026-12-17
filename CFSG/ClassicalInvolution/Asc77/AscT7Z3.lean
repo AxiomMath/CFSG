@@ -51,18 +51,6 @@ theorem card_center_sl_four_le (F : Type) [Field F] :
   have hne : NeZero (max (Fintype.card (Fin 4)) 1) := ⟨by simp⟩
   exact (card_rootsOfUnity (k := max (Fintype.card (Fin 4)) 1) (R := F)).trans (by simp)
 
-theorem linearBlockStandardPair_range_eq_sup {F : Type} [Field F] {X : Type} [Group X]
-    {W U V : Subgroup X} (h : LinearBlockStandardPair F W U V) : W = U ⊔ V := by
-  obtain ⟨θ, c, hW, -, hUV⟩ := h
-  have htop : ((CFSG.ClassicalInvolution.WeakCT.B12 F).map (MulAut.conj c⁻¹).toMonoidHom) ⊔
-      ((CFSG.ClassicalInvolution.WeakCT.B23 F).map (MulAut.conj c⁻¹).toMonoidHom) = ⊤ := by
-    rw [← Subgroup.map_sup, CFSG.ClassicalInvolution.WeakCT.B12_sup_B23, Subgroup.map_top]
-    exact MonoidHom.range_eq_top.mpr (MulAut.conj c⁻¹).surjective
-  rw [← hW, MonoidHom.range_eq_map, ← htop, Subgroup.map_sup]
-  rcases hUV with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [h1, h2]
-  · rw [h1, h2, sup_comm]
-
 theorem sup_eq_top_of_chain {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
     (hK : Nat.card F = p ^ f) (hq : 4 ≤ p ^ f) [Group.IsPerfect SL(4, F)]
     {R₁ R₂ R₃ : Subgroup SL(4, F)} (h12 : ∃ W, LinearBlockStandardPair F W R₁ R₂)

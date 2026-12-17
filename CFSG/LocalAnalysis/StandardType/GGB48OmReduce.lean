@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 import TauCeti.GroupTheory.QuotientGroup.KerEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,28 +12,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Open
 
 namespace B48Om
-
-private theorem eq_one_of_mem_centralizer {G : Type} [Group G] {N : Subgroup G}
-    (hZ : Subgroup.center ↥N = ⊥) {z : G} (hzN : z ∈ N)
-    (hzC : z ∈ Subgroup.centralizer (N : Set G)) : z = 1 := by
-  have hmem : (⟨z, hzN⟩ : ↥N) ∈ Subgroup.center ↥N := by
-    rw [Subgroup.mem_center_iff]
-    intro k
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hzC (k : G) k.2)
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
-
-private theorem inv_mul_mem_centralizer {G : Type} [Group G] {N : Subgroup G} {b g : G}
-    (h : ∀ k ∈ N, b * k * b⁻¹ = g * k * g⁻¹) :
-    g⁻¹ * b ∈ Subgroup.centralizer (N : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  have hbk : b * k = g * k * g⁻¹ * b := by
-    calc b * k = (b * k * b⁻¹) * b := by group
-      _ = g * k * g⁻¹ * b := by rw [h k hk]
-  calc k * (g⁻¹ * b) = g⁻¹ * (g * k * g⁻¹ * b) := by group
-    _ = g⁻¹ * (b * k) := by rw [hbk]
-    _ = g⁻¹ * b * k := by group
 
 private theorem commute_of_conj_eq {G : Type} [Group G] {N : Subgroup G}
     (hZ : Subgroup.center ↥N = ⊥) {b b' g g' : G} (hgN : g ∈ N) (hg'N : g' ∈ N)
@@ -65,7 +44,7 @@ private theorem commute_of_conj_eq {G : Type} [Group G] {N : Subgroup G}
     rw [hw]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hc' hc)
       (Subgroup.inv_mem _ (Subgroup.mul_mem _ hc hc'))
-  have h1' := eq_one_of_mem_centralizer hZ hwN hwC
+  have h1' := thc_eq_one hZ hwN hwC
   exact (inv_mul_eq_one.mp h1').symm
 
 theorem exists_mem_inf_mul {G : Type} [Group G] {p : ℕ} {B Bs N : Subgroup G}
@@ -74,12 +53,12 @@ theorem exists_mem_inf_mul {G : Type} [Group G] {p : ℕ} {B Bs N : Subgroup G}
     ∀ b ∈ Bs, ∃ g ∈ Bs ⊓ N, g⁻¹ * b ∈ Subgroup.centralizer (N : Set G) := by
   intro b hb
   obtain ⟨g, hgN, hgb⟩ := hinner b hb
-  have hc : g⁻¹ * b ∈ Subgroup.centralizer (N : Set G) := inv_mul_mem_centralizer hgb
+  have hc : g⁻¹ * b ∈ Subgroup.centralizer (N : Set G) := mem_centralizer_inv_mul_of_conj_eq hgb
   have hgC : g ∈ Subgroup.centralizer (Bs : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro b' hb'
     obtain ⟨g', hg'N, hg'b⟩ := hinner b' hb'
-    have hc' : g'⁻¹ * b' ∈ Subgroup.centralizer (N : Set G) := inv_mul_mem_centralizer hg'b
+    have hc' : g'⁻¹ * b' ∈ Subgroup.centralizer (N : Set G) := mem_centralizer_inv_mul_of_conj_eq hg'b
     have hbb : b * b' = b' * b := by
       have h := hBs.2.1.1.is_comm.comm ⟨b, hb⟩ ⟨b', hb'⟩
       exact congrArg Subtype.val h
@@ -98,7 +77,7 @@ theorem exists_mem_inf_mul {G : Type} [Group G] {p : ℕ} {B Bs N : Subgroup G}
     have hgpC : g ^ p ∈ Subgroup.centralizer (N : Set G) := by
       rw [eq_inv_of_mul_eq_one_left hprod]
       exact Subgroup.inv_mem _ (Subgroup.pow_mem _ hc p)
-    exact eq_one_of_mem_centralizer hZ (N.pow_mem hgN p) hgpC
+    exact thc_eq_one hZ (N.pow_mem hgN p) hgpC
   exact ⟨g, Subgroup.mem_inf.mpr ⟨hBs.2.2.2 g hgC hgp, hgN⟩, hc⟩
 
 theorem mem_inf_of_commute {G : Type} [Group G] {p : ℕ} {B Bs N : Subgroup G}
@@ -118,21 +97,6 @@ theorem mem_inf_of_commute {G : Type} [Group G] {p : ℕ} {B Bs N : Subgroup G}
     _ = (t * g) * (g⁻¹ * b) := by rw [htg]
     _ = t * b := by group
 
-private theorem conj_mem_of_split {G : Type} [Group G] {Bs N : Subgroup G}
-    (hsplit : ∀ b ∈ Bs, ∃ g ∈ Bs ⊓ N, g⁻¹ * b ∈ Subgroup.centralizer (N : Set G)) {s : G}
-    (hsN : s ∈ N) (hsE : s ∈ Subgroup.normalizer ((Bs ⊓ N : Subgroup G) : Set G)) {b : G}
-    (hb : b ∈ Bs) : s * b * s⁻¹ ∈ Bs := by
-  obtain ⟨g, hgE, hc⟩ := hsplit b hb
-  have hsc : s * (g⁻¹ * b) = (g⁻¹ * b) * s := Subgroup.mem_centralizer_iff.mp hc s hsN
-  have hsg : s * g * s⁻¹ ∈ Bs ⊓ N := (Subgroup.mem_normalizer_iff.mp hsE g).mp hgE
-  have heq : s * b * s⁻¹ = (s * g * s⁻¹) * (g⁻¹ * b) := by
-    calc s * b * s⁻¹ = s * g * s⁻¹ * (s * (g⁻¹ * b) * s⁻¹) := by group
-      _ = s * g * s⁻¹ * ((g⁻¹ * b) * s * s⁻¹) := by rw [hsc]
-      _ = (s * g * s⁻¹) * (g⁻¹ * b) := by group
-  rw [heq]
-  exact Bs.mul_mem (Subgroup.mem_inf.mp hsg).1
-    (Bs.mul_mem (Bs.inv_mem (Subgroup.mem_inf.mp hgE).1) hb)
-
 theorem mem_normalizer_of_split {G : Type} [Group G] {Bs N : Subgroup G}
     (hsplit : ∀ b ∈ Bs, ∃ g ∈ Bs ⊓ N, g⁻¹ * b ∈ Subgroup.centralizer (N : Set G)) {s : G}
     (hsN : s ∈ N) (hsE : s ∈ Subgroup.normalizer ((Bs ⊓ N : Subgroup G) : Set G)) :
@@ -140,9 +104,9 @@ theorem mem_normalizer_of_split {G : Type} [Group G] {Bs N : Subgroup G}
   rw [Subgroup.mem_normalizer_iff]
   intro b
   constructor
-  · exact conj_mem_of_split hsplit hsN hsE
+  · exact conj_mem_of_mem_normalizer_inf hsplit hsN hsE
   · intro hb
-    have h := conj_mem_of_split hsplit (N.inv_mem hsN) (Subgroup.inv_mem _ hsE) hb
+    have h := conj_mem_of_mem_normalizer_inf hsplit (N.inv_mem hsN) (Subgroup.inv_mem _ hsE) hb
     rwa [show s⁻¹ * (s * b * s⁻¹) * s⁻¹⁻¹ = b by group] at h
 
 theorem mem_normalizer_of_mem_inf {G : Type} [Group G] {p : ℕ} {B Bs N : Subgroup G}

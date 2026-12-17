@@ -24,7 +24,7 @@ theorem insp5a_rows (h45 : AsB45)
           AlternatingNatural K ⊤ C 5) ∨
         ((∃ m, 1 ≤ m ∧ BinaryOrthogonalFour K ⊤ C m) ∨ (∃ f, BinaryNaturalSz K ⊤ C f))) := by
   have hb4 := hQ.b4Hyp hU hS
-  have hsv : ∀ v : Sec (⊤ : Subgroup U) C, v ^ 2 = 1 := sec_sq_eq_one hU ⊤ C
+  have hsv : ∀ v : Sec (⊤ : Subgroup U) C, v ^ 2 = 1 := CGT.PushingUpLit.BHS.sec_sq_eq_one' hU ⊤ C
   have hqsec : qhatOf (autSec X ⊤ C) ≤ ((2 : ℚ) : WithTop ℚ) :=
     (hQ.qhatOf_autSec_le hU).trans hq
   have hKC : K ≤ stabSub C := hQ.stabKC

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec3TwelveAlg
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -95,11 +96,8 @@ theorem barSub_normal (hU : ∀ n ∈ Subgroup.normalizer (T : Set G), conjSubgr
 theorem isPGroup_barSub (hU : IsPGroup 2 U) : IsPGroup 2 (barSub T U) :=
   (hU.comap_subtype (K := Subgroup.normalizer (T : Set G))).map _
 
-theorem isElemAbelian_subgroupOf {K : Subgroup G} (hU : IsElemAbelian 2 U) :
-    IsElemAbelian 2 (U.subgroupOf K) := CFSG.Open.IsElemAbelian.subgroupOf hU K
-
 theorem isElemAbelian_barSub (hU : IsElemAbelian 2 U) : IsElemAbelian 2 (barSub T U) :=
-  isElemAbelian_map_of_hom (isElemAbelian_subgroupOf hU) _
+  isElemAbelian_map_of_hom (LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf hU) _
 
 theorem card_barSub (hUN : U ≤ Subgroup.normalizer (T : Set G)) (hUT : U ⊓ T = ⊥) :
     Nat.card (barSub T U) = Nat.card U := by

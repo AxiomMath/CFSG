@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.Holds
 public import CFSG.LocalAnalysis.UniquenessCase.UC7P3BadNoStrongHolds
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.R72.ReeThreeType
 import CFSG.LocalAnalysis.UniquenessCase.UC7P3ReeU3Excl
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -25,7 +26,7 @@ theorem r72_dataOfSetup4
   r72_dataOfSetup4_of UCK.kFactSmallIdent_holds UCK.kFactOneLieIdent_holds
     UCK.stronglyEmbeddedCyclicOuter_holds
     (CFSG.AGLEmbedding.kFactSmallOutPPrime_of_smallIdent UCK.kFactSmallIdent_holds)
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group (fun _ _ _ => isReeType_one_of_psl28)
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group (fun _ _ _ => isReeType_one_of_psl28)
     SEFive.stronglyEmbeddedFive_holds badNoStrongThree_holds
     (fun k _ hH hp3 => k.exists_rows3_of_config
       CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds

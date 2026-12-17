@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQTermCommonSylow
 public import CFSG.Quasithin.SteinbergBTLargeReeTwoPrimeBorel
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeNormalForm
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -167,7 +169,7 @@ theorem large_Ree_common_sylow_prime_subgroup_normalizer_action_is_cyclic
   have hUc : (U : Subgroup (F4.reeGamma K a)) =
       ((F4.reeFixedPosUnipotent K a).subgroupOf (F4.reeGamma K a)).map
         (MulAut.conj c).toMonoidHom := by
-    rw [← hc, coe_smul_sylow_eq_map, hP₀]
+    rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hP₀]
   have hdat := (twoPrimeBorelDatum_reeGamma ha hK hp hp2).map (MulAut.conj c)
   rw [← hUc] at hdat
   obtain ⟨-, -, hcomm, hfix⟩ := hdat.commute_of_permutable hp hp2 A hA hAU
@@ -175,7 +177,7 @@ theorem large_Ree_common_sylow_prime_subgroup_normalizer_action_is_cyclic
       (MulAut.conj : F4.reeGamma K a →* MulAut (F4.reeGamma K a)).range,
         ∀ x ∈ A, α x = x := by
     rintro α ⟨hαΛ, g, rfl⟩ x hx
-    exact hfix g (mem_normalizer_of_map_conj_eq hαΛ.2) (mem_normalizer_of_map_conj_eq hαΛ.1) x hx
+    exact hfix g (mem_normalizer_of_map_conj_eq' hαΛ.2) (mem_normalizer_of_map_conj_eq' hαΛ.1) x hx
   obtain ⟨-, -, -, hcyc, hcard, -⟩ :=
     ComponentClassification.UnbalancedCatalog.large_Ree_full_inner_field_automorphism_normal_form
       a ha K hK

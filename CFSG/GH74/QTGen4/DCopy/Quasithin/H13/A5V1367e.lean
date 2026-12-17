@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S136e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5V1367d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Z1367g
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -18,14 +20,14 @@ theorem swapL21367_of_F4 (h1222 : Stmt12_2_2_F4) (h517 : Stmt5_1_7_one_F4)
   have hF' := hH.hF
   have hUe := S.elemAbelian_Uv_F4 h1222 h517 hF'
   have : IsMulCommutative ↥S.Uv := hUe.1
-  have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hGU := S.Gv_le_normalizer_Uv
   have hKG : K ≤ Subgroup.centralizer ({S.v12} : Set G) := le_of_mem_cComp hK
   have hKU : K ≤ Subgroup.normalizer (S.Uv : Set G) := hKG.trans hGU
   have htG : t ∈ Subgroup.centralizer ({S.v12} : Set G) := S.Tv_le_Gv ht
   have htN : t ∈ Subgroup.normalizer (S.Uv : Set G) := hGU htG
   set ts := conjAct S.Uv ⟨t, htN⟩ with hts'
-  have hts : ts ∈ autOn S.Tv S.Uv := Setup.mem_autOn_iff.2 ⟨⟨t, htN⟩, ht, rfl⟩
+  have hts : ts ∈ autOn S.Tv S.Uv := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, htN⟩, ht, rfl⟩
   have htsG : ts ∈ autOn (Subgroup.centralizer ({S.v12} : Set G)) S.Uv :=
     S.autOn_le_GvS S.Tv_le_Gv hts
   have htsJ := S.GvS_le_normalizer_JGv htsG
@@ -57,7 +59,7 @@ theorem swapL21367_of_F4 (h1222 : Stmt12_2_2_F4) (h517 : Stmt5_1_7_one_F4)
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hs : IsSimpleGroup ↥G₁ :=
-    @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo h4) e
+    @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 h4) e
   obtain ⟨hKsG, hCK⟩ := centralizer_eq_bot_of_simple hs (isComponentOf_of_le hc₁ hK₁ hG₁J)
   have hJK₂ : S.JGv ⊓ Subgroup.centralizer (K₂s : Set (MulAut ↥S.Uv)) = G₁ :=
     inf_centralizer_eq hsup' hc' hK₂ hCK₂
@@ -140,14 +142,14 @@ theorem swapL21367_of_F4 (h1222 : Stmt12_2_2_F4) (h517 : Stmt5_1_7_one_F4)
   obtain ⟨y, hyG, hyJ, r, hr, hyr⟩ := S.exists_normalizer_thompsonJ_F4 h1222 h517 hxGv hxQ
   obtain ⟨c, hcE, k, ⟨hkG, hkB⟩, hyck⟩ := S.exists_normalizer_baum_F4 h1222 h517 hyG hyJ
   have hr' : r ∈ P ⊔ P₂ := hQPP ▸ hr
-  obtain ⟨r₁, hr₁, r₂, hr₂, hrr⟩ := S153L.comp_exists_mul hcP hr'
+  obtain ⟨r₁, hr₁, r₂, hr₂, hrr⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcP hr'
   subst hrr
   have hQts : ts * (r₁ * r₂) * ts⁻¹ ∈ P ⊔ P₂ := by
     rw [hQPP]
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hts) _).mp hr.1
     · exact (Subgroup.mem_normalizer_iff.mp htsJ _).mp hr.2
-  obtain ⟨s₁, hs₁, s₂, hs₂, hss⟩ := S153L.comp_exists_mul hcP hQts
+  obtain ⟨s₁, hs₁, s₂, hs₂, hss⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcP hQts
   have htx : ts * x * ts⁻¹ ∈ G₂ := hG₁G₂ ▸ ⟨x, hxG₁, rfl⟩
   have hg₂ : s₂ * (ts * x * ts⁻¹) ∈ G₂ := G₂.mul_mem (hP₂G hs₂) htx
   have hm : ts * (r₁ * r₂ * x) * ts⁻¹ = s₁ * (s₂ * (ts * x * ts⁻¹)) := by
@@ -157,9 +159,9 @@ theorem swapL21367_of_F4 (h1222 : Stmt12_2_2_F4) (h517 : Stmt5_1_7_one_F4)
 
   have hTz : ∀ p ∈ autOn S.Tv S.Uv, p S.zU = S.zU := by
     intro p hp
-    obtain ⟨⟨t', ht'N⟩, ht', rfl⟩ := Setup.mem_autOn_iff.1 hp
+    obtain ⟨⟨t', ht'N⟩, ht', rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hp
     exact Subtype.ext (by
-      rw [InternalSec.coe_conjAct_apply]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact S.conj_z_of_mem_T (Subgroup.mem_inf.mp ht').1)
   have htz : ts S.zU = S.zU := hTz ts hts
   have htz' : ts⁻¹ S.zU = S.zU := by
@@ -234,14 +236,14 @@ theorem swapL21367_of_F4 (h1222 : Stmt12_2_2_F4) (h517 : Stmt5_1_7_one_F4)
     (Subgroup.mem_normalizer_iff.mp hyE _).mp hyz
   have hk : k = c⁻¹ * y := by rw [hyck, inv_mul_cancel_left]
   have hnz : ((n' S.zU : ↥S.Uv) : G) = y * S.z * y⁻¹ := by
-    rw [← hyr, InternalSec.coe_conjAct_apply]
+    rw [← hyr, Ch4.G2Ru.conjAct_apply_coe]
     rfl
   have hnnz : (((n' * n') S.zU : ↥S.Uv) : G) = y * (y * S.z * y⁻¹) * y⁻¹ := by
     rw [MulAut.mul_apply]
     rw [show n' (n' S.zU) = conjAct S.Uv ⟨y, hGU hyG⟩ (n' S.zU) by rw [hyr]]
-    rw [InternalSec.coe_conjAct_apply, hnz]
+    rw [Ch4.G2Ru.conjAct_apply_coe, hnz]
   have hmzG : (((s₁ * g₂) S.zU : ↥S.Uv) : G) = t * (y * S.z * y⁻¹) * t⁻¹ := by
-    rw [hmz, hts', InternalSec.coe_conjAct_apply, hnz]
+    rw [hmz, hts', Ch4.G2Ru.conjAct_apply_coe, hnz]
   have e1 : k * S.z * k⁻¹ = ((n' S.zU : ↥S.Uv) : G) := by
     rw [hnz, hk]
     calc c⁻¹ * y * S.z * (c⁻¹ * y)⁻¹ = c⁻¹ * (y * S.z * y⁻¹) * c := by group

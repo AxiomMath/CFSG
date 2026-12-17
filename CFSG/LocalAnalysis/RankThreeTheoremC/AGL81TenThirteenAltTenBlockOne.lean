@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CZeroDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -125,38 +127,6 @@ private theorem eq_of_imgPL_eq {X N K₁ K₂ : Subgroup G} (hNX : N ≤ X)
   exact eq_of_perfect_of_isSubnormal (isPGroup_kerPL X N)
     (hRN.trans (le_normalizer_kerPL hNX)) hs₁ hs₂ hp₁ hp₂ le_rfl (sup_le h12 le_sup_right)
 
-omit [Finite G] in
-private theorem map_conj_self {K : Subgroup G} {t : G} (ht : t ∈ normalizer (K : Set G)) :
-    K.map (MulAut.conj t).toMonoidHom = K := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.mp ht x).mp hx
-  · intro hy
-    refine ⟨t⁻¹ * y * t, (mem_normalizer_iff.mp ht _).mpr ?_, ?_⟩
-    · have : t * (t⁻¹ * y * t) * t⁻¹ = y := by group
-      rw [this]
-      exact hy
-    · show t * (t⁻¹ * y * t) * t⁻¹ = y
-      group
-
-omit [Finite G] in
-private theorem mem_normalizer_of_map_conj_eq {K : Subgroup G} {t : G}
-    (h : K.map (MulAut.conj t).toMonoidHom = K) : t ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨y', hy', hyy'⟩ := hy
-    have : y' = y := by
-      have h1 : t * y' * t⁻¹ = t * y * t⁻¹ := hyy'
-      simpa using h1
-    exact this ▸ hy'
-
 private theorem eq_of_mulEquiv_perm {Q : Type*} [Group Q] {n : ℕ}
     (e : Q ≃* Equiv.Perm (Fin n)) {C₁ C₂ : Subgroup Q} (h₁ : C₁ ≠ ⊥) (hp₁ : ⁅C₁, C₁⁆ = C₁)
     (hs₁ : C₁.IsSubnormal) (h₂ : C₂ ≠ ⊥) (hp₂ : ⁅C₂, C₂⁆ = C₂) (hs₂ : C₂.IsSubnormal) :
@@ -214,18 +184,6 @@ private theorem eq_of_mulEquiv_perm_prod {Q : Type*} [Group Q] {r s : ℕ}
   apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
   ext x
   rw [key C₁ h₁ hp₁ hs₁ hz₁, key C₂ h₂ hp₂ hs₂ hz₂]
-
-private theorem false_of_alt_surj {n : ℕ} (hn : 6 ≤ n)
-    (g : ↥(alternatingGroup (Fin n)) →* alternatingGroup (Fin 5)) (hg : Function.Surjective g) :
-    False := by
-  have : IsSimpleGroup (alternatingGroup (Fin n)) :=
-    alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; omega)
-  have h := card_eq_sixty_of_isSimpleGroup g hg
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  rw [nat_card_alternatingGroup, Nat.card_fin] at h
-  have h6 : (6 : ℕ).factorial ≤ n.factorial := Nat.factorial_le hn
-  have : (720 : ℕ) ≤ n.factorial := by simpa [Nat.factorial] using h6
-  omega
 
 private theorem eq_five_of_card_alt {s : ℕ} (hs : 5 ≤ s)
     (h : Nat.card (alternatingGroup (Fin s)) = 60) : s = 5 := by
@@ -319,7 +277,7 @@ theorem kFactBlockAFive_one_of (h93 : Asc81bNineThree) (h85 : Asc81bEightFive)
     have hN : (normalizer (S : Set G) ⊓ L).map (MulAut.conj t).toMonoidHom =
         normalizer (S : Set G) ⊓ L := by
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj t).injective,
-        map_conj_self (le_normalizer htS), map_conj_self htL]
+        map_conj_eq_self (le_normalizer htS), map_conj_eq_self htL]
     refine ⟨hN ▸ Subgroup.map_mono hI₀.le, hN ▸ hI₀.subnormal.map _,
       by rw [← Subgroup.map_commutator, hI₀c.perfect], ?_⟩
     intro h0
@@ -330,7 +288,7 @@ theorem kFactBlockAFive_one_of (h93 : Asc81bNineThree) (h85 : Asc81bEightFive)
       t ∈ normalizer (I₀ : Set G) := by
     intro t htS htL himg
     obtain ⟨-, h1s, h1p, -⟩ := hconj t htS htL
-    exact mem_normalizer_of_map_conj_eq
+    exact mem_normalizer_of_map_conj_eq_self
       (eq_of_imgPL_eq hNX hI₀.subnormal h1s hI₀c.perfect h1p himg).symm
   have hfacts₀ := imgPL_facts hLX hI₀.le hI₀.subnormal hI₀c.perfect hI1
   have hfacts₁ : ∀ t : G, t ∈ normalizer (S : Set G) → t ∈ normalizer (L : Set G) → _ :=
@@ -353,7 +311,7 @@ theorem kFactBlockAFive_one_of (h93 : Asc81bNineThree) (h85 : Asc81bEightFive)
       have eD : ↥(alternatingGroup (Fin n)) ≃* ↥C' :=
         (MulEquiv.subgroupCongr hD.2).symm.trans
           (C'.equivMapOfInjective e.toMonoidHom e.injective).symm
-      exact false_of_alt_surj (by omega) (g.comp eD.toMonoidHom) (fun a => by
+      exact AltTen.false_of_alt_surj (by omega) (g.comp eD.toMonoidHom) (fun a => by
         obtain ⟨c, rfl⟩ := hg a
         obtain ⟨b, rfl⟩ := eD.surjective c
         exact ⟨b, rfl⟩)
@@ -406,7 +364,7 @@ theorem kFactBlockAFive_one_of (h93 : Asc81bNineThree) (h85 : Asc81bEightFive)
     set eP := (Subgroup.subgroupOfEquivOfLe hPL').symm
     have : Group.IsSolvable ↥Pb :=
       Group.isSolvable_of_isSolvable_injective (f := eP.toMonoidHom) eP.injective
-    exact hC'ne (CZeroThreePerfect.eq_bot_of_perfect_of_isSolvable hC'p)
+    exact hC'ne (eq_bot_of_commutator_eq hC'p)
   ·
     exfalso
     have h72 := h7 G X S L hK hA hL hX hSy2 h5

@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec7.FinalAux1
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec7.FinalAuxRemak
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,11 +16,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Sec7S35
 variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G → Subgroup G}
 
 section Admits
-
-omit [Finite G] in
-theorem admits_of_le_centralizer {Q X : Subgroup G}
-    (h : X ≤ Subgroup.centralizer (Q : Set G)) : Admits Q X :=
-  (Subgroup.le_centralizer_iff.mpr h).trans (Subgroup.centralizer_le_normalizer _)
 
 omit [Finite G] in
 theorem admits_centralizer_of_le_centralizer {Q X : Subgroup G}
@@ -81,7 +77,7 @@ theorem Data.isDirectProduct_Ff {h : Counterexample p A θ} {E B : Subgroup G} (
     IsDirectProduct {S | ∃ L ∈ lcal (θ b), S = Ff p A θ E L} (sThree p A θ ⊓ thetaOf θ B) := by
   have hθ := h.hyp.nearFunctor
   have := (D.decomp B hS.hB hS.hEB _ (hS.isDirectPair h hb hbE)).1
-  rwa [hθ.isFunctor.thetaOf_zpowers (hS.mem_A hb) (ne_one_of_not_mem hbE)] at this
+  rwa [hθ.isFunctor.thetaOf_zpowers (hS.mem_A hb) (ne_one_of_not_mem_sup hbE)] at this
 
 theorem Data.Ff_ne_bot
     {h : Counterexample p A θ} {E B : Subgroup G} (D : Data h E)
@@ -173,7 +169,7 @@ theorem Data.exists_decomp
   obtain ⟨Y, hY⟩ := D.exists_Y hS
   obtain ⟨b₀, hb₀, hb₀E⟩ := hS.exists_mem_not_mem h
   have hb₀A := hS.mem_A hb₀
-  have hb₁ := ne_one_of_not_mem hb₀E
+  have hb₁ := ne_one_of_not_mem_sup hb₀E
   obtain ⟨e, he⟩ := hY b₀ hb₀ hb₀E
   have hYe : ∀ j, Y j = Ff p A θ E (e.symm j) := fun j => by
     rw [he (e.symm j), Equiv.apply_symm_apply]

@@ -6,6 +6,7 @@ public import CFSG.GH74.Uniqueness.SU.SU10X
 public import CFSG.GH74.Uniqueness.SU.SU10Trans
 public import CFSG.GH74.Uniqueness.SU.SU10Syl
 public import CFSG.GH74.Uniqueness.SU.SU8Stmts
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,7 +59,7 @@ local notation "π" => QuotientGroup.mk' (pPrimeCore 2 Hh)
 
 theorem eq_of_map_eq (hS : IsSylowIn Hh S) {a b : G} (ha : a ∈ S) (hb : b ∈ S)
     (h : π ⟨a, hS.1 ha⟩ = π ⟨b, hS.1 hb⟩) : a = b :=
-  congrArg Subtype.val (injOn_of_isPGroup (isPGroup_subgroupOf hS)
+  congrArg Subtype.val (Semidihedral.FixedCoreNontrivial.injOn_mk_of_isPGroup (isPGroup_subgroupOf hS)
     (Subgroup.mem_subgroupOf.mpr ha) (Subgroup.mem_subgroupOf.mpr hb) h)
 
 omit [Finite G] in
@@ -72,19 +73,6 @@ theorem map_mul_self_eq_one {t : G} (htH : t ∈ Hh) (htt : t * t = 1) :
   rw [← map_mul]
   have : (⟨t, htH⟩ : ↥Hh) * ⟨t, htH⟩ = 1 := Subtype.ext htt
   rw [this, map_one]
-
-theorem exists_involution_of_ne_bot {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    ∃ g ∈ P, orderOf g = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hP
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.card_eq_one.mp (by simpa using hn))
-  have hdvd : 2 ∣ Nat.card P := by
-    rw [hn]
-    exact dvd_pow_self 2 hn0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥P) 2 hdvd
-  exact ⟨x, x.2, (Subgroup.orderOf_coe x).trans hx⟩
 
 theorem commute_of_bar (hS : IsSylowIn Hh S) {T : Sylow 2 (Hbar Hh)}
     (hT : (T : Subgroup (Hbar Hh)) = hbarImage Hh S)
@@ -155,7 +143,7 @@ theorem Q_tame_of_unique {L : Subgroup G} {z : G} (hSp : IsPGroup 2 S)
   by_contra hne
   have hBp : IsPGroup 2 ↥((S ⊓ centralizerBar Hh L) ⊓ conjSub x (S ⊓ centralizerBar Hh L)) :=
     hSp.to_le (inf_le_left.trans inf_le_left)
-  obtain ⟨g, hgB, hg2⟩ := exists_involution_of_ne_bot hBp hne
+  obtain ⟨g, hgB, hg2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hBp hne
   have hgg : g * g = 1 := by
     have := pow_orderOf_eq_one g
     rwa [hg2, sq] at this
@@ -202,7 +190,7 @@ theorem exists_lift_orb (hS : IsSylowIn Hh S) {w : G} (hw : w ∈ S) (hwH : w �
   rw [hT] at hcard hybN htr
   set S₁ : Subgroup ↥Hh := S.subgroupOf Hh with hS₁
   have hS₁p : IsPGroup 2 S₁ := isPGroup_subgroupOf hS
-  have hinj : Set.InjOn π S₁ := injOn_of_isPGroup hS₁p
+  have hinj : Set.InjOn π S₁ := Semidihedral.FixedCoreNontrivial.injOn_mk_of_isPGroup hS₁p
   have hsubinj : Set.InjOn Hh.subtype S₁ := fun x _ y _ hxy => Subtype.ext hxy
   have hS₁S : S₁.map Hh.subtype = S := by
     rw [hS₁, Subgroup.subgroupOf_map_subtype, inf_of_le_left hS.1]
@@ -311,13 +299,13 @@ theorem hyp20A_of_barCfg {S : Sylow 2 G} {M : Subgroup G} {z : G} (h : Hyp21 S M
       Q_tame := Q_tame_of_unique S.isPGroup
         (fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr hx) hLn
         (unique_involution_Q hS hT hzS (zb := zbar z) rfl hcfg.uniq),
-      S_sylow := isSylowIn_top S, irreducible := ?_ }
+      S_sylow := SU4.sylow_isSylowIn_top S, irreducible := ?_ }
   · refine sup_le ?_ ((Subgroup.zpowers_le).mpr hzA)
     unfold omegaOne
     exact Subgroup.closure_mono (fun t ht => ⟨ht.1.1, ht.2⟩)
   · refine ⟨S, omegaOne_le _, fun a ha g hg => ?_⟩
     have ha2 : a * a = 1 := by
-      have := (SU1.isElemAbelian_iff.mp hel).2 a ha
+      have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).2 a ha
       rwa [sq] at this
     have hgg : (g⁻¹ * a * g) * (g⁻¹ * a * g) = 1 := by
       calc (g⁻¹ * a * g) * (g⁻¹ * a * g) = g⁻¹ * (a * a) * g := by group

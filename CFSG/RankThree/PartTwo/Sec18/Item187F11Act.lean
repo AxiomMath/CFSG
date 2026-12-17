@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec18.Item187F2OTwoFiveSup
 public import CFSG.RankThree.PartTwo.Sec18.Item187F5Pair
 import CFSG.RankThree.PartTwo.Sec18.Item181ThreeProofThompson
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma85Aux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,11 +43,6 @@ theorem ker_actOn (W₁ Y : Subgroup G) (hY : Y ≤ Subgroup.normalizer (W₁ : 
     have hw := h (w : G) w.2
     rw [← hw, mul_inv_cancel_right]
 
-private theorem mem_Fix_iff {V : Type} [Group V] (F : Subgroup (MulAut V)) (v : V) :
-    v ∈ Fix F ↔ ∀ f ∈ F, f v = v :=
-  ⟨fun h f hf => (FixedPoints.mem_subgroup _ _ _).mp h ⟨f, hf⟩,
-    fun h => (FixedPoints.mem_subgroup _ _ _).mpr fun m => h m.1 m.2⟩
-
 omit [Finite G] in
 theorem card_Fix_actOn (W₁ Y : Subgroup G) (hY : Y ≤ Subgroup.normalizer (W₁ : Set G))
     {E : Subgroup G} (hEY : E ≤ Y) :
@@ -60,12 +56,12 @@ theorem card_Fix_actOn (W₁ Y : Subgroup G) (hY : Y ≤ Subgroup.normalizer (W�
       refine Subgroup.mem_inf.mpr ⟨w.2, Subgroup.mem_centralizer_iff.mpr fun e he => ?_⟩
       have hf : actOn W₁ Y hY ⟨e, hEY he⟩ ∈ (E.subgroupOf Y).map (actOn W₁ Y hY) :=
         Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr he)
-      have h1 := congrArg Subtype.val ((mem_Fix_iff _ _).mp hw _ hf)
+      have h1 := congrArg Subtype.val ((mem_fix_iff _ _).mp hw _ hf)
       rw [actOn_apply_coe] at h1
       exact mul_inv_eq_iff_eq_mul.mp h1
     · intro hg
       obtain ⟨hgW, hgC⟩ := Subgroup.mem_inf.mp hg
-      refine ⟨⟨g, hgW⟩, (mem_Fix_iff _ _).mpr ?_, rfl⟩
+      refine ⟨⟨g, hgW⟩, (mem_fix_iff _ _).mpr ?_, rfl⟩
       rintro f hf
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hf
       refine Subtype.ext ?_
@@ -131,11 +127,6 @@ private theorem actOn_eq_one_iff (W₁ Y : Subgroup G) (hY : Y ≤ Subgroup.norm
   rw [← MonoidHom.mem_ker, ker_actOn, Subgroup.mem_subgroupOf]
 
 omit [Finite G] in
-private theorem normalizerMonoidHom_apply_coe (W : Subgroup G)
-    (γ : ↥(Subgroup.normalizer (W : Set G))) (w : ↥W) :
-    ((Subgroup.normalizerMonoidHom W γ w : ↥W) : G) = (γ : G) * (w : G) * (γ : G)⁻¹ := rfl
-
-omit [Finite G] in
 private theorem conj_actOn_eq (W X : Subgroup G) (hXW : X ≤ Subgroup.normalizer (W : Set G))
     (γ : ↥(Subgroup.normalizer (W : Set G))) (hγX : (γ : G) ∈ Subgroup.normalizer (X : Set G))
     (x : ↥X) :
@@ -145,7 +136,7 @@ private theorem conj_actOn_eq (W X : Subgroup G) (hXW : X ≤ Subgroup.normalize
         (Subgroup.mem_normalizer_iff.mp hγX (x : G)).mp x.2⟩ := by
   rw [← map_inv]
   refine MulEquiv.ext fun w => Subtype.ext ?_
-  simp only [MulAut.mul_apply, normalizerMonoidHom_apply_coe, actOn_apply_coe,
+  simp only [MulAut.mul_apply, CFSG.actN_mk_coe, actOn_apply_coe,
     Subgroup.coe_inv, inv_inv]
   group
 
@@ -193,7 +184,7 @@ private theorem normalizer_imO2 (W X : Subgroup G) (hXW : X ≤ Subgroup.normali
     (hgW : g ∈ Subgroup.normalizer (W : Set G)) :
     Subgroup.normalizerMonoidHom W ⟨g, hgW⟩ ∈
       Subgroup.normalizer (imO2 W X hXW : Set (MulAut ↥W)) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  Holt.General.NoRelevant.normalizer_le_normalizer_map
     (CFSG.pCore 2 ↥(actOn W X hXW).range)
     (normalizerMonoidHom_mem_normalizer_range W X hXW ⟨g, hgW⟩ hgX)
 
@@ -304,24 +295,6 @@ private theorem le_imO2_of_normal (W X : Subgroup G) (hXW : X ≤ Subgroup.norma
   exact Subgroup.mem_map.mpr ⟨⟨t, hNΓ ht⟩, hKle (Subgroup.mem_subgroupOf.mpr ht), rfl⟩
 
 omit [Finite G] in
-private theorem omegaG_le_centerOf' (S : Subgroup G) : Sec3.omegaG S ≤ centerOf S := by
-  intro t ht
-  exact mem_centerOf_iff.mpr ⟨(Sec3.mem_omegaG.mp ht).1, (Sec3.mem_omegaG.mp ht).2.1⟩
-
-omit [Finite G] in
-private theorem le_centralizer_centerOf' (S : Subgroup G) :
-    S ≤ Subgroup.centralizer (centerOf S : Set G) := by
-  intro s hs
-  refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
-  exact (mem_centerOf_iff.mp hz).2 s hs
-
-omit [Finite G] in
-private theorem centerOf_le_Wsub' (X S : Subgroup G) : centerOf S ≤ Wsub X S := by
-  intro z hz
-  unfold Wsub
-  exact Subgroup.subset_closure ⟨1, one_mem X, z, hz, by group⟩
-
-omit [Finite G] in
 private theorem le_normalizer_of_le_centralizer {T W K : Subgroup G} (hTW : T ≤ W)
     (hKW : K ≤ Subgroup.centralizer (W : Set G)) : K ≤ Subgroup.normalizer (T : Set G) := by
   intro v hv
@@ -330,18 +303,6 @@ private theorem le_normalizer_of_le_centralizer {T W K : Subgroup G} (hTW : T �
     intro t ht
     exact Subgroup.mem_centralizer_iff.mp (hKW hv) t (hTW ht)
   exact Subgroup.centralizer_le_normalizer (T : Set G) hvT
-
-private theorem omegaG_le_W1' (h186 : Item186H) (hX : MinCex A M H c X) :
-    Sec3.omegaG (CFSG.Open.pCoreOf 2 (H ⊓ M)) ≤ W1 X (CFSG.Open.pCoreOf 2 (H ⊓ M)) := by
-  intro t ht
-  have htW : t ∈ Wsub X (CFSG.Open.pCoreOf 2 (H ⊓ M)) :=
-    centerOf_le_Wsub' X _ (omegaG_le_centerOf' _ ht)
-  refine Sec3.mem_omegaG.mpr ⟨htW, fun w hw => ?_, (Sec3.mem_omegaG.mp ht).2.2⟩
-  have hwQ := (mem_centerOf_iff.mp (MinCex.Wsub_le h186 hX hw)).1
-  exact (mem_centerOf_iff.mp (MinCex.Wsub_le h186 hX htW)).2 w hwQ
-
-private theorem tripleOf_two_eq_omegaG' (S : Subgroup G) : tripleOf S 2 = Sec3.omegaG S :=
-  (tripleOf_two_eq S).trans (Item181ThreeProof.fourChar_zero S)
 
 theorem MinCex.image_O2_trivial (h186 : Item186H) (hX : MinCex A M H c X)
     (_hsol : Group.IsSolvable ↥X) (_h5 : 5 ∣ Nat.card X) (hbad : BadCase A M H X)
@@ -431,8 +392,8 @@ theorem MinCex.image_O2_trivial (h186 : Item186H) (hX : MinCex A M H c X)
       have hCN : (X ⊓ Subgroup.centralizer (W1 X (CFSG.Open.pCoreOf 2 (H ⊓ M)) : Set G)) ⊔
           CFSG.Open.pCoreOf 2 (H ⊓ M) ≤
           Subgroup.normalizer (Sec3.omegaG (CFSG.Open.pCoreOf 2 (H ⊓ M)) : Set G) :=
-        sup_le (le_normalizer_of_le_centralizer (omegaG_le_W1' h186 hX) inf_le_right)
-          (le_normalizer_of_le_centralizer (omegaG_le_centerOf' _) (le_centralizer_centerOf' _))
+        sup_le (le_normalizer_of_le_centralizer (MinCex.omegaG_le_W1 h186 hX) inf_le_right)
+          (le_normalizer_of_le_centralizer (omegaG_le_centerOf' _) (le_centralizer_centerOf _))
       apply hbad2
       rw [tripleOf_two_eq_omegaG']
       exact h.trans hCN

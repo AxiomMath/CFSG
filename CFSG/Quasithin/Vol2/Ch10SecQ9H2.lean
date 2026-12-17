@@ -28,23 +28,11 @@ theorem IsUniTri.mul {A B : Matrix (Fin n) (Fin n) (ZMod 2)} (hA : IsUniTri A)
   · intro h
     exact absurd (Finset.mem_univ i) h
 
-theorem inv_mem_of_mul_closed {G : Type*} [Group G] [Finite G] {S : Set G} (h1 : (1 : G) ∈ S)
-    (hmul : ∀ a b, a ∈ S → b ∈ S → a * b ∈ S) {x : G} (hx : x ∈ S) : x⁻¹ ∈ S := by
-  have hpow : ∀ k : ℕ, x ^ k ∈ S := fun k => by
-    induction k with
-    | zero => simpa using h1
-    | succ k ih => rw [pow_succ]; exact hmul _ _ ih hx
-  have hx' : x⁻¹ = x ^ (orderOf x - 1) := by
-    refine inv_eq_of_mul_eq_one_right ?_
-    rw [← pow_succ', Nat.sub_add_cancel (orderOf_pos x), pow_orderOf_eq_one]
-  rw [hx']
-  exact hpow _
-
 @[expose] def uniSL (n : ℕ) : Subgroup (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) where
   carrier := {A | IsUniTri (A : Matrix (Fin n) (Fin n) (ZMod 2))}
   one_mem' := isUniTri_one
   mul_mem' := fun ha hb => IsUniTri.mul ha hb
-  inv_mem' := fun hx => inv_mem_of_mul_closed
+  inv_mem' := fun hx => RankThree.PartTwo.Sec4.Res6L364.inv_mem_of_closed
     (S := {A : Matrix.SpecialLinearGroup (Fin n) (ZMod 2) |
       IsUniTri (A : Matrix (Fin n) (Fin n) (ZMod 2))}) isUniTri_one
     (fun _ _ ha hb => IsUniTri.mul ha hb) hx

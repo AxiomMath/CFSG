@@ -59,7 +59,7 @@ theorem Sec4Hyp.weaklyClosedIn_barSub_sec4R
   refine ⟨hRU, fun gbar hg => ?_⟩
   obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective gbar
   have hkT : (k : G) ∈ Subgroup.normalizer (T : Set G) := k.2
-  have hTP : IsPGroup 2 T := isPGroup_two_of_isElemAbelian h.pair.wc.1
+  have hTP : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem h.pair.wc.1
   have hUP := isPGroup_preBar hTP hU
   have hRU' : sec4R T T₁ T₂ ≤ preBar T Ubar :=
     (le_preBar_barSub sec4R_le_normalizer_left).trans (preBar_mono hRU)

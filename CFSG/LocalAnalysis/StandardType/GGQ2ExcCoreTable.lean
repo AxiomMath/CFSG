@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreDefs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.RootDiagonalConjugation
 
 public section
 
@@ -75,12 +76,6 @@ private theorem excTable_int_modEq_of_intCast_eq {a b : ℤ}
     (h : (a : ZMod 3) = (b : ZMod 3)) : a ≡ b [ZMOD 3] :=
   (ZMod.intCast_eq_intCast_iff a b 3).1 h
 
-private theorem excTable_val_add_modEq (a b : ZMod 3) :
-    (((a + b).val : ℤ) ≡ (a.val : ℤ) + (b.val : ℤ) [ZMOD 3]) := by
-  refine (ZMod.intCast_eq_intCast_iff _ _ 3).1 ?_
-  push_cast
-  simp
-
 private theorem excTable_sum_val_modEq {r d : ℕ} (hdim : d = r)
     (f : Fin r → ℤ) (u : Fin r → ZMod 3) :
     (∑ k : Fin d, f (Fin.cast hdim k) * ((u (Fin.cast hdim k)).val : ℤ)) ≡
@@ -89,13 +84,6 @@ private theorem excTable_sum_val_modEq {r d : ℕ} (hdim : d = r)
   refine excTable_int_modEq_of_intCast_eq ?_
   push_cast
   simp
-
-private theorem excTable_rootDiagUnit_list_prod {τ : Tag} {L : Type} [Field L]
-    {ι : Type*} (l : List ι) (f : ι → Fin τ.rank → Lˣ) :
-    rootDiagUnit τ (l.map f).prod = (l.map fun i => rootDiagUnit τ (f i)).prod := by
-  induction l with
-  | nil => simp [rootDiagUnit_one]
-  | cons a l ih => simp [rootDiagUnit_mul, ih]
 
 private theorem excTable_list_prod_mem {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
     {p : ℕ} {S : LangSetup τ L p} {ι : Type*} (l : List ι) (f : ι → ModGL τ L)
@@ -134,7 +122,7 @@ private theorem excTable_exp_add_modEq {m : Fin 6} {τ : Tag}
     C (Fin.cast hdim k) j * (((v + w) (Fin.cast hdim k)).val : ℤ)
         ≡ C (Fin.cast hdim k) j *
             (((v (Fin.cast hdim k)).val : ℤ) + ((w (Fin.cast hdim k)).val : ℤ))
-            [ZMOD 3] := (excTable_val_add_modEq _ _).mul_left _
+            [ZMOD 3] := (zmod_three_val_add _ _).mul_left _
     _ = C (Fin.cast hdim k) j * ((v (Fin.cast hdim k)).val : ℤ) +
         C (Fin.cast hdim k) j * ((w (Fin.cast hdim k)).val : ℤ) := by ring
 
@@ -383,7 +371,7 @@ private theorem excTable_rootChar_eq {m : Fin 6} {τ : Tag} {L : Type} [Field L]
           excTableC τ (Fin.cast hdim k) j * ((u (Fin.cast hdim k)).val : ℤ)) * γ i j) := by
     have hb : excTableB hdim ζ u = fun j => ζ ^ (∑ k : Fin (ExcRaw.dim m),
         excTableC τ (Fin.cast hdim k) j * ((u (Fin.cast hdim k)).val : ℤ)) := rfl
-    rw [hb, rootChar_zpow]
+    rw [hb, LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sylow5Omega.rootChar_zpow_dotProduct]
     simp only [dotProduct]
   have hmod : (∑ j : Fin τ.rank,
         (∑ k : Fin (ExcRaw.dim m),

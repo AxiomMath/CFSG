@@ -5,6 +5,8 @@ public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -13,27 +15,6 @@ namespace CFSG.ComponentClassification.Foote47
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem six_le_index_of_card_eq_360 [Finite G] [IsSimpleGroup G] (hG : Nat.card G = 360)
-    {J : Subgroup G} (hJ : J ≠ ⊤) : 6 ≤ J.index := by
-  have hcore : J.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal J.normalCore with h | h
-    · exact h
-    · exact absurd (eq_top_iff.mpr (by rw [← h]; exact J.normalCore_le)) hJ
-  have hdvd := J.index_normalCore_dvd_factorial_index
-  rw [hcore, index_bot, hG] at hdvd
-  have hpos := Nat.factorial_pos J.index
-  have hle := Nat.le_of_dvd hpos hdvd
-  by_contra hlt
-  push Not at hlt
-  have h5 : Nat.factorial J.index ≤ Nat.factorial 5 := Nat.factorial_le (by omega)
-  have h120 : Nat.factorial 5 = 120 := by decide
-  omega
-
-theorem le_centralizer_of_forall_comm {U : Subgroup G}
-    (hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) {a : G} (ha : a ∈ U) :
-    U ≤ centralizer ({a} : Set G) := fun b hb =>
-  mem_centralizer_singleton_iff.mpr (hUc b hb a ha)
 
 theorem centralizer_le_normalizer_of_card_four [Finite G] {U : Subgroup G}
     (hU : Nat.card U = 4) (hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) {a : G} (ha : a ∈ U)

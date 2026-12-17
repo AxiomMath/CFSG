@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieSL2Inner
 public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.Adapters.RankTwoModelTransports
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -47,11 +49,6 @@ theorem card_psl2_ne_2520 {q : ℕ} (hq5 : 5 ≤ q) (hqo : Odd q) : q * (q ^ 2 -
   have ha8 : a ≤ 8 := by omega
   interval_cases a <;> norm_num at h
 
-private theorem dihedral4_central_aux :
-    ∀ x : DihedralGroup 4, (∀ y : DihedralGroup 4, x * y = y * x) →
-      x = 1 ∨ x = DihedralGroup.r 2 := by
-  decide
-
 private theorem dihedral4_commutator_aux :
     ∀ v : DihedralGroup 4, v ^ 2 = 1 → (∃ y : DihedralGroup 4, v * y ≠ y * v) →
       ∃ c : DihedralGroup 4, c * v * c⁻¹ * v⁻¹ = DihedralGroup.r 2 := by
@@ -59,38 +56,11 @@ private theorem dihedral4_commutator_aux :
 
 variable {H : Type} [Group H] {B T X : Subgroup H}
 
-theorem exists_mul_of_mem_sup_centralizer {B : Subgroup H} {x : H}
-    (hx : x ∈ B ⊔ centralizer (B : Set H)) :
-    ∃ b ∈ B, ∃ c ∈ centralizer (B : Set H), x = b * c := by
-  have hBC : B ≤ normalizer (centralizer (B : Set H) : Set H) := fun b hb => by
-    rw [mem_normalizer_iff]
-    intro c
-    constructor
-    · intro hc
-      rw [mem_centralizer_iff] at hc ⊢
-      intro y hy
-      have h2 := hc (b⁻¹ * y * b) (B.mul_mem (B.mul_mem (B.inv_mem hb) hy) hb)
-      calc y * (b * c * b⁻¹) = b * ((b⁻¹ * y * b) * c) * b⁻¹ := by group
-        _ = b * (c * (b⁻¹ * y * b)) * b⁻¹ := by rw [h2]
-        _ = b * c * b⁻¹ * y := by group
-    · intro hc
-      rw [mem_centralizer_iff] at hc ⊢
-      intro y hy
-      have h2 := hc (b * y * b⁻¹) (B.mul_mem (B.mul_mem hb hy) (B.inv_mem hb))
-      calc y * c = b⁻¹ * ((b * y * b⁻¹) * (b * c * b⁻¹)) * b := by group
-        _ = b⁻¹ * ((b * c * b⁻¹) * (b * y * b⁻¹)) * b := by rw [h2]
-        _ = c * y := by group
-  have := coe_mul_of_left_le_normalizer_right B (centralizer (B : Set H)) hBC
-  have hx' : x ∈ ((B ⊔ centralizer (B : Set H) : Subgroup H) : Set H) := hx
-  rw [this] at hx'
-  obtain ⟨b, hb, c, hc, rfl⟩ := hx'
-  exact ⟨b, hb, c, hc, rfl⟩
-
 theorem center_eq_bot_of_psl2 {B : Type*} [Group B] {K : Type*} [Field K] [Finite K]
     (h4 : 4 ≤ Nat.card K) (e : B ≃* PSL(2, K)) : center B = ⊥ := by
   have : IsSimpleGroup PSL(2, K) := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
   have hsB : IsSimpleGroup B := e.isSimpleGroup
-  have hq := isQuasisimple_of_mulEquiv e.symm (isQuasisimple_psl2 h4)
+  have hq := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm (isQuasisimple_psl2 h4)
   rcases hsB.eq_bot_or_eq_top_of_normal (center B) with h1 | h1
   · exact h1
   · exfalso
@@ -124,7 +94,7 @@ theorem Hyp46.le_of_psl2_seven_nine [Finite H] (h : Hyp46 B T X) {p f : ℕ} [Fa
   have hdec : ∀ t ∈ T, t ≠ 1 → ∃ b ∈ B, ∃ c ∈ centralizer (B : Set H), t = b * c ∧
       b ≠ 1 ∧ b ^ 2 = 1 ∧ c ^ 2 = 1 ∧ b * c = c * b := by
     intro t ht ht1
-    obtain ⟨b, hb, c, hc, rfl⟩ := exists_mul_of_mem_sup_centralizer (hinner ht)
+    obtain ⟨b, hb, c, hc, rfl⟩ := exists_mul_of_mem_sup_centralizer' (hinner ht)
     have hbc : b * c = c * b := (mem_centralizer_iff.mp hc) b hb
     have hsq : b ^ 2 * c ^ 2 = 1 := by rw [← Commute.mul_pow hbc 2]; exact h.elem.2 _ ht
     have hb2 : b ^ 2 = 1 := by
@@ -217,7 +187,7 @@ theorem Hyp46.le_of_psl2_seven_nine [Finite H] (h : Hyp46 B T X) {p f : ℕ} [Fa
     apply Subtype.ext
     exact (mem_centralizer_singleton_iff.mp y.2).symm
   have hεβ : ε ⟨β, hβC⟩ = DihedralGroup.r 2 := by
-    rcases dihedral4_central_aux _ hcentral with h1 | h1
+    rcases dihedral_four_center _ hcentral with h1 | h1
     · exfalso
       have h2 : ε ⟨β, hβC⟩ = ε 1 := by rw [h1, map_one]
       have h3 : β = 1 := congrArg Subtype.val (ε.injective h2)
@@ -262,7 +232,7 @@ theorem Hyp46.le_of_psl2_seven_nine [Finite H] (h : Hyp46 B T X) {p f : ℕ} [Fa
     exact congrArg Subtype.val h1
   have hc₂N : (c₂ : H) ∈ normalizer (X : Set H) := by
     refine h.inf_centralizer_le_of_mem ht ht1
-      (Subgroup.mem_inf.mpr ⟨mem_sup_right c₂.2, ?_⟩)
+      (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right c₂.2, ?_⟩)
     rw [mem_centralizer_singleton_iff]
     have hcc₂ : (c₂ : H) * c = c * c₂ := (mem_centralizer_iff.mp hc) c₂ c₂.2
     calc (c₂ : H) * (b * c) = (c₂ * b) * c := by group
@@ -293,7 +263,7 @@ theorem Hyp46.le_of_psl2_seven_nine [Finite H] (h : Hyp46 B T X) {p f : ℕ} [Fa
   · exfalso
     have hBX : B ≤ normalizer (X : Set H) := fun y hy =>
       h.inf_centralizer_le hcX hc1 1 (by simpa using hc2)
-        (Subgroup.mem_inf.mpr ⟨mem_sup_right hy, by
+        (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right hy, by
           rw [mem_centralizer_singleton_iff]
           exact (mem_centralizer_iff.mp hc) y hy⟩)
     exact h.false_of_le_normalizer hBq hBeven hBX
@@ -309,7 +279,7 @@ theorem Hyp46.as76b_4_10_psl2 [Finite H] (h : Hyp46 B T X) {p f : ℕ} [Fact p.P
   have hKodd : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card (GaloisField p f)) :=
     ⟨p, f, Fact.out, hpodd, hf, hK⟩
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by rw [hK]; omega
-  have hBq : Open.IsQuasisimple B := isQuasisimple_of_mulEquiv e.symm (isQuasisimple_psl2 h4)
+  have hBq : Open.IsQuasisimple B := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm (isQuasisimple_psl2 h4)
   have hcardP : Nat.card PSL(2, GaloisField p f) = p ^ f * ((p ^ f) ^ 2 - 1) / 2 := by
     rw [CFSG.GorensteinWalter.psl2_card_formula _ hKodd, hK]
   have hdP : HasDihedralSylowTwo PSL(2, GaloisField p f) :=
@@ -324,7 +294,7 @@ theorem Hyp46.as76b_4_10_psl2 [Finite H] (h : Hyp46 B T X) {p f : ℕ} [Fact p.P
   have hZ : center B = ⊥ := center_eq_bot_of_psl2 h4 e
   set eQ : B ⧸ center B ≃* PSL(2, GaloisField p f) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e
-  have hd : HasDihedralSylowTwo (B ⧸ center B) := hasDihedralSylowTwo_of_mulEquiv' eQ.symm hdP
+  have hd : HasDihedralSylowTwo (B ⧸ center B) := CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer eQ.symm hdP
   have hz : (Nat.card (center B)).factorization 2 ≤ 1 := by
     rw [hZ, Subgroup.card_bot, Nat.factorization_one]
     simp

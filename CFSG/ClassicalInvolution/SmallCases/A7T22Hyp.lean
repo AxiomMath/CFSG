@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Setup
 public import CFSG.ClassicalInvolution.Asc77.AscT7BSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,13 +39,13 @@ theorem hzK₃ (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : IsUniqueInvolution K
   isUniqueInvolution_of_mem_twinSet h.hz h.hK₃
 
 theorem sq₁ (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₁ = z :=
-  T7A.sq_eq_of_orderOf_four h.hz h.hu₁.1 h.hu₁.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hz h.hu₁.1 h.hu₁.2
 
 theorem sq₂ (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : u₂ * u₂ = z :=
-  T7A.sq_eq_of_orderOf_four h.hzK' h.hu₂.1 h.hu₂.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hzK' h.hu₂.1 h.hu₂.2
 
 theorem sq₃ (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : u₃ * u₃ = z :=
-  T7A.sq_eq_of_orderOf_four h.hzK₃ h.hu₃.1 h.hu₃.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hzK₃ h.hu₃.1 h.hu₃.2
 
 theorem comm_z₁ (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : z * u₁ = u₁ * z :=
   e189_commute_of_mem h.hz h.hu₁.1
@@ -54,10 +57,10 @@ theorem comm_z₃ (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : z * u₃ = u₃ *
   e189_commute_of_mem h.hzK₃ h.hu₃.1
 
 theorem sq_12 (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : (u₁ * u₂) * (u₁ * u₂) = 1 :=
-  h.hB.2 _ T7B.mem_closure_fst
+  h.hB.2 _ mem_closure_fst
 
 theorem sq_23 (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : (u₂ * u₃) * (u₂ * u₃) = 1 :=
-  h.hB.2 _ T7B.mem_closure_thd
+  h.hB.2 _ mem_closure_thd
 
 theorem comm₁₂ (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₂ = u₂ * u₁ :=
   T7B.comm_of_mul_self_eq_one h.sq₁ h.sq₂ h.hz.sq h.comm_z₁ h.sq_12
@@ -78,8 +81,8 @@ theorem eq_13 (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) :
 theorem mem_B_13 (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) :
     u₁ * u₃ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [h.eq_13]
-  exact Subgroup.mul_mem _ T7B.mem_closure_snd
-    (Subgroup.mul_mem _ T7B.mem_closure_fst T7B.mem_closure_thd)
+  exact Subgroup.mul_mem _ mem_closure_snd
+    (Subgroup.mul_mem _ mem_closure_fst mem_closure_thd)
 
 theorem sq_13 (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : (u₁ * u₃) * (u₁ * u₃) = 1 :=
   h.hB.2 _ h.mem_B_13
@@ -93,8 +96,8 @@ theorem closure_rotate (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) :
   apply le_antisymm
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl)
-    · exact T7B.mem_closure_thd
-    · exact T7B.mem_closure_snd
+    · exact mem_closure_thd
+    · exact mem_closure_snd
     · rw [← h.comm₁₃]
       exact h.mem_B_13
   · rw [Subgroup.closure_le]
@@ -162,9 +165,9 @@ theorem conj (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) {g : G} (hg : g * z * g�
       hK₃ := twinSet_conj h.hyp.conjInvariant h.hK₃ g
       hK₃K := fun e => h.hK₃K (conjSub_injective g e)
       hK₃K' := fun e => h.hK₃K' (conjSub_injective g e)
-      hu₁ := ⟨conj_mem_conjSub h.hu₁.1, by rw [T7B.orderOf_conj']; exact h.hu₁.2⟩
-      hu₂ := ⟨conj_mem_conjSub h.hu₂.1, by rw [T7B.orderOf_conj']; exact h.hu₂.2⟩
-      hu₃ := ⟨conj_mem_conjSub h.hu₃.1, by rw [T7B.orderOf_conj']; exact h.hu₃.2⟩
+      hu₁ := ⟨conj_mem_conjSub h.hu₁.1, by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h.hu₁.2⟩
+      hu₂ := ⟨conj_mem_conjSub h.hu₂.1, by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h.hu₂.2⟩
+      hu₃ := ⟨conj_mem_conjSub h.hu₃.1, by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h.hu₃.2⟩
       hB := ?_ }
   rw [hB]
   refine ⟨by rw [natCard_conjSub]; exact h.hB.1, fun x hx => ?_⟩

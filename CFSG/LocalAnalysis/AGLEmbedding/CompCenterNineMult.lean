@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.CompCenterNineOrbit
 import CFSG.LocalAnalysis.AGLEmbedding.CompCenterNineU43
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAlphaThreeWeakMult
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 
 public section
 
@@ -15,8 +17,7 @@ open CFSG.RankThree.PerfectCover (hopfMultiplier hopfMultiplierToKer
   hopfMultiplierToKer_surjective centralQuotientMap centralQuotientMap_surjective
   centralQuotientMap_ker hopfMultiplier_le_center hopfMultiplierEquivGriess)
 open CFSG.RankThree.PartTwo.Sec4.Census (SporadicMultipliers sporadicMultiplierOrder tableOrder
-  card_center_dvd_tableOrder tripleCoverLie_of_griess lieModel_of_namesTag
-  lieModel_of_statedClassicalModel)
+  card_center_dvd_tableOrder tripleCoverLie_of_griess lieModel_of_namesTag)
 open CFSG.AGLEmbedding.KFactProofs.ThreeWeak (hopf_threeTorsion_le_of_linuni
   hopf_threeTorsion_le_of_e6 hopf_threeTorsion_le_of_twistedE6 eq_one_of_pow_three_eq_one
   card_pow_three_le_zmod)
@@ -88,12 +89,6 @@ theorem finite_and_cubeRoots_le_nine (hGA : GriessMultipliersAllModels) {X : Typ
   change m ^ 3 = 1 ↔ e m ^ 3 = 1
   rw [← map_pow, MulEquiv.map_eq_one_iff]
 
-theorem p_eq_three_of_card {q : PrimePower} (hq : q.card = 3) : q.p = 3 ∧ q.exponent = 1 := by
-  have hq' : q.p ^ q.exponent = 3 := by rwa [PrimePower.card_def] at hq
-  have hf := exponent_eq_one_of_pow_eq_three q.prime_p q.exponent_pos hq'
-  rw [hf, pow_one] at hq'
-  exact ⟨hq', hf⟩
-
 theorem lie_center_nine (hGA : GriessMultipliersAllModels) {K : Type} [Group K] [Finite K]
     (hq : Open.IsQuasisimple K) (d : ValidLieTypeIndex)
     (e : K ⧸ Subgroup.center K ≃* (CFSGIndex.lie d).Group) (h9 : 9 ∣ Nat.card (Subgroup.center K))
@@ -121,7 +116,7 @@ theorem lie_center_nine (hGA : GriessMultipliersAllModels) {K : Type} [Group K] 
       exact (key3 hM).elim
     · have hq3' : q.p ^ q.exponent = 3 := by rwa [PrimePower.card_def] at hq3
       have hm := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv (MulEquiv.refl _)
-      obtain ⟨hfin, hM⟩ := finite_and_cubeRoots_le_nine hGA (lieModel_of_statedClassicalModel hm)
+      obtain ⟨hfin, hM⟩ := finite_and_cubeRoots_le_nine hGA (Quasithin.B69K.OddCovers.lieModel_of_stated hm)
         (by
           change ¬ 3 ∣ Nat.gcd (3 + 1) (q.p ^ q.exponent + 1)
           rw [hq3']
@@ -134,8 +129,8 @@ theorem lie_center_nine (hGA : GriessMultipliersAllModels) {K : Type} [Group K] 
   | B r q =>
     exfalso
     obtain ⟨rfl, hq3⟩ := hidx
-    obtain ⟨hp, hf⟩ := p_eq_three_of_card hq3
-    have hm := lieModel_of_statedClassicalModel
+    obtain ⟨hp, hf⟩ := primePower_eq_three hq3
+    have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd 3 q hv (by omega) le_rfl
         (MulEquiv.refl _))
     have h6 := card_center_dvd_tableOrder hGA hq' e hm
@@ -145,7 +140,7 @@ theorem lie_center_nine (hGA : GriessMultipliersAllModels) {K : Type} [Group K] 
     decide
   | G2 q =>
     exfalso
-    obtain ⟨hp, hf⟩ := p_eq_three_of_card hidx
+    obtain ⟨hp, hf⟩ := primePower_eq_three hidx
     have h3q : 3 ≤ q.p ^ q.exponent := by rw [hp, hf]; norm_num
     have hm := lieModel_of_namesTag (t := .G2) ⟨.G2 q, hv⟩ ⟨rfl, rfl⟩
       ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJTypeBDatum
 public import CFSG.LocalAnalysis.StandardType.GGTBJWeylParabolicLE3
 public import CFSG.LocalAnalysis.StandardType.GGReflConjSimpleOfClosed
 public import CFSG.Permutation.SupportedAdjacent
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -15,61 +16,6 @@ open Multiplicative
 namespace TypeBDatum
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem tbS_mem_closure_singleton_eq {E : Type} [Group E] {g t : E}
-    (hg : g * g = 1) (ht : t ∈ Subgroup.closure ({g} : Set E)) : t = 1 ∨ t = g := by
-  refine Subgroup.closure_induction (p := fun t _ => t = 1 ∨ t = g) ?_ ?_ ?_ ?_ ht
-  · intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    exact Or.inr hx
-  · exact Or.inl rfl
-  · intro x y hx hy ihx ihy
-    rcases ihx with hx1 | hxg <;> rcases ihy with hy1 | hyg
-    · exact Or.inl (by simp [hx1, hy1])
-    · exact Or.inr (by simp [hx1, hyg])
-    · exact Or.inr (by simp [hxg, hy1])
-    · exact Or.inl (by rw [hxg, hyg]; exact hg)
-  · intro x hx ih
-    rcases ih with hx1 | hxg
-    · exact Or.inl (by rw [hx1]; exact inv_one)
-    · exact Or.inr (by rw [hxg]; exact inv_eq_of_mul_eq_one_right hg)
-
-private theorem tbS_refl_ne_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {φ : MulAut ↥Bs} (hr : GGIsReflection p φ) : φ ≠ 1 := by
-  have : Finite ↥Bs := Finite.of_injective (Subtype.val : ↥Bs → G) Subtype.val_injective
-  have : Nonempty ↥Bs := ⟨(1 : ↥Bs)⟩
-  rintro rfl
-  obtain ⟨-, hc⟩ := hr
-  simp only [MulAut.one_apply] at hc
-  have hc' : Nat.card {b : ↥Bs // True} * p = Nat.card ↥Bs := by simpa using hc
-  rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun _ => trivial)] at hc'
-  have hpos : 0 < Nat.card ↥Bs := Nat.card_pos
-  have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
-  nlinarith
-
-private theorem tbS_reflConjSimple_subsingleton {G : Type} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)} {Λ : Type} [Nonempty Λ]
-    (φ : Λ → MulAut ↥Bs) (hA : A = Subgroup.closure (Set.range φ))
-    (hrefl : ∀ i, GGIsReflection p (φ i)) (hsub : Subsingleton Λ) :
-    GGReflConjSimple p A φ := by
-  let i₀ : Λ := Classical.arbitrary Λ
-  intro t ht hr
-  rw [hA] at ht
-  have hrange : Set.range φ = {φ i₀} := by
-    ext x
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact Set.mem_singleton_iff.mpr (congrArg φ (hsub.allEq i i₀))
-    · rintro rfl
-      exact ⟨i₀, rfl⟩
-  rw [hrange] at ht
-  have hg : φ i₀ * φ i₀ = 1 := by
-    have h := (hrefl i₀).1
-    simpa [pow_two] using h
-  have ht' : t = 1 ∨ t = φ i₀ := tbS_mem_closure_singleton_eq hg ht
-  rcases ht' with h | h
-  · exact absurd h (tbS_refl_ne_one hr)
-  · exact ⟨1, Subgroup.one_mem _, i₀, by rw [h]; group⟩
 
 private def tbS_permAutHom (p m : ℕ) :
     Equiv.Perm (Fin m) →* MulAut (Fin m → Multiplicative (ZMod p)) where
@@ -493,8 +439,8 @@ theorem ggTBJTypeB_sideDatum_signedSupported {G : Type} [Group G] [Finite G] {p 
     exact heq.symm
   have hlin' : ∀ i w, ggLin (p := p) ι (φ' i) w = w - α' i w • h' i := by
     intro i w
-    exact l05nBL_lin_conj ι u (φ i) (hlin i) w
-  have hrefl' : ∀ i, GGIsReflection p (φ' i) := fun i => l05nBL_refl_conj (hrefl i) u
+    exact l05nTn_lin_conj ι u (φ i) (hlin i) w
+  have hrefl' : ∀ i, GGIsReflection p (φ' i) := fun i => FrameRoute.ggIsReflection_mul_inv (hrefl i) u
   have hpair' : ∀ i j, α' i (h' j) = (C i j : ZMod p) := by
     intro i j
     change α i (U.symm (U (h j))) = _
@@ -539,7 +485,7 @@ theorem ggTBJTypeB_sideDatum_signedSupported {G : Type} [Group G] [Finite G] {p 
       rfl
   have hWM : GGIsWeylMatrix (CoxeterMatrix.B m) :=
     Or.inl ⟨m, Equiv.refl _, by omega,
-      Or.inr (Or.inl ⟨hm, (ggCoxeterMatrix_reindex_refl (CoxeterMatrix.B m)).symm⟩)⟩
+      Or.inr (Or.inl ⟨hm, (ggBCDE_reindex_refl (CoxeterMatrix.B m)).symm⟩)⟩
   have hWMJ : GGIsWeylMatrix (parMatrix (CoxeterMatrix.B m) {j : Fin m | j ∉ T}) := by
     rw [tbS_parMatrix_B_last hk1 hkm T rfl]
     exact tbS_isWeylMatrix_reindex_B hk1 hkm T rfl
@@ -563,7 +509,7 @@ theorem ggTBJTypeB_sideDatum_signedSupported {G : Type} [Group G] [Finite G] {p 
           have ha' := a.1.isLt
           have hb' := b.1.isLt
           omega))⟩
-      exact tbS_reflConjSimple_subsingleton (fun j : {j : Fin m // j ∉ T} => φ' j.1)
+      exact cI_reflConjSimple_subsingleton (fun j : {j : Fin m // j ∉ T} => φ' j.1)
         hJclosure (fun j => hrefl' j.1) hsub
     · have hk2 : 2 ≤ k := by omega
       let Λ := {j : Fin m // j ∉ T}
@@ -592,7 +538,7 @@ theorem ggTBJTypeB_sideDatum_signedSupported {G : Type} [Group G] [Finite G] {p 
         have hp_dvd : p ∣ 2 := by exact_mod_cast hd
         exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp hp_dvd)
       have hind : LinearIndependent (ZMod p) (fun j : Λ => h' j.1) := by
-        refine linearIndependent_of_det_ne_zero (fun j : Λ => h' j.1) (fun j : Λ => α' j.1) ?_
+        refine alg_linearIndependent_of_det_ne_zero (fun j : Λ => h' j.1) (fun j : Λ => α' j.1) ?_
         have hmap : (Matrix.of fun i j : Λ => α' i.1 (h' j.1)) =
             CJ.map (fun x : ℤ => (x : ZMod p)) := by
           ext i j

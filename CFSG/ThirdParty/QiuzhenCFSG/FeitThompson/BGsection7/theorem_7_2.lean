@@ -14,20 +14,7 @@ section
 
 variable {G : Type*} [Group G] [Finite G]
 
-public theorem CFSG.generatorRank_le_card_local {H : Type*} [Group H] [Finite H] :
-    generatorRank H ≤ Nat.card H := by
-  classical
-  let : Fintype H := Fintype.ofFinite H
-  let e : Fin (Nat.card H) ≃ H :=
-    (finCongr (Nat.card_eq_fintype_card (α := H))).trans (Fintype.equivFin H).symm
-  unfold generatorRank
-  refine Nat.sInf_le ?_
-  refine ⟨fun i => e i, ?_⟩
-  apply (Subgroup.eq_top_iff' (H := Subgroup.closure (Set.range fun i : Fin (Nat.card H) => e i))).2
-  intro x
-  exact Subgroup.subset_closure ⟨e.symm x, by simp [e]⟩
-
-private theorem CFSG.primeRank_le_card {R : Type*} [Group R] [Finite R] (q : ℕ) :
+public theorem CFSG.primeRank_le_card {R : Type*} [Group R] [Finite R] (q : ℕ) :
     primeRank q R ≤ Nat.card R := by
   let S : Set ℕ :=
     {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧ n ≤ generatorRank A}
@@ -35,12 +22,12 @@ private theorem CFSG.primeRank_le_card {R : Type*} [Group R] [Finite R] (q : ℕ
     refine ⟨Nat.card R, ?_⟩
     intro n hn
     rcases hn with ⟨A, _hAq, _hAcomm, hnA⟩
-    exact le_trans hnA (le_trans (generatorRank_le_card_local (H := A)) (Subgroup.card_le_card_group A))
+    exact le_trans hnA (le_trans (CFSG.generatorRank_le_card (G := A)) (Subgroup.card_le_card_group A))
   by_cases hS : S.Nonempty
   · have hsSup_mem : sSup S ∈ S := Nat.sSup_mem hS hSbdd
     rcases hsSup_mem with ⟨A, _hAq, _hAcomm, hsSup_le⟩
     rw [primeRank]
-    exact le_trans hsSup_le (le_trans (generatorRank_le_card_local (H := A)) (Subgroup.card_le_card_group A))
+    exact le_trans hsSup_le (le_trans (CFSG.generatorRank_le_card (G := A)) (Subgroup.card_le_card_group A))
   · have hSempty : S = ∅ := Set.not_nonempty_iff_eq_empty.mp hS
     have hSet :
         {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧ n ≤ generatorRank A} =
@@ -77,7 +64,7 @@ private theorem CFSG.exists_pSubgroup_three_le_generatorRank_of_two_lt_groupRank
     refine ⟨Nat.card R, ?_⟩
     intro n hn
     rcases hn with ⟨B, _hBq, _hBcomm, hnB⟩
-    exact le_trans hnB (le_trans (generatorRank_le_card_local (H := B)) (Subgroup.card_le_card_group B))
+    exact le_trans hnB (le_trans (CFSG.generatorRank_le_card (G := B)) (Subgroup.card_le_card_group B))
   have hTnonempty : T.Nonempty := by
     by_contra hT
     have hTempty : T = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
@@ -335,7 +322,7 @@ public theorem CFSG.theorem_7_2
   let : MulDistribMulAction (↥B) (↥Q₁) := MulDistribMulAction.compHom (↥Q₁) ιBA
   have hBQ₁fix_top :
       (⨆ (Y : Subgroup B) (_ : IsCyclic (B ⧸ Y)), fixedPointSubgroup (↥Y) ↥Q₁) = ⊤ := by
-    simpa using proposition_1_16_b (G := ↥Q₁) (A := B) p.val hcopBQ₁ hB_noncyc
+    simpa using CFSG.iSup_fixedPointSubgroup_cyclicQuot_eq_top_of_noncyclic_abelian_pGroup_action (G := ↥Q₁) (A := B) p.val hcopBQ₁ hB_noncyc
   obtain ⟨C, hCcyc, hCQ₁fix_nonbot⟩ :=
     exists_cyclicQuotient_fixedPoint_nonbot (A := B) (G := ↥Q₁) hBQ₁fix_top
   have hC_noncyc : ¬ IsCyclic C :=
@@ -352,7 +339,7 @@ public theorem CFSG.theorem_7_2
       simpa using Nat.coprime_pow_primes 1 n₂ p.2 q.2 hpval_ne_qval
   have hCQ₂fix_top :
       (⨆ (z : C) (_ : z ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers z)) ↥Q₂) = ⊤ := by
-    simpa using proposition_1_16_a (G := ↥Q₂) (A := C) p.val hcopCQ₂ hC_noncyc
+    simpa using CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := ↥Q₂) (A := C) p.val hcopCQ₂ hC_noncyc
   obtain ⟨z, hz_ne, hzQ₂fix_nonbot⟩ :=
     exists_nontrivial_zpowers_fixedPoint_nonbot (A := C) (G := ↥Q₂) hCQ₂fix_top
   let zB : B := z

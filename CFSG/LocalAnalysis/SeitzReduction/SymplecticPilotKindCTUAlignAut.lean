@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealizat
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryModel
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphTorusLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatStatement
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,10 +21,6 @@ open CFSG.ClassicalGroups.UnitaryFlag
 section Aut
 
 variable {F : Type} [Field F] {f r : ℕ}
-
-theorem ctua_unitaryFieldData (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) :
-    UnitaryFieldData 2 f F :=
-  ⟨Nat.prime_two, hf, by rw [hF, ← pow_mul, mul_comm]⟩
 
 @[expose] noncomputable def ctuaAntidiagGL (r : ℕ) (F : Type) [Field F] : GL (Fin r) F :=
   ⟨antidiag r, antidiag r, CFSG.LieType.Universal.Unitary.antidiag_mul_self r,
@@ -110,7 +107,7 @@ theorem exists_conj_glAut_of_mulAut_SU [Finite F] [CharP F 2] (hF : Nat.card F =
     have := isPerfect_SU_ctua hF hr hrq
     exact Group.IsPerfect.ofSurjective (f := E.toMonoidHom) E.surjective
   have hβγ : β = γ := by
-    refine F4Pilot.graphTorus_mulAut_eq_of_inv_mul_mem_center fun g => ?_
+    refine eq_of_forall_inv_mul_mem_center fun g => ?_
     apply normOneScalars_le_center h _ r
     rw [← QuotientGroup.eq]
     rw [← hαbmk, ← hAφ, primeFormPsi_apply, MulAut.mul_apply]

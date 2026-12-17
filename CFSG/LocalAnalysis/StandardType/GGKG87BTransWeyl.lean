@@ -51,7 +51,7 @@ theorem thirdWeyl_conj_mem_thirdTorus
     thirdWeyl Ω * s * (thirdWeyl Ω)⁻¹ ∈ thirdTorus Ω := by
   obtain ⟨a, h0, h2, h4, h5, rfl⟩ := hs
   have hfix : ∀ i : Fin Tag.E6.rank, i ≠ 1 → i ≠ 3 → wTuple thirdCox a i = a i := fun i h1 h3 => by
-    rw [wTuple_apply, inv_smul_eq_iff.2 (thirdCox_smul_single h1 h3).symm, rootChar_single]
+    rw [wTuple_apply, inv_smul_eq_iff.2 (thirdCox_smul_single h1 h3).symm, RankThree.PartOne.KE.CTTorus.rootChar_single]
   exact ⟨wTuple thirdCox a, (hfix _ (by decide) (by decide)).trans h0,
     (hfix _ (by decide) (by decide)).trans h2, (hfix _ (by decide) (by decide)).trans h4,
     (hfix _ (by decide) (by decide)).trans h5, conj_rootDiagUnit thirdCox a⟩
@@ -125,7 +125,7 @@ theorem commutator_thirdWeyl_mem_closure
   rw [hceq] at hcube ⊢
   have hc3 : c ^ 3 = 1 := by
     apply rootDiagUnit_injective (τ := Tag.E6) (K := Ω)
-    rw [← rootDiagUnit_pow, hcube, rootDiagUnit_one]
+    rw [← LieType.Chevalley.rootDiagUnit_pow, hcube, rootDiagUnit_one]
   have hprim : IsPrimitiveRoot ω 3 := IsPrimitiveRoot.iff_orderOf.2 hω
   have hroot : ∀ i, ∃ k : ℤ, ω ^ k = c i := fun i => by
     have hi : c i ∈ rootsOfUnity 3 Ω := by
@@ -160,7 +160,7 @@ theorem commutator_thirdWeyl_mem_closure
       (Pi.mulSingle 1 ω * Pi.mulSingle 3 (ω ^ 2)) ^ (2 * k)) =
         rootDiagUnit Tag.E6 (Pi.mulSingle 1 ω) ^ (m - 2 * k) *
           rootDiagUnit Tag.E6 (Pi.mulSingle 1 ω * Pi.mulSingle 3 (ω ^ 2)) ^ (2 * k) := by
-    rw [rootDiagUnit_zpow, rootDiagUnit_zpow, ← rootDiagUnit_mul]
+    rw [E6ThreeModel.rootDiagUnit_zpow, E6ThreeModel.rootDiagUnit_zpow, ← rootDiagUnit_mul]
   rw [hcexp, hsplit]
   exact mul_mem (zpow_mem (Subgroup.subset_closure (Set.mem_insert _ _)) _)
     (zpow_mem (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))) _)
@@ -172,11 +172,11 @@ theorem thirdWeyl_conj_not_mem_zpowers
   rintro ⟨k, hk⟩
   have hk' : rootDiagUnit Tag.E6 (Pi.mulSingle 1 ω ^ k) =
       rootDiagUnit Tag.E6 (wTuple thirdCox (Pi.mulSingle 1 ω)) := by
-    rw [← rootDiagUnit_zpow, ← conj_rootDiagUnit]
+    rw [← E6ThreeModel.rootDiagUnit_zpow, ← conj_rootDiagUnit]
     exact hk
   have h3 := congrFun (rootDiagUnit_injective hk') 3
   rw [Pi.pow_apply, Pi.mulSingle_eq_of_ne (by decide : (3 : Fin Tag.E6.rank) ≠ 1), one_zpow,
-    wTuple_apply, rootChar_mulSingle, thirdCox_inv_smul_coord, zpow_one] at h3
+    wTuple_apply, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, thirdCox_inv_smul_coord, zpow_one] at h3
   rw [← h3, orderOf_one] at hω
   exact absurd hω (by decide)
 

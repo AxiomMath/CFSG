@@ -33,7 +33,7 @@ abbrev H : Type := (Fin 6 → ZMod 3) ⧸ Submodule.span (ZMod 3) {rad}
   map_add' x y := by simp [pair, Finset.sum_add_distrib, mul_add]
   map_smul' c x := by simp [pair, Finset.mul_sum, mul_left_comm]
 
-private theorem ggE6d_C_symm (i j : Fin 6) : C i j = C j i := by
+public theorem ggE6d_C_symm (i j : Fin 6) : C i j = C j i := by
   fin_cases i <;> fin_cases j <;> decide
 
 theorem pairLin_rad (a : Fin 6 → ℤ) : pairLin a rad = 0 := by

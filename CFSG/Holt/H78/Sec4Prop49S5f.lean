@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Holt.H78.Sec4Prop49S5e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -300,13 +302,7 @@ theorem LineActs.conj_mem_M (h : C.P95) {g : G} {π : Equiv.Perm (C.D.Ψc C.i)}
 theorem LineActs.mem_normalizer (h : C.P95) {g : G} {π : Equiv.Perm (C.D.Ψc C.i)}
     (hg : C.LineActs g π) :
     π ∈ Subgroup.normalizer (C.D.M C.i : Set (Equiv.Perm (C.D.Ψc C.i))) :=
-  mem_normalizer_of_conj (fun _ hz => hg.conj_mem_M h hz) (fun _ hz => hg.inv.conj_mem_M h hz)
-
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
-theorem pow_card_eq_one_of_mem {N : Subgroup G} {x : G} (hx : x ∈ N) : x ^ Nat.card N = 1 := by
-  have h1 : (⟨x, hx⟩ : N) ^ Nat.card N = 1 := pow_card_eq_one'
-  have h2 := congrArg Subtype.val h1
-  rwa [Subgroup.coe_pow, Subgroup.coe_one] at h2
+  keyRR_mem_normalizer_of (fun _ hz => hg.conj_mem_M h hz) (fun _ hz => hg.inv.conj_mem_M h hz)
 
 theorem P95.smul_eq_of_odd (h : C.P95) {ℓ : Set Ω} (hℓ : ℓ ∈ linesThrough G C.line α)
     (hℓL : ℓ ≠ C.line) {N : Subgroup G} (hN : N ≤ fixingSubgroup G ℓ)
@@ -335,7 +331,7 @@ theorem P95.smul_eq_of_odd (h : C.P95) {ℓ : Set Ω} (hℓ : ℓ ∈ linesThrou
         rw [pow_succ, pow_succ, mul_smul, mul_smul, ← heγ γ hγ, ih _ heγ']
     obtain ⟨a, ha⟩ := hodd
     have h1 := hpow (Nat.card N) γ hγ
-    rw [pow_card_eq_one_of_mem hkN, one_smul, ha, pow_succ, pow_mul, sq, P.mul_self_E h he,
+    rw [uc22pws_pow_card hkN, one_smul, ha, pow_succ, pow_mul, sq, P.mul_self_E h he,
       one_pow, one_mul] at h1
     rw [heγ γ hγ] at h1
     exact h1.symm
@@ -379,7 +375,7 @@ theorem P95.smul_eq_of_odd (h : C.P95) {ℓ : Set Ω} (hℓ : ℓ ∈ linesThrou
   have hπN := hπ.mem_normalizer h
   have hπpow : π ^ Nat.card N = 1 := by
     have h1 := hπ.pow (Nat.card N)
-    rw [pow_card_eq_one_of_mem hn] at h1
+    rw [uc22pws_pow_card hn] at h1
     exact h1.unique C.lineActs_one
   have hcop : Nat.Coprime 2 (Nat.card N) := Nat.coprime_two_left.mpr hodd
   have hR : ∀ r ∈ seRadical (C.D.M C.i) (C.D.coord C.a C.i), π * r = r * π := by
@@ -392,7 +388,7 @@ theorem P95.smul_eq_of_odd (h : C.P95) {ℓ : Set Ω} (hℓ : ℓ ∈ linesThrou
       mul_mem (conj_mem_seRadical hπN hπa hr) (inv_mem hr)
     have hw1 : (π * r * π⁻¹ * r⁻¹) ^ Nat.card N = 1 := by
       have h1 := hact.pow (Nat.card N)
-      rw [pow_card_eq_one_of_mem (hcomm hgℓ)] at h1
+      rw [uc22pws_pow_card (hcomm hgℓ)] at h1
       exact h1.unique C.lineActs_one
     obtain ⟨k, hk⟩ := (C.isNaturalSE C.i).isPGroup_seRadical _ ⟨_, hwR⟩
     have hk' : (π * r * π⁻¹ * r⁻¹) ^ 2 ^ k = 1 := by
@@ -493,7 +489,7 @@ theorem P95.lineFix_eq_bot (h : C.P95) (x : Ω) : lineFix G C.line x = ⊥ := by
     intro g hg
     have hgx : g • x = x := hg
     have hgx' : g⁻¹ • x = x := mem_stabilizer_iff.mp (Subgroup.inv_mem _ hg)
-    refine mem_normalizer_of_conj (fun z hz => ?_) (fun z hz => ?_)
+    refine keyRR_mem_normalizer_of (fun z hz => ?_) (fun z hz => ?_)
     · have := conj_mem_lineFix hz g
       rwa [hgx] at this
     · have := conj_mem_lineFix hz g⁻¹
@@ -506,7 +502,7 @@ theorem P95.lineFix_eq_bot (h : C.P95) (x : Ω) : lineFix G C.line x = ⊥ := by
     have hgx' : g⁻¹ • x ∈ L₀ := by
       rw [← mem_stabilizer_iff.mp (Subgroup.inv_mem _ hg)]
       exact Set.smul_mem_smul_set hL₀.2
-    exact mem_normalizer_of_conj (fun z hz => hle hgx hL₀.2 (conj_mem_lineFix hz g))
+    exact keyRR_mem_normalizer_of (fun z hz => hle hgx hL₀.2 (conj_mem_lineFix hz g))
       (fun z hz => hle hgx' hL₀.2 (conj_mem_lineFix hz g⁻¹))
   obtain ⟨y, hy, hyx⟩ := hother hL₀.2
   obtain ⟨g₁, hg₁⟩ := exists_smul_eq G α y

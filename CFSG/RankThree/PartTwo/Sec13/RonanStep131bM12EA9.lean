@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec13.RonanStep131bStruct
 import CFSG.RankThree.PartTwo.Sec13.Item131Facts
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -106,15 +107,15 @@ theorem cfgEA9_holds : CfgEA9 := by
     hinjT x y (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hx))
       (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hy)) h
   have hAb27 : Nat.card (AT.map φ) = 27 := by
-    rw [card_map_of_injOn φ hinjA, ← hA27]
+    rw [card_map_eq_of_injOn φ hinjA, ← hA27]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
   have hEb27 : Nat.card (ET.map φ) = 27 := by
-    rw [card_map_of_injOn φ hinjE, ← hE27]
+    rw [card_map_eq_of_injOn φ hinjE, ← hE27]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hELA).toEquiv
   have hAbe : CFSG.Assembly.IsElemAbelian 3 (AT.map φ) :=
-    isElemAbelian_map (isElemAbelian_subgroupOf hD.isElemAbelian _) φ
+    Quasithin.H.ZTrans.isElemAbelian_map_hom (Open.IsElemAbelian.subgroupOf hD.isElemAbelian _) φ
   have hEbe : CFSG.Assembly.IsElemAbelian 3 (ET.map φ) :=
-    isElemAbelian_map (isElemAbelian_subgroupOf hEe _) φ
+    Quasithin.H.ZTrans.isElemAbelian_map_hom (Open.IsElemAbelian.subgroupOf hEe _) φ
   have hAbEb := map_le_normalizer_map φ (subgroupOf_le_normalizer hAE (L ⊔ A))
   have hEbAb := map_le_normalizer_map φ (subgroupOf_le_normalizer hEA (L ⊔ A))
   have hcent : ∀ x : (L ⊔ A : Subgroup G), (x : G) ∈ Sec4.thetaQuotCentralizer L →

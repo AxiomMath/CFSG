@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.NotThinShapes
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 import CFSG.LocalAnalysis.UniquenessCase.UC22FinThreeK1
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S13xi
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -19,13 +21,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F07
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22s13xo_three_dvd_sub_one {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  have h : 2 ^ n % 3 = 1 := by
-    obtain ⟨j, rfl⟩ := hn
-    rw [← two_mul, pow_mul, Nat.pow_mod]
-    norm_num
-  omega
-
 theorem uc22s13xo_center_pRank {L : Subgroup G} {n : ℕ} (hn : IsPowTwo n)
     (hX : IsL2 (Bar2 L) n ∨ IsU3 (Bar2 L) n) :
     center (Bar2 L) = ⊥ ∧ CFSG.Open.pRank 3 L = 1 := by
@@ -33,13 +28,6 @@ theorem uc22s13xo_center_pRank {L : Subgroup G} {n : ℕ} (hn : IsPowTwo n)
   rcases hX with h | h
   · exact PartTwo.S17.pRank_three_eq_one_of_isL2 h
   · exact PartTwo.S17.pRank_three_eq_one_of_isU3FourPow h hn (PartTwo.s13_two_le_of_isU3 h)
-
-theorem uc22s13xo_three_dvd_card {L : Subgroup G} (h : CFSG.Open.pRank 3 L = 1) :
-    3 ∣ Nat.card L := by
-  obtain ⟨E, hEL, -, hE⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) L
-  rw [h, pow_one] at hE
-  rw [← hE]
-  exact Subgroup.card_dvd_of_le hEL
 
 theorem uc22s13xo_hyp81 {M L₁ L₂ L₃ : Subgroup G} (h₁ : L₁ ∈ calC M) (h₂ : L₂ ∈ calC M)
     (h₃ : L₃ ∈ calC M) (h12 : L₁ ≠ L₂) (h13 : L₁ ≠ L₃) (h23 : L₂ ≠ L₃)
@@ -74,7 +62,7 @@ theorem uc22s13xo_hyp81 {M L₁ L₂ L₃ : Subgroup G} (h₁ : L₁ ∈ calC M)
     (fun L hL => by
       rw [(hS L hL).2.2.1, Subgroup.card_bot]
       norm_num)
-    (fun L hL => uc22s13xo_three_dvd_card (hS L hL).2.2.2)
+    (fun L hL => PartTwo.s16h_three_dvd_card_of_pRank_eq_one (hS L hL).2.2.2)
   rw [Finset.card_eq_three.2 ⟨L₁, L₂, L₃, h12, h13, h23, rfl⟩] at h3
   exact ⟨PartTwo.isSubnormal_sup_sup h₁ h₂ h₃, PartTwo.commutator_sup_sup h₁ h₂ h₃, by omega,
     Or.inr ⟨L₁, L₂, L₃, h₁, h₂, h₃, c₁.2, c₂.2, c₃.2, hle₁, hle₂, hle₃,
@@ -99,7 +87,7 @@ theorem uc22s13xo_false (hThin : PartTwo.ThinList13) {D : Data G}
     rintro L hL ⟨n, hn, hX⟩
     exact uc22s13xm_exists_elem (PartTwo.s13_le_of_mem_calC hL) (hS.hyp131.normal L hL)
       D.sylowM hBM hBo hBT hn hX Nat.prime_three
-      (Or.inl (uc22s13xo_three_dvd_sub_one (uc22s13xg_even_center_outer hn hX).1))
+      (Or.inl (three_dvd_two_pow_sub_one_of_even (uc22s13xg_even_center_outer hn hX).1))
   obtain ⟨x₁, hx₁L, hx₁B, hx₁⟩ := hex L₁ h₁ s₁
   obtain ⟨x₂, hx₂L, hx₂B, hx₂⟩ := hex L₂ h₂ s₂
   obtain ⟨x₃, hx₃L, hx₃B, hx₃⟩ := hex L₃ h₃ s₃
@@ -113,9 +101,9 @@ theorem uc22s13xo_false (hThin : PartTwo.ThinList13) {D : Data G}
       (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨x, hxM⟩ : Bar2 D.M) ∈ barImage D.M L :=
     fun hxL _ => Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hxL)
   have hns := PartTwo.s13_normalSimple hThin D hS
-  have hC₁ := PartTwo.s13_barImage_isComponent h₁
-  have hC₂ := PartTwo.s13_barImage_isComponent h₂
-  have hC₃ := PartTwo.s13_barImage_isComponent h₃
+  have hC₁ := uc22p22l_barImage_isComponent h₁
+  have hC₂ := uc22p22l_barImage_isComponent h₂
+  have hC₃ := uc22p22l_barImage_isComponent h₃
   have c12 := PartTwo.s13_components_commute hns hC₁ hC₂ h12
   have c21 := PartTwo.s13_components_commute hns hC₂ hC₁ h12.symm
   have c13 := PartTwo.s13_components_commute hns hC₁ hC₃ h13

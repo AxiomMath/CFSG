@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.PCore.NormalPCoreOf
 public import CFSG.GroupTheory.OppositeRadicals
 public import CFSG.Goldschmidt.Steps.Sec82Tools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFourteenSixNSolv
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_2
 
 public section
 
@@ -73,7 +74,7 @@ theorem Hyp146N.commutator_OInf_le (h : Hyp146N N T A r)
     omega
   set H := UC22.conjClosure N A with hH
   set R := UC22.OInf H with hR
-  have hAH : A ≤ H := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ H := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hRH : R ≤ H := UC22.OInf_le H
   have hR'def : CFSG.solvableRadical ↥H = R.subgroupOf H := (UC22.OInf_subgroupOf H).symm
   have hR'map : (CFSG.solvableRadical ↥H).map H.subtype = R := by
@@ -88,7 +89,7 @@ theorem Hyp146N.commutator_OInf_le (h : Hyp146N N T A r)
   have hR2'2 : IsPGroup 2 R2' :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 R).comap_subtype
   have hHnormR2 : H ≤ normalizer (CFSG.Open.pCoreOf 2 R : Set G) :=
-    (UC22.le_normalizer_OInf H).trans
+    (UC22.uc22p20a_le_normalizer_oinf H).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 R)
   have hR2'normal : R2'.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hHnormR2
@@ -106,7 +107,7 @@ theorem Hyp146N.commutator_OInf_le (h : Hyp146N N T A r)
     exact Group.isSolvable_of_surjective (f := π.subgroupMap (CFSG.solvableRadical ↥H))
       (MonoidHom.subgroupMap_surjective π (CFSG.solvableRadical ↥H))
   have hR2'eq : R2' = CFSG.Open.pCoreOf 2 (CFSG.solvableRadical ↥H) := by
-    have hpc := CFSG.GroupTheory.pCoreOf_map_of_injective 2 H.subtype
+    have hpc := RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 H.subtype
       H.subtype_injective (CFSG.solvableRadical ↥H)
     rw [hR'map] at hpc
     have h2 := congrArg (fun S : Subgroup G => S.subgroupOf H) hpc
@@ -120,8 +121,8 @@ theorem Hyp146N.commutator_OInf_le (h : Hyp146N N T A r)
         CFSG.LieType.BorelTits.pCore_characteristic 2
       rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
       exact (Subgroup.le_normalizer_of_normal (H := Y)).trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-          (G := ↥H ⧸ R2') (H := Y) (CFSG.pCore 2 ↥Y))
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map
+          (G := ↥H ⧸ R2') (M := Y) (CFSG.pCore 2 ↥Y))
     let P' : Subgroup ↥H := P.comap π
     have hP'2 : IsPGroup 2 P' := by
       have hker2 : IsPGroup 2 π.ker := by
@@ -349,7 +350,7 @@ theorem Hyp146N.pCoreOf_OInf_le (h : Hyp146N N T A r) :
   have hHle : H ≤ N := h.conjClosure_le
   have hNH : N ≤ normalizer (H : Set G) := UC22.uc22p22v_le_normalizer_conjClosure N A
   have hRH : R ≤ H := UC22.OInf_le H
-  have hHR : H ≤ normalizer (R : Set G) := UC22.le_normalizer_OInf H
+  have hHR : H ≤ normalizer (R : Set G) := UC22.uc22p20a_le_normalizer_oinf H
   have hTH : CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ H) H :=
     h.sylow.inf_of_le_normalizer hHle hNH
   have hOHle : CFSG.Open.pCoreOf 2 H ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H

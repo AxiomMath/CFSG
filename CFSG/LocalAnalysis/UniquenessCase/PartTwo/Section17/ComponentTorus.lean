@@ -16,7 +16,7 @@ public import CFSG.GroupTheory.HuppertProduct.Quotient
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31LieG
 public import CFSG.LocalAnalysis.SteinbergCCSQTKTwoCoreQuotient
 public import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.GroupTheory.ElemAbelianRank
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1517B
@@ -77,7 +77,7 @@ theorem layer_bar2_eq_top_of_calC {D : Data G} {L X : Subgroup G}
     CFSG.layer (Bar2 X) = ⊤ := by
   have hcomp : ∀ g : ↥D.M,
       CFSG.IsComponent (barImage X (L.map (MulAut.conj (g : G)).toMonoidHom)) :=
-    fun g => CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_barImage_isComponent
+    fun g => UC22.uc22p22l_barImage_isComponent
       (mem_calC_of_mem_conjSetOf_of_calC hL hX ⟨g, g.2, rfl⟩)
   have hgen := iSup_barImage_conj_eq_top_of_calC hX
   rw [eq_top_iff]
@@ -92,7 +92,7 @@ theorem exists_barImage_eq_of_isComponent_of_calC {D : Data G} {L X : Subgroup G
   have hcomp : ∀ g : ↥D.M,
       CFSG.Open.IsComponentOf (barImage X (L.map (MulAut.conj (g : G)).toMonoidHom)) ⊤ :=
     fun g => (CFSG.isComponent_iff_open _).1
-      (s13_barImage_isComponent (mem_calC_of_mem_conjSetOf_of_calC hL hX ⟨g, g.2, rfl⟩))
+      (UC22.uc22p22l_barImage_isComponent (mem_calC_of_mem_conjSetOf_of_calC hL hX ⟨g, g.2, rfl⟩))
   have hle : K ≤ ⨆ g : ↥D.M, barImage X (L.map (MulAut.conj (g : G)).toMonoidHom) := by
     rw [htop]
     exact le_top
@@ -370,7 +370,7 @@ theorem cartan_le_normalizer_inf_T_of_calC {D : Data G} {L X C : Subgroup G}
     CFSG.Quasithin.pCore_two_le_subgroupOf hSylX
   have hLX : L ≤ X := by
     rw [hX]
-    exact uc22p22v_le_conjClosure D.M L
+    exact InS3.Campbell340.le_conjClosure_self D.M L
   have hCX : C ≤ X := hC.1.trans hLX
   have hSylBar : IsSylowTwoOf (barImage X (D.T ⊓ X)) ⊤ :=
     CFSG.Quasithin.H13.S126P31.isSylowTwoOf_map_mk' (Z := CFSG.pCore 2 ↥X)
@@ -386,7 +386,7 @@ theorem cartan_le_normalizer_inf_T_of_calC {D : Data G} {L X C : Subgroup G}
       rw [map_one MulAut.conj]
       exact (Subgroup.map_id L).symm⟩
   let Lbar : Subgroup (Bar2 X) := barImage X L
-  have hLcomp : CFSG.IsComponent Lbar := s13_barImage_isComponent hLcalX
+  have hLcomp : CFSG.IsComponent Lbar := UC22.uc22p22l_barImage_isComponent hLcalX
   let R : Subgroup (Bar2 X) :=
     ⨆ (K : CFSG.LocalCores.ComponentIndex (Bar2 X)) (_ : K.1 ≠ Lbar), K.1
   have hRcomm : R ≤ Subgroup.centralizer (Lbar : Set (Bar2 X)) := by
@@ -560,7 +560,7 @@ theorem exists_permuting_elemAbelian_of_calC_of_borel {D : Data G} {L X : Subgro
         (Subgroup.mem_normalizer_iff.mp (hTX ht) y).mpr hyX⟩
   have hTNN : D.T ≤ Subgroup.normalizer
       ((Subgroup.normalizer (S : Set G) : Subgroup G) : Set G) :=
-    fun t ht => CFSG.ABGLocalTools.mem_normalizer_normalizer (hTS ht)
+    fun t ht => EvenBN.TrialityD4.ProductCase.ProductN1LayerD6Aux.mem_normalizer_normalizer' (hTS ht)
   have hTB : D.T ≤ Subgroup.normalizer (B : Set G) := by
     intro t ht
     rw [Subgroup.mem_normalizer_iff]
@@ -622,7 +622,7 @@ theorem exists_permuting_elemAbelian_le_of_calC_of_borel {D : Data G} {L X C : S
         CFSG.Open.pRank r C ≤ CFSG.Open.pRank r E := by
   have hLX : L ≤ X := by
     rw [hX]
-    exact uc22p22v_le_conjClosure D.M L
+    exact InS3.Campbell340.le_conjClosure_self D.M L
   have hCB : C ≤ X ⊓ normalizer ((D.T ⊓ X : Subgroup G) : Set G) :=
     le_inf (hC.1.trans hLX) (cartan_le_normalizer_inf_T_of_calC hL hX hC)
   obtain ⟨E, hEB, hEel, hperm, hrank⟩ :=
@@ -645,7 +645,7 @@ theorem conjSubgroup_cartan_le_borel {D : Data G} {L X C : Subgroup G}
     exact uc22p22v_le_normalizer_conjClosure D.M L
   have hLX : L ≤ X := by
     rw [hX]
-    exact uc22p22v_le_conjClosure D.M L
+    exact InS3.Campbell340.le_conjClosure_self D.M L
   have hCX : C ≤ X := hC.1.trans hLX
   have hnormC : C ≤ Subgroup.normalizer ((D.T ⊓ X : Subgroup G) : Set G) :=
     cartan_le_normalizer_inf_T_of_calC hL hX hC
@@ -662,7 +662,7 @@ theorem conjSubgroup_cartan_le_borel {D : Data G} {L X C : Subgroup G}
         ((Subgroup.normalizer ((D.T ⊓ X : Subgroup G) : Set G) : Subgroup G) : Set G) :=
       (Subgroup.normalizer ((Subgroup.normalizer ((D.T ⊓ X : Subgroup G) : Set G) :
         Subgroup G) : Set G)).inv_mem
-        (CFSG.ABGLocalTools.mem_normalizer_normalizer hγN)
+        (EvenBN.TrialityD4.ProductCase.ProductN1LayerD6Aux.mem_normalizer_normalizer' hγN)
     have hcN : (MulAut.conj γ⁻¹) c ∈ Subgroup.normalizer
         ((D.T ⊓ X : Subgroup G) : Set G) :=
       (Subgroup.mem_normalizer_iff.mp hγinvNN c).mp (hnormC hc)
@@ -822,8 +822,8 @@ theorem exists_permuting_elemAbelian_noncyclic_of_calC_of_borel {D : Data G}
     mem_calC_of_mem_conjSetOf_of_calC hL hX ⟨g, hgM, rfl⟩
   let K1 : Subgroup (Bar2 X) := barImage X L
   let K2 : Subgroup (Bar2 X) := barImage X Lg
-  have hK1 : CFSG.IsComponent K1 := s13_barImage_isComponent hLcalX
-  have hK2 : CFSG.IsComponent K2 := s13_barImage_isComponent hLgcalX
+  have hK1 : CFSG.IsComponent K1 := UC22.uc22p22l_barImage_isComponent hLcalX
+  have hK2 : CFSG.IsComponent K2 := UC22.uc22p22l_barImage_isComponent hLgcalX
   have hKne : K1 ≠ K2 := by
     intro heq
     have hc1 : L ∈ CFSG.Quasithin.cComp X := uc22p20e_cComp_of_calC hLcalX
@@ -872,7 +872,7 @@ theorem exists_permuting_elemAbelian_noncyclic_of_calC_of_borel {D : Data G}
   have hq1 : 1 ≤ CFSG.Open.pRank r
       (⊤ : Subgroup (Subgroup.normalizerQuotient Q1)) := by
     have hmap1 : IsSylowTwoOf (Q1.map (e1.symm : ↥K1 →* Bar2 L)) ⊤ := by
-      simpa using CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_map_mulEquiv e1.symm hQ1syl
+      simpa using Quasithin.H13.isSylowTwoOf_map_mulEquiv614 e1.symm hQ1syl
     obtain ⟨i1⟩ := Inputs1719.normalizerQuotient_equiv_of_isSylowTwoOf e1.symm hQ1syl hmap1
     obtain ⟨i2⟩ := Inputs1719.normalizerQuotient_equiv_of_isSylowTwoOf
       (MulEquiv.refl (Bar2 L)) hmap1 hS
@@ -887,7 +887,7 @@ theorem exists_permuting_elemAbelian_noncyclic_of_calC_of_borel {D : Data G}
   have hq2 : 1 ≤ CFSG.Open.pRank r
       (⊤ : Subgroup (Subgroup.normalizerQuotient Q2)) := by
     have hmap2 : IsSylowTwoOf (Q2.map (e2.symm : ↥K2 →* Bar2 L)) ⊤ := by
-      simpa using CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_map_mulEquiv e2.symm hQ2syl
+      simpa using Quasithin.H13.isSylowTwoOf_map_mulEquiv614 e2.symm hQ2syl
     obtain ⟨i1⟩ := Inputs1719.normalizerQuotient_equiv_of_isSylowTwoOf e2.symm hQ2syl hmap2
     obtain ⟨i2⟩ := Inputs1719.normalizerQuotient_equiv_of_isSylowTwoOf
       (MulEquiv.refl (Bar2 L)) hmap2 hS

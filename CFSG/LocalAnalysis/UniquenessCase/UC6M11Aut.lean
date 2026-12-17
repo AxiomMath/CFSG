@@ -153,12 +153,12 @@ theorem move_pair (g : S11) (hg : orderOf g = 5 ∨ orderOf g = 11) :
 
 theorem allInner (α : MulAut S11) : ∃ g : S11, α = MulAut.conj g := by
   have h : α ∈ inner S11 := by
-    rw [inner_eq_top_of_card_le m11_center_eq_bot' m11_mulAut_card]; trivial
+    rw [inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot m11_mulAut_card]; trivial
   obtain ⟨g, hg⟩ := h
   exact ⟨g, hg.symm⟩
 
 theorem conj_inj : Function.Injective (MulAut.conj : S11 →* MulAut S11) :=
-  conj_injective_of_center NativeSporadic.M11 m11_center_eq_bot'
+  conj_injective_of_center NativeSporadic.M11 ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
 
 theorem mem_Eu_of_conj_fix {g : S11} (h : ∀ e ∈ Eu, (MulAut.conj g : MulAut S11) e = e) : g ∈ Eu := by
   refine centralizer_Eu fun e he => ?_
@@ -210,7 +210,7 @@ theorem mem_normalizer_of_commute {e : S11} (he : e ∈ Eu) (he1 : e ≠ 1) {g :
   exact Subgroup.mem_subgroupOf.1 hmem
 
 theorem absKN_m11 (P : Prop) : AbsKN S11 3 Eu P := by
-  refine absKN_generic Nat.prime_three isElemAbelian_Eu (by rw [Eu_card]; norm_num) m11_center_eq_bot' ?_ ?_ P
+  refine absKN_generic Nat.prime_three isElemAbelian_Eu (by rw [Eu_card]; norm_num) ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot ?_ ?_ P
   · intro e he he1 α hα e' he'
     obtain ⟨g, rfl⟩ := allInner α
     have hg : g * e = e * g := by
@@ -238,7 +238,7 @@ theorem card_S11 : Nat.card S11 = 7920 := card_M11
 
 theorem factorization_S11 : (Nat.card S11).factorization 3 = 2 := by
   rw [card_S11, show (7920 : ℕ) = 3 ^ 2 * 880 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

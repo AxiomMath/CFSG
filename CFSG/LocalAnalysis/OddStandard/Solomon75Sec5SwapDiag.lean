@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76LayerFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,16 +14,6 @@ open scoped commutatorElement
 section Perfect
 
 variable {W : Type*} [Group W]
-
-omit [Group W] in
-theorem commutator_eq_self_of_quasisimple {W : Type*} [Group W] {K : Subgroup W}
-    (hq : IsQuasisimple ↥K) : ⁅K, K⁆ = K := by
-  have h1 : (commutator ↥K).map K.subtype = ⁅K, K⁆ := by
-    rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype]
-  have h2 : commutator ↥K = ⊤ := hq.1.commutator_eq_top
-  rw [h2, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
-  exact h1.symm
 
 theorem commute_of_central_comm {K : Subgroup W} {g : W} (hK : ⁅K, K⁆ = K)
     (hgK : ∀ k ∈ K, g * k * g⁻¹ ∈ K)
@@ -97,9 +88,9 @@ theorem centralizes_of_comm_diag {K : Subgroup W} (hK : IsComponent K) {g j : W}
         _ = (g * v * g⁻¹) * (g * v' * g⁻¹)⁻¹ := by rw [this]
     have heK' : v⁻¹ * v' ∈ K' := by
       rw [h4]
-      exact mul_mem (conj_mem_map_conj hv) (inv_mem (conj_mem_map_conj hv'K))
-    exact commute_of_ne hK hK'c hKK' hx heK'
-  exact commute_of_central_comm (commutator_eq_self_of_quasisimple hK.1) hjK he
+      exact mul_mem (conj_mem_map hv) (inv_mem (conj_mem_map hv'K))
+    exact RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK hK'c hKK' hx heK'
+  exact commute_of_central_comm (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hK.1) hjK he
 
 theorem diag_isComponent {K : Subgroup W} (hK : IsComponent K) {g : W} (hg2 : g * g = 1)
     (hne : K.map (MulAut.conj g).toMonoidHom ≠ K) :
@@ -111,7 +102,7 @@ theorem diag_isComponent {K : Subgroup W} (hK : IsComponent K) {g : W} (hg2 : g 
   have hK'c : IsComponent K' := isComponent_map_mulEquiv (MulAut.conj g) hK
   have hne' : K ≠ K' := fun h => hne h.symm
   have hcK : ∀ v ∈ K, ∀ w ∈ K, Commute w (g * v * g⁻¹) := fun v hv w hw =>
-    commute_of_ne hK hK'c hne' hw (conj_mem_map_conj hv)
+    RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK hK'c hne' hw (conj_mem_map hv)
   let δ : ↥K →* W :=
     { toFun := fun v => (v : W) * (g * v * g⁻¹)
       map_one' := by simp
@@ -136,7 +127,7 @@ theorem diag_isComponent {K : Subgroup W} (hK : IsComponent K) {g : W} (hg2 : g 
         rw [hδ] at h1
         have e : v = (g * v * g⁻¹)⁻¹ := eq_inv_of_mul_eq_one_left h1
         rw [e]
-        exact inv_mem (conj_mem_map_conj hv)
+        exact inv_mem (conj_mem_map hv)
       obtain ⟨a, b, hab⟩ := hK.1.2.2
       induction a using QuotientGroup.induction_on with
       | H a =>
@@ -145,7 +136,7 @@ theorem diag_isComponent {K : Subgroup W} (hK : IsComponent K) {g : W} (hg2 : g 
       apply hab
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       congr 1
-      exact Subtype.ext (commute_of_ne hK hK'c hne' a.2 (hKK' b b.2)).eq
+      exact Subtype.ext (RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK hK'c hne' a.2 (hKK' b b.2)).eq
     have := isQuasisimple_map htop δ hker
     rwa [← MonoidHom.range_eq_map] at this
   have hδC : δ.range ≤ C := by
@@ -164,11 +155,11 @@ theorem diag_isComponent {K : Subgroup W} (hK : IsComponent K) {g : W} (hg2 : g 
       _ = g * ((v : W) * (g * v * g⁻¹)) := by group
   have hδE : δ.range ≤ layer W := by
     rintro _ ⟨v, rfl⟩
-    exact mul_mem (hKE v.2) (hK'E (conj_mem_map_conj v.2))
+    exact mul_mem (hKE v.2) (hK'E (conj_mem_map v.2))
   have : (layer W).Characteristic := layer_characteristic
   have : (layer W).Normal := inferInstance
   have hDn : layer W ⊓ C ≤ normalizer (δ.range : Set W) := by
-    refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
     obtain ⟨hcE, hcC⟩ := mem_inf.mp hc
     have hcg : c * g = g * c := mem_centralizer_singleton_iff.mp hcC
     obtain ⟨v, rfl⟩ := hx
@@ -181,7 +172,7 @@ theorem diag_isComponent {K : Subgroup W} (hK : IsComponent K) {g : W} (hg2 : g 
       _ = c * v * c⁻¹ * (c * g) * v * (c * g)⁻¹ := by rw [e]
       _ = c * ((v : W) * (g * v * g⁻¹)) * c⁻¹ := by group
   have hCn : C ≤ normalizer ((layer W ⊓ C : Subgroup W) : Set W) := by
-    refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
     obtain ⟨hxE, hxC⟩ := mem_inf.mp hx
     exact mem_inf.mpr ⟨Normal.conj_mem x hxE c,
       mul_mem (mul_mem hc hxC) (inv_mem hc)⟩
@@ -190,24 +181,11 @@ theorem diag_isComponent {K : Subgroup W} (hK : IsComponent K) {g : W} (hg2 : g 
     δ.rangeRestrict_surjective, fun v => rfl⟩
 
 omit [Finite W] in
-theorem not_commutative_of_quasisimple {K : Subgroup W} (hq : IsQuasisimple ↥K)
-    (hcomm : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a) : False := by
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  induction a using QuotientGroup.induction_on with
-  | H a =>
-  induction b using QuotientGroup.induction_on with
-  | H b =>
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext (hcomm a a.2 b b.2)
-
-omit [Finite W] in
 theorem map_conj_mul_eq_of_eq {K : Subgroup W} {g j : W} (hg2 : g * g = 1) (hjg : Commute j g)
     (h : K.map (MulAut.conj j).toMonoidHom = K.map (MulAut.conj g).toMonoidHom) :
     K.map (MulAut.conj (j * g)).toMonoidHom = K := by
   ext x
-  rw [mem_map_conj_iff]
+  rw [mem_map_conj_iff']
   have e1 : (j * g)⁻¹ * x * (j * g) = j⁻¹ * (g⁻¹ * x * g) * j := by
     have e : g * j = j * g := hjg.eq.symm
     calc (j * g)⁻¹ * x * (j * g) = g⁻¹ * j⁻¹ * x * (j * g) := by group
@@ -223,7 +201,7 @@ theorem map_conj_mul_eq_of_eq {K : Subgroup W} {g j : W} (hg2 : g * g = 1) (hjg 
   have hy : ∀ y : W, j⁻¹ * y * j ∈ K ↔ g⁻¹ * y * g ∈ K := fun y => by
     have h' : y ∈ K.map (MulAut.conj j).toMonoidHom ↔ y ∈ K.map (MulAut.conj g).toMonoidHom := by
       rw [h]
-    rwa [mem_map_conj_iff, mem_map_conj_iff] at h'
+    rwa [mem_map_conj_iff', mem_map_conj_iff'] at h'
   rw [hy (g⁻¹ * x * g)]
   have hginv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg2
   rw [hginv]

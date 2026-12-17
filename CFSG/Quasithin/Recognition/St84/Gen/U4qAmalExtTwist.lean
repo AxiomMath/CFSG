@@ -116,7 +116,7 @@ theorem U4qExtLocalReduction.exists_twist_of_iso (R : U4qExtLocalReduction L1 L2
   ·
     have hσ : fieldAut hU ρ = u4FieldInvol hU := fieldAut_eq_u4FieldInvol hU hρσ
     refine ⟨b₀, ?_, fun x y hxy => ?_, fun x y hxy => ?_⟩
-    · rw [← parP_inf_parP2_eq_u4 hU]
+    · rw [← H13.Sec53F.Unit.parP_inf_parP2 hU]
       exact hb₀
     · obtain rfl : y = c₁ x := Subtype.ext hxy
       show ((φ₁ (c₁ x) : ↥(parP hU)) : hypSU hU 2 0) =

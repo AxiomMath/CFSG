@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.U4F.Cases
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

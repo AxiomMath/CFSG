@@ -43,7 +43,7 @@ theorem actG_eq_of_comm {x y : NG} (hy : y.right = 1) (hxy : x * y = y * x) :
 
 theorem card_range_inl : Nat.card (SemidirectProduct.inl : _ →* NG).range = 3 ^ 4 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective SemidirectProduct.inl_injective).toEquiv,
-    RankThree.CentralCover.card_multiplicative_fin_zmod]
+    SectionRank.OddCover.card_multiplicative_zmod]
 
 theorem g9_pow_three : ∀ g : G9, g ^ 3 = 1 := by
   decide
@@ -168,7 +168,7 @@ theorem exists_conj_eq_range_torusE6Two (h2 : (2 : K) = 0) (hK : Nat.card K = 2)
       (P : Subgroup (adjointGroup .E6 K))) fun _ _ h => Sylow.ext h
   let P : Sylow 3 (adjointGroup .E6 K) :=
     Sylow.ofCard (psiHom K h2).range (by rw [card_range_psiHom h2, hfac])
-  obtain ⟨Q, hAQ⟩ := (TableB.isPGroup_of_isElemAbelian hA).exists_le_sylow
+  obtain ⟨Q, hAQ⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA).exists_le_sylow
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (adjointGroup .E6 K) Q P
   refine ⟨c, eq_range_torusE6Two_of_le h2 ?_ ?_ ?_⟩
   · rintro _ ⟨x, hx, rfl⟩

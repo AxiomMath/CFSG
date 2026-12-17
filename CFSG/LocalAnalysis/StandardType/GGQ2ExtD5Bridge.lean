@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtCoverFrame
-public import Certificates.Certificate10010
 public import Certificates.Certificate10011
 import CFSG.LocalAnalysis.StandardType.GGD5LabelJ
 

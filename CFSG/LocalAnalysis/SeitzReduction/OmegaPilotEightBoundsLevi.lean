@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsLagrangian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,7 +30,7 @@ theorem apply_eq_of_le_sup_span (hQ : (polarBilin Q).Nondegenerate) {t : V ≃�
     obtain ⟨c', rfl⟩ := Submodule.mem_span_singleton.mp hz
     change polarBilin Q (t v - v) x = 0
     rw [polarBilin_apply_apply, ← hyz, polar_add_left, polar_smul_left,
-      polar_eq_zero_of_totallySingular hTsing hy hx, polar_comm, hTa x hx, smul_zero, add_zero]
+      polar_eq_zero_of_singular hTsing hy hx, polar_comm, hTa x hx, smul_zero, add_zero]
   exact CFSG.RankThree.OrthogonalInvolutions.mem_fixSpace.mp hmem
 
 end Fix
@@ -131,7 +133,7 @@ theorem exists_twoSubgroup_of_levi_one (hQ : (polarBilin Q).Nondegenerate)
     rw [hO, LinearMap.BilinForm.mem_orthogonal_iff]
     rfl
   have hTO : T ≤ O := fun x hx => hmemO.mpr fun w hw =>
-    polar_eq_zero_of_totallySingular hTsing hw hx
+    polar_eq_zero_of_singular hTsing hw hx
   have h12 : K ∙ e ≤ T := (Submodule.span_singleton_le_iff_mem e T).mpr heT
   have h34 : O ≤ O ⊔ K ∙ v := le_sup_left
   set R := flagGroup (K ∙ e) T O (O ⊔ K ∙ v) h12 hTO h34 ⊓
@@ -161,7 +163,7 @@ theorem exists_twoSubgroup_of_levi_one (hQ : (polarBilin Q).Nondegenerate)
   have hψe' : ∀ b, matrixLinearIso (ψ b) e' = e' → b = 1 := by
     intro b hb
     rw [hψ, eichler_apply_of_polar_left hQe (hpe _)
-      (polar_eq_zero_of_totallySingular hTsing he'T heT)] at hb
+      (polar_eq_zero_of_singular hTsing he'T heT)] at hb
     have h0 : polar Q e' (Multiplicative.toAdd b • v) • e = 0 := by
       have := congrArg (fun y => e' - y) hb
       simpa using this
@@ -187,7 +189,7 @@ theorem exists_twoSubgroup_of_levi_one (hQ : (polarBilin Q).Nondegenerate)
   have hHcard : Nat.card ψ.range = Nat.card K := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hψinj).toEquiv]
     exact Nat.card_congr Multiplicative.toAdd
-  have hcount := card_mul_card_le_card_of_inf_eq_bot hR₀R hHR hR₀H
+  have hcount := card_mul_card_le_of_inf_eq_bot hR₀R hHR hR₀H
   refine ⟨R, hR2, inf_le_right, ?_⟩
   calc Nat.card K ^ (m * c + m * (m - 1) / 2 + 1) =
         Nat.card K ^ (m * c + m * (m - 1) / 2) * Nat.card K := pow_succ _ _

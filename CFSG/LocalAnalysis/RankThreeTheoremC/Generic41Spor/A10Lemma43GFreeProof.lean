@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43GFree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43GConcB
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43GConcC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -32,11 +34,6 @@ theorem a10t1_comap_equiv {K L : Type} [Group K] [Group L] (ψ : K ≃* L) (H : 
      left_inv := fun x => by ext; simp
      right_inv := fun y => by ext; simp
      map_mul' := fun x y => Subtype.ext (map_mul ψ x.1 y.1) }⟩
-
-theorem a10t1_card_comap {K L : Type} [Group K] [Group L] (ψ : K ≃* L) (H : Subgroup L) :
-    Nat.card ↥(H.comap ψ.toMonoidHom) = Nat.card ↥H := by
-  obtain ⟨e⟩ := a10t1_comap_equiv ψ H
-  exact Nat.card_congr e.toEquiv
 
 theorem a10t1_gamma_map {K L : Type} [Group K] [Group L] (ψ : K ≃* L) (S : Subgroup L) :
     (A10Gamma K (S.comap ψ.toMonoidHom)).map ψ.toMonoidHom = A10Gamma L S := by
@@ -92,14 +89,14 @@ theorem a10_gammaStructAt_of_equiv {K L : Type} [Group K] [Finite K] [Group L] [
     have := h.five (ψ g) hg' ⟨k, by rw [← map_pow, hk, map_one]⟩
     rw [hsup]
     exact this
-  · rw [← Subgroup.comap_inf, a10t1_card_comap]; exact h.S_card₁
-  · rw [← Subgroup.comap_inf, a10t1_card_comap]; exact h.S_card₂
+  · rw [← Subgroup.comap_inf, card_comap_equiv]; exact h.S_card₁
+  · rw [← Subgroup.comap_inf, card_comap_equiv]; exact h.S_card₂
   · rw [← Subgroup.comap_inf, ← Subgroup.comap_inf, Subgroup.comap_sup_eq _ _ _ ψ.surjective, h.S_sup]
   · intro s hs hs1 hΛ
-    rw [a10c_card_centralizer_equiv ψ s]
+    rw [card_centralizer_mulEquiv_ex ψ s]
     exact h.cent₃₀₀ (ψ s) hs (hne1 s hs1) hΛ
   · intro s hs hs1 hs2
-    rw [a10c_card_centralizer_equiv ψ s]
+    rw [card_centralizer_mulEquiv_ex ψ s]
     exact h.cent₂₅ (ψ s) hs hs1 hs2
   · obtain ⟨n', hn', hswap⟩ := h.swap
     refine ⟨ψ.symm n', ?_, ?_⟩
@@ -142,7 +139,7 @@ theorem a10_irred : ∀ (K : Type) [Group K] [Finite K], IsA10Type 5 K → A10Ir
       simp at hA5
     obtain ⟨⟨t, htA⟩, ht1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
     have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
-    have hAeq : A = Subgroup.zpowers t := A10Perm.eq_zpowers_of_card_five hA5 htA ht1'
+    have hAeq : A = Subgroup.zpowers t := eq_zpowers_of_card_five hA5 htA ht1'
     obtain ⟨n, hn, hnt⟩ := a10_movesLines K hK S t (hAS htA) ht1'
     exact hnt (hAeq ▸ hinv n hn t htA)
   · right

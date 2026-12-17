@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.ClassOdd
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.ClassOdd.ThreeD4
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.ClassOdd.G2Class
 public import CFSG.Quasithin.Background.A3Structure36BPrime
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,10 +20,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Seit
 section Cat
 
 set_option linter.unusedSectionVars false
-
-theorem mulAut_congr_self_inputs2311q {G : Type*} [Group G] (ψ β : MulAut G) :
-    (MulAut.congr ψ).toMonoidHom β = ψ * β * ψ⁻¹ :=
-  MulEquiv.ext fun _ => rfl
 
 theorem uniSeitzPlanes_dFour_graphSplit :
     UniSeitzPlanes fun d p E => p = 3 ∧ d.1.characteristic ≠ 2 ∧ ¬ InnerPlane d p E ∧
@@ -80,7 +77,7 @@ theorem uniSeitzPlanes_dFour_graphSplit :
       exact ⟨φ₀, hφ₀, Inputs2311k.mulAut_congr_trans_excD4 e ψ φ₀⟩
     have hγ : d4Graph K 1 ∈ E.map (MulAut.congr (e.trans ψ)).toMonoidHom := by
       have hβ' := hmapψ β hβE
-      rw [mulAut_congr_self_inputs2311q] at hβ'
+      rw [congr_toMonoidHom_apply] at hβ'
       rcases hψ with h | h
       · rwa [h] at hβ'
       · rw [h] at hβ'
@@ -119,7 +116,7 @@ theorem uniSeitzPlanes_dFour_graphSplit :
       obtain ⟨φ₀, hφ₀, rfl⟩ := hφ
       refine ⟨φ₀, hφ₀, ?_⟩
       rw [hf, Inputs2311k.mulAut_congr_trans_excD4, Inputs2311k.mulAut_congr_trans_excD4,
-        mulAut_congr_self_inputs2311q, mulAut_congr_self_inputs2311q]
+        congr_toMonoidHom_apply, congr_toMonoidHom_apply]
       group
     have : CFSG.IsElementaryAbelian 3 ↥E'' :=
       (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).mpr (isElemAbelian_map_congr f hE)
@@ -128,7 +125,7 @@ theorem uniSeitzPlanes_dFour_graphSplit :
       have hβ' : ψ * β * ψ⁻¹ ∈ E.map (MulAut.congr (e.trans ψ)).toMonoidHom := by
         obtain ⟨φ₀, hφ₀, hβφ⟩ := hβE
         refine ⟨φ₀, hφ₀, ?_⟩
-        rw [Inputs2311k.mulAut_congr_trans_excD4, mulAut_congr_self_inputs2311q, hβφ]
+        rw [Inputs2311k.mulAut_congr_trans_excD4, congr_toMonoidHom_apply, hβφ]
       rcases hψ with h | h
       · rwa [h] at hβ'
       · rw [h] at hβ'
@@ -137,7 +134,7 @@ theorem uniSeitzPlanes_dFour_graphSplit :
     have hαE'' : gammaP K (HSL t) ∈ E'' := by
       obtain ⟨φ₀, hφ₀, hφ₀B⟩ := hgB
       refine ⟨φ₀, hφ₀, ?_⟩
-      rw [hf, Inputs2311k.mulAut_congr_trans_excD4, hφ₀B, mulAut_congr_self_inputs2311q, conj_gammaP, hPt]
+      rw [hf, Inputs2311k.mulAut_congr_trans_excD4, hφ₀B, congr_toMonoidHom_apply, conj_gammaP, hPt]
     have hxE'' : MulAut.conj ((sl2At K ⟨2, by decide⟩ P) * ψ x * (sl2At K ⟨2, by decide⟩ P)⁻¹) ∈ E'' := by
       have := hmap _ hιE
       have e1 : (MulAut.conj (sl2At K ⟨2, by decide⟩ P) * ψ) * MulAut.conj x *

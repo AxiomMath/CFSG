@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 import CFSG.LocalAnalysis.GLTheoremB.Lemma23Proof
 import CFSG.LocalAnalysis.GLTheoremB.LayerTools
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -25,7 +25,7 @@ private theorem finrank_img_Vt_eq_two {K : Type} [Field K] [Finite K] {γ : G �
   have hVcardImg : Nat.card ↥Vsub = Nat.card (M₀.img V) :=
     Nat.card_congr (Equiv.subtypeEquivRight fun _e => (hVsub_mem _e).symm)
   have hcard : Nat.card ↥V = Nat.card Z * Nat.card (M₀.img V) :=
-    M₀.card_eq (S := V) (hc.Vt_le_Q t) sec39_Z_le_Vt
+    M₀.card_eq (S := V) (hc.Vt_le_Q t) aux_Z_le_Vt
   have hVcard : Nat.card ↥Vsub = Nat.card Z ^ 2 := by
     rw [hVcardImg]
     refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Z)) ?_

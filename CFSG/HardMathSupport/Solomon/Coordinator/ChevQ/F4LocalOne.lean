@@ -3,6 +3,11 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.F4InnerEx
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldEvenF4G2
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -23,7 +28,7 @@ theorem oneBalanced_at_of_good {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : 
     (H : Subgroup (MulAut K)) (hH : innerAut K ≤ H) :
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({MulAut.conj s} : Set (MulAut K))) = ⊥ := by
   have hψ : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   set A : Subgroup (MulAut K) := H ⊓ Subgroup.centralizer ({MulAut.conj s} : Set (MulAut K))
     with hA
   set N := GLAPPrimeCoreOf p A with hN
@@ -35,7 +40,7 @@ theorem oneBalanced_at_of_good {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : 
     have hOB : GLAPPrimeCoreOf p B = ⊥ := by
       have hmap := map_glaPPrimeCoreOf_of_injective p (MulAut.conj : K →* MulAut K) hψ
         (Subgroup.centralizer ({s} : Set K))
-      have hc := map_inf_centralizer_of_injective (MulAut.conj : K →* MulAut K) hψ ⊤ s
+      have hc := map_inf_centralizer_singleton (MulAut.conj : K →* MulAut K) hψ ⊤ s
       rw [top_inf_eq] at hc
       have hrange : (⊤ : Subgroup K).map (MulAut.conj : K →* MulAut K) = innerAut K :=
         MonoidHom.range_eq_map _ |>.symm
@@ -91,7 +96,7 @@ theorem oneBalanced_at_of_good {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : 
       simpa [mul_assoc] using this
     rw [← h3]
     group
-  rw [mulAut_mul_conj_mul_inv] at hc2
+  rw [Fischer.mul_conj_mul_inv] at hc2
   exact hσt (hψ hc2)
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley in
@@ -155,7 +160,7 @@ theorem isLocallyBalancedAbs_one_eight (hCore : F4EightOPrimeCore) (hOut : F4Eig
   have hψ : Function.Injective
       (MulAut.conj : ↥(adjointGroup Tag.F4 (GaloisField 2 3)) →*
         MulAut ↥(adjointGroup Tag.F4 (GaloisField 2 3))) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   obtain ⟨-, -, ⟨Θ, -, -, hΘker⟩, -⟩ :=
     even_F4_exact_automorphism_normal_form (f := 3) (by norm_num) (GaloisField 2 3) hKcard
   have hΘ : ∀ α : MulAut ↥(adjointGroup Tag.F4 (GaloisField 2 3)), Θ α = 1 ↔

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarComm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarCover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarSylow
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import Certificates.Kernel.TwoHS.HarSylGlue
 
 public section
 
@@ -53,10 +55,6 @@ theorem CoverModel.card_sq_T0_z2E {E : Type} [Group E] (M : CoverModel E) :
   rw [card_sq_map M.ρ M.ρ_inj, M.map_T0, map_mul]
   exact harT0_sq_z2 (Rep.compT M.rep_tE M.rep_z1E)
 
-theorem harCPairs_letters : ∀ p ∈ harCPairs, (∀ l ∈ p.1, 1 ≤ l ∧ l ≤ 3) ∧
-    ∀ l ∈ p.2, 1 ≤ l ∧ l ≤ 3 := by
-  decide
-
 @[expose] def CoverMaps.cgens {E : Type} [Group E] (M : CoverMaps E) : List E :=
   harCPairs.map fun p => ⁅wordVal M.uE p.1, wordVal M.uE p.2⁆
 
@@ -67,12 +65,12 @@ set_option maxRecDepth 100000 in
 theorem CoverMaps.rho_comm_pair {E : Type} [Group E] (M : CoverMaps E) {p : List ℕ × List ℕ}
     (hp : p ∈ harCPairs) :
     M.ρ ⁅wordVal M.uE p.1, wordVal M.uE p.2⁆ = tp 11200 (tComm 11200 (tU p.1) (tU p.2)) := by
-  have hl := harCPairs_letters p hp
+  have hl := KD.TwoHS.syPairs_letters p hp
   have hperm : permOK 11200 (tComm 11200 (tU p.1) (tU p.2)) = true :=
     harCgens_perm _ (List.mem_map.2 ⟨p, hp, rfl⟩)
   rw [map_commutatorElement]
-  exact (rep_unique (rep_tp hperm)
-    (rep_tComm hn11200 (M.rep_tU p.1 hl.1) (M.rep_tU p.2 hl.2))).symm
+  exact (TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hperm)
+    (rep_tComm sy_hn (M.rep_tU p.1 hl.1) (M.rep_tU p.2 hl.2))).symm
 
 theorem CoverMaps.map_T0' {E : Type} [Group E] (M : CoverMaps E) : M.T0'.map M.ρ = harT0' := by
   unfold CoverMaps.T0' harT0' genOf

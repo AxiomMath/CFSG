@@ -12,6 +12,10 @@ import CFSG.RankThree.PartTwo.Sec17.Item1730Conj
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 public import CFSG.RankThree.PartTwo.Sec13.Ronan138SP
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,7 +53,7 @@ theorem eq_of_isPGroup_le_centralizer (hframe : HeisFrame (E ⊓ F) x y) (_hd1 :
   have hlt := Group.normalizerCondition_of_isNilpotent (G := ↥T) (P.subgroupOf T) hPT'
   obtain ⟨g₀, hg₀N, hg₀P⟩ :
       ∃ g₀ ∈ Subgroup.normalizer ((P.subgroupOf T : Subgroup T) : Set T), g₀ ∉ P.subgroupOf T :=
-    IsConcreteLE.not_le_iff_exists.mp (fun h => lt_irrefl _ (lt_of_lt_of_le hlt h))
+    not_le_iff_exists_mem_notMem.mp (fun h => lt_irrefl _ (lt_of_lt_of_le hlt h))
   set g : G := (g₀ : G) with hgdef
   have hgT : g ∈ T := g₀.2
   have hgP : g ∉ P := fun h' => hg₀P (Subgroup.mem_subgroupOf.mpr h')
@@ -187,7 +191,7 @@ theorem mem_sup_zpowers_of_inner_of_le {K P : Subgroup G} {e : G}
       rw [hw, mul_inv_cancel_left])
     have h1 : Sec4.thetaQuotMulAut K (K.normalizerMonoidHom ⟨w, hwN⟩) = 1 := hker
     rw [e1, map_mul, map_mul, h1, mul_one]
-    exact Sec17.thetaQuotMulAut_normalizerMonoidHom_of_mem ⟨k, hk⟩
+    exact ON134.thetaQuotMulAut_of_mem ⟨k, hk⟩
   set ρ : N →* MulAut (K ⧸ aschbacherSolvableCore 3 K) :=
     (Sec4.thetaQuotMulAut K).comp K.normalizerMonoidHom with hρ
   set X := P ⊔ K with hX
@@ -216,7 +220,7 @@ theorem mem_sup_zpowers_of_inner_of_le {K P : Subgroup G} {e : G}
     Sylow.coe_mapSurjective _ _
   have hconj : Function.Injective
       (MulAut.conj : (K ⧸ aschbacherSolvableCore 3 K) →* MulAut _) :=
-    KFacts.KS14.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   set Sh : Subgroup (K ⧸ aschbacherSolvableCore 3 K) :=
     ((T.subgroupOf N).map ρ).comap MulAut.conj with hShdef
   have hSh3 : IsPGroup 3 Sh :=
@@ -226,7 +230,7 @@ theorem mem_sup_zpowers_of_inner_of_le {K P : Subgroup G} {e : G}
     rintro _ ⟨q, hq, rfl⟩
     refine ⟨⟨q, Subgroup.le_normalizer q.2⟩, ?_, ?_⟩
     · exact ((hSKmem q).mp hq).1
-    · exact Sec17.thetaQuotMulAut_normalizerMonoidHom_of_mem q
+    · exact ON134.thetaQuotMulAut_of_mem q
   have hShQb : Sh = Qb := Qb.maximal_isPGroup.eq_of_ge hSh3 hQbSh
   have hkSh : ((⟨k, hk⟩ : K) : K ⧸ aschbacherSolvableCore 3 K) ∈ Sh :=
     ⟨⟨x, hPN hxP⟩, hPT hxP, hxk⟩
@@ -242,7 +246,7 @@ theorem mem_sup_zpowers_of_inner_of_le {K P : Subgroup G} {e : G}
     rw [he, map_mul, map_inv]
     change (Sec4.thetaQuotMulAut K (K.normalizerMonoidHom ⟨q, hqN⟩))⁻¹ *
       Sec4.thetaQuotMulAut K (K.normalizerMonoidHom ⟨x, hPN hxP⟩) = 1
-    rw [Sec17.thetaQuotMulAut_normalizerMonoidHom_of_mem q, hxk]
+    rw [ON134.thetaQuotMulAut_of_mem q, hxk]
     have : (q : K ⧸ aschbacherSolvableCore 3 K) =
         ((⟨k, hk⟩ : K) : K ⧸ aschbacherSolvableCore 3 K) := hqk
     rw [this, inv_mul_cancel]
@@ -253,8 +257,6 @@ theorem mem_sup_zpowers_of_inner_of_le {K P : Subgroup G} {e : G}
   exact mul_mem (Subgroup.mem_sup_left q.2) (Subgroup.mem_sup_right hre)
 
 end Inner
-
-theorem multiplicative_zmod3_pow_three : ∀ m : Multiplicative (ZMod 3), m ^ 3 = 1 := by decide
 
 section Main
 
@@ -329,7 +331,7 @@ theorem exists_s_of_pgl (h131 : Item131) (hspor : SporadicModels131)
       exact hσ1 (MulEquiv.ext hall)
     rw [← hkσ] at ha
     have ha' : k * (a : G) * k⁻¹ ≠ a := fun h' => ha (Subtype.ext (by
-      rw [Sec4.normalizerMonoidHom_apply_coe]; exact h'))
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]; exact h'))
     refine ⟨k * a * k⁻¹ * (a : G)⁻¹, ?_, ?_, ?_⟩
     · exact mul_mem ((Subgroup.mem_normalizer_iff.mp hkN a).mp a.2) (inv_mem a.2)
     · have haK : (a : G) * k⁻¹ * (a : G)⁻¹ ∈ K :=
@@ -381,7 +383,7 @@ theorem exists_s_of_pgl (h131 : Item131) (hspor : SporadicModels131)
         calc r * a = r * a * r⁻¹ * a⁻¹ * (a * r) := by group
           _ = a * r := by rw [h4, one_mul]
       exact h5.symm
-    have hsup := Sec15.isElemAbelian_sup_zpowers hE3 (pow_three_of_mem_sup hFN hEN' hE3 hF3 hr)
+    have hsup := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE3 (pow_three_of_mem_sup hFN hEN' hE3 hF3 hr)
       hrcomm
     rw [← hEmax _ hsup le_sup_left]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers r)
@@ -477,7 +479,7 @@ theorem exists_s_of_pgl (h131 : Item131) (hspor : SporadicModels131)
     have hσ3 : (⟨_, hσ⟩ : Sec4.autIn K E) ^ 3 = 1 := by
       apply φaut.injective
       rw [map_pow, map_one]
-      exact multiplicative_zmod3_pow_three _
+      exact pow_three_eq_one_of_multiplicative_zmod _
     have hdE : d ∈ E := (Subgroup.mem_inf.mp hdZ).1
     have h1 := congrArg (fun τ : Sec4.autIn K E => (((τ : MulAut E) ⟨d, hdE⟩ : E) : G)) hσ3
     simp only [Subgroup.coe_pow, Subgroup.coe_one, MulAut.one_apply] at h1

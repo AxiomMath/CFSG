@@ -127,7 +127,7 @@ theorem conjAut_liftGL_eq_one_iff (σ : F ≃+* F) (M : GL (Fin 3) (fixF σ)) :
     conjAut 3 F (liftGL σ M) = 1 ↔ M ∈ sc (fixF σ) := by
   constructor
   · intro h
-    obtain ⟨u, hu⟩ := (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff
+    obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le
       (by norm_num) _).1 h
     have hfix : mapσ σ (Matrix.GeneralLinearGroup.scalar (Fin 3) u) =
         Matrix.GeneralLinearGroup.scalar (Fin 3) u := by rw [← hu, mapσ_liftGL]

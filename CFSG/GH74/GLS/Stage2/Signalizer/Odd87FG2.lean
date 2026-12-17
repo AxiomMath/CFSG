@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87InvMax
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Mult
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Open
 public import CFSG.ClassicalInvolution.Generic.SL2Anticommute
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -17,25 +19,7 @@ open CFSG.LieType.Ree (ReeTag)
 
 theorem fg2_iso {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (h : FG2 Y) : FG2 Y' := by
   obtain ⟨p, f, hp, hf, hp2, hm⟩ := h
-  exact ⟨p, f, hp, hf, hp2, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
-
-theorem five_le_pow_of_ne_three_one {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
-    (h3 : ¬ (p = 3 ∧ f = 1)) : 5 ≤ p ^ f := by
-  by_cases hp5 : 5 ≤ p
-  · exact hp5.trans (Nat.le_self_pow (by omega) p)
-  · have hp3 : p = 3 := by
-      have h2 := hp.two_le
-      have h4 : p ≤ 4 := by omega
-      interval_cases p
-      · exact absurd rfl hp2
-      · rfl
-      · exact absurd hp (by norm_num)
-    subst hp3
-    have hf2 : 2 ≤ f := by
-      by_contra hf2
-      exact h3 ⟨rfl, by omega⟩
-    calc 5 ≤ 3 ^ 2 := by norm_num
-      _ ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
+  exact ⟨p, f, hp, hf, hp2, LieModel.of_mulEquiv e hm⟩
 
 section Certs
 

@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SortTreeKey
 public import CFSG.Certificates.Kernel.MonsterB.ArrBfsSound
 public import Certificates.Kernel.MonsterB.Diag3031Data
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -109,9 +110,6 @@ theorem get_extract {a : Array ℕ} {s e m : ℕ} (hm : m < e - s) (he : e ≤ a
     (a.extract s e)[m]! = a[s + m]! := by
   rw [getElem!_pos _ m (by simp; omega), Array.getElem_extract, getElem!_pos a _ (by omega)]
 
-theorem get_append_left {A B : Array ℕ} {i : ℕ} (h : i < A.size) : (A ++ B)[i]! = A[i]! := by
-  rw [getElem!_pos _ i (by simp; omega), Array.getElem_append_left h, getElem!_pos A i h]
-
 theorem get_append_right {A B : Array ℕ} {i : ℕ} (h : A.size ≤ i) (h' : i < A.size + B.size) :
     (A ++ B)[i]! = B[i - A.size]! := by
   rw [getElem!_pos _ i (by simp; omega), Array.getElem_append_right h,
@@ -141,7 +139,7 @@ theorem dAct_get {k : ℕ} (hk : k < 3) {x : Array ℕ} (h : dValid x = true) {i
     amulN ((dGenArr k).extract 22 54) (x.extract 22 54))[i]! = _
   by_cases hi' : i < 22
   · have hx := h1 i hi'
-    rw [get_append_left (by omega), get_amulN (by simp [hs]; omega),
+    rw [CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.fx2_get_append_left (by omega), get_amulN (by simp [hs]; omega),
       get_extract (a := x) (by omega) (by omega), Nat.zero_add,
       get_extract (a := dGenArr k) (by omega) (by omega), Nat.zero_add,
       ite_eq_left_of_eq_true _ _ (eq_true hi'), Nat.add_zero]
@@ -170,10 +168,6 @@ theorem orN_pack (w : ℕ) (f : ℕ → ℕ) (hf : ∀ j, f j < 2 ^ w) : ∀ n,
     rw [Nat.zero_shiftLeft, Nat.or_zero, Nat.or_comm]
     rfl
 
-theorem fget_lt (X i w : ℕ) : fget X i w < 2 ^ w := by
-  rw [fget_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos w)
-
 theorem actC_code {k : ℕ} (hk : k < 3) {x : Array ℕ} (h : dValid x = true) :
     actC k (code x) = code (dAct k x) := by
   obtain ⟨hG, hg, hglt, -, -⟩ := kGen k hk
@@ -183,14 +177,14 @@ theorem actC_code {k : ℕ} (hk : k < 3) {x : Array ℕ} (h : dValid x = true) :
     have hj' : j < 54 := List.mem_range.1 hj
     have hoff : offC j = (if perm j < 22 then 0 else 22) := by
       by_cases hj32 : j < 32
-      · have e : Nat.blt j 32 = true := blt_iff.2 hj32
+      · have e : Nat.blt j 32 = true := CFSG.blt_eq_true.2 hj32
         have : ¬ perm j < 22 := by unfold perm; split <;> omega
         change Bool.rec (motive := fun _ => ℕ) 0 22 (Nat.blt j 32) = _
         rw [e, ite_eq_right_of_eq_false _ _ (eq_false this)]
       · have e : Nat.blt j 32 = false := by
           cases e' : Nat.blt j 32
           · rfl
-          · exact absurd (blt_iff.1 e') hj32
+          · exact absurd (CFSG.blt_eq_true.1 e') hj32
         have : perm j < 22 := by unfold perm; split <;> omega
         change Bool.rec (motive := fun _ => ℕ) 0 22 (Nat.blt j 32) = _
         rw [e, ite_eq_left_of_eq_true _ _ (eq_true this)]
@@ -202,7 +196,7 @@ theorem actC_code {k : ℕ} (hk : k < 3) {x : Array ℕ} (h : dValid x = true) :
     change fget (genC k) (fget (code x) j 5 + offC j) 5 = _
     rw [fget_code h hj', hG, dAct_get hk h (perm_lt hj'), ← hoff]
     exact fget_packA hglt hb
-  exact (orN_pack 5 _ (fun j => fget_lt _ _ _) 54).trans
+  exact (orN_pack 5 _ (fun j => CFSG.KC.Orb14.fget_lt _ _ _) 54).trans
     (congrArg (packL 5) (List.map_congr_left hf))
 
 theorem dValid_of {y : Array ℕ} (hs : y.size = 54) (h1 : PermArrN 22 (y.extract 0 22) = true)
@@ -307,9 +301,5 @@ end CertificateChecks.Batch3031
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.Monster.B.Fischer in
-theorem certificate3031 : (arrCertOK dAct 3 dValid dKey dRoot dCert = true)
-    ∧ (dCert.pts.size = 5760) := CertificateChecks.Batch3031.cert
 
 end Certificates

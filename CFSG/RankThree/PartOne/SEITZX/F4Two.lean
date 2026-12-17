@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.RankThree.PartOne.CTP.SeitzThree
 public import CFSG.RankThree.PartOne.CTP.SeitzTransfer
+import CFSG.Shared.LieType.Ree.EndoRoots
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -227,27 +229,6 @@ section Main
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] in
-theorem xElement_one_mul_self (i : Fin ReeTag.F4.tag.rank) :
-    xElement (τ := ReeTag.F4.tag) (K := K) i 1 * xElement i 1 = 1 := by
-  rw [← xElement_add, CharTwo.add_self_eq_zero, xElement_zero]
-
-omit [Finite K] in
-theorem yElement_one_eq (i : Fin ReeTag.F4.tag.rank) :
-    yElement (τ := ReeTag.F4.tag) (K := K) i 1 =
-      xElement i 1 * weylElement ReeTag.F4.tag K i * xElement i 1 := by
-  have hn : weylElement ReeTag.F4.tag K i =
-      xElement (τ := ReeTag.F4.tag) (K := K) i 1 * yElement i 1 * xElement i 1 := by
-    have h := ReeTag.weylElementOf_eq (t := ReeTag.F4) (K := K) i 1
-    simp only [inv_one, Units.val_one, CharTwo.neg_eq] at h
-    exact h
-  rw [hn]
-  have hx := xElement_one_mul_self (K := K) i
-  calc yElement (τ := ReeTag.F4.tag) (K := K) i 1
-      = (xElement i 1 * xElement i 1) * yElement i 1 * (xElement i 1 * xElement i 1) := by
-        rw [hx]; simp
-    _ = xElement i 1 * (xElement i 1 * yElement i 1 * xElement i 1) * xElement i 1 := by group
-
 omit [Finite K] [CharP K 2] in
 theorem evalG_targetWord_x (i : Fin 4) :
     evalG K (wordOfCodes (targetWord i.val)) = xElement (idx i) 1 := by
@@ -297,14 +278,14 @@ theorem PlaneCert.generation (hK : Nat.card K = 2) (c : PlaneCert) (hc : c.check
       exact hsmem k
   rw [eq_top_iff, ← closure_xElement_yElement (τ := ReeTag.F4.tag) (K := K), Subgroup.closure_le]
   rintro _ ⟨i, c', rfl | rfl⟩
-  · rcases eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hK c' with rfl | rfl
     · rw [xElement_zero]
       exact one_mem _
     · have hi : i.val < 4 := i.2
       have := htarg i.val (by omega)
       rwa [show targetWord i.val = targetWord (⟨i.val, hi⟩ : Fin 4).val from rfl,
         evalG_targetWord_x (K := K) ⟨i.val, hi⟩] at this
-  · rcases eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hK c' with rfl | rfl
     · rw [show yElement (τ := ReeTag.F4.tag) (K := K) i 0 = 1 from
         Subtype.ext (Units.ext (yOp_zero i))]
       exact one_mem _
@@ -312,7 +293,7 @@ theorem PlaneCert.generation (hK : Nat.card K = 2) (c : PlaneCert) (hc : c.check
       have := htarg (i.val + 4) (by omega)
       rw [show targetWord (i.val + 4) = targetWord ((⟨i.val, hi⟩ : Fin 4).val + 4) from rfl,
         evalG_targetWord_y (K := K) ⟨i.val, hi⟩] at this
-      rw [yElement_one_eq]
+      rw [AGLEmbedding.yElement_one_eq]
       exact this
 
 end Main
@@ -363,7 +344,7 @@ theorem extSeitzAtInner_F4_two :
   have hp2N : p ^ 2 ∣ 3311126603366400 := by
     rw [← hG, ← hcard₁]
     exact Subgroup.card_subgroup_dvd_card E₁
-  have hc := (Certificates.certificate14997 : cert5.check = true ∧ cert7.check = true)
+  have hc := (Certificates.f4_two_seitz_check : cert5.check = true ∧ cert7.check = true)
   rcases prime_eq_five_or_seven hp hp5 hp2N with rfl | rfl
   · have : Fact (Nat.Prime cert5.p) := ⟨by show Nat.Prime 5; norm_num⟩
     exact PlaneCert.generation hX cert5 hc.1 (by rw [hG]; decide) hcard₁

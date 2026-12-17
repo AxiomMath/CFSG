@@ -5,6 +5,16 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Center
 import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step410
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,38 +44,16 @@ theorem le_center_of_normal_of_card_eq_two {X : Type*} [Group X] [Finite X] {N :
   rw [mem_center_iff]
   intro x
   have hx : x * n * x⁻¹ ∈ zpowers n := hz ▸ hN.conj_mem n hn x
-  rcases eq_one_or_eq_of_mem_zpowers ho hx with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ho hx with h | h
   · refine absurd ?_ h1
     calc n = x⁻¹ * (x * n * x⁻¹) * x := by group
       _ = 1 := by rw [h]; group
   · calc x * n = x * n * x⁻¹ * x := by group
       _ = n * x := by rw [h]
 
-theorem isSimpleGroup_GL32 : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-  CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
-
-theorem center_GL32 : center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-  rintro _ ⟨r, rfl⟩
-  rw [Subsingleton.elim r 1, map_one]
-  exact Subgroup.one_mem _
-
 theorem center_PGL27 : center (ProjGenLinGroup (Fin 2) (ZMod 7)) = ⊥ := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   exact CFSG.GorensteinWalter.pgl2_center_eq_bot (ZMod 7)
-
-theorem card_eq_card_inf_ker_mul_card_map {H K : Type*} [Group H] [Group K] [Finite H]
-    (φ : H →* K) (W : Subgroup H) :
-    Nat.card W = Nat.card (W ⊓ φ.ker : Subgroup H) * Nat.card (W.map φ) := by
-  let f : W →* K := φ.comp W.subtype
-  have hrange : f.range = W.map φ := by
-    rw [MonoidHom.range_comp, MonoidHom.range_eq_map, ← MonoidHom.range_eq_map, range_subtype]
-  have hker : Nat.card f.ker = Nat.card (W ⊓ φ.ker : Subgroup H) := by
-    have h1 : f.ker = φ.ker.subgroupOf W := (MonoidHom.comap_ker φ W.subtype).symm
-    rw [h1, ← inf_subgroupOf_left]
-    exact Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, hrange, hker, mul_comm]
 
 section Quot
 
@@ -77,7 +65,7 @@ theorem le_of_le_normalizer_of_quot {C Q Y W : Subgroup G} {X : Type} [Group X]
     (ψ : ↥Y →* GL (Fin 3) (ZMod 2)) (hψ : Function.Surjective ψ)
     (hψker : ψ.ker = Q.subgroupOf Y) (hQW : Q ≤ W) (hWC : W ≤ C)
     (hCW : C ≤ normalizer (W : Set G)) (hW : ((W ⊓ Y).subgroupOf Y).map ψ ≠ ⊤) : W ≤ Q := by
-  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := isSimpleGroup_GL32
+  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : Finite X := Finite.of_surjective φ hφ
   have hWY : W ⊓ Y ≤ Q := by
     have hn : ((W ⊓ Y).subgroupOf Y).Normal := by
@@ -111,7 +99,7 @@ theorem le_of_le_normalizer_of_quot {C Q Y W : Subgroup G} {X : Type} [Group X]
     have : k ≤ 2 := by nlinarith
     omega
   have hWn : (W.subgroupOf C).Normal := (normal_subgroupOf_iff_le_normalizer hWC).mpr hCW
-  have hc := card_eq_card_inf_ker_mul_card_map φ (W.subgroupOf C)
+  have hc := card_eq_mul_card_map φ (W.subgroupOf C)
   have hcW : Nat.card (W.subgroupOf C) = Nat.card W :=
     Nat.card_congr (subgroupOfEquivOfLe hWC).toEquiv
   have hcK : Nat.card (W.subgroupOf C ⊓ φ.ker : Subgroup C) = Nat.card Q := by
@@ -126,17 +114,11 @@ theorem le_of_le_normalizer_of_quot {C Q Y W : Subgroup G} {X : Type} [Group X]
   rw [hle, card_bot] at hm
   exact absurd hm (by norm_num)
 
-omit [Finite G] in
-theorem mem_normalizer_sup_of_mem {H K : Subgroup G} {n : G} (hH : n ∈ normalizer (H : Set G))
-    (hK : n ∈ normalizer (K : Set G)) : n ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
 theorem not_isPGroup_GL32 : ¬ IsPGroup 2 (⊤ : Subgroup (GL (Fin 3) (ZMod 2))) := by
   intro h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h
-  rw [card_top, card_GL32] at hk
+  rw [card_top, card_GL_three_two] at hk
   have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 168)
   exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 
@@ -154,11 +136,11 @@ theorem le_of_normal_of_quot {C Q Y S : Subgroup G} {X : Type} [Group X]
     (hT ▸ T.isPGroup.map C.subtype).to_le (sup_le hPS hQS)
   have hle := le_of_le_normalizer_of_quot (W := P.map C.subtype ⊔ Q) hcX φ hφ hφker hYC hY2
     ψ hψ hψker le_sup_right (sup_le (map_subtype_le _) hQC)
-    (fun c hc => mem_normalizer_sup_of_mem (AS76b.le_normalizer_map_subtype_of_normal C P hc)
+    (fun c hc => mem_normalizer_sup_of_mem (uc22s218_le_normalizer_map_subtype C P hc)
       (hCQ hc))
     (fun h => not_isPGroup_GL32 (h ▸ ((hW2.to_le inf_le_left).comap_subtype.map ψ)))
   intro p hp
-  exact hle (mem_sup_left ⟨p, hp, rfl⟩)
+  exact hle (Subgroup.mem_sup_left ⟨p, hp, rfl⟩)
 
 theorem centralizer_le_of_quot {C Q Y V₁ : Subgroup G} {z : G} {X : Type} [Group X]
     (hcX : center X = ⊥) (φ : ↥C →* X) (hφ : Function.Surjective φ)
@@ -185,7 +167,7 @@ theorem centralizer_le_of_quot {C Q Y V₁ : Subgroup G} {z : G} {X : Type} [Gro
     have := mem_centralizer_iff.mp hd ⟨q, hQC hq⟩ (show (⟨q, hQC hq⟩ : C) ∈ Q.subgroupOf C from hq)
     exact (congrArg Subtype.val this).symm
   have hCD : C ≤ normalizer ((D.map C.subtype : Subgroup G) : Set G) :=
-    AS76b.le_normalizer_map_subtype_of_normal C D
+    uc22s218_le_normalizer_map_subtype C D
   have hW : (((D.map C.subtype ⊔ Q) ⊓ Y).subgroupOf Y).map ψ ≠ ⊤ := by
     intro htop
     have hYW : Y ≤ D.map C.subtype ⊔ Q := by
@@ -197,7 +179,7 @@ theorem centralizer_le_of_quot {C Q Y V₁ : Subgroup G} {z : G} {X : Type} [Gro
       rw [hψker, mem_subgroupOf] at hk
       have hy' : y = (w : G) * ((w⁻¹ * ⟨y, hy⟩ : Y) : G) := by simp
       rw [hy']
-      exact mul_mem (mem_subgroupOf.mp hw).1 (mem_sup_right hk)
+      exact mul_mem (mem_subgroupOf.mp hw).1 (Subgroup.mem_sup_right hk)
     have hact : ∀ y ∈ Y, ∀ v ∈ Q, ∃ c ∈ zpowers z, y * v * y⁻¹ = c * v := by
       intro y hy v hv
       have hy' : y ∈ ((D.map C.subtype : Subgroup G) : Set G) * (Q : Set G) := by
@@ -220,7 +202,7 @@ theorem centralizer_le_of_quot {C Q Y V₁ : Subgroup G} {z : G} {X : Type} [Gro
     have hW₀le : zpowers z ⊔ zpowers v ≤ V₁ := sup_le hzV (zpowers_le.mpr hvV)
     have hYW₀ : Y ≤ normalizer ((zpowers z ⊔ zpowers v : Subgroup G) : Set G) := by
       intro y hy
-      refine AS76b.mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
       refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
       · have hyz := mem_centralizer_singleton_iff.mp (hYz hy)
@@ -228,13 +210,13 @@ theorem centralizer_le_of_quot {C Q Y V₁ : Subgroup G} {z : G} {X : Type} [Gro
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
           rw [hyz, mul_inv_cancel_right]
         rw [this]
-        exact mem_sup_left (mem_zpowers z)
+        exact Subgroup.mem_sup_left (mem_zpowers z)
       · obtain ⟨c, hc, hcv⟩ := hact y hy v hvQ
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [hcv]
-        exact mul_mem (mem_sup_left hc) (mem_sup_right (mem_zpowers v))
+        exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right (mem_zpowers v))
     rcases hirr _ le_sup_left hW₀le hYW₀ with h | h
-    · exact hvz (h ▸ mem_sup_right (mem_zpowers v))
+    · exact hvz (h ▸ Subgroup.mem_sup_right (mem_zpowers v))
     ·
       have hvn : zpowers v ≤ normalizer ((zpowers z : Subgroup G) : Set G) := by
         rw [zpowers_le]
@@ -258,7 +240,7 @@ theorem centralizer_le_of_quot {C Q Y V₁ : Subgroup G} {z : G} {X : Type} [Gro
     ψ hψ hψker le_sup_right (sup_le (map_subtype_le _) hQC)
     (fun c hc => mem_normalizer_sup_of_mem (hCD hc) (hCQ hc)) hW
   intro d hd
-  exact hle (mem_sup_left ⟨d, hd, rfl⟩)
+  exact hle (Subgroup.mem_sup_left ⟨d, hd, rfl⟩)
 
 end Quot
 

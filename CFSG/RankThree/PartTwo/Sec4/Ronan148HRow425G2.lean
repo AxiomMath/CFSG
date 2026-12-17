@@ -36,7 +36,6 @@ public import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 public import CFSG.RankThree.PartOne.S10.PlaneLocalRankContract
 public import CFSG.RankThree.PartTwo.KFacts.KS21SylowU58
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XStepsS
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
@@ -46,9 +45,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Move
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Transfer
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowA9
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLUsed
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8166
 import CFSG.ClassicalInvolution.Balance.PassTwoFinal
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -72,7 +71,7 @@ theorem map_le_centralizer_isSubnormal [Finite X] (e : X ≃* Y) {z : X} {J : Su
       ((J.map (e : X →* Y)).subgroupOf (Subgroup.centralizer ({e z} : Set Y))).IsSubnormal := by
   set C := Subgroup.centralizer ({z} : Set X)
   have hC : C.map (e : X →* Y) = Subgroup.centralizer ({e z} : Set Y) :=
-    map_centralizer_singleton_equiv e z
+    t1428_map_centralizer e z
   refine ⟨hC ▸ Subgroup.map_mono hJC, ?_⟩
   let eC : C ≃* Subgroup.centralizer ({e z} : Set Y) :=
     (C.equivMapOfInjective _ e.injective).trans (MulEquiv.subgroupCongr hC)
@@ -113,7 +112,7 @@ theorem false_of_threeB [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F)
   have hzS := hJS hzJ
   obtain ⟨e⟩ := nonempty_mulEquiv_g2ShortSL2 (K := F)
   have hZ : Subgroup.center (g2ShortSL2 F) = ⊥ := by
-    rw [← Subgroup.map_center_eq e, CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.map_bot]
+    rw [← Subgroup.map_center_eq e, ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]
   have hzc : (⟨z, hzS⟩ : g2ShortSL2 F) ∈ Subgroup.center (g2ShortSL2 F) := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -290,7 +289,7 @@ theorem isSLThreePiAt_g2 [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 2 
     rw [Ne, map_eq_one_iff _ e.injective]
     exact hz1
   have hz'J : e z ∈ J.map (e : adjointGroup .G2 F →* adjointGroup .G2 F) := ⟨z, hzJ, rfl⟩
-  refine isSLThreePiAt_of_mulEquiv eJ ?_
+  refine Res417.isSLThreePiAt_congr eJ ?_
   rcases hg with hS | hM
   · rw [← hez] at hS
     rcases Nat.even_or_odd n with hev | hodd

@@ -60,7 +60,7 @@ theorem lem81II (hS : Sit H M S) (hII : CaseII H M) (h5 : Claim5b H M) (h6 : Cla
     hF'W hstep hnc hy hyQ h2
   have hE'W : E' ≤ Wb β := hstep.2.2.1.le.trans hF'W
   have hnE' : stab β ≤ Subgroup.normalizer (E' : Set G) :=
-    EvenMod.le_normalizer_of_isNormalIn hstep.2.1
+    S152Fin.le_normalizer_of_isNormalIn hstep.2.1
   have hsE' : IsSec (stab β) (Vn β) E' := EvenMod.isSec_of_le hs (hVE.trans hEE') hE'W hnE'
   have hE'V : ⁅E', oTwoRes (stab β)⁆ ≤ Vn β :=
     comm_oTwoRes_le_trans hsE' hE'L (S35.G7.B.comm_E0_le hS β)
@@ -74,7 +74,7 @@ theorem lem81II (hS : Sit H M S) (hII : CaseII H M) (h5 : Claim5b H M) (h6 : Cla
     obtain ⟨l, hl, hρl, hρne⟩ := Std.dist_eq_two_iff.mp hρ
     have hρW : Vn ρ ≤ Wb β := Std.Vn_le_Wb hρ
     have hnF : stab β ≤ Subgroup.normalizer (F' : Set G) :=
-      EvenMod.le_normalizer_of_isNormalIn hstep.1
+      S152Fin.le_normalizer_of_isNormalIn hstep.1
     refine h5 β l ρ (S35.G7.B.E0 β) F' (Vn ρ) hβ hl (Std.mem_nbrs_symm.mp hρl) hρne hnE hnF
       hVE hstep.2.2.1.le hF'W horth (fun w hw h => S35.G7.B.mem_E0_of_central hS hs hβ hw h)
       le_rfl ?_ ?_

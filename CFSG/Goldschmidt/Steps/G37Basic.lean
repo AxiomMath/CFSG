@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.Bender1970.S3.TransitivityTools
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -60,16 +61,6 @@ theorem le_or_commutator_eq_bot_of_le_normalizer [Finite G] {K W V : Subgroup G}
   · exact Or.inl (h.trans (Subgroup.le_normalizer_iff_commutator_le_right.mp hKV))
   · exact Or.inr h
 
-theorem isComponentOf_of_le {K W V : Subgroup G} (hK : IsComponentOf K W) (hKV : K ≤ V)
-    (hVW : V ≤ W) : IsComponentOf K V := by
-  refine ⟨hKV, ?_, hK.2.2⟩
-  have h1 := hK.2.1.comap (Subgroup.inclusion hVW)
-  have h2 : K.subgroupOf V = (K.subgroupOf W).comap (Subgroup.inclusion hVW) := by
-    ext x
-    rfl
-  rw [h2]
-  exact h1
-
 theorem isComponentOf_trans {K V W : Subgroup G} (hK : IsComponentOf K V) (hVW : V ≤ W)
     (hV : (V.subgroupOf W).IsSubnormal) : IsComponentOf K W :=
   ⟨hK.1.trans hVW, CFSG.Walter.isSubnormal_subgroupOf_trans hK.1 hK.2.1 hV, hK.2.2⟩
@@ -110,24 +101,13 @@ end Components
 
 section Products
 
-theorem mem_sup_of_le_normalizer {W N : Subgroup G} (hWN : W ≤ Subgroup.normalizer (N : Set G))
-    {x : G} (hx : x ∈ W ⊔ N) : ∃ w ∈ W, ∃ n ∈ N, w * n = x := by
-  have hle : W ⊔ N ≤ Subgroup.normalizer (N : Set G) := sup_le hWN Subgroup.le_normalizer
-  have hNn : (N.subgroupOf (W ⊔ N)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr hle
-  have hx' : (⟨x, hx⟩ : ↥(W ⊔ N)) ∈ W.subgroupOf (W ⊔ N) ⊔ N.subgroupOf (W ⊔ N) := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-    exact Subgroup.mem_top _
-  obtain ⟨w, hw, n, hn, hwn⟩ := Subgroup.mem_sup_of_normal_right.mp hx'
-  exact ⟨w, hw, n, hn, congrArg Subtype.val hwn⟩
-
 theorem map_subgroupOf_sup_eq_top {W N : Subgroup G} (hWN : W ≤ Subgroup.normalizer (N : Set G))
     [(N.subgroupOf (W ⊔ N)).Normal] :
     (W.subgroupOf (W ⊔ N)).map (QuotientGroup.mk' (N.subgroupOf (W ⊔ N))) = ⊤ := by
   rw [eq_top_iff]
   rintro y -
   obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective _ y
-  obtain ⟨w, hw, n, hn, hwn⟩ := mem_sup_of_le_normalizer hWN u.2
+  obtain ⟨w, hw, n, hn, hwn⟩ := gmh_exists_mul_of_mem_sup hWN u.2
   refine ⟨⟨w, le_sup_left (a := W) hw⟩, hw, ?_⟩
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
   have : (((⟨w, le_sup_left (a := W) hw⟩ : ↥(W ⊔ N))⁻¹ * u : ↥(W ⊔ N)) : G) = n := by
@@ -136,11 +116,6 @@ theorem map_subgroupOf_sup_eq_top {W N : Subgroup G} (hWN : W ≤ Subgroup.norma
     group
   rw [this]
   exact hn
-
-theorem normal_subgroupOf_sup {W N : Subgroup G} (hWN : W ≤ Subgroup.normalizer (N : Set G)) :
-    (N.subgroupOf (W ⊔ N)).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr
-    (sup_le hWN Subgroup.le_normalizer)
 
 theorem le_of_map_eq_bot {K W N : Subgroup G} (hKWN : K ≤ W ⊔ N)
     [(N.subgroupOf (W ⊔ N)).Normal]
@@ -206,18 +181,6 @@ end Products
 section OddCore
 
 variable [Finite G]
-
-theorem le_pPrimeCore_of_isSubnormal_of_odd {S : Subgroup G} (hS : S.IsSubnormal)
-    (hodd : Odd (Nat.card S)) : S ≤ CFSG.pPrimeCore 2 G := by
-  have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal hS
-  have htop : CFSG.pPrimeCore 2 S = ⊤ := by
-    apply le_antisymm le_top
-    apply le_sSup
-    exact ⟨Subgroup.normal_top, by
-      rw [Subgroup.card_top]
-      exact Nat.coprime_two_left.mpr hodd⟩
-  rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
-  exact h1
 
 theorem pResidualOf_eq_self_of_sup {X E Y : Subgroup G} (hX : X = E ⊔ Y)
     (hE : Group.IsPerfect E) (hY : Odd (Nat.card Y)) : pResidualOf X 2 = X := by

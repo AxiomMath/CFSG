@@ -59,3 +59,27 @@ theorem SeitzOuterLowClassical.narrow (h : SeitzOuterLowClassical) : SeitzOuterL
   SeitzPlanes.mono (fun _ _ _ hE => ⟨hE.1, hE.2.1.1, hE.2.2⟩) h
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross
+open CFSG.Open
+open CFSG.LieType.SeitzGeneration
+open scoped Matrix commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem tw_pRank_top_le_one_of_rankLE1 {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
+    (h : RankLE1 p G) : CFSG.Open.pRank p (⊤ : Subgroup G) ≤ 1 := by
+  unfold CFSG.Open.pRank
+  apply csSup_le
+  · refine ⟨0, ⊥, bot_le, ⟨⟨⟨fun a b => Subsingleton.elim (a * b) (b * a)⟩⟩, fun x hx => ?_⟩,
+      by simp⟩
+    rw [Subgroup.mem_bot.1 hx, one_pow]
+  · rintro i ⟨E, -, hE, hcard⟩
+    have h1 : p ^ i ≤ p ^ 1 := by
+      have := h E hE
+      rw [hcard] at this
+      simpa using this
+    exact (Nat.pow_le_pow_iff_right hp.one_lt).1 h1
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross

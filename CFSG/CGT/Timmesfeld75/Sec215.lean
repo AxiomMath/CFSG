@@ -3,6 +3,10 @@ module
 public import CFSG.CGT.Timmesfeld75.Reduction
 public import CFSG.CGT.Timmesfeld75.Sec215Local
 public import CFSG.Timmesfeld.Bridge.Asc72Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -155,7 +159,7 @@ private theorem false_of_simple_index_two_extension (hBS : BenderSimpleInput)
   have hord : ∀ x ∈ {g : G | IsConj d g}, orderOf x = 2 := by
     intro x hx
     obtain ⟨c, hc⟩ := isConj_iff.1 hx
-    have h := orderOf_inv_mul_mul_eq c⁻¹ d
+    have h := orderOf_conj_inv c⁻¹ d
     rw [inv_inv] at h
     rw [← hc, h]
     exact orderOf_eq_prime (by rwa [pow_two]) hd1
@@ -217,7 +221,7 @@ private theorem dihedral_even_class {S : Set G} {x y : G} (hx : x ∈ S) (hy : y
   have hzinv : ((x * y) ^ m)⁻¹ = (x * y) ^ m := inv_eq_of_mul_eq_one_right hzz
   have hxz : x * (x * y) ^ m = (x * y) ^ m * x := by
     have h1 : x * (x * y) ^ m * x⁻¹ = (x * y) ^ m := by
-      rw [← conj_pow, left_invol_inverts hxx hyy, inv_pow, hzinv]
+      rw [← conj_pow, dihedral_conj hxx hyy, inv_pow, hzinv]
     exact mul_inv_eq_iff_eq_mul.1 h1
   have hxw : x * (x * y) = y := by rw [← mul_assoc, hxx, one_mul]
   have hyz : y * (x * y) ^ m = (x * y) ^ m * y := by
@@ -233,7 +237,7 @@ private theorem dihedral_even_class {S : Set G} {x y : G} (hx : x ∈ S) (hy : y
   refine ⟨(x * y) ^ m, hzz, pow_ne_one_of_lt_orderOf hm0.ne' (by omega), hxz, hyz, ?_⟩
   rcases Nat.even_or_odd m with ⟨k, hk⟩ | ⟨k, hk⟩
   · have hx' : x * (x * y) ^ m = ((x * y) ^ k)⁻¹ * x * (x * y) ^ k := by
-      rw [inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hxx hyy) k,
+      rw [inv_pow_mul_mul_pow_of_inverts (dihedral_conj hxx hyy) k,
         show 2 * k = m by omega, hzinv, hxz]
     have hy' : y * (x * y) ^ m = ((x * y) ^ k)⁻¹ * y * (x * y) ^ k := by
       rw [inv_pow_mul_mul_pow_of_inverts (right_invol_inverts hxx hyy) k,
@@ -251,7 +255,7 @@ private theorem dihedral_even_class {S : Set G} {x y : G} (hx : x ∈ S) (hy : y
         _ = (x * y) * ((x * y) ^ m * y) := by rw [hyz]
         _ = (x * y) * (x * y) ^ m * y := (mul_assoc _ _ _).symm
     have hy' : y * (x * y) ^ m = ((x * y) ^ (k + 1))⁻¹ * x * (x * y) ^ (k + 1) := by
-      have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hxx hyy) (k + 1)
+      have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj hxx hyy) (k + 1)
       calc y * (x * y) ^ m = (x * y)⁻¹ * x * (x * y) ^ m := by rw [← invol_eq_inv_mul_mul hyy]
         _ = (x * y)⁻¹ * ((x * y) ^ m * x) := by rw [mul_assoc, hxz]
         _ = (x * y)⁻¹ * (x * y) ^ m * x := (mul_assoc _ _ _).symm
@@ -285,21 +289,11 @@ private theorem nConj_conj_self {N : Subgroup K} [N.Normal] {d x : K} (hdd : d *
   calc d * (m⁻¹ * d * m) * d = d * (m⁻¹ * d * m) * d⁻¹ := by rw [hinv]
     _ = (d * m * d⁻¹)⁻¹ * d * (d * m * d⁻¹) := by group
 
-private theorem eq_one_or_eq_of_mem_zpowers {d h : K} (hdd : d * d = 1)
-    (hh : h ∈ Subgroup.zpowers d) : h = 1 ∨ h = d := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-  have hd2 : d ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hdd
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, hd2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, hd2, one_zpow, one_mul]
-
 private theorem nConj_conj_mem_sup {N : Subgroup K} [N.Normal] {d x g : K} (hdd : d * d = 1)
     (hx : x ∈ nConj N d) (hg : g ∈ N ⊔ Subgroup.zpowers d) : g⁻¹ * x * g ∈ nConj N d := by
   obtain ⟨n, hn, h, hh, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hg
   have hinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdd
-  rcases eq_one_or_eq_of_mem_zpowers hdd hh with rfl | rfl
+  rcases mem_zpowers_involution hdd hh with rfl | rfl
   · simpa [mul_assoc] using nConj_conj_mem hx hn
   · have := nConj_conj_self hdd (nConj_conj_mem hx hn)
     simpa [mul_assoc, hinv] using this
@@ -358,7 +352,7 @@ private theorem commute_mem_conjSubgroup (hT : IsWC T) {d : K} (hdT : d ∈ T) (
 private theorem orderOf_mul_nConj (hT : IsWC T) {d : K} (hdT : d ∈ T) (hdN : d ∉ N) {x y : K}
     (hx : x ∈ nConj N d) (hy : y ∈ nConj N d) :
     orderOf (x * y) ∣ 2 ∨ Odd (orderOf (x * y)) := by
-  have hdd : d * d = 1 := elemAbelian_mul_self hT.1 hdT
+  have hdd : d * d = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 hdT
   have hxx : x * x = 1 := nConj_mul_self hdd hx
   have hyy : y * y = 1 := nConj_mul_self hdd hy
   by_cases hcomm : x * y = y * x
@@ -416,7 +410,7 @@ private theorem false_of_mem_not_mem_normal (hBS : BenderSimpleInput) (hTO : The
     (hN : IsSimpleGroup N) (hns : ¬ Group.IsSolvable N)
     (hC : Subgroup.centralizer (N : Set K) = ⊥) {d : K} (hdT : d ∈ T) (hdN : d ∉ N) :
     False := by
-  have hdd : d * d = 1 := elemAbelian_mul_self hT.1 hdT
+  have hdd : d * d = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 hdT
   set G₀ : Subgroup K := N ⊔ Subgroup.zpowers d
   have hNG : N ≤ G₀ := le_sup_left
   have hdG : d ∈ G₀ := Subgroup.mem_sup_right (Subgroup.mem_zpowers d)
@@ -446,7 +440,7 @@ private theorem false_of_mem_not_mem_normal (hBS : BenderSimpleInput) (hTO : The
   have hG' : ∀ g : G₀, g ∈ N.subgroupOf G₀ ∨ g * ⟨d, hdG⟩ ∈ N.subgroupOf G₀ := by
     intro g
     obtain ⟨n, hn, h, hh, hg⟩ := Subgroup.mem_sup_of_normal_left.1 g.2
-    rcases eq_one_or_eq_of_mem_zpowers hdd hh with rfl | rfl
+    rcases mem_zpowers_involution hdd hh with rfl | rfl
     · left
       rw [Subgroup.mem_subgroupOf]
       simpa [← hg] using hn

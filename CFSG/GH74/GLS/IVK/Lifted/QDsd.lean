@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted.DSDGroup
 public import CFSG.GH74.GLS.IVK.Lifted.OddFrattini
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Lem510
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -111,7 +112,7 @@ theorem q_dsd : Q_DSD := by
     have hw2 : ((w : ↥(Qof S K)) : G) * ((w : ↥(Qof S K)) : G) = 1 := by
       have := congrArg Subtype.val (hE w hw)
       simpa using this
-    exact hvw (Subtype.ext (B.cyclic_invol_unique hcyc (v : ↥(Qof S K)).2 (w : ↥(Qof S K)).2 hv2 hw2
+    exact hvw (Subtype.ext (cyc_inv_unique hcyc (v : ↥(Qof S K)).2 (w : ↥(Qof S K)).2 hv2 hw2
       (fun h1 => hv1 (Subtype.ext h1)) (fun h1 => hw1 (Subtype.ext h1))))
   have hmax : IsNonabelianMaximalClassTwoGroup ↥(Q' : Subgroup ↥(rigidSectionCentralizer z)) := by
     rcases hf with hcyc | hmax

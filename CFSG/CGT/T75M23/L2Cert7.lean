@@ -59,8 +59,8 @@ theorem l2Statement7_of_certificate :
       simp only [thetaRels7, List.mem_cons, List.mem_ofFn] at hr
       rcases hr with rfl | ⟨i, rfl⟩
       · rw [show ([(6, true), (6, true)] : M23Word) = [(6, true)] ++ [(6, true)] from rfl,
-          evalWord7_append7, evalWord7_single7, hg6, hgg]
-      · simp only [evalWord7_append7, evalWord7_single7, hg6, evalWord7_genTuple7_liftWord,
+          evalWord7_append7, T75JM.evalWord7_single_true, hg6, hgg]
+      · simp only [evalWord7_append7, T75JM.evalWord7_single_true, hg6, evalWord7_genTuple7_liftWord,
           n7_invWord, OntoEmb.toEquiv_apply_coe, map_inv]
         have h1 : g * E'.Φ (n7 (dGen7 i)) * g = E'.Φ (n7 (dTheta7 i)) := by
           have := hrel i

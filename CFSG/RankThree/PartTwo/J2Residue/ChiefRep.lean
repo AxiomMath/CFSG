@@ -34,7 +34,7 @@ theorem exists_chiefRep_of_isChiefFactorUnder [Finite G] {r : ℕ} [Fact r.Prime
   have hFin : Finite V := inferInstance
   have hModFin : Module.Finite (ZMod r) V := Module.Finite.of_finite
   have hnt : Nontrivial V := by
-    obtain ⟨m, hmF₁, hmF₂⟩ := IsConcreteLE.exists_of_lt h.1
+    obtain ⟨m, hmF₁, hmF₂⟩ := exists_mem_notMem_of_lt h.1
     refine ⟨0, Additive.ofMul ((⟨m, hmF₁⟩ : F₁) : F₁ ⧸ F₂.subgroupOf F₁), ?_⟩
     intro hzero
     have hzero' : Additive.ofMul ((⟨m, hmF₁⟩ : F₁) : F₁ ⧸ F₂.subgroupOf F₁) = 0 :=

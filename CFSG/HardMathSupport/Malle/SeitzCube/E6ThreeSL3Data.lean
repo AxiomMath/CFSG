@@ -17,12 +17,6 @@ open CFSG.RankThree.E6 (chain13 chain56 e6Index chainRoot e6RootVec)
 @[expose] def e6A2Word : List (Fin Tag.E6.rank) :=
   ([3, 2, 1, 3, 4, 5, 3, 2, 1, 3, 4, 3, 2, 1, 3, 0, 2] : List (Fin 6))
 
-theorem wordProd_smul_E6 (l : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    (coxeterSystem .E6).wordProd l • v = l.foldr (reflect .E6) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 @[expose] def e6A2Simple₀ (i : Fin 3) : Fin Tag.E6.rank → ℤ :=
   match i with
   | 0 => Pi.single (e6Index 0) 1

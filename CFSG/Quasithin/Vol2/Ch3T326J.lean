@@ -49,7 +49,7 @@ theorem case_d37 (h316 : Theorem316Statement) (hA37 : Vol2Native.A37ForSQTKCat)
   have hVT : V₀.subgroupOf VM = orbSup (autOn T VM) (V₀.subgroupOf VM) :=
     (congrArg (fun X => X.subgroupOf VM) hV₀).trans c.orbSup_eq.symm
   have htS : conjAct VM ⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩ ∈ autOn T VM :=
-    Setup.mem_autOn_iff.2 ⟨⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩, T.inv_mem hs, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩, T.inv_mem hs, rfl⟩
   rcases hD37 ↥VM _ _ _ _ _ (c.d3Std h316) hVT _ htS (c.not_mem_normalizer hA37 hs hsn)
       (c.autOn_L₀_eq hA37 hA38 hs hsn) with ⟨n, hpsl, F, hF, hFin, hcard, hR⟩ | ⟨hpsl, hR⟩
   · exact Or.inl ⟨n, F, hF, hFin, hcard, lieModel_of_isPSL (isPSL_of_autSub_top hI hpsl), hV₀,

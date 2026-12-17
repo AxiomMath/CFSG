@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.L32AC46e
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aAmVSliceA5
 public import CFSG.Quasithin.H13.L32AC46a
 public import CFSG.Quasithin.H13.L32ACSk6
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -29,7 +31,7 @@ theorem lemma14_7_46_amalgam_of_A5 (hA5 : CFSG.Quasithin.F112R.F112SliceA5) (h4 
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := h32 G T L V H S K hK
   have hKn := le_normalizer_of_setting h37 h38 S hK hTK
   have hHeq' : conjClosure K T ⊔ (l1 T L V ⊔ T) = H := by
-    rw [conjClosure_T_eq_self hTK]
+    rw [L1295B.conjClosure_eq hTK]
     exact hHeq.symm
   rw [hHeq'] at hF918
   have hF := hF918.toHypF98
@@ -39,15 +41,15 @@ theorem lemma14_7_46_amalgam_of_A5 (hA5 : CFSG.Quasithin.F112R.F112SliceA5) (h4 
   have hTN : T ≤ Subgroup.normalizer (V₂ : Set G) := hV2.2.2.1
   have hTI₂ : T ≤ Subgroup.normalizer (I₂ : Set G) := hTN.trans hNI₂
   have e3' : oTwoQuot ↥I₂ ≃* Equiv.Perm (Fin 3) :=
-    (QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥I₂)).symm.trans e3
+    (QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥I₂)).symm.trans e3
   have hSI₂ : IsSylowTwoOf (T ⊓ I₂) I₂ :=
-    A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo hT hTN) hI₂N hNI₂
+    A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_isSylowTwo hT hTN) hI₂N hNI₂
   have hB₂ : borelOf I₂ T ≤ T := borelOf_le_of_perm3 hSI₂ ⟨e3'⟩
   have hB₁ : borelOf K T ≤ Subgroup.normalizer (V₂ : Set G) :=
     borelOf_le_normalizer_V2 hN1 h29 h1222 h1332 h1334 S hK hq hKn hn hLie hl1K hV2
   obtain ⟨e5⟩ := hA5
   have eK : oTwoQuot ↥K ≃* alternatingGroup (Fin 5) :=
-    (QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥K)).symm.trans
+    (QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K)).symm.trans
       ((cStarEquiv K).symm.trans e5)
   obtain ⟨f5⟩ := He9.nonempty_psl2_gf4_mulEquiv_alternating
   have hUO := fsuU_le_pCoreOf_g1 h1332 h1334 S.hyp
@@ -77,7 +79,7 @@ theorem lemma14_7_46_amalgam_of_A5 (hA5 : CFSG.Quasithin.F112R.F112SliceA5) (h4 
       ⟨le_sup_right.trans le_sup_left, fun h => hV₂1 (le_bot_iff.mp (h ▸ hVO))⟩
   have hyp : Hyp111 K I₂ T :=
     ⟨⟨inferInstance, hT.1, hTK,
-        A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo hT hTH) hKH hKn,
+        A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_isSylowTwo hT hTH) hKH hKn,
         Or.inl ⟨2, by norm_num, ⟨eK.trans f5.symm⟩⟩, hB₂.trans hTK, hch1⟩,
       ⟨inferInstance, hT.1, hTI₂, hSI₂, isRankOneListed_perm_three e3', hB₁.trans hNI₂, hch2⟩,
       by rw [sup_comm K I₂]; exact ho2⟩
@@ -132,8 +134,8 @@ theorem lemma14_7_46_amalgam_of_A5 (hA5 : CFSG.Quasithin.F112R.F112SliceA5) (h4 
     have hV2O : V₂ ≤ pCoreOf 2 (I₂ ⊔ bigB K I₂ T) :=
       le_pCoreOf_of_le_normalizer 2 (hV₂I₂.trans le_sup_left) hPN hV₂2
     have hQT : pCoreOf 2 (I₂ ⊔ bigB K I₂ T) ≤ T :=
-      pCoreOf_two_le_of_isSylowTwoOf
-        (isSylowTwoOf_of_quasithinIsSylowTwo hT (hTB.trans le_sup_right))
+      F53Push.pCoreOf_le_of_sylow
+        (isSylowTwoOf_of_isSylowTwo hT (hTB.trans le_sup_right))
     have hZT : fsuV1 T V ≤ Subgroup.centralizer (T : Set G) := fun z hz =>
       (Subgroup.closure_le (k := {z : G | z ∈ T ⊓ Subgroup.centralizer (T : Set G) ∧ z ^ 2 = 1})
         (K := Subgroup.centralizer (T : Set G))).mpr

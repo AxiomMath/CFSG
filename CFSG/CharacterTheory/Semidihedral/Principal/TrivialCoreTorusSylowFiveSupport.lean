@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionAlternatingFive
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -23,10 +24,6 @@ theorem exists_odd_perm_conj_eq_sq : ∀ c : Equiv.Perm (Fin 5), c ^ 5 = 1 → c
 section OrderFive
 
 variable {G : Type*} [Group G]
-
-theorem pow_val_add {w : G} (hw : w ^ 5 = 1) (a b : ZMod 5) :
-    w ^ (a + b).val = w ^ a.val * w ^ b.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hw, pow_add]
 
 theorem pow_val_natCast {w : G} (hw : w ^ 5 = 1) (m : ℕ) : w ^ (m : ZMod 5).val = w ^ m := by
   rw [ZMod.val_natCast, ← pow_eq_pow_mod _ hw]
@@ -65,22 +62,6 @@ theorem conj_mem_zpowers_of_conj_mem {w g x : G} (hg : g * w * g⁻¹ ∈ Subgro
     rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
   rw [h]
   exact Subgroup.zpow_mem _ hg j
-
-theorem mem_normalizer_of_forall_conj_mem {P : Subgroup G} [Finite P] {g : G}
-    (hg : ∀ x ∈ P, g * x * g⁻¹ ∈ P) : g ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨hg x, fun hx => ?_⟩
-  let f : P → P := fun z => ⟨g * z * g⁻¹, hg z z.2⟩
-  have hf : Function.Injective f := by
-    intro z₁ z₂ h
-    have h' : g * (z₁ : G) * g⁻¹ = g * z₂ * g⁻¹ := congrArg Subtype.val h
-    exact Subtype.ext (by simpa using h')
-  obtain ⟨z, hz⟩ := Finite.surjective_of_injective hf ⟨g * x * g⁻¹, hx⟩
-  have hz' : g * (z : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hz
-  have hzx : (z : G) = x := by simpa using hz'
-  rw [← hzx]
-  exact z.2
 
 end OrderFive
 
@@ -216,7 +197,7 @@ theorem exists_perm_hom_of_torus {G : Type} [Group G] [Finite G] (W : Subgroup G
   obtain ⟨P, ⟨eP⟩⟩ := hdih
   obtain ⟨σH, hsurj, hker, hσK⟩ := CyclicAlternatingFive.exists_perm_hom W' (by norm_num)
     CyclicAlternatingFive.autEquiv CyclicAlternatingFive.autEquiv_apply
-    CyclicAlternatingFive.alternating_eq_one_of_forall_commute (hW'card ▸ hodd) hWK' hindex' ψ
+    alternatingGroup_five_center (hW'card ▸ hodd) hWK' hindex' ψ
     P eP
   refine ⟨σH, hsurj, fun h => hker h, fun h => ?_⟩
   rw [← hσK h, hcent, Subgroup.mem_subgroupOf]
@@ -325,7 +306,7 @@ theorem factorization_five_twentyfive_mul {m : ℕ} (hm : ¬ 5 ∣ m) :
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm (dvd_zero 5)
-  rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hm0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hm, show (25 : ℕ) = 5 ^ 2 by norm_num,
     Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same]
 

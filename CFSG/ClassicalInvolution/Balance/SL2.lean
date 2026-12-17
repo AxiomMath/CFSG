@@ -22,7 +22,7 @@ theorem oddCore_eq_bot_of_isQuasisimple_of_equiv_sl2 (hJ : CFSG.Open.IsQuasisimp
   have hperf : Group.IsPerfect J := ⟨hJ.1⟩
   have hOc : O ≤ Subgroup.center J := oddCore_le_center_of_isQuasisimple hJ
   have hZ : (Subgroup.center (J ⧸ O)).comap (QuotientGroup.mk' O) = Subgroup.center J :=
-    Quasisimple.center_comap_of_central_kernel (QuotientGroup.mk' O)
+    comap_center_eq_center (QuotientGroup.mk' O)
       (QuotientGroup.mk'_surjective O) (by rw [QuotientGroup.ker_mk']; exact hOc)
   let ρ : J →* PSL(2, GaloisField p n) :=
     (QuotientGroup.mk' (Subgroup.center SL(2, GaloisField p n))).comp

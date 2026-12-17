@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Fi23.Tr.Parts
 public import CFSG.Fischer.Uniq.LocalHyperoval
 public import CFSG.Sporadic.Fi23.Tr.Defs
+import Certificates.Kernel.Fi23T.Local
 
 public section
 
@@ -201,10 +202,10 @@ theorem tv_eq_conjPerm (p : D23) :
 theorem lK_get
     {l : ℕ} (hl : l < 9) : lK[l]! = treeActTab orb dT biT cGens[l]! := by
   have hs : l < (cGens.map fun g => treeActTab orb (dTable orb) (genTables orb (-2)) g).size := by
-    rw [Array.size_map, cGens_size]
+    rw [Array.size_map, CertificateChecks.KernelFi23T.cGens_size]
     exact hl
   rw [lK_eq, trLetters, getElem!_pos _ l hs, Array.getElem_map,
-    getElem!_pos cGens l (by rw [cGens_size]; exact hl), dT_eq, biT_eq]
+    getElem!_pos cGens l (by rw [CertificateChecks.KernelFi23T.cGens_size]; exact hl), dT_eq, biT_eq]
 
 theorem rep_lK
     {l : ℕ} (hl : l < 9) : Rep 31671 lK[l]! (conjPt cGens[l]!) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156Trans
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,24 +19,9 @@ section Basic
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem closureIn_eq_self_of_le {L B : Subgroup G} (h : B ≤ Subgroup.normalizer (L : Set G)) :
-    closureIn L B = L := by
-  apply le_antisymm
-  · refine iSup₂_le fun a ha => ?_
-    intro y hy
-    obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 hy
-    exact (Subgroup.mem_normalizer_iff.1 (h ha) z).1 hz
-  · exact le_closureIn_self L B
-
-omit [Finite G] in
-theorem normal_subgroupOf {H L : Subgroup G} (hLH : L ≤ H) (hHN : H ≤ Subgroup.normalizer (L : Set G)) :
-    (L.subgroupOf H).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer hLH).2 hHN
-
-omit [Finite G] in
 theorem mem_normalizer_subgroupOf {H L : Subgroup G} (hLH : L ≤ H) (hHN : H ≤ Subgroup.normalizer (L : Set G))
     (h : ↥H) : h ∈ Subgroup.normalizer ((L.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-  have := normal_subgroupOf hLH hHN
+  have := normal_subgroupOf_of_le hLH hHN
   rw [Subgroup.normalizer_eq_top_iff.2 inferInstance]
   exact Subgroup.mem_top h
 
@@ -68,24 +55,6 @@ theorem le_normalizer_subgroupOf {H B T : Subgroup G} (_hBH : B ≤ H) (_hTH : T
   have hb' := Subgroup.mem_normalizer_iff.1 (h (Subgroup.mem_subgroupOf.1 hb)) (g : G)
   simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
   exact hb'
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf' {p : ℕ} {B : Subgroup G} (H : Subgroup G) (hB : IsElemAbelian p B) :
-    IsElemAbelian p (B.subgroupOf H) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-  · exact isElemAbelian_commute hB (Subgroup.mem_subgroupOf.1 a.2) (Subgroup.mem_subgroupOf.1 b.2)
-  · rw [Subgroup.coe_pow, Subgroup.coe_one]
-    exact hB.2 _ (Subgroup.mem_subgroupOf.1 hx)
-
-omit [Finite G] in
-theorem card_subgroupOf' {B H : Subgroup G} (hBH : B ≤ H) : Nat.card (B.subgroupOf H) = Nat.card B :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBH).toEquiv
-
-omit [Finite G] in
-theorem isPGroup_subgroupOf' {q : ℕ} {T H : Subgroup G} (hT : IsPGroup q T) (hTH : T ≤ H) :
-    IsPGroup q (T.subgroupOf H) :=
-  IsPGroup.of_injective hT (Subgroup.subgroupOfEquivOfLe hTH).toMonoidHom
-    (Subgroup.subgroupOfEquivOfLe hTH).injective
 
 end Basic
 
@@ -130,11 +99,6 @@ theorem innDiagOn_of_subgroupOf (hp : p.Prime) {H L A : Subgroup G} (hLH : L ≤
   have := indRel_eL hp hLH hHN ⟨a, hAH ha⟩ ((eL hp hLH).symm x) ((eL hp hLH).symm x')
   simpa using this
 
-theorem card2_subgroupOf (hp : p.Prime) {H L : Subgroup G} (hLH : L ≤ H) :
-    card2 p (L.subgroupOf H) = card2 p L := by
-  unfold card2
-  rw [Nat.card_congr (eL hp hLH).toEquiv]
-
 theorem centCard2_subgroupOf (hp : p.Prime) {H L : Subgroup G} (hLH : L ≤ H)
     (hHN : H ≤ Subgroup.normalizer (L : Set G)) (g : ↥H) :
     centCard2 p (L.subgroupOf H) g = centCard2 p L (g : G) := by
@@ -168,36 +132,11 @@ theorem cycModSylow_subgroupOf (hp : p.Prime) {H L : Subgroup G} (hLH : L ≤ H)
   exact isCyclic_of_surjective (P.equivMapOfInjective H.subtype H.subtype_injective).symm.toMonoidHom
     (P.equivMapOfInjective H.subtype H.subtype_injective).symm.surjective
 
-theorem twoLocalRank_subgroup (hp : p.Prime) (H : Subgroup G) :
-    GLATwoLocalRank p ↥H ≤ GLATwoLocalRank p G :=
-  CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i112b_twoLocalRank_le_of_injective hp H.subtype
-    H.subtype_injective
-
 end PQuot
 
 section Layers
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
-
-omit [Finite G] in
-theorem map_inf_cx_subgroupOf {H L : Subgroup G} (hLH : L ≤ H) {b : G} (hb : b ∈ H) :
-    ((L.subgroupOf H) ⊓ Subgroup.centralizer ({(⟨b, hb⟩ : ↥H)} : Set ↥H) : Subgroup ↥H).map H.subtype =
-      L ⊓ Subgroup.centralizer ({b} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨hyL, hyC⟩ := Subgroup.mem_inf.1 hy
-    refine Subgroup.mem_inf.2 ⟨Subgroup.mem_subgroupOf.1 hyL, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hyC ⊢
-    have := congrArg Subtype.val hyC
-    simpa using this
-  · intro hx
-    obtain ⟨hxL, hxC⟩ := Subgroup.mem_inf.1 hx
-    refine ⟨⟨x, hLH hxL⟩, ?_, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨Subgroup.mem_subgroupOf.2 hxL, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hxC ⊢
-    apply Subtype.ext
-    simpa using hxC
 
 omit [Finite G] in
 theorem map_inf_cs_subgroupOf {H L E : Subgroup G} (hLH : L ≤ H) (hEH : E ≤ H) :
@@ -219,7 +158,7 @@ theorem layer_cx_subgroupOf_ne_bot_iff (hp : p.Prime) {H L : Subgroup G} (hLH : 
       GLAPLayer p (L ⊓ Subgroup.centralizer ({b} : Set G)) ≠ ⊥ := by
   have h := S267.glaPLayer_map_ne_bot_iff hp H.subtype (T156.not_dvd_card_ker_subtype hp H)
     ((L.subgroupOf H) ⊓ Subgroup.centralizer ({(⟨b, hb⟩ : ↥H)} : Set ↥H))
-  rw [map_inf_cx_subgroupOf hLH hb] at h
+  rw [main_map_inf_cent hLH hb] at h
   exact h.symm
 
 theorem layer_cs_map_ne_bot_iff (hp : p.Prime) {H L : Subgroup G} (hLH : L ≤ H) (E : Subgroup ↥H) :
@@ -236,17 +175,6 @@ section Zpowers
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
-omit [Finite G] in
-theorem mem_zpowers_subgroupOf_iff {H : Subgroup G} (a c : ↥H) :
-    c ∈ Subgroup.zpowers a ↔ (c : G) ∈ Subgroup.zpowers (a : G) := by
-  constructor
-  · intro h
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 h
-    exact Subgroup.mem_zpowers_iff.2 ⟨k, by simp⟩
-  · intro h
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h
-    exact Subgroup.mem_zpowers_iff.2 ⟨k, Subtype.ext (by simpa using hk)⟩
-
 theorem centMod_iff_mem_zpowers (hp : p.Prime) {B L : Subgroup G} {x : G} (hB : IsElemAbelian p B)
     (hx : x ∈ B) (hx1 : x ≠ 1) (hxL : x ∈ centModSubgroup p L) (hcyc : CycModSylow p L) :
     ∀ c ∈ B, CentMod p L c ↔ c ∈ Subgroup.zpowers x := by
@@ -257,8 +185,8 @@ theorem centMod_iff_mem_zpowers (hp : p.Prime) {B L : Subgroup G} {x : G} (hB : 
       sup_le (Subgroup.zpowers_le.2 hxL) (Subgroup.zpowers_le.2 (centMod_iff.1 hcM))
     have hSB : Subgroup.zpowers x ⊔ Subgroup.zpowers c ≤ B :=
       sup_le (Subgroup.zpowers_le.2 hx) (Subgroup.zpowers_le.2 hc)
-    have hSel : IsElemAbelian p (Subgroup.zpowers x ⊔ Subgroup.zpowers c) := isElemAbelian_mono hB hSB
-    have hcy := hcyc _ (fun g hg => centMod_iff.2 (hle hg)) (isPGroup_of_isElemAbelian hSel)
+    have hSel : IsElemAbelian p (Subgroup.zpowers x ⊔ Subgroup.zpowers c) := MovingAround.l1110_isElemAbelian_of_le hB hSB
+    have hcy := hcyc _ (fun g hg => centMod_iff.2 (hle hg)) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hSel)
     have hcard := card_le_of_isCyclic_of_pow hp hcy (fun d hd => hB.2 d (hSB hd))
     exact mem_zpowers_of_card_sup_le hp (hB.2 x hx) hx1 hcard
   · intro hcx

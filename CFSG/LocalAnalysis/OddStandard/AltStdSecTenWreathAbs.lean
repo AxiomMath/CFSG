@@ -2,17 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenWreathCentral
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapThompson
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
 namespace CFSG.OddStandard.AltStdSec.SwapPattern
 
 open Subgroup Equiv Equiv.Perm
-
-private theorem subgroupOf_map_subtype_self {G : Type*} [Group G] (C : Subgroup G)
-    (B : Subgroup ↥C) : (B.map C.subtype).subgroupOf C = B := by
-  rw [← Subgroup.comap_subtype (B.map C.subtype) C]
-  exact Subgroup.comap_map_eq_self_of_injective C.subtype_injective B
 
 private theorem mem_map_subtype_iff {G : Type*} [Group G] {C : Subgroup G} (B : Subgroup ↥C) {g : G}
     (hg : g ∈ C) : g ∈ B.map C.subtype ↔ (⟨g, hg⟩ : ↥C) ∈ B := by
@@ -73,7 +69,7 @@ theorem false_of_wreath_abstract [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b 
   have hB'idx : B'.relIndex (centralizer ({x} : Set G)) = 2 := by
     have hsub : B'.subgroupOf (centralizer ({x} : Set G)) = B := by
       rw [hB']
-      exact subgroupOf_map_subtype_self (centralizer ({x} : Set G)) B
+      exact subgroupOf_subtype_map (centralizer ({x} : Set G)) B
     change (B'.subgroupOf (centralizer ({x} : Set G))).index = 2
     rw [hsub]
     exact hBidx

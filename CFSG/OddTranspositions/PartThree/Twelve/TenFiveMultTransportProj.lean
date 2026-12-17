@@ -194,11 +194,11 @@ theorem mk_theta_eq_mk_of_intertwine {k : ℕ} (hk : 4 ≤ k) (ε π : Bool) {ι
       (∀ v, (a : Matrix ι ι (ZMod 5)) *ᵥ S v = (b : Matrix ι ι (ZMod 5)) *ᵥ S v) → a = b := by
     intro a b h
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro w
     obtain ⟨v, rfl⟩ := S.surjective w
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact h v
   have hz' := (mem_center_fiveReflectionGroup_iff hk ε π z).mp hz
   have hg_val : (g : GL (Fin (k + 1)) (ZMod 5)) =

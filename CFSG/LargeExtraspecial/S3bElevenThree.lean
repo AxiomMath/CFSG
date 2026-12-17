@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S3bEleven
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -55,7 +58,7 @@ theorem mem_pointRadical_of_width_eq_three (hTI : WeaklyClosedTITransitive.{u})
     have h1 : t (t v) = v := by
       rw [← mul_apply_eq_comp, htt]
       rfl
-    rw [map_sub, h1, vec_sub, vec_sub, add_comm]
+    rw [map_sub, h1, e_sub, e_sub, add_comm]
   have hDpolar : ∀ v, polar S.q a' v = 0 → polar S.q v (t v - v) = 0 := by
     intro v hv
     have h1 := hiso v
@@ -105,7 +108,7 @@ theorem mem_pointRadical_of_width_eq_three (hTI : WeaklyClosedTITransitive.{u})
       rw [LinearMap.BilinForm.mem_orthogonal_iff]
       intro y hy
       rw [polarBilin_apply_apply]
-      exact (zmod2_eq_zero_or_eq_one _).resolve_right
+      exact (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right
         (h y ((mem_orthogonal_span_singleton_iff).mp hy))
     rwa [LinearMap.BilinForm.orthogonal_orthogonal S.q_nondegenerate S.polarBilin_isRefl] at hk'
   have hxk : polar S.q x k = 0 := hDpolar x hx
@@ -141,7 +144,7 @@ theorem isTypeC_of_mem_Lbar_of_width_eq_three (hTI : WeaklyClosedTITransitive.{u
     rw [hsu, (eichler_eq_one_iff S.q_nondegenerate ha0 haq hau).mpr hu]
     rfl
   have htypes := eichler_type_of_not_mem_span S.q_nondegenerate ha0 haq hau hu
-  rcases zmod2_eq_zero_or_eq_one (S.q u) with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one (S.q u) with h | h
   · exfalso
     obtain ⟨y, hy, rfl⟩ := S.mem_Lbar_iff.mp hs
     have hyQ : (y : G) ∉ S.QG := fun h' => hs1 ((S.ρ_eq_one_iff y).mpr h')

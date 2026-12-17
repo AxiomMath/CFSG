@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S45B5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -93,13 +96,13 @@ theorem commutator_conjCl_sup_vhat_le {α γ μ : Vtx (puAmalgam c.hyp.le)} (hα
   have h := c.hyp
   have hVn : stab (puAmalgam h.le) α ≤
       Subgroup.normalizer ((Vcirc h.le L α ⊔ ZM _ α : Subgroup _) : Set _) :=
-    le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+    A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
   have hWs : whv h α γ ≤ stab (puAmalgam h.le) α :=
     (c.whv_le_qv_of_dist hγ hd (by simp)).trans (qv_le_stab _ _)
-  refine commutator_sup_left_le ((S4A.conjCl_le_of_le hμs).trans hKR) (hWs.trans hKR) ?_ ?_
+  refine CFSG.commutator_sup_le_of ((S4A.conjCl_le_of_le hμs).trans hKR) (hWs.trans hKR) ?_ ?_
   · refine commutator_conjCl_le hKR hμs fun g hg => ?_
-    rw [← map_conj_eq_of_mem_normalizer (hVn hg), ← Subgroup.map_commutator]
-    exact (Subgroup.map_mono hμ).trans (map_conj_eq_of_mem_normalizer (hKR hg)).le
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn hg), ← Subgroup.map_commutator]
+    exact (Subgroup.map_mono hμ).trans (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKR hg)).le
   · rw [(Subgroup.commutator_eq_bot_iff_le_centralizer).mpr]
     · exact bot_le
     · exact (c.whv_le_centralizer_vv hγ hd).trans (Subgroup.centralizer_le (c.vhat_le_vv hα))
@@ -145,9 +148,9 @@ theorem inf_centralizer_vcirc_le_whv (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZ
   have hKWh : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Wh : Set _) :=
     S4A.le_normalizer_conjCl _ _
   have hKX₁ : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X₁ : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
   have hKX₂ : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X₂ : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
   have hX₁'X₁ : X₁' ≤ X₁ :=
     sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hKX₁) le_sup_right
   have hX₂'X₂ : X₂' ≤ X₂ :=
@@ -155,7 +158,7 @@ theorem inf_centralizer_vcirc_le_whv (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZ
   have hX₁s : X₁ ≤ stab (puAmalgam h.le) (p a) := (le_sup_left.trans hXQ).trans (qv_le_stab _ _)
   have hX₂s : X₂ ≤ stab (puAmalgam h.le) (p a) := (le_sup_right.trans hXQ).trans (qv_le_stab _ _)
   have hKVh : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Vh : Set _) :=
-    le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+    A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
   have hWhC : Wh ≤ Subgroup.centralizer (Vh : Set _) :=
     (c.whv_le_centralizer_vv hγ hd2).trans (Subgroup.centralizer_le (c.vhat_le_vv hα))
   have hvv₁ := c.commutator_vv_vv hp (x := a) ha (by omega) (by omega)
@@ -225,7 +228,7 @@ theorem inf_centralizer_vcirc_le_whv (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZ
     exact ((Subgroup.mem_centralizer_singleton_iff.mp (hle hv))).symm
   have hxX : x ∈ X₁' ⊔ X₂' := hF7 hxV
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right X₁' X₂'
-    ((hX₁'X₁.trans hX₁s).trans (le_normalizer_sup (S45.le_normalizer_commutator hKX₂
+    ((hX₁'X₁.trans hX₁s).trans (A1a.le_normalizer_sup (CFSG.le_normalizer_commutator_of hKX₂
       Subgroup.le_normalizer) hKWh))] at hxX
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := hxX
   have hx₁s : x₁ ∈ stab (puAmalgam h.le) (p a) := hX₁s (hX₁'X₁ hx₁)
@@ -234,7 +237,7 @@ theorem inf_centralizer_vcirc_le_whv (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZ
     have h1 := hxVh v hv
     have hr₂ : ⁅x₂, v⁆ ∈ R₂ := hP₂ (Subgroup.commutator_mem_commutator hx₂ hv)
     have hr₁ : ⁅x₁, v⁆ ∈ R₁ := hP₁ (Subgroup.commutator_mem_commutator hx₁ hv)
-    rw [S46.commutatorElement_mul_left_conj, c.commute_of_mem_stabCenter (hR₂c hr₂) hx₁s,
+    rw [commutatorElement_mul_left', c.commute_of_mem_stabCenter (hR₂c hr₂) hx₁s,
       mul_inv_cancel_right] at h1
     have e₁ : ⁅x₁, v⁆ = ⁅x₂, v⁆⁻¹ := eq_inv_of_mul_eq_one_right h1
     have hm : ⁅x₁, v⁆ ∈ R₁ ⊓ R₂ := Subgroup.mem_inf.mpr ⟨hr₁, by rw [e₁]; exact inv_mem hr₂⟩

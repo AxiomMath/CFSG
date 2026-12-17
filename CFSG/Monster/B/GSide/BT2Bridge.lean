@@ -53,29 +53,21 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3059
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -87,22 +79,13 @@ public import Certificates.Certificate3080
 public import Certificates.Certificate3081
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3122
 public import Certificates.Certificate3124
@@ -121,14 +104,11 @@ public import Certificates.Certificate16033
 public import Certificates.Certificate16035
 public import Certificates.Certificate16036
 public import Certificates.Certificate16040
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
@@ -136,10 +116,7 @@ public import Certificates.Certificate16042
 public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
 public import CFSG.Monster.B.GSide.BT2BridgeK1Inputs
 
@@ -155,13 +132,9 @@ open SimpleGraph CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.
 open CFSG.Monster.B.Co2 (v0 decW decW_xor decW_injective)
 open CFSG.Monster.B.Short (Wv)
 
-theorem vectors_all_lt :
-    Co2.Native.vectors.all (fun x => decide (x < 2 ^ 22)) = true :=
-  Certificates.certificate3131.1
-
 theorem lt_of_contains {c : ℕ}
     (h : Co2.Native.vectors.contains c = true) : c < 2 ^ 22 :=
-  of_decide_eq_true (Array.all_eq_true_iff_forall_mem.1 vectors_all_lt c
+  of_decide_eq_true (Array.all_eq_true_iff_forall_mem.1 CertificateChecks.Batch3131.vectors_all_lt c
     (Array.contains_iff_mem.1 h))
 
 theorem qPoly_eOne_e0 : qPoly (eOne + Pi.single 0 1) = 0 := by decide
@@ -175,7 +148,7 @@ theorem sigVert_mem_cPi0
     cSigma_isClique (sigVert_mem hv) (sigVert_mem hv') ((sigVert_eq_iff hv hv').not.2 hne)
   refine mem_cPi0_of_clabel_mul_eq_xhat hadj ?_
   rw [clabel_sigVert hv, clabel_sigVert hv', Psi_add]
-  have hc := commute_cQ_Psi v
+  have hc := CFSG.Monster.B.TwoA.Sp8.cQ_comm_Psi v
   calc cQ * Psi v * (cQ * (Psi v * Psi (Pi.single 0 1))) =
         cQ * (Psi v * cQ) * (Psi v * Psi (Pi.single 0 1)) := by group
     _ = cQ * (cQ * Psi v) * (Psi v * Psi (Pi.single 0 1)) := by rw [← hc]
@@ -369,14 +342,11 @@ theorem contains_2652785 :
     Co2.Native.vectors.contains 2652785 = true :=
   Certificates.certificate3131.2.2.1
 
-theorem bWcode_q₁_q₂ : bWcode 24606 2652785 ≠ 0 :=
-  Certificates.certificate3131.2.2.2
-
 theorem not_adj_tStar_q₂ :
     sigVert eOnePlus ≠ codeHom 2652785 ∧ ¬ cgraph.Adj (sigVert eOnePlus) (codeHom 2652785) := by
   rw [← codeHom_24606]
   have hne : (24606 : ℕ) ≠ 2652785 := by norm_num
-  refine ⟨fun e => ?_, fun h => bWcode_q₁_q₂ ((adj_codeVert_iff contains_24606
+  refine ⟨fun e => ?_, fun h => CertificateChecks.Batch3131.bW_q₁_q₂ ((adj_codeVert_iff contains_24606
     contains_2652785 hne).1 h)⟩
   have e' := codeVertPi_ne contains_24606 contains_2652785 hne
   apply e'

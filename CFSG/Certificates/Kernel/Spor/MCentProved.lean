@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.MCountBProved
 public import CFSG.Certificates.Kernel.Spor.PK.MCentChain
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,16 +70,12 @@ theorem wdM_mem {M : Type*} [Group M] (a b : M) (l : List ℕ) :
   · exact Subgroup.subset_closure (Set.mem_insert _ _)
   · exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
-theorem orderOf_conjM {M : Type*} [Group M] (c x : M) : orderOf (c * x * c⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply]
-  exact MulEquiv.orderOf_eq _ x
-
 theorem orderOf_isConjK {M : Type*} [Group M] {K : Subgroup M} {x y : K} (h : IsConj x y) :
     orderOf (x : M) = orderOf (y : M) := by
   obtain ⟨c, hc⟩ := isConj_iff.1 h
   have e := congrArg Subtype.val hc
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at e
-  rw [← e, orderOf_conjM]
+  rw [← e, Monster.GMS.orderOf_conj_aux]
 
 theorem partnerRel_conj {n r s : ℕ} (c x y : Equiv.Perm (Fin n)) :
     PartnerRel r s (c * x * c⁻¹) (c * y * c⁻¹) ↔ PartnerRel r s x y := by
@@ -83,7 +83,7 @@ theorem partnerRel_conj {n r s : ℕ} (c x y : Equiv.Perm (Fin n)) :
   have e2 : c * (x * y) * c⁻¹ * (c * x * c⁻¹)⁻¹ * (c * y * c⁻¹)⁻¹ =
       c * (x * y * x⁻¹ * y⁻¹) * c⁻¹ := by group
   unfold PartnerRel
-  rw [e1, e2, orderOf_conjM, orderOf_conjM]
+  rw [e1, e2, Monster.GMS.orderOf_conj_aux, Monster.GMS.orderOf_conj_aux]
 
 theorem enc_of_prep {n w P : ℕ} {g : Equiv.Perm (Fin n)} (h : PRep n w P g)
     (hlt : P < 2 ^ (n * w)) : P = enc w (cfn g) n := by
@@ -92,12 +92,6 @@ theorem enc_of_prep {n w P : ℕ} {g : Equiv.Perm (Fin n)} (h : PRep n w P g)
   refine enc_congr fun i hi => ?_
   have e : fd w P i = pg w (mask w) P i := (pg_eq w P i).symm
   exact e.trans ((h ⟨i, hi⟩).trans (cfn_apply g ⟨i, hi⟩).symm)
-
-theorem lt_of_shrM {P k : ℕ} (h : P >>> k = 0) : P < 2 ^ k := by
-  by_contra hc
-  have := Nat.div_pos (Nat.le_of_not_lt hc) (Nat.two_pow_pos k)
-  rw [Nat.shiftRight_eq_div_pow] at h
-  omega
 
 theorem prep_wdP {n w A B : ℕ} {a b : Equiv.Perm (Fin n)} (hn : n < 2 ^ 24) (hw : n + 1 < 2 ^ w)
     (hA : PRep n w A a) (hB : PRep n w B b) :
@@ -130,7 +124,7 @@ theorem wdP_enc {n w A B : ℕ} {a b : Equiv.Perm (Fin n)} (hn : n < 2 ^ 24) (hw
   rcases l with _ | ⟨c, l⟩
   · rw [wdP, pidn_eq (by omega) (by omega)]
     exact enc_congr fun x hx => by simp [cfn, hx, wdM]
-  · refine enc_of_prep (prep_wdP hn hw hA hB _) (lt_of_shrM ?_)
+  · refine enc_of_prep (prep_wdP hn hw hA hB _) (lt_of_shr ?_)
     rw [wdP, strictN_eq]
     exact PF.pcomp_shr _ _ hn32 hw0
 
@@ -318,7 +312,7 @@ theorem mCent_sound {n w k : ℕ} {gA gB : Equiv.Perm (Fin n)} {words : List (Li
       rw [e1, e2, e3] at this
       exact not_isConj_of_cnt0 (rp i) (rp j) this hcon
   have hsum' : ∑ i ∈ Finset.range N, Nat.card K / CB.getD i 0 = Nat.card K := by
-    rw [hcardK, ← sum_range_list]
+    rw [hcardK, ← list_sum_range]
     exact hsum
   cases nonempty_fintype K
   have hCS := classEq_sum rp (fun i => CB.getD i 0) hc hnc' hsum'
@@ -328,7 +322,7 @@ theorem mCent_sound {n w k : ℕ} {gA gB : Equiv.Perm (Fin n)} {words : List (Li
     intro m
     rw [← card_subtype_eq_countP K E hndE hmemE, Nat.card_eq_fintype_card, Fintype.card_subtype,
       Finset.card_filter, hCS (fun x => if orderOf (x : Equiv.Perm (Fin n)) = m then 1 else 0)
-        (fun x y hxy => by simp only [orderOf_isConjK hxy]), sum_range_list, hcardK]
+        (fun x y hxy => by simp only [orderOf_isConjK hxy]), list_sum_range, hcardK]
     refine Finset.sum_congr rfl fun i hi => ?_
     simp only [hrpv, (hR i (Finset.mem_range.1 hi)).1]
     split_ifs <;> simp
@@ -359,7 +353,7 @@ theorem mCent_sound {n w k : ℕ} {gA gB : Equiv.Perm (Fin n)} {words : List (Li
   have hcls2 : ∀ z ∈ CFSG.Sporadic.SmallOddCore.conjClass K ρ, z ∈ K ∧ orderOf z = 2 := by
     intro z hz
     obtain ⟨c, hc, rfl⟩ := hz
-    exact ⟨K.mul_mem (K.mul_mem hc hρK) (K.inv_mem hc), (orderOf_conjM c ρ).trans hρ2⟩
+    exact ⟨K.mul_mem (K.mul_mem hc hρK) (K.inv_mem hc), (Monster.GMS.orderOf_conj_aux c ρ).trans hρ2⟩
   have hXf := forall₂_orderTables hn32 Q (m := 2) (by decide)
   have hg := rep_pair hn32 gA gB
   have hgK := genK_pair gA gB
@@ -378,7 +372,7 @@ theorem mCent_sound {n w k : ℕ} {gA gB : Equiv.Perm (Fin n)} {words : List (Li
     · rw [hgK] at hz
       rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq, hmemE] at hy ⊢
       obtain ⟨c, hc, rfl⟩ := hz
-      exact ⟨K.mul_mem (K.mul_mem hc hy.1) (K.inv_mem hc), (orderOf_conjM c y).trans hy.2⟩
+      exact ⟨K.mul_mem (K.mul_mem hc hy.1) (K.inv_mem hc), (Monster.GMS.orderOf_conj_aux c y).trans hy.2⟩
   have hSnd : S.Nodup := by
     have hP : S.Pairwise (· < ·) := List.pairwise_iff_getElem.2 fun i j hi hj hij => by
       have := hρinc i j hij hj
@@ -449,12 +443,12 @@ theorem mCent_sound {n w k : ℕ} {gA gB : Equiv.Perm (Fin n)} {words : List (Li
     intro x c
     have e1 : ((c * x * c⁻¹ : K) : Equiv.Perm (Fin n)) =
         (c : Equiv.Perm (Fin n)) * x * (c : Equiv.Perm (Fin n))⁻¹ := by simp
-    simp only [f, e1, orderOf_conjM]
+    simp only [f, e1, Monster.GMS.orderOf_conj_aux]
     congr 1
     refine Fintype.sum_equiv (MulAut.conj c).toEquiv _ _ fun z => ?_
     have e3 : (((MulAut.conj c).toEquiv z : K) : Equiv.Perm (Fin n)) =
         (c : Equiv.Perm (Fin n)) * z * (c : Equiv.Perm (Fin n))⁻¹ := by simp
-    simp only [e3, orderOf_conjM, partnerRel_conj]
+    simp only [e3, Monster.GMS.orderOf_conj_aux, partnerRel_conj]
   have hdc : (∑ p : K × K, if orderOf (p.1 : Equiv.Perm (Fin n)) = 2 ∧
       orderOf (p.2 : Equiv.Perm (Fin n)) = ky ∧
         PartnerRel r s (p.1 : Equiv.Perm (Fin n)) p.2 then 1 else 0) = ∑ y : K, f y := by
@@ -485,7 +479,7 @@ theorem mCent_sound {n w k : ℕ} {gA gB : Equiv.Perm (Fin n)} {words : List (Li
       hCS f fun x y hxy => by
         obtain ⟨c, rfl⟩ := isConj_iff.1 hxy
         exact hkey x c,
-      sum_range_list, hcardK]
+      list_sum_range, hcardK]
     refine Finset.sum_congr rfl fun i hi => ?_
     have hi' := Finset.mem_range.1 hi
     simp only [f, hrpv, (hR i hi').1]

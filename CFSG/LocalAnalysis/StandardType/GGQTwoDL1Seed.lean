@@ -14,20 +14,6 @@ open CFSG.Assembly
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
   {𝒦 : Finset (Subgroup G)}
 
-omit [Finite G] in
-private theorem p9uLS_fixes_of_le_centralizer {Bs X : Subgroup G} {y : G} (hy : y ∈ Bs)
-    (hXy : X ≤ Subgroup.centralizer ({y} : Set G)) {φ : MulAut ↥Bs}
-    (hφ : φ ∈ ggAutomizer X Bs) : y ∈ ggHyperplane Bs φ := by
-  obtain ⟨g, hgX, -, hact⟩ := mem_ggAutomizer_iff.mp hφ
-  have hgy : g * y * g⁻¹ = y := by
-    have h := Subgroup.mem_centralizer_singleton_iff.mp (hXy hgX)
-    rw [h]; group
-  refine ⟨⟨y, hy⟩, ?_, rfl⟩
-  change φ ⟨y, hy⟩ = ⟨y, hy⟩
-  apply Subtype.ext
-  rw [hact]
-  exact hgy
-
 theorem qtwoDL1_seed (ha₀ : GGLNoncyclicInput) (hcfg : GGSecFiveRouteCfg p B Bs x L D J 𝒦)
     (hodd : Odd (Nat.card ↥(Subgroup.centralizer (Bs : Set G))))
     {r : MulAut ↥Bs} (hrA : r ∈ ggAutomizer L Bs) (hrefl : GGIsReflection p r)
@@ -39,7 +25,7 @@ theorem qtwoDL1_seed (ha₀ : GGLNoncyclicInput) (hcfg : GGSecFiveRouteCfg p B B
   have hxBs : x ∈ Bs := SecFiveL1Odd.le_bstar hcfg hcfg.1.1.2.2.1.2.2.2.1
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) :=
     hcfg.1.1.1.2.2.2.2.2.2.1.2.2.2.1.1
-  have hxH : x ∈ ggHyperplane Bs r := p9uLS_fixes_of_le_centralizer hxBs hLx hrA
+  have hxH : x ∈ ggHyperplane Bs r := ggL1_fixes_of_le_centralizer hxBs hLx hrA
   have hMx : Subgroup.centralizer (ggHyperplane Bs r : Set G) ≤
       Subgroup.centralizer ({x} : Set G) :=
     Subgroup.centralizer_le (by simpa using hxH)

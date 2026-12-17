@@ -255,7 +255,7 @@ theorem ggQTwoDUnitSix_J_comp (hK : Nat.card K = 4) (hD : NsQuot.Datum p N f L B
       Subgroup.centralizer ({x} : Set G)) := by
   have hJc := ggQTwoDUnitSix_J_comp_L hK hD hψr c hJL hJZ hJ hψk hθ hθr hθf hb'L hω hb'
   have h := isComponentOf_of_isSubnormal_of_isComponentOf hJc
-    (LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hL.2.1
+    (IsSubnormal.inf hL.2.1
       (Subgroup.centralizer ({(b' : G)} : Set G)))
   rwa [inf_comm (Subgroup.centralizer ({x} : Set G))] at h
 

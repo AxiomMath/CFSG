@@ -44,7 +44,7 @@ theorem fe3_vecMulVec_mul {n : ℕ} (a f b g : Fin n → K) :
 
 theorem exists_vecMulVec_of_rank_eq_one {n : ℕ} {M : Matrix (Fin n) (Fin n) K} (h : M.rank = 1) :
     ∃ a f : Fin n → K, M = vecMulVec a f := by
-  rw [Matrix.rank_eq_finrank_span_cols] at h
+  rw [← Matrix.finrank_span_range_col] at h
   obtain ⟨v, -, hv⟩ := finrank_eq_one_iff'.1 h
   have hcol : ∀ j : Fin n, ∃ c : K, c • (v : Fin n → K) = M.col j := fun j => by
     obtain ⟨c, hc⟩ := hv ⟨M.col j, Submodule.subset_span ⟨j, rfl⟩⟩
@@ -316,3 +316,20 @@ theorem fe3_conj [CharP K 2] {x y : GL (Fin 6) K} (hx : IsTransvec K x) (hy : Is
     exact hc2
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81
+open CFSG
+open CFSG.RankThree.GF2n.Smith81.A5Cube
+open CFSG.RankThree.GF2n
+open scoped commutatorElement
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+omit [Finite F] in
+public theorem isTransvec_mul_self {g : GL (Fin 6) F} (h : IsTransvec F g) : g * g = 1 := by
+  apply Units.ext
+  rw [Units.val_mul, Units.val_one]
+  exact sq_eq_one_of_sub_one_sq h.1
+
+end CFSG.RankThree.GF2n.Smith81

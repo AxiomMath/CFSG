@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G12Orbit
 public import CFSG.Quasithin.Background.G12Facts
 public import CFSG.Quasithin.Background.G12Ortho
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +26,7 @@ theorem g12_orth_fact :
 theorem g12_1_of_four (hF : G12FourFact) : G121Stmt := by
   have hO := g12_orth_fact
   intro V _ _ _ B Γ u v hB hΓ hu hv huv hd
-  have huv1 : B u v = 1 := g12_eq_one_of_ne_zero _ huv
+  have huv1 : B u v = 1 := zmod2_eq_one _ huv
   have hv0 : v ≠ 0 := ((isStarVec_iff_rad hB hΓ).1 hv).1
   unfold G121Concl
   by_cases htv : radE B v 0 1 ∈ Γ

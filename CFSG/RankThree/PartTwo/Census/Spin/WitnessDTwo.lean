@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTwo
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierDTheta
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessD
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -30,18 +31,19 @@ theorem exists_unit_order_seven (v : ValidLieTypeIndex) (h2 : v.characteristic =
   omega
 
 theorem exists_neighbour {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
-    ∃ j : Fin n, i ≠ j ∧ CartanMatrix.D n j i = -1 ∧ CartanMatrix.D n i j = -1 := by
+    ∃ j : Fin n, i ≠ j ∧ (CartanMatrix.D n).submatrix Fin.rev Fin.rev j i = -1 ∧
+      (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j = -1 := by
   by_cases h0 : i.val = 0
-  · refine ⟨⟨1, by omega⟩, fin_ne (by simp only; omega), ?_, ?_⟩ <;>
+  · refine ⟨⟨1, by omega⟩, Fin.ne_of_val_ne (by simp only; omega), ?_, ?_⟩ <;>
     · rw [D_apply']
       simp only
       split_ifs <;> omega
   · by_cases hl : i.val = n - 1
-    · refine ⟨⟨n - 3, by omega⟩, fin_ne (by simp only; omega), ?_, ?_⟩ <;>
+    · refine ⟨⟨n - 3, by omega⟩, Fin.ne_of_val_ne (by simp only; omega), ?_, ?_⟩ <;>
       · rw [D_apply']
         simp only
         split_ifs <;> omega
-    · refine ⟨⟨i.val - 1, by omega⟩, fin_ne (by simp only; omega), ?_, ?_⟩ <;>
+    · refine ⟨⟨i.val - 1, by omega⟩, Fin.ne_of_val_ne (by simp only; omega), ?_, ?_⟩ <;>
       · rw [D_apply']
         simp only
         split_ifs <;> omega
@@ -79,7 +81,7 @@ theorem hasWitness_three_gen (hR : (rootData n hn K).RootsInCommutator σ F)
   obtain ⟨Yt, hYt, hYtR⟩ := exists_rootOp_thetaY (hn := hn) (H := fixedSubgroup F) hDy
   set z : Fin n := ⟨0, by omega⟩
   set o : Fin n := ⟨1, by omega⟩
-  have hzo : z ≠ o := fin_ne (by simp [z, o])
+  have hzo : z ≠ o := Fin.ne_of_val_ne (by simp [z, o])
   let J : Fin 4 → Fin n := ![⟨0, by omega⟩, ⟨2, by omega⟩, ⟨n - 2, by omega⟩, ⟨n - 1, by omega⟩]
   have hJv : ∀ a, (J a).val = 0 ∨ 2 ≤ (J a).val := fun a => by
     fin_cases a <;> simp [J] <;> omega
@@ -88,7 +90,7 @@ theorem hasWitness_three_gen (hR : (rootData n hn K).RootsInCommutator σ F)
     fin_cases a <;> fin_cases b <;> simp [J] at hv ⊢ <;> omega
   have horth : ∀ a b, a ≠ b → (rootData n hn K).CM (J a) (J b) = 0 := fun a b hab => by
     rw [rootData_CM]
-    fin_cases a <;> fin_cases b <;> simp [J] at hab ⊢ <;> rw [D_apply'] <;> simp only <;>
+    fin_cases a <;> fin_cases b <;> simp [J] at hab ⊢ <;> rw [D_rev_rev_apply] <;> simp only <;>
       split_ifs <;> (try simp only [false_and, not_false_eq_true] at *) <;> omega
   have hcomm0 : ∀ a, Commute (intMap K Xt) ((rootData n hn K).E (J a)) ∧
       Commute (intMap K Xt) ((rootData n hn K).F (J a)) := by
@@ -97,9 +99,9 @@ theorem hasWitness_three_gen (hR : (rootData n hn K).RootsInCommutator σ F)
     have hFJ := isIntOp_F n hn (J a)
     rcases hJv a with h0 | h2'
     · have hJa : J a = z := Fin.ext h0
-      have hE0 : (polarization n).typeDSimpleRootBivector (polarizationBasis n) (by omega) z =
+      have hE0 : (polarization n).typeDBourbakiRootBivector (polarizationBasis n) (by omega) z =
           crD n z * anD n o := chainE_eq n (by omega) z (by simp [z]; omega)
-      have hF0 : (polarization n).typeDSimpleNegativeRootBivector (polarizationBasis n)
+      have hF0 : (polarization n).typeDBourbakiNegativeRootBivector (polarizationBasis n)
           (by omega) z = crD n o * anD n z := chainF_eq n (by omega) z (by simp [z]; omega)
       have hE := hEJ.congr (by rw [hJa, hE0])
       have hF := hFJ.congr (by rw [hJa, hF0])

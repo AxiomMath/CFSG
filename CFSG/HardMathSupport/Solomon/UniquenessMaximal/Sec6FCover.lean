@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FStmts
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6B67
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,43 +16,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 section QuasisimpleComponents
 
 variable {X : Type*} [Group X]
-
-private theorem localCores_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨hQ.1⟩, hQ.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ⟩
-
-private theorem isSubnormal_eq_or_le_center {A B : Subgroup X} (h : IsSubnormal A B)
-    (hB : CFSG.Open.IsQuasisimple B) : A = B ∨ A ≤ (Subgroup.center B).map B.subtype := by
-  induction h with
-  | refl A => exact Or.inl rfl
-  | step hAM hn _ ih =>
-    rename_i A M
-    rcases ih hB with hMB | hM
-    · subst hMB
-      rcases CFSG.LocalCores.quasisimple_normal_subgroups (localCores_isQuasisimple hB) hn with
-        h | h
-      · exact Or.inl (le_antisymm hAM (Subgroup.subgroupOf_eq_top.mp h))
-      · refine Or.inr fun x hx => ⟨⟨x, hAM hx⟩, h ?_, rfl⟩
-        exact hx
-    · exact Or.inr (hAM.trans hM)
-
-private theorem not_isQuasisimple_of_le_comm {K A : Subgroup X} (hK : CFSG.Open.IsQuasisimple K)
-    (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hKA : K ≤ A) : False := by
-  have htop : Subgroup.center K = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (hA _ (hKA y.2) _ (hKA x.2))
-  have := hK.2
-  obtain ⟨a, b, hab⟩ := ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hK
-  apply hab
-  have h1 : ∀ z : K ⧸ Subgroup.center K, z = 1 := by
-    intro z
-    obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective z
-    rw [QuotientGroup.eq_one_iff, htop]
-    trivial
-  rw [h1 a, h1 b]
 
 theorem isComponentOf_eq_of_isQuasisimple {K C : Subgroup X} (h : IsComponentOf K C)
     (hC : CFSG.Open.IsQuasisimple C) : K = C := by
@@ -67,48 +32,11 @@ section Cover
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_glaPPrimeCoreOf_iff {p : ℕ} {A : Subgroup G} {g : G} :
-    g ∈ GLAPPrimeCoreOf p A ↔ ∃ h : g ∈ A, (⟨g, h⟩ : ↥A) ∈ GLAPPrimeCore p ↥A := by
-  unfold GLAPPrimeCoreOf
-  constructor
-  · intro h
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 h
-    exact ⟨a.2, ha⟩
-  · rintro ⟨h, h'⟩
-    exact Subgroup.mem_map.2 ⟨⟨g, h⟩, h', rfl⟩
-
-omit [Finite G] in
-theorem glaPPrimeCoreOf_le {p : ℕ} (A : Subgroup G) : GLAPPrimeCoreOf p A ≤ A := by
-  intro g hg
-  exact (mem_glaPPrimeCoreOf_iff.1 hg).1
-
 theorem coprime_card_glaPPrimeCoreOf {p : ℕ} [Fact p.Prime] (A : Subgroup G) :
     Nat.Coprime p (Nat.card (GLAPPrimeCoreOf p A)) := by
   unfold GLAPPrimeCoreOf
   rw [Subgroup.card_map_of_injective A.subtype_injective]
   exact CFSG.pPrimeCore_coprime_card
-
-omit [Finite G] in
-theorem conj_mem_glaPPrimeCoreOf {p : ℕ} {A : Subgroup G} {a n : G} (ha : a ∈ A)
-    (hn : n ∈ GLAPPrimeCoreOf p A) : a * n * a⁻¹ ∈ GLAPPrimeCoreOf p A := by
-  obtain ⟨hnA, hn'⟩ := mem_glaPPrimeCoreOf_iff.1 hn
-  refine mem_glaPPrimeCoreOf_iff.2 ⟨A.mul_mem (A.mul_mem ha hnA) (A.inv_mem ha), ?_⟩
-  have := (GLAPPrimeCore.normal p ↥A).conj_mem _ hn' ⟨a, ha⟩
-  exact this
-
-omit [Finite G] in
-theorem le_glaPPrimeCoreOf {p : ℕ} {A N : Subgroup G} (hNA : N ≤ A)
-    (hn : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N) (hc : Nat.Coprime p (Nat.card N)) :
-    N ≤ GLAPPrimeCoreOf p A := by
-  have hnorm : (N.subgroupOf A).Normal := by
-    refine ⟨fun n hn' a => ?_⟩
-    exact hn a a.2 n hn'
-  have hcard : Nat.card (N.subgroupOf A) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNA).toEquiv
-  have h1 : N.subgroupOf A ≤ GLAPPrimeCore p ↥A := le_sSup ⟨hnorm, hcard ▸ hc⟩
-  have h2 := Subgroup.map_mono (f := A.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hNA] at h2
 
 theorem exists_glaPComponent_of_isQuasisimple {p : ℕ} {C : Subgroup G}
     (hQ : CFSG.Open.IsQuasisimple (↥C ⧸ GLAPPrimeCore p ↥C)) :
@@ -116,7 +44,7 @@ theorem exists_glaPComponent_of_isQuasisimple {p : ℕ} {C : Subgroup G}
       ∀ J' : Subgroup G, GLAPComponent p C J' → J' = J := by
   classical
   have hQtop : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup (↥C ⧸ GLAPPrimeCore p ↥C)) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ
   have hne : ∃ n : ℕ, ∃ L : Subgroup G, L ≤ C ∧ IsSubnormal L C ∧ barX p C L = ⊤ ∧
       Nat.card L = n := ⟨_, C, le_rfl, IsSubnormal.refl C, barX_self p C, rfl⟩
   obtain ⟨L, hLC, hLsn, hLtop, hLcard⟩ := Nat.find_spec hne
@@ -133,7 +61,7 @@ theorem exists_glaPComponent_of_isQuasisimple {p : ℕ} {C : Subgroup G}
       have hJC : J ≤ C := hJ.le.trans hLC
       have hJtop : barX p C J = ⊤ := heq.trans hLtop
       have := hmin J hJC hJsn hJtop
-      have := card_lt_of_lt' hJ
+      have := SignalizerFunctor.Helpers.subgroup_card_strict_mono hJ
       omega
   refine ⟨L, hJ, hLtop, fun J' hJ' => ?_⟩
   have hc : IsComponentOf (barX p C J') ⊤ := hJ'.2.2.1
@@ -150,9 +78,9 @@ theorem exists_mul_mem_cover {K E : Subgroup G} (hE : IsPGroup 3 ↥E) (hED : E 
     rw [Subgroup.mem_normalizer_iff]
     intro n
     constructor
-    · exact fun hn => conj_mem_glaPPrimeCoreOf ha hn
+    · exact fun hn => LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf ha hn
     · intro hn
-      have := conj_mem_glaPPrimeCoreOf (K.inv_mem ha) hn
+      have := LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf (K.inv_mem ha) hn
       simpa [mul_assoc] using this
   have hVp : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 K) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 (coprime_card_glaPPrimeCoreOf K)
@@ -182,7 +110,7 @@ theorem glaPPrimeCoreOf_cover {K E : Subgroup G} (hE : IsPGroup 3 ↥E) (hED : E
       obtain ⟨k0, rfl⟩ := QuotientGroup.mk_surjective g
       obtain ⟨m, hm, rfl⟩ := hs
       obtain ⟨u, hu, hku⟩ := exists_mul_mem_cover hE hED k0.2
-      obtain ⟨huK, hu'⟩ := mem_glaPPrimeCoreOf_iff.1 hu
+      obtain ⟨huK, hu'⟩ := LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.1 hu
       set c : ↥K := k0 * ⟨u, huK⟩ with hc
       have hg : φ k0 = φ c := by
         rw [hc, map_mul, hφ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
@@ -190,7 +118,7 @@ theorem glaPPrimeCoreOf_cover {K E : Subgroup G} (hE : IsPGroup 3 ↥E) (hED : E
         simp
       refine ⟨c * m * c⁻¹, ?_, ?_⟩
       · refine Subgroup.mem_subgroupOf.2 ?_
-        exact conj_mem_glaPPrimeCoreOf (A := C) (a := (c : G)) hku (Subgroup.mem_subgroupOf.1 hm)
+        exact LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf (A := C) (a := (c : G)) hku (Subgroup.mem_subgroupOf.1 hm)
       · simp only [map_mul, map_inv]
         show φ c * φ m * (φ c)⁻¹ = φ k0 * φ m * (φ k0)⁻¹
         rw [hg]
@@ -203,10 +131,10 @@ theorem glaPPrimeCoreOf_cover {K E : Subgroup G} (hE : IsPGroup 3 ↥E) (hED : E
     rw [glaPPrimeCore_quotient_eq_bot Nat.prime_three] at hSle
     have h1 : φ ⟨n, hNK hn⟩ ∈ S := ⟨_, Subgroup.mem_subgroupOf.2 hn, rfl⟩
     have h2 : φ ⟨n, hNK hn⟩ = 1 := Subgroup.mem_bot.1 (hSle h1)
-    exact mem_glaPPrimeCoreOf_iff.2 ⟨hNK hn, (QuotientGroup.eq_one_iff _).1 h2⟩
+    exact LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.2 ⟨hNK hn, (QuotientGroup.eq_one_iff _).1 h2⟩
   · refine le_glaPPrimeCoreOf inf_le_left (fun a ha n hn => ?_) ?_
     · exact ⟨C.mul_mem (C.mul_mem ha hn.1) (C.inv_mem ha),
-        conj_mem_glaPPrimeCoreOf (hCK ha) hn.2⟩
+        LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf (hCK ha) hn.2⟩
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
         (coprime_card_glaPPrimeCoreOf K)
 
@@ -223,7 +151,7 @@ theorem isQuasisimple_cover {K E : Subgroup G} (hE : IsPGroup 3 ↥E) (hED : E �
     intro z
     obtain ⟨k0, rfl⟩ := QuotientGroup.mk_surjective z
     obtain ⟨u, hu, hku⟩ := exists_mul_mem_cover hE hED k0.2
-    obtain ⟨huK, hu'⟩ := mem_glaPPrimeCoreOf_iff.1 hu
+    obtain ⟨huK, hu'⟩ := LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.1 hu
     refine ⟨⟨(k0 : G) * u, hku⟩, ?_⟩
     show QuotientGroup.mk (⟨(k0 : G) * u, hCK hku⟩ : ↥K) = QuotientGroup.mk k0
     have : (⟨(k0 : G) * u, hCK hku⟩ : ↥K) = k0 * ⟨u, huK⟩ := rfl
@@ -237,22 +165,22 @@ theorem isQuasisimple_cover {K E : Subgroup G} (hE : IsPGroup 3 ↥E) (hED : E �
       rw [QuotientGroup.eq_one_iff]
       constructor
       · intro h
-        exact mem_glaPPrimeCoreOf_iff.2 ⟨hCK x.2, h⟩
+        exact LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.2 ⟨hCK x.2, h⟩
       · intro h
-        exact (mem_glaPPrimeCoreOf_iff.1 h).2
+        exact (LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.1 h).2
     rw [h1]
     have h2 : (x : G) ∈ GLAPPrimeCoreOf 3 C ↔ (x : G) ∈ GLAPPrimeCoreOf 3 K := by
       rw [glaPPrimeCoreOf_cover hE hED]
       exact ⟨fun h => h.2, fun h => ⟨x.2, h⟩⟩
-    rw [← h2, mem_glaPPrimeCoreOf_iff]
+    rw [← h2, LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf]
     exact ⟨fun h => ⟨x.2, h⟩, fun ⟨_, h⟩ => h⟩
   have e : (↥C ⧸ GLAPPrimeCore 3 ↥C) ≃* (↥K ⧸ GLAPPrimeCore 3 ↥K) :=
     (QuotientGroup.quotientMulEquivOfEq hker).trans (QuotientGroup.quotientKerEquivOfSurjective ψ hsurj)
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hq
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
 
 theorem coverStmt : CoverStmt := by
   intro G _ _ X K E hK hE hED
-  have hq := isQuasisimple_quotient_of_glaPComponent Nat.prime_three hK
+  have hq := LocalBalance.isQuasisimple_quot_of_component Nat.prime_three hK
   have hQ := isQuasisimple_cover hE hED hq
   obtain ⟨J, hJ, hJtop, huniq⟩ := exists_glaPComponent_of_isQuasisimple hQ
   have hcore := glaPPrimeCoreOf_cover hE hED

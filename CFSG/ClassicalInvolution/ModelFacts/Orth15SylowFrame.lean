@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.WP3LayerSec
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
 import CFSG.ClassicalInvolution.Asc77.WP3FrameData
 public import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,19 +57,6 @@ end Normalized
 
 section Frame
 
-theorem sq_eq_one_of_natCard_le_two {A : Subgroup G} (h : Nat.card A ≤ 2) {w : G} (hw : w ∈ A) :
-    w * w = 1 := by
-  have hd : orderOf w ∣ Nat.card A := by
-    exact Subgroup.orderOf_dvd_natCard A hw
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  have h2 : orderOf w ∣ 2 := by
-    rcases (by omega : Nat.card A = 1 ∨ Nat.card A = 2) with h1 | h1
-    · rw [h1] at hd
-      exact hd.trans (one_dvd 2)
-    · rwa [h1] at hd
-  rw [← pow_two]
-  exact orderOf_dvd_iff_pow_eq_one.mp h2
-
 theorem TwinFrameData.tq_t_K (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     {K K' J : Subgroup G} {z u t : G} (hd : TwinFrameData Ω K K' z u J t) :
     t ∈ trivialOnQuot K := by
@@ -108,7 +97,7 @@ theorem TwinFrameSettingCore.exists_sylow_frame {K K' J : Subgroup G} {z u t : G
   have htK' : t ∈ trivialOnQuot K' := hd.tq_t_K' hp hq hΩ
   have hB := twinFrame_isElemAbelian hp hΩ hd
   have hA2 : IsPGroup 2 (Subgroup.closure ({z, u, t} : Set G)) :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 _ hB
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 _ hB
   have huN : u ∈ Subgroup.normalizer (K : Set G) :=
     (sup_le (Subgroup.le_normalizer) hK'N) hd.hu
   have huN' : u ∈ Subgroup.normalizer (K' : Set G) :=
@@ -144,7 +133,7 @@ theorem TwinFrameSettingCore.exists_sylow_frame {K K' J : Subgroup G} {z u t : G
       hRR'.2.2 (Q ⊓ (K ⊔ K')) inf_le_right hQ2.to_inf_left hle
     rw [← h1]
     exact ⟨(le_sup_left.trans le_sup_left : Subgroup.closure ({z, u, t} : Set G) ≤ Q) huA, hd.hu⟩
-  obtain ⟨x, hx, y, hy, hxy⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcomm huRR'
+  obtain ⟨x, hx, y, hy, hxy⟩ := ModelFacts.TG3.mem_sup_of_commutes hcomm huRR'
   have hcent : ∀ {L R₀ : Subgroup G}, IsSylow2In R₀ L → t ∈ trivialOnQuot L →
       (∀ a ∈ Subgroup.closure ({z, u, t} : Set G), conjSub a R₀ = R₀) →
         ∀ r ∈ R₀, r * t = t * r := by
@@ -247,7 +236,7 @@ theorem TwinFrameSettingCore.c_sq (hs : TwinFrameSettingCore p f Ω K K' J z u t
   · rw [hc]
     exact hs.frame.ht.sq
   · rw [hc]
-    exact mul_involution_of_commute hs.frame.ht.sq hs.frame.hz.sq
+    exact mul_self_of_commute hs.frame.ht.sq hs.frame.hz.sq
       (hs.frame.comm_zt hs.odd hs.hyp).symm
 
 theorem TwinFrameSetting.c_sq (hs : TwinFrameSetting p f Ω K K' J z u t)
@@ -348,8 +337,8 @@ theorem TwinFrameSettingCore.exists_sylow_frame_at {K K' J : Subgroup G} {z u t 
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hz hd.hK'
   have hcK : IsClassicalMember p f K z := isClassicalMember_of_twin hΩ hK hz
   have hcK' : IsClassicalMember p f K' z := isClassicalMember_of_twin hΩ hK'Ω hzK'
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hcK.subnormal
-  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hcK'.subnormal
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hcK.subnormal
+  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hcK'.subnormal
   have hc2 := hs.isPGroup_zpowers_c hc
   obtain ⟨R, R', hRsyl, hR'syl, hcomm, hRt, hR't, x, hx, y, hy, hx2, hy2, hxy⟩ :=
     hs.exists_sylow_frame
@@ -389,8 +378,8 @@ theorem TwinFrameSetting.exists_sylow_frame_at {K K' J : Subgroup G} {z u t c : 
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hz hd.hK'
   have hcK : IsClassicalMember p f K z := isClassicalMember_of_twin hΩ hK hz
   have hcK' : IsClassicalMember p f K' z := isClassicalMember_of_twin hΩ hK'Ω hzK'
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hcK.subnormal
-  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hcK'.subnormal
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hcK.subnormal
+  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hcK'.subnormal
   have hc2 := hs.isPGroup_zpowers_c hc
   obtain ⟨R, R', hRsyl, hR'syl, hcomm, hRt, hR't, x, hx, y, hy, hx2, hy2, hxy⟩ :=
     hs.exists_sylow_frame

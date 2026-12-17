@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSpor
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,12 +19,12 @@ theorem noCfgS429_j3 :
       Nonempty (S ≃* Blueprint.NativeSporadic.Carrier .J3) → NoCfgS429 S := by
   intro S _ _ _ hna ⟨e⟩
   have : Finite (Blueprint.NativeSporadic.Carrier .J3) := Finite.of_equiv S e.toEquiv
-  refine noCfgS429_of_inner (center_eq_bot_of_simple_nonab hna)
+  refine noCfgS429_of_inner (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e (not_three_dvd_outer_of_le_two card_outer_J3)) ?_
   intro s hs
   have hs' : orderOf (e s) = 3 := by rwa [MulEquiv.orderOf_eq]
   have hc := Sec21.Item228CensusProof.j3ThreeCentralizerCard (e s) hs'
-  have hcard := card_centralizer_mulEquiv e s
+  have hcard := OddTranspositions.PartThree.card_centralizer_mulEquiv e s
   rcases hc with h | h
   · exact good429_of_card (B := 11) (hcard.symm.trans h) (by norm_num) (by decide)
   · exact good429_of_card (B := 7) (hcard.symm.trans h) (by norm_num) (by decide)

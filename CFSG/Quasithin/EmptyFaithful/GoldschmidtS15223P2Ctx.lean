@@ -56,7 +56,7 @@ theorem ctx15223_of (h5 : StageLemma15205) (h159 : StageLemma1519)
   have hZS : ∀ z ∈ zSOf T Mc M B₀,
       z ∈ sOf152 T Mc M B₀ ∧ z ^ 2 = 1 ∧ ∀ s ∈ sOf152 T Mc M B₀, z * s = s * z := fun z hz => by
     have hz' : z ∈ omegaOneCenterOf (sOf152 T Mc M B₀) := hzS ▸ hz
-    exact ⟨omegaOneCenterOf_le _ hz', sq_eq_one_of_mem_omegaOneCenterOf hz',
+    exact ⟨RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ hz', A4.sq_eq_one_of_mem_omegaOneCenterOf hz',
       fun s hs => (mem_centralizer_of_mem_omegaOneCenterOf hz' hs).symm⟩
   have hZmax : ∀ w ∈ sOf152 T Mc M B₀, w ^ 2 = 1 → (∀ s ∈ sOf152 T Mc M B₀, w * s = s * w) →
       w ∈ zSOf T Mc M B₀ := fun w hw hw2 hwc =>

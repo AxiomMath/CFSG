@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscS24BCyc1
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -346,7 +348,7 @@ theorem graph_sq [IsSimpleGroup G] (h3 : S24B.H3 p f) {c : G} (hcS : c ∈ (S : 
     mem_normalizer_iff_conjSub_eq.mpr (hT₃n q hq)
   have hx₃T : C.D.x₃ ∈ T₃ := by
     have h2 : IsPGroup 2 ↥(Subgroup.zpowers C.D.x₃) :=
-      T7A.isPGroup_zpowers_of_orderOf_four C.orderOf_x₃
+      isPGroup_zpowers_of_orderOf_four C.orderOf_x₃
     have hle : Subgroup.zpowers C.D.x₃ ≤ Subgroup.normalizer (T₃ : Set G) :=
       Subgroup.zpowers_le.mpr (hT₃N (Subgroup.mem_sup_left C.D.x₃_mem))
     have hsup := h2.to_sup_of_normal_right' hT₃.2.1 hle
@@ -421,7 +423,7 @@ theorem piG_eq_one_of_trivMu {m : G} (hm : m ∈ MGrp Ω W) (hT : S24B.TrivMu Ω
     have h2 := congrArg C.D.φ (hcent (C.D.φ.symm σ))
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
   have hq1 : S24B.piM Ω W ⟨m, hm⟩ = 1 := by
-    have h := S24B.perm4_center _ (hφ _) (hφ _) (hφ _)
+    have h := perm4_center _ (hφ _) (hφ _) (hφ _)
     exact C.D.φ.injective (h.trans (map_one C.D.φ).symm)
   have h := congrArg Subtype.val hq1
   rw [S24B.piM_apply] at h
@@ -435,7 +437,7 @@ theorem conjSub_eq_of_conj {L : Subgroup G} (hL : L ∈ Ω) {x m : G} (hx : x �
     rcases h with h | h <;> rw [h]
     · exact hx
     · exact L.inv_mem hx
-  have h2 : IsPGroup 2 ↥(Subgroup.zpowers x) := T7A.isPGroup_zpowers_of_orderOf_four o
+  have h2 : IsPGroup 2 ↥(Subgroup.zpowers x) := isPGroup_zpowers_of_orderOf_four o
   have h4 : 4 ≤ Nat.card ↥(Subgroup.zpowers x) := by rw [Nat.card_zpowers, o]
   exact C.D.c.hΩ.eq_of_le_of_le (C.D.c.hΩ.conjInvariant m L hL) hL h2 h4
     (Subgroup.zpowers_le.mpr hxm) (Subgroup.zpowers_le.mpr hx)

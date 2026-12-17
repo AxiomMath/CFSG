@@ -7,6 +7,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.HeFixKFix
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -65,8 +66,6 @@ theorem hgT : ∀ j < 1, ∀ x : Fin 1782, pg 11 (mask 11) (SuzBtT1.G j) x = tgp
   rw [Nat.eq_of_beq_eq_true kBT, ← CFSG.KC.HeFixK.unpack_getElem! x.2, ← SuzC1BF.pt1.1]
   exact CFSG.ComponentClassification.AS81.SuzB0.rep_tTab x
 
-theorem t1_inv : suzInv 1 ∈ invE 1 := CFSG.ComponentClassification.AS81.SuzB0.suzInv_mem_invE
-
 theorem s1_le : genSub 1782 4 sgp ≤ invE 1 := by
   rw [show genSub 1782 4 sgp = decSubgroup s1pDecs from genSub_dec s1pDecs]
   exact decSubgroup_le_invE (by decide)
@@ -74,12 +73,12 @@ theorem s1_le : genSub 1782 4 sgp ≤ invE 1 := by
 theorem t1_le : genSub 1782 1 tgp ≤ invE 1 := by
   refine Subgroup.closure_le _ |>.2 ?_
   rintro _ ⟨j, -, rfl⟩
-  exact t1_inv
+  exact CFSG.ComponentClassification.AS81.SuzB0.suzInv_mem_invE
 
 theorem t1_mem : suzInv 1 ∈ genSub 1782 4 sgp := by
   have h := SuzBtSZF.kZT
   rw [CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
-  exact mem_of_btKey s1_le hgS hbS hpS (Nat.blt_eq.mp h.1) t1_inv
+  exact mem_of_btKey s1_le hgS hbS hpS (Nat.blt_eq.mp h.1) CFSG.ComponentClassification.AS81.SuzB0.suzInv_mem_invE
     (mov_base hbS (hgT 0 (by norm_num)) h.2)
 
 theorem m1_le_s1 : genSub 1782 8 mgp ≤ genSub 1782 4 sgp := by

@@ -117,7 +117,7 @@ theorem three_dvd_card_or_suzukiModel_of_lie (d : ValidLieTypeIndex) {G : Type} 
         CFSG.TauCetiBridge.twistedModel_of_bridge
           CFSG.TauCetiBridge.Twisted.twistedBridge_trialityD4 q hv hq (by decide) e⟩
   | suzuki m =>
-    exact .inr ⟨2 * m + 1, CFSG.SectionRank.suzukiModel_of_mulEquiv e
+    exact .inr ⟨2 * m + 1, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e
       (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv)⟩
   | reeG2 a =>
     have ha : 1 ≤ a := by

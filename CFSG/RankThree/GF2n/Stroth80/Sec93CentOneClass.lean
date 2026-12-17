@@ -17,7 +17,7 @@ theorem mem_of_mul_self_eq_one_of_oneClass {G : Type} [Group G] {T : Subgroup G}
     exact T.one_mem
   obtain ⟨⟨t, htT⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hT1
   have ht1' : t ≠ 1 := fun h' => ht1 (Subtype.ext h')
-  have htt : t * t = 1 := elemAbelian_mul_self hT.1 htT
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 htT
   have hxo : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1
   have hto : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact htt) ht1'
   exact mem_of_isConj_of_mem_wc hT hx hx1 htT (hone x t hxo hto)

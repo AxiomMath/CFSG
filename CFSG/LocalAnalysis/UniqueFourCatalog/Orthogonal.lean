@@ -57,14 +57,14 @@ theorem not_uniqueFour_of_statedPOmegaPlus {G : Type} [Group G] [Finite G] (hS :
     {n f : ℕ} (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel G .POmegaPlus n 2 f) :
     ¬ uniqueFourUnique G := by
   obtain ⟨⟨-, -, hn⟩, K, hK, hKfin, hcard, ⟨e⟩⟩ := h
-  have : CharP K 2 := charP_two_of_card hcard
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   exact not_uniqueFour_of_closureTop hS (closureTop_of_POmegaPlus hn e)
 
 theorem not_uniqueFour_of_statedPOmegaMinus {G : Type} [Group G] [Finite G] (hS : Standing4 G)
     {n f : ℕ} (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel G .POmegaMinus n 2 f) :
     ¬ uniqueFourUnique G := by
   obtain ⟨⟨-, -, hn⟩, K, hK, hKfin, hcard, b, c, hirr, ⟨e⟩⟩ := h
-  have : CharP K 2 := charP_two_of_card hcard
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   exact not_uniqueFour_of_closureTop hS (closureTop_of_POmegaMinus hn hirr e)
 
 end CFSG.LocalAnalysis.UniqueFourCatalog

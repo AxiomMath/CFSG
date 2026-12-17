@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.SP.Local.SPLOrdZ0
 public import CFSG.GH74.GLS.SP.Local.SPLOrdAr
 public import CFSG.GH74.GLS.SP.Local.SPLOrdCl
 public import CFSG.GH74.GLS.SP.Local.SPLOrdG4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -153,7 +155,7 @@ omit [Finite G] in
 theorem orderOf_of_mem_Utset (hs : SPLSetup D.toSPLNot0) {a : G} (ha : a ∈ Utset D) :
     orderOf a = 2 := by
   rcases ha with ⟨g, -, rfl⟩ | ⟨-, haa, ha1, -⟩
-  · rw [CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj
+  · rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five
       (show IsConj D.t (g * D.t * g⁻¹) from isConj_iff.mpr ⟨g, rfl⟩).symm]
     exact hs.syl.t_ord
   · exact orderOf_eq_two_of_sq a haa ha1
@@ -166,7 +168,7 @@ theorem card_tclass_inter_C (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2
   constructor
   · rintro ⟨hb, hbC⟩
     have hb2 : orderOf b = 2 := by
-      rw [← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hb]
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hb]
       exact hs.syl.t_ord
     exact (Ut_iff D hs hc hbC hb2).mp hb
   · intro hb
@@ -232,7 +234,7 @@ theorem conj_z_of_mem_Z0 (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) [
     (hw : w ∈ Z0 (sigmaAut D hc) (sigmaAut_sq D hc) hd) : IsConj D.z (cd.Φ w : G) := by
   rcases hw with ⟨k, hk, rfl⟩ | ⟨i, hi1, hii, rfl⟩
   · rw [cd.hΦsr]
-    have hkv : k.val % 2 = 0 := by rw [← par_eq_val_mod_two hd]; exact hk
+    have hkv : k.val % 2 = 0 := by rw [← par_eq_val_mod hd]; exact hk
     obtain ⟨m, hm⟩ : ∃ m : ℕ, k.val = 2 * m := ⟨k.val / 2, by omega⟩
     have := isConj_z_refl D cd.hzrel (m : ℤ)
     have e : cd.g₀ ^ k.val = cd.g₀ ^ (2 * (m : ℤ)) := by

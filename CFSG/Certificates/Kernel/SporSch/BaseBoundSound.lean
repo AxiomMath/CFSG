@@ -4,21 +4,16 @@ public import Certificates.Data.Kernel.SporSch.BaseBound
 public import CFSG.Certificates.Kernel.Spor.RawOrbSound
 import CFSG.Certificates.Kernel.LceSP.Main
 import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_7
 
 public section
 
 namespace CFSG.KS.SporSch
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Monster.B.Co2
-
-private theorem hasBit_iff (M l : Nat) : hasBit M l = true ↔ M.testBit l = true := by
-  unfold hasBit
-  rw [Nat.blt_eq]
-  change 0 < M &&& 1 <<< l ↔ _
-  rw [Nat.one_shiftLeft, CFSG.Certificates.LceP.land_two_pow]
-  split_ifs with h
-  · exact iff_of_true (Nat.two_pow_pos l) h
-  · exact iff_of_false (lt_irrefl 0) h
 
 private theorem inS_bbMask : ∀ (L : List Nat) (x : Nat), inS (bbMask L) x = true ↔ x ∈ L
   | [], x => by
@@ -67,10 +62,6 @@ private theorem bbProd_eq (w SP : Nat) (LR : Nat → Nat) (BP nb : Nat) :
     Nat.one_mul]
   intro i s
   rfl
-
-private theorem getElem!_ofFn' {α : Type} [Inhabited α] {m : Nat} (f : Fin m → α) {i : Nat}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
 
 private theorem stab_iff {n : Nat} {L : List Nat} {g : Equiv.Perm (Fin n)}
     (h : ∀ x : Fin n, x.val ∈ L → (g x).val ∈ L) : ∀ x : Fin n, (g x).val ∈ L ↔ x.val ∈ L := by
@@ -122,7 +113,7 @@ theorem baseBound_sound {n w kS kO nb BP NS CH SP : Nat} {PS PSI LR : Nat → Na
   simp only [Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hsz
   have hw' : n + 1 < 2 ^ w := by
     have := hsz.2
-    rwa [Orb.shl_eq', Nat.one_mul] at this
+    rwa [k7_shl, Nat.one_mul] at this
   have hkO' : kO ≤ kS := Nat.le_of_ble_eq_true hkO
   have hn0 : 0 < n := by
     have R := recFacts_of (ho.1 0 hnb) (ho.2 0 hnb) hN
@@ -130,9 +121,9 @@ theorem baseBound_sound {n w kS kO nb BP NS CH SP : Nat} {PS PSI LR : Nat → Na
   set S : Array (Array Nat) := Array.ofFn (fun j : Fin kS => unpack n w (PS j)) with hSdef
   set base : Array Nat := Array.ofFn (fun t : Fin nb => pg w (mask w) BP t) with hbdef
   have hbs : base.size = nb := by simp [base]
-  have hbt : ∀ t < nb, base[t]! = pg w (mask w) BP t := fun t ht => getElem!_ofFn' _ ht
+  have hbt : ∀ t < nb, base[t]! = pg w (mask w) BP t := fun t ht => GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ht
   have hb : Binds n w PS kS nb BP S base :=
-    ⟨hn0, hw', hn, by simp [S], fun j hj => getElem!_ofFn' _ hj, hbs, hbt⟩
+    ⟨hn0, hw', hn, by simp [S], fun j hj => GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, hbs, hbt⟩
   obtain ⟨hk, hH⟩ := rawHeadOK_of hb hh
   have hd := hd_of_head hk hH
   have hGen : Gen n S kO = G := by
@@ -140,7 +131,7 @@ theorem baseBound_sound {n w kS kO nb BP NS CH SP : Nat} {PS PSI LR : Nat → Na
     unfold Gen
     congr 2
     funext j
-    rw [getElem!_ofFn' _ (lt_of_lt_of_le j.2 hkO')]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (lt_of_lt_of_le j.2 hkO')]
   have hcard' : Nat.card (Gen n S kO) ≤ (rawOrbitSizes n S base).prod := by
     rw [rawOrbitSizesK_orb hb hperm ho hN, hGen]
     exact hcard

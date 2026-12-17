@@ -337,14 +337,6 @@ end Lstd
 
 section Odd
 
-theorem odd_facts :
-    ea7I.length = 1578 ∧
-    (∀ q ∈ ea7I, ∀ a, ea7IsA a = true → ea7IsA (tvImg q a) = true) ∧
-    ea7InX 31 = true ∧ ea7InX 557 = true ∧ ea7InX 1083 = true ∧
-    tvImg 557 31 = 1083 ∧ tvImg 1083 31 = 557 ∧
-    ea7InX ea7Bases[0]! = true ∧ ea7IsA ea7Bases[0]! = false :=
-  ea7OddCheck_holds
-
 @[expose] def XSet : Set (Fin 365211) := {p | ea7InX p.val = true}
 
 @[expose] def ASet : Set (Fin 365211) := {p | ea7IsA p.val = true}
@@ -364,7 +356,7 @@ theorem isA_cases {a : ℕ} (h : ea7IsA a = true) : a = 31 ∨ a = 557 ∨ a = 1
 
 theorem gen_preserves {q : Fin 365211} (hq : ea7InX q.val = true) :
     tvP q '' XSet = XSet ∧ tvP q '' ASet = ASet := by
-  obtain ⟨-, hinvA, h31, h557, h1083, -, -, -, -⟩ := odd_facts
+  obtain ⟨-, hinvA, h31, h557, h1083, -, -, -, -⟩ := CFSG.GF2Type.SmithTypeE.E7.ea7OddCheck_holds
   have hqI : q.val ∈ ea7I := mem_ea7I_iff.mpr ⟨q.2, hq⟩
   have hinvol : ∀ a : Fin 365211, tvP q (tvP q a) = a := fun a => by
     have h := congrArg (fun f : Equiv.Perm (Fin 365211) => f a) (tvP_mul_self q)
@@ -411,7 +403,7 @@ theorem tvP_mem_Lstd {p : Fin 365211} (hp : ea7InX p.val = true) : tvP p ∈ Lst
 
 theorem exists_mem_Lstd_A {a : Fin 365211} (ha : a ∈ ASet) :
     ∃ l ∈ Lstd, l ⟨31, by norm_num⟩ = a := by
-  obtain ⟨-, -, h31, h557, h1083, h6, h7, -, -⟩ := odd_facts
+  obtain ⟨-, -, h31, h557, h1083, h6, h7, -, -⟩ := CFSG.GF2Type.SmithTypeE.E7.ea7OddCheck_holds
   rcases isA_cases ha with h | h | h
   · exact ⟨1, Subgroup.one_mem _, Fin.ext (by rw [Equiv.Perm.one_apply, h])⟩
   · refine ⟨tvP ⟨1083, by norm_num⟩, tvP_mem_Lstd (p := ⟨1083, by norm_num⟩) h1083, ?_⟩
@@ -420,8 +412,8 @@ theorem exists_mem_Lstd_A {a : Fin 365211} (ha : a ∈ ASet) :
     exact Fin.ext (by rw [tvP_apply, h]; exact h6)
 
 theorem exists_mem_Lstd_B {a : Fin 365211} (ha : a ∈ BSet) :
-    ∃ l ∈ Lstd, l ⟨ea7Bases[0]!, lt_of_ea7InX odd_facts.2.2.2.2.2.2.2.1⟩ = a := by
-  obtain ⟨hlen, -, h31, h557, h1083, -, -, hb1, hb2⟩ := odd_facts
+    ∃ l ∈ Lstd, l ⟨ea7Bases[0]!, lt_of_ea7InX CFSG.GF2Type.SmithTypeE.E7.ea7OddCheck_holds.2.2.2.2.2.2.2.1⟩ = a := by
+  obtain ⟨hlen, -, h31, h557, h1083, -, -, hb1, hb2⟩ := CFSG.GF2Type.SmithTypeE.E7.ea7OddCheck_holds
   obtain ⟨b', S, hb', hS, hSw⟩ := chain_witnesses (i := 0) (by norm_num)
   have hb'eq : b' = ⟨ea7Bases[0]!, lt_of_ea7InX hb1⟩ := Fin.ext hb'
   have hbB : b' ∈ BSet := by
@@ -453,7 +445,7 @@ theorem exists_mem_Lstd_B {a : Fin 365211} (ha : a ∈ BSet) :
 theorem fixes_X_of_normal {N : Subgroup (Equiv.Perm (Fin 365211))} (hNL : N ≤ Lstd)
     (hN : IsPGroup 2 N) (hnorm : ∀ l ∈ Lstd, ∀ n ∈ N, l * n * l⁻¹ ∈ N) :
     ∀ p : Fin 365211, ea7InX p.val = true → ∀ n ∈ N, n p = p := by
-  obtain ⟨hlen, -, h31, h557, h1083, -, -, hb1, hb2⟩ := odd_facts
+  obtain ⟨hlen, -, h31, h557, h1083, -, -, hb1, hb2⟩ := CFSG.GF2Type.SmithTypeE.E7.ea7OddCheck_holds
   intro p hp n hn
   by_cases hpA : ea7IsA p.val = true
   ·

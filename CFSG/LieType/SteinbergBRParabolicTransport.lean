@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SteinbergBRBlockParabolic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,16 +34,12 @@ theorem reindexSL_val (h : d + e = n) (M : SpecialLinearGroup (Fin d ⊕ Fin e) 
     (reindexSL F h M).val = reindex (sumEquiv h) (sumEquiv h) M.val :=
   rfl
 
-theorem single_mem_flagSpace' {i : Fin n} (hi : (i : ℕ) < d) :
-    (Pi.single i (1 : F) : Fin n → F) ∈ flagSpace n F d :=
-  Submodule.subset_span ⟨i, hi, rfl⟩
-
 theorem map_le_flagSpace_iff (g : Matrix (Fin n) (Fin n) F) :
     (flagSpace n F d).map (mulVecLin g) ≤ flagSpace n F d ↔
       ∀ i j : Fin n, d ≤ (i : ℕ) → (j : ℕ) < d → g i j = 0 := by
   constructor
   · intro h i j hi hj
-    have hmem : g *ᵥ (Pi.single j 1) ∈ flagSpace n F d := h ⟨_, single_mem_flagSpace' hj, rfl⟩
+    have hmem : g *ᵥ (Pi.single j 1) ∈ flagSpace n F d := h ⟨_, AGLEmbedding.ToralCensus.single_mem_flagSpace_of_lt hj, rfl⟩
     have := (mem_flagSpace.1 hmem) i hi
     rwa [mulVec_single_one, col_apply] at this
   · rintro h _ ⟨v, hv, rfl⟩
@@ -93,14 +90,6 @@ theorem mem_parQ_iff_reindex (h : d + e = n) (M : SpecialLinearGroup (Fin d ⊕ 
     rwa [reindexSL_val, reindex_apply, submatrix_apply, Equiv.symm_apply_apply,
       Equiv.symm_apply_apply] at this
 
-theorem inv_val_mulVec_val_mulVec (g : SpecialLinearGroup (Fin n) F) (v : Fin n → F) :
-    (g⁻¹).val *ᵥ (g.val *ᵥ v) = v := by
-  rw [mulVec_mulVec, inv_val_mul_val, one_mulVec]
-
-theorem val_mulVec_inv_val_mulVec (g : SpecialLinearGroup (Fin n) F) (v : Fin n → F) :
-    g.val *ᵥ ((g⁻¹).val *ᵥ v) = v := by
-  rw [mulVec_mulVec, val_mul_inv_val, one_mulVec]
-
 variable (F) in
 @[expose] def radU (W : Submodule F (Fin n → F)) : Subgroup (SpecialLinearGroup (Fin n) F) where
   carrier := {g | (∀ v, g.val *ᵥ v - v ∈ W) ∧ ∀ w ∈ W, g.val *ᵥ w = w}
@@ -116,10 +105,10 @@ variable (F) in
   inv_mem' {g} hg := by
     refine ⟨fun v => ?_, fun w hw => ?_⟩
     · have h1 := hg.1 ((g⁻¹).val *ᵥ v)
-      rw [val_mulVec_inv_val_mulVec] at h1
+      rw [sl_mulVec_inv_mulVec] at h1
       have h2 := W.neg_mem h1
       rwa [neg_sub] at h2
-    · have e := inv_val_mulVec_val_mulVec g w
+    · have e := RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec g w
       rwa [hg.2 w hw] at e
 
 theorem mem_radU {W : Submodule F (Fin n → F)} {g : SpecialLinearGroup (Fin n) F} :
@@ -130,10 +119,10 @@ theorem mem_map_iff_inv {s : SpecialLinearGroup (Fin n) F} {X : Submodule F (Fin
     {x : Fin n → F} : x ∈ X.map (mulVecLin s.val) ↔ (s⁻¹).val *ᵥ x ∈ X := by
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rw [mulVecLin_apply, inv_val_mulVec_val_mulVec]
+    rw [mulVecLin_apply, RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec]
     exact hy
   · intro hx
-    exact ⟨_, hx, by rw [mulVecLin_apply, val_mulVec_inv_val_mulVec]⟩
+    exact ⟨_, hx, by rw [mulVecLin_apply, sl_mulVec_inv_mulVec]⟩
 
 theorem conj_mulVec (s g : SpecialLinearGroup (Fin n) F) (v : Fin n → F) :
     (s⁻¹ * g * s).val *ᵥ v = (s⁻¹).val *ᵥ (g.val *ᵥ (s.val *ᵥ v)) := by
@@ -155,7 +144,7 @@ theorem mem_stabilizer_iff_conj {s : SpecialLinearGroup (Fin n) F} {W : Submodul
     have hw1 : w ∈ (flagSpace n F d).map (mulVecLin s.val) := by rw [hs]; exact hw
     have hw2 : (s⁻¹).val *ᵥ w ∈ flagSpace n F d := mem_map_iff_inv.1 hw1
     have h1 := h ⟨_, hw2, rfl⟩
-    rw [mulVecLin_apply, conj_mulVec, val_mulVec_inv_val_mulVec] at h1
+    rw [mulVecLin_apply, conj_mulVec, sl_mulVec_inv_mulVec] at h1
     rw [← hs]
     exact mem_map_iff_inv.2 h1
 
@@ -167,23 +156,23 @@ theorem mem_radU_iff_conj {s : SpecialLinearGroup (Fin n) F} {W : Submodule F (F
   · rintro ⟨h1, h2⟩
     refine ⟨fun v => ?_, fun w hw => ?_⟩
     · have := h1 (s.val *ᵥ v)
-      rw [← hs, mem_map_iff_inv, mulVec_sub, inv_val_mulVec_val_mulVec] at this
+      rw [← hs, mem_map_iff_inv, mulVec_sub, RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec] at this
       rw [conj_mulVec]
       exact this
     · have hw' : s.val *ᵥ w ∈ W := hs ▸ ⟨w, hw, rfl⟩
-      rw [conj_mulVec, h2 _ hw', inv_val_mulVec_val_mulVec]
+      rw [conj_mulVec, h2 _ hw', RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec]
   · rintro ⟨h1, h2⟩
     refine ⟨fun v => ?_, fun w hw => ?_⟩
     · have := h1 ((s⁻¹).val *ᵥ v)
-      rw [conj_mulVec, val_mulVec_inv_val_mulVec] at this
+      rw [conj_mulVec, sl_mulVec_inv_mulVec] at this
       rw [← hs, mem_map_iff_inv, mulVec_sub]
       exact this
     · rw [← hs, mem_map_iff_inv] at hw
       have := h2 _ hw
-      rw [conj_mulVec, val_mulVec_inv_val_mulVec] at this
-      calc g.val *ᵥ w = s.val *ᵥ ((s⁻¹).val *ᵥ (g.val *ᵥ w)) := (val_mulVec_inv_val_mulVec s _).symm
+      rw [conj_mulVec, sl_mulVec_inv_mulVec] at this
+      calc g.val *ᵥ w = s.val *ᵥ ((s⁻¹).val *ᵥ (g.val *ᵥ w)) := (sl_mulVec_inv_mulVec s _).symm
         _ = s.val *ᵥ ((s⁻¹).val *ᵥ w) := by rw [this]
-        _ = w := val_mulVec_inv_val_mulVec s w
+        _ = w := sl_mulVec_inv_mulVec s w
 
 theorem forall_sub_mem_flagSpace_iff (g : Matrix (Fin n) (Fin n) F) :
     (∀ v, g *ᵥ v - v ∈ flagSpace n F d) ↔
@@ -206,7 +195,7 @@ theorem forall_mulVec_eq_iff (g : Matrix (Fin n) (Fin n) F) :
       ∀ i j : Fin n, (j : ℕ) < d → g i j = (1 : Matrix (Fin n) (Fin n) F) i j := by
   constructor
   · intro h i j hj
-    have := congrFun (h _ (single_mem_flagSpace' hj)) i
+    have := congrFun (h _ (AGLEmbedding.ToralCensus.single_mem_flagSpace_of_lt hj)) i
     rw [mulVec_single_one, col_apply] at this
     rw [this, Matrix.one_apply, Pi.single_apply]
   · intro h w hw
@@ -331,3 +320,18 @@ theorem transportSL_symm_scalar (h : d + e = n) (s : SpecialLinearGroup (Fin n) 
   rfl
 
 end CFSG.LieType.SteinbergBR.BlockPar
+
+end
+
+namespace CFSG.Quasithin.H13.S125Nat
+open Matrix
+open CFSG.LieType.SteinbergBR.BlockPar
+open scoped IsMulCommutative
+
+public theorem _root_.CFSG.Quasithin.H13.S125Gen.reindex_apply5 {d e : ℕ} (hde : d + e = 5)
+    (g : Matrix.SpecialLinearGroup (Fin d ⊕ Fin e) (ZMod 2)) (a b : Fin 5) :
+    (reindexSL (ZMod 2) hde g).val a b =
+      g.val ((sumEquiv hde).symm a) ((sumEquiv hde).symm b) := by
+  rw [reindexSL_val, Matrix.reindex_apply, Matrix.submatrix_apply]
+
+end CFSG.Quasithin.H13.S125Nat

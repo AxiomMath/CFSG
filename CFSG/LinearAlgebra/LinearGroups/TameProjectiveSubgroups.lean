@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveFixedPoints
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -10,31 +11,6 @@ namespace CFSG.LinearGroups
 
 open Matrix
 open scoped MatrixGroups
-
-theorem isSolvable_dihedralGroup (z : ℕ) [NeZero z] : Group.IsSolvable (DihedralGroup z) := by
-  classical
-  let R : Subgroup (DihedralGroup z) := Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup z)
-  have hRnormal : R.Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases g with i | i
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-      simp [DihedralGroup.r_mul_r]
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-      simp [DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr, DihedralGroup.inv_sr]
-  have : IsCyclic R := Subgroup.isCyclic_zpowers _
-  let : CommGroup R := IsCyclic.commGroup
-  have hRcard : Nat.card R = z := by rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one]
-  have hQcard : Nat.card (DihedralGroup z ⧸ R) = 2 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup R
-    rw [DihedralGroup.nat_card, hRcard] at h
-    have hz : 0 < z := Nat.pos_of_ne_zero (NeZero.ne z)
-    exact (Nat.eq_of_mul_eq_mul_right hz h).symm
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (DihedralGroup z ⧸ R) := isCyclic_of_prime_card hQcard
-  let : CommGroup (DihedralGroup z ⧸ R) := IsCyclic.commGroup
-  exact Group.isSolvable_of_ker_le_range R.subtype (QuotientGroup.mk' R)
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 section Extension
 
@@ -198,3 +174,29 @@ theorem tame_projective_linear_two_nonsolvable_order_sixty
   refine ⟨h60, ?_, ?_⟩ <;> rw [h60] <;> decide
 
 end CFSG.LinearGroups
+
+end
+
+namespace CFSG.ComponentClassification.AutL2Facts
+open CFSG
+open Subgroup
+open scoped commutatorElement
+
+public theorem mem_commutator_of_dihedral {S : Type*} [Group S] {R : Subgroup S} {n : ℕ} (hn : 4 ∣ n)
+    (ρ : R ≃* DihedralGroup n) {c : S} (hc : c ∈ R) (hcZ : ∀ r ∈ R, c * r = r * c) :
+    c ∈ ⁅R, R⁆ := by
+  have hcen : ρ ⟨c, hc⟩ ∈ center (DihedralGroup n) := by
+    rw [mem_center_iff]
+    intro d
+    obtain ⟨d', rfl⟩ := ρ.surjective d
+    rw [← map_mul, ← map_mul]
+    congr 1
+    exact Subtype.ext (hcZ d' d'.2).symm
+  have hmap : Subgroup.map (R.subtype.comp ρ.symm.toMonoidHom)
+      ⁅(⊤ : Subgroup (DihedralGroup n)), ⊤⁆ ≤ ⁅R, R⁆ := by
+    rw [map_commutator]
+    apply commutator_mono <;> rintro _ ⟨x, -, rfl⟩ <;> exact (ρ.symm x).2
+  have := hmap ⟨_, dihedral_center_le_commutator hn hcen, rfl⟩
+  simpa using this
+
+end CFSG.ComponentClassification.AutL2Facts

@@ -11,7 +11,7 @@ namespace CFSG.RankThree.PartOne.CTP
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.Classical CFSG.RankThree.PartOne
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.LieType.Chevalley
-open CFSG.RankThree.PartOne.Sec66T (mem_innerAut_of_mem_D center_eq_bot_of_simple')
+open CFSG.RankThree.PartOne.Sec66T (mem_innerAut_of_mem_D)
 
 section Defs
 
@@ -174,7 +174,7 @@ theorem fieldAutData_primeFormP (hn3 : 3 ≤ n) (hn5 : n ≤ 5) (hpair : Subfiel
         rw [Subgroup.mem_center_iff]
         intro g
         exact Subtype.ext (hcomm g g.2).symm
-      rw [center_eq_bot_of_simple' hnab', Subgroup.mem_bot] at hz
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab', Subgroup.mem_bot] at hz
       exact congrArg Subtype.val hz
   ·
     rintro _ ⟨σ, hσ, rfl⟩ d hd hne'

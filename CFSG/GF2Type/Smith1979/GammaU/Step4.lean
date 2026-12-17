@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.GammaU.TripleCensus
 public import CFSG.GF2Type.Smith1979.GammaU.ResConj
+import Certificates.Kernel.GammaU.BaseBridge
 
 public section
 
@@ -42,18 +43,18 @@ theorem Step4Hyp.conj_resConj
   set e := Viol.eqvOf c (Viol.invR c) h1 h2
   have he := resConj_nlMem hi hc h1 h2
   refine ⟨fun l hl => ?_, ?_, fun N hN hv => ?_⟩
-  · rw [mem_map_conj_inv]
+  · rw [CFSG.GF2Type.Smith1979.GammaU.StepA.mem_map_conj_inv']
     exact hM.frame _ ((he.norm l).2 hl)
-  · rw [mem_map_conj_inv]
+  · rw [CFSG.GF2Type.Smith1979.GammaU.StepA.mem_map_conj_inv']
     rcases thetaU_conj he.mem with h | h
     · rw [h]; exact hM.theta
     · rw [h]; exact inv_mem hM.theta
   · apply hM.noViol (N.map (MulAut.conj e).toMonoidHom)
     · rintro _ ⟨x, hx, rfl⟩
       have := hN hx
-      rw [mem_map_conj_inv] at this
+      rw [CFSG.GF2Type.Smith1979.GammaU.StepA.mem_map_conj_inv'] at this
       exact this
-    · exact violation_conj Certificates.certificate16966 hi32 he hv
+    · exact violation_conj KD.GUBB.compFacts hi32 he hv
 
 theorem mem_hyp10_of_hasConfig
     {i : ℕ} (hi : i = 0 ∨ i = 1)

@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -228,9 +229,9 @@ theorem PlaneFrame.polarNondegOn (D : PlaneFrame Q) : PolarNondegOn Q D.A := by
   have h1 := hx' D.u D.hu
   have h2 := hx' D.v D.hv
   have huu : polar Q D.u D.u = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   have hvv : polar Q D.v D.v = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   have hvu : polar Q D.v D.u = polar Q D.u D.v := polar_comm Q D.v D.u
   rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, huu, hvu] at h1
   rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, hvv] at h2

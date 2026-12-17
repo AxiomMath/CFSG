@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10E1Defs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10SidePgl
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10SideS6
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CA1
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectSubgroupLeTwoResidual
 
 public section
 
@@ -43,7 +45,7 @@ theorem exists_unbalancing_mem_of_transfer
     exact s.h.x_mem
   rcases GrSLit.goldschmidtTransferInput_holds X R s.h.x hxR hx2 with hall | hres
   swap
-  · exact absurd (mem_twoResidualOf_top_of_isSimpleGroup s.nonab _) hres
+  · exact absurd (TBLit.L34FU.mem_twoResidualOf_top s.nonab _) hres
   obtain ⟨g, hgM, hext⟩ := hall M (by rw [hR]; exact hMS) (by rw [hR]; exact hM)
   set y := g⁻¹ * s.h.x * g with hy
   obtain ⟨hyS, P, hP⟩ := hext
@@ -51,7 +53,7 @@ theorem exists_unbalancing_mem_of_transfer
   set E := conjugate (s.h.S ⊓ centralizer ({s.h.x} : Set X)) g with hE
   have hEC : E ≤ centralizer ({y} : Set X) := by
     intro u hu
-    rw [hE, mem_conjugate_iff] at hu
+    rw [hE, SolAltLit.mem_conjugate_iff_conj] at hu
     have hux := mem_centralizer_singleton_iff.mp (mem_inf.mp hu).2
     rw [mem_centralizer_singleton_iff]
     calc u * y = g⁻¹ * (g * u * g⁻¹ * s.h.x) * g := by rw [hy]; group
@@ -70,23 +72,23 @@ theorem exists_unbalancing_mem_of_transfer
       k⁻¹ * u * k ∈ s.h.S ⊓ centralizer ({y} : Set X) := by
     intro u hu
     have h1 : g⁻¹ * u * g ∈ E := by
-      rw [hE, mem_conjugate_iff]
+      rw [hE, SolAltLit.mem_conjugate_iff_conj]
       rwa [show g * (g⁻¹ * u * g) * g⁻¹ = u by group]
     have h2 : c⁻¹ * (g⁻¹ * u * g) * c ∈ conjugate E c := by
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       rwa [show c * (c⁻¹ * (g⁻¹ * u * g) * c) * c⁻¹ = g⁻¹ * u * g by group]
     have h3 := hcE h2
     rwa [show c⁻¹ * (g⁻¹ * u * g) * c = k⁻¹ * u * k by rw [hk]; group] at h3
   set T := conjugate (s.h.S ⊓ centralizer ({y} : Set X)) k⁻¹ with hT
   have hmemT : ∀ t, t ∈ T ↔ k⁻¹ * t * k ∈ s.h.S ⊓ centralizer ({y} : Set X) := by
     intro t
-    rw [hT, mem_conjugate_iff, inv_inv]
+    rw [hT, SolAltLit.mem_conjugate_iff_conj, inv_inv]
   have hTsyl : Seven.IsSylowIn T (centralizer ({s.h.x} : Set X)) := by
     have hSy : Seven.IsSylowIn (s.h.S ⊓ centralizer ({y} : Set X)) (centralizer ({y} : Set X)) :=
       ⟨inf_le_right, P, hP⟩
     have h1 := isSylowIn_conjugate hSy k⁻¹
     rw [hT]
-    rwa [conjugate_centralizer_singleton, inv_inv,
+    rwa [ASVolI.burnsideJ410_conj_centralizer, inv_inv,
       show k * y * k⁻¹ = s.h.x by rw [← hky]; group] at h1
   have hCT : s.h.S ⊓ centralizer ({s.h.x} : Set X) ≤ T := fun u hu => (hmemT u).mpr (hkC u hu)
   set b := k * s.h.a * k⁻¹ with hb
@@ -123,7 +125,7 @@ theorem exists_unbalancing_mem_of_transfer
   have hZK : center (OddBar K) = ⊥ := by
     obtain ⟨-, -, -, -, ⟨e₁, -⟩, ⟨e₂, -⟩, -⟩ :=
       isomorphic_correspondence_sylow_growth hKc rfl rfl rfl rfl
-    exact center_eq_bot_of_mulEquiv (e₁.symm.trans e₂) s.center_J
+    exact center_eq_bot_congr (e₁.symm.trans e₂) s.center_J
   have hKJ : conjugate K k = s.h.J := by
     by_contra hne
     have hL := hKU'.2.2.2.1

@@ -9,16 +9,15 @@ import CFSG.GroupTheory.OddConjInvCommute
 import CFSG.GroupTheory.OddInversion
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Bridge.Asc72Lift
 public import CFSG.Timmesfeld.Bridge.Asc73Quotient
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -55,7 +54,7 @@ private theorem commute_mul_of_mem_commSet {X : Type*} [Group X] {S : Set X} (hS
         show v * (v * x * v) = (v * v) * x * v by group, hv2, one_mul]
     rw [mul_assoc, hxv, hPdef, mul_assoc]
   rcases hS.2 (u * x) hwS v hvS with hdvd | hodd
-  · exact hwc ((CFSG.Timmesfeld.commute_iff_mul_sq_eq_one (hS.mul_self_eq_one hwS) hv2).2
+  · exact hwc ((commute_iff_sq_eq_one (hS.mul_self_eq_one hwS) hv2).2
       (orderOf_dvd_iff_pow_eq_one.mp hdvd))
   · have hodd' : Odd (orderOf (P * x')) := by rwa [hwv] at hodd
     have hPinv : P⁻¹ = P := inv_eq_of_mul_eq_one_right hP2
@@ -118,7 +117,7 @@ theorem commute_of_mem_closure_commSet_of_odd {X : Type*} [Group X] {S : Set X}
         _ = u * x * u⁻¹ := by rw [hS.inv_eq hu]
         _ = x⁻¹ := hux
     simpa [← h1] using mul_inv_cancel x
-  exact hxne ((CFSG.GroupTheory.pow_eq_self_of_odd_of_mul_self_eq_one hxx ⟨j, hk⟩).symm.trans
+  exact hxne ((cbtPow_odd hxx ⟨j, hk⟩).symm.trans
     (pow_orderOf_eq_one x))
 
 theorem mem_closure_commSet_centSet_of_mul_mem {X : Type*} [Group X] {S : Set X} {a c : X}

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Hall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,43 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem commutator_le_self (N : Subgroup G) : ⁅N, N⁆ ≤ N :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact N.mul_mem (N.mul_mem (N.mul_mem ha hb) (N.inv_mem ha)) (N.inv_mem hb)
-
-theorem le_normalizer_of_derived_le {N Y : Subgroup G} (hYN : Y ≤ N) (hC : ⁅N, N⁆ ≤ Y) :
-    N ≤ Subgroup.normalizer (Y : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 := hC (Subgroup.commutator_mem_commutator hn (hYN hy))
-    have := Y.mul_mem h1 hy
-    simpa [commutatorElement_def, mul_assoc] using this
-  · intro hy
-    have h1 := hC (Subgroup.commutator_mem_commutator (N.inv_mem hn) (hYN hy))
-    have := Y.mul_mem h1 hy
-    simpa [commutatorElement_def, mul_assoc] using this
-
-theorem mem_normalizer_of_map_conj_eq {B : Subgroup G} {g : G}
-    (h : B.map (MulAut.conj g).toMonoidHom = B) : g ∈ Subgroup.normalizer (B : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : g * y * g⁻¹ ∈ B.map (MulAut.conj g).toMonoidHom := ⟨y, hy, by simp⟩
-    rwa [h] at this
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨b, hb, hbe⟩ := hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hbe
-    have : b = y := by
-      have := congrArg (fun z => g⁻¹ * z * g) hbe
-      simpa [mul_assoc] using this
-    exact this ▸ hb
 
 variable [Finite G]
 
@@ -59,10 +26,10 @@ theorem exists_hall_of_commutator {X N T : Subgroup G} (hNX : N ≤ X)
   set Q := T ⊓ N with hQdef
   have hQ : IsSylowTwoOf Q N := B6.isSylowTwoOf_inf_normal hT hNX hXN
   have hQC : Q ≤ Subgroup.normalizer ((⁅N, N⁆ : Subgroup G) : Set G) :=
-    hQ.1.trans ((le_sup_left : N ≤ N ⊔ N).trans (A3.sup_le_normalizer_commutator N N))
+    hQ.1.trans ((le_sup_left : N ≤ N ⊔ N).trans (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized N N))
   have hQC2 : IsPGroup 2 ↥(Q ⊔ ⁅N, N⁆) := IsPGroup.to_sup_of_normal_right' hQ.2.1 hC hQC
   have hCQ : ⁅N, N⁆ ≤ Q := by
-    have := F1.eq_of_isSylowTwoOf_le hQ (sup_le hQ.1 (commutator_le_self N)) hQC2 le_sup_left
+    have := F1.eq_of_isSylowTwoOf_le hQ (sup_le hQ.1 (sd_commutator_self_le N)) hQC2 le_sup_left
     rw [this]
     exact le_sup_right
   have hNQ : N ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_of_derived_le hQ.1 hCQ
@@ -91,7 +58,7 @@ theorem exists_hall_of_commutator {X N T : Subgroup G} (hNX : N ≤ X)
     exact Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hoddR)
   obtain ⟨B, hBN, hQB, hQBs, hBc, hBi⟩ := H13.exists_complement_of_coprime hQ.1 hNQ hcop
   have hBodd : Odd (Nat.card B) := hBc ▸ hoddR
-  obtain ⟨b, hb⟩ := B6.exists_relIndex_eq_two_pow hXN h2
+  obtain ⟨b, hb⟩ := exists_relIndex_eq_two_pow' hXN h2
   have hBX : Lin2.IsHallTwoPrimeOf B X := by
     refine ⟨hBN.trans hNX, hBodd, a + b, ?_⟩
     rw [← Subgroup.relIndex_mul_relIndex B N X hBN hNX, hBi, ha, hb, pow_add]
@@ -99,7 +66,7 @@ theorem exists_hall_of_commutator {X N T : Subgroup G} (hNX : N ≤ X)
   ·
     have h1 : ⁅x, y⁆ ∈ ⁅B, B⁆ := Subgroup.commutator_mem_commutator hx hy
     have h2 : ⁅x, y⁆ ∈ Q ⊓ B :=
-      ⟨hCQ (Subgroup.commutator_mono hBN hBN h1), commutator_le_self B h1⟩
+      ⟨hCQ (Subgroup.commutator_mono hBN hBN h1), sd_commutator_self_le B h1⟩
     rw [hQB, Subgroup.mem_bot] at h2
     exact commutatorElement_eq_one_iff_mul_comm.mp h2
   ·
@@ -111,7 +78,7 @@ theorem exists_hall_of_commutator {X N T : Subgroup G} (hNX : N ≤ X)
       exact (Subgroup.mem_normalizer_iff.mp (hXN htX) y).mp (hBN hy)
     have hB'c : Nat.card B' = Nat.card B :=
       Subgroup.card_map_of_injective (MulAut.conj t).injective
-    have hQB' : Q ⊓ B' = ⊥ := H13.inf_eq_bot_of_odd_of_isPGroup hQ.2.1 (hB'c ▸ hBodd)
+    have hQB' : Q ⊓ B' = ⊥ := inf_eq_bot_of_two hQ.2.1 (hB'c ▸ hBodd)
     have hcN : Nat.card N = Nat.card Q * Nat.card B := by
       have h1 := Subgroup.relIndex_mul_card (H := B) (K := N)
       rw [inf_eq_left.mpr hBN, hBi] at h1
@@ -130,7 +97,7 @@ theorem exists_hall_of_commutator {X N T : Subgroup G} (hNX : N ≤ X)
     obtain ⟨q, hqQ, hqB⟩ := H13.exists_mem_conj_of_complements hQ.1 hNQ hQ.2.1 hoddR hBN hQB
       hQBs hB'N hQB' hQB's
     have hqt : q⁻¹ * t ∈ Subgroup.normalizer (B : Set G) := by
-      apply mem_normalizer_of_map_conj_eq
+      apply mem_normalizer_of_map_conj_eq_self
       have h1 : B.map (MulAut.conj (q⁻¹ * t)).toMonoidHom =
           (B.map (MulAut.conj t).toMonoidHom).map (MulAut.conj q⁻¹).toMonoidHom := by
         rw [Subgroup.map_map]

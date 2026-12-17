@@ -121,7 +121,7 @@ theorem lemma33 {T : Type*} [Group T] [Finite T] (hT : IsPGroup 2 T) (A : Subgro
                 φ.toMonoidHom) := (Subgroup.card_map_of_injective φ.injective).symm
           _ ≤ Nat.card (Subgroup.centralizer ({x} : Set T)) := Subgroup.card_le_of_le h1
           _ ≤ 2 ^ 2 := hcard_cent
-      obtain ⟨m, hm, hγ⟩ := CFSG.GH74.Uniqueness.SU.SU1.ig10_24 2 Nat.prime_two
+      obtain ⟨m, hm, hγ⟩ := CFSG.GH74.Uniqueness.SU.SU1.b_maximalClass_of_small_centralizer 2 Nat.prime_two
         (Shrink.{0} T) hP' (by rw [hcard']; omega) (φ.symm x) hcb
       rcases CFSG.GH74.Uniqueness.SU.SU1.b_two_maximalClass_shape (Shrink.{0} T) hP'
           (by rw [hcard']; exact h8lt) m hm hγ with

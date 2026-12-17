@@ -5,6 +5,12 @@ public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8CaseThree
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -16,33 +22,7 @@ section Iso
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem commutator_eq_top_of_mulEquiv (e : X ≃* Y) (h : commutator Y = ⊤) :
-    commutator X = ⊤ := by
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup Y) ⊤ e.symm.toMonoidHom
-  rw [map_top_of_surjective _ e.symm.surjective] at h1
-  rw [commutator_def, ← h1, ← commutator_def, h, map_top_of_surjective _ e.symm.surjective]
-
-theorem map_center_mulEquiv (e : X ≃* Y) : (center X).map e.toMonoidHom = center Y := by
-  ext y
-  rw [mem_map_equiv, mem_center_iff, mem_center_iff]
-  constructor
-  · intro hy g
-    apply e.symm.injective
-    rw [map_mul, map_mul, hy]
-  · intro hy g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-
 end Iso
-
-theorem inf_subgroupOf_eq {G : Type*} [Group G] (H K L : Subgroup G) :
-    H.subgroupOf L ⊓ K.subgroupOf L = (H ⊓ K).subgroupOf L := by
-  ext x
-  simp only [mem_inf, mem_subgroupOf]
-
-theorem card_subgroupOf_of_le {G : Type*} [Group G] {H L : Subgroup G} (hHL : H ≤ L) :
-    Nat.card (H.subgroupOf L) = Nat.card H :=
-  Nat.card_congr (subgroupOfEquivOfLe hHL).toEquiv
 
 theorem sum_vec2 : ∀ i j : Fin 8, i ≠ j → ∑ k, vec2 i j k = 0 := by decide
 
@@ -241,17 +221,17 @@ theorem normal_wPlus : (wPlus.subgroupOf wE8).Normal := by
     (alternatingGroup.normal (α := Fin 240)).conj_mem _ hn'.2 g⟩
 
 theorem perfect_wPlus : commutator (wPlus.subgroupOf wE8) = ⊤ :=
-  commutator_eq_top_of_mulEquiv wPlusEquiv h.model.perfect
+  commutator_eq_top_of_mulEquiv' wPlusEquiv h.model.perfect
 
 theorem card_center_wPlus : Nat.card (center (wPlus.subgroupOf wE8)) = 2 := by
-  rw [← h.model.card_center, ← map_center_mulEquiv wPlusEquiv,
+  rw [← h.model.card_center, ← center_map_mulEquiv wPlusEquiv,
     card_map_of_injective wPlusEquiv.injective]
 
 theorem lieModel_wPlus :
     CFSG.Blueprint.LieModel (wPlus.subgroupOf wE8 ⧸ center (wPlus.subgroupOf wE8))
       .POmegaPlus 4 2 1 :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.congr _ _ wPlusEquiv.symm
-    (map_center_mulEquiv wPlusEquiv.symm)) h.model.lieModel
+  Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ wPlusEquiv.symm
+    (center_map_mulEquiv wPlusEquiv.symm)) h.model.lieModel
 
 theorem aut_wPlus (φ : MulAut (wPlus.subgroupOf wE8)) :
     ∃ w : wE8, ∀ x : wPlus.subgroupOf wE8, (φ x : wE8) = w * x * w⁻¹ := by
@@ -295,15 +275,15 @@ theorem card_wE8 : Nat.card wE8 = 2 ^ 14 * 42525 := by
   norm_num
 
 theorem card_tSubW : Nat.card (tSub.subgroupOf wE8) = 2 ^ 14 := by
-  rw [card_subgroupOf_of_le h.sylow.tSub_le, h.sylow.card_tSub]
+  rw [natCard_subgroupOf h.sylow.tSub_le, h.sylow.card_tSub]
 
 theorem tSub_inf_wPlus :
     tSub.subgroupOf wE8 ⊓ wPlus.subgroupOf wE8 = tPlusSub.subgroupOf wE8 := by
-  rw [inf_subgroupOf_eq, h.sylow.tPlusSub_eq]
+  rw [Quasithin.EmptyFaithfulMultiple.subgroupOf_inf_subgroupOf, h.sylow.tPlusSub_eq]
 
 theorem card_tPlusW : Nat.card (tSub.subgroupOf wE8 ⊓ wPlus.subgroupOf wE8 : Subgroup wE8) =
     2 ^ 13 := by
-  rw [tSub_inf_wPlus h, card_subgroupOf_of_le (h.sylow.tPlusSub_eq ▸ inf_le_left.trans
+  rw [tSub_inf_wPlus h, natCard_subgroupOf (h.sylow.tPlusSub_eq ▸ inf_le_left.trans
     h.sylow.tSub_le), h.sylow.card_tPlusSub]
 
 theorem center_tSubW (t : wE8) (ht : t ∈ tSub.subgroupOf wE8)
@@ -484,7 +464,7 @@ theorem elem_Tp (B : Subgroup wE8) (hB : B ≤ tSub.subgroupOf wE8 ⊓ wPlus.sub
     rintro _ ⟨b, hb, rfl⟩
     exact congrArg Subtype.val (hB2 b hb)
   have hcomm : ∀ a ∈ B.map wE8.subtype, ∀ b ∈ B.map wE8.subtype, a * b = b * a :=
-    fun a ha b hb => comm_of_mul_self (hB'2 a ha) (hB'2 b hb) (hB'2 _ (mul_mem ha hb))
+    fun a ha b hb => comm_of_sq_eq_one (hB'2 a ha) (hB'2 b hb) (hB'2 _ (mul_mem ha hb))
   have key : ∀ b : wE8, b ∈ B ↔ (b : Equiv.Perm (Fin 240)) ∈ B.map wE8.subtype :=
     fun b => (mem_map_iff_mem wE8.subtype_injective).symm
   rcases h.abelian.abelian_tPlus _ hB'le hcomm
@@ -509,7 +489,7 @@ theorem elem_T (B : Subgroup wE8) (hB : B ≤ tSub.subgroupOf wE8) (hB2 : ∀ b 
     rintro _ ⟨b, hb, rfl⟩
     exact congrArg Subtype.val (hB2 b hb)
   have h1 := h.abelian.abelian_t _ hB'le
-    (fun a ha b hb => comm_of_mul_self (hB'2 a ha) (hB'2 b hb) (hB'2 _ (mul_mem ha hb)))
+    (fun a ha b hb => comm_of_sq_eq_one (hB'2 a ha) (hB'2 b hb) (hB'2 _ (mul_mem ha hb)))
     (by rw [card_map_of_injective wE8.subtype_injective, hBc])
   ext b
   rw [← mem_map_iff_mem wE8.subtype_injective, h1, mem_range_ιE1]
@@ -546,7 +526,7 @@ theorem mul_self_of_mem_eSub {x : Equiv.Perm (Fin 240)} (hx : x ∈ eSub) : x * 
 
 theorem comm_of_mem_eSub {x y : Equiv.Perm (Fin 240)} (hx : x ∈ eSub) (hy : y ∈ eSub) :
     x * y = y * x :=
-  comm_of_mul_self (mul_self_of_mem_eSub h hx) (mul_self_of_mem_eSub h hy)
+  comm_of_sq_eq_one (mul_self_of_mem_eSub h hx) (mul_self_of_mem_eSub h hy)
     (mul_self_of_mem_eSub h (mul_mem hx hy))
 
 theorem zPerm_mem_eSub : zPerm ∈ eSub := h.coords.signPerm_frameZ ▸ signPerm_mem_eSub h evenZ.2
@@ -647,7 +627,7 @@ theorem CW_eq : tSub.subgroupOf wE8 ⊓ centralizer ({⟨xPlane, xPlane_mem_wE8 
 
 theorem card_CW : Nat.card (tSub.subgroupOf wE8 ⊓
     centralizer ({⟨xPlane, xPlane_mem_wE8 h⟩} : Set wE8) : Subgroup wE8) = 2 ^ 13 := by
-  rw [CW_eq h, card_subgroupOf_of_le (inf_le_left.trans h.sylow.tSub_le), h.uArg.card_cT]
+  rw [CW_eq h, natCard_subgroupOf (inf_le_left.trans h.sylow.tSub_le), h.uArg.card_cT]
 
 theorem center_CW (c : wE8)
     (hc : c ∈ tSub.subgroupOf wE8 ⊓ centralizer ({⟨xPlane, xPlane_mem_wE8 h⟩} : Set wE8))
@@ -683,11 +663,11 @@ theorem zc_S {v : FrameVec} (hv : v ∈ evenSub)
 
 omit h in
 theorem S02_mem_sup : signPerm (vec2 0 2) ∈ e1Sub ⊔ closure {signPerm (vec2 0 2),
-    signPerm (vec2 4 6)} := mem_sup_right (subset_closure (Set.mem_insert _ _))
+    signPerm (vec2 4 6)} := Subgroup.mem_sup_right (subset_closure (Set.mem_insert _ _))
 
 omit h in
 theorem S46_mem_sup : signPerm (vec2 4 6) ∈ e1Sub ⊔ closure {signPerm (vec2 0 2),
-    signPerm (vec2 4 6)} := mem_sup_right (subset_closure (Set.mem_insert_of_mem _ rfl))
+    signPerm (vec2 4 6)} := Subgroup.mem_sup_right (subset_closure (Set.mem_insert_of_mem _ rfl))
 
 theorem zc (c : wE8)
     (hc : c ∈ tSub.subgroupOf wE8 ⊓ centralizer ({⟨xPlane, xPlane_mem_wE8 h⟩} : Set wE8))

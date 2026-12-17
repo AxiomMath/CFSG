@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCoverLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Mult
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSTransport
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,12 +17,6 @@ open Subgroup CFSG.EvenSporadicStandard CFSG.EvenSporadicStandard.Solomon78
   CFSG.ComponentClassification.PerfectAutomorphisms
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem mem_map_conj_iff (S : Subgroup X) (g x : X) :
-    x ∈ S.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ S := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
 
 theorem stdBare_of_quotient (hodd : Odd (Nat.card (center X))) {K : Subgroup X} (hK : ⁅K, K⁆ = K)
     (h : StdBare (K.map (q X))) : StdBare K :=
@@ -71,7 +66,7 @@ theorem solStd_of_quotient (hodd : Odd (Nat.card (center X))) {K : Subgroup X} {
     (isQuasisimple_of_quotient hKperf hq) ?_⟩
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hKu]
   intro c hc
-  rw [Solomon78.mem_normalizer_iff_map_conj_eq]
+  rw [sz32b_mem_normalizer_iff_map]
   refine map_conj_eq_of_perfect hK' fun k hk => ?_
   have h := hnorm c hc
   have : q X (c * k * c⁻¹) ∈ (K.map (q X)).map (conjHom (q X c)) :=

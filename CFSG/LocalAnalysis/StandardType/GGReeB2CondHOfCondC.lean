@@ -7,6 +7,7 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -17,17 +18,6 @@ private theorem zmod_pow_succ {N : ℕ} (a : ZMod N) (n : ℕ) : a^(n+1) = a^n *
 
 private theorem zmod_pow_mul_pow {N : ℕ} (a : ZMod N) (m n : ℕ) : a^m * a^n = a^(m+n) :=
   (pow_add a m n).symm
-
-private theorem two_pow_e_eq_one (m : ℕ) :
-    (2 : ZMod (2 ^ (2*m+1) - 1)) ^ (2*m+1) = 1 := by
-  set N : ℕ := 2 ^ (2*m+1) - 1
-  have hN : ((N : ℕ) : ZMod N) = 0 := ZMod.natCast_self N
-  have hone : 1 ≤ 2 ^ (2*m+1) := Nat.one_le_two_pow
-  have hsub : (2 ^ (2*m+1) - 1) + 1 = 2 ^ (2*m+1) := Nat.sub_add_cancel hone
-  have h : ((2 ^ (2*m+1) : ℕ) : ZMod N) = 1 := by
-    conv_lhs => rw [← hsub]
-    rw [Nat.cast_add, Nat.cast_one, hN, zero_add]
-  simpa [N, Nat.cast_pow] using h
 
 private theorem mul_cancel_of_mul_eq_one {R : Type*} [CommRing R] {a b : R} (hab : a * b = 1)
     {x y : R} (h : a * x = a * y) : x = y := by
@@ -85,14 +75,6 @@ private theorem theta_mul_eq_zero (m : ℕ) {x : ZMod (2 ^ (2*m+1) - 1)}
     (h : (2:ZMod (2 ^ (2*m+1) - 1))^m * x = 0) : x = 0 := by
   have h' : (2:ZMod (2 ^ (2*m+1) - 1))^m * x = 2^m * 0 := by rw [h, mul_zero]
   exact theta_cancel (m := m) h'
-
-private theorem sum_range_two_pow (e : ℕ) : ∑ i ∈ Finset.range e, 2^i = 2^e - 1 := by
-  induction e with
-  | zero => simp
-  | succ e ih =>
-    rw [Finset.sum_range_succ, ih, pow_succ]
-    have : 1 ≤ 2^e := Nat.one_le_two_pow
-    omega
 
 
 private theorem two_pow_pos_sub_one (e : ℕ) [NeZero e] : 0 < 2^e - 1 := by

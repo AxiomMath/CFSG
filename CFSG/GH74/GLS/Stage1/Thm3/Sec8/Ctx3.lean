@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -37,7 +39,7 @@ theorem U_le_S1 (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U 
   hs.U_le.trans (sup_le ((hs.W₁_le_Q₁).trans (hs.Q₁_le_S1)) ((hs.W₂_le_Q₂).trans (hs.Q₂_le_S1 hII)))
 
 theorem U_le_S (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) : U ≤ S :=
-  (hs.U_le_S1 hII).trans S1_le_S
+  (hs.U_le_S1 hII).trans Sec7.Cfg7.S1_le_S
 
 theorem W₁_normal_Q₁ (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     ∀ x ∈ Qof S K₁, ∀ w ∈ W₁, x * w * x⁻¹ ∈ W₁ :=
@@ -59,14 +61,14 @@ theorem card_W₂ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ 
 
 theorem relIndex_W₂ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     W₂.relIndex (Qof S K₂) = 2 := by
-  have h1 := Basic.card_mul_relIndex_of_le hs.W₂_max.1
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hs.W₂_max.1
   have h2 := hs.card_W₂ hII
   have hpos : 0 < Nat.card ↥W₂ := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_left hpos (by omega)
 
 theorem relIndex_W₁ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     W₁.relIndex (Qof S K₁) = 2 := by
-  have h1 := Basic.card_mul_relIndex_of_le hs.W₁_max.1
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hs.W₁_max.1
   have h2 := hs.card_W₁ hII
   have hpos : 0 < Nat.card ↥W₁ := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_left hpos (by omega)
@@ -125,7 +127,7 @@ theorem W_comm_U (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K�
     (fun x hx1 hx2 => by
       have hx : x ∈ Qof S K₁ ⊓ Qof S K₂ := ⟨hs.W₁_le_Q₁ hx1, hs.W₂_le_Q₂ hx2⟩
       rw [hQ12] at hx
-      exact (M.mem_zpowers_of_sq hz2).1 hx)
+      exact (mem_zpowers_iff_of_mul_self hz2).1 hx)
     (hs.U_le hs.u_mem) hu2
   have hzc : ∀ c ∈ S, c * z = z * c := by
     intro c hc

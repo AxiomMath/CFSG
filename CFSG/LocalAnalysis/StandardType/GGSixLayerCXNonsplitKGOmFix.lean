@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGOmFree
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmegaRegular
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaSplit
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,20 +16,15 @@ open Module QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.RankThree.PartOne.
   LayerCores LayerCores.OrthRegular LayerFacts
 open scoped MatrixGroups
 
-theorem zpow_apply_eq_self {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {a : V ≃ₗ[K] V} {v : V} (h : a v = v) (k : ℤ) : (a ^ k) v = v := by
-  have hs : a ∈ MulAction.stabilizer (V ≃ₗ[K] V) v := h
-  exact Subgroup.zpow_mem _ hs k
-
 theorem not_le_of_isSolvable {G : Type*} [Group G] {T H : Subgroup G} (hTq : CFSG.IsQuasisimple T)
     (hH : Group.IsSolvable H) : ¬ T ≤ H := by
   intro hTH
   obtain ⟨k, hk⟩ := exists_ggDer_eq_bot hH
   have h1 : T ≤ ⊥ := by
-    calc T = ggDer T k := (ggDer_of_perfect (ggCommutator_eq_of_isQuasisimple hTq) k).symm
+    calc T = ggDer T k := (ggDer_of_perfect (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hTq) k).symm
       _ ≤ ggDer H k := ggDer_mono hTH k
       _ = ⊥ := hk
-  obtain ⟨u, u', huu⟩ := exists_mul_ne_of_isQuasisimple hTq
+  obtain ⟨u, u', huu⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hTq
   have hu : u = 1 := Subtype.ext (Subgroup.mem_bot.mp (h1 u.2))
   have hu' : u' = 1 := Subtype.ext (Subgroup.mem_bot.mp (h1 u'.2))
   exact huu (by rw [hu, hu'])
@@ -60,7 +56,7 @@ theorem structure_of_isSubnormal (hR : (polarBilin R).Nondegenerate)
   classical
   have := finite_linearEquiv (K := K) (V := W)
   set O := TauCeti.QuadraticMap.orthogonalGroup R with hO
-  have hTO : T ≤ O := ggSubnormal_le hTs
+  have hTO : T ≤ O := Assembly.IsSubnormal.le hTs
   have h3 : 3 ≤ finrank K W := by
     by_contra h
     exact not_le_of_isSolvable hTq (isSolvable_orthogonalGroup_of_finrank_le_two hR (by omega))
@@ -72,7 +68,7 @@ theorem structure_of_isSubnormal (hR : (polarBilin R).Nondegenerate)
     ⟨hTO, hTs, (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
       hTq⟩
   have hTc : T ≤ ⁅O, O⁆ := by
-    rw [← ggCommutator_eq_of_isQuasisimple hTq]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hTq]
     exact Subgroup.commutator_mono hTO hTO
   refine ⟨h4, ?_⟩
   by_cases hsp : SplitFour R
@@ -141,8 +137,8 @@ theorem structure_of_isSubnormal (hR : (polarBilin R).Nondegenerate)
     obtain ⟨hq, -⟩ := LayerPDiv.isQuasisimple_commutator_of_not_split hR h3 hsp
     refine ⟨hsp, ?_⟩
     have hOA : CFSG.Assembly.IsComponentOf ⁅O, O⁆ O :=
-      ⟨ggCommutator_self_le O, ggSubnormal_of_normal (ggCommutator_self_le O)
-        fun u hu s hs => LayerPDiv.conj_mem_commutator_self O hu hs,
+      ⟨Subgroup.commutator_le_self O, ggSubnormal_of_normal (Subgroup.commutator_le_self O)
+        fun u hu s hs => layer_conj_mem O hu hs,
         (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hq⟩
     rcases isComponentOf_eq_or_commute hTA hOA with h | h
     · exact h

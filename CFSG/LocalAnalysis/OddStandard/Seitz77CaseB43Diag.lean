@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB45Basic
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseBasic
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB41Mod
-public import CFSG.LocalAnalysis.OddStandard.Seitz77UElem
 
 public section
 
@@ -71,32 +70,27 @@ theorem mem_sup_cs {X : Subgroup G} (hX : X ≤ A) {g : G} :
     g ∈ X ⊔ cs t X ↔ ∃ x ∈ X, ∃ y ∈ X, g = x * (t * y * t⁻¹) := by
   constructor
   · intro hg
-    obtain ⟨x, hx, z, hz, rfl⟩ := mem_sup_of_forall_comm (fun x hx y hy => P.comm_X_cs hX hx hy) hg
+    obtain ⟨x, hx, z, hz, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun x hx y hy => P.comm_X_cs hX hx hy) hg
     rw [mem_cs] at hz
     refine ⟨x, hx, t⁻¹ * z * t, hz, ?_⟩
     have : t * (t⁻¹ * z * t) * t⁻¹ = z := by group
     rw [this]
   · rintro ⟨x, hx, y, hy, rfl⟩
-    exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_cs_iff.mpr hy))
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_cs_iff.mpr hy))
 
 omit P in
 theorem isElemAbelian_cs {X : Subgroup G} (hX : IsElemAbelian 2 X) (g : G) :
     IsElemAbelian 2 (cs g X) := by
-  refine isElemAbelian_of_forall_two (fun y hy y' hy' => ?_) (fun y hy => ?_)
+  refine LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of (fun y hy y' hy' => ?_) (fun y hy => ?_)
   · rw [mem_cs] at hy hy'
-    have h := comm_of_isElemAbelian_two hX hy hy'
+    have h := LocalAnalysis.RankThreeTheoremC.parity_comm hX hy hy'
     calc y * y' = g * ((g⁻¹ * y * g) * (g⁻¹ * y' * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * y' * g) * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
       _ = y' * y := by group
   · rw [mem_cs] at hy
-    have h := mul_self_of_isElemAbelian_two hX hy
+    have h := IsElemAbelian.mul_self_eq_one hX hy
     calc y * y = g * ((g⁻¹ * y * g) * (g⁻¹ * y * g)) * g⁻¹ := by group
       _ = 1 := by rw [h]; group
-
-omit P in
-theorem isElemAbelian_sup_of_comm {X Y : Subgroup G} (hX : IsElemAbelian 2 X)
-    (hY : IsElemAbelian 2 Y) (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
-    IsElemAbelian 2 (X ⊔ Y) := CFSG.Open.IsElemAbelian.sup_of_commute hX hY hc
 
 theorem card_sup_cs {X : Subgroup G} (hX : X ≤ A) :
     Nat.card ↥(X ⊔ cs t X) = Nat.card ↥X * Nat.card ↥X := by
@@ -113,9 +107,9 @@ theorem diag_comm_t {a : G} (ha : a ∈ A) : a * (t * a * t⁻¹) * t = t * (a *
 theorem comm_diag {X : Subgroup G} (hXA : X ≤ A) (hX : IsElemAbelian 2 X) {x y : G} (hx : x ∈ X)
     (hy : y ∈ X) :
     ⁅x * (t * y * t⁻¹), t⁆ = (x * y⁻¹) * (t * (x * y⁻¹) * t⁻¹) := by
-  have hx2 : x⁻¹ = x := inv_eq_of_mul_eq_one_right (mul_self_of_isElemAbelian_two hX hx)
-  have hy2 : y⁻¹ = y := inv_eq_of_mul_eq_one_right (mul_self_of_isElemAbelian_two hX hy)
-  have hxy : x * y = y * x := comm_of_isElemAbelian_two hX hx hy
+  have hx2 : x⁻¹ = x := inv_eq_of_mul_eq_one_right (IsElemAbelian.mul_self_eq_one hX hx)
+  have hy2 : y⁻¹ = y := inv_eq_of_mul_eq_one_right (IsElemAbelian.mul_self_eq_one hX hy)
+  have hxy : x * y = y * x := LocalAnalysis.RankThreeTheoremC.parity_comm hX hx hy
   have hc : y * x⁻¹ = x * y⁻¹ := by rw [hx2, hy2, hxy]
   have key : ∀ z : G, t * z⁻¹ * t⁻¹ = (t * z * t⁻¹)⁻¹ := fun z => by group
   have e1 : t * (t * y * t⁻¹)⁻¹ * t⁻¹ = y⁻¹ := by
@@ -136,7 +130,7 @@ theorem diag_facts {X R : Subgroup G} (hXA : X ≤ A) (hX : IsElemAbelian 2 X)
       R ≤ X ⊔ cs t X ∧ X ⊔ cs t X ≤ centralizer (R : Set G) ∧
       (X ⊔ cs t X) ⊓ centralizer ({t} : Set G) = R ∧ ⁅X ⊔ cs t X, zpowers t⁆ = R := by
   have hD : IsElemAbelian 2 (X ⊔ cs t X) :=
-    isElemAbelian_sup_of_comm hX (isElemAbelian_cs hX t) fun x hx y hy => P.comm_X_cs hXA hx hy
+    Quasithin.S151S8.isElemAbelian_sup_of_comm hX (isElemAbelian_cs hX t) fun x hx y hy => P.comm_X_cs hXA hx hy
   have hRD : R ≤ X ⊔ cs t X := by
     intro v hv
     obtain ⟨a, ha, rfl⟩ := (hR v).mp hv
@@ -146,7 +140,7 @@ theorem diag_facts {X R : Subgroup G} (hXA : X ≤ A) (hX : IsElemAbelian 2 X)
   · intro g hg
     rw [mem_centralizer_iff]
     intro v hv
-    exact (comm_of_isElemAbelian_two hD hg (hRD hv)).symm
+    exact (LocalAnalysis.RankThreeTheoremC.parity_comm hD hg (hRD hv)).symm
   · refine le_antisymm ?_ (le_inf hRD ?_)
     · rintro g ⟨hgD, hgt⟩
       obtain ⟨x, hx, y, hy, rfl⟩ := (P.mem_sup_cs hXA).mp hgD
@@ -187,7 +181,7 @@ theorem diag_facts {X R : Subgroup G} (hXA : X ≤ A) (hX : IsElemAbelian 2 X)
         exact ⟨x * y⁻¹, X.mul_mem hx (X.inv_mem hy), (P.comm_diag hXA hX hx hy)⟩
     · intro v hv
       obtain ⟨a, ha, rfl⟩ := (hR v).mp hv
-      have ha2 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (mul_self_of_isElemAbelian_two hX ha)
+      have ha2 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (IsElemAbelian.mul_self_eq_one hX ha)
       have e : a * (t * a * t⁻¹) = ⁅a, t⁆ := by
         rw [commutatorElement_def, ha2]
         group

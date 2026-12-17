@@ -53,7 +53,7 @@ theorem odd_E6_pure_graph_not_smallType {K : Type} [Field K] [Finite K] (hK : Od
   have hxG : x ∈ adjointGroup TwistTag.E6.tag k :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag k b).1
   have hdb : baseChangeGL ι (rootDiagUnit TwistTag.E6.tag a) = rootDiagUnit TwistTag.E6.tag b :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hPι : baseChangeGL ι (diagramMap TwistTag.E6 K) = P := baseChangeGL_diagramMap ι TwistTag.E6
   have hxconj : ∀ h : adjointGroup TwistTag.E6.tag K,
       x * P * baseChangeGL ι (h : ModGL TwistTag.E6.tag K) * (x * P)⁻¹ =
@@ -156,7 +156,7 @@ theorem odd_E6_pure_graph_not_smallType {K : Type} [Field K] [Finite K] (hK : Od
         group
       rw [h2] at h1
       exact Subtype.ext (hinj h1.symm)
-  have hL' := isComponentOf_map_of_injective φ hφ hL
+  have hL' := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map φ hφ hL
   rw [hmap] at hL'
   exact fun hs => e6_rational_graph_coset_not_smallType p hp2 n.pos halg (Or.inl rfl) hxR hx2 hL'
     ((smallType_congr (L.equivMapOfInjective φ hφ)).1 hs)
@@ -218,7 +218,7 @@ theorem odd_twistedE6_outer_not_smallType {p f : ℕ} (hp : p.Prime) (hf : 1 ≤
     hHG hgH
   have hbG := (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag k b).1
   have hxG : x ∈ adjointGroup TwistTag.E6.tag k := mul_mem hgG hbG
-  have hdb : baseChangeGL ι D = rootDiagUnit TwistTag.E6.tag b := baseChangeGL_rootDiagUnit ι _
+  have hdb : baseChangeGL ι D = rootDiagUnit TwistTag.E6.tag b := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι _
   have hPι : baseChangeGL ι (diagramMap TwistTag.E6 K) = P := baseChangeGL_diagramMap ι TwistTag.E6
   have hxconj : ∀ h : graphFixedRootGroup TwistTag.E6 K σ.toRingHom,
       x * P * baseChangeGL ι (h : ModGL TwistTag.E6.tag K) * (x * P)⁻¹ =
@@ -312,7 +312,7 @@ theorem odd_twistedE6_outer_not_smallType {p f : ℕ} (hp : p.Prime) (hf : 1 ≤
         group
       rw [h2] at h1
       exact Subtype.ext (hinj h1.symm)
-  have hL' := isComponentOf_map_of_injective φ hφ hL
+  have hL' := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map φ hφ hL
   rw [hmap] at hL'
   exact fun hs => e6_rational_graph_coset_not_smallType p hp2 hf halg (Or.inr rfl) hxR' hx2 hL'
     ((smallType_congr (L.equivMapOfInjective φ hφ)).1 hs)

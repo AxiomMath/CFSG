@@ -293,10 +293,10 @@ theorem PartnerPatternBPair.of_toral_normal_odd (hm : 8 ≤ m) (hMFZ : FundNonce
           omega
         rcases hlt' with h | h
         · exact (hjc (jj a) (jj b) h).conjSub y
-        · exact commutes_symm ((hjc (jj b) (jj a) h).conjSub y)
+        · exact Generic.Commutes.symm ((hjc (jj b) (jj a) h).conjSub y)
       pair := fun a b h => by
         obtain ⟨W, hW⟩ := hjp (jj a) (jj b) h (by have := b.isLt; show b.val + 1 < m; omega)
-        exact ⟨_, ModelFacts.linearBlockStandardPair_map_conj hW y⟩ }
+        exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW y⟩ }
   let pp : Fin (m - 1) := ⟨p₀.val, by omega⟩
   have hjpp : jj pp = p₀ := Fin.ext rfl
   have hfix' : ∀ a, a ≠ pp → Commutes β (nd.J a) := fun a ha => by

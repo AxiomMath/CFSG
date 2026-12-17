@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32NLem14332h
 public import CFSG.Quasithin.Vol2.GoldschmidtL128Four3
 public import CFSG.Quasithin.Background.G2SL3Four
 public import CFSG.Quasithin.Background.G2SL3Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,25 +16,9 @@ namespace L1444
 
 variable {G : Type} [Group G]
 
-theorem card_map_mul_card_inf_ker {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    (K : Subgroup A) : Nat.card (K.map f) * Nat.card ↥(K ⊓ f.ker) = Nat.card K := by
-  let g : K →* B := f.comp K.subtype
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv] at h1
-  have hr : g.range = K.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hk : Nat.card g.ker = Nat.card ↥(K ⊓ f.ker) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1 : A), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩
-        left_inv := fun x => rfl
-        right_inv := fun y => rfl }
-  rw [hr, hk] at h1
-  exact h1.symm
-
 theorem card_secImg_mul [Finite G] {A B X : Subgroup G} [(B.subgroupOf A).Normal]
     (hXA : X ≤ A) : Nat.card (secImg A B X) * Nat.card ↥(X ⊓ B) = Nat.card X := by
-  have h := card_map_mul_card_inf_ker (secMk A B) (X.subgroupOf A)
+  have h := l2cr_su5t_card_map_mul_card_inf_ker (secMk A B) (X.subgroupOf A)
   have e1 : X.subgroupOf A ⊓ (secMk A B).ker = (X ⊓ B).subgroupOf A := by
     ext x
     simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf, MonoidHom.mem_ker, secMk_eq_one_iff]
@@ -88,17 +73,6 @@ theorem exists_gh [Finite G] {T L V V₂ : Subgroup G} [IsMulCommutative ↥V]
     · have := J.mul_mem (J.inv_mem hbJ') (hV₂J _ hv2)
       simpa using this
   · exact sup_le (sup_le inf_le_left (hrV _ (L.inv_mem hl₁))) (hrV _ (L.inv_mem hl₂))
-
-theorem rconj_eq_self {V : Subgroup G} {l : G} (hl : l ∈ Subgroup.normalizer (V : Set G)) :
-    rconj V l = V := by
-  apply le_antisymm
-  · intro y hy
-    rw [mem_rconj] at hy
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hl) _).mp hy
-    simpa [mul_assoc] using this
-  · intro y hy
-    rw [mem_rconj]
-    exact (Subgroup.mem_normalizer_iff.mp hl y).mp hy
 
 end L1444
 
@@ -161,7 +135,7 @@ theorem lemma1444Four_of_inputs (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
     rw [hW]
     exact le_antisymm ((inf_le_inf_left _ hSgLT).trans hUO.le) (le_inf hVU hVSg)
   have hSgV : Sg = V := by
-    rw [hSj, hWV, rconj_eq_self (hLV hg), rconj_eq_self (hLV hh), sup_idem, sup_idem]
+    rw [hSj, hWV, rconj_eq_of_mem_normalizer (hLV hg), rconj_eq_of_mem_normalizer (hLV hh), sup_idem, sup_idem]
   have hO₂L : pCoreOf 2 L ≤ Sg := by
     rw [hSg]
     refine le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans ?_) ?_ (pCoreOf_isPGroup 2 L)

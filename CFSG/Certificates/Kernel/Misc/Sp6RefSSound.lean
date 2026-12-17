@@ -9,15 +9,8 @@ namespace CFSG.KC.Misc.Sp6RefS
 
 open CFSG.KD.Sp62 CFSG.KD.Sp6RefS CFSG.KC.Loop CFSG.KC.Misc.Clos
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : CFSG.KD.Sp6A2.strictB y k = k y := by
-  cases y <;> rfl
-
 theorem commB_iff {a b : Nat} : commB a b = true ↔ MULF a b = MULF b a := by
   rw [commB, Nat.beq_eq]
-
-private theorem bAnd_eq (a b : Bool) :
-    Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
 
 private theorem recAll_iff (g : Nat → Bool) : ∀ n,
     Nat.rec (motive := fun _ => Bool) true
@@ -27,7 +20,7 @@ private theorem recAll_iff (g : Nat → Bool) : ∀ n,
   | n + 1 => by
     change Bool.rec (motive := fun _ => Bool) false (Nat.rec (motive := fun _ => Bool) true
       (fun k ih => Bool.rec (motive := fun _ => Bool) false ih (g k)) n) (g n) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, recAll_iff g n]
+    rw [C690.gcBA, Bool.and_eq_true, recAll_iff g n]
     constructor
     · rintro ⟨h1, h2⟩ k hk
       rcases Nat.lt_succ_iff_lt_or_eq.1 hk with h | h

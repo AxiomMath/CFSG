@@ -107,7 +107,7 @@ theorem le_normalizer_P'_of (nM : M ≤ Subgroup.normalizer (L : Set G))
   have hV : t ∈ Subgroup.normalizer (blockU L : Set G) :=
     NatBlock.le_normalizer_blockU_of_le nM (sylow.le ht)
   have hC : t ∈ Subgroup.normalizer (Subgroup.centralizer (blockU L : Set G) : Set G) :=
-    mem_normalizer_centralizer hV
+    LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set hV
   have h1 := Subgroup.mem_normalizer_iff.1 hC p
   have h2 := Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer ht : t ∈ Subgroup.normalizer
     (T : Set G)) p
@@ -134,10 +134,10 @@ theorem oTwoIn_sup_eq (hyp : T2Hyp G L M n) (nM : M ≤ Subgroup.normalizer (L :
     sup_le Subgroup.le_normalizer ((hle.trans sylow.le).trans nM)
   apply le_antisymm
   · have hRU : oTwoIn (L ⊔ T') ≤ Subgroup.centralizer (blockU L : Set G) :=
-      hyp.natBlock.le_centralizer_of_two_quot le_sup_left hHN (oTwoIn_le _)
+      hyp.natBlock.le_centralizer_of_two_quot le_sup_left hHN (SixThree.oTwoIn_le _)
         (SixThree.le_normalizer_oTwoIn _)
-        (exists_pow_mem_centralizer_of_isPGroup (isPGroup_oTwoIn _) L)
-    exact (le_inf (oTwoIn_le _) hRU).trans (centralizer_U_of hyp nM sylow hle hge).le
+        (exists_pow_mem_centralizer_of_isPGroup (SixThree.isPGroup_oTwoIn _) L)
+    exact (le_inf (SixThree.oTwoIn_le _) hRU).trans (centralizer_U_of hyp nM sylow hle hge).le
   · have hPT' : cexP L T ≤ T' := le_sup_right.trans hge
     refine SixThree.le_oTwoIn_of_isPGroup (hPT'.trans le_sup_right) (isPGroup_cexP sylow) ?_
     exact sup_le (le_normalizer_P_of hyp nM sylow) (hle.trans (le_normalizer_P'_of nM sylow))

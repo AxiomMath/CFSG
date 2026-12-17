@@ -49,10 +49,10 @@ theorem mul_four_eq_one_of_twoGroup (hP : Q3CL.PartIHypG Ω) {K₀ : Subgroup Y}
     exact (WTool.mem_of_mem_USet_of_le hΩ hx hU inf_le_left).2
   have c := Q3CL.T8.ctxOf hP hWmem
   have hnc := Q3T6.Mu.thompsonGraphAll hP hK₀ hne hWmem
-  obtain ⟨ρ₁, hρ₁⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hM₁ hz₁ (hin hM₁ hz₁ c₁)
-  obtain ⟨ρ₂, hρ₂⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hM₂ hz₂ (hin hM₂ hz₂ c₂)
-  obtain ⟨ρ₃, hρ₃⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hM₃ hz₃ (hin hM₃ hz₃ c₃)
-  obtain ⟨ρ₄, hρ₄⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hM₄ hz₄ (hin hM₄ hz₄ c₄)
+  obtain ⟨ρ₁, hρ₁⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hM₁ hz₁ (hin hM₁ hz₁ c₁)
+  obtain ⟨ρ₂, hρ₂⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hM₂ hz₂ (hin hM₂ hz₂ c₂)
+  obtain ⟨ρ₃, hρ₃⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hM₃ hz₃ (hin hM₃ hz₃ c₃)
+  obtain ⟨ρ₄, hρ₄⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hM₄ hz₄ (hin hM₄ hz₄ c₄)
   exact c.mul_four_eq_one hP.cls hnc ρ₁ ρ₂ ρ₃ ρ₄ (by rw [hρ₁, hρ₂]; exact h₁₂)
     (by rw [hρ₁, hρ₃]; exact h₁₃) (by rw [hρ₂, hρ₃]; exact h₂₃) (by rw [hρ₁, hρ₄]; exact h₁₄)
     (by rw [hρ₂, hρ₄]; exact h₂₄) (by rw [hρ₃, hρ₄]; exact h₃₄) (by rw [hρ₁]; exact hz₁)

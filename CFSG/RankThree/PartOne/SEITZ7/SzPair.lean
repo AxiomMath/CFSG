@@ -50,13 +50,8 @@ theorem isRoot_of_mem_szRootsB
 theorem szW_smul
     {γ : Fin F4.tag.rank → ℤ} (hγ : γ ∈ szRootsA) : szW • γ ∈ szRootsB := by
   rw [szW, ReeTag.fixedRelElt, ReeTag.list_prod_map_fixedOrbitElement,
-    CFSG.LieType.Ree.wordProd_smul]
+    HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   exact szW_foldr γ hγ
-
-theorem rootSpan_mono' {τ : Tag} {K : Type} [Field K]
-    {S T : Set (Fin τ.rank → ℤ)} (h : S ⊆ T) :
-    rootSpan τ K S ≤ rootSpan τ K T :=
-  iSup₂_le fun α hα => le_iSup₂_of_le α (h hα) le_rfl
 
 theorem weylElt_mem_rootSpan' {τ : Tag} {K : Type} [Field K]
     {S : Set (Fin τ.rank → ℤ)} {j : Fin τ.rank}
@@ -71,15 +66,6 @@ theorem weylElt_mem_rootSpan' {τ : Tag} {K : Type} [Field K]
   rw [CFSG.LieType.Chevalley.weylElt_eq_xUnit_mul]
   exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
 
-theorem torusElt_mem_rootSpan' {τ : Tag} {K : Type} [Field K]
-    {S : Set (Fin τ.rank → ℤ)} {j : Fin τ.rank}
-    (h1 : (Pi.single j 1 : Fin τ.rank → ℤ) ∈ S) (h2 : (-Pi.single j 1 : Fin τ.rank → ℤ) ∈ S)
-    (u : Kˣ) : torusElt τ K j u ∈ rootSpan τ K S := by
-  have e : torusElt τ K j u = weylElt τ K j u * (weylElt τ K j 1)⁻¹ :=
-    eq_mul_inv_of_mul_eq (weylElt_eq_torusElt_mul_weylElt_one j u).symm
-  rw [e]
-  exact mul_mem (weylElt_mem_rootSpan' h1 h2 u) (inv_mem (weylElt_mem_rootSpan' h1 h2 1))
-
 section Pair
 
 variable (K : Type) [Field K] [Finite K] [CharP K F4.prime] (a : ℕ)
@@ -93,14 +79,14 @@ theorem rankOneGroupTwo_le_rootSpan
         (-Pi.single j 1 : Fin F4.tag.rank → ℤ) ∈ szSetA := fun j hj => szRootsA_single j hj
   rw [rankOneGroupTwo, Subgroup.closure_le]
   rintro g ((hg | ⟨v, rfl⟩) | rfl)
-  · refine rootSpan_mono' ?_ (Subgroup.mem_inf.1 hg).1
+  · refine HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset ?_ (Subgroup.mem_inf.1 hg).1
     intro α hα
     rw [F4_fixedOrbitRoots_one] at hα
     obtain ⟨i, rfl⟩ := mem_largeReeBlockRoots.1 hα
     exact szRootsA_mem_largeReeRoot i
   · rw [SetLike.mem_coe, LargeReeCover.pairedTorusHom_apply]
-    exact mul_mem (torusElt_mem_rootSpan' (hS1 _ (Or.inl rfl)).1 (hS1 _ (Or.inl rfl)).2 _)
-      (torusElt_mem_rootSpan' (hS1 _ (Or.inr rfl)).1 (hS1 _ (Or.inr rfl)).2 _)
+    exact mul_mem (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan (hS1 _ (Or.inl rfl)).1 (hS1 _ (Or.inl rfl)).2 _)
+      (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan (hS1 _ (Or.inr rfl)).1 (hS1 _ (Or.inr rfl)).2 _)
   · have hred : (coxeterSystem F4.tag).IsReduced (F4.fixedOrbitWord ⟨1, by decide⟩) := by
       have h := CFSG.LieType.Simplicity.isReduced_reeOrbitWord F4 (1 : Fin 4)
       have e : F4.reeOrbitWord (1 : Fin 4) = F4.fixedOrbitWord ⟨1, by decide⟩ := by decide
@@ -133,7 +119,7 @@ theorem szSubB_le_rootSpan
   have h1 : g ∈ rootSpan F4.tag K szSetA := rankOneGroupTwo_le_rootSpan hg
   have hS : ∀ α ∈ szSetA, IsRoot F4.tag α := fun α hα => isRoot_of_mem_szRootsA hα
   have h2 := canonicalRep_conj_mem_rootSpan (w := szW) hS h1
-  refine rootSpan_mono' ?_ h2
+  refine HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset ?_ h2
   rintro _ ⟨α, hα, rfl⟩
   exact szW_smul hα
 
@@ -145,13 +131,6 @@ theorem commute_rankOneGroupTwo_szSubB :
   exact (commute_of_mem_rootSpan (S := szSetA) (T := szSetB)
     (fun α hα β hβ s t => commute_pinnedX_szRoots h2 hα hβ s t)
     (rankOneGroupTwo_le_rootSpan hx) (szSubB_le_rootSpan hy)).eq
-
-theorem rankOneGroupTwo_le_reeGamma'
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) : rankOneGroupTwo K a ≤ F4.reeGamma K a := by
-  rw [rankOneGroupTwo_eq_map hK]
-  rintro _ ⟨x, -, rfl⟩
-  rw [← map_reeFixed_eq_reeGamma]
-  exact ⟨x, x.2, rfl⟩
 
 theorem szSubB_le_reeGamma
     (hK : Nat.card K = 2 ^ (2 * a + 1)) : szSubB K a ≤ F4.reeGamma K a := by

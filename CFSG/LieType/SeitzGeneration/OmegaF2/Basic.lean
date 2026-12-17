@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.SpF2.Core
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -81,14 +82,5 @@ structure TwistClosed (Y : Set (Matrix (Fin 2) (Fin 2) K × SpecialLinearGroup (
   inv_mem : ∀ {X : Matrix (Fin 2) (Fin 2) K} {A : SpecialLinearGroup (Fin 2) K},
     (X, A) ∈ Y →
       (-(((A⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) * X), A⁻¹) ∈ Y
-
-theorem eq_zero_or_eq_one_of_card_two' {k : Subfield K} (hk : Nat.card k = 2) {c : K}
-    (hc : c ∈ k) : c = 0 ∨ c = 1 :=
-  SpF2.eq_zero_or_eq_one_of_card_two hk hc
-
-theorem charP_two_of_subfield_card_two {k : Subfield K} (hk : Nat.card k = 2) : CharP K 2 := by
-  rcases SpF2.eq_zero_or_eq_one_of_card_two hk (k.add_mem k.one_mem k.one_mem) with h | h
-  · exact (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr (by push_cast; linear_combination h)
-  · exact absurd (by linear_combination h : (1 : K) = 0) one_ne_zero
 
 end CFSG.LieType.SeitzGeneration.OmegaF2

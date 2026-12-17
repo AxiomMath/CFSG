@@ -39,7 +39,7 @@ theorem twentyOne_le_mul_movedTop_su54 {s : ℕ} (ε : Fin 2 → Finset (Fin 5))
     rw [Nat.mod_eq_of_lt (by omega)] at hval
     omega
   have hcard_pos : ∀ r, ε r ≠ ∅ → 0 < (ε r).card := fun r hr =>
-    Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hr)
+    Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hr)
   have hT2 : T.card ≤ 2 := (Finset.card_le_univ T).trans (by simp)
   by_cases h2 : T.card = 2
   ·

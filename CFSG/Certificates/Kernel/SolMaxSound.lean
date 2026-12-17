@@ -5,6 +5,10 @@ public import Certificates.Data.SolMaxEightPerm
 public import CFSG.Certificates.Kernel.Spor.PEnumSound
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic_2
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -25,48 +29,26 @@ theorem cn_e : Cn e9 := CFSG.KC.L34KSnd.canon_pidn hsz
 
 theorem comp_u {p q : Nat} (hp : Cn p) (hq : Cn q) :
     comp 9 (unpack 9 4 p) (unpack 9 4 q) = unpack 9 4 (pc9 p q) :=
-  CFSG.KC.L34KSnd.comp_unpack' hp hq
+  KD.LQT.HO.comp_unp hp hq
 
-theorem id_u : idTab 9 = unpack 9 4 e9 := CFSG.KC.L34KSnd.idTab_unpack' hsz
+theorem id_u : idTab 9 = unpack 9 4 e9 := PEnum.idTab_unpack hsz
 
 theorem beq_u {p q : Nat} (hp : Cn p) (hq : Cn q) :
     (unpack 9 4 p == unpack 9 4 q) = Nat.beq p q :=
   CFSG.KC.L34KSnd.beq_unpack hp hq
-
-theorem strictN_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem cntK_eq (f : Nat → Bool) : ∀ n, cntK f n = ((List.range n).filter fun i => !f i).length
   | 0 => rfl
   | n + 1 => by
     have e : cntK f (n + 1) = strictN (cntK f n) fun a =>
         Bool.rec (motive := fun _ => Nat) (Nat.succ a) a (f n) := rfl
-    rw [e, strictN_app, cntK_eq f n, List.range_succ, List.filter_append, List.length_append]
+    rw [e, CFSG.KS.PF.strictN_eqP, cntK_eq f n, List.range_succ, List.filter_append, List.length_append]
     cases h : f n <;> simp [h]
 
 theorem supp_u (p : Nat) : threeCentSupp (unpack 9 4 p) = suppK p := by
   unfold threeCentSupp countBelow suppK
   rw [cntK_eq]
   congr 1
-
-theorem orB_eq (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by cases a <;> rfl
-
-theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : CFSG.KLie.CT.notB a = !a := by cases a <;> rfl
-
-theorem blt_eq (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  cases h : Nat.blt a b
-  · have : ¬ a < b := fun h' => by rw [Nat.blt_eq.mpr h'] at h; exact Bool.false_ne_true h.symm
-    simp [this]
-  · simp [Nat.blt_eq.mp h]
-
-theorem ble_eq (a b : Nat) : Nat.ble a b = decide (a ≤ b) := by
-  cases h : Nat.ble a b
-  · have : ¬ a ≤ b := fun h' => by rw [Nat.ble_eq.mpr h'] at h; exact Bool.false_ne_true h.symm
-    simp [this]
-  · simp [Nat.ble_eq.mp h]
 
 theorem mem_rec {cnt : Nat} {T PL : Nat → Nat} {x : Tab} :
     x ∈ (penumRec 9 4 cnt T PL).tabs ↔ ∃ i < cnt, unpack 9 4 (T i) = x := by
@@ -109,7 +91,7 @@ theorem enum_of {c : Swaps × List Swaps × Nat} {k cnt : Nat}
 theorem pt_canon {k cnt i : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     (h : penumPtK 9 4 (mask 4) (9 * 4) false G GI k cnt T PL POS SRT SRI i = true) : Cn (T i) := by
   unfold penumPtK at h
-  rw [strictB_app] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   cases hc : canonK 9 4 (mask 4) (9 * 4) (T i)
   · rw [hc] at h
     exact absurd h Bool.false_ne_true
@@ -145,11 +127,11 @@ theorem threeCase_of {c : Swaps × List Swaps × Nat} {k cnt : Nat}
   simp only [Bool.true_and, Bool.and_eq_true]
   refine ⟨all_rec fun i hi => ?_, ?_⟩
   · have h := CFSG.KS.Raw.Orb.allN_iff.1 hx i hi
-    rw [strictB_app, strictB_app] at h
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
     have cy := hT i hi
     rw [comp_u cy cy, comp_u (cn_pc cy cy) (cn_pc cy cy), id_u, beq_u (cn_pc cy cy) cn_e,
       beq_u (cn_pc (cn_pc cy cy) (cn_pc cy cy)) cn_e, supp_u, supp_u]
-    simpa only [orB_eq, notB_eq, blt_eq, Bool.or_assoc] using h
+    simpa only [HeAutK.oB_eq, O8.PA.ctNotB_eq, blt_eq_decide, Bool.or_assoc] using h
   · rw [Array.all_eq_true_iff_forall_mem]
     intro a ha
     rw [Array.all_eq_true_iff_forall_mem]
@@ -164,24 +146,19 @@ theorem threeCase_of {c : Swaps × List Swaps × Nat} {k cnt : Nat}
     have bigI : bigK (T i) = true := by
       unfold bigK
       rw [comp_u ci ci, id_u, beq_u (cn_pc ci ci) cn_e, beq_u ci cn_e, supp_u] at hba
-      simpa only [andB_eq, notB_eq, ble_eq, Bool.and_assoc] using hba
+      simpa only [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, ble_dec, Bool.and_assoc] using hba
     have bigJ : bigK (T j) = true := by
       unfold bigK
       rw [comp_u cj cj, id_u, beq_u (cn_pc cj cj) cn_e, beq_u cj cn_e, supp_u] at hbb
-      simpa only [andB_eq, notB_eq, ble_eq, Bool.and_assoc] using hbb
+      simpa only [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, ble_dec, Bool.and_assoc] using hbb
     have h := CFSG.KS.Raw.Orb.allN_iff.1 hy i hi
-    rw [strictB_app, bigI] at h
-    simp only [orB_eq, notB_eq, Bool.not_true, Bool.false_or] at h
+    rw [CFSG.KS.PF.strictB_eqP, bigI] at h
+    simp only [HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.not_true, Bool.false_or] at h
     have h2 := CFSG.KS.Raw.Orb.allN_iff.1 h j hj
-    rw [strictB_app, bigJ] at h2
+    rw [CFSG.KS.PF.strictB_eqP, bigJ] at h2
     unfold commutes
     rw [beq_u ci cj, comp_u ci cj, comp_u cj ci, beq_u (cn_pc ci cj) (cn_pc cj ci), supp_u]
-    simpa only [orB_eq, notB_eq, Bool.not_true, Bool.false_or, blt_eq, Bool.or_assoc] using h2
-
-theorem allN_congr {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
-    allN n f = allN n g := by
-  rw [Bool.eq_iff_iff, CFSG.KS.Raw.Orb.allN_iff, CFSG.KS.Raw.Orb.allN_iff]
-  exact forall_congr' fun i => imp_congr_right fun hi => by rw [h i hi]
+    simpa only [HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.not_true, Bool.false_or, blt_eq_decide, Bool.or_assoc] using h2
 
 theorem all_filter_rec {cnt : Nat} {T PL : Nat → Nat} (p q : Tab → Bool) :
     ((penumRec 9 4 cnt T PL).tabs.filter p).all q =
@@ -206,14 +183,14 @@ theorem adm_u {U w : Nat} (hU : Cn U) (hw : Cn w) :
   unfold eightAdmissible admK
   rw [comp_u hw hw, comp_u hw hU, id_u, beq_u (cn_pc hw hw) hU, beq_u (cn_pc hw hw) cn_e, supp_u,
     supp_u]
-  simp only [orB_eq, andB_eq, ble_eq, Bool.and_assoc]
+  simp only [HeAutK.oB_eq, CertificateChecks.KernelCo1B.andB_eq_and, ble_dec, Bool.and_assoc]
 
 theorem link_u {U a b : Nat} (hU : Cn U) (ha : Cn a) (hb : Cn b) :
     eightLinked (unpack 9 4 U) (unpack 9 4 a) (unpack 9 4 b) = linkK U a b := by
   unfold eightLinked linkK commutes
   rw [comp_u ha hb, comp_u hb ha, id_u, beq_u (cn_pc ha hb) (cn_pc hb ha),
     beq_u (cn_pc ha hb) cn_e, beq_u (cn_pc ha hb) hU]
-  simp only [andB_eq, notB_eq, Bool.and_assoc]
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_assoc]
 
 theorem eightCase_of {c : Swaps × List Swaps × Nat} {k cnt : Nat}
     {G GI T PL POS SRT SRI : Nat → Nat} {U : Nat} (hg : GensOK 9 4 k G (gsOf c))
@@ -246,22 +223,22 @@ theorem eightCase_of {c : Swaps × List Swaps × Nat} {k cnt : Nat}
   rw [hu]
   simp only [all_filter_rec]
   unfold restZK at hz
-  simp only [strictB_app, orB_eq, notB_eq, andB_eq] at hz
+  simp only [CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq, O8.PA.ctNotB_eq, CertificateChecks.KernelCo1B.andB_eq_and] at hz
   refine Eq.trans ?_ hz
-  apply allN_congr
+  apply U43Case.allN_congr
   intro i hi
   rw [adm_u hU (hT i hi)]
   refine congrArg (fun t => (!admK U (T i)) || t) ?_
-  apply allN_congr
+  apply U43Case.allN_congr
   intro j hj
   rw [adm_u hU (hT j hj), link_u hU (hT i hi) (hT j hj)]
   refine congrArg (fun t => (!admK U (T j)) || ((!linkK U (T i) (T j)) || t)) ?_
-  apply allN_congr
+  apply U43Case.allN_congr
   intro l hl
   rw [adm_u hU (hT l hl), link_u hU (hT i hi) (hT l hl), link_u hU (hT j hj) (hT l hl)]
   refine congrArg (fun t => (!admK U (T l)) ||
     ((!(linkK U (T i) (T l) && linkK U (T j) (T l))) || t)) ?_
-  apply allN_congr
+  apply U43Case.allN_congr
   intro m hm
   rw [adm_u hU (hT m hm), link_u hU (hT i hi) (hT m hm), link_u hU (hT j hj) (hT m hm),
     link_u hU (hT l hl) (hT m hm), Bool.and_assoc]

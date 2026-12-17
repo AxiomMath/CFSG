@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAmbModelBridge
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphCommon
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoLin
 
 public section
 
@@ -23,7 +24,7 @@ theorem GGQTwoAmbModel.span_insert_xV {G : Type} [Group G] [Finite G] {p : ℕ} 
   have hfix1 : ∀ v, (∀ g ∈ M.toLin.parab {k | k ≠ M.a}, g v = v) ↔
       v ∈ Submodule.span (ZMod 3) {M.xV} := M.fixed_lin
   have hxα : ∀ j : {k // k ≠ M.a}, M.root j M.xV = 0 :=
-    ggQ2g_alpha_fixed rfl M.toLin M.a M.xV hfix1
+    ggQ2gc_alpha_xV rfl M.toLin M.a M.xV hfix1
   have hdet' : (Matrix.of fun i j : {k // k ≠ M.a} => (M.cartan i j : ZMod 3)).det ≠ 0 := by
     have hmap : (Matrix.of fun i j : {k // k ≠ M.a} => (M.cartan i j : ZMod 3)) =
         (Int.castRingHom (ZMod 3)).mapMatrix

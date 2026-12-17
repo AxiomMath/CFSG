@@ -13,6 +13,8 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFSec
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_3.Statement
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 
 public section
 
@@ -40,10 +42,10 @@ theorem inf_centSec_eq_bot_of_mem_irrSet {W : Type} [CommGroup W] {L : Subgroup 
 theorem k14_3Ext_holds : K14_3Ext := by
   intro W _ _ hW L n hL hn I hI hIC
   obtain ⟨F, _, _, hF, ⟨φ⟩⟩ := CFSG.Quasithin.Vol2.Ch11.OE2.exists_sl2_of_lieModel hL
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have : Fintype F := Fintype.ofFinite F
-  have hLW : L ≤ stabSub I := SU3H1.le_stabSub_of_stableUnder hI.2.2.1
-  have hLC : L ≤ stabSub (I ⊓ fixV L) := SU3H1.le_stabSub_of_stableUnder hI.2.2.2.1
+  have hLW : L ≤ stabSub I := Thm14_5.le_stabSub_of_stableUnder hI.2.2.1
+  have hLC : L ≤ stabSub (I ⊓ fixV L) := Thm14_5.le_stabSub_of_stableUnder hI.2.2.2.1
   have hsimple : IsSimpleGroup ↥L := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL
   have hfaith := inf_centSec_eq_bot_of_mem_irrSet hsimple hI hLW hLC
   obtain ⟨Wb, _, _, _, ⟨θ⟩⟩ :=
@@ -61,7 +63,7 @@ theorem k14_3Ext_holds : K14_3Ext := by
   have : Finite (Module.Dual (ZMod 2) Wb) := Finite.of_injective _ DFunLike.coe_injective
   have hF' : Fintype.card F = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hF]
   have hnt : ∃ g, (B45L2.repOf θ φ').dual g ≠ 1 := by
-    obtain ⟨g, hg⟩ := B45L2.repOf_nontrivial θ φ'
+    obtain ⟨g, hg⟩ := SmithD37.repOf_ne_one θ φ'
     exact ⟨g⁻¹, CFSG.LocalAnalysis.GorensteinLyons.SteinbergBQ.dual_inv_ne_one hg⟩
   have hnat := isNaturalModule_of_dual _ (isNaturalModule_of_cocycle (by omega) hF' _
     hnt hc hnc)

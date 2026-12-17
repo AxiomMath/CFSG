@@ -165,7 +165,7 @@ theorem z_conj_alpha {α : G} (hα : AlphaSpec S z t α) : z * α * z⁻¹ = α 
     _ = α * t := hαt.symm
 
 theorem z_mem_M : z ∈ normalizer ((S ⊔ E : Subgroup G) : Set G) :=
-  le_normalizer (mem_sup_left h.zS)
+  le_normalizer (Subgroup.mem_sup_left h.zS)
 
 theorem dich_blk {s : G} (hs : s ∈ S) {C : Set G} (hC : C = E2 E t ∨ C = E4 E t) {O : Set G}
     (hO : ∀ m ∈ normalizer ((S ⊔ E : Subgroup G) : Set G), ∀ u ∈ O, m * u * m⁻¹ ∈ O) :

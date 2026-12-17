@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SporSch.HNXPtL
 public import CFSG.Certificates.Kernel.SporSch.HNXPtSound
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 

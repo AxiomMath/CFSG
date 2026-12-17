@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.PMScalar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Q3
 variable {r : ℕ} {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G} {S : Sylow 2 G}
   {W L : Subgroup G} {t : G} {V : Subgroup G}
 
-private theorem pow_natCard_eq_one_of_mem {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    x ^ Nat.card ↥H = 1 := by
-  have h : (⟨x, hx⟩ : ↥H) ^ Nat.card ↥H = 1 := pow_card_eq_one'
-  exact congrArg Subtype.val h
-
 namespace TightSylowDataTR
 
 variable (hd : TightSylowDataTR r K z S W L t V)
@@ -29,7 +25,7 @@ theorem exists_mem_centralizer_not_actsPM (hr : 4 ≤ r)
     (hS : ¬ (S : Subgroup G) ≤ pmSubgroup (K ⊓ W)) :
     ∃ a ∈ (S : Subgroup G), a ∈ Subgroup.centralizer ({t} : Set G) ∧
       ¬ ActsPM (K ⊓ W) a := by
-  obtain ⟨g, hgS, hg⟩ := IsConcreteLE.not_le_iff_exists.mp hS
+  obtain ⟨g, hgS, hg⟩ := not_le_iff_exists_mem_notMem.mp hS
   obtain ⟨r₀, hr₀, hr₀t⟩ := hd.exists_conj_eq_mul
   rcases hd.conj_t_eq_or_of_le_normalizer hd.le_normalizer_W hgS with h | h
   · refine ⟨g, hgS, ?_, hg⟩
@@ -111,9 +107,9 @@ private theorem pow_eq_one_of_mem_W {w : G} (hw : w ∈ W) : w ^ (2 ^ (r - 1)) =
       inv_mem' := fun {x} hx => ⟨W.inv_mem hx.1, by rw [inv_pow, hx.2, inv_one]⟩ }
   have hsub : K ⊓ W ⊔ V ≤ P := by
     refine sup_le (fun x hx => ⟨hx.2, ?_⟩) (fun v hv => ⟨hd.leW hv, ?_⟩)
-    · have h := pow_natCard_eq_one_of_mem (H := K ⊓ W) hx
+    · have h := uc22pwr1_pow_card (K := K ⊓ W) hx
       rwa [hd.natCard_inf_W] at h
-    · have h := pow_natCard_eq_one_of_mem (H := V) hv
+    · have h := uc22pwr1_pow_card (K := V) hv
       rwa [hd.natCard_V] at h
   rw [hd.sup_eq_inf_sup] at hw
   exact (hsub hw).2

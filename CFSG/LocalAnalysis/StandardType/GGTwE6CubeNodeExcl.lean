@@ -13,7 +13,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
@@ -30,13 +29,13 @@ import CFSG.LieType.SteinbergBROddSylowCore
 import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
 import CFSG.Quasithin.Vol2.Ch11StatementsC
-import Certificates.Certificate10050
 import Certificates.Certificate8117
+import Certificates.Certificate7014
+import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -48,7 +47,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.StandardType.TwE6EndNode3
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (components_of_langSetup)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (langSetup_hTame_of_prime)
 
 
 theorem exists_killer_of_component {Ω : Type} [Field Ω] [IsAlgClosed Ω] {p₀ : ℕ}
@@ -85,7 +83,7 @@ theorem exists_killer_of_component {Ω : Type} [Field Ω] [IsAlgClosed Ω] {p₀
     rw [ha, zetaVec_apply, Pi.one_apply, hprim.pow_eq_one_iff_dvd] at hk
     have hlt := ZMod.val_lt (v k)
     omega
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three (by exact_mod_cast h3)
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three (by exact_mod_cast h3)
     (fun h => absurd h (by decide)) hT hap h1
   have hJ' : CFSG.Open.IsComponentOf J (fixSubgroup β) := by
     have e : CFSG.StandardType.ggFix β = fixSubgroup β :=

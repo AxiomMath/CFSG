@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneLieOpMbar
 import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -147,7 +148,7 @@ theorem d1OneLieMSide_of_core (hK : KFactOneLie) (h84 : Asc81bEightFour) (hD2 : 
   have hcen : barM M X₁ ≤ CFSG.pCore p (↥M ⧸ CFSG.pCore 2 ↥M) := by
     refine le_pCore_of_le_centralizer_components hX₁p hcomp fun l hl => ?_
     by_cases hl2 : l = 2
-    · rw [hl2, pCore_quotient_pCore_eq_bot']
+    · rw [hl2, SteinbergBS.pCore_quotient_pCore_eq_bot]
       exact Subgroup.le_centralizer_iff.mp bot_le
     by_cases hlp : l = p
     · rw [hlp]

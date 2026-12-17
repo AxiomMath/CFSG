@@ -4,8 +4,9 @@ public import CFSG.HardMathSupport.Foote.E27.TableSylow
 public import CFSG.HardMathSupport.Foote.E27.TableMat
 public import CFSG.HardMathSupport.Foote.E27.SporSylowBound
 public import CFSG.HardMathSupport.Foote.E27.SporKill
-public import Certificates.Certificate131301
 public import CFSG.Sporadic.Co1Block.PermBase
+import Certificates.Kernel.Co1B.C131301
+public import Certificates.Data.E27.Co1S0
 
 public section
 
@@ -70,7 +71,7 @@ theorem rows_eq_of_mRep {X Y : Rows} {g : GL24} (hX : wf X = true) (hY : wf Y = 
 theorem co1S0Check_parts :
     invOK = true ∧ shapeOK = true ∧ killOK = true ∧ canonOK = true ∧ leftOK = true ∧
       distinctOK = true := by
-  have h := Certificates.certificate131301
+  have h := CertificateChecks.KernelCo1B.S0131301.c131301
   unfold co1S0Check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1.1, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -199,14 +200,11 @@ theorem killOK_parts :
   · exact absurd hcube h1
   · exact h2
 
-theorem finite_GA : Finite GA :=
-  Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
-
 theorem factorization_GA :
     (Nat.card GA).factorization 3 = 9 := by
-  rw [card_GA_eq]
+  rw [Sporadic.Co1Schreier.card_GA]
   have h : (4157776806543360000 : ℕ) = 3 ^ 9 * 211236945920000 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 

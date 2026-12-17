@@ -50,7 +50,7 @@ theorem Setting146.centralizerMod_le_normalizer_U₁ (hgen : A6CoverGen) (S : Se
   have hWeq : W = U₁ := S.eq_of_commutators_mem hgen hK hdec huU hnc hZW inf_le_left hKW hcomm
   have hle : U₁ ≤ conjSub x U₁ := fun y hy => (hWeq ▸ hy : y ∈ W).2
   have hcard : Nat.card (conjSub x U₁) ≤ Nat.card U₁ := by rw [natCard_conjSub_eq]
-  exact mem_normalizer_of_conjSub_eq (Subgroup.eq_of_le_of_card_ge hle hcard).symm
+  exact SBc13.mem_normalizer_of_conjSub_eq_self (Subgroup.eq_of_le_of_card_ge hle hcard).symm
 
 end A6
 

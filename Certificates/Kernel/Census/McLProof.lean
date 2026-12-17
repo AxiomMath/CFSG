@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Census.McL
 public import CFSG.Certificates.Kernel.Census.SoundProof
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem mclCheckW_eq_true_proved : mclCheckW mclSG mclRoots mclNodes mclCS mclWC
     have h := List.all_eq_true.1 kG k (List.mem_range.2 hk)
     simp only [Bool.and_eq_true, Bool.or_eq_true] at h
     have hv := pvalid_of_penumOK kS hk
-    rw [getElem!_map_lt _ _ hk, u_eq, ← unpackP_pc (by norm_num) (by norm_num) kU,
+    rw [CFSG.getElem!_map_lt _ _ hk, u_eq, ← unpackP_pc (by norm_num) (by norm_num) kU,
       ← inP_eq h.1 hv, ← inP_eq (canon1_pc (by norm_num) (by norm_num))
         (pvalid_pc (by norm_num) (by norm_num) kU kUV h.1 hv)]
     simpa only [Bool.or_eq_true] using h.2

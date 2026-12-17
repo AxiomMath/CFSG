@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.SolomonK.BasicSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,11 +46,6 @@ theorem alt_two_part_eq_nine {n : ℕ} (hn : 5 ≤ n)
           rwa [show (2 : ℕ) ^ 11 = 2 * 2 ^ 10 by norm_num] at h
         exact (mul_dvd_mul_iff_left (by norm_num : (2 : ℕ) ≠ 0)).mp h'
       exact absurd h210' h210
-
-theorem card_normalizer_map {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (E : Subgroup K) :
-    Nat.card (normalizer ((E.map e.toMonoidHom : Subgroup K') : Set K')) =
-      Nat.card (normalizer (E : Set K)) := by
-  rw [← Subgroup.map_equiv_normalizer_eq E e, Subgroup.card_map_of_injective e.injective]
 
 variable {K : Type} [Group K] [Finite K]
 

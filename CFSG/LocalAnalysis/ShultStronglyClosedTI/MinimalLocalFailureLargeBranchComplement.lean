@@ -2,16 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLargeBranchAlgebra
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFinalChainBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.ShultStronglyClosedTI.FinalChain.LargeBranch
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_of_normal {H A : Subgroup G} (hAH : A ≤ H) (hAn : (A.subgroupOf H).Normal)
-    {g : G} (hg : g ∈ H) {a : G} (ha : a ∈ A) : g * a * g⁻¹ ∈ A :=
-  hAn.conj_mem ⟨a, hAH ha⟩ ha ⟨g, hg⟩
 
 theorem exists_index_two_of_complement {H L B : Subgroup G} (hLH : L ≤ H)
     (hLn : (L.subgroupOf H).Normal) (hBH : B ≤ H) (hHLB : H ≤ L ⊔ B) (hLB : L ⊓ B = ⊥)

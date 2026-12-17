@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecO10ZH
 public import CFSG.Quasithin.Background.InternalSecIso
 public import CFSG.Quasithin.Vol2.Ch10SecB4Aux
 public import CFSG.Quasithin.Vol2.Ch11SecO10R
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,14 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13 SecE
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ : Subgroup G} {z : G}
-
-theorem exists_not_comm_alt7 : ∃ a b : alternatingGroup (Fin 7), a * b ≠ b * a :=
-  ⟨⟨Equiv.swap 0 2 * Equiv.swap 0 1, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩,
-    ⟨Equiv.swap 0 3 * Equiv.swap 0 1, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩,
-    fun h => by
-      have := congrArg Subtype.val h
-      revert this
-      decide⟩
 
 theorem not_surjective_sl {Y : Type*} [Group Y] [Finite Y] (hY : Nat.card Y = 2520) {m : ℕ}
     (hm : m = 4 ∨ m = 5) (π : ↥(CFSG.Assembly.LowTwoRank.StatedSL m (ZMod 2)) →* Y) :
@@ -35,7 +29,7 @@ theorem not_surjective_sl {Y : Type*} [Group Y] [Finite Y] (hY : Nat.card Y = 25
   · have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).1 h
     have h1 := Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ⟩)
     rw [hY, ← hcard] at h1
-    rcases card_sl_zmod_two hm with h2 | h2 <;> omega
+    rcases card_sl45_two hm with h2 | h2 <;> omega
   · have h1 : ∀ y : Y, y = 1 := fun y => by
       obtain ⟨x, rfl⟩ := hπ y
       exact (MonoidHom.mem_ker).1 (h ▸ Subgroup.mem_top x)
@@ -63,8 +57,8 @@ theorem false_of_sum (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h701 : St
   have hcard : Nat.card ↥(autOn (kz L V₁ z) (fsuV T I')) = 2520 := by
     rw [Nat.card_congr e.toEquiv, card_alt7]
   have hq : CFSG.IsQuasisimple ↥(autOn (kz L V₁ z) (fsuV T I')) := by
-    obtain ⟨a, b, hab⟩ := exists_not_comm_alt7
-    refine isQuasisimple_of_simple e.isSimpleGroup ⟨e.symm a, e.symm b, fun h => hab ?_⟩
+    obtain ⟨a, b, hab⟩ := alt7_nonab
+    refine S126T2.isQuasisimple_of_simple_nc e.isSimpleGroup ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     have := congrArg e h
     simpa using this
   have hL0 : conjClosure (kz L V₁ z) T = kz L V₁ z := Ch10.SecB.conjClosure_eq_self hTK
@@ -84,7 +78,7 @@ theorem false_of_sum (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h701 : St
     (fun v hv => hVe.2 v hv) hKV hq (sqtkGroup_autOn_of_fsu hfsu hKV hcard)
     (hsum ▸ le_sup_left) (hsum ▸ le_sup_right) hsum.symm hinf hLA
     (le_normalizer_conjugate hLA htK) hirrA (irr_conjugate htK hirrA) hntA
-    (not_le_centralizer_conjugate htK hntA) hni
+    (SecA.not_le_centralizer_conjugate htK hntA) hni
     (fun m hm π => not_surjective_sl hcard hm π) hff
 
 end CFSG.Quasithin.Vol2.Ch11.O10

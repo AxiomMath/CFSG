@@ -21,7 +21,7 @@ theorem Ctx14332.exists_sq_ne_of_case_ii_F4 (h1288 : Lemma12_8_8_two_F4) (hKG : 
   by_contra hall
   push Not at hall
   obtain ⟨-, -, -, hq⟩ := h1288 G T L V 3 (fsuV1 T V) V₂ C.setting D
-  obtain ⟨q, -, hpol, hinv⟩ := hq (frattiniOf_eq_bot_of_sq (zU_comm _) hall)
+  obtain ⟨q, -, hpol, hinv⟩ := hq (frattiniOf_eq_bot_of_sq (U3.GC137.centerOf_comm_gc _) hall)
   have hq0 := not_quadratic_of_case_ii hKG hii.natural hpol hinv
 
   apply C.pi_ne

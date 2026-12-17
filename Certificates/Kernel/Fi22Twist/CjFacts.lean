@@ -91,7 +91,7 @@ theorem q2_e27_conj (A : Subgroup (Equiv.Perm (Fin 3510)))
   obtain ⟨c, hc, hle⟩ := P.e27_le_record A (by rw [hT]; exact hA) hcard hcomm hexp
   have hcp : ∀ r < 21, PRep 3510 12 (MonoidHom.id _) (CJ r)
       (permOfArr 3510 (unpack 3510 12 (CJ r))) :=
-    fun r hr => prep_of_PP (PP_of_permOK szA (cj431009cpAll r hr))
+    fun r hr => prep_of_PP (PP_of_permOK szTX (cj431009cpAll r hr))
   obtain ⟨j, hj, h, hh, hconj⟩ := P.conj_records (DF := DF) (CG := CJ) (RC := RC) (nG := 21)
     (D := dSub) Function.injective_id hcp (fun j hj k hk => df_mem hj k hk)
     (fun c hc => cj431009rcAll c hc) hc

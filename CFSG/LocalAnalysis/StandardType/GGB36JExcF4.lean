@@ -46,25 +46,9 @@ private local instance (priority := high) ltqF4sDecidableEqGGKacDatum :
         else isFalse (by intro h; injection h with _ h2' _; exact h2 h2')
       else isFalse (by intro h; injection h with h1' _ _; exact h1 h1')
 
-private theorem ltqF4s_three_dvd (n : ℕ) : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  induction n with
-  | zero => left; norm_num
-  | succ n ih =>
-    rcases ih with h | h
-    · right
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k + 1, ?_⟩
-      rw [pow_succ]; omega
-    · left
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k - 1, ?_⟩
-      rw [pow_succ]; omega
-
 private theorem ltqF4s_kacRE {lab : LargeEvenLabel} (_hΛ : LargeEvenInLambda2 lab)
     (htag : lab.tag = .F4) : GGKacRE lab 3 := by
-  refine ⟨by norm_num, by norm_num, ltqF4s_three_dvd lab.n, ?_⟩
+  refine ⟨by norm_num, by norm_num, ltqS1_three_dvd lab.n, ?_⟩
   exact Or.inl ⟨htag, rfl⟩
 
 private theorem ltqF4s_rig {labX : LargeEvenLabel} (htag : labX.tag = .F4) :
@@ -102,12 +86,6 @@ private theorem ltqF4s_tag_of_GGB36JLabel {labL labJ : LargeEvenLabel}
   rcases h with ⟨-, -, h | h | h | h | h⟩ | ⟨-, -, h | h | ⟨h1, h⟩⟩ |
     ⟨-, -, h | h⟩ | ⟨-, -, h | h | h | h | h | ⟨h1, h⟩⟩ <;> rw [h] <;> simp
 
-private theorem ltqF4s_label_eq {lab : LargeEvenLabel} {t : LargeEvenLieTag} {r n : ℕ}
-    (ht : lab.tag = t) (hr : lab.rank = r) (hn : lab.n = n) : lab = ⟨t, r, n⟩ := by
-  obtain ⟨t', r', n'⟩ := lab
-  simp only at ht hr hn
-  subst ht; subst hr; subst hn; rfl
-
 private theorem ltqF4s_shape_eq_C3 {m k : ℕ} {o : GGKacOrbit}
     (h : ggKacShapeLabel m o.lab = (.C, 3, k)) :
     o.lab.tag = .C ∧ o.lab.rank = 3 ∧ o.lab.n / m = k := by
@@ -136,13 +114,13 @@ private theorem ltqF4s_label_of_shape {m : ℕ} {o : GGKacOrbit} (hdvd : m ∣ o
     have hn : o.lab.n = m := by
       have h1 : o.lab.n / m * m = o.lab.n := Nat.div_mul_cancel hdvd
       rw [hdiv] at h1; simpa using h1.symm
-    exact ltqF4s_label_eq ht hr hn
+    exact gnhs_lab_eq ht hr hn
   · right
     obtain ⟨ht, hr, hdiv⟩ := ltqF4s_shape_eq_F4 h
     have hn : o.lab.n = m := by
       have h1 : o.lab.n / m * m = o.lab.n := Nat.div_mul_cancel hdvd
       rw [hdiv] at h1; simpa using h1.symm
-    exact ltqF4s_label_eq ht hr hn
+    exact gnhs_lab_eq ht hr hn
 
 private theorem ltqF4s_fin1_len :
     ∀ D' ∈ ggKacTable .F4 false 3 1, (∃ o' ∈ D'.orbits, o'.qs = true) →
@@ -274,7 +252,7 @@ theorem ggTablePKnownRK_b36JExc_F4
     unfold LargeEvenInLambda2 at h
     rw [htagX] at h
     exact h.2
-  have hlabX : labX = ⟨.F4, 0, labX.n⟩ := ltqF4s_label_eq htagX hrankX rfl
+  have hlabX : labX = ⟨.F4, 0, labX.n⟩ := gnhs_lab_eq htagX hrankX rfl
   have hoLabel : o.lab = ⟨.C, 3, labX.n⟩ ∨ o.lab = labX := by
     by_cases hm1 : labX.n = 1
     · have hDmem1 : D ∈ ggKacTable .F4 false 3 1 := by
@@ -305,7 +283,7 @@ theorem ggTablePKnownRK_b36JExc_F4
           huniq ⟨0, by omega⟩ ⟨1, by omega⟩ (hall_qs ⟨0, by omega⟩) (hall_qs ⟨1, by omega⟩)
         have hv : (0 : ℕ) = 1 := by simpa using congrArg Fin.val h0
         exact absurd hv (by decide)
-      have hthree := ltqF4s_three_dvd labX.n
+      have hthree := ltqS1_three_dvd labX.n
       by_cases h1 : 3 ∣ 2 ^ labX.n - 1
       · have hshape := ggKacTable_shape .F4 false (p := 3) (n := labX.n) (n' := 2)
           (by norm_num) (by exact hΛX.1) (by norm_num) (Or.inl ⟨h1, by norm_num⟩)

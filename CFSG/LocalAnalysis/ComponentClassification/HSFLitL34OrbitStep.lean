@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34OrbitPin
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34OrbitInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -56,7 +57,7 @@ theorem l34Lemma511OrbitStep_of_inputs
   have hmem : ∀ g ∈ S, g⁻¹ * e₁ * g ∈ S ⊓ conjugate K₁ g := by
     intro g hg
     refine mem_inf.mpr ⟨mul_mem (mul_mem (inv_mem hg) (mem_inf.mp he₁).1) hg, ?_⟩
-    rw [mem_conjugate_iff, show g * (g⁻¹ * e₁ * g) * g⁻¹ = e₁ by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * e₁ * g) * g⁻¹ = e₁ by group]
     exact (mem_inf.mp he₁).2
   have hinv : ∀ g : G, g⁻¹ * e₁ * g * (g⁻¹ * e₁ * g) = 1 := by
     intro g
@@ -73,7 +74,7 @@ theorem l34Lemma511OrbitStep_of_inputs
     orderOf_eq_prime (by rw [pow_two]; exact hinv g) (hne1 g)
   have hoth : ∀ g ∈ S, ∀ h ∈ S, conjugate K₁ g ≠ conjugate K₁ h →
       h⁻¹ * e₁ * h ∈ coreActionKernel (conjugate K₁ g) := fun g hg h hh hgh =>
-    le_coreActionKernel_of_ne (hcomp g hg).1 (hcomp h hh).1 (hcomp g hg).2.1 (hcomp h hh).2.1
+    HeSN.le_coreActionKernel_of_ne (hcomp g hg).1 (hcomp h hh).1 (hcomp g hg).2.1 (hcomp h hh).2.1
       hgh (mem_inf.mp (hmem h hh)).2
   have hN : ∀ g ∈ S, ∀ h ∈ S, h⁻¹ * e₁ * h ∈ S ⊓ normalizer (conjugate K₁ g : Set G) := by
     intro g hg h hh
@@ -88,7 +89,7 @@ theorem l34Lemma511OrbitStep_of_inputs
       (GrS5.IsSylowTwoIn.isPGroup hSyl) (mem_inf.mp (hmem g hg)).1 (mem_inf.mp (hmem g hg)).2
       (mem_inf.mp (hmem h hh)).1 (mem_inf.mp (hmem h hh)).2
   have hs1 : (1 : G) ∈ S := one_mem _
-  have hc1 : conjugate K₁ 1 = K₁ := conjugate_one K₁
+  have hc1 : conjugate K₁ 1 = K₁ := LiteratureLocal.conjugate_one' K₁
   have he1' : (1 : G)⁻¹ * e₁ * 1 = e₁ := by group
   have hK1' : ∀ x, conjugate K₁ x ≠ K₁ → conjugate K₁ 1 ≠ conjugate K₁ x := fun x h => by
     rw [hc1]
@@ -150,10 +151,10 @@ theorem l34Lemma511OrbitStep_of_inputs
     rw [closure_le]
     rintro x ⟨g, hg, rfl⟩
     rcases horb g hg with h | h | h | h <;> rw [SetLike.mem_coe, h]
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_sup_left (mem_zpowers _))
-    · exact mem_sup_right (mem_sup_right (mem_sup_left (mem_zpowers _)))
-    · exact mem_sup_right (mem_sup_right (mem_sup_right (mem_zpowers _)))
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _)))
+    · exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _)))
   have hJS : ∀ g ∈ S, zpowers e₁ ⊔ (zpowers e₂ ⊔ (zpowers e₃ ⊔ zpowers e₄)) ≤
       S ⊓ normalizer (conjugate K₁ g : Set G) := by
     intro g hg
@@ -165,11 +166,11 @@ theorem l34Lemma511OrbitStep_of_inputs
   have hES : closure (conjSet S e₁) ≤ S := hEJ.trans ((hJS 1 hs1).trans inf_le_left)
   have hQN : closure (conjSet S e₁) ≤
       normalizer ((S ⊓ coreActionKernel L : Subgroup G) : Set G) := fun x hx =>
-    L34Inv.mem_normalizer_inf' (le_normalizer (hES hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hES hx))
       (normalizer_le_normalizer_coreActionKernel L (hSyl.1 (hES hx)))
   have huEQ : u ∈ ((closure (conjSet S e₁) ⊔ S ⊓ coreActionKernel L : Subgroup G) : Set G) := by
     rw [hua]
-    exact mul_mem (mem_sup_right (mem_inf.mpr ⟨htiS, htiL⟩)) (hZ ha)
+    exact mul_mem (Subgroup.mem_sup_right (mem_inf.mpr ⟨htiS, htiL⟩)) (hZ ha)
   rw [coe_mul_of_left_le_normalizer_right _ _ hQN] at huEQ
   obtain ⟨e, heE, q, hqQ, heq⟩ := huEQ
   obtain ⟨ε₁, ε₂, ε₃, ε₄, hε₁, hε₂, hε₃, hε₄, rfl⟩ := decomp_four_involutions he₁2 (hinv g₂)

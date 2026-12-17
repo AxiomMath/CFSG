@@ -28,7 +28,7 @@ theorem IsStronglyEmbedded.bender_quotient_borel_index
     ext x
     change (x : X) • (QuotientGroup.mk 1 : conjugateCosetSpace H) =
       QuotientGroup.mk 1 ↔ x ∈ A
-    rw [← MulAction.mem_stabilizer_iff, baseCoset_stabilizer]
+    rw [← MulAction.mem_stabilizer_iff, MulAction.stabilizer_quotient]
     exact ⟨fun hx => ⟨hx, x.property⟩, fun hx => hx.1⟩
   let : MulAction.IsPretransitive L (conjugateCosetSpace H) :=
     hH.involutionCore_isPretransitive
@@ -62,7 +62,7 @@ theorem IsStronglyEmbedded.exists_bender_sylow_card
   have hex : ∃ q : Q ⧸ B, q ≠ QuotientGroup.mk 1 := exists_ne _
   have hfix : ((P : Subgroup B).map B.subtype) ≤
       MulAction.stabilizer Q (QuotientGroup.mk 1 : Q ⧸ B) := by
-    rw [baseCoset_stabilizer]
+    rw [MulAction.stabilizer_quotient]
     exact Subgroup.map_subtype_le _
   refine ⟨P, ?_⟩
   have hc := hreg.natCard_compl_point hfix hex

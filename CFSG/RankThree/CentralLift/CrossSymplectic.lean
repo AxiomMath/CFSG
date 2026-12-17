@@ -56,8 +56,8 @@ variable [Finite k] {E : Type*} [Group E] [Finite E] {π : E →* StatedSp r k}
 
 @[expose] noncomputable def vSLHom : Multiplicative k →* SpecialLinearGroup (Fin 2) k where
   toFun a := vSL a.toAdd
-  map_one' := CFSG.RankThree.CentralLiftSO.Sp.vSL_zero
-  map_mul' a b := CFSG.RankThree.CentralLiftSO.Sp.vSL_add a.toAdd b.toAdd
+  map_one' := CentralLiftSO.Lift.vSL_zero
+  map_mul' a b := CentralLiftSO.Lift.vSL_add a.toAdd b.toAdd
 
 theorem sup_map_eq_top (hS : LargeHyp π) {B : Subgroup E} (hBmap : B.map π = borelSubgroup r k) :
     B.map π ⊔ (liftWeyl π).map π = ⊤ := by
@@ -164,7 +164,7 @@ theorem symplectic_cross_splitting {p ℓ f : ℕ} (hp : p.Prime) (hp3 : 3 < p) 
       rintro rfl
       apply hx1
       change etaSLift π i (uSL 0) = 1
-      rw [LinearRoots.uSL_zero, map_one]
+      rw [ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one]
     rw [(hsimple i).2.2.2.2.2.2.2.1 t ht]
     exact ⟨_, ⟨_, (hmemXm i _).2 ⟨t⁻¹, rfl⟩, _, (hsimple i).2.2.2.2.2.2.2.2.1 _, rfl⟩, _,
       (hmemXp i _).2 ⟨-t⁻¹, rfl⟩, rfl⟩

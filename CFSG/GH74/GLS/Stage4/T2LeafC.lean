@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.T2LeafX
 public import CFSG.GH74.GLS.Stage4.T2Rodd
 public import CFSG.GH74.GLS.IVK.Lifted.Out
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -142,7 +143,7 @@ theorem ch6T2FComm_of (hC3 : T2C3) : Ch6T2FComm := by
     hfn₂' hfS hfS'
   have hcK : ∀ x ∈ N.K₁ ⊔ N.K₂, (f * f' * f⁻¹ * f'⁻¹) * x = x * (f * f' * f⁻¹ * f'⁻¹) := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hSet.comm x).1 hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hSet.comm x).1 hx
     have h1 := hc₁ a ha
     have h2 := hc₂ b hb
     calc (f * f' * f⁻¹ * f'⁻¹) * (a * b) = ((f * f' * f⁻¹ * f'⁻¹) * a) * b := by group

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusSwap
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,7 +90,7 @@ variable (K : Type) [Field K] [Finite K]
 theorem d4_exists_conj_mem_matrixProjectiveImage
     (α : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K))) (hα : α * α = 1) :
     ∃ β, β * α * β⁻¹ ∈ matrixProjectiveImage (coordinateQuadPlus 4 K) := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_pow K
+  obtain ⟨f, hf, hK⟩ := card_eq_pow_ringChar K
   have hp : (ringChar K).Prime := CharP.char_is_prime K _
   have hmod : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 K))) .POmegaPlus 4
       (ringChar K) f := ⟨⟨hp, hf, by norm_num⟩, K, inferInstance, inferInstance, hK,

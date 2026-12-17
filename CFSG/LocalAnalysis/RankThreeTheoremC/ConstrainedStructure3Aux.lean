@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OuterExtraspecial
 import CFSG.LocalAnalysis.PreuniquenessRankFour.Confinement
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,10 +13,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.AGLEmbedding
 open CFSG.PreuniquenessRankFour.Helpers
 
 section CyclicCoprime
-
-theorem zpow_pow_comm3 {X : Type*} [Group X] (c : X) (k : ℤ) (p : ℕ) :
-    (c ^ k) ^ p = (c ^ p) ^ k := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
 
 theorem conj_eq_of_coprime_of_zpowers {X : Type*} [Group X] {p m : ℕ} (hm : p.Coprime m) (d : X)
     (hd : d ^ m = 1) :
@@ -34,7 +32,7 @@ theorem conj_eq_of_coprime_of_zpowers {X : Type*} [Group X] {p m : ℕ} (hm : p.
       exact hc
     have hcp_mem : c ^ p ∈ Subgroup.zpowers c := Subgroup.pow_mem _ (Subgroup.mem_zpowers c) p
     have hconj_pow : d * c ^ p * d⁻¹ = (c ^ p) ^ k := by
-      rw [← conj_pow, ← hk, zpow_pow_comm3]
+      rw [← conj_pow, ← hk, zpow_pow_comm']
     have hcl' : d * c ^ p * d⁻¹ ∈ Subgroup.zpowers (c ^ p) := by
       rw [hconj_pow]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) k
@@ -50,7 +48,7 @@ theorem conj_eq_of_coprime_of_zpowers {X : Type*} [Group X] {p m : ℕ} (hm : p.
         (Subgroup.inv_mem _ (Subgroup.mem_zpowers c))
     have hwp : w ^ p = 1 := by
       have hcomm : Commute (c ^ k) c⁻¹ := ((Commute.refl c).zpow_left k).inv_right
-      rw [hw, hcomm.mul_pow, inv_pow, zpow_pow_comm3, hIH, mul_inv_cancel]
+      rw [hw, hcomm.mul_pow, inv_pow, zpow_pow_comm', hIH, mul_inv_cancel]
     have hwd : d * w * d⁻¹ = w := hΩ w hwmem hwp
     have hdc : d * c * d⁻¹ = w * c := by
       rw [← hk, hw, inv_mul_cancel_right]
@@ -133,14 +131,10 @@ section Product
 
 variable {X : Type*} [Group X]
 
-theorem exists_mul_eq_of_mem_sup_normal {E H : Subgroup X} [E.Normal] {x : X}
-    (hx : x ∈ E ⊔ H) : ∃ g ∈ E, ∃ h ∈ H, g * h = x := by
-  exact Subgroup.mem_sup_of_normal_left.mp hx
-
 theorem eq_sup_inf_of_le_sup3 {E Q H : Subgroup X} [E.Normal] (hEQ : E ≤ Q) (hQ : Q ≤ E ⊔ H) :
     Q = E ⊔ (Q ⊓ H) := by
   refine le_antisymm (fun q hq => ?_) (sup_le hEQ inf_le_left)
-  obtain ⟨g, hg, h, hh, rfl⟩ := exists_mul_eq_of_mem_sup_normal (hQ hq)
+  obtain ⟨g, hg, h, hh, rfl⟩ := exists_mul_of_mem_sup_normal (hQ hq)
   refine Subgroup.mul_mem_sup hg ⟨?_, hh⟩
   have := Q.mul_mem (Q.inv_mem (hEQ hg)) hq
   rwa [inv_mul_cancel_left] at this
@@ -153,7 +147,7 @@ theorem inf_centralizer_le_of_isCyclic3 {E Q R : Subgroup X} [E.Normal] (hEQ : E
   rintro c ⟨hcR, hcE⟩
   refine hQc (Subgroup.mem_centralizer_iff.mpr fun q hq => ?_)
   have hq' := eq_sup_inf_of_le_sup3 hEQ hQE ▸ hq
-  obtain ⟨g, hg, d, hd, rfl⟩ := exists_mul_eq_of_mem_sup_normal hq'
+  obtain ⟨g, hg, d, hd, rfl⟩ := exists_mul_of_mem_sup_normal hq'
   have hdc : d * c = c * d := by
     let _ : CommGroup (R ⊓ Subgroup.centralizer (E : Set X) : Subgroup X) := IsCyclic.commGroup
     exact congrArg Subtype.val (mul_comm (⟨d, hQR hd.1, hd.2⟩ : ↥(R ⊓ Subgroup.centralizer
@@ -303,7 +297,7 @@ theorem isPGroup_centralizer_of_isCyclic {E Q C : Subgroup X} [E.Normal] [Q.Norm
   have hdQ : d ∈ Subgroup.centralizer (Q : Set X) := by
     rw [Subgroup.mem_centralizer_iff]
     intro q hq
-    obtain ⟨g, hg, y, hy, rfl⟩ := exists_mul_eq_of_mem_sup_normal (hQeq ▸ hq)
+    obtain ⟨g, hg, y, hy, rfl⟩ := exists_mul_of_mem_sup_normal (hQeq ▸ hq)
     have h1 : g * d = d * g := Subgroup.mem_centralizer_iff.mp hd g hg
     have h2 : d * y = y * d := by
       have := hdC y hy

@@ -148,13 +148,6 @@ private theorem mem_range_conjHomPSU_of_mem_conjImage {K : Type} [Field K] {f n 
     rw [MulEquiv.symm_apply_apply]
   rw [hcongr, MulEquiv.symm_apply_apply]
 
-private theorem mulAut_congr_comp_symm {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (φ : MulAut H) : MulAut.congr e (MulAut.congr e.symm φ) = φ := by
-  apply MulEquiv.ext
-  intro x
-  show e (e.symm (φ (e (e.symm x)))) = φ x
-  rw [MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]
-
 private theorem primeFormConjHom_ker {K : Type} [Field K] {f n : ℕ} (h : UnitaryFieldData 2 f K) (hn3 : 3 ≤ n)
     {A : primeFormUnitary h (idGram K n)}
     (hA : primeFormConjHom h (idGram K n) A = 1) :
@@ -375,7 +368,7 @@ theorem uni_split {K : Type} [Field K] [Finite K] [CharP K 2] {q n : ℕ} (hK : 
         have hs : (MulAut.congr e) (conjHomPSU h hd1 gX) = primeFormConjHom h (idGram K n) gX := by
           rw [show conjHomPSU h hd1 gX =
               MulAut.congr e.symm (primeFormConjHom h (idGram K n) gX) from rfl,
-            mulAut_congr_comp_symm]
+            congr_congr_symm]
         have := congrArg (MulAut.congr e) hcomm.2
         rwa [map_mul, map_mul, hs] at this
       have hXeq : primeFormConjHom h (idGram K n) (gX * A) =

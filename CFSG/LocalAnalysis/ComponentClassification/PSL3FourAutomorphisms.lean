@@ -197,10 +197,6 @@ theorem rhoFun_invTranspose (A : GL (Fin 3) F4) (i : Fin 42) :
     rw [g6Fun_val, ite_eq_left hk, e2, rhoFun_val, ite_eq_right hi, hinv, transpose_transpose]
     omega
 
-theorem g₅_mul_g₅ : g₅ * g₅ = 1 := Equiv.ext g5Fun_g5Fun
-
-theorem g₆_mul_g₆ : g₆ * g₆ = 1 := Equiv.ext g6Fun_g6Fun
-
 theorem rho_frob {B B' : GL (Fin 3) F4}
     (hB : (B' : Matrix (Fin 3) (Fin 3) F4) = (B : Matrix (Fin 3) (Fin 3) F4).map (· ^ 2))
     (hBi : ((B'⁻¹ : GL (Fin 3) F4) : Matrix (Fin 3) (Fin 3) F4) =
@@ -358,3 +354,16 @@ theorem full_automorphism_action :
     exact ⟨⟨s, S_le_R s.2⟩, s.2, MulEquiv.ext fun t => Subtype.ext rfl⟩
 
 end CFSG.ComponentClassification.PSL3Four
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.Hin.SporX
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem frob_ne_one : frob ≠ 1 := by
+  intro h
+  have h1 : frob F4.ω = F4.ω := by rw [h]; rfl
+  rw [frob_apply] at h1
+  exact absurd h1 (by decide)
+
+end CFSG.ComponentClassification.HarrisLit.Hin.SporX

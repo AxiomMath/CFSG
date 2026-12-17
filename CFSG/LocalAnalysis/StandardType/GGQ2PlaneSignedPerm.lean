@@ -12,12 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 noncomputable section
 
-private lemma orientEquiv_mul_self (t : ℕ) (e : V t) :
-    orientEquiv t e * orientEquiv t e = 1 := by
-  ext w k
-  simp only [mul_apply_eq_comp, orientEquiv, LinearEquiv.piCongrRight_apply]
-  split_ifs <;> simp
-
 private lemma orient_coeff_of_ne_zero {x : F} (h : x ≠ 0) :
     (if x = -1 then (-1 : F) else 1) = x := by
   have h3 : ∀ y : F, y = 0 ∨ y = 1 ∨ y = -1 := by decide

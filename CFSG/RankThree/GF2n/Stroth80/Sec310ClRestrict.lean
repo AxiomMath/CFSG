@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClPoint
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -267,7 +269,7 @@ theorem transvMap_isom {B : LinearMap.BilinForm K V} (halt : B.IsAlt) {p : V} (c
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
     form_self halt]
   rw [form_comm halt p y]
-  linear_combination (c * B x p * B y p) * two_eq_zero_K (K := K)
+  linear_combination (c * B x p * B y p) * Smith81.seg_two (K := K)
 
 end Transv
 

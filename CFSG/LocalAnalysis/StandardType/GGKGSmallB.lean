@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGTag
 public import CFSG.LocalAnalysis.StandardType.GGKGOrd
 public import CFSG.LocalAnalysis.StandardType.GGTCJHolds
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011LabUniq
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -70,12 +71,6 @@ private lemma kgsb_odd_cofactor_twF4 {Q : ℕ} (hQpos : 0 < Q) (hQ : Even Q) :
   have h4 : Odd (Q - 1) := by
     simpa using kgsb_odd_pow_sub_one hQpos hQ (j := 1) (by norm_num)
   exact ((h1.mul h2).mul h3).mul h4
-
-private lemma kgsb_le_of_pow_two_dvd_odd {c b m : ℕ} (hm : Odd m)
-    (h : 2 ^ c ∣ 2 ^ b * m) : c ≤ b := by
-  have hcop : Nat.Coprime (2 ^ c) m := (Nat.coprime_two_left.mpr hm).pow_left c
-  have hdvd : 2 ^ c ∣ 2 ^ b := hcop.dvd_of_dvd_mul_right h
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp hdvd
 
 private lemma kgsb_ordTrialityD4_two_part (n : ℕ) :
     ordTrialityD4 (2 ^ n) = 2 ^ (12 * n) *
@@ -301,7 +296,7 @@ theorem kgSmallB_holds :
         kgsb_odd_cofactor_triD4 (by positivity) (Nat.even_pow.mpr ⟨even_two, by omega⟩)
       have hdvd := h2dvdS
       rw [hcardS', kgsb_ordTrialityD4_two_part] at hdvd
-      exact kgsb_le_of_pow_two_dvd_odd hcof hdvd
+      exact ggAKFG_le_of_two_pow_dvd hcof hdvd
     · have hcardS' : Nat.card S = ordTwistedF4 (2 ^ lab.n) := by
         rw [← hquot, hcard_quot, kgsb_evenLieOrder_twF4 htw]
       have hcof : Odd (((2 ^ lab.n) ^ 6 + 1) * ((2 ^ lab.n) ^ 4 - 1) *
@@ -309,7 +304,7 @@ theorem kgSmallB_holds :
         kgsb_odd_cofactor_twF4 (by positivity) (Nat.even_pow.mpr ⟨even_two, by omega⟩)
       have hdvd := h2dvdS
       rw [hcardS', kgsb_ordTwistedF4_two_part] at hdvd
-      exact kgsb_le_of_pow_two_dvd_odd hcof hdvd
+      exact ggAKFG_le_of_two_pow_dvd hcof hdvd
   have hk3 : k = 3 := by
     by_contra hkne
     have hk4 : 4 ≤ k := by omega

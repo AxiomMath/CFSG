@@ -12,19 +12,6 @@ namespace CFSG.ComponentClassification.SolMax.FiveCat
 
 open CFSG Subgroup CatLeaf Equiv
 
-private theorem card_L2_16 {S : Type} [Group S] (h : Blueprint.LieModel S .PSL 2 2 4) :
-    Nat.card S = 4080 :=
-  (CFSG.GH74.card_of_lieModel_PSL (by norm_num) h).trans (by decide)
-
-private theorem card_L3_4 {S : Type} [Group S] (h : Blueprint.LieModel S .PSL 3 2 2) :
-    Nat.card S = 20160 :=
-  (CFSG.GH74.card_of_lieModel_PSL (by norm_num) h).trans (by decide)
-
-private theorem card_U3_4 {S : Type} [Group S] (h : Blueprint.LieModel S .PSU 3 2 2) :
-    Nat.card S = 62400 :=
-  ((CFSG.Timmesfeld.card_statedClassicalModel_two
-    (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) h)).2.1 rfl).trans (by decide)
-
 private theorem card_L2_25 {S : Type} [Group S] (h : Blueprint.LieModel S .PSL 2 5 2) :
     Nat.card S = 7800 :=
   (CFSG.GH74.card_of_lieModel_PSL (by norm_num) h).trans (by decide)
@@ -65,7 +52,7 @@ theorem FivePumpNonAlt.table
     ExactResidueOutcome S ∨ ¬ 225 ∣ Nat.card S := by
   rcases h with h | h | h | h | h | h | h | h | h | h
   · exact Or.inr (by rw [card_L2_16 h]; decide)
-  · exact Or.inr (by rw [card_L3_4 h]; decide)
+  · exact Or.inr (by rw [GSThmB.card_of_lieModel_L34 h]; decide)
   · exact Or.inr (by rw [card_U3_4 h]; decide)
   · exact Or.inr (by rw [card_L2_25 h]; decide)
   · exact Or.inr (by rw [card_L3_5 h]; decide)
@@ -80,7 +67,7 @@ theorem FivePumpNonAlt.not_dvd_a9 {S : Type} [Group S] [Finite S]
     ¬ 181440 ∣ Nat.card S := by
   rcases h with h | h | h | h | h | h | h | h | h | h
   · rw [card_L2_16 h]; decide
-  · rw [card_L3_4 h]; decide
+  · rw [GSThmB.card_of_lieModel_L34 h]; decide
   · rw [card_U3_4 h]; decide
   · rw [card_L2_25 h]; decide
   · rw [card_L3_5 h]; decide

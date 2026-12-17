@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E6TwentyFiveI
 public import CFSG.Quasithin.Background.E6TwentyThreeC
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -137,7 +138,7 @@ theorem e625NotTwoBlockNQ_of (h36 : A36ForSQTK) (h37 : Vol2Native.A37ForSQTKCat)
   have hQH₂ : IsSylowTwoOf Q H₂ := hc.sylow
   have hV₂V : V₂ ≤ V := E3.map_valHom_le hV _
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hpc₂ : pCoreOf 2 H₂ ≠ ⊥ := by
     have hV₂1 : V₂ ≠ ⊥ := hc.gamma.2.1
     intro h0
@@ -208,7 +209,7 @@ theorem e625NotTwoBlockNQ_of (h36 : A36ForSQTK) (h37 : Vol2Native.A37ForSQTKCat)
       le_sup_right hL₂K
     have hOK : pCoreOf 2 K ≤ K ⊓ M :=
       le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
-        ((B6.pCoreOf_two_le_of_isSylowTwoOf hQK).trans hQM)
+        ((pCoreOf_le_of_isSylowTwoOf hQK).trans hQM)
     have hYcM := le_of_all_A3_of_threeCentral (L := Yc) le_sup_left
       (sup_le Subgroup.le_normalizer hQYc) (A3.conjClosure_perfect (perfect_of_mem_cComp hL₂))
       inf_le_left hOK hTC Lb (fun i => ⟨(hLb' i).1.1, hqt i⟩) hprod
@@ -265,7 +266,7 @@ theorem e625NotTwoBlockNQ_of (h36 : A36ForSQTK) (h37 : Vol2Native.A37ForSQTKCat)
     ·
       have hO₂Q : pCoreOf 2 L₂ ≤ Q :=
         (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hL₂)).trans
-          (B6.pCoreOf_two_le_of_isSylowTwoOf hQH₂)
+          (pCoreOf_le_of_isSylowTwoOf hQH₂)
       have huV : u ∈ V := hU.1 hc.mem_U
       have hL₂u : L₂ ≤ Subgroup.centralizer ({u} : Set G) := by
         intro x hx
@@ -287,14 +288,14 @@ theorem e625NotTwoBlockNQ_of (h36 : A36ForSQTK) (h37 : Vol2Native.A37ForSQTKCat)
       have hsubL : IsSubnormal L L₂ :=
         A3.subnormal_of_normal hLL₂
           ((Subgroup.normal_subgroupOf_iff_le_normalizer hLL₂).2 (hL₂U.trans hNL))
-      have hsubG : IsSubnormal L H₂ := A3.subnormal_trans hsubL (subnormal_of_mem_cComp hL₂)
+      have hsubG : IsSubnormal L H₂ := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsubL (subnormal_of_mem_cComp hL₂)
       have hLne : L ≠ ⊥ := fun h0 => hLM (h0 ▸ bot_le)
       exact not_subnormal_of_mem_cComp hL₂ (lt_of_le_of_ne hLL₂ (Ne.symm hne)) hLne
         (perfect_of_mem_cComp hLcU) hsubG
     ·
       exact absurd hlin (not_isLin2Type_three hLL₂ hLlin)
   ·
-    exact absurd (C2Six.natCard_pCore_quotient_of_isAltType_three h3') (hBL₂ ▸ hi)
+    exact absurd (H13.Sec77.card_quot_of_isAltType_three h3') (hBL₂ ▸ hi)
   ·
     have h1 := relIndex_le_two_of_alt5 hK hBi h5 hQK h.le_inf_centralizer inf_le_right
     rw [hidxW] at h1

@@ -14,14 +14,6 @@ open CFSG.LocalAnalysis.GLTheoremA.T263
 
 variable {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω]
 
-theorem open_of_native_dx {G : Type*} [Group G] (h : CFSG.IsQuasisimple G) :
-    CFSG.Open.IsQuasisimple G :=
-  (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native G).2 h
-
-theorem native_of_open_dx {G : Type*} [Group G] (h : CFSG.Open.IsQuasisimple G) :
-    CFSG.IsQuasisimple G :=
-  (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native G).1 h
-
 theorem exists_two_of_act_open {X₀ J P B : Subgroup Ω} (hJX : J ≤ X₀)
     (hJ : CFSG.Open.IsQuasisimple ↥J) (hP2 : IsPGroup 2 ↥P) (hPX : P ≤ X₀)
     (hinn : P ≤ J ⊔ (X₀ ⊓ Subgroup.centralizer (J : Set Ω))) (hact : ⁅P, J⁆ ≠ ⊥)
@@ -29,15 +21,8 @@ theorem exists_two_of_act_open {X₀ J P B : Subgroup Ω} (hJX : J ≤ X₀)
     (hBP : B ≤ Subgroup.normalizer (P : Set Ω)) :
     ∃ T'' : Subgroup Ω, T'' ≤ J ∧ IsPGroup 2 ↥T'' ∧ B ≤ Subgroup.normalizer (T'' : Set Ω) ∧
       ¬ T'' ≤ Subgroup.centralizer (J : Set Ω) :=
-  exists_two_of_act hJX (by first | exact native_of_open_dx hJ) hP2 hPX hinn hact hBX
+  exists_two_of_act hJX (by first | exact SeitzReduction.isQuasisimple_native_of_open hJ) hP2 hPX hinn hact hBX
     hBJ hBP
-
-omit [Finite Ω] in
-private theorem mem_normalizer_commutator_dx {H K : Subgroup Ω} {g : Ω}
-    (hH : g ∈ Subgroup.normalizer (H : Set Ω)) (hK : g ∈ Subgroup.normalizer (K : Set Ω)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup Ω) : Set Ω) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
 
 omit [Finite Ω] in
 theorem norm_data_dx {S B B₀ T' : Subgroup Ω} {x : Ω} (hSn : S.Normal)
@@ -60,7 +45,7 @@ theorem norm_data_dx {S B B₀ T' : Subgroup Ω} {x : Ω} (hSn : S.Normal)
   refine ⟨fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨by rw [Subgroup.normalizer_eq_top_iff.2 hSn]; exact Subgroup.mem_top g,
         Subgroup.le_normalizer (hcomm g hg)⟩,
-    fun g hg => mem_normalizer_commutator_dx (hBB₀n hg) (hBT'x hg), ?_⟩
+    fun g hg => mem_normalizer_commutator_of_mem (hBB₀n hg) (hBT'x hg), ?_⟩
   exact (Subgroup.le_normalizer_iff_commutator_le_right.1 (hB₀.trans hBT'x)).trans inf_le_left
 
 end CFSG.LocalAnalysis.GLTheoremA.T263.DX

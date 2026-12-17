@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K1214.SylowShape
 public import CFSG.RankThree.PartOne.SEITZ11.G2SevenConsumer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,24 +56,6 @@ theorem eq_of_pow_eq_one_of_sylowShape [Finite G] {p e : ℕ} [Fact p.Prime]
   rw [hEW]
   exact hxW
 
-theorem mem_zpowers_of_mem_zpowers_of_ne_one {p : ℕ} [Fact p.Prime] {v x : G}
-    (hv : orderOf v = p) (hx : x ∈ zpowers v) (hx1 : x ≠ 1) : v ∈ zpowers x := by
-  have hp : p.Prime := Fact.out
-  have hxp : x ^ p = 1 := by
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hv, pow_orderOf_eq_one,
-      one_zpow]
-  have hox : orderOf x = p := by
-    rcases (Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one hxp) with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hx1
-    · exact h
-  have hfin : Finite (zpowers v) := Nat.finite_of_card_ne_zero (by
-    rw [Nat.card_zpowers, hv]; exact hp.ne_zero)
-  have heq : zpowers x = zpowers v := Subgroup.eq_of_le_of_card_ge (zpowers_le.2 hx) (by
-    rw [Nat.card_zpowers, Nat.card_zpowers, hox, hv])
-  rw [heq]
-  exact mem_zpowers v
-
 theorem exists_plane_of_commute {p : ℕ} [Fact p.Prime] {b v : G} (hb : orderOf b = p)
     (hv : orderOf v = p) (hc : Commute b v) (hnot : v ∉ zpowers b) :
     ∃ E : Subgroup G, b ∈ E ∧ v ∈ E ∧ (∀ x ∈ E, x ^ p = 1) ∧ Nat.card E = p ^ 2 ∧
@@ -94,7 +77,7 @@ theorem exists_plane_of_commute {p : ℕ} [Fact p.Prime] {b v : G} (hb : orderOf
     have hn : (n : G) = (m : G)⁻¹ := eq_inv_of_mul_eq_one_right h
     have hn1 : (n : G) = 1 := by
       by_contra hne
-      refine hnot (zpowers_le.2 ?_ (mem_zpowers_of_mem_zpowers_of_ne_one hv n.2 hne))
+      refine hnot (zpowers_le.2 ?_ (mem_zpowers_of_orderOf_eq_prime hv n.2 hne))
       rw [hn]
       exact inv_mem m.2
     have hm1 : (m : G) = 1 := by

@@ -10,12 +10,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 namespace LeviAux
 
-theorem mem_normalizer_of_forall {G : Type*} [Group G] (H : Subgroup G) {g : G}
-    (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  exact fun x => ⟨h1 x, fun hx => by simpa [mul_assoc] using h2 _ hx⟩
-
 section Torus
 
 variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
@@ -83,7 +77,7 @@ theorem torus_mul_X0m_mul_inv (u : (orbitField TwistTag.E6 K σ.toRingHom a2)ˣ)
 
 theorem torus_mem_normalizer_X0 (u : (orbitField TwistTag.E6 K σ.toRingHom a2)ˣ) :
     n0G σ * hG σ a2 u * (n0G σ)⁻¹ ∈ Subgroup.normalizer (Xpos : Set (twistedE6RootGroup K σ)) := by
-  refine mem_normalizer_of_forall _ (fun x hx => ?_) (fun x hx => ?_)
+  refine QuasithinUnique.Fin257.L3.mem_normalizer_of_conj _ (fun x hx => ?_) (fun x hx => ?_)
   · obtain ⟨c, rfl⟩ := (mem_X0_iff' σ x).1 hx
     rw [torus_mul_X0_mul_inv]
     exact (mem_X0_iff' σ _).2 ⟨_, rfl⟩
@@ -96,7 +90,7 @@ theorem torus_mem_normalizer_X0 (u : (orbitField TwistTag.E6 K σ.toRingHom a2)�
 
 theorem torus_mem_normalizer_X0m (u : (orbitField TwistTag.E6 K σ.toRingHom a2)ˣ) :
     n0G σ * hG σ a2 u * (n0G σ)⁻¹ ∈ Subgroup.normalizer (Xneg : Set (twistedE6RootGroup K σ)) := by
-  refine mem_normalizer_of_forall _ (fun x hx => ?_) (fun x hx => ?_)
+  refine QuasithinUnique.Fin257.L3.mem_normalizer_of_conj _ (fun x hx => ?_) (fun x hx => ?_)
   · obtain ⟨c, rfl⟩ := (mem_X0m_iff' σ x).1 hx
     rw [torus_mul_X0m_mul_inv]
     exact (mem_X0m_iff' σ _).2 ⟨_, rfl⟩

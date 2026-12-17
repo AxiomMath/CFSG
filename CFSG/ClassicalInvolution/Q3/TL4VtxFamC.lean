@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4VtxFamB
 public import CFSG.ClassicalInvolution.Q3.TL4VtxAut
 public import CFSG.ClassicalInvolution.Q3.TL4VtxDich
 public import CFSG.ClassicalInvolution.Q3.TL4VtxFam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -113,7 +114,7 @@ theorem typeRFam_imgFam (h4 : Thm4RBelow 3 n) (h : TypeRFam 3 Φ)
       group
     have hfix := htf ((x : Q)⁻¹ * x') (Subgroup.mul_mem _ (Subgroup.inv_mem _ x.2) hx')
       fun l hl => by
-        have hc := commute_conj_of_mem_normalizer (Subgroup.inv_mem _ (hXN x.2)) hw l hl
+        have hc := commute_conj_of_normalizer (Subgroup.inv_mem _ (hXN x.2)) hw l hl
         have e2 : (x : Q)⁻¹ * x' * z * ((x : Q)⁻¹ * x')⁻¹ * z⁻¹ =
             (x : Q)⁻¹ * ((m * zN * m⁻¹ * zN⁻¹ : ↥(Subgroup.normalizer (L : Set Q))) : Q) *
               (x : Q)⁻¹⁻¹ := by
@@ -147,7 +148,7 @@ theorem typeRFam_imgFam (h4 : Thm4RBelow 3 n) (h : TypeRFam 3 Φ)
     have hw := (mem_ker_psiL_iff hXN _).mp hk
     have hfix := htf ((x₂ : Q)⁻¹ * x₁) (Subgroup.mul_mem _ (Subgroup.inv_mem _ x₂.2) x₁.2)
       fun l hl => by
-        have hc := commute_conj_of_mem_normalizer (Subgroup.inv_mem _ (hXN x₂.2)) hw l hl
+        have hc := commute_conj_of_normalizer (Subgroup.inv_mem _ (hXN x₂.2)) hw l hl
         have e2 : (x₂ : Q)⁻¹ * x₁ * z * ((x₂ : Q)⁻¹ * x₁)⁻¹ * z⁻¹ =
             (x₂ : Q)⁻¹ * ((((x₁ * ⟨z, hKX hz.mem⟩ * x₁⁻¹) *
               (x₂ * ⟨z, hKX hz.mem⟩ * x₂⁻¹)⁻¹ : ↥(orbGrp Φ K))) : Q) * (x₂ : Q)⁻¹⁻¹ := by

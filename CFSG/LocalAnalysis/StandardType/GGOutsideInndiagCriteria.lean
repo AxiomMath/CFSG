@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -12,30 +14,6 @@ open CFSG.Assembly
 section Perfect
 
 variable {G : Type*} [Group G] {J : Subgroup G}
-
-private theorem commutator_eq_top_of_eq (hJ : ⁅J, J⁆ = J) : commutator ↥J = ⊤ := by
-  apply Subgroup.map_injective J.subtype_injective
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype, hJ]
-
-private theorem eq_self_of_mem_center {H : Type*} [Group H] (hH : commutator H = ⊤)
-    (α : H →* H) (h : ∀ x : H, x⁻¹ * α x ∈ Subgroup.center H) (x : H) : α x = x := by
-  let c : H →* Subgroup.center H :=
-    { toFun := fun x => ⟨x⁻¹ * α x, h x⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun x y => by
-        apply Subtype.ext
-        have hc : y⁻¹ * (x⁻¹ * α x) = x⁻¹ * α x * y⁻¹ := Subgroup.mem_center_iff.mp (h x) y⁻¹
-        change (x * y)⁻¹ * α (x * y) = x⁻¹ * α x * (y⁻¹ * α y)
-        rw [map_mul, mul_inv_rev]
-        calc y⁻¹ * x⁻¹ * (α x * α y) = y⁻¹ * (x⁻¹ * α x) * α y := by group
-          _ = x⁻¹ * α x * y⁻¹ * α y := by rw [hc]
-          _ = x⁻¹ * α x * (y⁻¹ * α y) := by group }
-  have hle : commutator H ≤ c.ker := Group.Abelianization.commutator_le_ker c
-  rw [hH] at hle
-  have hx : c x = 1 := MonoidHom.mem_ker.mp (hle (Subgroup.mem_top x))
-  have hx' : x⁻¹ * α x = 1 := congrArg Subtype.val hx
-  exact (inv_mul_eq_one.mp hx').symm
 
 private def restrictHom {e : MulAut G} (he : J.map e.toMonoidHom = J) : ↥J →* ↥J :=
   MonoidHom.mk' (fun l => ⟨e l, he.le (Subgroup.mem_map_of_mem e.toMonoidHom l.2)⟩)
@@ -85,7 +63,7 @@ theorem not_forall_induces_of_threeRankTwo {G : Type*} [Group G] {J : Subgroup G
     have hc : ∀ l : ↥J, l⁻¹ * restrictHom (hEJ e e.2) l ∈ Subgroup.center ↥J := fun l =>
       QuotientGroup.eq.1 (θ.injective (by rw [← hval e e.2 l, h1, MulAut.one_apply]))
     have hfix : ∀ c ∈ J, (e : MulAut G) c = c := fun c hc' =>
-      congrArg Subtype.val (eq_self_of_mem_center (commutator_eq_top_of_eq hJ) _ hc ⟨c, hc'⟩)
+      congrArg Subtype.val (ggAKF_eq_of_mem_center (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hJ) _ hc ⟨c, hc'⟩)
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hCJ e e.2 hfix)
     exact Subgroup.mem_zpowers_iff.2 ⟨k, Subtype.ext (by rw [Subgroup.coe_zpow]; exact hk)⟩
   have hk3 : Nat.card Ψ.ker ≤ 3 := by
@@ -124,7 +102,7 @@ theorem not_induces_of_not_inner {G : Type*} [Group G] {J : Subgroup G} (hJ : �
     group
   refine hni ⟨x, x.2, fun l hl => ?_⟩
   have h2 : (x : G)⁻¹ * e l * x = l := congrArg Subtype.val
-    (eq_self_of_mem_center (commutator_eq_top_of_eq hJ) α hα ⟨l, hl⟩)
+    (ggAKF_eq_of_mem_center (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hJ) α hα ⟨l, hl⟩)
   calc e l = x * ((x : G)⁻¹ * e l * x) * (x : G)⁻¹ := by group
     _ = x * l * (x : G)⁻¹ := by rw [h2]
 

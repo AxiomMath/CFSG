@@ -421,3 +421,95 @@ public theorem irreducible_of_inj {f : ρ →ₗ σ} [Nontrivial V] [inst : IsIr
     exact fun v hv ↦ h (RepMap.map_zero f ▸ ha2 (f v) (Submodule.mem_map_of_mem hv))
 
 end RepMap
+
+end CFSG.Theory.Representation
+
+section
+
+set_option backward.isDefEq.respectTransparency false in
+public theorem _root_.CFSG.semisimple_le_ker_of_forall_simple_submodule_le_ker {G : Type*} [Group G] {F : Type*}
+    [Field F] {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F G V)
+    [IsSemisimpleModule (MonoidAlgebra F G) ρ.asModule] (H : Subgroup G)
+    (hsimple :
+      ∀ m : Submodule (MonoidAlgebra F G) ρ.asModule, IsSimpleModule (MonoidAlgebra F G) m →
+        H ≤ (Subrepresentation.ofSubmodule' m).toRepresentation.ker) :
+    H ≤ ρ.ker := by
+  classical
+  intro h hh
+  rw [MonoidHom.mem_ker]
+  ext v
+  let v' : ρ.asModule := ρ.asModuleEquiv.symm v
+  have hv :
+      v' ∈ sSup
+        {m : Submodule (MonoidAlgebra F G) ρ.asModule |
+          IsSimpleModule (MonoidAlgebra F G) m} := by
+    rw [IsSemisimpleModule.sSup_simples_eq_top]
+    trivial
+  obtain ⟨s, hs, hvs⟩ := Submodule.mem_sSup_iff_exists_finset.mp hv
+  have hsfix :
+      ∀ s : Finset (Submodule (MonoidAlgebra F G) ρ.asModule),
+        ↑s ⊆ {m : Submodule (MonoidAlgebra F G) ρ.asModule |
+          IsSimpleModule (MonoidAlgebra F G) m} →
+        ∀ x : ρ.asModule, x ∈ ⨆ m ∈ s, m → ρ h (ρ.asModuleEquiv x) = ρ.asModuleEquiv x := by
+    intro s hs x hx
+    induction s using Finset.induction_on generalizing x with
+    | empty =>
+        simp at hx
+        simp [hx]
+    | @insert q t hqt ih =>
+        rw [Finset.iSup_insert] at hx
+        have hx' : x ∈ q ⊔ ⨆ m ∈ t, m := by
+          simpa [hqt] using hx
+        obtain ⟨xq, hxq, xt, hxt, rfl⟩ := Submodule.mem_sup.mp hx'
+        have hq_simple : IsSimpleModule (MonoidAlgebra F G) q := hs (Finset.mem_insert_self q t)
+        have hq_fix : ρ h (ρ.asModuleEquiv xq) = ρ.asModuleEquiv xq := by
+          have hhq : h ∈ (Subrepresentation.ofSubmodule' q).toRepresentation.ker :=
+            hsimple q hq_simple hh
+          rw [MonoidHom.mem_ker] at hhq
+          have hhq' := congrArg (fun f => f ⟨xq, hxq⟩) hhq
+          have hhq'' := congrArg Subtype.val hhq'
+          change ρ h (ρ.asModuleEquiv xq) = ρ.asModuleEquiv xq at hhq''
+          exact hhq''
+        have ht_fix : ρ h (ρ.asModuleEquiv xt) = ρ.asModuleEquiv xt :=
+          ih (by
+            intro m hm
+            exact hs (Finset.mem_insert_of_mem hm)) xt hxt
+        calc
+          ρ h (ρ.asModuleEquiv (xq + xt))
+              = ρ h (ρ.asModuleEquiv xq + ρ.asModuleEquiv xt) := by simp
+          _ = ρ h (ρ.asModuleEquiv xq) + ρ h (ρ.asModuleEquiv xt) := by simp
+          _ = ρ.asModuleEquiv xq + ρ.asModuleEquiv xt := by simp [hq_fix, ht_fix]
+          _ = ρ.asModuleEquiv (xq + xt) := by simp
+  simpa [v'] using hsfix s hs v' hvs
+
+end
+
+section
+
+set_option backward.isDefEq.respectTransparency false in
+public theorem CFSG.exists_simple_submodule_nontrivial_of_not_le_ker {G : Type*} [Group G]
+    {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F G V)
+    [IsSemisimpleModule (MonoidAlgebra F G) ρ.asModule] (H : Subgroup G) (hH : ¬ H ≤ ρ.ker) :
+    ∃ m : Submodule (MonoidAlgebra F G) ρ.asModule,
+      IsSimpleModule (MonoidAlgebra F G) m ∧
+      ¬ H ≤ (Subrepresentation.ofSubmodule' m).toRepresentation.ker := by
+  by_contra hcontra
+  push Not at hcontra
+  exact hH (CFSG.semisimple_le_ker_of_forall_simple_submodule_le_ker (ρ := ρ) H hcontra)
+
+end
+
+section
+
+set_option backward.isDefEq.respectTransparency false in
+public theorem _root_.CFSG.irreducible_subrepresentation_of_simple_asModuleSubmodule {G : Type*} [Group G] {F : Type*} [Field F]
+    {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F G V)
+    {m : Submodule (MonoidAlgebra F G) ρ.asModule}
+    (hm : IsSimpleModule (MonoidAlgebra F G) m) :
+    Representation.IsIrreducible (Subrepresentation.ofSubmodule' m).toRepresentation := by
+  rw [Subrepresentation.irreducible_iff_isAtom]
+  exact
+    ((Subrepresentation.subrepresentationSubmoduleOrderIso (ρ := ρ)).symm.isAtom_iff
+      (a := m)).2 <| (isSimpleModule_iff_isAtom).1 hm
+
+end

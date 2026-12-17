@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.HeringFFSClosed
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFLKE9
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFLCyc
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFLInner
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -37,7 +38,7 @@ theorem ffs_core {G : Type} [Group G] [Finite G] {A : Subgroup G} {a : G} {X : S
     · exact ⟨4, Or.inl rfl, CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv eZ h⟩
     · exact ⟨5, Or.inr rfl, CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv eZ h⟩
   have hQ : ∀ R : Subgroup (↥X ⧸ Subgroup.center ↥X), IsPGroup 3 R → Nat.card R ≤ 9 := by
-    obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Hering214.exists_mulEquiv_projectiveSL_of_psl_two_one hmodn
+    obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one hmodn
     intro R hR
     obtain ⟨Q, hRQ⟩ := (hR.map e.toMonoidHom).exists_le_sylow
     have h1 : Nat.card (R.map e.toMonoidHom) ≤ Nat.card Q :=
@@ -83,10 +84,10 @@ theorem ffPRankL5_holds : FFPRankL5 := by
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hAab.1.is_comm.comm ⟨x, hx⟩ ⟨a, hpt.mem⟩))
   have hge : 3 ≤ CFSG.Open.pRank 3 (Subgroup.centralizer ({a} : Set G)) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three
       (Subgroup.centralizer ({a} : Set G))) ⟨A, hAC, hAab, by rw [hcard]; norm_num⟩
   have hle : CFSG.Open.pRank 3 (Subgroup.centralizer ({a} : Set G)) ≤ 3 := by
-    obtain ⟨E, hEC, hEab, hEcard⟩ := CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3
+    obtain ⟨E, hEC, hEab, hEcard⟩ := PreuniquenessRankFour.Helpers.pRank_attained 3
       Nat.prime_three (Subgroup.centralizer ({a} : Set G))
     obtain ⟨c, -, hc⟩ := ffs_exists_conj_map_le P hEC hEab.isPGroup
     rw [hPA] at hc

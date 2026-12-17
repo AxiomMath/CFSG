@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.LyonsAmalgamGlue
 public import CFSG.Sporadic.Recognition.LyonsAmalgamGlueModel
 public import CFSG.Sporadic.Recognition.LyonsModelStage
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -235,7 +236,7 @@ theorem Y0_le_closure1080 (hY : Ly1080.YOK) :
   have e : tp Ly1080.deg Ly1080.uTabs[j] = Ly1080.ug j := by
     have := Ly1080.rep_u (Ly1080.yCheck_tables hY) (i := j) (by omega)
     rw [getElem!_pos Ly1080.uTabs j hj] at this
-    exact rep_unique (rep_tp (Ly1080.tablesOK_perm (Ly1080.yCheck_tables hY) _
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (Ly1080.tablesOK_perm (Ly1080.yCheck_tables hY) _
       (by rw [List.mem_append, List.mem_append]; left; left; exact Array.getElem_mem_toList _)).1)
       this
   have hj4 : j < 4 := by omega
@@ -259,7 +260,7 @@ theorem Tx0_le_closure243 (hT : Ly243.trCheck = true) :
       rw [← hTk, getElem!_pos Ly243.genTabs k (by omega)]
       simp
     rw [h2]
-    exact rep_unique (rep_tp (Ly243.trTables_perm hT _ (by
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (Ly243.trTables_perm hT _ (by
       rw [List.mem_append, List.mem_append, List.mem_append]
       left; left; left; rw [getElem!_pos Ly243.genTabs k (by omega)]
       exact Array.getElem_mem_toList _)).1) h1
@@ -412,7 +413,7 @@ theorem rep_txyBx (hM : Ly0.ModelChecks) (hT : Ly243.trCheck = true) {l : ℕ} (
 theorem txyBp_eq (hM : Ly0.ModelChecks) (hY : Ly1080.YOK) (hT : Ly243.trCheck = true)
     (hg : treeBOK = true) {l : ℕ} (hl : l < 5) :
     txyBp l = wordG (wordLetter txG) Ly243.txyWords[l]! :=
-  (tblEq_iff_eq (rep_txyB hM hY hl) (rep_txyBx hM hT hl)).1 ((treeB_parts hg).2.2.2.1 l hl)
+  (KS.Tbl.tblEq_iff_eq (rep_txyB hM hY hl) (rep_txyBx hM hT hl)).1 ((treeB_parts hg).2.2.2.1 l hl)
 
 theorem rep_xRepsA (hT : Ly243.trCheck = true) (hr : wordsInRange xSearch.1 4 = true) {i : ℕ}
     (hi : i < xSearch.1.size) :
@@ -661,7 +662,7 @@ theorem txG_mem_Tx (hM : Ly0.ModelChecks) (hn : normOK = true) {k : ℕ} (hk : k
   have c3 := memA3_spec hM ha (rep_conjT hrep hrepi (Ly0.rep_tabW hM.tab)) h3
   show (⟨txG k, txG_mem_B0 hk⟩ : Ly0.B0) ∈
     normalizer (Subgroup.closure ({Ly0.xB, Ly0.yB, Ly0.wB} : Set Ly0.B0) : Set Ly0.B0)
-  refine McLAS.mem_normalizer_closure fun e he => ?_
+  refine GroupTheory.mem_normalizer_closure fun e he => ?_
   rcases he with rfl | rfl | rfl
   · obtain ⟨hB, hmem⟩ := A30p_mem c1
     exact hmem
@@ -703,15 +704,15 @@ theorem normLines_spec (hM : Ly0.ModelChecks) {g gi : Table} {gp : Perm (Fin Ly0
   have rW := Ly0.rep_tabW hM.tab
   refine ⟨?_, ?_, ?_⟩
   · rcases h1 with e | e
-    · exact Or.inl ((tblEq_iff_eq (rep_conjT hg hgi rX) rX).1 e)
-    · exact Or.inr ((tblEq_iff_eq (rep_conjT hg hgi rX)
+    · exact Or.inl ((KS.Tbl.tblEq_iff_eq (rep_conjT hg hgi rX) rX).1 e)
+    · exact Or.inr ((KS.Tbl.tblEq_iff_eq (rep_conjT hg hgi rX)
         (rep_invT_of_rep Ly0.deg_lt rX)).1 e)
   · rcases h2 with e | e
-    · exact Or.inl ((tblEq_iff_eq (rep_conjT hg hgi rY) rY).1 e)
-    · exact Or.inr ((tblEq_iff_eq (rep_conjT hg hgi rY) (Ly0.rep_tabYinv hM.tab)).1 e)
+    · exact Or.inl ((KS.Tbl.tblEq_iff_eq (rep_conjT hg hgi rY) rY).1 e)
+    · exact Or.inr ((KS.Tbl.tblEq_iff_eq (rep_conjT hg hgi rY) (Ly0.rep_tabYinv hM.tab)).1 e)
   · rcases h3 with e | e
-    · exact Or.inl ((tblEq_iff_eq (rep_conjT hg hgi rW) rW).1 e)
-    · exact Or.inr ((tblEq_iff_eq (rep_conjT hg hgi rW) (Ly0.rep_tabWinv hM.tab)).1 e)
+    · exact Or.inl ((KS.Tbl.tblEq_iff_eq (rep_conjT hg hgi rW) rW).1 e)
+    · exact Or.inr ((KS.Tbl.tblEq_iff_eq (rep_conjT hg hgi rW) (Ly0.rep_tabWinv hM.tab)).1 e)
 
 theorem txyBp_mem_Txy (hM : Ly0.ModelChecks) (hY : Ly1080.YOK) (hn : normOK = true)
     {j : ℕ} (hj : j < 5) : (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0) ∈ Ly0.Txy := by
@@ -720,7 +721,7 @@ theorem txyBp_mem_Txy (hM : Ly0.ModelChecks) (hY : Ly1080.YOK) (hn : normOK = tr
   have rgi := rep_invT_of_rep Ly0.deg_lt rg
   obtain ⟨c1, c2, c3⟩ := normLines_spec hM rg rgi (hl j hj)
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · refine mem_normalizer_zpowers_of_conj ?_
+  · refine mem_normalizer_zpowers_of_mem ?_
     rcases c1 with e | e
     · have : (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0) * Ly0.xB *
           (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0)⁻¹ = Ly0.xB := Subtype.ext e
@@ -728,7 +729,7 @@ theorem txyBp_mem_Txy (hM : Ly0.ModelChecks) (hY : Ly1080.YOK) (hn : normOK = tr
     · have : (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0) * Ly0.xB *
           (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0)⁻¹ = Ly0.xB⁻¹ := Subtype.ext e
       rw [this]; exact inv_mem (mem_zpowers _)
-  · refine mem_normalizer_zpowers_of_conj ?_
+  · refine mem_normalizer_zpowers_of_mem ?_
     rcases c2 with e | e
     · have : (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0) * Ly0.yB *
           (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0)⁻¹ = Ly0.yB := Subtype.ext e
@@ -736,7 +737,7 @@ theorem txyBp_mem_Txy (hM : Ly0.ModelChecks) (hY : Ly1080.YOK) (hn : normOK = tr
     · have : (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0) * Ly0.yB *
           (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0)⁻¹ = Ly0.yB⁻¹ := Subtype.ext e
       rw [this]; exact inv_mem (mem_zpowers _)
-  · refine mem_normalizer_zpowers_of_conj ?_
+  · refine mem_normalizer_zpowers_of_mem ?_
     rcases c3 with e | e
     · have : (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0) * Ly0.wB *
           (⟨txyBp j, txyBp_mem_B0 hY hj⟩ : Ly0.B0)⁻¹ = Ly0.wB := Subtype.ext e

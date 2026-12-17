@@ -26,14 +26,6 @@ open CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.RankThree.Native
 open CFSG.Sporadic.ON.Native (nPts)
 open CertificateChecks.KernelSpor.ON (TT UU)
 
-theorem strictN_id (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_id (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem nPts_eq : nPts = 245520 := rfl
-
 theorem words_dec : decW (ONWW.WC 0) (ONWW.WL 0) = onThreeY[0]! ∧
     decW (ONWW.WC 1) (ONWW.WL 1) = onThreeY[1]! := by
   refine ⟨by decide +kernel, by decide +kernel⟩
@@ -79,7 +71,7 @@ theorem pt_facts {x : Nat} (hx : x < 245520) : PT x = Y 0 (Y 1 x) ∧
     UT x = PT (PT (PT x)) ∧ UT (UT (UT (UT (UT x)))) = x := by
   have h := pt_at hx
   unfold ptAt at h
-  rw [strictB_id, strictB_id] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have h' : (Nat.beq (PT x) (Y 0 (Y 1 x)) && (Nat.beq (UT x) (PT (PT (PT x))) &&
       Nat.beq (UT (UT (UT (UT (UT x))))) x)) = true := h
   simp only [Bool.and_eq_true] at h'
@@ -138,19 +130,7 @@ theorem uIt_eq (e x : Nat) : uIt e x = UT^[e] x := by
   | zero => rfl
   | succ e ih =>
     change strictN (uIt e x) UT = _
-    rw [strictN_id, ih, Function.iterate_succ_apply']
-
-theorem peq_of {t u : Array Nat} (h : ∀ i < 245520, t[i]! = u[i]!) : peq nPts t u = true := by
-  unfold peq
-  refine CFSG.ONSchreier.allBelowN_iff.2 fun i hi => ?_
-  rw [h i hi, beq_self_eq_true]
-
-theorem peq_false_of {i : Nat} {t u : Array Nat} (hi : i < 245520) (h : t[i]! ≠ u[i]!) :
-    peq nPts t u = false := by
-  rw [Bool.eq_false_iff]
-  intro hp
-  unfold peq at hp
-  exact h (beq_iff_eq.1 (CFSG.ONSchreier.allBelowN_iff.1 hp i hi))
+    rw [CFSG.KS.PF.strictN_eqP, ih, Function.iterate_succ_apply']
 
 theorem ne_parts : (∃ x < 245520, UT x ≠ x) ∧
     ∀ k < 4, ∃ x < 245520, Y 0 (UT x) ≠ uIt (k + 1) (Y 0 x) := by
@@ -185,13 +165,13 @@ theorem onWitnessChecks_true :
   obtain ⟨n1, n2⟩ := ne_parts
   simp only [Bool.and_eq_true, Bool.not_eq_true']
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · refine peq_of fun i hi => ?_
+  · refine ON3.peq_of' fun i hi => ?_
     rw [(pow_get hU 5 i hi).1]
     unfold CFSG.ONSchreier.Native.pid
     rw [ofFn_get hi]
     exact (pt_facts hi).2.2
   · obtain ⟨x, hx, e⟩ := n1
-    refine peq_false_of hx ?_
+    refine ON3.peq_false_of' hx ?_
     rw [(u_get hx).1]
     unfold CFSG.ONSchreier.Native.pid
     rw [ofFn_get hx]
@@ -199,7 +179,7 @@ theorem onWitnessChecks_true :
   · refine CFSG.ONSchreier.allBelowN_iff.2 fun k hk => ?_
     obtain ⟨x, hx, e⟩ := n2 k hk
     rw [Bool.not_eq_true']
-    refine peq_false_of hx ?_
+    refine ON3.peq_false_of' hx ?_
     have ha := y_get (k := 0) (by norm_num) hx
     have hua := y_get (k := 0) (by norm_num) (u_get hx).2
     unfold CFSG.ONSchreier.Native.pcomp

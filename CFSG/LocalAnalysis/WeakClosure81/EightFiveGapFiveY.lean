@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapLemmaC
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapFiveGrp
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapFivePerm
 public import CFSG.LocalAnalysis.WeakClosure81.CentralInSylowIndexReverse
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,26 +14,12 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open Equiv Equiv.Perm Subgroup CFSG.Timmesfeld.Bridge.Asc72
 
-private theorem w85g_orderOf_mul_of_commuting_involutions {G : Type*} [Group G] {x y : G}
-    (hx : x * x = 1) (hy : y * y = 1) (hc : x * y = y * x) (hne : x * y ≠ 1) :
-    orderOf (x * y) = 2 := by
-  have hcomm : Commute x y := hc
-  have hpow : (x * y) ^ 2 = 1 := by
-    rw [hcomm.mul_pow 2, pow_two, pow_two, hx, hy]
-    simp
-  exact orderOf_eq_prime hpow hne
-
 private theorem w85g_mul_self_eq_one_of_oddTransp {G : Type*} [Group G] {D : Set G} {u e : G}
     (hD : IsOddTransp D) (hu : u ∈ D) (he : e ∈ D) (h2 : 2 ∣ orderOf (u * e)) :
     (u * e) * (u * e) = 1 := by
   rcases hD.2 u hu e he with hdvd | hodd
   · rwa [orderOf_dvd_iff_pow_eq_one, pow_two] at hdvd
   · exact absurd h2 hodd.not_two_dvd_nat
-
-private theorem w85g_conj_mul_self {G : Type*} [Group G] {u v : G} (hv : v * v = 1) :
-    (u * v * u⁻¹) * (u * v * u⁻¹) = 1 := by
-  rw [show (u * v * u⁻¹) * (u * v * u⁻¹) = u * (v * v) * u⁻¹ by group, hv]
-  simp
 
 structure Gap5YHyp {n : ℕ} {Y : Type} [Group Y] (π : Y →* Perm (Fin n)) (t : Y)
     (b : MulAut Y) : Prop where
@@ -214,7 +202,7 @@ theorem mem_centralizer_ker (h : Gap5YHyp π t b) (hn : 6 ≤ n) :
   have htD : t ∈ {y : Y | IsConj t y} := IsConj.refl t
   have ht'D : c * t * c⁻¹ ∈ {y : Y | IsConj t y} := isConj_iff.mpr ⟨c, rfl⟩
   have hπt : π t * π t = 1 := by rw [← map_mul, h.mul_self, map_one]
-  have ht'inv : (c * t * c⁻¹) * (c * t * c⁻¹) = 1 := w85g_conj_mul_self h.mul_self
+  have ht'inv : (c * t * c⁻¹) * (c * t * c⁻¹) = 1 := conj_mul_self_eq_one h.mul_self
   have hπt'inv : π (c * t * c⁻¹) * π (c * t * c⁻¹) = 1 := by
     rw [← map_mul, ht'inv, map_one]
   have hπne : π t * π (c * t * c⁻¹) ≠ 1 := by
@@ -223,7 +211,7 @@ theorem mem_centralizer_ker (h : Gap5YHyp π t b) (hn : 6 ≤ n) :
     have h2 : (π t)⁻¹ = π t := (eq_inv_of_mul_eq_one_right hπt).symm
     exact hne (h1.trans h2)
   have hπord : orderOf (π t * π (c * t * c⁻¹)) = 2 :=
-    w85g_orderOf_mul_of_commuting_involutions hπt hπt'inv hcomm hπne
+    orderOf_mul_eq_two_of_comm hπt hπt'inv hcomm hπne
   have h2a : 2 ∣ orderOf (t * (c * t * c⁻¹)) := by
     have h1 := orderOf_map_dvd π (t * (c * t * c⁻¹))
     rw [map_mul, hπord] at h1

@@ -8,9 +8,7 @@ namespace CFSG.Certificates.Kernel.PkCV
 
 open Equiv Equiv.Perm CFSG.GH74.GLS.C3.Prop121
 
-instance fdSmall5 : Small 5 := ⟨by decide⟩
 instance fdSmall6 : Small 6 := ⟨by decide⟩
-instance fdSmall7 : Small 7 := ⟨by decide⟩
 
 theorem mem_allPerms_fd : ∀ (m : ℕ) (s : Perm (Fin m)), s ∈ allPerms m
   | 0, s => by simp [allPerms, Subsingleton.elim s 1]

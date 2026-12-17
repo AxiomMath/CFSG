@@ -21,6 +21,11 @@ import CFSG.ClassicalInvolution.RouteD.GapsPerfect
 import CFSG.HardMathSupport.Malle.E27Lie.Cross.PerfectQuotient
 import CFSG.GroupTheory.Fitting.LayerContainment
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.Open.Defs_6
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -75,7 +80,7 @@ private theorem r875c_pCoreOf_inf_eq_bot {G : Type} [Group G] [Finite G] {D : Da
     pCoreOf 2 L ⊓ H = ⊥ := by
   have hsub : IsSubnormal (L ⊓ H) (H ⊓ D.M) := r875c_subnormal_inf hmin.hyp
   have hS : pCoreOf 2 L ⊓ H ≤ pCoreOf 2 (L ⊓ H) := by
-    refine CFSG.CGT.Foote82.le_pCoreOf_of_normalizes ?_ ?_ ?_
+    refine StandardType.ggLe_pCoreOf_two ?_ ?_ ?_
     · exact le_inf (inf_le_left.trans (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L))
         inf_le_right
     · refine (inf_le_inf ?_ ?_).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -83,7 +88,7 @@ private theorem r875c_pCoreOf_inf_eq_bot {G : Type} [Group G] [Finite G] {D : Da
       · exact Subgroup.le_normalizer
     · exact (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 L).to_le inf_le_left
   have hstep : pCoreOf 2 (L ⊓ H) ≤ pCoreOf 2 (H ⊓ D.M) :=
-    CFSG.CGT.Foote82.pCoreOf_le_pCoreOf_of_isSubnormal hsub
+    r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hsub
   rw [hO2 L X H hmin] at hstep
   exact le_bot_iff.mp (hS.trans hstep)
 
@@ -139,7 +144,7 @@ private theorem r875ex_component_le_pPrimeCore {G : Type} [Group G] [Finite G] {
   have hcomp : CFSG.IsComponent (K.subgroupOf H) :=
     CFSG.CGT.Foote82.BranchAAux.isComponent_subgroupOf hK
   have hcard : Nat.card (K.subgroupOf H) = Nat.card K :=
-    CFSG.natCard_subgroupOf_eq K H hKH
+    rankThree_card_subgroupOf_eq K H hKH
   have hcop' : Nat.Coprime 3 (Nat.card (K.subgroupOf H)) := by rw [hcard]; exact hcop
   have hle : K.subgroupOf H ≤ CFSG.pPrimeCore 3 ↥H :=
     CFSG.GH74.GLS.le_pPrimeCore_of_subnormal 3 hcomp.2 hcop'
@@ -216,10 +221,10 @@ theorem r875Ex_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h873 : R8
       have hcard : Nat.card (Subgroup.zpowers a) = 3 := by
         rw [Nat.card_zpowers, orderOf_eq_prime ha3 ha1]
       exact CFSG.SectionRank.le_pRank (by norm_num) le_rfl
-        (CFSG.Open.isElemAbelian_zpowers ha3) (k := 1) (by rw [hcard, pow_one])
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3) (k := 1) (by rw [hcard, pow_one])
     have hnorm : Subgroup.normalizer (Subgroup.zpowers a : Set G) ≤
         rankThreeGamma 1 3 E :=
-      CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+      GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
         (p := 3) (k := 1) (Subgroup.zpowers_le.mpr haE) h1
     refine (inf_le_right.trans ?_).trans (hnorm.trans hΓE)
     rw [hcent]
@@ -250,7 +255,7 @@ theorem r875Ex_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h873 : R8
   have hUnormH : (U.subgroupOf H).Normal := hUsubH.symm ▸ CFSG.pCore_normal
   have hUQ : U ≤ Q := by
     obtain ⟨T, hT⟩ := hQsyl
-    have hcore := CFSG.Glauberman.pCore_le_sylow T
+    have hcore := section9_pCore_le_sylow T
     rw [← hT]
     exact Subgroup.map_mono hcore
   have hULE : U ≤ H ⊓ D.M := le_inf hUH (hUQ.trans (hQ.le.trans inf_le_right))
@@ -266,7 +271,7 @@ theorem r875Ex_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h873 : R8
     have : Group.IsNilpotent ↥U := hUpg.isNilpotent
     have hXsol : Group.IsSolvable ↥X :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hUX)
-    exact (CFSG.CGT.Foote82.BranchAAux.not_isSolvable_of_isQuasisimple
+    exact (LargeExtraspecial.S5.not_isSolvable_of_isQuasisimple
       (h875c L X H hmin).2.2) hXsol
   have hXUc : X ≤ Subgroup.centralizer (U : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hXU
@@ -280,7 +285,7 @@ theorem r875Ex_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h873 : R8
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
     exact CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥(CFSG.fittingSubgroup ↥H))
   have hQ'le : Q' ≤ CFSG.pPrimeCore 3 ↥H :=
-    CFSG.GroupTheory.le_pPrimeCore_of_normal hQ'norm hQ'cop
+    ComponentInitial.le_pPrimeCore hQ'norm hQ'cop
   have hWleV : Q'.map H.subtype ≤ V := Subgroup.map_mono hQ'le
   have hXQ' : X ≤ Subgroup.centralizer ((Q'.map H.subtype : Subgroup G) : Set G) :=
     hXVc.trans (Subgroup.centralizer_le (by intro x hx; exact hWleV hx))
@@ -333,25 +338,8 @@ theorem r875Ex_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h873 : R8
       (by
         intro a b h
         exact (Subgroup.subgroupOfEquivOfLe hXH).symm.injective h)
-  exact (CFSG.CGT.Foote82.BranchAAux.not_isSolvable_of_isQuasisimple
+  exact (LargeExtraspecial.S5.not_isSolvable_of_isQuasisimple
     (h875c L X H hmin).2.2) hXsol
-
-private theorem r875nl_isComponentOf_map_subtype {G : Type} [Group G] {H : Subgroup G}
-    {L : Subgroup ↥H} (hL : CFSG.Open.IsComponentOf L ⊤) :
-    CFSG.Open.IsComponentOf (L.map H.subtype) H := by
-  refine ⟨Subgroup.map_subtype_le L, ?_, ?_⟩
-  · have hsub := hL.2.1.map H.subtype
-    simpa [Subgroup.map_top, Subgroup.range_subtype] using hsub
-  · exact CFSG.Open.IsQuasisimple.of_mulEquiv
-      (Subgroup.equivMapOfInjective L H.subtype H.subtype_injective).symm hL.2.2
-
-private theorem r875nl_isComponentOf_subgroupOf_top {G : Type} [Group G] {H C : Subgroup G}
-    (hC : CFSG.Open.IsComponentOf C H) :
-    CFSG.Open.IsComponentOf (C.subgroupOf H) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · rw [CFSG.Open.IsSubnormal.top_iff]
-    exact (CFSG.Open.IsSubnormal.iff_subgroupOf hC.1).mp hC.2.1
-  · exact CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hC.1) hC.2.2
 
 private theorem r875nl_elayer_eq_layer {G : Type} [Group G] [Finite G] (H : Subgroup G) :
     sSup {C : Subgroup G | CFSG.Open.IsComponentOf C H} =
@@ -362,13 +350,13 @@ private theorem r875nl_elayer_eq_layer {G : Type} [Group G] [Finite G] (H : Subg
     intro C hC
     have hCsub : (C.subgroupOf H).map H.subtype = C := Subgroup.map_subgroupOf_eq_of_le hC.1
     rw [← hCsub]
-    exact Subgroup.map_mono (le_sSup (r875nl_isComponentOf_subgroupOf_top hC))
+    exact Subgroup.map_mono (le_sSup (GLTheoremA.S11.y10xD_comp_top hC))
   · rw [Subgroup.map_le_iff_le_comap]
     rw [CFSG.Open.genFittingLayer.eq_sSup]
     refine sSup_le ?_
     intro L hL
     rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (r875nl_isComponentOf_map_subtype hL)
+    exact le_sSup (StandardType.ggRCS_isComponentOf_map_subtype hL)
 
 private theorem r875nl_eq_of_isComponentOf_le {G : Type} [Group G] [Finite G]
     {H M X K : Subgroup G} (hX : CFSG.Open.IsComponentOf X (H ⊓ M))
@@ -383,27 +371,11 @@ private theorem r875nl_eq_of_isComponentOf_le {G : Type} [Group G] [Finite G]
     have hXX : ⁅X, X⁆ = ⊥ :=
       le_bot_iff.mp ((Subgroup.commutator_mono le_rfl hXK).trans (le_of_eq h))
     have hperf : ⁅X, X⁆ = X :=
-      CFSG.ComponentClassification.Asc76.Sec5.commutator_self_of_isQuasisimple hX.2.2
+      QuasithinUnique.L246C127.MAbs.comm_eq_self hX.2.2
     have hXbot : X = ⊥ := by rw [← hperf, hXX]
     have : Nontrivial ↥X := CFSG.ComponentClassification.Quasisimple.nontrivial hX.2.2
     have hsub : Subsingleton ↥X := by rw [hXbot]; infer_instance
     exact not_subsingleton ↥X hsub
-
-private theorem r875nl_mem_uniqueSet_of_isSubnormal {G : Type} [Group G] [Finite G]
-    {M : Subgroup G} (hmax : rankThreeIsMaxTwoLocal M) :
-    ∀ {A B : Subgroup G}, CFSG.Open.IsSubnormal A B →
-      A ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet M →
-        B ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet M := by
-  intro A B hsub
-  induction hsub with
-  | refl => exact fun hA => hA
-  | @step A B C hAB hnorm _ ih =>
-    intro hA
-    have hNB : B ≤ Subgroup.normalizer (A : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hAB).mp hnorm
-    have hBM : B ≤ M :=
-      hNB.trans (CFSG.LocalAnalysis.RankThreeUC.normalizer_le_of_mem_uniqueSet hmax hA)
-    exact ih (CFSG.LocalAnalysis.RankThreeUC.mem_uniqueSet_of_le hA hAB hBM)
 
 private theorem r875nl_pPrimeCore_map_le_M {G : Type} [Group G] [Finite G]
     {H M E : Subgroup G} (hEH : E ≤ H) (hEab : IsElemAbelian 3 E)
@@ -435,7 +407,7 @@ private theorem r875nl_pPrimeCore_map_le_M {G : Type} [Group G] [Finite G]
     · exact h
   have hzrank : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers a) := by
     refine CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_rfl
-      (CFSG.Open.isElemAbelian_zpowers (hEab.2 a ha)) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hEab.2 a ha)) ?_
     rw [Nat.card_zpowers, hord]; norm_num
   have hEq : Subgroup.centralizer (Subgroup.zpowers a : Set G) =
       Subgroup.centralizer ({a} : Set G) := by
@@ -445,7 +417,7 @@ private theorem r875nl_pPrimeCore_map_le_M {G : Type} [Group G] [Finite G]
     rw [← hEq]
     exact Subgroup.centralizer_le_normalizer (Subgroup.zpowers a : Set G)
   exact (inf_le_right.trans hcentral).trans
-    ((CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hQP hzrank).trans
+    ((GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hQP hzrank).trans
       (by simpa [CFSG.Open.rankThreeGamma] using hΓE))
 
 private theorem r875nl_fitting_le_M {G : Type} [Group G] [Finite G]
@@ -457,7 +429,7 @@ private theorem r875nl_fitting_le_M {G : Type} [Group G] [Finite G]
     CFSG.GorensteinWalter.fittingSubgroupOf_eq_qCore_sup_pPrimeCore_map H 3]
   refine sup_le ?_ ?_
   · obtain ⟨Q₀, hQ₀⟩ := hQH
-    have hcore : CFSG.pCore 3 ↥H ≤ (Q₀ : Subgroup ↥H) := CFSG.Glauberman.pCore_le_sylow Q₀
+    have hcore : CFSG.pCore 3 ↥H ≤ (Q₀ : Subgroup ↥H) := section9_pCore_le_sylow Q₀
     have hmap := Subgroup.map_mono (f := H.subtype) hcore
     have hq : CFSG.GorensteinWalter.qCoreOf H 3 ≤ Q := by
       rw [CFSG.GorensteinWalter.qCoreOf]
@@ -478,14 +450,14 @@ private theorem r875nl_layer_le_M {G : Type} [Group G] [Finite G]
     (CFSG.Open.genFittingLayer ↥H).map H.subtype ≤ M := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hnPM : Subgroup.normalizer (P : Set G) ≤ M :=
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore le_rfl hPrank).trans
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' le_rfl hPrank).trans
       (by simpa [CFSG.Open.rankThreeGamma] using hΓ)
   have hElayerM : sSup {C : Subgroup G | CFSG.Open.IsComponentOf C H} ≤ M := by
     have hKElayer : K ≤ sSup {C : Subgroup G | CFSG.Open.IsComponentOf C H} := le_sSup hK
     have hnorm : sSup {C : Subgroup G | CFSG.Open.IsComponentOf C H} ≤
         Subgroup.normalizer (K : Set G) :=
       CFSG.CGT.Foote82.BranchAAux.sSup_le_normalizer hK
-    have hFr := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22t_frattini_sup
+    have hFr := RankThreeUC.AGL81C.frattini_le_sup_normalizer
       (q := 3) hKElayer hnorm hSyl
     exact hFr.trans (sup_le hKM (inf_le_right.trans hnPM))
   rw [← r875nl_elayer_eq_layer H]
@@ -588,17 +560,17 @@ theorem r875NotLe_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h63 : 
       (CFSG.BaerSuzuki.Helpers.subgroup_isSubnormal_of_isPGroup hS.isPGroup
         ((Q ⊓ X).subgroupOf S))
   have hMS : S ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet D.M :=
-    r875nl_mem_uniqueSet_of_isSubnormal D.maxLocal hsub hMP
+    mem_uniqueSet_of_isSubnormal_of_mem D.maxLocal hsub hMP
   have hNSM : Subgroup.normalizer (S : Set G) ≤ D.M :=
     CFSG.LocalAnalysis.RankThreeUC.normalizer_le_of_mem_uniqueSet D.maxLocal hMS
   have hHM : H ≤ D.M := by
-    have hFr := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22t_frattini_sup
+    have hFr := RankThreeUC.AGL81C.frattini_le_sup_normalizer
       (q := 3) (H := H) (K := CFSG.LocalAnalysis.UniquenessCase.UC22.Fstar H) (S := S)
       (Subgroup.map_subtype_le _) hFstarNorm hS
     exact hFr.trans (sup_le hFstarM (inf_le_right.trans hNSM))
   have hMH : D.M ≤ H := by
     rcases (IsCoatom.le_iff hmin.mem.1).mp hHM with h | h
-    · exact absurd h (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20a_M_ne_top D)
+    · exact absurd h (UC22.uc22br4_M_ne_top D)
     · exact le_of_eq h
   exact hmin.ne (le_antisymm hHM hMH)
 
@@ -857,35 +829,6 @@ theorem r875QNorm_of_inputs {G : Type} [Group G] [Finite G] (D : Data G)
   have hle3 : CFSG.Open.pRank 3 D.M ≤ 3 :=
     pRank_le_three_of_minCex hSg h870 hmin Nat.prime_three (by norm_num) (by omega)
   omega
-
-private theorem r875le_three_dvd_card_of_two_le_pRank {G : Type} [Group G] [Finite G]
-    {X : Subgroup G} (h : 2 ≤ CFSG.Open.pRank 3 X) : 3 ∣ Nat.card X := by
-  obtain ⟨E, hEX, hE, hEcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) X
-  have h3E : 3 ∣ Nat.card E := by
-    rw [hEcard]
-    exact dvd_trans (by norm_num : 3 ∣ 3 ^ 2) (Nat.pow_dvd_pow 3 h)
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEX).toEquiv] at h3E
-  exact h3E.trans (Subgroup.card_subgroup_dvd_card (E.subgroupOf X))
-
-private theorem r875le_noncentral_three {G : Type} [Group G] [Finite G] {K : Subgroup G}
-    (hKq : CFSG.Open.IsQuasisimple K) (h3 : 3 ∣ Nat.card K) :
-    ∃ y ∈ K, IsPGroup 3 (Subgroup.zpowers y) ∧ ∃ l ∈ K, y * l ≠ l * y := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hKperf : commutator ↥K = ⊤ := hKq.1
-  let P : Sylow 3 ↥K := Classical.choice Sylow.nonempty
-  have hnot := CFSG.HardMathSupport.Malle.E27Lie.not_sylow_le_center_of_perfect hKperf h3 P
-  obtain ⟨y, hyP, hyZ⟩ := Set.not_subset.mp hnot
-  have hyq : IsPGroup 3 (Subgroup.zpowers y) :=
-    P.isPGroup.to_le (Subgroup.zpowers_le.mpr hyP)
-  have hyZ' : ∃ l : ↥K, y * l ≠ l * y := by
-    by_contra h
-    simp only [not_exists, not_not] at h
-    exact hyZ (Subgroup.mem_center_iff.mpr fun g => (h g).symm)
-  obtain ⟨l, hl⟩ := hyZ'
-  refine ⟨(y : G), y.2, ?_, (l : G), l.2, ?_⟩
-  · have hm := hyq.map K.subtype
-    rwa [MonoidHom.map_zpowers K.subtype y] at hm
-  · exact fun h => hl (Subtype.ext h)
 
 private theorem r875le_component_count {G : Type} [Group G] [Finite G]
     {H : Subgroup G} (hH3 : CFSG.Open.pRank 3 H ≤ 3) :

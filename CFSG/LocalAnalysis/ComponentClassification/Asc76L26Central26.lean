@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Red26
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -17,17 +21,6 @@ theorem IsSzOrU3.isSimpleGroup {X : Type*} [Group X] [Finite X] (h : IsSzOrU3 X)
   rcases h with ⟨a, ha, e⟩ | ⟨f, hf, e⟩
   · exact Or.inr (Or.inr ⟨a, ha, e⟩)
   · exact Or.inr (Or.inl ⟨f, hf, e⟩)
-
-theorem commutator_eq_top_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : ¬ IsMulCommutative X) : commutator X = ⊤ := by
-  rcases (commutator_normal (⊤ : Subgroup X) (⊤ : Subgroup X)).eq_bot_or_eq_top with h | h
-  · exfalso
-    apply hX
-    refine ⟨⟨fun a b => ?_⟩⟩
-    have hc : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup X), ⊤⁆ := commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hc
-  · exact h
 
 variable {G : Type} [Group G] [Finite G] {S : Subgroup G} {𝒯 : Set (Subgroup G)}
   {R : Subgroup G}
@@ -68,7 +61,7 @@ theorem false_of_central_mem (h : Hyp26 S 𝒯 R) (hO : CFSG.Assembly.oddCore G 
     AschbacherStrongEmbedding.oddCore_central_quotient_eq_bot hO N hNc hN2
   have hLbn : (L.map π).Normal := hLn.map π (QuotientGroup.mk'_surjective N)
   have hOLb : CFSG.Assembly.oddCore (L.map π) = ⊥ :=
-    AschbacherStrongEmbedding.Lemma34.oddCore_eq_bot_of_normal' hOq (L.map π)
+    AschbacherStrongEmbedding.oddCore_eq_bot_of_normal hOq (L.map π)
   have hSzLb : IsSzOrU3 (L.map π) := IsSzOrU3.of_mulEquiv hsz
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hOLb).symm)
   have hLbnc : ¬ IsMulCommutative (L.map π) := by
@@ -80,7 +73,7 @@ theorem false_of_central_mem (h : Hyp26 S 𝒯 R) (hO : CFSG.Assembly.oddCore G 
       (mul_comm' (⟨(a : G ⧸ N), hRLb a.2⟩ : L.map π) ⟨(b : G ⧸ N), hRLb b.2⟩)
     exact this
   have : IsSimpleGroup (L.map π) := IsSzOrU3.isSimpleGroup hSzLb
-  have hLbperf : commutator (L.map π) = ⊤ := commutator_eq_top_of_simple hLbnc
+  have hLbperf : commutator (L.map π) = ⊤ := LocalAnalysis.RankThreeUC.AGL81C.commutator_eq_top_of_simple hLbnc
   set D := ⁅L, L⁆ with hDdef
   have hDmap : D.map π = L.map π := by
     rw [hDdef, map_commutator, ← (L.map π).map_subtype_commutator, hLbperf,
@@ -98,13 +91,13 @@ theorem false_of_central_mem (h : Hyp26 S 𝒯 R) (hO : CFSG.Assembly.oddCore G 
   have hSL : IsSylowOf 2 (S ⊓ L) L :=
     h.sylow.inf_of_le_normalizer le_top (by rw [normalizer_eq_top_iff.mpr hLn])
   have hcardL : Nat.card L = Nat.card (L.map π) * 2 := by
-    have := Asc76X.card_map_mul_card_inf_ker π L
+    have := card_map_mul_card_ker_inf π L
     rw [QuotientGroup.ker_mk', inf_eq_left.mpr hNL, hN2] at this
     exact this.symm
   have hcardR : Nat.card R = Nat.card (R.map π) := Nat.card_congr (equivMapMk hRN).toEquiv
   have hSLcard : Nat.card (S ⊓ L : Subgroup G) = 2 * Nat.card R := by
     rw [hSL.card_eq, hcardR, hsyl.card_eq, hcardL,
-      Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply,
       Nat.Prime.factorization_self Nat.prime_two, pow_add, pow_one, mul_comm]
   have huD : u ∉ D := by
     intro huD
@@ -144,7 +137,7 @@ theorem false_of_central_mem (h : Hyp26 S 𝒯 R) (hO : CFSG.Assembly.oddCore G 
   have heD : D ≃* L.map π := (equivMapMk hDN).trans (MulEquiv.subgroupCongr hDmap)
   have hSzD : IsSzOrU3 D := IsSzOrU3.of_mulEquiv hSzLb heD
   have : IsSimpleGroup D := IsSzOrU3.isSimpleGroup hSzD
-  have hDperf : commutator D = ⊤ := commutator_eq_top_of_simple fun hc => hLbnc
+  have hDperf : commutator D = ⊤ := LocalAnalysis.RankThreeUC.AGL81C.commutator_eq_top_of_simple fun hc => hLbnc
     ⟨⟨fun a b => heD.symm.injective (by
       rw [map_mul, map_mul]
       exact mul_comm' (heD.symm a) (heD.symm b))⟩⟩
@@ -345,7 +338,7 @@ theorem concl26_of_central (IH : Statement26 (Nat.card G - 1)) (h : Hyp26 S 𝒯
     have hy : (y : G ⧸ N) ∈ R'.map (QuotientGroup.mk' N) := by rw [h1]; exact y.2
     obtain ⟨r', hr', hry⟩ := hy
     change (x : G ⧸ N) * y = y * x
-    rw [← hrx, ← hry, ← map_mul, ← map_mul, commute_of_commutator_eq_bot hc hr' hr]
+    rw [← hrx, ← hry, ← map_mul, ← map_mul, comm_of_commutator_eq_bot hc hr' hr]
   have hRN := hN R h.mem
   by_cases huL : u ∈ normalClosure (R : Set G)
   · exact absurd (false_of_central_mem h hO hu hu2 huR huniq hRN hsyl' hsz' hshape' huL) id

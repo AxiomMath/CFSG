@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC3Lift
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,7 +33,7 @@ theorem ggStdSubTwoTorusSLTwoAut_of_forall {p r : ℕ} {I : Set (MulAut R)}
 theorem SLTwoAt.map {p : ℕ} (e : R ≃* R') {Ab : Subgroup (MulAut R)} (h : SLTwoAt p Ab) :
     SLTwoAt p (Ab.map (MulAut.congr e).toMonoidHom) := by
   have hfix : ∀ (a : MulAut R) (x : R), e x ∈ ggFix (MulAut.congr e a) ↔ x ∈ ggFix a :=
-    fun a x => by rw [mem_ggFix, mem_ggFix, congr_apply', e.injective.eq_iff]
+    fun a x => by rw [mem_ggFix, mem_ggFix, mulAut_congr_apply_apply, e.injective.eq_iff]
   rintro _ ⟨ab, hab, rfl⟩ hab1 D' hD' hDn' hDq' hcent'
   set D := D'.comap e.toMonoidHom with hDdef
   have hDD : D.map e.toMonoidHom = D' := Subgroup.map_comap_eq_self_of_surjective e.surjective D'
@@ -48,7 +50,7 @@ theorem SLTwoAt.map {p : ℕ} (e : R ≃* R') {Ab : Subgroup (MulAut R)} (h : SL
         have h1 := hcent' _ ⟨φ, hφ, rfl⟩ fun d hd => by
           obtain ⟨x, rfl⟩ := e.surjective d
           show MulAut.congr e φ (e x) = e x
-          rw [congr_apply', hφD x hd]
+          rw [mulAut_congr_apply_apply, hφD x hd]
         obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
         exact Subgroup.mem_zpowers_iff.mpr
           ⟨k, (MulAut.congr e).injective (by rw [map_zpow]; exact hk)⟩)
@@ -58,8 +60,8 @@ theorem SLTwoAt.map {p : ℕ} (e : R ≃* R') {Ab : Subgroup (MulAut R)} (h : SL
     ?_⟩
   · rintro _ ⟨φ, hφ, rfl⟩
     show MulAut.congr e φ (e t) = e t
-    rw [congr_apply', htfix φ hφ]
-  · rw [← congr_conj]
+    rw [mulAut_congr_apply_apply, htfix φ hφ]
+  · rw [← congr_conj']
     exact ⟨_, htA, rfl⟩
   · obtain ⟨A, rfl⟩ := htρ
     exact ⟨A, rfl⟩
@@ -69,7 +71,7 @@ theorem SLTwoAt.map {p : ℕ} (e : R ≃* R') {Ab : Subgroup (MulAut R)} (h : SL
     obtain ⟨B, hB⟩ := hρinv φ hφ _ ⟨A, rfl⟩
     refine ⟨B, ?_⟩
     show e (ρ B) = MulAut.congr e φ (e (ρ A))
-    rw [hB, congr_apply']
+    rw [hB, mulAut_congr_apply_apply]
 
 theorem ggStdSubTwoTorusSLTwoAut_of_mulEquiv {p r : ℕ} {I : Set (MulAut R)}
     {I' : Set (MulAut R')} (e : R ≃* R') (hI : ∀ φ ∈ I, MulAut.congr e φ ∈ I')

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153XFin
 public import CFSG.Quasithin.EmptyFaithful.S153XPhi
 public import CFSG.Quasithin.EmptyFaithful.S1469CaseA0
 public import CFSG.Quasithin.EmptyFaithful.S1469Sev
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -31,7 +32,7 @@ theorem input1469A5Fin_of_loc
     rw [hf.d]
     exact c.ctx.hu.index_two
   have hTN : T ≤ Subgroup.normalizer ((T ⊓ I : Subgroup G) : Set G) :=
-    normalizer_of_relIndex_two inf_le_left hrel
+    le_normalizer_of_relIndex_two inf_le_left hrel
   have hnormal : ∀ R₀ : Subgroup G, R₀ ≤ T ⊓ I → R₀ ≠ ⊥ →
       ¬ (T ⊔ I ≤ Subgroup.normalizer (R₀ : Set G)) := by
     intro R₀ hR₀ hR₀1 hle
@@ -91,7 +92,7 @@ theorem input1469A5Fin_of_loc
     have hVU : VZ T M ≤ conjClosure (VZ T M) (mcOf T) := le_conjClosure _ _
     have hZV : quasithinOmegaOneCenter T ≤ VZ T M := le_conjClosure _ _
     have hcomm : ∀ a ∈ conjClosure (VZ T M) (mcOf T), ∀ b ∈ conjClosure (VZ T M) (mcOf T),
-        a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm hU2 ha hb
+        a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hU2 ha hb
     rw [← hcen]
     refine ⟨fun v hv => ?_, fun v hv q hq => ?_⟩
     · rw [← hU4]

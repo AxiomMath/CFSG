@@ -36,13 +36,6 @@ theorem beq_tabN (d : Dims n w) (x y : Nat) : (tabN n w x == tabN n w y) = eqN n
     unfold tabN
     rw [h]
 
-theorem map_eq_compT' {P T : Table} (hT : T.size = n) :
-    T.map (fun t => P[t.toNat]!) = compT n P T := by
-  apply Array.ext (by simp [compT, hT])
-  intro i h1 _
-  simp only [Array.getElem_map, compT, Array.getElem_ofFn]
-  rw [getElem!_pos T i (by simpa using h1)]
-
 end CFSG.KC.Ivk8N
 
 end

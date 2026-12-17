@@ -6,6 +6,10 @@ import CFSG.LieType.Simplicity.Classical
 import CFSG.LieType.Ree.SuzukiOrder
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -18,22 +22,6 @@ section Orders
 
 variable {X : Type} [Group X]
 
-private theorem card_of_isAlt {k : ℕ} (hk : 2 ≤ k) (h : IsAlt k X) :
-    Nat.card X = Nat.factorial k / 2 := by
-  obtain ⟨e⟩ := h
-  have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.mpr hk
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-
-private theorem card_of_isHat {S : Type} [Group S] (h : IsHat X S) :
-    Nat.card X = Nat.card S * 3 := by
-  obtain ⟨-, h3, ⟨e⟩⟩ := h
-  rw [(Subgroup.center X).card_eq_card_quotient_mul_card_subgroup, h3, Nat.card_congr e.toEquiv]
-
-theorem card_of_isPSL {k p e : ℕ} (hk : 0 < k) (h : IsPSL k p e X) :
-    Nat.card X = ((p ^ e) ^ (k * (k - 1) / 2) * ∏ i ∈ Finset.Icc 2 k, ((p ^ e) ^ i - 1)) /
-      k.gcd (p ^ e - 1) :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl hk h
-
 private theorem card_of_isSL2 {p : ℕ} (hp : p.Prime) (h : IsSL2 p X) :
     Nat.card X = p * (p ^ 2 - 1) := by
   have : Fact p.Prime := ⟨hp⟩
@@ -42,39 +30,6 @@ private theorem card_of_isSL2 {p : ℕ} (hp : p.Prime) (h : IsSL2 p X) :
     CFSG.OrderReductions.LinearOrders.card_specialLinear (ZMod p) 2 (by norm_num),
     Nat.card_zmod]
   simp
-
-private theorem odd_two_pow_sub_one {e : ℕ} (he : 1 ≤ e) : Odd (2 ^ e - 1) := by
-  have h2 : Even (2 ^ e) := (Nat.even_pow' (by omega)).mpr even_two
-  exact Nat.Even.sub_odd (Nat.one_le_two_pow) h2 odd_one
-
-private theorem eleven_dvd_card_M22 : 11 ∣ Nat.card ↥NativeSporadic.M22 := by
-  have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  obtain ⟨g, hg, hg11, hg1⟩ : ∃ g ∈ NativeSporadic.M22, g ^ 11 = 1 ∧ g ≠ 1 := by
-    refine ⟨_, Subgroup.mul_mem _ (Subgroup.subset_closure (Set.mem_insert _ _))
-      (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))), ?_, ?_⟩
-    · decide +kernel
-    · decide +kernel
-  have ho : orderOf (⟨g, hg⟩ : ↥NativeSporadic.M22) = 11 := by
-    rw [Subgroup.orderOf_mk]
-    exact orderOf_eq_prime hg11 hg1
-  rw [← ho]
-  exact orderOf_dvd_natCard _
-
-private theorem card_alt5 (h : IsAlt 5 X) : Nat.card X = 60 := by
-  rw [card_of_isAlt (by norm_num) h]
-  decide
-
-private theorem card_alt6 (h : IsAlt 6 X) : Nat.card X = 360 := by
-  rw [card_of_isAlt (by norm_num) h]
-  decide
-
-private theorem card_alt7 (h : IsAlt 7 X) : Nat.card X = 2520 := by
-  rw [card_of_isAlt (by norm_num) h]
-  decide
-
-private theorem card_hat6 (h : IsHat X (alternatingGroup (Fin 6))) : Nat.card X = 1080 := by
-  rw [card_of_isHat h, nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 private theorem card_L32 (h : IsPSL 3 2 1 X) : Nat.card X = 168 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
@@ -89,24 +44,11 @@ private theorem two_mul_card_of_isPSL_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     2 * Nat.card X = p * (p ^ 2 - 1) :=
   CFSG.Open.StatedAPI.two_mul_card_of_statedClassicalModel_psl_two_prime hp hp2 h
 
-private theorem five_dvd_card_of_isSz {f : ℕ} (h : IsSz f X) :
-    5 ∣ Nat.card X := by
-  obtain ⟨-, a, -, K, _, _, hf, hK, ⟨e⟩⟩ := h
-  rw [hf] at hK
-  rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK]
-  have h2 : ((2 ^ (2 * a + 1)) ^ 2) % 5 = 4 := by
-    rw [← pow_mul, show (2 * a + 1) * 2 = 4 * a + 2 by ring, pow_add, pow_mul, Nat.mul_mod,
-      Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at h2 ⊢
-  have h5 : 5 ∣ q ^ 2 + 1 := by omega
-  exact Dvd.dvd.mul_left h5 _
-
 private theorem false_of_isPSL_two_two {m : ℕ} (h : IsPSL 2 2 m X) (hc : Nat.card X = 168) :
     False := by
   have hm : 1 ≤ m := h.1.2.1
-  have hform := card_of_isPSL (by norm_num) h
-  have hg : Nat.gcd 2 (2 ^ m - 1) = 1 := Nat.coprime_two_left.mpr (odd_two_pow_sub_one hm)
+  have hform := H13.Ch4.L4314Row.card_of_isPSL (by norm_num) h
+  have hg : Nat.gcd 2 (2 ^ m - 1) = 1 := Nat.coprime_two_left.mpr (odd_two_pow_sub_one' hm)
   rw [hg, Nat.div_one] at hform
   simp only [pow_one, show 2 * (2 - 1) / 2 = 1 by norm_num, Finset.Icc_self,
     Finset.prod_singleton] at hform
@@ -220,13 +162,13 @@ section Rows
 variable {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q}
 
 private theorem five_dvd_alt5 {X : Type} [Group X] (h : IsAlt 5 X) : 5 ∣ Nat.card X := by
-  rw [card_alt5 h]; norm_num
+  rw [H13.L32A.C.card_of_isAlt_five h]; norm_num
 private theorem five_dvd_alt6 {X : Type} [Group X] (h : IsAlt 6 X) : 5 ∣ Nat.card X := by
-  rw [card_alt6 h]; norm_num
+  rw [SBc11.card_of_isAlt_six h]; norm_num
 private theorem five_dvd_alt7 {X : Type} [Group X] (h : IsAlt 7 X) : 5 ∣ Nat.card X := by
-  rw [card_alt7 h]; norm_num
+  rw [S146zX.card_isAlt_seven h]; norm_num
 private theorem five_dvd_hat6 {X : Type} [Group X] (h : IsHat X (alternatingGroup (Fin 6))) : 5 ∣ Nat.card X := by
-  rw [card_hat6 h]; norm_num
+  rw [H13.card_hat_six h]; norm_num
 private theorem five_dvd_L42 {X : Type} [Group X] (h : IsPSL 4 2 1 X) : 5 ∣ Nat.card X := by
   rw [card_L42 h]; norm_num
 private theorem five_dvd_L34 {X : Type} [Group X] (h : IsPSL 3 2 2 X) : 5 ∣ Nat.card X := by
@@ -316,7 +258,7 @@ theorem L32Data.of_C13 (hD : L32Data B) (h : A312C13 B L) :
       IsExt ↥B (fun V _ => IsE2 3 V) (fun Y' _ => IsPSL 3 2 1 Y')) ∧ IsSporadic .M23 ↥L := by
   obtain ⟨hB | hB | hB | hB | hB | hB | hB, hL⟩ := h
   · obtain ⟨e⟩ := hB
-    exact (hD.not_eleven_dvd (by rw [Nat.card_congr e.toEquiv]; exact eleven_dvd_card_M22)).elim
+    exact (hD.not_eleven_dvd (by rw [Nat.card_congr e.toEquiv]; exact CGT.Timmesfeld75.eleven_dvd_card_nativeM22)).elim
   · exact (hD.not_five_dvd (five_dvd_L34 hB)).elim
   · exact (hD.false_of_ext_prime hB (p := 5) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) fun Y _ hY => five_dvd_alt7 hY).elim
@@ -366,13 +308,6 @@ theorem L32Data.of_C20 (_hD : L32Data B) (h : A312C20 B L) :
   exact ⟨h.2.1, h.2.2⟩
 
 omit [Finite Q] in
-private theorem relIndex_sup_eq_of_le_normalizer {A D : Subgroup Q}
-    (h : A ≤ Subgroup.normalizer (D : Set Q)) : D.relIndex (A ⊔ D) = D.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A D h).toEquiv.symm
-
-omit [Finite Q] in
 theorem L32Data.card_sup_eq (hD : L32Data B) {O : Subgroup Q}
     (hBO : B ≤ Subgroup.normalizer (O : Set Q)) (hO : Odd (Nat.card ↥O)) :
     Nat.card ↥(B ⊔ O) = Nat.card ↥B * Nat.card ↥O := by
@@ -390,7 +325,7 @@ theorem L32Data.card_sup_eq (hD : L32Data B) {O : Subgroup Q}
   have h2 := Subgroup.relIndex_mul_card O B
   rw [hOB, Subgroup.card_bot, mul_one] at h2
   have h3 := Subgroup.relIndex_mul_card O (B ⊔ O)
-  rw [relIndex_sup_eq_of_le_normalizer hBO, h2, inf_eq_left.mpr le_sup_right] at h3
+  rw [relIndex_sup_right_of_le_normalizer hBO, h2, inf_eq_left.mpr le_sup_right] at h3
   exact h3.symm
 
 theorem L32Data.of_nonquasi (hD : L32Data B) (hBL : B ≤ L) (h : A312Nonquasi B L) :
@@ -408,7 +343,7 @@ theorem L32Data.of_nonquasi (hD : L32Data B) (hBL : B ≤ L) (h : A312Nonquasi B
     Subgroup.card_map_of_injective L.subtype_injective
   have hOodd : Odd (Nat.card ↥((CFSG.oddCore ↥L).map L.subtype)) := by
     rw [hOcard]
-    exact A37.odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have h1 := hD.card_sup_eq (hBL.trans hLO) hOodd
   have hpos : 0 < Nat.card ↥((CFSG.oddCore ↥L).map L.subtype) := Nat.card_pos
   have hle := hD.le_card

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusStepA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,19 +17,6 @@ open CFSG.SeitzReduction.UnitaryPilot (modelToG)
 open CFSG.SeitzReduction.LinearPilot (SLmCatalogueClausesAt upperUnit lowerUnit diagUnit
   weylUnit coe_diagUnit)
 open scoped MatrixGroups
-
-theorem conj_mem_centralizer_of_normalizer_plus {G : Type*} [Group G] {U : Subgroup G} {n c : G}
-    (hn : n ∈ normalizer (U : Set G)) (hc : c ∈ centralizer (U : Set G)) :
-    n * c * n⁻¹ ∈ centralizer (U : Set G) := by
-  rw [mem_centralizer_iff]
-  intro u hu
-  have hv : n⁻¹ * u * n ∈ U := by
-    have := (mem_normalizer_iff.mp (inv_mem hn) u).mp hu
-    rwa [inv_inv] at this
-  have hvc := mem_centralizer_iff.mp hc _ hv
-  calc u * (n * c * n⁻¹) = n * ((n⁻¹ * u * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * u * n)) * n⁻¹ := by rw [hvc]
-    _ = n * c * n⁻¹ * u := by group
 
 theorem diagUnit_apply_ne {F : Type*} [Field F] (α : Fˣ) :
     ∀ i j : Fin 2, i ≠ j → ((diagUnit α : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) i j = 0 := by
@@ -171,7 +159,7 @@ theorem le_centralizer_of_nodeParam_pair [CharP F 2] {k : Fin (m + 1)} (C : Plus
     rw [Units.val_mk0, mul_one, ← hα] at hconj
     rw [← hconj, hmemH, map_mul, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_mul,
       Subgroup.coe_inv]
-    exact conj_mem_centralizer_of_normalizer_plus (hnorm _) ((hmemH _).1 hu1)
+    exact conj_mem_centralizer_of_mem_normalizer (hnorm _) ((hmemH _).1 hu1)
   have hw : LinearPilot.weylUnit ∈ H := by
     have h := hKH LinearPilot.weylUnit
     rwa [LinearPilot.map_weylUnit] at h
@@ -238,7 +226,7 @@ theorem plusNode_zero_le_centralizer_plusNode_two_three (hset : SeitzSetting G L
     (hσ : orderOf σ = 2) (hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range ι) :
     plusNode e 0 ≤ centralizer (plusNode e 2 : Set G) ∧
       plusNode e 0 ≤ centralizer (plusNode e 3 : Set G) := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hσ1 : σ ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hσ

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K133.OddChar4
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
 public import CFSG.RankThree.PartOne.LIT.RankPSL3
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.RankThree.PartOne.K133
 
 open CFSG CFSG.RankThree.GroupTheory CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.OuterAutomorphisms
   Module Matrix
-
-theorem exists_primitiveRoot_of_dvd_card_sub_one {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hdvd : p ∣ Nat.card K - 1) : ∃ ζ : K, IsPrimitiveRoot ζ p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : p ∣ Nat.card Kˣ := by rw [Nat.card_units]; exact hdvd
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p h1
-  refine ⟨(x : K), IsPrimitiveRoot.coe_units_iff.2 ?_⟩
-  have := IsPrimitiveRoot.orderOf x
-  rwa [hx] at this
 
 theorem exists_eigenbasis_gl {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] {p : ℕ} [NeZero p]
     {ζ : K} (hζ : IsPrimitiveRoot ζ p) (E : Subgroup (GL ι K)) [Finite E]
@@ -165,7 +157,7 @@ theorem dead_statedProj_sl_four {K : Type} [Field K] [Finite K] {p : ℕ} (hp : 
     Dead p (StatedProj (StatedSL 4 K)) := by
   classical
   have : NeZero p := ⟨hp.ne_zero⟩
-  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd_card_sub_one hp hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd hp hdvd
   refine dead_of_inner_el hp hZ hOut ?_
   intro A hA _
   have hZN : ∀ z : StatedSL 4 K, (z : GL (Fin 4) K) ∈ StatedScalars (Fin 4) K → z ^ 4 = 1 :=
@@ -183,7 +175,7 @@ theorem dead_statedProj_sl_four {K : Type} [Field K] [Finite K] {p : ℕ} (hp : 
       rintro _ ⟨a, ha, rfl⟩
       rw [← map_pow, hEexp a ha, map_one])
   have hτM : τ ∈ StatedSL 4 K := by
-    rw [LIT.statedSL_eq_det_ker, MonoidHom.mem_ker]
+    rw [Open.StatedAPI.statedSL_eq_ker_det, MonoidHom.mem_ker]
     apply Units.ext
     simpa using hτdet
   let t : StatedProj (StatedSL 4 K) :=

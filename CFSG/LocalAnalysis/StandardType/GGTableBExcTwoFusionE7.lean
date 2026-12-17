@@ -25,26 +25,6 @@ theorem card_fix_words_le {τ : Tag} {p : ℕ} [Fact p.Prime] {m : ℕ} (ws : Fi
   simp only [torusWordLin_apply, ZMod.card] at h
   exact h
 
-theorem list_map_rootReflection_prod_smul {τ : Tag}
-    (l : List (Fin τ.rank → ℤ)) (hl : ∀ β ∈ l, IsRoot τ β)
-    (v : Fin τ.rank → ℤ) :
-    (l.map rootReflection).prod • v = l.foldr (fun β u => u - corootPair β u • β) v := by
-  induction l with
-  | nil => simp
-  | cons β l ih =>
-    rw [List.map_cons, List.prod_cons, mul_smul, ih fun γ hγ => hl γ (List.mem_cons_of_mem _ hγ),
-      rootReflection_smul (hl β List.mem_cons_self), List.foldr_cons]
-
-theorem smul_eq_neg_of_single {τ : Tag} {w : WeylGroup τ}
-    (h : ∀ i, w • (Pi.single i 1 : Fin τ.rank → ℤ) = -Pi.single i 1) (v : Fin τ.rank → ℤ) :
-    w • v = -v := by
-  have hlin : CFSG.LieType.RootSystem.weylAction (isFiniteType_cartan τ) w = -LinearMap.id := by
-    refine LinearMap.pi_ext fun i x => ?_
-    rw [← mul_one x, ← smul_eq_mul, Pi.single_smul, map_smul, ← smul_def, h i]
-    simp
-  rw [smul_def, hlin]
-  simp
-
 section E7Checks
 
 local instance tableBExcTwoFusionFactE7 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -241,12 +221,12 @@ theorem exists_root_mem_E7 (X : AddSubgroup (Fin Tag.E7.rank → ZMod 3)) (hX : 
 
 theorem frameE7_reflections (v : Fin Tag.E7.rank → ℤ) :
     (List.ofFn fun i => rootReflection (frameE7.root i)).prod • v = -v := by
-  refine smul_eq_neg_of_single (fun j => ?_) v
+  refine HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest7Aux.smul_eq_neg_of_single (fun j => ?_) v
   have e : (List.ofFn fun i => rootReflection (frameE7.root i)) =
       (List.ofFn frameE7Root).map rootReflection := by
     rw [List.map_ofFn]
     rfl
-  rw [e, list_map_rootReflection_prod_smul _ (fun β hβ => by
+  rw [e, LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj.prod_map_rootReflection_smul _ (fun β hβ => by
       obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hβ
       exact frameE7.isRoot i)]
   exact frameE7_reflections_single j

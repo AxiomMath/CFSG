@@ -10,6 +10,14 @@ public import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
 public import CFSG.LieType.Steinberg.CentralExt.PSpMultiplier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticSmallFieldPerfect
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -32,7 +40,7 @@ theorem eq_self_of_coord_transvection {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     (htv : ∀ f, L (f⁻¹ * L f) = f⁻¹ * L f) (f : Fin m → Multiplicative (ZMod p)) : L f = f := by
   classical
   have hεc : ∀ i, ε i * c ≠ 0 := fun i =>
-    SpCoord.coord_mul_ne_zero hp (SpCoord.coord_sign_ne_zero hp (hε i)) hc
+    RankThree.PartOne.KFR4.Signs.zmod_mul_ne_zero hp (SpCoord.coord_sign_ne_zero hp (hε i)) hc
   obtain ⟨δ, hδ⟩ : ∃ δ : Fin m → Fin m → Multiplicative (ZMod p),
       ∀ i y, toAdd (δ i y) = if y = i then 1 else 0 :=
     ⟨fun i => Pi.mulSingle i (ofAdd 1), fun i y => SpCoord.toAdd_mulSingle i y 1⟩
@@ -73,7 +81,7 @@ theorem eq_self_of_coord_transvection {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
       have h1 := hfix i
       rw [hji, hvi] at h1
       have h3 : (ε i * c - 1) * (ε i * c - 1) = 0 := by linear_combination -h1
-      have h4 : ε i * c - 1 = 0 := (SpCoord.coord_mul_eq_zero hp h3).elim id id
+      have h4 : ε i * c - 1 = 0 := (zmod_mul_eq_zero hp h3).elim id id
       linear_combination h4
     · exfalso
       obtain ⟨k₀, hk₀⟩ := hjsurj i
@@ -116,7 +124,7 @@ theorem exists_move_line {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 2 ≤ 
       Pi.pow_apply, toAdd_pow, toAdd_inv, nsmul_eq_mul] at h1 h3
     have hn1 : (n : ZMod p) = 1 := by
       have h4 : ((n : ZMod p) - 1) * toAdd (f j) = 0 := by linear_combination -h1
-      exact sub_eq_zero.mp ((SpCoord.coord_mul_eq_zero hp h4).resolve_right hj)
+      exact sub_eq_zero.mp ((zmod_mul_eq_zero hp h4).resolve_right hj)
     rw [hn1, one_mul] at h3
     exact hi (SpCoord.coord_eq_zero_of_eq_neg hp hp2 h3.symm)
   · push Not at h2
@@ -130,10 +138,6 @@ theorem exists_move_line {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 2 ≤ 
 
 end Coord
 
-theorem conj_mulAut {G : Type*} [Group G] (ψ : MulAut G) (y : G) :
-    ψ * MulAut.conj y * ψ⁻¹ = MulAut.conj (ψ y) := by
-  rw [mulAut_mul_conj, mul_inv_cancel_right]
-
 theorem exists_preimage_of_subset [Finite K] [CharP K 2] [NeZero m] {p : ℕ}
     {Eh : Subgroup (MulAut (LargeEvenProj (LargeEvenSpGroup K m)))}
     (hEhI : (Eh : Set (MulAut (LargeEvenProj (LargeEvenSpGroup K m)))) ⊆
@@ -142,7 +146,7 @@ theorem exists_preimage_of_subset [Finite K] [CharP K 2] [NeZero m] {p : ℕ}
     ∃ E : Subgroup (LargeEvenProj (LargeEvenSpGroup K m)), IsElemAbelian p E ∧
       (∀ e, e ∈ E ↔ MulAut.conj e ∈ Eh) ∧ (∀ φ ∈ Eh, ∃ e ∈ E, MulAut.conj e = φ) ∧
       Nat.card E = Nat.card Eh := by
-  have hinj := mulAut_conj_injective (center_spProj_eq_bot (K := K) (m := m))
+  have hinj := conj_injective_of_center_bot (center_spProj_eq_bot (K := K) (m := m))
   refine ⟨Eh.comap MulAut.conj, ⟨⟨⟨fun a b => Subtype.ext (hinj ?_)⟩⟩, fun e he => hinj ?_⟩,
     fun e => Iff.rfl, fun φ hφ => ?_, ?_⟩
   · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
@@ -230,7 +234,7 @@ theorem ggNoTransvectionTorus_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : 
   intro Eh hEhI hEhA hr h3 a htv
   have : NeZero m := ⟨by omega⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hinj := mulAut_conj_injective (center_spProj_eq_bot (K := K) (m := m))
+  have hinj := conj_injective_of_center_bot (center_spProj_eq_bot (K := K) (m := m))
   obtain ⟨E, hEab, hEmem, hEsurj, hEcard⟩ := exists_preimage_of_subset hEhI hEhA
   have hrE : p ^ m ≤ Nat.card E := by
     rw [hEcard]
@@ -240,7 +244,7 @@ theorem ggNoTransvectionTorus_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : 
     exact h3
   have hEm : Nat.card E ≤ p ^ m := card_le_of_isElemAbelian_spProj hp hp2 hpq hEab
   have hm3 : 3 ≤ m := (Nat.pow_le_pow_iff_right hp.one_lt).mp (h3E.trans hEm)
-  obtain ⟨ζ, hζo⟩ := ReflSp.exists_orderOf_eq (K := K) hp hpq
+  obtain ⟨ζ, hζo⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one (K := K) hp hpq
   have hζ : ζ ^ p = 1 := by
     rw [← hζo]
     exact pow_orderOf_eq_one ζ
@@ -251,7 +255,7 @@ theorem ggNoTransvectionTorus_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : 
     intro e he
     rw [hEmem]
     have h1 := (Subgroup.mem_normalizer_iff.mp a.2 (MulAut.conj e)).mp ((hEmem e).mp he)
-    rwa [conj_mulAut] at h1
+    rwa [Fischer.mul_conj_mul_inv] at h1
   obtain ⟨s, σ, c, -, hc, -, hform⟩ := exists_conj_pow_of_aut hm3 hζo hζ x
     (a : MulAut (LargeEvenProj (LargeEvenSpGroup K m)))
   have hc0 : (c : ZMod p) ≠ 0 := natCast_ne_zero_of_eq_pow hp hζo hc
@@ -308,8 +312,8 @@ theorem ggNoTransvectionTorus_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : 
     have h3 : (MulAut.conj e)⁻¹ * ((a : MulAut (LargeEvenProj (LargeEvenSpGroup K m))) *
         MulAut.conj e * (a : MulAut (LargeEvenProj (LargeEvenSpGroup K m)))⁻¹) =
         MulAut.conj (e⁻¹ * (a : MulAut (LargeEvenProj (LargeEvenSpGroup K m))) e) := by
-      rw [conj_mulAut, map_mul, map_inv]
-    rw [h3, conj_mulAut] at h2
+      rw [Fischer.mul_conj_mul_inv, map_mul, map_inv]
+    rw [h3, Fischer.mul_conj_mul_inv] at h2
     exact hinj h2
   have hLtv : ∀ f, L (f⁻¹ * L f) = f⁻¹ * L f := by
     intro f
@@ -334,7 +338,7 @@ theorem ggNoTransvectionTorus_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : 
       (b : MulAut (LargeEvenProj (LargeEvenSpGroup K m))) *
       (a : MulAut (LargeEvenProj (LargeEvenSpGroup K m)))⁻¹ =
         (b : MulAut (LargeEvenProj (LargeEvenSpGroup K m)))
-    rw [← hb, conj_mulAut, hLdef, hLid]
+    rw [← hb, Fischer.mul_conj_mul_inv, hLdef, hLid]
   have hcard := htv.1
   rw [Nat.card_congr (Equiv.subtypeUnivEquiv hψ)] at hcard
   have hpos : 0 < Nat.card Eh := lt_of_lt_of_le (pow_pos hp.pos 3) h3
@@ -348,8 +352,8 @@ theorem ggNoInvariantLineTorus_symplectic
   have : NeZero m := ⟨by omega⟩
   intro Eh hEhI hEhA hr h3
   refine ⟨ggCenterCoprime_symplectic hp hp2, fun Λ hΛ hΛp => ?_⟩
-  have hinj := mulAut_conj_injective (center_spProj_eq_bot (K := K) (m := m))
-  have : Finite (MulAut (LargeEvenProj (LargeEvenSpGroup K m))) := finite_mulAut
+  have hinj := conj_injective_of_center_bot (center_spProj_eq_bot (K := K) (m := m))
+  have : Finite (MulAut (LargeEvenProj (LargeEvenSpGroup K m))) := finite_mulAut_82
   obtain ⟨E, hEab, hEmem, hEsurj, hEcard⟩ := exists_preimage_of_subset hEhI hEhA
   have hrE : p ^ m ≤ Nat.card E := by
     rw [hEcard]
@@ -402,7 +406,7 @@ theorem ggNoInvariantLineTorus_symplectic
     · exact hperm σ
   have hwN : MulAut.conj w ∈ Subgroup.normalizer
       (Eh : Set (MulAut (LargeEvenProj (LargeEvenSpGroup K m)))) := by
-    refine NbrLang.mem_normalizer_of_conj_mem fun b hb => ?_
+    refine mem_normalizer_of_forall fun b hb => ?_
     obtain ⟨y, hyE, rfl⟩ := hEsurj b hb
     obtain ⟨f, rfl⟩ : y ∈ τ.range := by
       rw [hτE]

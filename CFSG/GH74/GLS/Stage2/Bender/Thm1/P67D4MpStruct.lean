@@ -20,7 +20,7 @@ theorem mp_plane_decomp {Y : Type} [Group Y] {T : Subgroup Y} {m : Y} (hmT : m �
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfinE : Finite E := Nat.finite_of_card_ne_zero (by rw [hEc]; norm_num)
-  obtain ⟨n, hnE, hnT⟩ := IsConcreteLE.not_le_iff_exists.1 hET
+  obtain ⟨n, hnE, hnT⟩ := not_le_iff_exists_mem_notMem.1 hET
   have hn3 : n ^ 3 = 1 := elemPow_eq_one_of_isElementaryAbelian n hnE
   obtain ⟨e, heE, hen⟩ := exists_not_mem_zpowers_of_card_nine E hEc hn3
   obtain ⟨j, hj⟩ := mnWeyl_exists_zpow_mul_mem hmT hm3 hmn (hEN heE) (hEN hnE) hnT

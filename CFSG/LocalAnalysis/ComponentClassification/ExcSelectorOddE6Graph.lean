@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.AlgebraicGroups.E6RationalGraphCoset
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddBasic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -22,19 +23,19 @@ theorem eq_of_isComponentOf_of_normal_quasisimple {K J F : Subgroup C}
     K = J := by
   have hKq' : CFSG.IsQuasisimple K :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native K).1 hK.2.2
-  obtain ⟨x₀, hx₀, y₀, hy₀, hxy₀⟩ := OddToralOrdinary.exists_mul_ne_mul_of_isQuasisimple hKq'
+  obtain ⟨x₀, hx₀, y₀, hy₀, hxy₀⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hKq'
   have hKJ : K ≤ J := by
     intro y hy
     have hf := MonoidHom.range_eq_bot_iff.1
-      (LieType.Chevalley.OddToralOrdinary.range_eq_bot_of_commutator_eq_top hK.2.2.1
+      (range_eq_bot_of_perfect hK.2.2.1
         ((QuotientGroup.mk' (J.subgroupOf F)).comp (Subgroup.inclusion hK.1)))
     have hy' : (QuotientGroup.mk (Subgroup.inclusion hK.1 ⟨y, hy⟩) : F ⧸ J.subgroupOf F) = 1 :=
       DFunLike.congr_fun hf ⟨y, hy⟩
     exact (QuotientGroup.eq_one_iff (Subgroup.inclusion hK.1 ⟨y, hy⟩)).1 hy'
   have hKc : Assembly.IsComponentOf K J :=
-    LieType.Chevalley.OddToralOrdinary.isComponentOf_of_le_of_le hK hKJ hJF
-  have hsub := LieType.Chevalley.OddToralOrdinary.isSubnormal_subgroupOf_of_assembly hKc.2.1
-  rcases quasisimple_subnormal_subgroups hJq hsub with h | h
+    Assembly.IsComponentOf.of_le_of_le hK hKJ hJF
+  have hsub := Assembly.IsSubnormal.subgroupOf hKc.2.1
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hJq hsub with h | h
   · exact le_antisymm hKJ (Subgroup.subgroupOf_eq_top.1 h)
   · exfalso
     apply hxy₀
@@ -86,7 +87,7 @@ theorem signed_rootGenerated_not_smallType [Finite K] (hK : ringChar K ≠ 2) :
     have hk : uSL (2 : K) ∈ (orbitSL2 K w₁ a₁).ker := by
       rw [MonoidHom.mem_ker]
       have e : uSL (2 : K) = uSL 1 * (uSL (-1))⁻¹ := by
-        rw [eq_mul_inv_iff_mul_eq, ← uSL_add]
+        rw [eq_mul_inv_iff_mul_eq, ← RankThree.CentralLift.LinearRoots.uSL_add]
         norm_num
       rw [e, map_mul, map_inv]
       exact mul_inv_eq_one.2 h
@@ -95,7 +96,7 @@ theorem signed_rootGenerated_not_smallType [Finite K] (hK : ringChar K ≠ 2) :
   set φ : SL2 K →* rootGenerated K := (orbitSL2 K w₂ a₂).codRestrict _
     fun A => range_orbitSL2_le_rootGenerated hw₂ hO₂ ⟨A, rfl⟩ with hφ
   have hφ1 : (φ (-1) : ModGL TwistTag.E6.tag K) = orbitSL2 K w₂ a₂ (HSL (-1)) := by
-    rw [hφ, MonoidHom.codRestrict_apply, HSL_neg_one_eq]
+    rw [hφ, MonoidHom.codRestrict_apply, ClassicalInvolution.ModelFacts.Levi.HSL_neg_one_eq_neg_one_A2]
   have hz : φ (-1) ∉ center (rootGenerated K) := fun hz => hq1 (by
     have hc := congrArg Subtype.val ((mem_center_iff.1 hz)
       ⟨q 1, range_orbitSL2_le_rootGenerated hw₁ hO₁ ⟨_, rfl⟩⟩)
@@ -236,7 +237,7 @@ theorem e6_rational_graph_coset_not_smallType (hp : p ≠ 2) {e : ℕ} (he : 1 �
           _ = y⁻¹ * A * y * (y⁻¹ * w * y) := by group
       · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         group
-  have hLJ := isComponentOf_map_of_injective (MulAut.conj y).toMonoidHom
+  have hLJ := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map (MulAut.conj y).toMonoidHom
     (MulAut.conj y).injective hLB
   rw [hBJ] at hLJ
   obtain ⟨M, hM, ⟨eM⟩⟩ : ∃ M : Subgroup (ModGL TwistTag.E6.tag k), Assembly.IsComponentOf M
@@ -249,7 +250,7 @@ theorem e6_rational_graph_coset_not_smallType (hp : p ≠ 2) {e : ℕ} (he : 1 �
       · rw [hP1 hA] at hLJ
         exact ⟨_, hLJ, ⟨e₁⟩⟩
       · obtain ⟨v, -, hv⟩ := hD1 hA
-        have hLJ' := isComponentOf_map_of_injective (MulAut.conj v).toMonoidHom
+        have hLJ' := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map (MulAut.conj v).toMonoidHom
           (MulAut.conj v).injective hLJ
         rw [hv] at hLJ'
         exact ⟨_, hLJ', ⟨e₁.trans (Subgroup.equivMapOfInjective _ _ (MulAut.conj v).injective)⟩⟩

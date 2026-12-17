@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofSpPhi
 import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofU42Char
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.ClassicalGroups.Symplectic.Simple
 
 public section
 
@@ -66,7 +69,7 @@ theorem commute_of_conjAut_commute (h2 : (2 : K) ≠ 0)
       MulAut.conj (d₀ : StatedProj (StatedSp 2 K)) * conjAut 2 K A) :
     ((A : GL V₄ K) : Matrix V₄ V₄ K) * (d₀ : GL V₄ K) =
       ((d₀ : GL V₄ K) : Matrix V₄ V₄ K) * (A : GL V₄ K) := by
-  have hs := conjAut_sign A d₀ (fix_of_commute_conj hinj hA)
+  have hs := conjAut_sign A d₀ (apply_eq_of_commute hinj hA)
   have hs' : (d₀ : GL V₄ K) * A = A * d₀ ∨ (d₀ : GL V₄ K) * A = -(A * d₀) := by
     rcases hs with h | h
     · exact Or.inl h.symm
@@ -98,7 +101,7 @@ theorem excPlus_statedSp_of_fixed [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) 
             Set (MulAut (StatedProj (StatedSp 2 K)))) := by
   classical
   have hZ := center_statedProj_statedSp_eq_bot hK4
-  have hinj := Item211Lie2Proof.conj_injective' hZ
+  have hinj := conj_injective_of_center_bot hZ
   set Cd := (MulAut.conj : StatedProj (StatedSp 2 K) →* MulAut _).range ⊓
     Subgroup.centralizer ({MulAut.conj (d₀ : StatedProj (StatedSp 2 K))} :
       Set (MulAut (StatedProj (StatedSp 2 K)))) with hCd
@@ -192,11 +195,11 @@ theorem excPlus_statedSp_of_fixed [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) 
     obtain ⟨hAt, hAm⟩ := hblk _ (hTA _ ht A rfl)
     have hAx : (A : GL V₄ K) * x₀ = x₀ * A :=
       commute_of_sign h2 (hS : GL V₄ K) hmns hAt hAm hXt hXm (det_minusBlock_frConj h2 hS x₀ hXt)
-        (conjAut_sign A x₀ (fix_of_commute_conj hinj
+        (conjAut_sign A x₀ (apply_eq_of_commute hinj
           (Subgroup.mem_centralizer_iff.mp (hTD ht) _ hx).symm))
     have hAq : (A : GL V₄ K) * q₀ = q₀ * A :=
       commute_of_sign h2 (hS : GL V₄ K) hmns hAt hAm hQt hQm (det_minusBlock_frConj h2 hS q₀ hQt)
-        (conjAut_sign A q₀ (fix_of_commute_conj hinj
+        (conjAut_sign A q₀ (apply_eq_of_commute hinj
           (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hqH).2 _ ht)))
     have hplus : ∀ N : GL V₄ K, (A : GL V₄ K) * N = N * A →
         frConj (hS : GL V₄ K) (N : Matrix V₄ V₄ K) * tStdMat =
@@ -251,7 +254,7 @@ theorem excPlus_statedSp_of_fixed [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) 
       obtain ⟨hAt, -⟩ := hblk _ (hTA _ ht A rfl)
       exact conjAut_commute_framePhi h2 hS A hAt (eq_smul_one_of_isScalar2 (hcase _ ht A rfl)) a
     have hΨQ : ∀ a : SL(2, K), framePhi hS (a, 1) ∈ Subgroup.normalizer (Q : Set (MulAut _)) :=
-      fun a => CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H
+      fun a => LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H
         (Subgroup.mem_inf.mpr ⟨hΨC a, hΨT a⟩)
     have hQ1 : Q₁ ∈ Subgroup.center SL(2, K) :=
       mem_center_of_pairHom hK4 (framePhi hS) hQ2 hΨQ (fun _ _ h => framePhi_eq_one hinj hS h)

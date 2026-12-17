@@ -6,6 +6,8 @@ public import Mathlib.Data.LawfulXor.Basic
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -34,36 +36,6 @@ theorem spread_V_lt (q u : Nat → Nat) (hq : ∀ j, q j + 3 ≤ q (j + 1)) (hu 
     have h3 : 2 ^ (q N + 3) = 8 * 2 ^ (q N) := by rw [Nat.pow_add]; omega
     omega
 
-theorem spread_and_split {A B a b w : Nat} (hA : A < 2 ^ w) (hB : B < 2 ^ w) :
-    (A + a * 2 ^ w) &&& (B + b * 2 ^ w) = (A &&& B) + (a &&& b) * 2 ^ w := by
-  apply Nat.eq_of_testBit_eq
-  intro n
-  have hAB : A &&& B < 2 ^ w := Nat.and_lt_two_pow _ hB
-  rw [Nat.add_comm A, Nat.add_comm B, Nat.add_comm (A &&& B), Nat.mul_comm a, Nat.mul_comm b,
-    Nat.mul_comm (a &&& b), Nat.testBit_and, Nat.testBit_two_pow_mul_add _ hA,
-    Nat.testBit_two_pow_mul_add _ hB, Nat.testBit_two_pow_mul_add _ hAB]
-  split <;> simp [Nat.testBit_and]
-
-theorem spread_xor_split {A B a b w : Nat} (hA : A < 2 ^ w) (hB : B < 2 ^ w) :
-    (A + a * 2 ^ w) ^^^ (B + b * 2 ^ w) = (A ^^^ B) + (a ^^^ b) * 2 ^ w := by
-  apply Nat.eq_of_testBit_eq
-  intro n
-  have hAB : A ^^^ B < 2 ^ w := Nat.xor_lt_two_pow hA hB
-  rw [Nat.add_comm A, Nat.add_comm B, Nat.add_comm (A ^^^ B), Nat.mul_comm a, Nat.mul_comm b,
-    Nat.mul_comm (a ^^^ b), Nat.testBit_xor, Nat.testBit_two_pow_mul_add _ hA,
-    Nat.testBit_two_pow_mul_add _ hB, Nat.testBit_two_pow_mul_add _ hAB]
-  split <;> simp [Nat.testBit_xor]
-
-theorem spread_or_split {A B a b w : Nat} (hA : A < 2 ^ w) (hB : B < 2 ^ w) :
-    (A + a * 2 ^ w) ||| (B + b * 2 ^ w) = (A ||| B) + (a ||| b) * 2 ^ w := by
-  apply Nat.eq_of_testBit_eq
-  intro n
-  have hAB : A ||| B < 2 ^ w := Nat.or_lt_two_pow hA hB
-  rw [Nat.add_comm A, Nat.add_comm B, Nat.add_comm (A ||| B), Nat.mul_comm a, Nat.mul_comm b,
-    Nat.mul_comm (a ||| b), Nat.testBit_or, Nat.testBit_two_pow_mul_add _ hA,
-    Nat.testBit_two_pow_mul_add _ hB, Nat.testBit_two_pow_mul_add _ hAB]
-  split <;> simp [Nat.testBit_or]
-
 theorem spread_V_and (q u v : Nat → Nat) (hq : ∀ j, q j + 3 ≤ q (j + 1)) (hu : ∀ j, u j < 8)
     (hv : ∀ j, v j < 8) (N : Nat) :
     spread_V q u N &&& spread_V q v N = spread_V q (fun j => u j &&& v j) N := by
@@ -71,7 +43,7 @@ theorem spread_V_and (q u v : Nat → Nat) (hq : ∀ j, q j + 3 ≤ q (j + 1)) (
   | zero => simp [spread_V_zero]
   | succ N ih =>
     rw [spread_V_succ, spread_V_succ, spread_V_succ,
-      spread_and_split (spread_V_lt q u hq hu N) (spread_V_lt q v hq hv N), ih]
+      HNLocal.RowPf.and_split (spread_V_lt q u hq hu N) (spread_V_lt q v hq hv N), ih]
 
 theorem spread_V_xor (q u v : Nat → Nat) (hq : ∀ j, q j + 3 ≤ q (j + 1)) (hu : ∀ j, u j < 8)
     (hv : ∀ j, v j < 8) (N : Nat) :
@@ -89,7 +61,7 @@ theorem spread_V_or (q u v : Nat → Nat) (hq : ∀ j, q j + 3 ≤ q (j + 1)) (h
   | zero => simp [spread_V_zero]
   | succ N ih =>
     rw [spread_V_succ, spread_V_succ, spread_V_succ,
-      spread_or_split (spread_V_lt q u hq hu N) (spread_V_lt q v hq hv N), ih]
+      HNLocal.RowPf.or_split (spread_V_lt q u hq hu N) (spread_V_lt q v hq hv N), ih]
 
 theorem spread_V_shiftLeft (q u : Nat → Nat) (s N : Nat) :
     spread_V q u N <<< s = spread_V (fun j => q j + s) u N := by
@@ -147,10 +119,6 @@ theorem spread_P_step (t j : Nat) :
     subst hk
     simp only [Nat.add_zero, Nat.mul_assoc, Nat.mul_comm]
 
-theorem spread_and_seven {a : Nat} (ha : a < 8) : a &&& 7 = a := by
-  rw [show (7 : Nat) = 2 ^ 3 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_eq_of_lt ha
-
 theorem spread_step (t : Nat) (f : Nat → Nat) (hf : ∀ j, f j < 8) (N : Nat) :
     (spread_V (spread_P (t + 1)) f N ^^^ (spread_V (spread_P (t + 1)) f N &&&
         spread_V (spread_P (t + 1)) (spread_g t) N)) |||
@@ -199,17 +167,6 @@ theorem spread_step (t : Nat) (f : Nat → Nat) (hf : ∀ j, f j < 8) (N : Nat) 
   split
   · exact Nat.zero_or _
   · exact Nat.or_zero _
-
-theorem spread_rec_succ {α : Type} (z : α) (F : Nat → α → α) (n : Nat) :
-    (Nat.rec (motive := fun _ => α) z F (n + 1) : α) = F n (Nat.rec (motive := fun _ => α) z F n) :=
-  rfl
-
-theorem spread_rec_inv {α : Type} (z : α) (F : Nat → α → α) (P : Nat → α → Prop) (h0 : P 0 z)
-    (hs : ∀ n a, P n a → P (n + 1) (F n a)) : ∀ n, P n (Nat.rec (motive := fun _ => α) z F n) := by
-  intro n
-  induction n with
-  | zero => exact h0
-  | succ n ih => exact hs n _ ih
 
 theorem spread_g_lt (t : Nat) : ∀ j, spread_g t j < 8 := by
   intro j; unfold spread_g; split <;> omega
@@ -330,9 +287,9 @@ theorem spread_iter {MS x : Nat} (hm : masksOK MS = true) (hx : x < 2 ^ 399) :
     (fun k a => k ≤ 8 → a = spread_V (spread_P (8 - k)) (fun j => x / 2 ^ (3 * j) % 8) 133)
     (fun _ => spread_init hx) ?_
   intro k a ih hk
-  rw [ih (by omega), loopStrictN_eq]
+  rw [ih (by omega), Ord.strictN_eqO]
   unfold sp1
-  rw [loopStrictN_eq]
+  rw [Ord.strictN_eqO]
   show (spread_V (spread_P (8 - k)) _ 133 ^^^
       (spread_V (spread_P (8 - k)) _ 133 &&& fldW MS (1729 * k) 1729)) |||
     ((spread_V (spread_P (8 - k)) _ 133 &&& fldW MS (1729 * k) 1729) <<< (10 * (1 <<< (7 - k))))
@@ -350,10 +307,6 @@ theorem spread_lane {MS x : Nat} (hm : masksOK MS = true) (hx : x < 2 ^ 399) :
     ∀ l < 133, spread MS x / 2 ^ (13 * l) % 2 ^ 13 = x / 2 ^ (3 * l) % 8 := by
   rw [spread_eq hm hx]
   exact spread_extract _ (fun j => Nat.mod_lt _ (by omega)) 133
-
-theorem spread_lane' {MS x : Nat} (hm : masksOK MS = true) (hx : x < 2 ^ 399) :
-    ∀ l < 133, spread MS x / 2 ^ (13 * l) % 2 ^ 13 = x / 2 ^ (3 * l) % 8 :=
-  spread_lane hm hx
 
 end CFSG.KS.SporSch.HNXP
 

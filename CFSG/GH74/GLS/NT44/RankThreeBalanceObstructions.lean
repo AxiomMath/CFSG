@@ -222,7 +222,7 @@ theorem exists_strong_two_obstruction_with_rank_three_centralizer
   obtain ⟨hAc, hAsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hA
   have hAH : A ≤ Subgroup.centralizer ({a} : Set G) :=
     fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr (hAc x hx a haA)
-  obtain ⟨c, hc, hcn⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨c, hc, hcn⟩ := not_le_iff_exists_mem_notMem.mp hnle
   set H : Subgroup G := Subgroup.centralizer ({a} : Set G) with hH
   set Y : Subgroup G := CFSG.GH74.GLS.AG D ⊓ H with hYdef
   set R : Subgroup (CFSG.GH74.CentralizerBar a) :=

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LA6Aut
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LA6AutPgl
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,7 +22,7 @@ theorem pgl9_sylow {Y : Type*} [Group Y] [Finite Y] (J : Subgroup Y) [J.Normal]
       (∀ F : Subgroup Y, F ≤ J ⊔ Subgroup.zpowers t → (∀ f ∈ F, f * f = 1) → Nat.card F ≤ 4) := by
   have hJ360 : Nat.card J = 360 := by
     rw [Nat.card_congr e.toEquiv]
-    exact a6aut_card
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hP : Nat.card ↥(J ⊔ zpowers t) = 720 := by
     rw [pglP_card_sup J ht2 htJ, hJ360]
   obtain ⟨K, _, _, hK9, ⟨Φ⟩⟩ := pglP_iso J hJ360 ht2 htJ hpgl
@@ -84,7 +88,7 @@ theorem pgl9_sylow {Y : Type*} [Group Y] [Finite Y] (J : Subgroup Y) [J.Normal]
     refine pglP_card_le_four_of_key E ?_
     intro a ha b hb c hc ha1 hb1 hc1 hab hac hbc
     have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-      a6aut_comm_of_sq_eq_one (hE2 x hx) (hE2 y hy) (hE2 _ (E.mul_mem hx hy))
+      comm_of_sq_eq_one (hE2 x hx) (hE2 y hy) (hE2 _ (E.mul_mem hx hy))
     let a' : D := ⟨a, hED ha⟩
     let b' : D := ⟨b, hED hb⟩
     let c' : D := ⟨c, hED hc⟩

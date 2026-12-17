@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.FixedGrowth
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantFusion
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

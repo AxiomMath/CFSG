@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
 import CFSG.FeitThompson.Local.FixedOrderElementaryAbelianCover
 public import CFSG.FeitThompson.Local.FixedOrderMultiplicativityNormal
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -107,7 +109,7 @@ private theorem prod_natCard_fixedPoints_comp_subtype_pow_eq_of_natCard_le
         exact prod_natCard_fixedPoints_pow_eq_of_monoidHom_mulAut hp hA ⟨eV⟩ ρ B m n hmn
       ·
         have hNlt : Nat.card ↥N < Nat.card V :=
-          natCard_lt_natCard_of_lt_top (lt_of_le_of_ne le_top hNtop)
+          GorensteinWalter.natCard_lt_of_lt_top (lt_of_le_of_ne le_top hNtop)
         have hQlt : Nat.card (V ⧸ N) < Nat.card V :=
           natCard_quotient_lt_natCard_of_bot_lt N (bot_lt_iff_ne_bot.2 hNb)
         have hN := ih hNinv.restrictAut (by omega)

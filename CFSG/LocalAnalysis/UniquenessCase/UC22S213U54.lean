@@ -22,6 +22,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6Inst
 import CFSG.LieType.SteinbergBRMulEquivCores
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -93,7 +94,7 @@ theorem uc22s213_strong_of_not_three_dvd_outer (hS : Standing4 G) (hU : uniqueFo
   obtain ⟨B, hBM, hBel, hBc⟩ :=
     UC6S846.exists_elemAbelian_card_of_le_pRank hpp (UC6.four_le_pRank_of_sigma S.hp)
   have hLtop : L ≠ ⊤ :=
-    ne_top_of_le_ne_top (uc22p20a_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
+    ne_top_of_le_ne_top (uc22br4_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
   have hF := UC6.R869S.two_le_pRank_centralizer_of_pRank_mulAut hLM hpp hp2
     (UC6.R869S.pRank_mulAut_bar2_le_two hOut (hS.kProper.isKGroup L hLtop) hL.2.2 hpp hp2 hp)
     hBM (hBM.trans hMN) hBel hBc Nat.prime_three (by norm_num) inf_le_right hQ.isPGroup

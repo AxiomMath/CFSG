@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.F112Crit.OddThree
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,17 +17,6 @@ universe u
 variable {G : Type u} [Group G]
 
 open CosetGeom (graph stab ballStab nbrs sphere vtype γ₀ γ₁ Vv)
-
-theorem eq_one_or_eq_of_mem_zpowers {c g : G} (hc : orderOf c = 2)
-    (hg : g ∈ Subgroup.zpowers c) : g = 1 ∨ g = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have e : c ^ k = c ^ (k % 2) := by rw [← zpow_mod_orderOf, hc]; norm_num
-  rw [e]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem comm_inv_mul_inv_mul {x₁ x₂ x₃ c : G} (h21 : x₂ * x₁ * x₂⁻¹ = c * x₁)
     (h23 : x₂ * x₃ * x₂⁻¹ = c * x₃) (h13 : x₁ * x₃ * x₁⁻¹ = c * x₃) (hc : c * x₁ = x₁ * c) :
@@ -52,7 +44,7 @@ theorem comm_mem_of_mem_iSup {ι : Sort*} {V : ι → Subgroup G} {S C : Subgrou
         have e : v * (k₁ * k₂) * v⁻¹ * (k₁ * k₂)⁻¹ =
             (v * k₁ * v⁻¹ * k₁⁻¹) * (k₁ * (v * k₂ * v⁻¹ * k₂⁻¹) * k₁⁻¹) := by group
         rw [e]
-        exact C.mul_mem hk₁.2 (ConjAut.conj_mem _ (hSC hk₁.1) hk₂.2))
+        exact C.mul_mem hk₁.2 (UnitaryInvolutionIndex.conj_mem_of_mem_normalizer _ (hSC hk₁.1) hk₂.2))
     exact this.2
   have := Subgroup.iSup_induction V (C := fun g => g ∈ S ∧ g * k * g⁻¹ * k⁻¹ ∈ C) hg
     (fun i v hv => ⟨hVS i hv, h1 i v hv k hk⟩) ⟨S.one_mem, by simp⟩
@@ -61,7 +53,7 @@ theorem comm_mem_of_mem_iSup {ι : Sort*} {V : ι → Subgroup G} {S C : Subgrou
       have e : (g₁ * g₂) * k * (g₁ * g₂)⁻¹ * k⁻¹ =
           (g₁ * (g₂ * k * g₂⁻¹ * k⁻¹) * g₁⁻¹) * (g₁ * k * g₁⁻¹ * k⁻¹) := by group
       rw [e]
-      exact C.mul_mem (ConjAut.conj_mem _ (hSC hg₁.1) hg₂.2) hg₁.2)
+      exact C.mul_mem (UnitaryInvolutionIndex.conj_mem_of_mem_normalizer _ (hSC hg₁.1) hg₂.2) hg₁.2)
   exact this.2
 
 theorem exists_three_eq_of_two_mul_lt {α β : Type*} [Fintype β] {E : Set α} (f : α → β)
@@ -97,7 +89,7 @@ omit [Finite G] in
 theorem card_Vv_eq_of_vtype (hc : CritAmalgam G₀ G₁ G₂ T Z) {ε : CosetGeom G₀ G₁ G₂}
     (hε : vtype ε = true) : Nat.card (Vv Z ε) = Nat.card (Vv Z (γ₁ G₀ G₁ G₂)) := by
   obtain ⟨g, rfl⟩ := CosetGeom.exists_smul_eq_γ₁ hε
-  rw [CosetGeom.Vv_smul hc.normalizes, IsLocalReg.card_conjSub_eq]
+  rw [CosetGeom.Vv_smul hc.normalizes, Loc442Q.card_conjSub_eq]
 
 theorem Vv_le_ballStab_self (hc : CritAmalgam G₀ G₁ G₂ T Z) {ε : CosetGeom G₀ G₁ G₂}
     (hε : vtype ε = true) : Vv Z ε ≤ ballStab 1 ε := fun v hv => by
@@ -175,7 +167,7 @@ theorem conj_eq_of_four (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : critB G₀ G
   have h4ε' : Nat.card (Vv Z ε') = 4 := (card_Vv_eq_of_vtype hc hε't).trans h4
   have hvst := Vv_le_stab_inf_of_three hc hb hμ hε hε' hv
   have hyV : v * v' * v⁻¹ ∈ Vv Z ε' :=
-    ConjAut.conj_mem _ ((lemma63_2' hc hε't).2.2.2.2 hvst.1) hv'
+    UnitaryInvolutionIndex.conj_mem_of_mem_normalizer _ ((lemma63_2' hc hε't).2.2.2.2 hvst.1) hv'
   have hcomm : ∀ y ∈ Vv Z μ, v * y = y * v := fun y hy =>
     ((Subgroup.mem_centralizer_iff.mp (stab_le_centralizer_Vv hc hμ hvst.2)) y hy).symm
   have hyZ : v * v' * v⁻¹ ∉ Vv Z μ := fun hy => hv'Z (by
@@ -209,7 +201,7 @@ theorem conj_eq_of_four (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : critB G₀ G
       (not_mem_ballStab_of_four hc hb hL hμ hε' hε hne.symm h4ε' h2 hv' hv'Z)
     calc v * v' = (v * v' * v⁻¹ * v') * v'⁻¹ * v := by group
       _ = v' * v := by rw [h1, one_mul, hv'i]
-  rcases eq_one_or_eq_of_mem_zpowers hco
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hco
       (show v * v' * v⁻¹ * v' ∈ Subgroup.zpowers c from hZ ▸ hyv'Z) with h | h
   · exact absurd h hne1
   · calc v * v' * v⁻¹ = (v * v' * v⁻¹ * v') * v'⁻¹ := by group
@@ -298,7 +290,7 @@ theorem fix_or_fix_or_fix (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : critB G₀
     · rintro rfl
       exact Vv_le_ballStab_self hc (vtype_eq_true_of_mem_nbrs hμ₁t hθ) hx
   have hexV : ∀ ε ∈ nbrs μ₁, ∃ x ∈ Vv Z ε, x ∉ Vv Z μ₁ := fun ε hε =>
-    IsConcreteLE.not_le_iff_exists.mp fun hle => by
+    not_le_iff_exists_mem_notMem.mp fun hle => by
       have := Subgroup.card_le_of_le hle
       rw [h4' (vtype_eq_true_of_mem_nbrs hμ₁t hε), h2₁] at this
       omega
@@ -320,7 +312,7 @@ theorem fix_or_fix_or_fix (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : critB G₀
   have hwδ : w ∈ ballStab 1 δ := (hw δ hδμ₁).mpr (iff_of_false hηδ.symm (Ne.symm hη'δ))
   have hconjB : ∀ {g : ↥G₀}, (g : G) ∈ stab μ₁ → ∀ {y : G}, y ∈ ballStab 1 μ₁ →
       (g : G) * y⁻¹ * (g : G)⁻¹ ∈ ballStab 1 μ₁ := fun hg _ hy =>
-    ConjAut.conj_mem _ (CosetGeom.le_normalizer_ballStab 1 μ₁ hg) ((ballStab 1 μ₁).inv_mem hy)
+    UnitaryInvolutionIndex.conj_mem_of_mem_normalizer _ (CosetGeom.le_normalizer_ballStab 1 μ₁ hg) ((ballStab 1 μ₁).inv_mem hy)
   have hstep : ∀ {g : ↥G₀}, (g : G) ∈ stab μ₁ → ∀ {y : G}, y ∈ ballStab 1 μ₁ → ∀ θ ∈ nbrs μ₁,
       (y * ((g : G) * y⁻¹ * (g : G)⁻¹) ∈ ballStab 1 θ ↔
         (y ∈ ballStab 1 θ ↔ y ∈ ballStab 1 (g⁻¹ • θ))) := fun hg _ hy θ hθ => by
@@ -340,7 +332,7 @@ theorem fix_or_fix_or_fix (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : critB G₀
   have huW : u ∈ Wv Z μ₂ := by
     have e : w * ((a : G) * w⁻¹ * (a : G)⁻¹) = (w * (a : G) * w⁻¹) * (a : G)⁻¹ := by group
     rw [← hudef, e]
-    exact (Wv Z μ₂).mul_mem (ConjAut.conj_mem _ (stab_le_normalizer_Wv hc μ₂ hwμ₂) ha.1)
+    exact (Wv Z μ₂).mul_mem (UnitaryInvolutionIndex.conj_mem_of_mem_normalizer _ (stab_le_normalizer_Wv hc μ₂ hwμ₂) ha.1)
       ((Wv Z μ₂).inv_mem ha.1)
   have hvZ : v ∈ Vv Z μ₂ := by
     have := comm_mem_of_mem_Wv hc hb hL hbase h4 hμ₂t huW ha'.1
@@ -373,7 +365,7 @@ theorem fix_or_fix_or_fix (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : critB G₀
     rw [hv η hη]
     exact fun e => huη (e.mpr hua')
   have hvc : v = c₂ := by
-    rcases eq_one_or_eq_of_mem_zpowers hco₂ (show v ∈ Subgroup.zpowers c₂ from hZ₂ ▸ hvZ) with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hco₂ (show v ∈ Subgroup.zpowers c₂ from hZ₂ ▸ hvZ) with h | h
     · exact absurd (show v ∈ ballStab 1 η by rw [h]; exact (ballStab 1 η).one_mem) hvη
     · exact h
   obtain ⟨θ₀, hθ₀, hθ₀S⟩ := exists_mem_not_mem_of_card_lt (s := nbrs μ₁)
@@ -493,7 +485,7 @@ theorem card_Vv_ne_four_of_three (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : cri
     intro ε
     by_cases hε : ε ∈ nbrs μ₂
     · obtain ⟨x, hx, hxZ⟩ : ∃ x ∈ Vv Z ε, x ∉ Vv Z μ₂ :=
-        IsConcreteLE.not_le_iff_exists.mp fun hle => by
+        not_le_iff_exists_mem_notMem.mp fun hle => by
           have := Subgroup.card_le_of_le hle
           rw [h4' (vtype_eq_true_of_mem_nbrs hμ₂t hε), h2₂] at this
           omega
@@ -570,7 +562,7 @@ theorem false_of_three (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : critB G₀ G�
     rw [← hcomm X₀ hbase x hx hxN]
     exact Subgroup.card_le_of_le (ConjAut.commSubgroup_le _ x hxV)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian (lemma63_2' hc hδ).1).exists_card_eq
+  obtain ⟨k, hk⟩ := (G92.isPGroup_two_of_elem (lemma63_2' hc hδ).1).exists_card_eq
   have hk2 : 2 ≤ k := by
     by_contra h
     have : 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)

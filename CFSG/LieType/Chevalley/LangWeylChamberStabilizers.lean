@@ -99,7 +99,7 @@ theorem weylStabilizer_eq_closure_simple
       have hmem := ih _ (by omega) hws rfl
       have hsi : simple τ i ∈ Subgroup.closure S := Subgroup.subset_closure ⟨i, rfl, hzero⟩
       have := mul_mem hmem hsi
-      rwa [mul_assoc, simple_mul_simple_self, mul_one] at this
+      rwa [mul_assoc, StandardType.GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, mul_one] at this
   · rw [Subgroup.closure_le]
     rintro _ ⟨i, rfl, hi⟩
     exact hS i hi

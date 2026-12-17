@@ -5,6 +5,8 @@ public import CFSG.CGT.Timmesfeld75.Config214
 public import CFSG.CGT.Timmesfeld75.Dihedral
 public import CFSG.CGT.Timmesfeld75.Inputs214
 public import CFSG.CGT.Timmesfeld75.Lemma25
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -14,16 +16,6 @@ open CFSG.Open
 open scoped MatrixGroups
 
 section Cores
-
-theorem odd_card_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have h : fusionOddCore X = pPrimeCore 2 X := by
-    unfold fusionOddCore pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := X))
 
 theorem eq_pCore_two_of_forall_eq_bot {G : Type*} [Group G] (N : Subgroup G) [hN : N.Normal]
     (hN2 : IsPGroup 2 N)
@@ -48,10 +40,6 @@ theorem le_center_of_normal_isPGroup {Y : Type*} [Group Y] [Finite Y] {S : Subgr
   exact (twoCore_le_center hS hnS N (by rw [hK]; exact le_top)
     (fun k _ n hn => hN.conj_mem n hn k) hN2 n hn k (by rw [hK]; exact Subgroup.mem_top k)).symm
 
-theorem nonempty_mulEquiv_center_quotient {Y : Type*} [Group Y] (hZ : Subgroup.center Y = ⊥) :
-    Nonempty (Y ≃* Y ⧸ Subgroup.center Y) :=
-  ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm⟩
-
 theorem models_of_isBenderGroup {Y : Type} [Group Y] [Finite Y] {S : Subgroup Y}
     (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) (hS : StrongWC S) (hS0 : S ≠ ⊥)
     (hnS : ¬ ∀ g : Y, conjSubgroup g S = S) (hK : Subgroup.normalClosure (S : Set Y) = ⊤)
@@ -65,11 +53,11 @@ theorem models_of_isBenderGroup {Y : Type} [Group Y] [Finite Y] {S : Subgroup Y}
   cases hB with
   | isPSL2 n hn e =>
     have hZ := hCen Y S hS hS0 hnS hK (Or.inl ⟨n, hn, ⟨e⟩⟩)
-    obtain ⟨φ⟩ := nonempty_mulEquiv_center_quotient hZ
+    obtain ⟨φ⟩ := nonempty_equiv_centerQuot hZ
     exact ⟨key hZ, Or.inl ⟨n, hn, ⟨φ.trans e⟩⟩⟩
   | isSuzuki n hn e =>
     have hZ := hCen Y S hS hS0 hnS hK (Or.inr ⟨n, hn, ⟨e⟩⟩)
-    obtain ⟨φ⟩ := nonempty_mulEquiv_center_quotient hZ
+    obtain ⟨φ⟩ := nonempty_equiv_centerQuot hZ
     exact ⟨key hZ, Or.inr ⟨n, hn, ⟨φ.trans e⟩⟩⟩
   | isPSU3 n hn e =>
     obtain ⟨g, hg⟩ := hg
@@ -120,12 +108,12 @@ theorem exists_dihedral_of_zStar {Y : Type*} [Group Y] [Finite Y] {A B : Subgrou
     exact (Subgroup.mem_center_iff.1 (Subgroup.mem_comap.1 hy) (z : Y ⧸ fusionOddCore Y)).symm
   have hπ : ∀ a ∈ A, a ≠ 1 → ∀ b ∈ B, b ≠ 1 →
       (a : Y ⧸ fusionOddCore Y) = b := fun a ha ha1 b hb hb1 =>
-    mk_eq_of_commute_of_odd_orderOf_mul (elemAbelian_mul_self hA ha) (elemAbelian_mul_self hB hb)
+    mk_eq_of_commute_of_odd_orderOf_mul (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA ha) (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hB hb)
       (hodd a ha ha1 b hb hb1) (hcomm a b)
   obtain ⟨a₀, ha₀, ha₀1⟩ : ∃ a ∈ A, a ≠ 1 := by
     obtain ⟨⟨a, ha⟩, h1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hA1
     exact ⟨a, ha, fun h => h1 (Subtype.ext h)⟩
-  obtain ⟨b₀, hb₀, hb₀A⟩ : ∃ b ∈ B, b ∉ A := IsConcreteLE.not_le_iff_exists.1 hBA
+  obtain ⟨b₀, hb₀, hb₀A⟩ : ∃ b ∈ B, b ∉ A := not_le_iff_exists_mem_notMem.1 hBA
   have hb₀1 : b₀ ≠ 1 := fun h => hb₀A (h ▸ A.one_mem)
   have hAeq : ∀ a ∈ A, a = 1 ∨ a = a₀ := by
     intro a ha
@@ -155,7 +143,7 @@ theorem exists_dihedral_of_zStar {Y : Type*} [Group Y] [Finite Y] {A B : Subgrou
     rw [eq_inv_of_mul_eq_one_right (orderOf_eq_one_iff.1 h)]
     exact A.inv_mem ha₀
   refine ⟨orderOf (a₀ * b₀), hn, ?_, dihedral_mulEquiv_of_involutions hn
-    (elemAbelian_mul_self hA ha₀) ha₀1 (elemAbelian_mul_self hB hb₀) rfl hgen⟩
+    (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA ha₀) ha₀1 (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hB hb₀) rfl hgen⟩
   obtain ⟨k, hk⟩ := hn
   omega
 
@@ -230,7 +218,7 @@ theorem Cfg.quotient_cases (c : Cfg T T₁) [(cfgM T T₁).Normal] (hAsc : Aschb
     rw [← Subgroup.map_sup, hX, Subgroup.map_top_of_surjective f (QuotientGroup.mk'_surjective _)]
   have hconj' : ∃ y : G, T = conjSubgroup y T₁ :=
     ⟨x⁻¹, by rw [hx, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]⟩
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (c.symm.normIn_lt hconj')
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (c.symm.normIn_lt hconj')
   have hbT : f b ∉ T.map f := c.mk_not_mem_map_of_not_mem_normIn hb hbL
   have hbT₁ : f b ∈ T₁.map f := ⟨b, hb, rfl⟩
   have hnT : ¬ ∀ g : G ⧸ cfgM T T₁, conjSubgroup g (T.map f) = T.map f := fun h =>
@@ -251,7 +239,7 @@ theorem core214_of_inputs (hAsc : AschbacherNoPolarInput) (hCen : BenderCenterIn
   intro G _ _ T T₁ c hX hconj
   have hN : (cfgM T T₁).Normal := c.normal_cfgM hX
   obtain ⟨hO2, hcases⟩ := c.quotient_cases hAsc hCen hU hX hconj
-  exact ⟨eq_pCore_two_of_forall_eq_bot _ (isPGroup_two_of_isElemAbelian c.isElemAbelian_cfgM) hO2,
+  exact ⟨eq_pCore_two_of_forall_eq_bot _ (Quasithin.G92.isPGroup_two_of_elem c.isElemAbelian_cfgM) hO2,
     hN, hcases⟩
 
 end CFSG.CGT.Timmesfeld75

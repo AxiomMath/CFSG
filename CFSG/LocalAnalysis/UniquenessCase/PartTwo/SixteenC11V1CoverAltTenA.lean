@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenPerm
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverPerm
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -102,20 +103,6 @@ theorem s16c11_v1_star_mem (k : Fin 10) (hk0 : k ≠ 0) (hk1 : k ≠ 1) :
   obtain ⟨h, hh, hhe⟩ := key k hk0 hk1
   exact Subgroup.mem_map.2 ⟨h, hh, hhe⟩
 
-private theorem s16c11_v1_permCongr_swap {α β : Type*} [DecidableEq α] [DecidableEq β]
-    (e : α ≃ β) (x y : α) :
-    e.permCongr (swap x y) = swap (e x) (e y) := by
-  ext z
-  rw [Equiv.permCongr_apply]
-  by_cases hx : z = e x
-  · rw [hx, Equiv.symm_apply_apply, swap_apply_left, swap_apply_left]
-  · by_cases hy : z = e y
-    · rw [hy, Equiv.symm_apply_apply, swap_apply_right, swap_apply_right]
-    · have hzx : e.symm z ≠ x := fun h => hx (by rw [← h, Equiv.apply_symm_apply])
-      have hzy : e.symm z ≠ y := fun h => hy (by rw [← h, Equiv.apply_symm_apply])
-      rw [swap_apply_of_ne_of_ne hzx hzy, swap_apply_of_ne_of_ne hx hy,
-        Equiv.apply_symm_apply]
-
 theorem s16c11_v1_altSub_le_Q : altSub s16c11_v1_T ≤ s16c11_v1_Q := by
   let φ : Perm (Fin 9) →* Perm (Fin 10) :=
     (Perm.ofSubtype (p := fun x : Fin 10 => x ∈ s16c11_v1_T)).comp
@@ -124,7 +111,7 @@ theorem s16c11_v1_altSub_le_Q : altSub s16c11_v1_T ≤ s16c11_v1_Q := by
       swap (s16c11_v1_eT a : Fin 10) (s16c11_v1_eT b : Fin 10) := by
     intro a b
     show Perm.ofSubtype (Equiv.permCongr s16c11_v1_eT (swap a b)) = _
-    rw [s16c11_v1_permCongr_swap, Perm.ofSubtype_swap_eq]
+    rw [permCongr_swap', Perm.ofSubtype_swap_eq]
   have he0 : (s16c11_v1_eT 0 : Fin 10) = 1 := congrArg Subtype.val s16c11_v1_eT_zero
   have he1 : (s16c11_v1_eT 1 : Fin 10) = 2 := congrArg Subtype.val s16c11_v1_eT_one
   have hstar : ∀ j : Fin 9, j ≠ 0 → j ≠ 1 →

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SMGrp
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8SNorm
 
 import CFSG.Mathlib.GroupTheory.PermCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,19 +15,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem center_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hxc : e x ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, hx z, map_mul]
-  have hx1 : e x = 1 := Subgroup.mem_bot.mp (h ▸ hxc)
-  exact e.injective (by rw [hx1, map_one])
 
 private theorem mem_center_closure_pair {G : Type*} [Group G] {K : Subgroup G} {φ : G}
     (hφ : ∀ k ∈ K, φ * k = k * φ) :
@@ -159,9 +148,9 @@ theorem sec9m_centralizer_trivial (hN : Asc82NormA6) {G : Type} [Group G] [Finit
     simpa using congrArg Subtype.val hmem
   rcases hN G B hB K H₂ hK_le hK hnormK with hcase | hcase
   · obtain ⟨e⟩ := hcase
-    exact key (center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by norm_num)))
+    exact key (GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by norm_num)))
   · obtain ⟨e⟩ := hcase
-    exact key (center_eq_bot_of_mulEquiv e
+    exact key (GorensteinWalter.center_eq_bot_of_mulEquiv e
       (CFSG.center_perm_eq_bot_of_three_le_card (α := Fin 6) (by simp)))
 
 theorem sec9m_normal_trivial {V : Type*} [Group V] [Finite V] (hV : Nat.card V = 16)

@@ -89,11 +89,6 @@ theorem mem_ggAutsOf {X S : Subgroup G} (h : S ≤ Subgroup.normalizer (X : Set 
   · rintro ⟨s, hs, rfl⟩
     exact ⟨⟨s, hs⟩, rfl⟩
 
-theorem normalizerMonoidHom_apply_coe {X : Subgroup G} {s : G}
-    (hs : s ∈ Subgroup.normalizer (X : Set G)) (k : ↥X) :
-    ((X.normalizerMonoidHom ⟨s, hs⟩ k : ↥X) : G) = s * k * s⁻¹ :=
-  rfl
-
 end AutsOf
 
 section Local
@@ -205,18 +200,6 @@ theorem ggMarkingAll_imp {Q : LargeEvenMarkProp X} (H : Prop) (h : H → GGMarki
   · exact largeEvenMarking_mono (fun lab R _ I F θ hPQ => ⟨hPQ.1, fun _ => hPQ.2⟩) (h hH P hP)
   · exact largeEvenMarking_mono (fun lab R _ I F θ hP' => ⟨hP', fun hh => absurd hh hH⟩) hP
 
-theorem ggMarkingAll_and {Q₁ Q₂ : LargeEvenMarkProp X} (h₁ : GGMarkingAll Q₁)
-    (h₂ : GGMarkingAll Q₂) :
-    GGMarkingAll (fun lab R _ I F θ => Q₁ lab R I F θ ∧ Q₂ lab R I F θ) := by
-  intro P hP
-  exact largeEvenMarking_mono (fun lab R _ I F θ hh => ⟨hh.1.1, hh.1.2, hh.2⟩) (h₂ _ (h₁ P hP))
-
-theorem ggMarkingAll_mono {Q Q' : LargeEvenMarkProp X}
-    (hQQ' : ∀ (lab : LargeEvenLabel) (R : Type) [Group R] (I F : Set (MulAut R))
-      (θ : X ⧸ Subgroup.center X ≃* R), Q lab R I F θ → Q' lab R I F θ)
-    (h : GGMarkingAll Q) : GGMarkingAll Q' := fun P hP =>
-  largeEvenMarking_mono (fun lab R _ I F θ hh => ⟨hh.1, hQQ' lab R I F θ hh.2⟩) (h P hP)
-
 theorem ggMarkingAll_apply {Q : LargeEvenMarkProp X} {P : LargeEvenMarkProp X}
     (h : GGMarkingAll Q) (hP : LargeEvenMarking X P) :
     LargeEvenMarking X fun lab R _ I F θ => P lab R I F θ ∧ Q lab R I F θ :=
@@ -266,11 +249,11 @@ theorem ggAutsInduceOn_iff {G : Type*} [Group G] {X S J : Subgroup G}
         constructor
         · intro h
           have := congrArg Subtype.val h
-          rw [normalizerMonoidHom_apply_coe] at this
+          rw [GGRootNorm.coe_normalizerMonoidHom] at this
           exact this.symm
         · intro h
           apply Subtype.ext
-          rw [normalizerMonoidHom_apply_coe]
+          rw [GGRootNorm.coe_normalizerMonoidHom]
           exact h.symm) φ
     rwa [hθ] at this
   constructor
@@ -281,18 +264,6 @@ theorem ggAutsInduceOn_iff {G : Type*} [Group G] {X S J : Subgroup G}
     obtain ⟨s, hs, rfl⟩ := (mem_ggAutsOf hS).1 ha
     obtain ⟨φ, hφ, hind⟩ := h s hs
     exact ⟨φ, hφ, (key s hs φ).2 hind⟩
-
-theorem mem_center_iff_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    e x ∈ Subgroup.center Y ↔ x ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h z
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e z)
-  · intro h z
-    obtain ⟨w, rfl⟩ := e.surjective z
-    rw [← map_mul, ← map_mul, h w]
 
 theorem ggAutsFixedInCenter_iff {G : Type*} [Group G] {X S J : Subgroup G}
     (hS : S ≤ Subgroup.normalizer (X : Set G)) (hJX : J ≤ X) :
@@ -305,43 +276,25 @@ theorem ggAutsFixedInCenter_iff {G : Type*} [Group G] {X S J : Subgroup G}
     constructor
     · intro h s hs
       have := congrArg Subtype.val (h _ ((mem_ggAutsOf hS).2 ⟨s, hs, rfl⟩))
-      rw [normalizerMonoidHom_apply_coe] at this
+      rw [GGRootNorm.coe_normalizerMonoidHom] at this
       exact this
     · intro h a ha
       obtain ⟨s, hs, rfl⟩ := (mem_ggAutsOf hS).1 ha
       apply Subtype.ext
-      rw [normalizerMonoidHom_apply_coe]
+      rw [GGRootNorm.coe_normalizerMonoidHom]
       exact h s hs
   constructor
   · intro h j hj
     obtain ⟨j', rfl⟩ := e.surjective j
-    exact (mem_center_iff_of_mulEquiv e j').2 (h j' ((hfix j').2 hj))
+    exact (mem_center_iff_equiv e j').2 (h j' ((hfix j').2 hj))
   · intro h j hj
-    exact (mem_center_iff_of_mulEquiv e j).1 (h (e j) ((hfix j).1 hj))
+    exact (mem_center_iff_equiv e j).1 (h (e j) ((hfix j).1 hj))
 
 end Compare
 
 section AutsOfLemmas
 
 variable {G : Type*} [Group G]
-
-theorem normalizerMonoidHom_eq_one_iff {X : Subgroup G} {s : G}
-    (hs : s ∈ Subgroup.normalizer (X : Set G)) :
-    X.normalizerMonoidHom ⟨s, hs⟩ = 1 ↔ s ∈ Subgroup.centralizer (X : Set G) := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have h' := congrArg (fun a : MulAut ↥X => ((a ⟨k, hk⟩ : ↥X) : G)) h
-    simp only [normalizerMonoidHom_apply_coe, MulAut.one_apply] at h'
-    calc k * s = (s * k * s⁻¹) * s := by rw [h']
-      _ = s * k := by group
-  · intro h
-    ext k
-    rw [normalizerMonoidHom_apply_coe, MulAut.one_apply]
-    have := Subgroup.mem_centralizer_iff.mp h (k : G) k.2
-    calc s * (k : G) * s⁻¹ = (k : G) * s * s⁻¹ := by rw [this]
-      _ = k := by group
 
 theorem ggAutFixedSubgroup_normalizerMonoidHom {X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :
@@ -353,13 +306,13 @@ theorem ggAutFixedSubgroup_normalizerMonoidHom {X : Subgroup G} {g : G}
   constructor
   · intro h
     have h' := congrArg Subtype.val h
-    rw [normalizerMonoidHom_apply_coe] at h'
+    rw [GGRootNorm.coe_normalizerMonoidHom] at h'
     refine ⟨k.2, ?_⟩
     calc (k : G) * g = (g * k * g⁻¹) * g := by rw [h']
       _ = g * k := by group
   · rintro ⟨-, h⟩
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe]
+    rw [GGRootNorm.coe_normalizerMonoidHom]
     calc g * (k : G) * g⁻¹ = (k : G) * g * g⁻¹ := by rw [h]
       _ = k := by group
 
@@ -378,7 +331,7 @@ theorem ggAutsOf_apply_mem {X S J : Subgroup G} (h : S ≤ Subgroup.normalizer (
   intro a ha j hj
   obtain ⟨s, hs, rfl⟩ := (mem_ggAutsOf h).1 ha
   rw [Subgroup.mem_subgroupOf] at hj ⊢
-  rw [normalizerMonoidHom_apply_coe]
+  rw [GGRootNorm.coe_normalizerMonoidHom]
   exact (Subgroup.mem_normalizer_iff.mp (hSJ hs) _).mp hj
 
 theorem isElemAbelian_ggAutsOf {X S : Subgroup G} (h : S ≤ Subgroup.normalizer (X : Set G))
@@ -393,7 +346,7 @@ theorem card_ggAutsOf_mul_card {X S : Subgroup G} (h : S ≤ Subgroup.normalizer
   have hker : f.ker = (S ⊓ Subgroup.centralizer (X : Set G)).subgroupOf S := by
     ext s
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-    have := normalizerMonoidHom_eq_one_iff (X := X) (h s.2)
+    have := normalizerMonoidHom_eq_one_iff (A := X) (h s.2)
     constructor
     · intro hs
       exact ⟨s.2, this.1 hs⟩
@@ -408,5 +361,180 @@ theorem card_ggAutsOf_mul_card {X S : Subgroup G} (h : S ≤ Subgroup.normalizer
   exact h1
 
 end AutsOfLemmas
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.Q2Exceptional
+open CFSG
+open CFSG.Assembly
+
+public theorem inducedAut_mem_of_marked_action {G : Type} [Group G]
+    {Bs J : Subgroup G} {R : Type} [Group R]
+    (θ : J ⧸ Subgroup.center J ≃* R)
+    (hN : Bs ≤ Subgroup.normalizer (J : Set G)) {I : Set (MulAut R)}
+    (hactors : ∀ b ∈ Bs, ∃ φ ∈ I,
+      LargeEvenInduces θ (fun j j' : J => (j' : G) = b⁻¹ * j * b) φ)
+    (b : Bs) : ggInducedAut θ (ggGamma J hN b) ∈ I := by
+  obtain ⟨φ, hφ, hind⟩ := hactors (b : G)⁻¹ (Bs.inv_mem b.2)
+  have heq : ggInducedAut θ (ggGamma J hN b) = φ := by
+    ext r
+    obtain ⟨q, rfl⟩ := θ.surjective r
+    induction q using QuotientGroup.induction_on with
+    | H j =>
+      rw [ggInducedAut_apply]
+      exact (hind j (ggGamma J hN b j) (by
+        change (ggGamma J hN b j : G) = (b : G)⁻¹⁻¹ * (j : G) * (b : G)⁻¹
+        rw [ggGamma_coe, inv_inv])).symm
+  rwa [heq]
+
+end CFSG.StandardType.Q2Exceptional
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I2015
+
+public theorem canonMarking_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
+    {P : CFSG.Assembly.LargeEvenMarkProp X} {P' : CFSG.Assembly.LargeEvenMarkProp Y}
+    (hPP' : ∀ (lab : CFSG.Assembly.LargeEvenLabel) (R : Type) [Group R] (I F : Set (MulAut R))
+      (θ : Y ⧸ Subgroup.center Y ≃* R), P' lab R I F θ →
+        P lab R I F ((CFSG.StandardType.centerQuotCongr e).trans θ))
+    (h : CFSG.Assembly.LargeEvenMarking Y P') : CFSG.Assembly.LargeEvenMarking X P := by
+  obtain ⟨hY, lab, hlab, hraw⟩ := h
+  have hperf : Group.IsPerfect Y := ⟨hY⟩
+  have hX : commutator X = ⊤ :=
+    (Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective).commutator_eq_top
+  refine ⟨hX, lab, hlab, CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw⟩
+  rintro R _ I F ⟨hs, hna, θ, hθ⟩
+  exact ⟨hs, hna, (CFSG.StandardType.centerQuotCongr e).trans θ, hPP' lab R I F θ hθ⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.I2015
+
+namespace CFSG.StandardType
+
+public theorem ggL45Nt_inducedAut_conj {K : Type*} [Group K] {R : Type} [Group R]
+    (θ : K ⧸ Subgroup.center K ≃* R) (k : K) :
+    ggInducedAut θ (MulAut.conj k) = MulAut.conj (θ (k : K ⧸ Subgroup.center K)) := by
+  ext r
+  obtain ⟨z, rfl⟩ := θ.surjective r
+  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective z
+  simp [ggInducedAut_apply, MulAut.conj_apply]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma ggL45SatK_ggInducedAut_conj {K R : Type} [Group K] [Group R]
+    (θ : K ⧸ Subgroup.center K ≃* R) (k : K) :
+    ggInducedAut θ (MulAut.conj k) = MulAut.conj (θ (k : K ⧸ Subgroup.center K)) := by
+  ext r
+  obtain ⟨y, rfl⟩ := θ.surjective r
+  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
+  simp only [ggInducedAut_apply, MulAut.conj_apply, QuotientGroup.mk_mul,
+    QuotientGroup.mk_inv, map_mul, map_inv]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem tptd_ggInducedAut_trans {X : Type} [Group X] {R R' : Type} [Group R] [Group R']
+    (θ : X ⧸ Subgroup.center X ≃* R) (e : R ≃* R') (a : MulAut X) :
+    ggInducedAut (θ.trans e) a = MulAut.congr e (ggInducedAut θ a) := by
+  show MulAut.congr (θ.trans e) (centerQuotAut X a) =
+    MulAut.congr e (MulAut.congr θ (centerQuotAut X a))
+  rw [MulAut.congr_apply, MulAut.congr_apply, MulAut.congr_apply]
+  ext x
+  rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.TablePThreeKG
+
+public lemma uniShape_ggInducedAut_map_mem_of_GGInducedInn
+    {X : Type} [Group X] [Finite X] {R : Type} [Group R]
+    {A : Subgroup (MulAut X)} {θ : X ⧸ Subgroup.center X ≃* R}
+    {I : Set (MulAut R)} {Ā : Subgroup (MulAut R)}
+    (hperf : commutator X = ⊤) (hinn : GGInducedInn A θ I)
+    (hmem : ∀ a ∈ A, ggInducedAut θ a ∈ Ā) (hcardĀ : Nat.card Ā = Nat.card A) :
+    ∀ a ∈ Ā, a ∈ I := by
+  intro a ha
+  have hf : Function.Injective (ggInducedAut θ) :=
+    ggInducedAut_injective_of_perfect hperf θ
+  have hcardMap : Nat.card (A.map (ggInducedAut θ)) = Nat.card A :=
+    Subgroup.card_map_of_injective hf
+  have hle : A.map (ggInducedAut θ) ≤ Ā := by
+    intro x hx
+    rw [Subgroup.mem_map] at hx
+    rcases hx with ⟨y, hy, rfl⟩
+    exact hmem y hy
+  have hAne : Nat.card A ≠ 0 :=
+    Nat.card_ne_zero.mpr ⟨⟨1⟩, inferInstance⟩
+  have : Finite Ā := Nat.finite_of_card_ne_zero (by rw [hcardĀ]; exact hAne)
+  have hEq : A.map (ggInducedAut θ) = Ā :=
+    Subgroup.eq_of_le_of_card_ge hle (hcardĀ.trans hcardMap.symm).le
+  rw [← hEq] at ha
+  rw [Subgroup.mem_map] at ha
+  rcases ha with ⟨y, hy, hya⟩
+  rw [← hya]
+  exact hinn y hy
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public lemma eq_inducedAut_of_largeEvenInduces {K : Type*} [Group K] {R : Type} [Group R]
+    (θ : K ⧸ Subgroup.center K ≃* R) {α : MulAut K} {φ : MulAut R}
+    (h : LargeEvenInduces θ (fun k k' => k' = α k) φ) :
+    φ = (ggInducedAut θ α : MulAut R) := by
+  ext r
+  obtain ⟨q, rfl⟩ := θ.surjective r
+  induction q using QuotientGroup.induction_on with
+  | H l => rw [ggInducedAut_apply]; exact h l (α l) rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem tpbc_ggInducedAut_conj {X : Type} [Group X] {R : Type} [Group R]
+    (θ : X ⧸ Subgroup.center X ≃* R) (g : X) :
+    ggInducedAut θ (MulAut.conj g : MulAut X) =
+      MulAut.conj (θ (g : X ⧸ Subgroup.center X)) := by
+  change MulAut.congr θ (centerQuotAut X (MulAut.conj g)) =
+    MulAut.conj (θ (g : X ⧸ Subgroup.center X))
+  rw [tpbc_centerQuotAut_conj, congr_conj_eq]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem q2cCover_ggBeta_eq_ggInducedAut_gamma {G : Type} [Group G] {L B Bs : Subgroup G}
+    {R : Type} [Group R] (θ : L ⧸ Subgroup.center L ≃* R)
+    (hBBs : B ≤ Bs) (hBN : B ≤ Subgroup.normalizer (L : Set G))
+    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) (b : B) :
+    ggBeta L θ hBN b = ggInducedAut θ (ggGamma L hN ⟨b, hBBs b.2⟩) := by
+  rw [ggBeta_eq, ggLAut_eq_ggInducedAut]
+  congr 1
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem tpbc_mem_inn_of_subset_inn {X : Type} [Group X] {R : Type} [Group R]
+    (hperf : commutator X = ⊤) (θ : X ⧸ Subgroup.center X ≃* R) {I : Set (MulAut R)}
+    (hI : I ⊆ LargeEvenInnSet R) {A : Subgroup (MulAut X)} (hind : GGInducedInn A θ I) :
+    A ≤ (MulAut.conj : X →* MulAut X).range := by
+  rintro a ha
+  have h1 : ggInducedAut θ a ∈ I := hind a ha
+  obtain ⟨r, hr⟩ := hI h1
+  obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (θ.symm r)
+  refine ⟨g, ?_⟩
+  apply ggInducedAut_injective_of_perfect hperf θ
+  have hgr : θ (g : X ⧸ Subgroup.center X) = r := by
+    rw [show (g : X ⧸ Subgroup.center X) = θ.symm r from hg, MulEquiv.apply_symm_apply]
+  rw [tpbc_ggInducedAut_conj, hgr]
+  exact hr
 
 end CFSG.StandardType

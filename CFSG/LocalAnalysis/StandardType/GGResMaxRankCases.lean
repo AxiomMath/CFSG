@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResMaxRankDefs
 public import CFSG.LocalAnalysis.StandardType.GGRCCaseI
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_5
 
 public section
 
@@ -190,15 +194,6 @@ private theorem ggMaxRank_span_top {p : ℕ} [Fact p.Prime] (hp : p = 3) {V : Ty
   · exact ⟨ggMaxRankDyn i, by rw [Fin.snoc_castSucc]⟩
   · exact ⟨Sum.inr 1, by rw [Fin.snoc_last]⟩
 
-private theorem l6x1_rtg_symm {β : Type} {r : β → β → Prop}
-    (hsymm : ∀ a b, r a b → r b a) :
-    ∀ {a b : β}, Relation.ReflTransGen r a b → Relation.ReflTransGen r b a := by
-  intro a b h
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hab hbc ih =>
-      exact (Relation.ReflTransGen.single (hsymm _ _ hbc)).trans ih
-
 private theorem l6x1_pair_inl_adj (a b : Fin 8)
     (hab : a.val + 1 = b.val ∨ b.val + 1 = a.val) (u v : ZMod 3) (apos : Bool) :
     ggMaxRankPairing 3 u v apos (Sum.inl a) (Sum.inl b) = -1 := by
@@ -235,9 +230,6 @@ private theorem l6x1_pair_c5_a (u v : ZMod 3) :
   revert u v
   decide +kernel
 
-private theorem l6x1_neg_ne_zero_three : (-1 : ZMod 3) ≠ 0 := by
-  decide +kernel
-
 private theorem ggMaxRank_conn {p : ℕ} [Fact p.Prime] (hp : p = 3) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] {h : Fin 8 ⊕ Fin 2 → V}
     {α : Fin 8 ⊕ Fin 2 → Module.Dual (ZMod p) V} {u v : ZMod p} {apos : Bool}
@@ -252,23 +244,23 @@ private theorem ggMaxRank_conn {p : ℕ} [Fact p.Prime] (hp : p = 3) {V : Type}
     intro i
     constructor
     · rw [hpair, l6x1_pair_inl_adj i.succ i.castSucc (Or.inr rfl) u v apos]
-      exact l6x1_neg_ne_zero_three
+      exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero
     · rw [hpair, l6x1_pair_inl_adj i.castSucc i.succ (Or.inl rfl) u v apos]
-      exact l6x1_neg_ne_zero_three
+      exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero
   have hb : step (Sum.inr 0) (Sum.inl 2) := by
     constructor
-    · rw [hpair, l6x1_pair_b_c2 u v apos]; exact l6x1_neg_ne_zero_three
-    · rw [hpair, l6x1_pair_c2_b u v apos]; exact l6x1_neg_ne_zero_three
+    · rw [hpair, l6x1_pair_b_c2 u v apos]; exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero
+    · rw [hpair, l6x1_pair_c2_b u v apos]; exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero
   have haF : apos = false → step (Sum.inr 1) (Sum.inl 2) := by
     intro hap
     constructor
-    · rw [hpair, hap, l6x1_pair_a_c2 u v]; exact l6x1_neg_ne_zero_three
-    · rw [hpair, hap, l6x1_pair_c2_a u v]; exact l6x1_neg_ne_zero_three
+    · rw [hpair, hap, l6x1_pair_a_c2 u v]; exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero
+    · rw [hpair, hap, l6x1_pair_c2_a u v]; exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero
   have haT : apos = true → step (Sum.inr 1) (Sum.inl 5) := by
     intro hap
     constructor
-    · rw [hpair, hap, l6x1_pair_a_c5 u v]; exact l6x1_neg_ne_zero_three
-    · rw [hpair, hap, l6x1_pair_c5_a u v]; exact l6x1_neg_ne_zero_three
+    · rw [hpair, hap, l6x1_pair_a_c5 u v]; exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero
+    · rw [hpair, hap, l6x1_pair_c5_a u v]; exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero
   have hchain : ∀ n (hn : n < 8),
       Relation.ReflTransGen step (Sum.inl ⟨n, hn⟩) (Sum.inl (0 : Fin 8)) := by
     intro n
@@ -298,7 +290,7 @@ private theorem ggMaxRank_conn {p : ℕ} [Fact p.Prime] (hp : p = 3) {V : Type}
         · exact (Relation.ReflTransGen.single (haT hap)).trans
             (hchain (5 : Fin 8).val (5 : Fin 8).isLt)
   intro o o'
-  exact (hreach o).trans (l6x1_rtg_symm (fun a b hab => ⟨hab.2, hab.1⟩) (hreach o'))
+  exact (hreach o).trans (tenLinAux_reflTransGen_symm (fun a b hab => ⟨hab.2, hab.1⟩) (hreach o'))
 
 private theorem ggMaxRank_basis_of_x {p : ℕ} [Fact p.Prime] (hp : p = 3) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] {h : Fin 8 ⊕ Fin 2 → V}
@@ -642,42 +634,6 @@ private theorem ggMaxRank_transv_lin {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V
   exact h
 
 
-private theorem l6x4_fix_closure {E : Type*} [Group E] {S : Set (MulAut E)} {b : E}
-    (hb : ∀ ψ ∈ S, ψ b = b) : ∀ ψ ∈ Subgroup.closure S, ψ b = b := by
-  intro ψ hψ
-  have hle : Subgroup.closure S ≤ MulAction.stabilizer (MulAut E) b := by
-    rw [Subgroup.closure_le]
-    exact hb
-  exact hle hψ
-
-private theorem l6x4_x_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : x ≠ 1 := by
-  intro hx1
-  have hp : p.Prime := hH.1.tableB_facts.1
-  have hpre := hH.1.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
-  have hDea := hpre.2.1
-  have hxD : x ∈ D := hpre.2.2.2.1
-  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
-  have hyD : y ∈ D := by rw [hDgen]; exact Subgroup.subset_closure (by simp)
-  have hyp : y ^ p = 1 := hDea.2 y hyD
-  have hDle : D ≤ Subgroup.zpowers y := by
-    rw [hDgen, hx1, Subgroup.closure_le]
-    intro a ha
-    have ha' : a = 1 ∨ a = y := by simpa using ha
-    rcases ha' with h | h
-    · rw [h]; exact Subgroup.one_mem _
-    · rw [h]; exact Subgroup.mem_zpowers y
-  have hyle : Nat.card (Subgroup.zpowers y) ≤ p := by
-    rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one hp.pos hyp
-  have hcon : p ^ 2 ≤ p := by
-    calc p ^ 2 = Nat.card D := hDcard.symm
-      _ ≤ Nat.card (Subgroup.zpowers y) := Subgroup.card_le_of_le hDle
-      _ ≤ p := hyle
-  nlinarith [hcon, hp.two_le]
-
 private theorem ggMaxRank_ker (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput) {G : Type} [Group G]
     [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G}
     {K : Subgroup G} (hH : GGResHyp p B Bs x L D J y K) {V : Type} [AddCommGroup V]
@@ -704,13 +660,13 @@ private theorem ggMaxRank_ker (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput) {G
     exact h1
   have hfixL : ∀ ψ ∈ ggAutomizer L Bs, ψ bb = bb := by
     rw [hAL]
-    refine l6x4_fix_closure (b := bb) ?_
+    refine l6aR_fix_closure (b := bb) ?_
     rintro ψ (⟨j, rfl⟩ | rfl)
     · exact hbb (Sum.inl j)
     · exact hbb (Sum.inr 0)
   have hfixK : ∀ ψ ∈ ggAutomizer K Bs, ψ bb = bb := by
     rw [hAK]
-    refine l6x4_fix_closure (b := bb) ?_
+    refine l6aR_fix_closure (b := bb) ?_
     rintro ψ (⟨j, rfl⟩ | rfl)
     · exact hbb (Sum.inl j)
     · exact hbb (Sum.inr 1)
@@ -765,7 +721,7 @@ private theorem ggMaxRank_kerK (hFixK : GGTBFixNbrInput) {G : Type} [Group G] [F
     exact h1
   have hfixK : ∀ ψ ∈ ggAutomizer K Bs, ψ bb = bb := by
     rw [hAK]
-    refine l6x4_fix_closure (b := bb) ?_
+    refine l6aR_fix_closure (b := bb) ?_
     rintro ψ (⟨j, rfl⟩ | rfl)
     · exact hbb (Sum.inl j) (by simp)
     · exact hbb (Sum.inr 1) (by simp)
@@ -787,7 +743,7 @@ private theorem ggMaxRank_xvec {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
       ((Additive.toMul (ι.symm wx) : ↥Bs) : G) ∈ Subgroup.zpowers x := by
   classical
   have hxBs : x ∈ Bs := hH.1.tableB_facts.2.2.1
-  have hxne : x ≠ 1 := l6x4_x_ne_one hH
+  have hxne : x ≠ 1 := l6aF_x_ne_one hH
   let wx : V := ι (Additive.ofMul (⟨x, hxBs⟩ : Bs))
   refine ⟨wx, ?_, ?_, ?_⟩
   · intro hwx0
@@ -823,16 +779,6 @@ private theorem ggMaxRank_xvec {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
       rw [AddEquiv.symm_apply_apply, toMul_ofMul]
     rw [hsymm]
     exact Subgroup.mem_zpowers x
-
-private lemma l6x5_coxeterMatrix_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
-
-private lemma l6x5_isWeyl_E8 : GGIsWeylMatrix CoxeterMatrix.E₈ :=
-  Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, l6x5_coxeterMatrix_reindex_refl _⟩)))
 
 theorem ggMaxRank_caseI_weyl
     (hKG : GGReflClassLargeInput') (hOrb : GGResCentBoundInput) (hFix : GGTBFixInput)
@@ -913,7 +859,7 @@ theorem ggMaxRank_caseI_weyl
       _ = p ^ (Fintype.card (Fin 8) + 1) := by rw [hd]; norm_num
   have hsmall' : 8 * Nat.card A' <
       p ^ ((Fintype.card (Fin 8) + 1) * Fintype.card (Fin 8) / 2) :=
-    ggRC_small_of_card (Fact.out : p.Prime) hp2 CoxeterMatrix.E₈ l6x5_isWeyl_E8
+    ggRC_small_of_card (Fact.out : p.Prime) hp2 CoxeterMatrix.E₈ ggQ2xE8_isWeyl
       (by simp) hNB (by rw [← hWcard]; exact hjoin)
   have hsmall : 8 * Nat.card A < p ^ (9 * (9 - 1) / 2) := by
     rw [hcardA]

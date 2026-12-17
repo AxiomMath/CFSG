@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Asc94.HeNB1
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeInputs
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step44Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.AS81NXKernel
+import Certificates.Kernel.LocalComp.HexaCheck
+import Certificates.Kernel.LocalComp.HexaStabCheck
+import Certificates.Kernel.LocalComp.Step44Check
 
 public section
 
@@ -180,7 +183,7 @@ theorem step44_sylow_of_NB
         ∃ (H : Type) (_ : Group H) (_ : Finite H) (K : Subgroup H), K.Normal ∧
           IsSporadic K .He ∧ K.index = 2 ∧ centralizer (K : Set H) = ⊥ ∧
           ∃ P : Sylow 2 H, Nonempty (S₁ ≃* P)) := by
-  rcases sylow_equiv_model Hexa.hexa_check Hexa.hexaStab_check Hexa.step44_check
+  rcases sylow_equiv_model CertificateChecks.KernelLC.HexaCheck.hexaCheck_true CertificateChecks.KernelLC.HexaStabCheck.hexaStabCheck_true CertificateChecks.KernelLC.Step44Check.step44Check_true
       (planeData_of hE16 h11 hset.frame hset.even)
       (planeData_of hE16 h11 hset.frame.swap hset.even) hS₁ with ⟨hc, ⟨e⟩⟩ | ⟨hc, ⟨e⟩⟩
   · obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 2 (Carrier .He)))
@@ -277,6 +280,6 @@ theorem sec4NXModelNB_of
     {d : L34E16Cert}
     (hE16 : RankTwoL3Four.HypII.l34CheckWE16 d = true) (h11 : Step11) (hK : Sec4NXKernelNB) :
     Sec4NXModelNB :=
-  sec4NXModelNB_of_check hE16 h11 Hexa.hexa_check Hexa.hexaStab_check hK
+  sec4NXModelNB_of_check hE16 h11 CertificateChecks.KernelLC.HexaCheck.hexaCheck_true CertificateChecks.KernelLC.HexaStabCheck.hexaStabCheck_true hK
 
 end CFSG.ComponentClassification.AS81

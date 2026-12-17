@@ -106,7 +106,7 @@ theorem exists_levi_section_of_blocks [Finite Q] {β : Q →* ∀ j, G j} (hker 
     ((QuotientGroup.mk'_surjective _).comp (blockHomOf_surjective hS j₀)).comp eY.symm.surjective
   have : IsSimpleGroup (↥(S j₀) ⧸ Subgroup.center ↥(S j₀)) := hq.2
   have hsec := S622IsSimpleSection.of_surjective θ' hθ'
-    (CFSG.AGLEmbedding.LeviBlock.exists_noncomm_centerQuotient hq)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq)
   refine ⟨ρ'.range, θ'.ker.map ρ'.range.subtype, ?_, hsec, ?_, ?_⟩
   · rintro _ ⟨y, rfl⟩
     exact ⟨((y : ↥(blockPreOf β S j₀)) : Q), rfl⟩

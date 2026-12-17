@@ -2,31 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOrder
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoSporHe
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.He31064.Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.AGL81I.Section3.SporCent
 
 open Subgroup
-
-private theorem exists_maximal_of_mulEquiv' {A A' : Type*} [Group A] [Group A'] {n : ℕ}
-    (e : A ≃* A') (h : ∃ R : Subgroup A, Nat.card R = n ∧ ∀ Y : Subgroup A, R ≤ Y → Y = R ∨ Y = ⊤) :
-    ∃ R : Subgroup A', Nat.card R = n ∧ ∀ Y : Subgroup A', R ≤ Y → Y = R ∨ Y = ⊤ := by
-  obtain ⟨R, hRc, hRmax⟩ := h
-  refine ⟨R.map e.toMonoidHom, by rw [card_map_of_injective e.injective, hRc], fun Y hY => ?_⟩
-  have hY' : R ≤ Y.map e.symm.toMonoidHom := fun r hr => ⟨e r, hY ⟨r, hr, rfl⟩, by simp⟩
-  rcases hRmax _ hY' with h1 | h1
-  · left
-    rw [← h1, map_map]
-    convert (map_id Y).symm
-    ext x
-    simp
-  · right
-    rw [eq_top_iff]
-    intro x _
-    have : e.symm x ∈ Y.map e.symm.toMonoidHom := h1 ▸ mem_top _
-    obtain ⟨y, hy, hyx⟩ := this
-    rwa [show y = x from e.symm.injective hyx] at hy
 
 theorem normalizer_sylow_seven_he
     {L : Type*} [Group L] [Finite L] (e : L ≃* CFSG.Blueprint.NativeSporadic.Carrier .He)
@@ -38,15 +23,15 @@ theorem normalizer_sylow_seven_he
   have : IsSimpleGroup L := @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.He.isSimpleGroup_He e
   have hLc : Nat.card L = 4030387200 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.He.card_He
-  have hN := exists_maximal_of_mulEquiv' (A := ↥CFSG.Sporadic.He.J)
+  have hN := exists_maximal_of_mulEquiv (A := ↥CFSG.Sporadic.He.J)
     (A' := CFSG.Blueprint.NativeSporadic.He) CFSG.Sporadic.He.heEquivJ.symm
-    CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.heSeven_maximal_J
-  obtain ⟨R, hRc, hRmax⟩ := exists_maximal_of_mulEquiv'
+    KD.He31064.maximal
+  obtain ⟨R, hRc, hRmax⟩ := exists_maximal_of_mulEquiv
     (A := CFSG.Blueprint.NativeSporadic.Carrier .He) (A' := L) e.symm hN
   obtain ⟨P⟩ : Nonempty (Sylow 7 R) := inferInstance
   have hPc : Nat.card (P : Subgroup R) = 7 ^ 3 := by
     rw [Sylow.card_eq_multiplicity P, hRc,
-      factorization_eq_of_pow_dvd (e := 3) Nat.prime_seven (by norm_num) (by norm_num)
+      factorization_eq_of_dvd (k := 3) Nat.prime_seven (by norm_num) (by norm_num)
       (by norm_num)]
   have hone : Nat.card (Sylow 7 R) = 1 := by
     have hidx : (P : Subgroup R).index = 18 := by
@@ -90,7 +75,7 @@ theorem normalizer_sylow_seven_he
   obtain ⟨l, -, hl⟩ := CFSG.AGLEmbedding.exists_mem_map_conj_eq_of_card_eq (L := ⊤) le_top
     le_top (IsPGroup.of_card hT₀c) T.isPGroup hT₀idx
     (by rw [Sylow.card_eq_multiplicity T, hLc, hT₀c,
-      factorization_eq_of_pow_dvd (e := 3) Nat.prime_seven (by norm_num) (by norm_num)
+      factorization_eq_of_dvd (k := 3) Nat.prime_seven (by norm_num) (by norm_num)
       (by norm_num)])
   have hNT : normalizer ((T : Subgroup L) : Set L) = R.map (MulAut.conj l).toMonoidHom := by
     rw [← hl, ← map_equiv_normalizer_eq, hNR]
@@ -129,7 +114,7 @@ theorem false_of_he
   have hcK : Nat.card ↥K = 4030387200 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.He.card_He
   have hZ : Subgroup.center ↥K = ⊥ :=
-    SporCent.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
   have hO : Nat.card (Outer ↥K) ≤ 2 := by
     rw [Nat.card_congr (equivalence e).toEquiv]
     exact CFSG.Sporadic.Schreier.AT_He_Schreier.1
@@ -153,7 +138,7 @@ theorem false_of_he
       · exact absurd ((Nat.prime_dvd_prime_iff_eq hdp Nat.prime_seven).1 (hdp.dvd_of_dvd_pow h7))
           h.d_ne
   subst hd3
-  rw [hcK, SporCent.factorization_eq_of_pow_dvd (e := 3) Nat.prime_three (by norm_num)
+  rw [hcK, factorization_eq_of_dvd (k := 3) Nat.prime_three (by norm_num)
     (by norm_num) (by norm_num)] at hd2
   norm_num at hd2
 

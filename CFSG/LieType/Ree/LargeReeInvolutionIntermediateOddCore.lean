@@ -3,6 +3,10 @@ module
 public import CFSG.LieType.Ree.LargeReeExceptionalFullCentralizer
 public import CFSG.LieType.Ree.LargeReeInvolutionTwoCentralizers
 public import CFSG.LieType.Ree.LargeReeInvolutionFusion
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -28,9 +32,9 @@ theorem mem_centralizer_conj_iff (hinj : Function.Injective (MulAut.conj : G →
     (α : MulAut G) (g : G) : α ∈ Subgroup.centralizer {MulAut.conj g} ↔ α g = g := by
   rw [Subgroup.mem_centralizer_singleton_iff]
   refine ⟨fun h => hinj ?_, fun h => ?_⟩
-  · rw [← ReeTag.mulAut_mul_conj_mul_inv α g, h, mul_inv_cancel_right]
+  · rw [← Fischer.mul_conj_mul_inv α g, h, mul_inv_cancel_right]
   · calc α * MulAut.conj g = α * MulAut.conj g * α⁻¹ * α := by group
-      _ = MulAut.conj g * α := by rw [ReeTag.mulAut_mul_conj_mul_inv, h]
+      _ = MulAut.conj g * α := by rw [Fischer.mul_conj_mul_inv, h]
 
 theorem oddCore_inf_centralizer_eq_bot_of_conj {Y : Subgroup G} {c u : G} (hc : c ∈ Y)
     (h : CFSG.oddCore ↥(Y ⊓ Subgroup.centralizer {c * u * c⁻¹}) = ⊥) :
@@ -128,7 +132,7 @@ theorem centralizer_conj_eq_semidirect {ψ : A →* MulAut G}
     MulAut.conj.comp (Subgroup.centralizer {v}).subtype
   have hcompat : ∀ a, f₁.comp (centralizerRestrictHom ψ v hv a).toMonoidHom =
       (MulAut.conj (ψ a)).toMonoidHom.comp f₁ := fun a => MonoidHom.ext fun x =>
-    (ReeTag.mulAut_mul_conj_mul_inv (ψ a) (x : G)).symm
+    (Fischer.mul_conj_mul_inv (ψ a) (x : G)).symm
   let L := SemidirectProduct.lift f₁ ψ hcompat
   have hL : ∀ p, L p = MulAut.conj (p.left : G) * ψ p.right := fun p => rfl
   have hLinj : Function.Injective L := by
@@ -187,7 +191,7 @@ theorem oddCore_inf_centralizer_conj_eq_bot {ψ : A →* MulAut G}
       ⟨⟨(r : MulAut G) x, apply_mem_centralizer_of_apply_eq (hDv r) x.2⟩, Subtype.ext (by
         change MulAut.conj ((r : MulAut G) x) =
           (r : MulAut G) * MulAut.conj (x : G) * (r : MulAut G)⁻¹
-        exact (ReeTag.mulAut_mul_conj_mul_inv _ _).symm)⟩
+        exact (Fischer.mul_conj_mul_inv _ _).symm)⟩
     have hc : ι (y * x⁻¹) ∈ M := by
       rw [map_mul, map_inv, hy]
       have h1 := hMn.conj_mem r⁻¹ (inv_mem hr) (ι x)
@@ -215,7 +219,7 @@ theorem oddCore_inf_centralizer_conj_eq_bot {ψ : A →* MulAut G}
     have h := congrArg Subtype.val (hcomm r hr ⟨z, (hZ z hz).1⟩)
     change (r : MulAut G) * MulAut.conj z = MulAut.conj z * (r : MulAut G) at h
     apply hinj
-    rw [← ReeTag.mulAut_mul_conj_mul_inv (r : MulAut G) z, h, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv (r : MulAut G) z, h, mul_inv_cancel_right]
   have hψ : ψ a = 1 := by
     refine hfaith a fun z hz => ?_
     have h := hrz z hz
@@ -239,11 +243,6 @@ end General
 section Sub
 
 variable {M : Type*} [Group M] {Γ : Subgroup M}
-
-theorem mem_centralizer_subtype_iff {x v : Γ} :
-    x ∈ Subgroup.centralizer {v} ↔ (x : M) ∈ Subgroup.centralizer {(v : M)} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact Subtype.ext_iff
 
 @[expose] def centralizerEquivInf (v : Γ) :
     Subgroup.centralizer {v} ≃* ↥(Γ ⊓ Subgroup.centralizer {(v : M)}) where
@@ -317,7 +316,7 @@ theorem intermediate_centralizer_data
   subst hv
   set Γ := F4.reeGamma K m
   set v₀ : Γ := ⟨w 1, hvmem⟩ with hv₀
-  have hinj := conj_injective_of_center_eq_bot (large_Ree_fixed_group_center_trivial m K hK)
+  have hinj := conj_injective_of_center_bot (large_Ree_fixed_group_center_trivial m K hK)
   obtain ⟨-, hNF, -⟩ := large_Ree_full_inner_field_automorphism_normal_form m hm K hK
   have hfix : ∀ β : K ≃+* K, F4.reeGammaFieldAutHom K m β v₀ = v₀ := fun β => Subtype.ext (by
     change Units.map (entrywiseHom β.toRingHom) (w 1) = w 1
@@ -377,7 +376,7 @@ theorem large_Ree_all_intermediate_involution_centralizers_odd_core_free
             (Ψ ⟨x, β⟩ : MulAut (F4.reeGamma K m)) =
               MulAut.conj (x : F4.reeGamma K m) * F4.reeGammaFieldAut K m β := by
   set Γ := F4.reeGamma K m
-  have hinj := conj_injective_of_center_eq_bot (large_Ree_fixed_group_center_trivial m K hK)
+  have hinj := conj_injective_of_center_bot (large_Ree_fixed_group_center_trivial m K hK)
   obtain ⟨-, -, ⟨Ψ, hΨ⟩, -⟩ := large_Ree_full_inner_field_automorphism_normal_form m hm K hK
   obtain ⟨-, -, -, -, hcardAut, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality

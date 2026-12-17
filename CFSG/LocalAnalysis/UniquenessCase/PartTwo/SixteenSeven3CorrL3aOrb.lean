@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.LargeExtraspecial.ConjCountTwoPow
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -158,7 +159,7 @@ theorem s16c167_invariant_eq_bot_or_card {W : Type} [CommGroup W] [Finite W]
         omega
       rw [← hidx, hidx9]
   have hdvd9 : 9 ∣ Nat.card X :=
-    CFSG.LargeExtraspecial.dvd_natCard_of_forall_dvd_ncard_orbit (H := ↥L) (n := 9) horbit
+    dvd_natCard_of_forall_dvd_ncard_orbit (H := ↥L) (n := 9) horbit
   have hXcard : Nat.card X = Nat.card U - 1 := by
     have h1 : (1 : W) ∈ (U : Set W) := U.one_mem
     have hset : Nat.card X = ((U : Set W) \ {1}).ncard := by

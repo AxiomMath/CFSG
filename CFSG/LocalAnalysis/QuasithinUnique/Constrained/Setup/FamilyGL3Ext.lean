@@ -133,13 +133,13 @@ theorem map_transpose_traceZero :
   ext Y
   constructor
   · rintro ⟨X, hX, rfl⟩
-    have hX' : X.trace = 0 := mem_traceZero_iff_trace.1 hX
-    refine mem_traceZero_iff_trace.2 ?_
+    have hX' : X.trace = 0 := mem_traceZero_iff.1 hX
+    refine mem_traceZero_iff.2 ?_
     change Xᵀ.trace = 0
     rwa [Matrix.trace_transpose]
   · intro hY
-    have hY' : Y.trace = 0 := mem_traceZero_iff_trace.1 hY
-    refine ⟨Yᵀ, mem_traceZero_iff_trace.2 ?_, Matrix.transpose_transpose Y⟩
+    have hY' : Y.trace = 0 := mem_traceZero_iff.1 hY
+    refine ⟨Yᵀ, mem_traceZero_iff.2 ?_, Matrix.transpose_transpose Y⟩
     rwa [Matrix.trace_transpose]
 
 @[expose] noncomputable def transQ : traceZero ≃ₗ[ZMod 2] traceZero :=

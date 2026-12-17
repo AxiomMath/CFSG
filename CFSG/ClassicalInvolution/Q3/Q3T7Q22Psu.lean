@@ -24,14 +24,11 @@ open scoped MatrixGroups commutatorElement
 
 variable {X : Type} [Group X] {Φ : Set (Subgroup X)}
 
-theorem admissible_psu4_three : StatedLieAdmissible .PSU 4 3 1 :=
-  ⟨Fact.out, Nat.one_pos, by norm_num, by simp⟩
-
 theorem PSULayer.injOn_fund3 (P : PSULayer 3 1 Φ)
     {R : Subgroup (modelUniv .PSU 4 3 1 Fact.out).K}
     (hR : R ∈ fundamentalSubgroups .PSU (modelUniv .PSU 4 3 1 Fact.out).D) :
     ∀ x ∈ R, P.ψ x = 1 → x = 1 := fun x hx hψ =>
-  fund_noncentral_modelUniv (p := 3) (e := 1) (t := .PSU) (n := 4) (by trivial)
+  S28.fund_noncentral_center (p := 3) (f := 1) (t := .PSU) (n := 4) (by trivial)
     admissible_psu4_three (by rintro ⟨h, -⟩; cases h) R hR x hx
     (P.ker_le (MonoidHom.mem_ker.mpr hψ))
 

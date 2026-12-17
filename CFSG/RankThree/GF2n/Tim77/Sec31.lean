@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim77.Sec3Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,33 +10,6 @@ namespace CFSG.RankThree.GF2n.Tim77
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.RootInvolutions Subgroup
 
 variable {G : Type} [Group G]
-
-private theorem sec31_mul_self_eq_one {T : Subgroup G} (hT : IsElemAbelian 2 T) {t : G}
-    (ht : t ∈ T) : t * t = 1 := by
-  rw [← pow_two]
-  exact hT.2 t ht
-
-private theorem sec31_isElemAbelian_subgroupOf {p : ℕ} {T H : Subgroup G}
-    (hT : IsElemAbelian p T) : IsElemAbelian p (T.subgroupOf H) := by
-  obtain ⟨hc, h2⟩ := hT
-  have hcomm : ∀ a b : ↥(T.subgroupOf H), a * b = b * a := by
-    intro a b
-    apply Subtype.ext
-    apply Subtype.ext
-    have h := hc.is_comm.comm ⟨a.1.1, Subgroup.mem_subgroupOf.mp a.2⟩
-      ⟨b.1.1, Subgroup.mem_subgroupOf.mp b.2⟩
-    exact congrArg (fun z : ↥T => (z : G)) h
-  refine ⟨⟨⟨hcomm⟩⟩, fun x hx => Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  exact h2 _ (Subgroup.mem_subgroupOf.mp hx)
-
-private theorem sec31_isPGroup_subgroupOf {S H : Subgroup G} (hS : IsPGroup 2 S) :
-    IsPGroup 2 ↥(S.subgroupOf H) := by
-  intro g
-  obtain ⟨n, hn⟩ := hS ⟨g.1.1, Subgroup.mem_subgroupOf.mp g.2⟩
-  refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
-  have h1 := congrArg (fun z : S => (z : G)) hn
-  simpa using h1
 
 private theorem sec31_isTI_subgroupOf [Finite G] {T H : Subgroup G} (hT : IsTI T) :
     IsTI (T.subgroupOf H) := by
@@ -56,7 +30,7 @@ private theorem sec31_isTI_subgroupOf [Finite G] {T H : Subgroup G} (hT : IsTI T
       rw [h0, Subgroup.mem_bot] at hm
       exact hz0 hm
     have hgN : (g : G) ∈ normalizer (T : Set G) :=
-      conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI hT hne0)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI hT hne0)
     have hginv : (g : G)⁻¹ ∈ normalizer (T : Set G) := inv_mem hgN
     have hle : T.subgroupOf H ≤ conjSubgroup g (T.subgroupOf H) := by
       intro w hw
@@ -109,8 +83,8 @@ private theorem sec31_comm_conj_inf [Finite G] {T H P : Subgroup G} {x s : G}
       exact hy_mem
     rw [h0] at hm
     exact hy_ne (Subgroup.mem_bot.mp hm)
-  have hxN : x ∈ normalizer (conjSubgroup s T : Set G) := conjSubgroup_eq_self_iff.mp hxN'
-  have hK_el : IsElemAbelian 2 (T.subgroupOf H) := sec31_isElemAbelian_subgroupOf hT
+  have hxN : x ∈ normalizer (conjSubgroup s T : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxN'
+  have hK_el : IsElemAbelian 2 (T.subgroupOf H) := LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf hT
   have hK_TI : IsTI (T.subgroupOf H) := sec31_isTI_subgroupOf hTI
   have hQ_iff : ∀ n : ↥H, n ∈ conjSubgroup (⟨s, hsH⟩ : ↥H) (T.subgroupOf H) ↔
       (n : G) ∈ conjSubgroup s T := by
@@ -119,7 +93,7 @@ private theorem sec31_comm_conj_inf [Finite G] {T H P : Subgroup G} {x s : G}
     exact Subgroup.mem_subgroupOf
   have hPW : IsPGroup 2 ↥(conjSubgroup (1 : ↥H) (T.subgroupOf H) ⊔
       conjSubgroup (⟨s, hsH⟩ : ↥H) (T.subgroupOf H)) := by
-    refine IsPGroup.to_le (sec31_isPGroup_subgroupOf (H := H) hP) (sup_le ?_ ?_)
+    refine IsPGroup.to_le (sec31_isPGroup_subgroupOf (J := H) hP) (sup_le ?_ ?_)
     · rw [conjSubgroup_one]
       intro u hu
       exact Subgroup.mem_subgroupOf.mpr
@@ -173,7 +147,7 @@ theorem tim77Sec31_holds : Tim77Sec31Statement := by
   have hBel : IsElemAbelian 2 B := by
     rw [hgB]
     exact isElemAbelian_conj h.hyp.elemAbelian gB
-  have hb2 : b * b = 1 := sec31_mul_self_eq_one hBel hb
+  have hb2 : b * b = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hBel hb
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
   have hbS : b ∈ S₀ := h.b_le_s0 hb
   have hbC : b ∈ centralizer (A : Set G) := h.b_le_centralizer hb
@@ -184,7 +158,7 @@ theorem tim77Sec31_holds : Tim77Sec31Statement := by
     exact Subgroup.mem_inf.mp hy
   have hxAbar : x ∈ Abar := (hAbar0 x hx).1
   have hxN : x ∈ normalizer (A : Set G) := (hAbar0 x hx).2
-  have hx2 : x * x = 1 := sec31_mul_self_eq_one hAbel hxAbar
+  have hx2 : x * x = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hAbel hxAbar
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   have hxbS : x * b ∈ S₀ := mul_mem hxS hbS
   obtain ⟨k, hk⟩ := h.isPGroup_s0 ⟨x * b, hxbS⟩
@@ -215,7 +189,7 @@ theorem tim77Sec31_holds : Tim77Sec31Statement := by
         have hm : x ∈ Abar ⊓ conjSubgroup a Abar := Subgroup.mem_inf.mpr ⟨hxAbar, hconj⟩
         rw [h0, Subgroup.mem_bot] at hm
         exact hx1 hm
-      exact conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI hAbTI hne)
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI hAbTI hne)
     apply h.a0_ne
     rw [Sec3Ctx.a0_eq h]
     exact inf_eq_left.mpr hAN
@@ -322,7 +296,7 @@ theorem tim77Sec31_holds : Tim77Sec31Statement := by
       exact mul_mem hxAbar hbxb
     have h4' : (x * b) ^ 4 = 1 := by
       rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add]
-      exact sec31_mul_self_eq_one hAbel hxbsq
+      exact ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hAbel hxbsq
     have hd : orderOf (x * b) ∣ 4 := orderOf_dvd_of_pow_eq_one h4'
     rw [hi] at hd
     have hle : 2 ^ (j + 3) ≤ 4 := Nat.le_of_dvd (by norm_num) hd

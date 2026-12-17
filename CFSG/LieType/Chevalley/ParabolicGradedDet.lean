@@ -54,7 +54,7 @@ theorem linearIndependent_gradedRootVec (τ : Tag) (J : Set (Fin τ.rank)) (d : 
   have hfun : (fun α : {α // α ∈ gradedRoots τ J d} => rootVec τ K α.1) =
       fun α => Finsupp.single (Sum.inr ⟨α.1, (mem_gradedRoots.1 α.2).1⟩) 1 := by
     funext α
-    exact rootVec_eq_single_of_isRoot _
+    exact Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot _
   rw [hfun]
   exact h
 

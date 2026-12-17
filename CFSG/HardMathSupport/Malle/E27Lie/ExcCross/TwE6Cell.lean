@@ -59,7 +59,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizer
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -72,18 +71,15 @@ public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartTwo.Census.Spin.Main
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate8153
 public import Certificates.Certificate8156
 public import Certificates.Certificate8157
 public import Certificates.Certificate8160
 public import Certificates.Certificate8171
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public noncomputable section
 
@@ -120,7 +116,7 @@ theorem exists_kill_set_twistedE6_two {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
   let Fr : L →+* L := iterateFrobenius L ℓ f
   have hFr : ∀ c, Fr c = c ^ (ℓ ^ f) := fun c => iterateFrobenius_def ℓ f c
   have hσ' : ∀ c, σ.toRingHom c = c ^ (ℓ ^ f) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hq1 : 1 < ℓ ^ f := Nat.one_lt_pow (by omega) hℓ.one_lt
   have hq3' : 3 ∣ ℓ ^ f + 1 := by omega
   have hℓ3 : ℓ ≠ 3 := by
@@ -232,7 +228,7 @@ theorem exists_kill_set_twistedE6_two {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
     · rw [h]; simp
     · rw [h, Nat.Prime.multiplicity_self]
   have hvJ : multiplicity 3 (Nat.card J) = 6 * v + 3 := by
-    rw [card_graphFixedRootGroup_E6 hℓ hf hK σ.toRingHom hσ']
+    rw [ClassicalInvolution.card_graphFixedRootGroup_E6 hℓ hf hK σ.toRingHom hσ']
     have h := padicValNat_three_ordTwistedE6_of_mod_two (q := ℓ ^ f) hq1 hq3
     simp only [Nat.padicValNat_def] at h
     rw [h, ← hv]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cNot3
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cFFGen
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -46,7 +48,7 @@ theorem false_of_statedSp_of_not_three {K : Type} [Field K] [Finite K] {n : ℕ}
   rcases Nat.lt_or_ge n 2 with hn2 | hn2
   ·
     have hK2 : Nat.card K = 2 := by rw [hK, show n = 1 by omega, pow_one]
-    exact false_of_card_eq_of_not_three hY hN hQ ψ hψ hYc f hf (card_statedSp_two_two hK2)
+    exact false_of_card_eq_of_not_three hY hN hQ ψ hψ hYc f hf (S153M.card_statedSp_two_of_two hK2)
       (by norm_num) (by norm_num)
   ·
     have hmod : IsPSp4 2 n
@@ -98,7 +100,7 @@ theorem false_of_G2_of_not_three
   · have : IsSimpleGroup ↥⁅quasithinG2 K, quasithinG2 K⁆ := hG2 K n hn2 hK
     refine false_of_simple_of_three_dvd hY hN hQ ψ hψ hY3 f hf ?_
     rw [CFSG.Quasithin.Vol2.KGNat.factG2DerivedOrder_holds K n hn2 hK]
-    exact ((three_dvd_two_pow_sq_sub_one n).mul_left _).mul_left _
+    exact ((three_dvd_sq_sub_one n).mul_left _).mul_left _
 
 end NotThree
 
@@ -141,12 +143,6 @@ theorem not_three_dvd_ordSuzuki_odd (a : ℕ) : ¬ 3 ∣ CFSG.Open.ordSuzuki (2 
       omega
   · omega
 
-theorem not_three_dvd_card_isSz {Y : Type} [Group Y] {k : ℕ}
-    (h : IsSz k Y) : ¬ 3 ∣ Nat.card Y := by
-  obtain ⟨⟨a, rfl⟩, -, hc⟩ := card_isSz h
-  rw [hc]
-  exact not_three_dvd_ordSuzuki_odd a
-
 theorem lt_card_isSz {Y : Type} [Group Y] {k : ℕ}
     (h : IsSz k Y) : 20160 < Nat.card Y := by
   obtain ⟨-, hk3, hc⟩ := card_isSz h
@@ -174,6 +170,6 @@ theorem sz_false_of_concl701FF {G : Type} [Group G] [Finite G]
     (hψ : Function.Surjective ψ) {k : ℕ} (hSz : IsSz k Y) (hFF : H13.Concl701FF T Kp Ip) :
     False :=
   not_three_false_of_concl701FF h325 h328 hG2 hfsu hTK hVN hY hN hQ ψ hψ
-    (not_three_dvd_card_isSz hSz) (lt_card_isSz hSz) hFF
+    (H13.A6.SzCase.not_three_dvd_of_isSz hSz) (lt_card_isSz hSz) hFF
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

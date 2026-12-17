@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.J4SPrimesCheckBase
 public import CFSG.Sporadic.Schreier.J4SGLBase
 public import CFSG.Sporadic.Schreier.J4SFrattiniBase
 public import CFSG.Sporadic.Schreier.J4SNative
@@ -11,6 +10,7 @@ public meta import CFSG.Sporadic.Schreier.J4SOrbitsBase
 public import CFSG.Sporadic.Schreier.J4SPrimes
 public meta import CFSG.Sporadic.Schreier.J4SPrimes
 public import CFSG.Sporadic.J4.Local
+import CFSG.Mathlib.Data.Array
 
 @[expose] public noncomputable section
 
@@ -20,7 +20,7 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.GLQ CFSG.Sporadic.SmallF2 CFSG.Sporadic.Smal
 open scoped Matrix
 
 theorem bounded_getD {C : Array ℕ} (hC : Bounded C) : ∀ j < 11, C[j]?.getD 0 < 2 ^ 11 :=
-  fun j hj => by rw [← getElem!_eq_getD']; exact hC.2 j hj
+  fun j hj => by rw [← KS.SporSch.J4B.get!_eq]; exact hC.2 j hj
 
 theorem bounded_comp11 {C D : Array ℕ} (hC : Bounded C) (hD : Bounded D) :
     Bounded (comp11 C D) := by

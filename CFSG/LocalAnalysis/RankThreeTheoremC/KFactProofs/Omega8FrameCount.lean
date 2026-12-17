@@ -55,9 +55,9 @@ theorem card_centralizer_invPerm (S : Set Y) (hS : ∀ x ∈ S, x⁻¹ ∈ S) (h
   obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order (σ := invPerm S hS)
     (by rw [hord]; exact Nat.prime_two)
   rw [hord] at hn
-  have hsupp : (invPerm S hS).support = Finset.univ := by
+  have hsupp : (invPerm S hS).supportFinset = Finset.univ := by
     ext x
-    simp [Equiv.Perm.mem_support, hmove]
+    simp [Equiv.Perm.mem_supportFinset_iff, hmove]
   have hsum := Equiv.Perm.sum_cycleType (invPerm S hS)
   rw [hn, hsupp, Finset.card_univ, hS6, Multiset.sum_replicate] at hsum
   have hn2 : n = 2 := by simp at hsum; omega

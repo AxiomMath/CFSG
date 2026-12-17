@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3YSLift
 public import CFSG.ClassicalInvolution.Q3.Q3YSInputs
 public import CFSG.ClassicalInvolution.Q3.Q3WAAllA1
 public import CFSG.ClassicalInvolution.Q3.Q3ZTop
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -14,27 +16,17 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInv
   CFSG.Assembly.LowTwoRank
 open scoped MatrixGroups commutatorElement
 
-theorem m11_nonabelian : ∃ a b : ↥CFSG.Blueprint.NativeSporadic.M11, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsSimpleGroup ↥CFSG.Blueprint.NativeSporadic.M11 := isSimpleGroup_m11_kernel
-  let _ : CommGroup ↥CFSG.Blueprint.NativeSporadic.M11 :=
-    { (inferInstance : Group ↥CFSG.Blueprint.NativeSporadic.M11) with mul_comm := hcon }
-  have := IsSimpleGroup.prime_card (α := ↥CFSG.Blueprint.NativeSporadic.M11)
-  rw [card_m11_kernel] at this
-  exact absurd this (by norm_num)
-
 theorem m11_fourGroup : ∃ F : Subgroup ↥CFSG.Blueprint.NativeSporadic.M11, IsElemAbelian 2 F ∧
     Nat.card F = 4 ∧ F ⊓ Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M11 = ⊥ := by
   have hs : IsSimpleGroup ↥CFSG.Blueprint.NativeSporadic.M11 := isSimpleGroup_m11_kernel
   have hfin : Finite ↥CFSG.Blueprint.NativeSporadic.M11 :=
-    Nat.finite_of_card_ne_zero (by rw [card_m11_kernel]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num)
   have heven : Even (Nat.card ↥CFSG.Blueprint.NativeSporadic.M11) := by
-    rw [card_m11_kernel]
+    rw [CFSG.Sporadic.Mathieu.card_M11]
     decide
   obtain ⟨E, hE, hEcard⟩ := Q3Y.exists_fourGroup_of_two_le_twoRank
-    (CFSG.Walter.two_le_twoRank _ m11_nonabelian heven)
-  exact ⟨E, hE, hEcard, by rw [Q3W.center_m11_eq_bot]; exact inf_bot_eq E⟩
+    (CFSG.Walter.two_le_twoRank _ OddStandard.Solomon75.s2_m11_nonab heven)
+  exact ⟨E, hE, hEcard, by rw [ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot]; exact inf_bot_eq E⟩
 
 section FourGroup
 
@@ -60,10 +52,10 @@ theorem zTwo_of_valid (c : CompData) (hv : c.Valid) (hc : c ≠ CompData.sl23) :
   rcases hv with ⟨t, n, hfund, hadm, rfl⟩ | rfl | rfl
   · have hq := ModelFacts.isQuasisimple_modelUniv t n 3 1 Nat.prime_three hfund hadm
     have : Group.IsPerfect (CompData.model t n).G := ⟨hq.1⟩
-    exact fun f hf => mem_center_of_commutators_central hf
+    exact fun f hf => CFSG.mem_center_of_forall_commutator_mem_center hf
   · exact absurd rfl hc
   · intro f hf
-    have hcen : Subgroup.center CompData.m11.G = ⊥ := Q3W.center_m11_eq_bot
+    have hcen : Subgroup.center CompData.m11.G = ⊥ := ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
     rw [Subgroup.mem_center_iff]
     intro g
     have h1 := hf g
@@ -77,9 +69,9 @@ theorem typeC3Shape_of_inputs (h3 : Q3W.OddThreeFreeInput)
   have hO3 : Q3W.LocalOddThreeFree3 (conjClass3 K) z := h3 G K z hR
   obtain ⟨hex, hP1⟩ := hS
   have hK : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hzY : z ∈ locLayer (conjClass3 K) z := le_centralizingLayer hKz hz.mem
-  obtain ⟨ι, hι, ⟨D⟩⟩ := hR.ih {z} (Q3W.not_subset_center_of_ne_one hnab hz.ne_one)
+  obtain ⟨ι, hι, ⟨D⟩⟩ := hR.ih {z} (not_subset_center_of_ne_one hnab hz.ne_one)
   obtain ⟨zb, hzb⟩ : ∃ zb : locQuot (conjClass3 K) z, zb = QuotientGroup.mk'
       (classicalInvolutionOddCore ↥(locLayer (conjClass3 K) z)) ⟨z, hzY⟩ := ⟨_, rfl⟩
   have hzb1 : zb ≠ 1 := by
@@ -114,7 +106,7 @@ theorem typeC3Shape_of_inputs (h3 : Q3W.OddThreeFreeInput)
         exact (hzbc (D.hom i₀ y)).symm
     rw [hr1, map_one] at hr
     exact hzb1 hr.symm
-  have hRtop : R = ⊤ := Q3Y.eq_top_of_mem_fund_sl23 hk₀ hRf
+  have hRtop : R = ⊤ := Q3W.eq_top_of_mem_fund_sl23 hk₀ hRf
   have hrange : locImg (conjClass3 K) z K = (D.hom i₀).range := by
     rw [hRK, hRtop, Subgroup.map_top]
   have hBD : BDLoc D i₀ zb :=

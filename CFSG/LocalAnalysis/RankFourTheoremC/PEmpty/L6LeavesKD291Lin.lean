@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291Core
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291Cyc
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291LinUniFam
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292LinUniDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -55,16 +56,6 @@ theorem linear_compat {Y : Type} [Group Y] (L : Subgroup Y) [L.Normal] {x : Y}
   rw [h5]
   simp only [Units.val_mul, CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe,
     coe_slConjugation]
-
-theorem scalar_mul_conj (d : Kˣ) (B M : GL (Fin n) K) :
-    (GeneralLinearGroup.scalar (Fin n) d * B) * M * (GeneralLinearGroup.scalar (Fin n) d * B)⁻¹ =
-      B * M * B⁻¹ := by
-  have h := l212in_scalar_comm (B * M * B⁻¹) d
-  calc (GeneralLinearGroup.scalar (Fin n) d * B) * M *
-        (GeneralLinearGroup.scalar (Fin n) d * B)⁻¹
-      = GeneralLinearGroup.scalar (Fin n) d * (B * M * B⁻¹) *
-          (GeneralLinearGroup.scalar (Fin n) d)⁻¹ := by group
-    _ = B * M * B⁻¹ := by rw [← h, mul_inv_cancel_right]
 
 variable [Finite K]
 
@@ -128,7 +119,7 @@ theorem linear_model (hGA : CFSG.Open.GriessAllModelsStatement) {p : ℕ} [hpp :
     d ^ n * c, hpK, ?_, ?_, ?_⟩
   · rw [(Commute.symm (l212in_scalar_comm B d)).mul_pow, ← hc, ← map_pow, ← map_mul]
   · rw [hd, hfac]
-  · exact linear_compat L e B _ (scalar_mul_conj d B) hB
+  · exact linear_compat L e B _ (StandardType.KD2Pieces1615.ltrcu2d_scalar_conj_cancel d B) hB
 
 end Linear
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionGeneric
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,10 +13,6 @@ open Subgroup CFSG.ComponentClassification.OuterAutomorphisms CFSG.EvenSmallLie
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem le_centralizer_singleton_of_mem_centralizer {L : Subgroup G} {t : G}
-    (htC : t ∈ centralizer (L : Set G)) : L ≤ centralizer ({t} : Set G) :=
-  fun l hl => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC l hl)
 
 section Commutators
 
@@ -26,7 +24,7 @@ theorem commutator_mem_of_isCyclic_outer {L : Subgroup G} {t : G}
     ∀ y ∈ centralizer ({t} : Set G), ∀ z ∈ centralizer ({t} : Set G),
       y * z * y⁻¹ * z⁻¹ ∈ L := by
   set A := centralizer ({t} : Set G) with hAdef
-  have hLA : L ≤ A := le_centralizer_singleton_of_mem_centralizer htC
+  have hLA : L ≤ A := le_centralizer_of_mem_centralizer htC
   set N : Subgroup A := L.subgroupOf A with hNdef
   have hNn : N.Normal := (normal_subgroupOf_iff_le_normalizer hLA).2 hCN
   set φ : A →* Outer L :=
@@ -106,15 +104,6 @@ theorem commutator_mem_of_sylow_le_centralizer_of_isCyclic_outer [Finite G] {L :
       ∀ y ∈ (S : Subgroup G), ∀ z ∈ (S : Subgroup G), y * z * y⁻¹ * z⁻¹ ∈ L :=
   fun _ hSt y hy z hz => commutator_mem_of_isCyclic_outer htC ht hCN hK hOut y (hSt hy) z (hSt hz)
 
-theorem isCyclic_of_card_le_two {X : Type*} [Group X] [Finite X] (h : Nat.card X ≤ 2) :
-    IsCyclic X := by
-  have h1 : 0 < Nat.card X := Nat.card_pos
-  rcases (show Nat.card X = 1 ∨ Nat.card X = 2 by omega) with h1 | h2
-  · have : Subsingleton X := (Nat.card_eq_one_iff_unique.1 h1).1
-    exact isCyclic_of_subsingleton
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isCyclic_of_prime_card h2
-
 variable [Finite G]
 
 theorem commutator_mem_of_card_outer_le_two {L : Subgroup G} {t : G}
@@ -124,7 +113,7 @@ theorem commutator_mem_of_card_outer_le_two {L : Subgroup G} {t : G}
     (hOut : Nat.card (Outer L) ≤ 2) :
     ∀ y ∈ centralizer ({t} : Set G), ∀ z ∈ centralizer ({t} : Set G),
       y * z * y⁻¹ * z⁻¹ ∈ L :=
-  commutator_mem_of_isCyclic_outer htC ht hCN hK (isCyclic_of_card_le_two hOut)
+  commutator_mem_of_isCyclic_outer htC ht hCN hK (isCyclic_of_natCard_le_two hOut)
 
 theorem commutator_mem_of_sylow_le_centralizer_of_card_outer_le_two {L : Subgroup G} {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2)
@@ -168,7 +157,7 @@ theorem exists_conj_eq_mul_twoCentral_of_card_outer_le_two {L : Subgroup G}
   have hCN := centralizer_le_normalizer_of_standard hset.standard htC ht
   exact LinearPilot.exists_conj_eq_mul_of_commutator_eq_top
     (commutator_eq_top_of_standardSetting hset) ht
-    (le_centralizer_singleton_of_mem_centralizer htC) hCN
+    (le_centralizer_of_mem_centralizer htC) hCN
     hKt hnot hAutU (commutator_mem_of_sylow_le_centralizer_of_card_outer_le_two htC ht hCN hKt hOut)
 
 end OneSided
@@ -176,11 +165,11 @@ end OneSided
 section TwoSided
 
 private def conjugateEquiv (L : Subgroup G) (x : G) : L ≃* CFSG.conjugate L x where
-  toFun l := ⟨x⁻¹ * l * x, mem_conjugate_iff_conj_mem.2 (by
+  toFun l := ⟨x⁻¹ * l * x, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (by
     have e : x * (x⁻¹ * (l : G) * x) * x⁻¹ = l := by group
     rw [e]
     exact l.2)⟩
-  invFun y := ⟨x * y * x⁻¹, mem_conjugate_iff_conj_mem.1 y.2⟩
+  invFun y := ⟨x * y * x⁻¹, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 y.2⟩
   left_inv l := Subtype.ext (by simp only; group)
   right_inv y := Subtype.ext (by simp only; group)
   map_mul' a b := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
@@ -214,14 +203,14 @@ theorem exists_normalizer_of_two_dvd_index {L : Subgroup G} {t : G}
     exact (hmemS _).2 (mem_inf.1 ((hx2.inf_normalizer_sylow P).le hxP)).2
   have htS : t ∈ S :=
     hNS t htM (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_mk, ht, pow_one]))
-      (F4Pilot.mem_normalizer_of_le_centralizer_singleton hSM)
+      (mem_normalizer_of_le_centralizer_singleton hSM)
   obtain ⟨Sst, hSS⟩ := (P.isPGroup.map M.subtype).exists_le_sylow
   have hlt : S.subgroupOf Sst < ⊤ := by
     refine lt_top_iff_ne_top.2 fun h => ?_
     exact Sst.not_dvd_index (h2.trans (index_dvd_of_le ((subgroupOf_eq_top.1 h).trans hSM)))
   have : Group.IsNilpotent Sst := Sst.isPGroup.isNilpotent
   obtain ⟨y, hyN, hyS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   rw [← subgroupOf_normalizer_eq hSS, mem_subgroupOf] at hyN
   rw [mem_subgroupOf] at hyS
   refine ⟨S, y, hSM, hUS, htS, hyN, fun hxt => hyS ?_⟩
@@ -283,7 +272,7 @@ theorem exists_conj_eq_mul_twoSided_of_two_dvd_index {L : Subgroup G} {t : G}
     LinearPilot.mul_mem_of_commute_sylow ht hLt hCN hKt hnot hAutU U hxtC hxtU
   rw [inv_inv] at hz'L
   have hzLx : t * t' ∈ CFSG.conjugate L x := by
-    rw [mem_conjugate_iff_conj_mem]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : x * (t * t') * x⁻¹ = (t * (x * t * x⁻¹))⁻¹ := by
       rw [ht'def, mul_inv_rev, mul_inv_rev, mul_inv_rev, inv_inv, htinv]
       group
@@ -291,7 +280,7 @@ theorem exists_conj_eq_mul_twoSided_of_two_dvd_index {L : Subgroup G} {t : G}
     exact inv_mem hz'L
   have ht'C : ∀ l ∈ CFSG.conjugate L x, l * t' = t' * l := by
     intro l hl
-    have hl' := mem_conjugate_iff_conj_mem.1 hl
+    have hl' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hl
     have h' : x * l * x⁻¹ * t = t * (x * l * x⁻¹) := mem_centralizer_singleton_iff.1 (hLt hl')
     calc l * t' = x⁻¹ * (x * l * x⁻¹ * t) * x := by rw [ht'def]; group
       _ = x⁻¹ * (t * (x * l * x⁻¹)) * x := by rw [h']
@@ -313,7 +302,7 @@ theorem exists_conj_eq_mul_twoSided_of_two_dvd_index {L : Subgroup G} {t : G}
     have hvx : ((conjugateEquiv L x).toMonoidHom v : G) = x⁻¹ * v * x := rfl
     rw [hvx]
     have hvS : x⁻¹ * (v : G) * x ∈ S := hxS _ (hUS v hv)
-    have hvL : x⁻¹ * (v : G) * x ∈ CFSG.conjugate L x := mem_conjugate_iff_conj_mem.2 (by
+    have hvL : x⁻¹ * (v : G) * x ∈ CFSG.conjugate L x := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (by
       have e : x * (x⁻¹ * (v : G) * x) * x⁻¹ = v := by group
       rw [e]
       exact v.2)
@@ -408,7 +397,7 @@ theorem exists_conj_eq_mul_twoCentral_twoSided {L : Subgroup G} (hset : Standard
   have hCN := centralizer_le_normalizer_of_standard hset.standard htC ht
   exact exists_conj_eq_mul_twoSided_of_commutator_eq_top
     (commutator_eq_top_of_standardSetting hset) ht
-    (le_centralizer_singleton_of_mem_centralizer htC) hCN
+    (le_centralizer_of_mem_centralizer htC) hCN
     hKt hnot hAutU (commutator_mem_of_sylow_le_centralizer_of_card_outer_le_two htC ht hCN hKt hOut)
 
 theorem exists_conj_eq_mul_twoCentral_twoSided_of_isCyclic_outer {L : Subgroup G}
@@ -427,7 +416,7 @@ theorem exists_conj_eq_mul_twoCentral_twoSided_of_isCyclic_outer {L : Subgroup G
     (show t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) from hKt ▸ mem_zpowers t).1
   have hCN := centralizer_le_normalizer_of_standard hset.standard htC ht
   exact exists_conj_eq_mul_twoSided_of_commutator_eq_top
-    (commutator_eq_top_of_standardSetting hset) ht (le_centralizer_singleton_of_mem_centralizer htC)
+    (commutator_eq_top_of_standardSetting hset) ht (le_centralizer_of_mem_centralizer htC)
     hCN hKt hnot hAutU
     (commutator_mem_of_sylow_le_centralizer_of_isCyclic_outer htC ht hCN hKt hOut)
 

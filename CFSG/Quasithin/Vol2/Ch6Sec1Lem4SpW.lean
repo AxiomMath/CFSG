@@ -14,7 +14,7 @@ open CFSG.QuasithinUnique CFSG.Blueprint.NativeSporadic
 theorem noFiveOver_of_mulEquiv614 {W W' : Type} [Group W] [Group W'] (e : W ≃* W')
     (h : FiveNorm.NoFiveOver W') : FiveNorm.NoFiveOver W := by
   intro S H hS hSH hcard
-  refine h (S.map e.toMonoidHom) (H.map e.toMonoidHom) (FiveNorm.isSylowTwoOf_map_mulEquiv e hS)
+  refine h (S.map e.toMonoidHom) (H.map e.toMonoidHom) (F431.U42.isSylowTwoOf_top_map' e hS)
     (Subgroup.map_mono hSH) ?_
   rw [Subgroup.card_map_of_injective e.injective, Subgroup.card_map_of_injective e.injective]
   exact hcard

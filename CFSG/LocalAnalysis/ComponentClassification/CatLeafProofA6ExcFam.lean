@@ -26,7 +26,7 @@ theorem oddLieA6CentreFor_of_explicit
     OddLieA6CentreFor t := by
   intro J _ n p f hp hp2 hadm hm α hα
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ
-    (hmodel J p f (GH74.chevalleyExceptionalModel_of_lieModel ht hm))
+    (hmodel J p f (HarrisLit.T1.F3FG.lieModel_exceptional ht hm))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   exact a6CentreForm_of_mulEquiv (fixedSubgroupCongrEquiv e α)
@@ -62,7 +62,7 @@ theorem oddLieA6CentreFor_G2
   intro J _ n p f hp hp2 hadm hm α hα
   have hf : 1 ≤ f := hadm.2.1
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2 : UntwistedChevalleyModel J
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2 : UntwistedChevalleyModel J
       .G2 (p ^ f))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα

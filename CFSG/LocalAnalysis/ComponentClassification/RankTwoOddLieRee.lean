@@ -126,7 +126,7 @@ theorem Hyp46.false_of_smallRee [Finite H] (h : Hyp46 B T X) (hB : Open.IsQuasis
   have hCX : ∀ (t : H) (ht : t ∈ T), t ≠ 1 →
       (centralizer ({b ⟨t, ht⟩} : Set B)).map B.subtype ≤ normalizer (X : Set H) := by
     rintro t ht ht1 _ ⟨y, hy, rfl⟩
-    refine h.inf_centralizer_le_of_mem ht ht1 (Subgroup.mem_inf.mpr ⟨mem_sup_right y.2, ?_⟩)
+    refine h.inf_centralizer_le_of_mem ht ht1 (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right y.2, ?_⟩)
     rw [mem_centralizer_singleton_iff]
     have h1 := hφ ⟨t, ht⟩ y
     rw [hb, MulAut.conj_apply, ← mem_centralizer_singleton_iff.mp hy, mul_inv_cancel_right] at h1

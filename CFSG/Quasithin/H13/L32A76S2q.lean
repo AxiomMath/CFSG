@@ -16,11 +16,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {T L V H Y : Subgroup G} {γ γ' : F8.Geom T L H}
   {g : ↥((L ⊔ T) ⊔ H)}
 
-omit [Finite G] in
-private theorem conjAct_val (A : Subgroup G) {q : G} (hq : q ∈ Subgroup.normalizer (A : Set G))
-    (a : ↥A) : ((conjAct A ⟨q, hq⟩ a : ↥A) : G) = q * a * q⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe A (Subgroup.inclusion le_rfl ⟨q, hq⟩) a
-
 namespace Ctx
 
 variable (C : Ctx G T L V H Y)
@@ -35,7 +30,7 @@ theorem autOn_eq_top (s : F8Setup T V L H γ γ' g)
   have := C.fact
   have hMod := stmtL32NModule_of_inputs C.h1332 C.h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of C.h1332) hMod C.h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 C.h1332) hMod C.h1222
   have S14 := Hyp147.set14 C.S.hyp C.h1222 C.h1332 C.h1334 hV2
   obtain ⟨z, a, c, hz, hz1, ha, haV, hc, hcV⟩ := S14.exists_basis
   obtain ⟨e₁, e₂, b, D⟩ := C.good_of_setup s (by omega) (by omega)
@@ -74,7 +69,7 @@ theorem autOn_eq_top (s : F8Setup T V L H γ γ' g)
           _ = x * q := by rw [h]; group
       · calc q * (x : G) * q⁻¹ = (q * x * q⁻¹ * (x : G)⁻¹) * x := by group
           _ = z * x := by rw [h]
-          _ = x * z := F7.isElemAbelian_comm hA (D.V₁_le hz) x.2
+          _ = x * z := StandardType.a8nr_comm_of_mem hA (D.V₁_le hz) x.2
   have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   obtain ⟨l, hl, hl3, hlz, hla, -⟩ := exists_x_cube S14 hz hz1 ha haV hc hcV
   have hl' : l ∈ l1 T L V := hl1eq ▸ hl
@@ -107,7 +102,7 @@ theorem autOn_eq_top (s : F8Setup T V L H γ γ' g)
       exact Subgroup.one_mem _
     · have h1 := congrArg Subtype.val h
       rw [conjAct_val, Subgroup.coe_mul, hvz] at h1
-      rw [h1, F7.isElemAbelian_comm hA a.2 (D.V₁_le hz), mul_inv_cancel_right]
+      rw [h1, StandardType.a8nr_comm_of_mem hA a.2 (D.V₁_le hz), mul_inv_cancel_right]
       exact hz
   have hlt : F8.Dγ V (fsuV1 T V) H (g : G) < F8.Uγ V H (g : G) := by
     refine lt_of_le_of_ne (centralizerMod_le_left _ _ _) fun he => ?_
@@ -135,7 +130,7 @@ theorem autOn_eq_top (s : F8Setup T V L H γ γ' g)
   have hyg' : (y : G) * (g : G) ∈ H := by simpa using hyg
   have eA : Quasithin.conjSub (y : G) (F8.A₁ (fsuV1 T V) (g : G)) = fsuV1 T V := by
     rw [F8.A₁, ← Quasithin.conjSub_mul,
-      F7.conjSub_eq_of_mem_normalizer (C.h98.H_normalizes_V₁ hyg')]
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (C.h98.H_normalizes_V₁ hyg')]
   have hzkV : (y : G) * z * (y : G)⁻¹ ∉ fsuV1 T V := by
     intro hm
     rw [← eA, Quasithin.mem_conjSub] at hm
@@ -173,7 +168,7 @@ end Ctx
 theorem input1476S2GL_of
     (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) : Input1476S2GL := by
   intro G _ _ T L V H S Y hY2 hYH hHY hexp hYM hHYL hHL hmin h25 γ γ' g s hmγ hmH _ _ _
-  have h98 := S.hypF98 (stmt13_3_2_two_of h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222
+  have h98 := S.hypF98 (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222
   exact Ctx.autOn_eq_top ⟨S, h98, h1222, h1332, h1334, hY2, hYH, hHY, hexp, hYM, hHYL, hHL,
     hmin, h25⟩ s hmγ hmH
 

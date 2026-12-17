@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Small
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B7a
 public import CFSG.RankThree.GF2n.Smith81.Sec220Conj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,25 +16,12 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 
 section B2Generic
 
-theorem b2_charP_two {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  obtain ⟨m, hm, hKm⟩ := FiniteField.card K (ringChar K)
-  have hdvd : ringChar K ∣ 2 ^ n := by
-    rw [← hK, Nat.card_eq_fintype_card, hKm]
-    exact dvd_pow_self _ (by have := m.pos; omega)
-  have hp2 : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hm Nat.prime_two).mp (hm.dvd_of_dvd_pow hdvd)
-  have : CharP K (ringChar K) := ringChar.charP K
-  rw [hp2] at this
-  exact this
-
 theorem b2_sl_facts {X : Type} [Group X] {q n : ℕ} (hX : IsSLModel 2 q X) (hq : q = 2 ^ n)
     (h4 : 4 ≤ q) :
     Nat.card X = q * (q ^ 2 - 1) ∧ IsSimpleGroup X ∧
       ∀ x : X, (∀ y : X, Commute x y) → x = 1 := by
   obtain ⟨K, hKf, hfin, hcard, ⟨e⟩⟩ := hX
-  have hchar : CharP K 2 := b2_charP_two (hcard.trans hq)
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hcard.trans hq)
   have h4K : 4 ≤ Nat.card K := hcard ▸ h4
   have hquasi := statedSL_quasisimple_of_card 2 K le_rfl h4K
   have hsimp : IsSimpleGroup (StatedSL 2 K) := isSimpleGroup_statedSL_two hquasi
@@ -390,7 +378,7 @@ theorem b2_Fc_le (hCt : CtStructureStatement) (hSplit : RtSplitStatement)
   have hXR' : E1Xpre M Q B t ≤ Rt M (LB M Q B) t := by rw [← hNR]; exact le_sup_right
   have hRM : Rt M (LB M Q B) t ≤ M := hH.ctx.Rt_le_M t
   have hXM : E1Xpre M Q B t ≤ M := hXR'.trans hRM
-  have hNM : Nt M (LB M Q B) t ≤ M := (orthE1_Nt_le_Rt M (LB M Q B) t).trans hRM
+  have hNM : Nt M (LB M Q B) t ≤ M := (SubCfg.Nt_le_Rt M (LB M Q B) t).trans hRM
   have hFcM : Fc ≤ M := hFcX.trans hXM
   have hFbM : Fb ≤ M := hFbX.trans hXM
   have hRH0 : Rt M (LB M Q B) t ≤ H0 M Z := hH.ctx.Rt_le_H0 t
@@ -405,7 +393,7 @@ theorem b2_Fc_le (hCt : CtStructureStatement) (hSplit : RtSplitStatement)
     exact hLgM hg.1
   have hgQ : g ∈ Subgroup.normalizer (Q : Set G) := hQn hgM
   have hgZ : g ∈ Subgroup.normalizer (Z : Set G) := hZn hgM
-  have hgQ' : conjSubgroup g⁻¹ Q = Q := conjSubgroup_eq_self_iff.mpr (hQn (M.inv_mem hgM))
+  have hgQ' : conjSubgroup g⁻¹ Q = Q := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hQn (M.inv_mem hgM))
   let T : Subgroup G := ⨅ (c : G) (_ : c ∈ Fc), CommQ hQn c
   have hT : ∀ y, y ∈ T ↔ ∀ c ∈ Fc, y ∈ M ∧ ⁅y, c⁆ ∈ Q := by
     intro y
@@ -490,11 +478,6 @@ theorem b2_comm_symm {a b : G} {Q : Subgroup G} (h : ⁅a, b⁆ ∈ Q) : ⁅b, a
   have h' := Q.inv_mem h
   rwa [commutatorElement_inv] at h'
 
-theorem b2_isSL_iso {X Y : Type} [Group X] [Group Y] {q : ℕ} (e : X ≃* Y)
-    (h : IsSLModel 2 q X) : IsSLModel 2 q Y := by
-  obtain ⟨K, hK, hfin, hcard, ⟨e'⟩⟩ := h
-  exact ⟨K, hK, hfin, hcard, ⟨e.symm.trans e'⟩⟩
-
 omit [Finite G] in
 theorem b2_twoFactors_swap {X Q F₁ F₂ : Subgroup G} {q : ℕ} (hT : TwoFactors Q X F₁ F₂ q) :
     TwoFactors Q X F₂ F₁ q := by
@@ -512,7 +495,7 @@ theorem b2_twoFactors_conj {X Q F₁ F₂ : Subgroup G} {q : ℕ} (hT : TwoFacto
   refine ⟨?_, ?_, Subgroup.map_mono hF1, Subgroup.map_mono hF2, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← hgQ]; exact Subgroup.map_mono hQ1
   · rw [← hgQ]; exact Subgroup.map_mono hQ2
-  · rw [← conjSubgroup_sup', hsup]
+  · rw [← Tim77.conjSubgroup_sup_t77, hsup]
   · rw [← conjSubgroup_inf, hint, hgQ]
   · intro a ha b hb
     rw [← hgQ, mem_conjSubgroup]
@@ -598,7 +581,7 @@ theorem b2_of (hCt : CtStructureStatement) (hSplit : RtSplitStatement) (_hTI : N
   have hRM : Rt M (LB M Q B) t ≤ M := hH.ctx.Rt_le_M t
   have hXR' : E1Xpre M Q B t ≤ Rt M (LB M Q B) t := by rw [← hNR]; exact le_sup_right
   have hXM : E1Xpre M Q B t ≤ M := hXR'.trans hRM
-  have hNRle : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M (LB M Q B) t
+  have hNRle : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M (LB M Q B) t
   have hNM : Nt M (LB M Q B) t ≤ M := hNRle.trans hRM
   have hTF0 := hTF
   obtain ⟨hQFb, hQFc, hFbX, hFcX, hsupF, hintF, hcommF, hSb, hSc⟩ := hTF
@@ -614,7 +597,7 @@ theorem b2_of (hCt : CtStructureStatement) (hSplit : RtSplitStatement) (_hTI : N
     have hLgM : Lgen M (LB M Q B) ≤ M := by unfold Lgen; exact iSup₂_le hconjM
     exact hLgM hg.1
   have hgQn : g ∈ Subgroup.normalizer (Q : Set G) := hQn hgM
-  have hgQ : conjSubgroup g Q = Q := conjSubgroup_eq_self_iff.mpr hgQn
+  have hgQ : conjSubgroup g Q = Q := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgQn
   have hconj_inv : ∀ u ∈ Q, g⁻¹ * u * g ∈ Q := fun u hu => by
     have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hgQn) u).mp hu
     rwa [inv_inv] at h
@@ -633,9 +616,9 @@ theorem b2_of (hCt : CtStructureStatement) (hSplit : RtSplitStatement) (_hTI : N
   have hcFc : Nat.card Fc = Nat.card Q * (Nat.card Z * (Nat.card Z ^ 2 - 1)) :=
     b2_sl_card hQFc hSc hn2 hq4
   have hFbFc : Nat.card Fb = Nat.card Fc := by rw [hcFb, hcFc]
-  have hcFcC : Nat.card Fc = Nat.card C := (card_conjSubgroup g Fc).symm
+  have hcFcC : Nat.card Fc = Nat.card C := (Stroth80.natCard_conjSubgroup g Fc).symm
   have hcFcA : Nat.card Fc = Nat.card A := by
-    rw [← hFbFc]; exact (card_conjSubgroup g Fb).symm
+    rw [← hFbFc]; exact (Stroth80.natCard_conjSubgroup g Fb).symm
   have hZA : ∀ a ∈ A, (∀ a' ∈ A, ⁅a, a'⁆ ∈ Q) → a ∈ Q :=
     b2_conj_center hgQn (fun x hx hy => b2_sl_center_elem hSb hn2 hq4 hx hy)
   have hZC : ∀ c ∈ C, (∀ c' ∈ C, ⁅c, c'⁆ ∈ Q) → c ∈ Q :=
@@ -670,7 +653,7 @@ theorem b2_of (hCt : CtStructureStatement) (hSplit : RtSplitStatement) (_hTI : N
     have hle : Nt M (LB M Q B) t ≤ conjSubgroup g (Nt M (LB M Q B) t) := fun n hn => by
       by_contra hn'
       exact hcon ⟨n, hn, hn'⟩
-    exact hg.2.2.2 (Subgroup.eq_of_le_of_card_ge hle (le_of_eq (card_conjSubgroup g _))).symm
+    exact hg.2.2.2 (Subgroup.eq_of_le_of_card_ge hle (le_of_eq (Stroth80.natCard_conjSubgroup g _))).symm
   have hR'N : n₀ ∈ conjSubgroup g (Rt M (LB M Q B) t) := by
     rw [mem_conjSubgroup]
     have h1 : g⁻¹ * n₀ * g ∈ LB M Q B := by
@@ -681,7 +664,7 @@ theorem b2_of (hCt : CtStructureStatement) (hSplit : RtSplitStatement) (_hTI : N
     Subgroup.map_mono hNRle
   have hX'R : X' ≤ conjSubgroup g (Rt M (LB M Q B) t) := Subgroup.map_mono hXR'
   have hsupR : conjSubgroup g (Nt M (LB M Q B) t) ⊔ X' = conjSubgroup g (Rt M (LB M Q B) t) := by
-    rw [← conjSubgroup_sup', hNR]
+    rw [← Tim77.conjSubgroup_sup_t77, hNR]
   have hn₀R' : n₀ ∈ conjSubgroup g (Nt M (LB M Q B) t) ⊔ X' := by
     rw [hsupR]; exact hR'N
   obtain ⟨y, hy, z, hz, hyz⟩ := b2_sup_decomp _ _ _ hN'R hX'R

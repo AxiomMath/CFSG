@@ -268,3 +268,68 @@ theorem symplectic_higher_triangular_structure :
     fun _ => mem_borelSubgroup_iff_reindex, fun _ => mem_unipotent_iff_reindex⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem exists_unipotent_mul_torus {r : ℕ} {K : Type} [Field K]
+    {g : StatedSp r K} (hg : g ∈ SymplecticFlag.borelSubgroup r K) :
+    ∃ u ∈ SymplecticFlag.unipotent r K, ∃ h ∈ SymplecticTorusWeyl.torus r K, g = u * h := by
+  let t : Fin r → Kˣ := SymplecticFlag.diagHom r K ⟨g, hg⟩
+  let h : StatedSp r K := SymplecticTorusWeyl.torusHom t
+  have hhT : h ∈ SymplecticTorusWeyl.torus r K := SymplecticTorusWeyl.torusHom_mem_torus t
+  have hhB : h ∈ SymplecticFlag.borelSubgroup r K := SymplecticFlag.torus_le_borelSubgroup hhT
+  have hdiag : SymplecticFlag.diagHom r K ⟨h, hhB⟩ = t := by
+    funext i
+    apply Units.ext
+    simp [h, t, SymplecticFlag.diagHom, SymplecticFlag.diagEntry,
+      SymplecticTorusWeyl.coe_torusHom]
+  have huB : g * h⁻¹ ∈ SymplecticFlag.borelSubgroup r K :=
+    (SymplecticFlag.borelSubgroup r K).mul_mem hg ((SymplecticFlag.borelSubgroup r K).inv_mem hhB)
+  refine ⟨g * h⁻¹, ?_, h, hhT, by group⟩
+  have hker : (⟨g * h⁻¹, huB⟩ : SymplecticFlag.borelSubgroup r K) ∈
+      (SymplecticFlag.diagHom r K).ker := by
+    rw [MonoidHom.mem_ker]
+    have hsub : (⟨g * h⁻¹, huB⟩ : SymplecticFlag.borelSubgroup r K) =
+        (⟨g, hg⟩ : SymplecticFlag.borelSubgroup r K) *
+          (⟨h, hhB⟩ : SymplecticFlag.borelSubgroup r K)⁻¹ := Subtype.ext rfl
+    rw [hsub, map_mul, map_inv, hdiag, mul_inv_cancel]
+  rw [SymplecticFlag.ker_diagHom] at hker
+  exact hker
+
+end CFSG.LocalAnalysis.RankThreeUC.S15
+
+namespace CFSG.Quasithin.H13.A5.SpBorel
+open CFSG.Open
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom (s : Fin 2 → Kˣ) :
+    diagHom 2 K ⟨SymplecticTorusWeyl.torusHom s, torus_le_borelSubgroup ⟨s, rfl⟩⟩ = s := by
+  funext i
+  apply Units.ext
+  simp [diagHom, diagEntry, SymplecticTorusWeyl.coe_torusHom]
+
+end CFSG.Quasithin.H13.A5.SpBorel
+
+namespace CFSG.RankThree.GF2n.Tim81.Sec8ParabolicSymplectic
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+open scoped MatrixGroups
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem _root_.CFSG.Quasithin.H13.NQTerm.single_inl_zero_mem_flag_one :
+    (Pi.single (Sum.inl (0 : Fin 2)) (1 : K) : Fin 2 ⊕ Fin 2 → K) ∈ flag 2 K 1 := by
+  rw [mem_flag_of_le (by norm_num)]
+  simpa using SymplecticFlag.single_mem_isoFlag (K := K) (r := 2) (0 : Fin 2)
+
+end CFSG.RankThree.GF2n.Tim81.Sec8ParabolicSymplectic

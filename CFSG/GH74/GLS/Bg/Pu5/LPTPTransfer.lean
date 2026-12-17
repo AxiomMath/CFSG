@@ -21,7 +21,7 @@ theorem l292tp_of : L292TP := by
   have hle : bar b Λ ≤ bar b (rigidProduct b) := bar_lam_le_rigidProduct hxY hK hJ hΛ
   set Y := centralizer ({b} : Set G) with hY
   set Ya := centralizer ({a} : Set G) with hYa
-  have hRY : rigidProduct b ≤ Y := rigidProduct_le_centralizer b
+  have hRY : rigidProduct b ≤ Y := rigidProduct_le_cent b
   have hRsub := rigidProduct_isSubnormal b
   obtain ⟨hyR, -, -, hyc⟩ := hyZ
   have hcomm_b : ∀ l ∈ Λ, ⁅l, y⁆ ∈ pPrimeCoreOf 2 Y := by
@@ -38,7 +38,7 @@ theorem l292tp_of : L292TP := by
       simp only [commutatorElement_def]
       exact Y.mul_mem (Y.mul_mem (Y.mul_mem r.2 hyb) (Y.inv_mem r.2)) (Y.inv_mem hyb)
     have h1 : barMk ↥Y ⟨⁅(r : G), y⁆, hrcY⟩ = 1 :=
-      barMk_eq_one_of_mem_pPrimeCoreOf hRY hRsub hrc hrcY
+      C3.Layer1.PumpCalc.barMk_eq_one_of_mem_pPrimeCoreOf hRY hRsub hrc hrcY
     have h2 : barMk ↥Y ⟨⁅l, y⁆, hcY⟩ = 1 := by
       have e1 : (⟨⁅l, y⁆, hcY⟩ : ↥Y) = ⁅(⟨l, hlY⟩ : ↥Y), ⟨y, hyb⟩⁆ := rfl
       have e2 : (⟨⁅(r : G), y⁆, hrcY⟩ : ↥Y) = ⁅r, (⟨y, hyb⟩ : ↥Y)⁆ := rfl
@@ -51,14 +51,14 @@ theorem l292tp_of : L292TP := by
     have hkK : (k : G) ∈ K := Subgroup.mem_subgroupOf.mp hk
     obtain ⟨l, hl, o, ho, hlo⟩ := hlam.cover k hkK
     have hlK : l ∈ K := (Subgroup.mem_inf.mp (hlam.le hl)).1
-    have hlYa : l ∈ Ya := (rr_pcomp hK).1 hlK
-    have hoK : o ∈ K := pPrimeCoreOf_le K ho
-    have hoYa : o ∈ Ya := (rr_pcomp hK).1 hoK
+    have hlYa : l ∈ Ya := (IVK.Lifted.rigid_isPCompIn hK).1 hlK
+    have hoK : o ∈ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho
+    have hoYa : o ∈ Ya := (IVK.Lifted.rigid_isPCompIn hK).1 hoK
     have hKsub : (K.subgroupOf Ya).IsSubnormal := by
-      obtain ⟨_, _, hsub, _⟩ := (rr_pcomp hK).2
+      obtain ⟨_, _, hsub, _⟩ := (IVK.Lifted.rigid_isPCompIn hK).2
       exact hsub
     have ho1 : barMk ↥Ya ⟨o, hoYa⟩ = 1 :=
-      barMk_eq_one_of_mem_pPrimeCoreOf (rr_pcomp hK).1 hKsub ho hoYa
+      C3.Layer1.PumpCalc.barMk_eq_one_of_mem_pPrimeCoreOf (IVK.Lifted.rigid_isPCompIn hK).1 hKsub ho hoYa
     have hkl : barMk ↥Ya k = barMk ↥Ya ⟨l, hlYa⟩ := by
       have : k = ⟨l, hlYa⟩ * ⟨o, hoYa⟩ := Subtype.ext hlo
       rw [this, map_mul, ho1, mul_one]
@@ -68,10 +68,10 @@ theorem l292tp_of : L292TP := by
     refine ⟨⟨⁅l, y⁆, hcY⟩, Subgroup.mem_subgroupOf.mpr (hcomm_b l hl), ?_⟩
     rw [hkl, ← map_commutatorElement]
     rfl
-  have hQ : CFSG.IsComponent (bar a K) := isComponent_bar (rr_pcomp hK)
+  have hQ : CFSG.IsComponent (bar a K) := isComponent_bar (IVK.Lifted.rigid_isPCompIn hK)
   have hM : Odd (Nat.card ↥(bar a (pPrimeCoreOf 2 Y))) := odd_card_bar_pPrimeCoreOf a Y
   have hcent := commute_of_odd_commutators_component hQ hM hcomm_a
-  refine mem_centralizerSection_of_map_eq (rr_pcomp hK).1 (isPCompIn_two_iff.mp (rr_pcomp hK)).2 hya ?_
+  refine mem_centralizerSection_of_map_eq (IVK.Lifted.rigid_isPCompIn hK).1 (isPCompIn_two_iff.mp (IVK.Lifted.rigid_isPCompIn hK)).2 hya ?_
   intro m hm
   have h1 := hcent (barMk ↥Ya m) ⟨m, hm, rfl⟩
   rw [map_mul, map_mul, map_inv, ← h1, mul_inv_cancel_right]

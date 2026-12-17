@@ -36,6 +36,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzLtGrp
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzSz
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WKl2
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXX
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -115,7 +116,7 @@ theorem suzukiModel_centerQuotient_of_quasisimple_isKGroup {K : Type} [Group K] 
       hqN hKN hZodd h3N
   have e : (K ⧸ O) ≃* (K ⧸ Subgroup.center K) :=
     QuotientGroup.quotientMulEquivOfEq hOeq
-  exact ⟨f, CFSG.CGT.Timmesfeld75.suzukiModel_of_mulEquiv e hf⟩
+  exact ⟨f, SectionRank.QTK.suzuki_mulEquiv e hf⟩
 
 theorem exists_borel_lift_of_suzuki_quotient {K : Type} [Group K] [Finite K]
     (_hq : CFSG.Open.IsQuasisimple K) (hZ2 : IsPGroup 2 (Subgroup.center K)) {f : ℕ}

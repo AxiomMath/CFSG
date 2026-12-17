@@ -29,76 +29,10 @@ private theorem lr2o42_mem_allTags {t : LargeEvenLieTag} (ht : t ≠ .twF4) :
     t ∈ lr2o42_allTags := by
   cases t <;> simp_all [lr2o42_allTags]
 
-open CFSG.EvenSmallLie.CatalogOrders in
-private theorem lr2o42_markTag_mem_searchTags {lab : LargeEvenLabel} (h4 : lab.tag ≠ .twF4)
-    (h4d : lab.tag ≠ .twF4der) : markTag lab ∈ searchTags := by
-  by_contra h
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals first
-    | exact absurd rfl h4
-    | exact absurd rfl h4d
-    | (exfalso; exact h (by
-        simp only [markTag]
-        first | (split_ifs <;> simp [searchTags]) | simp [searchTags]))
-
-open CFSG.EvenSmallLie.CatalogOrders in
-private theorem lr2o42_lieMin_markTag_le_markRank {lab : LargeEvenLabel}
-    (hl : LargeEvenInLambda2 lab) : lieMin (markTag lab) ≤ markRank lab := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [LargeEvenInLambda2] at hl <;> simp only [markTag, markRank]
-  all_goals first | (split_ifs <;> simp only [lieMin] <;> omega) | (simp only [lieMin]; omega)
-
-private theorem lr2o42_markRank_zero_or_classical (lab : LargeEvenLabel) :
-    markRank lab = 0 ∨ markTag lab = .PSL ∨ markTag lab = .PSU ∨ markTag lab = .PSp ∨
-      markTag lab = .POmegaOdd ∨ markTag lab = .POmegaPlus ∨ markTag lab = .POmegaMinus := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [markTag, markRank]
-  all_goals first | (split_ifs <;> simp) | simp
-
-open CFSG.EvenSmallLie.CatalogOrders in
-private theorem lr2o42_markRank_le_lieExp_add_one {lab : LargeEvenLabel}
-    (hl : LargeEvenInLambda2 lab) :
-    markRank lab ≤ lieExp (markTag lab) (markRank lab) + 1 :=
-  le_lieExp_add_one (lr2o42_lieMin_markTag_le_markRank hl) (lr2o42_markRank_zero_or_classical lab)
-
-private theorem lr2o42_one_le_markDeg {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab) :
-    1 ≤ markDeg lab := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [LargeEvenInLambda2] at hl <;> simp only [markDeg]
-  all_goals first | (split_ifs <;> omega) | omega
-
-open CFSG.EvenSmallLie.CatalogOrders in
-private theorem lr2o42_lieAdm_markTag {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab) :
-    lieAdm (markTag lab) (markChar lab) (markDeg lab) = true := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [LargeEvenInLambda2] at hl <;>
-    simp only [lieAdm, markTag, markChar, markDeg]
-  case twB2 =>
-    obtain ⟨-, -, hodd, h3⟩ := hl
-    rw [Nat.odd_iff] at hodd
-    simp [hodd, h3]
-  all_goals (split_ifs <;> rfl)
-
-open CFSG.EvenSmallLie.CatalogOrders in
-private theorem lr2o42_labOrd_eq_lieOrd_of_markTag_mem {lab : LargeEvenLabel}
-    (ht : markTag lab ∈ searchTags) :
-    labOrd lab = lieOrd (markTag lab) (markRank lab) (markChar lab ^ markDeg lab) := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [labOrd, markTag, markRank, markChar, markDeg]
-  all_goals first |
-    (exact absurd ht (by simp only [markTag, searchTags]; decide))
-
-private theorem lr2o42_rank_le_markRank {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
+public theorem lr2o42_rank_le_markRank {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
     lab.rank ≤ markRank lab := by
   obtain ⟨t, r, n⟩ := lab
   cases t <;> simp only [LargeEvenInLambda2] at hlab <;> simp only [markRank]
-  all_goals first | (split_ifs <;> omega) | omega
-
-private theorem lr2o42_n_le_markDeg {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
-    lab.n ≤ markDeg lab := by
-  obtain ⟨t, r, n⟩ := lab
-  cases t <;> simp only [LargeEvenInLambda2] at hlab <;> simp only [markDeg]
   all_goals first | (split_ifs <;> omega) | omega
 
 private def lr2o42_lam2 (lab : LargeEvenLabel) : Bool :=
@@ -199,15 +133,15 @@ private theorem lr2o42_markRank_markDeg_bounds {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (htw : lab.tag ≠ .twF4) (htwd : lab.tag ≠ .twF4der)
     (hchar : markChar lab = 2) (hd : labOrd lab ∣ 4154781481226426191177580544000000) :
     markRank lab ≤ 12 ∧ markDeg lab ≤ 41 := by
-  have htmem : markTag lab ∈ searchTags := lr2o42_markTag_mem_searchTags htw htwd
-  have hmin : lieMin (markTag lab) ≤ markRank lab := lr2o42_lieMin_markTag_le_markRank hlab
+  have htmem : markTag lab ∈ searchTags := lr2os_markTag_mem_searchTags htw htwd
+  have hmin : lieMin (markTag lab) ≤ markRank lab := gkL_lieMin_markTag_le_markRank hlab
   have hle : markRank lab ≤ lieExp (markTag lab) (markRank lab) + 1 :=
-    lr2o42_markRank_le_lieExp_add_one hlab
+    gkL_markRank_le_lieExp_add_one hlab
   have hadm : lieAdm (markTag lab) 2 (markDeg lab) = true := by
-    rw [← hchar]; exact lr2o42_lieAdm_markTag hlab
-  have hf : 1 ≤ markDeg lab := lr2o42_one_le_markDeg hlab
+    rw [← hchar]; exact gkL_lieAdm_markTag hlab
+  have hf : 1 ≤ markDeg lab := gkL_one_le_markDeg hlab
   have hlabOrd : labOrd lab = lieOrd (markTag lab) (markRank lab) (markChar lab ^ markDeg lab) :=
-    lr2o42_labOrd_eq_lieOrd_of_markTag_mem htmem
+    gkL_labOrd_eq_lieOrd_of_markTag_mem htmem
   have hd' : lieOrd (markTag lab) (markRank lab) (2 ^ markDeg lab) ∣
       4154781481226426191177580544000000 := by
     rw [← hchar, ← hlabOrd]; exact hd
@@ -219,7 +153,7 @@ private theorem lr2o42_markRank_markDeg_bounds {lab : LargeEvenLabel}
       htmem (by norm_num) (by decide) hf hmin hle hadm hd'
   have hq : decide (2 ^ markDeg lab ≤ 2 ^ 41) = true := lr2o42_C_q hC
   have hn : markRank lab ≤ 12 := by
-    rcases lr2o42_markRank_zero_or_classical lab with h0 | h | h | h | h | h | h
+    rcases gkL_markRank_zero_or_classical lab with h0 | h | h | h | h | h | h
     · omega
     all_goals exact of_decide_eq_true (lr2o42_C_n hC (by rw [h]; rfl))
   exact ⟨hn, (Nat.pow_le_pow_iff_right (by norm_num : 1 < (2 : ℕ))).mp (of_decide_eq_true hq)⟩
@@ -258,7 +192,7 @@ theorem mem_rows42_of_dvd {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
       cases t <;> first | rfl | (exfalso; exact hsmall (by simp))
     have hb := lr2o42_markRank_markDeg_bounds hlab htw h4d hchar hd
     have hrm : r ≤ markRank (⟨t, r, n⟩ : LargeEvenLabel) := lr2o42_rank_le_markRank hlab
-    have hnm : n ≤ markDeg (⟨t, r, n⟩ : LargeEvenLabel) := lr2o42_n_le_markDeg hlab
+    have hnm : n ≤ markDeg (⟨t, r, n⟩ : LargeEvenLabel) := ggRk1SplitMember_n_le_markDeg hlab
     have hr : r < 14 := by omega
     have hn : n < 42 := by omega
     have hlam : lr2o42_lam2 (⟨t, r, n⟩ : LargeEvenLabel) = true :=
@@ -318,17 +252,17 @@ theorem lr2o_labSearch_sound {N : ℕ} (hN : N ≠ 0)
     (hlab : LargeEvenInLambda2 lab) (hc : markChar lab = 2)
     (hnt : lab.tag ≠ .twF4 ∧ lab.tag ≠ .twF4der) (hd : labOrd lab ∣ N) :
     C (markTag lab) (markRank lab) (2 ^ markDeg lab) (labOrd lab) = true := by
-  have htmem : markTag lab ∈ CFSG.EvenSmallLie.CatalogOrders.searchTags := lr2o42_markTag_mem_searchTags hnt.1 hnt.2
+  have htmem : markTag lab ∈ CFSG.EvenSmallLie.CatalogOrders.searchTags := lr2os_markTag_mem_searchTags hnt.1 hnt.2
   have hlabOrd : labOrd lab = lieOrd (markTag lab) (markRank lab) (2 ^ markDeg lab) := by
-    rw [lr2o42_labOrd_eq_lieOrd_of_markTag_mem htmem, hc]
+    rw [gkL_labOrd_eq_lieOrd_of_markTag_mem htmem, hc]
   have hadm : lieAdm (markTag lab) 2 (markDeg lab) = true := by
-    rw [← hc]; exact lr2o42_lieAdm_markTag hlab
+    rw [← hc]; exact gkL_lieAdm_markTag hlab
   have hd' : lieOrd (markTag lab) (markRank lab) (2 ^ markDeg lab) ∣ N := by
     rw [← hlabOrd]; exact hd
   have h := lr2o_lieSearch_sound_mem (ps := [2]) (N := N) (C := C) hN hS htmem
     (p := 2) (f := markDeg lab) Nat.prime_two (List.mem_singleton_self 2)
-    (lr2o42_one_le_markDeg hlab) (lr2o42_lieMin_markTag_le_markRank hlab)
-    (lr2o42_markRank_le_lieExp_add_one hlab) hadm hd'
+    (gkL_one_le_markDeg hlab) (gkL_lieMin_markTag_le_markRank hlab)
+    (gkL_markRank_le_lieExp_add_one hlab) hadm hd'
   simpa [hlabOrd] using h
 
 end CFSG.StandardType.SporadicShape

@@ -408,7 +408,7 @@ theorem exists_conj_connected_centralizer_eq_torus_centralizer
   obtain ⟨g, hg, hc⟩ := connected_centralizer_conj_le_torus halg hEG hE hcard hnt
   refine ⟨g, hg, ?_⟩
   rw [← closedIdentityComponent_map_conj, map_adjoint_centralizer_conj E hg]
-  have hle : torusGroup .E6 k ≤ adjointGroup .E6 k := torusGroup_le_adjointGroup
+  have hle : torusGroup .E6 k ≤ adjointGroup .E6 k := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
   have hinf : (adjointGroup .E6 k ⊓ centralizer
       (E.map (MulAut.conj g).toMonoidHom : Set (ModGL .E6 k))) ⊓ torusGroup .E6 k =
         torusGroup .E6 k ⊓ centralizer
@@ -594,7 +594,7 @@ theorem weylImage_hyperplane_eq_of_toral_complement
       (E.subgroupOf (monomialSubgroup .E6 k)).map (CFSG.LieType.Chevalley.weylQuotientHom .E6 k) := by
   let M := monomialSubgroup .E6 k
   let W := CFSG.LieType.Chevalley.weylQuotientHom .E6 k
-  have heE : e ∈ E := by rw [hE]; exact mem_sup_right (mem_zpowers e)
+  have heE : e ∈ E := by rw [hE]; exact Subgroup.mem_sup_right (mem_zpowers e)
   have heM : e ∈ M := hEM heE
   have hHM : H ≤ M := by
     apply le_trans (show H ≤ E from by rw [hE]; exact le_sup_left) hEM
@@ -765,7 +765,7 @@ theorem exists_hyperplane_toral_plane_and_weyl_generator
     (hW : (E.subgroupOf (monomialSubgroup .E6 k)).map (weylQuotientHom .E6 k) = zpowers w)
     {ζ : kˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^ 3 = 1) :
     ∃ x : ModGL .E6 k, ∃ hxH : x ∈ H, x ^ 3 = 1 ∧
-      weylQuotientHom .E6 k ⟨x,hEM (by rw [hsplit]; exact mem_sup_left hxH)⟩ = w ∧
+      weylQuotientHom .E6 k ⟨x,hEM (by rw [hsplit]; exact Subgroup.mem_sup_left hxH)⟩ = w ∧
       ∃ V : Submodule (ZMod 3) (Fin Tag.E6.rank → ZMod 3),
         Module.finrank (ZMod 3) V = 2 ∧
         (∀ v ∈ V, adAct .E6 3 w v = v) ∧

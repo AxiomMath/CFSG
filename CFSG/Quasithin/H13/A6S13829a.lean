@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13828a
 public import CFSG.Quasithin.H13.A6S13828c
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,14 +94,14 @@ theorem exists_basis_of_pair {a b : Fin 4 → ZMod 2} (ha : a ≠ 0) (hb : b ≠
   have key3 : ∀ s₀ s₁ s₂ : ZMod 2,
       s₀ • a + s₁ • b + s₂ • c ∈ [0, a, b, a + b, c, a + c, b + c, a + b + c] := by
     intro s₀ s₁ s₂
-    rcases zmodTwo_cases s₀ with rfl | rfl <;> rcases zmodTwo_cases s₁ with rfl | rfl <;>
-      rcases zmodTwo_cases s₂ with rfl | rfl <;> simp
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₀ with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₁ with rfl | rfl <;>
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₂ with rfl | rfl <;> simp
   have key2 : ∀ s₀ s₁ : ZMod 2, s₀ • a + s₁ • b ∈ [0, a, b, a + b] := by
     intro s₀ s₁
-    rcases zmodTwo_cases s₀ with rfl | rfl <;> rcases zmodTwo_cases s₁ with rfl | rfl <;> simp
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₀ with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₁ with rfl | rfl <;> simp
   refine ⟨c, d, fun x hx => ?_⟩
   have h3 : x 3 = 0 := by
-    rcases zmodTwo_cases (x 3) with h | h
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (x 3) with h | h
     · exact h
     exfalso
     rw [h, one_smul] at hx
@@ -108,7 +109,7 @@ theorem exists_basis_of_pair {a b : Fin 4 → ZMod 2} (ha : a ≠ 0) (hb : b ≠
     exact hd (hd' ▸ key3 _ _ _)
   rw [h3, zero_smul, add_zero] at hx
   have h2 : x 2 = 0 := by
-    rcases zmodTwo_cases (x 2) with h | h
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (x 2) with h | h
     · exact h
     exfalso
     rw [h, one_smul] at hx
@@ -183,7 +184,7 @@ theorem wedge2_irred (X : AddSubgroup (Fin 6 → ZMod 2))
   intro y _
   rw [← Finset.univ_sum_single y]
   refine X.sum_mem fun p _ => ?_
-  rcases zmodTwo_cases (y p) with h | h
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (y p) with h | h
   · rw [h, Pi.single_zero]
     exact X.zero_mem
   · rw [h]
@@ -214,11 +215,11 @@ theorem exists_basis_of_triple {a b c : Fin 4 → ZMod 2}
   have key3 : ∀ s₀ s₁ s₂ : ZMod 2,
       s₀ • a + s₁ • b + s₂ • c ∈ [0, a, b, a + b, c, a + c, b + c, a + b + c] := by
     intro s₀ s₁ s₂
-    rcases zmodTwo_cases s₀ with rfl | rfl <;> rcases zmodTwo_cases s₁ with rfl | rfl <;>
-      rcases zmodTwo_cases s₂ with rfl | rfl <;> simp
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₀ with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₁ with rfl | rfl <;>
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₂ with rfl | rfl <;> simp
   refine ⟨d, fun x hx => ?_⟩
   have h3 : x 3 = 0 := by
-    rcases zmodTwo_cases (x 3) with h' | h'
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (x 3) with h' | h'
     · exact h'
     exfalso
     rw [h', one_smul] at hx
@@ -250,7 +251,7 @@ theorem additive_eq_zero (f : (Fin 4 → ZMod 2) → M) (hadd : ∀ a b, f (a + 
     simpa using this
   have hs : ∀ (s : ZMod 2) i, f (s • Pi.single i 1) = 0 := by
     intro s i
-    rcases zmodTwo_cases s with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl
     · rw [zero_smul, h0]
     · rw [one_smul, hb]
   intro a

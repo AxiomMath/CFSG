@@ -12,11 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem pCoreOf_subgroupOf_self (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-
-omit [Finite G] in
 theorem isAltType_three_of_card_three {L : Subgroup G} (hL : IsShort2 L)
     (h3 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3) : IsAltType L 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -33,7 +28,7 @@ theorem isAltType_three_of_card_three {L : Subgroup G} (hL : IsShort2 L)
     simp only [MonoidHom.mem_ker, φ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
   exact C1GN.isAltType_three_of_isAltQuotient (C := pCoreOf 2 L) hL
-    ⟨φ, hφs, by rw [pCoreOf_subgroupOf_self]; exact hker⟩
+    ⟨φ, hφs, by rw [subgroupOf_pCoreOf_eq]; exact hker⟩
 
 theorem commutator_eq_bot_of_card_three {H B₁ B₂ : Subgroup G} (hH : CharTwo H)
     (hB₁ : IsBlock2 H B₁) (h₁ : Nat.card (↥B₁ ⧸ CFSG.pCore 2 ↥B₁) = 3)

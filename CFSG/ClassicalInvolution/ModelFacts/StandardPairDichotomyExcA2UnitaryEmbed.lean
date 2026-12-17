@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryBasic
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2F4Data
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationShortAdjoint
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public section
 
@@ -18,14 +19,6 @@ open scoped MatrixGroups
 section SL2Values
 
 variable {τ : Tag} {F : Type} [Field F]
-
-theorem tv01_eq_uSL (c : F) : (tv 0 1 c : SL(2, F)) = uSL c := by
-  rw [tv01_eq_sl2Upper]
-  rfl
-
-theorem tv10_eq_vSL (c : F) : (tv 1 0 c : SL(2, F)) = vSL c := by
-  rw [tv10_eq_sl2Lower]
-  rfl
 
 theorem uvu_sq (a b : F) (h : a * b = -1) :
     (uSL a * vSL b * uSL a) * (uSL a * vSL b * uSL a) = HSL (-1 : Fˣ) := by
@@ -80,7 +73,7 @@ theorem sl2Hom_neg_one (hF : ringChar F ≠ 2) {β : Fin τ.rank → ℤ} (hβ :
     (hu : ∀ c, f (uSL c) = pinnedX τ F β (a * c))
     (hv : ∀ c, f (vSL c) = pinnedX τ F (-β) (b * c)) :
     f (HSL (-1 : Fˣ)) = rootSL2 τ F β (HSL (-1 : Fˣ)) := by
-  have hbr := congrArg f (uSL_one_mul_vSL_neg_one_mul_uSL_one (F := F))
+  have hbr := congrArg f (RankThree.PartOne.KA5L.braid_one (K := F))
   rw [map_mul, map_mul, map_mul, map_mul, hu, hv] at hbr
   obtain ⟨s, ε, hs, hε, hsab, hsig⟩ := pinned_braid hF hβ (a := a * 1) (b := b * -1)
     (by simpa using ha) hbr
@@ -165,30 +158,30 @@ theorem blk_zero_mem (hθ : IsRoot τ θ) (A : SL2 F) :
   sl2Hom_mem (f := E.ι.comp (blk F 0)) (a := E.m₀) (b := E.m₁)
     (fun c => by
       change E.ι (blk F 0 (uSL c)) = _
-      rw [← tv01_eq_uSL, blk_zero_tv01, E.h01])
+      rw [← LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, blk_zero_tv01, E.h01])
     (fun c => by
       change E.ι (blk F 0 (vSL c)) = _
-      rw [← tv10_eq_vSL, blk_zero_tv10, E.h10]) hθ A
+      rw [← LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, blk_zero_tv10, E.h10]) hθ A
 
 theorem blk_zero_neg_one (hF : ringChar F ≠ 2) (hθ : IsRoot τ θ) :
     E.ι (blk F 0 (HSL (-1 : Fˣ))) = rootSL2 τ F θ (HSL (-1 : Fˣ)) :=
   sl2Hom_neg_one hF hθ (f := E.ι.comp (blk F 0)) (a := E.m₀) (b := E.m₁) E.m₀_ne_zero
     (fun c => by
       change E.ι (blk F 0 (uSL c)) = _
-      rw [← tv01_eq_uSL, blk_zero_tv01, E.h01])
+      rw [← LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, blk_zero_tv01, E.h01])
     (fun c => by
       change E.ι (blk F 0 (vSL c)) = _
-      rw [← tv10_eq_vSL, blk_zero_tv10, E.h10])
+      rw [← LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, blk_zero_tv10, E.h10])
 
 theorem blk_one_neg_one (hF : ringChar F ≠ 2) (hδ : IsRoot τ δ) :
     E.ι (blk F 1 (HSL (-1 : Fˣ))) = rootSL2 τ F δ (HSL (-1 : Fˣ)) :=
   sl2Hom_neg_one hF hδ (f := E.ι.comp (blk F 1)) (a := E.m₂) (b := E.m₃) E.m₂_ne_zero
     (fun c => by
       change E.ι (blk F 1 (uSL c)) = _
-      rw [← tv01_eq_uSL, blk_one_tv01, E.h12])
+      rw [← LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, blk_one_tv01, E.h12])
     (fun c => by
       change E.ι (blk F 1 (vSL c)) = _
-      rw [← tv10_eq_vSL, blk_one_tv10, E.h21])
+      rw [← LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, blk_one_tv10, E.h21])
 
 end A2Embedding
 

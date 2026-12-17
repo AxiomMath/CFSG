@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.Bridge
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23eRes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,19 +21,13 @@ open scoped MatrixGroups
 
 section Sl2Three
 
-private theorem q3_mul : ∀ a b : SL(2, ZMod 3), a ^ 4 = 1 → b ^ 4 = 1 → (a * b) ^ 4 = 1 := by
-  decide +kernel
-
-private theorem q3_conj : ∀ g a : SL(2, ZMod 3), a ^ 4 = 1 → (g * a * g⁻¹) ^ 4 = 1 := by
-  decide +kernel
-
 private theorem q3_comm : ∀ a b : SL(2, ZMod 3), ((a * b)⁻¹ * (b * a)) ^ 4 = 1 := by
   decide +kernel
 
 private def q3 : Subgroup SL(2, ZMod 3) where
   carrier := {g | g ^ 4 = 1}
   one_mem' := one_pow 4
-  mul_mem' := fun {a b} ha hb => q3_mul a b ha hb
+  mul_mem' := fun {a b} ha hb => kl_q8_mul a b ha hb
   inv_mem' := fun {a} ha => by
     have h : a ^ 4 = 1 := ha
     show a⁻¹ ^ 4 = 1
@@ -90,51 +90,6 @@ theorem eq_or_eq_of_two_components {X : Type} [Group X] [Finite X]
 
 section Comps
 
-theorem exists_mul_of_mem_sup_of_commute' {Y : Type*} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul y₁ y₂ _ _ h₁ h₂ =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := h₁
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := h₂
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    have := h a₂ ha₂ b₁ hb₁
-    calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-      _ = a₁ * (a₂ * b₁) * b₂ := by rw [← this]
-      _ = a₁ * a₂ * (b₁ * b₂) := by group
-  | inv y _ h₁ =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := h₁
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a⁻¹ (A.inv_mem ha) b hb
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        have h2 : a⁻¹ * b = b * a⁻¹ := this
-        calc b⁻¹ * a⁻¹ = b⁻¹ * (a⁻¹ * b) * b⁻¹ := by group
-          _ = b⁻¹ * (b * a⁻¹) * b⁻¹ := by rw [h2]
-          _ = a⁻¹ * b⁻¹ := by group
-
-theorem le_normalizer_of_commute {Y : Type*} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ normalizer (A : Set Y) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : b * x * b⁻¹ = x := by rw [← h x hx b hb]; group
-    rw [this]; exact hx
-  · intro hx
-    have hc : (b * x * b⁻¹) * b⁻¹ = b⁻¹ * (b * x * b⁻¹) := h _ hx b⁻¹ (B.inv_mem hb)
-    have : x = b * x * b⁻¹ := by
-      calc x = b⁻¹ * (b * x * b⁻¹) * b := by group
-        _ = ((b * x * b⁻¹) * b⁻¹) * b := by rw [hc]
-        _ = b * x * b⁻¹ := by group
-    rw [this]; exact hx
-
 theorem le_of_perfect_of_solvable {Y : Type*} [Group Y] {A B J : Subgroup Y}
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hB : Group.IsSolvable ↥B)
     (hJ : Group.IsPerfect ↥J) (hle : J ≤ A ⊔ B) : J ≤ A := by
@@ -142,13 +97,13 @@ theorem le_of_perfect_of_solvable {Y : Type*} [Group Y] {A B J : Subgroup Y}
   have hBM : B ≤ A ⊔ B := le_sup_right
   have hN : (A.subgroupOf (A ⊔ B)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hAM]
-    exact sup_le Subgroup.le_normalizer (le_normalizer_of_commute hcomm)
+    exact sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hcomm)
   let f : ↥B →* ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B) :=
     (QuotientGroup.mk' (A.subgroupOf (A ⊔ B))).comp (Subgroup.inclusion hBM)
   have hf : Function.Surjective f := by
     intro q
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_of_mem_sup_of_commute' hcomm x.2
+    obtain ⟨a, ha, b, hb, hx⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm x.2
     refine ⟨⟨b, hb⟩, ?_⟩
     show QuotientGroup.mk (Subgroup.inclusion hBM ⟨b, hb⟩) = QuotientGroup.mk x
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -197,10 +152,10 @@ theorem components_of_g2Shape {z : G} {S : Subgroup G} {r₁ r₂ : ℕ}
     Subgroup.IsSubnormal.step L (LBar z) hL (Subgroup.Normal.isSubnormal (LBar_normal z)) hN
   have hN₁ : (L₁.subgroupOf (LBar z)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hL₁le, ← hsup]
-    exact sup_le Subgroup.le_normalizer (le_normalizer_of_commute hcomm)
+    exact sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hcomm)
   have hN₂ : (L₂.subgroupOf (LBar z)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hL₂le, ← hsup]
-    exact sup_le (le_normalizer_of_commute (fun b hb a ha => (hcomm a ha b hb).symm)) Subgroup.le_normalizer
+    exact sup_le (le_normalizer_of_elementwise_commute (fun b hb a ha => (hcomm a ha b hb).symm)) Subgroup.le_normalizer
   have hc₁ : IsComponent L₁ := ⟨hq₁, hsub L₁ hL₁le hN₁⟩
   intro J hJ
   have h1 : J ≤ layer (CentralizerBar z) := le_sSup hJ
@@ -314,21 +269,6 @@ theorem le_of_perfect_of_solvable_quotient {Y : Type*} [Group Y] {M N J : Subgro
     exact hmem
   exact Subgroup.mem_subgroupOf.1 ((QuotientGroup.eq_one_iff _).1 h1)
 
-theorem le_of_perfect_of_solvable_quotient_top {Y : Type*} [Group Y] {N J : Subgroup Y} [N.Normal]
-    (hsol : Group.IsSolvable (Y ⧸ N)) (hJ : Group.IsPerfect ↥J) : J ≤ N := by
-  let g : ↥J →* Y ⧸ N := (QuotientGroup.mk' N).comp J.subtype
-  have hr : Group.IsPerfect g.range := Group.IsPerfect.range g
-  have htriv : g.range = ⊥ := by
-    by_contra hne
-    have : Nontrivial g.range := (Subgroup.nontrivial_iff_ne_bot _).2 hne
-    exact Group.IsPerfect.not_isSolvable g.range inferInstance
-  intro j hj
-  have h1 : g ⟨j, hj⟩ = 1 := by
-    have hmem : g ⟨j, hj⟩ ∈ g.range := ⟨_, rfl⟩
-    rw [htriv] at hmem
-    exact hmem
-  exact (QuotientGroup.eq_one_iff _).1 h1
-
 theorem odd_card_quotient_oPrimeResidual (Y : Type*) [Group Y] [Finite Y] :
     Odd (Nat.card (Y ⧸ oPrimeResidual 2 Y)) := by
   have := Stage1.Thm6.Prod.oPrimeResidual_normal 2 Y
@@ -375,14 +315,14 @@ theorem exists_unique_component_of_sl2Three {Y : Type} [Group Y] [Finite Y]
     Subgroup.IsSubnormal.step Kp (oPrimeResidual 2 Y) hKpC (Subgroup.Normal.isSubnormal hC₁n) hKn
   have hNA : (A.subgroupOf Kp).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hAK, ← hsup]
-    exact sup_le Subgroup.le_normalizer (le_normalizer_of_commute hcomm)
+    exact sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hcomm)
   have hcA : IsComponent A := ⟨hqA, Subgroup.IsSubnormal.step A Kp hAK hsub hNA⟩
   refine ⟨A, fun J hJ => ?_⟩
   have hJperf : Group.IsPerfect ↥J := hJ.1.1
   have hJC : J ≤ oPrimeResidual 2 Y := by
     have hsolY : Group.IsSolvable (Y ⧸ oPrimeResidual 2 Y) :=
       CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_quotient_oPrimeResidual Y)
-    exact le_of_perfect_of_solvable_quotient_top hsolY hJperf
+    exact le_of_isPerfect_of_isSolvable_quotient hsolY hJperf
   have hJK : J ≤ Kp := by
     have hsol2 : Group.IsSolvable (↥(oPrimeResidual 2 Y) ⧸ Kp.subgroupOf (oPrimeResidual 2 Y)) :=
       isSolvable_of_card_two _ hidx

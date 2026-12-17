@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.AmalgamCells
 public import CFSG.LieType.Catalog.Realization
 public import CFSG.LargeExtraspecial.A2ModOrdCard
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

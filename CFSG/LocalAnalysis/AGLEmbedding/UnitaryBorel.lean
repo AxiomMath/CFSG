@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoBorel
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoBorelAux
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -38,7 +39,7 @@ theorem stmtUnitaryBorel_of (hKU2 : KFactUnitarySylowStructure)
     obtain ⟨q, -, hq, hfe, hq1⟩ := hd.exists_eq
     omega
   have hn0 : d.1.fieldExponent ≠ 0 := by omega
-  obtain ⟨TK, hTK⟩ := exists_sylow_map_subtype_eq_inf K Rb
+  obtain ⟨TK, hTK⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rb
   rw [← hUbdef] at hTK
   have hTKmem : ∀ k : K, k ∈ (TK : Subgroup K) ↔ (k : Y) ∈ Ub := fun k => by
     rw [← hTK]
@@ -59,7 +60,7 @@ theorem stmtUnitaryBorel_of (hKU2 : KFactUnitarySylowStructure)
       exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hk2 u ((hTKmem u).mp hu))
   have hZbUb : Zb ≤ Ub := hZbdef ▸ inf_le_left
   have hinj : Function.Injective (MulAut.conjNormal (H := K) : Y →* MulAut K) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer, hC]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal, hC]
   have hrank : Open.pRank p (⊤ : Subgroup Y) ≤ 2 * d.1.fieldExponent := by
     apply csSup_le'
     rintro k ⟨E, -, hE, hcard⟩

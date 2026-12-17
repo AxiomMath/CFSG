@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47eOmega
 public import CFSG.GH74.GLS.IVK.Statements.Sec4d
 public import CFSG.GH74.GLS.IVK.Statements.Sec9b
 public import CFSG.LieType.HighestRoot.CentG2Main
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public noncomputable section
 
@@ -21,12 +22,6 @@ theorem odd_card_of_model {F : Type} [Field F] {p f : ℕ} (hp : p.Prime) (hp2 :
     (hcard : Nat.card F = p ^ f) : Odd (Nat.card F) := by
   rw [hcard]
   exact (hp.odd_of_ne_two hp2).pow
-
-theorem isConj_of_equiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) {x y : A}
-    (h : IsConj (φ x) (φ y)) : IsConj x y := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  refine isConj_iff.2 ⟨φ.symm c, φ.injective ?_⟩
-  simpa [map_mul, map_inv] using hc
 
 section G2
 
@@ -50,7 +45,7 @@ theorem ivk_4_7a_G2_aux {K : Type} [Group K] {p n : ℕ} (hp : p.Prime) (hp2 : p
     (hK : LieModel K .G2 0 p n) (z z' : K) (hz : orderOf z = 2) (hz' : orderOf z' = 2) :
     IsConj z z' := by
   obtain ⟨F, _, _, hcard, ⟨φ⟩⟩ := exists_equiv_of_lieModel hK
-  have hchar : ringChar F ≠ 2 := ringChar_ne_two_of_odd_card (odd_card_of_model hp hp2 hcard)
+  have hchar : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card (odd_card_of_model hp hp2 hcard)
   exact isConj_of_equiv φ (CFSG.LieType.HighestRoot.g2_involutions_isConj hchar (φ z) (φ z')
     (by rw [MulEquiv.orderOf_eq]; exact hz) (by rw [MulEquiv.orderOf_eq]; exact hz'))
 
@@ -61,7 +56,7 @@ theorem ivk_4_7ab_G2_aux {M : Type} [Group M] (p f : ℕ) (hp : p.Prime) (hp2 : 
         K₁ ⊓ K₂ = Subgroup.zpowers z ∧ Ch6Rem z K₁ K₂ F F t := by
   obtain ⟨F, hF, hFin, hcard, ⟨φ⟩⟩ := exists_equiv_of_lieModel hM
   have hodd : Odd (Nat.card F) := odd_card_of_model hp hp2 hcard
-  have hchar : ringChar F ≠ 2 := ringChar_ne_two_of_odd_card hodd
+  have hchar : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have h4 : 4 ≤ Nat.card F := by rw [hcard]; omega
   have hconj : IsConj (φ z) (z₀ F) :=
     CFSG.LieType.HighestRoot.g2_involutions_isConj hchar (φ z) (z₀ F)
@@ -87,7 +82,7 @@ theorem isInvolutionCentralizerOfModel_G2_of_shape' {Y : Type} [Group Y] {F₁ F
   have : Fact p.Prime := ⟨hp⟩
   have hcard : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f hf0
   have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_of_model hp hp2 hcard
-  have hchar : ringChar (GaloisField p f) ≠ 2 := ringChar_ne_two_of_odd_card hodd
+  have hchar : ringChar (GaloisField p f) ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   obtain ⟨S', -⟩ := exists_native_shape hodd
   have hσ₁ : Nat.card F₁ = Nat.card (GaloisField p f) := h₁.trans hcard.symm
   have hσ₂ : Nat.card F₂ = Nat.card (GaloisField p f) := h₂.trans hcard.symm
@@ -161,30 +156,5 @@ theorem ivk_4_7ab_G2 :
     IVK_4_7ab_G2 := by
   intro M _ _ p f hp hp2 h5 hM z hz
   exact ivk_4_7ab_G2_aux p f hp hp2 h5 hM z hz
-
-theorem ivk_4_7ab_G2_involutionCentralizer_of_ch6Rem
-    {H : Type} [Group H] {z : H} {K₁ K₂ : Subgroup H} {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁]
-    [Finite F₂] {t : H} (hRem : Stage4.Rest.Ch6Rem z K₁ K₂ F₁ F₂ t)
-    (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) (hinter : K₁ ⊓ K₂ = Subgroup.zpowers z)
-    (hz : orderOf z = 2) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f)
-    (h₁ : Nat.card F₁ = p ^ f) (h₂ : Nat.card F₂ = p ^ f) :
-    IsInvolutionCentralizerOfModel ↥(oPrimeResidualOf 2 (Subgroup.centralizer ({z} : Set H))) .G2 p f := by
-  exact isInvolutionCentralizerOfModel_G2_of_shape hRem hcomm hinter hz hp hp2 h5 h₁ h₂
-
-theorem ivk_4_7ab_G2_involutionCentralizer_of_diag
-    {H : Type} [Group H] {z : H} {K₁ K₂ : Subgroup H} {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁]
-    [Finite F₂] {t : H} (hsq : t * t = 1)
-    (hd₁ : ∃ (e : ↥K₁ ≃* Matrix.SpecialLinearGroup (Fin 2) F₁) (g : GL (Fin 2) F₁),
-      ¬ IsSquare ((Matrix.GeneralLinearGroup.det g : F₁ˣ) : F₁) ∧ Stage4.Rest.ActsAsConj t K₁ e g)
-    (hd₂ : ∃ (e : ↥K₂ ≃* Matrix.SpecialLinearGroup (Fin 2) F₂) (g : GL (Fin 2) F₂),
-      ¬ IsSquare ((Matrix.GeneralLinearGroup.det g : F₂ˣ) : F₂) ∧ Stage4.Rest.ActsAsConj t K₂ e g)
-    (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) (hinter : K₁ ⊓ K₂ = Subgroup.zpowers z)
-    (hz : orderOf z = 2)
-    (hgen : oPrimeResidualOf 2 (K₁ ⊔ K₂ ⊔ Subgroup.zpowers t) =
-      oPrimeResidualOf 2 (Subgroup.centralizer ({z} : Set H)))
-    {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h3 : 3 ≤ p ^ f) (h₁ : Nat.card F₁ = p ^ f)
-    (h₂ : Nat.card F₂ = p ^ f) :
-    IsInvolutionCentralizerOfModel ↥(oPrimeResidualOf 2 (Subgroup.centralizer ({z} : Set H))) .G2 p f := by
-  exact isInvolutionCentralizerOfModel_G2_of_diag hsq hd₁ hd₂ hcomm hinter hz hgen hp hp2 h3 h₁ h₂
 
 end CFSG.GH74.GLS.IVK.Proofs2

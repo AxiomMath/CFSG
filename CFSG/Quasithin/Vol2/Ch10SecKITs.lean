@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKITr
 public import CFSG.Quasithin.Vol2.Ch10SecKITl
 public import CFSG.RankThree.ThinCatalog.MathieuThreeRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -20,7 +22,7 @@ theorem simple_top_of {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y] {r : ℕ
 theorem simple_dvd_of_L2 {Y : Type} [Group Y] [Finite Y] {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : IsPSL 2 p e Y) (he : 1 ≤ e) : IsSimpleGroup Y ∧ p ∣ Nat.card Y := by
   refine ⟨(CFSG.LieType.Simplicity.fam_PSL_simplicity Y 2 p e h).2, ?_⟩
-  rw [Ch11.SecA.card_of_isPSL (by norm_num) h]
+  rw [H13.Ch4.L4314Row.card_of_isPSL (by norm_num) h]
   have hI : Finset.Icc 2 2 = {2} := by decide
   rw [hI, Finset.prod_singleton, show 2 * (2 - 1) / 2 = 1 by norm_num, pow_one]
   have hodd : Odd (p ^ e) := (hp.odd_of_ne_two hp2).pow
@@ -64,7 +66,7 @@ theorem false_of_typeB (hK2 : KGA7OneA5) (hK3 : KGTwoA5Generate) (hK5 : KGJ4NoA5
     obtain ⟨hs, -⟩ := simple_dvd_of_L2 Nat.prime_five (by norm_num) hY (by norm_num)
     have : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := hs
     have h13 : 13 ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
-      rw [Ch11.SecA.card_of_isPSL (by norm_num) hY]
+      rw [H13.Ch4.L4314Row.card_of_isPSL (by norm_num) hY]
       decide
     obtain ⟨hs', hd'⟩ := simple_top_of h13
     rw [← htop] at hs' hd'
@@ -114,7 +116,7 @@ theorem concl_M23 (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX : X ∈ lFami
     intro x hx
     rw [Subgroup.mem_center_iff]
     intro l
-    have hxQ : (x : G) ∈ pCoreOf 2 L := (C1Pack.coe_mem_pCoreOf_iff L x).mpr hx
+    have hxQ : (x : G) ∈ pCoreOf 2 L := (H13.U3.GC137.mem_pCoreOf_iff_gc L x).mpr hx
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (hLC l.2) _ hxQ).symm
   have hcY : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
@@ -132,7 +134,7 @@ theorem concl_M23 (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX : X ∈ lFami
       have hb : b ∈ (⊥ : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L)) := hperf ▸ Subgroup.mem_top b
       rw [Subgroup.mem_bot] at ha hb
       exact hab (ha.trans hb.symm)
-  refine ⟨⟨e⟩, hZc, ⟨commutator_eq_top_of_perfect (perfect_of_mem_cComp hL), ?_⟩, ?_⟩
+  refine ⟨⟨e⟩, hZc, ⟨commutator_top_of_perfect (perfect_of_mem_cComp hL), ?_⟩, ?_⟩
   · have hcen : Subgroup.center ↥L = CFSG.pCore 2 ↥L := by
       refine le_antisymm (fun z hz => ?_) hZc
       have hzY : QuotientGroup.mk' (CFSG.pCore 2 ↥L) z ∈

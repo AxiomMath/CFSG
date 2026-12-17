@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.GraphFixedCompatibleDiagonal
 public import CFSG.LieType.Steinberg.CentralExt.SUThree
 public import CFSG.LocalAnalysis.StandardType.GGTwE6LangRank
 public import CFSG.LieType.Chevalley.GraphFixedSchreier
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public noncomputable section
 
@@ -323,7 +324,7 @@ private theorem diagonalHom_eq_conj_hm (i : Fin Tag.E6.rank) (s : Kˣ) :
       (e6Isogeny K x : ModGL .E6 K) *
         (rootDiagUnit .E6 (fun j => s ^ Tag.E6.cartan i j))⁻¹ =
       (e6Isogeny K (e6Data_valid.hm K i s * x * (e6Data_valid.hm K i s)⁻¹) : ModGL .E6 K)
-  have hh := CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_hm_eq (k := K) i s
+  have hh := InnerDiagTwE6.e6Isogeny_hm (k := K) i s
   rw [map_mul, map_mul, map_inv]
   change _ = (e6Isogeny K (e6Data_valid.hm K i s) : ModGL .E6 K) *
     (e6Isogeny K x : ModGL .E6 K) * (e6Isogeny K (e6Data_valid.hm K i s) : ModGL .E6 K)⁻¹

@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Fi22Twist.Dj
 public import CFSG.Certificates.Kernel.Fi22Twist.PairSound
 public import CFSG.Certificates.Kernel.Fi22Twist.LeafSound
 public import CFSG.Certificates.Kernel.Common.PcChain
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,7 +26,7 @@ theorem djK_spec {DF : ℕ → ℕ} {R j : ℕ} (h : djK DF R j = true) :
         ap (rowR R (3 * j + 2)) (ap (rowR R (3 * j + 1)) i)) ∧
     ∀ e < 27, ∀ e' < e, kAp (DF (27 * j + e')) baseKey ≠ kAp (DF (27 * j + e)) baseKey := by
   unfold djK at h
-  simp only [strictB_eq] at h
+  simp only [CFSG.KC.Pack.strictB_eq] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   refine ⟨fun i hi => ?_, fun e he e' he' hq => ?_⟩
   · have r := CFSG.KS.allN_spec h1 i hi
@@ -35,7 +37,7 @@ theorem djK_spec {DF : ℕ → ℕ} {R j : ℕ} (h : djK DF R j = true) :
     obtain ⟨a5, a6⟩ := (CFSG.KS.bAnd_iff _ _).1 r
     exact ⟨Nat.eq_of_beq_eq_true a1, Nat.eq_of_beq_eq_true a2, Nat.eq_of_beq_eq_true a3,
       Nat.eq_of_beq_eq_true a4, Nat.eq_of_beq_eq_true a5, Nat.eq_of_beq_eq_true a6⟩
-  · have e2 := not_tt (CFSG.KS.allN_spec (CFSG.KS.allN_spec h2 e he) e' he')
+  · have e2 := Bool.eq_false_of_not_eq_true' (CFSG.KS.allN_spec (CFSG.KS.allN_spec h2 e he) e' he')
     have e3 : Nat.beq (kAp (DF (27 * j + e')) baseKey) (kAp (DF (27 * j + e)) baseKey) = true :=
       Eq.mpr Nat.beq_eq hq
     exact absurd (e2.symm.trans e3) Bool.false_ne_true
@@ -54,9 +56,6 @@ theorem kAp_base_eq {d d' : ℕ} (h : ∀ z < 3510, ap d z = ap d' z) :
   unfold kAp
   rw [hb (nat_lit 0) (by decide), hb (nat_lit 1) (by decide), hb (nat_lit 2) (by decide),
     hb (nat_lit 3) (by decide), hb (nat_lit 4) (by decide), hb (nat_lit 5) (by decide)]
-
-theorem pow3_mod {G : Type*} [Monoid G] {x : G} (h : x ^ 3 = 1) (n : ℕ) : x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, h, one_pow, mul_one]
 
 theorem dj_card {DF : ℕ → ℕ} {R j : ℕ} {gx gy gz : Equiv.Perm (Fin 3510)}
     (hx : ∀ z < 3510, ap (rowR R (3 * j)) z = pt (MonoidHom.id _) gx z)
@@ -110,14 +109,14 @@ theorem dj_card {DF : ℕ → ℕ} {R j : ℕ} {gx gy gz : Equiv.Perm (Fin 3510)
         gx ^ (a : ℕ) * gy ^ (b : ℕ) * gz ^ (c : ℕ) * gx
       have c1 : Commute (gy ^ (b : ℕ) * gz ^ (c : ℕ)) gx :=
         (cyx.pow_left _).mul_left (czx.pow_left _)
-      rw [← pow3_mod x3, pow_succ]
+      rw [← pow_eq_pow_mod_three x3, pow_succ]
       simp only [mul_assoc]
       rw [← mul_assoc (gy ^ (b : ℕ)), c1.eq]
     · rw [hg]
       refine ⟨(a, ⟨((b : ℕ) + 1) % 3, Nat.mod_lt _ (by norm_num)⟩, c), ?_⟩
       change gx ^ (a : ℕ) * gy ^ (((b : ℕ) + 1) % 3) * gz ^ (c : ℕ) =
         gx ^ (a : ℕ) * gy ^ (b : ℕ) * gz ^ (c : ℕ) * gy
-      rw [← pow3_mod y3, pow_succ]
+      rw [← pow_eq_pow_mod_three y3, pow_succ]
       simp only [mul_assoc]
       rw [(czy.pow_left (c : ℕ)).eq]
     · have hg' : g = gz := hg
@@ -125,9 +124,9 @@ theorem dj_card {DF : ℕ → ℕ} {R j : ℕ} {gx gy gz : Equiv.Perm (Fin 3510)
       refine ⟨(a, b, ⟨((c : ℕ) + 1) % 3, Nat.mod_lt _ (by norm_num)⟩), ?_⟩
       change gx ^ (a : ℕ) * gy ^ (b : ℕ) * gz ^ (((c : ℕ) + 1) % 3) =
         gx ^ (a : ℕ) * gy ^ (b : ℕ) * gz ^ (c : ℕ) * gz
-      rw [← pow3_mod z3, pow_succ]
+      rw [← pow_eq_pow_mod_three z3, pow_succ]
       simp only [mul_assoc]
-  have hsub := CFSG.KC.PcChain.closure_sub_of_mul h1 hcl
+  have hsub := closure_sub_of_mul h1 hcl
   let F' : Fin 3 × Fin 3 × Fin 3 → C := fun t =>
     ⟨F t, mul_mem (mul_mem (pow_mem mx _) (pow_mem my _)) (pow_mem mz _)⟩
   have hsurj : Function.Surjective F' := by

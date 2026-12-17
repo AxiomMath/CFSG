@@ -32,20 +32,20 @@ theorem le_M_of_L_le (F : A10Frame c) {H : Subgroup G} (hH : CFSG.Open.IsTwoLoca
   have hpb : pb ∈ A10Perm.atilde := A10Perm.mem_atilde_iff.mpr ⟨0, 1, 0, by decide +kernel⟩
   have hpae : pa = toP 1 0 0 := by simp [toP]
   have hpbe : pb = toP 0 1 0 := by simp [toP]
-  have hpsa : pa.support.card = 3 := by
+  have hpsa : pa.supportFinset.card = 3 := by
     rw [hpae, A10Perm.support_toP]
     decide +kernel
-  have hpsb : pb.support.card = 3 := by
+  have hpsb : pb.supportFinset.card = 3 := by
     rw [hpbe, A10Perm.support_toP]
     decide +kernel
-  have hpsne : pa.support ≠ pb.support := by
+  have hpsne : pa.supportFinset ≠ pb.supportFinset := by
     rw [hpae, hpbe, A10Perm.support_toP, A10Perm.support_toP]
     decide +kernel
   obtain ⟨E, hE_le, hE5, hEnc⟩ :=
     A10Perm.exists_noncyclic_five hpa hpb hpsa hpsb hpsne
-  have haltA : A10Perm.altOff pa.support ≤ ((H ⊓ D.M).subgroupOf D.M).map F.phiA :=
+  have haltA : A10Perm.altOff pa.supportFinset ≤ ((H ⊓ D.M).subgroupOf D.M).map F.phiA :=
     le_trans inf_le_left hAG
-  have haltB : A10Perm.altOff pb.support ≤ ((H ⊓ D.M).subgroupOf D.M).map F.phiA :=
+  have haltB : A10Perm.altOff pb.supportFinset ≤ ((H ⊓ D.M).subgroupOf D.M).map F.phiA :=
     le_trans inf_le_left hAG
   have hE : E ≤ ((H ⊓ D.M).subgroupOf D.M).map F.phiA :=
     le_trans hE_le (sup_le haltA haltB)

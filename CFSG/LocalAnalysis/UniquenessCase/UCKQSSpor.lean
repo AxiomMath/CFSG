@@ -116,10 +116,6 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFive
 open CFSG.AGLEmbedding.Norton.MON5_7 CFSG.Monster.Generated
 open CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.SporM5
 
-theorem qsM5_exists_exponent :
-    ∃ U : Subgroup Gmat, IsPGroup 5 U ∧ (∀ u ∈ U, u ^ 5 = 1) ∧ 5 ^ 5 ≤ Nat.card U :=
-  rSub_Gmat
-
 end M5Gmat
 
 section M5
@@ -131,7 +127,7 @@ theorem pcaSpor_M5 : PCASporAt .M 5 := by
     CFSG.AGLEmbedding.Norton.OrdinaryProofs.carrier_M_simple
   obtain ⟨e'⟩ := CFSG.RankThree.PartOne.SPOR.mulEquiv_Gmat_of_simple
     (T := NativeSporadic.Carrier .M) (MulEquiv.refl _)
-  obtain ⟨U, hU, hexp, hcard⟩ := qsM5_exists_exponent
+  obtain ⟨U, hU, hexp, hcard⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.SporM5.rSub_Gmat
   exact PCentralAbelianAt.of_mulEquiv (e.trans e') (PCentralAbelianAt.of_exponent hU hexp hcard)
 
 end M5

@@ -10,29 +10,13 @@ open CFSG.Open CFSG.Quasithin Subgroup
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_e3_CycTwoExp3_card_of_rank3_2 {X : Type*} [Group X]
-    (hE : IsElemAbelianOfRank 3 2 X) : Nat.card X = 9 := by
-  obtain ⟨e⟩ := hE
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-  simp [Fintype.card_pi]
-
-private theorem s16h_e3_CycTwoExp3_pow_of_rank3_2 {X : Type*} [Group X]
-    (hE : IsElemAbelianOfRank 3 2 X) (x : X) : x ^ 3 = 1 := by
-  obtain ⟨e⟩ := hE
-  apply e.injective
-  rw [map_pow, map_one]
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  rw [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
 theorem s16h_e3_CycTwoExp3_pow_three
     [Finite W] [Finite (MulAut W)]
     (hexp : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 2 ^ 4)
     {A : Subgroup (MulAut W)} (h2 : 2 ≤ CFSG.Open.pRank 3 A)
     {g : MulAut W} (hg : ∃ k : ℕ, orderOf g = 3 ^ k) : g ^ 3 = 1 := by
   obtain ⟨E, -, hE⟩ := s16h_e3_CycTwoP3M4AA2AABAAA_exists_elemAbelian hexp hcard h2
-  have hEcard : Nat.card ↥E = 9 := s16h_e3_CycTwoExp3_card_of_rank3_2 hE
+  have hEcard : Nat.card ↥E = 9 := A38c10.card_eq_nine_of_elemAbelian hE
   have hEp : IsPGroup 3 ↥E := IsPGroup.of_card (n := 2) (by rw [hEcard]; norm_num)
   have hEidx : E.index = 2240 := by
     have h := Subgroup.card_mul_index E
@@ -43,7 +27,7 @@ theorem s16h_e3_CycTwoExp3_pow_three
   have hS0exp : ∀ x : MulAut W, x ∈ S0 → x ^ 3 = 1 := by
     intro x hx
     have hxE : x ∈ E := (IsPGroup.mem_toSylow hEp hEnotdvd).mp hx
-    have hx3 := s16h_e3_CycTwoExp3_pow_of_rank3_2 hE ⟨x, hxE⟩
+    have hx3 := Quasithin.pow_three_eq_one_of_rank_two hE ⟨x, hxE⟩
     simpa using hx3
   obtain ⟨k, hk⟩ := hg
   have hgp : IsPGroup 3 (Subgroup.zpowers g) :=
@@ -65,7 +49,7 @@ theorem s16h_e3_CycTwoExp3_mem_of_normal
     {A D : Subgroup (MulAut W)} (hDA : D ≤ A) (hD : IsElemAbelianOfRank 3 2 ↥D)
     (hDn : (D.subgroupOf A).Normal) {g : MulAut W} (hgA : g ∈ A)
     (hg : ∃ k : ℕ, orderOf g = 3 ^ k) : g ∈ D := by
-  have hDcard : Nat.card ↥D = 9 := s16h_e3_CycTwoExp3_card_of_rank3_2 hD
+  have hDcard : Nat.card ↥D = 9 := A38c10.card_eq_nine_of_elemAbelian hD
   have hAcard_dvd : Nat.card ↥A ∣ Nat.card (MulAut W) := Subgroup.card_subgroup_dvd_card A
   have hA27 : ¬ 3 ^ 3 ∣ Nat.card ↥A := fun h =>
     s16h_e3_CycTwoP3M4AA2AABAAA_not_three_cube_dvd hexp hcard (h.trans hAcard_dvd)

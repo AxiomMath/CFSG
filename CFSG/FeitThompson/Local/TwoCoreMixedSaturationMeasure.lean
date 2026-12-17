@@ -13,6 +13,7 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -32,12 +33,6 @@ theorem conjugatesOfSet_eq_iUnion_conj_image (A : Set G) :
     isConj_iff]
   exact ⟨fun ⟨a, ha, c, hc⟩ => ⟨c, a, ha, hc⟩, fun ⟨g, a, ha, hg⟩ => ⟨a, ha, g, hg⟩⟩
 
-theorem conjugatesOfSet_eq_iUnion_image_conj_inv (A : Set G) :
-    Group.conjugatesOfSet A = ⋃ g : G, (fun x => g⁻¹ * x * g) '' A := by
-  rw [conjugatesOfSet_eq_iUnion_conj_image]
-  refine Set.iUnion_congr_of_surjective _ (inv_surjective (G := G)) fun g => ?_
-  exact Set.image_congr' fun x => by simp only [MulAut.conj_apply]; group
-
 theorem iUnion_conj_image_eq_iUnion_out (A : Set G) (S : Subgroup G)
     (hS : S ≤ Subgroup.normalizer A) :
     ⋃ g : G, MulAut.conj g '' A = ⋃ c : G ⧸ S, MulAut.conj (Quotient.out c) '' A := by
@@ -51,7 +46,7 @@ theorem iUnion_conj_image_eq_iUnion_out (A : Set G) (S : Subgroup G)
   calc MulAut.conj g '' A
       = MulAut.conj o '' (MulAut.conj (o⁻¹ * g) '' A) := by
         rw [Set.image_image]
-        exact Set.image_congr' fun x => by simp only [MulAut.conj_apply]; group
+        exact Set.image_congr' rfl fun x => by simp only [MulAut.conj_apply]; group
     _ = MulAut.conj o '' A := by rw [hs]
 
 theorem ncard_conjugatesOfSet_le_index_mul_ncard [Finite G] {A : Set G} {S : Subgroup G}
@@ -144,7 +139,7 @@ theorem measure_conjugatesOfSet_punctured_lt [Finite G] {P S : Subgroup G} {u q 
 theorem natCard_of_coe_eq_mul [Finite G] {W W₁ W₂ : Subgroup G}
     (hW : (W : Set G) = (W₁ : Set G) * (W₂ : Set G)) (hinter : W₁ ⊓ W₂ = ⊥) :
     Nat.card W = Nat.card W₁ * Nat.card W₂ := by
-  have h := natCard_mul_mul_natCard_inf W₁ W₂
+  have h := card_setMul_mul_card_inf W₁ W₂
   rw [hinter, Subgroup.card_bot, mul_one, ← hW] at h
   simpa using h
 
@@ -194,7 +189,7 @@ theorem isTIWithNormalizer_sdiff_union {W W₁ W₂ : Subgroup G}
     have hg' : g⁻¹ ∉ W := fun hc => hg (by simpa using W.inv_mem hc)
     rw [Set.disjoint_iff_inter_eq_empty]
     refine Eq.trans (congrArg _ ?_) (hTI g⁻¹ hg')
-    exact (Set.image_congr' fun x => by simp only [MulAut.conj_apply, inv_inv]).symm
+    exact (Set.image_congr' rfl fun x => by simp only [MulAut.conj_apply, inv_inv]).symm
 
 theorem measure_conjugatesOfSet_mixed_eq [Finite G] {W W₁ W₂ : Subgroup G} {p q : ℕ}
     (hq : 1 < q) (hp : 1 < p) (hqcard : Nat.card W₁ = q) (hpcard : Nat.card W₂ = p)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.NatSchur
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,13 +13,6 @@ open Matrix Multiplicative
 open scoped MatrixGroups
 
 abbrev Mg (F : Type*) [Field F] : Type _ := Multiplicative (Matrix (Fin 2) (Fin 2) F)
-
-theorem hom_trivial_of_perfect {Γ M : Type*} [Group Γ] [Group.IsPerfect Γ] [CommGroup M]
-    (f : Γ →* M) (g : Γ) : f g = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-  have h : (⟨f g, g, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val h
 
 section Coordinates
 
@@ -89,7 +84,7 @@ theorem exists_rightAction [Finite F] (hcomm : ∀ a ∈ K, ∀ b ∈ K', a * b 
   have : Group.IsPerfect ↥K' := Subgroup.isPerfect_iff.mpr hperf
   have hdet : ∀ g, (rho g).det = 1 := by
     intro g
-    have := hom_trivial_of_perfect ((Matrix.detMonoidHom.comp rho).toHomUnits) g
+    have := RankThree.PartTwo.Sec19.SimsC198.U48Comp.perfect_hom_eq_one ((Matrix.detMonoidHom.comp rho).toHomUnits) g
     simpa using congrArg Units.val this
   let C0 : ↥K' →* SL(2, F) :=
     { toFun := fun g => ⟨rho g, hdet g⟩

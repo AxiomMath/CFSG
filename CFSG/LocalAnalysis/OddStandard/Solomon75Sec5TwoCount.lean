@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Skeleton
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
 
 public section
 
@@ -27,14 +28,6 @@ theorem mem_of_central_of_normal_ne_bot {W : Type} [Group W] [Finite W]
     have h4 : S = center W := Subgroup.eq_of_le_of_card_ge h (by rw [hc, h3])
     rw [h4]
     exact hw
-
-theorem mem_of_sq_mem_of_odd_pow {X : Type} [Group X] {N : Subgroup X} {x : X} {m : ℕ}
-    (hm : Odd m) (hx : x ^ m = 1) (h2 : x ^ 2 ∈ N) : x ∈ N := by
-  obtain ⟨j, rfl⟩ := hm
-  have h3 : x = (x ^ 2) ^ (j + 1) := by
-    rw [← pow_mul, show 2 * (j + 1) = 2 * j + 1 + 1 by ring, pow_succ, hx, one_mul]
-  rw [h3]
-  exact N.pow_mem h2 _
 
 theorem not_subgroupOf_le_pPrimeCore {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 2 ≤ n)
     {D N B : Subgroup X} (hBD : B ≤ D)
@@ -100,7 +93,7 @@ theorem mem_of_central_mod_core {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 
     rw [h1, hu2, mul_one]
     exact N.mul_mem hkiN (hNn u (hBD huB) _ hkiN)
   have hoN : ((k⁻¹ * u' : ↥B) : X) ∈ N :=
-    mem_of_sq_mem_of_odd_pow (odd_card_oddCoreOf B) hom ho2
+    mem_of_sq_mem (odd_card_oddCoreOf B) hom ho2
   have hu : u = (k : X) * ((k⁻¹ * u' : ↥B) : X) := by
     show u = (k : X) * ((k : X)⁻¹ * u)
     rw [mul_inv_cancel_left]

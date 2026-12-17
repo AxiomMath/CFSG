@@ -81,7 +81,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate14953
 public import Certificates.Certificate41501
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8140
@@ -114,7 +113,7 @@ theorem ggF4N2_pRank_five_centralizer_le_one_of_torus
   have hcomm : ∀ a ∈ T, ∀ c ∈ E, a * c = c * a := by
     intro a ha c hc
     exact Subgroup.mem_centralizer_iff.mp (hEC hc) a (hTleK ha)
-  have hWelem : IsElemAbelian 5 W := TableB.isElemAbelian_sup hTelem hEelem hcomm
+  have hWelem : IsElemAbelian 5 W := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hTelem hEelem hcomm
   have hEcentU : E ≤ Subgroup.centralizer (U : Set G) :=
     hEC.trans (Subgroup.centralizer_le (by intro u hu; exact hUleK hu))
   have hWleN : W ≤ Subgroup.normalizer (U : Set G) := by
@@ -377,7 +376,7 @@ theorem ggF4N2Rank
       Subgroup.card_range_dvd (MulAut.conj : R →* MulAut R)
   have hnotInn : ¬ 5 ^ 4 ∣ Nat.card (CFSG.Fischer.innerAut R) :=
     fun h => hnotR (h.trans hInnerDvd)
-  have hBsp : IsPGroup 5 ↥Bs := isPGroup_of_isElemAbelian hC.tableB_facts.2.1
+  have hBsp : IsPGroup 5 ↥Bs := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hC.tableB_facts.2.1
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨m, hm⟩ := hBsp.exists_card_eq
   have hdvd : Nat.card ↥(ggBeta L θ hBsN).range ∣ 5 ^ m := by
@@ -597,7 +596,7 @@ theorem ggF4N2_centralizer_le_normalizer_of_isComponentOf_of_cyclic
     (hEK : E ≤ K) (hE : IsElemAbelian 5 E) (hEcard : 5 < Nat.card E) :
     Subgroup.centralizer ({y} : Set G) ≤ Subgroup.normalizer (K : Set G) := by
   intro g hg
-  exact mem_normalizer_iff_map_conj.mpr
+  exact sz32b_mem_normalizer_iff_map.mpr
     (ggF4N2_map_conj_eq_of_isComponentOf_of_cyclic hcomp hcyc hEK hE hEcard
       (centralizer_map_conj_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hg)))
 

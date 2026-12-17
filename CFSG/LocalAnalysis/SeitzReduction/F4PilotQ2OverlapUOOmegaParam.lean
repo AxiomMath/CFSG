@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapUOOmega
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -33,8 +38,8 @@ theorem exists_graphLift_aut_odd_nonsplit_F4_two {t : G}
         τ * τ = 1 ∧ τ ∉ (MulAut.conj : S →* MulAut S).range ∧
         LieModel (fixedSubgroup τ) .PSp 3 2 1 ∧ Odd (Nat.card ρ.ker) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hKt := hw.inf_eq
@@ -166,7 +171,7 @@ theorem exists_graphLift_aut_odd_nonsplit_F4_two {t : G}
     fun y => ?_, ?_, fun hin => ?_, hov.2.2.2, hodd⟩
   · rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hx
-    exact CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center qh hqker hx
+    exact mem_center_of_map_mem_center qh hqker hx
   · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hθ, centerQuotientAut_mk]
   · rw [← centerQuotientAut_mul, hτK2, centerQuotientAut_one]
   · exact hov.1 (mem_range_conj_of_centerQuotientAut (MonoidHom.id Kb)
@@ -177,9 +182,9 @@ section Param
 
 open CFSG.SeitzReduction.SymplecticPilot (q2OmIota q2OmIota_injective range_q2OmIota kOmegaBetaC
   kOmega_matrixDerivedScalars_eq_bot kOmega_hconj kOmega_reindexQuadraticForm_vec
-  exists_mulEquiv_comm_symmetryAut q2RingEquiv_eq_one q2OmMIota q2OmMIota_injective
-  range_q2OmMIota kOmMBetaC kOmM_nonempty_mulEquiv_of_lieModel kOmM_matrixDerivedScalars_eq_bot
-  kOmM_hconj kOmM_reindexQuadraticForm_vec)
+  exists_mulEquiv_comm_symmetryAut q2OmMIota q2OmMIota_injective range_q2OmMIota kOmMBetaC
+  kOmM_nonempty_mulEquiv_of_lieModel kOmM_matrixDerivedScalars_eq_bot kOmM_hconj
+  kOmM_reindexQuadraticForm_vec)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData (plusIndexEquiv
   regular_coordinateQuadPlus commutator_coordinateQuadPlus minusIndexEquiv
   regular_coordinateQuadMinus commutator_coordinateQuadMinus)
@@ -216,13 +221,13 @@ theorem exists_twoOmegaPlusParam [Finite K] [CharP K 2] (hK : Nat.card K = 2) {t
     rw [this, hρθ]
   have hθθ : θ * θ = 1 := (MulAut.congr ρe).injective (by rw [map_mul, hcongr, hττ, map_one])
   have hθo : θ ∉ (MulAut.conj : E →* MulAut E).range := fun h =>
-    hout (by rw [← hcongr]; exact (FixedFourGroup.congr_mem_inner_iff ρe θ).2 h)
+    hout (by rw [← hcongr]; exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv ρe θ).2 h)
   have hθfix : LieModel (fixedSubgroup θ) .PSp 3 2 1 := by
     rw [← hcongr] at hfix
-    exact LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (CFSG.ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv ρe θ).symm hfix
   have hty' : LieModel E .POmegaPlus (3 + 1) 2 1 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv ρe.symm hty
+    LieModel.of_mulEquiv ρe.symm hty
   obtain ⟨ε₀⟩ := OmegaPilot.nonempty_mulEquiv_statedOmegaPlus_of_lieModel (by omega) hty' K hKc
   set π := F4Pilot.omegaProjEquiv (plusIndexEquiv (3 + 1)) (quadPlus (3 + 1) K)
     (coe_quadPlus (3 + 1) K) (kOmega_matrixDerivedScalars_eq_bot K 3) with hπ
@@ -299,7 +304,7 @@ theorem exists_twoOmegaPlusParam [Finite K] [CharP K 2] (hK : Nat.card K = 2) {t
     exact h2
   obtain ⟨s, σ₀, hsσ⟩ := CFSG.SeitzReduction.SymplecticPilot.exists_eq_conj_mul_fieldSp
     (r := 3) le_rfl δ
-  rw [q2RingEquiv_eq_one hK σ₀, map_one, mul_one] at hsσ
+  rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK σ₀, map_one, mul_one] at hsσ
   refine ⟨(MulAut.conj (ι s)).trans Φ₀, fun x => ?_⟩
   have h1 := hκδ x
   rw [hsσ, MulAut.conj_apply] at h1
@@ -343,13 +348,13 @@ theorem exists_twoOmegaMinusParam [Finite K] [CharP K 2] (hK : Nat.card K = 2) {
     rw [this, hρθ]
   have hθθ : θ * θ = 1 := (MulAut.congr ρe).injective (by rw [map_mul, hcongr, hττ, map_one])
   have hθo : θ ∉ (MulAut.conj : E →* MulAut E).range := fun h =>
-    hout (by rw [← hcongr]; exact (FixedFourGroup.congr_mem_inner_iff ρe θ).2 h)
+    hout (by rw [← hcongr]; exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv ρe θ).2 h)
   have hθfix : LieModel (fixedSubgroup θ) .PSp 3 2 1 := by
     rw [← hcongr] at hfix
-    exact LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (CFSG.ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv ρe θ).symm hfix
   have hty' : LieModel E .POmegaMinus (3 + 1) 2 1 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv ρe.symm hty
+    LieModel.of_mulEquiv ρe.symm hty
   obtain ⟨b, c, hirr, ⟨ε₀⟩⟩ := kOmM_nonempty_mulEquiv_of_lieModel (by omega) hty' K hKc
   set π := F4Pilot.omegaProjEquiv (minusIndexEquiv (3 + 1) (by omega)) (quadMinus (3 + 1) K b c)
     (coe_quadMinus (3 + 1) K b c) (kOmM_matrixDerivedScalars_eq_bot K 3 b c) with hπ
@@ -426,7 +431,7 @@ theorem exists_twoOmegaMinusParam [Finite K] [CharP K 2] (hK : Nat.card K = 2) {
     exact h2
   obtain ⟨s, σ₀, hsσ⟩ := CFSG.SeitzReduction.SymplecticPilot.exists_eq_conj_mul_fieldSp
     (r := 3) le_rfl δ
-  rw [q2RingEquiv_eq_one hK σ₀, map_one, mul_one] at hsσ
+  rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK σ₀, map_one, mul_one] at hsσ
   refine ⟨b, c, hirr, (MulAut.conj (ι s)).trans Φ₀, fun x => ?_⟩
   have h1 := hκδ x
   rw [hsσ, MulAut.conj_apply] at h1

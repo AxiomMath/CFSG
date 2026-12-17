@@ -12,8 +12,10 @@ import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -129,7 +131,7 @@ theorem ggAKFT_exists_psl_of_isComponentOf_sl [Finite G] [Finite F] [CharP F 2]
   have hSrange : ∀ b : {b : Fin r // GoodBlock D d b}, (blockSL D d b.1).map θ ≤ ι.range := by
     intro b
     have hperf : ⁅blockSL D d b.1, blockSL D d b.1⁆ = blockSL D d b.1 :=
-      CFSG.RankThree.PartOne.KCUnitary.commutator_eq_of_isPerfect
+      RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect
         (isPerfect_blockSL b.1 b.2.1 b.2.2)
     rw [← hperf, Subgroup.map_commutator]
     refine (Subgroup.commutator_mono le_top le_top).trans ?_
@@ -171,12 +173,12 @@ theorem ggAKFT_exists_psl_of_isComponentOf_sl [Finite G] [Finite F] [CharP F 2]
     (MonoidHom.ofInjective (blockEmbed_injective (E := D) (m := d) b.1)).trans (eB b)
   have hSLperf : Group.IsPerfect (SpecialLinearGroup (Fin (d b.1)) (D b.1)) :=
     (CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_SL b.2.1 b.2.2).1
-  obtain ⟨e₁⟩ := ggCenterQuotEquiv_of_surjective hSLperf eS.toMonoidHom eS.surjective
+  obtain ⟨e₁⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hSLperf eS.toMonoidHom eS.surjective
     (fun x hx => by
       have h1 : eS x = eS 1 := by rw [map_one]; exact hx
       rw [eS.injective h1]
       exact Subgroup.one_mem _)
-  obtain ⟨e₂⟩ := ggCenterQuotEquiv_of_surjective (hSq b).1 (ψ.subgroupMap (S b))
+  obtain ⟨e₂⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv (hSq b).1 (ψ.subgroupMap (S b))
     (ψ.subgroupMap_surjective (S b)) (fun x hx => by
       have h1 : ψ (x : SpecialLinearGroup (Fin (m + 1)) F) = 1 := congrArg Subtype.val hx
       have hxZ := hker h1
@@ -195,7 +197,7 @@ theorem ggLayerNotDFourTwoTag_PSL : GGLayerNotDFourTwoTag .PSL := by
   obtain ⟨⟨hadm, hrk⟩, ⟨hrange, hker⟩, -, -⟩ := hpres
   obtain ⟨-, hf, hn, -⟩ := hadm
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [← hrange, ← ggCentralizer_zpowers_eq] at hC
+  rw [← hrange, ← centralizer_zpowers'] at hC
   obtain ⟨A, hA⟩ : ∃ A : GL (Fin (m + 1)) (GaloisField 2 f),
       (y⁻¹, A) ∈ LinFusion.ggInducedPairs ψ :=
     LinFusion.exists_mem_ggInducedPairs (y := y⁻¹) hrk ψ hker (by rwa [inv_inv])
@@ -211,7 +213,7 @@ theorem ggLayerNotDFourTwoTag_PSL : GGLayerNotDFourTwoTag .PSL := by
     exact ⟨A⁻¹ ^ k, e ▸ h⟩
   have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   obtain ⟨d, D, _, _, hd, hD2, hFD, ⟨e⟩⟩ := ggAKFT_exists_psl_of_isComponentOf_sl
-    (F := GaloisField 2 f) hker hp hp2 (ggIsPGroup_zpowers_of_pow_eq_one hy) hEA hC
+    (F := GaloisField 2 f) hker hp hp2 (isPGroup_zpowers_four hy) hEA hC
   obtain ⟨a, ha⟩ : ∃ a : ℕ, Nat.card D = 2 ^ a := by
     have : Fintype D := Fintype.ofFinite D
     obtain ⟨k, -, hk⟩ := FiniteField.card D 2

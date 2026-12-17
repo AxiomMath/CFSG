@@ -26,7 +26,7 @@ public theorem signedIrreducibleCharacter_degree_int
     (hchi : Section3.IsSignedIrreducibleCharacter chi) :
     ∃ n : ℤ, n ≠ 0 ∧ chi 1 = (n : ℂ) := by
   rcases hchi with ⟨epsilon, hepsilon, mu, hmu, rfl⟩
-  rcases Section12.positive_degree_nat_of_isIrreducibleCharacterOnGroup hmu with
+  rcases Section4.positiveNatDegree_of_irreducible_pf43 hmu with
     ⟨m, hmpos, hmdeg⟩
   have hmuOne : mu 1 = (m : ℂ) := by
     simpa [Section1.degree] using hmdeg

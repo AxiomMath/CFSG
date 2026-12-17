@@ -122,20 +122,6 @@ end Lift
 
 section Fix
 
-theorem fixSubgroup_conj_eq {G : Type*} [Group G] (g : G) :
-    fixSubgroup (MulAut.conj g) = Subgroup.centralizer ({g} : Set G) := by
-  ext y
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 : g * y * g⁻¹ = y := h
-    calc y * g = (g * y * g⁻¹) * g := by rw [h1]
-      _ = g * y := by group
-  · intro h
-    show g * y * g⁻¹ = y
-    calc g * y * g⁻¹ = (y * g) * g⁻¹ := by rw [h]
-      _ = y := by group
-
 end Fix
 
 section CoverDich
@@ -224,9 +210,9 @@ theorem comp_dichotomy_cover {p : ℕ} (hp : p.Prime) {Good : ∀ (T : Type) [Gr
   have hαβ : ∀ x, π (α x) = β (π x) := by
     intro x
     simp [hα, hβ, MulAut.conj_apply]
-  have hfixα : fixSubgroup α = Subgroup.centralizer ({k'} : Set ↥K) := fixSubgroup_conj_eq k'
+  have hfixα : fixSubgroup α = Subgroup.centralizer ({k'} : Set ↥K) := StandardType.ggTBJ_fixSubgroup_conj k'
   have hfixβ : fixSubgroup β = Subgroup.centralizer ({π k'} : Set (↥K ⧸ Subgroup.center ↥K)) :=
-    fixSubgroup_conj_eq (π k')
+    StandardType.ggTBJ_fixSubgroup_conj (π k')
   have hbar1 : π k' ≠ 1 := fun h => hkZ ((QuotientGroup.eq_one_iff _).1 h)
   have hbarp : (π k') ^ p = 1 := by
     rw [← map_pow]

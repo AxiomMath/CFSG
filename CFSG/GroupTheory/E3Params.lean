@@ -19,7 +19,7 @@ theorem aSet_aParam_nonempty [Finite W] {X : Subgroup (MulAut W)}
   · have hne : {k : ℕ | 0 < k ∧ (E3.aSet k X).Nonempty}.Nonempty := by
       by_contra hne
       rw [Set.not_nonempty_iff_eq_empty] at hne
-      rw [hne, csSup_empty] at h
+      rw [hne, sSup_empty] at h
       exact lt_irrefl 0 h
     have hmem : sSup {k : ℕ | 0 < k ∧ (E3.aSet k X).Nonempty} ∈
         {k : ℕ | 0 < k ∧ (E3.aSet k X).Nonempty} :=
@@ -59,7 +59,7 @@ theorem exists_mQuot_two_of_mem_aSet_two {W : Type} [CommGroup W] [Finite W]
   rcases hcases with h0 | h1 | h2
   · exfalso
     have hCeq : C = A :=
-      (E3.mQuot_eq_zero_iff (CFSG.Quasithin.E3.isPGroup_of_isElemAbelian2 hAel) hCA).1 h0
+      (E3.mQuot_eq_zero_iff (IsElemAbelian2.isPGroup hAel) hCA).1 h0
     exact hfix (by rw [hCeq])
   · exfalso
     exact hfix (hAprop C hCA (by omega))

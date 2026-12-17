@@ -7,6 +7,8 @@ public import CFSG.LinearAlgebra.SteinbergBQNaturalThreeStabilizers
 public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.Quasithin.SteinbergCCLocalSylowAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,10 +53,6 @@ end Alternatives
 section Stabilizers
 
 variable {G : Type} [Group G] [Finite G] {T L M : Subgroup G}
-
-omit [Finite G] in
-theorem units_zmod_two_eq_one : ∀ v : (ZMod 2)ˣ, v = 1 := by
-  decide
 
 theorem exists_qtnqU_action (h : QTNQ T L M) :
     ∃ c : (L ⧸ CFSG.solvableRadical L) →* MulAut (qtnqU L M),

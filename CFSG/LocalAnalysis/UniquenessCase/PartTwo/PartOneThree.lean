@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DataThree
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R
 import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 
 public section
 
@@ -20,7 +21,7 @@ theorem r6_1_dataOfSetup (hS : Standing G) (S : Setup G) : UC6.R6_1 (dataOfSetup
   constructor
   · rintro ⟨hN, hXN⟩
     have h2 : 2 ≤ CFSG.Open.pRank p (N ⊓ S.M) :=
-      (UC6.two_le_pRank_of_not_isCyclic hp.1 hp.2 hXp hnc).trans
+      (RankThreeTheoremC.two_le_pRank_of_not_isCyclic hp.1 hp.2 hXp hnc).trans
         (CFSG.SectionRank.pRank_mono hp.1.one_lt (le_inf hXN hXM))
     exact (hN.2 _ S.witness.maxLocal.1 (hw.u2 N hN.1 h2)).symm
   · intro hN
@@ -31,7 +32,7 @@ theorem r6_1_dataOfSetup (hS : Standing G) (S : Setup G) : UC6.R6_1 (dataOfSetup
 theorem r6_3_dataOfSetup (hS : Standing G) (hUC : rankThreeUC G) (hC : AGL81TheoremC G)
     (S : Setup G) : UC6.R6_3 (dataOfSetup hS S) := by
   intro r hr hr2 E hEM hEel hEcard hΓ
-  have hE2 : 2 ≤ CFSG.Open.pRank r E := UC6.le_pRank_of_elemAbelian hr le_rfl hEel hEcard
+  have hE2 : 2 ≤ CFSG.Open.pRank r E := GLTheoremA.S11.y10xE_le_pRank hr le_rfl hEel hEcard
   ext N
   constructor
   · rintro ⟨hN, hEN⟩

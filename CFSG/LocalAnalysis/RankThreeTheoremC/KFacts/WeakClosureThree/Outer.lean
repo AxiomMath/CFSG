@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Outer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.GlueGroup
 public import CFSG.HardMathSupport.Lang.Coordinator.ONanOuterSylowCyc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Defs
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -61,7 +62,7 @@ theorem outerThreeInner_of_fixedOrder (hLie : LieOrderFormulasInput)
       obtain ⟨hdiv, hD4, hT3⟩ := three_lie_conditions hq2 hN hS3
       exact mem_inner_of_lie_model_cyc hLie hb hadm hmodel ht Nat.prime_three (by norm_num) hpK
         hdiv (fun h => hD4 ⟨h.1, h.2.1⟩) (fun h => hT3 h.1) S.isPGroup S.not_dvd_index hα3 hαS
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     refine mem_inner_of_not_dvd_card_outer Nat.prime_three ?_ hα3
     rw [Nat.card_congr (equivalence (e.trans e')).toEquiv]

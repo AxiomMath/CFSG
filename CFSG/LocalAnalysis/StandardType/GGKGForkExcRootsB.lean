@@ -41,15 +41,6 @@ private lemma ggKGEb_zetaVec_pow_eq_one {τ : Tag} {K : Type} [Field K] {p : ℕ
   rw [← zpow_natCast, ← zpow_mul, ggKGEb_zetaUnit_zpow_eq_one_iff]
   exact ⟨e i, by ring⟩
 
-private lemma ggKGEb_sum_single_mul {τ : Tag} (j : Fin τ.rank) (v : Fin τ.rank → ℤ) :
-    (∑ k, (Pi.single j 1 : Fin τ.rank → ℤ) k * v k) = v j := by
-  rw [Finset.sum_eq_single j]
-  · simp
-  · intro k _ hk
-    simp [hk]
-  · intro hj
-    exact absurd (Finset.mem_univ j) hj
-
 private lemma ggKGEb_sum_two_single_mul {τ : Tag} (i i' : Fin τ.rank) (a b : ℤ)
     (v : Fin τ.rank → ℤ) :
     (∑ k, ((a • (Pi.single i 1 : Fin τ.rank → ℤ) + b • (Pi.single i' 1 : Fin τ.rank → ℤ)) k)
@@ -84,34 +75,6 @@ private lemma ggKGEb_smul_modEq {τ : Tag} {K : Type} [Field K] {p : ℕ} {ζ : 
   have h2 : ggKGEb_zetaUnit ζ hζ hp ^ ((w • v) j - v j) = 1 := by
     rw [zpow_sub, hb, mul_inv_cancel]
   exact (ggKGEb_zetaUnit_zpow_eq_one_iff hζ hp _).1 h2
-
-private lemma ggKGEb_isRoot_smul {τ : Tag} {v : Fin τ.rank → ℤ} (hv : IsRoot τ v)
-    (w : WeylGroup τ) : IsRoot τ (w • v) := by
-  induction w using (coxeterSystem τ).simple_induction_left with
-  | one => rwa [one_smul]
-  | mul_simple_left w i ih => rw [mul_smul, simple_smul]; exact IsRoot.reflect i ih
-
-private lemma ggKGEb_reflect_neg {τ : Tag} (i : Fin τ.rank) (v : Fin τ.rank → ℤ) :
-    reflect τ i (-v) = -reflect τ i v := by
-  funext j
-  by_cases hj : j = i
-  · subst hj
-    simp only [reflect, Pi.neg_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same,
-      mul_one, mul_neg, Finset.sum_neg_distrib]
-    ring
-  · simp [reflect, hj]
-
-private lemma ggKGEb_isRoot_neg {τ : Tag} {v : Fin τ.rank → ℤ} (hv : IsRoot τ v) :
-    IsRoot τ (-v) := by
-  induction hv using IsRoot.rec with
-  | basis j =>
-    have h : (-Pi.single j 1 : Fin τ.rank → ℤ) = reflect τ j (Pi.single j 1) := by
-      rw [reflect_single_self]
-    rw [h]
-    exact IsRoot.reflect j (.basis j)
-  | reflect i hw ih =>
-    have h := IsRoot.reflect i ih
-    rwa [ggKGEb_reflect_neg] at h
 
 theorem ggKGExc_familyKernel_allPTorsion {τ : Tag} {k : Type} [Field k] {p : ℕ} (hp : p.Prime)
     (hp3 : 3 ≤ p) {ζ : k} (hζ : IsPrimitiveRoot ζ p) {ι : Type} (a : ι → Fin τ.rank → kˣ)
@@ -213,8 +176,8 @@ theorem ggKGExc_familyKernel_killRoot {τ : Tag}
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hβ
     rcases hβ with rfl | rfl
     · exact ⟨hγ, hker⟩
-    · refine ⟨ggKGEb_isRoot_neg hγ, fun i => ?_⟩
-      rw [← neg_one_smul (R := ℤ) γ, rootChar_zsmul, hker i]
+    · refine ⟨IsRoot.neg hγ, fun i => ?_⟩
+      rw [← neg_one_smul (R := ℤ) γ, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hker i]
       simp
 
 theorem ggKGExc_familyStabilizer_allPTorsion {τ : Tag}
@@ -231,7 +194,7 @@ theorem ggKGExc_familyStabilizer_allPTorsion {τ : Tag}
           (w • (Pi.single i 1 : Fin τ.rank → ℤ)) j - (Pi.single i 1 : Fin τ.rank → ℤ) j :=
         fun j => ggKGEb_smul_modEq hζ hp hall hw (Pi.single i 1) j
       have hroot : IsRoot τ (w • (Pi.single i 1 : Fin τ.rank → ℤ)) :=
-        ggKGEb_isRoot_smul (IsRoot.basis i) w
+        IsRoot.smul (IsRoot.basis i) w
       rcases ggKGExc_root_eq_of_modEq hτ hp hp3 hroot (IsRoot.basis i) (c := 1)
           (fun j => by simpa using hmod j) with h | h
       · exact h

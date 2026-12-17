@@ -44,11 +44,11 @@ theorem rigid_product_coverage
     have hΛD : Λ ≤ Kz fullQ x ⊓ Kz fullQ t :=
       le_inf (hΛleK.trans hKleP) (hΛJK.trans hJKleR)
     have hOKleOP : pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 (Kz fullQ x) :=
-      Bg.Pu5.pPrimeCoreOf_le_of_isPCompIn
+      Th2.Bal.pPrimeCoreOf_le_of_pCompIn
         ⟨hKleP, CFSG.ComponentClassification.CatalogueBPrimeJoin.pComponent_subgroupOf_of_le
           hKleP hPleCx hK.1.1.2.2.2⟩
     have hOJKleOR : pPrimeCoreOf 2 (J K) ≤ pPrimeCoreOf 2 (Kz fullQ t) :=
-      Bg.Pu5.pPrimeCoreOf_le_of_isPCompIn
+      Th2.Bal.pPrimeCoreOf_le_of_pCompIn
         ⟨hJKleR, CFSG.ComponentClassification.CatalogueBPrimeJoin.pComponent_subgroupOf_of_le
           hJKleR hRleCt hJKrig.1.1.2.2.2⟩
     refine ⟨?_, ?_⟩
@@ -82,10 +82,10 @@ theorem rigid_product_coverage
       rw [hjo]
       exact Subgroup.mul_mem_sup (hΛD hlΛ) (hOJKleOR hoO)
   refine ⟨le_antisymm ?_ ?_, le_antisymm ?_ ?_⟩
-  · exact sup_le inf_le_left (TwoThin.pPrimeCoreOf_le _)
+  · exact sup_le inf_le_left (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _)
   · conv_lhs => rw [show Kz fullQ x = sSup (RigidSet fullQ x) from rfl]
     exact sSup_le fun K hK => (hstep K hK).1
-  · exact sup_le inf_le_right (TwoThin.pPrimeCoreOf_le _)
+  · exact sup_le inf_le_right (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _)
   · conv_lhs => rw [show Kz fullQ t = sSup (RigidSet fullQ t) from rfl]
     exact sSup_le fun L hL => by
       rw [hEq] at hL

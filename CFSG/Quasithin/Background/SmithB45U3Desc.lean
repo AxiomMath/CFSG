@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SmithB45U3Class
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesInternal
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bDiagram
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -59,28 +61,10 @@ theorem card_letJ (a b : Fin s → Bool) : (letJ s a b).card = cntS a b + 2 * cn
   cases a i <;> cases b i <;> simp
 
 theorem letJ_nonempty {a b : Fin s → Bool} (h : wtJ s a b ≠ 0) : (letJ s a b).Nonempty := by
-  rw [Finset.nonempty_iff_ne_empty]
+  rw [← Finset.ne_empty_iff_nonempty]
   intro he
   apply h
   rw [← sum_letJ, he, Finset.sum_empty]
-
-theorem eq_of_sum_two_pow_eq {C C' : Finset ℕ} (h : ∑ j ∈ C, 2 ^ j = ∑ j ∈ C', 2 ^ j) :
-    C = C' := by
-  have h1 := congrArg (fun n => n.bitIndices.toFinset) h
-  simpa only [Finset.toFinset_bitIndices_sum_two_pow] using h1
-
-theorem sum_two_pow_lt {n : ℕ} {C : Finset ℕ} (hC : C ⊆ Finset.range n)
-    (hne : C ≠ Finset.range n) : ∑ j ∈ C, 2 ^ j < 2 ^ n - 1 := by
-  obtain ⟨i, hi, hiC⟩ := Finset.exists_of_ssubset (Finset.ssubset_iff_subset_ne.mpr ⟨hC, hne⟩)
-  have h1 : ∑ j ∈ C, 2 ^ j ≤ ∑ j ∈ (Finset.range n).erase i, 2 ^ j :=
-    Finset.sum_le_sum_of_subset (fun j hj => Finset.mem_erase.mpr
-      ⟨fun h => hiC (h ▸ hj), hC hj⟩)
-  have h2 := Finset.sum_erase_add (Finset.range n) (fun j => 2 ^ j) hi
-  have h3 : ∑ j ∈ Finset.range n, 2 ^ j = 2 ^ n - 1 := by
-    rw [Nat.geomSum_eq (le_refl 2)]
-    simp
-  have h4 : 1 ≤ 2 ^ i := Nat.one_le_two_pow
-  omega
 
 theorem shiftSet_eq_of_modEq {n d : ℕ} (hn : 1 ≤ n) {C : Finset ℕ}
     (hC : C ⊆ Finset.range (2 * n)) (hfull : C ≠ Finset.range (2 * n))
@@ -117,7 +101,7 @@ theorem shiftSet_eq_of_modEq {n d : ℕ} (hn : 1 ≤ n) {C : Finset ℕ}
   have heq : ∑ j ∈ C', 2 ^ j = ∑ j ∈ C, 2 ^ j :=
     Nat.ModEq.eq_of_lt_of_lt (hval.trans hmod) (sum_two_pow_lt hC'sub hfull')
       (sum_two_pow_lt hC hfull)
-  exact eq_of_sum_two_pow_eq heq
+  exact digits_eq_of_sum_eq heq
 
 theorem two_mul_le_card_mul {n d : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d) {C : Finset ℕ}
     (hC : C ⊆ Finset.range (2 * n)) (hne : C.Nonempty)
@@ -321,7 +305,7 @@ theorem u3_exists_label (hK : Nat.card K = (2 ^ s) ^ 2) (hnt : ∃ g, ρ g ≠ 1
     intro x
     have := hid x
     rw [matRepE_apply] at this
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   have hmat' : CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g = 1 := by
     have : (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g).map ιD =
         (1 : Matrix (Fin _) (Fin _) (EndRing ρ)).map ιD := by
@@ -364,7 +348,7 @@ theorem u3_descent (hK : Nat.card K = (2 ^ s) ^ 2) (hnt : ∃ g, ρ g ≠ 1) :
   refine ⟨d, hd1, hDcard, fun b => ?_⟩
   have : CharP (EndRing ρ) 2 :=
     charP_of_injective_algebraMap (algebraMap (ZMod 2) (EndRing ρ)).injective 2
-  have hs := one_le_s hK
+  have hs := StandardType.ClassicalPosition.fePSU_f_pos hK
   have hK' : Nat.card K = 2 ^ (2 * s) := by rw [hK, ← pow_mul, mul_comm]
   obtain ⟨e, E, hEF, hEfin, hEchar, ιK, ιD, -, -, -, -, -, -, -, hfrobD, -⟩ :=
     CFSG.QuasithinUnique.Setup.SL2Modules.finite_fields_common_extension 2

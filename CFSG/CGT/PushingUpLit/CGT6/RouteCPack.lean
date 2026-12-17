@@ -5,6 +5,8 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Tactic.NormNum.Ineq
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -208,16 +210,6 @@ theorem foldl_mul_intertwine {n : ℕ} (E : Matrix (Fin n) (Fin 6) (ZMod 2))
     refine foldl_mul_intertwine E Gm φ ψ hG w _ _ (by simp [length_gen]) ?_
     rw [Matrix.mul_assoc, hG l, ← Matrix.mul_assoc, h, Matrix.mul_assoc,
       toMat_mul 6 6 6 A _ hA]
-
-theorem vec_eq_of_add_eq_zero {n : ℕ} {u v : Fin n → ZMod 2} (h : u + v = 0) : u = v := by
-  funext i
-  have := congrFun h i
-  simp only [Pi.add_apply, Pi.zero_apply] at this
-  revert this
-  generalize u i = a
-  generalize v i = b
-  revert a b
-  decide
 
 @[expose] def KRel {n : ℕ} (E : Matrix (Fin n) (Fin 6) (ZMod 2)) (Kels : List ℕ) : Prop :=
   (∀ x ∈ Kels, E.mulVec (bitVec 6 x) = 0) ∧

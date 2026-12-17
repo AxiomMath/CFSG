@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.SimsAscBridgeTypes
 public import CFSG.RankThree.PartTwo.Sec18.Item189KTypeBridge
 import CFSG.RankThree.PartTwo.Sec20.SimsAscBridgeSimple
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -15,13 +17,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 namespace AscBridge
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem even_of_two_pow_mod_three {m : ℕ} (h : 2 ^ m % 3 = 1) : Even m := by
-  rcases Nat.even_or_odd m with he | ⟨k, rfl⟩
-  · exact he
-  · exfalso
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod] at h
-    norm_num at h
 
 omit [Finite G] in
 theorem yAlphaClass_of_isRankOneType {M X T : Subgroup G} {c : G}
@@ -44,7 +39,7 @@ theorem yAlphaClass_of_isRankOneType {M X T : Subgroup G} {c : G}
   · exact Or.inr (Or.inr (Or.inl (Or.inl ⟨p, f, hp, hf, hpf, hiso⟩)))
   · by_cases hp2 : p = 2
     · subst hp2
-      exact Or.inr (Or.inr (Or.inr ⟨f, even_of_two_pow_mod_three hpf, hf, hiso⟩))
+      exact Or.inr (Or.inr (Or.inr ⟨f, even_of_two_pow_mod_three_eq_one hpf, hf, hiso⟩))
     · exact Or.inr (Or.inr (Or.inl (Or.inr ⟨p, f, hp, hp2, hf, hpf, hiso⟩)))
   · exact Or.inl hiso
 
@@ -58,7 +53,7 @@ theorem inCatalog_yAlpha {A M L N : Subgroup G} {c : G} {T : Subgroup G} {i j : 
   have hYRX : yTwenty X c ⊔ CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) ≤ X :=
     sup_le (normalClosureIn_le hcX) ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hKTX)
   have hXtop : X ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot hset.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hX.1)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hset.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hX.1)
   have hYRtop : yTwenty X c ⊔ CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) ≠ ⊤ :=
     ne_top_of_le_ne_top hXtop hYRX
   have hKG : IsKGroup ↥(yTwenty X c ⊔ CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T)) :=

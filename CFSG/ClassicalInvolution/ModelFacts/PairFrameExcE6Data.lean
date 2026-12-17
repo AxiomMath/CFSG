@@ -27,17 +27,6 @@ theorem iform_thetaE6_eq_zero_iff : ∀ σ ∈ rootFinset .E6,
     (iform thetaE6 σ = 0 ↔ σ ⟨1, by decide⟩ = 0) := by
   decide +kernel
 
-theorem iform_self_isRoot_E6 {σ : Fin (Tag.rank .E6) → ℤ} (hσ : IsRoot .E6 σ) : iform σ σ = 2 := by
-  have h : ∀ σ ∈ rootFinset .E6, iform σ σ = 2 := by decide +kernel
-  exact h σ (mem_rootFinset.2 hσ)
-
-theorem abs_iform_le_two_E6 {ρ σ : Fin (Tag.rank .E6) → ℤ} (hρ : IsRoot .E6 ρ)
-    (hσ : IsRoot .E6 σ) : |iform ρ σ| ≤ 2 := by
-  have h := iform_sq_le ρ σ
-  rw [iform_self_isRoot_E6 hρ, iform_self_isRoot_E6 hσ] at h
-  rw [abs_le]
-  constructor <;> nlinarith
-
 theorem even_iform_self_E6 (y : Fin (Tag.rank .E6) → ℤ) : Even (iform y y) := by
   have h : ∀ z : Fin (Tag.rank .E6) → ZMod 2,
       ∑ i, ∑ j, z i * ((Tag.symmetrizedCartan .E6 i j : ℤ) : ZMod 2) * z j = 0 := by

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEnd4
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEnd43N
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSingle
 public import CFSG.Sporadic.HeldB.AllFixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -58,12 +59,12 @@ theorem exists_decomposition {M K K' : Subgroup X} {r : X} (hrr : r * r = 1)
     ∃ k ∈ K ⊓ centralizer ({r} : Set X), ∃ k' ∈ K' ⊓ centralizer ({r} : Set X),
       ∃ o ∈ oddIn M ⊓ centralizer ({r} : Set X), t = k' * k * o := by
   have hOMN : M ≤ normalizer ((oddIn M : Subgroup X) : Set X) := GrS4.self_le_normalizer_oddIn M
-  have hOodd : Odd (Nat.card ↥(oddIn M)) := UnbalancedCorr.odd_card_map_pPrimeCore M
+  have hOodd : Odd (Nat.card ↥(oddIn M)) := UnbalancedGS.odd_card_map_pPrimeCore_two M
   have hri : r⁻¹ = r := inv_eq_of_mul_eq_one_right hrr
   obtain ⟨y, hy, o₀, ho₀, rfl⟩ :=
-    Single.exists_mul_of_mem_sup (sup_le (hKM.trans hOMN) (hK'M.trans hOMN)) ht
+    mem_sup_decomp (sup_le (hKM.trans hOMN) (hK'M.trans hOMN)) ht
   rw [sup_comm] at hy
-  obtain ⟨k'₀, hk'₀, k₀, hk₀, rfl⟩ := Single.exists_mul_of_mem_sup hK'NK hy
+  obtain ⟨k'₀, hk'₀, k₀, hk₀, rfl⟩ := mem_sup_decomp hK'NK hy
   have fix : ∀ {H : Subgroup X}, r ∈ normalizer (H : Set X) →
       (∀ k ∈ H, k⁻¹ * r⁻¹ * k * r ∈ oddIn M) → ∀ k ∈ H,
         ∃ o ∈ H ⊓ oddIn M, r * (k * o) = k * o * r := by
@@ -115,7 +116,7 @@ theorem false_of_core_trivial_involution
   have hK'NK : K' ≤ normalizer (K : Set X) := (GrS5.commutator_le_of_ne hKM hK'M hKc hK'c hne).2
   have hOK : oddIn K ≤ oddIn M := GSLit.map_pPrimeCore_le_of_isPComponent hKM hKc
   have hOMN : M ≤ normalizer ((oddIn M : Subgroup X) : Set X) := GrS4.self_le_normalizer_oddIn M
-  have hOodd : Odd (Nat.card ↥(oddIn M)) := UnbalancedCorr.odd_card_map_pPrimeCore M
+  have hOodd : Odd (Nat.card ↥(oddIn M)) := UnbalancedGS.odd_card_map_pPrimeCore_two M
   have hrCa : r ∈ centralizer ({a} : Set X) := mem_centralizer_singleton_iff.mpr har.symm
   have haCr : a ∈ Cr := mem_centralizer_singleton_iff.mpr har
   have hrL : r ∈ normalizer (L : Set X) := hCaN hrCa
@@ -139,7 +140,7 @@ theorem false_of_core_trivial_involution
     obtain ⟨l, hl, rfl⟩ := exists_heL_eq (e := e') hp
     have hl' : l ∈ T ⊔ (pPrimeCore 2 L').map L'.subtype := by rw [hcov]; exact hl
     obtain ⟨t, ht, u, hu, rfl⟩ :=
-      Single.exists_mul_of_mem_sup (hTL'.trans (GrS4.self_le_normalizer_oddIn L')) hl'
+      mem_sup_decomp (hTL'.trans (GrS4.self_le_normalizer_oddIn L')) hl'
     have hu' : u ∈ L' := map_subtype_le _ hu
     refine ⟨t, ht, ?_⟩
     rw [heN_eq_heL (hTL' ht), heL_mul (hTL' ht) hu', (heL_eq_one_iff hu').mpr hu, mul_one]
@@ -212,7 +213,7 @@ theorem false_of_core_trivial_involution
     rw [← heN_inv haN, ← heN_mul (inv_mem haN) hkN, ← heN_mul (mul_mem (inv_mem haN) hkN) haN]
     refine (mem_imN hK'N).mpr ⟨_, mem_inf.mpr ⟨?_, mul_mem (mul_mem (inv_mem haCr)
       (mem_inf.mp hk).2) haCr⟩, rfl⟩
-    rw [hK'def, mem_conjugate_iff, show a * (a⁻¹ * k * a) * a⁻¹ = k by group]
+    rw [hK'def, SolAltLit.mem_conjugate_iff_conj, show a * (a⁻¹ * k * a) * a⁻¹ = k by group]
     exact (mem_inf.mp hk).1
   · intro y hy
     obtain ⟨k', hk', rfl⟩ := (mem_imN hK'N).mp hy
@@ -220,6 +221,6 @@ theorem false_of_core_trivial_involution
     rw [← heN_inv haN, ← heN_mul haN hk'N, ← heN_mul (mul_mem haN hk'N) (inv_mem haN)]
     refine (mem_imN hKN).mpr ⟨_, mem_inf.mpr ⟨?_, mul_mem (mul_mem haCr (mem_inf.mp hk').2)
       (inv_mem haCr)⟩, rfl⟩
-    exact mem_conjugate_iff.mp (mem_inf.mp hk').1
+    exact SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp hk').1
 
 end CFSG.ComponentClassification.GrSLit.HeDiag

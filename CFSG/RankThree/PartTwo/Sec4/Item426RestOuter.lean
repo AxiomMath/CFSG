@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.KFacts.K72SLPiCField
 import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 import CFSG.RankThree.PartTwo.Sec13.Item134Residual
+import CFSG.Shared.RankThree.PartTwo.Sec4.LThreePiKind
 
 public section
 
@@ -170,18 +171,6 @@ theorem outer_SL (h : ConfigRest X α P) (hout : ¬ IsInnerAut α) {K : Type} [F
     obtain ⟨hQq, hQθ⟩ := Item426.isQuasisimple_SL_three K₀
     exact ⟨σ, hσo, h.nonempty_quotTheta_equiv_of_mem hQq hQθ hQ₂ eP⟩
 
-theorem three_dvd_of_orderOf {p f : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData p f K)
-    {σ : K ≃+* K} (hσo : orderOf σ = 3) : 3 ∣ f := by
-  have : Finite K := hK.finite
-  have hc := CFSG.GH74.GLS.IVK.fixedField_card_pow σ
-  rw [hσo, hK.card] at hc
-  have hdvd : Nat.card (CFSG.GH74.GLS.IVK.fixedField σ) ∣ p ^ (2 * f) :=
-    ⟨Nat.card (CFSG.GH74.GLS.IVK.fixedField σ) ^ 2, by rw [← hc]; ring⟩
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hK.prime).mp hdvd
-  rw [hi, ← pow_mul] at hc
-  have h3i := Nat.pow_right_injective hK.prime.two_le hc
-  omega
-
 theorem outer_SU (h : ConfigRest X α P) (hout : ¬ IsInnerAut α) {p f : ℕ} {K : Type} [Field K]
     (hK : UnitaryFieldData p f K) (hq : 2 < p ^ f) (hp3 : p ≠ 3) (e : X ≃* unitarySU p f K 3) :
     3 ∣ f ∧ 2 < p ^ (f / 3) ∧ ∃ (K₀ : Type) (_ : Field K₀), UnitaryFieldData p (f / 3) K₀ ∧
@@ -270,7 +259,7 @@ theorem outer_SU (h : ConfigRest X α P) (hout : ¬ IsInnerAut α) {p f : ℕ} {
       have h2 : ((α' g : unitarySU p f K 3) : unitaryPSU hK 3) = τ (g : unitaryPSU hK 3) := rfl
       rw [hτH] at h2
       exact QuotientGroup.eq.mp (h1.trans h2.symm)
-    have h3f : 3 ∣ f := three_dvd_of_orderOf hK hσo
+    have h3f : 3 ∣ f := HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3NF.three_dvd_of_orderOf hK hσo
     have hcongr : MulAut.congr γ σs = γ * σs * γ⁻¹ := by
       ext x
       rfl

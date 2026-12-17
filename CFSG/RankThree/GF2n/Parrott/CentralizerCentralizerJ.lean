@@ -229,7 +229,7 @@ theorem card_centralizerJ_eq_two_pow_nine_of_notMem_center (h : Tim79a.ParrottHy
       orderOf_eq_prime (QuotientV.pow_two_eq_one_V h _) hCne
     constructor
     · intro hx
-      rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two horder hx with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_two horder hx with h | h
       · left
         rw [← ofMul_toMul x]
         simpa using congrArg Additive.ofMul h

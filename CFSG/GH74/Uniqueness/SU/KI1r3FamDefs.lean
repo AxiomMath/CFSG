@@ -21,7 +21,7 @@ theorem FourFix.of_mulEquiv {K K' : Type} [Group K] [Finite K] [Group K'] [Finit
   have hα2 : α ^ 2 = 1 := by rw [hα, ← map_pow, hα', map_one]
   rcases h α hα2 with ⟨V, hV, hVel, hVc⟩ | h4
   · left
-    refine ⟨V.map e.toMonoidHom, ?_, SU4.isElemAbelian_map e.toMonoidHom hVel, ?_⟩
+    refine ⟨V.map e.toMonoidHom, ?_, Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map e.toMonoidHom hVel, ?_⟩
     · rintro _ ⟨v, hv, rfl⟩
       have h1 : α v = v := hV v hv
       have h2 : e.symm (α' (e v)) = v := h1

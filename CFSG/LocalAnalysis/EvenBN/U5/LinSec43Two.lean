@@ -33,7 +33,7 @@ theorem lin_sec43_two_aux (h41 : c.Sec41) {A₀ : Subgroup G} (hA₀S : A₀ ≤
     (hA₀el : CFSG.IsElementaryAbelian 2 A₀) (hcard : (2 ^ f) ^ 10 < Nat.card A₀)
     (hDB : A₀ ⊓ d.D ≤ c.Bc) : A₀ ≤ c.Bc := by
   have hcomm : ∀ a ∈ A₀, ∀ b ∈ A₀, a * b = b * a := fun a ha b hb =>
-    LinearThree.comm_of_isElemAbelian
+    RankThreeTheoremC.parity_comm
       (CFSG.Open.isElemAbelian_of_isElementaryAbelian (h := hA₀el)) ha hb
   have hkey : ∀ x ∈ A₀, Nat.card (A₀ ⊓ d.D : Subgroup G) ≤
       Nat.card (c.Bc ⊓ centralizer ({x} : Set G) : Subgroup G) := by
@@ -46,7 +46,7 @@ theorem lin_sec43_two_aux (h41 : c.Sec41) {A₀ : Subgroup G} (hA₀S : A₀ ≤
   ·
     have hc2 := lin43_card_le_DQ hl k c hA
     by_contra hnot
-    obtain ⟨x, hxA, hxB⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+    obtain ⟨x, hxA, hxB⟩ := not_le_iff_exists_mem_notMem.1 hnot
     obtain ⟨d', hd', q', hq', rfl⟩ := lin43_exists_mul_DQ hl k c x (hA hxA)
     have hq'1 : q' ≠ 1 := by
       rintro rfl
@@ -70,7 +70,7 @@ theorem lin_sec43_two_aux (h41 : c.Sec41) {A₀ : Subgroup G} (hA₀S : A₀ ≤
       rintro rfl
       apply hxDQ
       rw [mul_one]
-      exact mul_mem (mem_sup_left hd') (mem_sup_right hq')
+      exact mul_mem (Subgroup.mem_sup_left hd') (Subgroup.mem_sup_right hq')
     have h1 := lin43_card_Bc_cent_le_p hl k c h41 hd' hp.1 hp1 hq'
     have h2 := hkey _ hxA
     have h3 : Nat.card A₀ ≤ (2 ^ f) ^ 10 := by

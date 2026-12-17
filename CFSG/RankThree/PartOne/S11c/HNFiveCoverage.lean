@@ -19,42 +19,39 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.PrimitiveBase
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.ThSchreier.GlobalIndexBase
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate10090
-public import Certificates.Certificate10090Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2309
 public import Certificates.Certificate2311
 public import Certificates.Certificate2313
 public import Certificates.Certificate2314
-public import Certificates.Certificate2315
 public import Certificates.Certificate2317
 public import Certificates.Certificate2323
 public import Certificates.Certificate2324
 public import Certificates.Certificate2325
 public import Certificates.Certificate3085
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+public import CFSG.Sporadic.Presentation.LyInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2145
 
 public section
 
@@ -83,18 +80,6 @@ theorem sevenCommuteConj_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G �
   rw [map_mul, map_mul, map_pow, MulEquiv.apply_symm_apply, map_inv, MulEquiv.apply_symm_apply]
   exact hga
 
-theorem card_centralizer_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nat.card (centralizer ({e x} : Set H)) = Nat.card (centralizer ({x} : Set G)) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv e.symm.toEquiv fun y => ?_)
-  simp only [mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv]
-  constructor
-  · intro h
-    have := congrArg e.symm h
-    simpa [map_mul, Commute, SemiconjBy] using this
-  · intro h
-    apply e.symm.injective
-    simpa [map_mul, Commute, SemiconjBy] using h
-
 theorem coverage_data_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {f₀ : H}
     (hf₀ : orderOf f₀ = 5) (hf₀u : ∃ u : H, orderOf u = 7 ∧ f₀ * u = u * f₀)
     (hc₀ : Nat.card (centralizer ({f₀} : Set H)) = 630000) :
@@ -104,7 +89,7 @@ theorem coverage_data_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* 
   refine ⟨by rw [MulEquiv.orderOf_eq]; exact hf₀,
     ⟨e.symm u, by rw [MulEquiv.orderOf_eq]; exact hu, ?_⟩, ?_⟩
   · rw [← map_mul, ← map_mul, hfu]
-  · rw [← card_centralizer_of_mulEquiv e (e.symm f₀), MulEquiv.apply_symm_apply, hc₀]
+  · rw [← card_centralizer_equiv e (e.symm f₀), MulEquiv.apply_symm_apply, hc₀]
 
 theorem exists_order_seven_commute {G : Type} [Group G] [Finite G] {w : G} {M : Subgroup G}
     (hM : M ≤ centralizer ({w} : Set G)) (hmodel : StatedClassicalModel M .PSU 3 5 1) :

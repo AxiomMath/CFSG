@@ -5,6 +5,9 @@ import CFSG.OddTranspositions.PartThree.Ten.WreathClass
 public import CFSG.OddTranspositions.PartThree.Ten.SetupQ
 import CFSG.Timmesfeld.Bridge.Asc72Bender
 import CFSG.RankThree.PartOne.FIS.PermFacts
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -133,17 +136,6 @@ theorem right_eq_of_map_eq (hB : IsSwapBlock B) {a : PSL2Model f} {i j : Fin m} 
   · rw [h1, h2]
   · rw [h1, h2, swap_comm]
 
-theorem exists_perm_pair {i j p q : Fin m} (hij : i ≠ j) (hpq : p ≠ q) :
-    ∃ σ : Perm (Fin m), σ i = p ∧ σ j = q := by
-  have hi : Function.Injective ![i, j] := by
-    intro x y h
-    fin_cases x <;> fin_cases y <;> simp_all
-  have hp : Function.Injective ![p, q] := by
-    intro x y h
-    fin_cases x <;> fin_cases y <;> simp_all
-  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair ![i, j] ![p, q] hi hp
-  exact ⟨σ, hσ 0, hσ 1⟩
-
 theorem exists_swp_mem_of_map_eq_top (hB : IsSwapBlock B) {a : PSL2Model f} {i j : Fin m}
     (hij : i ≠ j) (hs : swp a i j ∈ B)
     (htop : (conjStab B).map (SemidirectProduct.rightHom : L2Wreath f m →* Perm (Fin m)) = ⊤)
@@ -168,8 +160,8 @@ theorem inl_mem_conjStab (hm : 3 ≤ m) (hB : IsSwapBlock B)
   have hsingle : ∀ (p : Fin m) (u : PSL2Model f),
       (inl (Pi.mulSingle p u : Fin m → PSL2Model f) : L2Wreath f m) ∈ conjStab B := by
     intro p u
-    obtain ⟨a, ha, -⟩ := CFSG.RankThree.PartOne.FIS.PermFacts.exists_third hm p p
-    obtain ⟨b, hb, hba⟩ := CFSG.RankThree.PartOne.FIS.PermFacts.exists_third hm p a
+    obtain ⟨a, ha, -⟩ := exists_ne_ne hm p p
+    obtain ⟨b, hb, hba⟩ := exists_ne_ne hm p a
     obtain ⟨c, hc⟩ := hpairs a b hba.symm
     refine hB.mem_conjStab_of_commute hc ?_
     rw [inl_conj_swp _ c hba.symm, Pi.mulSingle_eq_of_ne ha, Pi.mulSingle_eq_of_ne hb]
@@ -278,7 +270,7 @@ theorem swap_block_trichotomy (hf : 2 ≤ f) (hm : 5 ≤ m) {B : Set (L2Wreath f
   have hcoatom : IsCoatom (MulAction.stabilizer (Perm (Fin m)) ({i, j} : Set (Fin m))) := by
     refine Equiv.Perm.isCoatom_stabilizer ⟨i, by simp⟩ ?_ ?_
     · obtain ⟨k, hki, hkj, -⟩ :=
-        CFSG.RankThree.PartOne.FIS.PermFacts.exists_fourth (by omega : 4 ≤ m) i j i
+        exists_ne_three (by omega : 4 ≤ m) i j i
       exact ⟨k, by simp [hki, hkj]⟩
     · rw [Set.ncard_pair hij, Nat.card_fin]
       omega

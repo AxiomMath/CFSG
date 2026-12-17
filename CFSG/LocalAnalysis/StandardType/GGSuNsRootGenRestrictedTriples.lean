@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSuNsRootGenTriples
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDGNUnitGen
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoSU34Aux7
 
 public section
 
@@ -42,9 +43,9 @@ theorem iSup_coordBlockSU_card_three_avoid_pair_eq_top
     have hAB : U.erase a ∪ U.erase b = U := by
       rw [Finset.erase_union_of_mem haB U]
       exact Finset.union_eq_left.mpr (Finset.erase_subset _ _)
-    have h4 := coordBlockSU_sup_three hK hA hB (by rw [hAB, hU])
+    have h4 := qTwoS34_sup_eq hK hA hB (by rw [hAB, hU])
     rw [hAB] at h4
-    refine (coordBlockSU_mono (Finset.subset_insert c S)).trans ?_
+    refine (ggQTwoDUnitSix_coordBlockSU_mono (Finset.subset_insert c S)).trans ?_
     rw [← h4]
     exact sup_le (le_iSup₂_of_le (U.erase a) ⟨hA, hAa⟩ le_rfl)
       (le_iSup₂_of_le (U.erase b) ⟨hB, hBb⟩ le_rfl)

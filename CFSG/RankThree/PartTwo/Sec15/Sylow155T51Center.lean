@@ -16,16 +16,6 @@ open CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree (centerThreePrime centerTh
   not_three_dvd_card_centerThreePrime isPGroup_center_quotient_centerThreePrime
   mem_centerThreePrime)
 
-private theorem card_center_of_isSLThreePiAt {X : Type} [Group X] {p e : ℕ} (hp : p.Prime)
-    (he : 1 ≤ e) (hX : Sec4.IsSLThreePiAt X (p ^ e)) : Nat.card (Subgroup.center X) = 3 := by
-  obtain ⟨K, _, _, ⟨hK, hq, ⟨φ⟩⟩ | ⟨hK, hq, ⟨φ⟩⟩⟩ := hX
-  · have hK' : Sec4.PiField true p e K := ⟨hp, he, hK⟩
-    rw [Nat.card_congr (Subgroup.centerCongr φ).toEquiv]
-    exact KFacts.card_center_slPi (π := true) hK' hq
-  · have hK' : Sec4.PiField false p e K := ⟨hp, he, hK⟩
-    rw [Nat.card_congr (Subgroup.centerCongr φ).toEquiv]
-    exact KFacts.card_center_slPi (π := false) hK' hq
-
 theorem false_of_nine_dvd_card_center (h2 : Sec4.Item4_1ThreeCover) (h43 : Sec4.Item4_3)
     (hin : Sec4.Census.CoverInputs46) {X : Type} [Group X] [Finite X] (hX : SectionFourHyp X)
     (hq : CFSG.IsQuasisimple X) (hZ3 : IsPGroup 3 (Subgroup.center X))
@@ -47,7 +37,7 @@ theorem false_of_nine_dvd_card_center (h2 : Sec4.Item4_1ThreeCover) (h43 : Sec4.
       · exact Or.inr h
     have hbd := Sec4.Census.two_or_le_two_of_isoLThreePi hS he hpi
     have hEps := hin.slThree X hq hZ3 hZ p e he hbd hpi
-    have hc3 := card_center_of_isSLThreePiAt Fact.out he
+    have hc3 := Sec13.Res5Proof.card_center_of_isSLThreePiAt Fact.out he
       (KFacts.isSLThreePiAt_of_isSLThreeEpsAt he hEps hmod hZ)
     exact hnd (dvd_of_eq hc3)
   · exact hnd (hcen (Or.inl hA6))

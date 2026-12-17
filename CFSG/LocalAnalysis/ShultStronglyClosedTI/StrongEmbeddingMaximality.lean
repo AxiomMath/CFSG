@@ -6,6 +6,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.propos
 public import CFSG.StronglyEmbedded.BenderBorelTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingOddCore
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -32,7 +34,7 @@ theorem rank_two_exists_commuting_involutions (hrank : TwoRankAtLeastTwo G) :
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨E, hcard, hsq⟩ := hrank
   obtain ⟨a, b, ha, hb, hab⟩ :=
-    CFSG.BenderSuzuki.PFchapter1section2.proposition_1_b_exists_two_distinct_nontrivial_of_card_four
+    exists_two_ne_one_of_card_eq_four
       hcard
   have hcommE : Commute a b :=
     (isMulCommutative_of_forall_sq_one hsq).is_comm.comm a b

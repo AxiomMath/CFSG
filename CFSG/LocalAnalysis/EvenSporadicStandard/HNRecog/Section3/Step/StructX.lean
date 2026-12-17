@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.XTr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.XAt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.StructGz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -55,7 +56,7 @@ theorem structXInput_holds :
       (MulEquiv.orderOf_eq (MulAut.conj c) a)
   have hqz' : IsConj q (q * z) :=
     isConj_mul_of_mem_Qz _h.cent_z _h.orderOf_z hqord
-      (fun hqz => not_isConj_of_isF5Type _hI _h (hqz ▸ hqA)) hqQ
+      (fun hqz => not_isConj_of_isF5Type' _hI _h (hqz ▸ hqA)) hqQ
   have hqz : IsConj a (q * z) := hqA.trans hqz'
   have hqzQ : q * z ∈ Qz z := (Qz z).mul_mem hqQ (self_mem_Qz hz2)
   have hqGz : q ∈ Gx z := (Subgroup.map_subtype_le (CFSG.pCore 2 ↥(Gx z))) hqQ

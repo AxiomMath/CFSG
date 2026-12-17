@@ -55,16 +55,4 @@ theorem hmat_phiMap (τ : K ≃+* K) (v : V) :
   rw [MulEquiv.apply_symm_apply]
   rfl
 
-theorem eq_one_of_mem_center_sl2 {N : Matrix.SpecialLinearGroup (Fin 2) K}
-    (hN : N ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) : N = 1 := by
-  obtain ⟨s, hs, hsN⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hN
-  rw [Fintype.card_fin] at hs
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (s - 1) ^ 2 = s ^ 2 - 1 ^ 2 := sub_pow_char s 1
-  rw [hs, one_pow, sub_self] at h1
-  have hs1 : s = 1 := sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h1)
-  ext i j
-  rw [← hsN, hs1]
-  simp
-
 end CFSG.Quasithin.Vol2.Ch10.SecB.C10KG

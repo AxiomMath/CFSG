@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Z1c
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Alt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -11,15 +13,6 @@ open CFSG.QuasithinUnique CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUni
 open CFSG.QuasithinUnique.Ch1.SporLat.M24 CFSG.QuasithinUnique.Vol2Native.A312L
 open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists lemma_1_2_4_unique
   lemma_1_2_4_existsUnique normal_conjClosure_of_pCoreOf_ne_bot
-
-theorem alt8_nonabelian : ∃ a b : alternatingGroup (Fin 8), a * b ≠ b * a := by
-  have := alternatingGroup.isSimpleGroup (α := Fin 8) (by simp)
-  refine Seven.nonabelian_of_card_not_prime ?_
-  have : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-    decide
-  rw [this]
-  norm_num
 
 theorem isExt_Z1 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)

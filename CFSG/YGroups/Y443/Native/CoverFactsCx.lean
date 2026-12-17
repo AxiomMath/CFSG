@@ -1,8 +1,6 @@
 module
 
 public import CFSG.YGroups.Y443.Native.CoverFactsWords
-public import CFSG.YGroups.Y443.Native.CoverFactsA
-import Certificates.Kernel.KDense.Y443
 public meta import CFSG.YGroups.Y443.Native.Align
 public meta import CFSG.YGroups.Y443.Native.EdgeNoncomm
 public meta import Certificates.Data.CFSGNative.MonsterAxis.Dense
@@ -14,20 +12,10 @@ public import Certificates.Certificate6007
 public import Certificates.Certificate10093
 public import Certificates.Certificate10098
 public import Certificates.Certificate10103
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10112
-public import Certificates.Certificate10115
-public import Certificates.Certificate10116
-public import Certificates.Certificate10117
-public import Certificates.Certificate10118
-public import Certificates.Certificate10119
-public import Certificates.Certificate10123
-public import Certificates.Certificate10127
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.EdgeNoncomm
+import Certificates.Kernel.KDense.Y443.Bray
+import Certificates.Kernel.KDense.Y443.Fix
+import Certificates.Kernel.KDense.Y443.Tri
 
 public section
 
@@ -42,24 +30,24 @@ open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Griess CFSG.Monster.Genera
 theorem cover_comm_p :
     wordLin omegaWord * wordLin (EdgeNoncomm.pairsWord EdgeNoncomm.nP) =
       wordLin coverPHat * wordLin omegaWord := by
-  have h := cover_a.1
+  have h := CertificateChecks.KernelKDense.Y443.cCover.1
   rw [wordLin_append, wordLin_append] at h
   exact h
 
 theorem cover_p_cube :
     wordLin coverPHat ^ 3 = 1 := by
-  have h := cover_a.2.1
+  have h := CertificateChecks.KernelKDense.Y443.cCover.2.1
   rwa [wordLin_powL] at h
 
 theorem cover_comm_q :
     wordLin omegaWord * wordLin coverQ = wordLin coverQHat * wordLin omegaWord := by
-  have h := cover_a.2.2.1
+  have h := CertificateChecks.KernelKDense.Y443.cCover.2.2.1
   rw [wordLin_append, wordLin_append] at h
   exact h
 
 theorem cover_comm_y :
     wordLin coverWy * (wordLin coverPHat * wordLin coverQHat) = tStar * wordLin coverWy := by
-  have h := cover_a.2.2.2
+  have h := CertificateChecks.KernelKDense.Y443.cCover.2.2.2
   rw [wordLin_append, wordLin_append, wordLin_append, wordLin_tWord] at h
   exact h
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7C2Make
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Tz
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -197,7 +198,7 @@ theorem not_subConj_or_of_four {T₁ : Subgroup X} {c : X} (hT₁p : IsPGroup 2 
         S.card_E S.xy_mem S.xy_sq S.xy_not_mem_B]
     rcases S.eq_E_of_elem hmap hel' hc16 with h | h
     · exact absurd h (hsw g hg)
-    · refine mem_normalizer_of_conj_mem fun e he => ?_
+    · refine mem_normalizer_of_forall fun e he => ?_
       have : g * e * g⁻¹ ∈ (S.E (S.x * S.y)).map (MulAut.conj g).toMonoidHom := ⟨e, he, rfl⟩
       rwa [h] at this
   set O₁ : Set X := {b | ∃ g ∈ T₁, g * S.t * g⁻¹ = b} with hO₁

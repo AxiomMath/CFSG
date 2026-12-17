@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma37Basic
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsSylow
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -36,18 +38,6 @@ theorem sec3V_le_centralizer (R T : Subgroup G) :
     sec3V R T ≤ centralizer (sec3W R T : Set G) :=
   iSup₂_le fun _ h => h
 
-theorem le_centralizer_sup {H R T : Subgroup G} (hR : H ≤ centralizer (R : Set G))
-    (hT : H ≤ centralizer (T : Set G)) : H ≤ centralizer ((R ⊔ T : Subgroup G) : Set G) := by
-  rw [le_centralizer_iff] at hR hT ⊢
-  exact sup_le hR hT
-
-theorem le_centralizer_self_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    E ≤ centralizer (E : Set G) := by
-  intro a ha
-  rw [mem_centralizer_iff]
-  intro b hb
-  exact congrArg Subtype.val (hE.1.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)
-
 variable {R T : Subgroup G}
 
 theorem le_sec3W_of (hR : IsElemAbelian 2 R) (hTR : T ≤ centralizer (R : Set G))
@@ -56,9 +46,9 @@ theorem le_sec3W_of (hR : IsElemAbelian 2 R) (hTR : T ≤ centralizer (R : Set G
   have hRT : R ≤ centralizer (rightConjugate R y : Set G) := le_centralizer_iff.mp hTR
   refine sup_le ?_ ?_
   · have h := le_sec3W (R := R) (T := rightConjugate R y) (y := 1)
-      (by rw [rightConjugate_one]; exact le_centralizer_sup (le_centralizer_self_of_isElemAbelian hR) hRT)
+      (by rw [rightConjugate_one]; exact ClassicalInvolution.Q3.TL4.le_centralizer_sup (le_centralizer_self_of_isElemAbelian hR) hRT)
     rwa [rightConjugate_one] at h
-  · exact le_sec3W (le_centralizer_sup hTR
+  · exact le_sec3W (ClassicalInvolution.Q3.TL4.le_centralizer_sup hTR
       (le_centralizer_self_of_isElemAbelian (isElemAbelian_rightConjugate hR y)))
 
 theorem sec3W_le_centralizer (R T : Subgroup G) :
@@ -144,7 +134,7 @@ theorem le_sup_of_isSylowOf {A K R V : Subgroup G} (hKA : K ≤ normalizer (A : 
   rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hrv
   have hv'' : v = (r : G) * ((r⁻¹ * ⟨v, hVAK hv⟩ : B) : G) := by simp
   rw [hv'']
-  exact mul_mem (mem_sup_left hr) (mem_sup_right hrv)
+  exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right hrv)
 
 omit [Finite G] in
 theorem eq_sup_inf_of_le_sup {R V A : Subgroup G} (hRV : R ≤ V) (hRA : R ≤ normalizer (A : Set G))
@@ -154,7 +144,7 @@ theorem eq_sup_inf_of_le_sup {R V A : Subgroup G} (hRV : R ≤ V) (hRA : R ≤ n
   rw [coe_mul_of_left_le_normalizer_right R A hRA] at hv'
   obtain ⟨r, hr, a, ha, rfl⟩ := hv'
   have haV : a ∈ V := by simpa using mul_mem (inv_mem (hRV hr)) hv
-  exact mul_mem (mem_sup_left hr) (mem_sup_right ⟨haV, ha⟩)
+  exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right ⟨haV, ha⟩)
 
 end Sylow
 
@@ -172,12 +162,12 @@ theorem conj_le_sup_centralizer (h332 : Lemma33Two) {A R Q : Subgroup G} (hA : H
     (hQR : Q ≤ centralizer (R : Set G)) : Q ≤ A ⊔ centralizer (A : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨x, rfl⟩ := hQ
-  have hKte := tightlyEmbedded_centralizer hA.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hR1 : R ≠ ⊥ := ne_bot_of_isSylowOf_of_tightlyEmbedded hKte hR
   have hQN : rightConjugate R x ≤ normalizer (A : Set G) := by
     rw [← normalizer_centralizer_eq hA.standard]
     exact hQR.trans (centralizer_two_subgroup_le _ R hKte hR.isPGroup hR.le hR1)
-  have hQS := AschbacherTheorem3.isSylowOf_rightConjugate hR x
+  have hQS := RankTwoSporadic.J2End.isSylowOf_conj hR x
   by_cases hx : x ∈ normalizer (A : Set G)
   · have hKx : rightConjugate (centralizer (A : Set G)) x = centralizer (A : Set G) := by
       rw [rightConjugate_eq_self_iff, normalizer_centralizer_eq hA.standard]
@@ -203,7 +193,7 @@ theorem lemma35 (h32 : Lemma32) (h332 : Lemma33Two) {A R T : Subgroup G} {g : G}
   set K := centralizer (A : Set G) with hK
   have hRe : IsElemAbelian 2 R := h32 G A hA R hR
   have hTconj : ∃ y, T = rightConjugate R y := by
-    obtain ⟨h, -, hh⟩ := exists_conj_eq_of_isSylowOf (AschbacherTheorem3.isSylowOf_rightConjugate hR g)
+    obtain ⟨h, -, hh⟩ := exists_conj_eq_of_isSylowOf (RankTwoSporadic.J2End.isSylowOf_conj hR g)
       hT
     refine ⟨g * h⁻¹, ?_⟩
     rw [hh, ← rightConjugate_mul]
@@ -219,18 +209,18 @@ theorem lemma35 (h32 : Lemma32) (h332 : Lemma33Two) {A R T : Subgroup G} {g : G}
     centralizer_le fun x hx => hRTW hx
   have hVAK : sec3V R T ≤ A ⊔ K := iSup₂_le fun x hx =>
     conj_le_sup_centralizer h332 hA hR ⟨x, rfl⟩
-      (hx.trans (hCW.trans (centralizer_le fun r hr => mem_sup_left hr)))
+      (hx.trans (hCW.trans (centralizer_le fun r hr => Subgroup.mem_sup_left hr)))
   have h1 : sec3V R T ≤ R ⊔ A := le_sup_of_isSylowOf hKA hR (le_sup_left.trans hRTV) hVp hVAK
   refine ⟨hVe, eq_sup_inf_of_le_sup (le_sup_left.trans hRTV) (hR.le.trans hKA) h1, ?_⟩
   set R₁ := rightConjugate T g⁻¹ with hR₁def
   have hR₁ : IsSylowOf 2 R₁ K := by
-    have h := AschbacherTheorem3.isSylowOf_rightConjugate hT g⁻¹
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hT g⁻¹
     rwa [rightConjugate_inv_cancel] at h
   obtain ⟨y, hy⟩ := hTconj
   have hVAKg : sec3V R T ≤ rightConjugate A g ⊔ rightConjugate K g := by
     refine iSup₂_le fun x hx => ?_
     have hQT : rightConjugate R x ≤ centralizer (T : Set G) :=
-      hx.trans (hCW.trans (centralizer_le fun t ht => mem_sup_right ht))
+      hx.trans (hCW.trans (centralizer_le fun t ht => Subgroup.mem_sup_right ht))
     have hconj : ∃ z, rightConjugate (rightConjugate R x) g⁻¹ = rightConjugate R₁ z := by
       refine ⟨g * y⁻¹ * x * g⁻¹, ?_⟩
       rw [hR₁def, hy]

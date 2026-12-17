@@ -2,6 +2,7 @@ module
 
 public import CFSG.Literature.ParrottTitsCheck
 public import CFSG.Sporadic.Schreier.TitsOuter
+public import Certificates.Kernel.Parrott.Perms
 
 public noncomputable section
 
@@ -18,7 +19,7 @@ theorem card_parrottGroup_le :
 
 @[expose] noncomputable def parrottPerm (i : ℕ) :
     Equiv.Perm (Fin 1755) :=
-  Classical.choose parrott_perms i
+  Classical.choose CertificateChecks.KernelParrott.perms i
 
 @[expose] noncomputable def parrottFam (i : Fin 10) :
     Equiv.Perm (Fin 1755) :=
@@ -30,7 +31,7 @@ theorem lift_parrottRelators :
   rw [parrottRelators_eq] at hr
   simp only [Set.mem_ofPred_eq, List.mem_map] at hr
   obtain ⟨w, hw, rfl⟩ := hr
-  exact (Classical.choose_spec parrott_perms).1 w hw
+  exact (Classical.choose_spec CertificateChecks.KernelParrott.perms).1 w hw
 
 @[expose] def parrottHom : ParrottGroup →* Equiv.Perm (Fin 1755) :=
   PresentedGroup.toGroup lift_parrottRelators
@@ -48,7 +49,7 @@ theorem titsDGen_eq_wordIn
     {j : ℕ} (hj : j < 2) :
     titsDGen j = wordIn 10 parrottPerm ([parrottD0Word, parrottD1Word].getD j []) := by
   rw [← titsDerived_perm hj]
-  exact (Classical.choose_spec parrott_perms).2 j hj
+  exact (Classical.choose_spec CertificateChecks.KernelParrott.perms).2 j hj
 
 theorem titsD_le_range :
     titsD ≤ parrottHom.range := by
@@ -80,10 +81,6 @@ theorem parrottHom_bijective :
 @[expose] def parrottEquivD :
     ParrottGroup ≃* titsD :=
   (MulEquiv.ofBijective _ parrottHom_bijective.1).trans (MulEquiv.subgroupCongr range_parrottHom)
-
-theorem reeTitsModel_of_lieModel {T : Type} [Group T]
-    (h : CFSG.Blueprint.LieModel T .Tits 0 2 1) : CFSG.Blueprint.ReeTitsModel T .Tits 2 1 :=
-  (CFSG.Blueprint.LieModel.reeTitsModel h (by decide)).2
 
 theorem CL_LIT_Parrott_Tits_group_presentation
     (T : Type) [Group T]

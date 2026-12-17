@@ -118,7 +118,7 @@ theorem mem_A₁sub_of_conj_mem {s : SU52} (h : ∀ a ∈ A₁sub, a⁻¹ * (s *
     fin_cases i <;> fin_cases j <;> simp [r1, r2, r3, r4, k1, k2, k3, m12, m13, m23] at hij' ⊢
   have hdet := Matrix.det_of_isLowerTriangular (mat s) hlt
   rw [(mem_SU52.1 s.2).2, Fin.prod_univ_five, m11, m22, m33, ← h04] at hdet
-  have hl : mat s 0 0 = 1 := eq_one_of_pow_five _ (by rw [hdet]; ring)
+  have hl : mat s 0 0 = 1 := F4_eq_one_of_pow_five _ (by rw [hdet]; ring)
   have hl4 : mat s 4 4 = 1 := h04 ▸ hl
   refine mem_A₁sub_of_shape fun i j hij => ?_
   rw [Matrix.sub_apply]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQBlockCanonicalResidual
 public import CFSG.Quasithin.SteinbergCCSylowCoreResidual
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

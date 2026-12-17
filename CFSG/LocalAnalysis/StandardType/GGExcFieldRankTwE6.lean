@@ -53,11 +53,12 @@ public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -73,7 +74,7 @@ private theorem degCountTw_one : degCountTw 1 = 4 := by
   rw [degCountTw, show ennola 1 = 2 from by decide]
   decide
 
-private theorem degCountTw_two : degCountTw 2 = 6 := by
+public theorem degCountTw_two : degCountTw 2 = 6 := by
   rw [degCountTw, show ennola 2 = 1 from by decide]
   decide
 
@@ -88,19 +89,6 @@ private theorem degCountTw_four : degCountTw 4 = 2 := by
 private theorem degCountTw_six : degCountTw 6 = 3 := by
   rw [degCountTw, show ennola 6 = 3 from by decide]
   decide
-
-private theorem not_dvd_small_of_three_lt {p k : ℕ} (hp : p.Prime) (hp3 : 3 < p)
-    (hk0 : 0 < k) (hk : k ≤ 6) (hk5 : k ≠ 5) : ¬ p ∣ k := by
-  intro h
-  have hle : p ≤ k := Nat.le_of_dvd hk0 h
-  have hp4 : 4 ≤ p := by omega
-  have hp6 : p ≤ 6 := by omega
-  interval_cases p
-  · exact absurd hp (by norm_num)
-  · have hk6 : k = 6 := by omega
-    subst k
-    norm_num at h
-  · exact absurd hp (by norm_num)
 
 private theorem not_dvd_of_charP_two {ℓ f p : ℕ} (hℓ : ℓ.Prime) {K : Type} [Field K]
     [CharP K 2] (hK : Nat.card K = (ℓ ^ f) ^ 2) (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -166,7 +154,7 @@ theorem rankLE_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K : Ty
       simpa [h1] using (rankLE1_twistedE6 hℓ hf K hK σ hσ hp hpq hcnt) E hE
     · by_cases h2 : degCountTw e = 2
       ·
-        rcases degCountTw_eq_two h2 with rfl | rfl
+        rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCountTw_eq_two' h2 with rfl | rfl
         · simpa [degCountTw_three] using
             (sylowTorus_twistedE6_three hℓ hf K hK σ hσ hp he).rank_le hp hE
         · simpa [degCountTw_four] using
@@ -214,7 +202,7 @@ theorem rankLE_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K : Ty
             set E₃ : Subgroup (adjointGroup .F4 (fixSubfield σ)) :=
               (E.map (MulAut.conj g).toMonoidHom).comap φ with hE₃def
             have hE₃ : IsElemAbelian 3 E₃ :=
-              isElemAbelian_comap_of_injective φ hφ (hE.map _)
+              ExcFrames.isElemAbelian_comap_frame φ hφ (hE.map _)
             have hd3 : 3 ∣ Nat.card (fixSubfield σ) ^ 2 - 1 :=
               (dvd_pow_sub_one_iff_orderOf (p := 3) (q := Nat.card (fixSubfield σ)) (e := 1)
                 (d := 2) hkpos hkord).2 (by norm_num : 1 ∣ 2)
@@ -355,16 +343,16 @@ theorem exists_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K : Ty
   have : Fact p.Prime := ⟨hp⟩
   have hpq : ¬ p ∣ ℓ ^ f := not_dvd_of_charP_two hℓ hK hp hp2
   by_cases h0 : degCountTw e = 0
-  · refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+  · refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
     rw [h0]
     simp
   · by_cases h1 : degCountTw e = 1
-    · refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+    · refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
       rw [h1]
       simp
     · by_cases h2 : degCountTw e = 2
       ·
-        rcases degCountTw_eq_two h2 with rfl | rfl
+        rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCountTw_eq_two' h2 with rfl | rfl
         · obtain ⟨E, hE, hcard⟩ :=
             (sylowTorus_twistedE6_three hℓ hf K hK σ hσ hp he).exists_elemAbelian
           refine ⟨E, hE, ?_⟩

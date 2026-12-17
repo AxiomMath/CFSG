@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FourFiveBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -8,14 +9,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.Open Subgroup
 open scoped Pointwise
-
-private theorem fourFive_subgroupOf_le_subgroupOf_iff {G : Type} [Group G] {X Y H : Subgroup G}
-    (hX : X ≤ H) (hY : Y ≤ H) : X.subgroupOf H ≤ Y.subgroupOf H ↔ X ≤ Y := by
-  constructor
-  · intro h
-    have h' := Subgroup.map_mono (f := H.subtype) h
-    rwa [Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY] at h'
-  · exact Subgroup.subgroupOf_mono H
 
 private theorem fourFive_conjSub_subgroupOf {G : Type} [Group G] {X H : Subgroup G}
     (_hX : X ≤ H) (g : ↥H) :
@@ -70,7 +63,7 @@ theorem fourFive_le_of_fas {G : Type} [Group G] [Finite G] {H S C G₂ : Subgrou
         have hconj : conjSub h⁻¹ (C.subgroupOf H) = C.subgroupOf H :=
           Subgroup.Normal.map_conj_eq (C.subgroupOf H) h⁻¹
         rw [hconj] at h2
-        exact hBC ((fourFive_subgroupOf_le_subgroupOf_iff hB_le hCH).mp h2)
+        exact hBC ((subgroupOf_le_subgroupOf_iff_print hB_le hCH).mp h2)
       · exact by rw [fourFive_conjSub_subgroupOf hB_le h]
   obtain ⟨B₀, hB₀, hB₀C⟩ := hne
   have hΩb_ne : Ωb.Nonempty := ⟨(B₀.subgroupOf H).map π, B₀, hB₀, hB₀C, rfl⟩
@@ -80,7 +73,7 @@ theorem fourFive_le_of_fas {G : Type} [Group G] [Finite G] {H S C G₂ : Subgrou
     have hle : B.subgroupOf H ≤ C' := by
       have h1 : B.subgroupOf H ≤ π.ker := (Subgroup.map_eq_bot_iff (B.subgroupOf H)).mp hbot
       rwa [hker] at h1
-    exact (fourFive_subgroupOf_le_subgroupOf_iff (hΓ.le B hB) hCH).mp (hC'def ▸ hle)
+    exact (subgroupOf_le_subgroupOf_iff_print (hΓ.le B hB) hCH).mp (hC'def ▸ hle)
   have hcov := hF Tb Ωb hTb hΩb hΩb_ne hΩb_bot
   have hT'G₂ : T' ≤ G₂' := by
     rw [hT'def, hG₂'def]

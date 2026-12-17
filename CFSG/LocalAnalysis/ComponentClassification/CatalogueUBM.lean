@@ -23,7 +23,7 @@ theorem heldUnbalancedOutcome : HeldUnbalancedOutcome := by
   intro X _ _ hs hnab hiso hz
   obtain ⟨z, hz2, hzc⟩ := hz
   have hzc' : CFSG.pPrimeCore 2 (Subgroup.centralizer ({z} : Set X)) ≠ ⊥ := by
-    rwa [← UFrontier.oddCore_eq_pPrimeCore_two']
+    rwa [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact ((Sporadic.HeldB.Held_almost_simple_inner_involution_exclusion_of_outer
       CFSG.Sporadic.Schreier.AT_He_Schreier.1 hs hnab hiso).2.2 z hz2 hzc').2.2.2
 

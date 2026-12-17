@@ -19,7 +19,7 @@ theorem false_of_classical2A7N {F : Type} [Group F] [Finite F] [IsSimpleGroup F]
       ClassicalCommuteBelow F ∧ ClassicalQuasisimple F) : False := by
   by_cases ht : Subgroup.centralizer ({z} : Set F) ≤ Subgroup.normalizer (K : Set F)
   · exact TightSettingN.false_of_goldschmidt hnab GS
-      ⟨⟨hK, ht⟩, center_trivial_of_simple hnab, (htight ht).1, (htight ht).2⟩
+      ⟨⟨hK, ht⟩, LargeExtraspecial.AS35W.eq_one_of_central hnab, (htight ht).1, (htight ht).2⟩
   · obtain ⟨IH, P1⟩ := htwin ht
     exact TW F hnab IH P1 K z hK ht
 
@@ -27,7 +27,7 @@ theorem coreStep2A7_of_inputsN (GS : GoldschmidtStronglyClosedExponent) (TW : Tw
     (LOCN : LocalOddCentralStep2A7N) : CoreStep2A7 := by
   intro G _ _ _ hnab K z hK hB
   obtain ⟨hT, hNT⟩ := LOCN G hnab K z hK hB
-  have hZ := center_trivial_of_simple hnab
+  have hZ := LargeExtraspecial.AS35W.eq_one_of_central hnab
   exact false_of_classical2A7N hnab GS TW hK
     (fun ht => ⟨tightIH_of_localOddCentral hB hZ (hT ht),
       tightP1_of_localOddCentral hZ hK (hT ht)⟩)

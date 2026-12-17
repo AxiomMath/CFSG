@@ -154,15 +154,12 @@ theorem dot_single {m r p : Nat} : ∀ n, p < n → (∀ j < n, j ≠ p → r.te
   List.rec (motive := fun _ => (List (Nat × Nat) → Bool) → Bool) (fun k => k [])
     (fun p _ ih k => strictB p.1 fun a => strictB p.2 fun b => ih fun ys => k ((a, b) :: ys)) l
 
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem forceP_eq : ∀ (l : List (Nat × Nat)) (k : List (Nat × Nat) → Bool), forceP l k = k l
   | [], _ => rfl
   | p :: ps, k => by
     change strictB p.1 (fun a => strictB p.2 fun b => forceP ps fun ys => k ((a, b) :: ys)) =
       k (p :: ps)
-    rw [strictB_eq', strictB_eq', forceP_eq ps]
+    rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, forceP_eq ps]
 
 @[expose] def f1 (c : Nat) : Nat := xorColsK 1 c 10
 @[expose] def f2 (c : Nat) : Nat := xorColsK 2 c 10

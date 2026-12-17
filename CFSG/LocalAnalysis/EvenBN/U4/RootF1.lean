@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootD1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -8,29 +13,12 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (CosetData mem_of_mem_commutator_sup_of_fixed
-  card_sup_mul_card_inf_eq mem_normalizer_inf mem_normalizer_sup)
+open CFSG.LocalAnalysis.EvenBN.Common (CosetData mem_of_mem_commutator_sup_of_fixed)
 open scoped commutatorElement
 
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem crossed_mul_of_commute {t x x' : G} (htt : t * t = 1)
-    (hc : (x⁻¹ * t * x * t) * x' = x' * (x⁻¹ * t * x * t)) :
-    (x * x')⁻¹ * t * (x * x') * t = (x⁻¹ * t * x * t) * (x'⁻¹ * t * x' * t) := by
-  have hc' : x'⁻¹ * (x⁻¹ * t * x * t) = (x⁻¹ * t * x * t) * x'⁻¹ :=
-    ((Commute.inv_right (show Commute (x⁻¹ * t * x * t) x' from hc)).eq).symm
-  calc (x * x')⁻¹ * t * (x * x') * t = x'⁻¹ * (x⁻¹ * t * x * (t * t)) * x' * t := by
-        rw [htt]; group
-    _ = (x'⁻¹ * (x⁻¹ * t * x * t)) * (t * x' * t) := by group
-    _ = ((x⁻¹ * t * x * t) * x'⁻¹) * (t * x' * t) := by rw [hc']
-    _ = (x⁻¹ * t * x * t) * (x'⁻¹ * t * x' * t) := by group
-
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, map_commutator, mem_normalizer_iff_map_conj_eq.1 hH,
-    mem_normalizer_iff_map_conj_eq.1 hK]
 
 end Generic
 
@@ -87,11 +75,11 @@ theorem I1_le_C (hS : Setting h L η t Q T) : miyamotoI1G h L η ≤ centralizer
 
 theorem I1_le_normalizer_B1 (hS : Setting h L η t Q T) :
     miyamotoI1G h L η ≤ normalizer (miyamotoB1 h L η t : Set G) := fun _ hi =>
-  mem_normalizer_sup (mem_normalizer_zpowers_of_comm (mem_centralizer_singleton_iff.1
+  BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (Quasithin.F6.mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1
     (hS.I1_le_C hi))) (hS.I1_le_L_inf_normalizer_A1 hi).2
 
 theorem odd_card_I1 (_hS : Setting h L η t Q T) : Odd (Nat.card (miyamotoI1G h L η)) := by
-  rw [card_miyamotoPull h L η (miyamotoI1_le_SU h)]
+  rw [card_miyamotoPull h L η (miyamotoI1_le_gramSU h)]
   exact odd_card_miyamotoI1 h
 
 theorem exists_I1_fpf_A1 (hS : Setting h L η t Q T) : ∃ i ∈ miyamotoI1G h L η,
@@ -99,7 +87,7 @@ theorem exists_I1_fpf_A1 (hS : Setting h L η t Q T) : ∃ i ∈ miyamotoI1G h L
   have : CharP K 2 := h.charP
   obtain ⟨s, hs, hs2⟩ := exists_fixed_unit_sq_ne_one h hS.two_le
   have hDI : miyamotoIHom h (s, s) ∈ miyamotoI1 h := (mem_miyamotoI1 h).2 ⟨s, hs, rfl⟩
-  have hDS : miyamotoIHom h (s, s) ∈ gramSU h (miyamotoJ4 K) := miyamotoI1_le_SU h hDI
+  have hDS : miyamotoIHom h (s, s) ∈ gramSU h (miyamotoJ4 K) := miyamotoI1_le_gramSU h hDI
   refine ⟨_, (symm_mem_miyamotoPull_iff h L η (g := ⟨_, hDS⟩)).2 hDI, fun a ha e => ?_⟩
   obtain ⟨g, hg, rfl⟩ := (mem_miyamotoPull h L η).1 ha
   obtain ⟨b, c, d, hb, hd, hgd⟩ := (mem_A1 h).1 hg
@@ -130,7 +118,7 @@ theorem crossed_mem_A1_of_mem_D1 (hS : Setting h L η t Q T) {d : G}
 theorem crossed_mul_D1 (hS : Setting h L η t Q T) {x x' : G} (hx : x ∈ miyamotoD1 h L η t)
     (hx' : x' ∈ miyamotoD1 h L η t) :
     (x * x')⁻¹ * t * (x * x') * t = (x⁻¹ * t * x * t) * (x'⁻¹ * t * x' * t) :=
-  crossed_mul_of_commute hS.t_mul_t (mem_centralizer_iff.1 (hS.D1_le_centralizer_A1 hx') _
+  CFSG.crossed_mul hS.t_mul_t (mem_centralizer_iff.1 (hS.D1_le_centralizer_A1 hx') _
     (hS.crossed_mem_A1_of_mem_D1 hx))
 
 theorem crossed_inv_D1 (hS : Setting h L η t Q T) {d : G} (hd : d ∈ miyamotoD1 h L η t) :
@@ -198,7 +186,7 @@ theorem A1_le_D1 (hS : Setting h L η t Q T) : miyamotoA1G h L η ≤ miyamotoD1
   le_sup_right.trans hS.B1_le_D1
 
 theorem t_mem_D1 (hS : Setting h L η t Q T) : t ∈ miyamotoD1 h L η t :=
-  hS.B1_le_D1 (mem_sup_left (mem_zpowers t))
+  hS.B1_le_D1 (Subgroup.mem_sup_left (mem_zpowers t))
 
 theorem I1_le_normalizer_D1 (hS : Setting h L η t Q T) :
     miyamotoI1G h L η ≤ normalizer (miyamotoD1 h L η t : Set G) :=
@@ -216,14 +204,14 @@ theorem commutator_mem_F1 (_hS : Setting h L η t Q T) {i d : G} (hi : i ∈ miy
     (hd : d ∈ miyamotoD1 h L η t) : i * d * i⁻¹ * d⁻¹ ∈ miyamotoF1G h L η t := by
   have := commutator_mem_commutator hi hd
   rw [commutatorElement_def] at this
-  exact mem_sup_left this
+  exact Subgroup.mem_sup_left this
 
 theorem t_not_mem_F1 (hS : Setting h L η t Q T) : t ∉ miyamotoF1G h L η t := by
   intro htF
   refine hS.t_not_mem_A1 (mem_of_mem_commutator_sup_of_fixed hS.A1_le_D1
     (fun d hd d' hd' => hS.commutator_mem_A1_of_mem_D1 hd hd') hS.I1_le_normalizer_D1
     (fun i hi => (hS.I1_le_L_inf_normalizer_A1 hi).2)
-    (coprime_of_odd_of_isPGroup hS.odd_card_I1 hS.isPGroup_D1) htF fun i hi => ?_)
+    (coprime_card_of_odd hS.odd_card_I1 hS.isPGroup_D1) htF fun i hi => ?_)
   have hit : i * t = t * i := mem_centralizer_singleton_iff.1 (hS.I1_le_C hi)
   rw [hit, mul_inv_cancel_right, mul_inv_cancel]
   exact one_mem _
@@ -282,8 +270,8 @@ theorem F1_sup_zpowers (hS : Setting h L η t Q T) :
     miyamotoF1G h L η t ⊔ zpowers t = miyamotoD1 h L η t := by
   refine le_antisymm (sup_le hS.F1_le_D1 (zpowers_le.2 hS.t_mem_D1)) fun d hd => ?_
   rcases hS.mem_F1_or_of_mem_D1 hd with h1 | ⟨e, he, rfl⟩
-  · exact mem_sup_left h1
-  · exact mul_mem (mem_sup_left he) (mem_sup_right (mem_zpowers t))
+  · exact Subgroup.mem_sup_left h1
+  · exact mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem F1_inf_B1 (hS : Setting h L η t Q T) :
     miyamotoF1G h L η t ⊓ miyamotoB1 h L η t = miyamotoA1G h L η := by
@@ -299,11 +287,11 @@ theorem F1_inf_B1 (hS : Setting h L η t Q T) :
 theorem card_F1 (hS : Setting h L η t Q T) : Nat.card (miyamotoF1G h L η t) = (2 ^ f) ^ 8 := by
   have hle : miyamotoF1G h L η t ≤ normalizer (miyamotoB1 h L η t : Set G) :=
     hS.F1_le_D1.trans hS.D1_le_normalizer_B1
-  have e := card_sup_mul_card_inf_eq hle
+  have e := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hle
   have hsup : miyamotoB1 h L η t ⊔ miyamotoF1G h L η t = miyamotoD1 h L η t := by
     refine le_antisymm (sup_le hS.B1_le_D1 hS.F1_le_D1) ?_
     rw [← hS.F1_sup_zpowers]
-    exact sup_le le_sup_right (zpowers_le.2 (mem_sup_left (mem_sup_left (mem_zpowers t))))
+    exact sup_le le_sup_right (zpowers_le.2 (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   rw [hsup, inf_comm, hS.F1_inf_B1, hS.card_D1, card_miyamotoA1G, hS.card_B1] at e
   have e' : (2 * (2 ^ f) ^ 4) * Nat.card (miyamotoF1G h L η t) =
       (2 * (2 ^ f) ^ 4) * (2 ^ f) ^ 8 := by
@@ -338,7 +326,7 @@ theorem A1_le_normalizer_F1 (hS : Setting h L η t Q T) :
 
 theorem I1_le_normalizer_F1 (hS : Setting h L η t Q T) :
     miyamotoI1G h L η ≤ normalizer (miyamotoF1G h L η t : Set G) := fun _ hi =>
-  mem_normalizer_sup (mem_normalizer_commutator (le_normalizer hi) (hS.I1_le_normalizer_D1 hi))
+  BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (mem_normalizer_commutator' (le_normalizer hi) (hS.I1_le_normalizer_D1 hi))
     (hS.I1_le_L_inf_normalizer_A1 hi).2
 
 theorem N1_le_normalizer_D1 (hS : Setting h L η t Q T) :
@@ -349,7 +337,7 @@ theorem N1_le_normalizer_F1 (hS : Setting h L η t Q T) :
     miyamotoN1G h L η ≤ normalizer (miyamotoF1G h L η t : Set G) := by
   intro n hn
   have hnB := (hS.N1G_le_normalizer_B1 hn).1
-  refine mem_normalizer_sup (mem_normalizer_commutator ?_ (hS.N1_le_normalizer_D1 hn))
+  refine BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (mem_normalizer_commutator' ?_ (hS.N1_le_normalizer_D1 hn))
     (hS.normalizer_B1_le_normalizer_A1 hnB)
   exact mem_normalizer_fintype fun i hi => by
     rw [← I1G_commute_N1G h L η hi hn, mul_inv_cancel_right]

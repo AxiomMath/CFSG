@@ -504,7 +504,7 @@ private theorem chapter2_claim4_wielandt_fixed_point_formula_source
       _ = p := hch.B1.P_card
   simpa [Psrc, hPsrc_card] using hcore
 
-private theorem claim_4_fixed_point_formula_obligation
+public theorem claim_4_fixed_point_formula_obligation
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q K V W Q0 S Q1 P : Subgroup G) (t s : G) (p : ℕ)
     (hch : (((_root_.CFSG.BenderSuzuki.PFchapter1section1.HypothesisA G Ω H D Q t ∧
@@ -622,30 +622,6 @@ private theorem claim_4_fixed_point_formula_obligation
       rfl
   exact hfixed_external.trans (by
     exact congrArg (fun n : ℕ => n ^ p) (Nat.card_congr hfixed_equiv_centralizer))
-public theorem claim_4
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q K V W Q0 S Q1 P : Subgroup G) (t s : G) (p : ℕ)
-    (hch : (((_root_.CFSG.BenderSuzuki.PFchapter1section1.HypothesisA G Ω H D Q t ∧
-  K ≤ D ∧
-    (∀ x : G, x ∈ K ↔ x ∈ D ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.rightConjugateElem x t = x⁻¹) ∧
-      V = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviV D t ∧
-        W ≤ V ∧
-          W = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviW V (K : Set G) ∧
-            Q0 ≤ Q ∧
-              (∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution x)) ∧
-                S ≤ Q ∧
-                  Q1 ≤ Q ∧
-                    (∃ P : Sylow 2 Q, S = (P : Subgroup Q).map Q.subtype) ∧
-                      Odd (Nat.card Q1) ∧
-                        Disjoint S Q1 ∧
-                          (∀ s : G, s ∈ S → ∀ q1 : G, q1 ∈ Q1 → s * q1 = q1 * s) ∧
-                            S ⊔ Q1 = Q) ∧
-  s ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution s ∧
-    ∃ r : G, r ∈ Q ∧ t * s * t = r⁻¹ * t * r) ∧
-  _root_.CFSG.BenderSuzuki.PFchapter2.HypothesisB1 G V P p ∧
-    _root_.CFSG.BenderSuzuki.PFchapter2.HypothesisB2 G p)) :
-    Nat.card Q = Nat.card (↥(Q ⊓ Subgroup.centralizer (P : Set G))) ^ p := by
-  exact claim_4_fixed_point_formula_obligation H D Q K V W Q0 S Q1 P t s p hch
 
 end PFchapter2
 end CFSG.BenderSuzuki

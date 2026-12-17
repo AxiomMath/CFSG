@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathTransfer1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellFrattiniKernel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -116,7 +118,7 @@ theorem exists_mul_odd_R (x : H) :
   have hx : x ∈ oddOrderSubgroup (⊤ : Subgroup H) ⊔ R := by
     rw [h.odd_sup_R]
     exact Subgroup.mem_top x
-  exact CFSG.QuasithinUnique.Setup.Layer.mem_sup_mul
+  exact exists_mul_of_sup
     (normal_le_normalizer' (oddOrderSubgroup_top_normal (H := H)) R) hx
 
 theorem exists_R_piH {σ : Equiv.Perm (Fin r)} (hσ : σ ∈ Pm) : ∃ r ∈ R, h.piH r = σ := by
@@ -162,7 +164,7 @@ theorem ker_rho_eq_centralizer_V : h.rho.ker = Subgroup.centralizer (V : Set H) 
 
 omit [Finite H] in
 theorem sylow_map_rho : IsSylowTwoOf (R.map h.rho) h.rho.range := by
-  have := isSylowTwoOf_map_hom h.sylow (h.rho.comp (⊤ : Subgroup H).subtype)
+  have := A38c7.isSylowTwoOf_map_hom_range h.sylow (h.rho.comp (⊤ : Subgroup H).subtype)
   have e1 : (R.subgroupOf (⊤ : Subgroup H)).map (h.rho.comp (⊤ : Subgroup H).subtype) =
       R.map h.rho := by
     rw [← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le le_top]

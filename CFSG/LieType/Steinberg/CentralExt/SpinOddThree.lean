@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.POmegaOddMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusThree
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,9 +12,9 @@ open CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.LieType.Steinberg
   CFSG.LieType.Steinberg.SpinFrame CFSG.LieType.RootSystem CFSG.Assembly.LowTwoRank
 open CFSG.LieType.Steinberg.SpinOdd (IsRootVec IsShort isShort_single elt elt_of_isLong
   elt_of_isShort shortElt_eq)
-open CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed (exists_ne_three single_add_single_apply_of_ne'
-  neg_one_zpow_boolSign negPair negPair_swap single_add_single_add_not two_mul_boolSign
-  not_isLong_single_two swapPair swapPair_swap not_isLong_add_disjoint)
+open CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed (neg_one_zpow_boolSign negPair negPair_swap
+  single_add_single_add_not two_mul_boolSign not_isLong_single_two swapPair swapPair_swap
+  not_isLong_add_disjoint)
 open CFSG.LieType.Steinberg.CentralExt.SpinTorus (single_add_single_dotProduct)
 open scoped commutatorElement
 
@@ -84,7 +87,7 @@ theorem sep_or_comm_three [Finite K] (hK : Nat.card K = 3) (hn4 : 4 ≤ n) {E : 
         (_ : ε ∈ roots (isFiniteType_cartanB n) ∅ ∧
           (ε = δ ∨ ∃ p : ℕ × ℕ, 0 < p.1 ∧ 0 < p.2 ∧ ε = p.1 • γ + p.2 • δ)), chevRoot (X π) ε := by
   have hn : 3 ≤ n := by omega
-  have h2 : (2 : K) ≠ 0 := FieldThree.two_ne_zero_of_card_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   have hm1 := neg_one_ne_one_of_two h2
   obtain ⟨hne, hne'⟩ := toStdB_ne_of_linIndepPair hli
   have hbs : ∀ u : Bool, boolSign u = boolSign true ∨ boolSign u = boolSign false := fun u => by
@@ -93,7 +96,7 @@ theorem sep_or_comm_three [Finite K] (hK : Nat.card K = 3) (hn4 : 4 ≤ n) {E : 
     rcases isRootVec_of_mem hδ with ⟨k, l, hkl, u, v, he'⟩ | ⟨k, u, he'⟩
   ·
     have hS : ∀ x, x ≠ i → x ≠ j → toStdB n γ x = 0 := fun x hxi hxj => by
-      rw [he, single_add_single_apply_of_ne' hxi hxj]
+      rw [he, single_add_single_apply_of_ne hxi hxj]
     by_cases hk : k ≠ i ∧ k ≠ j
     · by_cases hl : l ≠ i ∧ l ≠ j
       ·
@@ -124,15 +127,15 @@ theorem sep_or_comm_three [Finite K] (hK : Nat.card K = 3) (hn4 : 4 ≤ n) {E : 
           ⟨m, hmi, hmj, hmk, by rcases hl' with rfl | rfl <;> assumption⟩)
         · rw [he', single_add_single_apply_left hkl]
           exact hbs u
-        · rw [he', single_add_single_apply_of_ne' hxk hxl]
+        · rw [he', single_add_single_apply_of_ne hxk hxl]
     by_cases hl : l ≠ i ∧ l ≠ j
     · have hk' : k = i ∨ k = j := by tauto
       obtain ⟨m, hmi, hmj, hml⟩ := exists_ne_three hn4 i j l
       refine Or.inl (exists_sep_out h2 hS (l := k) ?_ (fun x hxl hxk => ?_) hl.1 hl.2
         ⟨m, hmi, hmj, hml, by rcases hk' with rfl | rfl <;> assumption⟩)
-      · rw [he', single_add_single_apply_right hkl]
+      · rw [he', ggDPair_apply_right hkl]
         exact hbs v
-      · rw [he', single_add_single_apply_of_ne' hxk hxl]
+      · rw [he', single_add_single_apply_of_ne hxk hxl]
     right
     obtain ⟨u', v', he''⟩ : ∃ u' v' : Bool,
         toStdB n δ = Pi.single i (boolSign u') + Pi.single j (boolSign v') := by
@@ -143,7 +146,7 @@ theorem sep_or_comm_three [Finite K] (hK : Nat.card K = 3) (hn4 : 4 ≤ n) {E : 
       · exact ⟨u, v, he'⟩
       · exact ⟨v, u, by rw [he', add_comm]⟩
       · exact absurd rfl hkl
-    obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne hn i j
+    obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hn i j
     have hγl : IsLong (toStdB n γ) := by rw [he]; exact isLong_single_add_single hij s t
     have hδl : IsLong (toStdB n δ) := by rw [he'']; exact isLong_single_add_single hij u' v'
     have hcomm : ∀ a b, X π γ a * X π δ b = X π δ b * X π γ a := by
@@ -189,7 +192,7 @@ theorem sep_or_comm_three [Finite K] (hK : Nat.card K = 3) (hn4 : 4 ≤ n) {E : 
       (CFSG.LieType.Steinberg.xh_mem_chevRoot δ b))
   ·
     have hS : ∀ x, x ≠ i → x ≠ j → toStdB n γ x = 0 := fun x hxi hxj => by
-      rw [he, single_add_single_apply_of_ne' hxi hxj]
+      rw [he, single_add_single_apply_of_ne hxi hxj]
     by_cases hk : k ≠ i ∧ k ≠ j
     · obtain ⟨m, hmi, hmj, hmk⟩ := exists_ne_three hn4 i j k
       refine Or.inl (exists_sep_out h2 hS (l := k) ?_ (fun x hxk _ => ?_) hk.1 hk.2
@@ -200,14 +203,14 @@ theorem sep_or_comm_three [Finite K] (hK : Nat.card K = 3) (hn4 : 4 ≤ n) {E : 
     · left
       refine ⟨.long i j hij true true (-1), ?_, ?_⟩
       · rw [chi_long_neg_one, he, SpinTorus.single_add_single_dotProduct,
-          single_add_single_apply_left hij, single_add_single_apply_right hij, mul_one, mul_one,
+          single_add_single_apply_left hij, ggDPair_apply_right hij, mul_one, mul_one,
           neg_one_zpow_boolSign_add, Units.val_one]
       · rw [chi_long_neg_one, he', single_dotProduct]
         have hk' : k = i ∨ k = j := by tauto
         rcases hk' with rfl | rfl
         · rw [single_add_single_apply_left hij, mul_one, neg_one_zpow_boolSign]
           exact hm1
-        · rw [single_add_single_apply_right hij, mul_one, neg_one_zpow_boolSign]
+        · rw [ggDPair_apply_right hij, mul_one, neg_one_zpow_boolSign]
           exact hm1
   ·
     have hS : ∀ x, x ≠ i → x ≠ i → toStdB n γ x = 0 := fun x hxi _ => by
@@ -218,15 +221,15 @@ theorem sep_or_comm_three [Finite K] (hK : Nat.card K = 3) (hn4 : 4 ≤ n) {E : 
         ⟨m, hmi, hmi, hmk, hml⟩)
       · rw [he', single_add_single_apply_left hkl]
         exact hbs u
-      · rw [he', single_add_single_apply_of_ne' hxk hxl]
+      · rw [he', single_add_single_apply_of_ne hxk hxl]
     · push Not at hk
       subst hk
       obtain ⟨m, hmk, hml, -⟩ := exists_ne_three hn4 k l l
       refine Or.inl (exists_sep_out h2 hS (l := k) ?_ (fun x hxl hxk => ?_) hkl.symm hkl.symm
         ⟨m, hmk, hmk, hml, hmk⟩)
-      · rw [he', single_add_single_apply_right hkl]
+      · rw [he', ggDPair_apply_right hkl]
         exact hbs v
-      · rw [he', single_add_single_apply_of_ne' hxk hxl]
+      · rw [he', single_add_single_apply_of_ne hxk hxl]
   ·
     by_cases hk : k = i
     · exfalso
@@ -254,7 +257,7 @@ theorem spinOdd_three_exists_section_of_central [Finite K] (hK : Nat.card K = 3)
     (hcen : π.ker ≤ Subgroup.center E) :
     ∃ σ : spinGroup (quadOdd n K) →* E, ∀ g, π (σ g) = g := by
   have hn : 3 ≤ n := by omega
-  have h2 : (2 : K) ≠ 0 := FieldThree.two_ne_zero_of_card_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   have hm1 := neg_one_ne_one_of_two h2
   have hspec : ∀ γ ∈ roots (isFiniteType_cartanB n) ∅, IsRootLift π γ (X π γ) := fun γ hγ => by
     have h0 : TorusLift.commPairing hcen hπ (x_add (K := K) γ) = 0 := by
@@ -263,13 +266,13 @@ theorem spinOdd_three_exists_section_of_central [Finite K] (hK : Nat.card K = 3)
       · exact commPairing_eq_zero_short hcen hπ hn (by omega) hγ h
     obtain ⟨p, hp⟩ : ∃ p : TorIdx n K, chi p γ ≠ 1 := by
       rcases isRootVec_of_mem hγ with ⟨i, j, hij, s, t, he⟩ | ⟨i, s, he⟩
-      · obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne hn i j
+      · obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hn i j
         refine ⟨.long i m hmi.symm true true (-1), ?_⟩
         rw [chi_long_neg_one, he, SpinTorus.single_add_single_dotProduct,
-          single_add_single_apply_left hmi.symm, single_add_single_apply_of_ne' hij.symm hmj.symm,
+          single_add_single_apply_left hmi.symm, single_add_single_apply_of_ne hij.symm hmj.symm,
           mul_one, mul_zero, add_zero, neg_one_zpow_boolSign]
         exact hm1
-      · obtain ⟨m, hmi, -⟩ := exists_ne_and_ne hn i i
+      · obtain ⟨m, hmi, -⟩ := exists_ne_ne hn i i
         refine ⟨.long i m hmi.symm true true (-1), ?_⟩
         rw [chi_long_neg_one, he, single_dotProduct, single_add_single_apply_left hmi.symm,
           mul_one, neg_one_zpow_boolSign]
@@ -292,7 +295,7 @@ theorem pomegaOdd_three_hopfMultiplier [Finite K] (hK : Nat.card K = 3) (hn4 : 4
       Nonempty (CFSG.Open.griessHopfMultiplier (StatedProj (StatedOmega (StatedQuadOdd n K))) ≃*
         Multiplicative (ZMod 2)) := by
   have hn : 3 ≤ n := by omega
-  have h2 : (2 : K) ≠ 0 := FieldThree.two_ne_zero_of_card_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   set q := spinToStatedProj (quadOdd n K) (range_spinMatrix_quadOdd h2 hn)
   obtain ⟨hq, -, hker⟩ := spinToStatedProj_quadOdd h2 hn
   have : Group.IsPerfect (spinGroup (quadOdd n K)) := isPerfect_spinGroup_quadOdd h2 hn

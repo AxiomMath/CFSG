@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalN59
 import CFSG.CGT.PushingUpLit.CGT6K1.Closed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -208,9 +210,9 @@ theorem eq_one_of_mem_yamadaD₇_of_forall_J₃ (hW : CFSG.Walter.WalterOrderFor
     have hD2 : IsPGroup 2 d.D := d.isSylowOf_S.isPGroup.to_le hDS
     exact Setup.exists_centralizer_mul_of_le_J d (A := d.J₃) (M := d.D)
       (N := d.D ⊓ yamadaU₁ d t) hJ₃J inf_le_left
-      (fun g hg => Common.mem_normalizer_inf (Subgroup.le_normalizer hg) (hDU₁ hg))
+      (fun g hg => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (hDU₁ hg))
       (fun j hj => hJD (hJ₃J hj))
-      (fun j hj => Common.mem_normalizer_inf (hJD (hJ₃J hj)) (hJU₁ (hJ₃J hj))) hD2 ha hfix'
+      (fun j hj => mem_normalizer_inf_of_mem (hJD (hJ₃J hj)) (hJU₁ (hJ₃J hj))) hD2 ha hfix'
   · intro c hc hfixc
     have hcS : c ∈ d.S ⊓ centralizer (d.J₃ : Set G) :=
       Subgroup.mem_inf.2 ⟨hDS hc, mem_centralizer_iff.2 hfixc⟩
@@ -294,7 +296,7 @@ theorem eq_one_of_mem_yamadaM₆_of_forall_J₄ (hW : CFSG.Walter.WalterOrderFor
   obtain ⟨-, -, -, -, -, -, -, -, hMS, -⟩ := d.inclusions
   have hJ₄J := Setup.J₄_le_J d
   have hJY₂ := h.J_le_normalizer_yamadaY₂ d hK hD
-  have hJM := Setup.JWeight.J_le_normalizer_M hW h d hK hQ
+  have hJM := Setup.Q44.J_le_normalizer_M hW h d hK hQ
   have hMY₂ : d.M ≤ normalizer (yamadaY₂ d t : Set G) := fun g hg =>
     (h.yamada_5_13_3 d hK hD).1 (hMS hg)
   refine eq_one_of_crossed_fixed (t := t) (A := d.J₄) (X := yamadaM₆ d t) (T := d.M)
@@ -311,9 +313,9 @@ theorem eq_one_of_mem_yamadaM₆_of_forall_J₄ (hW : CFSG.Walter.WalterOrderFor
     have hM2 : IsPGroup 2 d.M := d.isSylowOf_S.isPGroup.to_le hMS
     exact Setup.exists_centralizer_mul_of_le_J d (A := d.J₄) (M := d.M)
       (N := d.M ⊓ yamadaY₂ d t) hJ₄J inf_le_left
-      (fun g hg => Common.mem_normalizer_inf (Subgroup.le_normalizer hg) (hMY₂ hg))
+      (fun g hg => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (hMY₂ hg))
       (fun j hj => hJM (hJ₄J hj))
-      (fun j hj => Common.mem_normalizer_inf (hJM (hJ₄J hj)) (hJY₂ (hJ₄J hj))) hM2 ha hfix'
+      (fun j hj => mem_normalizer_inf_of_mem (hJM (hJ₄J hj)) (hJY₂ (hJ₄J hj))) hM2 ha hfix'
   · intro c hc hfixc
     have hcS : c ∈ d.S ⊓ centralizer (d.J₄ : Set G) :=
       Subgroup.mem_inf.2 ⟨hMS hc, mem_centralizer_iff.2 hfixc⟩
@@ -464,7 +466,7 @@ theorem yamada_5_60_1 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
           rw [commutatorElement_def, inv_inv] at this
           rw [show x⁻¹ * (s * x * s⁻¹) = x⁻¹ * s * x * s⁻¹ by group]
           exact hJP this
-      exact mul_mem (mem_sup_left (mem_inf.2 ⟨hPN₁ (mem_inf.1 hc).1, (mem_inf.1 hc).2⟩))
+      exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hPN₁ (mem_inf.1 hc).1, (mem_inf.1 hc).2⟩))
         (hDH hn)
     intro n hn
     have hnN : n ∈ normalizer (yamadaD₇ d t : Set G) := yamadaN₁_le_normalizer d t hKN hn
@@ -528,7 +530,7 @@ theorem yamada_5_60_2 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
         rw [commutatorElement_def, inv_inv] at this
         rw [show x⁻¹ * (s * x * s⁻¹) = x⁻¹ * s * x * s⁻¹ by group]
         exact hJP this
-    exact mul_mem (mem_sup_left (mem_inf.2 ⟨hPN₂ (mem_inf.1 hc).1, (mem_inf.1 hc).2⟩))
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hPN₂ (mem_inf.1 hc).1, (mem_inf.1 hc).2⟩))
       (hMH hn)
   intro n hn
   have hnN : n ∈ normalizer (yamadaM₆ d t : Set G) := yamadaN₂_le_normalizer d t hKN hn

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.TheoremZGen
 import CFSG.LocalAnalysis.AGLEmbedding.CoprimeSup
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -83,7 +84,7 @@ theorem D1PhaseThree.false_of_normal_of_commutator_le (h : D1PhaseThree p P M H 
     (le_bot_iff.mp (hbot ▸ hQS₁.trans hS₁T))
   have hNJT : ⁅N, J⁆ ≤ T := (le_inf hNJ (le_inf hNJE (hNJ.trans hSN))).trans hS₁T
   have hJT : J ≤ Subgroup.normalizer (T : Set G) := by
-    refine le_normalizer_of_forall_mul_mul_inv_mem fun j hj t ht => ?_
+    refine le_normalizer_of_forall_conj fun j hj t ht => ?_
     have hc := hNJT (Subgroup.commutator_mem_commutator (N.inv_mem (hTN ht).2) hj)
     rw [commutatorElement_def, inv_inv] at hc
     have e : j * t * j⁻¹ = t * (t⁻¹ * j * t * j⁻¹) := by group

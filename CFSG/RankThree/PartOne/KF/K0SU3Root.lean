@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KF.K0SU3Eig
 public import CFSG.LieType.Steinberg.CentralExt.SUThreeOrder
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -131,15 +133,6 @@ theorem hf_smat_mulVec_e0 (g : ↥(SU σ 3)) :
   rw [hf_mulVec_SU]
   simp [hf, e0]
 
-omit [Field K] in
-theorem pow_eq_one_of_pgroup_of_pow_three {H : Type*} [Group H] (hH : IsPGroup 2 H) {x : H}
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hH) x
-  have h1 : x ^ (2 ^ k) = 1 := by rw [← hk]; exact pow_orderOf_eq_one x
-  have hc : Nat.Coprime (2 ^ k) 3 := (Nat.Coprime.pow_left _ (by norm_num))
-  have := pow_gcd_eq_one.2 ⟨h1, h3⟩
-  rwa [Nat.Coprime.gcd_eq_one hc, pow_one] at this
-
 theorem sq_eq_one_of_mem_Z0 [CharP K 2] {x : ↥(SU σ 3)} (hx : x ∈ Z0 σ) : x ^ 2 = 1 := by
   obtain ⟨b, -, hb⟩ := hx
   apply Subtype.ext
@@ -168,18 +161,6 @@ section Sylow
 
 variable [Finite K] [CharP K 2] {f : ℕ}
 
-theorem odd_cofactor {f : ℕ} (hf : 1 ≤ f) :
-    Odd (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) := by
-  have hq'ev : Even (2 ^ f) := (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  refine Odd.mul ?_ ?_
-  · have h4 : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-    have hev : Even ((2 ^ f) ^ 2) := (Nat.even_pow.2 ⟨hq'ev, by norm_num⟩)
-    rcases hev with ⟨r, hr⟩
-    exact ⟨r - 1, by omega⟩
-  · have hev : Even ((2 ^ f) ^ 3) := (Nat.even_pow.2 ⟨hq'ev, by norm_num⟩)
-    rcases hev with ⟨r, hr⟩
-    exact ⟨r, by omega⟩
-
 theorem exists_Rbar_eq_image_aux (hσ : ∀ c, σ (σ c) = c)
     (hcardX0 : Nat.card (rootGroup σ hσ 3 (Pi.single 0 1)) = (2 ^ f) ^ 3) {m : ℕ} (hm : Odd m)
     (hcardG : Nat.card (SU σ 3) = (2 ^ f) ^ 3 * m) (hZcard : (Z0 σ).ncard ≤ 2 ^ f)
@@ -192,7 +173,7 @@ theorem exists_Rbar_eq_image_aux (hσ : ∀ c, σ (σ c) = c)
   set X0 := rootGroup σ hσ 3 (Pi.single 0 1) with hX0
   have hfac : (Nat.card (SU σ 3)).factorization 2 = 3 * f := by
     rw [hcardG, show (2 ^ f) ^ 3 = 2 ^ (3 * f) by ring,
-      Nat.factorization_mul (by positivity) hm.pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) hm.pos.ne', add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm.not_two_dvd_nat, add_zero]
   have hS0 : Nat.card X0 = 2 ^ (Nat.card (SU σ 3)).factorization 2 := by
@@ -224,7 +205,7 @@ theorem exists_Rbar_eq_image_aux (hσ : ∀ c, σ (σ c) = c)
       group
     have h3 : (x ^ 2) ^ 3 = 1 := hker _ h2
     have h4 : x ^ 2 ∈ X0 := X0.pow_mem hxX 2
-    exact pow_eq_one_of_pgroup_of_pow_three hX0p (x := ⟨x ^ 2, h4⟩) (Subtype.ext h3) |> fun h =>
+    exact eq_one_of_pow_three_of_isPGroup hX0p (w := ⟨x ^ 2, h4⟩) (Subtype.ext h3) |> fun h =>
       by simpa using congrArg Subtype.val h
   set Rimg : Set M := (fun r => π g * r * (π g)⁻¹) '' (R : Set M) with hRimg
   have hRimgcard : Rimg.ncard = 2 ^ f := by
@@ -271,7 +252,7 @@ theorem exists_Rbar_eq_image (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) {M :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hσ : ∀ c, unitaryInvolution K 2 f (unitaryInvolution K 2 f c) = c :=
     unitaryInvolution_involutive hK
-  refine exists_Rbar_eq_image_aux hσ (card_rootGroup_three hK) (odd_cofactor hf) ?_ ?_ π hπ hker
+  refine exists_Rbar_eq_image_aux hσ (card_rootGroup_three hK) (odd_cofactor_psu3 hf) ?_ ?_ π hπ hker
     hRcard hR2
   · rw [card_SU_three hK]
     ring

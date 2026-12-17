@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.LinSetup
 public import CFSG.RankThree.GF2n.Stroth80.Sec12CaseVIEquiv
 public import CFSG.RankThree.GF2n.Stroth80.Sec12NatDualField
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -197,7 +198,7 @@ theorem gamma_conclusions_of_card {M Q Z : Subgroup G} {m : ℕ} (H : StrothHyp 
         have := Q.mul_mem (Q.mul_mem (Q.inv_mem (hZQ hz)) hhQ') (hZQ hz)
         rwa [show z⁻¹ * (z * h * z⁻¹) * z = h by group] at this
       rwa [show z * h * z⁻¹ = h by rw [Z_central H hz hhQ]; group] at hh
-  have hprod := card_sup_mul_card_inf_of_normalizer hZn
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hZn
   unfold HasDimOn at hdim
   rw [hdim, hrcard] at hprod
   have h1 : Nat.card Z ^ (m + 1) * Nat.card ↥(⁅V, Subgroup.zpowers x⁆ ⊓ Z) =

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ theorem ncard_singular_le_nine (h4 : finrank (ZMod 2) V = 4) {Q : QuadraticForm 
     apply ha
     refine hQ.2 a fun v => ?_
     rw [QuadraticMap.polarBilin_apply_apply, ← hφ]
-    exact (zmod2_eq_zero_or_eq_one (φ v)).resolve_right (h v)
+    exact (A2Mod.zmodTwo_eq_zero_or_one (φ v)).resolve_right (h v)
   obtain ⟨b, hb⟩ := hφne
   have hrange : LinearMap.range φ = ⊤ := by
     rw [eq_top_iff]
@@ -96,7 +97,7 @@ theorem ncard_singular_le_nine (h4 : finrank (ZMod 2) V = 4) {Q : QuadraticForm 
     rw [Finset.mem_coe, Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
     replace hv := hv.2
-    have hv1 : φ v = 1 := (zmod2_eq_zero_or_eq_one _).resolve_left hv.1
+    have hv1 : φ v = 1 := (A2Mod.zmodTwo_eq_zero_or_one _).resolve_left hv.1
     refine ⟨by rw [hφadd]; exact hv.1, ?_⟩
     rw [hQadd, hv.2, hv1]
     decide
@@ -133,18 +134,5 @@ theorem ncard_singular_le_nine (h4 : finrank (ZMod 2) V = 4) {Q : QuadraticForm 
   omega
 
 end Singular
-
-theorem exists_sq_eq_of_odd {X : Type*} [Monoid X] {u : X} (hu : Odd (orderOf u)) :
-    ∃ k : ℕ, (u ^ k) ^ 2 = u := by
-  obtain ⟨k, hk⟩ := hu
-  refine ⟨k + 1, ?_⟩
-  rw [← pow_mul, show (k + 1) * 2 = (2 * k + 1) + 1 by ring, pow_succ, ← hk,
-    pow_orderOf_eq_one, one_mul]
-
-theorem mem_of_sq_mem {X : Type*} [Group X] {K : Subgroup X} {w : X} (hw : Odd (orderOf w))
-    (h : w ^ 2 ∈ K) : w ∈ K := by
-  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd hw
-  rw [← hk, ← pow_mul, mul_comm, pow_mul]
-  exact K.pow_mem h k
 
 end CFSG.LargeExtraspecial.S5

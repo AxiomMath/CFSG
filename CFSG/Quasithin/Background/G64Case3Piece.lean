@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G64SymCase
 public import CFSG.Quasithin.Background.G64ExtSq
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,17 +21,6 @@ variable {V : Type} [CommGroup V]
       (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia Gi Wi C π) ∨
     SymmetricNatural Gi Wi C 5
 
-theorem modComm_le_of_inv {Gi : Subgroup (MulAut V)} {Wi : Subgroup V}
-    (hinv : ∀ g ∈ Gi, ∀ w ∈ Wi, g w ∈ Wi) : modComm Gi Wi ≤ Wi :=
-  XMod.commOf_le_of_isInv (A := ↥Gi) fun g w hw => hinv g g.2 w hw
-
-theorem B56Piece.commV_le {Gi : Subgroup (MulAut V)} {Wi C : Subgroup V}
-    (hp : B56Piece Gi Wi C) : commV Gi ≤ Wi := by
-  rcases hp with ⟨hW, -⟩ | ⟨hW, -⟩ | ⟨-, hle, -⟩
-  · rw [hW]; exact le_sup_left
-  · rw [hW]; exact le_sup_left
-  · exact hle
-
 theorem B56Piece.faithful {Gi : Subgroup (MulAut V)} {Wi C : Subgroup V} (hp : B56Piece Gi Wi C)
     (hinv : ∀ g ∈ Gi, ∀ w ∈ Wi, g w ∈ Wi) (hCW : C ≤ Wi) {g : MulAut V} (hg : g ∈ Gi)
     (htriv : ∀ w ∈ Wi, g w * w⁻¹ ∈ C) : g = 1 := by
@@ -48,10 +38,6 @@ theorem B56Piece.faithful {Gi : Subgroup (MulAut V)} {Wi C : Subgroup V} (hp : B
     exact RealizesVia.eq_one_of_trivial (FFModel.nat_faithful _) hπ hg
       fun w hw => htriv w (hM hw)
 
-theorem two_le_card_field (F : Type) [Field F] [Finite F] : 2 ≤ Nat.card F := by
-  have : Nontrivial F := inferInstance
-  exact Finite.one_lt_card_iff_nontrivial.2 this
-
 theorem exists_zmod_of_transvection (hV2 : ∀ v : V, v ^ 2 = 1) {H : Subgroup (MulAut V)}
     {U Z : Subgroup V} {d n : ℕ} (h : BinaryNaturalSL H U Z d n) {x : MulAut V} (hx : x ∈ H)
     (hx1 : x ≠ 1) (htr : Nat.card (commV (Subgroup.zpowers x)) = 2) :
@@ -66,7 +52,7 @@ theorem exists_zmod_of_transvection (hV2 : ∀ v : V, v ^ 2 = 1) {H : Subgroup (
   have hmove := RealizesVia.exists_moved (FFModel.nat_faithful _) hπ hγ1
   have ht := isTransvecSec_of_card_two (by rw [hγ]; exact htr) hmove
   have hF2 : Nat.card F ≤ 2 := card_le_two_of_rankOne hV2 hπ ht.1 ht.2
-  have hF : Nat.card F = 2 := le_antisymm hF2 (two_le_card_field F)
+  have hF : Nat.card F = 2 := le_antisymm hF2 (HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux.card_ge_two F)
   exact ⟨_, realizesVia_zmod hF hπ⟩
 
 theorem B56Piece.not_c {Gi : Subgroup (MulAut V)} {Wi C : Subgroup V} [Finite V]
@@ -124,7 +110,7 @@ theorem RedPiece.card_commV_mul_le [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1)
   · set π' : Perm (Fin 5) →* ↥Gi := π with hπ'def
     have hπ' : (FFModel.symDn 5).RealizesVia Gi Wi C π' := hπ
     have hinj : Function.Injective π' :=
-      RealizesVia.injective_of_faithful' (symDn_faithful le_rfl) hπ'
+      FFModel.RealizesVia.injective_of_faithful_on (symDn_faithful le_rfl) hπ'
     set θ : ↥Gi ≃* Perm (Fin (4 + 1)) := (MulEquiv.ofBijective π' ⟨hinj, hπ'.1⟩).symm with hθ
     have hπθ : π' (θ ⟨d, hd⟩) = ⟨d, hd⟩ :=
       (MulEquiv.ofBijective π' ⟨hinj, hπ'.1⟩).apply_symm_apply _
@@ -203,7 +189,7 @@ theorem le_of_inv_natSL [Finite V] {n : ℕ} {Gi : Subgroup (MulAut V)} {Wi : Su
     exact Subgroup.mem_bot.1 ((hfk _).1 this)
   obtain ⟨φ, d, hφd, hg⟩ := CFSG.GroupTheory.GLnTwoSplitting.exists_transvection_apply_eq hv hv'
   set γ := (glLin n).symm (LinearEquiv.transvection hφd) with hγ
-  have hγm := mem_statedSL_zmod γ
+  have hγm := StatedAPI.mem_statedSL_zmod_two γ
   have hu : ((π ⟨γ, hγm⟩ : ↥Gi) : MulAut V) y₀ ∈ Wi := hπ.2.2.2.1 _ y₀ (hYW hy₀)
   have h1 := hfe ⟨γ, hγm⟩ ⟨y₀, hYW hy₀⟩ hu
   have h2 : f ⟨_, hu⟩ = f ⟨w, hw⟩ := by
@@ -255,7 +241,7 @@ theorem le_of_inv_symDn5 [Finite V] {Gi : Subgroup (MulAut V)} {Wi : Subgroup V}
     apply Multiplicative.toAdd.injective
     funext l
     have := hcon l
-    rcases CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one
       (Multiplicative.toAdd (x₀ : G6.PermMod 5) l) with h | h
     · exact h
     · exact absurd h this
@@ -265,7 +251,7 @@ theorem le_of_inv_symDn5 [Finite V] {Gi : Subgroup (MulAut V)} {Wi : Subgroup V}
     have hall : (x₀ : G6.PermMod 5) = G6.allOnes 5 := by
       apply Multiplicative.toAdd.injective
       funext l
-      exact CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_one_of_ne_zero (hcon l)
+      exact zmod_two_eq_one (hcon l)
     have := x₀.2
     rw [hall, Explicit.allOnes_mem_coreMod_iff] at this
     exact absurd this (by decide)

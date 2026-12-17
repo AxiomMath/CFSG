@@ -84,14 +84,14 @@ theorem qtkOrd_J3 {S : Type} [Group S]
 theorem qtkOrd_He {S : Type} [Group S]
     (h : Nonempty (S ≃* NativeSporadic.Carrier .He)) : ¬ 443520 ∣ Nat.card S := by
   have hc : Nat.card S = 4030387200 :=
-    CFSG.GH74.card_eq_of_isSporadic (s := .He) CFSG.Sporadic.He.card_He h
+    EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .He) CFSG.Sporadic.He.card_He h
   rw [hc]
   decide
 
 theorem qtkOrd_Ru {S : Type} [Group S]
     (h : Nonempty (S ≃* NativeSporadic.Carrier .Ru)) : ¬ 443520 ∣ Nat.card S := by
   have hc : Nat.card S = 145926144000 :=
-    CFSG.GH74.card_eq_of_isSporadic (s := .Ru) CFSG.Sporadic.Ru.card_Ru h
+    EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .Ru) CFSG.Sporadic.Ru.card_Ru h
   rw [hc]
   decide
 

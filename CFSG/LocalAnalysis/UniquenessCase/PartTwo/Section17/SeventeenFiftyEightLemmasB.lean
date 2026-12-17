@@ -42,7 +42,7 @@ theorem mem_calC_Lp_of_dvd_card_barImage (D : Data G) {p : ℕ} (hp : Hyp1754 D 
     K ∈ calC (Lp D p) := by
   have hpp : p.Prime := (D.sig_prime p hp.1).1
   have hKM : K ≤ D.M := s13_le_of_mem_calC hK
-  have hcomp : CFSG.IsComponent (barImage D.M K) := s13_barImage_isComponent hK
+  have hcomp : CFSG.IsComponent (barImage D.M K) := UC22.uc22p22l_barImage_isComponent hK
   have hmem : barImage D.M K ∈ s13_compsP (Bar2 D.M) p :=
     s13_mem_compsP.mpr ⟨hcomp, hdvd⟩
   have hbarle : barImage D.M K ≤ barImage D.M (Lp D p) := by
@@ -262,7 +262,7 @@ theorem exists_component_Lp (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
     apply hsup_ne
     rw [h]
     simp
-  obtain ⟨J0, hJ0⟩ := Finset.nonempty_iff_ne_empty.mpr hsne
+  obtain ⟨J0, hJ0⟩ := Finset.ne_empty_iff_nonempty.mp hsne
   have hex : ∃ J ∈ s, J ≠ barImage D.M L := by
     by_contra h
     push Not at h
@@ -283,7 +283,7 @@ theorem exists_component_Lp (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
   obtain ⟨J, hJ, hJne⟩ := hex
   have hJcomp : CFSG.IsComponent J := (s13_mem_compsP.mp hJ).1
   have hJdvd : p ∣ Nat.card J := (s13_mem_compsP.mp hJ).2
-  obtain ⟨K, hK, hKbar⟩ := s13_exists_calC_of_component D.M hJcomp
+  obtain ⟨K, hK, hKbar⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJcomp
   have hKcalLp : K ∈ calC (Lp D p) := mem_calC_Lp_of_dvd_card_barImage D hp hns hK (hKbar ▸ hJdvd)
   refine ⟨K, hKcalLp, ?_, ?_⟩
   · intro hKL

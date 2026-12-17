@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4NI
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -9,12 +12,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-private theorem conj_conj_eq_self_of_sq {G : Type} [Group G] {g w : G} (hg : g * g = 1) :
-    g * (g * w * g⁻¹) * g⁻¹ = w := by
-  have hginv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  rw [hginv]
-  calc g * (g * w * g) * g = (g * g) * w * (g * g) := by group
-    _ = w := by rw [hg]; group
 
 namespace Ctx4Z
 
@@ -37,13 +34,13 @@ theorem E8_normalizes_W : ∀ c ∈ closure ({t, tau, lam} : Set G), ∀ w ∈ c
     rcases hg with rfl | rfl | rfl
     · exact Subgroup.mem_set_normalizer_iff.mpr fun w =>
         ⟨fun hw => hz.t_conj_ctxWN hw, fun hw => by
-          rw [← conj_conj_eq_self_of_sq (w := w) hz.t_mul_self]; exact hz.t_conj_ctxWN hw⟩
+          rw [← EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv (x := w) hz.t_mul_self]; exact hz.t_conj_ctxWN hw⟩
     · exact Subgroup.mem_set_normalizer_iff.mpr fun w =>
         ⟨fun hw => hz.tau_conj_ctxWN hw, fun hw => by
-          rw [← conj_conj_eq_self_of_sq (w := w) hz.tau_mul_self]; exact hz.tau_conj_ctxWN hw⟩
+          rw [← EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv (x := w) hz.tau_mul_self]; exact hz.tau_conj_ctxWN hw⟩
     · exact Subgroup.mem_set_normalizer_iff.mpr fun w =>
         ⟨fun hw => hz.lam_conj_ctxWN hw, fun hw => by
-          rw [← conj_conj_eq_self_of_sq (w := w) hz.lam_mul_self]; exact hz.lam_conj_ctxWN hw⟩
+          rw [← EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv (x := w) hz.lam_mul_self]; exact hz.lam_conj_ctxWN hw⟩
   have hcnorm : c ∈ Subgroup.normalizer ((ctxWN t tau x₁ x₂ rho : Subgroup G) : Set G) :=
     Subgroup.mem_closure.mp hc _ hgen
   exact (Subgroup.mem_set_normalizer_iff.mp hcnorm) w |>.mp hw
@@ -53,7 +50,7 @@ theorem E8_inf_ctxCQ : ∀ g ∈ closure ({t, tau, lam} : Set G),
   intro g hgE hgC
   have hcommY : ∀ a ∈ ctxYq t tau x₁ x₂ rho, g * a = a * g :=
     fun a ha => (mem_centralizer_iff.mp hgC a (hz.Y_le_Q ha)).symm
-  rcases z4_mem_zpowers_of_mul_self hz.tau_mul_self (hz.E8_cent_Y g hgE hcommY) with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz.tau_mul_self (hz.E8_cent_Y g hgE hcommY) with h1 | h1
   · exact h1
   · exact absurd (h1 ▸ hgC) hz.tau_not_mem_ctxCQ
 
@@ -70,15 +67,15 @@ theorem mem_ctxE0N_iff {x : G} :
   have hnorm : ∀ k ∈ zpowers tau, ∀ h ∈ ctxWN t tau x₁ x₂ rho,
       k * h * k⁻¹ ∈ ctxWN t tau x₁ x₂ rho := by
     intro k hk h hh
-    rcases z4_mem_zpowers_of_mul_self hz.tau_mul_self hk with rfl | rfl
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz.tau_mul_self hk with rfl | rfl
     · simpa using hh
     · exact hz.tau_conj_ctxWN hh
   constructor
   · intro hx
     unfold ctxE0N at hx
     obtain ⟨h, hh, k, hk, rfl⟩ :=
-      mem_sup_of_normalizes (A := ctxWN t tau x₁ x₂ rho) (C := zpowers tau) hnorm hx
-    rcases z4_mem_zpowers_of_mul_self hz.tau_mul_self hk with rfl | rfl
+      mem_sup_of_normalizes (N := ctxWN t tau x₁ x₂ rho) (A := zpowers tau) hnorm hx
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz.tau_mul_self hk with rfl | rfl
     · exact Or.inl (by simpa using hh)
     · exact Or.inr ⟨h, hh, rfl⟩
   · rintro (hw | ⟨w, hw, rfl⟩)
@@ -132,7 +129,7 @@ theorem E8_inf_E0 : ∀ g ∈ closure ({t, tau, lam} : Set G), g ∈ ctxE0N t ta
 theorem t_not_mem_E0 : t ∉ ctxE0N t tau x₁ x₂ rho := by
   intro ht
   have htE : t ∈ closure ({t, tau, lam} : Set G) := Subgroup.subset_closure (by simp)
-  rcases z4_mem_zpowers_of_mul_self hz.tau_mul_self (hz.E8_inf_E0 t htE ht) with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz.tau_mul_self (hz.E8_inf_E0 t htE ht) with h1 | h1
   · exact hz.t_ne_one h1
   · exact hz.t_ne_tau h1
 
@@ -140,7 +137,7 @@ theorem lam_not_mem_E0 : lam ∉ ctxE0N t tau x₁ x₂ rho := by
   intro hl
   have hlE : lam ∈ closure ({t, tau, lam} : Set G) := Subgroup.subset_closure (by simp)
   have hzpt := hz.E8_inf_E0 lam hlE hl
-  have hy : x₁ ^ 2 ∈ ctxYq t tau x₁ x₂ rho := hz.V_le_Y CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V
+  have hy : x₁ ^ 2 ∈ ctxYq t tau x₁ x₂ rho := hz.V_le_Y FritzII.x1sq_mem
   have h1 : lam * x₁ ^ 2 * lam⁻¹ = x₁ ^ 2 := by
     rw [hz.zpowers_tau_cent_Y hzpt hy, mul_assoc, mul_inv_cancel, mul_one]
   rw [hz.nGood.lam_conj_y] at h1
@@ -152,7 +149,7 @@ theorem tlam_not_mem_E0 : t * lam ∉ ctxE0N t tau x₁ x₂ rho := by
   have hlE : lam ∈ closure ({t, tau, lam} : Set G) := Subgroup.subset_closure (by simp)
   have htlamE : t * lam ∈ closure ({t, tau, lam} : Set G) := Subgroup.mul_mem _ htE hlE
   have hzpt := hz.E8_inf_E0 (t * lam) htlamE hl
-  have hy : x₁ ^ 2 ∈ ctxYq t tau x₁ x₂ rho := hz.V_le_Y CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V
+  have hy : x₁ ^ 2 ∈ ctxYq t tau x₁ x₂ rho := hz.V_le_Y FritzII.x1sq_mem
   have h1 : (t * lam) * x₁ ^ 2 * (t * lam)⁻¹ = x₁ ^ 2 := by
     rw [hz.zpowers_tau_cent_Y hzpt hy, mul_assoc, mul_inv_cancel, mul_one]
   have h2 : (t * lam) * x₁ ^ 2 * (t * lam)⁻¹ = x₂ ^ 2 := by

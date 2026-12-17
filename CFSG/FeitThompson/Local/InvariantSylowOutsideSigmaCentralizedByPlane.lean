@@ -27,6 +27,12 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -167,12 +173,12 @@ theorem FTS_exceptional_plane_centralizes_outside_sylow
   have hVab : IsMulCommutative ↥V := by
     rw [hVdef]; exact isMulCommutative_inf_centralizer_self Q
   have hAV : A ≤ normalizer (V : Set G) := by
-    rw [hVdef]; exact le_normalizer_inf_centralizer_self_of_le_normalizer hAQ
+    rw [hVdef]; exact RankThree.PartTwo.Sec15.Sylow155T.le_normalizer_inf_centralizer hAQ
   have hNQV : normalizer (Q : Set G) ≤ normalizer (V : Set G) := by
-    rw [hVdef]; exact le_normalizer_inf_centralizer_self_of_le_normalizer le_rfl
+    rw [hVdef]; exact RankThree.PartTwo.Sec15.Sylow155T.le_normalizer_inf_centralizer le_rfl
   have hVne : V ≠ ⊥ := by
     have hnt : Nontrivial ↥(Subgroup.center ↥Q) := IsPGroup.center_nontrivial hQpg
-    rw [hVdef, ← map_subtype_center_eq_inf_centralizer, Ne, Subgroup.map_eq_bot_iff,
+    rw [hVdef, ← center_map_subtype_eq_inf_centralizer, Ne, Subgroup.map_eq_bot_iff,
       Subgroup.ker_subtype, le_bot_iff]
     intro hbot
     obtain ⟨z, hz⟩ := exists_ne (1 : ↥(Subgroup.center ↥Q))
@@ -200,7 +206,7 @@ theorem FTS_exceptional_plane_centralizes_outside_sylow
   have hVle : V ≤ ⁅V, A₁⁆ ⊔ ⁅V, A₂⁆ :=
     le_sup_commutator_of_lines hp hVab hAV hAab h1A h2A hc1 hc2 hsup12 hinf12 hpV hVfix
   have hAiV : ∀ Ai : Subgroup G, Ai ≤ A → ⁅V, Ai⁆ ≤ V := fun Ai hi =>
-    commutator_le_left_of_le_normalizer (hi.trans hAV)
+    comm_le_of_le_normalizer (hi.trans hAV)
   have hVeq : ⁅V, A₁⁆ ⊔ ⁅V, A₂⁆ = V :=
     le_antisymm (sup_le (hAiV A₁ h1A) (hAiV A₂ h2A)) hVle
   have hGmin : Prep08.IsMinimalSimpleOddOrder G :=
@@ -214,7 +220,7 @@ theorem FTS_exceptional_plane_centralizes_outside_sylow
       hc.notMem_sigmaPrimes hVM hVab hVπ hpV
       (le_inf (hi.trans hAV) (hi.trans (hc.le_of_A.trans hc.le_of_P))) hci hfi).2.2
   have hMV : M ≤ normalizer (V : Set G) := by
-    have hsupnorm := le_normalizer_sup (hnorm A₁ h1A hc1 hfree1) (hnorm A₂ h2A hc2 hfree2)
+    have hsupnorm := le_normalizer_sup' (hnorm A₁ h1A hc1 hfree1) (hnorm A₂ h2A hc2 hfree2)
     rwa [hVeq] at hsupnorm
   have hNV : normalizer (V : Set G) = M := normalizer_eq_of_isCoatom hc.isCoatom hVne hVM hMV
   have hNQM : normalizer (Q : Set G) ≤ M := le_trans hNQV (le_of_eq hNV)

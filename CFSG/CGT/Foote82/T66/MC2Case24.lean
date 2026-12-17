@@ -5,6 +5,9 @@ public import CFSG.CGT.Foote82.T66.MC2Twist
 public import CFSG.CGT.Foote82.T66.MC2Heart
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3EGroup
 import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.AutFactsA6
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -142,7 +145,7 @@ theorem case_alt (h24 : FooteLemma24) {G L : Subgroup (GLV V)} {s : GLV V} (h : 
   have : Nontrivial (alternatingGroup (Fin n)) := nontrivial_alt (by omega)
   have hinj := injective_of_isSimpleGroup α hα
   have hcard := hd.card_eq_of_surjective α hα
-  rw [CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.card_alternatingGroup_fin (by omega)] at hcard
+  rw [card_altGroup (by omega)] at hcard
   have hFn : F.ncard = n := factorial_div_two_inj (by have := hd.five_le; omega) (by omega) hcard
   have hm : m = n + 4 := by have := hd.card_add; omega
   subst hm

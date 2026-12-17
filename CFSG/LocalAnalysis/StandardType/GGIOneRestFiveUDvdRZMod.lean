@@ -12,16 +12,6 @@ section Roots
 
 variable {K : Type} [Field K]
 
-theorem exists_isPrimitiveRoot_of_dvd [Finite K] {p : ℕ} (hp : p.Prime)
-    (hpK : p ∣ Nat.card K - 1) : ∃ ζ : K, IsPrimitiveRoot ζ p := by
-  have := Fact.mk hp
-  have : Fintype Kˣ := Fintype.ofFinite _
-  have hcard : p ∣ Fintype.card Kˣ := by
-    rw [← Nat.card_eq_fintype_card, Nat.card_units]
-    exact hpK
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card p hcard
-  exact ⟨(x : K), IsPrimitiveRoot.coe_units_iff.mpr (IsPrimitiveRoot.iff_orderOf.mpr hx)⟩
-
 open scoped Classical in
 noncomputable def dlog (p : ℕ) (ζ : K) (x : K) : ZMod p :=
   if h : ∃ i : Fin p, ζ ^ (i : ℕ) = x then (((Classical.choose h : Fin p) : ℕ) : ZMod p) else 0

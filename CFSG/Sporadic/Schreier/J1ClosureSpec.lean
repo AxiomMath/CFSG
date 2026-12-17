@@ -91,7 +91,7 @@ theorem mem_closure_iff_of_mulTree (hn : n < 2 ^ 32) {gens gensInv elts : Array 
         intro hk
         rcases Nat.eq_zero_or_pos k with rfl | hk0
         · exact ⟨1, Subgroup.one_mem _, rep_of_tblEq (Rep.idT hn) h0⟩
-        · have hs := allIn_eq_true.1 hstep k hk0 hk
+        · have hs := KS.PK.mth_allIn_iff.1 hstep k hk0 hk
           simp only [Bool.and_eq_true, decide_eq_true_eq] at hs
           obtain ⟨⟨hpar, hlab⟩, heq⟩ := hs
           obtain ⟨g', hg', hrep'⟩ := ih _ hpar (hpar.trans hk)
@@ -99,7 +99,7 @@ theorem mem_closure_iff_of_mulTree (hn : n < 2 ^ 32) {gens gensInv elts : Array 
             (Subgroup.subset_closure ⟨_, hlab, rfl⟩),
             rep_of_tblEq (Rep.compT hrep' (hg _ hlab).1) heq⟩
     obtain ⟨g', hg', hrep'⟩ := key k hk
-    rw [rep_unique hrep hrep']
+    rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hrep hrep']
     exact hg'
 
 theorem exists_rep_of_mulTree (hn : n < 2 ^ 32) {gens elts : Array Table} {par lab : Array ℕ}
@@ -114,7 +114,7 @@ theorem exists_rep_of_mulTree (hn : n < 2 ^ 32) {gens elts : Array Table} {par l
     intro hk
     rcases Nat.eq_zero_or_pos k with rfl | hk0
     · exact ⟨1, rep_of_tblEq (Rep.idT hn) h0⟩
-    · have hs := allIn_eq_true.1 hstep k hk0 hk
+    · have hs := KS.PK.mth_allIn_iff.1 hstep k hk0 hk
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hs
       obtain ⟨⟨hpar, hlab⟩, heq⟩ := hs
       obtain ⟨g', hrep'⟩ := ih _ hpar (hpar.trans hk)
@@ -161,7 +161,7 @@ theorem card_closure_of_mulTree (hn : n < 2 ^ 32) {gens gensInv elts : Array Tab
     · rintro ⟨k, hk, hrk⟩
       rw [getElem!_pos elts k hk] at hrk
       refine List.mem_map.2 ⟨elts[k], by simp, ?_⟩
-      exact rep_unique (hrep k hk) hrk
+      exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hrep k hk) hrk
   refine ⟨hF, hnd, hmem, ?_⟩
   have h := card_eq_length (fun g => g ∈ Subgroup.closure (gg '' {l | l < gens.size}))
     (fun g => g) (fun _ _ h => h) _ hnd fun g => by

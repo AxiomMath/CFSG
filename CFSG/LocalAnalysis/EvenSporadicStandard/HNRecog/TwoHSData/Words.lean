@@ -50,7 +50,7 @@ section Cert
 
 
 theorem permOK_h1408Gens : ∀ g ∈ h1408Gens, permOK 1408 g = true := by
-  have h := h1408PermOK_true
+  have h := CertificateChecks.Batch26760.perm_ok
   simp only [h1408PermOK, Bool.and_eq_true, List.all_eq_true, List.mem_finRange,
     forall_const] at h
   intro g hg
@@ -82,5 +82,14 @@ theorem elemA_mem : elemA ∈ P1408 := elemW_mem _
 theorem elemZ_mem : elemZ ∈ P1408 := elemW_mem _
 theorem elemB_mem : elemB ∈ P1408 := elemW_mem _
 theorem elemZ₁_mem : elemZ₁ ∈ P1408 := elemW_mem _
+
+end CFSG.EvenSporadicStandard.HNRecog
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog
+
+public theorem elemW_nil : elemW [] = 1 := by
+  simp only [elemW, TwoHS.wordVal, List.map_nil, List.prod_nil]
 
 end CFSG.EvenSporadicStandard.HNRecog

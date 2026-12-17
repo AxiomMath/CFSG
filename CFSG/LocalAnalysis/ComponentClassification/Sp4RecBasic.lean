@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecDiag
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Sec
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Inner2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -73,7 +74,7 @@ theorem exists_ofHyp59 (h : Hyp59 H) (hB : Nat.card h.B = 2) (hKa : conjugate h.
   obtain ⟨b, hb, hBb, hbK⟩ := h.exists_b_mem_K hB hKa hZK
   have hWb : normalizer (h.B : Set H) = centralizer ({b} : Set H) := by
     rw [hBb]
-    exact UnbalancedCorr.normalizer_zpowers_eq_centralizer hb
+    exact normalizer_zpowers_eq hb
   have hCb : centralizer (h.B : Set H) = centralizer ({b} : Set H) := by
     rw [hBb]
     exact centralizer_zpowers_eq b

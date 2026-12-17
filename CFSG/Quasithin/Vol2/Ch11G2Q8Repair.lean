@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Vol2.Ch11SecB22Six
 public import CFSG.Quasithin.Vol2.Ch11SecB24Claim
 public import CFSG.Quasithin.Vol2.Ch11SecBG2Gen
 public import CFSG.Quasithin.Vol2.Ch11SecBG2Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_3
 
 public section
 
@@ -24,10 +28,10 @@ theorem isCComponent_conj_of {U K₀ : Subgroup G}
         (Subgroup.normalizer ((conjSubgroup U h : Subgroup G) : Set G)) ∧
       ¬ conjSubgroup K₀ h ≤ Subgroup.centralizer ((conjSubgroup U h : Subgroup G) : Set G) := by
   have h3 := isCComponent_map_equiv (MulAut.conj h⁻¹) hC
-  rw [map_conj_normalizer, map_conj_eq_conjSubgroup, map_conj_eq_conjSubgroup, inv_inv] at h3
+  rw [shapeConj_map_normalizer, map_conj_eq_conjSubgroup, map_conj_eq_conjSubgroup, inv_inv] at h3
   refine ⟨h3, fun hle => hnc ?_⟩
   have := Subgroup.map_mono (f := (MulAut.conj h).toMonoidHom) hle
-  rwa [map_conj_centralizer, conjSubgroup_map_conj, conjSubgroup_map_conj] at this
+  rwa [shapeConj_map_centralizer, conjSubgroup_map_conj, conjSubgroup_map_conj] at this
 
 omit [Finite G] in
 theorem eq_conj_of_isCComponent {U K₀ : Subgroup G}
@@ -38,7 +42,7 @@ theorem eq_conj_of_isCComponent {U K₀ : Subgroup G}
     (hKc : ¬ K ≤ Subgroup.centralizer ((conjSubgroup U h : Subgroup G) : Set G)) :
     K = conjSubgroup K₀ h := by
   have h1 := isCComponent_map_equiv (MulAut.conj h) hK
-  rw [map_conj_normalizer, conjSubgroup_map_conj] at h1
+  rw [shapeConj_map_normalizer, conjSubgroup_map_conj] at h1
   have h2 : ¬ K.map (MulAut.conj h).toMonoidHom ≤ Subgroup.centralizer (U : Set G) := by
     intro hle
     apply hKc
@@ -47,7 +51,7 @@ theorem eq_conj_of_isCComponent {U K₀ : Subgroup G}
         MonoidHom.id G := by
       ext y
       simp [mul_assoc]
-    rwa [map_conj_centralizer, map_conj_eq_conjSubgroup U h⁻¹, inv_inv, Subgroup.map_map, hid,
+    rwa [shapeConj_map_centralizer, map_conj_eq_conjSubgroup U h⁻¹, inv_inv, Subgroup.map_map, hid,
       Subgroup.map_id] at this
   have h3 := huniq _ h1 h2
   rw [← h3, map_conj_eq_conjSubgroup, conjSubgroup_conjSubgroup, inv_mul_cancel]
@@ -114,7 +118,7 @@ theorem derivedG2WeakClosureRad_of (hOff : FactG2OffenderRad) (hRL : FactG2RootL
       refine le_inf le_top ?_
       have := E3.conjSubgroup_mono_left g⁻¹ hEN
       rwa [E3.conjSubgroup_normalizer, hAdef, E3.conjSubgroup_conj_inv] at this
-    have hEDel : IsElemAbelian 2 ED := B2F.isElemAbelian_mono inf_le_left hV
+    have hEDel : IsElemAbelian 2 ED := Fan86.Sigma3.elem_mono inf_le_left hV
     have hE'm : E3.mQuot V (V ⊓ Subgroup.centralizer (conjSubgroup ED g⁻¹ : Set G)) = 2 * n := by
       have := E3.mQuot_conjSubgroup A (A ⊓ Subgroup.centralizer (ED : Set G)) g⁻¹
       rw [conjSubgroup_inf_centralizer, hAdef, E3.conjSubgroup_conj_inv, ← hAdef, hCCD,
@@ -153,7 +157,7 @@ theorem derivedG2WeakClosureRad_of (hOff : FactG2OffenderRad) (hRL : FactG2RootL
     rwa [hY] at h1
   have hgM : g ∈ Subgroup.normalizer (L : Set G) := by
     have heq : L = conjSubgroup L g :=
-      Subgroup.eq_of_le_of_card_ge hLLg (by rw [E3.card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge hLLg (by rw [S153E.card_conjSubgroup153])
     exact conjSubgroup_eq_iff_mem_normalizer.mp heq.symm
   have hIl := (key l ⟨hl, E3.conjSubgroup_mono_left l h12, E3.conjSubgroup_mono_left l h23⟩).1
   have hA₂V₂ : A₂ ≤ V₂ := by

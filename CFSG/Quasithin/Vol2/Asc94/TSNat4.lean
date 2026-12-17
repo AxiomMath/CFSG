@@ -10,6 +10,7 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 public import CFSG.CGT.Timmesfeld75.Derivations
 public import CFSG.CGT.Timmesfeld75.SimpleCase
 public import CFSG.CGT.Timmesfeld75.Targets
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -20,26 +21,11 @@ open scoped Matrix MatrixGroups
 
 variable {G : Type} [Group G]
 
-private theorem card_SL4_galois : Nat.card SL(4, GaloisField 2 1) = 20160 := by
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, GaloisField.card 2 1 one_ne_zero]
-  decide
-
 private noncomputable def zmodTwoEquivGalois : ZMod 2 ≃+* GaloisField 2 1 := by
   classical
   have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
   exact FiniteField.ringEquivOfCardEq (by
     rw [ZMod.card, ← Nat.card_eq_fintype_card, GaloisField.card 2 1 one_ne_zero, pow_one])
-
-private theorem det_eq_one_galois (A : GL (Fin 4) (GaloisField 2 1)) :
-    (A : Matrix (Fin 4) (Fin 4) (GaloisField 2 1)).det = 1 := by
-  have hcard : Nat.card (GaloisField 2 1) = 2 := by
-    have := GaloisField.card 2 1 one_ne_zero
-    simpa using this
-  have h1 : Nat.card (GaloisField 2 1)ˣ = 1 := by rw [Nat.card_units, hcard]
-  have hsub := (Nat.card_eq_one_iff_unique.1 h1).1
-  have : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
-  exact congrArg Units.val this
 
 private theorem isElementaryAbelian_of {E : Subgroup G}
     (hEe : ∀ a ∈ E, ∀ b ∈ E, a * a = 1 ∧ a * b = b * a) : IsElementaryAbelian 2 ↥E where
@@ -121,7 +107,8 @@ private theorem actGL16_eq_one_iff (g : ↥(normalizer (E : Set G))) :
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply, Units.val_one, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Units.val_one, Matrix.toLin'_apply',
+      Matrix.mulVecLin_one, LinearMap.id_apply]
     apply (Multiplicative.ofAdd.trans f.toEquiv).injective
     apply Subtype.ext
     show ((f (Multiplicative.ofAdd ((actGL16 f g : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ v)) :
@@ -146,7 +133,7 @@ theorem naturalSL_of_card_four [Finite G] {E : Subgroup G} (hE16 : Nat.card ↥E
   let ρ : ↥M →* GL (Fin 4) (ZMod 2) := actGL16 f
   let ρ' : ↥M →* SL(4, GaloisField 2 1) :=
     { toFun := fun m => ⟨(ρ m : Matrix (Fin 4) (Fin 4) (ZMod 2)).map σ, by
-        have := det_eq_one_galois ((Matrix.GeneralLinearGroup.map (σ : ZMod 2 →+* _)) (ρ m))
+        have := det_eq_one_gfTwo ((Matrix.GeneralLinearGroup.map (σ : ZMod 2 →+* _)) (ρ m))
         simpa [Matrix.GeneralLinearGroup.map] using this⟩
       map_one' := by
         apply Subtype.ext
@@ -186,7 +173,7 @@ theorem naturalSL_of_card_four [Finite G] {E : Subgroup G} (hE16 : Nat.card ↥E
       (Subgroup.le_normalizer : E ≤ M)).toEquiv, hE16, hM] at h1
     rw [← MonoidHom.range_eq_top]
     apply Subgroup.eq_top_of_card_eq
-    rw [card_SL4_galois]
+    rw [card_specialLinearGroup_four_two]
     omega
   let τ : (Fin 4 → ZMod 2) ≃+ (Fin 4 → GaloisField 2 1) :=
     AddEquiv.piCongrRight fun _ => σ.toAddEquiv

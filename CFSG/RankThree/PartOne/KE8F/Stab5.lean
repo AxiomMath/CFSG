@@ -18,9 +18,6 @@ open scoped Matrix
 
 set_option linter.unusedSectionVars false
 
-theorem e8Five_torsion_count : E8FiveTorsionCount :=
-  Certificates.certificate14974
-
 section Hyperplane
 
 
@@ -260,7 +257,7 @@ theorem not_dvd_card_iInf_five
   rcases fixset_bound hgW with h | h
   · have := Set.ncard_le_ncard hZsub (Set.toFinite _)
     omega
-  · have hT := e8Five_torsion_count
+  · have hT := Certificates.certificate14974
     have h25 : 25 ≤ (m40 (g : WeylGroup Tag.E8)).ncard := by
       rcases hlam with rfl | rfl
       · exact exists_many_m40 e8FiveEig2 e8FiveEig2_add (fun z => ![z 4, z 5, z 6, z 7])

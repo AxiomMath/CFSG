@@ -3,15 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutAlt8Perm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutResidue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Perm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M22Std
 
 open Subgroup Equiv Equiv.Perm CFSG.EvenSporadicStandard.M24Std
-
-theorem multZMod_eq_of_ne_one : ∀ a b : Multiplicative (ZMod 2), a ≠ 1 → b ≠ 1 → a = b := by
-  decide
 
 theorem eq_one_or_eq_of_snd_eq_one {C : Type*} [Group C]
     (φ : C ≃* Multiplicative (ZMod 2) × Perm (Fin 6)) {w : C} (hw1 : w ≠ 1)
@@ -29,7 +28,7 @@ theorem eq_one_or_eq_of_snd_eq_one {C : Type*} [Group C]
   · right
     have hw1' : (φ w).1 ≠ 1 := fun h =>
       hw1 (φ.injective ((Prod.ext h hw2 : φ w = 1).trans (map_one φ).symm))
-    exact φ.injective (Prod.ext (multZMod_eq_of_ne_one _ _ hc1 hw1') (hc.trans hw2.symm))
+    exact φ.injective (Prod.ext (eq_of_ne_one _ _ hc1 hw1') (hc.trans hw2.symm))
 
 theorem comm_of_fixed_trivial {E : Type*} [Group E] [Finite E] (ζ : MulAut E) (hζ : ζ * ζ = 1)
     (hfix : ∀ x : E, ζ x = x → x = 1) : ∀ u v : E, u * v = v * u := by
@@ -55,16 +54,6 @@ theorem comm_of_fixed_trivial {E : Type*} [Group E] [Finite E] (ζ : MulAut E) (
   rw [map_mul, hinv, hinv, mul_inv_rev] at h
   have h3 := congrArg (fun x => x⁻¹) h
   simpa using h3.symm
-
-theorem card_conjClass_mul_card_centralizer {G : Type*} [Group G] [Finite G] (g : G) :
-    Nat.card {h : G | IsConj g h} * Nat.card (centralizer {g}) = Nat.card G := by
-  classical
-  have := Fintype.ofFinite G
-  rw [Nat.card_eq_fintype_card, Subgroup.nat_card_centralizer_nat_card_stabilizer,
-    Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  convert! MulAction.card_orbit_mul_card_stabilizer_eq_card_group (ConjAct G) g
-  ext h
-  simp only [Set.mem_ofPred_eq, ConjAct.mem_orbit_conjAct, isConj_comm]
 
 theorem false_of_outerFusion_of_card_mulAut_lt {X : Type} [Group X] [Finite X] {z : X}
     (hz2 : z * z = 1)
@@ -190,7 +179,7 @@ theorem false_of_outerFusion_of_card_mulAut_lt {X : Type} [Group X] [Finite X] {
   have h720 : Nat.card (Perm (Fin 6)) = 720 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
     rfl
-  have h45 := card_conjClass_mul_card_centralizer s
+  have h45 := fd_card_isConj_mul_card_centralizer s
   rw [h16, h720] at h45
   have hT : Nat.card {h : Perm (Fin 6) | IsConj s h} = 45 := by omega
   let cOf : Perm (Fin 6) →* C := φ.symm.toMonoidHom.comp (MonoidHom.inr _ _)
@@ -236,7 +225,7 @@ theorem false_of_outerFusion_of_card_mulAut_lt {X : Type} [Group X] [Finite X] {
     · exact congrArg some (Subtype.ext (hΘinj (congrArg Subtype.val h)))
   have hle := Nat.card_le_card_of_injective g hg
   rw [Finite.card_option, hT] at hle
-  have hclassA := card_conjClass_mul_card_centralizer (σ z)
+  have hclassA := fd_card_isConj_mul_card_centralizer (σ z)
   have := Nat.mul_le_mul hle hCA
   omega
 

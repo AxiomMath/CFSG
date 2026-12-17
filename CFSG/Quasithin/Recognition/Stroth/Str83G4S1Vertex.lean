@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Basic
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Conj
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -105,7 +106,7 @@ theorem str83G4_exists_equiv_sylow
     (F112R.oTwoQuotCongr (MulEquiv.subgroupCongr hsup1)).trans
       ((oTwoQuotSupEquiv hF.1).trans (eSz.trans (suzukiGroupEquivSz a K hK).symm))
   have hSylTop : IsSylowTwoOf (S.subgroupOf (L1 ⊔ S)) ⊤ :=
-    CFSG.Quasithin.H13.NQCat.A314D.isSylowTwoOf_top_subgroupOf hSyl1
+    isSylowTwoOf_top_subgroupOf hSyl1
   have hP : IsSylowTwoOf ((szSbar L1 L2 S).map e0.toMonoidHom) ⊤ := by
     have h := CFSG.Quasithin.isSylowTwoOf_top_map_of_surjective hSylTop
       (QuotientGroup.mk' (pCore 2 ↥(L1 ⊔ S))) (QuotientGroup.mk'_surjective _)
@@ -263,3 +264,43 @@ end Vertex
 end CFSG.Quasithin.Stroth
 
 end
+
+namespace CFSG.Quasithin.Stroth
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.LieType.BorelTits
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G} {a : ℕ}
+
+public theorem s1c_Q1_relIndex_S
+    (hfr : Str83G4Frame L1 L2 S a) :
+    (Q1 L1 L2 S).relIndex S = (2 ^ (2 * a + 1)) ^ 2 := by
+  have hQ1S := str83G4_q1_le_s hfr
+  obtain ⟨hF, hB, ha, ⟨e⟩, -, -⟩ := hfr
+  have hS1 : S = (S ⊓ L1) ⊔ Q1 L1 L2 S :=
+    eq_sup_pCoreOf_of_bender_left hF.1 hB (Or.inl ⟨a, ha, ⟨e⟩⟩)
+  let Q : Subgroup G := Q1 L1 L2 S
+  let P : Subgroup G := P1 L1 L2 S
+  let S1 : Subgroup G := S ⊓ L1
+  change Q.relIndex S = (2 ^ (2 * a + 1)) ^ 2
+  have hS1P : S1 ≤ P := (inf_le_right : S ⊓ L1 ≤ L1).trans le_sup_left
+  have hS1N : S1 ≤ Subgroup.normalizer (Q : Set G) :=
+    hS1P.trans (le_normalizer_pCoreOf 2 P)
+  have hsup : S1 ⊔ Q = S := hS1.symm
+  have hrel : Q.relIndex S = Q.relIndex S1 := by
+    have h := CFSG.QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer
+      (A := S1) (B := Q) hS1N
+    rwa [hsup] at h
+  rw [hrel]
+  rw [← Subgroup.inf_relIndex_right Q S1]
+  have hinf : Q ⊓ S1 = pCoreOf 2 L1 := by
+    have h1 : Q ⊓ S1 = L1 ⊓ Q := by
+      change Q ⊓ (S ⊓ L1) = L1 ⊓ Q
+      rw [inf_comm Q (S ⊓ L1), inf_assoc,
+        inf_eq_right.mpr (show L1 ⊓ Q ≤ S from inf_le_right.trans hQ1S)]
+    rw [h1]
+    exact str86_inf_p1_q1 (L1 := L1) (L2 := L2) (S := S) hF
+  rw [hinf]
+  exact relIndex_pCoreOf_sylow_sz ha e hF.1.h1.sylow
+
+end CFSG.Quasithin.Stroth

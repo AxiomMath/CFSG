@@ -2,6 +2,8 @@ module
 
 public import CFSG.LinearAlgebra.FixedPointFreeOrderThreeField
 public import CFSG.ClassicalGroups.Unitary.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LinearAlgebra.FixedPointFreeOrderThreeField
 
 public section
 
@@ -47,22 +49,13 @@ theorem eq_re_im (z : OmegaField) :
   rw [Fin.sum_univ_two]
   rfl
 
-theorem zmod_two_cases' (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem omega_pow_three : omega ^ 3 = 1 := by
-  have h := omega_sq
-  have h2 := omegaField_two_eq_zero
-  linear_combination (omega + 1) * h + omega * h2
-
 theorem cube_mk (α β : ZMod 2) :
     (algebraMap (ZMod 2) OmegaField α + algebraMap (ZMod 2) OmegaField β * omega) ^ 3 =
       algebraMap (ZMod 2) OmegaField (α + β + α * β) := by
   have h := omega_sq
   have h3 := omega_pow_three
   have h2 := omegaField_two_eq_zero
-  rcases zmod_two_cases' α with rfl | rfl <;> rcases zmod_two_cases' β with rfl | rfl
+  rcases zmod2_cases α with rfl | rfl <;> rcases zmod2_cases β with rfl | rfl
   · simp
   · simp [h3]
   · simp
@@ -89,11 +82,6 @@ theorem omegaRe_omega_mul (z : OmegaField) : omegaRe (omega * z) = omegaIm z := 
 theorem omegaIm_omega_mul (z : OmegaField) : omegaIm (omega * z) = omegaRe z + omegaIm z := by
   rw [omega_mul_eq, omegaIm_mk]
 
-theorem natCard_omegaField' : Nat.card OmegaField = 4 := by
-  have : Module.Finite (ZMod 2) OmegaField := (AdjoinRoot.powerBasis' omegaPoly_monic).finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), finrank_omegaField, Nat.card_zmod]
-  norm_num
-
 local instance : Finite OmegaField :=
   have : Module.Finite (ZMod 2) OmegaField := (AdjoinRoot.powerBasis' omegaPoly_monic).finite
   Module.finite_of_finite (ZMod 2)
@@ -108,7 +96,7 @@ theorem omegaSigma_apply (z : OmegaField) : omegaSigma z = z ^ 2 := by
   simp
 
 theorem isUnitaryInvolution_omegaSigma : IsUnitaryInvolution omegaSigma :=
-  isUnitaryInvolution_unitaryInvolution (p := 2) (f := 1) (by rw [natCard_omegaField']; norm_num)
+  isUnitaryInvolution_unitaryInvolution (p := 2) (f := 1) (by rw [LocalAnalysis.GorensteinLyons.OrderThreeHermitian.natCard_omegaField]; norm_num)
 
 theorem isPerfect_SUid_omega {k : ℕ} (hk : 4 ≤ k) : Group.IsPerfect (SUid omegaSigma k) :=
   isPerfect_SUid isUnitaryInvolution_omegaSigma (by omega) fun h => by omega

@@ -71,7 +71,7 @@ theorem isConj_of_inner_partner [Finite G] (h36 : Asc82Lemma36) (hInner : Asc82O
     have htc : t ∈ centralizer ({g⁻¹ * t * g} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hst.symm
     have htn : t ∈ normalizer ((CFSG.conjugate L g : Subgroup G) : Set G) :=
-      mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 hS' t htc)
+      CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 hS' t htc)
     have hΩ' : IsOmegaPlusIn (CFSG.conjugate L g) := isOmegaPlusIn_conjugate hΩL g
     have hu' : IsI4PlusIn (CFSG.conjugate L g) u :=
       hPL G (CFSG.conjugate L g) hΩ' t hS.involution htn X hXt u huX

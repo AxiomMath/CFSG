@@ -77,7 +77,7 @@ theorem f4_commute_rootSubgroup_of_mk_ne
     intro e
     apply h
     have hif : iform (α : Fin Tag.F4.rank → ℤ) (β : Fin Tag.F4.rank → ℤ) ≠ 0 := by
-      rw [e, iform_neg_left]
+      rw [e, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst]
       exact neg_ne_zero.mpr (ne_of_gt (iform_self_pos β.2.1.ne_zero))
     exact mk_eq_of_iform_ne_zero hif
   have hne0 : (α : Fin Tag.F4.rank → ℤ) + (β : Fin Tag.F4.rank → ℤ) ≠ 0 :=
@@ -86,7 +86,7 @@ theorem f4_commute_rootSubgroup_of_mk_ne
     have := not_isRoot_of_mk_ne (τ := Tag.F4) h (a := 1) (b := 1) (by norm_num) (by norm_num)
     simpa using this
   have hcomm := commute_xPar_without117 (rootOperatorFamily Tag.F4)
-    CFSG.StandardType.F4ExplicitPos.DataValid.f4Data_valid_without117
+    CFSG.LieType.Steinberg.Adjoint.f4Data_valid
     noG2_F4 α.2.1 β.2.1 hne0 h1
     (((rootOperatorFamily Tag.F4).pinnedFamilySign α : K) * c)
     (((rootOperatorFamily Tag.F4).pinnedFamilySign β : K) * d)

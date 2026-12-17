@@ -20,16 +20,6 @@ theorem false_of_inv_five [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {t : MulAut V}
   calc x = x ^ 6 * (x ^ 5)⁻¹ := by group
     _ = 1 := by rw [show x ^ 6 = (x ^ 3) ^ 2 by group, h3, hx5]; group
 
-theorem card_sup_of_inf_eq_bot [Finite V] {C M : Subgroup V} (h : C ⊓ M = ⊥) :
-    Nat.card ↥(C ⊔ M) = Nat.card C * Nat.card M := by
-  have hN : C ≤ Subgroup.normalizer (M : Set V) := fun c _ => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro m
-    rw [mul_comm c m, mul_assoc, mul_inv_cancel, mul_one]
-  have := L32NSet14.card_sup_mul_card_inf hN
-  rw [h, Subgroup.card_bot, mul_one] at this
-  exact this
-
 theorem eq_bot_of_same_action (hV : ∀ v : V, v ^ 2 = 1) {A B P : Subgroup V} {y₁ y₂ : MulAut V}
     (hy3 : y₁ ^ 3 = 1) (hB : ∀ b ∈ B, y₂ b ∈ B)
     (h1B : ∀ b ∈ B, y₁ b = b) (h2A : ∀ a ∈ A, y₂ a = a) (hPAB : P ≤ A ⊔ B)

@@ -5,6 +5,7 @@ public import Certificates.Kernel.Fi23Nt.Filt
 public import Certificates.Kernel.Fi23Nt.Filt1
 public import Certificates.Kernel.Fi23Nt.TabSt
 import Mathlib
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -85,7 +86,7 @@ theorem factC_k : FactC := by
       (fun s hs => by
         have h := sc_all s hs
         unfold subCSl subSlOf at h
-        rwa [sB_eq] at h) k (by omega)
+        rwa [CFSG.KS.PackFld.strictB_eqP] at h) k (by omega)
   obtain ⟨A₀, hA, hAc, hAcomm, -⟩ := sub_group hT hh hs
   have hlt := (subHK_spec hh).2.1
   have hA₀Q : A₀ ≤ Q := fun x hx => by
@@ -123,7 +124,7 @@ theorem factC_k : FactC := by
   have hl1' : lnkUK eCW eCPar eCN tCA (fun v => v) tCY yW = true := hl1
   have hyA : ∀ t, wE (yW.getD t []) ∈ A₀ := fun t =>
     getD_mem_of (P := fun w => wE w ∈ A₀) yW (fun w hw => by
-      obtain ⟨i, -, hi, hik, hw'⟩ := forall2_mem (lnk_spec tCY yW hl1') w hw
+      obtain ⟨i, -, hi, hik, hw'⟩ := CFSG.fa_right (lnk_spec tCY yW hl1') w hw
       simp only [hw']
       rw [hwd i hi]
       exact hmemA i hik) (one_mem _) t
@@ -138,13 +139,13 @@ theorem factC_k : FactC := by
     intro s hs
     rw [hSd] at hs
     obtain ⟨s', hs', rfl⟩ := List.mem_map.1 hs
-    obtain ⟨i, -, hi, hik, hw'⟩ := forall2_mem (lnk_spec stIdx (fstK st) hls) s'.1
+    obtain ⟨i, -, hi, hik, hw'⟩ := CFSG.fa_right (lnk_spec stIdx (fstK st) hls) s'.1
       (by rw [fstK_eq]; exact List.mem_map_of_mem hs')
     simp only [hw']
     rw [hwd i hi]
     exact hmemA i hik
   have hp : ∀ x < 31671, posK G POS0 PTS0 PAR0 LAB0 x = true := fun x hx =>
-    all_of_slices (f := posK G POS0 PTS0 PAR0 LAB0) (fun s hs => ps_all s hs) hx
+    CertificateChecks.KernelFi23Nt.all_of_slices (f := posK G POS0 PTS0 PAR0 LAB0) (fun s hs => ps_all s hs) hx
   have hν₀S : ∀ s ∈ S,
       (conjPt v0 * conjPt (idx 31671 s.1 v0) = conjPt (idx 31671 s.1 v0) * conjPt v0 ↔
         s.2 = true) := by

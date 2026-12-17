@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8Rel
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -30,11 +34,6 @@ namespace ISide
 variable (V : ISide S F T₁)
 
 theorem hact : V.D.act = .one := act_eq_one_of_comm V.hki V.D (comm_of_q0 V.D V.hq)
-
-theorem t_comm_T {g : X} (hg : g ∈ S.data.T) : S.t * g = g * S.t := (S.data.commute_t hg).symm
-
-theorem t_conj_T {g : X} (hg : g ∈ S.data.T) : S.t * g * S.t⁻¹ = g := by
-  rw [t_comm_T hg, mul_inv_cancel_right]
 
 theorem act : (∀ e ∈ S.E0 V.yi V.ki, V.D.v * e * V.D.v⁻¹ = e ∧ V.D.w₁ * e * V.D.w₁⁻¹ = e ∧
       V.D.w₂ * e * V.D.w₂⁻¹ = e) ∧ V.D.v * S.t * V.D.v⁻¹ = S.t * V.ki ∧
@@ -83,10 +82,10 @@ theorem eq_of_mem_zk {c : X} (hc : c ∈ (zpowers S.z ⊔ zpowers V.ki : Subgrou
       fun a ha => S.sq_of_mem_B (zpowers_le.mpr z_mem_B ha)⟩
   rcases mem_or_of_mem_sup hz V.hki.sq
     (fun a ha => commute_of_mem_B V.hki.mem (zpowers_le.mpr z_mem_B ha)) hc with h | h
-  · rcases eq_one_or_eq_of_mem_zpowers z_sq h with h | h
+  · rcases mem_zpowers_of_sq z_sq h with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
-  · rcases eq_one_or_eq_of_mem_zpowers z_sq h with h | h
+  · rcases mem_zpowers_of_sq z_sq h with h | h
     · right; right; left
       calc c = c * V.ki * V.ki := by rw [mul_assoc, V.ki_sq, mul_one]
         _ = V.ki := by rw [h, one_mul]
@@ -136,7 +135,7 @@ theorem mem_E0_of_comm_v {e : X} (he : e ∈ S.E V.yi) (hv : V.D.v * e * V.D.v�
 theorem conj_mem_E0 {n : X} (hn : n ∈ normalizer (S.E V.yi : Set X)) {e : X}
     (he : e ∈ S.E0 V.yi V.ki) : n * e * n⁻¹ ∈ S.E0 V.yi V.ki := by
   have heE : e ∈ S.E V.yi := E0_le_E V.hki V.yi he
-  refine V.mem_E0_of_comm_v (conj_mem_of_mem_normalizer hn heE) ?_
+  refine V.mem_E0_of_comm_v (conj_mem_of_normalizer hn heE) ?_
   have hc := V.D.v_central n⁻¹ (inv_mem hn)
   rw [inv_inv] at hc
   set c := n⁻¹ * V.D.v * n * V.D.v⁻¹ with hcdef
@@ -286,7 +285,7 @@ theorem v_mem_normalizer_B : V.D.v ∈ normalizer (S.B : Set X) := by
   exact mul_mem (mul_mem (inv_mem hv2) (hfwd _ h)) hv2
 
 theorem yi_mem_Q₁ : V.yi ∈ V.D.Q₁ :=
-  V.D.Q0_le (mem_sup_left (mem_sup_left (yi_mem_E0 V.yi V.ki)))
+  V.D.Q0_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (yi_mem_E0 V.yi V.ki)))
 
 theorem not_fix_z : ¬ ∀ δ ∈ V.D.D₁₁, δ * S.z * δ⁻¹ = S.z := by
   intro hz
@@ -303,9 +302,9 @@ theorem not_fix_z : ¬ ∀ δ ∈ V.D.D₁₁, δ * S.z * δ⁻¹ = S.z := by
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl
-    · exact mem_sup_left t_mem_B
-    · exact mem_sup_left V.hki.mem
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left t_mem_B
+    · exact Subgroup.mem_sup_left V.hki.mem
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
   rcases mem_or_of_mem_sup_zpowers V.v_mem_normalizer_B (zk_le_B V.hki V.v_sq_mem_zk)
     (hle hmem) with h | h
   · exact V.hyi.not_mem_B h
@@ -364,7 +363,7 @@ theorem vN_conj_T_of_conj {g : X} (hg : g ∈ S.data.T) :
   split_ifs
   · rfl
   · rw [show V.D.v * S.t * g * (V.D.v * S.t)⁻¹ = V.D.v * (S.t * g * S.t⁻¹) * V.D.v⁻¹ by group,
-      t_conj_T hg]
+      VSide.t_conj_T hg]
 
 theorem vN_conj_E0 {e : X} (he : e ∈ S.E0 V.yi V.ki) : V.vN * e * V.vN⁻¹ = e := by
   rw [V.vN_conj_T_of_conj (V.hyi.E_le_T (E0_le_E V.hki V.yi he)), v_conj_E0 V.D he]
@@ -387,7 +386,7 @@ theorem u_comm_vN : V.D.u * V.vN = V.vN * V.D.u := by
   unfold vN
   split_ifs
   · exact u_comm_v V.D
-  · rw [← mul_assoc, u_comm_v V.D, mul_assoc, ← t_comm_T V.u_mem_T, mul_assoc]
+  · rw [← mul_assoc, u_comm_v V.D, mul_assoc, ← VSide.t_comm_T V.u_mem_T, mul_assoc]
 
 theorem vN_mem_closure : V.vN ∈ closure ({S.t, V.ki, V.D.v} : Set X) := by
   unfold vN
@@ -417,9 +416,9 @@ theorem mem_C {c : X} (hc : c ∈ closure ({S.t, V.ki, V.D.v} : Set X)) :
     c ∈ (zpowers V.ki ⊔ zpowers S.t : Subgroup X) ∨
       c * V.vN⁻¹ ∈ (zpowers V.ki ⊔ zpowers S.t : Subgroup X) := by
   have hN : V.vN ∈ normalizer ((zpowers V.ki ⊔ zpowers S.t : Subgroup X) : Set X) :=
-    mem_normalizer_of_conj_gens' (by rw [V.vN_conj_ki]; exact mem_sup_left (mem_zpowers _))
+    mem_normalizer_of_conj_gens (by rw [V.vN_conj_ki]; exact Subgroup.mem_sup_left (mem_zpowers _))
       (by rw [V.vN_conj_t]
-          exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (mem_zpowers _)))
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (mem_zpowers _)))
   have hv2 : V.vN ^ 2 ∈ (zpowers V.ki ⊔ zpowers S.t : Subgroup X) := by
     rw [V.vN_sq]; exact one_mem _
   have hle : closure ({S.t, V.ki, V.D.v} : Set X) ≤
@@ -428,14 +427,14 @@ theorem mem_C {c : X} (hc : c ∈ closure ({S.t, V.ki, V.D.v} : Set X)) :
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl
-    · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-    · exact mem_sup_left (mem_sup_left (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
     · rcases V.vN_eq with h | h
-      · rw [← h]; exact mem_sup_right (mem_zpowers _)
+      · rw [← h]; exact Subgroup.mem_sup_right (mem_zpowers _)
       · have : V.D.v = V.vN * S.t⁻¹ := by rw [h]; group
         rw [this]
-        exact mul_mem (mem_sup_right (mem_zpowers _))
-          (mem_sup_left (mem_sup_right (inv_mem (mem_zpowers _))))
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _))
+          (Subgroup.mem_sup_left (Subgroup.mem_sup_right (inv_mem (mem_zpowers _))))
   exact mem_or_of_mem_sup_zpowers hN hv2 (hle hc)
 
 theorem w₁_conj_E0 {e : X} (he : e ∈ S.E0 V.yi V.ki) : V.D.w₁ * e * V.D.w₁⁻¹ = e :=
@@ -531,7 +530,7 @@ theorem w₁N_eq : ∃ e ∈ S.E0 V.yi V.ki, V.w₁N = V.D.w₁ * e := by
     rw [V.w₂_conj_u, h2] at h1
     exact S.z_ne_one (mul_eq_left.mp h1.symm)
   · refine ⟨V.D.w₁⁻¹ * V.w₁N, ?_, by group⟩
-    have := conj_mem_of_mem_normalizer (inv_mem V.w₁_mem_normalizer_E0) h
+    have := conj_mem_of_normalizer (inv_mem V.w₁_mem_normalizer_E0) h
     rwa [show V.D.w₁⁻¹ * (V.w₁N * V.D.w₁⁻¹) * V.D.w₁⁻¹⁻¹ = V.D.w₁⁻¹ * V.w₁N by group] at this
 
 theorem E0_comm {a b : X} (ha : a ∈ S.E0 V.yi V.ki) (hb : b ∈ S.E0 V.yi V.ki) : a * b = b * a :=
@@ -540,7 +539,7 @@ theorem E0_comm {a b : X} (ha : a ∈ S.E0 V.yi V.ki) (hb : b ∈ S.E0 V.yi V.ki
 theorem w₁N_conj_E0 {e : X} (he : e ∈ S.E0 V.yi V.ki) : V.w₁N * e * V.w₁N⁻¹ = e := by
   obtain ⟨c, hc, hw⟩ := V.w₁N_eq
   rw [hw, show V.D.w₁ * c * e * (V.D.w₁ * c)⁻¹ = V.D.w₁ * (c * e * c⁻¹) * V.D.w₁⁻¹ by group,
-    conj_eq_of_comm' (V.E0_comm hc he), V.w₁_conj_E0 he]
+    conj_of_comm (V.E0_comm hc he), V.w₁_conj_E0 he]
 
 theorem w₁N_comm_E0 {e : X} (he : e ∈ S.E0 V.yi V.ki) : V.w₁N * e = e * V.w₁N := by
   have h := V.w₁N_conj_E0 he
@@ -604,7 +603,7 @@ theorem elemAbelianTwo_ki : ElemAbelianTwo (zpowers V.ki) :=
   ⟨fun _ ha _ hb => commute_of_mem_B (zpowers_le.mpr V.hki.mem ha) (zpowers_le.mpr V.hki.mem hb),
     fun _ ha => S.sq_of_mem_B (zpowers_le.mpr V.hki.mem ha)⟩
 
-theorem t_not_mem_ki : S.t ∉ zpowers V.ki := fun h => V.t_not_mem_zk (mem_sup_right h)
+theorem t_not_mem_ki : S.t ∉ zpowers V.ki := fun h => V.t_not_mem_zk (Subgroup.mem_sup_right h)
 
 theorem card_kt : Nat.card (zpowers V.ki ⊔ zpowers S.t : Subgroup X) = 4 := by
   rw [card_sup_of_not_mem V.elemAbelianTwo_ki S.t_sq V.t_not_mem_ki
@@ -633,7 +632,7 @@ theorem option : (V.D.w₂ * V.vN = V.vN * V.D.w₂ ∧ V.w₁N * V.vN = V.vN * 
   ·
     left
     obtain ⟨d, hdE, hcd'⟩ : ∃ d ∈ S.E0 V.yi V.ki, c = d * V.vN :=
-      ⟨c * V.vN⁻¹, V.zk_le_E0 (mem_sup_right h'), by group⟩
+      ⟨c * V.vN⁻¹, V.zk_le_E0 (Subgroup.mem_sup_right h'), by group⟩
     have key : ∀ q ∈ S.Q0 V.yi V.ki V.D.w₁ V.D.w₂, d * q = q * d → q * V.vN = V.vN * q := by
       intro q hq hdq
       have h1 := hcomm q hq
@@ -656,7 +655,7 @@ theorem option : (V.D.w₂ * V.vN = V.vN * V.D.w₂ ∧ V.w₁N * V.vN = V.vN * 
   ·
     right
     obtain ⟨d, hdE, hct⟩ : ∃ d ∈ S.E0 V.yi V.ki, c = d * (S.t * V.vN) := by
-      refine ⟨c * V.vN⁻¹ * S.t, V.zk_le_E0 (mem_sup_right h'), ?_⟩
+      refine ⟨c * V.vN⁻¹ * S.t, V.zk_le_E0 (Subgroup.mem_sup_right h'), ?_⟩
       calc c = c * V.vN⁻¹ * (S.t * S.t) * V.vN := by rw [t_mul_t]; group
         _ = c * V.vN⁻¹ * S.t * (S.t * V.vN) := by group
     have key : ∀ q ∈ S.Q0 V.yi V.ki V.D.w₁ V.D.w₂, q * d * q⁻¹ = d →
@@ -709,18 +708,18 @@ theorem C₁_cases : (∃ d ∈ zpowers V.ki, d * V.vN ∈ V.D.C₁) ∨
 
 theorem ki_mem_Q0C1 {d : X} (hd : d ∈ zpowers V.ki) :
     d ∈ S.Q0 V.yi V.ki V.D.w₁ V.D.w₂ ⊔ V.D.C₁ :=
-  mem_sup_left (V.E0_le_Q0 (V.zk_le_E0 (mem_sup_right hd)))
+  Subgroup.mem_sup_left (V.E0_le_Q0 (V.zk_le_E0 (Subgroup.mem_sup_right hd)))
 
 theorem vN_mem_Q0C1 (h : V.D.w₂ * V.vN = V.vN * V.D.w₂) :
     V.vN ∈ S.Q0 V.yi V.ki V.D.w₁ V.D.w₂ ⊔ V.D.C₁ := by
   rcases V.C₁_cases with ⟨d, hd, hc⟩ | ⟨d, hd, hc⟩
   · have : V.vN = d⁻¹ * (d * V.vN) := by group
     rw [this]
-    exact mul_mem (V.ki_mem_Q0C1 (inv_mem hd)) (mem_sup_right hc)
+    exact mul_mem (V.ki_mem_Q0C1 (inv_mem hd)) (Subgroup.mem_sup_right hc)
   · exfalso
     have hcQ := V.D.C₁_comm _ hc V.D.w₂ (w₂_mem_Q0 _ _ _ _)
     have hdw : d * V.D.w₂ = V.D.w₂ * d := by
-      have hdE : d ∈ S.E0 V.yi V.ki := V.zk_le_E0 (mem_sup_right hd)
+      have hdE : d ∈ S.E0 V.yi V.ki := V.zk_le_E0 (Subgroup.mem_sup_right hd)
       have := V.w₂_conj_E0 hdE
       calc d * V.D.w₂ = (V.D.w₂ * d * V.D.w₂⁻¹) * V.D.w₂ := by rw [this]
         _ = V.D.w₂ * d := by group
@@ -748,7 +747,7 @@ theorem tvN_mem_Q0C1 (h : V.D.w₂ * V.vN * V.D.w₂⁻¹ = V.vN * V.yi) :
   · exfalso
     have hcQ := V.D.C₁_comm _ hc V.D.w₂ (w₂_mem_Q0 _ _ _ _)
     have hdw : V.D.w₂ * d * V.D.w₂⁻¹ = d :=
-      V.w₂_conj_E0 (V.zk_le_E0 (mem_sup_right hd))
+      V.w₂_conj_E0 (V.zk_le_E0 (Subgroup.mem_sup_right hd))
     have h1 : V.D.w₂ * (d * V.vN) * V.D.w₂⁻¹ = d * V.vN := by rw [← hcQ, mul_inv_cancel_right]
     rw [show V.D.w₂ * (d * V.vN) * V.D.w₂⁻¹ = (V.D.w₂ * d * V.D.w₂⁻¹) * (V.D.w₂ * V.vN * V.D.w₂⁻¹)
       by group, hdw, h] at h1
@@ -757,7 +756,7 @@ theorem tvN_mem_Q0C1 (h : V.D.w₂ * V.vN * V.D.w₂⁻¹ = V.vN * V.yi) :
     exact V.hyi.not_mem_B (h4 ▸ one_mem _)
   · have : S.t * V.vN = d⁻¹ * (d * (S.t * V.vN)) := by group
     rw [this]
-    exact mul_mem (V.ki_mem_Q0C1 (inv_mem hd)) (mem_sup_right hc)
+    exact mul_mem (V.ki_mem_Q0C1 (inv_mem hd)) (Subgroup.mem_sup_right hc)
 
 end ISide
 

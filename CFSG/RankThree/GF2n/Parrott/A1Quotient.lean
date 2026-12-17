@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Lemma37Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -216,9 +217,6 @@ end Central
     rw [← hk]
     exact Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp g.2) k
   rwa [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hc.eq, mul_inv_cancel_right]
-
-private theorem mem_centralizer_self (s : G) : s ∈ Subgroup.centralizer ({s} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr rfl
 
 theorem orderOf_mk_eq_two {s z : G} (hs : orderOf s = 3)
     (hz : z ∈ Subgroup.centralizer ({s} : Set G)) (hz2 : orderOf z = 2) :

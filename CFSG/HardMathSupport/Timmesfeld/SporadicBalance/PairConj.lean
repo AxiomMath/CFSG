@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.FiLocal
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeKit
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -31,9 +32,9 @@ theorem oPrimeCoreTrivialAt_of_pair [Finite G] {p : ℕ} [hp : Fact p.Prime] {x 
       p ^ (Nat.card (⊤ : Subgroup G)).factorization p := by
     rw [hQ, Subgroup.card_top, hfac]
   intro s hs
-  obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
+  obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top s) hs
   obtain ⟨i, hi, j, hj, hw⟩ := exists_pow_mul_pow_of_mem hp.out.pos hcomm hx hy hgQ
-  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   have hij : i + j ≠ 0 := by
     intro h0
     have hi0 : i = 0 := by omega
@@ -84,11 +85,11 @@ theorem oPrimeCoreTrivialAt_of_cube [Finite G] {p : ℕ} [hp : Fact p.Prime] {x 
       p ^ (Nat.card (⊤ : Subgroup G)).factorization p := by
     rw [hQ, Subgroup.card_top, hfac]
   intro s hs
-  obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
+  obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top s) hs
   obtain ⟨i, j, k, hi, hj, hk, hw⟩ :=
     CFSG.SectionRank.LocalWitness.mem_closure_normalForm hp0 hx hy hzx hzy hgQ
   rw [hxy] at hw
-  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   have hijk : i + j + k ≠ 0 := by
     intro h0
     have hi0 : i = 0 := by omega
@@ -134,11 +135,11 @@ theorem oPrimeCoreTrivialAt_of_cube_reps [Finite G] {p : ℕ} [hp : Fact p.Prime
       p ^ (Nat.card (⊤ : Subgroup G)).factorization p := by
     rw [hQ, Subgroup.card_top, hfac]
   intro s hs
-  obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
+  obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top s) hs
   obtain ⟨i, j, k, hi, hj, hk, hw⟩ :=
     CFSG.SectionRank.LocalWitness.mem_closure_normalForm hp0 hx hy hzx hzy hgQ
   rw [hxy] at hw
-  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   have hijk : i + j + k ≠ 0 := by
     intro h0
     have hi0 : i = 0 := by omega

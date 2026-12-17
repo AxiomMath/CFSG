@@ -21,17 +21,6 @@ open CFSG Subgroup Blueprint HSFLit
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inf_pPrimeCore_eq_bot {P : Subgroup G} (hP : IsPGroup 2 P) :
-    P ⊓ pPrimeCore 2 G = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  have hcop : Nat.Coprime (Nat.card P) (Nat.card (pPrimeCore 2 G)) := by
-    rw [hk]
-    exact Nat.Coprime.pow_left k pPrimeCore_coprime_card
-  rw [← card_eq_one]
-  exact Nat.eq_one_of_dvd_coprimes hcop (card_dvd_of_le inf_le_left)
-    (card_dvd_of_le inf_le_right)
-
 theorem nonempty_equiv_map_mk {P : Subgroup G} (hP : IsPGroup 2 P) :
     Nonempty (P ≃* P.map (QuotientGroup.mk' (pPrimeCore 2 G))) := by
   set f := (QuotientGroup.mk' (pPrimeCore 2 G)).comp P.subtype
@@ -40,7 +29,7 @@ theorem nonempty_equiv_map_mk {P : Subgroup G} (hP : IsPGroup 2 P) :
     intro x hx
     have hxO : (x : G) ∈ pPrimeCore 2 G := (QuotientGroup.eq_one_iff (x : G)).mp hx
     have hx' : (x : G) ∈ P ⊓ pPrimeCore 2 G := ⟨x.2, hxO⟩
-    rw [inf_pPrimeCore_eq_bot hP, mem_bot] at hx'
+    rw [Semidihedral.FixedCoreNontrivial.inf_pPrimeCore_eq_bot_of_isPGroup hP, mem_bot] at hx'
     exact Subtype.ext hx'
   have hr : f.range = P.map (QuotientGroup.mk' (pPrimeCore 2 G)) := by
     rw [MonoidHom.range_comp, range_subtype]

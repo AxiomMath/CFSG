@@ -3,6 +3,11 @@ module
 public import CFSG.Goldschmidt.Steps.G37CoreX
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Goldschmidt.Steps.G37Proj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -21,7 +26,7 @@ theorem isSolvable_inf_normalizer_of_isSylowIn {T L : Subgroup G}
   have hTN : T ≤ N := le_inf hT.1 Subgroup.le_normalizer
   have hTsyl : CFSG.Open.fusionIsSylowIn 2 T N :=
     ⟨hTN, hT.2.1, fun P hPN hP hTP => hT.2.2 P (hPN.trans inf_le_left) hP hTP⟩
-  obtain ⟨P, hP⟩ := CFSG.Goldschmidt.SStarTransport.exists_sylow_of_isSylowIn hTsyl
+  obtain ⟨P, hP⟩ := Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn hTsyl
   set T' := T.subgroupOf N with hT'
   have hT'n : T'.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hTN).mpr inf_le_right
@@ -146,7 +151,7 @@ theorem mem_normalizer_sylow_of_centralizes (hLq : GorensteinWalter.IsQuasisimpl
   have h2 : Tg = T := by
     apply Subgroup.eq_of_le_of_card_ge (h1 ▸ le_sup_left)
     rw [hTg, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  exact mem_normalizer_of_map_conj_eq h2
+  exact mem_normalizer_of_map_conj_eq' h2
 
 theorem pResidualOf_eq_self_of_perfect {K : Subgroup G} (hK : Group.IsPerfect K) :
     pResidualOf K 2 = K :=
@@ -185,10 +190,10 @@ theorem le_centralizer_of_centralizes_typeI (h33 : S_G33) (hLq : CFSG.Open.IsQua
     rw [Subgroup.commutator_comm]
     apply Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
     intro v hv
-    rw [CFSG.Walter.centralizer_zpowers_eq', Subgroup.mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers_om, Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp (hVC hv) b hbC).symm
   have hCBK : ⁅T ⊓ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G), V⁆ = ⊥ := by
-    rw [CFSG.Walter.centralizer_zpowers_eq', Subgroup.commutator_comm]
+    rw [centralizer_zpowers_om, Subgroup.commutator_comm]
     apply Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
     intro v hv
     rw [Subgroup.mem_centralizer_iff]
@@ -213,7 +218,7 @@ theorem le_centralizer_of_centralizes_typeI (h33 : S_G33) (hLq : CFSG.Open.IsQua
       rw [h2]
       exact A.one_mem
   have hTN : T ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-    hTL.trans (le_normalizer_centralizer L)
+    hTL.trans (le_normalizer_centralizer_self L)
   rcases hV with h | h
   · have hTs : Group.IsSolvable T := by
       have := hT.2.1.isNilpotent
@@ -242,7 +247,7 @@ theorem le_layerIn {X L K : Subgroup M} (hK : IsComponentOf K X) (hKL : K ≤ L)
 
 theorem isPerfect_layerIn (X L : Subgroup M) : Group.IsPerfect (layerIn X L) := by
   rw [Subgroup.isPerfect_iff]
-  refine le_antisymm (commutator_self_le _) (sSup_le fun K hK => ?_)
+  refine le_antisymm (sd_commutator_self_le _) (sSup_le fun K hK => ?_)
   have hK' : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hK.1.2.2.2.1)
   rw [← hK']
   exact Subgroup.commutator_mono (le_sSup hK) (le_sSup hK)
@@ -296,7 +301,7 @@ theorem typeI_component {K : Subgroup M} (hK : IsComponentOf K X) : K = L ∨ �
     by_cases hM : L ⊓ Subgroup.normalizer (E : Set M) = L
     · have hLE : L ≤ Subgroup.normalizer (E : Set M) := hM ▸ inf_le_right
       rcases eq_or_le_centralizer_of_le_normalizer hL.2.2 (layerIn_le X L) hLE with h | h
-      · have hLX : IsComponentOf L X := isComponentOf_of_le hL (h ▸ layerIn_le_X X L) le_top
+      · have hLX : IsComponentOf L X := Walter.IsComponentOf.of_le hL (h ▸ layerIn_le_X X L) le_top
         exact eq_of_isComponentOf_of_le hK hLX hKL
       · exact absurd ((le_layerIn hK hKL).trans h |>.trans (Subgroup.centralizer_le hKL))
           (not_le_centralizer_self hK.2.2)
@@ -361,7 +366,7 @@ theorem typeI_oddFit :
     · have hLN : L ≤ Subgroup.normalizer (YL : Set M) := hM ▸ inf_le_right
       rcases eq_or_le_centralizer_of_le_normalizer hL.2.2 inf_le_right hLN with h | h
       · exfalso
-        have h2 := CFSG.Walter.IsQuasisimple.two_dvd_card hL.2.2
+        have h2 := GorensteinWalter.quasisimple_even_card hL.2.2
         rw [← h] at h2
         exact (Nat.not_even_iff_odd.mpr hYLodd) (even_iff_two_dvd.mpr h2)
       · have hZ := isPGroup_center hO hL
@@ -377,7 +382,7 @@ theorem typeI_oddFit :
           rw [h3]
           exact hZ.map _
         have h4 : YL ≤ L ⊓ Subgroup.centralizer (L : Set M) := le_inf inf_le_right h
-        have h5 := inf_eq_bot_of_odd_of_isPGroup hYLodd h2
+        have h5 := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hYLodd h2
         rw [inf_eq_left.mpr h4] at h5
         exact h5
     · have h1 := hmax _ inf_le_left (le_inf inf_le_left hYLN) hM
@@ -397,11 +402,11 @@ theorem typeI_oddFit :
           exact YL.mul_mem hy this
         · have htT := (Subgroup.mem_inf.mp ht).1
           exact T.mul_mem ((Subgroup.mem_normalizer_iff.mp (hYLT hy) t).mp htT) (T.inv_mem htT)
-      rw [inf_eq_bot_of_odd_of_isPGroup hYLodd hT.2.1, le_bot_iff] at hcomm
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hYLodd hT.2.1, le_bot_iff] at hcomm
       have hYLC := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
       have hYLT' : YL ≤ T := fun x hx => hcent (Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr
         ⟨(Subgroup.mem_inf.mp hx).2, hYLT hx⟩, hYLC hx⟩)
-      have h5 := inf_eq_bot_of_odd_of_isPGroup hYLodd hT.2.1
+      have h5 := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hYLodd hT.2.1
       rwa [inf_eq_left.mpr hYLT'] at h5
   have hYC : Y ≤ Subgroup.centralizer
       ((L ⊓ Subgroup.centralizer ({b} : Set M) : Subgroup M) : Set M) := by

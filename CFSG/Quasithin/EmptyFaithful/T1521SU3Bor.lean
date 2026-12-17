@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.T1521SU3Zc
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,18 +14,6 @@ open CFSG.ComponentClassification.AschbacherToolkit.Bender (sylowCenter mem_sylo
 open CFSG.ProperTwoGeneratedCore.RootCenter CFSG.ComponentClassification.AschbacherToolkit
 
 variable {X : Type} [Group X]
-
-theorem conj_mem_sup_aux {H K : Subgroup X} {g : X} (hH : ∀ h ∈ H, g * h * g⁻¹ ∈ H)
-    (hK : ∀ k ∈ K, g * k * g⁻¹ ∈ K) {x : X} (hx : x ∈ H ⊔ K) : g * x * g⁻¹ ∈ H ⊔ K := by
-  have h1 : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨h, hh, rfl⟩
-    exact hH h hh
-  have h2 : K.map (MulAut.conj g).toMonoidHom ≤ K := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact hK k hk
-  have h3 := sup_le_sup h1 h2
-  rw [← Subgroup.map_sup] at h3
-  exact h3 ⟨x, hx, rfl⟩
 
 section CentralizerOne
 
@@ -152,7 +142,7 @@ theorem exists_goodElt {n : ℕ} (hn : 2 ≤ n) (hX : IsPSU 3 2 n X)
     exact ⟨h1, h2⟩
   have hβ'2 : β' ^ 2 = 1 := by
     set y : X := (β r * r)⁻¹ with hy
-    have hc : β * MulAut.conj r * β⁻¹ = MulAut.conj (β r) := mul_conj_mul_inv β r
+    have hc : β * MulAut.conj r * β⁻¹ = MulAut.conj (β r) := Fischer.mul_conj_mul_inv β r
     have hc' : β * (MulAut.conj r)⁻¹ * β⁻¹ = (MulAut.conj (β r))⁻¹ := by
       rw [← hc]
       group

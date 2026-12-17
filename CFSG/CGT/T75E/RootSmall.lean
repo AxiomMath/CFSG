@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.T75E.RootOrders
 public import CFSG.CGT.Timmesfeld75.ListWCL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public noncomputable section
 
@@ -16,7 +18,7 @@ theorem rootGroup_a6 (e : K ≃* alternatingGroup (Fin 6)) (hf : 2 ≤ f)
   have h := card_psu3_dvd_card ρ hρ
   have hK : Nat.card K = 360 := by
     rw [Nat.card_congr e.toEquiv]
-    exact card_alternatingGroup_six
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have h1 := Nat.le_of_dvd (by rw [hK]; norm_num) h
   have h2 := card_psu3Model_gt hf
   omega

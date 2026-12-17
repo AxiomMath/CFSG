@@ -3,6 +3,8 @@ module
 public import CFSG.Open.StatedDefs
 public import Mathlib.FieldTheory.Finite.Basic
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpCount
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -58,7 +60,7 @@ theorem card_norm_one_general {F : Type} [Field F] [Finite F] [CharP F 2] {b c :
       · have ha2 : a ^ 2 = 1 ^ 2 := by
           rw [hd0] at hp
           linear_combination hp
-        have ha : a = 1 := K421SpCountProof.spc_sq_inj ha2
+        have ha : a = 1 := eq_of_sq_eq_sq ha2
         refine ⟨none, Subtype.ext (Prod.ext ?_ ?_)⟩
         · exact ha.symm
         · exact hd0.symm
@@ -70,7 +72,7 @@ theorem card_norm_one_general {F : Type} [Field F] [Finite F] [CharP F 2] {b c :
           linear_combination hp + (s * d + a + b * d) * hsd
         have hbinv : d ^ 2 = (s ^ 2 + b * s + c)⁻¹ := eq_inv_of_mul_eq_one_left hb2
         have hrd : r (s ^ 2 + b * s + c)⁻¹ = d :=
-          K421SpCountProof.spc_sq_inj ((hr (s ^ 2 + b * s + c)⁻¹).trans hbinv.symm)
+          eq_of_sq_eq_sq ((hr (s ^ 2 + b * s + c)⁻¹).trans hbinv.symm)
         refine ⟨some s, Subtype.ext (Prod.ext ?_ ?_)⟩
         · show s * r (s ^ 2 + b * s + c)⁻¹ = a
           rw [hrd]
@@ -180,10 +182,6 @@ theorem card_quadMinus_eq_one_aux5 {F : Type} [Field F] [Finite F] (x : Fin 3 �
           exact (div_eq_iff h2).2 (by linear_combination (-1 : F) * hy)
     rw [← Nat.card_eq_of_bijective _ hf, Nat.card_prod, sq]
 
-theorem card_quadMinus_eq_one_aux6 {F : Type} [Finite F] :
-    Nat.card (Fin 3 → F) = Nat.card F ^ 3 := by
-  rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
-
 theorem card_quadMinus_eq_one_aux7 {F : Type} [Field F] [Finite F] {b c : F} {x : Fin 3 → F}
     (hx : x ≠ 0) :
     Nat.card {q : (Fin 3 → F) × (F × F) //
@@ -223,7 +221,7 @@ theorem card_quadMinus_eq_one_aux8 {F : Type} [Field F] [Finite F] [CharP F 2] {
       invFun := fun p => ⟨(p.1, p.2.1), by simpa using p.2.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  rw [Nat.card_congr e, Nat.card_prod, card_norm_one_general hirr, card_quadMinus_eq_one_aux6]
+  rw [Nat.card_congr e, Nat.card_prod, card_norm_one_general hirr, card_fun3']
 
 theorem card_quadMinus_eq_one_aux9 (Q : ℕ) (hQ : 0 < Q) :
     Q ^ 3 * (Q + 1) + (Q ^ 3 - 1) * Q ^ 4 = Q ^ 7 + Q ^ 3 := by
@@ -265,7 +263,7 @@ theorem card_quadMinus_eq_one {F : Type} [Field F] [Finite F] [CharP F 2] {b c :
   rw [Nat.card_congr Φ, Nat.card_sigma,
     ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ (0 : Fin 3 → F)), hsum,
     card_quadMinus_eq_one_aux8 hirr, Finset.card_erase_of_mem (Finset.mem_univ _),
-    Finset.card_univ, ← Nat.card_eq_fintype_card, card_quadMinus_eq_one_aux6]
+    Finset.card_univ, ← Nat.card_eq_fintype_card, card_fun3']
   exact card_quadMinus_eq_one_aux9 _ hQ
 
 end K421OmCountProof

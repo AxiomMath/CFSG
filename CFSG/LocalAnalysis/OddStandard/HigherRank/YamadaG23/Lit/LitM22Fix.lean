@@ -71,21 +71,16 @@ theorem lit_outer_invol_conj {M : Type*} [Group M] (N : Subgroup M) [Finite N] (
     simp
   exact ⟨u, orderOf_eq_prime (by rw [sq]; exact hu2) hu1, hu, hαg⟩
 
-theorem lit_card_fixSub {M : Type*} [Group M] (N : Subgroup M) (α : MulAut N) (u : M)
-    (hα : ∀ h : N, (α h : M) = u * h * u⁻¹) :
-    Nat.card ↥(fixSub α) = Nat.card ↥(centralizerIn N u) := by
-  rw [← map_fixSub_conjOn N α u hα, Subgroup.card_map_of_injective N.subtype_injective]
-
 theorem lit_m22_fix_card
     (α : MulAut NativeSporadic.M22) (hα2 : α * α = 1) (hα1 : α ≠ 1) :
     ¬ 9 ∣ Nat.card ↥(fixSub α) := by
   by_cases hα : α ∈ inner NativeSporadic.M22
   · obtain ⟨u, ho, hu, hconj⟩ :=
-      lit_inner_invol_conj NativeSporadic.M22 m22_center_eq_bot' α hα2 hα1 hα
+      lit_inner_invol_conj NativeSporadic.M22 Quasithin.H13.J4.center_M22 α hα2 hα1 hα
     rw [lit_card_fixSub _ α u hconj, lit_m22_inner_card u hu ho]
     norm_num
   · obtain ⟨u, ho, hu, hconj⟩ := lit_outer_invol_conj NativeSporadic.M22 m22Delta
-      m22_delta_normalizes m22_delta_sq m22_center_eq_bot' m22_delta_outer m22_mulAut_card α hα2
+      m22_delta_normalizes m22_delta_sq Quasithin.H13.J4.center_M22 m22_delta_outer m22_mulAut_card α hα2
       hα
     rw [lit_card_fixSub _ α u hconj]
     rcases lit_m22_outer_card u hu ho with h | h <;> rw [h] <;> norm_num

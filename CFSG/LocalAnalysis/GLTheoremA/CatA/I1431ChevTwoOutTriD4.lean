@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoOutBase
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Split
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -45,7 +46,7 @@ section Layer
 theorem u42Layer_fieldActor_two_all {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (2 ^ f)) :
     U42Layer (fieldActor (t := TwistTag.D4) σ σ) False := by
-  have := finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   rcases Nat.lt_or_ge f 2 with h | h
   · obtain rfl : f = 1 := by omega
     refine u42Layer_of_card_dvd _ (N := 12096) ?_ (by norm_num)
@@ -53,7 +54,7 @@ theorem u42Layer_fieldActor_two_all {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K
     norm_num [lieOrderNumerator]
   · obtain ⟨hs, hnab⟩ := simple_fixSubgroup_fieldActor_two h hK σ hσ
     refine u42Layer_of_fixed_equiv _ (MulEquiv.refl _) hs hnab fun hT => ?_
-    have h1 := CFSG.LocalAnalysis.GLTheoremA.I1431Z.card_eq_of_u4two hT
+    have h1 := CatB.U48.card_of_isU4two hT
     rw [card_fixSubgroup_fieldActor Nat.prime_two (by omega) hK σ hσ] at h1
     have h4 : 4 ≤ 2 ^ f :=
       calc 4 = 2 ^ 2 := by norm_num
@@ -91,7 +92,7 @@ theorem u42Layer_of_equiv_projImage {p f : ℕ} {K : Type} [Field K] [Fact p.Pri
       have := congrArg eS h
       rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this)⟩
   exact u42Layer_of_equiv_normal_simple δ e S hsol hs hnab fun hT =>
-    hG (catalogIs_of_mulEquiv eS hT)
+    hG (ys03_catalogIs_of_mulEquiv eS hT)
 
 theorem not_catalogIs_u4two_projImage_slPi_true {f : ℕ} {K : Type} [Field K]
     (hK : PiField true 2 f K) :
@@ -100,7 +101,7 @@ theorem not_catalogIs_u4two_projImage_slPi_true {f : ℕ} {K : Type} [Field K]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := nonempty_projImage_slPi_true_equiv hK
   exact (KFacts.KS14.isEmpty_mulEquiv_projSL_three_of_card
-    (CFSG.LocalAnalysis.GLTheoremA.I1431Z.card_eq_of_u4two h)
+    (CatB.U48.card_of_isU4two h)
     (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSL_u4two_triD4)
     (GaloisField 2 f)).false e
 
@@ -111,7 +112,7 @@ theorem not_catalogIs_u4two_projImage_slPi_false {f : ℕ} {K : Type} [Field K]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := nonempty_projImage_slPi_false_equiv hK
   exact (KFacts.KS14.isEmpty_mulEquiv_projSU_three_of_card
-    (CFSG.LocalAnalysis.GLTheoremA.I1431Z.card_eq_of_u4two h)
+    (CatB.U48.card_of_isU4two h)
     (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSU_u4two_triD4) 2 f
     hK.one_le).false e
 
@@ -161,7 +162,7 @@ theorem u42Layer_three_D4_outer_two {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K
     (hφ : φ ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range) :
     U42Layer φ False := by
-  have := finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have hG2 : U42Layer (fieldActor (t := TwistTag.D4) σ σ) False :=
     u42Layer_fieldActor_two_all hf hK σ hσ
   rcases Item8KFacts2Proof.isStdGraphFieldConj_or_nonempty_autFix_equiv hf hK hσ hφ3
@@ -194,9 +195,9 @@ theorem u42Out_triD4 : U42OuterAt FamTriD4 := by
       · exact hexc
       · exact absurd hree (by decide)
       · exact absurd h (by decide)
-    obtain ⟨K, _, _, σ, hK, hσ, ⟨e'⟩⟩ := exists_graphFixed_of_chevalleyExceptional hexc
+    obtain ⟨K, _, _, σ, hK, hσ, ⟨e'⟩⟩ := Sec4.exists_mulEquiv_graphFixedRootGroup_D4 hexc
     rw [hq2] at hK hσ
-    have := finite_graphFixedRootGroup_D4 σ
+    have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
     have hβ3 : MulAut.congr e' α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβ : MulAut.congr e' α ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
         MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range := by

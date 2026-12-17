@@ -21,7 +21,7 @@ theorem eq_of_isComponentOf_isQuasisimple {G : Type*} [Group G] {J A : Subgroup 
 theorem ne_bot_of_isComponentOf {G : Type*} [Group G] {H Z : Subgroup G}
     (hZ : IsComponentOf Z H) : Z ≠ ⊥ := by
   intro h
-  refine LinSemisimple.false_of_isQuasisimple_of_commute hZ.2.2 fun x hx y hy => ?_
+  refine RootPlaneA.false_of_isQuasisimple_of_comm hZ.2.2 fun x hx y hy => ?_
   rw [h, Subgroup.mem_bot] at hx hy
   rw [hx, hy]
 
@@ -34,10 +34,10 @@ theorem layer_ne_component_of_two_components {G : Type*} [Group G]
     exact le_sSup (s := {K : Subgroup G | IsComponentOf K H}) hK
   have hAJ : A = J :=
     eq_of_isComponentOf_isQuasisimple hJc.2.2
-      (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hA (hle hA) hJc.1)
+      (IsComponentOf.of_le_of_le hA (hle hA) hJc.1)
   have hBJ : B = J :=
     eq_of_isComponentOf_isQuasisimple hJc.2.2
-      (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hB (hle hB) hJc.1)
+      (IsComponentOf.of_le_of_le hB (hle hB) hJc.1)
   exact hAB (hAJ.trans hBJ.symm)
 
 end CFSG.StandardType.GGHalf

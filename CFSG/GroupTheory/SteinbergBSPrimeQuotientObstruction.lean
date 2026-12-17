@@ -3,6 +3,9 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.Defs
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeFixedCommutator
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,15 +19,6 @@ section Irreducible
 
 variable {Γ : Type*} [Group Γ] {H Pb : Subgroup Γ}
 
-theorem le_normalizer_of_conj_mem {K : Subgroup Γ} (h : ∀ x ∈ Pb, ∀ k ∈ K, x * k * x⁻¹ ∈ K) :
-    Pb ≤ normalizer (K : Set Γ) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro k
-  refine ⟨h x hx k, fun hk => ?_⟩
-  have h1 := h x⁻¹ (Pb.inv_mem hx) _ hk
-  rwa [show x⁻¹ * (x * k * x⁻¹) * x⁻¹⁻¹ = k by group] at h1
-
 theorem ne_bot_of_not_le_centralizer (hnt : ¬ Pb ≤ centralizer (H : Set Γ)) : H ≠ ⊥ := by
   rintro rfl
   exact hnt fun x _ => mem_centralizer_iff.2 fun h hh => by
@@ -35,7 +29,7 @@ theorem inf_centralizer_eq_bot
     (hirr : ∀ K : Subgroup Γ, K ≤ H → Pb ≤ normalizer (K : Set Γ) → K = ⊥ ∨ K = H)
     (hnt : ¬ Pb ≤ centralizer (H : Set Γ)) : H ⊓ centralizer (Pb : Set Γ) = ⊥ := by
   have hn : Pb ≤ normalizer ((H ⊓ centralizer (Pb : Set Γ) : Subgroup Γ) : Set Γ) :=
-    le_normalizer_of_conj_mem fun x hx k hk => by
+    le_normalizer_of_forall_conj fun x hx k hk => by
       have hkx : x * k = k * x := mem_centralizer_iff.1 hk.2 x hx
       rw [hkx, mul_inv_cancel_right]
       exact hk
@@ -82,7 +76,7 @@ theorem false_of_pointwise_fixed [H.Normal]
       one_mem' := ⟨H.one_mem, fun m _ => one_smul Γ m⟩
       inv_mem' := fun {a} ha =>
         ⟨H.inv_mem ha.1, fun m hm => by rw [inv_smul_eq_iff, ha.2 m hm]⟩ }
-  have hKn : Pb ≤ normalizer (K : Set Γ) := le_normalizer_of_conj_mem fun x hx k hk =>
+  have hKn : Pb ≤ normalizer (K : Set Γ) := le_normalizer_of_forall_conj fun x hx k hk =>
     ⟨Normal.conj_mem k hk.1 x, fun m hm => by
       rw [mul_smul, mul_smul, hMP x⁻¹ (Pb.inv_mem hx) m hm, hk.2 m hm, hMP x hx m hm]⟩
   rcases hirr K (fun h hh => hh.1) hKn with hK | hK
@@ -110,7 +104,7 @@ theorem false_of_fixed_conj [H.Normal]
     (hvP : ∀ x ∈ Pb, x • v = v) {h : Γ} (hh : h ∈ H) (h1 : h ≠ 1)
     (hvP' : ∀ x ∈ Pb, (h * x * h⁻¹) • v = v) : False := by
   have hKn : Pb ≤ normalizer ((H ⊓ MulAction.stabilizer Γ v : Subgroup Γ) : Set Γ) :=
-    le_normalizer_of_conj_mem fun x hx k hk => ⟨Normal.conj_mem k hk.1 x,
+    le_normalizer_of_forall_conj fun x hx k hk => ⟨Normal.conj_mem k hk.1 x,
       MulAction.mem_stabilizer_iff.2 (by
         rw [mul_smul, mul_smul, hvP x⁻¹ (Pb.inv_mem hx), MulAction.mem_stabilizer_iff.1 hk.2,
           hvP x hx])⟩
@@ -134,11 +128,6 @@ theorem false_of_fixed_conj [H.Normal]
     exact hne (MulAction.mem_stabilizer_iff.1 hk.2)
 
 end Action
-
-theorem card_subtype_ne_add_one {M : Type*} [Finite M] (a : M) :
-    Nat.card {x : M // x ≠ a} + 1 = Nat.card M := by
-  classical
-  rw [← Finite.card_option, Nat.card_congr (Equiv.optionSubtypeNe a)]
 
 theorem false_of_card_eq_prime_or_sq {Γ X : Type*} [Group Γ] [Finite Γ] [AddCommGroup X]
     [DistribMulAction Γ X] {p q : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime] (hp2 : p ≠ 2)
@@ -227,7 +216,7 @@ theorem false_of_card_eq_prime_or_sq {Γ X : Type*} [Group Γ] [Finite Γ] [AddC
     rw [inv_smul_smul] at h1
     rw [h1]
     exact hv
-  have hHLn : Pb ≤ normalizer (HL : Set Γ) := le_normalizer_of_conj_mem fun x hx k hk =>
+  have hHLn : Pb ≤ normalizer (HL : Set Γ) := le_normalizer_of_forall_conj fun x hx k hk =>
     ⟨Normal.conj_mem k hk.1 x, fun v => by
       rw [mul_smul, mul_smul, ← hLP x hx, ← hk.2, ← hLP x⁻¹ (Pb.inv_mem hx)]⟩
   have hmul : ∀ u ∈ L, u ≠ 0 → ∀ w ∈ L, ∃ n : ℤ, w = n • u := by
@@ -380,21 +369,6 @@ theorem isPGroup_of_hasNormalPComplement [Finite G] {p : ℕ} [Fact p.Prime] {Q 
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-omit hp in
-theorem isElementaryAbelian_of_le {H K : Subgroup G} [IsElementaryAbelian p K] (hHK : H ≤ K) :
-    IsElementaryAbelian p H := CFSG.IsElementaryAbelian.of_le inferInstance hHK
-
-omit hp in
-theorem map_conj_eq_of_normal (V : Subgroup G) [V.Normal] (g : G) :
-    V.map (MulAut.conj g).toMonoidHom = V := by
-  refine le_antisymm ?_ fun x hx => ⟨g⁻¹ * x * g, ?_, ?_⟩
-  · rintro _ ⟨y, hy, rfl⟩
-    exact Normal.conj_mem y hy g
-  · have h1 := Normal.conj_mem x hx g⁻¹
-    rwa [inv_inv] at h1
-  · change g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
-
 theorem exists_mem_inf_conj [Finite G] {P Q A V : Subgroup G} [Q.Normal] [V.Normal]
     [IsElementaryAbelian p A] [IsElementaryAbelian p V] (hQA : Q ⊔ A = P) (hVQ : V ≤ Q)
     (hVC : V ≤ centralizer (Q : Set G))
@@ -403,7 +377,7 @@ theorem exists_mem_inf_conj [Finite G] {P Q A V : Subgroup G} [Q.Normal] [V.Norm
     ∃ x ∈ V, x ≠ 1 ∧ x ∈ A ∧ g⁻¹ * x * g ∈ A := by
   have hA₀A : Q ⊓ A ≤ A := inf_le_right
   have hA₀Q : Q ⊓ A ≤ Q := inf_le_left
-  have : IsElementaryAbelian p ↥(Q ⊓ A) := isElementaryAbelian_of_le hA₀A
+  have : IsElementaryAbelian p ↥(Q ⊓ A) := ShultStronglyClosedTI.elementary_subgroup_of_le hA₀A
   have hAcard : Nat.card A ≤ p * Nat.card ↥(Q ⊓ A) := by
     have h1 := relIndex_mul_card Q A
     have h2 : Q.relIndex A = Nat.card (A.map (QuotientGroup.mk' Q)) := by
@@ -431,7 +405,7 @@ theorem exists_mem_inf_conj [Finite G] {P Q A V : Subgroup G} [Q.Normal] [V.Norm
       exact hBcard.trans hAcard
     exact Nat.le_of_mul_le_mul_right h2 Nat.card_pos
   have hidxc : ((Q ⊓ A).comap (MulAut.conj g⁻¹).toMonoidHom).relIndex V ≤ p := by
-    rw [relIndex_comap, map_conj_eq_of_normal]
+    rw [relIndex_comap, QuasiDihedralFusion.map_conj_eq_of_normal]
     exact hidx'
   have hint : ((Q ⊓ A) ⊓ (Q ⊓ A).comap (MulAut.conj g⁻¹).toMonoidHom).relIndex V ≤ p * p :=
     relIndex_inf_le.trans (Nat.mul_le_mul hidx' hidxc)

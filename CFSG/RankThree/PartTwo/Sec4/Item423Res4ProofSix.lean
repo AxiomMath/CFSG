@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofSp4
 import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofU4
 import CFSG.RankThree.PartOne.KF.SymCtxMatrix
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -43,9 +47,9 @@ theorem census423_of_u4_odd {n : ℕ} (hn : Odd n) (eX : X ≃* projSU 4 2 n) :
     exact hx (hD.2 hsup.1 le_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers x)))
   have hn1 : 1 ≤ n := hn.pos
   set F := GaloisField 2 (2 * n) with hFdef
-  have hF : Nat.card F = (2 ^ n) ^ 2 := Res417Six.card_galoisField_two_mul hn1
+  have hF : Nat.card F = (2 ^ n) ^ 2 := card_galoisField_two_mul' hn1
   have hU : UnitaryFieldData 2 n F := ⟨Nat.prime_two, hn1, GaloisField.card 2 (2 * n) (by omega)⟩
-  have h3 : 3 ∣ 2 ^ n + 1 := Res417Six.three_dvd_two_pow_add_one hn
+  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hn
   have hDexp : ∀ x ∈ D, x ^ 3 = 1 := hDe.2
   have hDcomm : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hDe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -80,7 +84,7 @@ theorem census423_of_u4_odd {n : ℕ} (hn : Odd n) (eX : X ≃* projSU 4 2 n) :
       rw [this]
       exact dvd_mul_left _ _
     exact h3.trans h1
-  obtain ⟨ζ, hζ⟩ := Res417Six.exists_primitiveRoot_three hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   have hζ3 : ζ ^ 3 = 1 := hζ.pow_eq_one
   have hζ2 : ζ ^ 2 ≠ 1 := fun h => by
     have := hζ.dvd_of_pow_eq_one 2 h
@@ -89,7 +93,7 @@ theorem census423_of_u4_odd {n : ℕ} (hn : Odd n) (eX : X ≃* projSU 4 2 n) :
     fun i j hij => torusSU_char_distinct hζ3 hζ2 hij
   obtain ⟨SM⟩ := SymCtx.ofMatrixGroup (unitarySU 2 n F 4) (torusSU_le_unitarySU hU h3)
     (fun σ => permGL_mem_unitarySU hU σ) hdist
-  have hcard := Res417Six.card_eq_of_map_eq _ hmap
+  have hcard := card_eq_of_map_eq _ hmap
   rw [SM.card_F (m := 3) rfl (by norm_num) ⟨ζ, hζ⟩, hD9] at hcard
   norm_num at hcard
 

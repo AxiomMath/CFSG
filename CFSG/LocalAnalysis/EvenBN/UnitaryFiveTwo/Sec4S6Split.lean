@@ -371,7 +371,7 @@ theorem splitting {V : Type*} [Group V] [Finite V] {Γ : Type*} [Group Γ] [Fini
   intro v _
   obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_card_le hcomm _ _ hZinf
     (by rw [hV, e1, e2]; norm_num) v
-  exact mul_mem (mem_sup_left hp) (mem_sup_right hq)
+  exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hq)
 
 end Main
 

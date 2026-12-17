@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514Aux
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -50,7 +51,7 @@ theorem fitting_smear_le_of_projX_inf_ne_bot
       (mem_normalizer_projX_of_mem_smear hAG hsol hJ.1 hDX hc) n).mp (Subgroup.mem_inf.mp hn).1
   have hFN := fitting_smear_le_of_normal h hJ inf_le_right hNn hne
   obtain ⟨hFs, hFnc⟩ := smear_fitting_isSimple h hJ
-  have hperf := commutator_self_eq_of_isSimpleGroup hFnc
+  have hperf := AGLEmbeddingD2.Tits.S3AmalgamBound.commutator_eq_self_of_simple hFnc
   calc CFSG.inSubgroup CFSG.generalizedFitting (smear J A)
       = ⁅CFSG.inSubgroup CFSG.generalizedFitting (smear J A),
           CFSG.inSubgroup CFSG.generalizedFitting (smear J A)⁆ := hperf.symm

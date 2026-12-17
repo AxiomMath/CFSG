@@ -11,23 +11,6 @@ open scoped commutatorElement
 namespace CFSG.GH74.Generic.BProg.B3
 
 namespace S3Fusion
-theorem exists_perfect_lift {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    {P : Subgroup B} (hP : ⁅P, P⁆ = P) (hf : P ≤ f.range) :
-    ∃ Q : Subgroup A, ⁅Q, Q⁆ = Q ∧ Q.map f = P := by
-  classical
-  obtain ⟨Q, hQ, hmin⟩ := WellFounded.has_min (wellFounded_lt (α := Subgroup A))
-    {Q : Subgroup A | Q.map f = P} ⟨P.comap f, Subgroup.map_comap_eq_self hf⟩
-  refine ⟨Q, ?_, hQ⟩
-  have hle : ⁅Q, Q⁆ ≤ Q := Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact Q.mul_mem (Q.mul_mem (Q.mul_mem ha hb) (Q.inv_mem ha)) (Q.inv_mem hb)
-  by_contra hne
-  have hlt : ⁅Q, Q⁆ < Q := lt_of_le_of_ne hle hne
-  refine hmin ⁅Q, Q⁆ ?_ hlt
-  show (⁅Q, Q⁆).map f = P
-  rw [Subgroup.map_commutator]
-  show ⁅Q.map f, Q.map f⁆ = P
-  rw [hQ, hP]
 
 
 
@@ -84,12 +67,8 @@ theorem le_maxPerfect {M P : Subgroup G} (hPM : P ≤ M) (hP : ⁅P, P⁆ = P) :
 theorem maxPerfect_le (M : Subgroup G) : maxPerfect M ≤ M :=
   sSup_le fun _ hP => hP.1
 
-theorem commutator_le_self' (P : Subgroup G) : ⁅P, P⁆ ≤ P := Subgroup.commutator_le.mpr fun a ha b hb => by
-  rw [commutatorElement_def]
-  exact P.mul_mem (P.mul_mem (P.mul_mem ha hb) (P.inv_mem ha)) (P.inv_mem hb)
-
 theorem maxPerfect_perfect (M : Subgroup G) : ⁅maxPerfect M, maxPerfect M⁆ = maxPerfect M := by
-  refine le_antisymm (commutator_le_self' _) ?_
+  refine le_antisymm (Subgroup.commutator_le_self _) ?_
   refine sSup_le fun P hP => ?_
   calc P = ⁅P, P⁆ := hP.2.symm
     _ ≤ ⁅maxPerfect M, maxPerfect M⁆ :=
@@ -215,17 +194,6 @@ theorem swap_le {H : Type*} [Group H] (α : H ≃* H) {J N : Subgroup H}
       rw [haj']
       exact hjyJ
 
-
-theorem commutatorElement_mul_mul_of_commute {H : Type*} [Group H] {A B : Subgroup H}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {a₁ a₂ : H} (ha₁ : a₁ ∈ A) (ha₂ : a₂ ∈ A) {b₁ b₂ : H}
-    (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B) : ⁅a₁ * b₁, a₂ * b₂⁆ = ⁅a₁, a₂⁆ * ⁅b₁, b₂⁆ := by
-  let Ψ : ↥A × ↥B →* H := MonoidHom.noncommCoprod A.subtype B.subtype
-    (fun a b => (hAB a a.2 b b.2 : (a : H) * b = b * a))
-  have hΨ : ∀ (p : ↥A × ↥B), Ψ p = (p.1 : H) * p.2 := fun p =>
-    MonoidHom.noncommCoprod_apply _ _ _ p
-  have key := map_commutatorElement Ψ (⟨a₁, ha₁⟩, ⟨b₁, hb₁⟩) (⟨a₂, ha₂⟩, ⟨b₂, hb₂⟩)
-  rw [hΨ, hΨ, hΨ] at key
-  simpa [commutatorElement_def] using key.symm
 
 end S3Fusion
 

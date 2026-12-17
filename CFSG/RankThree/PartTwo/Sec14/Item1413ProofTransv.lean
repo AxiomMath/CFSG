@@ -24,7 +24,7 @@ variable {G : Type} [Group G]
 theorem exists_conj_of_mem_wStar {A : Subgroup G} {τ : MulAut ↥A} (hτ : τ ∈ wStar A) :
     ∃ w ∈ Subgroup.normalizer (A : Set G), ∀ a : ↥A, ((τ a : ↥A) : G) = w * a * w⁻¹ := by
   obtain ⟨h, hN, -, rfl⟩ := Sec4.mem_autIn_iff.mp hτ
-  exact ⟨h, hN, fun a => Sec4.normalizerMonoidHom_apply_coe hN a⟩
+  exact ⟨h, hN, fun a => StandardType.GGRootNorm.coe_normalizerMonoidHom hN a⟩
 
 theorem normalizerMonoidHom_mem_wStar {A : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (A : Set G)) : A.normalizerMonoidHom ⟨x, hx⟩ ∈ wStar A :=
@@ -127,7 +127,7 @@ theorem fixes_of_irreducible {A B X : Subgroup G} (hBA : B ≤ A) (hB9 : Nat.car
     have hxb : (⟨((B.normalizerMonoidHom ⟨x, hxN⟩ b : ↥B) : G),
         hBA (B.normalizerMonoidHom ⟨x, hxN⟩ b).2⟩ : ↥A) = σ ⟨(b : G), hBA b.2⟩ := by
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe hxN, hσ, Sec4.normalizerMonoidHom_apply_coe hxA]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom hxN, hσ, StandardType.GGRootNorm.coe_normalizerMonoidHom hxA]
     have hfix' : (σ⁻¹ * τ * σ) ⟨(b : G), hBA b.2⟩ = ⟨(b : G), hBA b.2⟩ := Subtype.ext hfixb
     have key : τ (σ ⟨(b : G), hBA b.2⟩) = σ ⟨(b : G), hBA b.2⟩ := by
       have h2 := congrArg σ hfix'
@@ -147,7 +147,7 @@ theorem fixes_of_irreducible {A B X : Subgroup G} (hBA : B ≤ A) (hB9 : Nat.car
       refine ⟨B.normalizerMonoidHom ⟨x⁻¹, hxN'⟩ b, hstep x⁻¹ (inv_mem hxX) hxN' b hb, ?_⟩
       apply Subtype.ext
       simp only [MulEquiv.coe_toMonoidHom]
-      rw [Sec4.normalizerMonoidHom_apply_coe hxN, Sec4.normalizerMonoidHom_apply_coe hxN']
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom hxN, StandardType.GGRootNorm.coe_normalizerMonoidHom hxN']
       group
   rcases hirr C hCinv with h | h
   · exact absurd h hC0

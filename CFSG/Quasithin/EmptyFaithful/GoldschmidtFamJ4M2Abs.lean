@@ -62,7 +62,7 @@ theorem le_of_normal_two_group {G : Type*} [Group G] [Finite G] (M Q P0 : Subgro
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac : (Nat.card M).factorization 2 = 21 := by
     rw [hMcard, Nat.factorization_mul (by norm_num) (by rintro rfl; exact hm (dvd_zero 2)),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd hm]
     simp
   have hP0' : Nat.card (P0.subgroupOf M) = 2 ^ (Nat.card M).factorization 2 := by

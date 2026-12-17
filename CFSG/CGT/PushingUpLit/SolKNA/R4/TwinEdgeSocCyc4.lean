@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocGL2
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5U3Frame
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L5U5
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ theorem socleCyc4_l3 {F : Type} [Group F] [Finite F] (h : SmallL3Ne3 F) : SocleC
   have hK' : Odd (Nat.card K) := by
     rw [hK]
     exact hodd
-  have hF₀ : ringChar K ≠ 2 := CFSG.GH74.Generic.S3.ringChar_ne_two_of_card_pow hp hp2 hK
+  have hF₀ : ringChar K ≠ 2 := ringChar_ne_two_of_card hp hp2 hK
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     omega
@@ -45,7 +46,7 @@ theorem socleCyc4_u3 {F : Type} [Group F] [Finite F] (h : SmallU3Ne3 F) : SocleC
   have hcardF : Nat.card (CFSG.LieType.Steinberg.fixedSubfield K p f) = p ^ f :=
     CFSG.LieType.Steinberg.card_fixedSubfield hK
   have hF₀ : ringChar (CFSG.LieType.Steinberg.fixedSubfield K p f) ≠ 2 :=
-    CFSG.GH74.Generic.S3.ringChar_ne_two_of_card_pow hp hp2 hcardF
+    ringChar_ne_two_of_card hp hp2 hcardF
   have h4 : 4 ≤ Nat.card (CFSG.LieType.Steinberg.fixedSubfield K p f) := by
     rw [hcardF]
     omega

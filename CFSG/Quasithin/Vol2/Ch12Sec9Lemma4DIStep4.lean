@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep3
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -10,17 +11,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Blueprint CFSG.Quasithin.H13
 open scoped IsMulCommutative
 
 section Card
-
-theorem card_GL_four {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Finite M]
-    (h : Module.finrank (ZMod 2) M = 4) : Nat.card (M ≃ₗ[ZMod 2] M) = 20160 := by
-  classical
-  have : Module.Finite (ZMod 2) M := Module.Finite.of_finite
-  let b := Module.finBasisOfFinrankEq (ZMod 2) M h
-  let e : (M ≃ₗ[ZMod 2] M) ≃* GL (Fin 4) (ZMod 2) :=
-    (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).symm.trans
-      (Units.mapEquiv (LinearMap.toMatrixAlgEquiv b).toMulEquiv)
-  rw [Nat.card_congr e.toEquiv, Matrix.card_GL_field, ZMod.card]
-  decide
 
 end Card
 

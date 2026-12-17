@@ -37,7 +37,7 @@ theorem sq_mem_C_of_mem_D_conj (hσ : σ.IsValid) (Δ : Data σ r) (i : Fin 3) {
           change d' * (σ.x * σ.x₂) * d'⁻¹ = σ.x₂
           calc d' * (σ.x * σ.x₂) * d'⁻¹ = (d' * σ.x * d'⁻¹) * (d' * σ.x₂ * d'⁻¹) := by group
             _ = σ.x * (σ.x * σ.x₂) := by rw [hdx, hj']; rfl
-            _ = σ.x₂ := by rw [← mul_assoc, x_mul_x hσ, one_mul]
+            _ = σ.x₂ := by rw [← mul_assoc, DataConstruction.x_mul_x hσ, one_mul]
         calc d' * d' * σ.x₂ * (d' * d')⁻¹ = d' * (d' * σ.x₂ * d'⁻¹) * d'⁻¹ := by group
           _ = σ.x₂ := by rw [hj', h3]
   set f := (MulAut.conj (Δ.a ^ (i : ℕ))).toMonoidHom
@@ -94,7 +94,7 @@ theorem sq_mem_C_of_mem_D_conj (hσ : σ.IsValid) (Δ : Data σ r) (i : Fin 3) {
     refine ⟨h1.symm, h3, h2, by rw [h4, sup_comm], ⟨z, hz, ?_⟩,
       fun X hX hp hC => (h6 X hX hp hC).symm, h8, h7, h10, h9⟩
     rw [← hzQ, conjSub_conjSub,
-      conjSub_eq_self_iff.mpr ((Δ.Q_C i).1 (sq_mem_C_of_mem_D_conj hσ Δ i hz))]
+      DataConstruction.conjSub_eq_self_iff.mpr ((Δ.Q_C i).1 (sq_mem_C_of_mem_D_conj hσ Δ i hz))]
   P := Δ.P
   P_sylowC := Δ.P_sylowC
   P_D := Δ.P_D

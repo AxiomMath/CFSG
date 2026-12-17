@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3VMain
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Cover
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -41,14 +42,14 @@ theorem l514b_input18_3_23_of_input14_5 (hS : CatalogueRelativeB.CatalogueSchrei
   have hcz : Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) = Cs x := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hH0 : GLAPLayer 3 (Cs x) ⊓ Cs y ≤ Cs y ⊓ Cs x :=
-    le_inf inf_le_right (inf_le_left.trans (i183_glaPLayer_le 3 _))
+    le_inf inf_le_right (inf_le_left.trans (LocalBalance.Lemma210Ns.K1a_layer_le 3 _))
   have hnorm : Cs y ⊓ Cs x ≤ Subgroup.normalizer ((GLAPLayer 3 (Cs x) ⊓ Cs y : Subgroup G) :
       Set G) := fun h hh =>
     i183_mem_normalizer_inf (i183v_le_normalizer_glaPLayer 3 _ hh.2) (Subgroup.le_normalizer hh.1)
   have hsn : IsSubnormal J (Cs y ⊓ Cs x) :=
-    isSubnormal_trans' hJ.2.1 (CFSG.Quasithin.A3.subnormal_of_normal hH0
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hJ.2.1 (CFSG.Quasithin.A3.subnormal_of_normal hH0
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hH0).2 hnorm))
-  have hJ' : GLAPComponent 3 (Cs y ⊓ Cs x) J := i183v_comp_up hp hJ hH0 hsn
+  have hJ' : GLAPComponent 3 (Cs y ⊓ Cs x) J := UniquenessMaximal.ia_comp_up hp hJ hH0 hsn
   have hJL : J ≤ GLAPLayer 3 (Cs y) := by
     refine (le_sSup hJ' : J ≤ GLAPLayer 3 (Cs y ⊓ Cs x)).trans ?_
     have hK : CFSG.Open.IsKGroup ↥(Cs y) := isKGroup_of_isKProper hKP hCne
@@ -61,7 +62,7 @@ theorem l514b_input18_3_23_of_input14_5 (hS : CatalogueRelativeB.CatalogueSchrei
   ·
     have hKy : ncl (GLAPLayer 3 (Cs y)) J ≤ Cs y := by
       refine iSup₂_le fun g hg z hz => ?_
-      have hgC : g ∈ Cs y := i183_glaPLayer_le 3 _ hg
+      have hgC : g ∈ Cs y := LocalBalance.Lemma210Ns.K1a_layer_le 3 _ hg
       have hzJ : g * z * g⁻¹ ∈ J := mem_gLBConj.1 hz
       have := mul_mem (mul_mem (inv_mem hgC) (hJy hzJ)) hgC
       simpa [mul_assoc] using this
@@ -69,7 +70,7 @@ theorem l514b_input18_3_23_of_input14_5 (hS : CatalogueRelativeB.CatalogueSchrei
       le_inf hJK (hJ'.1.trans inf_le_right)
     have hJ2 : GLAPComponent 3 (ncl (GLAPLayer 3 (Cs y)) J ⊓ Cs x) J :=
       glaPComponent_of_le hp hJ' hle (inf_le_inf_right _ hKy)
-    exact glaPComponent_of_le hp hJ2 (le_sSup hJ2) (i183_glaPLayer_le 3 _)
+    exact glaPComponent_of_le hp hJ2 (le_sSup hJ2) (LocalBalance.Lemma210Ns.K1a_layer_le 3 _)
   ·
     set Cv : Subgroup G := Cs y with hCv
     set u' : ↥Cv := ⟨x, hxX⟩ with hu'
@@ -92,9 +93,9 @@ theorem l514b_input18_3_23_of_input14_5 (hS : CatalogueRelativeB.CatalogueSchrei
     have hAπ : A_H.map π = Subgroup.centralizer ({π u'} : Set (↥Cv ⧸ GLAPPrimeCore 3 ↥Cv)) :=
       s1t_map_cent hu'3
     have hKH : CFSG.Open.IsKGroup ↥Cv := isKGroup_of_isKProper hKP hCne
-    have hKY : CFSG.Open.IsKGroup (↥Cv ⧸ GLAPPrimeCore 3 ↥Cv) := s1t_isKGroup_quotient hKH _
+    have hKY : CFSG.Open.IsKGroup (↥Cv ⧸ GLAPPrimeCore 3 ↥Cv) := Open.IsKGroup.quotient hKH _
     have hcoreY : GLAPPrimeCore 3 (↥Cv ⧸ GLAPPrimeCore 3 ↥Cv) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
-    have hcomm := i145 (↥Cv ⧸ GLAPPrimeCore 3 ↥Cv) (s1t_isKGroup_of_open hKY) hcoreY (π u') hπu3
+    have hcomm := i145 (↥Cv ⧸ GLAPPrimeCore 3 ↥Cv) (AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hKY) hcoreY (π u') hπu3
     have hc : GLAPComponent 3 (Subgroup.centralizer ({π u'} : Set (↥Cv ⧸ GLAPPrimeCore 3 ↥Cv)))
         (J'.map π) := hAπ ▸ glaPComponent_map hp π (s1t_ker_pi A_H) hJ'c
     have hq := s1t_isQuasisimple hc hcomm
@@ -106,7 +107,7 @@ theorem l514b_input18_3_23_of_input14_5 (hS : CatalogueRelativeB.CatalogueSchrei
     have hle : J'.map π ≤ barX 3 Cv (ncl (GLAPLayer 3 Cv) J) ⊓
         Subgroup.centralizer ({π u'} : Set (↥Cv ⧸ GLAPPrimeCore 3 ↥Cv)) :=
       le_inf (by rw [← hbar]; exact barX_mono 3 hJK) hc.1
-    have hsnW := isSubnormal_of_le_of_le hc.2.1 hle inf_le_right
+    have hsnW := Quasithin.A3.subnormal_of_le_of_le hc.2.1 hle inf_le_right
     rw [hbar]
     exact ⟨hle, hsnW, hq⟩
 

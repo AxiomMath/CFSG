@@ -70,7 +70,7 @@ theorem subgroup_order_factorization_eq_of_prime_to_relIndex [Finite K]
   conv_rhs => rw [← hcard]
   rw [Nat.factorization_mul Nat.card_pos.ne' hidxpos]
   change ¬ p ∣ (Y.subgroupOf B).index at hindex
-  simp only [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hindex, add_zero]
+  simp only [add_apply, Nat.factorization_eq_zero_of_not_dvd hindex, add_zero]
 
 theorem odd_central_quotient_centralizer_factorization_eq [Finite K]
     (p : ℕ) (J B Y : Subgroup K) [J.Normal] (t : K) (ht : orderOf t = 2)
@@ -93,7 +93,7 @@ theorem odd_central_quotient_centralizer_factorization_eq [Finite K]
   rw [inf_comm C B] at hBcard
   have hYfac := congrArg (fun n : ℕ => n.factorization p) hYcard
   have hBfac := congrArg (fun n : ℕ => n.factorization p) hBcard
-  rw [Nat.factorization_mul hi0 Nat.card_pos.ne', Finsupp.add_apply] at hYfac hBfac
+  rw [Nat.factorization_mul hi0 Nat.card_pos.ne', add_apply] at hYfac hBfac
   have horder := subgroup_order_factorization_eq_of_prime_to_relIndex p B Y hYB hindex
   change (Nat.card Y).factorization p = (Nat.card B).factorization p at horder
   exact Nat.add_left_cancel (hYfac.trans (horder.trans hBfac.symm))

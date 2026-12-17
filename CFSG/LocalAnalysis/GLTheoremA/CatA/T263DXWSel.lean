@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXModel
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1116b
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.Layer
 import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcReeLayer
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -95,7 +96,7 @@ theorem modelSel_reeGamma {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.pri
     have hPN : P ≤ N := by rw [hNeq]; exact hPN₁
     refine ⟨N, ?_, ?_, ?_, ?_⟩
     · exact ⟨hNC, (CFSG.Open.IsSubnormal.iff_subgroupOf hNC).2 hNIsComp.2.2,
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hNq⟩
+        DX.open_of_native hNq⟩
     · exact dvd_card_centerQuot_of_center_eq_bot hZ (hpq.trans hdvd)
     · exact commutator_ne_bot_of_center_eq_bot hPN hPne hZ
     · exact hPN.trans le_sup_left

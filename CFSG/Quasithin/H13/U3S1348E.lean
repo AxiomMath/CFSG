@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.U3S1348D
 public import CFSG.Quasithin.H13.U3S1348K
 public import CFSG.Quasithin.H13.U3S13227P
 public import CFSG.Quasithin.H13.NQS1342
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -81,15 +85,10 @@ theorem map_conj_le_of_mem_normalizer {X K : Subgroup G} {g : G} (hXK : X ≤ K)
   rintro _ ⟨y, hy, rfl⟩
   exact (mem_normalizer_iff.mp hg y).mp (hXK hy)
 
-theorem s134_comm_V (S : A6.Setting134 G T L V) {a b : G} (ha : a ∈ V) (hb : b ∈ V) :
-    a * b = b * a := by
-  have h := congrArg Subtype.val ((s134_elemAbelian_V S).1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  simpa using h
-
 theorem s134_comm_V_conj (S : A6.Setting134 G T L V) {g a b : G}
     (ha : a ∈ V.map (MulAut.conj g).toMonoidHom) (hb : b ∈ V.map (MulAut.conj g).toMonoidHom) :
     a * b = b * a := by
-  have h := s134_comm_V S (mem_map_conj_iff.1 ha) (mem_map_conj_iff.1 hb)
+  have h := s134_comm_V S (mem_conj_map.1 ha) (mem_conj_map.1 hb)
   calc a * b = g * ((g⁻¹ * a * g) * (g⁻¹ * b * g)) * g⁻¹ := by group
     _ = g * ((g⁻¹ * b * g) * (g⁻¹ * a * g)) * g⁻¹ := by rw [h]
     _ = b * a := by group
@@ -121,7 +120,7 @@ theorem s134_commutator_le_V3 (S : A6.Setting134 G T L V) :
 
 theorem s134_L1_le_normalizer_V3 (S : A6.Setting134 G T L V) :
     L₁Of L (fsuV1 T V) ≤ normalizer (s134V3 S : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun l hl w hw => ?_
+  refine CFSG.le_normalizer_of_conj fun l hl w hw => ?_
   obtain ⟨hwV, hwW⟩ := (mem_s134V3 S).1 hw
   have hlN : l ∈ normalizer (V : Set G) := S.frame.L_le (L1Of_le L _ hl)
   refine (mem_s134V3 S).2 ⟨(mem_normalizer_iff.mp hlN w).mp hwV, ?_⟩
@@ -165,7 +164,7 @@ theorem s134_exists_conj_not_le (S : A6.Setting134 G T L V) (hL : IsShort2 L) {H
   push Not at hall
   set U := conjClosure V H with hUdef
   have hUC : U ≤ centralizer (V : Set G) :=
-    conjClosure_le fun h hh v hv => hall h hh (conj_mem_map_conj hv)
+    conjClosure_le fun h hh v hv => hall h hh (conj_mem_conj_map hv)
   have hUO : U ≤ pCoreOf 2 H := conjClosure_le fun h hh v hv =>
     (mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H hh) v).mp (hVO hv)
   have hUQ : U ≤ pCoreOf 2 (L ⊔ T) := by
@@ -173,7 +172,7 @@ theorem s134_exists_conj_not_le (S : A6.Setting134 G T L V) (hL : IsShort2 L) {H
     exact le_inf (hUO.trans hOT) hUC
   have hVU : V ≤ U := le_conjClosure V H
   have hLU : L ≤ normalizer (U : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun l hl u hu => ?_
+    refine CFSG.le_normalizer_of_conj fun l hl u hu => ?_
     have h1 := s134_commutator_mem_V S hL (hUQ (U.inv_mem hu)) hl
     have e : l * u * l⁻¹ = u * (u⁻¹ * l * u⁻¹⁻¹ * l⁻¹) := by group
     rw [e]
@@ -194,7 +193,7 @@ theorem s134_V3conj_le (S : A6.Setting134 G T L V) {H : Subgroup G}
   set W := (s134V3 S).map (MulAut.conj g).toMonoidHom with hW
   have h1 : W ≤ ⁅W, L₁⁆ := by
     have h := map_mono (f := (MulAut.conj g).toMonoidHom) (s134_V3_le_commutator S)
-    rwa [map_commutator, GammaExtra.map_conj_eq_self_of_mem_normalizer (hHL1 hg)] at h
+    rwa [map_commutator, map_conj_eq_of_mem_normalizer' (hHL1 hg)] at h
   refine ⟨h1, h1.trans ?_⟩
   have hWO : W ≤ pCoreOf 2 H :=
     map_conj_le_of_mem_normalizer ((s134V3_le_V S).trans hVO) (le_normalizer_pCoreOf 2 H hg)
@@ -220,13 +219,13 @@ theorem s134_L1_le_normalizer_V3conj (S : A6.Setting134 G T L V) {g : G}
     (hg : g ∈ normalizer (L₁Of L (fsuV1 T V) : Set G)) :
     L₁Of L (fsuV1 T V) ≤
       normalizer (((s134V3 S).map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun l hl w hw => ?_
-  have hw' := mem_map_conj_iff.1 hw
+  refine CFSG.le_normalizer_of_conj fun l hl w hw => ?_
+  have hw' := mem_conj_map.1 hw
   have hl' : g⁻¹ * l * g ∈ L₁Of L (fsuV1 T V) := by
     have := (mem_normalizer_iff.mp (inv_mem hg) l).mp hl
     simpa using this
   have h1 := (mem_normalizer_iff.mp (s134_L1_le_normalizer_V3 S hl') _).mp hw'
-  refine mem_map_conj_iff.2 ?_
+  refine mem_conj_map.2 ?_
   have e : g⁻¹ * (l * w * l⁻¹) * g =
       (g⁻¹ * l * g) * (g⁻¹ * w * g) * (g⁻¹ * l * g)⁻¹ := by group
   rw [e]
@@ -261,8 +260,8 @@ theorem s134_V3conj_le_centralizer (S : A6.Setting134 G T L V)
     have hv' : g⁻¹ * v * g ∈ pCoreOf 2 H := by
       have := (mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H (inv_mem hg)) v).mp (hVO hv)
       simpa using this
-    have h1 := (mem_normalizer_iff.mp (hON hv') _).mp (mem_map_conj_iff.1 hb)
-    refine mem_map_conj_iff.2 ?_
+    have h1 := (mem_normalizer_iff.mp (hON hv') _).mp (mem_conj_map.1 hb)
+    refine mem_conj_map.2 ?_
     have e : g⁻¹ * (v * b * v⁻¹) * g =
         (g⁻¹ * v * g) * (g⁻¹ * b * g) * (g⁻¹ * v * g)⁻¹ := by group
     rw [e]
@@ -337,8 +336,8 @@ theorem s134_false_of_normal (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (S : A6.Set
     have hv' : h⁻¹ * v * h ∈ pCoreOf 2 H := by
       have := (mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H (inv_mem hh)) v).mp (hVO hv)
       simpa using this
-    have h1 := (mem_normalizer_iff.mp (hON hv') _).mp (mem_map_conj_iff.1 hb)
-    refine mem_map_conj_iff.2 ?_
+    have h1 := (mem_normalizer_iff.mp (hON hv') _).mp (mem_conj_map.1 hb)
+    refine mem_conj_map.2 ?_
     have e : h⁻¹ * (v * b * v⁻¹) * h =
         (h⁻¹ * v * h) * (h⁻¹ * b * h) * (h⁻¹ * v * h)⁻¹ := by group
     rw [e]

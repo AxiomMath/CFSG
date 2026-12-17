@@ -160,7 +160,7 @@ theorem components_pair_of_dim (K : Type) [Field K] [Finite K] (σ : K ≃+* K) 
         J₁ = J₂ ∨ J₁ = J₃ ∨ J₂ = J₃ := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  obtain ⟨hp, f, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hKq hq2
+  obtain ⟨hp, f, hf, hqf⟩ := LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K q hKq hq2
   have hK' : Nat.card K = (ringChar K ^ f) ^ 2 := by rw [← hqf]; exact hKq
   have hσ' : ∀ c, σ c = c ^ (ringChar K ^ f) := by intro c; rw [← hqf]; exact hσ c
   have hpℓ : 3 ≠ ringChar K := fun h' => hK3 h'.symm
@@ -180,7 +180,7 @@ theorem components_pair_of_dim (K : Type) [Field K] [Finite K] (σ : K ≃+* K) 
   have hL3 : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne hp Nat.prime_three hK' hpℓ
   have hcl := kernel_classes_le_two hL3 hap hbig
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hL3 (fun h => absurd h (by decide)) hT
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hL3 (fun h => absurd h (by decide)) hT
     hap h1
   have hcomp : ∀ J : Subgroup (twistedE6RootGroup K σ),
       CFSG.Open.IsComponentOf J (fixedPoints (Subgroup.zpowers (twistedE6InndiagConj K σ h))) →

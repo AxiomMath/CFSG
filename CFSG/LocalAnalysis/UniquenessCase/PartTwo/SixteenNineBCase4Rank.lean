@@ -10,14 +10,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {T : Type} [CommGroup T] [Finite T]
 
-private theorem s16n9b_rk_add_one_le_of_lt {V : Type*} [CommGroup V] [Finite V]
-    (hV : ∀ v : V, v ^ 2 = 1) {H K : Subgroup V} (h : H < K) : rk ↥H + 1 ≤ rk ↥K := by
-  have hle : rk ↥H ≤ rk ↥K := rk_mono h.le
-  have hne : rk ↥H ≠ rk ↥K := by
-    intro heq
-    exact h.ne (eq_of_le_of_rk_le hV h.le (le_of_eq heq.symm))
-  omega
-
 omit [Finite T] in
 private theorem s16n9b_fix_mul_of_fix_mul {A B : Subgroup T} (hd : Disjoint A B) {φ : MulAut T}
     (hA : A.map φ.toMonoidHom = A) (hB : B.map φ.toMonoidHom = B) {y z : T}
@@ -187,8 +179,8 @@ theorem s16n9b_case4_rank_id (hT : ∀ t : T, t ^ 2 = 1) {ι : Type} [Fintype ι
       lt_of_le_of_ne inf_le_right (fun h => ha (inf_eq_right.1 h))
     have hlt_b : C ⊓ Y b < Y b :=
       lt_of_le_of_ne inf_le_right (fun h => hb (inf_eq_right.1 h))
-    have h1a : rk ↥(C ⊓ Y a) + 1 ≤ rk ↥(Y a) := s16n9b_rk_add_one_le_of_lt hT hlt_a
-    have h1b : rk ↥(C ⊓ Y b) + 1 ≤ rk ↥(Y b) := s16n9b_rk_add_one_le_of_lt hT hlt_b
+    have h1a : rk ↥(C ⊓ Y a) + 1 ≤ rk ↥(Y a) := s16t_ten_rk_add_one_le_of_lt hT hlt_a
+    have h1b : rk ↥(C ⊓ Y b) + 1 ≤ rk ↥(Y b) := s16t_ten_rk_add_one_le_of_lt hT hlt_b
     have h : rkIdx U + rk ↥(C ⊓ (Y a ⊔ Y b)) < rk ↥(Y a ⊔ Y b) := by
       omega
     obtain ⟨z, hzS, hz1, hzW⟩ := s16n9b_case4_rank_count hT hW h

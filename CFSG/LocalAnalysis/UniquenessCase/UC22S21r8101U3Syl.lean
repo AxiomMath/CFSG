@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2213e
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -63,7 +64,7 @@ theorem u81_omega_decomp (u : U4P D L K n p) {r : ℕ} (hr : r.Prime) (hrp : r �
   obtain ⟨x₀, hx₀, x₁, hx₁, c, hc, rfl⟩ := u.u81_decomp hr hrp hR (barImage_mono hBR hβ)
   have hc01 : Commute x₀ x₁ := hcomm x₀ hx₀.2 x₁ hx₁.2
   have hcc : Commute (x₀ * x₁) c :=
-    mem_centralizer_iff.1 hc.2 _ (mul_mem (mem_sup_left hx₀.2) (mem_sup_right hx₁.2))
+    mem_centralizer_iff.1 hc.2 _ (mul_mem (Subgroup.mem_sup_left hx₀.2) (Subgroup.mem_sup_right hx₁.2))
   rw [hcc.mul_pow, hc01.mul_pow] at hβr
   obtain ⟨e0, e1, e2⟩ := u81_eq_of_mul_mul_eq hinf hXC (pow_mem hx₀.2 r) (one_mem _)
     (pow_mem hx₁.2 r) (one_mem _) (pow_mem hc.2 r) (one_mem _)
@@ -144,7 +145,7 @@ theorem u81_sp_of_two_le_pRank (u : U4P D L K n p) {r : ℕ} (hr : r.Prime)
   have hAel : IsElemAbelian p (Q.map D.M.subtype) := hQel.map D.M.subtype
   have hAc : Nat.card (Q.map D.M.subtype) = p ^ 2 := by
     rw [Subgroup.card_map_of_injective D.M.subtype_injective,
-      ← UC6S846.card_map_of_disjoint_ker _ Q hQdisj, hQmap, hEbc]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ Q hQdisj, hQmap, hEbc]
   have hLK : barImage D.M (L ⊔ K) = barImage D.M L ⊔ barImage D.M K :=
     u4x_barImage_sup u.hL.1.le u.hK.1.le
   have hcomm : ∀ e ∈ E, ∀ a ∈ Q.map D.M.subtype, e * a * e⁻¹ * a⁻¹ ∈ pCoreOf 2 D.M := by
@@ -162,7 +163,7 @@ theorem u81_sp_of_two_le_pRank (u : U4P D L K n p) {r : ℕ} (hr : r.Prime)
       group
     exact ⟨m * q * m⁻¹ * q⁻¹, (QuotientGroup.eq_one_iff _).1 h1, rfl⟩
   have hMO : D.M ≤ normalizer (pCoreOf 2 D.M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf D.M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf D.M)
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hr hr2 hn hn2
     (pCoreOf 2 D.M) (Q.map D.M.subtype) E (UC6S846.isPGroup_pCoreOf D.M)
     ((map_subtype_le Q).trans hMO) (hEM.trans hMO) hAel.isPGroup hEel.isPGroup hcomm
@@ -170,8 +171,8 @@ theorem u81_sp_of_two_le_pRank (u : U4P D L K n p) {r : ℕ} (hr : r.Prime)
   have hA'el : IsElemAbelian p A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel
   have hA'c : Nat.card A' = p ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
   have hΓ := h76n r hr E hEM hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hn (le_inf hA'M hA'C) hA'el hA'c))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hn
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hn (le_inf hA'M hA'C) hA'el hA'c))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hn
       (le_inf hA'M (hA'C.trans ((Subgroup.centralizer_le hXE).trans
         (Subgroup.centralizer_le_normalizer _)))) hA'el hA'c))
   exact hnot (h614 (UC6S846.sig_subset_sig1 hSg hns) _ hr hr2 hrσ R hR E hEZ hEel hEc hΓ)

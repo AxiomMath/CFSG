@@ -3,6 +3,11 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Local.CentralizingPerfectLift
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.CharacterTheory.Semidihedral.LocalCoverFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public noncomputable section
 
@@ -134,30 +139,6 @@ theorem all_local_prime_covers_give_residual_and_containment {G : Type}
     (QuotientGroup.ker_mk' _) hJN X hXY
   exact hXimage.trans hJimage.symm
 
-theorem centralizer_zpowers_eq_singleton {G : Type u} [Group G] (t : G) :
-    Subgroup.centralizer (Subgroup.zpowers t : Set G) =
-      Subgroup.centralizer ({t} : Set G) := by
-  ext g
-  constructor
-  · intro hg
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (hg t (Subgroup.mem_zpowers t)).symm
-  · intro hg x hx
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.mp hg).symm m
-
-theorem quotient_image_central_of_centralizer_factorization {G : Type u} [Group G]
-    (R : Subgroup G) [R.Normal] (t : G)
-    (hfactor : R ⊔ Subgroup.centralizer ({t} : Set G) = ⊤) :
-    QuotientGroup.mk' R t ∈ Subgroup.center (G ⧸ R) := by
-  apply Subgroup.mem_center_iff.mpr
-  intro q
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective R q
-  have hx : x ∈ R ⊔ Subgroup.centralizer ({t} : Set G) := hfactor ▸ Subgroup.mem_top x
-  obtain ⟨r, hr, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
-  have hrone : QuotientGroup.mk' R r = 1 := (QuotientGroup.eq_one_iff r).mpr hr
-  simp only [map_mul, hrone, one_mul]
-  exact congrArg (QuotientGroup.mk' R) (Subgroup.mem_centralizer_singleton_iff.mp hc)
-
 theorem central_quotient_image_restricts_to_subgroup {G : Type u} [Group G]
     (R : Subgroup G) [R.Normal] (A : Subgroup G) (t : A)
     (hcentral : QuotientGroup.mk' R (t : G) ∈ Subgroup.center (G ⧸ R)) :
@@ -186,7 +167,7 @@ theorem central_involution_odd_kernel_factorization {G : Type u} [Group G] [Fini
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
   have hmap := CFSG.Semidihedral.Local.map_centralizer_eq_of_coprime
     2 R hR.not_two_dvd_nat (Subgroup.zpowers t) hT
-  rw [centralizer_zpowers_eq_singleton, MonoidHom.map_zpowers] at hmap
+  rw [centralizer_zpowers_om, MonoidHom.map_zpowers] at hmap
   have hcent : Subgroup.centralizer
       (Subgroup.zpowers (QuotientGroup.mk' R t) : Set (G ⧸ R)) = ⊤ :=
     Subgroup.centralizer_eq_top_iff_subset.mpr (Subgroup.zpowers_le.mpr hcentral)
@@ -194,18 +175,6 @@ theorem central_involution_odd_kernel_factorization {G : Type u} [Group G] [Fini
   have h := congrArg (Subgroup.comap (QuotientGroup.mk' R)) hmap
   rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.comap_top, sup_comm] at h
   exact h
-
-theorem subgroup_centralizer_map {G : Type u} [Group G] (A : Subgroup G) (t : A) :
-    (Subgroup.centralizer ({t} : Set A)).map A.subtype =
-      A ⊓ Subgroup.centralizer ({(t : G)} : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    refine ⟨a.property, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp ha)
-  · rintro ⟨hgA, hgC⟩
-    refine ⟨⟨g, hgA⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hgC)
 
 theorem intersect_normal_product {G : Type u} [Group G] (R B C : Subgroup G) [R.Normal]
     (hBC : B ≤ C) : (R ⊔ B) ⊓ C = (R ⊓ C) ⊔ B := by
@@ -242,7 +211,7 @@ theorem invariant_sylow_normalizer_centralizer_factorization {G : Type u}
     (central_quotient_image_restricts_to_subgroup R A ta hcentral)
   have hA : A = (R ⊓ A) ⊔ B := by
     have h := congrArg (Subgroup.map A.subtype) hAfactor
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, subgroup_centralizer_map,
+    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, map_subtype_centralizer,
       Subgroup.map_top, Subgroup.range_subtype] at h
     exact h.symm
   have hRA : R ⊔ A = ⊤ := (sup_comm R A).trans W.normalizer_sup_eq_top
@@ -255,17 +224,6 @@ theorem invariant_sylow_normalizer_centralizer_factorization {G : Type u}
   have h := intersect_normal_product R B C inf_le_right
   rw [hRB, top_inf_eq] at h
   exact h
-
-theorem subgroup_normalizer_map {G : Type u} [Group G] (H : Subgroup G)
-    (W : Subgroup H) :
-    (Subgroup.normalizer (W : Set H)).map H.subtype =
-      H ⊓ Subgroup.normalizer (W.map H.subtype : Set G) := by
-  have h := Subgroup.comap_normalizer_eq_of_le_range (f := H.subtype)
-    (H := W.map H.subtype) (by rw [Subgroup.range_subtype]; exact Subgroup.map_subtype_le _)
-  rw [Subgroup.comap_map_eq_self_of_injective H.subtype_injective] at h
-  have hm := congrArg (Subgroup.map H.subtype) h
-  rw [Subgroup.comap_subtype, Subgroup.subgroupOf_map_subtype, inf_comm] at hm
-  exact hm.symm
 
 theorem ambient_invariant_sylow_normalizer_centralizer_factorization {G : Type u}
     [Group G] [Finite G] (H : Subgroup G) (R : Subgroup H) [R.Normal]
@@ -298,9 +256,9 @@ theorem ambient_invariant_sylow_normalizer_centralizer_factorization {G : Type u
     rwa [hWa]
   have hth : orderOf th = 2 := (Subgroup.orderOf_coe th).symm.trans ht
   obtain ⟨-, hRB, hCB⟩ := invariant_sylow_normalizer_centralizer_factorization
-    R hR th hth (quotient_image_central_of_centralizer_factorization R th hfactor) ℓ W htAh
+    R hR th hth (quotient_involution_central_of_factorization R th hfactor) ℓ W htAh
   have hB : (Ah ⊓ Ch).map H.subtype = B := by
-    rw [Subgroup.map_inf _ _ _ H.subtype_injective, hAh, subgroup_centralizer_map]
+    rw [Subgroup.map_inf _ _ _ H.subtype_injective, hAh, map_subtype_centralizer]
     change A ⊓ (H ⊓ C) = A ⊓ C
     rw [← inf_assoc, inf_eq_left.mpr (show A ≤ H from inf_le_left)]
   constructor
@@ -308,8 +266,8 @@ theorem ambient_invariant_sylow_normalizer_centralizer_factorization {G : Type u
     rw [Subgroup.map_sup, hB, Subgroup.map_top, Subgroup.range_subtype] at h
     exact h.symm
   · have h := congrArg (Subgroup.map H.subtype) hCB
-    rw [subgroup_centralizer_map, Subgroup.map_sup,
-      Subgroup.map_inf _ _ _ H.subtype_injective, subgroup_centralizer_map, hB] at h
+    rw [map_subtype_centralizer, Subgroup.map_sup,
+      Subgroup.map_inf _ _ _ H.subtype_injective, map_subtype_centralizer, hB] at h
     change H ⊓ C = (Ra ⊓ (H ⊓ C)) ⊔ B at h
     have hRaH : Ra ≤ H := Subgroup.map_subtype_le _
     have hRa : Ra ⊓ (H ⊓ C) = Ra ⊓ C := by
@@ -499,30 +457,12 @@ theorem normal_layer_products_retain_original_elements {G : Type u} [Group G]
   · intro x hx
     exact Set.mem_mul.mp (hCprod ▸ hx)
 
-theorem nonabelian_simple_has_no_subgroup_index_two {G : Type u} [Group G]
-    [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    ∀ U : Subgroup G, U.index ≠ 2 := by
-  intro U hU
-  have htopSimple : IsSimpleGroup (⊤ : Subgroup G) := Subgroup.topEquiv.isSimpleGroup
-  let := htopSimple
-  have htop : (⊤ : Subgroup G) ≤ U := simple_le_index_two ⊤ U hU (by
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact ⟨⟨a, Subgroup.mem_top a⟩, ⟨b, Subgroup.mem_top b⟩,
-      fun h => hab (congrArg Subtype.val h)⟩)
-  have hUtop : U = ⊤ := top_le_iff.mp htop
-  rw [hUtop, Subgroup.index_top] at hU
-  omega
-
-theorem first_generator_mem_original_fourgroup {G : Type u} [Group G] (t s : G) :
-    t ∈ Subgroup.closure ({t, s} : Set G) :=
-  Subgroup.mem_closure_of_mem (Set.mem_insert t {s})
-
 theorem original_fourgroup_invariance_gives_involution_normalization {G : Type u} [Group G]
     (t s : G) (H W : Subgroup G)
     (hVH : Subgroup.closure ({t, s} : Set G) ≤ H)
     (hVW : Subgroup.closure ({t, s} : Set G) ≤ Subgroup.normalizer (W : Set G)) :
     t ∈ H ∧ t ∈ Subgroup.normalizer (W : Set G) := by
-  have htV := first_generator_mem_original_fourgroup t s
+  have htV := mem_closure_pair_left t s
   exact ⟨hVH htV, hVW htV⟩
 
 theorem centralizing_layer_kernel_is_original_odd_overlap {G : Type u} {Q : Type v}
@@ -543,23 +483,6 @@ theorem centralizing_layer_kernel_is_original_odd_overlap {G : Type u} {Q : Type
   intro j
   apply Subtype.ext
   exact ((Subgroup.commutator_eq_bot_iff_le_centralizer.mp hJN) j.property e he.2).symm
-
-theorem isomorphism_maps_actual_centralizer {G : Type u} {G' : Type v}
-    [Group G] [Group G'] (e : G ≃* G') (D : Subgroup G) :
-    (Subgroup.centralizer (D : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer (D.map e.toMonoidHom : Set G') := by
-  ext x
-  rw [Subgroup.mem_map_equiv]
-  constructor
-  · intro hx y hy
-    obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.mp hy
-    change e d * x = x * e d
-    have h := congrArg e (hx d hd)
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h
-  · intro hx d hd
-    apply e.injective
-    have h := hx (e d) (Subgroup.mem_map_of_mem e.toMonoidHom hd)
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h
 
 @[expose] def originalCentralizerEquiv {G : Type u} {G' : Type v}
     [Group G] [Group G'] (e : G ≃* G') (t : G) : C t ≃* C (e t) where
@@ -645,18 +568,10 @@ theorem isomorphism_maps_actual_fittingSubgroup {G : Type u} {G' : Type v}
   have hundo :
       ((CFSG.fittingSubgroup G').map e.symm.toMonoidHom).map e.toMonoidHom =
         CFSG.fittingSubgroup G' := by
-    have hu := CFSG.LocalCores.map_map_symm e.symm (CFSG.fittingSubgroup G')
+    have hu := LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e.symm (CFSG.fittingSubgroup G')
     simpa only [MulEquiv.symm_symm] using hu
   rw [hundo] at h
   exact h
-
-theorem isomorphism_maps_actual_layer {G : Type u} {G' : Type v}
-    [Group G] [Group G'] (e : G ≃* G') :
-    (CFSG.layer G).map e.toMonoidHom = CFSG.layer G' := by
-  have hbij := (CFSG.LocalCores.component_isomorphism e).2
-  change e.mapSubgroup (sSup {D : Subgroup G | CFSG.IsComponent D}) = CFSG.layer G'
-  rw [OrderIso.map_sSup, ← sSup_image]
-  exact congrArg sSup hbij.image_eq
 
 theorem isomorphism_maps_actual_generalizedFitting {G : Type u} {G' : Type v}
     [Group G] [Finite G] [Group G'] (e : G ≃* G') :
@@ -728,7 +643,7 @@ theorem original_centralizing_layer_and_overlap_transport {G : Type u} {G' : Typ
   have hH₀ : H₀.map (originalCentralizerEquiv e t).toMonoidHom = H₀' := by
     dsimp only [H₀, H₀']
     rw [Subgroup.map_inf _ _ _ (originalCentralizerEquiv e t).injective, hY,
-      isomorphism_maps_actual_centralizer, originalCentralizerEquiv_maps_oddCore]
+      map_centralizer_of_equiv, originalCentralizerEquiv_maps_oddCore]
   have hJ : J.map (originalCentralizerEquiv e t).toMonoidHom = J' := by
     dsimp only [J, J']
     rw [isomorphism_maps_actual_subgroupResidual, hH₀]
@@ -758,22 +673,6 @@ theorem originalOddCoreEquiv_coe {G : Type u} {G' : Type v}
     (originalReducedQuotientEquiv e t).injective).trans
       (MulEquiv.subgroupCongr
         (isomorphism_maps_actual_generalizedFitting (originalReducedQuotientEquiv e t)))
-
-theorem isomorphism_transports_nonabelian {G : Type u} {G' : Type v}
-    [Group G] [Group G'] (e : G ≃* G') (h : ∃ a b : G, a * b ≠ b * a) :
-    ∃ a b : G', a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e a, e b, fun heq => hab (e.injective ?_)⟩
-  simpa only [map_mul] using heq
-
-theorem isomorphism_transports_no_index_two {G : Type u} {G' : Type v}
-    [Group G] [Group G'] (e : G ≃* G') (h : ∀ U : Subgroup G, U.index ≠ 2) :
-    ∀ U : Subgroup G', U.index ≠ 2 := by
-  intro U
-  have hind := h (U.map e.symm.toMonoidHom)
-  have hindex := Subgroup.index_map_equiv U e.symm
-  change (U.map e.symm.toMonoidHom).index = U.index at hindex
-  rwa [hindex] at hind
 
 theorem isomorphism_transports_noncyclic_sylows {G : Type u} {G' : Type v}
     [Group G] [Finite G] [Group G'] (e : G ≃* G') (ℓ : ℕ) [Fact ℓ.Prime]
@@ -834,7 +733,7 @@ theorem original_all_local_prime_cover_transport {G : Type u} {G' : Type v}
   refine ⟨P', ?_⟩
   have h := congrArg (Subgroup.map b.toMonoidHom) hP
   rw [Subgroup.map_map, hcomm, ← Subgroup.map_map,
-    Subgroup.map_inf _ _ _ c.injective, isomorphism_maps_actual_centralizer,
+    Subgroup.map_inf _ _ _ c.injective, map_centralizer_of_equiv,
     ← hambient, hY, hT] at h
   exact h
 
@@ -878,13 +777,13 @@ theorem original_all_local_prime_covers_give_actual_perfect_layer {G : Type u}
   have hcentral' : Subgroup.centralizer
       (CFSG.generalizedFitting (Gamma (e t)) : Set (Gamma (e t))) = ⊥ := by
     have h := congrArg (Subgroup.map (originalReducedQuotientEquiv e t).toMonoidHom) hcentral
-    rw [isomorphism_maps_actual_centralizer, isomorphism_maps_actual_generalizedFitting,
+    rw [map_centralizer_of_equiv, isomorphism_maps_actual_generalizedFitting,
       Subgroup.map_bot] at h
     exact h
   obtain ⟨-, hnormal', htJ', himage', hJN', hY', -⟩ :=
     (all_local_prime_centralizer_covers_produce_actual_centralizing_perfect_lift
-      n hn S0' f0' (isomorphism_transports_no_index_two e hG) (e t)
-      ((e.orderOf_eq t).trans ht) (isomorphism_transports_nonabelian d hnonab)
+      n hn S0' f0' (QuasiDihedralFusion.noIndexTwo_of_mulEquiv e hG) (e t)
+      ((e.orderOf_eq t).trans ht) (exists_noncomm_of_mulEquiv' d hnonab)
       hcentral' (isomorphism_transports_noncyclic_sylows d 2 hnc)
       p f hp hpodd hf hq (original_psl_two_model_transport d p f hmodel)).1
         (original_all_local_prime_cover_transport e t hcov)
@@ -987,7 +886,7 @@ theorem original_layer_normalization_of_cover_factorization {G : Type u}
       let H₀ := Y ⊓ Subgroup.centralizer (N t : Set (C t))
       ((CFSG.perfectResidual H₀).map H₀.subtype).map (C t).subtype ≤ H)
     (hfactor : (CFSG.pPrimeCore 2 H) ⊔ Subgroup.centralizer
-      ({(⟨t, hVH (first_generator_mem_original_fourgroup t s)⟩ : H)} : Set H) = ⊤)
+      ({(⟨t, hVH (mem_closure_pair_left t s)⟩ : H)} : Set H) = ⊤)
     (hinter : ((CFSG.pPrimeCore 2 H).map H.subtype) ⊓ C t = ((N t).map (C t).subtype) ⊓ H)
     (ℓ : ℕ) [Fact ℓ.Prime] (W : Sylow ℓ (CFSG.pPrimeCore 2 H))
     (hVW : Subgroup.closure ({t, s} : Set G) ≤ Subgroup.normalizer
@@ -1048,14 +947,6 @@ theorem isomorphism_maps_original_subgroup_odd_core {G : Type u} {G' : Type v}
   rw [Subgroup.map_map] at h ⊢
   exact h
 
-theorem isomorphism_maps_original_element_centralizer {G : Type u} {G' : Type v}
-    [Group G] [Group G'] (e : G ≃* G') (t : G) :
-    (Subgroup.centralizer ({t} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e t} : Set G') := by
-  rw [← centralizer_zpowers_eq_singleton, isomorphism_maps_actual_centralizer,
-    MonoidHom.map_zpowers]
-  exact centralizer_zpowers_eq_singleton (e t)
-
 theorem isomorphism_maps_original_subgroup_in_centralizer {G : Type u} {G' : Type v}
     [Group G] [Group G'] (e : G ≃* G') (t : G) (H : Subgroup G) :
     (H.subgroupOf (C t)).map (originalCentralizerEquiv e t).toMonoidHom =
@@ -1092,9 +983,9 @@ theorem isomorphism_transports_original_core_intersection {G : Type u} {G' : Typ
   have hN : ((N t).map (C t).subtype).map e.toMonoidHom =
       (N (e t)).map (C (e t)).subtype := by
     exact isomorphism_maps_original_subgroup_odd_core e (C t) |>.trans (by
-      rw [isomorphism_maps_original_element_centralizer])
+      rw [map_centralizer_singleton_eq])
   have hC : (C t).map e.toMonoidHom = C (e t) :=
-    isomorphism_maps_original_element_centralizer e t
+    map_centralizer_singleton_eq e t
   rw [← isomorphism_maps_original_subgroup_odd_core e H, ← hN,
     ← hC,
     ← Subgroup.map_inf _ _ _ e.injective, ← Subgroup.map_inf _ _ _ e.injective]
@@ -1107,7 +998,7 @@ theorem original_core_centralizer_factorization_iff {G : Type u} [Group G]
       Subgroup.centralizer ({(⟨t, htH⟩ : H)} : Set H) = ⊤ ↔
       (CFSG.pPrimeCore 2 H).map H.subtype ⊔ (H ⊓ C t) = H := by
   have hC : (Subgroup.centralizer ({(⟨t, htH⟩ : H)} : Set H)).map H.subtype =
-      H ⊓ C t := subgroup_centralizer_map H ⟨t, htH⟩
+      H ⊓ C t := map_subtype_centralizer H ⟨t, htH⟩
   have htop : (⊤ : Subgroup H).map H.subtype = H := by
     rw [Subgroup.map_top, Subgroup.range_subtype]
   have hmap : (CFSG.pPrimeCore 2 H ⊔
@@ -1127,7 +1018,7 @@ theorem isomorphism_transports_original_core_centralizer_factorization
       (CFSG.pPrimeCore 2 (H.map e.toMonoidHom)).map (H.map e.toMonoidHom).subtype ⊔
         (H.map e.toMonoidHom ⊓ C (e t)) = H.map e.toMonoidHom := by
   have hC : (C t).map e.toMonoidHom = C (e t) :=
-    isomorphism_maps_original_element_centralizer e t
+    map_centralizer_singleton_eq e t
   rw [← isomorphism_maps_original_subgroup_odd_core e H, ← hC,
     ← Subgroup.map_inf _ _ _ e.injective, ← Subgroup.map_sup]
   exact ⟨congrArg (Subgroup.map e.toMonoidHom),
@@ -1146,17 +1037,6 @@ theorem isomorphism_transports_original_intrinsic_core_centralizer_factorization
       (original_core_centralizer_factorization_iff (H.map e.toMonoidHom) (e t)
         (Subgroup.mem_map_of_mem e.toMonoidHom htH)).symm)
 
-theorem original_simple_involution_odd_core_eq_bot {G : Type u} [Group G] [Finite G]
-    [IsSimpleGroup G] (t : G) (ht : orderOf t = 2) : CFSG.pPrimeCore 2 G = ⊥ := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pPrimeCore 2 G) with h | h
-  · exact h
-  · have hcop := CFSG.pPrimeCore_coprime_card (p := 2) (G := G)
-    have htcore : t ∈ CFSG.pPrimeCore 2 G := h ▸ Subgroup.mem_top t
-    have hdiv := (CFSG.pPrimeCore 2 G).orderOf_dvd_natCard htcore
-    rw [ht] at hdiv
-    exact False.elim (Nat.prime_two.coprime_iff_not_dvd.mp hcop hdiv)
-
 theorem original_nontrivial_odd_core_subgroup_is_proper {G : Type u}
     [Group G] [Finite G] [IsSimpleGroup G] (t : G) (ht : orderOf t = 2)
     (H : Subgroup G) (hR : CFSG.pPrimeCore 2 H ≠ ⊥) : H < ⊤ := by
@@ -1166,7 +1046,7 @@ theorem original_nontrivial_odd_core_subgroup_is_proper {G : Type u}
   have hmap : (CFSG.pPrimeCore 2 (⊤ : Subgroup G)).map
       Subgroup.topEquiv.toMonoidHom = ⊥ :=
     (CFSG.pPrimeCore_map_iso 2 Subgroup.topEquiv).trans
-      (original_simple_involution_odd_core_eq_bot t ht)
+      (LocalCoverFactorization.odd_core_eq_bot_of_original_involution t ht)
   have hbot : CFSG.pPrimeCore 2 (⊤ : Subgroup G) = ⊥ :=
     Subgroup.map_injective Subgroup.topEquiv.injective
       (hmap.trans (Subgroup.map_bot Subgroup.topEquiv.toMonoidHom).symm)
@@ -1194,7 +1074,7 @@ theorem original_layer_containing_subgroup_cover_inputs {G : Type u}
   have hJHC : J ≤ H.subgroupOf (C t) := by
     intro j hj
     exact hJH (Subgroup.mem_map_of_mem (C t).subtype hj)
-  exact ⟨hVH (first_generator_mem_original_fourgroup t s), hVH hsV,
+  exact ⟨hVH (mem_closure_pair_left t s), hVH hsV,
     original_nontrivial_odd_core_subgroup_is_proper t ht H hR,
     Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := H)),
     le_inf hJHC hJY,
@@ -1218,7 +1098,7 @@ theorem isomorphism_maps_original_normalizer_and_centralizer
   have hA : A.map e.toMonoidHom = A' := by
     rw [Subgroup.map_inf _ _ _ e.injective, Subgroup.map_equiv_normalizer_eq]
   exact ⟨hA, by rw [Subgroup.map_inf _ _ _ e.injective, hA,
-    isomorphism_maps_original_element_centralizer]⟩
+    map_centralizer_singleton_eq]⟩
 
 theorem isomorphism_transports_original_fourgroup_invariance
     {G : Type u} {G' : Type v} [Group G] [Group G']
@@ -1483,7 +1363,7 @@ theorem original_layer_cover_factorization_gives_exact_core_intersection {G : Ty
       (H ⊓ C t) ⊓ (CFSG.pPrimeCore 2 H).map H.subtype := by
     have h := congrArg (Subgroup.map H.subtype) hDcore
     rw [subtype_maps_original_subgroup_odd_core, Subgroup.map_inf _ _ _ Subtype.coe_injective,
-      subgroup_centralizer_map] at h
+      map_subtype_centralizer] at h
     exact h
   have hRH : (CFSG.pPrimeCore 2 H).map H.subtype ≤ H := Subgroup.map_subtype_le _
   calc
@@ -1521,7 +1401,7 @@ theorem original_layer_normalization_from_core_centralizer_factorization {G : Ty
       let H₀ := Y ⊓ Subgroup.centralizer (N t : Set (C t))
       ((CFSG.perfectResidual H₀).map H₀.subtype).map (C t).subtype ≤ H)
     (hfactor : (CFSG.pPrimeCore 2 H) ⊔ Subgroup.centralizer
-      ({(⟨t, hVH (first_generator_mem_original_fourgroup t s)⟩ : H)} : Set H) = ⊤)
+      ({(⟨t, hVH (mem_closure_pair_left t s)⟩ : H)} : Set H) = ⊤)
     (ℓ : ℕ) [Fact ℓ.Prime] (W : Sylow ℓ (CFSG.pPrimeCore 2 H))
     (hVW : Subgroup.closure ({t, s} : Set G) ≤ Subgroup.normalizer
       (((W : Subgroup (CFSG.pPrimeCore 2 H)).map
@@ -1560,7 +1440,7 @@ theorem original_layer_normalization_from_core_centralizer_factorization {G : Ty
   have hHcover : (H.subgroupOf (C t) ⊓ Y).map (nu t) = T₀ :=
     containing_layer_covers_original_preimage (C t) H (nu t) T₀ J hJH hJimage
   have hinter := original_layer_cover_factorization_gives_exact_core_intersection
-    t ht hnc hcentral H (hVH (first_generator_mem_original_fourgroup t s)) hHcover hfactor
+    t ht hnc hcentral H (hVH (mem_closure_pair_left t s)) hHcover hfactor
   exact original_layer_normalization_of_cover_factorization
     n hn S0 f0 hG t ht hnonab hcentral hnc p f hp hpodd hf hq hmodel hcov
     s H hVH hJH hfactor hinter ℓ W hVW
@@ -1757,14 +1637,14 @@ theorem original_layer_cover_full_inputs_transport {G : Type u} {G' : Type}
   have hsimple : IsSimpleGroup G' := e.symm.isSimpleGroup
   let := hsimple
   have hGnonab' : ∃ a b : G', a * b ≠ b * a :=
-    isomorphism_transports_nonabelian e hGnonab
+    exists_noncomm_of_mulEquiv' e hGnonab
   have hlocal : IsSimpleGroup L' := d.symm.isSimpleGroup
   let S0' : Sylow 2 G' := S0.mapSurjective (f := e.toMonoidHom) e.surjective
   let f0' : SemidihedralGroup n ≃* S0' :=
     f0.trans ((S0 : Subgroup G).equivMapOfInjective e.toMonoidHom e.injective)
   have hcentral' : Subgroup.centralizer (L' : Set (Gamma (e t))) = ⊥ := by
     have h := congrArg (Subgroup.map (originalReducedQuotientEquiv e t).toMonoidHom) hcentral
-    rw [isomorphism_maps_actual_centralizer, isomorphism_maps_actual_generalizedFitting,
+    rw [map_centralizer_of_equiv, isomorphism_maps_actual_generalizedFitting,
       Subgroup.map_bot] at h
     exact h
   have hVH' : Subgroup.closure ({e t, e s} : Set G') ≤ H' := by
@@ -1777,9 +1657,9 @@ theorem original_layer_cover_full_inputs_transport {G : Type u} {G' : Type}
       (CFSG.pPrimeCore_map_iso 2 a).trans hbot
     exact hR (Subgroup.map_injective a.injective (h.trans (Subgroup.map_bot _).symm))
   refine ⟨hsimple, hGnonab', original_smaller_simple_recognition_transport e.toEquiv hrecognition,
-    nonabelian_simple_has_no_subgroup_index_two hGnonab', ⟨S0', f0', fun _ => rfl⟩,
+    index_ne_two_of_isSimpleGroup hGnonab', ⟨S0', f0', fun _ => rfl⟩,
     (e.orderOf_eq t).trans ht, (e.orderOf_eq s).trans hs, hts.map e,
-    fun h => hst (e.injective h), hlocal, isomorphism_transports_nonabelian d hnonab,
+    fun h => hst (e.injective h), hlocal, exists_noncomm_of_mulEquiv' d hnonab,
     hcentral', isomorphism_transports_noncyclic_sylows d 2 hnc,
     original_psl_two_model_transport d p f hmodel, hVH', hR', ?_⟩
   exact isomorphism_transports_original_subgroup_local_cover e t H hcover
@@ -1837,12 +1717,12 @@ theorem original_full_layer_cover_forces_core_centralizer_factorization
       (CFSG.pPrimeCore 2 (H.map e.toMonoidHom)).map (H.map e.toMonoidHom).subtype ⊔
         (H.map e.toMonoidHom ⊓ C (e t)) = H.map e.toMonoidHom := by
     simpa only [CFSG.Wreathed.OriginalSylowNormalizerWitness.ambientOddCore,
-      CFSG.Semidihedral.QuaternionFocalFactorization.oddCore_eq_twoPrimeCore] using hfactor'
+      ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] using hfactor'
   have hinter :
       (CFSG.pPrimeCore 2 (H.map e.toMonoidHom)).map (H.map e.toMonoidHom).subtype ⊓
         C (e t) = (N (e t)).map (C (e t)).subtype ⊓ H.map e.toMonoidHom := by
     simpa only [CFSG.Wreathed.OriginalSylowNormalizerWitness.ambientOddCore,
-      CFSG.Semidihedral.QuaternionFocalFactorization.oddCore_eq_twoPrimeCore] using hinter'
+      ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] using hinter'
   exact ⟨(isomorphism_transports_original_core_centralizer_factorization e t H).mpr hfactor,
     (isomorphism_transports_original_core_intersection e t H).mpr hinter⟩
 
@@ -1904,7 +1784,7 @@ theorem original_full_layer_normalization_for_local_odd_sylow
       (∀ x ∈ H, ∃ r ∈ Ra, ∃ b ∈ B, r * b = x) ∧
       (∀ x ∈ H ⊓ C t, ∃ r ∈ Ra ⊓ C t, ∃ b ∈ B, r * b = x) := by
   let hG : ∀ U : Subgroup G, U.index ≠ 2 :=
-    nonabelian_simple_has_no_subgroup_index_two hGnonab
+    index_ne_two_of_isSimpleGroup hGnonab
   let T₀ := (CFSG.generalizedFitting (Gamma t)).comap (barKappa t)
   let Y := T₀.comap (nu t)
   let H₀ := Y ⊓ Subgroup.centralizer (N t : Set (C t))
@@ -1919,9 +1799,9 @@ theorem original_full_layer_normalization_for_local_odd_sylow
       hGnonab hrecognition n hn S0 f0 t s ht hs hsC hst hnonab hcentral hnc
         p f hp hpodd hf hq hmodel H hVH hR hHcover
   have hfactor : CFSG.pPrimeCore 2 H ⊔ Subgroup.centralizer
-      ({(⟨t, hVH (first_generator_mem_original_fourgroup t s)⟩ : H)} : Set H) = ⊤ :=
+      ({(⟨t, hVH (mem_closure_pair_left t s)⟩ : H)} : Set H) = ⊤ :=
     (original_core_centralizer_factorization_iff H t
-      (hVH (first_generator_mem_original_fourgroup t s))).mpr hfactorAmbient.1
+      (hVH (mem_closure_pair_left t s))).mpr hfactorAmbient.1
   obtain ⟨hres, hall, hH, hC, hinter, hcover, hJX, hJB, hJA,
     hEker, hEcenter, hEodd, hprod, hCprod, helem, hCelem⟩ :=
     original_layer_normalization_from_core_centralizer_factorization
@@ -1993,7 +1873,7 @@ theorem centralizing_perfect_layer_is_contained_in_every_cover_and_normalizes_lo
           (∀ x ∈ H ⊓ C t, ∃ r ∈ Ra ⊓ C t, ∃ b ∈ B, r * b = x) := by
   intro T₀ Y H₀ J E
   let hG : ∀ U : Subgroup G, U.index ≠ 2 :=
-    nonabelian_simple_has_no_subgroup_index_two hGnonab
+    index_ne_two_of_isSimpleGroup hGnonab
   obtain ⟨hres, hall⟩ := original_all_local_prime_covers_give_residual_and_containment
     n hn S0 f0 hG t ht hnonab hcentral hnc p f hp hpodd hf hq hmodel hcov
   obtain ⟨-, -, -, -, -, -, hEker, hEcenter, hEodd⟩ :=

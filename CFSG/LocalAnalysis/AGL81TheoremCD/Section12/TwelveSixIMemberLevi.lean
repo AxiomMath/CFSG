@@ -50,7 +50,7 @@ private theorem three_dvd_card_of_parabolic {Y : Type} [Group Y] [Finite Y]
     (eY : Y ≃* PSL(3, GaloisField 2 1)) {T J : Subgroup Y} (hT : IsSylowTwoOf T ⊤)
     (hle : Subgroup.normalizer (T : Set Y) ≤ J) (hne : J ≠ Subgroup.normalizer (T : Set Y)) :
     3 ∣ Nat.card J := by
-  obtain ⟨T', hT'⟩ := CFSG.AGLEmbedding.exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', hT'⟩ := Quasithin.wj_sylow_of_top hT
   have hle' : Subgroup.normalizer ((T' : Subgroup Y) : Set Y) ≤ J := by
     rw [hT']; exact hle
   have hne' : J ≠ Subgroup.normalizer ((T' : Subgroup Y) : Set Y) := by

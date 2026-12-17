@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_scalar_of_slConjugation_eq_one (H : GL (Fin 2) F) (h : slConjugat
     simpa using h4.symm
   let u : SL(2, F) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
   let v : SL(2, F) := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
-  exact exists_smul_one_of_commute_uv (H : Matrix (Fin 2) (Fin 2) F) (hcomm u).symm (hcomm v).symm
+  exact scalar_of_commute_two (H : Matrix (Fin 2) (Fin 2) F) (hcomm u).symm (hcomm v).symm
 
 omit [Finite F] in
 theorem slConjugation_toGL_eq_conj (y : SL(2, F)) :
@@ -151,5 +152,31 @@ theorem sl2_aut_matrix_form_of_involution (hodd : Odd (Nat.card F)) (h3 : 3 < Na
     exact hne (hG ▸ slConjugation_eq_one_of_scalar G c hc)
 
 end Aut
+
+end CFSG.GH74.GLS.LU.Local
+
+end
+
+namespace CFSG.GH74.GLS.LU.Local
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.LU
+open CFSG.Semidihedral.MatrixCoverData (slConjugation)
+open scoped Pointwise MatrixGroups
+
+public theorem slConjugation_fix_comm {F : Type} [Field F] (G' : GL (Fin 2) F) (k : SL(2, F))
+    (h : slConjugation F G' k = k) :
+    (G' : Matrix (Fin 2) (Fin 2) F) * (k : Matrix (Fin 2) (Fin 2) F) =
+      (k : Matrix (Fin 2) (Fin 2) F) * (G' : Matrix (Fin 2) (Fin 2) F) := by
+  have h' := congrArg (fun N : SL(2, F) => (N : Matrix (Fin 2) (Fin 2) F)) h
+  simp only [slConjugation_coe] at h'
+  have hinv : ((G'⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *
+      (G' : Matrix (Fin 2) (Fin 2) F) = 1 := Units.inv_mul G'
+  calc (G' : Matrix (Fin 2) (Fin 2) F) * (k : Matrix (Fin 2) (Fin 2) F)
+      = ((G' : Matrix (Fin 2) (Fin 2) F) * (k : Matrix (Fin 2) (Fin 2) F) *
+          ((G'⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)) * (G' : Matrix (Fin 2) (Fin 2) F) := by
+        rw [Matrix.mul_assoc ((G' : Matrix (Fin 2) (Fin 2) F) * (k : Matrix (Fin 2) (Fin 2) F)), hinv,
+          Matrix.mul_one]
+    _ = (k : Matrix (Fin 2) (Fin 2) F) * (G' : Matrix (Fin 2) (Fin 2) F) := by rw [h']
 
 end CFSG.GH74.GLS.LU.Local

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5L2G
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,11 +91,6 @@ theorem dOp_mem {P : Subgroup MV} (hP : Inv2 P) {i j : Fin 5} (hij : i ≠ j)
   rw [dOp, Matrix.add_mulVec, Matrix.one_mulVec, ofAdd_add]
   exact P.mul_mem h1 hx
 
-theorem zmod2_eq_one {c : ZMod 2} (h : c ≠ 0) : c = 1 := by
-  fin_cases c
-  · exact absurd rfl h
-  · rfl
-
 theorem coordSub_le {P : Subgroup MV} {S : Finset (Fin 10)}
     (h : ∀ l ∈ S, Multiplicative.ofAdd (Pi.single l 1 : Fin 10 → ZMod 2) ∈ P) :
     coordSub S ≤ P := by
@@ -111,7 +108,7 @@ theorem coordSub_le {P : Subgroup MV} {S : Finset (Fin 10)}
   by_cases h0 : Multiplicative.toAdd z l = 0
   · rw [h0, Pi.single_zero, ofAdd_zero]
     exact P.one_mem
-  · rw [zmod2_eq_one h0]
+  · rw [zmod_two_eq_one h0]
     exact h l hl
 
 theorem single_mem_coordSub {S : Finset (Fin 10)} {l : Fin 10} (hl : l ∈ S) :
@@ -157,7 +154,7 @@ theorem irr_bot {P : Subgroup MV} (hB : P ≤ coordSub {0}) : P = ⊥ ∨ P = co
       funext k
       rw [toAdd_ofAdd]
       by_cases hk' : k = 0
-      · rw [hk', Pi.single_eq_same, zmod2_eq_one hk]
+      · rw [hk', Pi.single_eq_same, zmod_two_eq_one hk]
       · rw [Pi.single_eq_of_ne hk', hB y.2 k (by simpa using hk')]
     rw [← this]
     exact y.2
@@ -199,7 +196,7 @@ theorem irr_mid {P : Subgroup MV} (hP : Inv2 P) (hA : coordSub {0} ≤ P)
     obtain ⟨l₀, hl₀⟩ := exists_step6 k hk1 hk6
     have h₀ : Multiplicative.ofAdd (Pi.single l₀ 1 : Fin 10 → ZMod 2) ∈ P := by
       have := hstep (Multiplicative.toAdd y) (by rwa [ofAdd_toAdd]) k l₀ hl₀
-      rwa [zmod2_eq_one hk] at this
+      rwa [zmod_two_eq_one hk] at this
     have hl₀' := step6_rows k l₀ hl₀
     have hl₀6 : 1 ≤ l₀.val ∧ l₀.val ≤ 6 := by
       have := hl₀
@@ -269,7 +266,7 @@ theorem irr_top {P : Subgroup MV} (hP : Inv2 P) (hA : coordSub {0, 1, 2, 3, 4, 5
       · exact ⟨8, by decide, hk8⟩
     have hl : Multiplicative.ofAdd (Pi.single l 1 : Fin 10 → ZMod 2) ∈ P := by
       have := hstep (Multiplicative.toAdd y) (by rwa [ofAdd_toAdd]) k l hk7 hl7 hkl
-      rwa [zmod2_eq_one hk] at this
+      rwa [zmod_two_eq_one hk] at this
     rw [eq_top_iff, ← coordSub_univ]
     refine coordSub_le fun m _ => ?_
     by_cases hm : m.val ≤ 6
@@ -345,7 +342,7 @@ theorem inv2_coordOf (F : Frame125 T L V) {X W : Subgroup G} (hX : F.IsStab X 2)
   rw [mem_coordOf] at hx ⊢
   have hhX : ((F.γ.symm g : ↥(autOn L V)) : MulAut ↥V) ∈ autOn X V :=
     (hX.2 _).2 (by rw [MulEquiv.apply_symm_apply]; exact hg)
-  obtain ⟨m, hm, hmX, hmh⟩ := mem_autOn_iff_exists.mp hhX
+  obtain ⟨m, hm, hmX, hmh⟩ := FLc.mem_autOn_iff.mp hhX
   have hw := (Subgroup.mem_normalizer_iff.1 (hXW hmX) _).1 hx
   have key : F.e.symm (Multiplicative.ofAdd (JonesParshall.wedgeMat
       (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) *ᵥ x)) =
@@ -364,10 +361,10 @@ theorem le_normalizer_sub [Finite G] (F : Frame125 T L V) {X : Subgroup G} (hX :
     X ≤ Subgroup.normalizer ((F.sub S : Subgroup G) : Set G) := by
   intro m hm
   have hmA : conjAct V ⟨m, hXV hm⟩ ∈ autOn X V :=
-    mem_autOn_iff_exists.mpr ⟨m, hXV hm, hm, rfl⟩
+    FLc.mem_autOn_iff.mpr ⟨m, hXV hm, hm, rfl⟩
   set h : ↥(autOn L V) := ⟨_, hX.1 hmA⟩
   have hfix := (mapsTo_sub_iff F S h).2 (hS _ ((hX.2 h).1 hmA))
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro w hw
   exact hfix ⟨w, sub_le F S hw⟩ hw
 

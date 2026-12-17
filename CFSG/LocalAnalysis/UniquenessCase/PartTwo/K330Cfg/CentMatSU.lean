@@ -85,7 +85,7 @@ theorem e9c7Free_statedSU {n q : ℕ} (hn : n = 4 ∨ n = 5) {F : Type} [Field F
     have hAprop : ((A : Matrix (Fin n) (Fin n) F).map (fun x : F => x ^ q))ᵀ *
         (A : Matrix (Fin n) (Fin n) F) = 1 := by
       have h :=
-        (CFSG.HardMathSupport.Foote.ModuleExclusions.unitary_of_mem_statedSU σ hσ hA).1
+        (RankThree.PartTwo.Sec13.KF135Proof.FamOdd.unitary_det_of_mem_statedSU σ hσ hA).1
       rwa [← show (fun x : F => x ^ q) = ⇑σ from funext fun x => (hσ x).symm] at h
     have h := finrank_ker_unitary_eq (n := n) (q := q) σ hσ hAprop hω3 hωq
     rwa [hφcoe A]

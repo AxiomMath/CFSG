@@ -5,6 +5,12 @@ import CFSG.RankThree.PartOne.S12K.Rigidity
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.RankThree.PartTwo.Sec4.Item419Res2ProofTools
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res3Proof419
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Models.PGLOrders
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -24,34 +30,6 @@ theorem isType419_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩))))
   · obtain ⟨e'⟩ := hA
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))))
-
-theorem padicValNat_two_pow_mul_odd {a u : ℕ} (hu : Odd u) : padicValNat 2 (2 ^ a * u) = a := by
-  have hu2 : ¬ 2 ∣ u := by
-    obtain ⟨k, rfl⟩ := hu
-    omega
-  rw [Nat.padicValNat_def, multiplicity_base_pow_mul (p := 2) (n := u) (by norm_num) hu.pos.ne' a,
-    multiplicity_eq_zero_of_not_dvd hu2, zero_add]
-
-theorem eq_of_two_pow_mul_odd {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ b * v) : a = b ∧ u = v := by
-  have hab : a = b := by
-    have h1 := congrArg (padicValNat 2) h
-    rwa [padicValNat_two_pow_mul_odd hu, padicValNat_two_pow_mul_odd hv] at h1
-  subst hab
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
-
-theorem odd_two_pow_pow_sub_one {n j : ℕ} (hn : 1 ≤ n) (hj : 1 ≤ j) : Odd ((2 ^ n) ^ j - 1) := by
-  have he : Even ((2 ^ n) ^ j) := by
-    rw [← pow_mul]
-    exact (Nat.even_pow.mpr ⟨even_two, by positivity⟩)
-  have h1 : 1 ≤ (2 ^ n) ^ j := Nat.one_le_pow _ _ (by positivity)
-  exact Nat.Even.sub_odd h1 he odd_one
-
-theorem odd_two_pow_pow_add_one {n j : ℕ} (hn : 1 ≤ n) (hj : 1 ≤ j) : Odd ((2 ^ n) ^ j + 1) := by
-  have he : Even ((2 ^ n) ^ j) := by
-    rw [← pow_mul]
-    exact (Nat.even_pow.mpr ⟨even_two, by positivity⟩)
-  exact he.add_one
 
 theorem card_two_part_of_isType419
     {K : Type} [Group K]
@@ -73,17 +51,17 @@ theorem card_two_part_of_isType419
   · right; right; right; right; left
     obtain ⟨e⟩ := hU
     rw [Nat.card_congr e.toEquiv,
-      CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSU_three_three]
+      PGLModel.card_projSU_three_three]
     norm_num
   · right; left
     have hn : 1 ≤ n := hF4.1.2.1
     refine ⟨n, hn, ((2 ^ n) ^ 6 + 1) * ((2 ^ n) ^ 4 - 1) * ((2 ^ n) ^ 3 + 1) * (2 ^ n - 1),
       ?_, ?_⟩
     · have h1 : Odd (2 ^ n - 1) := by
-        simpa using odd_two_pow_pow_sub_one (j := 1) hn le_rfl
-      exact (((odd_two_pow_pow_add_one hn (by norm_num)).mul
-        (odd_two_pow_pow_sub_one hn (by norm_num))).mul
-          (odd_two_pow_pow_add_one hn (by norm_num))).mul h1
+        simpa using odd_pow_sub_one_two_pow (j := 1) hn le_rfl
+      exact (((LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hn (by norm_num)).mul
+        (odd_pow_sub_one_two_pow hn (by norm_num))).mul
+          (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hn (by norm_num))).mul h1
     · rw [CFSG.RankThree.PartOne.S12K.card_of_reeTitsModel_twistedF4 hF4, CFSG.Open.ordTwistedF4,
         mul_comm 12 n, pow_mul]
       ring
@@ -92,13 +70,13 @@ theorem card_two_part_of_isType419
     norm_num
   · right; right; right; left
     refine ⟨n, hn, ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 4 - 1),
-      (odd_two_pow_pow_sub_one (by omega) (by norm_num)).mul
-        (odd_two_pow_pow_sub_one (by omega) (by norm_num)), ?_⟩
+      (odd_pow_sub_one_two_pow (by omega) (by norm_num)).mul
+        (odd_pow_sub_one_two_pow (by omega) (by norm_num)), ?_⟩
     rw [Nat.card_congr e.toEquiv,
       CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSp_two (by omega), mul_comm 4 n]
   · right; right; right; right; right
     obtain ⟨e⟩ := hA
-    rw [Nat.card_congr e.toEquiv, Res4Three419.card_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
 
 theorem card_ne_sl2_of_isType419
@@ -106,28 +84,28 @@ theorem card_ne_sl2_of_isType419
     (h : IsType419 K) {m : ℕ} (hm : Odd m) : Nat.card K ≠ 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
   intro hK
   have hm1 : 1 ≤ m := hm.pos
-  have hodd : Odd ((2 ^ m) ^ 2 - 1) := odd_two_pow_pow_sub_one hm1 (by norm_num)
+  have hodd : Odd ((2 ^ m) ^ 2 - 1) := odd_pow_sub_one_two_pow hm1 (by norm_num)
   rcases card_two_part_of_isType419 h with ⟨n, hn, hc⟩ | ⟨n, hn, u, hu, hc⟩ | hc |
       ⟨n, hn, u, hu, hc⟩ | hc | hc
   · have hu : Odd (((2 ^ n) ^ 6 - 1) * ((2 ^ n) ^ 2 - 1)) :=
-      (odd_two_pow_pow_sub_one (by omega) (by norm_num)).mul
-        (odd_two_pow_pow_sub_one (by omega) (by norm_num))
-    have := (eq_of_two_pow_mul_odd hu hodd (hc.symm.trans hK)).1
+      (odd_pow_sub_one_two_pow (by omega) (by norm_num)).mul
+        (odd_pow_sub_one_two_pow (by omega) (by norm_num))
+    have := (two_pow_mul_odd_eq hu hodd (hc.symm.trans hK)).1
     obtain ⟨j, hj⟩ := hm
     omega
-  · have := (eq_of_two_pow_mul_odd hu hodd (hc.symm.trans hK)).1
+  · have := (two_pow_mul_odd_eq hu hodd (hc.symm.trans hK)).1
     obtain ⟨j, hj⟩ := hm
     omega
-  · have h2 := eq_of_two_pow_mul_odd (by decide) hodd (hc.symm.trans hK)
+  · have h2 := two_pow_mul_odd_eq (by decide) hodd (hc.symm.trans hK)
     obtain ⟨rfl, h3⟩ := h2
     norm_num at h3
-  · have := (eq_of_two_pow_mul_odd hu hodd (hc.symm.trans hK)).1
+  · have := (two_pow_mul_odd_eq hu hodd (hc.symm.trans hK)).1
     obtain ⟨j, hj⟩ := hm
     omega
-  · have h2 := eq_of_two_pow_mul_odd (by decide) hodd (hc.symm.trans hK)
+  · have h2 := two_pow_mul_odd_eq (by decide) hodd (hc.symm.trans hK)
     obtain ⟨rfl, h3⟩ := h2
     norm_num at h3
-  · have h2 := eq_of_two_pow_mul_odd (by decide) hodd (hc.symm.trans hK)
+  · have h2 := two_pow_mul_odd_eq (by decide) hodd (hc.symm.trans hK)
     obtain ⟨rfl, h3⟩ := h2
     norm_num at h3
 
@@ -149,15 +127,15 @@ theorem card_ne_u4_of_isType419
   intro hK
   have hk1 : 1 ≤ k := hk.pos
   have hodd : Odd (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 3 + 1) * ((2 ^ k) ^ 4 - 1)) :=
-    ((odd_two_pow_pow_sub_one hk1 (by norm_num)).mul
-      (odd_two_pow_pow_add_one hk1 (by norm_num))).mul (odd_two_pow_pow_sub_one hk1 (by norm_num))
+    ((odd_pow_sub_one_two_pow hk1 (by norm_num)).mul
+      (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hk1 (by norm_num))).mul (odd_pow_sub_one_two_pow hk1 (by norm_num))
   rw [← pow_mul] at hK
   rcases card_two_part_of_isType419 h with ⟨n, hn, hc⟩ | ⟨n, hn, u, hu, hc⟩ | hc |
       ⟨n, hn, u, hu, hc⟩ | hc | hc
   · have hu : Odd (((2 ^ n) ^ 6 - 1) * ((2 ^ n) ^ 2 - 1)) :=
-      (odd_two_pow_pow_sub_one (by omega) (by norm_num)).mul
-        (odd_two_pow_pow_sub_one (by omega) (by norm_num))
-    obtain ⟨h1, h2⟩ := eq_of_two_pow_mul_odd hu hodd (hc.symm.trans hK)
+      (odd_pow_sub_one_two_pow (by omega) (by norm_num)).mul
+        (odd_pow_sub_one_two_pow (by omega) (by norm_num))
+    obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq hu hodd (hc.symm.trans hK)
     have hnk : n = k := by omega
     subst hnk
     have hq : 2 ≤ 2 ^ n := by
@@ -170,17 +148,17 @@ theorem card_ne_u4_of_isType419
         ((2 ^ n) ^ 3 + 1) * ((2 ^ n) ^ 4 - 1) * ((2 ^ n) ^ 2 - 1) := by
       rw [h2]; ring
     exact sq_six_sub_one_ne hq (Nat.eq_of_mul_eq_mul_right hpos h3)
-  · have := (eq_of_two_pow_mul_odd hu hodd (hc.symm.trans hK)).1
+  · have := (two_pow_mul_odd_eq hu hodd (hc.symm.trans hK)).1
     obtain ⟨j, hj⟩ := hk
     omega
-  · have := (eq_of_two_pow_mul_odd (by decide) hodd (hc.symm.trans hK)).1
+  · have := (two_pow_mul_odd_eq (by decide) hodd (hc.symm.trans hK)).1
     omega
-  · have := (eq_of_two_pow_mul_odd hu hodd (hc.symm.trans hK)).1
+  · have := (two_pow_mul_odd_eq hu hodd (hc.symm.trans hK)).1
     obtain ⟨j, hj⟩ := hk
     omega
-  · have := (eq_of_two_pow_mul_odd (by decide) hodd (hc.symm.trans hK)).1
+  · have := (two_pow_mul_odd_eq (by decide) hodd (hc.symm.trans hK)).1
     omega
-  · have := (eq_of_two_pow_mul_odd (by decide) hodd (hc.symm.trans hK)).1
+  · have := (two_pow_mul_odd_eq (by decide) hodd (hc.symm.trans hK)).1
     omega
 
 end CFSG.RankThree.PartTwo.Sec4.Item419Res3

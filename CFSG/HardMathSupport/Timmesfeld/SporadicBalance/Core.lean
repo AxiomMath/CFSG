@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,31 +13,6 @@ open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Proving CFSG.Sporadic.SmallOddCor
   CFSG.HardMathSupport.Timmesfeld.Coordinator
 
 variable {p : ℕ} {S : Type*} [Group S]
-
-theorem card_centralizer_conj (c a : S) :
-    Nat.card ↥(Subgroup.centralizer ({c * a * c⁻¹} : Set S)) =
-      Nat.card ↥(Subgroup.centralizer ({a} : Set S)) := by
-  have hψ : Function.Injective (MulAut.conj c : S ≃* S).toMonoidHom :=
-    (MulAut.conj c : S ≃* S).injective
-  have hc := map_inf_centralizer_of_injective (MulAut.conj c : S ≃* S).toMonoidHom hψ ⊤ a
-  rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj c : S ≃* S).surjective,
-    top_inf_eq] at hc
-  have hs : (MulAut.conj c : S ≃* S).toMonoidHom a = c * a * c⁻¹ := by
-    simp [MulAut.conj_apply]
-  rw [hs] at hc
-  rw [← hc]
-  exact Subgroup.card_map_of_injective hψ
-
-theorem card_centralizer_mulEquiv {S' : Type*} [Group S'] (e : S ≃* S') (a : S) :
-    Nat.card ↥(Subgroup.centralizer ({e a} : Set S')) =
-      Nat.card ↥(Subgroup.centralizer ({a} : Set S)) := by
-  have hc := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_inf_centralizer_of_injective
-    e.toMonoidHom e.injective ⊤ a
-  rw [top_inf_eq, Subgroup.map_top_of_surjective _ e.surjective, top_inf_eq] at hc
-  have hs : e.toMonoidHom a = e a := rfl
-  rw [hs] at hc
-  rw [← hc]
-  exact Subgroup.card_map_of_injective e.injective
 
 theorem card_le_of_isPGroup_of_dvd {p : ℕ} (hp : p.Prime) {G : Type*} [Group G] [Finite G]
     {Q : Subgroup G} (hQ : IsPGroup p Q) {n e : ℕ} (hn : ¬ p ^ (e + 1) ∣ n)
@@ -83,7 +59,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_card_bound [Finite S] (hp : p.Prime) {C : Subg
   have hPcard : Nat.card P = p ^ a := by
     rw [hP, Subgroup.card_map_of_injective C.subtype_injective, Sylow.card_eq_multiplicity, hC,
       Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hr0, hp.factorization_pow,
-      Finsupp.add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hr, add_zero]
+      add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hr, add_zero]
   have hcls : conjClass P w ⊆ (L : Set S) := by
     rintro _ ⟨g, hg, rfl⟩
     exact GLAPPrimeCoreOf_conj_mem g (hPC hg) w hwL

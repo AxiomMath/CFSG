@@ -57,7 +57,7 @@ theorem c16_cent_V2_Y (h : L41GPh15 t L S x₁ x₂ lam rho)
     intro z hz _ hzt
     obtain ⟨hzV, hzC⟩ := Subgroup.mem_inf.mp hz
     obtain ⟨k, hk, hzk⟩ := hzt
-    have ht2 : t * t = 1 := t_mul_self h.hyp
+    have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
     have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
     have hk'R : t * k * t⁻¹ ∈ R := m13_t_conj_R h.toL41GPh8 hk
     have hconj : z⁻¹ * t * z = t * (t * k * t⁻¹) := by

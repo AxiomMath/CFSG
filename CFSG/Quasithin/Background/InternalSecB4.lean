@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.InternalSecBasic
 public import CFSG.Quasithin.Background.B5Sec
 public import CFSG.Quasithin.Background.InternalSecIrr
 public import CFSG.Quasithin.Background.InternalSecTwo
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem commute_of_mem_centSec {x : MulAut V} (hx : x ∈ X) (hxs : x ∈ centSe
   have hc : x * k * x⁻¹ * k⁻¹ ∈ K := K.mul_mem (h.normal x hx k hk) (K.inv_mem hk)
   have hcs : x * k * x⁻¹ * k⁻¹ ∈ centSec ⊤ C := by
     have h1 : k * x⁻¹ * k⁻¹ ∈ centSec ⊤ C :=
-      SecHyp.conj_mem_centSec (h.stabK hk) ((centSec ⊤ C).inv_mem hxs)
+      L2Block.SecHypS.conj_mem_centSec (h.stabK hk) ((centSec ⊤ C).inv_mem hxs)
     have e : x * k * x⁻¹ * k⁻¹ = x * (k * x⁻¹ * k⁻¹) := by group
     rw [e]
     exact (centSec ⊤ C).mul_mem hxs h1
@@ -97,11 +98,11 @@ theorem isIrrSec_autSec : XMod.IsIrrSec ↥(autSec K ⊤ C) (⊥ : Subgroup (Sec
   B5.isIrrSec_autSec h.lt (fun J hJ hCJ _ => h.irr J hCJ hJ) (le_stabSub_top K) h.stabKC
 
 theorem exists_noncomm_autSec : ∃ a b : ↥(autSec K ⊤ C), a * b ≠ b * a :=
-  exists_noncomm_of_isQuasisimple h.isQuasisimple_autSec
+  HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h.isQuasisimple_autSec
 
 theorem pCoreOf_autSec_eq_bot [Finite V] (hV : ∀ v : V, v ^ 2 = 1) :
     pCoreOf 2 (autSec X ⊤ C) = ⊥ := by
-  have hq := B1Red.isQuasisimple_to_open h.isQuasisimple_autSec
+  have hq := LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.isQuasisimple_autSec
   have hQ2 : IsPGroup 2 ↥(pCoreOf 2 (autSec X ⊤ C)) :=
     CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (autSec X ⊤ C)
   have hQle : pCoreOf 2 (autSec X ⊤ C) ≤ autSec X ⊤ C :=
@@ -117,7 +118,7 @@ theorem pCoreOf_autSec_eq_bot [Finite V] (hV : ∀ v : V, v ^ 2 = 1) :
     (fun n hn l hl => h.normal_autSec n (hQle hn) l hl)
     (fun l hl n hn => B1Red.conj_mem_pCoreOf (h.le_autSec hl) hn) hnot
   have hodd : Odd (Nat.card ↥(XMod.eqvAut ↥(autSec K ⊤ C) (Sec (⊤ : Subgroup V) C))) :=
-    odd_card_eqvAut_of_irr (sec_sq_eq_one hV ⊤ C) h.isIrrSec_autSec h.exists_noncomm_autSec
+    odd_card_eqvAut_of_irr (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV ⊤ C) h.isIrrSec_autSec h.exists_noncomm_autSec
   rw [eq_bot_iff]
   intro q hq'
   have hqe : q ∈ XMod.eqvAut ↥(autSec K ⊤ C) (Sec (⊤ : Subgroup V) C) := by
@@ -138,7 +139,7 @@ theorem pCoreOf_autSec_eq_bot [Finite V] (hV : ∀ v : V, v ^ 2 = 1) :
 theorem genFitting_autSec [Finite V] (hV : ∀ v : V, v ^ 2 = 1) :
     quasithinGenFitting (autSec X ⊤ C) = autSec K ⊤ C :=
   quasithinGenFitting_eq_of_two_pow h.le_autSec h.normal_autSec
-    (B1Red.isQuasisimple_to_open h.isQuasisimple_autSec) h.two_autSec (h.pCoreOf_autSec_eq_bot hV)
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.isQuasisimple_autSec) h.two_autSec (h.pCoreOf_autSec_eq_bot hV)
 
 theorem sqtkGroup [Finite V] (hS : SQTKGroup ↥K) : SQTKGroup ↥X :=
   sqtkGroup_of_two_pow h.le h.normal h.two hS

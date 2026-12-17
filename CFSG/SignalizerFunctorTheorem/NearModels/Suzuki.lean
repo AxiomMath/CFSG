@@ -35,3 +35,16 @@ theorem sz_fixedSubgroup_mulEquiv (n : ℕ) (hp : (2 * n + 1).Prime)
   exact ⟨((Suzuki.fixedEquivOfMulEquiv E f).trans e).trans e₀⟩
 
 end CFSG.SignalizerFunctorTheorem.NearModels
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim77
+
+public theorem t47_card_sz_zero : Nat.card (CFSG.Open.Sz 0) = 20 := by
+  obtain ⟨e⟩ :=
+    CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.nonempty_mulEquiv_suzukiGroup_zero_sz
+  have hK : Nat.card (ZMod 2) = 2 ^ (2 * 0 + 1) := by simp
+  rw [← Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK]
+  norm_num
+
+end CFSG.RankThree.GF2n.Tim77

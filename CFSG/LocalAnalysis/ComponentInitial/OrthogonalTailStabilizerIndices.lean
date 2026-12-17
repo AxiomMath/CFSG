@@ -120,7 +120,7 @@ theorem index_stabilizer_eq_card [FiniteDimensional K A] (hani : qA.Anisotropic)
           ((Fin r ⊕ Fin r → K) × A) →ₗ[K] ((Fin r ⊕ Fin r → K) × A)) ∈ _
       refine ⟨by rw [LinearEquiv.finrank_map_eq]; exact hW.1, ?_⟩
       rintro _ ⟨w, hw, rfl⟩
-      rw [LinearEquiv.coe_coe, map_of_mem (orthElementaryGroup_le _ g.2)]
+      rw [LinearEquiv.coe_toLinearMap, map_of_mem (orthElementaryGroup_le _ g.2)]
       exact hW.2 w hw
     · intro hX
       obtain ⟨g, hg, hgX⟩ :=

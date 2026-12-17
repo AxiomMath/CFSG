@@ -46,7 +46,7 @@ theorem exists_pumpG_of_data (S : Sig36 X t J n e E D) {e₀ e₁ : X} (he₁2 :
     · exact fun z hz => (GSThmB.B5a.le_coreActionKernel_of_ne hNC hNsC hNpc hNspc
         (Ne.symm hfix) hz).1
   have hL₀NN : L₀ ≤ normalizer (N : Set X) := hL₀N.trans (sup_le le_normalizer hNsN)
-  have hperf : ⁅L₀, L₀⁆ = L₀ := UnbalancedCorr.commutator_eq_of_isPComponent hL₀C hL₀pc
+  have hperf : ⁅L₀, L₀⁆ = L₀ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL₀C hL₀pc
   have hL₀q : Nontrivial (↥L₀ ⧸ pPrimeCore 2 ↥L₀) := by
     have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.mpr (by omega)
     have : Nontrivial (alternatingGroup (Fin k)) :=

@@ -48,7 +48,7 @@ theorem not_fixes_fixedSubgroup_conj_aShort
   have hodd : Odd (Nat.card K) := by
     rw [hD.card]
     exact hD.odd.pow
-  have hK2 : ringChar K ≠ 2 := CFSG.RankThree.PartOne.ringChar_ne_two_of_odd_card hodd
+  have hK2 : ringChar K ≠ 2 := Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK2
   let ι : twistedGroup σ.toRingHom ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
     (MonoidHom.ofInjective (twistedIncl_injective σ.toRingHom)).trans

@@ -357,7 +357,7 @@ theorem co_wC : c.co c.wC = wm := by
 theorem wC_cube : c.wC * c.wC * c.wC = 1 := by
   apply c.co_inj
   rw [c.co_mul, c.co_mul, co_wC, c.co_one]
-  exact wm_cube
+  exact CertificateChecks.Batch5045.wm_cube_18
 
 theorem wG_norm_P
     {p : G} (hp : p ∈ c.lift Pm) : (c.wC : G) * p * (c.wC : G)⁻¹ ∈ c.lift Pm := by

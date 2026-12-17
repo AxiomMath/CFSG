@@ -44,7 +44,7 @@ theorem ptsV_spec {X Y : Nat → Nat} {pre : Nat → Nat → Nat → Bool} {lo :
     · have e : ∀ (f : Nat → Nat) (x : Nat), encF k f + 2 ^ (512 * k) * Nat.add (f k) (Nat.shiftLeft x 512) =
           encF (k + 1) f + 2 ^ (512 * (k + 1)) * x := by
         intro f x
-        rw [enc_top, PackFld.shl_eq, Nat.add_eq, show 512 * (k + 1) = 512 * k + 512 by omega,
+        rw [enc_top, PF.shl_eq, Nat.add_eq, show 512 * (k + 1) = 512 * k + 512 by omega,
           Nat.pow_add]
         simp only [Nat.mul_add, Nat.mul_assoc, Nat.mul_comm x]
         omega
@@ -72,7 +72,7 @@ theorem enc_hi {cnt : Nat} {f : Nat → Nat} (hf : Bd cnt f) :
   exact enc_congr cnt _ _ fun i hi => field_hi (hf i hi)
 
 theorem mv_eq_mvL (L : List Nat) (x : Nat) : mv L x = mvL L (vP x >>> 0) (vM x >>> 0) 0 0 := by
-  simp only [mv, PackFld.strictN_eqP, Nat.shiftRight_zero]
+  simp only [mv, QMdlK.strictN_q, Nat.shiftRight_zero]
 
 theorem finE_spec {L : List Nat} {cnt : Nat} {fX fY : Nat → Nat} (hX : Bd cnt fX)
     (hY : Bd cnt fY) (hc : ∀ i < cnt, canon (fX i) = true)
@@ -80,7 +80,7 @@ theorem finE_spec {L : List Nat} {cnt : Nat} {fX fY : Nat → Nat} (hX : Bd cnt 
   unfold finE at h
   simp only [PackFld.strictB_eqP, rep_eq] at h
   rw [enc_lo hX, enc_hi hX, enc_lo hY, enc_hi hY] at h
-  have bP : ∀ {f : Nat → Nat}, Bd cnt (fun i => vP (f i)) := fun _ _ => lt512_of_lt256 (vP_lt _)
+  have bP : ∀ {f : Nat → Nat}, Bd cnt (fun i => vP (f i)) := fun _ _ => lt512_of_lt256 (ONLane.vP_lt _)
   have bM : ∀ {f : Nat → Nat}, Bd cnt f → Bd cnt (fun i => vM (f i)) :=
     fun hf i hi => lt512_of_lt256 (vM_lt (hf i hi))
   have hd : ∀ i < cnt, vP (fX i) &&& vM (fX i) = 0 := fun i hi => (canon_bits (hc i hi)).1
@@ -96,7 +96,7 @@ theorem finP_spec {L : List Nat} {cnt : Nat} {fX fY : Nat → Nat} (hX : Bd cnt 
   unfold finP at h
   simp only [PackFld.strictB_eqP, rep_eq] at h
   rw [enc_lo hX, enc_hi hX, enc_lo hY, enc_hi hY] at h
-  have bP : ∀ {f : Nat → Nat}, Bd cnt (fun i => vP (f i)) := fun _ _ => lt512_of_lt256 (vP_lt _)
+  have bP : ∀ {f : Nat → Nat}, Bd cnt (fun i => vP (f i)) := fun _ _ => lt512_of_lt256 (ONLane.vP_lt _)
   have bM : ∀ {f : Nat → Nat}, Bd cnt f → Bd cnt (fun i => vM (f i)) :=
     fun hf i hi => lt512_of_lt256 (vM_lt (hf i hi))
   have hd : ∀ i < cnt, vP (fX i) &&& vM (fX i) = 0 := fun i hi => (canon_bits (hc i hi)).1

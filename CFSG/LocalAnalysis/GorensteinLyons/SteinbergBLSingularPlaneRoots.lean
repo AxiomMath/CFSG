@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalElementary
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public noncomputable section
 
@@ -12,14 +14,6 @@ namespace SingularPlaneRoots
 open Module QuadraticMap
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (q : QuadraticForm (ZMod 2) V)
-
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-omit [Module (ZMod 2) V] in
-theorem neg_eq_self' [Module (ZMod 2) V] (x : V) : -x = x := by
-  rw [neg_eq_iff_add_eq_zero, ← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 @[expose] def singularPlanes : Set (Submodule (ZMod 2) V) :=
   {U | finrank (ZMod 2) U = 2 ∧ ∀ x ∈ U, q x = 0}
@@ -41,7 +35,7 @@ theorem rootMap_eq_of_mem_span {u v u' v' : V} (hli : LinearIndependent (ZMod 2)
   obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.1 hu'
   obtain ⟨γ, δ, rfl⟩ := Submodule.mem_span_pair.1 hv'
   have hdet : α * δ + β * γ = 1 := by
-    rcases zmod_two_cases (α * δ + β * γ) with hd | hd
+    rcases zmod2_cases (α * δ + β * γ) with hd | hd
     · exfalso
       have h1 : δ • (α • u + β • v) + β • (γ • u + δ • v) = 0 := by
         have e : δ • (α • u + β • v) + β • (γ • u + δ • v) =

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitCompTools
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotTools
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotIso
 public import CFSG.Dihedral.GorensteinWalter
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 theorem isTwoQuasisimple_of_isSimpleGroup {A : Type*} [Group A] [Finite A] [IsSimpleGroup A]
     (hnab : ∃ a b : A, a * b ≠ b * a) (hA2 : 2 ∣ Nat.card A) : IsTwoQuasisimple A := by
-  have hq := isQuasisimple_of_isSimpleGroup hnab
+  have hq := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab
   have hO : pPrimeCore 2 A = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (pPrimeCore 2 A) with h | h
     · exact h
@@ -24,7 +25,7 @@ theorem isTwoQuasisimple_of_isSimpleGroup {A : Type*} [Group A] [Finite A] [IsSi
       have hc : Nat.Coprime 2 (Nat.card (pPrimeCore 2 A)) := pPrimeCore_coprime_card
       rw [h, card_top] at hc
       exact Nat.not_coprime_of_dvd_of_dvd (by norm_num) (dvd_refl 2) hA2 hc
-  exact ⟨hq.1, isQuasisimple_of_mulEquiv
+  exact ⟨hq.1, LocalCores.isQuasisimple_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot).symm hq⟩
 
 theorem le_layerIn_of_normal_simple {G : Type*} [Group G] [Finite G] {A C : Subgroup G}
@@ -49,11 +50,6 @@ theorem not_two_dvd_card_ker_subtype {G : Type*} [Group G] (M : Subgroup G) :
     ¬ 2 ∣ Nat.card M.subtype.ker := by
   rw [(MonoidHom.ker_eq_bot_iff _).mpr M.subtype_injective, card_bot]
   norm_num
-
-theorem not_two_dvd_card_ker_mk' {G : Type*} [Group G] [Finite G] :
-    ¬ 2 ∣ Nat.card (QuotientGroup.mk' (pPrimeCore 2 G)).ker := by
-  rw [QuotientGroup.ker_mk']
-  exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
 
 theorem false_of_simple_sixty {G : Type} [Group G] [Finite G] {M : Subgroup G} {y : G}
     (hyM : y ∈ M) (hy2 : y ^ 2 = 1)
@@ -86,7 +82,7 @@ theorem false_of_simple_sixty {G : Type} [Group G] [Finite G] {M : Subgroup G} {
   have hA2 : 2 ∣ Nat.card A := by rw [hA60]; norm_num
   rcases h44 with h2 | hL
   ·
-    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π not_two_dvd_card_ker_mk' Y'
+    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π GSThmB.OddQuot.not_two_dvd_card_ker Y'
     obtain ⟨e₂⟩ := nonempty_bar_map_equiv M.subtype (not_two_dvd_card_ker_subtype M) Y'
     rw [hYmap] at e₂
     have hP : IsPGroup 2 (↥(Y'.map π) ⧸ pPrimeCore 2 ↥(Y'.map π)) :=
@@ -103,18 +99,18 @@ theorem false_of_simple_sixty {G : Type} [Group G] [Finite G] {M : Subgroup G} {
     set Λ := GSThmB.layerIn (Y'.map π) with hΛ
     have hAΛ : A ≤ Λ := le_layerIn_of_normal_simple hAC' hAn' hnab hA2
     have hΛmap : (GSThmB.layerIn Y').map π = Λ :=
-      GSThmB.OddQuot.map_layerIn π not_two_dvd_card_ker_mk' Y'
+      GSThmB.OddQuot.map_layerIn π GSThmB.OddQuot.not_two_dvd_card_ker Y'
     have hΛmap' : (GSThmB.layerIn Y').map M.subtype =
         GSThmB.layerIn (centralizer ({y} : Set G) ⊓ M) := by
       rw [GSThmB.OddQuot.map_layerIn M.subtype (not_two_dvd_card_ker_subtype M) Y', hYmap]
-    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π not_two_dvd_card_ker_mk' (GSThmB.layerIn Y')
+    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π GSThmB.OddQuot.not_two_dvd_card_ker (GSThmB.layerIn Y')
     obtain ⟨e₂⟩ := nonempty_bar_map_equiv M.subtype (not_two_dvd_card_ker_subtype M)
       (GSThmB.layerIn Y')
     rw [hΛmap] at e₁
     rw [hΛmap'] at e₂
     have hLΛ : Blueprint.LieModel (↥Λ ⧸ pPrimeCore 2 ↥Λ) .PSL 2 7 1 :=
       lieModel_psl2_of_mulEquiv (e₁.trans e₂.symm) hL
-    have hsimp : IsSimpleGroup (↥Λ ⧸ pPrimeCore 2 ↥Λ) := isSimpleGroup_of_lieModel_psl2 hLΛ
+    have hsimp : IsSimpleGroup (↥Λ ⧸ pPrimeCore 2 ↥Λ) := Blueprint.LieModel.isSimpleGroup_psl_two hLΛ
     have h168 : Nat.card (↥Λ ⧸ pPrimeCore 2 ↥Λ) = 168 := by
       obtain ⟨hp, -, -, F, _, _, hF, ⟨e⟩⟩ := exists_psl2_of_lieModel hLΛ
       rw [Nat.card_congr e.toEquiv, SectionRank.OddCover.card_psl_two hp (by norm_num) hF]

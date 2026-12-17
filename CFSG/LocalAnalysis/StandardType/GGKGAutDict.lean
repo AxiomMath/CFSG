@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGAdjDefs
 public import CFSG.LocalAnalysis.StandardType.GGKGWeylRootFacts
 public import CFSG.LocalAnalysis.StandardType.GGKGWeylReflCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -39,10 +41,6 @@ omit [Finite L'] in
 private lemma kappa_eq_of_coord_eq {x y : A} (h : coord κ x = coord κ y) : κ x = κ y := by
   rw [← ofAdd_toAdd (κ x), ← ofAdd_toAdd (κ y)]
   exact congrArg Multiplicative.ofAdd h
-
-private lemma zmod3_ne_zero (t : ZMod 3) (ht : t ≠ 0) : t = 1 ∨ t = -1 := by
-  have h : ∀ s : ZMod 3, s ≠ 0 → s = 1 ∨ s = -1 := by decide
-  exact h t ht
 
 omit [Finite L'] in
 theorem toAdd_mem_hypE6 (hF : KGAutFrame A κ) (a : A) :
@@ -201,7 +199,7 @@ private theorem reflection_data (hF : KGAutFrame A κ) {φ : MulAut ↥A}
       _ = ((n : ZMod 3)⁻¹ * (-rootPair γ (coord κ b))) • kgExpVec γ := by rw [← mul_smul]
   have ht : ((n : ZMod 3)⁻¹ * (-rootPair γ (coord κ b))) = 1 ∨
       ((n : ZMod 3)⁻¹ * (-rootPair γ (coord κ b))) = -1 := by
-    apply zmod3_ne_zero
+    apply omm_sign_eq
     intro h0
     exact hWne (by rw [hWt, h0, zero_smul])
   rcases ht with ht | ht

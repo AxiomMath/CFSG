@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenMain
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS1
 public import CFSG.Sporadic.HN
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -109,15 +111,15 @@ theorem caseIIIAt_of_wreathPair (htri : ExactShapeTrichotomy)
   have hSc : 5 ≤ n - S.card := by omega
   have hsec := exactShape_section_three hex e hS hSc ht
   have hKcat : CFSG.SectionRank.IsKGroupCat (Sec G (corr (X := G) e (altSub S))) :=
-    isKGroupCat_sec (isKGroupCat_of_kProper h.std.kProper)
+    isKGroupCat_sec (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper h.std.kProper)
       (centralizer_ne_top_of_ne_one h (exists_ne_one_of_card_ge_three e (by omega)))
   have hO := oddCore_sec_eq_bot (corr (X := G) e (altSub S))
   obtain ⟨f₁, f₂, hf₁, hf₂, hcomm, hswap⟩ := exists_sec_pair e (by omega) hH hS ht
   obtain ⟨eB⟩ := exists_equiv_corr_altSub (X := G) e Sᶜ
   have hm : Sᶜ.card = n - S.card := card_compl_fin S
   have hcardB : Nat.card ↥(corr (X := G) e (altSub Sᶜ)) = (n - S.card).factorial / 2 := by
-    rw [card_eq_of_equiv_alt (by omega) eB, hm]
-  have hcen : center ↥(corr (X := G) e (altSub Sᶜ)) = ⊥ := center_eq_bot_of_alt (by omega) eB
+    rw [card_of_alt (by omega) eB, hm]
+  have hcen : center ↥(corr (X := G) e (altSub Sᶜ)) = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) eB
   let Φ := f₁.noncommCoprod f₂ (fun a b => hcomm a b)
   have hΦ : Function.Injective Φ := by
     rw [injective_iff_map_eq_one]

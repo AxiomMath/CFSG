@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Group.Commute.Basic
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,24 +13,17 @@ section Algebra
 
 variable {G : Type*} [Group G]
 
-private theorem mul_self_eq_inv {x : G} (hx : x ^ 3 = 1) : x * x = x⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← pow_three']; exact hx)
-
-private theorem eq_one_of_eq_inv {x : G} (hx : x ^ 3 = 1) (h : x = x⁻¹) : x = 1 := by
-  have h2 : x * x = x := by rw [mul_self_eq_inv hx]; exact h.symm
-  exact mul_left_cancel (h2.trans (mul_one x).symm)
-
 private theorem eq_and_eq_of_mul_eq {u v u' v' : G} (hu : u ^ 3 = 1) (hv : v ^ 3 = 1)
     (hu1 : u ≠ 1) (hv1 : v ≠ 1) (hvu : v ≠ u⁻¹) (hu' : u' = u ∨ u' = u⁻¹)
     (hv' : v' = v ∨ v' = v⁻¹) (h : u * v = u' * v') : u' = u ∧ v' = v := by
   rcases hu' with rfl | rfl <;> rcases hv' with rfl | rfl
   · exact ⟨rfl, rfl⟩
-  · exact absurd (eq_one_of_eq_inv hv (mul_left_cancel h)) hv1
-  · exact absurd (eq_one_of_eq_inv hu (mul_right_cancel h)) hu1
+  · exact absurd (eq_one_of_eq_inv_of_pow_three hv (mul_left_cancel h)) hv1
+  · exact absurd (eq_one_of_eq_inv_of_pow_three hu (mul_right_cancel h)) hu1
   · exfalso
     apply hvu
     have h2 : u * v = u * (u * (v * v)) := by
-      rw [← mul_assoc, mul_self_eq_inv hu, mul_self_eq_inv hv]
+      rw [← mul_assoc, mul_self_eq_inv_of_pow_three hu, mul_self_eq_inv_of_pow_three hv]
       exact h
     have h3 : v = u * (v * v) := mul_left_cancel h2
     have h4 : 1 * v = u * v * v := by rw [one_mul, mul_assoc]; exact h3
@@ -59,7 +53,7 @@ private theorem exists_pow_mul_of_mem_closure_insert {a : G} {s : Set G} (ha : a
     obtain ⟨i, k, hk, rfl⟩ := hx
     refine ⟨2 * i, k⁻¹, inv_mem hk, ?_⟩
     have h2 : (a ^ i)⁻¹ = a ^ (2 * i) := by
-      rw [← inv_pow, ← mul_self_eq_inv ha, ← sq, ← pow_mul]
+      rw [← inv_pow, ← mul_self_eq_inv_of_pow_three ha, ← sq, ← pow_mul]
     calc (a ^ i * k)⁻¹ = k⁻¹ * (a ^ i)⁻¹ := mul_inv_rev _ _
       _ = (a ^ i)⁻¹ * k⁻¹ := (((hK k hk).pow_left i).inv_inv.eq).symm
       _ = a ^ (2 * i) * k⁻¹ := by rw [h2]
@@ -198,10 +192,10 @@ private theorem mul_ne_one_and_notMem [Finite G] {A : Subgroup G} {S : Set G}
   rcases eq_of_mem_closure_pair H hu hv hw hvu hvu' hmem with h | h | h | h
   · have hv1 : v = 1 := mul_left_cancel (h.trans (mul_one u).symm)
     exact H.one_notMem (hv1 ▸ hv)
-  · exact hvu (mul_left_cancel (h.trans (mul_self_eq_inv (H.exp u (H.subset hu))).symm))
+  · exact hvu (mul_left_cancel (h.trans (mul_self_eq_inv_of_pow_three (H.exp u (H.subset hu))).symm))
   · have hu1 : u = 1 := mul_right_cancel (h.trans (one_mul v).symm)
     exact H.one_notMem (hu1 ▸ hu)
-  · exact hvu (mul_right_cancel (h.trans (mul_self_eq_inv (H.exp v (H.subset hv))).symm)).symm
+  · exact hvu (mul_right_cancel (h.trans (mul_self_eq_inv_of_pow_three (H.exp v (H.subset hv))).symm)).symm
 
 private theorem eq_or_swap_of_mul_eq [Finite G] {A : Subgroup G} {S : Set G}
     (H : IndepConfig A S) {u v u' v' : G} (hu : u ∈ S) (hv : v ∈ S) (hu' : u' ∈ S)
@@ -315,7 +309,7 @@ theorem exists_mul_of_not_mem_of_independent {G : Type*} [Group G] [Finite G]
     have hpair : ∀ u ∈ Sf, (Sf.filter (fun v => v ≠ u ∧ v ≠ u⁻¹)).card = 20 := by
       intro u hu
       have huS : u ∈ S := (hmemSf u).1 hu
-      have hne : u ≠ u⁻¹ := fun h => hS1 (eq_one_of_eq_inv (hexp u (hSA huS)) h ▸ huS)
+      have hne : u ≠ u⁻¹ := fun h => hS1 (eq_one_of_eq_inv_of_pow_three (hexp u (hSA huS)) h ▸ huS)
       have hsub : ({u, u⁻¹} : Finset G) ⊆ Sf := by
         intro x hx
         rcases Finset.mem_insert.1 hx with rfl | hx

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureMixedClassSetup
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingClassClosure
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureMixedClassBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,9 +27,9 @@ theorem thompsonPairs_odd_half {H Q : Subgroup G} {z u : G}
         ∀ q ∈ Q, Commute v (g⁻¹ * q * g))
     {a : G} (ha : orderOf a = 2) {p : G × G} (hp : p ∈ InvolutionCounting.thompsonPairs u z a) :
     IsConj z (a * p.1) ∧ Commute (a * p.1) p.1 ∧ Odd (orderOf (a * p.1 * p.2)) := by
-  have hz2 : z * z = 1 := InvolutionCounting.mul_self_eq_one_of_orderOf_eq_two h.distinguished_order
-  have hu2 : u * u = 1 := InvolutionCounting.mul_self_eq_one_of_orderOf_eq_two hu
-  have ha2 : a * a = 1 := InvolutionCounting.mul_self_eq_one_of_orderOf_eq_two ha
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two h.distinguished_order
+  have hu2 : u * u = 1 := mul_self_of_orderOf_eq_two hu
+  have ha2 : a * a = 1 := mul_self_of_orderOf_eq_two ha
   have hcen := InvolutionCounting.mem_centralizer_of_mem_thompsonPairs hu2 hz2 ha2 hp
   obtain ⟨h1, h2, hmem⟩ := hp
   have hv := InvolutionCounting.mul_self_eq_one_of_isConj hu2 h1
@@ -43,14 +44,14 @@ theorem thompsonPairs_odd_half {H Q : Subgroup G} {z u : G}
     obtain ⟨rfl, hsq⟩ :=
       InvolutionCounting.eq_two_and_isConj_sq_of_even hz2 hv h2 heven hprod hd hd0 hde
     rw [← hwc] at hsq
-    have haD : a ∈ involutionPointClass z := mem_pointClass_iff_isConj.mpr hsq
+    have haD : a ∈ involutionPointClass z := ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hsq
     obtain ⟨γ, hγ⟩ := class_fixed_exists h haD
     obtain ⟨g, rfl⟩ := exists_rightCosetMk γ
     have hva : Commute a p.1 := (Subgroup.mem_centralizer_singleton_iff.mp hcen.1).symm
     have hsa : Commute a p.2 := (Subgroup.mem_centralizer_singleton_iff.mp hcen.2).symm
     have hvfix := class_fixed_of_commute h haD hva hγ
     have hsfix := class_fixed_of_commute h haD hsa hγ
-    have hsQ := conj_mem_point_subgroup_of_fixed h hQclass (mem_pointClass_iff_isConj.mpr h2) hsfix
+    have hsQ := conj_mem_point_subgroup_of_fixed h hQclass (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr h2) hsfix
     have hcomm := hcent p.1 h1 g hvfix _ hsQ
     rw [show g⁻¹ * (g * p.2 * g⁻¹) * g = p.2 by group] at hcomm
     have hsq1 : (p.1 * p.2) ^ 2 = 1 := by
@@ -83,10 +84,10 @@ theorem thompsonPairCount_eq_zero_of_not_isConj {H Q : Subgroup G} {z u w : G}
   refine Nat.card_eq_zero.mpr (Or.inl ⟨fun p => hwa ?_⟩)
   obtain ⟨hr, hrv, -⟩ := thompsonPairs_odd_half h hQclass heven hprod hu hzu hcent ha p.2
   have hva := hmixed _ _ p.2.1 hr hrv.symm
-  have ha2 : a * a = 1 := InvolutionCounting.mul_self_eq_one_of_orderOf_eq_two ha
+  have ha2 : a * a = 1 := mul_self_of_orderOf_eq_two ha
   have hv2 : (p : G × G).1 * (p : G × G).1 = 1 :=
     InvolutionCounting.mul_self_eq_one_of_isConj
-      (InvolutionCounting.mul_self_eq_one_of_orderOf_eq_two hu) p.2.1
+      (mul_self_of_orderOf_eq_two hu) p.2.1
   rwa [← hrv.eq, mul_assoc, hv2, mul_one] at hva
 
 theorem thompsonPairs_eq_singleton {H Q : Subgroup G} {z u e : G}
@@ -103,9 +104,9 @@ theorem thompsonPairs_eq_singleton {H Q : Subgroup G} {z u e : G}
     (hU : ∀ f ∈ (Q : Set G) \ {1}, ¬ IsConj u (u * f)) :
     InvolutionCounting.thompsonPairs u z (u * e) = {(u, e)} := by
   have hsqQ : ∀ x ∈ Q, x * x = 1 := fun x hx => by rw [← sq]; exact hQ.2 x hx
-  have hw2 : u * e * (u * e) = 1 := InvolutionCounting.mul_self_eq_one_of_orderOf_eq_two hw
-  have hu2 : u * u = 1 := InvolutionCounting.mul_self_eq_one_of_orderOf_eq_two hu
-  have hz2 : z * z = 1 := InvolutionCounting.mul_self_eq_one_of_orderOf_eq_two h.distinguished_order
+  have hw2 : u * e * (u * e) = 1 := mul_self_of_orderOf_eq_two hw
+  have hu2 : u * u = 1 := mul_self_of_orderOf_eq_two hu
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two h.distinguished_order
   ext p
   constructor
   · intro hp
@@ -117,10 +118,10 @@ theorem thompsonPairs_eq_singleton {H Q : Subgroup G} {z u e : G}
     have hrC : w * p.1 ∈ Subgroup.centralizer ({w} : Set G) := Subgroup.mul_mem _ hwC hcen.1
     have hrQ : w * p.1 ∈ (Q : Set G) \ {1} := by
       rw [← class_inter_point h hQclass]
-      exact ⟨mem_pointClass_iff_isConj.mpr hr, hwH hrC⟩
+      exact ⟨ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hr, hwH hrC⟩
     have hsQ : p.2 ∈ (Q : Set G) \ {1} := by
       rw [← class_inter_point h hQclass]
-      exact ⟨mem_pointClass_iff_isConj.mpr hp.2.1, hwH hcen.2⟩
+      exact ⟨ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hp.2.1, hwH hcen.2⟩
     have hprodQ : w * p.1 * p.2 ∈ Q := Q.mul_mem hrQ.1 hsQ.1
     have hone : w * p.1 * p.2 = 1 := by
       have hdvd : orderOf (w * p.1 * p.2) ∣ 2 :=
@@ -145,7 +146,7 @@ theorem thompsonPairs_eq_singleton {H Q : Subgroup G} {z u e : G}
     · exact hv'
     · rw [hs_eq, hr_eq]
   · rintro rfl
-    exact ⟨IsConj.refl u, mem_pointClass_iff_isConj.mp (point_subgroup_class h hQclass he),
+    exact ⟨IsConj.refl u, ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp (point_subgroup_class h hQclass he),
       Subgroup.mem_zpowers _⟩
 
 theorem thompsonPairCount_eq_one {H Q : Subgroup G} {z u e : G}

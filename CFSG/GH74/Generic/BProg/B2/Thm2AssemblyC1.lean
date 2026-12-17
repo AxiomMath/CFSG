@@ -10,14 +10,10 @@ import CFSG.GH74.Generic.BProg.B2.Prop31
 import CFSG.GH74.Generic.BProg.B2.Lemma83Bar
 import CFSG.GH74.Generic.BProg.B2.TwoA7
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.GH74.Generic.BProg.B1.PilotS4
 public import CFSG.GH74.Generic.BProg.B2.PumpupTable
 public import CFSG.GH74.Generic.S3.LeavesFine
 public import CFSG.GH74.Generic.S3.Lem37
-import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 import CFSG.GH74.AS16.Defs
 import CFSG.GH74.E2.Components
 import CFSG.GH74.E2.OddRankG
@@ -33,7 +29,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.A3Structure36A
 import CFSG.Quasithin.Background.A3Structure36BAction
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BCase3Base
 import CFSG.Quasithin.Background.A3Structure36BCasesBase
 import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -46,7 +41,6 @@ import CFSG.Quasithin.Background.A3Structure36Base
 import CFSG.Quasithin.Background.A3Structure37Base
 import CFSG.Quasithin.Background.A3Structure37Comm
 import CFSG.Quasithin.Background.A3Structure37Frattini
-import CFSG.Quasithin.Background.A3Structure37KeyBase
 import CFSG.Quasithin.Background.A3Structure37Schur
 import CFSG.Quasithin.Background.A3Structure38Part3
 import CFSG.Quasithin.Background.B1MoreElevenE
@@ -55,7 +49,6 @@ import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
 import CFSG.Quasithin.Background.C2Inputs
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -67,6 +60,12 @@ import CFSG.Quasithin.Vol2.Ch1Local
 import CFSG.Sporadic.Schreier.LyFixedSet
 import Certificates.Certificate5007
 import Certificates.Kernel.J4Count.FixCE
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+import Certificates.Certificate9310
 
 public section
 

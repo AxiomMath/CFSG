@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellSL2
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -14,12 +16,6 @@ open scoped LinearAlgebra.Projectivization
 section SL2Aux
 
 variable {k : Type} [Field k]
-
-theorem sl2_card_eq_two_pow [Finite k] [CharP k 2] : ∃ n : ℕ, 1 ≤ n ∧ Nat.card k = 2 ^ n := by
-  classical
-  have : Fintype k := Fintype.ofFinite k
-  obtain ⟨n, -, hn⟩ := FiniteField.card k 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card]; exact hn⟩
 
 theorem sl2_exists_point_mem_rootGrp_of_mul_self_eq_one [CharP k 2] {y : SpecialLinearGroup (Fin 2) k}
     (hy1 : y ≠ 1) (hy2 : y * y = 1) : ∃ p : ℙ k (Fin 2 → k), y ∈ rootGrp p := by
@@ -189,7 +185,7 @@ theorem sl2_eq_top_of_map_eq_top (e : Q ≃* SpecialLinearGroup (Fin 2) k) {Y : 
 theorem sl2_exists_rootGrp_eq_map_sylow (e : Q ≃* SpecialLinearGroup (Fin 2) k) (P : Sylow 2 Q) :
     ∃ p : ℙ k (Fin 2 → k), (P : Subgroup Q).map e.toMonoidHom = rootGrp p := by
   have : Finite Q := Finite.of_equiv _ e.symm.toEquiv
-  obtain ⟨n, hn, hk⟩ := sl2_card_eq_two_pow (k := k)
+  obtain ⟨n, hn, hk⟩ := spFlag_card_eq_two_pow (K := k)
   have hq1 : ¬ 2 ∣ (2 ^ n) ^ 2 - 1 := by
     intro hd
     have h2 : 2 ∣ (2 ^ n) ^ 2 := dvd_pow (dvd_pow_self 2 (by omega)) (by norm_num)

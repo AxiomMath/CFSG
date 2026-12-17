@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinFinalAgree
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -108,12 +109,6 @@ section Rigid
 
 variable {K : Type} [Field K]
 
-theorem transvection_congr_of_eq {n : ℕ} {i j i' j' : Fin n} (hij : i ≠ j) (h' : i' ≠ j')
-    (hi : i = i') (hj : j = j') {c c' : K} (hc : c = c') :
-    SpecialLinearGroup.transvection hij c = SpecialLinearGroup.transvection h' c' := by
-  subst hi hj hc
-  rfl
-
 theorem commute_of_conj_eq_conj {n : ℕ} {A P : GL (Fin n) K} {X : Matrix (Fin n) (Fin n) K}
     (h : (A : Matrix (Fin n) (Fin n) K) * X * ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       (P : Matrix (Fin n) (Fin n) K) * X * ((P⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) :
@@ -169,7 +164,7 @@ theorem graphBeta4_transvection_eq {i j i' j' : Fin 4} (hij : i ≠ j) (h' : i' 
     (hi : pairPerm4.symm j = i') (hj : pairPerm4.symm i = j') (c : K) :
     graphBeta4 (SpecialLinearGroup.transvection hij c) = SpecialLinearGroup.transvection h' c := by
   rw [graphBeta4_transvection]
-  exact transvection_congr_of_eq _ _ hi hj (CharTwo.neg_eq c)
+  exact slTransvection_eq_of_eq _ _ hi hj (CharTwo.neg_eq c)
 
 omit [CharP K 2] in
 theorem transvection_commute_four {i j k l : Fin 4} (hij : i ≠ j) (hkl : k ≠ l) (hjk : j ≠ k)
@@ -473,7 +468,7 @@ theorem graphBeta6_blockFourHom (g : SpecialLinearGroup (Fin 4) K) :
       blockFourHom_transvection]
     have key : ∀ x : Fin 4, graphPairPerm.symm (blockFourEquiv x : Fin 6) =
         (blockFourEquiv (pairPerm4.symm x) : Fin 6) := by decide
-    exact transvection_congr_of_eq _ _ (key b) (key a) rfl
+    exact slTransvection_eq_of_eq _ _ (key b) (key a) rfl
   exact DFunLike.congr_fun h g
 
 end Transport

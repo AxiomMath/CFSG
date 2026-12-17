@@ -2,6 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoR
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFifteenExtra
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -11,19 +20,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W] {t : MulAut W} {P : Subgroup (MulAut W)}
-
-omit [Finite W] in
-private theorem w16g_le_stabSub_of_stableUnder {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : StableUnder X U) : X ≤ stabSub U := by
-  intro x hx
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hu
-    have h1 : x⁻¹ (x u) ∈ U := h x⁻¹ (X.inv_mem hx) (x u) hu
-    simpa using h1
-  · intro hu
-    exact h x hx u hu
 
 omit [Finite W] in
 private theorem w16g_commute_of_mem_sup {A B : Subgroup (MulAut W)}
@@ -61,76 +57,6 @@ private theorem w16g_commute_of_mem_sup {A B : Subgroup (MulAut W)}
   intro x hx y hy
   exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : ↥(A ⊔ B)) ⟨y, hy⟩)
 
-private theorem w16g_isPOnePlusTwo_of_mulEquiv {p : ℕ} {X Y : Type} [Group X] [Group Y]
-    (e : X ≃* Y) (h : IsPOnePlusTwo p X) : IsPOnePlusTwo p Y := by
-  obtain ⟨hX, hc, hp⟩ := h
-  have : CFSG.IsExtraspecial p X := hX
-  refine ⟨isExtraspecial_of_mulEquiv e.symm, ?_, ?_⟩
-  · rw [← Nat.card_congr e.toEquiv]; exact hc
-  · intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_pow, hp x, map_one]
-
-private theorem w16g_subgroupOf_commutator {M : Type} [Group M] {H₁ H₂ K : Subgroup M}
-    (h₁ : H₁ ≤ K) (h₂ : H₂ ≤ K) :
-    ⁅H₁.subgroupOf K, H₂.subgroupOf K⁆ = (⁅H₁, H₂⁆).subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le h₁,
-    Subgroup.map_subgroupOf_eq_of_le h₂,
-    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le h₁ h₂)]
-
-private theorem w16g_map_inclusion_subgroupOf {W : Type} [CommGroup W]
-    {G K : Subgroup (MulAut W)} (hGK : G ≤ K) {P : Subgroup (MulAut W)} (hPG : P ≤ G) :
-    (P.subgroupOf G).map (Subgroup.inclusion hGK) = P.subgroupOf K := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact Subgroup.mem_subgroupOf.mp hy
-  · intro hx
-    exact ⟨⟨(x : MulAut W), hPG (Subgroup.mem_subgroupOf.mp hx)⟩,
-      Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mp hx), Subtype.ext rfl⟩
-
-private theorem w16g_map_commSub_le {W : Type} [CommGroup W]
-    {G : Subgroup (MulAut W)} {V₀ : Subgroup W}
-    (σ : G →* MulAut ↥V₀)
-    (hσ : ∀ (x : G) (u : ↥V₀), ((σ x) u : W) = (x : MulAut W) (u : W))
-    (x : G) :
-    (commSub ⊤ (Subgroup.zpowers (σ x))).map V₀.subtype ≤
-      commSub V₀ (Subgroup.zpowers (x : MulAut W)) := by
-  rw [commSub, MonoidHom.map_closure]
-  apply Subgroup.closure_mono
-  rintro c ⟨d, hd, rfl⟩
-  obtain ⟨y, hy, v, _, hdxy⟩ := hd
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hy
-  change (d : W) ∈ {c | ∃ z ∈ Subgroup.zpowers (x : MulAut W), ∃ w ∈ V₀, z w * w⁻¹ = c}
-  refine ⟨(x : MulAut W) ^ n, Subgroup.zpow_mem_zpowers _ _, (v : W), v.2, ?_⟩
-  have hleft : ((x : MulAut W) ^ n) (v : W) = (((σ x) ^ n) v : W) := by
-    rw [← map_zpow, hσ, Subgroup.coe_zpow]
-  rw [← hdxy, ← hn, Subgroup.coe_mul, Subgroup.coe_inv, hleft]
-
-private theorem w16g_commSub_sup_left {V : Type} [CommGroup V]
-    (A B : Subgroup V) (X : Subgroup (MulAut V)) :
-    commSub (A ⊔ B) X = commSub A X ⊔ commSub B X := by
-  apply le_antisymm
-  · rw [commSub, Subgroup.closure_le]
-    rintro _ ⟨x, hx, w, hw, rfl⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hw
-    have hsplit : x (a * b) * (a * b)⁻¹ = (x a * a⁻¹) * (x b * b⁻¹) := by
-      rw [map_mul, mul_inv]
-      exact mul_mul_mul_comm _ _ _ _
-    rw [hsplit]
-    exact Subgroup.mul_mem_sup (Subgroup.subset_closure ⟨x, hx, a, ha, rfl⟩)
-      (Subgroup.subset_closure ⟨x, hx, b, hb, rfl⟩)
-  · exact sup_le (commSub_mono le_sup_left le_rfl) (commSub_mono le_sup_right le_rfl)
-
-private theorem w16g_zpow_apply_eq_self {W : Type*} [CommGroup W] {a : MulAut W} {u : W}
-    (h : a u = u) (m : ℤ) : (a ^ m) u = u := by
-  have h1 : a ∈ MulAction.stabilizer (MulAut W) u := by
-    rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have h2 := (MulAction.stabilizer (MulAut W) u).zpow_mem h1 m
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at h2
-
 private theorem w16g_commutator_centSub_le {W : Type*} [CommGroup W] {U : Subgroup W}
     {X : Subgroup (MulAut W)} (hX : X ≤ stabSub U) : ⁅X, centSub U⁆ ≤ centSub U := by
   rw [Subgroup.commutator_le]
@@ -145,24 +71,6 @@ private theorem w16g_commutator_centSub_le {W : Type*} [CommGroup W] {U : Subgro
   change x (y (x⁻¹ (y⁻¹ u))) = u
   rw [hyu, hyx]
   exact x.apply_symm_apply u
-
-private theorem w16g_eq_bot_of_isPGroup_of_commutator_eq_self {A : Type*} [Group A] [Finite A]
-    {p : ℕ} [Fact p.Prime] {P : Subgroup A} (hP : IsPGroup p ↥P) (hperf : ⁅P, P⁆ = P) :
-    P = ⊥ := by
-  by_contra hne
-  have hnil : Group.IsNilpotent ↥P := IsPGroup.isNilpotent hP
-  obtain ⟨c, hc⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries (S := P)).mp hnil
-  have hle : ∀ n, P ≤ P.lowerCentralSeries n := by
-    intro n
-    induction n with
-    | zero => exact le_rfl
-    | succ n ih =>
-        rw [Subgroup.lowerCentralSeries_succ]
-        calc P = ⁅P, P⁆ := hperf.symm
-          _ ≤ ⁅P.lowerCentralSeries n, P⁆ := Subgroup.commutator_mono ih le_rfl
-  have hmem := hle c
-  rw [hc] at hmem
-  exact hne (le_bot_iff.mp hmem)
 
 private theorem w16g_P_fixes_of_t_fixes {W : Type*} [CommGroup W] {t : MulAut W}
     {P : Subgroup (MulAut W)} (_htP : ∀ x ∈ P, t * x * t⁻¹ ∈ P)
@@ -188,37 +96,6 @@ private theorem w16g_P_fixes_of_t_fixes {W : Type*} [CommGroup W] {t : MulAut W}
   have hxK : x ∈ ⁅P, Subgroup.zpowers t⁆ := by rw [hc]; exact hx
   exact mem_centSub.mp (hle hxK).2 u hu
 
-private theorem w16g_mem_sup_of_normalizer {G : Type*} [Group G] {H K : Subgroup G}
-    (hnorm : K ≤ Subgroup.normalizer H) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, h * k = x}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      mul_mem' := by
-        rintro x y ⟨h1, hh1, k1, hk1, rfl⟩ ⟨h2, hh2, k2, hk2, rfl⟩
-        refine ⟨h1 * (k1 * h2 * k1⁻¹), H.mul_mem hh1 ?_, k1 * k2, K.mul_mem hk1 hk2, ?_⟩
-        · exact (Subgroup.mem_normalizer_iff.mp (hnorm hk1) h2).mp hh2
-        · group
-      inv_mem' := by
-        rintro x ⟨h, hh, k, hk, rfl⟩
-        refine ⟨k⁻¹ * h⁻¹ * k, ?_, k⁻¹, K.inv_mem hk, ?_⟩
-        · simpa using
-            (Subgroup.mem_normalizer_iff.mp (hnorm (K.inv_mem hk)) h⁻¹).mp (H.inv_mem hh)
-        · group }
-  have hle : H ⊔ K ≤ S :=
-    sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by simp⟩)
-      (fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩)
-  exact hle hx
-
-private theorem w16g_le_normalizer_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) : K ≤ Subgroup.normalizer H := by
-  have hcent : K ≤ Subgroup.centralizer (H : Set G) := by
-    intro y hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    exact hcomm x hx y hy
-  exact hcent.trans (Subgroup.centralizer_le_normalizer (H : Set G))
-
 private theorem w16g_zpowers_le_normalizer {G : Type*} [Group G] {P : Subgroup G} {t : G}
     (ht : t * t = 1) (hn : ∀ x ∈ P, t * x * t⁻¹ ∈ P) :
     Subgroup.zpowers t ≤ Subgroup.normalizer P := by
@@ -235,55 +112,6 @@ private theorem w16g_zpowers_le_normalizer {G : Type*} [Group G] {P : Subgroup G
         _ = x := by rw [ht, one_mul, mul_one]
     rwa [hxx] at hh
 
-private theorem w16g_card_sup_of_inf_eq_bot {G : Type*} [Group G] [Finite G]
-    {H K : Subgroup G} (hnorm : K ≤ Subgroup.normalizer H) (h : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  let f : H × K → ↥(H ⊔ K) := fun p =>
-    ⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨⟨p1, hp1⟩, ⟨p2, hp2⟩⟩ ⟨⟨q1, hq1⟩, ⟨q2, hq2⟩⟩ heq
-      have hEq : p1 * p2 = q1 * q2 := Subtype.ext_iff.mp heq
-      have h1 : q1⁻¹ * p1 = q2 * p2⁻¹ := by
-        have h3 : q1⁻¹ * (p1 * p2) = q2 := by
-          rw [hEq, ← mul_assoc, inv_mul_cancel, one_mul]
-        rw [← h3]
-        symm
-        rw [mul_assoc, mul_assoc, mul_inv_cancel, mul_one]
-      have hmemH : q1⁻¹ * p1 ∈ H := H.mul_mem (H.inv_mem hq1) hp1
-      have hmemK : q2 * p2⁻¹ ∈ K := K.mul_mem hq2 (K.inv_mem hp2)
-      have hmem : q1⁻¹ * p1 ∈ (⊥ : Subgroup G) := by
-        rw [← h]
-        exact ⟨hmemH, h1 ▸ hmemK⟩
-      rw [Subgroup.mem_bot] at hmem
-      have hp1' : p1 = q1 := by
-        apply mul_left_cancel (a := q1⁻¹)
-        rw [hmem, inv_mul_cancel]
-      have hq2' : q2 = p2 := by
-        have hz : q2 * p2⁻¹ = 1 := by rw [← h1]; exact hmem
-        calc q2 = q2 * (p2⁻¹ * p2) := by rw [inv_mul_cancel, mul_one]
-          _ = (q2 * p2⁻¹) * p2 := (mul_assoc q2 p2⁻¹ p2).symm
-          _ = p2 := by rw [hz, one_mul]
-      exact Prod.ext (Subtype.ext hp1') (Subtype.ext hq2').symm
-    · intro x
-      have hxsup : (x : G) ∈ H ⊔ K := x.2
-      obtain ⟨h1, hh1, k1, hk1, hkx⟩ := w16g_mem_sup_of_normalizer hnorm hxsup
-      exact ⟨(⟨h1, hh1⟩, ⟨k1, hk1⟩), Subtype.ext hkx⟩
-  have hcard := Nat.card_congr (Equiv.ofBijective f hf)
-  rw [Nat.card_prod] at hcard
-  exact hcard.symm
-
-private theorem w16g_zpowers_eq_one_or_self {A : Type*} [Group A] {t : A} (ht : t * t = 1)
-    {b : A} (hb : b ∈ Subgroup.zpowers t) : b = 1 ∨ b = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h2 : t ^ (2 : ℤ) = 1 := by
-    rw [zpow_ofNat, pow_two]
-    exact ht
-  have hmod := zpow_eq_zpow_emod k h2
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [hmod, h, zpow_zero]
-  · right; rw [hmod, h, zpow_one]
-
 private theorem w16g_restrict_setup {A : Subgroup W}
     (hA : StableUnder (P ⊔ Subgroup.zpowers t) A) (h : Cfg132 t P) :
     ∃ t' : MulAut ↥A,
@@ -297,7 +125,7 @@ private theorem w16g_restrict_setup {A : Subgroup W}
   let G : Subgroup (MulAut W) := P ⊔ Subgroup.zpowers t
   have htG : t ∈ G := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have hPG : P ≤ G := le_sup_left
-  have hGA : G ≤ stabSub A := w16g_le_stabSub_of_stableUnder hA
+  have hGA : G ≤ stabSub A := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hA
   have hPA : P ≤ stabSub A := hPG.trans hGA
   let σ : G →* MulAut ↥A := (resHom A).comp (Subgroup.inclusion hGA)
   have hσ : ∀ (x : G) (u : ↥A), ((σ x) u : W) = (x : MulAut W) (u : W) := by
@@ -336,7 +164,7 @@ private theorem w16g_restrict_setup {A : Subgroup W}
     rw [h1, MonoidHom.map_zpowers]
   have hcA' : ⁅autSub P A, Subgroup.zpowers t'⁆ = autSub P A := by
     have hcommG : ⁅P.subgroupOf G, (Subgroup.zpowers t).subgroupOf G⁆ = P.subgroupOf G := by
-      rw [w16g_subgroupOf_commutator hPG (Subgroup.zpowers_le.mpr htG), h.hc]
+      rw [CFSG.subgroupOf_commutator_eq hPG (Subgroup.zpowers_le.mpr htG), h.hc]
     have hmap := Subgroup.map_commutator (P.subgroupOf G)
       ((Subgroup.zpowers t).subgroupOf G) σ
     rw [hcommG, hmapσ, hzp] at hmap
@@ -381,7 +209,7 @@ private theorem w16g_inf_centSub_ne_bot {A : Subgroup W}
     (h : Cfg132 t P) (hmin : MinFaith132 t P) : P ⊓ centSub A ≠ ⊥ := by
   classical
   obtain ⟨t', ht'coe, -, hcA', hgrpA, -, -, -⟩ := w16g_restrict_setup hA h
-  have hPA : P ≤ stabSub A := le_sup_left.trans (w16g_le_stabSub_of_stableUnder hA)
+  have hPA : P ≤ stabSub A := le_sup_left.trans (Inputs1719.Thm14_5.le_stabSub_of_stableUnder hA)
   intro hbot
   have htt : t * t = 1 := by
     have h1 := pow_orderOf_eq_one t
@@ -397,9 +225,9 @@ private theorem w16g_inf_centSub_ne_bot {A : Subgroup W}
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hyne hmem
   · obtain ⟨p, hp, q, hq, hy_eq⟩ :=
-        w16g_mem_sup_of_normalizer (w16g_zpowers_le_normalizer htt h.hn) hyG
+        linodd_mem_sup_decomp (w16g_zpowers_le_normalizer htt h.hn) hyG
     have hq_t : q = t := by
-      rcases w16g_zpowers_eq_one_or_self htt hq with h1 | h1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hq with h1 | h1
       · exfalso; apply hyP
         show y ∈ P
         rw [← hy_eq, h1, mul_one]
@@ -427,7 +255,7 @@ private theorem w16g_inf_centSub_ne_bot {A : Subgroup W}
             Subgroup.commutator_mono_right (Subgroup.zpowers_le.mpr ht'mem)
     have hbot' : autSub P A = ⊥ := by
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      exact w16g_eq_bot_of_isPGroup_of_commutator_eq_self hgrpA hperf
+      exact ne_bot_of_commutator_eq_self hgrpA hperf
     have hPle : P ≤ centSub A := by
       intro x hx
       rw [mem_centSub]
@@ -457,7 +285,7 @@ private theorem w16g_card_autSub_eq_three (h131 : W4Lem13_1) {A : Subgroup W}
     have hbot : commSub A (Subgroup.zpowers t) = ⊥ :=
       commSub_eq_bot_iff.mpr (fun u hu z hz => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-        exact w16g_zpow_apply_eq_self (hfixA u hu) n)
+        exact zpow_apply_eq_of_apply_eq (hfixA u hu) n)
     rw [hbot, rk_bot] at hrkA
     omega
   have ht'2 : orderOf t' = 2 := orderOf_eq_prime ht'sq ht'ne
@@ -469,7 +297,7 @@ private theorem w16g_card_autSub_eq_three (h131 : W4Lem13_1) {A : Subgroup W}
     apply MulEquiv.ext
     intro u
     have hu : u ∈ fixV (Subgroup.zpowers t') := commSub_eq_bot_iff.mp hbot (Subgroup.mem_top u)
-    simpa using mem_fixV_zpowers_iff.mp hu
+    simpa using Quasithin.mem_fixV_zpowers_iff_apply.mp hu
   have hrk' : rk ↥(commSub ⊤ (Subgroup.zpowers t')) = 1 := by omega
   exact (h131 ↥A hWA t' ht'2 (by omega) 3 (autSub P A) Nat.prime_three hgrpA hP'ne
     ht'norm hcA').2 (Or.inr ⟨mem_stabSub.mpr (fun _ => Iff.rfl), hrk'⟩)
@@ -484,7 +312,7 @@ private theorem w16g_commutator_sup_zpowers {A B : Subgroup (MulAut W)}
   · rw [Subgroup.commutator_le]
     intro x hx y hy
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      w16g_mem_sup_of_normalizer (w16g_le_normalizer_of_commute hcomm) hx
+      linodd_mem_sup_decomp (le_normalizer_of_elementwise_commute hcomm) hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     have hAt : ⁅a, t⁆ ∈ A := by
       have hh := hA a⁻¹ (A.inv_mem ha)
@@ -530,10 +358,10 @@ private theorem w16g_decomp_aux (h131 : W4Lem13_1) (h : Cfg132 t P) (hmin : MinF
     have h1 := pow_orderOf_eq_one t
     rw [h.ht, pow_two] at h1
     exact h1
-  have hPA : P ≤ stabSub A := le_sup_left.trans (w16g_le_stabSub_of_stableUnder hA)
-  have hPB : P ≤ stabSub B := le_sup_left.trans (w16g_le_stabSub_of_stableUnder hB)
-  have hGA : P ⊔ Subgroup.zpowers t ≤ stabSub A := w16g_le_stabSub_of_stableUnder hA
-  have hGB : P ⊔ Subgroup.zpowers t ≤ stabSub B := w16g_le_stabSub_of_stableUnder hB
+  have hPA : P ≤ stabSub A := le_sup_left.trans (Inputs1719.Thm14_5.le_stabSub_of_stableUnder hA)
+  have hPB : P ≤ stabSub B := le_sup_left.trans (Inputs1719.Thm14_5.le_stabSub_of_stableUnder hB)
+  have hGA : P ⊔ Subgroup.zpowers t ≤ stabSub A := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hA
+  have hGB : P ⊔ Subgroup.zpowers t ≤ stabSub B := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hB
   let P₁ : Subgroup (MulAut W) := P ⊓ centSub A
   let P₂ : Subgroup (MulAut W) := P ⊓ centSub B
   have hP₁le : P₁ ≤ P := inf_le_left
@@ -598,7 +426,7 @@ private theorem w16g_decomp_aux (h131 : W4Lem13_1) (h : Cfg132 t P) (hmin : MinF
       _ = (y * x) (a * b) := by
             rw [MulAut.mul_apply, map_mul, map_mul, hxA a ha, hyB (x b) hxB]
   have hcard_sup : Nat.card ↥(P₁ ⊔ P₂) = Nat.card P₁ * Nat.card P₂ :=
-    w16g_card_sup_of_inf_eq_bot (w16g_le_normalizer_of_commute hcomm) hinf
+    w16g_card_sup_of_inf_eq_bot (le_normalizer_of_elementwise_commute hcomm) hinf
   have hP₂le3 : Nat.card P₂ ≤ 3 := by
     have hle_card : Nat.card ↥(P₁ ⊔ P₂) ≤ Nat.card P :=
       Nat.le_of_dvd Nat.card_pos (Subgroup.card_dvd_of_le (sup_le hP₁le hP₂le))
@@ -686,7 +514,7 @@ private theorem w16g_decomp_aux (h131 : W4Lem13_1) (h : Cfg132 t P) (hmin : MinF
     have hcommAB : ∀ x ∈ ⁅P₁, Subgroup.zpowers t⁆, ∀ y ∈ ⁅P₂, Subgroup.zpowers t⁆,
         x * y = y * x := fun x hx y hy => hcomm x (le_commA hx) y (le_commB hy)
     obtain ⟨u, hu, v, hv, huv⟩ :=
-      w16g_mem_sup_of_normalizer (w16g_le_normalizer_of_commute hcommAB) hzP
+      linodd_mem_sup_decomp (le_normalizer_of_elementwise_commute hcommAB) hzP
     have hvP₁ : v ∈ P₁ := by
       have hvv : v = u⁻¹ * z := by rw [← huv, ← mul_assoc, inv_mul_cancel, one_mul]
       rw [hvv]
@@ -716,20 +544,20 @@ theorem w16h_decomp_split (h131 : W4Lem13_1) (h : Cfg132 t P) (hmin : MinFaith13
     rw [h.ht, pow_two] at h1
     exact h1
   have hPU : ∀ x ∈ P, ∀ u ∈ U, x u ∈ U := fun x hx u hu =>
-    (mem_stabSub.mp ((w16g_le_stabSub_of_stableUnder hU) (Subgroup.mem_sup_left hx)) u).mpr hu
+    (mem_stabSub.mp ((Inputs1719.Thm14_5.le_stabSub_of_stableUnder hU) (Subgroup.mem_sup_left hx)) u).mpr hu
   have hPU' : ∀ x ∈ P, ∀ u ∈ U', x u ∈ U' := fun x hx u hu =>
-    (mem_stabSub.mp ((w16g_le_stabSub_of_stableUnder hU') (Subgroup.mem_sup_left hx)) u).mpr hu
+    (mem_stabSub.mp ((Inputs1719.Thm14_5.le_stabSub_of_stableUnder hU') (Subgroup.mem_sup_left hx)) u).mpr hu
   have htU_false : ¬ ∀ u ∈ U, t u = u := by
     intro htUfix
     have hPfix := w16g_P_fixes_of_t_fixes h.hn h.hc hPU htUfix
     have hqU : ∀ q ∈ Subgroup.zpowers t, ∀ u ∈ U, q u = u := by
       intro q hq u hu
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
-      exact w16g_zpow_apply_eq_self (htUfix u hu) n
+      exact zpow_apply_eq_of_apply_eq (htUfix u hu) n
     have hfaith : ∀ y ∈ P ⊔ Subgroup.zpowers t, (∀ u ∈ U', y u = u) → y = 1 := by
       intro y hy hfix
       obtain ⟨x, hx, q, hq, hyxq⟩ :=
-        w16g_mem_sup_of_normalizer (w16g_zpowers_le_normalizer htt h.hn) hy
+        linodd_mem_sup_decomp (w16g_zpowers_le_normalizer htt h.hn) hy
       subst hyxq
       apply MulEquiv.ext
       intro w
@@ -750,11 +578,11 @@ theorem w16h_decomp_split (h131 : W4Lem13_1) (h : Cfg132 t P) (hmin : MinFaith13
     have hqU' : ∀ q ∈ Subgroup.zpowers t, ∀ u ∈ U', q u = u := by
       intro q hq u hu
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
-      exact w16g_zpow_apply_eq_self (htU'fix u hu) n
+      exact zpow_apply_eq_of_apply_eq (htU'fix u hu) n
     have hfaith : ∀ y ∈ P ⊔ Subgroup.zpowers t, (∀ u ∈ U, y u = u) → y = 1 := by
       intro y hy hfix
       obtain ⟨x, hx, q, hq, hyxq⟩ :=
-        w16g_mem_sup_of_normalizer (w16g_zpowers_le_normalizer htt h.hn) hy
+        linodd_mem_sup_decomp (w16g_zpowers_le_normalizer htt h.hn) hy
       subst hyxq
       apply MulEquiv.ext
       intro w
@@ -777,23 +605,23 @@ theorem w16h_decomp_split (h131 : W4Lem13_1) (h : Cfg132 t P) (hmin : MinFaith13
     intro u hu
     have hle : U ≤ fixV (Subgroup.zpowers t) :=
       commSub_eq_bot_iff.mp ((rk_eq_zero_iff h.hW).mp h0)
-    exact mem_fixV_zpowers_iff.mp (hle hu)
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mp (hle hu)
   have hrkU'ne : rk ↥(commSub U' (Subgroup.zpowers t)) ≠ 0 := by
     intro h0
     apply htU'_false
     intro u hu
     have hle : U' ≤ fixV (Subgroup.zpowers t) :=
       commSub_eq_bot_iff.mp ((rk_eq_zero_iff h.hW).mp h0)
-    exact mem_fixV_zpowers_iff.mp (hle hu)
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mp (hle hu)
   have hU_le : commSub U (Subgroup.zpowers t) ≤ U :=
     commSub_le_of_invariant (fun x hx w hw =>
       (mem_stabSub.mp (Subgroup.zpowers_le.mpr
-        ((w16g_le_stabSub_of_stableUnder hU) (Subgroup.mem_sup_right (Subgroup.mem_zpowers t)))
+        ((Inputs1719.Thm14_5.le_stabSub_of_stableUnder hU) (Subgroup.mem_sup_right (Subgroup.mem_zpowers t)))
         hx) w).mpr hw)
   have hU'_le : commSub U' (Subgroup.zpowers t) ≤ U' :=
     commSub_le_of_invariant (fun x hx w hw =>
       (mem_stabSub.mp (Subgroup.zpowers_le.mpr
-        ((w16g_le_stabSub_of_stableUnder hU') (Subgroup.mem_sup_right (Subgroup.mem_zpowers t)))
+        ((Inputs1719.Thm14_5.le_stabSub_of_stableUnder hU') (Subgroup.mem_sup_right (Subgroup.mem_zpowers t)))
         hx) w).mpr hw)
   have hdecomp : rk ↥(commSub U (Subgroup.zpowers t)) +
       rk ↥(commSub U' (Subgroup.zpowers t)) = rk ↥(commSub ⊤ (Subgroup.zpowers t)) := by
@@ -844,9 +672,9 @@ theorem w16h_decomp_factor (hIH : W4Lem13_2ShapeLe (Nat.card P - 1)) (h131 : W4L
     rw [h.ht, pow_two] at h1
     exact h1
   have hGB : (P ⊔ Subgroup.zpowers t) ≤ stabSub B :=
-    w16g_le_stabSub_of_stableUnder hB
+    Inputs1719.Thm14_5.le_stabSub_of_stableUnder hB
   have hGA : (P ⊔ Subgroup.zpowers t) ≤ stabSub A :=
-    w16g_le_stabSub_of_stableUnder hA
+    Inputs1719.Thm14_5.le_stabSub_of_stableUnder hA
   have htA : t ∈ stabSub A := hGA (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
   have htB : t ∈ stabSub B := hGB (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
   have hP₁A' : P₁ ≤ stabSub A := (hP₁.trans le_sup_left).trans hGA
@@ -995,7 +823,7 @@ theorem w16h_decomp_factor (hIH : W4Lem13_2ShapeLe (Nat.card P - 1)) (h131 : W4L
   have hc' : ⁅autSub P₁ B, Subgroup.zpowers t'⁆ = autSub P₁ B := by
     have hcommG : ⁅P₁.subgroupOf G₁, (Subgroup.zpowers t).subgroupOf G₁⁆ =
         P₁.subgroupOf G₁ := by
-      rw [w16g_subgroupOf_commutator hP₁G₁ (Subgroup.zpowers_le.mpr htG₁), hc₁]
+      rw [CFSG.subgroupOf_commutator_eq hP₁G₁ (Subgroup.zpowers_le.mpr htG₁), hc₁]
     have hmap := Subgroup.map_commutator (P₁.subgroupOf G₁)
       ((Subgroup.zpowers t).subgroupOf G₁) σ
     rw [hcommG, hmapσ, hzp] at hmap
@@ -1086,14 +914,14 @@ theorem w16h_decomp_factor (hIH : W4Lem13_2ShapeLe (Nat.card P - 1)) (h131 : W4L
     · exact absurd hrk3 (by
         have h2 : rk ↥(commSub ⊤ (Subgroup.zpowers t')) ≤ 2 := hle_rk.trans hrkB_le2
         omega)
-  have hP1_ext : IsPOnePlusTwo 3 ↥P₁ := w16g_isPOnePlusTwo_of_mulEquiv e.symm hP'1
+  have hP1_ext : IsPOnePlusTwo 3 ↥P₁ := W16GTwoCB.w16g_isPOnePlusTwo_of_iso e.symm hP'1
   have hne_bot : commSub B (Subgroup.zpowers t) ≠ ⊥ := by
     intro hbot
     apply ht'ne
     have hfix : B ≤ fixV (Subgroup.zpowers t) := commSub_eq_bot_iff.mp hbot
     ext u
     have h1 : ((t' u : ↥B) : W) = t (u : W) := hσ ⟨t, htG₁⟩ u
-    have h2 : t (u : W) = (u : W) := mem_fixV_zpowers_iff.mp (hfix u.2)
+    have h2 : t (u : W) = (u : W) := Quasithin.mem_fixV_zpowers_iff_apply.mp (hfix u.2)
     simpa using Subtype.ext (h1.trans h2)
   have hrkB2 : rk ↥(commSub B (Subgroup.zpowers t)) = 2 := by
     refine le_antisymm hrkB_le2 ?_
@@ -1116,7 +944,7 @@ theorem w16h_decomp_factor (hIH : W4Lem13_2ShapeLe (Nat.card P - 1)) (h131 : W4L
           eq_top_iff.mpr (commSub_eq_bot_iff.mp hbot)
         ext u
         have hu : u ∈ fixV (Subgroup.zpowers t') := by rw [hfix]; exact Subgroup.mem_top u
-        simpa using mem_fixV_zpowers_iff.mp hu
+        simpa using Quasithin.mem_fixV_zpowers_iff_apply.mp hu
       have hle : rk ↥(commSub ⊤ (Subgroup.zpowers t')) ≤ 1 :=
         hle_rk.trans (le_of_eq hrk1)
       omega
@@ -1180,7 +1008,7 @@ private noncomputable def w16g_prodEquivOfCommute {G : Type*} [Group G] {H K : S
     · intro x
       have hxsup : (x : G) ∈ H ⊔ K := x.2
       obtain ⟨h, hh, k, hk, hkx⟩ :=
-        w16g_mem_sup_of_normalizer (w16g_le_normalizer_of_commute hcomm) hxsup
+        linodd_mem_sup_decomp (le_normalizer_of_elementwise_commute hcomm) hxsup
       exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext hkx⟩)
 
 omit [Finite W] in
@@ -1200,7 +1028,7 @@ private theorem w16g_exists_act_eq_right {B : Subgroup W} {P₁ P₂ : Subgroup 
     {q : MulAut W} (hq : q ∈ P₁ ⊔ P₂) :
     ∃ a ∈ P₁, ∀ u ∈ B, q u = a u := by
   obtain ⟨a, ha, b, hb, hqab⟩ :=
-    w16g_mem_sup_of_normalizer (w16g_le_normalizer_of_commute hcomm) hq
+    linodd_mem_sup_decomp (le_normalizer_of_elementwise_commute hcomm) hq
   refine ⟨a, ha, fun u hu => ?_⟩
   rw [← hqab, MulAut.mul_apply, hP₂B b hb u hu]
 
@@ -1244,7 +1072,7 @@ private theorem w16g_restrict_rk_six (hMin : W4Lem13_2MinLe 27) (h131 : W4Lem13_
     rk ↥(commSub B P₁) = 6 := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hGB : (P ⊔ Subgroup.zpowers t) ≤ stabSub B := w16g_le_stabSub_of_stableUnder hB
+  have hGB : (P ⊔ Subgroup.zpowers t) ≤ stabSub B := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hB
   have htB : t ∈ stabSub B := hGB (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
   have hP₁B' : P₁ ≤ stabSub B := (hP₁.trans le_sup_left).trans hGB
   let G₁ : Subgroup (MulAut W) := P₁ ⊔ Subgroup.zpowers t
@@ -1298,7 +1126,7 @@ private theorem w16g_restrict_rk_six (hMin : W4Lem13_2MinLe 27) (h131 : W4Lem13_
       rw [Nat.card_congr e.toEquiv, hbot, Subgroup.card_bot]
     rw [hext.2.1] at h1
     norm_num at h1
-  have hP'ext : IsPOnePlusTwo 3 ↥(autSub P₁ B) := w16g_isPOnePlusTwo_of_mulEquiv e hext
+  have hP'ext : IsPOnePlusTwo 3 ↥(autSub P₁ B) := W16GTwoCB.w16g_isPOnePlusTwo_of_iso e hext
   let t' : MulAut ↥B := σ ⟨t, htG₁⟩
   have ht'sq : t' ^ 2 = 1 := by
     change σ ⟨t, htG₁⟩ ^ 2 = 1
@@ -1323,7 +1151,7 @@ private theorem w16g_restrict_rk_six (hMin : W4Lem13_2MinLe 27) (h131 : W4Lem13_
     rw [h1, MonoidHom.map_zpowers]
   have hc' : ⁅autSub P₁ B, Subgroup.zpowers t'⁆ = autSub P₁ B := by
     have hcommG : ⁅P₁.subgroupOf G₁, (Subgroup.zpowers t).subgroupOf G₁⁆ = P₁.subgroupOf G₁ := by
-      rw [w16g_subgroupOf_commutator hP₁G₁ (Subgroup.zpowers_le.mpr htG₁), hc₁]
+      rw [CFSG.subgroupOf_commutator_eq hP₁G₁ (Subgroup.zpowers_le.mpr htG₁), hc₁]
     have hmap := Subgroup.map_commutator (P₁.subgroupOf G₁)
       ((Subgroup.zpowers t).subgroupOf G₁) σ
     rw [hcommG, hmapσ, hzp] at hmap
@@ -1413,16 +1241,16 @@ theorem w16h_decomp (hIH : W4Lem13_2ShapeLe (Nat.card P - 1))
     rw [hcardP₁] at h1
     norm_num at h1
   have hcardP : Nat.card P = 81 := by
-    have hcard := w16g_card_sup_of_inf_eq_bot (w16g_le_normalizer_of_commute hcomm) hinfP₁P₂
+    have hcard := w16g_card_sup_of_inf_eq_bot (le_normalizer_of_elementwise_commute hcomm) hinfP₁P₂
     rw [hsupP₁P₂, hcardP₁, hcardP₂] at hcard
     norm_num at hcard
     exact hcard
   have hMin' : W4Lem13_2MinLe 27 := hMin (by rw [hcardP]; norm_num)
   have hrkt : rk ↥(commSub ⊤ (Subgroup.zpowers t)) = 3 := by
     have htA : t ∈ stabSub A :=
-      w16g_le_stabSub_of_stableUnder hA (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
+      Inputs1719.Thm14_5.le_stabSub_of_stableUnder hA (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
     have htB : t ∈ stabSub B :=
-      w16g_le_stabSub_of_stableUnder hB (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
+      Inputs1719.Thm14_5.le_stabSub_of_stableUnder hB (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
     have hA_le : commSub A (Subgroup.zpowers t) ≤ A :=
       commSub_le_of_invariant (fun x hx w hw =>
         (mem_stabSub.mp (Subgroup.zpowers_le.mpr htA hx) w).mpr hw)
@@ -1518,7 +1346,7 @@ theorem w16h_decomp (hIH : W4Lem13_2ShapeLe (Nat.card P - 1))
       · intro q hq
         have hq' : q ∈ P₁ ⊔ P₂ := by rw [hsupP₁P₂]; exact hQle hq
         obtain ⟨a, ha, b, hb, hqab⟩ :=
-          w16g_mem_sup_of_normalizer (w16g_le_normalizer_of_commute hcomm) hq'
+          linodd_mem_sup_decomp (le_normalizer_of_elementwise_commute hcomm) hq'
         have hbQ : b ∈ Q := hle hb
         have haQ : a ∈ Q := by
           have h1 : a = q * b⁻¹ := by rw [← hqab]; group
@@ -1564,7 +1392,7 @@ theorem w16h_decomp (hIH : W4Lem13_2ShapeLe (Nat.card P - 1))
     intro q hq
     have hq' : q ∈ P₁ ⊔ P₂ := by rw [hsupP₁P₂]; exact hQle hq
     obtain ⟨a, ha, b, hb, hqab⟩ :=
-      w16g_mem_sup_of_normalizer (w16g_le_normalizer_of_commute hcomm) hq'
+      linodd_mem_sup_decomp (le_normalizer_of_elementwise_commute hcomm) hq'
     rw [← hqab]
     calc (a * b) * y = a * (b * y) := by rw [mul_assoc]
       _ = a * (y * b) := by rw [hP₂abel b hb y hy]
@@ -1582,7 +1410,7 @@ theorem w16h_decomp (hIH : W4Lem13_2ShapeLe (Nat.card P - 1))
   have hP₂fixB : ∀ x ∈ P₂, ∀ u ∈ B, x u = u :=
     fun x hx u hu => (hP₂B x (hP₂ hx)).mp hx u hu
   have hP₁stabB : ∀ x ∈ P₁, ∀ u ∈ B, x u ∈ B := fun x hx u hu =>
-    (mem_stabSub.mp (w16g_le_stabSub_of_stableUnder hB (Subgroup.mem_sup_left (hP₁ hx))) u).mpr hu
+    (mem_stabSub.mp (Inputs1719.Thm14_5.le_stabSub_of_stableUnder hB (Subgroup.mem_sup_left (hP₁ hx))) u).mpr hu
   have hcommBQ_le : commSub B Q ≤ commSub B P₁ := by
     apply w16g_commSub_le_of_act_le
     intro q hq
@@ -1591,14 +1419,14 @@ theorem w16h_decomp (hIH : W4Lem13_2ShapeLe (Nat.card P - 1))
     apply w16g_commSub_le_of_act_le
     intro x hx
     have hx' : x ∈ Q ⊔ P₂ := by rw [hQsup]; exact hP₁ hx
-    obtain ⟨q, hq, b, hb, hxqb⟩ := w16g_mem_sup_of_normalizer hnormQ hx'
+    obtain ⟨q, hq, b, hb, hxqb⟩ := linodd_mem_sup_decomp hnormQ hx'
     exact ⟨q, hq, fun u hu => by rw [← hxqb, MulAut.mul_apply, hP₂fixB b hb u hu]⟩
   have hBQ_eq : commSub B Q = commSub B P₁ := le_antisymm hcommBQ_le hcommBP₁_le
   have hAQ : commSub A Q ≤ A := commSub_le_of_invariant (fun x hx w hw =>
-    (mem_stabSub.mp (w16g_le_stabSub_of_stableUnder hA
+    (mem_stabSub.mp (Inputs1719.Thm14_5.le_stabSub_of_stableUnder hA
       (Subgroup.mem_sup_left (hQle hx))) w).mpr hw)
   have hBQ : commSub B Q ≤ B := commSub_le_of_invariant (fun x hx w hw =>
-    (mem_stabSub.mp (w16g_le_stabSub_of_stableUnder hB
+    (mem_stabSub.mp (Inputs1719.Thm14_5.le_stabSub_of_stableUnder hB
       (Subgroup.mem_sup_left (hQle hx))) w).mpr hw)
   have hQ_decomp : commSub ⊤ Q = commSub A Q ⊔ commSub B Q := by
     rw [← hsAB, w16g_commSub_sup_left]

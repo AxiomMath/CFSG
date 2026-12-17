@@ -19,7 +19,7 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CertificateChecks.KernelU43B CertificateChecks.KernelCU43Aut
 
 theorem rep_RH : Rep 820 (unpack 820 10 (RH 0)) rhoPerm := fun i => by
-  rw [CFSG.KS.Raw.Orb.unpack_get i.2, rhoPerm_apply]
+  rw [SporSch.unpack_getT i.2, rhoPerm_apply]
   exact Nat.eq_of_beq_eq_true (allN_spec kRhoPt i i.2)
 
 theorem kRho_facts : Nat.beq (pc (RH 0) (RH 0)) (pidn 820 10) = true ∧
@@ -45,7 +45,7 @@ theorem rhoCosetC : rhoCosetCheck = true := by
   unfold rhoCosetCheck
   rw [Bool.and_eq_true]
   exact ⟨(eqA_iff (rep_compA rep_rhoArr rep_rhoArr) rep_idA).2 rho_sq_K,
-    (inP_iff (rep_compA rep_rhoArr (CFSG.KC.Misc.RuInv.P.rep_invCand (rep_tA 5)))).2 rho_coset_K⟩
+    (inP_iff (rep_compA rep_rhoArr (CFSG.KS.Raw.rep_invCand (rep_tA 5)))).2 rho_coset_K⟩
 
 theorem facts27826 : d8Check = true ∧ rhoCosetCheck = true := ⟨d8C, rhoCosetC⟩
 

@@ -9,6 +9,7 @@ public import CFSG.Certificates.Kernel.Spor.PWord
 import Mathlib.Tactic.IntervalCases
 import CFSG.Sporadic.Schreier.ONPermArr
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -20,17 +21,6 @@ open CFSG.Sporadic.HNOddCore CFSG.Sporadic.HNOddCore.Native CFSG.Sporadic.HNOddC
 open CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim
 open CFSG.Sporadic.HNSchreier.Native CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.KC.BfsPin CFSG.KS.PEnum CFSG.KS.BfsL CFSG.KS.SubOrb CertificateChecks.KernelSpor.HND
-
-theorem unpack_get' {n w P x : Nat} (hx : x < n) : (unpack n w P)[x]! = pg w (mask w) P x := by
-  unfold unpack
-  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-
-theorem range_of_canonG {n w G : Nat} (h : canonK n w (mask w) (n * w) G = true) :
-    ∀ x < n, pg w (mask w) G x < n := by
-  unfold canonK at h
-  obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 h
-  intro x hx
-  exact Eq.mp Nat.blt_eq (allN_spec ((bAnd_iff _ _).1 h2).2 x hx)
 
 theorem shift_of_canonG {n w G : Nat} (h : canonK n w (mask w) (n * w) G = true) :
     Nat.shiftRight G (n * w) = 0 := by
@@ -92,7 +82,7 @@ theorem om0L_size : om0L.size = 1100 := by rw [om0L_eq, Array.size_ofFn]
 
 theorem om0L_get {i : Nat} (hi : i < 1100) : om0L[i]! = r32 HO6_1.PTS i := by
   rw [om0L_eq]
-  exact CFSG.KS.PW.ofFn_get' hi
+  exact CFSG.ofFnGet hi
 
 theorem pos_get {j : Nat} (hj : j < 1100) : (posArr 8800 om0L)[r32 HO6_1.PTS j]! = j := by
   have hR : ∀ i < om0L.size, om0L[i]! < 8800 := fun i hi => by
@@ -214,7 +204,7 @@ theorem sift_eq {G : Nat} (hG : canonK 1100 11 (mask 11) (1100 * 11) G = true) :
   siftK_eq bnd dPC HSD.hl rfl (shift_of_canon hG) (range_of_canonK hG)
 
 theorem o2_gens : O2.size = 2 ∧ ∀ s < 2, ∀ x < 1100, (O2[s]!)[x]! = pg 11 (mask 11) (HSD.S s) x :=
-  ⟨rfl, fun s hs x hx => by rw [o2_get.2 s hs, unpack_get' hx]⟩
+  ⟨rfl, fun s hs x hx => by rw [o2_get.2 s hs, SporSch.unpack_getT hx]⟩
 
 theorem imgs_of {k : Nat} {F : Nat → Nat}
     (h : ∀ s < k, canonK 1100 11 (mask 11) (1100 * 11) (F s) = true) :
@@ -254,7 +244,7 @@ theorem strong_list : CFSG.Sporadic.HNOddCore.strongArrs 1100 O2 SixData.dWords 
 
 theorem unpack_zero_beq (P : Nat) :
     ((unpack 1100 11 P)[0]! == 0) = Nat.beq (pg 11 (mask 11) P 0) 0 := by
-  rw [unpack_get' (by norm_num : 0 < 1100), Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
+  rw [SporSch.unpack_getT (by norm_num : 0 < 1100), Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
 
 theorem stab_eq : dStab (unpack 1100 11 (HSD.S 0)) (unpack 1100 11 (HSD.S 1)) = Hc := by
   unfold dStab
@@ -274,7 +264,7 @@ theorem hc_get {i : Nat} (hi : i < 7) : Hc[i]! = unpack 1100 11 (HSD.S (i + 2)) 
 
 theorem hc_gens : Hc.size = 7 ∧ ∀ s < 7, ∀ x < 1100,
     (Hc[s]!)[x]! = pg 11 (mask 11) (HSD.S (s + 2)) x :=
-  ⟨hc_size, fun s hs x hx => by rw [hc_get hs, unpack_get' hx]⟩
+  ⟨hc_size, fun s hs x hx => by rw [hc_get hs, SporSch.unpack_getT hx]⟩
 
 theorem hk : allN 7 (fun i => bAnd(Nat.beq (pg 11 (mask 11) (HSD.S (i + 2)) 0) 0,
     siftK 1100 11 (mask 11) (1100 * 11) (pidn 1100 11) HSD.LR HSD.TRI HSD.BP 4 0
@@ -290,7 +280,7 @@ theorem c15 : (allBelowN Hc.size fun i => (Hc[i]!)[0]! == 0 &&
   have hp := allN_spec dP (i + 2) (by omega)
   rw [hc_get hi, Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [unpack_get' (by norm_num : 0 < 1100)]
+  · rw [SporSch.unpack_getT (by norm_num : 0 < 1100)]
     exact beq_iff_eq.2 (Nat.eq_of_beq_eq_true h1)
   · rw [HN2089.pisInv_eq, HN2089.pinvCand_eq, invCand_unpack hp]
     exact (invEqK_sound hp).2
@@ -375,10 +365,7 @@ theorem lsc_get {i : Nat} (hi : i < 5) :
   unfold Lsc
   rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
-theorem labc_get {p : Nat} (hp : p < 1100) : labc[p]! = r32 HSLB p := CFSG.KS.PW.ofFn_get' hp
-
-theorem ofFn_get2 {n x : Nat} {f : Nat → Nat} (hx : x < n) :
-    (Array.ofFn (n := n) fun i => f i.val)[x]! = f x := CFSG.KS.PW.ofFn_get' hx
+theorem labc_get {p : Nat} (hp : p < 1100) : labc[p]! = r32 HSLB p := CFSG.ofFnGet hp
 
 theorem c21 : (allBelowN 5 fun i => allBelowN (Lsc[i]!).size fun k =>
     labc[(Lsc[i]!)[k]!]! == i) = true := by
@@ -387,7 +374,7 @@ theorem c21 : (allBelowN 5 fun i => allBelowN (Lsc[i]!).size fun k =>
   rw [allBelowN_iff, lsc_get hi, Array.size_ofFn]
   intro k hk
   obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 (allN_spec (allN_spec partB i hi) k hk)
-  rw [ofFn_get2 hk, labc_get (Eq.mp Nat.blt_eq h5)]
+  rw [CFSG.ofFnGet hk, labc_get (Eq.mp Nat.blt_eq h5)]
   exact beq_iff_eq.2 (Nat.eq_of_beq_eq_true h6)
 
 theorem c22 : (allBelowN 1100 fun p => decide (labc[p]! < 5) && (Lsc[labc[p]!]!).contains p) =
@@ -487,7 +474,7 @@ theorem facts2092 : sixChecks = true := by
   · unfold Lsc
     simp only [Array.map_ofFn, Function.comp_def, Array.size_ofFn]
     decide +kernel
-  · rw [lsc_get (by norm_num), ofFn_get2 (by decide)]
+  · rw [lsc_get (by norm_num), CFSG.ofFnGet (by decide)]
     decide +kernel
   · rw [allBelowN_iff]
     intro i hi

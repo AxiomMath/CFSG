@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ConjSetCard
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22d
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

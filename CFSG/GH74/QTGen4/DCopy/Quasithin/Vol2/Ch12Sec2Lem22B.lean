@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem22A
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 namespace CFSG.Quasithin.H13
@@ -44,7 +47,7 @@ theorem eq_of_le_normalizer_F4 (h331 : Stmt3_3_1_F4) (hyp : Hyp1223 G T L V)
   have hnt' : n * t = x := hnt
   obtain ⟨k, hk⟩ := hPp ⟨x, hx⟩
   have hk' : x ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨n', hn', hpow⟩ := A4.exists_pow_mul_eq hn (hTS ht) (p ^ k)
+  obtain ⟨n', hn', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hn (hTS ht) (p ^ k)
   have htN : t ^ p ^ k ∈ N₂ := by
     have e : t ^ p ^ k = n'⁻¹ := by
       rw [hnt', hk'] at hpow
@@ -141,7 +144,7 @@ theorem exists_inv_conj_F4 (h331 : Stmt3_3_1_F4) (hyp : Hyp1223 G T L V)
   have hTS : T ≤ Subgroup.normalizer ((S ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
     intro t ht
     have htH := hTH ht
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hSQ : S ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := (inf_le_left.trans hPH).trans hHO
     have hset := Subgroup.coe_mul_of_left_le_normalizer_right S (pCoreOf 2 H) hSQ
     rw [← SetLike.mem_coe, hset] at hy
@@ -194,7 +197,7 @@ theorem exists_inv_conj_F4 (h331 : Stmt3_3_1_F4) (hyp : Hyp1223 G T L V)
       rw [e]
       exact Subgroup.mul_mem _ (hconjO x (hPH hx) _ (Subgroup.inv_mem _ hq)) hq
     set Y := pCoreOf 2 H ⊔ V with hY
-    have hYT : Y ≤ T := sup_le (pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow) hVT
+    have hYT : Y ≤ T := sup_le (F53Push.pCoreOf_le_of_sylow hmin.isSylow) hVT
     have hYp : IsPGroup 2 ↥Y := hmin.isSylow.2.1.to_le hYT
     have hYH : Y ≤ H := hYT.trans hTH
     have hPY : P ≤ Subgroup.normalizer (Y : Set G) := by
@@ -222,9 +225,9 @@ theorem exists_inv_conj_F4 (h331 : Stmt3_3_1_F4) (hyp : Hyp1223 G T L V)
             rw [e]
             exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mul_mem _
               (hconjO x hxH _ hwv) (hxv x hx))) (Subgroup.mem_sup_right hvV)
-      exact Sec121Swap.mem_normalizer_of_conj_mem fun y hy => hmapY ⟨y, hy, rfl⟩
+      exact mem_normalizer_of_forall_conj_mem fun y hy => hmapY ⟨y, hy, rfl⟩
     have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
-      Lem21Post.mem_normalizer_sup (hHO (hTH ht)) (hTV ht)
+      mem_normalizer_sup_of_mem (hHO (hTH ht)) (hTV ht)
     have hHY : H ≤ Subgroup.normalizer (Y : Set G) := by
       rw [hHPT]
       exact sup_le hPY hTY

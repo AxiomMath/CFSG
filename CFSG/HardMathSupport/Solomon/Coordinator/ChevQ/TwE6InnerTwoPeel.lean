@@ -11,26 +11,8 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem peel_rootChar_neg {L : Type} [Field L] (b : Fin TwistTag.E6.tag.rank → Lˣ)
-    (γ : Fin TwistTag.E6.tag.rank → ℤ) : rootChar b (-γ) = (rootChar b γ)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
-
 section Centralizer
 
-
-private theorem peel_rootSpan_le_centralizer {L : Type} [Field L]
-    (b : Fin TwistTag.E6.tag.rank → Lˣ) {S : Set (Fin TwistTag.E6.tag.rank → ℤ)}
-    (hS : ∀ γ ∈ S, IsRoot TwistTag.E6.tag γ ∧ rootChar b γ = 1) :
-    rootSpan TwistTag.E6.tag L S ≤
-      Subgroup.centralizer ({rootDiagUnit TwistTag.E6.tag b} : Set (ModGL TwistTag.E6.tag L)) := by
-  refine iSup₂_le fun γ hγ => ?_
-  rw [rootSubgroup]
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨c, rfl⟩
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-  have h := rootDiagUnit_conj_pinnedX (K := L) b (hS γ hγ).1 c
-  rw [(hS γ hγ).2, Units.val_one, one_mul] at h
-  exact (mul_inv_eq_iff_eq_mul.1 h).symm
 
 end Centralizer
 

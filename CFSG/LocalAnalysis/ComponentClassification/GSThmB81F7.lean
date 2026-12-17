@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81F6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -32,26 +36,26 @@ theorem le_F_of_four_group (hSy : CFL2Sylow) (hCF1 : CFSec8Simple)
   have hσ2 := d.sigma_mul_self
   have hcT : ∀ x ∈ zpowers d.sigma, ∀ y ∈ T', x * y = y * x := by
     intro x hx y hy
-    rcases eq_one_or_of_mem_zpowers_of_mul_self hσ2 hx with h1 | h1
+    rcases mem_zpowers_involution hσ2 hx with h1 | h1
     · rw [h1, one_mul, mul_one]
     · rw [h1]; exact hσT y hy
   have hd : zpowers d.sigma ⊓ T' = ⊥ := by
     rw [eq_bot_iff]
     intro w hw
     obtain ⟨hw1, hw2⟩ := mem_inf.mp hw
-    rcases eq_one_or_of_mem_zpowers_of_mul_self hσ2 hw1 with h1 | h1
+    rcases mem_zpowers_involution hσ2 hw1 with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hT'P hw2) (d.sigma_not_mem_P hCF1 hCF2 F)
   have hσ1 : d.sigma ≠ 1 := fun h1 => d.sigma_not_mem_P hCF1 hCF2 F (h1 ▸ one_mem _)
   have hcσ : Nat.card (zpowers d.sigma) = 2 := by
     rw [Nat.card_zpowers]; exact orderOf_eq_prime (by rw [pow_two]; exact hσ2) hσ1
   have hR : zpowers d.sigma ⊔ T' ≤ d.R0 :=
-    sup_le (zpowers_le.mpr (mem_sup_right (mem_zpowers _))) (hT'P.trans le_sup_left)
+    sup_le (zpowers_le.mpr (Subgroup.mem_sup_right (mem_zpowers _))) (hT'P.trans le_sup_left)
   have hc8 : Nat.card ↥(zpowers d.sigma ⊔ T') = 8 := by
-    rw [Seven.card_sup_of_commute hcT hd, hcσ, hT'4]
+    rw [card_sup_eq_mul hcT hd, hcσ, hT'4]
   have hsq8 : ∀ w ∈ zpowers d.sigma ⊔ T', w * w = 1 := by
     refine Seven.sup_sq_eq_one (fun w hw => ?_) hT'2 hcT
-    rcases eq_one_or_of_mem_zpowers_of_mul_self hσ2 hw with h1 | h1
+    rcases mem_zpowers_involution hσ2 hw with h1 | h1
     · rw [h1, one_mul]
     · rw [h1]; exact hσ2
   have hcV : ∀ x ∈ V, ∀ y ∈ zpowers d.sigma ⊔ T', x * y = y * x :=
@@ -61,7 +65,7 @@ theorem le_F_of_four_group (hSy : CFL2Sylow) (hCF1 : CFSec8Simple)
   have hE : V ⊔ (zpowers d.sigma ⊔ T') ≤ h.F32 := by
     refine Eight.le_JeN (sup_le (hVD.trans h.toHyp52.D_le_S) (hR.trans d.R0_le_S))
       (Seven.sup_sq_eq_one hsq hsq8 hcV) ?_
-    rw [Seven.card_sup_of_commute hcV hdV, h4, hc8]
+    rw [card_sup_eq_mul hcV hdV, h4, hc8]
   exact le_sup_right.trans (le_sup_right.trans hE)
 
 theorem zpow_two_ne (h8 : 8 ∣ orderOf d.p) :
@@ -124,11 +128,11 @@ theorem p_mem_F_of_four (hSy : CFL2Sylow) (hB1 : ConjFixStatement)
       hapb hpba
     have hT' := d.le_F_of_four_group hSy hCF1 hCF2 F
       (sup_le (zpowers_le.mpr h.toHyp52.a_mem_P) (zpowers_le.mpr hpbP)) hsq hc4
-      (fun w hw => hσ w (mem_sup_left ((sup_le (zpowers_le.mpr h.toHyp52.a_mem_P)
+      (fun w hw => hσ w (Subgroup.mem_sup_left ((sup_le (zpowers_le.mpr h.toHyp52.a_mem_P)
         (zpowers_le.mpr hpbP)) hw)))
     have hTF := (le_sup_right.trans (d.sigma_sup_T_le_F hSy hCF1 hCF2 F) : h.T ≤ h.F32)
-    have hbF : d.b ∈ h.F32 := hTF (d.T_eq ▸ mem_sup_right (mem_zpowers _))
-    have := mul_mem (hT' (mem_sup_right (mem_zpowers _))) (inv_mem hbF)
+    have hbF : d.b ∈ h.F32 := hTF (d.T_eq ▸ Subgroup.mem_sup_right (mem_zpowers _))
+    have := mul_mem (hT' (Subgroup.mem_sup_right (mem_zpowers _))) (inv_mem hbF)
     rwa [mul_inv_cancel_right] at this
   · exfalso
     have := d.eight_dvd_of_sigma_ne hB1 hB6 hCF23 hCF24 hCFc hCF1 hCF2 F hσp

@@ -10,8 +10,8 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Timmesfeld.Coordinator
   CFSG.HardMathSupport.Timmesfeld.ComponentBalance CFSG.LocalAnalysis.GLTheoremA
   CFSG.Yardstones.Md0ec50421ce4
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv isLTwoTwentySeven_of_mulEquiv
-  isHatSix_of_mulEquiv pQuotEquiv pSimpleEquiv fixSubgroup_congr)
+open CFSG.HardMathSupport.Dickson.I271 (isLTwoTwentySeven_of_mulEquiv isHatSix_of_mulEquiv
+  pQuotEquiv pSimpleEquiv)
 
 structure FixedData3 {S : Type} [Group S] (C : Subgroup S) : Prop where
   unique : ∀ I J : Subgroup S, GLAPComponent 3 C I → GLAPComponent 3 C J → I = J
@@ -40,7 +40,7 @@ theorem FixedData3.map_injective [Finite S] (f : S →* T) (hf : Function.Inject
   chev I' hI' := by
     obtain ⟨I, hI, rfl⟩ := exists_glaPComponent_map_eq Nat.prime_three f
       (FixedData3.coprime_inf_ker f hf C) hI'
-    exact isChevSimple_of_mulEquiv (pSimpleEquiv 3 (I.equivMapOfInjective f hf)) (h.chev I hI)
+    exact I141F.isChevSimple_congr' (pSimpleEquiv 3 (I.equivMapOfInjective f hf)) (h.chev I hI)
   core := by
     rw [← map_glaPPrimeCoreOf_of_injective 3 f hf C, h.core, Subgroup.map_bot]
   noHatSix I' hI' hH := by
@@ -61,7 +61,7 @@ theorem FixedData3.of_map_injective [Finite S] (f : S →* T) (hf : Function.Inj
       (glaPComponent_map Nat.prime_three f (FixedData3.coprime_inf_ker f hf C) hI)
       (glaPComponent_map Nat.prime_three f (FixedData3.coprime_inf_ker f hf C) hJ))
   chev I hI :=
-    isChevSimple_of_mulEquiv (pSimpleEquiv 3 (I.equivMapOfInjective f hf)).symm
+    I141F.isChevSimple_congr' (pSimpleEquiv 3 (I.equivMapOfInjective f hf)).symm
       (h.chev _ (glaPComponent_map Nat.prime_three f (FixedData3.coprime_inf_ker f hf C) hI))
   core := by
     have h1 := h.core
@@ -76,7 +76,7 @@ theorem FixedData3.of_map_injective [Finite S] (f : S →* T) (hf : Function.Inj
 
 theorem FixedData3.of_congr [Finite S] (e : S ≃* T) {β : MulAut S}
     (h : FixedData3 (fixSubgroup (MulAut.congr e β))) : FixedData3 (fixSubgroup β) := by
-  rw [fixSubgroup_congr e β] at h
+  rw [LocalAnalysis.GLTheoremA.kdc_fixSubgroup_congr e β] at h
   exact FixedData3.of_map_injective e.toMonoidHom e.injective h
 
 theorem FixedData3.of_conj_aut [Finite S] (ε : MulAut S) {β : MulAut S}
@@ -125,7 +125,7 @@ theorem FixedData3.ofSimpleNormal (h : SimpleNormalData 3 β M) (hL27 : ¬ IsLTw
   unique I J hI hJ := (h.eq_of_glaPComponent hI).trans (h.eq_of_glaPComponent hJ).symm
   chev I hI := by
     rw [h.eq_of_glaPComponent hI]
-    exact isChevSimple_of_mulEquiv (h.pSimpleEquivSelf Nat.prime_three).symm h.chev
+    exact I141F.isChevSimple_congr' (h.pSimpleEquivSelf Nat.prime_three).symm h.chev
   core := h.core_eq_bot Nat.prime_three
   noHatSix I hI hH := by
     rw [h.eq_of_glaPComponent hI] at hH

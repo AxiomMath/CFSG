@@ -68,7 +68,7 @@ theorem exists_mulAut_lift_PSU
   classical
   have hn3 : 3 ≤ n := by omega
   have hq : ¬(n = 3 ∧ 2 ^ f = 2) := fun h => by omega
-  let h : UnitaryFieldData 2 f F := unitaryFieldData_two hF hf
+  let h : UnitaryFieldData 2 f F := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hF hf
   let C₀ : GL (Fin n) F :=
     ⟨antidiag n, antidiag n, antidiag_mul_self n, antidiag_mul_self n⟩
   have hC : IsPrimeFormGram C₀ := isPrimeFormGram_of_eq_antidiag rfl

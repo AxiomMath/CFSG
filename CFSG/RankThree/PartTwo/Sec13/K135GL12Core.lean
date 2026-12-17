@@ -266,7 +266,7 @@ theorem gl12_exists_surj_from_gl {S X : Type} [Group S] [Group X] [Finite X] {n 
   · have : IsPGroup p (T.map ρ) := hT.map ρ
     have hr : ρT.range = T.map ρ := by
       ext g
-      simp [ρT, MonoidHom.mem_range, Subgroup.mem_map]
+      simp [ρT, Subgroup.mem_map]
     rw [hr]
     exact this
   · ext s

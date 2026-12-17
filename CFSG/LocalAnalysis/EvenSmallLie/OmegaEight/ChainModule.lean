@@ -50,12 +50,12 @@ theorem endF2 (ε : Eps) : EndF2 ε := by
   have hR : toMat (6 * (6 * 6)) (1 * (6 * 6)) (linBits (1 * (6 * 6)) (6 * (6 * 6)) (cobFb6 ε)) *ᵥ
       vecOfN 6 1 (fun _ => X) = 0 := by
     rw [toMat_linBits_mulVec (cobFb6 ε) (cobF6 ε) (fun j => by rw [toVec_cobFb6, toVec_two_pow])]
-    simp only [cobF6, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_apply,
+    simp only [cobF6, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_apply,
       blocksOfN_vecOfN, LinearMap.proj_apply, hlin, blocksEquivN_symm_apply]
     ext i
     simp [vecOfN]
   obtain ⟨e, he⟩ := endCheck_spec ε _ hR
-  rw [toMat_transpose_mulVec6] at he
+  rw [UnitarySix.YamadaPar.toMat_transpose_mulVec] at he
   have hX : X = e 0 • 1 := by
     have h1 := congrArg (fun y => blocksOfN 6 1 y 0) he
     simp only [blocksOfN_vecOfN, Fin.sum_univ_one] at h1
@@ -157,7 +157,7 @@ theorem modBlockM_smul (ε : Eps) (a : ZMod 2) (C : ℕ → Mat6) (k : ℕ) :
 theorem toVec_modFb (ε : Eps) (v : ℕ) :
     toVec (36 * (6 * 6)) (modFb ε v) = modF ε (toVec (7 * (6 * 6)) v) := by
   rw [modFb, toVec_packN]
-  simp only [modF, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_symm_apply,
+  simp only [modF, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_symm_apply,
     blocksEquivN_apply, modLin, LinearMap.coe_mk, AddHom.coe_mk]
   congr 1
   ext1 k
@@ -253,12 +253,12 @@ theorem homEndModZero (ε : Eps) : HomEndModZero ε := by
   have hR : toMat (36 * (6 * 6)) (7 * (6 * 6)) (linBits (7 * (6 * 6)) (36 * (6 * 6)) (modFb ε)) *ᵥ
       vecOfN 6 7 C = 0 := by
     rw [toMat_linBits_mulVec (modFb ε) (modF ε) (fun j => by rw [toVec_modFb, toVec_two_pow])]
-    simp only [modF, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_apply,
+    simp only [modF, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_apply,
       blocksOfN_vecOfN, hlin, blocksEquivN_symm_apply]
     ext i
     simp [vecOfN]
   obtain ⟨e, he⟩ := modCheck_spec ε _ hR
-  rw [toMat_transpose_mulVec6] at he
+  rw [UnitarySix.YamadaPar.toMat_transpose_mulVec] at he
   have hFj : ∀ j : Fin 6, Fm (Pi.single j 1) = e j • 1 := by
     intro j
     have h3 : ∀ m : Fin 6, blocksOfN 6 7 (toVec (7 * 36) ((Array.ofFn (n := 6) fun m =>

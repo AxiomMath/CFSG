@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndNA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -18,7 +20,7 @@ theorem ThLocalIn.mem_S_of_acts_like (W : ThLocalIn L S A B z) {Z : Subgroup G}
     (hl : l ∈ L) {y : G} (hyZ : y ∈ Z) (hly : ∀ a ∈ A, l * a * l⁻¹ = y * a * y⁻¹) : l ∈ S := by
   have hB2 : IsPGroup 2 B := IsPGroup.of_card (n := 9) W.B_card
   have hZC : Z ≤ normalizer (centralizer (A : Set G) : Set G) := by
-    refine le_normalizer_of_conj_mem fun w hw c hc => ?_
+    refine le_normalizer_of_conj fun w hw c hc => ?_
     refine mem_centralizer_iff.2 fun a ha => ?_
     have ha' : w⁻¹ * a * w ∈ A := by
       have := hZA w⁻¹ (Z.inv_mem hw) a ha
@@ -116,11 +118,11 @@ theorem ThCyc.exists_centralizing_mem_normalizer_Tprime
   obtain ⟨l, hlL, hl⟩ := W.surj (fun a => y * a * y⁻¹) hyA' (fun a _ b _ => by group)
     (fun a _ b _ hab => by simpa using hab)
   have hSNA : S ≤ normalizer (A : Set G) :=
-    le_normalizer_of_conj_mem fun n hn x hx => W.conj_mem_A (mem_iff_conj_of_mem hn) hx
+    le_normalizer_of_conj fun n hn x hx => W.conj_mem_A (lf_conj_mem_iff hn) hx
   have hlS : l ∈ S := W.mem_S_of_acts_like (Z := P ⊓ normalizer (A : Set G))
     (hP.to_le inf_le_left) (fun s hs => ⟨hSP hs, hSNA hs⟩)
     (fun w hw a ha => (mem_normalizer_iff.1 hw.2 a).1 ha) hlL ⟨hyP, hyA⟩ (fun a ha => hl a ha)
-  have hlT : l ∈ S ⊔ Bp A t := mem_sup_left hlS
+  have hlT : l ∈ S ⊔ Bp A t := Subgroup.mem_sup_left hlS
   refine ⟨l⁻¹ * y, P.mul_mem (P.inv_mem (hSP hlS)) hyP, fun a ha => ?_,
     mul_mem (inv_mem (Subgroup.le_normalizer hlT)) hyN, fun hc => hyT ?_⟩
   · calc (l⁻¹ * y) * a * (l⁻¹ * y)⁻¹ = l⁻¹ * (y * a * y⁻¹) * l := by group

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.CommutingCyclicFixedCongruence
 public import CFSG.Permutation.FiveTransitive.HighDegreeManningSupport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 
@@ -49,7 +50,7 @@ theorem fixed_card_seven_or_ten
   have hne : q.val ≠ 1 := fun he => hqne (Subtype.ext he)
   have hM := HighDegreeManningSupport.degree_le_two_mul_support P (by omega) h5 hnotAlt q.property hne
   rw [hcard] at hM
-  have hfix : Nat.card (Function.fixedPoints q.val) = 52 - q.val.support.card := by
+  have hfix : Nat.card (Function.fixedPoints q.val) = 52 - q.val.supportFinset.card := by
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,q.val.sum_cycleType,hcard]
   omega
 

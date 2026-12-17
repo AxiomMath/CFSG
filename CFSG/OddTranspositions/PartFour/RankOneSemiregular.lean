@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.PartFour.RootLift
 public import CFSG.OddTranspositions.PartFour.LineStabilizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,18 +13,6 @@ open CFSG.Timmesfeld.Connectivity
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
-
-omit [Finite G] in
-private theorem rankOneSemiregular_pCore_normal (hC : HypothesisC D)
-    (S₀ : Set (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha))) :
-    ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀)).Normal :=
-  (CFSG.pCore_normal (G := Halpha D hC.alpha) (p := 2)).subgroupOf (rootLiftSubgroup hC S₀)
-
-omit [Finite G] in
-private theorem rankOneSemiregular_pCore_isPGroup (hC : HypothesisC D)
-    (S₀ : Set (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha))) :
-    IsPGroup 2 ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀)) :=
-  (CFSG.pCore_isPGroup (G := Halpha D hC.alpha) (p := 2)).comap_subtype
 
 private def rankOneSemiregular_F (hC : HypothesisC D)
     (S₀ : Set (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)))
@@ -44,7 +33,7 @@ private theorem rankOneSemiregular_N_le_Malpha (hC : HypothesisC D)
   obtain ⟨xH, hxH, rfl⟩ := Subgroup.mem_map.mp hx
   obtain ⟨xK, hxK, rfl⟩ := Subgroup.mem_map.mp hxH
   have : ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀)).Normal :=
-    rankOneSemiregular_pCore_normal hC S₀
+    rootLift_pCore_normal hC S₀
   have hxQ : xK ∈ (CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀) :=
     Subgroup.commutator_le_left (H₁ := (CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf
       (rootLiftSubgroup hC S₀)) (H₂ := Subgroup.zpowers wK) hxK
@@ -60,8 +49,8 @@ private theorem rankOneSemiregular_F_commute (hC : HypothesisC D)
     {x y : ↥(rootLiftSubgroup hC S₀)} (hx : x ∈ rankOneSemiregular_F hC S₀ wK)
     (hy : y ∈ rankOneSemiregular_F hC S₀ wK) : Commute x y := by
   have : ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀)).Normal :=
-    rankOneSemiregular_pCore_normal hC S₀
-  have hQKp := rankOneSemiregular_pCore_isPGroup hC S₀
+    rootLift_pCore_normal hC S₀
+  have hQKp := rootLift_pCore_isPGroup hC S₀
   rw [rankOneSemiregular_F, Subgroup.commutator_def] at hx hy
   refine Asc72.commute_of_mem_closure ?_ hx hy
   rintro _ ⟨q, hq, t, ht, rfl⟩ _ ⟨q', hq', t', ht', rfl⟩
@@ -79,16 +68,16 @@ private theorem rankOneSemiregular_gen_sq_eq_one (hC : HypothesisC D)
     {t : ↥(rootLiftSubgroup hC S₀)} (ht : t ∈ Subgroup.zpowers wK) :
     ⁅q, t⁆ * ⁅q, t⁆ = 1 := by
   have : ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀)).Normal :=
-    rankOneSemiregular_pCore_normal hC S₀
+    rootLift_pCore_normal hC S₀
   have hw2 : wK * wK = 1 := hS.oddT.mul_self_eq_one hwK
-  rcases (mem_zpowers_of_mul_self hw2).mp ht with h1 | h2
+  rcases (mem_zpowers_sq hw2).mp ht with h1 | h2
   · rw [h1, commutatorElement_one_right, one_mul]
   · rw [h2]
     have hq' : q * wK * q⁻¹ ∈ rootLiftClass hC S₀ := hS.normal q wK hwK
     have h2 : (q * wK * q⁻¹) * (q * wK * q⁻¹) = 1 := hS.oddT.mul_self_eq_one hq'
     have h1 : Commute (q * wK * q⁻¹) wK := by
       simpa using OddTransp.commute_conj_of_mem hS.oddT hS.normal
-        (rankOneSemiregular_pCore_isPGroup hC S₀) hwK hq (Subgroup.one_mem _)
+        (rootLift_pCore_isPGroup hC S₀) hwK hq (Subgroup.one_mem _)
     rw [commutatorElement_def, show wK⁻¹ = wK from inv_eq_of_mul_eq_one_right hw2]
     calc (q * wK * q⁻¹ * wK) * (q * wK * q⁻¹ * wK)
         = ((q * wK * q⁻¹) * wK) ^ 2 := by rw [pow_two]
@@ -104,7 +93,7 @@ private theorem rankOneSemiregular_F_sq_eq_one (hC : HypothesisC D)
     (hwK : wK ∈ rootLiftClass hC S₀) {x : ↥(rootLiftSubgroup hC S₀)}
     (hx : x ∈ rankOneSemiregular_F hC S₀ wK) : x * x = 1 := by
   have : ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀)).Normal :=
-    rankOneSemiregular_pCore_normal hC S₀
+    rootLift_pCore_normal hC S₀
   rw [rankOneSemiregular_F, Subgroup.commutator_def] at hx
   induction hx using Subgroup.closure_induction with
   | mem y hy =>
@@ -282,7 +271,7 @@ private theorem rankOneSemiregular_mem_center (h113 : PartThree.Theorem11_3)
     {xK : ↥(rootLiftSubgroup hC S₀)} (hxF : xK ∈ rankOneSemiregular_F hC S₀ wK)
     (hxd : Commute xK dK) : xK ∈ Subgroup.center ↥(rootLiftSubgroup hC S₀) := by
   have : ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀)).Normal :=
-    rankOneSemiregular_pCore_normal hC S₀
+    rootLift_pCore_normal hC S₀
   have htop := closure_insert_rootLiftClass_eq_top h113 hC hrad hn3 hHns hS₀ hgen hconj
     hwK hdK (fun h => hdw h.symm)
   refine Subgroup.mem_center_iff.mpr ?_
@@ -296,7 +285,7 @@ private theorem rankOneSemiregular_mem_center (h113 : PartThree.Theorem11_3)
       rcases hy with rfl | hy
       · exact hxd.symm
       · exact OddTransp.commute_of_mem_commutator hS.oddT hS.normal
-          (rankOneSemiregular_pCore_isPGroup hC S₀) hwK hy.1 hy.2 hxF
+          (rootLift_pCore_isPGroup hC S₀) hwK hy.1 hy.2 hxF
   | one => exact Commute.one_left xK
   | mul a b ha hb iha ihb => exact iha.mul_left ihb
   | inv a ha iha => exact iha.inv_left
@@ -382,14 +371,14 @@ private theorem rankOneSemiregular_conj_class_eq (h113 : PartThree.Theorem11_3)
         ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀) :
           Set ↥(rootLiftSubgroup hC S₀)) := by
   have : ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀)).Normal :=
-    rankOneSemiregular_pCore_normal hC S₀
+    rootLift_pCore_normal hC S₀
   have hgen' : Subgroup.closure
       (insert wK {f | f ∈ rootLiftClass hC S₀ ∧ Commute f bK}) = ⊤ :=
     closure_insert_rootLiftClass_eq_top h113 hC hrad hn3 hHns hS₀ hgen hconj hbK hwK hbw
   have hthree := OddTransp.localQ_three (G := ↥(rootLiftSubgroup hC S₀))
     (D := rootLiftClass hC S₀)
     (Q := (CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀))
-    hS.oddT hS.normal (rankOneSemiregular_pCore_isPGroup hC S₀) hS hbK hwK hbw hgen'
+    hS.oddT hS.normal (rootLift_pCore_isPGroup hC S₀) hS hbK hwK hbw hgen'
   refine Set.Subset.antisymm ?_ ?_
   · rintro z ⟨y, hyF, rfl⟩
     exact ⟨y, Subgroup.commutator_le_left (H₁ := (CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf
@@ -417,7 +406,7 @@ private theorem rankOneSemiregular_conj_mul_inv_mem_Malpha (hC : HypothesisC D)
   let H := Halpha D hC.alpha
   let R := CFSG.solvableRadical H
   have : ((CFSG.pCore 2 H).subgroupOf (rootLiftSubgroup hC S₀)).Normal :=
-    rankOneSemiregular_pCore_normal hC S₀
+    rootLift_pCore_normal hC S₀
   have hxKR : (xK : H) ∈ R :=
     CFSG.pCore_le_solvableRadical 2 H (Subgroup.mem_subgroupOf.mp
       (Subgroup.commutator_le_left (H₁ := (CFSG.pCore 2 H).subgroupOf (rootLiftSubgroup hC S₀))
@@ -465,7 +454,7 @@ private theorem rankOneSemiregular_conj_eq_of_cimg_eq (h89 : PartThree.Lemma8_9)
   let H := Halpha D hC.alpha
   let R := CFSG.solvableRadical H
   have : ((CFSG.pCore 2 H).subgroupOf (rootLiftSubgroup hC S₀)).Normal :=
-    rankOneSemiregular_pCore_normal hC S₀
+    rootLift_pCore_normal hC S₀
   have hxM : x ∈ Malpha D hC.alpha := rankOneSemiregular_N_le_Malpha hC S₀ wK hxN
   have hxline : cimg x β ∈ blockLine D hC.alpha β :=
     cimg_mem_blockLine_of_mem_Malpha h113 hC hrad hn3 hβ

@@ -21,7 +21,7 @@ theorem map_stabSub_toLin'_eq {P E : Submodule F4 V6} (hc : IsCompl E P) :
   apply le_antisymm
   · rintro f ⟨g, hg, rfl⟩
     apply Submodule.mem_range_specialLinearEmbedding_of_det_eq_one hc
-    · rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, LinearMap.det_toLin',
+    · rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, Matrix.det_mulVecLin,
         Matrix.SpecialLinearGroup.det_coe]
     · exact hg.1
     · exact hg.2.1
@@ -430,7 +430,7 @@ private theorem map_blockSpecialLinear_to_stabSub
       change (Matrix.SpecialLinearGroup.toLin' (Φ g)).toLinearMap =
         (Matrix.SpecialLinearGroup.toLin_equiv β g : V6 →ₗ[F4] V6) at h
       simpa only [Matrix.SpecialLinearGroup.toLin'_to_linearMap,
-        Matrix.SpecialLinearGroup.toLin_equiv.toLinearMap_eq] using h
+        Matrix.SpecialLinearGroup.toLin_equiv.toLinearMap_eq, Matrix.toLin'_apply'] using h
     change (β.repr (Matrix.toLin' (Φ g : Matrix (Fin 6) (Fin 6) F4) (β j))) i = _
     rw [← LinearMap.toMatrix_apply β β _ i j, hlin, LinearMap.toMatrix_toLin]
   have hmap : ∀ g ∈ CFSG.SeitzReduction.LinearPilot.blockSpecialLinear (K := F4) I,
@@ -494,7 +494,7 @@ private theorem map_blockSpecialLinear_to_stabSub
     · have hjP : β j ∈ P := Submodule.subset_span ⟨j, by
         simpa only [Finset.mem_coe, Finset.mem_compl] using hj, rfl⟩
       rw [hentry', hh.1 _ hjP]
-      simp only [β.repr_self, Finsupp.single_apply, Matrix.one_apply, eq_comm]
+      simp only [β.repr_self, Finsupp.single_apply, Matrix.one_apply]
 
 theorem stabSub_sup_eq_of_common_line (A B a a' : Submodule F4 V6)
     (hA : Module.finrank F4 A = 2) (hB : Module.finrank F4 B = 2)

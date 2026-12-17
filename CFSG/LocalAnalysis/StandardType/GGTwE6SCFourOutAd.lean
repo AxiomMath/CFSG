@@ -40,7 +40,7 @@ theorem ggTwE6SCFourOutKnown_of_ad (h : GGTwE6SCFourOutAd) : GGTwE6SCFourOutKnow
   have hset' := hset
   obtain ⟨hE, hI, hcard, hSC, ha₀, -, hcomp, -, -⟩ := hset'
   obtain ⟨φ₀, -, hφ₀⟩ := hI a₀ ha₀
-  have hJ := commutator_eq_self_of_isComponentOf hcomp
+  have hJ := ggComponent_perfect hcomp
   have := Fintype.ofFinite K
   have : CharP K 2 := charP_of_card_eq_prime_pow (f := lab.n * 2)
     (by rw [← Nat.card_eq_fintype_card, hK, pow_mul])

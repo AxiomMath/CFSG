@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K517SixLift
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KParU5Lift
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenCentre
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,7 +34,7 @@ theorem not_mem_roots_add_of_cartan_zero {i j : Fin D.rank} (hij : i ≠ j) (h0 
   intro h
   have h' := reflection_mem_roots D (i := i) h
   rw [reflection_apply_coroot, map_add, map_zsmul, map_zsmul, coroot_single, coroot_single,
-    D.isFiniteType.apply_self, h0] at h'
+    D.isFiniteType.isGeneralizedCartan.diag, h0] at h'
   refine false_of_root_mixed D h' (i := j) (j := i) ?_ ?_
   · simp [hij.symm, hb]
   · simp [hij]
@@ -45,12 +46,6 @@ section Comm
 
 variable {K : Type*} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
   {H : Fin D.rank → Subgroup K}
-
-theorem single_mem_roots (i : Fin D.rank) : (Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-  (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i
-
-theorem neg_single_mem_roots (i : Fin D.rank) : (-Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-  (RootSystem.ofCartan D.isFiniteType D.divisible).neg_mem _ (single_mem_roots i)
 
 theorem neg_mem_roots {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) : -γ ∈ D.roots :=
   (RootSystem.ofCartan D.isFiniteType D.divisible).neg_mem _ hγ
@@ -68,36 +63,6 @@ theorem commute_of_open_cone_empty (hext : SteinbergExtras D n H) {γ δ : Fin D
     exact hcone a b ha hb hεr
   rw [hbot, Subgroup.mem_bot] at h
   exact commutatorElement_eq_one_iff_mul_comm.1 h
-
-theorem commute_sup {G : Type*} [Group G] {P₁ P₂ Q₁ Q₂ : Subgroup G}
-    (h₁₁ : ∀ x ∈ P₁, ∀ y ∈ Q₁, x * y = y * x) (h₁₂ : ∀ x ∈ P₁, ∀ y ∈ Q₂, x * y = y * x)
-    (h₂₁ : ∀ x ∈ P₂, ∀ y ∈ Q₁, x * y = y * x) (h₂₂ : ∀ x ∈ P₂, ∀ y ∈ Q₂, x * y = y * x) :
-    ∀ x ∈ P₁ ⊔ P₂, ∀ y ∈ Q₁ ⊔ Q₂, x * y = y * x := by
-  have key : ∀ (Q : Subgroup G), (∀ x ∈ P₁, ∀ y ∈ Q, x * y = y * x) →
-      (∀ x ∈ P₂, ∀ y ∈ Q, x * y = y * x) → ∀ x ∈ P₁ ⊔ P₂, ∀ y ∈ Q, x * y = y * x := by
-    intro Q hQ₁ hQ₂ x hx y hy
-    have hle : P₁ ⊔ P₂ ≤ Subgroup.centralizer ({y} : Set G) := by
-      refine sup_le (fun z hz => ?_) (fun z hz => ?_)
-      · rw [Subgroup.mem_centralizer_iff]
-        simp only [Set.mem_singleton_iff, forall_eq]
-        exact (hQ₁ z hz y hy).symm
-      · rw [Subgroup.mem_centralizer_iff]
-        simp only [Set.mem_singleton_iff, forall_eq]
-        exact (hQ₂ z hz y hy).symm
-    have := Subgroup.mem_centralizer_iff.1 (hle hx) y rfl
-    exact this.symm
-  have hQ₁ := key Q₁ h₁₁ h₂₁
-  have hQ₂ := key Q₂ h₁₂ h₂₂
-  intro x hx y hy
-  have hle : Q₁ ⊔ Q₂ ≤ Subgroup.centralizer ((P₁ ⊔ P₂ : Subgroup G) : Set G) := by
-    refine sup_le (fun z hz => ?_) (fun z hz => ?_)
-    · rw [Subgroup.mem_centralizer_iff]
-      intro w hw
-      exact hQ₁ w hw z hz
-    · rw [Subgroup.mem_centralizer_iff]
-      intro w hw
-      exact hQ₂ w hw z hz
-  exact Subgroup.mem_centralizer_iff.1 (hle hy) x hx
 
 theorem linIndepPair_single {i j : Fin D.rank} (hij : i ≠ j) {s t : ℤ} (hs : s ≠ 0) (ht : t ≠ 0) :
     LinIndepPair (s • (Pi.single i 1 : Fin D.rank → ℤ)) (t • (Pi.single j 1 : Fin D.rank → ℤ)) := by
@@ -121,8 +86,8 @@ theorem rootGroup_commute_of_cartan_zero (hext : SteinbergExtras D n H) {i j : F
       (e • (Pi.single k 1 : Fin D.rank → ℤ)) ∈ D.roots := by
     intro e k he
     rcases he with rfl | rfl
-    · simpa using single_mem_roots (D := D) k
-    · simpa using neg_single_mem_roots (D := D) k
+    · simpa using AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := D) k
+    · simpa using SeitzReduction.F4Pilot.neg_single_mem_roots (D := D) k
   refine commute_of_open_cone_empty hext (hm s i hs) (hm t j ht)
     (linIndepPair_single hij (by rcases hs with rfl | rfl <;> norm_num)
       (by rcases ht with rfl | rfl <;> norm_num)) ?_
@@ -150,7 +115,7 @@ theorem rankOne_commute_of_cartan_zero (hext : SteinbergExtras D n H) {i j : Fin
     (hij : i ≠ j) (h0 : D.cartan i j = 0) :
     ∀ x ∈ rankOne D.rootGroup i, ∀ y ∈ rankOne D.rootGroup j, x * y = y * x := by
   have h := fun s t hs ht => rootGroup_commute_of_cartan_zero hext hij h0 (s := s) (t := t) hs ht
-  refine commute_sup (h₁₁ := ?_) (h₁₂ := ?_) (h₂₁ := ?_) (h₂₂ := ?_)
+  refine sup_commute_sup (hAC := ?_) (hAD := ?_) (hBC := ?_) (hBD := ?_)
   · simpa using h 1 1 (Or.inl rfl) (Or.inl rfl)
   · simpa using h 1 (-1) (Or.inl rfl) (Or.inr rfl)
   · simpa using h (-1) 1 (Or.inr rfl) (Or.inl rfl)
@@ -176,7 +141,7 @@ theorem vec2_apply_right (hij : i ≠ j) (c₁ c₂ : ℤ) : vec2 D i j c₁ c�
 theorem reflection_vec2_left (hij : i ≠ j) (hAij : D.cartan i j = -1) (c₁ c₂ : ℤ) :
     reflection D.cartan i (vec2 D i j c₁ c₂) = vec2 D i j (c₂ - c₁) c₂ := by
   rw [reflection_apply_coroot]
-  simp only [vec2, map_add, map_zsmul, coroot_single, D.isFiniteType.apply_self, hAij,
+  simp only [vec2, map_add, map_zsmul, coroot_single, D.isFiniteType.isGeneralizedCartan.diag, hAij,
     smul_eq_mul]
   ext k
   by_cases hki : k = i
@@ -191,7 +156,7 @@ theorem reflection_vec2_left (hij : i ≠ j) (hAij : D.cartan i j = -1) (c₁ c�
 theorem reflection_vec2_right (hij : i ≠ j) (hAji : D.cartan j i = -2) (c₁ c₂ : ℤ) :
     reflection D.cartan j (vec2 D i j c₁ c₂) = vec2 D i j c₁ (2 * c₁ - c₂) := by
   rw [reflection_apply_coroot]
-  simp only [vec2, map_add, map_zsmul, coroot_single, D.isFiniteType.apply_self, hAji,
+  simp only [vec2, map_add, map_zsmul, coroot_single, D.isFiniteType.isGeneralizedCartan.diag, hAji,
     smul_eq_mul]
   ext k
   by_cases hki : k = i
@@ -305,7 +270,7 @@ theorem vec2_mem_roots_B2 {t : ℤ} (ht : t = 1 ∨ t = -1) : vec2 D i j t (2 * 
   have h1 : vec2 D i j 1 (2 * 1 - 0) ∈ D.roots := by
     refine vec2_right_mem_roots hij hAji ?_
     rw [vec2_one_zero]
-    exact single_mem_roots i
+    exact AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i
   rcases ht with rfl | rfl
   · simpa using h1
   · have := neg_mem_roots (D := D) h1
@@ -323,8 +288,8 @@ theorem rootGroup_conj_commute_B2 (hext : SteinbergExtras D n H) {s t : ℤ}
       x * y = y * x := by
   have hγ : vec2 D i j s 0 ∈ D.roots := by
     rcases hs with rfl | rfl
-    · rw [vec2_one_zero]; exact single_mem_roots i
-    · rw [vec2_neg_one_zero]; exact neg_single_mem_roots i
+    · rw [vec2_one_zero]; exact AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i
+    · rw [vec2_neg_one_zero]; exact SeitzReduction.F4Pilot.neg_single_mem_roots i
   refine commute_of_open_cone_empty hext hγ (vec2_mem_roots_B2 hij hAji ht) ?_ ?_
   · intro a b h
     have h1 := congrFun h i
@@ -359,8 +324,8 @@ theorem conj_rootGroup_B2 {s : ℤ} (hs : s = 1 ∨ s = -1) {y : K}
     n j * y * (n j)⁻¹ ∈ D.rootGroup (vec2 D i j s (2 * s)) := by
   have hγ : vec2 D i j s 0 ∈ D.roots := by
     rcases hs with rfl | rfl
-    · rw [vec2_one_zero]; exact single_mem_roots i
-    · rw [vec2_neg_one_zero]; exact neg_single_mem_roots i
+    · rw [vec2_one_zero]; exact AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i
+    · rw [vec2_neg_one_zero]; exact SeitzReduction.F4Pilot.neg_single_mem_roots i
   have := hct.conj_mem j (vec2 D i j s 0) hγ y hy
   rwa [weylAction_simple, reflection_vec2_right hij hAji, sub_zero] at this
 
@@ -372,9 +337,9 @@ theorem rankOne_conj_commute_of_cartan_B2 :
       D.rootGroup (vec2 D i j 1 0) ⊔ D.rootGroup (vec2 D i j (-1) 0) := by
     rw [vec2_one_zero, vec2_neg_one_zero]
     rfl
-  have hcomm := commute_sup (P₁ := D.rootGroup (vec2 D i j 1 0))
-    (P₂ := D.rootGroup (vec2 D i j (-1) 0)) (Q₁ := D.rootGroup (vec2 D i j 1 (2 * 1)))
-    (Q₂ := D.rootGroup (vec2 D i j (-1) (2 * -1)))
+  have hcomm := sup_commute_sup (A := D.rootGroup (vec2 D i j 1 0))
+    (B := D.rootGroup (vec2 D i j (-1) 0)) (C := D.rootGroup (vec2 D i j 1 (2 * 1)))
+    (D := D.rootGroup (vec2 D i j (-1) (2 * -1)))
     (rootGroup_conj_commute_B2 hdiv hij hAij hAji hext (Or.inl rfl) (Or.inl rfl))
     (rootGroup_conj_commute_B2 hdiv hij hAij hAji hext (Or.inl rfl) (Or.inr rfl))
     (rootGroup_conj_commute_B2 hdiv hij hAij hAji hext (Or.inr rfl) (Or.inl rfl))

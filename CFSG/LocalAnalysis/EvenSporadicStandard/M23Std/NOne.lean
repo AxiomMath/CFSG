@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.AutCount
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem mem_mul_of_isConj (h : OneClassData L z t) (D : NData L F) {e : G}
     (he : e ∈ F ⊔ zpowers z) (hconj : IsConj z e) : ∃ f ∈ F, e = z * f := by
   obtain ⟨f, hf, b, hb, rfl⟩ :=
     exists_mul_of_mem_sup_of_le_centralizer (zpowers_le_centralizer_of_le h D.F_le) he
-  rcases mem_zpowers_involution h.z_mul_self hb with rfl | rfl
+  rcases zpowers_cases h.z_mul_self hb with rfl | rfl
   · exfalso
     rw [mul_one] at hconj
     by_cases hf1 : f = 1
@@ -56,7 +57,7 @@ theorem normalizes_F [Finite G] (h : OneClassData L z t)
   have hxE : c * x * c⁻¹ ∈ F ⊔ zpowers z := (hc x).1 (Subgroup.mem_sup_left hx)
   obtain ⟨f, hf, b, hb, hfb⟩ :=
     exists_mul_of_mem_sup_of_le_centralizer (zpowers_le_centralizer_of_le h D.F_le) hxE
-  rcases mem_zpowers_involution h.z_mul_self hb with hb1 | hbz
+  rcases zpowers_cases h.z_mul_self hb with hb1 | hbz
   · rw [hfb, hb1, mul_one]
     exact hf
   · exfalso

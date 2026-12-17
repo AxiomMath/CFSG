@@ -14,6 +14,11 @@ import CFSG.FeitThompson.Foundations.CoprimeAbelianComplementsConjugate
 public import CFSG.FeitThompson.Representations.CoherentInducedFamilyOrthogonalPrincipal
 public import CFSG.FeitThompson.Representations.DadeMapRestrictsInductionTI
 public import Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -64,11 +69,6 @@ section Support
 
 variable {L : Type*} [Group L]
 
-private theorem eq_one_of_conj_eq_one {y g : L} (h : g⁻¹ * y * g = 1) : y = 1 := by
-  have hy : y = g * (g⁻¹ * y * g) * g⁻¹ := by group
-  rw [h] at hy
-  simpa using hy
-
 theorem conj_image_punctured_eq (K : Subgroup L) [K.Normal] (t : L) :
     (fun a => t⁻¹ * a * t) '' ((K : Set L) \ {1}) = (K : Set L) \ {1} := by
   have hmem : ∀ (y g : L), y ∈ K → g⁻¹ * y * g ∈ K := by
@@ -96,16 +96,6 @@ end Support
 section FixedCoset
 
 variable {L : Type*} [Group L] [Finite L]
-
-private theorem map_zpowers' {M N : Type*} [Group M] [Group N] (f : M →* N) (x : M) :
-    Subgroup.map f (zpowers x) = zpowers (f x) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨z, ⟨n, rfl⟩, rfl⟩
-    exact ⟨n, by simp⟩
-  · rintro ⟨n, rfl⟩
-    exact ⟨x ^ n, ⟨n, rfl⟩, by simp⟩
 
 theorem mem_commutator_of_fixed_coset {K W₁ W₂ : Subgroup L}
     (h : IsPrimeCyclicTIHyp K W₁ W₂) [Group.IsSolvable ↥K] (hW₂ : W₂ ≤ ⁅K, K⁆)
@@ -142,7 +132,7 @@ theorem mem_commutator_of_fixed_coset {K W₁ W₂ : Subgroup L}
   have hqk : q k ∈ Subgroup.map q K ⊓
       Subgroup.centralizer ((Subgroup.map q (zpowers u) : Subgroup (L ⧸ N)) : Set (L ⧸ N)) := by
     refine Subgroup.mem_inf.2 ⟨⟨k, hk, rfl⟩, ?_⟩
-    rw [map_zpowers' q u, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
+    rw [e6TwoT31_map_zpowers q u, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact Subgroup.mem_centralizer_singleton_iff.2 hbase.symm.eq
   rw [hkey, himg, Subgroup.mem_bot] at hqk
   exact (QuotientGroup.eq_one_iff _).1 hqk
@@ -154,10 +144,10 @@ theorem fixesOnlyCommutatorCoset_of_isPrimeCyclicTIHyp {K W₁ W₂ : Subgroup L
   have hKn := h.normal
   rw [FrobeniusQuotientLayer.fixesOnlyCommutatorCoset_iff_forall_fixedPointFree]
   intro u hu hu1 x hx
-  obtain ⟨k, rfl⟩ := abelianization_of_surjective ↥K x
+  obtain ⟨k, rfl⟩ := Group.Abelianization.surjective_of ↥K x
   rw [FrobeniusQuotientLayer.conjAbelianizationAut_of,
-    FrobeniusQuotientLayer.abelianization_of_eq_iff] at hx
-  rw [FrobeniusQuotientLayer.abelianization_of_eq_one_iff,
+    Quasithin.H13.A5.abel_of_eq_iff] at hx
+  rw [Quasithin.H13.A5.abel_of_eq_one_iff,
     ← NormalLinearInduced.coe_mem_commutator_iff K]
   refine mem_commutator_of_fixed_coset h hW₂ hu hu1 k.2 ?_
   have h2 := (NormalLinearInduced.coe_mem_commutator_iff K).2 hx
@@ -345,7 +335,7 @@ end IsPrimeFixedTIPGroupData
 omit [Fintype G] in
 theorem indFamNonprincipalFinset_eq_fullFamily (K : Subgroup ↥L) :
     indFamNonprincipalFinset ((K.map L.subtype).subgroupOf L) = fullFamily K := by
-  rw [subgroupOf_map_subtype_self]
+  rw [map_subtype_subgroupOf_eq]
   ext f
   rw [mem_indFamNonprincipalFinset, nonprincipalIrr_eq_sdiff_singleton, fullFamily,
     NormalInducedFamily.mem_kerLayerIndFinset, CentralSectionCoherence.kerLayerIndFam_bot]
@@ -354,7 +344,7 @@ omit [Fintype G] in
 theorem centralFam_eq_coe_fullFamily (K : Subgroup ↥L) :
     CentralPrimeInduction.centralFam L (K.map L.subtype)
       = (fullFamily K : Set (↥L → ℂ)) := by
-  rw [CentralPrimeInduction.centralFam_eq_indFam, subgroupOf_map_subtype_self,
+  rw [CentralPrimeInduction.centralFam_eq_indFam, map_subtype_subgroupOf_eq,
     nonprincipalIrr_eq_sdiff_singleton, coe_fullFamily_eq_indFam_sdiff]
 
 omit [Fintype G] in
@@ -424,7 +414,7 @@ theorem isCoherent_indFam_sdiff
     rw [hbranchset]; exact fun x hx => joinedFamily_subset hx
   have hfixG : FrobeniusQuotientLayer.FixesOnlyCommutatorCoset
       ((K.map L.subtype).subgroupOf L) ((W₁.map L.subtype).subgroupOf L) := by
-    rw [subgroupOf_map_subtype_self, subgroupOf_map_subtype_self]
+    rw [map_subtype_subgroupOf_eq, map_subtype_subgroupOf_eq]
     exact _h.fixesOnlyCommutatorCoset
   have hbranch : IsCoherent (indFamDetect K (Zl.subgroupOf K) ∪ indFamLinear K)
       (subTauHom hRind hUS) := by
@@ -440,7 +430,7 @@ theorem isCoherent_indFam_sdiff
             ((Z.subgroupOf L).subgroupOf ((K.map L.subtype).subgroupOf L)) ∪
               indFamLinear ((K.map L.subtype).subgroupOf L)
           = indFamDetect K (Zl.subgroupOf K) ∪ indFamLinear K := by
-        rw [subgroupOf_map_subtype_self]
+        rw [map_subtype_subgroupOf_eq]
       have hUS' : indFamDetect ((K.map L.subtype).subgroupOf L)
             ((Z.subgroupOf L).subgroupOf ((K.map L.subtype).subgroupOf L)) ∪
               indFamLinear ((K.map L.subtype).subgroupOf L)
@@ -462,7 +452,7 @@ theorem isCoherent_indFam_sdiff
       have hsetB : CentralPrimeInduction.centralDetectFam L (K.map L.subtype) Z ∪
             indFamLinear ((K.map L.subtype).subgroupOf L)
           = indFamDetect K (Zl.subgroupOf K) ∪ indFamLinear K := by
-        rw [CentralPrimeInduction.centralDetectFam_eq_indFamDetect, subgroupOf_map_subtype_self]
+        rw [CentralPrimeInduction.centralDetectFam_eq_indFamDetect, map_subtype_subgroupOf_eq]
       have hUS' : CentralPrimeInduction.centralDetectFam L (K.map L.subtype) Z ∪
             indFamLinear ((K.map L.subtype).subgroupOf L)
           ⊆ ((fullFamily K : Finset (↥L → ℂ)) : Set (↥L → ℂ)) := by rw [hsetB]; exact hUS
@@ -490,7 +480,7 @@ theorem isCoherent_indFam_sdiff
         (fun hc => hu1 (Subtype.ext hc))
     · refine Or.inr fun u hu hu1 => ?_
       have hZW₂ : Zl = W₂ := by
-        rw [hZldef, hZdef, centralSection_of_inf_ne_bot hQ, subgroupOf_map_subtype_self]
+        rw [hZldef, hZdef, centralSection_of_inf_ne_bot hQ, map_subtype_subgroupOf_eq]
       rw [hZW₂]
       exact _h.primeCyclicTI.centralizer_eq u hu hu1
   obtain ⟨ν₀, hν₀⟩ := isCoherent_iff.1 hjoin

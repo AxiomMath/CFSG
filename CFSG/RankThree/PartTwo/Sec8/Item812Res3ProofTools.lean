@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,9 +25,6 @@ namespace Item812Res3
 section Pure
 
 variable {Q : Type} [Group Q]
-
-theorem isElemAbelian_zpowers {u : Q} (hu : u ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers u) := CFSG.Open.isElemAbelian_zpowers hu
 
 theorem card_sup_zpowers_eq_sq [Finite Q] {p : ℕ} (hp : p.Prime) {u₁ u₂ : Q} (h1 : u₁ ^ p = 1)
     (h1' : u₁ ≠ 1) (h2 : u₂ ^ p = 1) (h2' : u₂ ∉ Subgroup.zpowers u₁)
@@ -58,42 +60,14 @@ theorem card_sup_zpowers_eq_sq [Finite Q] {p : ℕ} (hp : p.Prime) {u₁ u₂ : 
 theorem isElemAbelian_sup_zpowers [Finite Q] {u₁ u₂ : Q} (h1 : u₁ ^ 3 = 1) (h2 : u₂ ^ 3 = 1)
     (hc : u₁ * u₂ = u₂ * u₁) :
     CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers u₁ ⊔ Subgroup.zpowers u₂ : Subgroup Q) := by
-  refine Item812Res2.isElemAbelian_sup_of_commute (isElemAbelian_zpowers h1)
-    (isElemAbelian_zpowers h2) ?_
+  refine QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers h1)
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers h2) ?_
   intro x hx y hy
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   exact (Commute.zpow_zpow (show Commute u₁ u₂ from hc) i j).eq
 
 end Pure
-
-theorem mem_normalizer_of_forall_commute {G : Type*} [Group G] {L : Subgroup G} {g : G}
-    (hg : ∀ y ∈ L, g * y = y * g) : g ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    rw [hg w hw, mul_inv_cancel_right]
-    exact hw
-  · intro hw
-    have h1 := hg _ hw
-    have h2 : w = g * w * g⁻¹ := by
-      calc w = g⁻¹ * (g * w * g⁻¹) * g := by group
-        _ = g⁻¹ * ((g * w * g⁻¹) * g) := by group
-        _ = g⁻¹ * (g * (g * w * g⁻¹)) := by rw [h1]
-        _ = g * w * g⁻¹ := by group
-    rw [h2]
-    exact hw
-
-theorem mem_normalizer_map_of_mem_normalizer {M Q : Type*} [Group M] [Group Q] (ι : M →* Q)
-    {V : Subgroup M} {s : M} (hs : s ∈ Subgroup.normalizer (V : Set M)) :
-    ι s ∈ Subgroup.normalizer ((V.map ι : Subgroup Q) : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hs ⊢
-  have hcomp : ((MulAut.conj (ι s) : MulAut Q) : Q →* Q).comp ι =
-      ι.comp ((MulAut.conj s : MulAut M) : M →* M) := by
-    ext m
-    simp [MulAut.conj_apply, map_mul, map_inv]
-  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, hs]
 
 theorem mem_normalizer_of_commute_perfect {G : Type} [Group G] [Finite G] {e g : G}
     {L P : Subgroup G} (hL : L ∈ thetaComponentsAt 3 e)
@@ -174,17 +148,17 @@ theorem four_le_localRank_of_centralizes {Q : Type} [Group Q] [Finite Q] {M : Ty
     rw [hcard]
     norm_num
   have hEab : CFSG.Assembly.IsElemAbelian 3 (F ⊔ S : Subgroup Q) :=
-    Item812Res2.isElemAbelian_sup_of_commute hF hSab hFS
+    QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hF hSab hFS
   set V' := V.map ι with hV'
   have hV'card : Nat.card V' = Nat.card V := Subgroup.card_map_of_injective hιinj
   have hV'K : V' ≤ K := by
     rintro _ ⟨v, -, rfl⟩
     exact hιK v
   have hFN : F ≤ Subgroup.normalizer (V' : Set Q) := fun f hf =>
-    mem_normalizer_of_forall_commute fun y hy => hFK f hf y (hV'K hy)
+    mem_normalizer_of_commutes fun y hy => hFK f hf y (hV'K hy)
   have hSN : S ≤ Subgroup.normalizer (V' : Set Q) :=
-    sup_le ((Subgroup.zpowers_le).mpr (mem_normalizer_map_of_mem_normalizer ι hV₁))
-      ((Subgroup.zpowers_le).mpr (mem_normalizer_map_of_mem_normalizer ι hV₂))
+    sup_le ((Subgroup.zpowers_le).mpr (map_mem_normalizer ι hV₁))
+      ((Subgroup.zpowers_le).mpr (map_mem_normalizer ι hV₂))
   refine CFSG.RankThree.Classical2.le_localRank_of_normalizes Nat.prime_three (sup_le hFN hSN)
     hEab hEcard ?_ (by rw [hV'card]; exact hV2)
   rw [hV'card]
@@ -200,8 +174,8 @@ theorem IsYModel.of_mulEquiv {M M' : Type*} [Group M] [Group M'] (e : M ≃* M')
   obtain ⟨hZ, s₁, s₂, V, hs₁, hs₁', hs₂, hs₂', hs, hV3, hV2, hV₁, hV₂⟩ := hM
   refine ⟨?_, e s₁, e s₂, V.map e.toMonoidHom, by rw [← map_pow, hs₁, map_one], ?_,
     by rw [← map_pow, hs₂, map_one], ?_, by rw [← map_mul, ← map_mul, hs], ?_, ?_,
-    mem_normalizer_map_of_mem_normalizer e.toMonoidHom hV₁,
-    mem_normalizer_map_of_mem_normalizer e.toMonoidHom hV₂⟩
+    map_mem_normalizer e.toMonoidHom hV₁,
+    map_mem_normalizer e.toMonoidHom hV₂⟩
   · rw [eq_bot_iff]
     intro z hz
     have hz' : e.symm z ∈ Subgroup.center M := by
@@ -313,7 +287,7 @@ theorem isYModel_alternatingGroup_nine : IsYModel (alternatingGroup (Fin 9)) := 
     exact Subgroup.eq_of_le_of_card_ge hle
       (by rw [Subgroup.card_map_of_injective (MulAut.conj s₁).injective])
   ·
-    refine mem_normalizer_of_forall_commute fun y hy => ?_
+    refine mem_normalizer_of_commutes fun y hy => ?_
     have hc : V ≤ Subgroup.centralizer ({s₂} : Set (alternatingGroup (Fin 9))) := by
       refine sup_le ?_ ?_
       · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
@@ -392,8 +366,8 @@ theorem isYModel_statedSp_three [CharP F 2] : IsYModel (StatedSp 3 F) := by
     fun h => hD1 (sp6Plane_injective 0 (h.trans (map_one _).symm)),
     by rw [← map_pow, hD3, map_one], sp6Plane_not_mem_zpowers D D hD1,
     sp6Plane_commute (by decide) D D, by rw [hcardV]; norm_num, by rw [hcardV],
-    Item812Res2.mem_normalizer_zpowers_of_commute (sp6Plane_commute (by decide) D U),
-    Item812Res2.mem_normalizer_zpowers_of_commute (sp6Plane_commute (by decide) D U)⟩
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (sp6Plane_commute (by decide) D U),
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (sp6Plane_commute (by decide) D U)⟩
 
 theorem isYModel_projSp_three_two : IsYModel (projSp 3 (GaloisField 2 1)) :=
   IsYModel.of_mulEquiv ((Sec4.projSpEquivStatedProj 3 (GaloisField 2 1)).trans

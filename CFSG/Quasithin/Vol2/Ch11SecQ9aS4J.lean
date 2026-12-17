@@ -18,8 +18,8 @@ open Matrix CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open CFSG.Open (pCoreOf)
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply)
 open CFSG.Quasithin.Vol2.KGNat (IsCoord linModelNat psiSp psiSp_apply psiSp_injective
-  map_stabilizer_eq perfectCore_map flag_one_eq flag_two_eq spLine spPlane gmapSp vec4 vec4_eq
-  mem_gmapSp_spLine_iff mat_inv_mulVec fix_of_perfect)
+  map_stabilizer_eq flag_one_eq flag_two_eq spLine spPlane gmapSp vec4 vec4_eq mem_gmapSp_spLine_iff
+  mat_inv_mulVec fix_of_perfect)
 
 variable {K : Type} [Field K] {W : Type*} [CommGroup W] {H : Subgroup (MulAut W)}
   {Z : Subgroup W} {π : ↥(StatedSp 2 K) →* ↥H} {f : W → (Fin 2 ⊕ Fin 2 → K)}
@@ -27,7 +27,7 @@ variable {K : Type} [Field K] {W : Type*} [CommGroup W] {H : Subgroup (MulAut W)
 theorem gammaW_pre_eq (hf : IsCoord (linModelNat (StatedSp 2 K)) H Z π f) (g : StatedSp 2 K)
     (j : Fin 2) (S : Submodule K (Fin 2 ⊕ Fin 2 → K)) (hS : flag 2 K ((j : ℕ) + 1) = S) :
     gammaW H (hf.pre (gmapSp g S).toAddSubgroup) = (perfectCore (Q2 K j)).map (psiSp π g) := by
-  rw [gammaW, ← map_stabilizer_eq hf g S, perfectCore_map _ (psiSp_injective hf g), ← hS]
+  rw [gammaW, ← map_stabilizer_eq hf g S, H13.F431.perfectCore_map_of_injective _ (psiSp_injective hf g), ← hS]
   rfl
 
 variable [Finite K]

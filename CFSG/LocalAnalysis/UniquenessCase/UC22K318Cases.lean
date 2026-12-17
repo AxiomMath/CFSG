@@ -16,7 +16,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.K318
 
 open Subgroup Module
 open CFSG.RankThree.SubgroupLists (spForm IsIrreducibleOn lagInl mem_lagInl eq_mkV spForm_mkV tGL
-  coe_tGL tGL_mulVec tGL_mem tGL_add tGL_zero finrank_lagInl neg_one_mem_statedSp_two)
+  coe_tGL tGL_mulVec tGL_mem tGL_add tGL_zero finrank_lagInl)
 open CFSG.RankThree.CentralCover (sl2Diag sl2Upper sl2DiagHom sl2UpperHom sl2DiagHom_apply
   sl2UpperHom_apply sl2Diag_mul sl2Diag_one sl2Diag_injective sl2UpperHom_injective
   sl2Diag_conj_upper sl2Diag_neg_one_commute)
@@ -84,7 +84,7 @@ theorem three_lt_pRank_of_sp4 {X : Subgroup L} (hq2 : q ≠ 2)
     exact tGL_mem (Matrix.diagonal_transpose _)
   have hneg : (-1 : GL (Fin 2 ⊕ Fin 2) (ZMod q)) ∈ ψ.range := by
     rw [hP]
-    exact neg_one_mem_statedSp_two
+    exact ComponentClassification.Sol76.Sig.GSYard02.neg_one_mem_statedSp2
   have hW : Nat.card (lagInl : Submodule (ZMod q) (Fin 2 ⊕ Fin 2 → ZMod q)) = q ^ 2 := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod q), Nat.card_zmod, finrank_lagInl]
   have hWi : ∀ v ∈ (lagInl : Submodule (ZMod q) (Fin 2 ⊕ Fin 2 → ZMod q)), ∀ w ∈ lagInl,

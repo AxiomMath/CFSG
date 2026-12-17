@@ -65,8 +65,8 @@ abbrev transvLin (a b : Fin n) (c : R) : (Fin n → R) →ₗ[R] (Fin n → R) :
 
 theorem transvLin_single (a b m : Fin n) (c : R) :
     transvLin a b c (Pi.single m 1) = Pi.single m 1 + if m = b then c • Pi.single a 1 else 0 := by
-  rw [Matrix.toLin'_apply, Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec,
-    Matrix.mulVec_single_one]
+  rw [transvLin, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.transvection,
+    Matrix.add_mulVec, Matrix.one_mulVec, Matrix.mulVec_single_one]
   congr 1
   funext i
   by_cases hm : m = b

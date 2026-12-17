@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameModel
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameAlpha
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameData
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -135,7 +136,7 @@ theorem oddQuotMk_involution {N : Subgroup G} {w : G} (hN : N ∈ tqMembers Ω z
   have hwC := C.involution_mem_centralizer hN hw
   have hmem : oddQuotMk z ⟨w, hwC⟩ ∈ R.map (C.psi j) := hmod ▸ oddQuotMk_mem_modOdd hwE hwC
   obtain ⟨r, hrR, hr⟩ := hmem
-  have hcw := isCentralInvolution_of_isClassicalMember hw
+  have hcw := IsClassicalMember.isCentralInvolution hw
   have hcent : ∀ s ∈ R, C.psi j r * C.psi j s = C.psi j s * C.psi j r := by
     intro s hs
     have hsm : C.psi j s ∈ modOdd z (exactCore z N) := hmod ▸ ⟨s, hs, rfl⟩

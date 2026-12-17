@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.Basis
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.LocalRing.Module
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -45,19 +46,10 @@ theorem isIdempotentElem_diagProj [NonAssocSemiring R] : IsIdempotentElem (diagP
   funext i
   split <;> simp
 
-private theorem card_filter_lt (h : r ≤ d) :
-    (Finset.univ.filter fun i : Fin d => (i : ℕ) < r).card = r := by
-  have hmap : (Finset.univ.filter fun i : Fin d => (i : ℕ) < r)
-      = Finset.map (Fin.castLEEmb h) Finset.univ := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, Fin.castLEEmb_apply]
-    exact ⟨fun hi => ⟨⟨i, hi⟩, by ext; rfl⟩, by rintro ⟨a, rfl⟩; exact a.2⟩
-  rw [hmap, Finset.card_map, Finset.card_univ, Fintype.card_fin]
-
 theorem trace_diagProj [AddCommMonoidWithOne R] (h : r ≤ d) :
     (diagProj R d r).trace = (r : R) := by
   rw [diagProj_eq_diagonal, Matrix.trace_diagonal, Finset.sum_ite, Finset.sum_const,
-    Finset.sum_const_zero, add_zero, nsmul_one, card_filter_lt h]
+    Finset.sum_const_zero, add_zero, nsmul_one, q2cFM_card_fin_lt h]
 
 theorem map_diagProj {S : Type*} [NonAssocSemiring R] [NonAssocSemiring S] (f : R →+* S) :
     (diagProj R d r).map f = diagProj S d r := by
@@ -70,7 +62,7 @@ theorem rank_diagProj {K : Type*} [Field K] (h : r ≤ d) : (diagProj K d r).ran
   classical
   have heq : (Finset.univ.filter fun x : Fin d => (if (x : ℕ) < r then (1 : K) else 0) ≠ 0)
       = (Finset.univ.filter fun i : Fin d => (i : ℕ) < r) := by ext i; simp
-  rw [diagProj_eq_diagonal, Matrix.rank_diagonal, Fintype.card_subtype, heq, card_filter_lt h]
+  rw [diagProj_eq_diagonal, Matrix.rank_diagonal, Fintype.card_subtype, heq, q2cFM_card_fin_lt h]
 
 end DiagProj
 
@@ -111,7 +103,7 @@ theorem exists_conj_diagProj_of_isIdempotentElem
   have hKfree : Module.Free R (LinearMap.ker f) := Module.free_of_flat_of_isLocalRing
   set m := finrank R (LinearMap.range f) with hm
   set k := finrank R (LinearMap.ker f) with hk
-  have hrankT : T.rank = m := rfl
+  have hrankT : T.rank = m := (Matrix.finrank_range_mulVecLin T).symm
   have hadd : m + k = d := by
     rw [hm, hk, ← Module.finrank_prod, (Submodule.prodEquivOfIsCompl _ _ hc).finrank_eq,
       Module.finrank_fin_fun]
@@ -147,9 +139,9 @@ theorem exists_conj_diagProj_of_isIdempotentElem
       rw [hfb, map_zero]
       by_cases h : i = ε (Sum.inr c)
       · subst h
-        rw [ite_eq_left rfl, Finsupp.coe_zero, Pi.zero_apply, ite_eq_right]
+        rw [ite_eq_left rfl, FunLike.coe_zero, Pi.zero_apply, ite_eq_right]
         rw [hεright]; omega
-      · rw [ite_eq_right h, Finsupp.coe_zero, Pi.zero_apply]
+      · rw [ite_eq_right h, FunLike.coe_zero, Pi.zero_apply]
   set E : Basis (Fin d) R (Fin d → R) := Pi.basisFun R (Fin d) with hE
   have hTmat : LinearMap.toMatrix E E f = T := by
     rw [hE, LinearMap.toMatrix_eq_toMatrix']

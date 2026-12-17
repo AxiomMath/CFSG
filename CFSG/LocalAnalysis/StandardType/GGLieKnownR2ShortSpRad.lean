@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSpDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieSpCent
 public import CFSG.Open.LocalVocabulary
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique.B113Lie.Sp
 
 open scoped commutatorElement
 
-private lemma spForm_sigma {n : ℕ} {F : Type} [Field F] (c : F) :
+public lemma spForm_sigma {n : ℕ} {F : Type} [Field F] (c : F) :
     (spForm n F).σ c = c := rfl
 
 private lemma one_add_mul_inv_form {E : Type*} [Ring E] (X : E) :
@@ -502,7 +503,7 @@ theorem pCoreOf_stabilizer_le_sprad {n : ℕ} {F : Type} [Field F] [Finite F] [C
     rw [hg1, mem_rad]
     exact ⟨fun w _ => by simp, fun v _ => by simp⟩
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hR2 : IsPGroup 2 R := GGRootNorm.isPGroup_pCoreOf Stab
+    have hR2 : IsPGroup 2 R := ASVolI.burnsideI23x_pCoreOf_isPGroup Stab
     have hnorm : Stab ≤ Subgroup.normalizer (R : Set (StatedSp n F)) :=
       GGRootNorm.le_normalizer_pCoreOf Stab
     have hU1 : isoSeq (spForm n F) (natRep (StatedSp n F)) R 1 ≠ ⊥ :=

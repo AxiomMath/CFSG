@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abAS
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -30,10 +32,6 @@ theorem flip_mul_z {g y : X} (hz : g * P.z * g⁻¹ = P.z) (h : g * y * g⁻¹ =
     g * (P.z * y) * g⁻¹ = y := by
   rw [show g * (P.z * y) * g⁻¹ = (g * P.z * g⁻¹) * (g * y * g⁻¹) by group, hz, h, ← mul_assoc,
     P.zz, one_mul]
-
-theorem inv_fix {g y : X} (h : g * y * g⁻¹ = y) : g⁻¹ * y * g = y := by
-  calc g⁻¹ * y * g = g⁻¹ * (g * y * g⁻¹) * g := by rw [h]
-    _ = y := by group
 
 theorem inv_flip {g y : X} (hz : g * P.z * g⁻¹ = P.z) (h : g * y * g⁻¹ = P.z * y) :
     g⁻¹ * y * g = P.z * y := by
@@ -108,7 +106,7 @@ theorem nonempty_SEl (hmax : ¬ ∀ R : Subgroup X, IsPGroup 2 R → P.T₂ ≤ 
     have hnil : Group.IsNilpotent Q := hQ.isNilpotent
     have hlt : I < normalizer (I : Set Q) :=
       Group.normalizerCondition_of_isNilpotent I (lt_of_le_of_ne le_top hIne)
-    obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxN, hxI⟩ := exists_mem_notMem_of_lt hlt
     refine ⟨x, x.2, ?_, fun h => hxI h⟩
     have hxsub : x ∈ (normalizer (P.T₂ : Set X)).subgroupOf Q := by
       rw [subgroupOf_normalizer_eq hle]
@@ -141,11 +139,11 @@ theorem s_inv_mem_N : E.s⁻¹ ∈ normalizer (P.T₂ : Set X) := inv_mem E.hN
 
 omit [Finite X] in
 theorem conj_mem {g : X} (hg : g ∈ P.T₂) : E.s * g * E.s⁻¹ ∈ P.T₂ :=
-  Sec7.conj_mem_of_mem_normalizer E.hN hg
+  conj_mem_of_normalizer E.hN hg
 
 omit [Finite X] in
 theorem conj_inv_mem {g : X} (hg : g ∈ P.T₂) : E.s⁻¹ * g * E.s ∈ P.T₂ := by
-  have := Sec7.conj_mem_of_mem_normalizer E.s_inv_mem_N hg
+  have := conj_mem_of_normalizer E.s_inv_mem_N hg
   rwa [inv_inv] at this
 
 omit [Finite X] in

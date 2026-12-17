@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -55,21 +57,10 @@ theorem center_pow (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hφ : L3M
   have hdet := ((mem_slPi_iff hπ).1 (hφ.mem_sl z)).2
   have h3 : ξ ^ 3 = 1 := Units.ext (by
     rw [Units.val_pow_eq_pow_val, Units.val_one]
-    have := det_scalar_three ξ
+    have := det_scalar_val ξ
     rw [hξ] at this
     exact this.symm.trans hdet)
   rw [h3, map_one]
-
-theorem scalar_mem_sl (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {ξ : Kˣ}
-    (h3 : ξ ^ 3 = 1) : GeneralLinearGroup.scalar (Fin 3) ξ ∈ slPi π 3 (p ^ f) K := by
-  have hπ : π = false → UnitaryFieldData p f K := fun h => by subst h; exact hK.unitary
-  refine (mem_slPi_iff hπ).2 ⟨(scalar_mem_glPi_iff hK ξ).2 ?_, ?_⟩
-  · rw [mem_rootsOfUnity]
-    obtain ⟨r, hr⟩ := three_dvd_qSubPi hq
-    rw [hr, pow_mul, h3, one_pow]
-  · rw [det_scalar_three]
-    have := congrArg Units.val h3
-    rwa [Units.val_pow_eq_pow_val, Units.val_one] at this
 
 theorem card_center (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hφ : L3Model π p f φ) :
     Nat.card (Subgroup.center X) = 3 := by

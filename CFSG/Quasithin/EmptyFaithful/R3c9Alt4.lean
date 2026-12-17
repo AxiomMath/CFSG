@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -177,11 +178,6 @@ theorem perm3_pow3_of_threePow {τ : Perm (Fin 3)} {k : ℕ} (h : τ ^ 3 ^ k = 1
     interval_cases j <;> simp
   exact orderOf_dvd_iff_pow_eq_one.mp this
 
-theorem perm3_mem_powers : ∀ σ τ : Perm (Fin 3), σ ≠ 1 → σ ^ 3 = 1 → τ ^ 3 = 1 →
-    τ = 1 ∨ τ = σ ∨ τ = σ ^ 2 := by decide
-
-theorem perm3_no_fixed : ∀ σ : Perm (Fin 3), σ ≠ 1 → σ ^ 3 = 1 → ∀ i, σ i ≠ i := by decide
-
 theorem isAlt4_of_selfCent {G : Type} [Group G] [Finite G] {K V Y : Subgroup G}
     (hVK : V ≤ K) (hKN : K ≤ Subgroup.normalizer (V : Set G)) (hV4 : Nat.card V = 4)
     (hV2 : ∀ v ∈ V, v ^ 2 = 1) (hVc : ∀ u ∈ V, ∀ v ∈ V, u * v = v * u)
@@ -287,7 +283,7 @@ theorem isAlt4_of_selfCent {G : Type} [Group G] [Finite G] {K V Y : Subgroup G}
         have h1 : (x : G) ^ 3 ^ k = 1 := by rw [← hk]; exact pow_orderOf_eq_one (x : G)
         simpa using h1
       rw [this, map_one]
-    rcases perm3_mem_powers (θ a₀) (θ x) hθa hθa3 hx3 with h | h | h
+    rcases perm3_cyclic (θ a₀) (θ x) hθa hθa3 hx3 with h | h | h
     · rw [h]; exact Subgroup.one_mem _
     · rw [h]; exact Subgroup.mem_zpowers _
     · rw [h]; exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) 2
@@ -380,7 +376,7 @@ theorem isAlt4_of_selfCent {G : Type} [Group G] [Finite G] {K V Y : Subgroup G}
       rw [hψ]
       exact hav
     obtain ⟨i, hi⟩ := hιfix (ψ a₀) ⟨(w : G), hv⟩ hvne hfix
-    exact perm3_no_fixed (θ a₀) hθa hθa3 i hi
+    exact fpf_aux (θ a₀) hθa hθa3 i hi
   exact isAlt4_of_structure W ⟨a, haY⟩ hW4 hc3 hfpf hYcard
 
 end CFSG.Quasithin.R3c9

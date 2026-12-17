@@ -32,8 +32,8 @@ theorem qElt_one : qElt 1 = TQ (basisC 1 + epsStar 1 • basisC 0) := by
 theorem basisC_one_add_ne_zero : basisC 1 + epsStar 1 • basisC 0 ≠ 0 := by
   intro h
   have h1 := congrArg (fun a => basisC.repr a 1) h
-  simp only [map_add, map_smul, Module.Basis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
-    Finsupp.single_apply, map_zero, Finsupp.coe_zero, Pi.zero_apply] at h1
+  simp only [map_add, map_smul, Module.Basis.repr_self, add_apply, smul_apply,
+    Finsupp.single_apply, map_zero, FunLike.coe_zero, Pi.zero_apply] at h1
   revert h1
   decide
 

@@ -22,7 +22,7 @@ open Equiv Equiv.Perm
 @[expose] def tau3 : Perm (Fin 7) := swap 0 1 * swap 2 3 * swap 4 5
 
 theorem cycleType_invol {σ : Perm (Fin 7)} (h2 : σ * σ = 1) (h1 : σ ≠ 1) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 2) 2 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 2) 2 := by
   have ho : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact h2) h1
   obtain ⟨n, hn⟩ := cycleType_prime_order (σ := σ) (by rw [ho]; exact Nat.prime_two)
   rw [ho] at hn
@@ -41,13 +41,13 @@ theorem isConj_tau {σ : Perm (Fin 7)} (h2 : σ * σ = 1) (h1 : σ ≠ 1) :
   rw [hn, Multiset.sum_replicate, smul_eq_mul, Fintype.card_fin] at hle
   have e1 : tau1.cycleType = Multiset.replicate 1 2 := by
     rw [cycleType_invol (by decide +kernel) (by decide +kernel),
-      (by decide +kernel : tau1.support.card = 2)]
+      (by decide +kernel : tau1.supportFinset.card = 2)]
   have e2 : tau2.cycleType = Multiset.replicate 2 2 := by
     rw [cycleType_invol (by decide +kernel) (by decide +kernel),
-      (by decide +kernel : tau2.support.card = 4)]
+      (by decide +kernel : tau2.supportFinset.card = 4)]
   have e3 : tau3.cycleType = Multiset.replicate 3 2 := by
     rw [cycleType_invol (by decide +kernel) (by decide +kernel),
-      (by decide +kernel : tau3.support.card = 6)]
+      (by decide +kernel : tau3.supportFinset.card = 6)]
   have hn2 : n = 0 ∨ n = 1 ∨ n = 2 := by omega
   rcases hn2 with rfl | rfl | rfl
   · exact Or.inl (isConj_iff_cycleType_eq.2 (by rw [hn, e1]))
@@ -86,41 +86,6 @@ theorem commTable_invol : ∀ a b : Fin 7,
 theorem common_fixed : ∀ c : Fin 7,
     (tD : Perm (Fin 7)) c = c → (sD : Perm (Fin 7)) c = c → c = 6 := by
   decide +kernel
-
-theorem sq_eq_one_of_commute_gens :
-    ∀ σ : Perm (Fin 7), σ * (sD : Perm (Fin 7)) = (sD : Perm (Fin 7)) * σ →
-      σ * (tD : Perm (Fin 7)) = (tD : Perm (Fin 7)) * σ → σ * σ = 1 := by
-  intro σ hs ht
-  have hs' : ∀ x, σ ((sD : Perm (Fin 7)) x) = (sD : Perm (Fin 7)) (σ x) := fun x => by
-    simpa only [Perm.mul_apply] using congrArg (fun p : Perm (Fin 7) => p x) hs
-  have ht' : ∀ x, σ ((tD : Perm (Fin 7)) x) = (tD : Perm (Fin 7)) (σ x) := fun x => by
-    simpa only [Perm.mul_apply] using congrArg (fun p : Perm (Fin 7) => p x) ht
-  have h6 : σ 6 = 6 := common_fixed _ (by rw [← ht']; rfl) (by rw [← hs']; rfl)
-  have h1 : σ 1 = (tD : Perm (Fin 7)) (σ 0) := ht' 0
-  have h3 : σ 3 = (sD : Perm (Fin 7)) (σ 1) := hs' 1
-  have h2 : σ 2 = (tD : Perm (Fin 7)) (σ 3) := ht' 3
-  have h5 : σ 5 = (sD : Perm (Fin 7)) (σ 4) := hs' 4
-  have hf : ∀ x, σ x = commTable (σ 0) (σ 4) x := by
-    intro x
-    fin_cases x
-    · rfl
-    · exact h1
-    · change σ 2 = commTable (σ 0) (σ 4) 2
-      rw [h2, h3, h1]
-      rfl
-    · change σ 3 = commTable (σ 0) (σ 4) 3
-      rw [h3, h1]
-      rfl
-    · rfl
-    · exact h5
-    · exact h6
-  have key := commTable_invol (σ 0) (σ 4)
-    (fun x => (hf _).symm.trans ((ht' x).trans (congrArg _ (hf x))))
-    (fun x => (hf _).symm.trans ((hs' x).trans (congrArg _ (hf x))))
-    (fun x y h => σ.injective ((hf x).trans (h.trans (hf y).symm)))
-  refine Equiv.Perm.ext fun x => ?_
-  rw [Perm.mul_apply, Perm.one_apply, hf (σ x), hf x]
-  exact key x
 
 theorem conj_witness (g τ w : Perm (Fin 7)) (h1 : w⁻¹ * τ * w ≠ τ)
     (h2 : (w⁻¹ * τ * w) * τ = τ * (w⁻¹ * τ * w)) :
@@ -213,7 +178,7 @@ theorem card_centralizer_eq_two_mul (τ u : Perm (Fin 7)) (hu : u * τ = τ * u)
     two_mul]
 
 theorem card_even_comm_tau {τ : Perm (Fin 7)} {k : ℕ} (h2 : τ * τ = 1) (h1 : τ ≠ 1)
-    (hsupp : τ.support.card = k * 2) (hk1 : k ≠ 0) (hu : swap 0 1 * τ = τ * swap 0 1)
+    (hsupp : τ.supportFinset.card = k * 2) (hk1 : k ≠ 0) (hu : swap 0 1 * τ = τ * swap 0 1)
     (hc : ((7 - k * 2).factorial * 2 ^ k * k.factorial) % 32 = 16) :
     Fintype.card {p : Perm (Fin 7) // p * τ = τ * p ∧ sign p = 1} % 16 = 8 := by
   have hk : τ.cycleType = Multiset.replicate k 2 := by

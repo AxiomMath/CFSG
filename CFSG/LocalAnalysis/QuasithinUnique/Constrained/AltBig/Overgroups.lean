@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Main
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Sylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenMain
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem core_even_overgroup {m : ℕ} (hm : 10 ≤ m) (hmev : Even m)
       (alternatingGroup (Fin m)).subtype_injective).symm
   rcases hK with hq | h3
   · have hq' : CFSG.Open.IsQuasisimple ↥(K.map (alternatingGroup (Fin m)).subtype) :=
-      open_isQuasisimple_of_mulEquiv hKe.symm hq
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv hKe.symm hq
     have hcomp : IsComponentOf (K.map (alternatingGroup (Fin m)).subtype)
         (X.map (alternatingGroup (Fin m)).subtype) := ⟨hKY, hsub', hq'⟩
     obtain ⟨k, -, -, hkm, ⟨ek⟩⟩ := structure_component p hcard hYA hB hcomp
@@ -77,7 +78,7 @@ theorem alt_overgroups_even {Γ : Type} [Group Γ] [Finite Γ] (L T X K : Subgro
   have hK2 : CFSG.Open.IsQuasisimple ↥((K.subgroupOf L).map ψ.toMonoidHom) ∨
       Nat.card ↥((K.subgroupOf L).map ψ.toMonoidHom) = 3 := by
     rcases hK with hq | h3
-    · exact Or.inl (AltBig.open_isQuasisimple_of_mulEquiv eK.symm (B1Red.isQuasisimple_to_open hq))
+    · exact Or.inl (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq))
     · exact Or.inr (by rw [Nat.card_congr eK.toEquiv]; exact h3)
   obtain ⟨n, hnm, ⟨e⟩⟩ := AltBig.core_even_overgroup hm hmev hT2 hTX2 hKX2 hsub2 hK2
   exact ⟨n, hnm, ⟨eK.symm.trans e⟩⟩

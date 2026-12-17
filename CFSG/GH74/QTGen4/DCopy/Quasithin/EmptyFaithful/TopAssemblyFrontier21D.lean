@@ -45,6 +45,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzN2Main
 public import CFSG.Quasithin.EmptyFaithful.T1515dD
 public import CFSG.Quasithin.EmptyFaithful.T1521STop
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIT1Ge7Top
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 
@@ -129,7 +130,7 @@ theorem qtfe_frontier21_partD_F4
       (input15120_pair_of_faithful xb42ListF xrankTwoExclF).1 xl2Block
       (input15120_pair_of_faithful xb42ListF xrankTwoExclF).2 input15120L45_holds
       (S151TC.input15120TwoB_of_l3res_corr_F4 hA3.1 hA3.2.1 hC27 hC129 hMS S151TC.l3ResCorr_holds)
-      (E9.input15120CompListCoarse_holds lemma115_3_List_native hA3.1 hA3.2.1 hB42 xlj
+      (E9.input15120CompListCoarse_holds QuasithinUnique.list115_proved hA3.1 hA3.2.1 hB42 xlj
         (input15120_pair_of_faithful xb42ListF xrankTwoExclF).1
         (theoremC118_of_noOuter noOuterFact) h126C h1416 h15CE)
       (input15120MLA_holds hA3.1 hA3.2.1) (input15120MLB_holds hA3.2.1)
@@ -162,7 +163,7 @@ theorem qtfe_frontier21_partD_F4
           knownFacts15122Types_final.l42),
       threeDHSRu := input15122ThreeDHSRu_of_local_corr_F4 hA3.1 hA3.2.1 hMS h1416 (input15122HSRuLocalCorr_of_combined input15122HSRuModels_holds),
       threeDM11 := input15122ThreeDM11_of_simple hA3.1 hA3.2.1 S151S8M11.input15122M11Normalizer_holds,
-      threeDLoc := input15122ThreeDLoc_of_simple (input15122ThreeDLocS_proved S151S9T.threeDChecks_cert),
+      threeDLoc := input15122ThreeDLoc_of_simple (input15122ThreeDLocS_proved Certificates.certificate4194),
       threeDZL2 := input15122ThreeDZL2_of_loc hA3.1 hA3.2.1 sporadicSixNotA38_holds (input15122ThreeDZL2Loc_of_simple xautFixSimple xzpInv),
       sevenV2InQ := input15124SevenV2InQ_of knownFacts15122Types_final h15CE hA3.1 hA3.2.1,
       offenderTransfer := input15128OffenderTransfer_holds,
@@ -201,7 +202,7 @@ theorem qtfe_frontier21_partD_F4
     stageRankNotTwo_of_basic_inputs_ce28_F4 hB42 h113 h1416 h1515 h157 h158 h1519 h15111 h15112 h15113
       h15114 h15115 (He9.input15204F112_of_untw hF204)
       (He9.input15204Dichotomy_of_basic_F4 h113 h1515 h157 h1519 h15112 h15113 h15114 h15115 hA3.1 hA3.2.1 hA3.2.2
-        (He9.input15204F112_of_untw hF204)) (He16.input15204BranchB_of_quasi_F4 H13.VolI.a36ForSQTK_holds (asc129StatementUsed_of_native hB113) (He17.input15204BranchBQuasi_proved_F4 hC27)) (asc129StatementUsed_of_native hB113) hA3.1 hA3.2.2 h134He hOrb lemma115_3_List_native insp15212_holds lemma122A_holds hC129 hC27 hcover hB51 hI16 hA8 input21Rank_of
+        (He9.input15204F112_of_untw hF204)) (He16.input15204BranchB_of_quasi_F4 H13.VolI.a36ForSQTK_holds (asc129StatementUsed_of_native hB113) (He17.input15204BranchBQuasi_proved_F4 hC27)) (asc129StatementUsed_of_native hB113) hA3.1 hA3.2.2 h134He hOrb QuasithinUnique.list115_proved insp15212_holds lemma122A_holds hC129 hC27 hcover hB51 hI16 hA8 input21Rank_of
       threeRankBlocks_holds input21ProperRank_of solvOvergroupsInBorel_holds (insp15224NoF2_proof hOrb0) hF318
       H13.VolI.a36ForSQTK_holds hA3.2.1 knownFacts15122Types_final cent3RankF2_holds (tail15215CoreW_of_certificates hOrb0) heNoSmallCommutatorModule_holds insp15227ParGood_holds (S152Z6.input15209Lift_proved_F4 (stageLemma15201_of_F4 h157 h15115) h1511one) hGoldP hHay F112S.titsRankCheck_cert (input15208F53Res_of_dichotomy2 hDich2)
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC44c
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -105,15 +107,6 @@ theorem sq_add_add_one {x : F} [Fintype F] (hF : Fintype.card F = 2 ^ 2) (h0 : x
   · exact h'
 
 omit [CharP F 2] in
-theorem eq_or_eq_sq {x r : F} (hx : x ^ 2 + x + 1 = 0) (hr : r ^ 2 + r + 1 = 0) :
-    r = x ∨ r = x ^ 2 := by
-  have h : (r - x) * (r - x ^ 2) = 0 := by
-    linear_combination hr - r * hx + (x - 1) * hx
-  rcases mul_eq_zero.mp h with h' | h'
-  · exact Or.inl (sub_eq_zero.mp h')
-  · exact Or.inr (sub_eq_zero.mp h')
-
-omit [CharP F 2] in
 theorem pow_three_eq_one [Fintype F] (hF : Fintype.card F = 2 ^ 2) {x : F} (h0 : x ≠ 0) :
     x ^ 3 = 1 := by
   have := FiniteField.pow_card_sub_one_eq_one x h0
@@ -145,7 +138,7 @@ theorem mu_cases [Fintype F] (hF : Fintype.card F = 2 ^ 2) {μ : F → F} (hμ1 
       have := congrArg μ hx
       rw [hμ0, hμadd, hμadd, hμ1, pow_two, hμmul, ← pow_two] at this
       exact this
-    exact eq_or_eq_sq hx hμx
+    exact root_cases hx hμx
   have hsq : ∀ x : F, x ≠ 0 → x ^ 2 = x⁻¹ := by
     intro x h0
     exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ, pow_three_eq_one hF h0])
@@ -157,7 +150,7 @@ theorem mu_cases [Fintype F] (hF : Fintype.card F = 2 ^ 2) {μ : F → F} (hμ1 
   have hμa : μ a = a ^ 2 := (hroot a ha0 ha1).resolve_left ha
   have hμb : μ b = b := (hroot b hb0 hb1).resolve_right (by rwa [hsq b hb0])
   have ha3 := pow_three_eq_one hF ha0
-  rcases eq_or_eq_sq (sq_add_add_one hF ha0 ha1) (sq_add_add_one hF hb0 hb1) with rfl | rfl
+  rcases root_cases (sq_add_add_one hF ha0 ha1) (sq_add_add_one hF hb0 hb1) with rfl | rfl
   · apply ha1
     have h : b = b ^ 2 := hμb.symm.trans hμa
     have h2 : b * (b - 1) = 0 := by linear_combination -h

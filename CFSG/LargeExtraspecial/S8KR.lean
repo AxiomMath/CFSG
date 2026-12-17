@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.S8KQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -43,7 +47,7 @@ theorem classify_N1bar {a : S.O} (ha : a ∈ N1bar S g t τ) (ha1 : a ≠ 1) :
   have hFhA : (S9.Fbar S g t).map (MulAut.conj (S.ρ D.h)).toMonoidHom ≤ N1bar S g t τ := by
     rintro _ ⟨f, hf, rfl⟩
     exact B.conj_mem D.hh (hFA hf)
-  obtain ⟨f₁, hf₁, f₂, hf₂, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨f₁, hf₁, f₂, hf₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun p hp k hk => (hab p (hFA hp) k (hFhA hk)).1) (B.N1bar_le_Fbar_sup ha)
   obtain ⟨f, hfF, rfl⟩ := hf₂
   have hf₁A := hFA hf₁
@@ -103,7 +107,7 @@ theorem classify_mul {e : S.O} (he : e * τ ∈ N1bar S g t τ) :
   obtain ⟨n, hn, hc⟩ := B.exists_comm_of_mem_N1bar he
   obtain ⟨hbad, hbadN⟩ := conj_bad haQ B.mem B.not_mem hn
   have hnτM : n * τ * n⁻¹ ∈ S.Mbar := hbad.1
-  rcases eq_one_or_eq_of_mem_zpowers htt hc with h | h
+  rcases mem_zpowers_involution htt hc with h | h
   ·
     have e1 : e = n * τ * n⁻¹ := by
       calc e = (e * τ) * τ⁻¹ := by group

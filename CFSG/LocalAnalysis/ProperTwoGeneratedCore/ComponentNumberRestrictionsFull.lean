@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ComponentNumberRestrictionsEven
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ComponentNumberRestrictions
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -62,8 +63,8 @@ theorem proper_full_core_no_three_even_components
     apply commutes_with_join_of_commutes R P Q
     · rwa [Subgroup.commutator_comm]
     · rwa [Subgroup.commutator_comm]
-  have htwo := commuting_two_subgroups_join_isPGroup (P ⊔ Q) R
-    (commuting_two_subgroups_join_isPGroup P Q
+  have htwo := two_join (P ⊔ Q) R
+    (two_join P Q
       (TL.isPGroup.map L.subtype) (TM.isPGroup.map M.subtype) hPQ)
     (TN.isPGroup.map N.subtype) hPQR
   obtain ⟨a, ha⟩ := pGroup_conjugate_into_sylow_within_overgroup
@@ -156,7 +157,7 @@ theorem ncard_le_two_of_no_three {α : Type*} [Finite α] (A : Set α)
   classical
   by_cases hnone : A = ∅
   · simp [hnone]
-  obtain ⟨a, ha⟩ := Set.nonempty_iff_ne_empty.mpr hnone
+  obtain ⟨a, ha⟩ := Set.ne_empty_iff_nonempty.mp hnone
   by_cases hone : ∀ b ∈ A, b = a
   · have hsubset : A ⊆ {a} := fun b hb => Set.mem_singleton_iff.mpr (hone b hb)
     exact (Set.ncard_le_ncard hsubset).trans (by simp)

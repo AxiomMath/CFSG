@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57R3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,10 +46,10 @@ theorem key4 (D : MinOffData ρ E₀) (hcard : Nat.card E₀ = 8) {a b c d e f :
   have m1 : swap e' f' ∈ conjE σ E₀ := swap_mem_conjE s4 s5 h1
   have m2 : swap 0 1 * swap 2 3 ∈ conjE σ E₀ := by
     have := conj_mem_conjE (σ := σ) h2
-    rwa [conj_swap_mul_swap, s0, s1, s2, s3] at this
+    rwa [conj_mul_swap, s0, s1, s2, s3] at this
   have m3 : swap 0 2 * swap 1 3 ∈ conjE σ E₀ := by
     have := conj_mem_conjE (σ := σ) h3
-    rwa [conj_swap_mul_swap, s0, s2, s1, s3] at this
+    rwa [conj_mul_swap, s0, s2, s1, s3] at this
   have hle : V0 ≤ conjE σ E₀ := by
     unfold V0
     rw [Subgroup.closure_le]

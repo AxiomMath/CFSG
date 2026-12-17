@@ -43,18 +43,6 @@ section Wreathed
 open CFSG.Wreathed.ActualProjectiveLayer CFSG.Wreathed.OriginalStationarityCoverageCriterion
   CFSG.Wreathed.SmallerRecognitionOriginalField
 
-theorem nonempty_baseSubgroup_mulEquiv (m : ℕ) :
-    Nonempty (baseSubgroup m ≃* Multiplicative (ZMod m) × Multiplicative (ZMod m)) := by
-  refine ⟨MulEquiv.mk' ((baseCoordinateEquiv m).trans
-    (Multiplicative.ofAdd.prodCongr Multiplicative.ofAdd)) fun x y => ?_⟩
-  obtain ⟨⟨a, b⟩, rfl⟩ := (baseCoordinateEquiv m).symm.surjective x
-  obtain ⟨⟨c, d⟩, rfl⟩ := (baseCoordinateEquiv m).symm.surjective y
-  have hmul : (baseCoordinateEquiv m).symm (a, b) * (baseCoordinateEquiv m).symm (c, d) =
-      (baseCoordinateEquiv m).symm (a + c, b + d) :=
-    Subtype.ext (element_base_mul m a b c d 0)
-  simp only [Equiv.trans_apply, hmul, Equiv.apply_symm_apply]
-  rfl
-
 theorem U_eq_modelBase {G : Type} [Group G] [Fintype G] {n : ℕ} (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ n)) (D : DValueData G)
     (hx : D.x = wreathModelHom S e (Original.x (2 ^ n)))
@@ -83,7 +71,7 @@ theorem U_eq_modelBase {G : Type} [Group G] [Fintype G] {n : ℕ} (S : Sylow 2 G
     have hodd : Odd (Nat.card D.A * k₀) := D.A_odd.mul hk₀odd
     rw [hsplit, Nat.factorization_mul (by positivity) (by
         rintro h0; rw [h0] at hodd; exact absurd hodd (by decide)),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hodd)
         (even_iff_two_dvd.mpr h)), add_zero]
   symm
@@ -107,7 +95,7 @@ theorem exists_dValueData_gwStep
       D.CharacterExtend ∧ D.PrincipalPair ∧ D.GWStep := by
   obtain ⟨D, hDp, hDf, hDm, hDx, hDz, hDS, hDA, hext, hpair⟩ :=
     exists_dValueData hnonab hrec n hn S e hfour p f hp hpodd hf hq5 hq3 hmodel hst hcov
-  obtain ⟨eB⟩ := nonempty_baseSubgroup_mulEquiv (2 ^ n)
+  obtain ⟨eB⟩ := ABGDGroups.nonempty_base_mulEquiv (2 ^ n)
   have hU := U_eq_modelBase S e D hDx hDz hDm
   let eU : D.U ≃* Multiplicative (ZMod (2 ^ n)) × Multiplicative (ZMod (2 ^ n)) :=
     (MulEquiv.subgroupCongr hU).trans ((modelBaseEquiv S e).symm.trans eB)

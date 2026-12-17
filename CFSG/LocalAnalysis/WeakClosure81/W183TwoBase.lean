@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183B2Defs
 import CFSG.LocalAnalysis.WeakClosure81.W183B2TwoA
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -79,15 +81,6 @@ theorem w183two_cj_centralizer (x : LGL 2 V) (A : Subgroup (LGL 2 V)) :
       group
 
 omit [Finite V] in
-theorem w183two_le_normalizer_of_comm {A B : Subgroup (LGL 2 V)}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.normalizer (B : Set (LGL 2 V)) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro a ha b hb
-  rw [h a ha b hb, mul_assoc, mul_inv_cancel, mul_one]
-  exact hb
-
-omit [Finite V] in
 theorem TwoCompBase.mem_normalizer_of_mem_centralizer₂ (h : TwoCompBase Y T L₁ L₂) {y : LGL 2 V}
     (hy : y ∈ Y ⊓ Subgroup.centralizer (L₂ : Set (LGL 2 V))) :
     y ∈ Subgroup.normalizer (L₁ : Set (LGL 2 V)) := by
@@ -110,51 +103,6 @@ theorem TwoCompBase.mem_normalizer_of_mem_centralizer₁ (h : TwoCompBase Y T L�
       Subgroup.centralizer_le_normalizer _ hy.2
     have hcj₁ : cj y L₁ = L₁ := Subgroup.mem_normalizer_iff_map_conj_eq.mp hyN₁
     exact h.ne (h2.1.symm.trans hcj₁).symm
-
-theorem w183two_exists_mul_of_mem_sup {G : Type*} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ a ∈ A, ∃ b ∈ B, a * b = x)
-    (fun y hy => ?_) ?_ (fun y z _ _ ihy ihz => ?_) (fun y _ ihy => ?_) hx
-  · rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  · exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  · obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := ihy
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := ihz
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    calc (a₁ * a₂) * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-      _ = a₁ * (b₁ * a₂) * b₂ := by rw [hcomm a₂ ha₂ b₁ hb₁]
-      _ = (a₁ * b₁) * (a₂ * b₂) := by group
-  · obtain ⟨a, ha, b, hb, rfl⟩ := ihy
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := (mul_inv_rev b a).symm
-      _ = (a * b)⁻¹ := by rw [hcomm a ha b hb]
-
-omit [Finite V] in
-theorem w183two_fixSub_sup (A B : Subgroup (LGL 2 V)) :
-    fixSub (A ⊔ B) = fixSub A ⊓ fixSub B := by
-  refine le_antisymm ?_ ?_
-  · intro v hv
-    exact ⟨fun a ha => hv a (Subgroup.mem_sup_left ha),
-      fun b hb => hv b (Subgroup.mem_sup_right hb)⟩
-  · intro v hv
-    let S : Subgroup (LGL 2 V) :=
-      { carrier := {g | g v = v}
-        one_mem' := rfl
-        mul_mem' := by
-          intro a b ha hb
-          show a (b v) = v
-          rw [hb, ha]
-        inv_mem' := by
-          intro a ha
-          show a⁻¹ v = v
-          calc a⁻¹ v = a⁻¹ (a v) := by rw [ha]
-            _ = v := LinearEquiv.symm_apply_apply a v }
-    have hle : A ⊔ B ≤ S :=
-      sup_le (fun a ha => hv.1 a ha) (fun b hb => hv.2 b hb)
-    exact fun g hg => hle hg
 
 omit [Finite V] in
 theorem TwoCompBase.mem_normalizer_iff (h : TwoCompBase Y T L₁ L₂) {y : LGL 2 V} (hy : y ∈ Y) :
@@ -322,7 +270,7 @@ theorem w183two_two_top_eq (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ) (hL : TwoC
       have hzT : z ∈ fixSub T := by rw [← hc.zs_eq]; exact hz
       exact hzT t ht
     rw [mul_apply_eq_comp, htz]
-    obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := w183two_exists_mul_of_mem_sup hL.comm hl
+    obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := mem_sup_of_comm hL.comm hl
     rw [mul_apply_eq_comp]
     have h1 : l₁ (l₂ z) - l₂ z ∈ commSpace L₁ ⊤ :=
       sub_mem_commSpace (K := L₁) (U := ⊤) hl₁ trivial
@@ -390,7 +338,7 @@ theorem w183two_two_false_of_mod (hc : Br2Common Y Γ VA T 𝒢 Zs m i₀ δ)
     calc commSpace L₁ ⊤ ⊓ commSpace L₂ ⊤
         ≤ fixSub L₂ ⊓ fixSub L₁ := inf_le_inf hE₁fix hE₂fix
       _ = fixSub L₁ ⊓ fixSub L₂ := inf_comm _ _
-      _ = fixSub (L₁ ⊔ L₂) := (w183two_fixSub_sup L₁ L₂).symm
+      _ = fixSub (L₁ ⊔ L₂) := (w183b2_fixSub_sup L₁ L₂).symm
       _ = ⊥ := w183two_two_fixSub_eq_bot hc.toBr1Base hL
   have hb_e : ∀ b ∈ B, b e₁ + b e₂ = e₁ + e₂ := by
     intro b hb

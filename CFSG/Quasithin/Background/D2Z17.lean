@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.D2Z16
 public import CFSG.Quasithin.Background.D2Conj
 public import CFSG.Quasithin.Background.D2Z14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -32,7 +34,7 @@ theorem card_sup_pCoreOf {A : Subgroup (MulAut V)} (hV : ∀ v : V, v ^ 2 = 1) (
     rintro x ⟨hxP, hxA⟩
     exact Subgroup.mem_bot.mpr (eq_one_of_sq_eq_one_of_mem_pCoreOf hxP
       (hA2.isElemAbelian2.2 x hxA))
-  rw [card_sup_of_normalizes hn hinf, d.card_P, h14.card_A hV]
+  rw [inv_card_sup hn hinf, d.card_P, h14.card_A hV]
 
 theorem D2_22_structure (hV : ∀ v : V, v ^ 2 = 1) (h : D217Hyp X r) {A : Subgroup (MulAut V)}
     (hA : A ∈ QhatStar X) (hrk : 1 < rk A) :

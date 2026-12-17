@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCBasic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -16,34 +17,6 @@ open scoped commutatorElement
 section Cards
 
 variable {X : Type*} [Group X]
-
-theorem card_sup_mul_card_inf_of_normal' (A B : Subgroup X) [A.Normal] :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf_of_le_normalizer' {A B : Subgroup X}
-    (hB : B ≤ Subgroup.normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set X)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal' (A.subgroupOf N) (B.subgroupOf N)
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-      Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAN, inf_eq_left.mpr hB,
-      inf_eq_left.mpr (sup_le hAN hB)]
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    ext x
-    simp [Subgroup.mem_subgroupOf]
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc _ hAN, hc _ hB] at h
-  exact h
 
 end Cards
 
@@ -272,7 +245,7 @@ theorem card_torus [Finite V] {l : List (V × V)} (hl : IsFrame Q l) :
           Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h3, hcardB])
         have : ρ ∈ A ⊓ Subgroup.zpowers ρ := by rw [heq]; exact Subgroup.mem_zpowers ρ
         exact hρA this.1
-    have h := card_sup_mul_card_inf_of_le_normalizer' hB
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
     rw [hinf, hcardB, mul_one, ih hl'] at h
     rw [torus_cons, sup_comm, h, List.length_cons, pow_succ]
 

@@ -12,10 +12,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isElemAbelian_V154_c4 {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) :
-    IsElemAbelian 2 (V154 T Mc M) :=
-  isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ hq hM.1.1)
-
 theorem exists_gen_T4 {T Mc M : Subgroup G}
     (h4 : Nonempty (↥(autOn T (V154 T Mc M)) ≃* Multiplicative (ZMod 4))) :
     ∃ τ : MulAut (V154 T Mc M), τ ∈ autOn T (V154 T Mc M) ∧ orderOf τ = 4 ∧
@@ -81,7 +77,7 @@ theorem exists_four4Data {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc) 
     rw [hV]
     exact le_normalizer_VZ T M
   have hTM : T ≤ M := hM.1.1.2
-  have hsyl : IsSylowTwoOf T M := isSylowTwoOf_of_le151 hq.sylow hTM
+  have hsyl : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo hq.sylow hTM
   have h4' := h4
   obtain ⟨hcardV, ⟨hel, hc9, tt, htt2, hinv, hA₀⟩, he⟩ := h4'
   obtain ⟨τ, hτT, hτ4, hT⟩ := exists_gen_T4 he
@@ -137,12 +133,12 @@ theorem exists_setting_four {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T M
     · exact absurd h3 (not_ce15Three_of_four hq hM h4)
   have hVT : V154 T Mc M ≤ T := by
     rw [hV]
-    exact (isTwoReducedIn_VZ hq hM.1.1).2
+    exact (s14118_isTwoReducedIn hq hM.1.1).2
   have hZV : quasithinOmegaOneCenter T ≤ V154 T Mc M := by
     rw [hV]
     exact le_conjClosure _ _
   have hJC : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
-    le_inf (thompsonJ_le_self151 T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
+    le_inf (S152Fin.thompsonJ_le_left T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
   have hrank : 1 < CFSG.Open.pRank 2 T :=
     one_lt_pRank_of_card hVe hVT (by have := h4.card_eq; omega)
   have hJR : thompsonJ T = thompsonJ (T ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) := by

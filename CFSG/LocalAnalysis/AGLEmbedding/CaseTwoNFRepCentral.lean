@@ -157,7 +157,7 @@ theorem D1PhaseThree.rep_central (h : D1PhaseThree p P M H R) (hR3 : IsPGroup 3 
     exact ((Commute.zpow_left (show Commute b a from hab.symm) n)).eq
   have hFel : IsElemAbelian 3 F := by
     refine isElemAbelian_sup_zpowers_of_mem_centralizer
-      (isElemAbelian_sup_zpowers_of_mem_centralizer (isElemAbelian_zpowers_three (hr'3 0))
+      (isElemAbelian_sup_zpowers_of_mem_centralizer (SBd19F.isElemAbelian_zpowers_of_cube (hr'3 0))
         (Subgroup.le_centralizer_iff.mp (hzc _ _ (hcommG 0 1 (Ne.symm hN)))
           (Subgroup.mem_zpowers _)) (hr'3 1))
       (Subgroup.le_centralizer_iff.mp (sup_le (hzc _ _ (hcommG 0 2 (Ne.symm hA20)))

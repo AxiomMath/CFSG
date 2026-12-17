@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec16.Item166Res6ProofE9L
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,14 +20,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {K : Type} [Field K]
 
-theorem ringEquiv_eq_one_of_card_prime {r : ℕ} (hr : r.Prime) (hK : Nat.card K = r)
-    (σ : K ≃+* K) : σ = 1 := by
-  obtain ⟨-, -, -, -, hcard, -⟩ :=
-    CFSG.Semidihedral.FixedFieldData.finite_field_automorphism_fixed_field_cardinality r 1 hr
-      le_rfl K (by rw [pow_one]; exact hK)
-  have : Subsingleton (K ≃+* K) := (Nat.card_eq_one_iff_unique.mp hcard).1
-  exact Subsingleton.elim _ _
-
 theorem dualAut_apply_of_mem_fourPSL {v : projectiveSL 3 K} (hv : v ∈ fourPSL (K := K)) :
     dualAut 3 K v = v := by
   obtain ⟨g, hg, rfl⟩ := hv
@@ -33,7 +28,7 @@ theorem dualAut_apply_of_mem_fourPSL {v : projectiveSL 3 K} (hv : v ∈ fourPSL 
   have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right (mul_self_of_mem_fourSL hg)
   rw [hinv]
   obtain ⟨u, -, rfl⟩ := hg
-  apply sl_ext
+  apply Sec11.Item1118Res2Proof.sl_ext
   rw [Matrix.SpecialLinearGroup.coe_transpose, coe_diagSL, diagonal_transpose]
 
 theorem conjAut_diagFirst_apply_of_mem_fourPSL (d : Kˣ) {v : projectiveSL 3 K}
@@ -75,13 +70,6 @@ theorem det_diagFirst (d : Kˣ) : Matrix.GeneralLinearGroup.det (diagFirst d) = 
   apply Units.ext
   rw [Matrix.GeneralLinearGroup.val_det_apply, coe_diagFirst, det_diagonal, Fin.prod_univ_three]
   simp
-
-theorem det_scalar_three (u : Kˣ) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.scalar (Fin 3) u) = u ^ 3 := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_scalar,
-    Matrix.scalar_apply, det_diagonal, Fin.prod_univ_three, Units.val_pow_eq_pow_val]
-  ring
 
 theorem aut_cases_projectiveSL [Finite K] (hσ : ∀ σ : K ≃+* K, σ = 1)
     (α : MulAut (projectiveSL 3 K)) :

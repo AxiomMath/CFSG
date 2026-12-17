@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.GroupTheory.SmallFixedTwoGroup
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {G : Type*} [Group G]
-
-theorem apply_apply_of_mul_self_eq_one {θ : MulAut G} (hθ : θ * θ = 1) (x : G) : θ (θ x) = x := by
-  rw [← MulAut.mul_apply, hθ, MulAut.one_apply]
 
 theorem apply_twist_eq_inv {θ : MulAut G} (hθ : θ * θ = 1) (x : G) :
     θ (x⁻¹ * θ x) = (x⁻¹ * θ x)⁻¹ := by
@@ -40,10 +38,6 @@ theorem inverted_mul_iff_commute {θ : MulAut G} {x y : G} (hx : θ x = x⁻¹) 
     exact h'.symm
   · intro h
     rw [h, mul_inv_rev]
-
-theorem mul_comm_of_apply_eq_inv {θ : MulAut G} {R : Subgroup G} (hR : ∀ r ∈ R, θ r = r⁻¹) :
-    ∀ a ∈ R, ∀ b ∈ R, a * b = b * a := fun a ha b hb =>
-  (inverted_mul_iff_commute (hR a ha) (hR b hb)).1 (hR (a * b) (R.mul_mem ha hb))
 
 theorem card_le_card_fixedSubgroup_mul_card_inverted [Finite G] {θ : MulAut G}
     (hθ : θ * θ = 1) :

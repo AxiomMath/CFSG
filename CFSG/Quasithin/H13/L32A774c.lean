@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32ASecSplit
 public import CFSG.Quasithin.H13.L32A774a
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,7 +14,7 @@ open scoped IsMulCommutative
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem v_le_sL {T L V : Subgroup G} : V ≤ sL T L V := v_le_fsuU.trans (le_conjClosure _ _)
+theorem v_le_sL {T L V : Subgroup G} : V ≤ sL T L V := L1447.V_le_U.trans (le_conjClosure _ _)
 
 namespace Ctx73
 
@@ -71,7 +72,7 @@ theorem exists_compl_pTwo : ∃ N : Subgroup G, V ≤ N ∧ N ≤ C.pTwo ∧
     ⟨C.sL_le_P hs, v_le_sL (C.sq_mem C.u0_eq hs)⟩
   have hVP2 : V ≤ C.pTwo := v_le_sL.trans hSP2
   have hP2L : L ≤ Subgroup.normalizer (C.pTwo : Set G) :=
-    le_normalizer_of_conj_mem' fun l hl p hp => ⟨
+    le_normalizer_of_conj fun l hl p hp => ⟨
       (Subgroup.mem_normalizer_iff.mp (hPn hl) p).mp hp.1, by
         rw [conj_pow]
         exact (Subgroup.mem_normalizer_iff.mp (hLS hl) _).mp hp.2⟩

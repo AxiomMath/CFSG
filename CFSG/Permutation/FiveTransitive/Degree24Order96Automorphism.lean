@@ -132,8 +132,8 @@ private theorem perm_six_mulEquiv_swap_support
     (e : Equiv.Perm F ≃* Equiv.Perm B)
     (τ : Equiv.Perm F)
     (hτ : τ.IsSwap) :
-    (e τ).support.card = 2 ∨
-      (e τ).support.card = 6 := by
+    (e τ).supportFinset.card = 2 ∨
+      (e τ).supportFinset.card = 6 := by
   classical
   let g : Equiv.Perm B := e τ
   have hτOrder : orderOf τ = 2 :=
@@ -151,16 +151,16 @@ private theorem perm_six_mulEquiv_swap_support
   have hsum := g.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgOrder] at hsum
-  have hgSupportLe : g.support.card ≤ 6 := by
+  have hgSupportLe : g.supportFinset.card ≤ 6 := by
     calc
-      g.support.card ≤ Fintype.card B :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card B :=
+        Finset.card_le_univ g.supportFinset
       _ = 6 := hBcard
   have hmPos : 0 < m + 1 := Nat.succ_pos m
   have hcases :
-      g.support.card = 2 ∨
-        g.support.card = 4 ∨
-          g.support.card = 6 := by
+      g.supportFinset.card = 2 ∨
+        g.supportFinset.card = 4 ∨
+          g.supportFinset.card = 6 := by
     omega
   rcases hcases with htwo | hfour | hsix
   · exact Or.inl htwo
@@ -208,8 +208,8 @@ theorem perm_six_bijectiveHom_swap_support
     (hα : Function.Bijective α)
     (τ : Equiv.Perm F)
     (hτ : τ.IsSwap) :
-    (α τ).support.card = 2 ∨
-      (α τ).support.card = 6 := by
+    (α τ).supportFinset.card = 2 ∨
+      (α τ).supportFinset.card = 6 := by
   let e : Equiv.Perm F ≃* Equiv.Perm B :=
     MulEquiv.ofBijective α hα
   simpa only [e, MulEquiv.ofBijective_apply] using

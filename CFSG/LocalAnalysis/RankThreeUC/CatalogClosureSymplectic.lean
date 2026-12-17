@@ -6,6 +6,7 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.Helpers
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.StatedAPI
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -98,29 +99,9 @@ noncomputable def spIsom (n : ℕ) (K : Type) [Field K] : StatedSp n K ≃* isom
         refine ⟨(toLinEquiv (Fin n ⊕ Fin n) K).symm g', (mem_statedSp_iff_isom _).2 ?_, by simp⟩
         simpa using hg'))
 
-theorem scalars_subgroupOf_eq_bot [CharP K 2] (hn : 1 ≤ n) :
-    (StatedScalars (Fin n ⊕ Fin n) K).subgroupOf (StatedSp n K) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro g hg
-  rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hg
-  obtain ⟨c, hc⟩ := hg
-  have hmem : Matrix.GeneralLinearGroup.scalar (Fin n ⊕ Fin n) c ∈ StatedSp n K := by
-    rw [hc]; exact g.2
-  have hsq : c ^ 2 = 1 := (CFSG.LieType.Classical.scalar_mem_statedSp_iff hn c).1 hmem
-  have hc1 : c = 1 := by
-    apply Units.ext
-    have h2 : (c : K) ^ 2 = 1 := by simpa using congrArg Units.val hsq
-    have h1 : ((c : K) - 1) ^ 2 = 0 := by
-      linear_combination h2 + (1 - (c : K)) * (CharTwo.two_eq_zero : (2 : K) = 0)
-    have := (pow_eq_zero_iff two_ne_zero).mp h1
-    simpa [sub_eq_zero] using this
-  apply Subtype.ext
-  rw [← hc, hc1, map_one]
-  rfl
-
 noncomputable def projEquiv [CharP K 2] (hn : 1 ≤ n) :
     StatedProj (StatedSp n K) ≃* StatedSp n K :=
-  (QuotientGroup.quotientMulEquivOfEq (scalars_subgroupOf_eq_bot hn)).trans
+  (QuotientGroup.quotientMulEquivOfEq (GLTheoremB.MovingAround.Inputs273d.statedScalars_subgroupOf_sp hn)).trans
     QuotientGroup.quotientBot
 
 noncomputable def spModelEquiv [CharP K 2] (hn : 1 ≤ n) :
@@ -140,7 +121,7 @@ theorem not_rankThreeUC_of_closure_top {G : Type} [Group G] [Finite G] (hS : Sta
   have h3 : rankThreeLocalRank p G = 3 := sigmaA_local_rank_three hS.rank p hp
   obtain ⟨H, hH2, hHr⟩ := rankThreeLocalRank_attained p (by rw [h3]; norm_num)
   obtain ⟨E, hEH, hEab, hEcard⟩ :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained p hprime H
+    PreuniquenessRankFour.Helpers.pRank_attained p hprime H
   rw [hHr, h3] at hEcard
   obtain ⟨S0, hS0bot, hS02, hHeq⟩ := hH2
   have hEp : IsPGroup p E := fun x => ⟨1, by
@@ -155,20 +136,6 @@ theorem not_rankThreeUC_of_closure_top {G : Type} [Group G] [Finite G] (hS : Sta
     exact (hprime.odd_of_ne_two hp2).pow
   have hEN : E ≤ normalizer (S0 : Set G) := hHeq ▸ hEH
   exact twoLocalClosure_ne_top hS hUC hp hEp hE2 (h E S0 hEodd hS0bot hS02 hEN)
-
-theorem twoLocalClosure_eq_top_of_equiv {G H : Type} [Group G] [Group H] (Φ : G ≃* H)
-    (E : Subgroup G) (h : twoLocalClosure (E.map Φ.toMonoidHom) = ⊤) :
-    twoLocalClosure E = ⊤ := by
-  have hle := map_twoLocalClosure_le Φ.symm (E.map Φ.toMonoidHom)
-  have hE : (E.map Φ.toMonoidHom).map Φ.symm.toMonoidHom = E := by
-    ext x
-    constructor
-    · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-      simpa using hz
-    · intro hx
-      exact ⟨Φ x, ⟨x, hx, rfl⟩, by simp⟩
-  rw [hE, h, Subgroup.map_top, MonoidHom.range_eq_top.2 Φ.symm.surjective] at hle
-  exact top_le_iff.mp hle
 
 theorem not_rankThreeUC_of_PSp {G : Type} [Group G] [Finite G] (hS : Standing G) {n : ℕ}
     (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -237,10 +204,6 @@ section Scalars
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
-theorem statedScalars_subgroupOf_le_center (A : Subgroup (GL ι K)) :
-    (StatedScalars ι K).subgroupOf A ≤ Subgroup.center A :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _
-
 theorem eq_one_of_sq_eq_one_of_mem_statedScalars [CharP K 2] (A : Subgroup (GL ι K)) {z : A}
     (hz : z ∈ (StatedScalars ι K).subgroupOf A) (h2 : z ^ 2 = 1) : z = 1 := by
   obtain ⟨c, hc⟩ := hz
@@ -279,7 +242,7 @@ theorem not_rankThreeUC_of_proj {G : Type} [Group G] [Finite G] (hS : Standing G
     rw [MonoidHom.mem_ker]
     show e.symm (QuotientGroup.mk z) = 1 ↔ _
     rw [map_eq_one_iff _ e.symm.injective, QuotientGroup.eq_one_iff]
-  exact not_rankThreeUC_of_lift hS φ hφ (hker ▸ statedScalars_subgroupOf_le_center A)
+  exact not_rankThreeUC_of_lift hS φ hφ (hker ▸ StatedAPI.statedScalars_subgroupOf_le_center A)
     (fun z hz h2 => eq_one_of_sq_eq_one_of_mem_statedScalars A (hker ▸ hz) h2) h
 
 theorem not_rankThreeUC_of_proj_gen {G : Type} [Group G] [Finite G] (hS : Standing G)
@@ -296,7 +259,7 @@ theorem not_rankThreeUC_of_proj_gen {G : Type} [Group G] [Finite G] (hS : Standi
     show e.symm (QuotientGroup.mk z) = 1 ↔ _
     rw [map_eq_one_iff _ e.symm.injective, QuotientGroup.eq_one_iff]
   obtain ⟨t, ht, htn⟩ := hnt
-  refine not_rankThreeUC_of_lift_gen hS φ hφ (hker ▸ statedScalars_subgroupOf_le_center A)
+  refine not_rankThreeUC_of_lift_gen hS φ hφ (hker ▸ StatedAPI.statedScalars_subgroupOf_le_center A)
     (fun z hz h2 => eq_one_of_sq_eq_one_of_mem_statedScalars A (hker ▸ hz) h2) 𝒯 hconj
     ⟨t, ht, fun h1 => htn (hker ▸ h1)⟩ h
 

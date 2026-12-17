@@ -45,38 +45,6 @@ theorem height_rootB : height rootB = 1 := by decide
 theorem height_rootC : height rootC = 4 := by decide
 theorem height_rootD : height rootD = 5 := by decide
 
-private theorem diagramMap_conj_pinnedX_fixed {K : Type} [Field K]
-    {β : Fin TwistTag.D4.tag.rank → ℤ}
-    (hβ : IsRoot TwistTag.D4.tag β) (hfix : permLattice TwistTag.D4.perm β = β) (c : K) :
-    diagramMap TwistTag.D4 K * pinnedX TwistTag.D4.tag K β c * (diagramMap TwistTag.D4 K)⁻¹ =
-      pinnedX TwistTag.D4.tag K β c := by
-  obtain ⟨ε, hε, hP⟩ := diagramMap_conj_pinnedX (K := K) TwistTag.D4 hβ
-  rw [hfix] at hP
-  have hP3 : diagramMap TwistTag.D4 K ^ 3 = 1 := diagramMap_pow_order TwistTag.D4 K
-  have e : ∀ k : ℕ, ∀ d : K, diagramMap TwistTag.D4 K ^ k * pinnedX TwistTag.D4.tag K β d *
-      (diagramMap TwistTag.D4 K ^ k)⁻¹ = pinnedX TwistTag.D4.tag K β (ε ^ k * d) := by
-    intro k d
-    induction k generalizing d with
-    | zero => simp
-    | succ k ih =>
-      have hstep : diagramMap TwistTag.D4 K ^ (k + 1) * pinnedX TwistTag.D4.tag K β d *
-          (diagramMap TwistTag.D4 K ^ (k + 1))⁻¹ =
-          diagramMap TwistTag.D4 K * (diagramMap TwistTag.D4 K ^ k * pinnedX TwistTag.D4.tag K β d *
-            (diagramMap TwistTag.D4 K ^ k)⁻¹) * (diagramMap TwistTag.D4 K)⁻¹ := by
-        rw [pow_succ', mul_inv_rev]
-        group
-      rw [hstep, ih, hP]
-      congr 1
-      ring
-  have h1 := e 3 1
-  simp only [hP3, inv_one, one_mul, mul_one] at h1
-  have h2 := pinnedX_injective TwistTag.D4.tag K β h1
-  have h3 : ε ^ 3 = ε := by linear_combination ε * hε
-  have hε1 : ε = 1 := by
-    rw [h3] at h2
-    exact h2.symm
-  rw [hP, hε1, one_mul]
-
 variable {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] [CharP K 3]
   (hK : Nat.card K = (3 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (3 ^ f))
 include hf hK hσ
@@ -175,5 +143,26 @@ theorem conj_mul_twisted (δ : MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRi
   rw [← map_inv MulAut.conj, inv_inv]
   ext x
   simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+
+public theorem cov_rootC_fixed : permLattice TwistTag.D4.perm rootC = rootC := by
+  decide
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem la_rootB_fixed : permLattice TwistTag.D4.perm rootB = rootB := by
+  decide +kernel
 
 end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3

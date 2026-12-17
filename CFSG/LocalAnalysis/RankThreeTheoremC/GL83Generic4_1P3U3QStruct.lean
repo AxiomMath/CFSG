@@ -12,19 +12,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem u3qs_mk_inj {C : Type*} [Group C] [Finite C] {T : Subgroup C}
-    (hT : IsPGroup 3 T) {a b : C} (ha : a ∈ T) (hb : b ∈ T)
-    (h : QuotientGroup.mk' (primeComplementCore (G := C) 3) a =
-      QuotientGroup.mk' (primeComplementCore (G := C) 3) b) : a = b := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hO : a⁻¹ * b ∈ primeComplementCore (G := C) 3 := QuotientGroup.eq.mp h
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hT ⟨a⁻¹ * b, T.mul_mem (T.inv_mem ha) hb⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have h1 : orderOf (a⁻¹ * b) = 1 := Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow_left k (primeComplementCore_coprime 3)) (dvd_of_eq hk)
-    (Subgroup.orderOf_dvd_natCard _ hO)
-  rwa [orderOf_eq_one_iff, inv_mul_eq_one] at h1
-
 private theorem u3qs_sylow_facts (hK1 : U3SylowData) {P : Sylow 3 G} {M : Subgroup G} {x : G}
     (hgen : IsGenericPoint 3 P M x) {J : Subgroup G} (hJ : IsU3Normal M x J) :
     (∀ t ∈ (P : Subgroup G) ⊓ J, t ^ 3 = 1) ∧ ¬ IsMulCommutative ↥((P : Subgroup G) ⊓ J) := by
@@ -56,7 +43,7 @@ private theorem u3qs_sylow_facts (hK1 : U3SylowData) {P : Sylow 3 G} {M : Subgro
         QuotientGroup.mk' (primeComplementCore (G := C) 3) 1 := by
       rw [map_pow, map_one]
       exact h3
-    have h5 := u3qs_mk_inj hP'p (pow_mem (mem_subgroupOf.mpr ht.1) 3) (one_mem _) h4
+    have h5 := u3q_mk_inj hP'p (pow_mem (mem_subgroupOf.mpr ht.1) 3) (one_mem _) h4
     exact congrArg Subtype.val h5
   refine ⟨hexp, fun hcomm => hT'n ⟨⟨fun a b => Subtype.ext ?_⟩⟩⟩
   have hpre : ∀ a : ↥(T' : Subgroup ↥(r1sBar x J)),
@@ -110,7 +97,7 @@ private theorem u3qs_key (hK2 : U3AutData) {P : Sylow 3 G} {M : Subgroup G} {x :
       have h4 : ρ t ∈ r1sBar x J ⊓ reducedCentralizerOfJ x J := ⟨h2, h1⟩
       rw [hbot, mem_bot] at h4
       rw [h4, map_one]
-    exact Subtype.ext (u3qs_mk_inj hP'p (hTP t.2) (one_mem _) h3)
+    exact Subtype.ext (u3q_mk_inj hP'p (hTP t.2) (one_mem _) h3)
   have hcardT : Nat.card ↥((((P : Subgroup G) ⊓ J).subgroupOf C).map χ) = 3 ^ 3 := by
     have e1 : (χ.comp (((P : Subgroup G) ⊓ J).subgroupOf C).subtype).range =
         (((P : Subgroup G) ⊓ J).subgroupOf C).map χ := by
@@ -161,7 +148,7 @@ theorem u3_qstruct (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : U3SylowData)
     let f : W →* reducedCentralizerOfJ x J :=
       (ρ.comp W.subtype).codRestrict _ fun w => ((hWm w).mp w.2).2
     have hfi : Function.Injective f := fun a b hab => Subtype.ext
-      (u3qs_mk_inj hP'p (mem_subgroupOf.mpr ((hWm a).mp a.2).1)
+      (u3q_mk_inj hP'p (mem_subgroupOf.mpr ((hWm a).mp a.2).1)
         (mem_subgroupOf.mpr ((hWm b).mp b.2).1) (congrArg Subtype.val hab))
     have : IsCyclic W := isCyclic_of_injective f hfi
     exact isCyclic_of_surjective (W.equivMapOfInjective C.subtype C.subtype_injective)
@@ -178,7 +165,7 @@ theorem u3_qstruct (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : U3SylowData)
     rw [r1s_reducedCentralizerOfJ_eq, mem_centralizer_iff] at hwD
     have h1 : ρ ⟨t, htC⟩ * ρ w = ρ w * ρ ⟨t, htC⟩ := hwD _ htJ
     have h2 : (⟨t, htC⟩ : C) * w = w * ⟨t, htC⟩ :=
-      u3qs_mk_inj hP'p (mul_mem htP hwP') (mul_mem hwP' htP) (by rw [map_mul, map_mul, h1])
+      u3q_mk_inj hP'p (mul_mem htP hwP') (mul_mem hwP' htP) (by rw [map_mul, map_mul, h1])
     exact congrArg Subtype.val h2
   ·
     refine eq_bot_iff.mpr ?_
@@ -189,7 +176,7 @@ theorem u3_qstruct (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : U3SylowData)
       have h2 : ρ w ∈ r1sBar x J ⊓ reducedCentralizerOfJ x J := ⟨hwJ, hwD⟩
       rw [hbot, mem_bot] at h2
       rw [h2, map_one]
-    have h3 : w = 1 := u3qs_mk_inj hP'p (mem_subgroupOf.mpr hwP) (one_mem _) h1
+    have h3 : w = 1 := u3q_mk_inj hP'p (mem_subgroupOf.mpr hwP) (one_mem _) h1
     rw [mem_bot, h3]
     rfl
   ·

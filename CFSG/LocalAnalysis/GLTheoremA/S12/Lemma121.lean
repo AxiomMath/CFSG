@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Common
 public import CFSG.SignalizerFunctorTheorem.ElementaryAbelian
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma73AuxN11
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem exists_D'' (h : Cfg12 G m p B x L D K) {E : Subgroup G} (hE : IsE3 p B E
   have : Fact p.Prime := ⟨hp⟩
   have hzB : Subgroup.zpowers x ≤ B := Subgroup.zpowers_le.2 h.tri.mem
   have hSB : Subgroup.zpowers x ⊔ E ≤ B := sup_le hzB hE.1
-  have hSel : IsElemAbelian p (Subgroup.zpowers x ⊔ E) := isElemAbelian_mono h.tri.bmax.1 hSB
+  have hSel : IsElemAbelian p (Subgroup.zpowers x ⊔ E) := MovingAround.l1110_isElemAbelian_of_le h.tri.bmax.1 hSB
   obtain ⟨F, hFS, -, hdisj, hsup⟩ := CFSG.SignalizerFunctorTheorem.exists_complement_containing hp hSel
     (le_sup_left : Subgroup.zpowers x ≤ Subgroup.zpowers x ⊔ E) (bot_le : (⊥ : Subgroup G) ≤ Subgroup.zpowers x ⊔ E)
     (inf_bot_eq _)
@@ -65,8 +66,8 @@ theorem exists_D'' (h : Cfg12 G m p B x L D K) {E : Subgroup G} (hE : IsE3 p B E
   have hSE : p ^ 3 ≤ Nat.card ↥(Subgroup.zpowers x ⊔ E) := by
     rw [← hE.2.2]
     exact Subgroup.card_le_of_le le_sup_right
-  have hFel : IsElemAbelian p F := isElemAbelian_mono hSel hFS
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (isPGroup_of_isElemAbelian hFel)
+  have hFel : IsElemAbelian p F := MovingAround.l1110_isElemAbelian_of_le hSel hFS
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFel)
   have hk2 : 2 ≤ k := by
     rw [hzc, hk, ← pow_succ'] at hcard
     have : p ^ 3 ≤ p ^ (k + 1) := hcard ▸ hSE
@@ -86,15 +87,15 @@ theorem l121_layer_D'' (h : Cfg12 G m p B x L D K) (hin : Inputs121 G p) {E D'' 
   have hzB : Subgroup.zpowers x ≤ B := Subgroup.zpowers_le.2 h.tri.mem
   have hE'B : Subgroup.zpowers x ⊔ E ≤ B := sup_le hzB hE.1
   have hFB : Subgroup.zpowers x ⊔ D'' ≤ B := sup_le hzB hD.1
-  have hE'el : IsElemAbelian p (Subgroup.zpowers x ⊔ E) := isElemAbelian_mono h.tri.bmax.1 hE'B
-  have hFel : IsElemAbelian p (Subgroup.zpowers x ⊔ D'') := isElemAbelian_mono h.tri.bmax.1 hFB
+  have hE'el : IsElemAbelian p (Subgroup.zpowers x ⊔ E) := MovingAround.l1110_isElemAbelian_of_le h.tri.bmax.1 hE'B
+  have hFel : IsElemAbelian p (Subgroup.zpowers x ⊔ D'') := MovingAround.l1110_isElemAbelian_of_le h.tri.bmax.1 hFB
   have hxE' : x ∈ Subgroup.zpowers x ⊔ E := (le_sup_left : Subgroup.zpowers x ≤ _) (Subgroup.mem_zpowers x)
   have hxF : x ∈ Subgroup.zpowers x ⊔ D'' := (le_sup_left : Subgroup.zpowers x ≤ _) (Subgroup.mem_zpowers x)
   have hFE' : Subgroup.zpowers x ⊔ D'' ≤ Subgroup.zpowers x ⊔ E := sup_le le_sup_left hDE
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := h.tri.comp.1
   have hcs : ∀ H : Subgroup G, Subgroup.centralizer ((Subgroup.zpowers x ⊔ H : Subgroup G) : Set G) =
       Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer (H : Set G) := fun H => by
-    rw [centralizer_sup_eq, S3.centralizer_zpowers x]
+    rw [UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, S3.centralizer_zpowers x]
   have hLH : ∀ H : Subgroup G, L ⊓ Subgroup.centralizer ((Subgroup.zpowers x ⊔ H : Subgroup G) : Set G) =
       L ⊓ Subgroup.centralizer (H : Set G) := fun H => by
     rw [hcs, ← inf_assoc, inf_eq_left.2 hLx]
@@ -104,8 +105,8 @@ theorem l121_layer_D'' (h : Cfg12 G m p B x L D K) (hin : Inputs121 G p) {E D'' 
     CFSG.Open.IsKGroup.of_le (kGroup_centralizer h.ctx.toS6 h.tri.ne_one)
       (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hxF))
   have hPX : Subgroup.zpowers x ⊔ E ≤ Subgroup.centralizer ((Subgroup.zpowers x ⊔ D'' : Subgroup G) : Set G) :=
-    fun e he => Subgroup.mem_centralizer_iff.2 fun f hf => isElemAbelian_commute h.tri.bmax.1 (hFB hf) (hE'B he)
-  have hle := hin.lbal _ _ hX hPX (isPGroup_of_isElemAbelian hE'el)
+    fun e he => Subgroup.mem_centralizer_iff.2 fun f hf => RankThreeUC.S15.tiPair_comm h.tri.bmax.1 (hFB hf) (hE'B he)
+  have hle := hin.lbal _ _ hX hPX (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE'el)
   rw [inf_eq_right.2 (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFE'))] at hle
   intro hbot
   apply hne
@@ -180,8 +181,8 @@ theorem l121_E_K (h : Cfg12 G m p B x L D K) (hin : Inputs121 G p) {E : Subgroup
     (hne : GLAPLayer p (L ⊓ Subgroup.centralizer (E : Set G)) ≠ ⊥) :
     GLAPLayer p (K ⊓ Subgroup.centralizer (E : Set G)) ≠ ⊥ := by
   have h1 := layer_cs_eq' h hin.common.bal hE.2.1 (hDE h.xD)
-  have h2 := hin.common.bal h.prime h.ctx.ctx.ctx.kProper D E (isPGroup_of_isElemAbelian h.elem)
-    (isPGroup_of_isElemAbelian hE.2.1) (fun d hd e he => isElemAbelian_commute hE.2.1 (hDE hd) he)
+  have h2 := hin.common.bal h.prime h.ctx.ctx.ctx.kProper D E (RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.elem)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE.2.1) (fun d hd e he => RankThreeUC.S15.tiPair_comm hE.2.1 (hDE hd) he)
   rw [std_layer h hin.common, inf_eq_right.2 (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hDE))] at h2
   rw [h2, ← h1]
   exact hne

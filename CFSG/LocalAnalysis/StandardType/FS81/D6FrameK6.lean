@@ -87,7 +87,7 @@ theorem exists_K6Data [Finite G] {b₀ : G} {K E : Subgroup G} {B : Basis3 G 7}
     obtain ⟨W', hW'⟩ := tr_pair e (node_le_Om12 2) (node_le_Om12 3) hW
     obtain ⟨W'', h⟩ := pull_pair (conjModel e w₁) hK3L hK4L hW'
     rw [← hH.L_node4, pull_tr _ (node_le_Om12 4)] at h
-    exact ⟨_, pair_symm h⟩
+    exact ⟨_, FF81.lbsp_symm h⟩
   obtain ⟨h4L, hn⟩ := mem_of_tr_eq hH.L_node2 (trElt_mem_tr e (x := wmu4Om) wmu4_mem)
   obtain ⟨h5L, hn₅⟩ := mem_of_tr_eq hH.L_node5 (trElt_mem_tr e (x := wmu5Om) wmu5_mem)
   obtain ⟨h2L, hn₄⟩ := mem_of_tr_eq hH.L_node4 (trElt_mem_tr e (x := wm2Om) wm2_mem)
@@ -166,19 +166,19 @@ theorem exists_K6'_commute {b₀ : G} {K E : Subgroup G} {B : Basis3 G 7}
     obtain ⟨W', hW'⟩ := tr_pair e flip0_le_Om12 (node_le_Om12 1) hW
     obtain ⟨W'', h⟩ := pull_pair (conjModel e w₂) hK1'M hK2M hW'
     rw [← hH.M_node2, pull_tr _ (node_le_Om12 2)] at h
-    exact ⟨_, pair_symm h⟩
+    exact ⟨_, FF81.lbsp_symm h⟩
   have hp0 : ∃ W, LinearBlockStandardPair (ZMod 2) W
       (pull (conjModel e w₂) (tr e (node 1))) (node 0) := by
     obtain ⟨W, hW⟩ := node_pair (show edgeD 6 0 1 by decide)
     obtain ⟨W', hW'⟩ := tr_pair e (node_le_Om12 0) (node_le_Om12 1) hW
     obtain ⟨W'', h⟩ := pull_pair (conjModel e w₂) hK1M hK2M hW'
     rw [← hH.M_node0, pull_tr _ (node_le_Om12 0)] at h
-    exact ⟨_, pair_symm h⟩
+    exact ⟨_, FF81.lbsp_symm h⟩
   have hq2 : ∃ W, LinearBlockStandardPair (ZMod 2) W (pull (conjModel e w₂) K₆) (node 2) := by
     obtain ⟨W, hW⟩ := hK6.pair_K1'
     obtain ⟨W', h⟩ := pull_pair (conjModel e w₂) hK1'M hK6.le_M hW
     rw [← hH.M_node2, pull_tr _ (node_le_Om12 2)] at h
-    exact ⟨_, pair_symm h⟩
+    exact ⟨_, FF81.lbsp_symm h⟩
   have hq4 : ∃ W, LinearBlockStandardPair (ZMod 2) W (pull (conjModel e w₂) K₆) (node 4) := by
     obtain ⟨W, hW⟩ := hK6.pair_K5
     obtain ⟨W', h⟩ := pull_pair (conjModel e w₂) hK6.le_M hK5M hW

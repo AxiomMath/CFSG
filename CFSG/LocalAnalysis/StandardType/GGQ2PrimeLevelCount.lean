@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.Perm.DomMulAct
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -19,15 +20,12 @@ private theorem gq2_mem_shift {v : Fin 6 → ZMod 3} {c : ZMod 3} {π : Equiv.Pe
 private theorem gq2_prod_zmod3 (g : ZMod 3 → ℕ) : ∏ a, g a = g 0 * g 1 * g 2 :=
   Fin.prod_univ_three g
 
-private theorem gq2_sum_zmod3 (g : ZMod 3 → ℕ) : ∑ a, g a = g 0 + g 1 + g 2 :=
-  Fin.sum_univ_three g
-
 private theorem gq2_fibre_sum (v : Fin 6 → ZMod 3) :
     Fintype.card {i // v i = 0} + Fintype.card {i // v i = 1} +
       Fintype.card {i // v i = 2} = 6 := by
   have h := Finset.card_eq_sum_card_fiberwise (f := v) (s := Finset.univ) (t := Finset.univ)
     (by intro x _; exact Finset.mem_coe.mpr (Finset.mem_univ _))
-  rw [Finset.card_univ, Fintype.card_fin, gq2_sum_zmod3] at h
+  rw [Finset.card_univ, Fintype.card_fin, sum_univ_zmod_three] at h
   simp only [Fintype.card_subtype]
   omega
 

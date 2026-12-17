@@ -2,6 +2,10 @@ module
 
 public import CFSG.Sporadic.Co2InvCheck
 public import CFSG.Sporadic.Co2Cert.Order
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.GroupTheory.FreeAbelianGroup
+import Certificates.Kernel.Sporadic.Co2Inv.Bind
+import Certificates.Kernel.Sporadic.Co2Inv.Gens
 
 public section
 
@@ -19,33 +23,6 @@ open scoped Matrix Pointwise
   ∃ z t u : NativeSporadic.Co2, z * z = 1 ∧ z ≠ 1 ∧ t * t = 1 ∧ t ≠ 1 ∧ u * u = 1 ∧ u ≠ 1 ∧
     (z.val.val - 1).rank = 6 ∧ (t.val.val - 1).rank = 8 ∧ (u.val.val - 1).rank = 10 ∧
     ∀ P : NativeSporadic.Co2, P * P = 1 → P ≠ 1 → IsConj P z ∨ IsConj P t ∨ IsConj P u
-
-theorem isConj_of_odd_pow {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    {m : ℕ} (hm : Odd m) (hc : (x * y) ^ m = 1) : IsConj x y := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [isConj_iff]
-  set r := x * y with hr_def
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have hr : x * r * x⁻¹ = r⁻¹ := by
-    rw [hr_def, _root_.mul_inv_rev, hxi, hyi, ← mul_assoc, hx, one_mul]
-  set A := r ^ k with hA_def
-  have hA : x * A * x⁻¹ = A⁻¹ := by
-    rw [hA_def, ← conj_pow, hr, inv_pow]
-  have h1 : x * A⁻¹ * x⁻¹ = A := by
-    calc x * A⁻¹ * x⁻¹ = (x * A * x⁻¹)⁻¹ := by group
-      _ = A := by rw [hA, inv_inv]
-  have hA' : x * A⁻¹ = A * x := by
-    calc x * A⁻¹ = x * A⁻¹ * x⁻¹ * x := by group
-      _ = A * x := by rw [h1]
-  have hr2 : r ^ (2 * k) = r⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, hc]
-  refine ⟨A, ?_⟩
-  calc A * x * A⁻¹ = A * (x * A⁻¹) := by group
-    _ = A * (A * x) := by rw [hA']
-    _ = r ^ (2 * k) * x := by rw [hA_def, ← mul_assoc, ← pow_add, two_mul]
-    _ = r⁻¹ * x := by rw [hr2]
-    _ = y := by rw [hr_def, _root_.mul_inv_rev, hxi, hyi, mul_assoc, hx, mul_one]
 
 theorem val_val_mul (u v : NativeSporadic.Co2) : (u * v).val.val = u.val.val * v.val.val := rfl
 
@@ -69,10 +46,6 @@ instance finite_Co2 :
     Finite NativeSporadic.Co2 :=
   Nat.finite_of_card_ne_zero (by rw [natCard_Co2]; norm_num)
 
-theorem getElem!_eq_getD_zero (A : Array ℕ) (i : ℕ) : A[i]! = A[i]?.getD 0 := by
-  rw [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?]
-  rfl
-
 theorem wfRows_spec {A : Array ℕ} (h : wfRows A = true) :
     A.size = 22 ∧ ∀ i < 22, A[i]! < 2 ^ 22 := by
   simp only [wfRows, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq] at h
@@ -91,8 +64,8 @@ theorem eq_of_rowsMatrix_eq {A B : Array ℕ} (hA : wfRows A = true) (hB : wfRow
   have hrow : toVecD 22 A[i]! = toVecD 22 B[i]! := by
     funext j
     have := congrFun (congrFun h ⟨i, hi⟩) j
-    rwa [rowsMatrix_apply, rowsMatrix_apply, ← getElem!_eq_getD_zero,
-      ← getElem!_eq_getD_zero] at this
+    rwa [rowsMatrix_apply, rowsMatrix_apply, ← KS.SporSch.J4B.get!_eq,
+      ← KS.SporSch.J4B.get!_eq] at this
   have he := toVecD_injective (hAl i hi) (hBl i hi) hrow
   rwa [getElem!_pos A i hiA, getElem!_pos B i hiB] at he
 
@@ -111,7 +84,7 @@ theorem vecMulN_lt {R : Array ℕ} (hR : wfRows R = true) (v : ℕ) : vecMulN 22
   obtain ⟨hs, hl⟩ := wfRows_spec hR
   refine foldl_xor_lt R v (fun j hj => ?_) (List.range 22) (fun j hj => List.mem_range.1 hj) 0
     (by norm_num)
-  rw [← getElem!_eq_getD_zero]
+  rw [← KS.SporSch.J4B.get!_eq]
   exact hl j hj
 
 theorem wfRows_mulRows {X Y : Array ℕ} (hX : wfRows X = true) (hY : wfRows Y = true) :
@@ -157,7 +130,7 @@ theorem matrix_eq_of_vecs
   apply Matrix.toLin'.injective
   apply LinearMap.ext_on co2X_span
   rintro _ ⟨i, hi, rfl⟩
-  simpa [Matrix.toLin'_apply] using h ⟨i, hi⟩
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h ⟨i, hi⟩
 
 abbrev genPerm (j : ℕ) : Array ℕ := genPermWith co2PosTable j
 
@@ -170,7 +143,7 @@ structure GenFacts (j : ℕ) : Prop where
   sift : siftA 2300 (rawLevels 2300 co2StrongArrs co2BaseArr) co2BaseArr 0 (genPerm j) = true
 
 theorem genFacts {j : ℕ} (hj : j < 5) : GenFacts j := by
-  have h := gens_check
+  have h := CertificateChecks.KernelSpor.Co2Inv.gens_check
   simp only [gensCheck, Bool.and_eq_true, beq_iff_eq] at h
   have hj' := allLt_spec h.2 hj
   simp only [genCheckOne, Bool.and_eq_true, beq_iff_eq] at hj'
@@ -373,7 +346,7 @@ structure RepFacts (r : ℕ) : Prop where
     truncId (6 + 2 * r)
 
 theorem repFacts {r : ℕ} (hr : r < 3) : RepFacts r := by
-  have h := rank_check
+  have h := CertificateChecks.KernelSpor.Co2Inv.rank_check
   simp only [rankCheck, Bool.and_eq_true, beq_iff_eq] at h
   have hr' := allLt_spec h.2 hr
   simp only [isInvolRows, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at hr'
@@ -417,7 +390,7 @@ theorem rowsMatrix_addId (X : Array ℕ) : rowsMatrix 22 (addId X) = rowsMatrix 
     rowsMatrix_apply]
   unfold addId idRows
   simp only [Array.getElem?_ofFn, i.isLt, ↓reduceDIte, Option.getD_some]
-  rw [toVecD_xor, Pi.add_apply, getElem!_eq_getD_zero]
+  rw [toVecD_xor, Pi.add_apply, KS.SporSch.J4B.get!_eq]
 
 theorem rowsMatrix_truncId (r : ℕ) :
     rowsMatrix 22 (truncId r) =
@@ -500,7 +473,7 @@ structure CandFacts (c : ℕ) : Prop where
   inv : mulRows 22 (candW c) (CFSG.Monster.B.Max2.Native.inv22 (candW c)) = idRows 22
 
 theorem candFacts {c : ℕ} (hc : c < 54) : CandFacts c := by
-  have h := cand_check
+  have h := CertificateChecks.KernelSpor.Co2Inv.cand_check
   simp only [candCheck, Bool.and_eq_true, beq_iff_eq] at h
   have hc' := allLt_spec h.2 hc
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc'

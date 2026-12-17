@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,15 +49,6 @@ open Subgroup
 section Abstract
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem eq_one_of_mem_odd {O : Subgroup Γ} (hO : Odd (Nat.card O)) {o : Γ} (ho : o ∈ O) {k : ℕ}
-    (hk : o ^ 2 ^ k = 1) : o = 1 := by
-  have h1 : orderOf o ∣ Nat.card O := Subgroup.orderOf_dvd_natCard O ho
-  have h2 : orderOf o ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hc : Nat.Coprime (2 ^ k) (Nat.card O) := (Nat.coprime_two_left.mpr hO).pow_left k
-  have h3 : orderOf o ∣ 1 := hc ▸ Nat.dvd_gcd h2 h1
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
 
 theorem exists_mul_normalizer {E O : Subgroup Γ} [O.Normal] [(E ⊔ O).Normal]
     (hO : Odd (Nat.card O)) (hE : IsPGroup 2 E) (c : Γ) :

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3VBase
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate10B
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

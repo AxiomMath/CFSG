@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE68SporLift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem false_of_component_of_centralizer_single {y : Λ}
         exact ⟨⟨k, hK hk⟩, Subgroup.mem_subgroupOf.mpr hk, Subtype.ext hkz⟩
     rwa [heq] at h
   have hsub2 : ((K.map π).subgroupOf C).IsSubnormal := by
-    have hnorm : ((D.map π).subgroupOf C).Normal := map_centralizer_normal y
+    have hnorm : ((D.map π).subgroupOf C).Normal := normal_map_centralizer_subgroupOf_centralizer y
     have hle : (K.map π).subgroupOf C ≤ (D.map π).subgroupOf C := fun x hx => hKD' hx
     have hsn : (((K.map π).subgroupOf C).subgroupOf ((D.map π).subgroupOf C)).IsSubnormal := by
       have h := hsub1.comap (subgroupOfEquivOfLe hDC).toMonoidHom
@@ -109,7 +110,7 @@ theorem not_isComponentIn_of_cent2 (h : E68CentHyp L R u) (hfix : InvolFixInner 
     intro x hx
     exact (hiff x).1 (Subgroup.mem_inf.mp (hKH (Subgroup.mem_subgroupOf.mp hx))).2
   have hq : CFSG.IsQuasisimple ↥(K.subgroupOf L) :=
-    isQuasisimple_of_mulEquiv ((subgroupOfEquivOfLe hKH).trans (subgroupOfEquivOfLe hKL).symm)
+    LocalCores.isQuasisimple_of_mulEquiv ((subgroupOfEquivOfLe hKH).trans (subgroupOfEquivOfLe hKL).symm)
       hcK.1
   let ψ : ↥(centralizer ({y₀} : Set ↥L)) →* ↥H :=
     { toFun := fun d => ⟨((d : ↥L) : Y), Subgroup.mem_inf.mpr ⟨(d : ↥L).2, (hiff d).2 d.2⟩⟩

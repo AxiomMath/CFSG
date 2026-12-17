@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.T4B3aModels
 public import CFSG.GH74.Generic.BProg.B2.T1Comp
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,17 +53,6 @@ theorem isCompIn_of_map_injective {φ : J →* Y} (hφ : Function.Injective φ) 
       exact ⟨z, hz, rfl⟩
   have := CFSG.LocalCores.isComponent_map_mulEquiv e.symm hcomp
   rwa [hmap] at this
-
-theorem map_subtype_centralizer (H : Subgroup Y) (t : ↥H) :
-    (centralizer ({t} : Set ↥H)).map H.subtype = H ⊓ centralizer ({(t : Y)} : Set Y) := by
-  ext z
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, congrArg Subtype.val hw⟩
-  · rintro ⟨hzH, hz⟩
-    exact ⟨⟨z, hzH⟩, Subtype.ext hz, rfl⟩
 
 theorem exists_two_ne [Finite Y] (H : Subgroup Y) (h3 : 3 ≤ Nat.card ↥H) :
     ∃ a ∈ H, ∃ b ∈ H, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
@@ -112,7 +103,7 @@ theorem exists_invol_lift {M : Subgroup G} {z : Mbar M} (hz : z * z = 1) :
   have hmem : g ^ m * g ^ m ∈ pPrimeCore 2 ↥M := (QuotientGroup.eq_one_iff _).1 h1
   have hpow : (g ^ m * g ^ m) ^ (2 ^ k) = 1 := by
     rw [← sq, ← pow_mul, mul_comm, pow_mul, hg2, one_pow]
-  exact eq_one_of_isPGroup_of_mem_pPrimeCore (isPGroup_zpowers_of_pow_two_pow_eq_one hpow)
+  exact eq_one_of_isPGroup_of_mem_pPrimeCore (Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hpow)
     (Subgroup.mem_zpowers _) hmem
 
 theorem Q_le_CMbar_of_barK {x : G} {K A M P Q H : Subgroup G} (hs : Stage2Setup G x K A M P Q)
@@ -121,7 +112,7 @@ theorem Q_le_CMbar_of_barK {x : G} {K A M P Q H : Subgroup G} (hs : Stage2Setup 
   have hKM : K ≤ M := h1.K_le
   set N : Subgroup (Mbar M) := barIn M (pPrimeCoreOf 2 K) with hN
   have hNK : N ≤ barIn M K :=
-    Subgroup.map_mono (Subgroup.subgroupOf_mono M (TwoThin.pPrimeCoreOf_le K))
+    Subgroup.map_mono (Subgroup.subgroupOf_mono M (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K))
   have hNn : (N.subgroupOf (barIn M K)).Normal := by
     refine ⟨fun n hn k => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -139,7 +130,7 @@ theorem Q_le_CMbar_of_barK {x : G} {K A M P Q H : Subgroup G} (hs : Stage2Setup 
     refine ⟨v * u * v⁻¹, hvu, ?_⟩
     simp only [map_mul, map_inv, hun, hvk, Subgroup.coe_mul, Subgroup.coe_inv]
   have hNc : ∀ n ∈ N, ∀ k ∈ barIn M K, n * k = k * n := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hNn with htop | hcen
+    rcases LocalCores.quasisimple_normal_subgroups hq hNn with htop | hcen
     · exfalso
       have haN : a ∈ N := by
         have : (⟨a, haK⟩ : ↥(barIn M K)) ∈ N.subgroupOf (barIn M K) := by rw [htop]; exact mem_top _
@@ -296,7 +287,7 @@ theorem false_of_shape3_L5 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G}
   have hLmap : L.map J.subtype = barIn M K := Subgroup.map_subgroupOf_eq_of_le hbarKH
   have hLcomp : IsCompIn (centralizer ({t} : Set ↥J)) L := by
     refine isCompIn_of_map_injective J.subtype_injective ?_
-    rw [map_subtype_centralizer, hLmap]
+    rw [fi24OutR_map_centralizer, hLmap]
     exact hcompH
   have hZL : ∀ z ∈ L, (∀ l ∈ L, z * l = l * z) → z * z = 1 → z = 1 := by
     intro z hz hzc hzz
@@ -355,11 +346,11 @@ theorem false_of_shape3_L5 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G}
     simp [hφ, MulAut.conjNormal_apply]
   have hφe : ((φ e : ↥J) : Mbar M) = ρ ⟨y, hyM⟩ := by rw [hφa, hyb]
   have hL'' : IsCompIn (centralizer ({φ e} : Set ↥J)) (L'.map φ.toMonoidHom) := by
-    rw [← centralizer_map_mulEquiv]
+    rw [← lmap_centralizer]
     exact isCompIn_map φ hL'
   have hL''M : IsCompIn ((centralizer ({φ e} : Set ↥J)).map J.subtype) ((L'.map φ.toMonoidHom).map J.subtype) :=
     isCompIn_map_of_injective J.subtype_injective hL''
-  rw [map_subtype_centralizer] at hL''M
+  rw [fi24OutR_map_centralizer] at hL''M
   have hφeJ : ((φ e : ↥J) : Mbar M) = ρ ⟨y, hyM⟩ := hφe
   rw [hφeJ] at hL''M
   have hL''C : IsCompIn (centralizer ({ρ ⟨y, hyM⟩} : Set (Mbar M))) ((L'.map φ.toMonoidHom).map J.subtype) :=

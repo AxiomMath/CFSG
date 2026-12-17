@@ -2,17 +2,14 @@ module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.Perm.Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType
 
 open Equiv
-
-theorem lt_two_pow_C {n : ℕ} (hn : 3 ≤ n) : n + 2 < 2 ^ n := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih => rw [pow_succ]; omega
 
 theorem lt_two_pow_D {n : ℕ} (hn : 4 ≤ n) : n + 2 < 2 ^ (n - 1) := by
   induction n, hn using Nat.le_induction with
@@ -75,20 +72,6 @@ theorem not_dvd_E : ¬ 51840 ∣ (8 : ℕ).factorial ∧ ¬ 2903040 ∣ (9 : ℕ
     ¬ 696729600 ∣ (10 : ℕ).factorial ∧ ¬ 696729600 ∣ (11 : ℕ).factorial := by
   decide
 
-theorem swap_commute_of_disjoint {α : Type*} [DecidableEq α] {a b c d : α}
-    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
-    Commute (Equiv.swap a b) (Equiv.swap c d) := by
-  refine Equiv.Perm.Disjoint.commute ?_
-  intro z
-  by_cases hz : z = a ∨ z = b
-  · right
-    rcases hz with rfl | rfl
-    · exact Equiv.swap_apply_of_ne_of_ne hac had
-    · exact Equiv.swap_apply_of_ne_of_ne hbc hbd
-  · left
-    push Not at hz
-    exact Equiv.swap_apply_of_ne_of_ne hz.1 hz.2
-
 theorem orderOf_swap_dvd_six {α : Type*} [DecidableEq α] (x z : α) :
     orderOf (Equiv.swap x z) ∣ 6 :=
   (orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact Equiv.swap_mul_self x z)).trans
@@ -130,7 +113,7 @@ theorem orderOf_swap_mul_swap_dvd_six {α : Type*} [DecidableEq α] [Fintype α]
   · subst hbd
     rw [Equiv.swap_comm a b, Equiv.swap_comm c b]
     exact orderOf_swap_mul_swap_same_dvd b a c
-  have hcomm := swap_commute_of_disjoint hac had hbc hbd
+  have hcomm := commute_swap_of_disjoint hac had hbc hbd
   refine (orderOf_dvd_of_pow_eq_one ?_).trans (by norm_num : 2 ∣ 6)
   rw [hcomm.mul_pow, pow_two (Equiv.swap a b), pow_two (Equiv.swap c d), Equiv.swap_mul_self,
     Equiv.swap_mul_self, one_mul]

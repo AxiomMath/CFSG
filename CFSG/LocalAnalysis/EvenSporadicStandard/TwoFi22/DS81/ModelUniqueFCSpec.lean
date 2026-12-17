@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueFCCheck
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -45,10 +46,6 @@ theorem fcMatEqAct_iff {m t r : Array Nat} :
     fcMatEqAct m t r = true ↔ ∀ i < 10, m[i]! = t[r[i]!]! := by
   simp only [fcMatEqAct, forall_lt_ten, Bool.and_eq_true, beq_iff_eq, and_assoc]
 
-theorem fcGetElem!_map {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α)
-    {i : Nat} (h : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using h), Array.getElem_map, getElem!_pos a i h]
-
 theorem fcIdx_spec {ms : Array (Array Nat)} {r : Array Nat} (h : fcIdx ms r < ms.size) :
     ∀ i < 10, r[i]! = ms[fcIdx ms r]![i]! := by
   have h1 : fcMatEq r ms[ms.findIdx (fcMatEq r)] = true := Array.findIdx_getElem (w := h)
@@ -57,20 +54,20 @@ theorem fcIdx_spec {ms : Array (Array Nat)} {r : Array Nat} (h : fcIdx ms r < ms
 
 theorem fcAct_getElem! {c : Array Nat} {v : Nat} (hv : v < 1024) : (fcAct c)[v]! = lin c v := by
   have hv' : v < (Array.range 1024).size := by simpa using hv
-  rw [fcAct, fcGetElem!_map _ _ hv', getElem!_pos (Array.range 1024) v hv', Array.getElem_range]
+  rw [fcAct, arr_map_get! _ _ hv', getElem!_pos (Array.range 1024) v hv', Array.getElem_range]
 
 theorem fcMul_size (ms act : Array (Array Nat)) : (fcMul ms act).size = act.size := by
   simp [fcMul]
 
 theorem fcMul_getElem!_size (ms act : Array (Array Nat)) {i : Nat} (hi : i < act.size) :
     ((fcMul ms act)[i]!).size = ms.size := by
-  rw [fcMul, fcGetElem!_map _ _ hi]
+  rw [fcMul, arr_map_get! _ _ hi]
   simp
 
 theorem fcMul_getElem! {ms act : Array (Array Nat)} {i j : Nat} (hi : i < act.size)
     (hj : j < ms.size) :
     (fcMul ms act)[i]![j]! = ms.findIdx (fun m => fcMatEqAct m act[i]! ms[j]!) := by
-  rw [fcMul, fcGetElem!_map _ _ hi, fcGetElem!_map _ _ hj]
+  rw [fcMul, arr_map_get! _ _ hi, arr_map_get! _ _ hj]
 
 theorem fcMul_spec {ms : Array (Array Nat)} {i j : Nat} (hi : i < ms.size) (hj : j < ms.size)
     (hjc : ∀ c < 10, ms[j]![c]! < 1024) (h : (fcMul ms (ms.map fcAct))[i]![j]! < ms.size) :
@@ -81,7 +78,7 @@ theorem fcMul_spec {ms : Array (Array Nat)} {i j : Nat} (hi : i < ms.size) (hj :
   have h1 : fcMatEqAct ms[ms.findIdx (fun m => fcMatEqAct m (ms.map fcAct)[i]! ms[j]!)]
       (ms.map fcAct)[i]! ms[j]! = true := Array.findIdx_getElem (w := h)
   intro c hc
-  rw [getElem!_pos ms _ h, fcMatEqAct_iff.1 h1 c hc, fcGetElem!_map _ _ hi,
+  rw [getElem!_pos ms _ h, fcMatEqAct_iff.1 h1 c hc, arr_map_get! _ _ hi,
     fcAct_getElem! (hjc c hc)]
 
 theorem fcMul_fn {ms : Array (Array Nat)} (hmsN : ∀ i < ms.size, ∀ c < 10, ms[i]![c]! < 1024)

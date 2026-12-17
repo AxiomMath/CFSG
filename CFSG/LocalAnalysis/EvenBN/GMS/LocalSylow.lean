@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.GMS.LocalFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -56,15 +57,15 @@ theorem conj_mul_eq : ∀ v ∈ V, ∀ u ∈ U, v * (t * u) * v⁻¹ = t * ((v *
     _ = t * ((v * t * v⁻¹ * t) * u) := by rw [h.t_mul_comm _ hc]; group
 
 theorem V_le_normalizer_B : V ≤ normalizer ((U ⊔ zpowers t : Subgroup H) : Set H) := by
-  refine le_normalizer_of_conj_mem fun v hv b hb => ?_
+  refine le_normalizer_of_forall_conj fun v hv b hb => ?_
   rcases mem_or_exists_mul_of_mem_sup_zpowers h.t_mul_t h.t_mem_normalizer_U hb with
     hbU | ⟨u, hu, rfl⟩
   · have e1 : v * b * v⁻¹ = b := by
       rw [h.V_comm v hv b (h.U_le_V hbU), mul_inv_cancel_right]
     rw [e1]
-    exact mem_sup_left hbU
+    exact Subgroup.mem_sup_left hbU
   · rw [h.t_mul_comm u hu, h.conj_mul_eq v hv u hu]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (mul_mem (h.comm_mem v hv) hu))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (mul_mem (h.comm_mem v hv) hu))
 
 theorem exists_inv_mul_mem_centralizer {x : H}
     (hx : x ∈ normalizer ((U ⊔ zpowers t : Subgroup H) : Set H)) :
@@ -111,8 +112,8 @@ theorem exists_eq_mul_of_conj_mem_Vt (g : H) (hg : g⁻¹ * t * g ∈ V ⊔ zpow
 
 theorem normalizer_Vt_le_normalizer_V :
     normalizer ((V ⊔ zpowers t : Subgroup H) : Set H) ≤ normalizer (V : Set H) := by
-  refine le_normalizer_of_conj_mem fun x hx w hw => ?_
-  have h1 := (mem_normalizer_iff.mp hx w).mp (mem_sup_left hw)
+  refine le_normalizer_of_forall_conj fun x hx w hw => ?_
+  have h1 := (mem_normalizer_iff.mp hx w).mp (Subgroup.mem_sup_left hw)
   rcases mem_or_exists_mul_of_mem_sup_zpowers h.t_mul_t h.t_mem_normalizer_V h1 with
     hV | ⟨v, hv, hvt⟩
   · exact hV
@@ -145,12 +146,12 @@ theorem normalizer_Vt_le_normalizer_B :
         group
       rw [e1]
       exact (mem_normalizer_iff.mp hx _).mp
-        (mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (h.U_le_V hu)))
+        (mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (h.U_le_V hu)))
     obtain ⟨c, hc, hce⟩ := h.exists_eq_mul_of_conj_mem_Vt _ hmem
     refine ⟨c, hc, ?_⟩
     rw [← hce, ← hwu]
     group
-  refine le_normalizer_of_conj_mem fun x hx b hb => ?_
+  refine le_normalizer_of_forall_conj fun x hx b hb => ?_
   obtain ⟨c₀, hc₀, hx0⟩ := htU x hx 1 (one_mem U)
   rw [mul_one] at hx0
   rcases mem_or_exists_mul_of_mem_sup_zpowers h.t_mul_t h.t_mem_normalizer_U hb with
@@ -159,10 +160,10 @@ theorem normalizer_Vt_le_normalizer_B :
     have e1 : x * b * x⁻¹ = (x * t * x⁻¹)⁻¹ * (x * (t * b) * x⁻¹) := by group
     have e2 : (t * c₀)⁻¹ * (t * c) = c₀⁻¹ * c := by group
     rw [e1, hx0, hxc, e2]
-    exact mem_sup_left (mul_mem (inv_mem hc₀) hc)
+    exact Subgroup.mem_sup_left (mul_mem (inv_mem hc₀) hc)
   · obtain ⟨c, hc, hxc⟩ := htU x hx u hu
     rw [h.t_mul_comm u hu, hxc]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hc)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hc)
 
 end Characteristic
 
@@ -178,7 +179,7 @@ theorem mem_centralizer_B_iff {x : H} :
   · intro hx
     refine ⟨mem_centralizer_singleton_iff.mpr ?_,
       centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left) hx⟩
-    exact (mem_centralizer_iff.mp hx t (mem_sup_right (mem_zpowers t))).symm
+    exact (mem_centralizer_iff.mp hx t (Subgroup.mem_sup_right (mem_zpowers t))).symm
   · rintro ⟨hxt, hxU⟩
     refine mem_centralizer_iff.mpr fun b hb => ?_
     have hxt' : x * t = t * x := mem_centralizer_singleton_iff.mp hxt
@@ -207,11 +208,11 @@ theorem le_B_of_le_centralizer {X : Subgroup H}
   have hXBt : X ⊔ (U ⊔ zpowers t) ≤ centralizer ({t} : Set H) :=
     sup_le (fun x hx => (h.mem_centralizer_B_iff.mp (hXC hx)).1)
       (sup_le h.U_le_centralizer (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl)))
-  obtain ⟨T, hT, hXT⟩ := exists_isSylowOf_le hXBt hXB
+  obtain ⟨T, hT, hXT⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge hXBt hXB
   have hUT : U ≤ T := le_sup_left.trans (le_sup_right.trans hXT)
   intro x hx
   rw [← h.T_inf_centralizer_U hT hUT]
-  exact mem_inf.mpr ⟨hXT (mem_sup_left hx), (h.mem_centralizer_B_iff.mp (hXC hx)).2⟩
+  exact mem_inf.mpr ⟨hXT (Subgroup.mem_sup_left hx), (h.mem_centralizer_B_iff.mp (hXC hx)).2⟩
 
 theorem normalizer_B_le_normalizer_sup :
     normalizer ((U ⊔ zpowers t : Subgroup H) : Set H) ≤
@@ -219,7 +220,7 @@ theorem normalizer_B_le_normalizer_sup :
         Set H) := by
   set B := U ⊔ zpowers t with hBdef
   set C := centralizer (B : Set H) with hCdef
-  refine le_normalizer_of_conj_mem fun x hx k hk => ?_
+  refine le_normalizer_of_forall_conj fun x hx k hk => ?_
   have hmap : (V ⊔ C).map (MulAut.conj x).toMonoidHom ≤ V ⊔ C := by
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
@@ -252,10 +253,10 @@ theorem normalizer_B_le_normalizer_sup :
       have hkC : v'⁻¹ * (x * v * x⁻¹) ∈ C := h.mem_centralizer_B_iff.mpr ⟨hk', hkU⟩
       have e1 : x * v * x⁻¹ = v' * (v'⁻¹ * (x * v * x⁻¹)) := by group
       rw [e1]
-      exact mul_mem (mem_sup_left hv') (mem_sup_right hkC)
+      exact mul_mem (Subgroup.mem_sup_left hv') (Subgroup.mem_sup_right hkC)
     · rintro _ ⟨c, hc, rfl⟩
       change x * c * x⁻¹ ∈ V ⊔ C
-      refine mem_sup_right (mem_centralizer_iff.mpr fun b hb => ?_)
+      refine Subgroup.mem_sup_right (mem_centralizer_iff.mpr fun b hb => ?_)
       have hb' : x⁻¹ * b * x ∈ B := by
         have h1 := (mem_normalizer_iff.mp (inv_mem hx) b).mp hb
         rwa [inv_inv] at h1
@@ -270,17 +271,17 @@ theorem inf_sup_centralizer_eq {S : Subgroup H}
     (hVS : V ⊔ zpowers t ≤ S) :
     S ⊓ (V ⊔ centralizer ((U ⊔ zpowers t : Subgroup H) : Set H)) = V ⊔ zpowers t := by
   refine le_antisymm (fun s hs => ?_)
-    (le_inf hVS (sup_le le_sup_left (zpowers_le.mpr (mem_sup_right h.t_mem_centralizer_B))))
+    (le_inf hVS (sup_le le_sup_left (zpowers_le.mpr (Subgroup.mem_sup_right h.t_mem_centralizer_B))))
   obtain ⟨hsS, hsVC⟩ := mem_inf.mp hs
   obtain ⟨v, hv, hvs⟩ := h.exists_inv_mul_mem_centralizer (hSN hsS)
-  have hvS : v ∈ S := hVS (mem_sup_left hv)
+  have hvS : v ∈ S := hVS (Subgroup.mem_sup_left hv)
   have hkS : v⁻¹ * s ∈ S := mul_mem (inv_mem hvS) hsS
   have hVCU : V ⊔ centralizer ((U ⊔ zpowers t : Subgroup H) : Set H) ≤
       centralizer (U : Set H) :=
     sup_le (fun w hw => mem_centralizer_iff.mpr fun u hu => h.V_comm u (h.U_le_V hu) w hw)
       (centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left))
   have hkU : v⁻¹ * s ∈ centralizer (U : Set H) :=
-    hVCU (mul_mem (inv_mem (mem_sup_left hv)) hsVC)
+    hVCU (mul_mem (inv_mem (Subgroup.mem_sup_left hv)) hsVC)
   have hkC : v⁻¹ * s ∈ centralizer ((U ⊔ zpowers t : Subgroup H) : Set H) :=
     h.mem_centralizer_B_iff.mpr ⟨hvs, hkU⟩
   have hkB : v⁻¹ * s ∈ U ⊔ zpowers t :=
@@ -289,7 +290,7 @@ theorem inf_sup_centralizer_eq {S : Subgroup H}
       (mem_inf.mpr ⟨hkS, hkC⟩)
   have e1 : s = v * (v⁻¹ * s) := by group
   rw [e1]
-  exact mul_mem (mem_sup_left hv)
+  exact mul_mem (Subgroup.mem_sup_left hv)
     ((sup_le (h.U_le_V.trans le_sup_left) le_sup_right : U ⊔ zpowers t ≤ V ⊔ zpowers t) hkB)
 
 theorem le_normalizer_Vt {S : Subgroup H}
@@ -306,27 +307,27 @@ theorem isPGroup_Vt : IsPGroup 2 (V ⊔ zpowers t : Subgroup H) :=
 
 theorem Vt_le_normalizer_B :
     V ⊔ zpowers t ≤ normalizer ((U ⊔ zpowers t : Subgroup H) : Set H) :=
-  sup_le h.V_le_normalizer_B (zpowers_le.mpr (le_normalizer (mem_sup_right (mem_zpowers t))))
+  sup_le h.V_le_normalizer_B (zpowers_le.mpr (le_normalizer (Subgroup.mem_sup_right (mem_zpowers t))))
 
 theorem exists_isSylowOf_le_normalizer : ∃ T : Subgroup H,
     IsSylowOf 2 T (centralizer ({t} : Set H)) ∧ U ≤ T ∧
       T ≤ normalizer ((V ⊔ zpowers t : Subgroup H) : Set H) ∧ T ≤ normalizer (V : Set H) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS, hVS⟩ := exists_isSylowOf_le h.Vt_le_normalizer_B h.isPGroup_Vt
+  obtain ⟨S, hS, hVS⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge h.Vt_le_normalizer_B h.isPGroup_Vt
   have hSV := h.le_normalizer_Vt hS.le hS.isPGroup hVS
   set T₁ := S ⊓ centralizer ({t} : Set H) with hT₁def
   have hUT₁ : U ≤ T₁ := le_inf (h.U_le_V.trans (le_sup_left.trans hVS)) h.U_le_centralizer
   have hT₁2 : IsPGroup 2 T₁ := hS.isPGroup.to_le inf_le_left
-  obtain ⟨T', hT', hT₁T'⟩ := exists_isSylowOf_le (inf_le_right : T₁ ≤ _) hT₁2
+  obtain ⟨T', hT', hT₁T'⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge (inf_le_right : T₁ ≤ _) hT₁2
   have hUT' : U ≤ T' := hUT₁.trans hT₁T'
-  obtain ⟨S', hS', hT'S'⟩ := exists_isSylowOf_le (h.T_le_normalizer_B hT' hUT') hT'.isPGroup
+  obtain ⟨S', hS', hT'S'⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge (h.T_le_normalizer_B hT' hUT') hT'.isPGroup
   obtain ⟨y, hy, hyS⟩ := hS.exists_mem_conj hS'
   obtain ⟨v, hv, hvy⟩ := h.exists_inv_mul_mem_centralizer (inv_mem hy)
   have hz : y * v ∈ centralizer ({t} : Set H) := by
     have e1 : y * v = (v⁻¹ * y⁻¹)⁻¹ := by group
     rw [e1]
     exact inv_mem hvy
-  have hvS : v ∈ S := hVS (mem_sup_left hv)
+  have hvS : v ∈ S := hVS (Subgroup.mem_sup_left hv)
   have hle : T'.map (MulAut.conj (y * v)⁻¹).toMonoidHom ≤ T₁ := by
     rintro _ ⟨s, hs, rfl⟩
     change (MulAut.conj (y * v)⁻¹) s ∈ T₁
@@ -352,7 +353,7 @@ theorem isSylowOf_sup {T : Subgroup H} (hT : IsSylowOf 2 T (centralizer ({t} : S
       hT.isPGroup hTV
   have hVTN : V ⊔ T ≤ normalizer ((U ⊔ zpowers t : Subgroup H) : Set H) :=
     sup_le h.V_le_normalizer_B (h.T_le_normalizer_B hT hUT)
-  obtain ⟨S, hS, hVTS⟩ := exists_isSylowOf_le hVTN hVT2
+  obtain ⟨S, hS, hVTS⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge hVTN hVT2
   have hST : S ⊓ centralizer ({t} : Set H) = T :=
     hT.eq_of_le (le_inf (le_sup_right.trans hVTS) hT.le) inf_le_right
       (hS.isPGroup.to_le inf_le_left)
@@ -361,10 +362,10 @@ theorem isSylowOf_sup {T : Subgroup H} (hT : IsSylowOf 2 T (centralizer ({t} : S
     obtain ⟨v, hv, hvs⟩ := h.exists_inv_mul_mem_centralizer (hS.le hs)
     have hk : v⁻¹ * s ∈ T := by
       rw [← hST]
-      exact mem_inf.mpr ⟨mul_mem (inv_mem (hVTS (mem_sup_left hv))) hs, hvs⟩
+      exact mem_inf.mpr ⟨mul_mem (inv_mem (hVTS (Subgroup.mem_sup_left hv))) hs, hvs⟩
     have e1 : s = v * (v⁻¹ * s) := by group
     rw [e1]
-    exact mul_mem (mem_sup_left hv) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right hk)
   rwa [le_antisymm hSle hVTS] at hS
 
 end Sylow

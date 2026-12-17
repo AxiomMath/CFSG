@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtBd
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtFrame
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -18,7 +19,7 @@ variable {K : Type} [Field K]
 theorem isSquare_of_norm_one {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = (p ^ f) ^ 2) {a : K} (ha : a ^ (p ^ f + 1) = 1) : ∃ w : K, w * w = a := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have : Fintype K := Fintype.ofFinite K
   have hF : ringChar K ≠ 2 := by rwa [ringChar.eq K p]
   have ha0 : a ≠ 0 := fun h => by rw [h] at ha; simp at ha
@@ -55,7 +56,7 @@ theorem isSqM_mul {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Na
 
 theorem not_isSqM_neg_one {q : ℕ} (hq : q % 4 = 1) (h2 : (2 : K) ≠ 0) : ¬ IsSqM q (-1 : K) := by
   rintro ⟨μ, hμ, hμ2⟩
-  have h1 := GenLocU4ExtBd.pow_eq_self_of_sq_neg_one hq hμ2
+  have h1 := pow_eq_self_of_sq_neg_one hq hμ2
   rw [pow_succ, h1, hμ2] at hμ
   apply h2
   linear_combination -hμ

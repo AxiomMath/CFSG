@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL4546Defs
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyThreeHypSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,30 +20,11 @@ theorem ggInndiag_eq_range_of_subset {I : Set (MulAut R)} (h : I ⊆ LargeEvenIn
   obtain ⟨r, hr⟩ := h hφ
   exact ⟨r, hr⟩
 
-theorem ggCongr_mem_range_conj_iff (σ : R ≃* R') (φ : MulAut R) :
-    MulAut.congr σ φ ∈ (MulAut.conj : R' →* MulAut R').range ↔
-      φ ∈ (MulAut.conj : R →* MulAut R).range := by
-  constructor
-  · rintro ⟨r', hr'⟩
-    refine ⟨σ.symm r', ?_⟩
-    ext s
-    have h := congrArg (fun ψ : MulAut R' => ψ (σ s)) hr'
-    simp only [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply,
-      MulEquiv.symm_apply_apply] at h
-    rw [MulAut.conj_apply]
-    apply σ.injective
-    rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-    exact h
-  · rintro ⟨r, rfl⟩
-    refine ⟨σ r, ?_⟩
-    ext s
-    simp [MulAut.conj_apply, MulAut.congr_apply]
-
 theorem ggInndiag_congr_iff_of_subset_inn {I : Set (MulAut R)} {I' : Set (MulAut R')}
     (hI : I ⊆ LargeEvenInnSet R) (hI' : I' ⊆ LargeEvenInnSet R') (σ : R ≃* R') (φ : MulAut R) :
     φ ∈ ggInndiag R I ↔ MulAut.congr σ φ ∈ ggInndiag R' I' := by
   rw [ggInndiag_eq_range_of_subset hI, ggInndiag_eq_range_of_subset hI',
-    ggCongr_mem_range_conj_iff]
+    congr_mem_range_iff]
 
 end Inn
 

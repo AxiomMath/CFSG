@@ -11,15 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {T : Type} [CommGroup T] [Finite T]
 
-omit [Finite T] in
-private theorem s16c1610_eq_one_of_fix_summands_seven {ι : Type} {Y : ι → Subgroup T}
-    (hsup : ⨆ i, Y i = ⊤) {x : MulAut T} (h : ∀ i, ∀ v ∈ Y i, x v = v) : x = 1 := by
-  have hle : (⨆ i, Y i) ≤ fixV (Subgroup.zpowers x) :=
-    iSup_le fun i v hv => mem_fixV_zpowers_iff_apply.2 (h i v hv)
-  rw [hsup] at hle
-  ext v
-  exact mem_fixV_zpowers_iff_apply.1 (hle (Subgroup.mem_top v))
-
 theorem s16c1610_stab_trivial_seven (hT : ∀ t : T, t ^ 2 = 1) {X A : Subgroup (MulAut T)}
     {r : ℕ} (hr : 1 < r) (hA : IsElemAbelianOfRank 7 r ↥A) (hAP : A ≤ pCoreOf 7 X)
     (hS : SymSumOfConj X (⊤ : Subgroup T) r (dParam 7)) (hge : 3 ≤ CFSG.Open.pRank 7 X) :
@@ -39,7 +30,7 @@ theorem s16c1610_stab_trivial_seven (hT : ∀ t : T, t ^ 2 = 1) {X A : Subgroup 
   have horder2 : orderOf φ = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime hφ2 hφne
-  have hrki : rk ↥(Y i) = 3 := by rw [hY.rank i, s16c1610_dParam_seven]
+  have hrki : rk ↥(Y i) = 3 := by rw [hY.rank i, s16n9b_dParam_seven]
   have hQi := s16n9b_case4_aut_norm7 hT hrki hQp (fun q hq => hQY q hq i)
     ⟨1, by simpa using horder2⟩ hφY (hnorm φ hφX) ⟨y, hy, hne⟩
   have hQall : ∀ q ∈ Q, ∀ j, ∀ v ∈ Y j, q v = v := by
@@ -60,7 +51,7 @@ theorem s16c1610_stab_trivial_seven (hT : ∀ t : T, t ^ 2 = 1) {X A : Subgroup 
       simpa using this
     exact h4
   obtain ⟨q, hq1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hQne
-  exact hq1 (Subtype.ext (s16c1610_eq_one_of_fix_summands_seven hY.sup (hQall q.1 q.2)))
+  exact hq1 (Subtype.ext (s16c1610_eq_one_of_fix_summands hY.sup (hQall q.1 q.2)))
 
 theorem s16c1610_false_of_direct_seven (hT : ∀ t : T, t ^ 2 = 1) {X A B : Subgroup (MulAut T)}
     {r : ℕ} (hr : 1 < r) (hA : IsElemAbelianOfRank 7 r ↥A) (hAP : A ≤ pCoreOf 7 X)
@@ -79,7 +70,7 @@ theorem s16c1610_false_of_direct_seven (hT : ∀ t : T, t ^ 2 = 1) {X A B : Subg
         by_contra hi
         exact hcon ⟨i, hi⟩))
   have hlt : rkIdx Ut < rk ↥(Y i) := by
-    rw [hY.rank i, s16c1610_dParam_seven]
+    rw [hY.rank i, s16n9b_dParam_seven]
     omega
   have hinf_ne : Y i ⊓ Ut ≠ ⊥ := s16c1610_inf_ne_bot_of_rkIdx_lt hT hlt
   obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hinf_ne

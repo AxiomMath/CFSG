@@ -2,7 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.GroupTheory.Nilpotent
-import TauCeti.GroupTheory.Commutator
+import TauCeti.GroupTheory.Commutator.Basic
 import CFSG.Mathlib.GroupTheory.InvertedCommuteCore
 import CFSG.RankThree.PartOne.K1214.CycAlg
 import CFSG.RankThree.PartTwo.Sec15.MathUC155ThmC

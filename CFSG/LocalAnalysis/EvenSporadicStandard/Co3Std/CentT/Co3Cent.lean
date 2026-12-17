@@ -10,18 +10,6 @@ namespace CFSG.EvenSporadicStandard.Co3Std.CentT
 
 open Subgroup CFSG.Sporadic.Schreier.Co3 CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 
-private theorem factorization_2903040_two : Nat.factorization 2903040 2 = 10 := by
-  have h : (2903040 : ℕ) = 2 ^ 10 * 2835 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self (p := 2) (n := 10) Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ 2835), add_zero]
-
-private theorem factorization_95040_two : Nat.factorization 95040 2 = 6 := by
-  have h : (95040 : ℕ) = 2 ^ 6 * 1485 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self (p := 2) (n := 6) Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ 1485), add_zero]
-
 private theorem sylow_relIndex_map_of_injective {R D : Type} [Group R] [Group D]
     (f : R →* D) (hf : Function.Injective f) {S : Subgroup R}
     (hS : ∀ M : Subgroup R, M ≤ S → IsCyclic ↥M → 2 < M.relIndex S) :

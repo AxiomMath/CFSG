@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection13.theorem_13_9
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Conjugacy
 import Mathlib.Data.Finset.NatDivisors
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -83,7 +84,7 @@ private theorem CFSG.section13_theorem_13_10_exists_regular_tau3_sylow
   rcases hnoncent_exists with ⟨q, hqE₃, S, hnotCent⟩
   have hqτ3 : q ∈ section12Tau3Primes M := by
     have hcardE3sub : Nat.card (E₃.subgroupOf E) = Nat.card E₃ := by
-      exact natCard_subgroupOf_eq E₃ E hE3E
+      exact CFSG.rankThree_card_subgroupOf_eq E₃ E hE3E
     exact hHallE₃.p_in_pi_of_p_dvd_card q (by
       simpa [hcardE3sub, subgroupPrimeSet] using hqE₃)
   have hQbot : (section10AmbientSylowSubgroup E₃ S : Subgroup G) ≠ ⊥ := by
@@ -124,10 +125,10 @@ private theorem CFSG.section13_theorem_13_10_exists_regular_tau3_sylow
   have hPp : IsPGroup p.val P :=
     section13_primeOrderSubgroupsIn_isPGroup (G := G) hP
   have hPπ : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) P :=
-    section8_isPiSubgroup_singleton_of_isPGroup hPp
+    CFSG.isPiSubgroup_singleton_of_isPGroup hPp
   have hQπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes)
       (section10AmbientSylowSubgroup E₃ S) :=
-    section8_isPiSubgroup_singleton_of_isPGroup hQq
+    CFSG.isPiSubgroup_singleton_of_isPGroup hQq
   have hdis_pq : Disjoint ({p} : Set Nat.Primes) ({q} : Set Nat.Primes) := by
     rw [Set.disjoint_left]
     intro r hrp hrq
@@ -137,7 +138,7 @@ private theorem CFSG.section13_theorem_13_10_exists_regular_tau3_sylow
     exact hpτ1.2.1 (by simpa [hqp] using hqτ3.2.1)
   have hcop : Nat.Coprime (Nat.card (section10AmbientSylowSubgroup E₃ S))
       (Nat.card P) :=
-    section13_coprime_card_of_isPiSubgroup_disjoint_primes
+    CFSG.section10_coprime_card_of_isPiSubgroup_disjoint_primes
       (G := G) hQπ hPπ hdis_pq.symm
   have hCQ : subgroupCentralizerIn (section10AmbientSylowSubgroup E₃ S) P = ⊥ :=
     section13_subgroupCentralizerIn_eq_bot_of_cyclic_pgroup_noncentral
@@ -181,7 +182,7 @@ private theorem CFSG.section13_theorem_13_10_initial_lemma_13_8_side
   have hP_M : P ≤ M := hP_E₁.trans (hE₁_le_E.trans hE.1.2.1)
   have hQ_le_M : Q ≤ M := section13_sylowSubgroupIn_le (G := G) hQ_M
   have hNproper : Subgroup.normalizer (Q : Set G) ≠ ⊤ :=
-    section13_normalizer_ne_top_of_ne_bot_le_maximal hM hQ_le_M hQne
+    CFSG.section10_normalizer_ne_top_of_ne_bot_le_maximal' hM hQ_le_M hQne
   rcases section9_exists_maximalSubgroupsContaining_of_ne_top
       (G := G) hNproper with
     ⟨Mstar, hMstar⟩
@@ -291,7 +292,7 @@ private theorem CFSG.section13_theorem_13_10_beta_Qstar_data
     simpa [C] using hEC.1
   have hE_norm_Qstar : E ≤ Subgroup.normalizer (Qstar : Set G) := by
     change E ≤ Subgroup.normalizer ((S : Subgroup C).map C.subtype : Set G)
-    exact section13_le_normalizer_map_of_isInvariant
+    exact CFSG.section11_le_normalizer_map_of_isInvariant
       (G := G) (A := E) (H := C) (K := (S : Subgroup C))
       hE_norm_C hSinv
   have hPnormQstar : P ≤ Subgroup.normalizer (Qstar : Set G) :=
@@ -354,7 +355,7 @@ private theorem CFSG.section13_theorem_13_10_beta_Qstar_data
       hYq.of_equiv (Subgroup.subgroupOfEquivOfLe (H := Y) (K := M) hY_le_M).symm
     have hYsub_le_sigma :
         Y.subgroupOf M ≤ section10MsigmaSubgroup M :=
-      section13_pSubgroup_le_normal_hall_of_prime_mem
+      CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
         (R := M) (π := section10SigmaPrimes M)
         (H := section10MsigmaSubgroup M) (A := Y.subgroupOf M)
         (p := qstar) (theorem_10_2_b (G := G) hM).2 hqstarσ hYsub_p
@@ -377,7 +378,7 @@ private theorem CFSG.section13_theorem_13_10_beta_Qstar_data
   have hQstarπβ : IsPiSubgroup (G := G) (section10BetaPrimes M) Qstar := by
     intro s hs
     have hs_single : s ∈ ({qstar} : Set Nat.Primes) :=
-      section8_isPiSubgroup_singleton_of_isPGroup hQstarq s hs
+      CFSG.isPiSubgroup_singleton_of_isPGroup hQstarq s hs
     have hs_eq : s = qstar := by simpa using hs_single
     simpa [hs_eq] using hqstarβ
   let Sg : Sylow qstar.val G := Classical.choice (Sylow.nonempty (p := qstar.val) (G := G))
@@ -389,7 +390,7 @@ private theorem CFSG.section13_theorem_13_10_beta_Qstar_data
       (Subgroup.subgroupOfEquivOfLe (H := Qstar) (K := M) hQstar_le_M).symm
   have hQstar_sub_le_beta :
       Qstar.subgroupOf M ≤ section10MbetaSubgroup M :=
-    section13_pSubgroup_le_normal_hall_of_prime_mem
+    CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
       (R := M) (π := section10BetaPrimes M)
       (H := section10MbetaSubgroup M) (A := Qstar.subgroupOf M)
       (p := qstar) (lemma_10_8_a (G := G) hM).2 hqstarβ hQstar_sub_p
@@ -473,7 +474,7 @@ private theorem CFSG.section13_theorem_13_10_not_beta_Qstar_data
     simpa [C] using hEC.1
   have hE_norm_Qstar : E ≤ Subgroup.normalizer (Qstar : Set G) := by
     change E ≤ Subgroup.normalizer ((S : Subgroup C).map C.subtype : Set G)
-    exact section13_le_normalizer_map_of_isInvariant
+    exact CFSG.section11_le_normalizer_map_of_isInvariant
       (G := G) (A := E) (H := C) (K := (S : Subgroup C))
       hE_norm_C hSinv
   have hPnormQstar : P ≤ Subgroup.normalizer (Qstar : Set G) :=
@@ -536,7 +537,7 @@ private theorem CFSG.section13_theorem_13_10_not_beta_Qstar_data
       hYq.of_equiv (Subgroup.subgroupOfEquivOfLe (H := Y) (K := M) hY_le_M).symm
     have hYsub_le_sigma :
         Y.subgroupOf M ≤ section10MsigmaSubgroup M :=
-      section13_pSubgroup_le_normal_hall_of_prime_mem
+      CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
         (R := M) (π := section10SigmaPrimes M)
         (H := section10MsigmaSubgroup M) (A := Y.subgroupOf M)
         (p := qstar) (theorem_10_2_b (G := G) hM).2 hqstarσ hYsub_p
@@ -636,7 +637,7 @@ private theorem CFSG.section13_theorem_13_10_not_beta_Qstar_data
       have hr_dvd_X : r.val ∣ Nat.card X := by
         rw [hXcard]
       have hr_mem : r ∈ ({qstar} : Set Nat.Primes) :=
-        section8_isPiSubgroup_singleton_of_isPGroup hXqstar r hr_dvd_X
+        CFSG.isPiSubgroup_singleton_of_isPGroup hXqstar r hr_dvd_X
       simpa using hr_mem
     have hXcard_qstar : Nat.card X = qstar.val := by
       simpa [hr_eq] using hXcard
@@ -738,7 +739,7 @@ private theorem CFSG.section13_theorem_13_10_b_absurd
       (Subgroup.subgroupOfEquivOfLe (H := Qstar) (K := M) hQstar_le_M).symm
   have hQstar_sub_le_sigma :
       Qstar.subgroupOf M ≤ section10MsigmaSubgroup M :=
-    section13_pSubgroup_le_normal_hall_of_prime_mem
+    CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
       (R := M) (π := section10SigmaPrimes M)
       (H := section10MsigmaSubgroup M) (A := Qstar.subgroupOf M)
       (p := qstar) (theorem_10_2_b (G := G) hM).2 hqstarσ hQstar_sub_p

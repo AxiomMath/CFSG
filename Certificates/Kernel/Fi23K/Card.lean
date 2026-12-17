@@ -142,9 +142,6 @@ theorem eqAll {k : Nat} (hk : k < 150) {l r : List Nat} (hl : EL k = l) (hr : ER
   rw [← hl, ← hr]
   exact eqv hk hx
 
-theorem sq_pt {k : Nat} (hk : k < 10) {x : Nat} (hx : x < 31671) : tb G k (tb G k x) = x :=
-  x_inv hk hx
-
 theorem rel_value (v : List (Nat × Bool)) (hv : ∀ l ∈ v, l.2 = true ∧ l.1 < 10) :
     (v.map fun l => if l.2 then xS l.1 else (xS l.1)⁻¹).prod = ((v.map Prod.fst).map xS).prod := by
   induction v with
@@ -243,7 +240,7 @@ theorem rels_one : ∀ v ∈ CFSG.Sporadic.Bridge.Fi23GPL.Native.rels (),
   · rw [rel_value _ (by simp [hk])]
     apply one_of_pt (by simp [hk])
     intro x hx
-    simpa [wv_cons, wv_nil] using sq_pt hk hx
+    simpa [wv_cons, wv_nil] using CFSG.KD.Fi23K.x_inv hk hx
   · obtain ⟨ha, hb', k, hk, hl, hr⟩ := hed p (by simpa using hp)
     have hb := eqAll (by omega) hl hr
     obtain ⟨a, b⟩ := p
@@ -256,7 +253,7 @@ theorem rels_one : ∀ v ∈ CFSG.Sporadic.Bridge.Fi23GPL.Native.rels (),
     have h1 := hb (tb G b (tb G a (tb G b x))) (rb _ (ra _ (rb _ hx)))
     simp only [List.replicate, List.flatten_cons, List.flatten_nil, List.map_cons,
       List.map_nil, List.cons_append, List.nil_append, List.append_nil, wv_cons, wv_nil] at h1 ⊢
-    rw [h1, sq_pt hab.2 (ra _ (rb _ hx)), sq_pt hab.1 (rb _ hx), sq_pt hab.2 hx]
+    rw [h1, CFSG.KD.Fi23K.x_inv hab.2 (ra _ (rb _ hx)), CFSG.KD.Fi23K.x_inv hab.1 (rb _ hx), CFSG.KD.Fi23K.x_inv hab.2 hx]
   · obtain ⟨ha, hb', k, hk, hl, hr⟩ := hne p (by simpa using hp)
     have hc := eqAll (by omega) hl hr
     obtain ⟨a, b⟩ := p
@@ -269,7 +266,7 @@ theorem rels_one : ∀ v ∈ CFSG.Sporadic.Bridge.Fi23GPL.Native.rels (),
     have h1 := hc (tb G a (tb G b x)) (ra _ (rb _ hx))
     simp only [List.replicate, List.flatten_cons, List.flatten_nil, List.map_cons,
       List.map_nil, List.cons_append, List.nil_append, List.append_nil, wv_cons, wv_nil] at h1 ⊢
-    rw [h1, sq_pt hab.1 (rb _ hx), sq_pt hab.2 hx]
+    rw [h1, CFSG.KD.Fi23K.x_inv hab.1 (rb _ hx), CFSG.KD.Fi23K.x_inv hab.2 hx]
   · exact long_U
   · exact long_V
   · simp at h

@@ -61,7 +61,7 @@ theorem isSimpleGroup_altOn (s : Finset (Fin 7)) (hs : 5 ≤ s.card) :
   exact (altOnEquiv s).symm.isSimpleGroup
 
 theorem isCycle_of_order_five {g : Perm (Fin 7)} (hg : orderOf g = 5) :
-    g.IsCycle ∧ g.support.card = 5 := by
+    g.IsCycle ∧ g.supportFinset.card = 5 := by
   have h1 : g.IsCycle :=
     isCycle_of_prime_order' (by rw [hg]; norm_num) (by rw [hg, Fintype.card_fin]; norm_num)
   exact ⟨h1, h1.orderOf.symm.trans hg⟩

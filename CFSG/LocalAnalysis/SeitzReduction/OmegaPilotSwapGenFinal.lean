@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapGen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsLagrangian
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -36,7 +37,7 @@ theorem false_of_swapRow_omega_minus_complete (hset : SeitzSetting G L) {f : ℕ
     (hrow : ∀ k : Fin (n - 1),
       OmegaRowAt t (modelToG e (minusPairTorus (K := K) (one_le_of_five_le hn) b c k))
         (modelToG e (minusPairPerp (K := K) (one_le_of_five_le hn) b c k)) .swap) : False := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact false_of_swapRow_omega_minus_final hset hKc hq hn hirr e ht hKt hHR8 hrow
     (minusSwapOverlapInput_of_five_le hq hn _ hirr)

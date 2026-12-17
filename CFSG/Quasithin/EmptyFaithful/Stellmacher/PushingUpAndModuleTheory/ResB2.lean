@@ -20,12 +20,6 @@ section Nbrs
 variable {μ : Geo H M}
 
 omit [Finite G] in
-theorem smul_mem_nbrs {g : ↥(H ⊔ M)} (hg : (g : G) ∈ stab μ) {x : Geo H M} (hx : x ∈ nbrs μ) :
-    g • x ∈ nbrs μ := by
-  have := (smul_adj g).mpr (show (graph (H ⊔ M) H M).Adj μ x from hx)
-  rwa [smul_eq_of_mem_stab (g := g) hg] at this
-
-omit [Finite G] in
 theorem smul_ne_smul {g : ↥(H ⊔ M)} {x y : Geo H M} (h : x ≠ y) : g • x ≠ g • y :=
   fun hxy => h (smul_left_cancel g hxy)
 

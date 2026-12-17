@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealizat
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeCCarrier
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem twAC_exists_inner_primeFormP {ℓ f n p : ℕ} {K : Type} [Field K]
   have hIN : IT.Normal := CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
   set F := primeFormFieldFactor h hC hn hq with hF
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   let α : D →* (K ≃+* K) := F.comp D.subtype
   have hcycQ : IsCyclic (Dl ⧸ IT.subgroupOf Dl) := by
     let c : primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) →* Dl := (primeFormConjHom h _).rangeRestrict
@@ -226,7 +227,7 @@ theorem lieOuterRankFamC : LieOuterRankFam .C := by
   obtain ⟨e0⟩ := hS
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
-  have hfin := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField (⟨.C r q, hv⟩ :
+  have hfin := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField (⟨.C r q, hv⟩ :
     TauCeti.ValidLieTypeIndex)
   let K := ↥(TauCeti.ValidLieTypeIndex.fixedField (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex))
   let e : S ≃* StatedProj (StatedSp r K) :=

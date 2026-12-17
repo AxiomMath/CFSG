@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.GMS.Fi23LocalBasic
 public import CFSG.Monster.GMS.Facts.BabyFi22
 public import CFSG.Blueprint.FischerDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -151,7 +154,7 @@ theorem exists_mem_localClass_of_mem_babyStar
     Subgroup.mem_centralizer_singleton_iff.mpr hbd
   have hxC : x ∈ Subgroup.centralizer ({d} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hxd
-  have hdC : d ∈ Subgroup.centralizer ({d} : Set G) := mem_centralizer_self d
+  have hdC : d ∈ Subgroup.centralizer ({d} : Set G) := self_mem_centralizer d
   obtain ⟨f₀, hf₀C, hf₀⟩ := hφ.exists_coverMap_eq t
   have hf₀nbr : f₀ ∈ twoANbr a d :=
     (h.mem_twoANbr_iff I.tableIII hd.1.1 hφ).mpr ⟨hf₀C, by rw [hf₀]; exact ht0⟩
@@ -267,7 +270,7 @@ theorem commute_iff_coverMap
     have hord : orderOf (f * g) = 4 := by
       apply orderOf_eq_four_of_mul_self
       · rw [hsq]
-        exact ne_one_of_orderOf (orderOf_eq_two_of_isConj_a h hd.1.1)
+        exact fendel_ne_one (orderOf_eq_two_of_isConj_a h hd.1.1)
       · rw [hsq, hdd]
     have := threeTransposition I hG hb hx hbx hf.1 hg.1
     rw [hord] at this

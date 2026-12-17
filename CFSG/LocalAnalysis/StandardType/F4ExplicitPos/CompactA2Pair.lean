@@ -24,15 +24,6 @@ open CFSG.ClassicalInvolution.WeakCT CFSG.ClassicalInvolution.Phan
 open scoped MatrixGroups
 
 
-theorem rootSpan_pair {τ : Tag} {L : Type} [Field L] (α : Fin τ.rank → ℤ) :
-    rootSpan τ L ({α, -α} : Set (Fin τ.rank → ℤ)) =
-      rootSubgroup τ L α ⊔ rootSubgroup τ L (-α) := by
-  rw [rootSpan]
-  rw [show ({α, -α} : Set (Fin τ.rank → ℤ)) = {α} ∪ {-α} by
-    ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]]
-  rw [iSup_union]
-  simp
-
 namespace IsA2Frame
 
 variable {τ : Tag} {L : Type} [Field L]
@@ -79,7 +70,7 @@ theorem block0_rootSpan (h : CFSG.RankThree.PartOne.KF4.IsA2Frame ρ σ) :
       rootSpan τ L ({σ 0 1, -σ 0 1} : Set (Fin τ.rank → ℤ)) := by
   rw [block0_range h]
   rw [show rootSubgroup τ L (σ 1 0) = rootSubgroup τ L (-σ 0 1) by rw [h.neg 0 1]]
-  rw [rootSpan_pair]
+  rw [LieType.HighestRoot.rootSpan_pair_eq]
 
 theorem block1_range (h : CFSG.RankThree.PartOne.KF4.IsA2Frame ρ σ) :
     (ρ.comp (blockSL L 3 2 1 (by omega))).range =
@@ -122,7 +113,7 @@ theorem block1_rootSpan (h : CFSG.RankThree.PartOne.KF4.IsA2Frame ρ σ) :
       rootSpan τ L ({σ 1 2, -σ 1 2} : Set (Fin τ.rank → ℤ)) := by
   rw [block1_range h]
   rw [show rootSubgroup τ L (σ 2 1) = rootSubgroup τ L (-σ 1 2) by rw [h.neg 1 2]]
-  rw [rootSpan_pair]
+  rw [LieType.HighestRoot.rootSpan_pair_eq]
 
 open CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley

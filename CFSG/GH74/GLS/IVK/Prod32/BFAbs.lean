@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.IVK.Prod32.Dec
 public import CFSG.GH74.GLS.IVK.Prod32.Out
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -15,7 +19,7 @@ section BFAbs
 variable {F : Type} [Field F] [Finite F]
 
 theorem qc_comm (x y : SquareClass F × (F ≃+* F)) : x * y = y * x := by
-  have : IsCyclic (F ≃+* F) := CFSG.ABGDGroups.isCyclic_ringEquiv F
+  have : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
   refine Prod.ext (mul_comm _ _) ?_
   exact (IsCyclic.isMulCommutative (α := F ≃+* F)).is_comm.comm _ _
 
@@ -77,7 +81,7 @@ theorem BFAbs.fix_of_diag (hF : GoodF F) (hb : BFAbs u v a₀ h₀ σ)
     (hY : Yx ≠ ⊥ → (∃ y ∈ u.range, Yx = zpowers y ∧ y.2 = 1 ∧ y.1 ≠ 1) ∧ ∀ p ∈ Ax, p.1 = 1) :
     ∀ x, u x ∈ Yx → v x = u x := by
   classical
-  have : IsCyclic (F ≃+* F) := CFSG.ABGDGroups.isCyclic_ringEquiv F
+  have : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_cases hY0 : Yx = ⊥
   · intro x hx
@@ -106,11 +110,11 @@ theorem BFAbs.fix_of_diag (hF : GoodF F) (hb : BFAbs u v a₀ h₀ σ)
       obtain ⟨x', hx'⟩ := hb.range y
       have hwX : v y ∈ u.range := ⟨x', hx'.symm⟩
       rw [← hsup] at hwX
-      obtain ⟨p, hp, q, hq, hpq⟩ := (mem_sup_of_comm (fun x _ y _ => qc_comm x y) (v y)).mp hwX
+      obtain ⟨p, hp, q, hq, hpq⟩ := (mem_sup_iff_of_comm' (fun x _ y _ => qc_comm x y) (v y)).mp hwX
       have hq1 : q.1 = 1 := hAfst q hq
       have hpp : p * p = 1 := by
         rw [hYeq] at hp
-        rcases eq_one_or_eq_of_mem_zpowers hord hp with rfl | rfl
+        rcases eq_one_or_eq_of_mem_zpowers_two hord hp with rfl | rfl
         · simp
         · exact hy02
       have hqq : q * q = 1 := by
@@ -129,7 +133,7 @@ theorem BFAbs.fix_of_diag (hF : GoodF F) (hb : BFAbs u v a₀ h₀ σ)
         · exact Or.inr (CFSG.ABGDGroups.ringEquiv_eq_of_sq_eq_one hq22 hs2 hγ hb.σ_ne)
       have hqe : q = (1, q.2) := Prod.ext hq1 rfl
       rw [hYeq] at hp
-      rcases eq_one_or_eq_of_mem_zpowers hord hp with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_two hord hp with rfl | rfl
       · rcases hγ with hγ | hγ
         · exfalso; apply hw1; rw [hpq, hqe, hγ]; simp
         · exfalso; apply hws; rw [hpq, hqe, hγ]; simp
@@ -149,7 +153,7 @@ theorem BFAbs.fix_of_diag (hF : GoodF F) (hb : BFAbs u v a₀ h₀ σ)
           exact ⟨hb.σ_ne, hy₀1⟩
     intro x hx
     rw [hYeq] at hx
-    rcases eq_one_or_eq_of_mem_zpowers hord hx with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hord hx with h | h
     · rw [h]; exact hb.ker x h
     · have h1 : u x = u y := by rw [h, hy]
       rw [(hb.eq_iff x y).mp h1, hvy, h, ← hy]
@@ -159,7 +163,7 @@ theorem BFAbs.main [Finite Γ] (hF : GoodF F) (hb : BFAbs u v a₀ h₀ σ) (hΓ
     ∃ Yx Ax : Subgroup (SquareClass F × (F ≃+* F)), BFDec u v σ Yx Ax := by
   classical
   have hQ := card_squareClass hF
-  have : IsCyclic (F ≃+* F) := CFSG.ABGDGroups.isCyclic_ringEquiv F
+  have : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hs : ((1 : SquareClass F), σ) ∈ u.range := ⟨a₀, hb.ua⟩
   obtain ⟨Yx, Ax, hYX, hAX, hinf, hsup, hcardY, hcyc, hsA, hinj, hY⟩ :=

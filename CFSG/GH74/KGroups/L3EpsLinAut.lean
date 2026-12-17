@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.KGroups.L3EpsLinSyl
 public import CFSG.GH74.KGroups.L3EpsAutDiag
 public import CFSG.GH74.KGroups.L3EpsNoNormalThree
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -103,24 +104,6 @@ theorem tauBar_conj_diag (a b c : F) (h : a * b * c = 1) (h' : b * a * c = 1) :
     rw [← map_mul, ← map_mul, e]
   rw [e2, mul_assoc, mul_inv_cancel, mul_one]
 
-theorem conj_injective_of_center {X : Type*} [Group X] (h : ∀ x : X, (∀ y, y * x = x * y) → x = 1) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  apply h
-  intro y
-  have := congrArg (fun φ : MulAut X => φ y) hx
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  exact (mul_inv_eq_iff_eq_mul.1 this).symm
-
-theorem conj_injective_projectiveSL :
-    Function.Injective (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)) := by
-  apply conj_injective_of_center
-  intro x hx
-  have : x ∈ Subgroup.center (projectiveSL 3 F) := Subgroup.mem_center_iff.2 hx
-  rw [center_projectiveSL_three_eq_bot (K := F), Subgroup.mem_bot] at this
-  exact this
-
 end Basic
 
 section Aut
@@ -137,9 +120,9 @@ theorem aut_preserves_P {r : ℕ} (A : Subgroup (MulAut (projectiveSL 3 F)))
     exact ⟨x, hx, rfl⟩
   have h2 : α * MulAut.conj x * α⁻¹ ∈ A ⊓ inner (projectiveSL 3 F) := by
     refine ⟨A.mul_mem (A.mul_mem hα h1.1) (A.inv_mem hα), ?_⟩
-    rw [mulAut_conj_conj]
+    rw [mul_conj_mul_inv]
     exact ⟨α x, rfl⟩
-  rw [mulAut_conj_conj, hAP] at h2
+  rw [mul_conj_mul_inv, hAP] at h2
   obtain ⟨x', hx', hxx'⟩ := h2
   have := conj_injective_projectiveSL hxx'
   rw [← this]

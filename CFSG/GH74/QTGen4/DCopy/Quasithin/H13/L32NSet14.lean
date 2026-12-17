@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.L32NSet14
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Inputs13_3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -36,7 +40,7 @@ theorem hyp1281One_F4 (h1332 : Stmt13_3_2_F4) (hH : QTH13 G T L)
     (hnat : BinaryNaturalSL (V := ↥V) (autOn L V) ⊤ ⊥ 3 1) : Hyp1281One G T L V 3 where
   hyp := hyp1223_F4 h1332 hH hV
   n_mem := Or.inl rfl
-  quot := nonempty_equiv_SL32_of_lieModel hlin
+  quot := LieModel.nonempty_mulEquiv_SL_three_two hlin
   natural := ⟨inferInstance, hnat⟩
   not_linear := fun hL => hH.not_excluded (Or.inr (Or.inl (Or.inl hL)))
   not_alt9 := fun hA => hH.not_excluded (Or.inr (Or.inr (Or.inl hA)))
@@ -112,7 +116,7 @@ theorem card_L_F4 : Nat.card L = 168 * Nat.card (pCoreOf 2 L) := by
   obtain ⟨θ, hθ, hker⟩ := exists_surj_SL32_of_lieModel S.hlin
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective θ hθ).toEquiv,
-    HSType.card_SL_three_two, hker,
+    E9P2.FinL3.card_sl3, hker,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (CFSG.LieType.BorelTits.pCoreOf_le 2 L)).toEquiv] at h1
   exact h1
@@ -124,7 +128,7 @@ theorem card_autOn_F4 : Nat.card (autOn L V) = 168 := by
 theorem cent_eq_F4 : L ⊓ centralizer (V : Set G) = pCoreOf 2 L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hrel := Subgroup.relIndex_mul_card (L ⊓ centralizer (V : Set G)) L
-  rw [← card_autOn_eq_relIndex S.LV_F4, inf_right_comm, inf_idem, S.card_autOn_F4, S.card_L_F4] at hrel
+  rw [← AutOn.card_autOn_eq_relIndex S.LV_F4, inf_right_comm, inf_idem, S.card_autOn_F4, S.card_L_F4] at hrel
   have hc : Nat.card ↥(L ⊓ centralizer (V : Set G)) = Nat.card (pCoreOf 2 L) := by omega
   obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).exists_card_eq
   have hp : IsPGroup 2 ↥(L ⊓ centralizer (V : Set G)) := IsPGroup.of_card (by rw [hc, hk])
@@ -157,10 +161,10 @@ theorem isPGroup_cent_sup_F4 : IsPGroup 2 ↥((L ⊔ T) ⊓ centralizer (V : Set
   have hA : autOn (L ⊔ T) V = autOn L V := by
     have h1 : autOn L V = ⊤ := autOn_eq_top_of_hyp1281One S.h1281_F4
     rw [h1, eq_top_iff, ← h1]
-    exact autOn_mono le_sup_left
+    exact SBc17.autOn_mono_left le_sup_left
   have hrel := Subgroup.relIndex_mul_card ((L ⊔ T) ⊓ centralizer (V : Set G)) (L ⊔ T)
-  rw [← card_autOn_eq_relIndex hLTV, inf_right_comm, inf_idem, hA, S.card_autOn_F4] at hrel
-  have hsup := card_sup_mul_card_inf S.TL_F4
+  rw [← AutOn.card_autOn_eq_relIndex hLTV, inf_right_comm, inf_idem, hA, S.card_autOn_F4] at hrel
+  have hsup := L32A.TJ1.card_sup_mul_card_inf S.TL_F4
   rw [sup_comm T L, S.card_L_F4] at hsup
   obtain ⟨a, ha⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).exists_card_eq
   obtain ⟨b, hb⟩ := S.hH.sylow.1.exists_card_eq

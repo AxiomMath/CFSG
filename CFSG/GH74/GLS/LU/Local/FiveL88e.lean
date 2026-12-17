@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL88d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -38,7 +41,7 @@ theorem Cfg8.C_E (c : Cfg8 G p f z S K₁ K₂ t u H w₁ X₁ Y v) :
     centralizer ((EE v t w₁ X₁ : Subgroup G) : Set G) = EE v t w₁ X₁ := by
   set E := EE v t w₁ X₁ with hE
   have hCN : centralizer (E : Set G) ≤ normalizer (E : Set G) :=
-    le_normalizer_of_commute (fun a ha b hb => ((Subgroup.mem_centralizer_iff.mp ha) b hb).symm)
+    q_normalizes_of_comm (fun a ha b hb => ((Subgroup.mem_centralizer_iff.mp ha) b hb).symm)
   have hnormC : ∀ n ∈ normalizer (E : Set G), ∀ y ∈ centralizer (E : Set G),
       n * y * n⁻¹ ∈ centralizer (E : Set G) := by
     intro n hn y hy
@@ -101,7 +104,7 @@ theorem Cfg2.card_HK1_le (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) :
     Nat.card ↥(H ⊔ K₁ : Subgroup G) ≤ 480 := by
   have hHK : H ≤ normalizer (K₁ : Set G) := fun h hh =>
     mem_normalizer_of_cjL_eq (c.b66.H_normK h hh).1
-  have h := card_sup_mul_card_inf' hHK
+  have h := nfCard_sup_mul_card_inf hHK
   rw [c.H_card, c.card_K1] at h
   have h4 : 4 ≤ Nat.card ↥(H ⊓ K₁ : Subgroup G) := by
     rw [← c.card_CK1u]
@@ -118,7 +121,7 @@ theorem Cfg3.card_NX2_le (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) :
     rw [c.N_X2_eq]; ac_rfl
   have hnormR : (H ⊔ K₁) ≤ normalizer ((RR t X₁ : Subgroup G) : Set G) :=
     sup_le (c.H_le_normalizer_X2.trans (normalizer_le_normalizer_RR t X₁)) c.K1_le_normalizer_RR
-  have h := card_sup_mul_card_inf' hnormR
+  have h := nfCard_sup_mul_card_inf hnormR
   rw [c.R_card] at h
   have hpos := Nat.card_pos (α := ↥((H ⊔ K₁) ⊓ RR t X₁))
   have h1 : Nat.card ↥((H ⊔ K₁) ⊔ RR t X₁ : Subgroup G) ≤

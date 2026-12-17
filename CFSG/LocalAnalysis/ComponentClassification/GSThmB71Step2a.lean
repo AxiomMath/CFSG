@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHyp
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GSThmBHyp
 
 public section
 
@@ -17,17 +19,13 @@ theorem relIndex_eq_relIndex_sup_of_le_normalizer {H N : Subgroup X}
   have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
   exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN).toEquiv
 
-theorem conj_mem_of_mem_normalizer {T : Subgroup X} {y t : X} (hy : y ∈ normalizer (T : Set X))
-    (ht : t ∈ T) : y * t * y⁻¹ ∈ T :=
-  (mem_normalizer_iff.mp hy t).mp ht
-
 theorem le_normalizer_conjugate {B T : Subgroup X} {y : X} (hy : y ∈ normalizer (T : Set X))
     (hTB : T ≤ normalizer (B : Set X)) : T ≤ normalizer ((conjugate B y : Subgroup X) : Set X) := by
   intro t ht
-  have hyt : y * t * y⁻¹ ∈ normalizer (B : Set X) := hTB (conj_mem_of_mem_normalizer hy ht)
+  have hyt : y * t * y⁻¹ ∈ normalizer (B : Set X) := hTB (conj_mem_of_mem_normalizer' hy ht)
   rw [mem_normalizer_iff]
   intro c
-  rw [mem_conjugate_iff, mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
   constructor
   · intro hc
     have h1 := (mem_normalizer_iff.mp hyt (y * c * y⁻¹)).mp hc
@@ -39,27 +37,9 @@ theorem le_normalizer_conjugate {B T : Subgroup X} {y : X} (hy : y ∈ normalize
         group])
     exact h1
 
-theorem card_conjugate_eq (B : Subgroup X) (y : X) : Nat.card (conjugate B y) = Nat.card B :=
-  Subgroup.card_map_of_injective (MulAut.conj y⁻¹).injective
-
 namespace Hyp52
 
 variable [Finite X] (h : Hyp52 X)
-
-theorem B_le_T' : h.B ≤ h.T := by
-  intro y hy
-  have h1 := h.B_le hy
-  exact mem_inf.mpr ⟨mem_inf.mpr ⟨(mem_inf.mp h1).1, le_normalizer hy⟩, h1⟩
-
-theorem T_le_normalizer : h.T ≤ normalizer (h.B : Set X) :=
-  fun _ hy => (mem_inf.mp (mem_inf.mp hy).1).2
-
-theorem conj_mem_P' {s y : X} (hs : s ∈ h.S) (hy : y ∈ h.P) : s * y * s⁻¹ ∈ h.P := by
-  obtain ⟨hyS, hyC⟩ := mem_inf.mp hy
-  have hsJ : s⁻¹ ∈ normalizer (h.J : Set X) := (mem_inf.mp (h.S_le (inv_mem hs))).2
-  have h1 := conj_mem_coreActionKernel hsJ hyC
-  rw [inv_inv] at h1
-  exact mem_inf.mpr ⟨mul_mem (mul_mem hs hyS) (inv_mem hs), h1⟩
 
 theorem card_T (hNP : h.T = h.B ⊔ zpowers h.a ∧ h.B ⊓ zpowers h.a = ⊥ ∧
       ∀ b ∈ h.B, b * h.a = h.a * b) :
@@ -91,7 +71,7 @@ theorem not_P_le_normalizer (hNP : h.T = h.B ⊔ zpowers h.a ∧ h.B ⊓ zpowers
   have hBP : h.B ≤ h.P := h.B_le
   have hBxP : conjugate h.B h.x ≤ h.P := by
     intro c hc
-    rw [mem_conjugate_iff] at hc
+    rw [SolAltLit.mem_conjugate_iff_conj] at hc
     have h1 := h.conj_mem_P' (inv_mem h.x_mem) (hBP hc)
     rwa [show h.x⁻¹ * (h.x * c * h.x⁻¹) * h.x⁻¹⁻¹ = c by group] at h1
   have hBN : h.B ≤ normalizer ((conjugate h.B h.x : Subgroup X) : Set X) :=
@@ -100,7 +80,7 @@ theorem not_P_le_normalizer (hNP : h.T = h.B ⊔ zpowers h.a ∧ h.B ⊓ zpowers
   have h3 : (conjugate h.B h.x).relIndex h.B = Nat.card h.B := by
     rw [← inf_relIndex_left h.B (conjugate h.B h.x), h.inf_conjugate_x, relIndex_bot_left]
   have h4 := relIndex_mul_card (H := conjugate h.B h.x) (K := h.B ⊔ conjugate h.B h.x)
-  rw [inf_eq_left.mpr le_sup_right, ← h2, h3, card_conjugate_eq] at h4
+  rw [inf_eq_left.mpr le_sup_right, ← h2, h3, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at h4
   have h5 : Nat.card (h.B ⊔ conjugate h.B h.x : Subgroup X) ≤ Nat.card h.T := by
     rw [hTP]
     exact Subgroup.card_le_of_le (sup_le hBP hBxP)
@@ -118,7 +98,7 @@ theorem relIndex_inf_conjugate (hNP : h.T = h.B ⊔ zpowers h.a ∧ h.B ⊓ zpow
   set By := conjugate h.B y with hBy
   have hByT : By ≤ h.T := by
     intro c hc
-    rw [hBy, mem_conjugate_iff] at hc
+    rw [hBy, SolAltLit.mem_conjugate_iff_conj] at hc
     exact (mem_normalizer_iff.mp hyN c).mpr (hBT hc)
   have hBN : h.B ≤ normalizer (By : Set X) :=
     hBT.trans (le_normalizer_conjugate hyN h.T_le_normalizer)
@@ -126,7 +106,7 @@ theorem relIndex_inf_conjugate (hNP : h.T = h.B ⊔ zpowers h.a ∧ h.B ⊓ zpow
   rw [inf_relIndex_left, h2]
   have hTBy : By.relIndex h.T = 2 := by
     have h1 := relIndex_mul_card (H := By) (K := h.T)
-    rw [inf_eq_left.mpr hByT, hBy, card_conjugate_eq, hcard] at h1
+    rw [inf_eq_left.mpr hByT, hBy, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hcard] at h1
     have hpos : 0 < Nat.card h.B := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hpos h1
   have hsupT : h.B ⊔ By ≤ h.T := sup_le hBT hByT
@@ -137,17 +117,17 @@ theorem relIndex_inf_conjugate (hNP : h.T = h.B ⊔ zpowers h.a ∧ h.B ⊓ zpow
     intro hle
     apply hyB
     have hle' : h.B ≤ By := le_sup_left.trans hle
-    have heq : h.B = By := eq_of_le_of_card_ge hle' (by rw [hBy, card_conjugate_eq])
+    have heq : h.B = By := eq_of_le_of_card_ge hle' (by rw [hBy, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])
     rw [mem_normalizer_iff]
     intro c
     constructor
     · intro hc
       have h1 : y * c * y⁻¹ ∈ h.B := by
         have : c ∈ By := heq ▸ hc
-        rwa [hBy, mem_conjugate_iff] at this
+        rwa [hBy, SolAltLit.mem_conjugate_iff_conj] at this
       exact h1
     · intro hc
-      have : c ∈ By := by rw [hBy, mem_conjugate_iff]; exact hc
+      have : c ∈ By := by rw [hBy, SolAltLit.mem_conjugate_iff_conj]; exact hc
       exact heq ▸ this
   have hdvd : By.relIndex (h.B ⊔ By) ∣ 2 := ⟨_, hmul.symm⟩
   rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h1

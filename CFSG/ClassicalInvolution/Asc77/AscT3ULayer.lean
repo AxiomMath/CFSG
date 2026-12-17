@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3UG2D4
 public import CFSG.ClassicalInvolution.Asc77.AscE187Img
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinT
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -49,7 +50,7 @@ theorem hyp51At_of_twin_layer (hres : TwinSmallInner p) (hp : p ≠ 2) (hq : 5 �
     isPGroup_zpowers_of_sq_eq_one (by simpa only [pow_two] using hB.2 c hcB)
   have hnonab : ∃ x y : G, x * y ≠ y * x := exists_noncomm_of_isClassicalMember hcK
   have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hnonab hc1
+    not_subset_center_of_ne_one hnonab hc1
   have hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
     DeltaClosure.comm_of_mem_elemAbelian hB hx hy
   refine FrameVertex.hyp51At_of_witness_alpha hp hq hΩ.conjInvariant hΩ.classical

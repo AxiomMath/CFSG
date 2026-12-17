@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zWC1
 public import CFSG.Quasithin.EmptyFaithful.S153MTwoData
 public import CFSG.Quasithin.EmptyFaithful.S1414Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,7 +20,7 @@ abbrev wV (J J' R : Subgroup G) : Subgroup G := omegaOneCenterOf (pCoreOf 2 (wY 
 
 omit [Finite G] in
 theorem isElemAbelian_wV (J J' R : Subgroup G) : IsElemAbelian 2 (wV J J' R) :=
-  B2F.isElemAbelian_omegaOneCenterOf _
+  RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
 
 abbrev VMod (J J' R : Subgroup G) : Type := IntMod (wV J J' R) (isElemAbelian_wV J J' R)
 
@@ -47,8 +48,8 @@ theorem mem_normalizer_of_normalizes_thompsonJ {y : G} (hy : y ∈ (J ⊔ J') �
     (hc : y ∈ Subgroup.normalizer (thompsonJ R : Set G)) : y ∈ Subgroup.normalizer (R : Set G) := by
   have hRp := d.cfg.radical.isPGroup
   have h1 : H ⊓ Subgroup.normalizer (thompsonJ R : Set G) ≤ cgsIn H R :=
-    inf_normalizer_le_cgsIn_of_char (C1GN.thompsonJ_le R)
-      (S1414.thompsonJ_ne_bot hRp d.cfg.radical.2.1) (S1414.characteristic_thompsonJ R)
+    L246.C123.le_cgsIn_of_char (Setup.Campbell.thompsonJ_le_self' R)
+      (H13.thompsonJ_ne_bot' hRp d.cfg.radical.2.1) (S1414.characteristic_thompsonJ R)
   exact (d.cfg.cpu (h1 ⟨d.sup_le_H hy, hc⟩)).2
 
 theorem not_thompsonJ_le_centralizer :
@@ -56,9 +57,9 @@ theorem not_thompsonJ_le_centralizer :
   intro h
   have hRY : R ≤ (J ⊔ J') ⊔ R := le_sup_right
   have hJQ : thompsonJ R ≤ pCoreOf 2 ((J ⊔ J') ⊔ R) := fun x hx =>
-    d.R_inf_C_le ⟨C1GN.thompsonJ_le R hx, hRY (C1GN.thompsonJ_le R hx), h hx⟩
+    d.R_inf_C_le ⟨Setup.Campbell.thompsonJ_le_self' R hx, hRY (Setup.Campbell.thompsonJ_le_self' R hx), h hx⟩
   have heq : thompsonJ (pCoreOf 2 ((J ⊔ J') ⊔ R)) = thompsonJ R :=
-    B6.thompsonJ_eq_of_le hJQ d.pCoreOf_Y_le
+    GammaExtra.thompsonJ_eq_of_le hJQ d.pCoreOf_Y_le
   have hYN : (J ⊔ J') ⊔ R ≤ Subgroup.normalizer (thompsonJ R : Set G) := by
     rw [← heq]
     exact (le_normalizer_pCoreOf 2 _).trans (normalizer_le_normalizer_thompsonJ _)
@@ -96,23 +97,6 @@ theorem map_conj_subgroupOf {J Y : Subgroup G} {ρ : G} (hρ : ρ ∈ Y) :
     refine ⟨⟨ρ⁻¹ * z * ρ, Y.mul_mem (Y.mul_mem (Y.inv_mem hρ) z.2) hρ⟩, hz, ?_⟩
     apply Subtype.ext
     simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-theorem conjByElt_one_W (K : Subgroup G) : conjByElt 1 K = K := by
-  ext z
-  simp [mem_conjByElt]
-
-omit [Finite G] in
-theorem conjByElt_inv_conjByElt_W (ρ : G) (K : Subgroup G) :
-    conjByElt ρ⁻¹ (conjByElt ρ K) = K := by
-  rw [← conjByElt_mul_W, inv_mul_cancel, conjByElt_one_W]
-
-omit [Finite G] in
-theorem mem_normalizer_subgroupOf {J Y : Subgroup G} {x : ↥Y}
-    (h : (x : G) ∈ Subgroup.normalizer (J : Set G)) :
-    x ∈ Subgroup.normalizer ((J.subgroupOf Y : Subgroup ↥Y) : Set ↥Y) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun z => ?_
-  simpa [Subgroup.mem_subgroupOf] using Subgroup.mem_normalizer_iff.mp h (z : G)
 
 omit [Finite G] in
 theorem J_le_wY (J J' R : Subgroup G) : J ≤ wY J J' R :=
@@ -189,12 +173,12 @@ theorem moduleFacts :
     have h1 : ⁅(a : G), (b : G)⁆ ∈ ⁅J, J'⁆ := Subgroup.commutator_mem_commutator ha hb
     have h2 := d.pCoreOf_H_le_Y (d.comm h1)
     have e : ((⁅a, b⁆ : ↥Y) : G) = ⁅(a : G), (b : G)⁆ := by simp [commutatorElement_def]
-    exact (SBc16.mem_pCore_iff_coe _ _).mpr (by rw [e]; exact h2)
+    exact (ASVolI.burnsideJ7_mem_pCore_iff _ _).mpr (by rw [e]; exact h2)
   have hQ : CFSG.pCore 2 ↥Y ≤ (actY J J' R).ker := by
     intro x hx
     rw [ker_actY, Subgroup.mem_subgroupOf]
     refine ⟨x.2, pCoreOf_Y_le_centralizer_V ?_⟩
-    exact (SBc16.mem_pCore_iff_coe _ x).mp hx
+    exact (ASVolI.burnsideJ7_mem_pCore_iff _ x).mp hx
   have h2 : ∀ y : ↥Y, ∃ e : ℕ,
       y ^ 2 ^ e ∈ J.subgroupOf Y ⊔ (J.subgroupOf Y).map (MulAut.conj t).toMonoidHom := by
     rw [hK₂, ← Subgroup.subgroupOf_sup hJY hJ'Y]
@@ -216,10 +200,10 @@ theorem moduleFacts :
     intro x
     have hxH : (x : G) ∈ H := d.sup_le_H x.2
     rcases d.orb x hxH with h | h
-    · exact Or.inl (mem_normalizer_subgroupOf (conjByElt_eq_self_iff.mp h))
-    · refine Or.inr (mem_normalizer_subgroupOf ?_)
+    · exact Or.inl (RankThree.PartTwo.Sec10.Sec10XProof.mem_normalizer_subgroupOf_of_mem_normalizer (conjByElt_eq_self_iff.mp h))
+    · refine Or.inr (RankThree.PartTwo.Sec10.Sec10XProof.mem_normalizer_subgroupOf_of_mem_normalizer ?_)
       have h' : conjByElt (ρ⁻¹ * (x : G)) J = J := by
-        rw [conjByElt_mul_W, h, d.eq, conjByElt_inv_conjByElt_W]
+        rw [GoldMLA.conjByElt_mul', h, d.eq, C24Pf.conjByElt_inv_conjByElt]
       simpa [ht] using conjByElt_eq_self_iff.mp h'
   have hnt : ¬ J.subgroupOf Y ⊔ (J.subgroupOf Y).map (MulAut.conj t).toMonoidHom ≤
       (actY J J' R).ker := by

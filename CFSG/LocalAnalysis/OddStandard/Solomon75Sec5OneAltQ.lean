@@ -27,7 +27,7 @@ theorem Sec5S.exists_alt_quot (hS : Sec5S X n z Z S s) (hn12 : 12 ≤ n) {A : Su
   have : Finite M.K := inferInstanceAs (Finite (↥A ⧸ pPrimeCore 2 ↥A))
   obtain ⟨hσ2, k, hk4, hk⟩ := hS.exists_k hA M
   obtain ⟨hfix, -⟩ := hS.frac A hA hsA M
-  have hadd := fixCount_add_support (M.perm s hsA)
+  have hadd := KC.Sol5Q.fix_add_supp (M.perm s hsA)
   have hk5 : 5 ≤ k := by omega
   have hkn : 2 * k ≤ n := by omega
   have hnk : n ≤ 2 * k + 3 := by omega

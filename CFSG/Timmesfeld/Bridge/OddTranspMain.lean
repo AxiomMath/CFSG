@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Bridge.OddTranspThird
 public import CFSG.Timmesfeld.Bridge.OddTranspSimple
 public import CFSG.Timmesfeld.Bridge.OddTranspNPC
 public import CFSG.Timmesfeld.Bridge.Asc72ThirdKind
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -70,11 +71,6 @@ theorem isBenderGroup_quotient_of_le {K : Type} [Group K] [Finite K] {E : Set K}
   have hlift : ∀ a ∈ E, ∀ b ∈ E, a⁻¹ * b ∈ R → Reach E a b := fun a ha b hb hab =>
     reach_of_inv_mul_mem_solvable hS hns hRs ha hb hab
   exact reach_of_reach_quotient hS.oddT hlift hu hw h
-
-theorem mem_conj_sylow_iff {K : Type*} [Group K] {p : ℕ} {P : Sylow p K} {g y : K} :
-    y ∈ ((g • P : Sylow p K) : Subgroup K) ↔ g⁻¹ * y * g ∈ (P : Subgroup K) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
 
 theorem ncard_inter_sylow_eq [Finite G] (hN : IsNormalSet D) (S₁ S₂ : Sylow 2 G) :
     (D ∩ (S₂ : Set G)).ncard = (D ∩ (S₁ : Set G)).ncard := by
@@ -180,9 +176,6 @@ theorem false_of_eq_mul [Finite G] (hS : Setup G D) {a e y : G} (htri : IsTriang
   have har := ((hS.oddT.commute_mul_iff hrD hsD htri.1 hrs hcrs).mp hwa.symm).1
   exact hax (reach_trans (reach_of_commute htri.1 hrD har) (reach_of_commute hrD hx hxr.symm))
 
-theorem commute_coe_iff {H : Subgroup G} {u v : H} : Commute (u : G) (v : G) ↔ Commute u v :=
-  ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
-
 theorem isBenderGroup_of_lt [Finite G] (hS : Setup G D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hDD : MeetsSq D)
     (hdisc : Disconnected D)
@@ -268,7 +261,7 @@ theorem isBenderGroup_of_lt [Finite G] (hS : Setup G D)
   have hx'E : x' ∈ EX := IsConj.refl _
   have hMX : MeetsSq EX := by
     refine ⟨a', ha'E, ⟨v₀, hLX v₀ hv₀₀⟩, hmemX v₀ hv₀₀, fun h => hav₀ (congrArg Subtype.val h),
-      commute_coe_iff.mp hcav₀, ?_⟩
+      commute_coe_iff_of_subgroup.mp hcav₀, ?_⟩
     exact hmemX (a * v₀) hav₀₀
   have hdiscX : Disconnected EX := by
     refine ⟨a', ha'E, x', hx'E, fun h => hax ?_⟩
@@ -301,7 +294,7 @@ theorem isBenderGroup_of_lt [Finite G] (hS : Setup G D)
       IH H F (lt_of_le_of_lt hH hXcard)
   have hRX := solvableRadical_eq_zStar hSX hMX
   have hBX' : CFSG.BenderSuzuki.IsBenderGroup (X ⧸ zStar X) :=
-    isBenderGroup_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hRX.symm) hBX
+    CGT.Timmesfeld75.isBenderGroup_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hRX.symm) hBX
   have hperfX := commutator_eq_top hSX hMX
   have hnpc := noPerfectCentralExt_of_isBenderGroup hSX hperfX hBX'
   have hP' : IsPGroup 2 ((S₀ : Subgroup G).subgroupOf X) := S₀.isPGroup.comap_subtype
@@ -321,7 +314,7 @@ theorem isBenderGroup_of_lt [Finite G] (hS : Setup G D)
     have h2 : IsPGroup 2 (Subgroup.zpowers z') := by
       rintro ⟨g, hg⟩
       refine ⟨1, Subtype.ext ?_⟩
-      rcases (mem_zpowers_of_mul_self hz'z').mp hg with rfl | rfl
+      rcases (mem_zpowers_sq hz'z').mp hg with rfl | rfl
       · simp
       · simp [pow_two, hz'z']
     have hle2 : Subgroup.zpowers z' ≤ Q := le_sSup ⟨hn', h2⟩
@@ -365,7 +358,7 @@ theorem isBenderGroup_of_lt [Finite G] (hS : Setup G D)
   have he : e ∈ D := hEXD e' he'E
   have hcae' : Commute a' e' := hSX.oddT.commute_of_isPGroup T.isPGroup ha'E he'E
     (hLT a ha₀) he'T
-  have hcae : Commute a e := commute_coe_iff.mpr hcae'
+  have hcae : Commute a e := commute_coe_iff_of_subgroup.mpr hcae'
   have hae : a ≠ e := by
     intro h
     apply hqa
@@ -453,7 +446,7 @@ theorem isBenderGroup_of_lt [Finite G] (hS : Setup G D)
   have hL : ∀ s ∈ D ∩ (S₀ : Set G), Commute s a ∧ Commute s e := by
     intro s hs
     refine ⟨hLcomm s hs a ha₀, ?_⟩
-    exact commute_coe_iff.mpr (hSX.oddT.commute_of_isPGroup T.isPGroup (hmemX s hs) he'E
+    exact commute_coe_iff_of_subgroup.mpr (hSX.oddT.commute_of_isPGroup T.isPGroup (hmemX s hs) he'E
       (hLT s hs) he'T)
   obtain ⟨g, hga, hge, hgP⟩ := exists_conj_mem_of_isPGroup hN S₀ hL hP₂ hPC
   set y₂ := g * y * g⁻¹ with hy₂def
@@ -492,8 +485,8 @@ theorem isBenderGroup_of_lt [Finite G] (hS : Setup G D)
   have haet₂X : a * e * t₂ ∈ X := hLX _ haet₂
   have hKH : ThirdKindHyp X EX T a' x' b' n := by
     refine ⟨hSX, ⟨ha'E, hb'E, hx'E, fun h => hne (congrArg Subtype.val h),
-      commute_coe_iff.mp hab, fun h => htri.2.2.2.2.2.1 (commute_coe_iff.mpr h),
-      fun h => htri.2.2.2.2.2.2 (commute_coe_iff.mpr h)⟩, hn, hn1, ?_, hLT a ha₀, hLT b hb₀,
+      commute_coe_iff_of_subgroup.mp hab, fun h => htri.2.2.2.2.2.1 (commute_coe_iff_of_subgroup.mpr h),
+      fun h => htri.2.2.2.2.2.2 (commute_coe_iff_of_subgroup.mpr h)⟩, hn, hn1, ?_, hLT a ha₀, hLT b hb₀,
       ?_, ?_, hnpc⟩
     · rw [← Subgroup.orderOf_coe]
       exact hord
@@ -526,9 +519,9 @@ theorem isBenderGroup_of_lt [Finite G] (hS : Setup G D)
       exact (Commute.refl _).mul_left
         (Subgroup.mem_center_iff.mp ((Subgroup.center X).inv_mem hw'.2) _).symm
     rw [← hT₂]
-    exact commute_coe_iff.mpr h1
-  have hwa : Commute (w' : G) a := commute_coe_iff.mpr (hwc a').symm
-  have hwx : Commute (w' : G) x := commute_coe_iff.mpr (hwc x').symm
+    exact commute_coe_iff_of_subgroup.mpr h1
+  have hwa : Commute (w' : G) a := commute_coe_iff_of_subgroup.mpr (hwc a').symm
+  have hwx : Commute (w' : G) x := commute_coe_iff_of_subgroup.mpr (hwc x').symm
   exact false_of_eq_mul hS htri₃ hm hord₃ hay₂ hx hax (hEXD u' hu') hut heq hwa hwx
 
 theorem oddTranspBender : OddTranspBender := by
@@ -557,6 +550,6 @@ theorem oddTranspRadical :
 theorem oddTranspZStar : OddTranspZStar := by
   intro G _ _ D hD hN hgen hDD hdisc
   obtain ⟨hR, hB⟩ := oddTranspRadical G D hD hN hgen hDD hdisc
-  exact isBenderGroup_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hR.symm) hB
+  exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hR.symm) hB
 
 end CFSG.Timmesfeld.Bridge.OddTransp

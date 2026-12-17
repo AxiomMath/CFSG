@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.Asc77.AscE187Transfer
 public import CFSG.ClassicalInvolution.Asc77.AscE187Basic
 public import CFSG.ClassicalInvolution.Asc77.AscE184Sec
 public import CFSG.ClassicalInvolution.Asc77.AscE186CentA
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,10 +26,6 @@ variable (p f : ℕ) [Fact p.Prime]
           Subgroup.centralizer (A : Set G) ≠ ⊤ → Subgroup.centralizer (A : Set G) ≤ H
 
 variable {p f}
-
-private theorem centralizer_zpowers_eq_singleton' {G : Type} [Group G] (u : G) :
-    Subgroup.centralizer (Subgroup.zpowers u : Set G) = Subgroup.centralizer ({u} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 variable (p f) in
 theorem e18_9 (h3 : E18_3 p f) (h6 : E18_6 p f) (h7 : E18_7 p f)
@@ -52,7 +51,7 @@ theorem e18_9 (h3 : E18_3 p f) (h6 : E18_6 p f) (h7 : E18_7 p f)
     have := hz.conj h⁻¹
     simpa [ht] using this
   have hzt' : z * t = t * z := hzt
-  have ha2 : (z * t) * (z * t) = 1 := mul_involution_of_commute hz.sq ht2 hzt'
+  have ha2 : (z * t) * (z * t) = 1 := mul_self_of_commute hz.sq ht2 hzt'
   have ha1 : z * t ≠ 1 := by
     intro h1
     apply htz
@@ -94,7 +93,7 @@ theorem e18_9 (h3 : E18_3 p f) (h6 : E18_6 p f) (h7 : E18_7 p f)
     have hJ't : IsUniqueInvolution (conjSub k K) t := by
       have := hz.conj k
       rwa [hkt] at this
-    have hHn : Nat.card H < Nat.card G := natCard_lt_of_ne_top c.proper
+    have hHn : Nat.card H < Nat.card G := card_lt_of_ne_top c.proper
     have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
       aEmpty_forall_of_transitive hΩ.conjInvariant (h3 G Ω K S R W H c) c.stand.aEmpty
     rcases e189_sect_apply hsect hp hq c.stand.below hΩ hAΩ hHn hK hJ' hKH hJ'H hz hJ't hzt'
@@ -134,14 +133,14 @@ theorem e18_9 (h3 : E18_3 p f) (h6 : E18_6 p f) (h7 : E18_7 p f)
         isPGroup_zpowers_of_involution ha1 ha2
       have hRA : R₁ ⊔ R₂ ≤ Subgroup.centralizer ((Subgroup.zpowers (z * t) : Subgroup G) :
           Set G) := by
-        rw [centralizer_zpowers_eq_singleton']
+        rw [centralizer_zpowers']
         exact fun r hr => Subgroup.mem_centralizer_singleton_iff.mpr (hcommM r hr)
       have hX : Subgroup.centralizer ((Subgroup.zpowers (z * t) : Subgroup G) : Set G) ≠ ⊤ := by
-        rw [centralizer_zpowers_eq_singleton']
+        rw [centralizer_zpowers']
         exact c.centralizer_ne_top h6 ha1
       have hC := h4 G Ω (conjSub x K) (conjSylow (k * x) S) R₁ (conjSub (k * x) W) H cx M' hM'tw
         hM'ne R₂ hR₂Ω hR₂M' hR₁₂2 _ ha2' hRA hX
-      rw [centralizer_zpowers_eq_singleton'] at hC
+      rw [centralizer_zpowers'] at hC
       exact fixesUniqueCoset_of_centralizer_le hC (h7 G Ω K S R W H c _ ha1 ha2 hC)
 
 end CFSG.ClassicalInvolution.Asc77

@@ -210,7 +210,7 @@ theorem le_of_forall_pow_three_mem {L K : Subgroup G} (hs : IsShort2 L) (h3 : Is
   classical
   obtain ⟨-, -, -, -, -, -, c, hcL, hc3, hcN, hfpf, hLeq⟩ := hs.alt3_structure h3
   have hc3' : c ^ 3 = 1 := by rw [← hc3]; exact pow_orderOf_eq_one c
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hs).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hs).trans (Setup.Campbell.blockQ_le_self L)
   have hcK : c ∈ K := hK c hcL hc3'
   have hcU : ∀ u ∈ blockU L, c * u⁻¹ * c⁻¹ ∈ blockU L := fun u hu =>
     (Subgroup.mem_normalizer_iff.mp hcN u⁻¹).mp (inv_mem hu)
@@ -362,15 +362,6 @@ section Main
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem commutator_le_of_le_normalizer {V X K : Subgroup G}
-    (hV : V ≤ Subgroup.normalizer (X : Set G)) (hK : K ≤ X) : ⁅V, K⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro v hv k hk
-  have h1 : v * k * v⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (hV hv) k).mp (hK hk)
-  rw [commutatorElement_def]
-  exact mul_mem h1 (inv_mem (hK hk))
-
-omit [Finite G] in
 theorem three_dvd_card_of_quot {X : Subgroup G} (h : 3 ∣ Nat.card (↥X ⧸ Subgroup.center ↥X)) :
     3 ∣ Nat.card X := by
   rw [(Subgroup.center ↥X).card_eq_card_quotient_mul_card_subgroup]
@@ -408,7 +399,7 @@ theorem e623A3Layer_of (h311 : Theorem311Stmt) (h618 : E618Stmt) (h621 : E621Stm
   by_contra hLX
   have hV2 : IsPGroup 2 V := h.isPGroup_V
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have h15 : HypE615 hV M := Or.inr hm
   have h6 : 6 ≤ E3.mQuot V ⊥ := (e6_17 h311 hV h h15 hr1).2
   have hU₀le : U₀ ≤ U := hU₀U.le
@@ -430,7 +421,7 @@ theorem e623A3Layer_of (h311 : Theorem311Stmt) (h618 : E618Stmt) (h621 : E621Stm
   have hQsyl : IsSylowTwoOf Q H₀ := e6_5_one h hΓ
   have hr3 : CFSG.Open.pRank 3 H₀ ≤ 2 :=
     (CFSG.SectionRank.pRank_mono (by norm_num) (Subgroup.centralizer_le_normalizer _)).trans
-      ((A1b.pRank_le_evenRank Nat.prime_three (by norm_num)
+      ((RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num)
         ⟨U₀, hU₀1, hV2.to_le hU₀V, rfl⟩).trans h.qtke.2.2)
   have hXq : CFSG.IsQuasisimple ↥X := BenderBranch.isQuasisimple_of_isComponentIn hX
   have hXZ : IsPGroup 2 (Subgroup.center ↥X) :=
@@ -557,8 +548,8 @@ theorem e623A3Layer_of (h311 : Theorem311Stmt) (h618 : E618Stmt) (h621 : E621Stm
     have haW : a ∈ ⁅V, X ⊓ M⁆ ⊔ U₀ := by
       rw [hdec]
       exact haV
-    obtain ⟨w, hw, u, hu, hwu⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer hU₀N).1 haW
-    have hwX : w ∈ X := commutator_le_of_le_normalizer hVN inf_le_left hw
+    obtain ⟨w, hw, u, hu, hwu⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hU₀N).1 haW
+    have hwX : w ∈ X := A312.commutator_le_of_le_normalizer hVN inf_le_left hw
     have hb : ∀ g ∈ X, a * g * a⁻¹ = w * g * w⁻¹ := by
       intro g hg
       have hug : u * g = g * u := (Subgroup.mem_centralizer_iff.1 (hXH₀ hg) u hu)

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYCfg
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CyclicSylow
 import CFSG.Adapters.StatedSmallProjOrders
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.Quasithin.S146zY
 namespace FiveOdd
 
 open CFSG.Assembly.LowTwoRank
-
-theorem card_statedProj_statedSL_three {K : Type} [Field K] [Finite K] :
-    Nat.card (StatedProj (StatedSL 3 K)) = Nat.card K ^ 3 *
-      ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) / Nat.gcd 3 (Nat.card K - 1) := by
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num : 1 ≤ 3),
-    show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
 
 theorem card_statedProj_statedSU_three {K : Type} [Field K] {p : ℕ} (hp : p.Prime)
     (hK : Nat.card K = p ^ 2) :
@@ -92,21 +87,6 @@ theorem not_five_dvd_card_of_statedPSU_three {X : Type} [Group X] {p : ℕ}
   have h3 : p + 1 ∣ p ^ 3 + 1 := by simpa using Odd.nat_add_dvd_pow_add_pow p 1 (by decide : Odd 3)
   exact Dvd.dvd.mul_left (Dvd.dvd.mul_left (hg.trans h3) _) _
 
-theorem isCyclic_of_isPGroup_of_surjective_hom {G G' : Type*} [Group G] [Finite G] [Group G']
-    {f : G →* G'} (hf : Function.Surjective f) {p : ℕ} [Fact p.Prime]
-    (hG : ∀ P : Sylow p G, IsCyclic (P : Subgroup G)) (Q : Subgroup G') (hQ : IsPGroup p Q) :
-    IsCyclic Q := by
-  have : Finite G' := Finite.of_surjective f hf
-  obtain ⟨S', hS'⟩ := hQ.exists_le_sylow
-  obtain ⟨S, rfl⟩ := Sylow.mapSurjective_surjective hf p S'
-  have : IsCyclic (S : Subgroup G) := hG S
-  have : IsCyclic ((S : Subgroup G).map f) :=
-    isCyclic_of_surjective (f.subgroupMap S) (MonoidHom.subgroupMap_surjective f S)
-  have hS'' : Q ≤ (S : Subgroup G).map f := by
-    rw [← Sylow.coe_mapSurjective hf S]
-    exact hS'
-  exact Subgroup.isCyclic_of_le hS''
-
 theorem noElemTwentyFive_of_statedPSL_three {X : Type} [Group X] {p : ℕ} (hp5 : p % 5 = 4)
     (h : StatedClassicalModel X .PSL 3 p 1) : NoElemTwentyFive X := by
   obtain ⟨⟨hp, -⟩, K, _, _, hK, ⟨e⟩⟩ := h
@@ -116,7 +96,7 @@ theorem noElemTwentyFive_of_statedPSL_three {X : Type} [Group X] {p : ℕ} (hp5 
     (ε := 1) (H := StatedSL 3 K) (Or.inl ⟨rfl, hK', rfl⟩)).1 5 (by norm_num) (by omega)
     (by omega)
   refine NoElemTwentyFive.of_mulEquiv e (noElemTwentyFive_of_isCyclic fun Q hQ => ?_)
-  exact isCyclic_of_isPGroup_of_surjective_hom (QuotientGroup.mk'_surjective _) hcyc Q hQ
+  exact isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _) hcyc Q hQ
 
 theorem noElemTwentyFive_of_statedPSU_three {X : Type} [Group X] {p : ℕ} (hp5 : p % 5 = 1)
     (h : StatedClassicalModel X .PSU 3 p 1) : NoElemTwentyFive X := by
@@ -127,7 +107,7 @@ theorem noElemTwentyFive_of_statedPSU_three {X : Type} [Group X] {p : ℕ} (hp5 
     (ε := -1) (H := StatedSU 3 (p ^ 1) K) (Or.inr ⟨rfl, hK, by rw [pow_one]⟩)).1 5
     (by norm_num) (by omega) (by omega)
   refine NoElemTwentyFive.of_mulEquiv e (noElemTwentyFive_of_isCyclic fun Q hQ => ?_)
-  exact isCyclic_of_isPGroup_of_surjective_hom (QuotientGroup.mk'_surjective _) hcyc Q hQ
+  exact isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _) hcyc Q hQ
 
 end FiveOdd
 

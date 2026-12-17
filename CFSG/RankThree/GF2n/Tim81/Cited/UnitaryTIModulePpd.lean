@@ -4,6 +4,8 @@ public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.LieType.Universal.Unitary.Clause0
 import CFSG.LinearAlgebra.PrimeOrderFixedPoints
 import CFSG.GH74.GLS.Stage2.Final.ModelOrd
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -40,23 +42,6 @@ theorem eq_one_of_fix_of_sub_mem (σ : Representation (ZMod 2) G W) {g : G}
     rw [← map_pow, ← ht, pow_orderOf_eq_one, map_one]
   rwa [pow_succ, pow_mul, hsq, one_pow, one_mul] at hpow
 
-private theorem natCard_lt_of_ne_top {U : Submodule (ZMod 2) W} (hU : U ≠ ⊤) :
-    Nat.card U < Nat.card W := by
-  have h : (↑U : Set W) ⊂ Set.univ := by
-    rw [Set.ssubset_iff_subset_ne]
-    exact ⟨Set.subset_univ _, by simpa using hU⟩
-  simpa using Set.Finite.card_lt_card (Set.toFinite (Set.univ : Set W)) h
-
-private theorem natCard_quotient_lt_of_ne_bot {U : Submodule (ZMod 2) W} (hU : U ≠ ⊥) :
-    Nat.card (W ⧸ U) < Nat.card W := by
-  obtain ⟨x, hx, hx0⟩ : ∃ x : W, x ∈ U ∧ x ≠ 0 := by
-    simpa [Submodule.eq_bot_iff] using hU
-  have : Nontrivial U := ⟨⟨x, hx⟩, ⟨0, U.zero_mem⟩, fun h => hx0 (congrArg Subtype.val h)⟩
-  have : Finite (W ⧸ U) := Finite.of_surjective _ (Submodule.Quotient.mk_surjective U)
-  have h1 : 1 < Nat.card U := Finite.one_lt_card
-  rw [Submodule.card_eq_card_quotient_mul_card U]
-  exact (Nat.lt_mul_iff_one_lt_left Nat.card_pos).2 h1
-
 variable (σ : Representation (ZMod 2) G W) (hG : IsQuasisimple G) {g : G} {r k : ℕ}
   (hr : IsPrimitivePrimeDivisor r k) (hk : 0 < k) (hg : orderOf g = r)
   (hgZ : g ∉ Subgroup.center G)
@@ -64,7 +49,7 @@ variable (σ : Representation (ZMod 2) G W) (hG : IsQuasisimple G) {g : G} {r k 
 include hG hgZ in
 private theorem eq_one_of_apply_eq_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (τ : Representation (ZMod 2) G V) (hτ : τ g = 1) (x : G) : τ x = 1 := by
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hG τ.ker with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hG τ.ker with h | h
   · exact absurd (h (MonoidHom.mem_ker.mpr hτ)) hgZ
   · exact MonoidHom.mem_ker.mp (h ▸ Subgroup.mem_top x)
 

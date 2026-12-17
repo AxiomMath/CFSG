@@ -23,6 +23,8 @@ public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
 public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -85,7 +87,7 @@ theorem N2_sp4 {X : Type} [Group X] [Finite X] {F : Type} [Field F] [Finite F] (
   have hPinj : ∀ p ∈ P, ψ p = 1 → p = 1 := by
     intro p hp hψp
     obtain ⟨k, hk⟩ := hPp ⟨p, hp⟩
-    exact eq_one_of_two_pow_of_mem_odd hodd (MonoidHom.mem_ker.2 hψp) (k := k)
+    exact eq_one_of_mem_odd_of_pow hodd (MonoidHom.mem_ker.2 hψp) (n := k)
       (congrArg Subtype.val hk)
   obtain ⟨a, b, ha1, hb1, hba⟩ := S45EvenSp4.exists_two_ne_one (W := ↥W) (by rw [hW.card_four]; norm_num)
   have hlift : ∀ w : ↥W, ∃ p ∈ P, ψ p = (w : Q) := fun w => by

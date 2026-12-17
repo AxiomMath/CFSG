@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.F112WChief
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -192,7 +193,7 @@ theorem card_fixMod_mul {g : G} (hg3 : ∀ x ∈ A, g ^ 3 * x * (g ^ 3)⁻¹ * x
     Nat.card (fixMod g X Y) * Nat.card Z = Nat.card (fixMod g X Z) * Nat.card (fixMod g Z Y) := by
   have hN : fixMod g X Y ≤ Subgroup.normalizer (Z : Set G) :=
     (fixMod_le g X Y).trans (hXA.trans (h.le_normalizer (hBY.trans hYZ) (hZX.trans hXA)))
-  have hc := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hN
+  have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [sup_comm, ← h.fixMod_eq_sup hg3 hBY hYZ hZX hXA hgX hgZ, inf_comm,
     ElemSec.fixMod_inf hZX g] at hc
   rw [hc, mul_comm]

@@ -9,29 +9,10 @@ namespace CFSG.KC.DecText
 
 open CFSG.KS.DecLines CFSG.KS.SporSch.LyTxt
 
-theorem digitsOK_cons (ch : Char) (cs : List Char) :
-    digitsOK (ch :: cs) = ((Nat.beq ch.toNat 32 || (Nat.ble 48 ch.toNat && Nat.ble ch.toNat 57)) &&
-      digitsOK cs) := rfl
-
-theorem natsRun_nil (cur : Nat) (st : Bool) : natsRun [] cur st = if st then [cur] else [] := by
-  cases st <;> rfl
-
-theorem natsRun_cons (ch : Char) (cs : List Char) (cur : Nat) (st : Bool) :
-    natsRun (ch :: cs) cur st = if Nat.beq ch.toNat 32 = true then
-      (if st then cur :: natsRun cs 0 false else natsRun cs 0 false)
-      else natsRun cs (cur * 10 + (ch.toNat - 48)) true := by
-  have e : natsRun (ch :: cs) cur st = Bool.rec (motive := fun _ => List Nat)
-      (natsRun cs (Nat.add (Nat.mul cur 10) (Nat.sub ch.toNat 48)) true)
-      (Bool.rec (motive := fun _ => List Nat) (natsRun cs 0 false)
-        (List.cons cur (natsRun cs 0 false)) st) (Nat.beq ch.toNat 32) := rfl
-  rw [e]
-  generalize Nat.beq ch.toNat 32 = b
-  cases b <;> cases st <;> rfl
-
 theorem digitsOK_mem : ∀ {cs : List Char}, digitsOK cs = true → ∀ c ∈ cs, c = ' ' ∨ c.isDigit = true
   | [], _, c, hc => absurd hc List.not_mem_nil
   | ch :: cs, h, c, hc => by
-    rw [digitsOK_cons, Bool.and_eq_true] at h
+    rw [I22F.Pf.dDigits_cons, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hc with rfl | hc
     · by_cases hs : Nat.beq c.toNat 32 = true
       · exact Or.inl ((char_of_beq hs (by decide)).trans (by decide))
@@ -41,12 +22,12 @@ theorem digitsOK_mem : ∀ {cs : List Char}, digitsOK cs = true → ∀ c ∈ cs
 theorem run_toks : ∀ (cs o : List Char), digitsOK cs = true → (∀ c ∈ o, c.isDigit = true) →
     natsRun cs (val o) (!o.isEmpty) = toks (o ++ cs)
   | [], o, _, ho => by
-    rw [natsRun_nil, List.append_nil, toks_digits ho]
+    rw [I22F.Pf.dRun_nil, List.append_nil, toks_digits ho]
     cases o <;> rfl
   | ch :: cs, o, h, ho => by
     have hd := h
-    rw [digitsOK_cons, Bool.and_eq_true] at hd
-    rw [natsRun_cons]
+    rw [I22F.Pf.dDigits_cons, Bool.and_eq_true] at hd
+    rw [I22F.Pf.dRun_cons]
     by_cases hs : Nat.beq ch.toNat 32 = true
     · have hch : ch = ' ' := (char_of_beq hs (by decide)).trans (by decide)
       subst hch
@@ -96,6 +77,6 @@ public theorem natsOf_ofList_proved {cs : List Char} (h : digitsOK cs = true) :
     rcases digitsOK_mem h c h1 with rfl | hc'
     · exact absurd h2 (by decide)
     · exact hc'
-  exact toNat!_of (toNat_digits hdq (by simpa using hq2))
+  exact YModel.TextSem.toNat!_of (toNat_digits hdq (by simpa using hq2))
 
 end CFSG.KC.DecText

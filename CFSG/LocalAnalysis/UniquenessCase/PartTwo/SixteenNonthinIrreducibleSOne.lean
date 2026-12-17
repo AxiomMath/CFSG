@@ -50,7 +50,6 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L618
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3InnerNotQRankTwo
@@ -312,7 +311,7 @@ theorem s168e3_concl163F_of_nonthin_irreducible_of_s_eq_one
       exact ((Finite.one_lt_card (α := K)).ne' (by simpa using hK)).elim
     · refine s168e3_concl163F_of_nonthin_sum_one_of_s_eq_one c hcomp hs1 hodd
         ⟨n, Or.inl ⟨hSL, ?_⟩⟩
-      exact s16t3_inv_sumOfNat_const (N := fun H U Z => BinaryNaturalSL H U Z n 1)
+      exact s16h_H5_sumOfNat_one (N := fun H U Z => BinaryNaturalSL H U Z n 1)
         inf_le_left (by simpa only [wTil, lBar] using hN)
     · exact s16k_concl163F_of_field48_SL c hcomp hs1 hodd (Or.inl rfl) hSL hN
     · exact s16k_concl163F_of_field48_SL c hcomp hs1 hodd (Or.inr rfl) hSL hN
@@ -323,7 +322,7 @@ theorem s168e3_concl163F_of_nonthin_irreducible_of_s_eq_one
       exact ((Finite.one_lt_card (α := K)).ne' (by simpa using hK)).elim
     · refine s168e3_concl163F_of_nonthin_sum_one_of_s_eq_one c hcomp hs1 hodd
         ⟨n, Or.inr (Or.inl ⟨hSp, ?_⟩)⟩
-      exact s16t3_inv_sumOfNat_const (N := fun H U Z => NatSpn H U Z n 1)
+      exact s16h_H5_sumOfNat_one (N := fun H U Z => NatSpn H U Z n 1)
         inf_le_left (by simpa only [wTil, lBar] using hN)
     · exact s16k_concl163F_of_field48_Sp c hcomp hs1 hodd (Or.inl rfl) hSp hN
     · exact s16k_concl163F_of_field48_Sp c hcomp hs1 hodd (Or.inr rfl) hSp hN
@@ -334,7 +333,7 @@ theorem s168e3_concl163F_of_nonthin_irreducible_of_s_eq_one
       exact ((Finite.one_lt_card (α := K)).ne' (by simpa using hK)).elim
     · refine s168e3_concl163F_of_nonthin_sum_one_of_s_eq_one c hcomp hs1 hodd
         ⟨n, Or.inr (Or.inr (Or.inl ⟨hOp, ?_⟩))⟩
-      exact s16t3_inv_sumOfNat_const (N := fun H U Z => NatOmegaPlus H U Z n 1)
+      exact s16h_H5_sumOfNat_one (N := fun H U Z => NatOmegaPlus H U Z n 1)
         inf_le_left (by simpa only [wTil, lBar] using hN)
     · exact s16k_concl163F_of_field48_OmegaPlus c hcomp hs1 (Or.inl rfl) hOp hN
     · exact s16k_concl163F_of_field48_OmegaPlus c hcomp hs1 (Or.inr rfl) hOp hN
@@ -345,7 +344,7 @@ theorem s168e3_concl163F_of_nonthin_irreducible_of_s_eq_one
       exact ((Finite.one_lt_card (α := K)).ne' (by simpa using hK)).elim
     · refine s168e3_concl163F_of_nonthin_sum_one_of_s_eq_one c hcomp hs1 hodd
         ⟨n, Or.inr (Or.inr (Or.inr (Or.inl ⟨hOm, ?_⟩)))⟩
-      exact s16t3_inv_sumOfNat_const (N := fun H U Z => NatOmegaMinus H U Z n 1)
+      exact s16h_H5_sumOfNat_one (N := fun H U Z => NatOmegaMinus H U Z n 1)
         inf_le_left (by simpa only [wTil, lBar] using hN)
     · exact s16k_concl163F_of_field48_OmegaMinus c hcomp hs1 hodd (Or.inl rfl) hOm hN
     · exact s16k_concl163F_of_field48_OmegaMinus c hcomp hs1 hodd (Or.inr rfl) hOm hN
@@ -353,25 +352,25 @@ theorem s168e3_concl163F_of_nonthin_irreducible_of_s_eq_one
     rcases hSL1 with ⟨hSL, hN⟩
     refine s168e3_concl163F_of_nonthin_sum_one_of_s_eq_one c hcomp hs1 hodd
       ⟨n, Or.inl ⟨hSL, ?_⟩⟩
-    exact s16t3_inv_sumOfNat_const (N := fun H U Z => BinaryNaturalSL H U Z n 1)
+    exact s16h_H5_sumOfNat_one (N := fun H U Z => BinaryNaturalSL H U Z n 1)
       inf_le_left (by simpa only [wTil, lBar] using hN)
   ·
     rcases hSp1 with ⟨hSp, hN⟩
     refine s168e3_concl163F_of_nonthin_sum_one_of_s_eq_one c hcomp hs1 hodd
       ⟨n, Or.inr (Or.inl ⟨hSp, ?_⟩)⟩
-    exact s16t3_inv_sumOfNat_const (N := fun H U Z => NatSpn H U Z n 1)
+    exact s16h_H5_sumOfNat_one (N := fun H U Z => NatSpn H U Z n 1)
       inf_le_left (by simpa only [wTil, lBar] using hN)
   ·
     rcases hOp1 with ⟨hOp, hN⟩
     refine s168e3_concl163F_of_nonthin_sum_one_of_s_eq_one c hcomp hs1 hodd
       ⟨n, Or.inr (Or.inr (Or.inl ⟨hOp, ?_⟩))⟩
-    exact s16t3_inv_sumOfNat_const (N := fun H U Z => NatOmegaPlus H U Z n 1)
+    exact s16h_H5_sumOfNat_one (N := fun H U Z => NatOmegaPlus H U Z n 1)
       inf_le_left (by simpa only [wTil, lBar] using hN)
   ·
     rcases hOm1 with ⟨hOm, hN⟩
     refine s168e3_concl163F_of_nonthin_sum_one_of_s_eq_one c hcomp hs1 hodd
       ⟨n, Or.inr (Or.inr (Or.inr (Or.inl ⟨hOm, ?_⟩)))⟩
-    exact s16t3_inv_sumOfNat_const (N := fun H U Z => NatOmegaMinus H U Z n 1)
+    exact s16h_H5_sumOfNat_one (N := fun H U Z => NatOmegaMinus H U Z n 1)
       inf_le_left (by simpa only [wTil, lBar] using hN)
   ·
     rcases hSU with ⟨hSU, hN⟩
@@ -402,7 +401,7 @@ theorem s168e3_concl163F_of_nonthin_irreducible_of_s_eq_one
     rcases hAlt with ⟨n, hA, hN⟩
     refine s168e3_concl163F_of_nonthin_sum_one_of_s_eq_one c hcomp hs1 hodd
       ⟨n, Or.inr (Or.inr (Or.inr (Or.inr ⟨hA, ?_⟩)))⟩
-    exact s16t3_inv_sumOfNat_const (N := fun H U Z => AlternatingNatural H U Z n)
+    exact s16h_H5_sumOfNat_one (N := fun H U Z => AlternatingNatural H U Z n)
       inf_le_left (by simpa only [wTil, lBar] using hN)
   ·
     exact s168e3_concl163F_of_a7Four_component c hcomp hA7

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GH72.G3bFour
 public import CFSG.LocalAnalysis.GH72.G3bSix
 public import CFSG.LocalAnalysis.GH72.G3aThreeFinal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -38,7 +40,7 @@ theorem isKleinFour_of_isDih_of_three_pow_mem_normalizer {G : Type*} [Group G]
         exact h2dvd.trans hdvd3
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_two h23) (by norm_num)
     have hσ1 : orderOf σ = 1 := by rw [hj, hj0, pow_zero]
-    exact huC ((CFSG.GH72.normalizerMonoidHom_eq_one_iff huN).mp
+    exact huC ((StandardType.normalizerMonoidHom_eq_one_iff huN).mp
       (orderOf_eq_one_iff.mp hσ1))
 
 theorem isConj_of_isKleinFour_of_three_pow_mem_normalizer {G : Type*} [Group G]
@@ -50,7 +52,7 @@ theorem isConj_of_isKleinFour_of_three_pow_mem_normalizer {G : Type*} [Group G]
   let σ : MulAut ↥D := D.normalizerMonoidHom ⟨u, huN⟩
   have hσne : σ ≠ 1 := by
     intro h
-    exact huC ((CFSG.GH72.normalizerMonoidHom_eq_one_iff huN).mp h)
+    exact huC ((StandardType.normalizerMonoidHom_eq_one_iff huN).mp h)
   obtain ⟨n, hn⟩ := hord
   have hσodd : Odd (orderOf σ) := by
     have hdvd : orderOf σ ∣ 3 ^ n := by
@@ -155,7 +157,7 @@ theorem exists_central_involution_sq_mul_self {G : Type*} [Group G]
     intro h
     exact dih_symm_zc_ne_one e hk1 (Subtype.ext h)
   have heq : ((e.symm (CFSG.CGT.Foote81L6.zc k) : ↥D) : G) = z := by
-    rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two hzord).mp hzc_mem with
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hzord).mp hzc_mem with
       h | h
     · exact absurd h hzc_ne1
     · exact h
@@ -245,7 +247,7 @@ theorem prop_3_2_of_h34 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
               _ = (x * x) * (d * d) := by group
         _ = d * d := by
             have hx2 : x * x = 1 := by
-              have := CFSG.GH72.sq_eq_one_of_mem_kleinFour h₁ hxX
+              have := kleinFour_sq h₁ hxX
               simpa [pow_two] using this
             rw [hx2, one_mul]
     rw [hbd_sq]
@@ -261,7 +263,7 @@ theorem prop_3_2_of_h34 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
       exact hdd'.sup_inf_right le_rfl (Subgroup.zpowers_le.mpr hz₂S₂)
     rwa [hS₂_inf_center] at hmem
   have hzB_eq_z₂ : zB = z₂ := by
-    rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two hz₂ord).mp
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hz₂ord).mp
       hzB_in_zp with h | h
     · exact absurd h hzB_ne1
     · exact h
@@ -293,7 +295,7 @@ theorem prop_3_2_of_h34 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
     · apply le_antisymm _ bot_le
       intro x hx
       obtain ⟨hxS₁, hxz⟩ := mem_inf.mp hx
-      rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two hz₂ord).mp
+      rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hz₂ord).mp
         hxz with h | h
       · rw [Subgroup.mem_bot]
         exact h
@@ -321,7 +323,7 @@ theorem prop_3_2_of_h34 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
   obtain ⟨z₁, hz₁S'', hz₁1, _⟩ :=
     CFSG.GH72.exists_mem_kleinFour_ne h₁'' (Subgroup.one_mem S₁'')
   have hz₁sq : z₁ * z₁ = 1 := by
-    have := CFSG.GH72.sq_eq_one_of_mem_kleinFour h₁'' hz₁S''
+    have := kleinFour_sq h₁'' hz₁S''
     simpa [pow_two] using this
   have hz₁ord : orderOf z₁ = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact hz₁sq) hz₁1

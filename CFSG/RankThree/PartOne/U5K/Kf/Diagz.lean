@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.KC.EvenUnitaryFiveDiagonalize
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -44,13 +45,6 @@ theorem det_norm_one (x : primeFormUnitary h (idGram K 5)) :
   rw [this]
   rfl
 
-theorem det_scalar_eq (κ : Kˣ) :
-    Matrix.GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 5) κ) = κ ^ 5 := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_scalar,
-    Matrix.scalar_apply, det_diagonal]
-  simp
-
 theorem ZetaData.exists_scalar_pow_eq_one (Z : ZetaData h p) (hp5 : p ≠ 5)
     (x : primeFormUnitary h (idGram K 5)) (hx : primeFormConjHom h (idGram K 5) x ^ p = 1) :
     ∃ c : primeFormUnitary h (idGram K 5), c ∈ idScalarKernel h 5 ∧ (c * x) ^ p = 1 := by
@@ -61,7 +55,7 @@ theorem ZetaData.exists_scalar_pow_eq_one (Z : ZetaData h p) (hp5 : p ≠ 5)
   set dU : Kˣ := Matrix.GeneralLinearGroup.det (x : GL (Fin 5) K) with hdU
   have hdκ : dU ^ p = κ ^ 5 := by
     have h1 := congrArg Matrix.GeneralLinearGroup.det hκ
-    rw [← det_scalar_eq]
+    rw [← det_scalar5]
     rw [← h1, hdU, ← map_pow]
     rfl
   have hdq : dU ^ (2 ^ f + 1) = 1 := by

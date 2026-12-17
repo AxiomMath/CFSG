@@ -38,7 +38,7 @@ theorem byteArray_foldl_eq {β : Type} (f : β → UInt8 → β) (init : β) (b 
 theorem toUTF8_toList {cs : List Char} (h : ∀ c ∈ cs, c.toNat < 128) :
     (String.ofList cs).toUTF8.data.toList = cs.map fun c => UInt8.ofNat c.toNat := by
   rw [String.toUTF8_eq_toByteArray, String.toByteArray_ofList, List.utf8Encode,
-    CFSG.KS.Text.flatMap_ascii' cs h, List.data_toByteArray, List.toList_toArray]
+    CFSG.KS.Text.flatMap_ascii' cs h]
 
 theorem digit_eq (c : Nat) : digitOf c = digit c := rfl
 

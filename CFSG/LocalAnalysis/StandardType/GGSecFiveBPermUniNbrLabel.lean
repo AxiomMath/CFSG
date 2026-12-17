@@ -33,6 +33,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHyperbolic
 import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBCoordBSparseLinLabel
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordReflGroup
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -137,11 +138,6 @@ theorem ggHalfSplit_not_tbTorCov_cases {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     exact (htor (GGTBTorRowAt.relA5 hrA (Or.inl ⟨htA, hdvd⟩))).elim
   · exact (hp7 hp7A).elim
   · exact (hp7 hp7E).elim
-
-theorem ggMultTableCl_ord_ne_zero {T : GGKacTypeCl} {tw : Bool} {p n : ℕ}
-    {D : GGKacDatum} (hD : D ∈ ggMultTableCl T tw p n) : ggMultOrd p n ≠ 0 := by
-  intro h
-  cases T <;> simp [ggMultTableCl, h] at hD
 
 theorem ggMultBlockA_n (r nf d : ℕ) : (ggMultBlockA r nf d).lab.n = nf := by
   unfold ggMultBlockA
@@ -316,7 +312,7 @@ theorem ggMultValidCl_twisted_orbit {lab : LargeEvenLabel} {p : ℕ} {D : GGKacD
     {o : GGKacOrbit} (ho : o ∈ D.orbits) (htw : o.lab.tag = .twA ∨ o.lab.tag = .twD) :
     o.lab.n = lab.n ∧ lab.tag ≠ .A := by
   obtain ⟨T, tw, m, hlab, hDmem⟩ := hV
-  have hord : ggMultOrd p m ≠ 0 := ggMultTableCl_ord_ne_zero hDmem
+  have hord : ggMultOrd p m ≠ 0 := CFSG.StandardType.ggMultOrd_ne_zero_of_mem_ggMultTableCl hDmem
   rcases lab with ⟨t, r, e⟩
   cases t with
   | A =>
@@ -422,22 +418,6 @@ theorem ggMultValidCl_twisted_orbit {lab : LargeEvenLabel} {p : ℕ} {D : GGKacD
   | G2der => simp [ggKacTypeClOfLabel] at hlab
   | twF4der => simp [ggKacTypeClOfLabel] at hlab
 
-theorem ggNbrK_J_le_K {G : Type} [Group G] [Finite G] (hI3 : GGNbrSubcomponentInput)
-    {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    (hcfg : GGConfig p B Bs x L D J) {y : G} {K : Subgroup G} (hnb : GGNbr p B x D J y K) :
-    J ≤ K :=
-  hI3 G p B x L D J hcfg.1 hcfg.2.2 y K hnb
-
-theorem ggNbrK_not_dvd_sub_one {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hd : p ∣ 2 ^ n + 1) : ¬ p ∣ 2 ^ n - 1 := by
-  intro h
-  have h2 : p ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub hd h
-  have h3 : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by
-    have := Nat.one_le_two_pow (n := n)
-    omega
-  rw [h3] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
-
 theorem ggNbrK_datum_of_label {G : Type} [Group G] {Bs K : Subgroup G}
     (hRig : GGLabelRigidInput) (hInnK : GGInnerDiagOn Bs K) {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (hhas : GGHasLabel lab (↥K ⧸ Subgroup.center ↥K))
@@ -505,7 +485,7 @@ theorem ggNbrK_field_of_k0
   have hx : x ∈ B := hSS.2.1
   have hxBs : x ∈ Bs := hcfg.2.1.1 hx
   have hDJ : LargeEvenStdSub p B x L D J := hcfg.2.2
-  have hJK : J ≤ K := ggNbrK_J_le_K hI3 hcfg hnb
+  have hJK : J ≤ K := l05nL4t_J_le_K hI3 hcfg hnb
   have hcomp : IsComponentOf J (K ⊓ Subgroup.centralizer ({x} : Set G)) :=
     isComponentOf_inf_centralizer_of_ggNbr hSS hDJ hnb hJK
   obtain ⟨R, hR, θ, I, F, hN, hind, hPk⟩ :=
@@ -545,7 +525,7 @@ theorem ggNbrK_field_of_k0
     hPk ↥K ψ hψsurj hψker hInnK.1 e hep hine
   obtain ⟨o, ho, hqs, hndvd, hΛo, hhasO⟩ := hcompA (J.subgroupOf K) hJcomp
   have hhasO' : GGHasLabel o.lab (↥J ⧸ Subgroup.center ↥J) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
       (Subgroup.map_center_eq _)) hhasO
   have hΛtwA : LargeEvenInLambda2 ⟨.twA, m, f⟩ := by
     unfold LargeEvenInLambda2
@@ -620,7 +600,7 @@ theorem GGSecFiveRouteCfg.uniNbr_label_of_bBlockOn (hT : GGTBTorAll) (hLift : GG
   have hp7 : p ≠ 7 := by
     intro h7
     subst h7
-    exact ggA8Nbr_not_seven_dvd_two_pow_add_one f hpf
+    exact not_seven_dvd_two_pow_add_one f hpf
   obtain ⟨lab, hlab, hHS, hfin⟩ :=
     ggNbr_exists_halfSplit_innerDiagLabel hRig hraw hiso hR.1.1 hnb hInnK
   have hhas : GGHasLabel lab (↥K ⧸ Subgroup.center ↥K) := by

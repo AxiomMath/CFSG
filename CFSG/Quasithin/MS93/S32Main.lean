@@ -95,14 +95,6 @@ variable {V : Type} [CommGroup V] {K : Subgroup (MulAut V)}
 theorem inf_eq_bot_of_iSupIndep {I : Fin 2 → Subgroup V} (hind : iSupIndep I) : I 0 ⊓ I 1 = ⊥ :=
   (hind.pairwiseDisjoint (show (0 : Fin 2) ≠ 1 by decide)).eq_bot
 
-theorem iSup_fin_two_eq (I : Fin 2 → Subgroup V) : (⨆ i, I i) = I 0 ⊔ I 1 := by
-  apply le_antisymm
-  · refine iSup_le fun i => ?_
-    fin_cases i
-    · exact le_sup_left
-    · exact le_sup_right
-  · exact sup_le (le_iSup I 0) (le_iSup I 1)
-
 theorem not_isIrrSec_of_directSum {F : Type} [Field F]
     (hd : DirectSumOfCopies K ⊤ ⊥ (FFModel.nat (StatedSL 3 F)) 2)
     (hirr : XMod.IsIrrSec ↥K (⊥ : Subgroup V) ⊤) : False := by
@@ -235,7 +227,7 @@ theorem s32_of (h51 : AsB51) (h14 : MS14AS) (h15 : MS15AS) (hSQ : SQTKQuot) (h45
       rw [(commV_autI_Uq h), ← fixV_eq_fixed, hfix]
       exact hirr'
     · rw [hXL] at hsupX hinfX
-      have hsup' : I 0 ⊔ I 1 = ⊤ := by rw [← iSup_fin_two_eq, hsup, (commV_autI_Uq h)]
+      have hsup' : I 0 ⊔ I 1 = ⊤ := by rw [← LocalAnalysis.UniquenessCase.PartTwo.s16c1610_iSup_two, hsup, (commV_autI_Uq h)]
       obtain ⟨α, hα, hsum⟩ := isSumNat_two_of_compl h.isElemAbelian_Uq hLU
         (inf_eq_bot_of_iSupIndep hind) hsup' (hreal 0) (hreal 1)
       exact Or.inr (Or.inr (Or.inl ⟨by rw [← hsupX, sup_comm], by rw [inf_comm]; exact hinfX, n,

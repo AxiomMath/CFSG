@@ -17,7 +17,7 @@ theorem g2_root_inj {m m' : ℕ} (hm : m < g2Certificate.roots.length)
   exact List.inj_on_of_nodup_map hn (List.mem_range.2 hm) (List.mem_range.2 hm')
     (congrArg List.ofFn h)
 
-theorem toLabel_injective : Function.Injective (toLabel g2Certificate_check) := by
+theorem toLabel_injective : Function.Injective (toLabel CertificateChecks.Batch113.g2Certificate_check) := by
   rintro (j | m) (j' | m') h
   · simpa [toLabel] using h
   · simp [toLabel] at h
@@ -30,9 +30,9 @@ theorem idxOf_inj : ∀ a b : Fin 14, idxOf a.val = idxOf b.val → a = b := by 
 theorem idxOf_surj : ∀ x : Idx g2Certificate, ∃ n : Fin 14, idxOf n.val = x := by decide
 
 @[expose] def labEquiv : Fin 14 ≃ Label Tag.G2 :=
-  Equiv.ofBijective (fun n => toLabel g2Certificate_check (idxOf n.val))
+  Equiv.ofBijective (fun n => toLabel CertificateChecks.Batch113.g2Certificate_check (idxOf n.val))
     ⟨fun a b h => idxOf_inj a b (toLabel_injective h), fun l => by
-      obtain ⟨x, rfl⟩ := surjective_toLabel g2Certificate_check l
+      obtain ⟨x, rfl⟩ := surjective_toLabel CertificateChecks.Batch113.g2Certificate_check l
       obtain ⟨n, hn⟩ := idxOf_surj x
       exact ⟨n, by simp [hn]⟩⟩
 
@@ -51,16 +51,16 @@ theorem θ_apply (f : Module.End F (RootModule Tag.G2 F)) (r b : Fin 14) :
   simp [θ, bas, LinearMap.toMatrixAlgEquiv_apply]
 
 theorem toVec_apply (u : Col g2Certificate) (r : Idx g2Certificate) :
-    (toVec g2Certificate_check (ZMod 3) u) (toLabel g2Certificate_check r) =
+    (toVec CertificateChecks.Batch113.g2Certificate_check (ZMod 3) u) (toLabel CertificateChecks.Batch113.g2Certificate_check r) =
       (coefZ u r : ZMod 3) := by
   rcases u with _ | ⟨a, n⟩
   · simp [coefZ]
-  · simp only [toVec_some, coefZ, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+  · simp only [toVec_some, coefZ, smul_apply, Finsupp.single_apply, smul_eq_mul]
     by_cases h : a = r
     · subst h; simp
-    · have : toLabel g2Certificate_check a ≠ toLabel g2Certificate_check r :=
+    · have : toLabel CertificateChecks.Batch113.g2Certificate_check a ≠ toLabel CertificateChecks.Batch113.g2Certificate_check r :=
         fun e => h (toLabel_injective e)
-      simp [h, this]
+      simp [h, this.symm]
 
 theorem cast_toNat_emod (x : ℤ) : (((x % 3).toNat : ℕ) : ZMod 3) = (x : ZMod 3) := by
   have h0 : 0 ≤ x % 3 := Int.emod_nonneg x (by norm_num)
@@ -81,12 +81,12 @@ theorem θ_xOp (i : Fin Tag.G2.rank) (c : ℤ) :
   have h2 : (14 * r.val + b.val) % 14 = b.val := by have := b.2; omega
   simp only [h1, h2]
   rw [cast_toNat_emod]
-  have hl : (labEquiv b) = toLabel g2Certificate_check (idxOf b.val) := rfl
-  have hl' : (labEquiv r) = toLabel g2Certificate_check (idxOf r.val) := rfl
+  have hl : (labEquiv b) = toLabel CertificateChecks.Batch113.g2Certificate_check (idxOf b.val) := rfl
+  have hl' : (labEquiv r) = toLabel CertificateChecks.Batch113.g2Certificate_check (idxOf r.val) := rfl
   rw [hl, hl', xOp_eq_sum_xCoeff]
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
-    Finsupp.smul_apply, smul_eq_mul]
-  simp only [xCoeff_toLabel g2Certificate_check (ZMod 3) g2StringData_check, toVec_apply]
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, FunLike.coe_sum, Finset.sum_apply,
+    smul_apply, smul_eq_mul]
+  simp only [xCoeff_toLabel CertificateChecks.Batch113.g2Certificate_check (ZMod 3) CertificateChecks.Batch114.g2StringData_check, toVec_apply]
   simp only [xEntry, Int.cast_sum, Int.cast_mul, Int.cast_pow]
 
 theorem θ_yOp (i : Fin Tag.G2.rank) (c : ℤ) :
@@ -99,12 +99,12 @@ theorem θ_yOp (i : Fin Tag.G2.rank) (c : ℤ) :
   have h2 : (14 * r.val + b.val) % 14 = b.val := by have := b.2; omega
   simp only [h1, h2]
   rw [cast_toNat_emod]
-  have hl : (labEquiv b) = toLabel g2Certificate_check (idxOf b.val) := rfl
-  have hl' : (labEquiv r) = toLabel g2Certificate_check (idxOf r.val) := rfl
+  have hl : (labEquiv b) = toLabel CertificateChecks.Batch113.g2Certificate_check (idxOf b.val) := rfl
+  have hl' : (labEquiv r) = toLabel CertificateChecks.Batch113.g2Certificate_check (idxOf r.val) := rfl
   rw [hl, hl', yOp_eq_sum_yCoeff]
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, Finsupp.coe_finsetSum, Finset.sum_apply,
-    Finsupp.smul_apply, smul_eq_mul]
-  simp only [yCoeff_toLabel g2Certificate_check (ZMod 3) g2StringData_check, toVec_apply]
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, FunLike.coe_sum, Finset.sum_apply,
+    smul_apply, smul_eq_mul]
+  simp only [yCoeff_toLabel CertificateChecks.Batch113.g2Certificate_check (ZMod 3) CertificateChecks.Batch114.g2StringData_check, toVec_apply]
   simp only [yEntry, Int.cast_sum, Int.cast_mul, Int.cast_pow]
 
 @[expose] def ρ : ModGL Tag.G2 (ZMod 3) →* Matrix.GeneralLinearGroup (Fin 14) (ZMod 3) :=

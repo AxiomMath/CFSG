@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31HSGen
 public import CFSG.Quasithin.Vol2.KGFactC31Concl
 public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.Quasithin.Vol2.KGFactC31HSRef8
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,7 +57,7 @@ theorem concl_a6 [Finite A]
 theorem N8_le_normalizer_Q8 :
     N8 ≤ Subgroup.normalizer (Q8 : Set G₀) := by
   rw [← cent_u8_eq, N8_eq]
-  exact normalizer_le_normalizer_centralizer _
+  exact normalizer_le_normalizer_CE _
 
 theorem N8_normal_eq
     (K : Subgroup G₀) (hKN : K ≤ N8)
@@ -126,7 +128,7 @@ theorem concl_z4 [Finite A]
     have h1 := card_range_eq hQ8le α₀ hker₀
     rw [Subgroup.card_map_of_injective hι, card_Q8, hcM] at h1
     have h2 : Nat.card α₀.range = Nat.card ↥(StatedSL 3 (ZMod 2)) := by
-      rw [E8.card_statedSL3]; omega
+      rw [StatedAPI.card_statedSL_three_zmod_two]; omega
     rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _ h2
   have hpk : CFSG.pCore 2 ↥M₀ = α₀.ker := by rw [← Hex.pCoreOf_subgroupOf', hO, hker₀]

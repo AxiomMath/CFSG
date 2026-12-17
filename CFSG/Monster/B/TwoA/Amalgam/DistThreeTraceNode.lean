@@ -31,16 +31,6 @@ open CFSG.Monster.B.Co2 (v0 wAct_mul wAct_inv_apply)
     ∃ (hu : clabel u ∈ P1) (R : Submodule CFSG.Fischer.F4 Unitary.V6), R ∈ Unitary.ptOrbit 0 ∧
       p1Proj ⟨clabel u, hu⟩ = Unitary.transvU R
 
-theorem clabelS_mul_self'
-    (v : CVert) : clabelS v * clabelS v = 1 := by
-  obtain ⟨g, rfl⟩ := cvOf_surjective v
-  apply Subtype.ext
-  change clabel (cvOf g) * clabel (cvOf g) = 1
-  rw [clabel_cvOf]
-  calc (g : Dfull)⁻¹ * cQ * g * ((g : Dfull)⁻¹ * cQ * g) = (g : Dfull)⁻¹ * (cQ * cQ) * g := by
-        group
-    _ = 1 := by rw [cQ_mul_self, mul_one, inv_mul_cancel]
-
 theorem clabelS_ne_one
     (v : CVert) : clabelS v ≠ 1 := by
   obtain ⟨g, rfl⟩ := cvOf_surjective v
@@ -50,16 +40,6 @@ theorem clabelS_ne_one
   apply cQ_ne_one
   calc cQ = (g : Dfull) * ((g : Dfull)⁻¹ * cQ * g) * (g : Dfull)⁻¹ := by group
     _ = 1 := by rw [h1, mul_one, mul_inv_cancel]
-
-private theorem clabelS_mem_vStab_self
-    (v : CVert) : clabelS v ∈ vStab v := by
-  obtain ⟨g, rfl⟩ := cvOf_surjective v
-  rw [mem_vStab, cvMul_cvOf, cvOf_eq_iff]
-  have e : ((g * (g * clabelS (cvOf g))⁻¹ : Shat) : Dfull) = cQ⁻¹ := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_clabelS, clabel_cvOf]
-    group
-  rw [e]
-  exact Eam.inv_mem cQ_mem_Eam
 
 theorem vStab_le_centralizer
     (u : CVert) : vStab u ≤ Subgroup.centralizer {clabelS u} := by
@@ -141,25 +121,11 @@ theorem isKleinFour_closure_pair {G : Type*} [Group G] {a b : G} (ha : a * a = 1
     omega
   · exact h
 
-private theorem mem_sphereFour_comm
-    {v w : CVert} : w ∈ sphereFour v ↔ v ∈ sphereFour w := by
-  have hord : ∀ a b : CVert, LabelFour a b → LabelFour b a := by
-    intro a b h
-    have e : lblOrd b a = lblOrd a b := by
-      rw [lblOrd, lblOrd, ← MulEquiv.orderOf_eq (MulAut.conj (clabel a)) (clabel b * clabel a),
-        MulAut.conj_apply]
-      congr 1
-      group
-    rw [LabelFour, e]
-    exact h
-  exact ⟨fun h => ⟨SimpleGraph.dist_comm.trans h.1, hord v w h.2⟩,
-    fun h => ⟨SimpleGraph.dist_comm.trans h.1, hord w v h.2⟩⟩
-
 theorem exists_normalized_base
     {v w : CVert} (hw : w ∈ sphereFour v) :
     ∃ (g : Shat) (k : Jhat), cvMul w g = cv0 ∧ cvMul v g = cvOf (jhatS k) ∧
       wAct v0 (jhatToKv0 k) Unitary.sigmaW = Unitary.tauW := by
-  obtain ⟨s, k, hws, hvs, -, -, hτ⟩ := exists_base_presentation (mem_sphereFour_comm.1 hw)
+  obtain ⟨s, k, hws, hvs, -, -, hτ⟩ := exists_base_presentation (mem_sphereFour_symm.1 hw)
   refine ⟨s⁻¹, k, ?_, ?_, ?_⟩
   · rw [← hws, cvMul_inv_cancel]
   · rw [← hvs, cvMul_inv_cancel]
@@ -195,7 +161,7 @@ theorem clabelS_mem_vStab_of_dist_three
   set u₁ := cvMul u g with hu₁
   have h4 : cvOf (jhatS k) ∈ sphereFour cv0 := by
     rw [← hwg, ← hvg]
-    exact sphereFour_cvMul (mem_sphereFour_comm.1 hwv) g
+    exact sphereFour_cvMul (mem_sphereFour_symm.1 hwv) g
   have hadj : u₁ ∈ cgraph.neighborSet cv0 := by
     rw [← hwg, hu₁, SimpleGraph.mem_neighborSet, cgraph_adj_cvMul]
     exact hwu.symm
@@ -203,7 +169,7 @@ theorem clabelS_mem_vStab_of_dist_three
     rw [← hvg, hu₁]
     exact sphereDistThree_cvMul hvu g
   have hΩ : u₁ ∈ omegaTwo cv0 (cvOf (jhatS k)) :=
-    hX.2 (cvOf (jhatS k)) cv0 (mem_sphereFour_comm.1 h4) ⟨hadj, hd⟩
+    hX.2 (cvOf (jhatS k)) cv0 (mem_sphereFour_symm.1 h4) ⟨hadj, hd⟩
   obtain ⟨hP, R, hR, hsR⟩ := hT k u₁ h4 hτ hΩ
   have hr : psiW (labE k) = Unitary.tauW := by rw [psiW_labE, hτ]
   have hcomm := distThree_trace_bridge_base hP rfl hR hsR hr
@@ -259,8 +225,8 @@ theorem native_distance_three_labels_commute_and_fix_endpoints_of
     exact hvu
   obtain ⟨h1, hc, hne⟩ := clabelS_mem_vStab_of_dist_three hX hT hvu
   obtain ⟨h2, -, -⟩ := clabelS_mem_vStab_of_dist_three hX hT huv
-  refine ⟨h1, h2, hne, clabelS_mul_self' v, clabelS_mul_self' u, clabelS_ne_one v,
-    clabelS_ne_one u, hc, isKleinFour_closure_pair (clabelS_mul_self' v) (clabelS_mul_self' u)
+  refine ⟨h1, h2, hne, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS v, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS u, clabelS_ne_one v,
+    clabelS_ne_one u, hc, isKleinFour_closure_pair (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS v) (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS u)
       (clabelS_ne_one v) (clabelS_ne_one u) hne hc, ?_, ?_⟩
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl)

@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K147SpUSp4
 import CFSG.LocalAnalysis.UniquenessCase.UC22K147Excl
 import CFSG.LinearAlgebra.CoprimeActions.InvolutionDimensionBounds
 import CFSG.Quasithin.Background.E3MParamAttained
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -106,7 +108,7 @@ theorem exists_involution_of_aut' [Fintype K] {n : ℕ} (hn : 2 ≤ n) (hK : Nat
         rintro rfl
         exact hα1 (map_one _)
       have h2 : 2 < Nat.card K := by
-        have := K148.four_le_card hn hK
+        have := four_le_card hn hK
         omega
       obtain ⟨l, hl1, hl2⟩ := K147SpU.exists_conj_commute_ne h2 hs hs1
       have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
@@ -244,13 +246,13 @@ theorem k14_5SmallFor_sp4 : K14_5SmallFor fun L _ e => IsSp4 L e := by
     rwa [hπ, MulEquiv.symm_apply_apply] at h
   have hntW : Nontrivial W := by
     obtain ⟨hlt, -, -, -⟩ := hirr
-    obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt hlt
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
     simpa using congrArg θ.symm h1
   have : Fact (B42Sp4.repOf π).IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (B42Sp4.repOf π)).mpr ⟨hntW, hirrW⟩⟩
+    ⟨(SL2Modules.isIrreducible_iff (B42Sp4.repOf π)).mpr ⟨hntW, hirrW⟩⟩
   have hntπ : ∃ g, B42Sp4.repOf π g ≠ 1 := by
     refine ⟨lowUSp 0 1 0 1, fun h => K147SpU.lowUSp_zero_one_zero_one_ne_one (K := K) ?_⟩
     have h2 : π (lowUSp 0 1 0 1) = 1 := LinearEquiv.ext fun w => LinearMap.congr_fun h w

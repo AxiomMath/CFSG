@@ -7,6 +7,7 @@ public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.Adapters.GeneralizedFitting
 public import CFSG.Walter.AStar.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -19,10 +20,6 @@ variable {Y : Type*} [Group Y]
 theorem isComponent_iff_isComponentOf_top (K : Subgroup Y) :
     CFSG.IsComponent K ↔ IsComponentOf K ⊤ :=
   (CFSG.isComponent_iff_open K).trans (CFSG.Adapters.isComponentOf_top_iff K)
-
-theorem isSubnormal_of_isComponentOf {K : Subgroup Y} (hK : IsComponentOf K ⊤) :
-    K.IsSubnormal :=
-  Subgroup.IsSubnormal.trans le_top hK.2.1 Subgroup.IsSubnormal.top
 
 theorem nonabelian_of_isComponentOf {K : Subgroup Y} (hK : IsComponentOf K ⊤) :
     ∃ a b : K, a * b ≠ b * a := by
@@ -46,7 +43,7 @@ theorem center_eq_bot_of_isComponentOf (hO : pPrimeCore 2 Y = ⊥) (hY : HasAbel
   have hodd := odd_card_center_of_perfect hperf (hY.subgroup K)
   have hsub : ((Subgroup.center K).map K.subtype).IsSubnormal := by
     refine Subgroup.IsSubnormal.trans (Subgroup.map_subtype_le _) ?_
-      (isSubnormal_of_isComponentOf hK)
+      (GorensteinWalter.isSubnormal_of_isComponentOf_top_local hK)
     change (((Subgroup.center K).map K.subtype).comap K.subtype).IsSubnormal
     rw [Subgroup.comap_map_eq_self_of_injective K.subtype_injective]
     exact (Subgroup.center K).normal_of_characteristic.isSubnormal
@@ -78,7 +75,7 @@ theorem sylow_le_normalizer_of_isComponentOf (hO : pPrimeCore 2 Y = ⊥)
     have := isSimpleGroup_of_isComponentOf hO hY hK
     exact even_iff_two_dvd.mp (even_card_of_isSimpleGroup (nonabelian_of_isComponentOf hK))
   obtain ⟨⟨t, htS, htK⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (sylow_inf_ne_bot_of_isSubnormal S (isSubnormal_of_isComponentOf hK) heven)
+    (sylow_inf_ne_bot_of_isSubnormal S (GorensteinWalter.isSubnormal_of_isComponentOf_top_local hK) heven)
   have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
   intro s hs
   rw [Subgroup.mem_normalizer_iff]

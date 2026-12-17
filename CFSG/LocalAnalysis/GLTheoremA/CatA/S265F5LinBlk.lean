@@ -14,6 +14,7 @@ public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -325,9 +326,9 @@ theorem glaPLayer_ne_bot_of_diagonal_block [CharP k 2] {p : ℕ} (hp : p.Prime) 
     show proj p k (SpecialLinearGroup.map k₀.subtype Z₀) = _
     rw [hZ₀, hZ, map_mul, map_mul, map_inv, hB, hψ]
   have hLq : CFSG.Open.IsQuasisimple ↥ψ.range :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (MonoidHom.ofInjective hψinj).symm (isQuasisimple_coordBlockSL hJ2 hk₀4)
-  obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.CTP.exists_primitiveRoot_of_dvd (F := k₀) hp hpk₀
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (K := k₀) hp hpk₀
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   set f : Fin p → k₀ := fun l => if l = a then ζ else if l = a' then ζ⁻¹ else 1 with hf
   have hfa : f a = ζ := ite_eq_left rfl

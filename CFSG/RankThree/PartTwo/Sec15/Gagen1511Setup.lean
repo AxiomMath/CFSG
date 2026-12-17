@@ -7,9 +7,6 @@ public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec13.Item131a
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 public import CFSG.Assembly.Defs
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3139
 import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 import CFSG.LocalAnalysis.RankThreeEvenClassification.RankTransport
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaRankThree
@@ -26,7 +23,6 @@ import CFSG.RankThree.PartTwo.Sec16.Item1611Facts131
 import CFSG.RankThree.PartTwo.Sec14.Item143StepsProofLThree
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -65,6 +61,12 @@ import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import Certificates.Certificate8166
 import Certificates.Certificate8169
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import Certificates.Data.CFSGNative.Mathieu.M22
+public import Certificates.Data.CFSGNative.J2.Certificate
+public import Certificates.Data.CFSGNative.Mathieu.M12
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -85,21 +87,16 @@ theorem facts_of_prod_of_isoLThreePi {A L : Subgroup G} {c : G} (h : Sec15R G A 
     (Sec6.isQuasisimple_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt).1
   obtain ⟨-, hq2⟩ := Sec19.Step1914TriProof.isSimpleGroup_of_isoLThreePi he hiso
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
-    obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+    obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
     have h2 : 2 < p ^ e := by
       have hp2 : 2 ≤ p ^ e :=
         (Fact.out : p.Prime).two_le.trans (Nat.le_self_pow (by omega) p)
       omega
-    exact Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hKf hq h2)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hKf hq h2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot hD hZ
   have h9 : Nat.card (A ⊓ L : Subgroup G) = 9 :=
     Sec13.card_inf_eq_nine hD (Sec13.isPerfect_lBar hD) hprod.some
   exact ⟨h9, hcL, Sec13.eq_sup_of_card_nine hD h9 fun hc => hcL hc.2⟩
-
-private theorem isElemAbelian_inf {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L) :
-    CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) :=
-  ⟨⟨⟨fun x y => Subtype.ext (hD.commute x.2.1 y.2.1)⟩⟩,
-    fun x hx => hD.isElemAbelian.2 x hx.1⟩
 
 private theorem isElemAbelian_image_inf {A L : Subgroup G} {c : G}
     (hD : Sec13Data G A c L) :
@@ -108,7 +105,7 @@ private theorem isElemAbelian_image_inf {A L : Subgroup G} {c : G}
   rw [Subgroup.inf_subgroupOf_right]
   exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3
     (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L)) (A.subgroupOf L)
-    (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L hD.isElemAbelian)
+    (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L hD.isElemAbelian)
 
 private theorem card_image_inf {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L)
     (h9 : Nat.card (A ⊓ L : Subgroup G) = 9) :
@@ -189,7 +186,7 @@ theorem hessian_of_prod
   have hc3 : c ^ 3 = 1 := hD.isElemAbelian.2 c hD.mem_A
   have hLc : ∀ l ∈ L, l * c = c * l := fun l hl =>
     Subgroup.mem_centralizer_singleton_iff.mp (hD.le_centralizer hl)
-  have hB := isElemAbelian_inf hD
+  have hB := Proof1513.isElemAbelian_inf hD
   have hQ := Sec16.Proof1611Res.facts131_odd h131a hD hcL
     ⟨p, e, inferInstance, he, hiso⟩ hprod
   exact ⟨isElemAbelian_image_inf hD, card_image_inf hD h9,

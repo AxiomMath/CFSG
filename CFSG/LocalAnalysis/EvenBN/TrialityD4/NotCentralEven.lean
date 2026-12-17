@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotZStar
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.NotCentralPrelim
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -19,7 +23,7 @@ theorem exists_conj_eq_φ_pow_of_outer {f : ℕ} (hq : q = 2 ^ f) {α : MulAut X
     (hα : α ∉ (MulAut.conj : X →* MulAut X).range) (hα2 : orderOf α = 2) :
     Even f ∧ ∃ w : X, α = (MulAut.conj w)⁻¹ * d.φ ^ (3 * f / 2) * MulAut.conj w := by
   have := d.finite
-  have := mulAutConj_range_normal (G := X)
+  have := mulAut_conj_range_normal (K := X)
   have hsq : α ^ 2 ∈ (MulAut.conj : X →* MulAut X).range := by
     rw [← hα2, pow_orderOf_eq_one]
     exact one_mem _
@@ -43,7 +47,7 @@ theorem exists_conj_eq_φ_pow_of_outer {f : ℕ} (hq : q = 2 ^ f) {α : MulAut X
   have hmem : a⁻¹ * α * a ∈ {β : MulAut X |
       (∃ s ∈ d.S, β = d.φ ^ (3 * e) * MulAut.conj s) ∧ orderOf β = 2} := by
     refine ⟨⟨(d.φ ^ (3 * e)) s, d.φ_pow_mem_rootChain _ 6 hs, ?_⟩, ?_⟩
-    · rw [hy, ← mulAut_mul_conj_mul_inv, hφ₀inv]
+    · rw [hy, ← Fischer.mul_conj_mul_inv, hφ₀inv]
       calc MulAut.conj s * d.φ ^ (3 * e) =
             d.φ ^ (3 * e) * d.φ ^ (3 * e) * MulAut.conj s * d.φ ^ (3 * e) := by
               rw [hφ₀2, one_mul]
@@ -55,7 +59,7 @@ theorem exists_conj_eq_φ_pow_of_outer {f : ℕ} (hq : q = 2 ^ f) {α : MulAut X
   obtain ⟨t', -, hyt⟩ := hmem
   have hb : a * (MulAut.conj t')⁻¹ ∈
       (MulAut.conj : X →* MulAut X).range ⊔ zpowers (d.φ ^ (3 * e)) :=
-    mul_mem haA (inv_mem (mem_sup_left ⟨t', rfl⟩))
+    mul_mem haA (inv_mem (Subgroup.mem_sup_left ⟨t', rfl⟩))
   rw [← SetLike.mem_coe, Subgroup.normal_mul, Set.mem_mul] at hb
   obtain ⟨_, ⟨w', rfl⟩, z, hz, hbz⟩ := hb
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hz
@@ -400,7 +404,7 @@ theorem exists_conj_eq_mul_x₄ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
     rw [hm] at hconj
     have h1 := hY _ (by
       rw [hconj]
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left ⟨_, d.x₆_mem_Y 1, rfl⟩))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left ⟨_, d.x₆_mem_Y 1, rfl⟩))
     rw [hconj] at h1
     have h2 : (d.x₆ 1 : G) = 1 := by
       calc (d.x₆ 1 : G) = t⁻¹ * (t * d.x₆ 1) := by group
@@ -421,7 +425,7 @@ theorem eq_inf_sup_zpowers (h : Setup G L f t) {P : Subgroup G} (hP : P ≤ L �
     (htP : t ∈ P) : P = (P ⊓ L) ⊔ zpowers t := by
   refine le_antisymm (fun x hx => ?_) (sup_le inf_le_left (zpowers_le.2 htP))
   rcases (h.mem_sup_zpowers_iff le_rfl).1 (hP hx) with h1 | h1
-  · exact mem_sup_left ⟨hx, h1⟩
+  · exact Subgroup.mem_sup_left ⟨hx, h1⟩
   · exact (h.mem_sup_zpowers_iff inf_le_right).2 (Or.inr ⟨mul_mem htP hx, h1⟩)
 
 theorem exists_normalizer_conj_eq_mul_x₄ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
@@ -500,7 +504,7 @@ theorem exists_normalizer_conj_eq_mul_x₄ (h : Setup G L f t) (d : TrialityD4Da
     intro x hx hx2
     have hx2' : κ x * κ x = 1 := by rw [← map_mul, hx2, map_one]
     rcases h.mem_or_mul_mem_of_mem_sup_kernel hx hx2' with h1 | h1
-    · exact mem_sup_left h1
+    · exact Subgroup.mem_sup_left h1
     · exact (h.mem_sup_zpowers_iff le_rfl).2 (Or.inr h1)
   have hκW' : ∀ x ∈ W', κ x ∈ L ⊔ zpowers t := fun x hx =>
     hinv x (hRL (hκW'R ⟨x, hx, rfl⟩)) (by rw [← sq]; exact hWab.2 x hx)
@@ -523,12 +527,12 @@ theorem exists_normalizer_conj_eq_mul_x₄ (h : Setup G L f t) (d : TrialityD4Da
     · rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
       obtain ⟨α, γ, hα, hγ, w, hw, rfl⟩ := d.exists_eq_of_mem_centSx₄Y_one hx
       simp only [Subgroup.subtype_apply, map_mul]
-      exact mul_mem (mul_mem (hκ₁ α hα) (hκ₃ γ hγ)) (hκW' _ (mem_sup_left ⟨w, hw, rfl⟩))
+      exact mul_mem (mul_mem (hκ₁ α hα) (hκ₃ γ hγ)) (hκW' _ (Subgroup.mem_sup_left ⟨w, hw, rfl⟩))
     · rw [map_le_iff_le_comap, zpowers_le]
-      exact hκW' t (mem_sup_right (mem_zpowers t))
+      exact hκW' t (Subgroup.mem_sup_right (mem_zpowers t))
   have hy₀A : a * t * a⁻¹ ∈ A := by
     rw [ha]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left ⟨_, d.x₄_one_mem_zSx₄Y.1, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left ⟨_, d.x₄_one_mem_zSx₄Y.1, rfl⟩)
   have hκy : κ (a * t * a⁻¹) = t := by rw [hκapp, ← hgt]; group
   have htκA : t ∈ A.map κ := ⟨_, hy₀A, hκy⟩
   have htκXt : t ∈ Xt.map κ := map_mono hAXt htκA
@@ -673,7 +677,7 @@ theorem exists_normalizer_conj_eq_mul_x₄ (h : Setup G L f t) (d : TrialityD4Da
     rw [hkt, mul_inv_cancel_right]
   refine ⟨g * (k : G)⁻¹, ?_, ?_⟩
   · have hb' : (k : G) * g⁻¹ ∈ normalizer (A : Set G) :=
-      mem_normalizer_of_conj_mem_D4 fun x hx => by
+      StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => by
         have h1 : (k : G) * g⁻¹ * x * ((k : G) * g⁻¹)⁻¹ ∈
             (A.map κ).map (MulAut.conj (k : G)).toMonoidHom :=
           ⟨κ x, ⟨x, hx, rfl⟩, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hκapp,
@@ -702,7 +706,7 @@ theorem false_of_normalizer_conj (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
     mem_centralizer_singleton_iff.1 (h.L_le_centralizer hl)
   have hHA : ∀ k ∈ H, ∀ x ∈ A, k * x * k⁻¹ ∈ A := fun k hk x hx =>
     (mem_normalizer_iff.1 hk x).1 hx
-  have htA : t ∈ A := mem_sup_right (mem_zpowers t)
+  have htA : t ∈ A := Subgroup.mem_sup_right (mem_zpowers t)
   have hne : ∀ g : G, g * t * g⁻¹ ≠ 1 := fun g h1 => h.t_ne_one (by
     calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
       _ = 1 := by rw [h1]; group)
@@ -717,10 +721,10 @@ theorem false_of_normalizer_conj (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
   have hfull : ∀ z : L, z ∈ d.zSx₄Y 1 → z ∉ d.Y → ∃ k ∈ H, k * t * k⁻¹ = t * z := by
     intro z hz hzY
     obtain ⟨n, hnZ, hnz⟩ := d.exists_conj_x₄_one_eq hz hzY
-    have hnH : (n : G) ∈ H := mem_normalizer_of_conj_mem_D4 fun x hx => by
+    have hnH : (n : G) ∈ H := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => by
       rcases (hAi x).1 hx with hx | hx
       · obtain ⟨y, hy, rfl⟩ := hx
-        exact mem_sup_left ⟨_, (mem_normalizer_iff.1 hnZ y).1 hy, by simp⟩
+        exact Subgroup.mem_sup_left ⟨_, (mem_normalizer_iff.1 hnZ y).1 hy, by simp⟩
       · obtain ⟨y, hy, hyx⟩ := hx
         have e : (n : G) * x * (n : G)⁻¹ = t * ((n * y * n⁻¹ : L) : G) := by
           have hx' : x = t * (y : G) := by rw [show (y : G) = t * x from hyx, htt]
@@ -728,7 +732,7 @@ theorem false_of_normalizer_conj (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
           simp only [Subgroup.coe_mul, Subgroup.coe_inv]
           group
         rw [e]
-        exact mul_mem htA (mem_sup_left ⟨_, (mem_normalizer_iff.1 hnZ y).1 hy, rfl⟩)
+        exact mul_mem htA (Subgroup.mem_sup_left ⟨_, (mem_normalizer_iff.1 hnZ y).1 hy, rfl⟩)
     refine ⟨(n : G) * b, mul_mem hnH hb, ?_⟩
     have hnz' : (n : G) * (d.x₄ 1 : G) * (n : G)⁻¹ = (z : G) := by
       rw [← hnz]
@@ -780,7 +784,7 @@ theorem false_of_normalizer_conj (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
       k * (t * y) * k⁻¹ ∈ d.Y.map L.subtype ⊔ zpowers t := by
     intro k hk y hy hy1
     have hyZ : (y : G) ∈ Z := ⟨y, hYZ hy, rfl⟩
-    have hE := hHA k hk _ (mul_mem htA (mem_sup_left hyZ))
+    have hE := hHA k hk _ (mul_mem htA (Subgroup.mem_sup_left hyZ))
     have hnotZ : k * (t * y) * k⁻¹ ∉ Z := by
       intro hZ'
       have h1 := hHZ _ (inv_mem hk) _ hZ'

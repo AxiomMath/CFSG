@@ -116,3 +116,25 @@ variable {G : Type u} [Group G]
       MulAut (CFSG.BenderSuzuki.MatrixGroups.SuzukiMatrixGroup m)).range.index
 
 end CFSG.ProperTwoGeneratedCore.HighRankPair
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.LocalCriterionNoncentralPairAction
+open CFSG.ShultStronglyClosedTI
+open CFSG.BenderSuzuki.PFAppendixIII
+open CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
+open CFSG.ProperTwoGeneratedCore.HighRankPair
+universe u
+variable {G : Type u} [Group G]
+
+public theorem pointRoots_eq {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z) (u : G) :
+    pointRoots H z u = involutionPointClass z ∩ (H : Set G) ∩
+      (Subgroup.centralizer ({u} : Set G) : Set G) := by
+  ext x
+  constructor
+  · rintro ⟨⟨g, rfl⟩, hxu⟩
+    exact ⟨⟨⟨g, rfl⟩, (pointClass_conjugate_mem_iff h g).mpr g.2⟩, hxu⟩
+  · rintro ⟨⟨⟨g, rfl⟩, hgH⟩, hxu⟩
+    exact ⟨⟨⟨g, (pointClass_conjugate_mem_iff h g).mp hgH⟩, rfl⟩, hxu⟩
+
+end CFSG.ProperTwoGeneratedCore.LocalCriterionNoncentralPairAction

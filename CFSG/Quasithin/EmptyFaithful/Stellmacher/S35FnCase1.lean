@@ -24,8 +24,8 @@ theorem case1 (hS : Sit H M S) (h14 : Claim14 H M) (h15a : Claim15a H M) (h15c :
     (hl : l ∈ nbrs β) (hn : ¬ Vn α' ≤ Subgroup.normalizer (Zv l : Set G))
     (hδ : δ ∈ nbrs l) (hδβ : δ ≠ β) (hnQ : ¬ Vn δ ≤ Qv γ') : False := by
   have hvβ : vtype β = false := hL.1.vδ
-  have hlt : vtype l = true := Std.vtype_nbr_S5 hvβ hl
-  have hvδ : vtype δ = false := Std.vtype_nbr_S3 hlt hδ
+  have hlt : vtype l = true := S34.cii_vtype_true hvβ hl
+  have hvδ : vtype δ = false := Kleidman.F204.vtype_nbr_false hlt hδ
   have hβl : β ∈ nbrs l := Std.mem_nbrs_symm.mp hl
   have hlδ : l ∈ nbrs δ := Std.mem_nbrs_symm.mp hδ
   have hdβ := hL.1.dist_eq
@@ -54,7 +54,7 @@ theorem case1 (hS : Sit H M S) (h14 : Claim14 H M) (h15a : Claim15a H M) (h15c :
     Std.Vn_le_Wb (by rw [CosetGeom.dist_comm]; exact hd2)
   refine le_trans ?_ hVW
   have hne15 := h15a β α' m γ' hL hB
-  obtain ⟨w, hw, hwα⟩ := IsConcreteLE.not_le_iff_exists.mp hne15
+  obtain ⟨w, hw, hwα⟩ := not_le_iff_exists_mem_notMem.mp hne15
   have hZ0 : Zv α' ≠ ⊥ := by
     intro h
     have := hS.cardZ5 α' hL.1.vδ'

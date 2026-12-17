@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Triality.PermTau
 public import CFSG.Monster.Visible.Faithful
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -69,11 +70,6 @@ theorem gLift_conj_XQ (p : AutPerm) (a : C) (s : ZMod 2) :
     gLift p * rhoEquiv (XQ ⟨a, s⟩) * (gLift p)⁻¹ =
       rhoEquiv (zQ ^ (gammaP p a).val * XQ ⟨permC p a, s⟩) := by
   rw [gLift_conj_rhoEquiv, conjQ_gPair_XQ]
-
-theorem commute_of_conj_eq {G : Type*} [Group G] {g t : G} (h : g * t * g⁻¹ = t) :
-    g * t = t * g := by
-  calc g * t = g * t * g⁻¹ * g := by group
-    _ = t * g := by rw [h]
 
 @[expose] def FixesPair01 (p : AutPerm) : Prop :=
   ((p : Equiv.Perm (Fin 24)) 0 = 0 ∧ (p : Equiv.Perm (Fin 24)) 1 = 1) ∨

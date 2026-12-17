@@ -8,6 +8,7 @@ public import Mathlib.Data.Nat.Basic
 public import Mathlib.Tactic.Attr.Core
 public import Mathlib.Tactic.Push
 public import Mathlib.Tactic.Set
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -26,29 +27,8 @@ inductive XSpan : List Nat → Nat → Prop
   | skip {z₀ : Nat} {zs : List Nat} {z : Nat} : XSpan zs z → XSpan (z₀ :: zs) z
   | take {z₀ : Nat} {zs : List Nat} {z : Nat} : XSpan zs z → XSpan (z₀ :: zs) (z₀ ^^^ z)
 
-theorem famS_bAnd {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem famS_withN {α : Type} (y : Nat) (k : Nat → α) : withN y k = k y := by
-  cases y <;> rfl
-
 theorem famS_withN_true {y : Nat} {k : Nat → Bool} (h : withN y k = true) : k y = true := by
-  rwa [famS_withN] at h
-
-theorem famS_lenS {α : Type} (l : List α) : lenS l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons _ _ ih => exact congrArg Nat.succ ih
-
-theorem famS_getD_lt {l : List Nat} {N : Nat} (hl : ∀ b ∈ l, b < N) (hN : 0 < N) (u : Nat) :
-    l.getD u 0 < N := by
-  rw [List.getD_eq_getElem?_getD]
-  cases e : l[u]? with
-  | none => exact hN
-  | some b => exact hl b (List.mem_of_getElem? e)
+  rwa [withN_eq] at h
 
 theorem famS_packS_bit {w : Nat} : ∀ (bs : List Nat), (∀ b ∈ bs, b < 2 ^ w) → ∀ (j₀ q k : Nat),
     k < w → (packS bs w j₀).testBit (w * q + k) =
@@ -90,7 +70,7 @@ theorem famS_slot {w : Nat} {bs : List Nat} (hbs : ∀ b ∈ bs, b < 2 ^ w) (u :
   by_cases ht : t < w
   · rw [famS_packS_bit bs hbs 0 u t ht]
     simp [ht]
-  · have hb := famS_getD_lt hbs (Nat.two_pow_pos w) u
+  · have hb := getD_lt_of hbs (Nat.two_pow_pos w) u
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hb
       (Nat.pow_le_pow_right (by decide) (Nat.le_of_not_lt ht)))]
     simp [ht]
@@ -113,7 +93,7 @@ theorem famS_packMs (w M : Nat) : ∀ (ms : List Mem) (u acc : Nat) (k : Nat →
   | e :: ms, u, acc, k => by
     change withN (u + 1) (fun u' => withN (acc ||| (e.1 ||| M) <<< (w * u))
       (fun acc' => packMs ms w M u' acc' k)) = _
-    rw [famS_withN, famS_withN, famS_packMs w M ms]
+    rw [withN_eq, withN_eq, famS_packMs w M ms]
     change k (u + 1 + ms.length) (acc ||| (e.1 ||| M) <<< (w * u) ||| packS _ w (u + 1)) =
       k (u + (ms.length + 1)) (acc ||| ((e.1 ||| M) <<< (w * u) ||| packS _ w (u + 1)))
     rw [Nat.or_assoc, Nat.add_assoc, Nat.add_comm 1]
@@ -303,8 +283,8 @@ theorem famS_look {K w M PF BS A piv : Nat} (hpiv : piv < 2 ^ K) :
     have := (famS_nxt hpiv hx hy hyp hxy).1
     omega
   | v :: vs, x, h, hx, y, hy, hyp, hxy => by
-    obtain ⟨-, h⟩ := famS_bAnd h
-    obtain ⟨hv, h⟩ := famS_bAnd h
+    obtain ⟨-, h⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨hv, h⟩ := KS.SporSch.Pf.band_t h
     have h := famS_withN_true h
     obtain ⟨-, h2, h3⟩ := famS_nxt hpiv hx hy hyp hxy
     rcases Nat.lt_or_eq_of_le h2 with hlt | heq
@@ -324,11 +304,11 @@ theorem famS_cov {m BS A piv : Nat} : ∀ (zs : List Nat) (acc : Nat),
       bAnd(Nat.blt 0 t,
       bAnd(Nat.beq (Nat.land t (Nat.sub t 1)) 0,
       bAnd(Nat.beq (Nat.land t acc) 0, covS m BS A piv zs (Nat.lor acc t))))))) h
-    obtain ⟨h1, h⟩ := famS_bAnd h
-    obtain ⟨h2, h⟩ := famS_bAnd h
-    obtain ⟨h3, h⟩ := famS_bAnd h
-    obtain ⟨h4, h⟩ := famS_bAnd h
-    obtain ⟨h5, h6⟩ := famS_bAnd h
+    obtain ⟨h1, h⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨h2, h⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨h3, h⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨h4, h⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨h5, h6⟩ := KS.SporSch.Pf.band_t h
     obtain ⟨ih1, ih2⟩ := famS_cov zs _ h6
     refine ⟨⟨famS_pow2 (Nat.blt_eq.mp h3) (Nat.eq_of_beq_eq_true h4),
       Nat.eq_of_beq_eq_true h5, ih1⟩, fun z' hz' => ?_⟩
@@ -345,11 +325,11 @@ theorem famS_ms {m w M PF BS : Nat} : ∀ (cs : List FamC) (u₀ : Nat),
       famCk m w M PF BS (cs.getD k (0, [], [])) (slotS PF w (u₀ + k) &&& (M - 1))
   | [], _, _, k, hk => absurd hk (Nat.not_lt_zero k)
   | c :: cs, u₀, h, k, hk => by
-    obtain ⟨hc, hr⟩ := famS_bAnd h
+    obtain ⟨hc, hr⟩ := KS.SporSch.Pf.band_t h
     rcases k with _ | k
     · have hc := famS_withN_true hc
-      obtain ⟨h1, hc⟩ := famS_bAnd hc
-      obtain ⟨h2, h3⟩ := famS_bAnd hc
+      obtain ⟨h1, hc⟩ := KS.SporSch.Pf.band_t hc
+      obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t hc
       exact ⟨Nat.eq_of_beq_eq_true h1, h2, h3⟩
     · have hr := famS_withN_true hr
       have e : u₀ + (k + 1) = u₀ + 1 + k := by omega
@@ -388,12 +368,12 @@ theorem famS_main {K m : Nat} {L bs : List Nat} {cs : List FamC} (hm : m = 2 ^ K
     exact famS_or_ne hu.symm
   have hBS : ∀ z, slotS (packS bs m 0) m z = bs.getD z 0 := famS_slot hbs
   have h := famS_withN_true h
-  obtain ⟨hz, h⟩ := famS_bAnd h
-  obtain ⟨hlast, hms⟩ := famS_bAnd h
+  obtain ⟨hz, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨hlast, hms⟩ := KS.SporSch.Pf.band_t h
   have hz := Nat.eq_of_beq_eq_true hz
   have hlast : slotS (packS (L.map (· ||| 2 ^ m)) (m + 1) 0) (m + 1) (lenS cs - 1) =
       (2 ^ m - 1) ||| 2 ^ m := Nat.eq_of_beq_eq_true hlast
-  rw [famS_lenS] at hz hlast
+  rw [TrivSound.lenS_eq] at hz hlast
   have hge : L.length ≤ cs.length := by
     by_contra hlt
     have h0 : slotS (packS (L.map (· ||| 2 ^ m)) (m + 1) 0) (m + 1) cs.length = 0 := by
@@ -408,14 +388,14 @@ theorem famS_main {K m : Nat} {L bs : List Nat} {cs : List FamC} (hm : m = 2 ^ K
   ·
     have hl := hlast
     rw [hPFlt _ hlt] at hl
-    have hlv := famS_or_inj (famS_getD_lt hA (Nat.two_pow_pos m) _)
+    have hlv := famS_or_inj (getD_lt_of hA (Nat.two_pow_pos m) _)
       (Nat.sub_lt (Nat.two_pow_pos m) Nat.one_pos) hl
     rw [List.getLast?_eq_getElem?, hlen, List.getElem?_eq_getElem (by omega), ← hlv,
       List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]
     rfl
   · intro u hu
     obtain ⟨hpiv, hcov, hlook⟩ := famS_ms cs 0 hms u (by omega)
-    rw [Nat.zero_add, hPFlt u hu, famS_lowM (famS_getD_lt hA (Nat.two_pow_pos m) u)] at hcov hlook
+    rw [Nat.zero_add, hPFlt u hu, famS_lowM (getD_lt_of hA (Nat.two_pow_pos m) u)] at hcov hlook
     obtain ⟨hc1, hc2⟩ := famS_cov _ _ hcov
     have hpm : (cs.getD u (0, [], [])).1 < m := by
       rw [← hpiv, hm]
@@ -430,8 +410,8 @@ theorem famS_main {K m : Nat} {L bs : List Nat} {cs : List FamC} (hm : m = 2 ^ K
       rw [hBS] at hv
       have hvL := hPFv v _ hv
       rw [hPFlt v hvL] at hv
-      exact ⟨v, hvL, famS_or_inj (famS_getD_lt hA (Nat.two_pow_pos _) v)
-        (lt_of_le_of_lt Nat.and_le_left (famS_getD_lt hA (Nat.two_pow_pos _) u)) hv⟩
+      exact ⟨v, hvL, famS_or_inj (getD_lt_of hA (Nat.two_pow_pos _) v)
+        (lt_of_le_of_lt Nat.and_le_left (getD_lt_of hA (Nat.two_pow_pos _) u)) hv⟩
 
 theorem famRep_spec {p : Rep} {ch : List (Nat × List Mem)} {i : Nat} {cs : List FamC} {K : Nat}
     (hm : p.2.1.length = 2 ^ K) (_hbl : p.2.2.1.length = p.2.1.length)
@@ -446,7 +426,7 @@ theorem famRep_spec {p : Rep} {ch : List (Nat × List Mem)} {i : Nat} {cs : List
             (famL ch i).getD v 0 = (famL ch i).getD u 0 &&& p.2.2.1.getD j 0 := by
   unfold famRep at h
   have e : Nat.shiftLeft 1 p.2.1.length = 2 ^ p.2.1.length := Nat.one_shiftLeft _
-  rw [famS_withN, famS_withN, famS_withN, famS_withN, famS_withN, famS_lenS, famS_packFam,
+  rw [withN_eq, withN_eq, withN_eq, withN_eq, withN_eq, TrivSound.lenS_eq, famS_packFam,
     e] at h
   exact famS_main hm hbs hA h
 

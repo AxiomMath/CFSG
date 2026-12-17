@@ -9,6 +9,9 @@ import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
 import all Init.Data.Array.Basic
 public import Certificates.Kernel.Co2I301.Mats
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -47,7 +50,7 @@ theorem hlw_ok : allN 3 (fun t => Nat.beq (HL t) (wF (hlWords.getD t []))) = tru
 
 theorem r7_PI {g : ℕ} (hg : g < 2) : R7 (PI g) (sixPi g) := by
   intro x
-  have h := beq_true (allN_spec (allN_spec pi_bind g hg) x x.2)
+  have h := Nat.eq_of_beq_eq_true (allN_spec (allN_spec pi_bind g hg) x x.2)
   change pg 7 (CFSG.KS.mask 7) (PI g) x = _
   rw [← pt_eq, h]
   exact rep_sixPi hg x
@@ -67,15 +70,15 @@ theorem p63_parts : (∀ p < 63, pt SX.fd p = p63K (M 1) p) ∧ (∀ p < 63, pt 
     (∀ p < 63, pt SX.fk1 p = p63K (M 5) p) ∧ (∀ p < 63, pt SX.fk2 p = p63K (M 6) p) := by
   have h := p63_ok
   simp only [Bool.and_eq_true] at h
-  exact ⟨fun p hp => beq_true (allN_spec h.1.1.1 p hp), fun p hp => beq_true (allN_spec h.1.1.2 p hp),
-    fun p hp => beq_true (allN_spec h.1.2 p hp), fun p hp => beq_true (allN_spec h.2 p hp)⟩
+  exact ⟨fun p hp => Nat.eq_of_beq_eq_true (allN_spec h.1.1.1 p hp), fun p hp => Nat.eq_of_beq_eq_true (allN_spec h.1.1.2 p hp),
+    fun p hp => Nat.eq_of_beq_eq_true (allN_spec h.1.2 p hp), fun p hp => Nat.eq_of_beq_eq_true (allN_spec h.2 p hp)⟩
 
 theorem rng_parts : (∀ p < 63, pt SX.fd p < 63) ∧ (∀ p < 63, pt SX.fs p < 63) ∧
     (∀ p < 63, pt SX.fk1 p < 63) ∧ (∀ p < 63, pt SX.fk2 p < 63) := by
   have h := rng_ok
   simp only [Bool.and_eq_true] at h
-  exact ⟨fun p hp => blt_true (allN_spec h.1.1.1 p hp), fun p hp => blt_true (allN_spec h.1.1.2 p hp),
-    fun p hp => blt_true (allN_spec h.1.2 p hp), fun p hp => blt_true (allN_spec h.2 p hp)⟩
+  exact ⟨fun p hp => CFSG.lt_of_blt (allN_spec h.1.1.1 p hp), fun p hp => CFSG.lt_of_blt (allN_spec h.1.1.2 p hp),
+    fun p hp => CFSG.lt_of_blt (allN_spec h.1.2 p hp), fun p hp => CFSG.lt_of_blt (allN_spec h.2 p hp)⟩
 
 theorem cols_parts : colsOKK (M 1) = true ∧ colsOKK (M 2) = true ∧ colsOKK (M 5) = true ∧
     colsOKK (M 6) = true := by
@@ -84,7 +87,7 @@ theorem cols_parts : colsOKK (M 1) = true ∧ colsOKK (M 2) = true ∧ colsOKK (
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
 theorem unpack63_get {F p : ℕ} (hp : p < 63) : (CFSG.KS.Raw.unpack 63 7 F)[p]! = pt F p := by
-  rw [unpack_get hp, pt_eq]
+  rw [SporSch.unpack_getT hp, pt_eq]
 
 theorem unpack63_size (F : ℕ) : (CFSG.KS.Raw.unpack 63 7 F).size = 63 := by
   simp [CFSG.KS.Raw.unpack]
@@ -124,7 +127,7 @@ theorem compA_unpack63 {a b : ℕ} (hb : ∀ p < 63, pt b p < 63) :
     compA 63 (CFSG.KS.Raw.unpack 63 7 a) (CFSG.KS.Raw.unpack 63 7 b) =
       CFSG.KS.Raw.unpack 63 7 (cp a b) := by
   refine eq_unpack63 (by simp [compA]) fun p hp => ?_
-  rw [compA_get hp, unpack63_get hp, unpack63_get (hb p hp), pt_eq, pt_eq, pt_eq, cp_eq,
+  rw [KernelSpor.OddCore.compA_get hp, unpack63_get hp, unpack63_get (hb p hp), pt_eq, pt_eq, pt_eq, cp_eq,
     PF.pg_pcomp (by norm_num) hp]
 
 theorem idA_unpack63 : idA 63 = CFSG.KS.Raw.unpack 63 7 idc := by
@@ -174,8 +177,8 @@ theorem hl63_get {t : ℕ} (ht : t < 3) : (hl63 ())[t]! = CFSG.KS.Raw.unpack 63 
     rw [hl63, e1, e2, e3, p1, p5, p6, getElem!_pos _ t (by simpa [hlWords] using ht)]
     simp [List.getD_eq_getElem?_getD, hlWords]
     rcases (by omega : t = 0 ∨ t = 1 ∨ t = 2) with rfl | rfl | rfl <;> rfl
-  rw [hw, word63_unpack _ fun i hi => hlWords_lt _ (getD_mem (by simpa [hlWords] using ht)) i hi,
-    ← beq_true (allN_spec hlw_ok t ht)]
+  rw [hw, word63_unpack _ fun i hi => hlWords_lt _ (CFSG.getD_mem_listT (by simpa [hlWords] using ht)) i hi,
+    ← Nat.eq_of_beq_eq_true (allN_spec hlw_ok t ht)]
 
 theorem r7_HL {t : ℕ} (ht : t < 3) : R7 (HL t) (permOfArr 63 (hl63 ())[t]!) := by
   have hinv : inv63 (HL t) (HLI t) = true := by

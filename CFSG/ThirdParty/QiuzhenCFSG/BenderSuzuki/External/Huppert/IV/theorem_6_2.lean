@@ -2,12 +2,16 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_1.part_a
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection9.corollary_9_2
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ElementaryAbelianAction
 import Mathlib.Algebra.Field.ULift
+public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4.part_a
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 namespace CFSG
 end CFSG
@@ -189,7 +193,7 @@ public theorem huppertIV62_score_conj_smul_eq
   rw [card_conj_smul (U := Subgroup.normalizer (U : Set Q)) (g := g)]
   rw [card_conj_smul (U := U) (g := g)]
 
-private theorem hkt_local_sylow_map_eq_ambient_of_normalizer_top
+public theorem hkt_local_sylow_map_eq_ambient_of_normalizer_top
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     {U : Subgroup Q} (S : Sylow q Q)
     (P : Sylow q (Subgroup.normalizer (U : Set Q)))
@@ -215,7 +219,7 @@ private theorem hkt_local_sylow_map_eq_ambient_of_normalizer_top
     (show Pmap ≤ (S : Subgroup Q) from by simpa [Pmap, N] using hPmap_le_S)
   rw [hPmap_card, hP_card_S]
 
-private theorem hkt_zpowers_isPGroup_of_isPElement
+public theorem hkt_zpowers_isPGroup_of_isPElement
     {Q : Type u} [Group Q] {q : ℕ} [Fact q.Prime] {x : Q}
     (hx : IsPElement (p := q) x) :
     IsPGroup q (Subgroup.zpowers x) := by
@@ -223,7 +227,7 @@ private theorem hkt_zpowers_isPGroup_of_isPElement
   refine IsPGroup.of_card (p := q) (G := Subgroup.zpowers x) (n := n) ?_
   simpa [Nat.card_zpowers] using hn
 
-private theorem hkt_pCore_sup_zpowers_isPGroup_of_isPElement
+public theorem hkt_pCore_sup_zpowers_isPGroup_of_isPElement
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime] {x : Q}
     (hx : IsPElement (p := q) x) :
     IsPGroup q (pCore q Q ⊔ Subgroup.zpowers x : Subgroup Q) := by
@@ -232,39 +236,13 @@ private theorem hkt_pCore_sup_zpowers_isPGroup_of_isPElement
     (pCore_isPGroup (G := Q) (p := q))
     (hkt_zpowers_isPGroup_of_isPElement (Q := Q) (q := q) hx)
 
-private theorem hkt_pCore_lt_sup_zpowers_of_not_mem
-    {Q : Type u} [Group Q] {q : ℕ} {x : Q}
-    (hx_not : x ∉ pCore q Q) :
-    pCore q Q < (pCore q Q ⊔ Subgroup.zpowers x : Subgroup Q) := by
-  refine lt_of_le_of_ne le_sup_left ?_
-  intro hsup_eq
-  exact hx_not (by
-    have hx_zpow : x ∈ Subgroup.zpowers x := Subgroup.mem_zpowers x
-    have hx_sup : x ∈ (pCore q Q ⊔ Subgroup.zpowers x : Subgroup Q) :=
-      show x ∈ (pCore q Q ⊔ Subgroup.zpowers x : Subgroup Q) from
-        (le_sup_right : Subgroup.zpowers x ≤
-          (pCore q Q ⊔ Subgroup.zpowers x : Subgroup Q)) hx_zpow
-    rw [← hsup_eq] at hx_sup
-    exact hx_sup)
-
-private theorem hkt_card_pCore_lt_sup_zpowers_of_not_mem
+public theorem hkt_card_pCore_lt_sup_zpowers_of_not_mem
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} {x : Q}
     (hx_not : x ∉ pCore q Q) :
     Nat.card (pCore q Q) <
       Nat.card (pCore q Q ⊔ Subgroup.zpowers x : Subgroup Q) :=
   natCard_lt_of_subgroup_lt (G := Q)
     (hkt_pCore_lt_sup_zpowers_of_not_mem (Q := Q) (q := q) hx_not)
-
-private theorem hkt_pCore_le_sylow
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (S : Sylow q Q) :
-    pCore q Q ≤ (S : Subgroup Q) := by
-  have hsup_p : IsPGroup q ((S : Subgroup Q) ⊔ pCore q Q : Subgroup Q) :=
-    IsPGroup.to_sup_of_normal_right (p := q) (H := (S : Subgroup Q))
-      (K := pCore q Q) S.isPGroup (pCore_isPGroup (G := Q) (p := q))
-  have hsup_eq : (S : Subgroup Q) ⊔ pCore q Q = (S : Subgroup Q) :=
-    S.maximal_isPGroup.eq_of_ge hsup_p le_sup_left
-  exact le_sup_right.trans (le_of_eq hsup_eq)
 
 private theorem hkt_card_normalizer_quotient_lt_of_ne_bot
     {Q : Type u} [Group Q] [Finite Q] {U : Subgroup Q} (hU_ne_bot : U ≠ ⊥) :
@@ -280,10 +258,10 @@ private theorem hkt_card_normalizer_quotient_lt_of_ne_bot
     intro hUNbot
     apply hU_ne_bot
     have hcardU : Nat.card U = 1 := by
-      rw [← natCard_subgroupOf_eq U N hU_le_N, hUNbot, Subgroup.card_bot]
+      rw [← rankThree_card_subgroupOf_eq U N hU_le_N, hUNbot, Subgroup.card_bot]
     exact (Subgroup.eq_bot_iff_card (H := U)).2 hcardU
   have hquot_lt : Nat.card (N ⧸ U.subgroupOf N) < Nat.card N :=
-    natCard_quotient_lt_natCard_of_ne_bot (G := N) (U.subgroupOf N) hUN_ne_bot
+    normal_quotient_card_strict (G := N) (U.subgroupOf N) hUN_ne_bot
   exact lt_of_lt_of_le hquot_lt (Subgroup.card_le_card_group (H := N))
 
 private theorem hkt_dvd_card_normalizer_quotient_of_lt_sylow
@@ -427,7 +405,7 @@ private theorem hkt_iv62_h_nilpotent_normal_pPrimeCore_bot
     (hkt_iv62_h_nilpotent_normal_pPrimeCore_maps_le_ambient_pPrimeCore
       (Q := Q) (q := q) hcore_bot hnot_Qp N hNnil)
 
-private theorem hkt_iv62_h_isPGroup_of_nilpotent_non_q_pcores_bot
+public theorem hkt_iv62_h_isPGroup_of_nilpotent_non_q_pcores_bot
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (N : Subgroup Q) [N.Normal]
     (hNnil : Group.IsNilpotent N)
@@ -471,15 +449,6 @@ private theorem hkt_iv62_h_isPGroup_of_nilpotent_non_q_pcores_bot
   simpa using htop_p.of_equiv
     (Subgroup.topEquiv : (⊤ : Subgroup N) ≃* N)
 
-private theorem hkt_iv62_h_nilpotent_normal_isPGroup_of_pPrimeCore_bot
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (N : Subgroup Q) [hNnormal : N.Normal]
-    (hNnil : Group.IsNilpotent N) (hNqprime_bot : pPrimeCore q N = ⊥) :
-    IsPGroup q N := by
-  classical
-  exact hkt_iv62_h_isPGroup_of_nilpotent_non_q_pcores_bot
-    (Q := Q) (q := q) N hNnil hNqprime_bot
-
 private theorem hkt_iv62_h_normal_pSubgroup_le_pCore
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (N : Subgroup Q) [hNnormal : N.Normal] (hNp : IsPGroup q N) :
@@ -495,7 +464,7 @@ private theorem hkt_iv62_h_nilpotent_normal_le_pCore_of_pPrimeCore_bot
   classical
   exact hkt_iv62_h_normal_pSubgroup_le_pCore
     (Q := Q) (q := q) N
-    (hkt_iv62_h_nilpotent_normal_isPGroup_of_pPrimeCore_bot
+    (hkt_iv62_h_isPGroup_of_nilpotent_non_q_pcores_bot
       (Q := Q) (q := q) N hNnil hNqprime_bot)
 
 private theorem hkt_iv62_h_nilpotent_normal_le_pCore
@@ -541,7 +510,7 @@ private theorem hkt_iv62_h_fitting_pCore_self_centralizing
     hkt_iv62_h_fitting_pCore_corrected_structure
       (Q := Q) (q := q) hcore_bot hnot_Qp hsolv
   simpa [hC_eq] using hC_le
-private theorem hkt_pCore_sup_zpowers_le_sylow_of_mem
+public theorem hkt_pCore_sup_zpowers_le_sylow_of_mem
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (S : Sylow q Q) {y : Q} (hyS : y ∈ (S : Subgroup Q)) :
     pCore q Q ⊔ Subgroup.zpowers y ≤ (S : Subgroup Q) := by
@@ -549,7 +518,7 @@ private theorem hkt_pCore_sup_zpowers_le_sylow_of_mem
   exact Subgroup.zpowers_le.2 hyS
 
 
-private theorem hkt_normalized_pSubgroup_le_sylow
+public theorem hkt_normalized_pSubgroup_le_sylow
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (S : Sylow q Q) {A : Subgroup Q}
     (hAp : IsPGroup q A)
@@ -563,7 +532,7 @@ private theorem hkt_normalized_pSubgroup_le_sylow
     S.maximal_isPGroup.eq_of_ge hsup_p le_sup_left
   exact le_sup_right.trans (le_of_eq hsup_eq)
 
-private theorem hkt_pCore_sup_zpowers_le_normalizer_of_comm_mod_core
+public theorem hkt_pCore_sup_zpowers_le_normalizer_of_comm_mod_core
     {Q : Type u} [Group Q] {q : ℕ} {z : Q} {S : Subgroup Q}
     (hcomm : ∀ s : Q, s ∈ S → ⁅z, s⁆ ∈ pCore q Q) :
     S ≤ Subgroup.normalizer ((pCore q Q ⊔ Subgroup.zpowers z : Subgroup Q) : Set Q) := by
@@ -602,7 +571,7 @@ private theorem hkt_pCore_sup_zpowers_le_normalizer_of_comm_mod_core
       hforward s⁻¹ (S.inv_mem hs) (s * x * s⁻¹) (by simpa [W] using hx)
     simpa [mul_assoc, W] using hx'
 
-private theorem hkt_pCore_sup_zpowers_comm_mod_core_of_generator
+public theorem hkt_pCore_sup_zpowers_comm_mod_core_of_generator
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     {z n w : Q}
     (hzn : ⁅z, n⁆ ∈ pCore q Q)
@@ -656,7 +625,7 @@ private theorem hkt_pCore_sup_zpowers_comm_mod_core_of_generator
   simpa [N] using hwN
 
 /-- A `q`-element can be conjugated into any fixed Sylow `q`-subgroup. -/
-private theorem hkt_exists_conj_mem_sylow_of_isPElement
+public theorem hkt_exists_conj_mem_sylow_of_isPElement
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (S : Sylow q Q) {x : Q} (hx : IsPElement (p := q) x) :
     ∃ g : Q, g * x * g⁻¹ ∈ (S : Subgroup Q) := by
@@ -681,7 +650,7 @@ private theorem hkt_exists_conj_mem_sylow_of_isPElement
 
 /-- If a conjugate of an element lies in the `q`-core, then the element itself
 lies in the `q`-core. -/
-private theorem hkt_mem_pCore_of_conj_mem
+public theorem hkt_mem_pCore_of_conj_mem
     {Q : Type u} [Group Q] {q : ℕ} {g x : Q}
     (hx : g * x * g⁻¹ ∈ pCore q Q) :
     x ∈ pCore q Q := by
@@ -692,7 +661,7 @@ private theorem hkt_mem_pCore_of_conj_mem
 
 /-- To absorb all ambient `q`-elements into `O_q(Q)`, it is enough to absorb
 the `q`-elements that already lie in a fixed Sylow subgroup. -/
-private theorem hkt_isPElement_mem_pCore_of_sylow_absorption
+public theorem hkt_isPElement_mem_pCore_of_sylow_absorption
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (S : Sylow q Q)
     (hS :
@@ -829,51 +798,6 @@ private theorem hkt_iv62_f_layer_ambient_normalizer_hasNormalPComplement
     huppertIV62_card_le_of_factorization_eq_score_le
       (U := U) (V := V) hfactor_eq hscore
   exact (not_lt_of_ge hcard_le) hcardUV
-set_option maxHeartbeats 800000 in
-private theorem hkt_generatorRank_le_of_surjective
-    {G H : Type*} [Group G] [Finite G] [Group H]
-    (f : G →* H) (hf : Function.Surjective f) :
-    generatorRank H ≤ generatorRank G := by
-  classical
-  unfold generatorRank
-  by_cases hgen :
-      {n : ℕ | ∃ s : Fin n → G, Subgroup.closure (Set.range s) = ⊤}.Nonempty
-  · have hsInf_mem :
-        sInf {n : ℕ | ∃ s : Fin n → G, Subgroup.closure (Set.range s) = ⊤} ∈
-          {n : ℕ | ∃ s : Fin n → G, Subgroup.closure (Set.range s) = ⊤} :=
-      Nat.sInf_mem hgen
-    rcases hsInf_mem with ⟨s, hs⟩
-    refine Nat.sInf_le ?_
-    refine ⟨fun i => f (s i), ?_⟩
-    apply (Subgroup.eq_top_iff' (H := Subgroup.closure (Set.range fun i => f (s i)))).2
-    intro y
-    rcases hf y with ⟨x, rfl⟩
-    have hx : x ∈ Subgroup.closure (Set.range s) := by simp [hs]
-    change f x ∈ Subgroup.closure (Set.range fun i => f (s i))
-    refine Subgroup.closure_induction (k := Set.range s)
-      (p := fun z _ => f z ∈ Subgroup.closure (Set.range fun i => f (s i)))
-      (x := x) ?_ ?_ ?_ ?_ hx
-    · rintro z ⟨i, rfl⟩
-      exact Subgroup.subset_closure ⟨i, rfl⟩
-    · simp
-    · intro a b _ _ ha hb
-      simpa [map_mul] using (Subgroup.closure (Set.range fun i => f (s i))).mul_mem ha hb
-    · intro a _ ha
-      simpa [MonoidHom.map_inv] using (Subgroup.closure (Set.range fun i => f (s i))).inv_mem ha
-  · have hfalse : False := by
-      refine hgen ?_
-      refine ⟨Nat.card G, ?_⟩
-      let : Fintype G := Fintype.ofFinite G
-      let e : Fin (Nat.card G) → G := fun i =>
-        ((finCongr (Nat.card_eq_fintype_card (α := G))).trans (Fintype.equivFin G).symm) i
-      refine ⟨e, ?_⟩
-      apply (Subgroup.eq_top_iff' (H := Subgroup.closure (Set.range e))).2
-      intro x
-      refine Subgroup.subset_closure ?_
-      let e' : Fin (Nat.card G) ≃ G :=
-        (finCongr (Nat.card_eq_fintype_card (α := G))).trans (Fintype.equivFin G).symm
-      exact ⟨e'.symm x, by simp [e, e']⟩
-    exact False.elim hfalse
 
 
 /-- Huppert IV.6.2's rank version of the abelian subgroups defining `J(S)`:
@@ -893,14 +817,6 @@ subgroups of maximal generator rank. -/
 public def huppertRankThompsonSubgroup
     {G : Type*} [Group G] (S : Subgroup G) : Subgroup G :=
   sSup (huppertRankThompsonAbelianSubgroups (G := G) S)
-
-private theorem hkt_generatorRank_eq_of_mulEquiv
-    {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
-    (e : G ≃* H) :
-    generatorRank G = generatorRank H := by
-  exact le_antisymm
-    (hkt_generatorRank_le_of_surjective (G := H) (H := G) e.symm.toMonoidHom e.symm.surjective)
-    (hkt_generatorRank_le_of_surjective (G := G) (H := H) e.toMonoidHom e.surjective)
 
 private theorem hkt_huppertRankThompsonAbelianSubgroups_nonempty
     {G : Type*} [Group G] [Finite G] (S : Subgroup G) :
@@ -1692,21 +1608,6 @@ private theorem hkt_iv62_f_pCore_quotient_card_dvd
     exact Nat.card_congr (eNTop.trans eQ).toEquiv
   simpa [hcard_eq] using hq_dvd_N
 
-/-- The canonical quotient by `O_q(Q)` has trivial `q`-core. -/
-private theorem hkt_iv62_f_pCore_quotient_pCore_eq_bot
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime] :
-    pCore q (Q ⧸ pCore q Q) = ⊥ := by
-  let π : Q →* Q ⧸ pCore q Q := QuotientGroup.mk' (pCore q Q)
-  have hmap :
-      (pCore q Q).map π = pCore q (Q ⧸ pCore q Q) := by
-    exact pCore_map_mk'_eq_of_normal_isPGroup (G := Q) (p := q) (pCore q Q)
-      (pCore_isPGroup (G := Q) (p := q))
-  calc
-    pCore q (Q ⧸ pCore q Q) = (pCore q Q).map π := hmap.symm
-    _ = ⊥ := by
-      change (pCore q Q).map (QuotientGroup.mk' (pCore q Q)) = ⊥
-      exact QuotientGroup.map_mk'_self (N := pCore q Q)
-
 /-- Sentence 1 of Huppert IV.6.2(f): every proper subgroup containing the fixed
 Sylow `q`-subgroup is `q`-nilpotent.  The source proof says that the IV.6.2
 hypotheses plainly hold inside such a subgroup, so the minimal-counterexample
@@ -1874,11 +1775,6 @@ private theorem hkt_characteristicallySimple_isElementaryAbelian_of_isPGroup
       exact frattini_nongenerating (G := G) (K := ⊥) (by simp [Φ, hΦ_top])
     exact hG_ne_bot hbot_top.symm
 
-/-- Solvability transports across a multiplicative equivalence. -/
-private theorem hkt_isSolvable_of_mulEquiv
-    {G H : Type u} [Group G] [Group H] (e : G ≃* H) [Group.IsSolvable G] :
-    Group.IsSolvable H := by
-  exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
 /-- Coprime-action endpoint used in the Frattini paragraph: if a `q`-subgroup
 and an `r`-element (`r ≠ q`) generate a subgroup with a normal `q`-complement,
 then the `r`-element centralizes the `q`-subgroup. -/
@@ -2074,62 +1970,6 @@ private theorem hkt_sylow_map_subtype_of_complement_coprime
       Pr.not_dvd_index hdiv
   exact ⟨hPmap_p.toSylow hnot_dvd_index, rfl⟩
 
-/-- A complement that centralizes the normal factor is itself normal. -/
-private theorem hkt_normal_of_complement_centralizes
-    {K : Type u} [Group K]
-    {H R : Subgroup K} [H.Normal]
-    (hcomp : H.IsComplement' R)
-    (hcent : R ≤ Subgroup.centralizer (H : Set K)) :
-    R.Normal := by
-  classical
-  have hH_le_normR : H ≤ Subgroup.normalizer (R : Set K) := by
-    intro h hh
-    rw [Subgroup.mem_normalizer_iff]
-    intro r
-    constructor
-    · intro hr
-      have hr_cent : r ∈ Subgroup.centralizer (H : Set K) := hcent hr
-      have hcomm : h * r = r * h :=
-        (Subgroup.mem_centralizer_iff.mp hr_cent) h hh
-      have hconj : h * r * h⁻¹ = r := by
-        calc
-          h * r * h⁻¹ = (r * h) * h⁻¹ := by rw [hcomm]
-          _ = r := by simp [mul_assoc]
-      simpa [hconj] using hr
-    · intro hconj_mem
-      let s : K := h * r * h⁻¹
-      have hs_cent : s ∈ Subgroup.centralizer (H : Set K) := hcent hconj_mem
-      have hs_comm_h : h * s = s * h :=
-        (Subgroup.mem_centralizer_iff.mp hs_cent) h hh
-      have hback : h⁻¹ * s * h = s := by
-        calc
-          h⁻¹ * s * h = h⁻¹ * (s * h) := by rw [mul_assoc]
-          _ = h⁻¹ * (h * s) := by rw [← hs_comm_h]
-          _ = s := by simp
-      have hr_eq : r = s := by
-        calc
-          r = h⁻¹ * (h * r * h⁻¹) * h := by simp [mul_assoc]
-          _ = h⁻¹ * s * h := by rfl
-          _ = s := hback
-      rw [hr_eq]
-      exact hconj_mem
-  have htop_le_norm : (⊤ : Subgroup K) ≤ Subgroup.normalizer (R : Set K) := by
-    rw [← hcomp.sup_eq_top]
-    exact sup_le hH_le_normR Subgroup.le_normalizer
-  exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp htop_le_norm)
-
-/-- A normal `q'` complement gives a normal `q`-complement. -/
-private theorem hkt_hasNormalPComplement_of_normal_complement
-    {K : Type u} [Group K] [Finite K]
-    {q : ℕ} [Fact q.Prime]
-    {H R : Subgroup K} [R.Normal]
-    (hcomp : H.IsComplement' R)
-    (hRcop : Nat.Coprime q (Nat.card R))
-    (hHp : IsPGroup q H) :
-    HasNormalPComplement q K := by
-  classical
-  refine ⟨R, inferInstance, hRcop, ?_⟩
-  exact hHp.of_equiv hcomp.QuotientMulEquiv.symm
 /-- If all proper overgroups of a fixed Sylow `q`-subgroup have a normal
 `q`-complement, then the same holds for any proper subgroup whose index is not
 divisible by `q`, after conjugating a Sylow subgroup into the fixed one. -/
@@ -2215,60 +2055,6 @@ private theorem hkt_isHallSubgroup_non_q_of_coprime_quotient_pgroup
     have hcop : Nat.Coprime p.val (q ^ n) := by
       exact ((Nat.coprime_primes p.property (Fact.out : Nat.Prime q)).2 hp_ne_q).pow_right n
     exact (p.property.coprime_iff_not_dvd.mp hcop) hp_dvd_pow
-/-- If a normal Hall subgroup together with `U` generates the whole group, then
-no prime outside the Hall set divides the index of `U`. -/
-private theorem hkt_prime_not_dvd_index_of_sup_hall
-    {G : Type u} [Group G] [Finite G] {π : Set Nat.Primes}
-    {K U : Subgroup G} [K.Normal] {p : Nat.Primes}
-    (hKHall : IsHallSubgroup π K) (hpπ : p ∉ π)
-    (hKU : K ⊔ U = ⊤) :
-    ¬ p.val ∣ U.index := by
-  intro hpU
-  have hrel_eq :
-      U.relIndex (U ⊔ K) = (U ⊓ K).relIndex K := by
-    have hK_rel :
-        K.relIndex (U ⊔ K) = (U ⊓ K).relIndex U := by
-      calc
-        K.relIndex (U ⊔ K) = K.relIndex U := by
-          simp
-        _ = (U ⊓ K).relIndex U := by
-          symm
-          simpa [inf_comm] using (Subgroup.inf_relIndex_left (H := U) (K := K))
-    have hmul :
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-          (U ⊓ K).relIndex K * (U ⊓ K).relIndex U := by
-      calc
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-            (U ⊓ K).relIndex (U ⊔ K) := by
-          exact
-            Subgroup.relIndex_mul_relIndex (H := U ⊓ K) (K := U) (L := U ⊔ K)
-              inf_le_left le_sup_left
-        _ = (U ⊓ K).relIndex K * K.relIndex (U ⊔ K) := by
-          symm
-          exact
-            Subgroup.relIndex_mul_relIndex (H := U ⊓ K) (K := K) (L := U ⊔ K)
-              inf_le_right le_sup_right
-        _ = (U ⊓ K).relIndex K * (U ⊓ K).relIndex U := by
-          rw [hK_rel]
-    have hrel_pos : 0 < (U ⊓ K).relIndex U := by
-      have hrel_ne_zero : (U ⊓ K).relIndex U ≠ 0 := by
-        dsimp [Subgroup.relIndex]
-        exact Subgroup.index_ne_zero_of_finite (H := (U ⊓ K).subgroupOf U)
-      exact Nat.pos_of_ne_zero hrel_ne_zero
-    have hmul' :
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-          (U ⊓ K).relIndex U * (U ⊓ K).relIndex K := by
-      simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hmul
-    exact Nat.eq_of_mul_eq_mul_left hrel_pos hmul'
-  have hidx_eq : U.relIndex (U ⊔ K) = U.index := by
-    rw [show U ⊔ K = ⊤ by simpa [sup_comm] using hKU]
-    exact Subgroup.relIndex_top_right (H := U)
-  have hrel_dvd_cardK : U.relIndex (U ⊔ K) ∣ Nat.card K := by
-    rw [hrel_eq]
-    exact Subgroup.relIndex_dvd_card (H := U ⊓ K) (K := K)
-  have hidx_dvd_cardK : U.index ∣ Nat.card K := by
-    simpa [hidx_eq] using hrel_dvd_cardK
-  exact hpπ (hKHall.p_in_pi_of_p_dvd_card p (hpU.trans hidx_dvd_cardK))
 /-- In a characteristically simple finite group, the subgroup generated by all
 `r`-elements is the whole group as soon as `r` divides the group order. -/
 private theorem hkt_pElementsSubgroup_top_of_characteristically_simple
@@ -2350,8 +2136,8 @@ private theorem hkt_false_of_centralizing_complement_part_d
     (hR_ne_bot : R ≠ ⊥) :
     False := by
   have : R.Normal :=
-    hkt_normal_of_complement_centralizes
-      (K := K) (H := HK) (R := R) hcomp hcent
+    normal_of_complement_centralizes
+      (G := K) (K := HK) (P := R) hcomp hcent
   have hcompK : HasNormalPComplement q K :=
     hkt_hasNormalPComplement_of_normal_complement
       (K := K) (H := HK) (R := R) hcomp hRcop hHKp
@@ -2464,56 +2250,6 @@ private theorem hkt_sylow_eq_top_of_H_sup_normalizer_image_top
       _ = Nat.card R := hR_card_eq_Kbar.symm
   exact (Subgroup.card_eq_iff_eq_top (H := (Pr : Subgroup R))).1 hcard_Pr_R
 
-/-- If `P` normalizes `N` and `N ∩ P = 1`, then the subgroup generated by
-`N` and `P` has the expected product order. -/
-private theorem hkt_sup_natCard_eq_mul_of_inf_eq_bot_of_le_normalizer
-    {G : Type u} [Group G] {N P : Subgroup G}
-    (hPN : P ≤ Subgroup.normalizer (N : Set G))
-    (hinf : N ⊓ P = ⊥) :
-    Nat.card (N ⊔ P : Subgroup G) = Nat.card N * Nat.card P := by
-  classical
-  let R : Subgroup G := P ⊔ N
-  let Ns : Subgroup R := N.subgroupOf R
-  let Ps : Subgroup R := P.subgroupOf R
-  have : Ns.Normal := by
-    simpa [R, Ns] using
-      (Subgroup.normal_subgroupOf_sup_of_le_normalizer (H := P) (N := N) hPN)
-  have hcomp : Ns.IsComplement' Ps := by
-    refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-    · rw [Subgroup.disjoint_def]
-      intro x hxN hxP
-      apply Subtype.ext
-      have hxinf : ((x : R) : G) ∈ N ⊓ P := ⟨hxN, hxP⟩
-      have hxbot : ((x : R) : G) ∈ (⊥ : Subgroup G) := by
-        simpa [hinf] using hxinf
-      simpa using hxbot
-    · rw [Set.eq_univ_iff_forall]
-      intro x
-      have htop : Ns ⊔ Ps = ⊤ := by
-        calc
-          Ns ⊔ Ps = (N ⊔ P).subgroupOf R := by
-            symm
-            simpa [R, Ns, Ps] using
-              (Subgroup.subgroupOf_sup (A := N) (A' := P) (B := R)
-                le_sup_right le_sup_left)
-          _ = ⊤ := by
-            exact Subgroup.subgroupOf_eq_top.mpr (by simp [R, sup_comm])
-      have hx_top : x ∈ Ns ⊔ Ps := by simp [htop]
-      rcases (Subgroup.mem_sup_of_normal_left (x := x) (s := Ns) (t := Ps)).1
-          hx_top with
-        ⟨n, hnN, p, hpP, hmul⟩
-      exact ⟨n, hnN, p, hpP, hmul⟩
-  have hmul := hcomp.card_mul_card
-  have hNcard : Nat.card Ns = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (H := N) (K := R)
-      le_sup_right).toEquiv
-  have hPcard : Nat.card Ps = Nat.card P :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (H := P) (K := R)
-      le_sup_left).toEquiv
-  have hR : Nat.card R = Nat.card N * Nat.card P := by
-    simpa [R, Ns, Ps, hNcard, hPcard, mul_comm] using hmul.symm
-  simpa [R, sup_comm] using hR
-
 /-- In a product of a `p`-subgroup with a normal `p'`-subgroup, replacing the
 normal factor by a proper normal subfactor gives a proper subgroup. -/
 private theorem hkt_sup_lt_top_of_sup_eq_top_of_coprime_normal
@@ -2545,11 +2281,11 @@ private theorem hkt_sup_lt_top_of_sup_eq_top_of_coprime_normal
   have hS_le_norm_M : S ≤ Subgroup.normalizer (M : Set G) :=
     Subgroup.le_normalizer_of_normal
   have hcard_KS : Nat.card (K ⊔ S : Subgroup G) = Nat.card K * Nat.card S :=
-    hkt_sup_natCard_eq_mul_of_inf_eq_bot_of_le_normalizer
-      (N := K) (P := S) hS_le_norm_K hK_inf_S
+    inv_card_sup
+      (R := K) (V := S) hS_le_norm_K hK_inf_S
   have hcard_MS : Nat.card (M ⊔ S : Subgroup G) = Nat.card M * Nat.card S :=
-    hkt_sup_natCard_eq_mul_of_inf_eq_bot_of_le_normalizer
-      (N := M) (P := S) hS_le_norm_M hM_inf_S
+    inv_card_sup
+      (R := M) (V := S) hS_le_norm_M hM_inf_S
   have htop_K : Nat.card (⊤ : Subgroup G) = Nat.card K * Nat.card S := by
     simpa [hS_sup_K, sup_comm] using hcard_KS
   have htop_M : Nat.card (⊤ : Subgroup G) = Nat.card M * Nat.card S := by
@@ -2563,7 +2299,7 @@ private theorem hkt_sup_lt_top_of_sup_eq_top_of_coprime_normal
 The source paragraph proves a stronger elementary-abelian complement structure;
 this core keeps only the final solvability consequence, while the remaining
 source leaf below is stated in that structural form. -/
-private theorem hkt_iv62_f_reduced_nonburnside_isSolvable_core
+public theorem hkt_iv62_f_reduced_nonburnside_isSolvable_core
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (hcore_bot : pPrimeCore q Q = ⊥) (_hnot_Qp : ¬ IsPGroup q Q)
     (_hq2 : q ≠ 2) (S : Sylow q Q) (hq_dvd : q ∣ Nat.card Q)
@@ -2631,7 +2367,7 @@ private theorem hkt_iv62_f_reduced_nonburnside_isSolvable_core
   rcases hquot_comp with ⟨Kbar, hKbar_normal, hKbar_coprime, hquot_q⟩
   let : Kbar.Normal := hKbar_normal
   have hquot_pcore_bot : pCore q (Q ⧸ pCore q Q) = ⊥ :=
-    hkt_iv62_f_pCore_quotient_pCore_eq_bot (Q := Q) (q := q)
+    CFSG.BenderSuzuki.External.hkt_iv62_f_pCore_quotient_pCore_eq_bot (G := Q) (p := q)
   have hKbar_ne_top : Kbar ≠ ⊤ := by
     intro hKbar_top
     have hcard_top : Nat.card Kbar = Nat.card (Q ⧸ pCore q Q) := by
@@ -2785,7 +2521,7 @@ private theorem hkt_iv62_f_reduced_nonburnside_isSolvable_core
             le_sSup ⟨(inferInstance : (⊤ : Subgroup Gbar).Normal), htop_p⟩
           exact top_le_iff.mp htop_le
         have hpcore_bot : pCore q Gbar = ⊥ := by
-          simpa [Gbar, H] using hkt_iv62_f_pCore_quotient_pCore_eq_bot (Q := Q) (q := q)
+          simpa [Gbar, H] using CFSG.BenderSuzuki.External.hkt_iv62_f_pCore_quotient_pCore_eq_bot (G := Q) (p := q)
         have htop_bot : (⊤ : Subgroup Gbar) = ⊥ := by
           rw [← hpcore_top, hpcore_bot]
         have hsub : Subsingleton Gbar := by
@@ -3213,59 +2949,6 @@ private theorem hkt_iv62_f_reduced_nonburnside_isSolvable_core
   exact ⟨Kbar, hKbar_normal, hKbar_minimal, hKbar_ne_bot, hKbar_ne_top,
     hKbar_coprime, hquot_q, hquot_dvd, hquot_pcore_bot, hQ_solv⟩
 
-/-- Corrected public boundary for Huppert IV.6.2(f) in the reduced hard branch.
-It exposes the quotient normal `q`-complement produced in the source paragraph,
-together with the nontrivial reduced quotient facts used by the later clauses;
-the older solvability theorem below is just the projection of this package. -/
-public theorem hkt_iv62_f_reduced_nonburnside_corrected_structure
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (hcore_bot : pPrimeCore q Q = ⊥) (hnot_Qp : ¬ IsPGroup q Q)
-    (hq2 : q ≠ 2) (S : Sylow q Q) (hq_dvd : q ∣ Nat.card Q)
-    (hnot_burnside :
-      ¬ (S : Subgroup Q) ≤ centerIn (G := Q) (Subgroup.normalizer (S : Subgroup Q)))
-    (hcentralizer_dvd :
-      HasNormalPComplement q
-        (↥(Subgroup.centralizer
-          (centerIn (G := Q) (S : Subgroup Q) : Set Q))))
-    (hnormalizer_rank_dvd :
-      HasNormalPComplement q
-        (↥(Subgroup.normalizer
-          (huppertRankThompsonSubgroup (G := Q) (S : Subgroup Q) : Set Q))))
-    (hproper_rec : ∀ (H : Subgroup Q) (T : Sylow q H), H ≠ ⊥ → H ≠ ⊤ → q ∣ Nat.card H → HasNormalPComplement q (Subgroup.centralizer (centerIn (G := H) (T : Subgroup H) : Set H)) → HasNormalPComplement q (Subgroup.normalizer (huppertRankThompsonSubgroup (G := H) (T : Subgroup H) : Set H)) → HasNormalPComplement q H)
-    (hsmall_rec : ∀ {R : Type u} [Group R] [Finite R] (T : Sylow q R), Nat.card R < Nat.card Q → q ∣ Nat.card R → HasNormalPComplement q (Subgroup.centralizer (centerIn (G := R) (T : Subgroup R) : Set R)) → HasNormalPComplement q (Subgroup.normalizer (huppertRankThompsonSubgroup (G := R) (T : Subgroup R) : Set R)) → HasNormalPComplement q R)
-    {U : Subgroup Q}
-    (hU_ne_bot : U ≠ ⊥) (hU_p : IsPGroup q U)
-    (hU_no_complement : ¬ HasNormalPComplement q (↥(Subgroup.normalizer (U : Set Q))))
-    (hUmax :
-      ∀ W : Subgroup Q,
-        W ≠ ⊥ →
-        IsPGroup q W →
-          ¬ HasNormalPComplement q (↥(Subgroup.normalizer (W : Set Q))) →
-          Nat.factorization (Nat.card (Subgroup.normalizer (W : Set Q))) q * (Nat.card Q + 1) + Nat.card W ≤ Nat.factorization (Nat.card (Subgroup.normalizer (U : Set Q))) q * (Nat.card Q + 1) + Nat.card U)
-    (P : Sylow q (Subgroup.normalizer (U : Set Q)))
-    (hUS : U < (S : Subgroup Q))
-    (hUN_le_P :
-      U.subgroupOf (Subgroup.normalizer (U : Set Q)) ≤
-        (P : Subgroup (Subgroup.normalizer (U : Set Q))))
-    (hcardUP :
-      Nat.card U < Nat.card (P : Subgroup (Subgroup.normalizer (U : Set Q))))
-    (hNtop : Subgroup.normalizer (U : Set Q) = ⊤)
-    (hU_eq_core : U = pCore q Q) :
-    ∃ Kbar : Subgroup (Q ⧸ pCore q Q), ∃ hKbar_normal : Kbar.Normal,
-      @IsMinimalNormal (Q ⧸ pCore q Q) _ Kbar hKbar_normal ∧
-        Kbar ≠ ⊥ ∧
-          Kbar ≠ ⊤ ∧
-            Nat.Coprime q (Nat.card Kbar) ∧
-              IsPGroup q ((Q ⧸ pCore q Q) ⧸ Kbar) ∧
-                q ∣ Nat.card (Q ⧸ pCore q Q) ∧
-                  pCore q (Q ⧸ pCore q Q) = ⊥ ∧
-                    Group.IsSolvable Q := by
-  exact hkt_iv62_f_reduced_nonburnside_isSolvable_core
-    (Q := Q) (q := q) (U := U)
-    hcore_bot hnot_Qp hq2 S hq_dvd hnot_burnside hcentralizer_dvd
-    hnormalizer_rank_dvd hproper_rec hsmall_rec hU_ne_bot hU_p hU_no_complement
-    hUmax P hUS hUN_le_P hcardUP hNtop hU_eq_core
-
 
 private theorem hkt_omega₁_card_eq_pow_generatorRank_of_commutative_pgroup
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -3275,7 +2958,7 @@ private theorem hkt_omega₁_card_eq_pow_generatorRank_of_commutative_pgroup
   have hΩquot :
       Nat.card (omega₁ (G := G) (p := p)) = Nat.card Qquot := by
     simpa [Qquot] using
-      section9_c92_omega1_card_eq_card_quotient_frattini_of_commutative
+      omega₁_card_eq_card_quotient_frattini_of_commutative_local
         (p := p) G
   have hQelem : IsElementaryAbelian p Qquot := by
     simpa [Qquot] using isElementaryAbelian_quotient_frattini (R := G) (p := p)
@@ -3284,7 +2967,7 @@ private theorem hkt_omega₁_card_eq_pow_generatorRank_of_commutative_pgroup
     elementaryAbelian_card_eq_pow_generatorRank (p := p) Qquot
   have hQ_le_G : generatorRank Qquot ≤ generatorRank G := by
     simpa [Qquot] using
-      hkt_generatorRank_le_of_surjective
+      generatorRank_le_of_surjective
         (G := G) (H := G ⧸ frattini G)
         (QuotientGroup.mk' (frattini G))
         (QuotientGroup.mk'_surjective (frattini G))
@@ -3391,96 +3074,6 @@ private theorem hkt_iv62_p_pCore_le_commutator_layer_centralizer
     hB_le_center_pCore hb
   exact (Subgroup.mem_centralizer_iff.mp hb_center.2 x hx).symm
 
-private theorem hkt_commutator_eq_bot_of_coprime_double_commutator_eq_bot
-    {Q : Type u} [Group Q] [Finite Q]
-    (W R : Subgroup Q)
-    (hRnormW : R ≤ Subgroup.normalizer (W : Set Q))
-    (hcoprime : Nat.Coprime (Nat.card R) (Nat.card W))
-    (hdouble : ⁅⁅W, R⁆, R⁆ = (⊥ : Subgroup Q)) :
-    ⁅W, R⁆ = (⊥ : Subgroup Q) := by
-  classical
-  have : Subgroup.Normalizes R W := ⟨hRnormW⟩
-  have hcommAction2_eq_commAction :
-      commutatorAction₂ (A := R) (G := W) =
-        commutatorAction (A := R) (G := W) :=
-    commutatorAction₂_eq_commutatorAction_of_coprime
-      (G := W) (A := R) hcoprime
-  have hcommAction_map :
-      (commutatorAction (A := R) (G := W)).map W.subtype = ⁅W, R⁆ := by
-    simpa using commutatorAction_subgroup_conj_map_eq_commutator W R hRnormW
-  have hcommAction2_map_le :
-      (commutatorAction₂ (A := R) (G := W)).map W.subtype ≤ ⁅⁅W, R⁆, R⁆ := by
-    let C : Subgroup W := commutatorAction (A := R) (G := W)
-    let S : Set W :=
-      {x : W | ∃ a : R, ∃ h : W, h ∈ C ∧ x = h⁻¹ * (a • h)}
-    calc
-      (commutatorAction₂ (A := R) (G := W)).map W.subtype =
-          (Subgroup.closure S).map W.subtype := by
-        rfl
-      _ = Subgroup.closure (W.subtype '' S) := by
-        simpa using (MonoidHom.map_closure (f := W.subtype) S)
-      _ ≤ ⁅⁅W, R⁆, R⁆ := by
-        refine (Subgroup.closure_le (K := ⁅⁅W, R⁆, R⁆)).2 ?_
-        rintro _ ⟨y, hy, rfl⟩
-        rcases hy with ⟨a, h, hhC, rfl⟩
-        have hhcomm : (h : Q) ∈ ⁅W, R⁆ := by
-          rw [← hcommAction_map]
-          exact Subgroup.mem_map_of_mem W.subtype hhC
-        have hcomm : ⁅(h : Q)⁻¹, (a : Q)⁆ ∈ ⁅⁅W, R⁆, R⁆ :=
-          Subgroup.commutator_mem_commutator
-            ((⁅W, R⁆ : Subgroup Q).inv_mem hhcomm) a.2
-        simpa [commutatorElement_def,
-          Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, hRnormW, mul_assoc]
-          using hcomm
-  have hle : ⁅W, R⁆ ≤ (⊥ : Subgroup Q) := by
-    intro x hx
-    have hx_commAction : x ∈ (commutatorAction (A := R) (G := W)).map W.subtype := by
-      rwa [hcommAction_map]
-    have hx_commAction2 : x ∈ (commutatorAction₂ (A := R) (G := W)).map W.subtype := by
-      rwa [hcommAction2_eq_commAction]
-    have hx_double := hcommAction2_map_le hx_commAction2
-    rwa [hdouble] at hx_double
-  exact le_antisymm hle (show (⊥ : Subgroup Q) ≤ ⁅W, R⁆ from bot_le)
-private theorem hkt_actsTrivially_of_isPGroup_on_cyclic_prime_order
-    {A G : Type*} [Group A] [Group G] [Finite G] [MulDistribMulAction A G]
-    {p : ℕ} (hp : Nat.Prime p) (hA : IsPGroup p A) (hG_cyclic : IsCyclic G)
-    (hG_card : Nat.card G = p) :
-    ActsTrivially (A := A) (G := G) := by
-  let : Fact p.Prime := ⟨hp⟩
-  let : IsCyclic G := hG_cyclic
-  let φ : A →* MulAut G := MulDistribMulAction.toMulAut A G
-  have hA_top : IsPGroup p (⊤ : Subgroup A) := by
-    simpa using hA.to_subgroup (⊤ : Subgroup A)
-  have hφrange_p : IsPGroup p φ.range := by
-    rw [MonoidHom.range_eq_map]
-    exact IsPGroup.map (p := p) (H := (⊤ : Subgroup A)) hA_top φ
-  have hmulAut_card : Nat.card (MulAut G) = p - 1 := by
-    rw [IsCyclic.card_mulAut, hG_card, Nat.totient_prime hp]
-  have hp_not_dvd_mulAut : ¬ p ∣ Nat.card (MulAut G) := by
-    intro hp_dvd
-    have hdiv_one : p ∣ 1 := by
-      have hdiv_sub : p ∣ p - (p - 1) :=
-        Nat.dvd_sub (dvd_refl p) (hmulAut_card ▸ hp_dvd)
-      have hsub : p - (p - 1) = 1 := by
-        have hp_eq : p = (p - 1) + 1 := by
-          simpa [Nat.succ_eq_add_one] using (Nat.succ_pred_eq_of_pos hp.pos).symm
-        rw [hp_eq]
-        exact Nat.add_sub_cancel_left (p - 1) 1
-      rw [hsub] at hdiv_sub
-      exact hdiv_sub
-    exact hp.not_dvd_one hdiv_one
-  have hp_not_dvd_range : ¬ p ∣ Nat.card φ.range := by
-    intro hp_dvd
-    exact hp_not_dvd_mulAut (hp_dvd.trans (Subgroup.card_subgroup_dvd_card φ.range))
-  have hφrange_card_one : Nat.card φ.range = 1 :=
-    (hφrange_p.card_eq_or_dvd).resolve_right hp_not_dvd_range
-  have hφrange_bot : φ.range = ⊥ := (Subgroup.card_eq_one (H := φ.range)).1 hφrange_card_one
-  intro a g
-  have ha_range : φ a ∈ φ.range := ⟨a, rfl⟩
-  have ha_bot : φ a ∈ (⊥ : Subgroup (MulAut G)) := by simpa [hφrange_bot] using ha_range
-  have ha_one : φ a = 1 := by simpa using ha_bot
-  simpa [φ, MulDistribMulAction.toMulAut_apply] using congrArg (fun f : MulAut G => f g) ha_one
-
 
 /-- The final elementary permutation fact in Huppert IV.6.2(r): for odd `q`,
 a `q`-group cannot act nontrivially on the two eigenspaces. -/
@@ -3573,7 +3166,7 @@ private theorem hkt_iv62_q_preterminal_layer_card_eq_two_dimensional
       have hB_cyclic : IsCyclic B := isCyclic_of_prime_card hBcard_q
       have : Subgroup.Normalizes A B := ⟨A_normalizes_B⟩
       have htriv : ActsTrivially (A := A) (G := B) :=
-        hkt_actsTrivially_of_isPGroup_on_cyclic_prime_order
+        actsTrivially_of_isPGroup_on_cyclic_prime_order
           (A := A) (G := B) (p := q) (Fact.out : Nat.Prime q)
           hA_p hB_cyclic hBcard_q
       have hcomm : ⁅A, B⁆ = ⊥ :=
@@ -3697,7 +3290,7 @@ private theorem hkt_iv62_r_coprime_order_nonscalar_element_exists
     let dC : C := ⟨(d : Q), hmem⟩
     apply hA_conj_commutes_C a dC
 
-private theorem hkt_iv62_r_quadratic_extension_choice_exists
+public theorem hkt_iv62_r_quadratic_extension_choice_exists
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (hq2 : q ≠ 2) (S : Sylow q Q)
     (L : Σ A : Subgroup Q, { B : Subgroup Q //
@@ -3741,47 +3334,6 @@ private theorem hkt_iv62_r_quadratic_extension_choice_exists
     simpa using (GaloisField.card (p := q) (n := 2) (by decide : (2 : ℕ) ≠ 0))⟩,
     ⟨ULift.ringEquiv.symm.toRingHom.comp (algebraMap (ZMod q) (GaloisField q 2)),
       by exact RingHom.injective _⟩⟩⟩
-
-private theorem hkt_iv62_r_quadratic_splitting_field_exists
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (hq2 : q ≠ 2) (S : Sylow q Q)
-    (L : Σ A : Subgroup Q, { B : Subgroup Q //
-      A ≤ (S : Subgroup Q) ∧
-        IsMulCommutative A ∧
-          ¬ A ≤ pCore q Q ∧
-            A ≤ Subgroup.normalizer (B : Set Q) ∧
-              ¬ A ≤ Subgroup.centralizer (B : Set Q) ∧
-                B.Normal ∧
-                  B ≤ pCore q Q ∧
-                    IsElementaryAbelian q B ∧
-                      Nat.card B = q ^ 2 ∧
-                        Subgroup.centralizer (B : Set Q) = pCore q Q })
-    (M : Σ coord : Additive (L.2.1) ≃+ (Fin 2 → ZMod q),
-      { rho : Q →* ((Fin 2 → ZMod q) ≃ₗ[ZMod q] (Fin 2 → ZMod q)) //
-        rho.ker = pCore q Q ∧
-          (letI : (L.2.1).Normal := L.2.2.2.2.2.2.2.1
-            ∀ g : Q, ∀ b : L.2.1,
-              coord (Additive.ofMul ((MulAut.conjNormal (H := L.2.1) g) b)) =
-                rho g (coord (Additive.ofMul b))) })
-    (C : { C : Subgroup Q //
-      IsCyclic C ∧
-        Nat.Coprime q (Nat.card C) ∧
-          (∀ a : L.1, ∀ c : C,
-            Commute
-              (M.2.1 ((a : Q) * (c.1 : Q) * (a : Q)⁻¹))
-              (M.2.1 (c.1 : Q))) ∧
-            ∃ c : C, ∀ μ : ZMod q,
-              (M.2.1 (c.1 : Q)).toLinearMap ≠
-                μ • (1 : Module.End (ZMod q) (Fin 2 → ZMod q)) }) :
-    Nonempty (Σ F : Type u,
-      Σ field_F : Field F,
-        ({ _finite_F : Finite F // Nat.card F = q ^ 2 } ×
-          (letI : Field F := field_F;
-            { zmodToF : ZMod q →+* F // Function.Injective zmodToF }))) := by
-  classical
-  obtain ⟨K0⟩ := hkt_iv62_r_quadratic_extension_choice_exists
-    (Q := Q) (q := q) hq2 S L M C
-  exact ⟨K0⟩
 
 private theorem hkt_linearEquiv_pow_apply_eigenvector
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
@@ -4135,17 +3687,6 @@ private theorem hkt_GL2_zmod_scalarExtension_pow_eq_one_iff
     intro x
     exact LinearMap.congr_fun hlin x
 
-private theorem hkt_linearEquiv_toLinearMap_pow
-    {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (f : V ≃ₗ[K] V) (n : ℕ) :
-    (f ^ n).toLinearMap = f.toLinearMap ^ n := by
-  induction n with
-  | zero =>
-      ext x
-      rfl
-  | succ n ih =>
-      rw [pow_succ, pow_succ, LinearEquiv.coe_toLinearMap_mul, ih]
-
 private theorem
     hkt_zmod_irreducible_monic_degree_le_two_dvd_X_pow_sub_one_dvd_X_pow_q_sq_sub_one
     {q m : ℕ} [Fact q.Prime] {R : Polynomial (ZMod q)}
@@ -4273,7 +3814,7 @@ private theorem hkt_GL2_zmod_coprime_minpoly_dvd_X_pow_q_sq_sub_one_source
       rw [pow_orderOf_eq_one]
       rfl
     have hpow_lin : f.toLinearMap ^ m = 1 := by
-      rw [← hkt_linearEquiv_toLinearMap_pow]
+      rw [← RankThree.PartOne.KCOrthogonal.toLinearMap_pow]
       exact hpow_toLin
     have hzero : Polynomial.aeval f.toLinearMap
         (Polynomial.X ^ m - 1 : Polynomial (ZMod q)) = 0 := by
@@ -4327,7 +3868,7 @@ private theorem hkt_GL2_zmod_coprime_order_dvd_q_sq_sub_one_source
     simpa only [Polynomial.aeval_sub, Polynomial.aeval_X_pow, Polynomial.aeval_one] using hzero
   have hpow_lin : f.toLinearMap ^ (q ^ 2 - 1) = 1 := sub_eq_zero.mp hpow_sub
   have hpow_toLin : (f ^ (q ^ 2 - 1)).toLinearMap = 1 := by
-    rw [hkt_linearEquiv_toLinearMap_pow]
+    rw [RankThree.PartOne.KCOrthogonal.toLinearMap_pow]
     exact hpow_lin
   have hpow : f ^ (q ^ 2 - 1) = 1 := by
     apply LinearEquiv.ext
@@ -4962,17 +4503,18 @@ private theorem hkt_GL2_zmod_scalarExtension_action_nonscalar
         | exact map_one τ
     · apply LinearEquiv.toLinearMap_injective
       ext v i
-      simp [Matrix.toLin'OfInv]
+      simp [Matrix.toLin'OfInv_apply, Matrix.one_apply, Pi.single_apply]
     · intro g h
       ext v i
-      simp [Matrix.toLin'OfInv, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
-        LinearMap.toMatrix'_mul, Matrix.map_mul]
+      simp [Matrix.toLin'OfInv_apply, Matrix.mulVec, dotProduct,
+        LinearMap.toMatrix'_mul, Matrix.map_mul, Matrix.mul_apply, Fin.sum_univ_two]
+      ring
   have rhoF_apply :
       ∀ (g : Q) (v : Fin 2 → ZMod q),
         rhoF g (fun i => τ (v i)) = fun i => τ ((rho g v) i) := by
     intro g v
     ext i
-    simp [rhoF, Matrix.toLin'_apply, Matrix.mulVec, dotProduct]
+    simp [rhoF, Matrix.toLin'OfInv_apply, Matrix.mulVec, dotProduct]
     simp_rw [← map_mul]
     rw [← map_add]
     apply congrArg τ
@@ -4996,18 +4538,18 @@ private theorem hkt_GL2_zmod_scalarExtension_action_nonscalar
       have h00 : τ (A 0 0) = μ := by
         have hentry := congrArg
           (fun (T : Module.End F (Fin 2 → F)) => LinearMap.toMatrix' T 0 0) hg
-        simpa [rhoF, Matrix.toLin'OfInv, A] using hentry
+        simpa [rhoF, Matrix.toLin'OfInv_apply, A] using hentry
       have hii : τ (A i i) = μ := by
         have hentry := congrArg
           (fun (T : Module.End F (Fin 2 → F)) => LinearMap.toMatrix' T i i) hg
-        simpa [rhoF, Matrix.toLin'OfInv, A] using hentry
+        simpa [rhoF, Matrix.toLin'OfInv_apply, A] using hentry
       apply τ_injective
       simpa [A] using hii.trans h00.symm
     · have hij0 : A i j = 0 := by
         apply τ_injective
         have hentry := congrArg
           (fun (T : Module.End F (Fin 2 → F)) => LinearMap.toMatrix' T i j) hg
-        simpa [rhoF, Matrix.toLin'OfInv, A, hij] using hentry
+        simpa [rhoF, Matrix.toLin'OfInv_apply, A, hij] using hentry
       simp [A, hij, hij0]
   exact ⟨rhoF, rhoF_apply, rhoF_nonscalar⟩
 
@@ -6737,7 +6279,7 @@ private theorem hkt_iv62_terminal_linear_contradiction
     ⟨Subgroup.zpowers c, by infer_instance,
       by simpa [Nat.card_zpowers] using hc_order,
       hA_conj_commutes_zpowers, ⟨⟨c, Subgroup.mem_zpowers c⟩, hc_not_scalar⟩⟩
-  obtain ⟨K⟩ := hkt_iv62_r_quadratic_splitting_field_exists
+  obtain ⟨K⟩ := hkt_iv62_r_quadratic_extension_choice_exists
     (Q := Q) (q := q) hq2 S L M C
   obtain ⟨B0⟩ := hkt_iv62_r_eigenspaces_exist_over_quadratic_split
     (Q := Q) (q := q) hq2 S L M C K
@@ -8329,7 +7871,7 @@ private theorem hkt_isPElement_mem_pCore_terminal_from_Wz
       step_f_Kbar_ne_bot, step_f_Kbar_ne_top, step_f_Kbar_coprime,
       step_f_quot_q, step_f_quot_dvd, step_f_quot_pcore_bot,
       step_f_solvable⟩ :=
-    hkt_iv62_f_reduced_nonburnside_corrected_structure
+    hkt_iv62_f_reduced_nonburnside_isSolvable_core
       (Q := Q) (q := q) (U := U)
       hcore_bot hnot_Qp hq2 S hq_dvd hnot_burnside hcentralizer_dvd
       hnormalizer_rank_dvd hproper_rec hsmall_rec hU_ne_bot hU_p hU_no_complement
@@ -9953,7 +9495,7 @@ private theorem hkt_isPElement_mem_pCore_terminal_from_Wz
               let : IsElementaryAbelian q B := step_n_B_elementary
               change IsElementaryAbelian q ↥(B ⊔ ΩA : Subgroup Q)
               rw [sup_comm]
-              exact isElementaryAbelian_sup_of_le_centralizer'
+              exact isElementaryAbelian_sup_of_le_centralizer_local
                 (p := q) (E := ΩA) (C := B) hB_le_cent_ΩA
             have hB_le_norm_ΩA : B ≤ Subgroup.normalizer (ΩA : Set Q) :=
               hB_le_cent_ΩA.trans (centralizer_le_normalizer ΩA)
@@ -9981,7 +9523,7 @@ private theorem hkt_isPElement_mem_pCore_terminal_from_Wz
               have hc := (ΩA.subgroupOf E).index_mul_card
               change Nat.card (E ⧸ ΩA.subgroupOf E) *
                   Nat.card (ΩA.subgroupOf E) = Nat.card E at hc
-              rw [hquot_card, natCard_subgroupOf_eq ΩA E le_sup_right, hΩA_card] at hc
+              rw [hquot_card, rankThree_card_subgroupOf_eq ΩA E le_sup_right, hΩA_card] at hc
               exact hc.symm
             have hΩsub_pow : Nat.card Ωsub = q ^ generatorRank Acore := by
               let : IsMulCommutative Acore := hAcore_comm
@@ -10214,7 +9756,7 @@ private theorem hkt_isPElement_mem_pCore_terminal_from_Wz
       simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe] using hfixQ
     have step_p_Rqprime_trivial_on_commCarrier :
         ActsTrivially (A := RqprimeLayer) (G := commCarrier) :=
-      theorem_1_11 (G := commCarrier) (A := RqprimeLayer) (p := q) hq2
+      theorem_1_11_direct (G := commCarrier) (A := RqprimeLayer) (p := q) hq2
         step_p_coprime_Rqprime_commCarrier step_p_Rqprime_trivial_on_omega
     have step_p_commCarrier_Rqprime_bot :
         ⁅commCarrier, RqprimeLayer⁆ = (⊥ : Subgroup Q) := by
@@ -10249,7 +9791,7 @@ private theorem hkt_isPElement_mem_pCore_terminal_from_Wz
       exact (Nat.Coprime.symm step_f_RqprimeLayer_coprime_q).pow_right n
     have step_p_comm_W_Rqprime_bot :
         ⁅W, RqprimeLayer⁆ = (⊥ : Subgroup Q) :=
-      hkt_commutator_eq_bot_of_coprime_double_commutator_eq_bot
+      GorensteinWalter.commutator_eq_bot_of_coprime_double_commutator_eq_bot
         (Q := Q) W RqprimeLayer Subgroup.le_normalizer_of_normal
         step_p_W_action_coprime step_p_comm_W_Rqprime_Rqprime_bot
     exact step_n_commCarrier_ne_bot (by
@@ -11704,7 +11246,7 @@ private theorem hkt_thompson_iv62_pPrimeCore_eq_bot_isPGroup_of_local_p_nilpoten
         intro hUNbot
         apply hU_ne_bot
         have hcardU : Nat.card U = 1 := by
-          rw [← natCard_subgroupOf_eq U (Subgroup.normalizer (U : Set Q)) hU_le_N, hUNbot, Subgroup.card_bot]
+          rw [← rankThree_card_subgroupOf_eq U (Subgroup.normalizer (U : Set Q)) hU_le_N, hUNbot, Subgroup.card_bot]
         exact (Subgroup.eq_bot_iff_card (H := U)).2 hcardU
       have hP_ne_bot : (P : Subgroup (Subgroup.normalizer (U : Set Q))) ≠ ⊥ := by
         intro hPbot

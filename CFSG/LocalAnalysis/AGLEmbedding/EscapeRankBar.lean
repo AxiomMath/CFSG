@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import CFSG.LocalAnalysis.AGLEmbedding.NongenerationTransfer
 import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

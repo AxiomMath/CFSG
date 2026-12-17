@@ -48,7 +48,7 @@ theorem dData7 : DData7 := by
       apply hD.t_not_mem
       have e : t = l⁻¹ * (n * n) := by rw [h]; group
       rw [e]
-      exact mul_mem (mem_sup_left (inv_mem hl)) (mul_mem hn hn)
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem hl)) (mul_mem hn hn)
   exact ⟨m, hm, _, _, _, _, _, _, n0 .plus,
     hF.radicalData (OmegaEight.involutionsInOddPart_of_center_eq_bot hH.2.1 hH.2.2),
     hF.U_max, hA, hNQ, hsq, hcU, n0_lt .plus, qfB_n0 .plus, hcact⟩

@@ -190,12 +190,6 @@ private lemma cyc3_det : (StatedCenterThree.cyc3 : Matrix (Fin 3) (Fin 3) K).det
   rw [Matrix.det_fin_three]
   simp [StatedCenterThree.cyc3]
 
-private lemma cyc3_pow_three : (StatedCenterThree.cyc3 : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
-  rw [pow_three']
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [StatedCenterThree.cyc3, Matrix.mul_apply, Fin.sum_univ_three]
-
 private lemma ones3_mul_cyc3 :
     (ones3 : Matrix (Fin 3) (Fin 3) K) * StatedCenterThree.cyc3 = ones3 := by
   ext i j
@@ -225,7 +219,7 @@ private lemma xmat_det : (xmat (K := K) m).det = 1 := by
 omit [NeZero m] in
 private lemma xmat_pow_three : (xmat (K := K) m) ^ 3 = 1 := by
   change (blockDiag StatedCenterThree.cyc3 (fun _ : Fin m => (1 : K))) ^ 3 = 1
-  rw [blockDiag_pow, cyc3_pow_three]
+  rw [blockDiag_pow, GL83.I713.UnitaryDiag.cyc3_pow_three]
   ext a b
   rcases a with a | a <;> rcases b with b | b <;> simp [blockDiag, Dm, Matrix.one_apply]
 

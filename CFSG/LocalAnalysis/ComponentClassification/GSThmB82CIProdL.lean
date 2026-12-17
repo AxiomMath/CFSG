@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecData
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7TransL
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,15 +39,15 @@ theorem center_eq_bot_of_isPGroup_center {Y : Type} [Group Y] [Finite Y] {p f : 
       exact mem_center_iff.mp hℓZ w
     rw [hCY, B5a.isPComponent_subgroupOf_top_iff] at hM
     obtain ⟨-, -, hMsn, -, -⟩ := hM
-    have hq := le_sq_mul (three_le_pow hp hp2 hf)
+    have hq := le_sq_mul (three_le_prime_pow hp hp2 hf)
     rcases hMsn.lt_normal with htop | ⟨K, hKn, hMK, hKlt⟩
     · let eM : ↥M ≃* Y := (MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv
       have hYJ : IsSec8JType (Y ⧸ pPrimeCore 2 Y) p f :=
-        isSec8JType_of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 eM)
+        Eight2.isSec8JType_of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 eM)
           hMtype
       exact false_of_central hp hp2 hf hYq (htype.elim Or.inl fun h => Or.inr (Or.inl h)) hYJ
     · have : K.Normal := hKn
-      rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hYq K with hK | hK
+      rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hYq K with hK | hK
       · have hMb : M = ⊥ := by
           rw [← hJp, commutator_eq_bot_iff_le_centralizer]
           exact (hMK.trans hK).trans (center_le_centralizer _)
@@ -53,13 +55,13 @@ theorem center_eq_bot_of_isPGroup_center {Y : Type} [Group Y] [Finite Y] {p f : 
         omega
       · exact absurd hK hKlt.ne
   rcases htype with hL | hU
-  · obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+  · obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
     let : Fintype F := Fintype.ofFinite F
     have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
     have hqF : Odd (Fintype.card F) := hFq ▸ (hp.odd_of_ne_two hp2).pow
     exact center_eq_bot_of_inner_L4 hZ2 hqF eL hℓZ hℓ2 hMC hJp (by rw [hFq]; exact hJc) hs hs2
       (by rw [hFq]; exact hsq) hsJ hnc
-  · obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+  · obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
     have hUF : LocalAnalysis.ComponentInitial.UnitaryFieldData p f K' :=
       ⟨hp, hf, by rw [hK', ← pow_mul, mul_comm]⟩
     exact center_eq_bot_of_inner_U4 hUF hZ2 hp2 eU hℓZ hℓ2 hMC hJp hJc hs hs2 hsq hsJ hnc
@@ -93,14 +95,14 @@ theorem isPComponent_map_of_le_inf {L J₀ Y : Subgroup X} {t : X} (htL : t ∈ 
   have ht'2 : (⟨t, htL⟩ : ↥L) * ⟨t, htL⟩ = 1 := Subtype.ext ht
   have hJ0Lt : J₀ ≤ L ⊓ centralizer ({t} : Set X) := le_inf hJ0L hJ0t
   have hpc1 : IsPComponent 2 (J₀.subgroupOf (L ⊓ centralizer ({t} : Set X))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hJ0Lt hYt hJ0pc
+    B5a.isPComponent_subgroupOf_of_le hJ0Lt hYt hJ0pc
   have hpc2 : IsPComponent 2 ((J₀.subgroupOf L).subgroupOf
       (centralizer ({⟨t, htL⟩} : Set ↥L))) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     exact (UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_left 2
       Nat.prime_two).mpr hpc1
   have hMt : J₀.subgroupOf L ≤ centralizer ({⟨t, htL⟩} : Set ↥L) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     intro v hv
     exact mem_subgroupOf.mpr (hJ0Lt (mem_subgroupOf.mp hv))
   obtain ⟨hMbt, hMbpc⟩ := isPComponent_centralizer_map ht'2 hMt hpc2

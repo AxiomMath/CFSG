@@ -5,6 +5,10 @@ public import CFSG.LieType.SemisimpleCentralizers.PComponentProduct
 public import CFSG.Assembly.LargeEvenGLABridge
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinPieces
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGSLBasic
+import CFSG.Mathlib.Algebra.Group.Pi.Lemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -20,26 +24,7 @@ section Pi
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {M : ι → Type} [∀ i, Group (M i)]
 
-theorem mem_iSup_of_mulSingle_mem (S : ι → Subgroup (∀ j, M j)) (z : ∀ j, M j)
-    (h : ∀ i, MonoidHom.mulSingle M i (z i) ∈ S i) : z ∈ ⨆ i, S i := by
-  rw [← Finset.noncommProd_mulSingle z]
-  exact Subgroup.noncommProd_mem _ _ (fun i _ => Subgroup.mem_iSup_of_mem i (h i))
-
 end Pi
-
-theorem commute_mulSingle_of_ne {ι : Type} [DecidableEq ι] {M : ι → Type} [∀ i, Group (M i)]
-    {i j : ι} (hij : i ≠ j) (u : M i) (v : M j) :
-    Commute (MonoidHom.mulSingle M i u) (MonoidHom.mulSingle M j v) := by
-  show MonoidHom.mulSingle M i u * MonoidHom.mulSingle M j v =
-    MonoidHom.mulSingle M j v * MonoidHom.mulSingle M i u
-  ext k
-  by_cases hki : k = i
-  · subst hki
-    simp [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne hij]
-  · by_cases hkj : k = j
-    · subst hkj
-      simp [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne hki]
-    · simp [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne hki, Pi.mulSingle_eq_of_ne hkj]
 
 instance statedSL_normal' (d : ℕ) (K : Type) [Field K] : (StatedSL d K).Normal := by
   rw [statedSL_eq_ker_det]
@@ -76,11 +61,6 @@ theorem mulSingle_injective' {r : ℕ} {D : Fin r → Type} [∀ i, Field (D i)]
   intro a b hab
   have := congrFun hab i
   simpa [MonoidHom.mulSingle_apply] using this
-
-theorem isSolvable_of_le' {G : Type} [Group G] {A B : Subgroup G} (hAB : A ≤ B)
-    [Group.IsSolvable ↥B] : Group.IsSolvable ↥A :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hAB)
-    (Subgroup.inclusion_injective hAB)
 
 theorem linear_pcomp_core {F : Type} [Field F] [Finite F] {n r : ℕ}
     {D : Fin r → Type} [∀ i, Field (D i)] [∀ i, Finite (D i)] {d : Fin r → ℕ}
@@ -214,7 +194,7 @@ theorem linear_pcomp_core {F : Type} [Field F] [Finite F] {n r : ℕ}
     · right
       have hsolvS : Group.IsSolvable ↥(StatedSL (d i) (D i)) := by
         rcases Nat.lt_or_ge (d i) 2 with hlt | hge
-        · have := hct_subsingleton_statedSL_of_le_one (K := D i) (by omega : d i ≤ 1)
+        · have := UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one (K := D i) (by omega : d i ≤ 1)
           infer_instance
         · have hd2 : d i = 2 := by
             by_contra hne
@@ -227,10 +207,10 @@ theorem linear_pcomp_core {F : Type} [Field F] [Finite F] {n r : ℕ}
           have hcs := card_statedSL_two (D i)
           rcases hcard with hc | hc
           · rw [hc] at hcs
-            exact hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 1) (b := 1)
+            exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1)
               Nat.prime_two Nat.prime_three (by norm_num) (by rw [hcs]; norm_num)
           · rw [hc] at hcs
-            exact hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 1)
+            exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 1)
               Nat.prime_two Nat.prime_three (by norm_num) (by rw [hcs]; norm_num)
       have eF : ↥(StatedSL (d i) (D i)) ≃* ↥(factorSL D d i) :=
         Subgroup.equivMapOfInjective (StatedSL (d i) (D i))
@@ -246,7 +226,7 @@ theorem linear_pcomp_core {F : Type} [Field F] [Finite F] {n r : ℕ}
         Group.isSolvable_of_isSolvable_injective
           (f := (Subgroup.equivMapOfInjective (factorSL D d i) θ hθ).symm.toMonoidHom)
           (Subgroup.equivMapOfInjective (factorSL D d i) θ hθ).symm.injective
-      exact isSolvable_of_le' hLle
+      exact uni_isSolvable_of_le hLle
   have hLX : ∀ i, L i ≤ X := by
     intro i y hy
     rw [hL i] at hy
@@ -315,3 +295,42 @@ theorem LinPCompIsComp_holds : LinPCompIsComp := by
 end CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+
+public theorem ggtorus_exists_diag_pPart
+    {d n p : ℕ} {K : Type} [Field K] [Finite K]
+    {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'}
+    (hp : p.Prime) (s0 : ↥(unitarySU 2 n K d))
+    (hs0 : ∃ v : Fin d → K, ((s0 : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v)
+    {c : L'} (hc : φ s0 = c) (hcp : ∃ k : ℕ, c ^ p ^ k = 1) :
+    ∃ s : ↥(unitarySU 2 n K d),
+      (∃ v : Fin d → K, ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) ∧
+      (∃ k : ℕ, s ^ p ^ k = 1) ∧ φ s = c := by
+  classical
+  have : Finite ↥(unitarySU 2 n K d) := by infer_instance
+  obtain ⟨m, hm⟩ := hcp
+  have hN : orderOf s0 ≠ 0 := (orderOf_pos s0).ne'
+  obtain ⟨e, n', hn'p, hN⟩ := Nat.exists_eq_pow_mul_and_not_dvd hN p hp.ne_one
+  have hcop : p.Coprime n' := (Nat.Prime.coprime_iff_not_dvd hp).mpr hn'p
+  have hc' : (p ^ m).Coprime n' := (hcop.symm.pow_right m).symm
+  obtain ⟨t, ht⟩ := Nat.chineseRemainder hc' 1 0
+  have ht1 : t ≡ 1 [MOD p ^ m] := ht.1
+  have ht0 : t ≡ 0 [MOD n'] := ht.2
+  refine ⟨s0 ^ t, ?_, ?_, ?_⟩
+  · obtain ⟨v, hv⟩ := hs0
+    exact ⟨v ^ t, by rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, hv, diagonal_pow]⟩
+  · obtain ⟨q, hq⟩ := Nat.modEq_zero_iff_dvd.mp ht0
+    refine ⟨e, ?_⟩
+    have hNpow : s0 ^ (p ^ e * n') = 1 := by rw [← hN, pow_orderOf_eq_one]
+    calc (s0 ^ t) ^ p ^ e = s0 ^ (t * p ^ e) := by rw [pow_mul]
+      _ = s0 ^ (n' * q * p ^ e) := by rw [hq]
+      _ = s0 ^ (q * (p ^ e * n')) := by congr 1; ring
+      _ = (s0 ^ (p ^ e * n')) ^ q := by rw [← pow_mul]; congr 1; ring
+      _ = 1 := by rw [hNpow, one_pow]
+  · rw [map_pow, hc, pow_eq_pow_of_modEq ht1 hm, pow_one]
+
+end CFSG.StandardType

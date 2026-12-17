@@ -21,6 +21,10 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec4.T444.Step453
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,25 +85,6 @@ section Elementary
 
 variable {X : Type*} [Group X]
 
-theorem eq_one_of_conj_eq_one (hZ : Subgroup.center X = ⊥) {u : X}
-    (h : MulAut.conj u = 1) : u = 1 := by
-  have hu : u ∈ Subgroup.center X := Subgroup.mem_center_iff.mpr fun z => by
-    have h1 := congrArg (fun σ : MulAut X => σ z) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc z * u = u * z * u⁻¹ * u := by rw [h1]
-      _ = u * z := by group
-  rw [hZ] at hu
-  exact Subgroup.mem_bot.mp hu
-
-theorem commute_of_conj_commute (hZ : Subgroup.center X = ⊥) {u w : X}
-    (h : MulAut.conj u * MulAut.conj w = MulAut.conj w * MulAut.conj u) : u * w = w * u := by
-  have h1 : MulAut.conj (u * w * u⁻¹ * w⁻¹) = 1 := by
-    simp only [map_mul, map_inv, h]
-    group
-  have h2 := eq_one_of_conj_eq_one hZ h1
-  calc u * w = u * w * u⁻¹ * w⁻¹ * (w * u) := by group
-    _ = w * u := by rw [h2, one_mul]
-
 theorem exists_pow_two_pow_ne_one {u : X} (hu : u ≠ 1) :
     ∀ m : ℕ, u ^ 2 ^ m = 1 → ∃ k : ℕ, u ^ 2 ^ k ≠ 1 ∧ (u ^ 2 ^ k) ^ 2 = 1 := by
   intro m
@@ -120,7 +105,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem aschbacherSolvableCore_eq_bot_of_isSimpleGroup {a : G} {L : Subgroup G}
     (hL : L ∈ thetaComponentsAt 3 a) (hsimp : IsSimpleGroup ↥L) :
     aschbacherSolvableCore 3 ↥L = ⊥ := by
-  have := Sec4.aschbacherSolvableCore_characteristic ↥L
+  have := Ronan148B.PS.theta_characteristic ↥L
   rcases hsimp.eq_bot_or_eq_top_of_normal (aschbacherSolvableCore 3 ↥L) with h | h
   · exact h
   · exfalso
@@ -152,7 +137,7 @@ theorem mem_centralizer_of_act_eq_one {L : Subgroup G} (hθ : aschbacherSolvable
     σ ((⟨l, hl⟩ : ↥L) : ↥L ⧸ aschbacherSolvableCore 3 ↥L)) h1
   simp only [MulAut.one_apply, thetaQuotMulAut_mk] at h2
   have h3 := congrArg Subtype.val (eq_of_mk_eq hθ h2)
-  rw [normalizerMonoidHom_apply_coe] at h3
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h3
   calc l * g = g * l * g⁻¹ * g := by rw [h3]
     _ = g * l := by group
 
@@ -163,28 +148,6 @@ theorem act_eq_conj_of_mem {L : Subgroup G} {d : G} (hdL : d ∈ L)
   ext y
   induction y using QuotientGroup.induction_on with
   | H y => rfl
-
-omit [Finite G] in
-theorem le_normalizer_centralizer {A L : Subgroup G}
-    (hAL : A ≤ Subgroup.normalizer (L : Set G)) :
-    A ≤ Subgroup.normalizer ((Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
-  intro a ha
-  have haL := hAL ha
-  have hkey : ∀ b ∈ Subgroup.normalizer (L : Set G), ∀ g ∈ Subgroup.centralizer (L : Set G),
-      b * g * b⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-    intro b hb g hg
-    rw [Subgroup.mem_centralizer_iff] at hg ⊢
-    intro l hl
-    have hl' : b⁻¹ * l * b⁻¹⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (inv_mem hb) l).mp hl
-    have h1 := hg _ hl'
-    calc l * (b * g * b⁻¹) = b * ((b⁻¹ * l * b⁻¹⁻¹) * g) * b⁻¹ := by group
-      _ = b * (g * (b⁻¹ * l * b⁻¹⁻¹)) * b⁻¹ := by rw [h1]
-      _ = b * g * b⁻¹ * l := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨hkey a haL g, fun hg => ?_⟩
-  have := hkey a⁻¹ (inv_mem haL) _ hg
-  rwa [show a⁻¹ * (a * g * a⁻¹) * a⁻¹⁻¹ = g by group] at this
 
 end Simple
 
@@ -205,9 +168,9 @@ theorem exists_type_three (h131 : Item131) {A L : Subgroup G} {c : G} (h : Ctx16
   · exfalso
     rcases hMJ with ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
     · obtain ⟨-, -, -, ⟨χ'⟩⟩ := facts_of_prod h.toSec13Data hM12p hM12z χ
-      exact KFacts.KS14.not_isoLThreePi_M12 p e (Proof169.isoLThreePi_of_mulEquiv χ' hisoL)
+      exact KFacts.KS14.not_isoLThreePi_M12 p e (Sec15.isoLThreePi_of_mulEquiv' χ' hisoL)
     · obtain ⟨-, -, -, ⟨χ'⟩⟩ := facts_of_prod h.toSec13Data hJ2p hJ2z χ
-      exact KFacts.KS14.ks17J2NotList.1 p e (Proof169.isoLThreePi_of_mulEquiv χ' hisoL)
+      exact KFacts.KS14.ks17J2NotList.1 p e (Sec15.isoLThreePi_of_mulEquiv' χ' hisoL)
   · exact ⟨x, hxA, hx⟩
   · exact (hcL hcL').elim
 
@@ -298,7 +261,7 @@ theorem commute_of_ksl3PiType1Inv {L : Subgroup G}
     rw [hσx, hdb, QuotientGroup.mk'_apply, thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe, hxd, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hxd, mul_inv_cancel_right]
   have hys : ProjGenLinGroup.mk y * ProjGenLinGroup.mk s * (ProjGenLinGroup.mk y)⁻¹ =
       ProjGenLinGroup.mk s := by
     have h1 := hact db
@@ -450,7 +413,7 @@ theorem step1616Fix_of (h1612 : Step1612) (h131 : Item131) (hFix : KS1613Fix)
     (facts_of_isZ3PGLThreePi h.toSec13Data hPGL).2.1
   have hSCL : S ⊓ Subgroup.centralizer (L : Set G) = ⊥ :=
     hCL _ ⟨inf_le_right, (isPiSubgroup_piOf_iff Nat.prime_two _).mpr (hS2.to_le inf_le_left),
-      le_normalizer_inf hAS (le_normalizer_centralizer h.le_normalizer)⟩
+      le_normalizer_inf' hAS (le_normalizer_centralizer_of_le_normalizer h.le_normalizer)⟩
   obtain ⟨d, hdAL, hd1, hALd⟩ := Sec5.exists_eq_zpowers_of_card_eq_prime Nat.prime_three
     (Proof1614Trans.card_inf_eq_three_of_pgl h.toSec13Data hPGL)
   have hdA : d ∈ A := (Subgroup.mem_inf.mp hdAL).1
@@ -469,9 +432,9 @@ theorem step1616Fix_of (h1612 : Step1612) (h131 : Item131) (hFix : KS1613Fix)
     obtain ⟨m, hm⟩ := hS2 ⟨v, hv⟩
     exact ⟨m, by simpa using congrArg Subtype.val hm⟩
   have hfix := hFix G A c L h (Or.inl hPGL) (Subgroup.zpowers d) (by rw [hALd])
-    (card_zpowers_eq_three hd3 hd1) (S ⊓ L) ⟨inf_le_right,
+    (Sec13.card_zpowers_of_pow_three hd3 hd1) (S ⊓ L) ⟨inf_le_right,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr (hS2.to_le inf_le_left),
-      le_normalizer_inf hAS h.le_normalizer⟩
+      le_normalizer_inf' hAS h.le_normalizer⟩
   rw [inSubgroup, hθL, Subgroup.map_bot] at hfix
   have hSd : ∀ s ∈ S, s * d = d * s := by
     intro s hs
@@ -559,7 +522,7 @@ theorem step1616Fix_of (h1612 : Step1612) (h131 : Item131) (hFix : KS1613Fix)
     have hvd : v * d = d * v := (hSd v hvS)
     have hud : u * ((⟨d, hdL⟩ : ↥L) : ↥L ⧸ aschbacherSolvableCore 3 ↥L) =
         ((⟨d, hdL⟩ : ↥L) : ↥L ⧸ aschbacherSolvableCore 3 ↥L) * u := by
-      refine commute_of_conj_commute hZ ?_
+      refine Sec20.mul_comm_of_conj_comm hZ ?_
       rw [hu, ← hρd, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext hvd
@@ -611,7 +574,7 @@ theorem step1616Fix_of (h1612 : Step1612) (h131 : Item131) (hFix : KS1613Fix)
         rw [thetaQuotMulAut_mk]
         congr 1
         apply Subtype.ext
-        rw [normalizerMonoidHom_apply_coe]
+        rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
         have := Subgroup.mem_centralizer_iff.mp hcC (y : G) y.2
         calc c * (y : G) * c⁻¹ = (y : G) * c * c⁻¹ := by rw [this]
           _ = y := by group
@@ -639,10 +602,6 @@ theorem step1616Fix_of (h1612 : Step1612) (h131 : Item131) (hFix : KS1613Fix)
 theorem step1616Fix_of_items (h1612 : Step1612) (h131 : Item131) (h138 : Item138N)
     : Step1616Fix :=
   step1616Fix_of h1612 h131 (ks1613Fix_of h131 h138)
-
-theorem step1616Fix_of_steps (h1612 : Step1612) (h131 : Item131) (h138 : Item138N) :
-    Step1616Fix :=
-  step1616Fix_of_items h1612 h131 h138
 
 end Item1616Fix
 

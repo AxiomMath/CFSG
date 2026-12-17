@@ -55,7 +55,7 @@ theorem alpha26 (h : Hyp26 S 𝒯 R) (hH : fusionGen (memberSet 𝒯) ≠ ⊤)
   set K := L.subgroupOf Y with hKdef
   have : K.Normal := Subgroup.Normal.subgroupOf hLn Y
   have hKB : fusionIsBenderGroup K :=
-    fusionIsBenderGroup_congr (subgroupOfEquivOfLe hLY).symm hLB
+    QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv (subgroupOfEquivOfLe hLY).symm hLB
   obtain ⟨P, hP⟩ := (h.sylow.of_le hSY le_top).exists_sylow_eq_subgroupOf
   have hKP : K ⊔ (P : Subgroup Y) = ⊤ := by
     rw [hP, ← subgroupOf_sup hLY hSY, subgroupOf_self]
@@ -138,7 +138,7 @@ theorem alpha26 (h : Hyp26 S 𝒯 R) (hH : fusionGen (memberSet 𝒯) ≠ ⊤)
   · rw [hnc, hRSL]
     exact h.sylow.inf_of_le_normalizer le_top (by rw [normalizer_eq_top_iff.mpr hLn])
   · rw [hnc]
-    have hOL : CFSG.Assembly.oddCore L = ⊥ := Lemma34.oddCore_eq_bot_of_normal' hO L
+    have hOL : CFSG.Assembly.oddCore L = ⊥ := AschbacherStrongEmbedding.oddCore_eq_bot_of_normal hO L
     exact IsSzOrU3.of_mulEquiv hSzK
       ((QuotientGroup.quotientMulEquivOfEq hOL).trans (QuotientGroup.quotientBot.trans e))
   · exact hshapeY.of_mulEquiv (subgroupOfEquivOfLe hRY)

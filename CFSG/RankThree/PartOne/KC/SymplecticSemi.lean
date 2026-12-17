@@ -68,16 +68,6 @@ theorem range_spPsi : (spPsi r K).range = spSemilinearAutGroup r K := by
     · refine ⟨⟨1, σ⟩, ?_⟩
       rw [spPsi_mk, map_one, one_mul]
 
-theorem mem_spSemilinearAutGroup_iff {α : MulAut (StatedProj (StatedSp r K))} :
-    α ∈ spSemilinearAutGroup r K ↔ ∃ (A : gsp r K) (σ : K ≃+* K),
-      α = conjAut r K A * fieldAut r K σ := by
-  rw [← range_spPsi, MonoidHom.mem_range]
-  constructor
-  · rintro ⟨⟨A, σ⟩, rfl⟩
-    exact ⟨A, σ, spPsi_mk A σ⟩
-  · rintro ⟨A, σ, rfl⟩
-    exact ⟨⟨A, σ⟩, spPsi_mk A σ⟩
-
 section Generic
 
 @[expose] noncomputable def glConjRingAut (ι : Type) [Fintype ι] [DecidableEq ι] (K : Type)
@@ -184,27 +174,11 @@ theorem scalar_eq_one_iff [Nonempty ι] (c : Kˣ) :
   · rintro rfl
     exact map_one _
 
-theorem eq_one_of_sq_eq_one_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} (hp : Odd p) {c : G}
-    (h2 : c ^ 2 = 1) (hc : c ^ p = 1) : c = 1 := by
-  obtain ⟨k, rfl⟩ := hp
-  have : c ^ (2 * k + 1) = c := by
-    rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-  rw [← this]
-  exact hc
-
 end Scalars
 
 section Kernel
 
 variable [Finite K]
-
-theorem conjAut_eq_one_iff (hr : 1 ≤ r) (A : gsp r K) :
-    conjAut r K A = 1 ↔ ∃ c : Kˣ, (A : GL (Fin r ⊕ Fin r) K) =
-      GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c := by
-  have h := conjAut_mul_fieldAut_eq_one_iff hr A 1
-  rw [map_one, mul_one] at h
-  rw [h]
-  exact ⟨fun h => h.2, fun h => ⟨rfl, h⟩⟩
 
 theorem spPsi_eq_one_iff (hr : 1 ≤ r) (g : SemiGSp r K) :
     spPsi r K g = 1 ↔ g.right = 1 ∧ ∃ c : Kˣ, (g.left : GL (Fin r ⊕ Fin r) K) =
@@ -213,11 +187,6 @@ theorem spPsi_eq_one_iff (hr : 1 ≤ r) (g : SemiGSp r K) :
   rw [spPsi_mk]
   exact (conjAut_mul_fieldAut_eq_one_iff hr A σ).trans Iff.rfl
 
-omit [Finite K] in
-theorem scalar_mem_statedSp_iff (hr : 1 ≤ r) (c : Kˣ) :
-    GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c ∈ StatedSp r K ↔ c ^ 2 = 1 :=
-  CFSG.Open.StatedAPI.scalar_mem_statedSp_iff hr c
-
 theorem sp_semilin_conj_eq_self {p : ℕ} (hr : 1 ≤ r) (hp : Odd p) {X : gsp r K}
     (hX : (X : GL (Fin r ⊕ Fin r) K) ∈ StatedSp r K) (hXp : X ^ p = 1) (g : SemiGSp r K)
     (hg : spPsi r K g * conjAut r K X * (spPsi r K g)⁻¹ = conjAut r K X) :
@@ -225,7 +194,7 @@ theorem sp_semilin_conj_eq_self {p : ℕ} (hr : 1 ≤ r) (hp : Odd p) {X : gsp r
   rw [spPsi_conj] at hg
   set b := g.left * gspAut r K g.right X * g.left⁻¹ with hb
   have h1 : conjAut r K (b * X⁻¹) = 1 := by rw [map_mul, hg, map_inv, mul_inv_cancel]
-  obtain ⟨c, hc⟩ := (conjAut_eq_one_iff hr _).mp h1
+  obtain ⟨c, hc⟩ := (ComponentClassification.Burgoyne.Sp.conjAut_eq_one_iff hr _).mp h1
   have hbX : (b : GL (Fin r ⊕ Fin r) K) =
       GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c * (X : GL (Fin r ⊕ Fin r) K) := by
     have : ((b * X⁻¹ : gsp r K) : GL (Fin r ⊕ Fin r) K) =
@@ -248,7 +217,7 @@ theorem sp_semilin_conj_eq_self {p : ℕ} (hr : 1 ≤ r) (hp : Odd p) {X : gsp r
       group
     rw [this]
     exact mul_mem hbSp (inv_mem hX)
-  have hc2 : c ^ 2 = 1 := (scalar_mem_statedSp_iff hr c).mp hcSp
+  have hc2 : c ^ 2 = 1 := (Open.StatedAPI.scalar_mem_statedSp_iff hr c).mp hcSp
   have hbp : b ^ p = 1 := by
     rw [hb, conj_pow, ← map_pow, hXp, map_one, mul_one, mul_inv_cancel]
   have hcp : c ^ p = 1 := by
@@ -260,7 +229,7 @@ theorem sp_semilin_conj_eq_self {p : ℕ} (hr : 1 ≤ r) (hp : Odd p) {X : gsp r
       at h2
     have : Nonempty (Fin r ⊕ Fin r) := ⟨Sum.inl ⟨0, hr⟩⟩
     exact (scalar_eq_one_iff (ι := Fin r ⊕ Fin r) _).mp h2
-  have hc1 : c = 1 := eq_one_of_sq_eq_one_of_pow_eq_one hp hc2 hcp
+  have hc1 : c = 1 := Coprime.eq_one_of_sq_of_pow_odd hp hc2 hcp
   apply Subtype.ext
   rw [hbX, hc1, map_one, one_mul]
 

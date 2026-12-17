@@ -28,15 +28,6 @@ private theorem one_lt_of_two_lt_two_pow_main {n : ℕ} (h : 2 < 2 ^ n) : 1 < n 
   · norm_num at h
   · omega
 
-private theorem pRank_le_eM_of_prime_main {M : Subgroup G} {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : CFSG.Open.pRank p M ≤ eM M := by
-  unfold eM
-  refine le_csSup ?_ ?_
-  · refine ⟨Nat.card M, ?_⟩
-    rintro n ⟨q, hq, hq2, rfl⟩
-    exact CFSG.RankThreeEvenClassification.Helpers.pRank_le_card q hq M
-  · exact ⟨p, hp, hp2, rfl⟩
-
 private theorem evenRank_eq_three_of_eM_eq_three {D : Data G} {p : ℕ}
     (hDE : DataExt D) (hp : p ∈ D.sig) (heM : eM D.M = 3) : evenRank G = 3 := by
   have h3le : 3 ≤ evenRank G := D.standing.rank
@@ -44,7 +35,7 @@ private theorem evenRank_eq_three_of_eM_eq_three {D : Data G} {p : ℕ}
   have h4 : 3 < evenRank G := by omega
   have hp4 : 4 ≤ CFSG.Open.pRank p D.M := hDE.four_le h4 p hp
   have hp3 : CFSG.Open.pRank p D.M ≤ eM D.M :=
-    pRank_le_eM_of_prime_main (D.sig_prime p hp).1 (D.sig_prime p hp).2
+    Inputs1719.UC410.pRank_le_eM (D.sig_prime p hp).1 (D.sig_prime p hp).2
   omega
 
 

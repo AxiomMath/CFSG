@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalIndexTwoB
 public import CFSG.LieType.AlgebraicGroups.OddG2F4E8AllInvolutionComponents
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -11,10 +12,6 @@ namespace CFSG.ComponentClassification.CatalogueBOddLie
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup (GeneralizedFitting.subgroup G)]
-
-theorem odd_card_of_card_eq_odd_prime_pow {K : Type} {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hK : Nat.card K = p ^ f) : Odd (Nat.card K) :=
-  hK ▸ (hp.eq_two_or_odd'.resolve_left hp2).pow
 
 theorem local_bad_eq_bot_of_odd_G2_F4_E8
     (hnonab : ∃ a b : GeneralizedFitting.subgroup G, a * b ≠ b * a)
@@ -49,7 +46,7 @@ theorem odd_G2_F4_E8_index_two_B_under_proper_subgroup_B
   have hbad : ∀ S : Subgroup G, S ≠ ⊥ → IsPGroup 2 S →
       TwoComponents.badSubgroup (Subgroup.normalizer (S : Set G)) = ⊥ :=
     fun S hne htwo => local_bad_eq_bot_of_odd_G2_F4_E8 hnonab hindex τ hτ K
-      (odd_card_of_card_eq_odd_prime_pow hp hp2 hK) e hproper S hne htwo
+      (odd_card hp hp2 hK) e hproper S hne htwo
   refine ⟨hbad, fun S hne htwo => ?_⟩
   rw [hbad S hne htwo, Subgroup.map_bot]
   exact bot_le

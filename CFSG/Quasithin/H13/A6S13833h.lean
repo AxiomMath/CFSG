@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13833g
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -98,7 +100,7 @@ theorem card_le_eight_of_elem {E : Subgroup (Perm (Fin 6))}
 
 theorem zpw_add {G : Type} [Group G] {w : G} (hw : w * w = 1) (a b : ZMod 2) :
     zpw (a + b) w = zpw a w * zpw b w := by
-  rcases zmod2_cases' a with rfl | rfl <;> rcases zmod2_cases' b with rfl | rfl <;>
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
     simp [zpw, hw]
 
 theorem zpw_mem {G : Type} [Group G] {A : Subgroup G} {w : G} (hw : w ∈ A) (e : ZMod 2) :
@@ -158,7 +160,7 @@ theorem exists_prod4_mem {G : Type} [Group G] [Finite G] {A V : Subgroup G}
       funext i
       have := congrFun h0 i
       simp only [Pi.add_apply, Pi.zero_apply] at this
-      rcases zmod2_cases' (ε i) with h | h <;> rcases zmod2_cases' (ε' i) with h' | h' <;>
+      rcases zmod2_cases (ε i) with h | h <;> rcases zmod2_cases (ε' i) with h' | h' <;>
         rw [h, h'] at this ⊢ <;> (exact absurd this (by decide))
     subst hεε
     have hbb : (b : ↥A) = b' := mul_left_cancel he'
@@ -176,14 +178,6 @@ theorem exists_prod4_mem {G : Type} [Group G] [Finite G] {A V : Subgroup G}
     have hb' : ((b' : ↥A) : G) ∈ V := b'.2
     show ((b' : ↥A) : G) * ((b : ↥A) : G)⁻¹ ∈ V
     exact V.mul_mem hb' (V.inv_mem hb)
-
-theorem comm_mul_of_comm {G : Type} [Group G] {q a b : G}
-    (hc : a * (q * b * q⁻¹ * b⁻¹) = (q * b * q⁻¹ * b⁻¹) * a) :
-    q * (a * b) * q⁻¹ * (a * b)⁻¹ = (q * a * q⁻¹ * a⁻¹) * (q * b * q⁻¹ * b⁻¹) := by
-  calc q * (a * b) * q⁻¹ * (a * b)⁻¹ =
-      (q * a * q⁻¹ * a⁻¹) * (a * (q * b * q⁻¹ * b⁻¹)) * a⁻¹ := by group
-    _ = (q * a * q⁻¹ * a⁻¹) * ((q * b * q⁻¹ * b⁻¹) * a) * a⁻¹ := by rw [hc]
-    _ = (q * a * q⁻¹ * a⁻¹) * (q * b * q⁻¹ * b⁻¹) := by group
 
 theorem comm_inv_of_comm {G : Type} [Group G] {q b : G}
     (hc : b * (q * b * q⁻¹ * b⁻¹) = (q * b * q⁻¹ * b⁻¹) * b) :
@@ -217,8 +211,6 @@ theorem ConI_rEps_iff (ε : Fin 4 → ZMod 2) (t : Fin 15 → ZMod 2) :
 
 theorem dPerm_swap45 : ∀ i : Fin 4, dPerm (swap 4 5) (![3, 7, 10, 12] i) = ![4, 8, 11, 13] i := by
   decide +kernel
-
-theorem act4f_swap45_e0123 : act4f (swap 4 5) e0123 = e0123 := by decide
 
 theorem comm_prod4 {G : Type} [Group G] {U : Subgroup G}
     (hUab : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) {q : G} {w : Fin 4 → G} (hw : ∀ i, w i ∈ U)
@@ -277,7 +269,7 @@ theorem relIndex_UL_inf_le_eight {a : G}
     obtain ⟨v, rfl⟩ := hτ
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (isElemAbelian_comm hUL u.2 v.2)
+    exact Subtype.ext (StandardType.a8nr_comm_of_mem hUL u.2 v.2)
   · obtain ⟨u, rfl⟩ := hσ
     rw [← map_mul]
     have hu : u * u = 1 := Subtype.ext (by
@@ -295,7 +287,7 @@ theorem relIndex_UL_centralizer_le (hF : HypF98 T V L (fsuV1 T V) S.V3 S.G1) {a 
   set P := UL ⊓ conjSub a (pCoreOf 2 S.G1) with hPdef
   have hP8 : P.relIndex UL ≤ 8 := S.relIndex_UL_inf_le_eight hker hUL hA
   have hA2 : Nat.card (conjSub a (fsuV1 T V)) = 2 := by
-    rw [CosetGeom.card_conjSub, S.card_V1]
+    rw [Loc442Q.card_conjSub_eq, S.card_V1]
   have hAP : conjSub a (fsuV1 T V) ≤ P := le_inf hA (conjSub_mono _ hF.toHypF91.V₁_le_pCoreOf)
   have hcomm : ∀ u ∈ P, x * u * x⁻¹ * u⁻¹ ∈ conjSub a (fsuV1 T V) := fun u hu =>
     S.comm_mem_A1 hF hx hu.2
@@ -304,7 +296,7 @@ theorem relIndex_UL_centralizer_le (hF : HypF98 T V L (fsuV1 T V) S.V3 S.G1) {a 
     rw [e]
     exact P.mul_mem (hAP (hcomm u hu)) hu
   have hPab : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a := fun a ha b hb =>
-    isElemAbelian_comm hUL ha.1 hb.1
+    StandardType.a8nr_comm_of_mem hUL ha.1 hb.1
   set C := P ⊓ Subgroup.centralizer ({x} : Set G) with hCdef
   have hC2 : C.relIndex P ≤ 2 := by
     by_cases hne : ∃ u₀ ∈ P, x * u₀ * x⁻¹ * u₀⁻¹ ≠ 1
@@ -356,7 +348,7 @@ theorem coordV_one : S.coordV 1 = 0 := by
 
 theorem coordV_zpw (c : G) (e : ZMod 2) : S.coordV (zpw e c) = e • S.coordV c := by
   unfold zpw
-  rcases zmod2_cases' e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · simp [S.coordV_one]
   · simp
 
@@ -397,7 +389,7 @@ theorem exists_rel (h13315 : Stmt13_3_15) (hF : HypF98 T V L (fsuV1 T V) S.V3 S.
   have hxG : (x : G) ∈ S.G1 := by
     have := S.T_le_NV1 hxT
     rwa [S.normalizer_V1] at this
-  have hULab : ∀ a ∈ UL, ∀ b ∈ UL, a * b = b * a := fun a ha b hb => isElemAbelian_comm hUL ha hb
+  have hULab : ∀ a ∈ UL, ∀ b ∈ UL, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hUL ha hb
   have hULsq : ∀ a ∈ UL, a * a = 1 := fun a ha => by
     have := hUL.2 a ha
     rwa [sq] at this

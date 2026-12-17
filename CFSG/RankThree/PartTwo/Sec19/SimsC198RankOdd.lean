@@ -40,29 +40,6 @@ private theorem false_of_pRank_three (h : RankHyp X) (h3 : ¬ 3 ∣ Nat.card (Su
   have := h.rank_three
   omega
 
-private theorem four_le_pRank_psl {G : Type} [Group G] [Finite G] {n p f : ℕ} (hp2 : p ≠ 2)
-    (hn : 4 ≤ n) (h : StatedClassicalModel G .PSL n p f) :
-    4 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) := by
-  obtain ⟨-, -, hr⟩ := CFSG.SectionRank.classical_model_rank hp2 h
-  rcases hr with ⟨-, ⟨hn2, -⟩ | ⟨hn3, -⟩ | h4⟩ | ⟨ht, -⟩ | ⟨ht, -⟩ | h4
-  · omega
-  · omega
-  · exact h4
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
-  · exact h4
-
-private theorem four_le_pRank_psu {G : Type} [Group G] [Finite G] {n p f : ℕ} (hp2 : p ≠ 2)
-    (hn : 4 ≤ n) (h : StatedClassicalModel G .PSU n p f) :
-    4 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) := by
-  obtain ⟨-, -, hr⟩ := CFSG.SectionRank.classical_model_rank hp2 h
-  rcases hr with ⟨ht, -⟩ | ⟨-, ⟨hn3, -⟩ | h4⟩ | ⟨ht, -⟩ | h4
-  · exact absurd ht (by decide)
-  · omega
-  · exact h4
-  · exact absurd ht (by decide)
-  · exact h4
-
 private theorem four_le_pRank_psl_three {G : Type} [Group G] [Finite G] {p f : ℕ} (hp2 : p ≠ 2)
     (hf : 2 ≤ f) (h : StatedClassicalModel G .PSL 3 p f) :
     4 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) := by

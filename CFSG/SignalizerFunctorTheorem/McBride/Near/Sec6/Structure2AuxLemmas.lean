@@ -1,6 +1,9 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.Structure2AuxCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,7 +24,7 @@ include h hB
 
 theorem admits_inf_kOf :
     Admits A (kOf (thetaOf θ B) ⊓ ssol p A θ) := fun _ ha =>
-  Lemma216.mem_normalizer_inf ((Sec6S31.hyp h hB).A_le_normalizer ha) (h.ssol_mem_assoc.1 ha)
+  i183_mem_normalizer_inf ((Sec6S31.hyp h hB).A_le_normalizer ha) (h.ssol_mem_assoc.1 ha)
 
 theorem fitting_mem_assoc :
     CFSG.fittingSubgroupOf (kOf (thetaOf θ B) ⊓ ssol p A θ) ∈ assoc p A θ := by
@@ -50,11 +53,11 @@ theorem sOne_eq_thetaN :
   refine le_antisymm ?_ ?_
   · have hcen : sOne p A θ ≤ Subgroup.centralizer (F : Set G) := fun x hx =>
       Subgroup.mem_centralizer_iff.mpr fun y hy =>
-        comm_of_mem_of_isMulCommutative (isMulCommutative_sOne h) (hFs hy) hx
+        szb_comm_of_isMulComm (isMulCommutative_sOne h) (hFs hy) hx
     refine le_inf (le_thetaN (sOne_mem_assoc h) fun x hx => ?_) hcen
     exact Subgroup.centralizer_le_normalizer (F : Set G) (hcen hx)
   · have hTadm : Admits A (thetaN p A θ F ⊓ Subgroup.centralizer (F : Set G)) := fun a ha =>
-      Lemma216.mem_normalizer_inf (hTA.1 ha) (Lemma216.mem_normalizer_centralizer (hFA ha))
+      i183_mem_normalizer_inf (hTA.1 ha) (Lemma216.mem_normalizer_centralizer (hFA ha))
     have hTassoc := mem_assoc_of_le h.hyp.prime hTA inf_le_left hTadm
     have hTc : thetaN p A θ F ⊓ Subgroup.centralizer (F : Set G) ≤
         Subgroup.centralizer (dOne p A θ : Set G) := fun x hx =>
@@ -73,7 +76,7 @@ theorem le_normalizer_sOne :
   have hMle : M ≤ thetaN p A θ F := le_thetaN hMassoc hMF
   intro g hg
   rw [sOne_eq_thetaN h hB]
-  exact Lemma216.mem_normalizer_inf (Subgroup.le_normalizer (hMle hg))
+  exact i183_mem_normalizer_inf (Subgroup.le_normalizer (hMle hg))
     (Lemma216.mem_normalizer_centralizer (hMF hg))
 
 theorem dTwo_le_dsub :
@@ -106,7 +109,7 @@ theorem le_inf_sTwo :
     have hsup : dTwo p A θ ⊔ F ⊔ sOne p A θ = dTwo p A θ ⊔ sOne p A θ := by
       rw [sup_assoc, sup_eq_right.mpr hFs]
     rw [← hsup]
-    exact Lemma216.mem_normalizer_sup hgN2 (le_normalizer_sOne h hB hg)
+    exact i183_mem_normalizer_sup hgN2 (le_normalizer_sOne h hB hg)
   intro g hg
   have hg' : g ∈ ssol p A θ ⊓ kOf (thetaOf θ B) := by
     rw [inf_comm]
@@ -134,7 +137,7 @@ theorem inf_sTwo_le_khat :
   obtain ⟨hxN, -, hxcomm⟩ := mem_sectionCentralizer_iff.mp hxsc
   have hxNF : x ∈ Subgroup.normalizer (F : Set G) := by
     rw [← h611]
-    exact Lemma216.mem_normalizer_inf hxN (Subgroup.le_normalizer hxH)
+    exact i183_mem_normalizer_inf hxN (Subgroup.le_normalizer hxH)
   have hcommF : ∀ y ∈ dTwo p A θ ⊔ F, ⁅x, y⁆ ∈ F := by
     intro y hy
     have hyS : y ∈ dTwo p A θ ⊔ sOne p A θ := sup_le_sup_left hFs _ hy

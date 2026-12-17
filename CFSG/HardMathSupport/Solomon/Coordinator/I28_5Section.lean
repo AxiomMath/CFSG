@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_5Linear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -58,7 +61,7 @@ theorem τ_mem_W : S.τ ∈ S.W := Subgroup.subset_closure S.τ_mem_D
 theorem conj_apply (g : 𝔾) (v : M) :
     ((g⁻¹ * S.τ * g : 𝔾) : M →ₗ[ZMod 2] M) v =
       v + S.φ ((g : M →ₗ[ZMod 2] M) v) • ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) S.a := by
-  rw [i285_mul_apply, i285_mul_apply, τ_apply, map_add, map_smul, i285_inv_apply_apply]
+  rw [i285_mul_apply, i285_mul_apply, τ_apply, map_add, map_smul, gl_inv_apply]
 
 theorem D_subset_X : S.D ⊆ S.X := by
   rintro _ ⟨g, hg, rfl⟩
@@ -123,7 +126,7 @@ theorem W_le_stab_P : S.W ≤ i285_stab S.P := S.W_le_triv_P.trans (i285_triv_le
 theorem le_ker_of_not_mem {T : Submodule (ZMod 2) M}
     (hT : ∀ v ∈ T, (S.τ : M →ₗ[ZMod 2] M) v ∈ T) (ha : S.a ∉ T) {v : M} (hv : v ∈ T) :
     S.φ v = 0 := by
-  rcases zmod2_eq_zero_or_one (S.φ v) with h | h
+  rcases zmod2_cases (S.φ v) with h | h
   · exact h
   · exfalso
     apply ha
@@ -180,7 +183,7 @@ theorem U3_conj {x : 𝔾} (hx : x ∈ S.X) {k : 𝔾} (hk : k ∈ i285_U3 S.P S
       (x : M →ₗ[ZMod 2] M) ((k : M →ₗ[ZMod 2] M) (((x⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v) -
         ((x⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v) := by
     intro v
-    rw [map_sub, i285_apply_inv_apply]
+    rw [map_sub, gl_apply_inv_apply]
     rfl
   refine ⟨fun v => ?_, fun v hv => ?_, fun v hv => ?_⟩
   · rw [e]
@@ -188,7 +191,7 @@ theorem U3_conj {x : 𝔾} (hx : x ∈ S.X) {k : 𝔾} (hk : k ∈ i285_U3 S.P S
   · rw [e]
     exact (hQ _).2 (h2 _ ((S.X_le_stab_P (S.X.inv_mem hx) _).2 hv))
   · change (x : M →ₗ[ZMod 2] M) ((k : M →ₗ[ZMod 2] M) (((x⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v)) = v
-    rw [h3 _ ((S.X_le_stab_Q (S.X.inv_mem hx) _).2 hv), i285_apply_inv_apply]
+    rw [h3 _ ((S.X_le_stab_Q (S.X.inv_mem hx) _).2 hv), gl_apply_inv_apply]
 
 theorem faithful {w : 𝔾} (hw : w ∈ S.W) (h : ∀ v ∈ S.P, (w : M →ₗ[ZMod 2] M) v - v ∈ S.Q) :
     w = 1 := by
@@ -284,7 +287,7 @@ theorem center_mem {g : 𝔾} {R : Submodule (ZMod 2) M}
     ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) S.a ∈ R := by
   obtain ⟨v, hvR, hne⟩ := hv
   have h1 : S.φ ((g : M →ₗ[ZMod 2] M) v) = 1 := by
-    rcases zmod2_eq_zero_or_one (S.φ ((g : M →ₗ[ZMod 2] M) v)) with h | h
+    rcases zmod2_cases (S.φ ((g : M →ₗ[ZMod 2] M) v)) with h | h
     · exfalso
       apply hne
       rw [S.conj_apply, h, zero_smul, add_zero]
@@ -322,14 +325,14 @@ theorem T_comm {R R' : Submodule (ZMod 2) M} (hR : S.IsMin R) (hR' : S.IsMin R')
 
 theorem H_le_centralizer {R R' : Submodule (ZMod 2) M} (hR : S.IsMin R) (hR' : S.IsMin R')
     (hne : R ≠ R') : S.H R ≤ Subgroup.centralizer (S.H R' : Set 𝔾) :=
-  i285_closure_le_centralizer fun _ hd _ he => S.T_comm hR hR' hne hd he
+  closure_le_centralizer_closure fun _ hd _ he => S.T_comm hR hR' hne hd he
 
 theorem D_mem_stab {d : 𝔾} (hd : d ∈ S.D) {T' : Submodule (ZMod 2) M}
     (h : ∀ v ∈ T', (d : M →ₗ[ZMod 2] M) v ∈ T') : d ∈ i285_stab T' := by
   intro v
   refine ⟨fun hv => ?_, h v⟩
   have := h _ hv
-  rwa [← i285_mul_apply, S.D_mul_self hd, i285_one_apply] at this
+  rwa [← i285_mul_apply, S.D_mul_self hd, gl_one_apply] at this
 
 theorem W_le_stab_of_H {R T' : Submodule (ZMod 2) M} (hT' : T' ≤ R)
     (h : ∀ g ∈ S.H R, ∀ v ∈ T', (g : M →ₗ[ZMod 2] M) v ∈ T') : S.W ≤ i285_stab T' := by
@@ -363,14 +366,14 @@ theorem exists_mem_T {R : Submodule (ZMod 2) M} (hR : S.IsMin R) {d : 𝔾} (hd 
     intro v hv
     have hv' : ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v ∈ S.P := (S.X_le_stab_P (S.X.inv_mem hg) v).2 hv
     have := i285_mem_fixSub.1 (hfix hv')
-    rw [S.conj_apply, i285_apply_inv_apply, add_eq_left] at this
-    rcases zmod2_eq_zero_or_one (S.φ v) with h | h
+    rw [S.conj_apply, gl_apply_inv_apply, add_eq_left] at this
+    rcases zmod2_cases (S.φ v) with h | h
     · exact h
     · exfalso
       rw [h, one_smul] at this
       apply S.ha
       have := congrArg (g : M →ₗ[ZMod 2] M) this
-      rwa [i285_apply_inv_apply, map_zero] at this
+      rwa [gl_apply_inv_apply, map_zero] at this
   exact S.le_Q_of_le_ker S.X_le_stab_P hker
 
 theorem T_conj {g : 𝔾} (hg : g ∈ S.X) (R : Submodule (ZMod 2) M) :
@@ -381,20 +384,20 @@ theorem T_conj {g : 𝔾} (hg : g ∈ S.X) (R : Submodule (ZMod 2) M) :
     rw [MulAut.conj_apply]
     refine ⟨by simpa using S.conj_mem_D (S.X.inv_mem hg) hd, ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v,
       ⟨v, hv, rfl⟩, ?_⟩
-    rw [inv_inv, i285_mul_apply, i285_mul_apply, i285_apply_inv_apply]
+    rw [inv_inv, i285_mul_apply, i285_mul_apply, gl_apply_inv_apply]
     intro heq
     apply hne
     have := congrArg (g : M →ₗ[ZMod 2] M) heq
-    rwa [i285_apply_inv_apply, i285_apply_inv_apply] at this
+    rwa [gl_apply_inv_apply, gl_apply_inv_apply] at this
   · rintro ⟨he, u, hu, hne⟩
     refine ⟨g * e * g⁻¹, ⟨S.conj_mem_D hg he, (g : M →ₗ[ZMod 2] M) u, ?_, ?_⟩, ?_⟩
     · rw [i285_mem_map, inv_inv] at hu
       exact hu
-    · rw [i285_mul_apply, i285_mul_apply, i285_inv_apply_apply]
+    · rw [i285_mul_apply, i285_mul_apply, gl_inv_apply]
       intro heq
       apply hne
       have := congrArg ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) heq
-      rwa [i285_inv_apply_apply, i285_inv_apply_apply] at this
+      rwa [gl_inv_apply, gl_inv_apply] at this
     · rw [MulAut.conj_apply]
       group
 
@@ -407,7 +410,7 @@ theorem conj_fix_iff {g : 𝔾} (v : M) :
   rw [S.conj_apply, add_eq_left, smul_eq_zero]
   refine ⟨fun h => h.resolve_right fun h0 => S.ha ?_, Or.inl⟩
   have := congrArg (g : M →ₗ[ZMod 2] M) h0
-  rwa [i285_apply_inv_apply, map_zero] at this
+  rwa [gl_apply_inv_apply, map_zero] at this
 
 theorem T_nonempty {R : Submodule (ZMod 2) M} (hR : S.IsMin R) : (S.T R).Nonempty := by
   by_contra hcon
@@ -473,7 +476,7 @@ theorem ρ_transvection {R : Submodule (ZMod 2) M} (hR : S.IsMin R) {d : 𝔾} (
   have hφ'a : φ' abar = 0 := by
     rw [hφ'mk]
     change S.φ ((g : M →ₗ[ZMod 2] M) (((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) S.a)) = 0
-    rw [i285_apply_inv_apply]
+    rw [gl_apply_inv_apply]
     exact S.hφa
   have hφ'ne : φ' ≠ 0 := by
     intro h0
@@ -484,7 +487,7 @@ theorem ρ_transvection {R : Submodule (ZMod 2) M} (hR : S.IsMin R) {d : 𝔾} (
     intro h0
     rw [Submodule.Quotient.mk_eq_zero] at h0
     exact S.apply_a_not_mem_Q (S.X.inv_mem hg) h0
-  refine (isF2Transvection_iff _).2 ⟨φ', abar, hφ'a, hφ'ne, hane, tv_ext fun w => ?_⟩
+  refine (isF2Transvection_iff _).2 ⟨φ', abar, hφ'a, hφ'ne, hane, i285_ext fun w => ?_⟩
   obtain ⟨⟨v, hv⟩, rfl⟩ := Submodule.Quotient.mk_surjective Z w
   rw [tv_apply, hφ'mk, ρ, i285_secHom_mk]
   rw [← Submodule.Quotient.mk_smul, ← Submodule.Quotient.mk_add]

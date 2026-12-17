@@ -194,20 +194,4 @@ theorem isStraight_of_bend {q : ℕ → Vtx X} {g : X.Universal} (hB : Bend q g)
 
 end Path
 
-theorem mem_normalizer_of_map_conj_eq {Γ : Type*} [Group Γ] {K : Subgroup Γ} {g : Γ}
-    (h : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ Subgroup.normalizer (K : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-      exact mul_left_cancel (mul_right_cancel hyx)
-    rwa [← this]
-
 end CFSG.Quasithin.MS93.S45Q4

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptReal
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -219,18 +220,6 @@ theorem perp_perp_eq (hσ : IsUnitaryInvolution σ) {P : Submodule K (Fin m → 
   exact herm_eq_zero_comm σ hσ.invol (ht w hw)
 
 omit [Finite K] in
-theorem two_ne_zero_of_char {p : ℕ} [CharP K p] (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  have hdvd := (CharP.cast_eq_zero_iff K p 2).mp h'
-  have hp : p.Prime := by
-    rcases CharP.char_is_prime_or_zero K p with h | h
-    · exact h
-    · subst h
-      simp at hdvd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hdvd)
-
-omit [Finite K] in
 theorem pow_eq_one_of_fix (T : RealStr σ m) (hσ : IsUnitaryInvolution σ)
     (hσq : ∀ c, σ c = c ^ (p ^ f)) (hp2 : p ≠ 2) (hodd : p ^ f % 2 = 1) {κ : K} (hκ0 : κ ≠ 0)
     (hκ : κ ^ ((p ^ f - 1) / 2) = -1) {a b : Fin m → K} {d : K} (hd : d ≠ 0)
@@ -239,7 +228,7 @@ theorem pow_eq_one_of_fix (T : RealStr σ m) (hσ : IsUnitaryInvolution σ)
     (hiso : ∀ u w, herm σ (y u) (y w) = herm σ u w)
     (hfix : ∀ w ∈ perp σ (Submodule.span K {a, b}), y w = w)
     (hcomm : ∀ u, y (T.τ u) = T.τ (y u)) : y ^ (p ^ f + 1) = 1 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_char hp2
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_uni hp2
   set P : Submodule K (Fin m → K) := Submodule.span K {a, b} with hP
   have hba : herm σ b a = 0 := herm_eq_zero_comm σ hσ.invol hab
   have hbd : herm σ b b ≠ 0 := by

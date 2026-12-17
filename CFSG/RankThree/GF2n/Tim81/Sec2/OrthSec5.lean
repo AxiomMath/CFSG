@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelOrder3
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelPlane
 public import CFSG.RankThree.GF2n.Tim81.Sec2.InvolutionModule
 public import CFSG.CGT.Timmesfeld75.L2Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -721,7 +722,7 @@ private theorem hermRep_invariant_top_of_diag (U : Submodule (ZMod 2) ↥(hermA 
 
 private theorem hermRep_isIrreducible : (hermRep l hF).IsIrreducible := by
   have hl : 1 ≤ l := one_le_of_card hF
-  refine (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (hermRep l hF)).mpr
+  refine (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (hermRep l hF)).mpr
     ⟨?_, ?_⟩
   · rw [← Finite.one_lt_card_iff_nontrivial]
     rw [card_hermA (s := l) hl hF]
@@ -738,7 +739,7 @@ private theorem hermRep_isIrreducible : (hermRep l hF).IsIrreducible := by
     exact hermRep_invariant_top_of_diag U hU (hermDiag_mem_of_one_mem U hU hD0)
 
 theorem IsOrthModule.isIrreducible (horth : IsOrthModule hF ρ) : ρ.IsIrreducible := by
-  refine (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mpr ⟨?_, ?_⟩
+  refine (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mpr ⟨?_, ?_⟩
   · have hl : 1 ≤ l := one_le_of_card hF
     obtain ⟨j, β, -⟩ := horth
     rw [← Finite.one_lt_card_iff_nontrivial, Nat.card_congr β.toEquiv,

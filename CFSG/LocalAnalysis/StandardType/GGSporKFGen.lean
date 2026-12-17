@@ -11,7 +11,6 @@ import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.GroupTheory.CentralSylowComplement
 import CFSG.CharacterTheory.Blocks.Defs
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der62
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.ExtraInv
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Statements
@@ -57,7 +56,7 @@ private theorem gkp_c_mem_pCore_map {X : Type*} [Group X] {p : ℕ} (_hp : p.Pri
   have hpgrp : IsPGroup p (Subgroup.zpowers cH) := by
     refine IsPGroup.of_card_dvd_pow (n := 1) ?_
     rw [Nat.card_zpowers, hord, pow_one]
-  have hle := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (G := ↥H) hnorm hpgrp
+  have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (G := ↥H) hnorm hpgrp
   exact Subgroup.mem_map.mpr ⟨cH, hle (Subgroup.mem_zpowers cH), rfl⟩
 
 private theorem gkp_pCore_map_le_sylow {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
@@ -440,7 +439,7 @@ private theorem gkp_centralizer_le_of_normal {G : Type} [Group G] [Finite G] {p 
     rw [ho'] at hnot
     exact hnot dvd_rfl
   have hOcore : O.subgroupOf H ≤ CFSG.pPrimeCore p ↥H := by
-    refine CFSG.GroupTheory.le_pPrimeCore_of_normal ?_ ?_
+    refine LocalAnalysis.ComponentInitial.le_pPrimeCore ?_ ?_
     · refine ⟨fun o ho h => ?_⟩
       rw [Subgroup.mem_subgroupOf] at ho ⊢
       exact hOnorm h h.2 o ho

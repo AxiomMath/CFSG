@@ -29,7 +29,7 @@ theorem V_le_R₁_F4
     (S : HullSetting_F4 G T L V z) : V ≤ pCoreOf 2 (L₁Of L S.V₁_F4 ⊔ T) :=
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (S.hVT_F4.trans le_sup_right)
     (sup_le (S.L₁_le_F4.trans S.hLV_F4) S.hTV_F4)
-    (B2F.isPGroup_of_isElemAbelian (isElemAbelian_of_isElementaryAbelian' V))
+    (G92.isPGroup_two_of_elem (isElemAbelian_of_isElementaryAbelian' V))
 
 theorem R₁_le_T_F4
     (S : HullSetting_F4 G T L V z) : pCoreOf 2 (L₁Of L S.V₁_F4 ⊔ T) ≤ T :=

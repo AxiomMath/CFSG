@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotF6Basic
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFusion
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteBAut
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,19 +44,6 @@ theorem centralizer_map_eq_of_map_eq {B : Subgroup M} (ι : M ≃* M)
     simp
   have hy : ι.symm x ∈ centralizer (B : Set M) := key ι.symm hι' ⟨x, hx, rfl⟩
   exact ⟨ι.symm x, hy, by simp⟩
-
-theorem inf_centralizer_subgroupOf_eq {Mz B : Subgroup M} (hB : B ≤ Mz) :
-    (Mz ⊓ centralizer (B : Set M)).subgroupOf Mz = centralizer ((B.subgroupOf Mz : Subgroup Mz) :
-      Set Mz) := by
-  ext x
-  rw [mem_subgroupOf, mem_centralizer_iff, mem_inf, mem_centralizer_iff]
-  constructor
-  · rintro ⟨-, hx⟩ h hh
-    exact Subtype.ext (hx h (mem_subgroupOf.mp hh))
-  · intro hx
-    refine ⟨x.2, fun h hh => ?_⟩
-    have := hx ⟨h, hB hh⟩ (mem_subgroupOf.mpr hh)
-    exact congrArg Subtype.val this
 
 end Centralizer
 
@@ -120,7 +108,7 @@ theorem le_centralizer_stabPairsBar_of_conj_eq_mul (hset : StandardSetting G L)
   have hJι : ∀ ι : Mz ≃* Mz, ((Mz ⊓ centralizer (B : Set _)).subgroupOf Mz).map ι.toMonoidHom =
       (Mz ⊓ centralizer (B : Set _)).subgroupOf Mz := by
     intro ι
-    rw [inf_centralizer_subgroupOf_eq hBM]
+    rw [subgroupOf_centralizer hBM]
     exact centralizer_map_eq_of_map_eq ι (map_stabPairsBar_subgroupOf_eq ha hb hd hBq hBcard ι)
   refine le_centralizer_of_coords_orth hset hOut e ht htC (rootPairElt_ne_one hQ h₁₂ h₁₃ h₂₃) hg
     hφ' hφ'r hφ'z' _ Mz hF3 (isPGroup_rootRadicalBar _ _) (rootLeviBar_le_normalizer h₁₂)
@@ -264,7 +252,7 @@ theorem orthTorusElt_spec (ha : IsHypCoord Q a a') (hb : IsHypCoord Q b b')
       congr 1
       exact Subtype.ext (by simpa using hpow)
     have h2 : 2 ∣ Fintype.card K := by
-      have := FiniteField.cast_card_eq_zero K
+      have := Nat.cast_card_eq_zero K
       exact (CharP.cast_eq_zero_iff K 2 _).mp this
     have hodd : Odd (Fintype.card K - 1) :=
       Nat.Even.sub_odd Fintype.card_pos (even_iff_two_dvd.mpr h2) odd_one

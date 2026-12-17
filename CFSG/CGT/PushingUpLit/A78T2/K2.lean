@@ -3,6 +3,11 @@ module
 public import CFSG.CGT.PushingUpLit.A78T2.K1
 public import CFSG.CGT.PushingUpLit.A78T2.Cubes
 public import CFSG.CGT.PushingUpLit.A78Sp4.F410Two
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -40,7 +45,7 @@ theorem T2Base.inv_mul_mem_T (h : T2Base G V V₂ Z J T S M M₂ e) {x y : G} (h
 theorem T2Side.mem_normalizer_J_of_comm (hs : T2Side G L V Z J T M e) {z₀ : G} (hz₀ : z₀ ∈ Z)
     (hz₀1 : z₀ ≠ 1) {m : G} (hm : m ∈ M) (hmz : m * z₀ = z₀ * m) :
     m ∈ Subgroup.normalizer (J : Set G) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have hxJ : x ∈ L ⊓ Subgroup.centralizer ({z₀} : Set G) := by rw [hs.cent_L z₀ hz₀ hz₀1]; exact hx
   rw [← hs.cent_L z₀ hz₀ hz₀1]
   have h1 : x * z₀ = z₀ * x := Subgroup.mem_centralizer_singleton_iff.1 hxJ.2
@@ -58,7 +63,7 @@ theorem exists_pow_six_ne_one {K : Type*} [Field K] [Finite K] (hK : 7 < Nat.car
     Polynomial.X_pow_sub_C_ne_zero (by norm_num) 1
   have hdeg : (Polynomial.X ^ 6 - Polynomial.C 1 : Polynomial K).natDegree = 6 :=
     Polynomial.natDegree_X_pow_sub_C (n := 6) 1
-  obtain ⟨t, ht⟩ := CFSG.CGT.PushingUpLit.A78Sp4.exists_avoid
+  obtain ⟨t, ht⟩ := exists_avoid
     (insert 0 (Polynomial.X ^ 6 - Polynomial.C 1 : Polynomial K).roots.toFinset) (by
       calc _ ≤ (Polynomial.X ^ 6 - Polynomial.C 1 : Polynomial K).roots.toFinset.card + 1 :=
             Finset.card_insert_le _ _
@@ -111,7 +116,7 @@ theorem T2Loc.J_le_O2_cent (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) {z : G} 
   have hq : Nat.card (GaloisField 2 e) = 2 ^ e :=
     GaloisField.card 2 e (by have := h.three_le; omega)
   have he3 := h.three_le
-  have h2F : (2 : GaloisField 2 e) = 0 := CFSG.CGT.PushingUpLit.A78Sp4.charTwo_two_eq_zero
+  have h2F : (2 : GaloisField 2 e) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hSC : S ≤ C := fun s hs => Subgroup.mem_centralizer_singleton_iff.2 (hcen s hs)
   have hQS : Q ≤ S := pCoreOf_le_of_isSylowOf (h.base.sylow.of_le hSC le_top)
   have hQp : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 C
@@ -230,7 +235,7 @@ theorem T2Loc.J_le_O2_cent (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) {z : G} 
       intro q hq
       have hqM : q ∈ M := by
         rw [h.side₁.M_eq]
-        refine mem_normalizer_of_conj_mem fun v hv => hWV ?_
+        refine mem_normalizer_of_forall_conj_mem fun v hv => hWV ?_
         exact ⟨Q.mul_mem (Q.mul_mem hq (hVW hv).1) (Q.inv_mem hq),
           h.base.conj_J (hQS hq) (h.base.V_le_J hv)⟩
       rw [← h.base.S_inf_M]
@@ -252,7 +257,7 @@ theorem T2Loc.J_le_O2_cent (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) {z : G} 
     have hQV : Q ≤ V := fun q hq => hWV ⟨hq, hQJ hq⟩
     have hCM : C ≤ M := fun g hg => by
       rw [h.side₁.M_eq]
-      exact mem_normalizer_of_conj_mem fun v hv => hQV (hQn g hg v (hVW hv).1)
+      exact mem_normalizer_of_forall_conj_mem fun v hv => hQV (hQn g hg v (hVW hv).1)
     have hCJ : C ≤ Subgroup.normalizer (J : Set G) := fun g hg =>
       h.side₁.mem_normalizer_J_of_comm hz hz1 (hCM hg)
         (Subgroup.mem_centralizer_singleton_iff.1 hg)
@@ -267,7 +272,7 @@ theorem T2Loc.J_le_O2_cent (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) {z : G} 
       intro q hq
       have hqM : q ∈ M₂ := by
         rw [h.side₂.M_eq]
-        refine mem_normalizer_of_conj_mem fun v hv => hWV ?_
+        refine mem_normalizer_of_forall_conj_mem fun v hv => hWV ?_
         exact ⟨Q.mul_mem (Q.mul_mem hq (hVW hv).1) (Q.inv_mem hq),
           h.base.conj_J (hQS hq) (h.base.V₂_le_J hv)⟩
       rw [← h.base.S_inf_M₂]
@@ -289,7 +294,7 @@ theorem T2Loc.J_le_O2_cent (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) {z : G} 
     have hQV : Q ≤ V₂ := fun q hq => hWV ⟨hq, hQJ hq⟩
     have hCM : C ≤ M₂ := fun g hg => by
       rw [h.side₂.M_eq]
-      exact mem_normalizer_of_conj_mem fun v hv => hQV (hQn g hg v (hVW hv).1)
+      exact mem_normalizer_of_forall_conj_mem fun v hv => hQV (hQn g hg v (hVW hv).1)
     have hCJ : C ≤ Subgroup.normalizer (J : Set G) := fun g hg =>
       h.side₂.mem_normalizer_J_of_comm hz hz1 (hCM hg)
         (Subgroup.mem_centralizer_singleton_iff.1 hg)
@@ -495,7 +500,7 @@ theorem T2Loc.J_le_O2_cent (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) {z : G} 
     by_contra hcon
     push Not at hcon
     apply hc₀N
-    exact mem_normalizer_of_conj_mem fun x hx => hcon _ (hEC c₀ hc₀C x (hZE hx))
+    exact mem_normalizer_of_forall_conj_mem fun x hx => hcon _ (hEC c₀ hc₀C x (hZE hx))
   have he₀T : e₀ ∉ T := fun hT' => he₀Z (hET e₀ he₀E hT')
   have he₀S : e₀ ∈ S := hQS (mem_qCenter.1 he₀E.1).1
   apply he₀T
@@ -548,7 +553,7 @@ theorem T2Loc.centralizer_le (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) {z : G
     refine hH.inj_c _ (hxZ z₀ hz₀).1 z hz ?_
     rw [(hxZ z₀ hz₀).2]
     field_simp [hc0 z₀ hz₀ hz₀1]
-  have hxN : x ∈ Subgroup.normalizer (J : Set G) := mem_normalizer_of_conj_mem hxJ
+  have hxN : x ∈ Subgroup.normalizer (J : Set G) := mem_normalizer_of_forall_conj_mem hxJ
   intro g hg
   have hg' : x⁻¹ * g * x ∈ Subgroup.centralizer ({z₀} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
@@ -602,7 +607,7 @@ theorem T2Loc.ti (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) (g : G) (hne : Z �
         _ = g⁻¹ * (y * x) * g := by rw [hx]
         _ = g⁻¹ * y * g * (g⁻¹ * x * g) := by group
     have hn := h.centralizer_le hyg hy'1 hx'
-    refine mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
     rw [mem_cj_iff] at hw ⊢
     have e1 : g⁻¹ * (x * w * x⁻¹) * g = (g⁻¹ * x * g) * (g⁻¹ * w * g) * (g⁻¹ * x * g)⁻¹ := by group
     rw [e1]

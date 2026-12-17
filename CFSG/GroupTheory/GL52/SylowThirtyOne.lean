@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.GL52.SylowTools
 public import CFSG.GroupTheory.GL52.Simple
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -118,7 +119,7 @@ theorem syl31_phi_mem_normalizer :
   have h := syl31_phi_pow_mul 1 (by norm_num)
   simp only [pow_one] at h
   have e : phi31 * s31 * phi31⁻¹ = s31 ^ 2 := by rw [h, mul_inv_cancel_right]
-  exact mem_normalizer_zpowers_of_conj_mem (e ▸ Subgroup.pow_mem _ (Subgroup.mem_zpowers s31) 2)
+  exact mem_normalizer_zpowers_of_mem (e ▸ Subgroup.pow_mem _ (Subgroup.mem_zpowers s31) 2)
 
 theorem syl31_cover {g : G52} (hg : g ∈ Subgroup.normalizer (Subgroup.zpowers s31 : Set G52)) :
     ∃ j < 5, (phi31 ^ j)⁻¹ * g ∈ Subgroup.zpowers s31 := by
@@ -249,10 +250,10 @@ theorem syl31_structure (P : Sylow 31 G52) :
     IsFrobeniusSubgroup (Subgroup.normalizer (P : Set G52)) := by
   have : Fact (Nat.Prime 31) := ⟨by norm_num⟩
   obtain ⟨Q, hQ⟩ := exists_sylow_eq_of_card syl31_card_zpowers syl31_card_sylow
-  obtain ⟨c, hc⟩ := exists_eq_map_conj_sylow Q P
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj Q P
   rw [hQ] at hc
   have hP : ((P : Set G52)) = ((P : Subgroup G52) : Set G52) := rfl
-  rw [hP, hc, normalizer_map_conj]
+  rw [hP, hc, AGLEmbeddingD2.normalizer_map_conj]
   obtain ⟨hKY, hRY, hinf, hsup, hfpf, hK, hR⟩ := syl31_frobenius_data
   refine ⟨?_, isFrobeniusSubgroup_map_conj c hKY hRY le_rfl hinf hsup hfpf hK hR⟩
   rw [Subgroup.card_map_of_injective (MulAut.conj c).injective, syl31_card_normalizer]

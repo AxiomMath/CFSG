@@ -1,12 +1,13 @@
 module
 
 public import CFSG.LargeExtraspecial.S8A5D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -15,30 +16,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.LargeExtraspecial.
 open CFSG.CGT.Timmesfeld75
 
 universe u
-
-theorem card_le_two_mul_of_coset {Γ : Type*} [Group Γ] [Finite Γ] {A K : Subgroup Γ}
-    (h : ∀ a₁ ∈ A, ∀ a₂ ∈ A, a₁ ∉ K → a₂ ∉ K → a₁⁻¹ * a₂ ∈ K) :
-    Nat.card A ≤ 2 * Nat.card K := by
-  by_cases hA : A ≤ K
-  · have := Subgroup.card_le_of_le hA
-    omega
-  obtain ⟨a₀, ha₀A, ha₀K⟩ := IsConcreteLE.not_le_iff_exists.mp hA
-  classical
-  let f : A → K ⊕ K := fun a =>
-    if ha : (a : Γ) ∈ K then Sum.inl ⟨a, ha⟩
-    else Sum.inr ⟨a₀⁻¹ * a, h a₀ ha₀A a a.2 ha₀K ha⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    by_cases ha : (a : Γ) ∈ K <;> by_cases hb : (b : Γ) ∈ K
-    · simp only [f, ha, hb, ↓reduceDIte, Sum.inl.injEq, Subtype.mk.injEq] at hab
-      exact Subtype.ext hab
-    · simp only [f, ha, hb, ↓reduceDIte, reduceCtorEq] at hab
-    · simp only [f, ha, hb, ↓reduceDIte, reduceCtorEq] at hab
-    · simp only [f, ha, hb, ↓reduceDIte, Sum.inr.injEq, Subtype.mk.injEq] at hab
-      exact Subtype.ext (mul_left_cancel hab)
-  have := Nat.card_le_card_of_injective f hf
-  rw [Nat.card_sum] at this
-  omega
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
 
@@ -116,7 +93,7 @@ theorem card_le_two_mul_card_centralizer_of_linCase (H : Hyp4 S g) (ht : t ∈ S
         (a : S.Qt ≃ₗ[ZMod 2] S.Qt) b = b + S.cl (g * S.z * g⁻¹) := by
     intro a ha hna
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hmove a ha.1)
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul, eq_comm, sub_eq_zero] at hc
       exact absurd (Subgroup.mem_inf.mpr ⟨ha, hfixb a ha.1 hc⟩) hna
     · rw [one_smul] at hc
@@ -149,7 +126,7 @@ theorem not_linCase_of_good (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
     rcases bad_or_good_A5 hCE hNo hΩ D hm2 hmin hyM rfl hyc hσV with h | h
     · exact absurd h hnb
     · exact h
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have hF : ∀ α ∈ S.Lbar g ⊓ Nbar S g t,
       α ∈ normalizer (conjSubgroup y (S.Lbar g ⊓ Nbar S g t) : Set S.O) →
         α * (y * t * y⁻¹) = y * t * y⁻¹ * α := fun α hα h =>

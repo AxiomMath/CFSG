@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.OddCentralizerModels
 public import CFSG.ClassicalInvolution.Q3.M11Kernel
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -24,26 +25,11 @@ theorem exists_sylow_of_omegaNbr (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : Exact
     ∃ Q : Subgroup G, Q ≤ J ∧ Nat.card Q = 8 ∧ Q ≤ Subgroup.normalizer (K : Set G) := by
   obtain ⟨hJΩ, hne, R, hR, hRJ, hRN⟩ := hJ
   have h24 : ∀ L ∈ Ω, Nat.card L = 24 := fun L hL =>
-    (natCard_memberU hΩ hex hL).trans natCard_sl2_galoisField_three
+    (natCard_memberU hΩ hex hL).trans Q3.Q3Z.card_sl2_three
   obtain ⟨J', hJ'Ω, P, rfl⟩ := hR
   refine ⟨_, hRJ, ?_, hRN⟩
   rw [Subgroup.card_map_of_injective J'.subtype_injective, Sylow.card_eq_multiplicity,
     h24 J' hJ'Ω, two_pow_factorization_24]
-
-theorem commutes_of_twins (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : ExactMembers Ω)
-    {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hne : K ≠ J) {z : G}
-    (hzK : IsUniqueInvolution K z) (hzJ : IsUniqueInvolution J z) : Commutes K J := by
-  obtain ⟨hv, -⟩ := hΩ.omega4 K hK J hJ hne
-  refine (hΩ.omega4_commutes hex hK hJ hne).2 ?_
-  have hord : orderOf (⟨z, hzK.mem, hzJ.mem⟩ : ↥(K ⊓ J)) = 2 :=
-    orderOf_eq_prime (by ext; simpa [pow_two] using hzK.sq)
-      (fun h => hzK.ne_one (by simpa using congrArg Subtype.val h))
-  have h2 : 2 ∣ Nat.card ↥(K ⊓ J) := hord ▸ orderOf_dvd_natCard _
-  have h2' : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
-    rw [Nat.padicValNat_def]
-    exact (multiplicity_dvd_iff_le (Nat.card_pos (α := ↥(K ⊓ J))).ne').mp
-      (by simpa using h2 : 2 ^ 1 ∣ Nat.card ↥(K ⊓ J))
-  omega
 
 theorem card_sup_of_sylow_normalizes {K J Q : Subgroup G} (hK24 : Nat.card K = 24)
     (hQ8 : Nat.card Q = 8) (hQJ : Q ≤ J) (hQN : Q ≤ Subgroup.normalizer (K : Set G))
@@ -70,7 +56,7 @@ theorem card_sup_of_sylow_normalizes {K J Q : Subgroup G} (hK24 : Nat.card K = 2
     · exact Or.inr (by simpa using hk')
     · exact absurd (by rw [hk']; norm_num) hnot4
     · exact absurd (by rw [hk']; norm_num) hnot4
-  have hprod := CFSG.ClassicalInvolution.Asc77.ChainFrame.card_sup_mul_card_inf' hQN
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hQN
   rw [hK24, hQ8] at hprod
   rcases hc12 with h | h
   · left
@@ -94,10 +80,10 @@ theorem compGen3_m11 : CompGen3 Q3.CompData.m11 := by
   obtain ⟨Q, hQJ, hQ8, hQN⟩ := hQ
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (Q3.center_m11_eq_bot Q3.m11Facts).le
+    exact hker.trans (Q3.center_m11_eq_bot MilestoneAssembly.m11Facts).le
   have hrange : Nat.card ψ.range = 7920 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
-    exact Q3.card_m11_kernel
+    exact CFSG.Sporadic.Mathieu.card_M11
   have hKr : R₁.map ψ ≤ ψ.range := Subgroup.map_le_range ψ R₁
   have hJr : R₂.map ψ ≤ ψ.range := Subgroup.map_le_range ψ R₂
   have hle : Q ⊔ R₁.map ψ ≤ ψ.range := sup_le (hQJ.trans hJr) hKr

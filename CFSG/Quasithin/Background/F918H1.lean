@@ -15,7 +15,7 @@ section Elementary
 
 variable {W : Type} [CommGroup W]
 
-private theorem conjAutSub_mul_d36 (a b : MulAut W) (L : Subgroup (MulAut W)) :
+public theorem conjAutSub_mul_d36 (a b : MulAut W) (L : Subgroup (MulAut W)) :
     conjAutSub (a * b) L = conjAutSub a (conjAutSub b L) := by
   ext x
   simp only [mem_conjAutSub_iff]
@@ -32,17 +32,6 @@ private def commHomD36 (g : MulAut W) : W →* W where
   map_mul' a b := by
     simp only [map_mul, mul_inv_rev]
     ac_rfl
-
-private theorem commSub_eq_commOf_d36 (X : Subgroup (MulAut W)) (U : Subgroup W) :
-    commSub U X = XMod.commOf ↥X U := by
-  unfold commSub XMod.commOf
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, hw, rfl⟩
-    exact ⟨⟨x, hx⟩, w, hw, rfl⟩
-  · rintro ⟨⟨x, hx⟩, w, hw, rfl⟩
-    exact ⟨x, hx, w, hw, rfl⟩
 
 private theorem mem_commSub_map_d36 {X : Subgroup (MulAut W)} {U : Subgroup W} {s : MulAut W}
     (hs : s ∈ Subgroup.normalizer (X : Set (MulAut W))) (hU : ∀ w ∈ U, s w ∈ U) :
@@ -65,7 +54,7 @@ section Norm
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
   {t : MulAut W}
 
-private theorem d36_clause (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
+public theorem d36_clause (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     A38Types ↥L ∧ ⁅L, conjAutSub t L⁆ = ⊥ ∧ L ⊓ conjAutSub t L = ⊥ ∧
       ∀ s ∈ T, conjAutSub s L = L ∨ conjAutSub s L = conjAutSub t L :=
   hL38 W M Mp T L V n.std t n.tT n.tn n.Mp_eq
@@ -77,15 +66,15 @@ private theorem conjAutSub_eq_of_not_mem_d36 (hL38 : D3L38) (n : D36Norm M Mp T 
   · exact absurd (mem_normalizer_of_conjAutSub_eq_d36 h) hsn
   · exact h
 
-private theorem d36_inv_V (n : D36Norm M Mp T L V t) {g : MulAut W} (hg : g ∈ Mp) {v : W}
+public theorem d36_inv_V (n : D36Norm M Mp T L V t) {g : MulAut W} (hg : g ∈ Mp) {v : W}
     (hv : v ∈ V) : g v ∈ V :=
   n.std.hyp.irr.2.1 ⟨g, hg⟩ v hv
 
-private theorem d36_L_le_Mp (n : D36Norm M Mp T L V t) : L ≤ Mp := by
+public theorem d36_L_le_Mp (n : D36Norm M Mp T L V t) : L ≤ Mp := by
   rw [n.Mp_eq]
   exact le_sup_left
 
-private theorem d36_Lt_le_Mp (n : D36Norm M Mp T L V t) : conjAutSub t L ≤ Mp := by
+public theorem d36_Lt_le_Mp (n : D36Norm M Mp T L V t) : conjAutSub t L ≤ Mp := by
   rw [n.Mp_eq]
   exact le_sup_right
 
@@ -139,7 +128,7 @@ private theorem commSub_Mp_le_d36 (n : D36Norm M Mp T L V t) : commSub V Mp ≤ 
 theorem d36_V_le_U (_hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     V ≤ commSub (orbSup T V) L := by
   have h1 : commSub V Mp = V := by
-    rw [commSub_eq_commOf_d36]
+    rw [commSub_eq_xmodCommOf]
     exact n.std.hyp.irr.2.2.1
   calc V = commSub V Mp := h1.symm
     _ ≤ commSub V L := commSub_Mp_le_d36 n

@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.A78Sp4.CL
 public import Mathlib.Algebra.Algebra.ZMod
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -23,7 +25,7 @@ theorem exists_pow_of_ringHom (σ : K →+* K) : ∃ j : ℕ, ∀ x, σ x = x ^ 
   have hcomm : ∀ x : ZMod 2, σe (algebraMap (ZMod 2) K x) = algebraMap (ZMod 2) K x := fun x =>
     DFunLike.congr_fun (RingHom.ext_zmod (σ.comp (algebraMap (ZMod 2) K))
       (algebraMap (ZMod 2) K)) x
-  let f : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv hcomm
+  let f : K ≃ₐ[ZMod 2] K := AlgEquiv.ofCommutes _ hcomm
   obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod 2) K).2 f
   refine ⟨n, fun x => ?_⟩
   have h1 : ((FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) K) ^ (n : ℕ)) x = f x :=
@@ -57,13 +59,6 @@ def torus (K : Type*) [Field K] : Subgroup (Equiv.Perm (K × K)) := (diagHom (K 
 section TorusFacts
 
 variable [Finite K] [CharP K 2]
-
-theorem odd_card_units : Odd (Nat.card Kˣ) := by
-  classical
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, Fintype.card_units, hn]
-  exact Nat.Even.sub_odd Nat.one_le_two_pow ((Nat.even_pow).2 ⟨even_two, n.ne_zero⟩) odd_one
 
 theorem odd_card_torus : Odd (Nat.card (torus K)) := by
   have h1 : Nat.card (torus K) ∣ Nat.card (Kˣ × Kˣ) :=
@@ -153,27 +148,6 @@ theorem mem_torusRho_of_form {π : Equiv.Perm (K × K)} {gb : K × K →+ K × K
     rw [e]
     exact Subgroup.mul_mem _ hρ (Subgroup.mul_mem _ (hT _ _) (hpow j))
 
-theorem exists_mul_of_mem_sup_of_le_normalizer {G : Type*} [Group G] {C T : Subgroup G}
-    (h : C ≤ Subgroup.normalizer (T : Set G)) {x : G} (hx : x ∈ C ⊔ T) :
-    ∃ c ∈ C, ∃ t ∈ T, x = c * t := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ c ∈ C, ∃ t ∈ T, x = c * t}
-      one_mem' := ⟨1, C.one_mem, 1, T.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨c₁, hc₁, t₁, ht₁, rfl⟩ ⟨c₂, hc₂, t₂, ht₂, rfl⟩
-        refine ⟨c₁ * c₂, C.mul_mem hc₁ hc₂, c₂⁻¹ * t₁ * c₂ * t₂, ?_, by group⟩
-        refine T.mul_mem ?_ ht₂
-        have := (Subgroup.mem_normalizer_iff.mp (h (C.inv_mem hc₂)) t₁).mp ht₁
-        simpa [mul_assoc] using this
-      inv_mem' := by
-        rintro _ ⟨c, hc, t, ht, rfl⟩
-        refine ⟨c⁻¹, C.inv_mem hc, c * t⁻¹ * c⁻¹, ?_, by group⟩
-        have := (Subgroup.mem_normalizer_iff.mp (h hc) t⁻¹).mp (T.inv_mem ht)
-        simpa [mul_assoc] using this }
-  have hle : C ⊔ T ≤ S := sup_le (fun c hc => ⟨c, hc, 1, T.one_mem, (mul_one c).symm⟩)
-    (fun t ht => ⟨1, C.one_mem, t, ht, (one_mul t).symm⟩)
-  exact hle hx
-
 theorem isCyclic_of_forms {G : Type*} [Group G] (hG : IsPGroup 2 G)
     (θ : G →* AddMonoid.End (K × K)) (hinj : Function.Injective θ)
     (hform : ∀ g, IsDiagForm (θ g : K × K →+ K × K) ∨ IsSwapForm (θ g : K × K →+ K × K)) :
@@ -215,8 +189,8 @@ theorem isCyclic_of_forms {G : Type*} [Group G] (hG : IsPGroup 2 G)
       ((QuotientGroup.mk' ((torus K).subgroupOf (torusRho K))).comp (Subgroup.inclusion hz)) ?_
     intro q
     obtain ⟨n, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨c, hc, t, ht, hnct⟩ := exists_mul_of_mem_sup_of_le_normalizer
-      (C := Subgroup.zpowers (rhoPerm K)) (T := torus K) (by
+    obtain ⟨c, hc, t, ht, hnct⟩ := mem_sup_of_normalizer
+      (A := Subgroup.zpowers (rhoPerm K)) (B := torus K) (by
         rw [Subgroup.zpowers_le]
         exact rho_mem_normalizer_torus) n.2
     refine ⟨⟨c, hc⟩, ?_⟩

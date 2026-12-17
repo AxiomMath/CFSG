@@ -5,6 +5,13 @@ public import CFSG.ClassicalInvolution.Q3.TL4VtxE4CheckC
 import CFSG.Certificates.Kernel.PackSetSound
 public import CFSG.Certificates.Kernel.O8QuatSound
 public import Certificates.Kernel.OmegaEight.Roots127Sound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.OmegaEight.SA3009
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.LocalAnalysis.EvenSmallLie.OmegaEight.NativeClasses
 
 public section
 
@@ -18,12 +25,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.ClassicalInvolution.Q3.TL
 
 @[expose] noncomputable def q125Q (Y R V : Nat) : List Nat :=
   [idK, Y, R, matMulK R Y, V, matMulK V Y, matMulK R V, matMulK (matMulK R V) Y]
-
-theorem q125_notb {c : Bool} (h : Bool.rec (motive := fun _ => Bool) true false c = true) :
-    c = false := by
-  cases c
-  · rfl
-  · exact absurd h (by decide)
 
 theorem q125_memK_f {x : Nat} : ∀ {L : List Nat}, memK x L = false → x ∉ L
   | [], _, hx => absurd hx List.not_mem_nil
@@ -44,10 +45,10 @@ theorem q125_witK {R V C D e a b : Nat} {Q : List Nat} (h : witK R V Q C D e a b
       ∃ X ∈ [R, V], ∃ Z ∈ [matMulK (matMulK C R) D, matMulK (matMulK C V) D],
         matMulK X Z ≠ matMulK Z X := by
   unfold witK at h
-  simp only [q125sB] at h
-  obtain ⟨h1, h2⟩ := q125bAnd.1 h
-  have m := q125_memK_f (q125_notb h1)
-  have n := Nat.ne_of_beq_eq_false (q125_notb h2)
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h2⟩ := CFSG.band_true.1 h
+  have m := q125_memK_f (MaxD2.bnot_e h1)
+  have n := Nat.ne_of_beq_eq_false (MaxD2.bnot_e h2)
   refine ⟨?_, _, ?_, _, ?_, n⟩
   · cases he : Nat.beq e 0 <;> rw [he] at m
     · exact Or.inr m
@@ -69,28 +70,28 @@ theorem q125_tagOK {SC : Nat} {Ls : List (List Nat)} {C0 D0 C1 D1 C2 D2 k Y R V 
     ∃ C D, ((k = 10 ∧ (C = C0 ∧ D = D0 ∨ C = C1 ∧ D = D1)) ∨ (k = 37 ∧ C = C2 ∧ D = D2)) ∧
       ∃ e a b, witK R V (q125Q Y R V) C D e a b = true := by
   unfold tagOK at h
-  simp only [q125sB] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   by_cases hm : Nat.mod tag 4 = 0
-  · rw [q125bIfT (q125beqT hm)] at h
-    obtain ⟨h1, h23⟩ := q125bAnd.1 h
-    obtain ⟨h2, h3⟩ := q125bAnd.1 h23
-    have := q125blt.1 h2
+  · rw [CFSG.q125bIfT (CFSG.beq_t hm)] at h
+    obtain ⟨h1, h23⟩ := CFSG.band_true.1 h
+    obtain ⟨h2, h3⟩ := CFSG.band_true.1 h23
+    have := CFSG.blt_eq_true.1 h2
     refine Or.inl ⟨Nat.eq_of_beq_eq_true h1, ?_, h3⟩
     change tag / 4 < 4
     omega
-  · rw [q125bIfF (q125beqF hm)] at h
-    obtain ⟨-, h23⟩ := q125bAnd.1 h
-    obtain ⟨h2, h3⟩ := q125bAnd.1 h23
+  · rw [CFSG.q125bIfF (CFSG.nbeqF hm)] at h
+    obtain ⟨-, h23⟩ := CFSG.band_true.1 h
+    obtain ⟨h2, h3⟩ := CFSG.band_true.1 h23
     right
     set w := Nat.land (Nat.sub tag 1) 7
     refine ⟨_, _, ?_, _, _, _, h3⟩
     cases hk : Nat.beq k 10
     · rw [hk] at h2
-      obtain ⟨a1, a2⟩ := q125bAnd.1 h2
+      obtain ⟨a1, a2⟩ := CFSG.band_true.1 h2
       rw [Nat.eq_of_beq_eq_true a2]
       exact Or.inr ⟨Nat.eq_of_beq_eq_true a1, rfl, rfl⟩
     · rw [hk] at h2
-      have hw := q125blt.1 h2
+      have hw := CFSG.blt_eq_true.1 h2
       refine Or.inl ⟨Nat.eq_of_beq_eq_true hk, ?_⟩
       rcases (by omega : w = 0 ∨ w = 1) with e | e
       · rw [e]
@@ -102,11 +103,11 @@ section Ident
 
 
 theorem q125_saAt_lt (i : Nat) : saAtK saCodes i < 2 ^ 64 := by
-  rw [q125_saAt]
+  rw [CFSG.KC.O8P.saAtK_saCodes]
   exact saMat_lt i
 
 theorem q125_acts_elt {i : Nat} (hi : i < 8192) : Acts (saElt i) (saAtK saCodes i) := by
-  rw [q125_saAt]
+  rw [CFSG.KC.O8P.saAtK_saCodes]
   exact (saElt_spec sa_facts i hi).2
 
 theorem q125_q8_acts {y ρ j : Equiv.Perm (Fin 360)} {Y R V : Nat} (aY : Acts y Y) (aR : Acts ρ R)
@@ -116,9 +117,9 @@ theorem q125_q8_acts {y ρ j : Equiv.Perm (Fin 360)} {Y R V : Nat} (aY : Acts y 
   simp only [q8Elems, List.mem_cons, List.not_mem_nil, or_false] at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · refine ⟨idK, by simp [q125Q], ?_, ?_⟩
-    · rw [CertificateChecks.KernelO8.idK_eq]
+    · rw [CFSG.KC.O8P.idK_eq]
       exact idCode_lt
-    · rw [CertificateChecks.KernelO8.idK_eq]
+    · rw [CFSG.KC.O8P.idK_eq]
       exact acts_one
   · exact ⟨Y, by simp [q125Q], bY, aY⟩
   · exact ⟨R, by simp [q125Q], bR, aR⟩
@@ -176,18 +177,18 @@ theorem q125_wit01 {w : Nat} (hw : w < 2) : ∃ c ∈ omegaT, c * repPerm 10 = r
     rw [List.getD_eq_getElem _ _ (by change w < 2; exact hw)]
     exact List.getElem_mem _
   have hW := kWit125
-  simp only [q125bAnd] at hW
+  simp only [CFSG.band_true] at hW
   have hwit := List.all_eq_true.1 hW.1 _ hp
   beta_reduce at hwit
-  obtain ⟨hlet, hwit⟩ := q125bAnd.1 hwit
-  rw [q125sB] at hwit
-  rw [q125sB] at hwit
-  obtain ⟨hcn, hwit⟩ := q125bAnd.1 hwit
-  obtain ⟨hpm, hwit⟩ := q125bAnd.1 hwit
-  obtain ⟨hcni, hwit⟩ := q125bAnd.1 hwit
-  obtain ⟨hcomm, hwit⟩ := q125bAnd.1 hwit
-  obtain ⟨hac, hwit⟩ := q125bAnd.1 hwit
-  obtain ⟨haci, -⟩ := q125bAnd.1 hwit
+  obtain ⟨hlet, hwit⟩ := CFSG.band_true.1 hwit
+  rw [CFSG.KS.PF.strictB_eqP] at hwit
+  rw [CFSG.KS.PF.strictB_eqP] at hwit
+  obtain ⟨hcn, hwit⟩ := CFSG.band_true.1 hwit
+  obtain ⟨hpm, hwit⟩ := CFSG.band_true.1 hwit
+  obtain ⟨hcni, hwit⟩ := CFSG.band_true.1 hwit
+  obtain ⟨hcomm, hwit⟩ := CFSG.band_true.1 hwit
+  obtain ⟨hac, hwit⟩ := CFSG.band_true.1 hwit
+  obtain ⟨haci, -⟩ := CFSG.band_true.1 hwit
   have hlo : lettersOK 17 (q125WW.getD w []) = true := by
     rcases (by omega : w = 0 ∨ w = 1) with rfl | rfl <;> decide +kernel
   obtain ⟨hcr, hcm⟩ := omegaW_spec hlo
@@ -199,24 +200,24 @@ theorem q125_wit01 {w : Nat} (hw : w < 2) : ∃ c ∈ omegaT, c * repPerm 10 = r
     exact rep_inv_of_isInvA hcr (isInvA_of hpm)
   have hm := (main_ok (i := 0) (by norm_num)).2.1
   refine ⟨c, hcm, ?_, acts_of_rep hcr (acts_of hac), acts_of_rep hci (acts_of haci)⟩
-  rw [← q125_main0]
-  have r1 := q125_rep_pc hcn hm hcr (q125_rep_main (t := 0) (by norm_num))
+  rw [← main0_eq]
+  have r1 := rep_pc hcn hm hcr (rep_main (t := 0) (by norm_num))
   rw [Nat.eq_of_beq_eq_true hcomm] at r1
-  exact r1.unique (q125_rep_pc hm hcn (q125_rep_main (t := 0) (by norm_num)) hcr)
+  exact r1.unique (rep_pc hm hcn (rep_main (t := 0) (by norm_num)) hcr)
 
 theorem q125_wit37 : ∃ c ∈ omegaT, c * repPerm 37 = repPerm 37 * c ∧
     Acts c (saAtK saCodes wit37) ∧ Acts c⁻¹ (saAtK saCodes wit37i) := by
   have h := kWit125
-  simp only [q125bAnd] at h
+  simp only [CFSG.band_true] at h
   obtain ⟨-, h1, h2, h3, h4, h5⟩ := h
-  rw [q125sB] at h5
-  have hw := q125blt.1 h1
-  have hwi := q125blt.1 h2
+  rw [CFSG.KS.PF.strictB_eqP] at h5
+  have hw := CFSG.blt_eq_true.1 h1
+  have hwi := CFSG.blt_eq_true.1 h2
   have aY : Acts (repPerm 37) (saAtK saCodes (ix13 yIdxT 37)) := by
     have hY := kY127
-    rw [q125sB] at hY
+    rw [CFSG.KS.PF.strictB_eqP] at hY
     rw [← Nat.eq_of_beq_eq_true (CFSG.KC.Pack.allN_spec hY 37 (by norm_num))]
-    exact q125_acts_rep (by norm_num)
+    exact acts_rep (by norm_num)
   have aC := q125_acts_elt hw
   have aCi := q125_acts_elt hwi
   have hS := (saElt_spec sa_facts _ hw).1
@@ -224,7 +225,7 @@ theorem q125_wit37 : ∃ c ∈ omegaT, c * repPerm 37 = repPerm 37 * c ∧
   have hYS := (repPerm_spec (j := 37) (by norm_num)).2
   have hone : saElt wit37 * saElt wit37i = 1 := by
     have a := q125_acts_mul aC aCi
-    rw [Nat.eq_of_beq_eq_true h4, CertificateChecks.KernelO8.idK_eq] at a
+    rw [Nat.eq_of_beq_eq_true h4, CFSG.KC.O8P.idK_eq] at a
     exact eq_of_acts sa_facts (sylowT.mul_mem hS hSi) sylowT.one_mem idCode_lt a acts_one
   have hinv : saElt wit37i = (saElt wit37)⁻¹ := eq_inv_of_mul_eq_one_right hone
   refine ⟨saElt wit37, (parK_spec _ hw).2 (Nat.eq_of_beq_eq_true h3), ?_, aC, hinv ▸ aCi⟩
@@ -236,17 +237,17 @@ theorem q125_wit37 : ∃ c ∈ omegaT, c * repPerm 37 = repPerm 37 * c ∧
 theorem q125_lists {j : Nat} (hj : j < 4) : (lists.getD j []).length = 8 ∧
     ∀ a ∈ lists.getD j [], a < 8192 := by
   have h := kLists125
-  simp only [q125bAnd] at h
+  simp only [CFSG.band_true] at h
   have h' := CFSG.KC.Pack.allN_spec h.2.2.1 j hj
-  obtain ⟨hl, ha⟩ := q125bAnd.1 h'
+  obtain ⟨hl, ha⟩ := CFSG.band_true.1 h'
   have hl' : (lists.getD j []).length = 8 := Nat.eq_of_beq_eq_true hl
   refine ⟨hl', fun a hmem => ?_⟩
   obtain ⟨n, hn, rfl⟩ := List.getElem_of_mem hmem
   have hb := CFSG.KC.Pack.allN_spec ha n (by rw [← hl']; exact hn)
-  rw [q125sB] at hb
+  rw [CFSG.KS.PF.strictB_eqP] at hb
   change bAnd(Nat.blt ((lists.getD j []).getD n 0) 8192, _) = true at hb
   rw [List.getD_eq_getElem _ _ hn] at hb
-  exact q125blt.1 (q125bAnd.1 hb).1
+  exact CFSG.blt_eq_true.1 (CFSG.band_true.1 hb).1
 
 theorem q125_classify {k : Nat} (hk : k < 38) (ht : q125Ty k = 1)
     {K : Subgroup (Equiv.Perm (Fin 360))} (hd : Vtx.AmbientQuatDatum omegaT K (repPerm k))
@@ -254,7 +255,7 @@ theorem q125_classify {k : Nat} (hk : k < 38) (ht : q125Ty k = 1)
     k = 10 ∧ ∃ γ ∈ omegaT, ∃ j < 4, ∀ x, x ∈ conjSub γ K ↔ x ∈ (lists.getD j []).map saElt := by
   classical
   set y := repPerm k with hy
-  have aY : Acts y (saAtK (ycK saCodes yIdxT) k) := q125_acts_rep hk
+  have aY : Acts y (saAtK (ycK saCodes yIdxT) k) := acts_rep hk
   have bY : saAtK (ycK saCodes yIdxT) k < 2 ^ 64 := q125_YP_lt k
   have hyS : y ∈ sylowT := (repPerm_spec hk).2
   have hy2 : y * y = 1 := by rw [← pow_two, ← orderOf_repPerm hk, pow_orderOf_eq_one]
@@ -354,7 +355,7 @@ theorem q125_classify {k : Nat} (hk : k < 38) (ht : q125Ty k = 1)
     have a1 := q125_acts_mul aj aρ'
     have a2 := q125_acts_mul (q125_acts_mul aρ' aY) aj
     rw [e1] at a1
-    exact q125beqT (acts_unique sa_facts (q125_mm_lt _ _) (q125_mm_lt _ _) a1 a2)
+    exact CFSG.beq_t (acts_unique sa_facts (q125_mm_lt _ _) (q125_mm_lt _ _) a1 a2)
   have hrk : e'.2.1 = k := by
     have h1 := (q125_entry he').2.2
     have h2 := q125_look hk ht
@@ -381,7 +382,7 @@ theorem q125_classify {k : Nat} (hk : k < 38) (ht : q125Ty k = 1)
         (q125_acts_elt ha8)
       exact List.mem_map.2 ⟨a, ha, hxa.symm⟩
     have hcard : Nat.card (conjSub γ K) = 8 := by
-      rw [Vtx.natCard_conjSub, Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card,
+      rw [CFSG.ClassicalInvolution.NDB.NDBG.card_conjSub, Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card,
         QuaternionGroup.card]
     set F := L.toFinset.filter (· ∈ conjSub γ K)
     have hF : ∀ x, x ∈ F ↔ x ∈ conjSub γ K := fun x => by
@@ -440,7 +441,7 @@ theorem q125_ident0 {K : Subgroup (Equiv.Perm (Fin 360))}
       calc Nat.card Q = Nat.card (Q.map (MulAut.conj a).toMonoidHom) :=
             (Subgroup.card_map_of_injective (MulAut.conj a).injective).symm
         _ ≤ _ := Subgroup.card_le_of_le hmap
-  rw [q125_main0] at hd
+  rw [main0_eq] at hd
   exact (q125_classify (by norm_num) rfl hd hKS).2
 
 theorem q125_ident12 {i : Nat} (hi : i = 1 ∨ i = 2) {K : Subgroup (Equiv.Perm (Fin 360))}
@@ -476,7 +477,7 @@ theorem q125_ident12 {i : Nat} (hi : i = 1 ∨ i = 2) {K : Subgroup (Equiv.Perm 
       _ = mainPerm (repTypes.getD k 0) := by rw [← e]; group
   have ht : q125Ty k = 1 := by
     unfold q125Ty
-    rw [q125sN]
+    rw [CFSG.KS.PF.strictN_eqP]
     change nIf(Nat.beq k 10, 1, nIf(Nat.beq (repTypes.getD k 0) 1, 1,
       nIf(Nat.beq (repTypes.getD k 0) 2, 1, 0))) = 1
     rw [hty]

@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS28Trans
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneDegreeEightPerm
 public import CFSG.CharacterTheory.Wreathed.NonabelianCentralizer
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.StatementsH
@@ -29,16 +28,11 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Schreier.J4SSylow
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate110
@@ -54,10 +48,10 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -118,7 +112,7 @@ theorem card_inf_conj_eq_one_of_card_eq_two [Finite D] {R : Subgroup D} (hR : Na
     have hR2 : R ⊓ Rg = Rg := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h2, hRgcard])
     have hRR : Rg = R := hR2.symm.trans hR1
     have hgi : g⁻¹ ∈ normalizer (R : Set D) := by
-      rw [← map_conj_eq_self_iff]
+      rw [← ClassicalInvolution.map_conj_eq_iff_mem_normalizer]
       exact hRR
     simpa using inv_mem hgi
 
@@ -138,13 +132,6 @@ theorem gmsNormalRootData_self_of_card_eq_two [Finite D] {J R X U P : Subgroup D
     rw [IsPGroup.toSylow_coe, Subgroup.subgroupOf_self]
 
 end Tight
-
-theorem eq_one_of_odd_orderOf_of_sq_eq_one {G : Type*} [Monoid G] {x : G}
-    (hx : Odd (orderOf x)) (h2 : x ^ 2 = 1) : x = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h2) with h1 | h1
-  · exact orderOf_eq_one_iff.mp h1
-  · rw [h1] at hx
-    exact absurd (Nat.odd_iff.mp hx) (by norm_num)
 
 namespace SmallRootStage
 
@@ -180,7 +167,7 @@ theorem X_centralizer_U [Finite D] (h : SmallRootStage R X U P n) :
   have hXV := h.inf_X_V
   obtain ⟨-, -, -, ⟨hXN, -, -⟩, ⟨-, hUX, -, -⟩, -⟩ := h.1
   refine le_antisymm (fun x hx => ?_) (le_inf hUX fun u hu => mem_centralizer_iff.mpr
-    fun v hv => gms_comm_V h.1 v (mem_sup_left hv) u (mem_sup_left hu))
+    fun v hv => gms_comm_V h.1 v (Subgroup.mem_sup_left hv) u (Subgroup.mem_sup_left hu))
   have hxV : x ∈ U ⊔ R := by
     rw [← h.normalizer_inf_centralizer]
     exact mem_inf.mpr ⟨hXN (mem_inf.mp hx).1, (mem_inf.mp hx).2⟩
@@ -195,9 +182,9 @@ theorem exists_singer [Finite D] (h : SmallRootStage R X U P n) :
   classical
   have hCXU := h.X_centralizer_U
   obtain ⟨hn3, -, -, -, ⟨-, hUX, -, hUcard⟩, ⟨hcyc, hcard, hregU⟩, -⟩ := h.1
-  have hsqU : ∀ u ∈ U, u ^ 2 = 1 := fun u hu => gms_sq_V h.1 u (mem_sup_left hu)
+  have hsqU : ∀ u ∈ U, u ^ 2 = 1 := fun u hu => gms_sq_V h.1 u (Subgroup.mem_sup_left hu)
   have hUcomm : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
-    gms_comm_V h.1 a (mem_sup_left ha) b (mem_sup_left hb)
+    gms_comm_V h.1 a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_left hb)
   have h8 : 8 ≤ 2 ^ n :=
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn3
@@ -255,7 +242,7 @@ theorem exists_singer [Finite D] (h : SmallRootStage R X U P n) :
       rw [← hmk1, QuotientGroup.mk_pow]
       exact hj
     rw [coe_pow] at h1
-    exact eq_one_of_odd_orderOf_of_sq_eq_one (hdodd.of_dvd_nat (orderOf_pow_dvd j)) (hsqU _ h1)
+    exact eq_one_of_odd_of_sq_eq_one (hdodd.of_dvd_nat (orderOf_pow_dvd j)) (hsqU _ h1)
   have hdord : orderOf d = 2 ^ n - 1 := by
     refine Nat.dvd_antisymm (orderOf_dvd_of_pow_eq_one (hdpowU _ ?_)) ?_
     · rw [← hordQ]
@@ -281,7 +268,7 @@ theorem exists_singer [Finite D] (h : SmallRootStage R X U P n) :
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_pow] at h1
     have e : g = d ^ j * ((d ^ j)⁻¹ * g) := by group
     rw [e]
-    exact mul_mem (mem_sup_right (pow_mem (mem_zpowers d) j)) (mem_sup_left h1)
+    exact mul_mem (Subgroup.mem_sup_right (pow_mem (mem_zpowers d) j)) (Subgroup.mem_sup_left h1)
   · obtain ⟨c, hc, -⟩ := hregU ⟨a, ha⟩ ⟨b, hb⟩ (fun h1 => ha1 (congrArg Subtype.val h1))
       (fun h1 => hb1 (congrArg Subtype.val h1))
     obtain ⟨j, rfl⟩ := hpow c

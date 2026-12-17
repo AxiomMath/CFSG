@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.AutOnBasics
 public import CFSG.Quasithin.Vol2.Ch3Sec2Conj
 public import CFSG.Quasithin.Background.A4Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,14 +26,6 @@ theorem exists_mem_autOn_of_mem (hL : L ≤ Subgroup.normalizer (V : Set G)) {l 
     fun v => A4.actionOn_apply_coe hL ⟨l, hl⟩ v⟩
 
 variable [IsMulCommutative ↥V]
-
-theorem fixV_autOn (hL : L ≤ Subgroup.normalizer (V : Set G)) :
-    fixV (autOn L V) = (Subgroup.centralizer (L : Set G)).subgroupOf V :=
-  CFSG.Quasithin.AutOn.fixV_autOn_eq hL
-
-theorem map_commV_autOn (hL : L ≤ Subgroup.normalizer (V : Set G)) :
-    (commV (autOn L V)).map V.subtype = ⁅V, L⁆ :=
-  CFSG.Quasithin.AutOn.map_commV_autOn_eq hL
 
 theorem isModInv_autOn_iff (hL : L ≤ Subgroup.normalizer (V : Set G)) (W : Subgroup ↥V) :
     XMod.IsInv ↥(autOn L V) W ↔
@@ -69,9 +62,9 @@ theorem top_mem_irrPlus_autOn (hL : L ≤ Subgroup.normalizer (V : Set G))
     (h : IsIrrPlusBase L V V) :
     commV (autOn L V) = ⊤ ∧ (⊤ : Subgroup ↥V) ∈ IrrPlus (autOn L V) ⊤ := by
   obtain ⟨-, -, -, hcomm, hlt, hirr⟩ := h
-  have hfix := fixV_autOn hL
+  have hfix := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hL
   have hcomm' : commV (autOn L V) = ⊤ := by
-    rw [← Subgroup.map_subtype_inj, map_commV_autOn hL, map_subtype_top]
+    rw [← Subgroup.map_subtype_inj, NQRigid.commV_autOn_map hL, CFSG.map_top_subtype]
     exact hcomm
   have hcommOf : XMod.commOf ↥(autOn L V) (⊤ : Subgroup ↥V) = commV (autOn L V) := by
     unfold XMod.commOf commV
@@ -102,6 +95,6 @@ theorem top_mem_irrPlus_autOn (hL : L ≤ Subgroup.normalizer (V : Set G))
     · left
       rw [← Subgroup.map_subtype_inj, h1, Subgroup.subgroupOf_map_subtype, inf_comm]
     · right
-      rw [← Subgroup.map_subtype_inj, h1, map_subtype_top]
+      rw [← Subgroup.map_subtype_inj, h1, CFSG.map_top_subtype]
 
 end CFSG.Quasithin.H13

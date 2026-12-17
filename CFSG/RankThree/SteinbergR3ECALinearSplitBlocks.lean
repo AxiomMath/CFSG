@@ -621,3 +621,72 @@ theorem linear_split_inner_plane_centralizer_cores_centralize_blocks {p ℓ f : 
     rw [← map_mul, ← map_mul, hyv]
 
 end CFSG.RankThree.CALinearPlane
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.SqL4
+open Matrix
+open CFSG.RankThree.CALinearPlane
+open scoped MatrixGroups commutatorElement
+variable {F : Type} [Field F]
+
+public theorem transvection_mem_blk {J : Finset (Fin 4)} {a b : Fin 4} (hab : a ≠ b) (ha : a ∈ J)
+    (hb : b ∈ J) (c : F) :
+    Matrix.SpecialLinearGroup.transvection hab c ∈ coordBlockSL F J := by
+  rw [mem_coordBlockSL_iff]
+  intro i k hik
+  rw [Matrix.SpecialLinearGroup.transvection_coe]
+  have hne : ¬ (a = i ∧ b = k) := by
+    rintro ⟨rfl, rfl⟩
+    rcases hik with h | h
+    · exact h ha
+    · exact h hb
+  simp only [Matrix.add_apply, Matrix.single_apply, hne, ite_false, add_zero, Matrix.one_apply]
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.SqL4
+
+namespace CFSG.StandardType.TypeA
+open Matrix
+open CFSG.RankThree.CALinearPlane
+open scoped commutatorElement
+variable {d : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem diag2n_mem_coordBlockSL {J : Finset (Fin d)} {i j : Fin d} (hij : i ≠ j)
+    (hi : i ∈ J) (hj : j ∈ J) {a : K} (ha : a ≠ 0) :
+    Matrix.SpecialLinearGroup.diag2n hij a ha ∈ coordBlockSL K J := by
+  rw [mem_coordBlockSL_iff]
+  intro r s hrs
+  rw [Matrix.SpecialLinearGroup.diag2n_coe, Matrix.diagonal_apply]
+  by_cases h : r = s
+  · have hrJ : r ∉ J := by
+      rcases hrs with h1 | h1
+      · exact h1
+      · rwa [← h] at h1
+    have hri : r ≠ i := fun hri => hrJ (by rw [hri]; exact hi)
+    have hrj : r ≠ j := fun hrj => hrJ (by rw [hrj]; exact hj)
+    rw [ite_eq_left h, ite_eq_left h]
+    simp [hri, hrj]
+  · rw [ite_eq_right h, ite_eq_right h]
+
+end CFSG.StandardType.TypeA
+
+namespace CFSG.StandardType.TypeA
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.RankThree.CALinearPlane
+open scoped commutatorElement
+variable {d : ℕ} {K : Type} [Field K]
+
+public theorem coordBlockSL_inf_scalars_of_not_mem {S : Finset (Fin d)} {k₀ : Fin d} (hk₀ : k₀ ∉ S)
+    {s : SpecialLinearGroup (Fin d) K} (hs : s ∈ coordBlockSL K S) (hz : s ∈ scalars d K) :
+    s = 1 := by
+  obtain ⟨c, -, hc⟩ := mem_scalars.mp hz
+  have h1 := mem_coordBlockSL_iff.mp hs k₀ k₀ (Or.inl hk₀)
+  rw [ite_eq_left rfl, hc, scalar_apply, diagonal_apply_eq] at h1
+  ext i j
+  rw [hc, h1, map_one]
+  rfl
+
+end CFSG.StandardType.TypeA

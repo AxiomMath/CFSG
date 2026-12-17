@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLangDictTransport
 public import CFSG.LocalAnalysis.StandardType.GGLangExhaust
 public import CFSG.LocalAnalysis.StandardType.GGLangDetects
 public import CFSG.LocalAnalysis.StandardType.GGLangReidx
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,23 +18,11 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universal CFSG.LieType
 open CFSG.Open CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem dictCen_conj_psiBar {K : Type*} [Group K] (u : MulAut K) (k : K) :
-    u * MulAut.conj k * u⁻¹ = MulAut.conj (u k) := by
-  have hux : ∀ y : K, u ((u⁻¹) y) = y := fun y => MulEquiv.apply_symm_apply u y
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-  rw [hux]
-
 private theorem dictCen_exists_preimage {M N : Type*} [Group M] [Group N] {ι : M →* N}
     {Γ R : Subgroup N} (hR : R ≤ Γ) (hrange : ι.range = Γ) {r : N} (hr : r ∈ R) :
     ∃ k, ι k = r := by
   have hr' : r ∈ ι.range := by rw [hrange]; exact hR hr
   exact MonoidHom.mem_range.1 hr'
-
-private theorem dictCen_ggLangReidx_right_inv {R N : ℕ} (h : R = N) (v : Fin N → ℤ) :
-    ggLangReidx h (ggLangReidx h.symm v) = v := by
-  subst h
-  rfl
 
 theorem ggPsi_mem_centralizer_iff
     {L : Type} [Field L] [IsAlgClosed L] {t : StatedLieTag} {n f p : ℕ}
@@ -56,7 +45,7 @@ theorem ggPsi_mem_centralizer_iff
     have hfix : (b' : GGAutU t n f) k = k := by
       apply ggPsiBar_injective t n f B.center_bot
       show MulAut.conj ((b' : GGAutU t n f) k) = MulAut.conj k
-      rw [← dictCen_conj_psiBar (b' : GGAutU t n f) k, ← hc]
+      rw [← Fischer.mul_conj_mul_inv (b' : GGAutU t n f) k, ← hc]
       group
     have hact := B.a_act b' k
     rw [hfix] at hact
@@ -74,7 +63,7 @@ theorem ggPsi_mem_centralizer_iff
       group
     show MulAut.conj k * (b' : GGAutU t n f) = (b' : GGAutU t n f) * MulAut.conj k
     have hconj : (b' : GGAutU t n f) * MulAut.conj k * (b' : GGAutU t n f)⁻¹ = MulAut.conj k := by
-      rw [dictCen_conj_psiBar (b' : GGAutU t n f) k, hfix]
+      rw [Fischer.mul_conj_mul_inv (b' : GGAutU t n f) k, hfix]
     calc MulAut.conj k * (b' : GGAutU t n f)
         = ((b' : GGAutU t n f) * MulAut.conj k * (b' : GGAutU t n f)⁻¹) *
             (b' : GGAutU t n f) := by rw [hconj]
@@ -236,7 +225,7 @@ theorem ggLang_isComponentOf_rationalComponent
         (ggPsiBar t n f))
       ((ggPsiU t n f).range ⊓ Subgroup.centralizer {(b : GGAutU t n f)}) := by
   refine (isComponentOf_psi_range_centralizer_iff B b _).2 ⟨_, ?_, rfl⟩
-  exact CFSG.HardMathSupport.Dickson.Sec6.isComponentOf_rationalComponent B.setup
+  exact HardMathSupport.Dickson.Sec6.Up34Exc.isComponentOf_rationalComponent B.setup
     (B.a_torus b) i hq
 
 theorem ggLang_mem_centralizer_rationalComponent_iff
@@ -284,11 +273,11 @@ theorem ggLang_mem_centralizer_rationalComponent_iff
       refine ⟨CFSG.StandardType.LangRat.isRoot_of_mem_rationalRoots B.setup i hγ, ?_⟩
       have hmem : ggLangReidx B.rank_eq (ggLangReidx B.rank_eq.symm γ) ∈
           rationalRoots B.setup.ρ (rootCharHom (B.a b)) i := by
-        rwa [dictCen_ggLangReidx_right_inv B.rank_eq γ]
+        rwa [dictOrb_reidx_symm B.rank_eq γ]
       have hk := hkill _ hmem
       have hrc := (latChar_eq_zero_iff_rootChar_eq_one B hp b'
         (ggLangReidx B.rank_eq.symm γ)).1 hk
-      rwa [dictCen_ggLangReidx_right_inv B.rank_eq γ] at hrc
+      rwa [dictOrb_reidx_symm B.rank_eq γ] at hrc
     have hle : rootSpan B.τ L (rationalRoots B.setup.ρ (rootCharHom (B.a b)) i) ≤
         Subgroup.centralizer {rootDiagUnit B.τ (B.a b')} :=
       CFSG.LieType.Chevalley.rootSpan_le_centralizer (B.a b') hsub

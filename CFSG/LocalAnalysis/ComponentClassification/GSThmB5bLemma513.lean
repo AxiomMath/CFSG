@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5Elim
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bInputsLit
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bSection
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceAssemblyCentralizers
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,7 +92,7 @@ theorem genFitting_A9_or_He (hB5 : GenFittingSimpleStatement) (hB6 : SylowKernel
   have hWC : normalizer (h.B : Set H) = centralizer ({b} : Set H) := by
     ext y
     rw [hBb, mem_centralizer_singleton_iff]
-    exact ⟨comm_of_mem_normalizer_zpowers hb, mem_normalizer_zpowers_of_comm⟩
+    exact ⟨comm_of_mem_normalizer_zpowers hb, Quasithin.F6.mem_normalizer_zpowers_of_commute⟩
   obtain ⟨hKW, hKpc⟩ := h.isPComponent_K
   rw [hWC] at hKW hKpc
   have hcyc : ∀ R : Sylow 2 ↥(coreActionKernel h.K),
@@ -130,11 +132,11 @@ theorem elim513 [IsSimpleGroup X] (hnonab : ∃ u v : X, u * v ≠ v * u)
     obtain ⟨H', _, _, h', ⟨eT⟩, -, -, hK', hJ', hKa', -, hlink, hKP'⟩ := hsec
     have hT' := Nat.card_congr eT.toEquiv
     have hZK : center (OddBar h.K) = ⊥ :=
-      center_eq_bot_of_mulEquiv e7.symm (alternatingGroup.center_eq_bot (by simp))
+      center_eq_bot_congr e7.symm (alternatingGroup.center_eq_bot (by simp))
     obtain ⟨eK⟩ := hK' hZK
     obtain ⟨e5⟩ := hJ5
     have hZJ : center (OddBar h.J) = ⊥ :=
-      center_eq_bot_of_mulEquiv e5.symm (alternatingGroup.center_eq_bot (by simp))
+      center_eq_bot_congr e5.symm (alternatingGroup.center_eq_bot (by simp))
     obtain ⟨eJ⟩ := hJ' hZJ
     rcases h'.genFitting_A9_or_He hB5 hB6 hB7 hHS (hKP' hKP) (hT'.trans hT) (hKa'.mpr hKa)
         ⟨eK.trans e7⟩ with hA9 | hHe'
@@ -144,7 +146,7 @@ theorem elim513 [IsSimpleGroup X] (hnonab : ∃ u v : X, u * v ≠ v * u)
   ·
     obtain ⟨e9⟩ := hK9
     have hZK : center (OddBar h.K) = ⊥ :=
-      center_eq_bot_of_mulEquiv e9.symm (alternatingGroup.center_eq_bot (by simp))
+      center_eq_bot_congr e9.symm (alternatingGroup.center_eq_bot (by simp))
     exact hsol (Or.inl ⟨(QuotientGroup.quotientMulEquivOfEq
       (fusionZStar_eq_of_center_eq_bot hZK)).trans e9⟩)
   · exact hsol (Or.inr hK11)

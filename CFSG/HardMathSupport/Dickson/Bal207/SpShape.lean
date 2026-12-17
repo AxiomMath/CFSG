@@ -17,6 +17,12 @@ public import CFSG.RankThree.CentralLift.DefiningUnitary
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
 public import CFSG.RankThree.PartOne.KC.PrimaryDecomposition
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -30,32 +36,12 @@ section Generic
 
 variable {S : Type} [Group S]
 
-theorem map_fixSubgroup_of_commute {β ω : MulAut S} (h : ω * β = β * ω) :
-    (fixSubgroup β).map ω.toMonoidHom = fixSubgroup β := by
-  have hc : MulAut.congr ω β = β := by
-    ext y
-    rw [MulAut.congr_apply]
-    have := congrArg (fun φ : MulAut S => φ (ω.symm y)) h
-    simp only [MulAut.mul_apply, MulEquiv.apply_symm_apply] at this
-    exact this
-  have h1 := fixSubgroup_mulAutCongr ω β
-  rw [hc] at h1
-  exact h1.symm
-
-theorem isComponentOf_map_of_commute {β ω : MulAut S} (h : ω * β = β * ω) {L : Subgroup S}
-    (hL : IsComponentOf L (fixSubgroup β)) :
-    IsComponentOf (L.map ω.toMonoidHom) (fixSubgroup β) := by
-  have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map ω hL
-  have h2 : (fixSubgroup β).map (ω : S →* S) = fixSubgroup β := map_fixSubgroup_of_commute h
-  rw [h2] at h1
-  exact h1
-
 theorem norm_of_subsingleton {β : MulAut S}
     (h : ∀ L L' : Subgroup S, IsComponentOf L (fixSubgroup β) →
       IsComponentOf L' (fixSubgroup β) → L = L') :
     ∀ ω : MulAut S, ω * β = β * ω → ∀ L : Subgroup S, IsComponentOf L (fixSubgroup β) →
       L.map ω.toMonoidHom = L :=
-  fun _ hω _ hL => h _ _ (isComponentOf_map_of_commute hω hL) hL
+  fun _ hω _ hL => h _ _ (isComponentOf_map_of_commute_w hω hL) hL
 
 theorem spCompType_of_cover {Y L : Type} [Group Y] [Group L] (hY : commutator Y = ⊤)
     (ψ : Y →* L) (hψ : Function.Surjective ψ) (hk : ψ.ker ≤ Subgroup.center Y)
@@ -63,31 +49,10 @@ theorem spCompType_of_cover {Y L : Type} [Group Y] [Group L] (hY : commutator Y 
   obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv hY ψ hψ hk
   exact isoInvariant_spCompType _ _ e hT
 
-theorem center_eq_bot_of_simple {T : Type*} [Group T] [IsSimpleGroup T] [Group.IsPerfect T] :
-    Subgroup.center T = ⊥ := by
-  rcases (inferInstance : (Subgroup.center T).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exact absurd (Subgroup.center_eq_top_iff.1 h) (Group.IsPerfect.not_isMulCommutative _)
-
 theorem spCompType_centerQuot {Q : Type} [Group Q] (hc : Subgroup.center Q = ⊥)
     (h : SpCompType Q) : SpCompType (Q ⧸ Subgroup.center Q) :=
   isoInvariant_spCompType _ _
     ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).symm h
-
-theorem conj_injective_of_center_eq_bot {T : Type*} [Group T] (h : Subgroup.center T = ⊥) :
-    Function.Injective (MulAut.conj : T →* MulAut T) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← h]
-  intro t ht
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 := congrArg (fun φ : MulAut T => φ g) ((MonoidHom.mem_ker).1 ht)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc g * t = t * g * t⁻¹ * t := by rw [h1]
-    _ = t * g := by group
-
-private theorem congr_self_eq' (ϕ x : MulAut S) : MulAut.congr (ϕ : S ≃* S) x = ϕ * x * ϕ⁻¹ := by
-  ext y
-  rfl
 
 end Generic
 
@@ -99,11 +64,6 @@ theorem ker_proj_eq_bot_of_two (hr : 1 ≤ r) (hF : Nat.card F = 2 ^ f) (hf : f 
     (SymplecticFlag.proj r F).ker = ⊥ := by
   rw [SymplecticHigher.ker_proj, ← Subgroup.card_eq_one, card_spScalars_eq_gcd F hr, hF]
   rcases hf with rfl | rfl <;> norm_num
-
-theorem center_statedProj_eq_bot (hr : 2 ≤ r) (hne : ¬(r = 2 ∧ Nat.card F = 2)) :
-    Subgroup.center (StatedProj (StatedSp r F)) = ⊥ := by
-  obtain ⟨hs, hp⟩ := CFSG.RankThree.PartOne.KCSpComm.simple_perfect_statedProj (k := F) hr hne
-  exact center_eq_bot_of_simple
 
 omit [Field F] [Finite F] in
 private theorem not_two_two (hF : Nat.card F = 2 ^ f) (hf : f = 1 ∨ f = 3)
@@ -164,7 +124,7 @@ private theorem spGood_sp [Finite F] {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : f
       have : IsSimpleGroup ↥(commutator ↥(StatedSp 2 F)) := e.isSimpleGroup
       have : Group.IsPerfect ↥(commutator ↥(StatedSp 2 F)) :=
         Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-      exact ⟨(QuotientGroup.quotientMulEquivOfEq center_eq_bot_of_simple).trans
+      exact ⟨(QuotientGroup.quotientMulEquivOfEq center_eq_bot_of_isSimpleGroup_of_isPerfect).trans
         (QuotientGroup.quotientBot.trans (e.trans commutatorEquivAlternating))⟩
     · have hne' : (s, Fintype.card F) ≠ (2, 2) := by
         intro h
@@ -293,8 +253,8 @@ theorem primaryFactor_cases_of_card (hF : Nat.card F = 2 ^ f) (hf : f = 1 ∨ f 
     rw [this, map_sub, map_pow, aeval_X, map_one, hy, sub_self]
   rcases hki.prime.dvd_or_dvd (hkd.trans hdvd) with h | h
   · left
-    exact eq_of_monic_of_associated hkm CFSG.RankThree.Classical.monic_X_sub_one
-      (hki.associated_of_dvd CFSG.RankThree.Classical.irreducible_X_sub_one h)
+    exact eq_of_monic_of_associated hkm monic_X_sub_one
+      (hki.associated_of_dvd irreducible_X_sub_one h)
   · right
     exact eq_of_monic_of_associated hkm (by monicity!)
       (hki.associated_of_dvd (irreducible_X_sq_add_X_add_one_of_card hF hf) h)
@@ -303,14 +263,6 @@ omit [Finite F] in
 theorem map_ringEquiv_of_cases (σ : F ≃+* F) {k : F[X]} (hk : k = X - 1 ∨ k = X ^ 2 + X + 1) :
     k.map (σ : F →+* F) = k := by
   rcases hk with rfl | rfl <;> simp [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_pow]
-
-omit [Finite F] in
-theorem X_sq_add_X_add_one_ne : (X ^ 2 + X + 1 : F[X]) ≠ X - 1 := by
-  intro h
-  have h1 := congrArg natDegree h
-  have h2 : (X ^ 2 + X + 1 : F[X]).natDegree = 2 := by compute_degree!
-  have h3 : (X - 1 : F[X]).natDegree = 1 := by compute_degree!
-  omega
 
 end Poly
 
@@ -353,7 +305,7 @@ private theorem semilinMap_aeval (A : gsp r F) (σ : F ≃+* F) {x : StatedSp r 
   | monomial n c =>
     simp only [aeval_monomial, Polynomial.map_monomial, mul_apply_eq_comp,
       Module.algebraMap_end_apply, semilinMap_smul, semilinMap_pow_comm A σ hx,
-      RingEquiv.coe_toRingHom]
+      RingHom.coe_coe]
 
 private theorem semilinMap_mem_primaryComponent_iff (A : gsp r F) (σ : F ≃+* F)
     {x : StatedSp r F} (hx : semiConj A σ x = x) {k : F[X]} (hk : k.map (σ : F →+* F) = k)
@@ -400,7 +352,7 @@ private theorem reciprocal_eq_of_cases {k : F[X]} (hk : k = X - 1 ∨ k = X ^ 2 
     reciprocalPolynomial k = k := by
   rcases hk with rfl | rfl
   · exact CFSG.RankThree.PartOne.KCOrthogonal.reciprocalPolynomial_X_sub_one
-  · exact CFSG.AGLEmbedding.reciprocalPolynomial_X_sq_add_X_add_one
+  · exact Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three
 
 private theorem spGood_orbit (hF : Nat.card F = 2 ^ f) (hf : f = 1 ∨ f = 3) {x : StatedSp r F}
     (hx : x ^ 3 = 1) {a : StatedProj (StatedSp r F)} (hsq : Squarefree (minpoly F (spEnd x)))
@@ -444,13 +396,13 @@ private theorem two_le_primaryMultiplicity {x : StatedSp r F} {a : StatedProj (S
       spSupported x {X ^ 2 + X + 1, reciprocalPolynomial (X ^ 2 + X + 1)}⁆) :
     2 ≤ primaryMultiplicity (spEnd x) (X ^ 2 + X + 1) := by
   have hself : reciprocalPolynomial (X ^ 2 + X + 1 : F[X]) = X ^ 2 + X + 1 :=
-    CFSG.AGLEmbedding.reciprocalPolynomial_X_sq_add_X_add_one
+    Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three
   rw [hself, Set.pair_eq_singleton] at hQ
   obtain ⟨g, hg⟩ : ∃ g : primaryFactors (spEnd x), (g : F[X]) = X ^ 2 + X + 1 := ⟨⟨_, hh⟩, rfl⟩
   rw [← hg] at hQ hself ⊢
   have h1 : (g : F[X]) ≠ X - 1 := by
     rw [hg]
-    exact X_sq_add_X_add_one_ne
+    exact phi_ne
   obtain ⟨d, -, -, σ, -, -, -, -, -, hE, -, Hf, hHf, hHfl, -, ⟨e, -⟩, φ, -⟩ :=
     (blocks.selfDual g h1 hself).exists_half
   by_contra hlt
@@ -476,8 +428,8 @@ private theorem three_le_rank {x : StatedSp r F} {a : StatedProj (StatedSp r F)}
     omega
   have hmem : (X ^ 2 + X + 1 : F[X]) ∈ (primaryFactors (spEnd x)).filter
       (fun h => reciprocalPolynomial h = h ∧ h ≠ X - 1) :=
-    Finset.mem_filter.mpr ⟨h3, CFSG.AGLEmbedding.reciprocalPolynomial_X_sq_add_X_add_one,
-      X_sq_add_X_add_one_ne⟩
+    Finset.mem_filter.mpr ⟨h3, Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three,
+      phi_ne⟩
   have hle := Finset.single_le_sum
     (f := fun h : F[X] => h.natDegree / 2 * primaryMultiplicity (spEnd x) h)
     (fun _ _ => Nat.zero_le _) hmem
@@ -528,7 +480,7 @@ theorem compShape_conj_sp (hr : 2 ≤ r) (hF : Nat.card F = 2 ^ f) (hf : f = 1 �
   ·
     obtain ⟨⟨O, h, hh, rfl⟩, hO, rfl⟩ := hcomp L hL
     obtain ⟨Y, _, ψ, hψ, hrange, hperf, hT⟩ := spGood_orbit hF hf hx hsq blocks ⟨h, hh⟩ hO
-    obtain ⟨φ, hφ, hφk⟩ := exists_cover_of_range (SymplecticFlag.proj r F) hZc ψ hψ hrange
+    obtain ⟨φ, hφ, hφk⟩ := lieSEightSp_exists_cover_of_range (SymplecticFlag.proj r F) hZc ψ hψ hrange
     exact spCompType_of_cover hperf φ hφ hφk hT
   · by_cases hr2 : r = 2
     ·
@@ -547,11 +499,11 @@ theorem compShape_conj_sp (hr : 2 ≤ r) (hF : Nat.card F = 2 ^ f) (hf : f = 1 �
     ·
       intro ω hω L hL
       obtain ⟨⟨O, h, hh, rfl⟩, hO, rfl⟩ := hcomp L hL
-      obtain ⟨A, σ, rfl⟩ := CFSG.RankThree.PartOne.KCSpComm.mem_spSemilinearAutGroup_iff.mp
+      obtain ⟨A, σ, rfl⟩ := SymplecticHigher.mem_spSemilinearAutGroup_iff.mp
         (CFSG.RankThree.PartOne.KCSpComm.mem_spSemilinearAutGroup_of_ne_exceptional
           Nat.prime_two hf1 hr hF (fun h => hr2 h.2) ω)
-      have hinj := conj_injective_of_center_eq_bot
-        (center_statedProj_eq_bot (F := F) hr (not_two_two hF hf hne))
+      have hinj := conj_injective_of_center_bot
+        (LocalAnalysis.GLTheoremA.S267.Gen.center_statedProj_sp_eq_bot (K := F) hr (not_two_two hF hf hne))
       have hfix := (CFSG.RankThree.PartOne.KCSpFull.commute_conj_iff hinj _ _).mp hω
       rw [CFSG.RankThree.PartOne.KCSpFull.alpha_apply_proj] at hfix
       have hsx : CFSG.RankThree.PartOne.KCSpFull.semiConj A σ x = x :=
@@ -627,7 +579,7 @@ theorem compShape_fieldAut_sp (hr : 2 ≤ r) (hF : Nat.card F = 2 ^ f) (hf : f =
     have : IsSimpleGroup ↥((commutator ↥C).map C.subtype) := e₁.isSimpleGroup
     have : Group.IsPerfect ↥((commutator ↥C).map C.subtype) :=
       Group.IsPerfect.ofSurjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective
-    exact Or.inl ⟨(QuotientGroup.quotientMulEquivOfEq center_eq_bot_of_simple).trans
+    exact Or.inl ⟨(QuotientGroup.quotientMulEquivOfEq center_eq_bot_of_isSimpleGroup_of_isPerfect).trans
       (QuotientGroup.quotientBot.trans (e₁.trans commutatorEquivAlternating))⟩
   · have hex : ¬(r = 2 ∧ Nat.card ↥(descentField σ) = 2) := fun h => hr2 h.1
     obtain ⟨hs, hp⟩ :=
@@ -637,11 +589,11 @@ theorem compShape_fieldAut_sp (hr : 2 ≤ r) (hF : Nat.card F = 2 ^ f) (hf : f =
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
     have huniq : ∀ L, IsComponentOf L (fixSubgroup (SymplecticHigher.fieldAut r F σ)) →
         L = fixSubgroup (SymplecticHigher.fieldAut r F σ) := fun L hL =>
-      eq_of_isComponentOf_of_simple le_rfl inferInstance (commutator_le_self' _) hL
+      eq_of_isComponentOf_of_simple le_rfl inferInstance (Subgroup.commutator_le_self _) hL
     refine ⟨hlayer, fun L hL => ?_,
       norm_of_subsingleton fun L L' hL hL' => (huniq L hL).trans (huniq L' hL').symm⟩
     obtain rfl := huniq L hL
-    exact spCompType_centerQuot center_eq_bot_of_simple
+    exact spCompType_centerQuot center_eq_bot_of_isSimpleGroup_of_isPerfect
       (isoInvariant_spCompType _ _ e.symm
         (spCompType_psp (k := 1) (by rw [hk2]; norm_num) (Or.inl rfl) hr (fun h => hr2 h.1)))
 
@@ -668,8 +620,8 @@ theorem compShape_psp {r : ℕ} {F : Type} [Field F] [Finite F] {f : ℕ} (hF : 
       hO.relIndex_dvd.trans (Nat.gcd_dvd_left 2 _)
     obtain ⟨t, rfl⟩ := CFSG.RankThree.PartOne.KCSpComm.mem_of_pow_eq_one_of_relIndex_dvd_two hrel
       Nat.prime_three (by norm_num) hD hβ
-    have hinj := conj_injective_of_center_eq_bot
-      (center_statedProj_eq_bot (F := F) hr (not_two_two hF hf hne))
+    have hinj := conj_injective_of_center_bot
+      (LocalAnalysis.GLTheoremA.S267.Gen.center_statedProj_sp_eq_bot (K := F) hr (not_two_two hF hf hne))
     have ht : t ^ 3 = 1 := hinj (by rw [map_pow, hβ, map_one])
     obtain ⟨x, hx, hx3⟩ := LieSemisimple.exists_proj_eq_pow_eq_one_sp (by omega)
       Nat.prime_three (by norm_num) ht
@@ -683,7 +635,7 @@ theorem compShape_psp {r : ℕ} {F : Type} [Field F] [Finite F] {f : ℕ} (hF : 
     have hord : orderOf β = 3 := orderOf_eq_prime hβ hβ1
     obtain ⟨-, σ, hσ, h, -, hβeq⟩ := hO.descent 3 Nat.prime_three β hE hD hord
     refine CompShape.of_congr isoInvariant_spCompType (h⁻¹ : MulAut _) ?_
-    rw [congr_self_eq', hβeq]
+    rw [congr_self_eq, hβeq]
     have : h⁻¹ * (h * fieldAut r F σ * h⁻¹) * h⁻¹⁻¹ = fieldAut r F σ := by group
     rw [this]
     exact compShape_fieldAut_sp hr hF hf σ hσ

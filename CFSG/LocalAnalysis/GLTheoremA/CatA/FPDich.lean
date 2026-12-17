@@ -10,7 +10,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsSetup
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxComp
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinDBridge
 
 public section
@@ -22,41 +21,9 @@ namespace FP
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly CFSG.StandardType
   CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LocalAnalysis.GLTheoremA.MI
 
-theorem marking_or_split {X : Type} [Group X] {P₁ P₂ : LargeEvenMarkProp X}
-    (h : CFSG.Assembly.LargeEvenMarking X fun lab R _ I F θ => P₁ lab R I F θ ∨ P₂ lab R I F θ) :
-    CFSG.Assembly.LargeEvenMarking X P₁ ∨ CFSG.Assembly.LargeEvenMarking X P₂ := by
-  obtain ⟨hX, lab, hlab, hraw⟩ := h
-  have h' : CFSG.Assembly.LargeEvenRawDatum lab fun R _ I F =>
-      (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧ ∃ θ, P₁ lab R I F θ) ∨
-      (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧ ∃ θ, P₂ lab R I F θ) := by
-    refine Canonical.largeEvenRawDatum_mono ?_ hraw
-    rintro R _ I F ⟨hs, hna, θ, hθ | hθ⟩
-    exacts [Or.inl ⟨hs, hna, θ, hθ⟩, Or.inr ⟨hs, hna, θ, hθ⟩]
-  rcases canonRawDatum_or h' with h1 | h2
-  · exact Or.inl ⟨hX, lab, hlab, h1⟩
-  · exact Or.inr ⟨hX, lab, hlab, h2⟩
-
 section Induced
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem indAut_pow_eq_one {p : ℕ} {L : Subgroup G} {b : G}
-    (hbN : b ∈ Subgroup.normalizer (L : Set G)) (hbp : b ^ p = 1) : indAut p L b hbN ^ p = 1 := by
-  unfold indAut
-  rw [← map_pow]
-  have h : (⟨b⁻¹, Subgroup.inv_mem _ hbN⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ p = 1 :=
-    Subtype.ext (by simp [inv_pow, hbp])
-  rw [h, map_one]
-
-omit [Finite G] in
-theorem indAut_zpow {p : ℕ} {L : Subgroup G} {b : G}
-    (hbN : b ∈ Subgroup.normalizer (L : Set G)) (k : ℤ) :
-    indAut p L (b ^ k) (Subgroup.zpow_mem _ hbN k) = indAut p L b hbN ^ k := by
-  unfold indAut
-  rw [← map_zpow]
-  congr 1
-  exact Subtype.ext (by simp [zpow_neg])
 
 end Induced
 
@@ -79,7 +46,7 @@ theorem fieldOn_or_td4_of_central {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : 
     (hM : CFSG.Assembly.LargeEvenMarking (PQuot p L) fun _lab R _ I _F θ =>
       ∀ φ : MulAut R, LargeEvenInduces θ (indRel p L b) φ → CentralMod I φ) :
     FieldOn p b L ∨ (p = 3 ∧ IsTD4 3 L) := by
-  have h1 := canon_marking_and_labelAll_simple' (P' := TransportFacts p)
+  have h1 := I2015.largeEvenMarking_and_all (P' := TransportFacts p)
     (fun _lab hlab => canonTransportFacts hp hp2 hlab) hM
   have h2 := CFSG.StandardType.Canonical.largeEvenMarking_markedModel h1
   have h3 : CFSG.Assembly.LargeEvenMarking (PQuot p L) fun _lab R _ I _F θ =>
@@ -102,7 +69,7 @@ theorem fieldOn_or_td4_of_central {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : 
         { carrier := I, mul_mem' := fun ha hb => hmul _ ha _ hb, one_mem' := h1,
           inv_mem' := fun ha => hinv _ ha }
       refine ⟨α ^ k, S.zpow_mem hαI k, (induces_indRel_iff hak θ).2 ?_⟩
-      rw [indAut_zpow hbN k, map_zpow]
+      rw [F151.sympTrans_indAut_zpow hbN k, map_zpow]
     · right
       by_cases ht : _lab.tag = .triD4 ∧ p = 3
       · exact Or.inl ⟨ht, hMM⟩

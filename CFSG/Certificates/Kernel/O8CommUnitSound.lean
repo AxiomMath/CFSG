@@ -113,7 +113,7 @@ theorem mulK_row_right (a : ℕ) {l w : ℕ} (hl : l < 12) (hw : w < 2 ^ 12) :
         rw [hb k k.isLt]
         simp [Fin.ext_iff.not.mp hk]) (by simp),
       hb l hl, ← bz_and] at e
-    rw [bz_injective e]
+    rw [EvenSmallLie.OmegaEight.NSplit.bz_injective e]
     have h1 : 12 * (p / 12) < 144 ∧ 12 * (p / 12) % 12 = 0 := by omega
     simp [h1, Nat.add_comm l]
   · have h1 : ¬ (12 * (p / 12) < 144) := by omega
@@ -157,7 +157,7 @@ theorem mulK_col_left (b : ℕ) {i u : ℕ} (hi : i < 12) (hu : u &&& low12 = u)
         rw [hb k k.isLt]
         simp [Fin.ext_iff.not.mp hk]) (by simp),
       hb i hi, ← bz_and] at e
-    rw [bz_injective e]
+    rw [EvenSmallLie.OmegaEight.NSplit.bz_injective e]
     simp [hp12, Nat.add_comm (12 * i)]
   · have h1 : u.testBit (12 * (p / 12)) = false := by
       cases h : u.testBit (12 * (p / 12))

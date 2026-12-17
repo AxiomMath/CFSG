@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2D
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Perf
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Stmts
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -18,23 +21,6 @@ open scoped IsMulCommutative Pointwise
 namespace S126T2
 
 variable {G : Type} [Group G]
-
-theorem isSylowTwoOf_of_le_of_le {S A B : Subgroup G}
-    (hS : CFSG.QuasithinUnique.IsSylowTwoOf S A) (hSB : S ≤ B) (hBA : B ≤ A) :
-    CFSG.QuasithinUnique.IsSylowTwoOf S B := by
-  refine ⟨hSB, hS.2.1, fun h => hS.2.2 ?_⟩
-  change 2 ∣ S.relIndex A
-  rw [← Subgroup.relIndex_mul_relIndex S B A hSB hBA]
-  exact Dvd.dvd.mul_right h _
-
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) : g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) :
-      Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem relIndex_ne_zero_of_finite [Finite G] (H K : Subgroup G) : H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
 
 end S126T2
 
@@ -53,7 +39,7 @@ theorem lemma12_6_4_5_of (h1222 : Stmt12_2_2) : Lemma12_6_4_5 := by
     exact (Subgroup.closure_le _).2 fun x hx => perfectCore_le _ hx.1
   have hKSG : Kv ⊔ S ≤ Gv v := sup_le hKG hS.1
   have hS2 : IsPGroup 2 S := hS.2.1
-  have hSKS := isSylowTwoOf_of_le_of_le hS (le_sup_right : S ≤ Kv ⊔ S) hKSG
+  have hSKS := isSylowTwoOf_of_le_of_le' hS (le_sup_right : S ≤ Kv ⊔ S) hKSG
   have hP2 : IsPGroup 2 P := pCoreOf_isPGroup 2 _
   have hKSP : Kv ⊔ S ≤ Subgroup.normalizer (P : Set G) := le_normalizer_pCoreOf 2 _
   have hPS : P ≤ S := hSKS.le_of_normalizes (pCoreOf_le 2 _) hKSP hP2
@@ -70,7 +56,7 @@ theorem lemma12_6_4_5_of (h1222 : Stmt12_2_2) : Lemma12_6_4_5 := by
   have hd : (Tv T v).relIndex T = 4 := relIndex_Tv h1222 F hH hv hβ
   have hc : (Tv T v).relIndex S ≤ (Tv T v).relIndex T := by
     have hcardS : Nat.card S ≤ Nat.card T := by
-      have hT := isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow (le_top : T ≤ ⊤)
+      have hT := isSylowTwoOf_of_isSylowTwo hH.hyp.sylow (le_top : T ≤ ⊤)
       rw [hT.card_eq]
       exact CFSG.QuasithinUnique.card_le_twoPart le_top hS2
     have e1 := Subgroup.relIndex_mul_card (Tv T v) S
@@ -87,10 +73,10 @@ theorem lemma12_6_4_5_of (h1222 : Stmt12_2_2) : Lemma12_6_4_5 := by
     have h1 : P ⊓ Tv T v ≤ P ⊓ Subgroup.normalizer (Lv L v : Set G) :=
       inf_le_inf_left _ (hTvH.trans hHN)
     calc (P ⊓ Subgroup.normalizer (Lv L v : Set G)).relIndex P ≤ (P ⊓ Tv T v).relIndex P :=
-          Subgroup.relIndex_le_of_le_left h1 (relIndex_ne_zero_of_finite _ _)
+          Subgroup.relIndex_le_of_le_left h1 (Stroth.s1_relIndex_ne_zero _ _)
       _ = (Tv T v).relIndex P := Subgroup.inf_relIndex_left _ _
       _ ≤ (Tv T v).relIndex S := Subgroup.relIndex_le_of_le_right hPS
-          (relIndex_ne_zero_of_finite _ _)
+          (Stroth.s1_relIndex_ne_zero _ _)
       _ ≤ 4 := hS4
   have hPN : P ≤ Subgroup.normalizer (Lv L v : Set G) :=
     le_normalizer_of_relIndex_le_four hLvperf hLvP hP2 hP4
@@ -111,7 +97,7 @@ theorem lemma12_6_4_5_of (h1222 : Stmt12_2_2) : Lemma12_6_4_5 := by
         fun h1 h2 => Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩)
       ((pCoreOf_isPGroup 2 X).to_le inf_le_right)
   have hNXP : ∀ g, g ∈ Subgroup.normalizer (Lv L v : Set G) → g ∈ Subgroup.normalizer (P : Set G) →
-      g ∈ Subgroup.normalizer (X : Set G) := fun g h1 h2 => mem_normalizer_sup h1 h2
+      g ∈ Subgroup.normalizer (X : Set G) := fun g h1 h2 => mem_normalizer_sup_of_mem h1 h2
   have hNXY : ∀ g, g ∈ Subgroup.normalizer (X : Set G) → g ∈ Subgroup.normalizer (Y : Set G) :=
     fun g hg => normalizer_le_normalizer_pCoreOf 2 X hg
   have hRN : centralizerSection S X Y ≤ Subgroup.normalizer (Lv L v : Set G) :=
@@ -199,7 +185,7 @@ theorem lemma12_6_4_5_of (h1222 : Stmt12_2_2) : Lemma12_6_4_5 := by
       exact A4.mem_normalizer_of_conj_mem fun c hc =>
         conj_mem_centralizerSection (Subgroup.le_normalizer hm.1) hmX (hNXY m hmX) hc
     have hSM : CFSG.QuasithinUnique.IsSylowTwoOf (S ⊓ Subgroup.normalizer (Lv L v : Set G)) M₀ :=
-      isSylowTwoOf_of_le_of_le hSN (inf_le_inf_right _ le_sup_right) (inf_le_inf_right _ hKSG)
+      isSylowTwoOf_of_le_of_le' hSN (inf_le_inf_right _ le_sup_right) (inf_le_inf_right _ hKSG)
     have h1 := A4.isSylowTwoOf_inf_normal hSM hCM hMC
     have e : S ⊓ Subgroup.normalizer (Lv L v : Set G) ⊓ C = centralizerSection S X Y := by
       ext s
@@ -220,7 +206,7 @@ theorem lemma12_6_4_5_of (h1222 : Stmt12_2_2) : Lemma12_6_4_5 := by
     calc (centralizerSection S X Y ⊓ Tv T v).relIndex (centralizerSection S X Y)
         = (Tv T v).relIndex (centralizerSection S X Y) := Subgroup.inf_relIndex_left _ _
       _ ≤ (Tv T v).relIndex S := Subgroup.relIndex_le_of_le_right
-          (centralizerSection_le_left _ _ _) (relIndex_ne_zero_of_finite _ _)
+          (centralizerSection_le_left _ _ _) (Stroth.s1_relIndex_ne_zero _ _)
       _ ≤ 4 := hS4
   have hh : ⁅Lv L v, centralizerSection S X Y⁆ ≤ pCoreOf 2 (Lv L v) := by
     rw [Subgroup.commutator_le]

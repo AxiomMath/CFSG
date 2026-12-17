@@ -55,7 +55,7 @@ theorem sub_id_comp_sub_id_eq_zero {g : V ≃ₗ[F] V} (hg : g * g = 1) :
     rw [← mul_apply_eq_comp, hg]
     rfl
   ext v
-  simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+  simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
     map_sub, hgg, LinearMap.zero_apply]
   calc v - g v - (g v - v) = (v + v) - (g v + g v) := by abel
     _ = 0 := by rw [h2, h2, sub_zero]
@@ -66,7 +66,7 @@ theorem mem_centralizer_iff_commute_sub_id {g h : V ≃ₗ[F] V} :
       ∀ v, h (((g : V →ₗ[F] V) - LinearMap.id : V →ₗ[F] V) v) =
         ((g : V →ₗ[F] V) - LinearMap.id : V →ₗ[F] V) (h v) := by
   rw [Subgroup.mem_centralizer_singleton_iff]
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub,
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub,
     sub_left_inj]
   constructor
   · intro hc v
@@ -102,7 +102,7 @@ theorem factorization_card_GL_zmod_two (a : ℕ) :
     generalize 2 ^ j = t at h1 h2 hdvd
     omega
   have hne : ∏ j ∈ Finset.Icc 1 a, (2 ^ j - 1) ≠ 0 := fun h => hodd (h ▸ dvd_zero 2)
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hne, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hne, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
 
@@ -133,8 +133,8 @@ theorem factorization_card_centralizer_involution :
   rw [card_centralizer_involution_eq hg hn hk]
   have hGL : ∀ a : ℕ, Nat.card (GL (Fin a) (ZMod 2)) ≠ 0 := fun a => Nat.card_pos.ne'
   rw [Nat.factorization_mul (mul_ne_zero (pow_ne_zero _ two_ne_zero) (hGL k)) (hGL _),
-    Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (hGL k), Finsupp.add_apply,
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (hGL k), add_apply,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     factorization_card_GL_zmod_two, factorization_card_GL_zmod_two]
 
 theorem factorization_card_centralizer_involution_add :

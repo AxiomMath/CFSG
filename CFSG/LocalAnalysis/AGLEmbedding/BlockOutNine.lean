@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticModelOuterTwoPart
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -78,19 +80,19 @@ theorem not_nine_dvd_card_outer_of_census {X : Type} [Group X]
   · cases d with
     | A r q =>
       change q.card = 2 at hd
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at h
       exact not_nine_dvd_card_outer_of_psl_two h
     | twistedA r q =>
       change q.card = 2 at hd
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
       rw [hp, hf] at h
       exact not_nine_dvd_card_outer_of_psu_prime h (Or.inl rfl)
     | B r q =>
       change q.card = 2 at hd
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
       have hr := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
         ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
       by_cases h2 : r = 2
@@ -119,13 +121,13 @@ theorem not_nine_dvd_card_outer_of_census {X : Type} [Group X]
   · rcases hd with ⟨q, hq7, hd⟩ | ⟨q, hq3, hd⟩
     · simp only at hd
       subst hd
-      obtain ⟨hp7, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq7
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp7, hf⟩ := primePower_eq_of_card Nat.prime_seven hq7
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp7, hf] at h
       exact not_nine_dvd_card_outer_of_psl_seven h
     · simp only at hd
       subst hd
-      obtain ⟨hp3, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq3
+      obtain ⟨hp3, hf⟩ := primePower_eq_of_card Nat.prime_three hq3
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp3, hf] at h
       exact not_nine_dvd_card_outer_of_psu_prime h (Or.inr rfl)
@@ -178,7 +180,7 @@ theorem map_overgroup_of_central {Y X : Type*} [Group Y] [Group X] [Finite Y] {�
 theorem kFactOutNineParabolic : KFactOutNineParabolic := by
   intro Y _ _ hY hcl T J hT hNJ hJ hperf h9
   have : Group.IsPerfect Y := ⟨hY.1⟩
-  obtain ⟨S, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨S, rfl⟩ := Quasithin.wj_sylow_of_top hT
   have hρ : Function.Surjective (QuotientGroup.mk' (Subgroup.center Y)) :=
     QuotientGroup.mk'_surjective _
   have hker : (QuotientGroup.mk' (Subgroup.center Y)).ker ≤ Subgroup.center Y :=

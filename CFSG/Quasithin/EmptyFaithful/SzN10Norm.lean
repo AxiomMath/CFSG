@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN10Borel
 public import CFSG.Quasithin.EmptyFaithful.SzN10Borel2
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -49,7 +50,7 @@ theorem szN10_center_bot_of_lin2 [Finite G] {n : ℕ} (hn : 1 < n) (hlin : IsLin
       omega
     · have : 4 ^ 2 ≤ 4 ^ n := Nat.pow_le_pow_right (by norm_num) hn
       omega
-  exact center_eq_bot_of_simple_of_card_not_prime hnp
+  exact ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime hnp
 
 theorem szN10_normalizer_RL_le_MI (ctx : Ctx15316 T Mc M V₁ V₂ Yp I L t)
     (hRL : IsSylowTwoOf (R153 T V₁ Yp ⊓ L) L) {n : ℕ} (hn : 1 < n) (hlin : IsLin2Type L n) :

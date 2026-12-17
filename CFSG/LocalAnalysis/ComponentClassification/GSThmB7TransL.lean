@@ -48,12 +48,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -66,6 +63,7 @@ public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,13 +74,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 namespace Seven
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem inf_centralizer_subgroupOf {L : Subgroup X} {t : X} (htL : t ∈ L) :
-    (L ⊓ centralizer ({t} : Set X)).subgroupOf L = centralizer ({⟨t, htL⟩} : Set ↥L) := by
-  ext w
-  rw [mem_subgroupOf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact ⟨fun h => Subtype.ext h.2, fun h => ⟨w.2, congrArg Subtype.val h⟩⟩
 
 theorem orderOf_mk_eq_two {G : Type} [Group G] [Finite G] {t : G} (ht : t * t = 1)
     (ht1 : t ≠ 1) : orderOf (QuotientGroup.mk' (pPrimeCore 2 G) t) = 2 := by
@@ -110,13 +101,13 @@ theorem exists_swap_of_cf (hCF : CFSp4Conj) {p f : ℕ} (hp : p.Prime) (hp2 : p 
   have htw' : t' * w' = w' * t' := Subtype.ext htw
   have hJ0Lt : J₀ ≤ L ⊓ centralizer ({t} : Set X) := le_inf hJ0L hJ0t
   have hpc1 : IsPComponent 2 (J₀.subgroupOf (L ⊓ centralizer ({t} : Set X))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hJ0Lt hYt hJ0pc
+    B5a.isPComponent_subgroupOf_of_le hJ0Lt hYt hJ0pc
   have hpc2 : IsPComponent 2 ((J₀.subgroupOf L).subgroupOf (centralizer ({t'} : Set ↥L))) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     exact (UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_left 2
       Nat.prime_two).mpr hpc1
   have hMt : J₀.subgroupOf L ≤ centralizer ({t'} : Set ↥L) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     intro v hv
     exact mem_subgroupOf.mpr (hJ0Lt (mem_subgroupOf.mp hv))
   obtain ⟨hMbt, hMbpc⟩ := isPComponent_centralizer_map ht'2 hMt hpc2

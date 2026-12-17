@@ -411,9 +411,6 @@ section Node
 
 variable (h : UnitaryFieldData p f K)
 
-theorem norm_map_sigma (σ : K ≃+* K) (x : K) : h.norm (σ x) = σ (h.norm x) := by
-  rw [UnitaryFieldData.norm, UnitaryFieldData.norm, map_mul, map_bar_comm h σ]
-
 @[expose] noncomputable def bOf (a : K) : K :=
   (exists_norm_add_trace_eq_zero h a).choose
 

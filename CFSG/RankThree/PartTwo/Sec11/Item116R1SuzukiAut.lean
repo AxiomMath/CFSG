@@ -7,6 +7,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldSuzuki
 public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CompThree
 public import CFSG.RankThree.SteinbergR3ELinearTwoFieldDescent
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +28,7 @@ variable {a : ℕ} {K : Type} [Field K] [Finite K]
 
 theorem sz_exists_order_five (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     ∃ x : suzukiGroup a K, orderOf x = 5 ∧ ∀ τ : RingAut K, szFieldAut a K τ x = x := by
-  have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 2 * a + 1) hK
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 2 * a + 1) hK
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hcard : Nat.card (suzukiGroup 0 (ZMod 2)) = 20 :=
     CFSG.RankThree.PartTwo.KFacts.KP7.card_suzukiGroup_two
@@ -271,8 +272,7 @@ open CFSG.LieType.Ree
 open CFSG.SignalizerFunctorTheorem.NearModels.Suzuki (szFieldAut szPrimeHom szFieldAut_S)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (exists_eq_conj_mul_szFieldAut
   suzukiSElt_mem_signalizerFixedSubgroup suzukiSElt_zero_one_involution
-  orderOf_suzukiSElt_zero_one exists_conj_suzukiSElt_of_mem_suzukiU
-  mem_fixedSubgroup_iff_forall_mem_zpowers)
+  exists_conj_suzukiSElt_of_mem_suzukiU mem_fixedSubgroup_iff_forall_mem_zpowers)
 open CFSG.Open (signalizerFixedSubgroup)
 
 namespace CFSG.RankThree.PartTwo.Sec11
@@ -292,7 +292,7 @@ theorem szCentralizerFixed_eq_bot'
   set C := signalizerFixedSubgroup (szFieldAut a K σ)
   have hzC : suzukiSElt a K 0 1 ∈ C :=
     suzukiSElt_mem_signalizerFixedSubgroup (map_zero σ) (map_one σ)
-  obtain ⟨P₀, -, hP₀, -⟩ := hinv _ (orderOf_suzukiSElt_zero_one hK)
+  obtain ⟨P₀, -, hP₀, -⟩ := hinv _ (Quasithin.H.Sz.orderOf_suzukiSElt_zero_one hK)
   have hDP : Subgroup.centralizer (C : Set (suzukiGroup a K)) ≤
       (P₀ : Subgroup (suzukiGroup a K)) := by
     intro d hd
@@ -540,10 +540,6 @@ theorem szT_conj_pow_eq_one {X : Type} [Group X] (J : Subgroup X) (g : X)
   unfold szT_conj
   rw [← map_pow]
   exact MonoidHom.mem_ker.mp hm
-
-theorem szT_congr_apply {G H : Type} [Group G] [Group H] (e : G ≃* H) (τ : MulAut G)
-    (s : H) : MulAut.congr e τ s = e (τ (e.symm s)) :=
-  rfl
 
 theorem szT_congr_fix {G H : Type} [Group G] [Group H] (e : G ≃* H) (τ : MulAut G) (s : H) :
     MulAut.congr e τ s = s ↔ τ (e.symm s) = e.symm s := by

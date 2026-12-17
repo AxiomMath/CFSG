@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.H13.NQS13410Y
 public import CFSG.Quasithin.H13.NQS134HatNu
 public import CFSG.Quasithin.H13.NQS13410X
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -15,8 +22,6 @@ open scoped IsMulCommutative commutatorElement
 theorem l3_comm_pow_four : ∀ g : L3.Γ, g ≠ 1 → g ^ 4 = 1 →
     ∃ h : L3.Γ, (g * h * g⁻¹ * h⁻¹) ^ 4 ≠ 1 := by
   decide +kernel
-
-theorem l3_moves : ∀ p : L3.Vec, p ≠ 0 → ∃ g : L3.Γ, L3.act g p ≠ p := by decide +kernel
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
@@ -67,9 +72,9 @@ theorem relIndex_le_sixteen_of_l3Block {K R : Subgroup G} (hB : IsLnBlock K 3) {
   have hU2 : IsPGroup 2 (blockU K) := hQ2.to_le hUQ
   have hxQ : x ∈ normalizer (Q : Set G) := hKQn hxK
   have hxU : x ∈ normalizer (blockU K : Set G) :=
-    mem_normalizer_commutator (hKQn hxK) (le_normalizer hxK)
+    mem_normalizer_commutator_of_mem (hKQn hxK) (le_normalizer hxK)
   have hQU : Q ≤ normalizer (blockU K : Set G) := fun q hq =>
-    mem_normalizer_commutator (le_normalizer hq)
+    mem_normalizer_commutator_of_mem (le_normalizer hq)
       (le_normalizer (LieType.BorelTits.pCoreOf_le 2 K hq))
   have hUZ : (blockZ K).relIndex (blockU K) = 8 := by
     have := Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective β hβ).toEquiv
@@ -142,14 +147,6 @@ theorem relIndex_le_sixteen_of_l3Block {K R : Subgroup G} (hB : IsLnBlock K 3) {
   rw [hcR]
   omega
 
-omit [Finite G] in
-theorem isSylowTwoOf_restrict {P H A : Subgroup G} (hP : IsSylowTwoOf P A) (hPH : P ≤ H)
-    (hHA : H ≤ A) : IsSylowTwoOf P H := by
-  refine ⟨hPH, hP.2.1, fun h => hP.2.2 ?_⟩
-  show 2 ∣ P.relIndex A
-  rw [← relIndex_mul_relIndex P H A hPH hHA]
-  exact Dvd.dvd.mul_right h _
-
 theorem c137_KR (hC137 : U3.C137StatementFiveZ) (S : A6.Setting134 G T L V) {K W : Subgroup G}
     (hKf : quasithinIsFaithfulLocal T K) (hTK : T ≤ normalizer (K : Set G))
     (hTsyl : IsSylowTwoOf T (K ⊔ T)) (hcharK : CharTwo K)
@@ -183,7 +180,7 @@ theorem c137_KR (hC137 : U3.C137StatementFiveZ) (S : A6.Setting134 G T L V) {K W
   have hXeq : K ⊔ TX = X :=
     le_antisymm (sup_le le_sup_left inf_le_right) (sup_le le_sup_left (hRTX.trans le_sup_right))
   have hdecomp : ∀ x ∈ X, ∃ l ∈ K, ∃ t ∈ TX, x = l * t := fun x hx => by
-    obtain ⟨k, hk, r, hr, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hRK hx
+    obtain ⟨k, hk, r, hr, rfl⟩ := SBd8.mem_sup_of_le_normalizer hRK hx
     exact ⟨k, hk, r, hRTX hr, rfl⟩
   have hcomp : K ∈ cComp X := by
     obtain ⟨hne, hperf, hsub, hmin⟩ := hKf.1.2.1
@@ -191,7 +188,7 @@ theorem c137_KR (hC137 : U3.C137StatementFiveZ) (S : A6.Setting134 G T L V) {K W
     · exact IsSubnormal.step le_sup_left (Subgroup.normal_subgroupOf_of_le_normalizer
         (_root_.sup_le (fun x hx => Subgroup.le_normalizer hx) hRK)) (IsSubnormal.refl _)
     · exact hmin K' hK'K hK'ne hK'perf
-        (A3.subnormal_trans (A3.subnormal_of_le_of_le hK'sub hK'K.le le_sup_left) hsub)
+        (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_le_of_le hK'sub hK'K.le le_sup_left) hsub)
   have hautT : autOn TX W ≤ autOn K W := by
     rw [autOn_eq_top_of_l32 hnat]
     exact le_top
@@ -212,7 +209,7 @@ theorem c137_KR (hC137 : U3.C137StatementFiveZ) (S : A6.Setting134 G T L V) {K W
       show (g : G) * u * (g : G)⁻¹ = u
       rw [h, mul_inv_cancel_right]
   have huK : ¬ K ≤ centralizer ({u} : Set G) := fun h => by
-    obtain ⟨γ, hγ⟩ := l3_moves _ hp0
+    obtain ⟨γ, hγ⟩ := L3.act_nofix _ hp0
     obtain ⟨g, hgK, hgγ⟩ := C.image_K γ
     exact hγ (hgγ ▸ (hfixu g).2 (h hgK))
   have hM₀X : M₀ < X := lt_of_le_of_ne inf_le_left fun h =>
@@ -229,7 +226,7 @@ theorem c137_KR (hC137 : U3.C137StatementFiveZ) (S : A6.Setting134 G T L V) {K W
       img_le := fun _ _ => mem_top _
       P_iff := fun g hgK => by
         rw [mem_l3Stab, hfixu]
-        exact ⟨fun h => mem_inf.2 ⟨mem_sup_left hgK, h⟩, fun h => (mem_inf.1 h).2⟩ }
+        exact ⟨fun h => mem_inf.2 ⟨Subgroup.mem_sup_left hgK, h⟩, fun h => (mem_inf.1 h).2⟩ }
   have hmax : ∀ H : Subgroup G, M₀ ≤ H → H ≤ X → H = M₀ ∨ H = X := fun H h1 h2 => by
     rcases D.eq_or_eq_of_le_sup le_top (fun Y hY _ => l3Stab_max hp0 hY) h1
       (h2.trans hXeq.symm.le) with h | h
@@ -246,7 +243,7 @@ theorem c137_KR (hC137 : U3.C137StatementFiveZ) (S : A6.Setting134 G T L V) {K W
     exact hW1
   have hclause : LieModel (↥K ⧸ CFSG.pCore 2 ↥K) .PSL 3 2 1 →
       Nat.card ↥⁅W, K⁆ = 8 ∧ ∃ v ∈ ⁅W, K⁆, v ≠ 1 ∧ M₀ = X ⊓ centralizer ({v} : Set G) :=
-    fun _ => ⟨by rw [hWK]; exact card_eq_eight_of_l32 hnat, u, by rw [hWK]; exact huW, hu1, rfl⟩
+    fun _ => ⟨by rw [hWK]; exact L32NSym.card_of_natural hnat, u, by rw [hWK]; exact huW, hu1, rfl⟩
   rcases hC137 G X TX W K M₀ M₀ hcharX hsylX hdecomp hcomp hcharK (Or.inl hK3)
       (Or.inr (Or.inl hautT)) hTXM le_rfl hM₀X hmax (Or.inl rfl) hredX hWK1 hclause with
     h | h | h | h
@@ -267,7 +264,7 @@ theorem centralizer_u_le_L1T (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
   set Y := K ⊓ centralizer ({u} : Set G) with hY
   have hTKY : T ⊓ K ≤ Y := le_inf inf_le_right fun t ht =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.mp huT t (mem_inf.1 ht).1)
-  have hsylY : IsSylowTwoOf (T ⊓ K) Y := isSylowTwoOf_restrict hsyl hTKY inf_le_left
+  have hsylY : IsSylowTwoOf (T ⊓ K) Y := ya7_isSylowTwoOf_restrict hsyl hTKY inf_le_left
   set uW : ↥W := ⟨u, huW⟩ with huWdef
   have hp0 : C.c uW ≠ 0 := C.c_ne_zero (fun h => hu1 (congrArg Subtype.val h))
   have hO : oTwoRes Y ≤ L₁Of L (fsuV1 T V) := by
@@ -301,7 +298,7 @@ theorem centralizer_u_le_L1T (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
         have := congrArg Subtype.val hs
         simpa using this
       have hm' : (x ^ 3) ^ m = 1 := by rw [← pow_mul, mul_comm, pow_mul, hxm, one_pow]
-      exact mem_bot.1 (mem_of_pow_odd_mem hs' hm (by rw [hm']; exact one_mem _))
+      exact mem_bot.1 (LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hs' hm (by rw [hm']; exact one_mem _))
     by_cases hx1 : x = 1
     · rw [hx1]
       exact one_mem _
@@ -331,12 +328,12 @@ theorem pCoreOf_centralizer_u_eq (S : A6.Setting134 G T L V) {K : Subgroup G}
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.mp hg u huZ).symm
   have hTu : T ≤ centralizer ({u} : Set G) := fun t ht =>
     hZC (mem_centralizer_iff.2 fun z hz =>
-      (mem_centralizer_iff.mp (U3.s134_Z_le_center T hz).2 t ht).symm)
+      (mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 t ht).symm)
   have hRM₀ : R ≤ M₀ := le_inf le_sup_right (hRT.trans hTu)
   have hM₀R : M₀ ≤ normalizer (R : Set G) := by
     intro m hm
     obtain ⟨hmX, hmu⟩ := mem_inf.1 hm
-    obtain ⟨k, hk, r, hr, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hRK hmX
+    obtain ⟨k, hk, r, hr, rfl⟩ := SBd8.mem_sup_of_le_normalizer hRK hmX
     have hku : k ∈ centralizer ({u} : Set G) := by
       have e : k = k * r * r⁻¹ := by group
       rw [e]
@@ -353,7 +350,7 @@ theorem pCoreOf_centralizer_u_eq (S : A6.Setting134 G T L V) {K : Subgroup G}
   have hsylX : IsSylowTwoOf (T ⊓ X) X :=
     A4.isSylowTwoOf_inf_normal hTsyl hXKT (sup_le (le_sup_left.trans le_normalizer) hTX')
   have hsylM : IsSylowTwoOf (T ⊓ X) M₀ :=
-    isSylowTwoOf_restrict hsylX (le_inf inf_le_right (inf_le_left.trans hTu)) inf_le_left
+    ya7_isSylowTwoOf_restrict hsylX (le_inf inf_le_right (inf_le_left.trans hTu)) inf_le_left
   have hOT : pCoreOf 2 M₀ ≤ T :=
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hsylM).trans inf_le_left
   have h2 : pCoreOf 2 M₀ ≤ R :=
@@ -395,13 +392,13 @@ theorem not_l32_of_hat_of_mem (hC137 : U3.C137StatementFiveZ)
   have hL1L : L₁ ≤ L := (oTwoRes_le _).trans inf_le_left
   have hyL : y ∈ L := hL1L hyL1
   have hyZL : y ∈ A6.o2Z L := U3.s134_centralizer_le_o2Z S ⟨hyL, hyV⟩
-  have hred := twoReduced_R2 (K ⊔ T)
+  have hred := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
   have hWe : IsElemAbelian 2 W := ⟨‹_›, fun w hw => hred.2.2.1.2 w (hWR hw)⟩
-  have hWT : W ≤ T := (hWR.trans (R2_le_pCoreOf (K ⊔ T))).trans
+  have hWT : W ≤ T := (hWR.trans (reducedAggregate_le_pCoreOf (K ⊔ T))).trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)
   have hW1 : W ≠ ⊥ := by
     intro h
-    have h8 := card_eq_eight_of_l32 hnat
+    have h8 := L32NSym.card_of_natural hnat
     rw [h, Subgroup.card_bot] at h8
     omega
   obtain ⟨u, huW, huT, hu1⟩ := exists_mem_centralizer_ne_one hKf.1.1 hWT hTW hW1
@@ -419,14 +416,14 @@ theorem not_l32_of_hat_of_mem (hC137 : U3.C137StatementFiveZ)
     obtain ⟨hkK, hku⟩ := mem_inf.1 hk
     rw [mem_centralizer_iff]
     intro z hz
-    have hZT : Z ≤ T := fun x hx => (U3.s134_Z_le_center T hx).1
+    have hZT : Z ≤ T := fun x hx => (SzF53B2.B2Base.zb_le_S T hx).1
     have hcN : U3.cZ T K ≤ normalizer (W : Set G) := (inf_le_left.trans hZT).trans hTW
-    obtain ⟨w, hw, c, hc, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hcN (hZW hz)
+    obtain ⟨w, hw, c, hc, rfl⟩ := SBd8.mem_sup_of_le_normalizer hcN (hZW hz)
     have hwZ : w ∈ Z := by
       have e : w = w * c * c⁻¹ := by group
       rw [e]
       exact mul_mem hz (inv_mem (mem_inf.1 hc).1)
-    have hwT : w ∈ centralizer (T : Set G) := (U3.s134_Z_le_center T hwZ).2
+    have hwT : w ∈ centralizer (T : Set G) := (SzF53B2.B2Base.zb_le_S T hwZ).2
     have hkw : w * k = k * w := by
       by_cases hw1 : (⟨w, hw⟩ : ↥W) = 1
       · rw [show w = 1 from congrArg Subtype.val hw1, one_mul, mul_one]
@@ -451,14 +448,14 @@ theorem not_l32_of_hat_of_mem (hC137 : U3.C137StatementFiveZ)
       exact inf_le_left
     have := hCchar
     have h2 : normalizer (baum Q : Set G) ≤ normalizer (Cc : Set G) := by
-      have h3 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have h3 := Holt.General.NoRelevant.normalizer_le_normalizer_map
         (Cc.subgroupOf (baum Q))
       rwa [Subgroup.map_subgroupOf_eq_of_le hCB] at h3
     have hLC : L ⊔ T ≤ normalizer (Cc : Set G) :=
       (LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans
         ((normalizer_le_normalizer_baum Q).trans h2)
     have hCT : Cc ≤ T := hCB.trans (inf_le_left.trans hQT)
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨Cc, hC1, S.h13.sylow.1.to_le hCT, rfl⟩ : IsTwoLocal (normalizer (Cc : Set G)))
     have hM := S.uniqueM.2 M' ⟨hM', hLC.trans hle⟩
     exact hKM ((le_sup_left.trans hXC).trans (hM ▸ hle))
@@ -469,7 +466,7 @@ theorem not_l32_of_hat_of_mem (hC137 : U3.C137StatementFiveZ)
         (LieType.BorelTits.le_normalizer_pCoreOf 2 K)
         (hTK.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
     have hyR : y ∈ normalizer (R : Set G) :=
-      LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ T) (mem_sup_left hyL1)
+      LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ T) (Subgroup.mem_sup_left hyL1)
     have h16 := relIndex_le_sixteen_of_l3Block hB hyK hy3 hR2 hQKR hRK hyR
     have hcharL : CharTwo L := A5.charTwo_of_faithful S.h13.qtke.2.1 S.h13.sylow S.h13.faithful
     have hLp : ⁅L, L⁆ = L := perfect_of_mem_cComp S.h13.faithful.1.2.1
@@ -488,7 +485,7 @@ theorem not_l32_of_hat_of_mem (hC137 : U3.C137StatementFiveZ)
       have hs' : y ^ 2 ^ s = 1 := by
         have := congrArg Subtype.val hs
         simpa using this
-      have hy1 : y = 1 := mem_bot.1 (mem_of_pow_odd_mem (m := 3) hs' (Nat.odd_iff.2 rfl)
+      have hy1 : y = 1 := mem_bot.1 (LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem (m := 3) hs' (Nat.odd_iff.2 rfl)
         (by rw [hy3]; exact one_mem _))
       exact hyW (hy1 ▸ one_mem _)
     have h64 := four_pow_three_le_nu_pCoreOf hLp hyL hy3 hcO
@@ -508,7 +505,7 @@ theorem not_l32_of_hat_of_mem (hC137 : U3.C137StatementFiveZ)
     omega
   ·
     have hc : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 168 :=
-      card_of_statedClassicalModel_psl32 (statedClassicalModel_of_lieModel_psl32 hK3)
+      StatedAPI.card_of_statedClassicalModel_psl_three_two (statedClassicalModel_of_lieModel_psl32 hK3)
     have h360 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
       rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
       decide

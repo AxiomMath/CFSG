@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S45.LKCent
 public import CFSG.GH74.Generic.S45.LTransfer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -63,7 +64,7 @@ theorem mem_lift_of_involution {x : G} {K : Subgroup (CentralizerBar x)} {K₀ :
     have hu2 : (⟨w, hwC⟩ : ↥(centralizer ({x} : Set G))) *
         (⟨w, hwC⟩ : ↥(centralizer ({x} : Set G))) = 1 := Subtype.ext hw2
     have h1' := eq_one_of_isPGroup_of_mem_pPrimeCore
-      (isPGroup_zpowers_of_mul_self_eq_one hu2) (mem_zpowers _) hwmem
+      (isPGroup_zpowers_of_mul_self hu2) (mem_zpowers _) hwmem
     exact congrArg Subtype.val h1'
   rw [hvkw, hw, mul_one]
   exact hk

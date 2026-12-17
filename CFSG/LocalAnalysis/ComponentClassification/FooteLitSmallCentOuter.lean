@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitE8Generation
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -15,25 +17,25 @@ theorem iSup_eqLocus_eq_top_of_not_le_range
     (hV : IsKleinFour V) (hVI : ¬ V ≤ (MulAut.conj : S →* MulAut S).range) :
     ⨆ (u : MulAut S) (_ : u ∈ V) (_ : u ≠ 1),
       MonoidHom.eqLocus u.toMonoidHom (MonoidHom.id S) = ⊤ := by
-  obtain ⟨-, hZ⟩ := open_isQuasisimple_of_isSimpleGroup hnc
+  obtain ⟨-, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnc
   set c : S →* MulAut S := MulAut.conj with hc
-  have hcinj : Function.Injective c := injective_mulAut_conj hZ
+  have hcinj : Function.Injective c := conj_injective_of_center_bot hZ
   set Inn := c.range with hInn
   let eInn : S ≃* Inn := MonoidHom.ofInjective hcinj
   have : IsSimpleGroup Inn := eInn.symm.isSimpleGroup
   have hInnc : ∃ a b : Inn, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hnc
     exact ⟨eInn a, eInn b, fun h => hab (eInn.injective (by rw [map_mul, map_mul, h]))⟩
-  obtain ⟨hqI, hZI⟩ := open_isQuasisimple_of_isSimpleGroup hInnc
+  obtain ⟨hqI, hZI⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hInnc
   let eQ : Inn ⧸ center Inn ≃* S :=
     ((QuotientGroup.quotientMulEquivOfEq hZI).trans QuotientGroup.quotientBot).trans eInn.symm
   have hDI : AschbacherKnownGroup.HasDihedralSylowTwo (Inn ⧸ center Inn) :=
-    hasDihedralSylowTwo_of_equiv eQ.symm hD
+    CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer eQ.symm hD
   have hfact : (Nat.card (center Inn)).factorization 2 ≤ 1 := by
     rw [hZI, card_bot]
     simp
   have hV4 : AschbacherKnownGroup.IsFourGroup V :=
-    ⟨⟨@IsKleinFour.isMulCommutative V _ hV, fun x hx => sq_eq_one_of_isKleinFour hV hx⟩,
+    ⟨⟨@IsKleinFour.isMulCommutative V _ hV, fun x hx => kleinFour_sq hV hx⟩,
       hV.card_four⟩
   have hgen := hK.dihedral_cover_generation (MulAut S) Inn V hqI hDI hfact
     (le_normalizer_range_conj V) hV4

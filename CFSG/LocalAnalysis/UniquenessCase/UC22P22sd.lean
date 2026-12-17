@@ -21,23 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace P22s
 
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj {A : Subgroup G} {g : G} (h : A.map (MulAut.conj g).toMonoidHom = A) :
-    g ∈ normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      simpa using h1
-    rwa [← this]
-
 theorem mem_normalizer_jOf (D : Data G) {g : G} (hg : g ∈ normalizer (proofS D : Set G)) :
     g ∈ normalizer (jOf D.T : Set G) := by
   have hJS := jOf_le_proofS D

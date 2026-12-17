@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section16Stmts
 public import CFSG.RankThree.Coprime.CommutingActionGeneration
 public import CFSG.GH74.Uniqueness.Setup
+import CFSG.FeitThompson.Definitions.LocalComplementaryPrimeConstraint
 
 public section
 
@@ -14,9 +15,6 @@ open scoped commutatorElement
 section Transport
 
 variable {X : Type*} [Group X]
-
-theorem map_subtype_top (H : Subgroup X) : (⊤ : Subgroup ↥H).map H.subtype = H := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem map_actionCommutator_conj {A H : Subgroup X} [MulDistribMulAction ↥A ↥H]
     (hsmul : ∀ (a : ↥A) (y : ↥H), ((a • y : ↥H) : X) = a * y * (a : X)⁻¹) (L : Subgroup ↥H) :
@@ -109,7 +107,7 @@ theorem commutator_zpowers_eq_iSup {Y W : Subgroup X} {t : X} (hY : Odd (Nat.car
     (p := 2) (B := ↥W) (W := ↥(zpowers t)) (H := ↥Y) (le_of_eq_of_le (by norm_num) hW4.ge)
     (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hY) hcomm hcop
   calc ⁅zpowers t, Y⁆ = (actionCommutator ↥(zpowers t) (⊤ : Subgroup ↥Y)).map Y.subtype := by
-        rw [map_actionCommutator_conj hsmulT, map_subtype_top]
+        rw [map_actionCommutator_conj hsmulT, FeitThompson.map_top_subtype]
     _ = (⨆ (b : ↥W) (_ : b ≠ 1), actionCommutator ↥(zpowers t)
           (CFSG.fixedPointSubgroup (zpowers b) ↥Y)).map Y.subtype := by rw [hgen]
     _ = ⨆ (b : ↥W) (_ : b ≠ 1), ⁅zpowers t, centralizer ({(b : X)} : Set X) ⊓ Y⁆ := by
@@ -154,7 +152,7 @@ theorem commutator_zpowers_kGrp (M : Subgroup X) (hZ : IsInvariantInvolutionSet 
   have hidem := (CFSG.RankThree.Coprime.solvable_coprime_fixed_commutator_factorization
     (A := ↥(zpowers t)) (H := ↥O) (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hOodd) hcop).2.2.2
   have hmap := congrArg (Subgroup.map O.subtype) hidem
-  simp only [map_actionCommutator_conj hsmul, map_subtype_top] at hmap
+  simp only [map_actionCommutator_conj hsmul, FeitThompson.map_top_subtype] at hmap
   exact hmap
 
 theorem ZDSetup.lemma161 {M : Subgroup X} (S : ZDSetup X Z M) : Lemma161Stmt Z M := by

@@ -3,21 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H21
 public import CFSG.RankThree.SteinbergR3EHigherLinearOuterOrder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F
 
 open CFSG.Quasithin CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem card_mulAut_dvd_of_outer {Y : Type} [Group Y] [Finite Y] {c : ℕ}
-    (h : Nat.card (Outer Y) ∣ c) : Nat.card (MulAut Y) ∣ c * Nat.card Y := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (inner Y)
-  have h2 : Nat.card (inner Y) ∣ Nat.card Y := by
-    have := card_eq_ker_mul_range (MulAut.conj : Y →* MulAut Y)
-    exact ⟨_, this.trans (mul_comm _ _)⟩
-  rw [h1]
-  exact Nat.mul_dvd_mul h h2
 
 theorem card_mulAut_dvd_of_psl34 {Y : Type} [Group Y] [Finite Y] (h : IsPSL 3 2 2 Y) :
     Nat.card (MulAut Y) ∣ 12 * Nat.card Y := by
@@ -28,7 +20,7 @@ theorem card_mulAut_dvd_of_psl34 {Y : Type} [Group Y] [Finite Y] (h : IsPSL 3 2 
     e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
         3 K))
-  refine card_mulAut_dvd_of_outer ?_
+  refine RankThree.PartTwo.Sec14.Ronan148K.card_mulAut_dvd_of_outer_dvd ?_
   rw [Nat.card_congr (equivalence e').toEquiv]
   simpa using hO
 

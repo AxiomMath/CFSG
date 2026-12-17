@@ -49,19 +49,6 @@ theorem map_eq_range {K : Subgroup (MulAut W)} {π : TensorG2 F →* ↥K}
     rw [congrHom_tensor hd γ₀, rho_apply]
     rfl
 
-theorem isQuasisimple_of_simple_nonabelian {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) : CFSG.IsQuasisimple X := by
-  refine isQuasisimple_of_perfect_of_isSimpleGroup ?_ hs
-  have hc : (commutator X).Normal := inferInstance
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h0 | h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have : ⁅a, b⁆ ∈ commutator X :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h0, Subgroup.mem_bot, commutatorElement_def] at this
-    exact hab (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp this))
-  · exact ⟨h1⟩
-
 theorem ne_bot_of_nonabelian {L : Subgroup (MulAut W)} (hnc : ∃ x y : ↥L, x * y ≠ y * x) :
     L ≠ ⊥ := by
   rintro rfl

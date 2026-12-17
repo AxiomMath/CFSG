@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7BAbsC
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,18 +15,12 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-private theorem sq_eq_one_of_natCard_eq_two {H : Type*} [Group H] (h : Nat.card H = 2) (x : H) :
-    x ^ 2 = 1 := by
-  have hb : (⊥ : Subgroup H).index = 2 := by rw [Subgroup.index_bot]; exact h
-  have := Subgroup.sq_mem_of_index_two (H := (⊥ : Subgroup H)) hb x
-  simpa using this
-
 private theorem isMulCommutative_of_natCard_eq_two {H : Type*} [Group H] (h : Nat.card H = 2) :
     IsMulCommutative H := by
   refine IsMulCommutative.of_comm fun x y => ?_
-  have hx2 : x ^ 2 = 1 := sq_eq_one_of_natCard_eq_two h x
-  have hy2 : y ^ 2 = 1 := sq_eq_one_of_natCard_eq_two h y
-  have hxy2 : (x * y) ^ 2 = 1 := sq_eq_one_of_natCard_eq_two h (x * y)
+  have hx2 : x ^ 2 = 1 := sq_eq_one_of_card_two h x
+  have hy2 : y ^ 2 = 1 := sq_eq_one_of_card_two h y
+  have hxy2 : (x * y) ^ 2 = 1 := sq_eq_one_of_card_two h (x * y)
   have hx : x⁻¹ = x := by
     have h2 : x * x = 1 := by rw [← pow_two]; exact hx2
     exact (eq_inv_of_mul_eq_one_left h2).symm
@@ -53,25 +48,10 @@ private theorem commutatorElement_mem_of_relIndex_two {M K : Subgroup G}
     exact hq
   exact Subgroup.mem_subgroupOf.mp hmem
 
-private theorem mem_sup_exists_mul_of_le_normalizer_aux {H K : Subgroup G}
-    (h : H ≤ normalizer (K : Set G)) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ a ∈ H, ∃ b ∈ K, x = a * b := by
-  change x ∈ (↑(H ⊔ K) : Set G) ↔ ∃ a ∈ H, ∃ b ∈ K, x = a * b
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right H K h, Set.mem_mul]
-  constructor
-  · rintro ⟨a, ha, b, hb, hab⟩; exact ⟨a, ha, b, hb, hab.symm⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩; exact ⟨a, ha, b, hb, rfl⟩
-
-private theorem le_normalizer_of_relIndex_two_aux {W M : Subgroup G} (hMW : M ≤ W)
+public theorem le_normalizer_of_relIndex_two_aux {W M : Subgroup G} (hMW : M ≤ W)
     (h2 : M.relIndex W = 2) : W ≤ normalizer (M : Set G) := by
   have : (M.subgroupOf W).Normal := Subgroup.normal_of_index_eq_two h2
   exact Subgroup.le_normalizer_of_normal_subgroupOf hMW
-
-theorem relIndex_eq_of_card_eq_mul [Finite G] {H K : Subgroup G} (hHK : H ≤ K) {n : ℕ}
-    (h : Nat.card ↥K = n * Nat.card ↥H) : H.relIndex K = n := by
-  have hcard := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [inf_of_le_left hHK, h] at hcard
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos hcard
 
 theorem y7b_sq_mem_of_relIndex_two {M K : Subgroup G} (_hMK : M ≤ K) (h2 : M.relIndex K = 2) :
     ∀ a ∈ K, a ^ 2 ∈ M := by

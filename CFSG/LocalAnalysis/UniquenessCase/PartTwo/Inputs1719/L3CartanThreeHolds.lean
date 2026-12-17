@@ -10,6 +10,11 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXL3M
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3317A
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S13xo
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522D42Eight
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -84,7 +89,7 @@ theorem exists_sl3_cover
       norm_num
     have hdvd48 : Nat.card (Subgroup.center K) ∣ 48 := by
       have hq' : CFSG.IsQuasisimple K :=
-        CFSG.Quasithin.EmptyFaithfulMultiple.Insp15418.isQuasisimple_of_open hq
+        ClassicalInvolution.ModelFacts.native_isQuasisimple hq
       have h := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier
         (X := K ⧸ Subgroup.center K) hq' (MulEquiv.refl _)
       rwa [hM48] at h
@@ -126,7 +131,7 @@ theorem exists_sl3_cover
       rw [ker_proj, CFSG.Quasithin.H13.P31X.l3_card_scalars, hF]
       norm_num
     have hcardSL : Nat.card (hopfMultiplier (projectiveSL 3 F)) = 48 := by
-      rw [← CFSG.Quasithin.H13.L3317.card_hopfMultiplier_congr e, hM48]
+      rw [← OddStandard.ONanRec.B2.card_hopfMultiplier_congr e, hM48]
     have hcard : Nat.card (hopfMultiplier (projectiveSL 3 F)) =
         Nat.card (proj 3 F).ker * 16 := by
       rw [hcardSL, hker3]
@@ -168,12 +173,12 @@ theorem le_pRank_cartan_of_sl3_cover {F : Type} [Field F] [Finite F] {f : ℕ}
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : CharP F 2 := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwlie_charP_two (n := f) hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := f) hF
   have hSL3perf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) F) :=
     CFSG.LinearGroups.special_linear_isPerfect (n := 3) (by norm_num) (Or.inl (by norm_num))
   have hZ3 : Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F)) = 3 := by
     rw [← scalars_eq_center, CFSG.Quasithin.H13.P31X.l3_card_scalars, hF]
-    exact Nat.gcd_eq_left (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22s13xo_three_dvd_sub_one hf)
+    exact Nat.gcd_eq_left (three_dvd_two_pow_sub_one_of_even hf)
   have hcenter_map : (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F)).map α =
       Subgroup.center K :=
     CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel α hαsurj hαker
@@ -211,7 +216,7 @@ theorem le_pRank_cartan_of_sl3_cover {F : Type} [Field F] [Finite F] {f : ℕ}
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.exists_sylow_unitriangular
       (K := F) 2 (n := 3) (by norm_num)
   have hUsyl : IsSylowTwoOf (unitriangular 3 F) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hUp : IsPGroup 2 (unitriangular 3 F) := hUsyl.2.1
   have hSp : IsPGroup 2 ((unitriangular 3 F).map α) := hUp.map α
   have hSsyl : IsSylowTwoOf ((unitriangular 3 F).map α) ⊤ :=
@@ -225,7 +230,7 @@ theorem le_pRank_cartan_of_sl3_cover {F : Type} [Field F] [Finite F] {f : ℕ}
       rw [CFSG.LieType.Steinberg.CentralExt.SLClosed.card_rootsOfUnity_eq_gcd,
         Fintype.card_eq_nat_card, hF]
       exact Nat.gcd_eq_left
-        (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22s13xo_three_dvd_sub_one hf)
+        (three_dvd_two_pow_sub_one_of_even hf)
     rw [hmu]
   have hTelem : IsElemAbelian 3 (l3ThreeTorus F) := isElemAbelian_l3ThreeTorus
   have hTnorm : l3ThreeTorus F ≤
@@ -271,9 +276,9 @@ theorem le_pRank_cartan_of_sl3_cover {F : Type} [Field F] [Finite F] {f : ℕ}
           have hZ3 : Nat.card (Subgroup.center K) = 3 := by omega
           exact absurd (by rw [hZ3]) h3
         · exact h
-      obtain ⟨ζ, hζ⟩ := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwlie_exists_zeta
+      obtain ⟨ζ, hζ⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one
         (p := 3) Nat.prime_three (by rw [hF]; exact
-          CFSG.LocalAnalysis.UniquenessCase.UC22.uc22s13xo_three_dvd_sub_one hf)
+          three_dvd_two_pow_sub_one_of_even hf)
       let x : Matrix.SpecialLinearGroup (Fin 3) F := dHom (k := F) (ζ, (1 : Fˣ))
       have hζ3 : ζ ^ 3 = 1 := by
         simpa [hζ] using pow_orderOf_eq_one ζ
@@ -314,7 +319,7 @@ theorem le_pRank_cartan_of_sl3_cover {F : Type} [Field F] [Finite F] {f : ℕ}
         rw [Nat.card_zpowers, horder]
         norm_num
       have hE : IsElemAbelian 3 (Subgroup.zpowers (α x)) :=
-        CFSG.Open.isElemAbelian_zpowers (p := 3) hαx3
+        Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) hαx3
       have hEN : Subgroup.zpowers (α x) ≤ Subgroup.normalizer
           (((unitriangular 3 F).map α : Subgroup K) : Set K) :=
         Subgroup.zpowers_le.mpr hαxN
@@ -330,13 +335,13 @@ theorem k_L3CartanThree_holds :
   obtain ⟨F, hField, hFin, hF, α, hαsurj, hαker⟩ :=
     exists_sl3_cover hadm hf hL hq hodd
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwlie_charP_two (n := f) hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := f) hF
   have hmain := le_pRank_cartan_of_sl3_cover (K := K) hF hf α hαsurj hαker
   obtain ⟨P, hP⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.exists_sylow_unitriangular
       (K := F) 2 (n := 3) (by norm_num)
   have hUsyl : IsSylowTwoOf (unitriangular 3 F) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hSsyl : IsSylowTwoOf ((unitriangular 3 F).map α) ⊤ :=
     CFSG.Quasithin.isSylowTwoOf_top_map_of_surjective hUsyl α hαsurj
   obtain ⟨eN⟩ :=

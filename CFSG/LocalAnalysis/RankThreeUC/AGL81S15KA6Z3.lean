@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsSmall
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,14 +41,11 @@ theorem pow_apply_eq_self (g : MulAut V) (v : V) (h : g v = v) (n : ℕ) : (g ^ 
   | zero => simp
   | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
 
-theorem inv_eq_self_of_sq (hV : ∀ v : V, v ^ 2 = 1) (x : V) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hV x)
-
 theorem fpf (hV : ∀ v : V, v ^ 2 = 1) (g : MulAut V) (m : ℕ) (hg : g ^ (2 * m + 1) = 1) (w : V)
     (h : g (dlt g w) = dlt g w) : dlt g w = 1 := by
   have hgw : g (g w) = w := by
     simp only [dlt_apply, map_mul, map_inv] at h
-    rw [inv_eq_self_of_sq hV, inv_eq_self_of_sq hV] at h
+    rw [inv_eq_self_of_exp hV, inv_eq_self_of_exp hV] at h
     have h2 : g w * g (g w) = g w * w := by rw [h]; exact mul_comm _ _
     exact mul_left_cancel h2
   have h2 : (g ^ 2) w = w := by rw [pow_two, MulAut.mul_apply, hgw]
@@ -151,12 +151,6 @@ theorem card_map_dlt_mul_card_fix [Finite V] (g : MulAut V) (A : Subgroup V) :
 theorem stab_mul {W : Subgroup V} {a b : MulAut V} (ha : ∀ w ∈ W, a w ∈ W)
     (hb : ∀ w ∈ W, b w ∈ W) : ∀ w ∈ W, (a * b) w ∈ W := fun w hw => ha _ (hb w hw)
 
-theorem stab_pow {W : Subgroup V} {a : MulAut V} (ha : ∀ w ∈ W, a w ∈ W) (n : ℕ) :
-    ∀ w ∈ W, (a ^ n) w ∈ W := by
-  induction n with
-  | zero => intro w hw; simpa using hw
-  | succ n ih => intro w hw; rw [pow_succ, MulAut.mul_apply]; exact ih _ (ha w hw)
-
 theorem fpf_on_sixteen [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (g : MulAut V) (hg5 : g ^ 5 = 1)
     (W I : Subgroup V) (hIW : I ≤ W) (hI16 : Nat.card I = 16) (hWc : Nat.card W ≤ 64)
     (hgW : ∀ w ∈ W, g w ∈ W) (hgI : ∀ y ∈ I, g y ∈ I) (hgneW : ∃ w ∈ W, g w ≠ w) :
@@ -254,27 +248,6 @@ end Basic
 
 section GroupPart
 
-theorem normal_top_or_central {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hcomm : commutator Q ≤ N := by
-      have : IsMulCommutative (Subgroup.center Q) := inferInstance
-      exact Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
-theorem finite_mulAut (V : Type) [Group V] [Finite V] : Finite (MulAut V) :=
-  Finite.of_injective (fun f : MulAut V => (f : V → V)) DFunLike.coe_injective
-
 variable {V : Type} [CommGroup V]
 
 @[expose] def actKer (L : Subgroup (MulAut V)) (W : Subgroup V) : Subgroup ↥L where
@@ -311,14 +284,14 @@ theorem faithful [Finite V] (L : Subgroup (MulAut V)) (hL : IsTripleCoverA6 ↥L
     (hWL : ∀ x ∈ L, ∀ w ∈ W, x w ∈ W) (z : MulAut V) (hzL : z ∈ L)
     (hzc : ∀ y ∈ L, y * z = z * y) (hzW : ∃ w ∈ W, z w ≠ w) :
     ∀ x ∈ L, (∀ w ∈ W, x w = w) → x = 1 := by
-  have := finite_mulAut V
+  have := quotFiniteMulAut V
   intro x hxL hx
   have hnorm := actKer_normal L W hWL
   have hz : (⟨z, hzL⟩ : ↥L) ∉ actKer L W := by
     intro h
     obtain ⟨w, hwW, hzw⟩ := hzW
     exact hzw (h w hwW)
-  rcases normal_top_or_central hL.1 hnorm with htop | hcen
+  rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hL.1 hnorm with htop | hcen
   · exact absurd (by rw [htop]; exact Subgroup.mem_top _) hz
   · by_contra hx1
     have hxK : (⟨x, hxL⟩ : ↥L) ∈ actKer L W := hx
@@ -341,7 +314,7 @@ theorem faithful [Finite V] (L : Subgroup (MulAut V)) (hL : IsTripleCoverA6 ↥L
 
 theorem exists_order_five [Finite V] {L : Subgroup (MulAut V)} (hL : IsTripleCoverA6 ↥L) :
     ∃ u : ↥L, orderOf u = 5 := by
-  have := finite_mulAut V
+  have := quotFiniteMulAut V
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨e⟩ := hL.2.2
   have h360 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
@@ -389,7 +362,7 @@ theorem main_false [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (L₁ L₂ : Subgroup 
     (h₁ : IsTripleCoverA6 ↥L₁) (h₂ : IsTripleCoverA6 ↥L₂)
     (hcom : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (hne : L₁ ⊓ L₂ ≠ ⊥)
     (hcard : Nat.card (commOn V (L₁ ⊓ L₂)) ≤ 2 ^ 6) : False := by
-  have := finite_mulAut V
+  have := quotFiniteMulAut V
   obtain ⟨⟨z, hzmem⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
   have hzL₁ : z ∈ L₁ := hzmem.1

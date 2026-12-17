@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.ARS.Sec5Ten
 public import CFSG.Timmesfeld.ARS.Sec5Maximal
 public import CFSG.Timmesfeld.ARS.Sec8Planes
 public import CFSG.Timmesfeld.ARS.Sec8Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -132,8 +133,8 @@ theorem exists_conjSet_ne (hΔ : IsWeakTI R Δ) (hTI : ¬ IsTI R Δ) {X : Subgro
     exact hTI ⟨hΔ.1, hΔ.2.1, hΔ.2.2.1, fun g => by
       by_cases h1 : Δ ∩ conjSet Δ g = ∅
       · exact Or.inl h1
-      · exact Or.inr (hcon g (Set.nonempty_iff_ne_empty.2 h1))⟩
-  obtain ⟨Y, hY, hYg⟩ := Set.nonempty_iff_ne_empty.2 hg₁.1
+      · exact Or.inr (hcon g (Set.ne_empty_iff_nonempty.1 h1))⟩
+  obtain ⟨Y, hY, hYg⟩ := Set.ne_empty_iff_nonempty.1 hg₁.1
   have hne : conjSet Δ g₁ ≠ Δ := fun e => hg₁.2 (by rw [e, Set.inter_self])
   have hYg' : conjSub Y g₁⁻¹ ∈ Δ := (mem_conjSet).1 hYg
   obtain ⟨s, hs, hsX⟩ := Sec5.exists_mem_stabSet_conjSub_eq hR hiso hnd hΩ hΔ hX hY
@@ -153,14 +154,6 @@ theorem eq_of_mem_conjSet (hΔ : IsWeakTI R Δ) {g : G} (hne : conjSet Δ g ≠ 
   by_contra hXY
   exact hne (Sec5.eq_of_mem_of_mem hR hiso hnd hΩ hΔ (Sec5.isWeakTI_conjSet hR hΔ g)
     (Sec5.card_conjSet Δ g) hX hXg hY hYg hXY)
-
-omit [Finite G] hiso hnd hΩ in
-theorem exists_mem_sup_conjSub_eq_of_opposite {D B : Subgroup G} (hD : D ∈ R)
-    (hDB : Opposite D B) : ∃ y ∈ D ⊔ B, conjSub D y = B := by
-  obtain ⟨d, hd, hd1⟩ := hR.exists_ne_one hD
-  obtain ⟨b, hb, -, hbd⟩ := hDB.2.1 d hd hd1
-  refine ⟨d * b, Subgroup.mul_mem _ (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right hb), ?_⟩
-  rw [conjSub_mul, hbd, ← conjSub_mul, hR.mul_self D hD d hd, conjSub_one]
 
 end Conjugates
 
@@ -268,8 +261,8 @@ theorem exists_mem_conjSet_of_mem_lambdaSet {C : Subgroup G} (hC : C ∈ lambdaS
     hBΔ hAB hQC
   have hDB : Opposite D B := Sec5.opposite_of_centre hR hiso hnd hΩ hΔ hA hQ hQA.symm hDl hDΔ hBl
     hBΔ hAB hQD
-  obtain ⟨y, hy, hDy⟩ := exists_mem_sup_conjSub_eq_of_opposite hR hDl.1.1 hDB
-  obtain ⟨z, hz, hBz⟩ := exists_mem_sup_conjSub_eq_of_opposite hR hBR hCB.symm
+  obtain ⟨y, hy, hDy⟩ := Sec3.exists_mem_sup_conjSub_eq hR hDl.1.1 hDB
+  obtain ⟨z, hz, hBz⟩ := Sec3.exists_mem_sup_conjSub_eq hR hBR hCB.symm
   have hst : ∀ X ∈ R, Commuting X A → X ≤ stabSet Δ := fun X hX hXA =>
     Sec5.le_stabSet_of_commuting hR hΔ hX hA hXA
   have hBst : B ≤ stabSet Δ := Sec5.le_stabSet_of_commuting hR hΔ hBR hQ hBl.1.2.2.symm

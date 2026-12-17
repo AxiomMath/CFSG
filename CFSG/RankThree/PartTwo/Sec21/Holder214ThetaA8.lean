@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Holder214ThetaGen
 public import CFSG.RankThree.PartTwo.Sec21.Hering214EFTrans
 public import CFSG.GH74.Exceptional.LinearFourTwo
 public import Certificates.Certificate799101
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,23 +36,6 @@ theorem F3At.map {K E C : Subgroup G} (h : F3At K E C) (φ : G ≃* G') :
   rw [← Subgroup.map_equiv_normalizer_eq,
     Subgroup.map_le_map_iff_of_injective (f := φ.toMonoidHom) φ.injective] at hDN
   rw [h.2 _ (hP.comap_of_injective φ.toMonoidHom φ.injective) hPD hDN, Subgroup.map_bot]
-
-theorem map_centralizer_equiv (φ : G ≃* G') (U : Subgroup G) :
-    (Subgroup.centralizer (U : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ((U.map φ.toMonoidHom : Subgroup G') : Set G') := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro H h hh
-    have := H _ (Subgroup.mem_map_equiv.mp hh)
-    apply φ.symm.injective
-    rw [map_mul, map_mul]
-    exact this
-  · intro H h hh
-    have := H (φ h) (Subgroup.mem_map_of_mem _ hh)
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact this
 
 end F3At
 
@@ -261,7 +245,7 @@ theorem evenThetaFacts_a8 : EvenThetaFacts ↥(alternatingGroup (Fin 8)) := by
     have hcomm' : ∀ u ∈ Ū.comap ψ.toMonoidHom, ∀ e ∈ Ē.comap ψ.toMonoidHom, u * e = e * u :=
       fun u hu e he => ψ.injective (by rw [map_mul, map_mul]; exact hcomm (ψ u) hu (ψ e) he)
     have hF := (f3At_perm_eight hE9 hU2 hU1 hcomm').map ψ
-    rw [hInn, hĒm, map_centralizer_equiv, hŪm] at hF
+    rw [hInn, hĒm, map_centralizer_of_equiv, hŪm] at hF
     exact hF
 
 theorem evenThetaFacts_of_L42 {X : Type} [Group X] (h : StatedClassicalModel X .PSL 4 2 1) :

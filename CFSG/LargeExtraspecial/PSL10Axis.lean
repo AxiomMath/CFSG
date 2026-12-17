@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.PSL10Fix
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -14,10 +15,6 @@ open scoped MatrixGroups
 
 variable {n : ℕ}
 
-theorem add_self_eq_zero_zmod_two (X : Matrix (Fin n) (Fin n) (ZMod 2)) : X + X = 0 := by
-  ext i j
-  exact CharTwo.add_self_eq_zero (X i j)
-
 theorem sub_one_mul_self_of_mul_self {t : SL(n, ZMod 2)} (ht : t * t = 1) :
     ((t : Matrix (Fin n) (Fin n) (ZMod 2)) - 1) * ((t : Matrix (Fin n) (Fin n) (ZMod 2)) - 1) =
       0 := by
@@ -26,7 +23,7 @@ theorem sub_one_mul_self_of_mul_self {t : SL(n, ZMod 2)} (ht : t * t = 1) :
   have e : ((t : Matrix (Fin n) (Fin n) (ZMod 2)) - 1) * ((t : Matrix (Fin n) (Fin n) (ZMod 2)) -
       1) = ((t : Matrix (Fin n) (Fin n) (ZMod 2)) * t + 1) -
         ((t : Matrix (Fin n) (Fin n) (ZMod 2)) + t) := by noncomm_ring
-  rw [e, h, add_self_eq_zero_zmod_two, add_self_eq_zero_zmod_two, sub_zero]
+  rw [e, h, mat_add_self, mat_add_self, sub_zero]
 
 section Axis
 
@@ -84,35 +81,26 @@ theorem axisGroup_comm (ht : t * t = 1) :
 @[expose] noncomputable def colAction :
     centralizer ({t} : Set SL(n, ZMod 2)) →* Module.End (ZMod 2) (Fin n → ZMod 2) where
   toFun g := Matrix.toLin' (cmat g)
-  map_one' := Matrix.toLin'_one
-  map_mul' _ _ := Matrix.toLin'_mul _ _
+  map_one' := Matrix.mulVecLin_one
+  map_mul' _ _ := Matrix.mulVecLin_mul _ _
 
 theorem colAction_apply (g : centralizer ({t} : Set SL(n, ZMod 2))) (v : Fin n → ZMod 2) :
     colAction g v = cmat g *ᵥ v :=
-  Matrix.toLin'_apply _ _
+  Matrix.mulVecLin_apply _ _
 
 @[expose] noncomputable def rowAction :
     centralizer ({t} : Set SL(n, ZMod 2)) →* Module.End (ZMod 2) (Fin n → ZMod 2) where
   toFun g := Matrix.toLin' (cmat g⁻¹)ᵀ
   map_one' := by
-    rw [inv_one, cmat_one, transpose_one, Matrix.toLin'_one]
+    rw [inv_one, cmat_one, transpose_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' g h := by
-    rw [_root_.mul_inv_rev, cmat_mul, transpose_mul, Matrix.toLin'_mul]
+    rw [_root_.mul_inv_rev, cmat_mul, transpose_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem rowAction_apply (g : centralizer ({t} : Set SL(n, ZMod 2))) (v : Fin n → ZMod 2) :
     rowAction g v = v ᵥ* cmat g⁻¹ := by
-  rw [rowAction, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.toLin'_apply, mulVec_transpose]
-
-theorem det_eq_one_of_mul_self {s : Matrix (Fin n) (Fin n) (ZMod 2)} (hs : s * s = 1) :
-    s.det = 1 := by
-  have h := congrArg Matrix.det hs
-  rw [Matrix.det_mul, Matrix.det_one] at h
-  revert h
-  generalize s.det = d
-  revert d
-  decide
+  rw [rowAction, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_transpose]
 
 theorem exists_eq_one_add_vecMulVec (ht : t * t = 1) (ht1 : t ≠ 1)
     (hP : IsPGroup 2 (timmesfeldFStar (centralizer ({t} : Set SL(n, ZMod 2)))))
@@ -133,9 +121,9 @@ theorem exists_eq_one_add_vecMulVec (ht : t * t = 1) (ht1 : t ≠ 1)
     ((colAction (t := t)).comp (timmesfeldFStar _).subtype) hU₁ (by
       rintro g _ ⟨v, rfl⟩
       refine ⟨cmat (g : centralizer ({t} : Set SL(n, ZMod 2))) *ᵥ v, ?_⟩
-      rw [MonoidHom.comp_apply, Subgroup.coe_subtype, colAction_apply, Matrix.toLin'_apply,
-        Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, hcomm])
-  rw [Matrix.toLin'_apply] at hu
+      rw [MonoidHom.comp_apply, Subgroup.coe_subtype, colAction_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        Matrix.mulVecLin_apply, mulVec_mulVec, mulVec_mulVec, hcomm])
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hu
   have hwfix' : ∀ g ∈ timmesfeldFStar (centralizer ({t} : Set SL(n, ZMod 2))),
       cmat g *ᵥ w = w := fun g hg => (colAction_apply _ _).symm.trans (hwfix ⟨g, hg⟩)
   have hU₂ : LinearMap.range (Matrix.toLin' Dᵀ) ≠ ⊥ := by
@@ -145,10 +133,10 @@ theorem exists_eq_one_add_vecMulVec (ht : t * t = 1) (ht1 : t ≠ 1)
     ((rowAction (t := t)).comp (timmesfeldFStar _).subtype) hU₂ (by
       rintro g _ ⟨v, rfl⟩
       refine ⟨(cmat (g : centralizer ({t} : Set SL(n, ZMod 2)))⁻¹)ᵀ *ᵥ v, ?_⟩
-      rw [MonoidHom.comp_apply, Subgroup.coe_subtype, rowAction_apply, Matrix.toLin'_apply,
-        Matrix.toLin'_apply, mulVec_transpose, mulVec_transpose, mulVec_transpose, vecMul_vecMul,
+      rw [MonoidHom.comp_apply, Subgroup.coe_subtype, rowAction_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        Matrix.mulVecLin_apply, mulVec_transpose, mulVec_transpose, mulVec_transpose, vecMul_vecMul,
         vecMul_vecMul, hcomm])
-  rw [Matrix.toLin'_apply, mulVec_transpose] at hφ
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_transpose] at hφ
   have hψfix' : ∀ g ∈ timmesfeldFStar (centralizer ({t} : Set SL(n, ZMod 2))),
       ψ ᵥ* cmat g = ψ := fun g hg => by
     have h := (rowAction_apply _ _).symm.trans (hψfix ⟨g⁻¹, inv_mem hg⟩)
@@ -162,7 +150,7 @@ theorem exists_eq_one_add_vecMulVec (ht : t * t = 1) (ht1 : t ≠ 1)
   have hSS : (1 + vecMulVec w ψ) * (1 + vecMulVec w ψ) = 1 := by
     have e : (1 + vecMulVec w ψ) * (1 + vecMulVec w ψ) =
         1 + (vecMulVec w ψ + vecMulVec w ψ) + vecMulVec w ψ * vecMulVec w ψ := by noncomm_ring
-    rw [e, add_self_eq_zero_zmod_two, hVV, add_zero, add_zero]
+    rw [e, mat_add_self, hVV, add_zero, add_zero]
   let sSL : SL(n, ZMod 2) := ⟨1 + vecMulVec w ψ, det_eq_one_of_mul_self hSS⟩
   have hVD : vecMulVec w ψ * D = 0 := by rw [hV2, mul_assoc, hDD, mul_zero]
   have hDV : D * vecMulVec w ψ = 0 := by rw [hV1, ← mul_assoc, hDD, zero_mul]

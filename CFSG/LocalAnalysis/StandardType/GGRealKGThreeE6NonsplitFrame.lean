@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesE6QPlusThreeFra
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcFrame
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtDatum
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_excFrame_of_coordinates {K : Type} [Field K] [Finite K] [CharP K 
   constructor
   · rintro ⟨s, rfl⟩
     refine ⟨?_, ?_⟩
-    · rw [← map_pow, CFSG.RankThree.CentralCover.pow_eq_one_of_zmod, map_one]
+    · rw [← map_pow, pow_eq_one_zmod, map_one]
     · change g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
         (D.frame s : ModGL .E6 K) * g0 ∈
         twistedTorusOf (eqpN (AlgebraicClosure K)) (Units.map (entrywiseHom Fr))

@@ -7,6 +7,9 @@ import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.GroupTheory.ThompsonAxB
 import CFSG.RankThree.GroupTheory.SteinbergBMClassTwoExtraspecialAction
 import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -99,7 +102,7 @@ theorem exists_fixed_moved {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {D : Type} [
       obtain ⟨i, hi⟩ := a.2
       change (a : MulAut D) (r : D) = r
       rw [← hi]
-      exact PlaneSemidirect.zpow_apply_eq_of_apply_eq (MonoidHom.id (MulAut D)) hur i)
+      exact FeitThompson.apply_zpow_eq_self (MonoidHom.id (MulAut D)) hur i)
   obtain ⟨e, he, hue⟩ := hmove
   have := congrArg Subtype.val (DFunLike.congr_fun (hall ⟨u, Subgroup.mem_zpowers u⟩) ⟨e, he⟩)
   exact hue this
@@ -452,7 +455,7 @@ theorem hyperplane_contradiction {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {B S D :
       exact hz₁Z₀ (heq ▸ Subgroup.mem_sup_left hz₁Z₁)
     · rw [hc, h2, mul_comm]
   have hZ₁card : Nat.card Z₁ = 2 * Nat.card (Z₁ ⊓ Z₀ : Subgroup S) := by
-    have h := PlaneCommuting.card_sup_mul_card_inf (X := Z₁) (Y := Z₀) fun x hx y hy =>
+    have h := card_sup_mul_card_inf_of_forall_commute (H := Z₁) (K := Z₀) fun x hx y hy =>
       hZcomm x (hZ₁ hx) y (hZ₀Z hy)
     rw [hsupcard, mul_assoc, mul_comm (Nat.card Z₀)] at h
     have hpos : 0 < Nat.card Z₀ := Nat.card_pos

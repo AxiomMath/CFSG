@@ -27,15 +27,6 @@ theorem exists_mem_d4WeylTab (w : WeylGroup Tag.D4) :
     refine ⟨e', he', fun i => ?_⟩
     rw [mul_smul, hw i, simple_smul, d4RootVec_reflect, hc, d4Dig_d4TupRefl e he j i]
 
-theorem smul_eq_sum_smul_single {τ : Tag} (w : WeylGroup τ) (v : Fin τ.rank → ℤ) :
-    w • v = ∑ i, v i • (w • (Pi.single i 1 : Fin τ.rank → ℤ)) := by
-  have hv : v = ∑ i, v i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hv]
-  rw [Finset.smul_sum]
-  exact Finset.sum_congr rfl fun i _ => smul_comm w (v i) _
-
 theorem exists_smul_sub_eq_two_smul_root {w : WeylGroup Tag.D4} (hw : w ≠ 1) :
     ∃ v α : Fin Tag.D4.rank → ℤ, IsRoot Tag.D4 α ∧ w • v - v = (2 : ℤ) • α := by
   obtain ⟨e, he, hwe⟩ := exists_mem_d4WeylTab w
@@ -45,7 +36,7 @@ theorem exists_smul_sub_eq_two_smul_root {w : WeylGroup Tag.D4} (hw : w ≠ 1) :
     refine ext_single fun i => ?_
     rw [hwe i, h, d4RootVec_d4TupOne, one_smul]
   refine ⟨d4TupLam e, d4RootVec (d4TupRoot e), isRoot_d4RootVec _, ?_⟩
-  rw [smul_eq_sum_smul_single, ← d4WeylTab_cert e he hne]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single, ← d4WeylTab_cert e he hne]
   simp only [hwe]
 
 section Characters
@@ -81,7 +72,7 @@ theorem eq_one_of_rootChar_smul {a : Fin Tag.D4.rank → Kˣ} {p : ℕ} (hp : p.
   by_contra hne
   obtain ⟨v, α, hα, he⟩ := exists_smul_sub_eq_two_smul_root hne
   have h2 : rootChar a α ^ 2 = 1 := by
-    have h := rootChar_zsmul a 2 α
+    have h := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul a 2 α
     rw [← he, rootChar_sub, hu v, mul_inv_cancel] at h
     rw [← zpow_natCast]
     exact h.symm

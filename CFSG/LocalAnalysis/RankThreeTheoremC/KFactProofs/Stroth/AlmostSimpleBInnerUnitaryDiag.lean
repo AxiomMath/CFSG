@@ -28,7 +28,7 @@ theorem squarefree_minpoly_toLin_of_pow_three_scalar {n : ℕ} {a : GL (Fin n) K
     (Polynomial.separable_X_pow_sub_C (c : K) hpK c.ne_zero).squarefree ?_
   have h1 : ((Matrix.GeneralLinearGroup.toLin a : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K)) = Matrix.toLin' (a : Matrix (Fin n) (Fin n) K) := rfl
-  rw [map_sub, map_pow, aeval_X, aeval_C, h1, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val,
+  rw [map_sub, map_pow, aeval_X, aeval_C, h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val,
     hap]
   ext v i
   by_cases hi : i = v <;> simp [hi]

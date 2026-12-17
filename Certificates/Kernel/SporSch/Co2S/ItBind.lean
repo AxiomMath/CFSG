@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.SporSch.Co2S.ItT
 public import Certificates.Kernel.SporSch.Co2S.ItRecord
 public import CFSG.Certificates.Kernel.SporSch.FixKSound
+import Certificates.Kernel.SporSch.Co2M.Seeds
 
 public section
 
@@ -20,7 +21,7 @@ theorem dArrs_size : dArrs.size = 2 := by
 theorem dArrs_get (j : Nat) (hj : j < 2) : dArrs[j]! = unpack 2300 12 (Co2tD j) := by
   have hw : wordA 2300 aArrs (rawInvs 2300 aArrs) (localRec.dWords.getD j []) =
       unpack 2300 12 (Co2tD j) := by
-    refine (wordEqK_sound (kS := 2) ⟨aArrs_size, fun k hk => aArrs_get k hk⟩
+    refine (wordEqK_sound (kS := 2) ⟨Co2M.aArrs_size, fun k hk => aArrs_get k hk⟩
       (allN_of_forall fun k hk => perm_hd k hk) ?_).1
     rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl
     · exact wd0

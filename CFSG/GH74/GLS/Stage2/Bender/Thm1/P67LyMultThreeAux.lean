@@ -16,7 +16,7 @@ theorem coverBound_of_simple_quot {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup
     (hmult : ∀ (X : Type) [Group X] [Finite X], IsQuasisimple X → IsPGroup p (center X) →
       (X ⧸ center X ≃* Q) → Nat.card (center X) ∣ m) : CoverBound Q p m := by
   intro E _ _ hE q hq hker hpg
-  obtain ⟨hQ, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (exists_noncomm_of_simple hnp)
+  obtain ⟨hQ, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card hnp)
   have hQE : IsQuasisimple E :=
     (CFSG.LocalCores.isQuasisimple_iff_of_surjective hE q hq hker).mpr hQ
   have hcen : center E = q.ker := by
@@ -47,12 +47,12 @@ theorem oneClassDoubleCover_of_ly
   obtain ⟨eT⟩ := hT
   have hcard : Nat.card T = 51765179004000000 := by
     rw [Nat.card_congr eT.toEquiv]
-    exact CFSG.Sporadic.Ly.card_Ly
+    exact CFSG.Sporadic.Ly.card_Ly'
   have hfin : Finite T := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hs : IsSimpleGroup T :=
     @MulEquiv.isSimpleGroup T _ NativeSporadic.Ly _ CFSG.Sporadic.Ly.isSimpleGroup_Ly eT
   have hnab : ∃ a b : T, a * b ≠ b * a :=
-    exists_noncomm_of_simple (by rw [hcard]; norm_num)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcard]; norm_num)
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := T) 2 (by rw [hcard]; norm_num)
   obtain ⟨hq, hc, ⟨e⟩⟩ := involution_centralizers_quasisimple ⟨eT⟩ t ht
   have hzc : (⟨t, mem_centralizer_singleton_self t⟩ : ↥(centralizer ({t} : Set T))) ∈

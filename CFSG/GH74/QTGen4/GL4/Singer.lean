@@ -4,6 +4,7 @@ public import CFSG.LieType.Steinberg.CentralExt.Model
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Excl
 import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27L34GL
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -47,13 +48,10 @@ theorem orderOf_singerGL : orderOf singerGL = 15 := by
     · exact singerMat_pow_five h2
     · exact singerMat_pow_three h2
 
-theorem card_GL4_two : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 :=
-  CFSG.OddStandard.Seitz77.card_GL_four_two
-
 theorem no_L34_into_GL4 {Q : Type} [Group Q]
     (ψ : Q →* GL (Fin 4) (ZMod 2)) (hψ : Function.Injective ψ)
     (hQ : LieModel Q .PSL 3 2 2) : False := by
-  have hst := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hQ
+  have hst := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hQ
   have hq : CFSG.Quasithin.IsPSLEps3q true 4 Q :=
     ⟨2, 2, Nat.prime_two, by norm_num, by norm_num, hst⟩
   obtain ⟨-, hcard⟩ := CFSG.Quasithin.H13.L34.card_of_isPSLEps3q hq
@@ -62,7 +60,7 @@ theorem no_L34_into_GL4 {Q : Type} [Group Q]
     decide +kernel
   have hfin : Finite (GL (Fin 4) (ZMod 2)) := inferInstance
   have hbij : Function.Bijective ψ :=
-    (Nat.bijective_iff_injective_and_card ψ).2 ⟨hψ, by rw [h20160, card_GL4_two]⟩
+    (Nat.bijective_iff_injective_and_card ψ).2 ⟨hψ, by rw [h20160, card_GL_four_two]⟩
   obtain ⟨q, hq15⟩ := hbij.2 singerGL
   have hord : orderOf q = 15 := by
     rw [← orderOf_injective ψ hψ q, hq15, orderOf_singerGL]

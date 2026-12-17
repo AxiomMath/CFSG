@@ -91,14 +91,7 @@ theorem range_permH {m : ℕ} : (permH (n := m + 2)).range = alternatingGroup (F
   · rw [← closure_altThreeCyclePerm]
     refine closure_mono ?_
     rintro _ ⟨i, rfl⟩
-    exact ⟨dd (addNat_two_ne_zero i).symm zero_ne_one_fin, ⟨_, _, _, _, _, _, rfl⟩, perm_dd _ _⟩
-
-theorem commutator_alternatingGroup_self {α : Type*} [Fintype α] [DecidableEq α]
-    (h5 : 5 ≤ Nat.card α) :
-    ⁅alternatingGroup α, alternatingGroup α⁆ = alternatingGroup α := by
-  have h := congrArg (Subgroup.map (alternatingGroup α).subtype)
-    (commutator_alternatingGroup_eq_top h5)
-  rwa [_root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at h
+    exact ⟨dd (addNat_two_ne_zero i).symm Fin.zero_ne_one, ⟨_, _, _, _, _, _, rfl⟩, perm_dd _ _⟩
 
 variable (n) in
 abbrev E : Subgroup (H n) := commutator (H n)
@@ -106,7 +99,7 @@ abbrev E : Subgroup (H n) := commutator (H n)
 theorem map_permH_E {m : ℕ} (hm : 3 ≤ m) :
     (E (m + 2)).map permH = alternatingGroup (Fin (m + 2)) := by
   rw [E, _root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_permH]
-  exact commutator_alternatingGroup_self (by simp; omega)
+  exact commutator_alternatingGroup_eq_self (by simp; omega)
 
 theorem E_isPerfect {m : ℕ} (hm : 3 ≤ m) : Group.IsPerfect (E (m + 2)) := by
   have hsup : E (m + 2) ⊔ (permH (n := m + 2)).ker = ⊤ := by

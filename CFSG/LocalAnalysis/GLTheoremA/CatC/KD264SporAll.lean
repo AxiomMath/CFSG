@@ -32,24 +32,9 @@ theorem kd264RowData_of_not_sq_dvd {p : ℕ} (hp : p.Prime) {T : Type} [Group T]
   exfalso
   apply h
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hA).exists_card_eq
+  obtain ⟨n, hn⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA).exists_card_eq
   have hkn : k + 1 ≤ n := (Nat.pow_le_pow_iff_right hp.one_lt).1 (hn ▸ hAk)
   exact (pow_dvd_pow p (by omega)).trans (hn ▸ Subgroup.card_subgroup_dvd_card A)
-
-theorem isQuasisimple_of_simple {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hnc : ∃ a b : Q, a * b ≠ b * a) : CFSG.Open.IsQuasisimple Q := by
-  have hZ : Subgroup.center Q = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnc
-  refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-    QuotientGroup.quotientBot).isSimpleGroup⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact hab (commutatorElement_eq_one_iff_mul_comm.1 h1)
-  · exact h
 
 theorem fullCoverLevel_ne_four_of_k2 {p : ℕ} {s : TauCeti.SporadicName} {K : Type} [Group K]
     (hq : CFSG.Open.IsQuasisimple K) (hZ : Subgroup.center K = ⊥)
@@ -78,7 +63,7 @@ theorem kd264SporAt_of_model
   intro Y _ _ K B hKn ⟨e⟩ hcore hlev hB hcard hmax hC
   set e' : ↥K ≃* Q := e.trans b.symm
   have hZQ : Subgroup.center Q = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnc
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
   have hinQ : InnerAt p Q := fun α hα => by
     obtain ⟨x, hx, -⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_of_pow hp hp2 hZQ
       (hOut Q inferInstance hnc s ⟨b⟩) α hα
@@ -87,9 +72,9 @@ theorem kd264SporAt_of_model
   have hncK : ∃ a c : ↥K, a * c ≠ c * a := by
     obtain ⟨a, c, hac⟩ := hnc
     exact ⟨e'.symm a, e'.symm c, fun h => hac (by simpa using congrArg e' h)⟩
-  have hq : CFSG.Open.IsQuasisimple ↥K := isQuasisimple_of_simple hncK
+  have hq : CFSG.Open.IsQuasisimple ↥K := UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hncK
   have hZK : Subgroup.center ↥K = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hncK
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hncK
   have hrow' : KD264RowData p Q := by
     by_cases hk2 : k2Spor p s
     · exact absurd hlev (fullCoverLevel_ne_four_of_k2 hq hZK e hk2)

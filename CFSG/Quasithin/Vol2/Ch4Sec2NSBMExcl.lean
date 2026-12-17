@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.C48PfFourModPf
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -23,11 +25,6 @@ theorem card_multiplicative_fin_fin (k m : ℕ) :
   simp only [Fintype.card_multiplicative, Fintype.card_fun, Fintype.card_fin, ZMod.card]
   rw [← pow_mul, mul_comm]
 
-theorem card_multiplicative_fin (d : ℕ) :
-    Nat.card (Multiplicative (Fin d → ZMod 2)) = 2 ^ d := by
-  rw [Nat.card_eq_fintype_card]
-  simp only [Fintype.card_multiplicative, Fintype.card_fun, Fintype.card_fin, ZMod.card]
-
 theorem card_le_of_inj_single {G : Type} [Group G] {U V : Subgroup G} (hVU : V ≤ U) {m : ℕ}
     (hm : m ≤ 6) (Ψ : ↥(V.subgroupOf U) →* Multiplicative (Fin 1 → Fin m → ZMod 2))
     (hΨ : Function.Injective Ψ) : Nat.card ↥V ≤ 2 ^ 6 := by
@@ -39,7 +36,7 @@ theorem card_le_of_inj_six {G : Type} [Group G] {U V : Subgroup G} (hVU : V ≤ 
     (Ψ : ↥(V.subgroupOf U) →* Multiplicative (Fin 6 → ZMod 2)) (hΨ : Function.Injective Ψ) :
     Nat.card ↥V ≤ 2 ^ 6 := by
   have h := card_le_of_injective_subgroupOf hVU Ψ hΨ
-  rwa [card_multiplicative_fin] at h
+  rwa [card_vec] at h
 
 section Cases
 

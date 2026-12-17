@@ -62,7 +62,7 @@ theorem exists_rkIdx_le_sl3 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelia
       ((Subgroup.centralizer (L : Set G)).subgroupOf V) π f) :
     ∃ t ∈ autOn L V, orderOf t = 2 ∧ rkIdx (fixV (Subgroup.zpowers t)) ≤ n := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  obtain ⟨a, ha0, ha1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨a, ha0, ha1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   set e := specialLinearGroupEquivStatedSL 3 K with he
   set A₀ : SpecialLinearGroup (Fin 3) K := uSL 0 1 0 with hA₀
   have hlin : ∀ (A : SpecialLinearGroup (Fin 3) K) (x : Fin 3 → K),
@@ -70,7 +70,7 @@ theorem exists_rkIdx_le_sl3 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelia
     fun A x => KGNat.linModelNat_lin _ _ _
   set t : MulAut ↥V := ((π (e A₀) : ↥(autOn L V)) : MulAut ↥V) with ht
   have hZ : ∀ h ∈ autOn L V, ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V, h z = z :=
-    fun h hh z hz => SecA.autOn_fixes_cV h hh z hz
+    fun h hh z hz => K7.fix_of_autOn h hh z hz
   have hfix : ∀ w : ↥V, (A₀ : Matrix (Fin 3) (Fin 3) K) *ᵥ f w = f w → t w = w := by
     intro w hw
     refine fix_of_comm hf hZ (S := {e (dg3 ha0)}) (fun δ hδ => ?_) (fun x hx => ?_)
@@ -135,7 +135,7 @@ theorem exists_rkIdx_le_sl3 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelia
     ((KGNat.linModelNat (StatedSL 3 K)).lin (e A₀)).toAddMonoidHom with hT
   have hTx : ∀ x, T x = (A₀ : Matrix (Fin 3) (Fin 3) K) *ᵥ x := fun x => hlin A₀ x
   have hC : preFix hf T ≤ fixV (Subgroup.zpowers t) := fun w hw =>
-    mem_fixV_zpowers.mpr (hfix w (by rw [← hTx]; exact hw))
+    mem_fixV_zpowers_iff_apply.mpr (hfix w (by rw [← hTx]; exact hw))
   have hcard : 2 ^ (2 * n) ≤ Nat.card {x : Fin 3 → K // T x = x} := by
     let ψ : K × K → {x : Fin 3 → K // T x = x} := fun p => ⟨![p.1, p.2, 0], by
       rw [hTx, uSL_mulVec]
@@ -164,7 +164,7 @@ theorem exists_rkIdx_le_sp4 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelia
   set γ₀ : ↥(StatedSp 2 K) := K7.trv e₀ 1 with hγ₀
   set t : MulAut ↥V := ((π γ₀ : ↥(autOn L V)) : MulAut ↥V) with ht
   have hZ : ∀ h ∈ autOn L V, ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V, h z = z :=
-    fun h hh z hz => SecA.autOn_fixes_cV h hh z hz
+    fun h hh z hz => K7.fix_of_autOn h hh z hz
   set T : (Fin 2 ⊕ Fin 2 → K) →+ (Fin 2 ⊕ Fin 2 → K) :=
     ((KGNat.linModelNat (StatedSp 2 K)).lin γ₀).toAddMonoidHom with hT
   have hTx : ∀ x, T x = x + Matrix.toBilin' (spJ K) x e₀ • e₀ := fun x => by
@@ -201,7 +201,7 @@ theorem exists_rkIdx_le_sp4 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelia
       rcases hw' with hw' | hw'
       · rwa [hB] at hw'
       · exact absurd (congrFun hw' (.inl 0)) (by simp [he₀, KGNat.vec4])
-    exact mem_fixV_zpowers.mpr (K7.trv_e0_fix hf hZ 1 hw0)
+    exact mem_fixV_zpowers_iff_apply.mpr (K7.trv_e0_fix hf hZ 1 hw0)
   have hcard : 2 ^ (3 * n) ≤ Nat.card {x : Fin 2 ⊕ Fin 2 → K // T x = x} := by
     let ψ : K × K × K → {x : Fin 2 ⊕ Fin 2 → K // T x = x} := fun p =>
       ⟨KGNat.vec4 p.1 p.2.1 0 p.2.2, by
@@ -227,14 +227,14 @@ theorem exists_rkIdx_le_g2 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelian
     (hf : KGNat.IsCoord (G2Q8.lmG K) (autOn L V)
       ((Subgroup.centralizer (L : Set G)).subgroupOf V) π f) :
     ∃ t ∈ autOn L V, orderOf t = 2 ∧ rkIdx (fixV (Subgroup.zpowers t)) ≤ 2 * n := by
-  obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   have hsq : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hV.2 w w.2)
   have hZ : ∀ h ∈ autOn L V, ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V, h z = z :=
-    fun h hh z hz => SecA.autOn_fixes_cV h hh z hz
+    fun h hh z hz => K7.fix_of_autOn h hh z hz
   set t : MulAut ↥V := ((G2Q8.rhoG hc0 hc1 π (G2Q8.tL 1) : ↥(autOn L V)) : MulAut ↥V) with ht
   have ht1 : t ≠ 1 := by
     intro h
-    apply G2Q8.tL_one_ne_one (K := K)
+    apply B42G2F.tL_one_ne_one (K := K)
     apply (G2Q8.rhoG_bijective hf hc0 hc1).1
     apply Subtype.ext
     rw [map_one]
@@ -246,7 +246,7 @@ theorem exists_rkIdx_le_g2 [Finite G] [Finite K] [CharP K 2] (hV : IsElemAbelian
   refine ⟨t, (G2Q8.rhoG hc0 hc1 π (G2Q8.tL 1)).2, orderOf_eq_prime ht2 ht1, ?_⟩
   set T : (Ix3 → K) →+ (Ix3 → K) := g2Act (G2Q8.tL (1 : K)) with hT
   have hC : preFix hf T ≤ fixV (Subgroup.zpowers t) := fun w hw =>
-    mem_fixV_zpowers.mpr (G2Q8.rhoG_fix hK hn hf hc0 hc1 hsq hZ hw)
+    mem_fixV_zpowers_iff_apply.mpr (G2Q8.rhoG_fix hK hn hf hc0 hc1 hsq hZ hw)
   have hcard : 2 ^ (4 * n) ≤ Nat.card {x : Ix3 → K // T x = x} := by
     let ψ : K × K × K × K → {x : Ix3 → K // T x = x} := fun p =>
       ⟨q6 p.1 p.2.1 0 0 p.2.2.1 p.2.2.2, G2Q8.g2Act_tL_of_inC 1 ⟨rfl, rfl⟩⟩

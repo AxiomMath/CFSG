@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3U4Blk
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3SL4
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryModelOuterTwoPart
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LSU
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public noncomputable section
 
@@ -56,7 +58,7 @@ theorem false_of_su4 {X : Type} [Group X] [Finite X] (α : StatedSU 4 (3 ^ 1) F 
   have := hu.finite
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := hu.charP
-  have h2 : (2 : F) ≠ 0 := P58b3L.two_ne_zero_of_three hu
+  have h2 : (2 : F) ≠ 0 := OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData hu
   set F₀ := CFSG.LieType.Steinberg.fixedSubfield F 3 1 with hF₀def
   have hF₀ : Nat.card F₀ = 3 := by
     rw [CFSG.LieType.Steinberg.card_fixedSubfield hu.card_eq_sq, pow_one]
@@ -150,7 +152,7 @@ theorem false_of_su4 {X : Type} [Group X] [Finite X] (α : StatedSU 4 (3 ^ 1) F 
     rintro x ⟨hxQ, hxo⟩
     exact hodd x (hQ.1 hxQ) hxo
   have hQs' : (Q.subgroupOf C').IsSubnormal :=
-    F3L57.isSubnormal_subgroupOf_of_le hC'C hQ.2.1
+    isSubnormal_subgroupOf_mono hC'C hQ.2.1
   have hJ₁fix : ∀ g ∈ uBlock 3 1 F {a, b}, g ∈ Fx := fun g hg =>
     (hmemFx g).mpr (commute_compInd_of_mem_uBlock hg)
   have hJ₂fix : ∀ g ∈ uBlock 3 1 F ({a, b} : Finset (Fin 4))ᶜ, g ∈ Fx := fun g hg =>

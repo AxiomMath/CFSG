@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,23 +12,6 @@ open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.LieType.Steinber
 section Automorphism
 
 variable {G X : Type*} [Group G] [Group X]
-
-theorem range_comp_mulEquiv (θ : G →* X) (e : G ≃* G) :
-    (θ.comp e.toMonoidHom).range = θ.range := by
-  ext y
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact ⟨e x, rfl⟩
-  · rintro ⟨x, rfl⟩
-    exact ⟨e.symm x, by simp⟩
-
-theorem ker_comp_mulEquiv_le_center {θ : G →* X} (hθ : θ.ker ≤ Subgroup.center G) (e : G ≃* G) :
-    (θ.comp e.toMonoidHom).ker ≤ Subgroup.center G := fun _ hx =>
-  (MulEquivClass.apply_mem_center_iff e).1 (hθ hx)
-
-theorem map_comp_mulEquiv (θ : G →* X) (e : G ≃* G) (H : Subgroup G) :
-    H.map (θ.comp e.toMonoidHom) = (H.map e.toMonoidHom).map θ :=
-  (Subgroup.map_map _ _ _).symm
 
 end Automorphism
 

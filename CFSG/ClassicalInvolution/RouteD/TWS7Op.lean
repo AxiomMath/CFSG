@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Pairs
 public import CFSG.ClassicalInvolution.RouteD.TWS7Alg
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -22,12 +23,6 @@ theorem opOf_apply (F : Frame Q) (N : Matrix (Fin 2) (Fin 2) K) (y : V) :
 theorem La_apply_eq_opOf (F : Frame Q) (A : SL(2, K)) (y : V) :
     F.La A y = y + opOf F ((A : Matrix (Fin 2) (Fin 2) K) - 1) y := by
   rw [Frame.La_apply, opOf_apply, Matrix.sub_mul, Matrix.one_mul]
-
-theorem det_eq_zero_of_mul_self_eq_zero {N : Matrix (Fin 2) (Fin 2) K} (h : N * N = 0) :
-    N.det = 0 := by
-  have := congrArg Matrix.det h
-  rw [Matrix.det_mul, Matrix.det_zero] at this
-  exact mul_self_eq_zero.mp this
 
 theorem trace_eq_zero_of_mul_self_eq_zero {N : Matrix (Fin 2) (Fin 2) K} (h : N * N = 0)
     (hN : N ≠ 0) : N 0 0 + N 1 1 = 0 := by

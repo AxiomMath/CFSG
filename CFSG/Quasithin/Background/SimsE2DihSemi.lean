@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.SimsE2DihMod
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -338,16 +341,6 @@ section Decomp
 
 variable {N : Type*} [CommGroup N]
 
-theorem card_sup_le [Finite N] (S T : Subgroup N) :
-    Nat.card ↥(S ⊔ T) ≤ Nat.card S * Nat.card T := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective (fun x : ↥S × ↥T =>
-    (⟨(x.1 : N) * x.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left x.1.2)
-      (Subgroup.mem_sup_right x.2.2)⟩ : ↥(S ⊔ T))) ?_
-  rintro ⟨y, hy⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.1 hy
-  exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-
 theorem exists_decomp_minimal [Finite N] (θ : N →* N)
     (hcompl : ∀ S : Subgroup N, (∀ x ∈ S, θ x ∈ S) →
       ∃ S' : Subgroup N, (∀ x ∈ S', θ x ∈ S') ∧ S ⊓ S' = ⊥ ∧ S ⊔ S' = ⊤)
@@ -522,7 +515,7 @@ theorem exists_decomp [Finite N] (hsq : ∀ x : N, x * x = 1) {p : ℕ} (hp : p.
       rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_succ, Nat.sub_add_cancel hp.one_lt.le, ← hγ,
         pow_orderOf_eq_one]
     rw [hγp]
-    exact pow_apply_mem hX (p - 1) u hu
+    exact ggL45L976_pow_mapsTo hX (p - 1) u hu
   have hfr : ∀ X : Subgroup N, (∀ u ∈ X, γ u ∈ X) → (∀ u ∈ X, τ u ∈ X) →
       Nat.card X = Nat.card ↥(X ⊓ N₀) ^ 2 :=
     fun X h1 h2 => card_eq_sq_card_inf hsq hτ hτγ hfree h1 h2

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54DDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin412
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -108,7 +110,7 @@ theorem conclZ_of_frame [Finite K] (hm : 3 ≤ m) {p f : ℕ} (hp : p.Prime) (hp
   ·
     rw [h, hZ₂] at hZ₁
     have h1 : u ∈ zpowers (t * u) := hZ₁ ▸ mem_zpowers u
-    rcases eq_one_or_eq_of_mem_zpowers hx2 h1 with h2 | h2
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hx2 h1 with h2 | h2
     · rw [h2, orderOf_one] at hu2
       exact absurd hu2 (by norm_num)
     · have h3 : (1 : spinGroup Q) = t := mul_right_cancel ((one_mul u).trans h2)
@@ -125,7 +127,7 @@ theorem conclZ_of_frame [Finite K] (hm : 3 ≤ m) {p f : ℕ} (hp : p.Prime) (hp
       Subgroup.mem_map.mpr ⟨⟨a, ha.1⟩,
         mem_center_iff.mpr fun g => Subtype.ext (mem_center_iff.mp ha.2 g), rfl⟩
     rw [hZ₁] at h1
-    rcases eq_one_or_eq_of_mem_zpowers hu2 h1 with h2 | h2
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hu2 h1 with h2 | h2
     · rw [h2]
       exact one_mem _
     · exact absurd (h2 ▸ ha.2) huZ

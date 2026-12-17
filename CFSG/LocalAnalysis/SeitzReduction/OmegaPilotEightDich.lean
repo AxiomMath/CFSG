@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightDichGen
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,7 +79,7 @@ theorem agreeOn_or_flipOn_of_conj {D D' : Subgroup G} (P : SwapParam t D)
     intro y
     rw [hΨ₂a, P.diag, P'.diag, hφ]
     group
-  have hZ' := SeitzQ2.eq_one_of_forall_mul_comm_of_center_eq_bot hZ
+  have hZ' := center_trivial_of_eq_bot hZ
   have hkey : ∀ x (hx : x ∈ O), Ψ₂ (⟨x, hOD' hx⟩, 1) = P.lft x := by
     intro x hx
     have hφx : φ ⟨x, hOD' hx⟩ = ⟨x, hOD hx⟩ := by
@@ -197,7 +200,7 @@ theorem agreeOn_or_flipOn_pairTorus_four {f : ℕ} (hKc : Nat.card K = 2 ^ f)
   obtain ⟨hXn, hDn⟩ := map_conj_plusSwapElt (K := K) hab
   obtain ⟨-, -, -, -, -, -, -, hDq, hZ, -, -⟩ := neighbour_data_pairTorus_four hKc hq b e htC
     (X := modelToG e (pairTorus (K := K) b)) rfl (D := modelToG e (pairPerp (K := K) b)) rfl
-  have := isSimpleGroup_of_isQuasisimple_of_center_eq_bot hDq hZ
+  have := GH74.GLS.LU.Local.isSimpleGroup_of_center_bot hDq hZ
   have hO : perfectCore (modelToG e (pairPerp (K := K) a) ⊓
       centralizer (modelToG e (pairTorus (K := K) b) : Set G)) =
         modelToG e (stabTwoBar K a b) := by
@@ -234,9 +237,9 @@ theorem plusFourSwapDichotomyInput_of_comm (hcomm : PlusFourSwapCommInput) :
     PlusFourSwapDichotomyInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hR5 hrow Ψ hinj hrange a b hab
   have hq : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
-  obtain ⟨c, hca, hcb⟩ := exists_ne_ne_fin (by norm_num : 3 ≤ 4) a b
-  obtain ⟨d, hda, hdb, hdc⟩ := exists_ne_ne_ne_fin (by norm_num) a b c
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
+  obtain ⟨c, hca, hcb⟩ := exists_ne_ne (by norm_num : 3 ≤ 4) a b
+  obtain ⟨d, hda, hdb, hdc⟩ := exists_ne_three (by norm_num) a b c
   exact agreeOn_or_flipOn_pairTorus_four hKc hq e htC Ψ hinj hrange hab hca hcb hda hdb
     (hcomm G L hset f K hKc hf e t ht hKt hR5 hrow a b c d hab (Ne.symm hdc) hca hcb hda hdb)
 

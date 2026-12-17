@@ -16,51 +16,51 @@ section Form
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 @[expose] def FourForm (σ δ : Perm α) : Prop :=
-  (6 ≤ σ.support.card ∧ ∃ i ∈ σ.support, ∃ i' ∈ σ.support, i' ≠ i ∧ i' ≠ σ i ∧
+  (6 ≤ σ.supportFinset.card ∧ ∃ i ∈ σ.supportFinset, ∃ i' ∈ σ.supportFinset, i' ≠ i ∧ i' ≠ σ i ∧
       δ = swap i (σ i) * swap i' (σ i')) ∨
-    (σ.support.card < 6 ∧ δ.support ⊆ σ.supportᶜ)
+    (σ.supportFinset.card < 6 ∧ δ.supportFinset ⊆ σ.supportFinsetᶜ)
 
 theorem exists_four_mem_oddCentGen_form {σ : Perm α} (hσ : σ * σ = 1)
     (hcard : 9 ≤ Fintype.card α) :
-    ∃ δ ∈ oddCentGen σ, δ * δ = 1 ∧ δ.support.card = 4 ∧ FourForm σ δ := by
+    ∃ δ ∈ oddCentGen σ, δ * δ = 1 ∧ δ.supportFinset.card = 4 ∧ FourForm σ δ := by
   classical
   have hσσ : ∀ v, σ (σ v) = v := fun v => by rw [← Perm.mul_apply, hσ, Perm.one_apply]
-  by_cases h6 : 6 ≤ σ.support.card
+  by_cases h6 : 6 ≤ σ.supportFinset.card
   ·
-    obtain ⟨a₁, ha₁⟩ := Finset.card_pos.mp (by omega : 0 < σ.support.card)
-    have h₁ : σ a₁ ≠ a₁ := Perm.mem_support.mp ha₁
+    obtain ⟨a₁, ha₁⟩ := Finset.card_pos.mp (by omega : 0 < σ.supportFinset.card)
+    have h₁ : σ a₁ ≠ a₁ := Perm.mem_supportFinset_iff.mp ha₁
     obtain ⟨a₂, ha₂, ha₂n⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a₁, σ a₁}) (t := σ.support) (lt_of_le_of_lt Finset.card_le_two (by omega))
+      (s := {a₁, σ a₁}) (t := σ.supportFinset) (lt_of_le_of_lt Finset.card_le_two (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha₂n
-    have h₂ : σ a₂ ≠ a₂ := Perm.mem_support.mp ha₂
+    have h₂ : σ a₂ ≠ a₂ := Perm.mem_supportFinset_iff.mp ha₂
     obtain ⟨a₃, ha₃, ha₃n⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a₁, σ a₁, a₂, σ a₂}) (t := σ.support) (lt_of_le_of_lt Finset.card_le_four (by omega))
+      (s := {a₁, σ a₁, a₂, σ a₂}) (t := σ.supportFinset) (lt_of_le_of_lt Finset.card_le_four (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha₃n
-    have h₃ : σ a₃ ≠ a₃ := Perm.mem_support.mp ha₃
+    have h₃ : σ a₃ ≠ a₃ := Perm.mem_supportFinset_iff.mp ha₃
     have hmem := pair_mem_oddCentGen hσ h₁ h₂ h₃ ha₂n.1 ha₂n.2 ha₃n.1 ha₃n.2.1 ha₃n.2.2.1
       ha₃n.2.2.2
     have hac : a₂ ≠ a₃ := Ne.symm ha₃n.2.2.1
     have hbc : σ a₂ ≠ a₃ := Ne.symm ha₃n.2.2.2
     have had : a₂ ≠ σ a₃ := fun h => ha₃n.2.2.2 (by rw [h, hσσ])
     have hbd : σ a₂ ≠ σ a₃ := fun h => hac (σ.injective h)
-    exact ⟨_, hmem, swap_mul_swap_mul_self hac had hbc hbd,
+    exact ⟨_, hmem, swap_swap_sq hac had hbc hbd,
       card_support_swap_mul_swap (Ne.symm h₂) (Ne.symm h₃) hac had hbc hbd,
       Or.inl ⟨h6, a₂, ha₂, a₃, ha₃, ha₃n.2.2.1, ha₃n.2.2.2, rfl⟩⟩
   ·
     push Not at h6
-    have hF : 4 ≤ (σ.supportᶜ).card := by
+    have hF : 4 ≤ (σ.supportFinsetᶜ).card := by
       rw [Finset.card_compl]
       omega
-    have hfix : ∀ x ∈ σ.supportᶜ, σ x = x := fun x hx => by
-      rw [Finset.mem_compl, Perm.mem_support, not_not] at hx
+    have hfix : ∀ x ∈ σ.supportFinsetᶜ, σ x = x := fun x hx => by
+      rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not] at hx
       exact hx
-    obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < (σ.supportᶜ).card)
+    obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < (σ.supportFinsetᶜ).card)
     obtain ⟨b, hb, hbn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a}) (t := σ.supportᶜ) (by rw [Finset.card_singleton]; omega)
+      (s := {a}) (t := σ.supportFinsetᶜ) (by rw [Finset.card_singleton]; omega)
     obtain ⟨c, hc, hcn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a, b}) (t := σ.supportᶜ) (lt_of_le_of_lt Finset.card_le_two (by omega))
+      (s := {a, b}) (t := σ.supportFinsetᶜ) (lt_of_le_of_lt Finset.card_le_two (by omega))
     obtain ⟨d, hd, hdn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a, b, c}) (t := σ.supportᶜ) (lt_of_le_of_lt Finset.card_le_three (by omega))
+      (s := {a, b, c}) (t := σ.supportFinsetᶜ) (lt_of_le_of_lt Finset.card_le_three (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hbn hcn hdn
     have hab : a ≠ b := Ne.symm hbn
     have hac : a ≠ c := Ne.symm hcn.1
@@ -68,10 +68,10 @@ theorem exists_four_mem_oddCentGen_form {σ : Perm α} (hσ : σ * σ = 1)
     have had : a ≠ d := Ne.symm hdn.1
     have hbd : b ≠ d := Ne.symm hdn.2.1
     have hcd : c ≠ d := Ne.symm hdn.2.2
-    have hsub : (swap a b * swap c d).support ⊆ σ.supportᶜ := by
+    have hsub : (swap a b * swap c d).supportFinset ⊆ σ.supportFinsetᶜ := by
       intro ω hω
-      have h1 := Perm.support_mul_le (swap a b) (swap c d) hω
-      rw [Finset.mem_union, Perm.support_swap hab, Perm.support_swap hcd,
+      have h1 := Perm.supportFinset_mul_subset (swap a b) (swap c d) hω
+      rw [Finset.mem_union, Perm.supportFinset_swap hab, Perm.supportFinset_swap hcd,
         Finset.mem_insert, Finset.mem_singleton, Finset.mem_insert, Finset.mem_singleton] at h1
       rcases h1 with (rfl | rfl) | (rfl | rfl)
       · exact ha
@@ -79,7 +79,7 @@ theorem exists_four_mem_oddCentGen_form {σ : Perm α} (hσ : σ * σ = 1)
       · exact hc
       · exact hd
     exact ⟨_, fix_pair_mem_oddCentGen (hfix a ha) (hfix b hb) (hfix c hc) (hfix d hd) hab hac had
-      hbc hbd hcd, swap_mul_swap_mul_self hac had hbc hbd,
+      hbc hbd hcd, swap_swap_sq hac had hbc hbd,
       card_support_swap_mul_swap hab hcd hac had hbc hbd, Or.inr ⟨h6, hsub⟩⟩
 
 end Form
@@ -93,7 +93,7 @@ theorem IsPermAction.exists_four_involution_of_two_form (hρ : IsPermAction θ �
     (hr : 9 ≤ r) {s : X} (hs : s ∈ normalizer (M : Set X)) (hs2 : IsPGroup 2 (zpowers s))
     (hσ2 : ρ ⟨s, hs⟩ * ρ ⟨s, hs⟩ = 1) :
     ∃ (e : X) (he : e ∈ M), e ∈ oddGen (centralizer ({s} : Set X)) ∧ e * e = 1 ∧
-      (ρ ⟨e, le_normalizer he⟩).support.card = 4 ∧
+      (ρ ⟨e, le_normalizer he⟩).supportFinset.card = 4 ∧
       FourForm (ρ ⟨s, hs⟩) (ρ ⟨e, le_normalizer he⟩) := by
   classical
   obtain ⟨δ, hδ, hδ2, hδ4, hδf⟩ :=
@@ -141,7 +141,7 @@ theorem IsPermAction.exists_four_involution_of_two_form (hρ : IsPermAction θ �
         UnbalancedLayer.coreActionKernel M → IsPGroup 2 Q →
       Nat.card Q = 2 ^ (Nat.card ↥(normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
         UnbalancedLayer.coreActionKernel M)).factorization 2 → t ∈ Q →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
       (∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ →
         normalizer (T : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
@@ -150,10 +150,10 @@ theorem IsPermAction.exists_four_involution_of_two_form (hρ : IsPermAction θ �
       g⁻¹ * a * g ∈ normalizer (Q : Set X) →
       ρ ⟨g⁻¹ * a * g, hHN hs⟩ * ρ ⟨g⁻¹ * a * g, hHN hs⟩ = 1 → ρ ⟨g⁻¹ * a * g, hHN hs⟩ ≠ 1 →
     ∀ (x : X) (hx : x ∈ M), x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X)) → x * x = 1 →
-      (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       FourForm (ρ ⟨g⁻¹ * a * g, hHN hs⟩) (ρ ⟨x, le_normalizer hx⟩) →
     ∀ hx' : g * x * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X),
-      (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card = 4 ∧
+      (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card = 4 ∧
         centralizer ({g * x * g⁻¹} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)
 
 @[expose] def SignalizerCaseOneConjugateOutsideKernelFormInput : Prop :=
@@ -172,7 +172,7 @@ theorem IsPermAction.exists_four_involution_of_two_form (hρ : IsPermAction θ �
         UnbalancedLayer.coreActionKernel M → IsPGroup 2 Q →
       Nat.card Q = 2 ^ (Nat.card ↥(normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
         UnbalancedLayer.coreActionKernel M)).factorization 2 → t ∈ Q →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
       (∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ →
         normalizer (T : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
@@ -181,11 +181,11 @@ theorem IsPermAction.exists_four_involution_of_two_form (hρ : IsPermAction θ �
       g⁻¹ * a * g ∈ normalizer (Q : Set X) →
       ρ ⟨g⁻¹ * a * g, hHN hs⟩ * ρ ⟨g⁻¹ * a * g, hHN hs⟩ = 1 → ρ ⟨g⁻¹ * a * g, hHN hs⟩ ≠ 1 →
     ∀ (x : X) (hx : x ∈ M), x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X)) → x * x = 1 →
-      (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       FourForm (ρ ⟨g⁻¹ * a * g, hHN hs⟩) (ρ ⟨x, le_normalizer hx⟩) →
     ∀ hx' : g * x * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X),
       g * x * g⁻¹ ∉ M → g⁻¹ * a * g * (g⁻¹ * a * g) = 1 →
-      n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card < 5 →
+      n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card < 5 →
     ∀ (y : X) (hy : y ∈ M), y * y = 1 → y * (g * x * g⁻¹) = g * x * g⁻¹ * y →
       ρ ⟨y, le_normalizer hy⟩ = ρ ⟨g * x * g⁻¹, hHN hx'⟩ →
       y ∈ oddGen (centralizer ({g * x * g⁻¹} : Set X) ⊓ centralizer ({a} : Set X)) →
@@ -218,7 +218,7 @@ theorem signalizerCaseOneConjugateFormInput_of_kernelForm (hD2 : SignalizerConjK
     have hx1 : x ≠ 1 := by
       rintro rfl
       have h1 : ρ ⟨1, le_normalizer hxM⟩ = 1 := map_one ρ
-      rw [h1, Perm.support_one, Finset.card_empty] at hx4
+      rw [h1, Perm.supportFinset_one, Finset.card_empty] at hx4
       omega
     have hx'1 : g * x * g⁻¹ ≠ 1 := by
       intro h
@@ -230,7 +230,7 @@ theorem signalizerCaseOneConjugateFormInput_of_kernelForm (hD2 : SignalizerConjK
   · exfalso
     have hs2 := S.mul_self_eq_one_of_conjugate hD2 hMH hMpc hHN hsup hρ hQK hQ2 hQcard hA hNT ha hs
       hsNQ hσ2 hσ1
-    by_cases h5 : 5 ≤ n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card
+    by_cases h5 : 5 ≤ n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card
     · exact S.false_of_conjugate_outside_of_five hD2 (by omega) hMH hMpc hHN hsup hρ hQK hQ2 hQcard
         hA hNT ha hgH hs hsNQ hσ2 hσ1 hxM hxo hx2 hx4 hx' h5
     · have ha1 : a ≠ 1 := by
@@ -239,8 +239,8 @@ theorem signalizerCaseOneConjugateFormInput_of_kernelForm (hD2 : SignalizerConjK
         have h1 : (⟨g⁻¹ * 1 * g, hHN hs⟩ : ↥(normalizer (M : Set X))) = 1 :=
           Subtype.ext (show g⁻¹ * 1 * g = 1 by group)
         rw [h1, map_one]
-      have hcard : (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card ≤ n := by
-        have := Finset.card_le_univ (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support
+      have hcard : (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card ≤ n := by
+        have := Finset.card_le_univ (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset
         rwa [Fintype.card_fin] at this
       obtain ⟨y, hyM, hy2, hyx', hρy, hyo, hko, hCk⟩ := exists_kernel_involution hMH hMpc hHN
         (by omega) hρ hQK hQ2 hQcard hNT ha ha1 hxo hx2 hx' hx'M (by omega)
@@ -375,7 +375,7 @@ theorem strongClosure_of_conjugateForm (h33 : Sol78.BalanceLemmaInput) (h35 : Si
     have h1 : g * (g⁻¹ * a' * g) * g⁻¹ = a' := by group
     rw [h1] at hx'o
     have hCa : centralizer ({a'} : Set X) ≤ H := by
-      rw [← centralizer_zpowers_eq']
+      rw [← centralizer_zpowers']
       exact (Subgroup.centralizer_le_normalizer _).trans
         (hNT (zpowers a') (zpowers_le.mpr ha'Q) (zpowers_ne_bot.mpr ha'1))
     have hx'H : g * x * g⁻¹ ∈ H := hCa (oddGen_le _ hx'o)

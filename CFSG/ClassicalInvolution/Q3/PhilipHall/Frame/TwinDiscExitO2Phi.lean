@@ -168,7 +168,7 @@ theorem fam_dstarConnected_of_phi (F : Q8Fam Y Δ) (hm : 5 ≤ m)
     cases b
     · exact hstep L hL M hM hlab hlabM
         (exists_normalizing_memBar_of_comm hm fun x hx y hy =>
-          (comm_memBar_twin α h y hy x hx).symm)
+          (TwinThin.comm_memBar_twin α h y hy x hx).symm)
     · have hLM := hsame L hL M hM (hlab.trans hlabM.symm)
       subst hLM
       exact ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩

@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7F25M0
 public import CFSG.ClassicalInvolution.Asc77.AscP1Lem75Conj
 public import CFSG.ClassicalInvolution.Asc77.AscT7DRSix
 public import CFSG.ClassicalInvolution.Asc77.AscT7CWz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -86,7 +88,7 @@ theorem HypOmegaMod.eq_or_sup_mem_RSet (hΩ : HypOmegaMod Ω) {K U V : Subgroup 
   have hTK : U ⊔ V ≤ J := sup_le hUK hVK
   obtain ⟨R₁, hR₁, hTR₁⟩ := IsSylow2In.exists_ge hT hTK
   have hR₁card : Nat.card R₁ = 2 * Nat.card U := by rw [← hRU, hR₁.natCard_eq hRJ]
-  rcases eq_or_eq_of_natCard_eq_two_mul le_sup_left hTR₁ hR₁card with h | h
+  rcases eq_or_eq_of_between le_sup_left hTR₁ hR₁card with h | h
   · left
     have hVU : V ≤ U := h ▸ le_sup_right
     have hcard := hΩ.natCard_eq_of_mem_USet hK hU hV hUK hVK
@@ -217,7 +219,7 @@ theorem exists_W_of_mem_omegaStarNbr (hΩ : HypOmegaMod Ω)
   have hW : (⨆ V ∈ η, V : Subgroup G) ∈ WSet Ω := ⟨η, hηG, rfl⟩
   set W : Subgroup G := ⨆ V ∈ η, V with hWdef
   have hRD : R ∈ DSet Ω W :=
-    ⟨hRmem, le_normalizer_biSup_of_acts
+    ⟨hRmem, RouteD.TWT4.le_normalizer_iSup_of_forall
       ((l6_10_proved G Ω hΩ S η hηG hηS).1 R hRmem hRS)⟩
   have hJS : 2 < Nat.card ↥(J ⊓ (S : Subgroup G)) :=
     lt_of_lt_of_le (by omega) (hU4.trans (Subgroup.card_le_of_le (le_inf hUJ hUS)))
@@ -256,7 +258,7 @@ theorem exists_W_of_mem_omegaStarNbr (hΩ : HypOmegaMod Ω)
     (le_iSup₂ (f := fun U (_ : U ∈ η) => U) V hV).trans hWS'
   have hTmem : T ∈ RSet Ω := mem_RSet_of_isSylow2In hJΩ hTJ
   have hTD : T ∈ DSet Ω W :=
-    ⟨hTmem, le_normalizer_biSup_of_acts
+    ⟨hTmem, RouteD.TWT4.le_normalizer_iSup_of_forall
       ((l6_10_proved G Ω hΩ S' η hηG hηS').1 T hTmem hTS')⟩
   exact ⟨W, hW, R, hRD, T, hTD, hRK, hTJ⟩
 end Existence

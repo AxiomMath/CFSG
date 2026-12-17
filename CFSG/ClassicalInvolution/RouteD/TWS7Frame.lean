@@ -5,13 +5,8 @@ public import CFSG.ClassicalInvolution.RouteD.GapsFrSpin
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthChain
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthSpin
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinChain
@@ -47,6 +42,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -120,7 +120,7 @@ theorem exists_partner_eigen (h2 : (2 : K) ≠ 0) (hQ : (polarBilin Q).Nondegene
     exact mul_ne_zero h2 hy₀
   set c : K := polar Q u y₂ with hc
   refine ⟨c⁻¹ • y₂ + (-(c⁻¹ * c⁻¹ * Q y₂)) • u, ?_, ?_, ?_, ?_⟩
-  · rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hQu, mul_zero, polar_smul_left_eq,
+  · rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hQu, mul_zero, polar_smul_left_eq,
       polar_smul_right_eq, polar_comm Q y₂ u, ← hc]
     field_simp
     ring
@@ -137,10 +137,6 @@ theorem polar_perp_span {fr : OFrame Q} {x y : V} (hx : fr.coords x = 0) (hy : y
     polar Q x y = 0 := by
   obtain ⟨Y, rfl⟩ := hy
   exact (Frame.mem_perp_iff_forall_incl fr).mp ((Frame.mem_perp_iff fr).mpr hx) Y
-
-theorem orth_symm {P P' : HypPair Q} (h : P.Orth P') : P'.Orth P :=
-  ⟨by rw [polar_comm]; exact h.ee, by rw [polar_comm]; exact h.fe,
-    by rw [polar_comm]; exact h.ef, by rw [polar_comm]; exact h.ff⟩
 
 end General
 
@@ -202,9 +198,9 @@ theorem exists_adapted_frame (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
     intro i j hij
     fin_cases i <;> fin_cases j <;> first
       | exact absurd rfl hij
-      | exact hP01 | exact orth_symm hP01 | exact hP02 | exact orth_symm hP02
-      | exact hP03 | exact orth_symm hP03 | exact hP12 | exact orth_symm hP12
-      | exact hP13 | exact orth_symm hP13 | exact fr.orth | exact orth_symm fr.orth
+      | exact hP01 | exact HypPair.Orth.symm hP01 | exact hP02 | exact HypPair.Orth.symm hP02
+      | exact hP03 | exact HypPair.Orth.symm hP03 | exact hP12 | exact HypPair.Orth.symm hP12
+      | exact hP13 | exact HypPair.Orth.symm hP13 | exact fr.orth | exact HypPair.Orth.symm fr.orth
   obtain ⟨κ, hκ1, a, b, c, d, hκe, hκf⟩ := CFSG.ClassicalInvolution.RouteD.Gaps.exists_spin_family
     hodd hQ' F₀ hP (3 : Fin 4)
   have hxQ : ∀ s, Q (spinAction Q κ (F₀.vec 3 s)) = 0 := fun s => by
@@ -229,12 +225,12 @@ theorem exists_adapted_frame (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
   have hab : a * b = 0 := by
     have h := fr.Q_e₂
     have h' : Q (fr.P'.e) = 0 := h
-    rw [he3, QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hxQ true, hxQ false,
+    rw [he3, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hxQ true, hxQ false,
       polar_smul_left_eq, polar_smul_right_eq, hxp] at h'
     linear_combination h'
   have hcd : c * d = 0 := by
     have h' : Q (fr.P'.f) = 0 := fr.Q_f₂
-    rw [hf3, QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hxQ true, hxQ false,
+    rw [hf3, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hxQ true, hxQ false,
       polar_smul_left_eq, polar_smul_right_eq, hxp] at h'
     linear_combination h'
   have hpol : a * d + b * c = 1 := by

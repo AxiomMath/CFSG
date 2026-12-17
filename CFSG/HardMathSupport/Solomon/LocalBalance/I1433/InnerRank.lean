@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.SRT
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -121,7 +122,7 @@ theorem I1433SCfg.three_le_pRank_of_inner (c : I1433SCfg Q x J q) (hZ : Subgroup
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨a, ha, b, hb, hab⟩ := c.nonabelian
   obtain ⟨g, rfl⟩ := hin a ha
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hgx : Commute g x := by
     have h1 := c.commute_conj ha
     rw [← map_mul, ← map_mul] at h1

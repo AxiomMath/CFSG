@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneDichotomy
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -74,7 +76,7 @@ theorem exists_complement_of_elementary [Finite Y] (hel : ∀ d ∈ planeD B c�
     calc t * b₂ * t⁻¹ = y * (c₁ * (y⁻¹ * b₂ * y) * c₁⁻¹) * y⁻¹ := by rw [ht]; group
       _ = y * (u₀ * b₁) * y⁻¹ := by rw [hyb₂', hc₁u₀]
       _ = (y * u₀ * y⁻¹) * (y * b₁ * y⁻¹) := by group
-      _ = b₁ * b₂ := by rw [hyu₀, hyb₁, mul_comm_of_mem hb₂U hb₁U]
+      _ = b₁ * b₂ := by rw [hyu₀, hyb₁, LargeExtraspecial.DW.MaxEA.comm_of_mem hb₂U hb₁U]
   have htB : ∀ z ∈ B, t * z * t⁻¹ ∈ B := by
     intro z hz
     rcases h.mem_B_cases hz with rfl | rfl | rfl | rfl
@@ -82,7 +84,7 @@ theorem exists_complement_of_elementary [Finite Y] (hel : ∀ d ∈ planeD B c�
     · rw [htb₁]; exact h.b₁_mem
     · rw [htb₂]; exact B.mul_mem h.b₁_mem h.b₂_mem
     · rw [show t * (b₁ * b₂) * t⁻¹ = (t * b₁ * t⁻¹) * (t * b₂ * t⁻¹) by group, htb₁, htb₂,
-        ← mul_assoc, mul_self_eq_one_of_mem hb₁U, one_mul]
+        ← mul_assoc, QuasithinUnique.Setup.X7Sec.sq_of_mem hb₁U, one_mul]
       exact h.b₂_mem
   have htN : t ∈ Subgroup.normalizer (B : Set Y) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -96,7 +98,7 @@ theorem exists_complement_of_elementary [Finite Y] (hel : ∀ d ∈ planeD B c�
     have := conj_eq_of_mem_centralizer htC' h.b₂_mem
     rw [htb₂] at this
     exact h.b₁_ne_one (left_eq_mul.mp
-      ((mul_comm_of_mem hb₁U hb₂U).symm.trans this).symm)
+      ((LargeExtraspecial.DW.MaxEA.comm_of_mem hb₁U hb₂U).symm.trans this).symm)
   obtain ⟨d', hd'⟩ : ∃ d' : Y, d' = t * c₂ * t⁻¹ := ⟨_, rfl⟩
   have hd'D : d' ∈ planeD B c₁ c₂ := hd' ▸ h.conj_mem_planeD hl htN hc₂D
   have hτd' : planeTau u₀ d' = b₁ * b₂ := by
@@ -142,8 +144,8 @@ theorem exists_complement_of_elementary [Finite Y] (hel : ∀ d ∈ planeD B c�
     have := eq_inv_of_mul_eq_one_right e
     rwa [inv_eq_self_of_mem hb₁U] at this
   have hτc₂d' : planeTau u₀ (c₂ * d') = b₁ := by
-    rw [h.planeTau_mul hc₂C hd'C, hl.tau₂, hτd', ← mul_assoc, mul_comm_of_mem hb₂U hb₁U,
-      mul_assoc, mul_self_eq_one_of_mem hb₂U, mul_one]
+    rw [h.planeTau_mul hc₂C hd'C, hl.tau₂, hτd', ← mul_assoc, LargeExtraspecial.DW.MaxEA.comm_of_mem hb₂U hb₁U,
+      mul_assoc, QuasithinUnique.Setup.X7Sec.sq_of_mem hb₂U, mul_one]
   have hc₂d'C : c₂ * d' ∈ Subgroup.centralizer (B : Set Y) := Subgroup.mul_mem _ hc₂C hd'C
   have hz4 : ∀ i : ZMod 4, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by decide
   have hr2 : r ^ 2 = c₂ * d' := by rw [pow_two, hrr]

@@ -108,11 +108,6 @@ theorem orbit_eq_of_partition {H α : Type*} [Group H] [Finite H] [MulAction H �
     Finset.eq_singleton_iff_unique_mem.2 ⟨hiC, fun j hj => Finset.card_le_one.1 hC1 j hj i hiC⟩
   rw [horb, hCi, Finset.singleton_biUnion]
 
-theorem orbit_subset_of_le {G α : Type*} [Group G] [MulAction G α] {K L : Subgroup G}
-    (hKL : K ≤ L) (x : α) : MulAction.orbit ↥K x ⊆ MulAction.orbit ↥L x := by
-  rintro _ ⟨⟨k, hk⟩, rfl⟩
-  exact ⟨⟨k, hKL hk⟩, rfl⟩
-
 end CFSG.KC.D43
 
 end

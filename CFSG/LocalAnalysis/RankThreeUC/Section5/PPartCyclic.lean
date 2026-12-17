@@ -109,24 +109,6 @@ theorem exists_fixed_coset {p : ℕ} (hp : p.Prime) {P X D : Subgroup G}
       rw [this, ← h6]
       simpa using h5
 
-private theorem open_pCore_eq (p : ℕ) (X : Type) [Group X] :
-    CFSG.Open.pCore p X = CFSG.pCore p X := rfl
-
-omit [Finite G] in
-private theorem pCoreOf_isPGroup (p : ℕ) (H : Subgroup G) :
-    IsPGroup p (CFSG.Open.pCoreOf p H : Subgroup G) := by
-  unfold CFSG.Open.pCoreOf
-  rw [open_pCore_eq]
-  exact (CFSG.pCore_isPGroup (p := p) (G := H)).map H.subtype
-
-omit [Finite G] in
-private theorem pCoreOf_le (p : ℕ) (H : Subgroup G) : CFSG.Open.pCoreOf p H ≤ H := by
-  intro x hx
-  unfold CFSG.Open.pCoreOf at hx
-  obtain ⟨a, _, ha⟩ := Subgroup.mem_map.mp hx
-  rw [← ha]
-  exact a.2
-
 end PPartCyclic
 variable {G : Type} [Group G] [Finite G]
 
@@ -169,9 +151,9 @@ theorem actor_primeCore_isCyclic {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     omega
   have hX : twoCoreCommutator T B ⊔ B ≤ Subgroup.centralizer (centerP P : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 h9
-  have hDB : CFSG.Open.pCoreOf p B ≤ B := PPartCyclic.pCoreOf_le p B
+  have hDB : CFSG.Open.pCoreOf p B ≤ B := uc59_pCoreOf_le p B
   obtain ⟨y, hyP, hyX, hy⟩ := PPartCyclic.exists_fixed_coset hp h.oddPrimeClassTwoAction.setting.pGroup hZle hXc hXne
-    (PPartCyclic.pCoreOf_isPGroup p B) (hDB.trans h.oddPrimeClassTwoAction.setting.normB)
+    (RankFourTheoremC.PEmpty.L630.pCoreOf_isPGroup p B) (hDB.trans h.oddPrimeClassTwoAction.setting.normB)
     (fun d hd x hx => by
       have hd' : d ∈ (twoCoreCommutator T B ⊔ B : Subgroup G) := (le_sup_right : B ≤ twoCoreCommutator T B ⊔ B) (hDB hd)
       exact (hX hd' x hx).symm)

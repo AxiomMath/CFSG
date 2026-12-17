@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecABasicV
 public import CFSG.Quasithin.Vol2.Ch11SecA11SL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Conj
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -102,7 +103,7 @@ theorem commutator_eq (h : NatData X V n) : ⁅V, X⁆ = V := by
     rw [e]
     exact V.mul_mem hv h1
   have hN : X ≤ Subgroup.normalizer ((⁅V, X⁆ : Subgroup G) : Set G) :=
-    SecA.le_normalizer_commutator h.norm Subgroup.le_normalizer
+    H13.A5.le_normalizer_commutator h.norm Subgroup.le_normalizer
   rcases h.irred hle hN with h' | h'
   · exfalso
     apply h.not_central
@@ -150,8 +151,8 @@ theorem block_of_natData [Finite G] {X V : Subgroup G} {n : ℕ} (hn : 2 ≤ n) 
     calc V = ⁅V, X⁆ := h.commutator_eq.symm
       _ ≤ ⁅blockQ X, X⁆ := Subgroup.commutator_mono h.le le_rfl)
   have hZ : blockZ X = ⊥ := by
-    rcases h.irred (W := blockZ X) (hUV ▸ SecC.C10KH.blockZ_le X)
-        (SecC.C10KH.le_normalizer_blockZ X) with h' | h'
+    rcases h.irred (W := blockZ X) (hUV ▸ s151v_blockZ_le_blockU X)
+        (H13.le_normalizer_blockZ' X) with h' | h'
     · exact h'
     · exfalso
       apply h.not_central
@@ -224,12 +225,12 @@ theorem map_equiv (h : NatData X V n) (f : G ≃* G) :
     hβ.comp ψ.symm.bijective, ?_⟩
   · rw [Lin2.blockQ_map_equiv]
     exact Subgroup.map_mono h.le
-  · rw [Lin2.blockQ_map_equiv, centralizer_map_equiv]
+  · rw [Lin2.blockQ_map_equiv, H13.NQCore.L3Odd.centralizer_map_equiv]
     exact Subgroup.map_mono h.comm
   · rintro _ ⟨v, hv, rfl⟩
     have := congrArg f (h.exp v hv)
     simpa using this
-  · rw [normalizer_map_equiv]
+  · rw [HSType.normalizer_map_mulEquiv]
     exact Subgroup.map_mono h.norm
   · ext ℓ'
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← MonoidHom.mem_ker, hαk,

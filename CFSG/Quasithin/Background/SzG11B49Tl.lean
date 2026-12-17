@@ -1,14 +1,14 @@
 module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.G11.SzG11S
 
-open CFSG.GroupTheory.GLnTwoSplitting
-  (exists_comp_eq_of_apply_eq_zero exists_dual_eq_one_of_notMem exists_transvection_apply_eq
-    transvection_apply two_add_eq_iff two_add_self zmod_two_eq_zero_or_one)
+open CFSG.GroupTheory.GLnTwoSplitting (exists_comp_eq_of_apply_eq_zero exists_dual_eq_one_of_notMem
+  exists_transvection_apply_eq transvection_apply two_add_eq_iff two_add_self)
 
 namespace B49Aux
 
@@ -52,8 +52,8 @@ theorem exists_equiv_of_two_forms {W : Type*} [AddCommGroup W] [Module (ZMod 2) 
   have hnot : ψ ∉ Submodule.span (ZMod 2) {φ₁, ψ + φ₂} := by
     intro hmem
     obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.1 hmem
-    rcases zmod_two_eq_zero_or_one a with rfl | rfl <;>
-      rcases zmod_two_eq_zero_or_one b with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     · rw [zero_smul, zero_smul, add_zero] at hab
       exact hψ hab.symm
     · rw [zero_smul, one_smul, zero_add] at hab

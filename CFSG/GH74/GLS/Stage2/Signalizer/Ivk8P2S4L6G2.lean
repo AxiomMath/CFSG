@@ -35,7 +35,7 @@ theorem invol_not_mem_center {I : Subgroup G} (hZ : Odd (Nat.card (center ↥I))
 theorem comm_eq_of_invol [Finite G] {I : Subgroup G} (hq : IsQuasisimple ↥I)
     (hZ : Odd (Nat.card (center ↥I))) {w : G} (hwI : w ∈ I) (hw2 : w * w = 1) (hw1 : w ≠ 1) :
     ⁅I, zpowers w⁆ = I := by
-  refine commutator_eq_of_not_le_centralizer hq
+  refine Quasithin.FFJImage.commutator_eq_of_not_le_centralizer hq
     (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hwI)) ?_
   intro h
   apply invol_not_mem_center hZ hwI hw2 hw1

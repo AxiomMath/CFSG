@@ -6,8 +6,6 @@ import CFSG.GroupTheory.ABGDGroups.LinearASeven
 import CFSG.GroupTheory.QuasiDihedralFusion.Structure
 import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
 public import Certificates.Certificate7
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -54,7 +52,15 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.GroupTheory.QuasiDihedralFusion.Defs
 
 public section
 
@@ -69,29 +75,6 @@ section Elementary
 
 variable {G : Type} [Group G]
 
-private theorem ii34_le_oddCoreIn_of_subgroupOf {H Y : Subgroup G} (hYH : Y ≤ H)
-    (h : Y.subgroupOf H ≤ CFSG.oddCore H) : Y ≤ oddCoreIn H :=
-  fun y hy => ⟨⟨y, hYH hy⟩, h hy, rfl⟩
-
-private theorem ii34_subgroupOf_le_normalizer {H A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    A.subgroupOf H ≤ Subgroup.normalizer ((B.subgroupOf H : Subgroup H) : Set H) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp (h ha) b
-
-private theorem ii34_odd_card_subgroupOf {H Y : Subgroup G} (hYH : Y ≤ H)
-    (hY : Odd (Nat.card Y)) : Odd (Nat.card (Y.subgroupOf H)) := by
-  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYH).toEquiv]
-
-private theorem ii34_isKleinFour_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : IsKleinFour A) : IsKleinFour B :=
-  ⟨by rw [← Nat.card_congr e.toEquiv]; exact hA.card_four,
-    by rw [← Monoid.exponent_eq_of_mulEquiv e]; exact hA.exponent_two⟩
-
 private noncomputable def ii34_mulEquivMap {A B : Type*} [Group A] [Group B] (f : A →* B)
     (P : Subgroup A) (hP : P ⊓ f.ker = ⊥) : P ≃* P.map f :=
   MulEquiv.ofBijective (f.subgroupMap P) ⟨fun x y hxy => by
@@ -102,23 +85,6 @@ private noncomputable def ii34_mulEquivMap {A B : Type*} [Group A] [Group B] (f 
     have h3 : x⁻¹ * y = 1 := Subtype.ext h2
     rw [inv_mul_eq_one] at h3
     exact h3, f.subgroupMap_surjective P⟩
-
-private theorem ii34_inf_eq_bot_of_two_of_odd [Finite G] {P Q : Subgroup G} (hP : IsPGroup 2 P)
-    (hQ : Odd (Nat.card Q)) : P ⊓ Q = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-  apply (Subgroup.disjoint_of_coprime_natCard _).eq_bot
-  rw [hk]
-  exact (Nat.coprime_two_left.mpr hQ).pow_left k
-
-private theorem ii34_mem_of_mul_self_mem {K : Subgroup G} {y : G} (hy : Odd (orderOf y))
-    (h : y * y ∈ K) : y ∈ K := by
-  obtain ⟨m, hm⟩ := hy
-  have : y = (y * y) ^ (m + 1) := by
-    rw [← pow_two, ← pow_mul, show 2 * (m + 1) = orderOf y + 1 by omega, pow_succ,
-      pow_orderOf_eq_one, one_mul]
-  rw [this]
-  exact K.pow_mem h _
 
 private theorem ii34_hasWreathedSylow_of_le [Finite G] {n : ℕ} (hW : HasWreathedSylow G n)
     (S : Sylow 2 G) {H : Subgroup G} (hSH : (S : Subgroup G) ≤ H) : HasWreathedSylow H n := by
@@ -134,35 +100,9 @@ section Automizer
 
 variable {K : Type*} [Group K] [Finite K]
 
-private theorem ii34_exists_of_three_dvd_automizerIndex {T : Subgroup K}
-    (h : 3 ∣ automizerIndex T) :
-    ∃ g ∈ Subgroup.normalizer (T : Set K), g ^ 3 ∈ Subgroup.centralizer (T : Set K) ∧
-      g ∉ Subgroup.centralizer (T : Set K) := by
-  set Nt := Subgroup.normalizer (T : Set K)
-  set Ct := Subgroup.centralizer (T : Set K)
-  have hCN : Ct ≤ Nt := Subgroup.centralizer_le_normalizer _
-  have : (Ct.subgroupOf Nt).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hCN).mpr
-      (CFSG.BenderSuzuki.normalizer_le_normalizer_centralizer T)
-  have h3 : 3 ∣ Nat.card (Nt ⧸ Ct.subgroupOf Nt) := by
-    rw [← Subgroup.index_eq_card]
-    exact h
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨q, hq⟩ := exists_prime_orderOf_dvd_card' 3 h3
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-  refine ⟨g, g.2, ?_, ?_⟩
-  · have : ((g ^ 3 : Nt) : Nt ⧸ Ct.subgroupOf Nt) = 1 := by
-      rw [QuotientGroup.mk_pow, ← hq, pow_orderOf_eq_one]
-    rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at this
-    simpa using this
-  · intro hg
-    have : ((g : Nt) : Nt ⧸ Ct.subgroupOf Nt) = 1 := (QuotientGroup.eq_one_iff _).mpr hg
-    rw [this, orderOf_one] at hq
-    exact absurd hq (by norm_num)
-
 private theorem ii34_le_commutator {T : Subgroup K} (hT : IsKleinFour T)
     (h : 3 ∣ automizerIndex T) : T ≤ commutator K := by
-  obtain ⟨g, hgN, hg3, hg1⟩ := ii34_exists_of_three_dvd_automizerIndex h
+  obtain ⟨g, hgN, hg3, hg1⟩ := Semidihedral.AllPrime.qdd_exists_of_three_dvd_automizerIndex h
   have hconj : ∀ u ∈ T, g * u * g⁻¹ ∈ T := fun u hu =>
     (Subgroup.mem_normalizer_iff.mp hgN u).mp hu
   have hfix : ∀ a ∈ T, g * a * g⁻¹ = a → a = 1 := by
@@ -319,7 +259,7 @@ private theorem ii34_eq_bot_of_card_eq_three {F : Type} [Field F] [Finite F]
         exact Subgroup.mem_top _
       · have := Subgroup.sq_mem_of_index_two h2 x
         rwa [pow_two] at this
-    exact ii34_mem_of_mul_self_mem (hX.of_dvd_nat (Subgroup.orderOf_dvd_natCard X hx)) hsq
+    exact CFSG.mem_of_sq_mem_of_odd (hX.of_dvd_nat (Subgroup.orderOf_dvd_natCard X hx)) hsq
   have hX3 : Nat.card X ∣ 3 := by
     have hdvd : Nat.card X ∣ 3 * 4 := by
       rw [show 3 * 4 = 12 by norm_num, ← hL₀card]
@@ -359,13 +299,13 @@ private theorem ii34_aSeven_exists_kleinFour (e : K ≃* alternatingGroup (Fin 7
   obtain ⟨P, hDP⟩ := hD.exists_le_sylow
   have hP8 : Nat.card (P : Subgroup K) = 8 := by
     rw [Sylow.card_eq_multiplicity, Nat.card_congr e.toEquiv,
-      CFSG.ABGDGroups.card_alternatingGroup_fin_seven, CFSG.GorensteinWalter.factorization_two_2520]
+      card_alt7, factorization_two_2520]
     norm_num
   have hDP' : D = P := Subgroup.eq_of_le_of_card_ge hDP (by rw [hP8]; exact hD8)
   have hPX : (P : Subgroup K) ≤ Subgroup.normalizer (X : Set K) := hDP' ▸ hDX
   have hXP : X ⊓ P = ⊥ := by
     rw [inf_comm]
-    exact ii34_inf_eq_bot_of_two_of_odd P.isPGroup hX
+    exact inf_eq_bot_of_two P.isPGroup hX
   obtain ⟨-, V, hVP, hV, hXV⟩ :=
     CFSG.ABGDGroups.exists_kleinFour_centralizing_sylow_signalizer e P hPX hXP
   exact ⟨V, hDP' ▸ hVP, hV, hXV⟩
@@ -376,86 +316,6 @@ section Wreath
 
 open CFSG.Open CFSG.Semidihedral
 open CFSG.Wreathed (Wreath)
-
-private theorem ii34_wreath_half_involution (k : ℕ) :
-    orderOf (Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0) = 2 ∧
-      Wreathed.element (2 ^ (k + 1)) 0 0 1 *
-          Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 *
-          (Wreathed.element (2 ^ (k + 1)) 0 0 1)⁻¹ ≠
-        Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 := by
-  refine ⟨(Wreathed.element_base_involution_iff k _ _).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)), ?_⟩
-  rw [Wreathed.conjugate_base_by_swap]
-  intro h
-  rw [Wreathed.element_eq_iff] at h
-  exact Wreathed.half_residue_ne_zero k h.1.symm
-
-private theorem ii34_wreath_not_embed {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k)
-    (ι : Wreath (2 ^ (k + 1)) →* SemidihedralGroup n) (hι : Function.Injective ι) : False := by
-  have := presentation_finite n (by omega)
-  obtain ⟨hx2, hxw⟩ := ii34_wreath_half_involution k
-  set x := Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 with hx
-  set y := Wreathed.element (2 ^ (k + 1)) 1 0 0 with hy
-  set w := Wreathed.element (2 ^ (k + 1)) 0 0 1 with hw
-  have hxy : x * y = y * x := by
-    rw [hx, hy, Wreathed.element_base_mul, Wreathed.element_base_mul, Wreathed.element_eq_iff]
-    exact ⟨add_comm _ _, rfl, rfl⟩
-  have hy2 : y ^ 2 ≠ 1 := by
-    rw [hy, Wreathed.element_base_pow]
-    intro h2
-    rw [Wreathed.element_base_eq_one_iff] at h2
-    have h2' : ((2 : ℕ) : ZMod (2 ^ (k + 1))) = 0 := by simpa [nsmul_eq_mul] using h2.1
-    rw [ZMod.natCast_eq_zero_iff] at h2'
-    have hle := Nat.le_of_dvd (by norm_num) h2'
-    have h4 : 2 ^ 2 ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
-  have hX2 : orderOf (ι x) = 2 := by rw [orderOf_injective ι hι, hx2]
-  have hXz : ι x ∉ Subgroup.zpowers (z n) := by
-    intro h
-    rcases (KleinFourOddKernel.mem_zpowers_involution _ _ (orderOf_z n (by omega))).mp h with
-      h1 | h1
-    · rw [h1, orderOf_one] at hX2
-      omega
-    · apply hxw
-      apply hι
-      rw [map_mul, map_mul, map_inv, h1,
-        Subgroup.mem_center_iff.mp (z_mem_center n hn) (ι w), mul_inv_cancel_right]
-  obtain ⟨h1, -, -⟩ := Local.semidihedral_four_subgroup_centralizers n hn
-    (MulEquiv.refl (SemidihedralGroup n))
-  have hz : (MulEquiv.refl (SemidihedralGroup n)) (r n) ^ (2 ^ (n - 1) / 2) = z n := by
-    rw [MulEquiv.refl_apply, two_pow_div_two hn]
-    rfl
-  rw [hz] at h1
-  obtain ⟨hC, hK⟩ := h1 (ι x) hX2 hXz
-  have hYC : ι y ∈ Subgroup.centralizer ({ι x} : Set (SemidihedralGroup n)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul, hxy]
-  rw [hC] at hYC
-  have hYsq := congrArg Subtype.val (IsKleinFour.mul_self (⟨ι y, hYC⟩ :
-    Subgroup.closure ({z n, ι x} : Set (SemidihedralGroup n))))
-  apply hy2
-  apply hι
-  rw [map_pow, map_one, pow_two]
-  exact hYsq
-
-private theorem ii34_not_hasWreathedSylow {G : Type} [Group G] [Finite G] {n : ℕ}
-    (hG : HasSemidihedralSylow G n) (K : Subgroup G) (m : ℕ) : ¬ HasWreathedSylow K m := by
-  rintro ⟨hm, hW⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 2 K) := inferInstance
-  obtain ⟨e⟩ := hW P
-  have hP' : IsPGroup 2 ((P : Subgroup K).map K.subtype) := P.isPGroup.map K.subtype
-  obtain ⟨S', hS'⟩ := hP'.exists_le_sylow
-  obtain ⟨f'⟩ := hG.2 S'
-  let ι : Wreath (2 ^ m) →* SemidihedralGroup n :=
-    f'.symm.toMonoidHom.comp ((Subgroup.inclusion hS').comp
-      (((P : Subgroup K).equivMapOfInjective K.subtype K.subtype_injective).toMonoidHom.comp
-        e.symm.toMonoidHom))
-  have hι : Function.Injective ι := by
-    intro a b hab
-    have h1 := congrArg Subtype.val (f'.symm.injective hab)
-    apply e.symm.injective
-    exact Subtype.ext (Subtype.ext h1)
-  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
-  exact ii34_wreath_not_embed hG.1 (by omega) ι hι
 
 end Wreath
 
@@ -478,9 +338,9 @@ private theorem ii34_le_oddCoreIn_of_wreathed (hσ : σ.IsValid) (hh : σ.height
   have hWH := ii34_hasWreathedSylow_of_le hWG σ.S hSH
   rcases hHD with ⟨hdih, -⟩ | ⟨K, hK⟩
   · exact (not_hasWreathedSylow_and_dihedral hWH hdih).elim
-  · exact ii34_le_oddCoreIn_of_subgroupOf hXH
+  · exact TotallyInverted.Omnibus.le_oddCoreIn_of_subgroupOf hXH
       (CFSG.ABGDGroups.wreathed_dGroup_odd_four_invariant_le_oddCore hK hWH hT
-        (ii34_odd_card_subgroupOf hXH hX) (ii34_subgroupOf_le_normalizer hTX))
+        (ii34_odd_card_subgroupOf hXH hX) (le_normalizer_subgroupOf hTX))
 
 private theorem ii34_eight_le_card_D (hσ : σ.IsValid) {n : ℕ} (hSD : HasSemidihedralSylow G n)
     (hT4 : Nat.card σ.T = 4) : 8 ≤ Nat.card σ.D := by
@@ -536,7 +396,7 @@ private theorem ii34_isLinearTypeWrt {T H : Subgroup G} (hTH : T ≤ H) {F : Typ
     rw [hπ, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff h).mpr hh]
     exact L₀.one_mem
   set L₁ := K.map H.subtype with hL₁
-  refine ⟨L₁, Subgroup.map_mono hOK, Subgroup.map_subtype_le K, le_normalizer_map_subtype H K,
+  refine ⟨L₁, Subgroup.map_mono hOK, Subgroup.map_subtype_le K, le_normalizer_map_subtype' H K,
     ?_, ?_, F, inferInstance, inferInstance, rfl, ?_, ?_⟩
   · intro t ht
     exact ⟨⟨t, hTH ht⟩, hTL ⟨⟨t, hTH ht⟩, ht, rfl⟩, rfl⟩
@@ -615,7 +475,7 @@ private theorem ii34_aSeven_case (hσ : σ.IsValid) {n : ℕ} (hSD : HasSemidihe
     rcases hsimple.eq_bot_or_eq_top_of_normal ((Y.subgroupOf H).map π) with hbot | htop
     · left
       apply le_antisymm _ hOY
-      apply ii34_le_oddCoreIn_of_subgroupOf hYH
+      apply TotallyInverted.Omnibus.le_oddCoreIn_of_subgroupOf hYH
       rwa [Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk'] at hbot
     · right
       apply le_antisymm hYH
@@ -635,7 +495,7 @@ private theorem ii34_aSeven_case (hσ : σ.IsValid) {n : ℕ} (hSD : HasSemidihe
     have hD'2 : IsPGroup 2 D' := (σ.S.isPGroup.to_le σ.D_le_S).comap_subtype
     have hD'O : D' ⊓ π.ker = ⊥ := by
       rw [hπ, QuotientGroup.ker_mk']
-      exact ii34_inf_eq_bot_of_two_of_odd hD'2 (odd_card_oddCore H)
+      exact inf_eq_bot_of_two hD'2 (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)
     have hDbar8 : 8 ≤ Nat.card (D'.map π) := by
       rw [← Nat.card_congr (ii34_mulEquivMap π D' hD'O).toEquiv,
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDH).toEquiv]
@@ -643,7 +503,7 @@ private theorem ii34_aSeven_case (hσ : σ.IsValid) {n : ℕ} (hSD : HasSemidihe
     have hXbar : Odd (Nat.card ((X.subgroupOf H).map π)) :=
       (ii34_odd_card_subgroupOf hXH hX).of_dvd_nat (Subgroup.card_map_dvd _ _)
     have hDXbar : D'.map π ≤ Subgroup.normalizer (((X.subgroupOf H).map π : Subgroup _) : Set _) :=
-      (Subgroup.map_mono (ii34_subgroupOf_le_normalizer hDX)).trans (Subgroup.le_normalizer_map π)
+      (Subgroup.map_mono (le_normalizer_subgroupOf hDX)).trans (Subgroup.le_normalizer_map π)
     obtain ⟨V, hVD, hV, hXV⟩ := ii34_aSeven_exists_kleinFour e7 (hD'2.map π) hDbar8 hXbar hDXbar
     set T₁' : Subgroup H := V.comap π ⊓ D' with hT₁'
     have hT₁'O : T₁' ⊓ π.ker = ⊥ :=
@@ -654,12 +514,12 @@ private theorem ii34_aSeven_case (hσ : σ.IsValid) {n : ℕ} (hSD : HasSemidihe
       · intro v hv
         obtain ⟨d, hd, rfl⟩ := hVD hv
         exact ⟨d, ⟨hv, hd⟩, rfl⟩
-    have hT₁'K : IsKleinFour T₁' := ii34_isKleinFour_of_mulEquiv
+    have hT₁'K : IsKleinFour T₁' := isKleinFour_of_mulEquiv
       ((ii34_mulEquivMap π T₁' hT₁'O).trans (MulEquiv.subgroupCongr hT₁'map)).symm hV
     refine ⟨T₁'.map H.subtype, ?_, ?_, ?_⟩
     · rintro _ ⟨t, ht, rfl⟩
       exact ht.2
-    · exact ii34_isKleinFour_of_mulEquiv
+    · exact isKleinFour_of_mulEquiv
         (T₁'.equivMapOfInjective H.subtype H.subtype_injective) hT₁'K
     · rw [Subgroup.commutator_le]
       rintro x hx _ ⟨t', ht', rfl⟩
@@ -695,15 +555,15 @@ theorem dGroup_trichotomy (hσ : σ.IsValid) (_hII : σ.ChapterIIFacts) :
   have hW : ¬ ∃ k, HasWreathedSylow (H ⧸ CFSG.oddCore H) k := by
     rintro ⟨k, hk⟩
     rw [CFSG.ABGDGroups.hasWreathedSylow_quotient_oddCore_iff] at hk
-    exact ii34_not_hasWreathedSylow hSD H k hk
+    exact TotallyInverted.OmnibusDConjugacyQD.dq_not_hasWreathedSylow hSD H k hk
   set π := QuotientGroup.mk' (CFSG.oddCore H) with hπ
   have hT'O : σ.T.subgroupOf H ⊓ π.ker = ⊥ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     rw [hπ, QuotientGroup.ker_mk']
-    exact ii34_inf_eq_bot_of_two_of_odd
-      ((σ.S.isPGroup.to_le (σ.T_le_S hσ)).comap_subtype) (odd_card_oddCore H)
+    exact inf_eq_bot_of_two
+      ((σ.S.isPGroup.to_le (σ.T_le_S hσ)).comap_subtype) (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)
   have hTbar : IsKleinFour ((σ.T.subgroupOf H).map π) :=
-    ii34_isKleinFour_of_mulEquiv (ii34_mulEquivMap π _ hT'O) hT
+    isKleinFour_of_mulEquiv (ii34_mulEquivMap π _ hT'O) hT
   have hTbar1 : (σ.T.subgroupOf H).map π ≠ ⊥ := by
     intro h
     have h4 := hTbar.card_four
@@ -715,7 +575,7 @@ theorem dGroup_trichotomy (hσ : σ.IsValid) (_hII : σ.ChapterIIFacts) :
     exact Subgroup.commutator_mono le_top le_top
   rcases CFSG.ABGDGroups.aSeven_or_linearDecomposition
       (CFSG.ABGDGroups.isDGroup_quotient_oddCore hHD)
-      (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot H) hW with he7 | hlin
+      (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H) hW with he7 | hlin
   · obtain ⟨e7⟩ := he7
     exact Or.inr (Or.inl (σ.ii34_aSeven_case hσ hSD hDH hT e7))
   obtain ⟨S⟩ : Nonempty (Sylow 2 (H ⧸ CFSG.oddCore H)) := inferInstance
@@ -734,12 +594,12 @@ theorem dGroup_trichotomy (hσ : σ.IsValid) (_hII : σ.ChapterIIFacts) :
     obtain ⟨k, hk⟩ := hodd
     omega
   intro X hXH hX hTX
-  apply ii34_le_oddCoreIn_of_subgroupOf hXH
+  apply TotallyInverted.Omnibus.le_oddCoreIn_of_subgroupOf hXH
   have hXbar : Odd (Nat.card ((X.subgroupOf H).map π)) :=
     (ii34_odd_card_subgroupOf hXH hX).of_dvd_nat (Subgroup.card_map_dvd _ _)
   have hTXbar : (σ.T.subgroupOf H).map π ≤
       Subgroup.normalizer (((X.subgroupOf H).map π : Subgroup _) : Set _) :=
-    (Subgroup.map_mono (ii34_subgroupOf_le_normalizer hTX)).trans (Subgroup.le_normalizer_map π)
+    (Subgroup.map_mono (le_normalizer_subgroupOf hTX)).trans (Subgroup.le_normalizer_map π)
   have hbot := ii34_eq_bot_of_card_eq_three hd hq3 hTbar hTL hXbar hTXbar
   rwa [Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk'] at hbot
 

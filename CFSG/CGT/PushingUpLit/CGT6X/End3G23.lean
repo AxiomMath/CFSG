@@ -182,46 +182,6 @@ section Faithful
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem normal_le_center_or_top {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  have hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  have hnorm : (N.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
-    hN.map _ (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (Subgroup.center Q)))
-    with h | h
-  · left
-    intro n hn
-    have : QuotientGroup.mk' (Subgroup.center Q) n ∈
-        N.map (QuotientGroup.mk' (Subgroup.center Q)) := ⟨n, hn, rfl⟩
-    rw [h, Subgroup.mem_bot] at this
-    exact (QuotientGroup.eq_one_iff n).mp this
-  · right
-    have hNZ : ∀ x : Q, ∃ z ∈ Subgroup.center Q, QuotientGroup.mk' N x = QuotientGroup.mk' N z := by
-      intro x
-      have hx : QuotientGroup.mk' (Subgroup.center Q) x ∈
-          N.map (QuotientGroup.mk' (Subgroup.center Q)) := by rw [h]; exact Subgroup.mem_top _
-      obtain ⟨n, hn, hnx⟩ := hx
-      have hz : n⁻¹ * x ∈ Subgroup.center Q := QuotientGroup.eq.mp hnx
-      refine ⟨n⁻¹ * x, hz, ?_⟩
-      have hn1 : QuotientGroup.mk' N n = 1 := (QuotientGroup.eq_one_iff n).mpr hn
-      rw [map_mul, map_inv, hn1, inv_one, one_mul]
-    have hcomm : commutator Q ≤ N := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro x _ y _
-      obtain ⟨z₁, hz₁, hx⟩ := hNZ x
-      obtain ⟨z₂, hz₂, hy⟩ := hNZ y
-      rw [← QuotientGroup.eq_one_iff (N := N), commutatorElement_def]
-      change QuotientGroup.mk' N (x * y * x⁻¹ * y⁻¹) = 1
-      rw [map_mul, map_mul, map_mul, map_inv, map_inv, hx, hy, ← map_inv, ← map_inv, ← map_mul,
-        ← map_mul, ← map_mul]
-      have hc : z₁ * z₂ * z₁⁻¹ * z₂⁻¹ = 1 := by
-        have := Subgroup.mem_center_iff.mp hz₁ z₂
-        rw [← this]
-        group
-      rw [hc, map_one]
-    rw [hQ.1] at hcomm
-    exact top_le_iff.mp hcomm
-
 omit [Finite V] in
 theorem resHom_injective_of_quasisimple (hV : ∀ v : V, v ^ 2 = 1) {L : Subgroup (MulAut V)}
     (hq : CFSG.Open.IsQuasisimple ↥L) (hodd : Odd (Nat.card ↥(Subgroup.center ↥L))) :
@@ -233,7 +193,7 @@ theorem resHom_injective_of_quasisimple (hV : ∀ v : V, v ^ 2 = 1) {L : Subgrou
     have := congrArg (fun φ : MulAut ↥(commV L) => ((φ ⟨w, hw⟩ : ↥(commV L)) : V)) hx
     simpa [CGT6.resHom_apply] using this
   have hxker : x ∈ (CGT6.resHom L).ker := hx
-  rcases normal_le_center_or_top hq (CGT6.resHom L).normal_ker with hle | htop
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hq (CGT6.resHom L).normal_ker with hle | htop
   · have hxc : x ∈ Subgroup.center ↥L := hle hxker
     have hord : Odd (orderOf x) := Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard _ hxc)
     rw [← Subgroup.orderOf_coe] at hord

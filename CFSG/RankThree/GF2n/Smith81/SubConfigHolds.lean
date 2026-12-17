@@ -41,11 +41,11 @@ theorem Q_le_conj_LB (H : StrothHyp M Q Z) {m : G} (hm : m ∈ M) :
 
 theorem mem_Nt_of_mem_conj (hc : Ctx M Q Z B) {m₀ : G} (hm₀ : m₀ ∈ M)
     (ht : t ∈ conjSubgroup m₀ (LB M Q B)) : t ∈ Nt M (LB M Q B) t := by
-  have htR : t ∈ Rt M (LB M Q B) t := conjSubgroup_le_Rt hm₀ ht ht
+  have htR : t ∈ Rt M (LB M Q B) t := Stroth80.aux_le_Rt hm₀ ht ht
   have : (Q.subgroupOf (Rt M (LB M Q B) t)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer fun x hx => hc.hyp.Q_normal.2 (hc.Rt_le_M t hx)
   have hp : IsPGroup 2 (Q.subgroupOf (Rt M (LB M Q B) t)) :=
-    (isPGroup_Q' hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
+    (Stroth80.isPGroup_Q hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
   have ht2 : t ^ 2 ∈ Q := by
     have h1 := hc.sq_mem_Q_of_mem_LB (mem_conjSubgroup.mp ht)
     have h2 : m₀⁻¹ * t ^ 2 * m₀ ∈ Q := by
@@ -102,13 +102,13 @@ theorem subConfigNorm_of (hc : Ctx M Q Z B) (h1 : 1 < Nat.card (Nt M (LB M Q B) 
     (hctx' : Ctx (SubCfgM M Q Z (Nt M (LB M Q B) t)) (SubCfgQ M Q Z (Nt M (LB M Q B) t))
       (SubCfgZ M Q Z (Nt M (LB M Q B) t)) B') : SubConfigNorm M Q Z B t B' := by
   obtain ⟨m₀, hm₀, ht⟩ := exists_mem_conj_of_one_lt h1
-  have htR : t ∈ Rt M (LB M Q B) t := conjSubgroup_le_Rt hm₀ ht ht
-  have htH : t ∈ H0 M Z := Rt_le_H0 hc t htR
+  have htR : t ∈ Rt M (LB M Q B) t := Stroth80.aux_le_Rt hm₀ ht ht
+  have htH : t ∈ H0 M Z := Ctx.Rt_le_H0 hc t htR
   have htZ := bar_t_mem_subCfgZ hc hm₀ ht htH
   have hnorm : ∀ h : ↥(H0 M Z), (h : G) * t * (h : G)⁻¹ * t⁻¹ ∈ Q →
       (h : G) ∈ Subgroup.normalizer (Rt M (LB M Q B) t : Set G) := by
     intro h hq
-    rw [← conjSubgroup_eq_self_iff, conjSubgroup_Rt_eq (h.2 : (h : G) ∈ H0 M Z).1]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_Rt_eq (h.2 : (h : G) ∈ H0 M Z).1]
     have e : (h : G) * t * (h : G)⁻¹ = ((h : G) * t * (h : G)⁻¹ * t⁻¹) * t := by group
     rw [e, Rt_mul_eq (fun m hm => Q_le_conj_LB hc.hyp hm) hq]
   have hle : bar (H0 M Z) Q (Subgroup.normalizer (Rt M (LB M Q B) t : Set G)) ≤

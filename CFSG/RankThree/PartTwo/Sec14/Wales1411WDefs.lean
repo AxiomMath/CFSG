@@ -1,36 +1,14 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.Wales1411W
 
 variable {Q : Type*} [Group Q]
-
-theorem not_three_dvd_card_of_isPGroup [Finite Q] {U : Subgroup Q} (h : IsPGroup 2 U) :
-    ¬ 3 ∣ Nat.card U := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h
-  rw [hn]
-  intro h3
-  have h32 := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3)
-  omega
-
-theorem le_normalizer_sup_of_le [Finite Q] {E S T : Subgroup Q}
-    (hS : E ≤ Subgroup.normalizer (S : Set Q)) (hT : E ≤ Subgroup.normalizer (T : Set Q)) :
-    E ≤ Subgroup.normalizer ((S ⊔ T : Subgroup Q) : Set Q) := by
-  intro e he
-  have hconj : ∀ U : Subgroup Q, e ∈ Subgroup.normalizer (U : Set Q) →
-      U.map (MulAut.conj e).toMonoidHom ≤ U := by
-    rintro U hU _ ⟨u, hu, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hU u).mp hu
-  refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-  have h1 : (S ⊔ T).map (MulAut.conj e).toMonoidHom ≤ S ⊔ T := by
-    rw [Subgroup.map_sup]
-    exact sup_le_sup (hconj S (hS he)) (hconj T (hT he))
-  exact h1 ⟨x, hx, rfl⟩
 
 @[expose] def InvTwo (E H U : Subgroup Q) : Prop :=
   U ≤ H ∧ E ≤ Subgroup.normalizer (U : Set Q) ∧ IsPGroup 2 U
@@ -141,11 +119,11 @@ theorem ETrans.of_mulEquiv [Finite Q] [Finite Q'] {E : Subgroup Q} {E' : Subgrou
 omit φ in
 theorem ETrans.etrans2 [Finite Q] {E : Subgroup Q} (h : ETrans Q E) : ETrans2 Q E := by
   intro S T hS hT
-  refine h (S ⊔ T) (le_normalizer_sup_of_le hS.prop.2.1 hT.prop.2.1) ?_ S T hS hT
+  refine h (S ⊔ T) (CFSG.le_normalizer_sup hS.prop.2.1 hT.prop.2.1) ?_ S T hS hT
   refine le_antisymm (sup_le (le_sSup ⟨le_sup_left, hS.prop.2.1, ?_⟩)
     (le_sSup ⟨le_sup_right, hT.prop.2.1, ?_⟩)) (sSup_le fun V hV => hV.1)
-  · exact not_three_dvd_card_of_isPGroup hS.prop.2.2
-  · exact not_three_dvd_card_of_isPGroup hT.prop.2.2
+  · exact not_three_dvd_of_isPGroup_two hS.prop.2.2
+  · exact not_three_dvd_of_isPGroup_two hT.prop.2.2
 
 theorem ETrans2.of_mulEquiv {E : Subgroup Q} {E' : Subgroup Q'}
     (hE : E.map φ.toMonoidHom = E') (h : ETrans2 Q' E') : ETrans2 Q E := by

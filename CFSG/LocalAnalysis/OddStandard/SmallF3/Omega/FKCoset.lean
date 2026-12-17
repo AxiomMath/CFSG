@@ -68,9 +68,9 @@ private lemma fkDiag_det (d : Fin 4 ⊕ Fin 4 → 𝔽₃ˣ) :
     apply LinearMap.ext
     intro v
     funext i
-    rw [Matrix.toLin'_apply, Matrix.mulVec_diagonal]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_diagonal]
     exact fkDiag_apply d v i
-  rw [hmat, LinearMap.det_toLin', Matrix.det_diagonal]
+  rw [hmat, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.det_diagonal]
   simp
 
 private lemma fkD0_det_units : LinearEquiv.det (fkDiag fkD0) = 1 := by
@@ -89,11 +89,11 @@ private noncomputable def fkV2 : Fin 4 ⊕ Fin 4 → 𝔽₃ :=
   Pi.single (Sum.inl 0) 1 + Pi.single (Sum.inr 0) 1
 
 private lemma fk_quad_v1 : Q₄ fkV1 = -1 := by
-  have h := map_hypPair_add_smul (plusPair 𝔽₃ (0 : Fin 4)) (-1)
+  have h := LieType.Universal.Spin.map_hyp (plusPair 𝔽₃ (0 : Fin 4)) (-1)
   simpa [fkV1, plusPair_e, plusPair_f, sub_eq_add_neg] using h
 
 private lemma fk_quad_v2 : Q₄ fkV2 = 1 := by
-  have h := map_hypPair_add_smul (plusPair 𝔽₃ (0 : Fin 4)) (1 : 𝔽₃)
+  have h := LieType.Universal.Spin.map_hyp (plusPair 𝔽₃ (0 : Fin 4)) (1 : 𝔽₃)
   simpa [fkV2, plusPair_e, plusPair_f] using h
 
 private lemma fk_polar_v1 (y : Fin 4 ⊕ Fin 4 → 𝔽₃) :

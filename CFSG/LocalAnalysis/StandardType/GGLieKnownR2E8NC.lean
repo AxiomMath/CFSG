@@ -24,7 +24,7 @@ theorem ggRootNoCentral_e8
   have hmap : ((ggU .E8 n f).D.rootGroup β).map (MulAut.conj u).toMonoidHom =
       ggRootSub (ggU .E8 n f).D (MonoidHom.id (ggU .E8 n f).K) β u := by
     simp only [ggRootSub, Subgroup.map_id]
-  have h := ggRootNoCentralAt_top_map_mulEquiv (MulAut.conj u) hNC
+  have h := SpecialLinearNC.noCentral_top_map_mulEquiv (MulAut.conj u) hNC
   rwa [hmap] at h
 
 theorem ggRootNoCentralAt_ggU_e8

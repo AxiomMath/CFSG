@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eCfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,11 +14,6 @@ open scoped commutatorElement
 section Transport
 
 variable {A B : Type} [Group A] [Group B] (φ : A →* B) {P : Subgroup A}
-
-private theorem cfgMap_central_map {x : A} (hc : ∀ y ∈ P, x * y = y * x) :
-    ∀ y ∈ P.map φ, φ x * y = y * φ x := by
-  rintro _ ⟨y, hy, rfl⟩
-  rw [← map_mul, ← map_mul, hc y hy]
 
 private theorem cfgMap_central_of_map (hinj : ∀ x ∈ P, ∀ y ∈ P, φ x = φ y → x = y) {x : A}
     (hx : x ∈ P) (hc : ∀ y ∈ P.map φ, φ x * y = y * φ x) : ∀ y ∈ P, x * y = y * x := by
@@ -37,12 +34,6 @@ private theorem cfgMap_card_center (hinj : ∀ x ∈ P, ∀ y ∈ P, φ x = φ y
     ⟨fun x y hxy => Subtype.ext (hinj x x.2 y y.2 (congrArg Subtype.val hxy)),
       φ.subgroupMap_surjective P⟩
   exact (Nat.card_congr (centerCongr e).toEquiv).symm
-
-private theorem cfgMap_orderOf (hinj : ∀ x ∈ P, ∀ y ∈ P, φ x = φ y → x = y) {x : A} (hx : x ∈ P) :
-    orderOf (φ x) = orderOf x := by
-  have h := orderOf_injective (φ.comp P.subtype)
-    (fun a b hab => Subtype.ext (hinj a a.2 b b.2 hab)) ⟨x, hx⟩
-  simpa using h
 
 end Transport
 
@@ -106,7 +97,7 @@ theorem U34Cfg.of_lift {A B : Type} [Group A] [Group B] [Finite A] (φ : A →* 
       center_or := ?_ }
   · intro x hx hcx
     have h1 : kb * φ x * kb⁻¹ = φ x :=
-      h.cen (φ x) (mem_map_of_mem φ hx) (cfgMap_central_map φ hcx)
+      h.cen (φ x) (mem_map_of_mem φ hx) (map_comm_of_comm φ hcx)
     have h2 : Commute kb (φ x) := by
       have : kb * φ x = φ x * kb := by
         calc kb * φ x = kb * φ x * kb⁻¹ * kb := by group
@@ -124,7 +115,7 @@ theorem U34Cfg.of_lift {A B : Type} [Group A] [Group B] [Finite A] (φ : A →* 
     exact h2.trans (Nat.card_le_card_of_surjective _ (φ.subgroupMap_surjective _))
   · intro x hx
     have h1 := h.order (φ x) (mem_map_of_mem φ hx)
-    rwa [cfgMap_orderOf φ hinj hx, cfgMap_card_map φ hinj] at h1
+    rwa [orderOf_map_of_injOn φ hinj hx, cfgMap_card_map φ hinj] at h1
   · have h1 := h.big
     rwa [cfgMap_card_map φ hinj] at h1
   · rw [← cfgMap_card_map φ hinj, ← cfgMap_card_center φ hinj]
@@ -133,7 +124,7 @@ theorem U34Cfg.of_lift {A B : Type} [Group A] [Group B] [Finite A] (φ : A →* 
     · refine Or.inr ⟨h1, h2, ?_⟩
       intro x hx hcx
       have h4 : φ x * φ x = 1 :=
-        h3 (φ x) (mem_map_of_mem φ hx) (cfgMap_central_map φ hcx)
+        h3 (φ x) (mem_map_of_mem φ hx) (map_comm_of_comm φ hcx)
       refine hinj _ (P.mul_mem hx hx) _ P.one_mem ?_
       rw [map_mul, map_one, h4]
 

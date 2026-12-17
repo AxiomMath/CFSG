@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.CentACore
 public import CFSG.LocalAnalysis.StandardType.FF81.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 

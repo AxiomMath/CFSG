@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalPSLTwoSecti
 public import CFSG.Dihedral.GorensteinWalter
 public import CFSG.Sporadic.J1
 public import CFSG.Sporadic.Bridge.J1
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -35,7 +36,7 @@ theorem overgroupL32Odd_of_card (K : Type) [Group K] [Finite K] (hK : Nat.card K
   classical
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N2 : Subgroup ↥Y := CFSG.pCore 2 ↥Y with hN2def
-  have hcard168 : Nat.card (↥Y ⧸ N2) = 168 := isLThreeTwo_card_eq hY
+  have hcard168 : Nat.card (↥Y ⧸ N2) = 168 := LocalAnalysis.RankThreeTheoremC.a6a_card_isLThreeTwo hY
   have hdvd : Nat.card Y ∣ 175560 := hK ▸ Subgroup.card_subgroup_dvd_card Y
   have hmul : Nat.card Y = Nat.card (↥Y ⧸ N2) * Nat.card N2 :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup N2
@@ -58,7 +59,7 @@ theorem overgroupL32Odd_of_card (K : Type) [Group K] [Finite K] (hK : Nat.card K
   obtain ⟨m, -, ⟨φ⟩⟩ := hasDihedralSylowTwo_of_isLThreeTwo hY S₀
   have hfac : (168 : ℕ).factorization 2 = 3 := by
     rw [show (168 : ℕ) = 2 ^ 3 * 21 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -72,7 +73,7 @@ theorem overgroupL32Odd_of_card (K : Type) [Group K] [Finite K] (hK : Nat.card K
   have hT : Nat.card T = 8 := by rw [← Nat.card_congr eT.toEquiv]; exact hS₀
   have hfacK : (175560 : ℕ).factorization 2 = 3 := by
     rw [show (175560 : ℕ) = 2 ^ 3 * 21945 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num

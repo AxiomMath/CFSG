@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A721Mg
 public import CFSG.Quasithin.Background.A1cA132Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -80,7 +82,7 @@ theorem exists_rho_721 : ∃ ρ : Γ →* Matrix.GeneralLinearGroup (Fin 2) (ZMo
     intro q
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
     rw [← QuotientGroup.mk_pow, Heis.pow_three_eq hX, QuotientGroup.mk_one]
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 3)
     (Heis.quot_comm hX) hpow hcard
   set f := e.symm with hf
   obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (f (Multiplicative.ofAdd (Pi.single 0 1)))
@@ -179,7 +181,7 @@ theorem mem_kbar_of_pow_three (hF : HypF98 T V L (fsuV1 T V) V (hz T V))
   have hYn : (⊤ : Subgroup (↥(mK T V) ⧸ CFSG.pCore 2 ↥(mK T V))) ≤
       Subgroup.normalizer (Y : Set (↥(mK T V) ⧸ CFSG.pCore 2 ↥(mK T V))) := by
     intro x _
-    refine mem_normalizer_of_conj_mem_721 fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     have hl' : x⁻¹ * l * x⁻¹⁻¹ ∈ L1b := hL1n.conj_mem l hl x⁻¹
@@ -197,7 +199,7 @@ theorem mem_kbar_of_pow_three (hF : HypF98 T V L (fsuV1 T V) V (hz T V))
   have hPn : (⊤ : Subgroup (↥(mK T V) ⧸ CFSG.pCore 2 ↥(mK T V))) ≤
       Subgroup.normalizer (P : Set (↥(mK T V) ⧸ CFSG.pCore 2 ↥(mK T V))) := by
     intro x _
-    refine mem_normalizer_of_conj_mem_721 fun y hy => ⟨?_, ?_⟩
+    refine mem_normalizer_of_forall fun y hy => ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (hYn trivial) y).mp hy.1
     · show ρ (x * y * x⁻¹) ∈ q8GL
       rw [map_mul, map_mul, map_inv]
@@ -253,7 +255,7 @@ theorem mem_kbar_of_pow_three (hF : HypF98 T V L (fsuV1 T V) V (hz T V))
       Subgroup.normalizer (((P.map ρ : Subgroup _)) : Set (Matrix.GeneralLinearGroup (Fin 2)
         (ZMod 3))) := by
     rintro _ ⟨w, -, rfl⟩
-    refine mem_normalizer_of_conj_mem_721 fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨p, hp, rfl⟩ := hx
     exact ⟨w * p * w⁻¹, (Subgroup.mem_normalizer_iff.mp (hPn trivial) p).mp hp,
       by rw [map_mul, map_mul, map_inv]⟩

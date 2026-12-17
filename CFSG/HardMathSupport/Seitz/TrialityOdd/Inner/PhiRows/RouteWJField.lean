@@ -53,11 +53,11 @@ theorem slLong_mem_JTw (A : SL(2, fixedField σ)) : slLong σ hσ A ∈ JTw σ :
     · have hc : σ (c : K) = c := c.2
       show Units.map (entrywiseHom σ) (twistedIncl σ (slLong σ hσ (uSL c))) =
         twistedIncl σ (slLong σ hσ (uSL c))
-      rw [twistedIncl_slLong_upper hσ, coe_xPar_single_two, units_map_entrywiseHom_xUnit, hc]
+      rw [twistedIncl_slLong_upper hσ, GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_single, units_map_entrywiseHom_xUnit, hc]
     · have hc : σ (c : K) = c := c.2
       show Units.map (entrywiseHom σ) (twistedIncl σ (slLong σ hσ (vSL c))) =
         twistedIncl σ (slLong σ hσ (vSL c))
-      rw [twistedIncl_slLong_lower hσ, coe_xPar_neg_single_two, units_map_entrywiseHom_yUnit, hc]
+      rw [twistedIncl_slLong_lower hσ, GH74.GLS.Stage2.Bender.Thm1.un_coe_xPar_neg_single, units_map_entrywiseHom_yUnit, hc]
   have : A ∈ (⊤ : Subgroup SL(2, fixedField σ)) := trivial
   rw [← hh] at this
   exact this

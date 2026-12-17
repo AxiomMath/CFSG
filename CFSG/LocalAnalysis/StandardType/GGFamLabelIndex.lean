@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFamComponent
 public import CFSG.LocalAnalysis.StandardType.GGFamTameOrbit
+import CFSG.Shared.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -88,12 +89,12 @@ theorem famLabelIndex_rationalRootsM_closed
         (x : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (y : Fin τ.rank → ℤ)) ≠ 0 := by
     intro k x y
     rw [dotProduct_mulVec_eq_iform, dotProduct_mulVec_eq_iform, he_iter, he_iter,
-      iform_iterate hform]
+      F4ExplicitPos.OrbitSelection.orbit_iform_iterate hform]
   obtain ⟨k, δ, ⟨hδ, hδi⟩, rfl⟩ := hγ
   set y : kernelRoots χ := (e ^ k)⁻¹ ⟨β, hβ⟩ with hy
   have hey : (e ^ k) y = ⟨β, hβ⟩ := by simp [hy]
   have hex : (e ^ k) ⟨δ, hδ⟩ =
-      ⟨(ρ : (Fin τ.rank → ℤ) → _)^[k] δ, famComp_iterate_mem_kernelRoots hker k hδ⟩ :=
+      ⟨(ρ : (Fin τ.rank → ℤ) → _)^[k] δ, dictOrb_iterate_mem_kernelRoots hker k hδ⟩ :=
     Subtype.ext (he_iter k ⟨δ, hδ⟩)
   have hyx : (⟦y⟧ : KernelComponent χ) = ⟦⟨δ, hδ⟩⟧ := by
     rw [Quotient.eq]
@@ -172,7 +173,7 @@ theorem rationalRootsM_eq_of_quasisimple_le_rootSpan
   have hcomm := famLabelIndex_commute_rootSpan_rationalRootsM (L := L) (ρ := S.ρ)
     (χ := famCharHom a) hker S.frob.iform_eq hne
   obtain ⟨x, y, hxy⟩ :=
-    CFSG.ComponentClassification.GSThmB.exists_noncomm_of_isQuasisimple (Y := ↥K) hK
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (X := ↥K) hK
   exact hxy (Subtype.ext (hcomm x (hi x.2) y (hj y.2)))
 
 end CFSG.StandardType.TableCRes

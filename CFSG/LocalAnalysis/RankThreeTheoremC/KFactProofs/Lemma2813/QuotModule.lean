@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.FixPoints
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813
 open CFSG.Open Subgroup CFSG.QuasithinUnique.Setup.Family
 
 section A2
-
-theorem qm_GL32_isPerfect : Group.IsPerfect GL32 := by
-  have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
-  exact Group.IsPerfect.ofSurjective (f := (slEquivGL 3).toMonoidHom) (slEquivGL 3).surjective
 
 theorem qm_hom_zero {A : Type*} [AddCommGroup A] (c : GL32 → A)
     (hc : ∀ g h, c (g * h) = c g + c h) (g : GL32) : c g = 0 := by
@@ -34,7 +30,7 @@ theorem qm_hom_zero {A : Type*} [AddCommGroup A] (c : GL32 → A)
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.2 (mul_comm _ _)
   have hmem : g ∈ commutator GL32 := by
-    rw [Group.isPerfect_def.mp qm_GL32_isPerfect]
+    rw [Group.isPerfect_def.mp QuasithinUnique.Setup.Family.GL32_isPerfect]
     exact mem_top g
   have hg : f g = 1 := hle hmem
   exact congrArg Multiplicative.toAdd hg

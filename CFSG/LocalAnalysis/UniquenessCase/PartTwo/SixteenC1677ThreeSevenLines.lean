@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD3Kernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,39 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 section Helpers
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem s168e3_seven_card_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  have h1 : Nat.card X = Nat.card (Multiplicative (Fin n → ZMod p)) := Nat.card_congr e.toEquiv
-  rw [h1, show Nat.card (Multiplicative (Fin n → ZMod p)) = Nat.card (Fin n → ZMod p) from rfl,
-    Nat.card_fun]
-  simp [Nat.card_eq_fintype_card, Fintype.card_fin]
-
-omit [Finite W] in
-private lemma s168e3_seven_stab_of_map_eq {U : Subgroup W} {φ : MulAut W}
-    (h : U.map φ.toMonoidHom = U) : φ ∈ stabSub U := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : φ u ∈ U.map φ.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := φ.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : φ u ∈ U.map φ.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rw [h] at hu'
-    exact hu'
-
-omit [Finite W] in
-private lemma s168e3_seven_conj_mem_of_map_conj_eq {L : Subgroup (MulAut W)} {n : MulAut W}
-    (h : L.map (MulAut.conj n).toMonoidHom = L) {l : MulAut W} (hl : l ∈ L) :
-    n * l * n⁻¹ ∈ L := by
-  have hm : (MulAut.conj n).toMonoidHom l ∈ L.map (MulAut.conj n).toMonoidHom :=
-    Subgroup.mem_map_of_mem _ hl
-  rw [h] at hm
-  simpa [MulAut.conj_apply] using hm
 
 end Helpers
 
@@ -57,7 +25,7 @@ theorem s168e3_seven_card_line (h : s16e_d3_Ctx A L r Δ σ) (i : Fin (r + 1)) :
   have hL : L ≤ stabSub (Δ i) :=
     (s16e_d3_le_ker h).trans (le_trans inf_le_right (iInf_le _ i))
   have hcm := card_autSub_mul hL
-  rw [s16e_d3_card_autSub h i, s168e3_seven_card_of_elem h.elem] at hcm
+  rw [s16e_d3_card_autSub h i, He16.card_isElemAbelianOfRank h.elem] at hcm
   have hr : r = (r - 1) + 1 := by
     have := h.two_le
     omega
@@ -70,7 +38,7 @@ theorem s168e3_seven_conj_line (h : s16e_d3_Ctx A L r Δ σ) (g : ↥A) {i : Fin
     (g : MulAut W) * l * (g : MulAut W)⁻¹ ∈ L ⊓ centSub (Δ (σ g i)) := by
   obtain ⟨hlL, hlC⟩ := Subgroup.mem_inf.mp hl
   refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-  · exact s168e3_seven_conj_mem_of_map_conj_eq (h.normal (g : MulAut W) g.2) hlL
+  · exact mem_conj_of_map_conj_eq (h.normal (g : MulAut W) g.2) hlL
   · intro x hx
     rw [← h.cfg.map_eq g i] at hx
     obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
@@ -80,7 +48,7 @@ theorem s168e3_seven_conj_line (h : s16e_d3_Ctx A L r Δ σ) (g : ↥A) {i : Fin
 theorem s168e3_seven_fix_of_sq (h : s16e_d3_Ctx A L r Δ σ) {s : ↥A} (hs : s ^ 2 = 1)
     {k : Fin (r + 1)} (hk : σ s k = k) : ∀ x ∈ Δ k, (s : MulAut W) x = x := by
   have hstab : (s : MulAut W) ∈ stabSub (Δ k) :=
-    s168e3_seven_stab_of_map_eq (by rw [h.cfg.map_eq s k, hk])
+    s16e_twoO_mem_stabSub (by rw [h.cfg.map_eq s k, hk])
   let N : Subgroup (MulAut W) := Subgroup.zpowers (s : MulAut W)
   have hN : N ≤ stabSub (Δ k) := Subgroup.zpowers_le.mpr hstab
   have hL : L ≤ stabSub (Δ k) :=

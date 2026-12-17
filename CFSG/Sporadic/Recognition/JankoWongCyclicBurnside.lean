@@ -59,7 +59,7 @@ theorem exists_orderOf_four_and_normal_sylow_three {K : Type*} [Group K] [Finite
   obtain ⟨P⟩ : Nonempty (Sylow 2 K) := inferInstance
   have hfac : (Nat.card K).factorization 2 = 2 := by
     have h : (2916 : ℕ) = 2 ^ 2 * 3 ^ 6 := by norm_num
-    rw [hK, h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hK, h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_three]
     simp
   have hP : Nat.card P = 4 := by

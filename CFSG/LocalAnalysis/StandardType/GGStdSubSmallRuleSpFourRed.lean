@@ -106,10 +106,10 @@ theorem ggSpTwoNormSmallRFour_of_core
   have hRuleL : RuleAt ÃL t := by
     rintro ⟨z, hz, hz1, hENz, hnsz⟩
     have hlayz : LargeEvenLayer (ggFix (MulAut.conj z)) = layerC z := by
-      rw [ggFix_conj]
+      rw [E6Nonsplit.ggFix_conj_eq_centralizer]
       rfl
     have hlayt : LargeEvenLayer (ggFix (MulAut.conj t)) = layerC t := by
-      rw [ggFix_conj]
+      rw [E6Nonsplit.ggFix_conj_eq_centralizer]
       rfl
     rw [← hlayt]
     refine hrule rfl ⟨MulAut.conj z,

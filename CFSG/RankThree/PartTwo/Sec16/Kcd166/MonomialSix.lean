@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.CategoryTheory.Category.Init
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -285,19 +286,6 @@ private lemma exists_threeCycle_diff_two (S : Set (Fin 6)) (hne : S.Nonempty)
     (threeCycleDiff_b_e S haS hbS hca hcb hab heq hπeq).1,
     (threeCycleDiff_b_e S haS hbS hca hcb hab heq hπeq).2⟩
 
-private lemma ringChar_ne_two_of_two_ne_zero {𝕜 : Type*} [Field 𝕜]
-    (h2 : (2 : 𝕜) ≠ 0) : ringChar 𝕜 ≠ 2 := by
-  intro h
-  apply h2
-  have hdvd : ringChar 𝕜 ∣ 2 := by simp [h]
-  exact (ringChar.spec (R := 𝕜) 2).mpr hdvd
-
-private lemma neg_one_ne_one {𝕜 : Type*} [Field 𝕜] (h2 : (2 : 𝕜) ≠ 0) :
-    (-1 : 𝕜ˣ) ≠ 1 := by
-  intro h
-  have h' : (-1 : 𝕜) = 1 := by simpa using congrArg Units.val h
-  exact Ring.neg_one_ne_one_of_char_ne_two (ringChar_ne_two_of_two_ne_zero h2) h'
-
 omit [Finite Γ] [FiniteDimensional 𝕜 V] in
 private lemma chi_sq_eq_one (h1 : ∀ i, Module.finrank 𝕜 (W i) = 1)
     (hσW : ∀ g i, (W i).map (ρ g) = W (σ g i)) (i : Fin 6) (n : σ.ker)
@@ -361,7 +349,7 @@ private lemma chi_product_eq_one (h2 : (2 : 𝕜) ≠ 0)
       · rw [hn, hh]
       · have h1' : chi ρ W σ h1 hσW i n = -1 := hiff.mpr hh
         rw [hn] at h1'
-        exact absurd h1'.symm (neg_one_ne_one h2)
+        exact absurd h1'.symm (neg_one_ne_one_units_of_two_ne_zero h2)
     · rw [hn, hiff.mp hn]
   calc chi ρ W σ h1 hσW i (n * hN)
       = chi ρ W σ h1 hσW i n * chi ρ W σ h1 hσW i hN := by rw [chi_mul]
@@ -508,7 +496,7 @@ private lemma false_of_involution_minus_one_on_proper
       rw [hu']
       exact chi_one ρ W σ h1 hσW e
     rw [hchi_e] at h1'
-    exact (neg_one_ne_one h2) h1'
+    exact (neg_one_ne_one_units_of_two_ne_zero h2) h1'
   have hu2' : (u : Γ) * (u : Γ) = 1 := congrArg Subtype.val hu2
   have hpg : IsPGroup 2 (Subgroup.zpowers (u : Γ)) := by
     apply IsPGroup.of_card_dvd_pow (n := 1)

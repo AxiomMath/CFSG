@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporKit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -113,7 +116,7 @@ theorem layer_le_of_fixed_gens_of_card (h : Ctx434Core G A M Q)
   have hrange : φ.range ≤ R.map φ := by
     rw [MonoidHom.range_eq_top.mpr (layerQuot_surjective e)]
     exact hS.trans ((Subgroup.closure_le _).mpr hlift)
-  have htop := eq_top_of_range_le_map φ hker hrange
+  have htop := LieType.Universal.Spin.eq_top_of_range_le_map φ hker hrange
   intro x hx
   have hmem : (⟨x, hx⟩ : layer G) ∈ R := by
     rw [htop]
@@ -168,7 +171,7 @@ theorem layer_le_of_fixGen (h : Ctx434Core G A M Q)
   have hφ1 : MulAut.conj p ≠ 1 := by
     intro h1
     apply hp1
-    exact conj_injective_of_center_eq_bot hcen (h1.trans (map_one _).symm)
+    exact conj_injective_of_center_bot hcen (h1.trans (map_one _).symm)
   refine ⟨h3, Subgroup.zpowers (MulAut.conj p), Subgroup.zpowers_le.mpr hφA,
     nine_le_card_inf_comap_zpowers h e h9 hφA hφ1, ?_⟩
   intro ψ hψ
@@ -187,8 +190,8 @@ theorem exists_inner_e9 (h : Ctx434Core G A M Q) (e : layer G ⧸ Subgroup.cente
       CFSG.Assembly.IsElemAbelian 3 P ∧ Nat.card P = 9 := by
   set P := (A.map (quotConj e)).comap (MulAut.conj : X →* MulAut X) with hPdef
   have hPmap : P.map MulAut.conj = A.map (quotConj e) := map_comap_conj_eq h e hout
-  have hinj := conj_injective_of_center_eq_bot hcen
-  refine ⟨P, hPmap, isElemAbelian_of_map_injective hinj (hPmap ▸ isElemAbelian_map_quotConj h e),
+  have hinj := conj_injective_of_center_bot hcen
+  refine ⟨P, hPmap, HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hPmap ▸ isElemAbelian_map_quotConj h e),
     ?_⟩
   rw [← Subgroup.card_map_of_injective hinj, hPmap, h9]
 
@@ -197,7 +200,7 @@ theorem false_of_kill9 (h : Ctx434Core G A M Q) (e : layer G ⧸ Subgroup.center
     (hK : ∀ P : Subgroup X, CFSG.Assembly.IsElemAbelian 3 P → Nat.card P = 9 →
       FixGen P ∨ NoSignalizer P)
     (h9 : Nat.card h.layerStar = 9) : False := by
-  have h9' : Nat.card (A.map (quotConj e)) = 9 := by rw [card_map_quotConj h e, h9]
+  have h9' : Nat.card (A.map (quotConj e)) = 9 := by rw [Item434Cover.card_map_quotConj_eq h e, h9]
   obtain ⟨P, hPmap, hPe, hP9⟩ := exists_inner_e9 h e hout hcen h9'
   rcases hK P hPe hP9 with hF | hN
   · exact h.not_le (layer_le_of_fixGen h e h9' hcen hPmap hF)
@@ -217,8 +220,37 @@ theorem item434SporAtCard_nine_of_kill9 {s : TauCeti.SporadicName} {X : Type} [G
   obtain ⟨e₀⟩ := hL
   have : IsSimpleGroup (layer G ⧸ Subgroup.center (layer G)) := hc.isQuasisimple.2.1
   have : IsSimpleGroup X := (e₀.trans b.symm).symm.isSimpleGroup
-  exact (false_of_kill9 hc (e₀.trans b.symm) hout (center_eq_bot_of_simple hX) hK h9).elim
+  exact (false_of_kill9 hc (e₀.trans b.symm) hout (EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hX) hK h9).elim
 
 end Families
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SporGen
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Res423Three
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Subgroup
+open Item434SporGen
+
+public theorem fixGen_map_mulEquiv {M X : Type*} [Group M] [Group X] (e : M ≃* X) {P : Subgroup M}
+    (h : FixGen P) : FixGen (P.map e.toMonoidHom) := by
+  obtain ⟨S, hS, hgen⟩ := h
+  refine ⟨e '' S, ?_, ?_⟩
+  · intro x _
+    have hx : e.symm x ∈ Subgroup.closure S := hS (Subgroup.mem_top _)
+    have h1 : e (e.symm x) ∈ (Subgroup.closure S).map e.toMonoidHom := ⟨_, hx, rfl⟩
+    rw [MonoidHom.map_closure] at h1
+    simpa using h1
+  · rintro _ ⟨σ, hσ, rfl⟩
+    obtain ⟨hσ3, p, hp, hp1, hpσ⟩ := hgen σ hσ
+    refine ⟨by rw [MulEquiv.orderOf_eq]; exact hσ3, e p, ⟨p, hp, rfl⟩, ?_, ?_⟩
+    · intro h1
+      apply hp1
+      apply e.injective
+      rw [h1, map_one]
+    · rw [← map_mul, ← map_mul, hpσ]
+
+end CFSG.RankThree.PartTwo.Sec4.Res423Three

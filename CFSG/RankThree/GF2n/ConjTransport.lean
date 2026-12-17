@@ -18,11 +18,11 @@ theorem maximal_abelianNormal_map_mulEquiv {H K : Type*} [Group H] [Group K] (e 
       (V.map e.toMonoidHom) := by
   have hcomm : ∀ U : Subgroup H, IsMulCommutative U →
       IsMulCommutative (U.map e.toMonoidHom) := fun U hU =>
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+    LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
       (Subgroup.equivMapOfInjective U e.toMonoidHom e.injective) hU
   have hcomm' : ∀ U : Subgroup K, IsMulCommutative U →
       IsMulCommutative (U.map e.symm.toMonoidHom) := fun U hU =>
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+    LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
       (Subgroup.equivMapOfInjective U e.symm.toMonoidHom e.symm.injective) hU
   have hforward : ∀ U : Subgroup K, (U.map e.symm.toMonoidHom).map e.toMonoidHom = U := by
     intro U

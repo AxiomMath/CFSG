@@ -21,7 +21,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 
 public section
 
@@ -48,7 +47,7 @@ theorem nonempty_mulEquiv_statedSp_of_lieModel
     hker₀ ▸ SymplecticHigher.spScalars_le_center
   have hcardZ : Nat.card p₀.ker = 2 := by
     have h1 : Nat.card PSp43 * Nat.card Z = 51840 := by
-      rw [← card_statedSp_two_three]
+      rw [← CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three]
       exact (Subgroup.card_eq_card_quotient_mul_card_subgroup Z).symm
     rw [CFSG.LieType.Multipliers.U42.card_PSp43] at h1
     rw [hker₀]
@@ -67,7 +66,7 @@ theorem nonempty_mulEquiv_statedSp_of_lieModel
       Nat.card_congr eM.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
   obtain ⟨α, hα, -⟩ := exists_lift_of_odd_index hS₀ hH p₀ hp₀ hk₀ p hp hker.le h2 1 odd_one hM
   have hc₀ : Nat.card (StatedSp 2 (ZMod 3)) = Nat.card H := by
-    rw [card_statedSp_two_three, Subgroup.card_eq_card_quotient_mul_card_subgroup (center H), hZ,
+    rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three, Subgroup.card_eq_card_quotient_mul_card_subgroup (center H), hZ,
       Nat.card_congr e.toEquiv, CFSG.LieType.Multipliers.U42.card_PSp43]
   exact ⟨MulEquiv.ofBijective α (hα.bijective_of_nat_card_le hc₀.le)⟩
 

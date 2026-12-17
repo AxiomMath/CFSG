@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.FusionGenericAutU2
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OuterTwo
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionNotTransvection
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAutU
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_conj_eq_mul_transvection_twoSided_two (hset : SeitzSetting G L) {
     SeitzQ2.exists_conj_eq_mul_twoCentral_twoSided hset.standardSetting hOut ht hKt hnot
       (fun U β hβ => mem_range_conj_of_fix_sylow_of_mulEquiv (by omega) e U β hβ)
   have hzL1 : (⟨z, hzL⟩ : L) ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
-  have hxzL : x * z * x⁻¹ ∈ L := SeitzQ2.mem_conjugate_iff_conj_mem.1 hzLx
+  have hxzL : x * z * x⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hzLx
   set e' : CFSG.conjugate L x ≃* projectiveSL n K := (conjugateMulEquiv L x).symm.trans e
     with he'
   have he'z : e' ⟨z, hzLx⟩ = e ⟨x * z * x⁻¹, hxzL⟩ := by

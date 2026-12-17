@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.Support.ChevInner
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,12 +35,6 @@ section Reduction
 variable {S : Type} [Group S] [Finite S]
 
 omit [Finite S] in
-theorem mulAut_mul_conj_mul_inv (d : MulAut S) (c : S) :
-    d * MulAut.conj c * d⁻¹ = MulAut.conj (d c) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-omit [Finite S] in
 theorem conj_mem_centralizer_iff (hZ : Subgroup.center S = ⊥) (d : MulAut S) (c : S) :
     MulAut.conj c ∈ Subgroup.centralizer ({d} : Set (MulAut S)) ↔ c ∈ fixSubgroup d := by
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := by
@@ -55,11 +53,11 @@ theorem conj_mem_centralizer_iff (hZ : Subgroup.center S = ⊥) (d : MulAut S) (
   · intro h
     have h1 : d * MulAut.conj c * d⁻¹ = MulAut.conj c := by
       rw [← h]; group
-    rw [mulAut_mul_conj_mul_inv] at h1
+    rw [mul_conj_mul_inv] at h1
     exact hinj h1
   · intro h
     have h1 : d * MulAut.conj c * d⁻¹ = MulAut.conj c := by
-      rw [mulAut_mul_conj_mul_inv, h]
+      rw [mul_conj_mul_inv, h]
     calc MulAut.conj c * d = (d * MulAut.conj c * d⁻¹) * d := by rw [h1]
       _ = d * MulAut.conj c := by group
 
@@ -73,31 +71,12 @@ theorem le_glaPPrimeCoreOf_of_normal' {G : Type} [Group G] [Finite G] {p : ℕ} 
   calc H = (H.subgroupOf M).map M.subtype := (Subgroup.map_subgroupOf_eq_of_le hHM).symm
     _ ≤ GLAPPrimeCoreOf p M := Subgroup.map_mono hle
 
-theorem conj_mem_glaPPrimeCoreOf {G : Type} [Group G] (p : ℕ) (T : Subgroup G) {t w : G}
-    (ht : t ∈ T) (hw : w ∈ GLAPPrimeCoreOf p T) : t * w * t⁻¹ ∈ GLAPPrimeCoreOf p T := by
-  obtain ⟨w₀, hw₀, rfl⟩ := hw
-  exact ⟨⟨t, ht⟩ * w₀ * ⟨t, ht⟩⁻¹, (GLAPPrimeCore.normal p ↥T).conj_mem w₀ hw₀ ⟨t, ht⟩, rfl⟩
-
-omit [Finite S] in
-theorem conj_injective_of_center_bot (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro a ha
-  rw [Subgroup.mem_bot]
-  have : a ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have := congrArg (fun f : MulAut S => f y) (MonoidHom.mem_ker.1 ha)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  rwa [hZ, Subgroup.mem_bot] at this
-
 theorem defCharOuterCoreFree_of_kdata (h1 : KDOutCoreFree) (h2 : KDOutCentInner) :
     DefCharOuterCoreFree := by
   intro S _ _ hS hnc idx he p hp hp2 hchar hexc d hd hdout H hH
   have := hS
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple hnc
-  have hinj := conj_injective_of_center_bot hZ
+  have hZ : Subgroup.center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
+  have hinj := conj_inj_of_center_bot hZ
   set T : Subgroup (MulAut S) := H ⊓ Subgroup.centralizer ({d} : Set (MulAut S)) with hT
   set Cbar : Subgroup (MulAut S) := (fixSubgroup d).map (MulAut.conj : S →* MulAut S) with hCbar
   have hCT : Cbar ≤ T := by
@@ -122,14 +101,14 @@ theorem defCharOuterCoreFree_of_kdata (h1 : KDOutCoreFree) (h2 : KDOutCentInner)
         _ = w x := by rw [hx]
     have hcomm : w * MulAut.conj x * w⁻¹ * (MulAut.conj x)⁻¹ ∈ GLAPPrimeCoreOf p T ⊓ Cbar := by
       refine ⟨?_, ?_⟩
-      · have := conj_mem_glaPPrimeCoreOf p T hxT ((GLAPPrimeCoreOf p T).inv_mem hw)
+      · have := LocalAnalysis.GLTheoremA.GLAPPrimeCoreOf_conj p T hxT ((GLAPPrimeCoreOf p T).inv_mem hw)
         have h3 := (GLAPPrimeCoreOf p T).mul_mem hw this
         have e : w * MulAut.conj x * w⁻¹ * (MulAut.conj x)⁻¹ =
             w * (MulAut.conj x * w⁻¹ * (MulAut.conj x)⁻¹) := by group
         rw [e]
         exact h3
       · have h3 : w * MulAut.conj x * w⁻¹ = MulAut.conj (w x) := by
-          have := mulAut_mul_conj_mul_inv w x
+          have := mul_conj_mul_inv w x
           exact this
         rw [h3]
         exact Cbar.mul_mem ⟨w x, hwx, rfl⟩ (Cbar.inv_mem ⟨x, hx, rfl⟩)
@@ -140,14 +119,14 @@ theorem defCharOuterCoreFree_of_kdata (h1 : KDOutCoreFree) (h2 : KDOutCentInner)
       have hn' := Subgroup.mem_subgroupOf.1 hn
       have hgT : (g : MulAut S) ∈ T := hCT g.2
       refine Subgroup.mem_subgroupOf.2 ⟨?_, ?_⟩
-      · exact conj_mem_glaPPrimeCoreOf p T hgT hn'.1
+      · exact LocalAnalysis.GLTheoremA.GLAPPrimeCoreOf_conj p T hgT hn'.1
       · exact Cbar.mul_mem (Cbar.mul_mem g.2 hn'.2) (Cbar.inv_mem g.2)
     have h4 := hle hcomm
     rw [hcore, Subgroup.mem_bot] at h4
     have h5 : w * MulAut.conj x * w⁻¹ = MulAut.conj x := by
       have := congrArg (fun t => t * MulAut.conj x) h4
       simpa using this
-    rw [mulAut_mul_conj_mul_inv] at h5
+    rw [mul_conj_mul_inv] at h5
     exact hinj h5
   have hword : Nat.Coprime p (orderOf w) := by
     have hdvd : orderOf w ∣ Nat.card (GLAPPrimeCoreOf p T) := Subgroup.orderOf_dvd_natCard _ hw

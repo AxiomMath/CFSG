@@ -15,12 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsL2 IsL3 IsU3 IsSp4 IsAlt)
 open CFSG.Blueprint (LieModel)
 
-theorem quasithinIsSylowTwo_of_isSylowInTop {G : Type} [Group G] {T : Subgroup G}
-    (h : IsSylowIn 2 T ⊤) : quasithinIsSylowTwo T :=
-  ⟨h.2.1, by
-    have h2 : ¬ 2 ∣ T.relIndex ⊤ := h.2.2
-    rwa [Subgroup.relIndex_top_right] at h2⟩
-
 theorem shapeInEAS_alt6_l3 :
     ShapeInEAS 1 (fun X _ => IsAlt X 6 ∨ IsL3 X 1) :=
   shapeInEAS_of_ambient_fstar (isoInvPred_or (isoInvPred_isAlt 6) (isoInvPred_lieModel _ _ _ _))
@@ -36,7 +30,7 @@ theorem shapeInEAS_l2u3_four :
   shapeInEAS_of_ambient_fstar
     (isoInvPred_or (isoInvPred_lieModel _ _ _ _) (isoInvPred_lieModel _ _ _ _))
     fun Q _ _ _ hs _ hT hFT hP => by
-      have h := nParam_le_of_lie_noSQ (n := 2) le_rfl hs (quasithinIsSylowTwo_of_isSylowInTop hT)
+      have h := nParam_le_of_lie_noSQ (n := 2) le_rfl hs (RonanE114.quasithinIsSylowTwo_of_isSylowIn hT)
         hFT (by
           rcases hP with h | h
           · exact Or.inl (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)
@@ -48,7 +42,7 @@ theorem shapeInEAS_l3sp4_four :
   shapeInEAS_of_ambient_fstar
     (isoInvPred_or (isoInvPred_lieModel _ _ _ _) (isoInvPred_lieModel _ _ _ _))
     fun Q _ _ _ hs _ hT hFT hP => by
-      have h := nParam_le_of_lie_noSQ (n := 2) le_rfl hs (quasithinIsSylowTwo_of_isSylowInTop hT)
+      have h := nParam_le_of_lie_noSQ (n := 2) le_rfl hs (RonanE114.quasithinIsSylowTwo_of_isSylowIn hT)
         hFT (by
           rcases hP with h | h
           · exact Or.inr (Or.inr (Or.inl
@@ -62,7 +56,7 @@ theorem shapeInEAS_l2
     (hp2 : p ≠ 2) (h5 : 5 < p ^ e) : ShapeInEAS 1 (fun X _ => F6.IsL2 p e X) :=
   shapeInEAS_of_ambient_fstar (isoInvPred_f6IsL2 p e) fun Q _ _ _ hs _ hT hFT hP =>
     (E1.nParam_le_iff Nat.one_pos).mp (by
-      exact_mod_cast nParam_le_one_of_isPSL2_noSQ hs (quasithinIsSylowTwo_of_isSylowInTop hT) hFT
+      exact_mod_cast nParam_le_one_of_isPSL2_noSQ hs (RonanE114.quasithinIsSylowTwo_of_isSylowIn hT) hFT
         hp hp2 h5 hP)
 
 section L3
@@ -71,7 +65,7 @@ theorem shapeInEAS_l3_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp4 : p % 4 
     ShapeInEAS 1 (fun X _ => LieModel X .PSL 3 p 1) :=
   shapeInEAS_of_ambient_fstar (isoInvPred_lieModel _ _ _ _) fun Q _ _ _ hs _ hT hFT hP =>
     (E1.nParam_le_iff Nat.one_pos).mp (by
-      exact_mod_cast nParam_le_one_of_isPSL3_noSQ hs (quasithinIsSylowTwo_of_isSylowInTop hT) hFT
+      exact_mod_cast nParam_le_one_of_isPSL3_noSQ hs (RonanE114.quasithinIsSylowTwo_of_isSylowIn hT) hFT
         hp hp2 hp4 (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hP))
 
 end L3
@@ -82,7 +76,7 @@ theorem shapeInEAS_u3_one {p : ℕ} (hp : p.Prime) (hp4 : p % 4 = 1) :
     ShapeInEAS 1 (fun X _ => LieModel X .PSU 3 p 1) :=
   shapeInEAS_of_ambient_fstar (isoInvPred_lieModel _ _ _ _) fun Q _ _ _ hs _ hT hFT hP =>
     (E1.nParam_le_iff Nat.one_pos).mp (by
-      exact_mod_cast nParam_le_one_of_isPSU3_noSQ hs (quasithinIsSylowTwo_of_isSylowInTop hT) hFT
+      exact_mod_cast nParam_le_one_of_isPSU3_noSQ hs (RonanE114.quasithinIsSylowTwo_of_isSylowIn hT) hFT
         hp hp4 (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hP))
 
 end U3

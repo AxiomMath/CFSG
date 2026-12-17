@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.RuJ49Facts
 public import Certificates.Certificate7351
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Certificates.Kernel.SporSch.Ru.J49
 
 public section
 
@@ -119,8 +120,8 @@ theorem rep_tabK {g0 g3 : Array ℕ} {G0 G3 : Equiv.Perm (Fin 4060)} (h0 : Rep 4
     simp only [lettersOK, List.all_eq_true]
     intro l hl
     rcases hk l hl with rfl | rfl <;> decide
-  exact rep_wordA_evalSigned (k := 2) (rep_pair_getD h0 h3)
-    (rep_pair_getD_inv (rep_ruInv h0 i0) (rep_ruInv h3 i3)) _ hl
+  exact rep_wordA_evalSigned (k := 2) (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two h0 h3)
+    (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two_inv (rep_ruInv h0 i0) (rep_ruInv h3 i3)) _ hl
 
 noncomputable def PhiG (G0 G3 : Equiv.Perm (Fin 4060)) (k : ℕ) : Equiv.Perm (Fin 4060) :=
   evalSigned [G0, G3] (wordOf (rows ()) k)
@@ -271,7 +272,7 @@ end Hom
 
 theorem exists_equiv_sl2 :
     Nonempty (↥(Subgroup.zpowers (gel 0) ⊔ Subgroup.zpowers (gel 3)) ≃* SL5) := by
-  have h := Certificates.certificate7351
+  have h := CertificateChecks.KernelSporSch.RuJ49.c7351
   unfold check at h
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨⟨-, hw⟩, hG⟩ := h

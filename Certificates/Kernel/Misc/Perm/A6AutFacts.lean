@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.Misc.PermGH23Clos
 import CFSG.Certificates.Kernel.Misc.PermClosProof
 import CFSG.Certificates.Kernel.LocalQTPermSound
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -81,7 +83,7 @@ theorem involAutA6Cases_kernel : CFSG.CGT.Foote82.InvolAutA6Cases := by
     rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl
     · exact enc6_x
     · exact enc6_y
-  obtain ⟨hall, -, hcl⟩ := clos_card_proved enc6_enc [a6x, a6y] hG (by norm_num : 0 < 360)
+  obtain ⟨hall, -, hcl⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc [a6x, a6y] hG (by norm_num : 0 < 360)
     tree_ok sort_ok
   obtain ⟨hcard, hmem⟩ := hcl closed_ok
   have htop : Subgroup.closure {g | g ∈ [a6x, a6y]} = ⊤ := by
@@ -106,7 +108,7 @@ theorem involAutA6Cases_kernel : CFSG.CGT.Foote82.InvolAutA6Cases := by
   obtain ⟨iv, hiv, hev⟩ := hfind (θ a6y)
   have h2 := rec2_ok iu hiu
   have h4 := rec4_ok iv hiv
-  simp only [rec2At, rec4At, P.impB_iff, P.letB_eq, P.andB_iff, P.blt_iff, P.beq_iff] at h2 h4
+  simp only [rec2At, rec4At, P.impB_iff, CFSG.KC.Misc.E6Std.letB_eq', P.andB_iff, CFSG.blt_eq_true, CFSG.beq_eq_true] at h2 h4
   have hx2 := congrArg θ x_sq
   have hy4 := congrArg θ y_four
   simp only [map_mul, map_one] at hx2 hy4

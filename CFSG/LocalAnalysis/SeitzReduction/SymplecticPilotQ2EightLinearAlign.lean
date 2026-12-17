@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphAlign
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem q2Graph_transvection_radical_ne [CharP K 2] (hK : Nat.card K = 2) (p : F
     (z : Matrix (Fin (2 * N + 1)) (Fin (2 * N + 1)) K) a b) h
   have hinv : (SpecialLinearGroup.transvection hab (1 : K))⁻¹ =
       SpecialLinearGroup.transvection hab 1 :=
-    inv_eq_of_mul_eq_one_right (q2Transvection_one_mul_self hab)
+    inv_eq_of_mul_eq_one_right (transvection_one_mul_self hab)
   rw [coe_q2Graph, hinv, q2GramMat_mul_mul_apply, transpose_apply,
     SpecialLinearGroup.transvection_coe] at h1
   have hpa : q2Par N 1 a = q2Coord N 1 (Sum.inl (Sum.inr p)) := by

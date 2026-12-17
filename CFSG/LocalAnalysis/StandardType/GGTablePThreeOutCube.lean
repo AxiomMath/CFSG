@@ -1,20 +1,13 @@
 module
 
 public import Mathlib
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
 namespace CFSG.StandardType.TablePThreeKG
 
 open Matrix
-
-private theorem smul_pow_mat {K : Type} [Field K] {n : ℕ} (c : K)
-    (d : Matrix (Fin n) (Fin n) K) (k : ℕ) : (c • d) ^ k = c ^ k • d ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, pow_succ, pow_succ]
-    rw [Matrix.mul_smul, Matrix.smul_mul, smul_smul, mul_comm c (c ^ k)]
 
 theorem outCube_of_conj {K : Type} [Field K] {q n : ℕ} (hn : 0 < n) (φ : K →+* K)
     (hφ : ∀ x, φ x = x ^ q) {d g : Matrix (Fin n) (Fin n) K} {lam c : K}
@@ -47,7 +40,7 @@ theorem outCube_of_conj {K : Type} [Field K] {q n : ℕ} (hn : 0 < n) (φ : K �
         φ lam • (1 : Matrix (Fin n) (Fin n) K) := by
     rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Units.mul_inv u]
   have hright : (c • d) ^ 3 = (c ^ 3 * lam) • (1 : Matrix (Fin n) (Fin n) K) := by
-    rw [smul_pow_mat c d 3, hd3, smul_smul]
+    rw [p9uUMat_smul_pow c d 3, hd3, smul_smul]
   have hEq : φ lam • (1 : Matrix (Fin n) (Fin n) K) =
       (c ^ 3 * lam) • (1 : Matrix (Fin n) (Fin n) K) :=
     hleft.symm.trans (hmain.trans hright)

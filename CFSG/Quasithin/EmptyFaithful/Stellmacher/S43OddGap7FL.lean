@@ -47,7 +47,7 @@ theorem qList_eq (c : Perm (Fin 5) → Perm (Fin 5) → orth.W) :
 theorem mem_Y0 (w : orth.W) : w ∈ Y0 ↔ pY (enc w) = 0 := mem_Y0_iff w
 
 theorem mul_inv_mem_Y0 (w w' : orth.W) : w * w'⁻¹ ∈ Y0 ↔ pY (enc w) = pY (enc w') := by
-  rw [mem_Y0, enc_mul, inv_eq_of_mul_eq_one_right (orth.sq w'), pY_xor, xor_eq_zero_iff]
+  rw [mem_Y0, enc_mul, inv_eq_of_mul_eq_one_right (orth.sq w'), pY_xor, Nat.xor_eq_zero_iff]
 
 end FL
 

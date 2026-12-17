@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.ClassicalBrid
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofF4FrameC3
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofF4B4
 public import CFSG.HardMathSupport.Lang.AnisoF4.SpPairEvenSwap
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 
 public section
 
@@ -18,7 +20,7 @@ open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockStandardPair
   SymplecticBlockPair linearBlockStandardPair_subgroupOf linearBlockStandardPair_le_sup
   symplecticBlockStandardPair_subgroupOf symplecticBlockStandardPair_le_sup
-  symplecticBlockPair_subgroupOf symplecticBlockPair_le_sup iSup_subgroupOf_eq_top)
+  symplecticBlockPair_subgroupOf symplecticBlockPair_le_sup)
 open CFSG.ClassicalInvolution.Generic (Commutes)
 open scoped MatrixGroups
 
@@ -148,35 +150,6 @@ theorem f4_commutes_rankOne_one_three {K : Type} [Field K] [Finite K] :
       (k := f4Node 1) (by decide)).2 ε hε) f4_cartan_13
 
 
-theorem weakCT_symplectic_even_subgroup {n f : ℕ} (hadm : StatedLieAdmissible .PSp n 2 f)
-    (hn : 3 ≤ n) {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Nat.card F = 2 ^ f)
-    (hq : 4 ≤ Nat.card F) {G : Type} [Group G] (U : Fin n → Subgroup G)
-    (hcomm : ∀ i j : Fin n, i.val + 1 < j.val → ∀ a ∈ U i, ∀ b ∈ U j, a * b = b * a)
-    (hpair : ∀ i j : Fin n, i.val + 1 = j.val → j.val + 1 < n →
-      ∃ W, LinearBlockStandardPair F W (U i) (U j))
-    (hsp : ∀ i j : Fin n, i.val + 1 = n → j.val + 2 = n →
-      ∃ W, SymplecticBlockStandardPair F W (U i) (U j)) :
-    ∃ Ψ : StatedSp n F →* G, Ψ.ker ≤ Subgroup.center (StatedSp n F) ∧ Ψ.range = ⨆ k, U k := by
-  set Gs : Subgroup G := ⨆ k, U k with hGs
-  have hUle : ∀ k, U k ≤ Gs := fun k => le_iSup U k
-  obtain ⟨Ψ', hsurj, hker, -⟩ := CFSG.RankThree.PartOne.CTP.weakCT_symplectic_even hadm hn hF hq
-    (U := fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_eq_top U)
-    (fun i j hij x hx y hy => Subtype.ext (hcomm i j hij x.1 hx y.1 hy))
-    (fun i j hij hj => by
-      obtain ⟨W, hW⟩ := hpair i j hij hj
-      exact ⟨W.subgroupOf Gs, linearBlockStandardPair_subgroupOf
-        ((linearBlockStandardPair_le_sup hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
-    (fun i j hi hj => by
-      obtain ⟨W, hW⟩ := hsp i j hi hj
-      exact ⟨W.subgroupOf Gs, symplecticBlockStandardPair_subgroupOf
-        ((symplecticBlockStandardPair_le_sup hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
-  refine ⟨Gs.subtype.comp Ψ', ?_, ?_⟩
-  · intro x hx
-    have : Ψ' x = 1 := Subtype.ext (MonoidHom.mem_ker.mp hx)
-    exact hker this
-  · rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hsurj, Subgroup.map_top,
-      Subgroup.range_subtype]
-
 theorem weakCT_spinOdd_subgroup_full {n p f : ℕ} (hadm : StatedLieAdmissible .POmegaOdd n p f)
     {F : Type} [Field F] [Finite F] (hF : Nat.card F = p ^ f) (hq : 4 ≤ Nat.card F)
     {G : Type} [Group G] (U : Fin n → Subgroup G)
@@ -190,7 +163,7 @@ theorem weakCT_spinOdd_subgroup_full {n p f : ℕ} (hadm : StatedLieAdmissible .
   set Gs : Subgroup G := ⨆ k, U k with hGs
   have hUle : ∀ k, U k ≤ Gs := fun k => le_iSup U k
   obtain ⟨Ψ', -, -, hqs, -, hlie, -⟩ := CFSG.ClassicalInvolution.WeakCT.weakCT_spinOdd_of_pair hadm
-    hF hq (X := ↥Gs) (fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_eq_top U)
+    hF hq (X := ↥Gs) (fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_self U)
     (fun i j hij x hx y hy => Subtype.ext (hcomm i j hij x.1 hx y.1 hy))
     (fun i j hij hj => by
       obtain ⟨W, hW⟩ := hpair i j hij hj
@@ -221,7 +194,7 @@ theorem innerRecog_f4_C3_even {K : Type} [Field K] [Finite K] [CharP K 2] {f : �
     f4Node_two_ne_three f4_cartan_23 f4_cartan_32 f4_sl3_witness
   obtain ⟨Wsp, hsp⟩ := f4_spPair_even (K := K) hK4
   have hadm : StatedLieAdmissible .PSp 3 2 f := ⟨Nat.prime_two, hf, by norm_num, by simp⟩
-  obtain ⟨Ψ, hker, hrange⟩ := weakCT_symplectic_even_subgroup hadm le_rfl hK hK4
+  obtain ⟨Ψ, hker, hrange⟩ := ClassicalInvolution.WeakCT.spCharts_recog hadm le_rfl hK hK4
     (U := fun k => rankOne (f4Datum K).rootGroup (c3Node k))
     (fun i j hij a ha b hb => by
       obtain ⟨rfl, rfl⟩ := fin3_lt_cases i j hij
@@ -241,10 +214,10 @@ theorem innerRecog_f4_B3_even {K : Type} [Field K] [Finite K] [CharP K 2] {f : �
     (hK : Nat.card K = 2 ^ f) (hK4 : 4 ≤ Nat.card K) :
     InnerRecog 2 ↥(subsystemGroup .F4 K f4LeviB3) := by
   obtain ⟨W, hW⟩ := f4_linearPair (K := K) (i := f4Node 0) (j := f4Node 1) (k := f4Node 2)
-    f4Node_zero_ne_one f4_cartan_01 f4_cartan_10 f4_sl3_witness_01
+    ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one ClassicalInvolution.Q3.Q3V.f4_cartan_01 ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_sl3_witness_01
   obtain ⟨Wsp, hsp⟩ := f4_spPair_even_swap (K := K) hK4
   have hadm : StatedLieAdmissible .PSp 3 2 f := ⟨Nat.prime_two, hf, by norm_num, by simp⟩
-  obtain ⟨Ψ, hker, hrange⟩ := weakCT_symplectic_even_subgroup hadm le_rfl hK hK4
+  obtain ⟨Ψ, hker, hrange⟩ := ClassicalInvolution.WeakCT.spCharts_recog hadm le_rfl hK hK4
     (U := fun k => rankOne (f4Datum K).rootGroup (b3Node k))
     (fun i j hij a ha b hb => by
       obtain ⟨rfl, rfl⟩ := fin3_lt_cases i j hij
@@ -265,7 +238,7 @@ theorem innerRecog_f4_B3_odd {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p
     InnerRecog p ↥(subsystemGroup .F4 K f4LeviB3) := by
   obtain ⟨hf, -⟩ := one_le_and_three_le_of_card hp hp2 hK
   obtain ⟨W, hW⟩ := f4_linearPair (K := K) (i := f4Node 0) (j := f4Node 1) (k := f4Node 2)
-    f4Node_zero_ne_one f4_cartan_01 f4_cartan_10 f4_sl3_witness_01
+    ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one ClassicalInvolution.Q3.Q3V.f4_cartan_01 ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_sl3_witness_01
   obtain ⟨Wsp, hsp⟩ := f4_spPair_odd (K := K) hK4 (two_ne_zero_of_natCard_eq_pow hp hp2 hf hK)
   have hadm : StatedLieAdmissible .POmegaOdd 3 p f := ⟨hp, hf, by norm_num, hp2⟩
   obtain ⟨hqs, hlie⟩ := weakCT_spinOdd_subgroup_full hadm hK hK4
@@ -325,3 +298,48 @@ theorem innerRecog_f4_levi {J : Set (Fin (Tag.rank .F4))} (hJ : J = f4LeviB3 ∨
 end Levi
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CanonTriL
+open CFSG.Open
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open scoped MatrixGroups commutatorElement
+open CFSG.LieType
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.Blueprint
+open CFSG.LieType.CurtisTits
+open CFSG.ComponentClassification.CatLeafProof
+open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockStandardPair symplecticBlockStandardPair_le_sup)
+open scoped Matrix
+set_option linter.unusedSectionVars false
+
+public theorem spRange_f4_B3_even {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ} (hf : 0 < f)
+    (hK : Nat.card K = 2 ^ f) (hK4 : 4 ≤ Nat.card K) :
+    ∃ Ψ : StatedSp 3 K →* ModGL .F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 3 K) ∧
+      Ψ.range = subsystemGroup .F4 K f4LeviB3 := by
+  obtain ⟨W, hW⟩ := f4_linearPair (K := K) (i := f4Node 0) (j := f4Node 1) (k := f4Node 2)
+    ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one ClassicalInvolution.Q3.Q3V.f4_cartan_01 ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_sl3_witness_01
+  obtain ⟨Wsp, hsp⟩ := f4_spPair_even_swap (K := K) hK4
+  have hadm : StatedLieAdmissible .PSp 3 2 f := ⟨Nat.prime_two, hf, by norm_num, by simp⟩
+  obtain ⟨Ψ, hker, hrange⟩ := ClassicalInvolution.WeakCT.spCharts_recog hadm le_rfl hK hK4
+    (U := fun k => rankOne (f4Datum K).rootGroup (b3Node k))
+    (fun i j hij a ha b hb => by
+      obtain ⟨rfl, rfl⟩ := fin3_lt_cases i j hij
+      exact f4_commutes_rankOne_zero_two a ha b hb)
+    (fun i j hij hj => by
+      obtain ⟨rfl, rfl⟩ := fin3_adj_cases i j hij hj
+      exact ⟨W, hW⟩)
+    (fun i j hi hj => by
+      obtain ⟨rfl, rfl⟩ := fin3_end_cases i j hi hj
+      exact ⟨Wsp, hsp⟩)
+  refine ⟨(adjointGroup .F4 K).subtype.comp Ψ, ?_, ?_⟩
+  · intro x hx
+    exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
+  · rw [MonoidHom.range_comp, hrange, map_subtype_iSup_b3]
+
+end CFSG.LocalAnalysis.GLTheoremA.CanonTriL

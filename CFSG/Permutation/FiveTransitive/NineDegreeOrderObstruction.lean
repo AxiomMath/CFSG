@@ -70,7 +70,7 @@ theorem card_ne
   have hg : orderOf (u : Equiv.Perm X) = 5 := (Subgroup.orderOf_coe u).trans hu
   have hc : (u : Equiv.Perm X).IsCycle := Equiv.Perm.isCycle_of_prime_order
     (by rw [hg]; norm_num) (by rw [hg]; exact lt_of_le_of_lt (Finset.card_le_univ _) (by simp [← Nat.card_eq_fintype_card,hX]))
-  have hs : (u : Equiv.Perm X).support.card = 5 := hc.orderOf.symm.trans hg
+  have hs : (u : Equiv.Perm X).supportFinset.card = 5 := hc.orderOf.symm.trans hg
   have hp : IsPreprimitive P X := LargePrimeCyclePrimitive.isPreprimitive P u.property hc
     (by rw [hs]; norm_num) (by rw [hX,hs]; norm_num)
   have halt := OddOrder.Isaacs.Ch08.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem

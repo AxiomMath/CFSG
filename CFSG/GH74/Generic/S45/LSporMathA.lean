@@ -3,6 +3,10 @@ module
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM11
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
+import Certificates.Kernel.SporSch.Mathieu.M11Facts
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+import Certificates.Kernel.SporSch.Mathieu.M24Facts
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -62,43 +66,12 @@ theorem fixed_card_of_classes {n : ℕ} {H : Subgroup (Equiv.Perm (Fin n))} {P :
   rw [hcard]
   exact hcls u hu ho
 
-theorem card_centralizerIn_of_reps {n : ℕ} (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
-    (hQ : ValidSchreier Q) {gens gensInv : Array Table} {gg : ℕ → Equiv.Perm (Fin n)}
-    (hg : ∀ l < gens.size,
-      Rep n gens[l]! (gg l) ∧ Rep n gensInv[l]! (gg l)⁻¹ ∧ gg l ∈ Q.originalSubgroup)
-    (g₀ : Equiv.Perm (Fin n))
-    (hg₀ : ∀ h ∈ Q.originalSubgroup, g₀⁻¹ * h * g₀ ∈ Q.originalSubgroup)
-    (data : List (Equiv.Perm (Fin n) × Subgroup (Equiv.Perm (Fin n))))
-    (hreps : ∀ d ∈ data, g₀⁻¹ * d.1 ∈ Q.originalSubgroup ∧ orderOf d.1 = 2) (cap : ℕ)
-    (hok : repsOK n gens gensInv (cosetOrderTables Q g₀ 2) (data.map fun d => toTable d.1) cap =
-      true)
-    (hK : ∀ d ∈ data, d.2 ≤ centralizerIn Q.originalSubgroup d.1 ∧
-      (conjClosure n gens gensInv (toTable d.1) cap).1.size * Nat.card d.2 =
-        Nat.card Q.originalSubgroup) :
-    ∀ u, g₀⁻¹ * u ∈ Q.originalSubgroup → orderOf u = 2 → ∃ d ∈ data,
-      Nat.card (centralizerIn Q.originalSubgroup u) = Nat.card d.2 := by
-  have hok' : repsOK n gens gensInv (cosetOrderTables Q g₀ 2) ((data.map Prod.fst).map toTable)
-      cap = true := by
-    rw [List.map_map]
-    exact hok
-  obtain ⟨hcov, hsize⟩ := exists_conj_of_repsOK hn Q hQ hg g₀ hg₀ (by norm_num)
-    (data.map Prod.fst) (fun r hr => by
-      obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hr
-      exact hreps d hd) cap hok'
-  intro u hu ho
-  obtain ⟨r, hr, c, hc, rfl⟩ := hcov u hu ho
-  obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hr
-  obtain ⟨hKle, hKcard⟩ := hK d hd
-  have hcent := centralizerIn_eq_of_le Q.originalSubgroup d.1 hKle (hsize _ hr) hKcard
-  refine ⟨d, hd, ?_⟩
-  rw [centralizerIn_conj _ hc, hcent, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
 theorem m11_class_card :
     ∀ u ∈ NativeSporadic.M11, orderOf u = 2 →
     Nat.card (centralizerIn NativeSporadic.M11 u) = 48 := by
   have hn : (11 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m11Certificate := m11Certificate_check.1
-  obtain ⟨hok, hsz, -⟩ := m11_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M11OC.cover
   obtain ⟨hr, hro, hK, hKc, -⟩ := m11_rep_data
   have hA : m11gA ∈ m11Certificate.originalSubgroup := by
     rw [m11Certificate_originalSubgroup]; exact m11a.2
@@ -114,7 +87,7 @@ theorem m11_class_card :
     hok (by
       simp only [List.mem_singleton, forall_eq]
       refine ⟨hK, ?_⟩
-      rw [hsz, hKc, m11Certificate_originalSubgroup, m11_card]) u (by simpa using hu) ho
+      rw [hsz, hKc, m11Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M11]) u (by simpa using hu) ho
   simp only [List.mem_singleton] at hd
   subst hd
   rw [hcard, hKc]
@@ -122,15 +95,15 @@ theorem m11_class_card :
 theorem m11_fixed_card
     (α : MulAut NativeSporadic.M11) (hα : α * α = 1) (hα1 : α ≠ 1) :
     Nat.card {x : NativeSporadic.M11 // α x = x} = 48 :=
-  fixed_card_of_classes (P := fun c => c = 48) m11_center_eq_bot'
-    (inner_eq_top_of_card_le m11_center_eq_bot' m11_mulAut_card) m11_class_card α hα hα1
+  fixed_card_of_classes (P := fun c => c = 48) ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
+    (inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot m11_mulAut_card) m11_class_card α hα hα1
 
 theorem m23_class_card :
     ∀ u ∈ NativeSporadic.M23, orderOf u = 2 →
     Nat.card (centralizerIn NativeSporadic.M23 u) = 2688 := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m23_rep_data1
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -157,8 +130,8 @@ theorem m23_class_card :
 theorem m23_fixed_card
     (α : MulAut NativeSporadic.M23) (hα : α * α = 1) (hα1 : α ≠ 1) :
     Nat.card {x : NativeSporadic.M23 // α x = x} = 2688 :=
-  fixed_card_of_classes (P := fun c => c = 2688) m23_center_eq_bot'
-    (inner_eq_top_of_card_le m23_center_eq_bot' m23_mulAut_card) m23_class_card α hα hα1
+  fixed_card_of_classes (P := fun c => c = 2688) ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
+    (inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot m23_mulAut_card) m23_class_card α hα hα1
 
 theorem m24_class_card :
     ∀ u ∈ NativeSporadic.M24, orderOf u = 2 →
@@ -166,7 +139,7 @@ theorem m24_class_card :
       Nat.card (centralizerIn NativeSporadic.M24 u) = 7680 := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m24Certificate := m24Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m24_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m24_rep_data2
   have hA : m24gA ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
@@ -187,9 +160,9 @@ theorem m24_class_card :
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       rcases hd with rfl | rfl
       · refine ⟨hK1, ?_⟩
-        rw [hsz.1, hKc1, m24Certificate_originalSubgroup, m24_card]
+        rw [hsz.1, hKc1, m24Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M24]
       · refine ⟨hK2, ?_⟩
-        rw [hsz.2, hKc2, m24Certificate_originalSubgroup, m24_card]) u (by simpa using hu) ho
+        rw [hsz.2, hKc2, m24Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M24]) u (by simpa using hu) ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
   rcases hd with rfl | rfl
   · exact Or.inr (hcard.trans hKc1)
@@ -199,7 +172,7 @@ theorem m24_fixed_card
     (α : MulAut NativeSporadic.M24) (hα : α * α = 1) (hα1 : α ≠ 1) :
     Nat.card {x : NativeSporadic.M24 // α x = x} = 21504 ∨
       Nat.card {x : NativeSporadic.M24 // α x = x} = 7680 :=
-  fixed_card_of_classes (P := fun c => c = 21504 ∨ c = 7680) m24_center_eq_bot'
-    (inner_eq_top_of_card_le m24_center_eq_bot' m24_mulAut_card) m24_class_card α hα hα1
+  fixed_card_of_classes (P := fun c => c = 21504 ∨ c = 7680) RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
+    (inner_eq_top_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card) m24_class_card α hα hα1
 
 end CFSG.GH74.Generic.S45.LAlt

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6dBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,12 +28,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin CFSG.ClassicalInvolution.Q3.AE
 
 local notation "Ω[" R "]" => CoreAssembly.conjClass (tightCore R)
 
-theorem isPGroup_zpowers_of_sq {Y : Type} [Group Y] {c : Y} (h : c * c = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers c) := by
-  refine isPGroup_two_of_sq_eq_one fun d hd => ?_
-  obtain ⟨k, rfl⟩ := hd
-  rw [← (Commute.refl c).mul_zpow k, h, one_zpow]
-
 theorem exists_order_five_aeSub : ∃ x ∈ aeSub 6, mkQ 6 x ^ 5 = 1 ∧ mkQ 6 x ≠ 1 := by
   let x₀ : Wr 6 := ⟨0, Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 3 4⟩
   have hx₀ : x₀ ∈ aeSub 6 := ⟨by simp [Wr.wsum, x₀], by decide +kernel⟩
@@ -53,7 +48,7 @@ variable (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
 include H
 
 theorem isPGroup_zpowers_u : IsPGroup 2 ↥(Subgroup.zpowers (u₁ * u₂)) :=
-  isPGroup_zpowers_of_sq H.ex.1.datum.sq_12
+  isPGroup_zpowers_of_mul_self H.ex.1.datum.sq_12
 
 theorem K₃_le_rLayer : K₃ ≤ rLayer Ω[R] (u₁ * u₂) :=
   Asc77.C22G.le_rLayer_of_le_centralizer

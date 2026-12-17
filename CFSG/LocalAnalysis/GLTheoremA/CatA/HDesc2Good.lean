@@ -85,7 +85,7 @@ theorem kConcl_of_good_subgroup {p : ℕ} (hp : p.Prime) {K B : Subgroup Y} (h :
       _ = Nat.card F * Nat.card (kd264Rho hBN e).ker := hcomp
       _ = p ^ 3 := by rw [hker]; exact hcard
   have hFtB : Ft ≤ B := Subgroup.map_subtype_le _
-  exact ⟨Ft, hFtB, isElemAbelian_mono h.elem hFtB, hFtcard,
+  exact ⟨Ft, hFtB, MovingAround.l1110_isElemAbelian_of_le h.elem hFtB, hFtcard,
     kd264LiftGood_holds hp Y K B hBN S e F hFA hgood⟩
 
 theorem kConcl_of_goodSub {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K B : Subgroup Y}
@@ -152,7 +152,7 @@ theorem kConcl_of_goodSubLow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hLow : KD
     have : p ^ (k + 1) * p ^ (3 - k) ≤ Nat.card (kd264Rho hBN e).range * p ^ (3 - k) := by
       rw [h5]; exact h4
     exact Nat.le_of_mul_le_mul_right this (pow_pos hp.pos _)
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hp hA
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hA
   have hlow : ∀ kk : ℕ, i5LowBound p d.1 kk → p ^ kk ≤ Nat.card (kd264Rho hBN e).range := by
     intro kk hkk
     rw [hm]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrWeylTypeSplitExcAux
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -13,13 +15,6 @@ theorem ggWTSX_card_map_eq {G H : Type} [Group G] [Group H] (f : G →* H)
     (hf : Function.Injective f) (E : Subgroup G) :
     Nat.card E = Nat.card (E.map f) :=
   (Subgroup.card_map_of_injective (K := E) hf).symm
-
-theorem ggWTSX_conj_inv_comp {G : Type} [Group G] (g : G) :
-    (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id G := by
-  ext x
-  simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
 
 theorem ggWTSX_weylFrameW_of_pow {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     {ι : Type} {M : CoxeterMatrix ι}
@@ -46,7 +41,7 @@ theorem ggWTSX_coordFrameElt_adjoint
     Nat.card_congr ((MonoidHom.ofInjective hτ').trans (MulEquiv.subgroupCongr hτ'E))
   have hk : k = τ.rank := Nat.pow_right_injective hp.two_le (by
     show p ^ k = p ^ τ.rank
-    rw [← card_multiplicative_fin_zmod k, hcardτ, hcardE])
+    rw [← SectionRank.OddCover.card_multiplicative_zmod k, hcardτ, hcardE])
   subst hk
   obtain ⟨ζ, hζo⟩ := @TableBSymp.exists_orderOf_eq_of_dvd K _ _ p ⟨hp⟩ hpq
   have hζ : ζ ^ p = 1 := by rw [← hζo]; exact pow_orderOf_eq_one ζ
@@ -67,7 +62,7 @@ theorem ggWTSX_coordFrameElt_adjoint
   have hτ'eq : (MulAut.conj g⁻¹).toMonoidHom.comp
       ((chevTorus τ ζ hζ).comp γ.toMonoidHom) = τ' := by
     rw [hγ, hτ'', ← MonoidHom.comp_assoc,
-      ggWTSX_conj_inv_comp (G := adjointGroup τ K) g, MonoidHom.id_comp]
+      conj_inv_comp_conj (G := adjointGroup τ K) g, MonoidHom.id_comp]
   have hframe := ggTorusCoordFrame_post (MulAut.conj g⁻¹)
     ((chevTorus τ ζ hζ).comp γ.toMonoidHom)
     (ggTorusCoordFrame_comp (chevTorus τ ζ hζ) γ hbase)
@@ -98,25 +93,6 @@ theorem ggWTSX_weylTypeW_split
         (ggWTSX_coordFrameElt_adjoint (τ := τ) hp hp2 hpq hdet hV hT hsymm))
   exact ggWTF4_weylTypeW_of_frame hM hcard (ggWTSX_weylFrameW_of_pow hF')
 
-theorem ggWTSX_coxeterE6_eq : CoxeterMatrix.E₆ = coxeterMatrix (isFiniteType_cartan .E6) := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E6 = CartanMatrix.E 6 := cartanE_eq 6
-  exact (coxeterMatrix_eq_of_ggIntCartan (C := CFSG.Blueprint.Chevalley.Tag.cartan .E6)
-    (M := CoxeterMatrix.E₆) (isFiniteType_cartan .E6) (hc.symm ▸ ggIntCartan_E₆)).symm
-
-theorem ggWTSX_isWeylMatrix_E6 :
-    GGIsWeylMatrix (coxeterMatrix (isFiniteType_cartan .E6)) := by
-  rw [← ggWTSX_coxeterE6_eq]
-  exact Or.inr (Or.inl ⟨Equiv.refl _, rfl⟩)
-
-theorem ggWTSX_card_E6 :
-    Nat.card (coxeterMatrix (isFiniteType_cartan .E6)).Group ≠ 12 := by
-  rw [NoOffExc.card_weyl_E6]
-  norm_num
-
-theorem ggWTSX_cartan_symm_E {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
-    ∀ i j : Fin τ.rank, τ.cartan i j = τ.cartan j i := by
-  rcases hτ with rfl | rfl | rfl <;> intro i j <;> fin_cases i <;> fin_cases j <;> decide
-
 theorem ggWTSX_weylTypeW_E8
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1) :
@@ -125,7 +101,7 @@ theorem ggWTSX_weylTypeW_E8
   have hV := TableBExc.card_torusPow_E8 (K := K) hp hpq
   have hT := IOneRest.ggExcToralRankInput_E7E8 (τ := .E8) (K := K) (Or.inr rfl) hp hp2 hpq
   exact ggWTSX_weylTypeW_split (τ := .E8) hp hp2 hpq hdet hV hT
-    (ggWTSX_cartan_symm_E (Or.inr (Or.inr rfl)))
+    (CFSG.LieType.Chevalley.cartan_symm_of_E (Or.inr (Or.inr rfl)))
     (fun φ hφ => TableBExc.idImage_subset_inn_E8 K hφ.1)
     (TableBExc.center_recipeGroup_eq_bot .E8 K) ggWTEx1_isWeylMatrix_E8 ggWTEx1_card_E8
 
@@ -138,7 +114,7 @@ theorem ggWTSX_weylTypeW_E7
   have hV := TableBExc.card_torusPow_E7 (K := K) hp hpq
   have hT := IOneRest.ggExcToralRankInput_E7E8 (τ := .E7) (K := K) (Or.inl rfl) hp hp2 hpq
   exact ggWTSX_weylTypeW_split (τ := .E7) hp hp2 hpq hdet hV hT
-    (ggWTSX_cartan_symm_E (Or.inr (Or.inl rfl)))
+    (CFSG.LieType.Chevalley.cartan_symm_of_E (Or.inr (Or.inl rfl)))
     (fun φ hφ => TableBExc.idImage_subset_inn_E7 K hφ.1)
     (TableBExc.center_recipeGroup_eq_bot .E7 K) ggWTEx1_isWeylMatrix_E7 ggWTEx1_card_E7
 
@@ -151,9 +127,9 @@ theorem ggWTSX_weylTypeW_E6
   have hV := TableBExc.card_torusPow_E6 (K := K) hp hp3 hpq
   have hT := TableBExc.ggExcToralRankInput_E6_of_ne_three (K := K) hp hp2 hp3 hpq
   exact ggWTSX_weylTypeW_split (τ := .E6) hp hp2 hpq hdet hV hT
-    (ggWTSX_cartan_symm_E (Or.inl rfl))
+    (CFSG.LieType.Chevalley.cartan_symm_of_E (Or.inl rfl))
     (fun φ hφ => mem_range_conj_of_mem_recipeID_E6 hp hp3 hφ.1 hφ.2)
-    (TableBExc.center_recipeGroup_eq_bot .E6 K) ggWTSX_isWeylMatrix_E6 ggWTSX_card_E6
+    (TableBExc.center_recipeGroup_eq_bot .E6 K) ggWTTw_isWeylMatrix_E6 ggWTSX_card_E6
 
 end CFSG.StandardType
 

@@ -16,7 +16,7 @@ theorem ZDSetup.eq_one_of_fixes_omega
   have hsimple : IsSimpleGroup X := S.theorem1_unconditional.1
   have hmem : g ∈ M.normalCore := by
     intro b
-    exact mem_conjugate_iff.mp ((S.prodDisc.conjugate_eq_iff_mem ⟨b, rfl⟩).mp (hg _ ⟨b, rfl⟩))
+    exact Bender.mem_conjugate_iff_mul_inv.mp ((S.prodDisc.conjugate_eq_iff_mem ⟨b, rfl⟩).mp (hg _ ⟨b, rfl⟩))
   rcases hsimple.eq_bot_or_eq_top_of_normal M.normalCore with h | h
   · rw [h] at hmem
     exact Subgroup.mem_bot.mp hmem
@@ -42,7 +42,7 @@ theorem ZDSetup.omegaFix_subset_orbit (S : ZDSetup X Z M) (h124 : Lemma124Stmt Z
     simp [mul_inv_rev]
   have hd₁M : d₁⁻¹ ∈ M := M.inv_mem (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hd₁).2).1
   refine ⟨l₁⁻¹, c.L.inv_mem (hLu ▸ hl₁), ?_⟩
-  rw [← hg, hg', ← conjugate_conjugate,
+  rw [← hg, hg', ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
     (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr hd₁M]
 
 theorem ZDSetup.lemma1214
@@ -78,9 +78,9 @@ theorem ZDSetup.lemma1214
     have hinj : Function.Injective (fun l : ↥c.L => conjugate β (l : X)) := by
       intro l l' h
       have h1 : conjugate β ((l : X) * (l' : X)⁻¹) = β := by
-        rw [← conjugate_conjugate]
+        rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         have : conjugate β (l : X) = conjugate β (l' : X) := h
-        rw [this, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+        rw [this, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
       by_contra hne
       refine hsemi ((l : X) * (l' : X)⁻¹) (c.L.mul_mem l.2 (c.L.inv_mem l'.2)) ?_ β hβ hβΓ h1
       intro h0
@@ -112,7 +112,7 @@ theorem ZDSetup.lemma1214
     obtain ⟨l, hl, rfl⟩ := S.omegaFix_subset_orbit h124 hL hu hu2 hLu hβ
     have hgM : conjugate M g = M :=
       (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr (hJM g hg)
-    rw [conjugate_conjugate, hJL g hg l hl, ← conjugate_conjugate, hgM]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hJL g hg l hl, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hgM]
   have hJΓ : ∀ g ∈ centralizer (c.L : Set X), ∀ β ∈ omega M,
       β ∉ omegaFix M ({u} : Set X) → conjugate β g ∈ omega M ∧
         conjugate β g ∉ omegaFix M ({u} : Set X) := by
@@ -120,7 +120,7 @@ theorem ZDSetup.lemma1214
     refine ⟨conjugate_mem_omega hβ g, fun h => hβΓ ?_⟩
     have h1 := hJfix g⁻¹ ((centralizer (c.L : Set X)).inv_mem hg) _ h
     have h2 : conjugate (conjugate β g) g⁻¹ = β := by
-      rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
     have h3 : β = conjugate β g := h2.symm.trans h1
     rw [h3]
     exact h
@@ -131,7 +131,7 @@ theorem ZDSetup.lemma1214
     obtain ⟨l, hl, hlg⟩ := htrans β₀ hβ₀Ω hβ₀u _ hgΩ hgΓ
     refine ⟨⟨l, hl⟩, hlg, fun l' hl' => ?_⟩
     have h1 : conjugate β₀ ((l' : X) * l⁻¹) = β₀ := by
-      rw [← conjugate_conjugate, hl', ← hlg, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hl', ← hlg, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
     by_contra hne
     refine hsemi ((l' : X) * l⁻¹) (c.L.mul_mem l'.2 (c.L.inv_mem hl)) ?_ β₀ hβ₀Ω hβ₀u h1
     intro h0
@@ -154,16 +154,16 @@ theorem ZDSetup.lemma1214
           apply lf_unique
           calc conjugate β₀ (((lf g' * lf g : ↥c.L)) : X)
               = conjugate (conjugate β₀ ((lf g' : ↥c.L) : X)) ((lf g : ↥c.L) : X) := by
-                rw [Subgroup.coe_mul, conjugate_conjugate]
+                rw [Subgroup.coe_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
             _ = conjugate (conjugate β₀ (g' : X)) ((lf g : ↥c.L) : X) := by rw [lf_spec g']
-            _ = conjugate β₀ ((g' : X) * ((lf g : ↥c.L) : X)) := conjugate_conjugate _ _ _
+            _ = conjugate β₀ ((g' : X) * ((lf g : ↥c.L) : X)) := Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _
             _ = conjugate β₀ (((lf g : ↥c.L) : X) * (g' : X)) := by
                 rw [← hJL g' g'.2 _ (lf g).2]
             _ = conjugate (conjugate β₀ ((lf g : ↥c.L) : X)) (g' : X) :=
-                (conjugate_conjugate _ _ _).symm
+                (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _).symm
             _ = conjugate (conjugate β₀ (g : X)) (g' : X) := by rw [lf_spec g]
             _ = conjugate β₀ ((g * g' : ↥(centralizer (c.L : Set X))) : X) := by
-                rw [Subgroup.coe_mul, conjugate_conjugate]
+                rw [Subgroup.coe_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         show (lf (g * g'))⁻¹ = (lf g)⁻¹ * (lf g')⁻¹
         rw [h1, mul_inv_rev] }
   refine ⟨φ, ?_⟩
@@ -172,13 +172,13 @@ theorem ZDSetup.lemma1214
   have hlf : lf g = 1 := inv_eq_one.mp hg
   have hfix0 : conjugate β₀ (g : X) = β₀ := by
     rw [← lf_spec g, hlf]
-    exact conjugate_one β₀
+    exact ComponentClassification.LiteratureLocal.conjugate_one' β₀
   apply Subtype.ext
   show (g : X) = 1
   refine S.eq_one_of_fixes_omega (fun β hβ => ?_)
   by_cases hβu : β ∈ omegaFix M ({u} : Set X)
   · exact hJfix g g.2 β hβu
   · obtain ⟨l, hl, hlβ⟩ := htrans β₀ hβ₀Ω hβ₀u β hβ hβu
-    rw [← hlβ, conjugate_conjugate, hJL g g.2 l hl, ← conjugate_conjugate, hfix0]
+    rw [← hlβ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hJL g g.2 l hl, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hfix0]
 
 end CFSG.GH74.Uniqueness

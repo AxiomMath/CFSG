@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.U3SixNorm
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem bit2_dot_foldr (x y : ℕ) (l : List ℕ) :
   | cons i l ih => rw [List.foldr_cons, List.map_cons, List.sum_cons, bit2_xor, ih, bit2_and]
 
 theorem vecOf_dotProduct (x y : ℕ) : vecOf x ⬝ᵥ vecOf y = bit2 (dotB x y) := by
-  rw [dotB, bit2_dot_foldr, list_sum_map_range,
+  rw [dotB, bit2_dot_foldr, sum_map_range,
     ← Fin.sum_univ_eq_sum_range (fun i => bit2 (x.testBit i) * bit2 (y.testBit i)) 6]
   rfl
 

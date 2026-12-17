@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.TransvKd
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9_3.Component
 public import CFSG.LocalAnalysis.GLTheoremB.UniqDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -33,25 +36,16 @@ theorem glaPPrimeCore_eq_bot_of_simple {p : ℕ} (hp : p.Prime) {G : Type*} [Gro
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p G) with h | h
   · exact h
   · exfalso
-    have hc := GL83.PiGen.coprime_card_glaPPrimeCore hp G
+    have hc := LocalAnalysis.ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp G
     rw [h, Subgroup.card_top] at hc
     exact (Nat.Prime.coprime_iff_not_dvd hp).mp hc hdvd
-
-theorem center_eq_bot_of_simple_nonabelian {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnc : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have : a ∈ Subgroup.center G := by rw [h]; trivial
-    exact hab (Subgroup.mem_center_iff.mp this b).symm
 
 theorem isPiGroup_of_simple_data {p : ℕ} (hp : p.Prime) {G : Type*} [Group G] [Finite G]
     [IsSimpleGroup G] (hnc : ∃ a b : G, a * b ≠ b * a) (hdvd : p ∣ Nat.card G)
     (hΩ : ∃ (n' : ℕ) (ε' : Bool), 1 ≤ n' ∧ IsOmegaTwo ε' (n' + 1) G ∧
       HasFixedPointFreeOrder ε' n' p) : LocalAnalysis.GLTheoremB.IsPiGroup p G := by
-  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_simple_nonabelian hnc
-  refine ⟨GL83.PiGen.isQuasisimple_of_simple_nonabelian hnc,
+  have hcen : Subgroup.center G = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
+  refine ⟨Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnc,
     glaPPrimeCore_eq_bot_of_simple hp hdvd, Or.inr (Or.inl ?_)⟩
   obtain ⟨n', ε', h1, h2, h3⟩ := hΩ
   refine ⟨n', ε', h1, ?_, h3⟩

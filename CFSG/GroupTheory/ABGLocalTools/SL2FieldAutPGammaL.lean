@@ -109,3 +109,20 @@ theorem coe_mulAut_eq_smul_conj (hK : IsOddPrimePower (Nat.card F)) (hcard : 3 <
 end Lift
 
 end CFSG.ABGLocalTools
+
+end
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ABGLocalTools
+open CFSG.GorensteinWalter
+open Matrix
+open scoped MatrixGroups Pointwise
+variable {F : Type} [Field F]
+
+public theorem psl2MulAutOf_mul (α β : MulAut SL(2, F)) :
+    psl2MulAutOf (α * β) = psl2MulAutOf α * psl2MulAutOf β := by
+  ext x
+  induction x using QuotientGroup.induction_on with
+  | H b => rfl
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight

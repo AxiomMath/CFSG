@@ -70,3 +70,19 @@ theorem exceptional_Lang_adjoint_diagonal_lift
   exact torusElt_mem_adjointGroup i _
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {L : Type} [Field L]
+
+public theorem rootDiagUnit_mem_torusGroup_G2 (c : Fin Tag.G2.rank → Lˣ) :
+    rootDiagUnit .G2 c ∈ torusGroup .G2 L := by
+  obtain ⟨⟨B, hB, -⟩, hdiag⟩ := G2_F4_root_character_diagonals_inner .G2 (Or.inl rfl) L
+  exact (hdiag B hB c).2.1
+
+end CFSG.RankThree.Chevalley

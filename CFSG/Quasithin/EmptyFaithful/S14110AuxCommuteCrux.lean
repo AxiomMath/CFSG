@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxCommuteBasic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,7 +90,7 @@ theorem card_mulAut_dvd (E : Type*) [Group E] [Finite E] (hcomm : ∀ a b : E, a
     push Not at hlt
     have : 2 ^ 5 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hlt
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm h2 hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm h2 hn
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   interval_cases n <;> simp [Fin.prod_univ_succ]
 
@@ -112,18 +115,6 @@ theorem comm_of_isPGroup_three {A : Type*} [Group A] [Finite A] (hA : IsPGroup 3
   · intro a b
     have := IsPGroup.isMulCommutative_of_card_eq_prime_sq hn
     exact mul_comm' a b
-
-theorem mem_normalizer_of_pow_three {F : Subgroup Γ} {g : Γ} (hg3 : g ^ 3 = 1)
-    (h : ∀ f ∈ F, g * f * g⁻¹ ∈ F) : g ∈ normalizer (F : Set Γ) := by
-  rw [mem_normalizer_iff]
-  intro f
-  refine ⟨h f, fun hf => ?_⟩
-  have h2 := h _ (h _ hf)
-  have hggg : g * g * g = 1 := by rw [← pow_three']; exact hg3
-  have : g * (g * (g * f * g⁻¹) * g⁻¹) * g⁻¹ = f := by
-    calc g * (g * (g * f * g⁻¹) * g⁻¹) * g⁻¹ = (g * g * g) * f * (g * g * g)⁻¹ := by group
-      _ = f := by rw [hggg]; simp
-  rwa [this] at h2
 
 theorem sq_mul_comm {F : Subgroup Γ} {z q : Γ} (hzF : ∀ f ∈ F, z * f * z⁻¹ = f)
     (hF2 : ∀ f ∈ F, f ^ 2 = 1) (hq : q⁻¹ * (z * q * z⁻¹) ∈ F) : z ^ 2 * q = q * z ^ 2 := by

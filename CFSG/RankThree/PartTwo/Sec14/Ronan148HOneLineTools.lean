@@ -7,6 +7,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAReciprocal
 public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryComplements
 public import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.Walter.TwoRank
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -139,7 +145,7 @@ theorem exists_elemAbelian_four_of_isQuasisimple {K : Type} [Group K] [Finite K]
   obtain ⟨R⟩ : Nonempty (Sylow 2 T) := inferInstance
   have hfac : (Nat.card T).factorization 2 = 2 := by
     rw [hcardT, Nat.factorization_mul (Nat.card_pos.ne') (by norm_num),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (fun h2 =>
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (fun h2 =>
         (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2))]
     rw [show (4 : ℕ) = 2 ^ 2 from rfl, Nat.Prime.factorization_pow Nat.prime_two]
     simp
@@ -311,7 +317,7 @@ theorem eq_of_mem_thetaComponents {H : Type} [Group H] [Finite H]
         _ = a ^ 2 * b ^ 2 := by rw [sq, sq]; simp only [mul_assoc]
         _ = 1 := by rw [hsq₁ a ha, hsq₂ b hb, one_mul]
   have hEcard : Nat.card (W₁ ⊔ W₂ : Subgroup (H ⧸ N)) = 16 := by
-    rw [CFSG.ComponentClassification.UnbalancedGS.ReciprocalFusion.card_sup_eq_mul_of_disjoint
+    rw [lemma101_natCard_sup_eq_mul
       W₁ W₂ hW₂n hdisj, hW₁, hW₂, Subgroup.card_map_of_injective K₁.subtype_injective,
       Subgroup.card_map_of_injective K₂.subtype_injective, hV₁4, hV₂4]
   set E : Subgroup H := (W₁ ⊔ W₂).comap ρ with hEdef
@@ -331,43 +337,6 @@ theorem eq_of_mem_thetaComponents {H : Type} [Group H] [Finite H]
 section Sup
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem exists_mul_of_mem_sup {Y P : Subgroup X} (hPY : P ≤ Subgroup.normalizer (Y : Set X))
-    {g : X} (hg : g ∈ Y ⊔ P) : ∃ y ∈ Y, ∃ p ∈ P, y * p = g := by
-  have : g ∈ ((Y : Set X) * (P : Set X)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left Y P hPY]
-    exact hg
-  obtain ⟨y, hy, p, hp, h⟩ := this
-  exact ⟨y, hy, p, hp, h⟩
-
-omit [Finite X] in
-theorem normal_subgroupOf_sup {Y P : Subgroup X} (hPY : P ≤ Subgroup.normalizer (Y : Set X)) :
-    (Y.subgroupOf (Y ⊔ P)).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-    (sup_le Subgroup.le_normalizer hPY)
-
-omit [Finite X] in
-theorem isPGroup_quotient_sup {Y P : Subgroup X} (hPY : P ≤ Subgroup.normalizer (Y : Set X))
-    (hP : IsPGroup 3 P) :
-    haveI := normal_subgroupOf_sup hPY
-    IsPGroup 3 (↥(Y ⊔ P) ⧸ Y.subgroupOf (Y ⊔ P)) := by
-  have := normal_subgroupOf_sup hPY
-  intro x
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨y, hy, p, hp, hyp⟩ := exists_mul_of_mem_sup hPY g.2
-  obtain ⟨n, hn⟩ := hP ⟨p, hp⟩
-  refine ⟨n, ?_⟩
-  have hg : g = (⟨y, Subgroup.mem_sup_left hy⟩ : ↥(Y ⊔ P)) * ⟨p, Subgroup.mem_sup_right hp⟩ :=
-    Subtype.ext hyp.symm
-  have hy1 : (QuotientGroup.mk (⟨y, Subgroup.mem_sup_left hy⟩ : ↥(Y ⊔ P)) :
-      ↥(Y ⊔ P) ⧸ Y.subgroupOf (Y ⊔ P)) = 1 :=
-    (QuotientGroup.eq_one_iff _).mpr hy
-  have hp1 : (⟨p, Subgroup.mem_sup_right hp⟩ : ↥(Y ⊔ P)) ^ 3 ^ n = 1 := by
-    apply Subtype.ext
-    have := congrArg Subtype.val hn
-    simpa using this
-  rw [hg, QuotientGroup.mk_mul, hy1, one_mul, ← QuotientGroup.mk_pow, hp1, QuotientGroup.mk_one]
 
 omit [Finite X] in
 theorem le_of_le_sup_of_not_dvd {Y P S : Subgroup X} (hPY : P ≤ Subgroup.normalizer (Y : Set X))
@@ -401,7 +370,7 @@ theorem le_of_le_sup_of_isPerfect {Y P S : Subgroup X} (hPY : P ≤ Subgroup.nor
   set π := QuotientGroup.mk' (Y.subgroupOf (Y ⊔ P)) with hπ
   set S' := S.subgroupOf (Y ⊔ P) with hS'
   have hS'p : Group.IsPerfect S' :=
-    isPerfect_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hS).symm hSp
+    isPerfect_of_equiv (Subgroup.subgroupOfEquivOfLe hS).symm hSp
   have hTp : Group.IsPerfect (S'.map π) := by
     have := hS'p
     exact Group.IsPerfect.ofSurjective (f := π.subgroupMap S') (π.subgroupMap_surjective S')

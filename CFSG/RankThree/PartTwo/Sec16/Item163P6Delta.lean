@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec10.Item107ProofGood
 import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofDefs
 import CFSG.GroupTheory.CoprimeActionSupport.CentralizerKernel
 import CFSG.GroupTheory.PGroup.CardCoprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -68,7 +69,7 @@ theorem normalizer_le_normalizer_pCoreOf_inf_sup (D : Subgroup G) :
       Subgroup.normalizer ((D ⊔ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) :=
     (le_inf le_rfl (Sec10.Item107Proof.normalizer_le_normalizer_centralizer (D := D))).trans
       (Subgroup.inf_normalizer_le_normalizer_sup D _)
-  exact le_normalizer_inf hP hM
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hP hM
 
 private theorem isPGroup_centralizer_inf_commutatorInSubgroup
     (hG : CFSG.Open.IsCharTwoType G) {D : Subgroup G} (hD1 : D ≠ ⊥)
@@ -156,10 +157,10 @@ theorem commutatorInSubgroup_centralizer_le (hG : CFSG.Open.IsCharTwoType G)
   have hNSt : Subgroup.normalizer (D : Set G) ≤ Subgroup.normalizer (St : Set G) := by
     have hNT : Subgroup.normalizer (D : Set G) ≤ Subgroup.normalizer (T : Set G) := by
       intro n hn
-      exact mem_normalizer_of_map_conj_eq (map_conj_commutatorInSubgroup
+      exact mem_normalizer_of_map_conj_eq_self (map_conj_commutatorInSubgroup
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2
           (Subgroup.normalizer (D : Set G)) hn) hn)
-    exact le_normalizer_inf
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
       (Sec10.Item107Proof.normalizer_le_normalizer_centralizer (D := D)) hNT
   have hStP : St ≤ P :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hStN hNSt hSt2
@@ -215,9 +216,9 @@ theorem lt_delta_pCoreOf_inf_sup (hG : CFSG.Open.IsCharTwoType G) (hA : Late.IsE
     have hS : P ⊓ Subgroup.centralizer ({h} : Set G) ∈
         invariantPiSubgroups (Subgroup.centralizer ({h} : Set G)) (A ⊔ U) (piCompl 3) :=
       ⟨inf_le_right, isPiSubgroup_piCompl_of_le hP3' inf_le_left,
-        sup_le (le_normalizer_inf hA_NP (hAhC.trans
+        sup_le (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hA_NP (hAhC.trans
             Subgroup.le_normalizer))
-          (le_normalizer_inf hU_NP (hUC.trans
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hU_NP (hUC.trans
             Subgroup.le_normalizer))⟩
     exact h1444 h hhA hh1 U hQ _ hS
   have hcommV : ∀ h ∈ H, h ≠ 1 →
@@ -313,8 +314,8 @@ theorem exists_delta_of_hyperplane (hA : Late.IsE27 A) (h1444 : Item1444 A (lB A
     intro x hx
     have hxA : x ∈ Subgroup.normalizer (A : Set G) :=
       (Sec14.pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le_normalizer _) hx
-    exact mem_normalizer_of_map_conj_eq (by
-      rw [Sec17.HeadProof.map_conj_delta hxA, map_conj_eq_of_mem_normalizer (hxV hx)])
+    exact mem_normalizer_of_map_conj_eq_self (by
+      rw [Sec17.HeadProof.map_conj_delta hxA, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hxV hx)])
   exact ⟨R, hRpi, hxR, lt_delta_pCoreOf_inf_sup hG hA h1444 hD hD1 hD2 hH
     hU hU1 hUH hUD hUD', hRV.trans inf_le_right⟩
 

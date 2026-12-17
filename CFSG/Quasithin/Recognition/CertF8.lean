@@ -84,3 +84,124 @@ instance : Field GF8 :=
 end GF8
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.KC.G28
+open CFSG.Quasithin
+open scoped Matrix
+
+public theorem gf8_add_self : ∀ c : GF8, c + c = 0 := by decide
+
+end CFSG.KC.G28
+
+namespace CFSG.KC.D42K
+open CFSG.Quasithin
+
+public theorem toNat_add (a b : GF8) : (a + b).toNat = a.toNat ^^^ b.toNat := by
+  revert a b
+  decide
+
+end CFSG.KC.D42K
+
+namespace CFSG.AGLEmbedding.KFactProofs.G28
+open CFSG.Quasithin
+set_option linter.unusedSectionVars false
+
+public theorem add_self_mat (A : Matrix (Fin 6) (Fin 6) GF8) : A + A = 0 := by
+  have h : ∀ a : GF8, a + a = 0 := by decide
+  ext i j
+  simp only [Matrix.add_apply, Matrix.zero_apply]
+  exact h _
+
+end CFSG.AGLEmbedding.KFactProofs.G28
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434D42
+open CFSG.Quasithin
+open scoped LinearAlgebra.Projectivization
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.Item434G28.ofNat'_toNat' (a : GF8) : GF8.ofNat' a.toNat = a := by
+  obtain ⟨⟨v, hv⟩⟩ := a
+  simp only [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt hv]
+
+end CFSG.RankThree.PartTwo.Sec4.Item434D42
+
+namespace CFSG.AGLEmbedding.ChevOuter.GF64
+open CFSG.Quasithin
+
+public theorem two_eq_zero8 : (2 : GF8) = 0 := by decide
+
+end CFSG.AGLEmbedding.ChevOuter.GF64
+
+namespace CFSG.AGLEmbedding.KFactProofs.Sp48
+open CFSG.Quasithin
+
+public theorem card_gf8 : Nat.card GF8 = 8 := by
+  rw [Nat.card_eq_fintype_card]
+  decide
+
+end CFSG.AGLEmbedding.KFactProofs.Sp48
+
+namespace CFSG.RepresentationTheory.SL2NatSum
+open CFSG.Quasithin (GF8)
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.AGLEmbedding.KFactProofs.G28.SU.fintype_card_gf8 : Fintype.card GF8 = 8 := by decide +kernel
+
+end CFSG.RepresentationTheory.SL2NatSum
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434D42
+open CFSG.Quasithin
+open scoped LinearAlgebra.Projectivization
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.Item434G28.toNat_lt' (a : GF8) : a.toNat < 8 := a.val.isLt
+
+end CFSG.RankThree.PartTwo.Sec4.Item434D42
+
+namespace CFSG.AGLEmbedding.KFactProofs.Sp48
+open CFSG.Quasithin
+
+public theorem ofNat_mulNat {a b : ℕ} (ha : a < 8) (hb : b < 8) :
+    GF8.ofNat' (GF8.mulNat a b) = GF8.ofNat' a * GF8.ofNat' b := by
+  show _ = GF8.ofNat' (GF8.mulNat (GF8.ofNat' a).toNat (GF8.ofNat' b).toNat)
+  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
+
+end CFSG.AGLEmbedding.KFactProofs.Sp48
+
+namespace CFSG.AGLEmbedding.KFactProofs.Sp48
+open CFSG.Quasithin
+
+public theorem ofNat_inj {x y : ℕ} (hx : x < 8) (hy : y < 8) (h : GF8.ofNat' x = GF8.ofNat' y) :
+    x = y := by
+  simp only [GF8.ofNat', GF8.mk.injEq, Fin.mk.injEq, Nat.mod_eq_of_lt hx,
+    Nat.mod_eq_of_lt hy] at h
+  exact h
+
+end CFSG.AGLEmbedding.KFactProofs.Sp48
+
+namespace CFSG.AGLEmbedding.KFactProofs.Sp48
+open CFSG.Quasithin
+
+public theorem mulNat_lt {a b : ℕ} (ha : a < 8) (hb : b < 8) : GF8.mulNat a b < 8 := by
+  have h : ∀ a : Fin 8, ∀ b : Fin 8, GF8.mulNat a b < 8 := by decide
+  exact h ⟨a, ha⟩ ⟨b, hb⟩
+
+end CFSG.AGLEmbedding.KFactProofs.Sp48
+
+namespace CFSG.AGLEmbedding.KFactProofs.Sp48
+open CFSG.Quasithin
+
+public theorem ofNat_xor {a b : ℕ} (ha : a < 8) (hb : b < 8) :
+    GF8.ofNat' (a ^^^ b) = GF8.ofNat' a + GF8.ofNat' b := by
+  show _ = GF8.ofNat' ((GF8.ofNat' a).toNat ^^^ (GF8.ofNat' b).toNat)
+  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
+
+end CFSG.AGLEmbedding.KFactProofs.Sp48
+
+namespace CFSG.Quasithin.Background.Harris.R1
+
+public theorem gf8_sub_eq_add (x y : GF8) : x - y = x + y := by
+  rw [sub_eq_add_neg]
+  rfl
+
+end CFSG.Quasithin.Background.Harris.R1

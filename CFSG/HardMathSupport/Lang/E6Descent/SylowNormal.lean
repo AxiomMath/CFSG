@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Lang.E6Descent.SylowCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanFixedThreeGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,10 +41,6 @@ theorem index_le_three_of_sup_zpowers {H : Type*} [Group H] [Finite H] (L : Subg
   rw [Subgroup.index_eq_card, h4]
   exact orderOf_le_of_pow_eq_one (by norm_num) (by rw [← map_pow, hu3, map_one])
 
-theorem card_subgroupOf_of_le {G : Type*} [Group G] {A B : Subgroup G} (h : A ≤ B) :
-    Nat.card (A.subgroupOf B) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem exists_noncentral_fixed_of_sylow_normal (hB : RankBoundTStar)
     {H : Type} [Group H] [Finite H] {L Z F₀ T₀ : Subgroup H} [L.Normal] {u : H}
     (hZL : Z ≤ L) (hZcen : ∀ z ∈ Z, ∀ h : H, z * h = h * z) (hZp : IsPGroup 3 Z)
@@ -59,7 +57,7 @@ theorem exists_noncentral_fixed_of_sylow_normal (hB : RankBoundTStar)
     have e : g * z * g⁻¹ = z := by rw [← hZcen z hz g, mul_inv_cancel_right]
     rw [e]; exact hz⟩
   have hLidx : L.index ≤ 3 := index_le_three_of_sup_zpowers L hu3 hH
-  obtain ⟨P, hPu⟩ := (CFSG.AGLEmbedding.FixedThree.isPGroup_zpowers_of_pow_eq_one (g := u)
+  obtain ⟨P, hPu⟩ := (RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow (g := u)
     (k := 1) (by simpa using hu3)).exists_le_sylow
   have huP : u ∈ (P : Subgroup H) := hPu (Subgroup.mem_zpowers u)
   have hZP : Z ≤ (P : Subgroup H) := hZp.le_sylow_of_normal P
@@ -103,7 +101,7 @@ theorem exists_noncentral_fixed_of_sylow_normal (hB : RankBoundTStar)
     (P := ↥Pc) (Z := Z.subgroupOf Pc) (S := L.subgroupOf Pc) (F := F.subgroupOf Pc)
     (u := (⟨u, huP⟩ : ↥Pc)) P.isPGroup
     (fun z hz g => Subtype.ext (hZcen _ hz _))
-    (by rw [card_subgroupOf_of_le hZP]; exact hZ3)
+    (by rw [natCard_subgroupOf hZP]; exact hZ3)
     hS3 (fun z hz => hZL hz)
     (Subtype.ext (by simpa using hu3))
     (fun h => huL h)
@@ -127,18 +125,18 @@ theorem exists_noncentral_fixed_of_sylow_normal (hB : RankBoundTStar)
       have : (g₁ * x * g₁⁻¹) ^ 3 = g₁ * x ^ 3 * g₁⁻¹ := conj_pow
       rw [this, hZfix _ (hF₀e x hx) g₁]
       exact hF₀e x hx)
-    (by rw [card_subgroupOf_of_le hZP, card_subgroupOf_of_le hFP, hFcard]; exact hF₀o)
+    (by rw [natCard_subgroupOf hZP, natCard_subgroupOf hFP, hFcard]; exact hF₀o)
     (by
       have h1 : Nat.card (T.subgroupOf Pc) ≤ Nat.card (L.subgroupOf Pc) := by
         refine Nat.card_le_card_of_injective (Subgroup.inclusion ?_) (Subgroup.inclusion_injective _)
         intro t ht
         exact hTL ht
-      rw [card_subgroupOf_of_le hZP]
-      rw [card_subgroupOf_of_le hTP, hTcard] at h1
+      rw [natCard_subgroupOf hZP]
+      rw [natCard_subgroupOf hTP, hTcard] at h1
       exact hT₀o.trans h1)
   refine ⟨(y : H), hyS, ?_, ?_, hyZ⟩
   · obtain ⟨k, hk⟩ := P.isPGroup y
-    exact CFSG.AGLEmbedding.FixedThree.isPGroup_zpowers_of_pow_eq_one (k := k)
+    exact RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow (k := k)
       (by simpa using congrArg Subtype.val hk)
   · exact congrArg Subtype.val hyu
 

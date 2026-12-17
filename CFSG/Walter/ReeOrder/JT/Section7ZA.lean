@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section7R
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -14,15 +19,6 @@ variable {G : Type} [Group G] [Finite G]
 section General
 
 variable {X : Type*} [Group X]
-
-theorem mem_of_pow_mem_of_coprime {H : Subgroup X} {x : X} {m n : ℕ}
-    (hm : x ^ m ∈ H) (hn : x ^ n ∈ H) (hmn : Nat.Coprime m n) : x ∈ H := by
-  have h1 := Nat.gcd_eq_gcd_ab m n
-  rw [Nat.Coprime.gcd_eq_one hmn, Nat.cast_one] at h1
-  have : x = (x ^ m) ^ (Nat.gcdA m n) * (x ^ n) ^ (Nat.gcdB m n) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h1, zpow_one]
-  rw [this]
-  exact H.mul_mem (H.zpow_mem hm _) (H.zpow_mem hn _)
 
 theorem conj_ne_of_pow_three {V : Subgroup X} (hV : IsKleinFour V) {s : X}
     (hsN : s ∈ Subgroup.normalizer (V : Set X)) (hs3 : s ^ 3 = 1)
@@ -49,25 +45,6 @@ theorem conj_ne_of_pow_three {V : Subgroup X} (hV : IsKleinFour V) {s : X}
 
 variable [Finite X]
 
-theorem isSolvable_of_prime_dvd {r p : ℕ} (hr : r.Prime) (hp : p.Prime) (hrp : r ≠ p)
-    {H : Subgroup X} (hH : ∀ d : ℕ, d.Prime → d ∣ Nat.card H → d = r ∨ d = p) :
-    Group.IsSolvable H := by
-  classical
-  obtain ⟨a, m, hm, hcard⟩ := Nat.exists_eq_pow_mul_and_not_dvd (Nat.card_pos (α := H)).ne' r
-    hr.ne_one
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hcard
-    exact Nat.card_pos.ne' hcard
-  have hmp : m = p ^ m.primeFactorsList.length :=
-    Nat.eq_prime_pow_of_unique_prime_dvd hm0 (fun {d} hd hdm => by
-      rcases hH d hd (hcard ▸ Dvd.dvd.mul_left hdm _) with h1 | h1
-      · exact absurd (h1 ▸ hdm) hm
-      · exact h1)
-  have : Fintype H := Fintype.ofFinite H
-  exact Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hr hp hrp
-    (by rw [← Nat.card_eq_fintype_card, hcard, hmp])
-
 theorem card_eq_of_isPiSubgroup_maximal {π : Set Nat.Primes} {Z : Subgroup X}
     (hmax : ∀ Z' : Subgroup X, IsPiSubgroup π Z' → Z ≤ Z' → Z' ≤ Z) (hZ : IsPiSubgroup π Z)
     {r : ℕ} [hr : Fact r.Prime] (hrπ : (⟨r, hr.out⟩ : Nat.Primes) ∈ π) {D : Subgroup X}
@@ -90,7 +67,7 @@ theorem card_eq_of_isPiSubgroup_maximal {π : Set Nat.Primes} {Z : Subgroup X}
   have hNr : (Nat.card N).factorization r = (Nat.card Z).factorization r := by
     have hidx : ¬ r ∣ M'.index := fun hd => hM'.p_in_pi_of_p_dvd_index ⟨r, hr.out⟩ hd hrπ
     rw [← M'.card_mul_index, Nat.factorization_mul Nat.card_pos.ne'
-      Subgroup.index_ne_zero_of_finite, Finsupp.add_apply,
+      Subgroup.index_ne_zero_of_finite, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hidx, add_zero, ← hMcard, hMZ]
   set n := (Nat.card Z).factorization r with hndef
   by_contra hne
@@ -143,7 +120,7 @@ theorem nine_dvd_card_centralizer_of_commute
       (hRab.is_comm.comm ⟨x, hx⟩ ⟨_, hsR (Subgroup.mem_zpowers _)⟩))
   have hcard : Nat.card (Subgroup.centralizer ({a * s * a⁻¹} : Set G)) =
       Nat.card (Subgroup.centralizer ({s} : Set G)) := by
-    rw [← MulAut.conj_apply, ← centralizer_singleton_map,
+    rw [← MulAut.conj_apply, ← map_centralizer_singleton_eq,
       Subgroup.card_map_of_injective (MulAut.conj a).injective]
   have hf2 : 2 ≤ h.f := by
     have := h.five_lt
@@ -354,7 +331,7 @@ theorem commute_of_mem_normalizer_zpowers
   set Nw := Subgroup.normalizer (Subgroup.zpowers w₀ : Set G) with hNwdef
   have hNC : ∀ m ∈ Nw, m ∈ Subgroup.normalizer (Cw : Set G) := by
     intro m hm
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
     rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
     have hm' : m⁻¹ * w₀ * m ∈ Subgroup.zpowers w₀ := by
       have := (Subgroup.mem_normalizer_iff.mp (Nw.inv_mem hm) w₀).mp (Subgroup.mem_zpowers w₀)
@@ -367,7 +344,7 @@ theorem commute_of_mem_normalizer_zpowers
       _ = m * ((m⁻¹ * w₀ * m) * z) * m⁻¹ := by rw [hzk]
       _ = w₀ * (m * z * m⁻¹) := by group
   have hCN : Cw ≤ Nw := fun z hz =>
-    mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hz)
+    normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hz)
   have hP₀C : (P₀ : Subgroup G) ≤ Cw := fun z hz =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hw₀.2.1 z hz).symm
   obtain ⟨c₀, hc₀C, hc₀y⟩ := exists_mul_mem_normalizer_of_sylow (P₀.subtype hP₀C) (hNC y hyN)
@@ -414,7 +391,7 @@ theorem commute_of_mem_normalizer_zpowers
     have := (Subgroup.mem_normalizer_iff.mp (hNC _ g.2.2) x).mp hx.1
     simpa using this
   have hsC₁ : s ∈ C₁ := ⟨Subgroup.mem_centralizer_singleton_iff.mpr hw₀s.symm, hsP,
-    mem_normalizer_zpowers_of_commute hw₀s.symm⟩
+    normalizer_zpowers_of_commute hw₀s.symm⟩
   have hnN₁ : n ∈ N₁ := ⟨hc₀y, hnN⟩
   set m := (C₁.subgroupOf N₁).index with hmdef
   have hm3 : ¬ 3 ∣ m := by
@@ -430,7 +407,7 @@ theorem commute_of_mem_normalizer_zpowers
     have := Subgroup.pow_index_mem (C₁.subgroupOf N₁) (⟨n, hnN₁⟩ : N₁)
     rw [Subgroup.mem_subgroupOf] at this
     exact (by simpa using this : n ^ m ∈ C₁).1
-  have hnC : n ∈ Cw := mem_of_pow_mem_of_coprime hn3 hnm
+  have hnC : n ∈ Cw := mem_of_coprime_pow_pow hn3 hnm
     (Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hm3))
   have h1 := hact w₀ (Subgroup.mem_zpowers w₀)
   rw [Subgroup.mem_centralizer_singleton_iff.mp hnC, mul_inv_cancel_right] at h1

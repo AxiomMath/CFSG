@@ -40,7 +40,7 @@ theorem exists_phi {K Λ : Subgroup G} (hΛK : Λ ≤ K) (hΛY : Λ ≤ centrali
     rw [h1]
     exact OddKernel.odd_card_restriction_kernel (barMk ↥Y') odd_card_ker_barMk _
   have hker : ρ.ker ≤ ψ.ker :=
-    normal_odd_le_ker ψ hψs (pPrimeCore_quotient_eq_bot ↥K) ρ.ker hρo
+    normal_odd_le_ker ψ hψs (Uniqueness.pPrimeCore_quotient_pPrimeCore ↥K) ρ.ker hρo
   obtain ⟨φ, hφs, hφo, hφρ⟩ := exists_odd_quotient_of_ker_le ρ hρs ψ hψs hker hψo
   refine ⟨φ, hφs, hφo, fun a ha => ?_⟩
   exact hφρ ⟨⟨a, hΛY ha⟩, Subgroup.mem_subgroupOf.mpr ha⟩

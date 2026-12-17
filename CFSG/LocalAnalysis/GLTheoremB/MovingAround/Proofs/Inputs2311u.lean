@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311m
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -34,21 +35,9 @@ end Statements
 
 section Reduction
 
-theorem five_le_pow_inputs2311u {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hℓ3 : ℓ ≠ 3) (hf : 1 ≤ f) :
-    5 ≤ ℓ ^ f := by
-  have h4 : ℓ ≠ 4 := fun h => by
-    rw [h] at hℓ
-    norm_num at hℓ
-  have h5 : 5 ≤ ℓ := by
-    have := hℓ.two_le
-    omega
-  calc 5 ≤ ℓ := h5
-    _ = ℓ ^ 1 := (pow_one ℓ).symm
-    _ ≤ ℓ ^ f := Nat.pow_le_pow_right hℓ.pos hf
-
 theorem triOddA2Escape_of_fixPGL (h : TriOddA2FixPGL) : TriOddA2Escape := by
   intro ℓ f hℓ hℓ2 hℓ3 hf K _ _ hK σ hσ β hβ3 hβout hβG x hβx hx3
-  exact (Inputs2311m.exists_rGen_escape_of_isPGLPiThree (five_le_pow_inputs2311u hℓ hℓ2 hℓ3 hf)
+  exact (Inputs2311m.exists_rGen_escape_of_isPGLPiThree (five_le_pow hℓ hℓ2 hℓ3 hf)
     (h ℓ f hℓ hℓ2 hℓ3 hf K hK σ hσ β hβ3 hβout hβG) hℓ hℓ3
     (dvd_pow_self ℓ (by omega : f ≠ 0)) hβx hx3).1
 

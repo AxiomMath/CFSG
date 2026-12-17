@@ -45,7 +45,7 @@ theorem Zv_le_comm (hS : Sit H M S) (hneg : ¬ ClaimLP H M) {β α' m γ' m' γ'
     rw [this]
     exact mul_mem hv (Ch.conj_mem_Vn hus (inv_mem hv))
   have hVstab : ∀ y ∈ Vn β, y ∈ stab β := fun y hy =>
-    Ch.Qv_le_stab' β (Std.Vn_le_Qv_self hS β hy)
+    S29.S29Step5.Qv_le_stab_self β (Std.Vn_le_Qv_self hS β hy)
   set K2 : Subgroup G := Subgroup.zpowers (v * u * v⁻¹ * u⁻¹) ⊔ Cb β with hK2
   have hvx : ∀ x ∈ Vn α', v * x * v⁻¹ * x⁻¹ ∈ K2 := by
     intro x hx
@@ -64,7 +64,7 @@ theorem Zv_le_comm (hS : Sit H M S) (hneg : ¬ ClaimLP H M) {β α' m γ' m' γ'
       subst hxe
       have hz0 := hZc x0 hxQ v hv
       have e : u * (v * x0 * v⁻¹ * x0⁻¹) * u⁻¹ = v * x0 * v⁻¹ * x0⁻¹ := by
-        rw [central_comm hS hp.vδ hz0 hus]
+        rw [Lp.central_comm hS hp.vδ hz0 hus]
         group
       have e2 : v * (u * x0) * v⁻¹ * (u * x0)⁻¹ =
           (v * u * v⁻¹ * u⁻¹) * (u * (v * x0 * v⁻¹ * x0⁻¹) * u⁻¹) := by group
@@ -95,8 +95,8 @@ theorem Zv_le_comm (hS : Sit H M S) (hneg : ¬ ClaimLP H M) {β α' m γ' m' γ'
     exact hkey y ((Subgroup.zpowers_le.mpr hu) hy) w hw
   have h3 := Subgroup.card_le_of_le hKK2
   have hC : ∀ z ∈ Cb β, ∀ y ∈ Subgroup.zpowers (v * u * v⁻¹ * u⁻¹), y * z = z * y :=
-    fun z hz y hy => Vn_comm hS β ((Subgroup.zpowers_le.mpr hc0V) hy) (c'.le hz)
-  have h4 := card_sup_le_of_comm hC
+    fun z hz y hy => C56.Vn_comm hS β ((Subgroup.zpowers_le.mpr hc0V) hy) (c'.le hz)
+  have h4 := Lp.card_sup_le_of_comm hC
   have h5 : Nat.card (Subgroup.zpowers (v * u * v⁻¹ * u⁻¹)) ≤ 2 := by
     rw [Nat.card_zpowers]
     exact Nat.le_of_dvd two_pos

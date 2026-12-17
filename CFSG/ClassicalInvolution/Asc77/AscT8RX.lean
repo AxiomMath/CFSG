@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8RSyl
 public import CFSG.ClassicalInvolution.Asc77.AscT8Min
 public import CFSG.ClassicalInvolution.Asc77.AscT8S26ULift
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -182,7 +184,7 @@ theorem mul_inv_mem_oddCoreOf_of_mem_omegaNbr (hs : Std8 p f Ω K J S R T W z t)
   have hxX' : x ∈ oddCoreOf (omegaNbrGen Ω K) ⊔ J := by
     rw [sup_comm, ← hX]
     exact hxX
-  obtain ⟨o, ho, j, hj, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hN hxX'
+  obtain ⟨o, ho, j, hj, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hN hxX'
   have hjt : j * t * j⁻¹ = t := hs.ht.conj_eq (conjSub_eq_self_of_mem hj)
   have htn := hN hs.ht.mem
   have h1 : t * o⁻¹ * t⁻¹ ∈ oddCoreOf (omegaNbrGen Ω K) :=
@@ -267,7 +269,7 @@ theorem eq_sup_oddCoreOf_swap (hs : Std8 p f Ω K J S R T W z t)
   have hJ' : omegaNbrGen Ω J = conjSub m J ⊔ oddCoreOf (omegaNbrGen Ω J) := by
     rw [hXJ, oddCoreOf_conjSub_eq]
     conv_lhs => rw [hX]
-    exact conjSub_sup m _ _
+    exact AschTight.Sec7.conjSub_sup_eq m _ _
   have hmJ : conjSub m J ∈ omegaNbr Ω J := hm ▸ omegaNbr_conj hΩ.conjInvariant hs.hJ m
   have hKJ : K ∈ omegaNbr Ω J := T3.omegaNbr_symm (l6_2 p f) hp hq hΩ hK hs.hJ.1 hs.hJ
   obtain ⟨x, hxX, hxK⟩ := exists_conj_of_le_of_eq_sup_oddCoreOf hp hΩ
@@ -282,7 +284,7 @@ theorem eq_sup_oddCoreOf_swap (hs : Std8 p f Ω K J S R T W z t)
     mem_normalizer_iff_conjSub_eq.mp hxO
   calc omegaNbrGen Ω J = conjSub x (omegaNbrGen Ω J) := h1.symm
     _ = conjSub x (conjSub m J ⊔ oddCoreOf (omegaNbrGen Ω J)) := by rw [← hJ']
-    _ = K ⊔ oddCoreOf (omegaNbrGen Ω J) := by rw [conjSub_sup, h2, hxK]
+    _ = K ⊔ oddCoreOf (omegaNbrGen Ω J) := by rw [AschTight.Sec7.conjSub_sup_eq, h2, hxK]
 
 end Cert
 

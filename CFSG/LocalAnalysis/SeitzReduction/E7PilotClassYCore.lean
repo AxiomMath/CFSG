@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassYCoreChecks
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7CentLevel
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassYBruhat
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Cfg
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -646,11 +648,6 @@ theorem yActN_on_yPerp (n : yN) {w : Fin 10 → ZMod 2} (hw : yB w yY = 0) :
     yActN n w = w ∨ yActN n w = w + yY :=
   (yPerp_subset_yT w hw).2 n
 
-theorem yAdd_self_zmod2 (a : ZMod 2) : a + a = 0 := by
-  rw [← two_smul (ZMod 2) a]
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  rw [h2, zero_smul]
-
 theorem yQ_add_yY {w : Fin 10 → ZMod 2} (hw : yB w yY = 0) :
     yQ (w + yY) = yQ w + 1 := by
   rw [yQ_add, yQ_yY, ← yB_eq_polarFun w yY, hw, add_zero]
@@ -679,18 +676,18 @@ theorem yActN_eq_id_or_tau (n : yN) :
         = yB (yActN n v0) (yPerpBasis k) + yB v0 (yPerpBasis k) := yB_add_left _ _ _
       _ = yB (yActN n v0) (yActN n (yPerpBasis k)) + yB v0 (yPerpBasis k) := by rw [hw]
       _ = yB v0 (yPerpBasis k) + yB v0 (yPerpBasis k) := by rw [yActN_yB]
-      _ = 0 := yAdd_self_zmod2 _
+      _ = 0 := two_add_self _
   have hv0u : yActN n v0 = v0 + u := yEq_of_add_eq rfl
   have hdecomp : ∀ v : Fin 10 → ZMod 2,
       v = (v + (yB v yY) • v0) + (yB v yY) • v0 := by
     intro v
-    rw [add_assoc, ← add_smul, yAdd_self_zmod2, zero_smul, add_zero]
+    rw [add_assoc, ← add_smul, two_add_self, zero_smul, add_zero]
   have hwc : ∀ v : Fin 10 → ZMod 2, yB (v + (yB v yY) • v0) yY = 0 := by
     intro v
     rw [yB_add_left, yB_smul_left, hv0]
     have hc : (yB v yY) • (1 : ZMod 2) = yB v yY := by simp
     rw [hc]
-    exact yAdd_self_zmod2 _
+    exact two_add_self _
   rcases hu with hu0 | huy
   · left
     intro v
@@ -702,7 +699,7 @@ theorem yActN_eq_id_or_tau (n : yN) :
     conv_lhs => rw [hdecomp v]
     rw [map_add, hfix _ (hwc v), map_smul, hv0u, huy, smul_add]
     have ha : (yB v yY) • v0 + (yB v yY) • v0 = 0 := by
-      rw [← add_smul, yAdd_self_zmod2, zero_smul]
+      rw [← add_smul, two_add_self, zero_smul]
     calc (v + (yB v yY) • v0) + ((yB v yY) • v0 + (yB v yY) • yY)
         = v + (((yB v yY) • v0 + (yB v yY) • v0) + (yB v yY) • yY) := by abel
       _ = v + (yB v yY) • yY := by rw [ha, zero_add]

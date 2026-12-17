@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Bruhat
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.SylowCenters
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public noncomputable section
 
@@ -169,12 +171,12 @@ theorem u_conj_x₃_eq_x₄ (a : d.Γ) : d.u * d.x₃ a * d.u⁻¹ = d.x₄ a :=
   rw [d.u_inv, d.u_x₃]
 
 theorem u_conj_x₄_eq_x₃ (a : d.Γ) : d.u * d.x₄ a * d.u⁻¹ = d.x₃ a := by
-  rw [← d.u_conj_x₃_eq_x₄ a, conj_conj_of_mul_self d.u_mul_self]
+  rw [← d.u_conj_x₃_eq_x₄ a, conj_conj_of_sq d.u_mul_self]
 
 theorem w₀_conj_x₁ (a : d.Γ) : d.w₀ * d.x₁ a * d.w₀ = d.u * d.x₁ a * d.u := by
   have h := congrArg (fun g => g * d.x₁ a * g⁻¹) d.w₀_eq
   rw [d.w₀_inv] at h
-  rw [h, conj_mul_conj, conj_mul_conj, conj_mul_conj, conj_mul_conj, conj_mul_conj,
+  rw [h, conj_frob_eq, conj_frob_eq, conj_frob_eq, conj_frob_eq, conj_frob_eq,
     d.v_conj_x₁, d.u_conj_x₃_eq_x₄, d.v_conj_x₄, d.u_conj_x₄_eq_x₃, d.v_conj_x₃, d.u_inv]
 
 theorem w₀_conj_x₂ (a : d.Γ₀) : d.w₀ * d.x₂ a * d.w₀ = d.v * d.x₂ a * d.v := by
@@ -182,7 +184,7 @@ theorem w₀_conj_x₂ (a : d.Γ₀) : d.w₀ * d.x₂ a * d.w₀ = d.v * d.x₂
     rw [d.w₀_eq, d.uvuvuv_eq]
   have h := congrArg (fun g => g * d.x₂ a * g⁻¹) e
   rw [d.w₀_inv] at h
-  rw [h, conj_mul_conj, conj_mul_conj, conj_mul_conj, conj_mul_conj, conj_mul_conj,
+  rw [h, conj_frob_eq, conj_frob_eq, conj_frob_eq, conj_frob_eq, conj_frob_eq,
     d.u_conj_x₂, d.v_conj_x₅, d.u_conj_x₆, d.v_conj_x₆, d.u_conj_x₅, d.v_inv]
 
 theorem boxProd_subset_S (P : Fin 6 → Bool) : d.boxProd P ⊆ d.S := by

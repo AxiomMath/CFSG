@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S46Base
 public import CFSG.Quasithin.MS93.S4ABasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -124,10 +125,10 @@ theorem le_normalizer_of_normalizer_qv {β : Vtx (puAmalgam h.le)}
     exact hKT
   have hK₀n : stab (puAmalgam h.le) (baseB _) ≤
       Subgroup.normalizer (K₀ : Set (puAmalgam h.le).Universal) := by
-    rw [hK, stab_smul, normalizer_map_conj, map_conj_le_map_conj_iff] at hKn
+    rw [hK, PU.stab_smul, burnsideJ4NP_normalizer_map_conj, map_conj_le_map_conj_iff] at hKn
     exact hKn
   have hbase := le_normalizer_of_normalizer_qv_baseB h.le hK₀T hK₀n
-  rw [hK, qv_smul, normalizer_map_conj, normalizer_map_conj]
+  rw [hK, qv_smul, burnsideJ4NP_normalizer_map_conj, burnsideJ4NP_normalizer_map_conj]
   exact Subgroup.map_mono hbase
 
 theorem normalizer_qv_le_normalizer_vv {β : Vtx (puAmalgam h.le)}
@@ -145,7 +146,7 @@ theorem vv_smul_eq_of_mem_normalizer {β : Vtx (puAmalgam h.le)}
     (hn : n ∈ Subgroup.normalizer (Qv (puAmalgam h.le) β : Set (puAmalgam h.le).Universal)) :
     Vv (puAmalgam h.le) (n • β) = Vv (puAmalgam h.le) β := by
   rw [show Vv (puAmalgam h.le) (n • β) = Vi _ (n • β) 2 from rfl, vi_smul]
-  exact map_conj_eq_of_mem_normalizer (normalizer_qv_le_normalizer_vv h hβ hn)
+  exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (normalizer_qv_le_normalizer_vv h hβ hn)
 
 end General
 

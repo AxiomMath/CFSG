@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7ND
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46NMat
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46NQ1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_d_normalizer (H : Hyp S R) {S₁ : Subgroup X}
   have hQP : Q₁ ≤ P := inf_le_right
   have hQ'P : Q' ≤ P := by
     rintro _ ⟨q, hq, rfl⟩
-    exact conj_mem_oddTwoCoreIn' hd₀.1 (hQP hq)
+    exact Sec7.conj_mem_oddTwoCoreIn hd₀.1 (hQP hq)
   have hfac := I.card_oddTwoCoreIn H
   have hQ'card : Nat.card Q' = 128 := by
     rw [hQ', card_map_of_injective (MulAut.conj d₀).injective, hQcard]
@@ -54,7 +55,7 @@ theorem exists_d_normalizer (H : Hyp S R) {S₁ : Subgroup X}
     (by rw [hQ'card, hfac]; rfl) (by rw [hQcard, hfac]; rfl)
   obtain ⟨q, hq, hqh⟩ := hreal h hhP
   refine ⟨q⁻¹ * h * d₀, hd₀M.central_mul hqh, ?_⟩
-  · refine mem_normalizer_of_conj_mem fun p hp => ?_
+  · refine mem_normalizer_of_forall fun p hp => ?_
     have h1 : h * (d₀ * p * d₀⁻¹) * h⁻¹ ∈ Q₁ := by
       rw [← hh]
       exact ⟨_, ⟨p, hp, rfl⟩, rfl⟩
@@ -91,12 +92,12 @@ theorem exists_d₁₁ (H : Hyp S R) {S₁ : Subgroup X} (hTS : R ≤ S₁)
   have huS : I.ui ∈ S₁ := hTS (H.le I.ui_mem_TE)
   have huQ : I.ui ∈
       normalizer ((S₁ ⊓ A7Base.oddTwoCoreIn (normalizer (I.E : Set X)) : Subgroup X) : Set X) := by
-    refine mem_normalizer_of_conj_mem fun q hq => mem_inf.mpr ⟨?_, ?_⟩
+    refine mem_normalizer_of_forall fun q hq => mem_inf.mpr ⟨?_, ?_⟩
     · exact mul_mem (mul_mem huS (mem_inf.mp hq).1) (inv_mem huS)
-    · exact conj_mem_oddTwoCoreIn' (hS₁N huS) (mem_inf.mp hq).2
+    · exact Sec7.conj_mem_oddTwoCoreIn (hS₁N huS) (mem_inf.mp hq).2
   obtain ⟨d₂, hd₂⟩ : ∃ d₂, d₂ = d₀ * I.ui * d₀⁻¹ * I.ui⁻¹ := ⟨_, rfl⟩
   have hd₂M : I.Mat d₂ ddCols := by
-    have := ((hd₀.mul huM).mul (hd₀.inv dCols_ddCols)).mul (huM.inv xCols_xCols)
+    have := ((hd₀.mul huM).mul (hd₀.inv dCols_ddCols)).mul (huM.inv xCols_sq)
     rwa [show comp (comp (comp dCols xCols) ddCols) xCols = ddCols from funext d₂_cols,
       ← hd₂] at this
   have hd₂inv : I.ui * d₂ * I.ui⁻¹ = d₂⁻¹ := by

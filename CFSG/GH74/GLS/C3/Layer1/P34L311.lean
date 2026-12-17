@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,7 +53,7 @@ theorem lemma310 (c : Cfg34 X T P Q x z f h) (hAlp : AlperinStep) (hOdd : OddMov
   by_contra hno
   push Not at hno
   apply hmH
-  exact mem_normalizer_of_conj_le hno
+  exact uc611_fus_mem_normalizer_of_conj_le hno
 
 theorem lemma311 (c : Cfg34 X T P Q x z f h) (h310 : Lemma310 T P) : Lemma311 T P z := by
   intro u huT hucP hu2 hext
@@ -87,7 +90,7 @@ theorem lemma311 (c : Cfg34 X T P Q x z f h) (h310 : Lemma310 T P) : Lemma311 T 
     le_top c.T_pgroup (by rw [Subgroup.relIndex_top_right]; exact c.T_index)
   have hPy : ∀ a ∈ P, y⁻¹ * a * y ∈ T := fun a ha => hy a (hUS (hPU ha))
   have hPy' : ∀ a ∈ P, y⁻¹ * a * y ∈ P := h310 y hPy
-  have hynorm : y ∈ normalizer (P : Set X) := mem_normalizer_of_conj_le hPy'
+  have hynorm : y ∈ normalizer (P : Set X) := uc611_fus_mem_normalizer_of_conj_le hPy'
   have hPS : ∀ s ∈ S, ∀ a ∈ P, s * a * s⁻¹ ∈ P := by
     intro s hs a ha
     have htT : y⁻¹ * s * y ∈ T := hy s hs
@@ -129,7 +132,7 @@ theorem lemma312 (c : Cfg34 X T P Q x z f h) (h35 : Lemma35 T P Q f) (h38 : Lemm
   obtain ⟨g, hfR, hCT, hext⟩ := h35
   have hPgT : ∀ a ∈ P, g⁻¹ * a * g ∈ T := fun a ha => hCT a (c.P_le ha) (c.f_cent a ha).symm
   have hPgP : ∀ a ∈ P, g⁻¹ * a * g ∈ P := h310 g hPgT
-  have hgN : g ∈ normalizer (P : Set X) := mem_normalizer_of_conj_le hPgP
+  have hgN : g ∈ normalizer (P : Set X) := uc611_fus_mem_normalizer_of_conj_le hPgP
   have hzg : g⁻¹ * z * g = z := h38 g hPgT
   have hf₁C : ∀ a ∈ P, (g⁻¹ * f * g) * a = a * (g⁻¹ * f * g) := by
     intro a ha

@@ -52,8 +52,8 @@ private theorem exists_merge_elem {G : Type*} [Group G] {D E : Subgroup G} (hD :
     (hE : E.index = 3) (hDE : D ≠ E) {d : G} (hd : d ∈ D ↔ d ∈ E) :
     ∃ t : G, t ∉ D ∧ t ∉ E ∧ d ∈ D ⊓ E ⊔ Subgroup.zpowers t := by
   by_cases hdD : d ∈ D
-  · obtain ⟨a, haD, haE⟩ := IsConcreteLE.not_le_iff_exists.1 (not_le_of_index_three hE hD hDE.symm)
-    obtain ⟨b, hbE, hbD⟩ := IsConcreteLE.not_le_iff_exists.1 (not_le_of_index_three hD hE hDE)
+  · obtain ⟨a, haD, haE⟩ := not_le_iff_exists_mem_notMem.1 (not_le_of_index_three hE hD hDE.symm)
+    obtain ⟨b, hbE, hbD⟩ := not_le_iff_exists_mem_notMem.1 (not_le_of_index_three hD hE hDE)
     refine ⟨a * b, fun h => hbD ?_, fun h => haE ?_,
       Subgroup.mem_sup_left ⟨hdD, hd.1 hdD⟩⟩
     · simpa using D.mul_mem (D.inv_mem haD) h

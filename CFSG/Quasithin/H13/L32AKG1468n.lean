@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AKG1468m
 public import CFSG.Quasithin.H13.L32AKG1468k
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -185,7 +186,7 @@ theorem false_of_alt_eight {V : Subgroup G} (hR : R ≤ Subgroup.normalizer (I :
     intro w hw
     have h1 : ((w : ↥B) : G) ∈ pCoreOf 2 I :=
       (SBc17.map_eq_one_iff_mem_pCoreOf hker (Subgroup.inclusion hBI w)).mp hw
-    have h2 : ((w : ↥B) : G) ∈ pCoreOf 2 B := inf_pCoreOf_le hBI ⟨w.2, h1⟩
+    have h2 : ((w : ↥B) : G) ∈ pCoreOf 2 B := C24Pf.inf_pCoreOf_le hBI ⟨w.2, h1⟩
     show e (QuotientGroup.mk w) = 1
     rw [(He16.mk_eq_one_iff_mem_pCoreOf' w).mpr h2, map_one]
   have hφ2 : ∀ w : ↥B, φ w = 1 → ∃ k : ℕ, ((αB w : alternatingGroup (Fin 8)) :

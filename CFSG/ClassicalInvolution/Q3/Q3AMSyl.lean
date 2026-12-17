@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64P
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -57,14 +59,14 @@ theorem exists_conj_commutes_of_commutator_mem {A B N : Subgroup G} (hA : IsPGro
   set S : Set (Subgroup G) := {B' | ∃ n ∈ N, B' = conjSub n B} with hS
   have hSsyl : ∀ B' ∈ S, IsSylow2In B' T := by
     rintro _ ⟨n, hn, rfl⟩
-    have := isSylow2In_conjSub hBT n
+    have := IsSylow2In.conj hBT n
     rwa [conjSub_eq_self_of_mem (hNT hn)] at this
   have hAS : ∀ a ∈ A, ∀ B' ∈ S, conjSub a B' ∈ S := by
     intro a ha B' hB'
-    have h1 := isSylow2In_conjSub (hSsyl B' hB') a
+    have h1 := IsSylow2In.conj (hSsyl B' hB') a
     rw [hconjT a ha] at h1
-    obtain ⟨x, hx, hxB⟩ := exists_conjSub_eq_of_isSylow2In hBT h1
-    obtain ⟨n', hn', b0, hb0, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hBN hx
+    obtain ⟨x, hx, hxB⟩ := Thompson.exists_conj_of_isSylow2In hBT h1
+    obtain ⟨n', hn', b0, hb0, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hBN hx
     refine ⟨n', hn', ?_⟩
     rw [← hxB, conjSub_mul, conjSub_eq_self_of_mem hb0]
   let _ : MulAction N (Subgroup G) :=

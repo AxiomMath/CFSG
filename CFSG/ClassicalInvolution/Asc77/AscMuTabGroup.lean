@@ -4,6 +4,10 @@ public import Mathlib.GroupTheory.SpecificGroups.KleinFour
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -14,22 +18,6 @@ namespace MuTab
 section Generated
 
 variable {Q : Type*} [Group Q]
-
-theorem eq_one_or_eq_of_mem_closure_single {d : Q} (h2 : d * d = 1) {x : Q}
-    (hx : x ∈ Subgroup.closure ({d} : Set Q)) : x = 1 ∨ x = d := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact Or.inr (Set.mem_singleton_iff.mp hx)
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with hx | hx <;> rcases hy with hy | hy
-    · exact Or.inl (by rw [hx, hy, one_mul])
-    · exact Or.inr (by rw [hx, hy, one_mul])
-    · exact Or.inr (by rw [hx, hy, mul_one])
-    · exact Or.inl (by rw [hx, hy, h2])
-  | inv x _ hx =>
-    rcases hx with hx | hx
-    · exact Or.inl (by rw [hx, inv_one])
-    · exact Or.inr (by rw [hx, inv_eq_of_mul_eq_one_right h2])
 
 theorem nonempty_mulEquiv_z2 {d : Q} (h2 : d * d = 1) (h1 : d ≠ 1)
     (hcl : Subgroup.closure ({d} : Set Q) = ⊤) : Nonempty (Q ≃* Multiplicative (ZMod 2)) := by
@@ -54,43 +42,11 @@ theorem nonempty_mulEquiv_z2 {d : Q} (h2 : d * d = 1) (h1 : d ≠ 1)
   exact ⟨mulEquivOfCyclicCardEq
     (by rw [hcard, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod])⟩
 
-theorem mul_mul_self_of_commute {a b : Q} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : (a * b) * (a * b) = 1 := by
-  calc (a * b) * (a * b) = a * (b * a) * b := by simp only [mul_assoc]
-    _ = a * (a * b) * b := by rw [hab]
-    _ = (a * a) * (b * b) := by simp only [mul_assoc]
-    _ = 1 := by rw [ha, hb, one_mul]
-
-theorem mem_closure_pair_commuting {a b : Q} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {x : Q} (hx : x ∈ Subgroup.closure ({a, b} : Set Q)) :
-    x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have e1 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have e2 : b * (a * b) = a := by rw [hab, ← mul_assoc, hb, one_mul]
-  have e3 : (a * b) * a = b := by rw [hab, mul_assoc, ha, mul_one]
-  have e4 : (a * b) * b = a := by rw [mul_assoc, hb, mul_one]
-  have e5 := mul_mul_self_of_commute ha hb hab
-  have hba : b * a = a * b := hab.symm
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact Or.inr (Or.inl hx)
-    · exact Or.inr (Or.inr (Or.inl (Set.mem_singleton_iff.mp hx)))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> rw [hx, hy] <;>
-      simp [ha, hb, hba, e1, e2, e3, e4, e5]
-  | inv x _ hx =>
-    rcases hx with hx | hx | hx | hx <;> rw [hx]
-    · exact Or.inl inv_one
-    · exact Or.inr (Or.inl (inv_eq_of_mul_eq_one_right ha))
-    · exact Or.inr (Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hb)))
-    · exact Or.inr (Or.inr (Or.inr (inv_eq_of_mul_eq_one_right e5)))
-
 theorem nonempty_mulEquiv_klein {a b : Q} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
     (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) (hcl : Subgroup.closure ({a, b} : Set Q) = ⊤) :
     Nonempty (Q ≃* Multiplicative (ZMod 2 × ZMod 2)) := by
   have hall : ∀ x : Q, x = 1 ∨ x = a ∨ x = b ∨ x = a * b := fun x =>
-    mem_closure_pair_commuting ha hb hab (hcl ▸ Subgroup.mem_top x)
+    CFSG.closure_pair_subset ha hb hab (hcl ▸ Subgroup.mem_top x)
   have hab1 : a * b ≠ 1 := fun h => hne (by
     have := eq_inv_of_mul_eq_one_left h
     rw [inv_eq_of_mul_eq_one_right hb] at this
@@ -114,7 +70,7 @@ theorem nonempty_mulEquiv_klein {a b : Q} (ha : a * a = 1) (hb : b * b = 1) (hab
     · exact absurd hg' hg
     · exact ha
     · exact hb
-    · exact mul_mul_self_of_commute ha hb hab
+    · exact mul_mul_self_eq_one ha hb hab
   have : IsKleinFour Q := ⟨hcard, hexp⟩
   exact IsKleinFour.nonempty_mulEquiv
 
@@ -252,20 +208,6 @@ theorem not_ten_involutions {Q X : Type*} [Group Q] [Group X] [Finite X] (φ : Q
   have h10 := Nat.card_le_card_of_injective g hinj
   rw [Nat.card_eq_fintype_card (α := Fin 10), Fintype.card_fin] at h10
   omega
-
-theorem card_z2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
-theorem card_perm3 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  decide
-
-theorem card_klein : Nat.card (Multiplicative (ZMod 2 × ZMod 2)) = 4 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_prod, Nat.card_zmod]
-
-theorem card_perm4 : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  decide
 
 end MuTab
 

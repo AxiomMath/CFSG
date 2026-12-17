@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36L4Twin
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSocle
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EType
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4ERowO
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -14,10 +19,6 @@ namespace CFSG.ComponentClassification.HarrisLit.N36
 open CFSG Subgroup Matrix CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open CFSG.ComponentClassification.OddSelector CFSG.ComponentClassification.HarrisLit.Hin
 open GrSLit.L34Facts
-
-theorem assembly_isSubnormal_iff {G : Type*} [Group G] {K H : Subgroup G} (hKH : K ≤ H) :
-    Assembly.IsSubnormal K H ↔ (K.subgroupOf H).IsSubnormal :=
-  Assembly.IsSubnormal.iff_subgroupOf hKH
 
 theorem isTwoComponentIn_of_isComponentOf {G : Type*} [Group G] [Finite G] {J A : Subgroup G}
     (hJ : Assembly.IsComponentOf J A) (h2 : Even (Nat.card J)) : IsTwoComponentIn J A := by
@@ -60,8 +61,8 @@ theorem isTwoComponentIn_map_conj_of_normal (hZ : center Y = ⊥) {τ : MulAut Y
       CA.mul_mem (CA.mul_mem hk hCA) (CA.inv_mem hk)⟩
   have hsn : Assembly.IsSubnormal L' CA :=
     .step (le_inf hL'W hL'CA) hn1 (.step inf_le_right hn2 (.refl CA))
-  exact ⟨hL'CA, (assembly_isSubnormal_iff hL'CA).mp hsn, isTwoQuasisimple_of_mulEquiv
-    (L.equivMapOfInjective _ (conj_injective_of_center hZ)) hL.2.2⟩
+  exact ⟨hL'CA, (Assembly.IsSubnormal.iff_subgroupOf hL'CA).mp hsn, isTwoQuasisimple_of_mulEquiv
+    (L.equivMapOfInjective _ (conj_inj_of_center_bot hZ)) hL.2.2⟩
 
 namespace Config
 
@@ -80,7 +81,7 @@ theorem false_of_twin (h : Config G p m τ K) {P : Type*} [Group P]
     (hne : J ≠ ((K.map (QuotientGroup.mk' (center G))).map
       (MulAut.conj : G ⧸ center G →* MulAut (G ⧸ center G))).map ρ) : False := by
   have := h.simple_bar
-  have hcj := conj_injective_of_center (CatLeaf.center_eq_bot_of_simple h.nonabelian_bar)
+  have hcj := conj_inj_of_center_bot (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian_bar)
   have hJr : OuterAutomorphisms.inner P ⊓ centralizer {ρ (quotAut τ)} ≤ ρ.range := by
     rw [← hCW]
     exact map_le_range _ _
@@ -101,10 +102,10 @@ theorem eq_of_psl4 (h : Config G p m τ K) {k : ℕ}
   classical
   have := h.simple_bar
   have hnab := h.nonabelian_bar
-  have := finite_mulAut (Y := G ⧸ center G)
+  have := ggIE_finite_mulAut (L := G ⧸ center G)
   obtain ⟨eW, hWn, -, -, hWC, -⟩ := autSocle hnab
   have := hWn
-  have hZ : center (G ⧸ center G) = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center (G ⧸ center G) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hF := CatLeaf.generalizedFitting_mulAut_eq_range hnab
   obtain ⟨⟨-, he, -⟩, F, _, _, hkF, ⟨φ₀⟩⟩ := statedClassicalModel_of_lieModel' (.inl rfl) hL
   let φ : ↥(generalizedFitting (MulAut (G ⧸ center G))) ≃* projectiveSL 4 F :=
@@ -116,7 +117,7 @@ theorem eq_of_psl4 (h : Config G p m τ K) {k : ℕ}
   set σ := quotAut τ with hσ
   set Kb := K.map (QuotientGroup.mk' (center G)) with hKb
   set X := Kb.map (MulAut.conj : G ⧸ center G →* MulAut (G ⧸ center G)) with hX
-  have hcj := conj_injective_of_center hZ
+  have hcj := conj_inj_of_center_bot hZ
   have hKc := h.isTwoComponentIn_bar
   have hconj : ∀ c ∈ fixedPoints σ, ∀ l ∈ Kb, c * l * c⁻¹ ∈ Kb := by
     intro c hc l hl
@@ -128,7 +129,7 @@ theorem eq_of_psl4 (h : Config G p m τ K) {k : ℕ}
   have hXp : IsPComponent 2 (X.subgroupOf (centralizer ({σ} : Set (MulAut (G ⧸ center G))))) :=
     (isTwoComponentIn_iff hXt.1).mp hXt
   have hXm : Blueprint.LieModel (↥X ⧸ pPrimeCore 2 ↥X) .PSL 2 p m :=
-    GSThmB.OddQuot.lieModel_of_equiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+    Blueprint.LieModel.of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (Kb.equivMapOfInjective _ hcj)) h.lieModel_bar
   have h5 : 5 ≤ p ^ m := by have := h.seven_le; omega
   obtain ⟨hcore, hcase⟩ := GSThmB.Catalog7L4M.psl4_component_type hWC h.prime h.ne_two he hkF
@@ -141,7 +142,7 @@ theorem eq_of_psl4 (h : Config G p m τ K) {k : ℕ}
   have hXC : Assembly.IsComponentOf X (centralizer ({σ} : Set (MulAut (G ⧸ center G)))) := by
     have hq : IsQuasisimple ↥X := LocalCores.isQuasisimple_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot) hXt.2.2.2
-    exact ⟨hXt.1, (assembly_isSubnormal_iff hXt.1).mpr hXt.2.1,
+    exact ⟨hXt.1, (Assembly.IsSubnormal.iff_subgroupOf hXt.1).mpr hXt.2.1,
       (AssemblyBPredicates.isQuasisimple_iff_native _).mpr hq⟩
   obtain ⟨-, -, hCW, hL₁⟩ := OddSelector.socle_images φ hinj hρW hXF hXC
   have hsplit : ∃ S : Submodule F (Fin 4 → F), Module.finrank F S = 2 ∧
@@ -154,7 +155,7 @@ theorem eq_of_psl4 (h : Config G p m τ K) {k : ℕ}
   have hFodd : Odd (Nat.card F) := by rw [hkF]; exact (h.prime.odd_of_ne_two h.ne_two).pow
   refine h.false_of_twin hinj hF hCW hJ ?_ hJne
   rw [Nat.card_congr eJ.toEquiv, GSThmB.Catalog7Std.card_psl2_of_odd hFodd rfl]
-  exact even_mul_sq_sub_div_two hFodd
+  exact even_mul_sq_sub_one_div_two hFodd
 
 end Config
 

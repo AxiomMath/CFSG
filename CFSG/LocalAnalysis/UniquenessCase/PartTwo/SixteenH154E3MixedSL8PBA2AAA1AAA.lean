@@ -121,7 +121,7 @@ theorem s16h_sl28_seven_kbar_pRank_two
       exact hy7
     refine CFSG.SectionRank.le_pRank (by norm_num : 1 < 7)
       (Subgroup.zpowers_le.mpr hyL) ?_ ?_
-    · exact CFSG.Open.isElemAbelian_zpowers (by rw [← hy7', pow_orderOf_eq_one])
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hy7', pow_orderOf_eq_one])
     · rw [Nat.card_zpowers, hy7', pow_one]
   have hLb_eq : CFSG.Open.pRank 7 Lb = 1 := le_antisymm hLb_le hLb_ge
   rw [hadd, hLb_eq] at hdeep

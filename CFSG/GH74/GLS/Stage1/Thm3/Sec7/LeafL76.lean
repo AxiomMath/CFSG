@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.LeafPure
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue77a
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +49,7 @@ theorem tt_conj (x : G) : t * (t * x * t⁻¹) * t⁻¹ = x := by
 
 theorem eps_cases {ε : G} (hε : ε ∈ zpowers z) : ε = 1 ∨ ε = z := by
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hε
-  exact B.zpow_of_sq_eq_one c.z_sq k
+  exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq c.z_sq k
 
 theorem eps_comm {ε : G} (hε : ε ∈ zpowers z) {s : G} (hs : s ∈ S) : s * ε = ε * s := by
   rcases c.eps_cases hε with rfl | rfl
@@ -66,7 +72,7 @@ theorem mem_zpowers_of_mul_conj {p : G} (hp : p ∈ P₁) (h : p * (t * p * t⁻
 
 theorem CPt_form {x : G} (hx : x ∈ P₁ ⊔ P₂) (hxt : t * x * t⁻¹ = x) :
     ∃ a ∈ P₁, ∃ ε ∈ zpowers z, x = a * (t * a * t⁻¹) * ε := by
-  obtain ⟨a, ha, b, hb, hab⟩ := A.mem_sup_of_commute c.comm hx
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm c.comm hx
   have ha' : t * a * t⁻¹ ∈ P₂ := c.tP₁ a ha
   have hb' : t * b * t⁻¹ ∈ P₁ := c.tP₂ b hb
   have h1 : (t * a * t⁻¹) * (t * b * t⁻¹) = a * b := by
@@ -192,7 +198,7 @@ theorem inv_of_conj {y a ε : G} (ha : a ∈ P₁) (hε : ε ∈ zpowers z) (hyS
 theorem no_invol_coset (hz1 : z ≠ 1) {x v : G} (hxS : x ∈ S) (hx2 : x * x = z)
     (hx₁ : ∀ p ∈ P₁, x * p * x⁻¹ ∈ P₂) (hx₂ : ∀ p ∈ P₂, x * p * x⁻¹ ∈ P₁)
     (hv : v * x⁻¹ ∈ P₁ ⊔ P₂) (hv2 : v * v = 1) : False := by
-  obtain ⟨p₁, hp₁, p₂, hp₂, hvp⟩ := A.mem_sup_of_commute c.comm hv
+  obtain ⟨p₁, hp₁, p₂, hp₂, hvp⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm c.comm hv
   have hp₁S : p₁ ∈ S := c.P₁S hp₁
   have hv' : v = p₁ * p₂ * x := by
     have : v = v * x⁻¹ * x := by group
@@ -352,7 +358,7 @@ theorem S1_invol_mem (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) {D 
     rcases hC.eps_cases hdz with h1 | h1
     · exact h1
     · exfalso
-      have hz : z ∈ zpowers z ⊔ zpowers t := mem_sup_left (mem_zpowers z)
+      have hz : z ∈ zpowers z ⊔ zpowers t := Subgroup.mem_sup_left (mem_zpowers z)
       have : z ∈ (zpowers z ⊔ zpowers t) ⊓ D := ⟨hz, h1 ▸ hd⟩
       rw [hD.prod.2.2] at this
       exact h.z_ne (Subgroup.mem_bot.1 this)
@@ -388,7 +394,7 @@ theorem S1_invol_mem (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) {D 
   rw [h5]
   refine (Pz S z).mul_mem hdP ?_
   rw [h.Pz_eq_sup hII]
-  exact mem_sup_left h4
+  exact Subgroup.mem_sup_left h4
 
 theorem invols_of_S (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q)
     (hidx : (Pz S z).relIndex (S1 S K₁) = 2) {D : Subgroup G} (hD : Data74 z S K₁ K₂ t D)
@@ -448,10 +454,10 @@ theorem invols_of_S (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q)
     have e : (t * y * u₁) * p * (t * y * u₁)⁻¹ = t * (y * (u₁ * p * u₁⁻¹) * y⁻¹) * t⁻¹ := by group
     rw [e, h1]; exact h3
   intro x hxS hx2o
-  have hx2 : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx2o
+  have hx2 : x * x = 1 := mul_self_of_orderOf_eq_two hx2o
   by_cases hxS₁ : x ∈ S1 S K₁
-  · exact mem_sup_left (S1_invol_mem hII h hD hDinv hxS₁ hx2)
-  · rcases A.relIndex_two_pigeon h.S1_relIndex hxS htS with h1 | h1 | h1
+  · exact Subgroup.mem_sup_left (S1_invol_mem hII h hD hDinv hxS₁ hx2)
+  · rcases relIndex_two_pigeon h.S1_relIndex hxS htS with h1 | h1 | h1
     · exact absurd h1 hxS₁
     · exact absurd h1 h.t_nS1
     ·
@@ -459,17 +465,17 @@ theorem invols_of_S (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q)
         have := (S1 S K₁).inv_mem h1
         simpa using this
       have hxe : x = t * (t⁻¹ * x) := by group
-      rcases A.relIndex_two_pigeon hidx hs' hyS1 with h2 | h2 | h2
+      rcases relIndex_two_pigeon hidx hs' hyS1 with h2 | h2 | h2
       ·
         have hx' : x = (t * (t⁻¹ * x) * t⁻¹) * t := by group
         rw [hx']
         exact (Pz S z ⊔ zpowers t).mul_mem
-          (mem_sup_left (h.normP hII t htS _ h2)) (mem_sup_right (mem_zpowers t))
+          (Subgroup.mem_sup_left (h.normP hII t htS _ h2)) (Subgroup.mem_sup_right (mem_zpowers t))
       · exact absurd h2 hyP
       · exfalso
         have hpP : (t⁻¹ * x)⁻¹ * y ∈ Pz S z := h2
         have hxp : x = t * y * ((t⁻¹ * x)⁻¹ * y)⁻¹ := by group
-        have hu₁P : u₁ ∈ Pz S z := by rw [hPeq]; exact mem_sup_left hu₁
+        have hu₁P : u₁ ∈ Pz S z := by rw [hPeq]; exact Subgroup.mem_sup_left hu₁
         have hcoset : x * (t * y * u₁)⁻¹ ∈ Pof S K₁ ⊔ Pof S K₂ := by
           rw [← hPeq]
           have e : x * (t * y * u₁)⁻¹ =

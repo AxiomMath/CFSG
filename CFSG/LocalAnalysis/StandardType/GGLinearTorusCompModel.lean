@@ -118,7 +118,7 @@ theorem lieModel_map_blockSpecialLinear [Finite F] {f : ℕ} (hF : Nat.card F = 
       simp only [Prod.mk.injEq] at h
       omega
   rw [hk]
-  exact Or.inl ⟨by decide, CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv θ
+  exact Or.inl ⟨by decide, Open.StatedAPI.statedClassicalModel_of_mulEquiv θ
     (CFSG.LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient k F hadm hF)⟩
 
 end LinTorus

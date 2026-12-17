@@ -23,10 +23,6 @@ theorem localMaxIdeal_mul_not_mem (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
   rw [map_mul] at hzero
   exact mul_ne_zero hleftResidue hrightResidue hzero
 
-theorem localRing_natCast (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) (number : ℕ) :
-    (number : ℂ) ∈ BlocksLocalRing m := by
-  simpa only [SubringClass.coe_natCast] using localRing_of_algInt m hm (number : BlocksAlgInt)
-
 theorem localMaxIdeal_natCast_of_dvd (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     (prime : ℕ) (hprimeMem : (prime : BlocksAlgInt) ∈ m) {number : ℕ}
     (hdivides : prime ∣ number) : (number : ℂ) ∈ BlocksLocalMaxIdeal m := by

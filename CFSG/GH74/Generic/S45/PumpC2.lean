@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.S45.PumpC1
 public import CFSG.GH74.Generic.S45.PumpB1
 public import CFSG.GH74.Generic.S45.PumpB2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +26,7 @@ theorem S45Conf.eq_of_proj_eq (h : S45Conf x K T) {v a b : G} (ha : a ∈ T) (hb
     have : (⟨a⁻¹ * b, hinv⟩ : ↥(centralizer ({v} : Set G))) = ⟨a, hav⟩⁻¹ * ⟨b, hbv⟩ := rfl
     rw [this, map_mul, map_inv, hab, inv_mul_cancel]
   have h2 : a⁻¹ * b = 1 :=
-    eq_one_of_proj_eq_one_of_sq hinv h1 (h.sq _ (mul_mem (inv_mem ha) hb))
+    BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hinv h1 (h.sq _ (mul_mem (inv_mem ha) hb))
   exact inv_mul_eq_one.1 h2
 
 theorem S45Conf.two_subgroup_elementary (h : S45Conf x K T) {v : G} (hvT : v ∈ T)
@@ -62,7 +65,7 @@ theorem S45Conf.two_subgroup_elementary (h : S45Conf x K T) {v : G} (hvT : v ∈
   obtain ⟨S₀⟩ : Nonempty (Sylow 2 ↥P) := inferInstance
   have hS₀ : (⊤ : Subgroup ↥P) = (S₀ : Subgroup ↥P) :=
     (S₀.maximal_isPGroup.eq_of_le (hP.to_subgroup ⊤) le_top).symm
-  obtain ⟨T₀, hT₀⟩ := exists_sylow_map_eq f' hf' S₀
+  obtain ⟨T₀, hT₀⟩ := QuasiDihedralFusion.exists_sylow_map_eq f' hf' S₀
   let Q : Subgroup G := ((T₀ : Subgroup ↥Pt).map Pt.subtype).map Y.subtype
   have hQ2 : IsPGroup 2 ↥Q := (T₀.isPGroup.map Pt.subtype).map Y.subtype
   have hQY : Q ≤ Y := by
@@ -111,30 +114,6 @@ theorem S45Conf.two_subgroup_elementary (h : S45Conf x K T) {v : G} (hvT : v ∈
     rw [← hqp, ← map_mul]
     have : (⟨q, hq⟩ * ⟨q, hq⟩ : ↥Y) = 1 := Subtype.ext (hQsq q hqQ)
     rw [this, map_one]
-
-omit [Finite G] in
-theorem card_centralizer_conj (x g : G) :
-    Nat.card ↥(centralizer ({g * x * g⁻¹} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
-  apply Nat.card_congr
-  refine ⟨fun a => ⟨g⁻¹ * (a : G) * g, ?_⟩, fun b => ⟨g * (b : G) * g⁻¹, ?_⟩, ?_, ?_⟩
-  · have ha := Subgroup.mem_centralizer_singleton_iff.1 a.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g⁻¹ * (a : G) * g * x = g⁻¹ * ((a : G) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (a : G)) * g := by rw [ha]
-      _ = x * (g⁻¹ * (a : G) * g) := by group
-  · have hb := Subgroup.mem_centralizer_singleton_iff.1 b.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g * (b : G) * g⁻¹ * (g * x * g⁻¹) = g * ((b : G) * x) * g⁻¹ := by group
-      _ = g * (x * (b : G)) * g⁻¹ := by rw [hb]
-      _ = (g * x * g⁻¹) * (g * (b : G) * g⁻¹) := by group
-  · intro a
-    apply Subtype.ext
-    show g * (g⁻¹ * (a : G) * g) * g⁻¹ = a
-    group
-  · intro b
-    apply Subtype.ext
-    show g⁻¹ * (g * (b : G) * g⁻¹) * g = b
-    group
 
 theorem S45Conf.exists_two_central (h : S45Conf x K T) {v : G} (hvT : v ∈ T) (hvK : v ∈ Pre x K)
     (hv1 : v ≠ 1) : ∃ S : Subgroup G, IsSylowOf 2 S ⊤ ∧ v ∈ S ∧ ∀ s ∈ S, s * v = v * s := by
@@ -201,7 +180,7 @@ theorem S45Conf.exists_two_central (h : S45Conf x K T) {v : G} (hvT : v ∈ T) (
     obtain ⟨g, hg⟩ := (h.fusion z hzT).2 hzn
     have hcard1 : Nat.card ↥(centralizer ({z} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
       rw [← hg]
-      exact card_centralizer_conj x g
+      exact card_centralizer_conj' x g
     have hQC : (Q : Subgroup G) ≤ centralizer ({z} : Set G) := by
       intro s hs
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -300,11 +279,11 @@ theorem not_isJ1OrRee_of_central (hK : B_S45_KFacts) (hs : IsSimpleGroup G)
     {J : Subgroup (CentralizerBar v)} (hJ : IsComponent J) (hj : IsJ1OrRee ↥J) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKB := hK ↥J hj
-  have hnab := exists_noncomm_of_isQuasisimple hJ.1
+  have hnab := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hJ.1
   have hnot : xbar v ∉ J := by
     intro hmem
     have : (⟨xbar v, hmem⟩ : ↥J) = 1 := by
-      apply eq_one_of_central_of_simple hKB.1 hnab
+      apply eq_one_of_central_simple hKB.1 hnab
       intro w
       exact Subtype.ext (xbar_comm v w)
     exact xbar_ne_one hv (congrArg Subtype.val this)
@@ -353,7 +332,7 @@ theorem S45Conf.not_barSub_le_centralizer (h : S45Conf x K T) {v : G} (hvT : v �
   have hπ : proj v u ∈ barSub v J := hu
   have hcomm : proj v u * proj v ⟨x, hxv⟩ = proj v ⟨x, hxv⟩ * proj v u :=
     Subgroup.mem_centralizer_singleton_iff.1 (hle hπ)
-  have hconjT : (u : G) * x * (u : G)⁻¹ ∈ T := conj_mem_T hnN h.x_mem
+  have hconjT : (u : G) * x * (u : G)⁻¹ ∈ T := conj_mem_of_mem_normalizer' hnN h.x_mem
   have hconjH : (u : G) * x * (u : G)⁻¹ ∈ H := mul_mem (mul_mem u.2 hxv) (inv_mem u.2)
   have himg : proj v ⟨(u : G) * x * (u : G)⁻¹, hconjH⟩ = proj v ⟨x, hxv⟩ := by
     have : (⟨(u : G) * x * (u : G)⁻¹, hconjH⟩ : ↥H) = u * ⟨x, hxv⟩ * u⁻¹ := rfl

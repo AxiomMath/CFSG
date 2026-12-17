@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Code.LatticeCount
 import CFSG.Fischer.NoF25.Octads
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,8 +15,6 @@ open scoped Finset
 theorem mem_octads {O : Finset (Fin 24)} :
     O ∈ octads ↔ ∃ x ∈ C, hammingNorm x = 8 ∧ suppFin x = O := by
   simp only [octads, Finset.mem_image, mem_octFin, and_assoc]
-
-private theorem zmod2_ne_zero_iff : ∀ a : ZMod 2, a ≠ 0 ↔ a = 1 := by decide
 
 theorem suppFin_injective : Function.Injective suppFin := by
   intro x y h

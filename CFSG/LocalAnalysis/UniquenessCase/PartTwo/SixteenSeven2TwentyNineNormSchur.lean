@@ -10,38 +10,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-theorem s16c167_norm_irr_nontrivial {L : Subgroup (MulAut W)} {V : Subgroup W}
-    (hV : XMod.IsIrr ↥L V) (hc : Nat.card ↥V = 8) : ∃ x ∈ L, ∃ v ∈ V, x v ≠ v := by
-  by_contra hcon
-  have htriv : ∀ x ∈ L, ∀ v ∈ V, x v = v := by
-    intro x hx v hv
-    by_contra hne
-    exact hcon ⟨x, hx, v, hv, hne⟩
-  obtain ⟨x₀, hx₀⟩ := exists_prime_orderOf_dvd_card' (G := ↥V) 2 (by rw [hc]; norm_num)
-  let J : Subgroup W := Subgroup.zpowers (x₀ : W)
-  have hxV : (x₀ : W) ∈ V := x₀.2
-  have hJV : J ≤ V := Subgroup.zpowers_le.mpr hxV
-  have hJcard : Nat.card J = 2 := by
-    change Nat.card (Subgroup.zpowers (x₀ : W)) = 2
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx₀]
-  have hJinv : XMod.IsInv ↥L J := by
-    intro a l hl
-    have hlV : l ∈ V := hJV hl
-    have hfix : (a : MulAut W) l = l := htriv a a.2 l hlV
-    show (a : MulAut W) l ∈ J
-    rw [hfix]; exact hl
-  have hJbot : J ≠ ⊥ := by
-    intro h
-    rw [h, Subgroup.card_bot] at hJcard
-    omega
-  have hJtop : J ≠ V := by
-    intro h
-    rw [h, hc] at hJcard
-    omega
-  rcases hV.2.2 J hJinv bot_le hJV with h | h
-  · exact hJbot h
-  · exact hJtop h
-
 omit [Finite W] in
 theorem s16c167_norm_eq_one_of_commute {L : Subgroup (MulAut W)} (hL : IsPSL 3 2 1 ↥L)
     {g : MulAut W} (hg : g ∈ L) (hgc : ∀ y ∈ L, g * y = y * g) : g = 1 := by

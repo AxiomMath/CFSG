@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.SeitzGeneration.Inner
 public import CFSG.RankThree.PartOne.CTP.SeitzLinear
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonTriLHolds
 import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTrialityOrient
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcomp
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -115,7 +117,7 @@ theorem notG2_tauDatum :
   have h4S : (4 : Fin Tag.E6.rank) ∈ d4Support := by
     change (4 : Fin Tag.E6.rank) ≠ 0 ∧ (4 : Fin Tag.E6.rank) ≠ 5
     decide
-  refine ⟨.POmegaMinus, 4, _, by decide, lieModel_orbitGroup_of_datum_four (τ := Tag.E6)
+  refine ⟨.POmegaMinus, 4, _, by decide, ExcUntw.lieModel_orbitGroup_of_datum_four_of_root_data (τ := Tag.E6)
     (Or.inr (Or.inl rfl)) (tauDatum L ℓ f hf) (m := 4) le_rfl
     (CompsPTwoDChainO.twoDChainRecog_all hf le_rfl) bTau bTau_root bTau_injective iform_bTau
     ?_ ?_ ?_ ?_ ?_⟩
@@ -557,7 +559,7 @@ theorem notG2_rationalComponent_of_d4_outer [E6Sub τ] (hsearch : D4BaseSearch �
     · exact ⟨(rootSpan_inf_model_quasisimple_d4 hL3 S hFr hΦ hn v hu h14 h24.symm h12 hv1 hv4 hv2
         hact).2, rootSpan_inf_model_notG2_d4 hR3 S hFr hΦ hn v hu h14
           h24.symm h12 hv1 hv4 hv2 hact⟩
-  rw [rationalComponent_eq_of_layer S i hρ hlayer.1]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1]
   exact hlayer.2
 
 end D4Component
@@ -900,7 +902,7 @@ theorem notG2_rationalComponent_of_d4_twE6_of_layer {L : Type} [Field L] [IsAlgC
       Q.equivMapOfInjective _ (MulAut.conj nv).injective
     exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hlayer.1,
       NotG2LieType.map_conj (MulAut.conj nv) hlayer.2⟩
-  rw [rationalComponent_eq_of_layer S i hρ hqs.1, ringChar.eq L ℓ]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqs.1, ringChar.eq L ℓ]
   exact hqs.2
 
 end D4TwComponent
@@ -1054,8 +1056,8 @@ theorem notG2_rationalComponent_outerD {τ : Tag} {L : Type} [Field L] [IsAlgClo
     have hc : (componentRoots (rootCharHom a) i).ncard = 24 := by
       rw [hshape.2, hr4]
     have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
     exact notG2_of_rank_four S hp hpL hT hTp h1 i hr4 hc hout
 
 theorem notG2_rationalComponent_E6 {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
@@ -1066,8 +1068,8 @@ theorem notG2_rationalComponent_E6 {L : Type} [Field L] [IsAlgClosed L] {p₀ : 
     NotG2LieType (ringChar L) ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -1093,8 +1095,8 @@ theorem notG2_rationalComponent_E7 {L : Type} [Field L] [IsAlgClosed L] {p₀ : 
     NotG2LieType (ringChar L) ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -1122,8 +1124,8 @@ theorem notG2_rationalComponent_E8 {L : Type} [Field L] [IsAlgClosed L] {p₀ : 
     NotG2LieType (ringChar L) ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -1198,10 +1200,10 @@ theorem false_of_G2_adjointE {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E
       hmon hperf β h (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
   have hℓL : ringChar (AlgebraicClosure K) = ringChar K := ringChar_algebraicClosure K
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
   have hsmall : τ = .G2 → 5 ≤ p ∨ 4 ≤ S.D.q := fun h' =>
     absurd h' (by rcases hτ with rfl | rfl | rfl <;> decide)
-  have hTame := langSetup_hTame_of_prime S hp hpL hsmall hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL hsmall hT hap h1
   obtain ⟨i, hqs, hJR⟩ := components_of_langSetup S hp ι hinj hrange β hconj hT hap h1 hTame hJ
   let eJ : ↥J ≃* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
@@ -1219,7 +1221,7 @@ theorem false_of_G2_of_adjointEquiv {S : Type} [Group S] [Finite S] {τ : Tag}
     (hJl : CFSG.LocalAnalysis.GLTheoremA.Y10F.HasLabel ↥J (fun l : GLALabel => l = ⟨.G2, 0, m⟩)) :
     False := by
   have hK2 : ringChar K = 2 := by
-    have := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact ringChar.eq K 2
   have hβ'mem : MulAut.congr ψ β ∈ innAutDerived _ := (mem_innAutDerived_congr ψ).2 hβmem
   have hβ'p : (MulAut.congr ψ β) ^ p = 1 := by rw [← map_pow, hβp, map_one]
@@ -1245,21 +1247,21 @@ theorem false_of_G2_E {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : Mu
   simp only at ht
   rcases ht with rfl | rfl | rfl
   · have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .E6 0 2 n := hM
-    obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+    obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
     have hZ : Subgroup.center ↥(adjointGroup .E6 K) = ⊥ := center_adjointGroup_eq_bot
     exact false_of_G2_of_adjointEquiv (Or.inl rfl) hK
       ((CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).symm.trans
         (e₀.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)))
       hβmem hp hp2 hβp hβ1 hJ hJl
   · have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .E7 0 2 n := hM
-    obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+    obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
     have hZ : Subgroup.center ↥(adjointGroup .E7 K) = ⊥ := center_adjointGroup_eq_bot
     exact false_of_G2_of_adjointEquiv (Or.inr (Or.inl rfl)) hK
       ((CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).symm.trans
         (e₀.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)))
       hβmem hp hp2 hβp hβ1 hJ hJl
   · have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .E8 0 2 n := hM
-    obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+    obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
     have hZ : Subgroup.center ↥(adjointGroup .E8 K) = ⊥ := center_adjointGroup_eq_bot
     exact false_of_G2_of_adjointEquiv (Or.inr (Or.inr rfl)) hK
       ((CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).symm.trans
@@ -1285,7 +1287,7 @@ theorem false_of_G2_twE6 {S : Type} [Group S] [Finite S] {labL : GLALabel} {β :
   have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .twistedE6 0 2 n := hM
   have hn : 1 ≤ n := hLM.admissible.2.1
   obtain ⟨-, K₀, _, _, hK₀, σ₀, hσ₀, ⟨e₀⟩⟩ :=
-    CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   let q : TauCeti.PrimePower := ⟨2, n, Nat.prime_two, by omega⟩
   have hq : q.card = 2 ^ n := TauCeti.PrimePower.card_def q
   have hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid := TauCeti.LieTypeIndex.valid_twistedE6 q
@@ -1342,7 +1344,7 @@ theorem false_of_G2_twE6 {S : Type} [Group S] [Finite S] {labL : GLALabel} {β :
       q.prime_p q.exponent_pos hK σ hσ hp hpq hp₀ hp₀ℓ hq₀ hmon (twistedE6InndiagConj K σ h)
       (h : ModGL TwistTag.E6.tag K) h.2 (twistedE6InndiagConj_apply h)
       (by rw [← Subgroup.coe_pow, hp1]; rfl) (fun h' => hh1 (Subtype.ext h'))
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime LS hp
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime LS hp
     (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.natCast_ne_zero_algebraicClosure_of_ne
       q.prime_p hp hK hpq) (fun h => absurd h (by decide)) hT hap h1
   rw [← hh] at hJ'
@@ -1352,7 +1354,7 @@ theorem false_of_G2_twE6 {S : Type} [Group S] [Finite S] {labL : GLALabel} {β :
     ((J.map ψ.toMonoidHom).equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
   have hRl := (CFSG.LocalAnalysis.GLTheoremA.Y10F.hasLabel_congr eJ _).1 hJl'
   have hℓL : ringChar (AlgebraicClosure K) = 2 := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure]
+    rw [ringChar_algebraicClosure]
     exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow
       (n := q.exponent * 2) q.prime_p (by have := q.exponent_pos; omega)
       (by rw [hK, ← pow_mul])

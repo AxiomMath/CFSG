@@ -4,6 +4,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.H13.GoldschmidtC137Blk
 public import CFSG.Quasithin.H13.GoldschmidtC137U33Cfg
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -45,7 +46,7 @@ theorem isG2Block_of_c132 {L : Subgroup G} (hc : Nat.card (↥L ⧸ CFSG.pCore 2
     rw [card_statedSL_three1527d] at h1
     have hn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcard]
     rw [hn] at h1
-    exact sl3_num_ne n (by omega)
+    exact sl3_ne n (by omega)
 
 namespace U33Cfg
 
@@ -56,7 +57,7 @@ theorem V_le_pCore : V ≤ pCoreOf 2 L := by
   have hVn : V ≤ normalizer (L : Set G) := h.hred.1.trans h.hn
   have hVL' : ⁅V, L⁆ ≤ L := Subgroup.le_normalizer_iff_commutator_le_right.mp hVn
   rw [h.hVL] at hVL'
-  exact le_pCoreOf_of_le_normalizer 2 hVL' h.hLN (B2F.isPGroup_of_isElemAbelian h.hVe)
+  exact le_pCoreOf_of_le_normalizer 2 hVL' h.hLN (G92.isPGroup_two_of_elem h.hVe)
 
 theorem V_le_blockU : V ≤ blockU L := by
   rw [← h.hVL]
@@ -71,7 +72,7 @@ theorem blockU_eq_sup (hshort : IsShort2 L) : blockU L = V ⊔ blockZ L := by
     intro l hl
     rw [Subgroup.mem_normalizer_iff]
     intro z
-    have hl' := le_normalizer_blockU L hl
+    have hl' := C1GN.le_normalizer_blockU' L hl
     constructor
     · intro hz
       rw [hconj l hl z hz]
@@ -84,7 +85,7 @@ theorem blockU_eq_sup (hshort : IsShort2 L) : blockU L = V ⊔ blockZ L := by
       exact hz
   have hZU : blockZ L ≤ blockU L := inf_le_left
   have hW : L ≤ normalizer ((V ⊔ blockZ L : Subgroup G) : Set G) :=
-    B2F.le_normalizer_sup h.hLN hZn
+    A1a.le_normalizer_sup h.hLN hZn
   rcases hshort.2.2.2.2.2 (V ⊔ blockZ L) le_sup_right (sup_le h.V_le_blockU hZU) hW with hW1 | hW1
   · exfalso
     apply h.hV0

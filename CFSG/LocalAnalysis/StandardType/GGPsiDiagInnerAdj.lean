@@ -31,7 +31,7 @@ theorem torus_le_scalarSub {τ : Tag} {F : RootOperatorFamily τ} {K : Type} [Fi
     rw [e1, weylElement_xPar, ← weylElement_eq_xPar F j, mul_inv_cancel_right]
     rfl
   rw [htor]
-  exact torusElt_mem_scalarSub hE j s (single_mem_roots (D := adjDatum F K) i)
+  exact torusElt_mem_scalarSub hE j s (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := adjDatum F K) i)
 
 theorem exists_mem_centralizer {τ : Tag} {F : RootOperatorFamily τ} {K : Type} [Field K]
     [Finite K] [CharP K 2] {C : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ) → ℕ × ℕ → ℤ}

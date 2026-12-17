@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi24ThreeChecks
-public import Certificates.Certificate9417
 public import Certificates.Certificate9500
 public import Certificates.Certificate9501
 import CFSG.LocalAnalysis.AGLEmbedding.ChevTwoKill
@@ -13,6 +12,10 @@ import CFSG.Sporadic.Bridge.Fi24Surj
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoverPointSound
+import Certificates.Kernel.Sporadic.Fi24Cp.Glue
+import Certificates.Kernel.TcGen.F3Glue
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLThreeData
+public import Certificates.Data.CFSGNative.CTP.StrongP
 
 public section
 
@@ -39,27 +42,6 @@ theorem weakCore_rank_of_coverWeakGen {K X : Type} [Group K] [Finite K] [Group X
   exact ⟨hw, (three_le_pRank_of_weakCore_eq_top Nat.prime_three hw).trans
     (CFSG.PreuniquenessRankFour.Helpers.pRank_mono 3 Nat.prime_three le_top)⟩
 
-/-- The carrier of `McL` (a matrix group) is finite; stated as a global instance so that
-`coverWeakGen_McL` and `weakCore_McL` need not assume it. -/
-instance ONanAlphaThreeWeakSpor_finiteCarrierMcL : Finite (NativeSporadic.Carrier .McL) :=
-  inferInstanceAs (Finite NativeSporadic.McL)
-
-/-- The carrier of `Suz` is finite; stated as a global instance so that `coverWeakGen_Suz`
-and `weakCore_Suz` need not assume it. -/
-instance ONanAlphaThreeWeakSpor_finiteCarrierSuz : Finite (NativeSporadic.Carrier .Suz) :=
-  inferInstanceAs (Finite NativeSporadic.Suz)
-
-/-- The carrier of `Fi22` is finite; stated as a global instance so that `coverWeakGen_Fi22`
-and `weakCore_Fi22` need not assume it. -/
-instance ONanAlphaThreeWeakSpor_finiteCarrierFi22 : Finite (NativeSporadic.Carrier .Fi22) :=
-  inferInstanceAs (Finite NativeSporadic.Fi22)
-
-/-- The carrier of `Fi24'` is finite; stated as a global instance so that `coverWeakGen_Fi24`
-and `weakCore_Fi24` need not assume it. -/
-instance ONanAlphaThreeWeakSpor_finiteCarrierFi24Prime :
-    Finite (NativeSporadic.Carrier .Fi24Prime) :=
-  inferInstanceAs (Finite NativeSporadic.Fi24prime)
-
 section McL
 
 open CFSG.AGLEmbedding.R3 CFSG.AGLEmbedding.R3.McLThree
@@ -68,7 +50,7 @@ theorem coverWeakGen_McL :
     CoverWeakGen (NativeSporadic.Carrier .McL) 3 :=
   coverWeakGen_of_coverPointDatum (X := NativeSporadic.McL) (by norm_num)
     (coverPointDatum_of_check (spec3 21) (D := cpSpec) Nat.prime_three
-      Certificates.certificate9417.2.1 Certificates.certificate9417.2.2)
+      CertificateChecks.KernelTc.cert9417.2.1 CertificateChecks.KernelTc.cert9417.2.2)
 
 theorem weakCore_McL
     {K : Type} [Group K] [Finite K] (hq : Open.IsQuasisimple K)
@@ -135,7 +117,7 @@ theorem coverWeakGen_Fi24 :
     CoverWeakGen (NativeSporadic.Carrier .Fi24Prime) 3 :=
   coverWeakGen_of_coverPointDatum (X := NativeSporadic.Fi24prime) (by norm_num)
     (coverPointDatum_of_check (CFSG.RankThree.Asc83Table.matOpsSpec 3 781) (D := cpSpec)
-      Nat.prime_three cpCheck_Fi24 noFun_Fi24)
+      Nat.prime_three cpCheck_Fi24 KD.Fi24Cp.nofun_ok)
 
 theorem weakCore_Fi24
     {K : Type} [Group K] [Finite K]

@@ -13,6 +13,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Core
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_5_a
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SubrepresentationLattice
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.FixedPointProduct
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -658,7 +662,7 @@ private theorem claim3_actor_card_dvd_prime_sub_one_of_oneDim_subrepresentation
     simpa [ZMod.card, hWdim] using hnat
   have hmultCard : Nat.card (Multiplicative W.toSubmodule) = r := by
     exact (Nat.card_congr Multiplicative.toAdd).trans hWcard
-  have hdvd := Section6.natCard_actor_dvd_group_card_sub_one hfreeW
+  have hdvd := Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfreeW
   simpa [hmultCard] using hdvd
 
 /-- Equality of two power descriptions of an automorphism of a finite cyclic
@@ -685,7 +689,7 @@ private theorem finiteField_ringAut_eq_frobenius_pow
   classical
   let : Fintype F := Fintype.ofFinite F
   let σAlg : F ≃ₐ[ZMod r] F :=
-    AlgEquiv.ofRingEquiv (f := σ) (by
+    AlgEquiv.ofCommutes (e := σ) (by
       intro x
       have h :
           (σ.toRingHom.comp (algebraMap (ZMod r) F) : ZMod r →+* F) =
@@ -720,7 +724,7 @@ private theorem finiteField_ringAut_card_eq_of_finrank
   classical
   let e : (F ≃+* F) ≃ (F ≃ₐ[ZMod r] F) :=
     { toFun := fun σ =>
-        AlgEquiv.ofRingEquiv (f := σ) (by
+        AlgEquiv.ofCommutes (e := σ) (by
           intro x
           have h :
               (σ.toRingHom.comp (algebraMap (ZMod r) F) : ZMod r →+* F) =
@@ -976,27 +980,6 @@ private theorem claim3_q1_subgroupOf_characteristic
   intro e
   exact hHall.eq_of_normal (hHall.map_mulAut e)
 
-private theorem claim3_normalizer_le_normalizer_map_subtype_of_characteristic
-    {G : Type*} [Group G] (H : Subgroup G) (K : Subgroup H) [K.Characteristic] :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (((K : Subgroup H).map H.subtype : Subgroup G) : Set G) := by
-  classical
-  refine subgroup_le_normalizer_of_conj_mem ((K : Subgroup H).map H.subtype)
-    (Subgroup.normalizer (H : Set G)) ?_
-  intro g x hx
-  rcases Subgroup.mem_map.mp hx with ⟨xH, hxK, rfl⟩
-  let gH : Subgroup.normalizer (H : Set G) := ⟨g, by simp⟩
-  have hfix :
-      Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K = K :=
-    (inferInstance : K.Characteristic).fixed (Subgroup.normalizerMonoidHom H gH)
-  have hxComap :
-      xH ∈ Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K := by
-    rw [hfix]
-    exact hxK
-  have hxImage : (Subgroup.normalizerMonoidHom H gH) xH ∈ K := hxComap
-  exact ⟨(Subgroup.normalizerMonoidHom H gH) xH, hxImage, by
-    simp [gH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe]⟩
-
 private theorem claim3_frobenius_sup_of_prime_complement
     {G : Type*} [Group G] [Finite G]
     (K P : Subgroup G) (p : Nat)
@@ -1164,7 +1147,7 @@ private theorem claim3_setup
   have hNQleNQ1 :
       Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (Q1 : Set G) := by
     simpa [Subgroup.map_subgroupOf_eq_of_le hch.section3.section2.Q1_le_Q] using
-      (claim3_normalizer_le_normalizer_map_subtype_of_characteristic
+      (normalizer_le_normalizer_map_characteristic
         Q (Q1.subgroupOf Q))
   exact ⟨hQ1char, hKPnormQ.trans hNQleNQ1, hfrob⟩
 
@@ -1418,7 +1401,7 @@ private theorem claim3_ringChar_not_dvd_actor_card_of_fixedPointFree
   let : Fact r.Prime := ⟨hr⟩
   let : Nontrivial N := hNne
   have hAdvd : Nat.card A ∣ Nat.card N - 1 :=
-    Section6.natCard_actor_dvd_group_card_sub_one hfree
+    Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfree
   have hNp : IsPGroup r N := IsElementaryAbelian.isPGroup r N
   obtain ⟨n, hNcard⟩ := hNp.exists_card_eq
   have hn : n ≠ 0 := by
@@ -1641,8 +1624,8 @@ private theorem claim3_card_eq_mul_of_characteristic_decomposition
   have hcomp : Q1Q.IsComplement' SQ :=
     isComplement'_of_disjoint_sup_eq_top_of_normal Q1Q SQ hdisjQ hsupQ
   have hcard := hcomp.card_mul_card
-  simpa [Q1Q, SQ, natCard_subgroupOf_eq Q1 Q hQ1le,
-    natCard_subgroupOf_eq S Q hSle, Nat.mul_comm] using hcard.symm
+  simpa [Q1Q, SQ, rankThree_card_subgroupOf_eq Q1 Q hQ1le,
+    rankThree_card_subgroupOf_eq S Q hSle, Nat.mul_comm] using hcard.symm
 
 private theorem claim3_card_KP_eq_of_frobenius
     {G : Type*} [Group G] [Finite G]
@@ -1652,21 +1635,8 @@ private theorem claim3_card_KP_eq_of_frobenius
       (P.subgroupOf (K ⊔ P : Subgroup G))) :
     Nat.card (K ⊔ P : Subgroup G) = Nat.card K * Nat.card P := by
   have hcard := hfrob.isComplement'.card_mul_card
-  simpa [natCard_subgroupOf_eq K (K ⊔ P) le_sup_left,
-    natCard_subgroupOf_eq P (K ⊔ P) le_sup_right] using hcard.symm
-
-private theorem claim3_S_card_power_two
-    {G : Type*} [Group G] [Finite G]
-    (Q S : Subgroup G)
-    (hsyl : ∃ P2 : Sylow 2 Q, S = (P2 : Subgroup Q).map Q.subtype) :
-    ∃ n : ℕ, Nat.card S = 2 ^ n := by
-  obtain ⟨P2, rfl⟩ := hsyl
-  refine ⟨(Nat.card Q).factorization 2, ?_⟩
-  calc
-    Nat.card ((P2 : Subgroup Q).map Q.subtype) = Nat.card (P2 : Subgroup Q) :=
-      Subgroup.card_map_of_injective (K := (P2 : Subgroup Q))
-        (f := Q.subtype) Q.subtype_injective
-    _ = 2 ^ (Nat.card Q).factorization 2 := Sylow.card_eq_multiplicity P2
+  simpa [rankThree_card_subgroupOf_eq K (K ⊔ P) le_sup_left,
+    rankThree_card_subgroupOf_eq P (K ⊔ P) le_sup_right] using hcard.symm
 
 private theorem claim3_coprime_of_card_data
     {q l s q1 p : ℕ}
@@ -2007,10 +1977,10 @@ private theorem chapter2_claim3_irreducible_branch
     ⟨n, _hn, scalar2, sigma2, hfinrank2, hscalar2, hcompat2⟩
   let F2 : Type := GaloisField 2 n
   have hKsub_card : Nat.card Ksub = 2 ^ p - 1 := by
-    rw [natCard_subgroupOf_eq K L (show K ≤ L from le_sup_left)]
+    rw [rankThree_card_subgroupOf_eq K L (show K ≤ L from le_sup_left)]
     exact hKcard
   have hPsub_card : Nat.card Psub = p := by
-    rw [natCard_subgroupOf_eq P L (show P ≤ L from le_sup_right)]
+    rw [rankThree_card_subgroupOf_eq P L (show P ≤ L from le_sup_right)]
     exact hP_card
   have hIrrK' : Representation.IsIrreducible
       ((Theory.Representation.ofElementaryAbelianAction
@@ -2162,7 +2132,7 @@ private theorem chapter2_claim3_prime_divisors_Q1
               ((Theory.Representation.ofElementaryAbelianAction
                 (A := L) (G := N) (p := r)).fixedSubspace Psub) := hformula
       _ = p * 1 := by
-        rw [natCard_subgroupOf_eq P L le_sup_right, hch.B1.P_card, hfixedDim]
+        rw [rankThree_card_subgroupOf_eq P L le_sup_right, hch.B1.P_card, hfixedDim]
       _ = p := by simp
   have hirrL : Representation.IsIrreducible
       (Theory.Representation.ofElementaryAbelianAction
@@ -2189,7 +2159,7 @@ private theorem chapter2_claim3_prime_divisors_Q1
       claim3_actor_card_dvd_prime_sub_one_of_oneDim_subrepresentation
         rhoK X hXdim hfreeVec
     have hKcard : Nat.card Ksub = 2 ^ p - 1 := by
-      rw [natCard_subgroupOf_eq K L le_sup_left]
+      rw [rankThree_card_subgroupOf_eq K L le_sup_left]
       exact claim_1_K_card_eq_mersenne
         H D Q K V W Q0 S Q1 P t s p hch
     have hdvdM : 2 ^ p - 1 ∣ r - 1 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYRoots
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCentralizerTUStd
+import CFSG.FeitThompson.Local.CriticalRegularComplementFixedPoints
+import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
 
 public section
 
@@ -106,7 +108,7 @@ theorem commute_pair_yD [CharP K 2] {δ : Fin Tag.E6.rank → ℤ} (hδ : δ ∈
   obtain ⟨hpr, hp1, hp4, hzr, hsum⟩ := yPartner_spec ⟨hδr, hδ1, hδ4⟩
   have hA : IsRoot .E6 yA1 := isRoot_single _ _
   have hB : IsRoot .E6 yA4 := isRoot_single _ _
-  have hδδ : iform δ δ = 2 := classD4_iform_self e6_simplyLaced hδr
+  have hδδ : iform δ δ = 2 := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self e6_simplyLaced hδr
   have hchk := oddDerivLacedCheck_of_simplyLaced e6_simplyLaced
   have hXA := (classD4_commute_pinnedX (R := K) e6_simplyLaced hδr hA
     (by rw [hδ1]; norm_num) c 1).eq
@@ -228,7 +230,7 @@ theorem rootSpan_yRadicalRoots_le_adjointGroup :
   rootSpan_le_adjointGroup K _
 
 theorem isPGroup_yRadical [Finite K] [CharP K 2] : IsPGroup 2 (yRadical K) :=
-  F4Pilot.isPGroup_subgroupOf_of_le rootSpan_yRadicalRoots_le_adjointGroup
+  FeitThompson.isPGroup_subgroupOf rootSpan_yRadicalRoots_le_adjointGroup
     isPGroup_rootSpan_yRadicalRoots
 
 theorem yLeviD4_le_normalizer_yRadical :

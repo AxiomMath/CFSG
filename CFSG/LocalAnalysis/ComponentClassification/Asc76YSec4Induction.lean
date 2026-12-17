@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -114,7 +116,7 @@ theorem sSup_normal {Ω' : Set (Subgroup G)}
     (sSup Ω').Normal := by
   rw [← normalizer_eq_top_iff, eq_top_iff]
   intro g _
-  apply mem_normalizer_of_map_conj_le
+  apply mem_normalizer_of_map_le
   have h1 : AschbacherTightEmbedding.rightConjugate (sSup Ω') g⁻¹ ≤ sSup Ω' := by
     rw [rightConjugate_le_iff]
     refine sSup_le fun J hJ => ?_
@@ -127,7 +129,7 @@ theorem sec4W_normal_of_rot_le (hΩ : Assumption41 Ω) {S : Subgroup G}
     (sec4W Ω S).Normal := by
   rw [← normalizer_eq_top_iff, eq_top_iff]
   intro g _
-  apply mem_normalizer_of_map_conj_le
+  apply mem_normalizer_of_map_le
   have h1 : AschbacherTightEmbedding.rightConjugate (sec4W Ω S) g⁻¹ ≤ sec4W Ω S := by
     rw [rightConjugate_sec4W hΩ.conj_mem]
     refine iSup_le fun U => iSup_le fun _ => iSup_le fun hU => ?_

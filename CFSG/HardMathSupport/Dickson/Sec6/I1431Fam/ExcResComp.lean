@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsExcAux.Reduce
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -35,9 +37,9 @@ theorem excres_isTypeL2_of_glaPComponent {S : Type} [Group S] [Finite S] {β : M
   have hle : J ≤ GLALayer (fixSubgroup β) := hβ J hJ.1 (glaPComponent_perfect hJ)
   obtain ⟨hcomp, -⟩ := glaPComponent_isComponent_of_le_layer hJ hle
   refine ⟨hcomp, ?_⟩
-  have hqs : CFSG.IsQuasisimple ↥J := isQuasisimple_of_open_up34 hcomp.2.2
-  have hQ := isQuasisimple_barOf_of_glaPComponent Nat.prime_three hJ
-  obtain ⟨a, b, hab⟩ := CFSG.HardMathSupport.Dickson.Sec6.I923.exists_not_comm_of_quasisimple hQ
+  have hqs : CFSG.IsQuasisimple ↥J := Quasithin.E2.isQuasisimple_of_open hcomp.2.2
+  have hQ := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hJ
+  obtain ⟨a, b, hab⟩ := ChevQ.SeitzBridgeAux.exists_noncomm_quot hQ
   set N : Subgroup ↥J := GLAPPrimeCore 3 ↥J with hN
   have hNn : N.Normal := GLAPPrimeCore.normal 3 ↥J
   have hNZ : N ≤ Subgroup.center ↥J := by
@@ -82,15 +84,15 @@ theorem excres_component_eq_rational {τ : Tag} {L : Type} [Field L] [IsAlgClose
   classical
   have hfix : (fixSubgroup β).map ι =
       S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
-    rw [up34_map_fixSubgroup_eq ι hι β _ hβ, hrange]
+    rw [LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ, hrange]
   have hRC : ∀ i, rationalComponent S.ρ S.Γ (rootCharHom a) i ≤ ι.range := fun i =>
     hrange ▸ ((langSubnormal_of_mem_torus S hT i).1.trans inf_le_left)
   have hcomp : ∀ i, CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) →
       IsComponentOf ((rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι)
         (fixSubgroup β) := fun i hi => by
-    apply up34_isComponentOf_comap ι hι
+    apply StandardType.dictTr_isComponentOf_comap ι hι
     rw [hfix]
-    exact isComponentOf_rationalComponent S hT i hi
+    exact Up34Exc.isComponentOf_rationalComponent S hT i hi
   have hKd : K.map ι ≤ S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
     rw [← hfix]
     exact Subgroup.map_mono hK.1
@@ -133,7 +135,7 @@ theorem excres_component_eq_rational {τ : Tag} {L : Type} [Field L] [IsAlgClose
     have hKc : K ≤ Subgroup.centralizer (K : Set C) := hKle.trans hM
     have hab : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a := fun a ha b hb =>
       (Subgroup.mem_centralizer_iff.1 (hKc hb)) a ha
-    obtain ⟨-, -, a, b, hab'⟩ := isQuasisimple_of_open_up34 hK.2.2
+    obtain ⟨-, -, a, b, hab'⟩ := Quasithin.E2.isQuasisimple_of_open hK.2.2
     obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     refine hab' ?_
@@ -142,7 +144,7 @@ theorem excres_component_eq_rational {τ : Tag} {L : Type} [Field L] [IsAlgClose
     exact Subtype.ext (hab a a.2 b b.2)
   obtain ⟨i, hQi, hiK⟩ := hex
   have hGsn : IsSubnormal ((rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι) K :=
-    isSubnormal_of_le_of_le (hcomp i hQi).2.1 hiK hK.1
+    Quasithin.A3.subnormal_of_le_of_le (hcomp i hQi).2.1 hiK hK.1
   have hGq : CFSG.Open.IsQuasisimple ↥((rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι) :=
     (hcomp i hQi).2.2
   have hGp : ⁅(rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι,
@@ -150,7 +152,7 @@ theorem excres_component_eq_rational {τ : Tag} {L : Type} [Field L] [IsAlgClose
         (rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι :=
     Subgroup.isPerfect_iff.1 ⟨hGq.1⟩
   have hGne : (rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι ≠ ⊥ := by
-    have := CFSG.LocalCores.isQuasisimple_nontrivial (isQuasisimple_of_open_up34 hGq)
+    have := CFSG.LocalCores.isQuasisimple_nontrivial (Quasithin.E2.isQuasisimple_of_open hGq)
     exact (Subgroup.nontrivial_iff_ne_bot _).1 this
   have hGeq : (rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι = K :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hK.2.2 hGsn hGp hGne

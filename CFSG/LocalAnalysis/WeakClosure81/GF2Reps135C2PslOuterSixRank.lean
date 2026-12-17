@@ -1,14 +1,13 @@
 module
 
 public import CFSG.LieType.SpecialLinear.ExteriorModel.Reversal
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.LieType.SpecialLinear.ExteriorModel
-
-private theorem c2slout6r_hl : (3 : ℕ) ≤ 6 := by norm_num
 
 private def c2slout6r_S : Fin 6 → Set.powersetCard (Fin 6) 3 :=
   ![Set.powersetCard.ofCard (s := ({0, 1, 4} : Finset (Fin 6))) (by decide),
@@ -19,7 +18,7 @@ private def c2slout6r_S : Fin 6 → Set.powersetCard (Fin 6) 3 :=
     Set.powersetCard.ofCard (s := ({1, 4, 5} : Finset (Fin 6))) (by decide)]
 
 private noncomputable def c2slout6r_S' : Fin 6 → Set.powersetCard (Fin 6) 3 :=
-  fun i => revEquiv (complEquiv c2slout6r_hl (c2slout6r_S i))
+  fun i => revEquiv (complEquiv three_le_six (c2slout6r_S i))
 
 private lemma c2slout6r_minor_self {K : Type*} [CommRing K] {B : Matrix (Fin 6) (Fin 6) K}
     (hB0 : ∀ i j : Fin 6, j < i → B i j = 0) (hB1 : ∀ i : Fin 6, B i i = 1)
@@ -37,15 +36,15 @@ private lemma c2slout6r_minor_self {K : Type*} [CommRing K] {B : Matrix (Fin 6) 
 
 private lemma c2slout6r_revMap_single {K : Type*} [CommRing K]
     (s : Set.powersetCard (Fin 6) 3) :
-    (revMap (R := K) (n := 3) (m := 6) c2slout6r_hl).toLinearMap (Pi.single s 1) =
-      Pi.single (revEquiv (complEquiv c2slout6r_hl s)) 1 := by
-  change revMap (R := K) (n := 3) (m := 6) c2slout6r_hl (Pi.single s 1) =
-      Pi.single (revEquiv (complEquiv c2slout6r_hl s)) 1
+    (revMap (R := K) (n := 3) (m := 6) three_le_six).toLinearMap (Pi.single s 1) =
+      Pi.single (revEquiv (complEquiv three_le_six s)) 1 := by
+  change revMap (R := K) (n := 3) (m := 6) three_le_six (Pi.single s 1) =
+      Pi.single (revEquiv (complEquiv three_le_six s)) 1
   ext U
   let F : Set.powersetCard (Fin 6) 3 ≃ Set.powersetCard (Fin 6) (6 - 3) :=
-    (complEquiv c2slout6r_hl).trans revEquiv
+    (complEquiv three_le_six).trans revEquiv
   let t := F.symm U
-  have hU : revEquiv (complEquiv c2slout6r_hl t) = U := by
+  have hU : revEquiv (complEquiv three_le_six t) = U := by
     change F t = U
     exact Equiv.apply_symm_apply F U
   rw [← hU, revMap_apply]
@@ -78,7 +77,7 @@ theorem w135c2_six_three_rank {K : Type} [Field K] [Fintype K] [CharP K 2]
   let T : (Set.powersetCard (Fin 6) 3 → K) →ₗ[K] (Set.powersetCard (Fin 6) 3 → K) :=
     (Matrix.mulVecLin (minor B : Matrix (Set.powersetCard (Fin 6) 3)
         (Set.powersetCard (Fin 6) 3) K) ∘ₗ
-      ((revMap (R := K) (n := 3) (m := 6) c2slout6r_hl).toLinearMap)) - LinearMap.id
+      ((revMap (R := K) (n := 3) (m := 6) three_le_six).toLinearMap)) - LinearMap.id
   change 6 ≤ Module.finrank K (LinearMap.range T)
   let w : Fin 6 → (Set.powersetCard (Fin 6) 3 → K) :=
     fun i => T (Pi.single (c2slout6r_S i) 1)

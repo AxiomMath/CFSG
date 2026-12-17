@@ -16,7 +16,7 @@ open Subgroup CFSG CFSG.Blueprint CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Loc
 theorem FU4.of_mulEquiv' {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (h : FU4 Y) :
     FU4 Y' := by
   obtain ⟨p, f, hp, hf, hp2, hq8, hlie⟩ := h
-  exact ⟨p, f, hp, hf, hp2, hq8, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hlie⟩
+  exact ⟨p, f, hp, hf, hp2, hq8, LieModel.of_mulEquiv e hlie⟩
 
 theorem vFam_fu4 : VFam FU4 where
   iso e h := FU4.of_mulEquiv' e h

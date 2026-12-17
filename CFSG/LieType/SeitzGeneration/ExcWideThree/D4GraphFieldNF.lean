@@ -27,7 +27,7 @@ theorem d4Graph_mod_three (n : ℕ) : d4Graph K (n % 3) = d4Graph K n := by
   exact MulEquiv.ext fun h => Subtype.ext (by rw [coe_d4Graph, coe_d4Graph, hn])
 
 theorem d4Graph_three : d4Graph K 3 = 1 := by
-  rw [← d4Graph_mod_three 3, show 3 % 3 = 0 from rfl, d4Graph_zero]
+  rw [← d4Graph_mod_three 3, show 3 % 3 = 0 from rfl, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f]
 
 theorem d4Graph_mul_exactNormalAut (ε : ℕ) (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K) :
     d4Graph K ε * exactNormalAut Tag.D4 K a σ 0 =
@@ -80,7 +80,7 @@ theorem hasNF_conj (g : adjointGroup Tag.D4 K) : HasNF (MulAut.conj g) 0 1 := by
   have h1 : exactNormalAut Tag.D4 K 1 1 0 = 1 := by
     rw [← rootDiagAut_eq_normalAut]
     exact map_one (rootDiagAutHom Tag.D4 K)
-  exact ⟨g, 1, by rw [h1, d4Graph_zero, mul_one, mul_one]⟩
+  exact ⟨g, 1, by rw [h1, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one, mul_one]⟩
 
 end GraphNF
 

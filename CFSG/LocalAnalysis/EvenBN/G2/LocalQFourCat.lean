@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.CrossCharCert
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34ONOuterAssembly
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

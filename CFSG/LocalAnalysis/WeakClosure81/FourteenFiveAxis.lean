@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFiveTrans
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,25 +56,6 @@ private def axisSubgroup (U U' V : Subgroup G)
     refine ⟨V.inv_mem hvV, ?_⟩
     exact ((Subgroup.inv_mem_iff (H := U)).trans hv).trans
       (Subgroup.inv_mem_iff (H := U')).symm
-
-omit [Finite G] in
-private theorem mul_mem_of_notMem_of_notMem {W H : Subgroup G}
-    (hWH : H.relIndex W = 2) {a b : G} (haW : a ∈ W) (hbW : b ∈ W)
-    (haH : a ∉ H) (hbH : b ∉ H) : a * b ∈ H := by
-  have h := Subgroup.mul_mem_iff_of_index_two (H := H.subgroupOf W)
-    (show (H.subgroupOf W).index = 2 from hWH)
-    (a := (⟨a, haW⟩ : W)) (b := (⟨b, hbW⟩ : W))
-  have h' : (⟨a, haW⟩ : W) * ⟨b, hbW⟩ ∈ H.subgroupOf W := by
-    rw [h]
-    exact iff_of_false haH hbH
-  simpa [Subgroup.mem_subgroupOf] using h'
-
-omit [Finite G] in
-private theorem conj_eq_of_mem_centralizer {W : Subgroup G} {x w : G}
-    (hx : x ∈ Subgroup.centralizer (W : Set G)) (hw : w ∈ W) : x * w * x⁻¹ = w := by
-  have h := Subgroup.mem_centralizer_iff.1 hx w hw
-  calc x * w * x⁻¹ = w * x * x⁻¹ := by rw [← h]
-    _ = w := by group
 
 omit [Finite G] in
 private theorem UOf_inf_V₀ (h : Hyp65 n M V₀ V g) :
@@ -163,13 +146,13 @@ theorem exists_axis (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g) (hV₀K : ¬
   have hxC : x ∈ Subgroup.centralizer (V₀ : Set G) := hxM.2
   have hxN : x ∈ Subgroup.normalizer (V : Set G) := by
     rw [h.normalizer_eq]; exact hxMem
-  have hxV₀ : ∀ w ∈ V₀, x * w * x⁻¹ = w := fun w hw => conj_eq_of_mem_centralizer hxC hw
+  have hxV₀ : ∀ w ∈ V₀, x * w * x⁻¹ = w := fun w hw => conj_self_eq_of_centralizes hxC hw
   have hUidx : ((UOf M V g).subgroupOf V).index = 2 := by
     show (UOf M V g).relIndex V = 2
     exact hn
   have hU'V : conjSubgroup (UOf M V g) x ≤ V := by
     have h1 : conjSubgroup (UOf M V g) x ≤ conjSubgroup V x :=
-      conjSubgroup_mono inf_le_left x
+      nineThree_conj_mono inf_le_left x
     rwa [conjSubgroup_eq_iff_mem_normalizer.2 hxN] at h1
   have hU'idx : ((conjSubgroup (UOf M V g) x).subgroupOf V).index = 2 := by
     have h1 := E3.relIndex_conjSubgroup (UOf M V g) V x
@@ -180,9 +163,9 @@ theorem exists_axis (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g) (hV₀K : ¬
     by_cases hle : UOf M V g ≤ conjSubgroup (UOf M V g) x
     · have hnotle : ¬ conjSubgroup (UOf M V g) x ≤ UOf M V g :=
         fun hle' => hxUne (le_antisymm hle' hle)
-      obtain ⟨v, hvU', hvU⟩ := IsConcreteLE.not_le_iff_exists.1 hnotle
+      obtain ⟨v, hvU', hvU⟩ := not_le_iff_exists_mem_notMem.1 hnotle
       exact ⟨v, hU'V hvU', fun h => hvU (h.mpr hvU')⟩
-    · obtain ⟨v, hvU, hvU'⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+    · obtain ⟨v, hvU, hvU'⟩ := not_le_iff_exists_mem_notMem.1 hle
       exact ⟨v, (Subgroup.mem_inf.1 hvU).1, fun h => hvU' (h.mp hvU)⟩
   obtain ⟨v₀, hv₀V, hv₀diff⟩ := hdiff
   let I : Subgroup G :=
@@ -234,7 +217,7 @@ theorem exists_axis (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g) (hV₀K : ¬
     inducesTransvection_conj hxN hzx hcT
   have hzU : z ∈ UOf M V g := h.Z0_le_U hz
   have hzU' : z ∈ conjSubgroup (UOf M V g) x := by
-    rw [mem_conjSubgroup_iff, conj_eq_of_mem_centralizer hxC hz.1]
+    rw [mem_conjSubgroup_iff, conj_self_eq_of_centralizes hxC hz.1]
     exact hzU
   have hz2 : z * z = 1 := h.elemAbelian.mul_self_eq_one (h.le hz.1)
   have hT : FourteenTwo.InducesTransvection V I z a :=
@@ -244,7 +227,7 @@ theorem exists_axis (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g) (hV₀K : ¬
   have hCTnormal : ((F11.CTilde M V₀ V).subgroupOf M).Normal :=
     cTilde_subgroupOf_normal h.elemAbelian h.normalizer_eq.symm.le h.normalizer₀.symm.le
   have hCTnorm : M ≤ Subgroup.normalizer (F11.CTilde M V₀ V : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).mp hCTnormal
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).mp hCTnormal
   have hc'CT : c' ∈ F11.CTilde M V₀ V := by
     show x⁻¹ * c * x ∈ F11.CTilde M V₀ V
     have hconj : conjSubgroup (F11.CTilde M V₀ V) x = F11.CTilde M V₀ V :=
@@ -292,18 +275,18 @@ theorem exists_cTilde_conj_eq (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf
     exact h1
   have hD'le : D' ≤ V₀ := by
     intro y hy
-    have h1 : y ∈ conjSubgroup V₀ k := conjSubgroup_mono inf_le_left k hy
+    have h1 : y ∈ conjSubgroup V₀ k := nineThree_conj_mono inf_le_left k hy
     rwa [hk₀conj] at h1
   have hnotle : ¬ D ≤ D' := by
     intro hle
-    have hcard : Nat.card D' ≤ Nat.card D := le_of_eq (E3.card_conjSubgroup D k)
+    have hcard : Nat.card D' ≤ Nat.card D := le_of_eq (S153E.card_conjSubgroup153 D k)
     exact hkD (Subgroup.eq_of_le_of_card_ge hle hcard).symm
-  obtain ⟨v₁, hv₁D, hv₁D'⟩ := IsConcreteLE.not_le_iff_exists.1 hnotle
+  obtain ⟨v₁, hv₁D, hv₁D'⟩ := not_le_iff_exists_mem_notMem.1 hnotle
   have hnotle' : ¬ D' ≤ D := by
     intro hle
-    have hcard : Nat.card D ≤ Nat.card D' := le_of_eq (E3.card_conjSubgroup D k).symm
+    have hcard : Nat.card D ≤ Nat.card D' := le_of_eq (S153E.card_conjSubgroup153 D k).symm
     exact hkD (Subgroup.eq_of_le_of_card_ge hle hcard)
-  obtain ⟨v₂, hv₂D', hv₂D⟩ := IsConcreteLE.not_le_iff_exists.1 hnotle'
+  obtain ⟨v₂, hv₂D', hv₂D⟩ := not_le_iff_exists_mem_notMem.1 hnotle'
   have hv₁V₀ : v₁ ∈ V₀ := (Subgroup.mem_inf.1 hv₁D).1
   have hv₂V₀ : v₂ ∈ V₀ := hD'le hv₂D'
   have hkv₂D : k * v₂ * k⁻¹ ∈ D := mem_conjSubgroup_iff.1 hv₂D'
@@ -319,7 +302,7 @@ theorem exists_cTilde_conj_eq (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf
   have hCTnormal : ((F11.CTilde M V₀ V).subgroupOf M).Normal :=
     cTilde_subgroupOf_normal h.elemAbelian h.normalizer_eq.symm.le h.normalizer₀.symm.le
   have hCTnorm : M ≤ Subgroup.normalizer (F11.CTilde M V₀ V : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).mp hCTnormal
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).mp hCTnormal
   have hc'CT : c' ∈ F11.CTilde M V₀ V := by
     show k⁻¹ * c'' * k ∈ F11.CTilde M V₀ V
     have hconj : conjSubgroup (F11.CTilde M V₀ V) k = F11.CTilde M V₀ V :=
@@ -337,7 +320,7 @@ theorem exists_cTilde_conj_eq (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf
     have hyV : y ∈ V := h.le hyV₀
     by_cases hyD : y ∈ D
     · have hyU : y ∈ U := h.Z0_le_U hyD
-      have hyUk : y ∈ conjSubgroup U k := conjSubgroup_mono h.Z0_le_U k hyD'
+      have hyUk : y ∈ conjSubgroup U k := nineThree_conj_mono h.Z0_le_U k hyD'
       have h1 : c * y * c⁻¹ = y := hcT.1 y hyU
       have h2 : c' * y * c'⁻¹ = y := hc'T.1 y hyUk
       have heq : x * y * x⁻¹ = y := by
@@ -369,7 +352,7 @@ theorem exists_cTilde_conj_eq (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf
       have hvyV : v₁ * y ∈ V := h.le (V₀.mul_mem hv₁V₀ hyV₀)
       have h2 : c' * (v₁ * y) * c'⁻¹ = v₂ * (v₁ * y) := hc'T.2 (v₁ * y) hvyV hvyUk
       have hvyD : v₂ * y ∈ D :=
-        mul_mem_of_notMem_of_notMem hrel hv₂V₀ hyV₀ hv₂D hyD
+        sa_mul_mem_of_index_two hrel hv₂V₀ hyV₀ hv₂D hyD
       have hcomm₁ : v₁ * y = y * v₁ := h.elemAbelian.comm (h.le hv₁V₀) (h.le hyV₀)
       have heq : x * y * x⁻¹ = v₂ * (v₁ * y) := by
         calc x * y * x⁻¹ = c' * (c * y * c⁻¹) * c'⁻¹ := by
@@ -387,7 +370,7 @@ theorem exists_cTilde_conj_eq (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf
     have hmem := hkey (x⁻¹ * z * x) hzy
     rwa [hzeq] at hmem
   have hcardD' : Nat.card (conjSubgroup D' x⁻¹) = Nat.card D := by
-    rw [E3.card_conjSubgroup D' x⁻¹, E3.card_conjSubgroup D k]
+    rw [S153E.card_conjSubgroup153 D' x⁻¹, S153E.card_conjSubgroup153 D k]
   have hEq : conjSubgroup D' x⁻¹ = D :=
     Subgroup.eq_of_le_of_card_ge hxD'x hcardD'.ge
   have hxDx : conjSubgroup D x = conjSubgroup D k := by

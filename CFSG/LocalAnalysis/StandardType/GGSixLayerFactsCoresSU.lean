@@ -162,18 +162,6 @@ theorem suAdj_mul_comm (h : UnitaryFieldData 2 f K) {A : Subgroup (GL (Fin n) K)
   have h1 := congrArg (suAdj h) hXg
   rwa [(isInvol_suAdj h).map_mul, (isInvol_suAdj h).map_mul, (isInvol_suAdj h).invol] at h1
 
-theorem exists_add_bar_eq_one (h : UnitaryFieldData 2 f K) : ∃ c : K, c + h.bar c = 1 := by
-  have : CharP K 2 := h.charP
-  obtain ⟨c₀, hc₀⟩ := h.exists_bar_ne
-  have ht : c₀ + h.bar c₀ ≠ 0 := by
-    intro h0
-    apply hc₀
-    rw [eq_neg_of_add_eq_zero_right h0, CharTwo.neg_eq]
-  have hbt : h.bar (c₀ + h.bar c₀) = c₀ + h.bar c₀ := by
-    rw [map_add, h.bar_bar, add_comm]
-  refine ⟨c₀ * (c₀ + h.bar c₀)⁻¹, ?_⟩
-  rw [map_mul, map_inv₀, hbt, ← add_mul, mul_inv_cancel₀ ht]
-
 theorem suAdj_smul_one (h : UnitaryFieldData 2 f K) (c : K) :
     suAdj h (c • (1 : Matrix (Fin n) (Fin n) K)) = h.bar c • (1 : Matrix (Fin n) (Fin n) K) := by
   ext i j
@@ -201,7 +189,7 @@ theorem ggSUCentralizerCoreInput_of (hHerm : HermCoreInput) (hAlt : AltCoreInput
   have hSdet : ∀ c, S c ≤ H₀ := by
     intro c
     refine le_inf (hS.1 c) ?_
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (hS.2.2.1 c)]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hS.2.2.1 c)]
     exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 := hS.mono inf_le_left hSdet
   have hdet : ∀ g : GL (Fin n) K, g ∈ (Matrix.GeneralLinearGroup.det).ker ↔

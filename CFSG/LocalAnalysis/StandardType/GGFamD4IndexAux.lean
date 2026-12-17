@@ -31,18 +31,6 @@ theorem famD4Index_gram_std {τ : Tag} :
   · intro b _ hb; simp [Pi.single_eq_of_ne hb]
   · intro h; exact absurd (Finset.mem_univ i) h
 
-theorem famD4Index_det_std_E8 : (Tag.symmetrizedCartan Tag.E8).det = 1 := by
-  have h : Tag.symmetrizedCartan Tag.E8 = Tag.cartan Tag.E8 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> decide
-  rw [h]
-  have hdet : (Tag.cartan Tag.E8).det = (CartanMatrix.E 8).det := by
-    congr 1
-    ext i j
-    fin_cases i <;> fin_cases j <;> decide
-  rw [hdet, CartanMatrix.E_det (show 3 ≤ 8 by norm_num)]
-  norm_num
-
 theorem famD4Index_toRat_sum {τ : Tag} {ι : Type*} (s : Finset ι) (c : ι → ℤ)
     (f : ι → Fin τ.rank → ℤ) :
     CFSG.HardMathSupport.Timmesfeld.RootAut.toRat (∑ i ∈ s, c i • f i) =
@@ -100,7 +88,7 @@ theorem famD4Index_det_gram_simpleRoots {τ : Tag}
     (Matrix.of fun β γ : simpleRoots Ψ => iform (β : Fin τ.rank → ℤ) γ).det = 4 := by
   classical
   have hne : Ψ.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     rintro rfl
     simp at hc
   obtain ⟨t, e, ht, hts, he, hcard, hN⟩ := exists_dynkinType (Or.inr hτ) hΨ hne

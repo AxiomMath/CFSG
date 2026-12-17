@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CubicKernel
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -128,16 +129,6 @@ section Prime
 
 variable [Finite K] {p : ℕ} [hp : Fact p.Prime]
 
-theorem exists_natCast_eq (hK : Nat.card K = p) (k : K) : ∃ n : ℕ, (n : K) = k := by
-  have := Fintype.ofFinite K
-  have : CharP K p := charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hK,
-    pow_one])
-  have : NeZero p := ⟨hp.out.ne_zero⟩
-  have hbij : Function.Bijective (ZMod.castHom (dvd_refl p) K) :=
-    (ZMod.castHom (dvd_refl p) K).injective.bijective_of_nat_card_le (by rw [hK, Nat.card_zmod])
-  obtain ⟨m, rfl⟩ := hbij.2 k
-  exact ⟨m.val, by rw [ZMod.castHom_apply, ZMod.natCast_val]⟩
-
 theorem closure_slX_slY (hK : Nat.card K = p) :
     Subgroup.closure ({slX, slY} : Set (StatedSL 3 K)) = heisSL := by
   apply le_antisymm
@@ -184,10 +175,6 @@ theorem not_pow_four_dvd_card_statedSL (hK : Nat.card K = p) :
   · have := Nat.dvd_sub (dvd_pow_self p three_ne_zero) h3
     rw [Nat.sub_sub_self (Nat.one_le_pow _ _ hp'.pos)] at this
     exact hp'.one_lt.ne' (Nat.dvd_one.1 this)
-
-theorem charP_of_card_prime (hK : Nat.card K = p) : CharP K p := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hK, pow_one])
 
 theorem slX_pow_p (hK : Nat.card K = p) : (slX : StatedSL 3 K) ^ p = 1 := by
   have := charP_of_card_prime hK

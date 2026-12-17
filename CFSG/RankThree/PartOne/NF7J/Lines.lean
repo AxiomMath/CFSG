@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K1320.Pair
 public import CFSG.RankThree.PartOne.NF7J.LRoots2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -98,7 +99,7 @@ theorem linesComm_of
   obtain ⟨fI, hfI1, hfIp, hmI⟩ := hmodel'
   have hJ : JGood p E c' I := S13K.jGood_of_row1 h' hF' rfl ⟨fI, hfI1, hfIp, hmI⟩
   obtain ⟨K, hKf, hKfin, hK, ρ, hρ⟩ := exists_psl3Data hGA hJ hfIp hmI
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨τ, hAt, hkz, hk, hse⟩ := S13K.kfAt_of_cover hJ hρ hK hfI1 hfIp hs hsI
   obtain ⟨τ', hAt', hkz', hk', hte⟩ := S13K.kfAt_of_cover hJ hρ hK hfI1 hfIp ht htI
   have hff : fI = f := K1320.psl_two_degree_eq hAt.2.1 (hkfat s hs).2.1

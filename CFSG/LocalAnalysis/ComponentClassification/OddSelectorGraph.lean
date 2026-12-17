@@ -130,12 +130,12 @@ theorem graph_component_lift (hm : 3 ≤ m) (B : GL (Fin m) k)
   have hX₁ : CFSG.Assembly.IsComponentOf Xh
       ((OuterAutomorphisms.inner (projectiveSL m k)).comap c ⊓
         CatalogueBGraphForm.isometryGroup m k B⁻¹) := by
-    refine isComponentOf_of_le hXh (le_inf hXhI hXhO) ?_
+    refine Assembly.IsComponentOf.of_le_of_le hXh (le_inf hXhI hXhO) ?_
     intro g hg
     exact ⟨hg.1, isometryGroup_le_comap_centralizer B hg.2⟩
   have hnormal : ((OuterAutomorphisms.inner (projectiveSL m k)).comap c).Normal :=
     (OuterAutomorphisms.inner_normal (projectiveSL m k)).comap c
-  refine ⟨hX₁.1.trans inf_le_right, assembly_isSubnormal_trans hX₁.2.1
+  refine ⟨hX₁.1.trans inf_le_right, Assembly.IsSubnormal.trans hX₁.2.1
     (CFSG.Assembly.IsSubnormal.step inf_le_right ?_ (CFSG.Assembly.IsSubnormal.refl _)), hX₁.2.2⟩
   rw [inf_subgroupOf_right]
   exact hnormal.subgroupOf _

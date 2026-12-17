@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsD
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
 public import CFSG.Walter.Bender1970.S1.Rank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,8 +31,8 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem two_le_of_P17_64_2 {D : Data G} {p n : ℕ} (hn : P17_64_2 D p n) : 2 ≤ n := by
   rcases hn with ⟨⟨A, B, gA, gB, e, hA, hB⟩, -⟩ | ⟨⟨A, B, gA, gB, e, hA, hB⟩, -⟩
-  · exact uc22p20g_two_le_of_isL2 hA
-  · exact uc22p20g_two_le_of_isL2 hA
+  · exact UC22.two_le_of_isL2 hA
+  · exact UC22.two_le_of_isL2 hA
 
 theorem pRank_le_two_of_isU3 {X : Type} [Group X] [Finite X] {n r : ℕ}
     (h : IsU3 X n) (hr : r.Prime) (hr2 : r ≠ 2) :
@@ -58,14 +59,14 @@ theorem center_eq_bot_bar2_lp {D : Data G} {p n : ℕ}
       (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hA)
     have : Finite B := CFSG.LieType.Simplicity.finite_of_statedClassicalModel
       (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hB)
-    refine CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e ?_
+    refine GorensteinWalter.center_eq_bot_of_mulEquiv e ?_
     rw [Subgroup.center_prod, center_eq_bot_of_lieModel_psl2 hA,
       center_eq_bot_of_lieModel_psl2 hB, Subgroup.bot_prod_bot]
   · have : Finite A := CFSG.LieType.Simplicity.finite_of_statedClassicalModel
       (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hA)
     have : Finite B := CFSG.LieType.Simplicity.finite_of_statedClassicalModel
       (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hB)
-    refine CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e ?_
+    refine GorensteinWalter.center_eq_bot_of_mulEquiv e ?_
     rw [Subgroup.center_prod, center_eq_bot_of_lieModel_psl2 hA, center_eq_bot_of_isU3 hB,
       Subgroup.bot_prod_bot]
 
@@ -166,7 +167,7 @@ theorem pRank_eq_three_of_P17_64_2 {D : Data G}
   · have hbar := pRank_bar2_lp_le_three' hp'.1 hp'.2 hu3
     have hsp : CFSG.Open.pRank p (Sp D p) = 0 := by
       rw [hspbot]
-      refine CFSG.LocalAnalysis.GLTheoremA.pRank_eq_zero_of_not_dvd_card hp'.1 (H := ⊥) ?_
+      refine HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd hp'.1 (H := ⊥) ?_
       rw [Subgroup.card_bot]
       exact hp'.1.not_dvd_one
     omega

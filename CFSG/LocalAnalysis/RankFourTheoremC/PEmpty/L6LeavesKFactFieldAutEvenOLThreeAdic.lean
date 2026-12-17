@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenProj
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenAbs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenOLThreeArith
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -59,9 +60,6 @@ noncomputable def resQuot (Q : Subgroup (V ≃ₗ[F] V)) (W : Submodule F V)
     refine LinearEquiv.ext fun x => ?_
     obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective W x
     rfl
-
-theorem add_self_eq_zero_of_charTwo [CharP F 2] (x : V) : x + x = 0 := by
-  rw [← two_smul F x, (CharTwo.two_eq_zero : (2 : F) = 0), zero_smul]
 
 theorem resHom_injective [CharP F 2] {Q : Subgroup (V ≃ₗ[F] V)} (hQ : IsPGroup 3 Q)
     (W : Submodule F V) (h : ∀ g ∈ Q, W.map (g : V →ₗ[F] V) = W) :

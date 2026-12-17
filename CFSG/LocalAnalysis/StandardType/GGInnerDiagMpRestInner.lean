@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyThreeHypSix
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagUnitary
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -39,7 +40,7 @@ theorem matConjImage_gu_subset_inn [Finite K] {n d : ℕ} (hK : Nat.card K = (2 
   obtain ⟨l, hl⟩ := exists_norm_eq hq hK hμ0 hμq
   set A' := Matrix.GeneralLinearGroup.scalar (Fin d) l⁻¹ * A with hA'
   have hA'U : ((A' : Matrix (Fin d) (Fin d) K).map σ)ᵀ * (A' : Matrix (Fin d) (Fin d) K) = 1 := by
-    rw [hA', coe_scalar_mul, transpose_map_smul, Matrix.smul_mul, Matrix.mul_smul,
+    rw [hA', coe_scalar_mul, adj_smul, Matrix.smul_mul, Matrix.mul_smul,
       hA, smul_smul, smul_smul, hσ, ← hl]
     have h0 : ((l⁻¹ : Kˣ) : K) ^ 2 ^ n * ((l⁻¹ : Kˣ) : K) * (l : K) ^ (2 ^ n + 1) = 1 := by
       have hinv : ((l⁻¹ : Kˣ) : K) * (l : K) = 1 := Units.inv_mul l
@@ -79,7 +80,7 @@ theorem matConjImage_gu_subset_inn [Finite K] {n d : ℕ} (hK : Nat.card K = (2 
         inv_pow, inv_mul_cancel]
     rw [← Matrix.GeneralLinearGroup.val_det_apply, h, Units.val_one]
   have hSU : ((S : Matrix (Fin d) (Fin d) K).map σ)ᵀ * (S : Matrix (Fin d) (Fin d) K) = 1 := by
-    rw [hS, coe_scalar_mul, transpose_map_smul, Matrix.smul_mul, Matrix.mul_smul, hA'U,
+    rw [hS, coe_scalar_mul, adj_smul, Matrix.smul_mul, Matrix.mul_smul, hA'U,
       smul_smul, hσ]
     have h0 : ((ν⁻¹ : Kˣ) : K) ^ 2 ^ n * ((ν⁻¹ : Kˣ) : K) = 1 := by
       rw [← Units.val_pow_eq_pow_val, ← Units.val_mul, ← pow_succ, inv_pow, hνq, inv_one,

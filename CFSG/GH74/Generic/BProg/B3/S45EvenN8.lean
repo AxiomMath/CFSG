@@ -50,13 +50,13 @@ theorem table_data_of_ne_yAut (hc : Ctx21 G x K A a D J) (hax : a ≠ x)
     (hc.cA_eq x hxA hcs).elim hx1 (fun h => hax h.symm)
   have hq : IsQuasisimple ↥(PumpCalc.bar a J) := (FalseCtxS45Comp.isComponent_bar hJ).1
   have hZ : IsPGroup 2 ↥(Subgroup.center ↥(PumpCalc.bar a J)) :=
-    isPGroup_two_center_of_subnormal (pPrimeCore_quotient_eq_bot ↥(centralizer ({a} : Set G)))
+    isPGroup_two_center_of_subnormal (Uniqueness.pPrimeCore_quotient_pPrimeCore ↥(centralizer ({a} : Set G)))
       (FalseCtxS45Comp.isComponent_bar hJ).2
   have hGH : GHList (↥(PumpCalc.bar a J) ⧸ Subgroup.center ↥(PumpCalc.bar a J)) :=
     ghList_of_quasisimple hc.hyp.simple hc.hyp.nonab hc.hyp.kgh hc.obs.y_ord hq
   have hy := orderOf_yAut hJ hxY hxJ hx2 hnc
   have hHK : H ≤ K := hH.1.trans inf_le_left
-  have hord := orderOf_psi heK he2
+  have hord := OddStandard.Solomon75.cn_orderOf_mk heK he2
   obtain ⟨hS, hSn, hL2⟩ := hKC _ hord
   have hHe : IsPCompIn 2 (K ⊓ centralizer ({e} : Set G)) H := by rw [← hWe]; exact hH
   have hmap := FalseCtxS45K.map_eq_derived heK he2 hS hHe
@@ -212,7 +212,7 @@ theorem N8_false_of_ctx_s45_ea {G : Type} [Group G] [Finite G] {x : G} {K A : Su
   refine false_of_ctx_s45_glue_ea hc hP hcen hKC hLoc (fun _ _ hJ => locBal32_M12 hJ)
     S45TableB.s45Table_proved hEven hab hnot hbal
     (fun hb hn => Lemma212Aux.le_pumpUp_of_not_le_cSec hc.obs.comp hb hn) ?_
-    (fun h => Lemma212S45.pLayerOf_self h)
+    (fun h => PumpH1.pLayerOf_self h)
   intro hax H hH
   have hyK : a ∈ K ⊔ zpowers x := by
     have : a ∈ E ⊔ zpowers x := hAE ▸ hc.a_mem

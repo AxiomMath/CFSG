@@ -73,3 +73,16 @@ theorem finrank_H1_SL5ExteriorTwo {ρ : Representation (ZMod 2) Γ W}
   rw [card_H1_eq_of_card ρ hβ card_Z1A_wedge, pow_zero]
 
 end CFSG.Quasithin.JonesParshall
+
+end
+
+namespace CFSG.Quasithin.H13.L3319
+open CFSG.Quasithin.JonesParshall (wedgeRep)
+open Matrix
+open scoped IsMulCommutative
+
+public theorem wedgeRep_mul_apply (g h : SpecialLinearGroup (Fin 5) (ZMod 2)) (x : Fin 10 → ZMod 2) :
+    wedgeRep (g * h) x = wedgeRep g (wedgeRep h x) := by
+  rw [map_mul, mul_apply_eq_comp]
+
+end CFSG.Quasithin.H13.L3319

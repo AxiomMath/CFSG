@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldArithmetic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -151,7 +153,7 @@ theorem l34BorelFact : L34BorelFact := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, _, _, hk, ⟨e⟩⟩ := exists_mulEquiv_projectiveSL_of_lieModel hX
   have : CharP k 2 :=
-    CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card (n := 2)
+    char_two_of_card (n := 2)
       (by rw [hk]; norm_num)
   set P := projectiveSL 3 k
   have hS2 : IsPGroup 2 (S.map e.toMonoidHom) := hS.2.1.map _

@@ -187,7 +187,7 @@ private theorem firstCase_cyclic_P0_commutator_oddCore_eq_bot_of_a7
     exact (pPrimeCore_normal (p := 2) (G := ↥M)).conj_mem
       o0 ho0 ⟨m, hm⟩
   have hE_norm_O : E ≤ Subgroup.normalizer (O : Set G) :=
-    (componentLayerOf_isNormalIn M).1.trans (le_normalizer_of_isNormalIn hOnorm)
+    (componentLayerOf_isNormalIn M).1.trans (le_normalizer_of_isNormalIn_local hOnorm)
   have hcommEO : ⁅E, O⁆ = ⊥ :=
     componentLayerOf_centralizes_solvable_of_le_normalizer
       M O hOleM hOsolv hE_norm_O
@@ -432,7 +432,7 @@ public theorem firstCase_cyclic_U_inter_M_eq_P0_sup_B_inter_M_of_a7
       exact hoO
     have hoB : (o : G) ∈ od.d.bg.B := (Subgroup.mem_inf.mp hoBM).1
     have hoU : (o : G) ∈ od.d.bg.U :=
-      BenderGlauberman.mem_U_of_mem_B_s4 od.d.bg hoB
+      BenderGlauberman.mem_U_of_mem_B od.d.bg hoB
     have hoM : (o : G) ∈ M := (Subgroup.mem_inf.mp hoBM).2
     exact Subgroup.mem_inf.mpr ⟨hoU, hoM⟩
   have hsup_le_Y0 : O0 ⊔ P0M ≤ Y0 := sup_le hO0_le_Y0 hP0M_le_Y0

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22L3FrameSplit
 import CFSG.LocalAnalysis.UniquenessCase.UC22L3FrameMap
 import CFSG.LocalAnalysis.UniquenessCase.UC22L3LinFrame
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open Subgroup CFSG.GH74.KGroups.L3Eps CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open scoped MatrixGroups
-
-private theorem card_sl_two (K : Type) [Field K] [Fintype K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) =
-      Fintype.card K * (Fintype.card K ^ 2 - 1) := by
-  have h1 := Matrix.card_SL_mul_card_units (n := Fin 2) (R := K)
-  rw [Matrix.card_GL_field, Fin.prod_univ_two, Nat.card_units, Nat.card_eq_fintype_card (α := K)]
-    at h1
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one] at h1
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  have e : Fintype.card K ^ 2 - Fintype.card K = Fintype.card K * (Fintype.card K - 1) := by
-    rw [Nat.mul_sub, mul_one, sq]
-  rw [e, ← mul_assoc] at h1
-  have h2 := Nat.eq_of_mul_eq_mul_right (by omega) h1
-  rw [h2, mul_comm]
 
 theorem l3FrameExists_psl : L3FrameExists .PSL := by
   intro X _ _ p hp hp5 hX
@@ -78,7 +65,7 @@ theorem l3FrameExists_psl : L3FrameExists .PSL := by
   ·
     rw [Subgroup.card_map_of_injective φ.symm.injective, blockSub,
       ← Nat.card_congr (MonoidHom.ofInjective (blockEmb_injective (F := K))).toEquiv,
-      card_sl_two, ← Nat.card_eq_fintype_card, hcard]
+      card_sl_two_of_fintype, ← Nat.card_eq_fintype_card, hcard]
   ·
     rw [L3Frame.comap_Kb, hFr, L3Lin.linFrame_Kb]
     ext α

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KF.U4Act
 public import CFSG.RankThree.PartOne.KF.U4Ambient
 public import CFSG.RankThree.PartOne.KF.U4Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -176,7 +178,7 @@ theorem zElt_mem_blk {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ p) :
   refine diagU_torusElt_mem_blk R.hab ?_
   have : (ζ : K) ^ p = 1 := by
     rw [← Units.val_pow_eq_pow_val, hζ.pow_eq_one, Units.val_one]
-  exact bar_eq_inv_of_pow_eq_one C.hU C.hpq this
+  exact GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one C.hU C.hpq this
 
 theorem phi_zElt_mem_blkG {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ p) :
     C.phi (R.zElt hζ) ∈ C.blkG R.hab := ⟨R.zElt hζ, R.zElt_mem_blk hζ, rfl⟩
@@ -307,7 +309,7 @@ theorem autMovedInG_le_blkG : autMovedInG E R.t ≤ C.blkG R.hab := by
   refine diagU_torusElt_mem_blk R.hab ?_
   have : (η : K) ^ p = 1 := by
     rw [← Units.val_pow_eq_pow_val, hηp, Units.val_one]
-  exact bar_eq_inv_of_pow_eq_one C.hU C.hpq this
+  exact GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one C.hU C.hpq this
 
 theorem inf_centralizer_eq (hK : kZero p E R.t = C.blkG R.hab) :
     E ⊓ Subgroup.centralizer (kZero p E R.t : Set G) = autFixedInG E R.t := by
@@ -327,18 +329,6 @@ theorem inf_centralizer_eq (hK : kZero p E R.t = C.blkG R.hab) :
     refine Subgroup.mem_centralizer_iff.mpr fun b' hb' => ?_
     exact (Subgroup.mem_centralizer_iff.mp (R.blkG_le_centralizer hb') e he).symm
 
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  have h1 : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B :=
-    Subgroup.map_center_eq e
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e x ∈ Subgroup.center B := by
-    rw [← h1]
-    exact Subgroup.mem_map_of_mem e.toMonoidHom hx
-  rw [h, Subgroup.mem_bot] at hx'
-  exact Subgroup.mem_bot.mpr (e.injective (hx'.trans (map_one e).symm))
-
 theorem kZero_eq_blkG (hqs : IsQuasisimple ↥(blk C.hU R.hab))
     (hzc : Subgroup.center ↥(blk C.hU R.hab) = ⊥) : kZero p E R.t = C.blkG R.hab := by
   obtain ⟨ζ, hζ⟩ := C.exists_unit_root
@@ -351,7 +341,7 @@ theorem kZero_eq_blkG (hqs : IsQuasisimple ↥(blk C.hU R.hab))
     R.blkG_normalized ?_ ?_ (R.phi_zElt_mem_blkG hζ) (R.phi_zElt_mem_E hζ) (R.phi_zElt_ne_one hζ)
     (fun e he => R.exists_decomp_fixed hζ he)
   · exact LocalCores.isQuasisimple_of_mulEquiv (C.blkGEquiv R.hab).symm hqs
-  · exact center_eq_bot_of_mulEquiv (C.blkGEquiv R.hab) hzc
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv (C.blkGEquiv R.hab) hzc
 
 end Refl
 

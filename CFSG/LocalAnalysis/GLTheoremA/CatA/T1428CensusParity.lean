@@ -5,6 +5,7 @@ public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.Adapters.LinearCatalog
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinearGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -149,7 +150,7 @@ theorem card_component_quotient_eq_two_pow_mul_odd
     have hi0 : i ≠ 0 := by omega
     have hqeven' : Even (q ^ i) := by
       simpa [q] using Even.pow_of_ne_zero (by simpa [q] using hqeven) hi0
-    have hqi1 : 1 ≤ q ^ i := one_le_pow_of_one_le' (by omega) i
+    have hqi1 : 1 ≤ q ^ i := one_le_pow_of_one_le (by omega) i
     exact Nat.Even.sub_odd hqi1 hqeven' odd_one
   have hq1dvdP : q - 1 ∣ P := by
     have h2mem : 2 ∈ Finset.Icc 2 m := Finset.mem_Icc.mpr ⟨le_rfl, hm⟩
@@ -236,7 +237,7 @@ theorem linear_no_l2_component_of_even_exponent
   have heq : 2 ^ (m * (m - 1) / 2 * (s * j)) * O₁ = 2 ^ r * O₂ := by
     rw [← hcard₁, hcard₂]
   obtain ⟨hexp, -⟩ :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.FFL.two_pow_mul_odd_inj hO₁ hO₂ heq
+    two_pow_mul_odd_eq hO₁ hO₂ heq
   have hevenA : Even (m * (m - 1) / 2 * (s * j)) := by
     obtain ⟨t, rfl⟩ := hs_even
     refine ⟨m * (m - 1) / 2 * (t * j), ?_⟩

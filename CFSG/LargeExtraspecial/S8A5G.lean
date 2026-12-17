@@ -3,12 +3,13 @@ module
 public import CFSG.CGT.Timmesfeld75.Defs
 public import CFSG.LargeExtraspecial.S8A5A
 public import CFSG.LargeExtraspecial.S8FiveB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -64,7 +65,7 @@ theorem t_mem_A1_of_mem_inf (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
   refine ⟨mem_A1.mpr ⟨ht, htNτ, hcent⟩, ?_, ?_⟩
   · intro htz
     have hττ : τ * τ = 1 := mul_self_of_mem_Lbar S haQ hτL
-    rcases eq_one_or_eq_of_mem_zpowers hττ htz with h | h
+    rcases mem_zpowers_involution hττ htz with h | h
     · exact ht1 h
     · exact hτt h.symm
   ·

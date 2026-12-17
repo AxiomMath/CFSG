@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.RankOneA1
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.RankOneIndex
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOneLieSylowRee
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

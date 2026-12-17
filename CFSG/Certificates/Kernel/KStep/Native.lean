@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.KStep.Defs
 import CFSG.Monster.AxisCount.DenseNative
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -194,9 +195,6 @@ theorem kn_kappaT_eq (p : Array ℕ) (a : ℕ) : Native.kappaT (Native.betaTab p
   refine kn_xorSum_congr fun i hi => kn_xorSum_congr fun j hj => ?_
   rw [kn_betaTab_get p hi hj]
 
-theorem applyGD_e (c : Native.Ctx) (g : Native.GD) (v : Native.DVec) :
-    (Native.applyGD c g v).e = v.e + g.eNew := rfl
-
 theorem applyGD_resA (h2 : 2 * h = 1) (c : Native.Ctx) (g : Native.GD) (v : Native.DVec) {z : ℕ}
     (hz : z < 300) :
     resM h (Native.applyGD c g v) z = h ^ (2 * g.latS) *
@@ -210,7 +208,7 @@ theorem applyGD_resA (h2 : 2 * h = 1) (c : Native.Ctx) (g : Native.GD) (v : Nati
     rw [he, pow_add, pow_add]
     linear_combination (h ^ v.e * h ^ (2 * g.latS)) * kn_pow_cancel h2 (g.eNew - 2 * g.latS)
   unfold resM
-  rw [Native.applyGD_getD, ite_eq_left hz, kn_latA_getD _ _ hz, applyGD_e]
+  rw [Native.applyGD_getD, ite_eq_left hz, kn_latA_getD _ _ hz, CFSG.Monster.AxisCount.Native.applyGD_e]
   simp only [Native.getElem!_eq_getD']
   push_cast
   rw [mul_assoc, key]
@@ -227,7 +225,7 @@ theorem applyGD_resX (h2 : 2 * h = 1) (c : Native.Ctx) (g : Native.GD) (v : Nati
     linear_combination (h ^ v.e) * kn_pow_cancel h2 g.eNew
   unfold resM
   rw [Native.applyGD_getD, ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel_left,
-    kn_scatter_getD _ _ _ _ hq, applyGD_e]
+    kn_scatter_getD _ _ _ _ hq, CFSG.Monster.AxisCount.Native.applyGD_e]
   push_cast
   rw [mul_assoc, key, Finset.sum_mul]
   refine Finset.sum_congr rfl fun p _ => ?_
@@ -251,7 +249,7 @@ theorem applyGD_resW (h2 : 2 * h = 1) (c : Native.Ctx) (g : Native.GD) (v : Nati
     Finset.sum_congr rfl fun p hp => by rw [zero_add, kn_wMul_getD _ _ (Finset.mem_range.1 hp)]
   unfold resM
   rw [Native.applyGD_getD, ite_eq_right (by omega), ite_eq_right (by omega), Nat.add_sub_cancel_left,
-    kn_scatter_getD _ _ _ _ hk, hS, applyGD_e]
+    kn_scatter_getD _ _ _ _ hk, hS, CFSG.Monster.AxisCount.Native.applyGD_e]
   simp only [Native.getElem!_eq_getD']
   push_cast
   rw [mul_assoc, key]
@@ -307,9 +305,6 @@ theorem sum_scat_single {n : ℕ} {T : ℕ → List (ℕ × ℤ)} {σ : ℕ → 
     intro h
     exact hex ⟨p, Finset.mem_range.1 hp, h⟩
 
-theorem thetaTab_get {a : ℕ} (ha : a < 4096) : (Native.thetaTab ())[a]! = thetaN a :=
-  kn_map_range_get thetaN ha
-
 theorem kn_key_pair : ∀ q < 552, keyQ q ≠ (0, 0) := by decide +kernel
 
 theorem kn_dual_pow_ne : ∀ i < 24, dualN (2 ^ i) ≠ 0 := by decide +kernel
@@ -335,7 +330,7 @@ theorem keyQ_ne_zero {q : ℕ} (hq : q < 98280) : keyQ q ≠ (0, 0) := by
   unfold keyQ Native.keyAt at h1 h2
   by_cases hp2 : q < 49704
   · simp only [hp1, hp2, ↓reduceIte] at h1 h2
-    rw [h1, thetaTab_get (by norm_num), kn_thetaN_zero, Nat.zero_xor] at h2
+    rw [h1, KeysOKAux.thetaTab_at (by norm_num), kn_thetaN_zero, Nat.zero_xor] at h2
     exact kn_dual_pow_ne _ (Nat.mod_lt _ (by norm_num)) h2
   · simp only [hp1, hp2, ↓reduceIte] at h1
     have hi : (q - 49704) / 64 < (Native.octTab ()).size := by rw [kn_octTab_size]; omega
@@ -350,22 +345,9 @@ theorem keyQ_ne_zero {q : ℕ} (hq : q < 98280) : keyQ q ≠ (0, 0) := by
     · rw [Nat.xor_zero] at h1
       exact hne0 h1
 
-theorem kn_mkCtx_keys :
-    (Native.mkCtx ()).keys = (Array.range 98280).map (Native.keyAt (Native.thetaTab ())) :=
-  rfl
-
 theorem mkCtx_keys {p : ℕ} (hp : p < 98280) : (Native.mkCtx ()).keys[p]! = keyQ p := by
   rw [kn_mkCtx_keys, kn_map_range_get _ hp]
   rfl
-
-theorem kn_foldl_insert_of_ne (f : ℕ → ℕ) (k : ℕ) :
-    ∀ (l : List ℕ) (m : Std.HashMap ℕ ℕ), (∀ q ∈ l, f q ≠ k) →
-      (l.foldl (fun m p => m.insert (f p) p) m)[k]? = m[k]?
-  | [], _, _ => rfl
-  | a :: l, m, h => by
-    rw [List.foldl_cons, kn_foldl_insert_of_ne f k l _ fun q hq => h q (List.mem_cons_of_mem _ hq),
-      Std.HashMap.getElem?_insert]
-    simp [h a List.mem_cons_self]
 
 theorem kn_foldl_insert (f : ℕ → ℕ) :
     ∀ (l : List ℕ) (m : Std.HashMap ℕ ℕ), l.Nodup → (∀ p ∈ l, ∀ q ∈ l, f p = f q → p = q) →
@@ -380,9 +362,6 @@ theorem kn_foldl_insert (f : ℕ → ℕ) :
       exact (List.nodup_cons.1 hnd).1 hq
     · exact kn_foldl_insert f l _ (List.nodup_cons.1 hnd).2
         (fun p hp q hq => hinj p (List.mem_cons_of_mem _ hp) q (List.mem_cons_of_mem _ hq)) p hp
-
-theorem kn_mkCtx_pos : (Native.mkCtx ()).pos = Native.mkPos (Native.mkCtx ()).keys := by
-  simp only [Native.mkCtx, Native.mkCtxOf]
 
 theorem mkCtx_find (hG : KeysGood) {p : ℕ} (hp : p < 98280) :
     (Native.mkCtx ()).find (keyQ p).1 (keyQ p).2 = p := by
@@ -402,11 +381,7 @@ theorem mkCtx_find (hG : KeysGood) {p : ℕ} (hp : p < 98280) :
     (List.range 98280) ∅ List.nodup_range hinj p (List.mem_range.2 hp)
   rw [← mkCtx_keys hp]
   unfold Native.Ctx.find
-  rw [kn_mkCtx_pos, Native.mkPos, Std.HashMap.getD_eq_getD_getElem?, h, Option.getD_some]
-
-theorem mkCtx_th : (Native.mkCtx ()).th = Native.thetaTab () := rfl
-
-theorem mkCtx_tau : (Native.mkCtx ()).tau = Native.mkTauTab () := rfl
+  rw [CertificateChecks.KernelKDense.mkCtx_pos, Native.mkPos, Std.HashMap.getD_eq_getD_getElem?, h, Option.getD_some]
 
 theorem kn_xiT (a : ℕ) : conjXiN (false, a, 0) = (false, a &&& 4032, gammaLowN (a % 64)) := by
   simp only [conjXiN, Pauli.s, Pauli.a, Pauli.d, Nat.zero_mod, kn_parN_zero, Bool.false_eq_true,
@@ -445,7 +420,7 @@ theorem fastAct_perm {arr : Array Nat} (_hv : Native.permValid arr = true) {a d 
     Native.fastAct (Native.tabTPerm arr (Native.betaTab arr) (Native.thetaTab ()))
         (Native.tabDPerm arr (Native.thetaTab ())) (false, a, d) =
       (kappaN arr a, permCN arr a, thetaN (permCN arr a) ^^^ permDN arr (thetaN a ^^^ d)) :=
-  fastAct_perm_T thetaTab_get ha hd
+  fastAct_perm_T KeysOKAux.thetaTab_at ha hd
 
 theorem fastAct_xi {a d : ℕ} (ha : a < 4096) (hd : d < 4096) :
     Native.fastAct (Native.tabT conjXiN) (Native.tabD conjXiN) (false, a, d) =
@@ -460,3 +435,79 @@ theorem fastAct_xi {a d : ℕ} (ha : a < 4096) (hd : d < 4096) :
 end CFSG.KC.KStep
 
 end
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem parN_xor (k x y b : ℕ) : parN k ((x ^^^ y) &&& b) = (parN k (x &&& b) ^^ parN k (y &&& b)) := by
+  rw [CFSG.KC.KStep.kn_parN_eq, CFSG.KC.KStep.kn_parN_eq, CFSG.KC.KStep.kn_parN_eq, ← CFSG.KC.KStep.kn_xorSum_xor]
+  exact CFSG.KC.KStep.kn_xorSum_congr fun i _ => by
+    rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_and, Bool.and_xor_distrib_right]
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem permWordN_xor (p : Array ℕ) (x y : ℕ) :
+    permWordN p (x ^^^ y) = permWordN p x ^^^ permWordN p y := kn_combN_xor _ _ _ _
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem permWordN_zero (p : Array ℕ) : permWordN p 0 = 0 := CFSG.KC.KStep.kn_combN_zero _ _
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem parN_zero (k b : ℕ) : parN k (0 &&& b) = false := by
+  rw [CFSG.KC.KStep.kn_parN_eq, Nat.zero_and]
+  exact (CFSG.KC.KStep.kn_xorSum_congr fun i _ => by simp).trans (kn_xorSum_false k)
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem dualN_lt (w : ℕ) : dualN w < 4096 := CFSG.KC.KStep.kn_packN_lt _ 12
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem permDN_zero' (arr : Array ℕ) : permDN arr 0 = 0 := by
+  have := kn_permDN_xor arr 0 0
+  simp only [Nat.xor_self] at this
+  exact this
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem pairN_xs (a d : ℕ) : pairN a d = xorSum (fun i => a.testBit i && d.testBit i) 12 := by
+  unfold pairN
+  rw [CFSG.KC.KStep.kn_parN_eq]
+  exact CFSG.KC.KStep.kn_xorSum_congr fun i _ => Nat.testBit_and a d i
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem permDN_lt (p : Array ℕ) (d : ℕ) : permDN p d < 4096 := dualN_lt _
+
+end CFSG.KC.KStep.MonoAux

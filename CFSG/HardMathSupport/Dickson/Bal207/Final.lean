@@ -6,18 +6,14 @@ public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
 public import CFSG.HardMathSupport.Dickson.Bal207.Restate
 public import CFSG.HardMathSupport.Dickson.Bal207.SU38
 public import CFSG.Open.GriessAllModelsStatement
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
-public import Certificates.Certificate2012
 public import Certificates.Certificate5118
 public import Certificates.Certificate9542
 public import Certificates.Certificate9543
 public import Certificates.Certificate9544
 public import Certificates.Certificate9545
 public import Certificates.Certificate17371
-public import Certificates.Certificate17525
-public import Certificates.Certificate17526
 public import Certificates.Certificate19954
 import CFSG.HardMathSupport.Dickson.Bal207.D4Eight
 import CFSG.HardMathSupport.Dickson.Bal207.Dvd
@@ -85,21 +81,16 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294KDOutT
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -147,11 +138,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1914TriSeitz434
 public import CFSG.RankThree.PartTwo.Sec19.Step199Proof
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
@@ -319,6 +306,20 @@ import CFSG.RankThree.S4Free.SuzukiEight
 import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 import Certificates.Certificate14953
 import Certificates.Certificate8166
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import Certificates.Data.Fam3D42
+public meta import Certificates.Data.Fam3D42
+public import Certificates.Data.Fam3D42Local
+public meta import Certificates.Data.Fam3D42Local
+public import CFSG.GH74.KGroups.NativeChecks2
+public meta import CFSG.GH74.KGroups.NativeChecks2
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43ModelData
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 

@@ -30,19 +30,6 @@ section Plane
 set_option linter.unusedSectionVars false
 
 
-theorem d4t2tp_weyl_mem_kernelReflectionGroup {L : Type} [Field L] [IsAlgClosed L]
-    {a : Fin Tag.E6.rank → Lˣ} {n : ModGL Tag.E6 L} (hn : n ∈ monomialSubgroup .E6 L)
-    (hnM : n ∈ toralRootGroup .E6 L a) :
-    weylQuotientHom .E6 L ⟨n, hn⟩ ∈ kernelReflectionGroup a := by
-  obtain ⟨w, k, hk, rfl⟩ := monomialSubgroup_le_torusWeylCosets hn
-  rw [weylQuotientHom_torus_mul hk w hn]
-  refine mem_kernelReflectionGroup_of_canonicalRep_mem_gen ?_
-  have hkM : k ∈ toralRootGroup .E6 L a := Subgroup.mem_sup_left hk
-  have e : canonicalRep (coxeterSystem Tag.E6) L w =
-      k⁻¹ * (k * canonicalRep (coxeterSystem Tag.E6) L w) := by group
-  rw [e]
-  exact mul_mem (inv_mem hkM) hnM
-
 theorem d4t2_plane_toral
     {L : Type} [Field L] [IsAlgClosed L] {ℓ : ℕ} [Fact ℓ.Prime]
     [CharP L ℓ] (hℓ3 : ℓ ≠ 3) (halg : letI := ZMod.algebra L ℓ; Algebra.IsAlgebraic (ZMod ℓ) L)
@@ -93,7 +80,7 @@ theorem d4t2_plane_toral
   have hn₁N : z * e * z⁻¹ ∈ monomialSubgroup .E6 L := hzN e heF
   have hn₁M : z * e * z⁻¹ ∈ toralRootGroup .E6 L a := hCN hzC (hF₀M heF)
   obtain ⟨g, hg, hgn⟩ := monomialToralAt_E6_three L hLp Lˣ (rootCharHom3 a) _ hn₁N
-    (d4t2tp_weyl_mem_kernelReflectionGroup hn₁N hn₁M)
+    (d4t2Cube_weyl_mem_kernelReflectionGroup hn₁N hn₁M)
     (weylQuotientHom_pow_eq_one hn₁N (conj_pow_eq_one' z (hexp e heF)))
   have hgC : g ∈ toralCentralizer .E6 L a := mem_toralCentralizer.2
     ⟨CFSG.LieType.Chevalley.rootSpan_le_adjointGroup L _ hg, conj_eq_iff_mem_centralizer.2

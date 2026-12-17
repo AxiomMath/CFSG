@@ -5,6 +5,12 @@ public import Certificates.Kernel.OmegaEight.SA3009K
 public import Certificates.Kernel.OmegaEight.Aut
 public import CFSG.Certificates.Kernel.O8SASound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_5
 
 public section
 
@@ -15,15 +21,8 @@ namespace CertificateChecks.KernelO8
 open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.EvenSmallLie.OmegaEight
   CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.KC.BfsPin (compA_unpack invCand_unpack canonK_pcomp)
-open CFSG.KLC.E8 (strictB_eq')
 
-theorem fld_eq (r o w : Nat) : Nat.land (Nat.shiftRight r o) (2 ^ w - 1) = r / 2 ^ o % 2 ^ w := by
-  change (r >>> o) &&& (2 ^ w - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
-theorem saAtK_eq (SC i : Nat) : saAtK SC i = SC / 2 ^ (64 * i) % 2 ^ 64 := fld_eq SC (64 * i) 64
-
-theorem ix13_eq (T i : Nat) : ix13 T i = T / 2 ^ (13 * i) % 8192 := fld_eq T (13 * i) 13
+theorem saAtK_eq (SC i : Nat) : saAtK SC i = SC / 2 ^ (64 * i) % 2 ^ 64 := CFSG.fld_eq_mod SC (64 * i) 64
 
 theorem saMat_eq (i : Nat) : saMat i = saAtK saCodes i := (saAtK_eq _ _).symm
 theorem saGen_eq (l : Nat) : saGen l = ix13 saGenT l := (ix13_eq _ _).symm
@@ -31,7 +30,7 @@ theorem saMul_eq (i l : Nat) : saMul i l = ix13 saMulT (Nat.add (Nat.mul 5 i) l)
   (ix13_eq _ _).symm
 theorem saPar_eq (i : Nat) : saPar i = ix13 saParT i := (ix13_eq _ _).symm
 theorem saLab_eq (i : Nat) : saLab i = Nat.land (Nat.shiftRight saLabT (Nat.mul 3 i)) 7 :=
-  (fld_eq saLabT (3 * i) 3).symm
+  (CFSG.fld_eq_mod saLabT (3 * i) 3).symm
 theorem yIdx_eq (j : Nat) : yIdx j = ix13 yIdxT j := (ix13_eq _ _).symm
 theorem rgCode_eq (j l : Nat) : rgCode j l = saAtK rgT (Nat.add (Nat.mul 5 j) l) :=
   (saAtK_eq _ _).symm
@@ -42,17 +41,8 @@ theorem invW_eq (i : Nat) : invW i =
     (Nat.land (Nat.shiftRight invWT (Nat.add (Nat.mul 32 i) 26)) 63,
       Nat.land (Nat.shiftRight invWT (Nat.add (Nat.mul 32 i) 13)) 8191,
       Nat.land (Nat.shiftRight invWT (Nat.mul 32 i)) 8191) :=
-  Prod.ext (fld_eq invWT (32 * i + 26) 6).symm
-    (Prod.ext (fld_eq invWT (32 * i + 13) 13).symm (fld_eq invWT (32 * i) 13).symm)
-
-theorem idK_eq : CFSG.KC.O8.idK = idCode := by decide +kernel
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := Nat.blt_eq.mpr h
-theorem of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.blt_eq.mp h
-theorem ble_true {a b : Nat} (h : a ≤ b) : Nat.ble a b = true := Nat.ble_eq.mpr h
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)
-theorem beq_true {a b : Nat} (h : a = b) : Nat.beq a b = true := h ▸ Nat.beq_refl a
+  Prod.ext (CFSG.fld_eq_mod invWT (32 * i + 26) 6).symm
+    (Prod.ext (CFSG.fld_eq_mod invWT (32 * i + 13) 13).symm (CFSG.fld_eq_mod invWT (32 * i) 13).symm)
 
 theorem forall_of_blocks {f : Nat → Bool} {B k r : Nat} (h : ∀ s < k, allBlk (B * s) f B = true)
     (hr : allBlk (B * k) f r = true) : ∀ i < B * k + r, f i = true := by
@@ -68,13 +58,6 @@ theorem forall_of_blocks {f : Nat → Bool} {B k r : Nat} (h : ∀ s < k, allBlk
 theorem ns_bind : ∀ p < 120, nsArr[p]! = pg 8 255 NSP p := by decide +kernel
 
 theorem ni_bind : ∀ v < 256, nsIdx[v]! = pg 8 255 NIP v := by decide +kernel
-
-theorem perm_of_head {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {D : List (List Int)}
-    (h : headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) :
-    allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true := by
-  unfold headK at h
-  simp only [bAnd_iff] at h
-  exact h.2.2.2.2.1
 
 theorem wordEqK_of {S SI : Nat → Nat} {kS : Nat} {wd : List Int} (h : lettersK kS wd = true) :
     wordEqK 360 9 (mask 9) (pidn 360 9) S SI kS wd (wordK 360 9 (mask 9) (pidn 360 9) S SI wd) =
@@ -100,13 +83,13 @@ theorem omegaS_bind : omegaS.size = 17 ∧ ∀ j < 17, omegaS[j]! = unpack 360 9
   ⟨chainOmP.1.2.2.2.1, chainOmP.1.2.2.2.2.1⟩
 
 theorem sylowW_eq {wd : List Int} (h : lettersK 8 wd = true) : sylowW wd = unpack 360 9 (wS wd) :=
-  (wordEqK_sound sylowS_bind (perm_of_head SY.head) (wordEqK_of h)).1
+  (wordEqK_sound sylowS_bind (CFSG.KC.O8.perm_head SY.head) (wordEqK_of h)).1
 
 theorem autW_eq {wd : List Int} (h : lettersK 18 wd = true) : autW wd = unpack 360 9 (wA wd) :=
-  (wordEqK_sound autS_bind (perm_of_head AQ.head) (wordEqK_of h)).1
+  (wordEqK_sound autS_bind (CFSG.KC.O8.perm_head AQ.head) (wordEqK_of h)).1
 
 theorem omegaW_eq {wd : List Int} (h : lettersK 17 wd = true) : omegaW wd = unpack 360 9 (wO wd) :=
-  (wordEqK_sound omegaS_bind (perm_of_head OmP.head) (wordEqK_of h)).1
+  (wordEqK_sound omegaS_bind (CFSG.KC.O8.perm_head OmP.head) (wordEqK_of h)).1
 
 theorem compA_pc {p q : Nat} (hp : cn p = true) (hq : cn q = true) :
     compA 360 (unpack 360 9 p) (unpack 360 9 q) = unpack 360 9 (pc p q) := compA_unpack hp hq
@@ -124,10 +107,6 @@ theorem conjArr_cj {c x : Nat} (hc : cn c = true) (hci : cn (pinv c) = true)
   rw [invCand_pinv hp, compA_pc hc hx, compA_pc (cn_pc hc hx) hci]
   rfl
 
-theorem getD_map_of_lt {α β : Type} (f : α → β) {l : List α} (d : α) (d' : β) {j : Nat}
-    (h : j < l.length) : (l.map f).getD j d' = f (l.getD j d) := by
-  simp [List.getD_eq_getElem?_getD, h]
-
 theorem rgLen_eq : ∀ j < 38, rgLen j = 4 := by decide
 
 theorem repGens_length {j : Nat} (hj : j < 38) : (repGens j).length = 5 := by
@@ -138,7 +117,7 @@ theorem repGens_length {j : Nat} (hj : j < 38) : (repGens j).length = 5 := by
 
 theorem repArrs_get {j : Nat} (hj : j < 38) (h : lettersK 8 (repWords.getD j []) = true) :
     repArrs.getD j #[] = unpack 360 9 (wS (repWords.getD j [])) := by
-  rw [repArrs, getD_map_of_lt sylowW [] #[] (by simp [repWords]; omega), sylowW_eq h]
+  rw [repArrs, CFSG.getD_map_of_lt sylowW [] #[] (by simp [repWords]; omega), sylowW_eq h]
 
 theorem rgJ_ok : ∀ j < 38, rgJ j = true :=
   forall_of_blocks (B := 8) (k := 4) (fun s hs => by
@@ -164,7 +143,7 @@ theorem repGens_get {j l : Nat} (hj : j < 38) (hl : l < 5) :
     (repGens j).getD l #[] = unpack 360 9 (rgK j l) ∧ rgOK j l = true := by
   have hlen := rgLen_eq j hj
   have hr := allN_spec (rgJ_ok j hj) l hl
-  rw [ble_true (by omega : l ≤ rgLen j)] at hr
+  rw [CFSG.ble_true (by omega : l ≤ rgLen j)] at hr
   refine ⟨?_, hr⟩
   unfold rgOK at hr
   simp only [bAnd_iff] at hr
@@ -172,11 +151,11 @@ theorem repGens_get {j l : Nat} (hj : j < 38) (hl : l < 5) :
   have e1 : (cent0Words.getD (repTypes.getD j 0) []).length = 4 := hlen
   rcases Nat.lt_or_ge l 4 with h | h
   · rw [repGens, List.getD_append _ _ _ _ (by rw [List.length_map, e1]; exact h),
-      getD_map_of_lt _ [] #[] (by rw [e1]; exact h),
-      conjArrs, getD_map_of_lt autW [] #[] (by simp [conjWords]; omega), autW_eq h1, omegaW_eq h2,
+      CFSG.getD_map_of_lt _ [] #[] (by rw [e1]; exact h),
+      conjArrs, CFSG.getD_map_of_lt autW [] #[] (by simp [conjWords]; omega), autW_eq h1, omegaW_eq h2,
       conjArr_cj h3 h4 h5 h6]
     unfold rgK
-    rw [blt_true (by omega : l < rgLen j)]
+    rw [CFSG.blt_t (by omega : l < rgLen j)]
   · have hl4 : l = 4 := by omega
     subst hl4
     have hk := allN_spec kReps j hj
@@ -211,11 +190,11 @@ theorem sa_facts_k : SAFacts where
     simp only [bAnd_iff, Nat.blt_eq] at h
     rw [saGen_eq, saMat_eq, sylowGens_getElem! hl, genAP.2 _ (sylowIdx_lt hl)]
     exact ⟨h.1, acts_of h.2⟩
-  id0 := by rw [saMat_eq, Nat.eq_of_beq_eq_true kId, idK_eq]
+  id0 := by rw [saMat_eq, Nat.eq_of_beq_eq_true kId, CFSG.KC.O8P.idK_eq]
   closed i hi l hl := by
     have h := closed_ok i hi
     unfold saClosedAt at h
-    simp only [strictB_eq'] at h
+    simp only [CFSG.KC.C690.gcSB] at h
     have h2 := Nat.eq_of_beq_eq_true (allN_spec h l hl)
     rw [matMulK_eq] at h2
     simp only [saMat_eq, saGen_eq, saMul_eq]
@@ -223,8 +202,8 @@ theorem sa_facts_k : SAFacts where
   tree i hi h0 := by
     have h := allN_spec kTree i hi
     unfold saTreeAt at h
-    rw [beq_false (by omega : i ≠ 0)] at h
-    simp only [strictB_eq', bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
+    rw [CFSG.nbeqF (by omega : i ≠ 0)] at h
+    simp only [CFSG.KC.C690.gcSB, bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
     rw [saPar_eq, saLab_eq, saMul_eq]
     exact h
   distinct i hi k hk e := by
@@ -236,8 +215,8 @@ theorem sa_facts_k : SAFacts where
       simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
       refine ⟨h.1, h.2.1, fun h' => ?_⟩
       have h3 := h.2.2
-      rw [blt_true h'] at h3
-      exact of_blt h3
+      rw [CFSG.blt_t h'] at h3
+      exact CFSG.lt_of_blt h3
     have hm := sorted_mono (f := fun a => saAtK saCodes (ix13 saSP a)) fun a ha => (hs a (by omega)).2.2 ha
     obtain ⟨hi1, hi2, -⟩ := hs i hi
     obtain ⟨hk1, hk2, -⟩ := hs k hk
@@ -251,17 +230,17 @@ theorem sa_facts_k : SAFacts where
     have h := allN_spec kReps j hj
     simp only [bAnd_iff] at h
     rw [yIdx_eq, saMat_eq, repArrs_get hj h.2.1]
-    exact ⟨of_blt h.1, acts_of h.2.2.2⟩
+    exact ⟨CFSG.lt_of_blt h.1, acts_of h.2.2.2⟩
   invol i hi h0 hsq := by
     have h := invol_ok i hi
     unfold involAt at h
-    rw [saMat_eq, ← matMulK_eq, ← idK_eq] at hsq
-    simp only [strictB_eq'] at h
-    rw [beq_false h0, beq_true hsq] at h
+    rw [saMat_eq, ← matMulK_eq, ← CFSG.KC.O8P.idK_eq] at hsq
+    simp only [CFSG.KC.C690.gcSB] at h
+    rw [CFSG.nbeqF h0, CFSG.beq_t hsq] at h
     simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
     obtain ⟨h1, h2, h3, h4, h5⟩ := h
     rw [invW_eq]
-    simp only [saMat_eq, yIdx_eq, ← matMulK_eq, ← idK_eq]
+    simp only [saMat_eq, yIdx_eq, ← matMulK_eq, ← CFSG.KC.O8P.idK_eq]
     exact ⟨h1, h2, h3, h4, h5⟩
   rg j hj l hl := by
     rw [repGens_length hj] at hl
@@ -273,9 +252,9 @@ theorem sa_facts_k : SAFacts where
   five j hj i hi h1 h2 h3 := by
     have h := allN_spec (fiveJ_ok j hj) i hi
     unfold fiveAt at h
-    simp only [saMat_eq, yIdx_eq, ← matMulK_eq, ← idK_eq] at h1 h2 h3
-    simp only [strictB_eq'] at h
-    rw [beq_false h1, beq_true h2, beq_true h3] at h
+    simp only [saMat_eq, yIdx_eq, ← matMulK_eq, ← CFSG.KC.O8P.idK_eq] at h1 h2 h3
+    simp only [CFSG.KC.C690.gcSB] at h
+    rw [CFSG.nbeqF h1, CFSG.beq_t h2, CFSG.beq_t h3] at h
     simp only at h
     obtain ⟨vs, hl, hm, hp⟩ := greedyK_sound _ _ _ cw [] [] rfl List.Pairwise.nil h
     have eG : (fun l => saAtK rgT (Nat.add (Nat.mul 5 j) l)) = rgCode j :=

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153MFF
 public import CFSG.Quasithin.EmptyFaithful.S153MMod
 public import CFSG.Quasithin.EmptyFaithful.S153MSig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

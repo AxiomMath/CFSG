@@ -58,7 +58,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rr
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.FFC4Real
 public import CFSG.Quasithin.Background.FFC4Res
@@ -136,62 +135,49 @@ public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.Schreier.RuLOdd
 public import CFSG.Sporadic.Schreier.RuZClass
 public import Certificates.Certificate1000
-public import Certificates.Certificate1001
-public import Certificates.Certificate1001Base
 public import Certificates.Certificate1006
 public import Certificates.Certificate1007
-public import Certificates.Certificate1007Base
-public import Certificates.Certificate1008
 public import Certificates.Certificate1010
-public import Certificates.Certificate1013
-public import Certificates.Certificate1014
-public import Certificates.Certificate1014Base
-public import Certificates.Certificate1015
-public import Certificates.Certificate1017
-public import Certificates.Certificate1019
 public import Certificates.Certificate14953
 public import Certificates.Certificate16041
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2160
-public import Certificates.Certificate2207
 public import Certificates.Certificate2211
-public import Certificates.Certificate2213
 public import Certificates.Certificate2215
 public import Certificates.Certificate2216
-public import Certificates.Certificate2216Base
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
-public import Certificates.Certificate2225Base
-public import Certificates.Certificate2251
 public import Certificates.Certificate2254
-public import Certificates.Certificate2254Base
-public import Certificates.Certificate2255
-public import Certificates.Certificate2274
 public import Certificates.Certificate2293
-public import Certificates.Certificate2294
-public import Certificates.Certificate2304
-public import Certificates.Certificate2305
-public import Certificates.Certificate2308
 public import Certificates.Certificate2323
-public import Certificates.Certificate3114
-public import Certificates.Certificate3151
-public import Certificates.Certificate3151Base
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
+public import CFSG.Sporadic.Schreier.RuCheckIsoInputs
+public import CFSG.Sporadic.SuzOddCore.GammaStab
+public import CFSG.Sporadic.SuzOddCore.RelabelCheckInputs
+public import Certificates.Data.CFSGNative.Fi22.LH
+public import Certificates.Data.CFSGNative.Fi23.Tr
+public import Certificates.Kernel.MonsterB.Bridge3114
+public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+public import CFSG.Sporadic.Fi23.InvCertInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Derivs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Inputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Sporadic.SuzOddCore.OuterCheckInputs
+public import CFSG.Sporadic.SuzOddCore.ThreeLocalCheckInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.Sporadic.Schreier.PairHeCheck
+public meta import CFSG.Sporadic.Schreier.PairHeCheck
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -673,7 +659,7 @@ theorem transfer_18_10 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
       have hpoint : ∀ u : Vtil V₀ V hV, u ∉ CFSG.Quasithin.fixV (barSub V₀ V hV L) →
           p ∈ CFSG.LocalAnalysis.UniquenessCase.UC22.piSet (centVec (barSub V₀ V hV L) u) := by
         intro u hu
-        exact hSp (s15_Infra_vtil_sq_eq_one V₀ V hV) (barSub V₀ V hV L) f p hp hcong
+        exact hSp (s15_LP_vtil_sq_eq_one V₀ V hV) (barSub V₀ V hV L) f p hp hcong
           hSpS hNatSpn u hu
       obtain ⟨xbar, hxbarC, hxbarord⟩ :=
         exists_pElement_centVec_of_pointStabilizer hp hX1C hpoint (tilOf V₀ V hV v hv)
@@ -707,7 +693,7 @@ theorem transfer_18_10 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
       have hpoint : ∀ u : Vtil V₀ V hV, u ∉ CFSG.Quasithin.fixV (barSub V₀ V hV L) →
           p ∈ CFSG.LocalAnalysis.UniquenessCase.UC22.piSet (centVec (barSub V₀ V hV L) u) := by
         intro u hu
-        exact hG2 (s15_Infra_vtil_sq_eq_one V₀ V hV) (barSub V₀ V hV L) f p hf2 hp hcong
+        exact hG2 (s15_LP_vtil_sq_eq_one V₀ V hV) (barSub V₀ V hV L) f p hf2 hp hcong
           hG2S hNatG2 u hu
       obtain ⟨xbar, hxbarC, hxbarord⟩ :=
         exists_pElement_centVec_of_pointStabilizer hp hX1C hpoint (tilOf V₀ V hV v hv)

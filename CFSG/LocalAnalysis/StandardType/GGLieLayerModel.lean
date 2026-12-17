@@ -90,11 +90,6 @@ theorem exists_modelsLieModel_two_of_valid {S : Type} [Group S] (d : ValidLieTyp
     exact ⟨.Tits, 0, 1, CFSG.Models.lieModel_of_namesTag (p := 2)
       ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩ ⟨_, hv⟩ ⟨rfl, rfl⟩ e⟩
 
-theorem modelsLieModel_of_blueprint_classical {S : Type} [Group S] {t : StatedLieTag}
-    {n p f : ℕ} (ht : t ∈ classicalTags) (h : CFSG.Blueprint.LieModel S t n p f) :
-    CFSG.Models.LieModel S t n p f :=
-  CFSG.Models.lieModel_of_statedClassicalModel (h.statedClassicalModel ht)
-
 theorem lieTwoModel_of_isChevSimple_two {S : Type} [Group S]
     (h : IsChevSimple 2 S) : LayerCycM.LieTwoModel S := by
   have hcl : (StatedLieTag.PSL) ∈ classicalTags := by decide
@@ -106,16 +101,16 @@ theorem lieTwoModel_of_isChevSimple_two {S : Type} [Group S]
     · exact hi.elim
   · rcases CFSG.StandardType.ChevTwo.ambiguousChev_two_cases hi with ⟨h5, rfl⟩ | ⟨h6, rfl⟩ |
         ⟨h8, rfl⟩ | ⟨q, hv, hq, rfl⟩ | ⟨q, hv, hq, rfl⟩
-    · exact Or.inl ⟨.PSL, 2, 2, modelsLieModel_of_blueprint_classical hcl
-        (CFSG.StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five e)⟩
-    · exact Or.inr (Or.inl (CFSG.Models.lieModel_of_statedClassicalModel
+    · exact Or.inl ⟨.PSL, 2, 2, Models.LieModel.of_blueprint hcl
+        (OddStandard.Seitz77.lieModel_of_alt e)⟩
+    · exact Or.inr (Or.inl (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.LocalAnalysis.ComponentInitial.statedClassicalModel_psl_two_nine_of_alternating_six
           S ⟨e⟩)))
-    · exact Or.inl ⟨.PSL, 4, 1, modelsLieModel_of_blueprint_classical hcl
+    · exact Or.inl ⟨.PSL, 4, 1, Models.LieModel.of_blueprint hcl
         (CFSG.StandardType.ChevTwo.lieModel_psl_four_two_of_alternating_eight e)⟩
-    · exact Or.inl ⟨.PSL, 3, 1, modelsLieModel_of_blueprint_classical hcl
+    · exact Or.inl ⟨.PSL, 3, 1, Models.LieModel.of_blueprint hcl
         (CFSG.StandardType.ChevTwo.lieModel_psl_three_two_of_A_one q hv hq e)⟩
-    · exact Or.inr (Or.inr (CFSG.Models.lieModel_of_statedClassicalModel
+    · exact Or.inr (Or.inr (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.StandardType.ChevTwo.statedClassicalModel_psu_three_three_of_twistedA_two q hv hq
           e)))
 

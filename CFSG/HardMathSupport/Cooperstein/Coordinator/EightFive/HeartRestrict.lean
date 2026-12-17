@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.HeartFix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -69,7 +71,7 @@ theorem restrictCoord_mem (ι : Fin m ↪ Fin n) {ω : Fin n} (hι : ∀ x, x �
       rw [ZMod.natCast_eq_one_iff_odd]
       obtain ⟨k, hk⟩ := hn
       exact ⟨k - 1, by omega⟩
-    rw [hn', one_mul, zero_sub, neg_sub_left, zmod2_add_self, neg_zero]
+    rw [hn', one_mul, zero_sub, neg_sub_left, two_add_self, neg_zero]
   simpa [evenWeight] using h
 
 @[expose] noncomputable def heartRestrictHom (ι : Fin m ↪ Fin n) {ω : Fin n}
@@ -97,7 +99,7 @@ theorem heartRestrictHom_altAct (ι : Fin m ↪ Fin n) {ω : Fin n}
   change altHeartCoord ω (altAct _ v) (ι i) = altHeartCoord ω v (ι ((σ : Perm (Fin m))⁻¹ i))
   rw [altHeartCoord_altAct hω]
   have h : ((altLift ι σ : Perm (Fin n)))⁻¹ (ι i) = ι ((σ : Perm (Fin m))⁻¹ i) := by
-    rw [Perm.inv_eq_iff_eq, altLift_apply_apply, perm_apply_inv_apply]
+    rw [Perm.inv_eq_iff_eq, altLift_apply_apply, CFSG.perm_apply_inv_self]
   rw [h]
 
 theorem heartRestrictHom_injective (ι : Fin m ↪ Fin n) {ω : Fin n}

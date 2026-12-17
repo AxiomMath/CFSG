@@ -7,6 +7,9 @@ import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.PartTwo.Sec18.Claim184LcProof
 import CFSG.RankThree.PartTwo.Sec18.SylowFusion
 import CFSG.RankThree.PartTwo.Sec19.Step1914MoreSProofCore
+import CFSG.GH74.GLS.Stage2.Bender.Thm1.Prop67
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -33,16 +36,6 @@ theorem sup_inf_le_inf_sup {P Q M : Subgroup G} (hQM : Q ≤ M)
     have := M.mul_mem hxM (M.inv_mem (hQM hq))
     rwa [mul_inv_cancel_right] at this
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hp, hpM⟩) (Subgroup.mem_sup_right hq)
-
-theorem centralizer_le_normalizer_zpowers (c : G) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  intro x hx
-  apply CFSG.GroupTheory.WielandtProduct.mem_normalizer_of_forall_conj_mem
-  intro z hz
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [(Commute.zpow_right (show Commute x c from Subgroup.mem_centralizer_singleton_iff.mp hx)
-    i).eq, mul_inv_cancel_right]
-  exact Subgroup.zpow_mem_zpowers c i
 
 omit [Finite G] in
 theorem commutator_mem_pCoreOf_of_relIndex_eq_two {H M : Subgroup G} {s x : G}
@@ -88,7 +81,7 @@ theorem map_perfectResidual_inf_centralizer_eq (hH : Sec18H G A M H c) :
   have hLO : CFSG.Open.pCoreOf 2 L ≤ CFSG.Open.pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
-      ((le_normalizer_inSubgroup_perfectResidual H).trans
+      ((Sec6.le_normalizer_residual H).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
   have hLimg : (L.subgroupOf H).map π = Lb := by
@@ -107,7 +100,7 @@ theorem map_perfectResidual_inf_centralizer_eq (hH : Sec18H G A M H c) :
       have hker : ((CFSG.Open.pCoreOf 2 L).subgroupOf H).map π = ⊥ := by
         rw [Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk']
         intro x hx
-        rw [mem_pCore_iff_mem_pCoreOf]
+        rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
         exact hLO (Subgroup.mem_subgroupOf.mp hx)
       rw [← hLimg]
       calc (L.subgroupOf H).map π ≤ ((L₀ ⊔ CFSG.Open.pCoreOf 2 L).subgroupOf H).map π :=
@@ -191,7 +184,7 @@ theorem exists_mem_scriptH_lc (h1812 : Item181_2) (h184 : Item184_1) (h182 : Ite
   have hsC : s ∈ C :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hsA c hcA).symm
   have hCN : C ≤ Subgroup.normalizer (Lc : Set G) :=
-    (centralizer_le_normalizer_zpowers c).trans (normalizer_zpowers_le_normalizer_lc h1842 hH)
+    (Sec10.Sec10XSteps.centralizer_le_normalizer_zpowers c).trans (normalizer_zpowers_le_normalizer_lc h1842 hH)
   have hLcC : Lc ≤ C := SylowFusion.lc_le_centralizer H c
   have hLcp : ⁅Lc, Lc⁆ = Lc := commutator_inSubgroup_perfectResidual _
   have hNO : Subgroup.normalizer (Lc : Set G) ≤ Subgroup.normalizer (O : Set G) :=
@@ -209,14 +202,14 @@ theorem exists_mem_scriptH_lc (h1812 : Item181_2) (h184 : Item184_1) (h182 : Ite
     intro x hx
     refine h.mem_scriptM.2 (hθ ⟨⟨x, hOLc hx⟩, ?_, rfl⟩)
     exact (solvable_prime_complement_core_characterization (H := Lc) Nat.prime_three).2.2.2.2.2.2
-      2 Nat.prime_two (by norm_num) ((mem_pCore_iff_mem_pCoreOf (⟨x, hOLc hx⟩ : Lc)).mpr hx)
+      2 Nat.prime_two (by norm_num) ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf (⟨x, hOLc hx⟩ : Lc)).mpr hx)
   have hsM : s ∈ M := ((CFSG.LieType.BorelTits.pCoreOf_le 2 (H ⊓ M)) hsS).2
   have hTM : T ≤ M := sup_le (Subgroup.zpowers_le.mpr hsM) hOM
   have hTN : T ≤ Subgroup.normalizer (Lc : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr hsN) (hOLc.trans Subgroup.le_normalizer)
   have hAT : A ≤ Subgroup.normalizer (T : Set G) := fun a ha =>
     Subgroup.inf_normalizer_le_normalizer_sup _ _
-      ⟨centralizer_le_normalizer_zpowers s (Subgroup.mem_centralizer_singleton_iff.mpr
+      ⟨Sec10.Sec10XSteps.centralizer_le_normalizer_zpowers s (Subgroup.mem_centralizer_singleton_iff.mpr
           (Subgroup.mem_centralizer_iff.mp hsA a ha)), hNO (hAN ha)⟩
   have hNT : ∀ x ∈ Subgroup.normalizer (O : Set G), x * s * x⁻¹ * s⁻¹ ∈ O →
       x ∈ Subgroup.normalizer (T : Set G) := by
@@ -224,7 +217,7 @@ theorem exists_mem_scriptH_lc (h1812 : Item181_2) (h184 : Item184_1) (h182 : Ite
     apply CFSG.GroupTheory.WielandtProduct.mem_normalizer_of_forall_conj_mem
     intro t ht
     have hmap : T.map (MulAut.conj x).toMonoidHom ≤ T := by
-      rw [hTdef, Subgroup.map_sup, MonoidHom.map_zpowers, map_conj_eq_of_mem_normalizer hxO]
+      rw [hTdef, Subgroup.map_sup, MonoidHom.map_zpowers, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxO]
       refine sup_le ?_ le_sup_right
       rw [Subgroup.zpowers_le]
       have e : (MulAut.conj x).toMonoidHom s = x * s * x⁻¹ * s⁻¹ * s := by simp
@@ -242,13 +235,13 @@ theorem exists_mem_scriptH_lc (h1812 : Item181_2) (h184 : Item184_1) (h182 : Ite
         (L ⊓ C))
     intro x hx
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_inSubgroup_perfectResidual H hx.1, Subgroup.le_normalizer hx.2⟩
+      ⟨Sec6.le_normalizer_residual H hx.1, Subgroup.le_normalizer hx.2⟩
   have hsL₀ : s ∈ Subgroup.normalizer (L₀ : Set G) := hHCN ⟨hsH, hsC⟩
   have hL₀O : CFSG.Open.pCoreOf 2 L₀ ≤ O := by
     have hker : (O.subgroupOf Lc).map (QuotientGroup.mk' (CFSG.pCore 2 Lc)) = ⊥ := by
       rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
       intro x hx
-      rw [mem_pCore_iff_mem_pCoreOf]
+      rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
       exact Subgroup.mem_subgroupOf.mp hx
     have himg : (L₀.subgroupOf Lc).map (QuotientGroup.mk' (CFSG.pCore 2 Lc)) = ⊤ := by
       refine eq_top_iff.mpr ?_

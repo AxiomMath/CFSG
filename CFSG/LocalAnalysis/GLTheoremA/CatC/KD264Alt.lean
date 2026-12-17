@@ -60,7 +60,7 @@ theorem kd264KAlt_holds (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) : KD264KAlt p :
           have h2 : n.factorial / 2 ∣ n.factorial := Nat.div_dvd_of_dvd (Nat.dvd_factorial (by norm_num) (by omega))
           have hpf : p ∣ n.factorial := hd.trans h2
           exact absurd ((Nat.Prime.dvd_factorial hp).1 hpf) (by omega)
-        have := isQuasisimple_nontrivial hq
+        have := ComponentClassification.Quasisimple.nontrivial hq
         have htop : (⊤ : Subgroup K) ≤ GLAPPrimeCore p K :=
           le_sSup ⟨inferInstance, by
             rw [Subgroup.card_top]

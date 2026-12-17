@@ -17,7 +17,7 @@ theorem l34Lemma46CenterStep_of_inputs (hCF1 : L34CenterNoncyclicFact)
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
   have hJc := hU3.2.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   set P : Subgroup G := S ⊓ J with hPdef
   have hP : IsSylowTwoIn P J := isSylowTwoIn_inf hS
   have hZJ : zStarIn J ≤ J := map_subtype_le _
@@ -38,7 +38,7 @@ theorem l34Lemma46CenterStep_of_inputs (hCF1 : L34CenterNoncyclicFact)
     have h2 : p⁻¹ * (u⁻¹ * s)⁻¹ * p * (u⁻¹ * s) ∈ S :=
       mul_mem (mul_mem (mul_mem (inv_mem hpS) (inv_mem hvS)) hpS) hvS
     have h3 := eq_bot_of_le_two_group_of_le_odd (isPGroup_of_isSylowTwoIn hS)
-      (odd_card_map_pPrimeCore J) (zpowers_le.mpr h2) (zpowers_le.mpr h1)
+      (UnbalancedGS.odd_card_map_pPrimeCore_two J) (zpowers_le.mpr h2) (zpowers_le.mpr h1)
     have h4 : p⁻¹ * (u⁻¹ * s)⁻¹ * p * (u⁻¹ * s) = 1 := by
       have h5 := mem_zpowers (p⁻¹ * (u⁻¹ * s)⁻¹ * p * (u⁻¹ * s))
       rwa [h3, mem_bot] at h5

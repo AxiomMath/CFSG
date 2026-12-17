@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.E2.Cl2CaseDefs
 public import CFSG.GH74.E2.Cl2Cl3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -14,61 +18,10 @@ section Calc
 
 variable {Q : Type*} [Group Q] {a b : MulAut Q} {N : Subgroup Q}
 
-private theorem caseA_cube {g : MulAut Q} (hg : g ^ 3 = 1) (x : Q) : g (g (g x)) = x := by
-  have := congrArg (fun f : MulAut Q => f x) hg
-  simpa [pow_succ, MulAut.mul_apply] using this
-
-private theorem caseA_comm (h : Cl3 Q a b N) {n : Q} (hn : n ∈ N) (q : Q) : q * n = n * q :=
-  Subgroup.mem_center_iff.mp (h.N_central hn) q
-
-private theorem caseA_conj (h : Cl3 Q a b N) {n : Q} (hn : n ∈ N) (q : Q) : q * n * q⁻¹ = n := by
-  rw [caseA_comm h hn q]
-  group
-
-private theorem caseA_conj' (h : Cl3 Q a b N) {n : Q} (hn : n ∈ N) (q : Q) : n * q * n⁻¹ = q := by
-  rw [← caseA_comm h hn q]
-  group
-
 private theorem caseA_N_inv (h : Cl3 Q a b N) (x : Q) : a x ∈ N ↔ x ∈ N := by
   refine ⟨fun hx => ?_, h.N_inva x⟩
-  rw [← caseA_cube h.bpair.a_cube x]
+  rw [← cC_cube h.bpair.a_cube x]
   exact h.N_inva _ (h.N_inva _ hx)
-
-private theorem caseA_dsub (g g' : Q) : ⁅g, g'⁆ ∈ dsub Q :=
-  Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top g')
-
-private theorem caseA_commN (h : Cl3 Q a b N) {u : Q} (hu : u ∈ dsub Q) (z : Q) : ⁅u, z⁆ ∈ N := by
-  rw [h.N_eq]
-  exact Subgroup.commutator_mem_commutator hu (Subgroup.mem_top z)
-
-private theorem caseA_commN' (h : Cl3 Q a b N) {u : Q} (hu : u ∈ dsub Q) (z : Q) :
-    ⁅z, u⁆ ∈ N := by
-  rw [← commutatorElement_inv]
-  exact N.inv_mem (caseA_commN h hu z)
-
-private theorem caseA_N_le (h : Cl3 Q a b N) : N ≤ dsub Q := by
-  rw [h.N_eq]
-  exact Subgroup.commutator_le_left _ _
-
-private theorem caseA_comm_one (h : Cl3 Q a b N) {n : Q} (hn : n ∈ N) (k : Q) : ⁅n, k⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (caseA_comm h hn k).symm
-
-private theorem caseA_mul_central_left (h : Cl3 Q a b N) {n : Q} (hn : n ∈ N) (w k : Q) :
-    ⁅n * w, k⁆ = ⁅w, k⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, caseA_comm_one h hn k, mul_one,
-    caseA_conj' h hn]
-
-private theorem caseA_mul_left (h : Cl3 Q a b N) {g g' k : Q} (hg' : ⁅g', k⁆ ∈ N) :
-    ⁅g * g', k⁆ = ⁅g', k⁆ * ⁅g, k⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, caseA_conj h hg' g]
-
-private theorem caseA_mul_right (h : Cl3 Q a b N) {g k k' : Q} (hk' : ⁅g, k'⁆ ∈ N) :
-    ⁅g, k * k'⁆ = ⁅g, k⁆ * ⁅g, k'⁆ := by
-  have h1 := caseA_conj h hk' k
-  calc ⁅g, k * k'⁆ = ⁅g, k⁆ * (k * ⁅g, k'⁆ * k⁻¹) := by
-        rw [commutatorElement_mul_right_eq_mul_conj]
-        simp only [mul_assoc]
-    _ = ⁅g, k⁆ * ⁅g, k'⁆ := by rw [h1]
 
 private theorem caseA_inv_left (h : Cl3 Q a b N) {u : Q} (hu : u ∈ dsub Q) (k : Q) :
     ⁅u⁻¹, k⁆ = ⁅u, k⁆⁻¹ := by
@@ -288,12 +241,6 @@ private theorem caseA_A2 (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseAHyp Q 
   have := Subgroup.mem_centralizer_iff.mp (hle hw) x rfl
   exact commutatorElement_eq_one_iff_mul_comm.mpr this
 
-private theorem caseA_relIndex_ne_zero (H K : Subgroup Q) : H.relIndex K ≠ 0 := by
-  have : H.IsFiniteRelIndex K := by
-    rw [Subgroup.isFiniteRelIndex_iff_finiteIndex]
-    exact Subgroup.finiteIndex_of_finite_quotient
-  exact Subgroup.relIndex_ne_zero
-
 private theorem caseA_key (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseAHyp Q a b N) {x y : Q}
     (hx : b x = x) (hy : y ∈ commSub a b)
     (hgen : Subgroup.closure ({x, a x, y, b y} : Set Q) = ⊤) :
@@ -449,7 +396,7 @@ private theorem caseA_final (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseAHyp
   have hZN : ∀ z ∈ zpowers u', ∀ n ∈ N, z * n = n * z := fun z _ n hn => caseA_comm h hn z
   have hcomm : ∀ p ∈ zpowers u' ⊔ N, ∀ v ∈ commSub a b, p * v = v * p := by
     intro p hp v hv
-    obtain ⟨z, hz, n, hn, rfl⟩ := (mem_sup_iff_of_commute hZN).mp hp
+    obtain ⟨z, hz, n, hn, rfl⟩ := (mem_sup_iff_of_comm hZN).mp hp
     calc z * n * v = z * (n * v) := mul_assoc _ _ _
       _ = z * (v * n) := by rw [(caseA_comm h hn v).symm]
       _ = z * v * n := (mul_assoc _ _ _).symm
@@ -457,7 +404,7 @@ private theorem caseA_final (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseAHyp
       _ = v * (z * n) := mul_assoc _ _ _
   have hUZ : ∀ p ∈ zpowers u' ⊔ N, ∀ r ∈ zpowers u', p * r = r * p := by
     intro p hp r hr
-    obtain ⟨z, hz, n, hn, rfl⟩ := (mem_sup_iff_of_commute hZN).mp hp
+    obtain ⟨z, hz, n, hn, rfl⟩ := (mem_sup_iff_of_comm hZN).mp hp
     calc z * n * r = z * (n * r) := mul_assoc _ _ _
       _ = z * (r * n) := by rw [(caseA_comm h hn r).symm]
       _ = z * r * n := (mul_assoc _ _ _).symm
@@ -479,7 +426,7 @@ private theorem caseA_final (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseAHyp
   have hsqU : ∀ p ∈ zpowers u' ⊔ N,
       p * p ∈ zpowers u' ⊓ Subgroup.centralizer ({x, a x} : Set Q) := by
     intro p hp
-    obtain ⟨z, hz, n, hn, rfl⟩ := (mem_sup_iff_of_commute hZN).mp hp
+    obtain ⟨z, hz, n, hn, rfl⟩ := (mem_sup_iff_of_comm hZN).mp hp
     have hnn : n * n = 1 := h.N_elem n hn
     have e : z * n * (z * n) = z * z := by
       calc z * n * (z * n) = z * (n * z) * n := by group
@@ -501,7 +448,7 @@ private theorem caseA_final (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseAHyp
   have hint : (zpowers u' ⊔ N) ⊓ commSub a b ≤
       (zpowers u' ⊓ Subgroup.centralizer ({x, a x} : Set Q)) ⊓ (frattini Q ⊓ commSub a b) := by
     rintro w ⟨hwU, hwV⟩
-    obtain ⟨z, hz, n, hn, rfl⟩ := (mem_sup_iff_of_commute hZN).mp hwU
+    obtain ⟨z, hz, n, hn, rfl⟩ := (mem_sup_iff_of_comm hZN).mp hwU
     have hwa : a (z * n) = z * n := hVa _ hwV
     have hn1 : n = 1 := by
       have h1 : z * a n = z * n := by
@@ -524,7 +471,7 @@ private theorem caseA_final (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseAHyp
   have hmain := FourGen.relIndex_mul_le h.four hcomm hRU hRV hnU hnV hsqU hsqV hint
   have hA : 2 ≤ (zpowers u' ⊓ Subgroup.centralizer ({x, a x} : Set Q)).relIndex (zpowers u') := by
     have h0 : (zpowers u' ⊓ Subgroup.centralizer ({x, a x} : Set Q)).relIndex (zpowers u') ≠ 0 :=
-      caseA_relIndex_ne_zero _ _
+      relIndex_ne_zero_of_finite' _ _
     have h1 : (zpowers u' ⊓ Subgroup.centralizer ({x, a x} : Set Q)).relIndex (zpowers u') ≠ 1 := by
       intro h1
       rw [Subgroup.relIndex_eq_one] at h1

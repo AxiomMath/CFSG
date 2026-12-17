@@ -18,7 +18,7 @@ theorem nonempty_equiv_of_natural_zmod {V : Type} [CommGroup V] {H : Subgroup (M
     {π : ↥(StatedSL 3 (ZMod 2)) →* ↥H}
     (hπ : (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia H U Z π) :
     Nonempty (↥H ≃* ↥(StatedSL 3 (ZMod 2))) :=
-  ⟨(MulEquiv.ofBijective π ⟨injective_of_faithful_sec (FFModel.nat_faithful _) hπ, hπ.1⟩).symm⟩
+  ⟨(MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩).symm⟩
 
 theorem b512Tail : B512Tail := by
   intro V _ _ G G₁ G₂ hc h hG₂ hnat hidx hgood

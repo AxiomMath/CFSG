@@ -204,7 +204,7 @@ public lemma LambdaHom_separates (H0 U : Subgroup G)
     { QuotientGroup.Quotient.group K with
       mul_comm := by
         intro a b
-        refine Quotient.inductionOn₂' a b ?_
+        refine Quotient.inductionOn₂ a b ?_
         intro x y
         change ((x * y : ↥H0) : ↥H0 ⧸ K) = ((y * x : ↥H0) : ↥H0 ⧸ K)
         apply Quotient.sound
@@ -1127,5 +1127,48 @@ public theorem lemma_1_7_iii (H0 U : Subgroup G) [Fintype ↥(LambdaHom H0 U)]
           exact hfib_iii i
 
 end Lemma17
+
+end CFSG.BenderGlauberman
+
+end
+
+namespace CFSG.BenderGlauberman
+open CFSG
+open scoped BigOperators
+open scoped commutatorElement
+open scoped Pointwise
+open Theory.Character
+universe u
+variable {G : Type u} [Group G] [Fintype G] (c : Hyp11 G)
+
+/-- A class function lies in its own `Λ`-orbit. -/
+public lemma _root_.CFSG.BenderGlauberman.orbit_self_mem' (c : Hyp11 G)
+    [Fintype ↥(LambdaHom c.H0 c.U)] (ν : ClassFunction (↥c.H0)) :
+    ν ∈ orbit c.H0 c.U ν := by
+  classical
+  refine Finset.mem_image.mpr ⟨(1 : LambdaHom c.H0 c.U), Finset.mem_univ _, ?_⟩
+  have h1 : LambdaChar (1 : LambdaHom c.H0 c.U).1 = (1 : ClassFunction (↥c.H0)) := by
+    ext x
+    simp [LambdaChar]
+  rw [h1, one_mul]
+
+end CFSG.BenderGlauberman
+
+namespace CFSG.BenderGlauberman
+open CFSG
+open scoped BigOperators
+open scoped commutatorElement
+open scoped Pointwise
+open Theory.Character
+universe u
+variable {G : Type u} [Group G] [Fintype G] (c : Hyp11 G)
+
+/-- Members of a `Λ`-orbit have the same degree. -/
+public lemma _root_.CFSG.BenderGlauberman.orbit_mem_degree_eq' (c : Hyp11 G)
+    [Fintype ↥(LambdaHom c.H0 c.U)] {ν μ : ClassFunction (↥c.H0)}
+    (hμ : μ ∈ orbit c.H0 c.U ν) : μ 1 = ν 1 := by
+  classical
+  rcases (Finset.mem_image.mp hμ) with ⟨l, hl, rfl⟩
+  simp [LambdaChar]
 
 end CFSG.BenderGlauberman

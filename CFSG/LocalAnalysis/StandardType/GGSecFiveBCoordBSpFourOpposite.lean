@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveBNbrCompare
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviSwap
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSpAut
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -36,18 +37,6 @@ private theorem map_le_centralizer_map {M N : Subgroup G} (f : G →* G)
   rintro _ ⟨y, hy, rfl⟩
   rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp (h hx) y hy]
 
-private theorem le_centralizer_of_map_conj {M N : Subgroup G} (w : G)
-    (h : M.map (MulAut.conj w).toMonoidHom ≤
-      Subgroup.centralizer (N.map (MulAut.conj w).toMonoidHom : Set G)) :
-    M ≤ Subgroup.centralizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  have hxz := Subgroup.mem_centralizer_iff.mp (h (Subgroup.mem_map_of_mem _ hx)) _
-    (Subgroup.mem_map_of_mem _ hz)
-  apply (MulAut.conj w).injective
-  simpa only [map_mul, MulEquiv.coe_toMonoidHom] using hxz
-
 theorem le_centralizer_of_isComponentOf [Finite G] {H J Q₁ Q₂ R : Subgroup G}
     (hJH : CFSG.Assembly.IsComponentOf J H) (hQ₁ : Q₁ ≤ J) (hQ₂ : Q₂ ≤ J)
     {r : G} (hrQ : r ∈ Q₁) (hr : r ∉ Subgroup.centralizer (J : Set G))
@@ -64,7 +53,7 @@ theorem le_centralizer_of_isComponentOf [Finite G] {H J Q₁ Q₂ R : Subgroup G
       (Subgroup.mem_centralizer_iff.mp (hRQ₁ hg) r hrQ).symm
   let φ : ↥R →* MulAut ↥J := (Subgroup.normalizerMonoidHom J).comp (Subgroup.inclusion hN)
   have hφ : ((QuotientGroup.mk' (inner ↥J)).comp φ) = 1 :=
-    CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one _
+    hom_eq_one _
   intro g hg
   have hinner : φ ⟨g, hg⟩ ∈ inner ↥J := by
     rw [← QuotientGroup.ker_mk' (inner ↥J), MonoidHom.mem_ker]

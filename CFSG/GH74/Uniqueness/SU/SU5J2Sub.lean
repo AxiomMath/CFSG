@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU5Models
 public import CFSG.GH74.Uniqueness.SU.SU5Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -171,10 +172,10 @@ theorem card_le_16 (E : Subgroup J2Syl) (hE : Open.IsElemAbelian 2 E) : Nat.card
   by_cases hW : E ≤ W
   · have h : ∀ e ∈ E, e ∈ A ∨ e ∈ B := fun e he =>
       inv_W e (hW he) (by rw [← pow_two]; exact hE'.2 e he)
-    rcases le_or_le_of_subset_union h with h1 | h1
+    rcases le_or_le_of_forall_mem_or h with h1 | h1
     · exact (Subgroup.card_le_of_le h1).trans card_A.le
     · exact (Subgroup.card_le_of_le h1).trans card_B.le
-  · obtain ⟨s, hsE, hsW⟩ := IsConcreteLE.not_le_iff_exists.1 hW
+  · obtain ⟨s, hsE, hsW⟩ := not_le_iff_exists_mem_notMem.1 hW
     have hs2 : s * s = 1 := by rw [← pow_two]; exact hE'.2 s hsE
     have hsub : ∀ t ∈ E, t ∈ ({1, s, z0, s * z0} : Finset J2Syl) := by
       intro t ht
@@ -191,7 +192,7 @@ theorem card_le_16 (E : Subgroup J2Syl) (hE : Open.IsElemAbelian 2 E) : Nat.card
 theorem le_W_of_card_16 (E : Subgroup J2Syl) (hE : IsE 4 E) : E ≤ W := by
   have hE' := isElemAbelian_iff.1 hE.1
   by_contra hW
-  obtain ⟨s, hsE, hsW⟩ := IsConcreteLE.not_le_iff_exists.1 hW
+  obtain ⟨s, hsE, hsW⟩ := not_le_iff_exists_mem_notMem.1 hW
   have hs2 : s * s = 1 := by rw [← pow_two]; exact hE'.2 s hsE
   have hsub : ∀ t ∈ E, t ∈ ({1, s, z0, s * z0} : Finset J2Syl) := by
     intro t ht
@@ -210,7 +211,7 @@ theorem isE4_unique (E : Subgroup J2Syl) (hE : IsE 4 E) : E = A ∨ E = B := by
   have hE' := isElemAbelian_iff.1 hE.1
   have h : ∀ e ∈ E, e ∈ A ∨ e ∈ B := fun e he =>
     inv_W e (hW he) (by rw [← pow_two]; exact hE'.2 e he)
-  rcases le_or_le_of_subset_union h with h1 | h1
+  rcases le_or_le_of_forall_mem_or h with h1 | h1
   · left; exact Subgroup.eq_of_le_of_card_ge h1 (by rw [card_A, hE.2]; norm_num)
   · right; exact Subgroup.eq_of_le_of_card_ge h1 (by rw [card_B, hE.2]; norm_num)
 

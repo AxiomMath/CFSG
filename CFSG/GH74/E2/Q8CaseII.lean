@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.E2.Q8Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.GeneratorRank
 
 public section
 
@@ -65,7 +67,7 @@ private theorem q8II_fpf (hP : IsPGroup 2 P) (hrk : Group.rank P ≤ 2) {g : Mul
     (hg : g ^ 3 = 1) (hne : g ≠ 1) :
     Group.rank P = 2 ∧ ∀ x : P, g x * x⁻¹ ∈ frattini P → x ∈ frattini P := by
   have hWcard : Nat.card (P ⧸ frattini P) = 2 ^ Group.rank P :=
-    card_frattini_quotient_eq_two_pow_rank hP
+    LocalAnalysis.SymplecticFourRankThompson.card_frattini_quotient_eq hP
   have hgW3 : aV g hg ^ 3 = 1 := quotAut_pow_three g _ _ hg
   have hgW1 : aV g hg ≠ 1 := fun h1 => hne (q8II_eq_one_of_aV hP hg h1)
   have hmod : Nat.card (P ⧸ frattini P) ≡ Nat.card (fixSub (aV g hg)) [MOD 3] := by
@@ -228,33 +230,6 @@ section Final
 
 variable {X : Type*} [Group X] [Finite X] {c : MulAut X}
 
-private theorem q8II_comm_of_closure {G : Type*} [Group G] {S : Set G}
-    (hS : Subgroup.closure S = ⊤) (hcomm : ∀ s ∈ S, ∀ t ∈ S, s * t = t * s) :
-    ∀ g h : G, g * h = h * g := by
-  have h1 : ∀ s ∈ S, ∀ g : G, g * s = s * g := by
-    intro s hs g
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer ({s} : Set G) := by
-      rw [Subgroup.closure_le]
-      intro t ht
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro u hu
-      rw [Set.mem_singleton_iff] at hu
-      rw [hu]
-      exact hcomm s hs t ht
-    have hg : g ∈ Subgroup.centralizer ({s} : Set G) := hle (hS ▸ Subgroup.mem_top g)
-    exact ((Subgroup.mem_centralizer_iff.1 hg) s rfl).symm
-  intro g h
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer ({g} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro t ht
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro u hu
-    rw [Set.mem_singleton_iff] at hu
-    rw [hu]
-    exact h1 t ht g
-  have hh : h ∈ Subgroup.centralizer ({g} : Set G) := hle (hS ▸ Subgroup.mem_top h)
-  exact (Subgroup.mem_centralizer_iff.1 hh) g rfl
-
 omit [Finite X] in
 private theorem q8II_dsub_le_of_gen {x y : X} (hxy : Subgroup.closure ({x, y} : Set X) = ⊤)
     {T : Subgroup X} [T.Normal] (h : ⁅x, y⁆ ∈ T) : ⁅(⊤ : Subgroup X), ⊤⁆ ≤ T := by
@@ -267,7 +242,7 @@ private theorem q8II_dsub_le_of_gen {x y : X} (hxy : Subgroup.closure ({x, y} : 
     rw [map_commutatorElement] at h1
     exact commutatorElement_eq_one_iff_mul_comm.1 h1
   have hc : ∀ g h : X ⧸ T, g * h = h * g := by
-    refine q8II_comm_of_closure hcl ?_
+    refine forall_mul_comm_of_closure_eq_top hcl ?_
     rintro _ ⟨s, hs, rfl⟩ _ ⟨t, ht, rfl⟩
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs ht
     rcases hs with rfl | rfl <;> rcases ht with rfl | rfl

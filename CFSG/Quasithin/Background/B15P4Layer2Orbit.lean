@@ -15,10 +15,6 @@ open TensorProduct Module
 
 universe u
 
-theorem isElementaryAbelian_two_of_le {X : Type*} [Group X] {A B : Subgroup X}
-    [hA : CFSG.IsElementaryAbelian 2 A] (hBA : B ≤ A) : CFSG.IsElementaryAbelian 2 ↥B :=
-  CFSG.IsElementaryAbelian.of_le inferInstance hBA
-
 theorem no_transitive_perfect_orbit_diag {F : Type u} [Field F] [Finite F] [CharP F 2] {W : Type u}
     [AddCommGroup W] [Module F W] [Nontrivial W] [Finite W] {s : ℕ} (hs : 2 ≤ s)
     (L : Fin s → Subgroup (W ≃ₗ[F] W))

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS155.J2E4Mod
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.KS155Generic
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312J2Perf
 public import CFSG.RankThree.PartTwo.Sec15.Item155w3ProofCasesB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,24 +15,11 @@ open Subgroup CFSG.ComponentClassification.J2Cover CFSG.RankThree.PartTwo.Sec4.S
 
 set_option linter.unusedSectionVars false
 
-theorem map_centralizer_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (S : Subgroup X) :
-    (centralizer (S : Set X)).map e.toMonoidHom =
-      centralizer ((S.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-  ext y
-  simp only [mem_map, mem_centralizer_iff, MulEquiv.coe_toMonoidHom, SetLike.mem_coe]
-  constructor
-  · rintro ⟨x, hx, rfl⟩ _ ⟨s, hs, rfl⟩
-    rw [← map_mul, ← map_mul, hx s hs]
-  · intro hy
-    refine ⟨e.symm y, fun s hs => e.injective ?_, e.apply_symm_apply y⟩
-    rw [map_mul, map_mul, e.apply_symm_apply, hy (e s) ⟨s, hs, rfl⟩]
-
 noncomputable def centralizerMapEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (S : Subgroup X) :
     centralizer (S : Set X) ≃* centralizer ((S.map e.toMonoidHom : Subgroup Y) : Set Y) :=
   ((centralizer (S : Set X)).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (map_centralizer_mulEquiv e S))
+    (MulEquiv.subgroupCongr (map_centralizer_of_equiv e S))
 
 section Model
 
@@ -78,7 +67,7 @@ theorem nonempty_centralizer_E0_equiv :
   have hcC : Nat.card (centralizer (E0 : Set GJ)) = 240 := by
     rw [centralizer_E0_eq, card_centralizer_E0]
   obtain ⟨φ⟩ := Proving.nonempty_mulEquiv_prod_of_le_center hA hAB (by rw [hcA, hcB, hcC])
-  obtain ⟨ψA⟩ := Proving.nonempty_mulEquiv_klein hcA fun x => by
+  obtain ⟨ψA⟩ := nonempty_mulEquiv_klein hcA fun x => by
     have hx : ((x : centralizer (E0 : Set GJ)) : GJ) ∈ E0 := mem_subgroupOf.1 x.2
     apply Subtype.ext
     apply Subtype.ext
@@ -237,7 +226,7 @@ theorem ks155J2CentE4 :
     exact φ.injective (this.trans (map_one φ).symm)
   have hKp' : Group.IsPerfect (K.map φ.toMonoidHom) := Group.IsPerfect.map φ.toMonoidHom
   have hKE' : K.map φ.toMonoidHom ≤ centralizer ((E.map φ.toMonoidHom : Subgroup GJ) : Set GJ) := by
-    rw [← map_centralizer_mulEquiv φ E]
+    rw [← map_centralizer_of_equiv φ E]
     exact Subgroup.map_mono hKE
   obtain ⟨ψ⟩ := nonempty_centralizer_equiv_GJ h4' hK' hKp' hKE'
   exact ⟨(centralizerMapEquiv φ E).trans ψ⟩

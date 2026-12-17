@@ -9,34 +9,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 
-private theorem mem_closure_pair_zpow_mul {G : Type*} [Group G] {u v : G} (hcomm : Commute u v)
-    {g : G} (hg : g ∈ Subgroup.closure ({u, v} : Set G)) :
-    ∃ a c : ℤ, g = u ^ a * v ^ c := by
-  refine Subgroup.closure_induction'' (p := fun g _ => ∃ a c : ℤ, g = u ^ a * v ^ c)
-    ?_ ?_ ?_ ?_ hg
-  · intro z hz
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
-    rcases hz with rfl | rfl
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-  · intro z hz
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
-    rcases hz with rfl | rfl
-    · exact ⟨-1, 0, by simp⟩
-    · exact ⟨0, -1, by simp⟩
-  · exact ⟨0, 0, by simp⟩
-  · intro r s _ _ hr hs
-    obtain ⟨a, c, hrc⟩ := hr
-    obtain ⟨a', c', hsc⟩ := hs
-    refine ⟨a + a', c + c', ?_⟩
-    rw [hrc, hsc]
-    have hcvs : Commute (v ^ c) (u ^ a') := (hcomm.symm).zpow_zpow c a'
-    calc u ^ a * v ^ c * (u ^ a' * v ^ c')
-        = u ^ a * (v ^ c * u ^ a') * v ^ c' := by group
-      _ = u ^ a * (u ^ a' * v ^ c) * v ^ c' := by rw [hcvs.eq]
-      _ = (u ^ a * u ^ a') * (v ^ c * v ^ c') := by group
-      _ = u ^ (a + a') * v ^ (c + c') := by rw [← zpow_add, ← zpow_add]
-
 theorem GGHalfJoin.normalizes_kx {G : Type} [Group G] {Bs K' J TJ D : Subgroup G} {x y' kx : G}
     {τ : ↥Bs →* ↥K'} (hD : D = Subgroup.closure {x, y'}) (hcomm : x * y' = y' * x)
     (hxBs : x ∈ Bs) (hy'Bs : y' ∈ Bs) (hK'y' : K' ≤ Subgroup.centralizer ({y'} : Set G))

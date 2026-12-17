@@ -11,7 +11,6 @@ public import CFSG.Certificates.Kernel.SporSch.PairKSound
 public import CFSG.Certificates.Kernel.SporSch.RuPresSound
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Bounds.HSAlt.RelsTC
-public import CFSG.Sporadic.Presentation.HSExact
 public import CFSG.Sporadic.Bridge.TwoGen
 public import CFSG.Monster.B.Mathieu.ChainCheck
 public import CFSG.Sporadic.Schreier.PairHSCheckInputs
@@ -22,10 +21,12 @@ public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Certificates.Kernel.SporSch.PairClTProof
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Certificates.Kernel.Spor.PresCard
 public import CFSG.Sporadic.Presentation.Common
+import CFSG.Init.Data.Nat.Basic
+public import Certificates.Certificate9116
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -84,11 +85,6 @@ theorem gen_facts (i : Nat) : Rep 3850 (unpack 3850 12 (G i)) (img2 (g 0) (g 1) 
   obtain ⟨c1, c2⟩ := (bAnd_iff _ _).1 (allN_spec canonOK _ hk)
   exact ⟨(rep_g _ (by omega)).1, (rep_g _ (by omega)).2, c1, c2⟩
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := by simpa [Nat.blt_eq] using h
-
 theorem word_rep {r : Nat} (hr : r < 13) :
     Rep 3850 (unpack 3850 12 (PHSR.TT (10 * r))) (wordProd (img2 (g 0) (g 1))
       (wAt CFSG.KC.HSK.relsLit r)) := by
@@ -104,14 +100,14 @@ theorem word_rep {r : Nat} (hr : r < 13) :
     (T := fun q => PHSR.TT (10 * r + q)) hlen (Nat.eq_of_beq_eq_true he) fun q hq => ?_).1
   have h := JC.all (10 * r + q) (by change 10 * r + q < 130; omega)
   unfold jobF at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e1 : Nat.div (10 * r + q) 10 = r := by
     change (10 * r + q) / 10 = r
     omega
   have e2 : Nat.mod (10 * r + q) 10 = q := by
     change (10 * r + q) % 10 = q
     omega
-  rw [e1, e2, blt_true hq] at h
+  rw [e1, e2, CFSG.blt_t hq] at h
   rw [← takeL_eq, ← dropL_eq]
   exact Nat.eq_of_beq_eq_true h
 
@@ -128,9 +124,6 @@ theorem relators : ∀ v ∈ TauCeti.Sporadic.hsPresentation.relatorLetters,
   have e : PHSR.TT (10 * r) = pidn 3850 12 := Nat.eq_of_beq_eq_true (allN_spec tgtRel r hr13)
   rw [hw, e, ← hidA] at h
   exact h.unique rep_idA
-
-theorem generatorCount_eq : TauCeti.Sporadic.hsPresentation.generatorCount = 2 := by
-  simp
 
 theorem orbits : rawOrbitSizes 3850 hsStrongArrs baseArr = [3850, 960, 6, 2] := by
   rw [rawOrbitSizesK_orb binds perm PHSC.ho (by norm_num)]
@@ -153,12 +146,12 @@ theorem card_le :
     Nat.card (Subgroup.closure (Set.range fun j : Fin 2 =>
       permOfArr 3850 hsStrongArrs[j.val]!)) ≤
       (rawOrbitSizes 3850 hsStrongArrs baseArr).prod := by
-  have hb := CFSG.Sporadic.Presentation.HS.finite_card_le
+  have hb := Certificates.certificate9116
   have hfin : Finite TauCeti.Sporadic.hsPresentation.Group := hb.1
   have hc : Nat.card TauCeti.Sporadic.hsPresentation.Group ≤ 44352000 := hb.2
   rw [range_two (fun j => permOfArr 3850 hsStrongArrs[j]!), arr_eq 0 (by norm_num),
     arr_eq 1 (by norm_num), orbits]
-  exact (card_closure_le TauCeti.Sporadic.hsPresentation generatorCount_eq relators).trans
+  exact (card_closure_le TauCeti.Sporadic.hsPresentation TauCeti.Sporadic.hsPresentation_generatorCount relators).trans
     (hc.trans (by norm_num))
 
 theorem inv_eq (l : Nat) (hl : l < 8) :
@@ -228,12 +221,6 @@ theorem o4 : ordWK 3850 12 bs [PHSC.S 1, PHSC.S 1, PHSC.S 1, PHSC.S 1, PHSC.S 0,
     PHSC.S 0] 5 = true := by
   quickRfl
 theorem oC : ordWK 3850 12 bs PHSCl.RPB 2 = true := by quickRfl
-
-private theorem sum_two {w₀ w₁ : List (Array Nat)}
-    {C₀ C₁ : Array (Array Nat) × Array Nat × Array Nat} {s : Nat}
-    (h : C₀.1.size + C₁.1.size = s) : ([(w₀, C₀), (w₁, C₁)].map fun c => c.2.1.size).sum = s := by
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
-  exact h
 
 set_option maxHeartbeats 4000000 in
 theorem facts :
@@ -306,7 +293,7 @@ theorem facts :
     rw [clA.2.2, clB.2.2]
     simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil] using srt
   · rw [cl_eq]
-    refine sum_two ?_
+    refine CFSG.sum_two ?_
     rw [hA, hC, clA.2.1, clB.2.1, Nat.eq_of_beq_eq_true PHSCl.cASz,
       Nat.eq_of_beq_eq_true PHSCl.cBSz]
 

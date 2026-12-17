@@ -51,7 +51,7 @@ theorem barSub_ne_bot_or_19 (D : Data G) (h61 : UC6.R6_1 D) (h127 : R127 D)
         hp125.pairFacts.le_normalizer hp125.pairFacts.le_normalizer₀ (hKCtilde hk) v hv)
   have hcomm : ⁅L, K⁆ ≤ pCoreOf 2 D.M :=
     ((calC_commutator_le_of_ne h.hyp.hL.1 h.hK (Ne.symm h.hne)).trans inf_le_left).trans
-      (UC22.P22s.pCoreOf_le_of_isSubnormal h.hyp.hL.1.1)
+      (H13.A5.pCoreOf_two_le_of_subnormal h.hyp.hL.1.1)
   have hU : UniqueMax D.M (L ⊔ K) :=
     uniqueMax_of_commutator_le_pCoreOf D h61 (h.p_eq ▸ h.hyp.hp) (sup_le hLM hKM) le_sup_left
       le_sup_right hcomm h.hK.2.1 (UC22.InS3.UC49.five_dvd_card_of_isAlt h.hKshape)
@@ -155,7 +155,7 @@ theorem false_of_hyp64_of_two_le
       inf_comm (conjSubgroup M g) M]
   have hlN : l ∈ normalizer (H₀ : Set G) := conjSubgroup_eq_iff_mem_normalizer.1 hH₀l
   obtain ⟨k, hk, m, hm, hlkm⟩ :=
-    frattini_argument (p := q) (H := normalizer (H₀ : Set G)) (N := H₀) (P := R)
+    WeakClosure81.nineMinimal_frattini_argument (p := q) (H := normalizer (H₀ : Set G)) (N := H₀) (P := R)
       Subgroup.le_normalizer Subgroup.normal_in_normalizer hR hlN
   have hlM : l ∈ M := by
     rw [hlkm]
@@ -184,7 +184,7 @@ theorem bBar_conjClosure_le_two_19 (h77 : Inputs1719.W4Lem7_7)
   · exact S18.bBar_conjClosure_le_two_of_isAlt hp hJ h77 hJ1 hA
   · have : IsSimpleGroup (Bar2 J) :=
       CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hU
-    obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hJ.2.2 (uc22p21k_center_eq_bot hJ.2.2)
+    obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hJ.2.2 (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hJ.2.2)
     exact bBar_conjClosure_le_of_aCandLe hp h77 hJ (ACandLe.of_mulEquiv e.symm (hU34 _ hU))
 
 theorem calO_one_empty_19 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)

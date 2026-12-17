@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P34Kind
 public import CFSG.GH74.GLS.Stage2.Local.P34Step0
 public import CFSG.GH74.GLS.Stage2.Local.P34Stmt
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,16 +93,6 @@ theorem exists_omegaZ_ne_one {X : Type*} [Group X] [Finite X] {V : Subgroup X}
     rw [this, orderOf_one] at hx
     omega
 
-theorem orderOf_eq_two_of_sq {M : Type*} [Group M] {g : M} (h : g * g = 1) (h1 : g ≠ 1) :
-    orderOf g = 2 := orderOf_eq_prime (by rwa [pow_two]) h1
-
-theorem eq_one_of_odd_of_sq {M : Type*} [Group M] {g : M} (ho : Odd (orderOf g)) (h : g * g = 1) :
-    g = 1 := by
-  by_contra h1
-  have := orderOf_eq_two_of_sq h h1
-  rw [this] at ho
-  exact absurd ho (by decide)
-
 end Omega
 
 section Claim
@@ -142,7 +133,7 @@ theorem claim_eq (hKill : KillNormal2 z) {H : Subgroup G} (hCH : Cen z ≤ H) (h
   have hx'1 : x' ≠ 1 := fun h => hx1 (congrArg Subtype.val h)
   have hzb'1 : zb' ≠ 1 := fun h => hzb1 (congrArg Subtype.val h)
   have hker : ∀ u : ↥(barIn H (Cen z)), π u = 1 → u * u = 1 → u = 1 := fun u hu hsq =>
-    eq_one_of_odd_of_sq (odd_orderOf_of_cenToBar_eq_one H hCH u hu) hsq
+    eq_one_of_odd_of_mul_self (odd_orderOf_of_cenToBar_eq_one H hCH u hu) hsq
   have hπx : π x' ≠ 1 := fun h => hx'1 (hker x' h hx'sq)
   have hπzb : π zb' ≠ 1 := fun h => hzb'1 (hker zb' h hzb'sq)
   let B'' : Subgroup ↥(barIn H (Cen z)) := (omegaZ V ⊓ barIn H (Cen z)).subgroupOf (barIn H (Cen z))

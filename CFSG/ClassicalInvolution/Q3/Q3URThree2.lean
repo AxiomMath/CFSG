@@ -64,9 +64,9 @@ theorem UCtx3.exists_middle_three {ι : Type} (c : UCtx3 3 Ω K z) (nd : UNodes3
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hcon A
     have hle := (locAut_fixed_iff3 hΩ hex c.hP1 c.hO3 htz (nd.mem 0 (by omega))).mpr hfx
-    exact hfirst (Gaps.commutes_symm
+    exact hfirst (Commutes.symm
       ((attach (nd.j 0) (nd.mem 0 (by omega)).1
-        (Gaps.commutes_symm (nd.commK 0 (by omega)))).mpr hle))
+        (Commutes.symm (nd.commK 0 (by omega)))).mpr hle))
   obtain ⟨P, hP⟩ := unitary_partner_chart_three3 card_gf9 (by norm_num) le_rfl
     su2_pow_three_mem_commutator (fun x hx => center_orderOf_not_dvd_three_su3 (by omega) hx)
     c.d.ψ c.d.ker_le (locAut hconj htz) hσ2 hstab hfix hmove
@@ -122,10 +122,10 @@ theorem UCtx3.exists_middle_three {ι : Type} (c : UCtx3 3 Ω K z) (nd : UNodes3
   have hNK' : Commutes N K :=
     (commutes_K_of_neU3 c.hm hΩ hex c.hK c.hz c.hP1 c.hO3 c.d hN hNK).symm
   have hle := (locAut_fixed_iff3 hΩ hex c.hP1 c.hO3 htz hN).mpr hfixN
-  have hcβ : Commutes β N := Gaps.commutes_symm ((attach N hN.1 hNK').mpr hle)
+  have hcβ : Commutes β N := Commutes.symm ((attach N hN.1 hNK').mpr hle)
   have hcomm : ∀ T T' : Pair (3 + 1), Commute (H * zEltU (GaloisField 3 2) 3 1 T * H⁻¹)
       (H * zEltU (GaloisField 3 2) 3 1 T' * H⁻¹) := fun T T' =>
-    commute_conj (signGroupU_comm (zEltU_mem_signGroupU T) (zEltU_mem_signGroupU T')) H
+    Commute.conj (signGroupU_comm (zEltU_mem_signGroupU T) (zEltU_mem_signGroupU T')) H
   have hne : ∀ a b : ℕ, (ha : a < 3) → (hb : b < 3) → a ≠ b →
       H * zEltU (GaloisField 3 2) 3 1 (nodePair 3 a ha) * H⁻¹ ≠
         H * zEltU (GaloisField 3 2) 3 1 (nodePair 3 b hb) * H⁻¹ := by

@@ -25,7 +25,7 @@ theorem condD_of_arc (hS : Sit H M S) {β l δ δ'' : Geo H M} (hβ : vtype β =
     (hne : δ'' ≠ δ) (h : Vn δ'' ≤ Vn β ⊔ Vn δ) : CondD H M := by
   intro β' l' δ' δ3 hβ' hl' hl'δ' hl'δ3 hδ' hδ3 hne3
   obtain ⟨g, rfl, rfl, rfl⟩ := arc_trans hS hβ hl hlδ hδ hβ' hl' hl'δ' hδ'
-  have hl3 : vtype (g • l) = true := vtype_nbr_S5 hβ' hl'
+  have hl3 : vtype (g • l) = true := S34.cii_vtype_true hβ' hl'
   have hδ''g : g • δ'' ∈ nbrs (g • l) := (smul_mem_nbrs_iff' g).mpr (mem_nbrs_symm.mp hlδ'')
   have hβg : g • β ∈ nbrs (g • l) := mem_nbrs_symm.mpr hl'
   have hδg : g • δ ∈ nbrs (g • l) := mem_nbrs_symm.mp hl'δ'

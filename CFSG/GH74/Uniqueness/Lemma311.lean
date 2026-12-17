@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.Prop37
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma312
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -46,7 +49,7 @@ theorem lemma311 {z : H} (hz : orderOf z = 2) (hZ : IsZStar H z) (Y : Subgroup H
         ∀ x : H, x • β = β → x • γ = γ → ∀ δ ∈ MulAction.orbit R α, x • δ = δ) := by
   have : Finite Ψ := Finite.of_surjective (fun g : H => g • α)
     (fun β => by obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H α β; exact ⟨g, hg⟩)
-  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two hz
+  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz
   have hz1 : z ≠ 1 := by
     intro h1
     rw [h1, orderOf_one] at hz

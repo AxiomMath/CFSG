@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Can
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3NSC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -54,35 +55,6 @@ end Stab
 
 @[expose] def Kc3LocalFor (P : ∀ (X : Type) [Group X], Prop) : Prop :=
   ∀ (X : Type) [Group X] [Finite X], P X → Kc3LocalData X
-
-theorem normalizer_subgroupOf_eq {G : Type} [Group G] {K V : Subgroup G} (hVK : V ≤ K) :
-    Subgroup.normalizer ((V.subgroupOf K : Subgroup ↥K) : Set ↥K) =
-      (K ⊓ Subgroup.normalizer (V : Set G)).subgroupOf K := by
-  ext n
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff,
-    Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h
-    refine ⟨n.2, fun x => ?_⟩
-    constructor
-    · intro hx
-      have := (h ⟨x, hVK hx⟩).1 (Subgroup.mem_subgroupOf.2 hx)
-      exact Subgroup.mem_subgroupOf.1 (by simpa using this)
-    · intro hx
-      have hxK : x ∈ K := by
-        have h1 : (n : G)⁻¹ * ((n : G) * x * (n : G)⁻¹) * (n : G) ∈ K :=
-          K.mul_mem (K.mul_mem (K.inv_mem n.2) (hVK hx)) n.2
-        have e : (n : G)⁻¹ * ((n : G) * x * (n : G)⁻¹) * (n : G) = x := by group
-        rwa [e] at h1
-      have := (h ⟨x, hxK⟩).2 (Subgroup.mem_subgroupOf.2 (by simpa using hx))
-      exact Subgroup.mem_subgroupOf.1 this
-  · rintro ⟨-, h⟩ x
-    have hxK : (x : G) ∈ K := x.2
-    constructor
-    · intro hx
-      exact Subgroup.mem_subgroupOf.2 (by simpa using (h x).1 (Subgroup.mem_subgroupOf.1 hx))
-    · intro hx
-      exact Subgroup.mem_subgroupOf.2 ((h x).2 (by simpa using Subgroup.mem_subgroupOf.1 hx))
 
 theorem kc3ForS_of_localFor {P : ∀ (X : Type) [Group X], Prop} (h : Kc3LocalFor P) :
     Kc3ForS P := by
@@ -171,7 +143,7 @@ theorem kc3ForS_of_localFor {P : ∀ (X : Type) [Group X], Prop} (h : Kc3LocalFo
     with hβ'
   have hN' : Subgroup.normalizer (E : Set ↥K) = N₁.subgroupOf K := by
     rw [hE]
-    exact normalizer_subgroupOf_eq hVK
+    exact Stroth.normalizer_subgroupOf_eq hVK
   have hSle : S₁.subgroupOf K ≤ S5Stab E β' := by
     intro n hn
     have hnS : (n : G) ∈ S₁ := Subgroup.mem_subgroupOf.1 hn

@@ -27,7 +27,7 @@ theorem isComplement'_sylow_of_isNormalPComplement {N : Subgroup G}
   have hpk0 : p ^ k ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero
   have hndvd : ¬ p ∣ Nat.card N := (Nat.Prime.coprime_iff_not_dvd Fact.out).mp hcop.symm
   have hP : Nat.card P = p ^ k := by
-    rw [Sylow.card_eq_multiplicity, ← hcard, Nat.factorization_mul hN0 hpk0, Finsupp.add_apply,
+    rw [Sylow.card_eq_multiplicity, ← hcard, Nat.factorization_mul hN0 hpk0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hndvd, Nat.Prime.factorization_pow Fact.out]
     simp
   refine Subgroup.isComplement'_of_coprime ?_ ?_

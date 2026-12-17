@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OrthHyperRad
 import CFSG.Mathlib.FieldTheory.Finite.QuadraticZeroMulti
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -16,11 +18,6 @@ private lemma mem_wt {A B : Module.End K V} {s t : K} {v : V} :
     v ∈ (Module.End.eigenspace A s ⊓ Module.End.eigenspace B t) ↔
       A v = s • v ∧ B v = t • v := by
   simp only [Submodule.mem_inf, Module.End.mem_eigenspace_iff]
-
-omit [Finite K] [FiniteDimensional K V] in
-private lemma polar_map_of_map {Q : QuadraticForm K V} {X : V →ₗ[K] V}
-    (hX : ∀ v, Q (X v) = Q v) (u v : V) : polar Q (X u) (X v) = polar Q u v := by
-  rw [polar, polar, ← map_add, hX, hX, hX]
 
 omit [Finite K] [FiniteDimensional K V] in
 private lemma wq_apply_mem {A B : Module.End K V} (hA2 : ∀ v, A (A v) = v)
@@ -225,7 +222,7 @@ private lemma planes_of_two_weights {Q : QuadraticForm K V} {A B : Module.End K 
       · left; simpa using hx'.1
       · right; simpa using hx'.1
     · right; exact hx'.2
-  have hBpol : ∀ u v, polar Q (B u) (B v) = polar Q u v := polar_map_of_map hBQ
+  have hBpol : ∀ u v, polar Q (B u) (B v) = polar Q u v := polar_map_invol hBQ
   have horth : ∀ x ∈ W1, ∀ y ∈ W2, polar Q x y = 0 := by
     intro x hx y hy
     have hxB : B x = x := ((memW1 x).1 hx).2
@@ -244,7 +241,7 @@ private lemma planes_of_two_weights {Q : QuadraticForm K V} {A B : Module.End K 
     simp only [C, LinearMap.smul_apply, map_smul, smul_smul, hA2 v, hss, one_smul]
   have hCQ : ∀ v, Q (C v) = Q v := by
     intro v
-    rw [show C v = (-s) • A v from rfl, map_smul_eq_sq, hAQ]
+    rw [show C v = (-s) • A v from rfl, ClassicalGroups.Orthogonal.map_smul_eq_sq, hAQ]
     rw [show (-s) ^ 2 = 1 by rw [pow_two, hss], one_mul]
   have hCneg : ∀ (t : K) {x : V},
       x ∈ (Module.End.eigenspace A s ⊓ Module.End.eigenspace B t) → C x = -x := by
@@ -268,13 +265,13 @@ private lemma planes_of_two_weights {Q : QuadraticForm K V} {A B : Module.End K 
       apply han1 x1 hx1
       have h := hxperp x1 (by rw [hP]; exact Submodule.mem_sup_left hx1)
       rw [polar_add_left, polar_comm Q x2 x1, horth x1 hx1 x2 hx2, add_zero] at h
-      rw [polar_self_eq_two_mul] at h
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
       exact (mul_eq_zero.mp h).resolve_left h2
     rw [hx1z, zero_add] at hxperp ⊢
     have hx2z : x2 = 0 := by
       apply han2 x2 hx2
       have h := hxperp x2 (by rw [hP]; exact Submodule.mem_sup_right hx2)
-      rw [polar_self_eq_two_mul] at h
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
       exact (mul_eq_zero.mp h).resolve_left h2
     exact hx2z
   have hker : LinearMap.ker (C + 1) = P := by
@@ -329,7 +326,7 @@ private lemma planes_of_two_weights {Q : QuadraticForm K V} {A B : Module.End K 
     have hxy : polar Q x y = 0 := by
       rw [polar_comm]
       exact hx y hy
-    have h := polar_map_of_map hCQ x y
+    have h := polar_map_invol hCQ x y
     rw [hyC, hxy, polar_neg_right, neg_eq_zero] at h
     exact h
   have hfinal : ∀ x ∈ qPerp Q P, C x = x := by

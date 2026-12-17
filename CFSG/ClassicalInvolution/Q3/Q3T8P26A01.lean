@@ -223,26 +223,6 @@ theorem exists_frame_closed (hs : Std8 Ω K J S R T W z t) (hμ : MuIsoWylD4 Ω 
         ∃ j, σ.K = (ρ j).K :=
   Q3CL.Wyl.exists_frame_closed hs.toStd8Core hμ hnc
 
-theorem mem_W_of_uniqueInvolution (c : Q3CL.Thompson.Ctx Ω W) (σ : Rep Ω W) {v : G}
-    (hv : IsUniqueInvolution σ.K v) : v ∈ W :=
-  Q3CL.Wyl.mem_W_of_uniqueInvolution c σ hv
-
-theorem rep_comm_frame_prod (c : Q3CL.Thompson.Ctx Ω W) (ρ : Fin 4 → Rep Ω W)
-    (hadj : ∀ i j, i ≠ j → (ρ j).K ∈ omegaNbr Ω (ρ i).K)
-    (hclos : ∀ (σ : Rep Ω W) (i : Fin 4), (σ.K = (ρ i).K ∨ σ.K ∈ omegaNbr Ω (ρ i).K) →
-      ∃ j, σ.K = (ρ j).K)
-    {zz : Fin 4 → G} (hz : ∀ i, IsUniqueInvolution (ρ i).K (zz i)) (σ : Rep Ω W)
-    (i j : Fin 4) : σ.r * (zz i * zz j) = (zz i * zz j) * σ.r :=
-  Q3CL.Wyl.rep_comm_frame_prod c ρ hadj hclos hz σ i j
-
-theorem commute_frame_prod_of_mem_DSet (c : Q3CL.Thompson.Ctx Ω W) (ρ : Fin 4 → Rep Ω W)
-    (hadj : ∀ i j, i ≠ j → (ρ j).K ∈ omegaNbr Ω (ρ i).K)
-    (hclos : ∀ (σ : Rep Ω W) (i : Fin 4), (σ.K = (ρ i).K ∨ σ.K ∈ omegaNbr Ω (ρ i).K) →
-      ∃ j, σ.K = (ρ j).K)
-    {zz : Fin 4 → G} (hz : ∀ i, IsUniqueInvolution (ρ i).K (zz i)) {R'' : Subgroup G}
-    (hR : R'' ∈ DSet Ω W) {x : G} (hx : x ∈ R'') (i j : Fin 4) :
-    x * (zz i * zz j) = (zz i * zz j) * x :=
-  Q3CL.Wyl.commute_frame_prod_of_mem_DSet c ρ hadj hclos hz hR hx i j
 end T8YY
 end Asc77
 

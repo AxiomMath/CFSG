@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsAdjoint
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsCentral
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem false_of_isClassicalMember3_e6 {r e : ℕ} [Fact r.Prime] (hr2 : r ≠ 2
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp (hθker hk) k']
   have hXq : CFSG.Open.IsQuasisimple X := by
     obtain ⟨k, hk⟩ := hψ z
-    exact CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
+    exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hqs hψ ⟨k, by rw [hk]; exact h.ne_one⟩)
   have hφz : φ z ≠ 1 := fun h1 =>
     h.not_mem_center_of_quasisimple hXq (hφker (MonoidHom.mem_ker.mpr h1))

@@ -38,7 +38,7 @@ theorem orbitCone_eq_setOf_tmul_mem {w₀ : W} (hw₀ : w₀ ≠ 0) (f : F) :
       exact hu ((Module.forall_dual_apply_eq_zero_iff k u).mp hcon)
     have h1 := congrArg ((TensorProduct.lid k F).toLinearMap ∘ₗ LinearMap.rTensor F θ) hgc
     rw [basePointsRepresentation_tmul, map_smul] at h1
-    simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
       TensorProduct.lid_tmul] at h1
     refine ⟨g, (θ u)⁻¹ * (c * θ (basePointsRepresentation (H := H) W g w₀)), ?_⟩
     calc v = (θ u)⁻¹ • θ u • v := by rw [smul_smul, inv_mul_cancel₀ hθ, one_smul]

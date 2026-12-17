@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.BRANCH.RankFinal
 public import CFSG.RankThree.PartOne.BRANCH.RankSylow
 public import CFSG.RankThree.PartOne.BRANCH.RankArith
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityQuadraticTorus
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -132,7 +135,7 @@ theorem triality_twisted_bound
     have := not_nine_dvd_triality_twisted hQ2 h3 (by rw [mul_comm]; exact hmul)
     simpa using this
   obtain ⟨g, E₁, hE₁, hcard, hmem⟩ :=
-    exists_conj_le_of_not_dvd_index T Nat.prime_three hidx (isPGroup_of_pow_eq_one hE)
+    exists_conj_le_of_not_dvd_index T Nat.prime_three hidx (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE)
   have h9 := card_le_sq_of_conj_into_fixedTuples (L := L) (fixedCharTuples d4QM Fr)
     (fun a ha b hb h => eq_of_d4QCoord_eq hFr ha hb h) (p := 3) (by norm_num)
     (fun x hx => hE x (hE₁ hx)) g0 g⁻¹ fun y hy => by
@@ -155,7 +158,7 @@ theorem trialityThreeRank
     rw [← map_pow, elemPow_eq_one_of_isElementaryAbelian (p := 3) y hy, map_one]
   have hcard' : Nat.card (E.map e.toMonoidHom) = 3 ^ 7 := by
     rw [Subgroup.card_map_of_injective e.injective, hcard]
-  rcases two_pow_mod_three f with ⟨h3, -⟩ | ⟨h3, -⟩
+  rcases l3u3_inn_two_pow_mod_three f with ⟨h3, -⟩ | ⟨h3, -⟩
   · have hb := triality_split_bound hf K hK' σ.toRingHom (fun c => hσ c) h3 hE3
     rw [hcard'] at hb
     norm_num at hb

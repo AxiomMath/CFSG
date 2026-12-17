@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S511SSt1
 public import CFSG.Quasithin.MS93.S511SV
 public import CFSG.Quasithin.MS93.S511SVec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -44,7 +48,7 @@ theorem false_of_le_bSub (h59 : S5B.S59) (h : PUHyp M T L) (hmin : PUMin M T L)
   rw [hgeo] at key
   set μ := y⁻¹ • geo _ (baseA (puAmalgam h.le)) ζ 2 with hμdef
   have hμ : IsMVtx _ μ := by
-    rw [hμdef, isMVtx_smul]
+    rw [hμdef, PU.isMVtx_smul]
     exact isMVtx_geo_two _ hyp hb0 hc
   have : Finite ↥(ZM _ μ) := finite_zm h (by omega) hμ
   have hUZ : S5.uSub h.le L μ ≤ ZM _ μ := S5B.uSub_le_zm h.le _
@@ -64,7 +68,7 @@ theorem commutator_sup_zm_le (h : PUHyp M T L) (hb : 4 < critDist (puAmalgam h.l
     ⁅ZM _ (baseA (puAmalgam h.le)) ⊔ B, ZM _ ζ⁆ ≤ ZM _ (baseA (puAmalgam h.le)) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hζ : IsMVtx _ ζ := hc.isMVtx_right _ hyp
   have hZV : ZM _ (baseA (puAmalgam h.le)) ≤ Vv _ (baseA (puAmalgam h.le)) :=
     S38E.zm_le_vv _ hα (by simp)
@@ -112,9 +116,9 @@ theorem step1_core (h : PUHyp M T L) (hb : 4 < critDist (puAmalgam h.le))
     have := adj_geo _ (u := baseA (puAmalgam h.le)) (w := ζ) (i := 1) (by omega)
     rwa [hαβ] at this
   have hδM : IsMVtx _ δ := isMVtx_geo_two _ hyp hb0 hc
-  have hμM : IsMVtx _ (y⁻¹ • δ) := (isMVtx_smul _ _ _).2 hδM
+  have hμM : IsMVtx _ (y⁻¹ • δ) := (PU.isMVtx_smul _ _ _).2 hδM
   have hdαμ : (puAmalgam h.le).treeGraph.dist (baseA _) (y⁻¹ • δ) = 2 := by
-    have := dist_smul _ y⁻¹ (baseA (puAmalgam h.le)) δ
+    have := PU.dist_smul _ y⁻¹ (baseA (puAmalgam h.le)) δ
     rw [(mem_stab _).1 (inv_mem hy), dist_geo _ (by omega)] at this
     exact this
   have hYV : Y ≤ V := inf_le_left.trans (S38E.zm_le_vv _ hμM hdαμ.le)
@@ -139,42 +143,13 @@ theorem step1_core (h : PUHyp M T L) (hb : 4 < critDist (puAmalgam h.le))
   have hY₃ : ⁅Y, S5.rconj w (S5.zHat _ (baseA (puAmalgam h.le)) ζ)⁆ ≤
       ZM _ (baseA (puAmalgam h.le)) := by
     rw [← map_conj_le_map_conj_iff w, Subgroup.map_commutator, S5B.rconj_eq_map,
-      map_conj_map_conj_inv, ← zm_smul, (mem_stab _).1 hw]
+      conj_inv_conj, ← zm_smul, (mem_stab _).1 hw]
     exact (Subgroup.commutator_mono hwY hZhat).trans hAZζ
   have hcomm := commutator_le_zm_of_le_sup (S5.rconj_le_stab h hJst hy) hK₂
     (S5.rconj_le_stab h hK₂ hw) hY₁ hY₂ hY₃ hgen
   intro v hv
   exact Subgroup.subset_closure
     ⟨hYV hv, fun t ht => hcomm (Subgroup.commutator_mem_commutator hv ht)⟩
-
-theorem uSub_inf_centralizer_eq_gp (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
-    {ρ : Vtx (puAmalgam h.le)} (hρ : IsMVtx _ ρ) {E E' : Subgroup (puAmalgam h.le).Universal}
-    (hE : E ≤ stab _ ρ) (hE' : E' ≤ stab _ ρ)
-    (heq : ⁅S5.uSub h.le L ρ, E⁆ = ⁅S5.uSub h.le L ρ, E'⁆) :
-    S5.uSub h.le L ρ ⊓ Subgroup.centralizer (E : Set _) =
-      S5.uSub h.le L ρ ⊓ Subgroup.centralizer (E' : Set _) := by
-  have hLn : (L.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hρ
-  have hst : ∀ {K : Subgroup (puAmalgam h.le).Universal}, K ≤ stab _ (g • baseA _) →
-      K.map (MulAut.conj g⁻¹).toMonoidHom ≤ stab _ (baseA (puAmalgam h.le)) := by
-    intro K hK
-    rw [stab_smul] at hK
-    have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hK
-    rwa [map_conj_inv_map_conj] at this
-  have hrw : ∀ K : Subgroup (puAmalgam h.le).Universal,
-      K = (K.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    fun K => (map_conj_map_conj_inv K g).symm
-  rw [hrw E, hrw E', S5B.uSub_smul h.le hLn, ← Subgroup.map_commutator,
-    ← Subgroup.map_commutator] at heq
-  have heq₀ := Subgroup.map_injective (MulAut.conj g).injective heq
-  have key := uSub_inf_centralizer_eq_baseA h hd (hst hE) (hst hE') heq₀
-  have h1 := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) key
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-    Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← PU.centralizer_map_mulEquiv,
-    ← PU.centralizer_map_mulEquiv, map_conj_map_conj_inv, map_conj_map_conj_inv,
-    ← S5B.uSub_smul h.le hLn] at h1
-  exact h1
 
 theorem zm_inf_centralizer_zm_eq (h : PUHyp M T L) {μ ν : Vtx (puAmalgam h.le)}
     (hc : IsCritical _ μ ν) :
@@ -217,7 +192,7 @@ theorem step1_both (h32 : S32) (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h : PUHy
       Qv _ (x • geo _ ζ (baseA (puAmalgam h.le)) 2) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hd2 : (puAmalgam h.le).treeGraph.dist (baseA _) ζ = critDist (puAmalgam h.le) := hc.2.1
   set δ := geo _ (baseA (puAmalgam h.le)) ζ 2 with hδ
   set ζ₂ := geo _ ζ (baseA (puAmalgam h.le)) 2 with hζ₂
@@ -229,11 +204,11 @@ theorem step1_both (h32 : S32) (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h : PUHy
   have hδM : IsMVtx _ δ := isMVtx_geo_two _ hyp hb0 hc
   have hdist : ∀ y ∈ stab _ (baseA (puAmalgam h.le)),
       (puAmalgam h.le).treeGraph.dist (baseA _) (y • δ) = 2 := fun y hy => by
-    have := dist_smul _ y (baseA (puAmalgam h.le)) δ
+    have := PU.dist_smul _ y (baseA (puAmalgam h.le)) δ
     rw [(mem_stab _).1 hy, dist_geo _ (by omega)] at this
     exact this
-  have hμ₁M : IsMVtx _ μ₁ := (isMVtx_smul _ _ _).2 hδM
-  have hμ₂M : IsMVtx _ μ₂ := (isMVtx_smul _ _ _).2 hμ₁M
+  have hμ₁M : IsMVtx _ μ₁ := (PU.isMVtx_smul _ _ _).2 hδM
+  have hμ₂M : IsMVtx _ μ₂ := (PU.isMVtx_smul _ _ _).2 hμ₁M
   have hdαμ₁ : (puAmalgam h.le).treeGraph.dist (baseA _) μ₁ = 2 := hdist _ (inv_mem hg)
   have hdαμ₂ : (puAmalgam h.le).treeGraph.dist (baseA _) μ₂ = 2 := by
     rw [hμ₂, hμ₁, ← mul_smul]
@@ -301,7 +276,7 @@ theorem step1_both (h32 : S32) (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h : PUHy
         ⁅ZM _ μ₁, ZM _ (x • ζ₂)⁆ := by
       rw [Subgroup.map_commutator, ← zm_smul, ← zm_smul, hμ₂, smul_inv_smul]
     rw [← e1, hR₂, ← hR₁]
-    exact map_conj_eq_of_mem_normalizer hxn
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxn
   have hc₃ : IsCritical _ μ₁ (x • ζ₂) := by
     have := (isCritical_smul _ x μ₂ ζ₂).2 hc₂
     rwa [hμ₂, smul_inv_smul] at this
@@ -309,7 +284,7 @@ theorem step1_both (h32 : S32) (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h : PUHy
   have hst₃ : ZM _ (x • ζ₂) ≤ stab _ μ₁ := zm_le_stab_of_isCritical _ hyp hb0 hc₃
   have hU : S5.uSub h.le L μ₁ ⊓ Subgroup.centralizer (ZM _ ζ₂ : Set _) =
       S5.uSub h.le L μ₁ ⊓ Subgroup.centralizer (ZM _ (x • ζ₂) : Set _) :=
-    uSub_inf_centralizer_eq_gp h hd hμ₁M hst₁ hst₃ (by
+    S5B.uSub_inf_centralizer_eq h hd hμ₁M hst₁ hst₃ (by
       rw [← commutator_zm_eq_uSub h32 h53 h hmin (by omega) hd hμ₁M hst₁,
         ← commutator_zm_eq_uSub h32 h53 h hmin (by omega) hd hμ₁M hst₃, hR3])
   have hZ := zm_inf_centralizer_eq_of_uSub h32 h53 h hmin (by omega) hd hμ₁M hst₁ hst₃ hU
@@ -328,7 +303,7 @@ theorem step1_baseA (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h53 : S53) (h54 
       Qv _ ζ).relIndex (Vv _ (baseA (puAmalgam h.le))) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hb2 : 2 < critDist (puAmalgam h.le) := by omega
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
@@ -358,14 +333,14 @@ theorem step1_baseA (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h53 : S53) (h54 
   have hδM : IsMVtx _ δ := isMVtx_geo_two _ hyp hb0 hc
   have hdist : ∀ y ∈ stab _ (baseA (puAmalgam h.le)),
       (puAmalgam h.le).treeGraph.dist (baseA _) (y • δ) = 2 := fun y hy => by
-    have := dist_smul _ y (baseA (puAmalgam h.le)) δ
+    have := PU.dist_smul _ y (baseA (puAmalgam h.le)) δ
     rw [(mem_stab _).1 hy, dist_geo _ (by omega)] at this
     exact this
   have hαζ₂ : (puAmalgam h.le).treeGraph.dist (baseA _) ζ₂ + 2 = critDist (puAmalgam h.le) := by
     rw [hζ₂, tdist_comm, dist_geo_right _ (by rw [tdist_comm]; omega), tdist_comm, hd2]
     omega
-  have hμ₁M : IsMVtx _ (g⁻¹ • δ) := (isMVtx_smul _ _ _).2 hδM
-  have hμ₂M : IsMVtx _ (x⁻¹ • g⁻¹ • δ) := (isMVtx_smul _ _ _).2 hμ₁M
+  have hμ₁M : IsMVtx _ (g⁻¹ • δ) := (PU.isMVtx_smul _ _ _).2 hδM
+  have hμ₂M : IsMVtx _ (x⁻¹ • g⁻¹ • δ) := (PU.isMVtx_smul _ _ _).2 hμ₁M
   have hdαμ₁ : (puAmalgam h.le).treeGraph.dist (baseA _) (g⁻¹ • δ) = 2 := hdist _ (inv_mem hg)
   have hdαμ₂ : (puAmalgam h.le).treeGraph.dist (baseA _) (x⁻¹ • g⁻¹ • δ) = 2 := by
     rw [← mul_smul]
@@ -488,8 +463,8 @@ theorem step1_baseA (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h53 : S53) (h54 
               S5.rconj x (S5.zHat _ (baseA (puAmalgam h.le)) ζ) := by
         have h1 := Subgroup.map_mono (f := (MulAut.conj x⁻¹).toMonoidHom) hconc'.2.2.1
         rw [Subgroup.map_sup, Subgroup.map_sup, ← puTrans_smul h.le hLn,
-          (mem_stab _).1 (inv_mem hxst), S5B.rconj_eq_map, S5B.rconj_eq_map, map_conj_map_conj,
-          inv_inv, map_conj_inv_map_conj, ← mul_inv_rev] at h1
+          (mem_stab _).1 (inv_mem hxst), S5B.rconj_eq_map, S5B.rconj_eq_map, Subgroup.map_conj_map_conj,
+          inv_inv, conj_conj_inv, ← mul_inv_rev] at h1
         rw [S5B.rconj_eq_map, S5B.rconj_eq_map, sup_right_comm]
         exact h1
       have hwY : (ZM _ ((g * x)⁻¹ • δ) ⊓ Qv _ ζ₂).map (MulAut.conj x).toMonoidHom ≤ A := by

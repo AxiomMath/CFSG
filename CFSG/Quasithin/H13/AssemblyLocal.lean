@@ -17,10 +17,6 @@ variable {G : Type} [Group G]
     quasithinIsLocal S K → L ≤ K →
       ∀ s ∈ S ⊓ Subgroup.normalizer (K : Set G), CFSG.conjugate L s = L
 
-theorem conjugate_eq_self_iff {L : Subgroup G} {s : G} :
-    CFSG.conjugate L s = L ↔ s ∈ Subgroup.normalizer (L : Set G) := by
-  rw [CFSG.conjugate, ← Subgroup.inv_mem_iff, ← A38.map_conj_eq_iff]
-
 variable [Finite G]
 
 theorem local_normalizer_chain_inclusion_of (h37 : Vol2Native.A37ForSQTKCat)
@@ -33,13 +29,13 @@ theorem local_normalizer_chain_inclusion_of (h37 : Vol2Native.A37ForSQTKCat)
   have hKH : K ∈ cComp (K ⊔ S) := cComp_of_isLocal hK
   have hsH : s ∈ K ⊔ S := (le_sup_right : S ≤ K ⊔ S) hs'.1
   have hKs : K.map (MulAut.conj s).toMonoidHom ∈ cComp (K ⊔ S) := map_conj_mem_cComp hKH hsH
-  have hLs : L.map (MulAut.conj s).toMonoidHom = L := A38.map_conj_eq_iff.mpr hs'.2
+  have hLs : L.map (MulAut.conj s).toMonoidHom = L := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hs'.2
   have hLKs : L ≤ K.map (MulAut.conj s).toMonoidHom :=
     calc L = L.map (MulAut.conj s).toMonoidHom := hLs.symm
       _ ≤ K.map (MulAut.conj s).toMonoidHom := Subgroup.map_mono hLK
   have heq := Vol2Native.lemma_1_2_4_unique hloc h37 hK.2.2.2
     (mem_lFamily_of_isLocal hL) hKH hKs hLK hLKs
-  exact ⟨hs'.1, A38.map_conj_eq_iff.mp heq.symm⟩
+  exact ⟨hs'.1, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp heq.symm⟩
 
 theorem local_normalizer_chain_inclusion
     (hs : IsSimpleGroup G)
@@ -54,7 +50,7 @@ theorem local_normalizer_chain_equality_of (h37 : Vol2Native.A37ForSQTKCat)
     (hL : quasithinIsLocal S L) (hK : quasithinIsLocal S K) (hLK : L ≤ K) :
     S ⊓ Subgroup.normalizer (L : Set G) = S ⊓ Subgroup.normalizer (K : Set G) :=
   le_antisymm (local_normalizer_chain_inclusion_of h37 hs hnab hQ hL hK hLK) fun s hsK =>
-    ⟨hsK.1, conjugate_eq_self_iff.mp (hD G S L K hs hnab hQ hL hK hLK s hsK)⟩
+    ⟨hsK.1, OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp (hD G S L K hs hnab hQ hL hK hLK s hsK)⟩
 
 theorem local_normalizer_chain_equality
     (hD : LocalDoubleEmbeddingExclusion)
@@ -63,19 +59,6 @@ theorem local_normalizer_chain_equality
     S ⊓ Subgroup.normalizer (L : Set G) = S ⊓ Subgroup.normalizer (K : Set G) :=
   local_normalizer_chain_equality_of Vol2Native.a37ForSQTKCat_proved hD hs hnab hQ hL hK hLK
 
-theorem charTwo_of_isLocal_cat (hQ : quasithinIsQTKECat G) {T K : Subgroup G}
-    (hT : quasithinIsSylowTwo T) (hK : quasithinIsLocal T K) : CharTwo K := by
-  obtain ⟨S, rfl⟩ := exists_sylow_of_quasithinIsSylowTwo hT
-  have hH' : InH (S : Subgroup G) (K ⊔ (S : Subgroup G)) := ⟨le_sup_right, hK.2.2.2⟩
-  exact A4.charTwo_of_subnormal (subnormal_of_mem_cComp (cComp_of_isLocal hK))
-    (charTwo_of_inH hQ.2.1 S hH')
-
-theorem isXClass_of_isLocal_cat (hQ : quasithinIsQTKECat G) {T K : Subgroup G}
-    (hT : quasithinIsSylowTwo T) (hK : quasithinIsLocal T K) : IsXClass K :=
-  ⟨ne_bot_of_mem_cComp (cComp_of_isLocal hK),
-    eq_oTwoUpper_of_perfect (perfect_of_mem_cComp (cComp_of_isLocal hK)),
-    charTwo_of_isLocal_cat hQ hT hK⟩
-
 theorem local_faithfulness_upward (hD : LocalDoubleEmbeddingExclusion) (hs : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) (hQ : quasithinIsQTKECat G) {T L K : Subgroup G}
     (hT : quasithinIsSylowTwo T) (hK : quasithinIsLocal T K) (hLK : L ≤ K)
@@ -83,7 +66,7 @@ theorem local_faithfulness_upward (hD : LocalDoubleEmbeddingExclusion) (hs : IsS
   obtain ⟨hLloc, hLX⟩ := isFaithfulLocal_iff_isXf.mp hL
   set R := T ⊓ Subgroup.normalizer (K : Set G) with hR
   have hRL : R ≤ Subgroup.normalizer (L : Set G) := fun s hsK =>
-    conjugate_eq_self_iff.mp (hD G T L K hs hnab hQ hLloc hK hLK s hsK)
+    OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp (hD G T L K hs hnab hQ hLloc hK hLK s hsK)
   have hKR : T ⊓ K ≤ R := le_inf inf_le_left (inf_le_right.trans Subgroup.le_normalizer)
   have hLR : T ⊓ L ≤ R := fun x hx => ⟨hx.1, Subgroup.le_normalizer (hLK hx.2)⟩
   have hRsylK : IsSylowTwoOf R (K ⊔ R) :=
@@ -93,7 +76,7 @@ theorem local_faithfulness_upward (hD : LocalDoubleEmbeddingExclusion) (hs : IsS
   have hO2K : pCoreOf 2 (K ⊔ R) ≤ R := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hRsylK
   have hA : A410Hyp L K R :=
     { xclass := hLX.1
-      yclass := isXClass_of_isLocal_cat hQ hT hK
+      yclass := isXClass_of_isLocal hQ hT hK
       xy := hLK
       normalizes := inf_le_right
       sylowT := hRsylK

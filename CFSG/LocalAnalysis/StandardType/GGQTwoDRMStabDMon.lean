@@ -210,7 +210,7 @@ private lemma p9uRMDM_monEquiv_apply {n : ℕ} (i₀ : Fin (n + 1))
     p9uRMDM_monEquiv i₀ σ u (dBasis (n + 1) k) =
       (p9uRMDM_lift i₀ u k : ZMod 3) •
         dBasis (n + 1) (p9uRMDM_extPerm i₀ σ k) := by
-  rw [p9uRMDM_monEquiv, mul_apply_eq_comp, ZS.diagMap_apply_basis, map_smul, dPerm_apply]
+  rw [p9uRMDM_monEquiv, mul_apply_eq_comp, ZS.wMon_diagMap_apply, map_smul, dPerm_apply]
 private lemma p9uRMDM_monEquiv_succAbove {n : ℕ} (i₀ : Fin (n + 1))
     (σ : Equiv.Perm (Fin n)) (u : Fin n → (ZMod 3)ˣ) (l : Fin n) :
     p9uRMDM_monEquiv i₀ σ u (dBasis (n + 1) (i₀.succAbove l)) =

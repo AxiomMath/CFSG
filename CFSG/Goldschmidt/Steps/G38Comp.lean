@@ -6,6 +6,9 @@ public import CFSG.Goldschmidt.Steps.G3aBorel
 public import CFSG.Goldschmidt.Steps.G3bPSL2
 public import CFSG.Walter.Bender1970.S4.ComponentTools
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAReciprocalFusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Walter.Bender1970.S3.FStar
 
 public section
 
@@ -26,13 +29,6 @@ theorem qCoreOf_le_centralizer_of_isComponentOf {X L : Subgroup G}
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp (layer_centralizes_fitting X))
   exact Subgroup.le_centralizer_iff.mp (h1.trans
     (Subgroup.centralizer_le (qCoreOf_le_fittingSubgroupOf X p hp)))
-
-theorem oddCoreOf_fittingSubgroupOf_eq {X : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hX : IsPGroup p X) : oddCoreOf (CFSG.fittingSubgroupOf X) = X := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [CFSG.Walter.fittingSubgroupOf_eq_self_of_isNilpotent hX.isNilpotent]
-  obtain ⟨k, hk⟩ := hX.exists_card_eq
-  exact G52.oddCoreOf_eq_self_of_odd (by rw [hk]; exact (hp.odd_of_ne_two hp2).pow)
 
 theorem le_centralizer_of_isComponentOf
     (h37 : S_G37) (h31 : S_G31) {H A A₀ V L : Subgroup G}
@@ -74,10 +70,10 @@ theorem le_centralizer_of_isComponentOf
       exact (hp.odd_of_ne_two hp2).pow
     have hXH : X ≤ H := (Subgroup.map_subtype_le _).trans inf_le_left
     have hXn : H ⊓ Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (X : Set G) :=
-      le_normalizer_of_isNormalIn (qCoreOf_normal_in _ p)
+      GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in _ p)
     have hXeq := G52.eq_componentLayerOf_sup_of_isPGroup hp hXp hXodd
     obtain ⟨-, -, -, h4⟩ := h37 G H A hS hA a (hA₀A ha) ha1 X hXH hXn hXeq
-    have hO := oddCoreOf_fittingSubgroupOf_eq hp hp2 hXp
+    have hO := G53.oddFitting_eq_of_isPGroup hp hp2 hXp
     obtain ⟨hLK, hL2, hXL, -⟩ := h4 L hL (by rw [hO]; exact hQ a ha ha1)
     exact ⟨hLK, hL2, hO ▸ hXL⟩
   obtain ⟨hLK, hL2, hQ₁⟩ := h37' a₁ ha₁ ha₁1
@@ -94,7 +90,7 @@ theorem le_centralizer_of_isComponentOf
   have hsplit : ∀ a ∈ A, ∃ x ∈ A ⊓ L, ∃ y ∈ A ⊓ Subgroup.centralizer (L : Set G), a = x * y := by
     intro a ha
     rw [hdec] at ha
-    refine G3a.exists_mul_of_mem_sup (fun d hd => ?_) ha
+    refine Quasithin.SBd8.mem_sup_of_le_normalizer (fun d hd => ?_) ha
     exact Subgroup.centralizer_le_normalizer _
       (Subgroup.centralizer_le (show ((A ⊓ L : Subgroup G) : Set G) ⊆ L from
         fun t ht => ht.2) hd.2)
@@ -204,7 +200,7 @@ theorem le_centralizer_of_isComponentOf
         calc k * t = l⁻¹ * ((l * k * l⁻¹) * (l * t * l⁻¹)) * l := by group
           _ = l⁻¹ * ((l * t * l⁻¹) * (l * k * l⁻¹)) * l := by rw [hc]
           _ = t * k := by group
-  obtain ⟨c, hc, l, hl, rfl⟩ := G3a.exists_mul_of_mem_sup hLN hvQ
+  obtain ⟨c, hc, l, hl, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hLN hvQ
   set w : L := ⟨l, hl⟩ with hw
   have hlc : l * c = c * l := Subgroup.mem_centralizer_iff.mp hc.2 l hl
   have hcomm_w : ∀ (a x y : G), a ∈ A₀ → a ≠ 1 → (hx : x ∈ A ⊓ L) →

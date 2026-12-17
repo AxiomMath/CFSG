@@ -14,6 +14,10 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1542
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Quasithin.Background.ConjClosureSup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -179,7 +183,7 @@ private theorem mem_img_centralizerMod_of_comm {G : Type} [Group G] [Finite G]
     exact hpowfix _
   set c : G := (k' * a * k'⁻¹)⁻¹ * a with hcdef
   have hconjU : k' * a * k'⁻¹ ∈ u128 V V₁ :=
-    L128A.HatU.conj_mem (C1294.K₁_le_normalizer_u128 (V := V) hK hk'K) haU
+    conj_mem_of_mem_normalizer' (C1294.K₁_le_normalizer_u128 (V := V) hK hk'K) haU
   have hcZ : c ∈ zU128 V V₁ := by
     have hπeq : D.π (k' * a * k'⁻¹) = D.π a := by
       rw [← D.ρ_π ⟨k', C1294.K₁_le_normalizer_u128 (V := V) hK hk'K⟩ a haU]
@@ -261,7 +265,7 @@ private theorem mem_img_centralizerMod_of_comm {G : Type} [Group G] [Finite G]
       induction n with
       | zero => norm_num
       | succ n ih => simp [pow_succ, Nat.mul_mod, ih]
-    rw [Rank8.pow_eq_pow_mod_three hγ3 (4 ^ e), hmod e, pow_one]
+    rw [pow_eq_pow_mod_three hγ3 (4 ^ e), hmod e, pow_one]
   rw [hγeq]
   exact (D.img _).pow_mem hmemPow (2 ^ e)
 
@@ -540,7 +544,7 @@ theorem zD_ne {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
           (Subgroup.centralizer (zU128 V V₁ : Set G) : Set G) :=
         (C1294.K₁_le_normalizer_u128 (V := V) hK).trans
           ((CFSG.Quasithin.A4.normalizer_le_normalizer_centerOf (u128 V V₁)).trans
-            (normalizer_le_normalizer_centralizer'' (zU128 V V₁)))
+            (normalizer_le_centralizer_normalizer (zU128 V V₁)))
       have hNle := Subgroup.commutator_le.2 (fun k hk d hd => by
         have hdC : d ∈ Subgroup.centralizer (zU128 V V₁ : Set G) := hDgC hd
         have hkC : k * d * k⁻¹ ∈ Subgroup.centralizer (zU128 V V₁ : Set G) :=
@@ -567,15 +571,15 @@ theorem zD_ne {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
     hgN (by simpa using (Subgroup.normalizer (V₁ : Set G)).inv_mem h)
   have hzgN : g * z * g⁻¹ ∈ Subgroup.normalizer (u128 V V₁ : Set G) := by
     have hd' : g * z * g⁻¹ ∈ CFSG.conjugate (zU128 V V₁) g⁻¹ := by
-      rw [C1294.mem_conj']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hz
     exact (C1294.Dg_mem_normalizers h12813 hs hgP' hgN' hd').2
   have hzgZ : g * z * g⁻¹ ∈ Subgroup.normalizer (zU128 V V₁ : Set G) :=
     (CFSG.Quasithin.A4.normalizer_le_normalizer_centerOf (u128 V V₁)) hzgN
   have hzDg : z ∈ Subgroup.normalizer (Dg : Set G) :=
-    CFSG.Quasithin.mem_normalizer_of_conj_mem_of_finite fun d' hd' => by
-      rw [C1294.mem_conj']
-      have hd'Z : g * d' * g⁻¹ ∈ zU128 V V₁ := C1294.mem_conj'.1 hd'
+    mem_normalizer_of_forall_conj_mem fun d' hd' => by
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+      have hd'Z : g * d' * g⁻¹ ∈ zU128 V V₁ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hd'
       have h1 := (Subgroup.mem_normalizer_iff.mp hzgZ (g * d' * g⁻¹)).1 hd'Z
       convert h1 using 1; group
   set c : G := z * d * z⁻¹ * d⁻¹ with hcdef
@@ -774,7 +778,7 @@ theorem normalizer_le_normalizer_of_cComponent {G : Type} [Group G] [Finite G]
       (h38 (↥H ⧸ CFSG.pCore 2 ↥H) (SQTKHyp.of_sqtkGroup ↥H hSQ)) hL Nat.prime_three
       (by norm_num) hrank
   intro h hh
-  refine CFSG.Quasithin.mem_normalizer_of_conj_mem_of_finite fun k hk => ?_
+  refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
   have hmem := Subgroup.mem_subgroupOf.1
     (hNormal.conj_mem (⟨k, hK₁H hk⟩ : ↥H) hk (⟨h, hh⟩ : ↥H))
   simpa using hmem

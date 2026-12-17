@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B2Factorization
 public import CFSG.Quasithin.Background.InternalSecB51
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -9,25 +10,6 @@ namespace CFSG.Quasithin.AutOn
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.InternalSec CFSG.QuasithinUnique Subgroup
 open scoped IsMulCommutative commutatorElement
-
-theorem commutator_eq_or_eq_bot_of_simple {Ω : Type*} [Group Ω] {K A : Subgroup Ω}
-    (hK : IsSimpleGroup ↥K) (hA : A ≤ normalizer (K : Set Ω)) : ⁅K, A⁆ = K ∨ ⁅K, A⁆ = ⊥ := by
-  have hle : ⁅K, A⁆ ≤ K := le_normalizer_iff_commutator_le_left.mp hA
-  have hN : ((⁅K, A⁆ : Subgroup Ω).subgroupOf K).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hle).mpr (normalizer_commutator_ge_left K A)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((⁅K, A⁆ : Subgroup Ω).subgroupOf K) with h | h
-  · right
-    rw [eq_bot_iff_forall]
-    intro x hx
-    have h1 : (⟨x, hle hx⟩ : K) ∈ (⁅K, A⁆ : Subgroup Ω).subgroupOf K := hx
-    rw [h, mem_bot] at h1
-    exact congrArg Subtype.val h1
-  · left
-    refine le_antisymm hle fun k hk => ?_
-    have : (⟨k, hk⟩ : ↥K) ∈ (⁅K, A⁆ : Subgroup Ω).subgroupOf K := by
-      rw [h]
-      trivial
-    exact this
 
 variable {G : Type} [Group G] [Finite G]
 

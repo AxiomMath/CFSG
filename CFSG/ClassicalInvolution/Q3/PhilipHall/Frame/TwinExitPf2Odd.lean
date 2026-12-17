@@ -42,7 +42,7 @@ theorem mem_oddCore_of_mem_oddCoreOf {X H : Subgroup A} (hHX : H ≤ X) {y : ↥
 theorem mem_oddCoreOf_of_mem_oddCore {X H : Subgroup A} (hHX : H ≤ X)
     (hnorm : X ≤ Subgroup.normalizer (H : Set A))
     {y : ↥H} (hy : y ∈ classicalInvolutionOddCore ↥H) : (y : A) ∈ oddCoreOf X := by
-  have hsub : IsSubnormal H X := isSubnormal_of_normal_subgroupOf hHX
+  have hsub : IsSubnormal H X := Quasithin.A3.subnormal_of_normal hHX
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hHX).mpr hnorm)
   have h1 := Balance.oddCoreIn_le_of_isSubnormal hsub
   exact h1 ⟨y, hy, rfl⟩

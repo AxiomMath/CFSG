@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -154,14 +155,6 @@ theorem planeGroup_stdPlane_eq_range (k : Fin n) :
     planeGroup (stdPlane K n k) = (longBlock K n k).range :=
   planeGroup_stdPlane k
 
-theorem map_map_conj_comm {G H : Type*} [Group G] [Group H] (f : G →* H) (g : G)
-    (S : Subgroup G) :
-    (S.map (MulAut.conj g).toMonoidHom).map f = (S.map f).map (MulAut.conj (f g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [map_mul, map_inv]
-
 theorem map_map_conj_swapElt_left {G : Type*} [Group G] (C : StatedSp n K →* G) (a b : Fin n) :
     ((longBlock K n a).range.map C).map (MulAut.conj (C (swapElt K a b))).toMonoidHom =
       (longBlock K n b).range.map C := by
@@ -194,7 +187,7 @@ theorem shortSub_of_ne {a b : Fin n} (h : a ≠ b) : shortSub K a b = (shortBloc
 theorem shortSub_le_range_pairEmbed {a b : Fin n} (h : a ≠ b) :
     shortSub K a b ≤ (pairEmbed K h).range := by
   rw [shortSub_of_ne h, range_pairEmbed]
-  exact shortBlock_range_le_suppGroup h
+  exact Models.SymplecticPairs.shortBlock_range_le h
 
 theorem exists_linearBlockStandardPair_shortSub {X : Type} [Group X] (Θ : StatedSp n K →* X)
     (hker : Θ.ker ≤ Subgroup.center (StatedSp n K)) {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k)
@@ -222,7 +215,7 @@ theorem exists_symplecticBlockStandardPair_shortSub (hn : 3 ≤ n) {a b : Fin n}
     exact bot_le
   · exact hinj.comp ((MulAut.conj _).injective.comp (longBlock_injective 1))
   · exact hinj.comp ((MulAut.conj _).injective.comp (shortBlock_injective _))
-  · rw [map_conj_one, ← Subgroup.map_map, e1]
-  · rw [map_conj_one, ← Subgroup.map_map, e2]
+  · rw [conjg_one, ← Subgroup.map_map, e1]
+  · rw [conjg_one, ← Subgroup.map_map, e2]
 
 end CFSG.ClassicalInvolution.Q3.Q3V.Chain

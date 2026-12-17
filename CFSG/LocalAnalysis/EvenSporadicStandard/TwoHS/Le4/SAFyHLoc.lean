@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyPair
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -19,11 +20,6 @@ theorem card_of_equiv_dihedral (eD : D ≃* DihedralGroup 4) : Nat.card D = 8 :=
 theorem card_of_equiv_perm_five (eS : S ≃* Equiv.Perm (Fin 5)) : Nat.card S = 120 := by
   rw [Nat.card_congr eS.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
   rfl
-
-theorem dihedral_center (g : DihedralGroup 4) (h : ∀ x : DihedralGroup 4, x * g = g * x) :
-    g = 1 ∨ g = DihedralGroup.r 2 := by
-  revert g
-  decide
 
 theorem tau_ne_one (h : LocalPair τ D S eD eS) : τ ≠ 1 := by
   obtain ⟨hτ, he⟩ := h.tau_mem

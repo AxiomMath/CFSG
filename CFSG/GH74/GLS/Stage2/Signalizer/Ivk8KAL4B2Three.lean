@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4OutC
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4Odd
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvCls1Frame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -14,44 +20,19 @@ open CFSG.ComponentClassification.CatFactsL4U4 CFSG.ComponentClassification.CatF
   CFSG.ComponentClassification.CatFactsL4U4.HBlocks
   CFSG.ComponentClassification.CatFactsL4U4.InvClassL
 open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-open CFSG.LieType.HighestRoot (three_eq_zero card_eq_24 eight_le_card_of_normal
-  mem_center_iff_of_mulEquiv slEquivSL23 closure_orderOf_three_eq_top
-  exists_mul_of_mem_sup_of_commute conj_mul_commutator)
+open CFSG.LieType.HighestRoot (card_eq_24 eight_le_card_of_normal mem_center_iff_of_mulEquiv
+  slEquivSL23 closure_orderOf_three_eq_top conj_mul_commutator)
 open scoped MatrixGroups
 
 section Field
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem kaL4B2T_two_ne_zero (hK : Nat.card F = 3) : (2 : F) ≠ 0 := by
-  intro h2
-  have h3 := three_eq_zero hK
-  have : (1 : F) = 0 := by linear_combination h3 - h2
-  exact one_ne_zero this
-
-theorem kaL4B2T_ringChar_ne_two (hK : Nat.card F = 3) : ringChar F ≠ 2 := by
-  intro h
-  have h' : ((2 : ℕ) : F) = 0 := (ringChar.spec F 2).2 (by rw [h])
-  exact kaL4B2T_two_ne_zero hK (by exact_mod_cast h')
-
-theorem kaL4B2T_sq_eq_one (hK : Nat.card F = 3) {a : F} (ha : a ≠ 0) : a * a = 1 := by
-  have := Fintype.ofFinite F
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  simpa [sq] using h
-
 end Field
 
 section CentralProduct
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem kaL4B2T_sq_eq_one_of_mem_center (hK : Nat.card F = 3) {J : Type*} [Group J]
-    (e : J ≃* Matrix.SpecialLinearGroup (Fin 2) F) {z : J} (hz : z ∈ Subgroup.center J) :
-    z * z = 1 := by
-  rw [mem_center_iff_of_mulEquiv hK e] at hz
-  apply (e.trans (slEquivSL23 hK)).injective
-  rcases hz with h | h <;> simp [map_mul, h]
 
 theorem kaL4B2T_normal_odd_eq_bot (hK : Nat.card F = 3) {J : Type*} [Group J]
     (e : J ≃* Matrix.SpecialLinearGroup (Fin 2) F) (N : Subgroup J) [N.Normal]
@@ -108,7 +89,7 @@ theorem kaL4B2T_eq_bot_of_central_product (hK : Nat.card F = 3) {Y : Type} [Grou
   have hL := kaL4B2T_inf_eq_bot hK eL hp hp2 hX hXL
   rw [eq_bot_iff]
   intro x hx
-  obtain ⟨j, hj, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm (hXle hx)
+  obtain ⟨j, hj, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hXle hx)
   have hjl : j * l = l * j := hcomm j hj l hl
   have hjc : (⟨j, hj⟩ : J) ∈ Subgroup.center J := by
     rw [Subgroup.mem_center_iff]
@@ -141,7 +122,7 @@ theorem kaL4B2T_eq_bot_of_central_product (hK : Nat.card F = 3) {Y : Type} [Grou
       _ = j * j * (l * l) := by group
       _ = 1 := by rw [hj2, hl2, one_mul]
   exact ka_odd_mem_of_sq_mem (R := ⊥) (by rw [hsq]; exact one_mem _)
-    (ka_odd_of_mem_pGroup hp hp2 hX hx)
+    (odd_orderOf_of_isPGroup hp hp2 hX hx)
 
 end CentralProduct
 
@@ -225,10 +206,6 @@ theorem kaL4B2T_L_le_fix : kaL4B2TL F ≤ fixSub (conjAut 4 F (B0 F)) := by
   rintro _ ⟨⟨s, t⟩, rfl⟩
   exact proj_mem_fixSub_of_comm (bdSL_comm (s, t))
 
-theorem kaL4B2T_B0_mul_self : B0 F * B0 F = GeneralLinearGroup.scalar (Fin 4) 1 := by
-  rw [map_one]
-  exact Units.ext (by rw [Units.val_mul, coe_B0, X1_one_mul_self, Units.val_one])
-
 end Blocks
 
 section Odd
@@ -238,7 +215,7 @@ variable {F : Type} [Field F] [Finite F]
 theorem kaL4B2T_sq_mem (hK : Nat.card F = 3) {g : SL(4, F)} (hg : g ∈ kaSlCent (B0 F)) :
     ∃ s t : SL(2, F), g * g = bdSL (s, t) := by
   have hB : IsBD (g : Matrix (Fin 4) (Fin 4) F) :=
-    isBD_of_comm_X1 (kaL4B2T_two_ne_zero hK) one_ne_zero (kaL4B2T_mem_cent hg)
+    isBD_of_comm_X1 (two_ne_zero_of_card_three hK) one_ne_zero (kaL4B2T_mem_cent hg)
   obtain ⟨a, b, hab⟩ : ∃ a b : Matrix (Fin 2) (Fin 2) F, (g : Matrix (Fin 4) (Fin 4) F) = bd a b :=
     ⟨_, _, eq_bd hB⟩
   have hdet : a.det * b.det = 1 := by
@@ -246,9 +223,9 @@ theorem kaL4B2T_sq_mem (hK : Nat.card F = 3) {g : SL(4, F)} (hg : g ∈ kaSlCent
     exact g.2
   refine ⟨⟨a * a, ?_⟩, ⟨b * b, ?_⟩, ?_⟩
   · rw [Matrix.det_mul]
-    exact kaL4B2T_sq_eq_one hK (left_ne_zero_of_mul_eq_one hdet)
+    exact mul_self_eq_one hK (left_ne_zero_of_mul_eq_one hdet)
   · rw [Matrix.det_mul]
-    exact kaL4B2T_sq_eq_one hK (right_ne_zero_of_mul_eq_one hdet)
+    exact mul_self_eq_one hK (right_ne_zero_of_mul_eq_one hdet)
   · apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, hab, bd_mul]
     rfl
@@ -313,14 +290,9 @@ section Class
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem kaL4B2T_congr_eq_mul {Y : Type} [Group Y] (e α : MulAut Y) :
-    MulAut.congr e α = e * α * e⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem kaL4B2T_B0 (hK : Nat.card F = 3) : KAAll (conjAut 4 F (B0 F)) := by
-  have hodd : ringChar F ≠ 2 := kaL4B2T_ringChar_ne_two hK
-  have hA : B0 F * B0 F = GeneralLinearGroup.scalar (Fin 4) 1 := kaL4B2T_B0_mul_self
+  have hodd : ringChar F ≠ 2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK
+  have hA : B0 F * B0 F = GeneralLinearGroup.scalar (Fin 4) 1 := kaL4B2_B0_sq
   refine ka_all_of_oddcore (ka_conj_inj_pl4 hodd) (kaL4B2TL F) kaL4B2T_L_le_fix
     (kaL4B2T_gen hK) ?_ ?_ (ka_outCyc_pl4 hodd) (ka_outCentral_pl4 hodd (B0 F) 1 hA)
   · intro c hc ho
@@ -332,12 +304,12 @@ end Class
 
 theorem kaL4B2Three_thm : KAL4B2Three := by
   intro F _ _ hK B hB hr
-  obtain ⟨P, rfl⟩ := exists_frame_cls1 (kaL4B2T_two_ne_zero hK) hB hr
+  obtain ⟨P, rfl⟩ := exists_frame_cls1 (two_ne_zero_of_card_three hK) hB hr
   have h := KAAll.of_mulEquiv (conjAut 4 F P : projectiveSL 4 F ≃* projectiveSL 4 F)
     (kaL4B2T_B0 hK)
   have e : MulAut.congr (conjAut 4 F P : projectiveSL 4 F ≃* projectiveSL 4 F)
       (conjAut 4 F (B0 F)) = conjAut 4 F (P * B0 F * P⁻¹) := by
-    rw [kaL4B2T_congr_eq_mul, map_mul, map_mul, map_inv]
+    rw [congr_self_eq, map_mul, map_mul, map_inv]
   rwa [e] at h
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

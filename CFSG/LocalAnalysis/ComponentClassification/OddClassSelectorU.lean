@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSpLift
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthFamily
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBHyperbolic
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherFourGroupAntiunitary
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -59,7 +61,7 @@ theorem su_socle_false {A : Type} [Group A] {W : Subgroup A} [W.Normal]
     obtain ⟨x, y, hxy⟩ := hWnab
     refine ⟨θ x, θ y, fun h => hxy (θ.injective ?_)⟩
     rw [map_mul, map_mul, h]
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨ρ, X, hinj, -, hX, -, ⟨eLX⟩⟩ := fixed_component_of_socle hCW θ hZ hLCW
   have hsX : SmallSource X := smallSource_of_mulEquiv eLX hs
   have hβ : orderOf (ρ a) = 2 := (orderOf_injective ρ hinj a).trans ha
@@ -95,7 +97,7 @@ theorem su_socle_false {A : Type} [Group A] {W : Subgroup A} [W.Normal]
         apply hι
         rw [he, hyz]
         exact hzψ
-    have h1 := SymmetricLocal.isComponentOf_map_of_injective ι hι hX
+    have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective ι hι hX
     rw [hmap] at h1
     refine isComponentOf_of_normal_le h1 inf_le_right ?_
     constructor
@@ -137,7 +139,7 @@ theorem su_socle_false {A : Type} [Group A] {W : Subgroup A} [W.Normal]
       calc T * (T * g * T⁻¹) * T⁻¹ = (T * T) * g * (T * T)⁻¹ := by group
         _ = g := by rw [← h1, mul_inv_cancel_right]
     obtain ⟨Y, hY, ⟨σY, hσYs, hσYk, hσYv⟩, -⟩ := central_lift _ hZc _ hφZ hφφ hX₂
-    rw [fixedSubgroup_conj] at hY
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hY
     refine su_linear_false hud hp2 (by rw [hdim]; omega) (hypForm_isSymm hud)
       (hypForm_separatingLeft hud) hT hY σY hσYs hσYk (fun y hy => ?_) hsX₂
     have h1 := hσYv y
@@ -168,7 +170,7 @@ theorem su_family_false {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.Norm
     (hLW : L ≤ W) (hL : CFSG.Assembly.IsComponentOf L (centralizer ({a} : Set A)))
     (hs : SmallSource L) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) {n : ℕ}
     (hn : 5 ≤ n) (hM : LieModel W .PSU n p f) : False := by
-  have hLCW := LocalAnalysis.ComponentInitial.isComponentOf_of_le hL (le_inf hLW hL.1)
+  have hLCW := Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1)
     inf_le_right
   have h := statedClassicalModel_of_lieModel hM (by simp [chevalleyExceptionalTags])
     (by simp [reeTitsTags]) (by decide)

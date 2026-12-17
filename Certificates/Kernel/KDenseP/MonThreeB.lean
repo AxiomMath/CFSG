@@ -4,7 +4,6 @@ public import Certificates.Kernel.KDenseP.AgreeB
 public import Certificates.Kernel.KDenseP.ReplayN
 public import Certificates.Kernel.KDenseP.Axis.Base
 public import CFSG.Certificates.Kernel.KDense.Data.Checks
-public import CFSG.Certificates.Kernel.KDenseP.MonThreeB.MonoAll
 public import CFSG.Certificates.Kernel.KDenseP.MonThreeB.C136220
 public import CFSG.Certificates.Kernel.KDenseP.MonThreeB.C136221
 public import CFSG.Certificates.Kernel.KDenseP.MonThreeB.C136222
@@ -111,14 +110,6 @@ theorem c136223 : agreeAll (m3bEqs.drop 43) = true :=
       (ng := kd_count% CFSG.KD.M3B.c136223 u)
       (by kd_allE CFSG.KD.M3B.c136223 u) (by quickRfl))
     (by quickRfl) (by quickRfl)).1
-
-theorem moveCheck_of_sep {w : List Native.Gen}
-    (h : (∀ g ∈ w, g.validB = true) ∧ (∀ g ∈ ([] : List Native.Gen), g.validB = true) ∧
-      EdgeNoncomm.moveCheckAux (Native.evalWord w (aV ())) (Native.evalWord [] (aV ())) = true) :
-    EdgeNoncomm.moveCheck w (aV ()) = true := by
-  unfold EdgeNoncomm.moveCheck
-  rw [Bool.and_eq_true]
-  exact ⟨List.all_eq_true.2 h.1, h.2.2⟩
 
 theorem c136224 : m3bMoves.all (fun w => EdgeNoncomm.moveCheck w (aV ())) = true := by
   have h := (tp3B_sound CertificateChecks.KernelKDenseP.MonThreeB.data_ok [] n136224 (by quickRfl)

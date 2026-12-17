@@ -18,19 +18,6 @@ theorem perpW_mem_RSet (h : EndHyp Ω) {J : Subgroup G} (hJ : J ∈ Ω) : J ∈ 
   TC.mem_RSet_of_isPGroup hJ (h.thmD.two J hJ)
 
 omit [Finite G] in
-theorem perpW_isSylow2In_self (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) :
-    IsSylow2In K K :=
-  ⟨le_rfl, h.thmD.two K hK, fun _ hVK _ hKV => le_antisymm hVK hKV⟩
-
-omit [Finite G] in
-theorem perpW_card_of_mem_RSet (h : EndHyp Ω) {R : Subgroup G} (hR : R ∈ RSet Ω) :
-    Nat.card R = 8 := by
-  obtain ⟨J, hJ, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR
-  have hJR : J = R := hRJ.2.2 J le_rfl (h.thmD.two J hJ) hRJ.1
-  rw [← hJR]
-  exact h.card_eq_eight hJ
-
-omit [Finite G] in
 theorem perpW_usetOf {η : Set (Subgroup G)} {U : Subgroup G} (hη : η ∈ etaG Ω) (hU : U ∈ η) :
     U ∈ USet Ω := by
   obtain ⟨S', hS', -⟩ := hη
@@ -55,20 +42,6 @@ theorem perpW_frontier {K J : Subgroup G} (hJ : J ∈ dstarComp Ω K) (hJD : J �
   · exact h1
 
 omit [Finite G] in
-theorem perpW_mem_of_mem_dComp {K A : Subgroup G} (hK : K ∈ Ω) (hA : A ∈ dComp Ω K) :
-    A ∈ Ω := by
-  have h : Relation.ReflTransGen (fun M N : Subgroup G => N ∈ Ω ∧ Disconnected.dAdj Ω M N) K A :=
-    hA
-  induction h with
-  | refl => exact hK
-  | tail _ hbc _ => exact hbc.1
-
-omit [Finite G] in
-theorem perpW_dComp_step {K A B : Subgroup G} (hA : A ∈ dComp Ω K) (hB : B ∈ Ω)
-    (hAB : Disconnected.dAdj Ω A B) : B ∈ dComp Ω K :=
-  Relation.ReflTransGen.tail hA ⟨hB, hAB⟩
-
-omit [Finite G] in
 theorem perpW_exists_nc_edge (h : EndHyp Ω) :
     ∃ K ∈ Ω, ∃ J ∈ Ω, J ∈ omegaStarNbr Ω K ∧ J ∉ omegaNbr Ω K := by
   obtain ⟨K, hK, J, hJ, hJD⟩ : ∃ K ∈ Ω, ∃ J ∈ Ω, J ∉ dComp Ω K := by
@@ -76,12 +49,12 @@ theorem perpW_exists_nc_edge (h : EndHyp Ω) :
     push Not at hcon
     exact h.disc fun K hK J hJ => hcon K hK J hJ
   obtain ⟨A, B, hA, ⟨hBΩ, hBA⟩, hB⟩ := perpW_frontier (h.star K hK J hJ) hJD
-  have hAΩ := perpW_mem_of_mem_dComp hK hA
+  have hAΩ := T7A.mem_of_mem_dComp hK hA
   rcases hBA with hBA | hAB
   · refine ⟨A, hAΩ, B, hBΩ, hBA, fun hBn => hB ?_⟩
-    exact perpW_dComp_step hA hBΩ (Or.inl hBn)
+    exact Thompson.mem_dComp_of_dAdj hA hBΩ (Or.inl hBn)
   · refine ⟨B, hBΩ, A, hAΩ, hAB, fun hAn => hB ?_⟩
-    exact perpW_dComp_step hA hBΩ (Or.inr hAn)
+    exact Thompson.mem_dComp_of_dAdj hA hBΩ (Or.inr hAn)
 
 theorem perpW_exists_sylow_edge (h : EndHyp Ω) {K J : Subgroup G} (hK : K ∈ Ω)
     (hJ : J ∈ omegaStarNbr Ω K) (hJn : J ∉ omegaNbr Ω K) :
@@ -119,7 +92,7 @@ theorem perpW_not_halt (h : EndHyp Ω) (S : Sylow 2 G) :
   intro hall
   obtain ⟨K, hK, J, hJΩ, hJ, hJn⟩ := perpW_exists_nc_edge h
   obtain ⟨S₀, hcard, hnot⟩ := perpW_exists_sylow_edge h hK hJ hJn
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₀ S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S
   have hJg : conjSub g J ∈ Ω := h.thmD.hyp.conjInvariant g J hJΩ
   have hinf : conjSub g J ⊓ (S : Subgroup G) = conjSub g (J ⊓ (S₀ : Subgroup G)) := by
     rw [← hg]
@@ -183,7 +156,7 @@ theorem wSet_conj (h : EndHyp Ω) {W W' : Subgroup G} (hW : W ∈ WSet Ω) (hW' 
   have hη₂ := hη'
   obtain ⟨S₁, hS₁, -⟩ := hη₁
   obtain ⟨S₂, hS₂, -⟩ := hη₂
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₁ S₂
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₁ S₂
   have hsub : ∀ V ∈ conjSub g '' η, V ≤ (S₂ : Subgroup G) := by
     rintro V ⟨U, hU, rfl⟩
     rw [← hg]
@@ -205,7 +178,7 @@ theorem wSet_weaklyClosed (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω) 
   subst hη0
   have hall : ∀ U ∈ η, conjSub g U ∈ η := hwc g fun U hU =>
     (conjSub_mono (le_iSup₂ (f := fun U (_ : U ∈ η) => U) U hU)).trans hg
-  exact Sec7.conjSub_iSup_eq_of_forall_mem hall
+  exact S1911.conjSub_iSup_eq hall
 
 omit [Finite G] in
 theorem perpW_comm_of_index_two {R C : Subgroup G} {r : G}
@@ -361,6 +334,6 @@ theorem exists_wSet_of_clique (h : EndHyp Ω) {C : Set (Subgroup G)} (hC : C ⊆
   have hRS : R ≤ (S : Subgroup G) := (le_pSpan hR).trans hS
   intro x hx
   exact mem_normalizer_iff_conjSub_eq.mpr
-    (Sec7.conjSub_iSup_eq_of_forall_mem (hinv x (hRS hx)))
+    (S1911.conjSub_iSup_eq (hinv x (hRS hx)))
 
 end CFSG.ClassicalInvolution.Q3.Sec13

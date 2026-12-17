@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNOuter
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNMove
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -34,9 +35,9 @@ theorem relIndex_eq_two {W K : Subgroup X} {t : X} (htM : t ∈ normalizer (W : 
     exact mul_mem (inv_mem hbK) (mem_inf.mp hbt).2
   · refine Or.inl ⟨mem_inf.mpr ⟨mul_mem hb htM, ?_⟩, fun h' => hbK (mem_inf.mp h').2⟩
     have hKb : conjugate K b = conjugate K t :=
-      (hr2 b hb).resolve_left fun e => hbK (mem_normalizer_of_conjugate_eq e)
-    apply mem_normalizer_of_conjugate_eq
-    rw [← conjugate_conjugate, hKb, conjugate_conjugate, conjugate_eq_of_mem_normalizer httK]
+      (hr2 b hb).resolve_left fun e => hbK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hKb, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, conjugate_eq_of_mem_normalizer httK]
 
 namespace Setting
 
@@ -56,12 +57,12 @@ theorem exists_mul_of_mem_sup {x : X} (hxT : x ∈ T) (hxN : x ∈ normalizer (K
     ∃ k ∈ T ⊓ K, ∃ p ∈ T ⊓ coreActionKernel K, x = k * p := by
   have hS2 : IsPGroup 2 ↥(T ⊓ normalizer (K : Set X)) := hT2.to_le inf_le_left
   have h1024' : Nat.card ↥(T ⊓ normalizer (K : Set X) ⊓ K) = 1024 := by
-    rw [HeDiag.inf_normalizer_inf]; exact h1024
+    rw [inf_normalizer_inf]; exact h1024
   have hdec := HeDiag.inf_sup_coreActionKernel_le' e₁ inf_le_right hS2 h1024'
     (mem_inf.mpr ⟨mem_inf.mpr ⟨hxT, hxN⟩, hx⟩)
   have hPR : T ⊓ normalizer (K : Set X) ⊓ coreActionKernel K ≤
       normalizer ((T ⊓ normalizer (K : Set X) ⊓ K : Subgroup X) : Set X) :=
-    fun p hp => mem_normalizer_inf (le_normalizer (mem_inf.mp hp).1)
+    fun p hp => mem_normalizer_inf_of_mem (le_normalizer (mem_inf.mp hp).1)
       (mem_coreActionKernel.mp (mem_inf.mp hp).2).1
   have hset : x ∈ ((T ⊓ normalizer (K : Set X) ⊓ K : Subgroup X) : Set X) *
       ((T ⊓ normalizer (K : Set X) ⊓ coreActionKernel K : Subgroup X) : Set X) := by
@@ -80,9 +81,9 @@ theorem exists_order_four {t : X} (htT : t ∈ T) (htK : t ∉ normalizer (K : S
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS2 : IsPGroup 2 ↥(T ⊓ normalizer (K : Set X)) := hT2.to_le inf_le_left
   have h1024' : Nat.card ↥(T ⊓ normalizer (K : Set X) ⊓ K) = 1024 := by
-    rw [HeDiag.inf_normalizer_inf]; exact h1024
+    rw [inf_normalizer_inf]; exact h1024
   have htM := hTM htT
-  have hKt : conjugate K t ≠ K := fun e => htK (mem_normalizer_of_conjugate_eq e)
+  have hKt : conjugate K t ≠ K := fun e => htK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   have hKtK : K ≤ normalizer (conjugate K t : Set X) :=
     (GrS5.commutator_le_of_ne (conjugate_le_of_mem h.le_normalizer htM) h.le_normalizer
       (isPComponent_conjugate_subgroupOf htM h.isPComponent_K) h.isPComponent_K hKt).2
@@ -90,9 +91,9 @@ theorem exists_order_four {t : X} (htT : t ∈ T) (htK : t ∉ normalizer (K : S
     h.conj_mem_coreActionKernel hTM hk htT hKt
   have hcK : ∀ {g x : X}, g ∈ normalizer (K : Set X) → x ∈ coreActionKernel K →
       g * x * g⁻¹ ∈ coreActionKernel K :=
-    fun hg hx => HeDiag.conj_mem_coreActionKernel_of_mem hg hx
+    fun hg hx => FooteLit.conj_mem_coreActionKernel hg hx
   have hKk : ∀ k ∈ K, conjugate K (t * k) = conjugate K t := fun k hk => by
-    rw [← conjugate_conjugate, conjugate_eq_of_mem_normalizer (hKtK hk)]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, conjugate_eq_of_mem_normalizer (hKtK hk)]
   by_cases hin : t * t ∈ K ⊔ coreActionKernel K
   ·
     exfalso
@@ -149,7 +150,7 @@ theorem exists_order_four {t : X} (htT : t ∈ T) (htK : t ∉ normalizer (K : S
       exact hu4
     · rw [hu2] at h1
       rw [eq_inv_of_mul_eq_one_left h1]
-      exact mem_sup_right (inv_mem hcK')
+      exact Subgroup.mem_sup_right (inv_mem hcK')
     · rw [hu2]
       exact mul_mem hy₀N (mem_coreActionKernel.mp hcK').1
 
@@ -159,12 +160,12 @@ theorem three_le_pRank_of_sq {u : X} (huT : u ∈ T) (huK : u ∉ normalizer (K 
     3 ≤ pRank 2 ↥(T ⊓ centralizer ({u} : Set X)) := by
   have hS2 : IsPGroup 2 ↥(T ⊓ normalizer (K : Set X)) := hT2.to_le inf_le_left
   have h1024' : Nat.card ↥(T ⊓ normalizer (K : Set X) ⊓ K) = 1024 := by
-    rw [HeDiag.inf_normalizer_inf]; exact h1024
+    rw [inf_normalizer_inf]; exact h1024
   obtain ⟨E, hET, hEf, hEe, hE8⟩ := HeDiag.exists_eight_fixed e₁ h64 hOut
     (inf_le_right : T ⊓ normalizer (K : Set X) ≤ _) hS2 h1024'
     (mem_inf.mpr ⟨mul_mem huT huT, huu⟩) hu4
-  rw [HeDiag.inf_normalizer_inf] at hET
-  have hKu : conjugate K u ≠ K := fun e => huK (mem_normalizer_of_conjugate_eq e)
+  rw [inf_normalizer_inf] at hET
+  have hKu : conjugate K u ≠ K := fun e => huK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   obtain ⟨hY, hinj, hψT⟩ := h.doubleHom_facts e₁ hT2 hTM huT hKu
   let φ : ↥E →* X := (doubleHom hY).comp (inclusion hET)
   have hφinj : Function.Injective φ := hinj.comp (inclusion_injective hET)

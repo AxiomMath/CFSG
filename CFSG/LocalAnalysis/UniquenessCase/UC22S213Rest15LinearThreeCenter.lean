@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K1Co
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34Out
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ONTwoRank
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TableComplete
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -31,9 +32,9 @@ theorem three_le_pRank_of_linear_three_center
     norm_num
   have hEX : E₀.map X.subtype ≤ X := Subgroup.map_subtype_le E₀
   have hZX :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple
+    center_eq_bot_of_simple'
       (hX.isSimpleGroup_of_mem_classicalTags (by simp [CFSG.Blueprint.classicalTags]))
-      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.exists_noncomm_of_quasisimple hXq)
+      (uc22p20g_nonab_of_quasisimple hXq)
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 3 hZ
   let zG : G := (z : K)
   have hzorder : orderOf zG = 3 := by
@@ -90,9 +91,9 @@ theorem rest15_false_of_linear_three_center
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
       K hKq hcat hZ hK3
   have hZX :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple
+    center_eq_bot_of_simple'
       (hX.isSimpleGroup_of_mem_classicalTags (by simp [CFSG.Blueprint.classicalTags]))
-      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.exists_noncomm_of_quasisimple hXq)
+      (uc22p20g_nonab_of_quasisimple hXq)
   let f : X →* CFSG.Blueprint.NativeSporadic.ON :=
     θ.toMonoidHom.comp ((QuotientGroup.mk' (Subgroup.center K)).comp (Subgroup.inclusion hXK))
   have hf : Function.Injective f := by

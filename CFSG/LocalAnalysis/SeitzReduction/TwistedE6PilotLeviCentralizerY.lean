@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviCentralizerX
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotHR6Y
+import CFSG.RankThree.Lattice.SteinbergBIE6QplusFold
 
 public section
 
@@ -305,7 +306,7 @@ theorem core_Y {f : ℕ} {k : Type} [Field k] [Algebra k K] (hf2 : 2 ≤ f)
     have hw : w • (Pi.single j 1 : Fin Tag.E6.rank → ℤ) = Pi.single j 1 :=
       EPilot.eq_of_pinnedX_eq_pinnedX_of_pos (IsRoot.smul (isRoot_single _ j) w)
         (isRoot_single _ j) (by rw [height_single]; norm_num) one_ne_zero e
-    rw [hw, EPilot.rootChar_single_eq, EPilot.rootChar_single_eq, map_one, mul_one] at e
+    rw [hw, RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single, map_one, mul_one] at e
     exact ⟨hw, pinnedX_injective .E6 K _ e⟩
   obtain ⟨hw1, hla1⟩ := hroot 1 (Or.inl rfl)
   obtain ⟨hw3, hla3⟩ := hroot 3 (Or.inr rfl)
@@ -332,7 +333,7 @@ theorem core_Y {f : ℕ} {k : Type} [Field k] [Algebra k K] (hf2 : 2 ≤ f)
       exact h
     exact pair_cases σ l a δ (by decide) hc (hm _ hyD)
   have hs24 : (Pi.single (rhoE6 2) 1 : Fin Tag.E6.rank → ℤ) ≠ Pi.single 2 1 := by
-    rw [e24]; exact fun h => absurd (E6Pilot.eq_of_single_eq_single_E6 h) (by decide)
+    rw [e24]; exact fun h => absurd (RankThree.Lattice.single_one_inj h) (by decide)
   rcases hcase 1 one_ne_zero with ⟨hw2, hw4, hs2, hs4⟩ | ⟨hw2, hw4, hs2, hs4⟩
   ·
     rw [map_one, mul_one] at hs2

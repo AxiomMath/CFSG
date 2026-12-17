@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2Position
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFourHR8
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -94,7 +98,7 @@ theorem NeighbourOvergroupSLm.field_or_small {Y : Type} [Group Y] [Finite Y]
   · rcases hov.2.2 with hlie | hsmall
     · left
       have hZ := E6Pilot.center_eq_bot_of_isComponent_of_odd hO hKc hov.2.1
-      have hmodel : LieModel Kc .PSL m 2 (2 * f) := LieType.CurtisTits.lieModel_of_mulEquiv
+      have hmodel : LieModel Kc .PSL m 2 (2 * f) := LieModel.of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hlie
       have hs2 : s ^ 2 = 1 := hs ▸ pow_orderOf_eq_one s
       have hDs : D ≤ centralizer ({s} : Set Y) := hD.1
@@ -110,11 +114,11 @@ theorem NeighbourOvergroupSLm.field_or_small {Y : Type} [Group Y] [Finite Y]
         apply hov.1
         rw [h1]
         exact one_mem _
-      have hall := forall_isPComponent_lieModel_of_not_inner hm hdet hmodel hτ2 hov.1 hD'c hD'm
+      have hall := E6Pilot.forall_isPComponent_lieModel_of_not_inner hm hdet hmodel hτ2 hov.1 hD'c hD'm
       have hD'Z : center ((D.subgroupOf Kc).subgroupOf
           (fixedSubgroup (Kc.normalizerMonoidHom ⟨s, hsN⟩))) = ⊥ :=
-        F4Pilot.center_eq_bot_of_isQuasisimple hD'c.1
-          (isSimpleGroup_of_lieModel_PSL (hall _ (isPComponent_two_of_isComponent hD'c)))
+        GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD'c.1
+          (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL (hall _ (GH74.E2.isPComponent_two_of_component hD'c)))
       have hDfix : D.subgroupOf Kc ≤ fixedSubgroup (Kc.normalizerMonoidHom ⟨s, hsN⟩) := by
         rw [F4Pilot.fixedSubgroup_normalizerMonoidHom]
         intro x hx
@@ -216,7 +220,7 @@ theorem neighbour_hyps_linear_two (hset : SeitzSetting G L) {n : ℕ} {K : Type}
     intro hbot
     rw [hbot, Subgroup.card_bot, hK] at hXc
     omega
-  exact ⟨centralizer_ne_top_of_ne_bot_of_isSimpleGroup hset.standardSetting.simple
+  exact ⟨centralizer_ne_top_of_ne_bot hset.standardSetting.simple
       hset.standardSetting.nonab hXne, hDC.trans inf_le_left, hDq,
     lieModel_quotient_center_of_mulEquiv_specialLinear hK1 (by omega) φ, hcomp, hsyl, hstd,
     not_normal_neighbour_linear_two hset hK e hn htC ht hab hX₀ hX₀c hX hDe⟩

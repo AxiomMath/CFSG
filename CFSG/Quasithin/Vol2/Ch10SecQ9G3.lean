@@ -68,8 +68,8 @@ theorem false_of_shape21 (hK : LocalSQTK G) (h36 : Vol2Native.A36CoreForSQTKCat)
     rwa [h2] at h1
   have hFn : Fb.Normal := by
     refine ⟨fun f hf g => ?_⟩
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := Kb) (CFSG.fittingSubgroup ↥Kb) (hKbN (Subgroup.mem_top g))
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := Kb) (CFSG.fittingSubgroup ↥Kb) (hKbN (Subgroup.mem_top g))
     exact (Subgroup.mem_normalizer_iff.mp h1 f).mp hf
   have hFnil : Group.IsNilpotent ↥Fb :=
     Group.nilpotent_of_mulEquiv (Subgroup.equivMapOfInjective _ _ Kb.subtype_injective)

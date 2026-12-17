@@ -29,7 +29,7 @@ theorem IsGomiChevTwo.of_isQuasisimple {X : Type} [Group X] [Finite X] (hq : CFS
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hqO : CFSG.Open.IsQuasisimple X := ⟨hq.1.commutator_eq_top, hq.2.1⟩
   have hpc : CFSG.pCore 2 X ≤ center X := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hqO
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hqO
         (CFSG.pCore 2 X) with hle | htop
     · exact hle
     · exfalso
@@ -80,7 +80,7 @@ theorem GomiLeviFactor.quotient {X : Type} [Group X] [Finite X] (h : GomiLeviFac
       exact Odd.of_dvd_nat ((IsGomiChevTwo.coprime_card_center h).odd_of_right)
         (Subgroup.card_map_dvd (H := center X) (f := QuotientGroup.mk' N))
     have hC : IsChevTwo ((X ⧸ N) ⧸ center (X ⧸ N)) :=
-      CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.isChevTwo_of_mulEquiv iso.symm h.2.2
+      AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr iso.symm h.2.2
     exact IsGomiChevTwo.of_isQuasisimple hq hZ hC
   · obtain ⟨e⟩ := h
     refine Or.inr ?_

@@ -37,7 +37,7 @@ theorem Ch6Basics.irr_X₁' (h : Ch6Basics D) : Irr D.H D.X₁' := by
 theorem Ch6Basics.irr_X₂' (h : Ch6Basics D) : Irr D.H D.X₂' := by
   have hP := (SL2Pair.toSL2Phi (fun x hx y hy => ?_) (fun x hx y hy => ?_) h.sl2₆ : _)
   · have hodd : Odd (Nat.card ↥(D.root 6)) := by
-      rw [root_p6, DodecA.card_conjBy, h.card_X₂']
+      rw [root_p6, card_conjBy', h.card_X₂']
       exact h.q₂_odd
     have h6 := SL2Phi.irred hP hodd
     have := irr_conjBy h6 (g := D.a⁻¹) (Subgroup.inv_mem _ h.a_normH)

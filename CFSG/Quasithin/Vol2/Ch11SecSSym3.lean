@@ -41,7 +41,7 @@ theorem le_sup_lOf (hPG : FactParabGen) (hN : NatFacts) (h1102 : Stmt11_0_2)
   have hSL : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
       le_sup_left (sup_le Subgroup.le_normalizer h.hyp.normal)
-  have hOL : pCoreOf 2 L ≤ T := (pCoreOf_two_le_of_isSylowTwoOf hSL).trans inf_le_left
+  have hOL : pCoreOf 2 L ≤ T := (F53Push.pCoreOf_le_of_sylow hSL).trans inf_le_left
   have hQs := isSolvable_pCoreOf_two L
   have hp₁ : ⁅LOf L V₁, LOf L V₁⁆ = LOf L V₁ := perfectCore_perfect _
   have hp₂ : ⁅LOf L V₂, LOf L V₂⁆ = LOf L V₂ := perfectCore_perfect _
@@ -72,7 +72,7 @@ theorem le_sup_lOf (hPG : FactParabGen) (hN : NatFacts) (h1102 : Stmt11_0_2)
     (modO2Image_perfect hL₁L hp₁) (modO2Image_perfect hL₂L hp₂)
     (modO2Image_le_normalizer (inf_le_left.trans h.T_le_normalizer_L₁))
     (modO2Image_le_normalizer (inf_le_left.trans h.T_le_normalizer_L₂)) hSL₁ hSL₂
-  exact le_sup_of_modO2Image_eq_top (sup_le hL₁L hL₂L) (by rw [modO2Image_sup hL₁L hL₂L, hgen])
+  exact le_sup_of_modO2Image_eq_top (sup_le hL₁L hL₂L) (by rw [L32A.R727.modO2Image_sup hL₁L hL₂L, hgen])
 
 theorem not_le_normalizer_of_isLocal (hPG : FactParabGen) (h37 : A37ForSQTK)
     (h38 : A38ForSQTK) (h39 : A39ForSQTK) (hN : NatFacts) (h1102 : Stmt11_0_2)
@@ -83,15 +83,15 @@ theorem not_le_normalizer_of_isLocal (hPG : FactParabGen) (h37 : A37ForSQTK)
   have hSL : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
       le_sup_left (sup_le Subgroup.le_normalizer h.hyp.normal)
-  have hOL : pCoreOf 2 L ≤ T := (pCoreOf_two_le_of_isSylowTwoOf hSL).trans inf_le_left
+  have hOL : pCoreOf 2 L ≤ T := (F53Push.pCoreOf_le_of_sylow hSL).trans inf_le_left
   have hLJ : L ≤ Subgroup.normalizer (J : Set G) :=
     (h.le_sup_lOf hPG hN h1102 cL).trans (sup_le (sup_le (h.L₁_le_K.trans hKJ)
       (hL₂J.trans Subgroup.le_normalizer)) (hOL.trans hTJ))
-  have hO : pCoreOf 2 J ≠ ⊥ := pCoreOf_ne_bot_of_charTwo
+  have hO : pCoreOf 2 J ≠ ⊥ := H13.pCoreOf_ne_bot_of_charTwo
     (charTwo_of_isLocal h.hyp.fsu.qtke h.sylow hJ) hJ.2.1.1
   have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 J : Set G)) :=
     ⟨pCoreOf 2 J, hO, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hNJ : Subgroup.normalizer (J : Set G) ≤ Subgroup.normalizer (pCoreOf 2 J : Set G) :=
     fun _ hx => CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 J hx
   have hU := lemma_1_2_7_three h.hyp.fsu.qtke h.hyp.fsu.simple h.hyp.fsu.nonabelian h37 h38 h39

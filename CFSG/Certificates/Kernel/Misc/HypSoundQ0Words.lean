@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Misc.XiTab
 public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Certificates.Data.Kernel.Misc.Hyp
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat_6
 
 public section
 
@@ -25,73 +28,6 @@ private noncomputable def wcntG (n : Nat) (TP : Nat → Nat) (QB PW : Nat) (t : 
 
 private noncomputable def wcnt_q0 (TP : Nat → Nat) (QB PW : Nat) (t : Nat) : Nat :=
   wcntG 693 TP QB PW t
-
-private theorem wordsK_notB_beq_zero_q0 (acc : Nat) (h0 : acc ≠ 0) :
-    notB (acc.beq 0) = true := by
-  cases hb : acc.beq 0
-  · rfl
-  · rw [Nat.beq_eq] at hb
-    exact absurd hb h0
-
-private theorem wordsK_step_zero_left_q0 (TP : Nat → Nat) (QB PW h k acc : Nat)
-    (h0 : acc = 0) : wordsK.step TP QB PW h k acc = 0 := by
-  unfold wordsK.step
-  simp [letN_eq, h0]
-
-private theorem wordsK_step_zero_ge_q0 (TP : Nat → Nat) (QB PW h k acc : Nat)
-    (hlt : ¬ h < Nat.shiftRight acc 693) : wordsK.step TP QB PW h k acc = 0 := by
-  unfold wordsK.step
-  simp only [letN_eq]
-  have hb : Nat.blt h (Nat.shiftRight acc 693) = false := by
-    cases hh : Nat.blt h (Nat.shiftRight acc 693)
-    · rfl
-    · rw [Nat.blt_eq] at hh
-      exact absurd hh hlt
-  simp only [andB_eq, hb, Bool.and_false]
-
-private theorem wordsK_step_eq_self_q0 (TP : Nat → Nat) (QB PW h k acc : Nat)
-    (h0 : acc ≠ 0) (hlt : h < Nat.shiftRight acc 693)
-    (hseen : bitK (Nat.land acc (Nat.sub (Nat.shiftLeft 1 693) 1))
-      (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)) = true) :
-    wordsK.step TP QB PW h k acc = acc := by
-  unfold wordsK.step
-  simp only [letN_eq]
-  have hc0 := wordsK_notB_beq_zero_q0 acc h0
-  have hc1 : Nat.blt h (Nat.shiftRight acc 693) = true := by rw [Nat.blt_eq]; exact hlt
-  simp only [andB_eq, hc0, hc1, Bool.true_and, hseen]
-
-private theorem wordsK_step_eq_new_q0 (TP : Nat → Nat) (QB PW h k acc : Nat)
-    (h0 : acc ≠ 0) (hlt : h < Nat.shiftRight acc 693)
-    (hns : bitK (Nat.land acc (Nat.sub (Nat.shiftLeft 1 693) 1))
-      (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)) = false)
-    (hchk : (Bool.and (Nat.beq (at' 10 QB (Nat.shiftRight acc 693))
-          (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)))
-        (Nat.beq (at' 20 PW (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)))
-          (Nat.add (at' 10 QB h) (Nat.mul 1024 (Nat.mul 23 k))))) = true) :
-    wordsK.step TP QB PW h k acc =
-      Nat.add (Nat.lor (Nat.land acc (Nat.sub (Nat.shiftLeft 1 693) 1))
-          (Nat.shiftLeft 1 (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h))))
-        (Nat.shiftLeft (Nat.succ (Nat.shiftRight acc 693)) 693) := by
-  unfold wordsK.step
-  simp only [letN_eq]
-  have hc0 := wordsK_notB_beq_zero_q0 acc h0
-  have hc1 : Nat.blt h (Nat.shiftRight acc 693) = true := by rw [Nat.blt_eq]; exact hlt
-  simp only [andB_eq, hc0, hc1, Bool.true_and, hns, hchk]
-
-private theorem wordsK_step_eq_zero_q0 (TP : Nat → Nat) (QB PW h k acc : Nat)
-    (h0 : acc ≠ 0) (hlt : h < Nat.shiftRight acc 693)
-    (hns : bitK (Nat.land acc (Nat.sub (Nat.shiftLeft 1 693) 1))
-      (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)) = false)
-    (hchk : (Bool.and (Nat.beq (at' 10 QB (Nat.shiftRight acc 693))
-          (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)))
-        (Nat.beq (at' 20 PW (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)))
-          (Nat.add (at' 10 QB h) (Nat.mul 1024 (Nat.mul 23 k))))) = false) :
-    wordsK.step TP QB PW h k acc = 0 := by
-  unfold wordsK.step
-  simp only [letN_eq]
-  have hc0 := wordsK_notB_beq_zero_q0 acc h0
-  have hc1 : Nat.blt h (Nat.shiftRight acc 693) = true := by rw [Nat.blt_eq]; exact hlt
-  simp only [andB_eq, hc0, hc1, Bool.true_and, hns, hchk]
 
 private theorem wrec_inner_q0 (TP : Nat → Nat) (QB PW h : Nat) :
     ∀ m ≤ 31, ∀ acc, acc = wst_q0 TP QB PW (31 * h) →
@@ -143,7 +79,7 @@ private theorem wst_zero_of_q0 {TP : Nat → Nat} {QB PW : Nat} {t : Nat}
     rw [show wst_q0 TP QB PW ((t + n) + 1) =
         wordsK.step TP QB PW ((t + n) / 31) ((t + n) % 31) (wst_q0 TP QB PW (t + n)) from rfl]
     rw [ih]
-    exact wordsK_step_zero_left_q0 TP QB PW ((t + n) / 31) ((t + n) % 31) 0 rfl
+    exact wordsK_step_zero_left TP QB PW ((t + n) / 31) ((t + n) % 31) 0 rfl
 
 private theorem wst_ne_zero_q0 {TP : Nat → Nat} {QB PW : Nat}
     (h : wst_q0 TP QB PW (31 * 693) ≠ 0) :
@@ -157,26 +93,10 @@ private theorem shiftLeft_one_mul_q0 (n : Nat) : Nat.shiftLeft 1 n = 1 * 2 ^ n :
   change (1 : Nat) <<< n = 1 * 2 ^ n
   rw [Nat.shiftLeft_eq]
 
-private theorem shiftLeft_one_q0 (n : Nat) : Nat.shiftLeft 1 n = 2 ^ n := by
-  rw [shiftLeft_one_mul_q0, Nat.one_mul]
-
-private theorem shiftLeft_mul_q0 (a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := by
-  change a <<< b = a * 2 ^ b
-  rw [Nat.shiftLeft_eq]
-
-private theorem shiftRight_div_q0 (a b : Nat) : Nat.shiftRight a b = a / 2 ^ b := by
-  change a >>> b = a / 2 ^ b
-  rw [Nat.shiftRight_eq_div_pow]
-
-private theorem land_maskG (x n : Nat) :
-    Nat.land x (Nat.sub (Nat.shiftLeft 1 n) 1) = x % 2 ^ n := by
-  rw [shiftLeft_one_q0 n]
-  exact Nat.and_two_pow_sub_one_eq_mod x n
-
 private theorem wcnt_shiftRightG (n : Nat) (TP : Nat → Nat) (QB PW t : Nat) :
     wcntG n TP QB PW t = Nat.shiftRight (wst_q0 TP QB PW t) n := by
   unfold wcntG
-  exact (shiftRight_div_q0 (wst_q0 TP QB PW t) n).symm
+  exact (sh_div (wst_q0 TP QB PW t) n).symm
 
 private theorem wcnt_shiftRight_q0 (TP : Nat → Nat) (QB PW t : Nat) :
     wcnt_q0 TP QB PW t = Nat.shiftRight (wst_q0 TP QB PW t) 693 := by
@@ -186,23 +106,19 @@ private theorem wcnt_shiftRight_q0 (TP : Nat → Nat) (QB PW t : Nat) :
 private theorem wseen_land_q0 (TP : Nat → Nat) (QB PW t : Nat) :
     wseen_q0 TP QB PW t = Nat.land (wst_q0 TP QB PW t) (Nat.sub (Nat.shiftLeft 1 693) 1) := by
   unfold wseen_q0
-  exact (land_maskG (wst_q0 TP QB PW t) 693).symm
+  exact (CFSG.land_mask (wst_q0 TP QB PW t) 693).symm
 
 private theorem wst_zero_q0 (TP : Nat → Nat) (QB PW : Nat) :
     wst_q0 TP QB PW 0 = Nat.add 1 (Nat.shiftLeft 1 693) := rfl
 
-private theorem lt_two_pow_of_pos_q0 {n : Nat} (hn : 0 < n) : (1 : Nat) < 2 ^ n := by
-  have h := Nat.pow_lt_pow_right (by norm_num : (1 : Nat) < 2) hn
-  rwa [pow_zero] at h
-
 private theorem sub_one_shiftLeft_pos_q0 {n : Nat} (hn : 0 < n) :
     0 < Nat.sub (Nat.shiftLeft 1 n) 1 := by
-  rw [shiftLeft_one_q0 n]
+  rw [shl_one n]
   exact Nat.pos_of_ne_zero (Nat.sub_ne_zero_of_lt (lt_two_pow_of_pos_q0 hn))
 
 private theorem land_one_add_shiftLeftG {n : Nat} (hn : 0 < n) :
     Nat.land (Nat.add 1 (Nat.shiftLeft 1 n)) (Nat.sub (Nat.shiftLeft 1 n) 1) = 1 := by
-  rw [land_maskG, shiftLeft_one_mul_q0 n]
+  rw [CFSG.land_mask, shiftLeft_one_mul_q0 n]
   exact (Nat.add_mul_mod_self_right (1 : Nat) 1 (2 ^ n)).trans
     (Nat.mod_eq_of_lt (lt_two_pow_of_pos_q0 hn))
 
@@ -224,7 +140,7 @@ private theorem wcnt_zero_q0 (TP : Nat → Nat) (QB PW : Nat) : wcnt_q0 TP QB PW
 
 private theorem wnew_lor_ltG {m st y : Nat} (hy : y < m) :
     Nat.lor (Nat.land st (Nat.sub (Nat.shiftLeft 1 m) 1)) (Nat.shiftLeft 1 y) < 2 ^ m := by
-  rw [land_maskG, shiftLeft_one_q0]
+  rw [CFSG.land_mask, shl_one]
   exact Nat.or_lt_two_pow (Nat.mod_lt _ (Nat.two_pow_pos m))
     (Nat.pow_lt_pow_right (by norm_num) hy)
 
@@ -234,7 +150,7 @@ private theorem wnew_lor_lt_q0 {st y : Nat} (hy : y < 693) :
 
 private theorem land_add_shiftG {m a c : Nat} (ha : a < 2 ^ m) :
     Nat.land (Nat.add a (Nat.shiftLeft c m)) (Nat.sub (Nat.shiftLeft 1 m) 1) = a := by
-  rw [land_maskG]
+  rw [CFSG.land_mask]
   rw [show Nat.shiftLeft c m = c * 2 ^ m from Nat.shiftLeft_eq c m]
   exact (Nat.add_mul_mod_self_right a c (2 ^ m)).trans (Nat.mod_eq_of_lt ha)
 
@@ -259,7 +175,7 @@ private theorem wseen_new_testBit_q0 {TP : Nat → Nat} {QB PW p y i : Nat}
       (Nat.shiftLeft 1 y))
     (c := Nat.succ (Nat.shiftRight (wst_q0 TP QB PW p) 693)) hlor]
   rw [Nat.lor_eq, Nat.testBit_lor,
-    show Nat.shiftLeft 1 y = 2 ^ y from shiftLeft_one_q0 y, Nat.testBit_two_pow]
+    show Nat.shiftLeft 1 y = 2 ^ y from shl_one y, Nat.testBit_two_pow]
   rw [decide_eq_false (fun h : y = i => hiy h.symm), Bool.or_false]
   rw [wseen_land_q0]
 
@@ -339,7 +255,7 @@ theorem qb0_of_words {TP WT GI : Nat → Nat} {QB PW : Nat}
           exact hpos (by
             rw [show wst_q0 TP QB PW (n + 1) =
               wordsK.step TP QB PW (n / 31) (n % 31) (wst_q0 TP QB PW n) from rfl]
-            exact wordsK_step_zero_ge_q0 TP QB PW (n / 31) (n % 31) _ hg)
+            exact wordsK_step_zero_ge TP QB PW (n / 31) (n % 31) _ hg)
         have hh : n / 31 = 0 := by omega
         have hk : n % 31 = n := by omega
         have hyne : fd 10 (TP (Nat.mul 23 n)) (at' 10 QB 0) ≠ at' 10 QB 0 := hmin n hnlt
@@ -356,7 +272,7 @@ theorem qb0_of_words {TP WT GI : Nat → Nat} {QB PW : Nat}
           exact hyne h.symm
         by_cases hseen : bitK (Nat.land (wst_q0 TP QB PW n) (Nat.sub (Nat.shiftLeft 1 693) 1))
             (at' 10 (TP (Nat.mul 23 (n % 31))) (at' 10 QB (n / 31))) = true
-        · have hstep := wordsK_step_eq_self_q0 TP QB PW (n / 31) (n % 31)
+        · have hstep := wordsK_step_eq_self TP QB PW (n / 31) (n % 31)
             (wst_q0 TP QB PW n) hst0 hltc hseen
           have hstn1 : wst_q0 TP QB PW (n + 1) = wst_q0 TP QB PW n := by
             rw [show wst_q0 TP QB PW (n + 1) =
@@ -383,7 +299,7 @@ theorem qb0_of_words {TP WT GI : Nat → Nat} {QB PW : Nat}
               exact hpos (by
                 rw [show wst_q0 TP QB PW (n + 1) =
                   wordsK.step TP QB PW (n / 31) (n % 31) (wst_q0 TP QB PW n) from rfl]
-                exact wordsK_step_eq_zero_q0 TP QB PW (n / 31) (n % 31) _ hst0 hltc hns hc)
+                exact wordsK_step_eq_zero TP QB PW (n / 31) (n % 31) _ hst0 hltc hns hc)
             · rfl
           have hstn1 : wst_q0 TP QB PW (n + 1) =
               Nat.add (Nat.lor (Nat.land (wst_q0 TP QB PW n) (Nat.sub (Nat.shiftLeft 1 693) 1))
@@ -391,7 +307,7 @@ theorem qb0_of_words {TP WT GI : Nat → Nat} {QB PW : Nat}
                 (Nat.shiftLeft (Nat.succ (Nat.shiftRight (wst_q0 TP QB PW n) 693)) 693) := by
             rw [show wst_q0 TP QB PW (n + 1) =
               wordsK.step TP QB PW (n / 31) (n % 31) (wst_q0 TP QB PW n) from rfl]
-            exact wordsK_step_eq_new_q0 TP QB PW (n / 31) (n % 31) _ hst0 hltc hns hchk
+            exact wordsK_step_eq_new TP QB PW (n / 31) (n % 31) _ hst0 hltc hns hchk
           exact (wseen_new_testBit_q0 (p := n) hy_lt hstn1 hiy).trans hprev
     have hseenk0 : (wseen_q0 TP QB PW k0).testBit (at' 10 QB 0) = false := hseenbit k0 (le_refl k0)
     have hst0k : wst_q0 TP QB PW k0 ≠ 0 := wst_ne_zero_q0 hfin k0 (by omega)
@@ -401,7 +317,7 @@ theorem qb0_of_words {TP WT GI : Nat → Nat} {QB PW : Nat}
       exact hposk (by
         rw [show wst_q0 TP QB PW (k0 + 1) =
           wordsK.step TP QB PW (k0 / 31) (k0 % 31) (wst_q0 TP QB PW k0) from rfl]
-        exact wordsK_step_zero_ge_q0 TP QB PW (k0 / 31) (k0 % 31) _ hg)
+        exact wordsK_step_zero_ge TP QB PW (k0 / 31) (k0 % 31) _ hg)
     have hh0 : k0 / 31 = 0 := by omega
     have hk0' : k0 % 31 = k0 := by omega
     have hy0 : at' 10 (TP (Nat.mul 23 (k0 % 31))) (at' 10 QB (k0 / 31)) = at' 10 QB 0 := by
@@ -423,7 +339,7 @@ theorem qb0_of_words {TP WT GI : Nat → Nat} {QB PW : Nat}
         exact hposk (by
           rw [show wst_q0 TP QB PW (k0 + 1) =
             wordsK.step TP QB PW (k0 / 31) (k0 % 31) (wst_q0 TP QB PW k0) from rfl]
-          exact wordsK_step_eq_zero_q0 TP QB PW (k0 / 31) (k0 % 31) _ hst0k hltck hns0 hc)
+          exact wordsK_step_eq_zero TP QB PW (k0 / 31) (k0 % 31) _ hst0k hltck hns0 hc)
       · rfl
     have hchk2 : at' 20 PW (at' 10 QB 0) =
         Nat.add (at' 10 QB 0) (Nat.mul 1024 (Nat.mul 23 k0)) := by
@@ -455,7 +371,7 @@ theorem qb0_of_words {TP WT GI : Nat → Nat} {QB PW : Nat}
     have hfg : ∀ i < 693, fd 10 (WT (at' 10 QB 0)) (fd 10 (GI (at' 10 QB 0)) i) = i := by
       intro i hi
       have hi' := congrArg (fun w => fd 10 w i) hcomp
-      rw [fd_compP _ _ hi, fd_idP hi] at hi'
+      rw [KD.Misc.T46.fdComp _ _ hi, KS.PK.t46_fd_idP hi] at hi'
       exact hi'
     have hsurjT : ∀ q < 693, ∃ p < 693, fd 10 (WT (at' 10 QB 0)) p = q := by
       intro q hq
@@ -464,7 +380,7 @@ theorem qb0_of_words {TP WT GI : Nat → Nat} {QB PW : Nat}
       intro q hq
       obtain ⟨p, hp, hpq⟩ := hsurjT q hq
       have hc := congrArg (fun w => fd 10 w p) hWTz
-      rw [fd_compP _ _ hp] at hc
+      rw [KD.Misc.T46.fdComp _ _ hp] at hc
       rw [hpq] at hc
       exact hc.symm
     obtain ⟨p, hp, hpm⟩ := hmove k0 hk0lt
@@ -501,7 +417,7 @@ theorem qb0_of_words {TP WT GI : Nat → Nat} {QB PW : Nat}
             rw [wseen_land_q0, wseen_land_q0, hprev]
           rw [hwe, wseen_zero_q0, show (1 : Nat) = 2 ^ 0 from by norm_num, Nat.testBit_two_pow]
           exact decide_eq_true rfl
-        have hstep := wordsK_step_eq_self_q0 TP QB PW (n / 31) (n % 31) (wst_q0 TP QB PW n)
+        have hstep := wordsK_step_eq_self TP QB PW (n / 31) (n % 31) (wst_q0 TP QB PW n)
           hst0 hltc hseen
         rw [show wst_q0 TP QB PW (n + 1) =
             wordsK.step TP QB PW (n / 31) (n % 31) (wst_q0 TP QB PW n) from rfl, hstep, hprev]
@@ -519,7 +435,7 @@ theorem qb0_of_words {TP WT GI : Nat → Nat} {QB PW : Nat}
           wordsK.step TP QB PW (31 / 31) (31 % 31) (wst_q0 TP QB PW 31) from rfl,
         show (31 : Nat) / 31 = 1 from by norm_num,
         show (31 : Nat) % 31 = 0 from by norm_num]
-      exact wordsK_step_zero_ge_q0 TP QB PW 1 0 (wst_q0 TP QB PW 31) hge
+      exact wordsK_step_zero_ge TP QB PW 1 0 (wst_q0 TP QB PW 31) hge
     exact wst_ne_zero_q0 hfin 32 (by norm_num) hstep31
 
 end CFSG.KC.Misc.Hyp

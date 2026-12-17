@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F4K.Iface
 public import CFSG.Milestones.ASVolI.F4K.Base
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -18,9 +19,6 @@ universe u
 variable {V : Type u} {Γ : SimpleGraph V}
 
 def burnsideF4k_pa_zf (z : ℕ → V) (m : ℕ) (a : ZMod (2 * m)) : V := z a.val
-
-theorem burnsideF4k_pa_two_m (m : ℕ) : 2 * (m : ZMod (2 * m)) = 0 := by
-  exact_mod_cast ZMod.natCast_self (2 * m)
 
 theorem burnsideF4k_pa_zf_natCast {z : ℕ → V} {m : ℕ} (hper : ∀ i, z (i + 2 * m) = z i) (k : ℕ) :
     burnsideF4k_pa_zf z m (k : ZMod (2 * m)) = z k := by

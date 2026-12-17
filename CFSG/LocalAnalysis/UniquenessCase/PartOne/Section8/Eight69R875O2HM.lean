@@ -37,7 +37,6 @@ public import Certificates.Kernel.Sporadic.Fi22.C2068
 public import Certificates.Kernel.Sporadic.Fi22.C3151
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.LieType.Ree.LargeReeEightTorus
 import CFSG.LieType.SteinbergBROddSylowCore
 import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinear
@@ -62,8 +61,6 @@ import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.C129NativeMain
 import CFSG.Quasithin.Background.C22PfC
 import CFSG.Quasithin.Background.C2PushH129
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.E3Uniq
@@ -116,6 +113,9 @@ import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 import CFSG.Quasithin.Vol2.KGFactLem1211G2
 import CFSG.Sporadic.Schreier.J4SNoCompCover
 import CFSG.Timmesfeld.Final.Orders
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -145,10 +145,6 @@ private noncomputable abbrev r5oout_phi : PSL(3, F4) ≃* projectiveSL 3 F4 :=
 private noncomputable abbrev r5oout_c : MulAut (projectiveSL 3 F4) :=
   fieldAut 3 F4 (frobeniusEquiv F4 2) * dualAut 3 F4
 
-private theorem r5oout_hk : Nat.card F4 = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
-
 private theorem r5oout_hsigma (a : F4) : frobeniusEquiv F4 2 a = a ^ 2 := by
   rw [coe_frobeniusEquiv, frobenius_def]
 
@@ -164,7 +160,7 @@ private theorem r5oout_congr_apply_proj (α : MulAut PSL(3, F4)) (g : SL(3, F4))
 private theorem r5oout_sigma_toRingHom :
     (frobeniusEquiv F4 2).toRingHom = frobenius F4 2 := by
   ext x
-  rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, coe_frobeniusEquiv]
+  rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, coe_frobeniusEquiv]
 
 private theorem r5oout_congr_graphFieldPSL3 :
     MulAut.congr r5oout_phi (graphFieldPSL3 : MulAut PSL(3, F4)) = r5oout_c := by
@@ -197,7 +193,7 @@ private theorem r5oout_c_notin : r5oout_c ∉ inner (projectiveSL 3 F4) := by
   intro hmem
   obtain ⟨-, -, ⟨e, -, hef, hed⟩, -, -, -, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourOuter.linear_three_four_outer_quotient_rank_two_restriction
-      F4 r5oout_hk (frobeniusEquiv F4 2) r5oout_hsigma
+      F4 UCK.card_F4 (frobeniusEquiv F4 2) r5oout_hsigma
   have h1 : (r5oout_c : MulAut (projectiveSL 3 F4) ⧸ inner (projectiveSL 3 F4)) = 1 :=
     (QuotientGroup.eq_one_iff r5oout_c).2 hmem
   have h2 : e (r5oout_c : MulAut (projectiveSL 3 F4) ⧸ inner (projectiveSL 3 F4)) = 1 := by
@@ -226,7 +222,7 @@ private theorem r5oout_class_central (β' : MulAut (projectiveSL 3 F4)) :
     β' * r5oout_c * β'⁻¹ * r5oout_c⁻¹ ∈ inner (projectiveSL 3 F4) := by
   obtain ⟨-, -, ⟨e, -, -, -⟩, -, -, hcenter, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourOuter.linear_three_four_outer_quotient_rank_two_restriction
-      F4 r5oout_hk (frobeniusEquiv F4 2) r5oout_hsigma
+      F4 UCK.card_F4 (frobeniusEquiv F4 2) r5oout_hsigma
   have hmem : β' * r5oout_c * β'⁻¹ * r5oout_c⁻¹ ∈
       CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourOuter.innerAutGroup (projectiveSL 3 F4) := by
     rw [← QuotientGroup.eq_one_iff (β' * r5oout_c * β'⁻¹ * r5oout_c⁻¹)]
@@ -495,7 +491,7 @@ private theorem r5ogfc_sl_case {G : Type} [Group G] {X K : Subgroup G}
     (e : ↥K ≃* SL(3, F4)) :
     X ≤ centralizer (K : Set G) := by
   have hperfSL : Group.IsPerfect (SL(3, F4)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F4) (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := F4) (by norm_num)
   have hperfK : Group.IsPerfect ↥K :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hKX : ⁅K, X⁆ ≤ (Subgroup.center ↥K).map K.subtype := by
@@ -527,14 +523,10 @@ theorem r5o_graphField_commute (hQT : GraphFieldQuotTrivial) {G : Type} [Group G
   · obtain ⟨e⟩ := hK
     exact r5ogfc_sl_case hcomm e
 
-private theorem r5oprd_sl34_quasisimple : CFSG.IsQuasisimple (SL(3, F4)) :=
-  CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 3 F4
-    (by norm_num) (Or.inl (by norm_num)) (Or.inl (by norm_num))
-
 private theorem r5oprd_isQuasisimple_of_sl {G : Type} [Group G] {K : Subgroup G}
     (hK : Nonempty (↥K ≃* SL(3, F4))) : CFSG.IsQuasisimple ↥K := by
   obtain ⟨e⟩ := hK
-  exact CFSG.IsQuasisimple.of_mulEquiv e r5oprd_sl34_quasisimple
+  exact CFSG.IsQuasisimple.of_mulEquiv e UCK.sl3F4_isQuasisimple
 
 private theorem r5oprd_card_eq {G : Type} [Group G] {K : Subgroup G}
     (hK : Nonempty (↥K ≃* SL(3, F4))) : Nat.card K = Nat.card (SL(3, F4)) := by
@@ -575,46 +567,6 @@ private theorem r5oprd_inf_le_center_map {G : Type} [Group G] {K K₁ : Subgroup
     K ⊓ K₁ ≤ (Subgroup.center ↥K₁).map K₁.subtype := by
   intro y hy
   exact ⟨⟨y, hy.2⟩, h hy.1, rfl⟩
-
-private theorem r5oprd_centralizer_sup {G : Type} [Group G] (H K : Subgroup G) :
-    Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) =
-      Subgroup.centralizer (H : Set G) ⊓ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  ext x
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact ⟨fun a ha => h a (Or.inl ha), fun b hb => h b (Or.inr hb)⟩
-  · rintro ⟨h₁, h₂⟩ a (ha | ha)
-    · exact h₁ a ha
-    · exact h₂ a ha
-
-private theorem r5oprd_conj_mem_of_eq {G : Type} [Group G] {K₁ K₂ : Subgroup G} {x y : G}
-    (hx : K₁.map (MulAut.conj x).toMonoidHom = K₂)
-    (hy : K₁.map (MulAut.conj y).toMonoidHom = K₂) :
-    y⁻¹ * x ∈ Subgroup.normalizer (K₁ : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  change K₁.map (MulAut.conj (y⁻¹ * x)).toMonoidHom = K₁
-  have hcomp : K₁.map (MulAut.conj (y⁻¹ * x)).toMonoidHom =
-      (K₁.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y⁻¹).toMonoidHom := by
-    rw [Subgroup.map_map]
-    have h : (MulAut.conj (y⁻¹ * x)).toMonoidHom =
-        (MulAut.conj y⁻¹).toMonoidHom.comp (MulAut.conj x).toMonoidHom := by
-      ext z
-      simp [MulAut.conj_apply, mul_assoc]
-    rw [h]
-  rw [hcomp, hx]
-  have hcancel : (K₂.map (MulAut.conj y⁻¹).toMonoidHom) = K₁ := by
-    have h1 : (K₁.map (MulAut.conj y).toMonoidHom).map (MulAut.conj y⁻¹).toMonoidHom = K₁ := by
-      rw [Subgroup.map_map]
-      have h : (MulAut.conj y⁻¹).toMonoidHom.comp (MulAut.conj y).toMonoidHom =
-          MonoidHom.id G := by
-        ext z
-        simp [MulAut.conj_apply, mul_assoc]
-      rw [h, Subgroup.map_id]
-    rwa [hy] at h1
-  exact hcancel
 
 private theorem r5oprd_le_normalizer_map_conj {G : Type} [Group G] {K₁ L : Subgroup G} {x : G}
     (hL : L ≤ Subgroup.normalizer (K₁ : Set G))
@@ -666,13 +618,13 @@ private theorem r5oprd_central_contra {G : Type} [Group G] [Finite G]
     rintro z ⟨c, hc, rfl⟩
     exact c.2
   have hZ₁L : (Subgroup.center ↥K₁).map K₁.subtype ≤ Subgroup.centralizer (L : Set G) := by
-    rw [hLdef, r5oprd_centralizer_sup]
+    rw [hLdef, UC22.InS3.UC49.centralizer_sup_eq_inf]
     exact le_inf (r5oprd_center_map_le_centralizer K₁) (hZ₁K₁.trans hK₁c)
   have hZ₂K₂ : (Subgroup.center ↥K₂).map K₂.subtype ≤ K₂ := by
     rintro z ⟨c, hc, rfl⟩
     exact c.2
   have hZ₂L : (Subgroup.center ↥K₂).map K₂.subtype ≤ Subgroup.centralizer (L : Set G) := by
-    rw [hLdef, r5oprd_centralizer_sup]
+    rw [hLdef, UC22.InS3.UC49.centralizer_sup_eq_inf]
     exact le_inf (hZ₂K₂.trans hK₂c) (r5oprd_center_map_le_centralizer K₂)
   have hcm₁_bot : ⁅⁅K, K₁⁆, K⁆ = ⊥ := by
     apply le_bot_iff.mp
@@ -699,7 +651,7 @@ private theorem r5oprd_central_contra {G : Type} [Group G] [Finite G]
   have hKcent₂ : K ≤ Subgroup.centralizer (K₂ : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcm₂'
   have hKLcent : K ≤ Subgroup.centralizer (L : Set G) := by
-    rw [hLdef, r5oprd_centralizer_sup]
+    rw [hLdef, UC22.InS3.UC49.centralizer_sup_eq_inf]
     exact le_inf hKcent₁ hKcent₂
   have hKcent : K ≤ Subgroup.centralizer (K : Set G) :=
     hKLcent.trans (Subgroup.centralizer_le (show (K : Set G) ⊆ (L : Set G) from hKL))
@@ -772,9 +724,9 @@ private theorem r5oprd_map_conj_eq {G : Type} [Group G] [Finite G] {X K₁ K₂ 
   have hcardK₂ : Nat.card K = Nat.card K₂ := by
     rw [hcardK₁, hcard₁, hcard₂]
   have hcent : (K.subgroupOf K₁ ≤ Subgroup.center ↥K₁) ∨ (K.subgroupOf K₁ = ⊤) :=
-    CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq₁ (K.subgroupOf K₁)
+    LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq₁ (K.subgroupOf K₁)
   have hcent' : (K.subgroupOf K₂ ≤ Subgroup.center ↥K₂) ∨ (K.subgroupOf K₂ = ⊤) :=
-    CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq₂ (K.subgroupOf K₂)
+    LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq₂ (K.subgroupOf K₂)
   rcases hcent with hc₁ | ht₁
   · rcases hcent' with hc₂ | ht₂
     · exfalso
@@ -952,7 +904,7 @@ theorem r5o_perm_nine :
   have hKn : (φ.ker.map π).Normal :=
     Subgroup.Normal.map (inferInstance : φ.ker.Normal) π hπ
   have hq : CFSG.Open.IsQuasisimple Q := hbar.elim (fun h => h.1) (fun h => h.1)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq (φ.ker.map π) with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (φ.ker.map π) with
     hle | htop
   · exact r5op9_center_case X hbar φ hle
   · exact r5op9_twoGroup_case X hperf φ htop
@@ -1014,10 +966,6 @@ private theorem r5oalt_psi_spec {G : Type} [Group G] {X L : Subgroup G}
     (MulAut.congr e (r5oalt_conjHom X L hXN x))) = _
   exact r5oalt_permAutBij_spec hbij _
 
-private theorem r5oalt_congr_apply {G H : Type} [Group G] [Group H]
-    (ϕ : G ≃* H) (f : MulAut G) (x : H) :
-    MulAut.congr ϕ f x = ϕ (f (ϕ.symm x)) := rfl
-
 private theorem r5oalt_psi_coe {G : Type} [Group G] {X L : Subgroup G}
     (hXN : X ≤ Subgroup.normalizer (L : Set G))
     (e : ↥L ≃* alternatingGroup (Fin 11))
@@ -1030,7 +978,7 @@ private theorem r5oalt_psi_coe {G : Type} [Group G] {X L : Subgroup G}
   have h := congrArg (fun f : MulAut (alternatingGroup (Fin 11)) =>
       ((f (e y) : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)))
     (r5oalt_psi_spec hXN e hbij x)
-  rw [MulAut.conjNormal_apply, r5oalt_congr_apply, MulEquiv.symm_apply_apply] at h
+  rw [MulAut.conjNormal_apply, szT_congr_apply, MulEquiv.symm_apply_apply] at h
   exact h.symm
 
 private theorem r5oalt_conjNormal_swap {G : Type} [Group G] {L : Subgroup G} {t : G}
@@ -1044,7 +992,7 @@ private theorem r5oalt_conjNormal_swap {G : Type} [Group G] {L : Subgroup G} {t 
   apply MulEquiv.ext
   intro z
   apply Subtype.ext
-  rw [MulAut.conjNormal_apply, r5oalt_congr_apply]
+  rw [MulAut.conjNormal_apply, szT_congr_apply]
   simpa using (hτ (e.symm z)).symm
 
 private theorem r5oalt_conjHom_comm {G : Type} [Group G] {X L : Subgroup G} {t : G}
@@ -1107,9 +1055,9 @@ private theorem r5oalt_perm_preserves_swap_pair {f : Equiv.Perm (Fin 11)} {a b :
   have hconj : f * Equiv.swap a b * f⁻¹ = Equiv.swap a b := by
     rw [← Equiv.swap_apply_apply]
     exact hswap
-  have hmap : (Equiv.swap a b).support.map f.toEmbedding = (Equiv.swap a b).support := by
-    rw [← Equiv.Perm.support_conj, hconj]
-  rw [Equiv.Perm.support_swap hab] at hmap
+  have hmap : (Equiv.swap a b).supportFinset.map f.toEmbedding = (Equiv.swap a b).supportFinset := by
+    rw [← Equiv.Perm.supportFinset_conj, hconj]
+  rw [Equiv.Perm.supportFinset_swap hab] at hmap
   have hmem : ∀ z : Fin 11, f z ∈ ({a, b} : Finset (Fin 11)) ↔
       z ∈ ({a, b} : Finset (Fin 11)) := by
     intro z

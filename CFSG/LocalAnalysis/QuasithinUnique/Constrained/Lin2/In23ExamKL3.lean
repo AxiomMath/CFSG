@@ -33,7 +33,7 @@ theorem examExcludes_evenL3_large : ExamExcludes FamEvenL3Large := by
     rw [map_eq_one_iff ψ ψ.injective, QuotientGroup.eq_one_iff]
   obtain ⟨S, hSU⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 3) (by norm_num)
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (projUnitriangular 3 F) ⊤ :=
-    hSU ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    hSU ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   obtain ⟨R₀, A₀, hR₀U, hnorm, hcardR, hnea, hA₀R, hA₀e, hcardA, -⟩ :=
     habs.exists_Rprime θ hθsurj hθker.le (projUnitriangular 3 F) hU
   have hReq : R₀ = projUnitriangular 3 F :=

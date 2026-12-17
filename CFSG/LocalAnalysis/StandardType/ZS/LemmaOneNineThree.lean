@@ -243,7 +243,7 @@ private lemma l1i_transvection_contra (htv : QTwoLin.TransvectionFree R)
     (hhh : IsHomologyWith τ h ch φh) (hτ2 : τ ^ 2 ≠ 1) (hne : g ≠ h)
     {v : M} (hv0 : v ≠ 0) (hv : v ∈ Submodule.span (ZMod p) ({cg, ch} : Set M))
     (hv1 : φg v = 0) (hv2 : φh v = 0) : False := by
-  obtain ⟨t, htmem, httv⟩ := exists_transvection_of_mem_span_ker hgh hhh hτ2 hne hv0 hv hv1 hv2
+  obtain ⟨t, htmem, httv⟩ := zs19c_exists_transvection_of_mem_span_ker hgh hhh hτ2 hne hv0 hv hv1 hv2
   exact htv t ((Subgroup.closure_le R).mpr (by
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
@@ -269,7 +269,7 @@ theorem false_of_mixed_centre_of_apply_eq_zero (htv : QTwoLin.TransvectionFree R
     have hpow : (0 : ZMod p) ^ orderOf τ = 1 := by rw [← h0]; exact pow_orderOf_eq_one τ
     rw [zero_pow hpos.ne'] at hpow
     exact zero_ne_one hpow
-  obtain ⟨hc₂, h12, h21, hq⟩ := linked_of_not_commute htv hα hβ h₁ h₂ hτ2 hcomm
+  obtain ⟨hc₂, h12, h21, hq⟩ := zs19c_linked_of_not_commute htv hα hβ h₁ h₂ hτ2 hcomm
   have hcompl : IsCompl (Submodule.span (ZMod p) ({c₁, c₂} : Set M))
       (LinearMap.ker φ₁ ⊓ LinearMap.ker φ₂) := isCompl_span_ker_inf_ker h₁ h₂ hq
   obtain ⟨ψ, hψR, hψw, hψy⟩ := l1i_exists_psi htv hτ hα hβ h₁ h₂ hcomm hw hy₁ hy₂
@@ -570,7 +570,7 @@ theorem false_of_mixed_centre (htv : QTwoLin.TransvectionFree R)
     have hdvd : orderOf τ ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr h2
     have hle : orderOf τ ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
     omega
-  obtain ⟨hc₂, h12, h21, hqab⟩ := linked_of_not_commute htv hα hβ h₁ h₂ hτ2 hcomm
+  obtain ⟨hc₂, h12, h21, hqab⟩ := zs19c_linked_of_not_commute htv hα hβ h₁ h₂ hτ2 hcomm
   have hcompl : IsCompl (Submodule.span (ZMod p) ({c₁, c₂} : Set M))
       (LinearMap.ker φ₁ ⊓ LinearMap.ker φ₂) := isCompl_span_ker_inf_ker h₁ h₂ hqab
   have hwY := l1i_hwY hcompl hw hφw

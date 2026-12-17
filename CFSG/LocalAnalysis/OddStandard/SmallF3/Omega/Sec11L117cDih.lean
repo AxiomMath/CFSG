@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,18 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem sec11c_dih_conj {t t' : G} (ht : t * t = 1) (ht' : t' * t' = 1) (k : ℤ) :
-    t * (t * t') ^ k * t⁻¹ = (t * t') ^ (-k) := by
-  have hconj : t * (t * t') * t⁻¹ = (t * t')⁻¹ := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ht, inv_eq_of_mul_eq_one_right ht',
-      ← mul_assoc, ht, one_mul]
-  rw [← conj_zpow (a := t) (b := t * t') (i := k), hconj, inv_zpow']
-
-private theorem sec11c_dih_conj' {t t' : G} (ht : t * t = 1) (ht' : t' * t' = 1) (k : ℤ) :
-    t * (t * t') ^ k * t = (t * t') ^ (-k) := by
-  have h := sec11c_dih_conj ht ht' k
-  rwa [inv_eq_of_mul_eq_one_right ht] at h
 
 private theorem sec11c_dih_conj_rho {t t' ρ : G} (ht : t * t = 1) (ht' : t' * t' = 1)
     (hρ : ρ = t * t') (k : ℤ) : t * ρ ^ k * t = ρ ^ (-k) := by
@@ -51,7 +41,7 @@ theorem sec11c_dih_sq {t t' : G} (ht : t * t = 1) (ht' : t' * t' = 1) (k : ℤ) 
   calc t * (t * t') ^ k * (t * (t * t') ^ k)
       = (t * (t * t') ^ k * t) * (t * t') ^ k := by rw [← mul_assoc]
     _ = (t * (t * t') ^ k * t⁻¹) * (t * t') ^ k := by rw [htinv]
-    _ = (t * t') ^ (-k) * (t * t') ^ k := by rw [sec11c_dih_conj ht ht' k]
+    _ = (t * t') ^ (-k) * (t * t') ^ k := by rw [conj_zpow_c ht ht' k]
     _ = 1 := by rw [← zpow_add, neg_add_cancel, zpow_zero]
 
 theorem sec11c_dih_mem {t t' d : G} (ht : t * t = 1) (ht' : t' * t' = 1)
@@ -261,29 +251,11 @@ theorem z_mem_zpowers [Finite G] (h : Sec11cDih G D t t' z) : z ∈ zpowers (t *
       exact h1.symm
     exact sec11c_rho_ne_comm h ht't
 
-private theorem sec11c_eq_of_orderOf_eq_two_of_isCyclic {G : Type*} [Group G] {K : Subgroup G}
-    [Finite K] (hK : IsCyclic K) {x y : G} (hx : x ∈ K) (hy : y ∈ K)
-    (hx2 : orderOf x = 2) (hy2 : orderOf y = 2) : x = y := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h2 : 2 ∣ Fintype.card K := by
-    rw [← Nat.card_eq_fintype_card, ← hx2]
-    exact Subgroup.orderOf_dvd_natCard K hx
-  have h := IsCyclic.card_orderOf_eq_totient (α := K) h2
-  rw [Nat.totient_two] at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-  have hxa : (⟨x, hx⟩ : K) ∈ ({a} : Finset K) :=
-    ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rwa [Subgroup.orderOf_mk]⟩
-  have hya : (⟨y, hy⟩ : K) ∈ ({a} : Finset K) :=
-    ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rwa [Subgroup.orderOf_mk]⟩
-  rw [Finset.mem_singleton] at hxa hya
-  exact congrArg Subtype.val (hxa.trans hya.symm)
-
 private theorem sec11c_eq_z_of_mem_zpowers_of_sq [Finite G] {D : Subgroup G} {t t' z : G}
     (h : Sec11cDih G D t t' z) {x : G} (hx : x ∈ zpowers (t * t')) (hx2 : x * x = 1)
     (hx1 : x ≠ 1) : x = z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact sec11c_eq_of_orderOf_eq_two_of_isCyclic (Subgroup.isCyclic_zpowers (t * t')) hx
+  exact eq_of_orderOf_eq_two_of_isCyclic_subgroup (Subgroup.isCyclic_zpowers (t * t')) hx
     (z_mem_zpowers h) (orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1)
     (orderOf_eq_prime (by rw [pow_two]; exact h.z_sq) h.z_ne)
 

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK423D4Gen
 public import CFSG.RankThree.PartTwo.Sec4.RonanK423D4Two
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityFinalInner
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census423Three.DataGlue
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -40,7 +41,7 @@ theorem hgen_of_inner
         Subgroup.closure {x : M | ∃ b ∈ D, b ≠ 1 ∧ x * b = b * x} := by
   obtain ⟨q, hq2, hiso⟩ := isoLie_of_trialityD4 e hX
   intro D hDc hDexp hD9
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hEel : CFSG.IsElementaryAbelian 3 (D.map (MulAut.conj : M →* MulAut M)) := by
     refine isElementaryAbelian_three_of ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -91,6 +92,6 @@ theorem census423_of_trialityD4
     have P : D4Par 1 K σ := ⟨hf1, hK, hσ⟩
     exact census423_of_equiv_alpha e fun D hDc hDexp hD9 =>
       D4.alphaVanishes_C0_two P
-        (D4.hgen_of_inner trialityThreeInner_holds e hX (D4.center_C0_eq_bot P)) hDc hDexp hD9
+        (D4.hgen_of_inner trialityThreeInner_holds e hX (Sec19.center_C0_eq_bot P)) hDc hDexp hD9
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK423

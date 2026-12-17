@@ -83,11 +83,6 @@ theorem r890_perfInter_perfect {G : Type} [Group G] [Finite G] (J X : Subgroup G
   Subgroup.isPerfect_iff.mp
     (CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidualOf_isPerfect (J ⊓ X))
 
-theorem r890_odd_three_le_of_isSz {X : Type} [Group X] {n : ℕ} (h : IsSz X n) :
-    Odd n ∧ 3 ≤ n := by
-  obtain ⟨-, -, -, -, hodd, h3⟩ := h.admissible
-  exact ⟨hodd, h3⟩
-
 theorem r890_commutator_eq_bot_of_perfect {G : Type} [Group G] {K W : Subgroup G}
     (hK : ⁅K, K⁆ = K)
     (hW : ⁅W, K⁆ ≤ centralizer (K : Set G)) : ⁅W, K⁆ = ⊥ := by

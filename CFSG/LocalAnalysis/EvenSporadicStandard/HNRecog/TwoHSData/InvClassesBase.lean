@@ -36,7 +36,7 @@ theorem notMem_of_memT_false {S : Set (Equiv.Perm (Fin 1408))} {E : Array Table}
 theorem ne_of_tblEq_false {x y : Table} {g g' : Equiv.Perm (Fin 1408)}
     (hx : Rep 1408 x g) (hy : Rep 1408 y g') (h : tblEq 1408 x y = false) : g ≠ g' :=
   fun hg => by
-    have := (tblEq_iff_eq hx hy).2 hg
+    have := (KS.Tbl.tblEq_iff_eq hx hy).2 hg
     rw [h] at this
     exact Bool.false_ne_true this
 
@@ -45,3 +45,12 @@ section Cert
 end Cert
 
 end CFSG.EvenSporadicStandard.HNRecog
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3Model
+
+public theorem tab4_ord : orderOf pA = 2 ∧ orderOf pZ = 2 ∧ orderOf pB = 2 ∧ orderOf pZ₁ = 2 := by
+  obtain ⟨hA, hZ, hB, hZ₁, -⟩ := twoHSBasic_spec
+  exact ⟨(Subgroup.orderOf_coe pA).symm.trans hA, (Subgroup.orderOf_coe pZ).symm.trans hZ,
+    (Subgroup.orderOf_coe pB).symm.trans hB, (Subgroup.orderOf_coe pZ₁).symm.trans hZ₁⟩
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3Model

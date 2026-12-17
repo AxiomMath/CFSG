@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.U3S1348O
 public import CFSG.Quasithin.H13.U3S1348N
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -71,7 +74,7 @@ theorem s134_hat_E9 (S : A6.Setting134 G T L V)
     exact hcO (h1 ▸ one_mem _)
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
   have hπ1 : ∀ x : ↥L, π x = 1 ↔ (x : G) ∈ pCoreOf 2 L := fun x => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, AppC.mem_pCore_iff_mem_blockQ]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ModA5.mem_pCore_iff_mem_blockQ']
     exact Iff.rfl
   have hker : ∀ x : ↥L, π x = 1 → ∃ i : ℕ, x ^ 2 ^ i = 1 := by
     intro x hx
@@ -118,8 +121,8 @@ theorem s134_hat_E9 (S : A6.Setting134 G T L V)
   have hEp : IsPGroup 3 ↥E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
   obtain ⟨E', hE'map, hinj⟩ := exists_lift_of_isPGroup π (QuotientGroup.mk'_surjective _) hker
     Nat.prime_three (by norm_num) hEp
-  have hcbE : cb ∈ E := mem_sup_left (mem_sup_right (mem_zpowers cb))
-  have hdbE : db ∈ E := mem_sup_right (mem_zpowers db)
+  have hcbE : cb ∈ E := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers cb))
+  have hdbE : db ∈ E := Subgroup.mem_sup_right (mem_zpowers db)
   rw [← hE'map] at hcbE hdbE
   obtain ⟨c₀, hc₀, hc₀π⟩ := hcbE
   obtain ⟨d₀, hd₀, hd₀π⟩ := hdbE
@@ -135,13 +138,13 @@ theorem s134_hat_E9 (S : A6.Setting134 G T L V)
     have hq : ((⟨y, hy⟩ : ↥L)⁻¹ * x : ↥L) ∈ CFSG.pCore 2 ↥L := by
       rw [← QuotientGroup.eq]
       exact hxy.symm
-    have hqO : y⁻¹ * (x : G) ∈ pCoreOf 2 L := (AppC.mem_pCore_iff_mem_blockQ _).1 hq
+    have hqO : y⁻¹ * (x : G) ∈ pCoreOf 2 L := (ModA5.mem_pCore_iff_mem_blockQ' _).1 hq
     have hxN : (x : G) ∈ normalizer (fsuV1 T V : Set G) := by
       have e : (x : G) = y * (y⁻¹ * x) := by group
       rw [e]
       exact mul_mem (hNV1 y hyL1) (hCV1 (hOV hqO))
     have hx3' : (x : G) ^ 3 = 1 := by simpa using congrArg Subtype.val hx3
-    exact mem_oTwoRes_of_odd (m := 3) (mem_inf.2 ⟨x.2, hxN⟩) (by decide) hx3'
+    exact A6.mem_oTwoRes_of_odd (m := 3) (mem_inf.2 ⟨x.2, hxN⟩) (by decide) hx3'
   have hc₀L1 : (c₀ : G) ∈ L₁ := hmemL1 c₀ c hcL hcL1 hc₀π (hcube' c₀ hc₀)
   have hd₀L1 : (d₀ : G) ∈ L₁ := hmemL1 d₀ d hdL hdL1 hd₀π (hcube' d₀ hd₀)
   have hbotG : IsElemAbelian 3 (⊥ : Subgroup G) :=
@@ -247,7 +250,7 @@ theorem s134_false_of_hat_C (h1332 : Stmt13_3_2)
   have hTH : T ≤ H := hTsyl.1
   have hL1H : L₁Of L (fsuV1 T V) ≤ H := le_sup_left.trans hL1TH
   have hHN : H ≤ normalizer (VH : Set G) := hred.2.1
-  have hVT : VH ≤ T := (le_pCoreOf_of_reduced hred).trans (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+  have hVT : VH ≤ T := (C124.le_pCoreOf_of_reduced hred).trans (F53Push.pCoreOf_le_of_sylow hTsyl)
   have hL1Z := s134_L1_le_centralizer_Z h1332 hC58 h317 h56 S ⟨H, ⟨hTH, hO2H⟩, hHM⟩
   obtain ⟨X, hXL1, hX, hX9⟩ := s134_hat_E9 S hhat
   have hXH : X ≤ H := hXL1.trans hL1H
@@ -332,7 +335,7 @@ theorem s134_false_of_hat_sylow (h1332 : Stmt13_3_2)
   have hTH : T ≤ H := hTsyl.1
   have hL1H : L₁Of L (fsuV1 T V) ≤ H := le_sup_left.trans hL1TH
   have hHN : H ≤ normalizer (VH : Set G) := hred.2.1
-  have hVT : VH ≤ T := (le_pCoreOf_of_reduced hred).trans (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+  have hVT : VH ≤ T := (C124.le_pCoreOf_of_reduced hred).trans (F53Push.pCoreOf_le_of_sylow hTsyl)
   have hL1Z := s134_L1_le_centralizer_Z h1332 hC58 h317 h56 S ⟨H, ⟨hTH, hO2H⟩, hHM⟩
   obtain ⟨ℓ, hℓLp, hℓ3, hℓO, hℓC, hℓcomm, hℓmod, -⟩ :=
     s134_bar_ctx S P hHz hred hcR hL1eq hHL1 hR₁
@@ -352,10 +355,10 @@ theorem s134_false_of_hat_sylow (h1332 : Stmt13_3_2)
   have hL1Lp : L₁Of L (fsuV1 T V) ≤ normalizer (Lp : Set G) :=
     A5.le_normalizer_oTwoRes_of_le_normalizer (le_normalizer_commutator_left' _ _)
   have hLpO : Lp ⊓ pCoreOf 2 L ≤ pCoreOf 2 Lp := by
-    refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+    refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
       inf_le_left ?_ ((pCoreOf_isPGroup 2 L).to_le inf_le_right)
     refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun k hk => ?_
-    exact mem_normalizer_inf (le_normalizer hk) (le_normalizer_pCoreOf 2 L (P.le_L hk))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hk) (le_normalizer_pCoreOf 2 L (P.le_L hk))
   have hcH₁ : c ∈ H₁ := by
     refine ⟨hcH, normalizer_le_normalizer_pCoreOf 2 Lp (hL1Lp hcL1), fun u hu => ?_⟩
     have h1 : c * u * c⁻¹ * u⁻¹ ∈ Lp :=
@@ -374,7 +377,7 @@ theorem s134_false_of_hat_sylow (h1332 : Stmt13_3_2)
     have h1 := s134_eq_one_of_cent_Z hred.2.2.1 B.hb hK hHN hHK hTH S.h13.sylow.1 hVT
       (hHN hcH) (hL1Z hcL1) h hcs3
     have hcC : c ∈ centralizer (VH : Set G) := (convI_eq_one_iff _ _).1 h1
-    have hcLp : c ∈ Lp := hL1eq.ge (mem_oTwoRes_of_odd (m := 3) (mem_inf.2 ⟨hcH, hcC⟩)
+    have hcLp : c ∈ Lp := hL1eq.ge (A6.mem_oTwoRes_of_odd (m := 3) (mem_inf.2 ⟨hcH, hcC⟩)
       (by decide) hc3)
     have hcO2 : c ∈ pCoreOf 2 L := s134_hatL1Plus S hhat ⟨hcLp, hcZ⟩
     obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 L ⟨c, hcO2⟩
@@ -407,11 +410,11 @@ theorem s134_false_of_hat_sylow (h1332 : Stmt13_3_2)
   have hker : CFSG.pCore 2 ↥H ≤ (convHom hred.2.2.1 H hHN).ker := by
     intro x hx
     rw [MonoidHom.mem_ker, convHom_apply, convI_eq_one_iff]
-    exact pCoreOf_le_centralizer_of_reduced' hred ((AppC.mem_pCore_iff_mem_blockQ x).1 hx)
+    exact pCoreOf_le_centralizer_of_reduced hred ((ModA5.mem_pCore_iff_mem_blockQ' x).1 hx)
   set ψ := QuotientGroup.lift (CFSG.pCore 2 ↥H) (convHom hred.2.2.1 H hHN) hker with hψ
   have hψπ : ∀ x : ↥H, ψ (π x) = convI hred.2.2.1 ⟨x, hHN x.2⟩ := fun _ => rfl
   have hπ1 : ∀ x : ↥H, π x = 1 ↔ (x : G) ∈ pCoreOf 2 H := fun x => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, AppC.mem_pCore_iff_mem_blockQ]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ModA5.mem_pCore_iff_mem_blockQ']
     exact Iff.rfl
   set w := π ⟨ℓ, hℓH⟩ with hw
   have hw3 : w ^ 3 = 1 := by

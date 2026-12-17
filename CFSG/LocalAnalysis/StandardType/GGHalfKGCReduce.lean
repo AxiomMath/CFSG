@@ -33,18 +33,6 @@ private theorem ggHalfKGCReduce_isSolvable_of_card_le_two {P : Type} [Group P] [
     _ = (a * a) * (b * a) * (b * b) := by group
     _ = b * a := by rw [ha, hb]; group
 
-private theorem ggHalfKGCReduce_center_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H]
-    (e : G ≃* H) (hH : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro g hg
-  have hgH : e g ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    obtain ⟨k, rfl⟩ := e.surjective h
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hg k]
-  rw [hH, Subgroup.mem_bot] at hgH
-  exact e.injective (by rw [hgH, map_one])
-
 theorem ggHalfNbrCent_of_centSolv {Y : Type} [Group Y] [Finite Y] (X J R : Subgroup Y) (x : Y)
     (n : ℕ) (hX : CFSG.Assembly.IsQuasisimple ↥X)
     (hOut : Nat.card (Outer (↥X ⧸ Subgroup.center ↥X)) ≤ 2)
@@ -80,7 +68,7 @@ theorem ggHalfNbrCent_of_centSolv {Y : Type} [Group Y] [Finite Y] (X J R : Subgr
       group
   have hJX : J ≤ X := hJc.1.trans inf_le_left
   have hcenterJ : Subgroup.center ↥J = ⊥ :=
-    ggHalfKGCReduce_center_eq_bot_of_mulEquiv (Classical.choice hJ) (by
+    center_bot_of_mulEquiv (Classical.choice hJ) (by
       simpa using CFSG.StandardType.GGHalf.center_eq_bot (n - 1))
   let cx : MulAut ↥X := (Subgroup.normalizerMonoidHom X) ⟨x, hx⟩
   have hcx_apply (u : ↥X) : ((cx u : ↥X) : Y) = x * (u : Y) * x⁻¹ := by

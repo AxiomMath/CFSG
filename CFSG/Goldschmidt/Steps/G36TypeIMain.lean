@@ -4,6 +4,7 @@ public import CFSG.Goldschmidt.Steps.G36Sz8
 public import CFSG.Goldschmidt.Steps.G36TypeII
 import CFSG.Walter.PSL2Facts.Even
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,16 +46,16 @@ theorem commute_of_newPair (hNP : S_GNewPair) (h : G36Hyp L A₀ T₀)
   set O := goldschmidtOddCore L with hOdef
   have hOodd : Odd (Nat.card O) := by
     have := CFSG.pPrimeCore_coprime_card (p := 2) (G := L)
-    rw [hOdef, goldschmidtOddCore_eq_pPrimeCore]
+    rw [hOdef, EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     exact Nat.coprime_two_left.mp this
   have hOZ : O ≤ Z := by
-    rcases Quasisimple.normal_le_center_or_eq_top h.quasisimple O with hle | htop
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple h.quasisimple O with hle | htop
     · exact hle
     · exfalso
       apply h.not_le_center
       intro a ha
-      have ha1 : a = 1 := eq_one_of_pow_two_pow_eq_one hOodd (htop ▸ Subgroup.mem_top a)
-        (k := 1) (by rw [pow_one]; exact h.sq_eq_one ha)
+      have ha1 : a = 1 := eq_one_of_two_elem hOodd (htop ▸ Subgroup.mem_top a)
+        (a := 1) (by rw [pow_one]; exact h.sq_eq_one ha)
       rw [ha1]
       exact Z.one_mem
   set ψ := QuotientGroup.mk' O with hψdef
@@ -63,7 +64,7 @@ theorem commute_of_newPair (hNP : S_GNewPair) (h : G36Hyp L A₀ T₀)
   have : Group.IsPerfect L := ⟨h.quasisimple.1⟩
   have hker : ψ.ker ≤ Z := by rw [QuotientGroup.ker_mk']; exact hOZ
   have hZQ : (Subgroup.center (L ⧸ O)).comap ψ = Z :=
-    Quasisimple.center_comap_of_central_kernel ψ hψs hker
+    comap_center_eq_center ψ hψs hker
   have hZQ' : Z.map ψ = Subgroup.center (L ⧸ O) :=
     Quasisimple.center_map_of_central_kernel ψ hψs hker
   have hmemZQ : ∀ w : L, ψ w ∈ Subgroup.center (L ⧸ O) ↔ w ∈ Z := fun w => by
@@ -91,14 +92,14 @@ theorem commute_of_newPair (hNP : S_GNewPair) (h : G36Hyp L A₀ T₀)
     intro hbot
     have hzQ : ψ z ∈ Subgroup.center (L ⧸ O) := (hmemZQ z).mpr hz
     rw [hbot, Subgroup.mem_bot, hψdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hzQ
-    exact hz1 (eq_one_of_pow_two_pow_eq_one hOodd hzQ hk)
+    exact hz1 (eq_one_of_two_elem hOodd hzQ hk)
   set TQ : Sylow 2 (L ⧸ O) := T₀.mapSurjective hψs with hTQdef
   have hTQ : (TQ : Subgroup (L ⧸ O)) = (T₀ : Subgroup L).map ψ := Sylow.coe_mapSurjective _ _
   have hcommQ : ∀ w : L, ψ w = 1 → w ∈ (T₀ : Subgroup L) → w = 1 := by
     intro w hw hwT
     rw [hψdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hw
     obtain ⟨k, hk⟩ := h.exists_pow_eq_one hwT
-    exact eq_one_of_pow_two_pow_eq_one hOodd hw hk
+    exact eq_one_of_two_elem hOodd hw hk
   have hkey : ∀ t ∈ (T₀ : Subgroup L), (∀ x ∈ (T₀ : Subgroup L), t * x * t⁻¹ * x⁻¹ ∈ Z) →
       t ∈ A₀ := by
     intro t ht hcomm

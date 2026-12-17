@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddLocal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_2
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.ComponentClassification.GrSLit.L34Sec5S
 open CFSG Subgroup
 
 variable {G : Type} [Group G] [Finite G] {A V K : Subgroup G} {t y : G}
-
-omit [Finite G] in
-private theorem mul_comm_of_mem_V_of_l34SuzOdd (hD : L34SuzOddData A V K y) {a b : G}
-    (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a := by
-  have ha2 : a * a = 1 := hD.mul_self a ha
-  have hb2 : b * b = 1 := hD.mul_self b hb
-  have hab2 : (a * b) * (a * b) = 1 := hD.mul_self (a * b) (V.mul_mem ha hb)
-  have h1 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab2
-  have h2 : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
-  have h3 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
-  calc a * b = (a * b)⁻¹ := h1.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [h2, h3]
 
 private theorem eq_one_of_mem_oddIn_of_involution {H : Subgroup G} {e : G}
     (he : e ∈ oddIn H) (he2 : e * e = 1) : e = 1 := by
@@ -582,7 +570,7 @@ private theorem commutator_mem_oddIn_of_l34SuzOdd (hS : L34SuzOddSetting A t)
     have h1 : J ≤ normalizer (J : Set G) := Subgroup.le_normalizer
     have h2 : J ≤ normalizer (centralizer (B : Set G) : Set G) :=
       ((inf_le_right : J ≤ centralizer ({b} : Set G)).trans
-        (hNb.trans (CFSG.Walter.Huppert.normalizer_le_normalizer_centralizer B)))
+        (hNb.trans (normalizer_le_centralizer_normalizer B)))
     exact (le_inf h1 h2).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hsQ : s ∈ Q := by
     simpa [Q, J, B] using s_mem_inf_centralizer_of_l34SuzOdd hS g b s hs hst hsb
@@ -593,8 +581,8 @@ private theorem commutator_mem_oddIn_of_l34SuzOdd (hS : L34SuzOddSetting A t)
   have hOindex : (pPrimeCore 2 ↥Q).index = 2 :=
     index_pPrimeCore_eq_two_of_card_le_two hsQ hs2 hs1 hQ2
   have hnorm : J ≤ normalizer (oddIn Q : Set G) :=
-    hJNQ.trans (CFSG.Walter.normalizer_le_normalizer_map_of_characteristic
-      (A := Q) (D := pPrimeCore 2 ↥Q))
+    hJNQ.trans (fit3_normalizer_le_of_characteristic
+      (Q := Q) (K := pPrimeCore 2 ↥Q))
   exact conj_commutator_mem_oddIn_of_index_two (by simp [Q])
     (by simpa [Q] using hJNQ) hOindex hnorm hsQ hs2
 private theorem not_mem_centralizer_of_conj_involution

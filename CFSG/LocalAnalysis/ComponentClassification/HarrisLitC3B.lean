@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OILa
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EForms
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EType
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneral
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -75,7 +79,7 @@ theorem false_of_swap {φ γ : MulAut (projectiveSL 4 k)} (hγφ : γ * φ = φ 
   have hconj : ∀ z ∈ J', MulAut.conj (γ z) ∈ A₁ ⊓ A₂ := by
     intro z hz
     refine ⟨hJA ▸ mem_map_of_mem _ (hJJ ⟨z, hz, rfl⟩), ?_⟩
-    rw [← CSL.mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     exact hswap _ (hJA ▸ mem_map_of_mem _ hz)
   obtain ⟨a, b, hab⟩ := hJna
   apply hab
@@ -201,24 +205,24 @@ theorem rowS_or_rowO {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he : 
   let eJL : ↥J' ≃* ↥L := J'.equivMapOfInjective _ CSL.conj_injective
   have hJq : IsQuasisimple ↥J' :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJφ) hJ.1
-  have hJna := FooteLit.exists_mul_ne_mul_of_isQuasisimple hJq
-  have : IsSimpleGroup ↥J' := FooteLit.isSimpleGroup_of_lieModel_psl_two hJm
+  have hJna := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hJq
+  have : IsSimpleGroup ↥J' := Blueprint.LieModel.isSimpleGroup_psl_two hJm
   have : IsSimpleGroup ↥L := eJL.symm.isSimpleGroup
   have hLna : ∃ a b : ↥L, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hJna
     exact ⟨eJL a, eJL b, fun h => hab (eJL.injective (by rw [map_mul, map_mul, h]))⟩
-  have hLZ : center ↥L = ⊥ := FooteLit.center_eq_bot_of_isSimpleGroup hLna
+  have hLZ : center ↥L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLna
   have hZodd : Odd (Nat.card (center ↥L)) := by
     rw [hLZ, Subgroup.card_bot]
     exact odd_one
   let eLb : ↥L ⧸ center ↥L ≃* ↥J' :=
     (QuotientGroup.quotientMulEquivOfEq hLZ).trans (QuotientGroup.quotientBot.trans eJL.symm)
   have hLm : Blueprint.LieModel (↥L ⧸ center ↥L) .PSL 2 ℓ m :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eLb.symm hJm
+    Blueprint.LieModel.of_mulEquiv eLb.symm hJm
   have hsrc : StatedClassicalModel (↥L ⧸ center ↥L) .PSL 2 ℓ m ∨
       Nonempty (↥L ⧸ center ↥L ≃* alternatingGroup (Fin 7)) ∨
       StatedClassicalModel (↥L ⧸ center ↥L) .PSL 3 2 2 :=
-    Or.inl (GSThmB.statedClassicalModel_of_lieModel_ne_zero (by norm_num) hLm)
+    Or.inl (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLm)
   have hCA : (centralizer {φ}).map ρ = ρ.range ⊓ centralizer {ρ φ} := by
     rw [hρ, Subgroup.map_id, MonoidHom.range_eq_top.2 Function.surjective_id, top_inf_eq]
     rfl
@@ -233,7 +237,7 @@ theorem rowS_or_rowO {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he : 
     let eX' : ↥L ≃* GorensteinWalter.PSL2 E :=
       eX.trans (LinearCover.projectiveSpecialLinearEquivProjectiveSL 2 E).symm
     have hLm' : Blueprint.LieModel (↥L ⧸ (⊥ : Subgroup ↥L)) .PSL 2 ℓ m :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      Blueprint.LieModel.of_mulEquiv
         ((QuotientGroup.quotientBot.trans eJL.symm).symm) hJm
     have h := GSThmB.Catalog7L4M.eq_card_of_psl2 rfl hℓ hℓ2 hLm' hEodd eX'
     rw [hE, hk, ← pow_mul] at h

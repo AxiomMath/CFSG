@@ -3,6 +3,13 @@ module
 public import CFSG.Certificates.Kernel.SporSch.LySevBfs
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 import CFSG.Certificates.Kernel.SporSch.LySevMat
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
+import CFSG.Shared.Std.Data.HashMap.Basic
 
 public section
 
@@ -196,7 +203,7 @@ theorem sum77 (f : Nat → ZMod 5) :
 theorem mul7_ent (X Y : Array Nat) {s : Nat} (hs : s < 49) :
     (mul7 X Y)[s]! = (∑ l ∈ Finset.range 7, X[7 * (s / 7) + l]! * Y[7 * l + s % 7]!) % 5 := by
   unfold mul7
-  rw [CFSG.KS.SporSch.LyM.ofFn_get! _ hs]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hs]
   dsimp only
   rw [fold_sum]
 
@@ -250,11 +257,11 @@ theorem conj_eq {kg j QM x : Nat} {KC : Nat → Nat} {A B : Array Nat} (hj : j <
       ring
     rw [e, himg, ← Nat.mod_mod_of_dvd _ (by norm_num : 8 ∣ 2 ^ 20), lane_get hu5 _ (by rw [hn]; nlinarith)]
     exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (Nat.mod_lt _ (by norm_num)) (by norm_num))
-  refine ⟨CFSG.KS.SporSch.LyK.arr_ext! (by simp [mul7, dec49B]) fun s hs' => ?_,
+  refine ⟨arr_ext! (by simp [mul7, dec49B]) fun s hs' => ?_,
     fun t ht => by rw [hd t ht]; exact Nat.mod_lt _ (by norm_num)⟩
   have hs : s < 49 := by simpa [mul7] using hs'
   rw [getD49 hs, hd s hs, conj_ent _ _ _ hs]
-  · refine eq_of_cast (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) ?_
+  · refine twNat_eq (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) ?_
     rw [ZMod.natCast_mod, ZMod.natCast_mod]
     simp only [Nat.cast_sum, Nat.cast_mul, ZMod.natCast_mod]
     rw [Finset.sum_congr rfl fun l hl => by
@@ -321,7 +328,7 @@ theorem cStep_eq (ET WT PT : Nat → Nat) (c h Y j cnt : Nat) :
   have e1 : Nat.shiftLeft j 19 = 2 ^ 19 * j := by
     change j <<< 19 = _
     rw [Nat.shiftLeft_eq, Nat.mul_comm]
-  simp only [strictN_eqP, nIf_eqP, bAnd_eqP, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, e1]
+  simp only [strictN_eqP, nIf_eq, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, e1]
   rfl
 
 theorem fld19 (x o : Nat) : fld(x, o, nat_lit 524287) ≤ 524287 := Nat.and_le_right
@@ -349,7 +356,7 @@ theorem cRun_eq (KC : Nat → Nat) (QM : Nat) (ET WT PT : Nat → Nat) (kg c h�
   rw [foldUp_eqP]
   congr 1
   funext cnt i
-  rw [strictN_eqP, nIf_eqP, strictN_eqP, foldUp_eqP]
+  rw [strictN_eqP, nIf_eq, strictN_eqP, foldUp_eqP]
   unfold cH
   simp only [Nat.blt_eq]
   rfl
@@ -695,7 +702,7 @@ theorem cbfs_soundL {kg c nS Hh cap QM : Nat} {KC ET WT PT SO SOI C : Nat → Na
     have hr' : r < 49 := by simpa [dec49B] using hr
     simp only [dec49B, Array.getElem_ofFn]
     exact decide_eq_true (a1 i hi r hr')
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro k hk1 hk2
     rw [Array.size_ofFn] at hk2
     have hpar := ofFn_getP (fun i => Nat.land (rowR PT 24 i) 524287) hk2
@@ -705,7 +712,7 @@ theorem cbfs_soundL {kg c nS Hh cap QM : Nat} {KC ET WT PT SO SOI C : Nat → Na
     rw [hpar, hlab, hg]
     refine ⟨⟨t1, t2⟩, ?_⟩
     rw [hpts _ (by omega), (hconj _ t2 _ (a1 _ (by omega))).1, hpts k hk2, ← t3]
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro k _ hk2
     rw [beq_iff_eq]
     rw [Array.size_ofFn] at hk2 ⊢

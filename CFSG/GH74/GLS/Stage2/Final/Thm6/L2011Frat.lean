@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31g
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,12 +14,6 @@ open scoped commutatorElement
 section Generic
 
 variable {H : Type} [Group H] [Finite H] {K₁ K₂ : Subgroup H} {F₁ F₂ : Type} [Field F₁] [Field F₂]
-
-omit [Finite H] in
-theorem orderOf_conj_two {w : H} (hw : orderOf w = 2) (c : H) : orderOf (c * w * c⁻¹) = 2 := by
-  have h1 := MulEquiv.orderOf_eq (MulAut.conj c) w
-  rw [MulAut.conj_apply] at h1
-  rw [h1]; exact hw
 
 theorem frattini_generic (hPr : IVK.ProdSL2 H K₁ K₂ F₁ F₂) (hF₁ : 3 < Nat.card F₁) (hF₂ : 3 < Nat.card F₂)
     (h31a : IVK.IVK_3_1a) (h31c : IVK.IVK_3_1c) (h31g : IVK.Proofs2.IVK_3_1g_fixed)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.SzVBPerm
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,21 +20,6 @@ theorem prod_mul_self_eq_one (htt : ∀ a, t a * t a = 1) (I : Finset Ω) :
   rw [← Finset.prod_mul_distrib]
   exact Finset.prod_eq_one fun a _ => htt a
 
-theorem prod_symmDiff_eq (htt : ∀ a, t a * t a = 1) (J J' : Finset Ω) :
-    ∏ a ∈ J ∆ J', t a = (∏ a ∈ J, t a) * ∏ a ∈ J', t a := by
-  have h1 : J ∆ J' = (J ∪ J') \ (J ∩ J') := by
-    ext a
-    simp only [Finset.mem_symmDiff, Finset.mem_sdiff, Finset.mem_union, Finset.mem_inter]
-    tauto
-  have h2 := Finset.prod_sdiff (f := t) (Finset.inter_subset_union : J ∩ J' ⊆ J ∪ J')
-  have h3 := Finset.prod_union_inter (f := t) (s₁ := J) (s₂ := J')
-  have h4 := prod_mul_self_eq_one htt (J ∩ J')
-  rw [h1, ← h3, ← h2, mul_assoc, h4, mul_one]
-
-theorem mem_pair_mul (hzz : z * z = 1) {a b : A} (ha : a = 1 ∨ a = z) (hb : b = 1 ∨ b = z) :
-    a * b = 1 ∨ a * b = z := by
-  rcases ha with ha | ha <;> rcases hb with hb | hb <;> simp [ha, hb, hzz]
-
 theorem mem_pair_inv (hzz : z * z = 1) {a : A} (ha : a = 1 ∨ a = z) : a⁻¹ = 1 ∨ a⁻¹ = z := by
   rcases ha with ha | ha
   · simp [ha]
@@ -47,7 +34,7 @@ theorem exists_phi_prod (hzz : z * z = 1) (φ : A →* A) (σ : Ω → Ω)
   rw [Finset.prod_insert ha, Finset.prod_insert ha, map_mul, hK]
   rcases hφ a with h | h
   · exact ⟨ε, hε, by rw [h]; ac_rfl⟩
-  · exact ⟨z * ε, mem_pair_mul hzz (Or.inr rfl) hε, by rw [h]; ac_rfl⟩
+  · exact ⟨z * ε, pair_mul_mem hzz (Or.inr rfl) hε, by rw [h]; ac_rfl⟩
 
 theorem disjoint_image_of_subset {σ : Ω → Ω} {R K : Finset Ω} (hR : ∀ x ∈ R, σ x ∉ R)
     (hK : K ⊆ R) : Disjoint (K.image σ) K := by
@@ -80,15 +67,11 @@ theorem TData.act_eq_of_mem (hT : TData ρ t z) {ε : A} (hε : ε = 1 ∨ ε = 
   · rw [hε, map_one]
   · rw [hε, hT.z_fix g]
 
-theorem commMap_eq_mul_inv (ρ : X →* MulAut A) (s : X) (a : A) :
-    commMap ρ s a = ρ s a * a⁻¹ := by
-  simp [commMap]
-
 theorem commMap_commMap_of_sq (ρ : X →* MulAut A) (e e' : X) {a : A} (ha : a * a = 1) :
     commMap ρ e' (commMap ρ e a) = ρ e' (ρ e a) * ρ e' a * ρ e a * a := by
   have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
   have hu : (ρ e a)⁻¹ = ρ e a := by rw [← map_inv, ha']
-  rw [commMap_eq_mul_inv, commMap_eq_mul_inv, ha', map_mul, mul_inv, hu, ha']
+  rw [commMap_apply, commMap_apply, ha', map_mul, mul_inv, hu, ha']
   ac_rfl
 
 end Action
@@ -162,14 +145,14 @@ theorem orbit_le_two_of_quadratic (hT : TData ρ t z) (hker : KerProp t z)
     rw [hu, map_mul, hw, hρε1, hv]
     ac_rfl
   have hε : ε3 * ε1 * ε2 * ε1 = 1 ∨ ε3 * ε1 * ε2 * ε1 = z :=
-    mem_pair_mul hzz (mem_pair_mul hzz (mem_pair_mul hzz hε3 hε1) hε2) hε1
+    pair_mul_mem hzz (pair_mul_mem hzz (pair_mul_mem hzz hε3 hε1) hε2) hε1
   have hPi : (t (e' • e • x) * t (e' • x) * t (e • x) * t x) = 1 ∨
       (t (e' • e • x) * t (e' • x) * t (e • x) * t x) = z := by
     have hPieq : (t (e' • e • x) * t (e' • x) * t (e • x) * t x) =
         (ρ e' (ρ e (t x)) * ρ e' (t x) * ρ e (t x) * t x) * (ε3 * ε1 * ε2 * ε1)⁻¹ := by
       rw [hD, mul_inv_cancel_right]
     rw [hPieq]
-    exact mem_pair_mul hzz hq (mem_pair_inv hzz hε)
+    exact pair_mul_mem hzz hq (mem_pair_inv hzz hε)
   by_cases hyx : e' • e • x = x
   · have hPix : (t (e' • e • x) * t (e' • x) * t (e • x) * t x) = t (e' • x) * t (e • x) := by
       rw [hyx]
@@ -202,7 +185,7 @@ theorem orbit_le_two_of_quadratic (hT : TData ρ t z) (hker : KerProp t z)
       Finset.prod_singleton]
     ac_rfl
   rcases hker _ (by rw [hprod]; exact hPi) with hI | hI
-  · exact Finset.insert_ne_empty _ _ hI
+  · exact (Finset.insert_nonempty _ _).ne_empty hI
   · have hc := Finset.card_le_four (a := e' • e • x) (b := e' • x) (c := e • x) (d := x)
     rw [hI, Finset.card_univ] at hc
     omega

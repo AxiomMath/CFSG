@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.LocalSL2
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -10,16 +11,10 @@ open CFSG.GH74.GLS.Stage4.SL2 CFSG.GH74.GLS.Stage4.Hex Subgroup Matrix
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-theorem card_eq_two_pow_of_charP : ∃ f : ℕ, 1 ≤ f ∧ Nat.card F = 2 ^ f := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem exists_conj_le_upperSub {T : Subgroup (SL2 F)} (hT : IsPGroup 2 T) :
     ∃ g : SL2 F, ∀ x ∈ T, g⁻¹ * x * g ∈ upperSub F := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨f, hf, hFf⟩ := card_eq_two_pow_of_charP (F := F)
+  obtain ⟨f, hf, hFf⟩ := spFlag_card_eq_two_pow (K := F)
   have hU1 : IsPGroup 2 (upperSub F) := IsPGroup.of_card ((card_upperSub (F := F)).trans hFf)
   have hU2 : ¬ 2 ∣ (upperSub F).index := by
     intro hdvd
@@ -90,7 +85,7 @@ theorem eq_one_of_order_three_normalizes_two (h3 : ¬ 3 ∣ Nat.card F - 1) {T :
     have : a ^ 6 = a ^ 2 * (a ^ 2 * (a ^ 2 * 1)) := by ring
     rw [this]
     exact h2
-  have hdet := sl2_entries g'
+  have hdet := GH74.GLS.Stage4.Rest.T2.t2A_det g'
   rw [hc, ha] at hdet
   have ha0 : a ≠ 0 := by
     intro h0
@@ -100,7 +95,7 @@ theorem eq_one_of_order_three_normalizes_two (h3 : ¬ 3 ∣ Nat.card F - 1) {T :
     let := Fintype.ofFinite F
     rw [Nat.card_eq_fintype_card (α := F)]
     exact FiniteField.pow_card_sub_one_eq_one a ha0
-  obtain ⟨f, hf, hFf⟩ := card_eq_two_pow_of_charP (F := F)
+  obtain ⟨f, hf, hFf⟩ := spFlag_card_eq_two_pow (K := F)
   have hcop : Nat.gcd 6 (Nat.card F - 1) = 1 := by
     have hodd : ¬ 2 ∣ Nat.card F - 1 := by
       rw [hFf]

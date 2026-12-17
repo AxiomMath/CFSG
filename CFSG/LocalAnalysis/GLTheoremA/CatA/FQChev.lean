@@ -30,7 +30,7 @@ theorem twoPart_card_entrywiseFixedGroup {τ : Tag} {M : Type} [Field M] [Finite
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe fixedFieldImage_le).toEquiv
   have h3 : Nat.card J = Nat.card (adjointGroup τ (fixSubfield σ)) :=
     (Nat.card_congr (fixedFieldImageEquiv (τ := τ) σ).toEquiv).symm
-  obtain ⟨-, hdq⟩ := fixedFieldImage_index_dvd_card (τ := τ) σ
+  obtain ⟨-, hdq⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := τ) σ
   have hodd : Odd Jg.index := by
     refine Odd.of_dvd_nat ?_ hdq
     rw [he]
@@ -52,7 +52,7 @@ theorem card_adjointGroup_spec {τ : Tag}
     ∃ r, Odd r ∧ Nat.card (adjointGroup τ L) = 2 ^ (e * chevExp τ) * r := by
   rcases hτ with rfl | rfl | rfl | rfl | rfl
   · rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hL]
-    exact (CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2' he).two
+    exact (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 he).two
   · rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4, hL]
     exact (CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordF4' he).two
   · rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E6, hL]
@@ -68,7 +68,7 @@ theorem twoPart_card_adjointGroup {τ : Tag}
     twoPart (Nat.card (adjointGroup τ L)) = 2 ^ (e * chevExp τ) := by
   obtain ⟨r, hr, h⟩ := card_adjointGroup_spec hτ he hL
   rw [h]
-  exact twoPart_two_pow_mul_odd hr
+  exact K155X.l154d4tp_twoPart_two_pow_mul_odd hr
 
 section Bridge
 

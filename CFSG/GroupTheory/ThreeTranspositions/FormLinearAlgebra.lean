@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -22,21 +23,6 @@ theorem exists_forall_form_eq {K V ι : Type*} [Field K] [AddCommGroup V] [Modul
   simp only [LinearMap.comp_apply, Submodule.subtype_apply, Module.Basis.coe_span_apply,
     Module.Basis.constr_basis] at h1
   exact h1
-
-theorem linearIndependent_pair_zmod_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    {x y : V} (hx : x ≠ 0) (hy : y ≠ 0) (hxy : x ≠ y) :
-    LinearIndependent (ZMod 2) ![x, y] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have h01 : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-  rcases h01 s with hs | hs
-  · rcases h01 t with ht | ht
-    · exact ⟨hs, ht⟩
-    · exact absurd (by simpa [hs, ht] using hst) hy
-  · rcases h01 t with ht | ht
-    · exact absurd (by simpa [hs, ht] using hst) hx
-    · exact absurd ((eq_neg_of_add_eq_zero_left (by simpa [hs, ht] using hst)).trans
-        (ZModModule.neg_eq_self y)) hxy
 
 theorem linearIndependent_triple_zmod_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {x y z : V} (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)

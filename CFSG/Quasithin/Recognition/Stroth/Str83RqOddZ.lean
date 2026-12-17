@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83RqArc
 import CFSG.Quasithin.Recognition.Stroth.Str83RqArcRoot
 import CFSG.Quasithin.Recognition.Stroth.Str83Rq410a
 import CFSG.Walter.Bender1970.S3.CoreExchangeTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,7 +62,7 @@ private theorem oddZ_S_le_centralizer_Zv {a f : ℕ}
   have hKX : t.K ≤ normalizer ((t.Zv i ⊓ centralizer (S : Set G) : Subgroup G) : Set G) :=
     (le_inf ((t.K_le_Gv i).trans (t.Gv_le_normalizer_Zv i))
       ((t.oddZ_K_le_normalizer_S hfr).trans
-        (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup S))).trans
+        (normalizer_le_centralizer_normalizer S))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hXeq := hmin (t.Zv i ⊓ centralizer (S : Set G)) inf_le_left hXne hKX
   rw [← hXeq]
@@ -99,7 +100,7 @@ theorem L1_le_centralizer_Zv_zero_of_minimal {a f : ℕ}
   · exact (le_sup_left : t.D1 ≤ t.K).trans (t.oddZ_K_le_normalizer_S hfr)
   · exact t.oddZ_not_S_le_Qv_zero hfr
   · exact (Subgroup.map_mono hSle).trans (Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup _
+      (normalizer_le_centralizer_normalizer _
         (t.Gv_le_normalizer_Zv 0 (by rw [t.Gv_zero]; exact t.track.x₁_mem)))).le
 
 theorem L2_le_centralizer_Zv_one_of_minimal {a f : ℕ}

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166F2Blocks
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166FamA8Two
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -121,13 +122,6 @@ private theorem card_SJW : Nat.card SJW = 2 ^ 6 := by
   rw [SJW, ← Nat.card_congr (MonoidHom.ofInjective sHomW_injective).toEquiv]
   simp
 
-theorem pow_three_multiplicative_pi3 (u : Multiplicative (Fin 3 → ZMod 3)) : u ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext k
-  show (3 : ℕ) • u.toAdd k = 0
-  rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
 theorem bHomW_injective : Function.Injective bHomW := by
   intro a b hab
   apply Multiplicative.toAdd.injective
@@ -151,7 +145,7 @@ theorem bHomW_injective : Function.Injective bHomW := by
 def BJW : Subgroup (Matrix.SpecialLinearGroup W7 𝔽₂) := bHomW.range
 
 theorem isElemAbelian_BJW : IsElemAbelian 3 BJW :=
-  isElemAbelian_range (p := 3) pow_three_multiplicative_pi3 bHomW
+  AGLEmbedding.P1Lie.isElemAbelian_range (p := 3) pow_three_multiplicative_fin_three bHomW
 
 theorem card_BJW : Nat.card BJW = 3 ^ 3 := by
   rw [BJW, ← Nat.card_congr (MonoidHom.ofInjective bHomW_injective).toEquiv]

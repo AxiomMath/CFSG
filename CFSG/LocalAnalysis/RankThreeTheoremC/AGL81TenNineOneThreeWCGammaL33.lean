@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowKleinTools
 import CFSG.GH74.KGroups.L33
 import CFSG.GH74.SmallRanks.PSL
 public import CFSG.GH74.KGroups.L33Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -39,7 +41,7 @@ theorem kFactTenNineWCGammaL33 :
       intro y
       have := congrArg e (hk (e.symm y))
       simpa using this.symm
-    rw [CFSG.GH74.KGroups.L33.center_bot, Subgroup.mem_bot] at hc
+    rw [center_SL3_three, Subgroup.mem_bot] at hc
     exact e.injective (by rw [hc, map_one])
   refine false_of_fuse_gamma_inn hZK ?_ ?_ S A hA3 Y hY hwc
   ·
@@ -49,9 +51,9 @@ theorem kFactTenNineWCGammaL33 :
     obtain ⟨e3⟩ := CFSG.GH74.KGroups.L33.equiv_P13_P
     have e' : K ≃* CFSG.GH74.KGroups.L33.QP.originalSubgroup :=
       e.trans (((QuotientGroup.quotientMulEquivOfEq
-        CFSG.GH74.KGroups.L33.center_bot).trans QuotientGroup.quotientBot).symm.trans (e2.trans e3))
+        center_SL3_three).trans QuotientGroup.quotientBot).symm.trans (e2.trans e3))
     have hK : Nat.card K = 5616 := by
-      rw [Nat.card_congr e.toEquiv, CFSG.GH74.SmallRanks.card_sl3]
+      rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_fin_three_zmod_three]
     exact inner_of_index_two hZK (by rw [CFSG.GH74.KGroups.L33.card_mulAut e', hK]) φ (hj ▸ hm)
   ·
     intro T a haT hoa hcent

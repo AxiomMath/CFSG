@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -52,12 +53,6 @@ theorem commute_of_sq_of_odd {g a : F} {m : ℕ} (h2 : Commute (g ^ 2) a)
   rw [pow_succ, pow_mul] at hm
   have := (h2.pow_left k).inv_left.mul_left hm
   rwa [inv_mul_cancel_left] at this
-
-theorem commute_sq_of_conj {g a : F} (h : g * (g * a * g⁻¹) * g⁻¹ = a) : Commute (g ^ 2) a := by
-  show g ^ 2 * a = a * g ^ 2
-  rw [sq]
-  calc g * g * a = (g * (g * a * g⁻¹) * g⁻¹) * (g * g) := by group
-    _ = a * (g * g) := by rw [h]
 
 theorem false_of_sylow_eight_omega_four [Finite F] [IsSimpleGroup F]
     (hnab : ∃ a b : F, a * b ≠ b * a) (P : Sylow 2 F) (h8 : Nat.card (P : Subgroup F) = 8)

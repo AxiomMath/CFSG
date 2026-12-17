@@ -36,10 +36,4 @@ theorem IsL2OrSzGroup.of_sz_lieModel {X : Type} [Group X] {s : ℕ}
   refine Or.inr ⟨a, K, hK, Fintype.ofFinite K, hchar, ha, ?_, ⟨e⟩⟩
   rw [← Nat.card_eq_fintype_card, hcard, hf]
 
-theorem nonempty_mulEquiv_alternating_eight_of_psl4_model {X : Type} [Group X]
-    (h : CFSG.Open.StatedClassicalModel X .PSL 4 2 1) :
-    Nonempty (X ≃* alternatingGroup (Fin 8)) :=
-  CFSG.GH74.Exceptional.nonempty_mulEquiv_alternating_eight_of_lieModel
-    (Or.inl ⟨by decide, h⟩)
-
 end CFSG.RankThree.GF2n.Tim81

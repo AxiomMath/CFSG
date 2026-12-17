@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614.M2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -40,7 +41,7 @@ theorem isFunctor_thetaTilde
   refine ⟨fun a ha ha1 => inf_le_left.trans (h2.le_centralizer a ha ha1),
     fun a ha ha1 => (h2.coprime a ha ha1).coprime_dvd_right
       (Subgroup.card_dvd_of_le inf_le_left),
-    fun a ha ha1 g hg => T517.mem_normalizer_inf (h2.normalized a ha ha1 hg) (hN hg),
+    fun a ha ha1 g hg => mem_normalizer_inf_of_mem (h2.normalized a ha ha1 hg) (hN hg),
     fun a ha ha1 b hb hb1 x hx => ?_⟩
   obtain ⟨⟨hxK, hxE⟩, hxc⟩ := hx
   exact ⟨h2.balance a ha ha1 b hb hb1 ⟨hxK, hxc⟩, hxE⟩
@@ -99,18 +100,18 @@ theorem regular_lcal_thetaOf
     have haEB : a ∈ E ⊔ B := (S.sup_eq h hB hEB).symm ▸ haA
     have hcomm : ∀ e ∈ E, ∀ β ∈ B, Commute e β := fun e he β hβ =>
       h.comm_of_mem_A (S.mem.1 he) (hB.1 hβ)
-    obtain ⟨e, he, β, hβ, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp haEB
+    obtain ⟨e, he, β, hβ, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp haEB
     have hJβ : J.map (MulAut.conj β).toMonoidHom ∈ lcal (thetaOf θ E) :=
       map_conj_mem_lcal hJ (h.isFunctor.normalizes_thetaOf S.mem.1 (hB.1 hβ))
     refine ⟨β, hβ, ?_⟩
-    rw [hJa, ← T517.map_conj_map_conj]
+    rw [hJa, ← Subgroup.map_conj_map_conj]
     have heN : e ∈ Subgroup.normalizer ((J.map (MulAut.conj β).toMonoidHom : Subgroup G) :
         Set G) := by
       have := hbN _ hJβ
       rw [S.bN_E] at this
       exact (Subgroup.mem_inf.mp (this ▸ he)).2
-    exact L69.map_conj_eq_self_iff.mpr heN
-  · have hbN' := L69.map_conj_eq_self_iff.mp hJb
+    exact map_conjHom_eq_iff_mem_normalizer.mpr heN
+  · have hbN' := map_conjHom_eq_iff_mem_normalizer.mp hJb
     have hbA : b ∈ A ⊓ Subgroup.normalizer (J : Set G) := ⟨hB.1 hb, hbN'⟩
     rw [← hbN J hJ, S.bN_E] at hbA
     have : b ∈ E ⊓ B := ⟨hbA, hb⟩

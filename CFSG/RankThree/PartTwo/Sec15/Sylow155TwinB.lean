@@ -10,6 +10,9 @@ import CFSG.RankThree.Theta.ThreeCoreComponentNormalization
 import CFSG.Quasithin.Vol2.Ch11SKFIto
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec15.Item153ClaimsTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,7 +42,7 @@ theorem step_sup_zpowers {Q : Type*} [Group Q] [Finite Q] {E V : Subgroup Q} {f 
     exact (Subgroup.mem_centralizer_iff.mp (hEV he) f hfV).symm
   have hdisj : E ⊓ Subgroup.zpowers f = ⊥ := by
     rw [inf_comm]
-    exact CFSG.RankThree.zpowers_inf_eq_bot_of_not_mem Nat.prime_three hfo fun h1 => hfC (hEV h1)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot Nat.prime_three hfo fun h1 => hfC (hEV h1)
   exact CFSG.RankThree.card_sup_zpowers_of_disjoint hfE hEc hE3 hfo hdisj
 
 theorem exists_elemAbelian_card_eighty_one {Q : Type*} [Group Q] [Finite Q]
@@ -58,7 +61,7 @@ theorem exists_elemAbelian_card_eighty_one {Q : Type*} [Group Q] [Finite Q]
     exact Subgroup.one_mem _)
   have hE₁3 : ∀ x ∈ Subgroup.zpowers f₁, x ^ 3 = 1 := fun x hx => by
     rw [← hfo]
-    exact CFSG.RankThree.pow_orderOf_eq_one_of_mem_zpowers hx
+    exact pow_orderOf_of_mem hx
   have hE₁card : Nat.card (Subgroup.zpowers f₁) = 3 := by rw [Nat.card_zpowers, hfo]
   have hE₁W : Subgroup.zpowers f₁ ≤ W₁ := Subgroup.zpowers_le.mpr hf₁
   obtain ⟨hE₂card, hE₂c, hE₂3⟩ :=
@@ -195,7 +198,7 @@ theorem false_of_four_conj {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec14S
       have h1 : X.map (MulAut.conj (g' : G)).toMonoidHom =
           X.map (MulAut.conj (g : G)).toMonoidHom := by
         rw [← hmapc, ← hmapc, he]
-      exact CFSG.RankThree.Theta.mem_normalizer_of_map_conj_eq h1
+      exact inv_mul_mem_normalizer_of_map_eq h1
     have cc := commutator_le_of_mem_thetaComponents (hYc g) (hYc g') hne
     rintro _ ⟨a, ha, rfl⟩
     rw [Subgroup.mem_centralizer_iff]

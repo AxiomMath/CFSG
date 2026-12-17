@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Classify
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinSL3
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinThree
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -122,7 +123,7 @@ theorem sp4X_coe : (((sp4X F : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
 theorem sp4_frame3 [Finite F] (h3 : Nat.card F = 3) :
     Frame3 (⊤ : Subgroup ↥(StatedSp 2 F)) F (sp4X F) (T1 F) (sp4J₂ F) (sp4J₄ F) := by
   have hodd : Odd (Nat.card F) := by rw [h3]; decide
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   refine ⟨sp4_frame h2, h3, fun g => sp_ext ?_, ?_, ?_⟩
   · simp only [Subgroup.coe_mul, Units.val_mul, sp4X_coe, Matrix.mul_neg, Matrix.neg_mul,
       Matrix.mul_one, Matrix.one_mul]
@@ -166,7 +167,7 @@ theorem sp4_frame3 [Finite F] (h3 : Nat.card F = 3) :
 
 theorem sp4_conj [Finite F] (hodd : Odd (Nat.card F)) {u : ↥(StatedSp 2 F)} (hu : u * u = 1)
     (hc : u ∉ Subgroup.center ↥(StatedSp 2 F)) : ∃ g, g * u * g⁻¹ = T1 F := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   have hTT : ((u : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
       ((u : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) = 1 := by
     have := congrArg (fun z : StatedSp 2 F =>

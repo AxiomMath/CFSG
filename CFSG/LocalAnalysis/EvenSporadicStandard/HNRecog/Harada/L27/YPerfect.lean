@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.YComponentsB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,33 +10,20 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada.L27
 
 open Subgroup CFSG.Open CFSG.ComponentClassification
 
-private theorem map_conj_mul {Y : Type*} [Group Y] (g h : Y) (K : Subgroup Y) :
-    (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      K.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-private theorem map_conj_one {Y : Type*} [Group Y] (K : Subgroup Y) :
-    K.map (MulAut.conj (1 : Y)).toMonoidHom = K := by
-  ext x
-  simp [Subgroup.mem_map]
-
 private noncomputable def compPerm {Y : Type*} [Group Y] :
     Y →* Equiv.Perm {K : Subgroup Y // IsComponentOf K ⊤} where
   toFun g :=
-    { toFun := fun K => ⟨K.1.map (MulAut.conj g).toMonoidHom, isComponentOf_map_conj K.2 g⟩
+    { toFun := fun K => ⟨K.1.map (MulAut.conj g).toMonoidHom, AGLEmbedding.isComponentOf_top_map_conj K.2 g⟩
       invFun := fun K => ⟨K.1.map (MulAut.conj g⁻¹).toMonoidHom,
-        isComponentOf_map_conj K.2 g⁻¹⟩
+        AGLEmbedding.isComponentOf_top_map_conj K.2 g⁻¹⟩
       left_inv := fun K => Subtype.ext (by
         change (K.1.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = K.1
-        rw [map_conj_mul, inv_mul_cancel, map_conj_one])
+        rw [ct2_map_map, inv_mul_cancel, map_conj_one'])
       right_inv := fun K => Subtype.ext (by
         change (K.1.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = K.1
-        rw [map_conj_mul, mul_inv_cancel, map_conj_one]) }
-  map_one' := Equiv.ext fun K => Subtype.ext (map_conj_one K.1)
-  map_mul' := fun g h => Equiv.ext fun K => Subtype.ext (map_conj_mul g h K.1).symm
+        rw [ct2_map_map, mul_inv_cancel, map_conj_one']) }
+  map_one' := Equiv.ext fun K => Subtype.ext (map_conj_one' K.1)
+  map_mul' := fun g h => Equiv.ext fun K => Subtype.ext (ct2_map_map g h K.1).symm
 
 theorem perfect_normalizes_component {Y : Type*} [Group Y] [Finite Y]
     (hle : ∀ A B C : Subgroup Y, IsComponentOf A ⊤ → IsComponentOf B ⊤ → IsComponentOf C ⊤ →

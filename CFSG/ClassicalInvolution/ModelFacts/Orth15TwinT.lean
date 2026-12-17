@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15SylowFrame
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinStd
 import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -90,8 +92,8 @@ theorem eq_of_oddQuotMk_eq {B : Subgroup G} (hB : IsElemAbelian 2 B) {d₁ d₂ 
     (h : oddQuotMk c ⟨d₁, h₁⟩ = oddQuotMk c ⟨d₂, h₂⟩) : d₁ = d₂ := by
   have hsq : (⟨d₁, h₁⟩ * ⟨d₂, h₂⟩ : ↥(Subgroup.centralizer ({c} : Set G))) *
       (⟨d₁, h₁⟩ * ⟨d₂, h₂⟩) = 1 :=
-    Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hB (B.mul_mem hd₁ hd₂))
-  have hd2 : d₂ * d₂ = 1 := Lemma52Proof.mul_self_eq_one_of_mem hB hd₂
+    Subtype.ext (Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hB (B.mul_mem hd₁ hd₂))
+  have hd2 : d₂ * d₂ = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hd₂
   have h1 : oddQuotMk c (⟨d₁, h₁⟩ * ⟨d₂, h₂⟩) = 1 := by
     rw [map_mul, h, ← map_mul]
     have : (⟨d₂, h₂⟩ * ⟨d₂, h₂⟩ : ↥(Subgroup.centralizer ({c} : Set G))) = 1 := Subtype.ext hd2
@@ -225,7 +227,7 @@ theorem TwinFrameSettingCore.hyp51At_t_of {G : Type} [Group G] [Finite G] [IsSim
   have hzc : z ≠ c := hs.z_ne_c hc
   have hnonab : ∃ x y : G, x * y ≠ y * x := exists_noncomm_of_isClassicalMember hcK
   have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hnonab hc1
+    not_subset_center_of_ne_one hnonab hc1
   have hMK : K ∈ tqMembers Ω c := ⟨hK, hs.tq_c_K hc⟩
   have hMK' : K' ∈ tqMembers Ω c := ⟨hK'Ω, hs.tq_c_K' hc⟩
   have hne : K' ≠ K := hd.hne
@@ -302,7 +304,7 @@ theorem TwinFrameSettingCore.hyp51At_t_of {G : Type} [Group G] [Finite G] [IsSim
         exact T.one_mem
       · have h1 : oddQuotMk c ⟨t, hs'⟩ = Lemma52Proof.oddQuotSelf c * ψ x := by
           have : (⟨t, hs'⟩ : ↥(Subgroup.centralizer ({c} : Set G))) =
-              ⟨c, Lemma52Proof.self_mem_centralizer_singleton c⟩ * ⟨z, hzC⟩ := by
+              ⟨c, mem_centralizer_self c⟩ * ⟨z, hzC⟩ := by
             apply Subtype.ext
             show t = c * z
             rw [hc, mul_assoc, hz.sq, mul_one]

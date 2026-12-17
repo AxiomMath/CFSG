@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Res9ONProofRed
 import CFSG.RankThree.PartTwo.Sec14.Item148Res9ONProofCube
 import CFSG.RankThree.PartTwo.Sec14.Item148Res9ONProofSyl
 public import CFSG.RankThree.GroupTheory.SteinbergCEThetaQuotientAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -86,7 +88,7 @@ theorem kf148ONA7_holds :
   set P : Subgroup X := σ.range.comap (MulAut.conj : X →* MulAut X) with hPdef
   have hZP : Subgroup.center X ≤ P := fun z hz => by
     show MulAut.conj z ∈ σ.range
-    rw [Res9ON.conj_eq_one_of_mem_center hz]
+    rw [LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center hz]
     exact σ.range.one_mem
   have hKΘ : K ⊓ Θ ≤ N := Res9ON.inf_theta_le hKL hqN htcN
   have hker : ∀ a : ↥A, a ∈ σ.ker ↔ (a : Γ) ∈ Subgroup.zpowers e := by
@@ -117,7 +119,7 @@ theorem kf148ONA7_holds :
     rw [hkerEq, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hzeA).toEquiv, Nat.card_zpowers,
       orderOf_eq_prime (hA3 e heA) he1]
   have hrange9 : Nat.card σ.range = 9 := by
-    have h1 := Res9ON.card_eq_card_ker_mul_card_range σ
+    have h1 := card_eq_ker_mul_range σ
     rw [hA.2, hkercard] at h1
     omega
   have hP27 : Nat.card P = 27 := by
@@ -129,9 +131,9 @@ theorem kf148ONA7_holds :
         ext x
         rw [hιdef, MonoidHom.ker_domRestrict, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf,
           MonoidHom.mem_ker]
-        exact ⟨Res9ON.mem_center_of_conj_eq_one, Res9ON.conj_eq_one_of_mem_center⟩
+        exact ⟨mem_center_of_conj_eq_one, LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center⟩
       rw [hk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZP).toEquiv, hZ3]
-    rw [Res9ON.card_eq_card_ker_mul_card_range ι, hιker, hιrange, hrange9]
+    rw [card_eq_ker_mul_range ι, hιker, hιrange, hrange9]
   set f : ↥K →* X :=
     (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L)).comp (Subgroup.inclusion hKL) with hfdef
   have hfker : f.ker ≤ N.subgroupOf K := by
@@ -192,7 +194,7 @@ theorem kf148ONA7_holds :
     group
   have hZM : Subgroup.center X ≤ M := by
     have h27 : 3 ^ 3 ∣ Nat.card ↥M := by
-      rw [Res9ON.card_eq_card_ker_mul_card_range hM, MonoidHom.range_eq_top.mpr hhMsurj,
+      rw [card_eq_ker_mul_range hM, MonoidHom.range_eq_top.mpr hhMsurj,
         Subgroup.card_top, hKN7560]
       exact dvd_mul_of_dvd_right (by norm_num) _
     obtain ⟨T, hT⟩ := Sylow.exists_subgroup_card_pow_prime 3 h27
@@ -288,7 +290,7 @@ theorem kf148ONA7_holds :
       have hk : ι.ker = (Subgroup.center X).subgroupOf S := by
         rw [hιdef, MonoidHom.ker_domRestrict, hπdef, QuotientGroup.ker_mk']
       rw [hk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZS).toEquiv, hZ3]
-    rw [Res9ON.card_eq_card_ker_mul_card_range ι, hιker, hιrange, hT81]
+    rw [card_eq_ker_mul_range ι, hιker, hιrange, hT81]
   have hScomm : ∀ s ∈ S, ∀ t ∈ S, s * t * s⁻¹ * t⁻¹ ∈ Subgroup.center X := by
     intro s hs t ht
     have hst : π s * π t = π t * π s :=

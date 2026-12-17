@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatAc
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerParab2
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,37 +41,12 @@ theorem slPerm_apply_mulVec (A : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) (w 
   rw [slPerm_apply, Matrix.SpecialLinearGroup.smul_def]
   rfl
 
-omit [Finite G] in
-theorem oddOrderSubgroup_top_map (P : Subgroup G) :
-    (oddOrderSubgroup (⊤ : Subgroup ↥P)).map P.subtype = oddOrderSubgroup P := by
-  unfold oddOrderSubgroup
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨y, ⟨-, hy⟩, rfl⟩
-    exact ⟨y.2, by simpa [Subgroup.orderOf_coe] using hy⟩
-  · rintro ⟨hx, hodd⟩
-    exact ⟨⟨x, hx⟩, ⟨trivial, by simpa [Subgroup.orderOf_coe] using hodd⟩, rfl⟩
-
 theorem elemThompsonIn_subgroupOf_map_eq {R P : Subgroup G} (hRP : R ≤ P) :
     (elemThompsonIn 2 (R.subgroupOf P)).map P.subtype = CFSG.Quasithin.thompsonJ R := by
   rw [← elemThompsonIn_map_of_injective 2 P.subtype P.subtype_injective,
     Subgroup.map_subgroupOf_eq_of_le hRP]
   exact CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ R
 
-
-theorem characteristic_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    {K : Subgroup A} (hK : K.Characteristic) : (K.map e.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq]
-  intro φ
-  have hψ := Subgroup.characteristic_iff_map_eq.mp hK (e.trans (φ.trans e.symm))
-  rw [Subgroup.map_map]
-  have : φ.toMonoidHom.comp e.toMonoidHom =
-      e.toMonoidHom.comp (e.trans (φ.trans e.symm)).toMonoidHom := by
-    ext x
-    simp
-  rw [this, ← Subgroup.map_map, hψ]
 
 namespace A3SelHyp
 
@@ -100,7 +79,7 @@ theorem charTwo_top : CharTwo (⊤ : Subgroup ↥P) := by
     (C1.blockQ_isPGroup _).of_equiv (Subgroup.subgroupOfEquivOfLe hQP).symm
   have hle : (blockQ (N ⊔ R)).subgroupOf P ≤ CFSG.Open.pCore 2 ↥P := CFSG.LieType.BorelTits.le_pCore 2 hQn hQ2
   have hxc : x.1 ∈ Subgroup.centralizer ((blockQ (N ⊔ R) : Subgroup G) : Set G) := by
-    exact (mem_centralizer_subgroupOf_iff hQP x).1
+    exact (mem_centralizer_subgroupOf_iff_coe_mem hQP x).1
       (Subgroup.centralizer_le (by exact_mod_cast hle) hx.2)
   have hxQ : (x : G) ∈ blockQ (N ⊔ R) :=
     h.charTwo ⟨h.P_le x.2, hxc⟩
@@ -122,7 +101,7 @@ theorem noCharNormal_top : NoCharNormal (R.subgroupOf P) (⊤ : Subgroup ↥P) :
   have hCsub : C.subgroupOf P = C' := Subgroup.comap_map_eq_self_of_injective P.subtype_injective C'
   have hchar : (C.subgroupOf R).Characteristic := by
     let e : ↥(R.subgroupOf P) ≃* ↥R := Subgroup.subgroupOfEquivOfLe hRP
-    have h1 := characteristic_map_mulEquiv e hC'char
+    have h1 := characteristic_map_equiv e hC'char
     have h2 : (C'.subgroupOf (R.subgroupOf P)).map e.toMonoidHom = C.subgroupOf R := by
       ext x
       constructor
@@ -171,7 +150,7 @@ theorem natQuotSetting {V : Subgroup G} (hV : CFSG.Quasithin.IsTwoReducedIn P V)
     (Subgroup.normal_subgroupOf_iff_le_normalizer hVP).2 hV.2.1
   refine ⟨K0.subgroupOf P, ρ', φ, ?_⟩
   refine
-    { sylow := Layer.isSylowTwoOf_subgroupOf_top' h.R_sylow_P
+    { sylow := Quasithin.isSylowTwoOf_subgroupOf_top'' h.R_sylow_P
       nonnormal := fun hn => h.R_not_normal ((Subgroup.normal_subgroupOf_iff_le_normalizer hRP).mp hn)
       le_M := fun x hx => Subgroup.mem_subgroupOf.mpr (hRK (Subgroup.mem_subgroupOf.mp hx))
       M_lt := ?_
@@ -191,7 +170,7 @@ theorem natQuotSetting {V : Subgroup G} (hV : CFSG.Quasithin.IsTwoReducedIn P V)
       have := Subgroup.map_mono (f := P.subtype) hRY
       rwa [Subgroup.map_subgroupOf_eq_of_le hRP] at this
     have hYP : Y.map P.subtype < P := by
-      refine lt_of_le_of_ne (map_subtype_le_self Y) fun heq => ?_
+      refine lt_of_le_of_ne (Subgroup.map_subtype_le Y) fun heq => ?_
       apply (lt_top_iff_ne_top.mp hY)
       refine top_unique fun x _ => ?_
       have hx : (x : G) ∈ Y.map P.subtype := by rw [heq]; exact x.2
@@ -211,18 +190,18 @@ theorem natQuotSetting {V : Subgroup G} (hV : CFSG.Quasithin.IsTwoReducedIn P V)
         simpa using this
     · intro D' _ hDn hDpow
       have hDnormal : D'.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hDn)
-      have hD₀P : D'.map P.subtype ≤ P := map_subtype_le_self D'
+      have hD₀P : D'.map P.subtype ≤ P := Subgroup.map_subtype_le D'
       have hD₀N : P ≤ normalizer ((D'.map P.subtype : Subgroup G) : Set G) := by
-        rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hD₀P, subgroupOf_map_subtype_self]
+        rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hD₀P, map_subtype_subgroupOf_eq]
         exact hDnormal
       have hres := hV.2.2.2 (D'.map P.subtype) hD₀P hD₀N (by
         rintro _ ⟨d, hd, rfl⟩
         obtain ⟨k, hk⟩ := hDpow d hd
         refine ⟨k, ?_⟩
-        have := (mem_centralizer_subgroupOf_iff hVP (d ^ 2 ^ k)).mp hk
+        have := (mem_centralizer_subgroupOf_iff_coe_mem hVP (d ^ 2 ^ k)).mp hk
         simpa using this)
       intro d hd
-      exact (mem_centralizer_subgroupOf_iff hVP d).mpr (hres ⟨d, hd, rfl⟩)
+      exact (mem_centralizer_subgroupOf_iff_coe_mem hVP d).mpr (hres ⟨d, hd, rfl⟩)
   · intro A
     obtain ⟨p, hp⟩ := hρ A
     exact ⟨p, by rw [hρ'apply, hp]⟩
@@ -241,11 +220,11 @@ theorem natQuotSetting {V : Subgroup G} (hV : CFSG.Quasithin.IsTwoReducedIn P V)
     · intro hv
       have h1 : e v ∈ ψ.ker := hv
       rw [hψker, Subgroup.mem_subgroupOf] at h1
-      exact (mem_centralizer_subgroupOf_iff (oddOrderSubgroup_le P) (v : ↥P)).mpr h1
+      exact (mem_centralizer_subgroupOf_iff_coe_mem (oddOrderSubgroup_le P) (v : ↥P)).mpr h1
     · intro hv
       show e v ∈ ψ.ker
       rw [hψker, Subgroup.mem_subgroupOf]
-      exact (mem_centralizer_subgroupOf_iff (oddOrderSubgroup_le P) (v : ↥P)).mp hv
+      exact (mem_centralizer_subgroupOf_iff_coe_mem (oddOrderSubgroup_le P) (v : ↥P)).mp hv
 
 end A3SelHyp
 

@@ -6,6 +6,8 @@ public import CFSG.Milestones.ASVolI.F411.Complete
 public import CFSG.Milestones.ASVolI.F411.aSwG2NCenter
 public import CFSG.Milestones.ASVolI.F411.aSwG2NTorus
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -20,7 +22,7 @@ theorem burnsideF411a_eq_top_of_inner {E : Type} [Group E] {Gp : Subgroup E} [Gp
   rw [eq_top_iff]
   intro e _
   obtain ⟨g, hg⟩ := hinn (MulAut.conjNormal e)
-  have he : e = g := burnsideF411a_conjNormal_injective hC (by rw [hg, MulAut.conjNormal_val])
+  have he : e = g := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC (by rw [hg, MulAut.conjNormal_val])
   rw [he]
   exact g.2
 
@@ -71,7 +73,7 @@ theorem burnsideF411a_swap_G2_ne_three {p f : ℕ} {E : Type} [Group E] {Gp M₁
   let := fK
   have := finK
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := burnsideF4h_cl_charP card
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow card
   have e1 : ∀ L, G2Native.fullImage K marking L =
       (G2Native.fullLocal K L).map marking.toMonoidHom := fun L => rfl
   rw [e1] at h1 h2 h3
@@ -109,7 +111,7 @@ theorem burnsideF411a_swap_G2_ne_three {p f : ℕ} {E : Type} [Group E] {Gp M₁
     rw [hP1, h2, hQ, Subgroup.map_map]
   have hUE : pCoreOf p (Gp ⊓ (M₁ ⊓ M₂)) =
       (posUnipotentSub Tag.G2 K).map (Gp.subtype.comp χ.toMonoidHom) := by
-    rw [hBE, burnsideF411a_pCoreOf_map hι, burnsideF411a_g2_pCoreOf_borelSub p]
+    rw [hBE, H13.U4Par.pCoreOf_map_of_inj hι, burnsideF411a_g2_pCoreOf_borelSub p]
   by_cases hq2 : Nat.card K = 2
   · exfalso
     apply hGp

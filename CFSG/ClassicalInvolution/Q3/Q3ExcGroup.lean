@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.OddCentralizerFree
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -42,7 +45,7 @@ theorem exc3_mem_iSup_center_finset {ι : Type*} [DecidableEq ι] (H : ι → Su
     rw [Finset.iSup_insert] at hx hxc ⊢
     have hcomm : ∀ a ∈ H j, ∀ b ∈ (⨆ i ∈ s, H i), a * b = b * a :=
       exc3_commute_iSup_finset H hc s hj
-    obtain ⟨a, ha, p, hp, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hx
+    obtain ⟨a, ha, p, hp, rfl⟩ := (mem_sup_of_forall_commute hcomm).mp hx
     have haZ : a ∈ Subgroup.centralizer (H j : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro h hh
@@ -85,19 +88,6 @@ section Lift
 
 variable {K C : Type*} [Group K] [Group C]
 
-theorem exc3_eq_one_of_sq_eq_one_of_odd {M : Type*} [Group M] {x : M} (hx : x ^ 2 = 1)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
-
-theorem exc3_mem_zpowers_pow_three {M : Type*} [Group M] {n : M} {k : ℕ}
-    (hk : orderOf n = 2 ^ k) : n ∈ Subgroup.zpowers (n ^ 3) := by
-  rw [mem_zpowers_pow_iff, hk]
-  exact Nat.Coprime.pow_right k (by norm_num)
-
 theorem exc3_le_of_map_le {ψ : K →* C} (hker : ψ.ker ≤ Subgroup.center K)
     (h2 : IsPGroup 2 ψ.ker) {L R : Subgroup K}
     (hR : Subgroup.closure {y : R | y ^ 3 = 1} = ⊤) (h : R.map ψ ≤ L.map ψ) : R ≤ L := by
@@ -117,7 +107,7 @@ theorem exc3_le_of_map_le {ψ : K →* C} (hker : ψ.ker ≤ Subgroup.center K)
     have hk' : orderOf n = 2 ^ k := by
       rw [← Subgroup.orderOf_mk n hnk]
       exact hk
-    have hnz := exc3_mem_zpowers_pow_three hk'
+    have hnz := mem_zpowers_cube_of_two_element hk'
     have hnL : n ∈ L := by
       refine (Subgroup.zpowers_le.mpr ?_) hnz
       rw [hn3]

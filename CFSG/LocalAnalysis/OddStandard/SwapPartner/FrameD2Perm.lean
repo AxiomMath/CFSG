@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.FrameD0
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -36,14 +37,6 @@ private theorem perm_eq_of_comm_swaps {p q r : Fin 10} (hpq : p ≠ q) (hpr : p 
 private theorem cycleType_swap_eight (a b : Fin 8) (h : a ≠ b) :
     (swap a b : Perm (Fin 8)).cycleType = {2} :=
   isSwap_iff_cycleType.mp (swap_isSwap_iff.mpr h)
-
-private theorem cycleType_target2 :
-    (swap (0 : Fin 8) 1 * swap 2 3 : Perm (Fin 8)).cycleType = Multiset.replicate 2 2 := by
-  have hd : Disjoint (swap (0 : Fin 8) 1) (swap 2 3 : Perm (Fin 8)) :=
-    disjoint_swap_swap (by decide : [(0 : Fin 8), 1, 2, 3].Nodup)
-  rw [hd.cycleType_mul, cycleType_swap_eight 0 1 (by decide),
-    cycleType_swap_eight 2 3 (by decide)]
-  decide
 
 private theorem cycleType_target3 :
     (swap (0 : Fin 8) 1 * (swap 2 3 * swap 4 5) : Perm (Fin 8)).cycleType =
@@ -279,7 +272,7 @@ theorem exists_conj_normal_form (ρ : Perm (Fin 8)) (hρ : ρ * ρ = 1) :
       rw [hk]; exact card_cycleType_pos.mpr h1
     have hkle : k ≤ 4 := by
       have h := card_support_eq_two_mul_card_cycleType hρ
-      have hc : ρ.support.card ≤ 8 := by simpa using Finset.card_le_univ ρ.support
+      have hc : ρ.supportFinset.card ≤ 8 := by simpa using Finset.card_le_univ ρ.supportFinset
       rw [← hk] at h
       omega
     interval_cases k
@@ -289,7 +282,7 @@ theorem exists_conj_normal_form (ρ : Perm (Fin 8)) (hρ : ρ * ρ = 1) :
       obtain ⟨s, hs⟩ := exists_conj_of_cycleType hcyc
       exact ⟨s, 1, 1, by simp, by simp, by simp, by simpa using hs⟩
     · have hcyc : ρ.cycleType = (swap (0 : Fin 8) 1 * swap 2 3).cycleType := by
-        rw [hct, cycleType_target2]
+        rw [hct, cycleType_s2]
       obtain ⟨s, hs⟩ := exists_conj_of_cycleType hcyc
       exact ⟨s, swap 2 3, 1, by decide, by decide, by decide, by simpa using hs⟩
     · have hcyc : ρ.cycleType = (swap (0 : Fin 8) 1 * (swap 2 3 * swap 4 5)).cycleType := by

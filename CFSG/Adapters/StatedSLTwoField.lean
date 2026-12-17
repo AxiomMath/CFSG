@@ -33,3 +33,16 @@ theorem nonempty_mulEquiv_specialLinear_zmod_two_of_psl {X : Type} [Group X] {n 
   exact ⟨((e.trans q).trans (specialLinearGroupEquivStatedSL n K).symm).trans σ⟩
 
 end CFSG.Open.StatedAPI
+
+end
+
+namespace CFSG.StandardType.FF81.PropOne
+open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
+open scoped MatrixGroups
+
+public theorem statedClassicalModel_of_mulEquiv_SL {m : ℕ} (hm : 3 ≤ m) {X : Type} [Group X]
+    (e : X ≃* SL(m, ZMod 2)) : StatedClassicalModel X .PSL m 2 1 :=
+  CFSG.Open.StatedAPI.statedClassicalModel_psl_of_mulEquiv_statedSL_zmod_two hm
+    (e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m (ZMod 2)))
+
+end CFSG.StandardType.FF81.PropOne

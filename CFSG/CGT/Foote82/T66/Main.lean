@@ -29,7 +29,7 @@ theorem thm66FFaith_of_steps (hclimb : Climb66)
     have hcomp := hs.extremal.setup.component.1 hl
     exact ((Subgroup.mem_centralizer_iff.1 hcomp.2) s hsS).symm
   have h1 : 1 ≤ CFSG.Open.pRank 2 (G ⊓ Subgroup.centralizer (L : Set (GLV V))) :=
-    CFSG.CGT.PushingUpLit.CGT6.Nine7.one_le_pRank_of_involution hsK hs.orderOf_s
+    ComponentClassification.GrSLit.ASHe.one_le_openPRank_of_mem hsK hs.orderOf_s
   rcases Nat.eq_or_lt_of_le h1 with h | h
   · exact hMC1 V G L s hs h.symm
   · exact hMC2 V G L s hs h

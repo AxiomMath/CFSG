@@ -124,7 +124,7 @@ theorem pRank_pPrimeCore_le_three_of_uniqueFourUnique (hU : uniqueFourUnique G)
   have h2Rc : 2 ≤ CFSG.Open.pRank q (uniqueFourConj g⁻¹ RG) :=
     le_trans (by norm_num) h4Rc
   have hNRc_M : Subgroup.normalizer (uniqueFourConj g⁻¹ RG : Set G) ≤ M :=
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hRc_le_P h2Rc).trans hΓM
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hRc_le_P h2Rc).trans hΓM
   have hNRc_Mg : Subgroup.normalizer (uniqueFourConj g⁻¹ RG : Set G) ≤
       uniqueFourConj g⁻¹ M := by
     rw [hMg_eq_M]

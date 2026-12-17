@@ -28,9 +28,9 @@ structure Omega8FrameModel : Prop where
     Nat.card T₀ = 81 ∧ IsElemAbelian 3 J₀ ∧ Nat.card J₀ = 27 ∧
     (∀ J' : Subgroup (Equiv.Perm (Fin 136)), J' ≤ T₀ → IsElemAbelian 3 J' →
       Nat.card J' = 27 → J' = J₀) ∧
-    FrameProps (fun g : Equiv.Perm (Fin 136) => g.support.card) 108 omegaT J₀
+    FrameProps (fun g : Equiv.Perm (Fin 136) => g.supportFinset.card) 108 omegaT J₀
   aut : ∀ (α : MulAut omegaT) (z : omegaT),
-    ((α z : omegaT) : Equiv.Perm (Fin 136)).support.card = (z : Equiv.Perm (Fin 136)).support.card
+    ((α z : omegaT) : Equiv.Perm (Fin 136)).supportFinset.card = (z : Equiv.Perm (Fin 136)).supportFinset.card
   bridge : ∀ (L : Type) [Group L] (d : TauCeti.ValidLieTypeIndex), IsOmegaMinusTwoIndex 4 d →
     Nonempty (L ≃* CatGroup d) → Nonempty (L ≃* omegaT)
 

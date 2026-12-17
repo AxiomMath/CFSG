@@ -156,7 +156,7 @@ theorem normal_two_central_Q8 (hΩ : HypOmegaGen Ω) (hcls : Q3CL.ClassicalClaus
     (hQ2 : IsPGroup 2 ↥Q) {J : Subgroup G} (hJ : J ∈ Ω) (hJQ : J ⊓ Q = ⊥) :
     J ≤ Subgroup.centralizer (Q : Set G) := by
   obtain ⟨⟨z, hz⟩, -⟩ := hΩ.omega1 J hJ
-  obtain ⟨R, hR⟩ := Uniform.exists_isSylow2In J
+  obtain ⟨R, hR⟩ := Sec7.exists_isSylow2In J
   have hRΩ : R ∈ RSet Ω := mem_RSet_of_isSylow2In hJ hR
   have h8 : 8 ≤ Nat.card R := Sec6Gen.eight_le_of_mem_RSet hΩ hRΩ
   have hRQ : R ⊓ Q = ⊥ := by
@@ -183,13 +183,13 @@ theorem normal_two_central_Q8 (hΩ : HypOmegaGen Ω) (hcls : Q3CL.ClassicalClaus
     · exact absurd h hz'1
     · exact h
   subst hz'z
-  have hJC : J ≤ Subgroup.centralizer ({z'} : Set G) := isSubnormal_le hz'sub
+  have hJC : J ≤ Subgroup.centralizer ({z'} : Set G) := IsSubnormal.le hz'sub
   have hsub : IsSubnormal J (J ⊔ Q) := by
-    have := isSubnormal_inf hz'sub (J ⊔ Q)
+    have := IsSubnormal.inf hz'sub (J ⊔ Q)
     rwa [inf_eq_left.mpr le_sup_left, inf_eq_right.mpr (sup_le hJC hQC)] at this
   have hodd : ∀ x ∈ {x : G | x ∈ J ∧ Odd (orderOf x)}, ∀ q ∈ Q, x * q = q * x :=
     fun x hx q hq =>
-      Q3T8.Asc77.centralizes_of_isSubnormal hQ2 (T := {x : G | x ∈ J ∧ Odd (orderOf x)})
+      T7FU.Asc77.centralizes_of_isSubnormal hQ2 (T := {x : G | x ∈ J ∧ Odd (orderOf x)})
         (fun x hx => hx.2) hsub (fun x hx => hx.1)
         (fun x _ q hq => by
           have : q = 1 := Subgroup.mem_bot.mp (hJQ ▸ hq)

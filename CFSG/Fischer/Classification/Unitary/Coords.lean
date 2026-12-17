@@ -131,3 +131,15 @@ theorem exists_smul_eq_hyp (hn : 1 ≤ n) {a b : Fin (n + 2) → K} (ha0 : a ≠
   rw [mul_smul, hg2, h1, herm_v₀_u₀, div_one, one_smul]
 
 end CFSG.Fischer.Classification.Unitary
+
+end
+
+namespace CFSG.Fischer.Classification.Unitary
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+variable {n : ℕ}
+
+public theorem _root_.CFSG.LargeExtraspecial.AS35ZS.ι_ne_zero' {z : Fin n → K} (hz : z ≠ 0) : ι n z ≠ 0 := fun h =>
+  hz (ι_injective (by rw [h, map_zero]))
+
+end CFSG.Fischer.Classification.Unitary

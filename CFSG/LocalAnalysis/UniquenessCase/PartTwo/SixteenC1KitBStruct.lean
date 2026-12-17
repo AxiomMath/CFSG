@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitBFin
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitStruct
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1FbKit
 public import CFSG.LargeExtraspecial.O62Span
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,9 +46,6 @@ theorem s16c1b_κ_injective : Function.Injective s16c1b_κ := by
 
 @[expose] noncomputable def s16c1b_SM : Subgroup (MulAut (Multiplicative V₀)) :=
   s16c1b_S₀.map s16c1b_κ
-
-private theorem s16c1_finrank_V₀ : Module.finrank (ZMod 2) V₀ = 6 :=
-  Module.finrank_fin_fun (ZMod 2)
 
 private theorem s16c1_S0_length : s16c1b_S0.length = 64 := by decide +kernel
 
@@ -322,7 +320,7 @@ theorem s16c1b_card_ptCent_eq_960_iff {w : Multiplicative V₀} (hw : w ≠ 1) :
     refine Nat.card_congr (Equiv.subtypeEquivRight fun g => ?_)
     rw [MulAction.mem_stabilizer_iff]
     rfl
-  rcases zmod2_eq_zero_or_eq_one (qModel true (Multiplicative.toAdd w)) with hq | hq
+  rcases zmod2_cases (qModel true (Multiplicative.toAdd w)) with hq | hq
   · rw [hcard_eq]
     have horb : MulAction.orbit (Ω₀ true) (Multiplicative.toAdd w) =
         {v : V₀ | v ≠ 0 ∧ qModel true v = 0} := by

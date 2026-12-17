@@ -38,6 +38,10 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public noncomputable section
 
@@ -133,7 +137,7 @@ theorem g2_short_inf_false'
     intro Q hQV hQR
     refine le_antisymm (fun a ha => ?_) (inf_le_inf_left _ (centralizer_le fun v hv => hQV hv))
     obtain ⟨haA, haQ⟩ := mem_inf.1 ha
-    obtain ⟨t, htQ, htR⟩ := IsConcreteLE.not_le_iff_exists.1 hQR
+    obtain ⟨t, htQ, htR⟩ := not_le_iff_exists_mem_notMem.1 hQR
     obtain ⟨r, hr, z, hz, rfl⟩ := exists_mul_of_mem_sup_twoLift hc _ (hQV htQ)
     have hz1 : z ≠ 1 := fun h => htR (by rw [h, mul_one]; exact hr)
     have har : a * r = r * a := mem_centralizer_iff.1 (hc.sylowR.le hr) a haA
@@ -147,7 +151,7 @@ theorem g2_short_inf_false'
           _ = r * (a * z) := mul_assoc _ _ _
       exact (mul_left_cancel h1).symm
     have haZ := hJ.mem_centralizer_of_commute haA hz hz1 haz
-    refine mem_inf.2 ⟨haA, RankTwoClassical.mem_centralizer_sup ?_ haZ⟩
+    refine mem_inf.2 ⟨haA, mem_centralizer_sup ?_ haZ⟩
     exact mem_centralizer_iff.2 fun r' hr' => (mem_centralizer_iff.1 (hc.sylowR.le hr') a haA).symm
   set H : Subgroup G := normalizer ((R ⊔ B : Subgroup G) : Set G) ⊓ normalizer (W : Set G)
     with hHdef
@@ -162,8 +166,8 @@ theorem g2_short_inf_false'
     rwa [h2] at h1
   let _ : MulAction H Ω :=
     { smul := fun h Q => ⟨Q.1.map (MulAut.conj (h : G)).toMonoidHom, hmapΩ h Q⟩
-      one_smul := fun Q => Subtype.ext (map_conj_one Q.1)
-      mul_smul := fun h₁ h₂ Q => Subtype.ext (map_conj_mul Q.1 h₁ h₂).symm }
+      one_smul := fun Q => Subtype.ext (conj_map_one Q.1)
+      mul_smul := fun h₁ h₂ Q => Subtype.ext (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul Q.1 h₁ h₂).symm }
   have hsmul : ∀ (h : H) (Q : Ω),
       ((h • Q : Ω) : Subgroup G) = Q.1.map (MulAut.conj (h : G)).toMonoidHom := fun _ _ => rfl
   let R₀ : Ω := ⟨R, le_sup_left, 1, (rightConjugate_one R).symm⟩
@@ -174,7 +178,7 @@ theorem g2_short_inf_false'
       rw [mem_centralizer_iff]
       intro r hr
       exact (mem_centralizer_iff.1 (hc.sylowR.le hr) d hd.1).symm
-    refine mem_inf.2 ⟨RankTwoClassical.mem_normalizer_sup (centralizer_le_normalizer _ hdR)
+    refine mem_inf.2 ⟨mem_normalizer_sup_of_mem (centralizer_le_normalizer _ hdR)
       hd.2.1, centralizer_le_normalizer _ (mem_centralizer_iff.2 fun w hw => ?_)⟩
     exact (hd.2.2.2 w hw).symm
   have hnH : ∀ n y : G, n ∈ normalizer ((V : Subgroup G) : Set G) →
@@ -198,13 +202,13 @@ theorem g2_short_inf_false'
             (rightConjugate (rightConjugate A g ⊓ centralizer (R : Set G)) n) := by
             rw [hM', RankTwoClassical.rightConjugate_perfectCore]
         _ = CFSG.Quasithin.perfectCore (A ⊓ centralizer (rightConjugate R y : Set G)) := by
-            rw [RankTwoClassical.rightConjugate_inf, ← centralizer_rightConjugate, hAgn, hRn]
+            rw [AschbacherTheorem3.rightConjugate_inf, ← centralizer_rightConjugate, hAgn, hRn]
         _ = M := by rw [hCV _ hy hyR, ← hTV']
     have hnM : n ∈ normalizer (M : Set G) := (rightConjugate_eq_self_iff M n).1 hMn
     have hnW : n ∈ normalizer (W : Set G) := hWM ▸ mem_normalizer_oTwoIn hnM
     refine mem_inf.2 ⟨?_, hnW⟩
     rw [hRB]
-    exact RankTwoClassical.mem_normalizer_sup hnV (mem_normalizer_oTwoIn hnM)
+    exact mem_normalizer_sup_of_mem hnV (mem_normalizer_oTwoIn hnM)
   have hreach : ∀ Q : Ω, ∃ h : H, h • R₀ = Q := by
     intro Q
     by_cases hQR : Q.1 = R
@@ -224,13 +228,13 @@ theorem g2_short_inf_false'
       have hQ0 : rightConjugate R (y * u) ≤ V := by
         rw [← hQ0y]
         have h1 := map_mono (f := (MulAut.conj u⁻¹).toMonoidHom) hαγ
-        rwa [← hmapV, map_conj_mul, inv_mul_cancel, map_conj_one] at h1
+        rwa [← hmapV, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one] at h1
       have hQ0ne : rightConjugate R (y * u) ≠ R := by
         intro h
         apply hQR
         have h1 : Q.1 = (Q.1.map (MulAut.conj u⁻¹).toMonoidHom).map
             (MulAut.conj u).toMonoidHom := by
-          rw [map_conj_mul, mul_inv_cancel, map_conj_one]
+          rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, mul_inv_cancel, conj_map_one]
         rw [h1, hQ0y, h, hcentR u huA]
       obtain ⟨n, hnV, hn1, hn2⟩ := h2tr 1 xT (y * u) 1
         (by rw [rightConjugate_one]; exact le_sup_left) (by rw [← hxT]; exact hTV) hQ0
@@ -242,8 +246,8 @@ theorem g2_short_inf_false'
       refine ⟨⟨u, hDH huD⟩ * ⟨n, hn⟩⁻¹, Subtype.ext ?_⟩
       rw [hsmul]
       change R.map (MulAut.conj (u * n⁻¹)).toMonoidHom = Q.1
-      rw [← map_conj_mul, map_conj_eq_rightConjugate R n⁻¹, inv_inv, hn1, ← hQ0y, map_conj_mul,
-        mul_inv_cancel, map_conj_one]
+      rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, map_conj_eq_rightConjugate R n⁻¹, inv_inv, hn1, ← hQ0y, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul,
+        mul_inv_cancel, conj_map_one]
   have hfib : ∀ Q : Subgroup G, Q ≤ R ⊔ B → (∃ x : G, Q = rightConjugate R x) →
       Q ⊔ W = R ⊔ W → Q = R := by
     rintro Q hQB ⟨y, rfl⟩ hQ
@@ -275,7 +279,7 @@ theorem g2_short_inf_false'
     refine le_antisymm (sup_le (map_conj_le_sup_of_mem_unipStab hc hZA hψ ha₁D hTB)
       le_sup_right) (sup_le ?_ le_sup_right)
     have h1 := map_conj_le_sup_of_mem_unipStab hc hZA hψ (inv_mem ha₁D) hT₁B
-    rwa [map_conj_mul, inv_mul_cancel, map_conj_one] at h1
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one] at h1
   obtain ⟨h, hh⟩ := hreach T₀
   have hhT : R.map (MulAut.conj (h : G)).toMonoidHom = T := congrArg Subtype.val hh
   have hhRB : (R ⊔ B).map (MulAut.conj (h : G)⁻¹).toMonoidHom = R ⊔ B :=
@@ -298,11 +302,11 @@ theorem g2_short_inf_false'
           (Subgroup.map_sup _ _ _).symm
       _ = (T ⊔ W).map (MulAut.conj (h : G)⁻¹).toMonoidHom := by rw [hmapT]
       _ = R ⊔ W := by
-          rw [Subgroup.map_sup, hhW, ← hhT, map_conj_mul, inv_mul_cancel, map_conj_one]
+          rw [Subgroup.map_sup, hhW, ← hhT, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one]
   have hQR := hfib Q hQB hQx hQW
   apply hneT
   calc T.map (MulAut.conj a₁).toMonoidHom = Q.map (MulAut.conj (h : G)).toMonoidHom := by
-        rw [hQdef, map_conj_mul, mul_inv_cancel, map_conj_one]
+        rw [hQdef, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, mul_inv_cancel, conj_map_one]
     _ = R.map (MulAut.conj (h : G)).toMonoidHom := by rw [hQR]
     _ = T := hhT
 

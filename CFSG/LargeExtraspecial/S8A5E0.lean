@@ -12,13 +12,6 @@ universe u
 
 variable {Γ : Type u} [Group Γ]
 
-theorem conjSubgroup_inf (g : Γ) (A B : Subgroup Γ) :
-    conjSubgroup g (A ⊓ B) = conjSubgroup g A ⊓ conjSubgroup g B :=
-  map_inf_eq _ _ _ (MulAut.conj g).injective
-
-theorem conjSubgroup_eq_bot_iff {g : Γ} {A : Subgroup Γ} : conjSubgroup g A = ⊥ ↔ A = ⊥ :=
-  map_eq_bot_iff_of_injective _ (MulAut.conj g).injective
-
 theorem conjSubgroup_inv_conj (g : Γ) (A : Subgroup Γ) :
     conjSubgroup g⁻¹ (conjSubgroup g A) = A := by
   rw [← S9.TIX.conjSubgroup_mul, inv_mul_cancel, S9.TIX.conjSubgroup_one]
@@ -26,10 +19,6 @@ theorem conjSubgroup_inv_conj (g : Γ) (A : Subgroup Γ) :
 theorem conjSubgroup_conj_inv (g : Γ) (A : Subgroup Γ) :
     conjSubgroup g (conjSubgroup g⁻¹ A) = A := by
   rw [← S9.TIX.conjSubgroup_mul, mul_inv_cancel, S9.TIX.conjSubgroup_one]
-
-theorem conjSubgroup_sup (g : Γ) (A B : Subgroup Γ) :
-    conjSubgroup g (A ⊔ B) = conjSubgroup g A ⊔ conjSubgroup g B :=
-  Subgroup.map_sup _ _ _
 
 theorem mem_normalizer_conj_iff {T : Subgroup Γ} {g y : Γ} :
     g * y * g⁻¹ ∈ normalizer (conjSubgroup g T : Set Γ) ↔ y ∈ normalizer (T : Set Γ) := by
@@ -49,7 +38,7 @@ theorem isTIIn_conjSubgroup {T X : Subgroup Γ} (hT : S9.TIX.IsTIIn T X) (g : Γ
     rw [← S9.TIX.conjSubgroup_mul, ← S9.TIX.conjSubgroup_mul,
       show g * c' * g⁻¹ * g = g * c' by group]
   rw [e] at hne ⊢
-  rw [← conjSubgroup_inf] at hne
+  rw [← RankThree.GF2n.conjSubgroup_inf] at hne
   have hne' : T ⊓ CFSG.CGT.Timmesfeld75.conjSubgroup c' T ≠ ⊥ := fun h =>
     hne (by rw [h]; exact conjSubgroup_eq_bot_iff.mpr rfl)
   rw [hT c' hc' hne']

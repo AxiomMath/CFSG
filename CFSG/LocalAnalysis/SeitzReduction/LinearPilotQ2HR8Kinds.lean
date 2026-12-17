@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalCore
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitSmall
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapLiftDecomp
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -173,15 +175,15 @@ theorem nonempty_map_oddCore_mulEquiv_specialLinear_two {n : ℕ} {K : Type} [Fi
     rw [eq_bot_iff]
     intro z hz
     exact (mem_bot).2 (eq_one_of_mem_center_specialLinearGroup_of_card_two hK hz)
-  have hZD : center D = ⊥ := F4Pilot.center_eq_bot_congr φ.symm hSL
+  have hZD : center D = ⊥ := center_eq_bot_congr φ.symm hSL
   let eDD : D.subgroupOf (centralizer (X : Set G)) ≃* D := subgroupOfEquivOfLe hDX
   have hD'q : CFSG.Open.IsQuasisimple (D.subgroupOf (centralizer (X : Set G))) :=
-    F4Pilot.isQuasisimple_open_of_mulEquiv eDD.symm hDq'
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eDD.symm hDq'
   have hD'Z : center (D.subgroupOf (centralizer (X : Set G))) = ⊥ :=
-    F4Pilot.center_eq_bot_congr eDD.symm hZD
+    center_eq_bot_congr eDD.symm hZD
   let eDb := F4Pilot.mapMkEquivOfInfEqBot (oddCore (centralizer (X : Set G)))
     (D.subgroupOf (centralizer (X : Set G))) (F4Pilot.inf_oddCore_eq_bot hD'q hD'Z)
-  exact ⟨hSL, F4Pilot.center_eq_bot_congr eDb hD'Z, ⟨eDb.symm.trans (eDD.trans φ)⟩⟩
+  exact ⟨hSL, center_eq_bot_congr eDb hD'Z, ⟨eDb.symm.trans (eDD.trans φ)⟩⟩
 
 theorem neighbourCore_swap_linear_two
     (hset : SeitzSetting G L) {n : ℕ} {K : Type} [Field K]

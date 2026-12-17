@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviOut
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviCenter
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviSp4
 public import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -30,7 +32,7 @@ noncomputable def typeB2EquivStatedSp (q : PrimePower) [Fact q.p.Prime] (hq2 : q
     have hchar : ringChar (GaloisField q.p q.exponent) = 2 :=
       (ringChar.eq (GaloisField q.p q.exponent) q.p).trans hq2
     exact ringChar.of_eq hchar
-  haveI := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 2 q, hv⟩
+  haveI := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 2 q, hv⟩
   let φ : ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩) ≃+* GaloisField q.p q.exponent :=
     CFSG.ClassicalModels.finiteFieldEquivGaloisField _ q.p q.exponent q.exponent_pos (by
       rw [ValidLieTypeIndex.card_fixedField, ValidLieTypeIndex.fieldOrder_eq_characteristic_pow,
@@ -56,16 +58,6 @@ section
 
 set_option linter.unusedSectionVars false
 
-
-theorem three_dvd_two_pow_sq_sub_one (f : ℕ) : 3 ∣ (2 ^ f) ^ 2 - 1 := by
-  have h : (2 ^ f) ^ 2 = 4 ^ f := by
-    rw [sq, ← mul_pow]
-    norm_num
-  rw [h]
-  have h1 : (1 : ℕ) ≡ 4 [MOD 3] := rfl
-  have h2 := h1.pow f
-  rw [one_pow] at h2
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).1 h2
 
 theorem b3_e3_full {A : Type} [Group A] [Finite A] {K K₀ B : Subgroup A} {z : A} {p : ℕ}
     (S : E3Setting K K₀ B z p) {q : PrimePower} (hq2 : q.p = 2)
@@ -93,7 +85,7 @@ theorem b3_e3_full {A : Type} [Group A] [Finite A] {K K₀ B : Subgroup A} {z : 
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) eSp]
     have hdvd : 3 ∣ Nat.card (GaloisField q.p q.exponent) ^ 2 - 1 := by
       rw [hcardF]
-      exact three_dvd_two_pow_sq_sub_one _
+      exact three_dvd_sq_sub_one _
     have := CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.le_pRank_statedSp
       (K := GaloisField q.p q.exponent) (n := 3) (r := 3) Nat.prime_three hdvd
     omega

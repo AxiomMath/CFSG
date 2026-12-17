@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 public import CFSG.Timmesfeld.ARS.CaseOAWeyl
 import Mathlib.GroupTheory.Perm.Sign
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Shared.Timmesfeld.ARS.CaseOAWeyl
 
 public section
 
@@ -109,18 +111,6 @@ private theorem sub_comp {k : ℕ} (σ : Equiv.Perm (Fin k)) {a b p q : Fin k} (
   rw [Pi.sub_comp, Pi.single_comp_equiv, Pi.single_comp_equiv, Equiv.symm_apply_apply,
     Equiv.symm_apply_apply]
 
-private theorem exists_perm_four {k : ℕ} {a b c d a' b' c' d' : Fin k} (hab : a ≠ b)
-    (hcd : c ≠ d) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hab' : a' ≠ b')
-    (hcd' : c' ≠ d') (hac' : a' ≠ c') (had' : a' ≠ d') (hbc' : b' ≠ c') (hbd' : b' ≠ d') :
-    ∃ σ : Equiv.Perm (Fin k), σ a = a' ∧ σ b = b' ∧ σ c = c' ∧ σ d = d' := by
-  have := hab.symm; have := hcd.symm; have := hac.symm; have := had.symm; have := hbc.symm
-  have := hbd.symm; have := hab'.symm; have := hcd'.symm; have := hac'.symm
-  have := had'.symm; have := hbc'.symm; have := hbd'.symm
-  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair ![a, b, c, d] ![a', b', c', d']
-    (by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all)
-    (by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all)
-  exact ⟨σ, by simpa using hσ 0, by simpa using hσ 1, by simpa using hσ 2, by simpa using hσ 3⟩
-
 private theorem orth_conj {n : ℕ} {t t' : ggOrthA_WA n} {γ γ' : Fin (n + 1) → ℤ} (ht : ggOrthA_AReflRoot n t γ)
     (ht' : ggOrthA_AReflRoot n t' γ') (hne : t ≠ t') (hcomm : t * t' = t' * t) {a b : Fin n}
     (hab : (CoxeterMatrix.A n).M a b = 2) :
@@ -164,11 +154,6 @@ private theorem orth_conj {n : ℕ} {t t' : ggOrthA_WA n} {γ γ' : Fin (n + 1) 
   rw [toStd_single, sub_comp σ hσp hσq] at hpa
   rw [toStd_single, sub_comp σ hσr hσs] at hpb
   exact ⟨g, ggOrthA_refl_unique hpa ht (Or.inl hγ), ggOrthA_refl_unique hpb ht' (Or.inl hγ')⟩
-
-theorem ggOrthA_exists_groupEquiv_of_eq {B : Type} {M N : CoxeterMatrix B} (h : M = N) :
-    ∃ φ : M.Group ≃* N.Group, ∀ i, φ (M.simple i) = N.simple i := by
-  subst h
-  exact ⟨MulEquiv.refl _, fun _ => rfl⟩
 
 theorem ggOrthA_reindex_groupEquiv_A {ι : Type} {n : ℕ} (e : Fin n ≃ ι) :
     ∃ φ : ((CoxeterMatrix.A n).reindex e).Group ≃* ggOrthA_WA n, ∀ x : ι,

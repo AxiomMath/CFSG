@@ -4,6 +4,13 @@ public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialLocal
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialModel
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementFixedFactor
 public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGL2TorusCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -49,7 +56,7 @@ theorem trivial_fixed_core_local_data
   classical
   obtain ⟨-, ht2, -, hsC, hs2, hst⟩ := Principal.supplied_t_s_facts hn fS ht
   have hG : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
+    index_ne_two_of_isSimpleGroup hGnonab
   have hq5 : 5 ≤ p ^ f := by omega
   have hq5' : 5 < p ^ f := by omega
   have hcov' := EscapingLocalEigensubgroups.all_stationary_covers_give_original_layer_coverage
@@ -100,7 +107,7 @@ theorem trivial_fixed_core_local_data
     exact (Subgroup.mem_centralizer_iff.mp h y hy).symm
   have hJNdisj : Ji ⊓ N t = ⊥ := hE
   have hYmem : ∀ y ∈ Yi, ∃ x ∈ Ji, ∃ z ∈ N t, y = x * z := fun y hy =>
-    exists_mul_of_mem_sup hJNcomm (hYJN ▸ hy)
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hJNcomm (hYJN ▸ hy)
   have hCcard : Nat.card (C t) = 2 * Nat.card (N t) * p ^ f * ((p ^ f) ^ 2 - 1) := by
     have h1 := Yi.card_mul_index
     rw [hY] at h1
@@ -146,7 +153,7 @@ theorem trivial_fixed_core_local_data
       exact (N t).inv_mem ((N t).mul_mem hz hz)
     rw [hJNdisj, Subgroup.mem_bot] at hxx
     have hzz : z * z = 1 := by rw [hxx, one_mul] at h1; exact h1
-    have hz1 := eq_one_of_mul_self_eq_one_of_odd (hNoddx z hz) hzz
+    have hz1 := eq_one_of_odd_of_mul_self (hNoddx z hz) hzz
     rw [hz1, mul_one] at hxz
     rcases hJinv x hx hxx with h | h
     · rw [h] at hxz
@@ -154,7 +161,7 @@ theorem trivial_fixed_core_local_data
       exact absurd hsC2 (by decide)
     · exact hsCt (hxz.trans h)
   have hVcl : Subgroup.closure ({t, s₀} : Set G) = V :=
-    StationaryOddLocalization.closure_pair_eq_zpowers_sup t s₀
+    closure_pair_eq t s₀
   have hDeq : D = C t ⊓ Subgroup.centralizer ({s₀} : Set G) := by
     rw [← StationaryConfinement.centralizer_closure_pair t s₀, hVcl]
   have hWR : W = (CFSG.pPrimeCore 2 (C t ⊓ Subgroup.centralizer ({s₀} : Set G) :
@@ -170,7 +177,7 @@ theorem trivial_fixed_core_local_data
           (Subgroup.orderOf_dvd_natCard _ hx)
     have hxC : (x : G) ∈ C t := (Subgroup.mem_inf.mp x.2).1
     refine ⟨⟨x, hxC⟩, ?_, rfl⟩
-    apply mem_of_index_two_of_odd hY
+    apply ABGTheoremB.mem_of_index_eq_two_of_odd hY
     rw [← Subgroup.orderOf_mk] at hodd
     exact hodd
   have hWWa : W = Wa := by
@@ -264,7 +271,7 @@ theorem trivial_fixed_core_local_data
   have hoddmem : ∀ c ∈ C t, Odd (orderOf c) → c ∈ J ⊔ B := by
     intro c hc hodd
     have hcY : (⟨c, hc⟩ : C t) ∈ Yi := by
-      apply mem_of_index_two_of_odd hY
+      apply ABGTheoremB.mem_of_index_eq_two_of_odd hY
       rw [Subgroup.orderOf_mk]
       exact hodd
     obtain ⟨x, hx, z, hz, hxz⟩ := hYmem _ hcY
@@ -279,21 +286,21 @@ theorem trivial_fixed_core_local_data
     rw [← hDV] at hxD
     have hVW : ∀ v ∈ V, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
       Subgroup.mem_centralizer_iff.mp (hWD hw) v hv
-    obtain ⟨v, hv, w, hw, rfl⟩ := exists_mul_of_mem_sup hVW hxD
+    obtain ⟨v, hv, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hVW hxD
     have hts' : ∀ a ∈ Subgroup.zpowers t, ∀ b ∈ Subgroup.zpowers s₀, a * b = b * a := by
       intro a ha b hb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact Commute.zpow_zpow htsc i j
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hts' hv
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hts' hv
     have hwJ : w ∈ J := ((hWmem w).mp hw).1
     have haJ : a ∈ J := by
-      rcases zpowers_cases_of_mul_self ht1 a ha with h | h
+      rcases zpowers_involution ht1 a ha with h | h
       · rw [h]
         exact J.one_mem
       · rw [h]
         exact htJ'
-    rcases zpowers_cases_of_mul_self hs1 b hb with h | h
+    rcases zpowers_involution hs1 b hb with h | h
     · rw [h, mul_one]
       exact Subgroup.mul_mem_sup ha hw
     · exfalso

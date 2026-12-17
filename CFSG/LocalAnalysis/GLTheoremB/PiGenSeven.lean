@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.S7Facts
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.GenAlt
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -13,7 +14,7 @@ variable {X : Type*} [Group X] {K A : Subgroup X}
 
 theorem alternatingGroup_seven_le_closure_Y2 {R : Subgroup (Perm (Fin 7))}
     (hR : IsElemAbelian 3 R) : alternatingGroup (Fin 7) ≤ Subgroup.closure (Y2 3 R) := by
-  have hpg : IsPGroup 3 R := GL83.CompFam.isPGroup_of_elem hR
+  have hpg : IsPGroup 3 R := IsElemAbelian.isPGroup hR
   have hle : Nat.card R ≤ 9 := S7.card_le_nine hpg
   by_cases h3 : Nat.card R ≤ 3
   · exact alternatingGroup_le_closure_Y2_of_card_le (by simp) h3 0

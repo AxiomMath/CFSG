@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.MS09.LLemma
 public import CFSG.Quasithin.Background.MS09.Module45
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -153,7 +154,7 @@ theorem fixIn_ne_top {Q : Subgroup P} (hQ : IsSylowTwoOf Q ⊤) : fixIn ρ Q ⊤
   · rw [sup_eq_right.mpr hQK] at h1
     exact hnt h1.ge
   · rw [inf_eq_left.mpr hQK] at h1
-    have hOS : pCoreOf 2 (⊤ : Subgroup P) ≤ S := pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow
+    have hOS : pCoreOf 2 (⊤ : Subgroup P) ≤ S := pCoreOf_le_of_isSylowTwoOf hmp.isSylow
     have hSO : S = pCoreOf 2 ⊤ := (Subgroup.eq_of_le_of_card_ge hOS (by
       rw [← card_conjSub S h]
       exact Subgroup.card_le_of_le h1)).symm
@@ -215,7 +216,7 @@ theorem exists_step {A : Subgroup P} (hA : IsPGroup 2 A)
     fun W hWU hLW hXW => le_antisymm hWU (lClosure_le hLW (hCX.trans hXW))
   have hntU : ¬ A ≤ cenIn ρ U := by
     intro hAU
-    obtain ⟨x, hxL, hxL₀⟩ := _root_.IsConcreteLE.exists_of_lt hmax.lt
+    obtain ⟨x, hxL, hxL₀⟩ := _root_.exists_mem_notMem_of_lt hmax.lt
     have hxA : B6.conjSub x A ≤ cenIn ρ U := by
       intro a' ha' u hu
       have hu' : (ρ x)⁻¹ u ∈ U := by

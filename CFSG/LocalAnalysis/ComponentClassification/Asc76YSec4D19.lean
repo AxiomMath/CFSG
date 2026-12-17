@@ -40,7 +40,7 @@ theorem mem_omegaD_of_conj_le (hΩ : Assumption41 Ω) {S' L T V : Subgroup G}
   have hLo : AschbacherTightEmbedding.rightConjugate L o⁻¹ = L :=
     (rightConjugate_eq_self_iff L o⁻¹).mpr (inv_mem ho)
   have hT' : IsSylowOf 2 (AschbacherTightEmbedding.rightConjugate T o⁻¹) L := by
-    have := isSylowOf_rightConjugate hT o⁻¹
+    have := FourEight.isSylowOf_rightConjugate' hT o⁻¹
     rwa [hLo] at this
   have hV' := hV.rightConjugate o⁻¹
   have hVS : AschbacherTightEmbedding.rightConjugate V o⁻¹ ≤ S' := by
@@ -74,7 +74,7 @@ theorem MinCounter.mem_omegaD_of_le_normalizer {S : Subgroup G} (hM : MinCounter
   obtain ⟨Q, hQ, hWQ'⟩ := exists_isSylowOf_normalized hW2 hWQ
   have hP : IsPGroup 2 (W ⊔ Q : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hW2 hQ.isPGroup hWQ'
-  obtain ⟨S', hS', hPS'⟩ := exists_isSylowOf_le hP (le_top : W ⊔ Q ≤ ⊤)
+  obtain ⟨S', hS', hPS'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hP (le_top : W ⊔ Q ≤ ⊤)
   have hWS' : sec4W Ω S' = W := sec4W_eq_of_le hΩ hS hS' (le_sup_left.trans hPS')
   obtain ⟨T', hT'⟩ := exists_isSylowOf 2 L
   obtain ⟨V', hV'⟩ := Assumption41.exists_rot hΩ hL hT'
@@ -84,7 +84,7 @@ theorem MinCounter.mem_omegaD_of_le_normalizer {S : Subgroup G} (hM : MinCounter
     oddCoreIn_le_normalizer_of_le hΩ hL
       (show L ≤ Y from le_sSup (show L ∈ perp Ω J from ⟨hL, hLJ⟩)) ho
   have h := mem_omegaD_of_conj_le hΩ hS' hL hT' hV' hoL fun x hx =>
-    hPS' (mem_sup_right (hoV x hx))
+    hPS' (Subgroup.mem_sup_right (hoV x hx))
   rwa [hWS'] at h
 
 theorem MinCounter.mem_omegaD_of_sylow_le_normalizer (h22 : Asc76Lemma22) {S : Subgroup G}

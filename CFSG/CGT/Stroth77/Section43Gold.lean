@@ -2,6 +2,12 @@ module
 
 public import CFSG.CGT.Stroth77.Section43
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIGDich
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -80,16 +86,6 @@ theorem not_mem_of_odd_card_of_sq {H : Subgroup Y} (hH : Odd (Nat.card H)) {x : 
   rw [orderOf_eq_prime hx2 hx1] at h2
   exact Nat.not_even_iff_odd.2 hH (even_iff_two_dvd.2 h2)
 
-theorem zpowers_subgroupOf_eq {M : Subgroup Y} {a : Y} (ha : a ∈ M) :
-    (Subgroup.zpowers a).subgroupOf M = Subgroup.zpowers ⟨a, ha⟩ := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp⟩
-
 end Cyclic
 
 theorem false_of_cyclic_four (hGold : CFSG.CGT.Timmesfeld75.Goldschmidt1974)
@@ -123,7 +119,7 @@ theorem false_of_cyclic_four (hGold : CFSG.CGT.Timmesfeld75.Goldschmidt1974)
     exact ht.2
   have hPā : CFSG.pCore 2 (↥M ⧸ O) ≤ Subgroup.zpowers ā := by rw [hb]; exact le_sup_left
   have hOchar : O.Characteristic := by
-    rw [hO, CFSG.Goldschmidt.goldschmidtOddCore_eq_pPrimeCore]; infer_instance
+    rw [hO, EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]; infer_instance
   have hψ : ∀ k : X, ∃ ψ : MulAut (↥M ⧸ O), ∀ m : ↥M,
       ψ (QuotientGroup.mk' O m) = QuotientGroup.mk' O ⟨k * m * k⁻¹, hMn.conj_mem _ m.2 k⟩ := by
     intro k
@@ -199,7 +195,7 @@ theorem exists_sylow_centralizer_eq {H : Type*} [Group H] [Finite H] (S : Sylow 
   have hQ₁Q : Q₁ ≤ Q := fun q hq =>
     ⟨⟨q, (Subgroup.mem_inf.1 hq).2⟩, hT (Subgroup.mem_subgroupOf.2 hq), rfl⟩
   have hcard : Nat.card Q ≤ Nat.card Q₁ := by
-    rw [← Stroth76.card_map_conj k⁻¹ Q]
+    rw [← LocalAnalysis.GLTheoremA.H1017.card_map_conj k⁻¹ Q]
     exact Subgroup.card_le_of_le hle
   have hmem : (t : H) ∈ Q := ⟨t, ht, rfl⟩
   rw [← Subgroup.eq_of_le_of_card_ge hQ₁Q hcard] at hmem
@@ -254,7 +250,7 @@ theorem StrothFrame.IsD.false_of_t100_iv (hGold : CFSG.CGT.Timmesfeld75.Goldschm
   have hUS : D ⊔ P ≤ (F.S : Subgroup G) := by rw [hS]; exact le_sup_left
   have hPS : P ≤ (F.S : Subgroup G) := le_sup_right.trans hUS
   have hoc : orderOf (dD.c : G) = 2 ^ m := by rw [Stroth42.orderOf_c_coe]; rfl
-  obtain ⟨hz2, hz1⟩ := Stroth42.pow_mul_self_eq_one (by omega) hoc
+  obtain ⟨hz2, hz1⟩ := pow_mul_self_eq_one (by omega) hoc
   rw [← hz] at hz2 hz1
   have hzD : z ∈ D := D.pow_mem dD.c.2 _
   have hza := h.not_isConj_of_omega hnc h3
@@ -282,7 +278,7 @@ theorem StrothFrame.IsD.false_of_t100_iv (hGold : CFSG.CGT.Timmesfeld75.Goldschm
   have hc₂4 : c₂ ^ 4 = 1 := by
     rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, hc₂sq, sq, hz2]
   have hec₂ : e⁻¹ * c₂ * e = c₂⁻¹ := by
-    rw [hc₂def, ← Stroth42.conj_pow', hce, inv_pow]
+    rw [hc₂def, ← Wreathed.BrauerWong.inv_conj_pow, hce, inv_pow]
   have hconj : ∀ g : G, g⁻¹ * e * g ∉ D ⊔ P := by
     intro g hyU
     have hyy : g⁻¹ * z * g = g⁻¹ * e * g * (g⁻¹ * e * g) := by rw [← he]; group

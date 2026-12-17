@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.OriginalCoordinates
 public import CFSG.CharacterTheory.Wreathed.AutomorphismTwoGroup
 public import CFSG.CharacterTheory.Wreathed.VNormalizer
 public import CFSG.CharacterTheory.Wreathed.VQuotientCycle
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem element_eq_powers (m : ℕ) (hm : 0 < m)
   have ht : t m ^ j.val = element m 0 j 0 := by
     simp [t, element_base_pow, nsmul_eq_mul]
   rw [hs, ht, element_base_mul, add_zero, zero_add]
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · simp [z]
   · rw [show (1 : ZMod 2).val = 1 by decide, pow_one, z, element_base_mul]
     simp
@@ -76,7 +77,7 @@ theorem three_involution_classes_atQuarter (l : ℕ) (hl : 0 < l)
   change IsConj _ (element (4 * l) i j e) ∨
     IsConj _ (element (4 * l) i j e) ∨ IsConj _ (element (4 * l) i j e)
   simp only [x_eq, x2_eq, z, show 4 * l / 2 = 2 * l by omega]
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rcases hbase i j hg with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact Or.inl (IsConj.refl _)
     · exact Or.inr (Or.inl (IsConj.refl _))
@@ -257,3 +258,23 @@ theorem wreath_center_involution_and_quaternion_coordinates (n : ℕ) (hn : 2 �
   exact original_structure_atQuarter _ (pow_pos (by decide) _) haut
 
 end CFSG.Wreathed
+
+end
+
+namespace CFSG.Wreathed.OriginalNonstationaryWreathAction
+open scoped Classical
+universe u
+variable {G : Type u} [Group G]
+
+public theorem original_sylow_center_isCyclic (n : ℕ) (hn : 2 ≤ n)
+    (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
+    IsCyclic (Subgroup.center (S : Subgroup G)) := by
+  let F : Subgroup.center (S : Subgroup G) ≃* Original.Z (2 ^ n) :=
+    (e.subgroupMap (Subgroup.center (S : Subgroup G))).trans
+      (MulEquiv.subgroupCongr ((Subgroup.map_center_eq e).trans
+        (wreath_center_involution_and_quaternion_coordinates n hn).center))
+  apply F.isCyclic.mpr
+  change IsCyclic (Subgroup.zpowers (Original.a (2 ^ n)))
+  infer_instance
+
+end CFSG.Wreathed.OriginalNonstationaryWreathAction

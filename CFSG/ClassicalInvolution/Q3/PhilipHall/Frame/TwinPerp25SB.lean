@@ -33,8 +33,5 @@ theorem closure_az_pair {G : Type} [Group G] {a z : G} (hz2 : z * z = 1) :
       rw [hx]
       exact Subgroup.subset_closure (by simp)
 
-theorem mul_z_z {G : Type} [Group G] {a z : G} (hz2 : z * z = 1) : a * z * z = a := by
-  rw [mul_assoc, hz2, mul_one]
-
 end CFSG.ClassicalInvolution.Q8P.Asc77.P25R
 

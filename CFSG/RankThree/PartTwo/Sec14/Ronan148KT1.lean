@@ -152,7 +152,7 @@ theorem ks143LBalComp2_of_rows
     · rw [QuotientGroup.mk'_apply, QuotientGroup.mk_pow]
   set ι := (descAut K).comp (Subgroup.inclusion hPK) with hι
   have hKX : IsKGroup (C ⧸ CFSG.pPrimeCore 3 C) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hC.kGroup _
+    IsKGroup.quotient hC.kGroup _
   have hPKg : IsKGroup ↥ι.range :=
     (hKX.subgroup P).of_surjective ι.rangeRestrict ι.rangeRestrict_surjective
   have hPβ : ι.range ≤ Subgroup.centralizer {β} := by

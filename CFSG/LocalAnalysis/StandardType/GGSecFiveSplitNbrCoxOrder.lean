@@ -3,17 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePrimDefs
 import CFSG.LocalAnalysis.StandardType.GGKGPosRootPairs
 import CFSG.LocalAnalysis.StandardType.GGWeylCartan
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.LieType.RootSystem
-
-private theorem conj_simple_sq {ι : Type} (M : CoxeterMatrix ι) (w : M.Group) (i : ι) :
-    (w * M.simple i * w⁻¹) ^ 2 = 1 := by
-  rw [conj_pow, show M.simple i ^ 2 = 1 from M.toCoxeterSystem.simple_sq i, mul_one,
-    mul_inv_cancel]
 
 theorem ggCoxRefl_mul_orderOf_le_three {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
     {A : Subgroup (MulAut ↥Bs)} {ι : Type} {M : CoxeterMatrix ι} {e : M.Group ≃* ↥A}

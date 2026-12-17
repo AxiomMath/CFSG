@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E2TwoProofSporM12
 public import CFSG.Quasithin.Background.RonanE114Pair
 public import CFSG.Quasithin.Background.RonanE114A7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,7 +21,7 @@ open CFSG.QuasithinUnique.Vol2Native.A312L.M12Lat
 
 theorem hasSolvInvPair_M12 :
     HasSolvInvPair ↥m12Grp := by
-  have hck := cert_check
+  have hck := Certificates.certificate4079
   have hcl := LatCert.closedOK_of_check hck
   have hsz := LatCert.sizesOK_of_check hck
   have hU : IsSylowTwoOf m12Syl ⊤ :=
@@ -44,8 +45,8 @@ theorem hasSolvInvPair_M12 :
     exact cert.card_member_idx (rawIsEnc 12) hcl hsz 3 (by decide)
   set P := (Subgroup.closure {g | g ∈ L2}).subgroupOf m12Grp with hP
   set P' := (Subgroup.closure {g | g ∈ L3}).subgroupOf m12Grp with hP'
-  have hcP : Nat.card P = 192 := by rw [hP, card_subgroupOf_of_le hle2, hc2]
-  have hcP' : Nat.card P' = 192 := by rw [hP', card_subgroupOf_of_le hle3, hc3]
+  have hcP : Nat.card P = 192 := by rw [hP, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hle2, hc2]
+  have hcP' : Nat.card P' = 192 := by rw [hP', LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hle3, hc3]
   have hUle : ∀ {L : Subgroup (Perm (Fin 12))}, Subgroup.closure {g | g ∈ cert.tGens} ≤ L →
       m12Syl ≤ L.subgroupOf m12Grp := fun hL x hx => by
     rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -57,7 +58,7 @@ theorem hasSolvInvPair_M12 :
     obtain ⟨j, hj, hjM, hYj, hcj⟩ := cert.overgroup_cases_idx (rawIsEnc 12) hck Y hY
     have hj4 : j < 4 := by simpa [cert, lat] using hj
     have hsj : cert.sizes.getD j 0 = 192 := by
-      rw [← hcj, ← card_subgroupOf_of_le hjM, ← hYj, hYc, hcP]
+      rw [← hcj, ← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hjM, ← hYj, hYc, hcP]
     interval_cases j
     · exact absurd hsj (by decide)
     · exact absurd hsj (by decide)
@@ -102,7 +103,7 @@ theorem hasSolvInvPair_M12 :
     (hUP.trans le_sup_left)
   have hj4 : j < 4 := by simpa [cert, lat] using hj
   have hPPc : Nat.card ↥(P ⊔ P') = cert.sizes.getD j 0 := by
-    rw [hYj, card_subgroupOf_of_le hjM, hcj]
+    rw [hYj, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hjM, hcj]
   by_cases hs : cert.sizes.getD j 0 = 95040
   · have h1 := Subgroup.eq_of_le_of_card_ge hjM (hM.trans (hcj.trans hs).symm).le
     rw [hYj, h1, Subgroup.subgroupOf_self]
@@ -137,8 +138,8 @@ theorem nParam_eq_one_of_isM12
     (not_odd_of_two_dvd_card (H := CFSG.generalizedFitting G) ?_)
   have h1 : Nat.card ↥(CFSG.generalizedFitting G) = 95040 := by
     rw [Nat.card_congr (e₀.trans (MulEquiv.subgroupCongr mGens_closure).symm).toEquiv]
-    exact cert.card_m (rawIsEnc 12) (LatCert.closedOK_of_check cert_check)
-      (LatCert.sizesOK_of_check cert_check)
+    exact cert.card_m (rawIsEnc 12) (LatCert.closedOK_of_check Certificates.certificate4079)
+      (LatCert.sizesOK_of_check Certificates.certificate4079)
   rw [h1]
   norm_num
 

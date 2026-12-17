@@ -77,16 +77,6 @@ theorem le_qLine_of_shape {l : Submodule F (MSP.V4 F)} (hl : MSP.IsLine l)
       (xPoint_le_qLine_of_le_stab (MSP.isPoint_span hw₂) hl (le_sup_right.trans hEl))
   · exact qLine_le_qLine_of_le_stab hl hl' hEl
 
-theorem map_span_mat (g : MSP.Sp4 F) (x : MSP.V4 F) :
-    (F ∙ x).map (Matrix.mulVecLin (MSP.mat g)) = F ∙ (MSP.mat g *ᵥ x) := by
-  rw [Submodule.map_span, Set.image_singleton, Matrix.mulVecLin_apply]
-
-theorem mat_mulVec_ne_zero (g : MSP.Sp4 F) {x : MSP.V4 F} (hx : x ≠ 0) :
-    MSP.mat g *ᵥ x ≠ 0 := by
-  intro h0
-  apply hx
-  rw [← MSP.mat_inv_mulVec g x, h0, Matrix.mulVec_zero]
-
 theorem eq_sup_of_le {l : Submodule F (MSP.V4 F)} (hl : MSP.IsLine l) {x y : MSP.V4 F}
     (hx : x ≠ 0) (hy0 : y ≠ 0) (hxy : (F ∙ x) ≠ (F ∙ y)) (hxl : (F ∙ x) ≤ l)
     (hyl : (F ∙ y) ≤ l) : l = (F ∙ x) ⊔ (F ∙ y) := by
@@ -114,11 +104,11 @@ theorem le_qLine_of_cob [Fintype F] [CharP F 2] (hF : Fintype.card F = 2)
   obtain ⟨x, y, hx, hy, -, -, hxy, hJeq⟩ := S5.eq_xPoint_sup_of_cform hF hB hJQ hJ0 (hcJ ▸ h4)
   set x' := MSP.mat g₀ *ᵥ x with hx'
   set y' := MSP.mat g₀ *ᵥ y with hy'
-  have hx0 : x' ≠ 0 := mat_mulVec_ne_zero g₀ hx
-  have hy0 : y' ≠ 0 := mat_mulVec_ne_zero g₀ hy
+  have hx0 : x' ≠ 0 := S59.mulVec_ne_zero g₀ hx
+  have hy0 : y' ≠ 0 := S59.mulVec_ne_zero g₀ hy
   have hE0 : E ⊓ MSP.qLine l = MSP.xPoint (F ∙ x') ⊔ MSP.xPoint (F ∙ y') := by
-    rw [← hJE, hJeq, Subgroup.map_sup, MSP.xPoint_map_conj, MSP.xPoint_map_conj, map_span_mat,
-      map_span_mat]
+    rw [← hJE, hJeq, Subgroup.map_sup, MSP.xPoint_map_conj, MSP.xPoint_map_conj, S5.map_span_eq,
+      S5.map_span_eq]
   have hxE : MSP.xPoint (F ∙ x') ≤ E ⊓ MSP.qLine l := hE0 ▸ le_sup_left
   have hyE : MSP.xPoint (F ∙ y') ≤ E ⊓ MSP.qLine l := hE0 ▸ le_sup_right
   have hxl : (F ∙ x') ≤ l :=
@@ -129,7 +119,7 @@ theorem le_qLine_of_cob [Fintype F] [CharP F 2] (hF : Fintype.card F = 2)
     intro heq
     apply hxy
     have := congrArg (fun W => W.map (Matrix.mulVecLin (MSP.mat g₀⁻¹))) heq
-    simp only [hx', hy', map_span_mat, MSP.mat_inv_mulVec] at this
+    simp only [hx', hy', S5.map_span_eq, MSP.mat_inv_mulVec] at this
     exact this
   have hleq := eq_sup_of_le hl hx0 hy0 hxy' hxl hyl
   have htx : MSP.transv x' 1 ∈ E := (hxE (MSP.transv_mem_xPoint x' 1)).1
@@ -152,7 +142,7 @@ theorem exists_pair_of_isLine {l : Submodule F (MSP.V4 F)} (hl : MSP.IsLine l) :
     rw [← heq] at h2
     unfold MSP.IsPoint at h1
     omega
-  obtain ⟨y, hyl, hyx⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyl, hyx⟩ := exists_mem_notMem_of_lt hlt
   have hy : y ≠ 0 := fun h0 => hyx (h0 ▸ (F ∙ x).zero_mem)
   refine ⟨x, y, hx, hy, fun heq => hyx ?_, (Submodule.span_singleton_le_iff_mem x l).2 hxl,
     (Submodule.span_singleton_le_iff_mem y l).2 hyl⟩
@@ -309,7 +299,7 @@ theorem baum_le_liftT_qLine (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)
   have hl' := (S5.sp4Lift G M T L h 1 F _ _ a hd).2.2
   obtain ⟨nv⟩ := hd.nonempty_natVec
   have hthom := thompsonJ_le_liftT_qLine h hd hXL hne hl hTl hlT
-  have hJM : thompsonJ T ≤ M := (C1GN.thompsonJ_le T).trans h.le
+  have hJM : thompsonJ T ≤ M := (Setup.Campbell.thompsonJ_le_self' T).trans h.le
   have hUT : Uq M T L ≤ T := (Uq_le_Z0q h.L_le).trans (h.Z0q_le_pCoreOf.trans h.pCore_le)
   have hCU : Uq M T L ⊓ Subgroup.centralizer (thompsonJ T : Set G) ≤
       omegaOneCenterOf (thompsonJ T) := by

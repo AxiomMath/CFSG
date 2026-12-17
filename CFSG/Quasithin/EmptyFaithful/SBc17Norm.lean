@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Background.A3Structure37
 public import CFSG.Quasithin.EmptyFaithful.SBc13JM5Quasi
 public import CFSG.Quasithin.EmptyFaithful.SBc13JM5Rank
 public import CFSG.Quasithin.Vol2.Ch1Inputs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
+import CFSG.Shared.Quasithin.Background.A3Structure36AQuasi
 
 public section
 
@@ -27,19 +30,6 @@ theorem isQuasisimple_conjSub {J : Subgroup G}
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (QuotientGroup.congr (CFSG.pCore 2 ↥J) (CFSG.pCore 2 ↥(conjSub x J)) e
       (CFSG.pCore_map_iso 2 e)) hJq
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers_of_orderOf {p : ℕ} {a : G} (ha : orderOf a = p) :
-    IsElemAbelian p (Subgroup.zpowers a) := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 u.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 v.2
-    apply Subtype.ext
-    change (u : G) * v = v * u
-    rw [← hm, ← hn, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← ha, pow_orderOf_eq_one,
-      one_zpow]
 
 omit [Finite G] in
 theorem mul_pow_three_mem {Y N : Subgroup G} (hNY : N ≤ Y)
@@ -75,15 +65,6 @@ theorem mul_pow_three_mem {Y N : Subgroup G} (hNY : N ≤ Y)
   have hmem : (a * b) ^ 3 ∈ N.subgroupOf Y := (QuotientGroup.eq_one_iff _).mp hprod
   rw [Subgroup.mem_subgroupOf] at hmem
   exact hmem
-
-theorem pCoreOf_le_pCoreOf_sup {J J₂ : Subgroup G}
-    (h : J₂ ≤ Subgroup.normalizer (J : Set G)) : pCoreOf 2 J ≤ pCoreOf 2 (J ⊔ J₂) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 J).trans le_sup_left)
-    (sup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 J)
-      (h.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 J)))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J)
 
 theorem commutator_le_pCoreOf_pair {X J J₂ : Subgroup G}
     (h36 : A36Statement (↥X ⧸ CFSG.pCore 2 ↥X)) (hJ : J ∈ cComp X) (hJ₂ : J₂ ∈ cComp X)
@@ -218,10 +199,10 @@ theorem not_mem_sup_of_five {X J J₂ : Subgroup G} (hX : SQTKGroup ↥X)
     have hn : j⁻¹ ∈ Subgroup.normalizer (pCoreOf 2 J₂ : Set G) :=
       CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 J₂ (hJN (J.inv_mem hj))
     exact (Subgroup.mem_normalizer_iff.mp hn _).mp (hkJ₂ z hz)
-  have hWY : pCoreOf 2 J ≤ pCoreOf 2 (J ⊔ J₂) := pCoreOf_le_pCoreOf_sup hJ₂N
+  have hWY : pCoreOf 2 J ≤ pCoreOf 2 (J ⊔ J₂) := pCoreOf_le_pCoreOf_sup_of_normalizer hJ₂N
   have hW₂Y : pCoreOf 2 J₂ ≤ pCoreOf 2 (J ⊔ J₂) := by
     rw [sup_comm]
-    exact pCoreOf_le_pCoreOf_sup hJN
+    exact pCoreOf_le_pCoreOf_sup_of_normalizer hJN
   have hcube : (j * j₂) ^ 3 ∈ pCoreOf 2 (J ⊔ J₂) :=
     mul_pow_three_mem (CFSG.LieType.BorelTits.pCoreOf_le 2 (J ⊔ J₂))
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (J ⊔ J₂)) (Subgroup.mem_sup_left hj)
@@ -278,17 +259,17 @@ theorem false_of_two_components {X J J₂ K₂ : Subgroup G} (hX : SQTKGroup ↥
     SBc13.pRank_succ_le_of_commutes (p := 5) (by norm_num) le_sup_left
       (Subgroup.mem_sup_right ha₂J) (hJ₂N ha₂J) ha₂5 hnotJ ha₂c
   have hone : 1 ≤ CFSG.Open.pRank 5 J :=
-    CFSG.Quasithin.le_pRank (by norm_num) (Subgroup.zpowers_le.mpr haJ)
-      (isElemAbelian_zpowers_of_orderOf ha5) (k := 1)
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank (by norm_num) (Subgroup.zpowers_le.mpr haJ)
+      (QuasithinUnique.Fin253.isElemAbelian_zpowers ha5) (k := 1)
       (by rw [Nat.card_zpowers, ha5, pow_one])
   have hkY : k ∉ J ⊔ J₂ :=
     not_mem_sup_of_five hX h36 hJ hJ₂ hJq hJ₂q hne hk5 hkJ hkJ₂ (hK₂N hkK)
   have hkNY : k ∈ Subgroup.normalizer ((J ⊔ J₂ : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_sup J J₂ ⟨hK₂N hkK, hK₂N₂ hkK⟩
-  have hWY : pCoreOf 2 J ≤ pCoreOf 2 (J ⊔ J₂) := pCoreOf_le_pCoreOf_sup hJ₂N
+  have hWY : pCoreOf 2 J ≤ pCoreOf 2 (J ⊔ J₂) := pCoreOf_le_pCoreOf_sup_of_normalizer hJ₂N
   have hW₂Y : pCoreOf 2 J₂ ≤ pCoreOf 2 (J ⊔ J₂) := by
     rw [sup_comm]
-    exact pCoreOf_le_pCoreOf_sup hJN
+    exact pCoreOf_le_pCoreOf_sup_of_normalizer hJN
   have hcommY : ∀ y ∈ J ⊔ J₂, ⁅y, k⁆ ∈ pCoreOf 2 (J ⊔ J₂) := by
     intro y hy
     have hle : ⁅Subgroup.zpowers k, J ⊔ J₂⁆ ≤ pCoreOf 2 (J ⊔ J₂) := by
@@ -319,7 +300,7 @@ theorem normal_of_five_dvd (h36 : A36ForSQTK) {X J K₂ : Subgroup G} (hX : SQTK
     X ≤ Subgroup.normalizer (J : Set G) := by
   intro x hx
   by_contra hxJ
-  have hJ₂ : conjSub x J ∈ cComp X := SBc13.mem_cComp_conjSub_of_mem hJ hx
+  have hJ₂ : conjSub x J ∈ cComp X := H13.L1233.conjSub_mem_cComp hJ hx
   have hne : J ≠ conjSub x J := fun h =>
     hxJ (SBc13.mem_normalizer_of_conjSub_eq_self h.symm)
   have hJ₂K₂ : ¬ conjSub x J ≤ K₂ := by
@@ -327,7 +308,7 @@ theorem normal_of_five_dvd (h36 : A36ForSQTK) {X J K₂ : Subgroup G} (hX : SQTK
     apply hJK₂
     have h1 := conjSub_mono x⁻¹ h
     rw [conjSub_conjSub_inv] at h1
-    rwa [SBc13.conjSub_eq_self_of_mem_normalizer (hXK₂ (X.inv_mem hx))] at h1
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hXK₂ (X.inv_mem hx))] at h1
   have ha₂5 : orderOf (x * a * x⁻¹) = 5 := by
     have h : SemiconjBy x a (x * a * x⁻¹) := by
       unfold SemiconjBy

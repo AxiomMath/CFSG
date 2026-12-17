@@ -28,10 +28,6 @@ theorem slA_inv : slA⁻¹ = slAinv :=
 theorem slB_inv : slB⁻¹ = slBinv :=
   inv_eq_of_mul_eq_one_right (Subtype.ext (by decide))
 
-theorem closure_slA_slB :
-    Subgroup.closure {y : SL33 | y ∈ [slA, slB]} = ⊤ :=
-  Certificates.certificate8173
-
 @[expose] def relators : List Word :=
   [[(false, 3)], [(true, 3)],
     [(false, 1), (true, 1), (false, 1), (true, 1), (false, 1), (true, 1), (false, 1), (true, 1),
@@ -86,7 +82,7 @@ theorem allCoboundary_of_foxCheck
     rw [hfox]; exact Bool.noConfusion)
   refine ⟨toVec m, fun y => ?_⟩
   have hgen : Subgroup.closure {y : Y | y ∈ [φ.symm slA, φ.symm slB]} = ⊤ := by
-    have h := congrArg (Subgroup.map φ.symm.toMonoidHom) closure_slA_slB
+    have h := congrArg (Subgroup.map φ.symm.toMonoidHom) Certificates.certificate8173
     rw [MonoidHom.map_closure, Subgroup.map_top_of_surjective _ φ.symm.surjective] at h
     rw [← h]
     congr 1
@@ -108,11 +104,11 @@ variable {Y : Type*} [Group Y]
 
 theorem natRepVia_apply (φ : Y →* SL33) (y : Y) (v : Fin 3 → ZMod 3) :
     natRepVia φ y v = (φ y : Matrix (Fin 3) (Fin 3) (ZMod 3)) *ᵥ v :=
-  Matrix.toLin'_apply _ _
+  Matrix.mulVecLin_apply _ _
 
 theorem dualRepVia_apply (φ : Y →* SL33) (y : Y) (v : Fin 3 → ZMod 3) :
     dualRepVia φ y v = (φ y⁻¹ : Matrix (Fin 3) (Fin 3) (ZMod 3))ᵀ *ᵥ v :=
-  Matrix.toLin'_apply _ _
+  Matrix.mulVecLin_apply _ _
 
 theorem coboundary_nat
     (φ : Y ≃* SL33) : AllCoboundary (natRepVia φ.toMonoidHom) :=

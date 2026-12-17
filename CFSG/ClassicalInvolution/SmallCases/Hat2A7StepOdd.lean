@@ -48,7 +48,7 @@ theorem IsClassical2A7.map_oddQuotient {L : Subgroup Y} {z : Y} (h : IsClassical
     have h1 := h.subnormal
     rw [top_inf_eq] at h1 ⊢
     rw [← centralizer_map_oddCore h.orderOf_eq_two]
-    exact CFSG.ComponentClassification.Components.chain_map _ h1
+    exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_map _ h1
   witness := A7Witness.of_surjective
     ((QuotientGroup.mk' (classicalInvolutionOddCore Y)).subgroupMap L)
     (MonoidHom.subgroupMap_surjective _ L) (oddCore_restriction_ker_odd L) h.witness

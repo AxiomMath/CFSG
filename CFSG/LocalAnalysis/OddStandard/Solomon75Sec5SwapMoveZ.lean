@@ -72,9 +72,9 @@ theorem noSwap_of_swapMoveZ (hF : Solomon75Frac53) (h2 : Solomon75TwoComp)
     have hur : r * u = u * r := h.Z_comm hrZ huZ
     obtain ⟨r', hr'Z, hr'1, hr'B⟩ : ∃ r' ∈ Z, r' ≠ 1 ∧ r' ∈ normalizer (B : Set X) := by
       rcases zPerm_of_moved h hs hZs huZ hu1 hB hBu hrZ with h1 | h1
-      · exact ⟨r, hrZ, hr1, mem_normalizer_of_map_conj_eq h1⟩
+      · exact ⟨r, hrZ, hr1, Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq h1⟩
       · refine ⟨r * u, Z.mul_mem hrZ huZ, ?_,
-          mem_normalizer_of_map_conj_eq (map_conj_mul_eq_of_eq hu2 hur h1)⟩
+          Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_mul_eq_of_eq hu2 hur h1)⟩
         intro e
         apply hr
         have hru : r = u := by

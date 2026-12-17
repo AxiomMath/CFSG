@@ -149,6 +149,7 @@ public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
 public import TauCeti.LinearAlgebra.SymplecticGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -178,7 +179,7 @@ theorem exists_antifixed_sq_add_sq [Fact p.Prime] [Finite E] (h : UnitaryFieldDa
   have hodd0 : Odd (Nat.card (CatalogueBLinearTwoDescent.fixedSubfield E sigma)) := by
     rw [hk0]
     exact (h.prime.odd_of_ne_two hp).pow
-  obtain ⟨a0, b0, hab0⟩ := exists_sq_add_sq hodd0 c0
+  obtain ⟨a0, b0, hab0⟩ := exists_sq_add_sq_of_odd hodd0 c0
   have ha0 : sigma (a0 : E) = a0 :=
     (CatalogueBLinearTwoDescent.mem_fixedSubfield E sigma _).mp a0.2
   have hb0 : sigma (b0 : E) = b0 :=
@@ -277,7 +278,7 @@ theorem su_linear_false (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hn : 5 ≤ 
     obtain ⟨-, hsepP, hsepM, e, he⟩ := hsplit hN
     have hsymm : ∀ P : Submodule E V, (B.domRestrict₁₂ P P).IsSymm := fun P =>
       ⟨fun x y => hB.eq (x : V) (y : V)⟩
-    rcases fst_eq_or_snd_eq_of_isComponent_prod (isComponent_map_of_isComponent e hY₁) with
+    rcases fst_eq_or_snd_eq_of_isComponent_prod (LocalCores.isComponent_map_mulEquiv e hY₁) with
       h2 | h1
     ·
       have h2' : ∀ x ∈ Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B))),

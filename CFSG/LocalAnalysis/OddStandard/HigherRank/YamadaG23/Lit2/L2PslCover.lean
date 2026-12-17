@@ -34,7 +34,7 @@ theorem l2_psl_cover (hG : CFSG.ComponentClassification.HarrisLit.T1.P54.GriessN
   have hπk : π.ker = Subgroup.center (Matrix.SpecialLinearGroup (Fin n) K) := by
     rw [MonoidHom.ker_comp_of_injective π₀ e.toMonoidHom e.injective, QuotientGroup.ker_mk']
   have hSLperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin n) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by omega)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by omega)
   obtain ⟨hcomm, ⟨eM⟩⟩ := hG S .PSL n p f hX
   have hSperf : Group.IsPerfect S := ⟨hcomm⟩
   have hcardM : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier S) =

@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -159,14 +161,6 @@ set_option linter.unusedSectionVars false
 variable
   {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
 
-theorem isPGroup_zpowers_of_pow_three {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers g) := by
-  have hd : orderOf g ∣ 3 ^ 1 := by
-    rw [pow_one]
-    exact orderOf_dvd_of_pow_eq_one hg
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hd
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
 theorem exists_nonabelian_isPGroup_of_rel {G : Type*} [Group G] {a v u : G} (ha3 : a ^ 3 = 1)
     (hv3 : v ^ 3 = 1) (hu3 : u ^ 3 = 1) (ha1 : a ≠ 1) (hau : a * u = u * a)
     (hav : a * v = v * a) (huv : u * v * u⁻¹ = a * v) :
@@ -179,8 +173,8 @@ theorem exists_nonabelian_isPGroup_of_rel {G : Type*} [Group G] {a v u : G} (ha3
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
     exact ((Commute.zpow_left hav k)).eq
   set T : Subgroup G := Subgroup.zpowers a ⊔ Subgroup.zpowers v with hT
-  have hTp : IsPGroup 3 T := IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_three ha3)
-    (isPGroup_zpowers_of_pow_three hv3) hvA
+  have hTp : IsPGroup 3 T := IsPGroup.to_sup_of_normal_left' (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three ha3)
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hv3) hvA
   have haT : a ∈ T := Subgroup.mem_sup_left (Subgroup.mem_zpowers a)
   have hvT : v ∈ T := Subgroup.mem_sup_right (Subgroup.mem_zpowers v)
   have hconj : ∀ g ∈ T, u * g * u⁻¹ ∈ T := by
@@ -212,7 +206,7 @@ theorem exists_nonabelian_isPGroup_of_rel {G : Type*} [Group G] {a v u : G} (ha3
     rw [e]
     exact hconj' _ hg
   refine ⟨T ⊔ Subgroup.zpowers u, IsPGroup.to_sup_of_normal_left' hTp
-    (isPGroup_zpowers_of_pow_three hu3) (Subgroup.zpowers_le.2 huT), u,
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hu3) (Subgroup.zpowers_le.2 huT), u,
     Subgroup.mem_sup_right (Subgroup.mem_zpowers u), v, Subgroup.mem_sup_left hvT,
     fun h => ha1 ?_⟩
   have e : u * v * u⁻¹ = v := by rw [h, mul_inv_cancel_right]

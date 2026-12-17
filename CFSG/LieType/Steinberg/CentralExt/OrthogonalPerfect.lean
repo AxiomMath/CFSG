@@ -17,27 +17,6 @@ section Omega
 
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {K : Type} [Field K] {Q₀ : (σ → K) → K}
 
-theorem preserves_of_mem_statedOmega {A : GL σ K} (hA : A ∈ StatedOmega Q₀) (v : σ → K) :
-    Q₀ ((A : Matrix σ σ K) *ᵥ v) = Q₀ v := by
-  set H := Subgroup.closure {A : GL σ K | ∀ v, Q₀ ((A : Matrix σ σ K) *ᵥ v) = Q₀ v}
-  have hle : StatedOmega Q₀ ≤ H := Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-  have key : ∀ B ∈ H, ∀ v, Q₀ ((B : Matrix σ σ K) *ᵥ v) = Q₀ v := by
-    intro B hB
-    induction hB using Subgroup.closure_induction with
-    | mem B hB => exact hB
-    | one => simp
-    | mul B C _ _ hB hC =>
-      intro v
-      rw [Units.val_mul, ← Matrix.mulVec_mulVec, hB, hC]
-    | inv B _ hB =>
-      intro v
-      have h := hB ((B⁻¹ : GL σ K) *ᵥ v)
-      rwa [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Matrix.one_mulVec, eq_comm] at h
-  exact key A (hle hA) v
-
 theorem sq_eq_one_of_scalar_mem_statedOmega {Q : QuadraticForm K (σ → K)} (hQ₀ : ⇑Q = Q₀)
     (hv : ∃ v, Q v ≠ 0) {c : Kˣ} (hc : Matrix.GeneralLinearGroup.scalar σ c ∈ StatedOmega Q₀) :
     (c : K) ^ 2 = 1 := by
@@ -52,16 +31,6 @@ theorem sq_eq_one_of_scalar_mem_statedOmega {Q : QuadraticForm K (σ → K)} (hQ
   have h' : ((c : K) * c - 1) * Q v = 0 := by linear_combination h
   rw [pow_two]
   exact sub_eq_zero.1 ((mul_eq_zero.1 h').resolve_right hv)
-
-theorem det_eq_one_of_mem_statedOmega {A : GL σ K} (hA : A ∈ StatedOmega Q₀) :
-    (A : Matrix σ σ K).det = 1 := by
-  have hle : StatedOmega Q₀ ≤ (Matrix.GeneralLinearGroup.det (n := σ) (R := K)).ker :=
-    Subgroup.commutator_le.2 fun a _ b _ => by
-      rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_commute]
-      exact Commute.all _ _
-  have h := hle hA
-  rw [MonoidHom.mem_ker] at h
-  rw [← Matrix.GeneralLinearGroup.val_det_apply, h, Units.val_one]
 
 end Omega
 
@@ -130,7 +99,7 @@ theorem comap_statedScalars_le_ker_of_odd (hodd : Odd (Fintype.card σ)) (h2 : (
     rw [hc, ← hR]
     exact ⟨_, rfl⟩
   have hsq := sq_eq_one_of_scalar_mem_statedOmega hQ₀ hv hmem
-  have hdet := det_eq_one_of_mem_statedOmega hmem
+  have hdet := LocalAnalysis.UniquenessCase.UC22.uc22s2112r34q35_det_eq_one_of_mem_statedOmega hmem
   rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
     Finset.prod_const, Finset.card_univ] at hdet
   have hc1 : (c : K) = 1 := by
@@ -150,7 +119,7 @@ theorem odd_split_orthogonal_perfect_central_two_part_order_at_most_four {p f n 
     (hP : Group.IsPerfect P) (hC : η.ker ≤ Subgroup.center P) (C₂ : Sylow 2 η.ker) :
     Nat.card C₂ ≤ 4 := by
   have := hP
-  obtain ⟨⟨hp, -, hn⟩, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by decide) hQ
+  obtain ⟨⟨hp, -, hn⟩, K, _, _, hK, ⟨e⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hQ
   have hk : ringChar K ≠ 2 := ringChar_ne_two_of_card_eq_pow hp hp2 hK
   have hn3 : 3 ≤ n := by omega
   have : NeZero n := ⟨by omega⟩
@@ -179,7 +148,7 @@ theorem odd_orthogonal_odd_perfect_central_two_part_order_at_most_two {p f n : �
     (hP : Group.IsPerfect P) (hC : η.ker ≤ Subgroup.center P) (C₂ : Sylow 2 η.ker) :
     Nat.card C₂ ≤ 2 := by
   have := hP
-  obtain ⟨⟨hp, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by decide) hS
+  obtain ⟨⟨hp, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hS
   have hk : ringChar K ≠ 2 := ringChar_ne_two_of_card_eq_pow hp hp2 hK
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hk
   have hker0 := coe_ker_spinMatrix_quadOdd (n := n) h2
@@ -214,7 +183,7 @@ theorem odd_orthogonal_minus_perfect_central_two_part_order_at_most_four {p f n 
     Nat.card C₂ ≤ 4 := by
   have := hP
   obtain ⟨⟨hp, -, hn⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ :=
-    statedClassicalModel_of_lieModel (by decide) hS
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hS
   have hk : ringChar K ≠ 2 := ringChar_ne_two_of_card_eq_pow hp hp2 hK
   have hker0 := coe_ker_spinMatrix_quadMinus (n := n) hirr
   have := finite_spinGroup_of_ker _ hker0
@@ -247,3 +216,39 @@ theorem odd_orthogonal_tail_perfect_central_two_part_bounds {p f n : ℕ} (hp2 :
     exact odd_orthogonal_minus_perfect_central_two_part_order_at_most_four hp2 hS hη hP hC C₂
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.ComponentClassification.Burgoyne.DX.Tri
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+variable (F : Type) [Field F] [Finite F]
+
+end CFSG.ComponentClassification.Burgoyne.DX.Tri
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.S74
+open CFSG
+open QuadraticMap
+open CliffordAlgebra
+open CFSG.LieType.Universal.Spin
+open scoped MatrixGroups
+variable {K : Type} [Field K] [Finite K]
+
+public theorem _root_.CFSG.ComponentClassification.HarrisLit.T1.finite_spinSeven (h2 : (2 : K) ≠ 0) : Finite (spinGroup (quadOdd 3 K)) :=
+  CFSG.LieType.Steinberg.finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadOdd h2)
+
+end CFSG.ComponentClassification.HarrisLit.T1.S74
+
+namespace CFSG.AGLEmbeddingD2.McLaughlin.Lie
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Steinberg
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+omit [CharP F 2] in
+public theorem finite_spinFour : Finite (spinGroup (quadPlus 4 F)) := by
+  have : NeZero 4 := ⟨by norm_num⟩
+  exact finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadPlus (n := 4) (K := F))
+
+end CFSG.AGLEmbeddingD2.McLaughlin.Lie

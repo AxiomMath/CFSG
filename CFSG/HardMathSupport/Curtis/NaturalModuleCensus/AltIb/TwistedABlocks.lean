@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.PairedBlock
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutDiagUnitary
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.DualPoly
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -11,12 +15,6 @@ namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb
 open scoped commutatorElement
 
 section Abstract
-
-private theorem not_sixteen_dvd_card_alt' {p : ℕ} (hp : p = 5 ∨ p = 7) :
-    ¬ 16 ∣ Nat.card (alternatingGroup (Fin p)) := by
-  rcases hp with rfl | rfl
-  · rw [CFSG.AGLEmbedding.LieOut.nat_card_alt_five]; norm_num
-  · rw [CFSG.AGLEmbedding.LieOut.nat_card_alt_seven]; norm_num
 
 private theorem iSupIndep_comap {Γ A : Type*} [Group Γ] [Group A] {ι : Type*} (Ψ : Γ →* A)
     (hΨ : Function.Injective Ψ) {D : ι → Subgroup A} (h : iSupIndep D) :
@@ -84,7 +82,7 @@ private theorem noAp_of_sixteen_dvd {R : Type} [Group R] [Finite R] {p : ℕ} (h
   have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center R)
   have : 16 ∣ Nat.card (R ⧸ Subgroup.center R) :=
     hcop.dvd_of_dvd_mul_right (hcard ▸ h16)
-  exact CFSG.AGLEmbedding.LieOut.NoAp.of_dvd (not_sixteen_dvd_card_alt' hp) this
+  exact CFSG.AGLEmbedding.LieOut.NoAp.of_dvd (not_sixteen_dvd_card_alt hp) this
 
 private theorem noAp_seven_of_card_eq_of_center {R : Type} [Group R] [Finite R] (hc : Nat.card R = 504)
     (hZ : ∀ z ∈ Subgroup.center R, z = 1) :
@@ -189,22 +187,6 @@ variable {f : ℕ} {K : Type} [Field K] {hK : UnitaryFieldData 2 f K}
   {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {B : V →ₛₗ[hK.bar] V →ₗ[K] K} {x : LinearMap.GeneralLinearGroup K V}
 
-private theorem finite_gl {K V : Type*} [Field K] [Finite K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] : Finite (LinearMap.GeneralLinearGroup K V) := by
-  have : Finite V := Module.finite_of_finite K
-  have : Finite (V →ₗ[K] V) := DFunLike.finite _
-  exact instFiniteUnits
-
-private theorem eq_one_of_mul_self_eq_one_char_two {E : Type*} [Field E] [CharP E 2] {c : E}
-    (h : c * c = 1) : c = 1 := by
-  have h2 : (2 : E) = 0 := CharP.cast_eq_zero E 2
-  have : (c - 1) ^ 2 = 0 := by
-    calc (c - 1) ^ 2 = c * c - 2 * c + 1 := by ring
-      _ = 1 - 0 * c + 1 := by rw [h, h2]
-      _ = 2 := by ring
-      _ = 0 := h2
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 this)
-
 private theorem charP_adjoinRoot {K : Type*} [Field K] [CharP K 2] {a : K[X]} (ha : Irreducible a) :
     CharP (AdjoinRoot a) 2 := by
   have : Fact (Irreducible a) := ⟨ha⟩
@@ -277,7 +259,7 @@ private theorem eq_one_of_mem_center_specialBlock_sq (H : UnitaryPrimaryData hK.
     rcases smul_eq_zero.1 this with h | h
     · exact hne (sub_eq_zero.1 h)
     · exact hv h
-  have hc1 : c = 1 := eq_one_of_mul_self_eq_one_char_two hcc
+  have hc1 : c = 1 := eq_one_of_mul_self_charTwo hcc
   exact eq_one_of_scalar_one H a hz fun w => by rw [hc w, hc1, one_smul]
 
 theorem exists_specialBlock_selfDual_equiv (H : UnitaryPrimaryData hK.bar B x)
@@ -378,7 +360,7 @@ private theorem noAp_specialBlock_selfDual (H : UnitaryPrimaryData hK.bar B x) (
     (ha : IsGoodBlock hK x a) (hpd : p ∣ Nat.card (specialBlock B x (a : K[X]))) :
     NoAp p (↥(specialBlock B x (a : K[X])) ⧸ Subgroup.center ↥(specialBlock B x (a : K[X]))) := by
   have : Finite K := hK.finite
-  have : Finite (LinearMap.GeneralLinearGroup K V) := finite_gl
+  have : Finite (LinearMap.GeneralLinearGroup K V) := finite_GL
   have hS := selfDualPrimaryBlock H a hself
   obtain ⟨hE, Hf, hHf, hHfl, ⟨e⟩⟩ := exists_specialBlock_selfDual_equiv H a hself
   set m := primaryMultiplicity (x : Module.End K V) (a : K[X]) with hmdef
@@ -451,7 +433,7 @@ private theorem noAp_specialBlock_selfDual (H : UnitaryPrimaryData hK.bar B x) (
     have hcm2 : c ^ 2 = 1 := by
       rw [← hm]
       exact hcm
-    have hc1 : c = 1 := eq_one_of_mul_self_eq_one_char_two (by rw [← pow_two]; exact hcm2)
+    have hc1 : c = 1 := eq_one_of_mul_self_charTwo (by rw [← pow_two]; exact hcm2)
     intro v
     rw [hc v, hc1, one_smul]
 
@@ -461,7 +443,7 @@ private theorem noAp_specialBlock_paired (H : UnitaryPrimaryData hK.bar B x) (hq
     (ha : IsGoodBlock hK x a) :
     NoAp p (↥(specialBlock B x (a : K[X])) ⧸ Subgroup.center ↥(specialBlock B x (a : K[X]))) := by
   have : Finite K := hK.finite
-  have : Finite (LinearMap.GeneralLinearGroup K V) := finite_gl
+  have : Finite (LinearMap.GeneralLinearGroup K V) := finite_GL
   have hirr : Irreducible (a : K[X]) := irreducible_of_mem_primaryFactors a.2
   have hmon : (a : K[X]).Monic := monic_of_mem_primaryFactors a.2
   have hdvd : (a : K[X]) ∣ X ^ p - 1 := by

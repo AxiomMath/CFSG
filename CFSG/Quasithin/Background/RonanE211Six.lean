@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.RonanE211Odd
 public import CFSG.Quasithin.Background.RonanE211Quot
 public import CFSG.Quasithin.Vol2.Ch3E213MP6ED
 public import CFSG.Quasithin.Vol2.E2TenSevenCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,13 +17,6 @@ open Equiv CFSG.Quasithin CFSG.Quasithin.E2 CFSG.Quasithin.Ch3E213M CFSG.Quasith
   CFSG.QuasithinUnique CFSG.QuasithinUnique.Borel252.A6 CFSG.Quasithin.RonanE27
 
 open scoped commutatorElement
-
-theorem commutator_eq_top_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : commutator B = ⊤) : commutator A = ⊤ := by
-  have hmap : (commutator B).map e.symm.toMonoidHom = commutator A := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.symm.surjective]
-  rw [← hmap, h, Subgroup.map_top_of_surjective _ e.symm.surjective]
 
 section Setup
 
@@ -374,7 +370,7 @@ theorem sq_eq_one_of_perm_six (hKG : KGI22One) (hOdd : OddCoverExact P6) (J₀ :
     (hSyl : IsSylowTwoOf (T₀.map ρ) ⊤)
     (hVc : ∀ v ∈ V₀, ∀ t ∈ T₀, ρ v * ρ t = ρ t * ρ v) {q : Q}
     (hgen : V₀ ⊔ V₀.map (MulAut.conj q).toMonoidHom = ⊤) : ∀ j ∈ J₀, j * j = 1 := by
-  obtain ⟨c, hc⟩ := exists_conj_of_isSylowTwoOf_top hSyl isSylowTwoOf_S06
+  obtain ⟨c, hc⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hSyl isSylowTwoOf_S06
   let ρ' : Q →* P6 := (MulAut.conj c).toMonoidHom.comp ρ
   have hρ's : Function.Surjective ρ' := (MulAut.conj c).surjective.comp hρs
   have hρ'k : ρ'.ker = J₀ := by

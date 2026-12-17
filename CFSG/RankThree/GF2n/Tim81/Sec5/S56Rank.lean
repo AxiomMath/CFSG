@@ -52,7 +52,7 @@ private theorem exists_partner_data (hS : Sec5Hyp M V) {U U' : Subgroup G}
       simpa using Nat.pow_lt_pow_right (by have := hS.toRootHyp.four_le_card; omega)
         (by norm_num : 1 < 3)
     omega
-  obtain ⟨y₀, hy₀E', hy₀V⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hVE' hne)
+  obtain ⟨y₀, hy₀E', hy₀V⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hVE' hne)
   have hy₀P : y₀ ∈ Pc M V := hS.commutator_le_Pc hU' hy₀E'
   have hz₀E : ⁅a, y₀⁆ ∈ ⁅Pc M V, U⁆ := by
     have h1 : ⁅a, y₀⁆ ∈ ⁅U, Pc M V⁆ := Subgroup.commutator_mem_commutator ha hy₀P
@@ -215,7 +215,7 @@ private theorem inv_mul_mem_of_fixed (hS : Sec5Hyp M V) (h51a : Sec5.Stmt51a M V
       intro hEq
       have hc : Nat.card V ^ 2 = Nat.card V ^ 3 := by rw [← hcardA, hEq, hcardE]
       omega
-    exact _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hA.2 hne)
+    exact _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hA.2 hne)
   have hPP : ∀ x ∈ Pc M V, ∀ y ∈ Pc M V, ⁅x, y⁆ ∈ V := by
     intro x hx y hy
     rw [← hS.commutator_Pc_eq_V ⟨U, hU⟩]
@@ -371,7 +371,7 @@ theorem stmt56a (hS : Sec5Hyp M V) : Sec5.Stmt56a M V := by
   have h := hS.toRootHyp
   have hcardU : Nat.card U = Nat.card V := by
     obtain ⟨g, hUg, -⟩ := hU
-    rw [hUg, card_conjSubgroup]
+    rw [hUg, Stroth80.natCard_conjSubgroup]
   have hq : 4 ≤ Nat.card U := hcardU.symm ▸ h.four_le_card
   have hcap' := (hS.cap_symm hU hU').mp hcap
   have hR : U ⊔ U' ≤ Subgroup.normalizer (Pc M V : Set G) := by

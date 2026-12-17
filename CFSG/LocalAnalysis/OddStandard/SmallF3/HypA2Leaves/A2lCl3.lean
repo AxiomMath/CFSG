@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedHe
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixA
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixB
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP1SporFix
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,10 +14,6 @@ namespace CFSG.OddStandard.SmallF3.HypA2Leaves
 
 open Subgroup CFSG.Blueprint CFSG.ComponentClassification
 
-
-theorem a2l_isSimpleGroup_of_equiv {K C : Type} [Group K] [Group C] (e : K ≃* C)
-    (hs : IsSimpleGroup C) : IsSimpleGroup K :=
-  @MulEquiv.isSimpleGroup _ _ _ _ hs e
 
 theorem closureSmallCases_holds : HypA2.ClosureSmallCases := by
   intro S _ _ hS σ P hP
@@ -30,7 +27,7 @@ theorem closureSmallCases_holds : HypA2.ClosureSmallCases := by
     omega
   ·
     obtain ⟨e⟩ := hHe
-    have : IsSimpleGroup S := a2l_isSimpleGroup_of_equiv e Sporadic.He.isSimpleGroup_He
+    have : IsSimpleGroup S := simple_of_equiv e Sporadic.He.isSimpleGroup_He
     obtain ⟨eZ⟩ := a2l_fusionZStar_equiv hP
     rcases GrSLit.simpleFixedComponents_held GrSLit.HeldFix.isL34Type_of_isPComponent_centralizer_heA0
         GrSLit.HeldFix.not_isPComponent_centralizer_heT1P S
@@ -47,16 +44,16 @@ theorem closureSmallCases_holds : HypA2.ClosureSmallCases := by
   ·
     obtain ⟨e⟩ := hM12
     have : IsSimpleGroup S :=
-      a2l_isSimpleGroup_of_equiv e Sporadic.Mathieu.fam_m12_simplicity.2.2
+      simple_of_equiv e Sporadic.Mathieu.fam_m12_simplicity.2.2
     left
     have hle := a2l_card_quot_le_fixed hP.2.1
-    rcases CatFC.card_fixedSubgroup_m12 e (a2l_orderOf_eq_two hP) with hc | hc | hc <;> omega
+    rcases CatFC.card_fixedSubgroup_m12 e (cl24_orderOf_two hP) with hc | hc | hc <;> omega
   ·
     obtain ⟨e⟩ := hJ2
-    have : IsSimpleGroup S := a2l_isSimpleGroup_of_equiv e Sporadic.J2.isSimpleGroup_J2
+    have : IsSimpleGroup S := simple_of_equiv e Sporadic.J2.isSimpleGroup_J2
     left
     have hle := a2l_card_quot_le_fixed hP.2.1
-    rcases GS82PumpInputs.SporFix.card_fixedSubgroup_j2 e (a2l_orderOf_eq_two hP) with
+    rcases GS82PumpInputs.SporFix.card_fixedSubgroup_j2 e (cl24_orderOf_two hP) with
       hc | hc | hc <;> omega
 
 end CFSG.OddStandard.SmallF3.HypA2Leaves

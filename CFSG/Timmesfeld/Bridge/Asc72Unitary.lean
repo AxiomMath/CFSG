@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.Asc72Bender
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryModelPointStructure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -77,15 +79,6 @@ theorem torusPSU_ne_one {c : Kˣ} (hc : (c : K) * J.conj c = 1) (h3 : c ^ 3 ≠ 
 
 end Model
 
-theorem mem_smul_sylow_iff {G : Type*} [Group G] {p : ℕ} {P : Sylow p G} {g y : G} :
-    y ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * y * g ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
-
-theorem orderOf_mul_mul_inv {G : Type*} [Group G] (a b : G) :
-    orderOf (a * b * a⁻¹) = orderOf b := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 theorem exists_ne_one_commute_of_unitary {K : Type} [Field K] [Finite K] (J : HermitianForm 3 K)
     (f : ℕ) (hf : 2 ≤ f) (hcard : Nat.card K = (2 ^ f) ^ 2)
     (hfixed : Nat.card {x : K // J.conj x = x} = 2 ^ f)
@@ -139,7 +132,7 @@ theorem exists_ne_one_commute_of_unitary {K : Type} [Field K] [Finite K] (J : He
       rw [map_mul, map_mul, map_inv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hwα, hg,
         Equiv.Perm.inv_eq_iff_eq, hwα]
     have hs2 : orderOf (w⁻¹ * g * w) = 2 := by
-      rw [← inv_inv w, inv_inv w⁻¹, orderOf_mul_mul_inv, hg2]
+      rw [← inv_inv w, inv_inv w⁻¹, Monster.GMS.orderOf_conj_aux, hg2]
     have hcs := hτα _ hs hs2
     have hg' : g = w * (w⁻¹ * g * w) * w⁻¹ := by group
     rw [hg']
@@ -172,14 +165,14 @@ theorem exists_ne_one_commute_of_unitary {K : Type} [Field K] [Finite K] (J : He
     rwa [e] at h1
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q S
   set t' := g * t * g⁻¹ with ht'
-  have ht'2 : orderOf t' = 2 := by rw [ht', orderOf_mul_mul_inv, ht]
+  have ht'2 : orderOf t' = 2 := by rw [ht', Monster.GMS.orderOf_conj_aux, ht]
   obtain ⟨S', hS'⟩ := IsPGroup.exists_le_sylow (p := 2) (P := Subgroup.zpowers t')
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht'2, pow_one]))
   obtain ⟨x, hx⟩ := MulAction.exists_smul_eq G S S'
   have hxt : x⁻¹ * t' * x ∈ (S : Subgroup G) := by
     have h := hS' (Subgroup.mem_zpowers t')
     rw [← hx] at h
-    exact mem_smul_sylow_iff.mp h
+    exact OddTransp.mem_conj_sylow_iff.mp h
   have hfix : rho t' (rho x α) = rho x α := by
     have h1 := (hmemB _).mp (hUB _ (hS ▸ hxt))
     rwa [map_mul, map_mul, map_inv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply,
@@ -190,7 +183,7 @@ theorem exists_ne_one_commute_of_unitary {K : Type} [Field K] [Finite K] (J : He
       rw [one_mul, inv_one, mul_one]
       exact hτα t' (hp ▸ hfix) ht'2
     · obtain ⟨h, hh1, hh2⟩ := htwo α (rho x α) α β (Ne.symm hp) hαβ
-      refine ⟨h, hh1, hτβ _ ?_ (by rw [orderOf_mul_mul_inv, ht'2])⟩
+      refine ⟨h, hh1, hτβ _ ?_ (by rw [Monster.GMS.orderOf_conj_aux, ht'2])⟩
       rw [map_mul, map_mul, map_inv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hh2,
         Equiv.Perm.inv_eq_iff_eq.mpr rfl, hfix]
   set φ := MulAut.conj (h * g) with hφ
@@ -201,11 +194,11 @@ theorem exists_ne_one_commute_of_unitary {K : Type} [Field K] [Finite K] (J : He
     have := (e ▸ hcomm).map φ.symm
     rwa [MulEquiv.symm_apply_apply] at this
   · have hzS : g * (z : G) * g⁻¹ ∈ U := by
-      rw [← hS, ← hg, mem_smul_sylow_iff]
+      rw [← hS, ← hg, OddTransp.mem_conj_sylow_iff]
       simp [mul_assoc]
     have hzc : ∀ u ∈ U, Commute u (g * (z : G) * g⁻¹) := by
       intro u hu
-      rw [← hS, ← hg, mem_smul_sylow_iff] at hu
+      rw [← hS, ← hg, OddTransp.mem_conj_sylow_iff] at hu
       have h2 : Commute (g⁻¹ * u * g) (z : G) :=
         Subtype.ext_iff.mp (Subgroup.mem_center_iff.mp hz ⟨_, hu⟩)
       have h3 := h2.conj g

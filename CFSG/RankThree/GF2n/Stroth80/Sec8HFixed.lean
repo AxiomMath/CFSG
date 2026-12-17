@@ -119,7 +119,7 @@ theorem sec8_comm_V1_LB (h310chi : Stroth310ChiStatement) (h53a : Stroth53aState
   have hlM : l ∈ M := hc.LB_le_M hl
   have hlH0 : l ∈ H0 M Z := hc.LB_le_H0 hl
   have hl2 : l ^ 2 ∈ Q := hc.sq_mem_Q_of_mem_LB hl
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hQn : ∀ a ∈ M, ∀ y ∈ Q, a * y * a⁻¹ ∈ Q := fun a ha y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 ha) y).mp hy
   have hlxcz : ∀ z ∈ Z, l * z * l⁻¹ = z := fun z hz => by
@@ -194,7 +194,7 @@ theorem sec8_comm_A1_le_V {hc : Ctx M Q Z B} {n : ℕ} {t r : G} (hs : Sec8Hyp h
     ∀ x ∈ (QB B ⊓ Sec8W1 M Q Z B t r) ⊔ Sec8V1 M Q Z B t r,
       ⁅l, x⁆ ∈ Vt M (LB M Q B) B Z t := by
   intro x hx
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hV1Q : Sec8V1 M Q Z B t r ≤ Q := sec8_V1_le_Q hc t r
   have hW1Q : Sec8W1 M Q Z B t r ≤ Q := sec8_W1_le_Q M Q Z B t r

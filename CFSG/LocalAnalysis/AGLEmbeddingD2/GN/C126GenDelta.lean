@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenPerm
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,20 +31,9 @@ theorem permAct_single (g : Perm (Fin N)) (i : Fin N) :
     rw [Equiv.Perm.inv_eq_iff_eq, eq_comm]
   simp only [this]
 
-theorem mem_evenWeight {x : Fin N → ZMod 2} : x ∈ evenWeight N ↔ ∑ i, x i = 0 := by
-  simp [evenWeight]
-
-theorem add_self_zmod_two (a : ZMod 2) : a + a = 0 := by
-  fin_cases a <;> decide
-
-theorem eq_one_of_ne_zero_zmod_two {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  fin_cases a
-  · exact absurd rfl h
-  · rfl
-
 theorem single_add_single_mem_evenWeight (i j : Fin N) :
     (Pi.single i (1 : ZMod 2) + Pi.single j 1 : Fin N → ZMod 2) ∈ evenWeight N := by
-  rw [mem_evenWeight]
+  rw [Quasithin.C124.mem_evenWeight_iff']
   simp only [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single', Finset.mem_univ,
     ite_true]
   decide
@@ -49,7 +42,7 @@ theorem evenWeight_le_closure_pairs (hN : 1 ≤ N) :
     evenWeight N ≤ AddSubgroup.closure {y : Fin N → ZMod 2 |
       ∃ i j : Fin N, i ≠ j ∧ y = Pi.single i 1 + Pi.single j 1} := by
   intro x hx
-  rw [mem_evenWeight] at hx
+  rw [Quasithin.C124.mem_evenWeight_iff'] at hx
   set P := AddSubgroup.closure {y : Fin N → ZMod 2 |
       ∃ i j : Fin N, i ≠ j ∧ y = Pi.single i 1 + Pi.single j 1} with hP
   let z : Fin N := ⟨0, hN⟩
@@ -57,13 +50,13 @@ theorem evenWeight_le_closure_pairs (hN : 1 ≤ N) :
     intro i
     by_cases hxi : x i = 0
     · simp [hxi]
-    · have h1 : x i = 1 := eq_one_of_ne_zero_zmod_two hxi
+    · have h1 : x i = 1 := zmod_two_eq_one hxi
       rw [h1]
       by_cases hiz : i = z
       · rw [hiz]
         have h0 : (Pi.single z (1 : ZMod 2) + Pi.single z 1 : Fin N → ZMod 2) = 0 := by
           funext l
-          exact add_self_zmod_two _
+          exact two_add_self _
         rw [h0]
         exact P.zero_mem
       · exact AddSubgroup.subset_closure ⟨i, z, hiz, rfl⟩
@@ -80,56 +73,10 @@ theorem evenWeight_le_closure_pairs (hN : 1 ≤ N) :
   rw [← hsum]
   exact AddSubgroup.sum_mem _ fun i _ => hterm i
 
-theorem exists_notMem_finset (s : Finset (Fin N)) (hs : s.card < N) : ∃ k : Fin N, k ∉ s := by
-  by_contra h
-  push Not at h
-  have : s = Finset.univ := Finset.eq_univ_of_forall h
-  rw [this, Finset.card_univ, Fintype.card_fin] at hs
-  exact lt_irrefl _ hs
-
 theorem c3_apply_of_ne {a b c l : Fin N} (ha : l ≠ a) (hb : l ≠ b) (hc : l ≠ c) :
     c3 a b c l = l := by
   unfold c3
   rw [Perm.mul_apply, swap_apply_of_ne_of_ne hb hc, swap_apply_of_ne_of_ne ha hb]
-
-theorem exists_alt_pair (hN : 4 ≤ N) {u v u' v' : Fin N} (huv : u ≠ v) (huv' : u' ≠ v') :
-    ∃ g ∈ alternatingGroup (Fin N), g u = u' ∧ g v = v' := by
-  classical
-  set s₁ : Perm (Fin N) := swap u u' with hs₁
-  have hv₁ : s₁ v ≠ u' := by
-    intro h
-    rw [hs₁] at h
-    have : v = u := by
-      have := congrArg (swap u u') h
-      simpa using this
-    exact huv this.symm
-  set s₂ : Perm (Fin N) := swap (s₁ v) v' with hs₂
-  have hu₂ : s₂ u' = u' := swap_apply_of_ne_of_ne hv₁.symm huv'
-  set g₀ : Perm (Fin N) := s₂ * s₁ with hg₀
-  have hg₀u : g₀ u = u' := by
-    rw [hg₀, Perm.mul_apply, hs₁, swap_apply_left]
-    exact hu₂
-  have hg₀v : g₀ v = v' := by
-    rw [hg₀, Perm.mul_apply, hs₂, swap_apply_left]
-  by_cases hsg : g₀ ∈ alternatingGroup (Fin N)
-  · exact ⟨g₀, hsg, hg₀u, hg₀v⟩
-  · have hc : 1 < (({u', v'} : Finset (Fin N))ᶜ).card := by
-      rw [Finset.card_compl]
-      have := Finset.card_le_two (a := u') (b := v')
-      simp only [Fintype.card_fin]
-      omega
-    obtain ⟨w, hw, z, hz, hwz⟩ := Finset.one_lt_card.1 hc
-    simp only [Finset.mem_compl, Finset.mem_insert, Finset.mem_singleton, not_or] at hw hz
-    refine ⟨swap w z * g₀, ?_, ?_, ?_⟩
-    · rw [Equiv.Perm.mem_alternatingGroup, map_mul, sign_swap hwz]
-      have h1 : sign g₀ = -1 := by
-        rcases Int.units_eq_one_or (sign g₀) with h | h
-        · exact absurd (Equiv.Perm.mem_alternatingGroup.2 h) hsg
-        · exact h
-      rw [h1]
-      decide
-    · rw [Perm.mul_apply, hg₀u, swap_apply_of_ne_of_ne (Ne.symm hw.1) (Ne.symm hz.1)]
-    · rw [Perm.mul_apply, hg₀v, swap_apply_of_ne_of_ne (Ne.symm hw.2) (Ne.symm hz.2)]
 
 theorem permAct_c3_add_apply {i j k : Fin N} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     (x : Fin N → ZMod 2) (l : Fin N) :
@@ -150,7 +97,7 @@ theorem permAct_c3_add_apply {i j k : Fin N} (hij : i ≠ j) (hjk : j ≠ k) (hi
     simp [this, hli, hlj]
   · have : (c3 i j k)⁻¹ l = l := by
       rw [Equiv.Perm.inv_eq_iff_eq, c3_apply_of_ne hli hlj hlk]
-    simp [this, hli, hlj, hlk, add_self_zmod_two]
+    simp [this, hli, hlj, hlk, two_add_self]
 
 theorem delta_irred (hN : 5 ≤ N) (hodd : Odd N) {U : AddSubgroup (Fin N → ZMod 2)}
     (hU : U ≤ evenWeight N) (hinv : ∀ g ∈ alternatingGroup (Fin N), ∀ x ∈ U, permAct g x ∈ U) :
@@ -163,7 +110,7 @@ theorem delta_irred (hN : 5 ≤ N) (hodd : Odd N) {U : AddSubgroup (Fin N → ZM
     by_contra h
     push Not at h
     exact hbot (eq_bot_iff.2 fun x hx => (AddSubgroup.mem_bot).2 (h x hx))
-  have hxe := mem_evenWeight.1 (hU hxU)
+  have hxe := Quasithin.C124.mem_evenWeight_iff'.1 (hU hxU)
   obtain ⟨i, hi⟩ : ∃ i, x i = 1 := by
     by_contra h
     push Not at h
@@ -171,12 +118,12 @@ theorem delta_irred (hN : 5 ≤ N) (hodd : Odd N) {U : AddSubgroup (Fin N → ZM
     funext l
     have h0 : x l = 0 := by
       by_contra h0
-      exact h l (eq_one_of_ne_zero_zmod_two h0)
+      exact h l (zmod_two_eq_one h0)
     simpa using h0
   obtain ⟨j, hj⟩ : ∃ j, x j = 0 := by
     by_contra h
     push Not at h
-    have h1 : ∀ l, x l = 1 := fun l => eq_one_of_ne_zero_zmod_two (h l)
+    have h1 : ∀ l, x l = 1 := fun l => zmod_two_eq_one (h l)
     have : ∑ l, x l = (N : ZMod 2) := by
       simp [h1]
     rw [this] at hxe
@@ -186,7 +133,7 @@ theorem delta_irred (hN : 5 ≤ N) (hodd : Odd N) {U : AddSubgroup (Fin N → ZM
   have hij : i ≠ j := fun h => by
     rw [h, hj] at hi
     exact zero_ne_one hi
-  obtain ⟨k, hk⟩ := exists_notMem_finset ({i, j} : Finset (Fin N))
+  obtain ⟨k, hk⟩ := exists_notMem_of_card_lt ({i, j} : Finset (Fin N))
     (lt_of_le_of_lt (Finset.card_le_two) (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
   obtain ⟨hki, hkj⟩ := hk
@@ -215,7 +162,7 @@ theorem delta_irred (hN : 5 ≤ N) (hodd : Odd N) {U : AddSubgroup (Fin N → ZM
         · simp [hli, hlj, hlk]
       rw [← this]
       exact hy
-    · have hxk1 : x k = 1 := eq_one_of_ne_zero_zmod_two hxk
+    · have hxk1 : x k = 1 := zmod_two_eq_one hxk
       refine ⟨j, k, hjk, ?_⟩
       have : permAct (c3 i j k) x + x = Pi.single j 1 + Pi.single k 1 := by
         funext l
@@ -223,7 +170,7 @@ theorem delta_irred (hN : 5 ≤ N) (hodd : Odd N) {U : AddSubgroup (Fin N → ZM
         simp only [Pi.add_apply, Pi.single_apply]
         by_cases hli : l = i
         · subst hli
-          simp [hi, hxk1, hij, hik, add_self_zmod_two]
+          simp [hi, hxk1, hij, hik, two_add_self]
         by_cases hlj : l = j
         · subst hlj
           simp [hi, hj, hli, hjk]
@@ -253,7 +200,7 @@ theorem delta_fix (hN : 3 ≤ N) (hodd : Odd N) {x : Fin N → ZMod 2} (hx : x �
     intro i j
     by_contra hne
     have hij : i ≠ j := fun h => hne (h ▸ rfl)
-    obtain ⟨k, hk⟩ := exists_notMem_finset ({i, j} : Finset (Fin N))
+    obtain ⟨k, hk⟩ := exists_notMem_of_card_lt ({i, j} : Finset (Fin N))
       (lt_of_le_of_lt (Finset.card_le_two) (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
     obtain ⟨hki, hkj⟩ := hk
@@ -268,14 +215,14 @@ theorem delta_fix (hN : 3 ≤ N) (hodd : Odd N) {x : Fin N → ZMod 2} (hx : x �
   have hsum : ∑ l, x l = (N : ZMod 2) * x ⟨0, by omega⟩ := by
     rw [Finset.sum_congr rfl (fun l _ => hconst l ⟨0, by omega⟩)]
     simp
-  rw [mem_evenWeight, hsum, hodd.natCast_zmod_two, one_mul] at hx
+  rw [Quasithin.C124.mem_evenWeight_iff', hsum, hodd.natCast_zmod_two, one_mul] at hx
   funext l
   rw [hconst l ⟨0, by omega⟩, hx]
   rfl
 
 theorem delta_four (hN : 5 ≤ N) {a b p : Fin N} (hab : a ≠ b) (hbp : b ≠ p) (hap : a ≠ p) :
     4 ≤ {y : Fin N → ZMod 2 | ∃ v ∈ evenWeight N, permAct (c3 a b p) v + v = y}.ncard := by
-  obtain ⟨u, hu⟩ := exists_notMem_finset ({a, b, p} : Finset (Fin N))
+  obtain ⟨u, hu⟩ := exists_notMem_of_card_lt ({a, b, p} : Finset (Fin N))
     (lt_of_le_of_lt (Finset.card_le_three) (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hu
   obtain ⟨hua, hub, hup⟩ := hu

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch1Chief
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.H13.L32A53c
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -14,19 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open CFSG.QuasithinUnique.Setup.Family
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_pCore_two_iff' {X : Subgroup G} (x : ↥X) :
-    x ∈ CFSG.pCore 2 ↥X ↔ (x : G) ∈ pCoreOf 2 X := (CFSG.mem_openPCoreOf_iff x).symm
-
-theorem exists_mem_cComp_of_not_isSolvable'' {X : Subgroup G} (hX : ¬ Group.IsSolvable ↥X) :
-    ∃ K : Subgroup G, K ∈ cComp X := by
-  have hne : perfectCore X ≠ ⊥ := fun h => hX ((isSolvable_iff_perfectCore_eq_bot X).mpr h)
-  obtain ⟨K, hK⟩ := (Set.toFinite
-    {K : Subgroup G | K ≠ ⊥ ∧ perfectCore K = K ∧ IsSubnormal K X}).exists_minimal
-    ⟨perfectCore X, hne, perfectCore_eq_self_of_perfect (perfectCore_perfect X),
-      A3.subnormal_perfectCore (IsSubnormal.refl X)⟩
-  exact ⟨K, mem_cComp_iff_minimal.mpr hK⟩
 
 namespace T53
 
@@ -52,7 +40,7 @@ theorem isSolvable_cH (h4 : Lemma14_7_4_two_three) (hQ : pCoreOf 2 (hY T L V₂ 
       intro g hg
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer_vH le_rfl hg⟩
-    have hsub : IsSubnormal (cH T L V V₂ Y) (hY T L V₂ Y) := A4.subnormal_of_normal inf_le_left hn
+    have hsub : IsSubnormal (cH T L V V₂ Y) (hY T L V₂ Y) := A3.subnormal_of_normal inf_le_left hn
     have := F6.isSylowIn_inf_of_isSubnormal hsub hS
     have e : T ⊓ cH T L V V₂ Y = R := by
       rw [hRdef, ← inf_assoc, inf_eq_left.mpr hTH]
@@ -76,7 +64,7 @@ theorem isSolvable_of_le_cH (h4 : Lemma14_7_4_two_three) (hQ : pCoreOf 2 (hY T L
 omit C in
 theorem exists_mem_cComp (hns : ¬ Group.IsSolvable ↥(hY T L V₂ Y)) :
     ∃ K : Subgroup G, K ∈ cComp (hY T L V₂ Y) :=
-  exists_mem_cComp_of_not_isSolvable'' hns
+  exists_mem_cComp_726 hns
 
 theorem not_le_centralizer_of_mem_cComp (h4 : Lemma14_7_4_two_three)
     (hQ : pCoreOf 2 (hY T L V₂ Y) ≠ ⊥) {K : Subgroup G} (hK : K ∈ cComp (hY T L V₂ Y)) :
@@ -151,7 +139,7 @@ theorem pCoreOf_eq_of_mem_cComp (h4 : Lemma14_7_4_two_three) (hQ : pCoreOf 2 (hY
         rw [hb, Subgroup.mem_bot] at this
         exact this
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      exact (mem_pCore_two_iff' _).mp h1
+      exact (szN4_mem_pCore_iff _).mp h1
     · exfalso
       have hNs' : Group.IsSolvable ↥(N.subgroupOf K) :=
         Group.isSolvable_of_isSolvable_injective

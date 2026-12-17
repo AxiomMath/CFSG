@@ -18,15 +18,6 @@ attribute [local irreducible] fi22Quad
 
 theorem fi22FormCoeff_lt (r k : ℕ) : fi22FormCoeff r k < 3 := Nat.mod_lt _ (by norm_num)
 
-theorem nat_any_iff {n : ℕ} {p : ℕ → Bool} :
-    (Nat.any n fun i _ => p i) = true ↔ ∃ i < n, p i = true := by
-  rw [Nat.any_eq_finRange_any, List.any_eq_true]
-  constructor
-  · rintro ⟨⟨i, hi⟩, -, h⟩
-    exact ⟨i, hi, h⟩
-  · rintro ⟨i, hi, h⟩
-    exact ⟨⟨i, hi⟩, List.mem_finRange _, h⟩
-
 theorem fi22Form_eq (r : ℕ) : fi22Form r = fi22Quad (trit fi22FormsBytes (752 * r)) := rfl
 
 theorem fi22InvForm_eq : fi22InvForm = fi22Quad (trit fi22InvFormBytes 0) := rfl
@@ -115,8 +106,8 @@ theorem fi22SeedLin_inv_apply (k : Fin 2) (v : Fi22V) :
 
 theorem det_fi22SeedLin (k : Fin 2) :
     LinearMap.det (fi22SeedLin k : Fi22V →ₗ[ZMod 3] Fi22V) = 1 := by
-  rw [fi22SeedLin, Matrix.GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply',
-    LinearMap.det_toLin', fi22SeedGL_val]
+  rw [fi22SeedLin, Matrix.GeneralLinearGroup.coe_toLin,
+    Matrix.det_mulVecLin, fi22SeedGL_val]
   split_ifs
   · exact det_mA matrixFacts
   · exact det_mB matrixFacts
@@ -268,3 +259,15 @@ theorem fi22EquivG_seedB :
     fi22SeedGL_one]
 
 end CFSG.Monster.B.Fischer
+
+namespace CertificateChecks.KernelFi22Omega
+open Equiv
+open CFSG.Monster.B.Fischer
+open scoped Pointwise
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelSpor.Fi22Nine.pP_mem (k : Nat) (hk : k < 2) : fi22GenPerm k ∈ fi22P := by
+  rw [fi22P_eq]
+  exact Subgroup.subset_closure ⟨⟨k, hk⟩, rfl⟩
+
+end CertificateChecks.KernelFi22Omega

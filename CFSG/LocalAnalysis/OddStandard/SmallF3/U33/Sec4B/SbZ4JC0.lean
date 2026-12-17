@@ -1,7 +1,9 @@
 module
 
 public import Aesop.BuiltinRules
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Data.Set.Defs
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Tactic.Finiteness.Attr

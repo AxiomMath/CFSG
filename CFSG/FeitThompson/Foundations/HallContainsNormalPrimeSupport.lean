@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.FeitThompson.Definitions.RawNormalPrimeSetCore
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -109,7 +110,7 @@ theorem IsHallSubgroup.normal_le [Finite G] {N H : Subgroup G} [N.Normal]
     have hset : Nat.card ((H : Set G) * (N : Set G)) = Nat.card (H ⊔ N : Subgroup G) :=
       Nat.card_congr (Set.equivOfEq (Subgroup.mul_normal H N).symm)
     rw [← hset]
-    exact natCard_mul_mul_natCard_inf H N
+    exact card_setMul_mul_card_inf H N
   obtain ⟨r, hr⟩ : Nat.card H ∣ Nat.card (H ⊔ N : Subgroup G) :=
     Subgroup.card_dvd_of_le le_sup_left
   have hkey : r * Nat.card (H ⊓ N : Subgroup G) = Nat.card N := by
@@ -142,5 +143,16 @@ theorem IsHallSubgroup.piCore_le [Finite G] {H : Subgroup G} (hH : IsHallSubgrou
   CFSG.FeitThompson.piCore_le fun _ hN hπ =>
     haveI := hN
     hH.le_of_isPiSubgroup hπ
+
+end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson
+
+public theorem exists_eq_pow_of_isPiNumber_singleton {q n : ℕ} (hn : n ≠ 0)
+    (h : IsPiNumber ({q} : Set ℕ) n) : ∃ a, n = q ^ a :=
+  ⟨n.primeFactorsList.length, Nat.eq_prime_pow_of_unique_prime_dvd hn
+    (fun hd hdvd => isPiNumber_iff.1 h _ (Nat.mem_primeFactors.2 ⟨hd, hdvd, hn⟩))⟩
 
 end CFSG.FeitThompson

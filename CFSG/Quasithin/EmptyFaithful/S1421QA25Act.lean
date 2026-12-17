@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421QA25Defs
 public import CFSG.Quasithin.Vol2.Ch1Quotient
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115SporadicMathieu
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,28 +16,14 @@ namespace QA25
 
 section Act
 
-theorem conj_injective_of_center_eq_bot {M : Type*} [Group M] (h : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  intro a b hab
-  have h1 : ∀ y : M, a * y * a⁻¹ = b * y * b⁻¹ := fun y => by
-    simpa [MulAut.conj_apply] using congrArg (fun φ : MulAut M => φ y) hab
-  have hz : a⁻¹ * b ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    calc y * (a⁻¹ * b) = a⁻¹ * (a * y * a⁻¹) * b := by group
-      _ = a⁻¹ * (b * y * b⁻¹) * b := by rw [h1 y]
-      _ = a⁻¹ * b * y := by group
-  rw [h, Subgroup.mem_bot] at hz
-  exact (inv_mul_eq_one.mp hz)
-
 theorem conj_bijective_of_isSporadic_M23
     {Y : Type} [Group Y] (h : IsSporadic .M23 Y) :
     Function.Bijective (MulAut.conj : Y →* MulAut Y) := by
   obtain ⟨e0⟩ := h
   let e : Y ≃* ↥CFSG.Blueprint.NativeSporadic.M23 := e0
   have hc : Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M23 = ⊥ :=
-    CFSG.Sporadic.Schreier.m23_center_eq_bot'
-  have hinj := conj_injective_of_center_eq_bot hc
+    ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
+  have hinj := conj_injective_of_center_bot hc
   have key : ∀ (c : Y) (z : ↥CFSG.Blueprint.NativeSporadic.M23),
       (MulAut.conj (e c) : MulAut _) z = e ((MulAut.conj c : MulAut Y) (e.symm z)) := by
     intro c z
@@ -51,25 +39,6 @@ theorem conj_bijective_of_isSporadic_M23
     have h3 : e ((MulAut.conj (e.symm g) : MulAut Y) y) = g * e y * g⁻¹ := by
       simp [MulAut.conj_apply]
     rw [h3, h2]
-
-theorem eq_of_le_of_odd_index {Y : Type*} [Group Y] [Finite Y] {S₀ S : Subgroup Y}
-    (hle : S₀ ≤ S) (hS : IsPGroup 2 ↥S) (hodd : ¬ 2 ∣ S₀.index) : S₀ = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hS
-  have h1 : (S₀.subgroupOf S).index ∣ 2 ^ k := hk ▸ Subgroup.index_dvd_card _
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have h2 : S₀.relIndex S ∣ S₀.index := Subgroup.relIndex_dvd_index_of_le hle
-  have hm0 : m = 0 := by
-    by_contra hm0
-    apply hodd
-    refine dvd_trans ?_ h2
-    show 2 ∣ (S₀.subgroupOf S).index
-    rw [hm]
-    exact dvd_pow_self 2 hm0
-  have h3 : S₀.relIndex S = 1 := by
-    show (S₀.subgroupOf S).index = 1
-    rw [hm, hm0, pow_zero]
-  exact le_antisymm hle (Subgroup.relIndex_eq_one.mp h3)
 
 theorem exists_stable_of_m23
     (hM : M23L34Diagram) {X : Type} [Group X] [Finite X] {Tb M A : Subgroup X}
@@ -111,7 +80,7 @@ theorem exists_stable_of_m23
     have h1 : (S₀.subgroupOf ⊤).index = S₀.index := Subgroup.relIndex_top_right S₀
     rw [h1]
     exact hd
-  have hrange : S₀ = φ.range := eq_of_le_of_odd_index hle hφ2 hodd
+  have hrange : S₀ = φ.range := eq_of_le_of_odd hle hφ2 hodd
   set A' : Subgroup ↥M := A.subgroupOf M with hA'def
   have hA' : IsPSL 3 2 2 ↥A' :=
     CFSG.SectionRank.statedClassicalModel_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAM) hA

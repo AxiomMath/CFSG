@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.SporadicRest
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestON
 public import CFSG.RankThree.PartOne.KS.ONPointwise
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,12 +19,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 section Generic
 
 variable {K : Type*} [Group K] [Finite K] {p : ℕ}
-
-omit [Finite K] in
-theorem aut_mul_conj_mul_inv (σ : MulAut K) (c : K) :
-    σ * MulAut.conj c * σ⁻¹ = MulAut.conj (σ c) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply]
 
 theorem fixes_centralizer_of_mem_core (hp : p.Prime)
     (hinj : Function.Injective (MulAut.conj : K →* MulAut K)) {a : K}
@@ -45,7 +42,7 @@ theorem fixes_centralizer_of_mem_core (hp : p.Prime)
   have h2 : σ * (MulAut.conj c * σ⁻¹ * (MulAut.conj c)⁻¹) = MulAut.conj (σ c * c⁻¹) := by
     have e1 : σ * (MulAut.conj c * σ⁻¹ * (MulAut.conj c)⁻¹) =
         (σ * MulAut.conj c * σ⁻¹) * (MulAut.conj c)⁻¹ := by group
-    rw [e1, aut_mul_conj_mul_inv, map_mul, map_inv]
+    rw [e1, Fischer.mul_conj_mul_inv, map_mul, map_inv]
   rw [h2] at h1
   set w : K := σ c * c⁻¹ with hw
   have hwa : w * a = a * w := by
@@ -132,7 +129,7 @@ theorem core_centralizer_conj_onSevenX0 (g : Pv) :
   have h := core_centralizer_onSevenX0
   have hmap := map_glaPPrimeCoreOf_of_injective 7 (MulAut.conj g⁻¹).toMonoidHom
     (MulAut.conj g⁻¹).injective (Subgroup.centralizer ({g * onSevenX0 * g⁻¹} : Set Pv))
-  have hc := map_inf_centralizer_of_injective (MulAut.conj g⁻¹).toMonoidHom
+  have hc := map_inf_centralizer_singleton (MulAut.conj g⁻¹).toMonoidHom
     (MulAut.conj g⁻¹).injective ⊤ (g * onSevenX0 * g⁻¹)
   rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj g⁻¹).surjective, top_inf_eq] at hc
   have hx : (MulAut.conj g⁻¹).toMonoidHom (g * onSevenX0 * g⁻¹) = onSevenX0 := by
@@ -213,12 +210,12 @@ theorem isLocallyBalancedAbs_seven_two_Pv (hcen : Subgroup.center ↥Pv = ⊥) :
     apply onSevenX0_ne_one
     calc onSevenX0 = g⁻¹ * (g * onSevenX0 * g⁻¹) * g := by group
       _ = 1 := by rw [h2]; group
-  exact Cross.localDeltaIn_eq_bot_of_core_bot haD ha1
+  exact Timmesfeld.CrossChar.localDeltaIn_eq_bot_of_core_eq_bot haD ha1
     (core_eq_bot_of_pow hp hinj (core_centralizer_conj_onSevenX0 g) (pow_seven_of_fixes hin g) hH)
 
 theorem sporadicTwoPairHolds_ONan_seven : SporadicTwoPairHolds .ONan 7 := by
   intro S _ _ _ hnab ⟨e⟩
-  have hcenS : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcenS : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   let φ : S ≃* Pv := e.trans onEquivPv
   have hcen : Subgroup.center ↥Pv = ⊥ := by
     have h := CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv φ

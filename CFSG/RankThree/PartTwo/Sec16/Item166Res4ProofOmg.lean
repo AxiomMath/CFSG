@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 public import CFSG.RankThree.PartTwo.Sec16.Item166StepsProofNoSz
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
 
 public section
 
@@ -20,14 +22,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 namespace Proof166Res4
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_ne_comm_of_isQuasisimple {Q : Type*} [Group Q] (hq : CFSG.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hq
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a, b, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
 
 omit [Finite G] in
 theorem map_conj_one_zpowers (c : G) :
@@ -69,7 +63,7 @@ theorem points_of_other (h : Sec17Std G A c L Y₀) (h1514 : Item1514 A (lB A) c
     ¬ IsL3TwoPow L' ∧
       IsEmpty (↥L' ⧸ aschbacherSolvableCore 3 ↥L' ≃* CFSG.Blueprint.NativeSporadic.J2) := by
   obtain ⟨e⟩ := nonempty_thetaQuot_equiv_of_point h h1514 hMeets hc' hL'
-  refine ⟨fun ⟨n, hn, hiso⟩ => hL ⟨n, hn, Proof1515.isoLThreePi_congr e hiso⟩, ⟨fun φ => ?_⟩⟩
+  refine ⟨fun ⟨n, hn, hiso⟩ => hL ⟨n, hn, Sec15.isoLThreePi_of_mulEquiv' e hiso⟩, ⟨fun φ => ?_⟩⟩
   exact hJ2.false (e.symm.trans φ)
 
 theorem points_of_hj (h : Sec17Std G A c L Y₀) (h1514 : Item1514 A (lB A) c L)
@@ -80,7 +74,7 @@ theorem points_of_hj (h : Sec17Std G A c L Y₀) (h1514 : Item1514 A (lB A) c L)
   obtain ⟨e⟩ := nonempty_thetaQuot_equiv_of_point h h1514 hMeets hc' hL'
   obtain ⟨φ⟩ := hJ2
   rintro ⟨n, -, hiso⟩
-  exact KFacts.KS14.ks17J2NotList.1 2 n (Proof1515.isoLThreePi_congr (e.trans φ) hiso)
+  exact KFacts.KS14.ks17J2NotList.1 2 n (Sec15.isoLThreePi_of_mulEquiv' (e.trans φ) hiso)
 
 end Points
 
@@ -90,19 +84,19 @@ theorem isL3TwoPow_of_isLThreeEpsAt_two {A : Subgroup G} (hch : Chosen136 A) {c'
     IsL3TwoPow L' := by
   rcases (hch.2 c' hc' L' hL').1 with hφ | ⟨p, e, hp, he, hiso⟩ | hφ | hφ | hφ
   · obtain ⟨φ⟩ := hφ
-    exact (KFacts.KS14.not_isLThreeEpsAt_j2 2 k (Sec15.IsLThreeEpsAt.of_mulEquiv φ hε)).elim
+    exact (KFacts.KS14.not_isLThreeEpsAt_j2 2 k (Main148.isLThreeEpsAt_congr148 φ hε)).elim
   · by_cases hp2 : p = 2
     · subst hp2
       exact ⟨e, he, hiso⟩
     · exact (not_isLThreeEpsAt_two_of_isoLThreePi hp2 he hiso hk hε).elim
   · obtain ⟨φ⟩ := hφ
     refine (Item148Rank.not_isLThreeEpsAt_of_card_2520 ?_ 2 k
-      (Sec15.IsLThreeEpsAt.of_mulEquiv φ hε)).elim
+      (Main148.isLThreeEpsAt_congr148 φ hε)).elim
     exact KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1
   · obtain ⟨φ⟩ := hφ
-    exact (KFacts.KS14.not_isLThreeEpsAt_M22 2 k (Sec15.IsLThreeEpsAt.of_mulEquiv φ hε)).elim
+    exact (KFacts.KS14.not_isLThreeEpsAt_M22 2 k (Main148.isLThreeEpsAt_congr148 φ hε)).elim
   · obtain ⟨φ⟩ := hφ
-    exact (KFacts.KS14.not_isLThreeEpsAt_M12 2 k (Sec15.IsLThreeEpsAt.of_mulEquiv φ hε)).elim
+    exact (KFacts.KS14.not_isLThreeEpsAt_M12 2 k (Main148.isLThreeEpsAt_congr148 φ hε)).elim
 
 theorem pPrimeCore_eq_pCore_of_isSimpleGroup {A J : Subgroup G} (hJ : J ∈ scriptY4 A (lB A))
     (hs : IsSimpleGroup (↥J ⧸ CFSG.pCore 2 ↥J)) : CFSG.pPrimeCore 3 ↥J = CFSG.pCore 2 ↥J :=
@@ -126,20 +120,20 @@ theorem false_of_isoLThreePi_two (h148 : Item148 A (lB A)) (hAab : IsMulCommutat
   let e : ↥J ⧸ CFSG.pPrimeCore 3 ↥J ≃* ↥J ⧸ CFSG.pCore 2 ↥J :=
     QuotientGroup.quotientMulEquivOfEq hO
   have hK : Sec4.IsoLThreePi (↥J ⧸ CFSG.pPrimeCore 3 ↥J) 2 m :=
-    Proof1515.isoLThreePi_congr e.symm hiso
+    Sec15.isoLThreePi_of_mulEquiv' e.symm hiso
   have hKq : CFSG.IsQuasisimple (↥J ⧸ CFSG.pPrimeCore 3 ↥J) :=
     Proof1515.isQuasisimple_quot_pPrimeCore hJ
   have hKs : IsSimpleGroup (↥J ⧸ CFSG.pPrimeCore 3 ↥J) := by
     have := hs
     exact e.isSimpleGroup
-  have hKnab := exists_ne_comm_of_isQuasisimple hKq
+  have hKnab := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq
   rcases Proof1515.cases148_of_mem_scriptY4 h148 hAab hJ hJΔ with h2 | h3 | h4 | h5
   ·
     obtain ⟨c', hc', -, L', hL', hcase⟩ := h2
     rcases hcase with hφ | ⟨-, hφ⟩ | ⟨p, f, e', hp, hf, he', hisoL, hε⟩ | ⟨-, h6 | hφ⟩
     ·
       obtain ⟨φ⟩ := hφ
-      exact hpts c' L' hc' hL' ⟨m, hm, Proof1515.isoLThreePi_congr φ hK⟩
+      exact hpts c' L' hc' hL' ⟨m, hm, Sec15.isoLThreePi_of_mulEquiv' φ hK⟩
     ·
       obtain ⟨φ⟩ := hφ
       exact (isEmpty_mulEquiv_a7_of_isoLThreePi_two hm hK).false φ
@@ -151,7 +145,7 @@ theorem false_of_isoLThreePi_two (h148 : Item148 A (lB A)) (hAab : IsMulCommutat
     ·
       obtain ⟨φ⟩ := hφ
       refine not_isoLThreePi_of_card_small (Or.inl ?_) 2 m hK
-      rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_five]
+      rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
   ·
     obtain ⟨c', L', -, -, -, hON | hφ | ⟨h7, hφ⟩⟩ := h3
     · exact not_isTripleCover_of_isSimpleGroup hKs hKnab hON
@@ -179,7 +173,7 @@ theorem false_of_alt5 (h148 : Item148 A (lB A))
   have hO := pPrimeCore_eq_pCore_of_isSimpleGroup hJ hs
   have h60 : Nat.card (↥J ⧸ CFSG.pPrimeCore 3 ↥J) = 60 := by
     rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hO).trans φ5).toEquiv,
-      card_alternatingGroup_five]
+      card_alternatingGroup_fin_five]
   rcases Proof1515.cases148_of_mem_scriptY4 h148 hAab hJ hJΔ with h2 | h3 | h4 | h5
   ·
     obtain ⟨c', hc', -, L', hL', hcase⟩ := h2
@@ -191,7 +185,7 @@ theorem false_of_alt5 (h148 : Item148 A (lB A))
     ·
       obtain ⟨φ⟩ := hφ
       have h := Nat.card_congr φ.toEquiv
-      rw [h60, card_alternatingGroup_seven] at h
+      rw [h60, card_alt7] at h
       omega
     ·
       exact not_isLThreeEpsAt_of_card_small (Or.inl h60) p f hε
@@ -206,7 +200,7 @@ theorem false_of_alt5 (h148 : Item148 A (lB A))
     obtain ⟨hφ, -, -⟩ := h4
     obtain ⟨φ⟩ := hφ
     have h := Nat.card_congr φ.toEquiv
-    rw [h60, card_alternatingGroup_ten] at h
+    rw [h60, card_alt_ten] at h
     omega
   ·
     obtain ⟨-, -, n, -, -, -, -, -, hiso, -⟩ := h5

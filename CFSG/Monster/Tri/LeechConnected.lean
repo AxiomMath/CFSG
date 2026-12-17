@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Tri.LeechOrbits
 public import Certificates.Certificate16024
+import Certificates.Kernel.Tri.Leech10047
 
 public noncomputable section
 
@@ -139,12 +140,6 @@ theorem shortHit_one : shortHit shortKlev 1 = true :=
 theorem shortHit_sixtyFour : shortHit shortKlev 64 = true :=
   shortHit_iff.2 ⟨by norm_num, dec_sixtyFour_mem_shortSet⟩
 
-theorem leechIdx3_size : leechIdx3.size = 275 :=
-  Certificates.certificate16024.1
-
-theorem leechIdx4_size : leechIdx4.size = 88 :=
-  Certificates.certificate16024.2
-
 theorem commonNeighbors_v0_dec_one :
     (shortGraph.induce (shortGraph.commonNeighbors v0 (dec 1))).Preconnected ∧
       (shortGraph.commonNeighbors v0 (dec 1)).ncard = 275 := by
@@ -152,7 +147,7 @@ theorem commonNeighbors_v0_dec_one :
     leechCheck_parts.2.2.2.1
   refine ⟨hp, ?_⟩
   rw [hr, Set.ncard_range_of_injective hi, Nat.card_eq_fintype_card, Fintype.card_fin,
-    leechIdx3_size]
+    CertificateChecks.KernelLeech.sz3]
 
 theorem commonNeighbors_v0_dec_sixtyFour :
     (shortGraph.induce (shortGraph.commonNeighbors v0 (dec 64))).Preconnected ∧
@@ -161,11 +156,7 @@ theorem commonNeighbors_v0_dec_sixtyFour :
     leechCheck_parts.2.2.2.2.2.1
   refine ⟨hp, ?_⟩
   rw [hr, Set.ncard_range_of_injective hi, Nat.card_eq_fintype_card, Fintype.card_fin,
-    leechIdx4_size]
-
-theorem kOp_injective (K : OLq) : Function.Injective (kOp K) := fun a b h => by
-  have := congrArg (kOp K⁻¹) h
-  rwa [kOp_inv_apply, kOp_inv_apply] at this
+    CertificateChecks.KernelLeech.sz4]
 
 theorem kOp_kOp_inv_apply (K : OLq) (x : L2) : kOp K (kOp K⁻¹ x) = x := by
   simpa using kOp_inv_apply K⁻¹ x
@@ -199,11 +190,11 @@ theorem neighborSet_kOp (K : OLq) (x : L2) :
 theorem ncard_commonNeighbors_kOp (K : OLq) (x y : L2) :
     (shortGraph.commonNeighbors (kOp K x) (kOp K y)).ncard =
       (shortGraph.commonNeighbors x y).ncard := by
-  rw [commonNeighbors_kOp, Set.ncard_image_of_injective _ (kOp_injective K)]
+  rw [commonNeighbors_kOp, Set.ncard_image_of_injective _ (B.Co2.kOp_injective K)]
 
 theorem ncard_neighborSet_kOp (K : OLq) (x : L2) :
     (shortGraph.neighborSet (kOp K x)).ncard = (shortGraph.neighborSet x).ncard := by
-  rw [neighborSet_kOp, Set.ncard_image_of_injective _ (kOp_injective K)]
+  rw [neighborSet_kOp, Set.ncard_image_of_injective _ (B.Co2.kOp_injective K)]
 
 theorem preconnected_induce_of_image_kOp (K : OLq) {s : Set L2}
     (h : (shortGraph.induce (kOp K '' s)).Preconnected) : (shortGraph.induce s).Preconnected := by
@@ -235,7 +226,7 @@ theorem exists_kOp_eq_pair_three
     (h : qL (x + y) = 1) : ∃ K : OLq, kOp K x = v0 ∧ kOp K y = dec 1 := by
   obtain ⟨K, i, h1, h2⟩ := exists_kOp_eq_seed hx hy
   have hq : qL (v0 + seed i) = 1 := by
-    rw [← h1, ← h2, ← map_add, qL_kOp]
+    rw [← h1, ← h2, ← map_add, CFSG.Monster.B.TwoA.Unitary.qL_kOp]
     exact h
   obtain rfl := (seed_qL i).1 hq
   exact ⟨K, h1, h2⟩

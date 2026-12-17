@@ -62,7 +62,7 @@ theorem exists_model_data {G : Type} [Group G] [Finite G] {L T : Subgroup G} [hL
   have hS : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     B6.isSylowTwoOf_inf_normal hTsyl le_top (by rw [Subgroup.normalizer_eq_top_iff.mpr hLn])
   have hSL : CFSG.QuasithinUnique.IsSylowTwoOf ((T ⊓ L).subgroupOf L) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_subgroupOf_top hS
+    isSylowTwoOf_top_subgroupOf hS
   set S₀ := ((T ⊓ L).subgroupOf L).map φ₀.toMonoidHom with hS₀
   have hS₀2 : IsPGroup 2 S₀ := hSL.2.1.map _
   have hidx₀ : ¬ 2 ∣ S₀.index := by

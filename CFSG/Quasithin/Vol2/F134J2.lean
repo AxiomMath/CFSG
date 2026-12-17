@@ -6,6 +6,10 @@ public import CFSG.Walter.W67.W1Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.Quasithin.Recognition.CertOvergroup
 public import CFSG.Quasithin.Vol2.F134Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -353,42 +357,6 @@ theorem exists_pow_of_mem_zpowers {x v : GL (Fin 14) (ZMod 5)} (hx : orderOf x =
   rw [mem_zpowers_iff_mem_range_orderOf, hx] at hv
   simpa using hv
 
-theorem card_inf_centralizer_conj {G : Type*} [Group G] {K : Subgroup G} {h : G} (hh : h ∈ K)
-    (z : G) : Nat.card ↥(K ⊓ Subgroup.centralizer ({h * z * h⁻¹} : Set G)) =
-      Nat.card ↥(K ⊓ Subgroup.centralizer ({z} : Set G)) := by
-  have hmap : (K ⊓ Subgroup.centralizer ({z} : Set G)).map (MulAut.conj h).toMonoidHom =
-      K ⊓ Subgroup.centralizer ({h * z * h⁻¹} : Set G) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨y, ⟨hyK, hyz⟩, rfl⟩
-      refine ⟨K.mul_mem (K.mul_mem hh hyK) (K.inv_mem hh), ?_⟩
-      calc h * y * h⁻¹ * (h * z * h⁻¹) = h * (y * z) * h⁻¹ := by group
-        _ = h * (z * y) * h⁻¹ := by rw [hyz]
-        _ = _ := by group
-    · rintro ⟨hxK, hxz⟩
-      refine ⟨h⁻¹ * x * h, ⟨K.mul_mem (K.mul_mem (K.inv_mem hh) hxK) hh, ?_⟩, by group⟩
-      calc h⁻¹ * x * h * z = h⁻¹ * (x * (h * z * h⁻¹)) * h := by group
-        _ = h⁻¹ * ((h * z * h⁻¹) * x) * h := by rw [hxz]
-        _ = _ := by group
-  rw [← hmap]
-  exact (Nat.card_congr (Subgroup.equivMapOfInjective _ _ (MulAut.conj h).injective).toEquiv).symm
-
-theorem centralizer_inv_singleton {G : Type*} [Group G] (z : G) :
-    Subgroup.centralizer ({z⁻¹} : Set G) = Subgroup.centralizer ({z} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * z = z * (z⁻¹ * x) * z := by group
-      _ = z * (x * z⁻¹) * z := by rw [h]
-      _ = z * x := by group
-  · intro h
-    calc x * z⁻¹ = z⁻¹ * (z * x) * z⁻¹ := by group
-      _ = z⁻¹ * (x * z) * z⁻¹ := by rw [h]
-      _ = z⁻¹ * x := by group
-
 theorem j2_P0 {K : Subgroup (GL (Fin 14) (ZMod 5))}
     (hK : (K : Set (GL (Fin 14) (ZMod 5))) = j2H0) (hcard : Nat.card K = 1152) :
     ∃ x1 x2 : GL (Fin 14) (ZMod 5), x1 ∈ K ∧ x2 ∈ K ∧ orderOf x1 = 3 ∧ orderOf x2 = 3 ∧
@@ -537,7 +505,7 @@ theorem j2_model_key {K : Subgroup (GL (Fin 14) (ZMod 5))}
     rw [MulAut.conj_inv_apply] at h
     exact h
   have hcntg : ∀ z, j2Cnt K ((g : GL (Fin 14) (ZMod 5)) * z * (g : GL (Fin 14) (ZMod 5))⁻¹) =
-      j2Cnt K z := fun z => card_inf_centralizer_conj g.2 z
+      j2Cnt K z := fun z => ru_card_inf_centralizer_conj g.2 z
   have hP0max : ∀ z ∈ P0, j2Cnt K z = 72 → z ∈ Subgroup.zpowers x1 := by
     intro z hz hcz
     rw [hP0def] at hz
@@ -592,29 +560,6 @@ theorem card_inf_centralizer_map {X Y : Type*} [Group X] [Group Y] (φ : X →* 
       rw [map_mul, map_mul, hxy]
   rw [← hmap]
   exact (Nat.card_congr (Subgroup.equivMapOfInjective _ _ hφ).toEquiv).symm
-
-theorem card_inf_centralizer_conj' {G : Type*} [Group G] {H : Subgroup G} {t : G}
-    (ht : ∀ x ∈ H, t * x * t⁻¹ ∈ H) (ht' : ∀ x ∈ H, t⁻¹ * x * t ∈ H) (z : G) :
-    Nat.card ↥(H ⊓ Subgroup.centralizer ({t * z * t⁻¹} : Set G)) =
-      Nat.card ↥(H ⊓ Subgroup.centralizer ({z} : Set G)) := by
-  have hmap : (H ⊓ Subgroup.centralizer ({z} : Set G)).map (MulAut.conj t).toMonoidHom =
-      H ⊓ Subgroup.centralizer ({t * z * t⁻¹} : Set G) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨y, ⟨hyH, hyz⟩, rfl⟩
-      refine ⟨ht y hyH, ?_⟩
-      calc t * y * t⁻¹ * (t * z * t⁻¹) = t * (y * z) * t⁻¹ := by group
-        _ = t * (z * y) * t⁻¹ := by rw [hyz]
-        _ = _ := by group
-    · rintro ⟨hxH, hxz⟩
-      refine ⟨t⁻¹ * x * t, ⟨ht' x hxH, ?_⟩, by group⟩
-      calc t⁻¹ * x * t * z = t⁻¹ * (x * (t * z * t⁻¹)) * t := by group
-        _ = t⁻¹ * ((t * z * t⁻¹) * x) * t := by rw [hxz]
-        _ = _ := by group
-  rw [← hmap]
-  exact (Nat.card_congr (Subgroup.equivMapOfInjective _ _ (MulAut.conj t).injective).toEquiv).symm
 
 theorem j2_embedding {X : Type} [Group X] (e : X ≃* NativeSporadic.Carrier .J2) :
     ∃ φ : X →* GL (Fin 14) (ZMod 5), Function.Injective φ ∧ (∀ x, φ x ∈ seedGroup) ∧
@@ -726,7 +671,7 @@ theorem noE9Config_j2 :
   have htH : ∀ t ∈ T ⊓ Subgroup.normalizer (P : Set A), ∀ x ∈ P ⊔ (T ⊓ L),
       t * x * t⁻¹ ∈ P ⊔ (T ⊓ L) := by
     intro t ht
-    refine conj_mem_sup (fun p hp => Subgroup.mem_sup_left ?_)
+    refine mono_conj_mem_sup (fun p hp => Subgroup.mem_sup_left ?_)
       (fun s hs => Subgroup.mem_sup_right ?_)
     · exact (Subgroup.mem_normalizer_iff.mp ht.2 p).1 hp
     · exact ⟨T.mul_mem (T.mul_mem ht.1 hs.1) (T.inv_mem ht.1), hL.conj_mem s hs.2 t⟩
@@ -740,7 +685,7 @@ theorem noE9Config_j2 :
     have hyL : t * (x₀ : A) * t⁻¹ ∈ L := hcfg.le hyP
     have hc : j2Cnt K (φ ⟨t * (x₀ : A) * t⁻¹, hyL⟩) = 72 := by
       rw [← hcA, ← hy₀'c, ← hcA]
-      exact card_inf_centralizer_conj' (H := P ⊔ (T ⊓ L)) (htH t ht)
+      exact card_inf_centralizer_conj_normalizing (H := P ⊔ (T ⊓ L)) (htH t ht)
         (fun x hx => by simpa using htH t⁻¹ (hinvT t ht) x hx) (x₀ : A)
     have hmem : φ ⟨t * (x₀ : A) * t⁻¹, hyL⟩ ∈ PK := by
       rw [hPKdef]

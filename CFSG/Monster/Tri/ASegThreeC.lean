@@ -7,31 +7,27 @@ public import CFSG.Monster.GMS.LeechOddThreeC
 public import CFSG.Monster.GMS.LeechCohThreeC
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
-public import Certificates.Certificate3024
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10069
 public import Certificates.Certificate10070
 public import Certificates.Certificate10071
-public import Certificates.Certificate10072
 public import Certificates.Certificate10073
-public import Certificates.Certificate10074
 public import Certificates.Certificate10075
-public import Certificates.Certificate10076
 public import Certificates.Certificate8955
 public import CFSG.Monster.B.Recog.GenericShortCycles
 public import CFSG.Monster.GMS.F1Basic
 public import CFSG.Monster.GMS.S37Four
 public import CFSG.Monster.GMS.S5
 public import CFSG.Monster.Tri.ASegSkeleton
-public import Certificates.Certificate10076Base
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.Sporadic.Co1.Module.PairsCheckInputs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +45,7 @@ theorem card_threeC_nbr
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀)
     (hOT : OddTypeOrders a z₀) {x y c : G} (hx : IsConj a x) (hy : y ∈ typeSet a z₀ x .threeC)
     (hc : c ∈ twoANbr a x) : 3343141 < Nat.card ↥(C[x] ⊓ C[y] ⊓ C[c]) := by
-  have hprod := S37.card_mul_card_le (A := C[x] ⊓ C[y]) (B := C[x] ⊓ C[c]) (L := C[x])
+  have hprod := card_mul_card_le_card_inf_mul_card_of_le (A := C[x] ⊓ C[y]) (B := C[x] ⊓ C[c]) (L := C[x])
     inf_le_left inf_le_left
   have heq : (C[x] ⊓ C[y]) ⊓ (C[x] ⊓ C[c]) = C[x] ⊓ C[y] ⊓ C[c] := by
     ext g
@@ -77,7 +73,7 @@ theorem exists_second_involution
     intro g hg
     have hgt : g * t₁ * g⁻¹ ∈ C[x] ⊓ C[y] ⊓ C[c] :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hg ht₁) (Subgroup.inv_mem _ hg)
-    have h2 : orderOf (g * t₁ * g⁻¹) = 2 := by rw [orderOf_conj_eq, ht₁2]
+    have h2 : orderOf (g * t₁ * g⁻¹) = 2 := by rw [GMS.orderOf_conj_aux, ht₁2]
     have h3 := hcon _ hgt h2
     refine ⟨⟨hg.1.1, hg.1.2⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     calc g * t₁ = g * t₁ * g⁻¹ * g := by group
@@ -116,18 +112,18 @@ theorem aseg_h3C_of
     · intro hay
       exact hna a₁ hxa (commute_of_adj' ha hay).symm
   refine homotopic_walks_three (aseg_h88_of hμ) (fun t ht =>
-    hnull t (mul_self_eq_one_of_orderOf ht) (ne_one_of_orderOf ht)) ?_ ?_ ?_ ?_ ?_
+    hnull t (mul_self_of_orderOf_eq_two ht) (fendel_ne_one ht)) ?_ ?_ ?_ ?_ ?_
   ·
     intro t htT ht2 a₁ b₁ hxa hab hby hta
-    obtain ⟨b₂, hb₂t, hb₂a, hb₂y⟩ := aseg_h810_of I hG F t (mul_self_eq_one_of_orderOf ht2)
-      (ne_one_of_orderOf ht2) a₁ y hta (mem_twoStab.1 htT).2 (hdist a₁ b₁ hxa hab hby)
+    obtain ⟨b₂, hb₂t, hb₂a, hb₂y⟩ := aseg_h810_of I hG F t (mul_self_of_orderOf_eq_two ht2)
+      (fendel_ne_one ht2) a₁ y hta (mem_twoStab.1 htT).2 (hdist a₁ b₁ hxa hab hby)
       (hna a₁ hxa).symm
     exact ⟨b₂, hb₂a.symm, hb₂y, hb₂t⟩
   ·
     intro a₁ b₁ hxa hab hby
     obtain ⟨i, hii, hi1, hiy, hia, hix⟩ := aseg_h83_2_of hG F y a₁ x
       (by rw [SimpleGraph.dist_comm]; exact hdist a₁ b₁ hxa hab hby) hxa.symm
-    exact ⟨i, mem_twoStab.2 ⟨hix, hiy⟩, orderOf_eq_two_of_mul_self hii hi1, hia⟩
+    exact ⟨i, mem_twoStab.2 ⟨hix, hiy⟩, orderOf_eq_two' hii hi1, hia⟩
   ·
     intro a₁ hxa t₁ ht₁T ht₁2 ht₁a
     have hc : (a₁ : G) ∈ twoANbr a (x : G) := (S57.adj_iff_mem_twoANbr ha x a₁).1 hxa

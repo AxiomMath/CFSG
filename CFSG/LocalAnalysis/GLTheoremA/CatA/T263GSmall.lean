@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bL28
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bU33
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bTits
 import CFSG.GH74.GLS.LU.Local.FiveCbarF
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,31 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T263
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA
-
-theorem t263_n_eq_one_of_mark {lab : CFSG.Assembly.LargeEvenLabel}
-    (hc : CFSG.StandardType.markChar lab = 2) (hd : CFSG.StandardType.markDeg lab = 1) : lab.n = 1 := by
-  obtain ⟨t, r, n⟩ := lab
-  cases t <;> simp [CFSG.StandardType.markChar, CFSG.StandardType.markDeg] at hc hd ⊢ <;>
-    (try split_ifs at hd) <;> omega
-
-theorem t263_not_sq_dvd_120 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 2 ∣ 120 := by
-  intro hd
-  have hpd : p ∣ 2 ^ 3 * 3 * 5 := (dvd_pow_self p two_ne_zero).trans hd
-  rcases (Nat.Prime.dvd_mul hp).1 hpd with h | h
-  · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-    · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-    · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h
-      subst this
-      norm_num at hd
-  · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 5)).1 h
-    subst this
-    norm_num at hd
-
-theorem t263_card_mulAut_alt8 : Nat.card (MulAut (alternatingGroup (Fin 8))) = 40320 := by
-  rw [← Nat.card_eq_of_bijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 8 (by norm_num) (by norm_num))]
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
 
 theorem t263_marking_one_of_alt6 {X : Type} [Group X] (hX : commutator X = ⊤)
     [IsSimpleGroup (X ⧸ Subgroup.center X)] (e : X ⧸ Subgroup.center X ≃* alternatingGroup (Fin 6)) :
@@ -47,7 +23,7 @@ theorem t263_marking_one_of_alt6 {X : Type} [Group X] (hX : commutator X = ⊤)
   have hnab := CFSG.StandardType.exists_mul_ne_mul_centerQuot_of_perfect hX inferInstance
   let θ := e.trans e₆.symm
   refine ⟨hX, ⟨.B2der, 0, 1⟩, ⟨le_rfl, rfl, rfl⟩, ZMod 2, inferInstance, inferInstance, hK, ?_⟩
-  exact ⟨θ.symm.isSimpleGroup, CFSG.StandardType.nonabelian_of_mulEquiv θ hnab, θ, rfl⟩
+  exact ⟨θ.symm.isSimpleGroup, exists_noncomm_of_mulEquiv' θ hnab, θ, rfl⟩
 
 section Marking
 
@@ -60,7 +36,7 @@ theorem t263_marking_one_of_alt8 {X : Type} [Group X] (hX : commutator X = ⊤)
     (CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hX h)
   intro lab R _ I F θ hlab
   obtain ⟨-, -, hc, hd⟩ := hlab
-  exact t263_n_eq_one_of_mark hc hd
+  exact S265.quFour_n_one hc hd
 
 theorem t263Vac_ambAlt : T263Vac t263GAmbAlt := by
   intro p hp hp2 Ω _ _ S B hSn hSq hSp hQ hF2 hB h4 hT hC
@@ -73,8 +49,8 @@ theorem t263Vac_ambAlt : T263Vac t263GAmbAlt := by
   ·
     refine t263_false_of_not_sq_dvd hp hvh hC e ?_
     show ¬ p ^ 2 ∣ Nat.card (MulAut (alternatingGroup (Fin 5)))
-    rw [CFSG.GH74.GLS.LU.Local.Five.nat_card_mulAut_alternatingGroup_five]
-    exact t263_not_sq_dvd_120 hp hp2
+    rw [RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five]
+    exact not_sq_dvd_120 hp hp2
   ·
     by_cases hp3 : p = 3
     · subst hp3
@@ -90,7 +66,7 @@ theorem t263Vac_ambAlt : T263Vac t263GAmbAlt := by
       exact hF2 rfl (t263_marking_one_of_alt8 hSq.1 e)
     · refine t263_false_of_not_sq_dvd hp hvh hC e ?_
       show ¬ p ^ 2 ∣ Nat.card (MulAut (alternatingGroup (Fin 8)))
-      rw [t263_card_mulAut_alt8]
+      rw [MovingAround.BalanceFromYS.card_mulAut_alt8]
       exact not_sq_dvd_of_dvd_smooth_mul (a := 7) (b := 2) (M := 5 * 7) hp hp2 hp3
         (squarefree_prime_mul (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
   ·
@@ -126,7 +102,7 @@ theorem t263Vac_ambU33 : T263Vac t263GAmbU33 := by
     center_eq_bot_of_simple_nonprime hS (by norm_num)
   have hinj : Function.Injective
       (MulAut.conj : (↥S ⧸ Subgroup.center ↥S) →* MulAut (↥S ⧸ Subgroup.center ↥S)) :=
-    conj_injective_of_center_eq_bot hZ
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   have hOutle := CFSG.LargeExtraspecial.S63.card_outer_le_two_of_psu33 hinj (Or.inl ⟨by decide, hm⟩)
   have hOut : ¬ p ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
       (↥S ⧸ Subgroup.center ↥S)) := by

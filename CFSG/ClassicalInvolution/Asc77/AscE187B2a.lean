@@ -12,19 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
 
-theorem exists_conj_of_isSylow2In {P Y U : Subgroup G} (hP : IsSylow2In P Y) (hU : IsPGroup 2 U)
-    (hUY : U ≤ Y) : ∃ y ∈ Y, U ≤ conjSub y P := by
-  have hUp : IsPGroup 2 (U.subgroupOf Y) := hU.comap_subtype
-  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hUp
-  obtain ⟨y, hy⟩ := exists_conjSub_eq_of_sylow (G := ↥Y) (sylowOfIsSylow2In hP) Q
-  refine ⟨y, y.2, fun x hx => ?_⟩
-  have hxQ : (⟨x, hUY hx⟩ : ↥Y) ∈ (Q : Subgroup ↥Y) :=
-    hQ (by simpa [Subgroup.mem_subgroupOf] using hx)
-  rw [← hy, mem_conjSub_iff] at hxQ
-  rw [mem_conjSub_iff]
-  have h3 := Subgroup.mem_subgroupOf.mp hxQ
-  simpa using h3
-
 theorem MinCex.exists_config_sylow (c : MinCex p f Ω K S R W H)
     {K' R' X : Subgroup G} (hK' : K' ∈ twinSet Ω K) (hne : K' ≠ K) (hR' : R' ∈ RSet Ω)
     (hR'K' : R' ≤ K') (hR'S : R' ≤ (S : Subgroup G)) (hRX : R ⊔ R' ≤ X) :

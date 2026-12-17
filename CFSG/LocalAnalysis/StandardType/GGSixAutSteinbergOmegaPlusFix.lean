@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaPlusHolds
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -180,8 +181,8 @@ theorem conjAct_apply_eq_self_iff (g : similarityPairs Q) (X : matrixDerived Q) 
   · intro h
     apply Subtype.ext
     apply Units.ext
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hval, h, AddEquiv.apply_symm_apply]
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hval, h, AddEquiv.apply_symm_apply]
 
 theorem coordinateSemilinearMap_inclusion (B : matrixIsometries Q) (y : Fin d → K) :
     coordinateSemilinearMap (matrixIsometryInclusion Q B).val y =
@@ -208,7 +209,7 @@ theorem exists_fixed_ne_zero (hd : 1 ≤ d) (S : Subgroup (matrixDerived Q)) (hS
         rfl }
   have h2 : 2 ∣ Nat.card (Fin d → K) := by
     rw [Nat.card_fun, Nat.card_fin]
-    exact dvd_pow two_dvd_card (by omega)
+    exact dvd_pow Quasithin.Vol2.Ch10.C3.Om.two_dvd_card (by omega)
   have h0 : (0 : Fin d → K) ∈ MulAction.fixedPoints S (Fin d → K) := fun q =>
     Matrix.mulVec_zero _
   obtain ⟨b, hb, hne⟩ := hS.exists_fixed_point_of_prime_dvd_card_of_fixed_point _ h2 h0
@@ -222,8 +223,8 @@ theorem eq_bot_of_fix_top (S : Subgroup (matrixDerived Q))
   intro q hq
   apply Subtype.ext
   apply Units.ext
-  refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h q hq]
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h q hq]
   simp
 
 end Fixed

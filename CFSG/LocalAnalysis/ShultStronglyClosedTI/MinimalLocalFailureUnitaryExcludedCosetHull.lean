@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryExcludedBar
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryExcludedCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -15,11 +18,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] {H : Subgroup G} {z : G} {beta : rightCosetSpace H} {t u : G}
   {A P : Subgroup G} {d : ExclusionSetup H z beta t u A P}
-
-theorem mem_normalizer_of_map_le [Finite G] {K : Subgroup G} {g : G}
-    (h : K.map (MulAut.conj g).toMonoidHom ≤ K) : g ∈ Subgroup.normalizer (K : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-    (Subgroup.eq_of_le_of_card_ge h (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge)
 
 theorem ExclusionSetup.u_centralizes_coset (d : ExclusionSetup H z beta t u A P) :
     u ∈ Subgroup.centralizer (u • (minimalLocalFailurePairActionPointHull H z : Set G)) := by
@@ -127,7 +125,7 @@ theorem root_sup_le_normalizer :
 include b in
 theorem root_sup_isPGroup [Finite G] :
     IsPGroup 2 (d.FA.root ⊔ Subgroup.zpowers u : Subgroup G) := by
-  have hu : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_zpowers (k := 1) (by
+  have hu : IsPGroup 2 (Subgroup.zpowers u) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by
     rw [pow_one]
     exact d.u_sq)
   refine IsPGroup.to_sup_of_normal_left' (ExclusionSetup.root_isPGroup d.FA) hu ?_

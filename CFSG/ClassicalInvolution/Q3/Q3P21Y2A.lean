@@ -44,7 +44,7 @@ theorem exists_lift_isometry3_aut {X : Type} [Group X] (ψ : spinGroup Q₄ →*
       (∀ x ∈ fr.span, w x = x) ∧ (∀ y, θ₄ (α y) = w * θ₄ y * w⁻¹) := by
   classical
   have hn3 : 3 ≤ 4 := by norm_num
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   have hfin : Finite (spinGroup Q₄) :=

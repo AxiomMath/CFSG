@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E1Sec7Two
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -38,7 +39,7 @@ theorem inEFor_of_quotient {i : ℕ} {N : Subgroup Q} [N.Normal]
       refine iSup₂_le fun B hB => iSup_le fun hBT => iSup₂_le fun K hK => ?_
       obtain ⟨A₀, hA₀, rfl⟩ := hB
       obtain ⟨n, hn, hnA⟩ := exists_mem_conj_le_of_map_le hT
-        (isPGroup_of_isElemAbelian (hΩ.isElemAbelian A₀ hA₀)) hBT
+        (IsElemAbelian.isPGroup (hΩ.isElemAbelian A₀ hA₀)) hBT
       have hAΩ : conjSub n A₀ ∈ Ω := hΩ.conj A₀ hA₀ n (Subgroup.mem_top n)
       have hAT : conjSub n A₀ ≤ T := by
         intro y hy

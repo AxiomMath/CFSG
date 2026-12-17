@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -271,17 +273,11 @@ private theorem s16e_twoB_mul_comm_of_commutator (_F : Cfg2Setting X H J₀ J₁
   exact commutatorElement_eq_one_iff_mul_comm.1 h
 
 omit [Finite W] in
-private theorem s16e_twoB_map_mul (x y : MulAut W) (I : Subgroup W) :
-    I.map (x * y).toMonoidHom = (I.map y.toMonoidHom).map x.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-omit [Finite W] in
 private theorem s16e_twoB_decomp (F : Cfg2Setting X H J₀ J₁)
     (hcomm : ⁅s16e_two_cent X H, s16e_two_fixIrr X H⁆ = ⊥)
     (hsup : s16e_two_cent X H ⊔ s16e_two_fixIrr X H = X) {g : MulAut W} (hg : g ∈ X) :
     ∃ k ∈ s16e_two_cent X H, ∃ n ∈ s16e_two_fixIrr X H, g = k * n :=
-  s16e_two_mem_sup_of_commute (s16e_twoB_mul_comm_of_commutator F hcomm) (hsup.ge hg)
+  HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (s16e_twoB_mul_comm_of_commutator F hcomm) (hsup.ge hg)
 
 omit [Finite W] in
 private theorem s16e_twoB_exists_cent_map (F : Cfg2Setting X H J₀ J₁)
@@ -290,7 +286,7 @@ private theorem s16e_twoB_exists_cent_map (F : Cfg2Setting X H J₀ J₁)
     {I : Subgroup W} (hI : I ∈ irrSet H) :
     ∃ k ∈ s16e_two_cent X H, I.map g.toMonoidHom = I.map k.toMonoidHom := by
   obtain ⟨k, hk, n, hn, rfl⟩ := s16e_twoB_decomp F hcomm hsup hg
-  exact ⟨k, hk, by rw [s16e_twoB_map_mul, hn.2 I hI]⟩
+  exact ⟨k, hk, by rw [yc_map_mul, hn.2 I hI]⟩
 
 private theorem s16e_twoB_three_dvd_of_trans (F : Cfg2Setting X H J₀ J₁)
     (hE₀ : Z391.EndUnitsTrivial H J₀) (_hE₁ : Z391.EndUnitsTrivial H J₁)
@@ -409,7 +405,7 @@ private theorem s16e_twoB_card_cent_eq_six (F : Cfg2Setting X H J₀ J₁)
           have hx' : (x : MulAut W) = k * n := hx
           show (I : Subgroup W).map (x : MulAut W).toMonoidHom =
             (I : Subgroup W).map k.toMonoidHom
-          rw [hx', s16e_twoB_map_mul, hn.2 I.1 I.2]
+          rw [hx', yc_map_mul, hn.2 I.1 I.2]
         exact ⟨⟨k, hk⟩, hxk.symm⟩
       · rintro _ ⟨k, rfl⟩
         exact ⟨_, rfl⟩

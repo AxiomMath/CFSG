@@ -55,12 +55,12 @@ theorem exists_pair (c : NFConfig G T M L D H K) (h37 : A37ForSQTKCat) (h38 : A3
     have h1 : K.map (MulAut.conj t).toMonoidHom ∈ cComp H₀ := map_conj_mem_cComp hK htH
     have h2 : modO2Image H₀ (K.map (MulAut.conj t).toMonoidHom) = modO2Image H₀ K := by
       refine (modO2Image_conj (H := H₀) (L := K) ⟨t, htH⟩).trans ?_
-      refine A38.map_conj_eq_iff.mpr ?_
+      refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr ?_
       rw [Subgroup.normalizer_eq_top_iff.mpr hnorm]
       exact Subgroup.mem_top _
-    exact A38.map_conj_eq_iff.mp (modO2Image_injOn H₀ h1 hK h2)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (modO2Image_injOn H₀ h1 hK h2)
   set Ab' := Ab.map (MulAut.conj tb).toMonoidHom with hAb'
-  have hne : Ab ≠ Ab' := fun h1 => htbn (A38.map_conj_eq_iff.mp h1.symm)
+  have hne : Ab ≠ Ab' := fun h1 => htbn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1.symm)
   obtain ⟨⟨t₀, ht₀H⟩, ht₀T, rfl⟩ := htb
   set K' := K.map (MulAut.conj t₀).toMonoidHom with hK'
   have hK'c : K' ∈ cComp H₀ := map_conj_mem_cComp hK ht₀H
@@ -103,7 +103,7 @@ theorem exists_pair (c : NFConfig G T M L D H K) (h37 : A37ForSQTKCat) (h38 : A3
     rw [hconjT] at h2
     rcases h2 with h2 | h2
     · left
-      exact A38.map_conj_eq_iff.mp (modO2Image_injOn H₀ h1 hK h2)
+      exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (modO2Image_injOn H₀ h1 hK h2)
     · right
       rw [Set.mem_singleton_iff, ← hK'b] at h2
       exact modO2Image_injOn H₀ h1 hK'c h2

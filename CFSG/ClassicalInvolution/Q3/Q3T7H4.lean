@@ -8,6 +8,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6CoreRestr
 public import CFSG.ClassicalInvolution.Q3.Q3T7Thm3Sect
 public import CFSG.ClassicalInvolution.Q3.Q3T7FUEH
 public import CFSG.ClassicalInvolution.Asc77.AscE184Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +33,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 theorem mem_trivialOnQuot_of_le_centralizer3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) {K R : Subgroup G}
     (hK : K ∈ Ω) (hR : IsSylow2In R K) {w : G} (hw1 : w ≠ 1) (hw2 : w * w = 1)
     (hRw : R ≤ Subgroup.centralizer ({w} : Set G)) : w ∈ trivialOnQuot K := by
-  have hΩg := modU_toGen3 hΩ
+  have hΩg := Q3T6D.hypGen_of_modU hΩ
   have h8 : 8 ≤ Nat.card R :=
     Sec6Gen.eight_le_of_mem_RSet hΩg (mem_RSet_of_isSylow2In hK hR)
   have hRKw : R ≤ conjSub w K := by
@@ -71,7 +73,7 @@ theorem dichotomy_of_thm4 {n : ℕ} (h4 : Thm4Below n) (hlt : Nat.card G < n)
     (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hO : classicalInvolutionOddCore G = ⊥)
     (hA : ∀ L ∈ Ω, AEmpty Ω L) {L : Subgroup G} (hL : L ∈ Ω) :
     (∀ M ∈ Ω, M ∈ dstarComp Ω L) ∨ (∀ M ∈ Ω, ∃ y : G, conjSub y L = M) := by
-  have hΩg := modU_toGen3 hΩ
+  have hΩg := Q3T6D.hypGen_of_modU hΩ
   by_cases hall : ∀ M ∈ Ω, ∃ y : G, conjSub y L = M
   · exact Or.inr hall
   left
@@ -117,12 +119,12 @@ theorem MinCex.section_le_H (c : MinCex Ω K S R W H) {Y : Subgroup G} (hY : Y �
         ∀ J ∈ quotFamily Λ (classicalInvolutionOddCore ↥Y),
           J ∈ dstarComp (quotFamily Λ (classicalInvolutionOddCore ↥Y)) L) →
       ∀ L ∈ Λ, AEmpty Λ L) : Y ≤ H := by
-  have hΛg := modU_toGen3 hΛ
+  have hΛg := Q3T6D.hypGen_of_modU hΛ
   set N₀ : Subgroup ↥Y := classicalInvolutionOddCore ↥Y with hN₀def
   have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.OddCore.odd_card ↥Y
   have hΛ' : HypOmegaModU (.sl2 3 1) (quotFamily Λ N₀) := T3CII.hypOmegaModU_oddQuotientFamily hΛ
-  have hΛ'g := modU_toGen3 hΛ'
-  have hltY := natCard_lt_of_ne_top hY
+  have hΛ'g := Q3T6D.hypGen_of_modU hΛ'
+  have hltY := card_lt_of_ne_top hY
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=
       Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card N₀)
@@ -147,7 +149,7 @@ theorem MinCex.section_le_H (c : MinCex Ω K S R W H) {Y : Subgroup G} (hY : Y �
     · exact absurd hc' hconn
     have hall := E187C.section_hall_of hΛg.conjInvariant
       (fun hK hL h => exists_conj_of_map_eq hΛ hN₀odd hK hL h) hK₁ horb
-    obtain ⟨W₁, hW₁, hW₁S, hW₁n⟩ := exists_W_of_hypOmega hΛ S₁
+    obtain ⟨W₁, hW₁, hW₁S, hW₁n⟩ := WSet.exists_normalized_sylow hΛ S₁
     have hEStand : EStand Λ K₁ S₁ R₁ W₁ :=
       { hyp := hΛ
         ob := c.stand.ob
@@ -168,24 +170,13 @@ section NormalTwo
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem commutes_of_commutator_commutes {N : Subgroup G} (hN : IsPGroup 2 N) {y : G}
-    (hyN : ∀ g ∈ N, y * g * y⁻¹ ∈ N) (hy : Odd (orderOf y)) {g : G} (hg : g ∈ N)
-    (hd : y * (g⁻¹ * (y * g * y⁻¹)) = (g⁻¹ * (y * g * y⁻¹)) * y) : y * g = g * y :=
-  CFSG.ClassicalInvolution.T7FU.Asc77.commutes_of_commutator_commutes hN hyN hy hg hd
-
-theorem centralizes_of_isSubnormal {Q : Subgroup G} [Q.Normal] (hQ2 : IsPGroup 2 ↥Q) {T : Set G}
-    (hT : ∀ x ∈ T, Odd (orderOf x)) {M K : Subgroup G} (h : IsSubnormal M K)
-    (hTM : ∀ x ∈ T, x ∈ M) (h0 : ∀ x ∈ T, ∀ q ∈ M ⊓ Q, x * q = q * x) :
-    ∀ x ∈ T, ∀ q ∈ K ⊓ Q, x * q = q * x :=
-  CFSG.ClassicalInvolution.T7FU.Asc77.centralizes_of_isSubnormal hQ2 hT h hTM h0
-
 theorem normal_two_central3 {Ω : Set (Subgroup G)} (hΩ : Q3T7M.HM Ω) {Q : Subgroup G}
     [Q.Normal] (hQ2 : IsPGroup 2 ↥Q) {J : Subgroup G} (hJ : J ∈ Ω) (hJQ : J ⊓ Q = ⊥) :
     J ≤ Subgroup.centralizer (Q : Set G) := by
-  have hΩg := modU_toGen3 hΩ
+  have hΩg := Q3T6D.hypGen_of_modU hΩ
   obtain ⟨z, hz'⟩ := hΩ.classical J hJ
   have hz : IsUniqueInvolution J z := hz'.isUniqueInvolution_sl2
-  obtain ⟨R, hR⟩ := exists_isSylow2In J
+  obtain ⟨R, hR⟩ := Sec7.exists_isSylow2In J
   have hRΩ : R ∈ RSet Ω := mem_RSet_of_isSylow2In hJ hR
   have h8 : 8 ≤ Nat.card R := Sec6Gen.eight_le_of_mem_RSet hΩg hRΩ
   have hzR : z ∈ R := AscL62.mem_of_uniqueInvolution_of_pGroup hz hR.1 hR.2.1 (by omega)
@@ -202,9 +193,9 @@ theorem normal_two_central3 {Ω : Set (Subgroup G)} (hΩ : Q3T7M.HM Ω) {Q : Sub
     exact hmem
   have hQC : Q ≤ Subgroup.centralizer ({z} : Set G) := fun q hq =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hzQ q hq).symm
-  have hJC : J ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hz'.subnormal
+  have hJC : J ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hz'.subnormal
   have hsub : IsSubnormal J (J ⊔ Q) := by
-    have := isSubnormal_inf hz'.subnormal (J ⊔ Q)
+    have := IsSubnormal.inf hz'.subnormal (J ⊔ Q)
     rwa [inf_eq_left.mpr le_sup_left, inf_eq_right.mpr (sup_le hJC hQC)] at this
   obtain ⟨e⟩ := hz'.nonempty_equiv_sl2Three
     (CFSG.ClassicalInvolution.Uniform.MemberType.isSolvableType_sl2.mpr (by norm_num))
@@ -212,7 +203,7 @@ theorem normal_two_central3 {Ω : Set (Subgroup G)} (hΩ : Q3T7M.HM Ω) {Q : Sub
   have hcl := Q3T7T2.odd_closure_of_proj π hπs hπk
   have hodd : ∀ x ∈ {x : G | x ∈ J ∧ Odd (orderOf x)}, ∀ q ∈ Q, x * q = q * x :=
     fun x hx q hq =>
-      centralizes_of_isSubnormal hQ2 (T := {x : G | x ∈ J ∧ Odd (orderOf x)})
+      T7FU.Asc77.centralizes_of_isSubnormal hQ2 (T := {x : G | x ∈ J ∧ Odd (orderOf x)})
         (fun x hx => hx.2) hsub (fun x hx => hx.1)
         (fun x _ q hq => by
           have : q = 1 := Subgroup.mem_bot.mp (hJQ ▸ hq)
@@ -289,7 +280,7 @@ theorem MinCex.trans_exactFamily (c : MinCex Ω K S R W H) (hc2 : IsPGroup 2 (Su
     have := conjSub_mono (n := (y : G)) hKY
     rwa [conjSub_eq_self_of_mem y.2] at this
   have h3 := exactCore3_conjSub (y : G) w K
-  rw [conj_eq_of_mem_centralizer_singleton hyC] at h3
+  rw [t_conj_of_mem_C hyC] at h3
   rw [h2, ← h3] at h1
   have h4 := mem_dstarComp_of_dstarComp_exactFamily3 hΩ hc2 hKm h1 _
     (conjSub_mem_tqMembers3 hΩ.conjInvariant hyC hKm) rfl
@@ -300,7 +291,7 @@ theorem mem_kPerp_of_exactFamily3 (hΩ : HypOmegaModU (.sl2 3 1) Ω)
     (hJ : J ∈ tqMembers3 Ω w)
     (h : exactCore3 w J ∈ KPerp (exactFamily3 Ω w) (exactCore3 w L)) : J ∈ KPerp Ω L := by
   rcases h with h | h
-  · exact Or.inl (eq_of_exactCore3_eq (modU_toGen3 hΩ) hc2 hJ hL h)
+  · exact Or.inl (eq_of_exactCore3_eq (Q3T6D.hypGen_of_modU hΩ) hc2 hJ hL h)
   · exact Or.inr (mem_omegaNbr_of_exactFamily3 hΩ hc2 hL hJ h)
 
 theorem exists_of_mem_restrict_exactFamily3 {L : Subgroup ↥(exactLayer3 Ω w)}
@@ -425,7 +416,7 @@ theorem MinCex.e18_4C_inv (c : MinCex Ω K S R W H)
   have hnorm : Subgroup.centralizer ({w} : Set G) ≤ Subgroup.normalizer (exactLayer3 Ω w : Set G) :=
     le_normalizer_exactLayer3 hΩ.conjInvariant
   have hSY : IsSylow2In ((S : Subgroup G) ⊓ exactLayer3 Ω w) (exactLayer3 Ω w) := by
-    have := isSylow2In_inf_of_le_normalizer hS hYC hnorm
+    have := Sec7.isSylow2In_inf_of_normal hS hYC hnorm
     rwa [inf_assoc, inf_eq_right.mpr hYC] at this
   have hEA : EtaAbelian Ω := EtaAbelian.of_l6_9 l6_9_proved hΩ
   have hEM : EtaMeet Ω := EtaMeet.of_l6_11 l6_11_proved hΩ
@@ -462,7 +453,7 @@ theorem MinCex.e18_4C_inv (c : MinCex Ω K S R W H)
       (c.cent_exactFamily hc2 hKm) (exactGood Ω w K) ⟨K, hKm, rfl, Relation.ReflTransGen.refl⟩
       (fun L _ L' hL' hg hadj => exactGood_step hΩ hc2 hL' hg hadj)
       (fun L _ hg => c.exactGood_le_H hg)
-      (Q3T7E.thm3SectBelow3_of_ih c.stand.below _ (natCard_lt_of_ne_top hYtop) _ hΛ)
+      (Q3T7E.thm3SectBelow3_of_ih c.stand.below _ (card_lt_of_ne_top hYtop) _ hΛ)
   exact fun x hx => c.normalizer_le_of_le hEA hEM hRY hYH (hnorm hx)
 
 end ExactSection
@@ -475,7 +466,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G
 theorem e18_4C3 : E187E4C := by
   intro G _ _ Ω K S R W H c K' hK'tw hK'ne R' hR' hR'K' hR'S A hA hAcyc hRA hX hS
   obtain ⟨w, hw1, hw2, rfl⟩ := hAcyc
-  rw [centralizer_zpowers_eq_singleton'] at hRA hX hS ⊢
+  rw [centralizer_zpowers'] at hRA hX hS ⊢
   exact c.e18_4C_inv hK'tw hK'ne hR' hR'K' hR'S hw1 hw2 hRA hX hS
 
 theorem e18_5_of_layer3 : E18_5 := by
@@ -497,7 +488,7 @@ theorem e18_5_of_layer3 : E18_5 := by
   have hRY : R ≤ Y := hRK.trans hKY
   have hR'Y : R' ≤ Y := hR'K'.trans hK'Y
   have hSY : IsSylow2In ((S : Subgroup G) ⊓ Y) Y := by
-    refine isSylow2In_inf_of_le_normalizer ?_ le_top ?_
+    refine Sec7.isSylow2In_inf_of_normal ?_ le_top ?_
     · exact ⟨le_top, S.isPGroup, fun V' _ hV'2 hSV' => (S.maximal_isPGroup.eq_of_le hV'2 hSV').symm⟩
     · intro x _
       exact mem_normalizer_iff_conjSub_eq.mpr (AscQuot.conjSub_eq_of_normal _ x)
@@ -522,7 +513,7 @@ theorem e18_5_of_layer3 : E18_5 := by
       (c.cent_restrict hKY) (restrictGood Ω Y K) ⟨K, hK, hKY, rfl, Relation.ReflTransGen.refl⟩
       (fun L _ L' hL' hg hadj => restrictGood_step hL' hg hadj)
       (fun L _ hg => c.restrictGood_le_H hg)
-      (Q3T7E.thm3SectBelow3_of_ih c.stand.below _ (natCard_lt_of_ne_top hYtop) _ hΛ)
+      (Q3T7E.thm3SectBelow3_of_ih c.stand.below _ (card_lt_of_ne_top hYtop) _ hΛ)
   obtain ⟨u, huR, hu4⟩ := hΩ.exists_orderOf_eq_four_of_mem_RSet hRR
   refine c.proper (eq_top_iff.mpr fun g _ => ?_)
   have hle : conjSub g K ≤ Y :=

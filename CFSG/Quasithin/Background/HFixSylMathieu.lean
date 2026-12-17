@@ -76,6 +76,7 @@ theorem card_fixV_sylow_le_two_code22 {V : Type*} [CommGroup V]
 theorem koMat11_eq : ∀ i : Fin 4, matOf 11 (actC11 (koArr (koT i))) = koMat11 i := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem koMat11_fix : ∀ m < 2 ^ 11, (∀ i < 4, actM (koMat11 i) m = m) → m = 0 ∨ m = 3 := by
   decide +kernel
 
@@ -152,6 +153,7 @@ theorem ksArr_comm : ∀ i k : Fin 6, ∀ j < 24,
 theorem ksMat_eq : ∀ i : Fin 6, matOf 11 (act11 (ksArr i)) = ksMat i := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem ksMat_fix : ∀ m < 2 ^ 11, (∀ i < 6, actM (ksMat i) m = m) → m = 0 ∨ m = 31 := by
   decide +kernel
 

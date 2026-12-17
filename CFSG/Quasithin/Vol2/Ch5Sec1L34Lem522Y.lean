@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem522One
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem522
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34BorelThree
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModelL34Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -45,7 +51,7 @@ theorem card_B_eq_three (h510 : Stmt5_1_10) : Nat.card B = 3 := by
   obtain ⟨y', hy'N, hy'3⟩ := exists_orderOf_eq_three_mem_normalizer h.l34 hS
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥K) y'
   have hyN : (y : G) ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro t ht
     set t' : ↥K := ⟨t, ht.2⟩ with ht'
     have hmem : π (y * t' * y⁻¹) ∈ ((T ⊓ K).subgroupOf K).map π := by
@@ -170,9 +176,9 @@ theorem not_elemAbelian_nine (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) (h521
     rw [← hV₂def, hb'] at this
     exact Subgroup.mem_bot.mp this)
   have hloc : IsTwoLocal G₂ :=
-    ⟨V₂, hV₂ne, isPGroup_of_isElemAbelian s.isElemAbelian_V₂, rfl⟩
+    ⟨V₂, hV₂ne, LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' s.isElemAbelian_V₂, rfl⟩
   have hrank : CFSG.Open.pRank 3 G₂ ≤ 2 :=
-    pRank_le_two_of_isTwoLocal hh.qtke Nat.prime_three (by norm_num) hloc
+    Ch4.pRank_le_two_of_isTwoLocal hh.qtke Nat.prime_three (by norm_num) hloc
   have hD₃C : ∀ e ∈ D₃, e ∈ C → e = 1 := by
     intro e he heC
     by_contra he1
@@ -207,7 +213,7 @@ theorem not_elemAbelian_nine (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) (h521
     rw [h1, hD₃'card, s.card_D₃]
   have hEN : ∀ e : ↥G₂, (e : G) ∈ E → π e ∈ Subgroup.normalizer (Dbar : Set (↥G₂ ⧸ P')) := by
     intro e he
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨a, ha, rfl⟩
     have h1 : (e : G) * a * (e : G)⁻¹ ∈ P ⊔ D₃ := by
       rw [sup_comm]
@@ -254,7 +260,7 @@ theorem not_elemAbelian_nine (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) (h521
     have ha1 : ((a : ↥G₂) : G) = 1 := hD₃C _ (Subgroup.mem_subgroupOf.mp a.2) haC
     have he1 : ((e : ↥G₂) : G) = 1 := by
       rw [ha1, one_mul] at h2
-      exact eq_one_of_mem_of_pow_three hP2 h2 (hE3 _ heE)
+      exact eq_one_of_pow_three hP2 h2 (hE3 _ heE)
     exact Prod.ext (Subtype.ext (Subtype.ext ha1)) (Subtype.ext (Subtype.ext he1))
   have hzp : Subgroup.zpowers d = D₃ := zpowers_eq_of_card_prime Nat.prime_three s.card_D₃ hd hd1
   have hD₃comm : ∀ a ∈ D₃, ∀ b ∈ D₃, a * b = b * a := by
@@ -269,7 +275,7 @@ theorem not_elemAbelian_nine (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) (h521
     · exact hD₃comm _ (Subgroup.mem_subgroupOf.mp a.2) _ (Subgroup.mem_subgroupOf.mp a'.2)
     · exact hEcomm _ (Subgroup.mem_subgroupOf.mp e.2) _ (Subgroup.mem_subgroupOf.mp e'.2)
   have hpow1 : ∀ a : ↥D₃', a ^ 3 = 1 := fun a => Subtype.ext (Subtype.ext (by
-    simpa using pow_three_of_mem_of_card_three s.card_D₃ (Subgroup.mem_subgroupOf.mp a.2)))
+    simpa using LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three s.card_D₃ (Subgroup.mem_subgroupOf.mp a.2)))
   have hpow2 : ∀ e : ↥E', e ^ 3 = 1 := fun e => Subtype.ext (Subtype.ext (by
     simpa using hE3 _ (Subgroup.mem_subgroupOf.mp e.2)))
   have hApow : ∀ x : ↥D₃' × ↥E', x ^ 3 = 1 := fun x =>
@@ -422,7 +428,7 @@ theorem stmt5_1_22_one_Y_of (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) (h510 
     have hKY : K ≤ Y := by
       refine (Subgroup.closure_le _).mpr ?_
       rintro x ⟨hxH, hxo⟩
-      exact mem_of_odd_of_mem_sup hh.sylow.1 hTY (by rw [heq]; exact hxH) hxo
+      exact odd_mem_of_sup hh.sylow.1 hTY (by rw [heq]; exact hxH) hxo
     exact s.not_le_centralizer h5114 hF h521 h4 (hKY.trans hYC)
   have hBC := s.B_le_centralizer h5114 hF
   intro y hy

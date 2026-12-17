@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ClClassify
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -90,7 +91,7 @@ theorem exists_quad {z : Ω} (hz : Nat.card (orbit W z) = 4) :
   have hc4 : S.ω c ≠ S.ω z := fun h => hc1 (S.ωinj h)
   have hcard : (↑({z, S.ω z, c, S.ω c} : Finset Ω) : Set Ω).ncard = 4 := by
     rw [Set.ncard_coe_finset]
-    exact card_four (S.hmatch z).symm (Ne.symm hc1) (Ne.symm hc3) (Ne.symm hc2) (Ne.symm hc4)
+    exact pos_card_four (S.hmatch z).symm (Ne.symm hc1) (Ne.symm hc3) (Ne.symm hc2) (Ne.symm hc4)
       (S.hmatch c).symm
   exact (Set.eq_of_subset_of_ncard_le hsub (by omega) hfin).symm
 

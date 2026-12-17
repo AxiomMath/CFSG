@@ -69,7 +69,7 @@ theorem le_sup_oddCoreIn_of_shapeThin {Ω : Set (Subgroup G)} {K₁ K₂ : Subgr
     ⟨K₂.subgroupOf (nbrSpan3 Ω K₁), ⟨K₂, hK₂, rfl⟩, rfl⟩
   obtain ⟨i, R, hR, hKR⟩ := D.fundamental _ hKΦ
   have hk : D.kind i = CompData.sl23 := (hone i) ▸ hk₀
-  have hRtop : R = ⊤ := Q3Y.eq_top_of_mem_fund_sl23 hk hR
+  have hRtop : R = ⊤ := Q3W.eq_top_of_mem_fund_sl23 hk hR
   have htop : modOddIn (nbrSpan3 Ω K₁) K₂ = ⊤ := by
     rw [hKR, hRtop, ← MonoidHom.range_eq_map, hone i]
     exact hrange
@@ -164,7 +164,7 @@ theorem nbhd_shape3 (hMFZ : RouteD.Gaps.FundNoncentral 3)
       refine ⟨hzX, hDbl.exact ?_⟩
       intro i ζ hi hζ huniq hzeq
       obtain ⟨R, hR, hRΦ⟩ := D.meets i
-      have hRtop : R = ⊤ := Q3Y.eq_top_of_mem_fund_sl23 hi hR
+      have hRtop : R = ⊤ := Q3W.eq_top_of_mem_fund_sl23 hi hR
       rw [hRtop, Subgroup.map_top] at hRΦ
       obtain ⟨_, ⟨L, hL, rfl⟩, hLR⟩ := hRΦ
       obtain ⟨w, hw⟩ := hΩ.classical L hL.1

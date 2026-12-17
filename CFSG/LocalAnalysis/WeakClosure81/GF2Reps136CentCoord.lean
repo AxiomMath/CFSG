@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136CentBlock
+import CFSG.Monster.B.GSide.EdgeQCertL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,7 +23,7 @@ lemma w1369_pow_eq_one_iff_even {G : Type} [Group G] {g : G} (hg : g ^ 2 = 1)
   · intro h
     by_contra hne
     obtain ⟨m, hm⟩ := Nat.not_even_iff_odd.mp hne
-    rw [hm, w1369_s16h_pow_odd hg m] at h
+    rw [hm, UniquenessCase.PartTwo.s16h_pow_odd hg m] at h
     exact hg1 h
   · rintro ⟨m, hm⟩
     rw [hm, show m + m = 2 * m from (two_mul m).symm, w1369_s16h_pow_even hg m]
@@ -184,14 +190,6 @@ lemma w1369_comp_Phi {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     · rw [ite_eq_right h]
       exact map_one (P.e i)
 
-lemma w1369_zmod_two_eq_zero_of_ne_one {a : ZMod 2} (h : a ≠ 1) : a = 0 := by
-  have h01 : a.val = 0 ∨ a.val = 1 := by
-    have := ZMod.val_lt a
-    omega
-  rcases h01 with h0 | h1
-  · exact (ZMod.val_eq_zero a).mp h0
-  · exact absurd ((ZMod.val_eq_one (by norm_num) a).mp h1) h
-
 lemma w1369_coord_Phi {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     {I : Fin 3 → Subgroup Q} (P : w1369_s16h_Proj I Λ)
     (β : ∀ i : Fin 3, ↥(I 0) ≃* ↥(I i)) (hI0 : I 0 ≠ ⊥) (c : Fin 3 → ZMod 2) :
@@ -201,7 +199,7 @@ lemma w1369_coord_Phi {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
   by_cases h : c i = 1
   · rw [ite_eq_left h] at *
     rw [ite_eq_right (w1369_comp_beta_ne_one hI0 β i), h]
-  · rw [ite_eq_right h, ite_eq_left rfl, w1369_zmod_two_eq_zero_of_ne_one h]
+  · rw [ite_eq_right h, ite_eq_left rfl, eq_zero_of_ne_one h]
 
 lemma w1369_prod_ite_eq {G : Type} [CommGroup G] {g : G} (hg : g ^ 2 = 1)
     (b : Fin 3 → ZMod 2) :
@@ -228,7 +226,7 @@ lemma w1369_prod_ite_eq {G : Type} [CommGroup G] {g : G} (hg : g ^ 2 = 1)
           rw [w1369_card_filter_eq_sum_val b] at heven
           rw [w1369_sum_eq_natCast_sum_val b]
           exact ZMod.natCast_eq_zero_iff_even.mpr heven)
-      rw [hm, w1369_s16h_pow_odd hg m]
+      rw [hm, UniquenessCase.PartTwo.s16h_pow_odd hg m]
 
 lemma w1369_block_comp_equivariant {Q : Type} [CommGroup Q]
     {Λ : Subgroup (MulAut Q)} {I : Fin 3 → Subgroup Q} (P : w1369_s16h_Proj I Λ)
@@ -336,14 +334,6 @@ lemma w1369_Phi_coord {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     rw [h3]
     simp
 
-lemma w1369_zmod_two_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  have h01 : a.val = 0 ∨ a.val = 1 := by
-    have := ZMod.val_lt a
-    omega
-  rcases h01 with h0 | h1
-  · exact absurd ((ZMod.val_eq_zero a).mp h0) h
-  · exact (ZMod.val_eq_one (by norm_num) a).mp h1
-
 lemma w1369_comp_Phi_mul {Q : Type} [CommGroup Q] (hQ : ∀ x : Q, x ^ 2 = 1)
     {Λ : Subgroup (MulAut Q)} {I : Fin 3 → Subgroup Q} (P : w1369_s16h_Proj I Λ)
     (β : ∀ i : Fin 3, ↥(I 0) ≃* ↥(I i))
@@ -402,13 +392,13 @@ lemma w1369_comp_Phi_mul {Q : Type} [CommGroup Q] (hQ : ∀ x : Q, x ^ 2 = 1)
           rw [h, mul_one]]
       · rw [ite_eq_right h]
         have hc : (w1369_s16h_matrix P x) i j * c j = 0 := by
-          rw [w1369_zmod_two_eq_zero_of_ne_one h, mul_zero]
+          rw [eq_zero_of_ne_one h, mul_zero]
         rw [hc, ite_eq_right zero_ne_one]
         simp
     · rw [w1369_prod_ite_eq (hQ _), Matrix.mulVec_apply_eq_sum]
       by_cases hs : (∑ j : Fin 3, (w1369_s16h_matrix P x) i j * c j) = 0
       · rw [ite_eq_left hs, ite_eq_right (by rw [hs]; exact zero_ne_one)]
-      · rw [ite_eq_right hs, ite_eq_left (w1369_zmod_two_eq_one_of_ne_zero hs)]
+      · rw [ite_eq_right hs, ite_eq_left (zmod_two_eq_one hs)]
   calc (x.toMonoidHom.comp (w1369_Phi β c)) u
       = ∏ i : Fin 3, P.e i ((x.toMonoidHom.comp (w1369_Phi β c)) u) :=
         (P.e_prod _).symm
@@ -579,12 +569,6 @@ lemma w1369_exists_iso {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
       exact s.2
     · intro hq
       exact ⟨⟨q, hq⟩, Subgroup.mem_top _, rfl⟩
-
-lemma w1369_center_GL32 : Subgroup.center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-  rintro _ ⟨r, rfl⟩
-  rw [Subsingleton.elim r 1, map_one]
-  exact Subgroup.one_mem _
 
 lemma w1369_exists_simple_sub {Q : Type} [CommGroup Q] [Finite Q]
     {Λ : Subgroup (MulAut Q)} {N : Subgroup Q} (hNstab : StableUnder Λ N) (hNne : N ≠ ⊥) :

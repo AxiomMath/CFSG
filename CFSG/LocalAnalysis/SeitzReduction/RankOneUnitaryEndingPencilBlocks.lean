@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingPencilArith
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingPencilCoords
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -12,11 +13,6 @@ open scoped commutatorElement
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem pencilBl_conj_commutator {G : Type*} [Group G] (g x y : G) :
-    g * ⁅x, y⁆ * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 theorem exists_block_form {G : Type*} [Group G] {K : Type*} [Field K] [Fintype K] {f : ℕ}
     (hf : 2 ≤ f) (hK : Fintype.card K = (2 ^ f) ^ 2) {U R : Subgroup G}
@@ -33,26 +29,26 @@ theorem exists_block_form {G : Type*} [Group G] {K : Type*} [Field K] [Fintype K
     (hs'd : ∀ α, (d * s' α * d⁻¹)⁻¹ * s' (μ * α) ∈ R) :
     ∃ γ γ' : K, ∀ α β, χ ⁅s α, s' β⁆ = γ * (α * β ^ 2 ^ f) + γ' * (α ^ 2 ^ f * β) := by
   have hcongL : ∀ x ∈ U, ∀ y ∈ U, ∀ r ∈ R, ⁅x * r, y⁆ = ⁅x, y⁆ := fun x _ y hy r hr =>
-    SplitComm.mul_right_of_commute (hUR y hy r hr).symm
+    commutator_mul_left_of_commute (hUR y hy r hr).symm
   have hcongR : ∀ x ∈ U, ∀ y ∈ U, ∀ r ∈ R, ⁅x, y * r⁆ = ⁅x, y⁆ := fun x hx y _ r hr =>
-    SplitComm.mul_right_of_commute' (hUR x hx r hr).symm
+    commutator_mul_right_of_commute (hUR x hx r hr).symm
   have hsplit : ∀ x y : G, y = x * (x⁻¹ * y) := fun x y => by group
   refine exists_eq_of_biadditive_equivariant' hf hK (fun α β => χ ⁅s α, s' β⁆) ?_ ?_ hμ0 hμ ?_
   · intro α α' β
     have hU2 := mul_mem (hs α) (hs α')
     rw [hsplit (s α * s α') (s (α + α')), hcongL _ hU2 _ (hs' β) _ (hsadd α α'),
-      SplitComm.mul_left_eq (hUR _ (hs α) _ (hcom _ (hs α') _ (hs' β))).symm
+      mul_left_eq (hUR _ (hs α) _ (hcom _ (hs α') _ (hs' β))).symm
         (hRab _ (hcom _ (hs α') _ (hs' β)) _ (hcom _ (hs α) _ (hs' β)))]
     exact hχ _ (hcom _ (hs α) _ (hs' β)) _ (hcom _ (hs α') _ (hs' β))
   · intro α β β'
     have hU2 := mul_mem (hs' β) (hs' β')
     rw [hsplit (s' β * s' β') (s' (β + β')), hcongR _ (hs α) _ hU2 _ (hs'add β β'),
-      SplitComm.mul_right_eq (hUR _ (hs' β) _ (hcom _ (hs α) _ (hs' β'))).symm]
+      mul_right_eq (hUR _ (hs' β) _ (hcom _ (hs α) _ (hs' β'))).symm]
     exact hχ _ (hcom _ (hs α) _ (hs' β)) _ (hcom _ (hs α) _ (hs' β'))
   · intro α β
     rw [hsplit (d * s α * d⁻¹) (s (μ * α)), hcongL _ (hdU _ (hs α)) _ (hs' (μ * β)) _ (hsd α),
       hsplit (d * s' β * d⁻¹) (s' (μ * β)),
-      hcongR _ (hdU _ (hs α)) _ (hdU _ (hs' β)) _ (hs'd β), ← pencilBl_conj_commutator,
+      hcongR _ (hdU _ (hs α)) _ (hdU _ (hs' β)) _ (hs'd β), ← conj_commutatorElement_eq,
       hdχ _ (hcom _ (hs α) _ (hs' β))]
 
 namespace U3PencilCoords
@@ -136,10 +132,10 @@ theorem exists_commutator_form (hP : U3PencilCoords L T R₂ U₁ t f σ u w d �
       χ ⁅p * q, p' * q'⁆ = χ ⁅p, p'⁆ + χ ⁅p, q'⁆ + χ ⁅q, p'⁆ + χ ⁅q, q'⁆ := by
     intro p hp q hq p' hp' q' hq'
     have hpq' := mul_mem hp' hq'
-    rw [SplitComm.mul_left_eq (hUR _ hp _ (hcomR _ hq _ hpq')).symm
+    rw [mul_left_eq (hUR _ hp _ (hcomR _ hq _ hpq')).symm
         (hR.comm _ (hcomR _ hq _ hpq') _ (hcomR _ hp _ hpq')),
-      SplitComm.mul_right_eq (hUR _ hp' _ (hcomR _ hp _ hq')).symm,
-      SplitComm.mul_right_eq (hUR _ hp' _ (hcomR _ hq _ hq')).symm,
+      mul_right_eq (hUR _ hp' _ (hcomR _ hp _ hq')).symm,
+      mul_right_eq (hUR _ hp' _ (hcomR _ hq _ hq')).symm,
       hχ _ (mul_mem (hcomR _ hp _ hp') (hcomR _ hp _ hq')) _
         (mul_mem (hcomR _ hq _ hp') (hcomR _ hq _ hq')),
       hχ _ (hcomR _ hp _ hp') _ (hcomR _ hp _ hq'), hχ _ (hcomR _ hq _ hp') _ (hcomR _ hq _ hq')]
@@ -155,9 +151,9 @@ theorem exists_commutator_form (hP : U3PencilCoords L T R₂ U₁ t f σ u w d �
     have hm := mul_mem (hs₀U (b z)) (hs₁U (a z))
     have hm' := mul_mem (hs₀U (b z')) (hs₁U (a z'))
     conv_lhs => rw [hsplit (s₀ (b z) * s₁ (a z)) z, hsplit (s₀ (b z') * s₁ (a z')) z']
-    rw [SplitComm.mul_right_of_commute (hUR _ (mul_mem hm' (hRU (hdec z' hz'))) _
+    rw [commutator_mul_left_of_commute (hUR _ (mul_mem hm' (hRU (hdec z' hz'))) _
         (hdec z hz)).symm,
-      SplitComm.mul_right_of_commute' (hUR _ hm _ (hdec z' hz')).symm]
+      commutator_mul_right_of_commute (hUR _ hm _ (hdec z' hz')).symm]
   refine ⟨γ₀₀, γ₀₀', γ₀₁, γ₀₁', γ₁₀, γ₁₀', γ₁₁, γ₁₁', fun x hx y hy => ?_⟩
   rw [hred x hx y hy, hexp _ (hs₀U _) _ (hs₁U _) _ (hs₀U _) _ (hs₁U _), h00, h01, h10, h11]
 

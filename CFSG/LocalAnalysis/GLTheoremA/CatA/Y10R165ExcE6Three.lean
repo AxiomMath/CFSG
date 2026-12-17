@@ -88,7 +88,7 @@ theorem phi3_A2_layer_equiv {K : Type} [Field K] [Finite K] [Algebra K Ω]
       (chainRoot13_mem_parabolicRoots hij).1
     refine ⟨_e, he, fun c => ?_⟩
     rw [h, hπ]
-  obtain ⟨hmaps, Φ, hΦ₀, b, hΦt⟩ := exists_sl3_root_permuting_of_theta hFrs
+  obtain ⟨hmaps, Φ, hΦ₀, b, hΦt⟩ := RankThree.Classical2.exists_sl3_root_permuting_of_theta hFrs
     (phi3ThetaConj Ω Fr w) (phi3ThetaConj_injective w) π hθ
   obtain ⟨-, ⟨H', hH'⟩, -, hfin, hqs, -, -, -⟩ :=
     sl3_root_permuting_frobenius_fixed_split hℓ hf hK π Φ b (fun i j hij t => by
@@ -98,7 +98,7 @@ theorem phi3_A2_layer_equiv {K : Type} [Field K] [Finite K] [Algebra K Ω]
     (phi3ThetaConj_conj w) hQ hmaps Φ hΦ₀
   have hfinP : Finite ↥P := Finite.of_equiv _ _e.symm.toEquiv
   have hqsP : CFSG.IsQuasisimple ↥P :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv _e.symm hqs
+    LocalCores.isQuasisimple_of_mulEquiv _e.symm hqs
   obtain ⟨g⟩ := nonempty_mulEquiv_fixSubgroup_SL3 Φ H' hH'
   exact ⟨Φ, _e, H', hH', hfinP, hqsP, ⟨_e.trans g⟩, Nat.card_congr (_e.trans g).toEquiv⟩
 
@@ -156,7 +156,7 @@ theorem phi3_A2_layer_equiv₂ {K : Type} [Field K] [Finite K] [Algebra K Ω]
     (phi3ThetaConj_conj w) hQ hmaps Φ hΦ₀
   have hfinP : Finite ↥P := Finite.of_equiv _ _e.symm.toEquiv
   have hqsP : CFSG.IsQuasisimple ↥P :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv _e.symm hqs
+    LocalCores.isQuasisimple_of_mulEquiv _e.symm hqs
   obtain ⟨g⟩ := nonempty_mulEquiv_fixSubgroup_SL3 Φ H' hH'
   exact ⟨Φ, _e, H', hH', hfinP, hqsP, ⟨_e.trans g⟩, Nat.card_congr (_e.trans g).toEquiv⟩
 

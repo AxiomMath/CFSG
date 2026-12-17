@@ -163,3 +163,54 @@ theorem ker_eq_bot_of_closure_odd (hcen : ρ.ker ≤ Subgroup.center R) (h2 : Is
 end Extension
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+public theorem _root_.CFSG.center_eq_bot_of_simple_perfect' {T : Type*} [Group T] (hs : IsSimpleGroup T)
+    (hperf : Group.IsPerfect T) : Subgroup.center T = ⊥ := by
+  have := hs
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
+  · exact h
+  · exfalso
+    have hcomm : commutator T = ⊥ := by
+      rw [commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
+      intro g _
+      rw [Subgroup.mem_centralizer_iff]
+      intro k _
+      have : k ∈ Subgroup.center T := h ▸ Subgroup.mem_top k
+      exact (Subgroup.mem_center_iff.mp this g).symm
+    have htop : (⊤ : Subgroup T) = ⊥ := by rw [← hcomm]; exact hperf.commutator_eq_top.symm
+    obtain ⟨a, b, hab⟩ := exists_pair_ne T
+    have ha : a ∈ (⊥ : Subgroup T) := htop ▸ Subgroup.mem_top a
+    have hb : b ∈ (⊥ : Subgroup T) := htop ▸ Subgroup.mem_top b
+    rw [Subgroup.mem_bot] at ha hb
+    exact hab (ha.trans hb.symm)
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+namespace CFSG.Quasithin.C31Spor
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem not_isPGroup_of_perfect {L₀ : Subgroup G} (hne : L₀ ≠ ⊥) (hperf : ⁅L₀, L₀⁆ = L₀) :
+    ¬ IsPGroup 2 ↥L₀ := by
+  intro hp
+  have : Group.IsNilpotent ↥L₀ := hp.isNilpotent
+  have : Nontrivial ↥L₀ := (Subgroup.nontrivial_iff_ne_bot L₀).mpr hne
+  have : Group.IsPerfect ↥L₀ := by
+    rw [Group.isPerfect_def, _root_.commutator_def]
+    apply Subgroup.map_injective L₀.subtype_injective
+    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hperf]
+  exact Group.IsPerfect.not_isNilpotent ↥L₀ inferInstance
+
+end CFSG.Quasithin.C31Spor
+
+namespace CFSG.Quasithin.LRed6
+
+public theorem isPerfect_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) [Group.IsPerfect Y] :
+    Group.IsPerfect X :=
+  Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
+
+end CFSG.Quasithin.LRed6

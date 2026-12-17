@@ -8,6 +8,9 @@ import CFSG.GroupTheory.SylowIntersectionControl.IsolatedCore
 import CFSG.LieType.BorelTits.Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.PGroup.LtInfNormalizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_5
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -18,40 +21,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
 
-private theorem exists_isSylowOf_normalized_ctl {K Q : Subgroup G} (hQ : IsPGroup p Q)
-    (hQK : Q ≤ normalizer (K : Set G)) :
-    ∃ P : Subgroup G, IsSylowOf p P K ∧ Q ≤ normalizer (P : Set G) := by
-  classical
-  let : MulAction Q (Sylow p K) := MulAction.compHom (Sylow p K) (Subgroup.inclusion hQK)
-  have : Finite (Sylow p K) := Sylow.finite_of_finiteIndex (Classical.choice (Sylow.nonempty))
-  obtain ⟨P₀, hP₀fix⟩ :=
-    hQ.nonempty_fixed_point_of_prime_not_dvd_card (Sylow p K)
-      (not_dvd_card_sylow (p := p) (G := K))
-  refine ⟨(P₀ : Subgroup K).map K.subtype, ⟨P₀, rfl⟩, ?_⟩
-  have hforward : ∀ q : Q, ∀ x ∈ (P₀ : Subgroup K).map K.subtype,
-      (q : G) * x * (q : G)⁻¹ ∈ (P₀ : Subgroup K).map K.subtype := by
-    intro q x hx
-    obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hx
-    have hfix : (Subgroup.inclusion hQK q) • P₀ = P₀ := by
-      simpa only [MulAction.compHom_smul_def] using MulAction.mem_fixedPoints.mp hP₀fix q
-    have hsm : (Subgroup.inclusion hQK q) • (P₀ : Subgroup K) = (P₀ : Subgroup K) := by
-      rw [← Sylow.pointwise_smul_def, hfix]
-    have hmem : (Subgroup.inclusion hQK q) • k ∈ (P₀ : Subgroup K) := by
-      have h := Subgroup.smul_mem_pointwise_smul k (Subgroup.inclusion hQK q) (P₀ : Subgroup K) hk
-      rwa [hsm] at h
-    have hmemG : (((Subgroup.inclusion hQK q) • k : K) : G) ∈ (P₀ : Subgroup K).map K.subtype :=
-      Subgroup.mem_map_of_mem K.subtype hmem
-    have hcoe : (((Subgroup.inclusion hQK q) • k : K) : G) = (q : G) * (k : G) * (q : G)⁻¹ := rfl
-    rwa [hcoe] at hmemG
-  intro q hq
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact hforward ⟨q, hq⟩ x
-  · intro hx
-    have h := hforward (⟨q, hq⟩ : Q)⁻¹ (q * x * q⁻¹) hx
-    simpa [mul_assoc] using h
-
 private theorem dvd_relIndex_of_lt_of_isPGroup_ctl {A B : Subgroup G} (hA : IsPGroup p A)
     (hBA : B < A) : p ∣ B.relIndex A := by
   have hne : B.subgroupOf A ≠ ⊤ := fun h =>
@@ -60,30 +29,6 @@ private theorem dvd_relIndex_of_lt_of_isPGroup_ctl {A B : Subgroup G} (hA : IsPG
   obtain ⟨n, hn⟩ := hA.index (B.subgroupOf A)
   rw [Subgroup.relIndex, hn]
   exact dvd_pow_self p (fun h0 => by rw [h0, pow_zero] at hn; omega)
-
-omit [Finite G] in
-private theorem relIndex_sup_of_le_normalizer_ctl {A B : Subgroup G}
-    (hB : B ≤ normalizer (A : Set G)) : A.relIndex (B ⊔ A) = A.relIndex B := by
-  have hN : (A.subgroupOf (B ⊔ A)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr (sup_le hB le_normalizer)
-  have h1 := Subgroup.relIndex_sup_right (B.subgroupOf (B ⊔ A)) (A.subgroupOf (B ⊔ A))
-  rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right,
-    Subgroup.relIndex_subgroupOf (le_refl (B ⊔ A)), Subgroup.relIndex_subgroupOf le_sup_left] at h1
-  exact h1
-
-private theorem relIndex_sup_eq_relIndex_inf_ctl {N B : Subgroup G}
-    (hB : B ≤ normalizer (N : Set G)) : B.relIndex (N ⊔ B) = (N ⊓ B).relIndex N := by
-  have h1 : (B ⊓ N).relIndex B * B.relIndex (N ⊔ B) = (B ⊓ N).relIndex (N ⊔ B) :=
-    Subgroup.relIndex_mul_relIndex _ _ _ inf_le_left le_sup_right
-  have h2 : (B ⊓ N).relIndex N * N.relIndex (N ⊔ B) = (B ⊓ N).relIndex (N ⊔ B) :=
-    Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right le_sup_left
-  have h3 : N.relIndex (N ⊔ B) = (B ⊓ N).relIndex B := by
-    rw [sup_comm, relIndex_sup_of_le_normalizer_ctl hB, Subgroup.inf_relIndex_left]
-  have h4 : 0 < (B ⊓ N).relIndex B :=
-    Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := (B ⊓ N).subgroupOf B))
-  have h5 : B.relIndex (N ⊔ B) = (B ⊓ N).relIndex N :=
-    Nat.eq_of_mul_eq_mul_left h4 (by rw [h1, ← h2, h3, mul_comm])
-  rw [h5, inf_comm]
 
 private theorem relIndex_dvd_relIndex_of_le_right_ctl {H A B : Subgroup G} (hAB : A ≤ B)
     (hNA : H ⊓ B ≤ normalizer (A : Set G)) : H.relIndex A ∣ H.relIndex B := by
@@ -219,7 +164,7 @@ theorem dvd_relIndex_inf_normalizer {L H U : Subgroup G} (hH : IsPGroup p H)
   have hHW : H < U ⊔ H :=
     lt_of_le_of_ne le_sup_right (fun heq => hUH (le_sup_left.trans (le_of_eq heq.symm)))
   have hHlt : H < (U ⊔ H) ⊓ normalizer (H : Set G) := lt_inf_normalizer_of_isPGroup hWp hHW
-  obtain ⟨x, hx, hxH⟩ := _root_.IsConcreteLE.exists_of_lt hHlt
+  obtain ⟨x, hx, hxH⟩ := _root_.exists_mem_notMem_of_lt hHlt
   obtain ⟨hxW, hxN⟩ := Subgroup.mem_inf.mp hx
   have hxW' : x ∈ (U : Set G) * (H : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left U H hHU]
@@ -289,7 +234,7 @@ private theorem relIndex_sup_inf_normalizer_ctl {L H : Subgroup G} (hL : L.Norma
     (Subgroup.normal_subgroupOf_iff_le_normalizer hA_le).mpr hN0A
   have hsup_le : A ⊔ H ≤ N0 := sup_le hA_le hH_le
   rw [← Subgroup.relIndex_subgroupOf hsup_le, Subgroup.subgroupOf_sup hA_le hH_le,
-    relIndex_sup_eq_relIndex_of_normal, Subgroup.relIndex_subgroupOf hA_le]
+    ABGLocalTools.relIndex_sup_eq_relIndex_of_normal, Subgroup.relIndex_subgroupOf hA_le]
 
 theorem isPIsolatedOver_inf_normalizer {L X H : Subgroup G} (hL : L.Normal) (hLX : L ≤ X)
     (hH : IsPGroup p H) (hHX : H ≤ X) (h : IsPIsolatedOver p (normalizer (H : Set G) ⊓ X) H)

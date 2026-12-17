@@ -13,13 +13,6 @@ namespace CFSG.Quasithin.H13.A5
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A5Model
 open CFSG.Assembly.LowTwoRank
 
-theorem T_le_centralizer_omegaOneCenter {G : Type} [Group G] (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  exact ((Subgroup.mem_centralizer_iff.mp (mem_quasithinOmegaOneCenter_iff.mp hz).2.1) t ht).symm
-
 namespace Setting
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting G T L V)

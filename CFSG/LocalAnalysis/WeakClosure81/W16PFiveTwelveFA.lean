@@ -165,7 +165,7 @@ theorem Hyp167.setting12One [Fact (IsElemAbelian 2 (eSub V₀ X T))]
         ⟨hxB, hK hxK⟩
       rw [hBC] at hx'
       exact hx'
-    rw [hinf, Subgroup.relIndex_bot_left, E3.card_conjSubgroup,
+    rw [hinf, Subgroup.relIndex_bot_left, S153E.card_conjSubgroup153,
       card_eq_two_pow_mSub hX.cex.hyp.elemAbelian₀.isPGroup]
   · have hmap : (kerQuotImg M X (conjSubgroup V₀ g)).map ρ =
         ((conjSubgroup V₀ g).subgroupOf X).map (eRep V₀ X T) := by

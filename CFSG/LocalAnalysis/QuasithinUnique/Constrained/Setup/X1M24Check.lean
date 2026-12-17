@@ -13,7 +13,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24Dat
 public meta import CFSG.Sporadic.Schreier.M24
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24CheckInputs
 public import Certificates.Certificate4059
-public meta import CFSG.Foundations
 public meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public meta import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -21,6 +20,7 @@ public meta import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJ
 public meta import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public meta import CFSG.LocalAnalysis.SectionRank.SQT
+public meta import CFSG.Foundations.Catalog
 
 public section
 

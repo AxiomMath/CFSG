@@ -38,13 +38,13 @@ theorem substable_of_facts
   ·
     have hPS : catalogIs (PSimple 3 J) S9.isU5two := ⟨i, h5, ⟨e⟩⟩
     have hK := hU5 G J B d hJq hPS hdB hI hd3 hdJ K hKd
-    refine ⟨catalogIs_mono (fun j hj => stdSub_of_u4 hj) hK, fun hA6 => ?_, fun hL2 => ?_⟩
+    refine ⟨S10.catalogIs_imp (fun j hj => stdSub_of_u4 hj) hK, fun hA6 => ?_, fun hL2 => ?_⟩
     · exact (dU4A6 _ hK hA6).elim
     · exact (dU4L2 _ hK hL2).elim
   ·
     have hPS : catalogIs (PSimple 3 J) S9.isU6two := ⟨i, h6, ⟨e⟩⟩
     have hK := hU6 G J B d hJq hPS hdB hI hd3 hdJ K hKd
-    refine ⟨catalogIs_mono (fun j hj => ?_) hK, fun hA6 => ?_, fun _ => hPS⟩
+    refine ⟨S10.catalogIs_imp (fun j hj => ?_) hK, fun hA6 => ?_, fun _ => hPS⟩
     · rcases hj with h | h | h
       · exact stdSub_of_u4 h
       · exact stdSub_of_u5 h
@@ -57,7 +57,7 @@ theorem substable_of_facts
   ·
     have hPS : catalogIs (PSimple 3 J) S9.isSp8two := ⟨i, h8, ⟨e⟩⟩
     obtain ⟨hK, hK6⟩ := hSp8 G J B d hJq hPS hdB hI hd3 hdJ K hKd
-    refine ⟨catalogIs_mono (fun j hj => ?_) hK, hK6, fun hL2 => ?_⟩
+    refine ⟨S10.catalogIs_imp (fun j hj => ?_) hK, hK6, fun hL2 => ?_⟩
     · rcases hj with h | h | h
       · exact stdSub_of_u4 h
       · exact stdSub_of_sp6 h
@@ -70,7 +70,7 @@ theorem substable_of_facts
   ·
     have hPS : catalogIs (PSimple 3 J) S9.isD4two := ⟨i, h4, ⟨e⟩⟩
     have hK := hD4 G J B d hJq hPS hdB hI hd3 hdJ K hKd
-    refine ⟨catalogIs_mono (fun j hj => stdSub_of_u4 hj) hK, fun hA6 => ?_, fun hL2 => ?_⟩
+    refine ⟨S10.catalogIs_imp (fun j hj => stdSub_of_u4 hj) hK, fun hA6 => ?_, fun hL2 => ?_⟩
     · exact (dU4A6 _ hK hA6).elim
     · exact (dU4L2 _ hK hL2).elim
 

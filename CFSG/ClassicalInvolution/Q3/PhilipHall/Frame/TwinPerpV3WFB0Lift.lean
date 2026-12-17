@@ -73,7 +73,7 @@ theorem lift_conj_involution (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.
     ∀ c ∈ Subgroup.centralizer ({u} : Set G),
       c * t * c⁻¹ = t ∨ c * t * c⁻¹ = y * t * y⁻¹ ∨ c * t * c⁻¹ = t * (y * t * y⁻¹) := by
   classical
-  have := Pf93.normal_coreHull hΩ hc2
+  have := TwinExitPf6.normal_coreHull hΩ hc2
   have key : ∀ c ∈ (Subgroup.centralizer ({u} : Set G)), ∃ v : ↥(coreHull Ω u), ((v : ↥(Subgroup.centralizer ({u} : Set G))) : G) = c * t * c⁻¹ ∧
       IsUniqueInvolution (TwinDisc.secImg Ω u (conjSub c J)) (QuotientGroup.mk v : ↥(coreHull Ω u) ⧸ classicalInvolutionOddCore ↥(coreHull Ω u)) := by
     intro c hc
@@ -100,7 +100,7 @@ theorem lift_conj_involution (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.
     show t * ((sX : ↥(Subgroup.centralizer ({u} : Set G))) : G) = ((sX : ↥(Subgroup.centralizer ({u} : Set G))) : G) * t
     rw [hsXv]
     exact hst
-  have hodd : ∀ o ∈ (classicalInvolutionOddCore ↥(coreHull Ω u)), Odd (orderOf o) := fun o ho => Q3T.odd_orderOf_of_mem_oddCore ho
+  have hodd : ∀ o ∈ (classicalInvolutionOddCore ↥(coreHull Ω u)), Odd (orderOf o) := fun o ho => odd_orderOf_of_mem_oddCore_fin ho
   have hcentT : ∀ o ∈ (classicalInvolutionOddCore ↥(coreHull Ω u)), o * tX = tX * o := by
     intro o ho
     apply Subtype.ext

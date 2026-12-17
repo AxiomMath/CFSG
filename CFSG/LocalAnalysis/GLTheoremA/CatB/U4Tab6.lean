@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4Tab5
 public import CFSG.Milestones.ASVolI.F429.One
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4Tab4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -14,51 +17,12 @@ open scoped commutatorElement
 theorem isGenLie_U4two_of_catalogIs {S : Type} [Group S] (h : catalogIs S S9.isU4two) :
     CFSG.ASVolI.ChF.IsGenLie S CFSG.ASVolI.ChF.GLKind.U4 2 1 := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isU4two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
-  have hm := lieModel_twistedA' 3 q hv e
+  have hm := lieModel_twistedA_pp 3 q hv e
   rw [h1, h2] at hm
   obtain ⟨-, K, FK, FinK, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
   exact ⟨Nat.prime_two, le_rfl, K, FK, FinK, hK, ⟨e'⟩⟩
-
-theorem mulAut_eq_one_of_central {Q : Type} [Group Q] (hperf : commutator Q = ⊤) (u : MulAut Q)
-    (hu : ∀ g : Q, g⁻¹ * u g ∈ Subgroup.center Q) : u = 1 := by
-  let z : Q →* Subgroup.center Q :=
-    { toFun := fun g => ⟨g⁻¹ * u g, hu g⟩
-      map_one' := by
-        ext
-        simp
-      map_mul' := by
-        intro a b
-        ext
-        show (a * b)⁻¹ * u (a * b) = (a⁻¹ * u a) * (b⁻¹ * u b)
-        have hc := Subgroup.mem_center_iff.1 (hu a) b⁻¹
-        rw [map_mul, mul_inv_rev]
-        calc b⁻¹ * a⁻¹ * (u a * u b) = b⁻¹ * (a⁻¹ * u a) * u b := by group
-          _ = (a⁻¹ * u a) * b⁻¹ * u b := by rw [hc]
-          _ = a⁻¹ * u a * (b⁻¹ * u b) := by group }
-  have hker : commutator Q ≤ z.ker := by
-    refine Subgroup.commutator_le.2 (fun a _ b _ => ?_)
-    rw [MonoidHom.mem_ker]
-    have h1 : z ⁅a, b⁆ = ⁅z a, z b⁆ := map_commutatorElement z a b
-    rw [h1, commutatorElement_eq_one_iff_mul_comm]
-    apply Subtype.ext
-    exact (Subgroup.mem_center_iff.1 (z a).2 (z b : Q)).symm
-  have hz : ∀ g : Q, z g = 1 := by
-    intro g
-    have hg : g ∈ z.ker := by
-      have : (⊤ : Subgroup Q) ≤ z.ker := by
-        rw [← hperf]
-        exact hker
-      exact this (Subgroup.mem_top g)
-    exact (MonoidHom.mem_ker).1 hg
-  ext g
-  have hg := congrArg Subtype.val (hz g)
-  have h1 : g⁻¹ * u g = 1 := by
-    simpa [z] using hg
-  show u g = g
-  calc u g = g * (g⁻¹ * u g) := by group
-    _ = g := by rw [h1, mul_one]
 
 theorem mulAut_quot_injective {Q : Type} [Group Q] (hperf : commutator Q = ⊤) :
     Function.Injective (fun v : MulAut Q =>
@@ -80,7 +44,7 @@ theorem mulAut_quot_injective {Q : Type} [Group Q] (hperf : commutator Q = ⊤) 
       group
     rw [key, inv_mul_cancel_left]
     exact aut_mem_center v⁻¹ hc
-  have hone : v⁻¹ * w = 1 := mulAut_eq_one_of_central hperf (v⁻¹ * w) hu
+  have hone : v⁻¹ * w = 1 := eq_one_of_perfect_of_central_ratio hperf (v⁻¹ * w) hu
   exact inv_mul_eq_one.1 hone
 
 theorem card_mulAut_le_of_quot {Q : Type} [Group Q] [Finite Q] (hperf : commutator Q = ⊤) :
@@ -123,9 +87,9 @@ theorem index_innerAut_of_quot_two {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.Op
 theorem isGenLie_U5two_of_catalogIs {S : Type} [Group S] (h : catalogIs S S9.isU5two) :
     CFSG.ASVolI.ChF.IsGenLie S CFSG.ASVolI.ChF.GLKind.U5 2 1 := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isU5two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
-  have hm := lieModel_twistedA' 4 q hv e
+  have hm := lieModel_twistedA_pp 4 q hv e
   rw [h1, h2] at hm
   rcases hm.toBlueprint (by decide) with ⟨-, -, K, FK, FinK, hcard, ⟨e'⟩⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
   · exact ⟨Nat.prime_two, le_rfl, K, FK, FinK, hcard, ⟨e'⟩⟩

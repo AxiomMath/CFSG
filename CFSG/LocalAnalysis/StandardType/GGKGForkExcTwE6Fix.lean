@@ -19,27 +19,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Fou
   CFSG.RankThree.Chevalley.EvenF4QPlus
 open CFSG.Timmesfeld.ExceptionalOrders (zpowMatrix_apply)
 
-private theorem ggKGTf_weylTuple_eq_mactC {τ : Tag} (w : WeylGroup τ) {L : Type} [Field L]
-    (a : Fin τ.rank → Lˣ) : weylTuple w a = mactC (Atw w) a := by
-  funext i
-  rw [weylTuple_eq_zpowMatrix, zpowMatrix_apply]
-  simp [mactC, Atw]
-
-private theorem ggKGTf_mactC_subtype_coe {G : Type} [CommGroup G] {r : ℕ} (H : Subgroup G)
-    (M : Matrix (Fin r) (Fin r) ℤ) (a : Fin r → H) :
-    mactC M (fun i => (a i : G)) = fun i => ((mactC M a i : H) : G) := by
-  funext i
-  simp only [mactC]
-  rw [Subgroup.val_finsetProd]
-  exact Finset.prod_congr rfl fun j _ => by rw [Subgroup.coe_zpow]
-
-private theorem ggKGTf_canonicalRep_pow_charTwo
-    {τ : Tag} {L : Type} [Field L] [CharP L 2] (v : WeylGroup τ) (k : ℕ) :
-    canonicalRep (coxeterSystem τ) L (v ^ k) = (canonicalRep (coxeterSystem τ) L v) ^ k := by
-  induction k with
-  | zero => simp [canonicalRep_one]
-  | succ k ih => rw [pow_succ, canonicalRep_mul_of_charTwo, ih, pow_succ]
-
 private theorem ggKGTf_pow_conj
     {K : Type} [Field K]
     {σ : K ≃+* K} {ET : Subgroup (twistedE6RootGroup K σ)} {u : twistedE6RootGroup K σ}
@@ -106,7 +85,7 @@ theorem card_fixed_le_five_cube_tw
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   obtain ⟨v, _hvW, hweyl_raw⟩ :=
-    ggKGTwE6_normalizer_weyl hK hσ Nat.prime_five (by norm_num) F hvW hu
+    ggKGTn_normalizer_weyl hK hσ Nat.prime_five (by norm_num) F hvW hu
   set c : ModGL TwistTag.E6.tag (AlgebraicClosure K) :=
     canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) v with hc
   have hweyl : ∀ e ∈ ET,
@@ -121,9 +100,9 @@ theorem card_fixed_le_five_cube_tw
   have hcpow : c ^ 5 = canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K)
     (v ^ 5) := by
     rw [hc]
-    exact (ggKGTf_canonicalRep_pow_charTwo (L := AlgebraicClosure K) v 5).symm
+    exact (ExcE6Split.ggKGSf_canonicalRep_pow_charTwo (L := AlgebraicClosure K) v 5).symm
   have hv5 : v ^ 5 = 1 := by
-    apply ggKGTwE6_normalizer_faithful (u := v ^ 5) hK hσ Nat.prime_five (by norm_num) F hvW
+    apply ggKGTn_normalizer_faithful (u := v ^ 5) hK hσ Nat.prime_five (by norm_num) F hvW
     intro e he
     have hcent : (u ^ 5) * e * (u ^ 5)⁻¹ = e := by
       have hc5 := (Subgroup.mem_centralizer_iff.1 hu5) e he
@@ -217,7 +196,7 @@ theorem card_fixed_le_five_cube_tw
         rw [← canonicalRep_conj_rootDiagUnit v a, ← ha, ← hc]
         exact hEq
       have hwt : weylTuple v a = a := rootDiagUnit_injective hconj
-      calc mactC (Atw v) a = weylTuple v a := (ggKGTf_weylTuple_eq_mactC v a).symm
+      calc mactC (Atw v) a = weylTuple v a := (HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.weylTuple_eq_mactC v a).symm
         _ = a := hwt
     exact ⟨a, ha, ha5, hfix⟩
   let f : {e : twistedE6RootGroup K σ // e ∈ ET ∧ u * e = e * u} →
@@ -227,7 +206,7 @@ theorem card_fixed_le_five_cube_tw
       let a := Classical.choose (hex e)
       have hspec := Classical.choose_spec (hex e)
       ⟨fun i => ⟨a i, (mem_rootsOfUnity 5 (a i)).2 (hspec.2.1 i)⟩, by
-        have hcoe := ggKGTf_mactC_subtype_coe (rootsOfUnity 5 (AlgebraicClosure K)) (Atw v)
+        have hcoe := ExcE6Split.ggKGSf_mactC_subtype_coe (rootsOfUnity 5 (AlgebraicClosure K)) (Atw v)
           (fun i => (⟨a i, (mem_rootsOfUnity 5 (a i)).2 (hspec.2.1 i)⟩ :
             rootsOfUnity 5 (AlgebraicClosure K)))
         funext i

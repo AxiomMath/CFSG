@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDCoxMat
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -200,20 +201,10 @@ lemma qtwoDB33_bad_ne' {m : ℕ} {R B A : DVec m ≃ₗ[ZMod 3] DVec m}
     Pi.single_eq_of_ne hub, mul_zero] at hthis
   exact one_ne_zero hthis
 
-lemma qtwoDB33_swap_mul_ne {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hik : i ≠ k)
-    (hjk : j ≠ k) :
-    Equiv.swap i j * Equiv.swap i k ≠ Equiv.swap i k * Equiv.swap i j := by
-  intro h
-  have h2 := congrArg (fun σ : Equiv.Perm (Fin n) => σ i) h
-  rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, Equiv.swap_apply_left, Equiv.swap_apply_left,
-    Equiv.swap_apply_of_ne_of_ne (Ne.symm hik) (Ne.symm hjk),
-    Equiv.swap_apply_of_ne_of_ne (Ne.symm hij) hjk] at h2
-  exact hjk h2.symm
-
 lemma qtwoDB33_swap_mul_ne' {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hkj : k ≠ j)
     (hik : i ≠ k) :
     Equiv.swap i j * Equiv.swap k j ≠ Equiv.swap k j * Equiv.swap i j := by
-  have h := qtwoDB33_swap_mul_ne (i := j) (j := i) (k := k) (Ne.symm hij)
+  have h := swap_not_comm (p := j) (q := i) (s := k) (Ne.symm hij)
     (Ne.symm hkj) hik
   rwa [Equiv.swap_comm j i, Equiv.swap_comm j k] at h
 
@@ -223,7 +214,7 @@ lemma qtwoDB33_map_swap_mul_ne {n m : ℕ}
     φ (Equiv.swap i j) * φ (Equiv.swap i k) ≠ φ (Equiv.swap i k) * φ (Equiv.swap i j) := by
   intro h
   rw [← map_mul, ← map_mul] at h
-  exact qtwoDB33_swap_mul_ne hij hik hjk (hinj h)
+  exact swap_not_comm hij hik hjk (hinj h)
 
 lemma qtwoDB33_map_swap_mul_ne' {n m : ℕ}
     {φ : Equiv.Perm (Fin n) →* (DVec m ≃ₗ[ZMod 3] DVec m)} (hinj : Function.Injective φ)

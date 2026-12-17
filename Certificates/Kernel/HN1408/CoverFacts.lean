@@ -91,12 +91,12 @@ theorem named_eq (hP : Nat.card ↥P1408 = 177408000) {c : Nat} (hc : c < 5) :
     fd (R c) 0 < 1280 ∧ fd (R c) 1 < 24 ∧ repE c = namedA c := by
   have h := named_ok
   unfold namedK at h
-  rw [strictB_app] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   have h' := allN_spec h c hc
-  simp only [strictB_app] at h'
-  obtain ⟨hq, h'⟩ := mkA h'
-  obtain ⟨hq', h'⟩ := mkA h'
-  obtain ⟨hcomm, hb⟩ := mkA h'
+  simp only [CFSG.KS.Raw.strictB_eq] at h'
+  obtain ⟨hq, h'⟩ := SporSch.Pf.band_t h'
+  obtain ⟨hq', h'⟩ := SporSch.Pf.band_t h'
+  obtain ⟨hcomm, hb⟩ := SporSch.Pf.band_t h'
   have hq1 := Nat.blt_eq.mp hq
   have hq2 := Nat.blt_eq.mp hq'
   have hX := repC_namedA hc

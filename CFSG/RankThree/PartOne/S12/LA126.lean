@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.S12.LAMaschke
 import CFSG.RankThree.PartOne.S12.OmegaFiveAlt
 import CFSG.RankThree.SubgroupLists.DicksonGL2
 import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -375,7 +376,7 @@ theorem exists_normal_of_omega_five (hK : KF126) (hp : p = 5)
           (hρnat ⟨h, hh⟩) (hcomm _ ⟨⟨h, hh⟩, rfl⟩)).symm)
       refine ⟨c, fun b hb => ?_⟩
       have h1 := coordRestrict_mulVec θ hinv ⟨g, hg⟩ ⟨b, hb⟩
-      rw [hc, CFSG.RankThree.SubgroupLists.scalar_mulVec_eq_smul] at h1
+      rw [hc, scalar_mulVec] at h1
       have h2 : (⟨g b, hinv g hg b hb⟩ : B) = c • (⟨b, hb⟩ : B) :=
         θ.injective (by rw [← h1, map_smul])
       exact congrArg Subtype.val h2

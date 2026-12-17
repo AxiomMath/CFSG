@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest6E7
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.E78Sylow
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -21,15 +23,6 @@ section E8Sylow
 open CFSG.HardMathSupport.Curtis.UnitaryLevi
 
 namespace Aux
-
-theorem wordW_smul_foldr_E8 (l : List (Fin Tag.E8.rank)) (v : Fin Tag.E8.rank → ℤ) :
-    wordW Tag.E8 l • v = l.foldr (reflect Tag.E8) v := by
-  induction l with
-  | nil => simp [wordW]
-  | cons i l ih =>
-    have e : wordW Tag.E8 (i :: l) = simple Tag.E8 i * wordW Tag.E8 l := by
-      simp [wordW, List.prod_cons]
-    rw [e, mul_smul, ih, simple_smul, List.foldr_cons]
 
 theorem wordW_eq_of_foldr_E8 {l l' : List (Fin Tag.E8.rank)}
     (h : ∀ k : Fin Tag.E8.rank, l.foldr (reflect Tag.E8) (Pi.single k 1) =
@@ -149,15 +142,15 @@ theorem exists_nfN_of_mem {x : WeylGroup Tag.E8} (hx : x ∈ QE8) :
 theorem nfN_mod (a e₁ e₂ e₃ b : ℕ) :
     nfN a e₁ e₂ e₃ b = nfN (a % 3) (e₁ % 3) (e₂ % 3) (e₃ % 3) (b % 3) := by
   simp only [nfN]
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5.Aux.pow_mod_three_of_cube
+  rw [pow_eq_pow_mod_three
       wc4_cube a,
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5.Aux.pow_mod_three_of_cube
+    pow_eq_pow_mod_three
       wc1_cube e₁,
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5.Aux.pow_mod_three_of_cube
+    pow_eq_pow_mod_three
       wc2_cube e₂,
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5.Aux.pow_mod_three_of_cube
+    pow_eq_pow_mod_three
       wc3_cube e₃,
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5.Aux.pow_mod_three_of_cube
+    pow_eq_pow_mod_three
       wpi_cube b]
 
 @[expose] def nfE8 (v : Fin 5 → Fin 3) : WeylGroup Tag.E8 :=
@@ -345,14 +338,14 @@ theorem card_QE8 : Nat.card QE8 = 3 ^ 5 := by
 
 theorem finite_WE8 : Finite (WeylGroup Tag.E8) :=
   Nat.finite_of_card_ne_zero (by
-    rw [CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E8']
+    rw [StandardType.NoOffExc.card_weyl_E8]
     norm_num)
 
 noncomputable def QE8Sylow : Sylow 3 (WeylGroup Tag.E8) :=
   haveI := finite_WE8
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   Sylow.ofCard QE8 (by
-    rw [card_QE8, CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E8',
+    rw [card_QE8, StandardType.NoOffExc.card_weyl_E8,
       Nat.factorization_def _ Nat.prime_three]
     have : multiplicity 3 696729600 = 5 := by
       rw [show (696729600 : ℕ) = 3 ^ 5 * 2867200 by norm_num,
@@ -659,7 +652,7 @@ theorem fix_param_of_certE8 {k : ℕ} {v : Fin 5 → Fin 3} {f : Fin k → Fin T
     intro m
     have h1 := hz (Pi.single m 1)
     rw [nfE8_smul,
-      CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5.Aux.charVal_single'] at h1
+      RankThree.E6.charVal_single] at h1
     exact h1
   have e : ∀ j, ((if i = j then 1 else 0 : ZMod 3) - ∑ l, C i l * (if f l = j then 1 else 0)) *
       z j = ∑ m, Λ i m * ((((colE8 v m j : ℤ) : ZMod 3) * z j) - (if m = j then z j else 0)) := by
@@ -845,7 +838,7 @@ theorem e8_cube_stab_fixes_root {L : Type} [Field L] (A : Subgroup (Fin Tag.E8.r
     intro a
     by_cases ha : a ∈ A
     · have : ∀ i, ∃ n : ℕ, a i = a₀ i₀ ^ n := fun i =>
-        CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5.Aux.exists_pow_eq_of_pow_three
+        exists_eq_pow_of_pow_three
           hζ (by simpa using congrFun (hA3 a ha) i)
       choose e he using this
       exact ⟨e, fun _ => he⟩
@@ -930,7 +923,7 @@ theorem e8_cube_stab_fixes_root {L : Type} [Field L] (A : Subgroup (Fin Tag.E8.r
         funext i
         have := congrArg (fun z => charVal z (g • (Pi.single i 1 : Fin Tag.E8.rank → ℤ))) h1
         simp only [hT, inv_smul_smul,
-          CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5.Aux.charVal_single']
+          RankThree.E6.charVal_single]
           at this
         exact this
       apply Subtype.ext
@@ -1013,14 +1006,14 @@ theorem normalizesRGroup_of_fixed_root_E8 {K : Type} [Field K] [Finite K]
   have hnorm : ∀ x ∈ E₀, ∀ y ∈ R, D.c * x * D.c⁻¹ * y * (D.c * x * D.c⁻¹)⁻¹ ∈ R := by
     intro x hx y hy
     obtain ⟨t, ht, hty⟩ := (hmemR y).1 hy
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
     have hdx : baseChangeGL (algebraMap K (AlgebraicClosure K))
         ((D.c * x * D.c⁻¹ : adjointGroup Tag.E8 K) : ModGL Tag.E8 K) =
           D.g0 * rootDiagUnit Tag.E8 a * D.g0⁻¹ := by
       rw [ha, diagMap_apply]
       group
     have hT := (mem_twistedTorusOf.1 (SeitzExcOpenRest5.diagMap_mem_twistedTorus D hx)).2
-    rw [← ha, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit] at hT
+    rw [← ha, RankThree.PartOne.KE.qplus_map_rootDiagUnit] at hT
     have htw := (rootDiagUnit_eq_conj_canonicalRep_iff a _ D.w).1 hT.symm β
     rw [hwβ] at htw
     have hχ : D.Fr ((rootChar a β : (AlgebraicClosure K)ˣ) : AlgebraicClosure K) =
@@ -1112,7 +1105,7 @@ theorem e8_regular_datum_fixes_root {K : Type} [Field K] [Finite K] (hK : Nat.ca
     CFSG.LieType.Chevalley.rootDiagUnit_injective
   have hrange : E₀.map (diagMap D) ≤ (rootDiagUnitHom Tag.E8 (AlgebraicClosure K)).range := by
     rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
     exact ⟨a, ha⟩
   have hAmap : A.map (rootDiagUnitHom Tag.E8 (AlgebraicClosure K)) = E₀.map (diagMap D) :=
     Subgroup.map_comap_eq_self hrange
@@ -1134,20 +1127,20 @@ theorem e8_regular_datum_fixes_root {K : Type} [Field K] [Finite K] (hK : Nat.ca
     push Not at h
     apply hreg α hα
     intro x hx
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
     exact ⟨a, by rw [ha, diagMap_apply], h a ((hmemA a).2 ⟨x, hx, ha.symm⟩)⟩
   have htw : ∀ a ∈ A, ∀ v, rootChar a (D.w • v) =
       rootChar (fun i => Units.map D.Fr.toMonoidHom (a i)) v := by
     intro a ha v
     obtain ⟨x, hx, hxa⟩ := (hmemA a).1 ha
     have hT := (mem_twistedTorusOf.1 (SeitzExcOpenRest5.diagMap_mem_twistedTorus D hx)).2
-    rw [hxa, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit] at hT
+    rw [hxa, RankThree.PartOne.KE.qplus_map_rootDiagUnit] at hT
     exact (rootDiagUnit_eq_conj_canonicalRep_iff a _ D.w).1 hT.symm v
   have hFa : ∀ a ∈ A, (fun i => Units.map D.Fr.toMonoidHom (a i)) = a := by
     intro a ha
     funext i
     have e : Units.map D.Fr.toMonoidHom (a i) = a i ^ Nat.card K := Units.ext (by simp [D.hFr])
-    rw [e, CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5.Aux.pow_mod_three_of_cube
+    rw [e, pow_eq_pow_mod_three
       (by simpa using congrFun (hA3 a ha) i), hK, pow_one]
   exact e8_cube_stab_fixes_root A hA hA3 hreg' (fun a ha v => by rw [htw a ha v, hFa a ha]) hw
 
@@ -1156,7 +1149,7 @@ theorem normalizesRGroup_E8_toral_of_mod_three_eq_one {K : Type} [Field K] [Fini
     (hc : Nat.card E₀ = 3 ^ 3) (D : LangPlaneData Tag.E8 K E₀)
     (hreg : ∀ α, IsRoot Tag.E8 α → ¬ D.Kills α) : NormalizesRGroup (ringChar K) E₀ := by
   by_cases hw : D.w = 1
-  · exact SeitzExcOpenRest5.normalizesRGroup_of_native' (e8_normalizesRNative_of_split_datum D hw)
+  · exact ExcHigh.normalizesRGroup_of_native (e8_normalizesRNative_of_split_datum D hw)
   · obtain ⟨β, hβ, hwβ⟩ := e8_regular_datum_fixes_root hK hE₀ hc D hreg hw
     exact normalizesRGroup_of_fixed_root_E8 D hβ hwβ
 

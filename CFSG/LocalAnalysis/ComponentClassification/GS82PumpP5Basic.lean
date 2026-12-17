@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.GH74.GLS.Classes
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -20,7 +21,7 @@ theorem comap_pPrimeCore_le {T M : Subgroup H} (hTM : T ≤ M) :
 
 theorem mem_fusionZStar_of_le {T M : Subgroup H} (hTM : T ≤ M) {w : T}
     (hw : inclusion hTM w ∈ Open.fusionZStar M) : w ∈ Open.fusionZStar T := by
-  rw [Sol78.fusionZStar_eq_comap, mem_comap, mem_center_iff] at hw ⊢
+  rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, mem_center_iff] at hw ⊢
   intro g
   obtain ⟨t, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 T) g
   have h := hw (QuotientGroup.mk' _ (inclusion hTM t))
@@ -34,7 +35,7 @@ theorem mk_mem_center_ne_one {L : Type*} [Group L] [Finite L] {w : L}
     QuotientGroup.mk' (pPrimeCore 2 L) w ∈ center (L ⧸ pPrimeCore 2 L) ∧
       QuotientGroup.mk' (pPrimeCore 2 L) w ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Sol78.fusionZStar_eq_comap, mem_comap] at hw
+  rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hw
   refine ⟨hw, fun h => ?_⟩
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
   have hdvd := Subgroup.orderOf_dvd_natCard _ h
@@ -55,7 +56,7 @@ theorem fusionZStar_map_le {T M : Subgroup H} (hTM : T ≤ M)
   obtain ⟨hc, h1⟩ := mk_mem_center_ne_one hw'Z (by rwa [← Subgroup.orderOf_coe])
   intro y hy
   obtain ⟨z, hz, rfl⟩ := mem_map.mp hy
-  rw [Sol78.fusionZStar_eq_comap, mem_comap] at hz
+  rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hz
   have key : QuotientGroup.mk' (pPrimeCore 2 T) z = 1 ∨
       QuotientGroup.mk' (pPrimeCore 2 T) z = QuotientGroup.mk' (pPrimeCore 2 T) ⟨w, hwT⟩ := by
     obtain ⟨y, -, hyu⟩ := (Nat.card_eq_two_iff' (1 : center (T ⧸ pPrimeCore 2 T))).mp hZ
@@ -65,11 +66,11 @@ theorem fusionZStar_map_le {T M : Subgroup H} (hTM : T ≤ M)
     exact h.2 (congrArg Subtype.val (e1.trans e2.symm))
   rcases key with h | h
   · rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-    exact mem_sup_left (mem_map_of_mem _ h)
+    exact Subgroup.mem_sup_left (mem_map_of_mem _ h)
   · rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h
     have hz' : T.subtype z = w * T.subtype (z⁻¹ * ⟨w, hwT⟩)⁻¹ := by simp
     rw [hz']
-    exact mul_mem (mem_sup_right hwM) (mem_sup_left (mem_map_of_mem _ (inv_mem h)))
+    exact mul_mem (Subgroup.mem_sup_right hwM) (Subgroup.mem_sup_left (mem_map_of_mem _ (inv_mem h)))
 
 theorem isDoubleCoverOfAlt_of_center_ne_bot (hS : SolAltLit.SchurAlternatingMultiplierInput)
     {Q : Type} [Group Q] [Finite Q] (hQ : IsQuasisimple Q) (hO : pPrimeCore 2 Q = ⊥)

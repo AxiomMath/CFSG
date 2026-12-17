@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3Twin3AltPerm
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinDefs
 public import CFSG.GH74.KGroups.Cover
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinReduce
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -42,7 +43,7 @@ theorem false_of_alt (hd : TightDatum R S t) (hc : TightCls Y R S t)
     (hH : TwinFr.TwinHyp (genFittingFStar Y) R S t) (h8 : 8 ≤ n) (h11 : n ≤ 11)
     (hX : GH74.GLS.IsDoubleCoverOfAlt ↥(genFittingFStar Y) n) : False := by
   set L := genFittingFStar Y
-  have : L.Normal := genFittingFStar_normal Y
+  have : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨s, hsR, hsL, hst⟩ := exists_sq_eq_of_index_le_two hd hc
     (index_le_two hH.cent hX.2.1 (card_mulAut_le_of_cover hX (by omega) (by omega)))
   let C := CoverSetup.ofCover hX

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S10SixB
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -13,19 +14,6 @@ open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6
 
 universe u
-
-theorem orthogonal_sup_eq {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (B : LinearMap.BilinForm K V) (A A' : Submodule K V) :
-    B.orthogonal (A ⊔ A') = B.orthogonal A ⊓ B.orthogonal A' := by
-  ext w
-  simp only [Submodule.mem_inf, LinearMap.BilinForm.mem_orthogonal_iff]
-  constructor
-  · intro h
-    exact ⟨fun u hu => h u (Submodule.mem_sup_left hu),
-      fun u hu => h u (Submodule.mem_sup_right hu)⟩
-  · rintro ⟨h, h'⟩ u hu
-    obtain ⟨a, ha, a', ha', rfl⟩ := Submodule.mem_sup.mp hu
-    rw [map_add, LinearMap.add_apply, h a ha, h' a' ha', add_zero]
 
 theorem finrank_map_le_add_of_le {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (f : V →ₗ[K] V) {U P : Submodule K V} (hUP : U ≤ P) :
@@ -66,12 +54,12 @@ theorem eq_of_Vt_eq {τ : S.O} (X : Hyp10 S g t) (Y : Hyp10 S g τ)
     have h2 := Lbar_apply_sub_mem_span' X.haQ hp Y.ht
     have hiff : (t : S.Qt ≃ₗ[ZMod 2] S.Qt) p = p ↔ (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) p = p := by
       rw [← mem_fixSpace, ← mem_fixSpace, hft, hfτ, hW]
-    rcases mem_span_cl_iff.mp h1 with h1 | h1 <;> rcases mem_span_cl_iff.mp h2 with h2 | h2
+    rcases mem_span_singleton_iff.mp h1 with h1 | h1 <;> rcases mem_span_singleton_iff.mp h2 with h2 | h2
     · rw [sub_eq_zero.mp h1, sub_eq_zero.mp h2]
     · exact absurd (hiff.mp (sub_eq_zero.mp h1))
-        (fun h => cl_conj_z_ne_zero S X.H.conj_mem X.H.conj_ne (by rw [← h2, h, sub_self]))
+        (fun h => Setting.cl_conj_z_ne_zero S X.H.conj_mem X.H.conj_ne (by rw [← h2, h, sub_self]))
     · exact absurd (hiff.mpr (sub_eq_zero.mp h2))
-        (fun h => cl_conj_z_ne_zero S X.H.conj_mem X.H.conj_ne (by rw [← h1, h, sub_self]))
+        (fun h => Setting.cl_conj_z_ne_zero S X.H.conj_mem X.H.conj_ne (by rw [← h1, h, sub_self]))
     · rw [← sub_eq_zero, ← sub_sub_sub_cancel_right _ _ p, h1, h2, sub_self]
   have hone := X.C.faithful (t⁻¹ * τ) (mul_mem (inv_mem X.ht) Y.ht) fun p hp => by
     simp only [Subgroup.coe_mul, mul_apply_eq_comp, hagree p hp, inv_apply_apply_O]
@@ -94,7 +82,7 @@ theorem le_span_of_invariant (X : Hyp10 S g t) {D : Submodule (ZMod 2) S.Qt}
     exact hD
   have hlv := hinv l hl v hv
   rw [← hspan] at hlv
-  rcases mem_span_cl_iff.mp hlv with h | h
+  rcases mem_span_singleton_iff.mp hlv with h | h
   · exfalso
     apply hv0
     have := congrArg (((l⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) h
@@ -129,7 +117,7 @@ theorem finrank_Vt_inf_Vt_le (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {τ :
   have hn := S.finrank_Qt_eq_two_mul_width
   have hWW : Wt S g t ⊓ Wt S g τ =
       LinearMap.BilinForm.orthogonal S.q.polarBilin (Vt S g t ⊔ Vt S g τ) := by
-    rw [orthogonal_sup_eq]
+    rw [ClassicalGroups.Orthogonal.FramedPlanes.orthogonal_sup_eq_inf]
     rfl
   have hdimWW : finrank (ZMod 2) ↥(Wt S g t ⊓ Wt S g τ) + 5 = 2 * S.width := by
     rw [hWW, LinearMap.BilinForm.finrank_orthogonal S.q_nondegenerate, h5, hn]
@@ -158,8 +146,8 @@ theorem finrank_Vt_inf_Vt_le (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {τ :
     have hc : (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) w) =
         (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((τ : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := by
       rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
-        ← Subgroup.coe_mul, S4.Lbar_comm S X.haQ Y.ht hl]
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub, hc]
+        ← Subgroup.coe_mul, Setting.Lbar_comm S X.haQ Y.ht hl]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub, hc]
   obtain ⟨k, hk, -, hb⟩ := X.exists_pair
   have hbV := cl_mem_Vt (mem_Lbar_mul_of_mem_Rbar X.H X.ht hk)
   have haPb := S.cl_not_mem_clSub_of_not_mem_Qa X.haQ X.H.conj_ne k.2 hb
@@ -171,10 +159,10 @@ theorem finrank_Vt_inf_Vt_le (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {τ :
     have h2 : (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) q - q ∈ S.clSub (S.QG ⊓ S.Qa ((k : G) * g)) :=
       sub_mem (Nbar_apply_mem_clSub (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne)
         hbV hτN hq.1) hq.1
-    rcases mem_span_cl_iff.mp h1 with h | h
+    rcases mem_span_singleton_iff.mp h1 with h | h
     · exact sub_eq_zero.mp h
     · exact absurd (h ▸ h2) haPb
-  have hfix := fix_Wt_of_fix hCE X hk hb (y := τ) (fun l hl => S4.Lbar_comm S X.haQ Y.ht hl)
+  have hfix := fix_Wt_of_fix hCE X hk hb (y := τ) (fun l hl => Setting.Lbar_comm S X.haQ Y.ht hl)
     (fun v hv => (mem_Nbar.mp hτN).2 v hv) hyP
   have hWle : Wt S g t ≤ Wt S g τ := fun w hw => hfτ ▸ mem_fixSpace.mpr (hfix w hw)
   have hWeq : Wt S g t = Wt S g τ := Submodule.eq_of_le_of_finrank_le hWle (by omega)

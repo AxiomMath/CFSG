@@ -124,7 +124,7 @@ theorem uc22s213_closedU3_of_psu3_two {L : Subgroup G} {n : ℕ} (hn : 2 ≤ n) 
     have := hpp.prime.two_le
     omega
   have hq : r ∣ 2 ^ n + 1 := by
-    have hfac := CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one n
+    have hfac := two_pow_double_sub_one n
     have hd : r ∣ (2 ^ n - 1) * (2 ^ n + 1) := by
       rw [← hfac]
       exact hpp.dvd

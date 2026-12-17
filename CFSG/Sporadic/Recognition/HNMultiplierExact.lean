@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.CoverBootstrap
 public import CFSG.Sporadic.Recognition.CoverChainSub
 public import CFSG.Sporadic.Recognition.HNMultiplierInputs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

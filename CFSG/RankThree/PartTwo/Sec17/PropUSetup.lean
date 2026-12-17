@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec17.PropUStepThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,8 +53,8 @@ theorem exists_Rstar {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {A
     have hsC : s ∈ Subgroup.centralizer (T : Set G) := (Subgroup.mem_inf.mp hs').2
     rw [Subgroup.mem_centralizer_iff] at hsC
     exact (hsC t ht).symm
-  · exact CFSG.RankThree.PartTwo.Sec17.PropU.pu_le_normalizer_inf hAR
-      (CFSG.RankThree.PartTwo.Sec17.PropU.le_normalizer_centralizer_of hAT)
+  · exact le_normalizer_inf_of_le hAR
+      (le_normalizer_centralizer_of hAT)
 
 theorem normalizer_mem_scriptY {G : Type} [Group G] [Finite G] (hG : TheoremFourHyp G) {p : ℕ}
     (hp : p.Prime) {A Rs : Subgroup G} (hR : IsPGroup p Rs) (hR1 : Rs ≠ ⊥)

@@ -5,10 +5,11 @@ public meta import Certificates.Kernel.Sporadic.RawGen
 public meta import CFSG.Certificates.Kernel.Common.Tab
 public import CFSG.Certificates.Kernel.Common.Harness
 meta import all CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.SporSch.PairClTSound
 public import CFSG.Certificates.Kernel.SporSch.PairKSound
 public import Certificates.Kernel.Sporadic.RawGen
 public import Mathlib.GroupTheory.Schreier
+public import CFSG.Certificates.Kernel.Spor.RawOrbSound
+public import CFSG.Certificates.Kernel.SporSch.PairClTDefs
 
 open Lean Elab Command
 

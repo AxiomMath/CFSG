@@ -1,20 +1,13 @@
 module
 
 public import CFSG.CGT.Stroth77.Extension212Lift
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.CGT.Stroth77
 
 variable {S : Type*} [Group S] [Finite S] {B C S' : Subgroup S} {τ : StrothTypeIndex}
-
-theorem k_zero_eq_m_lift (τ : StrothTypeIndex) : τ.k 0 = τ.m := by
-  have h := congrFun τ.k_eq 0
-  simpa using h
-
-theorem k_one_eq_n_lift (τ : StrothTypeIndex) : τ.k 1 = τ.n := by
-  have h := congrFun τ.k_eq 1
-  simpa using h
 
 omit [Finite S] in
 theorem orderOf_c_lift (D : StrothTypeData B τ) : orderOf D.c = 2 ^ τ.k 0 := by
@@ -415,7 +408,7 @@ theorem exists_torusBasis_idx2_of_data (hBC : B ≤ C) (hC : C ≤ Subgroup.cent
       rw [hy]
       exact H.mul_mem hd' (hBH ⟨b, hbB⟩)
   have hcard : Nat.card (Torus K) = Nat.card C := by
-    rw [card_torus, hrel, D.card, hK0, hK1, hK2]
+    rw [CFSG.CGT.Stroth77.natCard_torus, hrel, D.card, hK0, hK1, hK2]
     rw [show τ.k 0 + 1 + τ.k 1 + τ.k 2 = (τ.k 0 + τ.k 1 + τ.k 2) + 1 by ring, pow_succ]
     ring
   obtain ⟨E, hE⟩ := exists_torusEquiv_Idx4 hcomm x hx hgen hcard

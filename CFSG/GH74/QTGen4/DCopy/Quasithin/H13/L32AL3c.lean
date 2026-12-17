@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AL3c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2f
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,7 +43,7 @@ theorem comm_mem_of_mem_R1_F4 (S : Setting147 G T L V (A6.g1 T V))
   have hQT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_le_of_le S.hyp le_sup_right
   have hQN : pCoreOf 2 (L ⊔ T) ≤ Subgroup.normalizer (pCoreOf 2 (A6.g1 T V) : Set G) :=
     (hQT.trans (Setting147.TH' S)).trans (le_normalizer_pCoreOf 2 _)
-  obtain ⟨n, hn, s, hs, rfl⟩ := exists_mul_of_mem_sup hQN hr
+  obtain ⟨n, hn, s, hs, rfl⟩ := exists_mul_of_sup hQN hr
   have hsC : s ∈ Subgroup.centralizer (V : Set G) := by
     rw [CosetGeom.pCoreOf_eq_inf_centralizer hF.toHypF91.amalgamHypV] at hs
     exact hs.2

@@ -23,15 +23,6 @@ open scoped commutatorElement MatrixGroups
 
 set_option linter.unusedSectionVars false
 
-theorem excOth_rootDiagUnit_pow_eq_one {τ : Tag} {L : Type} [Field L] {p : ℕ}
-    {a : Fin τ.rank → Lˣ} (hap : ∀ i, a i ^ p = 1) : rootDiagUnit τ a ^ p = 1 := by
-  have key : ∀ n : ℕ, rootDiagUnit τ a ^ n = rootDiagUnit τ (a ^ n) := by
-    intro n
-    induction n with
-    | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-    | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, ← pow_succ]
-  rw [key p, show a ^ p = 1 from funext fun i => by simpa using hap i, rootDiagUnit_one]
-
 section SuN
 
 
@@ -58,7 +49,7 @@ theorem excTLKind_suN {τ : Tag} (_hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ 
   obtain ⟨h2', hn⟩ := suN_rank_ncard hk
   obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
     exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S Nat.prime_three hL3 hTp i h2' hn
-  obtain ⟨π, hπ⟩ := ssexc_suN_perm S hT i hk hν hψ hκ hnorm hΨ
+  obtain ⟨π, hπ⟩ := Up34Exc.two_suN_perm S hT i hk hν hψ hκ hnorm hΨ
   obtain ⟨r, e, hr, hchar, he, hq'⟩ := exists_char_pow S
   obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ :=
     ssexc_suN_exists_hom S hT i hν hψ hΨ π hπ hr hchar he hq'

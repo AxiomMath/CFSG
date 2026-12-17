@@ -1,8 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
-public import Certificates.Certificate9541
-public import Certificates.Certificate9703
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.OmegaEight.E9KCentGlue
+import Certificates.Kernel.OmegaEight.E9KGlue
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanO8pCentCheck
+public import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Data
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
+import CFSG.Shared.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel_2
+import CFSG.Shared.RankThree.PartTwo.Sec4.T444.Item434O8pE9Data
 
 public section
 
@@ -10,10 +16,7 @@ namespace CFSG.AGLEmbedding.O8pCent
 
 open CFSG.EvenSmallLie.OmegaEight CFSG.RankThree.PartTwo.Sec4.Item434O8pE9
 open CFSG.Assembly (IsElemAbelian)
-open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (card_subgroupOf_of_le isElemAbelian_subgroupOf)
-
-theorem o8pE9_pg_size : o8pE9.pg.size = 8 := by
-  simp [o8pE9, genArrs_size]
+open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (isElemAbelian_subgroupOf)
 
 theorem o8pE9_pg_mem :
     ∀ l < o8pE9.pg.size, CFSG.Monster.B.Co2.permOfArr o8pE9.n o8pE9.pg[l]! ∈ omegaT := by
@@ -25,12 +28,6 @@ theorem o8pE9_pg_mem :
   rw [h]
   exact gen_mem_omegaT hl
 
-theorem o8pE9_qOrd :
-    o8pE9.qOrd = 3 ^ (Nat.card omegaT).factorization 3 := by
-  have h : o8pE9.qOrd = 3 ^ 5 := by simp [o8pE9]
-  rw [h, card_omegaT, show (174182400 : ℕ) = 3 ^ 5 * 716800 by norm_num,
-    CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.factorization_three_pow_mul 5 (by norm_num)]
-
 theorem exists_o8pCentData_omegaT :
     ∃ (Q D : Subgroup omegaT) (g : omegaT), Nat.card Q = 3 ^ (Nat.card omegaT).factorization 3 ∧
       Nat.card Q = 243 ∧ D ≤ Q ∧ IsElemAbelian 3 D ∧ Nat.card D = 81 ∧ g ∈ Q ∧
@@ -40,8 +37,8 @@ theorem exists_o8pCentData_omegaT :
         Nat.card Q = o8pE9.qOrd ∧ D ≤ Q ∧ IsElemAbelian 3 D ∧ 81 ≤ Nat.card D ∧ g ∈ Q ∧
         g ∉ D ∧ ∀ C : Subgroup (Equiv.Perm (Fin 360)), C ≤ D → (∀ c ∈ C, g * c = c * g) →
           Nat.card C ≤ 9 :=
-    centCheck_sound o8pE9 Certificates.certificate9541 [1] 9
-      Certificates.certificate9703 omegaT o8pE9_pg_mem
+    centCheck_sound o8pE9 CertificateChecks.KernelO8.E9K.e9Check_true [1] 9
+      CertificateChecks.KernelO8.E9K.centCheck_true omegaT o8pE9_pg_mem
   have hQ243 : Nat.card Q = 243 := hQcard.trans rfl
   have hD81' : Nat.card D = 81 := by
     have hdvd : Nat.card D ∣ 3 ^ 5 := by
@@ -65,14 +62,14 @@ theorem exists_o8pCentData_omegaT :
     norm_num
   have hDJ : D ≤ omegaT := hDQ.trans hQJ
   refine ⟨Q.subgroupOf omegaT, D.subgroupOf omegaT, ⟨g, hQJ hgQ⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [card_subgroupOf_of_le hQJ, hQcard]
+  · rw [natCard_subgroupOf hQJ, hQcard]
     exact o8pE9_qOrd
-  · rw [card_subgroupOf_of_le hQJ]
+  · rw [natCard_subgroupOf hQJ]
     exact hQ243
   · intro x hx
     exact hDQ hx
   · exact isElemAbelian_subgroupOf omegaT hDe
-  · rw [card_subgroupOf_of_le hDJ]
+  · rw [natCard_subgroupOf hDJ]
     exact hD81'
   · exact hgQ
   · intro C hCD hCg

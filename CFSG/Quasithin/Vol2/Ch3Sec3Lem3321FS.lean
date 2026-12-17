@@ -400,7 +400,7 @@ theorem exists_fixed_comm_one (h : Hyp331 G T M L D) (hαs : Function.Surjective
       exact actM_e0 (perfectCore_le _ hg')
     have h1 := congrArg (fun x : ↥U₁ => ((x : ↥(vPlus L T)) : G)) hfix
     simp only at h1
-    rw [hαv, FLc.conjAct_coe] at h1
+    rw [hαv, SimsF5.tr_conjAct_apply] at h1
     calc y' * ((u₀ : ↥(vPlus L T)) : G) = (y' * u₀ * y'⁻¹) * y' := by group
       _ = u₀ * y' := by rw [h1]
 
@@ -441,7 +441,7 @@ theorem exists_fixed_comm_three (h : Hyp331 G T M L D) (hαs : Function.Surjecti
       exact actDl_e3 hg'
     have h1 := congrArg (fun x : ↥U₂ => ((x : ↥(vPlus L T)) : G)) hfix
     simp only at h1
-    rw [hαv, FLc.conjAct_coe] at h1
+    rw [hαv, SimsF5.tr_conjAct_apply] at h1
     calc y' * ((u₃ : ↥(vPlus L T)) : G) = (y' * u₃ * y'⁻¹) * y' := by group
       _ = u₃ * y' := by rw [h1]
 

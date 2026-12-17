@@ -17,7 +17,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotFieldNormalizeAutMain
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PositionWork
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotSwapLift
-public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTGraphRange
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamFinal
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamSpinCover
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphRowRange
@@ -46,6 +45,8 @@ public import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -97,7 +98,7 @@ theorem omZblock_thirteen_dvd {A : Subgroup (OmV ≃ₗ[GaloisField 2 3] OmV)} (
       (LayerPDiv.isQuasisimple_commutator_of_not_split hRnd (by omega) hns).1
   have hJperf : CFSG.IsQuasisimple J :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native J).1 hJ.2.2
-  have hJJ : ⁅J, J⁆ = J := LayerFacts.ggCommutator_eq_of_isQuasisimple hJperf
+  have hJJ : ⁅J, J⁆ = J := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hJperf
   have hJSFD : J ≤ supportedFixedDerived omQ a := by
     rw [hx.supportedFixedDerived_eq, ← hJJ]
     exact Subgroup.commutator_mono hJB hJB
@@ -135,7 +136,7 @@ theorem omZblock_thirteen_dvd {A : Subgroup (OmV ≃ₗ[GaloisField 2 3] OmV)} (
     exact Nat.card_congr (supportedFixedDerivedEquiv hx).toEquiv
   have hcenterJ : Subgroup.center J = ⊥ := by
     rw [hJeq]
-    exact CFSG.AGLEmbedding.center_eq_bot_of_mulEquiv (supportedFixedDerivedEquiv hx)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv (supportedFixedDerivedEquiv hx)
       (CFSG.StandardType.OrthRestOdd.orthDerived_facts R hRnd h6).2.1
   have h13R : 13 ∣ Nat.card (orthDerived R) := by
     rcases CFSG.GroupTheory.WeirSylow.exists_isometry_quadPlus_or_quadMinus (n := 3) R hRnd

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.MonomialStab
 import CFSG.LocalAnalysis.StandardType.ZS.TableFactsMonomial
 import CFSG.LocalAnalysis.StandardType.ZS.ExcMatricesRefl
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
+import CFSG.Mathlib.Data.Fin.Basic
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 public section
@@ -16,20 +17,11 @@ namespace CFSG.StandardType.ZS
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
   {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
 
-private theorem tmo_refl_ne_one {r : U ≃ₗ[ZMod p] U} (hr : IsRefl p r) : r ≠ 1 := by
-  intro h
-  rw [h] at hr
-  have h0 : ((1 : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) - LinearMap.id = 0 := by
-    ext x; simp
-  have hfin := hr.2
-  rw [h0, LinearMap.range_zero, finrank_bot] at hfin
-  omega
-
 private theorem tmo_refl_scalar_of_moved (f : Module.Basis (Fin n) (ZMod p) U)
     {r : U ≃ₗ[ZMod p] U} (hr : IsRefl p r) {i₁ : Fin n} (hi₁ : r (f i₁) - f i₁ ≠ 0) :
     ∀ i, ∃ d : ZMod p, d • (r (f i₁) - f i₁) = r (f i) - f i := by
   have hmem : ∀ i, r (f i) - f i ∈ LinearMap.range ((r : U →ₗ[ZMod p] U) - LinearMap.id) :=
-    fun i => ⟨f i, by simp [LinearMap.sub_apply, LinearEquiv.coe_coe]⟩
+    fun i => ⟨f i, by simp [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap]⟩
   intro i
   have h := (exists_smul_eq_of_finrank_eq_one (K := ZMod p)
     (V := ↥(LinearMap.range ((r : U →ₗ[ZMod p] U) - LinearMap.id)))
@@ -49,13 +41,13 @@ private theorem tmo_refl_support_card_le_two (f : Module.Basis (Fin n) (ZMod p) 
       dsimp only [a]
       rw [map_sub, hrb i₁, map_smul, Module.Basis.repr_self, Finsupp.smul_single]
       simp
-    rw [haeq, Finsupp.sub_apply, Finsupp.single_apply, Finsupp.single_apply] at hk
+    rw [haeq, sub_apply, Finsupp.single_apply, Finsupp.single_apply] at hk
     by_cases hk1 : k = i₁
     · simp [hk1]
     · by_cases hk2 : k = σ i₁
       · simp [hk2]
       · exfalso
-        rw [ite_eq_right (Ne.symm hk1), ite_eq_right (Ne.symm hk2), sub_zero] at hk
+        rw [ite_eq_right hk1, ite_eq_right hk2, sub_zero] at hk
         exact hk rfl
   calc (f.repr a).support.card ≤ ({i₁, σ i₁} : Finset (Fin n)).card := Finset.card_le_card hsub
     _ ≤ 2 := by
@@ -85,26 +77,26 @@ private theorem tmo_refl_fix_of_notMem_support (f : Module.Basis (Fin n) (ZMod p
   have hcoeff : f.repr (r (f l) - f l) l ≠ 0 := by
     rw [hrb l]
     simp only [map_sub, map_smul, Module.Basis.repr_self, Finsupp.smul_single,
-      Finsupp.sub_apply, Finsupp.single_apply]
+      sub_apply, Finsupp.single_apply]
     by_cases hll : σ l = l
-    · rw [ite_eq_left hll, ite_eq_left trivial]
+    · rw [ite_eq_left hll.symm, ite_eq_left trivial]
       intro hc
       have hc1 : c l = 1 := by
         simpa [smul_eq_mul, mul_one] using (sub_eq_zero.mp hc)
       exact hne (by rw [hrb l, hll, hc1, one_smul])
-    · rw [ite_eq_right hll, ite_eq_left trivial]
+    · rw [ite_eq_right (Ne.symm hll), ite_eq_left trivial]
       simp only [zero_sub]
       exact neg_ne_zero.mpr one_ne_zero
   by_cases hd0 : d = 0
   · rw [hd0, zero_smul] at hd
     exact hne (sub_eq_zero.mp hd.symm)
-  · exact hcoeff (by rw [← hd, map_smul, Finsupp.smul_apply, smul_eq_mul, hl, mul_zero])
+  · exact hcoeff (by rw [← hd, map_smul, smul_apply, smul_eq_mul, hl, mul_zero])
 
 theorem exists_apply_eq_of_isRefl_of_monomial (hn : 3 ≤ n) {r : U ≃ₗ[ZMod p] U}
     (hr : IsRefl p r) (hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p),
       ∀ i, r (f i) = c i • f (σ i)) : ∃ l, r (f l) = f l := by
   obtain ⟨σ, c, hrb⟩ := hmon
-  have hrne : r ≠ 1 := tmo_refl_ne_one hr
+  have hrne : r ≠ 1 := IsRefl.ne_one hr
   obtain ⟨i₁, hi₁⟩ : ∃ i, r (f i) - f i ≠ 0 := by
     by_contra h
     push Not at h
@@ -249,18 +241,6 @@ theorem negOrGen_gmmn {i₀ i₁ : Fin n} (hi : i₀ ≠ i₁) (ζ : (ZMod p)ˣ)
     rw [Finset.mem_coe] at hx
     exact hmem x hx
 
-private theorem tmo_pairUnit_self {i j : Fin n} (_hij : i ≠ j) (c : (ZMod p)ˣ) :
-    pairUnit p i j c i = c := by
-  rw [pairUnit, ite_eq_left rfl]
-
-private theorem tmo_pairUnit_other {i j : Fin n} (hij : i ≠ j) (c : (ZMod p)ˣ) :
-    pairUnit p i j c j = c⁻¹ := by
-  rw [pairUnit, ite_eq_right (Ne.symm hij), ite_eq_left rfl]
-
-private theorem tmo_pairUnit_ne {i j k : Fin n} (hki : k ≠ i) (hkj : k ≠ j) (c : (ZMod p)ˣ) :
-    pairUnit p i j c k = 1 := by
-  rw [pairUnit, ite_eq_right hki, ite_eq_right hkj]
-
 private noncomputable def tmoDiagHom (f : Module.Basis (Fin n) (ZMod p) U) :
     (Fin n → (ZMod p)ˣ) →* (U ≃ₗ[ZMod p] U) where
   toFun d := diagMap p f d
@@ -283,7 +263,7 @@ private theorem tmo_basis_mem_commutatorSpace (f : Module.Basis (Fin n) (ZMod p)
     HardMathSupport.Kantor79.movedSpace_le_commutatorSpace hgD ⟨f k, rfl⟩
   have hζne : (ζ : ZMod p) - 1 ≠ 0 := sub_ne_zero.mpr fun h => hζ (Units.ext h)
   have hval : diagMap p f (pairUnit p k j ζ) (f k) = (ζ : ZMod p) • f k := by
-    rw [diagMap_apply_basis, tmo_pairUnit_self hkj ζ]
+    rw [wMon_diagMap_apply, pairUnit_apply_left hkj ζ]
   have hsub : (ζ : ZMod p) • f k - f k = ((ζ : ZMod p) - 1) • f k := by
     rw [sub_smul, one_smul]
   have heq : ((ζ : ZMod p) - 1)⁻¹ • (diagMap p f (pairUnit p k j ζ) (f k) - f k) = f k := by
@@ -343,15 +323,15 @@ private theorem tmo_sep_gmmn (f : Module.Basis (Fin n) (ZMod p) U) {i₀ i₁ : 
       fixReflSubgroup p (gmmn p f i₀ i₁ ζ) (f l) := by
     refine mem_fixReflSubgroup (Subgroup.subset_closure (Or.inl (Set.mem_range_self _)))
       (isRefl_permMap_swap f hij) ?_
-    rw [permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne (Ne.symm hil) (Ne.symm hjl)]
+    rw [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_of_ne_of_ne (Ne.symm hil) (Ne.symm hjl)]
   have htw : diagMap p f (pairUnit p i j ζ) * permMap p f (Equiv.swap i j) ∈
       fixReflSubgroup p (gmmn p f i₀ i₁ ζ) (f l) := by
     refine mem_fixReflSubgroup ?_ (isRefl_diagMap_mul_permMap_swap f hij ζ) ?_
     · exact Subgroup.mul_mem _ (diagMap_pairUnit_mem_gmmn f hi hij (Subgroup.mem_zpowers ζ))
         (Subgroup.subset_closure (Or.inl (Set.mem_range_self _)))
-    · rw [mul_apply_eq_comp, permMap_apply_basis,
-        Equiv.swap_apply_of_ne_of_ne (Ne.symm hil) (Ne.symm hjl), diagMap_apply_basis,
-        tmo_pairUnit_ne (Ne.symm hil) (Ne.symm hjl) ζ, Units.val_one, one_smul]
+    · rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply,
+        Equiv.swap_apply_of_ne_of_ne (Ne.symm hil) (Ne.symm hjl), wMon_diagMap_apply,
+        pairUnit_apply_of_ne (Ne.symm hil) (Ne.symm hjl) ζ, Units.val_one, one_smul]
   have hmem : diagMap p f (pairUnit p i j ζ) ∈
       fixReflSubgroup p (gmmn p f i₀ i₁ ζ) (f l) := by
     have h := Subgroup.mul_mem _ htw hperm
@@ -359,11 +339,11 @@ private theorem tmo_sep_gmmn (f : Module.Basis (Fin n) (ZMod p) U) {i₀ i₁ : 
   refine ⟨diagMap p f (pairUnit p i j ζ), hmem, ?_, (ζ : ZMod p),
     ((ζ⁻¹ : (ZMod p)ˣ) : ZMod p), ?_, ?_, ?_⟩
   · intro k _
-    exact ⟨(pairUnit p i j ζ k : ZMod p), by rw [diagMap_apply_basis]⟩
+    exact ⟨(pairUnit p i j ζ k : ZMod p), by rw [wMon_diagMap_apply]⟩
   · intro h
     exact hζne (Units.ext h)
-  · rw [diagMap_apply_basis, tmo_pairUnit_self hij ζ]
-  · rw [diagMap_apply_basis, tmo_pairUnit_other hij ζ]
+  · rw [wMon_diagMap_apply, pairUnit_apply_left hij ζ]
+  · rw [wMon_diagMap_apply, pairUnit_apply_right hij ζ]
 
 theorem irredOnSection_fixReflSubgroup_gmmn {i₀ i₁ : Fin n} (hi : i₀ ≠ i₁) {ζ : (ZMod p)ˣ}
     (hζ : 3 ≤ orderOf ζ) (l : Fin n) :
@@ -382,17 +362,8 @@ theorem irredOnSection_fixReflSubgroup_gmmn {i₀ i₁ : Fin n} (hi : i₀ ≠ i
     · refine ⟨permMap p f (Equiv.swap i j), ?_, 1, one_ne_zero, ?_⟩
       · refine mem_fixReflSubgroup (Subgroup.subset_closure (Or.inl (Set.mem_range_self _)))
           (isRefl_permMap_swap f hij) ?_
-        rw [permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne (Ne.symm hi') (Ne.symm hj')]
-      · rw [permMap_apply_basis, Equiv.swap_apply_left, one_smul]
-
-private theorem tmo_exists_ne_pair (hn : 3 ≤ n) (l : Fin n) :
-    ∃ i j : Fin n, i ≠ l ∧ j ≠ l ∧ i ≠ j := by
-  have hcard : 1 < Fintype.card {i : Fin n // i ≠ l} := by
-    rw [Fintype.card_subtype_compl (fun i : Fin n => i = l), Fintype.card_fin,
-      Fintype.card_subtype_eq]
-    omega
-  obtain ⟨i, j, hij⟩ := Fintype.exists_pair_of_one_lt_card hcard
-  exact ⟨i.1, j.1, i.2, j.2, fun h => hij (Subtype.ext h)⟩
+        rw [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_of_ne_of_ne (Ne.symm hi') (Ne.symm hj')]
+      · rw [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left, one_smul]
 
 private theorem tmo_isCompl_coordSpan (f : Module.Basis (Fin n) (ZMod p) U) (l : Fin n) :
     IsCompl (Submodule.span (ZMod p) (f '' {i | i ≠ l}))
@@ -406,7 +377,7 @@ private theorem tmo_isCompl_coordSpan (f : Module.Basis (Fin n) (ZMod p) U) (l :
     have hsupp := (Module.Basis.mem_span_image (b := f) (s := {i | i ≠ l})).mp hxW
     have hlsupp : l ∉ (f.repr (c • f l)).support := fun hmem => hsupp hmem rfl
     have hzero : f.repr (c • f l) l = 0 := Finsupp.notMem_support_iff.mp hlsupp
-    rw [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same,
+    rw [map_smul, Module.Basis.repr_self, smul_apply, Finsupp.single_eq_same,
       smul_eq_mul, mul_one] at hzero
     rw [hzero, zero_smul]
   · rw [codisjoint_iff, eq_top_iff]
@@ -419,7 +390,7 @@ private theorem tmo_isCompl_coordSpan (f : Module.Basis (Fin n) (ZMod p) U) (l :
         intro i hi hil
         rw [hil] at hi
         rw [Finset.mem_coe, Finsupp.mem_support_iff, map_sub, map_smul, Module.Basis.repr_self,
-          Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
+          sub_apply, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
           sub_self] at hi
         exact hi rfl
       · exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton (f l)))
@@ -448,7 +419,7 @@ private theorem tmo_diagMap_mul_permMap_mem_coordSpan (f : Module.Basis (Fin n) 
   induction hw using Submodule.span_induction with
   | mem y hy =>
       obtain ⟨i, hi, rfl⟩ := hy
-      rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+      rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
       refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨σ i, ?_, rfl⟩)
       intro h
       exact hi (σ.injective (h.trans hσ.symm))
@@ -476,7 +447,7 @@ private theorem tmo_fixRefl_preserves_coordSpan {J : Subgroup (U ≃ₗ[ZMod p] 
             Finsupp.single l 1 := by
           have h := congrArg f.repr htl
           rw [htform] at h
-          simpa [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis, map_smul,
+          simpa [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply, map_smul,
             Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one] using h
         have hsl : σ l = l := by
           by_contra hne
@@ -517,13 +488,13 @@ private theorem tmo_splitSupport_fixRefl (hn : 3 ≤ n) {J : Subgroup (U ≃ₗ[
     tmo_fixRefl_preserves_coordSpan (f := f) hmon l
   have hne : ∃ h ∈ fixReflSubgroup p J (f l),
       ∃ w ∈ Submodule.span (ZMod p) (f '' {i | i ≠ l}), h w ≠ w := by
-    obtain ⟨i, j, hil, hjl, hij⟩ := tmo_exists_ne_pair (n := n) hn l
+    obtain ⟨i, j, hil, hjl, hij⟩ := exists_three_distinct (n := n) hn l
     have hmem : permMap p f (Equiv.swap i j) ∈ fixReflSubgroup p J (f l) :=
       mem_fixReflSubgroup (hperm _) (isRefl_permMap_swap f hij)
-        (by rw [permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne (Ne.symm hil) (Ne.symm hjl)])
+        (by rw [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_of_ne_of_ne (Ne.symm hil) (Ne.symm hjl)])
     refine ⟨permMap p f (Equiv.swap i j), hmem, f i, Submodule.subset_span ⟨i, hil, rfl⟩, ?_⟩
     intro hcon
-    rw [permMap_apply_basis, Equiv.swap_apply_left] at hcon
+    rw [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left] at hcon
     exact hij (f.injective hcon).symm
   have hsp := splitSupport_of_isCompl (K := ZMod p) (B := fixReflSubgroup p J (f l))
     hcompl hfix hinv hirr hne
@@ -535,7 +506,7 @@ theorem throughRefl_gmmn (_hp : p ≠ 2) (hn : 3 ≤ n) {i₀ i₁ : Fin n} (hi 
   obtain ⟨d, σ, -, -, hgeq⟩ := exists_eq_diagMap_mul_permMap_of_mem_gmmn f hi hrJ
   have hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), ∀ i, r (f i) = c i • f (σ i) :=
     ⟨σ, fun i => (d (σ i) : ZMod p), fun i => by
-      rw [hgeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]⟩
+      rw [hgeq, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]⟩
   obtain ⟨l, hrl⟩ := exists_apply_eq_of_isRefl_of_monomial (f := f) hn hrrefl hmon
   refine ⟨fixReflSubgroup p (gmmn p f i₀ i₁ ζ) (f l), fixReflSubgroup_le _ _,
     mem_fixReflSubgroup hrJ hrrefl hrl, reflGen_fixReflSubgroup _ _,
@@ -544,29 +515,6 @@ theorem throughRefl_gmmn (_hp : p ≠ 2) (hn : 3 ≤ n) {i₀ i₁ : Fin n} (hi 
   intro g hg
   obtain ⟨d', σ', -, -, hgeq'⟩ := exists_eq_diagMap_mul_permMap_of_mem_gmmn f hi hg
   exact ⟨d', σ', hgeq'⟩
-
-private theorem signMap_mem_g2mmn (f : Module.Basis (Fin n) (ZMod p) U)
-    {i₀ i₁ : Fin n} (ζ : (ZMod p)ˣ) (k : Fin n) :
-    diagMap p f (fun j => if j = k then (-1 : (ZMod p)ˣ) else 1) ∈ g2mmn p f i₀ i₁ ζ := by
-  classical
-  by_cases hk : k = i₀
-  · subst hk
-    exact Subgroup.subset_closure (Or.inr (Or.inl rfl))
-  · have hgen : diagMap p f (fun j => if j = i₀ then (-1 : (ZMod p)ˣ) else 1) ∈
-        g2mmn p f i₀ i₁ ζ := Subgroup.subset_closure (Or.inr (Or.inl rfl))
-    have hperm : permMap p f (Equiv.swap i₀ k) ∈ g2mmn p f i₀ i₁ ζ :=
-      Subgroup.subset_closure (Or.inl (Set.mem_range_self _))
-    have hconj : permMap p f (Equiv.swap i₀ k) *
-        diagMap p f (fun j => if j = i₀ then (-1 : (ZMod p)ˣ) else 1) *
-        (permMap p f (Equiv.swap i₀ k))⁻¹ =
-        diagMap p f (fun j => if j = k then (-1 : (ZMod p)ˣ) else 1) := by
-      rw [permMap_mul_diagMap_mul_inv]
-      congr 1
-      funext x
-      simp only [Function.comp_apply, Equiv.symm_swap, Equiv.swap_apply_def]
-      split_ifs <;> simp_all
-    rw [← hconj]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hperm hgen) (Subgroup.inv_mem _ hperm)
 
 private theorem tmo_noncommProd_diagMap (f : Module.Basis (Fin n) (ZMod p) U)
     (d : Fin n → Fin n → (ZMod p)ˣ) :
@@ -599,7 +547,7 @@ private theorem tmo_diagMap_neg (f : Module.Basis (Fin n) (ZMod p) U) :
     diagMap p f (fun _ : Fin n => (-1 : (ZMod p)ˣ)) =
       (LinearEquiv.neg (ZMod p) : U ≃ₗ[ZMod p] U) := by
   refine f.ext' fun k => ?_
-  rw [diagMap_apply_basis, LinearEquiv.neg_apply]; simp
+  rw [wMon_diagMap_apply, LinearEquiv.neg_apply]; simp
 
 theorem neg_mem_g2mmn (i₀ i₁ : Fin n) (ζ : (ZMod p)ˣ) :
     (LinearEquiv.neg (ZMod p) : U ≃ₗ[ZMod p] U) ∈ g2mmn p f i₀ i₁ ζ := by
@@ -617,7 +565,7 @@ theorem neg_mem_g2mmn (i₀ i₁ : Fin n) (ζ : (ZMod p)ˣ) :
       g2mmn p f i₀ i₁ ζ :=
     Finset.noncommProd_induction _ _ _ (fun g => g ∈ g2mmn p f i₀ i₁ ζ)
       (fun a b ha hb => Subgroup.mul_mem _ ha hb) (Subgroup.one_mem _)
-      (fun k _ => signMap_mem_g2mmn f ζ k)
+      (fun k _ => zsSignMemG2mmn f ζ k)
   have hfun : (∏ k : Fin n, sign k) = (fun _ : Fin n => (-1 : (ZMod p)ˣ)) := tmo_prod_sign
   rw [← tmo_diagMap_neg (p := p) f, ← hfun,
     ← tmo_noncommProd_diagMap (p := p) f sign Finset.univ comm_univ]
@@ -641,31 +589,31 @@ theorem irredOnSection_fixReflSubgroup_g2mmn (hp : p ≠ 2) (i₀ i₁ : Fin n) 
     refine ⟨diagMap p f (fun k => if k = i then (-1 : (ZMod p)ˣ) else 1), ?_,
       ?_, (-1 : ZMod p), 1, hneg, ?_, ?_⟩
     · refine mem_fixReflSubgroup ?_ (isRefl_diagMap_sign hp f i) ?_
-      · exact signMap_mem_g2mmn f ζ i
-      · rw [diagMap_apply_basis, apply_ite Units.val, ite_eq_right (Ne.symm (show i ≠ l from hi)),
+      · exact zsSignMemG2mmn f ζ i
+      · rw [wMon_diagMap_apply, apply_ite Units.val, ite_eq_right (Ne.symm (show i ≠ l from hi)),
           Units.val_one, one_smul]
     · intro k hk
       refine ⟨((if k = i then (-1 : (ZMod p)ˣ) else 1) : ZMod p), ?_⟩
-      rw [diagMap_apply_basis, apply_ite Units.val, Units.val_one]
-    · rw [diagMap_apply_basis, apply_ite Units.val, ite_eq_left rfl, Units.val_neg, Units.val_one]
-    · rw [diagMap_apply_basis, apply_ite Units.val, ite_eq_right (Ne.symm hij), Units.val_one, one_smul]
+      rw [wMon_diagMap_apply, apply_ite Units.val, Units.val_one]
+    · rw [wMon_diagMap_apply, apply_ite Units.val, ite_eq_left rfl, Units.val_neg, Units.val_one]
+    · rw [wMon_diagMap_apply, apply_ite Units.val, ite_eq_right (Ne.symm hij), Units.val_one, one_smul]
   · intro i hi j hj
     by_cases hij : i = j
     · subst hij
       refine ⟨diagMap p f (fun k => if k = i then (-1 : (ZMod p)ˣ) else 1), ?_,
         (-1 : ZMod p), ?_, ?_⟩
       · refine mem_fixReflSubgroup ?_ (isRefl_diagMap_sign hp f i) ?_
-        · exact signMap_mem_g2mmn f ζ i
-        · rw [diagMap_apply_basis, apply_ite Units.val, ite_eq_right (Ne.symm (show i ≠ l from hi)),
+        · exact zsSignMemG2mmn f ζ i
+        · rw [wMon_diagMap_apply, apply_ite Units.val, ite_eq_right (Ne.symm (show i ≠ l from hi)),
             Units.val_one, one_smul]
       · exact neg_ne_zero.mpr one_ne_zero
-      · rw [diagMap_apply_basis, apply_ite Units.val, ite_eq_left rfl, Units.val_neg, Units.val_one]
+      · rw [wMon_diagMap_apply, apply_ite Units.val, ite_eq_left rfl, Units.val_neg, Units.val_one]
     · refine ⟨permMap p f (Equiv.swap i j), ?_, 1, one_ne_zero, ?_⟩
       · refine mem_fixReflSubgroup ?_ (isRefl_permMap_swap f hij) ?_
         · exact Subgroup.subset_closure (Or.inl (Set.mem_range_self _))
-        · rw [permMap_apply_basis]
+        · rw [HdRo7C.hdRo7CGenAux_permMap_apply]
           exact congrArg f (Equiv.swap_apply_of_ne_of_ne (Ne.symm hi) (Ne.symm hj))
-      · rw [permMap_apply_basis, Equiv.swap_apply_left]
+      · rw [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left]
         exact (one_smul _ _).symm
 
 private theorem tmo_monomial_of_mem_g2mmn (f : Module.Basis (Fin n) (ZMod p) U)
@@ -696,7 +644,7 @@ theorem throughRefl_g2mmn (hp : p ≠ 2) (hn : 3 ≤ n) (i₀ i₁ : Fin n) (ζ 
   obtain ⟨d, σ, hgeq⟩ := tmo_monomial_of_mem_g2mmn f i₀ i₁ ζ hrJ
   have hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), ∀ i, r (f i) = c i • f (σ i) :=
     ⟨σ, fun i => (d (σ i) : ZMod p), fun i => by
-      rw [hgeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]⟩
+      rw [hgeq, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]⟩
   obtain ⟨l, hrl⟩ := exists_apply_eq_of_isRefl_of_monomial (f := f) hn hrrefl hmon
   refine ⟨fixReflSubgroup p (g2mmn p f i₀ i₁ ζ) (f l), fixReflSubgroup_le _ _,
     mem_fixReflSubgroup hrJ hrrefl hrl, reflGen_fixReflSubgroup _ _,

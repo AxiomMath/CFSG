@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152O4Facts
 public import CFSG.Quasithin.Background.D2Z19
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,21 +30,6 @@ theorem S3modCoord_apply (a t : MulAut U)
 variable (hU : ∀ u : U, u ^ 2 = 1) (hcard : Nat.card U = 16) {a t : MulAut U}
   (ha3 : a ^ 3 = 1) (ht2 : t ^ 2 = 1) (hta : t * a * t⁻¹ = a⁻¹)
   (hfix : ∀ u : U, a u = u → u = 1)
-
-omit [Finite U] in
-include hU ha3 hfix in
-theorem S3mod_a_sq (u : U) : (a ^ 2) u = u * a u := by
-  have e1 : a ((a ^ 2) u) = u := by
-    have h3 : a * a ^ 2 = 1 := by rw [← pow_succ']; exact ha3
-    have := congrArg (fun g : MulAut U => g u) h3
-    simpa using this
-  have e2 : a (a u) = (a ^ 2) u := by rw [pow_two]; rfl
-  have h1 : u * a u * (a ^ 2) u = 1 := by
-    apply hfix
-    rw [map_mul, map_mul, e1, e2]
-    ac_rfl
-  have h2 : (a ^ 2) u = (u * a u)⁻¹ := eq_inv_of_mul_eq_one_right h1
-  rw [h2, inv_eq_self_of_sq_eq_one hU]
 
 omit [Finite U] in
 include ha3 hta in
@@ -73,11 +61,11 @@ theorem S3mod_coord_injective : Function.Injective (S3modCoord a t) := by
   rw [injective_iff_map_eq_one]
   rintro ⟨x, y⟩ h
   rw [S3modCoord_apply] at h
-  have hx : t (x : U) = x := mem_fixV_zpowers_iff.mp x.2
-  have hy : t (y : U) = y := mem_fixV_zpowers_iff.mp y.2
+  have hx : t (x : U) = x := mem_fixV_zpowers_iff_apply.mp x.2
+  have hy : t (y : U) = y := mem_fixV_zpowers_iff_apply.mp y.2
   have h1 : (x : U) = a y := by
     have := eq_inv_of_mul_eq_one_left h
-    rw [this, inv_eq_self_of_sq_eq_one hU]
+    rw [this, inv_eq_self_of hU]
   have h2 : (x : U) = y * a y := by
     calc (x : U) = t x := hx.symm
       _ = t (a y) := by rw [h1]
@@ -161,8 +149,8 @@ theorem S3modCoord_t (hU : ∀ u : U, u ^ 2 = 1) {a t : MulAut U} (ha3 : a ^ 3 =
     (p : ↥(fixV (Subgroup.zpowers t)) × ↥(fixV (Subgroup.zpowers t))) :
     t (S3modCoord a t p) = S3modCoord a t (p.1 * p.2, p.2) := by
   rw [S3modCoord_apply, S3modCoord_apply]
-  exact S3mod_t_coord hU ha3 hta hfix (mem_fixV_zpowers_iff.mp p.1.2)
-    (mem_fixV_zpowers_iff.mp p.2.2)
+  exact S3mod_t_coord hU ha3 hta hfix (mem_fixV_zpowers_iff_apply.mp p.1.2)
+    (mem_fixV_zpowers_iff_apply.mp p.2.2)
 
 private noncomputable def s3Ext {a t : MulAut U} (hbij : Function.Bijective (S3modCoord a t))
     (φ : MulAut ↥(fixV (Subgroup.zpowers t))) : MulAut U :=
@@ -193,7 +181,7 @@ theorem S3mod_card_centralizer (hU : ∀ u : U, u ^ 2 = 1) (hcard : Nat.card U =
     have key : t (c u) = c (t u) := by
       have := congrArg (fun g : MulAut U => g u) hct
       simpa using this
-    rw [mem_fixV_zpowers_iff, mem_fixV_zpowers_iff, key]
+    rw [mem_fixV_zpowers_iff_apply, mem_fixV_zpowers_iff_apply, key]
     exact c.injective.eq_iff
   let f : ↥(Subgroup.centralizer ({a, t} : Set (MulAut U))) →*
       MulAut ↥(fixV (Subgroup.zpowers t)) :=
@@ -292,11 +280,9 @@ theorem detQ_plus : IsPlusType detQ := by
   refine ⟨vecW, ?_, ?_⟩
   · have hinj : Function.Injective (eVec.toMonoidHom.comp (MonoidHom.inl F2sq F2sq)) :=
       eVec.injective.comp (fun a b h => congrArg Prod.fst h)
-    rw [vecW, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, card_F2sq]
+    rw [vecW, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, card_vec2]
   · rintro _ ⟨x, rfl⟩
     exact detQ_eVec_inl x
-
-theorem trans_trans : ∀ m : Vec, transV (transV m) = m := by decide +kernel
 
 theorem card_fix_trans_mul : ∀ γ : Gam, Fintype.card {m : Vec // act γ (transV m) = m} = 2 ∨
     Fintype.card {m : Vec // act γ (transV m) = m} = 8 := by
@@ -339,10 +325,10 @@ theorem not_even_rk_rhoV_mul (c : U ≃* Vec) (γ : Gam) :
     exact card_fix_trans_mul γ
   rw [Nat.even_iff]
   rcases h28 with h | h
-  · have := S152O.rk_eq_of_card_eq (exp_of_equiv c) (n := 1)
+  · have := T1531O4.rk_eq_of_card (exp_of_equiv c) (n := 1)
       (H := fixV (Subgroup.zpowers (conjBack c (rho γ * transV)))) (by rw [hfix, h]; rfl)
     omega
-  · have := S152O.rk_eq_of_card_eq (exp_of_equiv c) (n := 3)
+  · have := T1531O4.rk_eq_of_card (exp_of_equiv c) (n := 3)
       (H := fixV (Subgroup.zpowers (conjBack c (rho γ * transV)))) (by rw [hfix, h]; rfl)
     omega
 
@@ -374,7 +360,7 @@ theorem isOmegaFourPlus_range (c : U ≃* Vec) : IsOmegaFourPlus (rhoV c).range 
       rw [hg₀, ← conjBack_mul]
       have : transV * transV = 1 := by
         ext m
-        exact trans_trans m
+        exact S153E54.transV_invol m
       rw [this, conjBack_one]
     have hg₀inv : g₀⁻¹ = g₀ := inv_eq_of_mul_eq_one_right hg₀sq
     have hidx : ((rhoV c).range.subgroupOf
@@ -493,7 +479,7 @@ theorem rAV_of_card_two (c : U ≃* Vec) {A : Subgroup (MulAut U)}
   have hrkA : rk ↥(Subgroup.zpowers (rhoV c β)) = 1 :=
     rk_eq_of_card_eq_pow (n := 1) (by rw [h2]; rfl)
   have hrkF : rk ↥(fixV (Subgroup.zpowers (rhoV c β))) = 2 :=
-    S152O.rk_eq_of_card_eq (exp_of_equiv c) (n := 2) (by rw [hfix]; rfl)
+    T1531O4.rk_eq_of_card (exp_of_equiv c) (n := 2) (by rw [hfix]; rfl)
   have hsum := rk_add_rkIdx (fixV (Subgroup.zpowers (rhoV c β)))
   rw [rk_V_eq_four (card_of_equiv c), hrkF] at hsum
   have hidx : rkIdx (fixV (Subgroup.zpowers (rhoV c β))) = 2 := by omega
@@ -534,7 +520,7 @@ theorem rAV_of_card_four (c : U ≃* Vec) {A : Subgroup (MulAut U)}
     exact card_fix_klein β β' hβ2 hβ'2 hβ1 hβ'1 hββ' hcomm'
   have hrkA : rk ↥A = 2 := rk_eq_of_card_eq_pow (n := 2) (by rw [h4]; rfl)
   have hrkF : rk ↥(fixV A) = 1 :=
-    S152O.rk_eq_of_card_eq (exp_of_equiv c) (n := 1) (by rw [hcardfix]; rfl)
+    T1531O4.rk_eq_of_card (exp_of_equiv c) (n := 1) (by rw [hcardfix]; rfl)
   have hsum := rk_add_rkIdx (fixV A)
   rw [rk_V_eq_four (card_of_equiv c), hrkF] at hsum
   have hidx : rkIdx (fixV A) = 3 := by omega
@@ -678,10 +664,6 @@ theorem card_stab_range (c : U ≃* Vec) (u : U) :
       exact ⟨⟨γ, (rhoV_apply_eq_iff c γ u).mp hj⟩, rfl⟩
   exact (Nat.card_congr (Equiv.ofBijective _ hf)).symm
 
-omit [Finite U] in
-theorem inv_apply_apply' (g : MulAut U) (u : U) : g⁻¹ (g u) = u := by
-  simp
-
 theorem card_stab_le {J : Subgroup (MulAut U)} {g : MulAut U}
     (hg : ∀ j ∈ J, g * j * g⁻¹ ∈ J) (u : U) :
     Nat.card {j : ↥J // (j : MulAut U) u = u} ≤
@@ -689,7 +671,7 @@ theorem card_stab_le {J : Subgroup (MulAut U)} {g : MulAut U}
   refine Nat.card_le_card_of_injective
     (fun j => ⟨⟨g * (j.1 : MulAut U) * g⁻¹, hg _ j.1.2⟩, ?_⟩) ?_
   · show (g * (j.1 : MulAut U) * g⁻¹) (g u) = g u
-    rw [MulAut.mul_apply, MulAut.mul_apply, inv_apply_apply', j.2]
+    rw [MulAut.mul_apply, MulAut.mul_apply, mulAut_inv_apply_apply, j.2]
   · intro j k h
     have h1 : g * (j.1 : MulAut U) * g⁻¹ = g * (k.1 : MulAut U) * g⁻¹ :=
       congrArg (fun x => (x.1 : MulAut U)) h
@@ -701,7 +683,7 @@ theorem isometry_of_normalizes (c : U ≃* Vec) {g : MulAut U}
     detQ (c (g u)) = detQ (c u) := by
   have h1 := card_stab_le hg u
   have h2 := card_stab_le hg' (g u)
-  rw [inv_apply_apply'] at h2
+  rw [mulAut_inv_apply_apply] at h2
   have h3 : Nat.card {j : ↥(rhoV c).range // (j : MulAut U) (g u) = g u} =
       Nat.card {j : ↥(rhoV c).range // (j : MulAut U) u = u} := le_antisymm h2 h1
   rw [card_stab_range, card_stab_range] at h3
@@ -714,7 +696,7 @@ theorem conjBack_trans_sq (c : U ≃* Vec) : conjBack c transV * conjBack c tran
   rw [← conjBack_mul]
   have : transV * transV = 1 := by
     ext m
-    exact trans_trans m
+    exact S153E54.transV_invol m
   rw [this, conjBack_one]
 
 omit [Finite U] in
@@ -737,7 +719,7 @@ theorem rk_commV_conjBack_trans (c : U ≃* Vec) :
     rw [hfix]
     simp only [Nat.card_eq_fintype_card]
     exact transCount
-  have := S152O.rk_eq_of_card_eq (exp_of_equiv c) (n := 3)
+  have := T1531O4.rk_eq_of_card (exp_of_equiv c) (n := 3)
     (H := fixV (Subgroup.zpowers (conjBack c transV))) (by rw [h8]; rfl)
   omega
 

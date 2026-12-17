@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGDepED4LowDefs
 public import CFSG.LocalAnalysis.StandardType.GGTWKillXfer
+import CFSG.Shared.LocalAnalysis.StandardType.GGDepED4LowDefs
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l05nKO_conj_rF {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (θ : V ≃ₗ[ZMod 3] GGDepAE 3 6) (rF : Fin 6 → V ≃ₗ[ZMod 3] V)
-    (hrF : ∀ i v, θ (rF i v) = ggDepARefl (ggDepELh i) (ggDepELα i) (θ v)) (i : Fin 6) :
-    l05nKXconj (p := 3) (N := 7) θ (rF i) = ggDepELrefl i := by
-  change l05nKXconj (p := 3) (N := 7) θ (rF i) =
-    ggDepARefl (ggDepELh i) (ggDepELα i)
-  apply LinearMap.ext
-  intro w
-  rw [← θ.apply_symm_apply w, l05nKXconj_apply (p := 3) (N := 7), hrF, θ.apply_symm_apply]
 
 private lemma l05nKO_closure_forward {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (θ : V ≃ₗ[ZMod 3] GGDepAE 3 6) (rF : Fin 6 → V ≃ₗ[ZMod 3] V)
@@ -38,7 +29,7 @@ private lemma l05nKO_closure_forward {V : Type} [AddCommGroup V] [Module (ZMod 3
     · rw [ggDepELFrameGens] at hx
       obtain ⟨i, rfl⟩ := hx
       exact ⟨rF i, Subgroup.subset_closure (Set.mem_union_left _ ⟨i, rfl⟩),
-        l05nKO_conj_rF θ rF hrF i⟩
+        l05nKFconj_rF θ rF hrF i⟩
     · obtain ⟨t, ht, rfl⟩ := hx
       exact ⟨rN t, Subgroup.subset_closure (Set.mem_union_right _ ⟨t, ht, rfl⟩),
         l05nKXconj_rN (p := 3) (N := 7) θ news rN hrN t ht⟩
@@ -68,7 +59,7 @@ private lemma l05nKO_O_word {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     rcases hx with hx | hx
     · obtain ⟨i, -, rfl⟩ := hx
       exact ⟨rF i.1, Submonoid.subset_closure ⟨Sum.inl i, rfl⟩,
-        l05nKO_conj_rF θ rF hrF i.1⟩
+        l05nKFconj_rF θ rF hrF i.1⟩
     · obtain ⟨t, ht, rfl⟩ := hx
       exact ⟨rN t, Submonoid.subset_closure ⟨Sum.inr ⟨t, ht⟩, rfl⟩,
         l05nKXconj_rN (p := 3) (N := 7) θ news rN hrN t ht⟩
@@ -95,7 +86,7 @@ private lemma l05nKO_O_word_back {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     obtain ⟨s, rfl⟩ := hx
     cases s with
     | inl i =>
-        rw [Sum.elim_inl, l05nKO_conj_rF θ rF hrF i.1]
+        rw [Sum.elim_inl, l05nKFconj_rF θ rF hrF i.1]
         exact Submonoid.subset_closure (Set.mem_union_left _ ⟨i, trivial, rfl⟩)
     | inr t =>
         rw [Sum.elim_inr, l05nKXconj_rN (p := 3) (N := 7) θ news rN hrN t.1 t.2]

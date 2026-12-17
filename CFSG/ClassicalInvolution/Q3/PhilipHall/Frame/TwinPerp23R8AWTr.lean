@@ -122,7 +122,7 @@ theorem p23E8AWTr_of_parts (hα : P23Alpha n) (hF : P23E8AWFib n) (hM : P23E8AWM
       _ = x⁻¹ * (x * e * x⁻¹) * (o * c) := by rw [h1]
       _ = e * d₀ := by rw [hd₀]; group
   have ho' : x⁻¹ * o⁻¹ * x⁻¹⁻¹ ∈ oddCoreOf C :=
-    T7R.conj_mem_oddCoreOf (C.inv_mem hxC) ((oddCoreOf C).inv_mem ho)
+    conj_mem_oddCoreOf (C.inv_mem hxC) ((oddCoreOf C).inv_mem ho)
   rw [inv_inv] at ho'
   set d' := (x⁻¹ * o⁻¹ * x) * d₀ with hd'
   have hd'C : d' ∈ C := C.mul_mem (oddCoreOf_le_self C ho') hd₀C

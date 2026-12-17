@@ -86,15 +86,6 @@ theorem prW_smul_E (hE : Nat.card Eτ = 16) {g : OmG} (hg : g ∈ Eτ) {x : F6}
   · rw [h, prW_zero, add_zero]
   · rw [h, prW_tau0, add_zero]
 
-theorem polarMinus_smul (g : OmG) (x y : F6) : polarMinus (g • x) (g • y) = polarMinus x y := by
-  have h1 := qMinus_add (g • x) (g • y)
-  have h2 := qMinus_add x y
-  have h3 : g • x + g • y = g • (x + y) := (smul_add g x y).symm
-  rw [h3] at h1
-  have e1 : ∀ v : F6, qMinus (g • v) = qMinus v := fun v => qMinus_apply_of_mem g.2 v
-  rw [e1, e1, e1, h2] at h1
-  exact (add_left_cancel h1).symm
-
 theorem prW_smul_P2 {h : OmG} (hh : h ∈ P2) (x : F6) : prW (h • x) = h • prW x := by
   have h1 : h • sig0 = sig0 := (mem_P2.1 hh).1
   have h2 : h • tau0 = tau0 := (mem_P2.1 hh).2

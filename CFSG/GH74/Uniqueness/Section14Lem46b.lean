@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Section14Lem46a
 public import CFSG.GH74.Uniqueness.Section14Defs
 public import CFSG.GH74.Uniqueness.Section14Lem43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -45,39 +47,11 @@ theorem mem_T_iff {x : X} : x ∈ T ↔ ∃ p ∈ P, ∃ u ∈ U, x = p * u := b
   · rintro ⟨p, hp, u, hu, rfl⟩
     exact ⟨p, hp, u, hu, rfl⟩
 
-theorem P_le_T : P ≤ T := by rw [F.T_eq]; exact le_sup_left
-theorem U_le_T : U ≤ T := by rw [F.T_eq]; exact le_sup_right
-theorem Mo_le_T : Mo ≤ T := F.Mo_le_P.trans (P_le_T F)
-theorem T_le_S2 : T ≤ S2 := F.T_le_S2
-
 theorem P_inf_U : P ⊓ U = ⊥ := by
   rw [eq_bot_iff, ← F.L_inf_J]
   exact inf_le_inf F.P_le_L F.U_le_J
 
-theorem Mo_inf_U : Mo ⊓ U = ⊥ := by
-  rw [eq_bot_iff, ← P_inf_U F]
-  exact inf_le_inf_right _ F.Mo_le_P
-
-theorem decomp_unique {p p' u u' : X} (hp : p ∈ P) (hp' : p' ∈ P) (hu : u ∈ U) (hu' : u' ∈ U)
-    (h : p * u = p' * u') : p = p' ∧ u = u' := by
-  have h1 : p'⁻¹ * p = u' * u⁻¹ := by
-    calc p'⁻¹ * p = p'⁻¹ * (p * u) * u⁻¹ := by group
-      _ = p'⁻¹ * (p' * u') * u⁻¹ := by rw [h]
-      _ = u' * u⁻¹ := by group
-  have h2 : p'⁻¹ * p ∈ P ⊓ U :=
-    mem_inf.mpr ⟨mul_mem (inv_mem hp') hp, h1 ▸ mul_mem hu' (inv_mem hu)⟩
-  rw [P_inf_U F, mem_bot] at h2
-  have hpp : p = p' := by
-    have := congrArg (p' * ·) h2
-    simpa using this
-  refine ⟨hpp, ?_⟩
-  rw [h2] at h1
-  have := congrArg (· * u) h1
-  simpa using this
-
-theorem U_comm : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := comm_of_sq_eq_one F.U_sq
-
-theorem Mo_comm : ∀ a ∈ Mo, ∀ b ∈ Mo, a * b = b * a := comm_of_sq_eq_one F.Mo_sq
+theorem Mo_comm : ∀ a ∈ Mo, ∀ b ∈ Mo, a * b = b * a := comm_of_sq_one F.Mo_sq
 
 theorem comm_Mo_U : ∀ m ∈ Mo, ∀ u ∈ U, m * u = u * m := fun m hm u hu =>
   comm_P_U F m (F.Mo_le_P hm) u hu
@@ -98,7 +72,7 @@ theorem mem_MoU_iff {x : X} : x ∈ Mo ⊔ U ↔ ∃ m ∈ Mo, ∃ u ∈ U, x = 
   · rintro ⟨m, hm, u, hu, rfl⟩
     exact ⟨m, hm, u, hu, rfl⟩
 
-theorem MoU_le_T : Mo ⊔ U ≤ T := sup_le (Mo_le_T F) (U_le_T F)
+theorem MoU_le_T : Mo ⊔ U ≤ T := sup_le (Sec148.Mo_le_T F) (Sec148.U_le_T F)
 
 theorem MoU_sq : ∀ x ∈ Mo ⊔ U, x * x = 1 := by
   intro x hx
@@ -108,7 +82,7 @@ theorem MoU_sq : ∀ x ∈ Mo ⊔ U, x * x = 1 := by
     _ = (m * m) * (u * u) := by group
     _ = 1 := by rw [F.Mo_sq m hm, F.U_sq u hu, one_mul]
 
-theorem MoU_comm : ∀ a ∈ Mo ⊔ U, ∀ b ∈ Mo ⊔ U, a * b = b * a := comm_of_sq_eq_one (MoU_sq F)
+theorem MoU_comm : ∀ a ∈ Mo ⊔ U, ∀ b ∈ Mo ⊔ U, a * b = b * a := comm_of_sq_one (MoU_sq F)
 
 theorem MoU_central : ∀ w ∈ Mo ⊔ U, ∀ x ∈ T, w * x = x * w := by
   intro w hw x hx
@@ -116,7 +90,7 @@ theorem MoU_central : ∀ w ∈ Mo ⊔ U, ∀ x ∈ T, w * x = x * w := by
   obtain ⟨p, hp, u', hu', rfl⟩ := (mem_T_iff F).mp hx
   have h1 : m * p = p * m := (F.Mo_central p hp m hm).symm
   have h2 : u * p = p * u := (comm_P_U F p hp u hu).symm
-  have h3 : u * u' = u' * u := U_comm F u hu u' hu'
+  have h3 : u * u' = u' * u := Sec148.U_comm F u hu u' hu'
   have h4 : m * u' = u' * m := comm_Mo_U F m hm u' hu'
   calc m * u * (p * u') = m * (u * p) * u' := by group
     _ = m * p * (u * u') := by rw [h2]; group
@@ -129,7 +103,7 @@ theorem center_T : ∀ x ∈ T, (∀ y ∈ T, x * y = y * x) → x ∈ Mo ⊔ U 
   obtain ⟨p, hp, u, hu, rfl⟩ := (mem_T_iff F).mp hx
   have hpc : ∀ y ∈ P, p * y = y * p := by
     intro y hy
-    have h1 := hc y (P_le_T F hy)
+    have h1 := hc y (Sec148.P_le_T F hy)
     have h2 : u * y = y * u := (comm_P_U F y hy u hu).symm
     have : p * y * u = y * p * u := by
       calc p * y * u = p * (u * y) := by rw [h2, mul_assoc]
@@ -137,7 +111,7 @@ theorem center_T : ∀ x ∈ T, (∀ y ∈ T, x * y = y * x) → x ∈ Mo ⊔ U 
         _ = y * (p * u) := h1
         _ = y * p * u := by group
     exact mul_right_cancel this
-  exact mul_mem (mem_sup_left (F.center_P p hp hpc)) (mem_sup_right hu)
+  exact mul_mem (Subgroup.mem_sup_left (F.center_P p hp hpc)) (Subgroup.mem_sup_right hu)
 
 theorem T_inf_L : ∀ x ∈ T, x ∈ L → x ∈ P := by
   intro x hx hxL
@@ -163,13 +137,13 @@ theorem T_inf_J : ∀ x ∈ T, x ∈ J → x ∈ U := by
 
 theorem NT_le_M : normalizer (T : Set X) ≤ M := by
   intro g hg
-  have := mem_normalizer_commutator hg
+  have := mem_normalizer_commutator_self hg
   rw [F.comm_T] at this
   exact F.normalizer_Mo_le this
 
 theorem NT_norm_Mo : normalizer (T : Set X) ≤ normalizer (Mo : Set X) := by
   intro g hg
-  have := mem_normalizer_commutator hg
+  have := mem_normalizer_commutator_self hg
   rwa [F.comm_T] at this
 
 theorem NT_norm_MoU {g : X} (hg : g ∈ normalizer (T : Set X)) :
@@ -206,7 +180,7 @@ theorem S2_inf_NL [Finite X] {x : X} (hx : x ∈ S2) (hxN : x ∈ normalizer (L 
   have hWS : T ⊔ zpowers x ≤ S2 := sup_le F.T_le_S2 (zpowers_le.mpr hx)
   have heq := F.T_sylow.eq_of_le le_sup_left hW (F.S2_sylow.isPGroup.to_le hWS)
   rw [← heq]
-  exact mem_sup_right (mem_zpowers x)
+  exact Subgroup.mem_sup_right (mem_zpowers x)
 
 theorem cent_le_NL {v : X} (hv : v ∈ J) (hv1 : v ≠ 1) :
     centralizer ({v} : Set X) ≤ normalizer (L : Set X) := by
@@ -228,7 +202,7 @@ theorem cent_le_NL {v : X} (hv : v ∈ J) (hv1 : v ≠ 1) :
 theorem T_le_cent_u {u : X} (hu : u ∈ U) : T ≤ centralizer ({u} : Set X) := by
   intro x hx
   rw [mem_centralizer_singleton_iff]
-  exact (MoU_central F u (mem_sup_right hu) x hx).symm
+  exact (MoU_central F u (Subgroup.mem_sup_right hu) x hx).symm
 
 theorem cent_S2_u [Finite X] {u : X} (hu : u ∈ U) (hu1 : u ≠ 1) :
     centralizer ({u} : Set X) ⊓ S2 = T := by
@@ -265,10 +239,6 @@ theorem exists_S2_not_T [Finite X] : ∃ y ∈ S2, y ∉ T := by
   have hT0 : 0 < Nat.card T := Nat.card_pos
   nlinarith
 
-theorem K_le_M : K ≤ M := by
-  rw [F.K_eq]
-  exact inf_le_left.trans inf_le_left
-
 theorem K_le_L : K ≤ L := by
   rw [F.K_eq]
   exact inf_le_right
@@ -281,26 +251,7 @@ theorem K_comm_U : ∀ k ∈ K, ∀ u ∈ U, k * u = u * k := fun k hk u hu =>
   comm_L_J F k (K_le_L F hk) u (F.U_le_J hu)
 
 theorem K_norm_Mo : ∀ k ∈ K, ∀ m ∈ Mo, k * m * k⁻¹ ∈ Mo := fun k hk m hm =>
-  F.Mo_normal k (K_le_M F hk) m hm
-
-theorem K_le_NT : K ≤ normalizer (T : Set X) := by
-  intro k hk
-  rw [mem_normalizer_iff]
-  intro x
-  have key : ∀ k ∈ K, ∀ x ∈ T, k * x * k⁻¹ ∈ T := by
-    intro k hk x hx
-    obtain ⟨p, hp, u, hu, rfl⟩ := (mem_T_iff F).mp hx
-    have hkP := F.D_norm_P (K_le_D F hk)
-    have h1 : k * p * k⁻¹ ∈ P := (mem_normalizer_iff.mp hkP p).mp hp
-    have h2 : k * u * k⁻¹ = u := by rw [K_comm_U F k hk u hu, mul_inv_cancel_right]
-    have e : k * (p * u) * k⁻¹ = (k * p * k⁻¹) * (k * u * k⁻¹) := by group
-    rw [e, h2]
-    exact mul_mem (P_le_T F h1) (U_le_T F hu)
-  constructor
-  · exact key k hk x
-  · intro hx
-    have := key k⁻¹ (inv_mem hk) _ hx
-    simpa [mul_assoc] using this
+  F.Mo_normal k (Sec148.K_le_M F hk) m hm
 
 theorem cent_MoU_le {g : X} (hg : ∀ w ∈ Mo ⊔ U, g * w = w * g) : g ∈ T := by
   obtain ⟨u, hu, hu1⟩ : ∃ u ∈ U, u ≠ 1 := by
@@ -311,8 +262,8 @@ theorem cent_MoU_le {g : X} (hg : ∀ w ∈ Mo ⊔ U, g * w = w * g) : g ∈ T :
   refine mem_inf.mpr ⟨?_, ?_⟩
   · rw [mem_centralizer_iff]
     intro m hm
-    exact (hg m (mem_sup_left hm)).symm
-  · exact mem_centralizer_singleton_iff.mpr (hg u (mem_sup_right hu))
+    exact (hg m (Subgroup.mem_sup_left hm)).symm
+  · exact mem_centralizer_singleton_iff.mpr (hg u (Subgroup.mem_sup_right hu))
 
 theorem exists_u [Finite X] : ∃ u ∈ U, u ≠ 1 ∧ ∀ s ∈ S2, s * u * s⁻¹ * u⁻¹ ∈ Mo := by
   obtain ⟨u₀, hu₀, hu₀1⟩ : ∃ u ∈ U, u ≠ 1 := by
@@ -322,7 +273,7 @@ theorem exists_u [Finite X] : ∃ u ∈ U, u ≠ 1 ∧ ∀ s ∈ S2, s * u * s�
   have hu₀Mo : u₀ ∉ Mo := by
     intro h
     have : u₀ ∈ Mo ⊓ U := mem_inf.mpr ⟨h, hu₀⟩
-    rw [Mo_inf_U F, mem_bot] at this
+    rw [Sec148.Mo_inf_U F, mem_bot] at this
     exact hu₀1 this
   have hSW : S2 ≤ normalizer ((Mo ⊔ U : Subgroup X) : Set X) := by
     intro s hs
@@ -335,7 +286,7 @@ theorem exists_u [Finite X] : ∃ u ∈ U, u ≠ 1 ∧ ∀ s ∈ S2, s * u * s�
       have := NT_norm_MoU F (inv_mem hsN) _ hw
       simpa [mul_assoc] using this
   obtain ⟨w, hw, hwMo, hwS⟩ := exists_mem_central_mod F.S2_sylow.isPGroup
-    ((MoU_le_T F).trans F.T_le_S2) (S2_le_C0 F) hSW (mem_sup_right hu₀) hu₀Mo
+    ((MoU_le_T F).trans F.T_le_S2) (S2_le_C0 F) hSW (Subgroup.mem_sup_right hu₀) hu₀Mo
   obtain ⟨m, hm, u, hu, rfl⟩ := (mem_MoU_iff F).mp hw
   refine ⟨u, hu, fun h1 => hwMo (by rw [h1, mul_one]; exact hm), fun s hs => ?_⟩
   have hsm : s * m = m * s := ((mem_centralizer_iff.mp (S2_le_C0 F hs)) m hm).symm

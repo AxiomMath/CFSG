@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K108HLe
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22r
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -183,7 +186,7 @@ theorem uc22p22r_fix108h_of_k108H207 (D : Data G) (hK : F10.K108H207) (h201 : S2
     exact h (show (⟨k, hKH hk⟩ : ↥H) ∈ K.subgroupOf H from hk)
   have hxN' := uc22p22r_normalizes hq (x := (⟨x, hxH⟩ : ↥H)) (by rw [Subgroup.orderOf_mk]; exact hxo)
     hT' (fun t ht => D.sylowM.le ht) (show x ∈ D.M from hXM hxX) hR hU'
-    (uc22p22r_isPerfect_subgroupOf hKH hKperf) hKsub.subgroupOf (N := (uc22p22rPhi hKH).ker) hNR
+    (isPerfect_subgroupOf hKH hKperf) hKsub.subgroupOf (N := (uc22p22rPhi hKH).ker) hNR
     (uc22p22r_quasisimple_quot hKH hKc.2.2) hKM'
   have hxK : x ∈ normalizer (K : Set G) := uc22p22r_mem_normalizer_of_subgroupOf hKH hxH hxN'
   have hXK : X ≤ normalizer (K : Set G) := by

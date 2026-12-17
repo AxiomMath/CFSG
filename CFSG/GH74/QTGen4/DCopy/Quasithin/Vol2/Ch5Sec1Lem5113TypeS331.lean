@@ -111,14 +111,14 @@ theorem star513_F4 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTK
     exact Subgroup.isPerfect_iff.mp this
   ·
     obtain ⟨e⟩ := Vol2.Ch11.SecA.modO2Image_quotEquiv hKX
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hL24
+    exact LieModel.of_mulEquiv e hL24
   ·
     intro hle
     apply m.not_le
     intro d hd
     have hdb : QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨d, hd.2⟩ ∈ modO2Image X (D ⊓ X) :=
       ⟨⟨d, hd.2⟩, Subgroup.mem_subgroupOf.mpr hd, rfl⟩
-    exact mem_normalizer_of_modO2Image hKX hKperf (hOT.trans hTK) hd.2 (hle hdb)
+    exact mem_normalizer_of_mk_mem_normalizer hKX hKperf (hOT.trans hTK) hd.2 (hle hdb)
 
 end Main513
 

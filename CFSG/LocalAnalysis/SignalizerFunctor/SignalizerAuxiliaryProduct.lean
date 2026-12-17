@@ -76,13 +76,13 @@ theorem signalizer_auxiliary_product
   let completion := signalizerPrimeCompletion prime rank actor values
     (signalizerSpectrum prime rank actor values \ {groupPrime})
   have rank_bound : prime ^ (rank + 1) ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
+    (pow_le_pow_right prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
   have actor_nontrivial : actor ≠ ⊥ := by
     intro trivial
     have actor_card := (Subgroup.eq_bot_iff_card actor).mp trivial
     rw [actor_card] at large
     have lower : prime ≤ prime ^ (rank + 2) := by
-      simpa only [pow_one] using pow_le_pow_right' prime_prime.one_le (by omega : 1 ≤ rank + 2)
+      simpa only [pow_one] using pow_le_pow_right prime_prime.one_le (by omega : 1 ≤ rank + 2)
     have bound := lower.trans large
     have prime_large := prime_prime.two_le
     omega
@@ -90,7 +90,7 @@ theorem signalizer_auxiliary_product
   have control := signalizer_prime_completion_control prime rank prime_prime actor elementary rank_bound
     values conditions (signalizerSpectrum prime rank actor values \ {groupPrime}) prime_complete
   have rank_lower : prime ^ rank ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (Nat.le_succ rank)).trans rank_bound
+    (pow_le_pow_right prime_prime.one_le (Nat.le_succ rank)).trans rank_bound
   have completion_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary rank_lower
     values conditions.coprime completion control.1.1 control.1.2
   have auxiliary_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary rank_lower

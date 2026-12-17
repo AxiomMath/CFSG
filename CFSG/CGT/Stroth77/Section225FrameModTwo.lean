@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Stroth77.Section225FrameTorus
 public import CFSG.CGT.Stroth77.TorusNormalForm
 public import CFSG.CGT.Stroth77.TypePredicates
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -100,7 +101,6 @@ theorem bar_t201 (m : ℕ) :
     (by intro i; fin_cases i <;> simp [hp]; decide)
   exact ⟨h.1, h.2, bar_u_of_uMat (by intro i; fin_cases i <;> decide) (by decide), bar_rhoTwo⟩
 
-private theorem zmod2_two : (2 : ZMod 2) = 0 := by decide
 private theorem zmod2_four : (4 : ZMod 2) = 0 := by decide
 private theorem zmod2_eight : (8 : ZMod 2) = 0 := by decide
 
@@ -127,10 +127,10 @@ theorem bar_t210 (m : ℕ) (hm : 2 ≤ m) :
     (W := ![2 * 2 ^ (m - 2) + 1, 1 + 8 * 2 ^ (m - 2), 2 - 4 * 2 ^ (m - 2)])
     (by intro i; fin_cases i <;> simp [zmod2_eight] <;> decide)
     (by intro i; fin_cases i <;> simp [zmod2_four, zmod2_eight])
-    (by intro i; fin_cases i <;> simp [zmod2_two, zmod2_four, zmod2_eight])
-    (by intro i; fin_cases i <;> simp [zmod2_two, zmod2_four, zmod2_eight])
-  exact ⟨h.1, h.2, bar_u_of_uMat (by intro i; fin_cases i <;> simp [zmod2_two])
-    (by simp [zmod2_two]), bar_rhoTwo⟩
+    (by intro i; fin_cases i <;> simp [zmod_two_two, zmod2_four, zmod2_eight])
+    (by intro i; fin_cases i <;> simp [zmod_two_two, zmod2_four, zmod2_eight])
+  exact ⟨h.1, h.2, bar_u_of_uMat (by intro i; fin_cases i <;> simp [zmod_two_two])
+    (by simp [zmod_two_two]), bar_rhoTwo⟩
 
 theorem bar_t211 (m : ℕ) (hm : 2 ≤ m) :
     (∀ i j, (((StrothTypeIndex.t211 m hm).action.uv i j : ℤ) : ZMod 2) = barUv i j) ∧
@@ -143,10 +143,10 @@ theorem bar_t211 (m : ℕ) (hm : 2 ≤ m) :
     (W := ![2 * 2 ^ (m - 2) + 1, 1 + 8 * 2 ^ (m - 2), 2 + 4 * 2 ^ (m - 2)])
     (by intro i; fin_cases i <;> simp [zmod2_eight] <;> decide)
     (by intro i; fin_cases i <;> simp [zmod2_four, zmod2_eight])
-    (by intro i; fin_cases i <;> simp [zmod2_two, zmod2_four, zmod2_eight])
-    (by intro i; fin_cases i <;> simp [zmod2_two, zmod2_four, zmod2_eight])
-  exact ⟨h.1, h.2, bar_u_of_uMat (by intro i; fin_cases i <;> simp [zmod2_two])
-    (by simp [zmod2_two]), bar_rhoTwo⟩
+    (by intro i; fin_cases i <;> simp [zmod_two_two, zmod2_four, zmod2_eight])
+    (by intro i; fin_cases i <;> simp [zmod_two_two, zmod2_four, zmod2_eight])
+  exact ⟨h.1, h.2, bar_u_of_uMat (by intro i; fin_cases i <;> simp [zmod_two_two])
+    (by simp [zmod_two_two]), bar_rhoTwo⟩
 
 theorem bar_t220 (s : ℕ) (hs : 1 ≤ s) :
     (∀ i j, (((StrothTypeIndex.t220 s hs).action.uv i j : ℤ) : ZMod 2) = barUv i j) ∧
@@ -162,10 +162,10 @@ theorem bar_t220 (s : ℕ) (hs : 1 ≤ s) :
     (Z := ![2 * G * i, -7 * i, -8 * i]) (W := ![F * i, -5 * i, 2 * i])
     (by intro j; fin_cases j <;> simp [hi, zmod2_four])
     (by intro j; fin_cases j <;> simp [hi, zmod2_four, zmod2_eight])
-    (by intro j; fin_cases j <;> simp [hi, zmod2_two, zmod2_eight]; decide)
-    (by intro j; fin_cases j <;> simp [hi, hF, zmod2_two]; decide)
+    (by intro j; fin_cases j <;> simp [hi, zmod_two_two, zmod2_eight]; decide)
+    (by intro j; fin_cases j <;> simp [hi, hF, zmod_two_two]; decide)
   exact ⟨h.1, h.2, bar_u_of_uMat (by intro j; fin_cases j <;> simp)
-    (by simp [zmod2_two]), bar_rhoTwo⟩
+    (by simp [zmod_two_two]), bar_rhoTwo⟩
 
 theorem bar_t221 (s : ℕ) (hs : 1 ≤ s) :
     (∀ i j, (((StrothTypeIndex.t221 s hs).action.uv i j : ℤ) : ZMod 2) = barUv i j) ∧
@@ -182,10 +182,10 @@ theorem bar_t221 (s : ℕ) (hs : 1 ≤ s) :
     (W := ![F * i, -5 * i, 2 * i + 8 * 2 ^ s])
     (by intro j; fin_cases j <;> simp [hi, zmod2_four])
     (by intro j; fin_cases j <;> simp [hi, zmod2_four, zmod2_eight])
-    (by intro j; fin_cases j <;> simp [hi, zmod2_two, zmod2_eight]; decide)
-    (by intro j; fin_cases j <;> simp [hi, hF, zmod2_two, zmod2_eight]; decide)
+    (by intro j; fin_cases j <;> simp [hi, zmod_two_two, zmod2_eight]; decide)
+    (by intro j; fin_cases j <;> simp [hi, hF, zmod_two_two, zmod2_eight]; decide)
   exact ⟨h.1, h.2, bar_u_of_uMat (by intro j; fin_cases j <;> simp)
-    (by simp [zmod2_two]), bar_rhoTwo⟩
+    (by simp [zmod_two_two]), bar_rhoTwo⟩
 
 theorem bar_t230 (s : ℕ) (hs : 1 ≤ s) :
     (∀ i j, (((StrothTypeIndex.t230 s hs).action.uv i j : ℤ) : ZMod 2) = barUv i j) ∧
@@ -202,10 +202,10 @@ theorem bar_t230 (s : ℕ) (hs : 1 ≤ s) :
     (W := ![2 * 2 ^ s + F * i, -5 * i + 8 * 2 ^ s, 2 * i - 4 * 2 ^ s])
     (by intro j; fin_cases j <;> simp [hi, zmod2_four, zmod2_eight])
     (by intro j; fin_cases j <;> simp [hi, zmod2_four, zmod2_eight])
-    (by intro j; fin_cases j <;> simp [hi, zmod2_two, zmod2_four, zmod2_eight]; decide)
-    (by intro j; fin_cases j <;> simp [hi, hF, zmod2_two, zmod2_four, zmod2_eight]; decide)
-  exact ⟨h.1, h.2, bar_u_of_uMat (by intro j; fin_cases j <;> simp [zmod2_two])
-    (by simp [zmod2_two]), bar_rhoTwo⟩
+    (by intro j; fin_cases j <;> simp [hi, zmod_two_two, zmod2_four, zmod2_eight]; decide)
+    (by intro j; fin_cases j <;> simp [hi, hF, zmod_two_two, zmod2_four, zmod2_eight]; decide)
+  exact ⟨h.1, h.2, bar_u_of_uMat (by intro j; fin_cases j <;> simp [zmod_two_two])
+    (by simp [zmod_two_two]), bar_rhoTwo⟩
 
 theorem bar_t231 (s : ℕ) (hs : 1 ≤ s) :
     (∀ i j, (((StrothTypeIndex.t231 s hs).action.uv i j : ℤ) : ZMod 2) = barUv i j) ∧
@@ -222,10 +222,10 @@ theorem bar_t231 (s : ℕ) (hs : 1 ≤ s) :
     (W := ![2 * 2 ^ s + F * i, -5 * i + 8 * 2 ^ s, 2 * i + 4 * 2 ^ s])
     (by intro j; fin_cases j <;> simp [hi, zmod2_four, zmod2_eight])
     (by intro j; fin_cases j <;> simp [hi, zmod2_four, zmod2_eight])
-    (by intro j; fin_cases j <;> simp [hi, zmod2_two, zmod2_four, zmod2_eight]; decide)
-    (by intro j; fin_cases j <;> simp [hi, hF, zmod2_two, zmod2_four, zmod2_eight]; decide)
-  exact ⟨h.1, h.2, bar_u_of_uMat (by intro j; fin_cases j <;> simp [zmod2_two])
-    (by simp [zmod2_two]), bar_rhoTwo⟩
+    (by intro j; fin_cases j <;> simp [hi, zmod_two_two, zmod2_four, zmod2_eight]; decide)
+    (by intro j; fin_cases j <;> simp [hi, hF, zmod_two_two, zmod2_four, zmod2_eight]; decide)
+  exact ⟨h.1, h.2, bar_u_of_uMat (by intro j; fin_cases j <;> simp [zmod_two_two])
+    (by simp [zmod_two_two]), bar_rhoTwo⟩
 
 theorem familyTwo_bar {τ : StrothTypeIndex} (hfam : τ.m + 2 = τ.n) :
     (∀ i j, ((τ.action.uv i j : ℤ) : ZMod 2) = barUv i j) ∧

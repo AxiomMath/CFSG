@@ -110,26 +110,6 @@ theorem exists_mem_calNIn_of_lt {H T Y : Subgroup G} (hTY : T ≤ Y) (hYH : Y < 
   have h2 : Nat.card Y' ≤ Nat.card Z := hmax ⟨hYZ.trans hZY'.le, hY'lt⟩ hcard.le
   omega
 
-theorem frattini_argument {p : ℕ} [Fact p.Prime] {H N P : Subgroup G} (hNH : N ≤ H)
-    (hN : (N.subgroupOf H).Normal) (hP : IsSylowIn p P N) {h : G} (hh : h ∈ H) :
-    ∃ k ∈ N, ∃ n ∈ H ⊓ normalizer (P : Set G), h = k * n := by
-  have hHN : H ≤ normalizer (N : Set G) := (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mp hN
-  obtain ⟨k, hk, hkx⟩ := Ch1Sec3.exists_conj_of_isSylowIn hP
-    (Ch1Sec3.isSylowIn_map_conj hP (hHN hh))
-  refine ⟨k, hk, k⁻¹ * h, Subgroup.mem_inf.mpr ⟨H.mul_mem (H.inv_mem (hNH hk)) hh, ?_⟩,
-    by group⟩
-  refine Subgroup.mem_normalizer_iff.mpr fun z => ?_
-  have h1 : h * z * h⁻¹ ∈ P.map (MulAut.conj h).toMonoidHom ↔ z ∈ P := by
-    constructor
-    · rintro ⟨y, hy, hyz⟩
-      have : y = z := by simpa [mul_assoc] using hyz
-      exact this ▸ hy
-    · intro hz
-      exact ⟨z, hz, by simp⟩
-  rw [← h1, hkx]
-  have e : k⁻¹ * (h * z * h⁻¹) * k = k⁻¹ * h * z * (k⁻¹ * h)⁻¹ := by group
-  rw [e]
-
 @[expose] def InFSq (j : ℕ) (H : Subgroup G) : Prop :=
   CFSG.LocalAnalysis.UniquenessCase.UC22.F12.InF j (⊤ : Subgroup (Bar2 H))
 
@@ -227,3 +207,33 @@ theorem MinCex88.concl_of_lt {V H T X : Subgroup G} {i : ℕ} (h : MinCex88 V H 
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem calNIn_eq_of {H T : Subgroup G} {P : ∀ (X : Type) [Group X], Prop}
+    {M : Subgroup G} (hN : calNIn H T = {lGen P H T}) (hle : lGen P H T ≤ H ⊓ M)
+    (hTM : T ≤ H ⊓ M) (hlt : H ⊓ M < H) : calNIn H T = {H ⊓ M} := by
+  obtain ⟨X, hX, hMX⟩ := exists_mem_calNIn_of_lt hTM hlt
+  rw [hN, Set.mem_singleton_iff] at hX
+  subst hX
+  rw [hN, le_antisymm hle hMX]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsL2)
+
+public theorem wcgapsl_hasQuotShape_of_oTwoMod_eq_bot {Y : Type} [Group Y] {L : Subgroup Y}
+    (hL2 : IsL2 ↥L 2) (h : oTwoMod (⊥ : Subgroup Y) L = ⊥) :
+    HasQuotShape L (oTwoMod (⊥ : Subgroup Y) L : Set Y) (fun X _ => IsL2 X 2) := by
+  rw [h]
+  refine ⟨↥L, inferInstance, MonoidHom.id ↥L, fun x => ⟨x, rfl⟩, ?_, hL2⟩
+  intro k
+  show MonoidHom.id ↥L k = 1 ↔ (k : Y) ∈ (⊥ : Subgroup Y)
+  rw [Subgroup.mem_bot]
+  exact Subtype.ext_iff
+
+end CFSG.LocalAnalysis.WeakClosure81

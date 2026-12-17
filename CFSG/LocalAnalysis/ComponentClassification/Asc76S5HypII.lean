@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Q
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -11,20 +17,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
   CFSG.ComponentClassification.AS76b CFSG.ComponentClassification.AschbacherTheorem3
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_of_normalIn {Γ : Type*} [Group Γ] {X Y : Subgroup Γ} (h : NormalIn X Y) :
-    Y ≤ normalizer (X : Set Γ) :=
-  (normal_subgroupOf_iff_le_normalizer h.1).mp h.2
-
-omit [Finite G] in
-theorem mem_normalizer_map_subtype_iff {M : Subgroup G} (X : Subgroup M) (m : M) :
-    m ∈ normalizer (X : Set M) ↔
-      (m : G) ∈ normalizer ((X.map M.subtype : Subgroup G) : Set G) := by
-  have hX : (X.map M.subtype).subgroupOf M = X :=
-    comap_map_eq_self_of_injective M.subtype_injective X
-  have h := mem_normalizer_subgroupOf_iff (map_subtype_le X) m
-  rwa [hX] at h
 
 theorem twoPrimeLayerIn_eq_oddCoreIn_of_odd {Γ : Type} [Group Γ] [Finite Γ] {Q : Subgroup Γ}
     (h : Odd (Nat.card (twoPrimeLayerIn Q))) : twoPrimeLayerIn Q = oddCoreIn Q := by
@@ -50,9 +42,9 @@ theorem not_normalIn_twoPrimeLayerIn {A : Subgroup G} (hA : standardComponentIsS
       ¬ NormalIn (twoPrimeLayerIn P) (twoPrimeLayerIn (⊤ : Subgroup M)) := by
   intro M P hne hN
   have hq : Open.IsQuasisimple A := hA.1
-  have hAA : ⁅A, A⁆ = A := commutator_self_of_isQuasisimple hq
+  have hAA : ⁅A, A⁆ = A := QuasithinUnique.L246C127.MAbs.comm_eq_self hq
   set K := centralizer (A : Set G) with hKdef
-  have hK : TightlyEmbedded K := tightlyEmbedded_centralizer hA
+  have hK : TightlyEmbedded K := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hgK : g ∉ normalizer (K : Set G) := by rwa [normalizer_centralizer_eq hA]
   set L₀ := (twoPrimeLayerIn P).map M.subtype with hL₀
   set L := (twoPrimeLayerIn (⊤ : Subgroup M)).map M.subtype with hL
@@ -64,7 +56,7 @@ theorem not_normalIn_twoPrimeLayerIn {A : Subgroup G} (hA : standardComponentIsS
   have hL₀L : L₀ ≤ L := map_mono hN.1
   have hLL₀ : L ≤ normalizer (L₀ : Set G) := by
     rintro _ ⟨l, hl, rfl⟩
-    exact (mem_normalizer_map_subtype_iff _ l).mp (le_normalizer_of_normalIn hN hl)
+    exact (mem_normalizer_map_subtype_iff _ l).mp (Asc75T4.normalIn_le_normalizer hN hl)
   have hAL : A ≤ normalizer (L : Set G) := fun a ha =>
     (mem_normalizer_map_subtype_iff _ ⟨a, le_normalizer ha⟩).mp
       (le_normalizer_twoPrimeLayerIn ⊤ (mem_top _))
@@ -82,7 +74,7 @@ theorem not_normalIn_twoPrimeLayerIn {A : Subgroup G} (hA : standardComponentIsS
       exact h.trans (hL₀P.trans inf_le_left)
     exact commutator_rightConjugate_ne_bot hA g ((commutator_eq_bot_iff_le_centralizer).mpr hAK)
   have hAinf : A ≤ normalizer ((A ⊓ L : Subgroup G) : Set G) := fun a ha =>
-    mem_normalizer_inf (le_normalizer ha) (hAL ha)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer ha) (hAL ha)
   rcases le_centerOf_or_eq_of_le_normalizer hq inf_le_left hAinf with hZ | hEq
   · apply hcomm
     refine commutator_eq_bot_of_commutator_commutator_eq_bot hAA ?_
@@ -91,7 +83,7 @@ theorem not_normalIn_twoPrimeLayerIn {A : Subgroup G} (hA : standardComponentIsS
   · have hAL' : A ≤ L := by rw [← hEq]; exact inf_le_right
     have hAN : A ≤ normalizer (L₀ : Set G) := hAL'.trans hLL₀
     have hAinf' : A ≤ normalizer ((L₀ ⊓ A : Subgroup G) : Set G) := fun a ha =>
-      mem_normalizer_inf (hAN ha) (le_normalizer ha)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAN ha) (le_normalizer ha)
     rcases le_centerOf_or_eq_of_le_normalizer hq inf_le_right hAinf' with hZ' | hEq'
     · exact hcomm (commutator_eq_bot_of_inf_le_centerOf hq hL₀A hAN (hZ'.trans inf_le_right))
     · exact hAL₀ (by rw [← hEq']; exact inf_le_left)
@@ -112,18 +104,6 @@ theorem omegaOne_subgroupOf {T : Subgroup G} (M : Subgroup G) (hTc : IsMulCommut
   refine and_congr_right fun _ => ?_
   rw [← Subtype.val_inj (a := x ^ 2)]
   simp
-
-omit [Finite G] in
-theorem le_normalizer_of_normal {Γ : Type*} [Group Γ] {B : Subgroup Γ} (hB : B.Normal)
-    (Q : Subgroup Γ) : Q ≤ normalizer (B : Set Γ) := by
-  intro q _
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · exact fun hy => hB.conj_mem y hy q
-  · intro hy
-    have := hB.conj_mem _ hy q⁻¹
-    simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem gammaOneOn_subgroupOf_le (A U M : Subgroup G) :
@@ -151,11 +131,11 @@ theorem omegaOne_le_sup_centralizer (h75 : Asc75Theorem4) {A T : Subgroup G}
   set M := normalizer (A : Set G) with hMdef
   set P := rightConjugate K g ⊓ M with hPdef
   have hKg : TightlyEmbedded (rightConjugate K g) :=
-    tightlyEmbedded_rightConjugate (tightlyEmbedded_centralizer hA) g
+    CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA) g
   have hPeven : Even (Nat.card P) := even_iff_two_dvd.mpr
-    ((even_card_of_isPGroup hT.isPGroup hT1).two_dvd.trans (card_dvd_of_le hT.le))
+    ((CGT.PushingUpLit.A4.L35.even_card_of_isPGroup hT.isPGroup hT1).two_dvd.trans (card_dvd_of_le hT.le))
   have hP' : TightlyEmbedded (P.subgroupOf M) :=
-    tightlyEmbedded_inf_subgroupOf_of_tightlyEmbedded hKg hPeven
+    CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_inf_subgroupOf hKg hPeven
   have hTM : T ≤ M := hT.le.trans inf_le_right
   have hT' : IsSylowOf 2 (T.subgroupOf M) (P.subgroupOf M) :=
     (isSylowOf_subgroupOf_iff hTM inf_le_right).mpr hT
@@ -188,12 +168,12 @@ theorem omegaOne_le_sup_centralizer (h75 : Asc75Theorem4) {A T : Subgroup G}
     ⟨isMulCommutative_of_le (omegaOne_le _) hTc', fun x hx =>
       ((mem_omegaOne_iff hTc').mp hx).2⟩
   have hU4' : 4 ≤ Nat.card (omegaOne (T.subgroupOf M)) := by
-    rw [hUeq, card_subgroupOf hUM]
+    rw [hUeq, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hUM]
     exact hU4
   have hTE'' : TightlyEmbedded (Q'.subgroupOf (Q' ⊔ A')) :=
-    tightlyEmbedded_subgroupOf hQTE' le_sup_left
+    Sec4.tightlyEmbedded_subgroupOf hQTE' le_sup_left
   have hII' := hII.2 M A' Q' (omegaOne (T.subgroupOf M)) ⟨subgroupOfEquivOfLe le_normalizer⟩
-    (le_normalizer_of_normal hA'n Q') hUQ' hgam hUe hU4' hnil' hTE''
+    (normal_le_normalizer' hA'n Q') hUQ' hgam hUe hU4' hnil' hTE''
   intro u hu
   have hu' : (⟨u, hUM hu⟩ : M) ∈ omegaOne (T.subgroupOf M) := by
     rw [hUeq]

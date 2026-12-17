@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W15SixD
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.PGroup
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -45,12 +46,12 @@ theorem conj_A (h : Cex156 M V₀ V U S A X T) : ∃ g : G, A = conjSubgroup V�
 
 theorem isElemAbelian_A (h : Cex156 M V₀ V U S A X T) : IsElemAbelian 2 A := by
   obtain ⟨g, rfl⟩ := h.conj_A
-  exact isElemAbelian_conjSubgroup' h.cex.hyp.elemAbelian₀ g
+  exact Quasithin.conjSubgroup_isElemAbelian h.cex.hyp.elemAbelian₀ g
 
 theorem A_ne_bot (h : Cex156 M V₀ V U S A X T) : A ≠ ⊥ := by
   obtain ⟨g, rfl⟩ := h.conj_A
   intro hbot
-  exact h.cex.hyp.ne_bot (conjSubgroup_eq_bot_iff.1 hbot)
+  exact h.cex.hyp.ne_bot (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.1 hbot)
 
 theorem isTI_A (h : Cex156 M V₀ V U S A X T) : CFSG.CGT.Timmesfeld75.IsTI A := by
   obtain ⟨g, rfl⟩ := h.conj_A
@@ -184,7 +185,7 @@ theorem quad (h : Cex156 M V₀ V U S A X T) :
   have hEA : eSub V₀ X T ⊓ A = ⊥ := by
     rw [eq_bot_iff, ← h.inf_centralizer_eq_bot]
     intro x hx
-    exact ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun y hy => B2F.isElemAbelian_comm hEel hy hx.1⟩
+    exact ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun y hy => RankThreeTheoremC.parity_comm hEel hy hx.1⟩
   have hcC : ⁅b, e⁆ ∈ eSub V₀ X T ⊓ centralizer ({b} : Set G) :=
     ⟨hcE, Subgroup.mem_centralizer_iff.2 fun y hy => by
       rw [Set.mem_singleton_iff] at hy

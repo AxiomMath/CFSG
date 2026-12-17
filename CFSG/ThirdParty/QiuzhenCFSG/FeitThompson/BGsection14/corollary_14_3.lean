@@ -72,14 +72,14 @@ public theorem CFSG.corollary_14_3
             Nat.card Psub = p.val ^ (Nat.card (L.conjBy a)).factorization p.val := by
           calc
             Nat.card Psub = Nat.card PGa := by
-              simpa [Psub] using natCard_subgroupOf_eq PGa (L.conjBy a) hPGa_le_La
+              simpa [Psub] using CFSG.rankThree_card_subgroupOf_eq PGa (L.conjBy a) hPGa_le_La
             _ = Nat.card PG := by
-              simpa [PGa] using section14_card_conjBy (G := G) PG a
+              simpa [PGa] using CFSG.section10_conjBy_card (G := G) PG a
             _ = Nat.card (P : Subgroup L) := by
               exact hPG_card
             _ = p.val ^ (Nat.card L).factorization p.val := Sylow.card_eq_multiplicity P
             _ = p.val ^ (Nat.card (L.conjBy a)).factorization p.val := by
-              rw [section14_card_conjBy (G := G) L a]
+              rw [CFSG.section10_conjBy_card (G := G) L a]
         let P' : Sylow p.val (L.conjBy a) := Sylow.ofCard Psub hPsub_card
         have hP'_ambient : section10AmbientSylowSubgroup (L.conjBy a) P' = PGa := by
           calc
@@ -90,28 +90,28 @@ public theorem CFSG.corollary_14_3
             _ = PGa := inf_eq_left.mpr hPGa_le_La
         refine ⟨?_, P', ?_⟩
         · change p.val ∣ Nat.card (L.conjBy a)
-          rw [section14_card_conjBy (G := G) L a]
+          rw [CFSG.section10_conjBy_card (G := G) L a]
           exact hpL
         · intro n hn
           have hnPGa : n ∈ Subgroup.normalizer (PGa : Set G) := by
             simpa [hP'_ambient] using hn
           have hPG_fix : PG.conjBy (a⁻¹ * n * a) = PG := by
             have hn_eq : PGa.conjBy n = PGa :=
-              section11_conjBy_eq_of_mem_normalizer (H := PGa) hnPGa
+              CFSG.conjBy_eq_of_mem_normalizer_local (H := PGa) hnPGa
             calc
               PG.conjBy (a⁻¹ * n * a) =
                   (PG.conjBy (n * a)).conjBy a⁻¹ := by
                     simpa [mul_assoc] using
-                      (section11_conjBy_conjBy (G := G) PG (n * a) a⁻¹).symm
+                      (Subgroup.conjBy_conjBy (G := G) PG (n * a) a⁻¹).symm
               _ = ((PG.conjBy a).conjBy n).conjBy a⁻¹ := by
-                    rw [(section11_conjBy_conjBy (G := G) PG a n).symm]
+                    rw [(Subgroup.conjBy_conjBy (G := G) PG a n).symm]
               _ = (PG.conjBy a).conjBy a⁻¹ := by
                     rw [show (PG.conjBy a).conjBy n = PG.conjBy a by
                       simpa [PGa] using hn_eq]
               _ = PG := section11_conjBy_inv (G := G) PG a
           have hconj :
               a⁻¹ * n * a ∈ Subgroup.normalizer (PG : Set G) :=
-            section14_mem_normalizer_of_conjBy_eq (G := G) (H := PG) hPG_fix
+            CFSG.mem_normalizer_of_conjBy_eq_local (G := G) (H := PG) hPG_fix
           have hnL : a⁻¹ * n * a ∈ L := hN hconj
           rw [Subgroup.conjBy, Subgroup.mem_map]
           exact ⟨a⁻¹ * n * a, hnL, by simp [mul_assoc]⟩
@@ -142,7 +142,7 @@ public theorem CFSG.corollary_14_3
         section11_isComplement_of_isHall_compl hσHall hEHall
       let E : Subgroup G := Esub.map M.subtype
       have hEcomp : section12ComplementToMsigma M E :=
-        section14_complement_to_msigma_of_isComplement' hcompSub
+        CFSG.section12_complementToMsigma_of_local_complement hcompSub
       obtain ⟨E₁₂, E₁, E₂, E₃, hE⟩ :=
         section14_exists_EData_of_complement (G := G) (M := M) hM hEcomp
       obtain ⟨A, hA⟩ :=
@@ -231,7 +231,7 @@ public theorem CFSG.corollary_14_3
         section11_isComplement_of_isHall_compl hσHall hEHall
       let E : Subgroup G := Esub.map M.subtype
       have hEcomp : section12ComplementToMsigma M E :=
-        section14_complement_to_msigma_of_isComplement' hcompSub
+        CFSG.section12_complementToMsigma_of_local_complement hcompSub
       obtain ⟨E₁₂, E₁, E₂, E₃, hE⟩ :=
         section14_exists_EData_of_complement (G := G) (M := M) hM hEcomp
       simpa [section14ElementPrimeSupport] using
@@ -344,14 +344,14 @@ public theorem CFSG.corollary_14_3
         (K.subgroupOf (section14KStar M K ⊔ K)).IsComplement'
           ((section14KStar M K).subgroupOf (section14KStar M K ⊔ K)) := by
       simpa [inf_comm] using
-        section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+        CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
           (G := G) (H := K) (R := section14KStar M K)
           hKstar_normK hZdp.2.2.2.1.eq_bot
     have hcardZ :
         Nat.card K * Nat.card (section14KStar M K) = Nat.card (section14Z M K) := by
       simpa [section14Z, sup_comm,
-        natCard_subgroupOf_eq K (section14KStar M K ⊔ K) le_sup_right,
-        natCard_subgroupOf_eq (section14KStar M K) (section14KStar M K ⊔ K) le_sup_left,
+        CFSG.rankThree_card_subgroupOf_eq K (section14KStar M K ⊔ K) le_sup_right,
+        CFSG.rankThree_card_subgroupOf_eq (section14KStar M K) (section14KStar M K ⊔ K) le_sup_left,
         Nat.mul_comm] using hcompZ.card_mul_card
     have hsuppκ : section14ElementPrimeSupport x' ⊆ section14KappaPrimes M := by
       intro r hrSupp
@@ -378,7 +378,7 @@ public theorem CFSG.corollary_14_3
           (M := M) (K := K) (X := X) hU.1 hXprimeK
       simpa [hCXeq] using hxcentX
     obtain ⟨q, z, hz_zpowx, hzKstar, hz_ne, hzprime⟩ :=
-      section14_exists_primeOrder_zpowers_in
+      CFSG.section12_exists_primeOrder_zpowers_in_pre
         (G := G) (B := section14KStar M K) hxKstar hxne
     have hzpow_le_xpow : Subgroup.zpowers z ≤ Subgroup.zpowers x :=
       Subgroup.zpowers_le.2 hz_zpowx

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Kcd166.CaseB
 public import CFSG.RankThree.PartTwo.Sec16.Kcd166.MonomialSix
 public import CFSG.RankThree.PartTwo.Sec4.Item420
 public import CFSG.GroupTheory.CoprimeActionSupport.FiniteMinimalSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,7 +20,7 @@ private lemma exists_minimal_noncentral_normal {Γ : Type*} [Group Γ] [Finite �
       ∀ R : Subgroup Γ, R.Normal → R < Q → R ≤ Subgroup.center Γ := by
   classical
   obtain ⟨Q, hQ, hQmin⟩ :=
-    CFSG.GroupTheory.CoprimeActionSupport.FiniteMinimalSubgroup.exists_minimal_subgroup
+    S4Free.Stell.exists_minimal_subgroup
       (fun Q : Subgroup Γ => Q.Normal ∧ Q ≤ P ∧ ¬ Q ≤ Subgroup.center Γ)
       ⟨P, hPn, le_rfl, hPZ⟩
   obtain ⟨hQn, hQP, hQZ⟩ := hQ

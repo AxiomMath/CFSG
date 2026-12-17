@@ -16,13 +16,6 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.Open.StatedAPI
 open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
-private theorem fixSubgroup_conj_eq_centralizer {X : Type*} [Group X] (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
 private theorem scalars_subgroupOf_le_center {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] (H : Subgroup (GL ι K)) :
     (LargeEvenScalars ι K).subgroupOf H ≤ Subgroup.center H := by
@@ -82,7 +75,7 @@ theorem ggNbrLSideSp_components {ℓ : ℕ} {K : Type} [Field K] [Finite K]
     (T := LargeEvenProj (LargeEvenSpGroup K ℓ)) π hsurj hker x A hcomm hjoin' htame
   have hfix : fixSubgroup (MulAut.conj (π x)) =
       Subgroup.centralizer ({π x} : Set (LargeEvenProj (LargeEvenSpGroup K ℓ))) :=
-    fixSubgroup_conj_eq_centralizer _
+    HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj _
   obtain ⟨i, hq, hJeq⟩ := hmain J (by rw [hfix]; exact hJ)
   cases i
   · exact Or.inr ⟨hq, hJeq⟩

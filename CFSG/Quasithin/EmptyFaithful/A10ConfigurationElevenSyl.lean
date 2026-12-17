@@ -120,7 +120,7 @@ theorem card_le_32_aux [Finite G] (hT : quasithinIsSylowTwo T) (hM : quasithinIs
         refine ⟨(g : G)⁻¹, ?_⟩
         have e1' : E.ι t0' = E.t * E.z := by
           show E.ι t0' = E.ι t0 * E.ι z0
-          rw [← map_mul, t0'_eq]
+          rw [← map_mul, CFSG.Quasithin.A10.t0'_eq_mul]
         rw [e1'] at hf1
         calc (g : G)⁻¹ * (E.e₁ * E.t) * (g : G)⁻¹⁻¹
             = ((g : G)⁻¹ * E.e₁ * (g : G)) * ((g : G)⁻¹ * E.t * (g : G)) := by group

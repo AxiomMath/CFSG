@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaMain
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -35,7 +36,7 @@ theorem HypC₂.of_setting {G : Type} [Group G] [Finite G] {L : Subgroup G}
       C₂_le := by rw [hC, hE]; exact Yamada.yamadaC2_le
       C₂_normal := by
         rw [hC, hE]
-        exact fun x hx => mem_normalizer_of_conj_mem fun c hc => Yamada.conj_mem_yamadaC2 hx hc
+        exact fun x hx => mem_normalizer_of_forall fun c hc => Yamada.conj_mem_yamadaC2 hx hc
       C₂_le_cent := by
         rw [hC, hA, hCeq]
         exact inf_le_right

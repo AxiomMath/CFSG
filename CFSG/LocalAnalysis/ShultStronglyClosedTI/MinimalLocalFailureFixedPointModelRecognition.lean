@@ -11,6 +11,7 @@ public import CFSG.StronglyEmbedded.BenderNormalSeries
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma312
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedFieldAlgebra
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionRecognizedThreePointRoot
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

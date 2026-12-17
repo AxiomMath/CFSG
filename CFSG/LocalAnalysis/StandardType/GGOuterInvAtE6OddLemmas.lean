@@ -96,7 +96,7 @@ theorem odd_card_rootCharStabilizerSubgroup_of_familyKernel_empty
   have hχinv : rootChar a β = (rootChar a β)⁻¹ := by
     calc rootChar a β = rootChar a (-β) := hχ
       _ = (rootChar a β)⁻¹ := by
-        rw [show -β = (-1 : ℤ) • β by simp, rootChar_zsmul, zpow_neg_one]
+        rw [show -β = (-1 : ℤ) • β by simp, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one]
   have hχsq : rootChar a β ^ 2 = 1 := by
     have h := congrArg (fun u : Lˣ => u * rootChar a β) hχinv
     simpa [pow_two, mul_assoc] using h

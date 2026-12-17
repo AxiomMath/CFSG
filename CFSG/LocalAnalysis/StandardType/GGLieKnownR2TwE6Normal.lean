@@ -12,10 +12,6 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.Steinberg.Minuscule
 open scoped commutatorElement
 
-private theorem memF4_iff
-    (v : Fin (Tag.rank .F4) → ℤ) : memF4 v = true ↔ IsRoot .F4 v :=
-  StringData.memDec_iff (Tag.rootCertificate_check .F4) (Tag.stringData_check .F4)
-
 private theorem twE6Delta_last (j : Fin 12) : twE6Delta j twE6Last = 0 := by
   fin_cases j <;> decide +kernel
 
@@ -144,44 +140,6 @@ private theorem conj_mem_ggSub_of_mem_rootGroup_level_zero
   have e : g * x * g⁻¹ = ⁅g, x⁆ * x := by rw [commutatorElement_def]; group
   rw [e]
   exact mul_mem hmem hxS
-
-private theorem mem_normalizer_ggSub_of_forall
-    {k : Type} [Field k] (θ : k →+* k)
-    (S : Set (Fin (Tag.rank .F4) → ℤ)) {u : fixedGroup k θ}
-    (h : ∀ γ ∈ S, ∀ x ∈ twistedRootGroup k θ γ, u * x * u⁻¹ ∈ ggSub (twistedDatum k θ) S)
-    (h' : ∀ γ ∈ S, ∀ x ∈ twistedRootGroup k θ γ, u⁻¹ * x * u ∈ ggSub (twistedDatum k θ) S) :
-    u ∈ Subgroup.normalizer
-      ((ggSub (twistedDatum k θ) S : Subgroup (fixedGroup k θ)) : Set (fixedGroup k θ)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hm : (ggSub (twistedDatum k θ) S).map (MulAut.conj u).toMonoidHom ≤
-        ggSub (twistedDatum k θ) S := by
-      change (⨆ γ ∈ S, (twistedDatum k θ).rootGroup γ).map
-        (MulAut.conj u).toMonoidHom ≤ ⨆ γ ∈ S, (twistedDatum k θ).rootGroup γ
-      rw [Subgroup.map_iSup]
-      refine iSup_le fun γ => ?_
-      rw [Subgroup.map_iSup]
-      refine iSup_le fun hγ => ?_
-      rintro y ⟨z, hz, rfl⟩
-      change u * z * u⁻¹ ∈ ggSub (twistedDatum k θ) S
-      exact h γ hγ z hz
-    exact hm ⟨x, hx, rfl⟩
-  · intro hx
-    have hm : (ggSub (twistedDatum k θ) S).map (MulAut.conj u⁻¹).toMonoidHom ≤
-        ggSub (twistedDatum k θ) S := by
-      change (⨆ γ ∈ S, (twistedDatum k θ).rootGroup γ).map
-        (MulAut.conj u⁻¹).toMonoidHom ≤ ⨆ γ ∈ S, (twistedDatum k θ).rootGroup γ
-      rw [Subgroup.map_iSup]
-      refine iSup_le fun γ => ?_
-      rw [Subgroup.map_iSup]
-      refine iSup_le fun hγ => ?_
-      rintro y ⟨z, hz, rfl⟩
-      change u⁻¹ * z * u ∈ ggSub (twistedDatum k θ) S
-      exact h' γ hγ z hz
-    have hmem := hm ⟨u * x * u⁻¹, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hmem
 
 private theorem nHat_conj_le_ggSub
     {k : Type} [Field k] (θ : k →+* k) (S : Set (Fin (Tag.rank .F4) → ℤ))

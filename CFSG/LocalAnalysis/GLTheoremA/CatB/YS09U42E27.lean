@@ -39,6 +39,7 @@ public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -191,7 +192,7 @@ theorem torusSU4_injective : Function.Injective torusSU4 := by
   rwa [snoc4_castSucc, snoc4_castSucc] at h4
 
 theorem card_torusSU4_range : Nat.card torusSU4.range = 3 ^ 3 := by
-  rw [card_range_eq_of_injective torusSU4 torusSU4_injective, Nat.card_fun, card_units_F4,
+  rw [card_range_of_injective' torusSU4 torusSU4_injective, Nat.card_fun, card_units_F4,
     Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem isElemAbelian_torusSU4_range : IsElemAbelian 3 torusSU4.range :=
@@ -368,14 +369,14 @@ theorem i1024aU42At_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : I1024
   have hE'el : IsElemAbelian 3 (E.subgroupOf J) :=
     isElemAbelian_of_injective_comp_subtype J.subtype
       (fun a b h => Subtype.ext (Subtype.ext h)) (by rw [hmapE]; exact hE)
-  have hE'p : IsPGroup 3 (E.subgroupOf J) := isPGroup_of_isElemAbelian hE'el
+  have hE'p : IsPGroup 3 (E.subgroupOf J) := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE'el
   have hEπ : IsElemAbelian 3 ((E.subgroupOf J).map π) :=
     CFSG.SectionRank.isElemAbelian_map hE'el π
   obtain ⟨F, hEF, hFel, hFcard⟩ := exists_E27_of_isElemAbelian ((E.subgroupOf J).map π) hEπ
   have hFπ : F ≤ π.range := by
     rw [MonoidHom.range_eq_top_of_surjective π hπs]
     exact le_top
-  have hFp : IsPGroup 3 F := isPGroup_of_isElemAbelian hFel
+  have hFp : IsPGroup 3 F := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFel
   obtain ⟨W, -, hEW, hWmap, hWinj⟩ :=
     exists_pSubgroup_lift_of_le Nat.prime_three π hk3 hFp hFπ hE'p hEF
   obtain ⟨hWel, hWcard⟩ := map_subtype_isElemAbelian_card π hWmap hWinj hFel

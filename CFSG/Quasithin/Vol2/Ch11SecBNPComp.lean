@@ -2,20 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBNPSec
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecB
 
 open scoped Pointwise
-
-theorem center_eq_bot_of_nonabelian {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hQ : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hQ
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
 
 theorem secAll_of_components {Γ : Type} [Group Γ] [Finite Γ] {P : GrpPred}
     (hP : IsoInv P) (𝒮 : Set (Subgroup Γ))

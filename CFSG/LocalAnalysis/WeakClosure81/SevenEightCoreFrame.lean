@@ -4,6 +4,11 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,60 +20,6 @@ open scoped commutatorElement Pointwise
 variable {Q : Type*} [Group Q] [Finite Q]
 
 omit [Finite Q] in
-private lemma seven_eight_core_frame_zpow_involution {a : Q} (ha : a * a = 1) (n : ℤ) :
-    a ^ n = 1 ∨ a ^ n = a := by
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul, show a ^ (2 : ℤ) = 1 by rw [zpow_two, ha], one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, show a ^ (2 : ℤ) = 1 by rw [zpow_two, ha],
-      one_zpow, zpow_one, one_mul]
-
-omit [Finite Q] in
-private lemma seven_eight_core_frame_inv_commutator_self {a x : Q} (ha : a * a = 1) :
-    a * ⁅x, a⁆ * a⁻¹ = ⁅x, a⁆⁻¹ := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  rw [commutatorElement_def, hai]
-  have hL : a * (x * a * x⁻¹ * a) * a = a * x * a * x⁻¹ := by
-    rw [show a * (x * a * x⁻¹ * a) * a = a * x * a * x⁻¹ * (a * a) by group,
-      ha, mul_one]
-  have hR : (x * a * x⁻¹ * a)⁻¹ = a * x * a * x⁻¹ := by
-    rw [show (x * a * x⁻¹ * a)⁻¹ = a⁻¹ * x * a⁻¹ * x⁻¹ by group, hai]
-  rw [hL, hR]
-
-private lemma seven_eight_core_frame_exists_sq_eq_of_odd {X : Type*} [Monoid X] {u : X}
-    (hu : Odd (orderOf u)) : ∃ k : ℕ, (u ^ k) ^ 2 = u := by
-  obtain ⟨k, hk⟩ := hu
-  exact ⟨k + 1, by
-    rw [← pow_mul, show (k + 1) * 2 = (2 * k + 1) + 1 by ring, pow_succ, ← hk,
-      pow_orderOf_eq_one, one_mul]⟩
-
-private lemma seven_eight_core_frame_eq_one_of_sq_eq_one_of_odd {G : Type*} [Group G]
-    {H : Subgroup G} (hH : Odd (Nat.card H)) {x : G} (hx : x ∈ H) (hx2 : x ^ 2 = 1) :
-    x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx2
-  have h2 : orderOf x ∣ Nat.card H := Subgroup.orderOf_dvd_natCard H hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at h2
-    exact absurd (even_iff_two_dvd.mpr h2) (Nat.not_even_iff_odd.mpr hH)
-
-omit [Finite Q] in
-private lemma seven_eight_core_frame_commutator_le_of_mem_normalizer {Xb : Subgroup Q} {a : Q}
-    (haX : a ∈ Subgroup.normalizer (Xb : Set Q)) : ⁅Xb, Subgroup.zpowers a⁆ ≤ Xb := by
-  rw [Subgroup.commutator_le]
-  intro g1 hg1 g2 hg2
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg2
-  have hnorm : a ^ n ∈ Subgroup.normalizer (Xb : Set Q) :=
-    (Subgroup.normalizer (Xb : Set Q)).zpow_mem haX n
-  have hconj : a ^ n * g1⁻¹ * (a ^ n)⁻¹ ∈ Xb :=
-    (Subgroup.mem_normalizer_iff.mp hnorm g1⁻¹).mp (Xb.inv_mem hg1)
-  have hcommutator : ⁅g1, a ^ n⁆ = g1 * (a ^ n * g1⁻¹ * (a ^ n)⁻¹) := by
-    rw [commutatorElement_def]; group
-  rw [hcommutator]
-  exact Xb.mul_mem hg1 hconj
-
-omit [Finite Q] in
 theorem conj_eq_inv_of_mem_commutator_zpowers {Xb : Subgroup Q} {a : Q} (ha : a * a = 1)
     (hab : ∀ m ∈ ⁅Xb, Subgroup.zpowers a⁆, ∀ m' ∈ ⁅Xb, Subgroup.zpowers a⁆, m * m' = m' * m) :
     ∀ m ∈ ⁅Xb, Subgroup.zpowers a⁆, a * m * a⁻¹ = m⁻¹ := by
@@ -78,9 +29,9 @@ theorem conj_eq_inv_of_mem_commutator_zpowers {Xb : Subgroup Q} {a : Q} (ha : a 
   | mem x hx =>
       obtain ⟨x1, hx1, x2, hx2, rfl⟩ := hx
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx2
-      rcases seven_eight_core_frame_zpow_involution ha n with h | h
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ha n with h | h
       · rw [h]; simp
-      · rw [h]; exact seven_eight_core_frame_inv_commutator_self ha
+      · rw [h]; exact w16g_conj_commutator_self_inv ha
   | one => simp
   | mul x y hx hy ihx ihy =>
       have hcomm : x * y = y * x := hab x hx y hy
@@ -95,7 +46,7 @@ theorem exists_mul_eq_of_commutator_zpowers {Xb : Subgroup Q} (hodd : Odd (Nat.c
     (hab : ∀ m ∈ ⁅Xb, Subgroup.zpowers a⁆, ∀ m' ∈ ⁅Xb, Subgroup.zpowers a⁆, m * m' = m' * m) :
     ∀ x ∈ Xb, ∃ m ∈ ⁅Xb, Subgroup.zpowers a⁆, ∃ c ∈ Xb, a * c = c * a ∧ x = m * c := by
   have hMX : ⁅Xb, Subgroup.zpowers a⁆ ≤ Xb :=
-    seven_eight_core_frame_commutator_le_of_mem_normalizer haX
+    commutator_zpowers_le_of_mem_normalizer haX
   intro x hx
   set y : Q := ⁅x, a⁆ with hy_def
   have hyM : y ∈ ⁅Xb, Subgroup.zpowers a⁆ := by
@@ -140,7 +91,7 @@ theorem commute_of_mul_commute {Xb : Subgroup Q} (hodd : Odd (Nat.card Xb)) {a f
     (hf : ∀ m ∈ ⁅Xb, Subgroup.zpowers a⁆, f * m = m * f) :
     ∀ x ∈ Xb, a * f * x = x * (a * f) → a * x = x * a := by
   have hMX : ⁅Xb, Subgroup.zpowers a⁆ ≤ Xb :=
-    seven_eight_core_frame_commutator_le_of_mem_normalizer haX
+    commutator_zpowers_le_of_mem_normalizer haX
   intro x hx hcomm_x
   obtain ⟨m, hmM, c, hcX, hac, hx_eq⟩ :=
     exists_mul_eq_of_commutator_zpowers hodd ha haX hab x hx
@@ -199,9 +150,9 @@ theorem commute_of_mul_commute {Xb : Subgroup Q} (hodd : Odd (Nat.card Xb)) {a f
     nth_rewrite 1 [hm2_eq_inv]
     exact inv_mul_cancel (m ^ 2)
   have hm2_eq_one : m ^ 2 = 1 :=
-    seven_eight_core_frame_eq_one_of_sq_eq_one_of_odd hodd hm2X hm4
+    secTwo_eq_one_of_sq hodd hm2X hm4
   have hm_eq_one : m = 1 :=
-    seven_eight_core_frame_eq_one_of_sq_eq_one_of_odd hodd hmX hm2_eq_one
+    secTwo_eq_one_of_sq hodd hmX hm2_eq_one
   rw [hx_eq, hm_eq_one, one_mul]
   exact hac
 
@@ -218,14 +169,14 @@ theorem inf_eq_bot_and_sup_eq_of_iSup_eq {Xb : Subgroup Q} (hodd : Odd (Nat.card
   set C : Subgroup Q := ⨆ j, ⨆ (_ : j ≠ i), ⁅Xb, Subgroup.zpowers (a j)⁆ with hC_def
   have hMile : Mi ≤ Xb := by
     rw [hMi_def]
-    exact seven_eight_core_frame_commutator_le_of_mem_normalizer (hnorm i)
+    exact commutator_zpowers_le_of_mem_normalizer (hnorm i)
   have hCle : C ≤ Xb := by
     rw [hC_def]
     apply iSup_le
     intro j
     apply iSup_le
     intro _
-    exact seven_eight_core_frame_commutator_le_of_mem_normalizer (hnorm j)
+    exact commutator_zpowers_le_of_mem_normalizer (hnorm j)
   have hleC : C ≤ Subgroup.centralizer ({a i} : Set Q) := by
     rw [hC_def]
     apply iSup_le
@@ -254,7 +205,7 @@ theorem inf_eq_bot_and_sup_eq_of_iSup_eq {Xb : Subgroup Q} (hodd : Odd (Nat.card
       rw [pow_two]
       nth_rewrite 1 [← hxinv]
       exact inv_mul_cancel x
-    simpa using seven_eight_core_frame_eq_one_of_sq_eq_one_of_odd hodd (hMile hxm) hx2
+    simpa using secTwo_eq_one_of_sq hodd (hMile hxm) hx2
   have hsup : Mi ⊔ C = Xb := by
     have h := iSup_split_single (fun j => ⁅Xb, Subgroup.zpowers (a j)⁆) i
     rw [hgen] at h
@@ -300,7 +251,7 @@ theorem inf_eq_bot_and_sup_eq_of_iSup_eq {Xb : Subgroup Q} (hodd : Odd (Nat.card
     nth_rewrite 1 [← hm_eq_inv]
     exact inv_mul_cancel m
   have hm1 : m = 1 :=
-    seven_eight_core_frame_eq_one_of_sq_eq_one_of_odd hodd (hMile hm) hm2
+    secTwo_eq_one_of_sq hodd (hMile hm) hm2
   rw [hm1, one_mul]
   exact hc
 

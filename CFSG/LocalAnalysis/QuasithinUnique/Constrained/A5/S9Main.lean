@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S7D
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9K
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32S
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -47,7 +48,7 @@ theorem not_le_centralizer_v (hKq : CFSG.IsQuasisimple ↥K) {v : G}
     have h1 : l * (a : G) * l⁻¹ = l * (b : G) * l⁻¹ := congrArg Subtype.val h
     exact mul_left_cancel (mul_right_cancel h1))
   have hsolK : Group.IsSolvable ↥K := Group.isSolvable_of_isSolvable_injective hf
-  exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hKq hsolK
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hKq hsolK
 
 theorem exists_v : ∃ v ∈ blockU L ⊓ Subgroup.centralizer (A : Set G), v ≠ 1 ∧ v ≠ u := by
   by_contra hne
@@ -281,7 +282,7 @@ theorem step9_facts
       D.A_le_K_of_A6 hKnorm hK.1 huzK hZK e₀ cfg.cs.setting.isPGroup
     have hcard : Nat.card ↥K = 360 := by
       rw [Nat.card_congr e₀.toEquiv]
-      exact card_alt6'
+      exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     have hL12 : Nat.card ↥(A.subgroupOf K) = 12 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv]
       exact D.hA.card_L

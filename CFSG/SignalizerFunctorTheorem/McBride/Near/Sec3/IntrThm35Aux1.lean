@@ -71,7 +71,7 @@ theorem inf_cenIn_sup_le [Finite Γ] (h : NearAsolvAction p A X) {D₂ K₁ K₂
   intro x hx
   obtain ⟨hxs, hxc⟩ := Subgroup.mem_inf.mp hx
   have hAp : IsPGroup p A :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A h.elemAbelian
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A h.elemAbelian
   have hcop : Nat.Coprime p (Nat.card ↥K₁) :=
     h.nearPSolvable.1.coprime_dvd_right (Subgroup.card_dvd_of_le h₁)
   have hxs' : x ∈ (K₁ : Set Γ) * K₂ := by

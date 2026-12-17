@@ -5,8 +5,10 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.FixedFreeRank
 public import CFSG.Sporadic.Co2Cert.Faithful
 public import CFSG.Sporadic.Co2Cert.Order
 public import CFSG.Sporadic.Fi23.SlpSpec
-public import Certificates.Certificate16960
 public import CFSG.Certificates.InvariantMerge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Co2Eleven.Glue7
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -42,14 +44,14 @@ theorem card_centralizer_of_conj_pow {K K' : Type*} [Group K] [Group K'] [Finite
     (hfac : (Nat.card K').factorization p = 1) {c : ℕ}
     (hc : Nat.card (Subgroup.centralizer ({y} : Set K)) = c) {x : K'} (hx : orderOf x = p) :
     Nat.card (Subgroup.centralizer ({x} : Set K')) = c := by
-  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_factorization_eq_one hfac hy hx
+  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_card hfac hy hx
   have hk1 : (φ y) ^ k ≠ 1 := by
     intro h1
     rw [h1, mul_one, mul_inv_cancel] at hxk
     rw [hxk, orderOf_one] at hx
     exact (Fact.out : p.Prime).one_lt.ne hx
-  rw [hxk, card_centralizer_conj_eq, centralizer_pow_eq_of_prime hy hk1,
-    card_centralizer_mulEquiv_apply, hc]
+  rw [hxk, natCard_centralizer_conj, centralizer_pow_eq_of_prime hy hk1,
+    card_centralizer_equiv, hc]
 
 theorem eq_bot_of_card_dvd_fiftySix {G : Type*} [Group G] {K : Subgroup G}
     (hd : Nat.card K ∣ 56) (hodd : Odd (Nat.card K)) (h7 : ¬ 7 ∣ Nat.card K) : K = ⊥ := by
@@ -151,7 +153,7 @@ theorem co2Seven_parts :
       (List.range 7).foldl (fun acc i => acc * (TT)[i]!.pts.size) 1 = cardCo2 () ∧
       Nat.count (fun p => sift TT LCC (Array.range 7) BB 0 (tupleOf YY 7 p) = true) 2300 ≤ 56 ∧
       imagesDistinct CT ωω = true := by
-  have h := Certificates.certificate16960
+  have h := CertificateChecks.KernelCo2Eleven.seven_ok
   unfold co2SevenOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, -⟩, h12⟩,
@@ -307,7 +309,7 @@ theorem co2_seven_card_centralizer
     rw [MulEquiv.orderOf_eq]; exact orderOf_sG
   have hfac : (Nat.card CFSG.Blueprint.NativeSporadic.Co2).factorization 7 = 1 := by
     rw [hcard, show (42305421312000 : ℕ) = 7 * 6043631616000 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   exact @card_centralizer_of_conj_pow co2P CFSG.Blueprint.NativeSporadic.Co2 _ Units.instGroup _
     co2PermEquiv.symm sG 7 _ hy hfac 56 card_centralizer_sG x hx

@@ -100,7 +100,7 @@ theorem w135c2_four_le_mQuot_e7_direct (hW : ∀ w : W, w ^ 2 = 1) (hctx : Is135
     have hframe : 7 ≤ Module.finrank k (LinearMap.range (ρ (a * g * a⁻¹) - 1)) :=
       e7_seven_le_finrank_frame hn hK2 hρ hρinj j (fun _ => 1) (a * g * a⁻¹) hz
     have hg7 : 7 ≤ Module.finrank k (LinearMap.range (ρ g - 1)) := by
-      rw [← CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.finrank_range_rep_conj_sub_one
+      rw [← finrank_range_rep_conj_sub_one
         ρ a g]
       exact hframe
     have h4 : 4 ≤ δ * Module.finrank k (LinearMap.range (ρ g - 1)) := by

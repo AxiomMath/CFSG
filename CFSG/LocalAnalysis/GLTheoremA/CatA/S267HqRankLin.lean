@@ -93,15 +93,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -122,7 +119,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -161,6 +157,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSyl
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import Certificates.Certificate7014
 
 public section
 
@@ -367,21 +364,6 @@ private theorem signGL_mem_statedSU {p f : ℕ}
   rw [hs]
   exact diagonal_signVec_mul_self j
 
-private theorem exists_not_comm_of_commutator_eq_top {G : Type} [Group G] [Nontrivial G]
-    (h : commutator G = ⊤) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hbot : commutator G = ⊥ := by
-    rw [commutator_eq_bot_iff_center_eq_top, eq_top_iff]
-    intro x _
-    rw [mem_center_iff]
-    intro y
-    exact hcon y x
-  rw [hbot] at h
-  obtain ⟨x, hx⟩ := exists_ne (1 : G)
-  have hxb : x ∈ (⊥ : Subgroup G) := h.symm ▸ mem_top x
-  exact hx (mem_bot.1 hxb)
-
 end Sign
 
 section Row
@@ -468,7 +450,7 @@ theorem six_le_twoLocalRank_of_PSL {K : Type} [Field K] [Fintype K] {p f N : ℕ
   obtain ⟨hperf, ⟨eM⟩⟩ :=
     CFSG.LieType.Steinberg.CentralExt.SLClosed.psl_hopfMultiplier_of_five_le (k := K) (n := N)
       (by omega)
-  have hnc := exists_not_comm_of_commutator_eq_top hperf
+  have hnc := simpleFactors_exists_noncomm hperf
   have hM : ¬ p ∣ Nat.card (CFSG.Open.griessHopfMultiplier
       (ProjectiveSpecialLinearGroup (Fin N) K)) := by
     rw [Nat.card_congr eM.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
@@ -502,7 +484,7 @@ theorem six_le_twoLocalRank_of_PSU
   have hK' : Nat.card K = p ^ (2 * f) := by rw [hK, ← pow_mul, mul_comm]
   have h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f K := ⟨hp, hf, hK'⟩
   have : CharP K p := h.charP
-  have h2 : (2 : K) ≠ 0 := CFSG.RankThree.PartTwo.Census.two_ne_zero_of_unitaryFieldData h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have : IsSimpleGroup (StatedProj (StatedSU N (p ^ f) K)) :=
     CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K p f hK N (by omega)
       (fun h => by simp only [Prod.mk.injEq] at h; omega)
@@ -520,7 +502,7 @@ theorem six_le_twoLocalRank_of_PSU
           (by omega)
     · exact CFSG.LieType.Steinberg.CentralExt.SUOdd.psu_odd_hopfMultiplier hK hf (by omega) he
         (fun h => by simp only [Prod.mk.injEq] at h; omega)
-  have hnc := exists_not_comm_of_commutator_eq_top hmult.1
+  have hnc := simpleFactors_exists_noncomm hmult.1
   have hM : ¬ p ∣ Nat.card (CFSG.Open.griessHopfMultiplier
       (StatedProj (StatedSU N (p ^ f) K))) := by
     obtain ⟨eM⟩ := hmult.2

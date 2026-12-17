@@ -28,20 +28,6 @@ open CFSG.Blueprint.Chevalley (adjointGroup Tag)
     Odd (Nat.card (Subgroup.center ↥J)) → GGSixRCKJRow .A6 J →
     Subgroup.center ↥J = ⊥
 
-private theorem rckGL_labelTag_of_rowA6 {lab : LargeEvenLabel}
-    (h : ggSixRCKLabelRow lab = .A6) : lab.tag = .B2der := by
-  cases h' : lab.tag <;> simp only [ggSixRCKLabelRow, h'] at h ⊢ <;>
-    (try split_ifs at h) <;> simp_all
-
-private theorem rckGL_quot_A6
-    {X : Type} [Group X] {J : Subgroup X} (hrow : GGSixRCKJRow .A6 J) :
-    Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃* alternatingGroup (Fin 6)) := by
-  obtain ⟨lab, _hlab, R, _hR, I, F, θ, _hsimple, _hna, hP, hmodel⟩ :=
-    largeEvenMarking_exists_markedModel hrow
-  have htag : lab.tag = .B2der := rckGL_labelTag_of_rowA6 hP
-  obtain ⟨e⟩ := nonempty_alternatingGroup_of_markedModel_b2der htag hmodel
-  exact ⟨θ.trans e⟩
-
 theorem rckLemmaP_of_parts
     (hNo : ∀ {t : StatedLieTag}, (t = .E6 ∨ t = .E7 ∨ t = .E8 ∨ t = .twistedE6) → ∀ (X : Type)
         [Group X] [Finite X] (n f : ℕ) (ψ : (ggU t n f).K →* X) (p : ℕ) (G₀ D J : Subgroup X),
@@ -56,7 +42,7 @@ theorem rckLemmaP_of_parts
   have hD : IsElemAbelian p D := hA.mono hDA
   have hDN : D ≤ Subgroup.normalizer (G₀ : Set X) := hDA.trans hAN
   have hA6 : Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃* alternatingGroup (Fin 6)) :=
-    rckGL_quot_A6 hrow
+    rckLB_centerQuot_a6_of_row hrow
   have hJ' : IsComponentOf J (G₀ ⊓ Subgroup.centralizer (D : Set X)) := by
     rw [inf_comm]
     exact hJ

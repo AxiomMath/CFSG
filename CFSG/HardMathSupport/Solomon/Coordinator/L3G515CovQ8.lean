@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3G515CovBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -74,8 +75,8 @@ theorem eq_one_or_isSolvable_fix_q8 {Y : Type} [Group Y] [Finite Y]
         centerDescend _ (frobSL hK σ) := by
       have h1 : MulAut.congr e2 (centerDescend Y α) =
           MulAut.congr pkg.η.symm (MulAut.congr κ⁻¹ (MulAut.congr ε (centerDescend Y α))) := by
-        rw [congr_trans', congr_trans']
-      rw [h1, hβ, congr_self, inv_inv]
+        rw [congr_trans_apply, congr_trans_apply]
+      rw [h1, hβ, mulAut_congr_eq, inv_inv]
       have h2 : κ⁻¹ * (κ * MulAut.congr pkg.η (centerDescend _ (frobSL hK σ)) * κ⁻¹) * κ =
           MulAut.congr pkg.η (centerDescend _ (frobSL hK σ)) := by group
       rw [h2]

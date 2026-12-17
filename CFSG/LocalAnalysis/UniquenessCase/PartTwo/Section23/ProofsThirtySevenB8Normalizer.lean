@@ -6,8 +6,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsTwentyNi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsTwentyNinePush
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.InnerCartanCommute
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySevenTorus
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.BZeroCentralizerZ
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -30,7 +32,7 @@ theorem L_inf_centralizer_Z_eq (D : Data G) (Ch : Choice2011 G)
   refine le_antisymm ?_ (le_inf inf_le_right (inf_le_left.trans hTZ))
   let K : Subgroup G := c.L ⊓ Subgroup.centralizer (D.Z : Set G)
   let M : Subgroup G := c.L ⊓ Subgroup.centralizer (c.V : Set G)
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have hMK : M ≤ K :=
     le_inf inf_le_left (inf_le_right.trans (Subgroup.centralizer_le hZleV))
   have hM2 : IsPGroup 2 M := isPGroup_inf_centralizer_L D Ch h4 h23 h1930 c
@@ -122,10 +124,10 @@ theorem normalizer_TL_le_normalizer_T (D : Data G) (Ch : Choice2011 G)
     have hxL : x ∈ c.L := hx.1
     have hxTL : x ∈ Subgroup.normalizer ((D.T ⊓ c.L : Subgroup G) : Set G) := hx.2
     have hxLT : x ∈ Subgroup.normalizer ((c.L ⊔ D.T : Subgroup G) : Set G) :=
-      Subgroup.le_normalizer (show x ∈ c.L ⊔ D.T from mem_sup_left hxL)
+      Subgroup.le_normalizer (show x ∈ c.L ⊔ D.T from Subgroup.mem_sup_left hxL)
     have hxO : x ∈ Subgroup.normalizer
         ((CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) : Subgroup G) : Set G) :=
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf
+      (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf
         (c.L ⊔ D.T)) hxLT
     exact (Subgroup.inf_normalizer_le_normalizer_sup _ _) ⟨hxTL, hxO⟩
   have hNT : CFSG.Quasithin.borelOf c.L D.T ≤ Subgroup.normalizer (D.T : Set G) := by
@@ -466,7 +468,7 @@ theorem Ctx23L.exists_cartan_L (D : Data G) (Ch : Choice2011 G) (_h4 : S23_4 D C
       (K := N0) hO2leN0
     rw [hrelO, hidxO, hcardS.1, hcardS.2] at hmul
     exact Nat.mul_left_cancel (pow_pos (by norm_num) n) hmul
-  have hn2 : 2 ≤ n := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_two_le_of_isL2 hL2
+  have hn2 : 2 ≤ n := two_le_of_isL2 hL2
   have hN0p : IsPGroup 2 ↥N0 := by
     have hTL2 : IsPGroup 2 ↥(D.T ⊓ c.L) :=
       IsPGroup.to_inf_left (p := 2) (H := D.T) (K := c.L)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbNodes
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbSimpleBQAct
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GraphOrbitDefs
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbReduceBasic
+import CFSG.FeitThompson.Definitions.LocalComplementaryPrimeConstraint
 
 public section
 
@@ -27,36 +28,12 @@ theorem conjSub_le_conjClosure {X R : Subgroup Y} {r : Y} (hr : r ∈ R) :
   have := mem_conjClosure hr hx
   simpa [mul_assoc] using this
 
-theorem map_top_subtype (L : Subgroup Y) : (⊤ : Subgroup ↥L).map L.subtype = L := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 end Generic
 
 section Nodes
 
 variable {K S : Type} [Group K] [Group S] {D : UniversalRootDatum K}
   {H : Fin D.rank → Subgroup K} {π : K →* S}
-
-theorem parJ_eq_sup_iSup_singleton (J : Set (Fin D.rank)) :
-    parJ D H J = borel D H ⊔ ⨆ j ∈ J, parJ D H {j} := by
-  have hsingle : ∀ j : Fin D.rank, parJ D H {j} = borel D H ⊔ rankOne D.rootGroup j := by
-    intro j
-    show borel D H ⊔ ⨆ i ∈ ({j} : Set (Fin D.rank)), rankOne D.rootGroup i = _
-    rw [iSup_singleton]
-  apply le_antisymm
-  · show borel D H ⊔ ⨆ j ∈ J, rankOne D.rootGroup j ≤ _
-    refine sup_le le_sup_left (iSup₂_le fun j hj => le_sup_of_le_right ?_)
-    exact (rankOne_le_parJ (Set.mem_singleton j)).trans
-      (le_iSup₂_of_le (f := fun k (_ : k ∈ J) => parJ D H {k}) j hj le_rfl)
-  · refine sup_le (borel_le_parJ J) (iSup₂_le fun j hj => ?_)
-    rw [hsingle j]
-    exact sup_le (borel_le_parJ J) (rankOne_le_parJ hj)
-
-theorem map_parJ_eq_sup (J : Set (Fin D.rank)) :
-    (parJ D H J).map π = (borel D H).map π ⊔ ⨆ j ∈ J, (parJ D H {j}).map π := by
-  rw [parJ_eq_sup_iSup_singleton J, Subgroup.map_sup]
-  congr 1
-  simp only [Subgroup.map_iSup]
 
 end Nodes
 
@@ -98,7 +75,7 @@ theorem exists_node (h : BorelQuotient D n H π M)
     ∃ i, P.subgroupOf L = (parJ D H {i}).map π := by
   apply exists_eq_map_parJ h
   rw [← hT, ← GOrbReduce.isMinOverBorel_map_iff (ψ := L.subtype) L.subtype_injective,
-    map_top_subtype, Subgroup.map_subgroupOf_eq_of_le inf_le_right,
+    FeitThompson.map_top_subtype, Subgroup.map_subgroupOf_eq_of_le inf_le_right,
     Subgroup.map_subgroupOf_eq_of_le hMin.1]
   exact hMin
 
@@ -167,7 +144,7 @@ theorem conjClosure_eq_map (h : BorelQuotient D n H π M) (hRN : R ≤ Subgroup.
       (le_iSup₂_of_le (f := fun j (_ : j ∈ nodeOrbit h (actHom hRN).range h𝒜 i) =>
         (parJ D H {j}).map π) _ hJ le_rfl).trans (iSup_map_parJ_le _)
     exact ⟨_, hle himg, rfl⟩
-  · rw [Subgroup.map_le_iff_le_comap, map_parJ_eq_sup]
+  · rw [Subgroup.map_le_iff_le_comap, Nodes.map_parJ_eq_sup]
     refine sup_le ?_ (iSup₂_le fun j hj => ?_)
     · refine Subgroup.map_le_iff_le_comap.1 ?_
       have hB : (borel D H).map π ≤ P.subgroupOf L := hi ▸ Subgroup.map_mono (borel_le_parJ _)
@@ -201,7 +178,7 @@ theorem concl_of_core (h : BorelQuotient D n H π M) (hRN : R ≤ Subgroup.norma
   have h𝒜2 : IsPGroup 2 ↥(actHom hRN).range :=
     hR2.of_surjective (actHom hRN).rangeRestrict (actHom hRN).rangeRestrict_surjective
   obtain ⟨i, hi⟩ := exists_node h hT hMin
-  obtain ⟨r₀, hr₀R, hr₀P⟩ := IsConcreteLE.not_le_iff_exists.1 hnP
+  obtain ⟨r₀, hr₀R, hr₀P⟩ := not_le_iff_exists_mem_notMem.1 hnP
   have hmove : ∃ a : ↥(actHom hRN).range, nodeHom h (actHom hRN).range h𝒜 a i ≠ i :=
     ⟨⟨actHom hRN ⟨r₀, hr₀R⟩, ⟨_, rfl⟩⟩, nodeHom_ne_of_not_mem_normalizer h _ h𝒜 hPL hi _
       (r := r₀) (fun x => coe_actHom hRN ⟨r₀, hr₀R⟩ x) hr₀P⟩
@@ -234,12 +211,12 @@ theorem concl_of_core (h : BorelQuotient D n H π M) (hRN : R ≤ Subgroup.norma
       have h1 := Subgroup.map_mono (f := L.subtype) hrmove
       rw [Subgroup.map_commutator,
         map_map_subtype_eq_conjSub _ (r := r) (fun x => coe_actHom hRN ⟨r, hrR⟩ x),
-        ← GOrbReduce.pCoreOf_map_injective hι] at h1
+        ← H13.NQCore.pCoreOf_map_of_injective hι] at h1
       exact h1
   · right
     right
     rw [← map_twoResidual L.subtype]
-    exact GOrbReduce.quasisimpleModTwoNonab_congr (Subgroup.equivMapOfInjective _ L.subtype hι) hq
+    exact quasisimpleModTwoNonab_of_mulEquiv_self (Subgroup.equivMapOfInjective _ L.subtype hι) hq
 
 end Model
 

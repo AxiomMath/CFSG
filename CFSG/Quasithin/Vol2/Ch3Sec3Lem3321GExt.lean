@@ -114,7 +114,7 @@ theorem inf_centralizer_ne (hML : mPlus L T = L)
     intro k hk
     obtain ⟨l, hl, hlL, rfl⟩ := FLc.mem_autOn_iff.1 hk
     refine MulEquiv.ext fun v => Subtype.ext ?_
-    rw [FLc.conjAct_coe hl, MulAut.one_apply,
+    rw [SimsF5.tr_conjAct_apply hl, MulAut.one_apply,
       ← Subgroup.mem_centralizer_iff.1 (hLV hlL) v v.2, mul_inv_cancel_right]
   have h1 : Nat.card ↥(autOn L (vPlus L T)) ≤ 1 := by
     have : Subsingleton ↥(autOn L (vPlus L T)) :=
@@ -134,7 +134,7 @@ theorem mem_centralizer_of_fix (h9 : Stmt3_3_9) (h : Hyp331 G T M L D) (hML : mP
   refine ⟨hl, Subgroup.mem_centralizer_iff.2 fun z hz => ?_⟩
   have hzV : z ∈ vPlus L T := le_conjClosure _ _ hz.1
   have h1 := congrArg (fun w : ↥(vPlus L T) => (w : G)) (hfix ⟨z, hzV⟩ hz.1 hz.2)
-  simp only [FLc.conjAct_coe] at h1
+  simp only [SimsF5.tr_conjAct_apply] at h1
   calc z * l = (l * z * l⁻¹) * l := by rw [h1]
     _ = l * z := by group
 
@@ -182,7 +182,7 @@ theorem exists_alpha_ext (h9 : Stmt3_3_9) (h14 : Stmt3_3_14) (hGA : GriessAllMod
   have hUPz : FLc.Ut 4 ≤ Pz := by
     rw [← hαU]
     refine Subgroup.map_mono (Subgroup.subgroupOf_mono L fun t ht => ⟨ht.2, ?_⟩)
-    exact CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T ht.1
+    exact A5.T_le_centralizer_omegaOneCenter T ht.1
   have hP2Pz : P2 ≤ Pz := by
     intro g hg
     obtain ⟨l, rfl⟩ := hαs g

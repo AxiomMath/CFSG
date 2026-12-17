@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S12.Sec1512
 public import CFSG.RankThree.PartOne.S12.Sec1514Simple
 public import CFSG.RankThree.PartOne.S12.Sec1511Tools
 public import CFSG.RankThree.PartOne.AUTSL.KF1514P
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,11 +21,6 @@ variable {G : Type} [Group G]
 theorem not_five_of_eq {p : ℕ} {E A I : Subgroup G} (h : E = A) : ¬ Outcome152Five p E A I := by
   rintro ⟨_, -, -, -, -, -, hne, -⟩
   exact hne h
-
-theorem five_le_of_prime {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : 5 ≤ p := by
-  by_contra hlt
-  have h4 : p = 4 := by omega
-  exact absurd (h4 ▸ hp) (by norm_num)
 
 end Sec1514
 
@@ -70,7 +67,7 @@ theorem node1513_of_inputs (h1511 : Node1511) (hEI : Sec1511.KFEI) (hKF : KF1513
   by_contra hTI
   have h := h15.h12
   have hp := h.prime
-  have hp5 : 5 ≤ p := Sec1514.five_le_of_prime hp h.three_lt
+  have hp5 : 5 ≤ p := five_le_of_prime hp h.three_lt
   obtain ⟨r, hr3, hr4, hLie, hEA⟩ : ∃ r, 3 ≤ r ∧ r ≤ 4 ∧ LieRow r p (lieGenerated p E) ∧ E = A := by
     rcases hrow with h3 | h4
     · obtain ⟨f, h1f, hpf, hom, -, hEA, -⟩ := h3
@@ -96,14 +93,14 @@ theorem node1513_of_inputs (h1511 : Node1511) (hEI : Sec1511.KFEI) (hKF : KF1513
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, orderOf_eq_prime ht2 ht1, pow_one]
   have hBZ : B.map (MulAut.conj hh).toMonoidHom ≤ Subgroup.normalizer (Z : Set G) := fun x hx =>
-    hZdef ▸ Sec1512.centralizer_le_normalizer_zpowers (hB hx).2
+    hZdef ▸ OddStandard.SmallF3.HarrisU33.S4B.centralizer_le_normalizer_zpowers (hB hx).2
   have hZN : Subgroup.normalizer (Z : Set G) ≤ lieNormalizer p E :=
     Sec15Final.normalizer_le_of_forall_maximal hZ1 hZ2 hBZ (fun M hM =>
       le_of_conj_maximalTwoLocals (hcfg.H_le_N hhH) le_rfl hM
         (h1511 G p A c L E h15 hF hout B hBA (Or.inl ⟨hEA, hcard⟩)))
   have hXM : lieGenerated p E ⊓ Subgroup.centralizer ({t} : Set G) ≤
       Subgroup.normalizer (Z : Set G) := fun x hx =>
-    hZdef ▸ Sec1512.centralizer_le_normalizer_zpowers hx.2
+    hZdef ▸ OddStandard.SmallF3.HarrisU33.S4B.centralizer_le_normalizer_zpowers hx.2
   have hMX : Subgroup.normalizer (Z : Set G) ≤
       Subgroup.normalizer ((lieGenerated p E ⊓ Subgroup.centralizer ({t} : Set G) : Subgroup G) :
         Set G) := by
@@ -139,7 +136,7 @@ theorem config1514_of_inputs (h1512 : Node1512Even) (h1513 : Node1513) (hEI : Se
   intro G _ _ p A c L E h15 hF hout hEA
   have h := h15.h12
   have hp := h.prime
-  have hp5 : 5 ≤ p := Sec1514.five_le_of_prime hp h.three_lt
+  have hp5 : 5 ≤ p := five_le_of_prime hp h.three_lt
   have hEI' := hEI G p A c L E h15 hF hout (Sec1514.not_five_of_eq hEA)
   obtain ⟨r₀, hr₀1, hr₀4, hLie₀⟩ := lieRow_of_outcome hout hEA
   have hsimple := isSimpleGroup_of_lieRow hr₀1 hr₀4 hLie₀

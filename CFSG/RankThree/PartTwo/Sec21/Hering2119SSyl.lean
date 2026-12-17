@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering2119SVec
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SRank4
 import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQ
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,33 +45,6 @@ omit [Finite G] in
 theorem IsElem3.toIsElemAbelian {D : Subgroup G} (h : IsElem3 D) : CFSG.Open.IsElemAbelian 3 D :=
   ⟨⟨⟨fun a b => Subtype.ext (h.comm a a.2 b b.2)⟩⟩, h.pow3⟩
 
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_mul_eq {x τ : G} (h : x * τ = τ * x) :
-    x ∈ Subgroup.normalizer (Subgroup.zpowers τ : Set G) := by
-  have hxτ : Commute x τ := h
-  have hx' : ∀ k : ℤ, x * τ ^ k * x⁻¹ = τ ^ k := fun k => by
-    rw [(Commute.zpow_right hxτ k).eq]
-    group
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    rw [hx']
-    exact Subgroup.zpow_mem_zpowers _ k
-  · intro hg
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hg
-    have : g = τ ^ k := by
-      have h1 : x * g * x⁻¹ = τ ^ k := hk.symm
-      calc g = x⁻¹ * (x * g * x⁻¹) * x := by group
-        _ = x⁻¹ * τ ^ k * x := by rw [h1]
-        _ = τ ^ k := by
-          have := hx' k
-          calc x⁻¹ * τ ^ k * x = x⁻¹ * (x * τ ^ k * x⁻¹) * x := by rw [this]
-            _ = τ ^ k := by group
-    rw [this]
-    exact Subgroup.zpow_mem_zpowers _ k
-
 
 theorem odd_card_centralizer (hloc : localRank 3 G = 3) {D : Subgroup G} (hD : IsElem3 D)
     (hD81 : Nat.card D = 81) : Odd (Nat.card (Subgroup.centralizer (D : Set G))) := by
@@ -99,7 +76,7 @@ theorem odd_card_centralizer (hloc : localRank 3 G = 3) {D : Subgroup G} (hD : I
     intro h
     exact hτ1 (Subgroup.mem_bot.mp (h ▸ Subgroup.mem_zpowers (τ : G)))
   have hDN : D ≤ Subgroup.normalizer (Subgroup.zpowers (τ : G) : Set G) := fun x hx =>
-    mem_normalizer_zpowers_of_mul_eq (Subgroup.mem_centralizer_iff.mp hτK x hx)
+    CGT.Hall82.Setting.normalizer_zpowers_of_commute (Subgroup.mem_centralizer_iff.mp hτK x hx)
   have := card_le_27_of_normalizes hloc hT0 hT2 hD.toIsElemAbelian hDN
   omega
 
@@ -149,35 +126,6 @@ theorem exists_invariant_sylow {S R : Subgroup G} (hS : IsPGroup 2 S) (hR : Odd 
     exact ⟨_, hmem, rfl⟩
 
 
-theorem inverts_of_fixedPointFree {S : Subgroup G} {t : G} (ht2 : t * t = 1)
-    (htS : ∀ s ∈ S, t * s * t⁻¹ ∈ S) (hfix : ∀ s ∈ S, t * s * t⁻¹ = s → s = 1) :
-    ∀ s ∈ S, t * s * t⁻¹ = s⁻¹ := by
-  classical
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  let f : S → S := fun s => ⟨(s : G)⁻¹ * (t * s * t⁻¹), S.mul_mem (S.inv_mem s.2) (htS s s.2)⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    have h1 : (a : G)⁻¹ * (t * a * t⁻¹) = (b : G)⁻¹ * (t * b * t⁻¹) := congrArg Subtype.val hab
-    have h2 : t * ((b : G) * (a : G)⁻¹) * t⁻¹ = (b : G) * (a : G)⁻¹ := by
-      calc t * ((b : G) * (a : G)⁻¹) * t⁻¹
-          = (t * b * t⁻¹) * (t * a * t⁻¹)⁻¹ := by group
-        _ = (b : G) * (a : G)⁻¹ := by
-          have : (t * b * t⁻¹) = (b : G) * ((a : G)⁻¹ * (t * a * t⁻¹)) := by
-            rw [h1]; group
-          rw [this]; group
-    have h3 := hfix _ (S.mul_mem b.2 (S.inv_mem a.2)) h2
-    exact Subtype.ext (by
-      have : (b : G) * (a : G)⁻¹ = 1 := h3
-      exact (mul_inv_eq_one.mp this).symm)
-  have hs : Function.Surjective f := Finite.injective_iff_surjective.mp hf
-  intro s hsS
-  obtain ⟨a, ha⟩ := hs ⟨s, hsS⟩
-  have h1 : (a : G)⁻¹ * (t * a * t⁻¹) = s := congrArg Subtype.val ha
-  rw [← h1, hti]
-  have hL : t * ((a : G)⁻¹ * (t * a * t)) * t = t * (a : G)⁻¹ * t * a * (t * t) := by group
-  have hR : ((a : G)⁻¹ * (t * a * t))⁻¹ = t⁻¹ * (a : G)⁻¹ * t⁻¹ * a := by group
-  rw [hL, hR, hti, ht2, mul_one]
-
 
 theorem inf_centralizer_eq_bot (hloc : localRank 3 G = 3) {D T : Subgroup G} (hD : IsElem3 D)
     (hD81 : Nat.card D = 81) (hT2 : IsPGroup 2 T) :
@@ -201,15 +149,6 @@ theorem eq_of_same_action (hloc : localRank 3 G = 3) {D T : Subgroup G} (hD : Is
   exact inv_mul_eq_one.mp hmem
 
 
-theorem isPGroup_zpowers_of_pow_three' {T : Type*} [Group T] {t : T} (ht : t ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers t) := by
-  intro g
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, ← hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, ht, one_zpow]
-  rfl
-
 theorem exists_conj_mem_sylow {K S : Subgroup G} (hSK : S ≤ K)
     (hS : Nat.card S = 3 ^ (Nat.card K).factorization 3) {y : G} (hyK : y ∈ K) (hy3 : y ^ 3 = 1) :
     ∃ k ∈ K, k * y * k⁻¹ ∈ S := by
@@ -220,7 +159,7 @@ theorem exists_conj_mem_sylow {K S : Subgroup G} (hSK : S ≤ K)
   let P : Sylow 3 K := Sylow.ofCard (S.subgroupOf K) hS'
   let yK : K := ⟨y, hyK⟩
   have hyK3 : yK ^ 3 = 1 := Subtype.ext (by simpa using hy3)
-  obtain ⟨P₂, hP₂⟩ := (isPGroup_zpowers_of_pow_three' hyK3).exists_le_sylow
+  obtain ⟨P₂, hP₂⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hyK3).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K P P₂
   have hmem : yK ∈ (P₂ : Subgroup K) := hP₂ (Subgroup.mem_zpowers yK)
   have hmem' : yK ∈ (MulAut.conj g • (P : Subgroup K) : Subgroup K) := by
@@ -451,7 +390,7 @@ theorem false_of_omega (hloc : localRank 3 G = 3) {T Ω : Subgroup G} (hΩ : IsE
   have hT2' : IsPGroup 2 (Subgroup.zpowers (a * c)) :=
     hT2.to_le (Subgroup.zpowers_le.mpr (T.mul_mem haT hcT))
   have hEN : E ≤ Subgroup.normalizer (Subgroup.zpowers (a * c) : Set G) := fun x hx =>
-    mem_normalizer_zpowers_of_mul_eq (Subgroup.mem_centralizer_singleton_iff.mp hx.2)
+    CGT.Hall82.Setting.normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hx.2)
   have h27 := card_le_27_of_normalizes hloc hT0 hT2' hEΩ.toIsElemAbelian hEN
   rw [hEcard] at h27
   have : 3 ^ 4 ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) hk4

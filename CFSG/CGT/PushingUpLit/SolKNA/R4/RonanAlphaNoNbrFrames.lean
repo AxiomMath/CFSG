@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanAlphaNoNbrLink
 public import CFSG.ClassicalInvolution.Q3.TL4S289GenC
 public import CFSG.ClassicalInvolution.Q3.TL4StarSecOrb
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -239,7 +242,7 @@ theorem linkLayer_le_starMoveGrp_r (hL : TightLargeHypR r n Y R S t) {J : Subgro
       orderOf_eq_prime (by
         rw [sq]
         exact Subtype.ext (show u * w * (u * w) = 1 by
-          rw [mul_mul_self_of_comm huw, hu.sq, hF.invK.sq, one_mul]))
+          rw [alg_sq huw, hu.sq, hF.invK.sq, one_mul]))
         (fun h => huw1 (congrArg Subtype.val h))
     refine sup_le ?_ ?_
     · rw [hbw, ← CFSG.RankThree.OddKernel.map_centralizer_eq_of_odd π hπs hodd2 how]
@@ -432,7 +435,7 @@ theorem starFrame_orbit_r (hL : TightLargeHypR r n Y R S t) (hF : StarFrameAt R 
       Nat.card ↥(Subgroup.closure ({t, u, w} : Set Y)) :=
     (Nat.card_congr (Subgroup.equivMapOfInjective (Subgroup.closure ({t, u, w} : Set Y))
       (MulAut.conj (g₀ : Y)).toMonoidHom (MulAut.conj (g₀ : Y)).injective).toEquiv).symm
-  obtain ⟨ν, hνO, hνB⟩ := Q3T7M.CentQ.exists_conjSub_of_le_sup_odd hBN
+  obtain ⟨ν, hνO, hνB⟩ := T7FU.CentQ.exists_conjSub_of_le_sup_odd hBN
     (oddCoreOf_odd_natCard _) hBO hB2 (isPGroup_conjSub _ hB2) hcard hle
   have hνLy : ν ∈ layerY (CoreAssembly.conjClass (tightCore R)) t :=
     Subgroup.map_subtype_le _ hνO
@@ -598,7 +601,7 @@ theorem starFrameGenAll_of_exitLU {X : Type} [Group X] [Finite X] {Φ : Set (Sub
   obtain ⟨g', hg'⟩ := hL'c
   have hag : a = g * z * g⁻¹ := ha.eq (hg ▸ hz.conj g)
   have hbg : b = g' * z * g'⁻¹ := hb.eq (hg' ▸ hz.conj g')
-  have hab := S289G.mul_comm_of_mem_omegaStarNbr h.hyp hst ha hb
+  have hab := T3CII.commute_of_mem_omegaStarNbr_gen h.hyp hst ha hb
   have hne : a ≠ b := fun e => hst.2.1 (h.noTwins L hL L' ⟨hL'Φ, a, ha, e ▸ hb⟩)
   set s := g⁻¹ * b * g with hs
   have hzs : z * s = s * z := by
@@ -610,7 +613,7 @@ theorem starFrameGenAll_of_exitLU {X : Type} [Group X] [Finite X] {Φ : Set (Sub
   have hsz : s ≠ z := fun e => hne (by rw [hag, ← e, hs]; group)
   have hsconj : ∃ k : X, s = k * z * k⁻¹ := ⟨g⁻¹ * g', by rw [hs, hbg]; group⟩
   have hgen' := hgenE s hzs hsz hsconj
-  have h2 := S289G.sup_centralizer_conj hgen' g
+  have h2 := gen_conj hgen' g
   rw [← hag, show g * s * g⁻¹ = b by rw [hs]; group] at h2
   rw [eq_top_iff, ← h2]
   exact le_sup_left

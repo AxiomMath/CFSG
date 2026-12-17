@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasC
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -60,8 +62,8 @@ theorem centralizer_Zv_dichotomy (hA : F53Amalgam H M S) (δ : Geo H M) :
     have hT := sylow_stab_inf_left hA hm
     have hcn : stab δ ≤ Subgroup.normalizer
         ((stab δ ⊓ Subgroup.centralizer (Zv δ : Set G) : Subgroup G) : Set G) :=
-      le_normalizer_inf Subgroup.le_normalizer
-        ((stab_le_normalizer_Zv hA δ).trans (normalizer_le_normalizer_centralizer _))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+        ((stab_le_normalizer_Zv hA δ).trans (normalizer_le_centralizer_normalizer _))
     have hn : ∃ n, (n = 3 ∨ n = 5) ∧ Nonempty (OTwoQuot (stab δ) ≃* Equiv.Perm (Fin n)) := by
       cases hv : vtype δ with
       | false => exact ⟨5, Or.inr rfl, quot_stab_five hA hv⟩
@@ -122,7 +124,7 @@ theorem pCoreOf_ne_stab (hA : F53Amalgam H M S) (δ : Geo H M) : Qv δ ≠ stab 
   cases hv : vtype δ with
   | false =>
     obtain ⟨φ⟩ := quot_stab_five hA hv
-    rw [Nat.card_congr φ.toEquiv, S152Fin.card_Perm_five] at h1
+    rw [Nat.card_congr φ.toEquiv, card_perm_five] at h1
     omega
   | true =>
     obtain ⟨φ⟩ := quot_stab_three hA hv

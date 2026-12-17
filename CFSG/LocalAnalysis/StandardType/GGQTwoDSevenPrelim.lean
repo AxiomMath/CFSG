@@ -26,7 +26,7 @@ theorem qtwo_label_two_or_three {m : ℕ} {ι : Type} {M : CoxeterMatrix ι} (e'
   obtain ⟨j, rfl⟩ := e'.surjective b
   have hij : i ≠ j := fun h => hab (by rw [h])
   rw [hM, reindex_label]
-  exact ggCoxeterMatrixD_two_or_three i j hij
+  exact ClassicalInvolution.PhanDn.ggCoxeterMatrixD_simplyLaced i j hij
 
 theorem qtwo_label_le_three {m : ℕ} {ι : Type} {M : CoxeterMatrix ι} (e' : Fin m ≃ ι)
     (hM : M = (ggCoxeterMatrixD m).reindex e') : ∀ a b : ι, a ≠ b → M.M a b ≤ 3 := by

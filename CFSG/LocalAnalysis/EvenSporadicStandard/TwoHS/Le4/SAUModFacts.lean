@@ -20,12 +20,6 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 
 @[expose] def mzP : HSCover := wordVal hsGens mzPW
 
-theorem wordVal_append_mz (u v : List ℕ) :
-    wordVal hsGens (u ++ v) = wordVal hsGens u * wordVal hsGens v := by
-  simp [wordVal, List.map_append, List.prod_append]
-
-theorem wordVal_nil_mz : wordVal hsGens ([] : List ℕ) = 1 := by simp [wordVal]
-
 theorem wordVal_rptW (w : List ℕ) (k : ℕ) : wordVal hsGens (rptW w k) = wordVal hsGens w ^ k := by
   induction k with
   | zero => simp [rptW, wordVal_nil_mz]
@@ -69,13 +63,13 @@ section Facts
 theorem HSCtx.mz_eq (hΛ : HSCtx) {u v : List ℕ} (hu : ∀ l ∈ u, 1 ≤ l ∧ l ≤ 6)
     (hv : ∀ l ∈ v, 1 ≤ l ∧ l ≤ 6) (h : mzEq u v = true) :
     wordVal hsGens u = wordVal hsGens v :=
-  hΛ.rho_injective ((tblEq_iff_eq (rep_rho_wordVal u hu) (rep_rho_wordVal v hv)).1 h)
+  hΛ.rho_injective ((KS.Tbl.tblEq_iff_eq (rep_rho_wordVal u hu) (rep_rho_wordVal v hv)).1 h)
 
 theorem HSCtx.mz_ne (_hΛ : HSCtx) {u v : List ℕ} (hu : ∀ l ∈ u, 1 ≤ l ∧ l ≤ 6)
     (hv : ∀ l ∈ v, 1 ≤ l ∧ l ≤ 6) (h : mzEq u v = false) :
     wordVal hsGens u ≠ wordVal hsGens v := by
   intro e
-  have := (tblEq_iff_eq (rep_rho_wordVal u hu) (rep_rho_wordVal v hv)).2
+  have := (KS.Tbl.tblEq_iff_eq (rep_rho_wordVal u hu) (rep_rho_wordVal v hv)).2
     (congrArg harRhoHom e)
   rw [mzEq] at h
   rw [h] at this
@@ -92,7 +86,7 @@ theorem HSCtx.mz_facts (hΛ : HSCtx) :
     mzP * mzA = mzA * hΛ.sigma mzP ∧
     gamma1L * mzA = kapL mzEps * mzA * hΛ.sigma gamma1L ∧
     gamma2L * hΛ.sigma mzA = kapL mzEps * mzA * hΛ.sigma gamma2L := by
-  have h := (Certificates.certificate26824 : mzOK = true)
+  have h := (Certificates.mzOK_true : mzOK = true)
   simp only [mzOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,
     h14⟩ := h

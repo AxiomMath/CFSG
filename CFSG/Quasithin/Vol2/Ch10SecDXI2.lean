@@ -98,7 +98,7 @@ theorem ne_one_of_rho (D : L3Data Gp ⊤ ⊥) {g : G} (hg : g ∈ Subgroup.norma
   rintro rfl
   apply hgC
   have : conjAct W ⟨g, hg⟩ = 1 := by rw [← hγ, map_one]
-  exact (conjAct_eq_one_iff _).mp this
+  exact (a6br_conjAct_eq_one_iff _).mp this
 
 theorem rho_mul_of (D : L3Data Gp ⊤ ⊥) {g h : G} (hg : g ∈ Subgroup.normalizer (W : Set G))
     (hh : h ∈ Subgroup.normalizer (W : Set G)) {γ δ : L3.Γ} (hγ : D.rho γ = conjAct W ⟨g, hg⟩)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45NtClAlgebra
 public import CFSG.LocalAnalysis.StandardType.GGL45NtGroupLemmas
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -289,7 +290,7 @@ def blockGL {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] (S : 
       Units.val_one, one_mul, add_sub_cancel]⟩
 
 theorem sigma_idempotent {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] (S : ClSetting K ι) [Fintype K] [CharP K 2] {ε : Matrix ι ι K} (hε : ε ∈ S.A) (hεε : ε * ε = ε) : S.σ ε = ε := by
-  obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv S.σ₀
+  obtain ⟨a, ha⟩ := exists_frobPow_eq S.σ₀
   have := Fact.mk S.hp
   have hiter : ∀ k (c : K), (S.σ₀ ^ k) c = c ^ 2 ^ (a * k) := by
     intro k
@@ -356,8 +357,8 @@ theorem adj_mem_A {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
       rw [this]; exact Submodule.smul_mem _ _ hx.2
 
 theorem adj_sigma {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] (S : ClSetting K ι) [Fintype K] [CharP K 2] (M : Matrix ι ι K) : S.adj (S.σ M) = S.σ (S.adj M) := by
-  obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv S.σ₀
-  obtain ⟨b, hb⟩ := exists_pow_two_of_ringEquiv S.τ
+  obtain ⟨a, ha⟩ := exists_frobPow_eq S.σ₀
+  obtain ⟨b, hb⟩ := exists_frobPow_eq S.τ
   have hστ : ∀ c, S.σ₀ (S.τ c) = S.τ (S.σ₀ c) := by
     intro c; rw [ha, hb, ha, hb, ← pow_mul, ← pow_mul, mul_comm]
   have hσG : S.σ S.G = S.G := S.hGσ
@@ -627,8 +628,8 @@ theorem B_symm {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] (S
   rw [h]
 
 theorem tau_sigma_comm {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] (S : ClSetting K ι) [Fintype K] [CharP K 2] (c : K) : S.σ₀ (S.τ c) = S.τ (S.σ₀ c) := by
-  obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv S.σ₀
-  obtain ⟨b, hb⟩ := exists_pow_two_of_ringEquiv S.τ
+  obtain ⟨a, ha⟩ := exists_frobPow_eq S.σ₀
+  obtain ⟨b, hb⟩ := exists_frobPow_eq S.τ
   rw [ha, hb, ha, hb, ← pow_mul, ← pow_mul, mul_comm]
 
 theorem B_sigma {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] (S : ClSetting K ι) [Fintype K] [CharP K 2] (x y : ι → K) :
@@ -1564,7 +1565,7 @@ theorem matrix_core {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq �
         ∀ i j : ℕ, (a₁ ^ S.p ^ (s - 1)) ^ i * (a₂ ^ S.p ^ (s - 1)) ^ j = 1 → S.p ∣ i ∧ S.p ∣ j := by
   have := Fact.mk S.hp
   obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv S.σ₀
+  obtain ⟨a, ha⟩ := exists_frobPow_eq S.σ₀
   have hσp : S.σ₀ ^ S.p = 1 := S.hσ₀ ▸ pow_orderOf_eq_one S.σ₀
   have hiter : ∀ k (c : K), (S.σ₀ ^ k) c = c ^ 2 ^ (a * k) := by
     intro k

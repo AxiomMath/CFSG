@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22R8107PairCore
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251c
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddNormalizerOrderThreeCentralizes
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.RankThree.PartOne.S11d.OutCentral
 
 public section
 
@@ -76,8 +77,8 @@ theorem exists_pair_of_fixed {M K L : Subgroup G} (hK : K ∈ calC M) (hL : L �
   obtain ⟨R, hR, hER⟩ : ∃ R, CFSG.ABGLocalTools.IsSylowOf 3 R M ∧ zpowers a₁ ⊔ zpowers a₂ ≤ R := by
     obtain ⟨S, hS⟩ := (hE.comap_subtype (K := M)).exists_le_sylow
     exact ⟨_, ⟨S, rfl⟩, fun y hy => ⟨⟨y, hEM hy⟩, hS (by exact hy), rfl⟩⟩
-  exact ⟨R, hR, a₁, mem_inf.2 ⟨ha₁K, hER (mem_sup_left (mem_zpowers a₁))⟩, a₂,
-    mem_inf.2 ⟨ha₂L, hER (mem_sup_right (mem_zpowers a₂))⟩, ha₁, ha₂, ha₁Q, ha₂Q⟩
+  exact ⟨R, hR, a₁, mem_inf.2 ⟨ha₁K, hER (Subgroup.mem_sup_left (mem_zpowers a₁))⟩, a₂,
+    mem_inf.2 ⟨ha₂L, hER (Subgroup.mem_sup_right (mem_zpowers a₂))⟩, ha₁, ha₂, ha₁Q, ha₂Q⟩
 
 private theorem exists_orderOf_three_centralizer_of_not_dvd {L : Subgroup G}
     (r : CFSG.Open.pRank 3 L = 1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : Subgroup G}
@@ -99,7 +100,7 @@ private theorem exists_orderOf_three_centralizer_of_not_dvd {L : Subgroup G}
   have h3S : 3 ∣ Nat.card (S : Subgroup L) := by
     rw [Sylow.card_eq_multiplicity]
     exact dvd_pow_self 3 (Nat.Prime.factorization_pos_of_dvd Nat.prime_three Nat.card_pos.ne'
-      (R8107Odd.three_dvd_card_of_pRank_eq_one r)).ne'
+      (PartTwo.s16h_three_dvd_card_of_pRank_eq_one r)).ne'
   obtain ⟨s, hs⟩ := exists_prime_orderOf_dvd_card' (G := ↥(S : Subgroup L)) 3 h3S
   have hso : orderOf ((s : L) : G) = 3 := by rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hs]
   have hFT : zpowers ((s : L) : G) ≤ (S : Subgroup L).map L.subtype :=
@@ -123,8 +124,8 @@ private theorem false_of_pair_rank_two {D : Data G} (hSg : UC6S846.SigmaStd D)
   obtain ⟨hpp, hp2⟩ := D.sig_prime p hp
   have hΓ := h76 p hp hp2 (UC6S846.sp_of_mem_sig hSg hns hp) 3 Nat.prime_three E
     (hEZ.trans (inf_le_left.trans hR.le)) hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp hA hAel hAc))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp hA hAel hAc))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp
       (hA.trans (inf_le_inf_left _ ((centralizer_le hXE).trans (centralizer_le_normalizer _))))
       hAel hAc))
   exact hnsp (h614 (UC6S846.sig_subset_sig1 hSg hns) 3 Nat.prime_three (by norm_num) h3σ R hR E

@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GH74.GLS.Stage4.T2SL2A
 public import CFSG.GH74.GLS.Stage4.T2SL2B
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abG2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public noncomputable section
 
@@ -140,10 +142,10 @@ theorem isFourSubgroup_sup_zpowers {Q : Type} [Group Q] [Finite Q] {x y : Q} (hx
   have hinf : Subgroup.zpowers x ⊓ Subgroup.zpowers y = ⊥ := by
     rw [eq_bot_iff]
     intro g ⟨hgx, hgy⟩
-    rcases mem_zpowers_of_sq hx2 hgx with h | h
+    rcases zpowers_cases hx2 hgx with h | h
     · exact h ▸ Subgroup.one_mem _
     · exfalso
-      rcases mem_zpowers_of_sq hy2 (h ▸ hgy) with h' | h'
+      rcases zpowers_cases hy2 (h ▸ hgy) with h' | h'
       · exact hx1 h'
       · exact hne h'
   have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (Subgroup.zpowers x)
@@ -155,11 +157,11 @@ theorem isFourSubgroup_sup_zpowers {Q : Type} [Group Q] [Finite Q] {x y : Q} (hx
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hg
     have hab : a * b = b * a := hcomm a ha b hb
     have ha2 : a * a = 1 := by
-      rcases mem_zpowers_of_sq hx2 ha with h | h
+      rcases zpowers_cases hx2 ha with h | h
       · rw [h, one_mul]
       · rw [h, hx2]
     have hb2 : b * b = 1 := by
-      rcases mem_zpowers_of_sq hy2 hb with h | h
+      rcases zpowers_cases hy2 hb with h | h
       · rw [h, one_mul]
       · rw [h, hy2]
     calc a * b * (a * b) = a * (b * a) * b := by group
@@ -283,7 +285,7 @@ theorem hyp94Loc_of_charts
     intro b hb h2
     refine htwo b ?_ h2
     exact Subgroup.mem_centralizer_singleton_iff.1 hb
-  have hinvcent := CFSG.GH74.GLS.IVK.Proofs2.ivk_4_7ab_G2_involutionCentralizer_of_diag
+  have hinvcent := IVK.Proofs2.Ivk47ab.isInvolutionCentralizerOfModel_G2_of_diag
     (H := X ⧸ R) (z := π z) (K₁ := (π.comp ψ₁).range) (K₂ := (π.comp ψ₂).range)
     (F₁ := A) (F₂ := B) (t := π t) (by rw [← map_mul, D.tt, map_one])
     ⟨(MonoidHom.ofInjective hinj₁).symm, g₁, D.ns₁, actsAsConj_of_chart _ hinj₁ (π t) g₁ hact₁⟩
@@ -377,8 +379,8 @@ theorem hyp94Loc_of_charts
     obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm' hx
     have hzsq : π z * π z = 1 := by rw [← map_mul, D.zz, map_one]
     have husq : π u * π u = 1 := by rw [← map_mul, hu2, map_one]
-    rcases mem_zpowers_of_sq hzsq ha₁ with h1 | h1 <;>
-      rcases mem_zpowers_of_sq husq hb₁ with h2 | h2
+    rcases zpowers_cases hzsq ha₁ with h1 | h1 <;>
+      rcases zpowers_cases husq hb₁ with h2 | h2
     · rw [h1, h2, one_mul, orderOf_one] at hx2; omega
     · rw [h1, h2, one_mul]; exact hc₁
     · rw [h1, h2, mul_one]

@@ -49,7 +49,7 @@ theorem not_dvd_ordA_one_big {q n : ℕ} (hq : q = 31 ∨ 127 ≤ q) (hqo : Odd 
   have hpos : 0 < n := by rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
   intro hd
   obtain ⟨k, rfl⟩ := hqo
-  rw [PumpClass.ordA_one_odd] at hd
+  rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd] at hd
   rcases hq with h31 | h127
   · have hk : k = 15 := by omega
     subst hk
@@ -72,7 +72,7 @@ theorem bigShape_of_facts
   intro L _ _ hP hC q hq hqo hdvd
   rcases c2Shape_of_inC2 hG hF hC hP with ⟨-, hsimple⟩ | ⟨-, hc2, hM⟩ | ⟨-, hc2, hS⟩
   · rcases hsimple with ⟨p, f, hp, -, hfm, hL⟩ | hL28 | hL33 | hU33 | hSz | hM11
-    · exact ⟨p, f, hp, (Generic.stated_of_lieModel_PSL hL).1.2.1, hfm, hL⟩
+    · exact ⟨p, f, hp, (Generic.BProg.B2.T4.T4OutCore.stated_PSL hL).1.2.1, hfm, hL⟩
     · exfalso
       have hc : Nat.card L = 504 := by
         rw [card_of_lieModel_PSL (by norm_num) hL28]
@@ -99,7 +99,7 @@ theorem bigShape_of_facts
       exact not_dvd_ordA_one_big hq hqo (by decide) hdvd
     · exfalso
       have hc : Nat.card L = 7920 :=
-        card_eq_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hM11
+        EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hM11
       rw [hc] at hdvd
       exact not_dvd_ordA_one_big hq hqo (by decide) hdvd
   · exfalso
@@ -134,7 +134,7 @@ theorem ivk_7_9_step (hC2 : PumpCalc.C2Facts) (hbig : BigShape) (hG : C3Hyp G) (
     (hJ : HasL2Model (kBar J) (fun q => IsFM9 q ∧ ¬ (q = 5 ∨ q = 7 ∨ q = 9 ∨ q = 17))) :
     Nonempty (kBar H ≃* kBar J) := by
   obtain ⟨p, f, hp, hf, ⟨hfm, hne⟩, hLie⟩ := hJ
-  have hp2 : p ≠ 2 := ne_two_of_isFM9 hf hfm
+  have hp2 : p ≠ 2 := E2.isFM9_ne_two hf hfm
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have hq4 : 4 < p ^ f := by
     obtain ⟨F, _, _, e, hF, hFq⟩ := exists_l2Field_of_lieModel' hp hp2 hLie

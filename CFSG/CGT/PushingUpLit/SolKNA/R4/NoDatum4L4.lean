@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Small
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L4
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L4T2c
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -17,13 +18,13 @@ theorem noDatum4_l4Ne3 : ∀ (F : Type) [Group F], SmallL4Ne3 F → NoDatum4 F :
   intro F _ hF
   obtain ⟨p, f, hp, hp2, hf, h8, h3, hm⟩ := hF
   intro G _ _ N _ ⟨eN⟩ hC _ R S t hD
-  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psl hm
+  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   let := Fintype.ofFinite K
   let e : ↥N ≃* projectiveSL 4 K := eN.trans (e₀.trans
     ((Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K).symm.trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 4 K)))
   obtain ⟨hodd, h5⟩ := Q5L5U5.five_le hp hp2 hf h3
-  have hfo : Odd f := Q5L4.odd_of_pow_mod_eight_ne_one (hp.odd_of_ne_two hp2) h8
+  have hfo : Odd f := odd_of_pow_mod_eight_ne_one (hp.odd_of_ne_two hp2) h8
   have hKodd : Odd (Nat.card K) := hK ▸ hodd
   have hchar : ringChar K ≠ 2 := by
     rw [Ne, FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card]
@@ -51,7 +52,7 @@ theorem noDatum4_l4Ne3 : ∀ (F : Type) [Group F], SmallL4Ne3 F → NoDatum4 F :
     have hu : e' ⟨t, htN⟩ = proj 4 K k₀ := by
       rw [show e' ⟨t, htN⟩ = MulAut.conj (proj 4 K h) (e ⟨t, htN⟩) from rfl, ← hg, hh]
     obtain ⟨-, hpf⟩ := Q5L4.J₀_eq_L h4K
-    exact TightDatum.false_of_model hD hC e' htN hu (J₀ K) Q5L4.J₀_le_centralizer
+    exact TightDatum.false_of_model hD hC e' htN hu (J₀ K) PSpL.J₀_le_centralizer
       (fun M hM hMp => le_J₀ hM hMp) (Q5L4.noOddNormal_J₀ h4K) (Q5L4.noQ8Fix_Nc h4K hp hK)
 
 theorem smallLeafR_l4Ne3 {r : ℕ} : SmallLeafR r SmallL4Ne3 :=
@@ -59,7 +60,7 @@ theorem smallLeafR_l4Ne3 {r : ℕ} : SmallLeafR r SmallL4Ne3 :=
 
 theorem noDatum4_l43 : ∀ (F : Type) [Group F], LieModel F .PSL 4 3 1 → NoDatum4 F := by
   intro F _ hm G _ _ N _ ⟨eN⟩ hC _ R S t hD
-  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psl hm
+  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   let := Fintype.ofFinite K
   let e : ↥N ≃* projectiveSL 4 K := eN.trans (e₀.trans
     ((Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K).symm.trans
@@ -80,7 +81,7 @@ theorem noDatum4_l43 : ∀ (F : Type) [Group F], LieModel F .PSL 4 3 1 → NoDat
     have hu : e' ⟨t, htN⟩ = proj 4 K k₀ := by
       rw [show e' ⟨t, htN⟩ = MulAut.conj (proj 4 K h) (e ⟨t, htN⟩) from rfl, ← hg, hh]
     obtain ⟨-, hpf⟩ := Q5L4.J₀_eq_L h4K
-    exact TightDatum.false_of_model hD hC e' htN hu (J₀ K) Q5L4.J₀_le_centralizer
+    exact TightDatum.false_of_model hD hC e' htN hu (J₀ K) PSpL.J₀_le_centralizer
       (fun M hM hMp => le_J₀ hM hMp) (Q5L4.noOddNormal_J₀ h4K)
       (Q5L4.noQ8Fix_Nc h4K Nat.prime_three hK)
 

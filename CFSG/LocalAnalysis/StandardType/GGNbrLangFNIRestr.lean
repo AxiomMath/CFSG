@@ -59,11 +59,6 @@ private theorem l02qr1_centerQuotAut_transport {X Y : Type*} [Group X] [Group Y]
   rw [← h]
   simp [centerQuotCongr_symm]
 
-private theorem l02qr1_isComponentOf_map_mulEquiv {G H : Type} [Group G] [Group H]
-    (e : G ≃* H) {L K : Subgroup G} (h : IsComponentOf L K) :
-    IsComponentOf (L.map e.toMonoidHom) (K.map e.toMonoidHom) :=
-  isComponentOf_iff_open.mpr (CFSG.isComponentOf_map_mulEquiv e (isComponentOf_iff_open.mp h))
-
 private theorem l02qr1_kgInducedAut_apply {K R : Type*} [Group K] [Group R]
     (θ : K ⧸ Subgroup.center K ≃* R) (a : MulAut K) (q : K ⧸ Subgroup.center K) :
     kgInducedAut θ a (θ q) = θ (centerQuotAut K a q) := by
@@ -95,7 +90,7 @@ theorem kgFieldNotInnerCont_of_restriction {R : Type} [Group R] [IsSimpleGroup R
   set J₀' : Subgroup R := J₀.map v.toMonoidHom with hJ₀'_def
   have hJ₀' : IsComponentOf J₀'
       (MonoidHom.eqLocus (h' : R →* R) (MonoidHom.id R)) := by
-    have hm := l02qr1_isComponentOf_map_mulEquiv v hJ₀
+    have hm := ClassicalPosition.bmstm_isComponentOf_map v hJ₀
     rw [l02qr1_eqLocus_conj v h] at hm
     simpa [hJ₀'_def, hh'_def] using hm
   let e : J₀ ≃* J₀' := Subgroup.equivMapOfInjective J₀ v.toMonoidHom v.injective
@@ -151,5 +146,23 @@ theorem kgFieldNotInnerInputOn_of_restriction {S : ℕ → LargeEvenLabel → Pr
   obtain ⟨⟨⟨⟨hs, hna⟩, hc⟩, hi⟩, hr⟩ := h
   have := hs
   exact kgFieldNotInnerCont_of_restriction hna hc hi hr
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem kgfniRee_kgInducedAut_congr {X Y R : Type*} [Group X] [Group Y] [Group R]
+    (e : X ≃* Y) (θ : X ⧸ Subgroup.center X ≃* R) (f : MulAut X) :
+    kgInducedAut ((centerQuotCongr e).symm.trans θ) (e.symm.trans (f.trans e)) =
+      kgInducedAut θ f := by
+  ext x
+  obtain ⟨q, rfl⟩ := θ.surjective x
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
+  simp [kgInducedAut, MulAut.congr_apply, centerQuotAut_mk, centerQuotCongr_mk,
+    MulEquiv.trans_apply]
+  rw [← centerQuotCongr_mk e (f y)]
+  exact MulEquiv.symm_apply_apply (centerQuotCongr e) _
 
 end CFSG.StandardType

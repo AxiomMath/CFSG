@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Inputs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddKernelCentralizerSurjective
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -11,61 +14,20 @@ open Subgroup CFSG.Open
 
 section OddCore
 
-theorem odd_natCard_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-theorem le_fusionOddCore {X : Type*} [Group X] {N : Subgroup X} [N.Normal]
-    (hN : Odd (Nat.card N)) : N ≤ fusionOddCore X :=
-  le_sSup ⟨inferInstance, hN⟩
-
 theorem fusionOddCore_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Finite X] [Group Y]
     (e : X ≃* Y) (h : fusionOddCore Y = ⊥) : fusionOddCore X = ⊥ := by
   have hN : ((fusionOddCore X).map e.toMonoidHom).Normal :=
     Subgroup.Normal.map inferInstance e.toMonoidHom e.surjective
   have hodd : Odd (Nat.card ((fusionOddCore X).map e.toMonoidHom)) := by
     rw [Subgroup.card_map_of_injective e.injective]
-    exact odd_natCard_fusionOddCore X
-  have hle := le_fusionOddCore (N := (fusionOddCore X).map e.toMonoidHom) hodd
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore X
+  have hle := M23Std.le_fusionOddCore_of_odd (N := (fusionOddCore X).map e.toMonoidHom) hodd
   rw [h, le_bot_iff] at hle
   rw [eq_bot_iff]
   intro x hx
   have h1 : e.toMonoidHom x ∈ (fusionOddCore X).map e.toMonoidHom := ⟨x, hx, rfl⟩
   rw [hle, mem_bot] at h1
   exact mem_bot.2 ((MulEquiv.map_eq_one_iff e).1 h1)
-
-theorem even_natCard_alternatingGroup_six : Even (Nat.card (alternatingGroup (Fin 6))) := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp only [Fintype.card_fin]
-  exact ⟨180, by decide⟩
-
-theorem eq_of_ne_one_zmod_two :
-    ∀ a b : Multiplicative (ZMod 2), a ≠ 1 → b ≠ 1 → a = b := by decide
-
-theorem natCard_comap_eq_card_ker_mul {E G : Type*} [Group E] [Group G] (f : E →* G)
-    (hf : Function.Surjective f) (P : Subgroup G) [Finite E] :
-    Nat.card (P.comap f) = Nat.card f.ker * Nat.card P := by
-  let g : P.comap f →* P := (f.comp (P.comap f).subtype).codRestrict P (fun x => x.2)
-  have hg : Function.Surjective g := by
-    intro y
-    obtain ⟨x, hx⟩ := hf y
-    refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
-    change f x ∈ P
-    rw [hx]
-    exact y.2
-  have hker : g.ker = f.ker.subgroupOf (P.comap f) := by
-    ext x
-    change ((g x : P) = 1) ↔ f x = 1
-    exact Subtype.ext_iff
-  have h1 := Subgroup.card_ker_mul_card_of_surjective hg
-  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (P.ker_le_comap f)).toEquiv] at h1
-  exact h1.symm
 
 theorem fusionOddCore_quotient_eq_bot (X : Type*) [Group X] [Finite X] :
     fusionOddCore (X ⧸ fusionOddCore X) = ⊥ := by
@@ -80,8 +42,8 @@ theorem fusionOddCore_quotient_eq_bot (X : Type*) [Group X] [Finite X] :
     rw [natCard_comap_eq_card_ker_mul π hπ, hker]
   have hodd : Odd (Nat.card N) := by
     rw [hcard]
-    exact (odd_natCard_fusionOddCore X).mul (odd_natCard_fusionOddCore _)
-  have hle : N ≤ fusionOddCore X := le_fusionOddCore hodd
+    exact (CGT.Timmesfeld75.odd_card_fusionOddCore X).mul (CGT.Timmesfeld75.odd_card_fusionOddCore _)
+  have hle : N ≤ fusionOddCore X := M23Std.le_fusionOddCore_of_odd hodd
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨y, rfl⟩ := hπ x
@@ -104,7 +66,7 @@ theorem centralizer_quotient_equiv (hz : orderOf z = 2)
       Set (K ⧸ fusionOddCore K)) ≃* Multiplicative (ZMod 2) × alternatingGroup (Fin 6)) := by
   classical
   set O := fusionOddCore K with hO
-  have hOodd : Odd (Nat.card O) := odd_natCard_fusionOddCore K
+  have hOodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_fusionOddCore K
   have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
   have hz1 : z ≠ 1 := fun h => by rw [h, orderOf_one] at hz; omega
   have hDle : D ≤ centralizer ({z} : Set K) := hcent ▸ le_sup_right
@@ -148,7 +110,7 @@ theorem centralizer_quotient_equiv (hz : orderOf z = 2)
         have h1 := Subgroup.card_dvd_of_le hle
         rw [Subgroup.card_map_of_injective D.subtype_injective] at h1
         exact Odd.of_dvd_nat hOodd h1
-      exact le_fusionOddCore hodd hd
+      exact M23Std.le_fusionOddCore_of_odd hodd hd
     · intro hd
       have hMc : (fusionOddCore D).map D.subtype ≤ center K := hDc
       have : ((fusionOddCore D).map D.subtype).Normal := ⟨fun n hn g => by
@@ -156,8 +118,8 @@ theorem centralizer_quotient_equiv (hz : orderOf z = 2)
         exact hn⟩
       have hodd : Odd (Nat.card ((fusionOddCore D).map D.subtype)) := by
         rw [Subgroup.card_map_of_injective D.subtype_injective]
-        exact odd_natCard_fusionOddCore D
-      exact le_fusionOddCore hodd ⟨d, hd, rfl⟩
+        exact CGT.Timmesfeld75.odd_card_fusionOddCore D
+      exact M23Std.le_fusionOddCore_of_odd hodd ⟨d, hd, rfl⟩
   have hker_le : ∀ p : zpowers z × D, ψ p = 1 → p.1 = 1 ∧ p.2 ∈ fusionOddCore D := by
     rintro ⟨c, d⟩ hp
     have hp' : (QuotientGroup.mk ((c : K) * d) : K ⧸ O) = 1 := hp
@@ -234,7 +196,7 @@ theorem lemma64_of_solomon (hSol : SolomonZ2A6) {K : Type} [Group K] [Finite K]
   obtain ⟨e⟩ := centralizer_quotient_equiv hz hcent hdisj hDc eD
   set O := fusionOddCore K with hO
   set zb : K ⧸ O := QuotientGroup.mk z with hzb
-  have hOodd : Odd (Nat.card O) := odd_natCard_fusionOddCore K
+  have hOodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_fusionOddCore K
   have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
   have hzO : z ∉ O := by
     intro h
@@ -302,7 +264,7 @@ theorem lemma64_of_solomon (hSol : SolomonZ2A6) {K : Type} [Group K] [Finite K]
       · exfalso
         have hz1' : (e ⟨zb, hzbR⟩).1 ≠ 1 := fun h => hrz1 (Prod.ext h hz2')
         have h4 : e ⟨g, hgR⟩ = e ⟨zb, hzbR⟩ :=
-          Prod.ext (eq_of_ne_one_zmod_two _ _ hg1 hz1') (hg2.trans hz2'.symm)
+          Prod.ext (eq_of_ne_one _ _ hg1 hz1') (hg2.trans hz2'.symm)
         have h5 : g = zb := congrArg Subtype.val (e.injective h4)
         rw [h5] at hgc
         exact hcen hgc

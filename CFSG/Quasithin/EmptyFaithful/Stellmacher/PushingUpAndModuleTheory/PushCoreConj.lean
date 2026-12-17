@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreOffender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +35,7 @@ theorem cj_mono (g : G) {H K : Subgroup G} (h : H ≤ K) : cj g H ≤ cj g K :=
 
 theorem cj_eq_of_mem_normalizer {g : G} {H : Subgroup G} (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     cj g H = H :=
-  CFSG.Quasithin.map_conj_eq_of_mem_normalizer hg
+  map_conj_eq_of_mem_normalizer' hg
 
 theorem cj_mul_of_mem_normalizer {a s : G} {H : Subgroup G}
     (hs : s ∈ Subgroup.normalizer (H : Set G)) : cj (a * s) H = cj a H := by
@@ -102,16 +106,6 @@ theorem le_normalizer_thompsonJ_of_le {S T : Subgroup G} (hT : T ≤ S) :
     T ≤ Subgroup.normalizer (thompsonJ S : Set G) :=
   hT.trans (Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ S))
 
-theorem pow_mul_mem {I K : Subgroup G} (hK : K ≤ Subgroup.normalizer (I : Set G)) {i s : G}
-    (hi : i ∈ I) (hs : s ∈ K) (n : ℕ) : ∃ i' ∈ I, (i * s) ^ n = i' * s ^ n := by
-  induction n with
-  | zero => exact ⟨1, I.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨i', hi', h⟩ := ih
-    refine ⟨i' * (s ^ n * i * (s ^ n)⁻¹), I.mul_mem hi' ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (hK (K.pow_mem hs n)) i).mp hi
-    · rw [pow_succ, h]; group
-
 theorem conjJoin_eq_sup_cj [Finite G] (h : PushHyp X S Z) {g₀ : G} (hg₀ : g₀ ∈ pResidualOf 2 X)
     (hgen : pResidualOf 2 X ≤ (thompsonJ S ⊔ cj g₀ (thompsonJ S)) ⊔ pCoreOf 2 X) :
     conjJoin X (thompsonJ S) = thompsonJ S ⊔ cj g₀ (thompsonJ S) ∧
@@ -120,7 +114,7 @@ theorem conjJoin_eq_sup_cj [Finite G] (h : PushHyp X S Z) {g₀ : G} (hg₀ : g�
   set L := pResidualOf 2 X with hL
   set Q := pCoreOf 2 X with hQ
   set I₂ := J ⊔ cj g₀ J with hI₂
-  have hJS : J ≤ S := thompsonJ_le_self S
+  have hJS : J ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hSJ : S ≤ Subgroup.normalizer (J : Set G) := le_normalizer_thompsonJ_of_le le_rfl
   have hLX : L ≤ X := pResidualOf_le_self X
   have hXLS : L ⊔ S = X := pResidualOf_sup_eq_of_sylow h.sylow
@@ -132,9 +126,9 @@ theorem conjJoin_eq_sup_cj [Finite G] (h : PushHyp X S Z) {g₀ : G} (hg₀ : g�
   have hI₂le : conjJoin X J ≤ I₂ := by
     refine conjJoin_le fun g hg => ?_
     rw [← hXLS] at hg
-    obtain ⟨l, hl, s, hs, rfl⟩ := mem_sup_of_le_normalizer (hSX.trans (le_normalizer_pResidualOf X)) hg
+    obtain ⟨l, hl, s, hs, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup (hSX.trans (le_normalizer_pResidualOf X)) hg
     have hl' : l ∈ Q ⊔ I₂ := by rw [sup_comm]; exact hgen hl
-    obtain ⟨q, hq, i, hi, rfl⟩ := mem_sup_of_le_normalizer (hI₂X.trans hXQ) hl'
+    obtain ⟨q, hq, i, hi, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup (hI₂X.trans hXQ) hl'
     have hq' : i⁻¹ * q * i ∈ Q := by
       have := (Subgroup.mem_normalizer_iff.mp (hXQ (hI₂X (I₂.inv_mem hi))) q).mp hq
       simpa using this
@@ -153,41 +147,21 @@ theorem conjJoin_eq_sup_cj [Finite G] (h : PushHyp X S Z) {g₀ : G} (hg₀ : g�
   have hXI : X ≤ I ⊔ S := by rw [← hXLS]; exact sup_le hLI le_sup_right
   rw [hL, ← oTwoUpper_eq_pResidualOf]
   refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  obtain ⟨i, hi, s, hs, rfl⟩ := mem_sup_of_le_normalizer (hSX.trans hIn) (hXI hx)
+  obtain ⟨i, hi, s, hs, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup (hSX.trans hIn) (hXI hx)
   obtain ⟨k, hk⟩ := h.sylow.2.1 ⟨s, hs⟩
   have hk' : s ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨i', hi', he⟩ := pow_mul_mem (hSX.trans hIn) hi hs (2 ^ k)
+  obtain ⟨i', hi', he⟩ := pow_mul_mem_mul_pow (hSX.trans hIn) hi hs (2 ^ k)
   exact ⟨k, by rw [he, hk', mul_one]; exact hi'⟩
 
 end T4
 
 section T5
 
-theorem centralizer_sup_eq (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (by exact_mod_cast le_sup_left))
-      (Subgroup.centralizer_le (by exact_mod_cast le_sup_right))
-  · intro x ⟨hxA, hxB⟩
-    have hle : A ⊔ B ≤ Subgroup.centralizer ({x} : Set G) := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · rw [Subgroup.mem_centralizer_iff]
-        intro y hy; rw [Set.mem_singleton_iff] at hy; subst hy
-        exact (Subgroup.mem_centralizer_iff.mp hxA a ha).symm
-      · rw [Subgroup.mem_centralizer_iff]
-        intro y hy; rw [Set.mem_singleton_iff] at hy; subst hy
-        exact (Subgroup.mem_centralizer_iff.mp hxB b hb).symm
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have := Subgroup.mem_centralizer_iff.mp (hle hy) x rfl
-    exact this.symm
-
 theorem cj_inf_centralizer {g : G} {M J : Subgroup G} (hg : g ∈ Subgroup.normalizer (M : Set G)) :
     cj g (M ⊓ Subgroup.centralizer (J : Set G)) = M ⊓ Subgroup.centralizer (cj g J : Set G) := by
   unfold cj
   rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-    CFSG.Quasithin.centralizer_map_mulEquiv, CFSG.Quasithin.map_conj_eq_of_mem_normalizer hg]
+    map_centralizer_mulAut, map_conj_eq_of_mem_normalizer' hg]
 
 theorem relIndex_inf_centralizer_sup_cj_le {g : G} {M J : Subgroup G}
     (hg : g ∈ Subgroup.normalizer (M : Set G)) :
@@ -195,13 +169,13 @@ theorem relIndex_inf_centralizer_sup_cj_le {g : G} {M J : Subgroup G}
       ((M ⊓ Subgroup.centralizer (J : Set G)).relIndex M) ^ 2 := by
   have h1 : M ⊓ Subgroup.centralizer ((J ⊔ cj g J : Subgroup G) : Set G) =
       (M ⊓ Subgroup.centralizer (J : Set G)) ⊓ (M ⊓ Subgroup.centralizer (cj g J : Set G)) := by
-    rw [centralizer_sup_eq]; ext x; simp only [Subgroup.mem_inf]; tauto
+    rw [centralizer_sup_eq_inf]; ext x; simp only [Subgroup.mem_inf]; tauto
   have h2 : (M ⊓ Subgroup.centralizer (cj g J : Set G)).relIndex M =
       (M ⊓ Subgroup.centralizer (J : Set G)).relIndex M := by
     rw [← cj_inf_centralizer hg]
     have := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom)
       (M ⊓ Subgroup.centralizer (J : Set G)) M (MulAut.conj g).injective
-    rw [CFSG.Quasithin.map_conj_eq_of_mem_normalizer hg] at this
+    rw [map_conj_eq_of_mem_normalizer' hg] at this
     exact this
   rw [h1, pow_two]
   refine Subgroup.relIndex_inf_le.trans ?_
@@ -217,3 +191,26 @@ theorem relIndex_sup_centralizer {Z M D : Subgroup G} (hZM : Z ≤ M) (hDM : D �
 end T5
 
 end CFSG.Quasithin.F53Push
+
+end
+
+namespace CFSG.Quasithin.St84.Setup
+open CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {V : Type} {G : Type} [Group G] [MulAction G V]
+
+public theorem cj_sup_cj_eq {V : Subgroup G} {t : G}
+    (hV : t * t ∈ Subgroup.normalizer (V : Set G)) :
+    CFSG.Quasithin.F53Push.cj t (V ⊔ CFSG.Quasithin.F53Push.cj t V) =
+      V ⊔ CFSG.Quasithin.F53Push.cj t V := by
+  have h2 : (CFSG.Quasithin.F53Push.cj t V).map (MulAut.conj t).toMonoidHom = V := by
+    change CFSG.Quasithin.F53Push.cj t (CFSG.Quasithin.F53Push.cj t V) = V
+    rw [CFSG.Quasithin.F53Push.cj_cj,
+      CFSG.Quasithin.F53Push.cj_eq_of_mem_normalizer hV]
+  change (V ⊔ CFSG.Quasithin.F53Push.cj t V).map (MulAut.conj t).toMonoidHom =
+    V ⊔ CFSG.Quasithin.F53Push.cj t V
+  rw [Subgroup.map_sup, h2]
+  change CFSG.Quasithin.F53Push.cj t V ⊔ V = V ⊔ CFSG.Quasithin.F53Push.cj t V
+  rw [sup_comm]
+
+end CFSG.Quasithin.St84.Setup

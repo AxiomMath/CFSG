@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SmithB45MatM22Cls
 public import CFSG.Quasithin.Background.SmithB45MatMain
 public import CFSG.Quasithin.Background.B4Dual
 public import CFSG.Quasithin.Background.FFC4Real
+import CFSG.Shared.Quasithin.Background.FFC4Real
 
 public section
 
@@ -14,33 +15,11 @@ open CFSG.CharacterTheory.SteinbergBY CFSG.QuasithinUnique.Setup.X1 CFSG.Sporadi
   CFSG.Blueprint CFSG.Monster.B.TwoA CFSG.Quasithin.H CFSG.Quasithin.H.Mathieu FieldFour Matrix
   Module
 
-theorem isIrreducible_of_finrank_eq_one {G k V : Type*} [Group G] [Field k] [AddCommGroup V]
-    [Module k V] (ρ : Representation k G V) (h : finrank k V = 1) : ρ.IsIrreducible := by
-  have hs : IsSimpleModule k V := isSimpleModule_iff_finrank_eq_one.2 h
-  have hnt : Nontrivial V := Module.nontrivial_of_finrank_eq_succ h
-  have hbt : (⊥ : Subrepresentation ρ) ≠ ⊤ := by
-    intro hbt
-    obtain ⟨v, hv⟩ := exists_ne (0 : V)
-    have hvtop : v ∈ (⊤ : Subrepresentation ρ) := Submodule.mem_top
-    rw [← hbt] at hvtop
-    exact hv ((Submodule.mem_bot k).mp hvtop)
-  have : Nontrivial (Subrepresentation ρ) := ⟨⟨⊥, ⊤, hbt⟩⟩
-  refine ⟨fun U => ?_⟩
-  rcases IsSimpleOrder.eq_bot_or_eq_top U.toSubmodule with h0 | h0
-  · left
-    ext v
-    rw [h0]
-    rfl
-  · right
-    ext v
-    rw [h0]
-    rfl
-
 @[expose] def rep1 : G22 →* Matrix (Fin 1) (Fin 1) (ZMod 2) := 1
 
 theorem isIrreducible_rep1 {K : Type*} [Field K] (φ : ZMod 2 →+* K) :
     (matrixBaseChange φ rep1).IsIrreducible :=
-  isIrreducible_of_finrank_eq_one _ (Module.finrank_fin_fun K)
+  M12.isIrreducible_of_finrank_eq_one _ (Module.finrank_fin_fun K)
 
 section Closure
 
@@ -181,13 +160,6 @@ theorem autRep_apply (a : MulAut W) (v : F2Vec W hV) :
     autRep hV a v = F2Vec.ofV hV (a (F2Vec.toV hV v)) :=
   rfl
 
-theorem mulAutMat_mulVec (n : ℕ) (f : MulAut (Multiplicative (Fin n → ZMod 2)))
-    (x : Fin n → ZMod 2) :
-    mulAutMat n f *ᵥ x = Multiplicative.toAdd (f (Multiplicative.ofAdd x)) := by
-  simp only [mulAutMat, MonoidHom.coe_mk, OneHom.coe_mk]
-  rw [LinearMap.toMatrix'_mulVec]
-  rfl
-
 theorem exists_map_congrHom_eq_range
     {L : Subgroup (MulAut W)} (θ : ↥L ≃* G22)
     (ρ : ↥mog22 →* MulAut W10) (e : F2Vec W hV ≃ₗ[ZMod 2] (Fin 10 → ZMod 2))
@@ -206,7 +178,7 @@ theorem exists_map_congrHom_eq_range
     refine MulEquiv.ext fun x => ?_
     change Multiplicative.ofAdd (e (F2Vec.ofV hV ((θ.symm g : MulAut W)
       (F2Vec.toV hV (e.symm (Multiplicative.toAdd x)))))) = _
-    rw [he, LinearEquiv.apply_symm_apply, mulAutMat_mulVec]
+    rw [he, LinearEquiv.apply_symm_apply, M12.mulAutMat_mulVec]
     rfl
   refine ⟨φ, le_antisymm ?_ ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
@@ -221,21 +193,6 @@ theorem exists_map_congrHom_eq_range
 end Module
 
 section Realize
-
-theorem realizes_of_map_congrHom {V W : Type*} [CommGroup V] [CommGroup W] (φ : V ≃* W)
-    {L : Subgroup (MulAut V)} {H : Subgroup (MulAut W)} (hLH : L.map (congrHom φ) = H)
-    {D : FFModel} (h : D.Realizes H ⊤ ⊥) : D.Realizes L ⊤ ⊥ := by
-  obtain ⟨π, hπ⟩ := h
-  let e : ↥L ≃* ↥H := ((MulAut.congr φ).subgroupMap L).trans (MulEquiv.subgroupCongr hLH)
-  have he : ∀ (g : ↥L) (w : W), φ.symm.toMonoidHom ((e g : MulAut W) w) =
-      (g : MulAut V) (φ.symm.toMonoidHom w) := by
-    intro g w
-    change φ.symm (φ ((g : MulAut V) (φ.symm w))) = _
-    rw [MulEquiv.symm_apply_apply]
-    rfl
-  have h1 := CFSG.Quasithin.FFC.RealizesVia.transport φ.symm.toMonoidHom φ.symm.injective e he hπ
-  rw [Subgroup.map_top_of_surjective _ φ.symm.surjective, Subgroup.map_bot] at h1
-  exact ⟨_, h1⟩
 
 theorem cocode22_rho10 : MathieuCocode22 (rho10 mog22 mog22_le_mog22plus).range ⊤ ⊥ :=
   ⟨0, 1, by decide, CFSG.Quasithin.H13.A5.M12.realizes_rho_of_coords cocode22Coords
@@ -390,7 +347,7 @@ theorem mathieuSmallIrr22_holds :
           ← autRepOf_apply]
         exact h1
     obtain ⟨x, y, hxy, hR⟩ := cocode22_rho10
-    exact ⟨x, y, hxy, realizes_of_map_congrHom φ hφ hR⟩
+    exact ⟨x, y, hxy, M12.realizes_of_map_congrHom φ hφ hR⟩
   · obtain ⟨e⟩ := he
     left
     obtain ⟨φ, hφ⟩ := exists_map_congrHom_eq_range hV θ (rhoC10 mog22 mog22_le_mog22plus)
@@ -401,7 +358,7 @@ theorem mathieuSmallIrr22_holds :
           ← autRepOf_apply]
         exact h1
     obtain ⟨x, y, hxy, hR⟩ := code22_rhoC10
-    exact ⟨x, y, hxy, realizes_of_map_congrHom φ hφ hR⟩
+    exact ⟨x, y, hxy, M12.realizes_of_map_congrHom φ hφ hR⟩
 
 theorem asB45M22_holds :
     AsB45M22 :=

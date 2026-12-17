@@ -157,9 +157,9 @@ theorem exists_joint_eigenbasis [Finite F] [NeZero p] [Fact p.Prime] {ζ : F}
   set M := LinearMap.toMatrix' bb'.equivFun.symm.toLinearMap with hM
   set M' := LinearMap.toMatrix' bb'.equivFun.toLinearMap with hM'
   have hMe : ∀ m, M *ᵥ Pi.single m 1 = bb' m := fun m => by
-    rw [hM, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_coe, hsymm]
+    rw [hM, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap, hsymm]
   have hM'e : ∀ m, M' *ᵥ bb' m = Pi.single m 1 := fun m => by
-    rw [hM', LinearMap.toMatrix'_mulVec, LinearEquiv.coe_coe, hfun]
+    rw [hM', LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap, hfun]
   have hdiag : ∀ (T : Matrix (Fin 3) (Fin 3) F) (γ : Fin 3 → ZMod p),
       (∀ m, T *ᵥ bb' m = ζ ^ (γ m).val • bb' m) → M' * T * M = diagPow ζ γ := by
     intro T γ hT

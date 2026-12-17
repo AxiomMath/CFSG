@@ -9,7 +9,6 @@ public import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMoreCl
 public import CFSG.Adapters.TauCetiLieModels
 public import Certificates.Certificate113
-public import Certificates.Certificate8064
 public import Certificates.Certificate45
 public import Certificates.Certificate46
 public import Certificates.Certificate47
@@ -44,7 +43,6 @@ public import Certificates.Certificate75
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.GH74.GLS.IVK.Proofs2.OddTools

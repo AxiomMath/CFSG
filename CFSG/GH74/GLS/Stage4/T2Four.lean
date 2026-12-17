@@ -115,7 +115,7 @@ theorem Hw_sq {x : G} (hx : x ∈ H) : (x * (w₁ * w₂)) * (x * (w₁ * w₂))
 
 theorem Y1 : ∀ y ∈ centralizer ({z} : Set G), y * u = u * y →
     y ∈ H ∨ ∃ x ∈ H, y = x * (w₁ * w₂) := by
-  obtain ⟨s₀, hs₀H, hs₀K⟩ := IsConcreteLE.not_le_iff_exists.1 h.H_not_le_K
+  obtain ⟨s₀, hs₀H, hs₀K⟩ := not_le_iff_exists_mem_notMem.1 h.H_not_le_K
   exact t2C_Y1 (C₁ := centralizer ({z} : Set G)) (H := H) (z := z) (u := u) (w₁ := w₁)
     (w₂ := w₂) h.K_comm h.K_inter h.zz (fun x hx => Subgroup.mem_centralizer_singleton_iff.1 hx)
     h.K_le_C h.u_mem_C h.C_norm₁ h.C_norm₂ h.uu h.w₁_mem h.w₂_mem h.w₁_u h.w₂_u h.H₁_iff h.H₂_iff

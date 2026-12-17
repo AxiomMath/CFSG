@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowHeisOut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowIndex
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1Final
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1HeisInv
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,7 +55,7 @@ theorem w4Thm11_1RowM_Co1_holds :
   obtain ⟨x, y, w, h, hy, hinv⟩ := co1_heis_inv _ hbo
   have h1 := W4Row.two_pow_le_index_sq_of_inner_heisCfg hW' e (p := 5) (n := 0) (by norm_num)
     hZ5 htL ht2 h hy hinv
-  rw [orderOf_two_zmod_five_cut] at h1
+  rw [orderOf_two_zmod_five] at h1
   exact (Nat.pow_le_pow_right (by norm_num) (by norm_num)).trans h1
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

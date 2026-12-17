@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTData
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoCov
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrPerf
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoI1Basic
+import CFSG.Shared.ClassicalInvolution.LBalance.Main
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -51,7 +53,7 @@ theorem exists_iPart {t : G} {q : ℕ} (h : Cfg55E G z k S T Tstar p H P g X Y)
   have hXO : ∀ x ∈ X, ∀ o ∈ pPrimeCoreOf 2 L, x * o * x⁻¹ ∈ pPrimeCoreOf 2 L := by
     intro x hx o ho
     have hx' : x ∈ normalizer ((pPrimeCoreOf 2 L : Subgroup G) : Set G) :=
-      LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pPrimeCore 2 ↥L)
+      Holt.General.NoRelevant.normalizer_le_normalizer_map (pPrimeCore 2 ↥L)
         (hCL hx.2)
     exact (Subgroup.mem_normalizer_iff.1 hx' o).1 ho
   have hXB : ∀ x ∈ X, ∀ b ∈ B, x * b * x⁻¹ ∈ B := fun x hx b hb =>
@@ -68,9 +70,9 @@ theorem exists_iPart {t : G} {q : ℕ} (h : Cfg55E G z k S T Tstar p H P g X Y)
   have hqs : IsQuasisimple (↥L ⧸ pPrimeCore 2 ↥L) :=
     L52Two.I1.isQuasisimple_of_isL2 hU.q_gt hU.L2
   have heven : Even (Nat.card (↥L ⧸ pPrimeCore 2 ↥L)) :=
-    ComponentClassification.Burgoyne.even_card_of_isQuasisimple hqs
+    Prop27.even_card_of_quasisimple hqs
   have hZ : Subgroup.center (↥L ⧸ pPrimeCore 2 ↥L) = ⊥ :=
-    GH74.GLS.Stage2.Local.P27.S45.center_eq_bot_of_isL2 hU.L2
+    SP.Local.altCover_center_eq_bot_of_isL2 hU.L2
   have hcovP : L ≤ BP ⊔ pPrimeCoreOf 2 L :=
     L52Two.covering_of_normalizes hU.Tstar_eq (T_isPGroup hU)
       (hTC.trans (L52Two.le_normalizer_pLayerOf C)) (cover h)
@@ -116,7 +118,7 @@ theorem exists_iPart {t : G} {q : ℕ} (h : Cfg55E G z k S T Tstar p H P g X Y)
   · have hqI := L52Two.I1.isQuasisimple_image hI₁L hI₁X' hXO hI₁X hsimple heven hqs hI₁surj
     have hlayer : I₁ ≤ pLayerOf 2 X :=
       L52Two.I1.le_pLayerOf_of_perfect_normal hI₁X' hI₁X (commutator_perfCore B) hqI
-    exact (L52Two.barIn_mono hII₁).trans (L52Two.I1.barIn_le_layer_of_le_pLayerOf
+    exact (Final.Thm6.barIn_mono hII₁).trans (L52Two.I1.barIn_le_layer_of_le_pLayerOf
       (hlayer.trans (L52Two.I1.pLayerOf_inf_centralizer_le hUH hU2)))
   · exact L52Two.I1.exists_isFourSubgroup_of_cover hU.q_odd hIL hU.L2 hIsurj
   · intro i hi hcomm

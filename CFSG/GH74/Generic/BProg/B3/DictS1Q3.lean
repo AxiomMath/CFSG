@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.DictS1Three
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +22,7 @@ theorem dictS1Q3J_proved : DictS1Q3J := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hx : orderOf (Fr.X 4) = 2 := hset.inv
   have hF4 : Nat.card F % 4 = 3 := by rw [hF3]
-  have h2 : (2 : F) ≠ 0 := S1.q3_two_ne_zero hF3
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF3
   have hg2 : GLS.InG2 ↥K := hmax.1.2.2
   have hmin : ∀ (z : G) (L : Subgroup (CentralizerBar z)), G2Pair z L → d2 ↥K ≤ d2 ↥L :=
     fun z L hp => (hmax.2 z L hp).1
@@ -53,7 +57,7 @@ theorem dictS1Q3J_proved : DictS1Q3J := by
   have hOnly : S3.OnlyInvX (Fr.X 4) K := by
     intro w hw' hw2
     rw [hfront.cent_eq] at hw'
-    rcases B1.PilotS5.mem_zpowers_of_two (B1.PilotS5.orderOf_xbar hx) hw' with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (L5U5.orderOf_xbar hx) hw' with h | h
     · rw [h, orderOf_one] at hw2
       omega
     · exact h

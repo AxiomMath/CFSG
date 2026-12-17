@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,9 +34,6 @@ variable {M : Type*} [CommGroup M]
     show σ a⁻¹ = a⁻¹⁻¹
     rw [map_inv, ha]
 
-theorem apply_apply_of_mul_self {σ : MulAut M} (hσ : σ * σ = 1) (x : M) : σ (σ x) = x := by
-  simpa using congrArg (fun φ : MulAut M => φ x) hσ
-
 section Involution
 
 variable {p : ℕ} {σ : MulAut M}
@@ -61,7 +59,7 @@ theorem exists_mul_of_involution (hp : p.Prime) (hp2 : p ≠ 2) (hpow : ∀ x : 
   have hx2 : x ^ (2 * (k + 1)) = x := by
     have : 2 * (k + 1) = p + 1 := by omega
     rw [this, pow_succ, hpow x, one_mul]
-  have hσσ := apply_apply_of_mul_self hσ x
+  have hσσ := mulAut_apply_apply_of_mul_self hσ x
   refine ⟨(x * σ x) ^ (k + 1), ?_, (x * (σ x)⁻¹) ^ (k + 1), ?_, ?_⟩
   · show σ ((x * σ x) ^ (k + 1)) = (x * σ x) ^ (k + 1)
     rw [map_pow, map_mul, hσσ, mul_comm]
@@ -144,7 +142,7 @@ theorem movedS_eq_invS (hp : p.Prime) (hp2 : p ≠ 2) (hpow : ∀ x : M, x ^ p =
   · rw [movedS, Subgroup.closure_le]
     rintro _ ⟨x, rfl⟩
     show σ (σ x * x⁻¹) = (σ x * x⁻¹)⁻¹
-    rw [map_mul, map_inv, apply_apply_of_mul_self hσ, mul_inv_rev, inv_inv, mul_comm]
+    rw [map_mul, map_inv, mulAut_apply_apply_of_mul_self hσ, mul_inv_rev, inv_inv, mul_comm]
   · intro y hy
     have hy' : σ y = y⁻¹ := hy
     obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2

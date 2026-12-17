@@ -38,7 +38,7 @@ theorem certificate9605 : rlLyCheck (opsP 5 111) NativeSporadic.LySeed1 NativeSp
     intro j hj
     have w := allN_spec LySv.vAF j hj
     beta_reduce at w
-    exact (LyBSF.andOf w).1
+    exact (CFSG.KS.SporSch.Pf.band_t w).1
   have hels' : (List.range 5).all (fun j =>
       (opsP 5 111).eq ((opsP 5 111).regsOf NativeSporadic.LySeed1 NativeSporadic.LySeed2 lyrlNregs
           lyrlProg)[(lyrlSpec.gen.els.getD j default).reg]!

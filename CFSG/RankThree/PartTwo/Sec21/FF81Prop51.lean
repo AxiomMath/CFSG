@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.FF81Defs
 import CFSG.RankThree.PartTwo.Sec21.FF81J
 import CFSG.RankThree.PartTwo.Sec21.FF81Fusion
 import CFSG.RankThree.PartTwo.Sec21.FF81S0
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab
 
 @[expose] public section
 
@@ -14,15 +17,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isPGroup_zpowers_of_pow {H : Type} [Group H] {z : H} {e : ℕ} (h : z ^ (3 ^ e) = 1) :
-    IsPGroup 3 (Subgroup.zpowers z) := by
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
-omit [Finite G] in
-theorem commute_of_conj {x y : G} (h : x * y * x⁻¹ = y) : Commute x y :=
-  mul_inv_eq_iff_eq_mul.mp h
-
 omit [Finite G] in
 theorem mem_normalizer_of_comm {B H : Subgroup G} (hcomm : ∀ a ∈ B, ∀ c ∈ B, a * c = c * a)
     (hHB : H ≤ B) {g : G} (hg : g ∈ B) : g ∈ Subgroup.normalizer (H : Set G) := by
@@ -31,11 +25,6 @@ theorem mem_normalizer_of_comm {B H : Subgroup G} (hcomm : ∀ a ∈ B, ∀ c �
   refine Subgroup.mem_normalizer_iff.mpr fun h => ⟨fw g hg h, fun hh => ?_⟩
   have := fw g⁻¹ (B.inv_mem hg) _ hh
   rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at this
-
-omit [Finite G] in
-theorem comm_of_isElemAb {p k : ℕ} {B : Subgroup G} (hB : IsElemAb p k B) :
-    ∀ a ∈ B, ∀ c ∈ B, a * c = c * a := fun a ha c hc =>
-  congrArg Subtype.val (hB.1.toIsMulCommutative.is_comm.comm (⟨a, ha⟩ : B) ⟨c, hc⟩)
 
 omit [Finite G] in
 theorem nor_le_normalizer_cenS (B : Subgroup G) :
@@ -72,28 +61,28 @@ theorem FF81Basis.mem_cenS (hB : FF81Basis b L B b₁ b₂ b₃) {z : G} (h0 : z
     intro y hy
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     rcases hy with rfl | rfl | rfl | rfl
-    · exact (commute_of_conj h0).eq.symm
-    · exact (commute_of_conj h1).eq.symm
-    · exact (commute_of_conj h2).eq.symm
-    · exact (commute_of_conj h3).eq.symm
+    · exact (commute_of_sg h0).eq.symm
+    · exact (commute_of_sg h1).eq.symm
+    · exact (commute_of_sg h2).eq.symm
+    · exact (commute_of_sg h3).eq.symm
   exact Subgroup.mem_centralizer_iff.mpr fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
 
 theorem FF81Basis.mem_of_cube (hB : FF81Basis b L B b₁ b₂ b₃) {z : G} (hz : z ∈ CenS B)
     (h3 : z ^ 3 = 1) : z ∈ B :=
-  hB.cenSyl z hz (isPGroup_zpowers_of_pow (e := 1) (by simpa using h3))
+  hB.cenSyl z hz (a6vi_isPGroup_zpowers (e := 1) (by simpa using h3))
 
 theorem eq_of_mem (hB : FF81Basis b L B b₁ b₂ b₃) {A : Subgroup G} (hA : IsElemAb 3 4 A)
     (hbA : b ∈ A) (hAN : A ≤ Nor B) : A = B := by
   have hB4 := hB.mono.1
   obtain ⟨-, hb1B, hb2B, hb3B⟩ := hB.mem
-  have hcommA := comm_of_isElemAb hA
+  have hcommA := S59.comm_elemAb hA
   have hA3 : ∀ a ∈ A, a ^ 3 = 1 := fun a ha => pow_three_eq_one_of_isElemAb hA ha
   have hfixb : ∀ a ∈ A, a * b * a⁻¹ = b := fun a ha => by
     rw [hcommA a ha b hbA]; group
   have hst : ∀ a ∈ A, ∀ y ∈ ({b₁, b₂, b₃} : Set G),
       a * y * a⁻¹ ∈ ({b₁, b₁⁻¹, b₂, b₂⁻¹, b₃, b₃⁻¹} : Set G) := fun a ha =>
-    (hB.stab a (hAN ha) (by rw [conjBy_zpowers, hfixb a ha])).2
+    (hB.stab a (hAN ha) (by rw [S36.conjBy_zp, hfixb a ha])).2
   have htriv : ∀ a ∈ A,
       (a * b₁ * a⁻¹ = b₁ ∧ a * b₂ * a⁻¹ = b₂ ∧ a * b₃ * a⁻¹ = b₃) → a ∈ B := fun a ha h =>
     hB.mem_of_cube (hB.mem_cenS (hfixb a ha) h.1 h.2.1 h.2.2) (hA3 a ha)
@@ -191,7 +180,7 @@ end Basis
 theorem idx3 {B H : Subgroup G} (hB : IsElemAb 3 4 B) (hHB : H ≤ B) (hH : Nat.card H = 27)
     {x y : G} (hxB : x ∈ B) (hyB : y ∈ B) (hx : x ∉ H) (hy : y ∉ H) :
     x * y ∈ H ∨ x * y⁻¹ ∈ H := by
-  have hcomm := comm_of_isElemAb hB
+  have hcomm := S59.comm_elemAb hB
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (H : Set G) :=
     Subgroup.zpowers_le.mpr (mem_normalizer_of_comm hcomm hHB hxB)
   have hxN' : x ∈ Subgroup.normalizer (H : Set G) := mem_normalizer_of_comm hcomm hHB hxB
@@ -231,7 +220,7 @@ theorem no27 {B H : Subgroup G} (hB : IsElemAb 3 4 B) (hHB : H ≤ B) (hH : Nat.
     {b b₁ s : G} (hb : b ∈ B) (hb₁ : b₁ ∈ B) (hs : s ∈ B) (n0 : b ∉ H) (n1 : b₁ ∉ H)
     (w0 : b * b₁ * s ∉ H) (w1 : b⁻¹ * b₁ * s ∉ H) (w2 : b * b₁⁻¹ * s ∉ H)
     (w3 : b⁻¹ * b₁⁻¹ * s ∉ H) : False := by
-  have hcomm := comm_of_isElemAb hB
+  have hcomm := S59.comm_elemAb hB
   have cb1 : b * b₁ = b₁ * b := hcomm _ hb _ hb₁
   have cbs : b * s = s * b := hcomm _ hb _ hs
   have hb1 : Commute b b₁ := cb1
@@ -285,11 +274,6 @@ theorem conj_comm_mul {g h y : G} (hg : Commute g (h * y * h⁻¹)) :
     (g * h) * y * (g * h)⁻¹ = h * y * h⁻¹ := by
   calc (g * h) * y * (g * h)⁻¹ = g * (h * y * h⁻¹) * g⁻¹ := by group
     _ = h * y * h⁻¹ := by rw [hg.eq]; group
-
-omit [Finite G] in
-theorem conj4 (g p q r t : G) :
-    g * (p * q * r * t) * g⁻¹ = (g * p * g⁻¹) * (g * q * g⁻¹) * (g * r * g⁻¹) * (g * t * g⁻¹) := by
-  group
 
 section Sylow
 
@@ -347,7 +331,7 @@ theorem ff81_5_1 :
   have cube : ∀ y z w : G, c * y * c⁻¹ = z → c * z * c⁻¹ = w → c * w * c⁻¹ = y →
       Commute (c ^ 3) y := by
     intro y z w h1 h2 h3
-    apply commute_of_conj
+    apply commute_of_sg
     calc c ^ 3 * y * (c ^ 3)⁻¹ = c * (c * (c * y * c⁻¹) * c⁻¹) * c⁻¹ := by rw [pow_three]; group
       _ = y := by rw [h1, h2, h3]
   have k0 := cube b b b hc0 hc0 hc0
@@ -365,7 +349,7 @@ theorem ff81_5_1 :
     show d ^ 3 ^ e = 1
     rw [hd, ← pow_mul,
       show r * 3 ^ e = orderOf c by rw [hord]; ring, pow_orderOf_eq_one]
-  obtain ⟨P, hP⟩ := (isPGroup_zpowers_of_pow hd3).exists_le_sylow
+  obtain ⟨P, hP⟩ := (a6vi_isPGroup_zpowers hd3).exists_le_sylow
   set P' := (P : Subgroup (Nor B)).map (Nor B).subtype with hP'def
   have hdP : d ∈ P' := ⟨⟨d, hdN⟩, hP (Subgroup.mem_zpowers _), rfl⟩
   have hrmod : r % 3 = 1 ∨ r % 3 = 2 := by
@@ -387,14 +371,14 @@ theorem ff81_5_1 :
         rw [conjd b₁ (by rw [h, pow_one, hc1]; exact k2), h, pow_one, hc1]
       have e2 : d * b₂ * d⁻¹ = b₃ := by
         rw [conjd b₂ (by rw [h, pow_one, hc2]; exact k3), h, pow_one, hc2]
-      exact card_inf_cen_le_nine hB4 hB.elem hb1B hb2B hdN (by rw [conjBy_zpowers, e1])
-        (by rw [conjBy_zpowers, e2])
+      exact card_inf_cen_le_nine hB4 hB.elem hb1B hb2B hdN (by rw [S36.conjBy_zp, e1])
+        (by rw [S36.conjBy_zp, e2])
     · have e1 : d * b₁ * d⁻¹ = b₃ := by
         rw [conjd b₁ (by rw [h, sqc, hc1, hc2]; exact k3), h, sqc, hc1, hc2]
       have e3 : d * b₃ * d⁻¹ = b₂ := by
         rw [conjd b₃ (by rw [h, sqc, hc3, hc1]; exact k2), h, sqc, hc3, hc1]
       exact card_inf_cen_le_nine hB4 (isElemAb_perm hB.elem).2.1 hb1B hb3B hdN
-        (by rw [conjBy_zpowers, e1]) (by rw [conjBy_zpowers, e3])
+        (by rw [S36.conjBy_zp, e1]) (by rw [S36.conjBy_zp, e3])
   refine controlsFusionIn_of_unique hB4 P fun A hAP hA => ?_
   by_contra hne
   have hAN : A ≤ Nor B := hAP.trans (Subgroup.map_subtype_le _)
@@ -427,8 +411,8 @@ theorem ff81_5_1 :
     have hdAB : d ∈ ((A ⊔ B : Subgroup G) : Set G) := by rw [hsupeq]; exact hdP
     rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hAN] at hdAB
     obtain ⟨β, hβ, z, hz, hβz⟩ := Set.mem_mul.mp hdAB
-    have hcommA := comm_of_isElemAb hA
-    have hcommB := comm_of_isElemAb hB4
+    have hcommA := S59.comm_elemAb hA
+    have hcommB := S59.comm_elemAb hB4
     have hle : A ⊓ B ≤ B ⊓ Cen d := fun y hy => by
       refine ⟨hy.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       rw [← hβz]
@@ -437,7 +421,7 @@ theorem ff81_5_1 :
         _ = β * z * y := (mul_assoc _ _ _).symm
     have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [hme]; exact le_of_le_of_eq hK (by norm_num))
     have hbC : b ∈ B ⊓ Cen d :=
-      ⟨hbB, Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_conj hdb).eq.symm⟩
+      ⟨hbB, Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_sg hdb).eq.symm⟩
     rw [← heq] at hbC
     exact hnot 1 (Subgroup.one_mem _) (by simpa using hbC.1)
   ·
@@ -454,14 +438,14 @@ theorem ff81_5_1 :
       (nA nw hnw _ (by rw [hw']; group)) (nA (i0 * nw) (Subgroup.mul_mem _ hi0 hnw) _ ?_)
       (nA (i1 * nw) (Subgroup.mul_mem _ hi1 hnw) _ ?_)
       (nA (i0 * i1 * nw) (Subgroup.mul_mem _ (Subgroup.mul_mem _ hi0 hi1) hnw) _ ?_)
-    · rw [show (i0 * nw) * b * (i0 * nw)⁻¹ = i0 * (nw * b * nw⁻¹) * i0⁻¹ by group, hw', conj4,
+    · rw [show (i0 * nw) * b * (i0 * nw)⁻¹ = i0 * (nw * b * nw⁻¹) * i0⁻¹ by group, hw', conj_mul4,
         f0, f1, f2, f3]
       group
-    · rw [show (i1 * nw) * b * (i1 * nw)⁻¹ = i1 * (nw * b * nw⁻¹) * i1⁻¹ by group, hw', conj4,
+    · rw [show (i1 * nw) * b * (i1 * nw)⁻¹ = i1 * (nw * b * nw⁻¹) * i1⁻¹ by group, hw', conj_mul4,
         g0, g1, g2, g3]
       group
     · rw [show (i0 * i1 * nw) * b * (i0 * i1 * nw)⁻¹ = i0 * (i1 * (nw * b * nw⁻¹) * i1⁻¹) * i0⁻¹
-        by group, hw', conj4, g0, g1, g2, g3, conj4, f0, f1', f2, f3]
+        by group, hw', conj_mul4, g0, g1, g2, g3, conj_mul4, f0, f1', f2, f3]
       group
   ·
     have h1 : A ⊓ B = B :=

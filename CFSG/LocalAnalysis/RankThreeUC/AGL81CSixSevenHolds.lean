@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSixSeven
 public import Certificates.Certificate1255001
 import CFSG.LocalAnalysis.RankThreeUC.GL33.Classes
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

@@ -17,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {B : Subgroup G} {x : G} {L D
 theorem ggKd_eq_of_le_component {K : Subgroup G}
     (hK : IsComponentOf K (ggG0 p B x L D J ⊓ Subgroup.centralizer {d}))
     (hJ : CFSG.Assembly.IsQuasisimple ↥J) (hJK : J ≤ K) : ggKd p B x L D J d = K := by
-  have hKE := le_largeEvenLayer hK
+  have hKE := ggLe_layer hK
   have hJE := hJK.trans hKE
   have hle : ggKd p B x L D J d ≤ K := by
     refine iSup₂_le fun a ha => ?_

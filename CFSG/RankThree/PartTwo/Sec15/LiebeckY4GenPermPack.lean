@@ -2,14 +2,13 @@ module
 
 public import CFSG.Permutation.FinPackWalk
 public import CFSG.Permutation.FinPackList
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.LiebeckY4Pack
 
 open Equiv CFSG.Permutation.FinPack
-
-theorem h16 : 6 ≤ 16 := by norm_num
 
 theorem enc_one : enc (1 : Perm (Fin 6)) = 5517840 := by decide +kernel
 
@@ -40,18 +39,18 @@ theorem conj_six_K : ∀ g : Perm (Fin 6), g ^ 3 = 1 → g ≠ 1 →
   intro g h3 h1
   have hw := walkK_sound conj_walk g
   have hc : Nat.beq (mulK 6 (enc g) (mulK 6 (enc g) (enc g))) 5517840 = true := by
-    rw [← enc_mul h16, ← enc_mul h16, ← enc_one, ← pow_three]
-    exact (beq_enc_iff h16).2 h3
+    rw [← enc_mul six_le, ← enc_mul six_le, ← enc_one, ← pow_three]
+    exact (beq_enc_iff six_le).2 h3
   have hn : Nat.beq (enc g) 5517840 = false := by
     rw [← enc_one]
-    exact beq_enc_false h16 h1
+    exact beq_enc_false six_le h1
   rw [qConj.eq_1, hc, hn] at hw
   simp only [Bool.not_false, Bool.and_self, Bool.not_true, Bool.false_or] at hw
   obtain ⟨d, hd, hdc⟩ := anyK_iff.1 hw
   obtain ⟨c, rfl⟩ := exists_enc_of_permValidK (allK_iff.1 valid_check d hd)
   refine ⟨c, ?_⟩
   rw [← enc_t1, ← enc_t2] at hdc
-  simp only [← enc_mul h16, Bool.or_eq_true, beq_enc_iff h16] at hdc
+  simp only [← enc_mul six_le, Bool.or_eq_true, beq_enc_iff six_le] at hdc
   rcases hdc with e | e
   · left
     rw [e, mul_inv_cancel_right]

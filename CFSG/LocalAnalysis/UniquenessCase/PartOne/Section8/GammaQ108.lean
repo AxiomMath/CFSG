@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 public import CFSG.GroupTheory.PGroup.ElemAbelianSq
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -36,7 +37,7 @@ theorem rankThreeGamma_one_le_of_forall_e9
       norm_num
     have h1 : 1 ≤ CFSG.Open.pRank 3 E := by omega
     have hNE : Subgroup.normalizer (E : Set G) ≤ CFSG.Open.rankThreeGamma 1 3 E :=
-      CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (le_refl E) h1
+      GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (le_refl E) h1
     exact E.le_normalizer.trans (hNE.trans (hE9 E hEQ hEel hEcard))
   have hQM : Q ≤ M := by
     intro x hx
@@ -46,7 +47,7 @@ theorem rankThreeGamma_one_le_of_forall_e9
     · obtain ⟨E, hxE, hEQ, hEel, hEcard⟩ := hE9contain x hx hx1
       exact hE9_le_M E hEQ hEel hEcard hxE
   unfold CFSG.Open.rankThreeGamma
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro Q' hQ'Q hQ'rank
   by_cases hcyc : IsCyclic Q'
   ·
@@ -85,7 +86,7 @@ theorem rankThreeGamma_one_le_of_forall_e9
     calc Subgroup.normalizer (Q' : Set G)
         = Subgroup.normalizer (Subgroup.zpowers x : Set G) := by rw [heq]
       _ ≤ CFSG.Open.rankThreeGamma 1 3 E :=
-        CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hxpowE hzpowrank
+        GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hxpowE hzpowrank
       _ ≤ M := hE9 E hEQ hEel hEcard
   ·
     have hQp : IsPGroup 3 Q := by

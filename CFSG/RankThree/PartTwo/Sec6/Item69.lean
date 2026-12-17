@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,14 +11,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.Ra
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_commutator_le {L X : Subgroup G} (h : ⁅L, X⁆ ≤ L) :
-    X ≤ Subgroup.normalizer (L : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun t ht x hx => ?_
-  have h1 : ⁅x⁻¹, t⁆ ∈ L := h (Subgroup.commutator_mem_commutator (inv_mem hx) ht)
-  rw [commutatorElement_def, inv_inv] at h1
-  have h2 := L.mul_mem hx h1
-  rwa [show x * (x⁻¹ * t * x * t⁻¹) = t * x * t⁻¹ by group] at h2
 
 theorem rank3II_6_9 (h45 : Sec4.Item4_5) (h49 : Sec4.Item4_9) : Item6_9 := by
   intro G _ _ hG A hA E hE T hT B hBE hBab hB9
@@ -35,7 +28,7 @@ theorem rank3II_6_9 (h45 : Sec4.Item4_5) (h49 : Sec4.Item4_9) : Item6_9 := by
   obtain ⟨-, hEL, hLE, hL0, -⟩ := props_of_moved hG h45 h49 hA hE hbE hb1 hL hV2
     (hVS.trans inf_le_right) hEV (hVF.le.trans (Subgroup.commutator_mono le_rfl hBE)) hVL hLV
   refine ⟨b, hbB, hb1, L, ⟨lZero_subset_lZeroUnion hE.1 hE.2 hL0, hL⟩, fun hLT => ?_⟩
-  have hTL := le_normalizer_of_commutator_le (hLT.trans (theta_le L))
+  have hTL := le_normalizer_of_commutator_le_self (hLT.trans (theta_le L))
   have hLT' := commutator_eq_of_mem_fourGroups hA hE hT.1 hbE hb1 (hTE hbE) hL hEL hLE hTL hVS
     hVL hLV
   rw [hLT'] at hLT

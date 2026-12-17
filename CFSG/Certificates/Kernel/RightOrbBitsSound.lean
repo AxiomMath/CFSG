@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.RightOrbBits
 public import CFSG.Certificates.Kernel.ConjOrbSound
 import CFSG.Certificates.Kernel.Spor.PackWord
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -47,9 +48,6 @@ theorem testBit_imgK' (n w g c j : Nat) :
     Nat.testBit (imgK n w g c) j = (decide (j < n) && Nat.testBit c (pg w (mask w) g j)) :=
   testBit_imgK n w g c n j
 
-theorem testBit_ge {n c q : Nat} (hc : c < 2 ^ n) (hq : n ≤ q) : Nat.testBit c q = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hc (Nat.pow_le_pow_right (by norm_num) hq))
-
 theorem decB_get {n c : Nat} (hc : c < 2 ^ n) (q : Nat) :
     (decB n c)[q]! = cond (Nat.testBit c q) 1 0 := by
   by_cases hq : q < n
@@ -67,7 +65,7 @@ theorem comp_decB {n w g c : Nat} (hc : c < 2 ^ n) :
   intro i h1 h2
   have hi : i < n := by simpa [compA] using h1
   simp only [compA, decB, Array.getElem_ofFn]
-  rw [← decB, decB_get hc, unpack_get' hi, testBit_imgK']
+  rw [← decB, decB_get hc, SporSch.unpack_getT hi, testBit_imgK']
   simp [hi]
 
 theorem decB_inj {n c₁ c₂ : Nat} (h₁ : c₁ < 2 ^ n) (h₂ : c₂ < 2 ^ n) (h : decB n c₁ = decB n c₂) :
@@ -103,7 +101,7 @@ theorem closPtB_spec {n w ng N : Nat} {G T E : Nat → Nat} {i : Nat}
     (h : closPtB n w ng N G T E i = true) :
     T i < 2 ^ n ∧ ∀ k < ng, fget (E i) k 20 < N ∧ imgK n w (G k) (T i) = T (fget (E i) k 20) := by
   unfold closPtB at h
-  rw [ConjOrb.strictB_eq, ConjOrb.strictB_eq, bAnd_iff] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
   refine ⟨?_, fun k hk => ?_⟩
   · have := Nat.blt_eq.mp h.1
     have e : Nat.shiftLeft 1 n = 2 ^ n := by
@@ -111,7 +109,7 @@ theorem closPtB_spec {n w ng N : Nat} {G T E : Nat → Nat} {i : Nat}
       rw [Nat.shiftLeft_eq, Nat.one_mul]
     rwa [e] at this
   · have h2 := allN_spec h.2 k hk
-    rw [ConjOrb.strictB_eq, bAnd_iff] at h2
+    rw [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h2
     exact ⟨Nat.blt_eq.mp h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem arrBfs_of_bits {n w ng ngc N r fuel : Nat} {G T E D S : Nat → Nat}

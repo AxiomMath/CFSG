@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneFinkelsteinBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,10 +17,6 @@ theorem map_pow_of_comm {f : U → U} (hf : ∀ u, f (y u) = y (f u)) (k : ℕ) 
   | zero => rfl
   | succ k ih =>
     rw [pow_succ', MulAut.mul_apply, hf, ih, MulAut.mul_apply]
-
-theorem pow_pow_apply_comm (s : MulAut U) (i k : ℕ) (u : U) :
-    (s ^ i) ((s ^ k) u) = (s ^ k) ((s ^ i) u) := by
-  rw [← MulAut.mul_apply, ← MulAut.mul_apply, ← pow_add, ← pow_add, add_comm]
 
 namespace Hyp
 

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4LinNSL
 public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4Shape
 public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4PSL
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InvClassLb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

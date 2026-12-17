@@ -9,43 +9,10 @@ namespace CFSG.RankThree.PartTwo.Sec8.Hering611
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem normalizer_le_normalizer_pCoreOf_centralizer (V : Subgroup G) :
-    Subgroup.normalizer (V : Set G) ≤
-      Subgroup.normalizer
-        ((CFSG.Open.pCoreOf 2 (Subgroup.centralizer (V : Set G)) : Subgroup G) : Set G) := by
-  have key : ∀ m ∈ Subgroup.normalizer (V : Set G), ∀ c ∈ Subgroup.centralizer (V : Set G),
-      m * c * m⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro m hm c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro v hv
-    have hv' : m⁻¹ * v * m ∈ V := by
-      refine (Subgroup.mem_normalizer_iff.mp hm (m⁻¹ * v * m)).2 ?_
-      rwa [show m * (m⁻¹ * v * m) * m⁻¹ = v by group]
-    have h1 := hc (m⁻¹ * v * m) hv'
-    calc v * (m * c * m⁻¹) = m * ((m⁻¹ * v * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * v * m)) * m⁻¹ := by rw [h1]
-      _ = m * c * m⁻¹ * v := by group
-  refine le_trans ?_ (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2
-    (Subgroup.centralizer (V : Set G)))
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => key n hn c hc, fun hc => ?_⟩
-  have := key n⁻¹ (inv_mem hn) (n * c * n⁻¹) hc
-  rwa [inv_inv, show n⁻¹ * (n * c * n⁻¹) * n = c by group] at this
-
-omit [Finite G] in
 theorem isPGroup_sup_of_le_normalizer {p : ℕ} [Fact p.Prime] {U P : Subgroup G}
     (hU : IsPGroup p U) (hP : IsPGroup p P) (hPU : P ≤ Subgroup.normalizer (U : Set G)) :
     IsPGroup p (U ⊔ P : Subgroup G) :=
   IsPGroup.to_sup_of_normal_left' hU hP hPU
-
-omit [Finite G] in
-theorem mem_normalizer_sup {U W : Subgroup G} {x : G}
-    (hU : x ∈ Subgroup.normalizer (U : Set G)) (hW : x ∈ Subgroup.normalizer (W : Set G)) :
-    x ∈ Subgroup.normalizer ((U ⊔ W : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hU hW ⊢
-  rw [Subgroup.map_sup, hU, hW]
 
 theorem disjoint_zpowers_of_not_mem {K B : Subgroup G} {d : G} (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1)
     (hdK : d ∉ K) (hBK : B ≤ K) : Disjoint (Subgroup.zpowers d) B := by

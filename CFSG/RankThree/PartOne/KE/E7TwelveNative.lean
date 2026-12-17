@@ -123,7 +123,7 @@ theorem mem_center_of_e7T12Mul_eq_one {A B C : SL2 K} (h : e7T12Mul K (A, B, C) 
 theorem e7T12Mul_HSL_self {u : Kˣ} (hu : u * u = 1) :
     e7T12Mul K (HSL u, HSL u, HSL u) = 1 := by
   obtain ⟨hα, hβ, hγ⟩ := e7T12_isRoot
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun δ hδ => ?_)
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun δ hδ => ?_)
   · rw [e7T12Mul_apply, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       rootSL2_HSL_hVec hγ, rootSL2_HSL_hVec hβ, rootSL2_HSL_hVec hα, Units.val_one,
       one_apply_eq_self]
@@ -182,7 +182,7 @@ theorem e7T12Word_smul :
     (coxeterSystem Tag.E7).wordProd e7T12Word • e7T12Alpha = e7T12Beta ∧
       (coxeterSystem Tag.E7).wordProd e7T12Word • e7T12Beta = e7T12Gamma ∧
       (coxeterSystem Tag.E7).wordProd e7T12Word • e7T12Gamma = e7T12Alpha := by
-  simp only [wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide +kernel
 
 variable (K) in

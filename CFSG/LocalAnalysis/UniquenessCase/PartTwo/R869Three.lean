@@ -35,6 +35,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.OpenThree.R82Exits
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight69R873
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Case812Setup
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.R82Setup
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -60,7 +61,7 @@ theorem r869_dataOfSetup_of_inputs
   have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hG3 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hSE3 : PartOne.Section7.StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hK36 := UCK.k36_of_eqlStar
       (UCK.k36EqlStar_of_catalog CFSG.LieType.SeitzGeneration.kFactSeitzRankTwo_holds
@@ -73,7 +74,7 @@ theorem r869_dataOfSetup_of_inputs
   have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   have h847 : UC22.R847ThinNe3 (dataOfSetup hS S) :=
     UC22.r847ThinNe3_dataOfSetup hSE5 PartOne.Section7.stronglyEmbeddedFiveZ_holds
@@ -85,7 +86,7 @@ theorem r869_dataOfSetup_of_inputs
           CFSG.LocalAnalysis.UniquenessCase.UCK.kFactSmallIdent_holds
           CFSG.LocalAnalysis.UniquenessCase.UCK.kFactOneLieTorus_holds
           CFSG.LocalAnalysis.UniquenessCase.UCK.stronglyEmbeddedCyclicOuter_holds
-          CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+          AGLEmbedding.kFactCatalogSchreier
           CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4) hSg
       (PartOne.Section8.sec7CoreOdd_dataOfSetup hSE5 hS hUC hC S) h847
   have h872 : PartOne.Section8.R872 (dataOfSetup hS S) :=

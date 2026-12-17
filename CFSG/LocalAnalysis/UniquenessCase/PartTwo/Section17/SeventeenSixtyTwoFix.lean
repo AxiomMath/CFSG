@@ -16,6 +16,10 @@ public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.GroupTheory.PCore.InfPCoreOf
 public import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ShapeDisjoint
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.LieModelOrders_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -102,7 +106,7 @@ theorem four_le_card_pCoreOf_inf_centralizer_mul (D : Data G) {V₀ V L : Subgro
   have hMQ : D.M ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M
   have hLQ : L ≤ D.M := s13_le_of_mem_calC ctx.memC
-  have hbM : b ∈ D.M := (mem_centOverO2_iff.mp hbCL).1
+  have hbM : b ∈ D.M := (UC410.mem_centOverO2_iff_uc410.mp hbCL).1
   let S : Set G := (Q : Set G) ∪ (L : Set G) ∪ ({b} : Set G)
   let N : Subgroup G := Subgroup.closure S
   have hQN : Q ≤ N := by
@@ -173,8 +177,8 @@ theorem four_le_card_pCoreOf_inf_centralizer_mul (D : Data G) {V₀ V L : Subgro
     have hchar : Subgroup.normalizer (L : Set G) ≤
         Subgroup.normalizer (pCoreOf 2 L : Set G) := by
       simpa [pCoreOf] using
-        CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-          (H := L) (K := CFSG.pCore 2 ↥L)
+        Holt.General.NoRelevant.normalizer_le_normalizer_map
+          (M := L) (K := CFSG.pCore 2 ↥L)
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer
       (N := pCoreOf 2 L) (H := D.M) (r := 2) ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLQ)
       (hnormL.trans hchar) (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
@@ -204,7 +208,7 @@ theorem four_le_card_pCoreOf_inf_centralizer_mul (D : Data G) {V₀ V L : Subgro
     intro x
     obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L) x
     have hbcomm : b * (l : G) * b⁻¹ * (l : G)⁻¹ ∈ pCoreOf 2 L :=
-      (mem_centOverO2_iff.mp hbCL).2 l l.2
+      (UC410.mem_centOverO2_iff_uc410.mp hbCL).2 l l.2
     have h1 : ρN ⟨b * (l : G) * b⁻¹ * (l : G)⁻¹, hO2LN hbcomm⟩ = 1 :=
       htrivL _ hbcomm
     have hGLcomm : ρN ⟨b, hbN⟩ * ρN ⟨l, hLN l.2⟩ =
@@ -500,7 +504,7 @@ theorem four_le_card_pCoreOf_inf_centralizer_mul (D : Data G) {V₀ V L : Subgro
     rw [CFSG.Walter.JT.card_fixedPointSubgroup_conjAct_top A R₁ hAx]
     rw [show Subgroup.centralizer (A : Set G) =
       Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) from rfl]
-    rw [CFSG.Walter.JT.inf_centralizer_zpowers]
+    rw [inf_centralizer_zpowers]
   have h4R : 4 ≤ Nat.card ↥(R₁ ⊓ Subgroup.centralizer ({x} : Set G)) := by
     rw [← hcardR]
     exact h4R₁
@@ -633,13 +637,13 @@ theorem normalizer_zpowers_le_of_mem_centralizer_sylow {D : Data G}
   have hAU : UniqueMax D.M A :=
     h63 3 Nat.prime_three (by norm_num) A hAM hAea hAcard hΓA
   have hEaZ : IsElemAbelian 3 (Subgroup.zpowers z) :=
-    CFSG.Open.isElemAbelian_zpowers (by simpa [hz3] using pow_orderOf_eq_one z)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [hz3] using pow_orderOf_eq_one z)
   have hzrank : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers z) := by
     have h := CFSG.SectionRank.le_pRank (p := 3) (by norm_num)
       (le_refl (Subgroup.zpowers z)) hEaZ (k := 1)
       (by rw [Nat.card_zpowers, hz3]; norm_num)
     simpa using h
-  exact (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+  exact (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
     (Subgroup.zpowers_le.mpr hzA) hzrank).trans hΓA
 
 theorem normalizer_elemAbelian_centralizing_sylow_le {D : Data G}
@@ -716,13 +720,13 @@ theorem normalizer_zpowers_le_of_mem_centOverO2 {D : Data G}
   have hBcentral : ∀ a ∈ Subgroup.zpowers b', CentralizesBar a L := by
     intro a ha
     have haCL : a ∈ F08.CentOverO2 D.M L := Subgroup.zpowers_le.mpr hb'CL ha
-    exact (uc22p21d_centralizesBar_iff).mpr fun l hl => (mem_centOverO2_iff.mp haCL).2 l hl
+    exact (uc22p21d_centralizesBar_iff).mpr fun l hl => (UC410.mem_centOverO2_iff_uc410.mp haCL).2 l hl
   have hsupB : (L ⊓ Subgroup.centralizer (Subgroup.zpowers b' : Set G)) ⊔
       pCoreOf 2 L = L :=
     uc22p21d_sup_pCore_eq Nat.prime_three (by norm_num) hBcard hBcentral
   have h869N : F08.R869N D := F08.R869N_of_R869 D h869
   exact h869N L hLM hLnormM hLprod hnthin 3 Nat.prime_three (by norm_num)
-    (Subgroup.zpowers b') (Subgroup.zpowers_le.mpr (mem_centOverO2_iff.mp hb'CL).1)
+    (Subgroup.zpowers b') (Subgroup.zpowers_le.mpr (UC410.mem_centOverO2_iff_uc410.mp hb'CL).1)
     hBcard hsupB
 
 theorem normalizer_zpowers_le_of_mem_sup_centralizing_sylow {D : Data G}
@@ -755,7 +759,7 @@ theorem normalizer_zpowers_le_of_mem_sup_centralizing_sylow {D : Data G}
       exact (Subgroup.mem_centralizer_iff.mp hxcenP a (hAP ha)).symm
     have hcent_eq : Subgroup.centralizer ({x} : Set G) =
         Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-      simpa using (CFSG.Walter.JT.inf_centralizer_zpowers (⊤ : Subgroup G) x).symm
+      simpa using (inf_centralizer_zpowers (⊤ : Subgroup G) x).symm
     exact hAC.trans (hcent_eq ▸ Subgroup.centralizer_le_normalizer _)
   have hxcard : Nat.card (Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers, hx3]
@@ -817,7 +821,7 @@ theorem normalizer_zpowers_le_of_mem_sup_centralizing_sylow {D : Data G}
     exact h
   have h69le' : Nat.card ↥(pCoreOf 2 D.M ⊓
       Subgroup.centralizer ({x} : Set G)) ≤ 2 := by
-    simpa [CFSG.Walter.JT.inf_centralizer_zpowers] using h69le
+    simpa [inf_centralizer_zpowers] using h69le
   omega
 
 theorem exists_elemAbelian_three_central_sylow (D : Data G) {V₀ V L : Subgroup G} {p : ℕ}
@@ -856,7 +860,7 @@ theorem exists_elemAbelian_three_central_sylow (D : Data G) {V₀ V L : Subgroup
   have hbM : b ∈ D.M := hKM hbK
   have hKcent : K ≤ F08.CentOverO2 D.M L := by
     intro k hk
-    rw [mem_centOverO2_iff]
+    rw [UC410.mem_centOverO2_iff_uc410]
     refine ⟨hKM hk, fun l hl => ?_⟩
     have hcomm : ⁅l, k⁆ ∈ pCoreOf 2 L :=
       (PartTwo.calC_commutator_le_of_ne ctx.memC hKcalM hKne.symm
@@ -864,7 +868,7 @@ theorem exists_elemAbelian_three_central_sylow (D : Data G) {V₀ V L : Subgroup
     simpa [commutatorElement_def, mul_assoc] using (pCoreOf 2 L).inv_mem hcomm
   have hbCL : b ∈ F08.CentOverO2 D.M L := hKcent hbK
   have hbCB : CentralizesBar b L :=
-    (uc22p21d_centralizesBar_iff).mpr fun l hl => (mem_centOverO2_iff.mp hbCL).2 l hl
+    (uc22p21d_centralizesBar_iff).mpr fun l hl => (UC410.mem_centOverO2_iff_uc410.mp hbCL).2 l hl
   have hCLnormM : D.M ≤ Subgroup.normalizer (F08.CentOverO2 D.M L : Set G) := by
     rw [centOverO2_eq_centSection]
     exact centSection_le_normalizer hLnormM
@@ -880,7 +884,7 @@ theorem exists_elemAbelian_three_central_sylow (D : Data G) {V₀ V L : Subgroup
     have hmCB : CentralizesBar (m : G) L := uc22p21d_centralizesBar_of_mem_zpowers hbCB hmG
     let cl : ↥D.M := m * l * m⁻¹ * l⁻¹
     have hclO : (cl : G) ∈ pCoreOf 2 D.M :=
-      (CFSG.LocalAnalysis.UniquenessCase.UC22.P22s.pCoreOf_le_of_isSubnormal ctx.memC.1)
+      (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal ctx.memC.1)
         (hmCB.2 (l : G) hlL)
     have hclPC : cl ∈ CFSG.pCore 2 ↥D.M := by
       obtain ⟨y', hy', hy'cl⟩ := Subgroup.mem_map.mp hclO
@@ -957,7 +961,7 @@ theorem exists_elemAbelian_three_central_sylow (D : Data G) {V₀ V L : Subgroup
     obtain ⟨hxA, hxCL⟩ := Subgroup.mem_inf.mp hx
     have hxL : x ∈ L := hAsylL.le hxA
     have hxCB : CentralizesBar x L :=
-      (uc22p21d_centralizesBar_iff).mpr fun l hl => (mem_centOverO2_iff.mp hxCL).2 l hl
+      (uc22p21d_centralizesBar_iff).mpr fun l hl => (UC410.mem_centOverO2_iff_uc410.mp hxCL).2 l hl
     have hxCM : x ∈ CFSG.Quasithin.centralizerMod (pCoreOf 2 L)
         (Subgroup.normalizer (L : Set G)) L :=
       ⟨hxCB.1, CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L hxCB.1, hxCB.2⟩
@@ -997,7 +1001,7 @@ theorem exists_elemAbelian_three_central_sylow (D : Data G) {V₀ V L : Subgroup
     omega
   have hZne : (A.subgroupOf P) ⊓ Subgroup.center ↥P ≠ ⊥ :=
     Group.IsNilpotent.inf_center_ne_bot_of_normal hAne
-  obtain ⟨zP, hzPmem, hzPne⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hZne
+  obtain ⟨zP, hzPmem, hzPne⟩ := exists_ne_one_of_ne_bot hZne
   let z : G := zP
   have hzA : z ∈ A := Subgroup.mem_subgroupOf.mp hzPmem.1
   have hzL : z ∈ L := hAsylL.le hzA
@@ -1096,7 +1100,7 @@ theorem exists_elemAbelian_three_central_sylow (D : Data G) {V₀ V L : Subgroup
         exact Subgroup.mem_subgroupOf.mp hxN
       exact hz_not_b' ((hle (Subgroup.mem_zpowers z)).1)
   have hz_normalizes : z ∈ Subgroup.normalizer (Subgroup.zpowers b' : Set G) := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj]
+    rw [sz32b_mem_normalizer_iff_map]
     apply Subgroup.eq_of_le_of_card_ge
     · rw [Subgroup.map_le_iff_le_comap]
       intro y hy
@@ -1125,10 +1129,10 @@ theorem exists_elemAbelian_three_central_sylow (D : Data G) {V₀ V L : Subgroup
   have hEea : IsElemAbelian 3 E := by
     have hzEa : CFSG.IsElementaryAbelian 3 ↥(Subgroup.zpowers z) :=
       (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).mpr
-        (CFSG.Open.isElemAbelian_zpowers (by simpa [hz3] using pow_orderOf_eq_one z))
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [hz3] using pow_orderOf_eq_one z))
     have hbEa : CFSG.IsElementaryAbelian 3 ↥(Subgroup.zpowers b') :=
       (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).mpr
-        (CFSG.Open.isElemAbelian_zpowers (by simpa [hb'3] using pow_orderOf_eq_one b'))
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [hb'3] using pow_orderOf_eq_one b'))
     have hle : Subgroup.zpowers b' ≤ Subgroup.centralizer (Subgroup.zpowers z : Set G) := by
       intro y hy
       rw [Subgroup.mem_centralizer_iff]
@@ -1191,7 +1195,7 @@ theorem exists_elemAbelian_three_central_sylow (D : Data G) {V₀ V L : Subgroup
         intro hbot
         rw [hbot, Subgroup.card_bot] at hcardQ
         norm_num at hcardQ
-      obtain ⟨x, hxQ, hx1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hQne
+      obtain ⟨x, hxQ, hx1⟩ := exists_ne_one_of_ne_bot hQne
       have hx3 : orderOf x = 3 := by
         have hdvd2 : orderOf x ∣ Nat.card Q := Subgroup.orderOf_dvd_natCard Q hxQ
         rw [hcardQ] at hdvd2
@@ -1217,6 +1221,6 @@ theorem exists_elemAbelian_three_central_sylow (D : Data G) {V₀ V L : Subgroup
           rw [hb'x]; exact hb'_norm
         · exact hcross x hxE hx3 hxz hxb
   refine ⟨E, P, hEP, hEcentP, hEea, hEcard, hPsyl, ?_⟩
-  exact CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall hQ
+  exact UniqueFourCatalog.glbCore_le_of hQ
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13EndAE8D
 public import CFSG.ClassicalInvolution.Q3.Sec13EndAE8K
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Models
 
 public section
 
@@ -112,60 +114,6 @@ theorem ae8j_cycle3_ne_two_pow (k : ℕ) :
   have h3 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
   norm_num at h3
 
-theorem ae8j_comm_central {X : Type} [Group X] {k k' : X} (hk : k ∈ Subgroup.center X)
-    (hk' : k' ∈ Subgroup.center X) (p q : X) : ⁅k * p, k' * q⁆ = ⁅p, q⁆ := by
-  have hk1 : ∀ w : X, k * w * k⁻¹ = w := fun w => by
-    rw [← Subgroup.mem_center_iff.mp hk w]
-    group
-  have hk2 : ∀ w : X, k' * w * k'⁻¹ = w := fun w => by
-    rw [← Subgroup.mem_center_iff.mp hk' w]
-    group
-  have hpk : p * k' = k' * p := Subgroup.mem_center_iff.mp hk' p
-  have e1 : (k * p) * (k' * q) * (k * p)⁻¹ = k' * (p * q * p⁻¹) := by
-    calc (k * p) * (k' * q) * (k * p)⁻¹ = k * (p * (k' * q) * p⁻¹) * k⁻¹ := by group
-      _ = p * (k' * q) * p⁻¹ := hk1 _
-      _ = (p * k') * q * p⁻¹ := by group
-      _ = (k' * p) * q * p⁻¹ := by rw [hpk]
-      _ = k' * (p * q * p⁻¹) := by group
-  calc ⁅k * p, k' * q⁆ = (k * p) * (k' * q) * (k * p)⁻¹ * (k' * q)⁻¹ := by
-        rw [commutatorElement_def]
-    _ = k' * (p * q * p⁻¹) * (k' * q)⁻¹ := by rw [e1]
-    _ = k' * (p * q * p⁻¹ * q⁻¹) * k'⁻¹ := by group
-    _ = p * q * p⁻¹ * q⁻¹ := hk2 _
-    _ = ⁅p, q⁆ := by rw [commutatorElement_def]
-
-theorem Chart.perm_one_of_normal_isPGroup (N : Subgroup ↥(AE.aeSub 6)) [N.Normal]
-    (h2 : IsPGroup 2 N) : ∀ n ∈ N, (n : AE.Wr 6).perm = 1 := by
-  have hsign : ∀ g : ↥(AE.aeSub 6), Equiv.Perm.sign (g : AE.Wr 6).perm = 1 :=
-    fun g => (AE.mem_aeSub.mp g.2).2
-  let f : ↥(AE.aeSub 6) →* Equiv.Perm (Fin 6) :=
-    { toFun := fun g => (g : AE.Wr 6).perm, map_one' := rfl, map_mul' := fun _ _ => rfl }
-  let ρ : ↥(AE.aeSub 6) →* alternatingGroup (Fin 6) :=
-    f.codRestrict (alternatingGroup (Fin 6))
-      (fun g => Equiv.Perm.mem_alternatingGroup.mpr (hsign g))
-  have hρ : Function.Surjective ρ := by
-    intro τ
-    exact ⟨⟨AE.Wr.ofPerm (τ : Equiv.Perm (Fin 6)),
-      ae8b1_ofPerm_mem (Equiv.Perm.mem_alternatingGroup.mp τ.2)⟩, Subtype.ext rfl⟩
-  have : (N.map ρ).Normal := Subgroup.Normal.map ‹N.Normal› ρ hρ
-  rcases alternatingGroup.normal_subgroup_eq_bot_or_eq_top (α := Fin 6) (by simp)
-      (N := N.map ρ) with h | h
-  · intro n hn
-    have hmem : ρ n ∈ N.map ρ := Subgroup.mem_map_of_mem _ hn
-    rw [h, Subgroup.mem_bot] at hmem
-    exact congrArg Subtype.val hmem
-  · exfalso
-    have hσ : Equiv.swap (0 : Fin 6) 1 * Equiv.swap (1 : Fin 6) 2 ∈ alternatingGroup (Fin 6) :=
-      ae8j_cyc_mem (by decide) (by decide)
-    have hc : (⟨_, hσ⟩ : alternatingGroup (Fin 6)) ∈ N.map ρ := by
-      rw [h]
-      exact Subgroup.mem_top _
-    obtain ⟨k, hk⟩ := (h2.map ρ) ⟨_, hc⟩
-    have h4 := congrArg (fun x : ↥(N.map ρ) => ((x : alternatingGroup (Fin 6)) :
-      Equiv.Perm (Fin 6))) hk
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at h4
-    exact ae8j_cycle3_ne_two_pow k h4
-
 theorem Chart.H0_inf_zGroup (H : End18.Hyp Ω) (c : Chart Ω u) : c.H0 ⊓ zGroup Ω = ⊥ := by
   rw [eq_bot_iff]
   rintro g ⟨hg0, hgD⟩
@@ -241,7 +189,7 @@ theorem Points.ker_eq_centralizer (_H : End18.Hyp Ω) {c : Chart Ω u} {co : Coo
       intro s
       have hcomm : g * ((pt.E.symm s : ↥(Delta u)) : G) =
           ((pt.E.symm s : ↥(Delta u)) : G) * g :=
-        (Subgroup.mem_centralizer_iff.mp hg _ (ae8d_delta_mem_zGroup cl (pt.E.symm s).2)).symm
+        (Subgroup.mem_centralizer_iff.mp hg _ (ae8c_e89_mem_zGroup cl (pt.E.symm s).2)).symm
       have hx : ((pt.E.symm s : ↥(Delta u)) : G) =
           g * ((pt.E.symm s : ↥(Delta u)) : G) * g⁻¹ := by
         rw [hcomm]
@@ -284,7 +232,7 @@ theorem pCore_eq_zGroup (H : End18.Hyp Ω) {c : Chart Ω u} {co : Coords c}
     (cl : Classes co) (pt : Points u) : pCore 2 G = zGroup Ω := by
   classical
   have hΩ : ConjInvariant Ω := H.endHyp.thmD.hyp.conjInvariant
-  have hDn : (zGroup Ω).Normal := Chart.ae8b2_zGroup_normal hΩ
+  have hDn : (zGroup Ω).Normal := deb_zGroup_normal_of hΩ
   have hQK : pCore 2 G = pt.π.ker := by
     rw [Points.ker_eq_centralizer H cl pt, H.centralizer_zGroup_eq_pCore]
   have hDK : zGroup Ω ≤ pt.π.ker := by
@@ -334,7 +282,7 @@ theorem pCore_eq_zGroup (H : End18.Hyp Ω) {c : Chart Ω u} {co : Coords c}
   let N : Subgroup ↥(AE.aeSub 6) := K.map c.ψ.toMonoidHom
   have hNn : N.Normal := Subgroup.Normal.map hKn c.ψ.toMonoidHom c.ψ.surjective
   have hN2 : IsPGroup 2 N := hK2.map c.ψ.toMonoidHom
-  have hpermN : ∀ n ∈ N, (n : AE.Wr 6).perm = 1 := Chart.perm_one_of_normal_isPGroup N hN2
+  have hpermN : ∀ n ∈ N, (n : AE.Wr 6).perm = 1 := Sit16.e16b6_perm_one_of_normal N hN2
   obtain ⟨ι, hι⟩ := Points.map_H0_eq_altOn H cl pt
   have hH0' : (c.H0.map (QuotientGroup.mk' (zGroup Ω))) ⊓ ρ.ker = ⊥ := by
     rw [eq_bot_iff]
@@ -388,7 +336,7 @@ theorem pCore_eq_zGroup (H : End18.Hyp Ω) {c : Chart Ω u} {co : Coords c}
     have hkc' : k' ∈ Subgroup.center (G ⧸ zGroup Ω) := hcent (hk' ▸ hky)
     have hxk : x = k * f a := by rw [hk]; group
     have hyk : y = k' * f b := by rw [hk']; group
-    rw [hxk, hyk, ae8j_comm_central hkc hkc' (f a) (f b), ← map_commutatorElement]
+    rw [hxk, hyk, commutator_central_mul hkc hkc' (f a) (f b), ← map_commutatorElement]
     exact MonoidHom.mem_range.mpr ⟨_, rfl⟩
   have hkerbot : ρ.ker = ⊥ := by
     rw [eq_bot_iff]

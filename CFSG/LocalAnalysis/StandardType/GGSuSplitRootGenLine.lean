@@ -20,10 +20,6 @@ private theorem mem_lineCoords_inl {m i : Fin r} :
     (.inl i : HypIndex r ε) ∈ lineCoords m ↔ i = m := by
   simp [lineCoords]
 
-private theorem mem_lineCoords_z (m : Fin r) (k : Fin ε) :
-    (.inr (.inl k) : HypIndex r ε) ∈ lineCoords m := by
-  simp [lineCoords]
-
 private theorem mem_lineCoords_inr {m i : Fin r} :
     (.inr (.inr i) : HypIndex r ε) ∈ lineCoords m ↔ i = m := by
   simp [lineCoords]

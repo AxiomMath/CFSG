@@ -6,6 +6,9 @@ public import CFSG.GH74.Generic.BProg.B3.S3T5L3F
 public import CFSG.GH74.Generic.BProg.B3.S3T5L3GF
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Cases
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -19,7 +22,7 @@ theorem l3OuterOddCore_proved : S3T5.L3OuterOddCore := by
   intro K _ _ hK H hH u hu hout
   obtain ⟨p, f, hp, hp2, hq, hmod⟩ := hK
   have : Fact p.Prime := ⟨hp⟩
-  have hsimple : IsSimpleGroup K := isSimpleGroup_of_lieModel_L3' hmod
+  have hsimple : IsSimpleGroup K := ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 hmod
   have hu' : (u : MulAut K) * u = 1 := congrArg Subtype.val hu
   have hf : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with h | h
@@ -27,9 +30,9 @@ theorem l3OuterOddCore_proved : S3T5.L3OuterOddCore := by
     · exact h
   rcases hmod with hL | hU
   · obtain ⟨F, _, _, hF, ⟨e₀⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+      LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
     have hperf : Group.IsPerfect K := by
-      have := Odd87.isPerfect_projectiveSL3_fl3 F
+      have := Odd87.isPerfect_projectiveSL3 F
       exact Group.IsPerfect.ofSurjective (f := e₀.symm.toMonoidHom) e₀.symm.surjective
     have hZ := center_trivial_of_simple_perfect hperf
     have hodd : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
@@ -38,7 +41,7 @@ theorem l3OuterOddCore_proved : S3T5.L3OuterOddCore := by
     have hne : MulAut.congr e₀ (u : MulAut K) ≠ 1 := fun h => hout ⟨1, by
       rw [map_one]
       exact ((MulAut.congr e₀).injective (h.trans (map_one _).symm)).symm⟩
-    rcases Odd87.linear3_involution_cases (Odd87.fl3g_two_ne_zero hodd) _ hα2 hne with
+    rcases Odd87.linear3_involution_cases (two_ne_zero_of_odd_card' hodd) _ hα2 hne with
       ⟨y, -, -, hy⟩ | ⟨A, σ, hσ, hA⟩ | ⟨B, hB, hBα⟩ | ⟨A, σ, hσ, hA⟩
     · refine (hout ⟨e₀.symm y, ?_⟩).elim
       ext x

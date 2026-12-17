@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.AppendixH.H9.H93.TvMatrix.CommutatorImage
 import CFSG.Quasithin.AppendixH.H9.F2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,7 +107,7 @@ theorem rk_commOn_V1n_zpowers_pairActN_eq_one_iff (A : GL (Fin n) (ZMod 2)) :
         obtain ⟨a, rfl⟩ := (hmem y).mp hy
         apply Subtype.ext
         show pairVec ((A : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ a - a) 0 = pairVec u 0
-        rcases zmod_two_cases (f ⬝ᵥ a) with h | h
+        rcases zmod2_cases (f ⬝ᵥ a) with h | h
         · exfalso
           apply hne
           apply Subtype.ext

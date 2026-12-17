@@ -5,6 +5,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -47,27 +50,6 @@ theorem conjOn_apply (a : G) (ha : a ∈ Subgroup.normalizer (Y : Set G)) (y : �
 
 end Action
 
-theorem zpow_eq_one_or_self {c : G} (hc2 : c * c = 1) (k : ℤ) : c ^ k = 1 ∨ c ^ k = c := by
-  have h2 : c ^ (2 : ℤ) = 1 := by rw [zpow_two, hc2]
-  have hk : c ^ k = c ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [hk, h, zpow_zero]
-  · right; rw [hk, h]; exact zpow_one c
-
-theorem mem_zpowers_eq_one_or_self {c : G} (hc2 : c * c = 1) {a : G}
-    (ha : a ∈ Subgroup.zpowers c) : a = 1 ∨ a = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  exact zpow_eq_one_or_self hc2 k
-
-theorem isPGroup_zpowers_two {c : G} (hc2 : c * c = 1) : IsPGroup 2 ↥(Subgroup.zpowers c) := by
-  intro g
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  rcases mem_zpowers_eq_one_or_self hc2 g.2 with h | h
-  · simp [h]
-  · simp [h, pow_two, hc2]
-
 section Lift
 
 variable [Finite G] {H : Type*} [Group H] (Y : Subgroup G) (π : ↥Y →* H)
@@ -77,7 +59,7 @@ theorem exists_fixed_lift (hodd : Odd (Nat.card π.ker)) (c : G)
     (hs : ∀ y : ↥Y, π (conjOn Y c hc y) = s * π y * s⁻¹) {q : H} (hqr : q ∈ π.range)
     (hq : s * q * s⁻¹ = q) : ∃ y : ↥Y, π y = q ∧ c * y = y * c := by
   obtain ⟨y₀, rfl⟩ := hqr
-  have hA : IsPGroup 2 ↥(Subgroup.zpowers c) := isPGroup_zpowers_two hc2
+  have hA : IsPGroup 2 ↥(Subgroup.zpowers c) := isPGroup_zpowers_of_mul_self hc2
   have hcop : ¬ 2 ∣ Nat.card π.ker := Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hodd)
   have hinv : ∀ (a : ↥(Subgroup.zpowers c)) (x : ↥Y), y₀⁻¹ * x ∈ π.ker →
       y₀⁻¹ * conjAct Y c hc a x ∈ π.ker := by
@@ -87,7 +69,7 @@ theorem exists_fixed_lift (hodd : Odd (Nat.card π.ker)) (c : G)
       rw [map_mul, map_inv] at h1
       exact (inv_mul_eq_one.mp h1).symm
     rw [MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one]
-    rcases mem_zpowers_eq_one_or_self hc2 a.2 with h | h
+    rcases zpowers_cases hc2 a.2 with h | h
     · have : a = 1 := Subtype.ext h
       subst this
       rw [map_one]

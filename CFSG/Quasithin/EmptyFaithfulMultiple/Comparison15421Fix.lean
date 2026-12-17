@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Comparison15421B56
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420B56
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,28 +26,28 @@ theorem fix_or_lin2_of_b42_all
     ⟨K, _, _, Γ₀, hcard, hdet, hhat, hcen, π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩ |
     ⟨π, hπ⟩ | ⟨π, hπ⟩
   · exact Or.inr ⟨n, hn⟩
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact Or.inl (fix_of_nat hV hS le_rfl hπ)
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact Or.inl (fix_of_sp4 hV hS hπ)
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact Or.inl (fix_of_g2 hV hS hπ)
   ·
     left
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hle : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K :=
       Subgroup.commutator_le.2 fun x hx y hy => by
         rw [commutatorElement_def]
         exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hy)
           (Subgroup.inv_mem _ hx)) (Subgroup.inv_mem _ hy)
     obtain ⟨T₀, hT₀, γ, hγ3, hγ1, hfix⟩ := hD K (by simpa using hK)
-    have hinj := G64.RealizesVia.injective_of_faithful' (zornQ_faithful hle) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (zornQ_faithful hle) hπ
     exact exists_fix_of_realizesVia hV hS hπ hT₀ hγ3
       (fun h => hγ1 (hinj (h.trans (map_one π).symm))) hfix
   ·
     left
     obtain ⟨T₀, hT₀, γ, hγ3, hD'⟩ := exists_fixesFixed_altDn (m := 5) le_rfl (by norm_num)
-    have hinj := G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful le_rfl) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (H13.altDn_faithful_of_five_le le_rfl) hπ
     have hγ3' : γ ^ 3 = 1 := by rw [← hγ3, pow_orderOf_eq_one]
     refine exists_fix_of_realizesVia hV hS hπ hT₀ hγ3' ?_ hD'
     intro h
@@ -57,7 +58,7 @@ theorem fix_or_lin2_of_b42_all
     left
     obtain ⟨T₀, hT₀, γ, hγ3, hD'⟩ := exists_fixesFixed_altDn (m := 6) (by norm_num)
       (by norm_num)
-    have hinj := G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (H13.altDn_faithful_of_five_le (by norm_num)) hπ
     have hγ3' : γ ^ 3 = 1 := by rw [← hγ3, pow_orderOf_eq_one]
     refine exists_fix_of_realizesVia hV hS hπ hT₀ hγ3' ?_ hD'
     intro h
@@ -68,7 +69,7 @@ theorem fix_or_lin2_of_b42_all
     left
     obtain ⟨T₀, hT₀, γ, hγ3, hD'⟩ := exists_fixesFixed_altDn (m := 7) (by norm_num)
       (by norm_num)
-    have hinj := G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (H13.altDn_faithful_of_five_le (by norm_num)) hπ
     have hγ3' : γ ^ 3 = 1 := by rw [← hγ3, pow_orderOf_eq_one]
     refine exists_fix_of_realizesVia hV hS hπ hT₀ hγ3' ?_ hD'
     intro h
@@ -78,18 +79,18 @@ theorem fix_or_lin2_of_b42_all
   ·
     left
     obtain ⟨T₀, hT₀, γ, hγ3, hγ1, hfix⟩ := hE α
-    have hinj := G64.RealizesVia.injective_of_faithful' (G64.a7Four_faithful α) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.a7Four_faithful α) hπ
     exact exists_fix_of_realizesVia hV hS hπ hT₀ hγ3
       (fun h => hγ1 (hinj (h.trans (map_one π).symm))) hfix
   ·
     left
     obtain ⟨T₀, hT₀, γ, hγ3, hγ1, hfix⟩ := hF K hcard Γ₀ hdet hhat hcen
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     exact exists_fix_of_realizesVia hV hS hπ hT₀ hγ3
       (fun h => hγ1 (hinj (h.trans (map_one π).symm))) hfix
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact Or.inl (fix_of_nat hV hS (by norm_num) hπ)
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact Or.inl (fix_of_nat hV hS (by norm_num) hπ)
   · exact Or.inl (fix_of_extSq4 hV hS hπ)
   · exact Or.inl (fix_of_extSq5 hV hS hπ)
@@ -106,8 +107,8 @@ theorem fix_or_lin2_of_b51_all
   · exact fix_or_lin2_of_b42_all hD hE hF hV hS hB
   ·
     left
-    have := charP_two_of_card hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) (hreal 0)
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0)
     refine fix_of_sum hS le_rfl hinj fun v hv hT => ?_
     rw [← hsup] at hv
     refine fix_of_iSup I (fun i => disjoint_iff.mp (hind i)) (fun t ht i w hw => ?_)
@@ -117,7 +118,7 @@ theorem fix_or_lin2_of_b51_all
   ·
     left
     have hn4 : 4 ≤ n := by omega
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) h₁
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) h₁
     refine fix_of_sum hS (by omega) hinj fun v hv hT => ?_
     rw [← hU] at hv
     refine fix_of_sup hU0 (fun t ht w hw => ?_) (fun t ht w hw => ?_)
@@ -129,7 +130,7 @@ theorem fix_or_lin2_of_b51_all
       exact h₂.2.2.2.1 (π τ) w hw
   ·
     left
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _)
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _)
       (hreal ⟨0, hk1⟩)
     refine fix_of_sum hS (by omega) hinj fun v hv hT => ?_
     rw [← hsup, bot_sup_eq] at hv
@@ -143,30 +144,6 @@ end FFL
 namespace C421
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_map_subtype {I : Subgroup G} {Q : Subgroup ↥I} (hQ : Q.Normal) :
-    I ≤ Subgroup.normalizer ((Q.map I.subtype : Subgroup G) : Set G) := by
-  intro i hi
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    exact ⟨⟨i, hi⟩ * q * ⟨i, hi⟩⁻¹, hQ.conj_mem q hq _, rfl⟩
-  · rintro ⟨q, hq, hqe⟩
-    have hhI : h ∈ I := by
-      have : h = i⁻¹ * (i * h * i⁻¹) * i := by group
-      rw [this, ← hqe]
-      exact I.mul_mem (I.mul_mem (I.inv_mem hi) q.2) hi
-    refine ⟨⟨h, hhI⟩, ?_, rfl⟩
-    have : (⟨h, hhI⟩ : ↥I) = ⟨i, hi⟩⁻¹ * q * (⟨i, hi⟩⁻¹)⁻¹ := by
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
-      have hq' : (q : G) = i * h * i⁻¹ := hqe
-      rw [hq']
-      group
-    rw [this]
-    exact hQ.conj_mem q hq _
 
 section Main
 
@@ -189,7 +166,7 @@ theorem exists_fix_of_isComponent
         ∃ g ∈ F, orderOf g = 3 ∧ ∀ v ∈ fixV S ⊓ commV F, g v = v := by
   obtain ⟨hqF, h1⟩ := b51Part1_of_isComponent hV hIV hC hI htr ham hF618 hA h56 hFF hK
   have hFX : quasithinGenFitting (ffJ (autI hV I)) ≤ autI hV I :=
-    (quasithinGenFitting_le _).trans (FFL.ffJ_le _)
+    (quasithinGenFitting_le _).trans (Bridge.TypeList.ffJ_le_self _)
   have hXF : autI hV I ≤ Subgroup.normalizer
       (quasithinGenFitting (ffJ (autI hV I)) : Set (MulAut (IntMod V hV))) :=
     (FFL.le_normalizer_ffJ (autI hV I)).trans (normalizer_le_normalizer_quasithinGenFitting _)
@@ -200,8 +177,8 @@ theorem exists_fix_of_isComponent
   rcases FFL.fix_or_lin2_of_b51_all hD hE hF hV2 hS h1 with hfix | ⟨n, K', _, _, hK', π, hπ⟩
   · exact hfix
   · exfalso
-    have := FFL.charP_two_of_card hK'
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hFn : ((quasithinGenFitting (ffJ (autI hV I))).subgroupOf (autI hV I)).Normal := by
       constructor
       intro n hn g
@@ -210,7 +187,7 @@ theorem exists_fix_of_isComponent
       exact (Subgroup.mem_normalizer_iff.mp (hXF g.2) n).mp hn
     have hFq : CFSG.IsQuasisimple ↥((quasithinGenFitting (ffJ (autI hV I))).subgroupOf
         (autI hV I)) :=
-      FFL.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hFX).symm hqF
+      LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hFX).symm hqF
     exact false_of_mulEquiv_sl2 hV hIV hC hI htr ham hF618 hA hFn hFq
       ((Subgroup.subgroupOfEquivOfLe hFX).trans (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm)
 
@@ -251,7 +228,7 @@ theorem not_isPGroup_of_isComponent
       change conjI hV hIV i ∈ F.subgroupOf (autI hV I)
       rw [hi]
       exact hφ
-  have hFhn : I ≤ Subgroup.normalizer (Fh : Set G) := le_normalizer_map_subtype hQn
+  have hFhn : I ≤ Subgroup.normalizer (Fh : Set G) := le_normalizer_map_subtype_of_normal hQn
   have hT₀ : IsSylowTwoOf (G₁ ⊓ G₂) I := htr.2.2.2
   have hTK : IsSylowTwoOf (G₁ ⊓ G₂ ⊓ Fh) Fh := A4.isSylowTwoOf_inf_normal hT₀ hFhI hFhn
   have hS := L15420.isSylowTwoOf_autOn hTK hFhV

@@ -3,10 +3,6 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.Fi23InBFacts
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.Fi23InBInputs
 public import CFSG.Certificates.Kernel.BabyMonster.Fi23Glue
-public import CFSG.Certificates.Kernel.BabyMonster.Five.All
-public import CFSG.Certificates.Kernel.BabyMonster.Seeds.All
-public import CFSG.Certificates.Kernel.BabyMonster.Fi23.All
-public import CFSG.Certificates.Kernel.BabyMonster.Fi23R.All
 public import CFSG.Certificates.Kernel.CosetJ.WordsTSound
 public import Certificates.Kernel.BabyMonster.MemChain
 public import Certificates.Kernel.BabyMonster.Chain2
@@ -112,6 +108,8 @@ public import CFSG.Certificates.Kernel.BabyMonster.Five.Check9
 public import CFSG.Certificates.Kernel.BabyMonster.FixSound
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check3
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 set_option maxRecDepth 400000
 
@@ -343,15 +341,7 @@ section Images
 
 variable {G : Type*} [Group G]
 
-theorem wordProd_cons_true (x : ℕ → G) (i : ℕ) (w : List (ℕ × Bool)) :
-    wordProd x ((i, true) :: w) = x i * wordProd x w := by
-  simp [wordProd]
-
 theorem wordProd_nil (x : ℕ → G) : wordProd x [] = 1 := rfl
-
-theorem wordProd_append (x : ℕ → G) (u v : List (ℕ × Bool)) :
-    wordProd x (u ++ v) = wordProd x u * wordProd x v := by
-  simp only [wordProd, List.map_append, List.prod_append]
 
 theorem wordProd_powWord (x : ℕ → G) (w : List (ℕ × Bool)) :
     ∀ n, wordProd x (powWord w n) = wordProd x w ^ n
@@ -359,11 +349,11 @@ theorem wordProd_powWord (x : ℕ → G) (w : List (ℕ × Bool)) :
   | n + 1 => by
     have e : powWord w (n + 1) = w ++ powWord w n := by
       simp only [powWord, List.replicate_succ, List.flatten_cons]
-    rw [e, wordProd_append, wordProd_powWord x w n, pow_succ']
+    rw [e, CFSG.HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, wordProd_powWord x w n, pow_succ']
 
 theorem pair_relator (x : ℕ → G) (r s n : ℕ) (h : (x r * x s) ^ n = 1) :
     wordProd x (powWord [(r, true), (s, true)] n) = 1 := by
-  rw [wordProd_powWord, wordProd_cons_true, wordProd_cons_true, wordProd_nil, mul_one, h]
+  rw [wordProd_powWord, CFSG.Timmesfeld.Moufang.P3.wordProd_cons_true, CFSG.Timmesfeld.Moufang.P3.wordProd_cons_true, wordProd_nil, mul_one, h]
 
 variable (φ : G →* Mat)
 
@@ -488,7 +478,7 @@ theorem fi23ImgFacts_of_phi (hφ : Function.Injective φ) {U V : G} (hU : φ U =
     exact this
   have hsq : ∀ k < 10, img k ^ 2 = 1 := fun k hk => by
     rw [pow_two, hsplit k hk, signedWord_conj U V _ _ (pW_letters k hk)]
-    exact conj_sq hD2
+    exact CFSG.conj_mul_self_eq_one hD2
   have hsq' : ∀ k < 10, img k * img k = 1 := fun k hk => by rw [← pow_two]; exact hsq k hk
   have edge : ∀ {r s : ℕ} {Ir Is E : List Nat}, φ (img r) = sm Ir → φ (img s) = sm Is →
       wfMat Ir = true → wfMat Is = true → wfMat E = true → AllStrips2 [Is] [] Ir E →
@@ -509,14 +499,14 @@ theorem fi23ImgFacts_of_phi (hφ : Function.Injective φ) {U V : G} (hU : φ U =
     simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil] at e
     have hc : img r * img s = img s * img r := hφ (by rw [map_mul, map_mul, hr, hs, e])
     rw [pow_two]
-    exact comm_relator (hsq' r hr10) (hsq' s hs10) hc
+    exact CFSG.mul_mul_self_eq_one (hsq' r hr10) (hsq' s hs10) hc
   refine ⟨hsq, ?_, ?_⟩
   · change ∀ v ∈ rels (), wordProd img v = 1
     intro v hv
     simp only [rels, List.mem_append, List.mem_map, List.mem_range, List.mem_cons,
       List.not_mem_nil, or_false] at hv
     rcases hv with ((⟨k, hk, rfl⟩ | ⟨⟨r, s⟩, hrs, rfl⟩) | ⟨⟨r, s⟩, hrs, rfl⟩) | rfl | rfl
-    · rw [wordProd_cons_true, wordProd_cons_true, wordProd_nil, mul_one]
+    · rw [CFSG.Timmesfeld.Moufang.P3.wordProd_cons_true, CFSG.Timmesfeld.Moufang.P3.wordProd_cons_true, wordProd_nil, mul_one]
       exact hsq' k hk
     · simp only [Prod.mk.injEq] at hrs
       apply pair_relator
@@ -646,7 +636,7 @@ theorem fi23ImgFacts_of_phi (hφ : Function.Injective φ) {U V : G} (hU : φ U =
       rw [wordProd_powWord]
       have hw : wordProd img [(3, true), (2, true), (1, true), (3, true), (4, true), (5, true),
           (3, true), (7, true), (8, true)] = W := by
-        simp only [wordProd_cons_true, wordProd_nil, mul_one, ← hW, mul_assoc]
+        simp only [CFSG.Timmesfeld.Moufang.P3.wordProd_cons_true, wordProd_nil, mul_one, ← hW, mul_assoc]
       have h5 : W ^ 5 = W * W * (W * W) * W := by
         simp only [pow_succ, pow_zero, one_mul, mul_assoc]
       rw [hw, (by norm_num : (10 : ℕ) = 5 * 2), pow_mul, pow_two, h5]
@@ -677,7 +667,7 @@ theorem fi23ImgFacts_of_phi (hφ : Function.Injective φ) {U V : G} (hU : φ U =
       rw [wordProd_powWord]
       have hw : wordProd img [(0, true), (1, true), (2, true), (3, true), (4, true), (5, true),
           (7, true)] = W := by
-        simp only [wordProd_cons_true, wordProd_nil, mul_one, ← hW, mul_assoc]
+        simp only [CFSG.Timmesfeld.Moufang.P3.wordProd_cons_true, wordProd_nil, mul_one, ← hW, mul_assoc]
       rw [hw, (by norm_num : (9 : ℕ) = 3 * 3), pow_mul, pow_three', pow_three']
       exact h9
   · change img 0 ≠ 1

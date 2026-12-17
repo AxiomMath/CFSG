@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FiveTh
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraComponents
 public import CFSG.Quasithin.Background.B15P4LayerDict
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem K534_holds : K534 := by
   intro X _ _ T hX Ls hL hJ h3
   have hC : CharTwo (⊤ : Subgroup X) := hX.charTwo
   have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T :=
-    CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow
+    Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow
   have hV : IsElemAbelian 2 (gnV T) := isElemAbelian_gnV_of_le hC hQT
   let : Module (ZMod 2) (Additive (IntMod (gnV T) hV)) :=
     binModule (fun v : IntMod (gnV T) hV => IntMod.sq_eq_one v)

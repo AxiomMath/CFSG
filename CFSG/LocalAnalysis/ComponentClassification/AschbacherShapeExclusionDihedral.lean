@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.CentralMovement
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -302,15 +304,15 @@ theorem card_T [Finite X] (h : Data T r u e n) : Nat.card T = 2 * (2 * 2 ^ n) :=
   have hTeq : D ⊔ zpowers e = T := by
     apply le_antisymm (sup_le h.D_le (zpowers_le.2 h.eT))
     intro g hg
-    have hrD : ∀ i : ℤ, r ^ i ∈ D := fun i => mem_sup_left (zpow_mem (mem_zpowers r) i)
+    have hrD : ∀ i : ℤ, r ^ i ∈ D := fun i => Subgroup.mem_sup_left (zpow_mem (mem_zpowers r) i)
     have huD : ∀ i : ℤ, u * r ^ i ∈ D := fun i =>
-      mul_mem (mem_sup_right (mem_zpowers u)) (hrD i)
-    have heD : e ∈ D ⊔ zpowers e := mem_sup_right (mem_zpowers e)
+      mul_mem (Subgroup.mem_sup_right (mem_zpowers u)) (hrD i)
+    have heD : e ∈ D ⊔ zpowers e := Subgroup.mem_sup_right (mem_zpowers e)
     obtain ⟨i, rfl | rfl | rfl | rfl⟩ := h.nf g hg
-    · exact mem_sup_left (hrD i)
-    · exact mul_mem (mem_sup_left (hrD i)) heD
-    · exact mem_sup_left (huD i)
-    · exact mul_mem (mem_sup_left (huD i)) heD
+    · exact Subgroup.mem_sup_left (hrD i)
+    · exact mul_mem (Subgroup.mem_sup_left (hrD i)) heD
+    · exact Subgroup.mem_sup_left (huD i)
+    · exact mul_mem (Subgroup.mem_sup_left (huD i)) heD
   rw [← hTeq, Lemma37.card_sup_zpowers heN he2 h.e_not_mem_D, h.card_D]
 
 theorem isConj_u (h : Data T r u e n) (i j : ℤ) : IsConj (u * r ^ i) (u * r ^ (i + 2 * j)) := by
@@ -331,9 +333,6 @@ theorem isConj_map {Y : Type*} [Group Y] (α : X ≃* Y) {v w : X} (hvw : IsConj
     IsConj (α v) (α w) := by
   obtain ⟨c, hc⟩ := isConj_iff.1 hvw
   exact isConj_iff.2 ⟨α c, by rw [← map_inv, ← map_mul, ← map_mul, hc]⟩
-
-theorem isConj_of_conj (v c : X) : IsConj v (c⁻¹ * v * c) :=
-  isConj_iff.2 ⟨c⁻¹, by rw [inv_inv]⟩
 
 theorem exists_eq_add_two_mul {i j : ℤ} (h : Even (j - i)) : ∃ k : ℤ, j = i + 2 * k := by
   obtain ⟨k, hk⟩ := h
@@ -463,18 +462,6 @@ theorem isolated_of_dihedral_times_two [Finite X] (hperf : commutator X = ⊤) (
     exact (hnot' _ (hU i) hzw).elim
   · rw [h1] at hzw
     exact (hnot' _ (hUe i) hzw).elim
-
-theorem commutator_eq_top_of_simple {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hnonab : ∃ a b : Y, a * b ≠ b * a) : commutator Y = ⊤ := by
-  rcases (commutator_normal (⊤ : Subgroup Y) ⊤).eq_bot_or_eq_top with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have hmem : ⁅a, b⁆ ∈ commutator Y := by
-      rw [_root_.commutator_def]
-      exact commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [_root_.commutator_def, h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hab hmem
-  · rw [_root_.commutator_def, h]
 
 theorem false_of_dihedral_times_two {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
     (hnonab : ∃ a b : Y, a * b ≠ b * a) (P : Sylow 2 Y) {r u e : Y} {n : ℕ}

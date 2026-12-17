@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.SteinbergBNDiagonalFieldSemilinear
 public import CFSG.LieType.Chevalley.RootLocalComponentFree
 public import CFSG.LieType.Chevalley.ParabolicDiagonalFieldNormalizersFixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -14,16 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
 section ConjugateRadical
 
 variable {C : Type*} [Group C]
-
-theorem mem_map_center_subtype_iff {U : Subgroup C} {z : C} :
-    z ∈ (Subgroup.center U).map U.subtype ↔ z ∈ U ∧ ∀ u ∈ U, z * u = u * z := by
-  constructor
-  · rintro ⟨⟨z, hzU⟩, hz, rfl⟩
-    refine ⟨hzU, fun u hu => ?_⟩
-    have h := congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨u, hu⟩)
-    exact h.symm
-  · rintro ⟨hzU, hz⟩
-    refine ⟨⟨z, hzU⟩, Subgroup.mem_center_iff.2 fun u => Subtype.ext (hz u u.2).symm, rfl⟩
 
 theorem conj_inv_mul_conj_mul_conj (g z : C) :
     (MulAut.conj g)⁻¹ * MulAut.conj z * MulAut.conj g = MulAut.conj (g⁻¹ * z * g) := by
@@ -70,8 +61,8 @@ theorem pointwise_stabilizer_map_conj {A : Subgroup (MulAut C)}
       α' ∈ ((Subgroup.center R).map R.subtype).map MulAut.conj := by
     constructor
     · rintro ⟨z, hz, rfl⟩
-      obtain ⟨hzU, hzc⟩ := mem_map_center_subtype_iff.1 hz
-      refine ⟨g⁻¹ * z * g, mem_map_center_subtype_iff.2 ⟨(hU z).1 hzU, fun q hq => ?_⟩,
+      obtain ⟨hzU, hzc⟩ := s16c167_frame_mem_centerF.1 hz
+      refine ⟨g⁻¹ * z * g, s16c167_frame_mem_centerF.2 ⟨(hU z).1 hzU, fun q hq => ?_⟩,
         (conj_inv_mul_conj_mul_conj g z).symm⟩
       have hu : g * q * g⁻¹ ∈ U := (hU _).2 (by simpa [mul_assoc] using hq)
       have h := hzc _ hu
@@ -79,8 +70,8 @@ theorem pointwise_stabilizer_map_conj {A : Subgroup (MulAut C)}
         _ = g⁻¹ * ((g * q * g⁻¹) * z) * g := by rw [h]
         _ = q * (g⁻¹ * z * g) := by group
     · rintro ⟨w, hw, hwα⟩
-      obtain ⟨hwR, hwc⟩ := mem_map_center_subtype_iff.1 hw
-      refine ⟨g * w * g⁻¹, mem_map_center_subtype_iff.2 ⟨(hU _).2 (by simpa [mul_assoc] using hwR),
+      obtain ⟨hwR, hwc⟩ := s16c167_frame_mem_centerF.1 hw
+      refine ⟨g * w * g⁻¹, s16c167_frame_mem_centerF.2 ⟨(hU _).2 (by simpa [mul_assoc] using hwR),
         fun u hu => ?_⟩, ?_⟩
       · have h := hwc _ ((hU u).1 hu)
         calc g * w * g⁻¹ * u = g * (w * (g⁻¹ * u * g)) * g⁻¹ := by group
@@ -154,7 +145,7 @@ theorem exists_actor_decomp
     · change (parabolicRadical t.tag K (t.orbitUnion J) ⊓ twistedFixedGroup t K σ.toRingHom).map
         _ = parabolicRadical t.tag K (t.orbitUnion J) ⊓ twistedFixedGroup t K σ.toRingHom
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
-        map_conj_eq_of_mem_normalizer (rootDiagUnit_mem_normalizer_twistedFixedGroup
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (rootDiagUnit_mem_normalizer_twistedFixedGroup
           (σ := σ.toRingHom) ha),
         show (parabolicRadical t.tag K (t.orbitUnion J)).map
             (MulAut.conj (rootDiagUnit t.tag a)).toMonoidHom =

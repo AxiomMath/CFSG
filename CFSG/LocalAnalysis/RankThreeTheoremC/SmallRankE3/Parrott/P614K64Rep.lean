@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K64Mc
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExclusion
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Sporadic.Schreier.Co1WeightChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,11 +18,6 @@ open scoped MatrixGroups
 section Component
 
 variable {A : Type} [Group A] [Finite A] {K O : Subgroup A}
-
-omit [Finite A] in
-theorem normal_inf_subgroupOf_self (hKO : K ≤ normalizer (O : Set A)) :
-    ((K ⊓ O).subgroupOf K).Normal :=
-  normal_inf_subgroupOf hKO
 
 theorem pPrimeCore_eq (hKO : K ≤ normalizer (O : Set A)) (hO2 : IsPGroup 2 O)
     (hmax : ∀ N : Subgroup A, N ≤ K → (N.subgroupOf K).Normal → K ⊓ O ≤ N →
@@ -66,7 +62,7 @@ theorem isSimpleGroup_of_ker (_hKO : K ≤ normalizer (O : Set A)) (hlt : K ⊓ 
     {H : Type} [Group H] (ψ : ↥K →* H) (hψ : Function.Surjective ψ)
     (hker : ψ.ker = (K ⊓ O).subgroupOf K) : IsSimpleGroup H := by
   have hnt : Nontrivial H := by
-    obtain ⟨k, hkK, hkO⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨k, hkK, hkO⟩ := _root_.exists_mem_notMem_of_lt hlt
     refine ⟨⟨ψ ⟨k, hkK⟩, 1, fun h1 => hkO ?_⟩⟩
     have h2 : (⟨k, hkK⟩ : ↥K) ∈ ψ.ker := h1
     rw [hker, mem_subgroupOf] at h2
@@ -100,7 +96,7 @@ theorem inf_centralizer_eq {W : Subgroup A} (hKW : K ≤ normalizer (W : Set A))
       N = K ⊓ O ∨ N = K) :
     K ⊓ centralizer (W : Set A) = K ⊓ O := by
   have hn : ((K ⊓ centralizer (W : Set A)).subgroupOf K).Normal :=
-    normal_inf_subgroupOf (B2F.le_normalizer_centralizer hKW)
+    normal_inf_subgroupOf (B6.le_normalizer_centralizer hKW)
   rcases hmax _ inf_le_left hn (inf_le_inf_left K hOW) with h | h
   · exact h
   · exact absurd (h.ge.trans inf_le_right) hKC

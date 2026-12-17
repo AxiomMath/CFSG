@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf3C4
 public import CFSG.ClassicalInvolution.Q3.Q3T6DSFuse
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
+import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
 
 public section
 
@@ -66,7 +68,7 @@ theorem cmo_L_le_cmo_M :
       have hgM : g ∈ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) :=
         Subgroup.le_normalizer hg
       rw [mem_normalizer_iff_conjSub_eq] at hgL hgM ⊢
-      rw [late_conjSub_inf, hgL, hgM]
+      rw [T3CII.late_conjSub_infE, hgL, hgM]
     · exact (oddCoreOf_odd_natCard L).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   exact hQ ⟨h1, h2⟩
 
@@ -94,7 +96,7 @@ theorem oddCoreOf_sec20X_le :
   have hCz := d.sup_le_centralizer_z
   have hXz : sec20X (CoreAssembly.conjClass K) z K K' ≤ Subgroup.centralizer ({z} : Set G) :=
     sec20X_le_centralizer (le_sup_left.trans hCz) (le_sup_right.trans hCz)
-  exact AscFusion.le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self _).trans hXz)
+  exact S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self _).trans hXz)
     (fun c hc => mem_normalizer_oddCore_of_mem_normalizer
       (le_normalizer_sec20X d.hyp.conjInvariant d.viol.hzK d.twins hc))
     (oddCoreOf_odd_natCard _)

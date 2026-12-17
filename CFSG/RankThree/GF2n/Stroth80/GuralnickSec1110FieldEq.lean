@@ -38,7 +38,6 @@ public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.RankThree.GF2n.Tim81.Components
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -50,8 +49,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Timmesfeld.RankOne
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCLinSylow
 import CFSG.ClassicalGroups.Orthogonal.RootGroupPair
@@ -273,7 +270,7 @@ private theorem Ctx.comm_mem_Z_of_pencil {K : Type} [Field K] [Finite K] [CharP 
       (φ ⟨a, haH⟩ * φ ⟨k, hkH⟩) := by
     rw [hcomm.eq]
     exact hTka
-  have hfix := commSpace_fixed_of_pencil (polarBilin_toQuadraticForm_nondegenerate M₀)
+  have hfix := commSpace_fixed_of_pencil (nondegenerate_polarBilin_of_model M₀)
     hTa hTk hcomm hTka'
   have hcomQ : ⁅Q, Subgroup.zpowers a⁆ ≤ Q := by
     rw [Subgroup.commutator_le]

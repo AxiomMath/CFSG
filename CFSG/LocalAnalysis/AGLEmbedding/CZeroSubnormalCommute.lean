@@ -5,6 +5,7 @@ public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -35,25 +36,6 @@ theorem commutator_zpowers_le_of_isSubnormal {T W D : Subgroup Y} (hT : IsSubnor
 
 variable [Finite Y]
 
-theorem le_pCoreOf_of_isSubnormal {p : ℕ} [Fact p.Prime] {X H : Subgroup Y}
-    (h : IsSubnormal X H) (hX : IsPGroup p X) : X ≤ pCoreOf p H := by
-  suffices key : ∀ Z : Subgroup Y, IsPGroup p Z → Z ≤ X → X ≤ normalizer (Z : Set Y) →
-      Z ≤ pCoreOf p H from key X hX le_rfl le_normalizer
-  clear hX
-  induction h with
-  | refl K =>
-    intro Z hZ hZK hKN
-    exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer p hZK hKN hZ
-  | @step Mb M1 Ktop hMM1 hnorm _ ih =>
-    intro Z hZ hZM hMN
-    have hZZ : Z ≤ pCoreOf p Mb :=
-      CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer p hZM hMN hZ
-    have hM1 : M1 ≤ normalizer (pCoreOf p Mb : Set Y) :=
-      ((normal_subgroupOf_iff_le_normalizer hMM1).1 hnorm).trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf p Mb)
-    exact hZZ.trans (ih _ (CFSG.LieType.BorelTits.pCoreOf_isPGroup p Mb)
-      ((CFSG.LieType.BorelTits.pCoreOf_le p Mb).trans hMM1) hM1)
-
 private def c3 : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
 
 private def s3 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
@@ -62,10 +44,6 @@ private theorem perm3_facts :
     c3 ^ 3 = 1 ∧ c3 ≠ 1 ∧ s3 ^ 2 = 1 ∧ s3 * c3 * s3⁻¹ = c3⁻¹ ∧
       ∀ x : Equiv.Perm (Fin 3), x ^ 3 = 1 → x = 1 ∨ x = c3 ∨ x = c3 ^ 2 := by
   decide
-
-private theorem dvd_three_of_dvd_six {n : ℕ} (h6 : n ∣ 6) (hn : Odd n) : n ∣ 3 := by
-  have hle : n ≤ 6 := Nat.le_of_dvd (by norm_num) h6
-  interval_cases n <;> simp_all <;> contradiction
 
 theorem commute_oUpperTwo_of_symThree {T B : Subgroup Y} (hT : IsSubnormal T ⊤)
     (hS : Nonempty (↥T ≃* Equiv.Perm (Fin 3))) (hB : IsPGroup 3 B) (hBs : IsSubnormal B ⊤) :

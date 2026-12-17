@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.M12AscClasses
 public import CFSG.Quasithin.Recognition.M12AscI2
 public import CFSG.Quasithin.Recognition.M12AscCount
 public import CFSG.GH74.ThompsonOrderFormula
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,10 +15,6 @@ open Subgroup CFSG.ShultStronglyClosedTI.InvolutionCounting
 variable {G : Type*} [Group G] {z : G}
 
 open CFSG.GH74.M12 (Asc03Hyp)
-
-theorem mem_zpowers_subtype_iff {I : Subgroup G} (x w : I) :
-    w ∈ Subgroup.zpowers x ↔ (w : G) ∈ Subgroup.zpowers (x : G) := by
-  simp only [Subgroup.mem_zpowers_iff, Subtype.ext_iff, Subgroup.coe_zpow]
 
 theorem KleinCore.subgroupOf [Finite G] {K V : Subgroup G} {z y : G} (h : KleinCore K V z y)
     (X : Subgroup G) (hKX : K ≤ X) (hzX : z ∈ X) (hyX : y ∈ X) :
@@ -44,9 +41,9 @@ theorem KleinCore.subgroupOf [Finite G] {K V : Subgroup G} {z y : G} (h : KleinC
     have hp : IsPGroup 2 (W.map X.subtype) := by
       obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hW
       refine (IsPGroup.iff_card).2 ⟨n, ?_⟩
-      rw [card_map_subtype, hn]
+      rw [Subgroup.card_subtype, hn]
     have := h.syl _ hmap hp
-    rwa [card_map_subtype] at this
+    rwa [Subgroup.card_subtype] at this
 
 namespace AscModel
 
@@ -122,7 +119,7 @@ theorem card_thompsonPairs_t [Finite G] [IsSimpleGroup G] (hyp : Asc03Hyp G z) {
     rw [hPf]
     refine ⟨Subtype.ext ha2, fun h => haK h,
       (hZf _).2 ⟨hbK, Subtype.ext hb2, fun h => hb1 (congrArg Subtype.val h)⟩, ?_⟩
-    exact (mem_zpowers_subtype_iff _ _).2 hmem
+    exact (mem_zpowers_sub _ _).2 hmem
   let g : thompsonPairs t z t → {q // q ∈ Pf} := fun p => ⟨f p, hfP p⟩
   have hbij : Function.Bijective g := by
     constructor
@@ -145,7 +142,7 @@ theorem card_thompsonPairs_t [Finite G] [IsSimpleGroup G] (hyp : Asc03Hyp G z) {
       have hb1' : b'.1 ≠ 1 := fun h => hb1 (Subtype.ext h)
       obtain ⟨k, -, hk⟩ := hD.klein.exists_conj_z hbK hb2' hb1'
       have hzb : IsConj z b'.1 := isConj_iff.2 ⟨k, hk⟩
-      have hmem' : t ∈ Subgroup.zpowers (a'.1 * b'.1) := (mem_zpowers_subtype_iff _ _).1 hmem
+      have hmem' : t ∈ Subgroup.zpowers (a'.1 * b'.1) := (mem_zpowers_sub _ _).1 hmem
       exact ⟨⟨(a'.1, b'.1), mem_thompsonPairs.2 ⟨hta, hzb, hmem'⟩⟩,
         Subtype.ext (Prod.ext (Subtype.ext rfl) (Subtype.ext rfl))⟩
   have hPairs : thompsonPairCount t z t = Pf.card := by

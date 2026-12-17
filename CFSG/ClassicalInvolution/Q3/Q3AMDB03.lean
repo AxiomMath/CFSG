@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AMDB02
 public import CFSG.ClassicalInvolution.Q3.Q3CHS2Tri
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_isSylow2In_top_between [Finite G] {z : G} {P₀ : Subgroup G}
   have hP₀C : IsSylow2In P₀ (Subgroup.centralizer ({z} : Set G)) :=
     ⟨hP₀z, hP₀.2.1, fun V' hV'M hV'2 hle => hP₀.2.2 V' le_top hV'2 hle⟩
   obtain ⟨c, -, hcV⟩ :=
-    Disconnected.AschTight.Sec6Gen.exists_conjSub_eq_of_isSylow2In hP₀C hV
+    Thompson.exists_conj_of_isSylow2In hP₀C hV
   refine ⟨V, ?_, hV.1, hEV⟩
   rw [← hcV]
   exact isSylow2In_top_conj hP₀ c
@@ -61,8 +62,8 @@ theorem PspSetting.exists_isSylow2In_centralizer [IsSimpleGroup G] {Ω : Set (Su
   obtain ⟨t₁, t₂, t₃, R₁, R₂, R₃, hax⟩ := hbad.exists_axis_of_triangle hset.intrinsic
     hstd.stand.mem hstd.hJ hset.nbrK hset.nbrJ hstd.hz hstd.ht hu rfl
   have hP : IsPGroup 2 ↥(R₁ ⊔ R₂ ⊔ R₃) := by
-    have h12 := Q3CH.isPGroup_sup_of_commute hax.syl₁.2.1 hax.syl₂.2.1 hax.comm₁₂
-    refine Q3CH.isPGroup_sup_of_commute h12 hax.syl₃.2.1 fun a ha b hb => ?_
+    have h12 := l31_isPGroup_two_sup hax.syl₁.2.1 hax.syl₂.2.1 hax.comm₁₂
+    refine l31_isPGroup_two_sup h12 hax.syl₃.2.1 fun a ha b hb => ?_
     have hle : R₁ ⊔ R₂ ≤ Subgroup.centralizer (R₃ : Set G) :=
       sup_le (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy =>
           (hax.comm₁₃ x hx y hy).symm)

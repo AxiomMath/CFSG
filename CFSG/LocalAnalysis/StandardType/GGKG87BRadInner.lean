@@ -32,7 +32,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Re
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
@@ -62,7 +61,6 @@ public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -95,7 +93,6 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
 import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs
 import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs105
@@ -104,6 +101,13 @@ import CFSG.LocalAnalysis.GLTheoremA.S4.Assembly
 import CFSG.LocalAnalysis.GLTheoremA.S4.Inputs
 import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
 import CFSG.LocalAnalysis.GLTheoremA.S9.InputsClosing
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -113,39 +117,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Che
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three CFSG.StandardType.SCFourCover
   CFSG.StandardType.NoOffTwE6Three CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.SeitzReduction.F4Pilot (twistedIsogenyC)
-
-private theorem apply_eq_self_of_pow_three {K : Type} [Field K] {δ : K ≃+* K} (hδ : δ ^ 3 = 1)
-    {c : K} (hc : c ^ 3 = 1) : δ c = c := by
-  by_cases hc1 : c = 1
-  · rw [hc1, map_one]
-  have hq : c ^ 2 + c + 1 = 0 := by
-    have h : (c - 1) * (c ^ 2 + c + 1) = 0 := by linear_combination hc
-    exact (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 hc1)
-  have hqy : δ c ^ 2 + δ c + 1 = 0 := by
-    have h := congrArg δ hq
-    rwa [map_add, map_add, map_pow, map_one, map_zero] at h
-  have hfac : (δ c - c) * (δ c - c ^ 2) = 0 := by linear_combination hqy - δ c * hq + hc
-  refine sub_eq_zero.1 ((mul_eq_zero.1 hfac).resolve_right fun h => hc1 ?_)
-  have hy : δ c = c ^ 2 := sub_eq_zero.1 h
-  have h3 : δ (δ (δ c)) = c := by
-    have h := RingEquiv.ext_iff.1 hδ c
-    rwa [pow_succ, pow_succ, pow_one, RingAut.mul_apply, RingAut.mul_apply] at h
-  rw [hy, map_pow, hy, map_pow, map_pow, hy] at h3
-  have h8 : c ^ 2 = c := by
-    calc c ^ 2 = ((c ^ 2) ^ 2) ^ 2 := by linear_combination (-(c ^ 5 + c ^ 2)) * hc
-      _ = c := h3
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    norm_num at hc
-  exact mul_left_cancel₀ hc0 (by rw [mul_one, ← pow_two, h8])
-
-private theorem three_dvd_of_three_dvd_pow_mul {d : ℕ} (h : 3 ∣ 2 ^ (3 * d) + 1) :
-    3 ∣ 2 ^ d + 1 := by
-  rw [pow_mul', Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.pow_mod] at h
-  rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod]
-  have hm : 2 ^ d % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  generalize 2 ^ d % 3 = m at h hm ⊢
-  interval_cases m <;> simp_all
 
 private theorem exists_eq_conj_of_induces
     {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -194,12 +165,12 @@ private theorem exists_conj_mul_pow
     have hy' : y ∈ Θ.ker := hy
     rw [hker, ← range_twistedE6InndiagConj] at hy'
     exact TwE6EndNode3.range_twistedE6InndiagConj_le σ hy'
-  have : IsCyclic (K ≃+* K) := CFSG.LocalAnalysis.GLTheoremA.FP.isCyclic_ringEquiv K
+  have : IsCyclic (K ≃+* K) := isCyclic_ringEquiv K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun g : K ≃+* K => (g : K → K)) DFunLike.coe_injective
   intro a ha
   obtain ⟨φ, hφa⟩ := hAind a ha
-  have hφ3 : φ ^ 3 = 1 := TypeA.induced_unique ψ hψ (TypeA.induced_pow ψ hφa 3) fun l => by
+  have hφ3 : φ ^ 3 = 1 := TypeA.induced_unique ψ hψ (induced_pow ψ hφa 3) fun l => by
     rw [hA.2 a ha]
     rfl
   have hθ : Θ ((MulAut.congr ε).symm φ) ∈ Subgroup.zpowers δ := by
@@ -214,7 +185,7 @@ private theorem exists_conj_mul_pow
   obtain ⟨j, hj, hθj⟩ : ∃ j < 3, δ ^ j = Θ ((MulAut.congr ε).symm φ) := by
     obtain ⟨j, hj, hθj⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1 hθ)
     exact ⟨j, hδ ▸ Finset.mem_range.1 hj, hθj⟩
-  have hbj := TypeA.induced_pow ψ hb j
+  have hbj := induced_pow ψ hb j
   have hφ₀ : ∀ l, (φ * (MulAut.congr ε (fieldActor (t := TwistTag.E6) σ δ) ^ j)⁻¹) (ψ l) =
       ψ ((a * (b ^ j)⁻¹) l) := by
     intro l
@@ -279,7 +250,7 @@ private theorem rgrpModel_eq
     intro e
     change MulAut.congr ε (rgrpConjAut hn hK σ hσ Fr hFr (twInndiagEquivRgrp hn hK σ hσ Fr hFr
       ⟨e, RecipeExcLang.graphFixedRootGroup_le_twInndiag σ e.2⟩)) = _
-    rw [rgrpConjAut_apply_baseChange, RecipeExcLang.twConj_of_mem_C0, CFSG.mulAut_congr_conj]
+    rw [rgrpConjAut_apply_baseChange, RecipeExcLang.twConj_of_mem_C0, congr_conj_eq]
   have hind : ∀ k l, MulAut.conj (ψ k) (ψ l) = ψ (MulAut.conj k l) := fun k l => by
     rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
   ext y
@@ -333,16 +304,16 @@ theorem ggHeisFieldCompRad_recipe_of_lineLang
   obtain ⟨b, hbA, hbI⟩ := hAout
   obtain ⟨x, hxcl, hxb⟩ := hAind b hbA
   have hxI : x ∉ TwE6Delta.RecipeI K n := fun h => hbI ⟨x, h, hxb⟩
-  have hx3 : x ^ 3 = 1 := TypeA.induced_unique ψ hψ (TypeA.induced_pow ψ hxb 3) fun l => by
+  have hx3 : x ^ 3 = 1 := TypeA.induced_unique ψ hψ (induced_pow ψ hxb 3) fun l => by
     rw [hA.2 b hbA]
     rfl
   obtain ⟨d, ε, δ, hnd, hε, hδ, hxδ⟩ :=
     exists_recipeEquiv_eq_fieldActor hn hK σ hσ hconj hs hna hxcl hxI hx3
   have hn3 : 3 ≤ n := by omega
   have hd1 : 1 ≤ d := by omega
-  have h3d : 3 ∣ 2 ^ d + 1 := three_dvd_of_three_dvd_pow_mul (hnd ▸ h3)
+  have h3d : 3 ∣ 2 ^ d + 1 := three_dvd_two_pow_add_one_of_mul (hnd ▸ h3)
   have hδfix : ∀ c : K, c ^ 3 = 1 → δ c = c := fun c hc =>
-    apply_eq_self_of_pow_three (hδ ▸ pow_orderOf_eq_one δ) hc
+    uni_fix_cube_root (hδ ▸ pow_orderOf_eq_one δ) hc
   have hb : ∀ l, MulAut.congr ε (fieldActor (t := TwistTag.E6) σ δ) (ψ l) = ψ (b l) :=
     hxδ ▸ hxb
   have hinner : ∀ a ∈ A, ∀ φ ∈ TwE6Delta.RecipeI K n, (∀ l, φ (ψ l) = ψ (a l)) →
@@ -399,14 +370,14 @@ theorem ggHeisFieldCompRad_recipe_of_lineLang
       rintro a ⟨-, k, rfl⟩
       exact ⟨_, hind k⟩
     rw [hEdef, Subgroup.card_map_of_injective (f := ε.symm.toMonoidHom) ε.symm.injective,
-      ← Subgroup.card_map_of_injective (TwE6EndNode3.conj_injective_of_center_bot
+      ← Subgroup.card_map_of_injective (CFSG.conj_injective_of_center_bot
         (TwE6Delta.center_recipeR_eq_bot hn hK)), hmap,
       TypeA.card_inducedSub hψ hker hperf hA₀ind, hcardA₀]
   have hEδ : ∀ e ∈ E, fieldActor (t := TwistTag.E6) σ δ e = e := by
     intro e he
     obtain ⟨k, hk, rfl⟩ := (hmemE e).1 he
     have hbk : ψ (b k) = ψ k := hψeq _ _ (by
-      rw [← TwE6EndNode3.mul_conj_mul_inv, hA.comm hbA hk, mul_inv_cancel_right])
+      rw [← Fischer.mul_conj_mul_inv, hA.comm hbA hk, mul_inv_cancel_right])
     apply ε.injective
     have h := hb k
     rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, hbk] at h

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.FzUT.Shape
 public import CFSG.Certificates.Kernel.FzUT.Norm3
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,8 +54,6 @@ theorem encE_injective : Function.Injective encE := by
 
 theorem encE_one : encE fzOneC = 0 := by decide +kernel
 
-theorem zmod2_cases : ∀ b : ZMod 2, b = 0 ∨ b = 1 := by decide
-
 theorem apC_eq (b : ZMod 2) (σ : MulAut FzUT) (q : FzUT) :
     apC b.val (gc σ) (enc q) = enc (fzAp b σ q) := by
   rcases zmod2_cases b with rfl | rfl
@@ -88,9 +88,9 @@ theorem q8_sound {a b : X} (h : q8B T S L (E a) (E b) = true) : FzQ8 m one a b :
   obtain ⟨c1, h⟩ := (band_iff _ _).mp h
   obtain ⟨c2, h⟩ := (band_iff _ _).mp h
   obtain ⟨c3, c4⟩ := (band_iff _ _).mp h
-  rw [hM, beq_iff, ← h1] at c1
-  rw [hM, beq_iff] at c2
-  rw [hM, hM, beq_iff] at c3
+  rw [hM, nat_beq_iff, ← h1] at c1
+  rw [hM, nat_beq_iff] at c2
+  rw [hM, hM, nat_beq_iff] at c3
   refine ⟨hE c1, hE c2, hE c3, fun he => ?_⟩
   rw [he, h1, bnot_iff] at c4
   exact absurd (Nat.beq_refl 0) (by rw [c4]; decide)
@@ -98,7 +98,7 @@ theorem q8_sound {a b : X} (h : q8B T S L (E a) (E b) = true) : FzQ8 m one a b :
 omit h1 in
 theorem cm_sound {u w : X} (h : cmB T S L (E u) (E w) = true) : m u w = m w u := by
   unfold cmB at h
-  rw [hM, hM, beq_iff] at h
+  rw [hM, hM, nat_beq_iff] at h
   exact hE h
 
 theorem shapeRel_sound {G : Nat} (e : Nat → X) (hG : ∀ k < 7, fldN G 9 511 k = E (e k))
@@ -127,10 +127,10 @@ theorem shapeRel_sound {G : Nat} (e : Nat → X) (hG : ∀ k < 7, fldN G 9 511 k
   rw [g0, g1] at q1
   rw [g2, g3] at q2
   rw [g4, g5] at q3
-  rw [g4, g0, g2, hM, hM, hM, hM, beq_iff] at hsq
-  rw [g6, hM, beq_iff, ← h1] at hy
-  rw [g6, g0, g2, hM, hM, beq_iff] at hy1
-  rw [g6, g1, g3, hM, hM, beq_iff] at hy2
+  rw [g4, g0, g2, hM, hM, hM, hM, nat_beq_iff] at hsq
+  rw [g6, hM, nat_beq_iff, ← h1] at hy
+  rw [g6, g0, g2, hM, hM, nat_beq_iff] at hy1
+  rw [g6, g1, g3, hM, hM, nat_beq_iff] at hy2
   rw [g6, g4] at hy3
   rw [g6, g5] at hy4
   rw [allN_iff] at c12 c13 c23
@@ -286,14 +286,14 @@ theorem pwP4_eq (x : FzUT) (i : Nat) : pwP4 (enc x) i = enc (x ^ i) := by
 
 theorem validXB_of {x₁ : FzUT} (hx : FzValidX t l x₁) : validXB (gc t) (gc l) (enc x₁) = true := by
   unfold validXB
-  simp only [band_iff, beq_iff, evD_gc, pwP4_eq, ← enc_mul]
+  simp only [band_iff, nat_beq_iff, evD_gc, pwP4_eq, ← enc_mul]
   refine ⟨by rw [hx.fix], by rw [hx.x1_four, enc_one], by rw [hx.x2_four, enc_one],
     by rw [hx.comm], ?_⟩
   rw [allN_iff]
   intro y hy
-  rw [bimp_iff, beq_iff, anyN_iff]
+  rw [bimp_iff, nat_beq_iff, anyN_iff]
   intro hfix
-  rw [← enc_dec' hy, evD_gc] at hfix
+  rw [← enc_dec_lt hy, evD_gc] at hfix
   obtain ⟨i, j, hij⟩ := (hx.gen (dec y)).mp (enc_injective hfix)
   refine ⟨i + 4 * j, by omega, ?_⟩
   have e1 : (i.val + 4 * j.val) &&& 3 = i.val := by
@@ -303,7 +303,7 @@ theorem validXB_of {x₁ : FzUT} (hx : FzValidX t l x₁) : validXB (gc t) (gc l
   have e2 : (i.val + 4 * j.val) >>> 2 = j.val := by
     rw [Nat.shiftRight_eq_div_pow]
     omega
-  rw [e1, e2, beq_iff, ← hij, enc_dec' hy]
+  rw [e1, e2, nat_beq_iff, ← hij, enc_dec_lt hy]
 
 theorem fld9 {a0 a1 a2 a3 a4 a5 a6 : Nat} (h0 : a0 < 512) (h1 : a1 < 512) (h2 : a2 < 512)
     (h3 : a3 < 512) (h4 : a4 < 512) (h5 : a5 < 512) (h6 : a6 < 512) {k : Nat} (hk : k < 7) :
@@ -337,8 +337,8 @@ theorem shape_sound {SR : Nat} (hS : shapeScan (gc t) (gc s) (gc l) SR = true) (
   unfold shapeOK at h
   rw [sb_eq] at h
   obtain ⟨hrel, hw⟩ := (band_iff _ _).mp h
-  have er1 : enc (dec (fldN R 6 63 0)) = fldN R 6 63 0 := enc_dec' (fldN_lt R 6 0)
-  have er3 : enc (dec (fldN R 6 63 1)) = fldN R 6 63 1 := enc_dec' (fldN_lt R 6 1)
+  have er1 : enc (dec (fldN R 6 63 0)) = fldN R 6 63 0 := enc_dec_lt (fldN_lt R 6 0)
+  have er3 : enc (dec (fldN R 6 63 1)) = fldN R 6 63 1 := enc_dec_lt (fldN_lt R 6 1)
   set r1 := dec (fldN R 6 63 0)
   set r3 := dec (fldN R 6 63 1)
   let el : List FzElt := [(x₁, (1, 0, 0)), (r1, (0, 1, 0)), (l x₁, (1, 0, 0)),
@@ -385,7 +385,7 @@ theorem shape_sound {SR : Nat} (hS : shapeScan (gc t) (gc s) (gc l) SR = true) (
     obtain ⟨g, hg, eg⟩ := wordP_sound hM encE_one e hG
       (fldN (R >>> 12) 18 262143 k)
     have := hw k hk
-    rw [beq_iff, eg, target_code hk] at this
+    rw [nat_beq_iff, eg, target_code hk] at this
     rw [← encE_injective this]
     exact hg
   have hgen := reach_all (S := {e 0, e 1, e 2, e 3, e 4, e 5, e 6})

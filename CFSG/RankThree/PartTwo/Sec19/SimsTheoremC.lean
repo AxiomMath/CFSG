@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec19.SimsItem316Small
 import CFSG.RankThree.PartTwo.Sec19.SimsItem316Narrow
 import CFSG.RankThree.PartTwo.Sec19.F194Item316X
 import CFSG.CGT.PushingUpLit.CGT6.EmbEndQuot
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -21,16 +22,6 @@ namespace SimsTheoremC
 
 variable {G : Type} [Group G]
 
-theorem glbIsMaxTwoLocal_of_isMaximalTwoLocal {M : Subgroup G}
-    (hM : CFSG.IsMaximalTwoLocal M) : CFSG.Open.GLBIsMaxTwoLocal M :=
-  ⟨hM.1, fun X hX hMX => by
-    by_contra hne
-    exact hM.2 X (lt_of_le_of_ne hMX (Ne.symm hne)) hX⟩
-
-theorem isMaximalTwoLocal_of_glbIsMaxTwoLocal {M : Subgroup G}
-    (hM : CFSG.Open.GLBIsMaxTwoLocal M) : CFSG.IsMaximalTwoLocal M :=
-  ⟨hM.1, fun H hlt hH => (ne_of_gt hlt) (hM.2 H hH hlt.le)⟩
-
 theorem maximalTwoLocalsContaining_eq_singleton {M J : Subgroup G}
     (hM : CFSG.Open.GLBIsMaxTwoLocal M) (hJM : J ≤ M)
     (huniq : ∀ M' : Subgroup G, CFSG.Open.GLBIsMaxTwoLocal M' → J ≤ M' → M' = M) :
@@ -39,9 +30,9 @@ theorem maximalTwoLocalsContaining_eq_singleton {M J : Subgroup G}
   simp only [CFSG.maximalTwoLocalsContaining, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hM', hJ⟩
-    exact huniq M' (glbIsMaxTwoLocal_of_isMaximalTwoLocal hM') hJ
+    exact huniq M' (CGT.Foote82.glb_of_isMaximalTwoLocal hM') hJ
   · rintro rfl
-    exact ⟨isMaximalTwoLocal_of_glbIsMaxTwoLocal hM, hJM⟩
+    exact ⟨NoXBlock.isMaximalTwoLocal_of_glb hM, hJM⟩
 
 theorem normal_of_footeNonsolvableSimple (hC : CFSG.CGT.PushingUpLit.FooteNonsolvableSimple)
     [Finite G] (hs : IsSimpleGroup G) (hK : CFSG.Assembly.KProper CFSG.Assembly.InCatalog G)
@@ -49,22 +40,17 @@ theorem normal_of_footeNonsolvableSimple (hC : CFSG.CGT.PushingUpLit.FooteNonsol
     (hJ : IsFooteBlock M J) (hshort : IsShort J)
     (huniq : ∀ M' : Subgroup G, CFSG.Open.GLBIsMaxTwoLocal M' → J ≤ M' → M' = M) :
     (J.subgroupOf M).Normal :=
-  hC G hs hK hc M J (isMaximalTwoLocal_of_glbIsMaxTwoLocal hM) hJ.le
+  hC G hs hK hc M J (NoXBlock.isMaximalTwoLocal_of_glb hM) hJ.le
     ((CFSG.Open.IsSubnormal.iff_subgroupOf hJ.le).mp hJ.subnormal)
     (isShortGroup_of_isShort hshort)
-    ((CFSG.CGT.PushingUpLit.CGT6.EndQuot.isQuasisimple_iff_open _).mpr hJ.quasisimple)
+    ((LocalAnalysis.GLTheoremA.S11.y10xA_fnd_iff_open _).mpr hJ.quasisimple)
     (maximalTwoLocalsContaining_eq_singleton hM hJ.le huniq)
 
 theorem isFooteBlock_of_isBlock {M L : Subgroup G} (hL : IsBlock M L)
     (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L)) : IsFooteBlock M L :=
   ⟨hL.2.1, (CFSG.Open.IsSubnormal.iff_subgroupOf hL.2.1).mpr hL.2.2, hL.1.eq_twoResidual,
-    (CFSG.CGT.PushingUpLit.CGT6.EndQuot.isQuasisimple_iff_open _).mp hq,
+    (LocalAnalysis.GLTheoremA.S11.y10xA_fnd_iff_open _).mp hq,
     ⟨hL.1.blockZ_lt_blockU, hL.1.irreducible⟩⟩
-
-theorem isPGroup_of_isElemAbelian {V : Subgroup G} (hV : CFSG.Open.IsElemAbelian 2 V) :
-    IsPGroup 2 V := fun g => ⟨1, by
-  apply Subtype.ext
-  simpa using hV.2 g g.2⟩
 
 theorem normalizer_eq_of_normal [Finite G] {M J : Subgroup G} (hM : CFSG.IsMaximalTwoLocal M)
     (hJM : J ≤ M) (hn : (J.subgroupOf M).Normal) (hS : IsShort J) :
@@ -98,12 +84,12 @@ theorem inCatalog_of_isFType (h5 : CFSG.CGT.Foote82.FooteFiveF)
     CFSG.Assembly.InCatalog G := by
   have hLF : IsFooteBlock M L := isFooteBlock_of_isBlock hL (isQuasisimple_of_isFType hL.1 hF)
   have hLB : InFooteB L :=
-    h6 G hs hnab hK hc he3 M L (glbIsMaxTwoLocal_of_isMaximalTwoLocal hM) hLF hF
+    h6 G hs hnab hK hc he3 M L (CGT.Foote82.glb_of_isMaximalTwoLocal hM) hLF hF
   obtain ⟨J, hJstar, hJF⟩ := exists_inFooteBStar_isFType h7S hs hnab hK hc he3 hLB hF
   obtain ⟨MJ, hMJ, hJMJ, huniq⟩ := h5 G hs hnab hK hc he3 J hJstar hJF
-  have hMJ' : CFSG.IsMaximalTwoLocal MJ := isMaximalTwoLocal_of_glbIsMaxTwoLocal hMJ
+  have hMJ' : CFSG.IsMaximalTwoLocal MJ := NoXBlock.isMaximalTwoLocal_of_glb hMJ
   have huniq' : ∀ M' : Subgroup G, CFSG.IsMaximalTwoLocal M' → J ≤ M' → M' = MJ :=
-    fun M' hM' hJM' => huniq M' (glbIsMaxTwoLocal_of_isMaximalTwoLocal hM') hJM'
+    fun M' hM' hJM' => huniq M' (CGT.Foote82.glb_of_isMaximalTwoLocal hM') hJM'
   have hchar : MJ ⊓ Subgroup.centralizer (CFSG.Open.pCoreOf 2 MJ : Set G) ≤
       CFSG.Open.pCoreOf 2 MJ := hc MJ hMJ.1
   by_cases hab : ∀ x ∈ blockU J, ∀ y ∈ blockU J, x * y = y * x
@@ -117,7 +103,7 @@ theorem inCatalog_of_isFType (h5 : CFSG.CGT.Foote82.FooteFiveF)
     have hsing := maximalTwoLocalsContaining_eq_singleton hMJ hJMJ.le huniq
     have hel : CFSG.Open.IsElemAbelian 2 (blockU J) := IsShort.isElemAbelian_blockU hshort
     have hq : CFSG.IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) :=
-      (CFSG.CGT.PushingUpLit.CGT6.EndQuot.isQuasisimple_iff_open _).mpr hJMJ.quasisimple
+      (LocalAnalysis.GLTheoremA.S11.y10xA_fnd_iff_open _).mpr hJMJ.quasisimple
     have hperf : ⁅J, J⁆ = J := commutator_eq_of_isShort_of_isQuasisimple hshort hq
     have hcent : ∀ t ∈ CFSG.Open.pCoreOf 2 MJ, t ≠ 1 →
         CFSG.generalizedFitting ↥(Subgroup.centralizer ({t} : Set G)) =
@@ -148,7 +134,7 @@ theorem inCatalog_of_isFType (h5 : CFSG.CGT.Foote82.FooteFiveF)
     have hVJ : V ≤ Subgroup.centralizer (J : Set G) :=
       le_centralizer_of_isFooteBlock hJMJ hab hV.prop.2.2 hV.prop.1 hV.prop.2.1
     exact h310 G hs hnab hK hc MJ hMJ' V hV
-      (isTI_of_unique hMJ' huniq' (isPGroup_of_isElemAbelian hV.prop.2.2) hV.prop.2.1 hVJ)
+      (isTI_of_unique hMJ' huniq' (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV.prop.2.2) hV.prop.2.1 hVJ)
 
 end SimsTheoremC
 

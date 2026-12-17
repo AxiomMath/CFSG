@@ -6,6 +6,9 @@ public import CFSG.GH74.GLS.SP.Local.SPLJ
 public import CFSG.GH74.GLS.SP.Local.SPLWt1
 public import CFSG.Adapters.Involutions
 public import CFSG.GH74.GLS.Stage4.T2SL2B
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -21,10 +24,6 @@ section Basic
 
 variable {G : Type} [Group G] (D : SPLNot3 G)
 
-theorem mem_C₂_iff {g : G} : g ∈ D.C₂ ↔ ∀ x ∈ D.X₂, x * g = g * x := by
-  unfold SPLNot3.C₂
-  exact Subgroup.mem_centralizer_iff
-
 theorem X₂_comm (h3 : SPL3X D) : ∀ x ∈ D.X₂, ∀ y ∈ D.X₂, x * y = y * x :=
   (isEAb_conjBy h3.X₁_eab D.t).1
 
@@ -34,13 +33,9 @@ theorem X₂_le_C₂ (h3 : SPL3X D) : D.X₂ ≤ D.C₂ := fun x hx =>
 theorem X₂_central {g : G} (hg : g ∈ D.C₂) {x : G} (hx : x ∈ D.X₂) : g * x = x * g :=
   ((mem_C₂_iff D).1 hg x hx).symm
 
-theorem card_X₂ (h3 : SPL3X D) : Nat.card ↥D.X₂ = D.q := by
-  rw [SPLNot3.X₂, card_conjBy]
-  exact h3.X₁_card
-
 theorem odd_card_X₂ [Finite G] (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D) :
     Odd (Nat.card ↥D.X₂) := by
-  rw [card_X₂ D h3]
+  rw [r2c_X₂_card D h3]
   exact hs.odd_q
 
 theorem odd_orderOf_X₂ [Finite G] (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D) {x : G}
@@ -58,11 +53,6 @@ end Basic
 section V2
 
 variable {G : Type} [Group G] (D : SPLNot3 G)
-
-theorem V₂_le_C₂ : D.V₂ ≤ D.C₂ := by
-  intro v hv
-  obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hv
-  exact y.2
 
 theorem card_V₂ : Nat.card ↥D.V₂ = Nat.card ↥(pPrimeCore 2 ↥D.C₂) :=
   Subgroup.card_map_of_injective D.C₂.subtype_injective
@@ -111,16 +101,6 @@ section Invol
 
 variable {G : Type} [Group G] (D : SPLNot3 G)
 
-theorem two_ne_zero_of_odd_card' {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply Ring.two_ne_zero
-  intro hc
-  have h := (FiniteField.even_card_iff_char_two (F := F)).mp hc
-  rw [← Nat.card_eq_fintype_card] at h
-  have := Nat.odd_iff.mp hodd
-  omega
-
 theorem K₁_invol [Finite G] (hs : SPLSetup D.toSPLNot0) {x : G} (hx : x ∈ D.K₁) (hx2 : x * x = 1) :
     x = 1 ∨ x = D.z := by
   obtain ⟨F, hF, hfin, hcard, ⟨e⟩⟩ := hs.comps.sl₁
@@ -146,7 +126,7 @@ theorem K₁_invol [Finite G] (hs : SPLSetup D.toSPLNot0) {x : G} (hx : x ∈ D.
 
 theorem XK_invol [Finite G] (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D) {y : G}
     (hy : y ∈ D.X₂ ⊔ D.K₁) (hy2 : y * y = 1) : y = 1 ∨ y = D.z := by
-  obtain ⟨x, hx, k, hk, rfl⟩ := mem_sup_of_commute
+  obtain ⟨x, hx, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun a ha b hb => (hs.comps.comm b hb a (X₂_le_K₂ D hs h3 ha)).symm) hy
   have hxk : Commute x k := (hs.comps.comm k hk x (X₂_le_K₂ D hs h3 hx)).symm
   obtain ⟨j, hj⟩ := odd_orderOf_X₂ D hs h3 hx
@@ -174,7 +154,7 @@ theorem K₁_inf_V₂ [Finite G] (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D) {k :
       show ((g * n * g⁻¹ : ↥D.K₁) : G) ∈ D.V₂
       exact V₂_norm D (hKC g.2) hn⟩
   have hz := z_not_mem_V₂ D hs
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hs.comps.quasi₁
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hs.comps.quasi₁
       (D.V₂.subgroupOf D.K₁) with hle | htop
   · have hkc : (⟨k, hk⟩ : ↥D.K₁) ∈ center ↥D.K₁ := hle hkV
     have hkz : k ∈ zpowers D.z := (mem_center_K₁_iff D hs ⟨k, hk⟩).mp hkc
@@ -197,7 +177,7 @@ theorem V₂_cen_z [Finite G] (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D)
         _ = v * D.z := by rw [hzv]
     exact h.symm
   rw [hCX] at hvC
-  obtain ⟨x, hx, k, hk, rfl⟩ := mem_sup_of_commute
+  obtain ⟨x, hx, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun a ha b hb => (hs.comps.comm b hb a (X₂_le_K₂ D hs h3 ha)).symm) hvC
   have hxV : x ∈ D.V₂ := X₂_le_V₂ D hs h3 hx
   have hkV : k ∈ D.V₂ := by

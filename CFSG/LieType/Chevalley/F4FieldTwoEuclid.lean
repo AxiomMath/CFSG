@@ -98,8 +98,6 @@ theorem f4Euclid_reflect
     rw [rootReflection_eq_conj (w := 1) (j := i) (one_smul _ _), one_mul, inv_one, mul_one]
   rw [← simple_smul, ← h, f4Euclid_rootReflection (isRoot_single _ i), f4Euclid_single]
 
-theorem f4_rootCertificate_length : Tag.F4.rootCertificate.roots.length = 48 := rfl
-
 theorem f4Euclid_root_mem (k : Fin 48) :
     f4Euclid (Tag.F4.rootCertificate.root k) ∈ f4LongEuclid ∪ f4ShortEuclid := by
   revert k
@@ -125,7 +123,7 @@ theorem exists_f4Euclid_root_half :
 
 theorem isRoot_f4_iff {v : Fin Tag.F4.rank → ℤ} :
     IsRoot .F4 v ↔ ∃ k : Fin 48, Tag.F4.rootCertificate.root k = v := by
-  rw [RootCertificate.isRoot_iff (Tag.rootCertificate_check .F4), f4_rootCertificate_length]
+  rw [RootCertificate.isRoot_iff (Tag.rootCertificate_check .F4), AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length]
   exact ⟨fun ⟨k, hk, h⟩ => ⟨⟨k, hk⟩, h⟩, fun ⟨k, h⟩ => ⟨k, k.2, h⟩⟩
 
 theorem f4Euclid_image_roots :

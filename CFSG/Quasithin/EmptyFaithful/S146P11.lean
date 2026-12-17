@@ -22,7 +22,7 @@ theorem a3ConjCount_of_charTwo {G : Type} [Group G] [Finite G] {H X : Subgroup G
   obtain ⟨hAB, hAC, hBC⟩ := hcon
   have hblk : ∀ g ∈ H, IsBlock2 H (conjSub g X) := fun g hg => IsBlock2.conjByElt_of_mem hX hg
   have halt : ∀ g : G, IsAltType (conjSub g X) 3 := fun g =>
-    L238.IsAltType.map_equiv h3 (MulAut.conj g)
+    AppCS2.isAltType_map_equiv h3 (MulAut.conj g)
   have hchi : ∀ g ∈ H, IsChiBlock H (conjSub g X) := fun g hg =>
     ⟨hblk g hg, Or.inr ⟨3, by decide, le_rfl, halt g⟩⟩
   exact L238.not_three_alt3 hch (hS.1 3 Nat.prime_three (by norm_num)) (hchi a ha) (hchi b hb)
@@ -167,8 +167,8 @@ theorem le_centralizer_of_a3_PC (hch : CharTwo H) (hA : A3AutFive)
   have hg2H : g * g ∈ H := H.mul_mem hgH hgH
   have hnorm : g ∈ Subgroup.normalizer (X : Set G) := by
     by_contra hnn
-    have hne : conjSub g X ≠ X := fun he => hnn (CosetGeom.mem_normalizer_of_conjSub_eq he)
-    have h1 : conjSub (1 : G) X = X := conjSub_eq_of_mem_normalizer (Subgroup.one_mem _)
+    have hne : conjSub g X ≠ X := fun he => hnn (SBc13.mem_normalizer_of_conjSub_eq_self he)
+    have h1 : conjSub (1 : G) X = X := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.one_mem _)
     have hmul : conjSub (g * g) X = conjSub g (conjSub g X) := conjSub_mul g g X
     rcases a3ConjCount_of_charTwo hH hch hX h3 H.one_mem hgH hg2H with hc | hc | hc
     · exact hne (by rw [h1] at hc; exact hc.symm)
@@ -177,7 +177,7 @@ theorem le_centralizer_of_a3_PC (hch : CharTwo H) (hA : A3AutFive)
       apply hne
       have hg2 : g * g ∈ Subgroup.normalizer (X : Set G) := by
         have e : conjSub (g * g) X = X := by rw [hmul]; exact hc.symm
-        exact CosetGeom.mem_normalizer_of_conjSub_eq e
+        exact SBc13.mem_normalizer_of_conjSub_eq_self e
       have hg6 : g = (g * g) ^ 3 := by
         have h5 : g ^ 5 = 1 := by rw [← hg5]; exact pow_orderOf_eq_one g
         calc g = g ^ 6 := by rw [show (6 : ℕ) = 5 + 1 from rfl, pow_succ', h5, mul_one]
@@ -185,7 +185,7 @@ theorem le_centralizer_of_a3_PC (hch : CharTwo H) (hA : A3AutFive)
       have hgN : g ∈ Subgroup.normalizer (X : Set G) := by
         rw [hg6]
         exact (Subgroup.normalizer (X : Set G)).pow_mem hg2 3
-      exact conjSub_eq_of_mem_normalizer hgN
+      exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hgN
     ·
       rw [hmul] at hc
       apply hne

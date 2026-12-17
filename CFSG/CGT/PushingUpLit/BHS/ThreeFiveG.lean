@@ -86,18 +86,18 @@ theorem three_five_abs :
     rintro _ ⟨a, ha, rfl⟩
     rw [← secProj_act, mem_fixV.1 hv (ρ a) (Subgroup.mem_map_of_mem ρ ha)]
   have hcommeq : fixV (A.map ρ) = commV (A.map ρ) ⊔ fixV ρ.range := by
-    refine le_antisymm ?_ (sup_le h.quadratic (fixV_range_le_fixV_map ρ A))
+    refine le_antisymm ?_ (sup_le h.quadratic (fixV_range_le ρ A))
     intro v hv
     have hv1 : secProj ρ T hmem v ∈ commV (A.map (secF ρ T)) := by
       rw [hcomm]
       exact hD2 v hv
     have hle : commV (A.map (secF ρ T)) ≤
         (commV (A.map ρ) ⊔ fixV ρ.range).map (secProj ρ T hmem) := by
-      rw [G6.commV_le_iff]
+      rw [FixVLat.commV_le_iff]
       rintro _ ⟨a, ha, rfl⟩ s
       obtain ⟨w, rfl⟩ := secProj_surjective ρ T hmem s
       refine ⟨ρ a w * w⁻¹, Subgroup.mem_sup_left
-        (G6.mem_commV_of_mem (Subgroup.mem_map_of_mem ρ ha) w), ?_⟩
+        (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_map_of_mem ρ ha) w), ?_⟩
       rw [map_mul, map_inv, secProj_act]
     obtain ⟨k, hkK, hke⟩ := hle hv1
     have hvk : v * k⁻¹ ∈ fixV ρ.range := by
@@ -109,9 +109,9 @@ theorem three_five_abs :
     intro a ha ha1
     refine le_antisymm ?_ (fixV_anti (Subgroup.zpowers_le.2 (Subgroup.mem_map_of_mem ρ ha)))
     intro v hv
-    have hva : ρ a v = v := mem_fixV_zpowers.1 hv
+    have hva : ρ a v = v := Quasithin.mem_fixV_zpowers_iff_apply.1 hv
     have h1 : secProj ρ T hmem v ∈ fixV (Subgroup.zpowers (secF ρ T a)) := by
-      rw [mem_fixV_zpowers, ← secProj_act, hva]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply, ← secProj_act, hva]
     have hne : secF ρ T a ≠ 1 := fun h0 => ha1 (hinj (by rw [h0, map_one]))
     rw [hzp (secF ρ T a) (Subgroup.mem_map_of_mem _ ha) hne] at h1
     exact hD1 v h1

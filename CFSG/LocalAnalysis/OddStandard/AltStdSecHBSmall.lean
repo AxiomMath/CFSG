@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbFinal
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupMain
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

@@ -34,16 +34,16 @@ theorem letRep_EP {j : ℕ} (hj : j < 16) :
   intro q hq
   refine ⟨?_, ?_⟩
   · change pg 10 (mask 10) (ET j) q = _
-    rw [← unpack_get hq]
+    rw [← SporSch.unpack_getT hq]
     exact h.1 ⟨q, hq⟩
   · change pg 10 (mask 10) (ETI j) q = _
-    rw [← unpack_get hq]
+    rw [← SporSch.unpack_getT hq]
     exact h.2 ⟨q, hq⟩
 
 theorem EP_mem {j : ℕ} (hj : j < 16) : EP j ∈ P := by
   have hr : allN 820 (fun i => Nat.blt (pg 10 (mask 10) (ET j) i) 820) = true :=
     CFSG.KS.PackFld.allN_of_forall fun i hi => by
-      rw [← unpack_get hi]
+      rw [← SporSch.unpack_getT hi]
       exact Nat.blt_eq.mpr ((rep_EP hj).lt hi)
   have hs := siftK_sound binds perm C.hl rfl hr (kET_spec hj).2
   rw [← base_eq] at hs
@@ -117,7 +117,7 @@ theorem letRep_Y {s : ℕ} (hs : s < 2) : LetRep 820 Y Yi yv s := by
     have h : PairRep 820 (Y 1) (Yi 1) (xP * xP) := by
       intro q hq
       change strictN (X q) X = _ ∧ strictN (Xi q) Xi = _
-      rw [U43Mod.strictN_eq, U43Mod.strictN_eq]
+      rw [QMdlK.strictN_q, QMdlK.strictN_q]
       exact h2 q hq
     have e : yv 1 = xP * xP := by simp [yv]
     rw [← e] at h

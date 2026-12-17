@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6SylowC
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma313U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,14 +63,14 @@ theorem gms61CaseOneC
       rw [e1]
       exact h1
     have h3' : k * (g : G) * a * (k * (g : G))⁻¹ ∈ A₁ :=
-      h313.stronglyClosed a ha _ (mem_sup_right h2)
+      h313.stronglyClosed a ha _ (Subgroup.mem_sup_right h2)
     have hxL : k * (g : G) * a * (k * (g : G))⁻¹ ∈ L := (mem_inf.mp (mem_inf.mp h3').1).2
     have hxZ : (⟨_, hxL⟩ : L) ∈ center L :=
       mem_center_iff.mpr fun y => Subtype.ext (mem_centralizer_iff.mp (mem_inf.mp h2).2 y y.2)
     have hx2 : (⟨_, hxL⟩ : L) ^ 2 ^ 1 = 1 := Subtype.ext (by
       rw [pow_one]
       exact hA₁sq _ h3')
-    have hx1 := congrArg Subtype.val (eq_one_of_pow_two_pow_of_mem_odd hZ hxZ hx2)
+    have hx1 := congrArg Subtype.val (eq_one_of_mem_odd hZ hxZ hx2)
     calc a = (k * (g : G))⁻¹ * (k * (g : G) * a * (k * (g : G))⁻¹) * (k * (g : G)) := by group
       _ = 1 := by
         rw [show k * (g : G) * a * (k * (g : G))⁻¹ = 1 from hx1]

@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.ABGLocalTools.Constraint
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -46,7 +53,7 @@ theorem mem_of_mk_eq_of_comm {P : Subgroup D} {a j : D} (ha : a * a = 1) (hj : j
     a ∈ P := by
   have hmem : a⁻¹ * j ∈ CFSG.oddCore D := QuotientGroup.eq.1 hmk
   have hodd : Odd (orderOf (a⁻¹ * j)) :=
-    Odd.of_dvd_nat odd_card_oddCore' (Subgroup.orderOf_dvd_natCard _ hmem)
+    Odd.of_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore (Subgroup.orderOf_dvd_natCard _ hmem)
   obtain ⟨k, hk⟩ := hodd
   have hpow : (a⁻¹ * j) ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one _
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
@@ -109,9 +116,9 @@ theorem DConfig.mem_V {a : DBar D} (ha : a ∈ zpowers c.tb ⊔ zpowers c.vb) :
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hh
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hk
     exact (Commute.zpow_zpow (show Commute c.tb c.vb from c.tvb_comm) m n).eq
-  obtain ⟨h, hh, k, hk, rfl⟩ := mem_sup_of_commute hc ha
-  rcases mem_zpowers_involution c.tb_sq hh with rfl | rfl <;>
-    rcases mem_zpowers_involution c.vb_sq hk with rfl | rfl <;> simp
+  obtain ⟨h, hh, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc ha
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases c.tb_sq hh with rfl | rfl <;>
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases c.vb_sq hk with rfl | rfl <;> simp
 
 @[expose] def DConfig.fhom : Perm (Fin 5) →* DBar D :=
   (QuotientGroup.mk' (CFSG.oddCore D)).comp (c.J.subtype.comp c.ψ.toMonoidHom)
@@ -131,7 +138,7 @@ theorem DConfig.fhom_injective : Function.Injective c.fhom := by
     have := congrArg Subtype.val hab
     exact Subtype.ext (c.ψ.injective (Subtype.ext this))
   have hodd : Odd (Nat.card N) :=
-    Odd.of_dvd_nat odd_card_oddCore' (Subgroup.card_dvd_of_injective g hg)
+    Odd.of_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore (Subgroup.card_dvd_of_injective g hg)
   have hbot : N = ⊥ := eq_bot_of_normal_odd_perm_five N hodd
   rw [injective_iff_map_eq_one]
   intro σ hσ
@@ -199,17 +206,17 @@ theorem DConfig.card_V : Nat.card ↥(zpowers c.tb ⊔ zpowers c.vb) = 4 := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
     rw [mem_bot]
-    rcases mem_zpowers_involution c.tb_sq hx1 with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases c.tb_sq hx1 with h | h
     · exact h
-    · rcases mem_zpowers_involution c.vb_sq hx2 with h' | h'
+    · rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases c.vb_sq hx2 with h' | h'
       · exact h'
       · exact absurd (h.symm.trans h') c.tb_ne_vb
-  rw [card_sup_of_commute hc hd, Nat.card_zpowers, Nat.card_zpowers, c.orderOf_tb,
+  rw [card_sup_of_comm hc hd, Nat.card_zpowers, Nat.card_zpowers, c.orderOf_tb,
     c.orderOf_vb]
 
 theorem DConfig.card_VJ :
     Nat.card ↥((zpowers c.tb ⊔ zpowers c.vb) ⊔ c.fhom.range) = 480 := by
-  rw [card_sup_of_commute c.V_comm_J c.V_inf_J, c.card_V, c.card_J]
+  rw [card_sup_of_comm c.V_comm_J c.V_inf_J, c.card_V, c.card_J]
 
 end Quotient
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3AW3Moves
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3AW3Single
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -65,12 +66,12 @@ theorem s16t_w3_sign (h : S16tW3Hyp Y X) {S : Subgroup (MulAut T)}
         intro n hn y hy
         have hbn : ∀ y ∈ Y n, (b ^ 3) y = y := (hm n hn).2 hsm
         have hc := (s16t_w3_conj (h.card_eq_four n) (hb n) (hsY n) (hs3' n)).1 hbn (s⁻¹ y)
-          (hmem s⁻¹ n (s16t_w3_map_inv (hsY n)) y hy)
+          (hmem s⁻¹ n (map_symm_eq (hsY n)) y hy)
         rw [MulAut.mul_apply, hc, MulAut.apply_inv_self]
       have h1 := s16t_w3_no_single h hS hSc hfX hf3 hfm (S.mul_mem hbsb (S.inv_mem hs)) hfixn
         y₀ hy₀
       have hc := (s16t_w3_conj (h.card_eq_four m) (hb m) (hsY m) (hs3' m)).2 hsm (s⁻¹ y₀)
-        (hmem s⁻¹ m (s16t_w3_map_inv (hsY m)) y₀ hy₀)
+        (hmem s⁻¹ m (map_symm_eq (hsY m)) y₀ hy₀)
       rw [MulAut.mul_apply, hc] at h1
       have e1 : s⁻¹ y₀ = s y₀ := by
         calc s⁻¹ y₀ = s (s⁻¹ (s⁻¹ y₀)) := (MulAut.apply_inv_self _ _ _).symm
@@ -104,7 +105,7 @@ theorem s16t_w3_comm_mem (h : S16tW3Hyp Y X) {S : Subgroup (MulAut T)}
   have hd : ∀ i, (Y i).map (f * b⁻¹ * f⁻¹).toMonoidHom = Y i := by
     intro i
     obtain ⟨j, hj⟩ := h.perm f⁻¹ (X.inv_mem hfX) i
-    rw [s16t_w3_map_mul, s16t_w3_map_mul, hj, s16t_w3_map_inv (hb j), ← hj, ← s16t_w3_map_mul,
+    rw [s16t_w3_map_mul, s16t_w3_map_mul, hj, map_symm_eq (hb j), ← hj, ← s16t_w3_map_mul,
       mul_inv_cancel, s16t_w3_map_one]
   have hc : b * f * b⁻¹ * f⁻¹ = b * (f * b⁻¹ * f⁻¹) := by group
   refine (hS _).2 ⟨X.mul_mem (X.mul_mem (X.mul_mem hbX hfX) (X.inv_mem hbX)) (X.inv_mem hfX),

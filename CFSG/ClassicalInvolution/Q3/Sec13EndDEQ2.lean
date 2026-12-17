@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDETwin
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -223,19 +226,6 @@ section Helpers
 
 variable {Ω : Set (Subgroup G)}
 
-omit [Finite G] in
-private theorem deq2_twinSet_eq {K J : Subgroup G} (hJ : J ∈ twinSet Ω K) :
-    twinSet Ω J = twinSet Ω K := by
-  obtain ⟨_, z, hKz, hJz⟩ := hJ
-  ext M
-  constructor
-  · rintro ⟨hM, w, hJw, hMw⟩
-    rw [hJw.eq hJz] at hMw
-    exact ⟨hM, z, hKz, hMw⟩
-  · rintro ⟨hM, w, hKw, hMw⟩
-    rw [hKw.eq hKz] at hMw
-    exact ⟨hM, z, hJz, hMw⟩
-
 private theorem deq2_twinSet_eq_pair {K J : Subgroup G} (h2 : (twinSet Ω K).ncard = 2)
     (hK : K ∈ twinSet Ω K) (hJ : J ∈ twinSet Ω K) (hne : J ≠ K) :
     twinSet Ω K = {K, J} :=
@@ -263,25 +253,6 @@ private theorem deq2_conjSub_mem_twinSet {L J : Subgroup G} {z x : G}
   have hc := hJw.conj x
   rw [hxzx] at hc
   exact ⟨hΩ x J hJΩ, z, hz, hc⟩
-
-omit [Finite G] in
-private theorem deq2_eq_one_or_eq_of_mem_zpowers {z x : G} (hz : z * z = 1) (hz1 : z ≠ 1)
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hord : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz) hz1
-  have hk : z ^ k = z ^ (k % (orderOf z : ℤ)) := (zpow_mod_orderOf z k).symm
-  rw [hord] at hk
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [hk]
-    have h0' : k % ((2 : ℕ) : ℤ) = 0 := by exact_mod_cast h0
-    rw [h0']
-    exact zpow_zero z
-  · right
-    rw [hk]
-    have h1' : k % ((2 : ℕ) : ℤ) = 1 := by exact_mod_cast h1
-    rw [h1']
-    exact zpow_one z
 
 omit [Finite G] in
 private theorem deq2_exists_q8 {L : Subgroup G} {z : G} (hz : IsUniqueInvolution L z)
@@ -469,7 +440,7 @@ private theorem deq2_eq_one_of_odd_mem_centralizer {x : G}
           (h.centralizer_zGroup_normal.conj_mem x⁻¹
             ((Subgroup.centralizer (zGroup Ω : Set G)).inv_mem hx) w)
       rw [h.inf_centralizer_zGroup hL hz] at hC
-      exact deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one hC
+      exact stepA_mem_zpowers_cases hz.sq hz.ne_one hC
     have hcz : Commute (x ^ 2) z := (show Commute x z from hxz).pow_left 2
     have hci : Commute (x ^ 2) i := commute_sq_of_dComm hz hxz (hcomm i hQ.mem_i) rfl
     have hcj : Commute (x ^ 2) j := commute_sq_of_dComm hz hxz (hcomm j hQ.mem_j) rfl
@@ -536,7 +507,7 @@ theorem flipVal_eq_of_mem_twinSet {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈
   have hJΩ : J ∈ Ω := hJ.1
   have hKS : K ∈ twinSet Ω K := ⟨hK, z, hz, hz⟩
   have hS : twinSet Ω K = {K, J} := deq2_twinSet_eq_pair (h.twin2 K hK) hKS hJ hJK
-  have hJS : twinSet Ω J = twinSet Ω K := deq2_twinSet_eq hJ
+  have hJS : twinSet Ω J = twinSet Ω K := NDB.NDBG.twinSet_eq_of_mem hJ
   have h1 : conjSub q K ∈ twinSet Ω K := h.conjSub_mem_twinSet hq hK
   have h2 : conjSub q J ∈ twinSet Ω K := by
     rw [← hJS]
@@ -583,7 +554,7 @@ theorem flipVal_mul {K : Subgroup G} (hK : K ∈ Ω) {q q' : G} (hq : q ∈ pCor
         exact h1.resolve_left (deq2_flipVal_eq_one_iff.mp hqo)
       have hqJK : conjSub q (conjSub q' K) = K := by
         have h3 : conjSub q (conjSub q' K) ∈ twinSet Ω K := by
-          rw [← deq2_twinSet_eq hJ]
+          rw [← NDB.NDBG.twinSet_eq_of_mem hJ]
           exact h.conjSub_mem_twinSet hq hJ.1
         rw [hS] at h3
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h3
@@ -701,7 +672,7 @@ theorem ncard_centralized_coset {f : G} (hf : f ∈ pCore 2 G) (hfN : ∀ L ∈ 
     mem_normalizer_iff_conjSub_eq.mpr (deq2_flipVal_eq_zero_iff.mp hfL)
   have hzL : z ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer hz.mem
   have hfc : ∀ w ∈ L, dComm f w = 1 ∨ dComm f w = z := fun w hw =>
-    deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one (deq2_dComm_pCore_mem h hf hL hfL hz hw)
+    stepA_mem_zpowers_cases hz.sq hz.ne_one (deq2_dComm_pCore_mem h hf hL hfL hz hw)
   let φ : L →* Subgroup.zpowers z :=
     { toFun := fun w => ⟨dComm f (w : G), deq2_dComm_pCore_mem h hf hL hfL hz w.2⟩
       map_one' := Subtype.ext (by simp [dComm])
@@ -717,16 +688,16 @@ theorem ncard_centralized_coset {f : G} (hf : f ∈ pCore 2 G) (hfN : ∀ L ∈ 
     · intro hc w hw
       have hcw := hc w hw
       rw [← dComm_eq_one_iff, dComm_mul_left hz hnf
-        (deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one (h.dComm_mem_zpowers hL hz hd hw))]
+        (stepA_mem_zpowers_cases hz.sq hz.ne_one (h.dComm_mem_zpowers hL hz hd hw))]
         at hcw
       exact (deq2_mul_eq_one_iff hz.sq hz.ne_one (hfc w hw)
-        (deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one (h.dComm_mem_zpowers hL hz hd hw))).mp
+        (stepA_mem_zpowers_cases hz.sq hz.ne_one (h.dComm_mem_zpowers hL hz hd hw))).mp
         hcw
     · intro hc y hy
       rw [← dComm_eq_one_iff, dComm_mul_left hz hnf
-        (deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one (h.dComm_mem_zpowers hL hz hd hy))]
+        (stepA_mem_zpowers_cases hz.sq hz.ne_one (h.dComm_mem_zpowers hL hz hd hy))]
       exact (deq2_mul_eq_one_iff hz.sq hz.ne_one (hfc y hy)
-        (deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one (h.dComm_mem_zpowers hL hz hd hy))).mpr
+        (stepA_mem_zpowers_cases hz.sq hz.ne_one (h.dComm_mem_zpowers hL hz hd hy))).mpr
         (hc y hy)
   have hS : {d : G | d ∈ zGroup Ω ∧ ∀ y ∈ L, (f * d) * y = y * (f * d)} = {d₀, z * d₀} := by
     ext d
@@ -737,7 +708,7 @@ theorem ncard_centralized_coset {f : G} (hf : f ∈ pCore 2 G) (hfN : ∀ L ∈ 
       have hdd : ∀ k ∈ L, dComm d k = dComm d₀ k := fun k hk =>
         (hP k hk).trans (hd₀φ ⟨k, hk⟩).symm
       have hm := h.eq_of_dComm_eq hL hz hd hd₀ hdd
-      rcases deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one hm with h1 | h1
+      rcases stepA_mem_zpowers_cases hz.sq hz.ne_one hm with h1 | h1
       · left
         exact (mul_inv_eq_one.mp h1).symm
       · right
@@ -752,7 +723,7 @@ theorem ncard_centralized_coset {f : G} (hf : f ∈ pCore 2 G) (hfN : ∀ L ∈ 
         refine ⟨hzd, (hkey (z * d₀) hzd).mpr ?_⟩
         intro w hw
         rw [dComm_mul_left hz hzL
-          (deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one (h.dComm_mem_zpowers hL hz hd₀ hw)),
+          (stepA_mem_zpowers_cases hz.sq hz.ne_one (h.dComm_mem_zpowers hL hz hd₀ hw)),
           deq2_dComm_involution_one hz hw, mul_one]
         exact hd₀φ ⟨w, hw⟩
   have hne : d₀ ≠ z * d₀ := by
@@ -1111,7 +1082,7 @@ theorem flipVal_eq_zero_of_mul {K₁ K₂ K₃ : Subgroup G} (h₁ : K₁ ∈ Ω
   rw [h.inf_pCore h₁ hu] at hc
   obtain ⟨c, hcdef⟩ : ∃ c, c = (q * k * q⁻¹) * k⁻¹ := ⟨_, rfl⟩
   rw [← hcdef] at hc
-  have hc1 := deq2_eq_one_or_eq_of_mem_zpowers hu.sq hu.ne_one hc
+  have hc1 := stepA_mem_zpowers_cases hu.sq hu.ne_one hc
   have hqkc : q * k * q⁻¹ = c * k := by rw [hcdef]; group
   have hcM : conjSub c M = M := by
     rcases hc1 with h1 | h1
@@ -1894,18 +1865,6 @@ theorem card_pCore_eq : Nat.card (pCore 2 G) = 64 := by
   rw [Nat.card_prod, Nat.card_coe_set_eq, h.deq2_dual_ncard, h.card_zGroup] at hcard
   omega
 
-omit h in
-private theorem deq2_zmod2_add_self : ∀ a : ZMod 2, a + a = 0 := by
-  decide
-
-omit h in
-private theorem deq2_zmod2_eq_of_iff : ∀ a b : ZMod 2, (a = 0 ↔ b = 0) → a = b := by
-  decide
-
-omit h in
-private theorem deq2_zmod2_add_eq_zero : ∀ a b : ZMod 2, a ≠ 0 → b ≠ 0 → a + b = 0 := by
-  decide
-
 private theorem deq2_flip_twin {q : G} (hq : q ∈ pCore 2 G) {K J : Subgroup G} {z : G}
     (hK : K ∈ Ω) (hJ : J ∈ Ω) (hKz : IsUniqueInvolution K z) (hJz : IsUniqueInvolution J z) :
     flipVal J q = flipVal K q :=
@@ -1935,7 +1894,7 @@ private theorem deq2_exists_psi {q : G} (hq : q ∈ pCore 2 G) :
   · rw [hy1, mul_one, hψ1, add_zero]
   by_cases hxy : x = y
   · rw [← hxy, h.zGroup_mul_self x hx, hψ1]
-    exact (deq2_zmod2_add_self _).symm
+    exact (two_add_self _).symm
   have hxy1 : x * y ≠ 1 := by
     intro e
     apply hxy
@@ -1986,7 +1945,7 @@ private theorem deq2_exists_hyp {ψ : G → ZMod 2} (hψ1 : ψ 1 = 0)
     · rintro ⟨hyD, hy0⟩
       refine ⟨t * y, ⟨(zGroup Ω).mul_mem ht hyD, ?_⟩, ?_⟩
       · rw [hadd t ht y hyD]
-        exact deq2_zmod2_add_eq_zero _ _ htψ hy0
+        exact ae8c_e1_zmod2_ne _ _ htψ hy0
       · show t * (t * y) = y
         rw [← mul_assoc, h.zGroup_mul_self t ht, one_mul]
     · rintro ⟨x, ⟨hxD, hx0⟩, rfl⟩
@@ -2031,7 +1990,7 @@ private theorem deq2_flip_normalizer {q : G} (hq : q ∈ pCore 2 G) {ψ : G → 
     rwa [show g * (g⁻¹ * z * g) * g⁻¹ = z by group] at hc
   rw [hH (g⁻¹ * z * g), hH z] at hiff
   have hpsi : ψ (g⁻¹ * z * g) = ψ z := by
-    refine deq2_zmod2_eq_of_iff _ _ ⟨fun h0 => ?_, fun h0 => ?_⟩
+    refine eq_of_eq_zero_iff _ _ ⟨fun h0 => ?_, fun h0 => ?_⟩
     · exact (hiff.mp ⟨hconj, h0⟩).2
     · exact (hiff.mpr ⟨hzD, h0⟩).2
   rw [h1, ← hψ _ hM _ hMz, hpsi, hψ L hL z hz]
@@ -2057,7 +2016,7 @@ theorem pCore_mul_self : ∀ q ∈ pCore 2 G, q * q = 1 := by
   have hsD : q * q ∈ zGroup Ω :=
     h.mem_zGroup_of_flipVal_eq_zero ((pCore 2 G).mul_mem hq hq) fun L hL => by
       rw [h.flipVal_mul hL hq hq]
-      exact deq2_zmod2_add_self _
+      exact two_add_self _
   refine h.eq_one_of_forall_normalizer_hyp hHyp hsD ?_
   intro g hg
   have hc : g * q * g⁻¹ ∈ pCore 2 G := hQn.conj_mem q hq g
@@ -2092,25 +2051,6 @@ theorem pCore_comm : ∀ a ∈ pCore 2 G, ∀ b ∈ pCore 2 G, a * b = b * a := 
     _ = b * a := by
       rw [inv_eq_of_mul_eq_one_right (h.pCore_mul_self b hb),
         inv_eq_of_mul_eq_one_right (h.pCore_mul_self a ha)]
-
-omit h in
-private theorem deq2_exists_two_ne_one {H : Subgroup G} (hH : Nat.card H = 4) :
-    ∃ x₁ ∈ H, ∃ x₂ ∈ H, x₁ ≠ 1 ∧ x₂ ≠ 1 ∧ x₁ ≠ x₂ := by
-  have h4 : (H : Set G).ncard = 4 := by
-    rw [← Nat.card_coe_set_eq]
-    exact hH
-  have h2 : 2 < (H : Set G).ncard := by
-    rw [h4]
-    norm_num
-  obtain ⟨a, b, c, ha, hb, hc, hab, hac, hbc⟩ :=
-    (Set.two_lt_ncard_iff (Set.toFinite _)).mp h2
-  by_cases ha1 : a = 1
-  · subst ha1
-    exact ⟨b, hb, c, hc, fun e => hab e.symm, fun e => hac e.symm, hbc⟩
-  by_cases hb1 : b = 1
-  · subst hb1
-    exact ⟨a, ha, c, hc, ha1, fun e => hbc e.symm, hac⟩
-  exact ⟨a, ha, b, hb, ha1, hb1, hab⟩
 
 omit [Finite G] in
 private theorem deq2_flipVal_zGroup {K : Subgroup G} (hK : K ∈ Ω) {d : G}
@@ -2149,7 +2089,7 @@ private theorem deq2_mul_self_eq_one {z c : G} (hz : z * z = 1) (hc : c = 1 ∨ 
 private theorem deq2_dComm_mul_of_zpowers {K : Subgroup G} (hK : K ∈ Ω) {z : G}
     (hz : IsUniqueInvolution K z) {w e : G} (hw : w ∈ Subgroup.zpowers z) (he : e ∈ zGroup Ω)
     {k : G} (hk : k ∈ K) : dComm (w * e) k = dComm e k := by
-  have hw1 := deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one hw
+  have hw1 := stepA_mem_zpowers_cases hz.sq hz.ne_one hw
   have hwN : w ∈ Subgroup.normalizer (K : Set G) := by
     rcases hw1 with hw1 | hw1
     · rw [hw1]
@@ -2157,7 +2097,7 @@ private theorem deq2_dComm_mul_of_zpowers {K : Subgroup G} (hK : K ∈ Ω) {z : 
     · rw [hw1]
       exact h.dNorm K hK (deq2_involution_mem h hK hz)
   have hc : dComm e k = 1 ∨ dComm e k = z :=
-    deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one (h.dComm_mem_zpowers hK hz he hk)
+    stepA_mem_zpowers_cases hz.sq hz.ne_one (h.dComm_mem_zpowers hK hz he hk)
   rw [dComm_mul_left hz hwN hc, deq2_dComm_eq_one_of_zpowers hz hw1 hk, mul_one]
 
 private theorem deq2_mem_zpowers_of_comm {K : Subgroup G} (hK : K ∈ Ω) {z : G}
@@ -2201,34 +2141,11 @@ private theorem deq2_comm_conjSub {y g : G} (hg : g * y = y * g) {K : Subgroup G
     _ = (y * g) * (g⁻¹ * x * g) * g⁻¹ := by rw [hg]
     _ = y * x := by group
 
-omit h in
-omit [Finite G] in
-private theorem deq2_normalizer_of_comm {L : Subgroup G} {w : G}
-    (hw : ∀ x ∈ L, x * w = w * x) : w ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have e : w * g * w⁻¹ = g := by
-      rw [(hw g hg).symm]
-      group
-    rw [e]
-    exact hg
-  · intro hg
-    have hl := hw _ hg
-    have e : g = w * g * w⁻¹ := by
-      calc g = w⁻¹ * (w * g * w⁻¹) * w := by group
-        _ = w⁻¹ * ((w * g * w⁻¹) * w) := by group
-        _ = w⁻¹ * (w * (w * g * w⁻¹)) := by rw [hl]
-        _ = w * g * w⁻¹ := by group
-    rw [e]
-    exact hg
-
 omit h [Finite G] in
 private theorem deq2_flipVal_of_comm {H L : Subgroup G} (hL : L ∈ omegaHyp Ω H) {w : G}
     (hw : ∀ g ∈ pSpan (omegaHyp Ω H), g * w = w * g) : flipVal L w = 0 :=
   deq2_flipVal_eq_zero_iff.mpr (mem_normalizer_iff_conjSub_eq.mp
-    (deq2_normalizer_of_comm fun x hx => hw x (le_pSpan hL hx)))
+    (sixH_mem_normalizer_of_comm fun x hx => hw x (le_pSpan hL hx)))
 
 private theorem deq2_twin_commute {K : Subgroup G} (hK : K ∈ Ω) {y : G} (hyQ : y ∈ pCore 2 G)
     (hyK : ∀ k ∈ K, k * y = y * k) {J : Subgroup G} (hJ : J ∈ twinSet Ω K) :
@@ -2280,7 +2197,7 @@ theorem exists_unique_yElt {H : Subgroup G} (hH : IsHyp Ω H) :
       (∀ g ∈ pSpan (omegaHyp Ω H), g * y = y * g) ∧
       ∀ y' ∈ pCore 2 G, (∀ g ∈ pSpan (omegaHyp Ω H), g * y' = y' * g) → y' = 1 ∨ y' = y := by
   have hcc : ∀ c : ZMod 2, c + c = 0 := by decide
-  obtain ⟨x₁, hx₁H, x₂, hx₂H, hx₁1, hx₂1, hx₁₂⟩ := deq2_exists_two_ne_one hH.2
+  obtain ⟨x₁, hx₁H, x₂, hx₂H, hx₁1, hx₂1, hx₁₂⟩ := Walter.J1.JankoHyp.exists_two_of_card_four hH.2
   have hx₁D : x₁ ∈ zGroup Ω := hH.1 hx₁H
   have hx₂D : x₂ ∈ zGroup Ω := hH.1 hx₂H
   obtain ⟨H₀, hH₀, hH₀char⟩ := h.deq2_hyp_pair hx₁D hx₂D hx₁1 hx₂1 hx₁₂
@@ -2355,7 +2272,7 @@ theorem exists_unique_yElt {H : Subgroup G} (hH : IsHyp Ω H) :
       apply Subtype.ext
       show dComm q₁ ((a : G) * (b : G)) = dComm q₁ (a : G) * dComm q₁ (b : G)
       exact dComm_mul_right hz₁ a.2 b.2 hq₁N
-        (deq2_eq_one_or_eq_of_mem_zpowers hz₁.sq hz₁.ne_one (hdcq₁ (b : G) b.2)))
+        (stepA_mem_zpowers_cases hz₁.sq hz₁.ne_one (hdcq₁ (b : G) b.2)))
   have hf₁ : f₁ ⟨x₁, hz₁.mem⟩ = 1 := by
     apply Subtype.ext
     show dComm q₁ x₁ = 1
@@ -2373,11 +2290,11 @@ theorem exists_unique_yElt {H : Subgroup G} (hH : IsHyp Ω H) :
     · rw [h.flipVal_mul hK₂Ω hq₁ hd₁Q, h.deq2_flipVal_zGroup hK₂Ω hd₁D, hfl₂', add_zero]
     · intro k hk
       have e1 := dComm_mul_left hz₁ hq₁N
-        (deq2_eq_one_or_eq_of_mem_zpowers hz₁.sq hz₁.ne_one
+        (stepA_mem_zpowers_cases hz₁.sq hz₁.ne_one
           (h.dComm_mem_zpowers hK₁Ω hz₁ hd₁D hk))
       rw [e1, hd₁' k hk]
       exact deq2_mul_self_eq_one hz₁.sq
-        (deq2_eq_one_or_eq_of_mem_zpowers hz₁.sq hz₁.ne_one (hdcq₁ k hk))
+        (stepA_mem_zpowers_cases hz₁.sq hz₁.ne_one (hdcq₁ k hk))
   have hqN₁ : q ∈ Subgroup.normalizer (K₁ : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr (deq2_flipVal_eq_zero_iff.mp hfq₁)
   have hqN₂ : q ∈ Subgroup.normalizer (K₂ : Set G) :=
@@ -2435,14 +2352,14 @@ theorem exists_unique_yElt {H : Subgroup G} (hH : IsHyp Ω H) :
   have hε1 : dComm q a = 1 := by
     have hεmem : dComm q a ∈ Subgroup.zpowers x₂ :=
       h.deq2_dComm_pCore_mem hqQ hK₂Ω hfq₂ hz₂ ha2
-    rcases deq2_eq_one_or_eq_of_mem_zpowers hz₂.sq hz₂.ne_one hεmem with h1 | h1
+    rcases stepA_mem_zpowers_cases hz₂.sq hz₂.ne_one hεmem with h1 | h1
     · exact h1
     · exfalso
       have hc : ∀ m ∈ K₁, m * x₂ = x₂ * m := fun m hm => by
         have h2 := hεK₁ m hm
         rw [h1] at h2
         exact h2.symm
-      rcases deq2_eq_one_or_eq_of_mem_zpowers hz₁.sq hz₁.ne_one
+      rcases stepA_mem_zpowers_cases hz₁.sq hz₁.ne_one
           (h.deq2_mem_zpowers_of_comm hK₁Ω hz₁ hx₂D hc) with h2 | h2
       · exact hx₂1 h2
       · exact hx₁₂ h2.symm
@@ -2454,7 +2371,7 @@ theorem exists_unique_yElt {H : Subgroup G} (hH : IsHyp Ω H) :
       apply Subtype.ext
       show dComm q ((a' : G) * (b' : G)) = dComm q (a' : G) * dComm q (b' : G)
       exact dComm_mul_right hz₂ a'.2 b'.2 hqN₂
-        (deq2_eq_one_or_eq_of_mem_zpowers hz₂.sq hz₂.ne_one (hdcq₂ (b' : G) b'.2)))
+        (stepA_mem_zpowers_cases hz₂.sq hz₂.ne_one (hdcq₂ (b' : G) b'.2)))
   have hf₂ : f₂ ⟨x₂, hz₂.mem⟩ = 1 := by
     apply Subtype.ext
     show dComm q x₂ = 1
@@ -2521,12 +2438,12 @@ theorem exists_unique_yElt {H : Subgroup G} (hH : IsHyp Ω H) :
   have hyK₂0 : ∀ k ∈ K₂, k * (q * e) = (q * e) * k := by
     intro k hk
     have e1 : dComm (q * e) k = dComm e k * dComm q k :=
-      dComm_mul_left hz₂ hqN₂ (deq2_eq_one_or_eq_of_mem_zpowers hz₂.sq hz₂.ne_one
+      dComm_mul_left hz₂ hqN₂ (stepA_mem_zpowers_cases hz₂.sq hz₂.ne_one
         (h.dComm_mem_zpowers hK₂Ω hz₂ heD hk))
     have e2 : dComm (q * e) k = 1 := by
       rw [e1, hE k hk]
       exact deq2_mul_self_eq_one hz₂.sq
-        (deq2_eq_one_or_eq_of_mem_zpowers hz₂.sq hz₂.ne_one (hdcq₂ k hk))
+        (stepA_mem_zpowers_cases hz₂.sq hz₂.ne_one (hdcq₂ k hk))
     exact (dComm_eq_one_iff.mp e2).symm
   have hyQ0 : q * e ∈ pCore 2 G := (pCore 2 G).mul_mem hqQ (h.zGroup_le_pCore heD)
   have hyD0 : q * e ∉ zGroup Ω := by
@@ -2579,10 +2496,10 @@ theorem exists_unique_yElt {H : Subgroup G} (hH : IsHyp Ω H) :
   by_cases hF0 : deq2Lam Ω Lf y' = 0
   ·
     have hy'D : y' ∈ zGroup Ω := (h.deq2_lam_eq_zero_iff hLf hy'Q).mp hF0
-    rcases deq2_eq_one_or_eq_of_mem_zpowers hz₁.sq hz₁.ne_one
+    rcases stepA_mem_zpowers_cases hz₁.sq hz₁.ne_one
         (h.deq2_mem_zpowers_of_comm hK₁Ω hz₁ hy'D hy'K₁) with e1 | e1
     · exact Or.inl e1
-    · rcases deq2_eq_one_or_eq_of_mem_zpowers hz₂.sq hz₂.ne_one
+    · rcases stepA_mem_zpowers_cases hz₂.sq hz₂.ne_one
           (h.deq2_mem_zpowers_of_comm hK₂Ω hz₂ hy'D hy'K₂) with e2 | e2
       · exact Or.inl e2
       · exact (hx₁₂ (e1.symm.trans e2)).elim
@@ -2616,9 +2533,9 @@ theorem exists_unique_yElt {H : Subgroup G} (hH : IsHyp Ω H) :
     have hwI₂ : y' * y⁻¹ ∈ Subgroup.zpowers x₂ :=
       h.deq2_mem_zpowers_of_comm hK₂Ω hz₂ hwD hwK₂
     have hw1 : y' * y⁻¹ = 1 := by
-      rcases deq2_eq_one_or_eq_of_mem_zpowers hz₁.sq hz₁.ne_one hwI₁ with e1 | e1
+      rcases stepA_mem_zpowers_cases hz₁.sq hz₁.ne_one hwI₁ with e1 | e1
       · exact e1
-      · rcases deq2_eq_one_or_eq_of_mem_zpowers hz₂.sq hz₂.ne_one hwI₂ with e2 | e2
+      · rcases stepA_mem_zpowers_cases hz₂.sq hz₂.ne_one hwI₂ with e2 | e2
         · exact e2
         · exact (hx₁₂ (e1.symm.trans e2)).elim
     exact Or.inr (mul_inv_eq_one.mp hw1)
@@ -2875,7 +2792,7 @@ theorem norm_identity {K : Subgroup G} (hK : K ∈ Ω) {u i j : G} (hQ : Q8Data 
       rw [← h.inf_pCore hK hz]
       exact Subgroup.mem_inf.mpr ⟨hBK, hB⟩
     have hiB : i * (q * j * q⁻¹ * j⁻¹) * i⁻¹ = q * j * q⁻¹ * j⁻¹ :=
-      conj_of_mem_mem hz hi (deq2_eq_one_or_eq_of_mem_zpowers hz.sq hz.ne_one hBz)
+      conj_of_mem_mem hz hi (stepA_mem_zpowers_cases hz.sq hz.ne_one hBz)
     have hC : q * (i * j) * q⁻¹ * (i * j)⁻¹ = (q * i * q⁻¹ * i⁻¹) * (q * j * q⁻¹ * j⁻¹) := by
       calc q * (i * j) * q⁻¹ * (i * j)⁻¹
           = (q * i * q⁻¹ * i⁻¹) * (i * (q * j * q⁻¹ * j⁻¹) * i⁻¹) := by group
@@ -3443,7 +3360,7 @@ theorem deq2_beta (lab : Subgroup G → Fin 7) (σ : G →* Equiv.Perm (Fin 7))
     have hconj_inj : ∀ k l : G, k ∈ Lf x → l ∈ Lf x → conjSub k H₀ = conjSub l H₀ →
         k⁻¹ * l = 1 ∨ k⁻¹ * l = x := by
       intro k l hk hl hkl
-      apply deq2_eq_one_or_eq_of_mem_zpowers hxx hx1
+      apply stepA_mem_zpowers_cases hxx hx1
       rw [← h.inf_normalizer_hyp_of_not_mem hK hxK hH₀ hx₀]
       refine Subgroup.mem_inf.mpr ⟨(Lf x).mul_mem ((Lf x).inv_mem hk) hl, ?_⟩
       rw [mem_normalizer_iff_conjSub_eq, conjSub_mul, ← hkl, conjSub_inv_conjSub]
@@ -3572,7 +3489,7 @@ theorem deq2_beta (lab : Subgroup G → Fin 7) (σ : G →* Equiv.Perm (Fin 7))
         rw [h.deq2_lam_mul hLf hq hyq, hLamY H hH, hF]
         funext x
         simp only [Pi.add_apply, Pi.zero_apply]
-        exact deq2_zmod2_add_self _
+        exact two_add_self _
       have hqD : q * h.yElt H ∈ zGroup Ω :=
         (h.deq2_lam_eq_zero_iff hLf ((pCore 2 G).mul_mem hq hyq)).mp hsum
       obtain ⟨f₁, hf₁⟩ := hD_surj _ hqD

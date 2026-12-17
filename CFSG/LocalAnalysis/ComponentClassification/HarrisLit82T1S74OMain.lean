@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74OCount
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74OFacts
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 

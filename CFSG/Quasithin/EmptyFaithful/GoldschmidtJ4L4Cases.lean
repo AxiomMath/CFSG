@@ -13,8 +13,6 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Blueprint CFSG.Quasithin.J4Loc
 
 local notation "A₈" => alternatingGroup (Fin 8)
 
-theorem V0L_lt : ∀ c ∈ V0L, c < 2048 := by decide
-
 section V0
 
 
@@ -29,7 +27,7 @@ theorem V0_maskList (hM : MatFacts) : MaskList V0 V0L := by
     exact hc'
 
 theorem card_V0 (hM : MatFacts) : Nat.card ↥V0 = 8 := by
-  have := MaskList.card hM (fun x hx => V0_le_Eg hM hx) (V0_maskList hM) (by decide)
+  have := MaskList.card hM (fun x hx => J4Rad.V0_le_Eg' hM hx) (V0_maskList hM) (by decide)
   simpa [V0L] using this
 
 theorem card_mulAut_V0_lt (hM : MatFacts) : Nat.card (MulAut ↥V0) < 20160 := by
@@ -68,8 +66,8 @@ theorem exists_fixed_V0
     ∃ z ∈ V0, z ≠ 1 ∧ ∀ t ∈ P0, t * z = z * t := by
   have hF : J4Facts := j4Facts
   have hM := hF.mat
-  have : Finite J := CFSG.Quasithin.H13.J4.finite_J'
-  have hV0P : V0 ≤ P0 := fun x hx => Eg_le_P0 (V0_le_Eg hM hx)
+  have : Finite J := CertificateChecks.KernelJ4Hub.finite_J
+  have hV0P : V0 ≤ P0 := fun x hx => Eg_le_P0 (J4Rad.V0_le_Eg' hM hx)
   have hne : (⊥ : Subgroup J) ≠ V0 := by
     intro h
     have hc := card_V0 hM
@@ -101,7 +99,7 @@ theorem false_of_case_V0
   obtain ⟨z, hzV, hz1, hzfix⟩ := exists_fixed_V0 fun t ht x hx =>
     (Subgroup.mem_normalizer_iff.1 (hP ht) x).1 hx
   have hsurj := surjective_comp_inclusion_centralizer (card_mulAut_V0_lt hM) hB f hf
-  refine false_of_le_centralizer (V0_le_Eg hM hzV) hz1 hzfix
+  refine false_of_le_centralizer (J4Rad.V0_le_Eg' hM hzV) hz1 hzfix
     (B := ↥(B ⊓ Subgroup.centralizer (V0 : Set J))) (Subgroup.subtype _)
     (Subgroup.subtype_injective _) (fun x => ?_)
     (f.comp (Subgroup.inclusion (inf_le_left : B ⊓ Subgroup.centralizer (V0 : Set J) ≤ B))) hsurj

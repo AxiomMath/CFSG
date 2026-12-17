@@ -58,21 +58,21 @@ theorem false_of_twist {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 
   have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hLperf : Group.IsPerfect ↥L := ⟨hL.1⟩
-  have htN : t ∈ Subgroup.normalizer (L : Set (MulAut V)) := mem_normalizer_of_forall_mem ht ht'
+  have htN : t ∈ Subgroup.normalizer (L : Set (MulAut V)) := r5e_mem_normalizer_of_conj ht ht'
   set W₂ : Subgroup V := W₁.map (t⁻¹ : MulAut V).toMonoidHom with hW₂
   have hW₂irr : W₂ ∈ IrrPlus L (⊤ : Subgroup V) :=
     irrPlus_map (g := t⁻¹) (fun x hx => by rw [inv_inv]; exact ht' x hx)
       (fun x hx => by rw [inv_inv]; exact ht x hx) hW₁
   have hmemW₂ : ∀ w, w ∈ W₂ ↔ t w ∈ W₁ := fun w => by
     rw [hW₂, mem_map_aut_iff, inv_inv]
-  have hLW₁ : L ≤ stabSub W₁ := B1.le_stabSub_of_invariant (mem_irrPlus_top_iff.1 hW₁).1
-  have hLW₂ : L ≤ stabSub W₂ := B1.le_stabSub_of_invariant (mem_irrPlus_top_iff.1 hW₂irr).1
-  have hLU : L ≤ stabSub (fixV L) := B1.le_stabSub_of_invariant (isInv_fixV L)
+  have hLW₁ : L ≤ stabSub W₁ := le_stabSub_of_forall (mem_irrPlus_top_iff.1 hW₁).1
+  have hLW₂ : L ≤ stabSub W₂ := le_stabSub_of_forall (mem_irrPlus_top_iff.1 hW₂irr).1
+  have hLU : L ≤ stabSub (fixV L) := le_stabSub_of_forall (isInv_fixV L)
   have hA₁ := a_stab_irr hV hA hL hLA hW₁
   have hA₂ := a_stab_irr hV hA hL hLA hW₂irr
-  have hAW₁ : A ≤ stabSub W₁ := B1.le_stabSub_of_invariant hA₁
-  have hAW₂ : A ≤ stabSub W₂ := B1.le_stabSub_of_invariant hA₂
-  have hAU : A ≤ stabSub (fixV L) := B1.le_stabSub_of_invariant fun a ha w hw =>
+  have hAW₁ : A ≤ stabSub W₁ := le_stabSub_of_forall hA₁
+  have hAW₂ : A ≤ stabSub W₂ := le_stabSub_of_forall hA₂
+  have hAU : A ≤ stabSub (fixV L) := le_stabSub_of_forall fun a ha w hw =>
     mem_fixV_of_conj (fun x hx => by simpa using hAn a⁻¹ (A.inv_mem ha) x hx) hw
   let eT : ↥W₂ ≃* ↥W₁ :=
     { toFun := fun w => ⟨t (w : V), (hmemW₂ w).1 w.2⟩
@@ -82,7 +82,7 @@ theorem false_of_twist {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 
       map_mul' := fun a b => by ext; simp }
   have hfixt : ∀ w ∈ fixV L, t w ∈ fixV L := fun w hw => mem_fixV_of_conj ht' hw
   have hfixt' : ∀ w ∈ fixV L, t⁻¹ w ∈ fixV L := fun w hw =>
-    mem_fixV_of_conj (t := t⁻¹) (fun x hx => by rw [inv_inv]; exact ht x hx) hw
+    mem_fixV_of_conj (g := t⁻¹) (fun x hx => by rw [inv_inv]; exact ht x hx) hw
   have hmapC : ((fixV L).subgroupOf W₂).map eT.toMonoidHom = (fixV L).subgroupOf W₁ := by
     ext y
     constructor

@@ -15,7 +15,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPShape
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKGen
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -949,15 +948,6 @@ private theorem wcgapsp_relIndex_K1_B (hF : Nat.card F = 4) :
     Subgroup.index_comap_of_surjective (H := upperTriangular 2 F)
       wcgapsp_leviK1_surjective
   exact hidx.trans (wcgapsp_index_upperTriangular_two hF)
-
-private theorem wcgapsp_unitri_entries {A : SpecialLinearGroup (Fin 3) F}
-    (hA : A ∈ unitriangular 3 F) :
-    ((A : Matrix (Fin 3) (Fin 3) F)) 0 0 = 1 ∧ ((A : Matrix (Fin 3) (Fin 3) F)) 1 1 = 1 ∧
-      ((A : Matrix (Fin 3) (Fin 3) F)) 2 2 = 1 ∧ ((A : Matrix (Fin 3) (Fin 3) F)) 1 0 = 0 ∧
-      ((A : Matrix (Fin 3) (Fin 3) F)) 2 0 = 0 ∧ ((A : Matrix (Fin 3) (Fin 3) F)) 2 1 = 0 := by
-  obtain ⟨hlo, hdiag⟩ := mem_unitriangular.mp hA
-  exact ⟨hdiag 0, hdiag 1, hdiag 2, hlo 1 0 (by decide), hlo 2 0 (by decide),
-    hlo 2 1 (by decide)⟩
 
 private theorem wcgapsp_wMat_commute_unitriangular (c : F)
     {s : SpecialLinearGroup (Fin 3) F} (hs : s ∈ unitriangular 3 F) :

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InvCls
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End46F
 public import CFSG.ClassicalInvolution.Asc77.AscT3CoreInvol
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End46T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,12 +53,12 @@ theorem wGroup_facts_of_setting (hRank : L34CenterRankFact)
     have h := hRank G J (S ⊓ J) hJ hL34 (isSylowTwoIn_inf hS)
     rwa [inf_assoc, inf_of_le_right (show zStarIn J ≤ J from map_subtype_le _)] at h
   obtain ⟨a₁, ha₁, a₂, ha₂, h11, h22, h1, h2, h12⟩ :=
-    exists_two_involutions_of_not_isCyclic (hS2.to_le inf_le_left) hZab hnc
+    exists_two_involutions (hS2.to_le inf_le_left) hZab hnc
   obtain ⟨f, hfZ, hff, hf1, hfa⟩ : ∃ f ∈ S ⊓ zStarIn J, f * f = 1 ∧ f ≠ 1 ∧ f ≠ a := by
     by_cases h : a₁ = a
     · exact ⟨a₂, ha₂, h22, h2, fun h' => h12 (h.trans h'.symm)⟩
     · exact ⟨a₁, ha₁, h11, h1, h⟩
-  have hfV : f ∉ zpowers a := fun h => (eq_one_or_eq_of_mem_zpowers haa h).elim hf1 hfa
+  have hfV : f ∉ zpowers a := fun h => (eq_one_or_eq_of_mem_zpowers_of_mul_self haa h).elim hf1 hfa
   obtain ⟨hV₀, hV₀c⟩ := isElemTwo_sup_zpowers (isElemTwo_zpowers haa) hff hfV fun e he => by
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp he
     exact Commute.zpow_left (hZab a haZ f hfZ) k
@@ -166,13 +169,13 @@ theorem l34Lemma46FusionStep_of_facts
   have hx2 : x * x = 1 := by rw [← pow_two, ← hU3.2.1, pow_orderOf_eq_one]
   have hxU : IsL34Unitary J x := hU G a x J hU3 hL34
   have hxP : x ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) :=
-    GrS4.inf_mem_normalizer (le_normalizer hxS) (hS.1 hxS)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hxS) (hS.1 hxS)
   have hZP : S ⊓ J ⊓ zStarIn J = S ⊓ zStarIn J := by
     rw [inf_assoc, inf_of_le_right (show zStarIn J ≤ J from map_subtype_le _)]
   obtain ⟨hinvZ, h8, -, -, -, hel, -, -⟩ := hC G J (S ⊓ J) x hJ hL34 hxU hP hxP
   set R : Subgroup G := S ⊓ J ⊓ centralizer ({x} : Set G) with hR
   have hRe : IsElemTwo R := hel (by rwa [hZP])
-  have hxR : x ∉ R := fun h => hxU.2.2.1 (mem_sup_left (mem_inf.mp (mem_inf.mp h).1).2)
+  have hxR : x ∉ R := fun h => hxU.2.2.1 (Subgroup.mem_sup_left (mem_inf.mp (mem_inf.mp h).1).2)
   obtain ⟨hBe, hBc⟩ := GrS4.isElemTwo_sup_zpowers hRe hx2 hxR fun e he =>
     mem_centralizer_singleton_iff.mp (mem_inf.mp he).2
   have hB16 : Nat.card ↥(R ⊔ zpowers x) = 16 := by rw [hBc, h8]
@@ -249,8 +252,8 @@ theorem l34Lemma46FusionStep_of_facts
         rw [hdi])
       rw [e1, map_mul, map_inv, hjq, inv_mul_cancel]
     exact (mem_oddIn_iff _).mpr h1
-  obtain ⟨k, hk⟩ := CFSG.ClassicalInvolution.Asc77.T3Core.exists_conj_of_mul_mem_odd hwzwz hb'b'
-    ((odd_card_map_pPrimeCore J).of_dvd_nat ((oddIn J).orderOf_dvd_natCard hO))
+  obtain ⟨k, hk⟩ := exists_conj_eq_of_odd hwzwz hb'b'
+    ((UnbalancedGS.odd_card_map_pPrimeCore_two J).of_dvd_nat ((oddIn J).orderOf_dvd_natCard hO))
   set o : G := (d * b') ^ k with ho
   have hoJ : o ∈ J := map_subtype_le _ (pow_mem hO k)
   set m₀ : G := (j : G) * o with hm₀

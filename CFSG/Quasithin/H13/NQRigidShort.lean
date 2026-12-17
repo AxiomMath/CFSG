@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.NQRigidShortCore
 public import CFSG.Quasithin.H13.NQRigidInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -79,18 +84,18 @@ theorem stmtCPUShortBlock_holds :
       exact CFSG.LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal hLn.isSubnormal ⟨x, hx, rfl⟩
   let eKL : (↥L ⧸ (CFSG.pCore 2 ↥B).subgroupOf L) ≃* (↥K ⧸ CFSG.pCore 2 ↥K) :=
     (QuotientGroup.quotientMulEquivOfEq hLQ).trans
-      (QuotientGroup.congr _ _ eL (CFSG.LieType.SteinbergBR.pCore_map_equiv 2 eL))
+      (QuotientGroup.congr _ _ eL (pCore_map_iso 2 eL))
   have hLq : CFSG.IsQuasisimple (↥L ⧸ (CFSG.pCore 2 ↥B).subgroupOf L) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eKL.symm hKq
   have hLperf : Group.IsPerfect ↥L :=
-    CFSG.QuasithinUnique.Setup.Lift.isPerfect_of_equiv eL.symm (Subgroup.isPerfect_iff.mpr hK.2.1)
+    isPerfect_of_equiv eL.symm (Subgroup.isPerfect_iff.mpr hK.2.1)
   have hLM : ¬ L ≤ M.subgroupOf B := fun hle => hKM fun k hk =>
     mem_subgroupOf.mp (hle (show (⟨k, hKB hk⟩ : ↥B) ∈ L from hk))
   have hM : ∀ D : Subgroup ↥S, D.Characteristic → D ≠ ⊥ →
       normalizer ((D.map S.subtype : Subgroup ↥B) : Set ↥B) ≤ M.subgroupOf B := by
     intro D hDc hD1 x hx
     let eS : ↥S ≃* ↥R := subgroupOfEquivOfLe hRB
-    have hD'c := characteristic_map_of_mulEquiv eS hDc
+    have hD'c := characteristic_map_equiv eS hDc
     have hD'1 : D.map eS.toMonoidHom ≠ ⊥ := by
       intro h0
       apply hD1
@@ -103,7 +108,7 @@ theorem stmtCPUShortBlock_holds :
     have himg : (D.map S.subtype).map B.subtype = (D.map eS.toMonoidHom).map R.subtype := by
       rw [map_map, map_map]
       rfl
-    have h1 := coe_mem_normalizer_map hx
+    have h1 := Ch4.E443.coe_mem_normalizer_map hx
     rw [himg] at h1
     exact mem_subgroupOf.mpr (hRchar _ hD'c hD'1 h1)
   have hLS : (L : Set ↥B) * (S : Set ↥B) = Set.univ := by

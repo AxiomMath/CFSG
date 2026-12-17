@@ -50,7 +50,7 @@ theorem s3_link [IsSimpleGroup G]
   have hz2 := hstd.hz.sq
   have ht2 := hstd.ht.sq
   have hB : IsElemAbelian 2 (Subgroup.closure ({z, t, s} : Set G)) :=
-    T8T.isElemAbelian_closure_three hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
+    ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
   have hne : z ≠ t := fun e => by
     have : IsUniqueInvolution J z := e ▸ hstd.ht
     exact hstd.hJ.2.1 (hnt K hK J ⟨hstd.hJ.1, z, hstd.hz, this⟩)

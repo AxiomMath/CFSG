@@ -128,3 +128,22 @@ end
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+variable {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V] {m : ℕ}
+
+public lemma ggCZ_coord_sum {e : Fin m → V} {φ : Fin m → Module.Dual (ZMod p) V}
+    (hd : GGCZDual e φ) (v : V) (k : Fin m) :
+    φ k (∑ j, φ j v • e j) = φ k v := by
+  rw [map_sum]
+  simp only [map_smul, smul_eq_mul]
+  have hsum : (∑ j, φ j v * (if k = j then 1 else 0)) = φ k v := by
+    rw [Finset.sum_eq_single k]
+    · simp
+    · intro j _ hjk
+      rw [ite_eq_right (Ne.symm hjk), mul_zero]
+    · intro hk
+      exact absurd (Finset.mem_univ k) hk
+  simpa only [hd k] using hsum
+
+end CFSG.StandardType

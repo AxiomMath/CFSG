@@ -18,24 +18,6 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
   {ψ : M₀.E ≃ₗ[K] Cube K}
 
-private theorem lgen_le_H0' (hc : Ctx M Q Z B) : Lgen M (LB M Q B) ≤ H0 M Z := by
-  unfold Lgen
-  refine iSup₂_le fun m hm x hx => ?_
-  have hy : m⁻¹ * x * m ∈ H0 M Z := hc.LB_le_H0 (mem_conjSubgroup.mp hx)
-  obtain ⟨hyM, hyC⟩ := hy
-  have hxM : x ∈ M := by
-    have h := M.mul_mem (M.mul_mem hm hyM) (M.inv_mem hm)
-    have hxe : m * (m⁻¹ * x * m) * m⁻¹ = x := by group
-    rwa [hxe] at h
-  refine ⟨hxM, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
-  have hzm : m⁻¹ * z * m ∈ Z := by
-    have h := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (M.inv_mem hm)) z).mp hz
-    rwa [inv_inv] at h
-  have hcomm := Subgroup.mem_centralizer_iff.mp hyC (m⁻¹ * z * m) hzm
-  calc z * x = m * ((m⁻¹ * z * m) * (m⁻¹ * x * m)) * m⁻¹ := by group
-    _ = m * ((m⁻¹ * x * m) * (m⁻¹ * z * m)) * m⁻¹ := by rw [hcomm]
-    _ = x * z := by group
-
 omit [Finite G] [Finite K] in
 theorem ActsOnQtAs.isometry (hg : GlobalModelData M Q Z γ M₀) {m : G}
     {T : Cube K ≃ₗ[K] Cube K} (hm : m ∈ H0 M Z) (h : ActsOnQtAs ψ m T) (u v : Cube K) :
@@ -67,7 +49,7 @@ theorem smith24E3LFormStatement_holds : Smith24E3LFormStatement := by
     have hgG : rhoEquiv K g ∈ Gam K := Subgroup.mem_map_of_mem _ hgS
     rw [← d.range] at hgG
     obtain ⟨s, hs⟩ := hgG
-    have hsH : (s : G) ∈ H0 M Z := lgen_le_H0' hctx s.2
+    have hsH : (s : G) ∈ H0 M Z := Stroth80.Lgen_le_H0 hctx s.2
     have h1 := (actsOnQtAs_phi d s).isometry hg hsH u v
     rw [hs] at h1
     simpa [hB', rhoEquiv_apply] using h1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13821M22b
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Actions
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -78,7 +79,7 @@ theorem relIndex_perfectCore_stabilizer_dvd
       (Subgroup.mem_normalizer_iff.mpr fun g => ⟨fun _ => Subgroup.mem_top _,
         fun _ => Subgroup.mem_top _⟩)
   rw [Subgroup.relIndex, hCB, ← Subgroup.relIndex_top_right, ← hsup,
-    A4.relIndex_sup_eq_of_le_normalizer' hN, ← card_ker_resHexad hB]
+    relIndex_sup_of_le_normalizer_ctl hN, ← card_ker_resHexad hB]
   exact Subgroup.relIndex_dvd_card (H := C) (K := (resHexad B).ker)
 
 variable {Q : Type} [Group Q] [Finite Q]

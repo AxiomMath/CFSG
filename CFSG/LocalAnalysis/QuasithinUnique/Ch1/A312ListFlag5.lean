@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag4
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -18,7 +20,7 @@ section TwoElements
 variable {n : ℕ} {K : Type*} [Field K] [Finite K]
 
 theorem units_eq_one_of_card_two (hK : Nat.card K = 2) (c : Kˣ) : c = 1 :=
-  Units.ext ((eq_zero_or_eq_one_of_card_two hK c).resolve_left c.ne_zero)
+  Units.ext ((eq_zero_or_eq_one_of_natCard_two hK c).resolve_left c.ne_zero)
 
 theorem scalars_eq_bot_of_card_two (hK : Nat.card K = 2) (m : ℕ) : scalars m K = ⊥ := by
   rw [eq_bot_iff]
@@ -48,7 +50,7 @@ theorem sl_nonabelian_of_card_two (hK : Nat.card K = 2) {m : ℕ} (hm : 3 ≤ m)
   push Not at h
   have hsolv : Group.IsSolvable (SpecialLinearGroup (Fin m) K) :=
     IsSimpleGroup.comm_iff_isSolvable.mp h
-  have hperf := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) hm
+  have hperf := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) hm
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial
     (G := SpecialLinearGroup (Fin m) K)).ne (Group.isPerfect_def.mp hperf)
 
@@ -65,7 +67,7 @@ theorem upperTriangular_le_unitriangular (hK : Nat.card K = 2) :
       (Finset.mem_univ i) h0
     rw [this] at h1
     exact zero_ne_one h1
-  exact (eq_zero_or_eq_one_of_card_two hK _).resolve_left hne
+  exact (eq_zero_or_eq_one_of_natCard_two hK _).resolve_left hne
 
 theorem isPGroup_ker_of_unitriangular [CharP K 2] (hn : 1 ≤ n)
     {N : Subgroup (SpecialLinearGroup (Fin n) K)} {S : Type*} [Group S] (f : ↥N →* S)

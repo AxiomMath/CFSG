@@ -96,7 +96,7 @@ theorem k329_layA {H : Type} [Group H] [Finite H] {C L : Subgroup H} (hcp : K329
     exact (iSup_congr fun i => by
       rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (hLfC i)]).symm
   have hq' : ∀ i, CFSG.Open.IsQuasisimple ↥((Lf i).subgroupOf C) := fun i =>
-    k329_isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (hLfC i)).symm (hq i)
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (Subgroup.subgroupOfEquivOfLe (hLfC i)).symm (hq i)
   have hc' : ∀ i j, i ≠ j → ⁅(Lf i).subgroupOf C, (Lf j).subgroupOf C⁆ = ⊥ := by
     intro i j hij
     apply Subgroup.map_injective C.subtype_injective

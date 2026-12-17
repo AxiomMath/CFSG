@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KR.Count3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,21 +15,6 @@ open MData (QM)
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem centralizer_zpowers_eq (a : G) :
-    Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) =
-      Subgroup.centralizer ({a} : Set G) := by
-  ext g
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    rw [Set.mem_singleton_iff] at hx
-    rw [hx]
-    exact h a (Subgroup.mem_zpowers a)
-  · intro h x hx
-    obtain ⟨k, rfl⟩ := hx
-    exact Commute.zpow_left (h a (Set.mem_singleton a)) k
-
 namespace MData
 
 variable {L M : Subgroup G} {n : ℕ} (H : MData G L M n)
@@ -35,7 +22,7 @@ variable {L M : Subgroup G} {n : ℕ} (H : MData G L M n)
 include H in
 theorem card_CV_involution {b : ↥M} (hb : b * b = 1) (hχ : H.chi b ≠ 1) :
     Nat.card ↥(blockU L ⊓ Subgroup.centralizer ({(b : G)} : Set G)) = Nat.card (Fq n) := by
-  rw [← centralizer_zpowers_eq, H.card_CV (Subgroup.zpowers (b : G)) ((Subgroup.zpowers_le).2 b.2),
+  rw [← centralizer_zpowers', H.card_CV (Subgroup.zpowers (b : G)) ((Subgroup.zpowers_le).2 b.2),
     ← H.card_fixed_actHom hb hχ]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun w => ?_)
   constructor
@@ -184,7 +171,7 @@ theorem step610 (hP : PairFacts H P B D) (hBLQ : ¬ B ≤ L ⊔ QM L M) :
   have hD4 : D.relIndex B = 4 := by omega
   have hDQ : D.relIndex (QM L M) = 8 := by
     rw [← Subgroup.relIndex_mul_relIndex D P (QM L M) hP.D_le_P hP.P_le_Q, hDPB, hD4, hPQ]
-  obtain ⟨b, hbB, hbn⟩ := IsConcreteLE.not_le_iff_exists.1 hBLQ
+  obtain ⟨b, hbB, hbn⟩ := not_le_iff_exists_mem_notMem.1 hBLQ
   have hbM : b ∈ M := hP.B_le_M hbB
   have hb2 : (⟨b, hbM⟩ : ↥M) * ⟨b, hbM⟩ = 1 := Subtype.ext (hP.B_sq b hbB)
   have hCV : Nat.card ↥(blockU L ⊓ Subgroup.centralizer ({b} : Set G)) = Nat.card (Fq n) :=
@@ -239,7 +226,7 @@ theorem step611 (hP : PairFacts H P B D) (hBLQ : ¬ B ≤ L ⊔ QM L M) :
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
   have hDQ : D.relIndex (QM L M) = 8 := by
     rw [← Subgroup.relIndex_mul_relIndex D P (QM L M) hP.D_le_P hP.P_le_Q, hDPB, hD4, hPQ]
-  obtain ⟨b, hbB, hbn⟩ := IsConcreteLE.not_le_iff_exists.1 hBLQ
+  obtain ⟨b, hbB, hbn⟩ := not_le_iff_exists_mem_notMem.1 hBLQ
   have hbM : b ∈ M := hP.B_le_M hbB
   have hb2 : (⟨b, hbM⟩ : ↥M) * ⟨b, hbM⟩ = 1 := Subtype.ext (hP.B_sq b hbB)
   have hbχ := hP.chi_ne_one hbB hbn

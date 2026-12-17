@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModSecBase
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.ModPack28
 public import CFSG.Quasithin.EmptyFaithful.S152XS5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -113,7 +114,7 @@ theorem modPack28_of_theta (X Q P R Y A : Subgroup G) (θ : ↥X →* Perm (Fin 
   have hRX : R ≤ X := hRP.trans hPX
   have hAX : A ≤ X := hAR.trans hRX
   have hQX : Q ≤ X := hQR.trans hRX
-  have hYcomm := isMulCommutative_subgroup_iff.mp hY.1
+  have hYcomm := wsup_isMulCommutative_iff.mp hY.1
   have hs : IsSec X ⊥ Y :=
     { le := bot_le
       normN := hXN
@@ -174,7 +175,7 @@ theorem modPack28_of_theta (X Q P R Y A : Subgroup G) (θ : ↥X →* Perm (Fin 
     rw [this, map_one]
   have hneA : fA.range ≠ ⊥ := by
     intro h
-    obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+    obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
     have h1 : fA ⟨a, haA⟩ ∈ fA.range := ⟨_, rfl⟩
     rw [h, Subgroup.mem_bot] at h1
     exact haQ ((hker a (hAX haA)).mp h1)

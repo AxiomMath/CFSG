@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1SigmaR
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -29,14 +30,6 @@ theorem e1PtW_eq_iff : ∀ w w' : Fin 64, e1EStar w → e1EStar w' →
   decide +kernel
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_forall_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (hg : ∀ s ∈ H, g * s * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hginv : g⁻¹ = g ^ (orderOf g - 1) := (eq_inv_of_mul_eq_one_left (by
-    rw [← pow_succ, Nat.sub_add_cancel (orderOf_pos g), pow_orderOf_eq_one])).symm
-  refine Subgroup.mem_normalizer_iff.mpr fun s => ⟨hg s, fun hs => ?_⟩
-  have h := pow_conj_mem_of_conj_mem hg (orderOf g - 1) _ hs
-  rwa [← hginv, inv_inv, show g⁻¹ * (g * s * g⁻¹) * g = s by group] at h
 
 variable {T Q P₁ S : Subgroup G} {e u y x m : G}
 

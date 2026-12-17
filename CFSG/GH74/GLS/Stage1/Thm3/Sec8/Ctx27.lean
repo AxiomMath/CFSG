@@ -23,7 +23,7 @@ theorem A_le_gen (_hII : II4_4_4_center) (_hq : II4_4_quat) (_hrec : Bg.B_recipr
     Aof S K₁ W₂ h ≤ zpowers x ⊔ zpowers (h⁻¹ * x * h) := by
   have hVh : conjugate (Vof S K₁ W₂) h ≤ zpowers (h⁻¹ * x * h) := by
     intro a₂ ha₂
-    have h1 : h * a₂ * h⁻¹ ∈ Vof S K₁ W₂ := mem_conjugate_iff.1 ha₂
+    have h1 : h * a₂ * h⁻¹ ∈ Vof S K₁ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 ha₂
     rw [hVx] at h1
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 h1
     refine Subgroup.mem_zpowers_iff.2 ⟨i, ?_⟩

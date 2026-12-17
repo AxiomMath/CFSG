@@ -3,27 +3,13 @@ module
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
 namespace CFSG.RankThree.Chevalley
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem exists_central_surjection_of_equiv {L H : Type*} [Group L] [Group H]
-    (e : L ⧸ Subgroup.center L ≃* H) :
-    ∃ φ : (⊤ : Subgroup L) →* H, Function.Surjective φ ∧
-      φ.ker ≤ Subgroup.center (⊤ : Subgroup L) := by
-  refine ⟨e.toMonoidHom.comp ((QuotientGroup.mk' (Subgroup.center L)).comp
-    Subgroup.topEquiv.toMonoidHom), ?_, ?_⟩
-  · exact e.surjective.comp ((QuotientGroup.mk'_surjective _).comp Subgroup.topEquiv.surjective)
-  · intro g hg
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-      MulEquiv.map_eq_one_iff, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff] at hg
-    rw [Subgroup.mem_center_iff]
-    intro h
-    exact Subtype.ext (Subgroup.mem_center_iff.1 hg h)
 
 theorem exists_central_surjection_of_equiv' {L H : Type*} [Group L] [Group H]
     (e : L ⧸ Subgroup.center L ≃* H) :
@@ -41,7 +27,7 @@ theorem exists_central_surjection_adjointGroup {L : Type*} [Group L] {τ : Tag} 
     [Field K] [Finite K] (e : L ⧸ Subgroup.center L ≃* AdjointQuotient τ K) :
     ∃ φ : (⊤ : Subgroup L) →* adjointGroup τ K, Function.Surjective φ ∧
       φ.ker ≤ Subgroup.center (⊤ : Subgroup L) :=
-  exists_central_surjection_of_equiv (e.trans (adjointQuotientEquiv τ K))
+  exists_top_cover (e.trans (adjointQuotientEquiv τ K))
 
 theorem nonempty_derivedCentralQuotient_equiv (t : TwistTag) {p f : ℕ} (hp : p.Prime)
     (hf : 1 ≤ f) (K : Type) [Field K] (hK : Nat.card K = (p ^ f) ^ t.order) (σ : K →+* K)
@@ -68,6 +54,6 @@ theorem exists_central_surjection_graphFixedRootGroup {L : Type*} [Group L] (t :
     ∃ φ : (⊤ : Subgroup L) →* graphFixedRootGroup t K σ, Function.Surjective φ ∧
       φ.ker ≤ Subgroup.center (⊤ : Subgroup L) := by
   obtain ⟨e'⟩ := nonempty_derivedCentralQuotient_equiv t hp hf K hK σ hσ
-  exact exists_central_surjection_of_equiv (e.trans e')
+  exact exists_top_cover (e.trans e')
 
 end CFSG.RankThree.Chevalley

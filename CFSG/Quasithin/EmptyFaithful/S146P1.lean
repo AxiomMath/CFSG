@@ -31,7 +31,7 @@ theorem IsDecP.mIdx_uK_sup (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRe
   have hU₁ : uHi T M H H₁ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure hH₁H
   have hU₂ : uHi T M H H₂ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure hH₂H
   have hc : ∀ x ∈ uHi T M H H₁, ∀ y ∈ uHi T M H H₂, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm hUab (hU₁ hx) (hU₂ hy)
+    StandardType.a8nr_comm_of_mem hUab (hU₁ hx) (hU₂ hy)
   obtain ⟨hprod, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (uHi T M H H₁)
     (uHi T M H H₂) hc
   rw [h.dir_inf] at hprod
@@ -62,7 +62,7 @@ theorem IsDecP.mIdx_uK_sup (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRe
           (Nat.card (quasithinOmegaOneCenter T) * Nat.card (quasithinOmegaOneCenter T)) := by ring
   have hcard : Nat.card (uHi T M H H₁) = Nat.card (uHi T M H H₂) := by
     rw [← h.conjSub_uHi hred]
-    exact (CosetGeom.card_conjSub t _).symm
+    exact (Loc442Q.card_conjSub_eq t _).symm
   have hr : (quasithinOmegaOneCenter T).relIndex (uHi T M H H₁) =
       (quasithinOmegaOneCenter T).relIndex (uHi T M H H₂) := by
     refine Nat.eq_of_mul_eq_mul_right hZpos ?_

@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Fi22.LH.Transport
 public import CFSG.Fischer.TransvectionPoints
 public import CFSG.Sporadic.Fi22.LH.Tables
+import Certificates.Kernel.Misc.PolarMath
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,14 +26,14 @@ theorem tvP_eq_self_iff_perp
   rw [perp_iff, ← tvP_comm_iff]
   constructor
   · intro h
-    have e := tvP_conj x y
+    have e := KD.Misc.Polar.tvP_conj' x y
     rw [h] at e
     calc tvP x * tvP y = tvP x * tvP y * tvP x * tvP x := by
           rw [mul_assoc (tvP x * tvP y), hxx, mul_one]
       _ = tvP y * tvP x := by rw [e]
   · intro h
     apply tvP_injective
-    rw [← tvP_conj, h, mul_assoc, hxx, mul_one]
+    rw [← KD.Misc.Polar.tvP_conj', h, mul_assoc, hxx, mul_one]
 
 theorem ptE_mul_ptE
     (u v : Fin 693) : (ptE u : J) * ptE v * ptE u = ptE (tvP u v) := by
@@ -79,9 +81,6 @@ theorem mem_ptLocal_pts
 theorem f4mul_one {x : ℕ} (hx : x < 4) : f4mul 1 x = x := by
   interval_cases x <;> decide
 
-theorem coord_lt (c i : ℕ) : coord c i < 4 := by
-  unfold coord; omega
-
 theorem vecOfCode_code (c : ℕ) (i : Fin 6) : (vecOfCode c i).code.val = coord c i.val := rfl
 
 theorem vecOfCode_ne_zero_iff (c : ℕ) (i : Fin 6) : vecOfCode c i ≠ 0 ↔ coord c i.val ≠ 0 := by
@@ -90,7 +89,7 @@ theorem vecOfCode_ne_zero_iff (c : ℕ) (i : Fin 6) : vecOfCode c i ≠ 0 ↔ co
   · intro h
     exact congrArg (fun x : F4 => x.code.val) h
   · intro h
-    exact code_inj h
+    exact Quasithin.H.L34Z.f4_eq_of_code h
 
 theorem ncard_fin_eq_countP (n : ℕ) (p : ℕ → Bool) :
     ({x : Fin n | p x.val = true} : Set (Fin n)).ncard = (List.range n).countP p := by
@@ -122,11 +121,8 @@ theorem code_prod_vecOfCode (c : ℕ) : (∏ k, vecOfCode c k).code.val = prodC 
   unfold prodC
   rw [Fin.prod_univ_six, show List.range 6 = [0, 1, 2, 3, 4, 5] by decide]
   simp only [code_mul, vecOfCode_code, List.foldl_cons, List.foldl_nil]
-  rw [f4mul_one (coord_lt c 0)]
+  rw [f4mul_one (KC.U6.Snd.coord_lt c 0)]
   rfl
-
-theorem code_omega_pow (j : Fin 3) : (F4.ω ^ (j : ℕ)).code.val = j.val + 1 := by
-  fin_cases j <;> decide
 
 theorem mem_hypRoot_iff (j : Fin 3) (u : Fin 693) :
     u ∈ hypRoot j ↔ hypC j.val uPts[u.val]! = true := by
@@ -134,8 +130,8 @@ theorem mem_hypRoot_iff (j : Fin 3) (u : Fin 693) :
   simp only [Set.mem_ofPred_eq, uVec, weight_vecOfCode, Bool.or_eq_true, beq_iff_eq,
     Bool.and_eq_true]
   have e : ∏ k, vecOfCode uPts[u.val]! k = F4.ω ^ (j : ℕ) ↔ prodC uPts[u.val]! = j.val + 1 := by
-    rw [← code_prod_vecOfCode, ← code_omega_pow j]
-    exact ⟨fun h => by rw [h], fun h => code_inj h⟩
+    rw [← code_prod_vecOfCode, ← Fischer.code_ω_pow j]
+    exact ⟨fun h => by rw [h], fun h => Quasithin.H.L34Z.f4_eq_of_code h⟩
   rw [e]
 
 theorem lhData_lt
@@ -179,7 +175,7 @@ theorem conjPt_mem_lhRoot
   · rintro ⟨y, hy, hyx⟩
     rw [← ptD.apply_symm_apply y] at hy hyx
     rw [ptD_mem_lhRoot] at hy
-    rw [ptD_val'] at hyx
+    rw [CFSG.Sporadic.Fi22.ptD_val] at hyx
     have := conjPt_inj (by rw [orb_size]; exact (ptD.symm y).2) (by rw [orb_size]; exact hx) hyx
     rwa [← this]
   · intro h
@@ -191,7 +187,7 @@ theorem mem_val_lhRoot
   constructor
   · rintro ⟨z, hz, rfl⟩
     refine ⟨(ptD.symm z).val, (ptD.symm z).2, ?_, ?_⟩
-    · rw [← ptD_val', Equiv.apply_symm_apply]
+    · rw [← CFSG.Sporadic.Fi22.ptD_val, Equiv.apply_symm_apply]
     · rw [← ptD_mem_lhRoot, Equiv.apply_symm_apply]; exact hz
   · rintro ⟨x, hx, rfl, h⟩
     exact (conjPt_mem_lhRoot hx).2 h

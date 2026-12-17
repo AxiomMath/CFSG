@@ -1,11 +1,10 @@
 module
 
 public import CFSG.Sporadic.HNSchreier.AltCent
-public import CFSG.Sporadic.HNSchreier.ThreeCheck
-public import CFSG.Sporadic.HNSchreier.RankCheck
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
-public import Certificates.Certificate2109
+import Certificates.Kernel.SporSch.HN.Pt2109
+public import CFSG.Sporadic.HNSchreier.ThreeCheckInputs
+public import Certificates.Kernel.SporSch.HN.Rank2105
 
 public noncomputable section
 
@@ -161,7 +160,7 @@ theorem three_parts :
     tree0.pts.size = 1 ∧ tree1.pts.size = 560 ∧ tree2.pts.size = 84 ∧ tree3.pts.size = 60 ∧
     (FAData.sFixed[0]!).all (fun x => inTree tree0 x || inTree tree1 x || inTree tree2 x) =
       true := by
-  have h := three_cert
+  have h := CertificateChecks.KernelSporSch.HNPt2109.threeChecks_ok
   unfold threeChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rw [← hRegs_eq, ← hStrongArr_eq, ← c1Arrs_eq, ← g3Arr_eq, ← c3Arrs_eq, ← tree0_eq, ← tree1_eq,

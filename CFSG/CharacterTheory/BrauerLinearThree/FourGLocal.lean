@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.NineCharacter
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -122,16 +124,6 @@ theorem mem_centralizer_fourV_of_not_conj [Finite G] [IsSimpleGroup G]
   have h := inv_mul_mul_mem_centralizer_fourV φ hYN' hx'D
   rwa [show Y⁻¹ * (Y * x * Y⁻¹) * Y = x by group] at h
 
-omit [Finite F] in
-theorem odd_card_oddCore {H : Type*} [Group H] [Finite H] : Odd (Nat.card (CFSG.oddCore H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hle : CFSG.oddCore H ≤ CFSG.pPrimeCore 2 H :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  have hdvd : Nat.card (CFSG.oddCore H) ∣ Nat.card (CFSG.pPrimeCore 2 H) :=
-    Subgroup.card_dvd_of_le hle
-  exact Nat.coprime_two_left.mp
-    (Nat.Coprime.of_dvd_right hdvd (CFSG.pPrimeCore_coprime_card (p := 2) (G := H)))
-
 include hZ hZodd h2 hJ in
 theorem centralizer_le_of_not_conj [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (hq : Nat.card F % 4 = 3) {z : G}
@@ -142,7 +134,7 @@ theorem centralizer_le_of_not_conj [Finite G] [IsSimpleGroup G]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (Subgroup.centralizer ({J} : Set G)) := Finite.of_equiv _ φ.symm.toEquiv
   have hq3 : 3 ≤ Nat.card F := by
-    have := odd_card_F h2
+    have := odd_card_of_two_ne_zero h2
     have h1 : 1 < Nat.card F := Finite.one_lt_card
     omega
   set G₀ := Subgroup.centralizer ({z} : Set G) with hG₀
@@ -189,7 +181,7 @@ theorem centralizer_le_of_not_conj [Finite G] [IsSimpleGroup G]
       (Subgroup.mem_centralizer_singleton_iff.mp (hSC hg')).symm
     have hx2 : ((g : G)⁻¹ * J * g) * ((g : G)⁻¹ * J * g) = 1 := by
       calc ((g : G)⁻¹ * J * g) * ((g : G)⁻¹ * J * g) = (g : G)⁻¹ * (J * J) * g := by group
-        _ = 1 := by rw [J_mul_self hJ]; group
+        _ = 1 := by rw [mul_self_of_orderOf_eq_two hJ]; group
     have hx1 : (g : G)⁻¹ * J * g ≠ 1 := by
       intro h
       have : J = 1 := by
@@ -210,7 +202,7 @@ theorem centralizer_le_of_not_conj [Finite G] [IsSimpleGroup G]
   have hMG₀ : M ≤ G₀ := Subgroup.map_subtype_le _
   have hModd : Odd (Nat.card M) := by
     rw [hM, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-    exact odd_card_oddCore
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hMconj : ∀ g ∈ G₀, ∀ m ∈ M, g * m * g⁻¹ ∈ M := by
     rintro g hg _ ⟨k, hk, rfl⟩
     refine ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, (inferInstance : (CFSG.oddCore G₀).Normal).conj_mem k hk _,

@@ -1,7 +1,7 @@
 module
 
-public import CFSG.Dihedral.DisconnectedInvolutionGraph.PGroupNormalizerExtension
 public import CFSG.Dihedral.BlueprintDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,7 +17,7 @@ theorem isSylowIn_top_of_normalizer (p : ℕ) (hp : p.Prime) (P : Subgroup G)
   by_contra hne
   have hproper : P < Q := lt_of_le_of_ne hPQ (Ne.symm hne)
   obtain ⟨U, hPU, hU, hUN⟩ :=
-    DisconnectedInvolutionGraph.Helpers.pgroup_strict_normalizer_extension p P Q hQ hproper
+    exists_pgroup_lt_normalizer p P Q hQ hproper
   have heq : U = P := hP.2.2 U (hUN.trans inf_le_right) hU hPU.le
   exact hPU.ne heq.symm
 

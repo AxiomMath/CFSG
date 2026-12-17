@@ -114,7 +114,7 @@ theorem mem_graphFixedRootTorus_of_commute_d4Torsion_three (σ : K ≃+* K)
   obtain ⟨h, hh, w, hw, rfl⟩ :=
     exists_eq_mul_canonicalRep_of_mem_normalizer σ hdisj hVT hd₁V hd₂V hg hgN
   have hHcent : ∀ a ∈ H, ∀ x ∈ V, x * a = a * x := fun a ha x hx =>
-    K133H.graphFixedRootTorus_comm σ.toRingHom (hVH hx) ha
+    LocalAnalysis.GLTheoremA.I2015.td4n_graphFixedRootTorus_comm σ.toRingHom (hVH hx) ha
   have hnw : ∀ x ∈ V, x * canonicalRep (coxeterSystem TwistTag.D4.tag) K w =
       canonicalRep (coxeterSystem TwistTag.D4.tag) K w * x := by
     intro x hx
@@ -205,7 +205,7 @@ theorem exists_map_conj_eq_d4Torsion_three {n : ℕ} (hev : Even n) (hn : 1 ≤ 
     rw [conj_pow, conj_pow, hd3, mul_one, mul_inv_cancel, mul_one, mul_inv_cancel]
   have hVel : CFSG.Assembly.IsElemAbelian 3 (V.subgroupOf C) := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun z hz => ?_⟩
-    · exact Subtype.ext (Subtype.ext (K133H.graphFixedRootTorus_comm σ.toRingHom
+    · exact Subtype.ext (Subtype.ext (LocalAnalysis.GLTheoremA.I2015.td4n_graphFixedRootTorus_comm σ.toRingHom
         (Subgroup.mem_subgroupOf.1 a.2).1 (Subgroup.mem_subgroupOf.1 b.2).1))
     · exact Subtype.ext (Subgroup.mem_subgroupOf.1 hz).2
   have hV9 : Nat.card (V.subgroupOf C) ≤ 9 :=

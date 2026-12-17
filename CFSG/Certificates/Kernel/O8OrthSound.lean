@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Certificates.Kernel.O8DickProved
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.O8OrthProved
 
 public section
 
@@ -9,60 +13,15 @@ namespace CFSG.KC.O8
 open CFSG.KLie.CT CFSG.EvenSmallLie.UnitarySix.YamadaPar CFSG.EvenSmallLie.OmegaEight
   CFSG.EvenSmallLie.OmegaEight.Stage1 CFSG.EvenSmallLie.OmegaEight.Chain
 
-theorem oCount_eq {q : ℕ → Bool} {Q : Nat} {L : List ℕ} (hq : QBind q Q)
-    (h : ∀ c < 64, walkFrom Q (fun _ => 1) c = L.getD c 0) (hl : L.length ≤ 64) :
-    (oColsG q).length = L.sum :=
-  OrthPf.oCount_eq_proved hq h hl
-
-theorem inv_sound {q : ℕ → Bool} {Q : Nat} (hq : QBind q Q)
-    (h : ∀ c < 64, walkFrom Q invBadK c = 0) : invCheckG q = true :=
-  OrthPf.inv_sound_proved hq h
-
-theorem gen_sound {q : ℕ → Bool} {G GI : ℕ → Array ℕ} {Q GP GIP : Nat} (hq : QBind q Q)
-    (hG : ∀ s < 6, G s = decR (mat GP s)) (hGI : ∀ s < 6, GI s = decR (mat GIP s))
-    (h : genOK Q GP GIP = true) : genCheckG q G GI = true :=
-  OrthPf.gen_sound_proved hq hG hGI h
-
-theorem orbit_sound {q : ℕ → Bool} {G : ℕ → Array ℕ} {OW : Array (List ℕ)} {Q GP n : Nat}
-    {OWl : List (List ℕ)} (hq : QBind q Q) (hG : ∀ s < 6, G s = decR (mat GP s))
-    (hOW : OW = OWl.toArray) (hl : ∀ w ∈ OWl, ∀ s ∈ w, s < 6) (h : orbitOK Q GP n OWl = true) :
-    orbitCheckG q G OW n = true :=
-  OrthPf.orbit_sound_proved hq hG hOW hl h
-
-theorem dick_sound {q : ℕ → Bool} {G GI : ℕ → Array ℕ} {Q GP GIP : Nat} (hq : QBind q Q)
-    (hf : formOK Q = true) (hG : ∀ s < 6, G s = decR (mat GP s))
-    (hGI : ∀ s < 6, GI s = decR (mat GIP s)) (hgen : genCheckG q G GI = true)
-    (h : genDickOK GP GIP = true) : dickCheckG q G GI = true :=
-  DickPf.dick_sound_proved hq hf hG hGI hgen h
-
-theorem cone_sound {q : ℕ → Bool} {X Xi Y Yi : Array ℕ × ℕ} {C : List ℕ}
-    {Q XP XiP YP YiP CC : Nat} (hq : QBind q Q)
-    (hX : X = (decR (Nat.land XP (maskN 36)), Nat.shiftRight XP 36))
-    (hXi : Xi = (decR (Nat.land XiP (maskN 36)), Nat.shiftRight XiP 36))
-    (hY : Y = (decR (Nat.land YP (maskN 36)), Nat.shiftRight YP 36))
-    (hYi : Yi = (decR (Nat.land YiP (maskN 36)), Nat.shiftRight YiP 36))
-    (hw : ∀ D ∈ [XP, XiP, YP, YiP], Nat.shiftRight D 36 < 64)
-    (hC : C = (List.range 6).map fun j => colAt CC j)
-    (h : coneOK Q XP XiP YP YiP CC = true) : coneCheckG q X Xi Y Yi C = true :=
-  OrthPf.cone_sound_proved hq hX hXi hY hYi hw hC h
-
 section InvBad
 
 open Matrix Module DickPf OrthPf
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem toVec_colsActAux_o8 (C : List ℕ) (z : ℕ) : ∀ n,
-    toVec 6 (colsActAux C z n) = ∑ j ∈ Finset.range n, bz (z.testBit j) • toVec 6 (C.getD j 0)
-  | 0 => by rw [colsActAux, dtoVec_zero, Finset.sum_range_zero]
-  | n + 1 => by
-    rw [colsActAux, dtoVec_xor, toVec_colsActAux_o8 C z n, Finset.sum_range_succ]
-    congr 1
-    by_cases h : z.testBit n <;> simp [h, bz, dtoVec_zero]
-
 theorem colsAct_mulVec_o8 (L : List ℕ) (z : ℕ) :
     toVec 6 (colsAct L z) = colMat L *ᵥ toVec 6 z := by
-  rw [colsAct, toVec_colsActAux_o8,
+  rw [colsAct, Chain.toVec_colsActAux,
     Finset.sum_range fun j => bz (z.testBit j) • toVec 6 (L.getD j 0)]
   funext i
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, mulVec, dotProduct, colMat,
@@ -121,7 +80,7 @@ theorem fixCount_ker_o8 {L : List ℕ} (hL : ∀ j < 6, L.getD j 0 < 64) :
 
 theorem invol_fix16 {L : List ℕ} (hl : L.length = 6) (hc : ∀ x ∈ L, x < 64)
     (hd : dickC L = false) (hi : isInvol L = true) : fixCount L = 16 := by
-  have hL : ∀ j < 6, L.getD j 0 < 64 := fun j _ => getD_lt hc j
+  have hL : ∀ j < 6, L.getD j 0 < 64 := fun j _ => getD_lt64 hc j
   rw [isInvol, Bool.and_eq_true, List.all_eq_true] at hi
   have hj : ∀ j : Fin 6, colMat L *ᵥ (colMat L *ᵥ Pi.single j 1) = Pi.single j 1 := by
     intro j
@@ -168,7 +127,7 @@ theorem invol_fix16 {L : List ℕ} (hl : L.length = 6) (hc : ∀ x ∈ L, x < 64
       have hz := LinearMap.congr_fun hcr (Pi.single ⟨j, by omega⟩ 1)
       rw [LinearMap.sub_apply, mulVecLin_apply, one_apply_eq_self, LinearMap.zero_apply,
         sub_eq_zero, colMat_mulVec_single] at hz
-      exact dtoVec_inj (hL j (by omega)) (pow_lt64 ⟨j, by omega⟩)
+      exact dtoVec_inj (hL j (by omega)) (two_pow_lt ⟨j, by omega⟩)
         (hz.trans (dtoVec_two_pow ⟨j, by omega⟩).symm)
     have := hi.2
     rw [hid, bne_self_eq_false] at this
@@ -182,7 +141,7 @@ theorem invBadK_packL {L : List ℕ} (hl : L.length = 6) (hc : ∀ x ∈ L, x < 
   have hC : ∀ d < 6, colAt (packL L) d = L.getD d 0 := fun d _ => colAt_packL hc d
   unfold invBadK
   rw [dickK_eq_dickC (X := packL L) (L := L) (fun j hj => (hC j hj).symm), involK_eq hl hc,
-    fixK_eq hC, nIf_eq, nIf_eq, nIf_eq]
+    fixK_eq hC, CFSG.nIf_eq, CFSG.nIf_eq, CFSG.nIf_eq]
   cases hd : dickC L
   · cases hi : isInvol L
     · simp

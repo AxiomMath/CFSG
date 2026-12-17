@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.L34TwoElements
 public import CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModelCases
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSinger
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -92,7 +95,7 @@ private theorem pow_three_ne (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) :
   · rw [h0, zero_pow (by norm_num : 3 ≠ 0)] at hμ
     exact u.ne_zero hμ.symm
   · have h3 : μ ^ 3 = 1 := by
-      have := LinearThreeFourOuter.units_pow_three hk (Units.mk0 μ h0)
+      have := units_pow_three_of_card_four hk (Units.mk0 μ h0)
       simpa using congrArg Units.val this
     rw [h3] at hμ
     exact val_ne_one hu hμ.symm
@@ -196,7 +199,7 @@ private theorem card_ker_det_centralizer (hk : Nat.card k = 4) {u : kˣ} (hu : u
     rw [Units.val_pow_eq_pow_val, Units.val_one, GeneralLinearGroup.val_det_apply,
       ← Matrix.det_pow, hpow, Matrix.det_smul, Matrix.det_one, mul_one,
       Fintype.card_fin]
-    exact congrArg Units.val (LinearThreeFourOuter.units_pow_three hk u)
+    exact congrArg Units.val (units_pow_three_of_card_four hk u)
   have horder : orderOf (GeneralLinearGroup.det Mt) = 3 :=
     orderOf_eq_prime hdetpow hdet
   let detC : C →* kˣ := GeneralLinearGroup.det.comp C.subtype
@@ -211,7 +214,7 @@ private theorem card_ker_det_centralizer (hk : Nat.card k = 4) {u : kˣ} (hu : u
       rwa [h3] at hdiv
     have hdiv2 : Nat.card detC.range ∣ 3 := by
       have := Subgroup.card_subgroup_dvd_card detC.range
-      rwa [LinearThreeFourOuter.card_units_eq_three hk] at this
+      rwa [nat_card_units_of_card_four hk] at this
     have := Nat.dvd_antisymm hdiv1 hdiv2
     omega
   have hquot : Nat.card (C ⧸ detC.ker) = 3 := by

@@ -72,7 +72,7 @@ theorem exists_invariant_lift {L E : Subgroup G}
     rw [hθ', inSubgroup, Subgroup.card_map_of_injective L.subtype_injective]
   have hWcard : Nat.card W = Nat.card θ' * 4 := by
     rw [hW, Subgroup.card_map_of_injective L.subtype_injective, hcardP, hθcard, hV4]
-  have hθ3 : ¬ 3 ∣ Nat.card θ' := (Sec6.theta_solvable_and_not_dvd L).2
+  have hθ3 : ¬ 3 ∣ Nat.card θ' := (Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have hW3 : ¬ 3 ∣ Nat.card W := by
     rw [hWcard]
     intro h3
@@ -108,7 +108,7 @@ theorem exists_invariant_lift {L E : Subgroup G}
       hWcard]
     have hodd' : Odd (Nat.card θ') := hodd
     have h0 : Nat.card θ' ≠ 0 := Nat.card_pos.ne'
-    rw [Nat.factorization_mul h0 (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul h0 (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd
         (by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.mpr hodd'),
       zero_add, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,

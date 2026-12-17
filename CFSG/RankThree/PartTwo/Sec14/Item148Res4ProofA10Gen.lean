@@ -43,23 +43,23 @@ theorem isThreeCycle_of_seven_dvd {σ : Perm (Fin 10)} (h3 : σ ^ 3 = 1) (h1 : �
   rfl
 
 theorem apply_mem_support_iff_of_commute {σ τ : Perm α} (h : Commute σ τ) (i : α) :
-    τ i ∈ σ.support ↔ i ∈ σ.support := by
-  rw [Equiv.Perm.mem_support, Equiv.Perm.mem_support]
+    τ i ∈ σ.supportFinset ↔ i ∈ σ.supportFinset := by
+  rw [Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.mem_supportFinset_iff]
   have e : σ (τ i) = τ (σ i) := by
     rw [← Equiv.Perm.mul_apply, h.eq, Equiv.Perm.mul_apply]
   rw [e]
   exact τ.injective.ne_iff
 
-theorem apply_eq_of_isPerfect {σ : Perm α} (hσ : σ.support.card ≤ 4)
+theorem apply_eq_of_isPerfect {σ : Perm α} (hσ : σ.supportFinset.card ≤ 4)
     {K : Subgroup (Perm α)} (hKσ : K ≤ Subgroup.centralizer {σ}) (hK : Group.IsPerfect ↥K)
-    {k : Perm α} (hk : k ∈ K) {i : α} (hi : i ∈ σ.support) : k i = i := by
+    {k : Perm α} (hk : k ∈ K) {i : α} (hi : i ∈ σ.supportFinset) : k i = i := by
   have hcomm : ∀ g : ↥K, Commute σ (g : Perm α) := fun g =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hKσ g.2)).symm
-  set ρ : ↥K →* Perm {x // x ∈ σ.support} :=
+  set ρ : ↥K →* Perm {x // x ∈ σ.supportFinset} :=
     { toFun := fun g => (g : Perm α).subtypePerm (apply_mem_support_iff_of_commute (hcomm g))
       map_one' := by ext; rfl
       map_mul' := fun _ _ => by ext; rfl } with hρ
-  have hsolv : Group.IsSolvable (Perm {x // x ∈ σ.support}) := by
+  have hsolv : Group.IsSolvable (Perm {x // x ∈ σ.supportFinset}) := by
     refine Equiv.Perm.isSolvable ?_
     rw [Nat.card_eq_fintype_card, Fintype.card_coe]
     exact hσ
@@ -72,18 +72,18 @@ theorem apply_eq_of_isPerfect {σ : Perm α} (hσ : σ.support.card ≤ 4)
   have h1 : ρ ⟨k, hk⟩ = 1 := by
     have : ρ ⟨k, hk⟩ ∈ ρ.range := ⟨_, rfl⟩
     rwa [hR, Subgroup.mem_bot] at this
-  have h2 := congrArg (fun π : Perm {x // x ∈ σ.support} => (π ⟨i, hi⟩ : α)) h1
+  have h2 := congrArg (fun π : Perm {x // x ∈ σ.supportFinset} => (π ⟨i, hi⟩ : α)) h1
   exact h2
 
 theorem disjoint_support_of_commute {σ τ : Perm α} (hσ : σ.IsCycle) (hτ : τ.IsCycle)
-    (hc : Commute σ τ) (hnot : τ ∉ Subgroup.zpowers σ) : Disjoint σ.support τ.support := by
+    (hc : Commute σ τ) (hnot : τ ∉ Subgroup.zpowers σ) : Disjoint σ.supportFinset τ.supportFinset := by
   rw [Finset.disjoint_left]
   intro i hiσ hiτ
   apply hnot
-  have hiσ' : σ i ≠ i := Equiv.Perm.mem_support.mp hiσ
-  have hiτ' : τ i ≠ i := Equiv.Perm.mem_support.mp hiτ
-  have hτi : τ i ∈ σ.support := (apply_mem_support_iff_of_commute hc i).mpr hiσ
-  obtain ⟨m, hm⟩ := hσ.exists_pow_eq hiσ' (Equiv.Perm.mem_support.mp hτi)
+  have hiσ' : σ i ≠ i := Equiv.Perm.mem_supportFinset_iff.mp hiσ
+  have hiτ' : τ i ≠ i := Equiv.Perm.mem_supportFinset_iff.mp hiτ
+  have hτi : τ i ∈ σ.supportFinset := (apply_mem_support_iff_of_commute hc i).mpr hiσ
+  obtain ⟨m, hm⟩ := hσ.exists_pow_eq hiσ' (Equiv.Perm.mem_supportFinset_iff.mp hτi)
   refine ⟨(m : ℤ), ?_⟩
   have hρc : Commute σ ((σ ^ m)⁻¹ * τ) :=
     ((Commute.pow_right (Commute.refl σ) m).inv_right).mul_right hc
@@ -97,10 +97,10 @@ theorem disjoint_support_of_commute {σ τ : Perm α} (hσ : σ.IsCycle) (hτ : 
       have hτj : τ j = j := by
         by_contra hτj
         obtain ⟨l, hl⟩ := hτ.exists_pow_eq hiτ' hτj
-        have hpres : (τ ^ l) i ∈ σ.support :=
+        have hpres : (τ ^ l) i ∈ σ.supportFinset :=
           (apply_mem_support_iff_of_commute (Commute.pow_right hc l) i).mpr hiσ
         rw [hl] at hpres
-        exact (Equiv.Perm.mem_support.mp hpres) hj
+        exact (Equiv.Perm.mem_supportFinset_iff.mp hpres) hj
       have hσmj : (σ ^ m) j = j := by
         have := Equiv.Perm.pow_apply_eq_self_of_apply_eq_self hj m
         exact this
@@ -248,17 +248,17 @@ theorem kf148A10Gen_holds :
       (MulAut.conj n).toMonoidHom).map ι
   have hKmp : Group.IsPerfect ↥(K.map ι) := Group.IsPerfect.map _
   have hKnmp : Group.IsPerfect ↥(Kn.map ι) := Group.IsPerfect.map _
-  have hfix : ∀ k ∈ K ⊓ Kn, ∀ i ∈ σ.support ∪ σ'.support, ι k i = i := by
+  have hfix : ∀ k ∈ K ⊓ Kn, ∀ i ∈ σ.supportFinset ∪ σ'.supportFinset, ι k i = i := by
     intro k hk i hi
     rcases Finset.mem_union.mp hi with hi | hi
-    · exact apply_eq_of_isPerfect (by rw [hσc.card_support]; norm_num) hKC hKmp
+    · exact apply_eq_of_isPerfect (by rw [hσc.card_supportFinset]; norm_num) hKC hKmp
         ⟨k, hk.1, rfl⟩ hi
-    · exact apply_eq_of_isPerfect (by rw [hσ'c.card_support]; norm_num) hKnC hKnmp
+    · exact apply_eq_of_isPerfect (by rw [hσ'c.card_supportFinset]; norm_num) hKnC hKnmp
         ⟨k, hk.2, rfl⟩ hi
-  have hS6 : (σ.support ∪ σ'.support).card = 6 := by
-    rw [Finset.card_union_of_disjoint hdisj, hσc.card_support, hσ'c.card_support]
+  have hS6 : (σ.supportFinset ∪ σ'.supportFinset).card = 6 := by
+    rw [Finset.card_union_of_disjoint hdisj, hσc.card_supportFinset, hσ'c.card_supportFinset]
   have hint : Nat.card ↥(K ⊓ Kn) ≤ 24 := by
-    have h1 := card_le_of_forall_apply_eq (σ.support ∪ σ'.support) ((K ⊓ Kn).map ι)
+    have h1 := card_le_of_forall_apply_eq (σ.supportFinset ∪ σ'.supportFinset) ((K ⊓ Kn).map ι)
       (by rintro _ ⟨k, hk, rfl⟩ i hi; exact hfix k hk i hi)
     rw [Subgroup.card_map_of_injective hιinj, hS6, Fintype.card_fin] at h1
     simpa [Nat.factorial] using h1

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Borel
 public import CFSG.Quasithin.H13.StatementsL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,21 +57,6 @@ theorem d5_key : (d5m 0)⁻¹ * permAct 5 (d5g 0) (d5m 0) = d5w 0 := by
 theorem d5w_zero_ne : d5w 0 ≠ 1 ∧ d5w 0 ≠ allOnes 5 := by
   decide +kernel
 
-theorem allOnes_sq : allOnes 5 ^ 2 = 1 := by
-  decide +kernel
-
-theorem eq_one_or_eq_of_mem_zpowers {M : Type*} [Group M] {a x : M} (ha : a ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ha2 : a ^ (2 : ℤ) = 1 := by
-    rw [zpow_ofNat]
-    exact ha
-  obtain ⟨j, hj | hj⟩ := Int.even_or_odd' k
-  · left
-    rw [hj, zpow_mul, ha2, one_zpow]
-  · right
-    rw [hj, zpow_add, zpow_mul, ha2, one_zpow, one_mul, zpow_one]
-
 end D5
 
 section Realize
@@ -98,7 +85,7 @@ theorem symDn_five_ne_one {X : Subgroup (MulAut V)} {π : Equiv.Perm (Fin 5) →
     have h5 := h2.1
     rw [← d5_key]
     exact h5
-  rcases eq_one_or_eq_of_mem_zpowers allOnes_sq h4 with h5 | h5
+  rcases mem_zpowers_of_sq A5.allOnes5_sq h4 with h5 | h5
   · exact d5w_zero_ne.1 h5
   · exact d5w_zero_ne.2 h5
 
@@ -203,24 +190,6 @@ section Inside
 
 variable {G : Type} [Group G]
 
-theorem autOn_sup_eq_sup {L T W : Subgroup G} (hL : L ≤ Subgroup.normalizer (W : Set G))
-    (hT : T ≤ Subgroup.normalizer (W : Set G)) : autOn (L ⊔ T) W = autOn L W ⊔ autOn T W :=
-  CFSG.Quasithin.AutOn.autOn_sup_eq hL hT
-
-theorem autOn_perfect {L W : Subgroup G} (hL : ⁅L, L⁆ = L)
-    (hLW : L ≤ Subgroup.normalizer (W : Set G)) : ⁅autOn L W, autOn L W⁆ = autOn L W := by
-  have h1 : ⁅L.subgroupOf (Subgroup.normalizer (W : Set G)),
-      L.subgroupOf (Subgroup.normalizer (W : Set G))⁆ =
-        L.subgroupOf (Subgroup.normalizer (W : Set G)) := by
-    apply Subgroup.map_injective (Subgroup.normalizer (W : Set G)).subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hLW, hL]
-  unfold autOn
-  rw [← Subgroup.map_commutator, h1]
-
-theorem autOn_isPGroup {T W : Subgroup G} (hT : IsPGroup 2 T) : IsPGroup 2 ↥(autOn T W) := by
-  unfold autOn
-  exact (hT.comap_of_injective _ (Subgroup.normalizer (W : Set G)).subtype_injective).map _
-
 theorem autOn_sup_le_normalizer_autOn {L T W : Subgroup G}
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     autOn (L ⊔ T) W ≤
@@ -240,13 +209,13 @@ theorem isA5ModuleUnder_of_isS5ModCh5 {L T W : Subgroup G} (h : IsS5ModCh5 L T W
   have hne : autOn L W ≠ ⊥ := by
     intro hb
     have hX : autOn (L ⊔ T) W = autOn T W := by
-      rw [autOn_sup_eq_sup hLW hTW, hb, bot_sup_eq]
+      rw [autOn_sup_eq_sup_autOn hLW hTW, hb, bot_sup_eq]
     have h2 : IsPGroup 2 ↥(autOn (L ⊔ T) W) := by
       rw [hX]
       exact autOn_isPGroup hT
     exact not_isPGroup_of_symDn hπ h2
   have heq := eq_map_alternatingGroup hπ.1 hAX (autOn_sup_le_normalizer_autOn hTL)
-    (autOn_perfect hL hLW) hne
+    (Sec1211Nq.autOn_perfect hL hLW) hne
   exact alternatingNatural_of_symDn hπ heq
 
 theorem isA5ModuleSum_of_s5 {L T W : Subgroup G}

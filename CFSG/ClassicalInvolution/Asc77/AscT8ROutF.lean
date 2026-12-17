@@ -58,8 +58,8 @@ theorem outerFusion (hs : Std8 p f Ω K J S R T W z t)
   have h8T := hΩ.eight_le_of_mem_RSet hp hTΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
   have htT : t ∈ T := T3.mem_of_isPGroup hs.ht hTJ hTsyl.2.1 (by omega)
-  have hzRu : IsUniqueInvolution R z := uniqueInvolution_restrict hs.hz hRK hzR
-  have htTu : IsUniqueInvolution T t := uniqueInvolution_restrict hs.ht hTJ htT
+  have hzRu : IsUniqueInvolution R z := AscL62.isUniqueInvolution_of_le hs.hz hRK hzR
+  have htTu : IsUniqueInvolution T t := AscL62.isUniqueInvolution_of_le hs.ht hTJ htT
   have hz2 : z * z = 1 := hs.hz.sq
   have ht2 : t * t = 1 := hs.ht.sq
   have hz1 : z ≠ 1 := hs.hz.ne_one

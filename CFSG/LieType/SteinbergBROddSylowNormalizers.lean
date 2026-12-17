@@ -4,6 +4,7 @@ public import CFSG.LieType.SteinbergBRSmallAltSylow
 public import CFSG.LieType.SteinbergBRBinaryLinearSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 public import CFSG.LieType.SteinbergBROddSylowCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,13 +12,10 @@ namespace CFSG.LieType.SteinbergBR.OddSylow
 
 open CFSG.ComponentClassification.OuterAutomorphisms CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-theorem finite_mulAut (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun f : MulAut G => (f : G → G)) DFunLike.coe_injective
-
 theorem isPGroup_outer_of_equiv {G H : Type*} [Group G] [Group H] [Finite G] [Finite H]
     (e : G ≃* H) (h : IsPGroup 2 (Outer H)) : IsPGroup 2 (Outer G) := by
-  have := finite_mulAut G
-  have := finite_mulAut H
+  have := finite_mulAut_of_finite G
+  have := finite_mulAut_of_finite H
   obtain ⟨m, hm⟩ := h.exists_card_eq
   exact IsPGroup.of_card (n := m) (by rw [card_outer_congr e, hm])
 
@@ -26,7 +24,7 @@ theorem isPGroup_outer_of_equiv {G H : Type*} [Group G] [Group H] [Finite G] [Fi
   (CFSG.GH74.Exceptional.alternatingEightEquivGLFourTwo.trans
     (CFSG.QuasithinUnique.Setup.Family.slEquivGL 4).symm).trans
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq
-      (CFSG.QuasithinUnique.Setup.Family.scalars_zmod_two 4).symm))
+      (Quasithin.G11.P4GL.scalars_trivial 4).symm))
 
 end CFSG.LieType.SteinbergBR.OddSylow
 

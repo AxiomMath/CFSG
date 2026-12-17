@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SZGammaThr
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitONanSignalizer
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldSignalizer
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvSylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,7 +39,7 @@ theorem wGroup_eq_wGroup_zGammaThree_of_le (hB : GWTwoBalanced G) {t : G} (ht : 
     wGroup Q = wGroup (zGammaThree D) := by
   have htt : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have htC : t ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.mpr rfl
-  refine wGroup_eq_wGroup_zGammaThree hB ht hD hDt (HSFLit.L34Inv.isPGroup_zpowers_of_mul_self htt)
+  refine wGroup_eq_wGroup_zGammaThree hB ht hD hDt (isPGroup_zpowers_of_mul_self htt)
     (mem_zpowers t) (zpowers_le.mpr htC) (zpowers_le.mpr ?_) hA hA8 h32 (hQD.trans le_sup_left)
     hQ3
   exact centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun d hd =>
@@ -121,7 +122,7 @@ theorem exists_wGroup_glue_of_sylowData (hB : GWTwoBalanced G) {t : G} (ht : ord
     obtain ⟨hA, h16⟩ := hdata.elem D hD
     rw [← hconj D hD]
     exact wGroup_eq_wGroup_zGammaThree hB ht hD.isPGroup (hD.1.trans hPt) hX.isPGroup
-      (mem_sup_right (mem_zpowers t)) hXt hXD hA (by omega) (hdata.big D hD)
+      (Subgroup.mem_sup_right (mem_zpowers t)) hXt hXD hA (by omega) (hdata.big D hD)
       (le_sup_left.trans le_sup_right) (hE.isAbelianTwoOfRank hE8)
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S

@@ -26,7 +26,7 @@ theorem ggNET_reflE6_eq_torusAct {p : ℕ} [NeZero p] (i : Fin 6) (v : Fin 6 →
       v - (∑ j : Fin Tag.E6.rank, ((Tag.E6.cartan i j : ℤ) : ZMod p) * v j) • Pi.single i 1 := by
     show v - TwE6TB.pairE6 p i v • Pi.single i 1 = _
     rw [hsum]
-  exact h1.trans (ggExcPlus_torusAct_simple_eq Tag.E6 i v).symm
+  exact h1.trans (ExcFrames.torusAct_simple Tag.E6 i v).symm
 
 theorem ggTorusFork_of_twE6Model {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : Type} [Group R]
     {I : Set (MulAut R)} (h : TwE6TB.GGTorusModelSCr p r R I) :

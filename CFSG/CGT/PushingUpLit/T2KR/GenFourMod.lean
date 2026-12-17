@@ -138,7 +138,7 @@ theorem exists_rootGrp_le_of_isPGroup [Finite F] {f : ℕ} (hf : Nat.card F = 2 
       nlinarith
     have hodd : ¬ 2 ∣ (2 ^ f) ^ 2 - 1 := by omega
     have hne : (2 ^ f) ^ 2 - 1 ≠ 0 := by omega
-    rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) hne, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
   obtain ⟨p, hp⟩ := exists_point_eq_rootGrp Nat.prime_two hf (P := P.toSubgroup) hP
@@ -161,10 +161,10 @@ theorem card_fixed_le_matrix {K : Type*} [Field K] [Finite K] {g : Matrix (Fin 2
   have e : {u : Fin 2 → K // g.mulVec u = u} ≃ F :=
     { toFun := fun u => ⟨u.1, by
         show Matrix.toLin' (g - 1) u.1 = 0
-        rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, u.2, sub_self]⟩
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, u.2, sub_self]⟩
       invFun := fun u => ⟨u.1, by
         have h : Matrix.toLin' (g - 1) u.1 = 0 := u.2
-        rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at h
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at h
         exact h⟩
       left_inv := fun u => rfl
       right_inv := fun u => rfl }

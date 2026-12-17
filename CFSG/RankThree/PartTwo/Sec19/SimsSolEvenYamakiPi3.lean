@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenYamakiSetup
 public import CFSG.CGT.PushingUpLit.SolK.Basics
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec19.SolEven.Yamaki
 
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 open CFSG.ClassicalInvolution.Sp62Rec.I1 Equiv CFSG.Open
-
-theorem zpow_involution {G : Type*} [Group G] {t : G} (ht : orderOf t = 2) (k : ℤ) :
-    t ^ k = 1 ∨ t ^ k = t := by
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show (k % ((2 : ℕ) : ℤ)) = 0 from h, zpow_zero]
-  · right
-    rw [show (k % ((2 : ℕ) : ℤ)) = 1 from h, zpow_one]
 
 theorem isTwoLocal_centralizer_of_involution {G : Type*} [Group G] {t : G} (ht1 : t ≠ 1)
     (ht2 : t * t = 1) : IsTwoLocal (Subgroup.centralizer ({t} : Set G)) := by
@@ -47,7 +39,7 @@ theorem isTwoLocal_centralizer_of_involution {G : Type*} [Group G] {t : G} (ht1 
 theorem pCoreOf_le_sylow_of_le {G : Type} [Group G] [Finite G] (W : Sylow 2 G) {L : Subgroup G}
     (hWL : (W : Subgroup G) ≤ L) : pCoreOf 2 L ≤ (W : Subgroup G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQ2 : IsPGroup 2 (pCoreOf 2 L) := CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' L
+  have hQ2 : IsPGroup 2 (pCoreOf 2 L) := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf L
   have hWN : (W : Subgroup G) ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     hWL.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
   have hsup : IsPGroup 2 ((W : Subgroup G) ⊔ pCoreOf 2 L : Subgroup G) :=

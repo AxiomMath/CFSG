@@ -26,7 +26,7 @@ theorem lemma26_of_sporadic {k : Kind} {n : ℕ} (hctx : Stage2Ctx G z k S) (h :
   · rw [hlayer]
     exact le_top
   · intro K hK hKle hnc
-    rcases quasisimple_normal_subgroups hqs' hK with h1 | h1
+    rcases LocalCores.quasisimple_normal_subgroups hqs' hK with h1 | h1
     · rw [hlayer, h1]
     · exfalso
       apply hnc

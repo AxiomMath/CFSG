@@ -495,19 +495,6 @@ public theorem lemma98_frobenius_of_derived_inf_fixed_eq_bot
 
 /-! ## Centralizers in the Frobenius case -/
 
-private theorem frobenius_kernel_centralizer_le
-    {G : Type u} [Group G] [Finite G]
-    (K R : Subgroup G)
-    (hfrob : IsFrobeniusGroupWithKernelComplement K R)
-    (z : K) (hzne : z ≠ 1) :
-    Subgroup.centralizer ({(z : G)} : Set G) ≤ K := by
-  let : K.Normal := hfrob.normal
-  exact
-    ((External.Isaacs.VII.isaacs_problem_7_1 K R
-      hfrob.kernel_ne_bot hfrob.complement_ne_bot
-      hfrob.isComplement'.sup_eq_top hfrob.isComplement'.disjoint).2.2.2.2).mpr
-        hfrob z hzne
-
 private theorem elementCentralizerIn_le_inf_of_fixedPoints_card_eq_two
     {X : Type u} [Group X] [Finite X]
     {M W : Subgroup X} {t x : X}
@@ -548,7 +535,7 @@ private theorem elementCentralizerIn_le_inf_of_fixedPoints_card_eq_two
   have hwM : w ∈ M := hWM hw.1
   have hwAlpha : w • alpha = alpha := by
     apply MulAction.mem_stabilizer_iff.mp
-    simpa [alpha, baseCoset_stabilizer M] using hwM
+    simpa [alpha, MulAction.stabilizer_quotient M] using hwM
   have hwcomm : w * x = x * w :=
     Subgroup.mem_centralizer_singleton_iff.mp hw.2
   have hwBetaFixed : w • beta ∈
@@ -584,7 +571,7 @@ private theorem elementCentralizerIn_le_inf_of_fixedPoints_card_eq_two
     exact hwStab
   exact ⟨hw.1, hwM, hwConj⟩
 
-private theorem isMulCommutative_of_coe_eq_peterfalviKSet
+public theorem isMulCommutative_of_coe_eq_peterfalviKSet
     {X : Type u} [Group X]
     {D K : Subgroup X} {t : X}
     (hKset : (K : Set X) = peterfalviKSet D t) :
@@ -673,7 +660,7 @@ public theorem lemma98_elementCentralizers_eq
     simpa [xK, xE] using congrArg (fun z : Ksub => (((z : E) : X))) h
   have hcentELeKsub :
       Subgroup.centralizer ({(xK : E)} : Set E) ≤ Ksub :=
-    frobenius_kernel_centralizer_le Ksub Rsub hfrob' xK hxKne
+    External.xi1115_frobenius_kernel_centralizer_le Ksub Rsub hfrob' xK hxKne
   have hCEleK : elementCentralizerIn E x ≤ K := by
     intro y hy
     let yE : E := ⟨y, hy.1⟩
@@ -769,14 +756,14 @@ private theorem involutionsInSet_eq_of_normalSupplement_odd
     have hzpowM : Subgroup.zpowers z ≤ M :=
       Subgroup.zpowers_le.mpr hzM
     have hzpow2 : IsPGroup 2 (Subgroup.zpowers z) :=
-      isPGroup_two_zpowers_of_isInvolution hz
+      isPGroup_zpowers_of_involution hz
     have hzpowW : Subgroup.zpowers z ≤ W :=
       hW.two_subgroup_le_of_odd hDle hDodd hzpowM hzpow2
     exact ⟨hzpowW (Subgroup.mem_zpowers z), hz⟩
   · rintro ⟨hzW, hz⟩
     exact ⟨hW.le_M hzW, hz⟩
 
-private theorem involutionCoreIn_le_of_normalSupplement_odd
+public theorem involutionCoreIn_le_of_normalSupplement_odd
     {X : Type u} [Group X] [Finite X]
     {M D W : Subgroup X}
     (hDle : D ≤ M) (hDodd : Odd (Nat.card D))
@@ -818,21 +805,6 @@ private theorem twoRankAtLeastTwo_normalSupplement_of_involutionCore
   exact hrank.map_of_injective fW hfW
 
 /-! ## The factorization branch -/
-
-private theorem lemma98_fixedPoints_card_le_of_le
-    {X : Type u} [Group X] [Finite X]
-    {M A B : Subgroup X} (hAB : A ≤ B) :
-    Nat.card (theorem4bFixedPoints M B) ≤
-      Nat.card (theorem4bFixedPoints M A) := by
-  let f : theorem4bFixedPoints M B → theorem4bFixedPoints M A :=
-    fun omega => ⟨omega.1, fun a ha => omega.2 a (hAB ha)⟩
-  have hf : Function.Injective f := by
-    intro x y hxy
-    apply Subtype.ext
-    exact congrArg
-      (fun z : theorem4bFixedPoints M A =>
-        (z : conjugateCosetSpace M)) hxy
-  exact Nat.card_le_card_of_injective f hf
 
 private theorem lemma98_normalizerIn_le_inf_of_fixedPoints_card_eq_two
     {X : Type u} [Group X] [Finite X]
@@ -878,7 +850,7 @@ private theorem lemma98_fixedPoints_card_K_eq_two
   have hzxK : Subgroup.zpowers x ≤ K :=
     Subgroup.zpowers_le.mpr hxK
   have hupper : Nat.card (theorem4bFixedPoints M K) ≤ 2 := by
-    exact (lemma98_fixedPoints_card_le_of_le hzxK).trans_eq
+    exact (CFSG.BenderSuzuki.lemma98_fixedPoints_card_le_of_le hzxK).trans_eq
       (d83.fixedPoints_card_eq_two hxI hxne)
   let alpha : conjugateCosetSpace M := QuotientGroup.mk 1
   let beta : conjugateCosetSpace M := QuotientGroup.mk t

@@ -8,26 +8,6 @@ namespace CFSG.GGQ2Prime
 
 open Subgroup CFSG.Open CFSG.Models
 
-theorem outThree_of_equiv {R M : Type*} [Group R] [Group M] (e : R ≃* M)
-    (h : ∀ φ : MulAut M, φ ^ 3 = 1 → ∃ r, φ = MulAut.conj r) :
-    ∀ φ : MulAut R, φ ^ 3 = 1 → ∃ r, φ = MulAut.conj r := by
-  intro φ hφ
-  let ψ : MulAut M := (e.symm.trans φ).trans e
-  have hψ : ψ ^ 3 = 1 := by
-    ext m
-    have := congrArg (fun χ : MulAut R => χ (e.symm m)) hφ
-    simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply] at this
-    simp [ψ, pow_succ, MulAut.mul_apply, this]
-  obtain ⟨m₀, hm₀⟩ := h ψ hψ
-  refine ⟨e.symm m₀, ?_⟩
-  ext x
-  have := congrArg (fun χ : MulAut M => χ (e x)) hm₀
-  simp only [ψ, MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulAut.conj_apply] at this
-  rw [MulAut.conj_apply]
-  apply e.injective
-  rw [this]
-  simp
-
 @[expose] def conjAut {G : Type*} [Group G]
     (L : Subgroup G) {b : G} (hb : b ∈ normalizer (L : Set G)) : MulAut L where
   toFun t := ⟨b * t * b⁻¹, (mem_normalizer_iff.1 hb t).1 t.2⟩

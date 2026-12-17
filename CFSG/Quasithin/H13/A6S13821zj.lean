@@ -65,7 +65,7 @@ theorem map_le_sup_of_d310Two {Mp T L : Subgroup (MulAut W)} {V : Subgroup W} (h
     exfalso
     apply hniso
     rw [B5.secIsoL_iff]
-    have hsC : s ∈ stabSub (fixV L) := mem_stabSub_fixV_of_conj (hTL s hsT) (hTL' s hsT)
+    have hsC : s ∈ stabSub (fixV L) := mem_stabSub_fixV (hTL s hsT) (hTL' s hsT)
     have hLB : ∀ γ ∈ L, ∀ m ∈ V.map s.toMonoidHom, γ m ∈ V.map s.toMonoidHom := by
       rintro γ hγ _ ⟨v, hv, rfl⟩
       refine ⟨(s⁻¹ * γ * s) v, (hLs (hTL' s hsT γ hγ) v).mpr hv, ?_⟩
@@ -218,7 +218,7 @@ theorem false_of_d310Two_cube (hW : ∀ w : W, w * w = 1) {Mp T L : Subgroup (Mu
       calc γ * g⁻¹ = g⁻¹ * (g * γ) * g⁻¹ := by group
         _ = g⁻¹ * (γ * g) * g⁻¹ := by rw [h1]
         _ = g⁻¹ * γ := by group
-    have hgC : g ∈ stabSub C := mem_stabSub_fixV_of_conj
+    have hgC : g ∈ stabSub C := mem_stabSub_fixV
       (fun m hm => by rw [← hg m hm, mul_inv_cancel_right]; exact hm)
       (fun m hm => by rw [← hg' m hm, inv_mul_cancel_right]; exact hm)
     have hmap : ∀ g' : MulAut W, (∀ γ ∈ L, γ * g' = g' * γ) → ∀ a ∈ A, g' a ∈ A := by
@@ -240,7 +240,7 @@ theorem false_of_d310Two_cube (hW : ∀ w : W, w * w = 1) {Mp T L : Subgroup (Mu
       exact A.mul_mem (Subgroup.mem_sup_left ((hLs hγ v).mpr hv)) (Subgroup.mem_sup_right hc)
     intro γ hγ
     refine ⟨fun a => ⟨fun ha => ?_, fun ha => hmapL γ hγ a ha⟩,
-      mem_stabSub_fixV_of_conj (fun m hm => L.mul_mem (L.mul_mem hγ hm) (L.inv_mem hγ))
+      mem_stabSub_fixV (fun m hm => L.mul_mem (L.mul_mem hγ hm) (L.inv_mem hγ))
         (fun m hm => L.mul_mem (L.mul_mem (L.inv_mem hγ) hm) hγ)⟩
     have h1 := hmapL γ⁻¹ (L.inv_mem hγ) _ ha
     rwa [MulAut.inv_apply_self] at h1

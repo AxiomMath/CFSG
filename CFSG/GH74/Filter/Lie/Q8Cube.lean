@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Filter.Witness
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,11 +21,6 @@ theorem q8Frattini_center :
     ∀ g : QuaternionGroup 2, (∀ y, g * y = y * g) → q8Frattini g = 1 := by decide
 
 theorem q8Frattini_comm : ∀ a b : Multiplicative (ZMod 2 × ZMod 2), a * b = b * a := by decide
-
-theorem q8Frattini_sq : ∀ a : Multiplicative (ZMod 2 × ZMod 2), a ^ 2 = 1 := by decide
-
-theorem q8Frattini_card : Nat.card (Multiplicative (ZMod 2 × ZMod 2)) = 4 := by
-  simp [Nat.card_eq_fintype_card]
 
 theorem commute_of_mul_eq_central {P : Type*} [Group P] {t u v c : P}
     (hc : c ∈ Subgroup.center P) (htv : Commute t v) (h : u * v = c) : Commute t u := by
@@ -61,7 +58,7 @@ theorem not_gen4_quotient_of_Q8_cube {P : Type*} [Group P] [Finite P] (N : Subgr
   · exact fun a b => Prod.ext (q8Frattini_comm _ _) (Prod.ext (q8Frattini_comm _ _)
       (q8Frattini_comm _ _))
   · exact fun a => Prod.ext (q8Frattini_sq _) (Prod.ext (q8Frattini_sq _) (q8Frattini_sq _))
-  · rw [Nat.card_prod, Nat.card_prod, q8Frattini_card]
+  · rw [Nat.card_prod, Nat.card_prod, card_klein]
     norm_num
   · rintro ⟨x, y, z⟩ hxyz
     have hc : ψ 0 x * (ψ 1 y * ψ 2 z) ∈ Subgroup.center P := by

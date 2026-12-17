@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,11 +16,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G]
 
-theorem conjugate_zpowers (a g : G) : conjugate (zpowers a) g = zpowers (g⁻¹ * a * g) := by
-  unfold conjugate
-  rw [MonoidHom.map_zpowers]
-  simp
-
 theorem isPComponent_conjugate_of_centralizer [Finite G] {a g : G} {J : Subgroup G}
     (hJa : J ≤ centralizer ({a} : Set G))
     (hJ : IsPComponent 2 (J.subgroupOf (centralizer ({a} : Set G)))) :
@@ -24,7 +23,7 @@ theorem isPComponent_conjugate_of_centralizer [Finite G] {a g : G} {J : Subgroup
       IsPComponent 2 ((conjugate J g).subgroupOf (centralizer ({g⁻¹ * a * g} : Set G))) := by
   rw [← centralizer_zpowers_eq] at hJa hJ
   have h := GSLit.isPComponent_conjugate_centralizer hJa hJ g
-  rwa [conjugate_zpowers, centralizer_zpowers_eq] at h
+  rwa [GSThmB.conjugate_zpowers', centralizer_zpowers_eq] at h
 
 theorem mem_of_mem_sup_of_odd [Finite G] {D N : Subgroup G} (hDN : D ≤ normalizer (N : Set G))
     (hD : Odd (Nat.card D)) {y : G} (hy : y ∈ D ⊔ N) {k : ℕ} (hyk : y ^ (2 ^ k) = 1) :
@@ -96,24 +95,8 @@ theorem mem_zStarIn_of_le [Finite G] {J J₁ : Subgroup G} (hJJ₁ : J ≤ J₁)
     refine le_map_pPrimeCore inf_le_left (fun h hh d hd => mem_inf.mpr ⟨?_, ?_⟩) ?_
     · exact mul_mem (mul_mem hh (mem_inf.mp hd).1) (inv_mem hh)
     · exact conj_mem_oddIn (hJJ₁ hh) (mem_inf.mp hd).2
-    · exact Odd.of_dvd_nat (odd_card_map_pPrimeCore J₁) (Subgroup.card_dvd_of_le inf_le_right)
+    · exact Odd.of_dvd_nat (UnbalancedGS.odd_card_map_pPrimeCore_two J₁) (Subgroup.card_dvd_of_le inf_le_right)
   exact hD (mem_inf.mpr ⟨mul_mem (mul_mem (mul_mem (inv_mem hk) (inv_mem hzJ)) hk) hzJ, hk1⟩)
-
-theorem le_normalizer_map_of_normal {C : Subgroup G} (N : Subgroup ↥C) [N.Normal] :
-    C ≤ normalizer ((N.map C.subtype : Subgroup G) : Set G) := by
-  intro c hc
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨y', hy', rfl⟩
-    exact ⟨⟨c, hc⟩ * y' * ⟨c, hc⟩⁻¹, Subgroup.Normal.conj_mem y' hy' ⟨c, hc⟩,
-      by simp⟩
-  · rintro ⟨y', hy', hyy⟩
-    refine ⟨⟨c, hc⟩⁻¹ * y' * ⟨c, hc⟩⁻¹⁻¹,
-      Subgroup.Normal.conj_mem y' hy' ⟨c, hc⟩⁻¹, ?_⟩
-    simp only [subtype_apply, coe_mul, coe_inv, inv_inv] at hyy ⊢
-    rw [hyy]
-    group
 
 theorem generalizedFitting_facts [Finite G] [IsSimpleGroup G] (hnab : ∃ g h : G, g * h ≠ h * g)
     (hUo : ¬ OutcomeLocal.UOutcome G) :
@@ -214,7 +197,7 @@ theorem l34Lemma45_of_inputs (hSol : SolomonFixedLayerStep) : L34Lemma45 := by
     have hc := hbJO p (hPJ hp)
     have hcS : b₁ * p * b₁⁻¹ * p⁻¹ ∈ S :=
       mul_mem (mul_mem (mul_mem hb₁S (hPS hp)) (inv_mem hb₁S)) (inv_mem (hPS hp))
-    have h1 := UnbalancedLayer.eq_bot_of_le_two_group_of_le_odd hS2 (odd_card_map_pPrimeCore J)
+    have h1 := UnbalancedLayer.eq_bot_of_le_two_group_of_le_odd hS2 (UnbalancedGS.odd_card_map_pPrimeCore_two J)
       (zpowers_le.mpr hcS) (zpowers_le.mpr hc)
     have h2 : b₁ * p * b₁⁻¹ * p⁻¹ = 1 := by
       have := mem_zpowers (b₁ * p * b₁⁻¹ * p⁻¹)
@@ -225,7 +208,7 @@ theorem l34Lemma45_of_inputs (hSol : SolomonFixedLayerStep) : L34Lemma45 := by
   have hb₁C : b₁ ∈ centralizer ({a} : Set G) := mem_centralizer_singleton_iff.mpr hb₁a.symm
   have hcov := le_pLayer_inf_centralizer_sup hJa hJc (zpowers_le.mpr hb₁C)
     (isElemTwo_zpowers hb₁2).isPGroup (zpowers_le.mpr hb₁N) (fun f hf l hl => by
-      rcases eq_one_or_eq_of_mem_zpowers hb₁2 hf with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hb₁2 hf with rfl | rfl
       · rw [show (1 : G) * l * 1⁻¹ * l⁻¹ = 1 by group]
         exact one_mem _
       · exact hbJO l hl)
@@ -254,10 +237,10 @@ theorem l34Lemma45_of_inputs (hSol : SolomonFixedLayerStep) : L34Lemma45 := by
       exact mul_mem (inv_mem hkC) hpC
     obtain ⟨n, hn⟩ := (hS2.to_le hPS) ⟨p, hp⟩
     refine mem_of_mem_sup_of_odd (D := C' ⊓ oddIn J) (fun d hd => ?_) ?_ ?_ (k := n) ?_
-    · exact le_normalizer_map_of_normal (C := C') (pLayer ↥C' 2) (mem_inf.mp hd).1
-    · exact Odd.of_dvd_nat (odd_card_map_pPrimeCore J) (Subgroup.card_dvd_of_le inf_le_right)
+    · exact LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (N := C') (pLayer ↥C' 2) (mem_inf.mp hd).1
+    · exact Odd.of_dvd_nat (UnbalancedGS.odd_card_map_pPrimeCore_two J) (Subgroup.card_dvd_of_le inf_le_right)
     · rw [← hko, sup_comm]
-      exact mul_mem (mem_sup_left hk) (mem_sup_right (mem_inf.mpr ⟨hoC, ho⟩))
+      exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right (mem_inf.mpr ⟨hoC, ho⟩))
     · have := congrArg Subtype.val hn
       simpa using this
   obtain ⟨hsF, hnF, hoF⟩ := generalizedFitting_facts hnab hUo
@@ -265,7 +248,7 @@ theorem l34Lemma45_of_inputs (hSol : SolomonFixedLayerStep) : L34Lemma45 := by
     intro j hj
     have h1 := hbJO j⁻¹ (inv_mem hj)
     have hON : b₁⁻¹ ∈ normalizer ((oddIn J : Subgroup G) : Set G) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 J)
+      normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 J)
         (inv_mem hb₁N)
     have h2 := (mem_normalizer_iff.mp hON _).mp h1
     rwa [show b₁⁻¹ * (b₁ * j⁻¹ * b₁⁻¹ * j⁻¹⁻¹) * b₁⁻¹⁻¹ = j⁻¹ * b₁⁻¹ * j * b₁ by group] at h2
@@ -277,7 +260,7 @@ theorem l34Lemma45_of_inputs (hSol : SolomonFixedLayerStep) : L34Lemma45 := by
     obtain ⟨n, hn⟩ := (hS2.to_le hPS) ⟨p, hp⟩
     refine mem_of_mem_sup_of_odd (D := oddIn (centralizer ({b₁} : Set G)))
       (UnbalancedCorr.pPrimeCore_le_normalizer_of_isPComponent hJgC hJgp)
-      (odd_card_map_pPrimeCore _) (hstep (hPK hp)) (k := n) ?_
+      (UnbalancedGS.odd_card_map_pPrimeCore_two _) (hstep (hPK hp)) (k := n) ?_
     have := congrArg Subtype.val hn
     simpa using this
   have hP := isSylowTwoIn_inf hS
@@ -286,7 +269,7 @@ theorem l34Lemma45_of_inputs (hSol : SolomonFixedLayerStep) : L34Lemma45 := by
   have hQJ : Q ≤ J := by
     rintro _ ⟨p, hp, rfl⟩
     have := hPJg hp
-    rw [mem_conjugate_iff] at this
+    rw [SolAltLit.mem_conjugate_iff_conj] at this
     simpa using this
   have hQp : IsPGroup 2 (Q.subgroupOf J) :=
     ((hS2.to_le hPS).map _).of_equiv (subgroupOfEquivOfLe hQJ).symm

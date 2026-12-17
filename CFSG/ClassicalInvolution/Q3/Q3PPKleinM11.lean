@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PPKleinAt
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -13,10 +15,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Bl
 open scoped MatrixGroups
 
 section Model
-
-theorem sl23_sq_unique :
-    ∀ s s' : SL(2, ZMod 3), s * s = 1 → s' * s' = 1 → s ≠ 1 → s' ≠ 1 → s = s' := by
-  decide +kernel
 
 theorem m11_member_unique_inv {R : Subgroup ↥NativeSporadic.M11} {z : ↥NativeSporadic.M11}
     (h : IsClassicalMember3 R z) :
@@ -105,7 +103,7 @@ theorem klein_of_conj_involutions {G : Type*} [Group G] {z d : G} (hd2 : d * d =
     group
 
 theorem kleinData_m11 : KleinData CompData.m11 := by
-  have hM := m11Facts
+  have hM := MilestoneAssembly.m11Facts
   refine ⟨center_m11_eq_bot hM, ?_, ?_, ?_⟩
   · intro R hR a ha b hb ha2 hb2 ha1 hb1
     obtain ⟨z, hz⟩ := hR

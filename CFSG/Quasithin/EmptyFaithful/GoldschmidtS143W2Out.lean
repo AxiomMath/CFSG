@@ -27,26 +27,6 @@ theorem index_comap_conj_dvd_outer (ρ : Gc →* MulAut L) :
   rw [← hker, Subgroup.index_ker]
   exact Subgroup.card_subgroup_dvd_card ψ.range
 
-theorem card_outer_le_of_card_aut [Finite L] (hZ : Subgroup.center L = ⊥) {k : ℕ}
-    (h : Nat.card (MulAut L) ≤ k * Nat.card L) : Nat.card (Outer L) ≤ k := by
-  have h1 := Subgroup.card_mul_index (CFSG.ComponentClassification.OuterAutomorphisms.inner L)
-  have h2 : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner L) =
-      Nat.card (L ⧸ Subgroup.center L) := by
-    unfold CFSG.ComponentClassification.OuterAutomorphisms.inner
-    rw [← Insp7.ker_conj_eq_center]
-    exact (Nat.card_congr
-      (QuotientGroup.quotientKerEquivRange (MulAut.conj : L →* MulAut L)).toEquiv).symm
-  have h2' : Nat.card (L ⧸ Subgroup.center L) = Nat.card L := by
-    rw [hZ]
-    exact Nat.card_congr (QuotientGroup.quotientBot (G := L)).toEquiv
-  rw [h2'] at h2
-  have h4 : (CFSG.ComponentClassification.OuterAutomorphisms.inner L).index =
-      Nat.card (Outer L) := rfl
-  rw [h2, h4] at h1
-  have hpos : 0 < Nat.card L := Nat.card_pos
-  rw [← h1] at h
-  exact Nat.le_of_mul_le_mul_left (by linarith) hpos
-
 theorem mem_conj_range_of_odd_index [Finite L] (ρ : Gc →* MulAut L) (hO : Nat.card (Outer L) ≤ 2)
     (hodd : ¬ 2 ∣ ((MulAut.conj : L →* MulAut L).range.comap ρ).index) (g : Gc) :
     ρ g ∈ (MulAut.conj : L →* MulAut L).range := by

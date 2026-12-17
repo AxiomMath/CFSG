@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadical
+public import CFSG.Mathlib.Algebra.Group.Nat.Defs
+public import CFSG.Mathlib.Data.Nat.Init
 
 public noncomputable section
 
@@ -55,14 +57,10 @@ abbrev P6 : Type := primeFormP uData M6
 
 abbrev conj6 : GU6 →* MulAut P6 := primeFormConjHom uData M6
 
-theorem hn6 : 3 ≤ 6 := by norm_num
-
-theorem hq6 : ¬(6 = 3 ∧ 2 ^ 1 = 2) := by norm_num
-
 @[expose] def u6Equiv : projSU 6 2 1 ≃* P6 :=
   (projSUEquivStatedProj 6 2 1).trans
     ((unitaryPSUEquiv uData (by norm_num)).symm.trans
-      (Classical.choice (unitary_prime_form_full_semilinear_realization uData hC6 hn6 hq6).1).symm)
+      (Classical.choice (unitary_prime_form_full_semilinear_realization uData hC6 CFSG.three_le_six not_six_eq_three).1).symm)
 
 instance : Finite P6 := by
   have : Finite (GL (Fin 6) F4) := Finite.of_injective _ Units.val_injective
@@ -84,10 +82,10 @@ theorem eq_one_of_pow_three_eq_one {φ : F4 ≃+* F4} (h : φ ^ 3 = 1) : φ = 1 
 theorem exists_conj6_eq_of_pow_three {α : MulAut P6} (hα : α ^ 3 = 1) :
     ∃ A : GU6, conj6 A = α := by
   obtain ⟨-, -, -, -, -, -, -, hker, -, -, -⟩ :=
-    unitary_prime_form_full_semilinear_realization uData hC6 hn6 hq6
-  have h1 : primeFormFieldFactor uData hC6 hn6 hq6 α ^ 3 = 1 := by
+    unitary_prime_form_full_semilinear_realization uData hC6 three_le_six not_six_eq_three
+  have h1 : primeFormFieldFactor uData hC6 three_le_six not_six_eq_three α ^ 3 = 1 := by
     rw [← map_pow, hα, map_one]
-  have h2 : α ∈ (primeFormFieldFactor uData hC6 hn6 hq6).ker :=
+  have h2 : α ∈ (primeFormFieldFactor uData hC6 three_le_six not_six_eq_three).ker :=
     (MonoidHom.mem_ker).2 (eq_one_of_pow_three_eq_one h1)
   rw [hker] at h2
   exact h2
@@ -119,7 +117,7 @@ theorem ker_conj6 : conj6.ker = scalarGU6.range := by
   ext A
   constructor
   · intro hA
-    obtain ⟨c, -, hc⟩ := eq_scalar_of_primeFormConjHom_eq_one uData hC6 hn6 hA
+    obtain ⟨c, -, hc⟩ := eq_scalar_of_primeFormConjHom_eq_one uData hC6 three_le_six hA
     exact ⟨c, Subtype.ext hc.symm⟩
   · rintro ⟨c, rfl⟩
     exact conj6_scalarGU6 c
@@ -136,3 +134,13 @@ theorem ker_conj6_le_center : conj6.ker ≤ Subgroup.center GU6 := by
   exact Subtype.ext (commute_scalar c (g : GL (Fin 6) F4)).eq
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU62
+
+end
+
+namespace CFSG.AGLEmbedding.U62ThreeCent
+open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU62
+
+public theorem units_pow_three (c : F4ˣ) : c ^ 3 = 1 :=
+  Units.ext (by rw [Units.val_pow_eq_pow_val, pow_three_F4 c.ne_zero, Units.val_one])
+
+end CFSG.AGLEmbedding.U62ThreeCent

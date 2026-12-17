@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8Statements
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,57 +14,6 @@ open Subgroup CFSG.Blueprint
 @[expose] def Asc82Sec8B : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (t : G) (L S : Subgroup G) (z g : G) (B : Subgroup G),
     Sec8Base G t L S z g B → z ∈ B ∧ ∀ b ∈ B, b ≠ 1 → b ∈ conjClassIn L z
-
-private theorem sec8_t_mem_sylow {G : Type} [Group G] [Finite G] {t : G} {S : Subgroup G}
-    (hSyl : IsSylow2Of S (centralizer ({t} : Set G))) (ht : orderOf t = 2) : t ∈ S := by
-  have hpS : IsPGroup 2 S := hSyl.2.1
-  have hzt2 : IsPGroup 2 (zpowers t) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
-  have htcentS : t ∈ centralizer (S : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hSyl.1 hy)
-  have hztN : zpowers t ≤ normalizer (S : Set G) := by
-    rw [zpowers_le]
-    exact Subgroup.centralizer_le_normalizer (S : Set G) htcentS
-  have hQ2 : IsPGroup 2 (S ⊔ zpowers t : Subgroup G) := hpS.to_sup_of_normal_left' hzt2 hztN
-  have hQle : S ⊔ zpowers t ≤ centralizer ({t} : Set G) :=
-    sup_le hSyl.1 (zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl))
-  have hQS : S ⊔ zpowers t = S := IsSylow2Of.eq_of_le hSyl hQle hQ2 le_sup_left
-  have htQ : t ∈ (S ⊔ zpowers t : Subgroup G) := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
-  rwa [hQS] at htQ
-
-private theorem sec8_mem_sup {G : Type} [Group G] {t : G} {B : Subgroup G} (ht2 : t * t = 1)
-    (hcomm : ∀ b ∈ B, b * t = t * b) {y : G} (hy : y ∈ (zpowers t ⊔ B : Subgroup G)) :
-    y ∈ B ∨ ∃ b ∈ B, y = t * b := by
-  let S : Subgroup G :=
-    { carrier := {y | y ∈ B ∨ ∃ b ∈ B, y = t * b}
-      one_mem' := Or.inl B.one_mem
-      mul_mem' := by
-        rintro a b (ha | ⟨a', ha', rfl⟩) (hb | ⟨b', hb', rfl⟩)
-        · exact Or.inl (B.mul_mem ha hb)
-        · exact Or.inr ⟨a * b', B.mul_mem ha hb',
-            by rw [← mul_assoc a t, hcomm a ha]; group⟩
-        · exact Or.inr ⟨a' * b, B.mul_mem ha' hb, by group⟩
-        · refine Or.inl ?_
-          rw [show (t * a') * (t * b') = a' * b' by
-            calc (t * a') * (t * b') = (t * (a' * t)) * b' := by group
-              _ = (t * (t * a')) * b' := by rw [hcomm a' ha']
-              _ = (t * t) * (a' * b') := by group
-              _ = a' * b' := by rw [ht2, one_mul]]
-          exact B.mul_mem ha' hb'
-      inv_mem' := by
-        rintro a (ha | ⟨a', ha', rfl⟩)
-        · exact Or.inl (B.inv_mem ha)
-        · refine Or.inr ⟨a'⁻¹, B.inv_mem ha', ?_⟩
-          rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ht2, hcomm a'⁻¹ (B.inv_mem ha')] }
-  have hle : (zpowers t ⊔ B : Subgroup G) ≤ S := by
-    refine sup_le ?_ ?_
-    · rw [zpowers_le]
-      exact Or.inr ⟨1, B.one_mem, (mul_one t).symm⟩
-    · intro b hb
-      exact Or.inl hb
-  exact hle hy
 
 theorem asc82Lemma86_of (h68 : Asc82Lemma68) (h85 : Asc82Lemma85) (hB : Asc82Sec8B) :
     Asc82Lemma86 := by
@@ -90,7 +40,7 @@ theorem asc82Lemma86_of (h68 : Asc82Lemma68) (h85 : Asc82Lemma85) (hB : Asc82Sec
   have h68res := h68 G t L hS hctx.omega6m B hctx.B_e16 (fun x hx => (hctx.B_le hx).1)
     g hne hmem hBg
   have hsyl : IsSylow2Of (zpowers t) (centralizer (L : Set G)) := h68res.1
-  have htS : t ∈ S := sec8_t_mem_sylow hctx.sylow hS.involution
+  have htS : t ∈ S := sec4_t_mem_S hctx.sylow hS.involution
   refine IsSylow2Of.eq_of_le hsyl inf_le_right ?_ ?_
   · exact hctx.sylow.2.1.to_le inf_le_left
   · rw [zpowers_le]
@@ -149,7 +99,7 @@ theorem asc82Lemma8B_of (h68 : Asc82Lemma68) (h84 : Asc82Lemma84Z) (h85 : Asc82L
         exact Subgroup.mul_mem_sup (Subgroup.mem_zpowers t) hb
     · rintro ⟨hxconj, hxA⟩
       have hxA' : x ∈ (zpowers t ⊔ B : Subgroup G) := hxA
-      rcases sec8_mem_sup ht2 hcommB hxA' with hxB | ⟨b, hb, hxb⟩
+      rcases sec68_mem_sup ht2 hcommB hxA' with hxB | ⟨b, hb, hxb⟩
       · exfalso
         have hxt : IsConj x t := IsConj.symm hxconj
         obtain ⟨c, hc⟩ := hxconj

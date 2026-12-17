@@ -9,6 +9,8 @@ import CFSG.CGT.PushingUpLit.ThmOne.Basic
 import CFSG.LocalAnalysis.UniquenessCase.UC22CmpX
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
 import CFSG.Adapters.GeneralizedFitting
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -18,18 +20,6 @@ open CFSG.Open Subgroup
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_iff)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem n924_card_psl2 {Y : Type} [Group Y] {m : ℕ}
-    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL 2 2 m) :
-    Nat.card Y = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-  have hf : 1 ≤ m := h.1.2.1
-  have h1 := (CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl
-  have hodd : Odd (2 ^ m - 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hf (n := 1) le_rfl
-  have hgcd : Nat.gcd 2 (2 ^ m - 1) = 1 := Nat.coprime_two_left.mpr hodd
-  rw [h1]
-  unfold CFSG.Open.ordA
-  norm_num [Finset.Icc_self, hgcd]
 
 private theorem n924_card_map_eq_two_pow {X : Type} [Group X] [Finite X] {Y : Type} [Group Y]
     [Finite Y] {V : Subgroup X} (φ : X →* Y) (hφ : Function.Surjective φ) (hker : φ.ker ≤ V)
@@ -41,8 +31,8 @@ private theorem n924_card_map_eq_two_pow {X : Type} [Group X] [Finite X] {Y : Ty
   rw [hY, index_map_eq V hφ hker, ha] at hcard
   have hoddV : Odd V.index := Nat.not_even_iff_odd.mp (by rwa [even_iff_two_dvd])
   have hoddK : Odd ((2 ^ m) ^ 2 - 1) :=
-    CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hm (n := 2) (by norm_num)
-  have ham := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hoddV hoddK hcard
+    odd_pow_sub_one_two_pow hm (j := 2) (by norm_num)
+  have ham := eq_of_pow_mul_odd hoddV hoddK hcard
   rw [ham] at ha
   exact ha
 

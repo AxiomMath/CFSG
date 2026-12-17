@@ -1,8 +1,9 @@
 module
 
-public import CFSG.RankThree.Co2.Lemma210Cert
 public import CFSG.RankThree.Co2.Dist
 public import CFSG.RankThree.Co2.Fusion2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import Certificates.Certificate8107
 
 public noncomputable section
 
@@ -17,8 +18,8 @@ open CFSG.Monster CFSG.Monster.B.Co2 CFSG.Monster.B.Short CFSG.Monster.B.TwoA
 theorem exists_omega_five :
     ∃ l : List Cr, l.length = 5 ∧ (∀ t ∈ l, t ∈ subW jWords ∧ InOmega t) ∧ l.prod = 1 := by
   obtain ⟨t₁, h₁, t₂, h₂, t₃, h₃, t₄, h₄, t₅, h₅, a₁, a₂, a₃, a₄, a₅, hp⟩ :=
-    jHypFacts_cert.five
-  rw [← map_subW_eq jWords_lt42] at h₁ h₂ h₃ h₄ h₅
+    CertificateChecks.KernelSpor.Co2JRank.jHypFacts.five
+  rw [← map_subW_eq CFSG.RankThree.Co2.JM.jWords_letters] at h₁ h₂ h₃ h₄ h₅
   obtain ⟨y₁, (hy₁ : y₁ ∈ subW jWords), rfl⟩ := h₁
   obtain ⟨y₂, (hy₂ : y₂ ∈ subW jWords), rfl⟩ := h₂
   obtain ⟨y₃, (hy₃ : y₃ ∈ subW jWords), rfl⟩ := h₃
@@ -37,8 +38,8 @@ theorem exists_omega_five :
 theorem exists_four_three :
     ∃ l : List Cr, l.length = 3 ∧ (∀ t ∈ l, t ∈ subW jWords ∧ IsConj (rep 4) t) ∧
       (l.prod = 1 ∨ l.prod = rCr) := by
-  obtain ⟨u₁, h₁, u₂, h₂, u₃, h₃, a₁, a₂, a₃, hp⟩ := jHypFacts_cert.three
-  rw [← map_subW_eq jWords_lt42] at h₁ h₂ h₃
+  obtain ⟨u₁, h₁, u₂, h₂, u₃, h₃, a₁, a₂, a₃, hp⟩ := CertificateChecks.KernelSpor.Co2JRank.jHypFacts.three
+  rw [← map_subW_eq CFSG.RankThree.Co2.JM.jWords_letters] at h₁ h₂ h₃
   obtain ⟨y₁, (hy₁ : y₁ ∈ subW jWords), rfl⟩ := h₁
   obtain ⟨y₂, (hy₂ : y₂ ∈ subW jWords), rfl⟩ := h₂
   obtain ⟨y₃, (hy₃ : y₃ ∈ subW jWords), rfl⟩ := h₃
@@ -86,7 +87,7 @@ theorem mul_mem_iff_of_half {S : Subgroup G} (hS : S ≤ h.JG) (hcard : Nat.card
     {a b : G} (ha : a ∈ h.JG) (hb : b ∈ h.JG) : a * b ∈ S ↔ (a ∈ S ↔ b ∈ S) := by
   have hidx : (S.subgroupOf h.JG).index = 2 := by
     have h1 := (S.subgroupOf h.JG).card_mul_index
-    rw [card_subgroupOf_eq hS, hcard, h.card_JG] at h1
+    rw [natCard_subgroupOf hS, hcard, h.card_JG] at h1
     norm_num at h1
     omega
   have := Subgroup.mul_mem_iff_of_index_two hidx (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)

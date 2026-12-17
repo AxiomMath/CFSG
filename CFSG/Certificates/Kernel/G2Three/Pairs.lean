@@ -113,7 +113,7 @@ theorem decodePairs_render {cs : List Char} {N : ℕ} {A B : ℕ → ℕ} (hN : 
     rw [List.mem_range] at hi
     exact (piece_facts (hAB i hi).1 (hAB i hi).2).2.1
   rw [decodePairs_ofList hok, hsp, List.filterMap_map, ← List.filterMap_eq_map']
-  refine List.filterMap_congr fun i hi => ?_
+  refine List.filterMap_congr rfl fun i hi => ?_
   rw [List.mem_range] at hi
   exact (piece_facts (hAB i hi).1 (hAB i hi).2).1
 

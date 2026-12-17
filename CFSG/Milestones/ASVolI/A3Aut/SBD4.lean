@@ -75,7 +75,7 @@ theorem burnsideAut_isSylowTwoOf_graphFixedPosUnipotent
   obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem t.tag).length
   obtain ⟨P, hP⟩ := (exceptional_fixed_Sylow_opposition t K 2 σ w₀ hw₀).1
   rw [← hP]
-  exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+  exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
 
 end Fixed
 

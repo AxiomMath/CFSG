@@ -122,20 +122,6 @@ private theorem slPerm_conj_transvection {N : ℕ} (π : Equiv.Perm (Fin N)) {i 
   have h := conj_transvection_of_coe_eq_signedPerm (coe_slPerm gf2_two π) (fun s => by simp) hij c
   simpa using h
 
-private theorem slUpper2Hom_transvection {m : ℕ} {i j : Fin (m + 1)} (hij : i ≠ j) (c : F2) :
-    slUpper2Hom m (SpecialLinearGroup.transvection hij c) =
-      SpecialLinearGroup.transvection
-        ((Fin.castSucc_injective _).ne ((Fin.castSucc_injective _).ne hij)) c := by
-  rw [slUpper2Hom, MonoidHom.comp_apply, slUpperBlockHom_transvection,
-    slUpperBlockHom_transvection]
-
-private theorem slLower2Hom_transvection {m : ℕ} {i j : Fin (m + 1)} (hij : i ≠ j) (c : F2) :
-    slLower2Hom m (SpecialLinearGroup.transvection hij c) =
-      SpecialLinearGroup.transvection
-        ((Fin.succ_injective _).ne ((Fin.succ_injective _).ne hij)) c := by
-  rw [slLower2Hom, MonoidHom.comp_apply, slLowerBlockHom_transvection,
-    slLowerBlockHom_transvection]
-
 theorem map_conj_slOn012 {m : ℕ} (hm : 3 ≤ m) {a : SpecialLinearGroup (Fin (m + 1 + 1 + 1)) F2}
     (h1 : ∀ s ∈ slOn (m + 1) {j : Fin (m + 1) | 2 ≤ j.val},
       a * slUpper2Hom m s * a⁻¹ = slLower2Hom m s)
@@ -190,7 +176,7 @@ theorem map_conj_slOn012 {m : ℕ} (hm : 3 ≤ m) {a : SpecialLinearGroup (Fin (
       d * s = s * d := by
     have hmap : slOn (m + 1 + 1 + 1) {j : Fin (m + 1 + 1 + 1) | 2 ≤ j.val ∧ j.val ≤ m} =
         (slOn (m + 1) {j : Fin (m + 1) | 2 ≤ j.val}).map (slUpper2Hom m) := by
-      rw [slUpper2Hom_map_slOn, hset]
+      rw [slUpper2Hom_map_slOn_aux, hset]
     intro s hs
     rw [hmap] at hs
     obtain ⟨s', hs', rfl⟩ := hs

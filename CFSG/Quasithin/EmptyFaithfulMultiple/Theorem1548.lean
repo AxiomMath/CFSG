@@ -5,6 +5,8 @@ import CFSG.Quasithin.Background.A4Aut
 import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Background.A4Defs_2
 
 public section
 
@@ -178,11 +180,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-private theorem oTwoUpper_oTwoUpper' (X : Subgroup G) :
-    oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun x hx => ?_)
-  exact mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) hx.2
-
 private theorem sup_eq_oTwoUpper {X Y : Subgroup G} (hX : X = oTwoUpper X)
     (hY : Y = oTwoUpper Y) : X ⊔ Y = oTwoUpper (X ⊔ Y) :=
   le_antisymm (sup_le (hX.le.trans (oTwoUpper_mono le_sup_left))
@@ -193,14 +190,6 @@ private theorem oTwoUpper_eq_self_of_odd [Finite G] {L : Subgroup G} (hL : Odd (
   le_antisymm (oTwoUpper_le L) fun _ hx =>
     mem_oTwoUpper_of_odd hx (hL.of_dvd_nat (Subgroup.orderOf_dvd_natCard L hx))
 
-private theorem oTwoUpper_sup_eq {X R : Subgroup G} (hX : X = oTwoUpper X) (hR : IsPGroup 2 R)
-    (hRX : R ≤ Subgroup.normalizer (X : Set G)) : oTwoUpper (X ⊔ R) = X := by
-  refine (eq_oTwoUpper_of_pow_mem le_sup_left (fun y hy => ?_) hX).symm
-  have hy' : y ∈ ((X ⊔ R : Subgroup G) : Set G) := hy
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left X R hRX] at hy'
-  obtain ⟨x, hx, r, hr, rfl⟩ := hy'
-  exact A4.exists_pow_mem_of_mul (sup_le Subgroup.le_normalizer hRX) hR hy hx hr rfl le_sup_left
-
 private theorem pCoreOf_eq_inf {X R : Subgroup G} (hXR : pCoreOf 2 X ≤ R)
     (hRn : X ≤ Subgroup.normalizer (R : Set G)) (hR : IsPGroup 2 R) :
     pCoreOf 2 X = X ⊓ R := by
@@ -210,12 +199,6 @@ private theorem pCoreOf_eq_inf {X R : Subgroup G} (hXR : pCoreOf 2 X ≤ R)
   exact A4.mem_normalizer_inf (Subgroup.le_normalizer hg) (hRn hg)
 
 variable [Finite G]
-
-private theorem pCoreOf_le_pCoreOf {X K : Subgroup G} (hXK : X ≤ K)
-    (hKX : K ≤ Subgroup.normalizer (X : Set G)) : pCoreOf 2 X ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 X).trans hXK)
-    (hKX.trans (normalizer_le_normalizer_pCoreOf 2 X)) (pCoreOf_isPGroup 2 X)
 
 private theorem pCoreOf_ne_bot_of_charTwo {M N : Subgroup G}
     (hM : M ⊓ Subgroup.centralizer (pCoreOf 2 M : Set G) ≤ pCoreOf 2 M) (hNM : N ≤ M)
@@ -283,17 +266,10 @@ private theorem normalizer_le_normalizer_lineJoin (p : ℕ) (B : Subgroup Q) :
 
 variable [Finite Q]
 
-private theorem exists_card_eq_three_pow {E : Subgroup Q} (hE : IsElemAbelian 3 E) :
-    ∃ k : ℕ, Nat.card E = 3 ^ k := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine IsPGroup.iff_card.mp fun x => ⟨1, ?_⟩
-  apply Subtype.ext
-  simpa using hE.2 x x.2
-
 private theorem card_eq_of_isElemAbelian
     (hrk : ∀ E : Subgroup Q, IsElemAbelian 3 E → Nat.card E ≤ 9) {E : Subgroup Q}
     (hE : IsElemAbelian 3 E) : Nat.card E = 1 ∨ Nat.card E = 3 ∨ Nat.card E = 9 := by
-  obtain ⟨k, hk⟩ := exists_card_eq_three_pow hE
+  obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hE
   have h := hrk E hE
   rw [hk] at h ⊢
   have hk2 : k ≤ 2 := by
@@ -352,7 +328,7 @@ private theorem sup_eq_of_ne {A B W : Subgroup Q} (hW : IsElemAbelian 3 W)
     (hW9 : Nat.card W ≤ 9) (hA : A ≤ W) (hB : B ≤ W) (hA3 : Nat.card A = 3)
     (hB3 : Nat.card B = 3) (hAB : A ≠ B) : A ⊔ B = W ∧ Nat.card W = 9 := by
   have hsup : A ⊔ B ≤ W := sup_le hA hB
-  obtain ⟨k, hk⟩ := exists_card_eq_three_pow hW
+  obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hW
   obtain ⟨j, -, hjc⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
     (hk ▸ Subgroup.card_dvd_of_le hsup)
   have h3 : 3 ∣ Nat.card (A ⊔ B : Subgroup Q) := hA3 ▸ Subgroup.card_dvd_of_le le_sup_left
@@ -374,22 +350,6 @@ private theorem sup_eq_of_ne {A B W : Subgroup Q} (hW : IsElemAbelian 3 W)
   have hW9' : Nat.card W = 9 := le_antisymm hW9 (by rw [hjc] at hle; simpa using hle)
   exact ⟨Subgroup.eq_of_le_of_card_ge hsup (by rw [hW9', hjc]; norm_num), hW9'⟩
 
-omit [Finite Q] in
-private theorem card_filter_mem_not_mem [Fintype Q] [DecidableEq Q] {K L : Subgroup Q}
-    [DecidablePred (· ∈ K)] [DecidablePred (· ∈ L)] (hKL : K ≤ L) :
-    ((Finset.univ : Finset Q).filter fun x => x ∈ L ∧ x ∉ K).card =
-      Nat.card L - Nat.card K := by
-  have h := Finset.card_filter_add_card_filter_not
-    (s := (Finset.univ : Finset Q).filter fun x => x ∈ L) (fun x => x ∈ K)
-  rw [Finset.filter_filter, Finset.filter_filter] at h
-  have hK : ((Finset.univ : Finset Q).filter fun x => x ∈ L ∧ x ∈ K).card = Nat.card K := by
-    rw [Finset.filter_congr fun x _ =>
-      (show x ∈ L ∧ x ∈ K ↔ x ∈ K from ⟨fun h => h.2, fun h => ⟨hKL h, h⟩⟩),
-      Nat.card_eq_fintype_card, Fintype.card_subtype]
-  have hL : ((Finset.univ : Finset Q).filter fun x => x ∈ L).card = Nat.card L := by
-    rw [Nat.card_eq_fintype_card, ← Fintype.card_subtype]
-  omega
-
 private theorem ncard_lines {V : Subgroup Q} (hV9 : Nat.card V = 9)
     (hV3 : ∀ v ∈ V, v ^ 3 = 1) : {L : Subgroup Q | L ≤ V ∧ Nat.card L = 3}.ncard = 4 := by
   classical
@@ -399,7 +359,7 @@ private theorem ncard_lines {V : Subgroup Q} (hV9 : Nat.card V = 9)
   rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]
   set s := (Finset.univ : Finset (Subgroup Q)).filter fun L => L ≤ V ∧ Nat.card L = 3
   set X := (Finset.univ : Finset Q).filter fun x => x ∈ V ∧ x ∉ (⊥ : Subgroup Q)
-  have hX : X.card = 8 := by rw [card_filter_mem_not_mem bot_le, hV9, Subgroup.card_bot]
+  have hX : X.card = 8 := by rw [card_filter_mem_and_not_mem bot_le, hV9, Subgroup.card_bot]
   have hA : ∀ x ∈ V, x ∉ (⊥ : Subgroup Q) → Nat.card (Subgroup.zpowers x) = 3 := by
     intro x hx h1
     rw [Nat.card_zpowers, orderOf_eq_prime (hV3 x hx) (fun h => h1 (h ▸ Subgroup.one_mem _))]
@@ -422,7 +382,7 @@ private theorem ncard_lines {V : Subgroup Q} (hV9 : Nat.card V = 9)
       · rintro ⟨hxL, hx1⟩
         refine ⟨⟨hLV hxL, hx1⟩, Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hxL) ?_⟩
         rw [hL3, hA x (hLV hxL) hx1]
-    rw [this, card_filter_mem_not_mem bot_le, hL3, Subgroup.card_bot]
+    rw [this, card_filter_mem_and_not_mem bot_le, hL3, Subgroup.card_bot]
   have hsum := Finset.card_eq_sum_card_fiberwise hmaps
   rw [Finset.sum_congr rfl hfiber, Finset.sum_const, smul_eq_mul, hX] at hsum
   omega
@@ -523,11 +483,6 @@ variable {G : Type*} [Group G]
 private theorem omegaOneCenter_le (T : Subgroup G) : quasithinOmegaOneCenter T ≤ T :=
   (Subgroup.closure_le _).mpr fun _ hz => hz.1.1
 
-private theorem le_centralizer_omegaOneCenter (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
-  rw [Subgroup.le_centralizer_iff]
-  exact (Subgroup.closure_le _).mpr fun _ hz => hz.1.2
-
 private theorem centralizer_VZ_le (T M : Subgroup G) :
     M ⊓ Subgroup.centralizer (VZ T M : Set G) ≤
       Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
@@ -536,7 +491,7 @@ private theorem centralizer_VZ_le (T M : Subgroup G) :
 private theorem le_normalizer_centralizer_VZ (T M : Subgroup G) :
     M ≤ Subgroup.normalizer (M ⊓ Subgroup.centralizer (VZ T M : Set G) : Set G) := fun _ hg =>
   A4.mem_normalizer_inf (Subgroup.le_normalizer hg)
-    (A4.mem_normalizer_centralizer (le_normalizer_conjClosure _ M hg))
+    (RankThree.GF2n.mem_normalizer_centralizer (le_normalizer_conjClosure _ M hg))
 
 private theorem not_two_dvd_index_subgroupOf {T K : Subgroup G} (hT : ¬ 2 ∣ T.index)
     (hTK : T ≤ K) : ¬ 2 ∣ (T.subgroupOf K).index :=
@@ -552,7 +507,7 @@ private theorem pCoreOf_sup_ne_bot {T X : Subgroup G} (hT2 : IsPGroup 2 T) (hTne
   apply quasithinOmegaOneCenter_ne_bot hT2 hTne
   rw [eq_bot_iff, ← hbot]
   exact le_pCoreOf_of_le_normalizer 2 ((omegaOneCenter_le T).trans le_sup_right)
-    ((sup_le hXC (le_centralizer_omegaOneCenter T)).trans (Subgroup.centralizer_le_normalizer _))
+    ((sup_le hXC (le_centralizer_omegaOneCenter_self T)).trans (Subgroup.centralizer_le_normalizer _))
     (hT2.to_le (omegaOneCenter_le T))
 
 private theorem isSmallXi_of {T X : Subgroup G} (hT2 : IsPGroup 2 T) (hTne : T ≠ ⊥)
@@ -562,24 +517,13 @@ private theorem isSmallXi_of {T X : Subgroup G} (hT2 : IsPGroup 2 T) (hTne : T �
   ⟨hX, hTX, ⟨le_sup_right, pCoreOf_sup_ne_bot hT2 hTne hXC⟩, 3, Nat.prime_three,
     by norm_num, h3⟩
 
-omit [Finite G] in
-private theorem isSylowTwoOf_of_le {T M : Subgroup G} (hT : quasithinIsSylowTwo T)
-    (hTM : T ≤ M) : IsSylowTwoOf T M :=
-  ⟨hTM, hT.1, not_two_dvd_index_subgroupOf hT.2 hTM⟩
-
-private theorem pRank_le_two {G : Type} [Group G] [Finite G]
-    (hK : CFSG.QuasithinUnique.quasithinIsQTKECat G)
-    {H : Subgroup G} (hH : IsTwoLocal H) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    CFSG.Open.pRank p H ≤ 2 :=
-  pRank_le_two_of_isTwoLocal_cat hK hH hp hp2
-
 private theorem card_le_nine {G : Type} [Group G] [Finite G]
     (hK : CFSG.QuasithinUnique.quasithinIsQTKECat G)
     {K L : Subgroup G} (hL : IsTwoLocal L) (hKL : K ≤ L) {E : Subgroup (Bar K)}
     (hE : IsElemAbelian 3 E) : Nat.card E ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := exists_card_eq_three_pow hE
+  obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hE
   have h1 : k ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Bar K)) :=
     CFSG.SectionRank.le_pRank (by norm_num) le_top hE hk
   have h3 : ¬ 3 ∣ Nat.card (CFSG.Open.pCore 2 ↥K) := by
@@ -590,7 +534,7 @@ private theorem card_le_nine {G : Type} [Group G] [Finite G]
     omega
   rw [CFSG.SectionRank.pRank_quotient_eq _ h3, pRank_top_subtype] at h1
   have h2 := (CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) hKL).trans
-    (pRank_le_two hK hL Nat.prime_three (by norm_num))
+    (pRank_le_two_of_isTwoLocal hK hL Nat.prime_three (by norm_num))
   rw [hk]
   calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) (h1.trans h2)
     _ = 9 := by norm_num
@@ -640,7 +584,7 @@ private theorem oTwoUpper_pre_img {M X : Subgroup G} (hXM : X ≤ M)
     (hX : X = oTwoUpper X) (hRX : pCoreOf 2 M ≤ Subgroup.normalizer (X : Set G)) :
     oTwoUpper (pre M (img M X)) = X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [pre_img hXM, oTwoUpper_sup_eq hX (pCoreOf_isPGroup 2 M) hRX]
+  rw [pre_img hXM, Quasithin.oTwoUpper_sup_eq hX (pCoreOf_isPGroup 2 M) hRX]
 
 private theorem le_normalizer_of_img_normal {M X : Subgroup G} (hXM : X ≤ M)
     (hX : X = oTwoUpper X) (hRX : pCoreOf 2 M ≤ Subgroup.normalizer (X : Set G))
@@ -660,7 +604,7 @@ private theorem card_img_of_normal {M H Y : Subgroup G} (hYH : Y ≤ H)
     Nat.card (img M Y) = (pCoreOf 2 Y).relIndex Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : pCoreOf 2 Y ≤ pCoreOf 2 M :=
-    (pCoreOf_le_pCoreOf hYH hHY).trans (pCoreOf_le_pCoreOf hHM hMH)
+    (F7.pCoreOf_mono_of_le_normalizer hYH hHY).trans (F7.pCoreOf_mono_of_le_normalizer hHM hMH)
   rw [card_img (hYH.trans hHM), pCoreOf_eq_inf h1
     ((hYH.trans hHM).trans (le_normalizer_pCoreOf 2 M)) (pCoreOf_isPGroup 2 M),
     Subgroup.inf_relIndex_left]
@@ -678,7 +622,7 @@ private theorem oTwoUpper_pre_spec {K : Subgroup G} {L : Subgroup (Bar K)} (hLn 
   have himg : img K (oTwoUpper (pre K L)) = L := by
     rw [img_oTwoUpper (pre_le K L), img_pre, oTwoUpper_eq_self_of_odd hLo]
   have hO2 : pCoreOf 2 (oTwoUpper (pre K L)) = oTwoUpper (pre K L) ⊓ pCoreOf 2 K :=
-    pCoreOf_eq_inf (pCoreOf_le_pCoreOf hXK hKX) (hXK.trans (le_normalizer_pCoreOf 2 K))
+    pCoreOf_eq_inf (F7.pCoreOf_mono_of_le_normalizer hXK hKX) (hXK.trans (le_normalizer_pCoreOf 2 K))
       (pCoreOf_isPGroup 2 K)
   refine ⟨hXK, hKX, himg, hO2, ?_⟩
   rw [hO2, Subgroup.inf_relIndex_left, ← card_img hXK, himg]
@@ -696,7 +640,7 @@ theorem stmt1549_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
   set C := Subgroup.centralizer (Z : Set G)
   have hT2 : IsPGroup 2 T := hyp.sylow.1
   have hTne : T ≠ ⊥ := ne_bot_of_hyp hyp
-  have hTC : T ≤ C := le_centralizer_omegaOneCenter T
+  have hTC : T ≤ C := le_centralizer_omegaOneCenter_self T
   obtain ⟨M₁, -, -, hM₁, -, hCM₁, -⟩ := hyp.two_centralizer_maximal
   have hsolv : Group.IsSolvable C := by
     have := h2 M₁ ⟨hM₁, hTC.trans hCM₁⟩
@@ -732,7 +676,7 @@ theorem stmt1549_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
     obtain ⟨hXK, hKX, himg, hO2, hrel⟩ := oTwoUpper_pre_spec hVn (by rw [h9]; decide)
     set X := oTwoUpper (pre C V)
     have hXi : IsXi T X := by
-      refine ⟨(oTwoUpper_oTwoUpper' _).symm, hTC.trans hKX, pCoreOf_sup_ne_bot hT2 hTne hXK,
+      refine ⟨(Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm, hTC.trans hKX, pCoreOf_sup_ne_bot hT2 hTne hXK,
         3, Nat.prime_three, by norm_num, fun x hx => ?_, Or.inl (by rw [hrel, h9]; norm_num),
         fun Y hY1 hY2 hTY => ?_⟩
       · rw [hO2]
@@ -765,7 +709,7 @@ theorem stmt1549_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.le_centralizer_iff]
     exact hXK
   obtain ⟨hXK, hKX, -, -, hrel⟩ := oTwoUpper_pre_spec hLn (by rw [hL3]; decide)
-  exact ⟨oTwoUpper (pre C L), isSmallXi_of hT2 hTne (oTwoUpper_oTwoUpper' _).symm hXK
+  exact ⟨oTwoUpper (pre C L), isSmallXi_of hT2 hTne (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm hXK
     (hTC.trans hKX) (hrel.trans hL3), hXK, hKX⟩
 
 private theorem false_of_not_le_normalizer {G : Type} [Group G] [Finite G] {T : Subgroup G}
@@ -782,7 +726,7 @@ private theorem false_of_not_le_normalizer {G : Type} [Group G] [Finite G] {T : 
   set C := Subgroup.centralizer (Z : Set G)
   have hT2 : IsPGroup 2 T := hyp.sylow.1
   have hTne : T ≠ ⊥ := ne_bot_of_hyp hyp
-  have hTC : T ≤ C := le_centralizer_omegaOneCenter T
+  have hTC : T ≤ C := le_centralizer_omegaOneCenter_self T
   have hTM₁ : T ≤ M₁ := hTC.trans hCM₁
   have hTM₂ : T ≤ M₂ := hTC.trans hCM₂
   obtain ⟨hXxi, hXC, hCX⟩ := hX
@@ -799,9 +743,9 @@ private theorem false_of_not_le_normalizer {G : Type} [Group G] [Finite G] {T : 
   have hXH₁ : X ≤ H₁ := h10 X ⟨hXxi, hXC, hCX⟩ M₁ ⟨hM₁, sup_le hXM₁ hTM₁⟩
   have hXH₂ : X ≤ H₂ := h10 X ⟨hXxi, hXC, hCX⟩ M₂ ⟨hM₂, sup_le hXM₂ hTM₂⟩
   have hR₁C : pCoreOf 2 M₁ ≤ C :=
-    (EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le hyp.sylow hTM₁)).trans hTC
+    (EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTM₁)).trans hTC
   have hR₂C : pCoreOf 2 M₂ ≤ C :=
-    (EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le hyp.sylow hTM₂)).trans hTC
+    (EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTM₂)).trans hTC
   have hrk₁ : ∀ E : Subgroup (Bar M₁), IsElemAbelian 3 E → Nat.card E ≤ 9 := fun E hE =>
     card_le_nine hyp.qtke hM₁.1 le_rfl hE
   have hrk₂ : ∀ E : Subgroup (Bar M₂), IsElemAbelian 3 E → Nat.card E ≤ 9 := fun E hE =>
@@ -834,7 +778,7 @@ private theorem false_of_not_le_normalizer {G : Type} [Group G] [Finite G] {T : 
     (img_le_normalizer_img hXM₁ (hTC.trans hCX))
   obtain ⟨hX₁M₁, hM₁X₁, himgX₁, -, hrelX₁⟩ := oTwoUpper_pre_spec hLn (by rw [hL3]; decide)
   set X₁ := oTwoUpper (pre M₁ L)
-  have hX₁O : X₁ = oTwoUpper X₁ := (oTwoUpper_oTwoUpper' _).symm
+  have hX₁O : X₁ = oTwoUpper X₁ := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
   have hX₁C : X₁ ≤ C :=
     calc X₁ ≤ pre M₁ L := oTwoUpper_le _
       _ ≤ pre M₁ (img M₁ H₁) := pre_mono M₁ (hLV.trans (lineJoin_le 3 _))
@@ -898,7 +842,7 @@ theorem stmt1548_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
         rw [h] at h3
         simp at h3
       exact hne (eq_of_le_normalizer hyp.qtke.2.1 hyp.sylow hM₁ hM₂
-        ((le_centralizer_omegaOneCenter T).trans hCM₁) hXne (hX.2.1.trans hCM₁) hX1 hX2)
+        ((le_centralizer_omegaOneCenter_self T).trans hCM₁) hXne (hX.2.1.trans hCM₁) hX1 hX2)
     · exact false_of_not_le_normalizer hyp h5 h10 hX hne.symm hM₂ hM₁ hCM₂ hCM₁ hX2
   · exact false_of_not_le_normalizer hyp h5 h10 hX hne hM₁ hM₂ hCM₁ hCM₂ hX1
 

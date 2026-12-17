@@ -22,42 +22,6 @@ theorem commutes_range3 (D : LieSystemData3 ι X Φ) {i j : ι} (h : i ≠ j) :
   rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
   exact D.commute i j h a b
 
-theorem exists_range_of_mem3 (D : LieSystemData3 ι X Φ) {L : Subgroup X}
-    (hL : L ∈ Φ) : ∃ i, L ≤ (D.hom i).range := by
-  obtain ⟨i, R, -, rfl⟩ := D.fundamental L hL
-  exact ⟨i, Subgroup.map_le_range _ _⟩
-
-theorem range_normal3 (D : LieSystemData3 ι X Φ) (i : ι) :
-    ((D.hom i).range).Normal := by
-  have hnormlz : ⨆ j, (D.hom j).range ≤ Subgroup.normalizer ((D.hom i).range : Set X) := by
-    refine iSup_le fun j => ?_
-    by_cases hji : j = i
-    · subst hji
-      exact Subgroup.le_normalizer
-    · intro w hw
-      rw [Subgroup.mem_normalizer_iff]
-      have hfix : ∀ v ∈ (D.hom j).range, ∀ n ∈ (D.hom i).range, v * n * v⁻¹ = n := by
-        intro v hv n hn
-        have := commutes_range3 D hji v hv n hn
-        calc v * n * v⁻¹ = (n * v) * v⁻¹ := by rw [this]
-          _ = n := by group
-      intro n
-      constructor
-      · intro hn
-        rw [hfix w hw n hn]
-        exact hn
-      · intro hn
-        have h2 := hfix w⁻¹ ((D.hom j).range.inv_mem hw) _ hn
-        have h3 : n = w⁻¹ * (w * n * w⁻¹) * w⁻¹⁻¹ := by group
-        rw [h3, h2]
-        exact hn
-  refine ⟨fun n hn g => ?_⟩
-  have hg : g ∈ Subgroup.normalizer ((D.hom i).range : Set X) := by
-    apply hnormlz
-    rw [D.generate]
-    exact Subgroup.mem_top g
-  exact (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-
 end Basic
 
 section Members
@@ -108,7 +72,7 @@ theorem exists_unique_comp3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
     (hP1 : LocalOddCentral Ω {x}) (hO3 : LocalOddThreeFree3 Ω x)
     (D : LieSystemData3 ι (locQuot Ω x) (locFamily Ω x)) {N : Subgroup G}
     (hN : N ∈ centralizingMembers Ω {x}) : ∃! i, N ∈ compMembers3 Ω x D i := by
-  obtain ⟨i, hi⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
+  obtain ⟨i, hi⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
   exact ⟨i, ⟨hN, hi⟩, fun j hj => eq_of_locImg_le_range3 hΩ hex hP1 hO3 D hN hj.2 hi⟩
 
 theorem commutes_of_ne_comp3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
@@ -208,7 +172,7 @@ theorem powCop3_m11 : PowCop3 CompData.m11 where
     obtain ⟨e⟩ := hw.nonempty_equiv_sl2 hO
     exact pow_three_mem_commutator_of_equiv (K := ZMod 3) (by simp) e
   cop := fun w hw h3 => by
-    rw [center_m11_eq_bot, Subgroup.mem_bot] at hw
+    rw [ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot, Subgroup.mem_bot] at hw
     subst hw
     rw [orderOf_one] at h3
     omega
@@ -244,7 +208,7 @@ theorem corr_commutes3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω) (hP1 : Local
   · intro hc
     refine commutes_of_commutes_locImg3 hΩ hex hP1 hO3 h.1 h'.1 ?_
     rw [h.2.2, h'.2.2]
-    exact commutes_map_of_commutes _ hc
+    exact RouteD.commutes_map_hom _ hc
 
 end Corr
 
@@ -263,7 +227,7 @@ theorem conjSub_mem_compMembers3 (hΩ : InClass3 Ω)
   rw [Gaps.locImg_conjSub_layer]
   intro u hu
   obtain ⟨a, ha, rfl⟩ := hu
-  exact (range_normal3 D i).conj_mem _ (hNi ha) _
+  exact (LieSystemData3.range_normal D i).conj_mem _ (hNi ha) _
 
 variable [Finite G]
 
@@ -296,7 +260,7 @@ theorem range_le_iSup_locImg3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
       rw [e]
       exact H.mul_mem hu hv
   have hsub : (H.subgroupOf (D.hom i).range).Normal := hnorm.subgroupOf _
-  rcases normal_eq_top_or_le_center hq hsub with h | h
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hq hsub with h | h
   · exact Subgroup.subgroupOf_eq_top.mp h
   · exfalso
     refine locImg_not_commutes3 hΩ hex hP1 hO3 ha.1 fun u hu v hv => ?_
@@ -323,7 +287,7 @@ theorem linked_le_range3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
   | refl => exact hA
   | @tail b c _ hbc ih =>
     obtain ⟨hb, hc, hnc⟩ := hbc
-    obtain ⟨j, hj⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨c, hc, rfl⟩)
+    obtain ⟨j, hj⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨c, hc, rfl⟩)
     have := eq_of_not_commutes3 hΩ hex hP1 hO3 D (A := b) (B := c) ⟨hb, ih⟩ ⟨hc, hj⟩ hnc
     exact this ▸ hj
 
@@ -374,7 +338,7 @@ theorem linked_of_mem_compMembers3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
   have haE : a ∈ E := ⟨ha, Relation.ReflTransGen.refl⟩
   have haH₁ : locImg Ω x a ≤ H₁ := le_iSup (fun N : ↥E => locImg Ω x N.1) ⟨a, haE⟩
   have hrange : (D.hom i).range ≤ H₁ := by
-    rcases normal_eq_top_or_le_center hq hsub with h | h
+    rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hq hsub with h | h
     · exact Subgroup.subgroupOf_eq_top.mp h
     · exfalso
       refine locImg_not_commutes3 hΩ hex hP1 hO3 ha.1 fun u hu v hv => ?_
@@ -406,13 +370,8 @@ theorem isQuasisimple_range3 {X : Type} [Group X] {Φ : Set (Subgroup X)}
     CFSG.Open.IsQuasisimple (D.hom i).range := by
   have hq' := CFSG.ComponentClassification.Quasisimple.central_quotient hq (D.hom i).ker
     (D.ker_le_center i)
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (QuotientGroup.quotientKerEquivRange (D.hom i)).symm hq'
-
-theorem eq_top_of_mem_fund_sl23 {c : CompData} (hc : c = CompData.sl23) {R : Subgroup c.G}
-    (hR : R ∈ c.fund) : R = ⊤ := by
-  subst hc
-  exact hR
 
 theorem kind_cases_of_not_a1 {X : Type} [Group X] {Φ : Set (Subgroup X)}
     (D : LieSystemData3 ι X Φ) {i : ι} (hi : ¬ IsA1Comp3 D i) :
@@ -456,7 +415,7 @@ section M11Facts
 
 theorem isQuasisimple_m11 : CFSG.Open.IsQuasisimple ↥CFSG.Blueprint.NativeSporadic.M11 := by
   have hs : IsSimpleGroup ↥CFSG.Blueprint.NativeSporadic.M11 := isSimpleGroup_m11_kernel
-  have hZ := center_m11_eq_bot
+  have hZ := ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
   have hcomm : commutator ↥CFSG.Blueprint.NativeSporadic.M11 = ⊤ := by
     rcases hs.eq_bot_or_eq_top_of_normal (commutator ↥CFSG.Blueprint.NativeSporadic.M11) with
       h | h
@@ -486,13 +445,6 @@ theorem isQuasisimple_m11 : CFSG.Open.IsQuasisimple ↥CFSG.Blueprint.NativeSpor
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   exact e.isSimpleGroup_congr.mpr hs
 
-theorem modelFacts_isFundTag {t : StatedLieTag} (h : IsFundTag t) : ModelFacts.IsFundTag t := by
-  cases t <;> trivial
-
-theorem not_psl_two_of_admissible3 {t : StatedLieTag} {n : ℕ}
-    (hadm : StatedLieAdmissible t n 3 1) : ¬ (t = .PSL ∧ n = 2) :=
-  CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm
-
 end M11Facts
 
 section NotA1
@@ -507,7 +459,7 @@ theorem isQuasisimple_of_not_a1 {X : Type} [Group X] {Φ : Set (Subgroup X)}
   rcases kind_cases_of_not_a1 D hi with ⟨t, n, hft, hadm, hk⟩ | hk
   · have key : ∀ c : CompData, c = CompData.model t n → CFSG.Open.IsQuasisimple c.G := by
       rintro c rfl
-      exact (ModelFacts.modelClauseZero t n 3 1 Nat.prime_three (modelFacts_isFundTag hft)
+      exact (ModelFacts.modelClauseZero t n 3 1 Nat.prime_three (Asc77.isFundTag_modelFacts hft)
         hadm).1
     exact key _ hk
   · have key : ∀ c : CompData, c = CompData.m11 → CFSG.Open.IsQuasisimple c.G := by
@@ -549,14 +501,14 @@ theorem exists_ne_of_not_isA1Comp3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
         R ≠ ⊤ := by
       rintro c rfl R hR
       exact (ModelFacts.fundamentalIsWhole_modelUniv t n 3 1 Nat.prime_three
-        (modelFacts_isFundTag hft) hadm).2 (not_psl_two_of_admissible3 hadm) R hR
+        (Asc77.isFundTag_modelFacts hft) hadm).2 (CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm) R hR
     exact key _ hk R hRM.2.1 hRtop
   · have key : ∀ c : CompData, c = CompData.m11 → ∀ R : Subgroup c.G, R ∈ c.fund → R ≠ ⊤ := by
       rintro c rfl R hR hRt
       obtain ⟨w, hw⟩ := hR
       have h24 : Nat.card R = 24 :=
         hw.card_eq_of_mulEquiv_m11 (MulEquiv.refl ↥CFSG.Blueprint.NativeSporadic.M11)
-      rw [hRt, Subgroup.card_top, card_m11_kernel] at h24
+      rw [hRt, Subgroup.card_top, CFSG.Sporadic.Mathieu.card_M11] at h24
       omega
     exact key _ hk R hRM.2.1 hRtop
 
@@ -618,7 +570,7 @@ theorem commutes_or_eq_of_involution3 (hMFZ : RouteD.Gaps.FundNoncentral 3) [Fin
     {N L : Subgroup G} (hN : N ∈ centralizingMembers Ω {x}) (hL : L ∈ centralizingMembers Ω {x})
     (hx : IsClassicalMember3 N x) : Commutes N L ∨ L = N := by
   obtain ⟨i, hA, hi⟩ := locImg_eq_range_of_involution3 (D := D) hMFZ hN hx
-  obtain ⟨j, hj⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨L, hL, rfl⟩)
+  obtain ⟨j, hj⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨L, hL, rfl⟩)
   by_cases hij : j = i
   · subst hij
     exact Or.inr (eq_of_mem_compMembers_a13 hΩ hex hP1 hO3 hA ⟨hL, hj⟩ ⟨hN, hi.le⟩)
@@ -627,3 +579,22 @@ theorem commutes_or_eq_of_involution3 (hMFZ : RouteD.Gaps.FundNoncentral 3) [Fin
 end Involution
 
 end CFSG.ClassicalInvolution.Q3.Q3W
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3W.EX
+open CFSG.Open hiding StatedLieTag StatedLieAdmissible
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.RouteD
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalInvolution.RouteD.Exotic
+set_option linter.unusedSectionVars false
+
+public theorem powCop3_of_kind {t : StatedLieTag} {n : ℕ} {c : CompData}
+    (hc : c = CompData.model t n) (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n 3 1)
+    (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4) : PowCop3 c := by
+  subst hc
+  exact powCop3_model hfund hadm hG2 hD4
+
+end CFSG.ClassicalInvolution.Q3.Q3W.EX

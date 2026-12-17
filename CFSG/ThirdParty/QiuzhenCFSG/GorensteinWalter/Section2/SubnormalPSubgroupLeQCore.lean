@@ -43,7 +43,7 @@ public theorem le_qCoreOf_of_isSubnormal_isPGroup
         exact S.mul_mem (S.mul_mem ha hx) (S.inv_mem ha)
       exact le_qCoreOf_of_normal_isPGroup ((f 0).map B.subtype) S p hSleK (by
         rw [Subgroup.normal_subgroupOf_iff_le_normalizer hSleK]
-        exact le_normalizer_of_isNormalIn hSnorm) hSp
+        exact le_normalizer_of_isNormalIn_local hSnorm) hSp
     | succ i ih =>
       have hKi : IsNormalIn ((f i).map B.subtype) ((f (i + 1)).map B.subtype) := by
         refine ⟨Subgroup.map_mono (f := B.subtype) (hmono (Nat.le_succ i)), ?_⟩

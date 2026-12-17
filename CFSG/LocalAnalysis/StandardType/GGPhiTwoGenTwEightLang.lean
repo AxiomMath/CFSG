@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPhiTwoGenTwEightDefs
 import CFSG.LocalAnalysis.StandardType.GGTwE6CorootCoreFrame
 import CFSG.RankThree.PartOne.Q1327T.Item7D4W
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoFusionLang
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -62,12 +63,12 @@ theorem rootSL2_frameRoot_commute {K : Type} [Field K] {i j : Fin 4} (hij : i �
   · change (rootSL2 TwistTag.E6.tag K (frameRoot i)) A ∈
       rootSubgroup TwistTag.E6.tag K (frameRoot i) ⊔
         rootSubgroup TwistTag.E6.tag K (-(frameRoot i))
-    rw [← range_rootSL2_of_isRoot (isRoot_frameRoot i)]
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_frameRoot i)]
     exact ⟨A, rfl⟩
   · change (rootSL2 TwistTag.E6.tag K (frameRoot j)) B ∈
       rootSubgroup TwistTag.E6.tag K (frameRoot j) ⊔
         rootSubgroup TwistTag.E6.tag K (-(frameRoot j))
-    rw [← range_rootSL2_of_isRoot (isRoot_frameRoot j)]
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_frameRoot j)]
     exact ⟨B, rfl⟩
 
 private lemma frameLangAux_rootReflection_prod {v : WeylGroup TwistTag.E6.tag}
@@ -109,7 +110,7 @@ theorem twistHom_frameLang {K : Type} [Field K] [Finite K] [CharP K 2] {σ : K �
     rw [show g j = rootSL2 TwistTag.E6.tag K (frameRoot j) (nSL 1) from
       (frameLangAux_rootSL2_nSL_one (isRoot_frameRoot j)).symm]
     exact rootSL2_frameRoot_commute hij M (nSL 1)
-  have hprod := CFSG.StandardType.TableBExcTwoFusion.list_prod_ofFn_mul_of_ne f g hfg
+  have hprod := ofFn_prod_mul_eq f g hfg
   have hL : twistHom TwistTag.E6 K σ.toRingHom (frameLang ζ hζ) =
       (List.ofFn fun i => f i * g i).prod := by
     simp only [frameLang, map_mul]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthTorModelV
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDModelDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthTorSU
 import CFSG.ClassicalInvolution.Phan.PhanDn.KLinearIsometry
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -46,16 +47,6 @@ theorem qtwoStdWin_range_equiv_statedSU (hK : Nat.card K = 4) (m a len : ℕ)
       (qtwoStdWin_injective m a len h),
      (qtwoStdWin (F := F) (K := K) m a len h).rangeRestrict_surjective⟩).symm.trans ?_⟩
   exact MulEquiv.subgroupCongr (SUid_eq_statedSU (F := K) (p := 2) (f := 1) hK' len)
-
-theorem plh_pmoc_eq_zero_or_one (hF : Nat.card F = 2) (a : F) : a = 0 ∨ a = 1 := by
-  classical
-  have : Finite F := Nat.finite_of_card_ne_zero (α := F) (by rw [hF]; norm_num)
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F ≤ 2 := by rw [← Nat.card_eq_fintype_card, hF]
-  have h : (Finset.univ : Finset F) = {0, 1} := Finset.univ_of_card_le_two hcard
-  have ha : a ∈ (Finset.univ : Finset F) := Finset.mem_univ a
-  rw [h] at ha
-  simpa using ha
 
 theorem plh_torStdM_apply (ζ : normOne (unitaryInvolution K 2 1)) (m a : ℕ)
     (x : Fin (m + 1) → K) (i : Fin (m + 1)) :
@@ -136,7 +127,7 @@ theorem plh_torE₁_isKLinear (E : QuadExt F K (unitaryInvolution K 2 1))
     exact hζ (Subtype.ext (Units.ext hone))
   have hζ'_not_range : ∀ c : F, algebraMap F K c ≠ ζ' := by
     intro c hc
-    rcases plh_pmoc_eq_zero_or_one hF c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hF c with rfl | rfl
     · rw [map_zero] at hc; exact hζ'_ne_zero hc.symm
     · rw [map_one] at hc; exact hζ'_ne_one hc.symm
   let b : Module.Basis (Fin 2) F K := E.basisOneR hζ'_not_range
@@ -248,25 +239,6 @@ theorem plh_torE₁_le_sup (E : QuadExt F K (unitaryInvolution K 2 1))
   obtain ⟨t, s, hts⟩ := exists_diagHom_mul_suEndN_eq E (by omega : 1 ≤ m + 1) hgO hKlin
   rw [← hts]
   exact Subgroup.mul_mem_sup ⟨t, rfl⟩ ⟨s, rfl⟩
-
-theorem plh_qtwoStdWin_apply_window (m k d : ℕ) (h : k + d ≤ m + 1)
-    (s : Su K 2 1 d) (v : Fin (m + 1) → K) (x : Fin d) :
-    (qtwoStdWin (F := F) (K := K) m k d h s) v (blockIdx k h x) =
-      ((((s : Su K 2 1 d) : GL (Fin d) K) : Matrix (Fin d) (Fin d) K).mulVec
-        (fun y => v (blockIdx k h y))) x := by
-  change (suEndN (F := F) (unitaryInvolution K 2 1) (m + 1)
-    (blockEmb K 2 1 (m + 1) d k h s)) v (blockIdx k h x) = _
-  rw [suEndN_apply, CFSG.ClassicalGroups.Unitary.smul_def, coe_coe_blockEmb]
-  exact blockMat_mulVec_blockIdx h _ _ x
-
-theorem plh_qtwoStdWin_apply_not_mem (m k d : ℕ) (h : k + d ≤ m + 1)
-    (s : Su K 2 1 d) (v : Fin (m + 1) → K) (i : Fin (m + 1))
-    (hi : ¬ (k ≤ i.val ∧ i.val < k + d)) :
-    (qtwoStdWin (F := F) (K := K) m k d h s) v i = v i := by
-  change (suEndN (F := F) (unitaryInvolution K 2 1) (m + 1)
-    (blockEmb K 2 1 (m + 1) d k h s)) v i = _
-  rw [suEndN_apply, CFSG.ClassicalGroups.Unitary.smul_def, coe_coe_blockEmb]
-  exact blockMat_mulVec_of_not_mem _ _ hi
 
 theorem plh_diagHom_comm_qtwoStdWin (m k d : ℕ) (h : k + d ≤ m + 1)
     (u : Fin (m + 1) → normOne (unitaryInvolution K 2 1))

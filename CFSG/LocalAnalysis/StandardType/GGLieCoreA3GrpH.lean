@@ -16,6 +16,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidField
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -50,12 +52,7 @@ private theorem ggLieGH_char_two : (2 : GGL) = 0 := by
   have : CharP GGL 2 := inferInstance
   exact_mod_cast CharP.cast_eq_zero GGL 2
 
-private theorem ggLieGH_neg_eq_self (z : GGL) : -z = z := by
-  have h : z + z = 0 := by rw [← two_mul, ggLieGH_char_two, zero_mul]
-  rw [neg_eq_iff_add_eq_zero]
-  exact h
-
-private theorem ggLieGH_neg_one : -(1 : GGL) = 1 := ggLieGH_neg_eq_self 1
+private theorem ggLieGH_neg_one : -(1 : GGL) = 1 := G5.g5_neg_eq_self 1
 private theorem ggLieGH_one_add_one : (1 : GGL) + 1 = 0 := by
   rw [← two_mul, ggLieGH_char_two, zero_mul]
 
@@ -79,7 +76,7 @@ private theorem ggLieGH_zeta_sq_add : (ggLieGH_zeta : GGL) ^ 2 + (ggLieGH_zeta :
 private theorem ggLieGH_zeta_sq : (ggLieGH_zeta : GGL) ^ 2 = 1 + (ggLieGH_zeta : GGL) := by
   have h := (eq_sub_iff_add_eq.2 ggLieGH_zeta_sq_add :
     (ggLieGH_zeta : GGL) ^ 2 = 1 - (ggLieGH_zeta : GGL))
-  rwa [sub_eq_add_neg, ggLieGH_neg_eq_self] at h
+  rwa [sub_eq_add_neg, G5.g5_neg_eq_self] at h
 
 private theorem ggLieGH_zeta_eq : (ggLieGH_zeta : GGL) = 1 + (ggLieGH_zeta : GGL) ^ 2 := by
   rw [ggLieGH_zeta_sq]
@@ -110,7 +107,7 @@ private noncomputable def ggLieGH_h2 : SL2 GGL :=
   ⟨!![1, 1; (ggLieGH_zeta : GGL), (ggLieGH_zeta : GGL) ^ 2], by
     rw [Matrix.det_fin_two_of]
     simp only [one_mul]
-    rw [sub_eq_add_neg, ggLieGH_neg_eq_self]
+    rw [sub_eq_add_neg, G5.g5_neg_eq_self]
     exact ggLieGH_zeta_sq_add⟩
 
 private theorem ggLieGH_h2_coe :
@@ -151,14 +148,14 @@ private theorem ggLieGH_not_isRoot_add
     ¬ IsRoot (langTag .E6) (α + β) := by
   intro h
   have h4 : iform (α + β) (α + β) = 4 := by
-    have hα2 : iform α α = 2 := iform_self_eq_two (Or.inr (Or.inl rfl)) hα
-    have hβ2 : iform β β = 2 := iform_self_eq_two (Or.inr (Or.inl rfl)) hβ
+    have hα2 : iform α α = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) hα
+    have hβ2 : iform β β = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) hβ
     rw [CFSG.LieType.Steinberg.Adjoint.iform_add_left,
       CFSG.LieType.Steinberg.Adjoint.iform_add_right,
       CFSG.LieType.Steinberg.Adjoint.iform_add_right,
       CFSG.LieType.Steinberg.Adjoint.iform_comm β α, h0, hα2, hβ2]
     norm_num
-  have h2 := iform_self_eq_two (Or.inr (Or.inl rfl)) h
+  have h2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) h
   exact absurd (h4.symm.trans h2) (by norm_num)
 
 private theorem ggLieGH_not_isRoot_sub
@@ -167,14 +164,14 @@ private theorem ggLieGH_not_isRoot_sub
     ¬ IsRoot (langTag .E6) (α - β) := by
   intro h
   have h4 : iform (α - β) (α - β) = 4 := by
-    have hα2 : iform α α = 2 := iform_self_eq_two (Or.inr (Or.inl rfl)) hα
-    have hβ2 : iform β β = 2 := iform_self_eq_two (Or.inr (Or.inl rfl)) hβ
+    have hα2 : iform α α = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) hα
+    have hβ2 : iform β β = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) hβ
     rw [CFSG.LieType.Steinberg.Adjoint.iform_sub_left,
       CFSG.LieType.Steinberg.Adjoint.iform_sub_right,
       CFSG.LieType.Steinberg.Adjoint.iform_sub_right,
       CFSG.LieType.Steinberg.Adjoint.iform_comm β α, h0, hα2, hβ2]
     norm_num
-  have h2 := iform_self_eq_two (Or.inr (Or.inl rfl)) h
+  have h2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) h
   exact absurd (h4.symm.trans h2) (by norm_num)
 
 private theorem ggLieGH_rootSL2_uSL
@@ -184,7 +181,7 @@ private theorem ggLieGH_rootSL2_uSL
   congr 1
   rcases pinnedSign_eq (langTag .E6) β with h | h
   · rw [h]; simp
-  · rw [h, neg_one_smul, ggLieGH_neg_eq_self]
+  · rw [h, neg_one_smul, G5.g5_neg_eq_self]
 
 private theorem ggLieGH_rootSL2_vSL
     {β : Fin (langTag .E6).rank → ℤ}
@@ -192,7 +189,7 @@ private theorem ggLieGH_rootSL2_vSL
     rootSL2 (langTag .E6) GGL β (vSL z) = pinnedX (langTag .E6) GGL (-β) z := by
   obtain ⟨ε, hε, h⟩ := exists_rootSL2_vSL_eq (K := GGL) hβ
   rw [h z]
-  have hε1 : ε = 1 := eq_one_of_mul_self_eq_one_of_two_eq_zero ggLieGH_char_two hε
+  have hε1 : ε = 1 := eq_one_of_mul_self_eq_one_char_two ggLieGH_char_two hε
   rw [hε1, one_mul]
 
 private theorem ggLieGH_commute_rootSL2

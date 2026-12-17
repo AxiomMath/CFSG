@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Prod32.Out
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -161,10 +163,6 @@ section CaH
 
 variable {H : Type} [Group H] [Finite H] {K₁ K₂ : Subgroup H} {z : H} {T : Subgroup H} {a : H}
 
-omit [Finite H] in
-theorem comm_of_conj_eq {c y : H} (h : c * y * c⁻¹ = y) : y * c = c * y :=
-  (mul_inv_eq_iff_eq_mul.mp h).symm
-
 theorem Setting.comm_mem (hS : Setting H K₁ K₂ z) (h2A7 : CFSG.GH74.GLS.IVK.Lifted.II4_2A7) {u v : H}
     (hu : u ∈ normalizer (K₁ : Set H)) (hv : v ∈ normalizer (K₁ : Set H)) :
     ⁅u, v⁆ ∈ K₁ ⊔ K₂ := by
@@ -177,7 +175,7 @@ theorem Setting.comm_mem (hS : Setting H K₁ K₂ z) (h2A7 : CFSG.GH74.GLS.IVK.
       refine sup_le (fun y hy => ?_) (fun y hy => ?_)
       · rw [Subgroup.mem_centralizer_singleton_iff]
         have hy1 := h1 y hy
-        apply comm_of_conj_eq
+        apply mul_comm_of_conj_eq
         calc (k₁ * k₂)⁻¹ * ⁅u, v⁆ * y * ((k₁ * k₂)⁻¹ * ⁅u, v⁆)⁻¹
             = (k₁ * k₂)⁻¹ * (⁅u, v⁆ * y * ⁅u, v⁆⁻¹) * (k₁ * k₂) := by group
           _ = (k₁ * k₂)⁻¹ * (k₁ * y * k₁⁻¹) * (k₁ * k₂) := by rw [hy1]
@@ -187,7 +185,7 @@ theorem Setting.comm_mem (hS : Setting H K₁ K₂ z) (h2A7 : CFSG.GH74.GLS.IVK.
             rw [← h3]; group
       · rw [Subgroup.mem_centralizer_singleton_iff]
         have hy2 := h2 y hy
-        apply comm_of_conj_eq
+        apply mul_comm_of_conj_eq
         calc (k₁ * k₂)⁻¹ * ⁅u, v⁆ * y * ((k₁ * k₂)⁻¹ * ⁅u, v⁆)⁻¹
             = (k₁ * k₂)⁻¹ * (⁅u, v⁆ * y * ⁅u, v⁆⁻¹) * (k₁ * k₂) := by group
           _ = (k₁ * k₂)⁻¹ * (k₂ * y * k₂⁻¹) * (k₁ * k₂) := by rw [hy2]
@@ -334,10 +332,6 @@ theorem Hyp.exists_comm_rep (h : Hyp H K₁ K₂ z T a) (h2A7 : CFSG.GH74.GLS.IV
       _ = (π t)⁻¹ * (π t * π t) * (π t)⁻¹ := by rw [hc'']
       _ = 1 := by group
 
-theorem Hyp.a_mul_a (h : Hyp H K₁ K₂ z T a) : a * a = 1 := by
-  have := pow_orderOf_eq_one a
-  rwa [h.a_ord, sq] at this
-
 theorem Hyp.a_inv (h : Hyp H K₁ K₂ z T a) : a⁻¹ = a := inv_eq_of_mul_eq_one_right h.a_mul_a
 
 theorem Hyp.not_trivial_both (h : Hyp H K₁ K₂ z T a) (h1 : ∀ x ∈ K₁, a * x * a⁻¹ = x)
@@ -346,7 +340,7 @@ theorem Hyp.not_trivial_both (h : Hyp H K₁ K₂ z T a) (h1 : ∀ x ∈ K₁, a
   have hcent : a ∈ centralizer ((K₁ ⊔ K₂ : Subgroup H) : Set H) := by
     rw [Subgroup.mem_centralizer_iff]
     intro m hm
-    obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := (mem_sup_of_comm hS.comm m).mp hm
+    obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := (mem_sup_iff_of_comm' hS.comm m).mp hm
     have f1 : a * m₁ = m₁ * a := mul_inv_eq_iff_eq_mul.mp (h1 m₁ hm₁)
     have f2 : a * m₂ = m₂ * a := mul_inv_eq_iff_eq_mul.mp (h2 m₂ hm₂)
     calc m₁ * m₂ * a = m₁ * (m₂ * a) := by group
@@ -395,7 +389,7 @@ theorem Hyp.nontrivial_both (h : Hyp H K₁ K₂ z T a) (h2A7 : CFSG.GH74.GLS.IV
   refine ⟨fun h1 => ?_, fun h2 => ?_⟩
   ·
     refine h.not_trivial_both h1 (h.f₂.inner_trivial hS.type₂ ?_)
-    obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := (mem_sup_of_comm hS.comm _).mp hV
+    obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := (mem_sup_iff_of_comm' hS.comm _).mp hV
     refine ⟨k₂⁻¹, K₂.inv_mem hk₂, fun y hy => ?_⟩
     have hy' : t⁻¹ * y * t ∈ K₁ := by
       have := hS.conj_mem_swap₂ htN' hy
@@ -405,7 +399,7 @@ theorem Hyp.nontrivial_both (h : Hyp H K₁ K₂ z T a) (h2A7 : CFSG.GH74.GLS.IV
     exact inner_of_twist_gen hS.comm h.a_inv hk₁ e2 hy (h1 _ hy')
   ·
     refine h.not_trivial_both (h.f₁.inner_trivial hS.type₁ ?_) h2
-    obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := (mem_sup_of_comm hS.comm _).mp hV'
+    obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := (mem_sup_iff_of_comm' hS.comm _).mp hV'
     refine ⟨k₁⁻¹, K₁.inv_mem hk₁, fun y hy => ?_⟩
     have hy' : t * y * t⁻¹ ∈ K₂ := hS.conj_mem_swap₁ htN hy
     have e2 : t⁻¹ * a * t⁻¹⁻¹ = (k₂ * k₁) * a⁻¹ := by

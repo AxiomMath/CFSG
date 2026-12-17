@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148TIdTheta
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148TEvenFinalAll
 import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 import CFSG.RankThree.SubgroupLists.LinearTwoFamily
+import CFSG.Adapters.StatedPSLTwoNine
 
 public section
 
@@ -23,19 +24,6 @@ open CFSG.RankThree.PartTwo.Sec4 (ModThree PiField slPi glPi zPi)
 open CFSG.Assembly.RankThreeEven (projImage)
 open CFSG.Assembly.LowTwoRank (StatedScalars StatedClassicalModel)
 open Matrix (ProjGenLinGroup)
-
-theorem nonempty_alt6_of_psl29 {K : Type} [Group K] (h : StatedClassicalModel K .PSL 2 3 2) :
-    Nonempty (K ≃* alternatingGroup (Fin 6)) := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
-  let _ : Fintype F := Fintype.ofFinite F
-  have hF9 : Fintype.card F = 9 := by
-    rw [← Nat.card_eq_fintype_card, hF]
-    norm_num
-  obtain ⟨e6⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.unique_field_nine_projective_linear_alternating_six_isomorphism
-      F hF9
-  exact ⟨(e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2
-    F).symm).trans e6⟩
 
 
 theorem simpleHeis148_of (hIrr : EvenSL3Irred) (hSub : SubHeis148) : SimpleHeis148 := by
@@ -50,7 +38,7 @@ theorem simpleHeis148_of (hIrr : EvenSL3Irred) (hSub : SubHeis148) : SimpleHeis1
   have hsub := hSub X P K₀ Q D π p f F hF hqF φ y₁ y₂ ζ hy₁ hy₂ hy₁3 hy₂3 hζ1 hζ hact hZ hPe
     hP9 hQ hh hK hKs
   have halt6 : StatedClassicalModel ↥K₀ .PSL 2 3 2 → Ronan148B.L3Ident148 P K₀ := fun h => by
-    obtain ⟨φ6⟩ := nonempty_alt6_of_psl29 h
+    obtain ⟨φ6⟩ := Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine h
     exact Ronan148B.l3Ident148_of_alt6 hZ hPe hP9 hh φ6
   by_cases hp2 : p = 2
   · subst hp2

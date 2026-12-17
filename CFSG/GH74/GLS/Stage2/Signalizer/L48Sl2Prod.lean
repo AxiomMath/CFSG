@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.IVK.L2.GroupAux
 public import CFSG.GH74.GLS.Stage2.Signalizer.L48Sl2Stmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.L48Sl2Facts
 public import CFSG.GH74.GLS.Stage2.Local.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,12 +20,12 @@ noncomputable def prodHom (L₁ L₂ : Subgroup A) (hcom : ∀ a ∈ L₁, ∀ b
     ↥L₁ × ↥L₂ →* ↥(L₁ ⊔ L₂) :=
   (commProd L₁ L₂ hcom).codRestrict (L₁ ⊔ L₂) (fun p => by
     rw [commProd_apply]
-    exact mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2))
+    exact mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2))
 
 theorem prodHom_surjective (L₁ L₂ : Subgroup A) (hcom : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) :
     Function.Surjective (prodHom L₁ L₂ hcom) := by
   rintro ⟨x, hx⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute hcom).mp hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := (reduce_mem_sup_of_commute hcom).mp hx
   exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
 
 noncomputable def projHom (L₁ L₂ : Subgroup A) (hcom : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) :
@@ -48,18 +49,6 @@ theorem projHom_apply (L₁ L₂ : Subgroup A) (hcom : ∀ a ∈ L₁, ∀ b ∈
   rw [this]
   exact MonoidHom.liftOfRightInverse_comp_apply _ _ _ _ _
 
-theorem map_mem_normalizer {G H : Type*} [Group G] [Group H] (f : G →* H) {K : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (K : Set G)) : f x ∈ normalizer ((K.map f : Subgroup H) : Set H) := by
-  have fwd : ∀ x : G, x ∈ normalizer (K : Set G) → ∀ y ∈ K.map f, f x * y * (f x)⁻¹ ∈ K.map f := by
-    intro x hx y hy
-    obtain ⟨k, hk, rfl⟩ := hy
-    exact ⟨x * k * x⁻¹, (Subgroup.mem_normalizer_iff.mp hx k).mp hk, by simp⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fwd x hx y, fun hy => ?_⟩
-  have := fwd x⁻¹ ((normalizer (K : Set G)).inv_mem hx) _ hy
-  simpa [mul_assoc] using this
-
 
 open CFSG.GH74.GLS
 
@@ -73,7 +62,7 @@ theorem proj_trivial (hk : SL2Key) (L₁ L₂ : Subgroup A) (hcom : ∀ a ∈ L�
     ∀ y ∈ Y, ∀ x₁ ∈ L₁, ∀ x₂ ∈ L₂, y = x₁ * x₂ → ∀ g ∈ L₁, g * x₁ = x₁ * g := by
   classical
   obtain ⟨-, hsq1, hcen1, -⟩ := sl2_facts hodd e
-  have htL : t ∈ L₁ ⊔ L₂ := by rw [ht]; exact mul_mem (mem_sup_left ha₁) (mem_sup_right ha₂)
+  have htL : t ∈ L₁ ⊔ L₂ := by rw [ht]; exact mul_mem (Subgroup.mem_sup_left ha₁) (Subgroup.mem_sup_right ha₂)
   have ha₁₂ : a₁ * a₂ = a₂ * a₁ := hcom a₁ ha₁ a₂ ha₂
   have hsq : (a₁ * a₁) * (a₂ * a₂) = 1 := by
     have h := ht2
@@ -127,7 +116,7 @@ theorem proj_trivial (hk : SL2Key) (L₁ L₂ : Subgroup A) (hcom : ∀ a ∈ L�
   have hnorm_lift : ∀ (x : A) (hxL : x ∈ L₁ ⊔ L₂), x ∈ normalizer (Y : Set A) →
       ρ ⟨x, hxL⟩ ∈ normalizer (Y₁ : Set Q₁) := by
     intro x hxL hxN
-    refine map_mem_normalizer ρ (K := YS) ?_
+    refine StandardType.mem_normalizer_map_aux ρ (K := YS) ?_
     rw [Subgroup.mem_normalizer_iff] at hxN ⊢
     intro y
     exact hxN (y : A)
@@ -140,7 +129,7 @@ theorem proj_trivial (hk : SL2Key) (L₁ L₂ : Subgroup A) (hcom : ∀ a ∈ L�
     intro c hc
     obtain ⟨c₀, rfl⟩ := QuotientGroup.mk_surjective c
     have hcL : (c₀ : A) ∈ L₁ := c₀.2
-    have hcL' : (c₀ : A) ∈ L₁ ⊔ L₂ := mem_sup_left hcL
+    have hcL' : (c₀ : A) ∈ L₁ ⊔ L₂ := Subgroup.mem_sup_left hcL
     have hcom2 : (c₀ : A) * a₂ = a₂ * (c₀ : A) := hcom _ hcL a₂ ha₂
     have hcomm0 : ⁅c₀, α₁⁆ ∈ center ↥L₁ := by
       have h0 : (QuotientGroup.mk' (center ↥L₁)) ⁅c₀, α₁⁆ = 1 := by
@@ -183,7 +172,7 @@ theorem proj_trivial (hk : SL2Key) (L₁ L₂ : Subgroup A) (hcom : ∀ a ∈ L�
         calc (c₀ : A) * a₂⁻¹ = a₂⁻¹ * (a₂ * (c₀ : A)) * a₂⁻¹ := by group
           _ = a₂⁻¹ * ((c₀ : A) * a₂) * a₂⁻¹ := by rw [hcom2]
           _ = a₂⁻¹ * (c₀ : A) := by group
-      have hxL : (c₀ : A) * y₂ ∈ L₁ ⊔ L₂ := mul_mem hcL' (mem_sup_right hy₂L)
+      have hxL : (c₀ : A) * y₂ ∈ L₁ ⊔ L₂ := mul_mem hcL' (Subgroup.mem_sup_right hy₂L)
       have hxt : ((c₀ : A) * y₂) * t = t * ((c₀ : A) * y₂) := by
         rw [ht]
         calc (c₀ : A) * y₂ * (a₁ * a₂) = (c₀ : A) * (y₂ * a₁) * a₂ := by group
@@ -197,8 +186,8 @@ theorem proj_trivial (hk : SL2Key) (L₁ L₂ : Subgroup A) (hcom : ∀ a ∈ L�
       have hmem := hnorm_lift _ hxL (hN _ hxL hxt)
       have hρx : ρ ⟨(c₀ : A) * y₂, hxL⟩ = QuotientGroup.mk c₀ := by
         have : (⟨(c₀ : A) * y₂, hxL⟩ : ↥(L₁ ⊔ L₂)) =
-            ⟨(c₀ : A), hcL'⟩ * ⟨y₂, mem_sup_right hy₂L⟩ := rfl
-        rw [this, map_mul, hρL₁ c₀ hcL', hρL₂ y₂ hy₂L (mem_sup_right hy₂L), mul_one]
+            ⟨(c₀ : A), hcL'⟩ * ⟨y₂, Subgroup.mem_sup_right hy₂L⟩ := rfl
+        rw [this, map_mul, hρL₁ c₀ hcL', hρL₂ y₂ hy₂L (Subgroup.mem_sup_right hy₂L), mul_one]
       rwa [hρx] at hmem
   have hY₁comm : ⁅Y₁, zpowers ā₁⁆ = Y₁ := by
     have h1 : ⁅YS, zpowers (⟨t, htL⟩ : ↥(L₁ ⊔ L₂))⁆ = YS := by
@@ -249,7 +238,7 @@ theorem star_sl2_sl2 (hk : SL2Key) {A : Type} [Group A] [Finite A] (L₁ L₂ : 
   have hcom' : ∀ a ∈ L₂, ∀ b ∈ L₁, a * b = b * a := fun a ha b hb => (hcom b hb a ha).symm
   obtain ⟨hs1a, hs1b, hs1c, hs1d⟩ := sl2_facts hodd₁ e₁
   obtain ⟨hs2a, hs2b, hs2c, hs2d⟩ := sl2_facts hodd₂ e₂
-  obtain ⟨a₁, ha₁, a₂, ha₂, hta⟩ := (mem_sup_of_commute hcom).mp htL
+  obtain ⟨a₁, ha₁, a₂, ha₂, hta⟩ := (reduce_mem_sup_of_commute hcom).mp htL
   have ha₁₂ : a₁ * a₂ = a₂ * a₁ := hcom a₁ ha₁ a₂ ha₂
   have hsq : (a₁ * a₁) * (a₂ * a₂) = 1 := by
     have h := ht2
@@ -285,7 +274,7 @@ theorem star_sl2_sl2 (hk : SL2Key) {A : Type} [Group A] [Finite A] (L₁ L₂ : 
     have hα₂c : (⟨a₂, ha₂⟩ : ↥L₂) ∈ center ↥L₂ := hs2a _ (Subtype.ext ha₂sq)
     have htc : ∀ x ∈ L₁ ⊔ L₂, x * t = t * x := by
       intro x hx
-      obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := (mem_sup_of_commute hcom).mp hx
+      obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := (reduce_mem_sup_of_commute hcom).mp hx
       have e1 : x₁ * a₁ = a₁ * x₁ :=
         congrArg Subtype.val (Subgroup.mem_center_iff.mp hα₁c ⟨x₁, hx₁⟩)
       have e2 : x₂ * a₂ = a₂ * x₂ :=
@@ -321,7 +310,7 @@ theorem star_sl2_sl2 (hk : SL2Key) {A : Type} [Group A] [Finite A] (L₁ L₂ : 
     rw [eq_bot_iff]
     intro y hy
     rw [Subgroup.mem_bot]
-    obtain ⟨x₁, hx₁, x₂, hx₂, hyx⟩ := (mem_sup_of_commute hcom).mp (hYL hy)
+    obtain ⟨x₁, hx₁, x₂, hx₂, hyx⟩ := (reduce_mem_sup_of_commute hcom).mp (hYL hy)
     have hc1 : (⟨x₁, hx₁⟩ : ↥L₁) ∈ center ↥L₁ := by
       rw [Subgroup.mem_center_iff]
       intro g

@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerived
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorLinearInvolutions
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 
@@ -29,23 +33,6 @@ section General
     ext x
     induction x using QuotientGroup.induction_on
     rfl
-
-theorem eq_bot_of_perfect_of_isSolvable {X : Type*} [Group X] {A : Subgroup X}
-    (hA : ⁅A, A⁆ = A) (hs : Group.IsSolvable ↥A) : A = ⊥ := by
-  have htop : ⁅(⊤ : Subgroup ↥A), (⊤ : Subgroup ↥A)⁆ = (⊤ : Subgroup ↥A) := by
-    apply Subgroup.map_injective A.subtype_injective
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hA]
-  have hds : ∀ n : ℕ, Subgroup.derivedSeries ↥A n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, htop]
-  obtain ⟨n, hn⟩ := hs.solvable
-  rw [hds n] at hn
-  rw [Subgroup.eq_bot_iff_forall]
-  intro a ha
-  have : (⟨a, ha⟩ : ↥A) ∈ (⊥ : Subgroup ↥A) := hn ▸ Subgroup.mem_top _
-  exact congrArg Subtype.val (Subgroup.mem_bot.mp this)
 
 theorem isSolvable_normalizer_of_odd_index {X : Type*} [Group X] [Finite X] {P : Subgroup X}
     (hP : IsPGroup 2 P) (hodd : ¬ 2 ∣ P.index) :
@@ -149,7 +136,7 @@ theorem commutator_le_pCoreOf_of_outSolvable {K D S : Subgroup G}
       (Subgroup.inclusion_injective hχN)
   have hperf : ⁅χ.range, χ.range⁆ = χ.range := by
     rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, htop]
-  have hχ1 := eq_bot_of_perfect_of_isSolvable hperf hsol
+  have hχ1 := AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hperf hsol
   rw [Subgroup.commutator_le]
   intro d hd k hk
   have h1 : χ ⟨d, hd⟩ = 1 := by
@@ -194,7 +181,7 @@ theorem outSolvable_center_of_sl2 {K : Subgroup G} {F : Type} [Field F] [Fintype
       (CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator.psl2CharTwoEquivSL.trans e.symm)
     exact CFSG.QuasithinUnique.Vol2Native.outSolvable_of_isSolvable_outer this
   · rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e.symm,
-      CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator.sl2_charTwo_center_eq_bot,
+      ShultStronglyClosedTI.linearCover_sl_center_eq_bot,
       Subgroup.map_bot]
 
 omit [Finite G] in

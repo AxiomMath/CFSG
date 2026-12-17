@@ -22,10 +22,6 @@ theorem kGensC_eq : kGensC = kGens := rfl
 
 theorem inKC_iff (κ : ZMod 4 × ZMod 4) (i j : ZMod 4) : inKC κ i j ↔ inK κ i j := Iff.rfl
 
-theorem tg_zero' : tg 0 = [] := rfl
-
-theorem wordPerm_tg_zero' : wordPerm (tg 0) = 1 := by rw [tg_zero']; rfl
-
 variable {E : Type*} [Group E] {q : E →* Equiv.Perm (Fin 42)} {l : Cover →* E}
 
 noncomputable abbrev nfM (l : Cover →* E) (x : MElt) : E :=

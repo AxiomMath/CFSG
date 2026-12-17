@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F429.bC2c
 public import CFSG.Milestones.ASVolI.F429.C6Gen
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2QOneCard
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.ExcThreeD4Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,14 +16,10 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem burnsideF429b_isElemAbelian_of {R : Subgroup G}
-    (hc : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x) (h2 : ∀ x ∈ R, x * x = 1) : IsElemAbelian 2 R :=
-  ⟨isMulCommutative_iff_of_setLike.mpr hc, fun x hx => by rw [sq]; exact h2 x hx⟩
-
 theorem burnsideF429b_isElemAbelian_map {H : Type*} [Group H] (φ : G →* H) {R : Subgroup G}
     (hc : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x) (h2 : ∀ x ∈ R, x * x = 1) :
     IsElemAbelian 2 (R.map φ) := by
-  refine burnsideF429b_isElemAbelian_of ?_ ?_
+  refine LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of ?_ ?_
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, hc x hx y hy]
   · rintro _ ⟨x, hx, rfl⟩
@@ -230,9 +227,9 @@ theorem burnsideF429b_c6_G2 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgr
   set φ : H13.F431.G2.C K →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
   have hφx : ∀ x, φ x = ((Ψ x : ↥Gp) : E) := fun x => rfl
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (borelSub Tag.G2 K).map φ := burnsideF429_inf_eq_map Ψ hB
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (borelSub Tag.G2 K).map φ := burnsideF4m_inf_eq_map Ψ hB
   have hS : S = (H13.F431.G2.U K).map φ := by
-    rw [hSdef, hGB, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ hφ,
+    rw [hSdef, hGB, burnsideB46_pCoreOf_map _ hφ,
       burnsideF429b_G2_pCoreOf_borel]
   have hmemS : ∀ x, x ∈ T → x ∈ Gp → x ∈ S := fun x hx hg => by
     rw [hSdef, ← burnsideF429_T_inf_Gp hyp hT]
@@ -248,7 +245,7 @@ theorem burnsideF429b_c6_G2 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgr
     exact Subgroup.map_mono hR₀U
   ·
     intro A hAT hAe hAS
-    obtain ⟨t, htA, htS⟩ := IsConcreteLE.not_le_iff_exists.1 hAS
+    obtain ⟨t, htA, htS⟩ := not_le_iff_exists_mem_notMem.1 hAS
     have hinvA : ∀ a ∈ A, a * a = 1 := fun a ha => by rw [← sq]; exact hAe.2 a ha
     have hcommA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := isMulCommutative_iff_of_setLike.mp hAe.1
     have hnotG : ∀ a ∈ A, a ∉ S → a ∉ Gp := fun a ha haS haG => haS (hmemS a (hAT ha) haG)

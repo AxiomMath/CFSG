@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGPGLTorality
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -20,9 +21,6 @@ section Multiplier
 
 @[expose] def herm (n : ℕ) (M : Matrix (Fin d) (Fin d) K) : Matrix (Fin d) (Fin d) K :=
   (M.map (· ^ 2 ^ n))ᵀ * M
-
-theorem map_pow_eq_map_bar (h : UnitaryFieldData 2 n K) (M : Matrix (Fin d) (Fin d) K) :
-    M.map (· ^ 2 ^ n) = M.map h.bar := rfl
 
 theorem herm_mul (h : UnitaryFieldData 2 n K) (M N : Matrix (Fin d) (Fin d) K) :
     herm n (M * N) = (N.map (· ^ 2 ^ n))ᵀ * herm n M * N := by
@@ -90,10 +88,6 @@ end Multiplier
 
 section Torality
 
-theorem scalar_mul_eq_smul (c : K) (M : Matrix (Fin d) (Fin d) K) :
-    Matrix.scalar (Fin d) c * M = c • M := by
-  rw [scalar_apply, smul_eq_diagonal_mul]
-
 theorem coe_conj (A₀ g : GL (Fin d) K) :
     ((A₀ * g * A₀⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
       (A₀ : Matrix (Fin d) (Fin d) K) * (g : Matrix (Fin d) (Fin d) K) *
@@ -154,7 +148,7 @@ theorem exists_unitary_diag_of_isToral (h : UnitaryFieldData 2 n K) (hp : p.Prim
   have hD : ((A₀ * M * A₀⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal t := by
     rw [coe_conj]
     exact CFSG.RankThree.CALinearPlane.eq_diagonal_of_offDiag (hA₀ M hMG)
-  have he0 : t ⟨0, hd⟩ ≠ 0 := TypeA.diag_ne_zero hD _
+  have he0 : t ⟨0, hd⟩ ≠ 0 := ne_zero_of_diagonal hD _
   obtain ⟨u, hu⟩ := hG.pow_scalar M hMG
   have hep : t ⟨0, hd⟩ ^ p = u := by
     have h1 : ((A₀ * M * A₀⁻¹) ^ p : GL (Fin d) K) = GeneralLinearGroup.scalar (Fin d) u := by
@@ -180,10 +174,10 @@ theorem exists_unitary_diag_of_isToral (h : UnitaryFieldData 2 n K) (hp : p.Prim
     (by rw [map_mul, map_inv, hM', mul_inv_cancel])
   have hMs : (M : Matrix (Fin d) (Fin d) K) = s • (M' : Matrix (Fin d) (Fin d) K) := by
     have h1 : M = (M * M'⁻¹) * M' := by group
-    rw [h1, Units.val_mul, hs, scalar_mul_eq_smul]
+    rw [h1, Units.val_mul, hs, scalar_mul_eq_smul_mat]
   have hgM : (g : Matrix (Fin d) (Fin d) K) =
       ((t ⟨0, hd⟩)⁻¹ * s) • (M' : Matrix (Fin d) (Fin d) K) := by
-    rw [hg, Units.val_mul, hE, ← map_inv, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul, hMs,
+    rw [hg, Units.val_mul, hE, ← map_inv, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat, hMs,
       smul_smul, Units.val_inv_eq_inv_val, Units.val_mk0]
   have hgU : g ∈ primeFormUnitary h (idGram K d) :=
     mem_primeFormUnitary_of_pow_eq_one h hpq hd hM'U hgM hgp
@@ -197,7 +191,7 @@ theorem exists_unitary_diag_of_isToral (h : UnitaryFieldData 2 n K) (hp : p.Prim
       rw [hE, ← map_inv]
       rw [← mul_assoc, ← TypeA.PGLTor.scalar_mul_comm, mul_assoc, mul_assoc, mul_assoc],
       mul_inv_cancel_left]
-  rw [hM', Units.val_mul, hE, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul]
+  rw [hM', Units.val_mul, hE, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat]
   exact hdiag.smul _
 
 omit [Finite K] in

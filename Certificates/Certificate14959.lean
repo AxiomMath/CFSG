@@ -16,7 +16,7 @@ namespace CertificateChecks.Batch14959
 
 open CFSG.RankThree.PartOne.N143.Co1TwoRank
 
-private theorem co1_two_check_0 : co1TwoCheck = true := by
+public theorem co1_two_check_0 : co1TwoCheck = true := by
   decide +kernel
 
 end CertificateChecks.Batch14959
@@ -24,9 +24,5 @@ end CertificateChecks.Batch14959
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.RankThree.PartOne.N143.Co1TwoRank in
-theorem certificate14959 : co1TwoCheck = true := by
-  exact CertificateChecks.Batch14959.co1_two_check_0
 
 end Certificates

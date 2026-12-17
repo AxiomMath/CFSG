@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR7
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,42 +51,6 @@ theorem rhoL_of_mem_L {L : Subgroup G} {k : G} (hk : k ∈ L) :
   rw [rhoL_of_mem (Subgroup.le_normalizer hk)]
   exact barAct_of_mem hk
 
-
-theorem isElementaryAbelian_sup_zpowers {E : Subgroup G} (hEel : CFSG.IsElementaryAbelian 2 ↥E)
-    {u : G} (hu : u * u = 1) (hc : ∀ f ∈ E, f * u = u * f) :
-    CFSG.IsElementaryAbelian 2 ↥(E ⊔ zpowers u) := by
-  obtain ⟨hEc, hEsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hEel
-  have hzp : ∀ w ∈ zpowers u, ∀ f ∈ E, w * f = f * w := by
-    intro w hw f hf
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-    exact (Commute.zpow_left (show Commute u f from (hc f hf).symm) k).eq
-  have hzz : ∀ a ∈ zpowers u, ∀ b ∈ zpowers u, a * b = b * a := by
-    intro a ha b hb
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    rw [← zpow_add, ← zpow_add, add_comm]
-  have hzsq : ∀ a ∈ zpowers u, a * a = 1 := by
-    intro a ha
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    have hu2' : u ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hu
-    rw [← zpow_add, ← two_mul, zpow_mul, hu2', one_zpow]
-  have hAB : ∀ a ∈ E, ∀ b ∈ zpowers u, a * b = b * a := fun x hx y hy => (hzp y hy x hx).symm
-  apply C3.Layer1.Back.isElementaryAbelian_of_forall
-  · intro a ha b hb
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hAB ha
-    obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hAB hb
-    have c11 : Commute a₁ b₁ := hEc a₁ ha₁ b₁ hb₁
-    have c12 : Commute a₁ b₂ := hAB a₁ ha₁ b₂ hb₂
-    have c21 : Commute a₂ b₁ := (hAB b₁ hb₁ a₂ ha₂).symm
-    have c22 : Commute a₂ b₂ := hzz a₂ ha₂ b₂ hb₂
-    exact (Commute.mul_left (Commute.mul_right c11 c12) (Commute.mul_right c21 c22)).eq
-  · intro a ha
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hAB ha
-    have c12 : a₂ * a₁ = a₁ * a₂ := (hAB a₁ ha₁ a₂ ha₂).symm
-    calc a₁ * a₂ * (a₁ * a₂) = a₁ * (a₂ * a₁) * a₂ := by group
-      _ = a₁ * (a₁ * a₂) * a₂ := by rw [c12]
-      _ = (a₁ * a₁) * (a₂ * a₂) := by group
-      _ = 1 := by rw [hEsq a₁ ha₁, hzsq a₂ ha₂, one_mul]
 
 section Finite
 
@@ -190,7 +155,7 @@ theorem key_max {L E N : Subgroup G} {e e' : G} {u0 : kBar L}
   have hO₁odd : ¬ 2 ∣ Nat.card O₁ := by
     have h1 : Nat.card O₁ ∣ Nat.card (pPrimeCoreOf 2 L) := Subgroup.card_dvd_of_le inf_le_right
     have h2 : ¬ 2 ∣ Nat.card (pPrimeCoreOf 2 L) :=
-      (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 (coprime_card_pPrimeCoreOf L)
+      (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 (EvenCore.coprime_card_pPrimeCoreOf_two L)
     exact fun h => h2 (h.trans h1)
   have hO₁E : ∀ f ∈ E, ∀ o ∈ O₁, f * o * f⁻¹ ∈ O₁ := fun f hf o ho =>
     ⟨hJ₁E f hf o ho.1, (Subgroup.mem_normalizer_iff.1
@@ -204,7 +169,7 @@ theorem key_max {L E N : Subgroup G} {e e' : G} {u0 : kBar L}
     refine ⟨hmem, ?_⟩
     have hLmem : j₁⁻¹ * (f * j₁ * f⁻¹) ∈ L :=
       L.mul_mem (L.inv_mem hj₁L) (normalizer_conj_mem f hfN j₁ hj₁L)
-    refine C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hLmem, ?_⟩
+    refine Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hLmem, ?_⟩
     have h1 : (QuotientGroup.mk ⟨f * j₁ * f⁻¹, normalizer_conj_mem f hfN j₁ hj₁L⟩ : kBar L) =
         QuotientGroup.mk ⟨j₁, hj₁L⟩ := by
       rw [← rhoL_mk hfN ⟨j₁, hj₁L⟩]
@@ -221,16 +186,16 @@ theorem key_max {L E N : Subgroup G} {e e' : G} {u0 : kBar L}
   have hoJ₁ : o ∈ J₁ := ho.1
   have hoO : o ∈ pPrimeCoreOf 2 L := ho.2
   have hj₂J₁ : j₂ ∈ J₁ := J₁.mul_mem hj₁J₁' hoJ₁
-  have hj₂L : j₂ ∈ L := L.mul_mem hj₁L (TwoThin.pPrimeCoreOf_le L hoO)
+  have hj₂L : j₂ ∈ L := L.mul_mem hj₁L (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L hoO)
   have hj₂c : ∀ f ∈ E, f * j₂ * f⁻¹ = j₂ := hofix
   have hπ : (QuotientGroup.mk ⟨j₂, hj₂L⟩ : kBar L) = u0 := by
     have h0 : (QuotientGroup.mk ⟨j₁, hj₁L⟩ : kBar L) = u0 := hj₁u
-    obtain ⟨hoL, hom⟩ := C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.1 hoO
+    obtain ⟨hoL, hom⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 hoO
     have h1 : (⟨j₂, hj₂L⟩ : ↥L) = ⟨j₁, hj₁L⟩ * ⟨o, hoL⟩ := rfl
     rw [h1, QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 hom, mul_one, h0]
   have hOd : Nat.card (pPrimeCoreOf 2 L) ≠ 0 := Nat.card_pos.ne'
   have hsqO : j₂ ^ 2 ∈ pPrimeCoreOf 2 L := by
-    refine C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨L.pow_mem hj₂L 2, ?_⟩
+    refine Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨L.pow_mem hj₂L 2, ?_⟩
     apply (QuotientGroup.eq_one_iff _).1
     have : (QuotientGroup.mk (⟨j₂ ^ 2, L.pow_mem hj₂L 2⟩ : ↥L) : kBar L) =
         (QuotientGroup.mk (⟨j₂, hj₂L⟩ : ↥L) : kBar L) ^ 2 := by
@@ -238,7 +203,7 @@ theorem key_max {L E N : Subgroup G} {e e' : G} {u0 : kBar L}
     rw [this, hπ, hu2]
   have hsqodd : Odd (orderOf (j₂ ^ 2)) := by
     have h1 := Subgroup.orderOf_dvd_natCard (pPrimeCoreOf 2 L) hsqO
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd L) h1
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O L) h1
   have hord2 : orderOf u0 = 2 := orderOf_eq_prime (by rw [sq] at hu2 ⊢; exact hu2) hu1
   have hneven : Even (orderOf j₂) := by
     by_contra hne
@@ -282,7 +247,7 @@ theorem key_max {L E N : Subgroup G} {e e' : G} {u0 : kBar L}
     calc f * u = f * u * f⁻¹ * f := by group
       _ = u * f := by rw [this]
   have hF : CFSG.IsElementaryAbelian 2 ↥(E ⊔ zpowers u) :=
-    isElementaryAbelian_sup_zpowers hEel hu_sq huE_comm
+    Generic.BProg.B3.S3Sec29H.isElementaryAbelian_sup_zpowers hEel hu_sq huE_comm
   have hFN : E ⊔ zpowers u ≤ N := sup_le hEN (Subgroup.zpowers_le.2 (hJ₁N huJ₁))
   have hFE : E ⊔ zpowers u = E := hmax _ le_sup_left hFN hF
   have huE : u ∈ E := by
@@ -364,7 +329,7 @@ theorem dihedral_central {k : ℕ} [NeZero k] (hk : 4 ≤ k) (hk2 : Even k) {d :
     have : Nat.gcd (m + m) m = m := Nat.gcd_eq_right ⟨2, by ring⟩
     rw [this]
     exact Nat.div_eq_of_eq_mul_left hm0 (by ring)
-  exact mem_zpowers_two h2 hc
+  exact eq_one_or_eq_of_mem_zpowers_two h2 hc
 
 theorem central_of_dihedral {P : Subgroup G} {n : ℕ} (hn : 3 ≤ n)
     (φ : ↥P ≃* DihedralGroup (2 ^ (n - 1))) {z : G} (hzP : z ∈ P) (hz2 : orderOf z = 2)

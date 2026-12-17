@@ -5,6 +5,8 @@ public import CFSG.Quasithin.MS93.S512GHolds
 public import CFSG.Quasithin.H13.U3G2
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaNotLeBasic
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaEquality
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -53,7 +55,7 @@ theorem str86_caseIIa_notLe_numerics
   have hQ1S : Q1 L1 L2 S ≤ S :=
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF.toW)
   have hZQ1 : Z ≤ Q1 L1 L2 S := by
-    simpa [hZdef] using omegaOneCenterOf_le (Q1 L1 L2 S)
+    simpa [hZdef] using RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)
   have hZS : Z ≤ S := hZQ1.trans hQ1S
   have hZe : IsElemAbelian 2 Z := by
     simpa [hZdef] using SmithC27.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)
@@ -70,7 +72,7 @@ theorem str86_caseIIa_notLe_numerics
   have hX'conj : X' = conjSubgroup X g := by
     rw [hX'def, hXdef, hZgdef, E3.conjSubgroup_inf, hQconj]
   have hcardXX' : Nat.card X = Nat.card X' := by
-    rw [hX'conj, E3.card_conjSubgroup]
+    rw [hX'conj, S153E.card_conjSubgroup153]
   have hY_eq : Y = X ⊓ X' := by
     ext x
     rw [hYdef, hXdef, hX'def]
@@ -221,7 +223,7 @@ theorem str86_caseIIa_notLe_numerics
     simpa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] using h
   have hC_le_YZ : (Subgroup.centralizer ({t} : Set G)).relIndex Z ≤ Y.relIndex Z := by
     have h := Subgroup.relIndex_le_of_le_left (L := Z) (le_inf hYZ hYC)
-      (D15Proof.relIndex_ne_zero Y Z)
+      (relIndex_ne_zero_of_finite' Y Z)
     rwa [show Z ⊓ Subgroup.centralizer ({t} : Set G) =
         Subgroup.centralizer ({t} : Set G) ⊓ Z from inf_comm Z _,
       Subgroup.inf_relIndex_right] at h
@@ -297,7 +299,7 @@ theorem str86_caseIIa_notLe_numerics
       exact (hZge.comm (hX'Zg (hYX' hy)) huZg).symm
     have hu_le : (Subgroup.centralizer ({u} : Set G)).relIndex Z ≤ (2 ^ k) ^ 2 := by
       have h := Subgroup.relIndex_le_of_le_left (L := Z) (le_inf hYZ huC)
-        (D15Proof.relIndex_ne_zero Y Z)
+        (relIndex_ne_zero_of_finite' Y Z)
       rw [show Z ⊓ Subgroup.centralizer ({u} : Set G) =
           Subgroup.centralizer ({u} : Set G) ⊓ Z from inf_comm Z _,
         Subgroup.inf_relIndex_right, hYZmul, hrs] at h

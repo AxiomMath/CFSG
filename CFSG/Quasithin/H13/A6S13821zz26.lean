@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1388
 public import CFSG.Quasithin.Background.B1Transvection
 public import CFSG.Quasithin.H13.A6S138Ia
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -58,21 +59,6 @@ theorem index_fixV_zpowers_le_two {W : Type} [CommGroup W] [Finite W] {a : MulAu
         ext x
         simp
 
-theorem pow_mul_inv_mem_13820b {G : Type} [Group G] {K : Subgroup G} {t k : G}
-    (ht : t ∈ Subgroup.normalizer (K : Set G)) (hk : k ∈ K) (n : ℕ) :
-    (t * k) ^ n * (t ^ n)⁻¹ ∈ K := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h1 : t ^ (n + 1) * k * (t ^ (n + 1))⁻¹ ∈ K :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ht (n + 1)) k).mp hk
-    have e : (t * k) ^ (n + 1) * (t ^ (n + 1))⁻¹ =
-        ((t * k) ^ n * (t ^ n)⁻¹) * (t ^ (n + 1) * k * (t ^ (n + 1))⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact K.mul_mem ih h1
-
 end A6S20
 
 namespace Setting4
@@ -120,7 +106,7 @@ theorem mem_pCoreOf_of_ker_13820b {H : Subgroup G} {K : Subgroup G}
     obtain ⟨t, ht, k, hk, htk⟩ := hc'
     obtain ⟨a, ha⟩ := hT2 ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    have h1 := A6S20.pow_mul_inv_mem_13820b (hTn ht) hk (2 ^ a)
+    have h1 := pow_mul_inv_mem_13820b (hTn ht) hk (2 ^ a)
     have htk' : t * k = (c : G) := htk
     rw [hta, inv_one, mul_one, htk'] at h1
     have h3 : (c : G) ^ 2 ^ a ∈ pCoreOf 2 H := hKC ⟨h1, C.pow_mem c.2 _⟩
@@ -155,7 +141,7 @@ theorem false_of_section_13820b (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.H
     rw [hρπ h x (hconj h x x.2), ← map_inv, ← map_mul]
     rfl
   have hXel : IsElemAbelian 2 X :=
-    F7.isElemAbelian_mono hF.F911_2 (hXU.trans (conjClosure_mono S.V3_le_V le_rfl))
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hF.F911_2 (hXU.trans (conjClosure_mono S.V3_le_V le_rfl))
   have hW2 : ∀ w : W, w ^ 2 = 1 := by
     intro w
     obtain ⟨x, rfl⟩ := hπ w
@@ -245,7 +231,7 @@ theorem false_of_section_13820b (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.H
   set Uγ := F8.Uγ S.V3 H (g : G) with hUγ
   have hUγH : Uγ ≤ H := hF.Uγ_le_H s
   have hUγel : IsElemAbelian 2 Uγ :=
-    F7.isElemAbelian_mono (hF.isElemAbelian_Vγ (g := g)) (hF.Uγ_le_Vγ (g := g))
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le (hF.isElemAbelian_Vγ (g := g)) (hF.Uγ_le_Vγ (g := g))
   have hUγ2 : IsPGroup 2 ↥Uγ := fun x =>
     ⟨1, Subtype.ext (by simpa using F7.isElemAbelian_pow_eq_one hUγel x.2)⟩
   set A : Subgroup (MulAut W) := (Uγ.subgroupOf H).map ρ with hA
@@ -254,7 +240,7 @@ theorem false_of_section_13820b (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.H
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       rw [← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (F7.isElemAbelian_comm hUγel (Subgroup.mem_subgroupOf.mp hx)
+      exact Subtype.ext (StandardType.a8nr_comm_of_mem hUγel (Subgroup.mem_subgroupOf.mp hx)
         (Subgroup.mem_subgroupOf.mp hy))
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow]

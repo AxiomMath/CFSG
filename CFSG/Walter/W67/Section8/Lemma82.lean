@@ -3,6 +3,14 @@ module
 public import CFSG.Walter.W67.Section8.CentralLift
 public import CFSG.Walter.W67.Section8.Lemma81
 public import CFSG.Walter.W67.W2Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,29 +34,6 @@ theorem ker_proj (Z : Subgroup G) [Z.Normal] (e : (G ⧸ Z) ≃* L) : (proj Z e)
   simp only [proj, MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     QuotientGroup.mk'_apply]
   rw [map_eq_one_iff e e.injective, QuotientGroup.eq_one_iff]
-
-theorem exists_eq_zpowers {X : Type*} [Group X] (H : Subgroup X) [IsCyclic H] :
-    ∃ g : X, H = Subgroup.zpowers g := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := H)
-  refine ⟨g, ?_⟩
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨k, hk⟩ := hg ⟨x, hx⟩
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-  · rintro ⟨k, rfl⟩
-    exact H.zpow_mem g.2 k
-
-theorem map_conj_eq_of_mem_normalizer {X : Type*} [Group X] {H : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (H : Set X)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
-    simpa [mul_assoc] using this
 
 theorem oddMultiplier_of_eq {p : ℕ} [Fact p.Prime] (hp : p = 3) {n : ℕ} (hn : Odd n)
     (h : S_psl2_three_oddMultiplier) : OddMultiplierTrivial (PSL(2, GaloisField p n)) := by
@@ -298,7 +283,7 @@ theorem mem_normalizer_of_map [Finite G] (hZc : Z ≤ Subgroup.center G) (hZo : 
     Subgroup.card_map_of_injective (MulAut.conj g).injective
   have heq := CentralLift.eq_of_isPGroup_le_comap (proj Z e) (ker_proj Z e) hZc hZo hW hW'2 hle
     hcard
-  refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have : g * x * g⁻¹ ∈ W' := ⟨x, hx, by simp [MulAut.conj_apply]⟩
   rwa [heq] at this
 
@@ -359,7 +344,7 @@ theorem E_eq (hR2 : hL.R2) (fr : Frame (hyp hL Z e hq hR1 hZc hZo hM J hJ hJ2)) 
         hcomm'.orderOf_mul_dvd_mul_orderOf
       rw [mul_inv_cancel_right, orderOf_inv] at hdvd
       exact Odd.of_dvd_nat (hxo.mul hzo) hdvd
-    have hs1 : s = 1 := eq_one_of_odd_of_isPGroup fr.S.isPGroup hs hso
+    have hs1 : s = 1 := eq_one_of_odd_of_mem fr.S.isPGroup hs hso
     rw [hs1, one_mul]
     exact hz
   · intro z hz
@@ -369,14 +354,14 @@ theorem E_eq (hR2 : hL.R2) (fr : Frame (hyp hL Z e hq hR1 hZc hZo hM J hJ hJ2)) 
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
       rw [this]
       exact Nat.coprime_two_left.mpr hZo
-    have hle := CFSG.le_pPrimeCore_of_normal_coprime hN hcop
+    have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore hN hcop
     exact ⟨⟨z, (le_sup_right : Z ≤ S ⊔ Z) hz⟩, hle (Subgroup.mem_subgroupOf.mpr hz), rfl⟩
 
 include hR1 in
 theorem q_mod_eight_of_R1 : hL.p ^ hL.f % 8 = 3 := by
   obtain ⟨hp3, hfodd⟩ := p_eq_three_and_odd_f hL hR1
   rw [hp3]
-  exact Lemma81.three_pow_mod_eight_of_odd hfodd
+  exact three_pow_mod_eight_of_odd hfodd
 
 section A
 
@@ -491,7 +476,7 @@ theorem lemma_8_2_of
     (ker_proj Z e) hZo hL.orderOf_J
   obtain ⟨fr⟩ := Frame.nonempty G (hyp hL Z e hq hR1 hZc hZo hM J hJ hJ2)
   have hE : fr.E = Z := E_eq hL Z e hq hR1 hZc hZo hM hJ hJ2 hR2 fr
-  have hidx := Lemma81.index_ne_two_of_perfect hperf
+  have hidx := index_ne_two_of_perfect hperf
   obtain ⟨hp3, hfodd⟩ := p_eq_three_and_odd_f hL hR1
   have hf1 : 1 < hL.f := by
     have : 3 < 3 ^ hL.f := by
@@ -555,7 +540,7 @@ theorem lemma_8_2_of
       Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hc J hJV).symm
     have hcT : T₂ * c = c * T₂ := Subgroup.mem_centralizer_iff.mp hc T₂ hTV
     have hnorm := K₀_normal hL Z e hZc hZo hJ hJ2
-    refine JT.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     rw [mem_A_iff hL Z e hq hR1 hZc hZo hM hJ hJ2 fr hT hT2] at hy ⊢
     obtain ⟨hyKC, hodd⟩ := hy
     have hyK := (Subgroup.mem_inf.mp hyKC).1
@@ -576,7 +561,7 @@ theorem lemma_8_2_of
         _ = (c * T₂) * y * c⁻¹ := by group
         _ = (T₂ * c) * y * c⁻¹ := by rw [← hcT]
         _ = T₂ * (c * y * c⁻¹) := by group
-    · rwa [orderOf_conj_mul]
+    · rwa [Monster.GMS.orderOf_conj_aux]
   have hUA : U ≤ Subgroup.normalizer (fr.A T₂ : Set G) := by
     intro u hu
     have huV : u ∈ Subgroup.normalizer (fr.V T₂ : Set G) := by
@@ -605,8 +590,8 @@ theorem lemma_8_2_of
         exact this
     have hmapA' : (fr.A T₂).map (MulAut.conj u).toMonoidHom = fr.A T₂ := by
       conv_lhs => rw [← hT1A]
-      rw [Subgroup.map_commutator, hmapT₁, map_conj_eq_of_mem_normalizer huAE, hT1A]
-    refine JT.mem_normalizer_of_conj_mem fun y hy => ?_
+      rw [Subgroup.map_commutator, hmapT₁, map_conj_eq_of_mem_normalizer' huAE, hT1A]
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have : u * y * u⁻¹ ∈ (fr.A T₂).map (MulAut.conj u).toMonoidHom :=
       ⟨y, hy, by simp [MulAut.conj_apply]⟩
     rwa [hmapA'] at this
@@ -615,7 +600,7 @@ theorem lemma_8_2_of
   have hNAα : ∀ Aα : Subgroup G, Aα ≤ fr.A T₂ →
       Subgroup.normalizer (fr.A T₂ : Set G) ≤ Subgroup.normalizer (Aα : Set G) := by
     intro Aα hle g hg
-    refine JT.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     set B := Aα.map (MulAut.conj g).toMonoidHom with hB
     have hBA : B ≤ fr.A T₂ := by
       rintro _ ⟨x, hx, rfl⟩

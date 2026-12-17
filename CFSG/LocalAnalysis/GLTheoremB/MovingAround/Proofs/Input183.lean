@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1313
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma119
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Main
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3VBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,9 +18,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 namespace Input183
 
 variable {G : Type} [Group G]
-
-theorem glaPLayer_le_self (p : ℕ) (C : Subgroup G) : GLAPLayer p C ≤ C :=
-  sSup_le fun _ hL => hL.1
 
 theorem gLBConj_le_centralizer_singleton {y g : G} {J : Subgroup G}
     (hg : g ∈ Subgroup.centralizer ({y} : Set G))
@@ -45,7 +45,7 @@ theorem iSup_conj_layer_le_centralizer {p : ℕ} {y : G} {J : Subgroup G}
     (⨆ g ∈ GLAPLayer p (Subgroup.centralizer ({y} : Set G)), GLBConj g J) ≤
       Subgroup.centralizer ({y} : Set G) := by
   refine iSup₂_le fun g hg => gLBConj_le_centralizer_singleton ?_ hJ
-  exact glaPLayer_le_self p _ hg
+  exact HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg
 
 end Input183
 
@@ -167,7 +167,7 @@ theorem input18_3Gen_of_schreier
   have hxC : x ∈ Subgroup.centralizer ({y} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 hxy
   have hEX : Subgroup.zpowers x ≤ Subgroup.centralizer ({y} : Set G) := Subgroup.zpowers_le.2 hxC
   have hE : CFSG.Open.IsElemAbelian p (Subgroup.zpowers x) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hx]; exact pow_orderOf_eq_one x)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hx]; exact pow_orderOf_eq_one x)
   have hne : Subgroup.centralizer ({y} : Set G) ≠ ⊤ := by
     intro htop
     have hmem : y ∈ Subgroup.center G := by
@@ -187,7 +187,7 @@ theorem input18_3Gen_of_schreier
         exact Subgroup.mem_top a
       exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
   have hK : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({y} : Set G)) :=
-    CFSG.KCore.KProperNonab.kGroupNonab CFSG.Open.isCatalogGroup_isoInvariant hkp _ hne
+    CFSG.KCore.KProperNonab.kGroupNonab GLTheoremA.H248.isoInvariant_isCatalogGroup hkp _ hne
   obtain ⟨𝒞, h1, h2, h3, h4⟩ :=
     (CFSG.HardMathSupport.Solomon.Coordinator.input18_3_4_of_schreier hS) G
       (Subgroup.centralizer ({y} : Set G)) hK p hp (Subgroup.zpowers x) hEX hE J hJ'
@@ -538,22 +538,6 @@ theorem block_uniq {L : Subgroup Y} {𝓛 : Set (Subgroup Y)} {b : Y} {X : Subgr
   · exact Subgroup.mem_centralizer_iff.2 fun l hl =>
       (Subgroup.mem_centralizer_singleton_iff.1 (hcen hl))
 
-theorem conj_mem_center_of_normalizer {L : Subgroup Y} {b u : Y}
-    (hbL : b ∈ Subgroup.normalizer (L : Set Y)) (hu : u ∈ L ⊓ Subgroup.centralizer (L : Set Y)) :
-    b * u * b⁻¹ ∈ L ⊓ Subgroup.centralizer (L : Set Y) := by
-  have hbL' : b⁻¹ ∈ Subgroup.normalizer (L : Set Y) := (Subgroup.normalizer _).inv_mem hbL
-  refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-  · exact (Subgroup.mem_normalizer_iff.1 hbL u).1 (Subgroup.mem_inf.1 hu).1
-  · refine Subgroup.mem_centralizer_iff.2 fun l hl => ?_
-    have hl' : b⁻¹ * l * b⁻¹⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 hbL' l).1 hl
-    have hc := (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hu).2) _ hl'
-    have e : l = b * (b⁻¹ * l * b⁻¹⁻¹) * b⁻¹ := by group
-    rw [e]
-    calc b * (b⁻¹ * l * b⁻¹⁻¹) * b⁻¹ * (b * u * b⁻¹)
-        = b * ((b⁻¹ * l * b⁻¹⁻¹) * u) * b⁻¹ := by group
-      _ = b * (u * (b⁻¹ * l * b⁻¹⁻¹)) * b⁻¹ := by rw [hc]
-      _ = b * u * b⁻¹ * (b * (b⁻¹ * l * b⁻¹⁻¹) * b⁻¹) := by group
-
 theorem orbit_fixed {L : Subgroup Y} {𝓛 : Set (Subgroup Y)} {b : Y} {X : Subgroup Y} {p : ℕ}
     (hp : 0 < p) (hb : orderOf b = p) (hL : L = sSup 𝓛)
     (h𝓛 : ∀ X₁ ∈ 𝓛, ∀ X₂ ∈ 𝓛, X₁ ≠ X₂ → ∀ x ∈ X₁, ∀ y ∈ X₂, x * y = y * x)
@@ -667,21 +651,6 @@ section Components
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-theorem comp_le_or_comm {B H N : Subgroup Y} (hB : CFSG.Assembly.IsComponentOf B H)
-    (hNH : N ≤ H) (hN : H ≤ Subgroup.normalizer (N : Set Y)) :
-    B ≤ N ∨ ⁅B, N⁆ = ⊥ := by
-  have hBH := hB.1
-  have hc := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hBH).1 hB
-  have hNn : (N.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).2 hN
-  rcases CFSG.LocalCores.component_normal_subgroup hc hNn with h | h
-  · left
-    intro x hx
-    have := h (Subgroup.mem_subgroupOf.mpr hx : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H)
-    exact Subgroup.mem_subgroupOf.mp this
-  · right
-    have := CFSG.LocalCores.commutator_inf_eq_bot_of_subgroupOf hBH h
-    rwa [inf_eq_left.2 hNH] at this
-
 
 omit [Finite Y] in
 theorem exists_noncomm_of_isComponentOf {L R : Subgroup Y} (hR : IsComponentOf R L) :
@@ -741,8 +710,8 @@ theorem comp_mem_family {L : Subgroup Y} {𝓛 : Set (Subgroup Y)} (hL : L = sSu
       (hcomp X hX).1 (hLN X hX)
   by_cases hsub : ∃ X ∈ 𝓛, R ≤ X
   · obtain ⟨X, hX, hRX⟩ := hsub
-    have hsnRX : IsSubnormal R X := isSubnormal_of_le_of_le hR.2.1 hRX (hcomp X hX).1
-    rcases CFSG.HardMathSupport.Solomon.Coordinator.i183v_eq_or_le_center hsnRX
+    have hsnRX : IsSubnormal R X := Quasithin.A3.subnormal_of_le_of_le hR.2.1 hRX (hcomp X hX).1
+    rcases HardMathSupport.Solomon.UniquenessMaximal.isSubnormal_eq_or_le_center hsnRX
         (hcomp X hX).2.2 with heq | hcen
     · exact hR𝓛 (heq ▸ hX)
     · obtain ⟨r, hr, t, ht, hrt⟩ := exists_noncomm_of_isComponentOf hR
@@ -789,8 +758,8 @@ theorem comp_gLBConj_norm {L K : Subgroup Y} {b : Y}
       rw [hφapp]
       group
   have hK' : IsComponentOf (K.map φ) (L.map φ) :=
-    ⟨Subgroup.map_mono hK.1, CFSG.ComponentClassification.Components.chain_map φ hK.2.1,
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    ⟨Subgroup.map_mono hK.1, GLTheoremA.I142N.isSubnormal_map φ hK.2.1,
+      Open.IsQuasisimple.of_mulEquiv
         (K.equivMapOfInjective φ (MulAut.conj b⁻¹).injective).symm hK.2.2⟩
   rw [hLφ] at hK'
   exact hK'
@@ -852,28 +821,6 @@ theorem OJ_orbA_eq {b : Y} {X : Subgroup Y} {p : ℕ} (hbp : b ^ p = 1) (hp : 0 
       exact (orbA_add_mul_period hbp i k).symm
     rw [h]
     exact orbA_le_OJ _ _ _
-
-theorem mem_sup_of_commute {A B : Subgroup Y} (h : ∀ a ∈ A, ∀ c ∈ B, a * c = c * a) {g : Y}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ c ∈ B, g = a * c := by
-  let P : Subgroup Y :=
-    { carrier := {g | ∃ a ∈ A, ∃ c ∈ B, g = a * c}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, c, hc, rfl⟩ ⟨a', ha', c', hc', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', c * c', B.mul_mem hc hc', ?_⟩
-        calc a * c * (a' * c') = a * (c * a') * c' := by group
-          _ = a * (a' * c) * c' := by rw [← h a' ha' c hc]
-          _ = a * a' * (c * c') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, c, hc, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, c⁻¹, B.inv_mem hc, ?_⟩
-        have e : c⁻¹ * a⁻¹ = a⁻¹ * c⁻¹ := by
-          rw [← mul_inv_rev, ← mul_inv_rev, h a ha c hc]
-        rw [mul_inv_rev, e] }
-  have hAP : A ≤ P := fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩
-  have hBP : B ≤ P := fun c hc => ⟨1, A.one_mem, c, hc, by simp⟩
-  obtain ⟨a, ha, c, hc, rfl⟩ := (sup_le hAP hBP : A ⊔ B ≤ P) hg
-  exact ⟨a, ha, c, hc, rfl⟩
 
 theorem commute_iSup {ι κ : Type} (S : ι → Subgroup Y) (T : κ → Subgroup Y)
     (h : ∀ i k, ∀ x ∈ S i, ∀ y ∈ T k, x * y = y * x) {x y : Y}
@@ -1026,7 +973,7 @@ theorem gen_fin {L : Subgroup Y} {𝓛 : Set (Subgroup Y)} {b : Y} {p : ℕ}
       rw [← hOX'] at hy
       exact OJ_comm_of_ne hbp hp hmem h𝓛 hX₀ hX' hne x hx y hy
     rw [sSup_insert] at hg
-    obtain ⟨o, ho, f, hf, rfl⟩ := mem_sup_of_commute hcomm_as hg
+    obtain ⟨o, ho, f, hf, rfl⟩ := RankThreeTheoremC.u3l42_decomp hcomm_as hg
     obtain ⟨z, hz, hfix'⟩ := hfix
     have ho' : o ∈ OJ b X₀ := by rw [hOX₀]; exact ho
     have hbo : b * o * b⁻¹ ∈ a := by
@@ -1072,25 +1019,6 @@ theorem gen_fin {L : Subgroup Y} {𝓛 : Set (Subgroup Y)} {b : Y} {p : ℕ}
       (sup_le_sup hT_mono le_rfl : (⨆ X ∈ {X | X ∈ 𝓛 ∧ OJ b X ∈ s}, D X) ⊔
         (L ⊓ Subgroup.centralizer (L : Set Y)) ≤ _) hfIH
     exact Subgroup.mul_mem _ hoT hfT
-
-theorem normalizer_of_commute {S : Subgroup Y} {g : Y} (h : ∀ s ∈ S, g * s = s * g) :
-    g ∈ Subgroup.normalizer (S : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have e : g * x * g⁻¹ = x := by rw [h x hx]; group
-    rw [e]
-    exact hx
-  · intro hx
-    have hc : g * (g * x * g⁻¹) = (g * x * g⁻¹) * g := h _ hx
-    have hy : g⁻¹ * (g * x * g⁻¹) * g = g * x * g⁻¹ := by
-      calc g⁻¹ * (g * x * g⁻¹) * g = g⁻¹ * ((g * x * g⁻¹) * g) := by group
-        _ = g⁻¹ * (g * (g * x * g⁻¹)) := by rw [hc]
-        _ = g * x * g⁻¹ := by group
-    have e : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-    rw [e, hy]
-    exact hx
 
 theorem core_gen_normal [Finite Y] {L : Subgroup Y} {𝓛 : Set (Subgroup Y)} {b : Y} {p : ℕ}
     (hbp : b ^ p = 1) (hp : 0 < p) (hL : L = sSup 𝓛)
@@ -1140,7 +1068,7 @@ theorem core_gen_normal [Finite Y] {L : Subgroup Y} {𝓛 : Set (Subgroup Y)} {b
         _ = m := by group
     have hT := hgen m (hLle hmL) hfix
     rw [hset] at hT
-    obtain ⟨d, hd, w, hw, hdw⟩ := mem_sup_of_commute hcommZ hT
+    obtain ⟨d, hd, w, hw, hdw⟩ := RankThreeTheoremC.u3l42_decomp hcommZ hT
     exact ⟨d, hd, w, hw, hdw⟩
   refine ⟨hC1, fun X hX m hm => ?_⟩
   have hZN : ZL ≤ Subgroup.normalizer (D X : Set Y) := fun z hz =>
@@ -1310,11 +1238,11 @@ theorem quot_diag_iso [Finite Y] {p : ℕ} (hp : p.Prime) {M : Subgroup Y}
   let eK : (↥X₀ ⧸ T) ≃* ↥(K X₀) := (QuotientGroup.quotientMulEquivOfEq hker).symm.trans
     (QuotientGroup.quotientKerEquivOfSurjective φ' hφ'surj)
   have hKq : CFSG.Open.IsQuasisimple ↥(K X₀) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK
       (CFSG.ComponentClassification.Quasisimple.central_quotient (hXq X₀ hX₀) T hTc)
-  have hsnRK : IsSubnormal R (K X₀) := isSubnormal_of_le_of_le hRc.2.1 hRK le_top
+  have hsnRK : IsSubnormal R (K X₀) := Quasithin.A3.subnormal_of_le_of_le hRc.2.1 hRK le_top
   have hRK_eq : R = K X₀ := by
-    rcases CFSG.HardMathSupport.Solomon.Coordinator.i183v_eq_or_le_center hsnRK hKq with h | h
+    rcases HardMathSupport.Solomon.UniquenessMaximal.isSubnormal_eq_or_le_center hsnRK hKq with h | h
     · exact h
     · exfalso
       obtain ⟨r, hr, t, ht, hrt⟩ := exists_noncomm_of_isComponentOf hRc
@@ -1331,16 +1259,8 @@ theorem quot_diag_iso [Finite Y] {p : ℕ} (hp : p.Prime) {M : Subgroup Y}
   have e2 : ↥R ≃* ↥(K X₀) := MulEquiv.subgroupCongr hRK_eq
   have e3 : ↥(K X₀) ≃* ↥X₀ ⧸ T := eK.symm
   have := hTn
-  obtain ⟨eZ⟩ := l119_center_quot_iso (hXq X₀ hX₀) hTc
+  obtain ⟨eZ⟩ := UniquenessCase.PartTwo.LeviFamily.nonempty_quotient_center_quotient_mulEquiv (hXq X₀ hX₀) hTc
   exact ⟨X₀, hX₀, ⟨(l119_centerQuot_equiv (e1.trans (e2.trans e3))).trans eZ⟩⟩
-
-theorem normalizer_of_gLBConj_eq {Y : Type} [Group Y] {X : Subgroup Y} {g : Y}
-    (h : GLBConj g X = X) : g ∈ Subgroup.normalizer (X : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hx := @mem_gLBConj Y _ g x X
-  rw [h] at hx
-  exact hx
 
 end Gen
 
@@ -1505,7 +1425,7 @@ theorem input18_3_diag_holds : Input18_3_diag := by
   rcases hcase with hbC | hnot
   ·
     have hbN' : ∀ X ∈ 𝓛, b ∈ Subgroup.normalizer (X : Set Y) := fun X hX =>
-      Input183.normalizer_of_commute fun s hs =>
+      normalizer_of_commute fun s hs =>
         ((Subgroup.mem_centralizer_iff.1 hbC) s (hXL X hX hs)).symm
     have hbX : ∀ X ∈ 𝓛, ∀ j : ℕ, Input183.orbA b X j = X := fun X hX j => by
       unfold Input183.orbA

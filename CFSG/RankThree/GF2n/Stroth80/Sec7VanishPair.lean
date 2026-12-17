@@ -81,7 +81,7 @@ theorem exists_fx_of_natural
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hxV : ∀ v ∈ Vt M (LB M Q B) B Z t, x * v * x⁻¹ ∈ Vt M (LB M Q B) B Z t := fun v hv =>
     (Subgroup.mem_normalizer_iff.mp
-      (conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)) v).mp hv
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)) v).mp hv
   obtain ⟨Kg, fKg, finKg, γ, M₀, ρ, b, hS, ψA, hψA, -, -, -, -, hA0b⟩ :=
     sec7_A0 h34 h310chi hZc hZV hZcard hc hs hZ0
   have hcard : Nat.card Kg = Nat.card K := by rw [hS.card, hK]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineModel
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public section
 
@@ -55,15 +56,6 @@ private lemma triD4Line_cube_decomp (G : Type) [CommGroup G] [Finite G]
   have ha' : a ^ 3 = c := ha
   exact ⟨a, j, by rw [ha', hj, hcb]⟩
 
-private lemma triD4LineMk_congr (k K : Type) [Field k] [Field K] [Algebra k K]
-    {g g' : GL (Fin 3) k} {c c' : Kˣ} (hg : g = g') (hc : c = c')
-    (h : det g = Units.map (Algebra.norm k (S := K)) c)
-    (h' : det g' = Units.map (Algebra.norm k (S := K)) c') :
-    triD4LineMk k K g c h = triD4LineMk k K g' c' h' := by
-  subst hg
-  subst hc
-  rfl
-
 private lemma triD4Line_mk_scalar_mem_zpowers (k K : Type) [Field k] [Field K] [Algebra k K]
     (ζ : kˣ) (hζ3 : ζ ^ 3 = 1) (hζne : ζ ≠ 1)
     (hζ : det (scalar (Fin 3) ζ) = Units.map (Algebra.norm k (S := K)) 1)
@@ -92,7 +84,7 @@ private lemma triD4Line_mk_scalar_mem_zpowers (k K : Type) [Field k] [Field K] [
   have hmem : triD4LineMk k K (scalar (Fin 3) μ) 1 hμ =
       (triD4LineMk k K (scalar (Fin 3) ζ) 1 hζ) ^ i := by
     rw [triD4LineMk_pow k K (scalar (Fin 3) ζ) 1 hζ i hpowdet]
-    exact triD4LineMk_congr k K hscalar (one_pow i).symm hμ hpowdet
+    exact triD4LineMk_eq_of_eq k K hscalar (one_pow i).symm hμ hpowdet
   rw [hmem]
   exact Subgroup.npow_mem_zpowers _ i
 
@@ -189,7 +181,7 @@ private lemma triD4Line_conj_eq (k K : Type) [Field k] [Field K] [Algebra k K]
     simp only [map_mul, map_inv, hd, h]
   rw [triD4LineMk_conj k K gx g d c hd h hbig]
   rw [triD4LineMk_mul k K (scalar (Fin 3) lam) g 1 c hw h (by rw [map_mul, map_mul, hw, h])]
-  exact triD4LineMk_congr k K hg
+  exact triD4LineMk_eq_of_eq k K hg
     (by rw [one_mul, mul_assoc, mul_comm c d⁻¹, ← mul_assoc, mul_inv_cancel, one_mul]) _ _
 
 theorem triD4LineX_moves_line_of_not_le_N0 (k K : Type) [Field k] [Field K] [Algebra k K]
@@ -240,7 +232,7 @@ theorem triD4LineX_moves_line_of_not_le_N0 (k K : Type) [Field k] [Field K] [Alg
   have hnotN : ∀ e ∈ E, e ∉ Subgroup.zpowers z₀ → e ∉ triD4LineN0 k K := by
     intro e he hez heN
     exact hez (hinf ▸ ⟨he, heN⟩)
-  obtain ⟨e₁, he₁E, he₁N⟩ := IsConcreteLE.not_le_iff_exists.mp hEN
+  obtain ⟨e₁, he₁E, he₁N⟩ := not_le_iff_exists_mem_notMem.mp hEN
   obtain ⟨gx, cx, hcx, rfl⟩ := triD4LineMk_surjective k K x
   obtain ⟨g₁, c₁, h₁, lam₁, he₁eq, _, hc₁, hlam₁3⟩ :=
     triD4Line_lambda_exists k K σ gx cx hcx e₁ (hx e₁ he₁E)
@@ -391,7 +383,7 @@ theorem triD4LineX_moves_line_of_not_le_N0 (k K : Type) [Field k] [Field K] [Alg
       dsimp only [n]
       rw [triD4LineSigma_mk k K σ gx d hdN.symm hσd,
         triD4LineMk_conj k K gx gx cx σd hcx hσd hbig]
-      exact triD4LineMk_congr k K (by rw [mul_assoc, mul_inv_cancel, mul_one])
+      exact triD4LineMk_eq_of_eq k K (by rw [mul_assoc, mul_inv_cancel, mul_one])
         (by rw [mul_assoc, mul_comm σd cx⁻¹, ← mul_assoc, mul_inv_cancel, one_mul]) _ _
     have hquot : d * σd⁻¹ = ((Units.map (algebraMap k K).toMonoidHom lam₁) ^ j)⁻¹ := by
       have h : σd = d * (Units.map (algebraMap k K).toMonoidHom lam₁) ^ j := by

@@ -14,7 +14,6 @@ public meta import Certificates.Data.CFSGNative.Co1.Odd
 public meta import Certificates.Data.CFSGNative.Co1.CoverCheck
 public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Index
-public import CFSG.Sporadic.Co1.Module.InvDataBase
 public import CFSG.Sporadic.Co1.Module.InvRepsBase
 public meta import CFSG.Sporadic.Co1.Module.InvRepsBase
 

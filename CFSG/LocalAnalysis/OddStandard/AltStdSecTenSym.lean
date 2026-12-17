@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenPartner
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -53,7 +54,7 @@ theorem partner_type_five (h : Setting G L 10) (d : Cyc L Q z) (T : ShapeTwo L Q
       centralizer ({y} : Set G) ⊓ centralizer ({a} : Set G) := by
     rw [inf_comm (centralizer ({z} : Set G)), inf_assoc, inf_comm (centralizer ({z} : Set G)),
       ← inf_assoc, inf_eq_left.2 (le_trans inf_le_left hle)]
-  have hconj := card_inf_centralizer_conj g a y
+  have hconj := card_inf_conj g a y
   rw [hga, inf_comm (centralizer ({a} : Set G))] at hconj
   have hN₃ := card_inf_centralizer h d T e hy'
   have hmain := card_centralizer_inf_mul_card_cycleType hσ2 hτ
@@ -154,11 +155,11 @@ theorem exists_double_partner_of_symOutcome (h : Setting G L 10) (d : Cyc L Q z)
       _ = 1 := by rw [d.mul_self]; group
   have hπ2 := permOf_mul_self h d e hb hb2
   have hsupp := card_support_eq_two_mul_card_cycleType hπ2
-  have hadd := card_fixFin_add_card_support (permOf h d e hb)
+  have hadd := AltStdCycTwo.StageF.card_fixFin_add_card_support (permOf h d e hb)
   rcases hfix with h8 | h6
   · exfalso
     have hsw : (permOf h d e hb).IsSwap := by
-      rw [← card_support_eq_two]
+      rw [← card_supportFinset_eq_two]
       omega
     exact hP b hb hsw hbz
   · omega
@@ -183,12 +184,12 @@ theorem false_of_double_partner (h : Setting G L 10) (d : Cyc L Q z) (T : ShapeT
         _ = 1 := by rw [d.mul_self]; group
     exact permOf_mul_self h d e haC hb2'
   obtain ⟨τ, hτ⟩ : ((permOf h d e haC).cycleFactorsFinset).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty, Ne, cycleFactorsFinset_eq_empty_iff]
+    rw [← Finset.ne_empty_iff_nonempty, Ne, cycleFactorsFinset_eq_empty_iff]
     intro h1
     rw [h1, cycleType_one] at hk2
     simp at hk2
   have hτsw : τ.IsSwap :=
-    card_support_eq_two.1 (card_supp_eq_two_of_mem_cycleFactorsFinset hσ2 hτ)
+    card_supportFinset_eq_two.1 (card_supp_eq_two_of_mem_cycleFactorsFinset hσ2 hτ)
   have hτσ : τ * permOf h d e haC = permOf h d e haC * τ := (self_mem_cycle_factors_commute hτ).eq
   have key : ∃ (y : G) (hy : y ∈ centralizer ({z} : Set G)), permOf h d e hy = τ ∧ y * y = 1 ∧
       centralizer ({y} : Set G) ≤ centralizer ({z} : Set G) := by

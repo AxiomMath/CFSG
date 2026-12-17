@@ -7,6 +7,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -17,12 +19,6 @@ open Matrix
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.AltOverlap
 
 open CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration
-
-theorem isSwap_conj {n : ℕ} {σ : Equiv.Perm (Fin n)} (hσ : σ.IsSwap) (τ : Equiv.Perm (Fin n)) :
-    (τ * σ * τ⁻¹).IsSwap := by
-  obtain ⟨x, y, hxy, rfl⟩ := hσ
-  refine ⟨τ x, τ y, τ.injective.ne hxy, ?_⟩
-  exact (Equiv.swap_apply_apply τ x y).symm
 
 theorem exists_conj_of_equiv {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6) {Ω : Type*} [Group Ω]
     (θ₀ θ' : Ω ≃* ↥(alternatingGroup (Fin n))) :
@@ -98,7 +94,7 @@ theorem omegaPerm4_injective : Function.Injective omegaPerm4 := fun _g _h hgh =>
       fun g => Equiv.Perm.mem_alternatingGroup.2 (sign_omegaPerm4 g))
     (Function.Injective.bijective_of_nat_card_le
       (fun g h hgh => omegaPerm4_injective (congrArg Subtype.val hgh))
-      (by rw [card_alternatingGroup_five, card_statedOmega_quadMinus_two]))
+      (by rw [card_alternatingGroup_fin_five, card_statedOmega_quadMinus_two]))
 
 theorem thetaFour_apply (g : ↥(StatedOmega Q4)) :
     ((thetaFour g : ↥(alternatingGroup (Fin 5))) : Equiv.Perm (Fin 5)) = omegaPerm4 g := rfl
@@ -113,17 +109,6 @@ theorem singSum_apply (x : Fin 5 → ZMod 2) : singSum x = ∑ i, x i • sing i
 set_option synthInstance.maxSize 2000 in
 set_option synthInstance.maxHeartbeats 200000 in
 theorem singSum_one : ∑ i, sing i = 0 := by decide +kernel
-
-set_option synthInstance.maxSize 2000 in
-set_option synthInstance.maxHeartbeats 200000 in
-theorem singSum_ker : ∀ x : Fin 5 → ZMod 2, ∑ i, x i = 0 → ∑ i, x i • sing i = 0 → x = 0 := by
-  decide +kernel
-
-set_option synthInstance.maxSize 2000 in
-set_option synthInstance.maxHeartbeats 200000 in
-theorem singSum_surj : ∀ v : ι4 → ZMod 2, ∃ x : Fin 5 → ZMod 2, ∑ i, x i = 0 ∧
-    ∑ i, x i • sing i = v := by
-  decide +kernel
 
 @[expose] noncomputable def gammaFour : AltHeart 5 →+ (ι4 → ZMod 2) :=
   QuotientAddGroup.lift _ (singSum.comp (evenWt 5).subtype) (by
@@ -145,12 +130,12 @@ theorem gammaFour_bijective : Function.Bijective gammaFour := by
     have hx := x.2
     simp only [evenWt, AddMonoidHom.mem_ker, AddMonoidHom.finsetSum_apply,
       Pi.evalAddMonoidHom_apply] at hx
-    have h0 : (x : Fin 5 → ZMod 2) = 0 := singSum_ker _ hx hw
+    have h0 : (x : Fin 5 → ZMod 2) = 0 := UniquenessCase.PartTwo.phi_inj_on_core _ hx hw
     have : x = 0 := Subtype.ext h0
     rw [this]
     rfl
   · intro v
-    obtain ⟨x, hx, hxv⟩ := singSum_surj v
+    obtain ⟨x, hx, hxv⟩ := UniquenessCase.PartTwo.phi_surj_aux v
     refine ⟨QuotientAddGroup.mk ⟨x, ?_⟩, hxv⟩
     simpa [evenWt] using hx
 
@@ -286,7 +271,7 @@ theorem omegaPerm6_injective : Function.Injective omegaPerm6 := fun g h hgh =>
       fun g => Equiv.Perm.mem_alternatingGroup.2 (sign_omegaPerm6 g))
     (Function.Injective.bijective_of_nat_card_le
       (fun g h hgh => omegaPerm6_injective (congrArg Subtype.val hgh))
-      (by rw [card_alternatingGroup_eight, card_statedOmega_quadPlus_three]))
+      (by rw [card_alt8, card_statedOmega_quadPlus_three]))
 
 theorem thetaSix_apply (g : ↥(StatedOmega Q6)) :
     ((thetaSix g : ↥(alternatingGroup (Fin 8))) : Equiv.Perm (Fin 8)) = omegaPerm6 g := rfl
@@ -402,3 +387,24 @@ theorem swap_of_transvection6 (θ' : ↥(StatedOmega Q6) ≃* ↥(alternatingGro
 end Six
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.AltOverlap
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Open
+open CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.AltOverlap
+open scoped Matrix
+
+public theorem s16k_thetaFour_symm_mulVec_sing (σ : ↥(alternatingGroup (Fin 5))) (i : Fin 5) :
+    ((thetaFour.symm σ : ↥(StatedOmega (StatedQuadMinus 2 (ZMod 2) 1 1))) :
+      GL SmallOmegaFour.ι4 (ZMod 2)).1 *ᵥ SmallOmegaFour.sing i =
+        SmallOmegaFour.sing ((σ : Equiv.Perm (Fin 5)) i) := by
+  have h := omegaPerm4_spec (thetaFour.symm σ) i
+  have hσ : omegaPerm4 (thetaFour.symm σ) = (σ : Equiv.Perm (Fin 5)) := by
+    have h2 := thetaFour_apply (thetaFour.symm σ)
+    rw [MulEquiv.apply_symm_apply] at h2
+    exact h2.symm
+  rwa [hσ] at h
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -47,7 +47,7 @@ private theorem conj_psi_mem_of_actsAs {K : Type*} [Group K] {D : UniversalRootD
       group
     have hb₂ := hz₂ _ (hk.inv_conj_mem hγ hy₁)
     have hm' : k * h₂ * k⁻¹ * h₁⁻¹ ∈ ggTorus D :=
-      mul_mem (ggStdPos_conj_mem_ggTorus_of_actsAs hh₂ hk) (inv_mem hh₁)
+      mul_mem (conj_mem_ggTorus_of_actsAs hh₂ hk) (inv_mem hh₁)
     have key : ψ (m * y * m⁻¹) =
         ψ ((k * h₂ * k⁻¹ * h₁⁻¹) * y * (k * h₂ * k⁻¹ * h₁⁻¹)⁻¹) := by
       rw [map_mul, map_mul, map_inv, hm]

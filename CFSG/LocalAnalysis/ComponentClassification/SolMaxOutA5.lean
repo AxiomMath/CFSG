@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxOutB
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxOutLoc
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveP
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36ZB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +31,7 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
       UnbalancedLayer.coreActionKernel M) (hQ2 : IsPGroup 2 Q)
     (hQcard : Nat.card Q = 2 ^ (Nat.card ↥(normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
       UnbalancedLayer.coreActionKernel M)).factorization 2)
-    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     (hNT : ∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ →
       normalizer (T : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) {a g : X}
@@ -39,9 +41,9 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
     (hσ2 : ρ ⟨g⁻¹ * a * g, hHN hs⟩ * ρ ⟨g⁻¹ * a * g, hHN hs⟩ = 1)
     (hσ1 : ρ ⟨g⁻¹ * a * g, hHN hs⟩ ≠ 1) {x : X} (hxM : x ∈ M)
     (hxo : x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X))) (hx2 : x * x = 1)
-    (hx4 : (ρ ⟨x, le_normalizer hxM⟩).support.card = 4)
+    (hx4 : (ρ ⟨x, le_normalizer hxM⟩).supportFinset.card = 4)
     (hx' : g * x * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X))
-    (h5 : 5 ≤ n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card) : False := by
+    (h5 : 5 ≤ n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := normalizer (Sol78.signalizerCompletion E E : Set X) with hHdef
@@ -67,14 +69,14 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
     intro z hz
     apply hNa
     apply Subgroup.centralizer_le_normalizer
-    rw [centralizer_zpowers_eq']
+    rw [centralizer_zpowers']
     exact hz
   obtain ⟨La, hLaM, hLaC, hLapc, -, ⟨θLa, hθLa⟩, hLaN⟩ :=
     exists_layer_of_kernel hMH hMpc θ haH haK ha2 hCa
   have hxs : x * (g⁻¹ * a * g) = g⁻¹ * a * g * x :=
     mem_centralizer_singleton_iff.mp (oddGen_le _ hxo)
   have hx'N : g * x * g⁻¹ ∈ normalizer (M : Set X) := hHN hx'
-  have h5' : 5 ≤ n - (ρ ⟨g * x * g⁻¹, hx'N⟩).support.card := h5
+  have h5' : 5 ≤ n - (ρ ⟨g * x * g⁻¹, hx'N⟩).supportFinset.card := h5
   have hx'a : g * x * g⁻¹ * a = a * (g * x * g⁻¹) := by
     calc g * x * g⁻¹ * a = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by group
       _ = g * (g⁻¹ * a * g * x) * g⁻¹ := by rw [hxs]
@@ -114,7 +116,7 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
   obtain ⟨δ, hδA, hδ2, hδ4, hδs, hδc⟩ := exists_four_of_fix (ρ ⟨g * x * g⁻¹, hx'N⟩) (by omega)
   have hδ1 : δ ≠ 1 := by
     rintro rfl
-    rw [Perm.support_one, Finset.card_empty] at hδ4
+    rw [Perm.supportFinset_one, Finset.card_empty] at hδ4
     omega
   obtain ⟨x₀, hx₀La, hx₀c, hx₀2, hρax₀⟩ := hρa.exists_involution_lift (by omega) hx'La hx'2 hδA
     hδ2 hδ1 (by rw [hρax', hci]; exact hδc)
@@ -122,7 +124,7 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
   have hρx₀ : ρ ⟨x₀, le_normalizer hx₀M⟩ = δ := by
     rw [hρ.apply_of_mem (by omega) ⟨x₀, hx₀M⟩, ← hθLa x₀ hx₀La hx₀M, ← hρax₀]
     exact (hρa.apply_of_mem (by omega) ⟨x₀, hx₀La⟩).symm
-  have hx₀4 : (ρ ⟨x₀, le_normalizer hx₀M⟩).support.card = 4 := by rw [hρx₀]; exact hδ4
+  have hx₀4 : (ρ ⟨x₀, le_normalizer hx₀M⟩).supportFinset.card = 4 := by rw [hρx₀]; exact hδ4
   have hx₀R' : x₀ ∈ R' := by
     refine hinvR' x₀ hx₀La (mem_centralizer_singleton_iff.mp hx₀c)
       ⟨1, by rw [pow_one, sq]; exact hx₀2⟩ ?_
@@ -138,8 +140,8 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
   have hCmap : (centralizer ({a} : Set X) ⊓ centralizer ({g * x * g⁻¹} : Set X)).map
       (MulAut.conj g⁻¹).toMonoidHom =
       centralizer ({x} : Set X) ⊓ centralizer ({g⁻¹ * a * g} : Set X) := by
-    rw [map_inf_eq _ _ _ (MulAut.conj g⁻¹).injective, map_conj_centralizer_singleton,
-      map_conj_centralizer_singleton, inv_inv, inf_comm,
+    rw [map_inf_eq _ _ _ (MulAut.conj g⁻¹).injective, map_centralizer_conj,
+      map_centralizer_conj, inv_inv, inf_comm,
       show g⁻¹ * (g * x * g⁻¹) * g = x by group]
   set R := R'.map (MulAut.conj g⁻¹).toMonoidHom with hRdef
   have hRY : R ≤ centralizer ({x} : Set X) ⊓ centralizer ({g⁻¹ * a * g} : Set X) := by
@@ -148,7 +150,7 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
   have hRpc : IsPComponent 2
       (R.subgroupOf (centralizer ({x} : Set X) ⊓ centralizer ({g⁻¹ * a * g} : Set X))) := by
     rw [← hCmap]
-    exact isPComponent_map_conj hR'C hR'pc g⁻¹
+    exact isPComponent_subgroupOf_map_conj hR'C hR'pc g⁻¹
   have hfR : g⁻¹ * x₀ * g ∈ R :=
     ⟨x₀, hx₀R', by rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]⟩
   have hRK : ¬ R ≤ UnbalancedLayer.coreActionKernel M := by
@@ -163,7 +165,7 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
   have hNxM : Nx ≤ M := hNx.trans inf_le_left
   have hNxC : Nx ≤ centralizer ({x} : Set X) := hNx.trans inf_le_right
   have hNxN : Nx ≤ normalizer (M : Set X) := hNxC.trans (hCx.trans hHN)
-  have hNxperf : ⁅Nx, Nx⁆ = Nx := UnbalancedCorr.commutator_eq_of_isPComponent hNxC hNxpc
+  have hNxperf : ⁅Nx, Nx⁆ = Nx := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNxC hNxpc
   have hNxK : ¬ Nx ≤ UnbalancedLayer.coreActionKernel M := by
     intro hNxK
     have hNxO : Nx ≤ (pPrimeCore 2 ↥M).map M.subtype := fun z hz =>
@@ -180,8 +182,8 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
     have h6 : 2 ∣ Nat.card Nx := by rw [h2]; exact Dvd.dvd.mul_right h3 _
     exact absurd (Nat.Coprime.coprime_dvd_right (h6.trans h1) pPrimeCore_coprime_card)
       (by decide)
-  have hσxc : (ρ ⟨x, le_normalizer hxM⟩).support.card ≤ n := by
-    have := Finset.card_le_univ (ρ ⟨x, le_normalizer hxM⟩).support
+  have hσxc : (ρ ⟨x, le_normalizer hxM⟩).supportFinset.card ≤ n := by
+    have := Finset.card_le_univ (ρ ⟨x, le_normalizer hxM⟩).supportFinset
     rwa [Fintype.card_fin] at this
   obtain ⟨hsurjNx, -⟩ := hρ.image_eq_of_le hNxN (s := n - 4) (by omega) θNx hNxperf hNxK
     (Q := (fixAlt (ρ ⟨x, le_normalizer hxM⟩)).map (alternatingGroup (Fin n)).subtype)
@@ -221,7 +223,7 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
       · exact absurd (hRR₁.trans (sup_le h1 h2)) hRK
       · have h3 := hU _ hR₁sY hR₁spc h2
         have h4 : R₁ = Nx.map (MulAut.conj (g⁻¹ * a * g)).toMonoidHom := by
-          rw [← h3, map_conj_map_conj_of_mul_self hs2]
+          rw [← h3, map_conj_conj_of_sq hs2]
         have h5 := hRR₁
         rwa [h3, h4, hNxs, sup_idem] at h5
     · have h3 := hU _ hR₁Y hR₁pc h1
@@ -251,7 +253,7 @@ theorem false_of_conjugate_outside_of_five (S : Sig36 X t J n e E D)
   have hf4 := hρ.card_support_eq_four_of_not_mem_oddGen (by omega) hfM hf2 hf1 hfo
   have hgf : g * (g⁻¹ * x₀ * g) * g⁻¹ = x₀ := by group
   have hx'H' : g * (g⁻¹ * x₀ * g) * g⁻¹ ∈ H := by rw [hgf]; exact hMH hx₀M
-  have hx'4' : (ρ ⟨g * (g⁻¹ * x₀ * g) * g⁻¹, hHN hx'H'⟩).support.card = 4 := by
+  have hx'4' : (ρ ⟨g * (g⁻¹ * x₀ * g) * g⁻¹, hHN hx'H'⟩).supportFinset.card = 4 := by
     have h1 : (⟨g * (g⁻¹ * x₀ * g) * g⁻¹, hHN hx'H'⟩ : ↥(normalizer (M : Set X))) =
         ⟨x₀, le_normalizer hx₀M⟩ := Subtype.ext hgf
     rw [h1]

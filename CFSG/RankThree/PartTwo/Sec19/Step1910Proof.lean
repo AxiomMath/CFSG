@@ -11,6 +11,12 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 import CFSG.RankThree.Theta.ThreeCoreComponentNormalization
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -91,13 +97,6 @@ section List194
 
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp projOmegaMinus)
 open Matrix
-
-theorem three_dvd_sq_sub_one (n : ℕ) : 3 ∣ (2 ^ n) ^ 2 - 1 := by
-  have h : (2 ^ n) ^ 2 = 4 ^ n := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num
-  rw [h]
-  simpa using Nat.sub_dvd_pow_sub_pow 4 1 n
 
 theorem three_dvd_card_of_isList194
     {X : Type} [Group X]
@@ -209,13 +208,13 @@ theorem mk_mul_comm_of_ne {M J K : Subgroup G} (hJ : J ∈ oTwoComponentsIn M)
       QuotientGroup.mk' (CFSG.pCore 2 M) h * QuotientGroup.mk' (CFSG.pCore 2 M) g := by
   have h1 := commutator_mem_pCoreOf hJ hK hne hg hh
   have h2 : g * h * g⁻¹ * h⁻¹ ∈ CFSG.pCore 2 M := by
-    rw [Step1911EndProof.mem_pCore_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     exact h1
   have h3 : QuotientGroup.mk' (CFSG.pCore 2 M) (g * h * g⁻¹ * h⁻¹) = 1 := by
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact h2
   rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h3
-  exact Step1910O2Proof.mul_comm_of_commutator_eq_one h3
+  exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h3
 
 theorem four_le_localRank {M K J J₂ F : Subgroup G} (hQ : CFSG.Open.pCoreOf 2 M ≠ ⊥)
     (hK : K ∈ oTwoComponentsIn M) (hJ : J ∈ oTwoComponentsIn M)
@@ -235,7 +234,7 @@ theorem four_le_localRank {M K J J₂ F : Subgroup G} (hQ : CFSG.Open.pCoreOf 2 
   set Q := CFSG.Open.pCoreOf 2 M with hQdef
   set N := CFSG.pCore 2 M with hN
   set π := QuotientGroup.mk' N with hπ
-  have hmemN : ∀ m : M, m ∈ N ↔ (m : G) ∈ Q := fun m => Step1911EndProof.mem_pCore_iff m
+  have hmemN : ∀ m : M, m ∈ N ↔ (m : G) ∈ Q := fun m => Quasithin.szN4_mem_pCore_iff m
   have hπ1 : ∀ m : M, π m = 1 ↔ (m : G) ∈ Q := fun m => by
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hmemN]
   have hN2 : IsPGroup 2 N := CFSG.pCore_isPGroup
@@ -309,15 +308,15 @@ theorem four_le_localRank {M K J J₂ F : Subgroup G} (hQ : CFSG.Open.pCoreOf 2 
     refine IsPGroup.comap_subtype ?_
     exact fun f => ⟨1, Subtype.ext (by simpa using hFe f f.2)⟩
   have hFscard : Nat.card Fs = Nat.card F := by
-    rw [hFs, Step198DProof.card_map_of_injOn π (Sec12.injOn_mk_of_coprime N hN3 hF3),
+    rw [hFs, Sec13.card_map_eq_of_injOn π (Sec12.injOn_mk_of_coprime N hN3 hF3),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFM).toEquiv]
   have hcard_sup : ∀ (Y : Subgroup (M ⧸ N)) (y : M ⧸ N), orderOf y = 3 → y ∉ Y →
       (∀ z ∈ Y, z * y = y * z) → Nat.card (Y ⊔ Subgroup.zpowers y : Subgroup (M ⧸ N)) =
         Nat.card Y * 3 := by
     intro Y y hy hyY hcomm
     have hYN : Y ≤ Subgroup.normalizer (Subgroup.zpowers y : Set (M ⧸ N)) := fun z hz =>
-      Sec12.mem_normalizer_zpowers_of_commute (hcomm z hz)
-    have h1 := Sec6.card_sup_mul_card_inf hYN
+      LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcomm z hz)
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hYN
     have hinf : Y ⊓ Subgroup.zpowers y = ⊥ := by
       have hdvd : Nat.card (Y ⊓ Subgroup.zpowers y : Subgroup (M ⧸ N)) ∣ 3 := by
         rw [← hy, ← Nat.card_zpowers]
@@ -367,7 +366,7 @@ theorem four_le_localRank {M K J J₂ F : Subgroup G} (hQ : CFSG.Open.pCoreOf 2 
         Subgroup.closure_eq Fs, Set.union_assoc, Set.insert_eq]
     intro a ha b hb
     rw [hVcl] at ha hb
-    exact KFacts.KS14.commute_of_mem_closure hT ha hb
+    exact closure_comm hT ha hb
   have hVe : ∀ v ∈ V, v ^ 3 = 1 := by
     intro v hv
     have hVcl : V = Subgroup.closure ((Fs : Set (M ⧸ N)) ∪ {x₂s, xs}) := by
@@ -583,7 +582,7 @@ theorem exists_lift_of_fixed {J A : Subgroup G} (hA3 : IsPGroup 3 A)
     have := Nat.prime_three.dvd_of_dvd_pow h
     norm_num at this
   have hmemO : ∀ k : J, k ∈ CFSG.pCore 2 J ↔ (k : G) ∈ O := fun k =>
-    Step1911EndProof.mem_pCore_iff k
+    Quasithin.szN4_mem_pCore_iff k
   have htarget : πY ⟨j₀, hJY j₀.2⟩ ∈
       Subgroup.centralizer ((A.subgroupOf Y).map πY : Set (Y ⧸ NY)) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -606,7 +605,7 @@ theorem exists_lift_of_fixed {J A : Subgroup G} (hA3 : IsPGroup 3 A)
       rw [hπY, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hNY, Subgroup.mem_subgroupOf]
       exact h3
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h4
-    exact Step1910O2Proof.mul_comm_of_commutator_eq_one h4
+    exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h4
   obtain ⟨e, he, hee⟩ := exists_centralizer_preimage_of_pGroup_prime_complement_kernel
     3 Nat.prime_three πY (QuotientGroup.mk'_surjective _) hker (A.subgroupOf Y)
     hA3.comap_subtype _ htarget
@@ -740,7 +739,7 @@ theorem mk_ne_one_of_orderOf {J : Subgroup G} {c : J} (hc : orderOf (c : G) = 3)
     (c : J ⧸ CFSG.pCore 2 J) ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro h
-  rw [QuotientGroup.eq_one_iff, Step1911EndProof.mem_pCore_iff] at h
+  rw [QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff] at h
   obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J ⟨_, h⟩
   have hck : (c : G) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hdvd := orderOf_dvd_of_pow_eq_one hck

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGPSUGraphPsiNeOne
 public import CFSG.LocalAnalysis.StandardType.GGPSUGraphAlgebra
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockDegreeParity
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -209,26 +211,6 @@ private lemma psuA5_unique_order_two {G : Type} [Group G] [Fintype G] [IsCyclic 
     simpa using hmem
   exact hxz.trans hyz.symm
 
-private lemma psuA5_ringEquiv_isCyclic (F : Type) [Field F] [Finite F] :
-    IsCyclic (F ≃+* F) := by
-  classical
-  have : Fact (ringChar F).Prime := ⟨CharP.prime_ringChar F⟩
-  have hchar : CharP F (ringChar F) := ⟨fun x => ringChar.spec F x⟩
-  let : Algebra (ZMod (ringChar F)) F := ZMod.algebra F (ringChar F)
-  have : IsCyclic (F ≃ₐ[ZMod (ringChar F)] F) :=
-    FiniteField.instIsCyclicAlgEquivOfFinite (ZMod (ringChar F)) F
-  let f : (F ≃ₐ[ZMod (ringChar F)] F) →* (F ≃+* F) :=
-    { toFun := fun e => e.toRingEquiv
-      map_one' := rfl
-      map_mul' := fun a b => rfl }
-  refine isCyclic_of_surjective f ?_
-  intro y
-  refine ⟨AlgEquiv.ofRingEquiv (f := y) (fun x => ?_), ?_⟩
-  · have h := RingHom.ext_zmod (y.toRingHom.comp (algebraMap (ZMod (ringChar F)) F))
-      (algebraMap (ZMod (ringChar F)) F)
-    exact congrArg (fun g : ZMod (ringChar F) →+* F => g x) h
-  · exact RingEquiv.ext (fun a => rfl)
-
 private lemma psuA5_involutions_eq {F : Type} [Field F] [Finite F]
     {K : Type} [Field K] [Algebra K F] (σ : K →+* K) (hσ : ∃ k, σ k ≠ k)
     (τ θ : F ≃+* F) (hτ : τ * τ = 1) (hθ : θ * θ = 1)
@@ -236,7 +218,7 @@ private lemma psuA5_involutions_eq {F : Type} [Field F] [Finite F]
     (hθσ : ∀ k : K, θ (algebraMap K F k) = algebraMap K F (σ k)) :
     τ = θ := by
   classical
-  have : IsCyclic (F ≃+* F) := psuA5_ringEquiv_isCyclic F
+  have : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
   have : Fintype (F ≃+* F) := Fintype.ofFinite _
   refine psuA5_unique_order_two hτ hθ ?_ ?_
   · intro h1
@@ -252,66 +234,6 @@ private lemma psuA5_involutions_eq {F : Type} [Field F] [Finite F]
     have hk' : k = σ k := (algebraMap K F).injective (by simpa using h)
     exact hk hk'.symm
 
-private lemma psuA5_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ psuAlg B, ∀ b ∈ psuAlg B, a * b = b * a := by
-  have hgen : ∀ a ∈ psuAlg B, a * (B : Matrix (Fin n) (Fin n) K) =
-      (B : Matrix (Fin n) (Fin n) K) * a := by
-    intro a ha
-    refine Algebra.adjoin_induction
-      (p := fun x _ => x * (B : Matrix (Fin n) (Fin n) K) =
-        (B : Matrix (Fin n) (Fin n) K) * x) ?_ ?_ ?_ ?_ ha
-    · rintro x ⟨s, hs, rfl⟩
-      rw [Set.mem_singleton_iff] at hs
-      subst hs
-      rfl
-    · intro r
-      rw [Algebra.algebraMap_eq_smul_one, Matrix.smul_mul, Matrix.mul_smul,
-        Matrix.one_mul, Matrix.mul_one]
-    · intro x y hx hy hpx hpy
-      rw [add_mul, mul_add, hpx, hpy]
-    · intro x y hx hy hpx hpy
-      rw [Matrix.mul_assoc x y (B : Matrix (Fin n) (Fin n) K), hpy,
-        ← Matrix.mul_assoc x (B : Matrix (Fin n) (Fin n) K) y, hpx,
-        Matrix.mul_assoc (B : Matrix (Fin n) (Fin n) K) x y]
-  intro a ha b hb
-  refine Algebra.adjoin_induction (p := fun x _ => a * x = x * a) ?_ ?_ ?_ ?_ hb
-  · rintro x ⟨s, hs, rfl⟩
-    rw [Set.mem_singleton_iff] at hs
-    subst hs
-    exact hgen a ha
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul,
-      Matrix.mul_one, Matrix.one_mul]
-  · intro x y hx hy hpx hpy
-    rw [mul_add, add_mul, hpx, hpy]
-  · intro x y hx hy hpx hpy
-    rw [← Matrix.mul_assoc a x y, hpx, Matrix.mul_assoc x a y, hpy,
-      ← Matrix.mul_assoc x y a]
-
-private lemma psuA5_theta_mem {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-    {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B) :
-    ∀ a ∈ psuAlg B, psuTheta h X a ∈ psuAlg B := by
-  intro a ha
-  refine Algebra.adjoin_induction (p := fun x _ => psuTheta h X x ∈ psuAlg B)
-    ?_ ?_ ?_ ?_ ha
-  · rintro x ⟨s, hs, rfl⟩
-    rw [Set.mem_singleton_iff] at hs
-    rw [hs]
-    have hB : (B : Matrix (Fin n) (Fin n) K) ∈ psuAlg B :=
-      Algebra.subset_adjoin ⟨B, rfl, rfl⟩
-    obtain ⟨c, hc⟩ := S.theta_B
-    rw [hc]
-    exact Subalgebra.smul_mem _ hB c
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, psuTheta_smul, psuTheta_one]
-    exact Subalgebra.smul_mem _ (Subalgebra.one_mem _) (h.bar r)
-  · intro x y hx hy hpx hpy
-    rw [psuTheta_add]
-    exact Subalgebra.add_mem _ hpx hpy
-  · intro x y hx hy hpx hpy
-    rw [psuTheta_mul]
-    exact Subalgebra.mul_mem _ hpx hpy
-
 private lemma psuA5_kind0_trivial {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (psuAlg B) P)
@@ -323,7 +245,7 @@ private lemma psuA5_kind0_trivial {f n : ℕ} {K : Type} [Field K] [Finite K] [C
   have heA : e ∈ psuAlg B := hePrim.1
   have hdagA : ∀ a ∈ psuAlg B, psuDag h a ∈ psuAlg B :=
     fun a ha => (psuGraph_star_mem S a ha).1
-  have hθA : ∀ a ∈ psuAlg B, psuTheta h X a ∈ psuAlg B := psuA5_theta_mem S
+  have hθA : ∀ a ∈ psuAlg B, psuTheta h X a ∈ psuAlg B := psuCPF_theta_mem S
   obtain ⟨L, instField, instAlg, instFin, π, hπsurj, hker, _⟩ := psuA5_blockField S hePrim
   let : Field L := instField
   let : Algebra K L := instAlg
@@ -332,7 +254,7 @@ private lemma psuA5_kind0_trivial {f n : ℕ} {K : Type} [Field K] [Finite K] [C
       psuDag h (a * b) = psuDag h a * psuDag h b := by
     intro a b ha hb
     rw [psuDag_mul]
-    exact psuA5_comm B (psuDag h b) (hdagA b hb) (psuDag h a) (hdagA a ha)
+    exact psuCPF_comm B (psuDag h b) (hdagA b hb) (psuDag h a) (hdagA a ha)
   obtain ⟨τ, hτπ⟩ := psuA5_induced_ringEquiv heA π hπsurj hker (psuDag h)
     (psuDag_add h) hdagmul (psuDag_one h) hdagA (fun a _ => psuDag_dag h a) hdag
   have hθe : psuTheta h X e = e := by
@@ -413,7 +335,7 @@ private lemma psuA5_kind0_trivial {f n : ℕ} {K : Type} [Field K] [Finite K] [C
         ((aA * eA : psuAlg B) : Matrix (Fin n) (Fin n) K) * e := hker'
     simpa [psiA, aA, eA, Subalgebra.coe_mul, Matrix.mul_assoc, hee] using h1
   rw [psuPsi_mul h X a e, hpsi]
-  rw [psuA5_comm B e heA (psuPsi h X a) hψa_mem, hfinal]
+  rw [psuCPF_comm B e heA (psuPsi h X a) hψa_mem, hfinal]
 theorem psuGraph_exists_not_trivial {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (psuAlg B) P) :

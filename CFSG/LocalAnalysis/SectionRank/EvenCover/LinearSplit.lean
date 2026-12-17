@@ -11,9 +11,6 @@ namespace CFSG.SectionRank.EvenCover
 open Matrix CFSG.LieType.Steinberg CFSG.LieType.Universal CFSG.LieType.CentralExt
   CFSG.Assembly.LowTwoRank
 
-theorem not_two_dvd_of_odd {m : ℕ} (h : Odd m) : ¬ 2 ∣ m :=
-  fun h2 => (Nat.not_even_iff_odd.2 h) (even_iff_two_dvd.2 h2)
-
 theorem even_linear_central_odd_extension_splitting
     {K : Type} [Field K] [Finite K] [CharP K 2]
     {n : ℕ} (_hn : 2 ≤ n) {E : Type*} [Group E] [Finite E]
@@ -23,7 +20,7 @@ theorem even_linear_central_odd_extension_splitting
       (∀ τ : SpecialLinearGroup (Fin n) K →* E, (∀ g, π (τ g) = g) → τ = s) ∧
       ∃ e : π.ker × s.range ≃* E, ∀ a, e a = (a.1 : E) * a.2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hC := not_two_dvd_of_odd hodd
+  have hC := Odd.not_two_dvd_nat hodd
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   refine exists_section_mulEquiv_of_existsUnique hcen
     (existsUnique_section_of_sl2_lift (p := 2) (SpecialLinear.isCTGroupDatum m K)
@@ -119,3 +116,14 @@ theorem even_linear_lift_commute
     _ = α₂' b * e := by rw [h4]
 
 end CFSG.SectionRank.EvenCover
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10KH
+
+public theorem three_dvd_card_statedSL_two {K : Type} [Field K] [Finite K] {n : ℕ}
+    (hK : Nat.card K = 2 ^ n) : 3 ∣ Nat.card ↥(Assembly.LowTwoRank.StatedSL 2 K) := by
+  rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
+  exact Dvd.dvd.mul_left LocalAnalysis.UniquenessCase.PartTwo.s16h_three_dvd_two_pow_sq_sub_one _
+
+end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

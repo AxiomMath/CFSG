@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitConjugate
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem le_normalizer_of_mem_footeFamilyOf
   intro g hg
   have hAg : IsTwoComponentAt a (conjugate A g) :=
     ⟨hA.1, conjugate_le_of_mem hA.2.1 hg, isPComponent_conjugate_subgroupOf hg hA.2.2⟩
-  exact mem_normalizer_of_conjugate_eq
+  exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
     (huniq a _ _ hAg hA (conjugate_mem_footeFamilyOf hAF g) hAF)
 
 theorem exists_footeFixed_of_commute (hLB : FooteLBalanceInput)
@@ -52,26 +53,13 @@ theorem oddResidualIn_inf_le_footeFixed (A : Subgroup G) (b : G) :
   exact oddResidualIn_mono le_sup_left
 
 omit [Finite G] in
-theorem mul_zpow_eq_zpow_neg_mul_of_involutions {z b : G} (hzz : z * z = 1) (hbb : b * b = 1)
-    (m : ℤ) : z * (z * b) ^ m = (z * b) ^ (-m) * z := by
-  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
-  have hzx : z * (z * b) * z⁻¹ = (z * b)⁻¹ := by
-    rw [hzinv, mul_inv_rev, hbinv, hzinv, ← mul_assoc, hzz, one_mul]
-  have h1 : z * (z * b) ^ m * z⁻¹ = ((z * b)⁻¹) ^ m := by
-    rw [← hzx]
-    exact (map_zpow (MulAut.conj z) (z * b) m)
-  rw [zpow_neg, ← inv_zpow, ← h1]
-  group
-
-omit [Finite G] in
 theorem conj_eq_of_orderOf_odd {z b : G} (hzz : z * z = 1) (hbb : b * b = 1) {k : ℕ}
     (hk : orderOf (z * b) = 2 * k + 1) :
     ((z * b) ^ ((k : ℤ) + 1))⁻¹ * z * (z * b) ^ ((k : ℤ) + 1) = b := by
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
   have hxn : (z * b) ^ ((2 * k + 1 : ℕ) : ℤ) = 1 := by
     rw [zpow_natCast, ← hk, pow_orderOf_eq_one]
-  rw [mul_assoc, mul_zpow_eq_zpow_neg_mul_of_involutions hzz hbb, ← mul_assoc, ← zpow_neg,
+  rw [mul_assoc, mul_zpow_conj hzz hbb, ← mul_assoc, ← zpow_neg,
     ← zpow_add, show -((k : ℤ) + 1) + -((k : ℤ) + 1) = -(((2 * k + 1 : ℕ) : ℤ)) + -1 by
       push_cast; ring, zpow_add, zpow_neg, hxn, inv_one, one_mul, zpow_neg_one, mul_inv_rev,
     hbinv, mul_assoc, inv_mul_cancel, mul_one]
@@ -109,7 +97,7 @@ theorem exists_mem_footeFamilyOf_of_mem_coreActionKernel (hLB : FooteLBalanceInp
     have hcc : c * c = 1 := by rw [← sq, hc2]
     have hcinv : c⁻¹ = c := inv_eq_of_mul_eq_one_right hcc
     have hzc : z * c = c * z := by
-      rw [hc, mul_zpow_eq_zpow_neg_mul_of_involutions hzz hbb, zpow_neg, ← hc, hcinv]
+      rw [hc, mul_zpow_conj hzz hbb, zpow_neg, ← hc, hcinv]
     have hbx : b = z * x := by rw [hx, ← mul_assoc, hzz, one_mul]
     have hxc : x * c = c * x := by rw [hc]; exact (Commute.self_zpow x k).eq
     have hbc : b * c = c * b := by

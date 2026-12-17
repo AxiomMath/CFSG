@@ -5,24 +5,22 @@ import CFSG.LocalAnalysis.WeakClosure81.FiveNineTwo
 import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedProduct
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 import CFSG.Assembly.QuasithinDefs
 import CFSG.CGT.Timmesfeld75.Cfg214Gen
 import CFSG.CGT.Timmesfeld75.L2Real
-import CFSG.Foundations
 import CFSG.LargeExtraspecial.S9TIXC
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
 import CFSG.LocalAnalysis.WeakClosure81.FiveDefs
 import CFSG.LocalAnalysis.WeakClosure81.SevenThree
 import CFSG.Quasithin.Background.Basic
+import CFSG.Foundations.Catalog
 
 public section
 

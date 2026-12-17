@@ -7,7 +7,6 @@ public section
 namespace CFSG.EvenSporadicStandard.TwoFi22.DS81
 
 open Subgroup CFSG.Quasithin
-open CFSG.EvenSmallLie.UnitarySix.SolomonWong (card_conjSubgroup conjSubgroup_sq)
 
 variable {G : Type*} [Group G] {t : G} {L E : Subgroup G}
 
@@ -35,14 +34,14 @@ theorem Facts.conjSubgroup_of_mem (D : Facts G t L E) {l : G} (hl : l ∈ L) :
     ext x
     rw [mem_normalizer_conjSubgroup_iff, mem_conjSubgroup_iff]
   refine ⟨D.le_centralizer, D.centralizer_le, ?_,
-    conjSubgroup_sq D.E_sq l, ?_, D.rank, D.inv, ?_, ?_, ?_, ?_, D.outer⟩
+    EvenSmallLie.OmegaEight.sq_eq_one_of_mem_conjSubgroup D.E_sq l, ?_, D.rank, D.inv, ?_, ?_, ?_, ?_, D.outer⟩
   · intro x hx
     rw [mem_conjSubgroup_iff] at hx
     have h1 := D.E_le hx
     have h2 : x = l⁻¹ * (l * x * l⁻¹) * l := by group
     rw [h2]
     exact L.mul_mem (L.mul_mem (L.inv_mem hl) h1) hl
-  · rw [card_conjSubgroup, D.card_E]
+  · rw [S153E.card_conjSubgroup153, D.card_E]
   · intro s hs hs2
     obtain ⟨l₀, hl₀, h₀⟩ := D.fuse s hs hs2
     refine ⟨l₀ * l, L.mul_mem hl₀ hl, ?_⟩
@@ -93,8 +92,8 @@ theorem Facts.conjSubgroup_of_mem (D : Facts G t L E) {l : G} (hl : l ∈ L) :
       · have h4 : x = l * (l⁻¹ * x * l⁻¹⁻¹) * l⁻¹ := by group
         rw [h4]
         exact L.mul_mem (L.mul_mem hl h2) (L.inv_mem hl)
-    have heq := D.unique _ hB0 (conjSubgroup_sq hB2 l⁻¹)
-      (by rw [card_conjSubgroup, hBn])
+    have heq := D.unique _ hB0 (EvenSmallLie.OmegaEight.sq_eq_one_of_mem_conjSubgroup hB2 l⁻¹)
+      (by rw [S153E.card_conjSubgroup153, hBn])
     have h5 := congrArg (fun A => conjSubgroup A l) heq
     simpa only [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one] using h5
 

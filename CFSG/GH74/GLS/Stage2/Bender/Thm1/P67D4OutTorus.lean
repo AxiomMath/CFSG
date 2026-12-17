@@ -13,11 +13,6 @@ section Cartan
 
 variable {K : Type} [Field K]
 
-theorem cartanChar_mul' {τ : Tag} (c c' : Fin τ.rank → Kˣ) :
-    cartanChar (c * c') = cartanChar c * cartanChar c' := by
-  funext l
-  simp only [cartanChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
 theorem cartanChar_mulSingle {τ : Tag} (i : Fin τ.rank) (s : Kˣ) :
     cartanChar (Pi.mulSingle i s : Fin τ.rank → Kˣ) = fun l => s ^ τ.cartan i l := by
   funext l
@@ -34,7 +29,7 @@ theorem cartanChar_mulSingle {τ : Tag} (i : Fin τ.rank) (s : Kˣ) :
   map_one' := by
     funext l
     simp [cartanChar]
-  map_mul' := cartanChar_mul'
+  map_mul' := SeitzReduction.twistedE6_cartanChar_mul
 
 theorem sq_eq_one_of_cartanChar_D4 (ε : Fin Tag.D4.rank → Kˣ)
     (h : cartanChar ε = 1) (j : Fin Tag.D4.rank) : ε j ^ 2 = 1 := by
@@ -154,7 +149,7 @@ theorem fixed_torusGroup_D4_eq_map_of_cube (σ : K ≃+* K) (hσ3 : ∀ c, σ (�
       simp only [cartanChar, map_prod, map_zpow]
     have hεk : cartanChar ε = 1 := by
       have : ε = (fun j => σU (c j)) * c⁻¹ := rfl
-      rw [this, cartanChar_mul']
+      rw [this, SeitzReduction.twistedE6_cartanChar_mul]
       have h1 : cartanChar c⁻¹ = (cartanChar c)⁻¹ := map_inv (cartanCharHom _ K) c
       rw [h1, hσc]
       funext l

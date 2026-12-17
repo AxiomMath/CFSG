@@ -3,16 +3,19 @@ module
 public import CFSG.LocalAnalysis.GH72.DDProduct
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
 public import CFSG.CGT.Foote81L6.TStruct.DihFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.GH72
 
 open Subgroup DihedralGroup
-open CFSG.CGT.Foote81L6 (zc zc_mul_self zc_ne_one zc_comm eq_one_or_zc_of_comm not_comm_of_two_le
-  card_sup_of_le_normalizer le_normalizer_of_comm)
-open CFSG.CGT.Foote81L6.TStruct (zc_eq_r r_eq_of_mul_self quarter_add_quarter mem_dihFour_of_comm
-  mul_self_of_mem_dihFour comm_of_mul_self)
+open CFSG.CGT.Foote81L6 (zc zc_mul_self zc_ne_one zc_comm eq_one_or_zc_of_comm not_comm_of_two_le)
+open CFSG.CGT.Foote81L6.TStruct (r_eq_of_mul_self quarter_add_quarter mem_dihFour_of_comm
+  mul_self_of_mem_dihFour)
 
 section Model
 
@@ -20,7 +23,7 @@ variable {k : ℕ}
 
 theorem dih_exists_mul_self_eq_zc (hk : 2 ≤ k) : ∃ u : DihedralGroup (2 ^ k), u * u = zc k :=
   ⟨r ((2 ^ (k - 2) : ℕ) : ZMod (2 ^ k)), by
-    rw [r_mul_r, quarter_add_quarter hk, zc_eq_r (by omega)]⟩
+    rw [r_mul_r, quarter_add_quarter hk, CGT.Foote81L6.Bridge.zc_eq (by omega)]⟩
 
 theorem dih_exists_r_of_mul_self_eq_zc (hk : 1 ≤ k) {x : DihedralGroup (2 ^ k)}
     (hx : x * x = zc k) : ∃ j, x = r j := by
@@ -55,7 +58,7 @@ theorem dih_comm_of_comm_noncentral (hk : 2 ≤ k) {x a b : DihedralGroup (2 ^ k
     obtain ⟨j₂, rfl⟩ := hrot b hb
     rw [r_mul_r, r_mul_r, add_comm]
   | sr i =>
-    exact comm_of_mul_self (mul_self_of_mem_dihFour (by omega) i)
+    exact comm_of_sq (mul_self_of_mem_dihFour (by omega) i)
       (mem_dihFour_of_comm (by omega) ha) (mem_dihFour_of_comm (by omega) hb)
 
 theorem dih_card_mul_self_eq_zc_lt (hk : 2 ≤ k) :
@@ -91,13 +94,6 @@ end Model
 section Abstract
 
 variable {H : Type*} [Group H] {k : ℕ}
-
-theorem mulEquiv_apply_mem_center {K : Type*} [Group K] (ρ : H ≃* K) {z : H}
-    (hz : z ∈ center H) : ρ z ∈ center K := by
-  rw [mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨h, rfl⟩ := ρ.surjective g
-  rw [← map_mul, ← map_mul, hz h]
 
 theorem mulEquiv_apply_mem_center_iff {K : Type*} [Group K] (ρ : H ≃* K) {z : H} :
     ρ z ∈ center K ↔ z ∈ center H :=
@@ -392,7 +388,7 @@ theorem prod_dih_unswapped {a b : ℕ} (e₁ : H₁ ≃* DihedralGroup (2 ^ a)) 
       have hq : h = (σ ((σ.symm (1, h)).1, 1)).2 * (σ (1, (σ.symm (1, h)).2)).2 :=
         congrArg Prod.snd (hgen ((1 : H₁), h))
       rw [hq]
-      exact mul_mem (mem_sup_left ⟨_, rfl⟩) (mem_sup_right ⟨_, rfl⟩))
+      exact mul_mem (Subgroup.mem_sup_left ⟨_, rfl⟩) (Subgroup.mem_sup_right ⟨_, rfl⟩))
   have key₁ := hD₁.le_centralizer_or_le_centralizer (A := g₁.range) (B := g₂.range) le_top le_top
     (by
       rintro _ ⟨y, rfl⟩
@@ -405,7 +401,7 @@ theorem prod_dih_unswapped {a b : ℕ} (e₁ : H₁ ≃* DihedralGroup (2 ^ a)) 
       have hq : h = (σ ((σ.symm (h, 1)).1, 1)).1 * (σ (1, (σ.symm (h, 1)).2)).1 :=
         congrArg Prod.fst (hgen (h, (1 : H₂)))
       rw [hq]
-      exact mul_mem (mem_sup_left ⟨_, rfl⟩) (mem_sup_right ⟨_, rfl⟩))
+      exact mul_mem (Subgroup.mem_sup_left ⟨_, rfl⟩) (Subgroup.mem_sup_right ⟨_, rfl⟩))
   rw [hcz₁] at key₁
   rw [hcz₂] at key₂
   refine ⟨fun x => ?_, fun y => ?_⟩
@@ -648,14 +644,6 @@ theorem IsDihNonab.exists_mul_ne_mul {D : Subgroup G} (hD : IsDihNonab D) :
   rw [← map_mul, ← map_mul] at this
   exact e.symm.injective this
 
-private theorem orderOf_mulAutCongr {H K : Type*} [Group H] [Group K] (φ : H ≃* K)
-    (σ : MulAut H) : orderOf (MulAut.congr φ σ) = orderOf σ :=
-  MulEquiv.orderOf_eq _ σ
-
-private theorem mulAutCongr_apply_apply {H K : Type*} [Group H] [Group K] (φ : H ≃* K)
-    (σ : MulAut H) (x : H) : MulAut.congr φ σ (φ x) = φ (σ x) := by
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulEquiv.trans_apply]
-
 namespace DDDecomp
 
 variable (hd : DDDecomp S S₁ S₂)
@@ -666,8 +654,8 @@ theorem mul_inv_mem_center_of_odd (σ : MulAut ↥S) (hσ : Odd (orderOf σ)) (x
   obtain ⟨a, ha, ⟨e₁⟩⟩ := hd.dih₁
   obtain ⟨b, hb, ⟨e₂⟩⟩ := hd.dih₂
   have h := prod_dih_conj_mem_center e₁ ha e₂ hb (MulAut.congr (ddProdEquiv hd) σ)
-    (by rwa [orderOf_mulAutCongr]) (ddProdEquiv hd x)
-  rw [mulAutCongr_apply_apply] at h
+    (by rwa [gdf_orderOf_congr]) (ddProdEquiv hd x)
+  rw [mulAut_congr_apply_apply] at h
   rw [← mulEquiv_apply_mem_center_iff (ddProdEquiv hd), map_mul, map_inv]
   exact h
 

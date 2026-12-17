@@ -114,10 +114,6 @@ theorem centralizer_le_of_mem_factor (hC : Counterexample G D r Abar) {i : Fin r
     (cross_factor_centralizes D Abar hC.hyp.hcomm j i hj u hui)
 
 omit [Finite G] in
-theorem two_power_of_orderOf {u : G} (hu : orderOf u = 2) : ∃ k : ℕ, u ^ (2 ^ k) = 1 :=
-  ⟨1, by rw [pow_one, ← hu]; exact pow_orderOf_eq_one u⟩
-
-omit [Finite G] in
 theorem two_power_of_sq {u : G} (hu : u ^ 2 = 1) : ∃ k : ℕ, u ^ (2 ^ k) = 1 :=
   ⟨1, by rw [pow_one]; exact hu⟩
 

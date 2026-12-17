@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDown
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -37,9 +38,6 @@ variable {n : ℕ} (K : Subgroup Y) (hK : K.Normal) (e : K ≃* alternatingGroup
 theorem alphaHom_apply_coe (y : Y) (k : K) :
     alphaHom K hK e y (e k) = e (conjKequiv K hK y k) := by
   simp [alphaHom, alphaEquiv]
-
-theorem center_alt_eq_bot (hn : 5 ≤ n) : Subgroup.center (alternatingGroup (Fin n)) = ⊥ :=
-  alternatingGroup.center_eq_bot (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)
 
 theorem conj_injective_alt (hn : 5 ≤ n) {x x' : alternatingGroup (Fin n)}
     (h : MulAut.conj x = MulAut.conj x') : x = x' := by

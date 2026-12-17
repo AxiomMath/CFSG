@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.QuaternionFocal
 public import CFSG.CharacterTheory.Wreathed.SimpleFusion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public noncomputable section
 
@@ -81,9 +82,6 @@ theorem mem_of_odd_of_two_power_index {X : Type v} [Group X] [Finite X] (K : Sub
     Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hdvd₁ hcop) hdvd₂
   exact orderOf_eq_one_iff.mp hone
 
-theorem quaternionEight_not_commutative :
-    ¬ ∀ a b : QuaternionGroup 2, a * b = b * a := by decide
-
 theorem noAbelian_of_quaternion_conjugation {X : Type v} [Group X] [Finite X] (S : Subgroup X)
     {Q : Type v} [Group Q] (eQ : QuaternionGroup 2 ≃* Q) (a : MulAut Q)
     (horder : orderOf (intrinsicCenterQuotientAction Q a) = 3)
@@ -105,7 +103,7 @@ theorem noAbelian_of_quaternion_conjugation {X : Type v} [Group X] [Finite X] (S
     ⟨hfS ⟨q, rfl⟩, by
       have hq : q ∈ K.comap f := hgen ▸ Subgroup.mem_top q
       exact hq⟩
-  apply quaternionEight_not_commutative
+  apply quaternion_not_comm
   intro x y
   apply eQ.injective
   apply hf

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F7TwoInvSporHSInputs
 import Certificates.Kernel.HS3850.C7416
 import Certificates.Kernel.HS3850.FusFacts
 import Certificates.Kernel.Sporadic.OddCore.OrdWGlue
+import CFSG.Shared.Certificates.Kernel.LocalQT.SV.C4126TB
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
 
 namespace CertificateChecks.Batch7416
 
@@ -11,18 +13,12 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.HSAutN CFSG.KC.PkPow 
 open CFSG.KS.MulH CFSG.KD.HS3850 CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 open CFSG.Sporadic.SmallOddCore CFSG.Quasithin.F7Two
 
-theorem get0 (x y : Table) : (#[x, y] : Array Table)[0]! = x := rfl
-
-theorem get1 (x y : Table) : (#[x, y] : Array Table)[1]! = y := rfl
-
-theorem map_tabT (a : Array Nat) : a.map UInt32.ofNat = tabT a := rfl
-
 theorem pg_tab {j : Nat} (hj : j < 2) : hsPGTbls[j]! = tabT (unpack 3850 12 (HS.F j)) := by
   rw [← hsStrong_get hj]
   unfold hsPGTbls
   rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl
-  · rw [get0, map_tabT]
-  · rw [get1, map_tabT]
+  · rw [CFSG.KD.TwoHS.lit_get0, CFSG.KD.TwoHS.tabT_map]
+  · rw [CFSG.KD.TwoHS.lit_get1, CFSG.KD.TwoHS.tabT_map]
 
 theorem invol_of {X : Nat} (hX : canonK 3850 12 (mask 12) (3850 * 12) X = true)
     (h : hsIvK X = true) : involOK 3850 (tabT (unpack 3850 12 X)) = true := by
@@ -43,7 +39,7 @@ theorem pair_of {r s m T A : Nat} (hm : 2 ≤ m) (hT : canonK 3850 12 (mask 12) 
     pairTest 3850 r s 2 m (tabT (unpack 3850 12 T)) (tabT (unpack 3850 12 A)) = true := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
   unfold hsPairK at h
-  rw [bAnd_iff, CFSG.KS.PEnum.strictB_app', CFSG.KS.PEnum.strictB_app'] at h
+  rw [bAnd_iff, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := h
   have hL : ∀ Y ∈ T :: A :: T :: List.replicate (k + 2 - 2) A,
       canonK 3850 12 (mask 12) (3850 * 12) Y = true := by
@@ -71,7 +67,7 @@ theorem pair_of {r s m T A : Nat} (hm : 2 ≤ m) (hT : canonK 3850 12 (mask 12) 
   rw [w1, w2, ordW_of_apW c1 e1, ordW_of_apW c2 e2, ord_of c1 h1, ord_of c2 h2]
   rfl
 
-theorem holds : hsInvChk () = true := by
+public theorem holds : hsInvChk () = true := by
   have h := ok7416
   simp only [bAnd_iff] at h
   obtain ⟨ca, cb, i12, i21, i34, p1, p2, p3, p4, p5, p6⟩ := h
@@ -79,9 +75,9 @@ theorem holds : hsInvChk () = true := by
   have c21 := cent_cn (k := 21) (by norm_num)
   have c34 := cent_cn (k := 34) (by norm_num)
   unfold hsInvChk
-  rw [cperm (k := 12) (by norm_num), cperm (k := 21) (by norm_num), cperm (k := 34) (by norm_num),
-    cent_tab (k := 12) (by norm_num), cent_tab (k := 21) (by norm_num),
-    cent_tab (k := 34) (by norm_num), pg_tab (j := 0) (by norm_num), pg_tab (j := 1) (by norm_num),
+  rw [KernelSporSch.HS72.permOK_T (k := 12) (by norm_num), KernelSporSch.HS72.permOK_T (k := 21) (by norm_num), KernelSporSch.HS72.permOK_T (k := 34) (by norm_num),
+    CFSG.KD.LQT.TB.cent_tab (k := 12) (by norm_num), CFSG.KD.LQT.TB.cent_tab (k := 21) (by norm_num),
+    CFSG.KD.LQT.TB.cent_tab (k := 34) (by norm_num), pg_tab (j := 0) (by norm_num), pg_tab (j := 1) (by norm_num),
     invol_of c12 i12, invol_of c21 i21, invol_of c34 i34, pair_of (by norm_num) c12 ca p1,
     pair_of (by norm_num) c12 cb p2, pair_of (by norm_num) c21 ca p3,
     pair_of (by norm_num) c21 cb p4, pair_of (by norm_num) c34 ca p5,
@@ -95,7 +91,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate7416 : CFSG.Quasithin.F7Two.hsInvChk () = true := CertificateChecks.Batch7416.holds
 
 end Certificates

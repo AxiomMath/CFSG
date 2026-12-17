@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.TitsOvergroupCheck
 public import CFSG.LocalAnalysis.StandardType.SylowPairOvergroup
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MaxD2PermSound
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -44,7 +45,7 @@ variable {D : PairData} {S : List (Equiv.Perm (Fin D.n))}
 theorem Sound.gi (hS : Sound D S) :
     ∀ j, TabRep ((giT D).getD j (idTab D.n)) (S.getD j 1)⁻¹ := by
   have h := hS.inv
-  simp only [checkInv, allBelow_eq_true, Bool.and_eq_true, beq_iff_eq] at h
+  simp only [checkInv, KS.BfsReplay.allBelow_iff, Bool.and_eq_true, beq_iff_eq] at h
   exact CFSG.AGLEmbedding.MaxD2.inv_rep_of_check (S := S) (gs := D.gT) (gi := giT D)
     hS.rep (by simp [giT]) h
 
@@ -93,14 +94,14 @@ theorem card_pairN (hS : Sound D S) (h : checkN D = true) :
 
 theorem enum_pairSide (hS : Sound D S) (h : checkSide D = true) {k : ℕ} (hk : k < D.sideW.length) :
     Enumerates (pairSide D S k) (sideEnum D k).tabs.toList := by
-  simp only [checkSide, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at h
+  simp only [checkSide, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
   exact CFSG.AGLEmbedding.MaxD2.enumerates_of_words S D.gT (giT D) hS.rep hS.gi
     (D.sideW.getD k []) (h.2 k hk).1
 
 theorem card_pairSide (hS : Sound D S) (h : checkSide D = true) {k : ℕ} (hk : k < D.sideW.length) :
     Nat.card (pairSide D S k) = D.sideOrder.getD k 0 := by
   have h' := h
-  simp only [checkSide, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at h'
+  simp only [checkSide, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h'
   rw [(enum_pairSide hS h hk).card, Array.length_toList, (h'.2 k hk).2]
 
 theorem pairN_le_normalizer (hS : Sound D S) (hP : checkP D = true)
@@ -111,7 +112,7 @@ theorem pairN_le_normalizer (hS : Sound D S) (hP : checkP D = true)
   intro a ha
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
   have hj' : j < D.nW.length := by simpa using hj
-  refine CFSG.AGLEmbedding.MaxD2.mem_normalizer_of_conj_gens
+  refine mem_normalizer_closure
     (A := {g | g ∈ D.pW.map (wordVal S)}) ?_
   intro s hs
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hs
@@ -135,7 +136,7 @@ theorem repT_rep (hS : Sound D S) :
 
 theorem repI_rep (hS : Sound D S) (hinvs : invsOK D.n (repT D) (repI D) = true) :
     ∀ j, TabRep ((repI D).getD j (idTab D.n)) ((pairReps D S).getD j 1)⁻¹ := by
-  simp only [invsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hinvs
+  simp only [invsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hinvs
   exact CFSG.AGLEmbedding.MaxD2.inv_rep_of_check (gs := repT D) (gi := repI D)
     (repT_rep hS) hinvs.1 hinvs.2
 

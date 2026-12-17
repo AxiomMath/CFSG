@@ -29,7 +29,7 @@ theorem perfect_le_Kp (S : Setting146 G T M) (c23 : Conc14623 T M)
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
   have hUc : ∀ x ∈ uOfL22 T M, ∀ y ∈ uOfL22 T M, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm hUab hx hy
+    StandardType.a8nr_comm_of_mem hUab hx hy
   have hHU : mcOf T ≤ Subgroup.normalizer (uOfL22 T M : Set G) := le_normalizer_conjClosure _ _
   have hUN : uOfL22 T M ≤ Subgroup.normalizer (Zz : Set G) := S.conjClosure_le_normalizer_Z hG
   have hKH : K ≤ mcOf T := le_of_mem_cComp hK
@@ -119,7 +119,7 @@ theorem perfect_le_Kp (S : Setting146 G T M) (c23 : Conc14623 T M)
   have hQN : Kp ≤ Subgroup.normalizer (pCoreOf 2 (mcOf T) : Set G) :=
     hKpH.trans (le_normalizer_pCoreOf 2 (mcOf T))
   have hcore := (cComp_commutator_perfectCore hKp (pCoreOf_le 2 (mcOf T))
-    (isSolvable_pCoreOf_two (mcOf T)) hQN).2
+    (Vol2.Ch11.SecS.isSolvable_pCoreOf_two (mcOf T)) hQN).2
   have hPcore : P ≤ perfectCore (Kp ⊔ pCoreOf 2 (mcOf T)) :=
     le_perfectCore_of_perfect (fun p hp => by rw [sup_comm]; exact hpQ p hp) hP
   rwa [hcore] at hPcore

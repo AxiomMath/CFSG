@@ -49,6 +49,8 @@ import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -82,7 +84,7 @@ theorem ggPComponent_radical_eq_commutator {p : ℕ} [Fact p.Prime] {H A J : Sub
   have hJN' : J ≤ Subgroup.normalizer (N : Set G) := hJA.trans hAN
   have hJNbot : J ⊓ N = ⊥ := by
     have hX : J ≤ Subgroup.normalizer ((J ⊓ N : Subgroup G) : Set G) := fun j hj =>
-      ggMem_normalizer_inf_of (Subgroup.le_normalizer hj) (hJN' hj)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hj) (hJN' hj)
     rcases ggLe_center_or_eq_of_normalized hJq inf_le_left hX with hc | heq
     · rw [eq_bot_iff]
       intro z hz
@@ -139,7 +141,7 @@ theorem ggPComponent_radical_eq_commutator {p : ℕ} [Fact p.Prime] {H A J : Sub
     refine le_antisymm (Subgroup.map_mono (Subgroup.subgroupOf_mono H hJMA)) ?_
     rintro _ ⟨⟨a, haH⟩, ha, rfl⟩
     have ha' : a ∈ J ⊔ N := hAeq ▸ (Subgroup.mem_subgroupOf.mp ha)
-    obtain ⟨j, hj, n, hn, rfl⟩ := ggExists_mul_of_mem_sup_of_le_normalizer hJN' ha'
+    obtain ⟨j, hj, n, hn, rfl⟩ := mem_sup_prod hJN' ha'
     obtain ⟨w, hw, hwn⟩ := hNO hn
     refine ⟨⟨j, hAH (hJA hj)⟩, Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_left hj), ?_⟩
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
@@ -155,7 +157,7 @@ theorem ggPComponent_radical_eq_commutator {p : ℕ} [Fact p.Prime] {H A J : Sub
   have hNM : N = M := by
     refine le_antisymm (fun n hn => ?_) hMN
     have hn' : n ∈ J ⊔ M := hJMeq ▸ hNA hn
-    obtain ⟨j, hj, m, hm, hjm⟩ := ggExists_mul_of_mem_sup_of_le_normalizer hJMn hn'
+    obtain ⟨j, hj, m, hm, hjm⟩ := mem_sup_prod hJMn hn'
     have hjN : j ∈ N := by
       have h : j = n * m⁻¹ := by rw [← hjm]; group
       rw [h]
@@ -195,7 +197,7 @@ theorem ggPComponent_eq_of_oddRadical_of_actor {p : ℕ} [Fact p.Prime] {H A J Q
     intro h k hh hk
     exact (Subgroup.mem_normalizer_iff.mp (hAN hk) h).mp hh
   have hNe : IsSubnormal (N ⊓ Subgroup.centralizer {e₁}) (H ⊓ Subgroup.centralizer {e₁}) :=
-    ggIsSubnormal_inf (IsSubnormal.step hNA hNnormal hA.2.1) _
+    IsSubnormal.inf (IsSubnormal.step hNA hNnormal hA.2.1) _
   have hcent : ∀ s ∈ Q₂, ∀ n ∈ N ⊓ Subgroup.centralizer {e₁}, s * n = n * s := by
     rcases isComponentOf_le_or_commutator_eq_bot hQ₂ hNe with hle | hbot
     · refine absurd (eq_bot_iff.mpr ?_) hQ₂ne
@@ -216,7 +218,7 @@ theorem ggPComponent_eq_of_oddRadical_of_actor {p : ℕ} [Fact p.Prime] {H A J Q
     Subgroup.mem_centralizer_iff.mpr fun n hn => (hQN s hs n hn).symm
   have hJN1 : N = ⊥ := by
     rcases ggLe_center_or_eq_of_normalized hJ.2.2 inf_le_left
-        (fun j hj => ggMem_normalizer_inf_of (Subgroup.le_normalizer hj) (hCn (hJN' hj))) with hc | heq
+        (fun j hj => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hj) (hCn (hJN' hj))) with hc | heq
     · refine absurd (eq_bot_iff.mpr fun s hs => ?_) hC
       have hsZ : (⟨s, hCJ hs⟩ : ↥J) ∈ Subgroup.center ↥J := Subgroup.mem_center_iff.mpr fun w =>
         Subtype.ext (Subgroup.mem_centralizer_iff.mp (hc (hQC hs)) w w.2)
@@ -304,7 +306,7 @@ theorem ggPComponent_eq_of_oddRadical_of_Sp4 {p : ℕ} [Fact p.Prime] {H A J : S
       have h := congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨κ g, hκJ ▸ MonoidHom.mem_range.mpr ⟨g, rfl⟩⟩)
       simp only [map_mul, hs]
       exact h)
-    rw [CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by norm_num),
+    rw [Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num),
       Subgroup.mem_bot] at hsZ
     exact Subgroup.mem_bot.mpr (Subtype.ext (by rw [← hs, hsZ, map_one, OneMemClass.coe_one]))
   refine ggPComponent_eq_of_oddRadical_of_SL2 _ lam hlam _ (IsConj.refl _) he₁ hA hJA hJ hpJ hJZ hxA hxp hxc

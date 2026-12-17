@@ -2,6 +2,7 @@ module
 
 public import CFSG.Mathlib.GroupTheory.Basic
 public import CFSG.LocalAnalysis.SignalizerFunctor.ClassTwoQuadraticPairing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.PCore.PrimeSetCore
 import CFSG.Foundations.MaxOrderThompsonImage
 public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -116,27 +117,12 @@ private theorem actionPrimeCore_eq_quotientActionPrimeCore [Finite G] {P : Type*
     actionPrimeCore p ρ = Helpers.quotientActionPrimeCore p ρ.ker := by
   rw [actionPrimeCore, pCore_eq_helpersPrimeSetCore hp, Helpers.quotientActionPrimeCore]
 
-private theorem conjNormal_ker_eq_centralizer (U : Subgroup G) [U.Normal] :
-    (MulAut.conjNormal : G →* MulAut U).ker = Subgroup.centralizer (U : Set G) := by
-  ext x
-  simp only [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h u hu
-    have he : x * u * x⁻¹ = u := congrArg Subtype.val (MulEquiv.congr_fun h ⟨u, hu⟩)
-    calc u * x = x * u * x⁻¹ * x := by rw [he]
-      _ = x * u := by group
-  · intro h
-    ext u
-    change x * u.val * x⁻¹ = u.val
-    rw [← h u.val u.property]
-    group
-
 private theorem actionPrimeCore_conjNormal [Finite G] {p : ℕ} (hp : p.Prime) (U : Subgroup G)
     [U.Normal] :
     actionPrimeCore p (MulAut.conjNormal : G →* MulAut U) =
       Helpers.conjugationActionPrimeCore p U := by
   simp only [actionPrimeCore_eq_quotientActionPrimeCore hp, Helpers.conjugationActionPrimeCore,
-    conjNormal_ker_eq_centralizer]
+    ker_conjNormal]
 
 private theorem zjActionCommutator_conjNormal (U : Subgroup G) [U.Normal] (u : U) (x : G) :
     (zjActionCommutator (MulAut.conjNormal : G →* MulAut U) u x).val =

@@ -141,7 +141,7 @@ theorem sq_mem_pCore_of_mem {L : Subgroup Γ} (hL : L ∈ I) {u : Γ} (hu : u �
   have hnorm : ∀ g : Γ, g * u ^ 2 * g⁻¹ ∈ Subgroup.zpowers (u ^ 2) →
       g⁻¹ * u ^ 2 * g⁻¹⁻¹ ∈ Subgroup.zpowers (u ^ 2) →
       g ∈ Subgroup.normalizer (Subgroup.zpowers (u ^ 2) : Set Γ) := fun g h1 h2 =>
-    CFSG.Quasithin.B6.mem_normalizer_of_forall_mem (hconj g h1)
+    r5e_mem_normalizer_of_conj (hconj g h1)
       (fun y hy => by simpa using hconj g⁻¹ h2 y hy)
   have hN : H ≤ Subgroup.normalizer (Subgroup.zpowers (u ^ 2) : Set Γ) := by
     refine iSup₂_le fun L' hL' g hg => ?_

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreGL2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreGU2
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open CFSG.Blueprint CFSG.Open CFSG.GH74.GLS.IVK CFSG.GH74.GLS.IVK.Proofs2
   CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
-
-theorem odd_of_card_one_or_three {m : ℕ} (h : m = 1 ∨ m = 3) : Odd m := by
-  rcases h with rfl | rfl <;> decide
 
 theorem oddCore_centralizer_of_lieModel_psl33 {Y : Type} [Group Y] [Finite Y]
     (h : LieModel Y .PSL 3 3 1) {z : Y} (hz : orderOf z = 2) :
@@ -24,7 +22,7 @@ theorem oddCore_centralizer_of_lieModel_psl33 {Y : Type} [Group Y] [Finite Y]
     ivk_4_1a_L3 Y 3 1 Nat.prime_three (by norm_num) hLn z hz
   have hF3 : Nat.card F' = 3 := by rw [hF'card]; norm_num
   exact oddCore_eq_bot_of_mulEquiv e'.symm
-    (oddCore_quotient_eq_bot_of_odd (oddCore_gl2_eq_bot F' hF3) N (odd_of_card_one_or_three hNcard))
+    (oddCore_quotient_eq_bot_of_odd (oddCore_gl2_eq_bot F' hF3) N (odd_card_N hNcard))
 
 theorem oddCore_centralizer_of_lieModel_psu33 {Y : Type} [Group Y] [Finite Y]
     (h : LieModel Y .PSU 3 3 1) {z : Y} (hz : orderOf z = 2) :
@@ -37,6 +35,6 @@ theorem oddCore_centralizer_of_lieModel_psu33 {Y : Type} [Group Y] [Finite Y]
     ivk_4_1a_U3 Y 3 1 Nat.prime_three (by norm_num) hLn z hz
   have hF9 : Nat.card F' = 9 := by rw [hF'card]; norm_num
   exact oddCore_eq_bot_of_mulEquiv e'.symm
-    (oddCore_quotient_eq_bot_of_odd (oddCore_gu2_eq_bot hF9) N (odd_of_card_one_or_three hNcard))
+    (oddCore_quotient_eq_bot_of_odd (oddCore_gu2_eq_bot hF9) N (odd_card_N hNcard))
 
 end CFSG.OddStandard.SmallF3.Omega

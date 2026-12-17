@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRootCentKGStructPSUBlock
 public import CFSG.LocalAnalysis.StandardType.GGRootCentKGMarkingSU
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -17,19 +18,6 @@ open CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree
 open CFSG.LieType.BorelTits (unitaryInvolution)
 
 variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] [CharP K 2] in
-private theorem diag_comm_one_add_single {n : ℕ} (t : Fin n → K) {i j : Fin n}
-    (h : t i = t j) :
-    Matrix.diagonal t * (1 + Matrix.single i j (1 : K)) =
-      (1 + Matrix.single i j (1 : K)) * Matrix.diagonal t := by
-  rw [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one]
-  ext a c
-  simp only [Matrix.add_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.single_apply]
-  split_ifs with hac
-  · obtain ⟨rfl, rfl⟩ := hac
-    rw [h, mul_one, one_mul]
-  · simp
 
 omit [Finite K] [CharP K 2] in
 private theorem commute_single_of_commute_add {n : ℕ} {M : Matrix (Fin n) (Fin n) K}
@@ -79,11 +67,7 @@ private theorem diagGL_comm_rootU (_h : UnitaryFieldData 2 f K) {k : ℕ}
         (RootDetectSU.diagGL t ht : GL (Fin (k + 2)) K) := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, RootDetectSU.coe_diagGL, AutPSU.coe_rootU (by omega)]
-  exact diag_comm_one_add_single t (by rw [h0, hl])
-
-private theorem eq_zero_or_eq_last_of_not_mem_mid {k : ℕ} {c : Fin (k + 2)}
-    (hc : c ∉ Set.range (mid (m := k))) : c = 0 ∨ c = Fin.last (k + 1) :=
-  RCSTSU.eq_zero_or_eq_last_of_not_mem hc
+  exact CFSG.diag_comm_one_add_single t (by rw [h0, hl])
 
 private theorem mat_eq_diag_mul_iota_of_mem_suL (h : UnitaryFieldData 2 f K) {k : ℕ}
     (hk : 2 ≤ k) {x : SU (unitaryInvolution K 2 f) (k + 2)} (hx : x ∈ suL h (k + 1)) :
@@ -158,7 +142,7 @@ private theorem mat_eq_diag_mul_iota_of_mem_suL (h : UnitaryFieldData 2 f K) {k 
         omega
       rw [iotaMat_mid, one_mul]
       rfl
-  · rcases eq_zero_or_eq_last_of_not_mem_mid ham with rfl | rfl
+  · rcases RCSTSU.eq_zero_or_eq_last_of_not_mem ham with rfl | rfl
     · rw [ite_eq_left (Or.inl rfl)]
       rw [iotaMat_isBlkOn _ 0 b (Or.inl RootCentSU.zero_not_mem_range_mid),
         Matrix.one_apply, hrow0 b]
@@ -255,7 +239,7 @@ private theorem sum_mid_eq {M : Type*} [AddCommMonoid M] {k : ℕ} (F : Fin (k +
   · intro x _ hx
     have hx' : x ∉ Set.range (mid (m := k)) := by
       simpa [Finset.mem_image] using hx
-    rcases eq_zero_or_eq_last_of_not_mem_mid hx' with rfl | rfl
+    rcases RCSTSU.eq_zero_or_eq_last_of_not_mem hx' with rfl | rfl
     · exact h0
     · exact hl
 
@@ -297,7 +281,7 @@ private theorem diagonal_eq_iotaMat_of_eq_one_outside {k : ℕ} {d : Fin (k + 2)
     by_cases hab' : a = b
     · subst hab'
       rw [ite_eq_left rfl, Matrix.one_apply_eq]
-      rcases eq_zero_or_eq_last_of_not_mem_mid (c := a) (by
+      rcases RCSTSU.eq_zero_or_eq_last_of_not_mem (c := a) (by
         rcases hab with h | h
         · exact h
         · exact h) with rfl | rfl

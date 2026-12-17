@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8CuZero
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,7 +36,7 @@ theorem hW_of_exists {y : V} (hy : ∀ s : Fin 3, Th ρ s y = 0 ∨ Th ρ s y = 
       · rw [hts] at hne
         rcases hy s with h' | h'
         · exact absurd h' hne
-        · rw [h', add_self_zmod2]
+        · rw [h', f2_add_self]
       · exact absurd (hl t ht') hne
 
 theorem eigen_of_simple {ρ : Representation (ZMod 2) G6 V} (hρ : IsSimpleRep ρ) [Finite V]

@@ -312,3 +312,15 @@ theorem range_le {X : Type*} [Group X] (ι : MC →* X) {H : Subgroup X}
 end MC
 
 end CFSG.ComponentClassification.HSFLit.Sec8
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.KD8c
+open CFSG
+open Sec8
+
+public theorem MC_hom_ext {Y : Type*} [Group Y] {f g : MC →* Y} (h : ∀ x ∈ MC.gens, f x = g x)
+    (x : MC) : f x = g x := by
+  rw [MC.nf_spec x, map_nfProd, map_nfProd, List.map_congr_left h]
+
+end CFSG.ComponentClassification.HSFLit.KD8c

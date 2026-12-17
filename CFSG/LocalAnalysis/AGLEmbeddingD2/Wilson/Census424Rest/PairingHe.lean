@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.HeKFact
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.McL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,7 +44,7 @@ theorem he_dichotomy {X : Type} [Group X] [Finite X] (e : X ≃* heP)
         = Nat.card ↥((centralizer ({c} : Set X)).map φ.toMonoidHom) :=
           (Subgroup.card_map_of_injective φ.injective).symm
       _ = Nat.card ↥(centralizer ({φ c} : Set heP)) := by
-          rw [Proving.centralizer_map_mulEquiv_wilson φ c]
+          rw [map_centralizer_singleton_eq φ c]
       _ = Nat.card ↥(centralizerIn heP (φ c : Perm (Fin 8330))) := card_centralizer_heP _
       _ = 504 := by rw [hφ]; exact card_cent_B
 

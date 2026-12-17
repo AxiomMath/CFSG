@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionInvolutionCountConjugation
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionInvolutionCountAction
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionInvolutionCountFusion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -65,7 +66,7 @@ theorem fixedPairIncidence_card_of_double_transitivity [Finite G] [Finite Ω]
         Nat.card (classFixPair u a b) :=
     (Nat.card_congr (fixedPairProjectionFiberEquiv u p)).trans
       (classFixPair_card_eq_of_doubly_transitive hdouble u _ _ a b p.property hab)
-  rw [card_eq_card_mul_constant_fiber (fixedPairProjection (Ω := Ω) u) _ hf,
+  rw [card_eq_card_mul_of_fiber (fixedPairProjection (Ω := Ω) u) _ hf,
     orderedDistinctPairs_card]
 
 abbrev movingIncidence (u : G) : Type _ :=
@@ -123,7 +124,7 @@ theorem movingIncidence_card_of_double_transitivity [Finite G] [Finite Ω]
         Nat.card (classFlipPair u a b) :=
     (Nat.card_congr (movingProjectionFiberEquiv u p)).trans
       (classFlipPair_card_eq_of_doubly_transitive hdouble u _ _ a b p.property hab)
-  rw [card_eq_card_mul_constant_fiber (movingProjection (Ω := Ω) u) _ hf,
+  rw [card_eq_card_mul_of_fiber (movingProjection (Ω := Ω) u) _ hf,
     orderedDistinctPairs_card]
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionInvolutionCount

@@ -13,22 +13,9 @@ open CFSG.Open CFSG.Fischer CFSG.LocalAnalysis.GLTheoremA.LevelLieU6
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.LocalAnalysis.GLTheoremA
 
-theorem elemAbelian_comm {G : Type} [Group G] {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E)
-    {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  obtain ⟨hc⟩ := hE.1
-  exact congrArg Subtype.val (hc.comm (⟨a, ha⟩ : E) ⟨b, hb⟩)
-
 theorem isElemAbelian_of (p : ℕ) {G : Type} [Group G] (E : Subgroup G)
     (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hp : ∀ x ∈ E, x ^ p = 1) : IsElemAbelian p E :=
   ⟨⟨⟨fun a b => Subtype.ext (hc a.1 a.2 b.1 b.2)⟩⟩, hp⟩
-
-theorem isElemAbelian_map {G H : Type} [Group G] [Group H] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (f : G →* H) : IsElemAbelian p (E.map f) := by
-  refine isElemAbelian_of p (E.map f) ?_ ?_
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, elemAbelian_comm hE ha hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hE.2 a ha, map_one]
 
 theorem isElemAbelian_comap {G H : Type} [Group G] [Group H] {p : ℕ} {E : Subgroup H}
     (hE : IsElemAbelian p E) {f : G →* H} (hf : Function.Injective f) :
@@ -37,7 +24,7 @@ theorem isElemAbelian_comap {G H : Type} [Group G] [Group H] {p : ℕ} {E : Subg
   · intro a ha b hb
     apply hf
     rw [map_mul, map_mul]
-    exact elemAbelian_comm hE (a := f a) (b := f b) ha hb
+    exact RankThreeUC.S15.tiPair_comm hE (a := f a) (b := f b) ha hb
   · intro a ha
     apply hf
     rw [map_pow, map_one]
@@ -135,7 +122,7 @@ theorem kU6CentL2eightFact_of_gaps (hA : KU6CentGapOne) (hB : KU6CentGapNine) :
   have hcardE6 : Nat.card (E.map (autTr e)) = Nat.card E :=
     Subgroup.card_map_of_injective (autTr_injective e)
   rw [← hcardE6]
-  exact s6_bound hA hB β hβ3 hβ1 N6 hN6 h7 (E.map (autTr e)) (isElemAbelian_map hE _) hE6C
+  exact s6_bound hA hB β hβ3 hβ1 N6 hN6 h7 (E.map (autTr e)) (RankThree.PartTwo.Sec21.Hering214Even.evenTheta_isElemAbelian_map hE _) hE6C
 
 end CFSG.LocalAnalysis.GLTheoremA.KU6Cent
 

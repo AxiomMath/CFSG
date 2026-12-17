@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmallSylow
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,32 +14,6 @@ open Equiv Equiv.Perm Subgroup
 section PermSym
 
 variable {α : Type*} [DecidableEq α]
-
-theorem apply_mem_pair_of_commute_swap {w : Perm α} {x y : α} (hxy : x ≠ y)
-    (hw : w * swap x y = swap x y * w) :
-    (w x = x ∧ w y = y) ∨ (w x = y ∧ w y = x) := by
-  have h1 : swap (w x) (w y) = swap x y := by
-    rw [swap_apply_apply, hw, mul_inv_cancel_right]
-  have hwxy : w x ≠ w y := fun h => hxy (w.injective h)
-  have hx : w x = x ∨ w x = y := by
-    by_contra hne
-    push Not at hne
-    have h2 := congrArg (fun f : Perm α => f (w x)) h1
-    simp only [swap_apply_left] at h2
-    rw [swap_apply_of_ne_of_ne hne.1 hne.2] at h2
-    exact hwxy h2.symm
-  have hy : w y = x ∨ w y = y := by
-    by_contra hne
-    push Not at hne
-    have h2 := congrArg (fun f : Perm α => f (w y)) h1
-    simp only [swap_apply_right] at h2
-    rw [swap_apply_of_ne_of_ne hne.1 hne.2] at h2
-    exact hwxy h2
-  rcases hx with hx | hx <;> rcases hy with hy | hy
-  · exact absurd (hx.trans hy.symm) hwxy
-  · exact Or.inl ⟨hx, hy⟩
-  · exact Or.inr ⟨hx, hy⟩
-  · exact absurd (hx.trans hy.symm) hwxy
 
 end PermSym
 
@@ -162,7 +137,7 @@ theorem eq_of_mem_center_sylow_sym (hn8 : 8 ≤ n) (hn9 : n ≤ 9) {P : Subgroup
       (∀ i, v (a i) = b i ∧ v (b i) = a i) ∧ ∀ k : Fin n, (∀ i, k ≠ a i ∧ k ≠ b i) → v k = k := by
     intro v hv hvc hv1
     have hpair : ∀ i, (v (a i) = a i ∧ v (b i) = b i) ∨ (v (a i) = b i ∧ v (b i) = a i) :=
-      fun i => apply_mem_pair_of_commute_swap (hab i i) (hvc _ (hσP i))
+      fun i => commute_swap_preserves_pair (hab i i) (hvc _ (hσP i))
     have hfix : ∀ k : Fin n, (∀ i, k ≠ a i ∧ k ≠ b i) → v k = k := by
       intro k hk
       have hvk : ∀ i, v k ≠ a i ∧ v k ≠ b i := by
@@ -198,9 +173,9 @@ theorem eq_of_mem_center_sylow_sym (hn8 : 8 ≤ n) (hn9 : n ≤ 9) {P : Subgroup
     refine ⟨fun i => ?_, hfix⟩
     rcases hpair i with ⟨h1, h2⟩ | h
     · exfalso
-      have hsub : v.support ⊆ (Finset.univ.erase (a i)).erase (b i) := by
+      have hsub : v.supportFinset ⊆ (Finset.univ.erase (a i)).erase (b i) := by
         intro k hk
-        rw [mem_support] at hk
+        rw [mem_supportFinset_iff] at hk
         refine Finset.mem_erase.2 ⟨fun h => hk (h ▸ h2), Finset.mem_erase.2
           ⟨fun h => hk (h ▸ h1), Finset.mem_univ _⟩⟩
       have := Finset.card_le_card hsub

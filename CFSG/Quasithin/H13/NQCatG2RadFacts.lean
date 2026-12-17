@@ -15,30 +15,6 @@ section Transport
 
 variable {Y X : Type*} [Group Y] [Group X] {ι : Y →* X}
 
-theorem centerOf_eq_map_center (A : Subgroup Y) :
-    centerOf A = (Subgroup.center ↥A).map A.subtype := by
-  ext z
-  constructor
-  · rintro ⟨hz, hc⟩
-    refine ⟨⟨z, hz⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.1 hc g g.2
-  · rintro ⟨z', hz', rfl⟩
-    refine ⟨z'.2, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz' ⟨y, hy⟩)
-
-theorem map_centerOf (hι : Function.Injective ι) (A : Subgroup Y) :
-    (centerOf A).map ι = centerOf (A.map ι) := by
-  ext x
-  constructor
-  · rintro ⟨y, ⟨hyA, hyC⟩, rfl⟩
-    refine ⟨Subgroup.mem_map_of_mem ι hyA, Subgroup.mem_centralizer_iff.2 ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.1 hyC a ha]
-  · rintro ⟨⟨y, hyA, rfl⟩, hxC⟩
-    refine ⟨y, ⟨hyA, Subgroup.mem_centralizer_iff.2 fun a ha => hι ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_iff.1 hxC _ (Subgroup.mem_map_of_mem ι ha)
-
 theorem le_centralizer_of_map (hι : Function.Injective ι) {A B : Subgroup Y}
     (h : A.map ι ≤ Subgroup.centralizer (B.map ι : Set X)) :
     A ≤ Subgroup.centralizer (B : Set Y) := fun y hy =>
@@ -47,14 +23,9 @@ theorem le_centralizer_of_map (hι : Function.Injective ι) {A B : Subgroup Y}
     exact Subgroup.mem_centralizer_iff.1 (h (Subgroup.mem_map_of_mem ι hy)) _
       (Subgroup.mem_map_of_mem ι hb))
 
-theorem map_le_normalizer_map {A W : Subgroup Y}
-    (h : A ≤ Subgroup.normalizer (W : Set Y)) :
-    A.map ι ≤ Subgroup.normalizer (W.map ι : Set X) :=
-  (Subgroup.map_mono h).trans (Subgroup.le_normalizer_map ι)
-
 theorem card_center_eq (hι : Function.Injective ι) (A : Subgroup Y) :
     Nat.card (Subgroup.center ↥A) = Nat.card (centerOf (A.map ι)) := by
-  rw [centerOf_eq_map_center, Subgroup.card_map_of_injective (A.map ι).subtype_injective]
+  rw [A1c.centerOf_eq_map_center, Subgroup.card_map_of_injective (A.map ι).subtype_injective]
   exact Nat.card_congr (Subgroup.centerCongr (A.equivMapOfInjective ι hι)).toEquiv
 
 end Transport
@@ -95,7 +66,7 @@ theorem exists_model
     rw [map_perfectCore, hM]
   have hO : (pCoreOf 2 (perfectCore (((parabolicSubgroup Tag.G2 K {i}).subgroupOf
       (adjointGroup Tag.G2 K)).map θ.toMonoidHom))).map ι = parabolicRadical Tag.G2 K {i} := by
-    rw [← G24X3.pCoreOf_map_of_inj ι hι, hK', pCoreOf_perfectCore_parabolic hK hn i]
+    rw [← ASVolI.burnsideB46_pCoreOf_map ι hι, hK', pCoreOf_perfectCore_parabolic hK hn i]
   have hi : i = i1 := by
     rcases G2.fin_two_cases i with rfl | rfl
     · exfalso

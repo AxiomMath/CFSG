@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Proving.CoatomStep
 public import CFSG.HardMathSupport.Timmesfeld.Proving.ProvingFrattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -125,7 +126,7 @@ theorem map_glaPPrimeCoreOf_centralizer_le {X Z : Type*} [Group X] [Finite X] [G
       have hn1 : φ n = 1 := MonoidHom.mem_ker.1 hn
       refine Subgroup.mem_map.2 ⟨(n⁻¹ * y) * u * (n⁻¹ * y)⁻¹,
         GLAPPrimeCoreOf_conj_mem_of_mem_normalizer hp
-          (mem_normalizer_centralizer_of_mem_normalizer hnorm) u hu, ?_⟩
+          (mem_normalizer_centralizer_of_mem hnorm) u hu, ?_⟩
       simp [map_mul, map_inv, hn1]
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ φ)
         (coprime_card_GLAPPrimeCoreOf hp (Subgroup.centralizer (P : Set X)))

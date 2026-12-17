@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.BrauerLinearThree.LocalFacts
 public import CFSG.CharacterTheory.BrauerLinearThree.LocalSetting
 public import CFSG.CharacterTheory.BrauerLinearThree.LocalTools
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -25,20 +27,6 @@ theorem card_dvd_of_isPGroup_of_le {p : ℕ} (hp : p.Prime) {H K : Subgroup G} [
     rw [← hK, ← hn]
     exact (Subgroup.card_dvd_of_le hHK).mul_right l
   exact (Nat.Coprime.pow_left n hR).dvd_of_dvd_mul_right h1
-
-theorem coprime_sub_one_and_add_one {p n : ℕ} (hp : p.Prime) (hpn : p ∣ n) (hn : 1 ≤ n) :
-    Nat.Coprime p (n - 1) ∧ Nat.Coprime p (n + 1) := by
-  constructor
-  · rw [Nat.Prime.coprime_iff_not_dvd hp]
-    intro h
-    have : p ∣ n - (n - 1) := Nat.dvd_sub hpn h
-    rw [Nat.sub_sub_self hn] at this
-    exact hp.one_lt.ne' (Nat.dvd_one.mp this)
-  · rw [Nat.Prime.coprime_iff_not_dvd hp]
-    intro h
-    have : p ∣ (n + 1) - n := Nat.dvd_sub h hpn
-    rw [Nat.add_sub_cancel_left] at this
-    exact hp.one_lt.ne' (Nat.dvd_one.mp this)
 
 end Arith
 
@@ -151,7 +139,7 @@ theorem exists_sylow_two_le_centralizer [Finite G] :
     ∃ S : Sylow 2 G, (S : Subgroup G) ≤ Subgroup.centralizer {J} := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   apply exists_sylow_le_of_factorization_eq 2 (Subgroup.centralizer {J})
-  have hq : Odd (Nat.card F) := odd_card_F h2
+  have hq : Odd (Nat.card F) := odd_card_of_two_ne_zero h2
   have hodd : Odd (Nat.card F ^ 2 * (Nat.card F ^ 2 + Nat.card F + 1)) :=
     hq.pow.mul ((hq.pow.add_odd hq).add_one)
   have hnd : ¬ 2 ∣ Nat.card F ^ 2 * (Nat.card F ^ 2 + Nat.card F + 1) := by
@@ -159,7 +147,7 @@ theorem exists_sylow_two_le_centralizer [Finite G] :
     exact Nat.not_even_iff_odd.mpr hodd
   rw [card_eq_card_centralizer_mul φ hcard,
     Nat.factorization_mul Nat.card_pos.ne' hodd.pos.ne',
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
 
 include hZ hZodd h2 hJ hcard in
 theorem conj_eq_of_mem_centerSub [Finite G] {z : G} (hz : z ∈ centerSub φ) (g : G)

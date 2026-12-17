@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignFourCT
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignLevi
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Finset.Insert
 
 public section
 
@@ -253,8 +255,8 @@ theorem exists_ct_uniRow_three [Finite K] (hKc : Nat.card K = 2 ^ f) (hf : 2 ≤
     (P 0).mem_pieceCore hF hf hn3 j₂ (by simp [hj₂]) (by simp [hj₂]) (hBrank b.2)
   have hfg : ∀ a b, Commute (fA a) (gB b) := fun a b => horth _ (hfA_mem a) _ (hgB_mem b)
   set ρ₀ : ↥(A ⊔ B) →* G := F4Pilot.supLift hcommAB hdisjAB fA gB hfg with hρ₀def
-  have hρA : ∀ a : A, ρ₀ ⟨a, mem_sup_left a.2⟩ = fA a := F4Pilot.supLift_apply_left _ _ hfg
-  have hρB : ∀ b : B, ρ₀ ⟨b, mem_sup_right b.2⟩ = gB b := F4Pilot.supLift_apply_right _ _ hfg
+  have hρA : ∀ a : A, ρ₀ ⟨a, Subgroup.mem_sup_left a.2⟩ = fA a := F4Pilot.supLift_apply_left _ _ hfg
+  have hρB : ∀ b : B, ρ₀ ⟨b, Subgroup.mem_sup_right b.2⟩ = gB b := F4Pilot.supLift_apply_right _ _ hfg
   obtain ⟨φ, hφ0, hφ1, hφne⟩ : ∃ φ : ∀ J : {J : Finset (Fin D.rank) // J.card ≤ 2},
       D.leviAmalgam J →* G,
       (∀ (J : {J : Finset (Fin D.rank) // J.card ≤ 2}) (h : J.1 = J₀) x,
@@ -307,18 +309,18 @@ theorem exists_ct_uniRow_three [Finite K] (hKc : Nat.card K = 2 ^ f) (hf : 2 ≤
           (by rw [← h, ← hJ0]; exact hIJ') (by rw [hJ₀c, hJ₁c]))
         rw [hφ0 J hJ0]
         have hIJ₀ : I.1 ⊆ J₀ := hJ0 ▸ hIJ'
-        rcases subset_singleton_or_of_subset_pair_ctua hIJ₀ hI0 with hIa | hIb
+        rcases subset_singleton_or_of_subset_pair hIJ₀ hI0 with hIa | hIb
         · have hyA : (y : SU σ (2 * 3 + ε)) ∈ A := by
             rw [← hxy]
             exact CFSG.LieType.CurtisTits.levi_mono _ hIa x.2
-          change _ = ρ₀ ⟨((⟨y, hyA⟩ : A) : SU σ (2 * 3 + ε)), mem_sup_left hyA⟩
+          change _ = ρ₀ ⟨((⟨y, hyA⟩ : A) : SU σ (2 * 3 + ε)), Subgroup.mem_sup_left hyA⟩
           rw [hρA]
           exact hsame I hI0 hI1 2 x (Subgroup.inclusion hA2 ⟨y, hyA⟩) hxy
             ((hsub1 I.1 j₀ hIa).imp (hk2 I.1) id)
         · have hyB : (y : SU σ (2 * 3 + ε)) ∈ B := by
             rw [← hxy]
             exact CFSG.LieType.CurtisTits.levi_mono _ hIb x.2
-          change _ = ρ₀ ⟨((⟨y, hyB⟩ : B) : SU σ (2 * 3 + ε)), mem_sup_right hyB⟩
+          change _ = ρ₀ ⟨((⟨y, hyB⟩ : B) : SU σ (2 * 3 + ε)), Subgroup.mem_sup_right hyB⟩
           rw [hρB]
           exact hsame I hI0 hI1 0 x (Subgroup.inclusion hB0 ⟨y, hyB⟩) hxy
             (Or.inl (hk0 I.1 fun h => hj02 (Finset.mem_singleton.1 (hIb h))))
@@ -331,7 +333,7 @@ theorem exists_ct_uniRow_three [Finite K] (hKc : Nat.card K = 2 ^ f) (hf : 2 ≤
             (by rw [← h, ← hJ1]; exact hIJ') (by rw [hJ₀c, hJ₁c])).symm
           rw [hφ1 J hJ1]
           have hIJ₁ : I.1 ⊆ J₁ := hJ1 ▸ hIJ'
-          rcases subset_singleton_or_of_subset_pair_ctua hIJ₁ hI1 with hIa | hIb
+          rcases subset_singleton_or_of_subset_pair hIJ₁ hI1 with hIa | hIb
           · have hyL : (y : SU σ (2 * 3 + ε)) ∈ rankOne D.rootGroup j₀ := by
               rw [← hxy]
               have h1 := CFSG.LieType.CurtisTits.levi_mono _ hIa x.2

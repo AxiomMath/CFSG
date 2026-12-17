@@ -30,7 +30,7 @@ theorem restrictOnR'_injective {H : Subgroup (GLV V)} {I I' : Submodule (ZMod 2)
       (((e : GLV ↥I) ⟨u, hu⟩ : ↥I) : V)) ht
     exact this
   apply Subtype.ext
-  exact eq_one_of_centralizes_compl hc h1 t.2.2
+  exact eq_one_of_fixes_isCompl hc h1 t.2.2
 
 theorem restrictOnR'_surjective {H : Subgroup (GLV V)} {I I' : Submodule (ZMod 2) V}
     (hI : Invariant H I)
@@ -148,7 +148,7 @@ theorem component_eq_of_le_simple {R' : Subgroup (GLV V)} (hR'Γ : R' ≤ Γ)
   have hsub : IsSubnormal (R' ⊓ L) R' :=
     CFSG.Quasithin.B113.isSubnormal_inf_of_le hyp.component.2.1 hR'Γ
   rw [inf_eq_right.2 hL] at hsub
-  have hN : (L.subgroupOf R').IsSubnormal := CFSG.Quasithin.B113.subgroupOf_isSubnormal hsub
+  have hN : (L.subgroupOf R').IsSubnormal := IsSubnormal.subgroupOf hsub
   rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hsimp hN with h | h
   · exfalso
     obtain ⟨l, hl, hl1⟩ := hyp.exists_ne_one_mem_L
@@ -199,7 +199,7 @@ theorem III_of_nondeg (hq : IsQuotientOfSQTKTauCeti ↥Γ) (hSQT : SectionSQTInp
   have hLne : ∃ r ∈ centralizerOn (normalClosure Γ L) (conjSub x I), r ≠ 1 :=
     ⟨l₀, hL hl₀L, hl₀1⟩
   have hnoI : ∀ r ∈ centralizerOn (normalClosure Γ L) (conjSub x I), (∀ u ∈ I, r u = u) →
-      r = 1 := fun r hr hu => eq_one_of_centralizes_compl hc hu hr.2
+      r = 1 := fun r hr hu => eq_one_of_fixes_isCompl hc hu hr.2
   have hmapL : L.map (MulAut.conj x).toMonoidHom = centralizerOn (normalClosure Γ L) I := by
     have h1 := map_conj_centralizerOn hx2 hxH (U := I)
     refine le_antisymm ?_ ?_

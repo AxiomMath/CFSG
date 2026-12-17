@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.C56Red
 public import CFSG.Quasithin.MS93.S310A
 public import CFSG.Quasithin.MS93.S512NMod
 public import CFSG.Quasithin.MS93.S5BAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,8 +56,8 @@ theorem mem_dSub_of_comm (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : PUHyp 
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hDn : stab _ (baseA (puAmalgam h.le)) ≤
       Subgroup.normalizer (S5.dSub h.le L (baseA _) : Set (puAmalgam h.le).Universal) :=
-    S310.le_normalizer_inf (stab_le_normalizer_qv _ _)
-      (le_normalizer_centralizer (stab_le_normalizer_puTrans h.le hLn _))
+    le_normalizer_inf' (stab_le_normalizer_qv _ _)
+      (le_normalizer_centralizer_of_le_normalizer (stab_le_normalizer_puTrans h.le hLn _))
   have hUst : S5.uSub h.le L (baseA (puAmalgam h.le)) ≤ stab _ (baseA (puAmalgam h.le)) := by
     rw [S5.uSub_baseA h, puAmalgam.stab_baseA]
     exact imM_mono h.le (Uq_le h.L_le)
@@ -83,7 +85,7 @@ theorem mem_dSub_of_comm (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : PUHyp 
       ((puAmalgam h.le).ofA t₀)⁻¹ = (puAmalgam h.le).ofA u₀ * d →
       MSP.mat (a t₀) *ᵥ w = w := by
     intro t₀ ht₀
-    have h1 := key _ (ofA_mem_stab_baseA h.le t₀) ht₀
+    have h1 := key _ (S38E.ofA_mem_stab_baseA h.le t₀) ht₀
     rw [S5.dSub_baseA h, ← map_inv, ← map_mul, ← map_inv, ← map_mul, ← map_mul,
       ofA_mem_imM_iff] at h1
     have htu : (t₀ : G) * u₀ * (t₀ : G)⁻¹ ∈ Uq M T L :=
@@ -127,7 +129,7 @@ theorem mem_dSub_of_comm (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : PUHyp 
       group
     have hmem : (puAmalgam h.le).ofA (y₀⁻¹ * j * y₀) ∈
         S5.rconj ((puAmalgam h.le).ofA y₀) (Qv _ (baseB (puAmalgam h.le))) := by
-      rw [S5.mem_rconj, e]
+      rw [S5B.mem_rconj, e]
       exact hJβ j (Subgroup.mem_subgroupOf.1 hj)
     have h1 := hfix _ (hry _ hmem)
     have e3 : a (y₀⁻¹ * j * y₀) = (a y₀)⁻¹ * a j * a y₀ := by simp [map_mul, map_inv]
@@ -162,17 +164,17 @@ theorem mem_dSub_of_comm (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : PUHyp 
     refine sup_le (sup_le ?_ ?_) ?_
     · intro e he
       have heα : e ∈ stab _ (baseA (puAmalgam h.le)) := by
-        have h1 := hEst ((S5.mem_rconj).1 he)
+        have h1 := hEst ((S5B.mem_rconj).1 he)
         have e2 : e = ((puAmalgam h.le).ofA y₀)⁻¹ *
             ((puAmalgam h.le).ofA y₀ * e * ((puAmalgam h.le).ofA y₀)⁻¹) *
             (puAmalgam h.le).ofA y₀ := by group
         rw [e2]
-        exact mul_mem (mul_mem (inv_mem (ofA_mem_stab_baseA h.le y₀)) h1)
-          (ofA_mem_stab_baseA h.le y₀)
+        exact mul_mem (mul_mem (inv_mem (S38E.ofA_mem_stab_baseA h.le y₀)) h1)
+          (S38E.ofA_mem_stab_baseA h.le y₀)
       rw [puAmalgam.stab_baseA] at heα
       obtain ⟨m, -, rfl⟩ := heα
       refine ⟨m, (hmemFx m).2 ?_, rfl⟩
-      have h1 := hEle ((S5.mem_rconj).1 he)
+      have h1 := hEle ((S5B.mem_rconj).1 he)
       have e4 : (puAmalgam h.le).ofA y₀ * (puAmalgam h.le).ofA m *
           ((puAmalgam h.le).ofA y₀)⁻¹ = (puAmalgam h.le).ofA (y₀ * m * y₀⁻¹) := by
         simp [map_mul, map_inv]
@@ -192,7 +194,7 @@ theorem mem_dSub_of_comm (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : PUHyp 
       obtain ⟨m, hm, rfl⟩ := hEle he
       exact ⟨m, (hmemFx m).2 ((MSP.mem_fixer.1 hm) w hwl), rfl⟩
     · intro e he
-      rw [S5B.qv_baseA_eq h] at he
+      rw [S5.qv_baseA_eq h] at he
       obtain ⟨m, hm, rfl⟩ := he
       refine ⟨m, (hmemFx m).2 ?_, rfl⟩
       have h2 : a m = 1 := by
@@ -201,7 +203,7 @@ theorem mem_dSub_of_comm (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : PUHyp 
       rw [h2, MSP.mat_one, Matrix.one_mulVec]
   have hw0 : w = 0 := by
     refine S5.eq_zero_of_fixed_aL hd h nv fun l' hl' => ?_
-    obtain ⟨m, hm, hme⟩ := hle (ofA_mem_stab_baseA h.le ⟨l', h.L_le hl'⟩)
+    obtain ⟨m, hm, hme⟩ := hle (S38E.ofA_mem_stab_baseA h.le ⟨l', h.L_le hl'⟩)
     rw [(puAmalgam h.le).ofA_injective hme] at hm
     exact (hmemFx _).1 hm
   have hu₀C : (u₀ : G) ∈ Subgroup.centralizer (L : Set G) := (nv.vec_eq_zero_iff _).1 hw0

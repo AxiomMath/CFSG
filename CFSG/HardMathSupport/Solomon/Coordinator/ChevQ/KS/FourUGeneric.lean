@@ -219,7 +219,7 @@ theorem fourUFixedSLOB_e6 (h : Bal209Two) : FourUFixedSLOB Bal209TwoIndex := by
   intro X _ _ hKG K B a J hK hBSC hBN hrank haB hJ hJq hJL hBJ
   have hJcomp := KSF4Kit.isComponentOf_centralizer_of_glaPComponent hK hJ hJq
   have hBel : IsElemAbelian 3 B := hBSC.2.1
-  have hBC : B ≤ Subgroup.centralizer ({a} : Set X) := le_centralizer_of_elemAbelian hBel haB
+  have hBC : B ≤ Subgroup.centralizer ({a} : Set X) := RankThree.PartTwo.Sec21.Item211Res2Proof.le_centralizer_of_mem hBel haB
   set C := Subgroup.centralizer ({a} : Set X) with hCdef
   obtain ⟨hJC, hsubJ, hJq'⟩ := hJcomp
   have hsub' : CFSG.Open.IsSubnormal (J.subgroupOf C) ⊤ :=
@@ -237,7 +237,7 @@ theorem fourUFixedSLOB_e6 (h : Bal209Two) : FourUFixedSLOB Bal209TwoIndex := by
     intro k
     simpa [Subgroup.mem_subgroupOf] using hN (k : X)
   have hLie : IsLieQuot ↥(J.subgroupOf C) Bal209TwoIndex :=
-    isLieQuot_mulEquiv (Subgroup.subgroupOfEquivOfLe hJC).symm hJL
+    Dickson.Bal207.Glue.isLieQuot_congr (Subgroup.subgroupOfEquivOfLe hJC).symm hJL
   have hrank' : GLATwoLocalRank 3 ↥C ≤ CFSG.Open.pRank 3 (B.subgroupOf C) := by
     have h1 := glaTwoLocalRank_subgroup_le Nat.prime_three C
     have h2 := pRank_map_eq_of_injective (by norm_num : 1 < 3) C.subtype C.subtype_injective

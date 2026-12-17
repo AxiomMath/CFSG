@@ -166,3 +166,14 @@ abbrev Torus.a : Torus k := gen k 1
 abbrev Torus.b : Torus k := gen k 2
 
 end CFSG.CGT.Stroth77
+
+end
+
+namespace CFSG.CGT.Stroth77.Stroth32Cent
+variable {m : ℕ}
+
+public theorem _root_.CFSG.CGT.Stroth77.dvd_of_dvd_two_mul {x : ℤ} (h : (2 : ℤ) ^ (m + 1) ∣ 2 * x) : (2 : ℤ) ^ m ∣ x := by
+  obtain ⟨c, hc⟩ := h
+  exact ⟨c, mul_left_cancel₀ (two_ne_zero : (2 : ℤ) ≠ 0) (by rw [hc, pow_succ]; ring)⟩
+
+end CFSG.CGT.Stroth77.Stroth32Cent

@@ -59,7 +59,7 @@ theorem liftElt_conj (g : adjointGroup .E7 K) (a : Fin Tag.E7.rank → Kˣ)
     rw [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul,
       coe_rootDiagAut, Subgroup.coe_inv]
     simp only [mul_assoc]
-  rw [e, map_mul, map_mul, map_mul, map_mul, map_inv, map_inv, baseChangeGL_rootDiagUnit,
+  rw [e, map_mul, map_mul, map_mul, map_mul, map_inv, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map,
     liftElt]
   group
 
@@ -143,7 +143,7 @@ theorem exists_twisted_reduction {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hf 
   obtain ⟨r, hr, l, hl, -, -, g₁, hg₁G, hconj, hcoc, -⟩ :=
     isFiniteToralTwistReduction_of_reps_exact p hp2 (e := f) hf (map_conj_one_adjointGroup _ L)
       1 (fun b hb => by
-        rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign p f hb, one_mul, inv_one,
+        rw [frobTwistGL_apply, LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p f hb, one_mul, inv_one,
           mul_one]
         rfl)
       e7SignDiagramReps h7.permChar_eq h7.exists_rep h7.coe_kernelPosStabilizer
@@ -168,7 +168,7 @@ theorem exists_twisted_reduction {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hf 
         rootDiagUnit .E7 (signCharTuple (k := L) (signMaskChar .E7 r.mask)) =
           rootDiagUnit .E7 (signCharTuple (k := L) (signMaskChar .E7 r.mask)) *
             baseChangeGL ι (rootDiagUnit .E7 c) := by
-      rw [baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
     have hux : baseChangeGL ι g' * x * (baseChangeGL ι g')⁻¹ =
         rootDiagUnit .E7 (signCharTuple (k := L) (signMaskChar .E7 r.mask)) := by
       have h1 : g₁ * x * g₁⁻¹ = baseChangeGL ι (rootDiagUnit .E7 c) *
@@ -191,7 +191,7 @@ theorem exists_twisted_reduction {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hf 
             group
     have hK' : g' * ((g : ModGL .E7 K) * rootDiagUnit .E7 a) * g'⁻¹ = rootDiagUnit .E7 b := by
       apply hinj
-      rw [map_mul, map_mul, map_inv, map_mul, baseChangeGL_rootDiagUnit, baseChangeGL_rootDiagUnit,
+      rw [map_mul, map_mul, map_inv, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map,
         ← ht]
       exact hux
     set ψ : MulAut (adjointGroup .E7 K) := MulAut.conj ⟨g', hg'⟩ with hψ

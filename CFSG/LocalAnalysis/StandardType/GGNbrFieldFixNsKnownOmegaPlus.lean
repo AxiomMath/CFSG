@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownOmegaPlus
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixNsDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_fixGeom (hm : 4 ≤ m) {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime) 
     exists_not_commute_projOmegaPlus (k := k) (by rw [hcard]; exact hq) hm3
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K m))) = ⊥ := by
     obtain ⟨x, y, hxy⟩ := hna
-    exact TableBOrth.center_eq_bot_of_simple hxy
+    exact center_eq_bot_of_ne hxy
   have hrange : (subfieldInj k hm1).range = ggFixSub f := by
     ext r
     rw [mem_range_subfieldInj_iff k hp hp2 hσ hσk hm3 hσf r, mem_ggFixSub]

@@ -7,7 +7,7 @@ public import CFSG.Certificates.Kernel.MonsterB.ArrBfsSound
 import CFSG.Certificates.Kernel.Spor.PrimSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.PackWord
-public import CFSG.Certificates.Kernel.BfsPinSound
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -56,45 +56,6 @@ theorem genStepB_new {n w m : Nat} {ps : List Nat} {T : Nat → Nat} {t row g k 
     · simp only [h4, ↓reduceIte] at hv
       exact absurd hv h0
 
-theorem pointRecB_eqS {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} (i : Nat) :
-    ∀ r, r ≤ ng → ∀ c, pointRecB n w m ng ps G T E i r c = pointFB n w m ps G T E i r (ng - r) c
-  | 0, _, _ => rfl
-  | r + 1, h, c => by
-    have e1 : Nat.sub (Nat.sub ng r) (nat_lit 1) = ng - (r + 1) := by
-      change ng - r - 1 = ng - (r + 1)
-      omega
-    have e2 : Nat.succ (ng - (r + 1)) = ng - r := by omega
-    have s1 : pointRecB n w m ng ps G T E i (r + 1) c = pointRecB n w m ng ps G T E i r
-        (genStepB n w m ps T (T i) (E i) (G (Nat.sub (Nat.sub ng r) (nat_lit 1)))
-          (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := strictN_app _ _
-    have s2 : pointFB n w m ps G T E i (r + 1) (ng - (r + 1)) c = pointFB n w m ps G T E i r
-        (Nat.succ (ng - (r + 1)))
-        (genStepB n w m ps T (T i) (E i) (G (ng - (r + 1))) (ng - (r + 1)) c) := rfl
-    rw [s1, s2, e1, e2, pointRecB_eqS i r (by omega)]
-
-theorem pointFB_foldlS {n w m : Nat} {ps : List Nat} {G T E : Nat → Nat} (i : Nat) :
-    ∀ len lo c, pointFB n w m ps G T E i len lo c =
-      (List.range' lo len).foldl (fun c k => genStepB n w m ps T (T i) (E i) (G k) k c) c
-  | 0, _, _ => rfl
-  | len + 1, lo, c => by
-    rw [List.range'_succ, List.foldl_cons]
-    exact pointFB_foldlS i len (lo + 1) _
-
-theorem pointStepB_eqS {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} (i c : Nat) :
-    pointStepB n w m ng ps G T E i c = pointFB n w m ps G T E i ng 0 c := by
-  have h := pointRecB_eqS (n := n) (w := w) (m := m) (ng := ng) (ps := ps) (G := G) (T := T)
-    (E := E) i ng (Nat.le_refl ng) c
-  rw [Nat.sub_self] at h
-  rw [← h]
-  unfold pointStepB
-  rw [strictN_app, strictN_app]
-  rfl
-
-theorem pointStepB_foldlS {n w m ng : Nat} {ps : List Nat} {G T E : Nat → Nat} (i c : Nat) :
-    pointStepB n w m ng ps G T E i c =
-      (List.range ng).foldl (fun c k => genStepB n w m ps T (T i) (E i) (G k) k c) c := by
-  rw [pointStepB_eqS, pointFB_foldlS, List.range_eq_range']
-
 theorem foldl_genStepB_zero {n w m : Nat} {ps : List Nat} {G T E : Nat → Nat} (i : Nat) :
     ∀ L : List Nat, L.foldl (fun c k => genStepB n w m ps T (T i) (E i) (G k) k c) 0 = 0
   | [] => rfl
@@ -132,7 +93,7 @@ theorem point_points
     (hP : ∀ i c k, i < c → k < ng → P i → T c = pcomp n w m (G k) (T i) → P c) {i c : Nat}
     (hi : i < c) (hc : ∀ j < c, P j) (h0 : pointStepB n w m ng ps G T E i c ≠ 0) :
     ∀ j < pointStepB n w m ng ps G T E i c, P j := by
-  rw [pointStepB_foldlS] at h0 ⊢
+  rw [pointStepB_foldl] at h0 ⊢
   exact fold_points hP i (List.range ng) (fun k hk => List.mem_range.1 hk) c hi hc h0
 
 theorem run_points
@@ -164,9 +125,6 @@ theorem runFB_points {N : Nat} (h0 : P 0)
 
 end Points
 
-theorem bAnd_eqS (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem seedPt_cons (n w N : Nat) (G T E : Nat → Nat) (i s : Nat) (S : List Nat) :
     seedPt n w N G T E i (s :: S) =
       ((Nat.blt (fget (E i) s 16) N &&
@@ -175,7 +133,7 @@ theorem seedPt_cons (n w N : Nat) (G T E : Nat → Nat) (i s : Nat) (S : List Na
   change Bool.rec (motive := fun _ => Bool) false (seedPt n w N G T E i S)
     (strictB (fget (E i) s 16) fun j => Bool.rec (motive := fun _ => Bool) false
       (Nat.beq (pcomp n w (mask w) (G s) (T i)) (T j)) (Nat.blt j N)) = _
-  rw [strictB_app, bAnd_eqS, bAnd_eqS]
+  rw [CFSG.KS.Raw.strictB_eq, Orb.bAnd_eq, Orb.bAnd_eq]
 
 theorem seedPt_spec {n w N : Nat} {G T E : Nat → Nat} {i : Nat} {S : List Nat}
     (h : seedPt n w N G T E i S = true) : ∀ s ∈ S,

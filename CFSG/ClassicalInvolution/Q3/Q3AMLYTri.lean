@@ -53,7 +53,7 @@ theorem commutes_modOddIn_exactCore3_of_triangle [IsSimpleGroup G] {Ω : Set (Su
     have hbK' : b ∈ K' := hb.1
     have hbz : b ∈ Subgroup.centralizer ({z} : Set G) := hb.2
     have haz' : a * z = z * a := Subgroup.mem_centralizer_singleton_iff.mp haz
-    have hat : a * t = t * a := isUniqueInvolution_comm hstd.ht haJ
+    have hat : a * t = t * a := Sec13.e15i_central hstd.ht haJ
     have hau' : a ∈ Subgroup.centralizer ({u} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff, hut]
       calc a * (z * t) = (a * z) * t := by group

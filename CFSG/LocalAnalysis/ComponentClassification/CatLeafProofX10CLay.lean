@@ -3,8 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10CBal
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10A
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Sec
-public import CFSG.LocalAnalysis.ComponentClassification.Sol78Lemma29
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Transport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalBasic
 
 public section
 
@@ -23,34 +25,6 @@ variable {H₁ : h.L81Hyp}
 namespace Data
 
 variable {d : Data H₁}
-
-omit [Finite H] in
-theorem map_conj_centralizer_singleton' (g x : H) :
-    (centralizer ({x} : Set H)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * x * g⁻¹} : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hw
-    rw [mem_centralizer_singleton_iff]
-    change g * w * g⁻¹ * (g * x * g⁻¹) = g * x * g⁻¹ * (g * w * g⁻¹)
-    calc g * w * g⁻¹ * (g * x * g⁻¹) = g * (w * x) * g⁻¹ := by group
-      _ = g * (x * w) * g⁻¹ := by rw [hw]
-      _ = g * x * g⁻¹ * (g * w * g⁻¹) := by group
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by change g * (g⁻¹ * y * g) * g⁻¹ = y; group⟩
-    rw [mem_centralizer_singleton_iff] at hy
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hy]
-      _ = x * (g⁻¹ * y * g) := by group
-
-omit [Finite H] in
-theorem centralizer_mk_eq {F : Subgroup H} {s : H} (hs : s ∈ F) :
-    centralizer ({(⟨s, hs⟩ : F)} : Set F) = (centralizer ({s} : Set H)).subgroupOf F := by
-  ext x
-  rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact ⟨fun h2 => congrArg Subtype.val h2, fun h2 => Subtype.ext h2⟩
 
 theorem asigma_comm_az : h.a * d.sigma * (h.a * d.z) = h.a * d.z * (h.a * d.sigma) := by
   have haσ : d.sigma * h.a = h.a * d.sigma := h.toHyp52.comm_a d.sigma_mem_S
@@ -78,14 +52,14 @@ theorem isPComponent_L :
   set c := h.x * d.g with hc
   have hNB : normalizer (h.B : Set H) = centralizer ({d.b} : Set H) := by
     rw [d.B_eq]
-    exact Sol78.normalizer_zpowers_eq_centralizer_of_orderOf_eq_two d.b_ord
+    exact normalizer_zpowers_eq_centralizer d.b_ord
   obtain ⟨hKN, hK⟩ := h.isPComponent_K
   rw [hNB] at hKN hK
   have h1 := X10.isPComponent_map_injective (MulAut.conj c⁻¹).toMonoidHom
     (MulAut.conj c⁻¹).injective hKN hK
   have h2 : (centralizer ({d.b} : Set H)).map (MulAut.conj c⁻¹).toMonoidHom =
       centralizer ({h.a * d.sigma} : Set H) := by
-    rw [map_conj_centralizer_singleton', inv_inv, d.conj_b]
+    rw [map_centralizer_conj, inv_inv, d.conj_b]
   rw [h2] at h1
   refine ⟨?_, h1⟩
   rw [conjugate, ← h2]
@@ -99,7 +73,7 @@ theorem isKGroupCat_F : SectionRank.IsKGroupCat ↥(centralizer ({h.a * d.z} : S
     rw [eq_inv_of_mul_eq_one_right h1, inv_eq_of_mul_eq_one_right haa]
   rcases H₁.kOrSimple with hKG | hs
   · exact hKG.subgroup _
-  · refine isKGroupCat_of_ne_top' h.toHyp52.kProper fun htop => ?_
+  · refine EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux h.toHyp52.kProper fun htop => ?_
     obtain ⟨u, w, huw⟩ := h.exists_ne_commute_generalizedFitting
     have hZ : (h.a * d.z) ∈ center H := by
       rw [mem_center_iff]
@@ -136,7 +110,7 @@ theorem azComp_facts (hS : LocalAnalysis.ComponentInitial.SchreierFor Blueprint.
   obtain ⟨hJA, hJlay⟩ := X10C.le_layerIn_of_pComponent_inf asigma_comm_az hs2 hsch hLs hL hJLF hJp
   have hJs : J ≤ centralizer ({h.a * d.sigma} : Set H) := hJLF.trans (inf_le_left.trans hLs)
   have hJF : J ≤ F := hJLF.trans inf_le_right
-  have hC := centralizer_mk_eq (F := F) asigma_mem_F
+  have hC := centralizer_singleton_subgroupOf (J := F) asigma_mem_F
   refine ⟨?_, ?_, ?_⟩
   · rw [hC]
     exact subgroupOf_mono _ hJs

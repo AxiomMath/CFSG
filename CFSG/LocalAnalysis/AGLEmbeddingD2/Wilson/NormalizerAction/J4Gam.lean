@@ -2,8 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Fix11
-public import Certificates.Certificate12607
 public import CFSG.Sporadic.Schreier.J4SElevenBase1
+import Certificates.Kernel.J4M2.C12607
+import Certificates.Kernel.J4Q.Mat
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4GamData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4GamData
 
 public noncomputable section
 
@@ -22,7 +25,7 @@ theorem gamOK_spec :
       O.eq (gamConjP gamC1P).1 gamAP.1 = true ∧ O.eq (gamConjP gamC1P).2 gamAP.2 = true ∧
       O.eq (gamConjP H2n).1 gamBP.1 = true ∧ O.eq (gamConjP H2n).2 gamBP.2 = true ∧
       O.eq (gamConjP QZn).1 gamZP.1 = true ∧ O.eq (gamConjP QZn).2 gamZP.2 = true := by
-  have h : gamOK = true := Certificates.certificate12607
+  have h : gamOK = true := CertificateChecks.KernelJ4Gam.gamOK_ok
   unfold gamOK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
@@ -53,7 +56,7 @@ theorem zM_eq_map :
 
 theorem Mx_z0_gam :
     Mx z0 = CFSG.Sporadic.SmallF2.rowsMatrix 112 gamZ0 := by
-  rw [← CFSG.Quasithin.J4M2.rowsMatrix_zM matFacts, zM_eq_map, rowsMatrix_pairRows]
+  rw [← CFSG.Quasithin.J4M2.rowsMatrix_zM CertificateChecks.KernelJ4Q.matFacts, zM_eq_map, rowsMatrix_pairRows]
   rfl
 
 theorem rep_gamZ0 :
@@ -77,7 +80,7 @@ theorem rep_gamZ0 :
 
 theorem rep_gamHW : Rep Sp φ Coordinator.hW gamHP := by
   rw [hW_eq_signedWord]
-  exact rep_wordP (rep_a matFacts) (rep_b matFacts) gamWord
+  exact rep_wordP (rep_a CertificateChecks.KernelJ4Q.matFacts) (rep_b CertificateChecks.KernelJ4Q.matFacts) gamWord
 
 theorem rep_gamJ :
     Rep Sp φ Coordinator.jInv gamJP := rep_powP rep_nrm₂ 20

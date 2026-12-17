@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtShultI85
 public import CFSG.RankThree.PartOne.KE8F.HyperGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -14,16 +17,6 @@ section Aux
 
 variable {H : Type} [Group H]
 
-theorem map_subtype_top_eq (K : Subgroup H) : (⊤ : Subgroup ↥K).map K.subtype = K := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem commutator_eq_top_of_perfect {K : Subgroup H} (hKp : ⁅K, K⁆ = K) :
-    commutator ↥K = ⊤ := by
-  have h1 : (commutator ↥K).map K.subtype = ⁅K, K⁆ := by
-    rw [commutator, Subgroup.map_commutator, map_subtype_top_eq]
-  apply Subgroup.map_injective K.subtype_injective
-  rw [h1, hKp, map_subtype_top_eq]
-
 theorem hom_eq_one_of_perfect {K : Subgroup H} (hKp : ⁅K, K⁆ = K) {S : Type*} [Group S]
     [Group.IsSolvable S] (φ : ↥K →* S) (k : ↥K) : φ k = 1 := by
   have hder : ∀ n : ℕ, Subgroup.derivedSeries ↥K n = ⊤ := by
@@ -32,7 +25,7 @@ theorem hom_eq_one_of_perfect {K : Subgroup H} (hKp : ⁅K, K⁆ = K) {S : Type*
     | zero => rfl
     | succ n ih =>
       rw [Subgroup.derivedSeries_succ, ih]
-      exact commutator_eq_top_of_perfect hKp
+      exact commutator_top_of_perfect hKp
   obtain ⟨n, hn⟩ := (Group.IsSolvable.solvable (G := S))
   have hmap := Subgroup.map_derivedSeries_le_derivedSeries φ n
   rw [hder n, hn] at hmap
@@ -90,7 +83,7 @@ theorem odd_case [Finite H] {X Uh R : Subgroup H} (hX : X ≠ ⊤)
       intro hbot
       have hc := Subgroup.card_mul_index B
       rw [hB, hbot, Subgroup.card_bot] at hc
-      exact hab (eq_of_card_two (by simpa using hc.symm) ha hb ha1 hb1)
+      exact hab (LieType.Multipliers.L34Upper.eq_of_card_two (by simpa using hc.symm) ha hb ha1 hb1)
     obtain ⟨⟨r, hrB⟩, hr1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hB1
     intro g hg
     have hr1' : (r : H) ≠ 1 := fun h => hr1 (Subtype.ext (Subtype.ext h))
@@ -104,7 +97,7 @@ theorem odd_case [Finite H] {X Uh R : Subgroup H} (hX : X ≠ ⊤)
       have := O.mul_mem ho (hOnorm u o⁻¹ (O.inv_mem ho))
       simpa [mul_assoc] using this
     have h1 : o * u * o⁻¹ * u⁻¹ = 1 :=
-      eq_one_of_mem_odd (Z := O) hOodd hcO ⟨1, by simpa using hU2 _ hcU⟩
+      eq_one_of_two_pow_of_odd_card (Z := O) hOodd hcO ⟨1, by simpa using hU2 _ hcU⟩
     have h2 : o * u * o⁻¹ = u := mul_inv_eq_one.1 h1
     calc o * u = (o * u * o⁻¹) * o := by group
       _ = u * o := by rw [h2]
@@ -126,7 +119,7 @@ theorem odd_case [Finite H] {X Uh R : Subgroup H} (hX : X ≠ ⊤)
       have h2 := hvsq
       rw [← hv1, hc.mul_pow, hU2 u1 hu1, one_mul] at h2
       exact h2
-    have ho11 : o1 = 1 := eq_one_of_mem_odd (Z := O) hOodd ho1 ⟨1, by simpa using ho12⟩
+    have ho11 : o1 = 1 := eq_one_of_two_pow_of_odd_card (Z := O) hOodd ho1 ⟨1, by simpa using ho12⟩
     rw [← hv1, ho11, mul_one]
     exact hu1
   apply hX

@@ -158,7 +158,7 @@ theorem rckRP_exists_model_of_suBlock
   have hκrange : κ.range = J' := hκGrange.trans hJeq.symm
   have hcenter : ∀ y, κ y ∈ Subgroup.center G →
       y ∈ Subgroup.center (ggU .PSU (Module.finrank K W) q).K := fun _ hy =>
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.pinned_center_of_inj κ hκinj hy
+    pinned_center_of_inj κ hκinj hy
   have hflag₀ : GLGeoFlag B ((((ggU .PSU (Module.finrank K W) q).D.rootGroup β₀).map κ).map j) := by
     refine glGeoFlag_of_blockTransv (e := e) he eW hσ2 hσ1 β hβs hβn hv0 hvv ?_ ?_ hform
     · rintro x hx

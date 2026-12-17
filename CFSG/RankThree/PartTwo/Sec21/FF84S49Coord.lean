@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S48Gen
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -110,11 +113,6 @@ private theorem commute_mul_left_iff {a x y : G} (hy : Commute a y) :
   ⟨fun h => by simpa using h.mul_right hy.inv_right, fun h => h.mul_right hy⟩
 
 omit [Finite G] in
-private theorem commute_mul_right_iff {a x y : G} (hx : Commute a x) :
-    Commute a (x * y) ↔ Commute a y :=
-  ⟨fun h => by simpa using hx.inv_right.mul_right h, fun h => hx.mul_right h⟩
-
-omit [Finite G] in
 private theorem commute_one_iff {W : Subgroup G} {b : G} (fx : ∀ w ∈ W, Commute b w → w = 1)
     (w : W) : Commute b (w : G) ↔ w = 1 :=
   ⟨fun h => Subtype.ext (fx _ w.2 h), fun h => by rw [h]; simp⟩
@@ -122,9 +120,6 @@ private theorem commute_one_iff {W : Subgroup G} {b : G} (fx : ∀ w ∈ W, Comm
 omit [Finite G] in
 private theorem cen_iff {a x : G} : x ∈ Cen a ↔ Commute a x :=
   ⟨commute_of_mem_cen, fun h => Subgroup.mem_centralizer_singleton_iff.2 h.eq.symm⟩
-
-omit [Finite G] in
-private theorem conj_fix {a w : G} (h : Commute a w) : a * w * a⁻¹ = w := sg_of_commute h
 
 omit [Finite G] in
 private theorem orbit_step {W : Subgroup G} {b : G}
@@ -219,11 +214,11 @@ theorem coord_orbits_aux {S W₀ W₁ W₂ : Subgroup G} {b₀ b₁ b₂ : G}
   have hcen1 : ∀ p, f p ∈ Cen b₁ ↔ p.2.1 = 1 := by
     intro p
     rw [← commute_one_iff f₁, cen_iff, hf, commute_mul_left_iff (c12 _ p.2.2.2),
-      commute_mul_right_iff (c10 _ p.1.2)]
+      commute_mul_right_iff_of (c10 _ p.1.2)]
   have hcen2 : ∀ p, f p ∈ Cen b₂ ↔ p.2.2 = 1 := by
     intro p
     rw [← commute_one_iff f₂, cen_iff, hf,
-      commute_mul_right_iff ((c20 _ p.1.2).mul_right (c21 _ p.2.1.2))]
+      commute_mul_right_iff_of ((c20 _ p.1.2).mul_right (c21 _ p.2.1.2))]
   have hPat : PatSet S b₀ b₁ b₂ e₀ e₁ e₂ = f '' (({w : W₀ | (w = 1 ↔ e₀)} : Set W₀) ×ˢ
       (({w : W₁ | (w = 1 ↔ e₁)} : Set W₁) ×ˢ ({w : W₂ | (w = 1 ↔ e₂)} : Set W₂))) := by
     ext x
@@ -255,21 +250,21 @@ theorem coord_orbits_aux {S W₀ W₁ W₂ : Subgroup G} {b₀ b₁ b₂ : G}
             = b₀ ^ n0 * (b₁ ^ n1 * (b₂ ^ n2 * (p.1 : G) * (b₂ ^ n2)⁻¹) * (b₁ ^ n1)⁻¹) *
               (b₀ ^ n0)⁻¹ := by rw [hβ]; group
           _ = q.1 := by
-            rw [conj_fix ((c20 _ p.1.2).pow_left n2), conj_fix ((c10 _ p.1.2).pow_left n1), hn0]
+            rw [sec5b_conj_mul_eq ((c20 _ p.1.2).pow_left n2), sec5b_conj_mul_eq ((c10 _ p.1.2).pow_left n1), hn0]
       have e1 : β * (p.2.1 : G) * β⁻¹ = q.2.1 := by
         calc β * (p.2.1 : G) * β⁻¹
             = b₀ ^ n0 * (b₁ ^ n1 * (b₂ ^ n2 * (p.2.1 : G) * (b₂ ^ n2)⁻¹) * (b₁ ^ n1)⁻¹) *
               (b₀ ^ n0)⁻¹ := by rw [hβ]; group
           _ = q.2.1 := by
-            rw [conj_fix ((c21 _ p.2.1.2).pow_left n2), hn1,
-              conj_fix ((c01 _ q.2.1.2).pow_left n0)]
+            rw [sec5b_conj_mul_eq ((c21 _ p.2.1.2).pow_left n2), hn1,
+              sec5b_conj_mul_eq ((c01 _ q.2.1.2).pow_left n0)]
       have e2 : β * (p.2.2 : G) * β⁻¹ = q.2.2 := by
         calc β * (p.2.2 : G) * β⁻¹
             = b₀ ^ n0 * (b₁ ^ n1 * (b₂ ^ n2 * (p.2.2 : G) * (b₂ ^ n2)⁻¹) * (b₁ ^ n1)⁻¹) *
               (b₀ ^ n0)⁻¹ := by rw [hβ]; group
           _ = q.2.2 := by
-            rw [hn2, conj_fix ((c12 _ q.2.2.2).pow_left n1),
-              conj_fix ((c02 _ q.2.2.2).pow_left n0)]
+            rw [hn2, sec5b_conj_mul_eq ((c12 _ q.2.2.2).pow_left n1),
+              sec5b_conj_mul_eq ((c02 _ q.2.2.2).pow_left n0)]
       calc β * ((p.1 : G) * p.2.1 * p.2.2) * β⁻¹
           = (β * (p.1 : G) * β⁻¹) * (β * (p.2.1 : G) * β⁻¹) * (β * (p.2.2 : G) * β⁻¹) := by
             group

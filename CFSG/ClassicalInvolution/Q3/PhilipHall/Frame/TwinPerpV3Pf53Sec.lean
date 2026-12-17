@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf28O2Pair
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf4Layer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf8Class
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,7 +67,7 @@ theorem oddCoreIn_le_of_inO2_gen {G : Type} [Group G] [Finite G] {z u : G}
     · intro x y hxy
       exact Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hxy))
   have hcent := GroupTheory.SteinbergBS.centralizer_map_mk'_eq (p := 2) (N := O) hOnd hQ
-  rw [MonoidHom.map_zpowers, centralizer_zpowers_eq, centralizer_zpowers_eq] at hcent
+  rw [MonoidHom.map_zpowers, centralizer_zpowers', centralizer_zpowers'] at hcent
   set N' : Subgroup ↥H := N.subgroupOf H with hN'
   set Nb : Subgroup (↥H ⧸ O) := N'.map π with hNb
   have hNbC : Nb ≤ Subgroup.centralizer ({π zH} : Set (↥H ⧸ O)) := by

@@ -10,17 +10,6 @@ namespace CFSG.GH74.GLS.SP.Local
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin
 open scoped commutatorElement
 
-theorem center_eq_bot_of_simple_quasisimple {K : Type} [Group K] (hs : IsSimpleGroup K)
-    (hq : IsQuasisimple K) : center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    have : Subsingleton (K ⧸ center K) := by
-      rw [h]
-      exact QuotientGroup.subsingleton_quotient_top
-    exact hab (Subsingleton.elim _ _)
-
 namespace XCtx
 
 variable {X : Type} [Group X] [Finite X] {z t : X} {A T₁ : Subgroup X}
@@ -107,12 +96,12 @@ theorem other_False
         have hL2F : IVK.L2Field F := ⟨hF' ▸ hodd, hF' ▸ three_lt_of_not_fm9 hodd hp2 hnfm⟩
         have hsimple : IsSimpleGroup ↥K := (MulEquiv.isSimpleGroup_congr e).mpr
           (IVK.Proofs2.isSimpleGroup_of_l2 hL2F (MulEquiv.refl _))
-        exact hnb (center_eq_bot_of_simple_quasisimple hsimple hq)
+        exact hnb (Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hsimple hq)
       · exact hOUI X z t A T₁ K hX hK ht hq (Or.inl hSL)
       · obtain ⟨e⟩ := hA7
         have hsimple : IsSimpleGroup ↥K := (MulEquiv.isSimpleGroup_congr e).mpr
           (alternatingGroup.isSimpleGroup (by norm_num))
-        exact hnb (center_eq_bot_of_simple_quasisimple hsimple hq)
+        exact hnb (Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hsimple hq)
       · by_cases h7 : n = 7
         · subst h7
           exact hOUI X z t A T₁ K hX hK ht hq (Or.inr hn)

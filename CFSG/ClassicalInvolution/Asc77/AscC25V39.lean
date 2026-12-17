@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25V36
 public import CFSG.ClassicalInvolution.Asc77.AscC25V38
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -174,7 +175,7 @@ theorem res25_of_g1 (hG1 : G1_25 p f) (hG9 : G1Nine p f) (hD : DIAGS25 p f) : RE
     · obtain ⟨k, hkR, hk⟩ := exists_mem_comm_z_of_isFAut h.hqR h.hzR hFa ha2
       have hkK : k ∈ K := h.hRsyl.1 hkR
       have hkN : k ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hkK
-      have hkz : k * z = z * k := comm_z_of_mem h.hzR hkR
+      have hkz : k * z = z * k := Q3.Sec13.comm_uniqueInvolution h.hzR hkR
       have hk' : t' * k * t' ∈ K' := by
         have := conj_mem_conjSub (n := t') hkR
         rw [h.ht'R, h.ht'inv] at this

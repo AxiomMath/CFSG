@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem522Y
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem515
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518DLO
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 namespace CFSG.Quasithin.H13

@@ -79,13 +79,6 @@ theorem exists_injective_hom_pgsp45 {X : Type} [Group X] [Finite X] (T : Subgrou
     exact gspToSoGroup5_diag_ne_one
   exact ⟨ψ, ψ.injective_of_simple_normal T hC hφ⟩
 
-theorem factorization_two_card_pgsp45 : (9360000 : ℕ).factorization 2 = 7 := by
-  have h : (9360000 : ℕ) = 2 ^ 7 * 73125 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
 theorem card_pgsp45_arith {nX : ℕ} (h1 : 4680000 ∣ nX) (h3 : nX ≤ 9360000) (hX : 0 < nX)
     (h128 : 128 ∣ nX) : nX = 9360000 := by
   obtain ⟨k, hk⟩ := h1

@@ -18,8 +18,6 @@ local notation "𝓡[" S ", " D "]" =>
 variable {G : Type} [Group G] [Finite G] {F : StrothFrame G} {D : Subgroup G}
   {τ : StrothTypeIndex} {dD : StrothWeakTypeData D τ}
 
-private theorem u_mem_S'' (h : F.IsD D dD) : dD.u ∈ (F.S : Subgroup G) := h.u_eq ▸ F.u_mem_S
-
 theorem sqBar_inv (hk : ∀ i, 2 ≤ τ.k i) (hcent : (F.S : Subgroup G) ⊓
     Subgroup.centralizer (D : Set G) = D) {x : G} (hx : x ∈ 𝓡[(F.S : Subgroup G), D]) :
     sqBar dD hk hcent x⁻¹ (inv_mem hx) = sqBar dD hk hcent x hx := by
@@ -47,7 +45,7 @@ theorem struct_of_flat_familyOne (h : F.IsD D dD) (hfam : τ.m + 1 = τ.n) (hk :
       sqBar dD hk h.cent x hx =
         ![devMat dD hk x hx 1 1, devMat dD hk x hx 1 0, devMat dD hk x hx 2 0] := by
   have hρx := proj_mem_R dD hk hS hx
-  have huS := u_mem_S'' h
+  have huS := u_mem_S' h
   have hux := conj_mem_R huS dD.u_mem hx
   have huρx := conj_mem_R huS dD.u_mem hρx
   have hfρ : devMat dD hk _ hρx = actRhoOne (devMat dD hk x hx) :=

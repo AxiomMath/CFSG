@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S898g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -84,7 +85,7 @@ theorem res_of_inputs_print (D : Data G) (hSg : SigmaStd D) (h846 : UC22.F08.R84
         intro a ha x hx
         obtain ⟨a₀, ha₀, rfl⟩ := ha
         have hy₀ : g⁻¹ * x * g ∈ Y := by
-          refine (mem_map_conj_inv g _).2 ?_
+          refine (mem_conjMap_iff g _).2 ?_
           have : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
           rw [this]
           exact hx

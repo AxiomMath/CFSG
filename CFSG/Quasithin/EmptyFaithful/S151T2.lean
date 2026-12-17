@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151T1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,12 +11,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem s151t_inf_normalizer_inf (S L : Subgroup G) :
-    S ⊓ Subgroup.normalizer (L : Set G) ⊓ L = S ⊓ L := by
-  ext x
-  simp only [Subgroup.mem_inf]
-  exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, Subgroup.le_normalizer h.2⟩, h.2⟩⟩
 
 theorem s151t_between_prime_index [Finite G] {B M P : Subgroup G} (hBM : B ≤ M) (hMP : M ≤ P)
     (hcard : Nat.card ↥P = 3 * Nat.card ↥B) : M = B ∨ M = P := by
@@ -44,7 +39,7 @@ include c
 
 theorem B_le_P : S ⊓ L ≤ P := by
   have h := c.par.sl
-  rwa [s151t_inf_normalizer_inf] at h
+  rwa [inf_normalizer_inf] at h
 
 theorem S_maximal [Finite G] {K : Subgroup G} (hSK : S ≤ K) (hKH : K ≤ P ⊔ S) :
     K = S ∨ K = P ⊔ S := by
@@ -53,7 +48,7 @@ theorem S_maximal [Finite G] {K : Subgroup G} (hSK : S ≤ K) (hKH : K ≤ P ⊔
   have hPK : P ⊓ K ≤ P := inf_le_left
   have hcard : Nat.card ↥P = 3 * Nat.card ↥(S ⊓ L : Subgroup G) := by
     have h := c.par.idx
-    rwa [s151t_inf_normalizer_inf] at h
+    rwa [inf_normalizer_inf] at h
   rcases s151t_between_prime_index hBK hPK hcard with h | h
   ·
     left
@@ -104,7 +99,7 @@ theorem S_maximal [Finite G] {K : Subgroup G} (hSK : S ≤ K) (hKH : K ≤ P ⊔
           exact ⟨hp, hpN⟩
         · exfalso
           apply c.par.nn
-          rw [s151t_inf_normalizer_inf]
+          rw [inf_normalizer_inf]
           intro x hx
           have : x ∈ P ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) := by
             rw [hM]; exact hx
@@ -139,11 +134,11 @@ theorem S_maximal [Finite G] {K : Subgroup G} (hSK : S ≤ K) (hKH : K ≤ P ⊔
 theorem S_not_normal : ¬ (P ⊔ S ≤ Subgroup.normalizer (S : Set G)) := by
   intro hH
   apply c.par.nn
-  rw [s151t_inf_normalizer_inf]
+  rw [inf_normalizer_inf]
   intro x hx
   have hxS : x ∈ Subgroup.normalizer (S : Set G) := hH (Subgroup.mem_sup_left hx)
   have hxL : x ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer (c.par.le hx)
-  exact zb_mem_normalizer_inf hxS hxL
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxS hxL
 
 theorem isMinParabolic [Finite G] (hSyl : IsSylowTwoOf S (P ⊔ S)) :
     IsMinParabolicOf (P ⊔ S) (P ⊔ S) := by

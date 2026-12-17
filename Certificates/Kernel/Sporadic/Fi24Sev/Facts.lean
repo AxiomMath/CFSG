@@ -6,6 +6,8 @@ public import Certificates.Kernel.Sporadic.Fi24Sev.CovA
 public import Certificates.Kernel.Sporadic.Fi24Sev.CovB
 public import Certificates.Kernel.Sporadic.Fi24OrbL.Bridge
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -75,7 +77,7 @@ theorem L24_val (hB : Bridge) (x : ℕ) (hx : x < 306936) : idx 306936 L24 x = L
 theorem mv4_facts (hB : Bridge) : idx 306936 L24 4 ≠ 4 ∧ idx 306936 (L24 ^ 2) 4 ≠ 4 := by
   have h := CFSG.KD.Fi24Sev.Ck.mv4_t
   unfold CFSG.KD.Fi24Sev.mv4 at h
-  obtain ⟨h1, h2⟩ := andB_true' h
+  obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
   simp only [letN_eq] at h1 h2
   have e1 : LN NW 24 4 ≠ 4 := fun e => by rw [e, Nat.beq_refl] at h1; exact absurd h1 (by decide)
   have e2 : LN NW 24 (LN NW 24 4) ≠ 4 := fun e => by
@@ -164,7 +166,7 @@ theorem strip_spec (hB : Bridge) : ∀ (ts : List (List ℕ)) (i : ℕ) (C c' : 
       exact hfix
     refine strip_spec hB ts (i + 1) _ c' (T⁻¹ * u) (by omega) hu' (by simpa using hlen) ?_ hs
     intro j hj
-    rw [getD_map_of_lt _ (by omega), idx_mul, hC j hj,
+    rw [getD_map_lt _ (by omega), idx_mul, hC j hj,
       cP_idx hB (CFSG.KD.Fi24ThreeO.invC_lt htl) (hCl j hj), wordElt_invC hB htl]
 
 open CFSG.KD.Fi24Sev (wrA wsA omA cvA cwA szA repsA rfA bpA bposA bwA bsA wrB wsB omB cvB cwB szB
@@ -208,7 +210,7 @@ theorem comm_of_rel (hB : Bridge) {w : List ℕ} {ws : List (List ℕ)} (hw : �
     rcases List.mem_append.1 hl with h' | h'
     · exact hw l h'
     · exact hws u hu l h'
-  rw [← wordElt_append, ← wordElt_append]
+  rw [← Fi24Pump.wordElt_append, ← Fi24Pump.wordElt_append]
   refine eq_of_base fun t ht => Fin.ext ?_
   rw [word_val hB _ huw, word_val hB _ hwu]
   have hmem : CFSG.Sporadic.Fi24.Native.chainBase[t]! ∈ cb := by
@@ -250,16 +252,12 @@ theorem base_fix (hB : Bridge) {w : List ℕ} {ws : List (List ℕ)} {om : ℕ} 
   have hfix : idx 306936 g ((cfgL DK (tupN (cP NW NT w) om 7) bp).getD (bpos.getD j 0) 0) =
       (cfgL DK (tupN (cP NW NT w) om 7) bp).getD (bpos.getD j 0) 0 := by
     conv_rhs => rw [e]
-    rw [getD_map_of_lt _ (by omega)]
+    rw [getD_map_lt _ (by omega)]
   have hpt : (cfgL DK (tupN (cP NW NT w) om 7) bp).getD (bpos.getD j 0) 0 < 306936 := by
     rw [List.getD_eq_getElem _ _ (by omega)]
     exact hlt _ (List.getElem_mem _)
   rw [← hbj, cP_idx hB hbw (hbs j hj)] at hfix
   rw [idx_mul, idx_mul, hfix, idx_inv_idx]
-
-theorem mem_reps {reps : List ℕ} {q : ℕ} (hq : q ∈ reps) : ∃ i < reps.length, reps.getD i 0 = q := by
-  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hq
-  exact ⟨i, hi, by rw [List.getD_eq_getElem _ _ hi]⟩
 
 theorem conj_one {u g : J} (h : u⁻¹ * g * u = 1) : g = 1 := by
   calc g = u * (u⁻¹ * g * u) * u⁻¹ := by group
@@ -314,8 +312,8 @@ theorem twin_not (hB : Bridge) (g : J) (hc : g * wordElt wrB = wordElt wrB * g) 
     rw [bsB_eq] at hbj
     change cP NW NT bwB (cb.getD j 0) = (cfgL DK (tupN (cP NW NT wrB) omB 7) bpB).getD
       (bposB.getD j 0) 0 at hbj
-    rw [hC, getD_map_of_lt _ (by omega), show tupL (cP NW NT wrB) x.1 = tupN (cP NW NT wrB) x.1 7
-      from rfl, e, getD_map_of_lt _ (by omega), ← hbj, idx_mul, cP_idx hB hbw (cb_lt' hj)]
+    rw [hC, getD_map_lt _ (by omega), show tupL (cP NW NT wrB) x.1 = tupN (cP NW NT wrB) x.1 7
+      from rfl, e, getD_map_lt _ (by omega), ← hbj, idx_mul, cP_idx hB hbw (cb_lt' hj)]
   obtain ⟨u', hu', hu5⟩ := strip_spec hB _ 0 C c (g * wordElt bwB) (by omega)
     (CFSG.Sporadic.Fi24.mem_lvl_zero _) (by rw [hC, List.length_map]; omega) hCv hstrip
   have hb5 : cb.getD 5 0 = 186844 := rfl

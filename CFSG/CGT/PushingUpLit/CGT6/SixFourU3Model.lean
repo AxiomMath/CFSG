@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourU3Plane
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourU3Main
 public import CFSG.CGT.Timmesfeld75.ListWCSzU3
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -29,12 +30,6 @@ theorem mem_cenS {S : Sylow 2 Λ} {x : Λ} :
   · rintro ⟨hxS, hx⟩
     refine ⟨⟨x, hxS⟩, Subgroup.mem_center_iff.mpr fun y => ?_, rfl⟩
     exact Subtype.ext (hx y y.2).symm
-
-theorem mem_smul_sylow {S : Sylow 2 Λ} {k x : Λ} :
-    x ∈ ((k • S : Sylow 2 Λ) : Subgroup Λ) ↔ k⁻¹ * x * k ∈ (S : Subgroup Λ) := by
-  show x ∈ MulAut.conj k • (S : Subgroup Λ) ↔ _
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
 
 theorem exists_conj_cenS [Finite Λ] (S S₀ : Sylow 2 Λ) :
     ∃ k : Λ, cenS S = CFSG.CGT.Timmesfeld75.conjSubgroup k (cenS S₀) := by

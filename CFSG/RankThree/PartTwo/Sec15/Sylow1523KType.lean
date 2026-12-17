@@ -39,7 +39,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_normalizer_k1523_inf (A : Subgroup G) (d : G) :
     k1523 A d ≤ Subgroup.normalizer
       ((k1523 A d ⊓ pPrimeCoreOf 3 (Subgroup.centralizer ({d} : Set G)) : Subgroup G) : Set G) :=
-  Late.le_normalizer_inf Subgroup.le_normalizer
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
     ((k1523_le_centralizer A d).trans (le_normalizer_pPrimeCoreOf 3 _))
 
 theorem not_three_dvd_card_k1523_inf (A : Subgroup G) (d : G) :

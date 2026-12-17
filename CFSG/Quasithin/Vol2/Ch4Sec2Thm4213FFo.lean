@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213A5
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213KGRu
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E15FF
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213FFw
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -14,10 +16,6 @@ open CFSG.Blueprint CFSG.Quasithin.A4 CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem autOn_le_of_le {X Y V : Subgroup G} (h : X ≤ Y) : autOn X V ≤ autOn Y V :=
-  CFSG.Quasithin.AutOn.autOn_mono h
 
 namespace Conf4212
 
@@ -98,7 +96,7 @@ theorem card_V_of_isG2Block
     have hs : IsSimpleGroup (ModO2 LH) :=
       CFSG.Quasithin.SBc11.isSimpleGroup_of_list (Or.inr (Or.inr hU))
     have h27L : 27 ∣ Nat.card (ModO2 LH) := by
-      rw [CFSG.Quasithin.SBc11.card_of_isPSU_three_three hU]
+      rw [Vol2.Ch11.SecA.card_of_isPSU_three hU]
       norm_num
     have hNL : LH ≤ Subgroup.normalizer
         ((LH ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := fun x hx =>
@@ -157,13 +155,13 @@ theorem ff_of_case7 (hKG : KGG2BlockRuFF)
   have hTN : T ≤ Subgroup.normalizer
       ((⁅reducedAggregate (L ⊔ T), L⁆ : Subgroup G) : Set G) :=
     le_sup_right.trans c.sup_le_normalizer_V
-  have hTsyl := isSylowTwoOf_of_le c.hyp421.sylow hTN
+  have hTsyl := isSylowTwoOf_of_isSylowTwo c.hyp421.sylow hTN
   have h1 : IsFFModule (V := ↥⁅reducedAggregate (L ⊔ T), L⁆)
       (autOn (Subgroup.normalizer ((⁅reducedAggregate (L ⊔ T), L⁆ : Subgroup G) : Set G))
         ⁅reducedAggregate (L ⊔ T), L⁆) :=
-    B1Red.isFFModule_mono (autOn_le_of_le inf_le_right) hFF
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left inf_le_right) hFF
   have h2 := E443.isFFModule_of_isSylowTwoOf (E443.isSylowTwoOf_autOn le_rfl hTsyl) h1
-  exact B1Red.isFFModule_mono (autOn_le_of_le le_sup_right) h2
+  exact B1Red.isFFModule_mono (SBc17.autOn_mono_left le_sup_right) h2
 
 end Conf4212
 

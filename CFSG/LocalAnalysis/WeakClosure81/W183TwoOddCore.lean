@@ -5,6 +5,7 @@ public import CFSG.Open.FusionDefs
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -19,17 +20,6 @@ private theorem w183b5_fusionOddCore_characteristic (H : Type*) [Group H] :
   refine le_sSup ⟨hN.1.map _ φ.surjective, ?_⟩
   rw [Subgroup.card_map_of_injective φ.injective]
   exact hN.2
-
-private theorem w183b5_odd_natCard_fusionOddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext L
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 theorem pCore_oddClassSub_eq_bot {Y : Type} [Group Y] [Finite Y] (a : Y)
     (hpc : CFSG.pCore 2 Y = ⊥) : CFSG.pCore 2 ↥(oddClassSub a) = ⊥ := by
@@ -47,7 +37,7 @@ theorem pCore_oddClassSub_eq_bot {Y : Type} [Group Y] [Finite Y] (a : Y)
   have hRchar : R.Characteristic :=
     CFSG.LieType.BorelTits.pCore_characteristic (G := ↥X) 2
   have hR'norm : N ≤ Subgroup.normalizer (R' : Set Y) :=
-    hNX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := X) R)
+    hNX.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (M := X) R)
   have hR'leN : R' ≤ N := (Subgroup.map_subtype_le R).trans hXN
   have hR'p : IsPGroup 2 R' :=
     (CFSG.LieType.BorelTits.pCore_isPGroup (G := ↥X) (r := 2)).map X.subtype
@@ -82,13 +72,13 @@ theorem fusionOddCore_oddClassSub_eq_bot {Y : Type} [Group Y] [Finite Y] (a : Y)
   have hOchar : O.Characteristic := w183b5_fusionOddCore_characteristic ↥X
   have : O.Characteristic := hOchar
   have hO'norm : N ≤ Subgroup.normalizer (O' : Set Y) :=
-    hNX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := X) O)
+    hNX.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (M := X) O)
   have hO'leN : O' ≤ N := (Subgroup.map_subtype_le O).trans hXN
   have hO'sub : (O'.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hO'leN).mpr hO'norm
   have hO'odd : Odd (Nat.card O') := by
     rw [Subgroup.card_map_of_injective X.subtype_injective]
-    exact w183b5_odd_natCard_fusionOddCore ↥X
+    exact OddCoreLiftSC.odd_card_fusionOddCore ↥X
   have hO'subOdd : Odd (Nat.card (O'.subgroupOf N)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hO'leN).toEquiv]
     exact hO'odd
@@ -103,7 +93,7 @@ theorem fusionOddCore_oddClassSub_eq_bot {Y : Type} [Group Y] [Finite Y] (a : Y)
     ConjAct.normal_of_characteristic_of_normal (H := N) (K := O_N)
   have hObarOdd : Odd (Nat.card (O_N.map N.subtype)) := by
     rw [Subgroup.card_map_of_injective N.subtype_injective]
-    exact w183b5_odd_natCard_fusionOddCore ↥N
+    exact OddCoreLiftSC.odd_card_fusionOddCore ↥N
   have hObarSolv : Group.IsSolvable ↥(O_N.map N.subtype) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ hObarOdd
   have hObarBot : O_N.map N.subtype = ⊥ := hR _ hObarNormal hObarSolv

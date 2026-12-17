@@ -5,6 +5,10 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Dynamics.BirkhoffSum.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,34 +20,12 @@ section Normalizer
 
 variable {G : Type*} [Group G]
 
-theorem pow_mul_mul_inv_pow_mem {H : Subgroup G} {w : G} (h : ∀ b ∈ H, w * b * w⁻¹ ∈ H)
-    (n : ℕ) {b : G} (hb : b ∈ H) : w ^ n * b * (w ^ n)⁻¹ ∈ H := by
-  induction n with
-  | zero => simpa using hb
-  | succ n ih =>
-    have h1 := h _ ih
-    rw [pow_succ', mul_inv_rev]
-    simpa only [mul_assoc] using h1
-
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {w : G}
-    (h : ∀ b ∈ H, w * b * w⁻¹ ∈ H) : w ∈ Subgroup.normalizer (H : Set G) := by
-  have hinv : w⁻¹ = w ^ (Nat.card G - 1) := by
-    have h1 : w ^ Nat.card G = 1 := pow_card_eq_one'
-    have h2 : 1 ≤ Nat.card G := Nat.card_pos
-    rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_succ, Nat.sub_add_cancel h2, h1]
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨h b, fun hb => ?_⟩
-  have h3 := pow_mul_mul_inv_pow_mem h (Nat.card G - 1) hb
-  rw [← hinv, inv_inv] at h3
-  simpa [mul_assoc] using h3
-
 theorem mem_normalizer_of_conj_mem_centralizer [Finite G] {p : ℕ} {Bs : Subgroup G}
     (hexp : ∀ b ∈ Bs, b ^ p = 1)
     (hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs) {w : G}
     (hw : ∀ b ∈ Bs, w * b * w⁻¹ ∈ Subgroup.centralizer (Bs : Set G)) :
     w ∈ Subgroup.normalizer (Bs : Set G) := by
-  refine mem_normalizer_of_conj_mem fun b hb => hSC _ (hw b hb) ?_
+  refine mem_normalizer_of_forall fun b hb => hSC _ (hw b hb) ?_
   rw [conj_pow, hexp b hb, mul_one, mul_inv_cancel]
 
 end Normalizer
@@ -51,11 +33,6 @@ end Normalizer
 section Abstract
 
 variable {A : Type*} [CommGroup A]
-
-theorem pow_apply_eq_self {β : MulAut A} {e : A} (he : β e = e) (i : ℕ) : (β ^ i) e = e := by
-  induction i with
-  | zero => rfl
-  | succ i ih => rw [pow_succ, MulAut.mul_apply, he, ih]
 
 theorem prod_pow_apply_comp {β : MulAut A} {p : ℕ} (hβp : β ^ p = 1) (s : A) :
     ∏ i ∈ Finset.range p, (β ^ i) (β s) = ∏ i ∈ Finset.range p, (β ^ i) s := by
@@ -67,14 +44,6 @@ theorem prod_pow_apply_comp {β : MulAut A} {p : ℕ} (hβp : β ^ p = 1) (s : A
     rw [pow_succ, MulAut.mul_apply]
   rw [h3]
   exact mul_right_cancel (h1.symm.trans h2)
-
-theorem apply_prod_pow_apply {β : MulAut A} {p : ℕ} (hβp : β ^ p = 1) (s : A) :
-    β (∏ i ∈ Finset.range p, (β ^ i) s) = ∏ i ∈ Finset.range p, (β ^ i) s := by
-  conv_rhs => rw [← prod_pow_apply_comp hβp s]
-  rw [map_prod]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  change (β * β ^ i) s = (β ^ i * β) s
-  rw [← pow_succ', ← pow_succ]
 
 theorem exists_mul_inv_eq_of_norm [Finite A] {p : ℕ} {β : MulAut A} (hβp : β ^ p = 1)
     (hnorm : ∀ t : A, β t = t → ∃ s : A, ∏ i ∈ Finset.range p, (β ^ i) s = t)
@@ -98,7 +67,7 @@ theorem exists_mul_inv_eq_of_norm [Finite A] {p : ℕ} {β : MulAut A} (hβp : �
       exact ⟨s, (hN s).trans hs⟩
     · rintro ⟨s, rfl⟩
       rw [hN]
-      exact (apply_prod_pow_apply hβp s).symm
+      exact (prod_pow_apply_fixed hβp s).symm
   have hle : f.range ≤ N.ker := by
     rintro _ ⟨t, rfl⟩
     rw [MonoidHom.mem_ker, hf, map_mul, map_inv, hN, hN, prod_pow_apply_comp hβp, mul_inv_cancel]
@@ -112,7 +81,7 @@ theorem exists_mul_inv_eq_of_norm [Finite A] {p : ℕ} {β : MulAut A} (hβp : �
     exact (Nat.eq_of_mul_eq_mul_left hpos h3).ge
   have heq := Subgroup.eq_of_le_of_card_ge hle hcard
   have heN : e ∈ N.ker := by
-    rw [MonoidHom.mem_ker, hN, Finset.prod_congr rfl fun i _ => pow_apply_eq_self he i,
+    rw [MonoidHom.mem_ker, hN, Finset.prod_congr rfl fun i _ => pow_apply_of_fix he i,
       Finset.prod_const, Finset.card_range, hep]
   rw [← heq] at heN
   obtain ⟨k, hk⟩ := heN

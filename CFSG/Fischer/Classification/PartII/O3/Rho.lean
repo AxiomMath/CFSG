@@ -90,7 +90,7 @@ theorem false_of_commute_line {e₀ : X} (he₀ : e₀ ∈ E) (he₀π : ∀ q, 
     have hcf : Cent E φ f := by
       rcases hfs with h | h
       exacts [h.1, h.1]
-    refine ⟨⟨hcf.1, fun q => mem_localClass_symm (hψp q).1.1
+    refine ⟨⟨hcf.1, fun q => LocalR3.mem_localClass_symm (hψp q).1.1
       (hc.mem_localClass_of_part hS hsr (hψp q) hfs)⟩, fun h => ?_⟩
     have hef : e₀ ≠ f := fun hef => hnc s₁ h1r (by rw [hef]; exact (hcf.2 _).2.2.symm)
     have hcs := hc.plane.commute_add hP hcf ⟨he₀, hef, h.symm⟩ he₀π (q := p + s) hcp

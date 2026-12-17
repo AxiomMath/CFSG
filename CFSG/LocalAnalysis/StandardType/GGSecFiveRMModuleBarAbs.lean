@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleAcross
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleEnd
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleNegOne
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleFaithful
+import CFSG.Shared.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 
 public section
 
@@ -17,19 +18,6 @@ section Module
   ∃ S : Set (V ≃ₗ[ZMod p] V), (∀ r ∈ S, GGLinRefl r) ∧
     (∀ r ∈ S, ∀ s ∈ S, Relation.EqvGen (fun a b => a ∈ S ∧ b ∈ S ∧ GGLinAdj a b) r s) ∧
     A = Subgroup.closure S
-
-private lemma ggLinMove_neg_of_involution
-    {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
-    (r : V ≃ₗ[ZMod p] V) (hr : r * r = 1) :
-    ∀ x ∈ ggLinMove r, r x = -x := by
-  rintro x ⟨v, rfl⟩
-  have hr' : r.toLinearMap (r.toLinearMap v) = v := by
-    have h := congrArg (fun e : V ≃ₗ[ZMod p] V => e v) hr
-    simpa [mul_apply_eq_comp] using h
-  change r.toLinearMap ((r.toLinearMap - LinearMap.id : V →ₗ[ZMod p] V) v) =
-    -((r.toLinearMap - LinearMap.id : V →ₗ[ZMod p] V) v)
-  rw [LinearMap.sub_apply, LinearMap.id_apply, map_sub, hr']
-  abel
 
 theorem ggLin_bar_abstract
     {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
@@ -80,7 +68,7 @@ theorem ggLin_bar_abstract
   have he_ne : (e : V) ≠ 0 := by
     intro h
     exact he0 (Subtype.ext (by simpa using h))
-  have hre : r (e : V) = -(e : V) := ggLinMove_neg_of_involution r hrr (e : V) he_mem
+  have hre : r (e : V) = -(e : V) := ggLinMove_smul_involution r hrr (e : V) he_mem
   have h2 : (2 : ZMod p) ≠ 0 := by
     intro hzero
     have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using hzero)

@@ -7,6 +7,10 @@ public import Batteries.Data.ByteArray
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 
@@ -71,14 +75,10 @@ theorem row_succ (O : BigOmega) (hv : ∀ q < O.N, q ≠ 0 → O.parAt q < q) {p
     le_rfl]
   rfl
 
-theorem getElem!_map_of_lt {a : Array ℕ} {f : ℕ → ℕ} {k : ℕ} (hk : k < a.size) :
-    (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos a k hk]
-
 theorem row_entry (O : BigOmega) (hv : ∀ q < O.N, q ≠ 0 → O.parAt q < q) {p : ℕ} (hp : p < O.N)
     (hp0 : p ≠ 0) {k : ℕ} (hk : k < O.X0.size) :
     (O.row p)[k]! = bget (O.tg[O.labAt p]!) (O.row (O.parAt p))[k]! := by
-  rw [row_succ O hv hp hp0, getElem!_map_of_lt (by rw [size_row]; exact hk)]
+  rw [row_succ O hv hp hp0, CertificateChecks.KernelSporSch.TitsAction.map_get (by rw [size_row]; exact hk)]
 
 theorem row_zero_entry (O : BigOmega) {k : ℕ} : (O.row 0)[k]! = O.X0[k]! := rfl
 
@@ -145,13 +145,6 @@ theorem u32Entry_eq (b : ByteArray) (x : ℕ) :
   unfold u32Entry
   simp only [get!_eq_getElem!]
 
-theorem getElem!_push4_lt (b : ByteArray) (a₀ a₁ a₂ a₃ : UInt8) {i : ℕ} (hi : i < b.size) :
-    ((((b.push a₀).push a₁).push a₂).push a₃)[i]! = b[i]! := by
-  rw [ByteArray.getElem!_push_lt _ _ _ (by simp only [ByteArray.size_push]; omega),
-    ByteArray.getElem!_push_lt _ _ _ (by simp only [ByteArray.size_push]; omega),
-    ByteArray.getElem!_push_lt _ _ _ (by simp only [ByteArray.size_push]; omega),
-    ByteArray.getElem!_push_lt _ _ _ hi]
-
 theorem size_push32 (b : ByteArray) (v : ℕ) : (push32 b v).size = b.size + 4 := by
   simp only [push32, ByteArray.size_push]
 
@@ -190,18 +183,6 @@ theorem u32Entry_push32_of_eq (b : ByteArray) (v : ℕ) {x : ℕ} (hx : b.size =
   simp only [byteOf, UInt8.toNat_ofNat', Nat.shiftRight_eq_div_pow]
   norm_num
   omega
-
-theorem getElem!_append_left (a b : ByteArray) {i : ℕ} (hi : i < a.size) :
-    (a ++ b)[i]! = a[i]! := by
-  have h : i < (a ++ b).size := by rw [ByteArray.size_append]; omega
-  rw [getElem!_pos (a ++ b) i h, getElem!_pos a i hi]
-  exact ByteArray.getElem_append_left hi
-
-theorem getElem!_append_right (a b : ByteArray) {i : ℕ} (hi : a.size ≤ i)
-    (hi' : i < a.size + b.size) : (a ++ b)[i]! = b[i - a.size]! := by
-  have h : i < (a ++ b).size := by rw [ByteArray.size_append]; exact hi'
-  rw [getElem!_pos (a ++ b) i h, getElem!_pos b (i - a.size) (by omega)]
-  exact ByteArray.getElem_append_right hi
 
 theorem u32Entry_append_left (a b : ByteArray) {x : ℕ} (hx : 4 * x + 4 ≤ a.size) :
     u32Entry (a ++ b) x = u32Entry a x := by
@@ -309,14 +290,6 @@ theorem foldl_add_eq_sum (f : ℕ → ℕ) (a : Array ℕ) :
     Array.getElem?_toList, Array.getElem?_eq_getElem (Finset.mem_range.1 hk)]
   rfl
 
-theorem getElem!_map_lt {α β : Type} [Inhabited α] [Inhabited β] {a : Array α} {f : α → β}
-    {k : ℕ} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos a k hk]
-
-theorem getElem!_range_lt {n i : ℕ} (hi : i < n) : (Array.range n)[i]! = i := by
-  rw [getElem!_pos (Array.range n) i (by simpa using hi)]
-  exact Array.getElem_range _
-
 theorem rowVia_eq {O : BigOmega} (hv : ∀ q < O.N, q ≠ 0 → O.parAt q < q) {P : Array (Array ℕ)}
     {ps pos : Array ℕ} {i q : ℕ} (hP : ∀ j < ps.size, P[j]! = O.row ps[j]!) :
     O.rowVia P ps pos i q = O.row q := by
@@ -342,7 +315,7 @@ theorem rowsFor_spec {O : BigOmega} (hv : ∀ q < O.N, q ≠ 0 → O.parAt q < q
     · rw [getElem!_map_lt hi]
     · dsimp only
       generalize hrp : runs (qs.map O.parAt) = rp
-      rw [getElem!_map_lt (by simpa using hi), getElem!_range_lt hi]
+      rw [getElem!_map_lt (by simpa using hi), KS.PK.getElem!_range_of_lt hi]
       exact rowVia_eq hv (ih rp.1)
 
 theorem hashVia_eq {O : BigOmega} (F : TreeFacts O) {σ : ByteArray} {P : Array (Array ℕ)}
@@ -363,7 +336,7 @@ theorem hashVia_eq {O : BigOmega} (F : TreeFacts O) {σ : ByteArray} {P : Array 
   have hxlt : (O.row (O.parAt p))[k]! < O.n :=
     row_lt_n F _ (lt_trans hpar hp) k (F.m_eq ▸ hk')
   unfold actTabs
-  rw [getElem!_map_lt hlab, getElem!_map_lt (by simpa using hxlt), getElem!_range_lt hxlt]
+  rw [getElem!_map_lt hlab, getElem!_map_lt (by simpa using hxlt), KS.PK.getElem!_range_of_lt hxlt]
 
 theorem actVia_eq {O : BigOmega} {σ : ByteArray} {ps pos : Array ℕ} {i p h : ℕ}
     (hh : (p < O.N ∧ p ≠ 0 ∧ pos[i]! < ps.size ∧ ps[pos[i]!]! = O.parAt p) →

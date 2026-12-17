@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Class
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4TwClass
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4TwLayers
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDRankFour
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -127,8 +128,8 @@ theorem rationalLieType_of_rank_four {τ : Tag} {L : Type} [Field L] [IsAlgClose
 theorem excRationalLieTypesOuterD_rank4_holds : ExcRationalLieTypesOuterD_rank4 := by
   intro τ L _ _ p₀ S a hT hap h1 i hshape hr4 hout hqs
   have hℓ3 : ringChar L ≠ 3 := ringChar_ne_of_pow_eq_one Nat.prime_three hap h1
-  have hpL : (((3 : ℕ)) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓ3
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : (((3 : ℕ)) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓ3
+  have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hc : (componentRoots (rootCharHom a) i).ncard = 24 := by
     rw [hshape.2, hr4]
   have hq : ringChar L = 2 ∨ 5 ≤ S.D.q := by

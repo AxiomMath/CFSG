@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelShape
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LUCoset
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14Partner
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotNeighbourParam
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -73,7 +74,7 @@ theorem card_matrixIsometryGroup_one_eq {f : ℕ} (hf : 1 ≤ f) (hF : Nat.card 
         Nat.card (centralizer ({siegDiag F p 1} : Set (StatedSp n F))) := by
     rw [← hconj, fixedSubgroup_conj_siegDiag_mul_graph hf hF hn p,
       Subgroup.card_map_of_injective (spModelPSL_injective (by omega))]
-  rw [← LinearPilot.mulAut_congr_eq_mul, LinearPilot.card_fixedSubgroup_congr] at hc
+  rw [← mulAut_congr_eq, HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr] at hc
   obtain ⟨E⟩ := CFSG.ComponentClassification.CatLeafProof.nonempty_fixed_canonical_equiv hf hF
     (by omega) (1 : GL (Fin (2 * n)) F) (Or.inl rfl)
   have hδ : LinearFlag.conjAut (2 * n) F 1 * LinearFlag.dualAut (2 * n) F =

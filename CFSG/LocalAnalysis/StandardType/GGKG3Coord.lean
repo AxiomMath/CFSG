@@ -12,16 +12,10 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.SeitzGeneratio
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open scoped Matrix
 
-private lemma kg3_cast_rank : Tag.E6.rank = 6 := rfl
-
 private lemma kg3_k3Star_apply' (c : WeylGroup .E6) (y : Fin 6 → ZMod 7)
     (i : Fin Tag.E6.rank) :
     k3Star c y i = k3Pair y (c⁻¹ • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) :=
-  k3Star_apply c y (Fin.cast kg3_cast_rank i)
-
-private lemma kg3_k3Pair_single (y : Fin 6 → ZMod 7) (j : Fin 6) :
-    k3Pair y (Pi.single j 1 : Fin 6 → ℤ) = y j := by
-  simp [k3Pair, Pi.single_apply]
+  k3Star_apply c y (Fin.cast NTPlane.rank_e6 i)
 
 private lemma kg3_toMat_e6Three_eq_kMw (i j : Fin Tag.E6.rank) :
     (toMat Tag.E6.rank e6ThreeMat : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) i j =
@@ -98,7 +92,7 @@ theorem k3_E_eq {L : Type} [Field L]
           ∑ i : Fin Tag.E6.rank, y i * ((K3dCheck.kMw i j : ℤ) : ZMod 7) :=
         kg3_k3Pair_mulVec_single y j
       have h3 : k3Pair y (Pi.single j 1 : Fin Tag.E6.rank → ℤ) = y j :=
-        kg3_k3Pair_single y j
+        k3Pair_single y j
       calc ∑ i : Fin Tag.E6.rank, y i * ((K3dCheck.kMw i j : ℤ) : ZMod 7)
           = k3Pair y ((toMat Tag.E6.rank e6ThreeMat :
               Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) *ᵥ

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Q8WitP2
 public import CFSG.Certificates.Kernel.Q8WitPSound
 import CFSG.Certificates.Kernel.L34KSnd.Tab
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -12,8 +13,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.Misc.A
 open CFSG.KC.L34KSnd (pg_pcomp' pg_pidn' canon_lt)
 
 variable {n w : ℕ}
-
-theorem strictB_eqQ (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem beq_false_of_xyx {x y p : ℕ} (hx : PP n w x) (hy : Cn n w y) (hp : p < n)
     (h : (!Nat.beq (pg w (mask w) x (pg w (mask w) y (pg w (mask w) x p)))
@@ -58,7 +57,7 @@ theorem q8WitFreeK_of_P2 {N nc nm ID : ℕ} {T SQ D C CI MK MZ R RM RF RO RN : �
   rw [allNP_iff] at h ⊢
   intro i hi
   have hi' := h i hi
-  rw [strictB_eqQ] at hi'
+  rw [CFSG.KS.PF.strictB_eqP] at hi'
   simp only [Bool.or_eq_true] at hi' ⊢
   rcases hi' with (hi' | hi') | hi'
   · rw [← hID]
@@ -74,7 +73,7 @@ theorem q8WitFreeK_of_P2 {N nc nm ID : ℕ} {T SQ D C CI MK MZ R RM RF RO RN : �
     rw [pg_pcomp' (hS i hi) hp', pg_pidn' hsz hp']
     exact not_beq hne
   right
-  rw [strictB_eqQ, strictB_eqQ, allNP_iff] at hi'
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, allNP_iff] at hi'
   rw [allNP_iff]
   intro j hj
   have hj' := hi' j hj

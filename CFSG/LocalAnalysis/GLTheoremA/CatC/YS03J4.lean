@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupCenterTran
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Plane
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Parts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -95,7 +98,7 @@ theorem ys03_J4_no_involution {t : J} (ht2 : t * t = 1) (ht1 : t ≠ 1)
   set q : Q11 := ⟨u, hu⟩ with hq
   have hnq : Q11.normalizerMonoidHom n q = q := by
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe]
+    rw [kgLangS1AUniCompAux_normalizerMonoidHom_coe]
     exact (mul_inv_eq_iff_eq_mul).2 htu
   have hMw : (heisData.actMat n).mulVec (Multiplicative.toAdd (heisData.π q)) =
       Multiplicative.toAdd (heisData.π q) := by
@@ -183,9 +186,9 @@ theorem ys03_J4_oPrime_noncentral {u : J} (hu : u ∈ Q11) (hnu : u ∉ Subgroup
 
 theorem ys03_oPrime_J : OPrimeCoreTrivialAt 11 ↥J := by
   intro x hx
-  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf Q11 card_Q11 not_eleven_pow_four_dvd_card_J hx
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf Q11 card_Q11 Quasithin.H13.NQCat.not_dvd_card_J4J_eleven hx
   have huo : orderOf (h⁻¹ * x * h) = 11 := by
-    have := orderOf_conj_eq' h⁻¹ x
+    have := Monster.GMS.orderOf_conj_aux h⁻¹ x
     rw [inv_inv] at this
     rw [this, hx]
   have hbot : GLAPPrimeCoreOf 11 (Subgroup.centralizer ({h⁻¹ * x * h} : Set ↥J)) = ⊥ := by

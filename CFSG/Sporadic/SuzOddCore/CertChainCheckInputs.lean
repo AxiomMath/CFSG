@@ -1,11 +1,11 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import Certificates.Data.CFSGNative.Perm.Chain
-public meta import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.Perm.Chain
+public import Certificates.Certificate2289
+public meta import Certificates.Certificate2289
 
 public section
 

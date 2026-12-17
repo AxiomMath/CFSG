@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.SteinbergCCPrimeWitness
 public import CFSG.Quasithin.SteinbergCCPerfectCentralization
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem coe_sup_inf_normalizer_eq_mul {X R C : Subgroup H} [X.Normal] (hCR : C �
 theorem le_normalizer_of_characteristic {R C Y : Subgroup H} (hCR : C ≤ R)
     [hC : (C.subgroupOf R).Characteristic] (hYR : Y ≤ normalizer (R : Set H)) :
     Y ≤ normalizer (C : Set H) := by
-  refine le_normalizer_of_conj_mem fun y hy c hc => ?_
+  refine le_normalizer_of_forall_conj fun y hy c hc => ?_
   have h1 := characteristic_iff_map_eq.mp hC (R.normalizerMonoidHom ⟨y, hYR hy⟩)
   have h2 : R.normalizerMonoidHom ⟨y, hYR hy⟩ ⟨c, hCR hc⟩ ∈ C.subgroupOf R := by
     rw [← h1]
@@ -153,7 +154,7 @@ theorem characteristic_normalizer_factorization_captures_original_prime_witness_
     rw [eq_top_iff]
     intro v _
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 X) v
-    have hx : (x : H) ∈ ((X ⊔ R : Subgroup H) : Set H) := mem_sup_left x.2
+    have hx : (x : H) ∈ ((X ⊔ R : Subgroup H) : Set H) := Subgroup.mem_sup_left x.2
     rw [hfact, hN₁, hN₂] at hx
     obtain ⟨_, ⟨d₁, hd₁, r₁, hr₁, rfl⟩, _, ⟨d₂, hd₂, r₂, hr₂, rfl⟩, hx⟩ := hx
     have hx : d₁ * r₁ * (d₂ * r₂) = (x : H) := hx

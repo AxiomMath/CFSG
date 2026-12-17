@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverFamily
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2FamilyPair
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2FieldCT
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

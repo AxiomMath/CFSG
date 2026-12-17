@@ -28,8 +28,8 @@ theorem Back.facts (hp : S34.PD β α') (hb : Back H M β α' m γ') :
       dist β γ' + 3 = bMin H M := by
   obtain ⟨hm, hγ, d1, d2⟩ := hb
   have hd := hp.dist_eq
-  have hm' : vtype m = true := vtype_nbr_S5 hp.vδ' hm
-  refine ⟨hm', vtype_nbr_S3 hm' hγ, ?_, by omega, by omega⟩
+  have hm' : vtype m = true := S34.cii_vtype_true hp.vδ' hm
+  refine ⟨hm', Kleidman.F204.vtype_nbr_false hm' hγ, ?_, by omega, by omega⟩
   rintro rfl
   omega
 
@@ -37,7 +37,7 @@ theorem Back.Vn_le (hS : Sit H M S) (hp : S34.PD β α') (hb : Back H M β α' m
     Vn β ≤ stab α' ∧ Vn β ≤ stab m ∧ Vn β ≤ Qv m := by
   obtain ⟨-, -, -, h1, -⟩ := Back.facts hp hb
   have hQ : Vn β ≤ Qv m := Vn_le_Qv_dist hS (by omega)
-  exact ⟨hQ.trans (Qv_le_stab hS (mem_nbrs_symm.mp hb.1)), hQ.trans (Ch.Qv_le_stab' m), hQ⟩
+  exact ⟨hQ.trans (Qv_le_stab hS (mem_nbrs_symm.mp hb.1)), hQ.trans (S29.S29Step5.Qv_le_stab_self m), hQ⟩
 
 theorem Back.comm (hS : Sit H M S) (hp : S34.PD β α') (hb : Back H M β α' m γ') :
     ∀ a ∈ Vn β, ∀ b ∈ Vn γ', a * b = b * a := by

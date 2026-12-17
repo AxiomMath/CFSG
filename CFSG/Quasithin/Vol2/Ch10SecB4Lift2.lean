@@ -13,23 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isSylowTwoOf_map_range {K : Type*} [Group K] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* K) : IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, fun hd => hS.2.2 ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range = (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    rw [Subgroup.mem_subgroupOf]
-    constructor
-    · rintro ⟨y, hy, hyx⟩
-      exact ⟨y, hy, Subtype.ext hyx⟩
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y, hy, rfl⟩
-  rw [h1] at hd
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
-
-omit [Finite G] in
 theorem isSylowOf_of_isSylowTwoOf {S H : Subgroup G} (hS : IsSylowTwoOf S H) :
     CFSG.ABGLocalTools.IsSylowOf 2 S H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -85,7 +68,7 @@ theorem isPGroup_quotient_sup {L T : Subgroup G} (hT : IsPGroup 2 T)
     have e : g = ⟨l, le_sup_left (a := L) hl⟩ * ⟨s, le_sup_right (b := T) hs⟩ :=
       Subtype.ext hgls.symm
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf, e]
-    obtain ⟨l', hl', hpow⟩ := A4.exists_pow_mul_eq hl (hTL hs) (2 ^ j)
+    obtain ⟨l', hl', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hl (hTL hs) (2 ^ j)
     show (l * s) ^ 2 ^ j ∈ L
     rw [hpow, hj', mul_one]
     exact hl'
@@ -192,7 +175,7 @@ theorem nonempty_aut_of (hF : FactL4L5) {H T L X : Subgroup G} (hT : IsSylowTwoO
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
   have hA := hF _ k hk45 hk φ.range ((T.subgroupOf (L ⊔ T)).map φ) (imgO2 L X) hinn
-    (isSylowTwoOf_map_range hTE φ) (imgO2_eq_oTwoUpper hXL hX) hSY hpow'
+    (AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hTE φ) (imgO2_eq_oTwoUpper hXL hX) hSY hpow'
     (by rw [relIndex_imgO2 hXL, hrel]) hnc'
   have hsurj : Function.Surjective φ := MonoidHom.range_eq_top.mp hA
   have hker := ker_conjLBar hT hLH hTL (center_lbar_eq_bot hk) hEN

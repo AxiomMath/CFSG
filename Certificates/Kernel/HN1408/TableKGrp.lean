@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.HN1408.TableKGlue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableKSpec
 public import Certificates.Kernel.HN1408.CzTFacts
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -49,8 +51,6 @@ theorem ne_of {X Y : Nat} {g h : Equiv.Perm (Fin 1408)} (hX : RepC X g) (hY : Re
   have h1 := (eqB_iff hX hY).2 e
   rw [nb hb] at h1
   cases h1
-
-theorem bIf26773 (c t e : Bool) : bIf(c, t, e) = (if c = true then t else e) := by cases c <;> rfl
 
 theorem cov_of {ws : List (List Nat)} {m cnt : Nat} {T PL : Nat → Nat}
     (r : RecFacts ws m cnt T PL) :
@@ -100,7 +100,7 @@ theorem c_parts : TKC 0 < 32 ∧ TKQ.T (TKC 0) = specK nK cSpecK ∧ TKC 1 < 8 �
     (∀ j < 3, ∀ l < 3, commP (TKE.GI j) (TKE.GI l) = true) ∧
     (∀ i < 8, Nat.beq (pc (TKE.T i) (TKE.T i)) idK = true) := by
   have h := ch26773_c
-  simp only [strictB_app, bAnd_iff] at h
+  simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := h
   refine ⟨Nat.blt_eq.mp a1, Nat.eq_of_beq_eq_true a2, Nat.blt_eq.mp a3,
     Nat.eq_of_beq_eq_true a4, a5, a6, fun j hj => ?_, fun j hj l hl => ?_,
@@ -127,10 +127,10 @@ theorem c_mem_Z : elemW cWordK ∈ Zk := by
   rw [eq_of_repC repc hr]
   exact hg
 
-theorem c_ne : elemW cWordK ≠ 1 := ne_of repc repC_idK c_parts.2.2.2.2.1
+theorem c_ne : elemW cWordK ≠ 1 := ne_of repc Cent3.repC_idK c_parts.2.2.2.2.1
 
 theorem c_sq : elemW cWordK * elemW cWordK = 1 :=
-  (eqB_iff (repC_pc repc repc) repC_idK).1 c_parts.2.2.2.2.2.1
+  (eqB_iff (repC_pc repc repc) Cent3.repC_idK).1 c_parts.2.2.2.2.2.1
 
 theorem E_le_Q : Ek ≤ Qk := by
   rw [closure_le]
@@ -142,7 +142,7 @@ theorem E_le_Q : Ek ≤ Qk := by
   exact hg
 
 theorem E_comm : ∀ e ∈ Ek, ∀ f ∈ Ek, e * f = f * e :=
-  commute_of_closure (of_gens (k := 3) (by decide) fun j hj =>
+  LieType.Chevalley.closure_commute (of_gens (k := 3) (by decide) fun j hj =>
     of_gens (k := 3) (by decide) fun l hl =>
       (comm_iff (gen_of lE hdE j hj) (gen_of lE hdE l hl)).1
         (c_parts.2.2.2.2.2.2.2.1 j hj l hl))
@@ -150,19 +150,19 @@ theorem E_comm : ∀ e ∈ Ek, ∀ f ∈ Ek, e * f = f * e :=
 theorem E_sq : ∀ e ∈ Ek, e * e = 1 := by
   intro e he
   obtain ⟨i, hi, hr⟩ := (cov_of rE).2.1 e he
-  exact (eqB_iff (repC_pc hr hr) repC_idK).1 (c_parts.2.2.2.2.2.2.2.2 i (by rw [← cE]; exact hi))
+  exact (eqB_iff (repC_pc hr hr) Cent3.repC_idK).1 (c_parts.2.2.2.2.2.2.2.2 i (by rw [← cE]; exact hi))
 
 theorem Q_cen : ∀ q ∈ Qk, (∀ r ∈ Qk, q * r = r * q) → q = 1 ∨ q = elemW cWordK := by
   intro q hq hc
   obtain ⟨i, hi, hr⟩ := (cov_of rQ).2.1 q hq
   have h := allN_spec ch26773_qc i (by rw [← cQ]; exact hi)
   unfold qCentK at h
-  simp only [strictB_app, bIf26773] at h
+  simp only [CFSG.KS.Raw.strictB_eq, Orb.bIf_eq] at h
   split_ifs at h with h1 h2 h3
   all_goals first
     | exact absurd ((comm_iff hr (gen_of lQ hdQ (TKQW i) (Nat.blt_eq.mp h1))).2
         (hc _ (elemW_getD_mem qWordsK (TKQW i)))) ‹¬commP _ _ = true›
-    | exact Or.inl (eq_of_repC (by rw [← Nat.eq_of_beq_eq_true h]; exact hr) repC_idK)
+    | exact Or.inl (eq_of_repC (by rw [← Nat.eq_of_beq_eq_true h]; exact hr) Cent3.repC_idK)
     | exact Or.inr (eq_of_repC (by rw [← Nat.eq_of_beq_eq_true h]; exact hr) repc)
 
 theorem Q_comm : ∀ q ∈ Qk, ∀ r ∈ Qk, q * r = r * q ∨ q * r = elemW cWordK * (r * q) := by
@@ -171,9 +171,9 @@ theorem Q_comm : ∀ q ∈ Qk, ∀ r ∈ Qk, q * r = r * q ∨ q * r = elemW cWo
   obtain ⟨j, hj, hrj⟩ := (cov_of rQ).2.1 r hr
   have h := allN_spec ch26773_qm i (by rw [← cQ]; exact hi)
   unfold qCommK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   have h' := allN_spec h j (by rw [← cQ]; exact hj)
-  simp only [bIf26773] at h'
+  simp only [Orb.bIf_eq] at h'
   split_ifs at h' with h1
   · exact Or.inl ((eqB_iff (repC_pc hri hrj) (repC_pc hrj hri)).1 h1)
   · exact Or.inr ((eqB_iff (repC_pc hri hrj) (repC_pc repc (repC_pc hrj hri))).1 h')
@@ -183,9 +183,9 @@ theorem Q_sq : ∀ q ∈ Qk, q * q = 1 ∨ q * q = elemW cWordK := by
   obtain ⟨i, hi, hr⟩ := (cov_of rQ).2.1 q hq
   have h := allN_spec ch26773_qs i (by rw [← cQ]; exact hi)
   unfold qSqK at h
-  simp only [strictB_app, bIf26773] at h
+  simp only [CFSG.KS.Raw.strictB_eq, Orb.bIf_eq] at h
   split_ifs at h with h1
-  · exact Or.inl ((eqB_iff (repC_pc hr hr) repC_idK).1 h1)
+  · exact Or.inl ((eqB_iff (repC_pc hr hr) Cent3.repC_idK).1 h1)
   · exact Or.inr ((eqB_iff (repC_pc hr hr) repc).1 h)
 
 theorem repx : RepC (TKZ.GI 0) (elemW xWordK) := gen_of lZ hdZ 0 (by norm_num)
@@ -219,20 +219,20 @@ theorem zc_facts : orderOf (elemW xWordK) = 4 ∧ orderOf (elemW yWordK) = 2 ∧
     (∀ j < 4, elemW xWordK * elemW (qWordsK.getD j []) = elemW (qWordsK.getD j []) * elemW xWordK ∧
       elemW yWordK * elemW (qWordsK.getD j []) = elemW (qWordsK.getD j []) * elemW yWordK) := by
   have h := ch26773_zc
-  simp only [strictB_app, bAnd_iff] at h
+  simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := h
   have rx := repx
   have ry := repy
   have rxx := repC_pc rx rx
-  have hx2 : elemW xWordK * elemW xWordK ≠ 1 := ne_of rxx repC_idK a1
+  have hx2 : elemW xWordK * elemW xWordK ≠ 1 := ne_of rxx Cent3.repC_idK a1
   have hx4 : (elemW xWordK * elemW xWordK) * (elemW xWordK * elemW xWordK) = 1 :=
-    (eqB_iff (repC_pc rxx rxx) repC_idK).1 a2
+    (eqB_iff (repC_pc rxx rxx) Cent3.repC_idK).1 a2
   have hxo : orderOf (elemW xWordK) = 4 := by
     have := orderOf_eq_prime_pow (p := 2) (n := 1) (x := elemW xWordK)
       (by simpa [pow_two] using hx2) (by simpa [pow_succ, pow_two, mul_assoc] using hx4)
     simpa using this
-  have hy1 : elemW yWordK ≠ 1 := ne_of ry repC_idK a3
-  have hy2 : elemW yWordK * elemW yWordK = 1 := (eqB_iff (repC_pc ry ry) repC_idK).1 a4
+  have hy1 : elemW yWordK ≠ 1 := ne_of ry Cent3.repC_idK a3
+  have hy2 : elemW yWordK * elemW yWordK = 1 := (eqB_iff (repC_pc ry ry) Cent3.repC_idK).1 a4
   have hyo : orderOf (elemW yWordK) = 2 := orderOf_eq_prime (by rwa [pow_two]) hy1
   refine ⟨hxo, hyo, ?_, (comm_iff rx ry).1 a8, fun j hj => ?_⟩
   · intro hmem

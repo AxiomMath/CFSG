@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscE184Cent
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -103,8 +104,8 @@ theorem exists_pair_b (hΩ : HypOmegaGen Ω) {K K' : Subgroup G} {z u₁ u₂ : 
   set X : Subgroup G := K ⊔ K' with hX
   have hXK : X ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hK'N
   have hXK' : X ≤ Subgroup.normalizer (K' : Set G) := sup_le hKN Subgroup.le_normalizer
-  have h2₁ : IsPGroup 2 ↥(Subgroup.zpowers u₁) := T7A.isPGroup_zpowers_of_orderOf_four hu₁.2
-  have h2₂ : IsPGroup 2 ↥(Subgroup.zpowers u₂) := T7A.isPGroup_zpowers_of_orderOf_four hu₂.2
+  have h2₁ : IsPGroup 2 ↥(Subgroup.zpowers u₁) := isPGroup_zpowers_of_orderOf_four hu₁.2
+  have h2₂ : IsPGroup 2 ↥(Subgroup.zpowers u₂) := isPGroup_zpowers_of_orderOf_four hu₂.2
   have hcN : Subgroup.zpowers u₁ ≤ Subgroup.normalizer (Subgroup.zpowers u₂ : Set G) := by
     have : u₁ ∈ Subgroup.centralizer (Subgroup.zpowers u₂ : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -118,8 +119,8 @@ theorem exists_pair_b (hΩ : HypOmegaGen Ω) {K K' : Subgroup G} {z u₁ u₂ : 
     sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_sup_left hu₁.1))
       (Subgroup.zpowers_le.mpr (Subgroup.mem_sup_right hu₂.1))
   obtain ⟨T, hT, hBT⟩ := IsSylow2In.exists_ge hB2 hBX
-  have hR₁ : IsSylow2In (T ⊓ K) K := isSylow2In_inf_of_le_normalizer hT le_sup_left hXK
-  have hR₂ : IsSylow2In (T ⊓ K') K' := isSylow2In_inf_of_le_normalizer hT le_sup_right hXK'
+  have hR₁ : IsSylow2In (T ⊓ K) K := Sec7.isSylow2In_inf_of_normal hT le_sup_left hXK
+  have hR₂ : IsSylow2In (T ⊓ K') K' := Sec7.isSylow2In_inf_of_normal hT le_sup_right hXK'
   have hu₁T : u₁ ∈ T := hBT (Subgroup.mem_sup_left (Subgroup.mem_zpowers u₁))
   have hu₂T : u₂ ∈ T := hBT (Subgroup.mem_sup_right (Subgroup.mem_zpowers u₂))
   have hu₁R : u₁ ∈ T ⊓ K := ⟨hu₁T, hu₁.1⟩
@@ -129,8 +130,8 @@ theorem exists_pair_b (hΩ : HypOmegaGen Ω) {K K' : Subgroup G} {z u₁ u₂ : 
       (hT.2.1.to_le (sup_le inf_le_left inf_le_left))
   obtain ⟨b₁, hb₁R, hb₁4, hb₁⟩ := exists_inverting_of_isSylow2In hΩ hK hR₁ hu₁R hu₁.2
   obtain ⟨b₂, hb₂R, hb₂4, hb₂⟩ := exists_inverting_of_isSylow2In hΩ hK' hR₂ hu₂R hu₂.2
-  exact ⟨b₁, hb₁R.2, b₂, hb₂R.2, T7A.sq_eq_of_orderOf_four hz hb₁R.2 hb₁4,
-    T7A.sq_eq_of_orderOf_four hz' hb₂R.2 hb₂4, hcomm b₁ hb₁R b₂ hb₂R, hb₁, hb₂,
+  exact ⟨b₁, hb₁R.2, b₂, hb₂R.2, Uniform.U4.mul_self_eq_of_orderOf_four hz hb₁R.2 hb₁4,
+    Uniform.U4.mul_self_eq_of_orderOf_four hz' hb₂R.2 hb₂4, hcomm b₁ hb₁R b₂ hb₂R, hb₁, hb₂,
     hcomm b₁ hb₁R u₂ hu₂R, (hcomm u₁ hu₁R b₂ hb₂R).symm⟩
 
 theorem exists_involution_of_datum {K K' K₃ : Subgroup G} {z u₁ u₂ u₃ : G}

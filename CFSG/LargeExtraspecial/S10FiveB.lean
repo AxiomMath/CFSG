@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S10FiveA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,7 +39,7 @@ theorem comm_mul_eq {X : Type*} [Group X] {t b b' β : X} (hbt : b * t = t * b)
         rw [← hj, ← hk, zpow_mul_comm]
 
 theorem eq_one_or_eq_t (X : Hyp10 S g t) {b : S.O} (hb : b ∈ zpowers t) : b = 1 ∨ b = t :=
-  mem_zpowers_of_orderOf_two X.orderOf_t hb
+  GH72.eq_one_or_eq_of_mem_zpowers X.orderOf_t hb
 
 theorem card_le_two_mul_card_centralizer [NQHyp S g t] (X : Hyp10 S g t) {B : Subgroup S.O}
     (hB : B ≤ Nbar S g t) {β : S.O} (hβ : β ∈ Nbar S g t) :
@@ -45,7 +47,7 @@ theorem card_le_two_mul_card_centralizer [NQHyp S g t] (X : Hyp10 S g t) {B : Su
   by_cases h : B ≤ centralizer {β}
   · rw [inf_of_le_left h]
     omega
-  obtain ⟨b₀, hb₀, hb₀C⟩ := IsConcreteLE.not_le_iff_exists.mp h
+  obtain ⟨b₀, hb₀, hb₀C⟩ := not_le_iff_exists_mem_notMem.mp h
   have hcomm_t : ∀ b ∈ B, b * t = t * b := fun b hb =>
     commute_of_mem_Rbar X.haQ (Nbar_le_Rbar (hB hb))
   have hct : ∀ b ∈ B, b ∉ centralizer ({β} : Set S.O) → b * β * b⁻¹ * β⁻¹ = t := by

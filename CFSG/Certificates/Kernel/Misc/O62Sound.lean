@@ -59,7 +59,7 @@ theorem checkWC_eq (minus : Bool) :
 theorem sylowK_sound {minus : Bool} {Tw : List (List ℕ)} {CS : List ℕ}
     (h : sylowK (if minus then 1 else 0) Tw CS = true) : checkSylowG minus Tw = true := by
   unfold sylowK at h
-  simp only [andB_eq, Bool.and_eq_true, eqLN_iff, codesK_eq] at h
+  simp only [E6Std.andB_eq', Bool.and_eq_true, eqLN_iff, codesK_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   have hcs : CS = Tw.map wordC := by
     rw [← h1]; congr 1; funext w; exact wordCK_eq w

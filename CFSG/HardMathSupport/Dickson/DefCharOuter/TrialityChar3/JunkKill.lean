@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.LayerAssembly
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.ShortElt
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.NestedComm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -66,9 +68,6 @@ section Char3
 variable {K : Type} [Field K] [Finite K] [CharP K 3]
 
 omit [Finite K] in
-private theorem jk_three_eq_zero : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-
-omit [Finite K] in
 private theorem jk_cube_injective : Function.Injective (fun x : K => x ^ 3) := by
   intro x y hxy
   have h : (x - y) ^ 3 = 0 := by
@@ -80,9 +79,9 @@ private theorem jk_exists_cube_eq (c : K) : ∃ t : K, t ^ 3 = c :=
   Finite.injective_iff_surjective.1 jk_cube_injective c
 
 omit [Finite K] in
-private theorem jk_pinnedX_pow_three (α : Fin TwistTag.D4.tag.rank → ℤ) (c : K) :
+public theorem jk_pinnedX_pow_three (α : Fin TwistTag.D4.tag.rank → ℤ) (c : K) :
     pinnedX TwistTag.D4.tag K α c ^ 3 = 1 := by
-  have h3 : c + c + c = 0 := by linear_combination c * (jk_three_eq_zero (K := K))
+  have h3 : c + c + c = 0 := by linear_combination c * (Walter.Ree.Hopkins.three_eq_zero (k := K))
   rw [pow_three', ← pinnedX_add, ← pinnedX_add, h3, pinnedX_zero]
 
 private theorem jk_not_isRoot_of_not_mem {v : Fin TwistTag.D4.tag.rank → ℤ}
@@ -200,30 +199,7 @@ private theorem jk_coordC_CD (r r' : K) :
     coordC_pinnedX isRoot_rootD (by rw [height_rootD]; norm_num) r', ite_eq_left rfl,
     ite_eq_right (show ¬ (rootD = rootC) by decide), add_zero]
 
-private theorem jk_coordC_one : coordC (1 : ModGL TwistTag.D4.tag K) = 0 := by
-  have h := coordC_mul (K := K) (x := 1) (y := 1)
-    ((heightSeries TwistTag.D4.tag K 2).one_mem) ((heightSeries TwistTag.D4.tag K 2).one_mem)
-  rw [mul_one] at h
-  linear_combination -h
-
-private theorem jk_coordC_inv {x : ModGL TwistTag.D4.tag K}
-    (hx : x ∈ heightSeries TwistTag.D4.tag K 2) : coordC x⁻¹ = -coordC x := by
-  have h := coordC_mul (K := K) (x := x) (y := x⁻¹) hx
-    ((heightSeries TwistTag.D4.tag K 2).inv_mem hx)
-  rw [mul_inv_cancel, jk_coordC_one] at h
-  linear_combination -h
-
 end Coord
-
-private theorem jk_fa_pow_three {f : ℕ} {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = (3 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (3 ^ f)) :
-    fieldActor (t := TwistTag.D4) σ σ ^ 3 = 1 := by
-  have hσ3 : σ ^ 3 = 1 := by
-    ext c
-    exact ringEquiv_cube_apply_eq hK hσ c
-  have h1 : fieldActor (t := TwistTag.D4) σ (σ ^ 3) = fieldActor σ σ ^ 3 :=
-    map_pow (fieldActorHom (t := TwistTag.D4) σ) σ 3
-  rw [← h1, hσ3, fieldActor_one]
 
 variable {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] [CharP K 3]
   (hK : Nat.card K = (3 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (3 ^ f))
@@ -328,7 +304,7 @@ theorem exists_twistedConj_kill_C {s r r' r₁ : K} (hs : σ s = s) (hr : σ r =
   obtain ⟨y₁, hy₁⟩ : ∃ y₁ : graphFixedRootGroup TwistTag.D4 K σ.toRingHom,
       y₁ = a⁻¹ * (m * cc * dd) * a := ⟨_, rfl⟩
   have hyc₁ : cocycleProd (fieldActor (t := TwistTag.D4) σ σ) y₁ = 1 := by
-    have h := cocycleProd_twistedConj (jk_fa_pow_three hK σ hσ) (m * cc * dd) a
+    have h := cocycleProd_twistedConj (la_fieldActor_pow_three hK σ hσ) (m * cc * dd) a
     rw [hδa, hyc, mul_one, inv_mul_cancel] at h
     rw [hy₁]
     exact h
@@ -400,7 +376,7 @@ theorem exists_twistedConj_kill_C {s r r' r₁ : K} (hs : σ s = s) (hr : σ r =
   have hZcoord : coordC ((m⁻¹ * (W⁻¹ * y₁ * fieldActor (t := TwistTag.D4) σ σ W) :
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom) : ModGL TwistTag.D4.tag K) = r₁ := by
     rw [hZdec, coordC_mul ((heightSeries TwistTag.D4.tag K 2).mul_mem hP1 hP2mem) hP3,
-      coordC_mul hP1 hP2mem, hcoordP1, jk_coordC_inv hWq2, hP2coord, hcoordP3]
+      coordC_mul hP1 hP2mem, hcoordP1, coordC_inv hWq2, hP2coord, hcoordP3]
     linear_combination hts
   have hZr₂ : coordC ((m⁻¹ * (W⁻¹ * y₁ * fieldActor (t := TwistTag.D4) σ σ W) :
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom) : ModGL TwistTag.D4.tag K) = r₂ := by

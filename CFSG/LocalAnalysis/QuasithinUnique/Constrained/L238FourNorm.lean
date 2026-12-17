@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A3Type
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Seitz.G2Noninner.SubfieldPair.FormOdd
 public import CFSG.RankThree.PartOne.SEITZ6.G2Span
 public import CFSG.LieType.SeitzGeneration.ExcParabolicUntw
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -93,7 +94,7 @@ theorem jTriv_eq_bot [Finite K]
     have := Nat.card_le_card_of_injective _ hinj
     simpa using this
   have hsimple : IsSimpleGroup (adjointGroup .G2 K) :=
-    CFSG.LieType.SeitzGeneration.isSimpleGroup_adjointGroup_of_isQuasisimple
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K hK3)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (jTriv K) with h | h
   · exact h

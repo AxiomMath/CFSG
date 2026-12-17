@@ -19,7 +19,6 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma32
 public import CFSG.HardMathSupport.Solomon.LocalBalance.PartIInputs
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
@@ -87,6 +86,7 @@ import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
 import CFSG.RankThree.PartTwo.Census.Spin.Main
 import CFSG.RankThree.PartTwo.Sec4.Census.RankOmegaF4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -97,13 +97,6 @@ open Module QuadraticMap CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.RankThree.
 open CFSG.RankThree.Classical2 (ProjOrthDerived)
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup
   glaPComponent_isComponent_of_le_layer)
-
-private theorem fixSubgroup_conj {X : Type} [Group X] (a : X) :
-    fixSubgroup (MulAut.conj a) = Subgroup.centralizer ({a} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
 
 private theorem exists_projOrth_model_gf2 {t : StatedLieTag}
     (ht : t = .POmegaPlus ∨ t = .POmegaMinus) {S : Type} [Group S] {n : ℕ}
@@ -136,7 +129,7 @@ theorem exists_conj_of_inner_omega_two {t : StatedLieTag}
     (Or.inr ht) hG Nat.prime_three (by norm_num) (by norm_num) a ha3
   have hcomp := (glaPComponent_isComponent_of_le_layer hJ
     (hlayer J hJ.1 (glaPComponent_perfect hJ))).1
-  rw [fixSubgroup_conj] at hcomp
+  rw [u42_fix_conj] at hcomp
   have hcardJ : Nat.card (↥J ⧸ Subgroup.center ↥J) = ordD 4 2 := by
     rw [Nat.card_congr (S171.chevIso' Nat.prime_three hJ hcomp.2.2).toEquiv,
       (CFSG.Timmesfeld.card_statedClassicalModel_two (D4XF.statedModel_of_d4two hT)).2.2.2.1 rfl,
@@ -166,7 +159,7 @@ theorem exists_conj_of_inner_omega_two {t : StatedLieTag}
   have hcen : (Subgroup.centralizer ({a} : Set S)).map (e : S →* ProjOrthDerived Q) =
       Subgroup.centralizer ({piOrth Q x} : Set (ProjOrthDerived Q)) := by
     rw [hx]
-    exact map_centralizer_singleton_mulEquiv_good e a
+    exact lmap_centralizer e a
   have hL := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hcomp
   rw [hcen] at hL
   let φ : ↥J ≃* ↥(J.map (e : S →* ProjOrthDerived Q)) := J.equivMapOfInjective _ e.injective

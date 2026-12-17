@@ -99,22 +99,13 @@ theorem rankOne_le_centralizer
 
 variable (θ : k →+* k)
 
-theorem slRankOne_lower
-    (a : Fin (Tag.rank .E6)) (c : k) :
-    (slRankOne k a (slLower k c) : e6Data_valid.minGroup k) =
-      e6Data_valid.xm k (-Pi.single a 1) c :=
-  Subtype.ext (Units.ext (by
-    change e6Data_valid.blockOp k a (slLower k c : Matrix (Fin 2) (Fin 2) k) = _
-    rw [slLower_val, e6Data_valid.blockOp_lower]
-    rfl))
-
 theorem slOrbitHom_lower
     (hθ : ∀ c, θ (θ c) = c) {a b : Fin (Tag.rank .E6)}
     (hab : (a = nd 2 ∧ b = nd 4) ∨ (a = nd 0 ∧ b = nd 5)) (c : k) :
     (slOrbitHom θ hθ hab (slLower k c) : e6Data_valid.minGroup k) =
       e6Data_valid.xm k (-Pi.single a 1) c * e6Data_valid.xm k (-Pi.single b 1) (θ c) := by
   change phiOrbit θ hab (slRankOne k a (slLower k c)) = _
-  rw [phiOrbit_apply, slRankOne_lower, sigma_xm_neg_single, rhoPerm_of_orbit hab]
+  rw [phiOrbit_apply, CentralExt.TwistedE6Closed.slRankOne_slLower, sigma_xm_neg_single, rhoPerm_of_orbit hab]
 
 theorem slOrbitHom_mem_centralizer
     (hθ : ∀ c, θ (θ c) = c) {a b : Fin (Tag.rank .E6)}
@@ -279,7 +270,7 @@ theorem ringChar_eq_three_of_card_eq_nine (hk9 : Nat.card k = 9) : ringChar k = 
   have : Fintype k := Fintype.ofFinite k
   have hp := CharP.prime_ringChar k
   have h9 : ((9 : ℕ) : k) = 0 := by
-    have h := FiniteField.cast_card_eq_zero k
+    have h := Nat.cast_card_eq_zero k
     rwa [← Nat.card_eq_fintype_card, hk9] at h
   have hdvd : ringChar k ∣ 3 ^ 2 := ringChar.dvd h9
   exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow hdvd)
@@ -504,7 +495,7 @@ theorem eq_rankOneTwE6_of_card_eq_nine
     rw [hfix3, hk9] at h
     exact absurd h (by decide)
   have hSq : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) k) :=
-    isQuasisimple_SL2_of_four_le (by rw [hk9]; decide)
+    LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (by rw [hk9]; decide)
   have hZ := card_center_SL2_mul_lt hk9
   have h2' : orderOf (z : e6Data_valid.minGroup k) = 2 := by rwa [Subgroup.orderOf_coe]
   have hz' := coe_mem_rankOneE6one θ hz

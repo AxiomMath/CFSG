@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7TailRecogAbstract
 public import CFSG.RankThree.GF2n.Stroth80.Sec7ArtinOrders
 public import CFSG.GH74.Orders.Sporadic
 public import CFSG.Adapters.StatedSmallProjOrders
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -49,13 +51,13 @@ theorem alphaList_cases {X : Type} [Group X] (h : Tim77Cor2AlphaList X) :
 theorem Tim77Cor2AlphaList.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : Tim77Cor2AlphaList X) : Tim77Cor2AlphaList Y := by
   rcases h with ⟨m, hm, hmodel⟩ | ⟨m, hm, hmodel⟩ | h | ⟨m, hm, hmodel⟩ | hA | h
-  · exact Or.inl ⟨m, hm, statedClassicalModel_of_mulEquiv e hmodel⟩
+  · exact Or.inl ⟨m, hm, StatedAPI.statedClassicalModel_of_mulEquiv e hmodel⟩
   · exact Or.inr (Or.inl ⟨m, hm, CFSG.Blueprint.LieModel.of_mulEquiv e hmodel⟩)
-  · exact Or.inr (Or.inr (Or.inl (statedClassicalModel_of_mulEquiv e h)))
+  · exact Or.inr (Or.inr (Or.inl (StatedAPI.statedClassicalModel_of_mulEquiv e h)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨m, hm, CFSG.Blueprint.LieModel.of_mulEquiv e hmodel⟩)))
   · obtain ⟨φ⟩ := hA
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.symm.trans φ⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (isSporadic_of_mulEquiv e h)))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h)))))
 
 theorem alphaList_of_isCoveringOf {H : Type} [Group H]
     (hcov : IsCoveringOf Tim77Cor2AlphaList H) (hZ : Subgroup.center H = ⊥) :
@@ -187,7 +189,7 @@ theorem card_alphaExtra_small {X : Type} [Group X]
     (h : StatedClassicalModel X .PSU 3 3 1 ∨ CFSG.Blueprint.NativeSporadic.IsSporadic X .J2) :
     Nat.card X < 246758400 := by
   rcases h with h | h
-  · have h1 := CFSG.Open.StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three h
+  · have h1 := GH74.Generic.S1.kl5_card_mul_gcd_psu_three h
     norm_num at h1
     omega
   · rw [CFSG.GH74.card_of_isSporadic_J2 h]
@@ -232,7 +234,7 @@ theorem caseOne_tail
   obtain ⟨hsimp4, hnab4⟩ := statedProj_statedSL_four_simple_nonabelian K₀
   have : IsSimpleGroup (StatedProj (StatedSL 4 K₀)) := hsimp4
   have hperf4 : Group.IsPerfect (StatedProj (StatedSL 4 K₀)) :=
-    isPerfect_of_simple_nonabelian hnab4
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab4
   have hperfRN : commutator (↥R ⧸ N.subgroupOf R) = ⊤ :=
     (Group.IsPerfect.ofSurjective (f := eRN.symm.toMonoidHom) eRN.symm.surjective
       (G := StatedProj (StatedSL 4 K₀))).commutator_eq_top

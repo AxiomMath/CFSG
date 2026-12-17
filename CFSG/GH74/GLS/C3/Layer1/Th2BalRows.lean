@@ -8,59 +8,6 @@ namespace CFSG.GH74.GLS.Th2.Bal
 
 open Subgroup CFSG.ABGLocalTools CFSG.GH74.GLS
 
-theorem ordA_one_eq_of_odd {m : ℕ} (hm : Odd m) : CFSG.Open.ordA 1 m = m * (m ^ 2 - 1) / 2 := by
-  unfold CFSG.Open.ordA
-  rw [show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton]
-  have h2 : Nat.gcd 2 (m - 1) = 2 := by
-    obtain ⟨k, rfl⟩ := hm
-    have : 2 * k + 1 - 1 = 2 * k := by omega
-    rw [this]
-    simp
-  rw [show (1 + 1 : ℕ) = 2 from rfl, h2]
-
-theorem eq_of_ordA_one_eq {q q' : ℕ} (hq : Odd q) (hq' : Odd q')
-    (h : CFSG.Open.ordA 1 q = CFSG.Open.ordA 1 q') : q = q' := by
-  rw [ordA_one_eq_of_odd hq, ordA_one_eq_of_odd hq'] at h
-  obtain ⟨k, rfl⟩ := hq
-  obtain ⟨k', rfl⟩ := hq'
-  have e1 : ((2 * k + 1) * ((2 * k + 1) ^ 2 - 1)) = 2 * (2 * k * (k + 1) * (2 * k + 1)) := by
-    have : (2 * k + 1) ^ 2 - 1 = 4 * k * (k + 1) := by
-      have : (2 * k + 1) ^ 2 = 4 * k * (k + 1) + 1 := by ring
-      omega
-    rw [this]
-    ring
-  have e2 : ((2 * k' + 1) * ((2 * k' + 1) ^ 2 - 1)) = 2 * (2 * k' * (k' + 1) * (2 * k' + 1)) := by
-    have : (2 * k' + 1) ^ 2 - 1 = 4 * k' * (k' + 1) := by
-      have : (2 * k' + 1) ^ 2 = 4 * k' * (k' + 1) + 1 := by ring
-      omega
-    rw [this]
-    ring
-  rw [e1, e2, Nat.mul_div_cancel_left _ (by norm_num), Nat.mul_div_cancel_left _ (by norm_num)] at h
-  by_contra hne
-  have hne' : k ≠ k' := fun e => hne (by rw [e])
-  rcases lt_or_gt_of_ne hne' with hlt | hlt
-  · have : 2 * k * (k + 1) * (2 * k + 1) < 2 * k' * (k' + 1) * (2 * k' + 1) := by
-      have h1 : k ≤ k' := hlt.le
-      have h2 : k + 1 ≤ k' + 1 := by omega
-      have h3 : 2 * k + 1 < 2 * k' + 1 := by omega
-      calc 2 * k * (k + 1) * (2 * k + 1) ≤ 2 * k' * (k' + 1) * (2 * k + 1) := by gcongr
-        _ < 2 * k' * (k' + 1) * (2 * k' + 1) := by
-          apply Nat.mul_lt_mul_of_pos_left h3
-          have : 1 ≤ k' := by omega
-          positivity
-    omega
-  · have : 2 * k' * (k' + 1) * (2 * k' + 1) < 2 * k * (k + 1) * (2 * k + 1) := by
-      have h1 : k' ≤ k := hlt.le
-      have h2 : k' + 1 ≤ k + 1 := by omega
-      have h3 : 2 * k' + 1 < 2 * k + 1 := by omega
-      calc 2 * k' * (k' + 1) * (2 * k' + 1) ≤ 2 * k * (k + 1) * (2 * k' + 1) := by gcongr
-        _ < 2 * k * (k + 1) * (2 * k + 1) := by
-          apply Nat.mul_lt_mul_of_pos_left h3
-          have : 1 ≤ k := by omega
-          positivity
-    omega
-
 theorem exists_eq_of_hasL2Model {K : Type} [Group K] {P P' : ℕ → Prop} (h : HasL2Model K P)
     (h' : HasL2Model K P') (hP : ∀ q, P q → Odd q) (hP' : ∀ q, P' q → Odd q) :
     ∃ q, P q ∧ P' q := by
@@ -68,7 +15,7 @@ theorem exists_eq_of_hasL2Model {K : Type} [Group K] {P P' : ℕ → Prop} (h : 
   obtain ⟨p', f', hp', hf', hq', hL'⟩ := h'
   have h1 := CFSG.GH74.card_of_lieModel_PSL (n := 2) (by norm_num) hL
   have h2 := CFSG.GH74.card_of_lieModel_PSL (n := 2) (by norm_num) hL'
-  have h3 : p ^ f = p' ^ f' := eq_of_ordA_one_eq (hP _ hq) (hP' _ hq') (by simpa using h1.symm.trans h2)
+  have h3 : p ^ f = p' ^ f' := ComponentClassification.GSThmB.Catalog7Std.Om8.eq_of_ordA_one_eq_odd (hP _ hq) (hP' _ hq') (by simpa using h1.symm.trans h2)
   exact ⟨p ^ f, hq, h3 ▸ hq'⟩
 
 end CFSG.GH74.GLS.Th2.Bal

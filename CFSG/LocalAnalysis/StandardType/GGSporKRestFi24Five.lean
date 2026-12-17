@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClosure
-public import Certificates.Certificate1023010
 public import CFSG.Sporadic.Bridge.Fi24Surj
+import Certificates.Kernel.Sporadic.Fi24FiveK.Glue
 
 public section
 
@@ -13,7 +13,7 @@ open CFSG.Sporadic.Fi24
 theorem sporKRest_cover_Fi24Prime_5_carrier :
     SporKRestCover 5 Blueprint.NativeSporadic.Fi24prime :=
   @SporKRestCover.of_mulEquiv ↥J Blueprint.NativeSporadic.Fi24prime inferInstance inferInstance
-    fi24EquivJ.symm 5 Certificates.certificate1023010
+    fi24EquivJ.symm 5 KD.Fi24FiveK.sporKRestCover_J
 
 theorem sporKRest_cover_Fi24Prime_5 :
     SporKRestCover 5 (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group := by

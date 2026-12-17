@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.SEITZ3.MaxDefs
 public import CFSG.RankThree.PartOne.K128.G2Syl
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -34,7 +36,7 @@ theorem pRank_le_one_G2_odd
     · exact absurd h hnd
   have hfac : Nat.card K ^ 6 - 1 =
       (Nat.card K ^ 2 - 1) * ((Nat.card K ^ 2) ^ 2 + Nat.card K ^ 2 + 1) := by
-    have := CFSG.RankThree.PartOne.K128.pow3_sub_one (Nat.card K ^ 2) hy
+    have := cube_sub_one (Nat.card K ^ 2) hy
     rwa [← pow_mul] at this
   rw [hfac] at h6
   have hΦ : p ∣ (Nat.card K ^ 2) ^ 2 + Nat.card K ^ 2 + 1 :=
@@ -94,17 +96,6 @@ theorem mem_center_of_a1a1Hom_eq_one
       _ = (rootSL2 .G2 K g2a A)⁻¹ * (rootSL2 .G2 K g2v B' * rootSL2 .G2 K g2a A) *
             (rootSL2 .G2 K g2a A)⁻¹ := by rw [← hc]
       _ = (rootSL2 .G2 K g2a A)⁻¹ * rootSL2 .G2 K g2v B' := by group
-
-theorem sq_eq_one_of_mem_center {A : Matrix.SpecialLinearGroup (Fin 2) K}
-    (hA : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) : A ^ 2 = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have h2 : r ^ 2 = 1 := by simpa using hr
-  ext i j
-  have : ((A ^ 2 : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-      (Matrix.scalar (Fin 2) r) ^ 2 := by
-    rw [Matrix.SpecialLinearGroup.coe_pow, hrA]
-  rw [this, ← map_pow, h2, map_one]
-  rfl
 
 theorem sq_eq_one_of_a1a1Hom_eq_one
     {x : Matrix.SpecialLinearGroup (Fin 2) K ×

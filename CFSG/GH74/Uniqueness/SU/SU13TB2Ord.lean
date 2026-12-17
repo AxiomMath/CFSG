@@ -5,6 +5,7 @@ public import CFSG.GH74.Uniqueness.SU.SU13Data
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 public import CFSG.RankThree.Asc83Table.GL23
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,8 +93,8 @@ theorem order_Y_ten (hKI8b : K.KI8b) [Finite G] {z : G} (hz : orderOf z = 2)
     intro h; rw [h, orderOf_one] at hz; exact absurd hz (by norm_num)
   have ht1 : e.t ≠ 1 := by
     intro h; have := e.t_ord; rw [h, orderOf_one] at this; exact absurd this (by norm_num)
-  have ht_sq : e.t * e.t = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two e.t_ord
-  have hz_sq : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have ht_sq : e.t * e.t = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf e.t_ord
+  have hz_sq : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hcomm : Commute e.t z := e.t_comm
   let T : Subgroup G := CFSG.GorensteinWalter.kleinFourOfCommutingInvolutions e.t z ht_sq hz_sq hcomm
   have hTk : IsKleinFour T :=

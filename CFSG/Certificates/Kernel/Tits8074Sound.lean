@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Tits8074
 public import Mathlib.Algebra.BigOperators.Group.List.Defs
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -66,12 +67,6 @@ theorem iter_eq (hL : LRep L g) {z : Nat} (hz : z < 24) {t : List Nat} (ht : ∀
     have e : iter L z t (m + 1) y = gx L z t (iter L z t m y) := rfl
     rw [e, iter_eq hL hz ht m y, gx_eq hL hz ht, pow_succ', Perm.mul_apply]
 
-theorem band_true {a b : Bool} : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem bif_true {c t e : Bool} : bIf(c, t, e) = true ↔ (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp
-
 theorem allL_spec {α : Type} {f : α → Bool} : ∀ {l : List α}, allL l f = true → ∀ a ∈ l, f a = true
   | [], _, a, ha => absurd ha (List.not_mem_nil)
   | b :: l, h, a, ha => by
@@ -95,9 +90,9 @@ theorem walk_spec {z : Nat} : ∀ (E : List (List Nat × Nat)) (q : Nat), walk L
     | zero =>
       refine ⟨by simpa using Nat.eq_of_beq_eq_true h1, ?_⟩
       simp only [List.getElem_cons_zero]
-      rcases bif_true.1 h2 with ⟨hc, -⟩ | ⟨hc, hb⟩
+      rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h2 with ⟨hc, -⟩ | ⟨hc, hb⟩
       · exact Or.inl (Nat.eq_of_beq_eq_true hc)
-      · rw [band_true, bif_true] at hb
+      · rw [band_true, CertificateChecks.MonsterExist.ShortKey.bRec_true] at hb
         obtain ⟨hlt, hb⟩ := hb
         refine Or.inr ⟨Nat.le_of_ble_eq_true hlt, ?_⟩
         rcases hb with ⟨-, hf⟩ | ⟨hc', -⟩

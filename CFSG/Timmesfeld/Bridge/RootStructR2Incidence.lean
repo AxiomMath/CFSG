@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Defs2
 public import CFSG.Timmesfeld.Bridge.RootStructWTICard
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -206,9 +208,6 @@ theorem isPGroup_rootGroup [Finite G] (hclass : ∃ d₀ : G, D = {g | IsConj d�
   refine (Moufang.isPGroup_twoCore a).to_le ?_
   rw [rootGroup, Subgroup.closure_le]
   exact fun x hx => (rootSet_subset_twoCore_self hclass hD hc ha x hx).2
-
-theorem not_dvd_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (m : ℕ) : ¬ p ∣ 2 ^ m := fun h' =>
-  hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h'))
 
 theorem mem_gatedPoints_of_path (h : Hyp G D) (hc : RootClosure D) (hs : SpecialClosure D)
     (hconn : Moufang.ExcCollConnected D) (hAll : AllLinesTI D) {a c e x : G} (ha : a ∈ D)

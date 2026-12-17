@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.Models.BenderSuzuki
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -20,7 +21,7 @@ theorem strong_embedding_sylow_sixty_four_center_four
     (hZ : Nat.card (Subgroup.center (S : Subgroup G)) = 4) :
     CFSG.Assembly.LowTwoRank.StatedClassicalModel G .PSU 3 2 2 := by
   have h2 : Function.Injective (fun k : ℕ => 2 ^ k) := Nat.pow_right_injective le_rfl
-  cases CFSG.Milestones.bender_suzuki M hM with
+  cases BenderSuzuki.bender_suzuki M hM with
   | isPSL2 n hn e =>
     have : Finite (CFSG.Theory.Comparator.PSL2Model n) := Finite.of_equiv G e.toEquiv
     obtain ⟨-, -, -, hZq, hSq⟩ := (bender_psl2_borel_full n hn).map_mulEquiv e.symm S

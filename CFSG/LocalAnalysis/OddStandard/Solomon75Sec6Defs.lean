@@ -130,3 +130,149 @@ structure Sec6L61 (X : Type) [Group X] (n : ℕ) (t : X) : Prop where
   ∀ x ∈ Sec6Base X n t, orderOf x = 2 → oddCoreOf (cen x) = ⊥
 
 end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {n : ℕ} {t : X}
+
+omit [Finite X] in
+public theorem t67_le_V {w : X} (hwM : w ∈ Sec6M X n (cen t)) (hw2 : orderOf w = 2) :
+    Sec6K X n (cen w) ≤ sec6V X n t :=
+  le_iSup_of_le w (le_iSup_of_le hwM (le_iSup_of_le hw2 le_rfl))
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+
+public theorem ec_base_le_K {X : Type} [Group X] {n : ℕ} {t : X} :
+    Sec6Base X n t ≤ Sec6K X n (cen t) := by
+  rw [sec6K_eq]
+  exact sup_le le_sup_right (inf_le_left.trans le_sup_left)
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+
+public theorem cn_card_eq_of_type {n : ℕ} {Q Q' : Type} [Group Q] [Group Q']
+    (hQ : IsSec6MType n Q) (hQ' : IsSec6MType n Q') : Nat.card Q = Nat.card Q' := by
+  rcases hQ with ⟨rfl, ⟨e⟩⟩ | ⟨rfl, ⟨e⟩⟩ <;> rcases hQ' with ⟨h, ⟨e'⟩⟩ | ⟨h, ⟨e'⟩⟩
+  · exact Nat.card_congr (e.trans e'.symm).toEquiv
+  · norm_num at h
+  · norm_num at h
+  · exact Nat.card_congr (e.trans e'.symm).toEquiv
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+
+public theorem sk_sec6Base_le {X : Type} [Group X] {n : ℕ} {t : X} :
+    Sec6Base X n t ≤ cen t :=
+  sup_le (sSup_le fun _ hM => hM.1.1.1) (inf_le_left.trans (sSup_le fun _ hA => by
+    obtain ⟨⟨u, hu⟩, -⟩ := hA
+    exact hu.2.2.1.1))
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem ctl_isPCompIn {n : ℕ} {H J : Subgroup X} (h : Sec6KComp X n H J) :
+    IsPCompIn 2 H J := by
+  rcases h with ⟨⟨u, -, -, hpc, -⟩, -⟩ | ⟨⟨hpc, -⟩, -⟩
+  · exact hpc
+  · exact hpc
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem ctl_M_le_K (n : ℕ) (H : Subgroup X) : Sec6M X n H ≤ Sec6K X n H := by
+  rw [sec6K_eq]
+  exact le_sup_right
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem l66_M_le_base (n : ℕ) (t : X) : Sec6M X n (cen t) ≤ Sec6Base X n t := by
+  unfold Sec6Base
+  exact le_sup_left
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+
+public theorem cn_two_le {n : ℕ} {Q : Type} [Group Q] (hT : IsSec6MType n Q) : 2 ≤ n := by
+  rcases hT with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> norm_num
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem cn_isTwoGenQuasi {n : ℕ} {H J : Subgroup X} (h : Sec6KComp X n H J) :
+    IsTwoGenQuasi ↥J :=
+  (isTwoGenQuasi_subgroupOf_iff (ctl_isPCompIn h).1).1
+    (isPComponent_two_iff.1 (ctl_isPCompIn h).2).2
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem cn_K_le (n : ℕ) (t : X) : Sec6K X n (cen t) ≤ cen t :=
+  sSup_le fun _ hL => (ctl_isPCompIn hL).1
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem l66_core_bot {n : ℕ} {t b : X} (h65 : Sec6L65 X n t)
+    (hb : b ∈ Sec6M X n (cen t)) (hb2 : orderOf b = 2) : oddCoreOf (cen b) = ⊥ :=
+  h65 b (l66_M_le_base n t hb) hb2
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem l66_M_le_cen (n : ℕ) (t : X) : Sec6M X n (cen t) ≤ cen t :=
+  (ctl_M_le_K n (cen t)).trans (cn_K_le n t)
+
+end CFSG.OddStandard.Solomon75

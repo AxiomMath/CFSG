@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE0Frame
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267GenInner
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Input252
@@ -27,12 +26,10 @@ public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import Certificates.Certificate13604
-public import Certificates.Certificate13605
 public import Certificates.Certificate13691
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
+public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharDataE7
 
 public section
 
@@ -40,18 +37,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator
-
-private theorem fixSubgroup_conj_eq_centralizer {R : Type} [Group R] (x : R) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set R) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
 
 theorem ggE0_adjoint_normalizes {τ : Tag} (hτ : τ = .F4 ∨ τ = .E7 ∨ τ = .E8)
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -103,7 +88,7 @@ theorem ggE0_adjoint_normalizes {τ : Tag} (hτ : τ = .F4 ∨ τ = .E7 ∨ τ =
     CFSG.LocalAnalysis.GLTheoremA.S267.Gen.compNormal_adjointGroup hτ' hG2 hp hp2 hpK hE6
       β hβmem hβp hβ1
   have hfix : fixSubgroup β = Subgroup.centralizer ({s} : Set C) :=
-    fixSubgroup_conj_eq_centralizer s
+    LocalAnalysis.GLTheoremA.u42_fix_conj s
   have hX' : CFSG.Open.IsComponentOf X (fixSubgroup β) := by
     rw [hfix]
     exact CFSG.Assembly.isComponentOf_iff_open.mp hX

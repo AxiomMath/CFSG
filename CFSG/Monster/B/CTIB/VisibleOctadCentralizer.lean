@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.CTIB.VisibleOctad
 public import CFSG.LocalAnalysis.ComponentInitial.ExtraspecialFixedCentralizer
 public import CFSG.LocalAnalysis.ComponentInitial.InvolutionQuotientLocal
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.Spin CFSG.Monster.Visible CFSG.Mon
   CFSG.Monster.Griess CFSG.Monster.B.TwoA.Census CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.ExtraspecialFixed
 open scoped IsMulCommutative
-
-theorem center_rhoQvis_eq : Subgroup.center rhoQvis = zRho :=
-  CFSG.Monster.Existence.center_rhoQvis.trans (congrArg Subgroup.zpowers (Subtype.ext
-    (Subtype.ext (CFSG.Monster.Existence.rhoQvisEquivQ_symm_zQ.trans
-      (xmat_eq_xB.trans (coe_coe_rhoN_zQ).symm)))))
 
 theorem conj_mem_centerQ_iff (g : Gvis) (q : rhoQvis) :
     g * (q : Gvis) * g⁻¹ * (q : Gvis)⁻¹ ∈ (Subgroup.center rhoQvis).map rhoQvis.subtype ↔
@@ -62,7 +58,7 @@ theorem ordProj_visQuot :
     ordProj[2] (Nat.card (Gvis ⧸ rhoQvis)) = 2 ^ 21 := by
   rw [CFSG.Monster.Existence.natCard_visQuot_eq,
     show (4157776806543360000 : ℕ) = 2 ^ 21 * 1982582476875 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -115,7 +111,7 @@ theorem mem_centralizer_pair_iff {G : Type*} [Group G] {a b g : G} :
 @[expose] noncomputable def centPairEquiv :
     Subgroup.centralizer ({hGmat, CFSG.Monster.Existence.xGmat} : Set Gmat) ≃
       (Subgroup.centralizer {cosetRep 1} : Subgroup Gvis) where
-  toFun g := ⟨⟨g, Existence.Census.mem_Gvis_of_comm_xmat (g : Gmat).2
+  toFun g := ⟨⟨g, YGroups.Y443.Overgroup.mem_Gvis_of_mem_Gmat_of_comm (g : Gmat).2
       (congrArg Subtype.val (mem_centralizer_pair_iff.1 g.2).2).symm⟩,
     Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext
       (congrArg Subtype.val (mem_centralizer_pair_iff.1 g.2).1).symm)⟩
@@ -144,16 +140,6 @@ theorem octUGmat_le :
   mem_centralizer_pair_iff.2 ⟨Subtype.ext ((mem_octUGmat_iff g).1 hg).2.symm,
     Subtype.ext (comm_xmat_of_mem_Gvis (Qmat_le_Hmat ((mem_octUGmat_iff g).1 hg).1)).symm⟩
 
-theorem conj_comm_of_comm {G : Type*} [Group G] {a b h : G} (ha : a * h = h * a)
-    (hb : b * h = h * b) : a * b * a⁻¹ * h = h * (a * b * a⁻¹) := by
-  have ha' : a⁻¹ * h = h * a⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ha, mul_inv_cancel_right]
-  calc a * b * a⁻¹ * h = a * b * (h * a⁻¹) := by rw [mul_assoc, ha']
-    _ = a * (b * h) * a⁻¹ := by group
-    _ = a * (h * b) * a⁻¹ := by rw [hb]
-    _ = (a * h) * b * a⁻¹ := by group
-    _ = h * (a * b * a⁻¹) := by rw [ha]; group
-
 theorem octUGmat_normal :
     (octUGmat.subgroupOf (Subgroup.centralizer
     ({hGmat, CFSG.Monster.Existence.xGmat} : Set Gmat))).Normal := by
@@ -161,7 +147,7 @@ theorem octUGmat_normal :
   have hn' := (mem_octUGmat_iff _).1 (Subgroup.mem_subgroupOf.1 hn)
   have hc := mem_centralizer_pair_iff.1 c.2
   have hcV : ((c : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) ∈ Gvis :=
-    Existence.Census.mem_Gvis_of_comm_xmat (c : Gmat).2 (congrArg Subtype.val hc.2).symm
+    YGroups.Y443.Overgroup.mem_Gvis_of_mem_Gmat_of_comm (c : Gmat).2 (congrArg Subtype.val hc.2).symm
   have hnV : ((n : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) ∈ Gvis := Qmat_le_Hmat hn'.1
   have hch : ((c : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) * cosetRep 1 = cosetRep 1 * (c : Gmat) :=
     (congrArg Subtype.val hc.1).symm
@@ -169,7 +155,7 @@ theorem octUGmat_normal :
       ((c : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB)⁻¹ ∈ Qmat :=
     Subgroup.mem_subgroupOf.1 ((normal_rhoQ_subgroupOf).conj_mem ⟨_, hnV⟩
       (Subgroup.mem_subgroupOf.2 hn'.1) ⟨_, hcV⟩)
-  exact ⟨hQ, conj_comm_of_comm hch hn'.2⟩
+  exact ⟨hQ, mul_conj_commute hch hn'.2⟩
 
 theorem isPGroup_octUGmat :
     IsPGroup 2 octUGmat :=
@@ -187,7 +173,7 @@ theorem isPGroup_centPair_inf :
     fun g hg => ?_
   have hc := mem_centralizer_pair_iff.1 hg.1
   have hgV : (g : SpaceB ≃ₗ[ℚ] SpaceB) ∈ Gvis :=
-    Existence.Census.mem_Gvis_of_comm_xmat g.2 (congrArg Subtype.val hc.2).symm
+    YGroups.Y443.Overgroup.mem_Gvis_of_mem_Gmat_of_comm g.2 (congrArg Subtype.val hc.2).symm
   have hgC : (⟨g, hgV⟩ : Gvis) ∈ (Subgroup.centralizer {cosetRep 1} : Subgroup Gvis) :=
     Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext (congrArg Subtype.val hc.1).symm)
   have hgU : (⟨g, hgV⟩ : Gvis) ∈ Subgroup.centralizer
@@ -216,16 +202,13 @@ theorem orderOf_hGmat :
     orderOf hGmat = 2 :=
   (Subgroup.orderOf_coe hGmat).symm.trans orderOf_cosetRep_one
 
-theorem orderOf_xGmat' : orderOf CFSG.Monster.Existence.xGmat = 2 :=
-  (Subgroup.orderOf_coe CFSG.Monster.Existence.xGmat).symm.trans orderOf_xmat
-
 theorem octad_involution_quotient :
     CFSG.IsCharacteristicP 2 (Subgroup.centralizer {octadT} : Subgroup octadD) ∧
       (∀ K : Subgroup (Subgroup.centralizer {octadT} : Subgroup octadD), ¬ CFSG.IsComponent K) ∧
       ordProj[2] (Nat.card (Subgroup.centralizer {octadT} : Subgroup octadD)) ≤
         ordProj[2] (Nat.card (Subgroup.centralizer
           ({hGmat, CFSG.Monster.Existence.xGmat} : Set Gmat))) :=
-  central_involution_quotient_local_normal_two_subgroup orderOf_hGmat orderOf_xGmat'
+  central_involution_quotient_local_normal_two_subgroup orderOf_hGmat Existence.orderOf_xGmat
     hGmat_ne_xGmat xGmat_mem_centralizer_hGmat octUGmat_le octUGmat_normal isPGroup_octUGmat
     hGmat_not_mem_octUGmat isPGroup_centPair_inf
 

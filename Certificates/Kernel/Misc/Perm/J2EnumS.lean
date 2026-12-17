@@ -4,6 +4,7 @@ public import Certificates.Kernel.Misc.Perm.J2EnumTwin
 public import Certificates.Kernel.Misc.Perm.J2Rel
 public import CFSG.Certificates.Kernel.Misc.EnumBfsMem
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 set_option maxRecDepth 400000
 
@@ -47,12 +48,12 @@ theorem inS (k : ℕ) (hk : k < 3) {t : Array ℕ} {p : ℕ} (ht : R t p) :
     inCert (cS k) t = memK 64 (lget (SPL k)) p := by
   unfold inCert
   rw [any_congr_of_mem (memCS k hk), ht.1]
-  exact any_eqA_unpack hw (hSL k hk).1 (hSL k hk).2.1 (hSL k hk).2.2 ht.2
+  exact CFSG.KC.Misc.ArrEnum.any_eqA_unpack' hw (hSL k hk).1 (hSL k hk).2.1 (hSL k hk).2.2 ht.2
 
 theorem inP3 {t : Array ℕ} {p : ℕ} (ht : R t p) : inCert cP3 t = memK 27 J2C3.P3P.F p := by
   unfold inCert
   rw [ht.1]
-  exact any_eqA_unpack hw p3.1 p3.2.1 p3p ht.2
+  exact CFSG.KC.Misc.ArrEnum.any_eqA_unpack' hw p3.1 p3.2.1 p3p ht.2
 
 @[expose] noncomputable def GSK (k : ℕ) : ℕ → ℕ :=
   if k = 0 then GS0 else if k = 1 then GS1 else GS2
@@ -176,9 +177,9 @@ theorem chkSP3_true : chkSP3 = true := by
   have rm : R cP3.pts[m]! (J2C3.P3P.F m) := ⟨p3.2.1 m hm, p3p m hm⟩
   have h := sp3All m hm
   unfold sp3K at h
-  refine Eq.trans (any_congr_mem fun k hk => ?_) h
+  refine Eq.trans (CFSG.any_mem fun k hk => ?_) h
   rw [gsAll]
-  exact all_congr_mem fun j hj => by
+  exact CFSG.all_congr_mem fun j hj => by
     rw [List.mem_range] at hj
     exact inS k (mem3 hk) (rm.conjInv (rGS (by norm_num) hj))
 
@@ -188,18 +189,18 @@ theorem chkSP3Onto_true : chkSP3Onto = true := by
   have h : ([0, 1, 2].all fun k => (List.range 27).any fun m => (List.range 4).all fun j =>
       memK 64 (lget (SPL k)) (cm (iv (J2C3.P3P.F m)) (cm (GSK 0 j) (J2C3.P3P.F m)))) = true := by
     quickRfl
-  refine Eq.trans (all_congr_mem fun k hk => any_congr_mem fun m hm => ?_) h
+  refine Eq.trans (CFSG.all_congr_mem fun k hk => CFSG.any_mem fun m hm => ?_) h
   rw [List.mem_range] at hm
   have rm : R cP3.pts[m]! (J2C3.P3P.F m) := ⟨p3.2.1 m hm, p3p m hm⟩
   rw [gsAll]
-  exact all_congr_mem fun j hj => by
+  exact CFSG.all_congr_mem fun j hj => by
     rw [List.mem_range] at hj
     exact inS k (mem3 hk) (rm.conjInv (rGS (by norm_num) hj))
 
 theorem chkSU_true : chkSU = true := by
   unfold chkSU
   have h : ((List.range 4).all fun j => memK 64 (lget (SPL 0)) (J2Fam.U4 j)) = true := by quickRfl
-  refine Eq.trans (all_congr_mem fun j hj => ?_) h
+  refine Eq.trans (CFSG.all_congr_mem fun j hj => ?_) h
   rw [List.mem_range] at hj
   exact inS 0 (by norm_num) (rU4 hj)
 

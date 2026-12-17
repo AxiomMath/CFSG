@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Inv
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExclusion
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -60,7 +61,7 @@ theorem inf_sup_R_eq [Finite G] (hc : Comp z A R) {r : G} (hr : r ∈ R) :
       have e : a = a * s * s⁻¹ := by group
       rw [e]
       exact mul_mem hyz (inv_mem hsz)
-    exact mul_mem (mem_sup_left ⟨ha, haz⟩) (mem_sup_right hs)
+    exact mul_mem (Subgroup.mem_sup_left ⟨ha, haz⟩) (Subgroup.mem_sup_right hs)
   · refine sup_le (le_inf (le_inf ?_ inf_le_right) (inf_le_left.trans le_sup_left))
       (le_inf (le_inf (hc.R_le_centralizer_of_mem hr) hc.R_le_M) le_sup_right)
     exact inf_le_left.trans (hc.le_centralizer_of_mem hr)
@@ -109,7 +110,7 @@ theorem centralizer_eq_sup (hc : Comp z A R) (hz : orderOf z = 2) {r : G} (hr : 
     obtain ⟨a, ha, hax⟩ := hc.exists_mul_mem hz hr hr1 hx
     have e : x = a⁻¹ * (a * x) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (inv_mem ha)) (mem_sup_right hax)
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem ha)) (Subgroup.mem_sup_right hax)
   · exact sup_le (hc.le_centralizer_of_mem hr) inf_le_left
 
 variable [Finite G]
@@ -128,7 +129,7 @@ theorem card_centralizer (hc : Comp z A R) (hz : orderOf z = 2) {r : G} (hr : r 
   have hZ := hc.center_eq_bot hM hH
   have hVN : centralizer ({r} : Set G) ⊓ centralizer ({z} : Set G) ≤ normalizer (A : Set G) :=
     inf_le_left.trans (hc.le_normalizer r hr hr1)
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hVN
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hVN
   rw [← hc.centralizer_eq_sup hz hr hr1, hc.inf_inf_eq hr, hc.card_inf_M hZ hz, hc.card_A hZ,
     (hc.isSylowOf_inf hM hH hr hr1).2] at h
   omega
@@ -152,7 +153,7 @@ theorem centralizer_inf_sup_centralizer (hc : Comp z A R) {r : G} (hr : r ∈ R)
     have hcR : c ∈ R := by
       rw [← hc.centralizer_inf_eq hM hH hr hr1]
       exact ⟨hcr, hcA⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hcR)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hcR)
   · exact le_inf (hc.sup_R_le hr) (sup_le_sup_left hc.R_le_centralizer A)
 
 omit hM hH in

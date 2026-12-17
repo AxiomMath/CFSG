@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2PositionB
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2Fusion
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandardSetting
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

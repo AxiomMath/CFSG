@@ -13,9 +13,6 @@ open CFSG.HardMathSupport.Foote.ModuleExclusions (fixF mem_fixF)
 
 variable {ℓ f : ℕ} {F : Type} [Field F] (h : UnitaryFieldData ℓ f F)
 
-theorem norm_eq_pow (u : F) : h.bar u * u = u ^ (ℓ ^ f + 1) := by
-  rw [UnitaryFieldData.bar_apply, pow_succ]
-
 variable {σ : F ≃+* F}
 
 include h in
@@ -44,7 +41,7 @@ theorem pow_q0_succ_of_fixed (hσ : orderOf σ = 3) {u : F} (hu : σ u = u)
     rw [← card_fixF_eq h hσ]
     exact CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.A2Heis.pow_card_sub_one_of_fixed
       hu0 hu
-  have hB : u ^ (ℓ ^ f + 1) = 1 := by rw [← norm_eq_pow h, hn]
+  have hB : u ^ (ℓ ^ f + 1) = 1 := by rw [← LieType.SeitzGeneration.bar_mul_self_eq_pow h, hn]
   rw [U3NF.pow_eq_cube h hσ, cube_add_one_eq _ (one_le_q0 h), pow_add, pow_mul, hA, one_pow,
     one_mul] at hB
   exact hB
@@ -93,7 +90,7 @@ theorem exists_cube_root_of_fixed (hσ : orderOf σ = 3) (h3 : 3 ∣ ℓ ^ f + 1
   refine ⟨((g ^ ((q₀ ^ 3 - 1) * c * j) : Fˣ) : F), ?_, ?_⟩
   · rw [← Units.val_pow_eq_pow_val, ← pow_mul,
       show (q₀ ^ 3 - 1) * c * j * 3 = k by rw [hj]; ring, hk, Units.val_mk0]
-  · rw [norm_eq_pow h, ← Units.val_pow_eq_pow_val, ← pow_mul, hq, hc,
+  · rw [LieType.SeitzGeneration.bar_mul_self_eq_pow h, ← Units.val_pow_eq_pow_val, ← pow_mul, hq, hc,
       show (q₀ ^ 3 - 1) * c * j * ((q₀ + 1) * (3 * c)) =
         (q₀ ^ 3 - 1) * ((q₀ + 1) * (3 * c)) * (c * j) by ring, pow_mul]
     rw [hq, hc] at hgo

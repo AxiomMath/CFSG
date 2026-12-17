@@ -184,7 +184,7 @@ theorem kd264I5_SU {K : Type} [Field K] [Finite K] {p f N : ℕ} (hdat : Unitary
     (MulEquiv.subgroupCongr hS.symm).toMonoidHom.comp (suFixEmb hcomm hbar.invol u hu)
   have hΦinj : Function.Injective Φ :=
     (MulEquiv.subgroupCongr hS.symm).injective.comp (suFixEmb_injective hcomm hbar.invol u hu)
-  refine ⟨D.map Φ, ?_, isElemAbelian_map_of_injective Φ hDabel, ?_⟩
+  refine ⟨D.map Φ, ?_, SignalizerFunctorTheorem.Quadratic.lift_elem_map Φ hDabel, ?_⟩
   · rintro _ ⟨x₀, hx₀, rfl⟩
     exact (hfix (Φ x₀)).2 ⟨x₀, rfl⟩
   · rw [Subgroup.card_map_of_injective hΦinj, hDcard]

@@ -90,7 +90,7 @@ theorem false_of_moving_translations {r : ℕ} (hr : r.Prime) (hrM : ¬ r ∣ Na
           hZfix a ζ hζ]
         group
       rw [e]
-      exact mul_mem (mul_mem (mem_sup_right (hyV a v hv)) (mem_sup_left hv)) (mem_sup_right hζ)
+      exact mul_mem (mul_mem (Subgroup.mem_sup_right (hyV a v hv)) (Subgroup.mem_sup_left hv)) (Subgroup.mem_sup_right hζ)
     · intro ζ hζ hx
       obtain ⟨k, hk, hkx⟩ := (hmem ζ).mp hx
       have hk' : y a * k * (y a)⁻¹ = y a * ζ * (y a)⁻¹ := hkx.trans (hZfix a ζ hζ).symm
@@ -132,7 +132,7 @@ theorem false_of_moving_translations {r : ℕ} (hr : r.Prime) (hrM : ¬ r ∣ Na
     intro K ⟨h1, h2, h3, m, hm0, hm⟩
     by_cases hVK : V ≤ K
     · exact ⟨0, 1, by decide, (hViV 0).trans hVK, (hViV 1).trans hVK⟩
-    obtain ⟨v₀, hv₀, hv₀K⟩ := IsConcreteLE.not_le_iff_exists.mp hVK
+    obtain ⟨v₀, hv₀, hv₀K⟩ := not_le_iff_exists_mem_notMem.mp hVK
     obtain ⟨k₀, hk₀, ζ₀, hζ₀, hv₀e⟩ := h3 v₀ hv₀
     have hζ₀1 : ζ₀ ≠ 1 := by
       rintro rfl; rw [mul_one] at hv₀e; exact hv₀K (hv₀e ▸ hk₀)
@@ -141,9 +141,9 @@ theorem false_of_moving_translations {r : ℕ} (hr : r.Prime) (hrM : ¬ r ∣ Na
       obtain ⟨s, rfl⟩ := exists_zpow_of_card_prime hZr' hζ₀ hζ₀1 hζ
       have : ζ₀ = k₀⁻¹ * v₀ := by rw [hv₀e]; group
       rw [this]
-      exact zpow_mem (mul_mem (mem_sup_right (inv_mem hk₀)) (mem_sup_left hv₀)) s
+      exact zpow_mem (mul_mem (Subgroup.mem_sup_right (inv_mem hk₀)) (Subgroup.mem_sup_left hv₀)) s
     have hcommK : ∀ k ∈ K, ∀ v ∈ V, k * v = v * k := fun k hk v hv =>
-      commVZ k (h1 k hk) v (mem_sup_left hv)
+      commVZ k (h1 k hk) v (Subgroup.mem_sup_left hv)
     have hmM₁ : m ∈ e.ker := by
       rw [AddMonoidHom.mem_ker]
       set E := e m with hE
@@ -159,7 +159,7 @@ theorem false_of_moving_translations {r : ℕ} (hr : r.Prime) (hrM : ¬ r ∣ Na
       · exact Or.inl (le_antisymm hLH hHL)
       right
       apply le_antisymm hLV
-      obtain ⟨l, hl, hlH⟩ := IsConcreteLE.not_le_iff_exists.mp hLH
+      obtain ⟨l, hl, hlH⟩ := not_le_iff_exists_mem_notMem.mp hLH
       have hlK : l ∉ K := fun h => hlH ⟨h, hLV hl⟩
       obtain ⟨k, hk, ζ, hζ, hle⟩ := h3 l (hLV hl)
       have hζ1 : ζ ≠ 1 := by
@@ -221,7 +221,7 @@ theorem false_of_moving_translations {r : ℕ} (hr : r.Prime) (hrM : ¬ r ∣ Na
     have : Nontrivial Z := Finite.one_lt_card_iff_nontrivial.mp (hZr ▸ hr.one_lt)
     obtain ⟨⟨ζ, hζ⟩, hne⟩ := exists_ne (1 : Z)
     have hζ1 : ζ ≠ 1 := fun h => hne (Subtype.ext h)
-    have : Nontrivial A := ⟨⟨⟨ζ, mem_sup_right hζ⟩, 1, fun h => hζ1 (congrArg Subtype.val h)⟩⟩
+    have : Nontrivial A := ⟨⟨⟨ζ, Subgroup.mem_sup_right hζ⟩, 1, fun h => hζ1 (congrArg Subtype.val h)⟩⟩
     let α : A →* MulAut (Multiplicative M) :=
       { toFun := fun a =>
           { toFun := fun x => Multiplicative.ofAdd ((a : G) • x.toAdd)
@@ -264,10 +264,10 @@ theorem false_of_moving_translations {r : ℕ} (hr : r.Prime) (hrM : ¬ r ∣ Na
       have : Z'.Normal := hZn.subgroupOf A
       have hBc : IsCoatom B := Subgroup.isCoatom_of_index_prime (by rw [hB]; exact hr)
       have hZ'B : ¬ Z' ≤ B := fun h =>
-        hxne (hZM ζ hζ hζ1 _ (hxfix ⟨ζ, mem_sup_right hζ⟩ (h (Subgroup.mem_subgroupOf.mpr hζ))))
+        hxne (hZM ζ hζ hζ1 _ (hxfix ⟨ζ, Subgroup.mem_sup_right hζ⟩ (h (Subgroup.mem_subgroupOf.mpr hζ))))
       have hsup : B ⊔ Z' = ⊤ := hBc.2 _ (lt_of_le_of_ne le_sup_left (fun h => hZ'B (by
         rw [h]; exact le_sup_right)))
-      have hvA : (⟨v, mem_sup_left hv⟩ : A) ∈ B ⊔ Z' := by rw [hsup]; exact Subgroup.mem_top _
+      have hvA : (⟨v, Subgroup.mem_sup_left hv⟩ : A) ∈ B ⊔ Z' := by rw [hsup]; exact Subgroup.mem_top _
       obtain ⟨b, hb, z', hz', hbz⟩ := Subgroup.mem_sup_of_normal_right.mp hvA
       refine ⟨A.subtype b, Subgroup.mem_map_of_mem _ hb, z', Subgroup.mem_subgroupOf.mp hz', ?_⟩
       have := congrArg Subtype.val hbz

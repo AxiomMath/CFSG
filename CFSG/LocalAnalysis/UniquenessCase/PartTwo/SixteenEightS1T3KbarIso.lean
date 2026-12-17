@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3KbarIsoA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3Set
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,7 +44,7 @@ theorem ThreeNat.exists_iso_of_mem_irrSet (h : ThreeNat A L T) (h7 : Nat.card �
             _ = a w := h1
         exact a.injective h3
       · intro hw x hx
-        have h1 := hw (a⁻¹ * x * a) (inv_conj_mem_of_mem_normalizer han hx)
+        have h1 := hw (a⁻¹ * x * a) (Asc94.conj_mem_of_normalizer han hx)
         calc x (a w) = a ((a⁻¹ * x * a) w) := by simp [MulAut.mul_apply]
           _ = a w := by rw [h1]
     have hfix : (fixV L).map a.toMonoidHom = fixV L := by

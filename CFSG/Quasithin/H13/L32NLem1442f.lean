@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1442a
 public import CFSG.Quasithin.H13.L32NLem14324b
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -256,7 +257,7 @@ theorem false_of_concl11 (h12813 : Lemma12_8_13)
   have h11' := h11
   obtain ⟨hd8, ⟨φ⟩⟩ := h11
   set N : Subgroup ↥Γ := genFittingFStar ↥Γ with hN
-  have hNn : N.Normal := A7Mod.genFittingFStar_normal' ↥Γ
+  have hNn : N.Normal := G11.SzG11S.B5b.fstar_normal ↥Γ
   have : Fintype (GaloisField 2 3) := Fintype.ofFinite _
   have hcard : Fintype.card (GaloisField 2 3) = Fintype.card CFSG.Quasithin.GF8 := by
     rw [← Nat.card_eq_fintype_card, GaloisField.card 2 3 (by norm_num)]
@@ -390,7 +391,7 @@ theorem false_of_concl11 (h12813 : Lemma12_8_13)
   have hV₂ := C.base.plane
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt2 : V₂ < V := lt_of_le_of_ne hV₂.1.1 fun he => by rw [he, S.card_V] at hV₂4; omega
-  obtain ⟨c, hcV, hc2⟩ := IsConcreteLE.exists_of_lt hlt2
+  obtain ⟨c, hcV, hc2⟩ := exists_mem_notMem_of_lt hlt2
   have haV₂ := C.aV₂
   have ha1 := C.a1
   have haV : a ∈ V := hV₂.1.1 haV₂
@@ -486,7 +487,7 @@ theorem false_of_concl11 (h12813 : Lemma12_8_13)
       rw [H.span_orbit] at hle
       ext w
       have := hle (Submodule.mem_top (x := w))
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
         LinearMap.id_apply, sub_eq_zero] at this
       simpa using this
     have h1 := hχ₀inj ((hone gb).trans (hone 1).symm)

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofOrth2
 public import CFSG.RankThree.SubgroupLists.SymplecticRegulus
 public import CFSG.RankThree.SubgroupLists.SymplecticInvolutions
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -19,11 +21,6 @@ variable {K : Type} [Field K]
 abbrev sgnMat (K : Type) [Field K] : Matrix V₄ V₄ K :=
   fromBlocks 1 0 0 (-1)
 
-theorem eq_zero_of_neg_eq (h2 : (2 : K) ≠ 0) {B : Matrix (Fin 2) (Fin 2) K} (hB : -B = B) :
-    B = 0 := by
-  have h : (2 : K) • B = 0 := by rw [two_smul]; nth_rw 1 [← hB]; exact neg_add_cancel B
-  exact (smul_eq_zero.mp h).resolve_left h2
-
 theorem eq_fromBlocks_of_commute_sgn (h2 : (2 : K) ≠ 0) {M : Matrix V₄ V₄ K}
     (hM : M * sgnMat K = sgnMat K * M) :
     M = fromBlocks M.toBlocks₁₁ 0 0 M.toBlocks₂₂ := by
@@ -33,7 +30,7 @@ theorem eq_fromBlocks_of_commute_sgn (h2 : (2 : K) ≠ 0) {M : Matrix V₄ V₄ 
     Matrix.one_mul, Matrix.zero_mul, Matrix.neg_mul] at e
   obtain ⟨-, h12, h21, -⟩ := fromBlocks_inj.mp e
   conv_lhs => rw [← fromBlocks_toBlocks M]
-  rw [eq_zero_of_neg_eq h2 h12, eq_zero_of_neg_eq h2 h21.symm]
+  rw [psu4Twin_eq_zero_of_neg_eq h2 h12, psu4Twin_eq_zero_of_neg_eq h2 h21.symm]
 
 theorem eq_fromBlocks_of_anticommute_sgn (h2 : (2 : K) ≠ 0) {M : Matrix V₄ V₄ K}
     (hM : M * sgnMat K = -(sgnMat K * M)) :
@@ -44,7 +41,7 @@ theorem eq_fromBlocks_of_anticommute_sgn (h2 : (2 : K) ≠ 0) {M : Matrix V₄ V
     Matrix.one_mul, Matrix.zero_mul, Matrix.neg_mul, neg_neg] at e
   obtain ⟨h11, -, -, h22⟩ := fromBlocks_inj.mp e
   conv_lhs => rw [← fromBlocks_toBlocks M]
-  rw [eq_zero_of_neg_eq h2 h11.symm, eq_zero_of_neg_eq h2 h22]
+  rw [psu4Twin_eq_zero_of_neg_eq h2 h11.symm, psu4Twin_eq_zero_of_neg_eq h2 h22]
 
 theorem fromBlocks_diag_symp {A B : Matrix (Fin 2) (Fin 2) K}
     (h : (fromBlocks A 0 0 B)ᵀ * spGram 2 K * fromBlocks A 0 0 B = spGram 2 K) : Aᵀ * B = 1 := by
@@ -135,16 +132,16 @@ theorem conj_eq_or_eq_inv_of_quat (h2 : (2 : K) ≠ 0) {a c : K} (hac : a ^ 2 + 
   have hVpm : ∀ x ∈ Ep, Matrix.toLin' (V : Matrix V₄ V₄ K) x ∈ Em := by
     intro x hx
     rw [mem_eigSp] at hx ⊢
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hΨV, Matrix.neg_mulVec, ← Matrix.mulVec_mulVec,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hΨV, Matrix.neg_mulVec, ← Matrix.mulVec_mulVec,
       hx, one_smul, neg_one_smul]
   have hVmp : ∀ x ∈ Em, Matrix.toLin' (V : Matrix V₄ V₄ K) x ∈ Ep := by
     intro x hx
     rw [mem_eigSp] at hx ⊢
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hΨV, Matrix.neg_mulVec, ← Matrix.mulVec_mulVec,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hΨV, Matrix.neg_mulVec, ← Matrix.mulVec_mulVec,
       hx, neg_one_smul, Matrix.mulVec_neg, neg_neg, one_smul]
   have hVinj : Function.Injective (Matrix.toLin' (V : Matrix V₄ V₄ K)) := by
     intro x y hxy
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at hxy
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at hxy
     have h1 := congrArg (fun w => (V : Matrix V₄ V₄ K) *ᵥ w) hxy
     simp only [Matrix.mulVec_mulVec, hVV, Matrix.neg_mulVec, Matrix.one_mulVec, neg_inj] at h1
     exact h1
@@ -202,7 +199,7 @@ theorem conj_eq_or_eq_inv_of_quat (h2 : (2 : K) ≠ 0) {a c : K} (hac : a ^ 2 + 
         rw [← hgL]
         refine mulVec_mem_translate (mem_lagInl.mpr fun j => ?_)
         simp
-      rw [mem_eigSp.mp hmem, one_smul, hgim, hgm, gl_inv_mulVec_mulVec]
+      rw [mem_eigSp.mp hmem, one_smul, hgim, hgm, inv_mulVec_mulVec]
       ext j
       rcases j with j | j <;>
         simp [sgnMat, Matrix.mulVec, dotProduct, fromBlocks, Pi.single_apply, Matrix.one_apply]
@@ -210,7 +207,7 @@ theorem conj_eq_or_eq_inv_of_quat (h2 : (2 : K) ≠ 0) {a c : K} (hac : a ^ 2 + 
         rw [← hgG]
         refine mulVec_mem_translate (mem_graphLag.mpr fun j => ?_)
         simp [Matrix.mulVec, dotProduct]
-      rw [mem_eigSp.mp hmem, Matrix.mulVec_smul, hgim, hgm, gl_inv_mulVec_mulVec]
+      rw [mem_eigSp.mp hmem, Matrix.mulVec_smul, hgim, hgm, inv_mulVec_mulVec]
       ext j
       rcases j with j | j
       · simp [sgnMat, Matrix.mulVec, dotProduct, fromBlocks, Pi.single_apply]

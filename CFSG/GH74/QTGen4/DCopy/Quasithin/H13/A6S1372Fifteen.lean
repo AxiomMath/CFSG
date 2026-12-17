@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372Fifteen
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372Fourteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -151,7 +153,7 @@ theorem exists_K_normal_F4
     Subtype.ext (by simpa using hab.2 v v.2)
   have hV : ∀ v : Sec (⊤ : Subgroup ↥(conjClosure S.V3 H))
       ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H)), v ^ 2 = 1 :=
-    Bridge.sec_sq_eq_one hV' _ _
+    CGT.PushingUpLit.BHS.sec_sq_eq_one' hV' _ _
   have hKq : CFSG.IsQuasisimple ↥Kp := B1Red.isQuasisimple_of_open hKcomp.2.2
   have hKB : ⁅Kp, B⁆ = Kp := FFJImage.commutator_eq_of_not_le_centralizer hKq hBN hBnot
   have hKX : Kp ≤ X := hKcomp.1
@@ -172,10 +174,10 @@ theorem exists_K_normal_F4
   have hcK : ρ ⟨c₁, hc₁H⟩ ∈ Subgroup.normalizer (Kp : Set (MulAut (Sec (⊤ : Subgroup
       ↥(conjClosure S.V3 H)) ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf
         (conjClosure S.V3 H))))) := by
-    refine B19.mem_normalizer_of_map_conj_eq ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     rw [hKp, ← hconj K hKH ⟨c₁, hc₁H⟩]
     show autSec (autOn (K.map (MulAut.conj c₁).toMonoidHom) (conjClosure S.V3 H)) ⊤ _ = _
-    rw [B19.map_conj_eq_of_mem_normalizer (hc3N c₁ hc₁H hc₁3)]
+    rw [map_conj_eq_of_mem_normalizer' (hc3N c₁ hc₁H hc₁3)]
 
   have hAH := C.A_le_H_F4 hNS h13315 h1356two hH hab hhat
   have hF := S.hypF91_F4 hNS h13315 h1356two hH
@@ -195,11 +197,11 @@ theorem exists_K_normal_F4
     apply hne
     rw [eq_bot_iff, ← hbot]
     exact le_inf (commSub_le_of_invariant fun b hb u hu =>
-        FFJImage.apply_mem_commV (hBN hb) hu)
+        LRed4.commV_invariant_of_normalizer (hBN hb) hu)
       ((commSub_mono le_top le_rfl).trans (by rw [← commV_eq_commSub]; exact hBW))
   have hWK : W ≤ commV Kp := FFJImage.le_of_fpf (S.card_V3_plus_F4 hNS h13315 h1356two hH h13314)
     (fun w hw => S.secAct_mem_V3_plus hc₁H hcV3 hw) (hcfix)
-    (fun m hm => FFJImage.apply_mem_commV hcK hm) hMW
+    (fun m hm => LRed4.commV_invariant_of_normalizer hcK hm) hMW
 
   set K₁ := K.map (MulAut.conj t).toMonoidHom with hK₁
   set Kp₁ := autSec (autOn K₁ (conjClosure S.V3 H)) ⊤
@@ -230,7 +232,7 @@ theorem exists_K_normal_F4
   have hperm₁ : ∀ h : ↥H, Kp₁.map (MulAut.conj (ρ h)).toMonoidHom = Kp ∨
       Kp₁.map (MulAut.conj (ρ h)).toMonoidHom = Kp₁ := by
     intro h
-    rw [hKp₁, ← hconj K₁ hK₁H h, hK₁, A6Fifteen.map_conj_map_conj, hKp]
+    rw [hKp₁, ← hconj K₁ hK₁H h, hK₁, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hKp]
     rcases hT _ (H.mul_mem h.2 htH) with e | e
     · left; rw [e]
     · right; rw [e]
@@ -250,8 +252,8 @@ theorem exists_K_normal_F4
         · exact le_sup_right
     have h1 : ρ h w ∈ commV ((Kp ⊔ Kp₁).map (MulAut.conj (ρ h)).toMonoidHom) := by
       rw [B19.commV_map_conj]
-      exact ⟨w, B19.commV_mono le_sup_left (hWK hw), rfl⟩
-    exact B19.commV_mono hle h1
+      exact ⟨w, Mat.commV_mono_mat le_sup_left (hWK hw), rfl⟩
+    exact Mat.commV_mono_mat hle h1
 
   set J := ffJ X with hJ
   have hSQ : SQTKGroup ↥H := sqtkGroup_of_pCoreOf_ne_bot S.h13.qtke S.h13.simple
@@ -260,7 +262,7 @@ theorem exists_K_normal_F4
   have hb53 : B53Hyp J := by
     rw [hJ, ← hrange]
     exact FFJImage.b53Hyp_ffJ_range hSQ ρ (by rw [hrange]; exact hO2)
-  have hBJ : B ≤ J := B6.le_ffJ hB.1
+  have hBJ : B ≤ J := B19.le_ffJ hB.1
   have hJne : J ≠ ⊥ := fun h => hB.1.2.1 (le_bot_iff.1 (h ▸ hBJ))
   have hcases := h56 _ hV J hJne hb53
   have hKJ : Kp ≤ J := B1Red.K_le_ffJ hKX hB.1 hKB
@@ -294,7 +296,7 @@ theorem exists_K_normal_F4
     · intro ψ hψ
       rw [← hrange] at hψ
       obtain ⟨h, rfl⟩ := hψ
-      refine B19.mem_normalizer_of_map_conj_eq ?_
+      refine mem_normalizer_of_map_conj_eq' ?_
       rcases hperm h with e | e
       · exact e
       · rw [e, heq]
@@ -365,7 +367,7 @@ theorem exists_K_b51_F4
   set J := ffJ X with hJ
   have hV' : ∀ v : ↥(conjClosure S.V3 H), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa using hab.2 v v.2)
-  have hV := Bridge.sec_sq_eq_one hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
+  have hV := CGT.PushingUpLit.BHS.sec_sq_eq_one' hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
     ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H))
   have hrange : ρ.range = X := S.range_secAct_plus
   have hKq : CFSG.IsQuasisimple ↥Kp := B1Red.isQuasisimple_of_open hKcomp.2.2
@@ -382,8 +384,8 @@ theorem exists_K_b51_F4
         exact CFSG.LieType.BorelTits.pCore_isPGroup 2 (G := ↥H)) hSQ
     exact hrange ▸ h1
   have hSQK : SQTKGroup ↥Kp :=
-    A6Fifteen.sqtkGroup_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKX)
-      (InternalSec.sqtkGroup_subgroup hSQX (Kp.subgroupOf X))
+    SmithD37.sqtkGroup_congr (Subgroup.subgroupOfEquivOfLe hKX)
+      (SBd19F.sqtkGroup_subgroup hSQX (Kp.subgroupOf X))
 
   have hO2 := S.pCoreOf_plus_eq_bot_F4 hNS h13315 h1356two hH hab hNU hhat hLem
   have hb53 : B53Hyp J := by
@@ -409,7 +411,7 @@ theorem exists_K_b51_F4
   have hB4 : Nat.card (commV B) ≤ 4 :=
     (Subgroup.card_le_of_le hBW).trans (S.card_V3_plus_F4 hNS h13315 h1356two hH h13314).le
   have hBJ : IsFFStarOffender J B :=
-    ⟨B6.le_ffJ hB.1, hB.1.2.1, hB.1.2.2.1, hB.1.2.2.2⟩
+    ⟨B19.le_ffJ hB.1, hB.1.2.1, hB.1.2.2.1, hB.1.2.2.2⟩
   rcases hcases with h1 | h2 | ⟨n, h3⟩ | h4
   · exact Or.inl h1
   · exact absurd hB4 (not_le.2 (B51Sum.four_lt_card_commV_of_case1ii h2 hBJ))

@@ -12,6 +12,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3WAEDict
 public import CFSG.ClassicalInvolution.Q3.Q3WMain
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -206,7 +207,7 @@ theorem ACtx3.conjSub_eq_of_commute_roots (c : ACtx3 m Ω K z) {L L' : Subgroup 
     conjSub w L' = L' := by
   have hwY : w ∈ locLayer Ω z := le_centralizingLayer hL hw
   have hψi : c.d.ψ i = locMk Ω z ⟨w, hwY⟩ :=
-    psi_root_inv c.hm odd_gf3 c.d hRi hLR (le_centralizingLayer hL) hw hw2
+    psi_root_inv c.hm Quasithin.Ch3E213M.OLB.odd_card_gf3 c.d hRi hLR (le_centralizingLayer hL) hw hw2
   have hcm : (i : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 3 1)) *
       (i' : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 3 1)) =
       (i' : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 3 1)) *
@@ -225,7 +226,7 @@ theorem ACtx3.conjSub_eq_of_commute_roots (c : ACtx3 m Ω K z) {L L' : Subgroup 
     have h := locImg_conjSub_layer (Ω := Ω) (x := z) L' ⟨w, hwY⟩
     rw [show ((⟨w, hwY⟩ : ↥(locLayer Ω z)) : G) = w from rfl] at h
     rw [h, hLR', ← hψi]
-    have h' := map_conjSub_hom3 c.d.ψ i R'
+    have h' := RouteD.map_conjSub_hom c.d.ψ i R'
     rw [hnormR] at h'
     exact h'.symm
   have hmem : conjSub w L' ∈ centralizingMembers Ω {z} := by
@@ -424,7 +425,7 @@ theorem ACtx3.layer_dichotomy {J : Subgroup G} {w : G} (c : ACtx3 2 Ω J w) {K :
       rw [← locAut_locImg c.hΩ.conjInvariant ht1 N]
       exact ⟨a, ha, rfl⟩
     have hN' : conjSub t N ∈ centralizingMembers Ω {w} :=
-      conjSub_mem_centralizingMembers3 c.hΩ.conjInvariant ht1 hN
+      TypeEPattern.conjSub_mem_centralizingMembers c.hΩ.conjInvariant ht1 hN
     have hN'J : conjSub t N ≠ J := by
       intro h
       apply hNJ
@@ -492,7 +493,7 @@ theorem ACtx3.layer_dichotomy {J : Subgroup G} {w : G} (c : ACtx3 2 Ω J w) {K :
         _ = w := by rw [hzw, ht1]
     refine (locAut_fixed_iff3 c.hΩ c.hex c.hP1 c.hO3 htz hN).mpr fun a ha => ?_
     obtain ⟨x, rfl⟩ := hlocal N hN hNJ a ha
-    rw [locAut_mul3 c.hΩ.conjInvariant ht1 hzw htz, locAut_eq_conj3 c.hΩ.conjInvariant hzY hzw]
+    rw [locAut_mul3 c.hΩ.conjInvariant ht1 hzw htz, RouteD.locAut_eq_conj c.hΩ.conjInvariant hzY hzw]
     have hzbar : locMk Ω w ⟨z, hzY⟩ = θ (blockSL2 (GaloisField 3 1) 2 0 (-1)) := by
       rw [hθx]
       have : g * blockSL2 (GaloisField 3 1) 2 0 (-1) * g⁻¹ = i := by rw [hig]; rfl

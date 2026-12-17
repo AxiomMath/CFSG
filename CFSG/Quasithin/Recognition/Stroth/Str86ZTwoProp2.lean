@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoProp
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoTrans2
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthH1
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -118,7 +119,7 @@ theorem str86_orth_case_z2_eq
     have hmk : (QuotientGroup.mk a : oTwoQuot ↥H) = 1 := e.injective (by simpa using ha)
     have hmemQ : a ∈ pCore 2 ↥H := (QuotientGroup.eq_one_iff a).mp hmk
     have haQ : (a : G) ∈ Q2 L1 L2 S := by
-      have := (F1.mem_pCore_iff_coe a).mp hmemQ
+      have := (A38c8.mem_pCore_iff_coe' a).mp hmemQ
       rwa [str86_pCoreOf_u3H hF.toW] at this
     have hact0 : a • v = v := by
       apply Subtype.ext
@@ -282,7 +283,7 @@ theorem str86_third_case_false
   let A : Subgroup (SL(2, GaloisField 2 n)) := (T : Subgroup _).map e.toMonoidHom
   have hfixcard' : Nat.card (fixedSub ρ A) = 2 ^ l := hfixcard
   have hR : Hyp111R L1 L2 S := Hyp111R.of_hyp111 rankOneListedFacts hF.1
-  obtain ⟨g, hgL1, hgborel⟩ := _root_.IsConcreteLE.exists_of_lt (F1.lt_borelOf hR)
+  obtain ⟨g, hgL1, hgborel⟩ := _root_.exists_mem_notMem_of_lt (F1.lt_borelOf hR)
   have hgB : g ∉ bigB L1 L2 S := by
     intro h
     apply hgborel
@@ -323,7 +324,7 @@ theorem str86_third_case_false
         (show Subgroup.centralizer (E : Set G) ⊓ W ≤ Z2 L1 L2 S from
           inf_le_right.trans hWZ2)]
     rw [h1, Subgroup.inf_relIndex_right]
-    exact Subgroup.relIndex_le_of_le_right hWZ2 (D15Proof.relIndex_ne_zero _ _)
+    exact Subgroup.relIndex_le_of_le_right hWZ2 (relIndex_ne_zero_of_finite' _ _)
   have hrelcard : (W ⊓ Subgroup.centralizer (E : Set G)).relIndex W = 2 ^ (7 * l) := by
     have h := Subgroup.relIndex_mul_card (H := W ⊓ Subgroup.centralizer (E : Set G)) (K := W)
     rw [inf_eq_left.mpr inf_le_left, hfixcardE] at h

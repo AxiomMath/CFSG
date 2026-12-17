@@ -4,8 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Hexads
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Count
 public import Certificates.Certificate2195
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22InvolutionsInputs
-public import Certificates.Certificate2032
-public import Certificates.Certificate3029
+import Certificates.Kernel.LocalComp.WittA2032
 
 public section
 
@@ -13,17 +12,11 @@ namespace CFSG.ComponentClassification.WittDesign
 
 open MulAction CFSG.Sporadic.Mathieu
 
-theorem count_aFun : m22Count (fun g => ∀ x, g x = aFun x) = 1 :=
-  Certificates.certificate2032.1
-
-theorem count_centralizer_a : m22Count (fun g => ∀ x, g (aFun x) = aFun (g x)) = 384 :=
-  Certificates.certificate2032.2.1
-
 theorem aFun_facts : (∀ x, aFun (aFun x) = x) ∧ aFun 0 ≠ 0 :=
-  Certificates.certificate2032.2.2
+  CertificateChecks.KernelLC.Witt.facts2032.2.2
 
 theorem exists_a : ∃ t : M22, ⇑(t : Equiv.Perm (Fin 22)) = aFun := by
-  obtain ⟨t, ht⟩ := exists_m22_of_count (fun g => ∀ x, g x = aFun x) (by rw [count_aFun]; norm_num)
+  obtain ⟨t, ht⟩ := exists_m22_of_count (fun g => ∀ x, g x = aFun x) (by rw [CertificateChecks.KernelLC.Witt.count_aFun]; norm_num)
   exact ⟨t, funext ht⟩
 
 theorem orderOf_eq_two_of_coe {t : M22} (ht : ⇑(t : Equiv.Perm (Fin 22)) = aFun) :
@@ -40,7 +33,7 @@ theorem orderOf_eq_two_of_coe {t : M22} (ht : ⇑(t : Equiv.Perm (Fin 22)) = aFu
 
 theorem card_centralizer_of_coe {t : M22} (ht : ⇑(t : Equiv.Perm (Fin 22)) = aFun) :
     Nat.card (Subgroup.centralizer {t}) = 384 := by
-  rw [← count_centralizer_a, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_centralizer_a, ← card_m22_subtype]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun g => ?_)
   rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul,
     Subgroup.coe_mul, Equiv.ext_iff]

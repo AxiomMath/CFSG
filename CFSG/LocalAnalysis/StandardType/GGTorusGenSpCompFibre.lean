@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoAdj
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticTorus
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.LieType.CurtisTits.SpecialLinear
+import CFSG.Mathlib.RingTheory.AlgebraicIndependent.Basic
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.Open (StatedSp)
 open CFSG.StandardType.ClassicalPosition
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply)
 open scoped commutatorElement
-
-private lemma aeval_diagonal_eq {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
-    (w : ι → K) (g : Polynomial K) :
-    Polynomial.aeval (Matrix.diagonal w) g = Matrix.diagonal (fun a => g.eval (w a)) := by
-  change Polynomial.aeval ((Matrix.diagonalAlgHom K) w) g = _
-  rw [Polynomial.aeval_algHom_apply, Matrix.diagonalAlgHom_apply]
-  ext a b; by_cases h : a = b <;> simp [h, Polynomial.aeval_fn_apply]
 
 private lemma eq_diagonal_of_mem_adjoin {K : Type} [Field K] {m : ℕ} (t : Fin m → Kˣ)
     {y : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K}

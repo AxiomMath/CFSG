@@ -40,7 +40,7 @@ theorem centralizes_of_centralizes_sylow {M Q : Subgroup G}
     (e : M ≃* SL(2, GaloisField 3 1)) (hQM : Q ≤ M) (hQ8 : Nat.card Q = 8) {c : G}
     (hcM : c ∈ Subgroup.normalizer (M : Set G)) (hcQ : ∀ q ∈ Q, c * q = q * c) :
     ∀ y ∈ M, c * y = y * c := by
-  have hM24 : Nat.card M = 24 := (Nat.card_congr e.toEquiv).trans natCard_sl2_galoisField_three
+  have hM24 : Nat.card M = 24 := (Nat.card_congr e.toEquiv).trans Q3.Q3Z.card_sl2_three
   have hfin : Finite M := Nat.finite_of_card_ne_zero (by rw [hM24]; norm_num)
   have hQ'8 : Nat.card (Q.subgroupOf M) = 8 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQM).toEquiv).trans hQ8

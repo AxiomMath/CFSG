@@ -6,6 +6,13 @@ public import CFSG.Quasithin.Vol2.Ch11SecCB51Ord
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch11SecBBasic
 public import CFSG.Quasithin.Vol2.Ch11SecC37D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -15,38 +22,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin.InternalSec
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_normalizer {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.normalizer (A : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hx) (Subgroup.inv_mem _ hg)
-  · intro hx
-    have := Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hg) hx) hg
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem le_normalizer_zpowers {X : Subgroup G} {z : G} (hX : ∀ x ∈ X, x * z = z * x) :
-    X ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  have key : ∀ x ∈ X, ∀ k : ℤ, x * z ^ k * x⁻¹ = z ^ k := by
-    intro x hx k
-    have h1 : x * z * x⁻¹ = z := by rw [hX x hx, mul_inv_cancel_right]
-    rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h1]
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, (key x hx k).symm⟩
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    have h2 : x * h * x⁻¹ = x * z ^ k * x⁻¹ := by rw [key x hx k, hk]
-    exact (mul_left_cancel (mul_right_cancel h2)).symm
 
 theorem exists_coprime_orderOf_pow {p : ℕ} (hp : p.Prime) (x : G) :
     ∃ e : ℕ, Nat.Coprime (orderOf (x ^ p ^ e)) p := by
@@ -92,7 +67,7 @@ theorem exists_phi (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6) :
     e.surjective.comp (QuotientGroup.mk'_surjective _), fun y => ?_⟩
   simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
     MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  rw [pCore_eq_subgroupOf, Subgroup.mem_subgroupOf]
+  rw [HSRuLoc.Lift.pCore_eq_subgroupOf_pCoreOf, Subgroup.mem_subgroupOf]
 
 theorem pCoreOf_K_le_T : pCoreOf 2 (oTwoUpper H) ≤ T :=
   (F7.pCoreOf_mono_of_le_normalizer (oTwoUpper_le H) (le_normalizer_oTwoUpper H)).trans
@@ -125,8 +100,8 @@ theorem card_image_T {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2 ^ n)
     exact Subgroup.card_subgroup_dvd_card _
   have hodd2 : Odd ((2 ^ n) ^ 2 - 1) := by
     rw [← pow_mul]
-    exact SecA.odd_two_pow_sub_one (by have := s.two_le; omega)
-  have h3 := B51.le_of_two_pow_dvd hodd2 h2
+    exact odd_two_pow_sub_one' (by have := s.two_le; omega)
+  have h3 := StandardType.ggAKFG_le_of_two_pow_dvd hodd2 h2
   have h4 := (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp h1
   rw [ha, show a = n by omega]
 
@@ -199,15 +174,15 @@ theorem hall_ne_bot (h331 : Stmt3_3_1) (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6)
     intro t ht
     have htK := hTK ht
     have htTK : t ∈ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) :=
-      F7.mem_normalizer_inf (Subgroup.le_normalizer ht) htK
-    exact F7.mem_normalizer_inf htK (mem_normalizer_normalizer htTK)
+      ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer ht) htK
+    exact ABGLocalTools.mem_normalizer_inf htK (mem_normalizer_normalizer_of htTK)
   have hYH : NK ⊔ T < H := by
     refine lt_of_le_of_ne (sup_le (inf_le_left.trans hKH) s.T_le) fun hY => hNt ?_
     rw [eq_top_iff]
     intro z _
     obtain ⟨k, rfl⟩ := hφs z
     have hk : (k : G) ∈ NK ⊔ T := hY.symm ▸ hKH k.2
-    obtain ⟨a, ha, t, ht, hat⟩ := mem_sup_of_le_normalizer hTNK hk
+    obtain ⟨a, ha, t, ht, hat⟩ := SBd8.mem_sup_of_le_normalizer hTNK hk
     have htK : t ∈ oTwoUpper H := by
       have : t = a⁻¹ * k := by rw [hat]; group
       rw [this]
@@ -228,7 +203,7 @@ theorem hall_ne_bot (h331 : Stmt3_3_1) (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6)
     rw [← Subgroup.orderOf_coe]
     exact hyo
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hco
-  have hodd2 : Odd (2 ^ n - 1) := SecA.odd_two_pow_sub_one (by have := s.two_le; omega)
+  have hodd2 : Odd (2 ^ n - 1) := odd_two_pow_sub_one' (by have := s.two_le; omega)
   rw [hj] at hodd2
   rcases j with _ | j
   · have h1 : 2 ^ n - 1 = 1 := by rw [hj, pow_zero]
@@ -251,7 +226,7 @@ theorem exists_mem_d0Of (h331 : Stmt3_3_1) (h1135 : Stmt11_3_5) (h1136 : Stmt11_
         obtain ⟨k, hk⟩ := h3 y y.2
         exact ⟨k, Subtype.ext (by rw [Subgroup.coe_pow, ← hk, pow_orderOf_eq_one]; rfl)⟩
       have hpc : D ≤ pCoreOf 3 D :=
-        CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 3 D D le_rfl
+        RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 3 D D le_rfl
           (by rw [Subgroup.subgroupOf_self]; infer_instance) hD3
       obtain ⟨a, ha⟩ := hD3.exists_card_eq
       have ha1 : a ≠ 0 := by
@@ -300,7 +275,7 @@ theorem Z_inf_centralizer_L (hJ : L = ⁅L, thompsonJ T⁆) (hG16 : ASInputs.AS_
   rintro z ⟨hzZ, hzL⟩
   rw [Subgroup.mem_bot]
   by_contra hz1
-  have hzV : z ∈ VZ T H := Z_le_VZ T H hzZ
+  have hzV : z ∈ VZ T H := Hyp1281Two.omegaOneCenter_le_VZ T H hzZ
   have hfix : d * z * d⁻¹ = z := by
     rw [Subgroup.mem_centralizer_iff.mp hzL d hdL, mul_inv_cancel_right]
   have hzK := s.mem_centralizer_of_fix hG16 hAS hFPF hF h1102 hG2 h1122 h1134 h1135 h1136 hdK
@@ -314,11 +289,11 @@ theorem Z_inf_centralizer_L (hJ : L = ⁅L, thompsonJ T⁆) (hG16 : ASInputs.AS_
     intro h
     exact hz1 ((Subgroup.zpowers_eq_bot).mp h)
   have hLT : L ⊔ T ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-    refine sup_le (le_normalizer_zpowers fun x hx => ?_) (le_normalizer_zpowers fun x hx => ?_)
+    refine sup_le (le_normalizer_zpowers_of_central fun x hx => ?_) (le_normalizer_zpowers_of_central fun x hx => ?_)
     · exact (Subgroup.mem_centralizer_iff.mp hzL x hx)
-    · exact (Subgroup.mem_centralizer_iff.mp (Z_le_center T hzZ).2 x hx)
+    · exact (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hzZ).2 x hx)
   have hNM := SecA.normalizer_le_of_isPGroup h331 s.hyp hP hP1 hLT
-  refine s.K_not_le_M ((le_normalizer_zpowers fun x hx => ?_).trans hNM)
+  refine s.K_not_le_M ((le_normalizer_zpowers_of_central fun x hx => ?_).trans hNM)
   exact (Subgroup.mem_centralizer_iff.mp hzK x hx)
 
 theorem fsuV_inf_centralizer_L (hJ : L = ⁅L, thompsonJ T⁆) (hG16 : ASInputs.AS_G_1_6)
@@ -336,9 +311,9 @@ theorem fsuV_inf_centralizer_L (hJ : L = ⁅L, thompsonJ T⁆) (hG16 : ASInputs.
   have hCT : fsuV T I ⊓ Subgroup.centralizer (L : Set G) ≤ T := inf_le_left.trans hVT
   have hTC : T ≤ Subgroup.normalizer
       ((fsuV T I ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := fun t ht =>
-    F7.mem_normalizer_inf (SecA.T_le_normalizer_fsuV T I ht)
-      (le_normalizer_centralizer s.hyp.normal ht)
-  have h1 := SecB.inf_centralizer_ne_bot hT2 hCT hTC hne
+    ABGLocalTools.mem_normalizer_inf (SecA.T_le_normalizer_fsuV T I ht)
+      (le_normalizer_centralizer_of_le s.hyp.normal ht)
+  have h1 := inf_centralizer_ne_bot_of_le hT2 hCT hTC hne
   obtain ⟨⟨u, hu⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h1
   have huZ : (u : G) ∈ quasithinOmegaOneCenter T :=
     Subgroup.subset_closure ⟨⟨hVT hu.1.1, hu.2⟩, (SecA.isElemAbelian_fsuV s.hyp).2 u hu.1.1⟩

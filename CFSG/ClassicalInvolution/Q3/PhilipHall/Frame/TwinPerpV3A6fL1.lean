@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6fP
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -50,8 +53,6 @@ theorem xE_eq (t y h : Y) : xE t y h = (h * y) * t * (h * y)⁻¹ := by
   simp only [xE]
   group
 
-theorem inv_eq_self_of_sq {a : Y} (h : a * a = 1) : a⁻¹ = a := inv_eq_of_mul_eq_one_right h
-
 end Defs
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
@@ -89,7 +90,7 @@ theorem E3_facts :
       _ = 1 := by rw [hττ]; group
   have hsq := Z.hE.2
   have hcomm : ∀ {a b : Y}, a ∈ e3 t y h → b ∈ e3 t y h → a * b = b * a := fun ha hb =>
-    TC.Thin.comm_of_sq hsq ha hb
+    four_comm hsq ha hb
   have htD : t ∈ ae6D Ω[R] W (u₁ * u₂) := Z.C.t_mem_D
   have hτD : tauE t y ∈ ae6D Ω[R] W (u₁ * u₂) := Z.C.tau_mem_D
   have hxD : xE t y h ∉ ae6D Ω[R] W (u₁ * u₂) := Z.hx.2.1
@@ -190,7 +191,7 @@ theorem exists_conj_t_of_mem_E3 {e : Y} (he : e ∈ e3 t y h) (h1 : e ≠ 1) :
     calc j * ℓ * t * (j * ℓ)⁻¹ = j * (ℓ * t * ℓ⁻¹) * j⁻¹ := by group
       _ = e * (g * t * g⁻¹) := by rw [hℓe, hje]
   have hxe := xE_eq t y h
-  have hsq1 : ∀ {a : Y}, a * a = 1 → a⁻¹ = a := fun {a} h => inv_eq_self_of_sq h
+  have hsq1 : ∀ {a : Y}, a * a = 1 → a⁻¹ = a := fun {a} h => CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self h
   have stepT : ∀ e : Y, e ∈ e3 t y h → Orb e → e ≠ 1 → e ≠ t → Orb (e * t) := by
     intro e he ho h1 hc
     have := step 1 e (by simpa using t_mem_e3 t y h) (by simpa using Z.hEt)
@@ -206,7 +207,7 @@ theorem exists_conj_t_of_mem_E3 {e : Y} (he : e ∈ e3 t y h) (h1 : e ≠ 1) :
     have := step (h * y) e h1' h2' h3' he ho h1 (hxe ▸ hc)
     rwa [← hxe] at this
   have key : ∀ {a b : Y}, a * a = 1 → a * b = 1 → b = a := fun {a b} ha hab =>
-    (inv_eq_of_mul_eq_one_right hab).symm.trans (inv_eq_self_of_sq ha)
+    (inv_eq_of_mul_eq_one_right hab).symm.trans (CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self ha)
   have o_t : Orb t := ⟨1, L.one_mem, by group⟩
   have mem_t := t_mem_e3 t y h
   have mem_τ := tau_mem_e3 t y h

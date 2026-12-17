@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinear
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -87,25 +88,6 @@ theorem isCyclic_scalars_subgroupOf {ι : Type} [Fintype ι] [DecidableEq ι] {K
   have := congrArg (fun z : StatedScalars ι K => (z : GL ι K)) h
   exact Subtype.ext (Subtype.ext this)
 
-theorem three_ne_zero_of_charP {K : Type} [Field K] {r : ℕ} [CharP K r] (hr : r.Prime)
-    (hr3 : r ≠ 3) : (3 : K) ≠ 0 := fun h =>
-  hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1
-    ((CharP.cast_eq_zero_iff K r 3).1 (by exact_mod_cast h)))
-
-theorem two_ne_zero_of_charP {K : Type} [Field K] {r : ℕ} [CharP K r] (hr : r.Prime)
-    (hr2 : r ≠ 2) : (2 : K) ≠ 0 := fun h =>
-  hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1
-    ((CharP.cast_eq_zero_iff K r 2).1 (by exact_mod_cast h)))
-
-private theorem charP_of_card_eq_pow {K : Type} [Field K] [Finite K] {r m : ℕ} (hr : r.Prime)
-    (hK : Nat.card K = r ^ m) : CharP K r := by
-  have : Fact r.Prime := ⟨hr⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := m) (by rw [← Nat.card_eq_fintype_card, hK])
-
-private theorem not_three_dvd_pow {r f : ℕ} (hr : r.Prime) (hr3 : r ≠ 3) : ¬ 3 ∣ r ^ f := fun h3 =>
-  hr3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hr).1 (Nat.prime_three.dvd_of_dvd_pow h3)).symm
-
 theorem exists_model_of_lieModel_psp {X : Type} [Group X] {r f : ℕ} (hr3 : r ≠ 3)
     (h : LieModel X .PSp 3 r f) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K r), Nat.card K = r ^ f ∧
@@ -151,6 +133,6 @@ theorem exists_model_of_lieModel_psu {X : Type} [Group X] {n r f : ℕ} (hn : n 
       Nonempty (X ≃* StatedProj (StatedSU n (r ^ f) K)) := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := h.statedClassicalModel_of_ne_zero hn
   exact ⟨K, inferInstance, inferInstance,
-    charP_of_card_eq_pow hadm.1 (m := 2 * f) (by rw [hK, ← pow_mul, mul_comm]), hK, ⟨e⟩⟩
+    charP_of_card_eq_pow hadm.1 (n := 2 * f) (by rw [hK, ← pow_mul, mul_comm]), hK, ⟨e⟩⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack

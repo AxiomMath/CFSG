@@ -5,6 +5,8 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
 public import CFSG.LocalAnalysis.SectionRank.OddCover.AltForm
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryTrace
+import CFSG.Mathlib.Data.Fintype.Prod
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -78,22 +80,6 @@ theorem sum_triTerm (ψ : K → K) {B : Matrix (Fin r) (Fin r) K}
         · exact absurd (h3.1.symm.trans h3.2) hkl.ne'
         · rfl
       · rfl
-
-theorem diagonal_mul_single' (d : Fin r → K) (i j : Fin r) (c : K) :
-    Matrix.diagonal d * Matrix.single i j c = Matrix.single i j (d i * c) := by
-  ext k l
-  rw [Matrix.diagonal_mul, Matrix.single_apply, Matrix.single_apply]
-  split_ifs with h
-  · rw [h.1]
-  · simp
-
-theorem single_mul_diagonal' (d : Fin r → K) (i j : Fin r) (c : K) :
-    Matrix.single i j c * Matrix.diagonal d = Matrix.single i j (c * d j) := by
-  ext k l
-  rw [Matrix.mul_diagonal, Matrix.single_apply, Matrix.single_apply]
-  split_ifs with h
-  · rw [h.2]
-  · simp
 
 theorem diagonal_mul_offGen_mul_diagonal (ψ : K → K) (a : Fin r → K) (i j : Fin r) (x : K)
     (hψ : ψ (a i * a j * x) = a i * a j * ψ x) :
@@ -348,12 +334,6 @@ end Generic
     obtain ⟨j, k⟩ := jk
     rfl
 
-theorem card_ltPairs (r : ℕ) :
-    Fintype.card {ij : Fin r × Fin r // ij.1 < ij.2} = r * (r - 1) / 2 := by
-  rw [Fintype.card_congr (ltPairsEquiv r), Fintype.card_sigma]
-  simp only [Fintype.card_fin]
-  rw [Fin.sum_univ_eq_sum_range (fun j => j) r, Finset.sum_range_id]
-
 section Siegel
 
 variable {F : Type*} [Field F] {r : ℕ}
@@ -490,7 +470,7 @@ theorem card_symMatrices [Finite F] :
     Nat.card (symMatrices r F) = Nat.card F ^ (r * (r + 1) / 2) := by
   rw [Nat.card_congr symMatricesEquiv, Nat.card_prod, Nat.card_fun, Nat.card_fun,
     Nat.card_eq_fintype_card (α := Fin r), Fintype.card_fin,
-    Nat.card_eq_fintype_card (α := {ij : Fin r × Fin r // ij.1 < ij.2}), card_ltPairs, ← pow_add]
+    Nat.card_eq_fintype_card (α := {ij : Fin r × Fin r // ij.1 < ij.2}), card_pairs_lt, ← pow_add]
   congr 1
   rcases r with _ | r
   · rfl
@@ -736,7 +716,7 @@ theorem card_skewHermMatrices (h : UnitaryFieldData p f K) :
   have := h.finite
   rw [Nat.card_congr (skewHermMatricesEquiv h), Nat.card_prod, Nat.card_fun, Nat.card_fun,
     h.card_traceZero, h.card_eq_sq, Nat.card_eq_fintype_card (α := Fin r), Fintype.card_fin,
-    Nat.card_eq_fintype_card (α := {ij : Fin r × Fin r // ij.1 < ij.2}), card_ltPairs,
+    Nat.card_eq_fintype_card (α := {ij : Fin r × Fin r // ij.1 < ij.2}), card_pairs_lt,
     ← pow_mul (p ^ f) 2 (r * (r - 1) / 2), ← pow_add]
   congr 1
   have h2 : 2 * (r * (r - 1) / 2) = r * (r - 1) :=

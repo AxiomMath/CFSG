@@ -35,7 +35,7 @@ public theorem secondCase_a7_A_normal_H
   classical
   let A : Subgroup G := od.K ⊔ od.F
   let C : Subgroup G := c.H ⊓ w.M
-  have hUnormalH : IsNormalIn c.U c.H := centralizerSetup_U_isNormalIn_H c
+  have hUnormalH : IsNormalIn c.U c.H := U_isNormalIn_H c
   have hUleH : c.U ≤ c.H := hUnormalH.1
   have hCleH : C ≤ c.H := inf_le_left
   let U0 : Subgroup c.H := c.U.subgroupOf c.H

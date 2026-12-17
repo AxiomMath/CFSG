@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaPlusFix
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -93,7 +94,7 @@ theorem reflMat_vPlus_mulVec (hn : 1 ≤ n) (y : Fin (2 * n) → K) :
     Matrix.mulVec ((reflMat (coordinateQuadPlus n K) (vPlus hn) (plusUnitVector_form_ne_zero hn) :
       GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) y =
         y + polar (coordinateQuadPlus n K) (vPlus hn) y • vPlus hn :=
-  reflMat_mulVec_one _ (plusUnitVector_form hn) _ y
+  reflMat_mulVec_one _ (OmegaPilot.map_plusUnitVector hn) _ y
 
 theorem polar_vPlus_pvec (hn : 1 ≤ n) {k : Fin n} (hk : k ≠ ⟨0, by omega⟩) (r : Bool) :
     polar (coordinateQuadPlus n K) (vPlus hn) (pvec k r) = 0 := by
@@ -143,7 +144,7 @@ theorem plusRefl_mul_fieldAutP_eq (hn : 1 ≤ n) (σ : K ≃+* K) :
 theorem gRefl_form (hn : 1 ≤ n) (y : Fin (2 * n) → K) :
     coordinateQuadPlus n K (coordinateSemilinearMap (gRefl (K := K) hn).val y) =
       (gRefl (K := K) hn).val.right (coordinateQuadPlus n K y) := by
-  rw [coordinateSemilinearMap_inclusion, map_mulVec_of_mem (reflMat_mem_isometries _ _)]
+  rw [coordinateSemilinearMap_inclusion, ComponentClassification.UnbalancedCatalog.map_mulVec_of_mem (reflMat_mem_isometries _ _)]
   rfl
 
 omit [Finite K] [CharP K 2] in
@@ -165,7 +166,7 @@ theorem gReflField_map (hn : 1 ≤ n) (σ : K ≃+* K) (y : Fin (2 * n) → K) :
 theorem gReflField_form (hn : 1 ≤ n) (σ : K ≃+* K) (y : Fin (2 * n) → K) :
     coordinateQuadPlus n K (coordinateSemilinearMap (gRefl hn * gField (n := n) σ).val y) =
       (gRefl hn * gField (n := n) σ).val.right (coordinateQuadPlus n K y) := by
-  rw [gReflField_map, map_mulVec_of_mem (reflMat_mem_isometries _ _),
+  rw [gReflField_map, ComponentClassification.UnbalancedCatalog.map_mulVec_of_mem (reflMat_mem_isometries _ _),
     E7Pilot.coordinateQuadPlus_fieldMap]
   change _ = (1 * σ) _
   rw [one_mul]
@@ -183,8 +184,8 @@ theorem conjAct_apply_eq_of (g : similarityPairs Q) (X Y : matrixDerived Q)
         (coordinateSemilinearMap g.val y)) : conjAct Q g X = Y := by
   apply Subtype.ext
   apply Units.ext
-  refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   change Matrix.mulVec (((conjAct Q g X : matrixDerived Q) : GL (Fin d) K) :
     Matrix (Fin d) (Fin d) K) v = _
   rw [show Matrix.mulVec (((conjAct Q g X : matrixDerived Q) : GL (Fin d) K) :
@@ -276,24 +277,6 @@ section ReflOTwo
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
-omit [Finite K] in
-theorem reflAut_apply_eq_iff (hnd : Q.polarBilin.Nondegenerate) {w : Fin d → K} (hw : Q w = 1)
-    (hw0 : Q w ≠ 0) (X : matrixDerived Q) :
-    reflAut Q w hw0 X = X ↔
-      Matrix.mulVec ((X : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) w = w := by
-  have hXO : (X : GL (Fin d) K) ∈ matrixIsometries Q := matrixDerived_le_isometries _ X.2
-  rw [← comm_reflMat_iff hnd hXO hw hw0]
-  constructor
-  · intro h
-    have h' := congrArg Subtype.val h
-    rw [reflAut_apply_val] at h'
-    calc (X : GL (Fin d) K) * reflMat Q w hw0 =
-        reflMat Q w hw0 * X * (reflMat Q w hw0)⁻¹ * reflMat Q w hw0 := by rw [h']
-      _ = _ := by rw [inv_mul_cancel_right]
-  · intro h
-    apply Subtype.ext
-    rw [reflAut_apply_val, ← h, mul_inv_cancel_right]
-
 theorem eq_bot_of_reflAut (hnd : Q.polarBilin.Nondegenerate)
     (hT : ∃ T : Submodule K (Fin d → K), Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
     {w : Fin d → K} (hw : Q w = 1) (hw0 : Q w ≠ 0) (hd : 3 ≤ d) (S : Subgroup (matrixDerived Q))
@@ -324,7 +307,7 @@ theorem eq_bot_of_plusRefl (hn : 3 ≤ n) (S : Subgroup (matrixDerived (coordina
     (hfix : ∀ q ∈ S, plusRefl (by omega) q = q) (hS : IsPGroup 2 S)
     (hnorm : ∀ y, plusRefl (by omega) y = y → ∀ q ∈ S, y * q * y⁻¹ ∈ S) : S = ⊥ := by
   obtain ⟨hnd, hT⟩ := regular_coordinateQuadPlus n K hn
-  exact eq_bot_of_reflAut hnd hT (plusUnitVector_form (by omega)) _ (by omega) S hfix hS hnorm
+  exact eq_bot_of_reflAut hnd hT (OmegaPilot.map_plusUnitVector (by omega)) _ (by omega) S hfix hS hnorm
 
 omit [Finite K] [CharP K 2] in
 theorem exists_polar_pvec_ne_zero {y : Fin (2 * n) → K} (hy : y ≠ 0) :
@@ -345,7 +328,7 @@ theorem eq_bot_of_fieldAutP (hn : 3 ≤ n) (σ : K ≃+* K)
     rwa [spinModelPlus_longRoot_mulVec, one_mul, one_mul] at h
   obtain ⟨k, r, hkr⟩ := exists_polar_pvec_ne_zero hx0
   have hall := spread (fixSpace S) (fun _ => True) hW
-    (fun a b => (exists_ne_and_ne hn a b).imp fun c hc => ⟨trivial, hc⟩) hx trivial hkr
+    (fun a b => (exists_ne_ne hn a b).imp fun c hc => ⟨trivial, hc⟩) hx trivial hkr
   have htop := eq_top_of_pvec_mem fun k r => hall k r trivial
   refine eq_bot_of_fix_top S fun q hq y => ?_
   have hy : y ∈ fixSpace S := htop ▸ Submodule.mem_top

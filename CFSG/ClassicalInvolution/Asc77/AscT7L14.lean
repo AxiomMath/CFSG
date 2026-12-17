@@ -127,7 +127,7 @@ theorem twinCentralSpin7 : TwinCentralSpin7 p := by
     isPerfect_spinGroup_quadOdd h2 hn3
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaOdd) (n := 3) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaOdd) (n := 3) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaOdd) (n := 3) trivial hadm
     (by simp)
   show TwinCentralOn .POmegaOdd ⟨spinGroup (quadOdd 3 (GaloisField p e)),
     oddDatum 3 (GaloisField p e)⟩
@@ -149,7 +149,7 @@ theorem twinCentralD4M : TwinCentralD4M p := by
       (minusCoeffs p e).2)) := isPerfect_spinGroup_quadMinus hn4 (minusCoeffs_irr p e)
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaMinus) (n := 4) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaMinus) (n := 4) trivial
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaMinus) (n := 4) trivial
     hadm (by simp)
   show TwinCentralOn .POmegaMinus ⟨spinGroup (quadMinus 4 (GaloisField p e)
     (minusCoeffs p e).1 (minusCoeffs p e).2), Twisted.minusDatum 4 (minusCoeffs_irr p e)⟩
@@ -175,7 +175,7 @@ theorem twinCentralD4P : TwinCentralD4P p := by
     Gaps.fundPerfect_modelUniv hp2 (t := .POmegaPlus) (n := 4) (e := e) trivial hadm (by omega)
   have hnc : ∀ R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 (GaloisField p e) hn3),
       ∀ r ∈ R, r ∈ Subgroup.center (spinGroup (quadPlus 4 (GaloisField p e))) → r = 1 :=
-    fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaPlus) (n := 4) trivial hadm
+    S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaPlus) (n := 4) trivial hadm
       (by simp)
   have hcorr := Exotic.fundCorr_plus hp2 hq (le_refl 4)
   have hfin : Finite (spinGroup (quadPlus 4 (GaloisField p e))) :=

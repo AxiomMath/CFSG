@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211LieProofExc
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,33 +40,6 @@ section Transport
 
 variable {M M' : Type} [Group M] [Group M'] (Ψ : M ≃* M')
 
-theorem map_centralizer_mulEquiv (s : Set M) :
-    (Subgroup.centralizer s).map Ψ.toMonoidHom = Subgroup.centralizer (Ψ '' s) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨a, ha, rfl⟩
-    rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hx a ha]
-  · intro hy
-    refine ⟨Ψ.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro a ha
-    apply Ψ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_centralizer_iff.mp hy (Ψ a) ⟨a, ha, rfl⟩
-
-theorem map_centralizer_subgroup_mulEquiv (S : Subgroup M) :
-    (Subgroup.centralizer (S : Set M)).map Ψ.toMonoidHom =
-      Subgroup.centralizer ((S.map Ψ.toMonoidHom : Subgroup M') : Set M') := by
-  rw [map_centralizer_mulEquiv, Subgroup.coe_map]
-  rfl
-
-theorem map_centralizer_singleton_mulEquiv (d : M) :
-    (Subgroup.centralizer ({d} : Set M)).map Ψ.toMonoidHom =
-      Subgroup.centralizer ({Ψ d} : Set M') := by
-  rw [map_centralizer_mulEquiv, Set.image_singleton]
-
 theorem map_conjClosure_mulEquiv (D H : Subgroup M) :
     (conjClosure D H).map Ψ.toMonoidHom =
       conjClosure (D.map Ψ.toMonoidHom) (H.map Ψ.toMonoidHom) := by
@@ -92,24 +68,7 @@ theorem map_threeGen_mulEquiv (H : Subgroup M) :
     rw [map_pow, map_one]
     exact hn
 
-theorem map_inSubgroup_pCore_mulEquiv (H : Subgroup M) :
-    (inSubgroup (CFSG.pCore 2) H).map Ψ.toMonoidHom =
-      inSubgroup (CFSG.pCore 2) (H.map Ψ.toMonoidHom) := by
-  unfold inSubgroup
-  have e : Ψ.toMonoidHom = (Ψ : M →* M') := rfl
-  rw [e, ← CFSG.pCore_map_iso 2 (Ψ.subgroupMap H), Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem map_inf_mulEquiv (H K : Subgroup M) :
-    (H ⊓ K).map Ψ.toMonoidHom = H.map Ψ.toMonoidHom ⊓ K.map Ψ.toMonoidHom :=
-  Subgroup.map_inf_eq H K Ψ.toMonoidHom Ψ.injective
-
 end Transport
-
-theorem map_range_conj_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    (MulAut.conj : X →* MulAut X).range.map (MulAut.congr e).toMonoidHom =
-      (MulAut.conj : Y →* MulAut Y).range :=
-  CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr e
 
 theorem isElemAbelian_map_mulEquiv {M M' : Type} [Group M] [Group M'] (Ψ : M ≃* M') {p : ℕ}
     {D : Subgroup M} (hD : IsElemAbelian p D) : IsElemAbelian p (D.map Ψ.toMonoidHom) :=
@@ -119,14 +78,14 @@ theorem excPlusFor_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (hY : ExcPlusFor Y) : ExcPlusFor X := by
   intro D hDi hDe hD9 d hd hd1 T hT2 hTD
   set Ψ := MulAut.congr e with hΨ
-  have hInn := map_range_conj_congr e
+  have hInn := map_congr_inn e
   rw [← hΨ] at hInn
   have hDi' : D.map Ψ.toMonoidHom ≤ (MulAut.conj : Y →* MulAut Y).range := by
     rw [← hInn]
     exact Subgroup.map_mono hDi
   have hTD' : T.map Ψ.toMonoidHom ≤
       Subgroup.centralizer ((D.map Ψ.toMonoidHom : Subgroup (MulAut Y)) : Set (MulAut Y)) := by
-    rw [← map_centralizer_subgroup_mulEquiv]
+    rw [← CFSG.map_centralizer_subgroup]
     exact Subgroup.map_mono hTD
   have key := hY (D.map Ψ.toMonoidHom) hDi' (isElemAbelian_map_mulEquiv Ψ hDe)
     (by rw [Subgroup.card_map_of_injective Ψ.injective, hD9]) (Ψ d) ⟨d, hd, rfl⟩
@@ -140,9 +99,9 @@ theorem excPlusFor_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
         Subgroup.centralizer ({Ψ d} : Set (MulAut Y))) ⊓
           Subgroup.centralizer ((T.map Ψ.toMonoidHom : Subgroup (MulAut Y)) :
             Set (MulAut Y))) : Subgroup (MulAut Y)) : Set (MulAut Y)) := by
-    rw [map_centralizer_subgroup_mulEquiv, map_inSubgroup_pCore_mulEquiv, map_inf_mulEquiv,
-      map_conjClosure_mulEquiv, map_inf_mulEquiv, hInn, map_centralizer_singleton_mulEquiv,
-      map_centralizer_subgroup_mulEquiv]
+    rw [CFSG.map_centralizer_subgroup, map_inSubgroup_pCore_mulEquiv, map_inf_equiv,
+      map_conjClosure_mulEquiv, map_inf_equiv, hInn, lmap_centralizer,
+      CFSG.map_centralizer_subgroup]
   rw [← hEq] at key
   exact (Subgroup.map_le_map_iff_of_injective Ψ.injective).mp key
 
@@ -150,7 +109,7 @@ theorem excMinusFor_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (hY : ExcMinusFor Y) : ExcMinusFor X := by
   intro D T hDi hTi hDe hD9 hTe hT4 hDT hTD u hu hu1
   set Ψ := MulAut.congr e with hΨ
-  have hInn := map_range_conj_congr e
+  have hInn := map_congr_inn e
   rw [← hΨ] at hInn
   have hDi' : D.map Ψ.toMonoidHom ≤ (MulAut.conj : Y →* MulAut Y).range := by
     rw [← hInn]
@@ -175,13 +134,13 @@ theorem excMinusFor_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
         Subgroup.centralizer ({Ψ u} : Set (MulAut Y))) ⊓
           Subgroup.centralizer ((T.map Ψ.toMonoidHom : Subgroup (MulAut Y)) :
             Set (MulAut Y))) : Subgroup (MulAut Y)) : Set (MulAut Y)) := by
-    rw [map_centralizer_subgroup_mulEquiv, map_inSubgroup_pCore_mulEquiv, map_inf_mulEquiv,
-      map_threeGen_mulEquiv, map_inf_mulEquiv, hInn, map_centralizer_singleton_mulEquiv,
-      map_centralizer_subgroup_mulEquiv]
+    rw [CFSG.map_centralizer_subgroup, map_inSubgroup_pCore_mulEquiv, map_inf_equiv,
+      map_threeGen_mulEquiv, map_inf_equiv, hInn, lmap_centralizer,
+      CFSG.map_centralizer_subgroup]
   have hEq2 : (D ⊓ Subgroup.centralizer (T : Set (MulAut X))).map Ψ.toMonoidHom =
       D.map Ψ.toMonoidHom ⊓ Subgroup.centralizer ((T.map Ψ.toMonoidHom : Subgroup (MulAut Y)) :
         Set (MulAut Y)) := by
-    rw [map_inf_mulEquiv, map_centralizer_subgroup_mulEquiv]
+    rw [map_inf_equiv, CFSG.map_centralizer_subgroup]
   rw [← hEq, ← hEq2] at key
   exact (Subgroup.map_le_map_iff_of_injective Ψ.injective).mp key
 

@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15TILemma
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511A
 import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15KFactsGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -173,7 +177,7 @@ theorem le_normalizer_commutator_s15 {T L : Subgroup X} {_Ls : Subgroup (X ⧸ g
     L ≤ Subgroup.normalizer ((⁅L, gnV T⁆ : Subgroup X) : Set X) := by
   intro l hl
   have : (gnV T).Normal := Subgroup.normalClosure_normal
-  exact mem_normalizer_commutator (liftOf_conj_aux1 (Subgroup.le_normalizer hl))
+  exact mem_normalizer_commutator (map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hl))
 
 end Row26X2
 
@@ -213,7 +217,7 @@ theorem isTwoLocal_centralizer_of_sq {u : G} (hu1 : u ≠ 1) (hu2 : u * u = 1) :
   · have hc : Nat.card (Subgroup.zpowers u) = 2 ^ 1 := by rw [Nat.card_zpowers, hord]; norm_num
     exact IsPGroup.of_card hc
   · apply le_antisymm
-    · exact CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers u
+    · exact ggSix_centralizer_le_normalizer_zpowers u
     · intro g hg
       have hmem : g * u * g⁻¹ ∈ Subgroup.zpowers u :=
         (Subgroup.mem_normalizer_iff.1 hg u).1 (Subgroup.mem_zpowers u)
@@ -299,10 +303,6 @@ theorem map_subtype_conjSub {M : Subgroup G} (U : Subgroup ↥M) (x : ↥M) :
   rw [Subgroup.map_map, Subgroup.map_map]
   congr 1
 
-theorem pRank_map_subtype {M : Subgroup G} (R : Subgroup ↥M) (p : ℕ) :
-    CFSG.Open.pRank p (R.map M.subtype) = CFSG.Open.pRank p R :=
-  CFSG.HardMathSupport.Malle.OvergroupTransport.pRank_map_of_injective p M.subtype_injective R
-
 end Row26G
 
 section Row26Four
@@ -333,44 +333,6 @@ end Row26Four
 section YSimple
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem eq_ystar_of_simple {T T₁ T₂ : Subgroup X} (hS : IsSimpleGroup ↥(Ystar T T₁ T₂))
-    {Ls : Subgroup (X ⧸ gnC T)} (hLs : GNYComponent T T₁ T₂ Ls) : Ls = Ystar T T₁ T₂ := by
-  have hle : Ls ≤ Ystar T T₁ T₂ :=
-    le_iSup₂ (f := fun L (_ : L ∈ {L : Subgroup (X ⧸ gnC T) | GNYComponent T T₁ T₂ L}) => L) Ls hLs
-  have hnorm : Ystar T T₁ T₂ ≤ Subgroup.normalizer (Ls : Set (X ⧸ gnC T)) := by
-    refine iSup₂_le fun J hJ => ?_
-    by_cases hJL : J = Ls
-    · subst hJL
-      exact Subgroup.le_normalizer
-    · have hc := kComp_holds.1 (X ⧸ gnC T) J Ls hJ.1 hLs.1 hJL
-      have hcen : J ≤ Subgroup.centralizer (Ls : Set (X ⧸ gnC T)) :=
-        Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc
-      exact hcen.trans (Subgroup.centralizer_le_normalizer _)
-  have : (Ls.subgroupOf (Ystar T T₁ T₂)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hle).2 hnorm
-  rcases hS.eq_bot_or_eq_top_of_normal (Ls.subgroupOf (Ystar T T₁ T₂)) with h | h
-  · exfalso
-    have hLsbot : Ls = ⊥ := by
-      rw [eq_bot_iff]
-      intro x hx
-      have hx' : (⟨x, hle hx⟩ : ↥(Ystar T T₁ T₂)) ∈ Ls.subgroupOf (Ystar T T₁ T₂) := hx
-      rw [h, Subgroup.mem_bot] at hx'
-      rw [Subgroup.mem_bot]
-      exact congrArg Subtype.val hx'
-    have hs : IsSimpleGroup (↥Ls ⧸ Subgroup.center ↥Ls) := hLs.1.2.2.2
-    obtain ⟨a, b, hab⟩ := hs.toNontrivial.exists_pair_ne
-    apply hab
-    have h3 : Subsingleton ↥Ls := by
-      rw [hLsbot]; exact inferInstance
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-    rw [Subsingleton.elim a' b']
-  · apply le_antisymm hle
-    intro y hy
-    have : (⟨y, hy⟩ : ↥(Ystar T T₁ T₂)) ∈ Ls.subgroupOf (Ystar T T₁ T₂) := by
-      rw [h]; exact Subgroup.mem_top _
-    exact this
 
 theorem eq_of_mem_CY_of_simple {T T₁ T₂ : Subgroup X}
     (hX : GNSetting X T) (hS : IsSimpleGroup ↥(Ystar T T₁ T₂)) {Ls : Subgroup (X ⧸ gnC T)}

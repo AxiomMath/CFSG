@@ -4,6 +4,8 @@ public import Certificates.Kernel.Sporadic.Fi22.B450107K
 public import Certificates.Kernel.Sporadic.Fi22.Q450106
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -15,8 +17,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
 open CFSG.Monster.B.Fischer CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.Sporadic.FischerOddCore CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoB
 open CertificateChecks.KernelSpor
-
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem checkBlocks_unfold : checkBlocks () =
     (blocks45.length == 45 && tauWords.length == 10 && genWords.length == 3 && xyfArr.size == 3 &&
@@ -47,10 +47,10 @@ theorem qfix_all {j : Nat} (hj : j < 10) : qFixK j = true := by
 
 theorem lab_get {x : Nat} (hx : x < 3510) : (labelArr ())[x]! = pg 6 (mask 6) LAB x := by
   unfold labelArr
-  rw [Perf450108.get_ofFn _ hx]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hx]
   have h := lab_all (c := x / 351) (by omega)
   unfold labCk at h
-  simp only [sB] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   have h2 := allN_spec h (x % 351) (Nat.mod_lt _ (by norm_num))
   beta_reduce at h2
   have e : Nat.add (Nat.mul 351 (x / 351)) (x % 351) = x := by
@@ -92,7 +92,7 @@ theorem ext_eq (τ m : Nat) : extGet (unpack 45 6 τ) m = extK τ m := by
   unfold extGet extK
   by_cases hm : m < 45
   · have hb : Nat.blt m 45 = true := Nat.blt_eq.mpr hm
-    simp only [hm, hb, unpack_getElem!, ↓reduceIte]
+    simp only [hm, hb, WordF.getElem!_unpack, ↓reduceIte]
   · have hb : Nat.blt m 45 = false := by
       rw [Bool.eq_false_iff]
       intro h
@@ -137,7 +137,7 @@ theorem check : checkBlocks () = true := by
     intro i hi
     have h := head_ok
     unfold headK at h
-    simp only [sB] at h
+    simp only [CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (allN_spec h i hi)
     have ha : hd i < 3510 := Nat.blt_eq.mp a
     change (decide (hd i < 3510) && (labelArr ())[hd i]! == i) = true
@@ -150,7 +150,7 @@ theorem check : checkBlocks () = true := by
     intro p hp
     have h := gen_all hk
     unfold genK at h
-    simp only [sB] at h
+    simp only [CFSG.KS.PF.strictB_eqP] at h
     unfold labK at h
     have h1 := allN_spec h p hp
     rw [Q450106.S_bind.2 k hk, Fi22W.get_eq_of_cn (Q450106.cCG hk),
@@ -158,13 +158,13 @@ theorem check : checkBlocks () = true := by
     exact beq_iff_eq.mpr (Nat.eq_of_beq_eq_true h1)
   · have h := tfix
     unfold tFixK at h
-    simp only [sB] at h
+    simp only [CFSG.KS.PF.strictB_eqP] at h
     exact fix_of Q450106.t_eq Q450106.cT h
   · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro j hj
     have h := qfix_all hj
     unfold qFixK at h
-    simp only [sB] at h
+    simp only [CFSG.KS.PF.strictB_eqP] at h
     exact fix_of (Q450106.qa_get hj) (Q450106.cQD hj) h
 
 end CertificateChecks.KernelSpor.B450107

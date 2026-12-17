@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.RankThree.PartTwo.Sec6.Item612Core
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -14,13 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec8.Item82Proof
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Sec21.Item211Proof
 open CFSG.Assembly.LowTwoRank (StatedSL StatedSU)
-
-theorem padicValNat_two_pow_cube_mul_odd {a x : ℕ} (hx : Odd x) :
-    padicValNat 2 ((2 ^ a) ^ 3 * x) = 3 * a := by
-  rw [Nat.padicValNat_def, ← pow_mul, Nat.multiplicity_mul (by positivity) hx.pos.ne',
-    Nat.multiplicity_pow, Nat.Prime.multiplicity_self,
-    multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat]
-  omega
 
 theorem padicValNat_card_statedSL_three {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ n) : padicValNat 2 (Nat.card (StatedSL 3 K)) = 3 * n := by
@@ -37,7 +33,7 @@ theorem padicValNat_card_statedSU_three {m : ℕ} (hm : 1 ≤ m) {K : Type} [Fie
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 m K :=
     ⟨Nat.prime_two, hm, by rw [hK, ← pow_mul, mul_comm]⟩
   rw [show StatedSU 3 (2 ^ m) K = CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 m K 3 from rfl,
-    KFacts.card_unitarySU_three hU, mul_assoc]
+    GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU, mul_assoc]
   apply padicValNat_two_pow_cube_mul_odd
   have heven : Even ((2 ^ m) ^ 3) := (Nat.even_pow' (by norm_num)).mpr
     ((Nat.even_pow' (by omega)).mpr even_two)
@@ -72,7 +68,7 @@ theorem item82TwoSLThree_of (h45 : Sec4.Item4_5) (h41 : Sec4.Item4_1LargePrime) 
     rw [← hLL']
     exact LocalCores.isQuasisimple_of_mulEquiv (Sec13.thetaQuotEquivSub _ L') hL'.2.2
   have hΛ : SectionFourHyp ↥(L ⊔ A) := hG4.sectionFourHyp
-    (fun htop => Sec21.Item211Proof.centralizer_ne_top hG4 hc1
+    (fun htop => Sec17.Proof1711.centralizer_ne_top hG4 hc1
       (eq_top_iff.mpr (htop ▸ sup_le hLC hAC)))
   obtain ⟨Φ₀, -⟩ := exists_lEquiv hAL
   have hX : SectionFourHyp (QuotX L A) := sectionFourHyp_quotX h41 hΛ hA hAL Φ₀ hq

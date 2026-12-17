@@ -58,3 +58,32 @@ theorem unitaryRootCommutatorRank_iff_at :
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.LocalAnalysis.WeakClosure81.SevenK
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem borel86_rootsmall_mk_comp_eq_one_iff {K N : Subgroup G} {X : Type} [Group X]
+    {φ : ↥K →* X} (hφ : IsBarMap K N φ) (k : ↥K) :
+    (QuotientGroup.mk' (Subgroup.center X)) (φ k) = 1 ↔ (k : G) ∈ centerPre K N := by
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
+  change (∀ g : X, g * φ k = φ k * g) ↔
+    (k : G) ∈ K ∧ ∀ x ∈ K, (k : G) * x * (k : G)⁻¹ * x⁻¹ ∈ N
+  constructor
+  · intro hk
+    refine ⟨k.2, fun x hx => ?_⟩
+    have h1 : φ (k * (⟨x, hx⟩ : ↥K) * k⁻¹ * (⟨x, hx⟩ : ↥K)⁻¹) = 1 := by
+      rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← hk (φ ⟨x, hx⟩)]
+      group
+    simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using (hφ.ker_iff _).mp h1
+  · rintro ⟨-, hx⟩ g
+    obtain ⟨y, rfl⟩ := hφ.surjective g
+    have h1 : φ (k * y * k⁻¹ * y⁻¹) = 1 := by
+      refine (hφ.ker_iff _).mpr ?_
+      simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hx (y : G) y.2
+    rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
+    exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1)).symm
+
+end CFSG.LocalAnalysis.WeakClosure81

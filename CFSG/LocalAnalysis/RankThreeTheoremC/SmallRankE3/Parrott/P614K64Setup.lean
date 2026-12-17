@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614ExtDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ZJSetup
 public import CFSG.Quasithin.Background.B2Factorization
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs28
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,7 +27,7 @@ theorem pCoreOf_le_of_maxInv {B X S : Subgroup A} (hS : IsMaxTwoInvariantIn B X 
     ⟨sup_le hSX (CFSG.LieType.BorelTits.pCoreOf_le 2 X),
       IsPGroup.to_sup_of_normal_right' hS2 (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
         (hSX.trans hXO),
-      B2F.le_normalizer_sup hBS (hBX.trans hXO)⟩
+      A1a.le_normalizer_sup hBS (hBX.trans hXO)⟩
   rw [← hmax _ hinv le_sup_left]
   exact le_sup_right
 
@@ -48,11 +52,6 @@ theorem eq_or_eq_of_relIndex_le_two {O H S : Subgroup A} (hOH : O ≤ H) (hHS : 
 section Module
 
 omit [Finite A] in
-theorem isElemAbelian_omegaOneCenterOf (O : Subgroup A) :
-    IsElemAbelian 2 (omegaOneCenterOf O) :=
-  CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ZJ.zj_isElemAbelian_omegaOneCenter O
-
-omit [Finite A] in
 theorem le_normalizer_omegaOneCenterOf {X O : Subgroup A} (hXO : X ≤ normalizer (O : Set A)) :
     X ≤ normalizer (omegaOneCenterOf O : Set A) := by
   intro g hg
@@ -60,16 +59,6 @@ theorem le_normalizer_omegaOneCenterOf {X O : Subgroup A} (hXO : X ≤ normalize
   have hO : cjSub g O = O := B2F.mem_normalizer_iff_cjSub_eq.mp (hXO hg)
   unfold cjSub at hO ⊢
   rw [omegaOneCenterOf_map_mulEquiv, hO]
-
-omit [Finite A] in
-theorem le_centralizer_omegaOneCenterOf (O : Subgroup A) :
-    O ≤ centralizer (omegaOneCenterOf O : Set A) := by
-  intro o ho
-  rw [mem_centralizer_iff]
-  intro v hv
-  have hv' :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ZJ.zj_omegaOneCenter_le_centerOf O hv
-  exact (mem_centralizer_iff.mp hv'.2 o ho).symm
 
 omit [Finite A] in
 theorem omegaOneCenterOf_le_omegaOneCenterOf {S O X : Subgroup A} (hOS : O ≤ S) (hSX : S ≤ X)
@@ -131,11 +120,11 @@ theorem card_commV_le_two {S A₀ W : Subgroup A} (hA₀ : IsMaxElemAbelian S A�
   set A₁ := A₀ ⊓ centralizer (W : Set A) with hA₁
   have hcomm : ∀ x ∈ W, ∀ y ∈ A₁, x * y = y * x := fun x hx y hy =>
     mem_centralizer_iff.mp hy.2 x hx
-  have hA₁e : IsElemAbelian 2 A₁ := B2F.isElemAbelian_mono inf_le_left hA₀.2.1
+  have hA₁e : IsElemAbelian 2 A₁ := Fan86.Sigma3.elem_mono inf_le_left hA₀.2.1
   have hsup : IsElemAbelian 2 (W ⊔ A₁) := B2F.isElemAbelian_sup_of_commute hW hA₁e hcomm
   have hle : Nat.card ↥(W ⊔ A₁) ≤ Nat.card A₀ :=
     hA₀.2.2 _ (sup_le hWS (inf_le_left.trans hA₀.1)) hsup
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   have hA₀A₁ : Nat.card A₀ ≤ 2 * Nat.card A₁ := by
     have h := relIndex_mul_card A₁ A₀
     rw [inf_of_le_left inf_le_left] at h
@@ -149,7 +138,7 @@ theorem card_commV_le_two {S A₀ W : Subgroup A} (hA₀ : IsMaxElemAbelian S A�
       apply IntMod.val_injective
       rw [convI_apply_val]
       change a * x.1 * a⁻¹ = x.1
-      rw [B2F.isElemAbelian_comm hA₀.2.1 haA x.2.2, mul_inv_cancel_right]⟩
+      rw [parity_comm hA₀.2.1 haA x.2.2, mul_inv_cancel_right]⟩
     refine Nat.card_le_card_of_injective f fun x y hxy => ?_
     have := congrArg (fun z : δ.ker => IntMod.val (z : IntMod W hW)) hxy
     exact Subtype.ext this
@@ -193,16 +182,6 @@ theorem isTransvection_convI {W : Subgroup A} (hW : IsElemAbelian 2 W) {a : A}
   exact mul_inv_eq_one.mp h2
 
 end Transvection
-
-omit [Finite A] in
-theorem le_normalizer_of_conj {H U : Subgroup A} (h : ∀ g ∈ H, ∀ u ∈ U, g * u * g⁻¹ ∈ U) :
-    H ≤ normalizer (U : Set A) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro u
-  refine ⟨h g hg u, fun hu => ?_⟩
-  have := h g⁻¹ (inv_mem hg) _ hu
-  simpa [mul_assoc] using this
 
 theorem le_normalizer_of_index_two {K O S : Subgroup A} {a : A} (hOS : O ≤ S)
     (hidx : O.relIndex S ≤ 2) (haS : a ∈ S) (haO : a ∉ O) (hKO : K ≤ normalizer (O : Set A))

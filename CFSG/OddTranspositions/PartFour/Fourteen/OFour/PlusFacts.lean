@@ -55,7 +55,7 @@ theorem o4CaseAFacts_of_mulEquiv_orthogonalPlus {X : Type} [Group X] {F : Type} 
     O4CaseAFacts X {x | IsConj s x} := by
   have hcard : 2 < Nat.card F := by omega
   obtain ⟨ω, hω0, hω1⟩ :=
-    CFSG.Timmesfeld.Bridge.Higman.exists_ne_zero_ne_one (K := F) hcard
+    LocalAnalysis.UniquenessCase.UC22.KTabA.exists_ne_zero_one (K := F) hcard
   exact o4CaseAFacts_of_mulEquiv e (index_plusN (F := F))
     (commutator_orthogonalPlus_two h4) (commutator_plusN_eq_top h4)
     (plusNEquiv (F := F)) hcover

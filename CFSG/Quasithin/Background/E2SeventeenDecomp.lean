@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.E2SeventeenNorm
 public import CFSG.Quasithin.Background.E2SolvTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -63,7 +68,7 @@ theorem xinv (s : Setting17 H T M V U x z) : x⁻¹ = x := inv_eq_of_mul_eq_one_
 theorem eq_one_of_mem_Q (s : Setting17 H T M V U x z) {q : G} (hq : q ∈ pCoreOf 2 H)
     (ho : Odd (orderOf q)) : q = 1 := by
   obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one s.dp.T2 (s.dp.QT hq)
-  exact eq_one_of_odd_orderOf_of_pow_two_pow ho hk
+  exact eq_one_of_odd_of_pow ho hk
 
 theorem three_pow_mem (s : Setting17 H T M V U x z) :
     ∀ k ∈ twoResidual H, ∃ a : ℕ, k ^ 3 ^ a ∈ pCoreOf 2 H := by
@@ -116,7 +121,7 @@ theorem QN (s : Setting17 H T M V U x z) : H ≤ Subgroup.normalizer (pCoreOf 2 
 
 theorem TU (s : Setting17 H T M V U x z) : T ≤ Subgroup.normalizer (U : Set G) := by
   rw [s.U_eq]
-  exact B2F.le_normalizer_inf s.dp.TV (s.dp.TH.trans s.QN)
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf s.dp.TV (s.dp.TH.trans s.QN)
 
 theorem T_le_Nx (s : Setting17 H T M V U x z) : T ≤ s.Nx := by
   intro t ht
@@ -128,7 +133,7 @@ theorem T_le_Nx (s : Setting17 H T M V U x z) : T ≤ s.Nx := by
     have := (Subgroup.mem_normalizer_iff.mp (s.TU (T.inv_mem ht)) _).mp h
     simpa [mul_assoc] using this
   · have e : t * x * t⁻¹ * x⁻¹ = x * (t * x * t⁻¹) := by
-      rw [s.xinv, isElemAbelian_comm s.dp.elem htx s.dp.xV]
+      rw [s.xinv, LocalAnalysis.RankThreeTheoremC.parity_comm s.dp.elem htx s.dp.xV]
     rw [e]
     exact s.UQ h
 
@@ -249,7 +254,7 @@ theorem normalizer_centralizer (s : Setting17 H T M V U x z) {g : G} (hg : g ∈
 theorem le_center (s : Setting17 H T M V U x z) {g : G} (hg : g ∈ H) {ζ : G}
     (hζ : ζ ∈ Z0 H V) : g * ζ * g⁻¹ = ζ := by
   have hT : T ≤ Subgroup.normalizer (Z0 H V : Set G) :=
-    B2F.le_normalizer_inf s.dp.TV fun t ht => s.normalizer_centralizer (s.dp.TH ht)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf s.dp.TV fun t ht => s.normalizer_centralizer (s.dp.TH ht)
   have hK : twoResidual H ≤ Subgroup.normalizer (Z0 H V : Set G) := by
     intro k hk
     rw [mem_normalizer_iff_cjSub_eq]
@@ -266,7 +271,7 @@ theorem le_center (s : Setting17 H T M V U x z) {g : G} (hg : g ∈ H) {ζ : G}
         cjSub_eq_of_mem_normalizer (s.normalizer_centralizer hiH)
       rw [← hc', ← cjSub_inf]
       apply cjSub_eq_of_mem_normalizer
-      exact B6.mem_normalizer_of_forall_mem (fun ζ hζ => by rw [s.inv_centralizes hi hζ]; exact hζ)
+      exact r5e_mem_normalizer_of_conj (fun ζ hζ => by rw [s.inv_centralizes hi hζ]; exact hζ)
         (fun ζ hζ => by
           have h1 := s.inv_centralizes hi hζ
           have : i⁻¹ * ζ * i = ζ := by
@@ -300,7 +305,7 @@ theorem comm_mem (s : Setting17 H T M V U x z) {k l : G} (hk : k ∈ twoResidual
   have hc : a' * (k⁻¹ * b * k) * a'⁻¹ * (k⁻¹ * b * k)⁻¹ ∈ Z0 H V := by
     rcases hi with rfl | hi
     · rw [cjSub_one] at hb'
-      rw [isElemAbelian_comm (isElemAbelian_mono s.dp.UV s.dp.elem) ha hb']
+      rw [LocalAnalysis.RankThreeTheoremC.parity_comm (Fan86.Sigma3.elem_mono s.dp.UV s.dp.elem) ha hb']
       have : (k⁻¹ * b * k) * a' * a'⁻¹ * (k⁻¹ * b * k)⁻¹ = 1 := by group
       rw [this]
       exact (Z0 H V).one_mem

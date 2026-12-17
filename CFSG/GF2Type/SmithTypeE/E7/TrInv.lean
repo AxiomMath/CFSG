@@ -40,7 +40,7 @@ theorem invConcl7_of_conj (g a : TD6) (h : InvConcl7 (g * a * g⁻¹)) : InvConc
   have hpol' : ∀ u v, polar q' u v = fModel u v := by
     intro u v
     have e : polar q' u v = polar q ((rhoMod g)⁻¹ u) ((rhoMod g)⁻¹ v) := by
-      simp only [q', polar, comp_apply, LinearEquiv.coe_coe, map_add]
+      simp only [q', polar, comp_apply, LinearEquiv.coe_toLinearMap, map_add]
     rw [e, hpol, hgi, fModel_rhoMod]
   have hwt' : ∀ i < 75735, q' (wtV i) = 0 := by
     intro i hi

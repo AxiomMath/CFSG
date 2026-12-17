@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6PerLift
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Delta
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -17,7 +19,7 @@ namespace TwE6Per
 theorem ggTwE6TorusLiftInput_holds : GGTwE6TorusLiftInput := by
   intro K _ _ n p hn hK hp hpn
   have : Fact p.Prime := ⟨hp⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   set k := GaloisField 2 (2 * n)
   set θ : k →+* k := frobQ 2 n
   have hθ : ∀ c, θ (θ c) = c := frobQ_frobQ 2 n hn

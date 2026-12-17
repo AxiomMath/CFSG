@@ -6,6 +6,10 @@ public import CFSG.Sporadic.Schreier.PairOuterClass
 public import CFSG.Sporadic.Schreier.PairOuter
 public import CFSG.Sporadic.Mathieu.Simple
 public import CFSG.Sporadic.He
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.SporSch.PairHe.Check2224
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public noncomputable section
 
@@ -170,7 +174,7 @@ theorem AT_He_image_pair_count :
     · exact he_orderOf_of_word (hpat _) (hmem _) (by norm_num) w6
   obtain ⟨o3, o4, o5, o6⟩ := (he_patRel_iff o1 o2).1 hrel
   have h2 := he_card_order 2 (by norm_num)
-  rw [PairHe.count_two, ← heP_eq_originalSubgroup] at h2
+  rw [CertificateChecks.KernelSporSch.PHeCount.facts, ← heP_eq_originalSubgroup] at h2
   have hnd := List.nodup_append.1 he_entries_nodup
   have hc1 : Nat.card {x : heP // IsConj hea0 x} = 24990 := by
     rw [he_card_conj_eq hnd.1 he_isConj_a0_iff heE1_sub, heE1_length]
@@ -220,7 +224,7 @@ theorem AT_He_Schreier :
     rw [← Subgroup.orderOf_coe]
     exact o4
   have hgen : Subgroup.closure ({hea0, hea1} : Set heP) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top (by rw [heP]) _ _
+    closure_pair_top (by rw [heP]) _ _
   have hcls : ∀ x : heP, orderOf x = 2 →
       Nat.card {y : heP // IsConj x y} = Nat.card {y : heP // IsConj hea0 y} → IsConj hea0 x := by
     intro x hx hxc

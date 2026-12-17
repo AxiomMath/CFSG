@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1432WitD4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -80,7 +82,7 @@ theorem tG2_not_mem_center (K : Type) [Field K] [CharP K 3] :
   rw [tG2_conj_eL] at hX
   have h1 : (-1 : K) = 1 := by
     simpa using pinnedX_injective (τ := Tag.G2) (R := K) eL (by simpa using hX)
-  exact CFSG.LocalAnalysis.GLTheoremA.H1420.WitD4.two_ne_zero_of_charThree (K := K)
+  exact two_ne_zero_of_charThree (F := K)
     (by linear_combination -h1)
 
 theorem tG2_comm_eS (K : Type) [Field K] (c : K) :
@@ -121,11 +123,6 @@ theorem phiFun_one (K : Type) [Field K] [CharP K 3] : phiFun K 1 = 1 := by
   show pinnedX Tag.G2 K eS 0 * pinnedX Tag.G2 K thetaG2 (iota3 K 0) = 1
   rw [map_zero, pinnedX_zero, pinnedX_zero, mul_one]
 
-theorem mul_mul_aux {G : Type} [Group G] (xp xq ta tb : G) (h : xq * ta = ta * xq) :
-    xp * xq * (ta * tb) = xp * ta * (xq * tb) := by
-  simp only [mul_assoc]
-  rw [← mul_assoc ta xq tb, ← h, mul_assoc xq ta tb]
-
 theorem phiFun_mul (K : Type) [Field K] [CharP K 3] (hcomm : G2CommRes)
     (p q : Multiplicative (K × ZMod 3)) : phiFun K (p * q) = phiFun K p * phiFun K q := by
   apply Subtype.ext
@@ -134,7 +131,7 @@ theorem phiFun_mul (K : Type) [Field K] [CharP K 3] (hcomm : G2CommRes)
       (pinnedX Tag.G2 K eS p.toAdd.1 * pinnedX Tag.G2 K thetaG2 (iota3 K p.toAdd.2)) *
         (pinnedX Tag.G2 K eS q.toAdd.1 * pinnedX Tag.G2 K thetaG2 (iota3 K q.toAdd.2))
   rw [map_add, pinnedX_add, pinnedX_add]
-  exact mul_mul_aux _ _ _ _ (hcomm K q.toAdd.1 (iota3 K p.toAdd.2))
+  exact comm_helper _ _ _ _ (hcomm K q.toAdd.1 (iota3 K p.toAdd.2))
 
 @[expose] noncomputable def phiG (K : Type) [Field K] [CharP K 3] (hcomm : G2CommRes) :
     Multiplicative (K × ZMod 3) →* adjointGroup Tag.G2 K where

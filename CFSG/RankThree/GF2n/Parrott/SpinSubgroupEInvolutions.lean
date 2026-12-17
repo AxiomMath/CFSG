@@ -28,11 +28,6 @@ local notation "vA" => (⟨v, v_mem_A⟩ : A45)
 variable {G : Type} [Group G] [Finite G] {z : G}
 variable {ψ : ↥(H z) →* A45} {κ : G → V}
 
-private theorem eq_of_add_eq_zero_V' {v w : V} (h : v + w = 0) : v = w := by
-  have h1 : -v = w := neg_eq_of_add_eq_zero_right h
-  rw [← h1]
-  exact (neg_eq_of_add_eq_zero_right (spinV_add_self v)).symm
-
 theorem mem_spinFixE_of_involution_ut (h : Tim79a.ParrottHypA z) (hκ : IsSpinCoord ψ κ) {y : G}
     (hy : y ∈ H z) (hyy : y * y = 1) (hψ : ψ ⟨y, hy⟩ = uA * tA) : y ∈ spinFixE hκ := by
   have hz1 := z_ne_one_A h
@@ -68,7 +63,7 @@ theorem mem_spinFixE_of_involution_ut (h : Tim79a.ParrottHypA z) (hκ : IsSpinCo
       calc (y * f) * z = y * (f * z) := by rw [mul_assoc]
         _ = (f * z) * y := hyc'
         _ = f * (z * y) := by rw [mul_assoc]
-        _ = f * (y * z) := by rw [← H_mul_z_comm hy]
+        _ = f * (y * z) := by rw [← H_commute_w hy]
         _ = (f * y) * z := by rw [mul_assoc]
     exact (mul_right_cancel h1).symm
 
@@ -104,7 +99,7 @@ theorem conj_mul_fixes' (hz2 : z * z = 1) {x j f : G} (hx : x ∈ H z) (_hf : f 
         exact hxf
       · rw [ite_eq_right ha] at hxf ⊢
         calc x * (f * z) * x⁻¹ = (x * f * x⁻¹) * (x * z * x⁻¹) := by group
-          _ = (f * z) * z := by rw [hxf, show x * z * x⁻¹ = z by rw [H_mul_z_comm hx]; group]
+          _ = (f * z) * z := by rw [hxf, show x * z * x⁻¹ = z by rw [H_commute_w hx]; group]
           _ = f := by rw [mul_assoc, hz2, mul_one]
 
 theorem exists_conj_mem_spinFixE_of_involution_t (h : Tim79a.ParrottHypA z)
@@ -131,7 +126,7 @@ theorem exists_conj_mem_spinFixE_of_involution_t (h : Tim79a.ParrottHypA z)
   have hvC : SpinFixes tA (κ j₁) := by
     have h1 := hκ.add (e * j₁ * e⁻¹) hJe j₁ hj₁J
     rw [hprod, hκ.kappa_one, hκ.act e he j₁ hj₁J, hψe] at h1
-    exact eq_of_add_eq_zero_V' h1.symm
+    exact eq_of_add_eq_zero_V h1.symm
   have hq : q (κ j₁) = ℓ (κ j₁) := by
     have h1 := hspec j₁ hj₁J hvC
     have h2 := hκ.sq j₁ hj₁J
@@ -147,7 +142,7 @@ theorem exists_conj_mem_spinFixE_of_involution_t (h : Tim79a.ParrottHypA z)
     · rw [ite_eq_right hℓ] at hprod
       have h3 : z * (j₁ * j₁) = 1 := by
         calc z * (j₁ * j₁) = (z * j₁) * j₁ := (mul_assoc z j₁ j₁).symm
-          _ = (j₁ * z) * j₁ := by rw [← H_mul_z_comm (J_le_H hj₁J)]
+          _ = (j₁ * z) * j₁ := by rw [← H_commute_w (J_le_H hj₁J)]
           _ = 1 := hprod
       by_cases hqv : q (κ j₁) = 0
       · rw [ite_eq_left hqv] at h2

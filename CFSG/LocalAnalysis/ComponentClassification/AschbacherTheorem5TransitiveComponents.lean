@@ -15,11 +15,6 @@ namespace SectionSix
 variable {G : Type} [Group G] {D : Subgroup G} {r : ℕ}
   {Abar : Fin r → Subgroup (D ⧸ aschbacherThm5OddCore D)}
 
-theorem bar_D_normal (D : Subgroup G) : (bar D D).Normal := by
-  have h : (D.subgroupOf (Subgroup.normalizer (D : Set G))).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
-  exact h.map _ (toBar_surjective D)
-
 theorem bar_le_bar_D_of_le {Y : Subgroup G} (hY : Y ≤ D) : bar D Y ≤ bar D D :=
   bar_mono D hY
 
@@ -77,21 +72,8 @@ theorem bar_factor_components [Finite G] (hyp : Hyp61 G D r Abar) (k : Fin r) :
     refine IsSubnormal.step le_top ?_ (IsSubnormal.refl ⊤)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mpr
       (Subgroup.normalizer_eq_top_iff.mpr hDn).ge
-  · exact Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       ((K l).equivMapOfInjective ι hι).symm (hK l).2
-
-theorem component_centralizes_twoGroup {X : Type*} [Group X] [Finite X] {L W : Subgroup X}
-    (hL : IsComponentOf L ⊤) (hW : IsPGroup 2 W)
-    (hLW : L ≤ Subgroup.normalizer (W : Set X)) : ⁅L, W⁆ = ⊥ := by
-  rcases AschbacherComponentAction.component_arbitrary_action L W hL with hle | hbot
-  · exfalso
-    have hLW' : L ≤ W := hle.trans (Subgroup.le_normalizer_iff_commutator_le_right.mp hLW)
-    have hL2 : IsPGroup 2 L := hW.to_le hLW'
-    have : Group.IsPerfect L := ⟨hL.2.2.1⟩
-    have : Nontrivial L := Quasisimple.nontrivial hL.2.2
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact Group.IsPerfect.not_isNilpotent L hL2.isNilpotent
-  · exact hbot
 
 theorem thm3_one_or_three {X : Type} [Group X] [Finite X] {Q T S L : Subgroup X}
     (hT2 : IsPGroup 2 T) (hTS : T ≤ S) (hS2 : IsPGroup 2 S)
@@ -113,7 +95,7 @@ theorem thm3_one_or_three {X : Type} [Group X] [Finite X] {Q T S L : Subgroup X}
       Q ⊔ T ≤ Subgroup.normalizer (W : Set X) → False := by
     intro W hW2 hTW hWN
     apply hLT
-    have hbot := component_centralizes_twoGroup hL hW2 (hLQ.trans (le_sup_left.trans hWN))
+    have hbot := LocalAnalysis.GLTheoremB.commutator_eq_bot_of_normalizes hL hW2 (hLQ.trans (le_sup_left.trans hWN))
     rw [eq_bot_iff, ← hbot]
     exact Subgroup.commutator_mono le_rfl hTW
   have hWS : CFSG.SignalizerFunctor.Helpers.relativeWeakClosure Q T S ≤ S :=

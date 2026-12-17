@@ -15,7 +15,7 @@ open CFSG CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB 
 open CFSG.RankThree.PartTwo
 
 theorem typeOrd_isA6 : TypeOrd S8.isA6 360 := fun {X} _ hX => by
-  obtain ⟨e⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU4.nonempty_alt6_of_catalogIs_isA6 hX
+  obtain ⟨e⟩ := S8.L84.ClsRed.nonempty_equiv_a6 hX
   rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
   decide
 
@@ -46,7 +46,7 @@ theorem not_lieModel_two_of_isA6 {X : Type} [Group X] (hX : catalogIs X S8.isA6)
   have h1 := CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hm
   rw [typeOrd_isA6 hX] at h1
   exact CFSG.StandardType.ClNonsplit.evenLieOrder_ne_three_sixty_of_admissible
-    (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hm) h1.symm
+    (Blueprint.LieModel.admissible hm) h1.symm
 
 theorem lieSOutTypeW_a6 : LieSOutTypeW S8.isA6 2 1 360 where
   card_eq := typeOrd_isA6

@@ -16,22 +16,6 @@ theorem mem_ZT_iff {T : Track Γ G} {d : ℤ} {z : G} :
   simp only [ZT, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   exact Iff.rfl
 
-theorem nbrStab_smul_iff (F : FanTree Γ G) (g : G) (v : V) (k : G) :
-    k ∈ nbrStab Γ G (g • v) ↔ g⁻¹ * k * g ∈ nbrStab Γ G v := by
-  constructor
-  · intro hk w hw
-    have hw' : Γ.Adj (g • v) (g • w) := (F.adj_smul g _ _).2 hw
-    have := hk _ hw'
-    rw [mul_smul, mul_smul, this, inv_smul_smul]
-  · intro hk w hw
-    have hw' : Γ.Adj v (g⁻¹ • w) := by
-      have := (F.adj_smul g⁻¹ _ _).2 hw
-      rwa [inv_smul_smul] at this
-    have := hk _ hw'
-    rw [mul_smul, mul_smul, inv_smul_eq_iff] at this
-    have h2 : k • w = g • g⁻¹ • w := by rw [← this]; simp
-    rw [h2, smul_inv_smul]
-
 theorem zt_shift (F : FanTree Γ G) (T : Track Γ G) {d : ℤ} (h : ZT T d = ⊥) (k : ℤ) :
     ZT T (d + 2 * k) = ⊥ := by
   rw [eq_bot_iff]

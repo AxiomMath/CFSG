@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.TransOrbit
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.TransSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -191,7 +194,7 @@ theorem exists_lam_not_comm
           mem_centralizer_singleton_iff.2 hr'z
         rw [hs.centralizer_eq] at hg
         obtain ⟨l, hl, b, hb, hlb⟩ := exists_mul_of_mem_sup_of_le_centralizer hs.z_central hg
-        rcases eq_one_or_eq_of_mul_self (mul_self_z hs) hb with hb1 | hbz
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (mul_self_z hs) hb with hb1 | hbz
         · rw [hlb, hb1, mul_one]
           exact hl
         · exfalso
@@ -217,7 +220,7 @@ theorem exists_lam_not_comm
       · have hdz : d⁻¹ * z = z * d⁻¹ := comm_z hs (L.inv_mem (NL_mem hd))
         calc z * c = m * z * m⁻¹ := hmz.symm
           _ = m * d⁻¹ * z * (m * d⁻¹)⁻¹ := by rw [mul_assoc m d⁻¹ z, hdz]; group
-  have hKc := J4Std.card_inf_centralizer_mul_ncard K z
+  have hKc := card_inf_centralizer_mul_ncard K z
   rw [horbit, Set.ncard_image_of_injective _ (mul_right_injective z), hCs4] at hKc
   have hzr : z * r * z⁻¹ ∈ zpowers r := by
     rw [show z * r * z⁻¹ = r by rw [← hrz]; group]

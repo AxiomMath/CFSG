@@ -217,27 +217,47 @@ section Counts
 
 variable {n : ℕ}
 
-theorem fixCount_add_support (σ : Perm (Fin n)) : fixCount σ + σ.support.card = n := by
-  classical
-  unfold fixCount
-  have h : (Finset.univ.filter fun i => σ i = i) = Finset.univ \ σ.support := by
-    ext i
-    simp [Equiv.Perm.mem_support]
-  rw [h, Finset.card_univ_sdiff, Fintype.card_fin]
-  have : σ.support.card ≤ n := by
-    simpa using Finset.card_le_univ σ.support
-  omega
-
 theorem transCount_conj (g σ : Perm (Fin n)) : transCount (g * σ * g⁻¹) = transCount σ := by
   unfold transCount
-  rw [Equiv.Perm.card_support_conj]
+  rw [Equiv.Perm.card_supportFinset_conj]
 
 theorem fixCount_conj (g σ : Perm (Fin n)) : fixCount (g * σ * g⁻¹) = fixCount σ := by
-  have h1 := fixCount_add_support (g * σ * g⁻¹)
-  have h2 := fixCount_add_support σ
-  rw [Equiv.Perm.card_support_conj] at h1
+  have h1 := KC.Sol5Q.fix_add_supp (g * σ * g⁻¹)
+  have h2 := KC.Sol5Q.fix_add_supp σ
+  rw [Equiv.Perm.card_supportFinset_conj] at h1
   omega
 
 end Counts
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X]
+
+public theorem mem_oddCoreOf_iff_subtype {C : Subgroup X} (x : ↥C) :
+    (x : X) ∈ oddCoreOf C ↔ x ∈ pPrimeCore 2 ↥C :=
+  ⟨fun h => (mem_oddCoreOf_iff.1 h).2, fun h => mem_oddCoreOf_iff.2 ⟨x.2, h⟩⟩
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Equiv
+open Equiv.Perm
+open Subgroup
+open CFSG
+open scoped commutatorElement
+
+public theorem _root_.CFSG.OddStandard.Solomon75.AhatModel.perm_mul_self_eq_one {X : Type} [Group X] {n : ℕ} {A : Subgroup X} (hn : 8 ≤ n)
+    (M : AhatModel X n A) {c : X} (hc : c ∈ normalizer (A : Set X)) (h : c * c = 1) :
+    M.perm c hc * M.perm c hc = 1 := by
+  have h1 : (⟨c, hc⟩ : ↥(normalizer (A : Set X))) * ⟨c, hc⟩ = 1 := Subtype.ext h
+  have h2 := congrArg (M.permHom hn) h1
+  rw [map_mul, map_one] at h2
+  exact h2
 
 end CFSG.OddStandard.Solomon75

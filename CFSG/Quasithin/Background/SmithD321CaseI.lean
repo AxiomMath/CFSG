@@ -213,13 +213,6 @@ section SecI
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
   {t : MulAut W}
 
-omit [Finite W] in
-theorem isQuotientOfSQTKTC_of_surjective {X Y : Type*} [Group X] [Group Y]
-    (hX : IsQuotientOfSQTKTC X) (f : X →* Y) (hf : Function.Surjective f) :
-    IsQuotientOfSQTKTC Y := by
-  obtain ⟨S, _, _, h1, h2, φ, hφ⟩ := hX
-  exact ⟨S, inferInstance, inferInstance, h1, h2, f.comp φ, hf.comp hφ⟩
-
 theorem smul_tilde_of_mem_T (hB : D321Base M Mp T L V t) (hVT : V = orbSup T V) {x : MulAut W}
     (hxT : x ∈ T) :
     letI := qAct hB.hD.hyp.Mp_normal
@@ -228,7 +221,7 @@ theorem smul_tilde_of_mem_T (hB : D321Base M Mp T L V t) (hVT : V = orbSup T V) 
   rw [smul_tildeQ hB.hD.hyp.Mp_normal]
   congr 1
   have h1 : (orbSup T V).map x.toMonoidHom = orbSup T V :=
-    mem_stabSub_iff_map_eq.1 (le_stabSub_orbSup T V hxT)
+    StabLat.mem_stabSub_iff_map.1 (le_stabSub_orbSup T V hxT)
   rw [← hVT] at h1
   exact h1
 
@@ -275,7 +268,7 @@ private theorem triv_conj (hB : D321Base M Mp T L V t) (hVT : V = orbSup T V) {x
       (letI := qAct hB.hD.hyp.Mp_normal; (⟨y, hYM' hy⟩ : ↥M) • q = q) := by
   let _i := qAct hB.hD.hyp.Mp_normal
   intro y hy q hq
-  have hy' : x⁻¹ * y * x ∈ Y := mem_conjAutSub.1 hy
+  have hy' : x⁻¹ * y * x ∈ Y := mem_conjAutSub_iff.1 hy
   set xM : ↥M := ⟨x, hB.T_le hxT⟩ with hxM
   have hx1 : xM⁻¹ • q ∈ tilde Mp ⊤ V := by
     have h1 := smul_tilde_of_mem_T hB hVT (T.inv_mem hxT)

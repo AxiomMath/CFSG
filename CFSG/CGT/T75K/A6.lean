@@ -30,7 +30,7 @@ theorem sec63A6_of_inputs (h215 : Lemma215Stmt) (h26 : Lemma26Input) : Sec63A6 :
   have hx1 := cfg.x_ne_one
   have hwc := cfg.sec3.cfg
   have hxN : x ∈ Subgroup.normalizer (T : Set G) := (mem_normIn.1 hx).2
-  have hx2 : x * x = 1 := elemAbelian_mul_self hwc.wc₁.1 (normIn_le _ _ hx)
+  have hx2 : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hwc.wc₁.1 (normIn_le _ _ hx)
   have hAc : T ⊓ Subgroup.centralizer ({x} : Set G) = normIn T T₃ :=
     hwc.inf_centralizer_eq_normIn hx hx1
   have hcard : Nat.card T = 4 * Nat.card ↥(T ⊓ Subgroup.centralizer ({x} : Set G)) := by

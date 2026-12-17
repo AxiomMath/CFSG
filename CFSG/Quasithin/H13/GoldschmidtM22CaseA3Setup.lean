@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseA3Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -88,7 +90,7 @@ theorem exists_d0 [Finite G] : ∃ d₀ : G, IsD0 T L z d₀ := by
   obtain ⟨z', hz'S, hz'1, hz'z⟩ := C.exists_zs
   obtain ⟨d', hd'L, hd'⟩ := C.transitive z C.z_mem z' hz'S.1 C.z_ne_one hz'1
   have hd'N : d' ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
-    refine CaseA3.mem_normalizer_of_conj_le fun x hx => ?_
+    refine StandardType.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hyL : d'⁻¹ * x * d' ∈ L := L.mul_mem (L.mul_mem (L.inv_mem hd'L) hx.2) hd'L
     have hx' : x * z' = z' * x := comm_of_mem_zs hx hz'S
     have e1 : z = d'⁻¹ * z' * d' := by rw [← hd']; group

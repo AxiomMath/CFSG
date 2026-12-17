@@ -97,7 +97,7 @@ theorem line_settle {A Aℓ : Subgroup (V7 ≃ₗ[ZMod 3] V7)} (hTV : Transvecti
   set φ' := ((φ e0)⁻¹ • φ).comp (g : V7 →ₗ[ZMod 3] V7) with hφ'
   have ha0 : (fun j => φ' (ub j)) 0 = 1 := by
     change φ' (ub 0) = 1
-    rw [hφ0, ub_zero, hone]
+    rw [hφ0, CFSG.StandardType.QTwoD6.K.CovS.ub_zero', hone]
   have hah : ∑ j, (fun j => φ' (ub j)) j * (fun j => us j c') j = 2 := by
     rw [← apply_eq_sum_coords]
     exact h'
@@ -153,12 +153,12 @@ theorem units_neg_one : (((-1 : (ZMod 3)ˣ)) : ZMod 3) = 2 := by
 
 theorem mem_permG_of_tauC {T : V7 ≃ₗ[ZMod 3] V7} (hT : (T : V7 →ₗ[ZMod 3] V7) = decL tauC) :
     T ∈ permG := by
-  have hTv : ∀ v, T v = decL tauC v := fun v => by rw [← hT, LinearEquiv.coe_coe]
+  have hTv : ∀ v, T v = decL tauC v := fun v => by rw [← hT, LinearEquiv.coe_toLinearMap]
   exact ⟨1, -1, by rw [hTv, tauC_e0, units_neg_one], fun k => by rw [hTv, tauC_ub]; rfl⟩
 
 theorem mem_permG_of_trC {T : V7 ≃ₗ[ZMod 3] V7} (hT : (T : V7 →ₗ[ZMod 3] V7) = decL trC) :
     T ∈ permG := by
-  have hTv : ∀ v, T v = decL trC v := fun v => by rw [← hT, LinearEquiv.coe_coe]
+  have hTv : ∀ v, T v = decL trC v := fun v => by rw [← hT, LinearEquiv.coe_toLinearMap]
   exact ⟨Equiv.swap 4 5, 1, by rw [hTv, trC_e0, Units.val_one, one_smul],
     fun k => by rw [hTv, trC_ub]⟩
 
@@ -180,7 +180,7 @@ theorem head_conj {B : Subgroup (V7 ≃ₗ[ZMod 3] V7)} {T : V7 ≃ₗ[ZMod 3] V
       (us 0 c₁, φ₁ (ub 0)) ∈ [((0 : ZMod 3), (0 : ZMod 3)), (0, 1), (1, 0), (1, 1), (1, 2)] := by
   rcases heads_cover (us 0 c) (φ (ub 0)) with hh | hh
   · exact ⟨c, φ, h2, hr, hrP, hh⟩
-  · have hTv : ∀ v, T v = decL tauC v := fun v => by rw [← hT, LinearEquiv.coe_coe]
+  · have hTv : ∀ v, T v = decL tauC v := fun v => by rw [← hT, LinearEquiv.coe_toLinearMap]
     have hT0 : T e0 = (((-1 : (ZMod 3)ˣ)) : ZMod 3) • e0 := by
       rw [hTv, tauC_e0, units_neg_one]
     have hTk : ∀ k, T (ub k.succ) = ub ((1 : Equiv.Perm (Fin 6)) k).succ := fun k => by

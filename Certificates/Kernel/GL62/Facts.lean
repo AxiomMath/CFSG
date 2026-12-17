@@ -6,6 +6,8 @@ import CFSG.Certificates.Kernel.GL62.Sound
 import CFSG.LocalAnalysis.OddStandard.AltStdSmall4GL62Basic
 import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Group
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas_2
 
 namespace CFSG.KC.GL62.F36405
 
@@ -35,37 +37,25 @@ theorem mat_ZC : mat 38959071361 = (z₀ : MM) := by decide
 
 section Checks
 
-theorem hbK : bK BL BIL BP BIP BT = true := ch36405_b
+theorem BL_length : BL.length = 336 := (bK_sound Checks.ch36405_b).1
 
-theorem BL_length : BL.length = 336 := (bK_sound hbK).1
+theorem BL_nodup : BL.Nodup := (bK_sound Checks.ch36405_b).2.1.imp fun h => Nat.ne_of_lt h
 
-theorem BL_nodup : BL.Nodup := (bK_sound hbK).2.1.imp fun h => Nat.ne_of_lt h
+theorem BL_lt {x : ℕ} (hx : x ∈ BL) : x < 2 ^ 36 := (bK_sound Checks.ch36405_b).2.2.1 x hx
 
-theorem BL_lt {x : ℕ} (hx : x ∈ BL) : x < 2 ^ 36 := (bK_sound hbK).2.2.1 x hx
-
-theorem BL_blk {x : ℕ} (hx : x ∈ BL) : blkK x = true := (bK_sound hbK).2.2.2.1 x hx
+theorem BL_blk {x : ℕ} (hx : x ∈ BL) : blkK x = true := (bK_sound Checks.ch36405_b).2.2.2.1 x hx
 
 theorem BL_inv {k : ℕ} (hk : k < 336) : Code.mul (BL.getD k 0) (BIL.getD k 0) = Code.one ∧
     Code.mul (BIL.getD k 0) (BL.getD k 0) = Code.one :=
-  (bK_sound hbK).2.2.2.2.2.2.2.2.1 k hk
+  (bK_sound Checks.ch36405_b).2.2.2.2.2.2.2.2.1 k hk
 
 theorem BL_tree {k : ℕ} (hk : k < 336) : letT BT k ≤ 2 ∧ ((depT BT k = 0 ∧ BL.getD k 0 = Code.one) ∨
     (depT BT k ≠ 0 ∧ parT BT k < 336 ∧ depT BT (parT BT k) + 1 = depT BT k ∧
       Code.mul (BL.getD (parT BT k) 0) (genK (letT BT k)) = BL.getD k 0)) :=
-  (bK_sound hbK).2.2.2.2.2.2.2.2.2 k hk
-
-theorem getD_eq' {α : Type} {L : List α} {d : α} {p : ℕ} (h : p < L.length) :
-    L.getD p d = L[p] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
-
-theorem getD_mem' {L : List ℕ} {k : ℕ} (hk : k < L.length) : L.getD k 0 ∈ L := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
-  exact List.getElem_mem _
+  (bK_sound Checks.ch36405_b).2.2.2.2.2.2.2.2.2 k hk
 
 theorem BL_getD_mem {k : ℕ} (hk : k < 336) : BL.getD k 0 ∈ BL :=
-  getD_mem' (by rw [BL_length]; exact hk)
-
-theorem hgood : goodK BP BIP GD = true := ch36405_good
+  getD_mem (by rw [BL_length]; exact hk)
 
 end Checks
 
@@ -254,7 +244,7 @@ theorem good_facts : GD.length = 17 ∧ rep GD 0 = 38959071361 ∧
       0 < stabB BL BIL (rep GD p) ∧ (orbL GD p).Pairwise (· < ·) ∧
       (orbL GD p).length = 336 / stabB BL BIL (rep GD p) ∧
       ∀ x ∈ orbL GD p, ∃ k < 336, conjB BL BIL k (rep GD p) = x :=
-  goodK_sound hgood hbK
+  goodK_sound Checks.ch36405_good Checks.ch36405_b
 
 noncomputable def rG (p : ℕ) : GG := iG (rep GD p)
 
@@ -302,7 +292,7 @@ theorem orbL_ne_nil {p : ℕ} (hp : p < 17) : (orbL GD p) ≠ [] := by
   omega
 
 theorem head_mem {p : ℕ} (hp : p < 17) : (orbL GD p).getD 0 0 ∈ orbL GD p :=
-  getD_mem' (List.length_pos_iff.2 (orbL_ne_nil hp))
+  getD_mem (List.length_pos_iff.2 (orbL_ne_nil hp))
 
 theorem head_mem_of_orb {p q : ℕ} (hp : p < 17) (hq : q < 17) (h : orb (rG p) = orb (rG q)) :
     (orbL GD q).getD 0 0 ≤ (orbL GD p).getD 0 0 := by
@@ -330,8 +320,8 @@ theorem good_disj {p q : ℕ} (hp : p < 17) (hq : q < 17) (hpq : p ≠ q) :
   refine (hn.getElem_inj_iff (i := p) (j := q) (hi := hp') (hj := hq')).1 ?_
   simp only [List.getElem_map]
   unfold orbL at he
-  rw [getD_eq' (L := GD) (d := (0, [])) (by omega : p < GD.length),
-    getD_eq' (L := GD) (d := (0, [])) (by omega : q < GD.length)] at he
+  rw [M22Out.getD_of_lt (l := GD) (d := (0, [])) (by omega : p < GD.length),
+    M22Out.getD_of_lt (l := GD) (d := (0, [])) (by omega : q < GD.length)] at he
   exact he
 
 theorem exists_of_orbL {b : ℕ} (hb : b < 17) {x : ℕ} (hx : x ∈ orbL GD b) :
@@ -386,7 +376,7 @@ theorem bad_of {y : GG} {yc : ℕ} (hy : (y : MM) = mat yc) {w : List ℕ} (h : 
 theorem comm_good {a b : ℕ} (ha : a < 17) (hb : b < 17) :
     {x | x ∈ orb (rG b) ∧ x * rG a = rG a * x}.ncard = tab C a b := by
   have hl := good_facts.1
-  rw [commK_sound ch36405_comm hgood hbK a (by omega) b (by omega)]
+  rw [commK_sound ch36405_comm Checks.ch36405_good Checks.ch36405_b a (by omega) b (by omega)]
   have hra := coe_rG ha
   have hcomm : ∀ (g : GG) (x : ℕ), (g : MM) = mat x →
       (g * rG a = rG a * g ↔ Code.mul x (rep GD a) = Code.mul (rep GD a) x) := by
@@ -420,7 +410,7 @@ theorem hits : ∀ a < 17, ∀ b < 17,
       ∀ n, (tab H a b).testBit n = true → n < 17 ∧ ∃ x ∈ orbL GD b, ∃ k < 336,
         Code.mul (BL.getD k 0) (rep GD n) =
           Code.mul (Code.mul (Code.mul (rep GD a) x) (rep GD a)) (BL.getD k 0)) :=
-  hitK_sound hbK hgood fun a ha => by
+  hitK_sound Checks.ch36405_b Checks.ch36405_good fun a ha => by
     interval_cases a
     exacts [ch36405_hit0, ch36405_hit1, ch36405_hit2, ch36405_hit3, ch36405_hit4, ch36405_hit5,
       ch36405_hit6, ch36405_hit7, ch36405_hit8, ch36405_hit9, ch36405_hit10, ch36405_hit11,
@@ -438,7 +428,7 @@ theorem hit_good {a b : ℕ} (ha : a < 17) (hb : b < 17) (n : ℕ) (hn : (tab H 
     rw [hH, Nat.testBit_two_pow, decide_eq_true_eq] at hn
     refine ⟨hn.symm, ?_⟩
     obtain ⟨e, he, rfl, rfl⟩ := (hits a ha b hb).1 hH
-    obtain ⟨-, -, hx, hbad⟩ := hbK_sound ch36405_hb hbK e he
+    obtain ⟨-, -, hx, hbad⟩ := hbK_sound ch36405_hb Checks.ch36405_b e he
     obtain ⟨g, hg, hgx⟩ := exists_of_orbL hb hx
     exact ⟨g, hg, bad_of (coe_hit ha hgx) hbad⟩
   · left
@@ -485,7 +475,7 @@ theorem rc_facts : ∀ x ∈ RL, x.1 < 2 ^ 36 ∧ Code.mul x.1 x.1 = Code.one �
     Code.mul x.2.2.1 x.2.2.2.1 = Code.one ∧ Code.mul x.2.2.2.1 x.2.2.1 = Code.one ∧
     (x.1 ∉ GD.map (fun e => e.2.getD 0 0) → BadW BL x.1 x.2.2.2.2) := by
   rw [RL_eq]
-  exact rc_sound hbK ch36405_rcLen fun j hj => by
+  exact rc_sound Checks.ch36405_b ch36405_rcLen fun j hj => by
     interval_cases j
     exacts [ch36405_rc0, ch36405_rc1, ch36405_rc2, ch36405_rc3, ch36405_rc4, ch36405_rc5,
       ch36405_rc6, ch36405_rc7, ch36405_rc8, ch36405_rc9, ch36405_rc10, ch36405_rc11, ch36405_rc12]
@@ -566,7 +556,7 @@ theorem cover_facts (g : GG) : ∃ y, (Bad y ∨ ∃ p < 17, y = rG p) ∧ g * z
     have hp17 : p < 17 := by omega
     have hO : orbL GD p = GD[p].2 := by
       unfold orbL
-      rw [getD_eq' hp]
+      rw [M22Out.getD_of_lt hp]
       rfl
     have hmem : x.1 ∈ orbL GD p := by
       have h := head_mem hp17
@@ -592,7 +582,7 @@ theorem elim_facts : ∀ m < 2 ^ 17, m.testBit 0 →
   rw [famSizes_eq]
   have hmem : ∀ a, a < 17 → m.testBit a = true → a ∈ memL m := fun a ha hb => by
     simp [memL, ha, hb]
-  exact elimK_sound ch36405_elim hgood hbK hm h0
+  exact elimK_sound ch36405_elim Checks.ch36405_good Checks.ch36405_b hm h0
     (fun a ha b hb hta htb => hcl a (hmem a ha hta) b (hmem b hb htb))
     (fun a ha hta => hhom a (hmem a ha hta))
 
@@ -608,7 +598,7 @@ theorem fam_facts : ∀ f ∈ fams, f.2.2 < 17 ∧ f.1.testBit f.2.2 ∧ ∀ b <
   obtain ⟨e, he, hef⟩ := List.mem_map.1 this
   simp only [Prod.mk.injEq] at hef
   obtain ⟨h1, h2, h3⟩ := hef
-  obtain ⟨hq, hqm, -, hw⟩ := famK_sound ch36405_fam hbK e he
+  obtain ⟨hq, hqm, -, hw⟩ := famK_sound ch36405_fam Checks.ch36405_b e he
   rw [h2] at hq
   refine ⟨hq, by rw [← h1, ← h2]; exact hqm, fun b hb hbm => ?_⟩
   obtain ⟨-, w, hwl, hwe⟩ := hw b (by rw [h1]; exact hbm)

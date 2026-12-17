@@ -34,15 +34,6 @@ theorem i116red_map_component {p : ℕ} (hp : p.Prime) (ψ : G →* G')
   rwa [Subgroup.map_top_of_surjective ψ hψ] at h1
 
 omit [Finite G] in
-theorem i116red_map_gLBConj (ψ : G →* G') (y : G) (L : Subgroup G) :
-    (GLBConj y L).map ψ = GLBConj (ψ y) (L.map ψ) := by
-  unfold GLBConj
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
-omit [Finite G] in
 theorem i116red_gLBConj_top (y : G) : GLBConj y (⊤ : Subgroup G) = ⊤ := by
   unfold GLBConj
   exact Subgroup.map_top_of_surjective _ (MulAut.conj y⁻¹).surjective
@@ -81,7 +72,7 @@ theorem input11_6_of_reduced : Input11_6Reduced → Input11_6 := by
   have hker : Nat.Coprime p (Nat.card ψ.ker) := by
     rwa [hψdef, QuotientGroup.ker_mk']
   have hcore : GLAPPrimeCore p (X ⧸ N) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
-  have hKQ : CFSG.Open.IsKGroup (X ⧸ N) := isKGroup_quotient' hK N
+  have hKQ : CFSG.Open.IsKGroup (X ⧸ N) := Open.IsKGroup.quotient hK N
   have hBp : IsPGroup p B := by
     have := hB.2.1
     exact fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hB.2.1.2 g.1 g.2)⟩
@@ -105,7 +96,7 @@ theorem input11_6_of_reduced : Input11_6Reduced → Input11_6 := by
     have := glaPComponent_gLBConj hL y
     rwa [i116red_gLBConj_top] at this
   refine i116red_unique hp ψ hker' hcomp hL ?_
-  rw [i116red_map_gLBConj]
+  rw [AGLEmbedding.map_glbConj]
   exact mem_normalizer_iff_gLBConj_eq.1 (hmain ⟨y, hy, rfl⟩)
 
 end CFSG.HardMathSupport.Timmesfeld.ComponentBalance

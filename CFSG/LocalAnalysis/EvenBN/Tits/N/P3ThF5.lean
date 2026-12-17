@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -98,10 +100,6 @@ theorem eq_bot_or_eq_of_card_eq_sixteen {V : Type*} [Group V] [Finite V] (x : Mu
   · exact Or.inl (Subgroup.card_eq_one.1 h)
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge hUW (by rw [hW, h]))
 
-private theorem mulAut_pow_succ_apply {V : Type*} [Group V] (x : MulAut V) (n : ℕ) (v : V) :
-    (x ^ (n + 1)) v = x ((x ^ n) v) := by
-  rw [pow_succ', MulAut.mul_apply]
-
 private theorem frob_conj_apply {V : Type*} [Group V] {x y : MulAut V}
     (hyx : y * x * y⁻¹ = x ^ 3) (n : ℕ) (v : V) :
     y ((x ^ n) v) = (x ^ (3 * n)) (y v) := by
@@ -110,10 +108,6 @@ private theorem frob_conj_apply {V : Type*} [Group V] {x y : MulAut V}
   have h2 : y * x ^ n = x ^ (3 * n) * y := mul_inv_eq_iff_eq_mul.1 h1
   have h3 := congrArg (fun φ : MulAut V => φ v) h2
   simpa only [MulAut.mul_apply] using h3
-
-private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 private theorem zmod_two_coord_aux :
     ∀ a b c d : ZMod 2, a + d = a → c + d = b → d = c → b + d = d → b = 0 ∧ c = 0 ∧ d = 0 := by
@@ -134,7 +128,7 @@ theorem fixed_vectors_of_frobenius20 {V : Type*} [CommGroup V] [Finite V]
   obtain ⟨g, hg⟩ : ∃ g : ℕ → V, ∀ n, g n = (x ^ n) w₀ := ⟨fun n => (x ^ n) w₀, fun _ => rfl⟩
   have hg0 : g 0 = w₀ := by rw [hg, pow_zero]; rfl
   have hgx : ∀ n, x (g n) = g (n + 1) := fun n => by
-    rw [hg, hg, mulAut_pow_succ_apply]
+    rw [hg, hg, mulAut_pow_apply_succ]
   have hgper : ∀ n, g (n + 5) = g n := fun n => by
     rw [hg, hg, pow_add, hx5, mul_one]
   have hgy : ∀ n, y (g n) = g (3 * n) := fun n => by
@@ -199,7 +193,7 @@ theorem fixed_vectors_of_frobenius20 {V : Type*} [CommGroup V] [Finite V]
       exact neg_eq_of_add_eq_zero_right (hsq _)
   have hsmul : ∀ (a : ZMod 2) (n : ℕ), Additive.toMul (a • p n) ∈ W := by
     intro a n
-    rcases zmod_two_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · rw [zero_smul]; exact one_mem W
     · rw [one_smul, hp]; exact hgW n
   have hRW : R ≤ W := by
@@ -250,7 +244,7 @@ theorem fixed_vectors_of_frobenius20 {V : Type*} [CommGroup V] [Finite V]
   obtain ⟨e1, e2, e3, e4⟩ := h2
   obtain ⟨hb, hc, hd⟩ := zmod_two_coord_aux a b c d e1 e2 e3 e4
   subst hb hc hd
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · left
     rw [hw_ev]
     apply Additive.ofMul.injective

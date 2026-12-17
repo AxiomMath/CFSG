@@ -518,6 +518,7 @@ theorem pairingDualBasis_pairing (φ : V ≃ₗ[K] Module.Dual K V) (b : Module.
     (i j : ι) : φ (pairingDualBasis φ b i) (b j) = if j = i then 1 else 0 := by
   rw [pairingDualBasis, Module.Basis.map_apply, LinearEquiv.apply_symm_apply,
     Module.Basis.dualBasis_apply, Module.Basis.repr_self, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 noncomputable abbrev dualLattice (φ : V ≃ₗ[K] Module.Dual K V) (b : Module.Basis ι K V) :
     Submodule R V :=
@@ -735,7 +736,7 @@ noncomputable def selfDualReductionEquiv (π : R) (ρ : Representation K G V)
     intro i
     apply bL.ext
     intro j
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [dual_apply, Module.Dual.transpose_apply, LinearMap.comp_apply]
     simp only [bL', bL, Algebra.TensorProduct.basis_apply, reductionBasis_apply,
       baseChangeRepresentation_tmul, latticeReduction_apply_mk]

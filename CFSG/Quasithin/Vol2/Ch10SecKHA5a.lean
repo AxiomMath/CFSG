@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Delta5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -46,7 +47,7 @@ theorem solvableRadical_eq [Finite X] (h : IsSL25Group X) :
   have hna : ∃ a b : X ⧸ CFSG.pCore 2 X, a * b ≠ b * a := by
     by_contra hcon
     push Not at hcon
-    apply A5.G3.not_solvable_alt5
+    apply not_isSolvable_alternatingGroup_five
     apply Group.isSolvable_of_comm
     intro a b
     apply e.symm.injective

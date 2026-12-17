@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalGlobal
 public import CFSG.GH74.GLS.IVK.Proofs2.C3RankAdd
 public import CFSG.GH74.GLS.C3.Layer1.Th2Cent5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem mem_normalizer_of_pRank_le_four (hG4 : pRank 2 G ≤ 4) {b : G} (hb2 : o
   have hβC : β ∈ centralizer ({b} : Set G) := mem_centralizer_singleton_iff.2 hβb'
   have hJ' : IsPCompIn 2 (centralizer ({b} : Set G)) (cj β J) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hJ β
-    rwa [C3.Layer1.Thm1.map_conj_eq_self_of_mem hβC] at this
+    rwa [ggRCS_map_conj_eq_of_mem hβC] at this
   have hne : cj β J ≠ J := fun h => hβJ (mem_normalizer_of_cj_eq h)
   have hle : cj β J ≤ centralizerSection J (pPrimeCoreOf 2 J) :=
     Stage1.Thm2.Recip.le_cSec_of_ne hJ' hJ hne
@@ -53,7 +54,7 @@ theorem mem_normalizer_of_pRank_le_four (hG4 : pRank 2 G ≤ 4) {b : G} (hb2 : o
       rw [this]
       exact one_mem _
     have hodd : Odd (orderOf b) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd J) (Subgroup.orderOf_dvd_natCard _ hbO)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O J) (Subgroup.orderOf_dvd_natCard _ hbO)
     rw [hb2] at hodd
     exact absurd hodd (by decide)
   have hcd : CommDisj (zpowers b) (cj β E₀) := by
@@ -61,16 +62,16 @@ theorem mem_normalizer_of_pRank_le_four (hG4 : pRank 2 G ≤ 4) {b : G} (hb2 : o
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hp
       exact (Commute.zpow_left (show Commute b q from hbEc q hq) m).eq
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two hb2 hz.1 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hb2 hz.1 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hz.2) hbEβ
-  have hbel := Th2.isElementaryAbelian_zpowers_of_orderOf_two hb2
+  have hbel := isElementaryAbelian_zpowers_of_orderOf_two hb2
   have hW₀el : CFSG.IsElementaryAbelian 2 ↥(zpowers b ⊔ cj β E₀) :=
     hcd.isElementaryAbelian_sup' hbel hEβel le_rfl le_rfl
   have hW₀rk : pRank 2 ↥(zpowers b ⊔ cj β E₀) = 1 + pRank 2 ↥J := by
     rw [hcd.pRank_sup hbel hEβel le_rfl le_rfl, Th2.pRank_zpowers_of_orderOf_two hb2, hEβrk]
   have hbcs : b ∈ centralizerSection J (pPrimeCoreOf 2 J) :=
-    C3.Layer1.Back.mem_centralizerSection_of_centralizes hbJc (TwoThin.pPrimeCoreOf_le J)
+    C3.Layer1.Back.mem_centralizerSection_of_centralizes hbJc (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J)
   have hW₀cs : zpowers b ⊔ cj β E₀ ≤ centralizerSection J (pPrimeCoreOf 2 J) :=
     sup_le (zpowers_le.2 hbcs) hEβle
   have hW₀2 : IsPGroup 2 ↥(zpowers b ⊔ cj β E₀) := CFSG.IsElementaryAbelian.isPGroup 2 _
@@ -324,7 +325,7 @@ theorem mem_involutionOddCore_of_mem_pPrimeCoreOf {M : Subgroup G} {d : G} (hdM 
     apply Subtype.ext
     have hw1 : (w : G) ∈ pPrimeCoreOf 2 (centralizer ({d} : Set G)) :=
       (Subgroup.mem_subgroupOf.mp hw).1
-    exact mem_centralizer_singleton_iff.mp (pPrimeCoreOf_le_self _ hw1)
+    exact mem_centralizer_singleton_iff.mp (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hw1)
   have hWn : ∀ c ∈ centralizer ({d₀} : Set ↥M), ∀ w ∈ W, c * w * c⁻¹ ∈ W := by
     intro c hc w hw
     have hcd : (c : G) ∈ centralizer ({d} : Set G) := by
@@ -340,7 +341,7 @@ theorem mem_involutionOddCore_of_mem_pPrimeCoreOf {M : Subgroup G} {d : G} (hdM 
     have h1 : Nat.card W = Nat.card ↥(pPrimeCoreOf 2 (centralizer ({d} : Set G)) ⊓ M) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
     rw [h1]
-    exact Odd.of_dvd_nat (Nat.coprime_two_left.mp (coprime_card_pPrimeCoreOf _))
+    exact Odd.of_dvd_nat (Nat.coprime_two_left.mp (EvenCore.coprime_card_pPrimeCoreOf_two _))
       (Subgroup.card_dvd_of_le inf_le_left)
   have hW1 : W ≤ involutionOddCore d₀ :=
     CFSG.GH74.GLS.Prop27.le_involutionOddCore_of_normalized hWC hWn hWodd
@@ -351,13 +352,8 @@ theorem map_mem_involutionOddCore {M : Subgroup G} {Z : Type*} [Group Z] (φ : �
     (hx : x ∈ pPrimeCoreOf 2 (centralizer ({d} : Set G))) :
     φ ⟨x, hxM⟩ ∈ involutionOddCore (φ ⟨d, hdM⟩) :=
   map_involutionOddCore_le φ hφ
-    (isPGroup_zpowers_of_mul_self_eq_one (Subtype.ext hd2 : (⟨d, hdM⟩ : ↥M) * ⟨d, hdM⟩ = 1))
+    (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq (Subtype.ext hd2 : (⟨d, hdM⟩ : ↥M) * ⟨d, hdM⟩ = 1))
     (Subgroup.mem_map_of_mem φ (mem_involutionOddCore_of_mem_pPrimeCoreOf hdM hxM hx))
-
-omit [Finite G] in
-theorem AG_le_pPrimeCoreOf {D : Subgroup G} {d : G} (hd : d ∈ D) (hd1 : d ≠ 1) :
-    AG D ≤ pPrimeCoreOf 2 (centralizer ({d} : Set G)) :=
-  iInf₂_le d ⟨hd, hd1⟩
 
 omit [Finite G] in
 theorem commutator_le_Y {B D : Subgroup G} {a : G} (hB : CFSG.IsElementaryAbelian 2 ↥B) (hDB : D ≤ B)
@@ -388,13 +384,13 @@ theorem ObsData.mem_core {B : Subgroup G} {a : G} {J D : Subgroup G} (h : ObsDat
     (hB : CFSG.IsElementaryAbelian 2 ↥B) {x : G}
     (hx : x ∈ ⁅AG D ⊓ centralizer ({a} : Set G), B⁆) {d : G} (hd : d ∈ D) (hd1 : d ≠ 1) :
     x ∈ pPrimeCoreOf 2 (centralizer ({d} : Set G)) :=
-  AG_le_pPrimeCoreOf hd hd1 (commutator_le_Y hB h.D_le h.a_mem hx).1
+  Th2Sig6.AG_le_pPrimeCoreOf hd hd1 (commutator_le_Y hB h.D_le h.a_mem hx).1
 
 theorem ObsData.odd_orderOf {B : Subgroup G} {a : G} {J D : Subgroup G} (h : ObsData B a J D)
     (hB : CFSG.IsElementaryAbelian 2 ↥B) {x : G}
     (hx : x ∈ ⁅AG D ⊓ centralizer ({a} : Set G), B⁆) : Odd (orderOf x) := by
   obtain ⟨d₀, hd₀, hd₀1⟩ := h.exists_ne_one
-  exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _)
+  exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O _)
     (Subgroup.orderOf_dvd_natCard _ (h.mem_core hB hx hd₀ hd₀1))
 
 omit [Finite G] in
@@ -403,7 +399,7 @@ theorem ObsData.comm_D {B : Subgroup G} {a : G} {J D : Subgroup G} (h : ObsData 
     (hx : x ∈ ⁅AG D ⊓ centralizer ({a} : Set G), B⁆) {d : G} (hd : d ∈ D) : x * d = d * x := by
   by_cases hd1 : d = 1
   · rw [hd1]; simp
-  · have := pPrimeCoreOf_le_self _ (h.mem_core hB hx hd hd1)
+  · have := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ (h.mem_core hB hx hd hd1)
     exact mem_centralizer_singleton_iff.mp this
 
 theorem ObsData.exists_noncomm {B : Subgroup G} {a : G} {J D : Subgroup G} (h : ObsData B a J D)

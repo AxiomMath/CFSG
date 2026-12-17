@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Sta
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6Wreath
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6Cpe
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6A6
+import CFSG.Shared.Open.FusionDefs_3
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -17,15 +20,6 @@ open scoped commutatorElement
 
 section Odd
 
-theorem s6_odd_core (X : Type*) [Group X] [Finite X] : Odd (Nat.card (Open.fusionOddCore X)) := by
-  have h : Open.fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold Open.fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 variable {G : Type*} [Group G] [Finite G]
 
 theorem s6_eq_one_of_two_power (H : Subgroup G) {f : ↥H} (h2 : ∃ k : ℕ, f ^ (2 ^ k) = 1)
@@ -35,7 +29,7 @@ theorem s6_eq_one_of_two_power (H : Subgroup G) {f : ↥H} (h2 : ∃ k : ℕ, f 
   have hd1 : orderOf f ∣ Nat.card (Open.fusionOddCore ↥H) := Subgroup.orderOf_dvd_natCard _ hmem
   have hd2 : orderOf f ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
   have hcop : Nat.Coprime (2 ^ k) (Nat.card (Open.fusionOddCore ↥H)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 (s6_odd_core ↥H))
+    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 (CGT.Timmesfeld75.odd_card_fusionOddCore ↥H))
   exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop hd2 hd1)
 
 end Odd
@@ -88,7 +82,7 @@ theorem s6_CF_card (a : PA5 L t E z) :
   have hQ : ∀ x ∈ ψ.range, x * base (Equiv.swap i j) (Equiv.swap i j) =
       base (Equiv.swap i j) (Equiv.swap i j) * x := by
     rintro _ ⟨f, rfl⟩
-    have hfub : f.1 * a.ub = a.ub * f.1 := mem_Cen.1 (s6_pCoreOf_le _ f.2.1)
+    have hfub : f.1 * a.ub = a.ub * f.1 := mem_Cen.1 (StandardType.RCKC1.rckGL1_pCoreOf_le _ f.2.1)
     have hcomm : (Subgroup.inclusion hXC f) * ub' = ub' * (Subgroup.inclusion hXC f) :=
       Subtype.ext hfub
     rw [← hσb]
@@ -105,7 +99,7 @@ theorem s6_CF_card (a : PA5 L t E z) :
       rw [map_mul, map_mul, hd, hσb, base_mul_base, base_mul_base, hpσ, hqσ]
     have hmem : d ∈ Subgroup.centralizer ({QuotientGroup.mk' (Open.fusionOddCore ↥C) ub'} :
         Set (OQuot C)) := mem_centralizer_singleton_iff.2 hdc
-    rw [← map_centralizer_eq_of_odd (Open.fusionOddCore ↥C) (s6_odd_core ↥C) hub'2] at hmem
+    rw [← map_centralizer_eq_of_odd (Open.fusionOddCore ↥C) (CGT.Timmesfeld75.odd_card_fusionOddCore ↥C) hub'2] at hmem
     obtain ⟨c, hc, hcd⟩ := hmem
     have hcub : c.1 * a.ub = a.ub * c.1 := congrArg Subtype.val (mem_centralizer_singleton_iff.1 hc)
     obtain ⟨f, rfl⟩ := hx
@@ -132,20 +126,6 @@ theorem s6_CF_card (a : PA5 L t E z) :
     have : ψ f ∈ a.ι.range := ⟨_, rfl⟩
     rw [hDE] at this
     exact mem_DE4.1 this
-
-theorem s6_Abar_comm_ub (hb : PAB G L t E W z) (a : PA5 L t E z) {g : G} (hg : g ∈ a.Abar) :
-    g * a.ub = a.ub * g := by
-  have hgL : g ∈ L := (a.Abar_le hg).1
-  have hgu' : g * a.u = a.u * g := mem_Cen.1 (a.Abar_le hg).2
-  have hgt : g * t = t * g := (mem_centralizer_iff.1 hb.t_cent g hgL)
-  rcases a.ub_cases with h | h
-  · rw [h]; exact hgu'
-  · rw [h]
-    calc g * (t * a.u) = (g * t) * a.u := (mul_assoc _ _ _).symm
-      _ = t * g * a.u := by rw [hgt]
-      _ = t * (g * a.u) := mul_assoc _ _ _
-      _ = t * (a.u * g) := by rw [hgu']
-      _ = t * a.u * g := (mul_assoc _ _ _).symm
 
 theorem s6_ub_mem (a : PA5 L t E z) : a.ub ∈ Open.pCoreOf 2 (Cen a.ub) := by
   have hub2 : a.ub * a.ub = 1 := by
@@ -347,7 +327,7 @@ theorem s6_Z_facts (hb : PAB G L t E W z) (a : PA5 L t E z) :
   have hodd : Odd (Nat.card (Open.fusionOddCoreOf C)) := by
     unfold Open.fusionOddCoreOf
     rw [Subgroup.card_map_of_injective C.subtype_injective]
-    exact s6_odd_core ↥C
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore ↥C
   have hkodd : Odd (Nat.card ψ.ker) :=
     Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_injective κ hκ)
   have hcardZ : Nat.card Z = Nat.card ψ.range * Nat.card ψ.ker := by

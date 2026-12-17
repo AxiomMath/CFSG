@@ -36,20 +36,6 @@ theorem conj_eq_of_isUniqueInvolution {N : Subgroup G} {w a : G} (hw : IsUniqueI
     simpa [mul_assoc] using this
   · exact h
 
-theorem eq_one_of_sq_eq_one_of_mem_oddCoreIn {H : Subgroup G} {g : G} (hg : g ∈ oddCoreIn H)
-    (h2 : g * g = 1) : g = 1 := by
-  set x : ↥(oddCoreIn H) := ⟨g, hg⟩ with hx
-  have hx2 : x ^ 2 = 1 := Subtype.ext (by rw [pow_two]; exact h2)
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx2
-  have h3 : orderOf x ∣ Nat.card ↥(oddCoreIn H) := orderOf_dvd_natCard x
-  have hodd := odd_card_oddCoreIn H
-  have h4 : orderOf x ∣ Nat.gcd 2 (Nat.card ↥(oddCoreIn H)) := Nat.dvd_gcd h1 h3
-  have h5 : Nat.gcd 2 (Nat.card ↥(oddCoreIn H)) = 1 :=
-    Nat.coprime_two_left.mpr hodd
-  rw [h5] at h4
-  have h6 : x = 1 := orderOf_eq_one_iff.mp (Nat.dvd_one.mp h4)
-  exact congrArg Subtype.val h6
-
 end FromMod
 
 section Vertex
@@ -78,7 +64,7 @@ theorem vertex_exists_member_normalized (V : VertexCtx p f Ω c)
   obtain ⟨w, hw⟩ := V.hΩ.classical L hL.1
   have hwE := V.involution_mem_exactCore hL hw
   have hwC := V.involution_mem_centralizer hL hw
-  have hw2 : w * w = 1 := (isCentralInvolution_of_isClassicalMember hw).sq
+  have hw2 : w * w = 1 := (IsClassicalMember.isCentralInvolution hw).sq
   set Cz : Subgroup G := Subgroup.centralizer ({c} : Set G) with hCz
   have hcomm : ∀ x ∈ B, (x * w * x⁻¹) * w ∈ oddCoreIn Cz := by
     intro x hx
@@ -111,7 +97,7 @@ theorem vertex_exists_member_normalized (V : VertexCtx p f Ω c)
   obtain ⟨o, ho, hcommo⟩ := exists_conj_involution_commuting (odd_card_oddCoreIn Cz) hBN hB2 hw2
     hcomm
   have hoC : o ∈ Cz := oddCoreIn_le _ ho
-  have hoz : o * c * o⁻¹ = c := conj_eq_of_mem_centralizer_singleton hoC
+  have hoz : o * c * o⁻¹ = c := t_conj_of_mem_C hoC
   have hL1 : conjSub o L ∈ tqMembers Ω c := by
     refine ⟨V.hΩ.conjInvariant o L hL.1, ?_⟩
     have h := trivialOnQuot_conjSub hL.2 o
@@ -225,11 +211,11 @@ theorem partner_bound (hs : ChainFrameSetting p f Ω K J K' z t z')
     refine ⟨N, hNΩ, hThird N hNΩ ?_ ?_ hzN htN, himg⟩
     · intro hNK
       rw [hNK] at himg
-      exact hS.2.1 (ih8_eq_of_map_eq ψ hker (hperf S hS.1) (hperf R_K hRK)
+      exact hS.2.1 (RouteD.eq_of_map_eq_of_perfect ψ hker (hperf S hS.1) (hperf R_K hRK)
         (himg.symm.trans hmodK.symm))
     · intro hNJ
       rw [hNJ] at himg
-      exact hSJ (ih8_eq_of_map_eq ψ hker (hperf S hS.1) (hperf R_J hRJ)
+      exact hSJ (RouteD.eq_of_map_eq_of_perfect ψ hker (hperf S hS.1) (hperf R_J hRJ)
         (himg.symm.trans hmodJ.symm))
   by_cases h0 : ∃ S₀ ∈ Partners (fundamentalSubgroups (D.tag j) (compModel D j).D) R_K,
       S₀ ≠ R_J
@@ -242,7 +228,7 @@ theorem partner_bound (hs : ChainFrameSetting p f Ω K J K' z t z')
       obtain ⟨N₀, hN₀Ω, hN₀c, hN₀img⟩ := key S₀ hS₀ hS₀J
       have hNN : N₀ = N := hs.noTwins N hNΩ N₀ ⟨hN₀Ω, z * t, hNc, hN₀c⟩
       subst hNN
-      exact ih8_eq_of_map_eq ψ hker (hperf S hS.1) (hperf S₀ hS₀.1) (hNimg.symm.trans hN₀img)
+      exact RouteD.eq_of_map_eq_of_perfect ψ hker (hperf S hS.1) (hperf S₀ hS₀.1) (hNimg.symm.trans hN₀img)
   · push Not at h0
     exact ⟨R_J, R_J, fun S hS => Or.inl (h0 S hS)⟩
 

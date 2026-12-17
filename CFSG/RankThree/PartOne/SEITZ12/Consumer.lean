@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.SEITZ12.Plane
 public import CFSG.RankThree.PartOne.SEITZ2.NarrowOdd
 public import CFSG.RankThree.PartOne.SEITZ7.PairN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartOne.SEITZ3.PlanePair
 
 public section
 
@@ -17,73 +19,6 @@ open CFSG.RankThree.PartOne.Census3 (IsoLie)
 section Generic
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem phi4c_cenGen_map (ε : G ≃* G') (E : Subgroup G) :
-    cenGen (E.map ε.toMonoidHom) = ε '' cenGen E := by
-  ext k
-  constructor
-  · rintro ⟨x, ⟨x₀, hx₀, rfl⟩, hx1, hk⟩
-    refine ⟨ε.symm k, ⟨x₀, hx₀, ?_, ?_⟩, by simp⟩
-    · rintro rfl
-      exact hx1 (map_one _)
-    · apply ε.injective
-      simpa using hk
-  · rintro ⟨k₀, ⟨x₀, hx₀, hx1, hk⟩, rfl⟩
-    refine ⟨ε x₀, ⟨x₀, hx₀, rfl⟩, ?_, ?_⟩
-    · intro h
-      exact hx1 (ε.injective (by simpa using h))
-    · rw [← map_mul, ← map_mul, hk]
-
-theorem phi4c_closure_cenGen_map_top (ε : G ≃* G') (E : Subgroup G)
-    (h : Subgroup.closure (cenGen E) = ⊤) :
-    Subgroup.closure (cenGen (E.map ε.toMonoidHom)) = ⊤ := by
-  rw [phi4c_cenGen_map]
-  have h1 : (Subgroup.closure (cenGen E)).map ε.toMonoidHom =
-      Subgroup.closure (⇑ε '' cenGen E) := MonoidHom.map_closure _ _
-  rw [← h1, h]
-  exact Subgroup.map_top_of_surjective _ ε.surjective
-
-theorem phi4c_closure_cenGen_subgroupOf (Γ E : Subgroup G) (hE : E ≤ Γ)
-    (h : Subgroup.closure {k | k ∈ Γ ∧ ∃ x ∈ E, x ≠ 1 ∧ k * x = x * k} = Γ) :
-    Subgroup.closure (cenGen (E.subgroupOf Γ)) = ⊤ := by
-  have hset : Γ.subtype '' cenGen (E.subgroupOf Γ) =
-      {k | k ∈ Γ ∧ ∃ x ∈ E, x ≠ 1 ∧ k * x = x * k} := by
-    ext k
-    constructor
-    · rintro ⟨k₀, ⟨x, hx, hx1, hk⟩, rfl⟩
-      exact ⟨k₀.2, x, hx, fun h' => hx1 (Subtype.ext h'), congrArg Subtype.val hk⟩
-    · rintro ⟨hkΓ, x, hxE, hx1, hk⟩
-      exact ⟨⟨k, hkΓ⟩, ⟨⟨x, hE hxE⟩, hxE, fun h' => hx1 (congrArg Subtype.val h'),
-        Subtype.ext hk⟩, rfl⟩
-  have h1 : (Subgroup.closure (cenGen (E.subgroupOf Γ))).map Γ.subtype = Γ := by
-    rw [MonoidHom.map_closure, hset, h]
-  have h2 : (⊤ : Subgroup ↥Γ).map Γ.subtype = Γ := by
-    rw [Subgroup.map_top, Subgroup.range_subtype]
-  exact Subgroup.map_injective Γ.subtype_injective (h1.trans h2.symm)
-
-theorem phi4c_plane_of_commuting [Finite G] {p : ℕ} [Fact p.Prime] {a b : G}
-    (ha : orderOf a = p) (hb : orderOf b = p) (hab : a * b = b * a)
-    (hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥) :
-    (∀ x ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b, x ^ p = 1) ∧
-      Nat.card ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b) = p ^ 2 := by
-  have hcomm : ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers b, x * y = y * x := by
-    intro x hx y hy
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact ((show Commute a b from hab).zpow_zpow m n).eq
-  have hap : a ^ p = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
-  have hbp : b ^ p = 1 := by rw [← hb]; exact pow_orderOf_eq_one b
-  have hzp : ∀ {c : G}, c ^ p = 1 → ∀ y ∈ Subgroup.zpowers c, y ^ p = 1 := by
-    intro c hc y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc, one_zpow]
-  refine ⟨fun x hx => ?_, ?_⟩
-  · rw [← pairHom_range _ _ hcomm] at hx
-    obtain ⟨⟨a', b'⟩, rfl⟩ := hx
-    rw [pairHom_apply]
-    have hc' : Commute (a' : G) (b' : G) := hcomm a' a'.2 b' b'.2
-    rw [hc'.mul_pow, hzp hap a' a'.2, hzp hbp b' b'.2, one_mul]
-  · rw [card_sup_pair hinf hcomm, Nat.card_zpowers, Nat.card_zpowers, ha, hb, sq]
 
 end Generic
 

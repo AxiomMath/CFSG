@@ -37,7 +37,7 @@ theorem conjSub_map_heis_eq (hFn : Nat.card F = (2 ^ n) ^ 2)
   have hBA : B ≤ θ.range := Subgroup.map_le_range θ _
   have hcardB : Nat.card ↥B = (2 ^ n) ^ 3 := card_map_heis_of_odd hFn hθk
   have hgAinv : conjSub A g⁻¹ = A := by
-    have h := Aux.conjSub_conjSub_inv A g
+    have h := RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' A g
     rwa [hgA] at h
   have hle : conjSub B g ≤ B := by
     rintro x ⟨b, hb, rfl⟩
@@ -116,21 +116,21 @@ theorem IsMaxFrame.conjSub_map_heis_sup_eq (h : TransvectionHyp H Δ) (hML : Mee
         refine ⟨h.cls.root.conjSub_mem hY.1 g, fun l hlk => ?_⟩
         have hc := hY.2 l hlk
         rw [← (hall l).1, ← (hall l).2]
-        exact ⟨(Aux.commuting_conjSub_iff g).2 hc.1, (Aux.commuting_conjSub_iff g).2 hc.2⟩
+        exact ⟨(ARS.commuting_conjSub_iff' g).2 hc.1, (ARS.commuting_conjSub_iff' g).2 hc.2⟩
       · intro hX
         have hginv : ∀ l : Fin r, conjSub (P l) g⁻¹ = P l ∧ conjSub (Q l) g⁻¹ = Q l := by
           intro l
           have h1 := congrArg (fun D => conjSub D g⁻¹) (hall l).1
-          rw [Aux.conjSub_conjSub_inv] at h1
+          rw [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h1
           have h2 := congrArg (fun D => conjSub D g⁻¹) (hall l).2
-          rw [Aux.conjSub_conjSub_inv] at h2
+          rw [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h2
           exact ⟨h1.symm, h2.symm⟩
         have hY : conjSub X g⁻¹ ∈ frameResidue Δ P Q k := by
           refine ⟨h.cls.root.conjSub_mem hX.1 g⁻¹, fun l hlk => ?_⟩
           have hc := hX.2 l hlk
           rw [← (hginv l).1, ← (hginv l).2]
-          exact ⟨(Aux.commuting_conjSub_iff g⁻¹).2 hc.1,
-            (Aux.commuting_conjSub_iff g⁻¹).2 hc.2⟩
+          exact ⟨(ARS.commuting_conjSub_iff' g⁻¹).2 hc.1,
+            (ARS.commuting_conjSub_iff' g⁻¹).2 hc.2⟩
         refine ⟨conjSub X g⁻¹, hY, ?_⟩
         show conjSub (conjSub X g⁻¹) g = X
         rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
@@ -144,7 +144,7 @@ theorem IsMaxFrame.conjSub_map_heis_sup_eq (h : TransvectionHyp H Δ) (hML : Mee
   have hY₂ : conjSub (shortRootGroup Δ (P k) (Q k) (P i) (Q i)) g =
       shortRootGroup Δ (P k) (Q k) (P i) (Q i) := by
     rw [← shortRootGroup_conjSub h.cls.root (P k) (Q k) (P i) (Q i) g, hgP, hgQ, hPi, hQi]
-  rw [conjSub_sup_eq_sup, conjSub_sup_eq_sup, conjSub_sup_eq_sup, hB, hY₁, hY₂, hgP]
+  rw [RankThree.PartOne.D4RC.rcc_conjSub_sup, RankThree.PartOne.D4RC.rcc_conjSub_sup, RankThree.PartOne.D4RC.rcc_conjSub_sup, hB, hY₁, hY₂, hgP]
 
 private theorem eq_one_of_forall_eq_commutatorElement {B : Subgroup H} [Finite B] {t : H}
     (htB : conjSub B t = B) (hK : ∀ x ∈ B, ∃ y ∈ B, x = ⁅y, t⁆) {a : H} (ha : a ∈ B)
@@ -234,7 +234,7 @@ theorem IsMaxFrame.exists_mem_map_heis_sup_conjSub_eq (h : TransvectionHyp H Δ)
     have hprod : u'⁻¹ * u ∈ U := U.mul_mem (U.inv_mem hu') hu
     have heq' : conjSub (Q k) u = conjSub (Q k) u' := heq
     have hfix : conjSub (Q k) (u'⁻¹ * u) = Q k := by
-      rw [conjSub_mul, heq', Aux.conjSub_conjSub_inv]
+      rw [conjSub_mul, heq', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
     have h1 : u'⁻¹ * u = 1 :=
       hF.eq_one_of_mem_map_heis_sup_of_conjSub_eq h hML hq hns hFn hcard hθr hθk hθt hθb hmem
         hik hprod hfix
@@ -247,7 +247,7 @@ theorem IsMaxFrame.exists_mem_map_heis_sup_conjSub_eq (h : TransvectionHyp H Δ)
     have huP : conjSub (P k) u = P k :=
       hF.toIsFrame.conjSub_eq_of_mem_map_heis_sup h.cls hFn hθt hik hu
     have hiff : Commuting (conjSub (Q k) u) (P k) ↔ Commuting (Q k) (P k) := by
-      have h := Aux.commuting_conjSub_iff u (X := Q k) (Y := P k)
+      have h := ARS.commuting_conjSub_iff' u (X := Q k) (Y := P k)
       rwa [huP] at h
     exact fun hc => ModelRank.not_commuting_of_opposite (hF.opposite k).symm (hiff.1 hc)
   have himg_card : Nat.card ↥U = (2 ^ n) ^ 7 :=
@@ -294,7 +294,7 @@ private theorem eq_one_of_mem_map_heis_sup_of_fixed (h : TransvectionHyp H Δ)
   have hXR : conjSub (Q k) u ∈ rankTwoResidue Δ P Q k i :=
     conjSub_mem_rankTwoResidue h.cls (hF.toIsFrame.memQ_rankTwoResidue_left k i) huG
   have hXP : ¬ Commuting (conjSub (Q k) u) (P k) := by
-    have hc := Aux.commuting_conjSub_iff u (X := Q k) (Y := P k)
+    have hc := ARS.commuting_conjSub_iff' u (X := Q k) (Y := P k)
     rw [huP] at hc
     exact fun hcon => ModelRank.not_commuting_of_opposite (hF.opposite k).symm (hc.1 hcon)
   have hXt : conjSub (conjSub (Q k) u) t = conjSub (Q k) u := by
@@ -404,7 +404,7 @@ private theorem exists_mem_map_heis_sup_commute (h : TransvectionHyp H Δ)
   have hwQR : conjSub (Q k) w ∈ rankTwoResidue Δ P Q k i :=
     conjSub_mem_rankTwoResidue h.cls (hF.toIsFrame.memQ_rankTwoResidue_left k i) hw
   have hwQP : ¬ Commuting (conjSub (Q k) w) (P k) := by
-    have h := Aux.commuting_conjSub_iff w (X := Q k) (Y := P k)
+    have h := ARS.commuting_conjSub_iff' w (X := Q k) (Y := P k)
     rw [hwP] at h
     exact fun hc => ModelRank.not_commuting_of_opposite (hF.opposite k).symm (h.1 hc)
   obtain ⟨v, hv, hvQ⟩ :=
@@ -419,13 +419,13 @@ private theorem exists_mem_map_heis_sup_commute (h : TransvectionHyp H Δ)
   have hvP : conjSub (P k) v = P k :=
     hF.toIsFrame.conjSub_eq_of_mem_map_heis_sup h.cls hFn hθt hik hv
   have hvPinv : conjSub (P k) v⁻¹ = P k := by
-    have h := Aux.conjSub_conjSub_inv (P k) v
+    have h := RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' (P k) v
     rwa [hvP] at h
   have hκP : conjSub (P k) κ = P k := by
     rw [hκ, conjSub_mul, hwP, hvPinv]
   have hκQ : conjSub (Q k) κ = Q k := by
     rw [hκ, conjSub_mul, show conjSub (Q k) w = conjSub (Q k) v from hvQ.symm,
-      Aux.conjSub_conjSub_inv]
+      RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
   have hvl : ∀ C ∈ Δ, C ≠ P k → Commuting (P k) C → v ∈ lineStab Δ (P k) C :=
     fun C hC hCP hPC =>
       hF.toIsFrame.sup_le_lineStab h hML hq hFn hcard hθt hθb hik hC hCP hPC hv
@@ -492,7 +492,7 @@ private theorem conjSub_mem_map_heis_sup_facts (h : TransvectionHyp H Δ)
       (Subgroup.mem_sup_left hy)
   have hbP' : conjSub (P k) b = P k := conjSub_of_forall_commute hbP
   have hbPinv : conjSub (P k) b⁻¹ = P k := by
-    have h := Aux.conjSub_conjSub_inv (P k) b
+    have h := RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' (P k) b
     rwa [hbP'] at h
   have hwP : conjSub (P k) w = P k := by
     have huP : conjSub (P k) u = P k :=
@@ -509,7 +509,7 @@ private theorem conjSub_mem_map_heis_sup_facts (h : TransvectionHyp H Δ)
         rw [← hCb, h, hbP']
       exact hCP h1
     have hPC' : Commuting (P k) (conjSub C b⁻¹) := by
-      have h := Aux.commuting_conjSub_iff b⁻¹ (X := P k) (Y := C)
+      have h := ARS.commuting_conjSub_iff' b⁻¹ (X := P k) (Y := C)
       rw [hbPinv] at h
       exact h.2 hPC
     have hlu : u ∈ lineStab Δ (P k) (conjSub C b⁻¹) :=

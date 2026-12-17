@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.Section5CenterT1
 public import CFSG.RankThree.GF2n.Parrott.Section5LocalT
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -126,7 +127,7 @@ theorem qH_eq_t_of_mem_of_map_eq {T₁ : Subgroup G}
   have htA : tA ∈ A := by
     have h1 : a2A ∈ A := Subgroup.subset_closure (by simp [a2A, b2A])
     have h2 : a2A * a2A ∈ A := Subgroup.mul_mem _ h1 h1
-    have h3 : a2A * a2A = tA := Subtype.ext alpha2_sq
+    have h3 : a2A * a2A = tA := Subtype.ext CertificateChecks.Parrott946.Alg.alpha2_sq
     rwa [h3] at h2
   obtain ⟨e⟩ := qa45_sigma_centralizer_sylow.1.2.2
   have hsq : ∀ q : QuaternionGroup 2, q * q = 1 → q ≠ 1 → q = QuaternionGroup.a 2 := by decide
@@ -148,7 +149,7 @@ theorem qH_eq_t_of_mem_of_map_eq {T₁ : Subgroup G}
   have htAsq : (⟨tA, htA⟩ : ↥A) * ⟨tA, htA⟩ = 1 := by
     apply Subtype.ext
     show tA * tA = 1
-    exact Subtype.ext t_sq
+    exact Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
   have htx : e ⟨tA, htA⟩ = QuaternionGroup.a 2 := by
     refine hsq _ ?_ ?_
     · rw [← map_mul, htAsq, map_one]
@@ -156,7 +157,7 @@ theorem qH_eq_t_of_mem_of_map_eq {T₁ : Subgroup G}
       have h2 : (⟨tA, htA⟩ : ↥A) = 1 := by
         apply e.injective
         rw [h1, map_one]
-      exact t_ne_one (by simpa [tA] using congrArg Subtype.val h2)
+      exact CertificateChecks.Parrott946.Alg.t_ne_one (by simpa [tA] using congrArg Subtype.val h2)
   have heq : (⟨qH D x, hqxA⟩ : ↥A) = ⟨tA, htA⟩ := e.injective (hqx.trans htx.symm)
   exact congrArg Subtype.val heq
 
@@ -208,7 +209,7 @@ theorem exists_isSylowOf_normalizer_sigma1Nine_not_le_centralizer_z1 (h : Tim79a
       (qH D (sigma1Nine (z := z) D))⁻¹ := by
     rw [map_mul, map_mul, map_inv, qH_vH, qH_sigma1Nine]
     apply Subtype.ext
-    exact sigma1_conj_v
+    exact CertificateChecks.Parrott946.Alg.sigma1_conj_v
   have hm3 : orderOf (vH D * sigma1Nine (z := z) D * (vH D)⁻¹) = 3 := by
     rw [show vH D * sigma1Nine (z := z) D * (vH D)⁻¹ =
       MulAut.conj (vH D) (sigma1Nine (z := z) D) by rw [MulAut.conj_apply]]
@@ -235,7 +236,7 @@ theorem exists_isSylowOf_normalizer_sigma1Nine_not_le_centralizer_z1 (h : Tim79a
     rw [map_mul, (J_mem_iff D j).mp hjN, one_mul, qH_vH]
   have hwN : (((j * vH D : ↥(H z)) : G)) ∈ N₁ := by
     refine Subgroup.mem_inf.mpr ⟨hwH, ?_⟩
-    rw [mem_normalizer_zpowers_iff]
+    rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff]
     rw [hwconj]
     exact Subgroup.inv_mem _ (Subgroup.mem_zpowers σ₁)
   have hwNotC : (((j * vH D : ↥(H z)) : G)) ∉ Subgroup.centralizer ({z₁} : Set G) := by
@@ -252,7 +253,7 @@ theorem exists_isSylowOf_normalizer_sigma1Nine_not_le_centralizer_z1 (h : Tim79a
           ((Subgroup.mem_inf.mp (hT₁.le ht)).2)
       rw [hcomm, mul_inv_cancel_right]
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp (hT₁.le ht)).1, ?_⟩
-    rw [mem_normalizer_zpowers_iff, htC]
+    rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff, htC]
     exact Subgroup.mem_zpowers σ₁
   set K : Subgroup G := N₁ ⊓ Subgroup.centralizer ({z₁} : Set G) with hKdef
   have hwK : (((j * vH D : ↥(H z)) : G)) ∉ K := by

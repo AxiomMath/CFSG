@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelSFacts
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,19 +20,6 @@ namespace Chart2Aux
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem map_top_subtype (S : Subgroup G) : (⊤ : Subgroup ↥S).map S.subtype = S := by
-  rw [Subgroup.map_top, Subgroup.range_subtype]
-
-theorem map_center (S : Subgroup G) :
-    (center ↥S).map S.subtype = S ⊓ centralizer (S : Set G) := by
-  ext a
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    exact ⟨s.2, fun b hb => congrArg Subtype.val ((Subgroup.mem_center_iff.1 hs) ⟨b, hb⟩)⟩
-  · rintro ⟨ha, hc⟩
-    refine ⟨⟨a, ha⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.1 hc g g.2
 
 theorem map_commutator_top (S : Subgroup G) :
     (⁅(⊤ : Subgroup ↥S), ⊤⁆ : Subgroup ↥S).map S.subtype = ⁅S, S⁆ := by
@@ -55,10 +46,6 @@ theorem ncard_invol (S : Subgroup G) :
   · rintro ⟨a, ⟨h1, h2⟩, rfl⟩
     exact ⟨a.2, fun h => h1 (Subtype.ext h), congrArg Subtype.val h2⟩
 
-theorem card_subgroupOf {S E : Subgroup G} (hE : E ≤ S) :
-    Nat.card (E.subgroupOf S) = Nat.card E :=
-  Nat.card_congr (subgroupOfEquivOfLe hE).toEquiv
-
 theorem comm_subgroupOf (S : Subgroup G) {E : Subgroup G}
     (h : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) :
     ∀ a ∈ E.subgroupOf S, ∀ b ∈ E.subgroupOf S, a * b = b * a :=
@@ -74,7 +61,7 @@ theorem elemAb_le (S : Subgroup G) {n : ℕ}
     ∀ E : Subgroup G, E ≤ S → (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) →
       (∀ a ∈ E, a * a = 1) → Nat.card E ≤ n := by
   intro E hE hc hs
-  rw [← card_subgroupOf hE]
+  rw [← toAConfig_aux_card hE]
   exact h _ (comm_subgroupOf S hc) (sq_subgroupOf S hs)
 
 theorem elemAb_eq (S : Subgroup G) {n : ℕ} {R₁ R₂ : Subgroup ↥S}
@@ -83,7 +70,7 @@ theorem elemAb_eq (S : Subgroup G) {n : ℕ} {R₁ R₂ : Subgroup ↥S}
     ∀ E : Subgroup G, E ≤ S → (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) →
       (∀ a ∈ E, a * a = 1) → Nat.card E = n → E = R₁.map S.subtype ∨ E = R₂.map S.subtype := by
   intro E hE hc hs hn
-  rw [← card_subgroupOf hE] at hn
+  rw [← toAConfig_aux_card hE] at hn
   rw [← map_subgroupOf_eq_of_le hE]
   exact (h _ (comm_subgroupOf S hc) (sq_subgroupOf S hs) hn).imp
     (congrArg (map S.subtype)) (congrArg (map S.subtype))

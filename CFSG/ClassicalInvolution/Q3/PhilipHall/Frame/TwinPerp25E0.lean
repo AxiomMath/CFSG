@@ -68,49 +68,6 @@ section Transport
 
 variable {Y Y' : Type} [Group Y] [Group Y']
 
-theorem isSylow2In_map_equiv (e : Y ≃* Y') {P J : Subgroup Y} (h : IsSylow2In P J) :
-    IsSylow2In (P.map e.toMonoidHom) (J.map e.toMonoidHom) := by
-  refine ⟨Subgroup.map_mono h.1, ?_, fun V' hV'J hV'2 hPV' => ?_⟩
-  · exact h.2.1.of_surjective (e.toMonoidHom.subgroupMap P) (MonoidHom.subgroupMap_surjective _ _)
-  · have h1 : V'.map e.symm.toMonoidHom ≤ J := by
-      intro x hx
-      obtain ⟨y, hy, rfl⟩ := hx
-      obtain ⟨j, hj, hjy⟩ := hV'J hy
-      have : e.symm y = j := by rw [← hjy]; simp
-      simpa [this] using hj
-    have h2 : IsPGroup 2 (V'.map e.symm.toMonoidHom) :=
-      hV'2.of_surjective (e.symm.toMonoidHom.subgroupMap V') (MonoidHom.subgroupMap_surjective _ _)
-    have h3 : P ≤ V'.map e.symm.toMonoidHom := by
-      intro x hx
-      exact ⟨e x, hPV' ⟨x, hx, rfl⟩, by simp⟩
-    have h4 := h.2.2 _ h1 h2 h3
-    ext y
-    constructor
-    · intro hy
-      have : e.symm y ∈ V'.map e.symm.toMonoidHom := ⟨y, hy, rfl⟩
-      rw [h4] at this
-      exact ⟨e.symm y, this, by simp⟩
-    · rintro ⟨x, hx, rfl⟩
-      have : x ∈ V'.map e.symm.toMonoidHom := by rw [h4]; exact hx
-      obtain ⟨y, hy, hyx⟩ := this
-      have : e x = y := by rw [← hyx]; simp
-      simpa [this] using hy
-
-theorem isUniqueInvolution_map_equiv (e : Y ≃* Y') {A : Subgroup Y} {z : Y}
-    (h : IsUniqueInvolution A z) : IsUniqueInvolution (A.map e.toMonoidHom) (e z) where
-  mem := ⟨z, h.mem, rfl⟩
-  ne_one := by
-    intro h1
-    exact h.ne_one (e.injective (by simpa using h1))
-  sq := by rw [← map_mul, h.sq, map_one]
-  unique := by
-    rintro _ ⟨y, hy, rfl⟩ hy2
-    have hy2' : e y * e y = 1 := hy2
-    have : y * y = 1 := e.injective (by rw [map_mul, hy2', map_one])
-    rcases h.unique y hy this with h1 | h1
-    · left; show e y = 1; rw [h1, map_one]
-    · right; show e y = e z; rw [h1]
-
 theorem mem_RSet_map_equiv (e : Y ≃* Y') {Φ : Set (Subgroup Y)}
     {R : Subgroup Y'} (hR : R ∈ RSet (Subgroup.map e.toMonoidHom '' Φ)) :
     R.map e.symm.toMonoidHom ∈ RSet Φ := by

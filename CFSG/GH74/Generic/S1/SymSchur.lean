@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S1.SymNbhd
 public import CFSG.GH74.GLS.LU.Local.L3Cover
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -33,7 +35,7 @@ theorem ker_comp_le_center_of_perfect {L K J : Type*} [Group L] [Group K] [Group
       simp only [commutatorElement_def]
       group
     have h2 : ⁅(z * x * z⁻¹ * x⁻¹) * x, (z * y * z⁻¹ * y⁻¹) * y⁆ = ⁅x, y⁆ :=
-      CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center (hcomm x) (hcomm y) x y
+      commutatorElement_mul_central' (hcomm x) (hcomm y) x y
     have h3 : z * ⁅x, y⁆ * z⁻¹ = ⁅x, y⁆ := h1.trans h2
     have h4 := congrArg (fun w => w * z) h3
     exact (by simpa [mul_assoc] using h4 : z * ⁅x, y⁆ = ⁅x, y⁆ * z).symm
@@ -101,7 +103,7 @@ theorem exists_cover_psl_gen (n : ℕ) {J : Type} [Group J] {F : Type} [Field F]
   have h1 : x ∈ ((e.symm.toMonoidHom.comp (QuotientGroup.mk' _)).comp φ.toMonoidHom).ker ↔
       φ x ∈ (e.symm.toMonoidHom.comp (QuotientGroup.mk'
         ((StatedScalars (Fin n) F).subgroupOf (StatedSL n F)))).ker := Iff.rfl
-  rw [h1, CFSG.LieType.Steinberg.ker_comp_mk' _ e.symm, ← map_center_eq_statedScalars]
+  rw [h1, ker_mulEquiv_comp_mk _ e.symm, ← map_center_eq_statedScalars]
   exact ⟨fun ⟨y, hy, hxy⟩ => (φ.injective hxy) ▸ hy, fun hx => ⟨x, hx, rfl⟩⟩
 
 theorem card_scalars_statedSU_four {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) {F : Type} [Field F]
@@ -141,7 +143,7 @@ theorem schurOdd_lin (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliers
     have hx' : e x ∈ (StatedScalars (Fin 4) F).subgroupOf (StatedSL 4 F) := by
       have := (MonoidHom.mem_ker.1 hx)
       exact (QuotientGroup.eq_one_iff _).1 this
-    have h1 := CFSG.LieType.Universal.Spin.statedScalars_subgroupOf_le_center (StatedSL 4 F) hx'
+    have h1 := Open.StatedAPI.statedScalars_subgroupOf_le_center (StatedSL 4 F) hx'
     rw [mem_center_iff] at h1 ⊢
     intro y
     apply e.injective
@@ -149,7 +151,7 @@ theorem schurOdd_lin (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliers
     exact h1 (e y)
   have hqcent := ker_comp_le_center_of_perfect a c hL hcker hker
   have hS₀ : Group.IsPerfect SL(4, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   obtain ⟨α, hα⟩ := exists_surjective_of_card_hopfMultiplier_le hS₀ hL p₀ hp₀ hk₀.le (c.comp a)
     (hc.comp ha) hqcent (by
       rw [hcardM, hk₀, CFSG.OrderReductions.LinearOrders.card_specialLinear_center F 4
@@ -186,7 +188,7 @@ theorem schurOdd_uni (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliers
     QuotientGroup.ker_mk' _
   have hk₀c : p₀.ker ≤ center ↥(StatedSU 4 (p ^ n) F) := by
     rw [hk₀]
-    exact CFSG.LieType.Universal.Spin.statedScalars_subgroupOf_le_center _
+    exact Open.StatedAPI.statedScalars_subgroupOf_le_center _
   let c : K →* StatedProj (StatedSU 4 (p ^ n) F) := p₀.comp e.toMonoidHom
   have hc : Function.Surjective c := hp₀.comp e.surjective
   have hcker : c.ker ≤ center K := by

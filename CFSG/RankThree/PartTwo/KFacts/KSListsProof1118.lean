@@ -15,6 +15,10 @@ import CFSG.RankThree.SteinbergR3ELargeReeOrder
 import CFSG.Sporadic.Schreier.TitsOuter
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Models.PGLOrders
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -62,13 +66,6 @@ theorem false_of_two_pow_dvd {m Q n a K : ℕ} (hQ : Odd Q) (hQ3 : 3 ≤ Q)
   calc n * K ≤ n * (3 * a) := Nat.mul_le_mul_left n hK
     _ = 3 * (n * a) := by ring
 
-theorem pow_add_one_le {Q a : ℕ} (hQ : 2 ≤ Q) : Q ^ a + 1 ≤ Q ^ (a + 1) := by
-  have h1 : 1 ≤ Q ^ a := Nat.one_le_pow _ _ (by omega)
-  have : 2 * Q ^ a ≤ Q ^ (a + 1) := by
-    rw [pow_succ, mul_comm]
-    exact Nat.mul_le_mul_left _ hQ
-  omega
-
 theorem pow_sub_one_lt {Q a : ℕ} (hQ : 1 ≤ Q) : Q ^ a - 1 < Q ^ a :=
   Nat.sub_lt (Nat.one_le_pow _ _ hQ) one_pos
 
@@ -80,7 +77,7 @@ theorem psl2_lt {Q : ℕ} (hQ : 2 ≤ Q) : Q * (Q ^ 2 - 1) < Q ^ 3 := by
 theorem sl3_lt {Q : ℕ} (hQ : 2 ≤ Q) :
     Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) < Q ^ 9 ∧ Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) < Q ^ 9 := by
   have h2 := pow_sub_one_lt (a := 2) (by omega : 1 ≤ Q)
-  have h3 : Q ^ 3 + 1 ≤ Q ^ 4 := pow_add_one_le hQ
+  have h3 : Q ^ 3 + 1 ≤ Q ^ 4 := add_one_le_pow_succ_of_two_le hQ
   have hp : Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) < Q ^ 9 := by
     calc Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) < Q ^ 3 * (Q ^ 2 * Q ^ 4) :=
           Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_le h2 h3 (by positivity))
@@ -101,7 +98,7 @@ theorem sp4_lt {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 4 * ((Q ^ 2 - 1) * (Q ^ 4 - 1)) < 
 theorem u4_lt {Q : ℕ} (hQ : 2 ≤ Q) :
     Q ^ 6 * ((Q ^ 2 - 1) * (Q ^ 3 + 1) * (Q ^ 4 - 1)) < Q ^ 18 := by
   have h2 := pow_sub_one_lt (a := 2) (by omega : 1 ≤ Q)
-  have h3 : Q ^ 3 + 1 ≤ Q ^ 4 := pow_add_one_le hQ
+  have h3 : Q ^ 3 + 1 ≤ Q ^ 4 := add_one_le_pow_succ_of_two_le hQ
   have h4 : Q ^ 4 - 1 ≤ Q ^ 4 := Nat.sub_le _ _
   calc Q ^ 6 * ((Q ^ 2 - 1) * (Q ^ 3 + 1) * (Q ^ 4 - 1)) < Q ^ 6 * (Q ^ 2 * Q ^ 4 * Q ^ 4) :=
         Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_le
@@ -111,7 +108,7 @@ theorem u4_lt {Q : ℕ} (hQ : 2 ≤ Q) :
 
 theorem sz_lt {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 2 * ((Q - 1) * (Q ^ 2 + 1)) < Q ^ 6 := by
   have h1 : Q - 1 < Q := by omega
-  have h2 : Q ^ 2 + 1 ≤ Q ^ 3 := pow_add_one_le hQ
+  have h2 : Q ^ 2 + 1 ≤ Q ^ 3 := add_one_le_pow_succ_of_two_le hQ
   calc Q ^ 2 * ((Q - 1) * (Q ^ 2 + 1)) < Q ^ 2 * (Q * Q ^ 3) :=
         Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_le h1 h2 (by positivity))
           (by positivity)
@@ -122,7 +119,7 @@ theorem f4_lt {Q : ℕ} (hQ : 2 ≤ Q) :
       (Q ^ 4 - Q ^ 2 + 1) < Q ^ 36 := by
   have h1 : (Q - 1) ^ 2 < Q ^ 2 := Nat.pow_lt_pow_left (by omega) (by norm_num)
   have h2 : (Q + 1) ^ 2 ≤ (Q ^ 2) ^ 2 := Nat.pow_le_pow_left (by nlinarith) 2
-  have h3 : (Q ^ 2 + 1) ^ 2 ≤ (Q ^ 3) ^ 2 := Nat.pow_le_pow_left (pow_add_one_le hQ) 2
+  have h3 : (Q ^ 2 + 1) ^ 2 ≤ (Q ^ 3) ^ 2 := Nat.pow_le_pow_left (add_one_le_pow_succ_of_two_le hQ) 2
   have h4 : Q ^ 2 - Q + 1 ≤ Q ^ 2 := by
     have : Q ≤ Q ^ 2 := Nat.le_self_pow (by norm_num) Q
     omega
@@ -140,9 +137,6 @@ theorem f4_lt {Q : ℕ} (hQ : 2 ≤ Q) :
           (by positivity)
     _ = Q ^ 30 := by ring
     _ ≤ Q ^ 36 := Nat.pow_le_pow_right (by omega) (by norm_num)
-
-theorem two_le_two_pow {n : ℕ} (hn : 1 ≤ n) : 2 ≤ 2 ^ n :=
-  le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn : 2 ^ 1 ≤ 2 ^ n)
 
 theorem card_four {X : Type} [Group X]
     (hX : (∃ n : ℕ, n ≤ 9 ∧ Nonempty (X ≃* alternatingGroup (Fin n))) ∨
@@ -209,7 +203,7 @@ theorem card_seven {X : Type} [Group X]
   · rw [Nat.card_congr φ.toEquiv, Sec19.Step1911Proof.card_projSL (by norm_num) le_rfl,
       show CFSG.Open.ordA (5 - 1) (2 ^ 1) = 9999360 by decide]
     norm_num
-  · rw [Nat.card_congr φ.toEquiv, Sec6.BThreeCensus.card_projSp_three_two]
+  · rw [Nat.card_congr φ.toEquiv, PGLModel.card_projSp_three_two]
     norm_num
   · rw [Nat.card_congr φ.toEquiv, Sec21.card_projSU (by norm_num) (by norm_num),
       show CFSG.Open.ordTwistedA (5 - 1) (2 ^ 2) = 53443952640000 by decide]
@@ -312,7 +306,7 @@ theorem false_six
   ·
     have hf : 1 ≤ f := hG.1.2.1
     have hm := CFSG.Timmesfeld.ExceptionalOrders.card_of_untwistedChevalleyModel_G2 hG.2
-    refine false_of_two_pow_dvd (n := f) (a := 6) (K := 18) hQ hQ3 (hm ▸ pow_six_dvd_ordG2 _) ?_
+    refine false_of_two_pow_dvd (n := f) (a := 6) (K := 18) hQ hQ3 (hm ▸ AGLEmbedding.pow_dvd_ordG2 _) ?_
       (by norm_num) hcard
     rw [hm]
     exact (ordG2_lt_pow (two_le_two_pow hf)).trans_le
@@ -320,7 +314,7 @@ theorem false_six
   ·
     obtain ⟨-, hf, hm⟩ := Sec19.Step1911Proof.card_of_trialityD4 hD
     refine false_of_two_pow_dvd (n := f) (a := 12) (K := 36) hQ hQ3
-      (hm ▸ pow_twelve_dvd_ordTrialityD4 _) ?_ (by norm_num) hcard
+      (hm ▸ GH74.Generic.S3.L3Ord.pow_dvd_ordTrialityD4 _) ?_ (by norm_num) hcard
     rw [hm]
     exact (ordTrialityD4_lt_pow (two_le_two_pow hf)).trans_le
       (Nat.pow_le_pow_right (by positivity) (by norm_num))
@@ -390,7 +384,7 @@ theorem kFact1118Triality46 :
   have hf : 1 ≤ q.exponent := q.exponent_pos
   have hcard : Nat.card X = ordTrialityD4 (q.p ^ q.exponent) := by
     rw [Nat.card_congr e.toEquiv, card_trialityD4_carrier q hq, TauCeti.PrimePower.card_def]
-  have hQ3 : 3 ≤ q.p ^ q.exponent := three_le_pow hr hp2 hf
+  have hQ3 : 3 ≤ q.p ^ q.exponent := three_le_prime_pow hr hp2 hf
   have hQodd : Odd (q.p ^ q.exponent) := (hr.odd_of_ne_two hp2).pow
   rcases hX with ⟨p, e', hp, hp2', he, ⟨φ⟩⟩ | ⟨p, e', hp, -, he1, he2, h2⟩ |
     ⟨p, hp, hp3, h3⟩ | h4 | h5 | h6 | h7 | h8

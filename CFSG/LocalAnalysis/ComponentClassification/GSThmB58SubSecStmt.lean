@@ -30,6 +30,9 @@ public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.SchreierLemmas.FrattiniProfile
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -110,7 +113,7 @@ theorem noFusion_row515 [IsSimpleGroup X] (h15 : NoFusionB2Row515Statement58)
     obtain ⟨heq, hmem⟩ := hRB t ht
     exact h.card_inf_normalizer_conjugate_B_le (h.secB0_le_B y hmem) heq hBP
   · exfalso
-    obtain ⟨w, hwRN, hwS0⟩ := IsConcreteLE.not_le_iff_exists.mp hb2
+    obtain ⟨w, hwRN, hwS0⟩ := not_le_iff_exists_mem_notMem.mp hb2
     obtain ⟨hwR, hwN⟩ := mem_inf.mp hwRN
     obtain ⟨heq, hmem⟩ := hRB w hwR
     have hQ : h.Q = S0 ⊓ normalizer (h.B : Set X) := by
@@ -119,9 +122,9 @@ theorem noFusion_row515 [IsSimpleGroup X] (h15 : NoFusionB2Row515Statement58)
       · exact le_inf (inf_le_left.trans inf_le_left) inf_le_right
     have hwQ : w ∈ normalizer (h.Q : Set X) := by
       rw [hQ]
-      exact Six.mem_normalizer_inf (hRN hwR) (le_normalizer hwN)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hRN hwR) (le_normalizer hwN)
     have haR : h.a ∈ R :=
-      mem_sup_left (mem_inf.mpr ⟨h.a_mem_S, Hyp52.a_mem_secG0 hc.Q_le⟩)
+      Subgroup.mem_sup_left (mem_inf.mpr ⟨h.a_mem_S, Hyp52.a_mem_secG0 hc.Q_le⟩)
     have hcomm := hWh w hwN hwQ R hR2 hwR haR _ (h.secB0_le_B y hmem) heq
     apply hwS0
     have hwY : w ∈ centralizer ({h.a} : Set X) ⊓ h.secG0 y :=
@@ -197,7 +200,7 @@ theorem map_conjugate_eq_iff_of_pComponent {B K : Subgroup H} {a : H}
     (hKc : IsPComponent 2 (K.subgroupOf (normalizer (B : Set H)))) :
     conjugate (K.map π) (π a) = K.map π ↔ conjugate K a = K := by
   have hO := OddQuot.not_two_dvd_card_ker (H := H)
-  rw [← map_conjugate]
+  rw [← Quasithin.H13.NQRigid.map_conjugate_hom]
   constructor
   · intro heq
     obtain ⟨haX, hac⟩ := OddQuot.isPComponent_conjugate_subgroupOf haB hKW hKc
@@ -223,9 +226,9 @@ theorem map_mem_sup_coreActionKernel_iff_of_pComponent {B K : Subgroup H} {a : H
       obtain ⟨hcX, hcc'⟩ := OddQuot.isPComponent_conjugate_subgroupOf hcW hKW hKc
       have heq : conjugate K (k⁻¹ * a) = K :=
         OddQuot.eq_of_map_eq π hO hcX hKW hcc' hKc (by
-          rw [map_conjugate, hcc]
+          rw [Quasithin.H13.NQRigid.map_conjugate_hom, hcc]
           exact conjugate_eq_of_mem_normalizer (mem_coreActionKernel.mp hc').1)
-      exact mem_normalizer_of_conjugate_eq heq
+      exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq
     have h1 : π (k⁻¹ * a) ∈ (normalizer (K : Set H) ⊓ coreActionKernel K).map π := by
       rw [hmap, hcc]
       exact mem_inf.mpr ⟨hcc ▸ mem_map_of_mem π hcN, hc'⟩
@@ -252,11 +255,11 @@ theorem map_mem_sup_coreActionKernel_iff_of_pComponent {B K : Subgroup H} {a : H
       rw [show k⁻¹ * a = d * (d⁻¹ * (k⁻¹ * a)) by group]
       exact mul_mem (mem_inf.mp hd).2 hoK
     rw [show a = k * (k⁻¹ * a) by group]
-    exact mul_mem (mem_sup_left hk) (mem_sup_right hcK)
+    exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hcK)
   · intro ha
     obtain ⟨k, hk, c, hcK, hkc⟩ := B5a.exists_mul_of_mem_sup_coreActionKernel ha
     rw [← hkc, map_mul]
-    refine mul_mem (mem_sup_left (mem_map_of_mem π hk)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (mem_map_of_mem π hk)) (Subgroup.mem_sup_right ?_)
     have h1 : π c ∈ (normalizer (K : Set H) ⊓ coreActionKernel K).map π :=
       mem_map_of_mem π (mem_inf.mpr ⟨(mem_coreActionKernel.mp hcK).1, hcK⟩)
     rw [hmap] at h1
@@ -312,9 +315,9 @@ theorem false_of_row516_inner (hR16 : Row516InnerStatementHW) (hc : h.SecCond y)
     (hWh : h.NoFusionW) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreActionKernel h.K) : False := by
   obtain ⟨h', ha', hJ', -, hK', -⟩ := hc.exists_hyp59W_subsection hCN hSa hWh
   obtain ⟨p, f, hp, hp2, hf, hJ, hKa, hK⟩ := hrow
-  have hJs : IsSimpleGroup (OddBar h.J) := isSimpleGroup_of_lieModel_psl_two hJ
+  have hJs : IsSimpleGroup (OddBar h.J) := Blueprint.LieModel.isSimpleGroup_psl_two hJ
   obtain ⟨eJ⟩ := pPrimeCore_equiv_of_image hJ'
-    (center_eq_bot_of_isSimpleGroup_of_isQuasisimple h.isQuasisimple_J)
+    (Quasithin.SmithD37.center_eq_bot_b h.isQuasisimple_J)
   obtain ⟨eK⟩ := fusionZStar_equiv_of_image hc hK'
   obtain ⟨hconj, hinner⟩ := conj_inner_equiv_of_image hc ha' hK'
   have hJ'' : Blueprint.LieModel (OddBar h'.J) .PSL 2 p (2 * f) :=

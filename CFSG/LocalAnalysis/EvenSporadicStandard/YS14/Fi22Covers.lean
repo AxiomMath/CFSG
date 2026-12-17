@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.Fi22Fix
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi22EvenCoverProved
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InFixes
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,27 +22,6 @@ theorem fi22Quot_exists_ne_comm {Q : Type} [Group Q] (hs : IsSimpleGroup Q)
   rw [hc] at hp
   have h2 := hp.eq_one_or_self_of_dvd 2 (by norm_num)
   omega
-
-theorem fi22Cov_center_char {K : Type} [Group K] (α : MulAut K) {x : K}
-    (hx : x ∈ Subgroup.center K) : α x ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 := Subgroup.mem_center_iff.1 hx (α.symm g)
-  calc g * α x = α (α.symm g * x) := by rw [map_mul, MulEquiv.apply_symm_apply]
-    _ = α (x * α.symm g) := by rw [h1]
-    _ = α x * g := by rw [map_mul, MulEquiv.apply_symm_apply]
-
-theorem fi22Cov_oddCore_map_le {K : Type} [Group K] [Finite K] (α : MulAut K) :
-    (CFSG.oddCore K).map α.toMonoidHom ≤ CFSG.oddCore K := by
-  have hN : ((CFSG.oddCore K).map α.toMonoidHom).Normal :=
-    (inferInstance : (CFSG.oddCore K).Normal).map α.toMonoidHom α.surjective
-  have hodd' : Odd (Nat.card ((CFSG.oddCore K).map α.toMonoidHom)) := by
-    rw [Subgroup.card_map_of_injective (f := α.toMonoidHom) α.injective]
-    have hO : Odd (Nat.card (CFSG.oddCore K)) :=
-      CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd (G := K)
-    exact hO
-  exact le_sSup (show (CFSG.oddCore K).map α.toMonoidHom ∈
-    {N : Subgroup K | N.Normal ∧ Odd (Nat.card N)} from ⟨hN, hodd'⟩)
 
 theorem fi22Cov_lift_of_quot (K : Type) [Group K] [Finite K] (N : Subgroup K) [N.Normal]
     (hcent : N ≤ Subgroup.center K) (hodd : Odd (Nat.card N)) (hperf : commutator K = ⊤)
@@ -71,7 +51,7 @@ theorem fi22Covers_oddCentre : ∀ (K : Type) [Group K] [Finite K], Group.IsPerf
     CFSG.EvenSporadicStandard.Induction.Fi.involutionFixesElem_of_mulEquiv e.symm
       involutionFixesElem_fi22
   exact fi22Cov_lift_of_quot K (Subgroup.center K) le_rfl hodd (Group.isPerfect_def.1 hq)
-    (fun α x hx => fi22Cov_center_char α hx) hD'
+    (fun α x hx => aut_mem_center α hx) hD'
 
 theorem fi22Covers_of_fi23D
     (hSM : CFSG.RankThree.PartTwo.Sec4.Census.SporadicMultipliers)
@@ -100,7 +80,7 @@ theorem fi22Covers_of_fi23D
     have hD' : InvolutionFixesElem (K ⧸ CFSG.oddCore K) 16 :=
       CFSG.EvenSporadicStandard.Induction.Fi.involutionFixesElem_of_mulEquiv e'.symm hD
     exact fi22Cov_lift_of_quot K (CFSG.oddCore K) hOZ hOodd (Group.isPerfect_def.1 hq)
-      (fun α x hx => fi22Cov_oddCore_map_le α (Subgroup.mem_map_of_mem α.toMonoidHom hx)) hD'
+      (fun α x hx => Induction.Fi.u62Cov_oddCore_map_le α (Subgroup.mem_map_of_mem α.toMonoidHom hx)) hD'
   ·
     exact fi22Covers_oddCentre K hq hS hodd
 

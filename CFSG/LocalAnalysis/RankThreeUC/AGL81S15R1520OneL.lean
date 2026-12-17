@@ -105,7 +105,7 @@ theorem exists_pComponent_cMHat_of_not_normal {X : Type} [Group X] [Finite X] {p
       Subgroup.map_le_iff_le_comap.1
         (Subgroup.commutator_eq_bot_iff_le_centralizer.1 (isC2_commute_of_ne hI hL hne))
     exact ⟨I, hle, isPComponent_subgroupOf_of_isC2 hp hp2 hI hle hpI,
-      le_antisymm hrkI (one_le_pRank_of_dvd I hp hpI), h3I⟩
+      le_antisymm hrkI (UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd I hp hpI), h3I⟩
   by_cases hne : L₁ = L
   · subst hne
     obtain ⟨g, hg⟩ : ∃ g : X, L₁.map (MulAut.conj g).toMonoidHom ≠ L₁ := by

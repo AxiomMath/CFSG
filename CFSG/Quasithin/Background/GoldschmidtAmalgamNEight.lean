@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNSetup
 public import CFSG.Quasithin.Background.F6GoldschmidtListCat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -104,7 +107,7 @@ theorem nonempty_mulEquiv_dihedral_twelve_right (h : IsGoldschmidtAmalgam G₁ G
     rw [← hy4]
     exact orderOf_injective (MulAut.conj a).toMonoidHom (MulAut.conj a).injective y
   have hay : a * y * a⁻¹ = y⁻¹ := by
-    rcases eq_or_eq_inv_of_orderOf_four hy4 (hQ₂y ▸ hay_mem) hord with h1 | h1
+    rcases eq_or_eq_inv_of_orderOf_eq_four hy4 (hQ₂y ▸ hay_mem) hord with h1 | h1
     · exact absurd h1 hay_ne
     · exact h1
   have haG₂ : a ∈ G₂ := haT.2
@@ -144,7 +147,7 @@ theorem isExtensionOf_right_of_klein (h : IsGoldschmidtAmalgam G₁ G₂) {x : D
     have h3 : (x ^ k) ^ 3 = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
       simp [hx3]
-    exact eq_one_of_mem_of_pow_three (pCoreOf_isPGroup 2 G₂) hz.2 h3
+    exact RankThree.S4Free.eq_one_of_pow_three (pCoreOf_isPGroup 2 G₂) hz.2 h3
   have hMle : Subgroup.zpowers x ⊔ pCoreOf 2 G₂ ≤ G₂ := sup_le hXG hQG
   obtain ⟨e₀⟩ := nonempty_mulEquiv_prod_of_sup_eq (Subgroup.zpowers x ⊔ pCoreOf 2 G₂)
     (Subgroup.zpowers x) (pCoreOf 2 G₂) le_sup_left le_sup_right rfl hcomm hdisj

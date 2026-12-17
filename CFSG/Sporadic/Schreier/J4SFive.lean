@@ -13,6 +13,7 @@ public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.Schreier.J4SPrimes
 public meta import CFSG.Sporadic.Schreier.J4SPrimes
 public import CFSG.Sporadic.J4.Local
+import Certificates.Kernel.J4Count.KFacts
 
 public noncomputable section
 
@@ -63,16 +64,12 @@ theorem eq_of_actsBy_bounded
     (hCb : Bounded C) (hDb : Bounded D) : C = D :=
   cols_eq_of_actsBy hC hD hCb.1 hDb.1 hCb.2 hDb.2
 
-theorem eq_one_of_actsBy_id
-    {g : J} (hg : g ∈ K) (h : ActsBy g (idRows 11)) : g = 1 :=
-  eq_of_actsBy hg K.one_mem h actsBy_one
-
 theorem orderOf_of_actsBy
     {g : J} (hg : g ∈ K) {C : Array ℕ} (hC : ActsBy g C) (hCb : Bounded C)
     {p : ℕ} [Fact p.Prime] (hp : powCols C p = idRows 11) (hne : C ≠ idRows 11) :
     orderOf g = p := by
   refine orderOf_eq_prime ?_ ?_
-  · refine eq_one_of_actsBy_id (K.pow_mem hg p) ?_
+  · refine CertificateChecks.KernelJ4Count.eq_one_of_actsBy_id' (K.pow_mem hg p) ?_
     rw [← hp]
     exact actsBy_pow p hC
   · intro h1
@@ -86,7 +83,7 @@ theorem orderOf_qElt :
 
 theorem card_K_eq :
 
-    Nat.card K = 2 ^ 10 * 3 ^ 3 * 5 * 7 * 11 * 23 := by rw [card_K]; norm_num
+    Nat.card K = 2 ^ 10 * 3 ^ 3 * 5 * 7 * 11 * 23 := by rw [CertificateChecks.KernelJ4Count.card_K']; norm_num
 
 theorem factorization_K
     {p : ℕ} (hp : p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 23) :
@@ -99,7 +96,7 @@ theorem factorization_K
   have h23 : Nat.Prime 23 := by norm_num
   rw [card_K_eq]
   repeat rw [Nat.factorization_mul (by positivity) (by positivity)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow h2, Nat.Prime.factorization_pow h3,
+  simp only [add_apply, Nat.Prime.factorization_pow h2, Nat.Prime.factorization_pow h3,
     Nat.Prime.factorization h5, Nat.Prime.factorization h7, Nat.Prime.factorization h11,
     Nat.Prime.factorization h23, Finsupp.single_apply]
   rcases hp with rfl | rfl | rfl | rfl <;> norm_num
@@ -177,7 +174,7 @@ theorem not_commute_q23
   have hCid : C = idRows 11 := by
     rw [hCeq, hw1, ← B23_facts.1, B23_facts.2.1]
   rw [hCid] at hC
-  have := eq_one_of_actsBy_id hk hC
+  have := CertificateChecks.KernelJ4Count.eq_one_of_actsBy_id' hk hC
   rw [this, orderOf_one] at ok
   omega
 

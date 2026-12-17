@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch11SecAKE11
 public import CFSG.Quasithin.EmptyFaithful.T1515eD
 public import CFSG.Quasithin.Vol2.Ch11SecA11Ord
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -21,9 +25,9 @@ theorem list3Two_of_simple {X : Type} [Group X] [Finite X] [IsSimpleGroup X] {N 
     (hN : Nat.card X = N) (hNp : ¬ N.Prime) (h3 : 3 ∣ N) :
     CFSG.IsQuasisimple X ∧ Subgroup.center X = ⊥ ∧ 3 ∣ Nat.card X :=
   ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
-      (nonabelian_of_simple (X := X) (by rwa [hN]))).1,
+      (nonab_of_simple_card (K := X) (by rwa [hN]))).1,
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
-      (nonabelian_of_simple (X := X) (by rwa [hN]))).2, hN ▸ h3⟩
+      (nonab_of_simple_card (K := X) (by rwa [hN]))).2, hN ▸ h3⟩
 
 theorem three_dvd_psl2 {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) :
     3 ∣ p * (p ^ 2 - 1) / 2 ∧ ¬ (p * (p ^ 2 - 1) / 2).Prime := by
@@ -60,13 +64,13 @@ theorem factList3Table_holds : FactList3Table := by
   · rcases hX with h | h | h | h | h | h | h | h | h | h | h
     ·
       obtain ⟨e⟩ := (h : Nonempty (X ≃* alternatingGroup (Fin 7)))
-      have : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ H13.NotLie.isSimpleGroup_alt7 e
-      have hN : Nat.card X = 2520 := (Nat.card_congr e.toEquiv).trans H13.NotLie.card_alt7
+      have : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ alt7_simple e
+      have hN : Nat.card X = 2520 := (Nat.card_congr e.toEquiv).trans CFSG.card_alt7
       exact list3One_of_simple hN (by norm_num)
         (pRank_three_congr e (CFSG.Quasithin.A3Facts.two_le_pRank_alternating (by norm_num)))
         (psleps3_of_card_2520 hN)
     ·
-      have hN : Nat.card X = 7560 := by rw [card_of_isHat h, H13.NotLie.card_alt7]
+      have hN : Nat.card X = 7560 := by rw [Ch1Four.card_of_isHat' h, CFSG.card_alt7]
       exact list3One_of_hat h (CFSG.Quasithin.A3Facts.two_le_pRank_alternating (by norm_num))
         (psleps3_of_card_7560 hN)
     ·
@@ -81,7 +85,7 @@ theorem factList3Table_holds : FactList3Table := by
     ·
       obtain ⟨hfin, -, -⟩ := CFSG.Sporadic.Mathieu.fam_m22_simplicity
       have hN : Nat.card X = 1330560 := by
-        rw [card_of_isHat h]
+        rw [Ch1Four.card_of_isHat' h]
         exact congrArg (· * 3) CFSG.Sporadic.Mathieu.card_M22
       exact list3One_of_hat (S := CFSG.Blueprint.NativeSporadic.M22) h
         two_le_pRank_M22_1515e (psleps3_of_card_1330560 hN)
@@ -91,7 +95,7 @@ theorem factList3Table_holds : FactList3Table := by
       have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .M23) := hfin
       have : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ hs e
       have hN : Nat.card X = 10200960 :=
-        (Nat.card_congr e.toEquiv).trans card_nativeM23_1522
+        (Nat.card_congr e.toEquiv).trans Sporadic.Schreier.m23_card
       exact list3One_of_simple hN (by norm_num) (pRank_three_congr e two_le_pRank_M23_1515e)
         (psleps3_of_card_10200960 hN)
     ·
@@ -133,7 +137,7 @@ theorem factList3Table_holds : FactList3Table := by
     ·
       have : IsSimpleGroup X := (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity X 3 5 1 h).2
       have hN : Nat.card X = 126000 := by
-        have hc := C11P9B.card_mul_gcd_of_isPSU3 (X := X) h
+        have hc := B69.card_psu_three_mul (X := X) h
         norm_num at hc
         omega
       exact list3One_of_simple hN (by norm_num) (two_le_pRank_psu35 h)
@@ -171,7 +175,7 @@ theorem factList3Table_holds : FactList3Table := by
       exact ⟨hq, Subgroup.eq_bot_of_card_eq _ hZ, by rw [hN]; norm_num⟩
     ·
       have : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity X 3 5 1 h).2
-      exact list3Two_of_simple (H13.NotLie.card_psl35 h) (by norm_num) (by norm_num)
+      exact list3Two_of_simple (S146zX.card_isPSL_three_five h) (by norm_num) (by norm_num)
     ·
       obtain ⟨e⟩ := h
       let e' : X ≃* ↥CFSG.Sporadic.J1.J := e.trans CFSG.Sporadic.J1.nativeEquiv

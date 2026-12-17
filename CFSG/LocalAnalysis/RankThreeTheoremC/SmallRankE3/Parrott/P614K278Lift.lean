@@ -35,7 +35,7 @@ theorem exists_lift {X : Subgroup A} {L : Subgroup (P64Asm.XBar 3 X)} [L.Normal]
   set π := P64Asm.XBar.mk 3 X with hπ
   set O := rankThreePrimeCore 3 X with hOdef
   have hO : O = (primeComplementCore (G := X) 3).map X.subtype :=
-    rankThreePrimeCore_eq_map_primeComplementCore 3 X
+    stepA_primeCore_eq_map 3 X
   have hker : π.ker = primeComplementCore (G := X) 3 := QuotientGroup.ker_mk' _
   set K := K₀.map X.subtype with hKdef
   have hKX : K ≤ X := map_subtype_le K₀
@@ -173,7 +173,7 @@ theorem le_sup_of_map_sup_eq_top {X Y K : Subgroup A}
         exact hk
     exact hle ⟨w, hw, rfl⟩
   have hoO : ((w⁻¹ * ⟨x, hx⟩ : X) : A) ∈ rankThreePrimeCore 3 X := by
-    rw [rankThreePrimeCore_eq_map_primeComplementCore]
+    rw [stepA_primeCore_eq_map]
     exact ⟨_, ho, rfl⟩
   have e : x = (w : A) * ((w⁻¹ * ⟨x, hx⟩ : X) : A) := by simp
   rw [e]
@@ -183,7 +183,7 @@ theorem relIndex_eq_card_map {X S : Subgroup A} (hSX : S ≤ X) :
     (rankThreePrimeCore 3 X).relIndex S =
       Nat.card ((S.subgroupOf X).map (P64Asm.XBar.mk 3 X)) := by
   have hS : (S.subgroupOf X).map X.subtype = S := map_subgroupOf_eq_of_le hSX
-  rw [rankThreePrimeCore_eq_map_primeComplementCore]
+  rw [stepA_primeCore_eq_map]
   conv_lhs => rw [← hS]
   rw [relIndex_map_map_of_injective _ _ X.subtype_injective, ← relIndex_ker,
     QuotientGroup.ker_mk']

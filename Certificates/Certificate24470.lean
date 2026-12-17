@@ -19,7 +19,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.M23Std.FusionCheck in
-theorem certificate24470 : fusionCheck = true := CertificateChecks.Batch24470.fusionCheck_0
-
 end Certificates

@@ -176,7 +176,7 @@ theorem exists_spPlus_model_of_marking
   classical
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => ggTBJSpPlusLabel p lab)
-    (fun lab _ hs => nbrC_labelAll_guard (ggSpPlus_labelAll hp hp2 hs))
+    (fun lab _ hs => tm_labelAll_guard (ggSpPlus_labelAll hp hp2 hs))
     (fun _ _ _ _ _ _ hP => hP.1) hmark
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, m, nf, hm4, hlift, Kf, _, _, _, e, hKf, hpq,
     hIinn⟩ := largeEvenRawDatum_exists hraw

@@ -14,6 +14,7 @@ import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.WittTransport
 import CFSG.GroupTheory.WeirSylow.CrossRankLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -34,7 +35,7 @@ theorem k14_5SmallFor_u5 : K14_5SmallFor fun L _ e => e = 2 ∧ IsU5 L 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn4 : n = 4 := nParam_eq_four_of_isU5_two hS hPL hN hn
   obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ := hS.statedClassicalModel (by decide)
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (show Nat.card K = 2 ^ 4 by rw [hK]; norm_num)
   let e₀ : SU (unitaryInvolution K 2 2) 5 ≃* ↥(StatedSU 5 (2 ^ 2) K) := suToStated hK 5
   let π : SU (unitaryInvolution K 2 2) 5 →* ↥L :=

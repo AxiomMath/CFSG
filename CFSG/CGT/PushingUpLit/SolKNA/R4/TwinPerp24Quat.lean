@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.QuatAlg
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -15,7 +18,7 @@ variable {n : ℕ} [NeZero n]
 theorem sq_eq_or_inv {x y : QuaternionGroup n} (h4 : (x * x) * (x * x) * ((x * x) * (x * x)) = 1)
     (h2 : (x * x) * (x * x) ≠ 1) (hxy : (y * y) * (y * y) = (x * x) * (x * x)) :
     y * y = x * x ∨ y * y = (x * x)⁻¹ := by
-  have hnn : ((n : ℕ) : ZMod (2 * n)) + ((n : ℕ) : ZMod (2 * n)) = 0 := QSub.Alg.n_add_n
+  have hnn : ((n : ℕ) : ZMod (2 * n)) + ((n : ℕ) : ZMod (2 * n)) = 0 := n_add_n
   have hsq : ∀ i : ZMod (2 * n), (xa i : QuaternionGroup n) * xa i = a (n : ZMod (2 * n)) := by
     intro i
     rw [xa_mul_xa]
@@ -44,7 +47,7 @@ theorem sq_eq_or_inv {x y : QuaternionGroup n} (h4 : (x * x) * (x * x) * ((x * x
         congr 1
         linear_combination h
       · right
-        rw [QSub.Alg.inv_a]
+        rw [inv_a]
         congr 1
         linear_combination h + hx + hnn
     · exfalso

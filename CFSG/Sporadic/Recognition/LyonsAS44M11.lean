@@ -20,13 +20,6 @@ variable {G : Type*} [Group G]
     (hc : IsConj x w) : ↥(ptsAG x A) :=
   ⟨zpowers w, mem_deltaIn_iff.2 ⟨w, hc, hw, rfl⟩⟩
 
-theorem eq_one_of_eq_inv_of_pow_three {x : G} (h3 : x ^ 3 = 1) (h : x = x⁻¹) : x = 1 := by
-  have h2 : x * x = 1 := by
-    calc x * x = x * x⁻¹ := by rw [← h]
-      _ = 1 := mul_inv_cancel x
-  calc x = x ^ 3 * (x * x)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; simp
-
 @[expose] def toGamma (x : G) (A : Subgroup (CentQuot x)) :
     ↥(normAG x A) →* ↥(gammaG x A) := (actPerm x A).rangeRestrict
 

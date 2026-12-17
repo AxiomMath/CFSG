@@ -132,14 +132,14 @@ theorem rckBlockRSMat_conj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
         (v - Matrix.mulVecLin e v) +
           ((Matrix.toLin b b y) ((Matrix.mulVecLin e).rangeRestrict v) : ι → F) := by
     intro y v
-    rw [rckBlockRSMat, Matrix.toLin'_toMatrix']
+    rw [rckBlockRSMat, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
     rfl
   have hLmulVec : ∀ (y : Matrix (Fin (k + 1)) (Fin (k + 1)) K) (v : ι → F),
       (rckBlockRSMat b y).mulVec v =
         (v - Matrix.mulVecLin e v) +
           ((Matrix.toLin b b y) ((Matrix.mulVecLin e).rangeRestrict v) : ι → F) := by
     intro y v
-    rw [← Matrix.toLin'_apply, hL y v]
+    rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply' (rckBlockRSMat b y), hL y v]
   have hAMi : ∀ v : ι → F,
       Matrix.mulVecLin e (Mi.mulVec v) = Mi.mulVec (Matrix.mulVecLin e v) := by
     intro v
@@ -168,8 +168,8 @@ theorem rckBlockRSMat_conj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
   rw [hL (U * x * UI) w]
   have hRhs : Matrix.toLin' (M * rckBlockRSMat b x * Mi) w =
       M.mulVec ((rckBlockRSMat b x).mulVec (Mi.mulVec w)) := by
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, LinearMap.comp_apply, LinearMap.comp_apply,
-      Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.comp_apply, LinearMap.comp_apply,
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   rw [hRhs, hLmulVec x (Mi.mulVec w), hAMi w]
   simp only [Matrix.mulVec_add, Matrix.mulVec_sub, Matrix.mulVec_mulVec, hMMi,
     Matrix.one_mulVec]

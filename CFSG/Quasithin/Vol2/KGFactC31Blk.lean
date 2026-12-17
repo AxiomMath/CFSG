@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.ASIrr
 public import CFSG.Quasithin.Vol2.Ch12Sec2GlueHatA6
 public import CFSG.Quasithin.Background.A3Structure312Iso
 public import CFSG.Quasithin.Vol2.KGFactC31Hex
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -197,7 +198,7 @@ theorem isHatA6Block_of [Finite Γ] {L Q : Subgroup Γ} [(Q.subgroupOf L).Normal
     rw [h, Subgroup.card_bot] at hcard
     norm_num at hcard
   have hshort : IsShort2 L := by
-    refine ⟨fun N _ hN => Hex.eq_top_of_isPGroup_quot' N hN, ?_, ⟨?_, ?_⟩, Or.inl hhatP.1,
+    refine ⟨fun N _ hN => eq_top_of_isPGroup_quot N hN, ?_, ⟨?_, ?_⟩, Or.inl hhatP.1,
       ?_, ?_⟩
     · unfold CharTwo
       rw [hO]

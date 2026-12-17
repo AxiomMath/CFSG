@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KR.FusSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,7 +28,7 @@ theorem exists_conj_blockU {v₁ v₂ : G} (h₁ : v₁ ∈ blockU L) (h₂ : v�
     intro v hv hv1 h0
     apply hv1
     exact H.ψe_injOn hv (one_mem _) (by rw [h0, H.D.ψe_one])
-  obtain ⟨g, hg⟩ := CFSG.CGT.PushingUpLit.Glue.exists_sl2_mulVec_eq_of_ne_zero (hne h₁ h₁1)
+  obtain ⟨g, hg⟩ := exists_SL_mulVec_eq (hne h₁ h₁1)
     (hne h₂ h₂1)
   obtain ⟨l, hl⟩ := H.D.φ_surj g
   refine ⟨l, l.2, ?_⟩
@@ -78,7 +81,7 @@ theorem print614_of_613 (h613 : Print613) : Print614 := by
   classical
   set H := MData.ofSec6 hE1 hs.sec6 with hH
   set B := normIn (Aof L M g) (QOf L M) with hB
-  have hB2 : IsPGroup 2 B := isPGroup_two_of_sq_eq_one hP.B_sq
+  have hB2 : IsPGroup 2 B := isPGroup_two_of_sq hP.B_sq
   obtain ⟨k, hkM, hk⟩ := exists_conj_le_of_isPGroup hs.sec6.sec4.sylow hB2 hP.B_le_M
   set T' : Subgroup G := T.map (MulAut.conj k⁻¹).toMonoidHom with hT'
   have hBT' : B ≤ T' := by
@@ -94,7 +97,7 @@ theorem print614_of_613 (h613 : Print613) : Print614 := by
   have hT'syl : CFSG.ABGLocalTools.IsSylowOf 2 T' ⊤ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine CFSG.ABGLocalTools.isSylowOf_of_card le_top ?_
-    rw [hT', card_map_conj]
+    rw [hT', card_map_mulAutConj]
     exact hs.sec6.sec4.sylowG.card_eq
   have hQT' : QOf L M ≤ T' := by
     intro q hq
@@ -123,7 +126,7 @@ theorem print614_of_613 (h613 : Print613) : Print614 := by
     rw [this]
     exact L.mul_mem hεL (L.inv_mem hrL)
   have hzL : z ∈ L := CFSG.CGT.PushingUpLit.blockU_le L hzV
-  have hz2 : z * z = 1 := elemAbelian_mul_self H.nat.isElemAbelian_blockU hzV
+  have hz2 : z * z = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian H.nat.isElemAbelian_blockU hzV
   have hεz : ε ≠ z := fun h' => hεL (h' ▸ hzL)
   have hzT : z ∈ T' := hQT' (H.blockU_le_QM hzV)
   have hε1 : ε ≠ 1 := fun h' => hεL (h' ▸ L.one_mem)
@@ -157,7 +160,7 @@ theorem print614_of_613 (h613 : Print613) : Print614 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine CFSG.ABGLocalTools.IsSylowOf.of_le (K := ⊤) ?_ hT₁C le_top
     refine CFSG.ABGLocalTools.isSylowOf_of_card le_top ?_
-    rw [hT₁, card_map_conj]
+    rw [hT₁, card_map_mulAutConj]
     exact hT'syl.card_eq
   have hC2 : IsPGroup 2 C := hT'syl.isPGroup.to_le inf_le_left
   obtain ⟨c, hcε, hcC⟩ := exists_conj_le_of_isPGroup hT₁syl hC2

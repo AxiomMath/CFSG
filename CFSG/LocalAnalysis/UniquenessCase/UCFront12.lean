@@ -124,3 +124,28 @@ end EPrint
   CFSG.inSubgroup (fun K _ => CFSG.elemThompson K 2) T
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F12
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+
+public theorem inEP_top_of_inE {Q : Type} [Group Q] [Finite Q] [Group.IsSolvable Q]
+    (h : CFSG.Quasithin.E1.InE 1 (⊤ : Subgroup Q)) :
+    CFSG.LocalAnalysis.UniquenessCase.UC22.F12.InEP 1 (⊤ : Subgroup Q) := by
+  classical
+  intro T hT
+  have hTs : CFSG.Quasithin.IsSylowIn 2 T ⊤ :=
+    (CFSG.ABGLocalTools.isSylowOf_iff (p := 2) (P := T) (K := ⊤)).mp hT
+  have hFor := h T hTs
+  intro Ω hΩ hne hnt
+  have hgen := hFor Ω hΩ
+  have hle : CFSG.Quasithin.E1.eGen 1 (⊤ : Subgroup Q) T Ω ≤
+      CFSG.LocalAnalysis.UniquenessCase.UC22.F12.eGenP 1 (⊤ : Subgroup Q) T Ω := by
+    refine iSup₂_le fun A hA => iSup_le fun hAT => iSup₂_le fun K hK => ?_
+    have : Group.IsSolvable ↥K := inferInstance
+    exact le_iSup₂_of_le A hA (le_iSup_of_le hAT
+      (le_iSup₂_of_le K ⟨hK.1, hK.2.1, hK.2.2.1,
+        Or.inl (CFSG.Quasithin.E1.isE_eOne_of_isSolvable hK inferInstance)⟩ le_rfl))
+  exact top_le_iff.mp (hgen.symm.trans_le (sup_le_sup hle le_rfl))
+
+end CFSG.LocalAnalysis.WeakClosure81

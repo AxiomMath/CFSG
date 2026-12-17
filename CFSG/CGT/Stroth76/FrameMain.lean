@@ -25,7 +25,7 @@ theorem frame_S_eq_inf_of_normalizer_le
   have hlt : (F.S : Subgroup G) ⊓ Subgroup.normalizer (F.A : Set G) < F.S :=
     lt_of_le_of_ne inf_le_left hne
   have h := CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup F.S.isPGroup hlt
-  obtain ⟨g, hg, hgP⟩ := _root_.IsConcreteLE.exists_of_lt h
+  obtain ⟨g, hg, hgP⟩ := _root_.exists_mem_notMem_of_lt h
   exact hgP ⟨hg.1, hch hg.2⟩
 
 theorem frame_dElt_mem_centralizer_inf {d : Dc}

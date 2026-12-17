@@ -56,8 +56,8 @@ theorem card_sylow_alt_five (h5 : Fintype.card Ω = 5) {P : Subgroup (Perm Ω)}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h60 : (60 : ℕ).factorization 2 = 2 := by
     have h : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization Nat.prime_two,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization Nat.prime_two,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rfl
   rw [hP.card_eq, card_alt_five h5, h60]
@@ -92,21 +92,21 @@ theorem alt5_order_four (h5 : Fintype.card Ω = 5) {P : Subgroup (Perm Ω)}
     intro h3
     have hall : ∀ σ ∈ P, σ = 1 := by
       intro σ hσ
-      have hsub : σ.support ⊆ Fixᶜ := by
+      have hsub : σ.supportFinset ⊆ Fixᶜ := by
         intro x hx
-        rw [Perm.mem_support] at hx
+        rw [Perm.mem_supportFinset_iff] at hx
         simp only [Finset.mem_compl, Fix, Finset.mem_filter, Finset.mem_univ, true_and]
         intro hxF
         exact hx (hxF σ hσ)
-      have hcard : σ.support.card ≤ 2 := by
+      have hcard : σ.supportFinset.card ≤ 2 := by
         have := Finset.card_le_card hsub
         rw [Finset.card_compl, h5] at this
         omega
       by_contra hne
-      have h0 : σ.support.card ≠ 0 := fun h => hne (Perm.card_support_eq_zero.1 h)
-      have h1 := Perm.card_support_ne_one σ
-      have h2 : σ.support.card = 2 := by omega
-      have hsw := (Perm.card_support_eq_two.1 h2).sign_eq
+      have h0 : σ.supportFinset.card ≠ 0 := fun h => hne (Perm.card_supportFinset_eq_zero.1 h)
+      have h1 := Perm.card_supportFinset_ne_one σ
+      have h2 : σ.supportFinset.card = 2 := by omega
+      have hsw := (Perm.card_supportFinset_eq_two.1 h2).sign_eq
       rw [hPalt σ hσ] at hsw
       exact absurd hsw (by decide)
     have : P = ⊥ := (Subgroup.eq_bot_iff_forall P).2 hall

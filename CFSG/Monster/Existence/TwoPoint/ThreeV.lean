@@ -1,7 +1,10 @@
 module
 
 public import CFSG.Monster.Existence.TwoPoint.Fi22
-public import CFSG.Monster.Existence.TwoPoint.ThreeVConj
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.KDenseP.TwoPoint.Fi
+public import CFSG.Monster.Existence.TwoPoint.ThreeVCheck
 
 public section
 
@@ -11,22 +14,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Monster.Existence
 
 open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Griess
-
-theorem fi_isConj_map {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {a b : X} :
-    IsConj (e a) (e b) ↔ IsConj a b := by
-  refine ⟨fun h => ?_, fun h => e.toMonoidHom.map_isConj h⟩
-  simpa using e.symm.toMonoidHom.map_isConj h
-
-theorem fi_card_centralizer_of_isConj {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    Nat.card (Subgroup.centralizer ({b} : Set G)) =
-      Nat.card (Subgroup.centralizer ({a} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have hb : (MulAut.conj c) a = b := by rw [MulAut.conj_apply]; exact hc
-  have e : Subgroup.centralizer ({a} : Set G) ≃*
-      Subgroup.centralizer ({(MulAut.conj c) a} : Set G) :=
-    fiCentralizerEquiv (MulAut.conj c) a
-  rw [hb] at e
-  exact (Nat.card_congr e.toEquiv).symm
 
 theorem fi_transport_class
     {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (x₀ : X) (d : Y)
@@ -44,12 +31,12 @@ theorem fi_transport_class
     have hs : e.toEquiv.symm (e x₀) = x₀ := e.symm_apply_apply x₀
     rwa [hs] at this
   · intro γ hγ
-    have h1 : IsConj d (e γ) := hd.trans ((fi_isConj_map e).2 hγ)
+    have h1 : IsConj d (e γ) := hd.trans ((isConj_map_iff e).2 hγ)
     rw [← hc, ← fi_card_centralizer_of_isConj h1]
     exact Nat.card_congr (fiCentralizerEquiv e γ).toEquiv
   · rw [← hcl]
     refine Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)
-    rw [← fi_isConj_map e]
+    rw [← isConj_map_iff e]
     exact ⟨fun h => hd.trans h, fun h => hd.symm.trans h⟩
 
 @[expose] def fiNbr : Set MGriess :=
@@ -60,7 +47,7 @@ theorem fiMkW_fiWAlphaGamma : fiMkW fiWAlphaGamma = fiAlpha * fiE 0 :=
 
 theorem isConj_fiAlpha_mul_fiE_zero :
     IsConj tGriess (fiAlpha * fiE 0) := by
-  have h := fiConj3VCheck_spec fiConj3VCheck_ok
+  have h := fiConj3VCheck_spec CertificateChecks.KernelKDenseP.TwoPoint.c6092
   have h' : fiMkW fiCAlphaGamma * tGriess = fiMkW fiWAlphaGamma * fiMkW fiCAlphaGamma := by
     rw [← fiMkW_fiRhoT]
     exact Subtype.ext h

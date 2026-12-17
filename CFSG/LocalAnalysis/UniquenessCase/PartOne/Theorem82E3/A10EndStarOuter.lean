@@ -34,6 +34,8 @@ import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28
 import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
 import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
+import CFSG.Shared.Foundations.Catalog
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -50,21 +52,6 @@ namespace A10Gen
 open CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC326
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private lemma isSimpleGroup_of_isComponent_of_center_eq_bot {L : Subgroup X}
-    (hL : CFSG.IsComponent L) (hZ : Subgroup.center ↥L = ⊥) : IsSimpleGroup ↥L :=
-  (MulEquiv.isSimpleGroup_congr
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)).mp hL.1.2.1
-
-omit [Finite X] in
-private lemma exists_noncomm_of_isComponent {L : Subgroup X} (hL : CFSG.IsComponent L) :
-    ∃ a b : ↥L, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hL.1.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a, b, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
 
 omit [Finite X] in
 private lemma eq_of_isElemAbelian_card27 {P : Subgroup X}
@@ -185,7 +172,7 @@ private lemma le_of_card_inf_eq_three (hO3 : RankThreeTheoremC.KFactOutThreePrim
   intro x hx
   have hK : CFSG.IsKGroup ↥L :=
     CFSG.IsKGroup.subgroup
-      (CFSG.HardMathSupport.Solomon.Coordinator.isKGroup_of_openIsKGroup hKg) L
+      (AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hKg) L
   obtain ⟨Q, hQ⟩ := hTsyl.exists_sylow_eq_subgroupOf
   have hQcard : Nat.card ↥Q = 3 := by
     change Nat.card ↥(Q : Subgroup ↥L) = 3
@@ -277,7 +264,7 @@ private lemma card_inf_ne_bot {P L : Subgroup X} (h3' : CFSG.pPrimeCore 3 X = �
       Nat.Prime.factorization_pos_of_dvd Nat.prime_three (Nat.card_pos (α := ↥L)).ne' hdvd
     omega
   have hLbot : L = ⊥ := by
-    have hle := CFSG.le_pPrimeCore_of_normal_coprime (p := 3) hLn hcop
+    have hle := ComponentInitial.le_pPrimeCore (p := 3) hLn hcop
     rw [h3'] at hle
     exact le_bot_iff.mp hle
   exact (Subgroup.nontrivial_iff_ne_bot L).mp
@@ -333,12 +320,12 @@ theorem le_of_centralizer_eq_bot (hO3 : RankThreeTheoremC.KFactOutThreePrimeSimp
       rw [hC, Subgroup.mem_bot] at hw
       exact Or.inl hw
   have hLZ : Subgroup.center ↥L = ⊥ := by
-    have h := CFSG.GroupTheory.inf_centralizer_eq_map_center L
+    have h := inf_centralizer_self_eq L
     rw [hC, inf_bot_eq] at h
     exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center ↥L) (f := L.subtype)
       L.subtype_injective).mp h.symm
-  have hLsimple : IsSimpleGroup ↥L := isSimpleGroup_of_isComponent_of_center_eq_bot hL hLZ
-  have hLnonab : ∃ a b : ↥L, a * b ≠ b * a := exists_noncomm_of_isComponent hL
+  have hLsimple : IsSimpleGroup ↥L := RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot hL hLZ
+  have hLnonab : ∃ a b : ↥L, a * b ≠ b * a := PartTwo.s13_Layer13_component_not_commutative hL
   set T : Subgroup X := P ⊓ L with hTdef
   have hTP : T ≤ P := inf_le_left
   have hTL : T ≤ L := inf_le_right

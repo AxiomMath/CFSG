@@ -176,7 +176,7 @@ theorem xD_ivL {c : ℕ} (hc : c < 12) : xD (ivL INVM c) = (xD c)⁻¹ := by
 theorem isStabOf_sound {n k g : ℕ} (h : isStabOf RD n k g = true) :
     g < n ∧ 3 ≤ dKind (RD g) ∧ dKind (RD g) < 5 ∧ dN1 (RD g) = k ∧ dN2 (RD g) = k := by
   unfold isStabOf isEq at h
-  simp only [CFSG.Certificates.TwDce2.Words.kandB_iff, Nat.blt_eq, Nat.ble_eq, CFSG.Certificates.TwDce.Words.sB_eq] at h
+  simp only [KC.KDenseP.rpAnd, Nat.blt_eq, Nat.ble_eq, CFSG.Certificates.TwDce.Words.sB_eq] at h
   obtain ⟨h1, ⟨h2, h3⟩, h4, h5⟩ := h
   exact ⟨h1, h2, h3, Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5⟩
 
@@ -185,7 +185,7 @@ theorem allStab_sound {k : ℕ} : ∀ {L : List ℕ}, (List.rec (motive := fun _
     ∀ c ∈ L, isStabOf RD 16625 k (c / 2) = true
   | [], _, _, hc => absurd hc List.not_mem_nil
   | c :: L, h, d, hd => by
-    have h' := CFSG.Certificates.TwDce2.Words.kandB_iff.1 h
+    have h' := KC.KDenseP.rpAnd.1 h
     rcases List.mem_cons.1 hd with rfl | hd
     · have e0 : Nat.shiftRight d 1 = d >>> 1 := rfl
       have e : Nat.shiftRight d 1 = d / 2 := by
@@ -278,7 +278,7 @@ theorem onK_le_onSt {i : ℕ} (hi : i < 137) : onK i ≤ onSt (CFSG.KC.LaneChain
   rw [onK, Subgroup.closure_le]
   rintro _ ⟨c, hc, rfl⟩
   exact Subgroup.subset_closure
-    ⟨c, allStab_sound (CFSG.Certificates.TwDce2.Words.kandB_iff.1 (stab_i hi)).1 c hc, rfl⟩
+    ⟨c, allStab_sound (KC.KDenseP.rpAnd.1 (stab_i hi)).1 c hc, rfl⟩
 
 theorem card_onK_ge {i : ℕ} (hi : i < 137) :
     CFSG.KC.LaneChain.getN CN i ≤ Nat.card (onK i) := by
@@ -286,7 +286,7 @@ theorem card_onK_ge {i : ℕ} (hi : i < 137) :
     (ptT_one tab_letters tab_rels) (ptT_mul tab_letters tab_rels) (tb_lt tab_letters)
     (hxT tab_letters tab_rels) (onK i)
     (fun c hc => ⟨gens_all i hi c hc, Subgroup.subset_closure ⟨c, hc, rfl⟩⟩)
-    (lens_all i hi) (CFSG.Certificates.TwDce2.Words.kandB_iff.1 (stab_i hi)).2
+    (lens_all i hi) (KC.KDenseP.rpAnd.1 (stab_i hi)).2
   have : Finite {g : QB // g ∈ onK i ∧ ∀ b ∈ getLL CB i,
       pt2 g (CFSG.KC.LaneChain.colDat 12 b / 2) = CFSG.KC.LaneChain.colDat 12 b / 2} :=
     Subtype.finite

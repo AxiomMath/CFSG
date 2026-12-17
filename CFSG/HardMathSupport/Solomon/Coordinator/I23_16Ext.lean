@@ -48,13 +48,13 @@ theorem i2316e_core {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimpl
   have hp : Nat.Prime 3 := Nat.prime_three
   have hF2 : ∀ α : MulAut K, IsFieldAutThree α → IsInnDiagThree α → α = 1 := fun α h1 h2 =>
     LocalBalance.AutL3.input7_fieldInnDiag_holds K hq α h1 h2
-  obtain ⟨k, hk⟩ := exists_card_eq_pow hp hBel
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hBel
   have hkB : Nat.card B = 3 ^ k := by rwa [Subgroup.card_top] at hk
   have hrankTop : CFSG.Open.pRank 3 (⊤ : Subgroup B) = k := pRank_eq_of_card hp hBel hk
   have hrk : ∀ E : Subgroup B, Nat.card B = 3 * Nat.card E →
       CFSG.Open.pRank 3 (⊤ : Subgroup B) - 1 ≤ CFSG.Open.pRank 3 E := by
     intro E hE
-    have hEel : IsElemAbelian 3 E := isElemAbelian_of_le' hBel le_top
+    have hEel : IsElemAbelian 3 E := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBel le_top
     have hk1 : 1 ≤ k := by
       rcases Nat.eq_zero_or_pos k with h0 | h0
       · rw [h0, pow_zero] at hkB
@@ -75,7 +75,7 @@ theorem i2316e_core {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimpl
     fun E hE => le_iSup₂_of_le E (hrk E hE) le_rfl
   have hB3 : ∀ b : B, b ^ 3 = 1 := fun b => hBel.2 b (Subgroup.mem_top b)
   have hBcomm : ∀ a b : B, a * b = b * a := fun a b =>
-    elemAbelian_comm hBel (Subgroup.mem_top a) (Subgroup.mem_top b)
+    StandardType.a8nr_comm_of_mem hBel (Subgroup.mem_top a) (Subgroup.mem_top b)
   by_cases htriv : ∀ h ∈ H, ρ h = 1
   · refine le_trans ?_ (hmem H hcardH)
     intro k _ e he
@@ -98,14 +98,14 @@ theorem i2316e_core {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimpl
       rw [← map_pow, hB3, map_one]
   set Hb : Subgroup (MulAut K) := H.map ρ with hHb
   have hHbel : IsElemAbelian 3 Hb :=
-    isElemAbelian_of_le' hAel (by rintro _ ⟨h, -, rfl⟩; exact ⟨h, rfl⟩)
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hAel (by rintro _ ⟨h, -, rfl⟩; exact ⟨h, rfl⟩)
   have hHbf : ∀ α ∈ Hb, IsFieldAutThree α := by
     rintro _ ⟨h, hh, rfl⟩
     exact hHf h hh
   have hHbcard : Nat.card Hb ≤ 3 := hF3 Hb hHbel hHbf
   have hfHb : f ∈ Hb := ⟨h0, hh0, rfl⟩
   have hHb3 : Nat.card Hb = 3 := by
-    obtain ⟨j, hj⟩ := exists_card_eq_pow hp hHbel
+    obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hHbel
     have hj1 : j ≠ 0 := by
       rintro rfl
       rw [pow_zero, Subgroup.card_eq_one] at hj
@@ -181,7 +181,7 @@ theorem i2316e_core {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimpl
   have hx3 : x ^ 3 = 1 := hAel.2 x hxA
   have hfA : f ∈ A := ⟨h0, rfl⟩
   have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    elemAbelian_comm hAel ha hb
+    StandardType.a8nr_comm_of_mem hAel ha hb
   have hfx : f * x = x * f := hAcomm f hfA x hxA
   have hW' := hW f x hf hρ0 hf3 hxD hx1 hx3 hfx
   have hx2 : x ^ 2 = x⁻¹ := by
@@ -224,10 +224,10 @@ theorem input23_16At3Ext_of_pair (hA : BGLFieldPairGeneration) : Input23_16At3Ex
   intro f x hf hf1 hf3 hx hx1 hx3 hc
   have h := hA K hq (isLThreeEpsBar_of_extremal hE) f x hf hf1 hf3 hx hx1 hx3 hc
   refine h.trans (le_sup_of_le_right (sup_le ?_ ?_))
-  · refine (i183_glaPLayer_le 3 _).trans ?_
+  · refine (Lemma210Ns.K1a_layer_le 3 _).trans ?_
     refine le_iSup₂_of_le 0 (by norm_num) ?_
     simp
-  · refine (i183_glaPLayer_le 3 _).trans ?_
+  · refine (Lemma210Ns.K1a_layer_le 3 _).trans ?_
     refine le_iSup₂_of_le 1 (by norm_num) ?_
     simp
 

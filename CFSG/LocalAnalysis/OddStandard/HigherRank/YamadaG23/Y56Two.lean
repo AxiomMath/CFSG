@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y56Mb
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,29 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or {z v : G} (hz2 : z ^ 2 = 1)
-    (hv : v ∈ Subgroup.zpowers z) : v = 1 ∨ v = z := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  have h2 : z ^ (2 : ℤ) = 1 := by simpa using hz2
-  rw [zpow_eq_zpow_emod m h2]
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
-
-private lemma phi_inv {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {y : G}
-    (hy : y ∈ e4Y s) : f3phi s y⁻¹ = (f3phi s y)⁻¹ := by
-  have h1 : f3phi s (y * y⁻¹) = f3phi s y * f3phi s y⁻¹ :=
-    y56_phi_mul hH y hy y⁻¹ ((e4Y s).inv_mem hy)
-  rw [mul_inv_cancel] at h1
-  have h2 : f3phi s (1 : G) = 1 := by simp [f3phi]
-  rw [h2] at h1
-  calc f3phi s y⁻¹ = 1 * f3phi s y⁻¹ := by rw [one_mul]
-    _ = ((f3phi s y)⁻¹ * f3phi s y) * f3phi s y⁻¹ := by rw [inv_mul_cancel]
-    _ = (f3phi s y)⁻¹ * (f3phi s y * f3phi s y⁻¹) := by group
-    _ = (f3phi s y)⁻¹ * 1 := by rw [← h1]
-    _ = (f3phi s y)⁻¹ := by rw [mul_one]
 
 private lemma e4Q_le_sup_C0 (c : Ctx5 G L) : e4Q c.s ≤ c.s.fr.E ⊔ C0 c.e := by
   refine sup_le le_sup_left (Subgroup.zpowers_le.mpr ?_)
@@ -70,13 +48,13 @@ theorem y56_C4_phi_Z (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     rw [hC4X0] at hmem
     exact hdq hmem
   · have hwz : f3phi c.s w = c.s.fr.z := by
-      rcases mem_zpowers_eq_one_or hz2 hwZ with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hwZ with h | h
       · exact absurd h hw1
       · exact h
     have hdwC4 : c.d⁻¹ * w ∈ C4 c.s := (C4 c.s).mul_mem ((C4 c.s).inv_mem hdC4) hw
     have hdwY : c.d⁻¹ * w ∈ e4Y c.s := (e4Y c.s).mul_mem ((e4Y c.s).inv_mem hdY) hwY
     have hphi_dw : f3phi c.s (c.d⁻¹ * w) = 1 := by
-      rw [y56_phi_mul hH c.d⁻¹ ((e4Y c.s).inv_mem hdY) w hwY, phi_inv hH hdY,
+      rw [y56_phi_mul hH c.d⁻¹ ((e4Y c.s).inv_mem hdY) w hwY, y56_phi_inv hH hdY,
         y56_phi_d (c := c) hH, hwz, inv_mul_cancel]
     have hdwX0 : c.d⁻¹ * w ∈ e4X0 c.s := (y56_phi_eq_one hH (c.d⁻¹ * w) hdwY).mp hphi_dw
     have hmem : c.d⁻¹ * w ∈ C4 c.s ⊓ e4X0 c.s := Subgroup.mem_inf.mpr ⟨hdwC4, hdwX0⟩
@@ -99,7 +77,7 @@ theorem y56_comm_A_C4 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
   have hphi : f3phi c.s ⁅a, w⁆ = ⁅a, f3phi c.s w⁆ := by
     rw [commutatorElement_def,
       y56_phi_mul hH (a * w * a⁻¹) hYconj w⁻¹ ((e4Y c.s).inv_mem hwY),
-      y56_phi_conj hH a hN w, phi_inv hH hwY, commutatorElement_def]
+      y56_phi_conj hH a hN w, y56_phi_inv hH hwY, commutatorElement_def]
   have hZ : f3phi c.s ⁅a, w⁆ ∈ c.s.fr.Z := by
     rw [hphi]
     exact (lfactsA_of_setting hH.hS hH.hZ c.s).comm_A a ha (f3phi c.s w)

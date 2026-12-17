@@ -10,6 +10,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518DL
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518DLO
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ParFact
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem512
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -43,7 +46,7 @@ theorem not_D_le_slices
   have hnotM := h.not_le_M h5114 h331 hE9 h36 h37 h39 hSz hL2 hKp
   have hTMp : IsSylowTwoOf T Mp := hh.isSylowTwoOf h.T_le_Mp
   have hTKp : IsSylowTwoOf (T ⊓ Kp) Kp :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKpMp) hTMp
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKpMp) hTMp
   have hTL : IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal (hh.isSylowTwoOf le_sup_right) le_sup_left hh.sup_le_normalizer
   have hTNKp : T ≤ Subgroup.normalizer (Kp : Set G) := hNKp ▸ h.T_le_Mp
@@ -64,7 +67,7 @@ theorem not_D_le_slices
     exact sup_le hD (inf_le_left.trans h.T_le_Mp)
   obtain ⟨S, hS⟩ := exists_sylow_coe_eq hh.sylow
   have hEven := hh.qtke.2.1
-  have hMO : pCoreOf 2 M ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1
+  have hMO : pCoreOf 2 M ≠ ⊥ := NQCore.pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1
   have hc1 : CharTwo (L ⊔ T ⊔ borelOf Kp T) := by
     have hle : L ⊔ T ⊔ borelOf Kp T ≤ M := sup_le (hh.sup_le_M) (hBp.trans hNT)
     have hTS : (S : Subgroup G) ≤ L ⊔ T ⊔ borelOf Kp T := by
@@ -78,7 +81,7 @@ theorem not_D_le_slices
       rw [hS]; exact le_sup_right.trans le_sup_left
     have hSM : (S : Subgroup G) ≤ Mp := by rw [hS]; exact h.T_le_Mp
     exact charTwo_of_le hEven S hTS hle ⟨hSM, h.pCoreOf_Mp_ne_bot h5114⟩
-  obtain ⟨a, ha, ⟨eSz⟩⟩ := exists_mulEquiv_sz_of_suzukiModel hk
+  obtain ⟨a, ha, ⟨eSz⟩⟩ := q_exists_mulEquiv_sz hk
   have eKp : O2Q Kp ≃* oTwoQuot ↥Kp :=
     QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥Kp 2)
   have eL : O2Q L ≃* oTwoQuot ↥L := QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥L 2)
@@ -89,7 +92,7 @@ theorem not_D_le_slices
     by_contra hne
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (Kp ⊔ L ⊔ T) : Set G)) :=
       ⟨_, hne, pCoreOf_isPGroup 2 _, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hsup : Kp ⊔ L ⊔ T ≤ M' := (le_normalizer_pCoreOf 2 _).trans hle
     have hM'eq : M' = M := (hh.isUniqueM h331).2 M'
       ⟨hM', sup_le (le_sup_right.trans (le_sup_left.trans hsup)) (le_sup_right.trans hsup)⟩
@@ -100,7 +103,7 @@ theorem not_D_le_slices
   have hqt : IsQuasithinSub (Kp ⊔ L ⊔ T) := by
     intro p hp hp2 R _ hR hR2
     exact (CFSG.SectionRank.pRank_mono hp.one_lt inf_le_right).trans
-      (pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR, hR2, rfl⟩)
+      (Ch4.pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR, hR2, rfl⟩)
   have hnorm : (T.subgroupOf (T ⊔ borelOf Kp T)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hBp)
@@ -137,7 +140,7 @@ theorem not_D_le_slices
     rw [← this]
     exact hz
   have hcard : (CFSG.pCore 2 ↥K).index = 20160 := by
-    rw [Subgroup.index, ← card_of_lieModel_L34 h.l34]
+    rw [Subgroup.index, ← LieModel.card_psl_three_four h.l34]
   rw [hcard] at hdvd
   exact hTK.2.2 ((show (2 : ℕ) ∣ 20160 by norm_num).trans hdvd)
 
@@ -219,7 +222,7 @@ theorem false_of_outer_corrected_slices (hPF : L34ParabolicFact) (hTA : L34TwoAu
       exact ⟨hK₂K hx.1, hBorK₂ hx'⟩
     exact hxMK.1
   have hcharM : CharTwo M :=
-    charTwo_of_inH' hh.qtke hh.sylow ⟨hh.T_le, pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1⟩
+    charTwo_of_inH' hh.qtke hh.sylow ⟨hh.T_le, NQCore.pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1⟩
   have hcharMp := h.charTwo_Mp h5114
   have hDMp : D ⊔ (T ⊓ L) ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=
     sup_le hD (inf_le_left.trans hTMp)
@@ -245,7 +248,7 @@ theorem false_of_outer_corrected_slices (hPF : L34ParabolicFact) (hTA : L34TwoAu
     have hloc : IsTwoLocal (Subgroup.normalizer
         (pCoreOf 2 (K₂ ⊔ L ⊔ pCoreOf 2 (D ⊔ B ⊔ T)) : Set G)) :=
       ⟨_, hne, pCoreOf_isPGroup 2 _, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hsup : K₂ ⊔ L ⊔ pCoreOf 2 (D ⊔ B ⊔ T) ≤ M' := (le_normalizer_pCoreOf 2 _).trans hle
     have hM'eq : M' = M :=
       (h432 G T M L hh.simple hh.nonabelian hh.qtke hh.sylow hh.maxTwoLocal hh.T_le hh.maximal
@@ -267,7 +270,7 @@ theorem false_of_outer_corrected_slices (hPF : L34ParabolicFact) (hTA : L34TwoAu
   have hqt : IsQuasithinSub (K₂ ⊔ L ⊔ pCoreOf 2 (D ⊔ B ⊔ T)) := by
     intro p hp hp2 R _ hR' hR2
     exact (CFSG.SectionRank.pRank_mono hp.one_lt inf_le_right).trans
-      (pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR', hR2, rfl⟩)
+      (Ch4.pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR', hR2, rfl⟩)
   have hnorm : ((pCoreOf 2 (D ⊔ B ⊔ T)).subgroupOf
       (pCoreOf 2 (D ⊔ B ⊔ T) ⊔ borelOf L (pCoreOf 2 (D ⊔ B ⊔ T)))).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr ?_
@@ -308,7 +311,7 @@ theorem false_of_outer_corrected_slices (hPF : L34ParabolicFact) (hTA : L34TwoAu
     · exact Or.inr h2.symm
   have hZne : quasithinOmegaOneCenter T ≠ ⊥ :=
     CFSG.Quasithin.quasithinOmegaOneCenter_ne_bot hh.sylow.1 hh.T_ne_bot
-  have hZT := quasithinOmegaOneCenter_le_inf T
+  have hZT := SzF53B2.B2Base.zb_le_S T
   have hZS : quasithinOmegaOneCenter T ≤ centerOf (pCoreOf 2 (D ⊔ B ⊔ T)) := by
     have hOMT : pCoreOf 2 M ≤ T := F7.isSylowTwoOf_pCoreOf_le (hh.isSylowTwoOf hh.T_le)
     intro z hz

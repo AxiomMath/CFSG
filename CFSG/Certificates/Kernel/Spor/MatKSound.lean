@@ -10,6 +10,8 @@ import Init.Data.String.Slice
 import Init.Data.String.Search
 import Batteries.Data.String.Lemmas
 import CFSG.Certificates.Kernel.Spor.RawSound
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -75,26 +77,6 @@ private theorem bAnd_assoc (a b c : Bool) :
     bAnd(bAnd(a, b), c) = bAnd(a, bAnd(b, c)) := by
   cases a <;> cases b <;> cases c <;> rfl
 
-private theorem bIf_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = (c && t || !c && e) := by
-  cases c <;> cases t <;> cases e <;> rfl
-
-private theorem nbeq (a b : Nat) : Nat.beq a b = decide (a = b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.beq_eq, decide_eq_true_iff])
-
-private theorem toNat_eq {c d : Char} : c = d ↔ c.toNat = d.toNat := Char.toNat_inj.symm
-
-private theorem wsB_eq (c : Char) : wsB c.toNat = c.isWhitespace := by
-  unfold wsB Char.isWhitespace
-  simp only [bIf_eq, nbeq, toNat_eq]
-  have e1 : (' ' : Char).toNat = 32 := rfl
-  have e2 : ('\t' : Char).toNat = 9 := rfl
-  have e3 : ('\n' : Char).toNat = 10 := rfl
-  have e4 : ('\r' : Char).toNat = 13 := rfl
-  rw [e1, e2, e3, e4]
-  by_cases a : c.toNat = 32 <;> by_cases b : c.toNat = 10 <;> by_cases d : c.toNat = 9 <;>
-    by_cases f : c.toNat = 13 <;> simp [a, b, d, f]
-
 private def isMatDigit (c : Char) : Bool := c == '0' || c == '1' || c == '2'
 
 private theorem isMatDigit_iff (c : Char) :
@@ -113,7 +95,7 @@ private theorem isMatDigit_iff (c : Char) :
 
 private theorem isMatDigit_eq_false_of_wsB {c : Char} (h : wsB c.toNat = true) :
     isMatDigit c = false := by
-  rw [wsB_eq] at h
+  rw [Mtx.wsB_eq] at h
   cases hd : isMatDigit c with
   | false => rfl
   | true =>
@@ -323,10 +305,10 @@ private theorem filter_not_ws_eq_filter_digit {cs : List Char}
   intro c hc
   rcases h c hc with hd | hw
   · have hw' : wsB c.toNat = false := wsB_eq_false_of_isMatDigit hd
-    rw [wsB_eq] at hw'
+    rw [Mtx.wsB_eq] at hw'
     simp [hw', hd]
   · have hd' : isMatDigit c = false := isMatDigit_eq_false_of_wsB hw
-    rw [wsB_eq] at hw
+    rw [Mtx.wsB_eq] at hw
     rw [hw, hd']
     simp
 

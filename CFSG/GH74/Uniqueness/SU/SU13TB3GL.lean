@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Asc83Table.GL23
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -176,9 +178,6 @@ theorem rho'_v : ∀ q, rho' vV q = evalAut ty q := by
 theorem card_Q8 : Nat.card Q8 = 8 := by
   rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
-theorem card_D3 : Nat.card (DihedralGroup 3) = 6 := by
-  rw [Nat.card_eq_fintype_card, DihedralGroup.card]
-
 theorem quat_g0_eq_one : ∀ (q : Q8) (d : DihedralGroup 3), quatHom q * g0 d = 1 → q = 1 ∧ d = 1 := by
   decide +kernel
 
@@ -192,7 +191,7 @@ theorem theta'_bijective : Function.Bijective theta' := by
     · exact h1
     · exact h2
   refine hinj.bijective_of_nat_card_le ?_
-  rw [SemidirectProduct.card, card_Q8, card_D3, card_GL23]
+  rw [SemidirectProduct.card, card_Q8, nat_card_dih, card_GL23]
 
 @[expose] noncomputable def glEquiv : GL23 ≃* Q8 ⋊[phi'] DihedralGroup 3 :=
   (MulEquiv.ofBijective theta' theta'_bijective).symm
@@ -255,10 +254,6 @@ theorem thetaFun_mul (hx3 : x ^ 3 = 1) (hy2 : y ^ 2 = 1) (hyx : y * x * y⁻¹ =
       _ = y * xpow x i * (y * xpow x j) := by group
 
 end D3
-
-theorem val_one3 : (1 : ZMod 3).val = 1 := by decide
-
-theorem val_two3 : (2 : ZMod 3).val = 2 := by decide
 
 section Lam
 
@@ -436,7 +431,7 @@ theorem thetaL_bijective (hcard : Nat.card Λ = 48) {x y : Λ} (hx3 : x ^ 3 = 1)
     · exact hl
     · exact hd
   refine hinj.bijective_of_nat_card_le ?_
-  rw [SemidirectProduct.card, card_Q8, card_D3, hcard]
+  rw [SemidirectProduct.card, card_Q8, nat_card_dih, hcard]
 
 end Main
 

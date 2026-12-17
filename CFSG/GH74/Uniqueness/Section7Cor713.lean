@@ -61,7 +61,7 @@ theorem ZDSetup.cor713_nonsolvable
   · let e : ↥(zHull Z F) ⧸ center ↥(zHull Z F) ≃* K :=
       (QuotientGroup.quotientMulEquivOfEq hkerc.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
-    exact isBenderGroup_of_mulEquiv e hK
+    exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hK
   · exact Cor713.borel_witness ψ hψ hkerc hY'
   · have hset : Z ∩ ((F ⊓ M : Subgroup X) : Set X) = (Subtype.val : ↥(zHull Z F) → X) ''
         {y : ↥(zHull Z F) | y ∈ M.comap (zHull Z F).subtype ∧ orderOf y = 2} := by
@@ -78,7 +78,7 @@ theorem ZDSetup.cor713_nonsolvable
         exact ⟨hinvZ (g : X) g.2 hg2',
           Subgroup.mem_inf.mpr ⟨Cor713.zHull_le F g.2, hgM⟩⟩
     rw [hset, Set.ncard_image_of_injective _ Subtype.val_injective,
-      Cor713.ncard_involutions_eq ψ hψ hker (odd_card_pPrimeCore ↥(zHull Z F)) hcent hY', hcard]
+      Cor713.ncard_involutions_eq ψ hψ hker (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥(zHull Z F)) hcent hY', hcard]
 
 theorem ZDSetup.cor713
     (S : ZDSetup X Z M) (hT4 : Theorem4Stmt Z M) : Cor713Stmt Z M := by

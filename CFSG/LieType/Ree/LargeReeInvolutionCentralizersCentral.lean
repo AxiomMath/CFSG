@@ -4,6 +4,7 @@ public import CFSG.LieType.Ree.LargeReeInvolutionCentralizersParabolic
 public import CFSG.LieType.Ree.LargeReeInvolutionCentralizersKernel
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeSylowCenter
 public import Certificates.Certificate18000
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -201,8 +202,8 @@ theorem canonicalRep_conj_centralZ
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have e : ∀ A X Y : ModGL F4.tag K, A * (X * Y) * A⁻¹ = (A * X * A⁻¹) * (A * Y * A⁻¹) :=
     fun A X Y => by group
-  rw [centralZ, e, canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ isRoot_centralRoot44.1,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ isRoot_centralRoot47.1,
+  rw [centralZ, e, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ isRoot_centralRoot44.1,
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ isRoot_centralRoot47.1,
     fixedOrbitElement_one_smul_centralRoot44, fixedOrbitElement_one_smul_centralRoot47]
 
 theorem rankOneGroupTwo_le_centralizer
@@ -230,7 +231,7 @@ omit [Field K] [Finite K] [CharP K F4.prime] in
 theorem fixedRelElt_smul_eq_centralWeylImage
     (k : Fin F4.fixedWeylOrder) (α : Fin F4.tag.rank → ℤ) :
     F4.fixedRelElt k • α = centralWeylImage k α := by
-  rw [fixedRelElt, list_prod_map_fixedOrbitElement, CFSG.LieType.Ree.wordProd_smul]
+  rw [fixedRelElt, list_prod_map_fixedOrbitElement, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 omit [Field K] [Finite K] [CharP K F4.prime] in
 theorem centralZ_weyl_check : ∀ k : Fin F4.fixedWeylOrder,
@@ -346,8 +347,8 @@ theorem weylRep_conj_centralZ
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have e : ∀ A X Y : ModGL F4.tag K, A * (X * Y) * A⁻¹ = (A * X * A⁻¹) * (A * Y * A⁻¹) :=
     fun A X Y => by group
-  rw [centralZ, e, canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ isRoot_centralRoot44.1,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ isRoot_centralRoot47.1,
+  rw [centralZ, e, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ isRoot_centralRoot44.1,
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ isRoot_centralRoot47.1,
     fixedRelElt_smul_eq_centralWeylImage,
     fixedRelElt_smul_eq_centralWeylImage]
 
@@ -417,32 +418,11 @@ theorem reeGamma_inf_centralizer_le_reeLocalParabolic
     exact absurd (eq_zero_of_mul_eq_centralZ ⟨hroot44, hpos.1⟩ ⟨hroot47, hpos.2⟩ hβγ h1 h2 h3 h4
       key) (hne u)
 
-omit [Finite K] [CharP K F4.prime] in
-theorem rankOne_torusPair_mem_torusGroup
-    (u v : Kˣ) : torusPair a (u, v) ∈ torusGroup F4.tag K := by
-  rw [torusPair_apply]
-  exact mul_mem (mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _))
-    (mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _))
-
 theorem rankOne_torusPair_mem_reeFixedTorus
     (hK : Nat.card K = 2 ^ (2 * a + 1)) (u v : Kˣ) :
     torusPair a (u, v) ∈ F4.reeFixedTorus K a :=
-  Subgroup.mem_inf.2 ⟨rankOne_torusPair_mem_torusGroup u v,
+  Subgroup.mem_inf.2 ⟨ComponentClassification.UnbalancedCatalog.LargeReeCatalog.torusPair_mem_torusGroup u v,
     LargeReeCover.torusPair_mem_reeGamma a hK _⟩
-
-theorem rankOneTorusOne_le
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    rankOneTorusOne K a ≤ F4.reeFixedTorus K a := by
-  rintro _ ⟨u, rfl⟩
-  rw [← rankOneTorusPair_left]
-  exact rankOne_torusPair_mem_reeFixedTorus hK u 1
-
-theorem rankOneTorusTwo_le
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    rankOneTorusTwo K a ≤ F4.reeFixedTorus K a := by
-  rintro _ ⟨v, rfl⟩
-  rw [← rankOneTorusPair_right]
-  exact rankOne_torusPair_mem_reeFixedTorus hK 1 v
 
 theorem canonicalRep_conj_torusOne
     (hK : Nat.card K = 2 ^ (2 * a + 1)) (u : Kˣ) :
@@ -477,15 +457,6 @@ theorem rankOne_canonicalRep_two_mem_reeGamma :
       F4.reeGamma K a :=
   (canonicalRep_mem_reeFixedMonomial F4 K a (fixedOrbitElement_mem _)).2
 
-theorem rankOneGroupTwo_le_reeGamma
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    rankOneGroupTwo K a ≤ F4.reeGamma K a := by
-  rw [rankOneGroupTwo, Subgroup.closure_le]
-  rintro g ((hg | hg) | rfl)
-  · exact (Subgroup.mem_inf.1 hg).2
-  · exact (Subgroup.mem_inf.1 (rankOneTorusTwo_le hK hg)).2
-  · exact rankOne_canonicalRep_two_mem_reeGamma
-
 theorem rankOneGroupTwo_le_normalizer_complement
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     rankOneGroupTwo K a ≤ Subgroup.normalizer
@@ -494,7 +465,7 @@ theorem rankOneGroupTwo_le_normalizer_complement
   rintro g ((hg | hg) | rfl)
   · exact reeFixedPosUnipotent_le_normalizer _ (reeFixedOrbitUnipotent_le _ hg)
   · exact reeFixedTorus_le_normalizer_complement _ (rankOneTorusTwo_le hK hg)
-  · exact mem_normalizer_of_map_eq (map_conj_reeFixedOrbitComplementUnipotent _)
+  · exact mem_normalizer_of_map_conj_eq' (map_conj_reeFixedOrbitComplementUnipotent _)
 
 theorem centralZ_conj_eq_of_conj_eq {G : Type*} [Group G] {n T T' : G} (hr : n * T * n⁻¹ = T * T')
     (hc : T * T' = T' * T) : T * n * T⁻¹ = T'⁻¹ * n := by
@@ -513,7 +484,7 @@ theorem rankOneTorusOne_le_normalizer_rankOneGroupTwo
       rintro x ((hx | ⟨v, rfl⟩) | rfl)
       · have hxU : t * x * t⁻¹ ∈ F4.reeFixedOrbitUnipotent K a ⟨1, by decide⟩ :=
           (Subgroup.mem_normalizer_iff.1
-            (reeFixedTorus_le_normalizer_reeFixedOrbitUnipotent _ (rankOneTorusOne_le hK ht))
+            (reeFixedTorus_le_normalizer_reeFixedOrbitUnipotent _ (QuasithinUnique.Setup.X6.rankOneTorusOne_le_reeFixedTorus hK ht))
               x).1 hx
         exact Subgroup.subset_closure (.inl (.inl hxU))
       · obtain ⟨u, rfl⟩ := ht
@@ -551,7 +522,7 @@ theorem rankOneTorusOne_le_normalizer_centralizerZ
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     rankOneTorusOne K a ≤ Subgroup.normalizer (centralizerZ K a : Set (ModGL F4.tag K)) :=
   fun _ ht => Subgroup.inf_normalizer_le_normalizer_sup _ _ (Subgroup.mem_inf.2
-    ⟨reeFixedTorus_le_normalizer_complement _ (rankOneTorusOne_le hK ht),
+    ⟨reeFixedTorus_le_normalizer_complement _ (QuasithinUnique.Setup.X6.rankOneTorusOne_le_reeFixedTorus hK ht),
       rankOneTorusOne_le_normalizer_rankOneGroupTwo hK ht⟩)
 
 theorem exists_mul_of_mem_reeFixedBorel
@@ -604,7 +575,7 @@ theorem centralizerZ_le_centralizer
 theorem centralizerZ_le_reeGamma
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     centralizerZ K a ≤ F4.reeGamma K a :=
-  sup_le (fun _ hv => (Subgroup.mem_inf.1 hv).2) (rankOneGroupTwo_le_reeGamma hK)
+  sup_le (fun _ hv => (Subgroup.mem_inf.1 hv).2) (RankThree.PartOne.SEITZ7.rankOneGroupTwo_le_reeGamma' hK)
 
 theorem reeGamma_inf_centralizer_eq
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
@@ -812,8 +783,8 @@ theorem canonicalRep_mul_centralAOne_ne :
   have hE1 : IsRoot F4.tag centralRootE1 := by rw [← single_largeReeI1]; exact isRoot_single _ _
   have hE4 : IsRoot F4.tag centralRootE4 := by rw [← single_largeReeI4]; exact isRoot_single _ _
   rw [centralAOne, ← pinnedX_single, ← pinnedX_single, single_largeReeI1, single_largeReeI4, e,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ hE1,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ hE4, fixedOrbitElement_one_smul_centralRootE1,
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ hE1,
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ hE4, fixedOrbitElement_one_smul_centralRootE1,
     fixedOrbitElement_one_smul_centralRootE4] at hconj
   have hZ1 : IsRoot F4.tag centralRootZE1 ∧ 0 < height centralRootZE1 := by
     rw [← fixedOrbitElement_one_smul_centralRootE1]

@@ -32,12 +32,6 @@ private theorem y52_z_comm {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp 
     (hx : x ∈ s.fr.B) : s.fr.z * x = x * s.fr.z :=
   (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (y52_z_mem_cenB hH)).2 x hx).symm
 
-private theorem y52_a12_order {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    orderOf (s.fr.a₁ * s.fr.a₂) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (y5_a12_sq hH)
-    (fun h1 => y5_a12_not_mem_J hH (h1 ▸ Subgroup.one_mem (thompsonSubgroup s.fr.B)))
-
 private theorem y52_a12_norm_J {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {j : G}
     (hj : j ∈ thompsonSubgroup s.fr.B) :
     s.fr.a₁ * s.fr.a₂ * j * (s.fr.a₁ * s.fr.a₂) ∈ thompsonSubgroup s.fr.B := by
@@ -181,7 +175,7 @@ private theorem y52_mem_B {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hkK
   have hval : (j : G) * (k : G) = x := congrArg Subtype.val hjk
   rw [← hn] at hval
-  have hord : orderOf (s.fr.a₁ * s.fr.a₂) = 2 := y52_a12_order hH
+  have hord : orderOf (s.fr.a₁ * s.fr.a₂) = 2 := y4_a12_order hH
   rcases Int.emod_two_eq_zero_or_one n with h2 | h2
   · left
     have h1 : (s.fr.a₁ * s.fr.a₂) ^ n = 1 := by

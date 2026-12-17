@@ -8,11 +8,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin
 
-private theorem s15k_jp_comm_le {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem s15k_jp_derived_map_eq {Γ G : Type*} [Group Γ] [Group G] {J : Subgroup G}
     (π : Γ →* ↥J) (hπ : Function.Surjective π) :
     (commutator Γ).map (J.subtype.comp π) = ⁅J, J⁆ := by
@@ -31,7 +26,7 @@ theorem s15k_jp_index_eq {Γ G : Type*} [Group Γ] [Group G] {J : Subgroup G}
     (⁅J, J⁆.subgroupOf J).index = (commutator Γ).index := by
   have h1 : ⁅J, J⁆.subgroupOf J = _root_.commutator ↥J := by
     apply Subgroup.map_injective J.subtype_injective
-    rw [Subgroup.map_subgroupOf_eq_of_le (s15k_jp_comm_le J), Subgroup.map_subtype_commutator]
+    rw [Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_self J), Subgroup.map_subtype_commutator]
   have h2 : (commutator Γ).map π = _root_.commutator ↥J := by
     rw [commutator, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       MonoidHom.range_eq_top.2 hπ.2]
@@ -62,7 +57,7 @@ theorem s15k_jp_nat_derived {W : Type} [CommGroup W] {ι : Type} [Fintype ι] [D
       ((Subgroup.equivMapOfInjective _ ψ hψinj).trans (MulEquiv.subgroupCongr hmapψ))).symm⟩
   ·
     obtain ⟨-, hZU, -, hUinv, hZinv, -, hkerinv, β, hβs, hβk, hβe⟩ := hπ
-    let incl : ↥⁅Γ, Γ⁆ →* ↥Γ := Subgroup.inclusion (s15k_jp_comm_le Γ)
+    let incl : ↥⁅Γ, Γ⁆ →* ↥Γ := Subgroup.inclusion (Subgroup.commutator_le_self Γ)
     have hmem : ∀ x : ↥⁅Γ, Γ⁆, ψ (incl x) ∈ ⁅J, J⁆ := by
       intro x
       have hx : (x : Matrix.GeneralLinearGroup ι K) ∈ (commutator ↥Γ).map Γ.subtype := by
@@ -85,28 +80,14 @@ theorem s15k_jp_nat_derived {W : Type} [CommGroup W] {ι : Type} [Fintype ι] [D
       refine ⟨⟨c, hcm⟩, Subtype.ext ?_⟩
       exact hcy
     · intro g u hu
-      exact hUinv ⟨(g : MulAut W), s15k_jp_comm_le J g.2⟩ u hu
+      exact hUinv ⟨(g : MulAut W), Subgroup.commutator_le_self J g.2⟩ u hu
     · intro g z hz
-      exact hZinv ⟨(g : MulAut W), s15k_jp_comm_le J g.2⟩ z hz
+      exact hZinv ⟨(g : MulAut W), Subgroup.commutator_le_self J g.2⟩ z hz
     · intro γ m hm
       exact hkerinv (incl γ) m hm
     · intro γ u m hu hm hum
       exact hβe (incl γ) u m hu hm hum
 
-
-theorem s15k_jp_subgroupOf_commutator {G : Type*} [Group G] (O : Subgroup G) :
-    ⁅O, O⁆.subgroupOf O = _root_.commutator ↥O := by
-  apply Subgroup.map_injective O.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le (s15k_jp_comm_le O), Subgroup.map_subtype_commutator]
-
-theorem s15k_jp_commutator_index_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (_root_.commutator A).index = (_root_.commutator B).index := by
-  have h : (_root_.commutator A).map (e : A →* B) = _root_.commutator B := by
-    rw [commutator, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      MonoidHom.range_eq_top.2 e.surjective]
-    rfl
-  rw [← h]
-  exact (Subgroup.index_map_equiv (_root_.commutator A) e).symm
 
 theorem s15k_jp_nat_perfect {W : Type} [CommGroup W] {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] {Γ : Subgroup (Matrix.GeneralLinearGroup ι K)}

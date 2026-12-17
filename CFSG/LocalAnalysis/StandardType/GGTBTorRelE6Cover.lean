@@ -241,17 +241,6 @@ theorem card_ker_dvd_gcd_recipe_twE6 {n : ℕ} (hn : 2 ≤ n) {K L : Type}
       (fun c => by rw [frobQ_apply])).1
   exact hdiv.trans (hc ▸ Subgroup.card_dvd_of_le hπk)
 
-private theorem coprime_two_pow_sub_one_add_one {n : ℕ} (hn : 1 ≤ n) :
-    Nat.Coprime (2 ^ n - 1) (2 ^ n + 1) := by
-  have hodd : Odd (2 ^ n - 1) := by
-    obtain ⟨k, hk⟩ := (Nat.even_pow.mpr ⟨even_two, by omega⟩ : Even (2 ^ n))
-    exact ⟨k - 1, by have := (Nat.one_le_two_pow (n := n)); omega⟩
-  have hsum : 2 ^ n + 1 = (2 ^ n - 1) + 2 := by
-    have := (Nat.one_le_two_pow (n := n))
-    omega
-  rw [hsum, Nat.coprime_self_add_right]
-  exact hodd.coprime_two_right
-
 theorem coprime_card_ker_recipe_E6_relative {n : ℕ} (hn : 1 ≤ n)
     {K L : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2 ^ n)
     [Group L] [Finite L] (ψ : L →* RecipeGroup .E6 K)
@@ -260,7 +249,7 @@ theorem coprime_card_ker_recipe_E6_relative {n : ℕ} (hn : 1 ≤ n)
   have hdiv := (card_ker_dvd_gcd_recipe_E6 ψ hψ hker hperf).trans
     (Nat.gcd_dvd_right 3 (Nat.card K - 1))
   rw [hK] at hdiv
-  exact Nat.Coprime.of_dvd_right hdiv (coprime_two_pow_sub_one_add_one hn).symm
+  exact Nat.Coprime.of_dvd_right hdiv (LocalAnalysis.UniquenessCase.UC22.uc22pwsu3_coprime_two_pow hn).symm
 
 theorem coprime_card_ker_recipe_twE6_relative {n : ℕ} (hn : 2 ≤ n)
     {K L : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -270,6 +259,6 @@ theorem coprime_card_ker_recipe_twE6_relative {n : ℕ} (hn : 2 ≤ n)
   exact Nat.Coprime.of_dvd_right
     ((card_ker_dvd_gcd_recipe_twE6 hn hK ψ hψ hker hperf).trans
       (Nat.gcd_dvd_right 3 (2 ^ n + 1)))
-    (coprime_two_pow_sub_one_add_one (by omega))
+    (LocalAnalysis.UniquenessCase.UC22.uc22pwsu3_coprime_two_pow (by omega))
 
 end CFSG.StandardType

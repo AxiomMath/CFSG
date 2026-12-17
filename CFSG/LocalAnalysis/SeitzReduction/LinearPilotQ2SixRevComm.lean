@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixRevCommBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2FiveSixKinds
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -99,7 +102,7 @@ theorem mem_centralizer_of_conj_eq_mul {S : Set H} {Z : Subgroup H}
             rw [commutatorElement_def, commutatorElement_def]; group
         _ = ⁅y₁, y₂⁆ := by
             rw [e₁, e₂]
-            exact commutatorElement_mul_right_mul_right_of_commute (hMZ y₂ hy₂ z₁ hz₁).symm
+            exact commutatorElement_mul_eq (hMZ y₂ hy₂ z₁ hz₁).symm
               (hMZ y₁ hy₁ z₂ hz₂).symm (hZ z₁ hz₁ z₂ hz₂)
     rw [mem_centralizer_singleton_iff]
     rw [mul_inv_eq_iff_eq_mul] at hconj

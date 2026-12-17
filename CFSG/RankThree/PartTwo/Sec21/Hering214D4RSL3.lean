@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering214L3Std
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -325,7 +326,7 @@ theorem four_group_of_eigen [CharP F 2] {ω : F} (hω : ω ^ 2 + ω + 1 = 0)
     intro x hx
     exact hnorm x hx
   refine ⟨Subgroup.closure ({A 1, A ω} : Set (Matrix.SpecialLinearGroup (Fin 3) F)),
-    isElemAbelian_closure_pair haa hbb hab, card_closure_pair haa hbb hab ha1 hb1 hne,
+    LocalAnalysis.WeakClosure81.Sp44.w183finSp44_isElemAbelian_closure_pair haa hbb hab, card_closure_pair haa hbb hab ha1 hb1 hne,
     fun u hu => hle hu, A 1, hgen1, ?_⟩
   intro heq
   rw [hconj 1, one_mul] at heq

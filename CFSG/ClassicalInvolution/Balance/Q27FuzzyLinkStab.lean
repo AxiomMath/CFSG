@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.Q27FuzzyBalance
 public import CFSG.ClassicalInvolution.Balance.Q27FuzzyLinkModel
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyConnToral
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -252,7 +253,7 @@ theorem reflTransGen_frameLink_of_comp_free (hinv : ConjInvariant 𝒞) (hp2 : p
     FuzzyFrameOn.map hinv hb.frame g
   have haB'' : a ∈ fuzzyVertices p f 𝒞 (B.map (MulAut.conj g).toMonoidHom) := by
     have := mem_fuzzyVertices_map hinv hb.vertex g
-    rwa [conj_eq_of_mem_centralizer_singleton hg] at this
+    rwa [t_conj_of_mem_C hg] at this
   have ht₂B'' : t₂ ∈ B.map (MulAut.conj g).toMonoidHom := hgt ▸ conj_mem_conjSub ht₁B
   have hB'c := hB'
   obtain ⟨-, -, -, -, hel', -, -⟩ := hB'c

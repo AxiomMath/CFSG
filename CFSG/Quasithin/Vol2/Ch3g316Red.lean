@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3zCmp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellElem
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -27,7 +34,7 @@ theorem commutator_twoResidual_pCoreOf_le {H T M₂ R : Subgroup G} (hmp : MinPa
     have hjR : j ∈ R := hJR hj
     have hjT : j ∈ T := hRT hjR
     refine ⟨hTH hjT, hQn (hTH hjT), fun q hq => ⟨?_, ?_⟩⟩
-    · have hqT : q ∈ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow hq
+    · have hqT : q ∈ T := pCoreOf_le_of_isSylowTwoOf hmp.isSylow hq
       have h1 : q * j⁻¹ * q⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp (hTR hqT) _).mp (R.inv_mem hjR)
       have e : j * q * j⁻¹ * q⁻¹ = j * (q * j⁻¹ * q⁻¹) := by group
       rw [e]
@@ -61,7 +68,7 @@ theorem d125_noquad (hB : B69One) {H T M₂ U L N A : Subgroup G} (hmp : MinPara
     have hCA : centralizerMod L A N = A := le_antisymm (centralizerMod_le_left _ _ _)
       fun b hb => ⟨hb, hHL (hAH hb), hall b hb⟩
     rw [hCA, Subgroup.relIndex_self] at hlt
-    exact absurd hlt (not_lt.mpr (Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero _ _)))
+    exact absurd hlt (not_lt.mpr (Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero_of_finite' _ _)))
   have hStrong := isStrongFFModule_autOn_secImg hE hNL hHL hHN hAH hAe hnt hlt
   set A_ := Subgroup.normalizer (L : Set G) with hAdef
   set E := secImg A_ L N with hEdef
@@ -121,41 +128,16 @@ theorem d125_noquad (hB : B69One) {H T M₂ U L N A : Subgroup G} (hmp : MinPara
   exact hB E hsq' X _ _ ⟨↥H, inferInstance, inferInstance, hsqtk.2, hsqtk.1, φ, hφsurj⟩ hmpX hO2
     hStrong
 
-omit [Finite G] in
-theorem le_normalizer_centralizer {H V : Subgroup G}
-    (hHV : H ≤ Subgroup.normalizer (V : Set G)) :
-    H ≤ Subgroup.normalizer ((Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (V : Set G), ∀ c ∈ Subgroup.centralizer (V : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro v hv
-    have hv' : g⁻¹ * v * g ∈ V := (Subgroup.mem_normalizer_iff''.mp hg v).mp hv
-    have h1 := hc _ hv'
-    calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * v := by group
-  intro g hg
-  refine B6.mem_normalizer_of_forall_mem (fun c hc => key g (hHV hg) c hc) fun c hc => ?_
-  simpa using key g⁻¹ (Subgroup.inv_mem _ (hHV hg)) c hc
-
 theorem le_pCoreOf_of_le_centralizer {H T M₂ V X : Subgroup G} (hmp : MinParabolic H T M₂)
     (hHV : H ≤ Subgroup.normalizer (V : Set G))
     (hK : ¬ twoResidual H ≤ Subgroup.centralizer (V : Set G)) (hXH : X ≤ H) (hX : IsPGroup 2 X)
     (hXV : X ≤ Subgroup.centralizer (V : Set G)) : X ≤ pCoreOf 2 H := by
   have hCn : H ≤ Subgroup.normalizer ((H ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) :
       Set G) := fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer hHV hg⟩
+    ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer_of_le_normalizer hHV hg⟩
   have hCJ := hmp.le_kerIn_of_not_twoResidual_le inf_le_left hCn
     (fun hle => hK (hle.trans inf_le_right))
   exact hmp.le_pCoreOf_of_isPGroup_of_le_kerIn hX (le_inf hXH hXV |>.trans hCJ)
-
-omit [Finite G] in
-theorem exists_isMaxElemAbelian_not_le_pCoreOf {T Q : Subgroup G} (hJ : ¬ thompsonJ T ≤ Q) :
-    ∃ A : Subgroup G, IsMaxElemAbelian T A ∧ ¬ A ≤ Q := by
-  by_contra hall
-  push Not at hall
-  exact hJ (iSup₂_le fun A hA => hall A hA)
 
 theorem relIndex_centralizer_le {T A U : Subgroup G} (hA : IsMaxElemAbelian T A) (hUT : U ≤ T)
     (hUe : IsElemAbelian 2 U) :
@@ -248,7 +230,7 @@ theorem isChiefSeriesFrom_one (hB1 : B69One) {H T M₂ U A : Subgroup G}
     rw [← Subgroup.inf_relIndex_left, ← hCA, inf_comm]
   have hk2 : 2 ≤ B.relIndex A := by
     have hne : B.relIndex A ≠ 1 := fun h => hAQ ((Subgroup.relIndex_eq_one.mp h).trans inf_le_right)
-    have hpos := Nat.pos_of_ne_zero (relIndex_ne_zero B A)
+    have hpos := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' B A)
     omega
   have hk : ∀ L N : Subgroup G, IsChiefStep H U L N → ¬ IsCentralStep H L N →
       B.relIndex A ≤ (centralizerMod L N A).relIndex N := by
@@ -282,7 +264,7 @@ theorem isChiefSeriesFrom_one (hB1 : B69One) {H T M₂ U A : Subgroup G}
     intro h0
     apply hK
     have h := D14.commutator_eq_bot_of_zero hUp hn h0
-    rw [F6.twoResidual_eq_oTwoUpper, ← Subgroup.commutator_eq_bot_iff_le_centralizer,
+    rw [H13.twoResidual_eq_oTwoUpper_bridge, ← Subgroup.commutator_eq_bot_iff_le_centralizer,
       Subgroup.commutator_comm]
     exact h
   have : n = 1 := by omega
@@ -300,15 +282,15 @@ theorem exists_reducedModule (hB1 : B69One) {H T M₂ R U : Subgroup G}
     IsTwoReducedIn H ⁅U, twoResidual H⁆ ∧
       ¬ thompsonJ T ≤ Subgroup.centralizer ((⁅U, twoResidual H⁆ : Subgroup G) : Set G) := by
   have hTH : T ≤ H := hmp.isSylow.1
-  have hQHT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow
+  have hQHT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hmp.isSylow
   have hUT : U ≤ T := (hUQ.trans inf_le_right).trans hQHT
   have hUH : U ≤ H := hUT.trans hTH
   have hUp : IsPGroup 2 U := hmp.isSylow.2.1.to_le hUT
   have hKH : twoResidual H ≤ H := twoResidual_le H
-  have hKo : twoResidual H = oTwoUpper H := F6.twoResidual_eq_oTwoUpper H
+  have hKo : twoResidual H = oTwoUpper H := H13.twoResidual_eq_oTwoUpper_bridge H
   have hUa : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := (B6.isElemAbelian_iff.mp hUe).1
   have hKQ := commutator_twoResidual_pCoreOf_le hmp hRT hTR hJR hJH hQn
-  obtain ⟨A, hA, hAQ⟩ := exists_isMaxElemAbelian_not_le_pCoreOf hJH
+  obtain ⟨A, hA, hAQ⟩ := S15223.exists_isMaxElemAbelian_not_le hJH
   have hBC : A ⊓ pCoreOf 2 H ≤ Subgroup.centralizer (U : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun u hu =>
       (Subgroup.mem_centralizer_iff.mp (hUC hu) x ⟨hJR (B6.le_thompsonJ hA hx.1), hx.2⟩).symm
@@ -347,9 +329,9 @@ theorem exists_reducedModule (hB1 : B69One) {H T M₂ R U : Subgroup G}
   have hVU : ⁅U, twoResidual H⁆ ≤ U :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hKH.trans hUn)
   have hHV : H ≤ Subgroup.normalizer ((⁅U, twoResidual H⁆ : Subgroup G) : Set G) :=
-    D14.le_normalizer_commutator hUn (le_normalizer_twoResidual H)
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hUn (le_normalizer_twoResidual H)
   have hVH : ⁅U, twoResidual H⁆ ≤ H := hVU.trans hUH
-  have hVe : IsElemAbelian 2 ⁅U, twoResidual H⁆ := Setup.Campbell.isElemAbelian_mono hUe hVU
+  have hVe : IsElemAbelian 2 ⁅U, twoResidual H⁆ := RankThree.S4Free.isElemAbelian_of_le hUe hVU
   have hKV : ¬ twoResidual H ≤
       Subgroup.centralizer ((⁅U, twoResidual H⁆ : Subgroup G) : Set G) := by
     intro hle
@@ -367,18 +349,18 @@ theorem exists_reducedModule (hB1 : B69One) {H T M₂ R U : Subgroup G}
       with hC₀
     have hC₀n : H ≤ Subgroup.normalizer (C₀ : Set G) := fun g hg =>
       Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer hHV hg⟩
+        ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer_of_le_normalizer hHV hg⟩
     have hC₀J : C₀ ≤ kerIn M₂ H := hmp.le_kerIn_of_not_twoResidual_le inf_le_left hC₀n
       (fun hle => hKV (hle.trans inf_le_right))
     have hDC₀ : ∀ d ∈ D, ∃ k : ℕ, d ^ 2 ^ k ∈ C₀ := fun d hd => by
       obtain ⟨k, hk⟩ := hD2 d hd
       exact ⟨k, H.pow_mem (hDH hd) _, hk⟩
-    obtain ⟨n, hn⟩ := B6.exists_relIndex_eq_two_pow (hDH.trans hC₀n) hDC₀
+    obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow' (hDH.trans hC₀n) hDC₀
     have hD'n : H ≤ Subgroup.normalizer ((D ⊔ C₀ : Subgroup G) : Set G) :=
-      D14.le_normalizer_sup hDn hC₀n
+      le_normalizer_sup' hDn hC₀n
     have hD'2 : ∀ d ∈ D ⊔ C₀, ∃ k : ℕ, d ^ 2 ^ k ∈ C₀ := fun d hd =>
       ⟨n, B6.pow_mem_of_relIndex_eq_two_pow (sup_le (hDH.trans hC₀n) Subgroup.le_normalizer)
-        ((B6.relIndex_sup_eq_of_le_normalizer (hDH.trans hC₀n)).trans hn) d hd⟩
+        ((relIndex_sup_of_le_normalizer_ctl (hDH.trans hC₀n)).trans hn) d hd⟩
     have hD'C₀ := hmp.le_of_isTwoQuotient_of_pCoreOf_le hC₀n (le_inf (pCoreOf_le 2 H) hQcV)
       (hC₀J.trans kerIn_le) le_sup_right (sup_le hDH inf_le_left) hD'n hD'2
     exact (le_sup_left.trans hD'C₀).trans inf_le_right

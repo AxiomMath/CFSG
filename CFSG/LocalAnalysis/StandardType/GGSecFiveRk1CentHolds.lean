@@ -18,9 +18,9 @@ private theorem bstar_le_normalizer_of_routeCfg {G : Type} [Group G] [Finite G] 
     (hcfg : GGSecFiveRouteCfg p B Bs x L D J 𝒦) {X : Subgroup G} (hX : X = L ∨ X ∈ 𝒦) :
     Bs ≤ Subgroup.normalizer (X : Set G) := by
   rcases hX with rfl | hK
-  · exact GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1
+  · exact ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1
   · obtain ⟨y, hy⟩ := hcfg.2.2.2.1.2 X hK
-    exact GGDichotomy.le_normalizer_of_innerDiagOn (hcfg.1.2.2.1.2 y X hy)
+    exact ggInnerDiagOn_le_normalizer (hcfg.1.2.2.1.2 y X hy)
 
 end SecFiveRk1C
 

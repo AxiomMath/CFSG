@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019SpModelsThree
 import CFSG.RankThree.PartOne.KC.OrthogonalDerivedInLayer
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockDet
 public import CFSG.RankThree.PartOne.KC.OrthogonalSelfDualBlock
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.RingTheory.LocalRing.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic_2
 
 public section
 
@@ -21,17 +25,6 @@ open scoped commutatorElement
 section Pull
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-private theorem mem_commutator_subtype' {G : Type*} [Group G] {Γ : Subgroup G} {y : Γ}
-    (hy : (y : G) ∈ ⁅Γ, Γ⁆) : y ∈ commutator Γ := by
-  rw [← Subgroup.map_subtype_commutator] at hy
-  obtain ⟨z, hz, hzy⟩ := hy
-  rwa [show y = z from Subtype.ext hzy.symm]
-
-private theorem map_commutator_mulEquiv' {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (commutator G).map e.toMonoidHom = commutator H := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator, Subgroup.map_top,
-    (MonoidHom.range_eq_top (f := e.toMonoidHom)).2 e.surjective]
 
 theorem exists_three_of_modelThree_orth {R : Type*} [Field R] {W : Submodule K V} [Module R W]
     {Γ : Subgroup (LinearMap.GeneralLinearGroup R W)} {A : Subgroup (V ≃ₗ[K] V)} (φ : A ≃* Γ)
@@ -52,11 +45,11 @@ theorem exists_three_of_modelThree_orth {R : Type*} [Field R] {W : Submodule K V
     intro y hy
     rw [← Subgroup.map_subtype_commutator]
     refine ⟨φ.symm y, ?_, rfl⟩
-    rw [← map_commutator_mulEquiv' φ.symm]
+    rw [← sk_map_commutator φ.symm]
     exact ⟨y, hy, rfl⟩
   refine ⟨(P₀.subgroupOf Γ).map ψ, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
-    exact hψcomm y (mem_commutator_subtype' (hP₀Γ (Subgroup.mem_subgroupOf.1 hy)))
+    exact hψcomm y (mem_commutator_subtype (hP₀Γ (Subgroup.mem_subgroupOf.1 hy)))
   · exact (hP₀3.of_equiv (Subgroup.subgroupOfEquivOfLe hP₀le).symm).map ψ
   · rw [Subgroup.card_map_of_injective hψinj,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP₀le).toEquiv]
@@ -65,7 +58,7 @@ theorem exists_three_of_modelThree_orth {R : Type*} [Field R] {W : Submodule K V
     have hy1 : (y : LinearMap.GeneralLinearGroup R W) = 1 := by
       refine hP₀Z _ (Subgroup.mem_subgroupOf.1 hy) fun j hj => ?_
       have hjΓ : j ∈ Γ := Subgroup.commutator_le_self Γ hj
-      have hz := hψcomm ⟨j, hjΓ⟩ (mem_commutator_subtype' hj)
+      have hz := hψcomm ⟨j, hjΓ⟩ (mem_commutator_subtype hj)
       have h1 := hcomm _ hz
       rw [← map_mul, ← map_mul] at h1
       exact congrArg Subtype.val (hψinj h1)
@@ -91,7 +84,7 @@ theorem exists_three_of_modelThree_orth {R : Type*} [Field R] {W : Submodule K V
       have h1 := hφ ⟨ψ y, (φ.symm y).2⟩ z z.2
       rw [hφy] at h1
       rw [LinearMap.sub_apply, one_apply_eq_self, LinearMap.sub_apply, one_apply_eq_self,
-        Submodule.coe_sub, LinearEquiv.coe_coe]
+        Submodule.coe_sub, LinearEquiv.coe_toLinearMap]
       rw [← h1]
     rw [sq, mul_apply_eq_comp, hsub ⟨v, hv⟩, hsub, ← mul_apply_eq_comp, ← sq, hq,
       LinearMap.zero_apply, Submodule.coe_zero]
@@ -117,49 +110,6 @@ section Special
 variable {K V : Type*} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
 
-private theorem sq_inv_sub_one_eq_zero_three {R : Type*} [Ring R] (u : Rˣ)
-    (hu : ((u : R) - 1) ^ 2 = 0) : (((u⁻¹ : Rˣ) : R) - 1) ^ 2 = 0 := by
-  have hab : (u : R) * ((u⁻¹ : Rˣ) : R) = 1 := u.mul_inv
-  have hba : ((u⁻¹ : Rˣ) : R) * (u : R) = 1 := u.inv_mul
-  have e1 : ((u⁻¹ : Rˣ) : R) - 1 = -(((u : R) - 1) * ((u⁻¹ : Rˣ) : R)) := by
-    rw [sub_mul, hab, one_mul, neg_sub]
-  have e2 : ((u⁻¹ : Rˣ) : R) * ((u : R) - 1) = ((u : R) - 1) * ((u⁻¹ : Rˣ) : R) := by
-    rw [mul_sub, sub_mul, hba, hab, mul_one, one_mul]
-  calc (((u⁻¹ : Rˣ) : R) - 1) ^ 2
-      = ((u : R) - 1) * (((u⁻¹ : Rˣ) : R) * ((u : R) - 1)) * ((u⁻¹ : Rˣ) : R) := by
-        rw [sq, e1, neg_mul_neg, mul_assoc, mul_assoc, mul_assoc]
-    _ = ((u : R) - 1) ^ 2 * (((u⁻¹ : Rˣ) : R) * ((u⁻¹ : Rˣ) : R)) := by
-        rw [e2, sq, mul_assoc, mul_assoc, mul_assoc]
-    _ = 0 := by rw [hu, zero_mul]
-
-private theorem sq_inv_sub_one_eq_zero_gl_three {E M : Type*} [CommRing E] [AddCommGroup M]
-    [Module E M] (u : LinearMap.GeneralLinearGroup E M) (hu : ((u : M →ₗ[E] M) - 1) ^ 2 = 0) :
-    (((u⁻¹ : LinearMap.GeneralLinearGroup E M) : M →ₗ[E] M) - 1) ^ 2 = 0 :=
-  sq_inv_sub_one_eq_zero_three u hu
-
-omit [Finite K] in
-private theorem eq_zero_of_orbit_others' (hx : OddOrderIsometry Q p x) {h : K[X]}
-    (hh : h ∈ primaryFactors x.toLinearMap) {f : V →ₗ[K] V}
-    (h1 : ∀ v ∈ primaryComponent x.toLinearMap h, f v = 0)
-    (h2 : ∀ v ∈ primaryComponent x.toLinearMap (reciprocalPolynomial h), f v = 0)
-    (h3 : ∀ v ∈ othersSpace x.toLinearMap h, f v = 0) : f = 0 := by
-  have hle : orbitSpace x.toLinearMap h ⊔ othersSpace x.toLinearMap h ≤ LinearMap.ker f :=
-    sup_le (sup_le (fun v hv => LinearMap.mem_ker.2 (h1 v hv))
-      (fun v hv => LinearMap.mem_ker.2 (h2 v hv))) (fun v hv => LinearMap.mem_ker.2 (h3 v hv))
-  rw [(hx.isCompl_orbit_others hh).sup_eq_top, top_le_iff, LinearMap.ker_eq_top] at hle
-  exact hle
-
-private theorem nine_le_card_of_ne_three' {F : Type*} [Field F] [Finite F] [CharP F 3]
-    (h : Nat.card F ≠ 3) : 9 ≤ Nat.card F := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 3
-  rw [Nat.card_eq_fintype_card, hn] at h ⊢
-  have hn2 : 2 ≤ (n : ℕ) := by
-    by_contra hlt
-    exact h (by rw [show (n : ℕ) = 1 by have := n.pos; omega, pow_one])
-  calc 9 = 3 ^ 2 := by norm_num
-    _ ≤ 3 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) hn2
-
 private theorem dvd_card_sub_one_of_orderOf_unit {E : Type*} [Field E] [Finite E] {u : Eˣ} {p : ℕ}
     (hu : orderOf u = p) : p ∣ Nat.card E - 1 := by
   classical
@@ -177,7 +127,7 @@ theorem orthBlockThree_paired [CharP K 3] (hx : OddOrderIsometry Q p x) (hp : p.
     charP_of_injective_algebraMap (algebraMap K (AdjoinRoot h)).injective 3
   set φ := pairedBlockEquiv hx hh hne
   have hE9 : 9 ≤ Nat.card (AdjoinRoot h) := by
-    refine nine_le_card_of_ne_three' fun h3 => ?_
+    refine nine_le_card_of_ne_three fun h3 => ?_
     obtain ⟨hl0, hord⟩ := hx.orderOf_root hp hh hne1
     have hdvd := dvd_card_sub_one_of_orderOf_unit hord
     rw [h3] at hdvd
@@ -203,7 +153,7 @@ theorem orthBlockThree_paired [CharP K 3] (hx : OddOrderIsometry Q p x) (hp : p.
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr hiso
   have hcomm : Commute ((u : V ≃ₗ[K] V) : V →ₗ[K] V) x.toLinearMap :=
     LinearMap.ext fun v => hcx v
-  have hGi := sq_inv_sub_one_eq_zero_gl_three (φ uA) hγ
+  have hGi := sq_inv_sub_one_eq_zero_gl (φ uA) hγ
   have hinvact : ∀ v (hv : v ∈ primaryComponent x.toLinearMap h),
       (u : V ≃ₗ[K] V).symm v = (((((φ uA)⁻¹ : BlockGL x h) :
         Module.End (AdjoinRoot h) (primaryComponent x.toLinearMap h)) ⟨v, hv⟩ :
@@ -223,14 +173,14 @@ theorem orthBlockThree_paired [CharP K 3] (hx : OddOrderIsometry Q p x) (hp : p.
     have h1 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hmemO
       ((u : V ≃ₗ[K] V).symm v) y
     rw [LinearEquiv.apply_symm_apply] at h1
-    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap,
       QuadraticMap.polar_sub_right, h1, hinvact v hv, LinearMap.sub_apply, one_apply_eq_self,
       Submodule.coe_sub, QuadraticMap.polar_sub_left]
   have hpres : ∀ y ∈ primaryComponent x.toLinearMap (reciprocalPolynomial h),
       (((u : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) y ∈
         primaryComponent x.toLinearMap (reciprocalPolynomial h) :=
     fun y hy => Submodule.sub_mem _ (apply_mem_primaryComponent hcomm hy) hy
-  apply eq_zero_of_orbit_others' hx hh
+  apply eq_zero_of_orbit_others hx hh
   · exact hWq
   · intro w hw
     apply hx.eq_zero_of_polar_paired_right hh
@@ -243,7 +193,7 @@ theorem orthBlockThree_paired [CharP K 3] (hx : OddOrderIsometry Q p x) (hp : p.
   · intro v hv
     have h1 : (u : V ≃ₗ[K] V) v = v := hoth v hv
     have h0 : (((u : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) v = 0 := by
-      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h1, sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, h1, sub_self]
     rw [sq, mul_apply_eq_comp, h0, map_zero]
 
 open CFSG.LocalAnalysis.ComponentInitial
@@ -280,7 +230,7 @@ theorem orthBlockThree_selfDual [CharP K 3] (hx : OddOrderIsometry Q p x) (hp : 
     rw [hE.bar_apply, frobPow_apply, hK, ← pow_mul]
   have : Finite hE.fixedField := Finite.of_injective _ Subtype.val_injective
   have hE₀9 : 9 ≤ Nat.card hE.fixedField := by
-    refine nine_le_card_of_ne_three' fun h3 => ?_
+    refine nine_le_card_of_ne_three fun h3 => ?_
     rw [UnitaryFieldData.card_fixedField] at h3
     obtain ⟨hl0, hord⟩ := hx.orderOf_root hp hh hne1
     have hdvd := dvd_card_sub_one_of_orderOf_unit hord
@@ -354,13 +304,13 @@ theorem orthBlockThree_selfDual [CharP K 3] (hx : OddOrderIsometry Q p x) (hp : 
     fun u hu hcent hcube => ?_⟩
   obtain ⟨huA, -, hWq⟩ := hPq u hu hcent hcube
   have hoth := (mem_supportedBlock.1 huA).2
-  apply eq_zero_of_orbit_others' hx hh hWq
+  apply eq_zero_of_orbit_others hx hh hWq
   · rw [← hself]
     exact hWq
   · intro v hv
     have h1 : (u : V ≃ₗ[K] V) v = v := hoth v hv
     have h0 : (((u : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) v = 0 := by
-      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h1, sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, h1, sub_self]
     rw [sq, mul_apply_eq_comp, h0, map_zero]
 
 end Special

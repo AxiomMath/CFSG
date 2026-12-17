@@ -15,22 +15,6 @@ section Bridge
 
 variable {G : Type*} [Group G]
 
-theorem open_isSubnormal_top_of_mathlib {H : Subgroup G} (h : H.IsSubnormal) :
-    CFSG.Open.IsSubnormal H ⊤ :=
-  CFSG.Open.IsSubnormal.of_mathlib h
-
-theorem mathlib_isSubnormal_of_open_top {H : Subgroup G} (h : CFSG.Open.IsSubnormal H ⊤) :
-    H.IsSubnormal :=
-  CFSG.Open.IsSubnormal.top_iff.1 h
-
-theorem open_isSubnormal_of_subgroupOf {X K : Subgroup G} (hKX : K ≤ X)
-    (h : (K.subgroupOf X).IsSubnormal) : CFSG.Open.IsSubnormal K X :=
-  (CFSG.Open.IsSubnormal.iff_subgroupOf hKX).2 h
-
-theorem subgroupOf_isSubnormal_of_open {X K : Subgroup G} (h : CFSG.Open.IsSubnormal K X) :
-    (K.subgroupOf X).IsSubnormal :=
-  CFSG.Open.IsSubnormal.subgroupOf h
-
 end Bridge
 
 section CComp
@@ -40,7 +24,7 @@ variable {G : Type} [Group G]
 theorem mem_cComp_of_isComponentIn {K X : Subgroup G} (h : IsComponentIn K X) : K ∈ cComp X := by
   have hq : CFSG.IsQuasisimple ↥K := BenderBranch.isQuasisimple_of_isComponentIn h
   have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hq.1
-  refine ⟨?_, hperf, open_isSubnormal_of_subgroupOf h.1 h.2.2, ?_⟩
+  refine ⟨?_, hperf, AGLEmbeddingD2.Tits.GN516.isSubnormal_of_mathlib h.1 h.2.2, ?_⟩
   · intro hb
     have := CFSG.LocalCores.isQuasisimple_nontrivial hq
     exact (Subgroup.nontrivial_iff_ne_bot K).mp this hb
@@ -62,7 +46,7 @@ theorem isComponentIn_of_mem_cComp {K X : Subgroup G} (h : K ∈ cComp X)
     (hq : CFSG.IsQuasisimple ↥K) : IsComponentIn K X :=
   ⟨le_of_mem_cComp h,
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (le_of_mem_cComp h)).symm hq,
-    subgroupOf_isSubnormal_of_open (subnormal_of_mem_cComp h)⟩
+    ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary (subnormal_of_mem_cComp h)⟩
 
 variable [Finite G]
 
@@ -71,7 +55,7 @@ theorem oddCore_le_center_of_quasisimple {L : Subgroup G} (hq : CFSG.IsQuasisimp
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq (inferInstance : (CFSG.oddCore ↥L).Normal) with
     h | h
   · exfalso
-    have hodd : Odd (Nat.card (CFSG.oddCore ↥L)) := EscapingLocal.odd_card_oddCore L
+    have hodd : Odd (Nat.card (CFSG.oddCore ↥L)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
     rw [h, Subgroup.card_top] at hodd
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr heven)
   · exact h
@@ -124,7 +108,7 @@ theorem pCore_le_center_of_oddCore_quotient (hQ : CFSG.IsQuasisimple (Q ⧸ CFSG
       refine P.mul_mem ?_ (P.inv_mem hx)
       have := hPn.conj_mem x hx y
       simpa [mul_assoc] using this
-    have hodd : Odd (Nat.card O) := EscapingLocal.odd_card_oddCore Q
+    have hodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Q
     have hord : orderOf (y * x * y⁻¹ * x⁻¹) = 1 := by
       obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hP2 ⟨_, hcP⟩
       have hk' : orderOf (y * x * y⁻¹ * x⁻¹) = 2 ^ k := (Subgroup.orderOf_coe (⟨_, hcP⟩ : P)).trans hk
@@ -142,23 +126,6 @@ theorem pCore_le_center_of_oddCore_quotient (hQ : CFSG.IsQuasisimple (Q ⧸ CFSG
     have h1 : y * x * y⁻¹ * x⁻¹ = 1 := orderOf_eq_one_iff.mp hord
     calc y * x = y * x * y⁻¹ * x⁻¹ * (x * y) := by group
       _ = x * y := by rw [h1, one_mul]
-
-theorem pCore_le_center_of_isQuasisimple (hQ : CFSG.IsQuasisimple Q) :
-    CFSG.pCore 2 Q ≤ Subgroup.center Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPn : (CFSG.pCore 2 Q).Normal := inferInstance
-  have hP2 : IsPGroup 2 (CFSG.pCore 2 Q) := CFSG.pCore_isPGroup
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ hPn with h | h
-  · exfalso
-    have hall : IsPGroup 2 Q := by
-      rw [h] at hP2
-      exact hP2.of_equiv Subgroup.topEquiv
-    have hnil : Group.IsNilpotent Q := IsPGroup.isNilpotent hall
-    have hsolv : Group.IsSolvable Q := inferInstance
-    have hnt : Nontrivial Q := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-    have hperf : Group.IsPerfect Q := hQ.1
-    exact Group.IsPerfect.not_isSolvable Q hsolv
-  · exact h
 
 theorem center_le_pCore_of_oddCore_eq_bot (hO : CFSG.oddCore Q = ⊥) : Subgroup.center Q ≤ CFSG.pCore 2 Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -223,7 +190,7 @@ theorem oddTwoCore_eq_center {L : Subgroup G} (hq : CFSG.IsQuasisimple ↥L)
     rw [h2]
     exact pPrimeCore_quotient_eq_bot_of_eq (CFSG.oddCore ↥L) h1
   have hp : CFSG.pCore 2 (↥L ⧸ CFSG.oddCore ↥L) = Subgroup.center (↥L ⧸ CFSG.oddCore ↥L) :=
-    le_antisymm (pCore_le_center_of_isQuasisimple hq')
+    le_antisymm (H13.NQRigid.pCore_le_center_of_quasisimple hq')
       (center_le_pCore_of_oddCore_eq_bot hbot)
   unfold oddTwoCore
   rw [hp]

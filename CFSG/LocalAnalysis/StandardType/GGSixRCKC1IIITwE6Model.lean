@@ -102,7 +102,7 @@ theorem exists_twistedE6_model_of_row_III
   subst hp3
   have hσθ : SUσ.toRingHom = frobQ 2 1 := RingHom.ext fun c => by
     change SUσ c = frobQ 2 1 c
-    rw [rckSUc_sigma_apply, frobQ_apply, pow_one]
+    rw [RCKK1IIISU.su_sigma_apply, frobQ_apply, pow_one]
   obtain ⟨eC⟩ := nonempty_centerQuot_equiv_twistedE6_of_label hKq hlab hoddK
   have hsub : graphFixedRootGroup TwistTag.E6 SUF (frobQ 2 1) = twistedE6RootGroup SUF SUσ := by
     change graphFixedRootGroup TwistTag.E6 SUF (frobQ 2 1) =
@@ -147,7 +147,7 @@ theorem exists_twistedE6_model_of_row_III
   have hJ3' := glaPComponent_map_fixSubgroup π hπker.le ζ β hβ hπs Nat.prime_three hJ3
   obtain ⟨h, hh3, hh1, _D, _i, -, -, -, hcomp, -⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.S265.TE6.exists_twE6LineModel_of_glaPComponent_of_equiv
-      rckSUc_card rckSUc_sigma_apply eSU hβ3 hβ1 hJ3'
+      RCKK1IIISU.su_card RCKK1IIISU.su_sigma_apply eSU hβ3 hβ1 hJ3'
   let ε : ↥K →* ↥(twistedE6RootGroup SUF SUσ) := eSU.toMonoidHom.comp π
   have hkerε : ε.ker = Subgroup.center ↥K := by
     ext k

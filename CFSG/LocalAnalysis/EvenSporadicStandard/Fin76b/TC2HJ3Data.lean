@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Table
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.J3
-public import Certificates.Certificate25890
+import Certificates.Kernel.SporSch.PairJ3.C81Facts
+import Certificates.Kernel.Sporadic.OddCore.J3OutX25890Facts
 
 public section
 
@@ -19,7 +20,7 @@ theorem involution_conj_t0_j3P
   have ha2' : orderOf a = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by rw [pow_two]; exact ha2) ha1
-  obtain ⟨g, hg, hv | hv⟩ := hcls a (mem_sup_left ha) ha2'
+  obtain ⟨g, hg, hv | hv⟩ := hcls a (Subgroup.mem_sup_left ha) ha2'
   · exact ⟨g, hg, hv⟩
   · exfalso
     apply hP1
@@ -31,7 +32,7 @@ theorem outerEData_j3P :
     OuterEData ↥j3P := by
   classical
   obtain ⟨-, -, -, -, -, -, hSR, -, -⟩ :=
-    j3_centData
+    CertificateChecks.KernelSporSch.PJ3C81.concl
   have hSR' : CFSG.Sporadic.SmallOddCore.j3S ≤ j3R := hSR
   obtain ⟨e, he, -, -, hcardAut⟩ := ctuc_j3_full_automorphism_permutation_model
   have hfin : Finite (MulAut ↥j3P) :=
@@ -54,7 +55,7 @@ theorem outerEData_j3P :
     simp [MulAut.conj_apply]
   let φ : Equiv.Perm (Fin 6156) → MulAut ↥j3P := fun x => if h : x ∈ j3R then e ⟨x, h⟩ else 1
   have hφ : ∀ x (h : x ∈ j3R), φ x = e ⟨x, h⟩ := fun x h => dite_eq_left h
-  obtain ⟨K, E, hf⟩ := Certificates.certificate25890 φ ⟨t, hP0⟩ (Subtype.ext ht2)
+  obtain ⟨K, E, hf⟩ := CertificateChecks.KernelSpor.J3OutX25890.outerFacts25890 φ ⟨t, hP0⟩ (Subtype.ext ht2)
     (fun h => ht1' (congrArg Subtype.val h))
     (fun x hx y hy => by
       rw [hφ _ (hSR' (mul_mem hx hy)), hφ _ (hSR' hx), hφ _ (hSR' hy), ← map_mul]

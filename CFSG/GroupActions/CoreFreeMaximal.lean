@@ -59,7 +59,7 @@ theorem core_free_maximal_normal_sylow {G : Type*} [Group G] [Finite G] {M : Sub
   have : Group.IsNilpotent Q := Q.isPGroup.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (P'.subgroupOf Q) hlt
   rw [← Subgroup.subgroupOf_normalizer_eq hPQ] at hnc
-  obtain ⟨⟨x, hxQ⟩, hxN, hxP⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨⟨x, hxQ⟩, hxN, hxP⟩ := exists_mem_notMem_of_lt hnc
   rw [Subgroup.mem_subgroupOf] at hxN hxP
   have hxM : x ∈ M := hnorm ▸ hxN
   have hK : IsPGroup p (Q ⊓ M : Subgroup G) := Q.isPGroup.to_le inf_le_left

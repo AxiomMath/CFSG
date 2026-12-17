@@ -45,7 +45,7 @@ theorem card_cent_ceBar : Nat.card ↥(Five.G24 ⊓ Subgroup.centralizer
 
 theorem card_cent_H_le :
     Nat.card ↥(Subgroup.centralizer {cE} ⊓ CFSG.Sporadic.J4Schreier.H) ≤ 34560 := by
-  rw [H_eq_Hj]
+  rw [CertificateChecks.KernelJ4Count.H_eq_Hj']
   have hE : Nat.card ↥(Subgroup.centralizer ({cE} : Set J) ⊓ Eg uJ 11) ≤ 32 := by
     rw [inf_comm, card_cent_E]
   exact Five.card_centralizer_Hj_le' (m := 1080) (n := 32) cE_mem_Hj hE card_cent_ceBar

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma413One
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,14 +45,6 @@ theorem exists_ne_one_mem_coreActionKernel_of_card_sixteen
   have h8 := hAR _ h.footeFamilyType F' hF'2
   omega
 
-omit [Finite G] in
-theorem mem_normalizer_inf_of_mem {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  rw [mem_inf, mem_inf, ← mem_normalizer_iff.mp hA x, ← mem_normalizer_iff.mp hB x]
-
 theorem foote_lemma_4_13_sz
     (h : FooteSec4 G L) (h47 : FooteThm47Statement)
     (hST : GSThmB.SuzukiTausskyInput) (hAsc : Foote5.AschbacherCentralCoreInput)
@@ -85,7 +80,7 @@ theorem foote_lemma_4_13_sz
   have hKCD : K ⊓ C ≤ D := fun x hx =>
     mem_inf.mpr ⟨(mem_inf.mp hx).2, hKt (mem_inf.mp hx).1⟩
   have hDKC : D ≤ normalizer ((K ⊓ C : Subgroup G) : Set G) := fun d hd =>
-    mem_normalizer_inf_of_mem (mem_normalizer_footeK (hBN (mem_inf.mp hd).2))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_footeK (hBN (mem_inf.mp hd).2))
       (le_normalizer (mem_inf.mp hd).1)
   have hTKC := hT.inf_of_le_normalizer hKCD hDKC
   have hTKC' : T ⊓ (K ⊓ C) = T ⊓ K := by
@@ -116,14 +111,14 @@ theorem foote_lemma_4_13_sz
       exact hAinv x (mem_inf.mpr ⟨hxT, hxK⟩) hx2
   have htT : t ∈ T := by
     have htN : zpowers t ≤ normalizer (T : Set G) := zpowers_le.mpr
-      (mem_normalizer_of_forall_commute fun u hu => mem_centralizer_singleton_iff.mp (hTt hu))
+      (sixH_mem_normalizer_of_comm fun u hu => mem_centralizer_singleton_iff.mp (hTt hu))
     have hp : IsPGroup 2 ↥(T ⊔ zpowers t) :=
-      hT.isPGroup.to_sup_of_normal_left' (isPGroup_two_zpowers_of_sq_eq_one ht2') htN
+      hT.isPGroup.to_sup_of_normal_left' (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2') htN
     have hle : T ⊔ zpowers t ≤ D :=
       sup_le hTD (zpowers_le.mpr (mem_inf.mpr ⟨htC, mem_centralizer_singleton_iff.mpr rfl⟩))
     have h1 := hT.eq_of_le le_sup_left hle hp
     rw [← h1]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have hNA : ∀ n ∈ N, n * t * n⁻¹ ∈ A → n * t * n⁻¹ = t := fun n hn hnA =>
     hH t ht _ (hAK hnA) (ht.conj hn)
   have hconj2 : ∀ g : G, (g * t * g⁻¹) ^ 2 = 1 := fun g => by
@@ -141,7 +136,7 @@ theorem foote_lemma_4_13_sz
         _ = n * t * n⁻¹ := by rw [hct]
     rw [h2] at hgT ⊢
     exact hNA n hn (hTA _ hgT (hconj2 n))
-  obtain ⟨S, hS, hTS⟩ := exists_isSylowOf_ge_of_le
+  obtain ⟨S, hS, hTS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge
     (le_inf (fun x hx => hCN x (hTC hx)) hTt : T ≤ N ⊓ centralizer ({t} : Set G)) hT.isPGroup
   have hS₀' : IsSylowOf 2 S₀ (N ⊓ centralizer ({t} : Set G)) :=
     hS₀.of_le (le_inf hS₀N hS₀.le) inf_le_right
@@ -157,8 +152,8 @@ theorem foote_lemma_4_13_sz
   set y := g₁ * t * g₁⁻¹ with hy
   have hyt : y ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.mpr hg₁c
   have hy2 : y ^ 2 = 1 := hconj2 g₁
-  obtain ⟨c₁, hc₁, hc₁y⟩ := exists_conj_le_of_isSylowOf hSt (zpowers_le.mpr hyt)
-    (isPGroup_two_zpowers_of_sq_eq_one hy2)
+  obtain ⟨c₁, hc₁, hc₁y⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSt (zpowers_le.mpr hyt)
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one hy2)
   set g := c₁⁻¹ * g₁ with hgdef
   set t' := g * t * g⁻¹ with ht'def
   have ht'eq : t' = c₁⁻¹ * y * c₁ := by rw [ht'def, hgdef, hy]; group
@@ -177,14 +172,14 @@ theorem foote_lemma_4_13_sz
   have ht'K : t' ∈ normalizer (K : Set G) := mem_normalizer_footeK (hBN (hSt.le ht'S))
   have ht'T' : t' ∈ normalizer (T : Set G) := by
     rw [← hSC]
-    exact mem_normalizer_inf_of_mem (le_normalizer ht'S)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer ht'S)
       (normalizer_le_normalizer_coreActionKernel M ht'N)
-  have ht'R : t' ∈ normalizer (R : Set G) := mem_normalizer_inf_of_mem ht'T' ht'K
+  have ht'R : t' ∈ normalizer (R : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ht'T' ht'K
   have hcA : ∀ a ∈ A, t' * a * t'⁻¹ = a := fun a ha =>
     conj_eq_of_isCoverOverTwo_sz hRK hcov ht'K ht'R ht'2 (hAR' ha) (hA2 a ha)
   have hAgt : conjugate A g ≤ centralizer ({t} : Set G) := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 : t' * (g * x * g⁻¹) = (g * x * g⁻¹) * t' := by
       calc t' * (g * x * g⁻¹) = t' * (g * x * g⁻¹) * t'⁻¹ * t' := by group
         _ = (g * x * g⁻¹) * t' := by rw [hcA _ hx]
@@ -193,13 +188,13 @@ theorem foote_lemma_4_13_sz
       _ = g⁻¹ * (t' * (g * x * g⁻¹)) * g := by rw [h1]
       _ = t * x := by rw [ht'def]; group
   have hAgp : IsPGroup 2 (conjugate A g) :=
-    IsPGroup.of_card (n := 4) (by rw [card_conjugate_eq_card, hA16]; norm_num)
-  obtain ⟨c₂, hc₂, hc₂A⟩ := exists_conj_le_of_isSylowOf hSt hAgt hAgp
+    IsPGroup.of_card (n := 4) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hA16]; norm_num)
+  obtain ⟨c₂, hc₂, hc₂A⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSt hAgt hAgp
   set k := g * c₂ with hkdef
   have hAk : ∀ a ∈ A, k⁻¹ * a * k ∈ S := by
     intro a ha
     have h1 : g⁻¹ * a * g ∈ conjugate A g := by
-      rw [mem_conjugate_iff, show g * (g⁻¹ * a * g) * g⁻¹ = a by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * a * g) * g⁻¹ = a by group]
       exact ha
     have h2 := hc₂A _ h1
     rwa [show c₂⁻¹ * (g⁻¹ * a * g) * c₂ = k⁻¹ * a * k by rw [hkdef]; group] at h2
@@ -225,17 +220,17 @@ theorem foote_lemma_4_13_sz
     calc k * t * k⁻¹ = k * (k⁻¹ * t * k⁻¹⁻¹) * k⁻¹ := by rw [h2]
       _ = t := by group
   have hAkS : conjugate A k ≤ S := fun x hx => by
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := hAk _ hx
     rwa [show k⁻¹ * (k * x * k⁻¹) * k = x by group] at h1
   obtain ⟨u, huAk, hu1, huC⟩ := exists_ne_one_mem_coreActionKernel_of_card_sixteen h hAR hM
-    (sq_eq_one_of_mem_conjugate hA2 k) (by rw [card_conjugate_eq_card, hA16]) (hAkS.trans hSN)
+    (sq_eq_one_of_mem_conjugate hA2 k) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hA16]) (hAkS.trans hSN)
   have huT : u ∈ T := by
     rw [← hSC]
     exact mem_inf.mpr ⟨hAkS huAk, huC⟩
   have hu2 : u ^ 2 = 1 := sq_eq_one_of_mem_conjugate hA2 k u huAk
   have huo : orderOf u = 2 := orderOf_eq_prime hu2 hu1
-  have huA : k * u * k⁻¹ ∈ A := (mem_conjugate_iff.mp huAk)
+  have huA : k * u * k⁻¹ ∈ A := (SolAltLit.mem_conjugate_iff_conj.mp huAk)
   have huCC : ¬ FooteInCC M u := by
     intro hu
     have hut : u = t := hH t ht u (hAK (hTA u huT hu2)) hu

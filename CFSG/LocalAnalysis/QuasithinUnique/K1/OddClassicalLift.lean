@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.GroupTheory.PCore.CharacteristicPPrimeCore
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -216,7 +217,7 @@ theorem exists_odd_normal_of_torus [Finite G] {w x : G} (hw2 : w * w = 1) (hxL :
 
 theorem eq_bot_of_charTwo_odd_normal [Finite G] {K N : Subgroup G} (hK : CharTwo K) (hNK : N ≤ K)
     (hN : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N) (hodd : ¬ 2 ∣ Nat.card N) : N = ⊥ := by
-  have hchar := EscapingLocal.isCharacteristicP_of_charTwo hK
+  have hchar := Quasithin.Ch3E213M.isCharacteristicP_of_charTwo hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := (CFSG.characteristic_p_normal_prime_complement_trivial hchar).1
   have hN'n : (N.subgroupOf K).Normal := by

@@ -75,12 +75,6 @@ theorem F6_r_ne_one_of_A9 (hA9 : A9CentralizerStmt) {b t b₁ b₂ : G} {L B : S
     (Nat.prime_three.dvd_of_dvd_pow hdvd)
   omega
 
-theorem F6_r_ne_one_stmt (hA9 : A9CentralizerStmt) :
-    ∀ {b t b₁ b₂ : G} {L B : Subgroup G}, CFSG.Assembly.IsCharTwoType G →
-      F6Data b L B b₁ b₂ t → FF84_3_1 → FF84_3_3 → FF84_3_4 →
-        Nat.card (Op 2 (Cen t)) ≠ 2 ^ 5 :=
-  fun hchar d h31 h33 h34 => F6_r_ne_one_of_A9 hA9 hchar d h31 h33 h34
-
 end CFSG.RankThree.PartTwo.Sec21.FF84.S3
 
 end

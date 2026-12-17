@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.T75P.Chain
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -121,11 +122,6 @@ theorem card_closure_gen : Nat.card (Subgroup.closure ({gA, gB, gC} : Set SL(4, 
   rw [closure_gen_eq]
   exact card_U4
 
-theorem card_SL_four_two : Nat.card SL(4, GaloisField 2 1) = 20160 := by
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, GaloisField.card 2 1 one_ne_zero]
-  decide
-
 @[expose] noncomputable def castF : ZMod 2 →+* GaloisField 2 1 := ZMod.castHom (dvd_refl 2) _
 
 @[expose] noncomputable def toF : SL(4, ZMod 2) →* SL(4, GaloisField 2 1) :=
@@ -231,7 +227,7 @@ noncomputable def chain4 : TransvChain 4 3 where
       exact card_closure_gen
     have h := Subgroup.index_mul_card ((Subgroup.closure ({gA, gB, gC} :
       Set SL(4, ZMod 2))).map toF)
-    rw [h64, card_SL_four_two] at h
+    rw [h64, card_specialLinearGroup_four_two] at h
     have : ((Subgroup.closure ({gA, gB, gC} : Set SL(4, ZMod 2))).map toF).index = 315 := by
       omega
     rw [this]

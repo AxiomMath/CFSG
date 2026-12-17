@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.H13.L32AC47k
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,20 +33,6 @@ theorem sl3_graph_X2 : ∀ A : A6.SL3.S,
 theorem s2_mem_X1_s1_mem_X2 : A6.SL3.InX1 A6.SL3.s2 ∧ A6.SL3.InX2 A6.SL3.s1 := by
   decide +kernel
 
-theorem zmod_two_ringEquiv_apply (σ : ZMod 2 ≃+* ZMod 2) (x : ZMod 2) : σ x = x := by
-  fin_cases x
-  · exact map_zero σ
-  · exact map_one σ
-
-theorem det_eq_one_of_GL (A : GL (Fin 3) (ZMod 2)) :
-    (A : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
-  have hu : IsUnit (A : Matrix (Fin 3) (Fin 3) (ZMod 2)).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp A.isUnit
-  obtain ⟨u, hu⟩ := hu
-  rw [← hu]
-  have : u = 1 := Subsingleton.elim _ _
-  rw [this, Units.val_one]
-
 theorem mem_inner_of_normalizes (β : MulAut A6.SL3.S) (hP : ∀ p ∈ A6.SL3.P0, β p ∈ A6.SL3.P0)
     (hX : (∀ x ∈ A6.SL3.X1, β x ∈ A6.SL3.X1) ∨ ∀ x ∈ A6.SL3.X2, β x ∈ A6.SL3.X2) :
     β ∈ inner A6.SL3.S := by
@@ -54,14 +41,14 @@ theorem mem_inner_of_normalizes (β : MulAut A6.SL3.S) (hP : ∀ p ∈ A6.SL3.P0
   all_goals
     have hσ : ∀ M : Matrix (Fin 3) (Fin 3) (ZMod 2), M.map σ = M := fun M => by
       ext i j
-      exact zmod_two_ringEquiv_apply σ _
-    set A' : A6.SL3.S := ⟨A, det_eq_one_of_GL A⟩ with hA'
+      exact zmodTwo_ringEquiv_apply σ _
+    set A' : A6.SL3.S := ⟨A, U3.L32Mod.det_eq_one_of_zmod_two A⟩ with hA'
     have hinv : ((A⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
         ((A'⁻¹ : A6.SL3.S) : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
       refine Units.inv_eq_of_mul_eq_one_right ?_
       show (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) *
         adjugate (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) = 1
-      rw [mul_adjugate, det_eq_one_of_GL A, one_smul]
+      rw [mul_adjugate, U3.L32Mod.det_eq_one_of_zmod_two A, one_smul]
   ·
     refine ⟨A', ?_⟩
     apply MulEquiv.ext

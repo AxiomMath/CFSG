@@ -16,11 +16,11 @@ open CFSG.KS.MatRep CFSG.KS.MatInj CFSG.RankThree.Native.F2 CFSG.Monster.B.Co2.N
 open CFSG.Certificates.Native CFSG.Sporadic.Co2Cert
 
 theorem p0_words_ok : wordsOK cT.length p0Words = true := by
-  rw [c_len]
+  rw [c_len'']
   decide +kernel
 
 theorem p0Rep : RepT 22 co2PackedVecs p0Arrs p0T :=
-  repT_words good V_size mmK_eq I22_eq cRep p0_words_ok
+  repT_words good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq cRep p0_words_ok
 
 theorem p0_len : p0T.length = 2 := by
   have h : p0Words.length = 2 := by decide
@@ -50,7 +50,7 @@ theorem commA_mat {a b : Array ℕ} {A A' B B' : ℕ} (ha : Rep 22 co2PackedVecs
   have r1 := rep_compA good ha hb
   have r2 := rep_compA good hb ha
   unfold commA
-  rw [← V_size, r1.1, r2.1, eqA_permOfMat spans r1.2.1 r2.2.1 (mmul_lt _ _) (mmul_lt _ _),
+  rw [← CertificateChecks.KernelSpor.Co2Faith.size_ok, r1.1, r2.1, eqA_permOfMat spans r1.2.1 r2.2.1 (mmul_lt _ _) (mmul_lt _ _),
     mmK_eq, mmK_eq]
 
 theorem p0_elems : enumP0.elems = LL co2PackedVecs P0R 81 := p0f.1
@@ -81,7 +81,7 @@ theorem marked : p0MarkedIdx = [0, 1, 3, 20, 22, 28, 30, 32, 34, 35, 39, 41, 43,
 
 theorem entry0 : (LL co2PackedVecs P0R 81)[0]! = idA 2300 := by
   rw [LL_get P0R p0recs.pos, p0recs.zero, I22_eq,
-    permOfMat_idM good.hd good.nodup good.lt, V_size]
+    permOfMat_idM good.hd good.nodup good.lt, CertificateChecks.KernelSpor.Co2Faith.size_ok]
 
 theorem cube : eqA 2300 (compA 2300 enumP0.elems[4]! (compA 2300 enumP0.elems[4]!
     enumP0.elems[4]!)) (idA 2300) = false := by
@@ -89,18 +89,18 @@ theorem cube : eqA 2300 (compA 2300 enumP0.elems[4]! (compA 2300 enumP0.elems[4]
   obtain ⟨M4, h4⟩ := p0_rep (by norm_num : 4 < 81)
   obtain ⟨M0, h0⟩ := p0_rep (by norm_num : 0 < 81)
   have r1 := rep_compA good h4 h4
-  rw [V_size] at r1
+  rw [CertificateChecks.KernelSpor.Co2Faith.size_ok] at r1
   have r2 := rep_compA good h4 r1
-  rw [V_size] at r2
+  rw [CertificateChecks.KernelSpor.Co2Faith.size_ok] at r2
   rw [r2.1, h0.1]
-  rw [← V_size, eqA_permOfMat spans r2.2.1 h0.2.1 (mmul_lt _ _) (eM_lt _ _), p0recs.zero,
+  rw [← CertificateChecks.KernelSpor.Co2Faith.size_ok, eqA_permOfMat spans r2.2.1 h0.2.1 (mmul_lt _ _) (eM_lt _ _), p0recs.zero,
     ← mmK_eq, ← mmK_eq]
   exact cube_ok
 
 theorem six_entry {k : ℕ} (hk : k < 81) (rows : List ℕ) : p0SixOK k rows = sixM k rows := by
   unfold p0SixOK sixM
   obtain ⟨Mk, hMk⟩ := p0_rep hk
-  refine allLt_congr fun j _ => ?_
+  refine KernelSpor.SuzFb.allLt_congr' fun j _ => ?_
   rw [p0_elems, sixImage_rep hMk]
 
 theorem six : p0SixOK 56 [1, 55, 49, 61, 63, 32] = true ∧ p0SixOK 1 [43, 34, 5, 14, 54, 45] = true ∧

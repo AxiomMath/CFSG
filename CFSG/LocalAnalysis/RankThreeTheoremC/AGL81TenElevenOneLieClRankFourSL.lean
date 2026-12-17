@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClRankFourSp
 import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldSp4Engine
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -155,12 +156,6 @@ theorem map_slE6 (τ : K ≃+* K) (v : Multiplicative (Fin 3 → ZMod 3)) :
   rw [← submatrix_map]
   exact congrArg (fun M => M.submatrix e6.symm e6.symm) (spE_map τ v.toAdd)
 
-theorem pow_three_eq_one (a : Multiplicative (Fin 3 → ZMod 3)) : a ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_pow, toAdd_one, Pi.smul_apply, Pi.zero_apply]
-  rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
 theorem card_e27 : Nat.card (Multiplicative (Fin 3 → ZMod 3)) = 27 := by
   simp [Nat.card_eq_fintype_card]
 
@@ -214,7 +209,7 @@ theorem kFactOuterThreeRankFourRest_of_sl (h : KFactOuterThreeRankFourRestSL) :
       (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 6 K)
   obtain ⟨α, hαH, hαk, hαn⟩ := hα
   exact LieClAut.exists_rankFour_psl (m := 6) (by norm_num) hpow (e'.trans b.symm) hc hinn hαH
-    hαk hαn SpE27.slE6 SpE27.projSlE6_injective SpE27.pow_three_eq_one SpE27.card_e27
+    hαk hαn SpE27.slE6 SpE27.projSlE6_injective pow_three_multiplicative_fin_three SpE27.card_e27
     (fun τ _ a => SpE27.map_slE6 τ a)
 
 theorem kFactTenElevenOneLieAutRes_of_rankFourSL

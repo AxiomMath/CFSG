@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Sec7Setup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -224,7 +225,7 @@ theorem L_exists_Q_mul_normalizer (k : ℤ) {R : Subgroup G}
   have : Finite ↥(R ⊔ X.Q k) :=
     finite_of_le_stabilizer X.hyp (H := R ⊔ X.Q k) hF_le_G
   have hdisj : R ⊓ X.Q k = ⊥ :=
-    inf_eq_bot_of_odd_of_isPGroup (A := R) (B := X.Q k) hodd (pCoreOf_isPGroup' (X.Gi k))
+    inf_eq_bot_of_odd_of_isPGroup (A := R) (B := X.Q k) hodd (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi k))
   have hRnorm : R ≤ Subgroup.normalizer (X.Q k : Set G) :=
     hRG.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi k))
   have hcard : Nat.card ↥(R ⊔ X.Q k) = Nat.card ↥R * Nat.card ↥(X.Q k) := by
@@ -240,7 +241,7 @@ theorem L_exists_Q_mul_normalizer (k : ℤ) {R : Subgroup G}
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h
   have hSylow : IsSylowTwoOf (X.Q k) (R ⊔ X.Q k) := by
     refine CFSG.Quasithin.F7.isSylowTwoOf_of_relIndex le_sup_right
-      (pCoreOf_isPGroup' (X.Gi k)) ?_
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi k)) ?_
     rw [hrel]
     exact fun h => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)
   have hFQnorm : R ⊔ X.Q k ≤ Subgroup.normalizer (X.Q k : Set G) :=
@@ -257,7 +258,7 @@ theorem L_exists_Q_mul_normalizer (k : ℤ) {R : Subgroup G}
     exact hodd
   have hdisj_conj : X.Q k ⊓ conjSub l R = ⊥ := by
     rw [inf_comm]
-    exact inf_eq_bot_of_odd_of_isPGroup hodd_conj (pCoreOf_isPGroup' (X.Gi k))
+    exact inf_eq_bot_of_odd_of_isPGroup hodd_conj (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi k))
   obtain ⟨n, hnQ, hnEq⟩ := exists_conj_eq_of_complement (F := R ⊔ X.Q k) (N := X.Q k)
     (H := R) (K := conjSub l R) le_sup_right hNnorm hSylow le_sup_left hconjR
     (by rw [sup_comm]) (by rw [sup_comm]; exact hconjF')
@@ -341,9 +342,9 @@ theorem Ki_zero_conj_complement (y₀ : G) (hy₀L : y₀ ∈ X.L 0)
   have hconjS : conjSub y₀ (X.edgeSylow 0) = S := by
     unfold Setup.edgeSylow
     rw [show (0 : ℤ) + 1 = 1 by norm_num, ← pCoreOf_conjSub, conjSub_inf,
-      conjSub_eq_of_mem hy₀G0, hconjG1, hS]
+      F7.conjSub_eq_of_mem hy₀G0, hconjG1, hS]
   have hconjF : conjSub y₀ (X.L 0 ⊓ X.Gi 1) = X.L 0 ⊓ X.Gi (-1) := by
-    rw [conjSub_inf, conjSub_eq_of_mem hy₀L, hconjG1]
+    rw [conjSub_inf, F7.conjSub_eq_of_mem hy₀L, hconjG1]
   have hconj_sup : conjSub y₀ (X.Ki 0) ⊔ S = X.L 0 ⊓ X.Gi (-1) := by
     have h := congrArg (fun H => conjSub y₀ H) hcomp1L
     rw [conjSub_sup, hconjS, hconjF] at h
@@ -375,7 +376,7 @@ theorem exists_mem_pCoreOf_conjSub_Ki_zero_eq (y₀ : G) (hy₀L : y₀ ∈ X.L 
   have hSF : S ≤ F := by
     rw [hF]
     refine le_inf ?_ ?_
-    · exact le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 0 ⊓ X.Gi (-1)))
+    · exact le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0 ⊓ X.Gi (-1)))
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left)
     · exact (CFSG.LieType.BorelTits.pCoreOf_le 2 (X.Gi 0 ⊓ X.Gi (-1))).trans inf_le_right
   have hadj : Γ.Adj (X.vert 0) (X.vert (-1)) := by
@@ -406,7 +407,7 @@ theorem exists_normalizer_Ki_move :
       rwa [show (-1 : ℤ) + 1 = 0 by norm_num] at h)
   obtain ⟨n, hnS, hnEq⟩ := X.exists_mem_pCoreOf_conjSub_Ki_zero_eq y₀ hy₀L hy₀
   have hnL : n ∈ X.L 0 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 0 ⊓ X.Gi (-1)))
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0 ⊓ X.Gi (-1)))
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left) hnS
   have hnG : n ∈ X.Gi (-1) :=
     (Subgroup.mem_inf.mp ((CFSG.LieType.BorelTits.pCoreOf_le 2 _) hnS)).2

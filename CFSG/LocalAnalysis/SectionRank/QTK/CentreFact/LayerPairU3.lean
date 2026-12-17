@@ -19,6 +19,10 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Linear
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_4
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,9 +31,6 @@ namespace CFSG.SectionRank.QTK.CentreFact.LayerPair
 open Subgroup CFSG.SectionRank.QTK CFSG.SectionRank.QTK.CoverB CFSG.Assembly.LowTwoRank
   CFSG.LocalAnalysis.ComponentInitial CFSG.Quasithin.A3Facts CFSG.SectionRank.ClassicalEven
 open CFSG.Assembly.RankThreeEven (localRank)
-
-private theorem not_dvd_three_of_ne' {r : ℕ} (hr : r.Prime) (hr3 : r ≠ 3) : ¬ r ∣ 3 := fun h =>
-  hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1 h)
 
 theorem exists_prime_witness_psu_three_even {S : Type} [Group S] [Finite S] {f : ℕ} (hf : 2 ≤ f)
     (hf3 : f ≠ 3) (hm : StatedClassicalModel S .PSU 3 2 f) :
@@ -60,7 +61,7 @@ theorem exists_prime_witness_psu_three_even {S : Type} [Group S] [Finite S] {f :
       (torusDiag_mem_SU hq (prod_torusVec ζ _ _) (by rw [torusVec_pow, hζq, torusVec_one]))
   · rw [CFSG.RankThree.PartTwo.Census.localRank_eq_of_mulEquiv e hr]
     exact CFSG.RankThree.PartTwo.Census.le_localRank_statedSU_torus hU (k := 0) hr hrd
-      (by norm_num) (Or.inr (not_dvd_three_of_ne' hr hr3))
+      (by norm_num) (Or.inr (LocalAnalysis.GLTheoremA.not_dvd_three_of_odd_prime hr hr3))
 
 theorem false_of_components_of_witness {H : Type} [Group H] [Finite H]
     (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂ : Subgroup H}
@@ -97,13 +98,13 @@ theorem false_of_extra_element (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂ : Su
     (hF₂c : Nat.card F₂ = 3 ^ 2) (hF₂L : F₂ ≤ L₂) {y : H} (hy3 : y ^ 3 = 1) (hyL : y ∉ L₂)
     (hyt : Commute y t) (hyF : ∀ g ∈ F₂, Commute y g) : False := by
   have hR : zpowers t ≠ ⊥ := fun h => ht1 (Subgroup.mem_bot.mp (h ▸ mem_zpowers t))
-  have hR2 : IsPGroup 2 (zpowers t) := isPGroup_zpowers_of_sq ht2
+  have hR2 : IsPGroup 2 (zpowers t) := GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2
   have hRL : zpowers t ≤ L₁ := zpowers_le.2 htL
   have hF₂N : F₂ ≤ normalizer ((zpowers t : Subgroup H) : Set H) :=
     hF₂L.trans (le_normalizer_of_commuting hc hRL)
   obtain ⟨F, hF, hFc, hFN⟩ := exists_elemAbelian_sup Nat.prime_three hF₂ hF₂c hy3 hyF
     (fun h => hyL (hF₂L h)) (K := normalizer ((zpowers t : Subgroup H) : Set H))
-    (mem_normalizer_zpowers hyt) hF₂N
+    (zElement_mem_normalizer_zpowers_of_commute hyt) hF₂N
   have := le_two_of_evenRank_le_two he hR hR2 Nat.prime_three (by norm_num) hF hFN hFc
   omega
 
@@ -124,7 +125,7 @@ theorem false_of_pair_torus_data (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂ : 
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.2 hx3c) ?_
     rw [Nat.card_zpowers, hωord, hZ]
   obtain ⟨F₀, hF₀, hF₀c, hF₀K⟩ := exists_elemAbelian_sup Nat.prime_three (k := 1)
-    (isElemAbelian_zpowers_of_pow hω3) (by rw [Nat.card_zpowers, hωord, pow_one]) he3
+    (isElemAbelian_zpowers hω3) (by rw [Nat.card_zpowers, hωord, pow_one]) he3
     (fun g hg => by
       have hgz : g ∈ center ↥L₁ := by rw [hZgen]; exact hg
       exact Subgroup.mem_center_iff.mp hgz e)
@@ -371,16 +372,6 @@ theorem exists_mulEquiv_of_central_covers {S E₁ E₂ : Type} [Group S] [Finite
   obtain ⟨e₁⟩ := key p₁ hp₁ hc₁ h₁
   obtain ⟨e₂⟩ := key p₂ hp₂ hc₂ h₂
   exact ⟨e₁.symm.trans e₂⟩
-
-theorem card_center_dvd_card_hopfMultiplier_quotient {Q : Type} [Group Q] [Group.IsPerfect Q] :
-    Nat.card (center Q) ∣ Nat.card (hopfMultiplier (Q ⧸ center Q)) := by
-  have hker : (QuotientGroup.mk' (center Q)).ker = center Q := QuotientGroup.ker_mk' _
-  have hmap := map_hopfMultiplier_hopfLift (QuotientGroup.mk' (center Q))
-    (QuotientGroup.mk'_surjective _) hker.le
-  have h := Subgroup.card_map_dvd (H := hopfMultiplier (Q ⧸ center Q))
-    (hopfLift (QuotientGroup.mk' (center Q)) (QuotientGroup.mk'_surjective _) hker.le)
-  rw [hmap, hker] at h
-  exact h
 
 end Covers
 

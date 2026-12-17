@@ -3,6 +3,7 @@ module
 public import CFSG.Blueprint.Catalog
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Torus
 import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -11,8 +12,8 @@ namespace CFSG.Blueprint
 open CFSG.Open CFSG.SectionRank
 open CFSG.SectionRank.ClassicalEven (torusDiag torusDiag_injective scalar_eq_torusDiag
   torusDiag_mem_SL torusDiag_mem_SU)
-open CFSG.RankThree.PartTwo.Census (torusEntries torusEntries_of_gt rootsOfUnity_pow_eq_one
-  card_fun_rootsOfUnity card_rootsOfUnity_of_dvd prod_torusEntries torusEntries_injective)
+open CFSG.RankThree.PartTwo.Census (torusEntries torusEntries_of_gt card_fun_rootsOfUnity
+  prod_torusEntries torusEntries_injective)
 
 theorem le_pRank_statedProj_of_torus {K : Type} [Field K] [Finite K] {n r m : ℕ}
     (hr : r.Prime) (hrK : r ∣ Nat.card Kˣ) (hmn : m < n)
@@ -21,7 +22,7 @@ theorem le_pRank_statedProj_of_torus {K : Type} [Field K] [Finite K] {n r m : �
       CFSG.SectionRank.ClassicalEven.torusDiag d ∈ H) :
     m ≤ CFSG.Open.pRank r (⊤ : Subgroup (StatedProj H)) := by
   have : Fact r.Prime := ⟨hr⟩
-  have hμ : Nat.card (rootsOfUnity r K) = r := card_rootsOfUnity_of_dvd hr hrK
+  have hμ : Nat.card (rootsOfUnity r K) = r := RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hrK
   let μ := rootsOfUnity r K
   let incl : μ →* Kˣ := μ.subtype
   let d : (Fin m → μ) →* (Fin n → Kˣ) := (incl.compLeft (Fin n)).comp (torusEntries μ m n)

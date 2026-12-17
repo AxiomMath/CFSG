@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10BData
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109A2Ctx
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -67,7 +68,7 @@ theorem sec10A2_swap (hf : Asc82Facts10) (hb : Asc82Basic10)
       (x ∈ K2' ↔ s * x * s⁻¹ ∈ K1') := fun s x hs hn => by
     have := hswap s hs hn
     rw [← this]
-    exact mem_conjugate_iff'
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   have hab : ∀ s ∈ L ⊓ centralizer ({z} : Set G), s ∉ K1' ⊔ K2' →
       (∀ k ∈ K1', s * k * s⁻¹ ∈ K2') ∧ ∀ k ∈ K2', s * k * s⁻¹ ∈ K1' := by
     intro s hs hn
@@ -114,13 +115,6 @@ theorem sec10A2_B_facts (hf : Asc82Facts10) (hb : Asc82Basic10)
   · rw [hJ]
     exact hBuniq D hD hDc (by rw [hD16]; norm_num)
 
-omit [Finite G] in
-theorem sec10A2_isElemAbelian_mono {D E : Subgroup G} (hDE : D ≤ E)
-    (hE : CFSG.Open.IsElemAbelian 2 E) : CFSG.Open.IsElemAbelian 2 D :=
-  ⟨isMulCommutative_iff.mpr fun a b =>
-      Subtype.ext (sec10A2_elem_comm hE (hDE a.2) (hDE b.2)),
-    fun x hx => hE.2 x (hDE hx)⟩
-
 theorem sec10A2_branch (h : Asc82Res10a) (hctx : Sec10A2Ctx G t L S z K1 K2 g) :
     ∃ A2 : Subgroup G, A2 ≤ S ∧ IsElemAb2 A2 5 ∧ IsElemAb2 (secA t S L) 5 ∧
       A2 ≠ secA t S L := by
@@ -143,7 +137,7 @@ theorem sec10A2_relIndex_ne_two (hf : Asc82Facts10) (hb : Asc82Basic10)
   obtain ⟨hmax, huniq⟩ := sec10A2_B_facts hf hb hctx
   obtain ⟨hBL, -, hBC, -, -⟩ := sec10BData_of hb hf.b5 hctx.toSec10Z
   have hDel : CFSG.Open.IsElemAbelian 2 ((S ⊓ L) ⊓ A2) :=
-    sec10A2_isElemAbelian_mono inf_le_right hA2e.1
+    LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le inf_le_right hA2e.1
   have hD16 : Nat.card ↥((S ⊓ L) ⊓ A2) ≤ 16 := hmax _ inf_le_left hDel
   have hmul : (S ⊓ L).relIndex A2 * Nat.card ↥((S ⊓ L) ⊓ A2) = 32 := by
     rw [Subgroup.relIndex_mul_card, hA2e.2]
@@ -161,14 +155,14 @@ theorem sec10A2_relIndex_ne_two (hf : Asc82Facts10) (hb : Asc82Basic10)
   have hsub : A2 ≤ secA t S L := by
     intro x hx
     have hxc : ∀ b ∈ secB S L, b * x = x * b := fun b hb' =>
-      (sec10A2_elem_comm hA2e.1 hx (hBA2 hb')).symm
+      (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA2e.1 hx (hBA2 hb')).symm
     by_cases hxP : x ∈ S ⊓ L
     · have hx' : x ∈ centralizer (secB S L : Set G) ⊓ L :=
         ⟨Subgroup.mem_centralizer_iff.mpr hxc, hxP.2⟩
       rw [hBC] at hx'
       exact Subgroup.mem_sup_left hx'
     · have hp : t⁻¹ * x ∈ S ⊓ L :=
-        sec10A2_idx2_mul h2 htS (hA2S hx) (fun h' => htL h'.2) hxP
+        inv_mul_mem_of_relIndex_eq_two h2 htS (hA2S hx) (fun h' => htL h'.2) hxP
       have hpc : ∀ b ∈ secB S L, b * (t⁻¹ * x) = (t⁻¹ * x) * b := by
         intro b hb'
         have hbt : Commute b t := Subgroup.mem_centralizer_iff.mp htC b (hBL hb')

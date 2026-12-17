@@ -19,15 +19,15 @@ theorem isSubnormal_sup_oddCoreIn (hK : IsSubnormal K (Subgroup.centralizer ({z}
     IsSubnormal (K ⊔ Balance.oddCoreIn (Subgroup.centralizer ({z} : Set G)))
       (Subgroup.centralizer ({z} : Set G)) := by
   set C := Subgroup.centralizer ({z} : Set G) with hC
-  have hKC : K ≤ C := isSubnormal_le hK
+  have hKC : K ≤ C := IsSubnormal.le hK
   have hNsub : IsSubnormal (Balance.oddCoreIn C) C := Balance.isSubnormal_oddCoreIn C
   have hNC : Balance.oddCoreIn C ≤ C := Balance.oddCoreIn_le C
   have a₁ := isSubnormal_subgroupOf_top hK
   have a₂ := isSubnormal_subgroupOf_top hNsub
   have hj := CFSG.GroupTheory.isSubnormal_sup
-    (Components.mathlib_subnormal_of_chain a₁ Subgroup.IsSubnormal.top)
-    (Components.mathlib_subnormal_of_chain a₂ Subgroup.IsSubnormal.top)
-  have := Components.chain_map C.subtype (Components.chain_of_mathlib_subnormal hj)
+    (IsSubnormal.mathlib a₁ Subgroup.IsSubnormal.top)
+    (IsSubnormal.mathlib a₂ Subgroup.IsSubnormal.top)
+  have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map C.subtype (IsSubnormal.of_mathlib hj)
   rwa [Subgroup.map_top, Subgroup.range_subtype, Subgroup.map_sup,
     Subgroup.map_subgroupOf_eq_of_le hKC, Subgroup.map_subgroupOf_eq_of_le hNC] at this
 

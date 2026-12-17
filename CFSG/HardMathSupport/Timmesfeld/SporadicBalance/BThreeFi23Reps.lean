@@ -36,7 +36,7 @@ end Generic
 section Phi
 
 theorem toJ_bijective : Function.Bijective Fi23.toJ := by
-  have hfin := CFSG.Sporadic.Presentation.Fi23.finite_card_le
+  have hfin := Certificates.certificate9111
   have : Finite TauCeti.Sporadic.fi23Presentation.Group := hfin.1
   refine Fi23.toJ_surjective.bijective_of_nat_card_le ?_
   rw [card_J]
@@ -44,7 +44,7 @@ theorem toJ_bijective : Function.Bijective Fi23.toJ := by
 
 theorem toJ_presGen {k : ℕ} (hk : k < 10) :
     Fi23.toJ (presGen TauCeti.Sporadic.fi23Presentation k) = Fi23.img k := by
-  rw [Fi23.toJ, presHom_presGen _ _ _ (by rw [Fi23.generatorCount_eq]; exact hk)]
+  rw [Fi23.toJ, presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.fi23Presentation_generatorCount]; exact hk)]
 
 noncomputable def toB' : TauCeti.Sporadic.fi23Presentation.Group →* Fi23InB.SMˣ :=
   Fi23InB.toB
@@ -54,7 +54,7 @@ theorem toB'_presGen {k : ℕ} (hk : k < 10) :
   show Fi23InB.toB (presGen TauCeti.SporadicName.Fi23.presentation k) = _
   rw [Fi23InB.toB, presHom_presGen _ _ _
     (by rw [show TauCeti.SporadicName.Fi23.presentation = TauCeti.Sporadic.fi23Presentation
-      from rfl, Fi23.generatorCount_eq]; exact hk)]
+      from rfl, TauCeti.Sporadic.fi23Presentation_generatorCount]; exact hk)]
 
 @[expose] noncomputable def phiB : CFSG.Sporadic.Fi23.J →* CFSG.Blueprint.NativeSporadic.B :=
   compInv Fi23.toJ toJ_bijective toB'

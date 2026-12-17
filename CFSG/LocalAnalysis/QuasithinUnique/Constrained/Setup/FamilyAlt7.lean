@@ -24,7 +24,7 @@ theorem twoGeneratingSylowOvergroups_alt_seven :
   refine automorphism_invariant_generating_Sylow_overgroups_lift hZ hU Q71_not_normal
     Q72_not_normal Q71_sup_Q72 ?_ hD (isSylowTwoOf_iff_isSylowOf.1 hR)
   intro α hα
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation (Or.inr le_rfl) α
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (Or.inr le_rfl) α
   exact inv_of_conj α σ hσ hα
 
 end CFSG.QuasithinUnique.Setup.Family

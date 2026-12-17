@@ -41,7 +41,7 @@ theorem rckClassicalModelID_PSU {X : Type} [Group X] [Finite X] {n g : ℕ}
     rw [commutatorElement_def]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ h₁ h₂)
       (Subgroup.inv_mem _ h₁)) (Subgroup.inv_mem _ h₂)
-  have hperf : ⁅J', J'⁆ = J' := LayerFacts.ggCommutator_eq_of_isQuasisimple
+  have hperf : ⁅J', J'⁆ = J' := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native J').1 hJ'comp.2.2)
   have hJ'Gt : J'.map (PSUj n g) ≤
       Subgroup.centralizer ({s} : Set (GL (Fin n) (PSUF g))) ⊓ glFixing (1 - ε) ⊓

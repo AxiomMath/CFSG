@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalEndData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -26,14 +27,14 @@ theorem omegaOne_rightConjugate (P : Subgroup G) (x : G) :
     rintro y ⟨hy, hy2⟩
     rw [SetLike.mem_coe, mem_rightConjugate_iff]
     rw [mem_rightConjugate_iff] at hy
-    refine mem_omegaOne hy ?_
+    refine AschbacherTheorem3.mem_omegaOne hy ?_
     rw [conj_pow, hy2]
     group
   · rw [rightConjugate, Subgroup.map_le_iff_le_comap, AschbacherTheorem3.omegaOne,
       Subgroup.closure_le]
     rintro y ⟨hy, hy2⟩
     rw [SetLike.mem_coe, Subgroup.mem_comap]
-    refine mem_omegaOne ?_ ?_
+    refine AschbacherTheorem3.mem_omegaOne ?_ ?_
     · rw [mem_rightConjugate_iff]
       simpa [mul_assoc] using hy
     · change (x⁻¹ * y * x⁻¹⁻¹) ^ 2 = 1
@@ -53,7 +54,7 @@ theorem swap_T {a : Fin r} (d d' : DeltaDatum D Abar a) (hg : d'.g = d.g⁻¹)
         (rightConjugate (aschbacherThm5Preimage D (Abar a)) d.g : Set G))) :
     ∃ c : G, d'.T = rightConjugate (d.S ⊓ Subgroup.normalizer
       (rightConjugate (aschbacherThm5Preimage D (Abar a)) d.g : Set G)) c := by
-  have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hW d.g⁻¹
+  have h1 := RankTwoSporadic.J2End.isSylowOf_conj hW d.g⁻¹
   rw [rightConjugate_inf_normalizer'] at h1
   have h2 := d'.sylowT
   rw [hg] at h2
@@ -70,7 +71,7 @@ theorem swap_W {a : Fin r} (d d' : DeltaDatum D Abar a) (hg : d'.g = d.g⁻¹)
       d'.S ⊓ Subgroup.normalizer
         (rightConjugate (aschbacherThm5Preimage D (Abar a)) d'.g : Set G) =
         rightConjugate d.T (d.g⁻¹ * c) := by
-  have h1 := AschbacherTheorem3.isSylowOf_rightConjugate d.sylowT d.g⁻¹
+  have h1 := RankTwoSporadic.J2End.isSylowOf_conj d.sylowT d.g⁻¹
   rw [rightConjugate_inf_normalizer] at h1
   rw [hg] at hW'
   obtain ⟨c, hc, hcW⟩ := AschbacherTheorem3.exists_rightConjugate_eq_of_isSylowOf hW' h1

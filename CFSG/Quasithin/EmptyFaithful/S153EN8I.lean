@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153EN8H
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,17 +64,6 @@ section JStructure
 
 variable (h113 : StageLemma14113) (c : Chain15359 cx N₁ N₂ g s y t₁) (B : BarModel cx)
   {d : G} (hdM : d ∈ M) (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1) (hbd : barM cx hdM ∈ B.L₂)
-
-omit [Finite G] in
-theorem centralizer_zpowers_iff {x : G} :
-    x ∈ Subgroup.centralizer (Subgroup.zpowers d : Set G) ↔ x * d = d * x := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact (h d (Subgroup.mem_zpowers d)).symm
-  · intro h a ha
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    exact ((show Commute d x from (show Commute x d from h).symm).zpow_left k).eq
 
 include c B hd3 hd1 hbd in
 theorem cent_eq_Jgp :
@@ -162,7 +152,7 @@ theorem transv_Jgp {x : G} (hxJ : x ∈ Jgp M V₂ d) (hx2 : orderOf x = 2) (hxV
     rwa [barM_pow] at this
   have hz : Subgroup.zpowers x ≤ Subgroup.normalizer (VZ T M : Set G) :=
     Subgroup.zpowers_le.2 hxN
-  rw [commutator_eq_map_commV hV hz, autI_zpowers_eq' hV hxN,
+  rw [commutator_eq_map_commV hV hz, Vol2.Ch11.SecB.autI_zpowers hV hxN,
     Subgroup.card_map_of_injective (inclMod_injective hV)]
   exact card_commV_involution B.hS IntMod.sq_eq_one hbL hb2 hb1
 

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim81.Cited.Sec7
 import CFSG.RankThree.GF2n.Tim81.Cited.UnitaryTIModuleEven
 import CFSG.RankThree.GF2n.Tim81.Cited.UnitaryTIModuleSL2
 import CFSG.RankThree.GF2n.Tim81.Cited.UnitaryPerpCount
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -99,9 +100,9 @@ theorem unitaryTIModule : UnitaryTIModule := by
       (isUTransGroup_transvGroup hσF heL)
       (transvComm_le_fixSub_self hF hf2 hm hσ hTIσ he₀ heL he₀L)
       (commSpan_sup_inf_fixSub_eq_bot hF hf2 hm hσ hTIσ he₀ heL he₀L)
-      (transvComm_inf_eq_bot hF hf2 hm hσ hTIσ (single_one_ne_zero 0) he₀
-        (single_one_ne_zero _) heL hnp)
-      (natCard_transvComm hF σ (by omega) (single_one_ne_zero 0) he₀ (single_one_ne_zero _) heL)
+      (transvComm_inf_eq_bot hF hf2 hm hσ hTIσ (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 0) he₀
+        (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _) heL hnp)
+      (natCard_transvComm hF σ (by omega) (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 0) he₀ (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _) heL)
       hw hwc
     exact eq_bot_or_eq_top_SU_of_even hF hf2 hm heven hσ hTIσ hcard hpow hUσ
   ·

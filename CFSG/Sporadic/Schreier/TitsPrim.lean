@@ -1,8 +1,10 @@
 module
 
 public import CFSG.Sporadic.Schreier.TitsStab
-public import CFSG.Sporadic.Schreier.TitsPrimCheck
 public import CFSG.Certificates.MergePrimitivity
+import Certificates.Kernel.SporSch.Tits.Prim2269
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -47,7 +49,7 @@ theorem titsDFlagAct_range :
 
 theorem titsT_fix_iff
     {j : ℕ} (hj : j < 13) : titsT j 0 = 0 ↔ 2 ≤ j := by
-  have hidx := titsPrim_check.1
+  have hidx := CertificateChecks.KernelSporSch.TitsPrim.facts.1
   have hmem : j ∈ titsH0Idx ↔ 2 ≤ j := by
     rw [hidx]
     simp only [List.mem_cons, List.mem_nil_iff, or_false]
@@ -60,7 +62,7 @@ theorem titsT_fix_iff
 @[expose] def titsH0Gen (i : ℕ) : Equiv.Perm (Fin 1755) := titsT (i + 2)
 
 theorem titsH0Arrs_size : titsH0Arrs.size = 11 := by
-  rw [titsH0Arrs, List.size_toArray, List.length_map, titsPrim_check.1]
+  rw [titsH0Arrs, List.size_toArray, List.length_map, CertificateChecks.KernelSporSch.TitsPrim.facts.1]
   rfl
 
 theorem titsH0_rep :
@@ -68,8 +70,8 @@ theorem titsH0_rep :
   intro i hi
   rw [titsH0Arrs_size] at hi
   have e : titsH0Arrs[i]! = titsDerivedArrs[i + 2]! := by
-    rw [titsH0Arrs, getElem!_pos _ i (by simp [titsPrim_check.1]; omega)]
-    simp only [List.getElem_toArray, List.getElem_map, titsPrim_check.1]
+    rw [titsH0Arrs, getElem!_pos _ i (by simp [CertificateChecks.KernelSporSch.TitsPrim.facts.1]; omega)]
+    simp only [List.getElem_toArray, List.getElem_map, CertificateChecks.KernelSporSch.TitsPrim.facts.1]
     congr 1
     interval_cases i <;> rfl
   rw [e]
@@ -107,7 +109,7 @@ theorem titsH0_orbit_eq
     {c : ℕ} (hc : c < 5) :
     MulAction.orbit titsH0 (finPt 1755 titsH0Reps[c]!) =
       {x : Fin 1755 | titsH0Forest.1[(x : ℕ)]! = c} := by
-  have h := orbit_eq_label titsPrim_check.2.2.2.1 titsH0_rep hc
+  have h := orbit_eq_label CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.1 titsH0_rep hc
   rw [← titsH0_eq_genGroup] at h
   rw [← h]
   congr 1
@@ -116,12 +118,12 @@ theorem titsH0_orbit_eq
 
 theorem titsH0_label_lt
     (x : Fin 1755) : titsH0Forest.1[(x : ℕ)]! < 5 :=
-  (orbitLabelOK_parts titsPrim_check.2.2.2.1).1 x x.2
+  (orbitLabelOK_parts CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.1).1 x x.2
 
 theorem titsH0_orbit_ncard
     {c : ℕ} (hc : c < 5) :
     (MulAction.orbit titsH0 (finPt 1755 titsH0Reps[c]!)).ncard = titsStabSizes[c]! := by
-  rw [titsH0_orbit_eq hc, ncard_label, ← titsPrim_check.2.2.2.2.1]
+  rw [titsH0_orbit_eq hc, ncard_label, ← CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.1]
   rw [getElem!_pos _ c (by simp; omega)]
   simp
 
@@ -130,7 +132,7 @@ theorem titsH0_orbit_least
     ∀ x ∈ MulAction.orbit titsH0 (finPt 1755 titsH0Reps[c]!), titsH0Reps[c]! ≤ (x : ℕ) := by
   intro x hx
   rw [titsH0_orbit_eq hc, Set.mem_ofPred_eq] at hx
-  have := of_decide_eq_true (allLt_spec titsPrim_check.2.2.2.2.2.1 x.2)
+  have := of_decide_eq_true (allLt_spec CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.1 x.2)
   rw [hx] at this
   simpa [titsH0Reps] using this
 
@@ -153,13 +155,13 @@ theorem CERT_Tits_merge_validity :
     (∀ l < 4, (titsOrigMerge l).length = 1753 ∧
       ValidInvariantMerge (fun j : Fin 2 => titsDGen j) 0 (finPt 1755 titsStabReps[l]!)
         (titsOrigMerge l)) := by
-  refine ⟨titsH0_le_titsD, titsH0_fix, titsPrim_check.2.2.1, titsPrim_check.2.1,
+  refine ⟨titsH0_le_titsD, titsH0_fix, CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.1, CertificateChecks.KernelSporSch.TitsPrim.facts.2.1,
     fun c hc => ⟨titsH0_orbit_ncard hc, titsH0_orbit_least hc⟩, titsH0_orbit_cover,
-    fun l hl => ⟨(titsPrim_check.2.2.2.2.2.2.1 l hl).1, ?_⟩⟩
-  have h := (titsPrim_check.2.2.2.2.2.2.1 l hl).2
+    fun l hl => ⟨(CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.1 l hl).1, ?_⟩⟩
+  have h := (CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.1 l hl).2
   have hx : ((finPt 1755 titsStabReps[l]! : Fin 1755) : ℕ) = titsStabReps[l]! := by
     apply finPt_val
-    rw [titsPrim_check.2.1]
+    rw [CertificateChecks.KernelSporSch.TitsPrim.facts.2.1]
     interval_cases l <;> decide
   refine validInvariantMerge_of_mergeOK titsDArrs_rep ?_
   rw [hx]
@@ -192,28 +194,21 @@ theorem CERT_Tits_derived_primitive :
     titsN →* Equiv.Perm (Fin 2925) :=
   titsDLineAct.comp (Subgroup.inclusion titsN_le_titsD)
 
-theorem getD_eq_get {α : Type*} {l : List α} {i : ℕ} {d : α} (hi : i < l.length) :
-    l.getD i d = l[i] := by
-  simp [List.getD_eq_getElem?_getD, hi]
-
 @[expose] def titsNStarGen (i : ℕ) : Equiv.Perm (Fin 2925) :=
   wordIn 13 titsTStar (titsNWords.getD i [])
 
-theorem titsNWords_length : titsNWords.length = 4 :=
-  titsLocalChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem titsNStarArrs_size : titsNStarArrs.size = 4 := by
-  rw [titsNStarArrs, List.size_toArray, List.length_map, titsNWords_length]
+  rw [titsNStarArrs, List.size_toArray, List.length_map, CertificateChecks.KernelSporSch.TitsPrim.nW_len]
 
 theorem titsNStar_rep :
     ∀ i < titsNStarArrs.size, Rep 2925 titsNStarArrs[i]! (titsNStarGen i) := by
   intro i hi
   rw [titsNStarArrs_size] at hi
-  have hi' : i < titsNWords.length := by rw [titsNWords_length]; exact hi
+  have hi' : i < titsNWords.length := by rw [CertificateChecks.KernelSporSch.TitsPrim.nW_len]; exact hi
   have e : titsNStarArrs[i]! = wordArr 2925 titsTStarArrs titsNWords[i] := by
-    rw [titsNStarArrs, getElem!_pos _ i (by simpa [titsNWords_length] using hi)]
+    rw [titsNStarArrs, getElem!_pos _ i (by simpa [CertificateChecks.KernelSporSch.TitsPrim.nW_len] using hi)]
     simp
-  rw [e, titsNStarGen, getD_eq_get hi']
+  rw [e, titsNStarGen, pcy_getD_eq_getElem hi']
   exact rep_wordArr_tstar (titsLocalWords_letters titsLocalWords_mem.2.2.1 (List.getElem_mem _))
 
 theorem titsNLine_word
@@ -228,37 +223,37 @@ theorem titsNLine_range :
     ?_ ?_
   · rintro _ ⟨w, hw, rfl⟩
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hw
-    refine ⟨i, by rw [← titsNWords_length]; exact hi, ?_⟩
-    rw [titsNStarGen, getD_eq_get hi]
+    refine ⟨i, by rw [← CertificateChecks.KernelSporSch.TitsPrim.nW_len]; exact hi, ?_⟩
+    rw [titsNStarGen, pcy_getD_eq_getElem hi]
     exact (titsNLine_word _).symm
   · rintro _ ⟨i, hi, rfl⟩
-    have hi' : i < titsNWords.length := by rw [titsNWords_length]; exact hi
+    have hi' : i < titsNWords.length := by rw [CertificateChecks.KernelSporSch.TitsPrim.nW_len]; exact hi
     refine ⟨wordIn 13 titsT titsNWords[i], ⟨_, List.getElem_mem hi', rfl⟩, ?_⟩
-    rw [titsNStarGen, getD_eq_get hi']
+    rw [titsNStarGen, pcy_getD_eq_getElem hi']
     exact titsNLine_word _
 
 theorem titsNLine_orbit_eq
     {c : ℕ} (hc : c < 6) :
     MulAction.orbit titsNLine.range (finPt 2925 titsOtherReps[c]!) =
       {x : Fin 2925 | titsNForest.1[(x : ℕ)]! = c} := by
-  have h := orbit_eq_label titsPrim_check.2.2.2.2.2.2.2.2.2.1 titsNStar_rep hc
+  have h := orbit_eq_label CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.2.2.1 titsNStar_rep hc
   rw [← titsNLine_range] at h
   rw [← h]
   congr 1
   apply Fin.ext
   show titsOtherReps[c]! % 2925 = (#[0, 1, 7, 27, 107, 141] : Array ℕ)[c]! % 2925
-  rw [titsPrim_check.2.2.2.2.2.2.2.1]
+  rw [CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.1]
   interval_cases c <;> rfl
 
 theorem titsNLine_label_lt
     (x : Fin 2925) : titsNForest.1[(x : ℕ)]! < 6 :=
-  (orbitLabelOK_parts titsPrim_check.2.2.2.2.2.2.2.2.2.1).1 x x.2
+  (orbitLabelOK_parts CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.2.2.1).1 x x.2
 
 theorem titsNLine_orbit_ncard
     {c : ℕ} (hc : c < 6) :
     (MulAction.orbit titsNLine.range (finPt 2925 titsOtherReps[c]!)).ncard =
       titsOtherSizes[c]! := by
-  rw [titsNLine_orbit_eq hc, ncard_label, ← titsPrim_check.2.2.2.2.2.2.2.2.2.2.1]
+  rw [titsNLine_orbit_eq hc, ncard_label, ← CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.2.2.2.1]
   rw [getElem!_pos _ c (by simp; omega)]
   simp
 
@@ -268,9 +263,9 @@ theorem titsNLine_orbit_least
       titsOtherReps[c]! ≤ (x : ℕ) := by
   intro x hx
   rw [titsNLine_orbit_eq hc, Set.mem_ofPred_eq] at hx
-  have := of_decide_eq_true (allLt_spec titsPrim_check.2.2.2.2.2.2.2.2.2.2.2.1 x.2)
+  have := of_decide_eq_true (allLt_spec CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.2.2.2.2.1 x.2)
   rw [hx] at this
-  rw [titsPrim_check.2.2.2.2.2.2.2.1]
+  rw [CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.1]
   interval_cases c <;> exact this
 
 theorem titsNLine_orbit_cover
@@ -309,7 +304,7 @@ theorem titsDLine_primitive :
       obtain ⟨⟨h, ⟨g, rfl⟩⟩, rfl⟩ := hxc
       apply hx
       show titsNLine g (finPt 2925 titsOtherReps[0]!) = 0
-      rw [titsPrim_check.2.2.2.2.2.2.2.1]
+      rw [CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.1]
       exact titsNLine_fix g
     obtain ⟨⟨h, hh⟩, e⟩ := hxc
     refine ⟨⟨c - 1, by omega⟩, h, hh, ?_⟩
@@ -317,11 +312,11 @@ theorem titsDLine_primitive :
     show h _ = h _
     congr 2
     rw [show c - 1 + 1 = c by omega]
-  · have h := (titsPrim_check.2.2.2.2.2.2.2.2.2.2.2.2 j j.2).2
+  · have h := (CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.2.2.2.2.2 j j.2).2
     have hx : ((finPt 2925 titsOtherReps[(j : ℕ) + 1]! : Fin 2925) : ℕ) =
         titsOtherReps[(j : ℕ) + 1]! := by
       apply finPt_val
-      rw [titsPrim_check.2.2.2.2.2.2.2.1]
+      rw [CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.1]
       fin_cases j <;> decide
     refine validInvariantMerge_of_mergeOK titsDStarArrs_rep ?_
     rw [hx]
@@ -339,13 +334,13 @@ theorem AT_Tits_other_parabolic_primitivity :
         (titsOtherMerge l)) ∧
     titsDLineAct.range = Subgroup.closure (Set.range fun j : Fin 2 => titsDStar j) ∧
     MulAction.IsPreprimitive titsDLineAct.range (Fin 2925) := by
-  refine ⟨titsPrim_check.2.2.2.2.2.2.2.1, titsPrim_check.2.2.2.2.2.2.2.2.1,
+  refine ⟨CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.1, CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.2.1,
     fun c hc => ⟨titsNLine_orbit_ncard hc, titsNLine_orbit_least hc⟩, titsNLine_orbit_cover,
-    fun l hl => ⟨(titsPrim_check.2.2.2.2.2.2.2.2.2.2.2.2 l hl).1, ?_⟩, titsDLineAct_range, ?_⟩
-  · have h := (titsPrim_check.2.2.2.2.2.2.2.2.2.2.2.2 l hl).2
+    fun l hl => ⟨(CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.2.2.2.2.2 l hl).1, ?_⟩, titsDLineAct_range, ?_⟩
+  · have h := (CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.2.2.2.2.2 l hl).2
     have hx : ((finPt 2925 titsOtherReps[l + 1]! : Fin 2925) : ℕ) = titsOtherReps[l + 1]! := by
       apply finPt_val
-      rw [titsPrim_check.2.2.2.2.2.2.2.1]
+      rw [CertificateChecks.KernelSporSch.TitsPrim.facts.2.2.2.2.2.2.2.1]
       interval_cases l <;> decide
     refine validInvariantMerge_of_mergeOK titsDStarArrs_rep ?_
     rw [hx]

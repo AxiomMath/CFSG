@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1415ASporRowsA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -32,7 +35,7 @@ theorem shapeRkAt_of_simple_small_index' {Good : ∀ (T : Type) [Group T], Prop}
     (hG : Good ↥E) : ShapeRkAt 3 Good (fun _ _ => True) t := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := Subgroup.centralizer ({t} : Set Q) with hCdef
-  have hEZ : Subgroup.center ↥E = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hEZ : Subgroup.center ↥E = ⊥ := center_eq_bot_of_nonabelian hnab
   set E' : Subgroup ↥C := E.subgroupOf C with hE'def
   have eE : ↥E' ≃* ↥E := Subgroup.subgroupOfEquivOfLe hEC
   have : IsSimpleGroup ↥E' := eE.isSimpleGroup_congr.2 hs
@@ -65,7 +68,7 @@ theorem shapeRkAt_of_simple_small_index' {Good : ∀ (T : Type) [Group T], Prop}
     · exact h
   have hcore : GLAPPrimeCore 3 ↥E = ⊥ := by
     have := hs
-    exact glaPPrimeCore_eq_bot_of_simple Nat.prime_three h3
+    exact MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple Nat.prime_three h3
   have hcent : IsPGroup 3 ↥(C ⊓ Subgroup.centralizer (E : Set Q)) := by
     set Z : Subgroup Q := C ⊓ Subgroup.centralizer (E : Set Q) with hZdef
     have hZC : Z ≤ C := inf_le_left
@@ -141,14 +144,6 @@ open CFSG.GH74.QTGen4.Recog.G23 (g23Words SatisfiesG23Words)
 
 section Shape'
 
-
-theorem leaf_closure_of_six {X : Type} [Group X] (ε : Fin 6 → X) (hε : SatisfiesG23Words ε)
-    (hne : ε 0 ≠ 1) :
-    LeafType 3 ↥(Subgroup.closure (Set.range ε)) ∧ IsSimpleGroup ↥(Subgroup.closure (Set.range ε)) ∧
-      (∃ a b : ↥(Subgroup.closure (Set.range ε)), a * b ≠ b * a) ∧
-      Nat.card ↥(Subgroup.closure (Set.range ε)) = 4245696 := by
-  obtain ⟨e⟩ := nonempty_mulEquiv_adjointG2_of_six ε hε ⟨0, hne⟩
-  exact leafType_three_of_equiv_adjointG2 e
 
 theorem th_shape_S' (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     ShapeRkAt 3 CFSG.LocalAnalysis.GLTheoremA.I1415Rows.ATypeThree (fun _ _ => True) thS := by
@@ -227,7 +222,7 @@ theorem th_centShapeRk' (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderB
     · exact ⟨hU3, th_shape_U'⟩
   obtain ⟨hc3, hshape⟩ := hrep
   have hshape' : ShapeRkAt 3 ATypeThree (fun _ _ => True) (c ^ e) :=
-    ShapeRkAt.of_centralizer_eq (CFSG.Quasithin.Kleidman.centralizer_pow_eq hc3 he).symm hshape
+    ShapeRkAt.of_centralizer_eq (centralizer_pow_eq_of_pow_three hc3 he).symm hshape
   have hconj := ShapeRkAt.of_equiv Nat.prime_three atypeThree_of_equiv hRk (MulAut.conj h) hshape'
   have hk : (MulAut.conj h) (c ^ e) = k := by
     rw [MulAut.conj_apply]
@@ -251,9 +246,9 @@ theorem arow_Th_three
       CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th
         CFSG.Sporadic.Th.th_kernel_facts
     have hcC : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .Th) = 90745943887872000 :=
-      CFSG.RankThree.OddKernel.card_Th_eq
-    obtain ⟨a, c, hac⟩ := CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
-      (S := CFSG.Blueprint.NativeSporadic.Carrier .Th) (by rw [hcC]; norm_num)
+      CFSG.Sporadic.Th.card_nativeTh_kernel
+    obtain ⟨a, c, hac⟩ := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
+      (Q := CFSG.Blueprint.NativeSporadic.Carrier .Th) (by rw [hcC]; norm_num)
     refine ⟨e a, e c, fun h => hac ?_⟩
     exact e.injective ((e.map_mul a c).trans (h.trans (e.map_mul c a).symm))
   have b : ↥CFSG.Sporadic.Th.J ≃* (TauCeti.CFSGIndex.sporadic .Th).Group :=

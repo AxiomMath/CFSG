@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ThreeConjugateR
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.RankThree.GroupTheory.SteinbergBYAschCoreConjugacy
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -248,15 +249,6 @@ theorem center_card_le_three_of_threeCover {X : Type} [Group X]
   have := h.2.1
   omega
 
-theorem four_le_pRank_three_of_three_conj_list857_of_cover {G : Type} [Group G] [Finite G]
-    {M L L1 L2 L3 : Subgroup G}
-    (hL : L ∈ calC M)
-    (h1 : L1 ∈ conjSetOf M L) (h2 : L2 ∈ conjSetOf M L) (h3 : L3 ∈ conjSetOf M L)
-    (h12 : L1 ≠ L2) (h13 : L1 ≠ L3) (h23 : L2 ≠ L3)
-    (hcover : F08.IsA6Z3 (Bar2 L) ∨ F08.IsA7Z3 (Bar2 L) ∨ F08.IsM22Z3 (Bar2 L)) :
-    4 ≤ CFSG.Open.pRank 3 M :=
-  four_le_pRank_three_of_three_conj hL h1 h2 h3 h12 h13 h23 hcover
-
 theorem ncard_conjSetOf_le_two_of_cover {G : Type} [Group G] [Finite G]
     {M L : Subgroup G} (hL : L ∈ calC M)
     (hcover : F08.IsA6Z3 (Bar2 L) ∨ F08.IsA7Z3 (Bar2 L) ∨ F08.IsM22Z3 (Bar2 L))
@@ -264,7 +256,7 @@ theorem ncard_conjSetOf_le_two_of_cover {G : Type} [Group G] [Finite G]
     (conjSetOf M L).ncard ≤ 2 :=
   ncard_conjSetOf_le_two_of_three_conj_rank
     (fun _L₁ h1 _L₂ h2 _L₃ h3 h12 h13 h23 =>
-      four_le_pRank_three_of_three_conj_list857_of_cover hL h1 h2 h3 h12 h13 h23 hcover)
+      four_le_pRank_three_of_three_conj hL h1 h2 h3 h12 h13 h23 hcover)
     hm3
 
 theorem ncard_conjSetOf_le_two_of_list857_of_center {G : Type} [Group G] [Finite G]

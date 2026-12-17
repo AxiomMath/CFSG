@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBTheta
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBJ2Aut
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndSetting
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternalData
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public noncomputable section
 
@@ -84,7 +86,7 @@ theorem alpha_not_mem (hJ : JLayer hs π) : hJ.theta (hs.setup.tBar i j) ∉ inn
       ∀ n ∈ centralizer (layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) :
         Set (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))), k * n = n * k :=
     fun k hk n hn => mem_centralizer_iff.mp hn k hk
-  obtain ⟨k, hk, n, hn, hkn⟩ := M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute hc h
+  obtain ⟨k, hk, n, hn, hkn⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc h
   refine conjOn_mem_innAut_iff.mpr ⟨k, hk, ?_⟩
   rw [hkn, show k * n * k⁻¹ = n by rw [hc k hk n hn]; group]
   exact hn

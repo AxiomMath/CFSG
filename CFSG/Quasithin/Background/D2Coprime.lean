@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.TotallySplit
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -142,9 +143,6 @@ end Coprime
 
 section Counting
 
-theorem mem_fixV_zpowers_iff {g : MulAut V} {v : V} : v ∈ fixV (Subgroup.zpowers g) ↔ g v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 @[expose] def commHom (g : MulAut V) : V →* V where
   toFun v := g v * v⁻¹
   map_one' := by simp
@@ -154,7 +152,7 @@ theorem commHom_apply (g : MulAut V) (v : V) : commHom g v = g v * v⁻¹ := rfl
 
 theorem ker_commHom (g : MulAut V) : (commHom g).ker = fixV (Subgroup.zpowers g) := by
   ext v
-  rw [MonoidHom.mem_ker, commHom_apply, mul_inv_eq_one, mem_fixV_zpowers_iff]
+  rw [MonoidHom.mem_ker, commHom_apply, mul_inv_eq_one, mem_fixV_zpowers_iff_apply]
 
 theorem commSub_zpowers_eq_map [Finite V] {g : MulAut V} {W : Subgroup V}
     (hW : ∀ x ∈ Subgroup.zpowers g, ∀ w ∈ W, x w ∈ W) :
@@ -297,7 +295,7 @@ theorem sq_dvd_card_sub_card_fixV [Finite V] {q : ℕ} [Fact q.Prime] {y : MulAu
       g v ∈ ((F : Set V)ᶜ : Set V) := by
     intro g hg v hv hgv
     apply hv
-    have h1 : (y ^ q) (g v) = g v := mem_fixV_zpowers_iff.mp hgv
+    have h1 : (y ^ q) (g v) = g v := mem_fixV_zpowers_iff_apply.mp hgv
     have h2 : g ((y ^ q) v) = g v := by
       have hc := hcomm g hg
       calc g ((y ^ q) v) = (g * y ^ q) v := rfl
@@ -305,7 +303,7 @@ theorem sq_dvd_card_sub_card_fixV [Finite V] {q : ℕ} [Fact q.Prime] {y : MulAu
         _ = (y ^ q) (g v) := rfl
         _ = g v := h1
     have h3 : (y ^ q) v = v := g.injective h2
-    exact mem_fixV_zpowers_iff.mpr h3
+    exact mem_fixV_zpowers_iff_apply.mpr h3
   have hfree : ∀ g ∈ Subgroup.zpowers y, ∀ v ∈ ((F : Set V)ᶜ : Set V), g v = v → g = 1 := by
     intro g hg v hv hgv
     by_contra hg1
@@ -330,7 +328,7 @@ theorem sq_dvd_card_sub_card_fixV [Finite V] {q : ℕ} [Fact q.Prime] {y : MulAu
     have hstab' : ∀ n : ℕ, (y ^ (Nat.gcd j (q ^ 2))) ^ n ∈ MulAction.stabilizer (MulAut V) v :=
       fun n => Subgroup.pow_mem _ (MulAction.mem_stabilizer_iff.mpr hfix) n
     show v ∈ F
-    rw [hF, mem_fixV_zpowers_iff]
+    rw [hF, mem_fixV_zpowers_iff_apply]
     rcases Nat.lt_or_ge i 2 with hi2 | hi2
     · interval_cases i
       ·
@@ -356,7 +354,7 @@ theorem card_eq_two_pow_rk [Finite V] (hV : ∀ v : V, v ^ 2 = 1) : Nat.card V =
 theorem eq_one_of_fixV_eq_top {g : MulAut V} (h : fixV (Subgroup.zpowers g) = ⊤) : g = 1 := by
   ext v
   have : v ∈ fixV (Subgroup.zpowers g) := by rw [h]; exact Subgroup.mem_top v
-  exact mem_fixV_zpowers_iff.mp this
+  exact mem_fixV_zpowers_iff_apply.mp this
 
 theorem not_sq_dvd_orderOf [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {q : ℕ} [Fact q.Prime]
     (hq : q = 3 ∨ q = 5) (hrk : rk V ≤ 5) (y : MulAut V) : ¬ q ^ 2 ∣ orderOf y := by
@@ -435,3 +433,41 @@ theorem card_mulAut_eq [Finite V] (hV : ∀ v : V, v ^ 2 = 1) :
 end Counting
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive
+open CFSG.Quasithin
+variable {V : Type} [CommGroup V] [Finite V]
+
+omit [CommGroup V] in
+public theorem exists_card_subgroup_eq_two_pow {V : Type} [CommGroup V] [Finite V]
+    (hV : ∀ v : V, v ^ 2 = 1) (S : Subgroup V) : ∃ i, Nat.card S = 2 ^ i := by
+  have hdvd : Nat.card S ∣ 2 ^ rk V := by
+    rw [← card_eq_two_pow_rk hV]
+    exact Subgroup.card_subgroup_dvd_card _
+  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
+  exact ⟨i, hi⟩
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive
+
+namespace CFSG.Quasithin.SmithD321
+open scoped Pointwise
+variable {Γ : Type*} [Group Γ] [Finite Γ]
+
+omit [Finite Γ] in
+public theorem rk_fixV_pos {V : Type*} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
+    {E : Subgroup (MulAut V)} (hE : IsPGroup 2 E) (hrk : 0 < rk V) : 0 < rk (fixV E) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hmod := card_modEq_card_fixV hE
+  rw [card_eq_two_pow_rk hV, card_eq_two_pow hV] at hmod
+  by_contra h0
+  have h0' : rk (fixV E) = 0 := by omega
+  rw [h0'] at hmod
+  have h1 : 2 ^ rk V ≡ 1 [MOD 2] := by simpa using hmod
+  have h2 : 2 ∣ 2 ^ rk V := dvd_pow_self 2 (by omega)
+  have h3 : (2 ^ rk V) % 2 = 0 := Nat.mod_eq_zero_of_dvd h2
+  have h4 : (2 ^ rk V) % 2 = 1 % 2 := h1
+  omega
+
+end CFSG.Quasithin.SmithD321

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TZStar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,11 +56,6 @@ variable {F : Type} [Group F] [Finite F]
       ∃ L' : Subgroup F, IsClassical2A7 ⊤ L' w ∧
         (∃ h : F, L' = K.map (MulAut.conj h).toMonoidHom) ∧ R ≤ Subgroup.normalizer (L' : Set F)
 
-omit [Finite F] in
-theorem isPGroup_zpowers_of_orderOf_eq_two {u : F} (hu : orderOf u = 2) :
-    IsPGroup 2 (Subgroup.zpowers u) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu]; simp)
-
 theorem commOrEq_of_twoTight (hZ : CenterTrivial F) (IH : ClassicalCommuteBelow F)
     (P1 : ClassicalQuasisimple F) {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z)
     (hT : TwoTightClass K) {g : F} (hg : (g * z * g⁻¹) * z = z * (g * z * g⁻¹)) :
@@ -72,7 +68,7 @@ theorem commOrEq_of_twoTight (hZ : CenterTrivial F) (IH : ClassicalCommuteBelow 
   have hz2 : orderOf z = 2 := hK.orderOf_eq_two
   have huC : u ∈ Subgroup.centralizer ({z} : Set F) := Subgroup.mem_centralizer_singleton_iff.mpr hg
   obtain ⟨N, hN, -, hNu⟩ := hT z K hK ⟨1, by ext x; simp⟩ (Subgroup.zpowers u)
-    (Subgroup.zpowers_le.mpr huC) (isPGroup_zpowers_of_orderOf_eq_two hu2)
+    (Subgroup.zpowers_le.mpr huC) (isPGroup_zpowers_of_two hu2)
   have huN : u ∈ Subgroup.normalizer (N : Set F) := hNu (Subgroup.mem_zpowers u)
   have hKN : CommOrEq K N :=
     commOrEq_of_le_centralizer hZ IH hz2 ⟨z, hK⟩ ⟨z, hN⟩ hK.le_centralizer hN.le_centralizer

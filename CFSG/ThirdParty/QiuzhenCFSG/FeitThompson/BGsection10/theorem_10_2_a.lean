@@ -48,7 +48,7 @@ public theorem CFSG.section10_alpha_sylow_normalizer_le_pre
       (f := M.subtype) (P : Subgroup M) M.subtype_injective
   have hPGrank : 3 ≤ groupRank PG :=
     hPrank.trans
-      (section10_groupRank_le_of_equiv_pre
+      (CFSG.groupRank_le_of_equiv
         (R := PG) (S := (P : Subgroup M)) ePG.symm)
   have hqP : q.val ∣ Nat.card (P : Subgroup M) :=
     Sylow.dvd_card_of_dvd_card P hqα.1
@@ -75,22 +75,6 @@ public theorem CFSG.section10_alpha_subset_sigma
   have : Fact p.val.Prime := ⟨p.2⟩
   let P : Sylow p.val M := default
   exact ⟨hpα.1, P, section10_alpha_sylow_normalizer_le_pre hM hpα P⟩
-
-omit [Group G] [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_piCore_mono
-    {H : Type*} [Group H] [Finite H] {π ρ : Set Nat.Primes}
-    (hπρ : π ⊆ ρ) :
-    piCore π H ≤ piCore ρ H := by
-  have hπ : IsPiSubgroup (G := H) π (piCore π H) :=
-    piCore_isPiSubgroup (G := H) π
-  have hρ : IsPiSubgroup (G := H) ρ (piCore π H) := by
-    intro p hp
-    exact hπρ (hπ p hp)
-  have hmem :
-      piCore π H ∈
-        ({K : Subgroup H | K.Normal ∧ IsPiSubgroup (G := H) ρ K} : Set (Subgroup H)) :=
-    ⟨inferInstance, hρ⟩
-  exact le_sSup hmem
 
 public theorem CFSG.section10_malphaSubgroup_le_msigmaSubgroup
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) :
@@ -235,7 +219,7 @@ public theorem CFSG.section10_sigma_ambient_sylow_le_ambientDerived
   have hxClosure :
         x ∈ Subgroup.closure {z : G | ∃ x : G, x ∈ (S : Subgroup G) ∧
         ∃ y : G, y ∈ (S : Subgroup G) ∧ IsConj x y ∧ z = x⁻¹ * y} := by
-    rw [← theorem_1_17 (G := G) p.val S]
+    rw [← CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup (G := G) p.val S]
     exact hxInf
   exact hfocal_le hxClosure
 
@@ -298,25 +282,6 @@ public theorem CFSG.section10_msigmaSubgroup_le_derivedSubgroup
   have hker_eq : q.ker = D := by
     simp [q]
   rwa [hker_eq] at hK_le_ker
-
-omit [IsMinCE G] in
-public theorem CFSG.section10_sylow_map_le_pCore_of_nilpotent_normal
-    {H : Type*} [Group H] [Finite H]
-    {N : Subgroup H} (hN : N.Normal) (hnil : Group.IsNilpotent N)
-    (p : ℕ) [Fact p.Prime] (P : Sylow p N) :
-    (P : Subgroup N).map N.subtype ≤ pCore p H := by
-  have hP_normal : (P : Subgroup N).Normal :=
-    Group.IsNilpotent.sylow_normal hnil p P
-  have hP_char : (P : Subgroup N).Characteristic :=
-    Sylow.characteristic_of_normal P hP_normal
-  have hmap_normal : ((P : Subgroup N).map N.subtype).Normal := by
-    infer_instance
-  have hmap_p : IsPGroup p ((P : Subgroup N).map N.subtype) := by
-    exact IsPGroup.map (p := p) (H := (P : Subgroup N)) P.isPGroup N.subtype
-  exact le_sSup
-    (show (P : Subgroup N).map N.subtype ∈
-        {K : Subgroup H | K.Normal ∧ IsPGroup p K} from
-      ⟨hmap_normal, hmap_p⟩)
 
 omit [IsMinCE G] in
 public theorem CFSG.section10_pCore_quotient_piCore_eq_bot
@@ -417,8 +382,8 @@ public theorem CFSG.section10_fitting_quotient_piCore_isPiSubgroup_compl
   have hp_dvd_P : p.val ∣ Nat.card (P : Subgroup F) :=
     Sylow.dvd_card_of_dvd_card P (by simpa [K, F] using hp_dvd)
   have hPmap_le : (P : Subgroup F).map F.subtype ≤ pCore p.val (H ⧸ K) :=
-    section10_sylow_map_le_pCore_of_nilpotent_normal
-      (H := H ⧸ K) (N := F) (by infer_instance)
+    Sylow.map_le_pCore
+      (G := H ⧸ K) (N := F) (by infer_instance)
       (by infer_instance) p.val P
   have hcore_bot : pCore p.val (H ⧸ K) = ⊥ := by
     simpa [K] using section10_pCore_quotient_piCore_eq_bot
@@ -461,7 +426,7 @@ public theorem CFSG.section10_primeRank_quotient_piCore_le_of_not_mem
     intro n hn
     rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
     exact hnA.trans <|
-      (section10_generatorRank_le_natCard_pre A).trans (Subgroup.card_le_card_group A)
+      (CFSG.generatorRank_le_natCard_local A).trans (Subgroup.card_le_card_group A)
   by_cases hT : T.Nonempty
   · have hsSup_mem : sSup T ∈ T := Nat.sSup_mem hT hTbdd
     rcases hsSup_mem with ⟨A, hAp, hAcomm, hsSup_le⟩
@@ -565,7 +530,7 @@ public theorem CFSG.section10_primeRank_quotient_piCore_le_of_not_mem
       intro n hn
       rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
       exact hnB.trans <|
-        (section10_generatorRank_le_natCard_pre B).trans (Subgroup.card_le_card_group B)
+        (CFSG.generatorRank_le_natCard_local B).trans (Subgroup.card_le_card_group B)
     rw [primeRank]
     exact hsSup_le.trans hprimeRank
   · have hTempty : T = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
@@ -577,36 +542,11 @@ public theorem CFSG.section10_primeRank_quotient_piCore_le_of_not_mem
     simp
 
 omit [IsMinCE G] in
-public theorem CFSG.section10_exists_pSubgroup_three_le_generatorRank_of_three_le_primeRank_pre
-    {p : ℕ} {R : Type*} [Group R] [Finite R] (hrank : 3 ≤ primeRank p R) :
-    ∃ A : Subgroup R, IsPGroup p A ∧ IsMulCommutative A ∧ 3 ≤ generatorRank A := by
-  let T : Set ℕ :=
-    {n : ℕ | ∃ A : Subgroup R, IsPGroup p A ∧ IsMulCommutative A ∧
-      n ≤ generatorRank A}
-  have hrank' : 2 < sSup T := by
-    exact lt_of_lt_of_le (by decide : 2 < 3) (by simpa [primeRank, T] using hrank)
-  have hTbdd : BddAbove T := by
-    refine ⟨Nat.card R, ?_⟩
-    intro n hn
-    rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
-    exact hnA.trans <|
-      (section10_generatorRank_le_natCard_pre A).trans (Subgroup.card_le_card_group A)
-  have hTnonempty : T.Nonempty := by
-    by_contra hT
-    have hTempty : T = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
-    have : ¬ 2 < sSup T := by
-      simp [hTempty]
-    exact this hrank'
-  have htSup_mem : sSup T ∈ T := Nat.sSup_mem hTnonempty hTbdd
-  rcases htSup_mem with ⟨A, hAp, hAcomm, htSup_le⟩
-  exact ⟨A, hAp, hAcomm, Nat.succ_le_of_lt (lt_of_lt_of_le hrank' htSup_le)⟩
-
-omit [IsMinCE G] in
 public theorem CFSG.section10_prime_dvd_card_of_three_le_primeRank_pre
     {p : ℕ} [Fact p.Prime] {R : Type*} [Group R] [Finite R]
     (hrank : 3 ≤ primeRank p R) :
     p ∣ Nat.card R := by
-  rcases section10_exists_pSubgroup_three_le_generatorRank_of_three_le_primeRank_pre
+  rcases CFSG.section9_c93_exists_pSubgroup_three_le_generatorRank_of_three_le_primeRank
       (p := p) (R := R) hrank with
     ⟨A, hAp, _hAcomm, hAgen⟩
   have hAnoncyc : ¬ IsCyclic A := by
@@ -658,7 +598,7 @@ public theorem CFSG.section10_fitting_quotient_malpha_groupRank_le_two
       have hp_compl : p ∈ πᶜ := hFπc p hp_dvd_F
       simpa using hp_compl
     have hprankF_le_Q : primeRank p.val F ≤ primeRank p.val Q := by
-      simpa [Q, F, p] using section8_primeRank_le_of_subgroup (G := Q) F p.val
+      simpa [Q, F, p] using CFSG.primeRank_le_of_subgroup (R := Q) F p.val
     have hprankQ_le_M : primeRank p.val Q ≤ primeRank p.val M := by
       change primeRank p.val (M ⧸ piCore (section10AlphaPrimes M) M) ≤
         primeRank p.val M
@@ -812,7 +752,7 @@ public theorem CFSG.section10_derivedSubgroup_quotient_malpha_nilpotent
     dsimp [Q]
     infer_instance
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   have hQodd : Odd (Nat.card Q) :=
     hModd.of_dvd_nat (Subgroup.card_quotient_dvd_card (s := K))
   have hF_rank : groupRank (fittingSubgroup Q) ≤ 2 := by
@@ -892,7 +832,7 @@ public theorem CFSG.section10_prime_not_dvd_derived_quotient_malpha_of_mem_alpha
     dsimp [Q]
     infer_instance
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   have hQodd : Odd (Nat.card Q) :=
     hModd.of_dvd_nat (Subgroup.card_quotient_dvd_card (s := K))
   have hF_rank : groupRank (fittingSubgroup Q) ≤ 2 := by

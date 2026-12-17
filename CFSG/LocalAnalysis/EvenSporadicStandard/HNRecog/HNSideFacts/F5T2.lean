@@ -32,12 +32,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNOddCore CFSG.Blueprint
   CFSG.Blueprint.NativeSporadic CFSG.Sporadic.HN.Local
 
-theorem card_centralizer_eq_of_isConj' {X : Type} [Group X] {a b : X} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set X)) = Nat.card (centralizer ({b} : Set X)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact Nat.card_congr
-    (TwoHS.centralizerMulEquiv (MulAut.conj c) (by simpa using hc)).toEquiv
-
 theorem card_centralizer_of_mulEquiv_apply {G J : Type} [Group G] [Group J] (e : G ≃* J) (z : G)
     (w : J) (h : e z = w) :
     Nat.card (centralizer ({z} : Set G)) = Nat.card (centralizer ({w} : Set J)) :=
@@ -56,7 +50,7 @@ theorem isConj_hnT2_hnEquivJ_symm_aJ :
   rcases hn_involution_cover _ hsq hne with h | h
   · exact h
   · exfalso
-    have h1 := card_centralizer_eq_of_isConj' (X := NativeSporadic.HN) h
+    have h1 := ASVolI.burnsideF4ja_card_centralizer_of_isConj (G := NativeSporadic.HN) h
     have h3 := hn_card_centralizer_t4
     have h2 : Nat.card (centralizer ({hnEquivJ.symm aJ} : Set NativeSporadic.HN)) = 177408000 := by
       rw [@card_centralizer_of_mulEquiv_apply NativeSporadic.HN JH Units.instGroup

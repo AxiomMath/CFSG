@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Sporadic.Schreier.Co1SplitCheckInputs
-public meta import CFSG.Sporadic.Schreier.Co1ElemThreeCheck
 public meta import CFSG.Sporadic.Schreier.Co1ElemData
 public meta import CFSG.Sporadic.Schreier.Co1ElemThreeData
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal

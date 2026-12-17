@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeAbDefs
 import CFSG.Quasithin.Recognition.Stroth.Str86AbGraph
 import CFSG.Quasithin.Recognition.Stroth.Str86AbGraphEdge
 import CFSG.Quasithin.Recognition.F112Crit.Lemma65
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -17,22 +20,6 @@ open CFSG.Quasithin.CosetGeom (graph stab ballStab nbrs sphere vtype γ₀ γ₁
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem zpow_eq_one_or_eq_self_of_mul_self {a : G} (ha : a * a = 1) (n : ℤ) :
-    a ^ n = 1 ∨ a ^ n = a := by
-  have h2 : a ^ (2 : ℤ) = 1 := by
-    rw [zpow_two]
-    exact ha
-  have e : a ^ n = a ^ (n % 2) := by
-    have hn : n = n % 2 + 2 * (n / 2) := by omega
-    conv_lhs => rw [hn]
-    rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    rw [e, h, zpow_zero]
-  · right
-    rw [e, h, zpow_one]
 
 omit [Finite G] in
 theorem zpowers_eq_conjSub (g x : G) :
@@ -57,7 +44,7 @@ theorem card_commutator_zpowers_le_relIndex {U V : Subgroup G} (hUV : U ≤ V)
   | mem x hx =>
     obtain ⟨u, hu, y, hy, rfl⟩ := hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rcases zpow_eq_one_or_eq_self_of_mul_self ha2 n with h | h
+    rcases zpow_eq_one_or_eq ha2 n with h | h
     · rw [h, commutatorElement_one_right]
       exact ⟨1, by simp⟩
     · rw [h, commutatorElement_def]
@@ -152,7 +139,7 @@ theorem str86_oddModule_edge
     exact hS0
   rw [hZγ, hQγ, hSγδ, hQδ, hVδ, eS, h1, h0, hV0]
   refine ⟨?_, fun x hx hxQ => ?_, ?_⟩
-  · rw [CosetGeom.card_conjSub]
+  · rw [Loc442Q.card_conjSub_eq]
     exact hcard
   · rw [mem_conjSub] at hx hxQ
     rw [zpowers_eq_conjSub (g : G) x, conjSub_commutator, hQ3 _ hx hxQ]
@@ -188,7 +175,7 @@ theorem str86_commutator_Vv_pCoreOf
       refine ⟨?_, ?_⟩
       · have hzQ : z ∈ pCoreOf 2 (stab δ.1) := by
           rw [hD41 _ hδt] at hz
-          exact omegaOneCenterOf_le _ hz
+          exact RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ hz
         exact ((CosetGeom.pCoreOf_stab_le_ballStab_one hc.amalgam δ.1).trans
           (CosetGeom.ballStab_le_stab_of_dist_le
             (CosetGeom.dist_eq_one_iff_adj.mpr hγδ).le)) hzQ
@@ -244,7 +231,7 @@ theorem str86_critPath_odd_O4
         refine hle.trans ?_
         rw [hD41 _ hP.linear]
         exact SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf _
-      obtain ⟨x, hxV, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp hVQβ
+      obtain ⟨x, hxV, hxQ⟩ := not_le_iff_exists_mem_notMem.mp hVQβ
       have hxS : x ∈ pCoreOf 2 (stab (lam 1) ⊓ stab (lam 0)) :=
         str86_pCoreOf_le_pCoreOf_inf hI hn01 (hVQ hxV)
       have hx2 : x * x = 1 := by
@@ -273,7 +260,7 @@ theorem str86_critPath_odd_O4
           (lam (str86CritB L1 L2 S - 1)) (lam (str86CritB L1 L2 S)) from hnb').symm)).2.2.2.2.2.2
         _ hZβe hZβS
       have h' := Subgroup.relIndex_le_of_le_left (L := Vv (Z2 L1 L2 S) (lam 0)) hCx
-        (D15Proof.relIndex_ne_zero _ _)
+        (relIndex_ne_zero_of_finite' _ _)
       exact false_of_two_pow_le_of_two_mul_le hk1 hkm ((hcnt.trans h').trans hU1)
     · refine (hO2b hVQ).ne' (le_antisymm (le_inf inf_le_left ?_) (le_inf inf_le_left hF2))
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot
@@ -317,7 +304,7 @@ theorem str86_critB_ne_three_of
   · rw [inf_eq_left.mpr hVQ] at hAB
     exact hO4 hAB
   ·
-    obtain ⟨a, haA, haC⟩ := IsConcreteLE.not_le_iff_exists.mp
+    obtain ⟨a, haA, haC⟩ := not_le_iff_exists_mem_notMem.mp
       (mt Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hO4)
     obtain ⟨μ, hμ, hμa⟩ : ∃ μ ∈ nbrs (lam (str86CritB L1 L2 S)),
         ¬ Vv (Z2 L1 L2 S) μ ≤ Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) :
@@ -357,7 +344,7 @@ theorem str86_critB_ne_three_of
       rw [Subgroup.le_centralizer_iff] at h'
       exact h'.trans (Subgroup.centralizer_le (Subgroup.zpowers_le.mpr haA))
     have h' := Subgroup.relIndex_le_of_le_left
-      (L := Vv (Z2 L1 L2 S) (lam (str86CritB L1 L2 S))) hBC (D15Proof.relIndex_ne_zero _ _)
+      (L := Vv (Z2 L1 L2 S) (lam (str86CritB L1 L2 S))) hBC (relIndex_ne_zero_of_finite' _ _)
     exact false_of_two_pow_le_of_two_mul_le hk1 hkm ((hcnt.trans h').trans hO18)
 
 theorem str86CritNot3_of

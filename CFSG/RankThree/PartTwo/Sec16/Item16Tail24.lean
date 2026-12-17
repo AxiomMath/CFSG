@@ -10,6 +10,7 @@ import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -125,7 +126,7 @@ theorem rank3II_16_24_of {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {b : G}
   have hEA : E ≤ A :=
     sup_le (Subgroup.zpowers_le.mpr h.mem_A) (Subgroup.zpowers_le.mpr hD.mem_A)
   have hEel : CFSG.Assembly.IsElemAbelian 3 E :=
-    Proof169.isElemAbelian_of_le h.isElemAbelian hEA
+    LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.isElemAbelian hEA
   have hE9 : 9 ≤ Nat.card E := by
     refine Proof169.nine_le_card_of_lt hEA h.card_eq h.card_zpowers
       (lt_of_le_of_ne le_sup_left fun heq => hD.not_mem ?_)
@@ -195,7 +196,7 @@ theorem rank3II_16_24_of {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {b : G}
     intro d hd hdc
     set Qd := Q ⊓ Subgroup.centralizer ({d} : Set G) with hQd
     have hXQd : X ≤ Subgroup.normalizer (Qd : Set G) :=
-      Proof169.le_normalizer_inf hXQ ((hXd d hd).trans Subgroup.le_normalizer)
+      le_normalizer_inf' hXQ ((hXd d hd).trans Subgroup.le_normalizer)
     have hQdp : ¬ p ∣ Nat.card Qd := fun hdvd =>
       hO₂p (hdvd.trans (Subgroup.card_dvd_of_le (inf_le_left.trans hQO₂)))
     set U := ⁅Qd, X⁆ with hUdef
@@ -221,7 +222,7 @@ theorem rank3II_16_24_of {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {b : G}
     exact mul_mem ((Subgroup.mem_normalizer_iff.mp (hCL (hQc hq)) y).mp (hXL hy))
       (inv_mem (hXL hy))
   have hO₂L : L ⊓ O₂ ≤ V := hR2 (L ⊓ O₂) inf_le_left (hO₂2.to_le inf_le_right)
-    (Proof169.le_normalizer_inf (hKL.trans Subgroup.le_normalizer) (hKM.trans hMO₂))
+    (le_normalizer_inf' (hKL.trans Subgroup.le_normalizer) (hKM.trans hMO₂))
   have hQV : Q ≤ V := (le_inf hQL hQO₂).trans hO₂L
   have hO₂K : O₂ ≤ Subgroup.normalizer (K : Set G) := by
     let N : Subgroup G :=
@@ -293,7 +294,7 @@ theorem rank3II_16_24_of {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {b : G}
     have h1 : Q ≤ O₂ ⊓ L := le_inf hQO₂ (hQV.trans hVL)
     have hn : ((O₂ ⊓ L).subgroupOf L).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr
-        (Proof169.le_normalizer_inf (hLM.trans hMO₂) Subgroup.le_normalizer)
+        (le_normalizer_inf' (hLM.trans hMO₂) Subgroup.le_normalizer)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((O₂ ⊓ L).subgroupOf L) with hbot | htop
     · have hOL : O₂ ⊓ L = ⊥ := by
         rw [eq_bot_iff]
@@ -328,7 +329,7 @@ theorem rank3II_16_24_of {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {b : G}
       Subgroup.normalizer (K : Set G) := by
     rintro g ⟨hgM, hgH⟩
     have hg : g ∈ Subgroup.normalizer ((L ⊓ M : Subgroup G) : Set G) :=
-      Proof169.le_normalizer_inf (Subgroup.zpowers_le.mpr (hHL hgH))
+      le_normalizer_inf' (Subgroup.zpowers_le.mpr (hHL hgH))
         (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hgM)) (Subgroup.mem_zpowers g)
     have h2 : g ∈ Subgroup.normalizer
         ((inSubgroup perfectResidual (L ⊓ M) : Subgroup G) : Set G) :=

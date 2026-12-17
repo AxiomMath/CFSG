@@ -42,8 +42,9 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.PK.Perm.CompC
 public import CFSG.Certificates.Kernel.Census.ConjFSound
 public import CFSG.Certificates.Kernel.Spor.SiftEq
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.GetElem
 
 public section
 
@@ -65,15 +66,6 @@ set_option maxRecDepth 1000000
 #kc_forall_chunks nodes_c (fun c => (List.range' (0 + c * 4) 4).all nodeF = true) 52
   CertificateChecks.KernelCensus.J3.kN 4
 
-theorem getElem!_map_lt {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {k : Nat} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos a k hk]
-
-theorem getElem!_mem {α : Type} [Inhabited α] {a : Array α} {k : Nat} (hk : k < a.size) :
-    a[k]! ∈ a.toList := by
-  rw [getElem!_pos a k hk]
-  exact Array.getElem_mem_toList hk
-
 theorem us_ok : (j3Us.toList.zip j3Im).all
     (fun ua => Nat.beq (ppcA 6156 13 j3Xs ua.2) ua.1) = true :=
   zip_all_of_chunks (L := 5) (C := 12) (Nat.le_of_ble_eq_true (by quickRfl)) fun c hc => by
@@ -88,8 +80,8 @@ theorem us_valid {x : Nat} (hx : x ∈ j3Us.toList) :
 theorem basis_valid {i : Nat} (hi : i < j3Bases.size) : ∀ k < j3Bases[i]!.size,
     canon1 6156 13 (j3Bases[i]!)[k]! = true ∧ pvalid 6156 13 (j3Bases[i]!)[k]! = true := by
   intro k hk
-  have hb := List.all_eq_true.1 kBM _ (getElem!_mem hi)
-  have hx := List.all_eq_true.1 hb _ (getElem!_mem hk)
+  have hb := List.all_eq_true.1 kBM _ (CFSG.getElem!_mem hi)
+  have hx := List.all_eq_true.1 hb _ (CFSG.getElem!_mem hk)
   obtain ⟨y, hy, he⟩ := List.any_eq_true.1 hx
   rw [Nat.eq_of_beq_eq_true he]
   exact us_valid hy
@@ -115,7 +107,7 @@ theorem words_ok : pxsOK 6156 13 lettersP j3XE j3XW = true := by
 
 theorem letter_valid {i : Nat} (hi : i < lettersP.size) :
     canon1 6156 13 lettersP[i]! = true ∧ pvalid 6156 13 lettersP[i]! = true := by
-  have h := List.all_eq_true.1 kL _ (getElem!_mem hi)
+  have h := List.all_eq_true.1 kL _ (CFSG.getElem!_mem hi)
   simpa only [Bool.and_eq_true] using h
 
 theorem x_valid (P : Nat) (h : inXP P = true) :
@@ -182,11 +174,11 @@ theorem nodes_ok : ∀ i < j3Conj.nodes.size, pnodeOKC 6156 13 j3PS inXP (fun _ 
   simp only [Bool.and_eq_true] at hF
   have hb := basis_valid (i := i) (by omega)
   have hbi : j3Conj.nodes[i]!.basis = j3Bases[i]! := by
-    rw [← getElem!_map_lt j3Conj.nodes NodeP.basis (by omega), bases_eq]
+    rw [← CFSG.getElem!_map_lt j3Conj.nodes NodeP.basis (by omega), bases_eq]
   have hci : cNL[i]! = pmaskCert 6156 13 j3Bases[i]! := by
-    rw [cNL_eq, getElem!_map_lt _ _ (by omega)]
+    rw [cNL_eq, CFSG.getElem!_map_lt _ _ (by omega)]
   have ha : canon1 6156 13 j3Aux[i]!.1 = true ∧ canon1 6156 13 j3Aux[i]!.2 = true := by
-    have := List.all_eq_true.1 kAux _ (getElem!_mem (a := j3Aux) (k := i) (by omega))
+    have := List.all_eq_true.1 kAux _ (CFSG.getElem!_mem (a := j3Aux) (k := i) (by omega))
     simpa only [Bool.and_eq_true] using this
   have hE := penumF_sound (by norm_num) (by norm_num) (by norm_num) hb hF.1
   have hW := pwitF_sound (by norm_num) (by norm_num) (by norm_num) x_valid hb ha hF.2
@@ -215,7 +207,7 @@ theorem si_size : j3Si.size = 5 := Nat.eq_of_beq_eq_true kSiS
 theorem si_canon {k : Nat} (hk : k < 5) : canon1 6156 13 j3Si[k]! = true := by
   have hm : j3Si[k]! ∈ lettersP.toList := by
     rw [lettersP, Array.toList_append]
-    exact List.mem_append_right _ (getElem!_mem (by rw [si_size]; exact hk))
+    exact List.mem_append_right _ (CFSG.getElem!_mem (by rw [si_size]; exact hk))
   have h := List.all_eq_true.1 kL _ hm
   simp only [Bool.and_eq_true] at h
   exact h.1
@@ -236,10 +228,10 @@ theorem c_u : isInvA 6156 j3UArr (invCand 6156 j3UArr) = true := by
 
 theorem c_si : (allLt 5 fun k =>
     eqA 6156 (compA 6156 (j3Si.map (unpackP 6156 13))[k]! j3StrongArrs[k]!) (idA 6156)) = true := by
-  have hid := unpackP_pid_proved (n := 6156) (w := 13) (by norm_num) (by norm_num)
+  have hid := CFSG.KC.Census.SP.pid_good_of_le (n := 6156) (w := 13) (by norm_num) (by norm_num)
   rw [allLt_iff]
   intro k hk
-  rw [getElem!_map_lt _ _ (by rw [si_size]; exact hk), strong_eq hk,
+  rw [CFSG.getElem!_map_lt _ _ (by rw [si_size]; exact hk), strong_eq hk,
     ← unpackP_pc (by norm_num) (by norm_num) (si_canon hk), ← hid.1,
     eqA_unpackP (by norm_num) (by norm_num) (canon1_pc (by norm_num) (by norm_num)) hid.2]
   exact List.all_eq_true.1 kSi k (List.mem_range.2 hk)
@@ -247,7 +239,7 @@ theorem c_si : (allLt 5 fun k =>
 theorem c_val : (allLt (j3Letters j3Si).size fun k => validA 6156 (j3Letters j3Si)[k]!) = true := by
   rw [letters_eq, allLt_iff]
   intro k hk
-  rw [getElem!_map_lt _ _ (by simpa using hk)]
+  rw [CFSG.getElem!_map_lt _ _ (by simpa using hk)]
   have h := letter_valid (i := k) (by simpa using hk)
   exact validA_unpackP_proved (by norm_num) (by norm_num) h.1 h.2
 

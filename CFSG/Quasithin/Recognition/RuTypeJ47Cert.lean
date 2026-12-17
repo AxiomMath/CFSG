@@ -3,13 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.RuTypeTwoF4M
 public import CFSG.Quasithin.Recognition.CertTwoF4Table
 public import CFSG.Quasithin.Recognition.RuRank3Tits13
-public import Certificates.Certificate7094
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate7092
 public import Certificates.Certificate8071
 public import Certificates.Certificate8072
@@ -20,6 +15,9 @@ public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Recognition.CertTitsAmalgamLocal
 public import CFSG.Quasithin.Recognition.CertTwoLocalPair
 public import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
+import CFSG.Init.Prelude
+import Certificates.Kernel.Misc.TitsJ47.Final
+public import Certificates.Data.RuTypeJ47Inputs
 
 public section
 
@@ -34,7 +32,7 @@ local notation "TA" => CFSG.Sporadic.Schreier.Tits.titsA
 theorem checkAll_spec :
     checkInTitsA = true ∧ checkLetterFix = true ∧ checkConjChain = true ∧ checkU = true ∧
       checkI = true ∧ checkFix = true ∧ checkBall = true ∧ checkY = true := by
-  have h := Certificates.certificate7094
+  have h := CertificateChecks.KernelMisc.TitsJ47.checkAll_true
   simp only [checkAll, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
@@ -475,10 +473,6 @@ theorem mem_A_of_mem_twoF4H
   · exact Or.inl (titsH_le_titsD h)
   · exact Or.inr (titsH_le_titsD h)
 
-theorem titsZ_mem_A :
-    titsZ ∈ TA :=
-  titsD_le_titsA (titsS_le_titsD titsZ_mem_titsS)
-
 theorem a1P_mem_A : a1P ∈ TA :=
   perm_mem_titsA a1_mem
 
@@ -505,7 +499,7 @@ theorem jP_mem_A : jP ∈ TA :=
 
 theorem v1P_mem_A :
     v1P ∈ TA :=
-  mul_mem (mul_mem (inv_mem a1P_mem_A) titsZ_mem_A) a1P_mem_A
+  mul_mem (mul_mem (inv_mem a1P_mem_A) ASVolI.burnsideF4h_invree_titsZ_mem) a1P_mem_A
 
 theorem v2P_mem_A :
     v2P ∈ TA :=
@@ -517,7 +511,7 @@ theorem uP_mem_A :
 
 theorem tP_mem_A :
     tP ∈ TA :=
-  mul_mem uP_mem_A titsZ_mem_A
+  mul_mem uP_mem_A ASVolI.burnsideF4h_invree_titsZ_mem
 
 theorem zpP_mem_A :
     zpP ∈ TA :=
@@ -635,7 +629,7 @@ theorem abP_mem_H :
 
 theorem titsZ_mem_S :
     titsZ ∈ twoF4S :=
-  mem_twoF4S_of_inS titsZ_rep titsZ_mem_A inS_z
+  mem_twoF4S_of_inS titsZ_rep ASVolI.burnsideF4h_invree_titsZ_mem inS_z
 
 theorem v1P_mem_S :
     v1P ∈ twoF4S :=
@@ -786,10 +780,6 @@ theorem inBall_smul
     (h : InBall q r) : InBall (g q) (g r) := by
   obtain ⟨p, h1, h2⟩ := h
   exact ⟨g p, coll_smul hg h1, coll_smul hg h2⟩
-
-theorem imp_of_or {b c : Bool} (h : (!b || c) = true) (hb : b = true) : c = true := by
-  rw [hb] at h
-  simpa using h
 
 theorem perm_comm_apply {f g : Equiv.Perm (Fin 1755)} (h : f * g = g * f) (x : Fin 1755) :
     g (f x) = f (g x) := by

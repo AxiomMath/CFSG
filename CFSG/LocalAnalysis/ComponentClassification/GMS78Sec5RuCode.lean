@@ -3,6 +3,7 @@ module
 public import Certificates.Data.GMS78RuCheck
 public import CFSG.LieType.Multipliers.Sz8Field
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5KeySpanDefs
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -279,10 +280,6 @@ theorem isoExt_sound {c e : Fin 8} {W : List V3} (M : V3 → V3) (hW : ∀ w ∈
       rcases List.mem_cons.mp hb' with rfl | hb'
       · exact hMb
       · exact h1 b' hb'
-
-theorem fin8_cases :
-    ∀ t : Fin 8, t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 ∨ t = 5 ∨ t = 6 ∨ t = 7 := by
-  decide
 
 theorem fin8_induction (P : Fin 8 → Prop) (h1 : P 1) (h2 : P 2) (h4 : P 4)
     (hx : ∀ a b, P a → P b → P (a ^^^ b)) : ∀ t, P t := by

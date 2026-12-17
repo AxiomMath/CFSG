@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Vol2.Ch3xD15
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -41,7 +44,7 @@ theorem centralizerMod_le_kerIn {G₂ T M₂ U L N : Subgroup G} (hmp : MinParab
     rw [e]
     exact h1
   have hCn : G₂ ≤ Subgroup.normalizer (C : Set G) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem (hconj g hg) fun c hc => by
+    r5e_mem_normalizer_of_conj (hconj g hg) fun c hc => by
       simpa using hconj g⁻¹ (G₂.inv_mem hg) c hc
   have hK : ¬ twoResidual G₂ ≤ C := by
     intro hle
@@ -50,7 +53,7 @@ theorem centralizerMod_le_kerIn {G₂ T M₂ U L N : Subgroup G} (hmp : MinParab
       hstep ?_
     rw [Subgroup.commutator_le]
     intro n hn p hp
-    have hpC : p ∈ C := hle ((F6.twoResidual_eq_oTwoUpper G₂).symm ▸ hp)
+    have hpC : p ∈ C := hle ((H13.twoResidual_eq_oTwoUpper_bridge G₂).symm ▸ hp)
     have h2 := L.inv_mem (hpC.2.2 n hn)
     rwa [show (p * n * p⁻¹ * n⁻¹)⁻¹ = ⁅n, p⁆ by rw [commutatorElement_def]; group] at h2
   exact hmp.le_kerIn_of_not_twoResidual_le (centralizerMod_le_left L G₂ N) hCn hK
@@ -74,7 +77,7 @@ theorem d125_of_b69One (hB : B69One) {G₂ T M₂ U : Subgroup G} (hmp : MinPara
     have hCA : centralizerMod L A N = A := le_antisymm (centralizerMod_le_left _ _ _)
       fun b hb => ⟨hb, hG₂L (hAG₂ hb), hall b hb⟩
     rw [hCA, Subgroup.relIndex_self] at hlt
-    exact absurd hlt (not_lt.mpr (Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero _ _)))
+    exact absurd hlt (not_lt.mpr (Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero_of_finite' _ _)))
   have hStrong := isStrongFFModule_autOn_secImg hE hNL hG₂L hG₂N hAG₂ hAe hnt hlt
   set A_ := Subgroup.normalizer (L : Set G) with hAdef
   set E := secImg A_ L N with hEdef
@@ -144,7 +147,7 @@ theorem d125NonsolvableSQTK_of_b69One (hB : B69One) : D125NonsolvableSQTK := by
   have hUT : conjClosure V G₂ ≤ T :=
     (conjClosure_le fun g hg v hv =>
       (Subgroup.mem_normalizer_iff.mp (hG₂R₂ hg) v).mp (hVR₂ hv)).trans
-      (B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂)
+      (pCoreOf_le_of_isSylowTwoOf h.sylow₂)
   exact d125_of_b69One hB (h.minParabolic hnff) hsq hUT hUe
 
 end CFSG.Quasithin

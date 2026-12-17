@@ -82,7 +82,7 @@ theorem BenderLocal.exists_normalizer_swap {ν : CosetGeom G₀ G₁ G₂} {L : 
   set H' : Subgroup G := stab ν ⊓ stab y ⊓ stab y' with hH'
   have hH'H : H' ≤ H := fun _ hx => hx.1
   have hgH' : (g : G) ∈ Subgroup.normalizer (H' : Set G) := by
-    apply CosetGeom.mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     have hν : conjSub (g : G) (stab ν) = stab ν := by
       rw [← CosetGeom.stab_smul g ν, hgνs]
     have hy1 : conjSub (g : G) (stab y) = stab y' := by

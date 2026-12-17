@@ -20,9 +20,4 @@ theorem ElAb16.of_mulEquiv {Γ Δ : Type*} [Group Γ] [Group Δ] (e : Γ ≃* Δ
   rw [← hc]
   exact h _ hB
 
-theorem ea16_isPGroup_two {H : Type*} [Group H] {K : Subgroup H} (hK : ∀ a ∈ K, a * a = 1) :
-    IsPGroup 2 K := by
-  intro a
-  exact ⟨1, Subtype.ext (by simpa [pow_two] using hK a a.2)⟩
-
 end CFSG.EvenSporadicStandard.Fin76b

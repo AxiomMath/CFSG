@@ -4,9 +4,7 @@ public import CFSG.Monster.B.Final.Assembly
 public import CFSG.Monster.B.Dyadic.A0
 public import CFSG.Monster.B.Gen.PacketGeneration
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3049
@@ -105,7 +103,7 @@ attribute [local instance] Dyadic.instAddCommGroupVst
 
 theorem betaS_explicit :
     IsExplicitBinary Dyadic.betaS := by
-  have : IsSimpleGroup Cbar := Dyadic.isSimpleGroup_Cbar
+  have : IsSimpleGroup Cbar := CFSG.Monster.B.isSimpleGroup_Cbar
   refine ⟨Dyadic.beta_injective Rbasis chi Dyadic.lamS_stable selGen Dyadic.chi_selGen_apply
     Dyadic.fbarS_fixed, fun j hj => ?_, ?_⟩
   · rw [coe_betaRow, unop_op, gSeq_of_lt hj, Dyadic.betaS_gen ⟨j, hj⟩, Matrix.transpose_transpose]

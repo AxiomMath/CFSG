@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.TwoThin.Struct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,12 +61,6 @@ theorem commutator_conjSub_ne_bot {K : Subgroup H} {t : H} (ht : t ∈ centraliz
   rw [h2, Ne, conjSub_eq_bot_iff]
   exact hKM
 
-theorem mem_centralizer_of_le_centralizer {K : Subgroup H} {b : H}
-    (h : K ≤ centralizer ({b} : Set H)) : b ∈ centralizer (K : Set H) := by
-  rw [mem_centralizer_iff]
-  intro k hk
-  exact (mem_centralizer_iff.1 (h hk) b rfl).symm
-
 end Orbit
 
 theorem exists_component_ge_of_fourGroup {H : Type} [Group H] [Finite H]
@@ -122,8 +117,8 @@ theorem exists_component_ge_of_fourGroup {H : Type} [Group H] [Finite H]
     exact ne_bot_of_isTwoComponent hKu.2
       (by rw [← commutator_self_of_isTwoComponent hKu.1 hKu.2, hKK])
   obtain ⟨M, hM, hKM⟩ := hnonempty
-  have hKu' := mem_centralizer_of_le_centralizer hKu.1
-  have hKv' := mem_centralizer_of_le_centralizer hKv.1
+  have hKu' := mem_centralizer_of_le hKu.1
+  have hKv' := mem_centralizer_of_le hKv.1
   have hM₁c : CFSG.IsComponent (conjSub u⁻¹ M) := isComponent_conjSub hM u⁻¹
   have hM₂c : CFSG.IsComponent (conjSub v⁻¹ (conjSub u⁻¹ M)) :=
     isComponent_conjSub hM₁c v⁻¹

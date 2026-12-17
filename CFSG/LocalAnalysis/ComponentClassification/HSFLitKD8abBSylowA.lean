@@ -42,11 +42,6 @@ theorem sylCheck_of {p : ℕ × ℕ} (hp : p ∈ goodIdx) {τ : MB × Bool × Bo
   have h := List.all_eq_true.mp (syl_facts p hp) _ (mem_H4Zof hp hτ)
   exact h
 
-theorem QC_comm {a b : MB} (ha : inQC a = true) (hb : inQC b = true) : a * b = b * a := by
-  obtain ⟨α, rfl⟩ := exists_coord ha
-  obtain ⟨β, rfl⟩ := exists_coord hb
-  rw [← coord_add, ← coord_add, add_comm]
-
 theorem inZ_iff {x : MB} : inZ x = true ↔ x = 1 ∨ x = z := by
   simp [inZ]
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151CLDef
 public import CFSG.Quasithin.EmptyFaithful.S151CLY
 public import CFSG.Quasithin.EmptyFaithful.S152VL2
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionTypeExceptions
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -35,7 +36,7 @@ theorem false_of_isPSL_two_fm (hlist : Lemma115_3_List) (h37 : A37ForSQTK) (h38 
   have hin : InducesInner z L := S152V.inducesInner_of_cases_l2p hcases hp hmodel hp2
   have hZ : Subgroup.center ↥L = ⊥ := F420.center_eq_bot_of_statedPSL hmodel
   have hcard : 2 * Nat.card ↥L = p * (p ^ 2 - 1) :=
-    F420.two_mul_card_of_statedPSL_two_odd hp hp2 hmodel
+    StatedAPI.two_mul_card_of_statedClassicalModel_psl_two_prime hp hp2 hmodel
   have hheven : 2 ∣ p * (p ^ 2 - 1) := Dvd.intro _ hcard
   have hL1 : L ≠ ⊥ := by
     intro hL
@@ -74,9 +75,9 @@ theorem compListNoL32_holds (hlist : Lemma115_3_List) (h37 : A37ForSQTK) (h38 : 
   intro G _ _ T Mc M Z₁ Z₂ V₁ V₂ L hc hcomp hL32
   have hmodel : IsPSL 2 7 1 ↥L := by
     rcases hL32 with h | h
-    · exact StandardRecognition.statedClassicalModel_of_blueprintLieModel (by decide)
+    · exact Blueprint.LieModel.statedClassicalModel_of_ne_zero (by decide)
         (CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism _
-          (StandardRecognition.blueprintLieModel_of_statedClassicalModel (by decide) h))
+          (GH74.Filter.lieModel_of_classical (by decide) h))
     · exact h
   exact false_of_isPSL_two_fm hlist h37 h38 hc hcomp
     ⟨by norm_num, Or.inr ⟨3, by norm_num, by norm_num⟩⟩ le_rfl hmodel

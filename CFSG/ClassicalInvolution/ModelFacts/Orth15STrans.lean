@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15SNbr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,15 +15,6 @@ open CFSG CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution CFSG.ClassicalInvolu
 section Group
 
 variable {G : Type} [Group G]
-
-theorem map_le_normalizer_map {Y : Subgroup G} {R S : Subgroup Y}
-    (h : R ≤ Subgroup.normalizer (S : Set Y)) :
-    R.map Y.subtype ≤ Subgroup.normalizer ((S.map Y.subtype : Subgroup G) : Set G) := by
-  rintro _ ⟨r, hr, rfl⟩
-  have hSY : S.map Y.subtype ≤ Y := Subgroup.map_subtype_le S
-  refine (mem_normalizer_subgroupOf_iff hSY).mpr ?_
-  rw [subgroupOf_map_subtype']
-  exact h hr
 
 end Group
 
@@ -158,11 +150,102 @@ theorem cfg64_of_exact (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f 
         exact Subgroup.map_mono h.hvT
       hRN := by
         rw [← hUVmap]
-        exact map_le_normalizer_map h.hRN
+        exact normalizer_map_subtype h.hRN
       hTN := by
         rw [← hUVmap]
-        exact map_le_normalizer_map h.hTN }
+        exact normalizer_map_subtype h.hTN }
 
 end Cfg
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.C25J.omegaNbr_subgroupOf_gen (hΩ : HypOmegaGen Ω) {Y K J : Subgroup G}
+    (hKY : K ≤ Y) (hJY : J ≤ Y) (hJ : J ∈ Ω) (h : J ∈ omegaNbr Ω K) :
+    J.subgroupOf Y ∈ omegaNbr (restrictFamily Ω Y) (K.subgroupOf Y) := by
+  obtain ⟨-, hne, T, hT, hTJ, hTN⟩ := h
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ hT hTJ
+  refine ⟨subgroupOf_mem_restrictFamily hJ hJY, subgroupOf_ne_of_ne hKY hJY hne, T.subgroupOf Y,
+    mem_RSet_restrict hJ hJY hTsyl, Subgroup.subgroupOf_mono Y hTJ, fun x hx => ?_⟩
+  exact (mem_normalizer_subgroupOf_iff hKY).mp (hTN (Subgroup.mem_subgroupOf.mp hx))
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.C25J.aEmpty_restrict_gen (hΩ : HypOmegaGen Ω) {Y K : Subgroup G}
+    (hKY : K ≤ Y) (hA : AEmpty Ω K) : AEmpty (restrictFamily Ω Y) (K.subgroupOf Y) := by
+  intro J' hJ'star hJ'nbr zK' zJ' hzK' hzJ'
+  set J : Subgroup G := J'.map Y.subtype with hJdef
+  have hJ'eq : J.subgroupOf Y = J' := EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq J'
+  have hJY : J ≤ Y := Subgroup.map_subtype_le J'
+  have hJ : J ∈ Ω := mem_restrictFamily_iff.mp hJ'star.1
+  have hstar : J ∈ omegaStarNbr Ω K :=
+    omegaStarNbr_of_restrict hKY hJY (by rwa [hJ'eq])
+  have hnbr : J ∉ omegaNbr Ω K := fun h =>
+    hJ'nbr (by rw [← hJ'eq]; exact C25J.omegaNbr_subgroupOf_gen hΩ hKY hJY hJ h)
+  have hzK : IsUniqueInvolution K (zK' : G) := isUniqueInvolution_of_subgroupOf hzK' hKY
+  have hzJ : IsUniqueInvolution J (zJ' : G) :=
+    isUniqueInvolution_of_subgroupOf (by rwa [hJ'eq]) hJY
+  obtain ⟨g, hg, hgK⟩ := hA J hstar hnbr _ _ hzK hzJ
+  set Z' : Subgroup Y := Subgroup.closure ({zK', zJ'} : Set Y) with hZ'
+  have hZ : Z'.map Y.subtype = Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :=
+    map_closure_pair zK' zJ'
+  have hZY : Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) ≤ Y := by
+    rw [← hZ]; exact Subgroup.map_subtype_le _
+  have hgY : g ∈ Y := by
+    have : pairNormalizers K J (zK' : G) (zJ' : G) ≤ Y := by
+      unfold pairNormalizers
+      exact sup_le (inf_le_left.trans hKY) (inf_le_left.trans hJY)
+    exact this hg
+  have hN : ∀ {A : Subgroup G}, A ≤ Y →
+      (A ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
+        Subgroup G) : Set G)).subgroupOf Y ≤
+        A.subgroupOf Y ⊓ Subgroup.normalizer ((Z' : Subgroup Y) : Set Y) := by
+    intro A hAY x hx
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hx
+    refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mpr hx.1, ?_⟩
+    have := (mem_normalizer_subgroupOf_iff hZY).mp hx.2
+    rwa [← hZ, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at this
+  have hAY : K ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
+      Subgroup G) : Set G) ≤ Y := inf_le_left.trans hKY
+  have hBY : J ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
+      Subgroup G) : Set G) ≤ Y := inf_le_left.trans hJY
+  have hmem : (⟨g, hgY⟩ : Y) ∈ (pairNormalizers K J (zK' : G) (zJ' : G)).subgroupOf Y :=
+    Subgroup.mem_subgroupOf.mpr hg
+  have hmem' : (⟨g, hgY⟩ : Y) ∈ pairNormalizers (K.subgroupOf Y) J' zK' zJ' := by
+    have h1 := hmem
+    unfold pairNormalizers at h1
+    rw [Subgroup.subgroupOf_sup hAY hBY] at h1
+    have h2 := hN (A := K) hKY
+    have h3 := hN (A := J) hJY
+    rw [hJ'eq] at h3
+    exact sup_le_sup h2 h3 h1
+  refine ⟨⟨g, hgY⟩, hmem', ?_⟩
+  rw [conjSub_subgroupOf Y ⟨g, hgY⟩ K]
+  show (conjSub g K).subgroupOf Y = J'
+  rw [hgK]
+  exact hJ'eq
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE

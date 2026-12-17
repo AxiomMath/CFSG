@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.E29Ker.ModelM0
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 open CFSG.ClassicalInvolution.Q3.E29Data
 
 variable {X : Type} [Group X]
-
-private theorem fr_conj_prod_map {G : Type*} [Group G] (c : G) (f g : ℕ → G) (W : List ℕ)
-    (h : ∀ l ∈ W, g l = c * f l * c⁻¹) :
-    (W.map g).prod = c * (W.map f).prod * c⁻¹ := by
-  induction W with
-  | nil => simp
-  | cons a W ih =>
-    rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons, h a (by simp),
-      ih (fun l hl => h l (by simp [hl]))]
-    group
 
 structure Hyp (φ : X →* AEQ 8) (Q : Set (Subgroup X)) : Prop where
   range_eq : φ.range = e29Sub

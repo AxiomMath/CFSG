@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem11
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem9
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Statements
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,12 +25,12 @@ theorem stmt6_1_11_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) : Stmt6_1_11
   have hpos : 0 < 2 ^ n := by positivity
   set A := conjSubgroup V g with hAdef
   have hAe : IsElemAbelian 2 A := E3.isElemAbelian_conjSubgroup hV g
-  have hAcard : Nat.card A = 2 ^ n * 2 ^ n := by rw [hAdef, E3.card_conjSubgroup, hVcard]
+  have hAcard : Nat.card A = 2 ^ n * 2 ^ n := by rw [hAdef, S153E.card_conjSubgroup153, hVcard]
 
   have hAN : A ≤ Subgroup.normalizer (V : Set G) :=
-    le_normalizer_of_commutator_le_left (hle.trans inf_le_left)
+    le_normalizer_of_commutator_le_self (hle.trans inf_le_left)
   have hVNA : V ≤ Subgroup.normalizer (A : Set G) := by
-    refine le_normalizer_of_commutator_le_left ?_
+    refine le_normalizer_of_commutator_le_self ?_
     rw [Subgroup.commutator_comm]
     exact hle.trans inf_le_right
   have hAC : ¬ A ≤ Subgroup.centralizer (V : Set G) := by
@@ -48,7 +50,7 @@ theorem stmt6_1_11_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) : Stmt6_1_11
       unfold mQuot at hm
       rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm
       rw [hj, hm]
-    have := card_mul_relIndex_of_le (inf_le_left : A ⊓ Subgroup.centralizer (V : Set G) ≤ A)
+    have := card_mul_relIndex' (inf_le_left : A ⊓ Subgroup.centralizer (V : Set G) ≤ A)
     rw [hrel, hAcard] at this
     exact this
 
@@ -66,7 +68,7 @@ theorem stmt6_1_11_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) : Stmt6_1_11
       E3.conjSubgroup_centralizer] at this
     rw [Subgroup.le_centralizer_iff]
     exact this
-  have hBcard : Nat.card B = 2 ^ n * 2 ^ n := by rw [hBdef, E3.card_conjSubgroup, hVcard]
+  have hBcard : Nat.card B = 2 ^ n * 2 ^ n := by rw [hBdef, S153E.card_conjSubgroup153, hVcard]
   have hcardBC : Nat.card ↥(B ⊓ Subgroup.centralizer (V : Set G)) * 2 ^ n = 2 ^ n * 2 ^ n := by
     have hm := h3 g⁻¹ hBN hBC
     have hrel : (B ⊓ Subgroup.centralizer (V : Set G)).relIndex B = 2 ^ n := by
@@ -77,7 +79,7 @@ theorem stmt6_1_11_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) : Stmt6_1_11
       unfold mQuot at hm
       rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm
       rw [hj, hm]
-    have := card_mul_relIndex_of_le (inf_le_left : B ⊓ Subgroup.centralizer (V : Set G) ≤ B)
+    have := card_mul_relIndex' (inf_le_left : B ⊓ Subgroup.centralizer (V : Set G) ≤ B)
     rw [hrel, hBcard] at this
     exact this
 
@@ -89,10 +91,10 @@ theorem stmt6_1_11_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) : Stmt6_1_11
     rw [E3.conjSubgroup_inf, hBdef, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one,
       E3.conjSubgroup_centralizer]
   have hcardVCA : Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) = 2 ^ n := by
-    rw [← hVCA, E3.card_conjSubgroup]
+    rw [← hVCA, S153E.card_conjSubgroup153]
     exact Nat.eq_of_mul_eq_mul_right hpos hcardBC
   have hcardVCB : Nat.card ↥(V ⊓ Subgroup.centralizer (B : Set G)) = 2 ^ n := by
-    rw [← hVCB, E3.card_conjSubgroup]
+    rw [← hVCB, S153E.card_conjSubgroup153]
     exact Nat.eq_of_mul_eq_mul_right hpos hcardAC
 
   obtain ⟨hAS, hCVA⟩ := h.centralizer_eq_ZS hgT hAe (by rw [hcardAC, hAcard]) hcardVCA
@@ -109,7 +111,7 @@ theorem stmt6_1_11_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) : Stmt6_1_11
     apply le_antisymm (hcomm ▸ hle)
     rw [← hCVA]
     exact inf_le_inf_left V fun x hx => Subgroup.mem_centralizer_iff.mpr fun a ha =>
-      B2F.isElemAbelian_comm hAe ha hx
+      LocalAnalysis.RankThreeTheoremC.parity_comm hAe ha hx
   refine ⟨hcomm.symm, hinter, ?_⟩
 
   have hCAV : A ⊓ Subgroup.centralizer (V : Set G) = ch6ZS T L V := by
@@ -117,7 +119,7 @@ theorem stmt6_1_11_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) : Stmt6_1_11
       intro z hz
       have hzA : z ∈ A := (hinter.le hz).2
       exact ⟨hzA, Subgroup.mem_centralizer_iff.mpr fun v hv =>
-        B2F.isElemAbelian_comm hV hv hz.1⟩
+        LocalAnalysis.RankThreeTheoremC.parity_comm hV hv hz.1⟩
     refine (Subgroup.eq_of_le_of_card_ge hle' ?_).symm
     rw [h.card_ZS]
     have := Nat.eq_of_mul_eq_mul_right hpos hcardAC
@@ -128,13 +130,13 @@ theorem stmt6_1_11_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) : Stmt6_1_11
       h.toHyp611.T_le_normalizer le_top
   have hBe : IsElemAbelian 2 B := E3.isElemAbelian_conjSubgroup hV g⁻¹
   obtain ⟨y, hyN, hyT⟩ := exists_conj_le_of_isSylowTwoOf hTsyl hBN
-    (B2F.isPGroup_of_isElemAbelian hBe)
+    (G92.isPGroup_two_of_elem hBe)
   set B' := cjSub y B with hB'def
   have hB'e : IsElemAbelian 2 B' := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun a ha => ?_⟩
     · have ha := mem_cjSub.mp a.2
       have hb := mem_cjSub.mp b.2
-      have hab := B2F.isElemAbelian_comm hBe ha hb
+      have hab := LocalAnalysis.RankThreeTheoremC.parity_comm hBe ha hb
       calc (a : G) * b = y * ((y⁻¹ * a * y) * (y⁻¹ * b * y)) * y⁻¹ := by group
         _ = y * ((y⁻¹ * b * y) * (y⁻¹ * a * y)) * y⁻¹ := by rw [hab]
         _ = b * a := by group

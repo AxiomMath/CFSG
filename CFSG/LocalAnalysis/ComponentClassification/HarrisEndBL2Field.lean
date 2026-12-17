@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsOuterCent
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndSetting
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public noncomputable section
 
@@ -79,7 +80,7 @@ theorem EndB.isFieldAutPSL2_of_card {Y : Type} [Group Y] [Finite Y] {p f : ℕ} 
     rw [hcardeq, hF] at hcard
     omega
   ·
-    obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hH.odd x hxo hr
+    obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hH.odd x hxo hr
     have hσ2 : x.right * x.right = 1 := by
       have := congrArg SemidirectProduct.right hx2
       rwa [SemidirectProduct.mul_right, SemidirectProduct.one_right] at this

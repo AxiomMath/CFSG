@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S15K.AutLayer
 public import CFSG.RankThree.PartOne.K159R5.SylTransfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_components_of_cover_syl {p : ℕ} (hp : p.Prime) {Hs : Subgroup G
     exact ⟨isQuasisimple_commutator_comap hΦs hΦk (hcomp i).1,
       isSubnormal_commutator_comap (hcomp i).2⟩
   have hQle : ∀ i, Qs i ≤ (F' i).comap Φ := fun i => by
-    rw [hQs i]; exact commutator_self_le _
+    rw [hQs i]; exact Subgroup.commutator_le_self _
   refine ⟨fun i => (Qs i).map Hs.subtype, fun i => Subgroup.map_subtype_le _, ?_, ?_, ?_, ?_, ?_⟩
   · intro i
     have : ((Qs i).map Hs.subtype).subgroupOf Hs = Qs i :=
@@ -100,7 +101,7 @@ theorem exists_components_of_cover_syl {p : ℕ} (hp : p.Prime) {Hs : Subgroup G
       rw [← map_mul, hcomm f hf, map_mul]
     have hu'k : u' ∈ Φ.ker := hΦu
     have h1 : (⟨u', hu'k⟩ : Φ.ker) = 1 :=
-      eq_one_of_pow_eq_one_of_not_dvd_card hp hΦn (Subtype.ext (by simpa using hup))
+      eq_one_of_pow_prime hp hΦn (Subtype.ext (by simpa using hup))
     have h2 : u' = 1 := congrArg Subtype.val h1
     have h3 : u = 1 := Subtype.ext (by rw [← hu', h2]; rfl)
     rw [h3, orderOf_one] at hu

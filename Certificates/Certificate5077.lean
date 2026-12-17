@@ -79,19 +79,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG in
-open CFSG.GH74 in
-open CFSG.GH74.GLS in
-open CFSG.GH74.GLS.C3 in
-open CFSG.GH74.GLS.C3.Prop121 in
-open CFSG.GH74.GLS.C3.Prop121.Card7 in
-open CFSG.GH74.GLS.C3.Prop121.Card7.FF in
-open Subgroup Equiv Perm CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model in
-theorem certificate5077 : (∀ p ∈ PL, (p.1 * p.2) ^ 12 = 1)
-    ∧ (PL.countP (fun p => powB 12 (p.1 * p.2) x0F) = 27)
-    ∧ ((CYL f0).countP (fun b => decide (ccardB f0 b = 96)) = 3)
-    ∧ ((CYL f0).countP (fun b => decide (ccardB f0 b = 48)) = 6)
-    ∧ (∀ b ∈ CYL f0, ccardB f0 b = 96 ∨ ccardB f0 b = 48)
-    ∧ (∀ b ∈ CYL g0, ccardB g0 b = 12) := CertificateChecks.Batch5077.facts
-
 end Certificates

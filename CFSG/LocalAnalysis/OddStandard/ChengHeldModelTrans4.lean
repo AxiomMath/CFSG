@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelSFacts
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,36 +17,6 @@ open CFSG.OddStandard.ChengHeld.M1b (evalE)
 namespace SFacts4Aux
 
 variable {G : Type} [Group G]
-
-theorem map_top_subtype (S : Subgroup G) : (⊤ : Subgroup ↥S).map S.subtype = S := by
-  rw [Subgroup.map_top, Subgroup.range_subtype]
-
-theorem coe_mem_map (S : Subgroup G) (K : Subgroup ↥S) (a : ↥S) :
-    (a : G) ∈ K.map S.subtype ↔ a ∈ K :=
-  mem_map_iff_mem S.subtype_injective
-
-theorem map_inf_centralizer (S : Subgroup G) (K L : Subgroup ↥S) :
-    (K ⊓ centralizer (L : Set ↥S)).map S.subtype =
-      K.map S.subtype ⊓ centralizer ((L.map S.subtype : Subgroup G) : Set G) := by
-  ext a
-  simp only [mem_inf, mem_map, mem_centralizer_iff, coe_map, Set.mem_image, SetLike.mem_coe]
-  constructor
-  · rintro ⟨h, ⟨hK, hL⟩, rfl⟩
-    refine ⟨⟨h, hK, rfl⟩, ?_⟩
-    rintro _ ⟨l, hl, rfl⟩
-    rw [← map_mul, ← map_mul, hL l hl]
-  · rintro ⟨⟨h, hK, rfl⟩, hc⟩
-    refine ⟨h, ⟨hK, fun l hl => S.subtype_injective ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact hc _ ⟨l, hl, rfl⟩
-
-theorem map_center (S : Subgroup G) :
-    (center ↥S).map S.subtype = S ⊓ centralizer (S : Set G) := by
-  rw [← centralizer_univ, ← coe_top, ← top_inf_eq (centralizer _), map_inf_centralizer,
-    map_top_subtype]
-
-theorem card_map (S : Subgroup G) (K : Subgroup ↥S) : Nat.card (K.map S.subtype) = Nat.card K :=
-  card_map_of_injective S.subtype_injective
 
 theorem comm_map_iff (S : Subgroup G) (K : Subgroup ↥S) :
     (∀ a ∈ K.map S.subtype, ∀ b ∈ K.map S.subtype, a * b = b * a) ↔
@@ -109,7 +82,7 @@ theorem map_sV (c : Chart4 d α) : (sV c.fam).map d.S.subtype = c.V := by
   rfl
 
 theorem map_sW (c : Chart4 d α) : (sW c.fam).map d.S.subtype = c.W := by
-  rw [sW, ← top_inf_eq (centralizer _), map_inf_centralizer, map_top_subtype, map_sV]
+  rw [sW, ← top_inf_eq (centralizer _), map_inf_cent, map_top_subtype, map_sV]
   rfl
 
 theorem map_zt (c : Chart4 d α) : (zpowers (c.fam 0)).map d.S.subtype = zpowers c.t := by
@@ -128,12 +101,12 @@ theorem Chart4.sFacts_sub {α : ℕ} (c : Chart4 d α) (hS : Struct4Facts α ↥
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← map_center, hS.center, map_zt]
   · rw [← map_sD, ← hS.commutator, map_commutator, map_top_subtype]
-  · rw [← map_sD, card_map, hS.card_D]
-  · rw [← map_sR1, card_map, hS.card_R1]
-  · rw [← map_sR2, card_map, hS.card_R2]
+  · rw [← map_sD, HardMathSupport.Foote.E27.map_card_aux, hS.card_D]
+  · rw [← map_sR1, HardMathSupport.Foote.E27.map_card_aux, hS.card_R1]
+  · rw [← map_sR2, HardMathSupport.Foote.E27.map_card_aux, hS.card_R2]
   · rw [← map_sR1, ← map_sR2, ← map_sD, ← hS.inf_R, Subgroup.map_inf _ _ _ d.S.subtype_injective]
-  · rw [← map_sR1, ← map_inf_centralizer, hS.center_R1, map_zt]
-  · rw [← map_sR2, ← map_inf_centralizer, hS.center_R2, map_zt]
+  · rw [← map_sR1, ← map_inf_cent, hS.center_R1, map_zt]
+  · rw [← map_sR2, ← map_inf_cent, hS.center_R2, map_zt]
 
 theorem Chart4.sFacts_count {α : ℕ} (c : Chart4 d α) (hS : Struct4Facts α ↥d.S c.fam) :
     {s : G | s ∈ d.S ∧ s ≠ 1 ∧ s * s = 1}.ncard = 55 ∧
@@ -181,7 +154,7 @@ theorem Chart4.sFacts_V {α : ℕ} (c : Chart4 d α) (hS : Struct4Facts α ↥d.
   · rw [← map_sV]
     rintro _ ⟨a, ha, rfl⟩
     rw [← map_mul, hS.V_sq a ha, map_one]
-  · rw [← map_sV, card_map, hS.card_V]
+  · rw [← map_sV, HardMathSupport.Foote.E27.map_card_aux, hS.card_V]
 
 theorem Chart4.sFacts_W {α : ℕ} (c : Chart4 d α) (hS : Struct4Facts α ↥d.S c.fam) :
     Nat.card c.W = 64 ∧ ((∀ a ∈ c.W, ∀ b ∈ c.W, a * b = b * a) ↔ α = 0) ∧
@@ -189,7 +162,7 @@ theorem Chart4.sFacts_W {α : ℕ} (c : Chart4 d α) (hS : Struct4Facts α ↥d.
       (α = 1 → c.W ⊓ centralizer (c.W : Set G) = closure {c.t, c.pi, c.t * c.tau}) ∧
       (α = 1 → ⁅c.W, c.W⁆ = zpowers (c.t ^ 2)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← map_sW, card_map, hS.card_W]
+  · rw [← map_sW, HardMathSupport.Foote.E27.map_card_aux, hS.card_W]
   · rw [← map_sW, comm_map_iff]
     exact hS.W_comm_iff
   · rw [← map_sW, ← map_sV]
@@ -202,7 +175,7 @@ theorem Chart4.sFacts_W {α : ℕ} (c : Chart4 d α) (hS : Struct4Facts α ↥d.
     rw [orderOf_injective _ d.S.subtype_injective]
     exact hS.W_ord8 a ha
   · intro h1
-    rw [← map_sW, ← map_inf_centralizer, hS.W_center h1, MonoidHom.map_closure,
+    rw [← map_sW, ← map_inf_cent, hS.W_center h1, MonoidHom.map_closure,
       Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton]
     rfl
   · intro h1

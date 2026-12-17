@@ -21,7 +21,7 @@ theorem z_not_sq_of_II4 (h44 : II4_44) (hAut : II4_Aut) (hII : II4_4_4_center)
   have hzK : z ∈ K := h.z_mem_K hII
   have hzR : z ∈ Rz S z := by
     rw [h.Rz_eq]
-    exact mem_sup_left (h.z_mem_P hII)
+    exact Subgroup.mem_sup_left (h.z_mem_P hII)
   obtain ⟨c, hc⟩ := isConj_iff.1 hyc
   have hy2' : y * y = 1 := by
     rw [← hc]
@@ -116,7 +116,7 @@ theorem z_not_sq_of_II4 (h44 : II4_44) (hAut : II4_Aut) (hII : II4_4_4_center)
     rw [h.Rz_eq]
     have e : y = (y * k₀⁻¹) * k₀ := by group
     rw [e]
-    exact mul_mem (mem_sup_right hk) (mem_sup_left hk₀)
+    exact mul_mem (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left hk₀)
   have hnfa : ¬ IsFAutomorphism (Hat K) (phi K y hyN) := fun hf => hnfy ⟨hyN, hf⟩
   refine hD hninn hnfa (phi K (g * w * g⁻¹) hw'N) ?_
   rw [← phi_mul K hw'N hw'N]

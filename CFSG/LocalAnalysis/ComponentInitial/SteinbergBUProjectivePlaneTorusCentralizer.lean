@@ -34,28 +34,28 @@ variable (P : GL (Fin p) K)
 omit [NeZero p] in
 theorem exists_scalar_of_commute_torus {M : GL (Fin p) K} {x : Fin p → Kˣ}
     (h : torusHom P x * mk M = mk M * torusHom P x) :
-    ∃ c : Kˣ, (P⁻¹ * (M : GL (Fin p) K) * P) * TauCeti.diagGL x =
+    ∃ c : Kˣ, (P⁻¹ * (M : GL (Fin p) K) * P) * Matrix.GeneralLinearGroup.diagonal x =
       GeneralLinearGroup.scalar (Fin p) c *
-        (TauCeti.diagGL x * (P⁻¹ * (M : GL (Fin p) K) * P)) := by
+        (Matrix.GeneralLinearGroup.diagonal x * (P⁻¹ * (M : GL (Fin p) K) * P)) := by
   rw [torusHom_apply] at h
   obtain ⟨u, hu⟩ := CFSG.LinearAlgebra.ProjectivePrimePlane.exists_mul_eq_smul_of_commute h
   have hMA := CFSG.LinearAlgebra.ProjectivePrimePlane.mul_eq_scalar_mul_of_val hu
   refine ⟨u, ?_⟩
-  calc (P⁻¹ * (M : GL (Fin p) K) * P) * TauCeti.diagGL x =
-      P⁻¹ * (M * (P * TauCeti.diagGL x * P⁻¹)) * P := by group
+  calc (P⁻¹ * (M : GL (Fin p) K) * P) * Matrix.GeneralLinearGroup.diagonal x =
+      P⁻¹ * (M * (P * Matrix.GeneralLinearGroup.diagonal x * P⁻¹)) * P := by group
     _ = P⁻¹ * GeneralLinearGroup.scalar (Fin p) u *
-        ((P * TauCeti.diagGL x * P⁻¹) * M) * P := by rw [hMA]; group
+        ((P * Matrix.GeneralLinearGroup.diagonal x * P⁻¹) * M) * P := by rw [hMA]; group
     _ = GeneralLinearGroup.scalar (Fin p) u * P⁻¹ *
-        ((P * TauCeti.diagGL x * P⁻¹) * M) * P := by rw [mul_scalar_comm]
+        ((P * Matrix.GeneralLinearGroup.diagonal x * P⁻¹) * M) * P := by rw [mul_scalar_comm]
     _ = _ := by group
 
 omit [NeZero p] in
 theorem eq_mul_of_entry_ne_zero {N : GL (Fin p) K} {x : Fin p → Kˣ} {c : Kˣ}
-    (h : N * TauCeti.diagGL x = GeneralLinearGroup.scalar (Fin p) c * (TauCeti.diagGL x * N))
+    (h : N * Matrix.GeneralLinearGroup.diagonal x = GeneralLinearGroup.scalar (Fin p) c * (Matrix.GeneralLinearGroup.diagonal x * N))
     {i j : Fin p} (hij : (N : Matrix (Fin p) (Fin p) K) i j ≠ 0) :
     (x j : K) = c * x i := by
   have h1 := congrArg (fun g : GL (Fin p) K => (g : Matrix (Fin p) (Fin p) K) i j) h
-  simp only [Units.val_mul, TauCeti.diagGL_coe, mul_diagonal, GeneralLinearGroup.coe_scalar,
+  simp only [Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, mul_diagonal, GeneralLinearGroup.coe_scalar,
     scalar_apply, diagonal_mul] at h1
   have h2 : ((x j : K) - c * x i) * (N : Matrix (Fin p) (Fin p) K) i j = 0 := by
     linear_combination h1
@@ -83,31 +83,31 @@ variable (ζ : Kˣ)
 
 omit [NeZero p] in
 theorem framePre_rel [NeZero p] (M : framePre P ζ) :
-    ∃ c : Kˣ, (P⁻¹ * (M : GL (Fin p) K) * P) * TauCeti.diagGL (rootVec ζ) =
+    ∃ c : Kˣ, (P⁻¹ * (M : GL (Fin p) K) * P) * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) =
       GeneralLinearGroup.scalar (Fin p) c *
-        (TauCeti.diagGL (rootVec ζ) * (P⁻¹ * (M : GL (Fin p) K) * P)) :=
+        (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * (P⁻¹ * (M : GL (Fin p) K) * P)) :=
   exists_scalar_of_commute_torus P (Subgroup.mem_centralizer_iff.1 M.2 _ rfl)
 
 @[expose] noncomputable def frameScalarFun (M : framePre P ζ) : Kˣ :=
   (framePre_rel P ζ M).choose
 
 theorem frameScalarFun_spec (M : framePre P ζ) :
-    (P⁻¹ * (M : GL (Fin p) K) * P) * TauCeti.diagGL (rootVec ζ) = GeneralLinearGroup.scalar (Fin p)
-      (frameScalarFun P ζ M) * (TauCeti.diagGL (rootVec ζ) * (P⁻¹ * (M : GL (Fin p) K) * P)) :=
+    (P⁻¹ * (M : GL (Fin p) K) * P) * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) = GeneralLinearGroup.scalar (Fin p)
+      (frameScalarFun P ζ M) * (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * (P⁻¹ * (M : GL (Fin p) K) * P)) :=
   (framePre_rel P ζ M).choose_spec
 
 omit [NeZero p] in
 theorem frame_scalar_unique [NeZero p] {N : GL (Fin p) K} {c c' : Kˣ}
-    (h : N * TauCeti.diagGL (rootVec ζ) =
-      GeneralLinearGroup.scalar (Fin p) c * (TauCeti.diagGL (rootVec ζ) * N))
-    (h' : N * TauCeti.diagGL (rootVec ζ) =
-      GeneralLinearGroup.scalar (Fin p) c' * (TauCeti.diagGL (rootVec ζ) * N)) : c = c' :=
+    (h : N * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) =
+      GeneralLinearGroup.scalar (Fin p) c * (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * N))
+    (h' : N * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) =
+      GeneralLinearGroup.scalar (Fin p) c' * (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * N)) : c = c' :=
   scalar_injective' (mul_right_cancel (h.symm.trans h'))
 
 theorem frameScalarFun_eq (M : framePre P ζ) {c : Kˣ}
-    (h : (P⁻¹ * (M : GL (Fin p) K) * P) * TauCeti.diagGL (rootVec ζ) =
+    (h : (P⁻¹ * (M : GL (Fin p) K) * P) * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) =
       GeneralLinearGroup.scalar (Fin p) c *
-        (TauCeti.diagGL (rootVec ζ) * (P⁻¹ * (M : GL (Fin p) K) * P))) :
+        (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * (P⁻¹ * (M : GL (Fin p) K) * P))) :
     frameScalarFun P ζ M = c :=
   frame_scalar_unique ζ (frameScalarFun_spec P ζ M) h
 
@@ -123,7 +123,7 @@ theorem frameScalarFun_eq (M : framePre P ζ) {c : Kˣ}
         (P⁻¹ * (M₁ : GL (Fin p) K) * P) * (P⁻¹ * (M₂ : GL (Fin p) K) * P) := by
       rw [Subgroup.coe_mul]
       group
-    set D := TauCeti.diagGL (rootVec ζ)
+    set D := Matrix.GeneralLinearGroup.diagonal (rootVec ζ)
     set N₁ := P⁻¹ * (M₁ : GL (Fin p) K) * P
     set N₂ := P⁻¹ * (M₂ : GL (Fin p) K) * P
     set S₁ := GeneralLinearGroup.scalar (Fin p) (frameScalarFun P ζ M₁)
@@ -140,8 +140,8 @@ theorem frameScalarFun_eq (M : framePre P ζ) {c : Kˣ}
       _ = S₁ * S₂ * (D * (N₁ * N₂)) := by rw [hc S₁]
 
 theorem frameScalarHat_spec (M : framePre P ζ) :
-    (P⁻¹ * (M : GL (Fin p) K) * P) * TauCeti.diagGL (rootVec ζ) = GeneralLinearGroup.scalar (Fin p)
-      (frameScalarHat P ζ M) * (TauCeti.diagGL (rootVec ζ) * (P⁻¹ * (M : GL (Fin p) K) * P)) :=
+    (P⁻¹ * (M : GL (Fin p) K) * P) * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) = GeneralLinearGroup.scalar (Fin p)
+      (frameScalarHat P ζ M) * (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * (P⁻¹ * (M : GL (Fin p) K) * P)) :=
   frameScalarFun_spec P ζ M
 
 theorem ker_mk_le_ker_frameScalarHat :
@@ -250,7 +250,7 @@ theorem card_omegaTorus_inf_centralizer_le (hp : p.Prime) (hζ : IsPrimitiveRoot
     simp [rootVec]
   have hrelz : ∀ z ∈ (omegaTorus P ⊓ Subgroup.centralizer {mk (M : GL (Fin p) K)} :
       Subgroup (ProjGenLinGroup (Fin p) K)), ∃ (x : Fin p → Kˣ) (c : Kˣ), torusHom P x = z ∧
-        N * TauCeti.diagGL x = GeneralLinearGroup.scalar (Fin p) c * (TauCeti.diagGL x * N) := by
+        N * Matrix.GeneralLinearGroup.diagonal x = GeneralLinearGroup.scalar (Fin p) c * (Matrix.GeneralLinearGroup.diagonal x * N) := by
     rintro z ⟨hzU, hzC⟩
     obtain ⟨x, -, rfl⟩ := mem_omegaTorus.1 hzU
     have hcomm := Subgroup.mem_centralizer_iff.1 hzC _ rfl
@@ -328,7 +328,7 @@ theorem le_omegaTorus_of_elementary [NeZero p] (hp : p.Prime) (hζ : IsPrimitive
     rw [← hx]
     exact mem_omegaTorus_of_pow P (by rw [hx]; exact hEp _ hyE)
   by_contra hnot
-  obtain ⟨y₀, hy₀E, hy₀U⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨y₀, hy₀E, hy₀U⟩ := not_le_iff_exists_mem_notMem.1 hnot
   set y₀' : Subgroup.centralizer {frameElt P ζ} := ⟨y₀, hEd hy₀E⟩
   have hlam : frameScalar P ζ y₀' ≠ 1 := fun h => hy₀U (hker y₀' hy₀E h)
   obtain ⟨hfin, hcard⟩ := card_omegaTorus_inf_centralizer_le hp hζ y₀' hlam

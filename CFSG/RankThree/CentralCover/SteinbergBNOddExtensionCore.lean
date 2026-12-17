@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Data.Nat.Choose.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,20 +17,16 @@ section CentralCommutators
 
 variable {P : Type*} [Group P] {A : Subgroup P}
 
-theorem mul_comm_of_mem_le_center (hA : A ≤ Subgroup.center P) {a : P} (ha : a ∈ A) (g : P) :
-    a * g = g * a :=
-  (Subgroup.mem_center_iff.1 (hA ha) g).symm
-
 theorem commutatorElement_mul_central_left (hA : A ≤ Subgroup.center P) {a : P} (ha : a ∈ A)
     (x y : P) : ⁅x * a, y⁆ = ⁅x, y⁆ := by
-  have h1 := mul_comm_of_mem_le_center hA ha
+  have h1 := comm_of_mem_center hA ha
   calc ⁅x * a, y⁆ = x * (a * y) * a⁻¹ * x⁻¹ * y⁻¹ := by simp only [commutatorElement_def]; group
     _ = x * (y * a) * a⁻¹ * x⁻¹ * y⁻¹ := by rw [h1 y]
     _ = ⁅x, y⁆ := by simp only [commutatorElement_def]; group
 
 theorem commutatorElement_mul_central_right (hA : A ≤ Subgroup.center P) {c : P} (hc : c ∈ A)
     (x y : P) : ⁅x, y * c⁆ = ⁅x, y⁆ := by
-  have h1 := mul_comm_of_mem_le_center hA hc
+  have h1 := comm_of_mem_center hA hc
   calc ⁅x, y * c⁆ = x * y * (c * x⁻¹) * c⁻¹ * y⁻¹ := by simp only [commutatorElement_def]; group
     _ = x * y * (x⁻¹ * c) * c⁻¹ * y⁻¹ := by rw [h1 x⁻¹]
     _ = ⁅x, y⁆ := by simp only [commutatorElement_def]; group
@@ -37,7 +36,7 @@ include hA hcomm
 
 theorem commutatorElement_mul_left_of_central (x y z : P) :
     ⁅x * y, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ := by
-  have hc := mul_comm_of_mem_le_center hA (hcomm y z)
+  have hc := comm_of_mem_center hA (hcomm y z)
   calc ⁅x * y, z⁆ = x * ⁅y, z⁆ * (z * x⁻¹ * z⁻¹) := by simp only [commutatorElement_def]; group
     _ = ⁅y, z⁆ * x * (z * x⁻¹ * z⁻¹) := by rw [hc x]
     _ = ⁅y, z⁆ * ⁅x, z⁆ := by simp only [commutatorElement_def]; group
@@ -45,7 +44,7 @@ theorem commutatorElement_mul_left_of_central (x y z : P) :
 
 theorem commutatorElement_mul_right_of_central (x y z : P) :
     ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  have hc := mul_comm_of_mem_le_center hA (hcomm x z)
+  have hc := comm_of_mem_center hA (hcomm x z)
   calc ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by simp only [commutatorElement_def]; group
     _ = ⁅x, y⁆ * (⁅x, z⁆ * y * y⁻¹) := by rw [hc y]
     _ = ⁅x, y⁆ * ⁅x, z⁆ := by group
@@ -72,7 +71,7 @@ theorem mul_pow_of_central (x y : P) (n : ℕ) :
     (x * y) ^ n = x ^ n * y ^ n * ⁅y, x⁆ ^ n.choose 2 := by
   have hcen : ∀ k : ℕ, ∀ g : P, ⁅y, x⁆ ^ k * g = g * ⁅y, x⁆ ^ k := fun k g =>
     (Commute.pow_left (show Commute ⁅y, x⁆ g from
-      mul_comm_of_mem_le_center hA (hcomm y x) g) k).eq
+      comm_of_mem_center hA (hcomm y x) g) k).eq
   have hyx : ∀ k : ℕ, y ^ k * x = ⁅y, x⁆ ^ k * x * y ^ k := fun k => by
     have h : ⁅y ^ k, x⁆ = ⁅y, x⁆ ^ k := map_pow (commLeftHom hA hcomm x) y k
     rw [← h, commutatorElement_def]
@@ -90,7 +89,7 @@ theorem mul_pow_of_central (x y : P) (n : ℕ) :
       _ = ⁅y, x⁆ ^ n * x ^ n * (x * y ^ n * y) * ⁅y, x⁆ ^ n.choose 2 := by rw [hcen n (x ^ n)]
       _ = ⁅y, x⁆ ^ n * (x ^ n * x * y ^ n * y) * ⁅y, x⁆ ^ n.choose 2 := by group
       _ = x ^ (n + 1) * y ^ (n + 1) * ⁅y, x⁆ ^ (n + 1).choose 2 := by
-          rw [CFSG.RankThree.choose_two_succ, pow_add ⁅y, x⁆ n (n.choose 2), hcen n]
+          rw [choose_two_succ, pow_add ⁅y, x⁆ n (n.choose 2), hcen n]
           simp only [pow_succ]
           group
 
@@ -128,7 +127,7 @@ theorem card_eq_card_pow_range_mul (p : ℕ) :
     Nat.card A = Nat.card (Set.range fun a : A => (a : P) ^ p) *
       Nat.card {a : P // a ∈ A ∧ a ^ p = 1} := by
   have hc : ∀ a b : A, a * b = b * a := fun a b =>
-    Subtype.ext (mul_comm_of_mem_le_center hA a.2 b)
+    Subtype.ext (comm_of_mem_center hA a.2 b)
   let f : A →* A :=
     { toFun := fun a => a ^ p
       map_one' := one_pow p
@@ -157,14 +156,6 @@ theorem card_eq_card_pow_range_mul (p : ℕ) :
 
 end AbelianPower
 
-
-theorem card_inf_ker_mul_card_map {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (H : Subgroup G) : Nat.card (H ⊓ f.ker : Subgroup G) * Nat.card (H.map f) = Nat.card H := by
-  have h := Subgroup.card_ker_mul_card_range (f.domRestrict H)
-  rw [MonoidHom.ker_domRestrict, MonoidHom.domRestrict_range,
-    ← Subgroup.inf_subgroupOf_left] at h
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : H ⊓ f.ker ≤ H)).toEquiv]
-  exact h
 
 section RankFormula
 
@@ -215,7 +206,7 @@ theorem exists_lift_of_isIsotropicPowKer {U : Subgroup (P ⧸ A)} (hU : IsIsotro
                Subtype.ext (by rw [Subgroup.coe_pow, ((hEmem x).1 x.2).2, Subgroup.coe_one]) }
     exact commutatorElement_eq_one_iff_mul_comm.1
       (hU.2 a b ((hEmem a).1 a.2).1 ((hEmem b).1 b.2).1)
-  · have h := card_inf_ker_mul_card_map (QuotientGroup.mk' A) E
+  · have h := sec12J_card_inf_ker_mul (QuotientGroup.mk' A) E
     rw [QuotientGroup.ker_mk', hmap] at h
     rw [← h]
     congr 1
@@ -232,7 +223,7 @@ theorem exists_isIsotropicPowKer_of_isElementaryAbelian [Finite P] {E : Subgroup
   have hΩmem : ∀ x : P, x ∈ Ω ↔ x ∈ A ∧ x ^ p = 1 := fun x => by
     rw [hΩ, Subgroup.mem_inf, MonoidHom.mem_ker, centralPowHom_apply]
   have : Ω.Normal := ⟨fun n hn g => by
-    rw [← mul_comm_of_mem_le_center hA ((hΩmem n).1 hn).1 g, mul_inv_cancel_right]
+    rw [← comm_of_mem_center hA ((hΩmem n).1 hn).1 g, mul_inv_cancel_right]
     exact hn⟩
   have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : E) ⟨b, hb⟩)
@@ -244,8 +235,8 @@ theorem exists_isIsotropicPowKer_of_isElementaryAbelian [Finite P] {E : Subgroup
     intro x hx y hy
     obtain ⟨e₁, he₁, ω₁, hω₁, rfl⟩ := (hE'mem x).1 hx
     obtain ⟨e₂, he₂, ω₂, hω₂, rfl⟩ := (hE'mem y).1 hy
-    have c1 := mul_comm_of_mem_le_center hA ((hΩmem ω₁).1 hω₁).1
-    have c2 := mul_comm_of_mem_le_center hA ((hΩmem ω₂).1 hω₂).1
+    have c1 := comm_of_mem_center hA ((hΩmem ω₁).1 hω₁).1
+    have c2 := comm_of_mem_center hA ((hΩmem ω₂).1 hω₂).1
     calc e₁ * ω₁ * (e₂ * ω₂) = e₁ * e₂ * (ω₁ * ω₂) := by
           rw [show e₁ * ω₁ * (e₂ * ω₂) = e₁ * (ω₁ * e₂) * ω₂ by group, c1 e₂]; group
       _ = e₂ * e₁ * (ω₂ * ω₁) := by rw [hEc e₁ he₁ e₂ he₂, c1 ω₂]
@@ -269,7 +260,7 @@ theorem exists_isIsotropicPowKer_of_isElementaryAbelian [Finite P] {E : Subgroup
     rw [commutatorElement_mul_central_left hA hc, commutatorElement_mul_central_right hA hc',
       commutatorElement_eq_one_iff_mul_comm]
     exact hE'c x' hx' y' hy'
-  · have h := card_inf_ker_mul_card_map (QuotientGroup.mk' A) E'
+  · have h := sec12J_card_inf_ker_mul (QuotientGroup.mk' A) E'
     rw [QuotientGroup.ker_mk'] at h
     have h1 : Nat.card E ≤ Nat.card E' := Subgroup.card_le_of_le le_sup_left
     have h2 : Nat.card (E' ⊓ A : Subgroup P) ≤ Nat.card {a : P // a ∈ A ∧ a ^ p = 1} :=
@@ -371,7 +362,7 @@ variable {P : Type*} [Group P] {A : Subgroup P} [A.Normal] (hA : A ≤ Subgroup.
 @[expose] noncomputable def pairModHom (x : P) : P ⧸ A →* P ⧸ M :=
   QuotientGroup.lift A ((QuotientGroup.mk' M).comp (commRightHom hA hcomm x)) (fun a ha => by
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, commRightHom_apply,
-      commutatorElement_eq_one_iff_mul_comm.2 (mul_comm_of_mem_le_center hA ha x).symm,
+      commutatorElement_eq_one_iff_mul_comm.2 (comm_of_mem_center hA ha x).symm,
       map_one])
 
 theorem pairModHom_mk (x y : P) :
@@ -461,7 +452,7 @@ theorem card_le_card_inf_orthMod_mul [Finite P] {T : Subgroup P} {x : P}
     {V : Subgroup (P ⧸ A)} (hT : ∀ y : P, (y : P ⧸ A) ∈ V → ⁅x, y⁆ ∈ T) :
     Nat.card V ≤ Nat.card (V ⊓ orthMod hA hcomm M (Subgroup.zpowers (x : P ⧸ A)) :
       Subgroup (P ⧸ A)) * Nat.card (T.map (QuotientGroup.mk' M)) := by
-  have h := card_inf_ker_mul_card_map (pairModHom hA hcomm M x) V
+  have h := sec12J_card_inf_ker_mul (pairModHom hA hcomm M x) V
   have hker : (pairModHom hA hcomm M x).ker =
       orthMod hA hcomm M (Subgroup.zpowers (x : P ⧸ A)) := by
     ext w

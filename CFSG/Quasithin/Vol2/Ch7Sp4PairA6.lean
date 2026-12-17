@@ -39,13 +39,13 @@ theorem stmt7_2_1_Sp4PairA6 : Stmt7_2_1_Sp4PairA6 := by
     · rintro ⟨v, hv, rfl⟩
       rw [mem_intSub]
       change (φ v).val ∈ CFSG.conjugate I t
-      rw [hφ, convI_apply_val, mem_conjugate_iff']
+      rw [hφ, convI_apply_val, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : t * (t⁻¹ * v.val * t⁻¹⁻¹) * t⁻¹ = v.val := by group
       rw [this]
       exact hv
     · intro hx
       rw [mem_intSub] at hx
-      have hx' := mem_conjugate_iff'.mp hx
+      have hx' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
       refine ⟨IntMod.mk hV ⟨t * x.val * t⁻¹, hIV hx'⟩, hx', ?_⟩
       apply IntMod.val_injective
       change (φ (IntMod.mk hV ⟨t * x.val * t⁻¹, hIV hx'⟩)).val = x.val

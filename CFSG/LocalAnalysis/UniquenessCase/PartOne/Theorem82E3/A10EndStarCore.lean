@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC1K327Core
 import CFSG.GroupTheory.PCore.PrimeSetCore
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCGThreeRankExtremal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -140,7 +141,7 @@ theorem le_pPrimeCore_of_kFactE27Signalizer (hStar : KFactE27Signalizer)
   have hbalq := balance_quotient_pPrimeCore (X := X) (A := A) hX.elem hbal
   have hmapbot : W.map π = ⊥ :=
     hStar (X ⧸ O) (P.map π) (A.map π) (hK.quotient O) hHyp hEquiv hcore hbalq (W.map π)
-      (CoprimeImage.map_le_normalizer_map π hAW)
+      (transfer_normalizer π hAW)
       (Nat.Coprime.of_dvd_left (Subgroup.card_map_dvd W π) hW)
   have hle : W ≤ π.ker := (Subgroup.map_eq_bot_iff W).mp hmapbot
   rw [show π.ker = O from QuotientGroup.ker_mk' O] at hle

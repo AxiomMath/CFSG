@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.Assembly.GL83LieDefs
 import CFSG.RankThree.PartTwo.Sec4.LThreePiRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -119,40 +120,5 @@ theorem diagTau_mem_stdTypeC {τ : K} (hτ : τ ^ 3 = 1) (ε : Kˣ) (hε : (ε :
 
 theorem diagE_mem_stdTypeC {ε : Kˣ} (hε3 : ε ^ 3 = 1) : diagE ε ∈ stdTypeC K :=
   ⟨(ε, 1, 1), ⟨(mem_rootsOfUnity 3 ε).mpr hε3, one_mem _, one_mem _⟩, rfl⟩
-
-theorem isTypeC_map_conj {π : Bool} {q : ℕ} {D : Subgroup (GL (Fin 3) K)}
-    (hD : IsTypeC π q K D) {g : GL (Fin 3) K} (hg : g ∈ glPi π 3 q K) :
-    IsTypeC π q K (D.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨hDH, hD3, hDcard, b, hb, hDb⟩ := hD
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rintro _ ⟨a, ha, rfl⟩
-    exact mul_mem (mul_mem hg (hDH ha)) (inv_mem hg)
-  · rintro _ ⟨a, ha, rfl⟩
-    obtain ⟨κ, hκ⟩ := hD3 a ha
-    refine ⟨κ, ?_⟩
-    change GeneralLinearGroup.scalar (Fin 3) κ = (g * a * g⁻¹) ^ 3
-    rw [show g * a * g⁻¹ = MulAut.conj g a from rfl, ← map_pow, ← hκ, MulAut.conj_apply,
-      (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar κ g).eq, mul_inv_cancel_right]
-  · set mk := QuotientGroup.mk' (StatedScalars (Fin 3) K) with hmk
-    have hcomm : (D.map (MulAut.conj g).toMonoidHom).map mk =
-        (D.map mk).map (MulAut.conj (mk g)).toMonoidHom := by
-      rw [Subgroup.map_map, Subgroup.map_map]
-      congr 1
-    rw [hcomm, Subgroup.card_map_of_injective (MulAut.conj (mk g)).injective]
-    exact hDcard
-  · refine ⟨fun i => (g : Matrix (Fin 3) (Fin 3) K) *ᵥ b i, ?_, ?_⟩
-    · have hinj : Function.Injective (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) K)) := by
-        intro v w hvw
-        have := congrArg (Matrix.toLin' ((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hvw
-        simpa [Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← Units.val_mul] using this
-      exact hb.map' (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) K))
-        (LinearMap.ker_eq_bot.mpr hinj)
-    · rintro _ ⟨a, ha, rfl⟩ i
-      obtain ⟨c, hc⟩ := hDb a ha i
-      refine ⟨c, ?_⟩
-      change ((g * a * g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
-        ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ b i) = c • ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ b i)
-      rw [Matrix.mulVec_mulVec, ← Units.val_mul, show g * a * g⁻¹ * g = g * a by group,
-        Units.val_mul, ← Matrix.mulVec_mulVec, hc, Matrix.mulVec_smul]
 
 end CFSG.RankThree.PartTwo.Sec16.Proof1615EF

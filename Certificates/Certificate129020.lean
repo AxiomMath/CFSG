@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.McLCheck
 import Certificates.Kernel.Sporadic.OddCore.C129020
 import Certificates.Kernel.Sporadic.OddCore.MNF
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 namespace CertificateChecks.Batch129020
 
@@ -17,17 +19,12 @@ theorem heisT {k : Nat} (hk : k < 4) : mclHeisTbl k = tabT (unpack 275 9 (MHeis.
   unfold mclHeisTbl
   rw [← h, tabT_natArr]
 
-theorem false_of_bIf {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c
-  · rfl
-  · exact absurd h Bool.false_ne_true
-
 theorem okc {c X Y T : Nat} (hx : mclHeisTbl (2 * c) = tabT (unpack 275 9 X))
     (hy : mclHeisTbl (2 * c + 1) = tabT (unpack 275 9 Y))
     (ht : mclHeisTau c = tabT (unpack 275 9 T)) (hT : canonK 275 9 (mask 9) (275 * 9) T = true)
     (h : heisK X Y T = true) : mclHeisOK c = true := by
   unfold heisK invPK at h
-  rw [CFSG.KS.PEnum.strictB_app', CFSG.KS.PEnum.strictB_app', CFSG.KS.PEnum.strictB_app'] at h
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at h
   simp only [bAnd_iff] at h
   obtain ⟨⟨cx, cxi, ix⟩, ⟨cy, cyi, iy⟩, sx, sy, x5, y5, w5, w1, cxw, cyw, inv⟩ := h
   have cW := canonK_pcomp (canonK_pcomp (canonK_pcomp cxi cyi) cx) cy
@@ -37,7 +34,7 @@ theorem okc {c X Y T : Nat} (hx : mclHeisTbl (2 * c) = tabT (unpack 275 9 X))
     (pinvS 275 9 (mask 9) X) (pinvS 275 9 (mask 9) Y)) X) Y)) (pidn 275 9) = true := w5
   have w1' : Nat.beq (pcomp 275 9 (mask 9) (pcomp 275 9 (mask 9) (pcomp 275 9 (mask 9)
     (pinvS 275 9 (mask 9) X) (pinvS 275 9 (mask 9) Y)) X) Y) (pidn 275 9) = false :=
-    false_of_bIf w1
+    MaxD2.bnot_e w1
   unfold mclHeisOK mclHeisW
   simp only []
   rw [hx, hy, ht, invT_unpack (by norm_num) ix, invT_unpack (by norm_num) iy,
@@ -59,7 +56,7 @@ theorem okc {c X Y T : Nat} (hx : mclHeisTbl (2 * c) = tabT (unpack 275 9 X))
   rw [cxw', cyw', inv]
   rfl
 
-theorem holds : mclHeisCheck () = true := by
+public theorem holds : mclHeisCheck () = true := by
   have h := ok129020
   rw [bAnd_iff] at h
   have t0 : mclHeisTau 0 = tabT (unpack 275 9 (S 0)) := by
@@ -83,8 +80,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic in
-theorem certificate129020 : mclHeisCheck () = true := CertificateChecks.Batch129020.holds
 
 end Certificates

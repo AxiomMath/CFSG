@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,10 +27,6 @@ theorem ElemTwo.conj {A : Subgroup G} (h : ElemTwo A) (y : G) :
       _ = y * (b * a) * y⁻¹ := by rw [h.2 a ha b hb]
       _ = y * b * y⁻¹ * (y * a * y⁻¹) := by group
 
-theorem card_subgroupOf_eq {T C : Subgroup G} (hTC : T ≤ C) :
-    Nat.card (T.subgroupOf C) = Nat.card T :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTC).toEquiv
-
 @[expose, instance_reducible] def conjActOn (V K : Subgroup G)
     (hK : K ≤ Subgroup.normalizer (V : Set G)) : MulAction K V where
   smul k v := ⟨(k : G) * v * (k : G)⁻¹, (Subgroup.mem_normalizer_iff.1 (hK k.2) v).1 v.2⟩
@@ -38,31 +35,6 @@ theorem card_subgroupOf_eq {T C : Subgroup G} (hTC : T ≤ C) :
     apply Subtype.ext
     change ((k : G) * l) * v * ((k : G) * l)⁻¹ = k * (l * v * (l : G)⁻¹) * (k : G)⁻¹
     group
-
-theorem map_conj_mul (J : Subgroup G) (g h : G) :
-    (J.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      J.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem mem_normalizer_of_map_eq {J : Subgroup G} {n : G}
-    (h : J.map (MulAut.conj n).toMonoidHom = J) : n ∈ Subgroup.normalizer (J : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro j
-  constructor
-  · intro hj
-    rw [← h]
-    exact ⟨j, hj, rfl⟩
-  · intro hj
-    rw [← h] at hj
-    obtain ⟨k, hk, e⟩ := hj
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at e
-    have : k = j := by
-      have := congrArg (fun x => n⁻¹ * x * n) e
-      simpa [mul_assoc] using this
-    rwa [← this]
 
 theorem exists_normalizer_conj_of_class {z : G} {J : Subgroup G} (hJ : ElemTwo J)
     (hcls : ∀ A : Subgroup G, A ≤ Subgroup.centralizer {z} → ElemTwo A →
@@ -83,8 +55,8 @@ theorem exists_normalizer_conj_of_class {z : G} {J : Subgroup G} (hJ : ElemTwo J
       _ = z * (g⁻¹ * j * g) := by group
   obtain ⟨h, hh, hA⟩ := hcls A hAH (hJ.conj g⁻¹)
     (Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective)
-  refine ⟨g * h, mem_normalizer_of_map_eq ?_, ?_⟩
-  · rw [← map_conj_mul, ← hA, hAdef, map_conj_mul, mul_inv_cancel]
+  refine ⟨g * h, mem_normalizer_of_map_conj_eq' ?_, ?_⟩
+  · rw [← szz_map_conj_mul, ← hA, hAdef, szz_map_conj_mul, mul_inv_cancel]
     ext x
     simp
   · rw [Subgroup.mem_centralizer_singleton_iff] at hh
@@ -118,14 +90,6 @@ theorem elemTwo_closure {S : Set G} (hc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * 
           rw [mul_assoc, ← mul_assoc y x y, ← hcomm x hx y hy, mul_assoc, mul_assoc]
       _ = 1 := by rw [ihx, ihy, one_mul]
   | inv x hx ihx => rw [← mul_inv_rev, ihx, inv_one]
-
-theorem mem_normalizer_of_conj_mem {J : Subgroup G} [Finite J] {g : G}
-    (h : ∀ j ∈ J, g * j * g⁻¹ ∈ J) : g ∈ Subgroup.normalizer (J : Set G) := by
-  apply mem_normalizer_of_map_eq
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨j, hj, rfl⟩
-    exact h j hj
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 variable [Finite G]
 
@@ -270,42 +234,6 @@ theorem dvd_card_of_no_fixed {K X : Type*} [Group K] [MulAction K X] [Finite X] 
   rw [h0] at hmod
   exact Nat.modEq_zero_iff_dvd.1 hmod
 
-theorem exists_sylow_eq_of_normalizer_le {C : Type*} [Group C] [Finite C] {p : ℕ} [Fact p.Prime]
-    {T : Subgroup C} (hT : IsPGroup p T) (hN : Subgroup.normalizer (T : Set C) ≤ T) :
-    ∃ P : Sylow p C, (P : Subgroup C) = T := by
-  obtain ⟨P, hP⟩ := hT.exists_le_sylow
-  refine ⟨P, ?_⟩
-  by_contra hne
-  have hlt : T.subgroupOf P < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    apply hne
-    apply le_antisymm _ hP
-    intro x hx
-    have : (⟨x, hx⟩ : P) ∈ T.subgroupOf P := by rw [htop]; exact Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.1 this
-  have hnil : Group.IsNilpotent P := P.isPGroup.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := P)
-  obtain ⟨x, hxN, hxT⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
-  apply hxT
-  rw [Subgroup.mem_subgroupOf]
-  apply hN
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    have hwP : w ∈ (P : Subgroup C) := hP hw
-    have := (Subgroup.mem_normalizer_iff.1 hxN ⟨w, hwP⟩).1 (Subgroup.mem_subgroupOf.2 hw)
-    exact Subgroup.mem_subgroupOf.1 this
-  · intro hw
-    have hwP : (x : C) * w * (x : C)⁻¹ ∈ (P : Subgroup C) := hP hw
-    have hw' : w ∈ (P : Subgroup C) := by
-      have := (P : Subgroup C).mul_mem
-        ((P : Subgroup C).mul_mem ((P : Subgroup C).inv_mem x.2) hwP) x.2
-      simpa [mul_assoc] using this
-    have := (Subgroup.mem_normalizer_iff.1 hxN ⟨w, hw'⟩).2 (Subgroup.mem_subgroupOf.2 hw)
-    exact Subgroup.mem_subgroupOf.1 this
-
 theorem exists_swap_normalizing {p : ℕ} [Fact p.Prime]
     {z t y : G} (hy1 : y * z * y⁻¹ = t) (hy2 : y * t * y⁻¹ = z) {Q : Subgroup G}
     (hQ : Q ≤ Subgroup.centralizer {z} ⊓ Subgroup.centralizer {t})
@@ -367,8 +295,8 @@ theorem exists_swap_normalizing {p : ℕ} [Fact p.Prime]
     calc (d : G)⁻¹ * y * t * ((d : G)⁻¹ * y)⁻¹ = (d : G)⁻¹ * (y * t * y⁻¹) * d := by group
       _ = (d : G)⁻¹ * (z * d) := by rw [hy2, mul_assoc]
       _ = z := by rw [← hdz]; group
-  · rw [← map_conj_mul, show Q.map (MulAut.conj y).toMonoidHom = Q₂ from rfl, ← hdQ,
-      map_conj_mul, inv_mul_cancel]
+  · rw [← szz_map_conj_mul, show Q.map (MulAut.conj y).toMonoidHom = Q₂ from rfl, ← hdQ,
+      szz_map_conj_mul, inv_mul_cancel]
     ext x
     simp
 

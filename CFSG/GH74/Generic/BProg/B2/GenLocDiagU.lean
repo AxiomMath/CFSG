@@ -18,20 +18,6 @@ namespace GenLocDiagU
 
 variable {K : Type} [Field K]
 
-theorem blockMat_commute_diag {m i : ℕ} {d : Fin m → K}
-    (hd : ∀ a b : Fin m, (i ≤ a.val ∧ a.val < i + 2) → (i ≤ b.val ∧ b.val < i + 2) → d a = d b)
-    (A : Matrix (Fin 2) (Fin 2) K) :
-    diagonal d * Phan.blockMat m i A = Phan.blockMat m i A * diagonal d := by
-  ext a b
-  rw [diagonal_mul, mul_diagonal, Phan.blockMat_apply]
-  by_cases h : (i ≤ a.val ∧ a.val < i + 2) ∧ (i ≤ b.val ∧ b.val < i + 2)
-  · rw [dite_eq_left h, hd a b h.1 h.2, mul_comm]
-  · rw [dite_eq_right h]
-    by_cases hab : a = b
-    · subst hab
-      simp [mul_comm]
-    · simp [hab]
-
 theorem unitaryFieldData_of_card [Finite K] {p f : ℕ} (hp : p.Prime) (hK : Nat.card K = (p ^ f) ^ 2) :
     UnitaryFieldData p f K := by
   refine ⟨hp, ?_, by rw [hK, ← pow_mul, mul_comm]⟩
@@ -40,10 +26,6 @@ theorem unitaryFieldData_of_card [Finite K] {p f : ℕ} (hp : p.Prime) (hK : Nat
   subst hf
   have : Nat.card K = 1 := by simpa using hK
   exact (not_subsingleton K) (Nat.card_eq_one_iff_unique.1 this).1
-
-theorem charP_of_card [Finite K] {p f : ℕ} (hp : p.Prime) (hK : Nat.card K = (p ^ f) ^ 2) :
-    CharP K p :=
-  (unitaryFieldData_of_card hp hK).charP
 
 theorem pow_ne_two [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = (p ^ f) ^ 2) : p ^ f ≠ 2 := by
@@ -130,7 +112,7 @@ theorem closure_centralizer_hyperplane_diag_unitary_eq_top {K : Type} [Field K] 
     rw [Subsingleton.elim g 1]
     exact one_mem _
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hgen := Phan.iSup_range_blockEmb2 (K := K) (p := p) (f := f) hK
     (GenLocDiagU.pow_ne_two hp hp2 hK) m
   have hoff : ∀ x ∈ D, ∀ i j, i ≠ j → (x : Matrix (Fin (m + 1)) (Fin (m + 1)) K) i j = 0 :=
@@ -338,3 +320,17 @@ theorem gammaAct_projectiveSU_of_inner_odd' {K : Type} [Field K] [Finite K] {p f
 end Diag
 
 end CFSG.GH74.Generic.BProg.B2
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocU4ExtFrame
+open CFSG
+variable {K : Type} [Field K]
+
+public theorem two_ne_zero_of_card {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
+    (hK : Nat.card K = (p ^ f) ^ 2) : (2 : K) ≠ 0 := by
+  have : Fact p.Prime := ⟨hp⟩
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
+  exact Ring.two_ne_zero (by rwa [ringChar.eq K p])
+
+end CFSG.GH74.Generic.BProg.B2.GenLocU4ExtFrame

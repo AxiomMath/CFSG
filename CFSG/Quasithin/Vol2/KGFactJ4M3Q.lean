@@ -40,7 +40,7 @@ theorem eElt_v0 (c : Fin 3 → ZMod 2) : eElt v0 c = eta uJ 11 (v0mask c) := by
   rw [eElt, List.ofFn_succ, List.ofFn_succ, List.ofFn_succ, List.ofFn_zero]
   simp only [List.prod_cons, List.prod_nil, mul_one, v0, Matrix.cons_val_zero,
     Matrix.cons_val_succ, eta_pow_val]
-  rw [eta_mul_eta hM, eta_mul_eta hM, v0mask, Nat.xor_assoc]
+  rw [J4Seven.eta_mul_eta' hM, J4Seven.eta_mul_eta' hM, v0mask, Nat.xor_assoc]
   rfl
 
 theorem hv0 : EBasis v0 := by
@@ -49,12 +49,12 @@ theorem hv0 : EBasis v0 := by
   · fin_cases i <;>
       simp only [v0, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] <;>
-      rw [eta_mul_eta hM, Nat.xor_self, eta_zero]
+      rw [J4Seven.eta_mul_eta' hM, Nat.xor_self, eta_zero]
   · show v0 i * v0 j = v0 j * v0 i
     fin_cases i <;> fin_cases j <;>
       simp only [v0, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] <;>
-      rw [eta_mul_eta hM, eta_mul_eta hM, Nat.xor_comm]
+      rw [J4Seven.eta_mul_eta' hM, J4Seven.eta_mul_eta' hM, Nat.xor_comm]
   · rw [eElt_v0] at hc
     by_contra hc0
     have hne : v0mask c ≠ 0 := fun h => hc0 (v0mask_eq_zero c h)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.KFactU33
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,11 +23,6 @@ theorem three_dvd_card_of_layerType {Y : Type} [Group Y] [Finite Y] (h : IsRankT
     rw [Nat.card_congr e.toEquiv, CFSG.LinearGroups.UnitaryThreeOverNine.card_statedSU hF9]
     norm_num
 
-theorem conj_mem_of_normal_subgroupOf {G : Type} [Group G] {M Y : Subgroup G} (hYM : Y ≤ M)
-    (hn : (Y.subgroupOf M).Normal) {m : G} (hm : m ∈ M) {y : G} (hy : y ∈ Y) : m * y * m⁻¹ ∈ Y :=
-  (Subgroup.mem_normalizer_iff.mp
-    (((Subgroup.normal_subgroupOf_iff_le_normalizer hYM).mp hn) hm) y).mp hy
-
 theorem inf_le_core_of_psolvable {G : Type} [Group G] [Finite G] {M L C : Subgroup G}
     (hlay : IsRankTwoLayer M L) (hCM : C ≤ M) (hCn : (C.subgroupOf M).Normal)
     (h3 : CFSG.HallHigman.IsPSolvable 3 ↥C) :
@@ -40,9 +36,9 @@ theorem inf_le_core_of_psolvable {G : Type} [Group G] [Finite G] {M L C : Subgro
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   set S := starImg M L with hSdef
   have hconjL : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L := fun m hm l hl =>
-    conj_mem_of_normal_subgroupOf hLM hLn hm hl
+    conj_mem_of_normal hLM hLn hm hl
   have hconjC : ∀ m ∈ M, ∀ c ∈ C, m * c * m⁻¹ ∈ C := fun m hm c hc =>
-    conj_mem_of_normal_subgroupOf hCM hCn hm hc
+    conj_mem_of_normal hCM hCn hm hc
   have key : L ⊓ C ≤ D := by
     intro x hx
     have hxM : x ∈ M := hLM hx.1

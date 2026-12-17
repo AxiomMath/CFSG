@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutFrame
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtBd
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtFrame
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutNF
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -76,7 +77,7 @@ theorem exists_two_frame [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.car
     simpa using this
   have htr := GenLocU4ExtBd.tr_zero hq h2 C hC2 hCU
   obtain ⟨i₀, hi₀⟩ := exists_neg_one_sq hK hq
-  have hbi₀ : h.bar i₀ = i₀ := GenLocU4ExtBd.pow_eq_self_of_sq_neg_one hq hi₀
+  have hbi₀ : h.bar i₀ = i₀ := pow_eq_self_of_sq_neg_one hq hi₀
   have hCe : C = !![C 0 0, C 0 1; C 1 0, -C 0 0] := by
     rw [← htr]; exact Matrix.eta_fin_two C
   have ha : h.bar (C 0 0) = -C 0 0 := (UnitaryFieldData.bar_apply h _).trans (e 0 0)

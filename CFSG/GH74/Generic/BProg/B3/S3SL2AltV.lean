@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.AltCerts
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -38,10 +39,6 @@ theorem vEmb_ker (hn : 8 ≤ n) :
   have := congrArg (alternatingGroup (Fin 8)).subtype h2
   rw [map_list_prod, List.map_ofFn] at this
   simpa [Function.comp_def, v8Alt] using this
-
-theorem mul_swap_of_fix {g : Perm (Fin n)} {a b : Fin n} (ha : g a = a) (hb : g b = b) :
-    g * swap a b = swap a b * g := by
-  rw [Equiv.mul_swap_eq_swap_mul, ha, hb]
 
 theorem vEmb_apply_of_le (hn : 8 ≤ n) (i : Fin 4) {a : Fin n} (ha : 8 ≤ a.val) :
     ((vEmb hn i : alternatingGroup (Fin n)) : Perm (Fin n)) a = a := by

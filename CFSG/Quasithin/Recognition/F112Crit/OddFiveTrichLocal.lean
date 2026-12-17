@@ -212,7 +212,7 @@ theorem trichConcl_of_trichFor {T : Subgroup G} (hyp : AmalgamHyp G₀ G₁ G₂
   have hUQE : U ≤ pCoreOf 2 (stab δ) ⊔ ballStab 1 ν := by
     have hT1 := hT (pCoreOf 2 (stab δ) ⊔ ballStab 1 ν) le_sup_right
       (sup_le hQU le_sup_right)
-      (F1.le_normalizer_sup
+      (A1a.le_normalizer_sup
         (hUδ.trans (le_normalizer_pCoreOf 2 (stab δ))) hUnormE)
       (fun d hd _ => Subgroup.inf_normalizer_le_normalizer_sup (pCoreOf 2 (stab δ))
         (ballStab 1 ν) ⟨le_normalizer_pCoreOf 2 (stab δ) hd.2,
@@ -266,7 +266,7 @@ theorem trichConcl_of_trichFor {T : Subgroup G} (hyp : AmalgamHyp G₀ G₁ G₂
   have hUN : U ≤ Subgroup.normalizer
       (((pCoreOf 2 (stab δ) ⊓ pCoreOf 2 (stab μ)) ⊔ ballStab 1 ν : Subgroup G) : Set G) := by
     refine hUQE.trans (sup_le ?_ ?_)
-    · refine F1.le_normalizer_sup (X := pCoreOf 2 (stab δ)) ?_ ?_
+    · refine A1a.le_normalizer_sup (K := pCoreOf 2 (stab δ)) ?_ ?_
       · intro x hx
         exact Subgroup.inf_normalizer_le_normalizer_inf
           ⟨Subgroup.le_normalizer hx,

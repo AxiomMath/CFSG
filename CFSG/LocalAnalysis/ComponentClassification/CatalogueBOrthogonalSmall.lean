@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPla
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryBasis
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -48,7 +49,7 @@ theorem specialOrthogonal_two_comm (Q : QuadraticForm K V) (h2 : (2 : K) ≠ 0)
         (basisMatrixEquiv b x.val.val).val = planeGram a d := by
     rw [← hgram]
     apply (isometry_iff_matrix b Q.polarBilin x.val.val).mp
-    rw [mem_isometryGroup_iff]
+    rw [CatalogueBAlternatingIsometry.mem_isometryGroup_iff]
     exact fun u v => TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup x.val.property u v
   apply Subtype.ext
   apply Subtype.ext

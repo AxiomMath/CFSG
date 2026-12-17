@@ -8,6 +8,8 @@ public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,10 +19,6 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem finite_linearEquiv_zmod_two [Finite V] : Finite (V ≃ₗ[ZMod 2] V) :=
   Finite.of_injective (fun f : V ≃ₗ[ZMod 2] V => (f : V → V)) DFunLike.coe_injective
-
-theorem eq_of_add_eq_zero_zmod_two {v w : V} (h : v + w = 0) : v = w := by
-  rw [add_eq_zero_iff_eq_neg, ZModModule.neg_eq_self] at h
-  exact h
 
 theorem mem_or_sub_mem_of_isCompl {z : V} {W : Submodule (ZMod 2) V}
     (hzW : IsCompl (Submodule.span (ZMod 2) {z}) W) (v : V) : v ∈ W ∨ v - z ∈ W := by
@@ -82,7 +80,7 @@ theorem eq_one_of_mem_of_apply_eq_self [Finite V] {Y P : Subgroup (V ≃ₗ[ZMod
       have h2 : A u' = A d := Subgroup.eq_of_le_of_card_ge
         (fun a ha => memA.mpr ⟨(memA.mp ha).1, hdu' a ha⟩) (hcard u' d hu' hd).le
       exact hne (h1.trans h2.symm)
-    have hsum : u + u' ≠ 0 := fun h => hne (by rw [eq_of_add_eq_zero_zmod_two h])
+    have hsum : u + u' ≠ 0 := fun h => hne (by rw [eq_of_add_eq_zero_V h])
     have hfix : ∀ y ∈ A (u + u'), y u = u ∧ y u' = u' := by
       intro y hy
       obtain ⟨hyP, hyu⟩ := memA.mp hy

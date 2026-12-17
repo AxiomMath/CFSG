@@ -129,7 +129,7 @@ theorem bar_R_sylow (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) :
   have hnd : ¬ m.r ∣ Nat.card m.OH :=
     (Nat.Prime.coprime_iff_not_dvd m.hr).1 CFSG.pPrimeCore_coprime_card
   rw [show Nat.card ↥m.H = Nat.card m.Hbar * Nat.card m.OH from h1,
-    Nat.factorization_mul hne1 hne2, Finsupp.add_apply,
+    Nat.factorization_mul hne1 hne2, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
 
 theorem mem_bar_A_of_pow (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) {x : m.Hbar}
@@ -185,7 +185,7 @@ theorem centralizer_le_M_of_mem_E {e : G} (he : e ∈ m.E) (he1 : e ≠ 1) :
     rw [((Commute.zpow_right hce j)).eq, mul_inv_cancel_right]
     exact zpow_mem (mem_zpowers e) j
   exact h1.trans ((CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 m.r m.E _
-    (zpowers_le.2 he) (one_le_pRank_of_ne_bot m.hr hp hne)).trans m.d.E_gamma)
+    (zpowers_le.2 he) (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot m.hr hp hne)).trans m.d.E_gamma)
 
 theorem pre_le_M {e : G} (he : e ∈ m.E) (he1 : e ≠ 1) {Y : Subgroup m.Hbar}
     (hY : ∀ y ∈ Y, y * m.piH ⟨e, m.hZ.E_le_centralizer he⟩ =
@@ -229,7 +229,7 @@ theorem pre_le_M {e : G} (he : e ∈ m.E) (he1 : e ≠ 1) {Y : Subgroup m.Hbar}
 theorem exists_conj_le_bar_R (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) {T : Subgroup m.Hbar}
     (hT : IsPGroup m.r T) : ∃ k : m.Hbar, ∀ x ∈ T, k⁻¹ * x * k ∈ m.bar m.R := by
   have : Fact m.r.Prime := ⟨m.hr⟩
-  obtain ⟨T', hT', hTT'⟩ := exists_isSylowOf_ge (le_top : T ≤ ⊤) hT
+  obtain ⟨T', hT', hTT'⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (le_top : T ≤ ⊤) hT
   obtain ⟨k, -, hk⟩ := (m.bar_R_sylow h69).exists_mem_conj hT'
   exact ⟨k, fun x hx => (hk x).1 (hTT' hx)⟩
 
@@ -336,7 +336,7 @@ theorem pre_bar_le {W : Subgroup G} (_hWH : W ≤ m.H) : m.pre (m.bar W) ≤ W �
     exact hwx
   have : x = (w : G) * ((w⁻¹ * ⟨x, hxH⟩ : ↥m.H) : G) := by simp
   rw [this]
-  exact (W ⊔ m.OHG).mul_mem (mem_sup_left hw) (mem_sup_right ⟨_, h1, rfl⟩)
+  exact (W ⊔ m.OHG).mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right ⟨_, h1, rfl⟩)
 
 theorem H_ne_top_n588 : m.H ≠ ⊤ := by
   have hZ : m.Z ≠ ⊥ := by
@@ -347,7 +347,7 @@ theorem H_ne_top_n588 : m.H ≠ ⊤ := by
   obtain ⟨⟨z, hz⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hZ
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
   intro htop
-  apply centralizer_singleton_ne_top m.hS.simple m.hS.nonab hz1'
+  apply AGLEmbedding.centralizer_singleton_ne_top m.hS.simple m.hS.nonab hz1'
   rw [eq_top_iff]
   intro x _
   have hx : x ∈ m.H := htop ▸ mem_top x

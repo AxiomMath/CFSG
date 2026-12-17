@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiOn
 import CFSG.RankThree.PartTwo.Sec13.Item136Lift
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem thetaQuotMulAut_eq_conj {x : G} (hN : x ∈ Subgroup.normalizer (L : Set
   | H l =>
     rw [Sec4.thetaQuotMulAut_mk]
     have h1 : (L.normalizerMonoidHom ⟨x, hN⟩ l : L) = s * l * s⁻¹ :=
-      Subtype.ext (by rw [Sec4.normalizerMonoidHom_apply_coe]; exact hxs l)
+      Subtype.ext (by rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]; exact hxs l)
     rw [h1]
     rfl
 
@@ -43,7 +44,7 @@ theorem card_map_mk_eq {K : Type} [Field K] (D : Subgroup (GL (Fin 3) K)) :
       D.map (QuotientGroup.mk' (StatedScalars (Fin 3) K)) := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   rw [← h1, ← h2]
-  refine Sec4.card_range_eq_of_ker_eq _ _ ?_
+  refine card_range_eq_of_ker_eq _ _ ?_
   ext d
   simp only [MonoidHom.mem_ker, MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype,
     QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -134,7 +135,7 @@ theorem exists_typeC_E27 (hK : KFacts.KSL3PiOrder3TypeC) {π : Bool} {p e : ℕ}
       rw [map_pow, hBexp _ (hmkS s hs), map_one]
   set C : Subgroup G := S.map L.subtype with hC
   have hCL : C ≤ L := Subgroup.map_subtype_le S
-  have hCab : CFSG.Assembly.IsElemAbelian 3 C := isElemAbelian_map hSab L.subtype
+  have hCab : CFSG.Assembly.IsElemAbelian 3 C := Quasithin.H.ZTrans.isElemAbelian_map_hom hSab L.subtype
   have hcardC : Nat.card C = 9 := by
     rw [hC, Subgroup.card_map_of_injective L.subtype_injective, hcardS]
   have hcC : c ∉ C := fun h => hcL (hCL h)

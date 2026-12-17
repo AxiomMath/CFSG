@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionIndexTwoPGroup
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingInheritance
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 

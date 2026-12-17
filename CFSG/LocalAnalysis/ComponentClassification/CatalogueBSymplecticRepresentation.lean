@@ -181,3 +181,24 @@ theorem involution_representative [Finite K] (hr : 1 ≤ r)
   exact ⟨A, σ, rfl, involution_facts hr A σ h2 h1⟩
 
 end CFSG.ComponentClassification.CatalogueBSymplecticRepresentation
+
+end
+
+namespace CFSG.ComponentClassification.Burgoyne.Sp
+open Matrix
+open CFSG
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open scoped commutatorElement MatrixGroups
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem conjAut_eq_one_iff [Finite K] (hr : 1 ≤ r) (D : gsp r K) :
+    conjAut r K D = 1 ↔ ∃ c : Kˣ,
+      (D : GL (Fin r ⊕ Fin r) K) = GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c := by
+  have h := CatalogueBSymplecticRepresentation.conjAut_mul_fieldAut_eq_one_iff hr D 1
+  rw [map_one, mul_one] at h
+  rw [h]
+  exact ⟨fun h => h.2, fun h => ⟨rfl, h⟩⟩
+
+end CFSG.ComponentClassification.Burgoyne.Sp

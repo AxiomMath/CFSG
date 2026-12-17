@@ -58,11 +58,11 @@ theorem pair_familyKernel_eq_kernelRoots_jointChar (a₁ a₂ : Fin Tag.F4.rank 
     have h1 := hα 1
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
     refine ⟨hroot, ?_⟩
-    rw [jointChar_apply, Prod.mk_eq_one]
+    rw [LieCore.ggLieCent_jointChar_apply, Prod.mk_eq_one]
     exact ⟨h0, h1⟩
   · rintro ⟨hroot, hα⟩
     refine ⟨hroot, fun i => ?_⟩
-    have hα' := (Prod.mk_eq_one.1 ((jointChar_apply a₁ a₂
+    have hα' := (Prod.mk_eq_one.1 ((LieCore.ggLieCent_jointChar_apply a₁ a₂
       (Multiplicative.ofAdd α)).symm.trans hα))
     fin_cases i
     · show rootChar a₁ (Multiplicative.toAdd (Multiplicative.ofAdd α)) = 1
@@ -124,35 +124,6 @@ theorem f4_perfect_le_jointRootSpan_of_centralizer
 
 end PerfectJoint
 
-theorem comp_le_or_commutator_eq_bot {G : Type*} [Group G]
-    {X K U : Subgroup G} [Finite ↥X] (hK : IsComponentOf K X) (hU : IsSubnormal U X) :
-    K ≤ U ∨ ⁅K, U⁆ = ⊥ := by
-  have hUX : U ≤ X := hU.le
-  have hK' := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf
-    hK.1).1 hK
-  rcases CFSG.LocalCores.component_subnormal_subgroup hK' hU.subgroupOf with h | h
-  · exact Or.inl (CFSG.LocalCores.le_of_subgroupOf_le hK.1 h)
-  · right
-    have := CFSG.LocalCores.commutator_inf_eq_bot_of_subgroupOf hK.1 h
-    rwa [inf_of_le_left hUX] at this
-
-theorem isSubnormal_of_le_of_le' {G : Type*} [Group G] {K C M : Subgroup G}
-    (h : IsSubnormal K C) (hKM : K ≤ M) (hMC : M ≤ C) : IsSubnormal K M := by
-  have := h.inf M
-  rwa [inf_eq_left.2 hKM, inf_eq_right.2 hMC] at this
-
-theorem exists_noncomm_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.Assembly.IsQuasisimple Q) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : Subgroup.center Q = ⊤ :=
-    (Subgroup.eq_top_iff' _).2 fun a => Subgroup.mem_center_iff.2 fun b => h b a
-  have := hQ.2.toNontrivial
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  exact hxy (QuotientGroup.eq.2 (by rw [hc]; trivial))
-
 theorem component_le_jointOrbitRootSpan_of_perfect
     (D : LangDatum Tag.F4 L) (ρ : Equiv.Perm (Fin Tag.F4.rank → ℤ)) (hρ : FrobRootMap D ρ)
     [Finite D.model]
@@ -172,12 +143,12 @@ theorem component_le_jointOrbitRootSpan_of_perfect
   set χ : Multiplicative (Fin Tag.F4.rank → ℤ) →* Lˣ × Lˣ := jointChar a₁ a₂ with hχ
   have hker : ∀ γ ∈ kernelRoots χ, ρ γ ∈ kernelRoots χ := by
     rintro γ ⟨hγroot, hγχ⟩
-    rw [hχ, jointChar_apply] at hγχ
+    rw [hχ, LieCore.ggLieCent_jointChar_apply] at hγχ
     obtain ⟨h1', h2'⟩ := Prod.mk_eq_one.1 hγχ
     have h1'' : rootChar a₁ γ = 1 := h1'
     have h2'' : rootChar a₂ γ = 1 := h2'
     refine ⟨(hρ.isRoot_iff γ).2 hγroot, ?_⟩
-    rw [hχ, jointChar_apply, Prod.mk_eq_one]
+    rw [hχ, LieCore.ggLieCent_jointChar_apply, Prod.mk_eq_one]
     refine ⟨?_, ?_⟩
     · show rootChar a₁ (ρ γ) = 1
       rw [hρ.rootChar_eq a₁ h₁ γ hγroot, h1'', one_pow]
@@ -236,12 +207,12 @@ theorem component_le_jointOrbitRootSpan_of_perfect
   have hker₁ : ∀ i γ, γ ∈ ratOrbit (fun u => ρ u) (componentRoots χ i) → rootChar a₁ γ = 1 := by
     intro i γ hγ
     have h := (ratOrbit_subset_kernelRoots hker i hγ).2
-    rw [hχ, jointChar_apply] at h
+    rw [hχ, LieCore.ggLieCent_jointChar_apply] at h
     exact (Prod.mk_eq_one.1 h).1
   have hker₂ : ∀ i γ, γ ∈ ratOrbit (fun u => ρ u) (componentRoots χ i) → rootChar a₂ γ = 1 := by
     intro i γ hγ
     have h := (ratOrbit_subset_kernelRoots hker i hγ).2
-    rw [hχ, jointChar_apply] at h
+    rw [hχ, LieCore.ggLieCent_jointChar_apply] at h
     exact (Prod.mk_eq_one.1 h).2
   have hcent : ∀ O, A O ≤ Subgroup.centralizer
       ({rootDiagUnit Tag.F4 a₁, rootDiagUnit Tag.F4 a₂} : Set (ModGL Tag.F4 L)) := by
@@ -266,7 +237,7 @@ theorem component_le_jointOrbitRootSpan_of_perfect
     (Subgroup.inclusion (((hP'X.trans inf_le_left).trans hΓle) : P' ≤ D.model))
     (Subgroup.inclusion_injective _)
   have hKcomp : IsComponentOf K P' :=
-    ⟨hKP', isSubnormal_of_le_of_le' hK.2.1 hKP' hP'X, hK.2.2⟩
+    ⟨hKP', ggIsSubnormal_of_le_of_le hK.2.1 hKP' hP'X, hK.2.2⟩
   have hnorm : ∀ O, ((A O ⊓ D.Γ).subgroupOf P').Normal := by
     intro O
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer (le_iSup (fun O => A O ⊓ D.Γ) O)]
@@ -284,12 +255,12 @@ theorem component_le_jointOrbitRootSpan_of_perfect
     by_contra hcon
     push Not at hcon
     have hcomm' : ∀ O, ⁅K, A O ⊓ D.Γ⁆ = ⊥ := fun O =>
-      (comp_le_or_commutator_eq_bot hKcomp (hsub O)).resolve_left (hcon O)
+      (LieCore.ggLieCentOrbit_comp_le_or_commutator_eq_bot hKcomp (hsub O)).resolve_left (hcon O)
     have hP'c : P' ≤ Subgroup.centralizer (K : Set (ModGL Tag.F4 L)) :=
       iSup_le fun O => Subgroup.commutator_eq_bot_iff_le_centralizer.1
         ((Subgroup.commutator_comm _ _).trans (hcomm' O))
     have hKc : K ≤ Subgroup.centralizer (K : Set (ModGL Tag.F4 L)) := hKP'.trans hP'c
-    obtain ⟨x, y, hxy⟩ := exists_noncomm_of_isQuasisimple hK.2.2
+    obtain ⟨x, y, hxy⟩ := LieCore.ggLieCentOrbit_exists_noncomm_of_isQuasisimple hK.2.2
     exact hxy (Subtype.ext (Subgroup.mem_centralizer_iff.1 (hKc y.2) x x.2))
   obtain ⟨⟨_, i, rfl⟩, hKi⟩ := hex
   exact ⟨i, hKi.trans inf_le_left⟩

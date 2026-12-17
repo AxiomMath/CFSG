@@ -80,7 +80,7 @@ theorem dgenComposition_holds :
   obtain ⟨u, huI, hconj⟩ :=
     @hComp hRig K hK hKf hKc V hV1 hV2 hV3 lab.n labJ.n hΛlab.1 hΛ.1 hcard Q hreg hsing
       x c hxodd hc3 hcx (J.map π) hIcomp hlabI
-  refine S2MathAs51600Contracts.liftInnerOnPerfectComponent (Φ := π) (Q := J) (F := J.map π)
+  refine RankThree.PartOne.S15K.exists_inner_of_map_eq_conj (Φ := π) (Q := J) (F := J.map π)
     (τ := (a : MulAut X).toMonoidHom) (x := u) hker ?_ rfl huI ?_
   · have hJperf : ⁅J, J⁆ = J := by
       have hcommJ : commutator ↥J = ⊤ := hJ.2.2.1

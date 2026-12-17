@@ -7,9 +7,18 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Assembly.GL83LieDefs
 import CFSG.Walter.Bender1970.S3.CoreExchangeTools
 import CFSG.GroupTheory.SupCommute
-import CFSG.Walter.Bender1970.S1
-import CFSG.Walter.Bender1970.S2
-import CFSG.Walter.PSL2Facts
+import CFSG.Walter.Bender1970.S1.FixedPointFree
+import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+import CFSG.Walter.Bender1970.S1.QdNotInvolved
+import CFSG.Walter.Bender1970.S1.ZJ
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -99,7 +108,7 @@ private theorem ggNSPosPC_zpowers_data {G : Type} [Group G] {p : ℕ} {y : G}
     (hy : orderOf y = p) :
     Nat.card ↥(Subgroup.zpowers y) = p ∧ IsElemAbelian p (Subgroup.zpowers y) :=
   ⟨by rw [Nat.card_zpowers, hy],
-    hy ▸ isElemAbelian_zpowers (pow_orderOf_eq_one y)⟩
+    hy ▸ LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (pow_orderOf_eq_one y)⟩
 
 open CFSG.Open CFSG.Assembly in
 private theorem ggNSPosPC_zpowers_le_centralizer_map {G H : Type*} [Group G] [Group H]
@@ -134,7 +143,7 @@ private theorem ggNSPosPC_card_map_ge {A G : Type*} [Group A] [Group G] [Finite 
     (hTcard : Nat.card ↥T = p ^ (n - 2)) (hZscard : Nat.card ↥Zs ≤ p)
     (hK0le : T ⊓ ψ.ker ≤ Zs) (hn : 4 ≤ n) :
     p ^ (n - 3) ≤ Nat.card ↥(T.map ψ) := by
-  have hrel := ggNSPosPC_card_map_mul_card_inf_ker ψ T
+  have hrel := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ψ T
   rw [hTcard] at hrel
   have hK0card : Nat.card ↥(T ⊓ ψ.ker) ≤ p := by
     have hinj : Function.Injective
@@ -365,7 +374,7 @@ private theorem ggNSPosPC_card_map_eq_of_mem {A G : Type*} [Group A] [Group G] [
       omega
     rw [hj00, pow_zero] at hj0
     exact hj0
-  have hrel := ggNSPosPC_card_map_mul_card_inf_ker ψ T
+  have hrel := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ψ T
   rw [hTcard, hK0card1, mul_one] at hrel
   exact hrel.symm
 
@@ -392,10 +401,10 @@ open CFSG.Open CFSG.Assembly in
 private theorem ggNSPosPC_zpowers_psi_t {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
     {ψ : Su K 2 f n →* G} (h : GGNSLocalHyp p B Bs K f n ψ) (hn : 2 ≤ n) :
-    Subgroup.zpowers (ψ (ggNSPosPC_t (ggNSPosPC_ufd h) hn)) ≠ ⊥ ∧
-      IsPGroup 2 (Subgroup.zpowers (ψ (ggNSPosPC_t (ggNSPosPC_ufd h) hn))) := by
-  let t : Su K 2 f n := ggNSPosPC_t (ggNSPosPC_ufd h) hn
-  have ht2 : t * t = 1 := ggNSPosPC_t_mul_self (ggNSPosPC_ufd h) hn
+    Subgroup.zpowers (ψ (ggNSPosPC_t (ggNSPosPE3_ufd h) hn)) ≠ ⊥ ∧
+      IsPGroup 2 (Subgroup.zpowers (ψ (ggNSPosPC_t (ggNSPosPE3_ufd h) hn))) := by
+  let t : Su K 2 f n := ggNSPosPC_t (ggNSPosPE3_ufd h) hn
+  have ht2 : t * t = 1 := ggNSPosPC_t_mul_self (ggNSPosPE3_ufd h) hn
   have hψt2 : ψ t * ψ t = 1 := by rw [← map_mul, ht2, map_one]
   have hdvd : orderOf (ψ t) ∣ 2 :=
     orderOf_dvd_iff_pow_eq_one.mpr (by rw [pow_two]; exact hψt2)
@@ -456,8 +465,8 @@ theorem ggNSPosPC_rank_witness_aux {G : Type} [Group G] [Finite G] {p : ℕ} {B 
   have : Fact p.Prime := ⟨h.prime⟩
   have : NeZero p := ⟨h.prime.ne_zero⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hUF : UnitaryFieldData 2 f K := ggNSPosPC_ufd h
-  obtain ⟨ζ, hζord, hζq⟩ := ggNSPosPC_exists_zeta h
+  have hUF : UnitaryFieldData 2 f K := ggNSPosPE3_ufd h
+  obtain ⟨ζ, hζord, hζq⟩ := ggNSPosPA_exists_zeta h
   have hζp : ζ ^ p = 1 := hζord ▸ pow_orderOf_eq_one ζ
   have hn2 : 2 ≤ n := by have := h.four_le; omega
   obtain ⟨T, hTeq, hTab, hTcard, hZscard, hK0le, hscalar⟩ :=

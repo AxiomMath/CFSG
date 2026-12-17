@@ -15,30 +15,14 @@ variable {G : Type} [Group G]
 
 abbrev zv (V : Subgroup G) (v : G) : Subgroup G := zU128 V (Subgroup.zpowers v)
 
-theorem conjugate_eq_self {X : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (X : Set G)) :
-    CFSG.conjugate X x = X := by
-  ext y
-  rw [mem_conj_iff]
-  exact (Subgroup.mem_normalizer_iff.mp hx y).symm
-
-theorem conjugate_zpowers (v x : G) :
-    CFSG.conjugate (Subgroup.zpowers v) x = Subgroup.zpowers (x⁻¹ * v * x) := by
-  rw [CFSG.conjugate, MonoidHom.map_zpowers]
-  congr 1
-  simp
-
 theorem conjugate_zU128 {V p : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) :
     CFSG.conjugate (zU128 V p) x = zU128 V (CFSG.conjugate p x) := by
-  rw [zU128, u128, conjugate_centerOf, conjugate_conjClosure, conjugate_normalizer,
-    conjugate_eq_self hx]
+  rw [zU128, u128, conjugate_centerOf, conjugate_conjClosure, ComponentClassification.UnbalancedCorr.conjugate_normalizer,
+    CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hx]
 
 theorem conjugate_zv {V : Subgroup G} {v x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) :
     CFSG.conjugate (zv V v) x = zv V (x⁻¹ * v * x) := by
-  rw [zv, conjugate_zU128 hx, conjugate_zpowers]
-
-theorem conjugate_mono {X Y : Subgroup G} (h : X ≤ Y) (x : G) :
-    CFSG.conjugate X x ≤ CFSG.conjugate Y x :=
-  Subgroup.map_mono h
+  rw [zv, conjugate_zU128 hx, ComponentClassification.GSThmB.conjugate_zpowers']
 
 variable [Finite G] {T L V V₂ : Subgroup G} [IsMulCommutative ↥V]
 
@@ -98,7 +82,7 @@ theorem exists_k (h1222 : Stmt12_2_2) : ∃ k ∈ p128 T L V, k * z * k⁻¹ = g
 omit [Finite G] [IsMulCommutative ↥V] C in
 theorem conj_zI {k : G} (hk : k ∈ p128 T L V) :
     CFSG.conjugate (centerOf (i128 T L V (fsuV1 T V))) k = centerOf (i128 T L V (fsuV1 T V)) := by
-  rw [conjugate_centerOf, conjugate_eq_self (le_normalizer_conjClosure _ _ hk)]
+  rw [conjugate_centerOf, CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (le_normalizer_conjClosure _ _ hk)]
 
 theorem zI_pairs (h1222 : Stmt12_2_2) :
     centerOf (i128 T L V (fsuV1 T V)) = zv V z ⊓ zv V (g⁻¹ * z * g) ∧
@@ -114,12 +98,12 @@ theorem zI_pairs (h1222 : Stmt12_2_2) :
   have h2 : centerOf (i128 T L V (fsuV1 T V)) =
       zv V (g⁻¹ * z * g) ⊓ zv V (z * (g⁻¹ * z * g)) := by
     have := congrArg (fun X => CFSG.conjugate X k⁻¹) h1
-    rw [conj_zI ((p128 T L V).inv_mem hkP), conjugate_inf, conjugate_zv hkN', conjugate_zv hkN',
+    rw [conj_zI ((p128 T L V).inv_mem hkP), OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_zv hkN', conjugate_zv hkN',
       inv_inv, hkz, hka] at this
     exact this
   have h3 : centerOf (i128 T L V (fsuV1 T V)) = zv V (z * (g⁻¹ * z * g)) ⊓ zv V z := by
     have := congrArg (fun X => CFSG.conjugate X k⁻¹) h2
-    rw [conj_zI ((p128 T L V).inv_mem hkP), conjugate_inf, conjugate_zv hkN', conjugate_zv hkN',
+    rw [conj_zI ((p128 T L V).inv_mem hkP), OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_zv hkN', conjugate_zv hkN',
       inv_inv, hka, hkzz] at this
     exact this
   exact ⟨h1, h2, h3⟩
@@ -166,8 +150,8 @@ theorem zv_inf_le (h1222 : Stmt12_2_2) {x u w : G} (hx : x ∈ Subgroup.normaliz
       _ = x * u * x⁻¹ * (x * w * x⁻¹) * (x * w * x⁻¹) := by group
       _ = x * w * x⁻¹ := by rw [h, one_mul]
   have key := (C.zI_pair h1222 hu hw hu1' hw1' huw').le.trans (C.zI_le h1222 huwV₂ huw1)
-  have hc := conjugate_mono key x
-  rw [conjugate_inf, conjugate_zv hx, conjugate_zv hx, conjugate_zv hx] at hc
+  have hc := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' key x
+  rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_zv hx, conjugate_zv hx, conjugate_zv hx] at hc
   convert hc using 2 <;> group
 
 end Ctx

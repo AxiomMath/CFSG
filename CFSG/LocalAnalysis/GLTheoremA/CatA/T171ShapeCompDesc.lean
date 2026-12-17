@@ -12,7 +12,6 @@ import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-import CFSG.ClassicalGroups
 import CFSG.LieType.Ree.LargeReeEightTorus
 import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
 import CFSG.LocalAnalysis.ComponentClassification.BlockFourFactorSupport
@@ -33,7 +32,6 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
 import CFSG.LocalAnalysis.SectionRank.BruhatLift
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
 import CFSG.LocalAnalysis.SectionRank.LargeReeCover
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -47,7 +45,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 import Certificates.Certificate10
 import Certificates.Certificate11
 import Certificates.Certificate12
@@ -60,6 +57,8 @@ import Certificates.Certificate6
 import Certificates.Certificate7
 import Certificates.Certificate8
 import Certificates.Certificate9
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 

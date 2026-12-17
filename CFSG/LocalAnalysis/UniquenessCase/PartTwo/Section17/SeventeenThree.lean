@@ -21,7 +21,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -55,14 +54,12 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.Background.InternalSecB4
@@ -82,6 +79,8 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -103,7 +102,7 @@ theorem seventeen_three (D : Data G) (V₀ V : Subgroup G) (hV : Hyp125 D V₀ V
   · have hB2 : ⁅⁅B, B⁆, B⁆ = ⊥ := by
       rw [Subgroup.commutator_self_eq_bot_iff.mpr hB.1, Subgroup.commutator_bot_left]
     exact absurd (h17_2.2.2.2.2 3 B Nat.prime_three (by norm_num) hBM hB.isPGroup
-      (UC22.uc22p22n_not_isCyclic_of_card Nat.prime_three hB hBc.ge) hB.2 hB2 hBn hpσ).1
+      (s16k_not_isCyclic_of_elemAbelian Nat.prime_three hB hBc.ge) hB.2 hB2 hBn hpσ).1
       (by norm_num)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17

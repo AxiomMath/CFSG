@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Census.PermCert
 public import CFSG.Monster.Lifts.PermLift
+import CFSG.Monster.FourierTriality
 
 public section
 
@@ -72,10 +73,6 @@ theorem centGenArr_perm : ∀ j < 3, ∀ a ∈ centGenArrs j, PermArr a = true :
 
 @[expose] noncomputable def monoA (i : ℕ) : Matrix (Fin 24) (Fin 24) ℚ :=
   diagonal (fun k => sgn (monoWord i k)) * Pmat (seedPerm (monoSeed.getD i 0))
-
-theorem sgn_mul_self (t : ZMod 2) : sgn t * sgn t = 1 := by
-  unfold sgn
-  split_ifs <;> norm_num
 
 theorem monoA_mul_transpose (i : ℕ) : monoA i * (monoA i)ᵀ = 1 := by
   rw [monoA, Matrix.transpose_mul, Matrix.diagonal_transpose, Pmat, Matrix.transpose_permMatrix,

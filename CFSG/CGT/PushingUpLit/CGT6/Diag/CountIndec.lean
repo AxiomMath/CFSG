@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbConjMod
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M2
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEndNat
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem eq_commV_of_not_le [Finite V] (hperf : ⁅Y, Y⁆ = Y)
     (hAU : A ≤ commV Y) (hA : ∀ g ∈ Y, ∀ a ∈ A, g a ∈ A) (hnle : ¬ A ≤ commV Y ⊓ fixV Y) :
     A = commV Y := by
   obtain ⟨hinv, θ, β, hβs, hβk, hβe⟩ := hnat
-  obtain ⟨a₀, ha₀A, ha₀C⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨a₀, ha₀A, ha₀C⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hv₀ : Multiplicative.toAdd (β ⟨a₀, hAU ha₀A⟩) ≠ 0 := by
     intro h0
     apply ha₀C
@@ -56,7 +57,7 @@ theorem eq_commV_of_not_le [Finite V] (hperf : ⁅Y, Y⁆ = Y)
     intro v
     by_cases hv : v = 0
     · exact ⟨1, A.one_mem, by rw [map_one, hv, ofAdd_zero]⟩
-    · obtain ⟨g, hg⟩ := Glue.exists_sl2_mulVec_eq_of_ne_zero hv₀ hv
+    · obtain ⟨g, hg⟩ := exists_SL_mulVec_eq hv₀ hv
       have hxU : ((θ.symm g : ↥Y) : MulAut V) a₀ ∈ commV Y :=
         hinv _ (θ.symm g).2 a₀ (hAU ha₀A)
       refine ⟨⟨((θ.symm g : ↥Y) : MulAut V) a₀, hxU⟩, hA _ (θ.symm g).2 a₀ ha₀A, ?_⟩

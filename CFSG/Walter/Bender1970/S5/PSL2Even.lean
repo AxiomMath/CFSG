@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.Bender1970.S2.AutEven
 public import CFSG.Walter.Bender1970.S38.Component
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -100,7 +103,7 @@ theorem psl2_even_eq_top_of_normalizer_le (hf : 2 ≤ f) (P : Sylow 2 PSL(2, Gal
   have hcardY := (MulAction.stabilizer Y P).card_mul_index
   rw [hstab, hidx, psl2_even_card_normalizer_sylow_two hf0, psl2_even_card_sylow hf0] at hcardY
   apply Subgroup.eq_top_of_card_eq
-  rw [← hcardY, psl2_even_card hf0]
+  rw [← hcardY, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hf0]
   have hq : 1 ≤ 2 ^ f := Nat.one_le_two_pow
   have : (2 ^ f) ^ 2 - 1 = (2 ^ f + 1) * (2 ^ f - 1) := by
     rw [← Nat.sq_sub_sq, one_pow]
@@ -226,7 +229,7 @@ theorem psl2_even_torus (hf : 2 ≤ f) {P P' : Sylow 2 PSL(2, GaloisField 2 f)} 
       have hn' : n • Q = Q := Sylow.smul_eq_iff_mem_normalizer.mpr hn
       apply Sylow.smul_eq_iff_mem_normalizer.mp
       rw [mul_smul, mul_smul, inv_smul_smul, hn']
-    refine ⟨w, mem_normalizer_of_conj_mem' fun r hr => ⟨?_, ?_⟩, ?_⟩
+    refine ⟨w, mem_normalizer_of_forall_conj_mem fun r hr => ⟨?_, ?_⟩, ?_⟩
     · have := hconjN hr.2
       rwa [hwP'] at this
     · have := hconjN hr.1
@@ -295,7 +298,7 @@ theorem mem_normalizer_of_map_mem_normalizer (hZ : Odd (Nat.card (Subgroup.cente
     (hx : φ x ∈ Subgroup.normalizer (((P : Subgroup K).map φ : Subgroup _) :
       Set PSL(2, GaloisField 2 f))) : x ∈ Subgroup.normalizer ((P : Subgroup K) : Set K) := by
   obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup P.isPGroup
-  refine mem_normalizer_of_conj_mem' fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   refine mem_of_map_mem_of_ker_eq_center hZ hker P.isPGroup (kS := k) ?_ ?_
   · rw [conj_pow, hk y hy, mul_one, mul_inv_cancel]
   · rw [map_mul, map_mul, map_inv]
@@ -391,7 +394,7 @@ theorem exists_torus_of_surjective (hf : 2 ≤ f) (hK : commutator K = ⊤)
       exact ⟨x, hNY (hφP hxb), rfl⟩
     obtain ⟨w₀, rfl⟩ := hφ w
     have hw₀ : w₀ ∈ Subgroup.normalizer (R : Set K) := by
-      refine mem_normalizer_of_conj_mem' fun r hr => ?_
+      refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
       show φ (w₀ * r * w₀⁻¹) ∈ Rb
       rw [map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp hwN (φ r)).mp hr

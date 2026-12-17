@@ -21,13 +21,6 @@ theorem isSubnormal_inf_subgroupOf {X C T : Subgroup H}
     exact ⟨fun h => ⟨h, (mem_inf.mp hy).1⟩, fun h => h.1⟩
   rwa [h2] at h1
 
-omit [Finite H] in
-theorem le_layerIn_of_pComponent {Y J : Subgroup H} (hJY : J ≤ Y)
-    (hJ : IsPComponent 2 (J.subgroupOf Y)) : J ≤ layerIn Y := by
-  have h1 : J.subgroupOf Y ≤ pLayer Y 2 := le_sSup hJ
-  have h2 := map_mono (f := Y.subtype) h1
-  rwa [map_subgroupOf_eq_of_le hJY] at h2
-
 theorem le_layerIn_of_pComponent_inf {s t : H} (hst : s * t = t * s)
     (hs : ∃ n : ℕ, s ^ 2 ^ n = 1) (hsch : LBalance.SchreierSections ↥(centralizer ({t} : Set H)))
     {X J : Subgroup H} (hXs : X ≤ centralizer ({s} : Set H))

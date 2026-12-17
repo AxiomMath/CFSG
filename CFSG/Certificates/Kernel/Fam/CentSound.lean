@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.J4Hub.BlockSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 import all CFSG.Certificates.Kernel.LocalQTSecLemmas
 public import CFSG.Certificates.Kernel.Fam.Act
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -132,12 +134,12 @@ private theorem colOf_pk {w d : Nat} (hd : 0 < d) (v : Nat) :
   rw [(colOf_eq (Nat.le_mul_of_pos_left w hd) v d).1, pk_rows]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_eq_single 0]
-  · obtain ⟨e1, e2⟩ := dm_eq (d := d) (i := i) (j := 0) hd
+  · obtain ⟨e1, e2⟩ := Ord.dm_eq (d := d) (i := i) (j := 0) hd
     rw [e1, e2, ite_eq_left rfl, Nat.add_zero]
     congr 2
     ring
   · intro j hj hj0
-    obtain ⟨-, e2⟩ := dm_eq (d := d) (i := i) (j := j) (Finset.mem_range.1 hj)
+    obtain ⟨-, e2⟩ := Ord.dm_eq (d := d) (i := i) (j := j) (Finset.mem_range.1 hj)
     rw [e2, ite_eq_right hj0, Nat.zero_mul]
   · intro h
     exact absurd (Finset.mem_range.2 hd) h
@@ -155,7 +157,7 @@ theorem colOf_apply (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (v : Na
     · exact Nat.mod_lt _ (Nat.two_pow_pos w)
     · exact Nat.two_pow_pos w
   rw [ordMat_pk hg]
-  obtain ⟨e1, e2⟩ := dm_eq (d := d) (i := i.val) j.isLt
+  obtain ⟨e1, e2⟩ := Ord.dm_eq (d := d) (i := i.val) j.isLt
   rw [e1, e2]
   split <;> simp
 
@@ -186,12 +188,12 @@ private theorem outer_pk {w d : Nat} (g u : Nat → Nat) (hg : ∀ t < d * d, t 
   · unfold pk
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun j hj => ?_
-    obtain ⟨e1, e2⟩ := dm_eq (d := d) (i := i) (Finset.mem_range.1 hj)
+    obtain ⟨e1, e2⟩ := Ord.dm_eq (d := d) (i := i) (Finset.mem_range.1 hj)
     rw [e1, e2, Nat.add_zero, Nat.mul_add, Nat.pow_add]
     ring
   · intro j hj hj0
-    obtain ⟨-, e2⟩ := dm_eq (d := d) (i := i) (j := j) (Finset.mem_range.1 hj)
-    rw [hg _ (idx_lt hi' (Finset.mem_range.1 hj)) (by rw [e2]; exact hj0), Nat.zero_mul]
+    obtain ⟨-, e2⟩ := Ord.dm_eq (d := d) (i := i) (j := j) (Finset.mem_range.1 hj)
+    rw [hg _ (lt_mul_of_lt hi' (Finset.mem_range.1 hj)) (by rw [e2]; exact hj0), Nat.zero_mul]
   · intro h
     exact absurd (Finset.mem_range.2 hd) h
 
@@ -203,10 +205,10 @@ theorem rker_sound (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hd : 2 
       ordMat p d w S Y * ordMat p d w S C +
         Matrix.vecMulVec (fun i => ordMat p d w S C0v i ⟨0, by omega⟩) (toVec p d w ur) = 1 := by
   subst hnb
-  obtain ⟨hY, h⟩ := andT' h
-  obtain ⟨hC0, h⟩ := andT' h
-  obtain ⟨hcol, h⟩ := andT' h
-  obtain ⟨hur, h⟩ := andT' h
+  obtain ⟨hY, h⟩ := Mat3.andB_true3 h
+  obtain ⟨hC0, h⟩ := Mat3.andB_true3 h
+  obtain ⟨hcol, h⟩ := Mat3.andB_true3 h
+  obtain ⟨hur, h⟩ := Mat3.andB_true3 h
   have cY := validM_canon hc hY
   have cC0 := validM_canon hc hC0
   have vur := validV_canon hc hur
@@ -224,7 +226,7 @@ theorem rker_sound (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hd : 2 
     subst hS
     rw [pk_lane hw cC0.1]
     rw [ordMat_pk (g := lane w C0v) (fun t _ => Nat.mod_lt _ (Nat.two_pow_pos w))]
-    rw [hz _ (idx_lt i.isLt j.isLt) (by rw [(dm_eq (i := i.val) j.isLt).2]; exact hj)]
+    rw [hz _ (lt_mul_of_lt i.isLt j.isLt) (by rw [(Ord.dm_eq (i := i.val) j.isLt).2]; exact hj)]
     simp
   · subst hS hL hH hONE
     generalize hM : mulR p w (d * w) d T (pk w (d * d) fun _ => 1)
@@ -245,7 +247,7 @@ theorem rker_sound (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hd : 2 
       have hd0 : 0 < d := by omega
       refine lane_bound hd hdp (ha t ht) (hg _ ?_) (hu _ (Nat.mod_lt _ hd0))
       have h1 : t / d < d := (Nat.div_lt_iff_lt_mul hd0).2 ht
-      exact idx_lt h1 hd0
+      exact lt_mul_of_lt h1 hd0
     have e : redP w (pk w (d * d) fun _ => 1) (pk w (d * d) fun _ => 2 ^ (w - 1)) p T
         (Nat.add (pk w (d * d) a) (Nat.mul (pk w (d * d) g) (pk w d u))) =
         pk w (d * d) (fun t => (a t + g (d * (t / d)) * u (t % d)) % p) := by
@@ -262,12 +264,12 @@ theorem rker_sound (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hd : 2 
     rw [ordMat_pk hCp] at key
     rw [← hO]
     rw [← key, Matrix.add_apply, Matrix.vecMulVec_apply, ← eYC]
-    obtain ⟨e1, e3⟩ := dm_eq (i := i.val) j.isLt
+    obtain ⟨e1, e3⟩ := Ord.dm_eq (i := i.val) j.isLt
     rw [e1, e3, ordMat_pk (fun t ht => Nat.lt_of_lt_of_le (ha t ht) hpw),
       ordMat_pk (fun t ht => Nat.lt_of_lt_of_le (hg t ht) hpw)]
     simp only [toVec]
     rw [lane_pk (fun t ht => Nat.lt_of_lt_of_le (hu t ht) hpw) j.isLt, ZMod.natCast_mod]
-    obtain ⟨e4, -⟩ := dm_eq (d := d) (i := i.val) (j := 0) (by omega)
+    obtain ⟨e4, -⟩ := Ord.dm_eq (d := d) (i := i.val) (j := 0) (by omega)
     rw [Nat.add_zero] at e4 ⊢
     push_cast
     ring_nf
@@ -308,27 +310,22 @@ theorem lt_hi {k m : Nat} (hk : k < m) : k < 64 * Nat.add (Nat.shiftRight m 6) 1
   norm_num
   omega
 
-theorem bitsN_div (x o m : Nat) : bitsN x o m = x / 2 ^ o % 2 ^ m := by
-  unfold bitsN
-  change (x >>> o) &&& ((1 <<< m) - 1) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
 theorem tpose_sound (hc : constsOK p w S d T L H CM RM ONE LV HV = true) {nb A AT : Nat}
     (hnb : nb = d * S) (h : CFSG.KC.Fam.tposeOK (validM p nb L H) w S d A AT = true) :
     Canon p d w A ∧ Canon p d w AT ∧ ordMat p d w S AT = (ordMat p d w S A)ᵀ := by
   subst hnb
-  obtain ⟨hA, h⟩ := andT' h
-  obtain ⟨hAT, h⟩ := andT' h
+  obtain ⟨hA, h⟩ := Mat3.andB_true3 h
+  obtain ⟨hAT, h⟩ := Mat3.andB_true3 h
   refine ⟨validM_canon hc hA, validM_canon hc hAT, ?_⟩
   have hall := allBelow_spec' h
   funext i j
-  have hk : d * j.val + i.val < d * d := idx_lt j.isLt i.isLt
+  have hk : d * j.val + i.val < d * d := lt_mul_of_lt j.isLt i.isLt
   have e := Nat.eq_of_beq_eq_true (hall (d * j.val + i.val) hk (lt_hi hk))
-  obtain ⟨e1, e2⟩ := dm_eq (d := d) (i := j.val) i.isLt
+  obtain ⟨e1, e2⟩ := Ord.dm_eq (d := d) (i := j.val) i.isLt
   have e1' : Nat.div (d * j.val + i.val) d = j.val := e1
   have e2' : Nat.mod (d * j.val + i.val) d = i.val := e2
   beta_reduce at e
-  rw [e1', e2', bitsN_div, bitsN_div] at e
+  rw [e1', e2', KC.GMSW.bitsN_eq, KC.GMSW.bitsN_eq] at e
   rw [Matrix.transpose_apply]
   unfold ordMat
   exact congrArg (fun n : Nat => (n : ZMod p)) e.symm
@@ -343,8 +340,8 @@ private theorem tree_step {V : Nat → Nat} {vm : Nat → Nat → Nat} {G0 G1 PT
   simp only [] at h
   generalize bitsN PT (Nat.mul (nat_lit 24) i) (nat_lit 16) = pi at h
   generalize bitsN PT (Nat.add (Nat.mul (nat_lit 24) i) (nat_lit 16)) (nat_lit 8) = li at h
-  obtain ⟨hpi, h⟩ := andT' h
-  obtain ⟨-, h⟩ := andT' h
+  obtain ⟨hpi, h⟩ := Mat3.andB_true3 h
+  obtain ⟨-, h⟩ := Mat3.andB_true3 h
   exact ⟨pi, Nat.blt_eq.mp hpi, _, Nat.eq_of_beq_eq_true h⟩
 
 theorem treeVec_sound (hc : constsOK p w S d T L H CM RM ONE LV HV = true) {V : Nat → Nat}
@@ -353,9 +350,9 @@ theorem treeVec_sound (hc : constsOK p w S d T L H CM RM ONE LV HV = true) {V : 
     (Q : (Fin d → ZMod p) → Prop) (hQ0 : Q (toVec p d w v0))
     (hQ : ∀ x, Q x → Q (x ᵥ* ordMat p d w S G0) ∧ Q (x ᵥ* ordMat p d w S G1)) :
     ∀ i < d, VCanon p d w (V i) ∧ Q (toVec p d w (V i)) := by
-  obtain ⟨h0, hrec⟩ := andT' h
+  obtain ⟨h0, hrec⟩ := Mat3.andB_true3 h
   have hV0 : V 0 = v0 := Nat.eq_of_beq_eq_true h0
-  have hstep := rec_and' (d - 1) hrec
+  have hstep := Ord.rec_and (d - 1) hrec
   intro i
   induction i using Nat.strong_induction_on with
   | _ i ih =>
@@ -413,8 +410,8 @@ theorem rowsBasis_sound' (hc : constsOK p w S d T L H CM RM ONE LV HV = true) {n
     (∀ k < d, VCanon p d w (V k)) ∧
       Matrix.of (fun i j : Fin d => toVec p d w (V i.val) j) * ordMat p d w S Ri = 1 := by
   subst hnb
-  obtain ⟨hall, h⟩ := andT' h
-  obtain ⟨hRi, h⟩ := andT' h
+  obtain ⟨hall, h⟩ := Mat3.andB_true3 h
+  obtain ⟨hRi, h⟩ := Mat3.andB_true3 h
   have hv : ∀ k < d, validM p S LV HV (V k) = true := fun k hk =>
     allBelow_spec' hall k hk (lt_hi hk)
   have hV : ∀ k < d, VCanon p d w (V k) := fun k hk => validV_canon hc (hv k hk)
@@ -442,7 +439,7 @@ theorem rowsBasis_sound' (hc : constsOK p w S d T L H CM RM ONE LV HV = true) {n
     unfold pk
     rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun j hj => ?_
-    obtain ⟨e1, e3⟩ := dm_eq (d := d) (i := i) (Finset.mem_range.1 hj)
+    obtain ⟨e1, e3⟩ := Ord.dm_eq (d := d) (i := i) (Finset.mem_range.1 hj)
     rw [e1, e3, ← lane_pk (w := w) (n := d) (g := lane w (V i))
       (fun t _ => Nat.mod_lt _ (Nat.two_pow_pos w)) (Finset.mem_range.1 hj),
       ← pk_lane hw (hV i (Finset.mem_range.1 hi)).1, Nat.mul_assoc, ← Nat.pow_add]
@@ -457,7 +454,7 @@ theorem rowsBasis_sound' (hc : constsOK p w S d T L H CM RM ONE LV HV = true) {n
   congr 1
   funext i j
   rw [ordMat_pk (fun t ht => Nat.lt_of_lt_of_le (hl t ht) hpw)]
-  obtain ⟨e1, e3⟩ := dm_eq (d := d) (i := i.val) j.isLt
+  obtain ⟨e1, e3⟩ := Ord.dm_eq (d := d) (i := i.val) j.isLt
   rw [e1, e3]
   rfl
 

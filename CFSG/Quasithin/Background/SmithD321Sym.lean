@@ -88,7 +88,7 @@ theorem d321Two_conjAutSub {H : Subgroup (MulAut W)} (h : D321Two H) (σ : MulAu
   refine ⟨isPSL_congr (Subgroup.equivMapOfInjective H (MulAut.conj σ).toMonoidHom
     (MulAut.conj σ).injective) hpsl, ?_⟩
   have h2 := directSumOfCopies_conjAutSub hsum σ
-  rwa [map_commV_conjAutSub, Subgroup.map_bot] at h2
+  rwa [map_commV_conj, Subgroup.map_bot] at h2
 
 omit [Finite W] in
 theorem d321Three_conjAutSub {Mp H : Subgroup (MulAut W)} {σ : MulAut W}
@@ -98,8 +98,8 @@ theorem d321Three_conjAutSub {Mp H : Subgroup (MulAut W)} {σ : MulAut W}
   refine ⟨n, isPSL_congr (Subgroup.equivMapOfInjective H (MulAut.conj σ).toMonoidHom
     (MulAut.conj σ).injective) hpsl, K, hK, hKf, hcard, ?_⟩
   have h2 := directSumOfCopies_conjAutSub hsum σ
-  rwa [Subgroup.map_inf_eq _ _ σ.toMonoidHom σ.injective, map_commV_conjAutSub,
-    map_fixV_conjAutSub, mem_normalizer_iff_conjAutSub.1 hσ] at h2
+  rwa [Subgroup.map_inf_eq _ _ σ.toMonoidHom σ.injective, map_commV_conj,
+    map_fixV_conj, mem_normalizer_iff_conjAutSub.1 hσ] at h2
 
 theorem d3Std_swap {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W} (hD : D3Std M Mp T L V)
     {t : MulAut W} (htT : t ∈ T) : D3Std M Mp T (conjAutSub t L) V :=
@@ -141,15 +141,15 @@ theorem D321Base.concl_of_swap {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
       commV L ≤ fixV (conjAutSub t L) ∧ (D321Two L ∨ D321Three Mp L) := by
   obtain ⟨h1, h2, h3⟩ := h
   have hU : (commV (conjAutSub t L)).map t⁻¹.toMonoidHom = commV L := by
-    rw [map_commV_conjAutSub, conjAutSub_inv_conjAutSub]
+    rw [map_commV_conj, conjAutSub_inv_conjAutSub]
   have htM : t⁻¹ ∈ M := M.inv_mem hB.t_mem
   have htL : t⁻¹ ∉ Subgroup.normalizer (L : Set (MulAut W)) := fun h => hB.htn (inv_mem_iff.1 h)
   refine ⟨?_, ?_, ?_⟩
-  · rw [hU, ← map_commV_conjAutSub] at h1
+  · rw [hU, ← map_commV_conj] at h1
     exact isSumMod_comm.1 h1
   · rw [conjAutSub_inv_conjAutSub] at h2
     have h4 := Subgroup.map_mono (f := t⁻¹.toMonoidHom) h2
-    rwa [hU, map_fixV_conjAutSub, (hB.conj_swap htM htL).1] at h4
+    rwa [hU, map_fixV_conj, (hB.conj_swap htM htL).1] at h4
   · rcases h3 with h3 | h3
     · have h5 := d321Two_conjAutSub h3 t⁻¹
       rw [conjAutSub_inv_conjAutSub] at h5

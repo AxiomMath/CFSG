@@ -45,7 +45,7 @@ theorem exists_inner_of_type {Y : Type} [Group Y] [Finite Y]
     set Φ := CFSG.ComponentClassification.AutL2Facts.autEquiv e' with hΦ
     obtain ⟨_, ⟨w, hwW, rfl⟩, hw1, hwL⟩ :=
       CFSG.ComponentClassification.AutL2Facts.fourgroup_meets_psl
-        (CFSG.ComponentClassification.AutL2Facts.isOddPrimePower_of_odd_card F hodd)
+        (C3.Layer1.Thm1.isOddPrimePower_of_odd F hodd)
         (W.map Φ.toMonoidHom)
         (by
           rintro _ ⟨w, hw, rfl⟩

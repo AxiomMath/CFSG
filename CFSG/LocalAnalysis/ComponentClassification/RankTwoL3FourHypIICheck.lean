@@ -13,11 +13,6 @@ open CFSG.ComponentClassification.RankTwoSporadic.Cert CFSG.ComponentClassificat
 open CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
 open CFSG.KC.Census
 
-theorem l34_checkII :
-    ∃ (prog : List (ℕ × ℕ)) (sG roots : Array ℕ) (nodes : Array NodeP) (cS : ArrCertP)
-      (wcs : Array (Array ArrCertP)), l34CheckWII prog sG roots nodes cS wcs = true :=
-  Certificates.certificate15012
-
 theorem l34_yCensusIIW {prog : List (ℕ × ℕ)} {sG roots : Array ℕ}
     {nodes : Array NodeP} {cS : ArrCertP} {wcs : Array (Array ArrCertP)}
     (h : l34CheckWII prog sG roots nodes cS wcs = true) :
@@ -33,7 +28,7 @@ theorem l34_yCensusIIW {prog : List (ℕ × ℕ)} {sG roots : Array ℕ}
 theorem hypII_L34 :
     AS81.L34HypII := by
   intro A _ _ hA hL
-  obtain ⟨_, _, _, _, _, _, hc⟩ := l34_checkII
+  obtain ⟨_, _, _, _, _, _, hc⟩ := Certificates.certificate15012
   obtain ⟨e⟩ := nonempty_equiv_of_stated (A ⧸ center A) hL
   exact hypII_of_yCensus l34AutModel (l34_yCensusIIW hc) hA e
 

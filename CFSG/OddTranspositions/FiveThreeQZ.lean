@@ -35,25 +35,7 @@ theorem rad_of_normal (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable 
     exact Group.isSolvable_of_isSolvable_injective (f := f.toMonoidHom) f.injective
   have hR : R = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective).mp (hrad _ hRn hRs)
-  exact le_bot_iff.mp (hR ▸ CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical hLn hLs)
-
-omit [Finite G] in
-theorem not_mem_centralizer_of_normal (hS : Setup G D)
-    (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
-    {N : Subgroup G} [N.Normal] (hN : N ≠ ⊥) {u : G} (hu : u ∈ D) :
-    u ∉ Subgroup.centralizer (N : Set G) := by
-  intro hu'
-  have hD : D ⊆ Subgroup.centralizer (N : Set G) := by
-    intro d hd
-    obtain ⟨c, rfl⟩ := isConj_iff.mp (hS.isConj hu hd)
-    exact (Subgroup.normal_centralizer (H := N)).conj_mem u hu' c
-  have htop : Subgroup.centralizer (N : Set G) = ⊤ := by
-    rw [eq_top_iff, ← hS.gen, Subgroup.closure_le]; exact hD
-  have hcomm : ∀ a b : N, a * b = b * a := by
-    intro a b
-    have hb : (b : G) ∈ Subgroup.centralizer (N : Set G) := htop ▸ Subgroup.mem_top _
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hb a a.2)
-  exact hN (hrad N inferInstance (_root_.Group.isSolvable_of_comm hcomm))
+  exact le_bot_iff.mp (hR ▸ Bridge.le_solvableRadical' hLn hLs)
 
 theorem exists_conj_not_commute (hS : Setup G D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
@@ -93,7 +75,7 @@ theorem exists_conj_not_commute (hS : Setup G D)
     Subtype.ext (Subtype.ext (hEc _ (Subgroup.mem_subgroupOf.mp a.2).1 _
       (Subgroup.mem_subgroupOf.mp b.2).1))
   have hL := rad_of_normal hrad L hLn hLs
-  have hnc := not_mem_centralizer_of_normal hS hrad hN hu
+  have hnc := Asc72.not_mem_centralizer_of_ne_bot hS hrad hN hu
   rw [Subgroup.mem_centralizer_iff] at hnc
   push Not at hnc
   obtain ⟨n, hn, hnu⟩ := hnc
@@ -167,7 +149,7 @@ theorem exists_conj_commute_ne (hS : Setup G D)
     rw [h1]
     exact Odd.of_dvd_nat hOodd (h3 ▸ h2)
   have hL := rad_of_normal hrad L hLn (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hLodd)
-  apply not_mem_centralizer_of_normal hS hrad hN hu
+  apply Asc72.not_mem_centralizer_of_ne_bot hS hrad hN hu
   rw [Subgroup.mem_centralizer_iff]
   intro n hn
   have hmemO : n * u * n⁻¹ * u⁻¹ ∈ O' :=

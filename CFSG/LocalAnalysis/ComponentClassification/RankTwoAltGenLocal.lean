@@ -29,7 +29,7 @@ theorem mem_sup_of_conj_root_mem_of
     rw [← hβ, map_mul, map_mul, map_inv]
     group
   have h2 := (s.conj_rootLast_mem_iff_of hN hF (x * Φ β)).mp (by rw [h1]; exact hx)
-  have h3 := mul_mem h2 (inv_mem (mem_sup_left ⟨β, rfl⟩ :
+  have h3 := mul_mem h2 (inv_mem (Subgroup.mem_sup_left ⟨β, rfl⟩ :
     Φ β ∈ Φ.range ⊔ centralizer (Φ.range : Set G)))
   rwa [mul_inv_cancel_right] at h3
 
@@ -45,13 +45,13 @@ theorem exists_isSylowOf_centralizer_le_of
   set Yp := Φ.range ⊔ centralizer (Φ.range : Set G) with hYp
   set H := centralizer ({Φ σ} : Set G) ⊓ Yp with hH
   have huH : Φ ρ ∈ H := ⟨mem_centralizer_singleton_iff.mpr ((show Commute ρ σ from hρσ).map Φ),
-    mem_sup_left ⟨ρ, rfl⟩⟩
+    Subgroup.mem_sup_left ⟨ρ, rfl⟩⟩
   have hu2 : IsPGroup 2 (zpowers (Φ ρ)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, pow_one]
     refine orderOf_eq_prime ?_ fun h => hρ1 (s.injective (by rw [h, map_one]))
     rw [sq, ← map_mul, hρ2, map_one]
-  obtain ⟨P, hPH, huP⟩ := AS76b.exists_isSylowOf_le (zpowers_le.mpr huH) hu2
+  obtain ⟨P, hPH, huP⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (zpowers_le.mpr huH) hu2
   refine ⟨P, ?_, hPH.le.trans inf_le_right⟩
   obtain ⟨Q, rfl⟩ := hPH
   obtain ⟨S, hS⟩ := OrderReductions.FixedPairSylow.sylow_in_subgroup_of_normalizer_intersection_le

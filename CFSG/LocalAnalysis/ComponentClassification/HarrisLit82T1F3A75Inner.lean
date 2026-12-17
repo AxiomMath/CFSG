@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L225
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L225Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -110,24 +113,11 @@ theorem mem_of_not_central {M N : Subgroup Q} (e : ↥M ⧸ pPrimeCore 2 ↥M �
     have h2 : s = (n' : Q) * ((n'⁻¹ * ⟨s, hs⟩ : ↥M) : Q) := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
     rw [h2]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.mp hn')) (mem_sup_right ⟨_, h1, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mp hn')) (Subgroup.mem_sup_right ⟨_, h1, rfl⟩)
   have hOodd : Odd (Nat.card ↥(R.map M.subtype)) := by
     rw [Subgroup.card_map_of_injective M.subtype_injective]
-    exact odd_card_pPrimeCore_two ↥M
-  exact F3L221.mem_of_mem_sup_of_odd (map_pPrimeCore_le_normalizer hNn) hOodd hmem hsn
-
-omit [Finite Q] in
-theorem conj_mem_centralizer {L : Subgroup Q} {k : Q} (hk : k ∈ normalizer (L : Set Q)) {c : Q}
-    (hc : c ∈ centralizer (L : Set Q)) : k * c * k⁻¹ ∈ centralizer (L : Set Q) := by
-  rw [mem_centralizer_iff]
-  intro m hm
-  have hm' : k⁻¹ * m * k ∈ L := by
-    have h1 := (mem_normalizer_iff.mp (inv_mem hk) m).mp hm
-    rwa [inv_inv] at h1
-  have h2 : (k⁻¹ * m * k) * c = c * (k⁻¹ * m * k) := (mem_centralizer_iff.mp hc) _ hm'
-  calc m * (k * c * k⁻¹) = k * ((k⁻¹ * m * k) * c) * k⁻¹ := by group
-    _ = k * (c * (k⁻¹ * m * k)) * k⁻¹ := by rw [h2]
-    _ = k * c * k⁻¹ * m := by group
+    exact OddStandard.ThmC.O2.A8.oc_odd_card ↥M
+  exact k631a_mem_of_mem_sup_odd (map_pPrimeCore_le_normalizer hNn) hOodd hmem hsn
 
 theorem mem_sup_centralizer_of_outQuat {L M : Subgroup Q}
     (hOut : ∀ (R : Subgroup (MulAut ↥L)) (φ : ↥R →* PSL(2, ZMod 3)), Function.Surjective φ →
@@ -142,8 +132,8 @@ theorem mem_sup_centralizer_of_outQuat {L M : Subgroup Q}
     obtain ⟨hyM, hyLZ⟩ := mem_inf.mp hy
     refine mem_inf.mpr ⟨mul_mem (mul_mem hk hyM) (inv_mem hk), ?_⟩
     have hle : L ⊔ Z ≤ (L ⊔ Z).comap (MulAut.conj k).toMonoidHom :=
-      sup_le (fun l hl => mem_sup_left ((mem_normalizer_iff.mp (hMN hk) l).mp hl))
-        (fun c hc => mem_sup_right (conj_mem_centralizer (hMN hk) hc))
+      sup_le (fun l hl => Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hMN hk) l).mp hl))
+        (fun c hc => Subgroup.mem_sup_right (HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (hMN hk) hc))
     exact hle hyLZ
   have hc : ∀ y (hy : y ∈ N), e (QuotientGroup.mk ⟨y, (mem_inf.mp hy).1⟩) = 1 ∨
       e (QuotientGroup.mk ⟨y, (mem_inf.mp hy).1⟩) = -1 := by
@@ -164,7 +154,7 @@ theorem mem_sup_centralizer_of_outQuat {L M : Subgroup Q}
   have hker : ρ.ker ≤ ψ.ker := by
     intro m hm
     rw [MonoidHom.mem_ker] at hm ⊢
-    refine hψ m (mem_sup_right ?_)
+    refine hψ m (Subgroup.mem_sup_right ?_)
     rw [hZ, mem_centralizer_iff]
     intro l hl
     have h1 : (m : Q) * l * (m : Q)⁻¹ = l := by
@@ -209,7 +199,7 @@ theorem mem_sup_centralizer_of_outQuat {L M : Subgroup Q}
       _ = (l : Q)⁻¹ * m * y := by group
   have h3 : (m : Q) = l * ((l : Q)⁻¹ * m) := by group
   rw [h3]
-  exact mul_mem (mem_sup_left l.2) (mem_sup_right hcZ)
+  exact mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right hcZ)
 
 theorem mem_or_centralizes {L M : Subgroup Q} {t z : Q} (htL : t ∈ L)
     (hM : IsSolvableTwoComponentIn M (centralizer {t})) (hMN : M ≤ normalizer (L : Set Q))
@@ -246,13 +236,13 @@ theorem mem_or_centralizes {L M : Subgroup Q} {t z : Q} (htL : t ∈ L)
   have hZW : Z ≤ W := le_inf hZN hZC
   have hAW : A ≤ W := le_inf (inf_le_left.trans le_normalizer) inf_le_right
   have hMs : (M.subgroupOf W).IsSubnormal :=
-    F3L226.isSubnormal_subgroupOf_mono inf_le_right hM.2.1
+    isSubnormal_subgroupOf_mono inf_le_right hM.2.1
   have hMA : ∀ k ∈ M, ∀ a ∈ A, k * a * k⁻¹ ∈ A := fun k hk => hAn k (hMW hk)
   have hMZ : ∀ k ∈ M, ∀ c ∈ Z, k * c * k⁻¹ ∈ Z := fun k hk c hc =>
-    conj_mem_centralizer (hMN hk) hc
+    HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (hMN hk) hc
   have hOModd : Odd (Nat.card OM) := by
     rw [hOM, Subgroup.card_map_of_injective M.subtype_injective]
-    exact odd_card_pPrimeCore_two ↥M
+    exact OddStandard.ThmC.O2.A8.oc_odd_card ↥M
   have hAZ : ∀ s ∈ M, (∃ n : ℕ, s ^ 2 ^ n = 1) → s ∈ A ⊔ Z := by
     intro s hs hs2
     have hss : s ∈ ((L ⊔ Z : Subgroup Q) : Set Q) := hinner s hs hs2
@@ -263,7 +253,7 @@ theorem mem_or_centralizes {L M : Subgroup Q} {t z : Q} (htL : t ∈ L)
       rw [h1]
       exact mul_mem (hMC hs) (inv_mem (hZC hc))
     rw [← hlc]
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hl, hlC⟩)) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hl, hlC⟩)) (Subgroup.mem_sup_right hc)
   set D : Set Q := {q | ∃ hq : q ∈ M, e (QuotientGroup.mk ⟨q, hq⟩) ^ 4 = 1} with hD
   have hxD : ∀ s ∈ M, ∀ {n : ℕ}, s ^ 2 ^ n = 1 → s ∈ D := fun s hs n hsn =>
     ⟨hs, e_mk_pow_four e hs hsn⟩
@@ -301,30 +291,30 @@ theorem mem_or_centralizes {L M : Subgroup Q} {t z : Q} (htL : t ∈ L)
   have hAOn : ∀ k ∈ W, ∀ a ∈ A ⊔ OM, k * a * k⁻¹ ∈ A ⊔ OM := by
     intro k hk a ha
     have hle : A ⊔ OM ≤ (A ⊔ OM).comap (MulAut.conj k).toMonoidHom :=
-      sup_le (fun a' ha' => mem_sup_left (hAn k hk a' ha'))
-        (fun o ho => mem_sup_right (hOMn k (mem_inf.mp hk).2 o ho))
+      sup_le (fun a' ha' => Subgroup.mem_sup_left (hAn k hk a' ha'))
+        (fun o ho => Subgroup.mem_sup_right (hOMn k (mem_inf.mp hk).2 o ho))
     exact hle ha
   have hZOn : ∀ k ∈ W, ∀ a ∈ Z ⊔ OM, k * a * k⁻¹ ∈ Z ⊔ OM := by
     intro k hk a ha
     have hle : Z ⊔ OM ≤ (Z ⊔ OM).comap (MulAut.conj k).toMonoidHom :=
-      sup_le (fun c hc => mem_sup_left (conj_mem_centralizer (mem_inf.mp hk).1 hc))
-        (fun o ho => mem_sup_right (hOMn k (mem_inf.mp hk).2 o ho))
+      sup_le (fun c hc => Subgroup.mem_sup_left (HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (mem_inf.mp hk).1 hc))
+        (fun o ho => Subgroup.mem_sup_right (hOMn k (mem_inf.mp hk).2 o ho))
     exact hle ha
   have key₁ := F3L221.mem_sup_inf_of_isSubnormal (M := W) (A := A ⊔ OM) (B := Z) (K := M)
     hZW hMW hAOn hMZ (D := D) (fun q hq => by
       obtain ⟨s, hs, o, ho, rfl⟩ := hDso q hq
-      exact mul_mem ((sup_le_sup_right le_sup_left Z) hs) (mem_sup_left (mem_sup_right ho)))
+      exact mul_mem ((sup_le_sup_right le_sup_left Z) hs) (Subgroup.mem_sup_left (Subgroup.mem_sup_right ho)))
     (fun q hq => by
       obtain ⟨a, ha, g, hg, h⟩ := hDc q hq
-      exact ⟨a, ha, g, hg, mem_sup_right h⟩) hMs
+      exact ⟨a, ha, g, hg, Subgroup.mem_sup_right h⟩) hMs
   have key₂ := F3L221.mem_sup_inf_of_isSubnormal (M := W) (A := Z ⊔ OM) (B := A) (K := M)
     hAW hMW hZOn hMA (D := D) (fun q hq => by
       obtain ⟨s, hs, o, ho, rfl⟩ := hDso q hq
       have hle : A ⊔ Z ≤ (Z ⊔ OM) ⊔ A := sup_le le_sup_right (le_sup_left.trans le_sup_left)
-      exact mul_mem (hle hs) (mem_sup_left (mem_sup_right ho)))
+      exact mul_mem (hle hs) (Subgroup.mem_sup_left (Subgroup.mem_sup_right ho)))
     (fun q hq => by
       obtain ⟨a, ha, g, hg, h⟩ := hDc q hq
-      exact ⟨a, ha, g, hg, mem_sup_right h⟩) hMs
+      exact ⟨a, ha, g, hg, Subgroup.mem_sup_right h⟩) hMs
   by_cases hzL : z ∈ L
   · have hzA : z ∈ A := mem_inf.mpr ⟨hzL, hMC hzM⟩
     by_cases hpm : ∀ y (hy : y ∈ M ⊓ Z), e (QuotientGroup.mk ⟨y, (mem_inf.mp hy).1⟩) = 1 ∨
@@ -338,16 +328,16 @@ theorem mem_or_centralizes {L M : Subgroup Q} {t z : Q} (htL : t ∈ L)
         · have h1 : (⟨y, hyM⟩ : ↥M) ∈ pPrimeCore 2 ↥M := by
             rw [← QuotientGroup.eq_one_iff, ← map_eq_one_iff e e.injective]
             exact h
-          exact mem_sup_right ⟨_, h1, rfl⟩
+          exact Subgroup.mem_sup_right ⟨_, h1, rfl⟩
         · have h1 : (⟨z, hzM⟩ : ↥M)⁻¹ * ⟨y, hyM⟩ ∈ pPrimeCore 2 ↥M :=
             QuotientGroup.eq.mp (e.injective ((e_mk_eq_neg_one e hzM hz).trans h.symm))
           have h2 : y = z * (((⟨z, hzM⟩ : ↥M)⁻¹ * ⟨y, hyM⟩ : ↥M) : Q) := by
             simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
           rw [h2]
-          exact mul_mem (mem_sup_left hzA) (mem_sup_right ⟨_, h1, rfl⟩)
+          exact mul_mem (Subgroup.mem_sup_left hzA) (Subgroup.mem_sup_right ⟨_, h1, rfl⟩)
       rintro s hs ⟨n, hsn⟩
       have h2 : s ∈ A ⊔ OM := (sup_le le_rfl hMZ') (key₁ s (hxD s hs hsn))
-      exact (mem_inf.mp (F3L221.mem_of_mem_sup_of_odd (map_pPrimeCore_le_normalizer hMA)
+      exact (mem_inf.mp (k631a_mem_of_mem_sup_odd (map_pPrimeCore_le_normalizer hMA)
         hOModd h2 hsn)).1
     ·
       right
@@ -369,7 +359,7 @@ theorem mem_or_centralizes {L M : Subgroup Q} {t z : Q} (htL : t ∈ L)
     rintro s hs ⟨n, hsn⟩ l hl
     have hle : (Z ⊔ OM) ⊔ (M ⊓ A) ≤ Z ⊔ OM := sup_le le_rfl (hMAO.trans le_sup_right)
     have h2 : s ∈ Z ⊔ OM := hle (key₂ s (hxD s hs hsn))
-    have h3 := F3L221.mem_of_mem_sup_of_odd (map_pPrimeCore_le_normalizer hMZ) hOModd h2 hsn
+    have h3 := k631a_mem_of_mem_sup_odd (map_pPrimeCore_le_normalizer hMZ) hOModd h2 hsn
     exact ((mem_centralizer_iff.mp h3) l hl).symm
 
 end F3A75

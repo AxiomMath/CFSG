@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsTwentySixOmega
 import CFSG.GroupTheory.PGroupFixedPointCongruence
 public import CFSG.Quasithin.Vol2.Ch1Rank
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -36,7 +39,7 @@ theorem thirteen_not_dvd_two_pow_sub_one {m : ℕ} (hm : Odd m) : ¬ 13 ∣ 2 ^ 
 theorem exists_prime_dvd_two_pow_sub_one_ne_thirteen {m : ℕ} (hm : 2 ≤ m) :
     ∃ r : ℕ, r.Prime ∧ r ∣ 2 ^ m - 1 ∧ r ≠ 13 := by
   rcases Nat.even_or_odd m with he | ho
-  · exact ⟨3, Nat.prime_three, uc22s13xo_three_dvd_sub_one he, by norm_num⟩
+  · exact ⟨3, Nat.prime_three, three_dvd_two_pow_sub_one_of_even he, by norm_num⟩
   · have h4 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
     norm_num at h4
     obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd (n := 2 ^ m - 1) (by omega)
@@ -84,7 +87,7 @@ theorem Ctx23L.exists_mem_B0_not_mem_centralizer_Z_of_dvd {D : Data G} {Ch : Cho
       have hsub := Nat.dvd_sub hplus hrdvd
       rwa [show (2 ^ m + 1) - (2 ^ m - 1) = 2 by
         have := Nat.one_le_two_pow (n := m); omega] at hsub
-    exact (CFSG.GroupTheory.SuzukiTwoGroup.odd_two_pow_sub_one (by omega)).not_two_dvd_nat
+    exact (odd_two_pow_sub_one' (by omega)).not_two_dvd_nat
       ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp htwo ▸ hrdvd)
 
 theorem exists_bar2_normal_noncyclic_exponent_classTwo {M : Subgroup G} {q : ℕ} (hq : q.Prime)
@@ -197,7 +200,7 @@ theorem s23_26OmegaCore_of (D : Data G) (Ch : Choice2011 G) (h52 : S23_5_2Omega 
   obtain ⟨r, hr, hrdvd, hr13⟩ :=
     exists_prime_dvd_two_pow_sub_one_ne_thirteen (m := CFSG.Open.pRank 2 D.Z) (by omega)
   have hr2 : r ≠ 2 :=
-    (CFSG.GroupTheory.SuzukiTwoGroup.odd_two_pow_sub_one (by omega)).ne_two_of_dvd_nat hrdvd
+    (odd_two_pow_sub_one' (by omega)).ne_two_of_dvd_nat hrdvd
   obtain ⟨b, hb, hbo, hbZ⟩ := c.exists_mem_B0_not_mem_centralizer_Z_of_dvd h53 h1930
     (by omega) (Dvd.intro_left 2 hcn.symm) hr hrdvd
   exact c.false_of_mem_B0_not_mem_centralizer_Z h1930 h54 h6 h71 hsig

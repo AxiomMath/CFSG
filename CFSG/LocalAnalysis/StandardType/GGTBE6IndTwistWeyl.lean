@@ -36,7 +36,7 @@ theorem nm_isLiftable :
     rw [hm, pow_one, ← pow_two, nm_sq K i]
   by_cases h0 : Tag.E6.cartan i j = 0
   · have h0' : Tag.E6.cartan j i = 0 :=
-      (isFiniteType_cartan .E6).apply_eq_zero_iff.mp h0
+      ((isFiniteType_cartan .E6).isGeneralizedCartan.zero_comm _ _).mp h0
     have hm : CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6) i j = 2 := by
       simp only [CFSG.LieType.RootSystem.coxeterMatrix,
         CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, h0, h0', zero_mul]
@@ -96,7 +96,7 @@ theorem weylHom_isogeny (w : WeylGroup .E6) :
     rw [weylHom_simple, canonicalRep_simple]
     rw [← show e6Data_valid.nt K i 1 = e6Data_valid.nm K i by
       rw [e6Data_valid.nt_eq_hm_mul, e6Data_valid.hm_one, one_mul]]
-    exact CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_nt_eq i 1
+    exact HardMathSupport.Cooperstein.Coordinator.CurtisTw.e6Isogeny_nt i 1
   exact DFunLike.congr_fun he w
 
 omit [Finite K] in

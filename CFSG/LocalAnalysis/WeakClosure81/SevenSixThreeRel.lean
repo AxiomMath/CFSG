@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixThree
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,24 +42,6 @@ theorem pCoreOf_top_eq_subgroupOf (H : Subgroup G) :
     exact CFSG.LieType.BorelTits.le_pCoreOf 2 le_top inferInstance hNp
 
 omit [Finite G] in
-theorem isMulCommutative_subgroupOf {K H : Subgroup G} (hK : IsMulCommutative K) :
-    IsMulCommutative (K.subgroupOf H) := by
-  have := hK
-  infer_instance
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {K H : Subgroup G} (hK : IsElemAbelian p K) :
-    IsElemAbelian p (K.subgroupOf H) := by
-  refine ⟨isMulCommutative_subgroupOf hK.1, fun x hx => ?_⟩
-  have h := hK.2 ((x : ↥H) : G) (Subgroup.mem_subgroupOf.mp hx)
-  exact Subtype.ext (by simpa using h)
-
-omit [Finite G] in
-private theorem subgroupOf_inf_eq (H₁ H₂ K : Subgroup G) :
-    (H₁ ⊓ H₂).subgroupOf K = H₁.subgroupOf K ⊓ H₂.subgroupOf K :=
-  Subgroup.comap_inf _ _ _
-
-omit [Finite G] in
 theorem isTI_subgroupOf {A H : Subgroup G} (_hAH : A ≤ H) (hTI : IsTI A) :
     IsTI (A.subgroupOf H) := by
   intro g
@@ -66,30 +50,13 @@ theorem isTI_subgroupOf {A H : Subgroup G} (_hAH : A ≤ H) (hTI : IsTI A) :
     ext x
     simp only [CFSG.CGT.Timmesfeld75.mem_conjSubgroup, Subgroup.mem_subgroupOf]
     simp
-  rw [hconj, ← subgroupOf_inf_eq]
+  rw [hconj, ← inf_subgroupOf']
   rcases hTI (g : G) with h | h
   · left
     rw [h]
     simp
   · right
     rw [h]
-
-omit [Finite G] in
-private theorem commutator_le_of_le_of_le {X A H : Subgroup G} (hXH : X ≤ H) (hAH : A ≤ H) :
-    ⁅X, A⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro x hx a ha
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem (hXH hx) (hAH ha)) (H.inv_mem (hXH hx)))
-    (H.inv_mem (hAH ha))
-
-omit [Finite G] in
-theorem commutator_subgroupOf_of_le {X A H : Subgroup G} (hXH : X ≤ H) (hAH : A ≤ H) :
-    ⁅X.subgroupOf H, A.subgroupOf H⁆ = ⁅X, A⁆.subgroupOf H := by
-  have hXAH : ⁅X, A⁆ ≤ H := commutator_le_of_le_of_le hXH hAH
-  apply Subgroup.map_injective (Subgroup.subtype_injective H)
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hXH,
-    Subgroup.map_subgroupOf_eq_of_le hAH, Subgroup.map_subgroupOf_eq_of_le hXAH]
 
 theorem subgroupOf_mem_omegaSet {V H E A : Subgroup G} (hA : A ∈ omegaSet V H E) (hAH : A ≤ H) :
     A.subgroupOf H ∈ omegaSet (A.subgroupOf H) (⊤ : Subgroup ↥H) (E.subgroupOf H) := by
@@ -98,7 +65,7 @@ theorem subgroupOf_mem_omegaSet {V H E A : Subgroup G} (hA : A ∈ omegaSet V H 
   · intro hbot
     apply hEA
     have h1 : (E ⊓ A).subgroupOf H = ⊥ := by
-      rw [subgroupOf_inf_eq]
+      rw [inf_subgroupOf']
       exact hbot
     have h2 : Disjoint (E ⊓ A) H := Subgroup.subgroupOf_eq_bot.mp h1
     exact h2.eq_bot_of_le (inf_le_right.trans hAH)
@@ -133,7 +100,7 @@ theorem map_subtype_mem_omegaSet {V H E A : Subgroup G} {U' : Subgroup ↥H}
   · rw [hAg, CFSG.Quasithin.conjSubgroup_conjSubgroup]
   · intro hbot
     apply hEU'
-    rw [hU'g, hconj, ← subgroupOf_inf_eq, hbot]
+    rw [hU'g, hconj, ← inf_subgroupOf', hbot]
     simp
   · intro hle
     apply hnot
@@ -161,15 +128,15 @@ theorem seven_six_three_rel {V H E J A X : Subgroup G} {p : ℕ}
     (hXA : X ≤ ⁅X, A⁆ ⊔ J) (hfaith : ∀ a ∈ A, (∀ x ∈ X, ⁅a, x⁆ ∈ J) → a ∈ J)
     (hexp : ∀ x ∈ X, x ^ p ∈ J) (hcl : ∀ x ∈ X, ∀ y ∈ X, ∀ z ∈ X, ⁅⁅x, y⁆, z⁆ ∈ J) :
     J.relIndex X = p ∨ (J.relIndex X = p ^ 3 ∧ ∃ x ∈ X, ∃ y ∈ X, ⁅x, y⁆ ∉ J) := by
-  have hAab : IsElemAbelian 2 A := isElemAbelian_of_mem_omegaSet hV hA
+  have hAab : IsElemAbelian 2 A := nineTwoA_isElemAbelian_of_mem_omegaSet hV hA
   have hTIA : IsTI A := isTI_of_mem_omegaSet hA hTI
   have hJleH : J ≤ H := hJX.trans hXH
   have : (E.subgroupOf H).Normal := hEnorm
   have : (J.subgroupOf H).Normal := hJnorm
   have key := seven_six_three_member (G := ↥H) (V := A.subgroupOf H) (H := ⊤)
     (E := E.subgroupOf H) (J := J.subgroupOf H) (A := A.subgroupOf H) (X := X.subgroupOf H)
-    (p := p) (isElemAbelian_subgroupOf hAab) (isTI_subgroupOf hAH hTIA) hp hp2
-    (isMulCommutative_subgroupOf hE) le_top inferInstance (fun _ _ => le_top)
+    (p := p) (RankThreeTheoremC.thg_isElemAbelian_subgroupOf hAab) (isTI_subgroupOf hAH hTIA) hp hp2
+    (EvenBN.Tits.I21.BranchZ.isMulCommutative_subgroupOf hE) le_top inferInstance (fun _ _ => le_top)
     (by
       rw [pCoreOf_top_eq_subgroupOf]
       exact fun x hx => Subgroup.mem_subgroupOf.mpr (hJ (Subgroup.mem_subgroupOf.mp hx)))
@@ -187,8 +154,8 @@ theorem seven_six_three_rel {V H E J A X : Subgroup G} {p : ℕ}
       have h1 := Subgroup.mem_normalizer_iff.mp (hAX (Subgroup.mem_subgroupOf.mp ha)) (x : G)
       simpa [Subgroup.mem_subgroupOf] using h1)
     (by
-      rw [commutator_subgroupOf_of_le hXH hAH,
-        ← Subgroup.subgroupOf_sup (commutator_le_of_le_of_le hXH hAH) hJleH]
+      rw [CFSG.subgroupOf_commutator_eq hXH hAH,
+        ← Subgroup.subgroupOf_sup (CFSG.commutator_le_of_le_of_le hXH hAH) hJleH]
       exact fun x hx => Subgroup.mem_subgroupOf.mpr (hXA (Subgroup.mem_subgroupOf.mp hx)))
     (by
       intro a ha hcomm

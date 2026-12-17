@@ -76,12 +76,6 @@ end Norm
 
 section Transport
 
-theorem isLnEps_of_equiv {n : ℕ} {K K' : Type} [Group K] [Group K'] {ε : ℤ} {q : ℕ} (e : K ≃* K')
-    (h : IsLnEps n K ε q) : IsLnEps n K' ε q := by
-  rcases h with ⟨h1, F, i1, i2, hF, ⟨f⟩⟩ | ⟨h1, F, i1, i2, hF, ⟨f⟩⟩
-  · exact Or.inl ⟨h1, F, i1, i2, hF, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨h1, F, i1, i2, hF, ⟨e.symm.trans f⟩⟩
-
 theorem isSLnEps_of_equiv {n : ℕ} {K K' : Type} [Group K] [Group K'] {ε : ℤ} {q : ℕ} (e : K ≃* K')
     (h : IsSLnEps n K ε q) : IsSLnEps n K' ε q := by
   rcases h with ⟨h1, F, i1, i2, hF, ⟨f⟩⟩ | ⟨h1, F, i1, i2, hF, ⟨f⟩⟩

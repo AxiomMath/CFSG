@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelOmCompAlign
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -164,7 +167,7 @@ theorem eq_zero_of_fix_orbit {x : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p x) (
       exact hfix
   rw [Finset.sum_congr rfl fun i _ => hpow i, Finset.sum_const, Finset.card_range,
     ← Nat.cast_smul_eq_nsmul K,
-    CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one (hp.odd_of_ne_two hp2), one_smul] at h1
+    cast_odd_eq_one (hp.odd_of_ne_two hp2), one_smul] at h1
   exact h1
 
 theorem prod_pairTwist {G : Type*} [CommGroup G] {r : ℕ} (c : G) (i j : Fin r) :
@@ -277,7 +280,7 @@ theorem comp_class (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
       (by simp [hk₂k]) (by simp [Ne.symm hk₁j])
       (by simp [Ne.symm hk₂j])
     exact absurd (h3.trans hcardL) (not_le.mpr (Nat.pow_lt_pow_right hp.one_lt (by norm_num)))
-  obtain ⟨i₀, -, -, -, -, -, hi₀k, -, -⟩ := SevOm.exists_three_ne hr4 k
+  obtain ⟨i₀, -, -, -, -, -, hi₀k, -, -⟩ := exists_three_ne_of_four_le hr4 k
   have hβS : ∀ i, i ≠ k → β i ≠ 0 := by
     intro i hik h0
     obtain ⟨u, hu, hu0⟩ := (Submodule.ne_bot_iff _).mp (F.ne_bot i)

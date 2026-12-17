@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.ModelDef
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -99,16 +100,10 @@ theorem G23Model.transport_L (e : G ≃* G') (m : G23Model G) :
     (m.transport e).L = m.L.map e.toMonoidHom :=
   rfl
 
-private lemma mulAut_congr_conj {Q N : Type} [Group Q] [Group N] (ε : Q ≃* N) (q : Q) :
-    MulAut.congr ε (MulAut.conj q) = MulAut.conj (ε q) := by
-  ext x
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.conj_apply, map_mul, map_inv,
-    ε.apply_symm_apply]
-
 private lemma mulAut_congr_symm_conj {Q N : Type} [Group Q] [Group N] (ε : Q ≃* N) (n : N) :
     (MulAut.congr ε).symm.toMonoidHom (MulAut.conj n) = MulAut.conj (ε.symm n) := by
   have h : MulAut.congr ε (MulAut.conj (ε.symm n)) = MulAut.conj n := by
-    rw [mulAut_congr_conj, ε.apply_symm_apply]
+    rw [congr_conj', ε.apply_symm_apply]
   rw [← h, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
 
 theorem innerAut_map_congr {Q N : Type} [Group Q] [Group N] (ε : Q ≃* N) :

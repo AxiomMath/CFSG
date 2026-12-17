@@ -102,7 +102,7 @@ theorem sec97Head_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement) :
   have hQY_idx : Q.relIndex Y = Nat.card Z * (Nat.card Z ^ 2 - 1) := hYcard
   have hRX_idx : X.relIndex R = Nat.card Z * (Nat.card Z ^ 2 - 1) := by
     have h1 : X.relIndex R = X.relIndex (Y ⊔ X) := by rw [sup_comm, hXY]
-    rw [h1, HS9.relIndex_sup_right_of_le_normalizer hYX, ← Subgroup.inf_relIndex_right, hXYQ,
+    rw [h1, Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' hYX, ← Subgroup.inf_relIndex_right, hXYQ,
       hQY_idx]
   obtain ⟨K, fK, finK, hK, φ, hφ, hker, -⟩ := hs.plus4
   have : CharP K 2 := by
@@ -117,12 +117,12 @@ theorem sec97Head_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement) :
       hs5.notQ (sec9_Rt_ne_LB h34 hs))
   have hNX : N ≤ X := by
     have hDnorm : R ≤ Subgroup.normalizer ((N ⊔ X : Subgroup G) : Set G) := fun r hr => by
-      rw [← conjSubgroup_eq_self_iff]
+      rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
       have e1 : conjSubgroup r (N ⊔ X) = conjSubgroup r N ⊔ conjSubgroup r X :=
         Subgroup.map_sup _ _ _
-      rw [e1, conjSubgroup_eq_self_iff.mpr (hRN hr), conjSubgroup_eq_self_iff.mpr (hRX hr)]
+      rw [e1, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hRN hr), LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hRX hr)]
     have hD2 : ∃ k : ℕ, X.relIndex (N ⊔ X) = 2 ^ k := by
-      rw [HS9.relIndex_sup_right_of_le_normalizer (hNR.trans hRX)]
+      rw [Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' (hNR.trans hRX)]
       exact HS9.relIndex_two_pow_of_isPGroup X hN2
     have hnot2 : ¬ ∃ k : ℕ, Q.relIndex Y = 2 ^ k := by
       rw [hQY_idx]

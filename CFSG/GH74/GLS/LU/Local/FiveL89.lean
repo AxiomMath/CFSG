@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.LU.Local.FiveL89a
 public import CFSG.GH74.GLS.LU.Local.FiveLeaves
 public import CFSG.GH74.GLS.LU.Local.FiveUtil
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -57,7 +58,7 @@ theorem CE_u {K₁ K₂ : Subgroup G} (b83 : Five83 z t u H X₁ Y) (b84 : Five8
     intro a ha b hb
     exact b87.E_ab.1 a (sup_le hX2E hX4E ha) b
       ((le_sup_right : X6 v t w₁ X₁ ≤ EE v t w₁ X₁) hb)
-  obtain ⟨c, hc, x, hx, rfl⟩ := (mem_sup_of_commute hcomm).mp he
+  obtain ⟨c, hc, x, hx, rfl⟩ := (mem_sup_of_forall_commute hcomm).mp he
   have hcW : c ∈ XX t X₁ ⊔ Y :=
     (sup_le (le_sup_right.trans le_sup_left) ((X4_le_Y b84).trans le_sup_right)) hc
   have hxu : u * x = x * u := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S5ASp
 public import CFSG.Quasithin.MS93.S5A54Sp
 public import CFSG.Quasithin.MS93.S5ABase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -83,9 +84,9 @@ theorem card_eq_mul_relIndex (hMU : M ≤ Subgroup.normalizer (Uq M T L : Set G)
       Nat.card (MSP.fixSp (imSp a E)) := rfl
   have hCcard : Nat.card nv.toVec.ker =
       Nat.card ↥(Uq M T L ⊓ Subgroup.centralizer (L : Set G)) := by
-    rw [hker, card_subgroupOf, inf_comm]
+    rw [hker, natCard_subgroupOf_eq_inf, inf_comm]
   have h2 := Subgroup.relIndex_mul_card (Subgroup.centralizer (E : Set G)) (Uq M T L)
-  rw [← card_subgroupOf, hCE, ← h1, hScard, hCcard] at h2
+  rw [← natCard_subgroupOf_eq_inf, hCE, ← h1, hScard, hCcard] at h2
   have h3 := nv.card_Uq
   have hC : 0 < Nat.card ↥(Uq M T L ⊓ Subgroup.centralizer (L : Set G)) := Nat.card_pos
   have key : Nat.card ↥(Uq M T L ⊓ Subgroup.centralizer (L : Set G)) * Nat.card (MSP.V4 F) =

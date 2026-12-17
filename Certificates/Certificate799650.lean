@@ -26,7 +26,7 @@ theorem levi_tab (j : Fin 5) {o n : ℕ} (ho : offC j = o) (hn : centOrder j = n
   rw [leviPred_eq zc_ok (hrec t ht)]
   exact CFSG.KC.G2Three.allBelow_g2 h hm t ht
 
-theorem levi_0 : leviCheck = true := by
+public theorem levi_0 : leviCheck = true := by
   have h3 := levi_tab 3 rfl rfl levi3_ok (by decide)
   have h4 := levi_tab 4 rfl rfl levi4_ok (by decide)
   unfold leviCheck
@@ -40,10 +40,6 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Levi in
-theorem certificate799650 : leviCheck = true :=
-  CertificateChecks.Batch799650.levi_0
 
 end Certificates
 

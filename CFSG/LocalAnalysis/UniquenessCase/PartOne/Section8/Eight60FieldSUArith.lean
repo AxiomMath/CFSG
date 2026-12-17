@@ -4,6 +4,7 @@ public import CFSG.Open.StatedDefs
 import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -13,17 +14,6 @@ open Matrix
 open CFSG.Open (StatedSU)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open CFSG.ClassicalGroups.UnitaryFlag
-
-private theorem int_card_statedSU {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-    {n : ℕ} (hn : 1 ≤ n) :
-    (Nat.card (StatedSU n (p ^ f) K) : ℤ) =
-      ((p ^ f : ℕ) : ℤ) ^ (n * (n - 1) / 2) *
-        ∏ i ∈ Finset.Icc 2 n, (((p ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) := by
-  have hU := (CFSG.LinearGroups.unitary_full_group_order h
-    (gramForm_isSymm h (G := (1 : Matrix (Fin n) (Fin n) K)) (by simp))
-    (gramForm_separatingLeft h (by simp)) (Module.finrank_fin_fun K) hn).2.1
-  rw [show StatedSU n (p ^ f) K = unitarySU p f K n from rfl, unitarySU_eq_gramSU h, card_gramSU,
-    hU]
 
 private theorem nat_card_statedSU_four {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) :
     Nat.card (StatedSU 4 (p ^ f) K) =
@@ -99,17 +89,17 @@ private theorem factorization_three_prod_four {q : ℕ} (hq2 : 2 ≤ q) (hqmod :
     have hq2m1 : q ^ 2 - 1 = (q - 1) * (q + 1) := by
       zify [(by omega : 1 ≤ q), (Nat.one_le_pow 2 q (by omega))]
       ring
-    rw [hq2m1, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply, h3qp1]
+    rw [hq2m1, Nat.factorization_mul (by omega) (by omega), add_apply, h3qp1]
     simp
   have hfacD : (q ^ 4 - 1).factorization 3 = (q - 1).factorization 3 := by
     have hq4 : q ^ 4 - 1 = (q ^ 2 - 1) * (q ^ 2 + 1) := by
       zify [(by omega : 1 ≤ q), (Nat.one_le_pow 2 q (by omega)), (Nat.one_le_pow 4 q (by omega))]
       ring
-    rw [hq4, Nat.factorization_mul hB (by positivity), Finsupp.add_apply, h3q2p1, hfacB]
+    rw [hq4, Nat.factorization_mul hB (by positivity), add_apply, h3q2p1, hfacB]
     simp
   rw [Nat.factorization_mul (mul_ne_zero (mul_ne_zero hA hB) hC) hD,
     Nat.factorization_mul (mul_ne_zero hA hB) hC, Nat.factorization_mul hA hB]
-  simp only [Finsupp.add_apply, hfacA, hfacB, hfacC, hfacD]
+  simp only [add_apply, hfacA, hfacB, hfacC, hfacD]
   ring
 
 private theorem factorization_three_prod_five {q : ℕ} (hq2 : 2 ≤ q) (hqmod : q % 3 = 1) :
@@ -152,18 +142,18 @@ private theorem factorization_three_prod_five {q : ℕ} (hq2 : 2 ≤ q) (hqmod :
     have hq2m1 : q ^ 2 - 1 = (q - 1) * (q + 1) := by
       zify [(by omega : 1 ≤ q), (Nat.one_le_pow 2 q (by omega))]
       ring
-    rw [hq2m1, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply, h3qp1]
+    rw [hq2m1, Nat.factorization_mul (by omega) (by omega), add_apply, h3qp1]
     simp
   have hfacD : (q ^ 4 - 1).factorization 3 = (q - 1).factorization 3 := by
     have hq4 : q ^ 4 - 1 = (q ^ 2 - 1) * (q ^ 2 + 1) := by
       zify [(by omega : 1 ≤ q), (Nat.one_le_pow 2 q (by omega)), (Nat.one_le_pow 4 q (by omega))]
       ring
-    rw [hq4, Nat.factorization_mul hB (by positivity), Finsupp.add_apply, h3q2p1, hfacB]
+    rw [hq4, Nat.factorization_mul hB (by positivity), add_apply, h3q2p1, hfacB]
     simp
   rw [Nat.factorization_mul (mul_ne_zero (mul_ne_zero (mul_ne_zero hA hB) hC) hD) hE,
     Nat.factorization_mul (mul_ne_zero (mul_ne_zero hA hB) hC) hD,
     Nat.factorization_mul (mul_ne_zero hA hB) hC, Nat.factorization_mul hA hB]
-  simp only [Finsupp.add_apply, hfacA, hfacB, hfacC, hfacD, h3q5p1]
+  simp only [add_apply, hfacA, hfacB, hfacC, hfacD, h3q5p1]
   ring
 
 theorem factorization_three_card_statedSU_two {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
@@ -195,7 +185,7 @@ theorem factorization_three_card_statedSU_two {p f : ℕ} (hp : p.Prime) (hf : 1
     rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hqmod] at hdvd
     norm_num at hdvd)
   rw [hcard, hq2m1, Nat.factorization_mul hqne (mul_ne_zero hne1 hne2),
-    Nat.factorization_mul hne1 hne2, Finsupp.add_apply, h3q, Finsupp.add_apply, h3q1]
+    Nat.factorization_mul hne1 hne2, add_apply, h3q, add_apply, h3q1]
   simp
 
 theorem factorization_three_card_statedSU_eq_two_mul {n p f : ℕ} (hn : n = 4 ∨ n = 5)

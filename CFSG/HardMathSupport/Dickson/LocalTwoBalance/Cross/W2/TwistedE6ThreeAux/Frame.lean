@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E6TwThreeFinal
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -34,14 +35,6 @@ theorem layer_transfer (ψ : C →* M) (hψ : Function.Injective ψ) {p : ℕ} (
   · rwa [← hR, Subgroup.card_map_of_injective hψ] at hpP
   · rw [← hR]
     exact (Subgroup.mem_map_iff_mem hψ).symm
-
-theorem map_centralizer_of_injective (ψ : C →* M) (hψ : Function.Injective ψ) (e : C) :
-    (Subgroup.centralizer ({e} : Set C)).map ψ =
-      ψ.range ⊓ Subgroup.centralizer ({ψ e} : Set M) := by
-  have h := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_inf_centralizer_of_injective ψ hψ ⊤ e
-  rw [top_inf_eq] at h
-  rw [MonoidHom.range_eq_map]
-  exact h
 
 end Transfer
 
@@ -77,7 +70,7 @@ theorem map_centralizer_frameEmb (c₀ e : twistedE6RootGroup K σ) :
     (Subgroup.centralizer ({e} : Set (twistedE6RootGroup K σ))).map (frameEmb K σ Ω g c₀) =
       phi3CStar K σ.toRingHom Ω g ⊓
         Subgroup.centralizer ({frameEmb K σ Ω g c₀ e} : Set (ModGL Tag.E6 Ω)) := by
-  rw [map_centralizer_of_injective _ (frameEmb_injective c₀), range_frameEmb]
+  rw [map_centralizer_single _ (frameEmb_injective c₀), range_frameEmb]
 
 end Frame
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3zShape
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -23,27 +25,6 @@ theorem Q2_cases (q : Q2) : q = 1 ∨ q = gQ := by
 theorem gQ_mul_gQ : gQ * gQ = 1 := by decide
 
 theorem gQ_ne_one : gQ ≠ 1 := by decide
-
-theorem mem_sup_of_commute {M' : Type*} [Group M'] {A B : Subgroup M'}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {y : M'} (hy : y ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  let S : Subgroup M' :=
-    { carrier := {y | ∃ a ∈ A, ∃ b ∈ B, y = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have e : b * a' = a' * b := (h a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [e]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [← mul_inv_rev, h a ha b hb] }
-  have : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact this hy
 
 variable {Γ D : Type*} [Group Γ] [Group D]
 
@@ -203,7 +184,7 @@ theorem wrE₂_injective (θ : ↥H₁ ≃* D) (t : Γ) : Function.Injective (wr
 
 theorem WreathSetup.t_not_mem (h : WreathSetup X H₁ H₂ t) : t ∉ H₁ ⊔ H₂ := by
   intro ht
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute h.comm ht
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm ht
   apply h.ne
   rw [eq_bot_iff]
   intro a' ha'
@@ -263,7 +244,7 @@ theorem wrapPsi_surjective (h : WreathSetup X H₁ H₂ t) (θ : ↥H₁ ≃* D)
     ∀ x ∈ X, ∃ w, wrapPsi h θ w = x := by
   intro x hxX
   rcases h.cover x hxX with hx | hx
-  · obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute h.comm hx
+  · obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm hx
     have hb' : t * b * t⁻¹ ∈ H₁ := h.c₂ b hb
     let σ : D := θ ⟨a, ha⟩
     let τ : D := θ ⟨t * b * t⁻¹, hb'⟩
@@ -279,7 +260,7 @@ theorem wrapPsi_surjective (h : WreathSetup X H₁ H₂ t) (θ : ↥H₁ ≃* D)
     congr 1
     calc t * (t * b * t⁻¹) * t⁻¹ = (t * t) * b * (t⁻¹ * t⁻¹) := by group
       _ = b := by rw [h.tt, h.t_inv, h.tt]; group
-  · obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute h.comm hx
+  · obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm hx
     have ha' : t * a * t⁻¹ ∈ H₂ := h.c₁ a ha
     have hb' : t * b * t⁻¹ ∈ H₁ := h.c₂ b hb
     let σ : D := θ ⟨a, ha⟩
@@ -417,18 +398,18 @@ theorem TwoBlk.sym_faithful (h : TwoBlk X H₁ H₂ m) {a : MulAut V} (ha : a �
 
 theorem TwoBlk.preserve₁ (h : TwoBlk X H₁ H₂ m) {y : MulAut V} (hy : y ∈ H₁ ⊔ H₂) {w : V}
     (hw : w ∈ commV H₁) : y w ∈ commV H₁ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute h.comm hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm hy
   rw [MulAut.mul_apply, h.act₂ b hb w hw]
-  exact G6.apply_mem_commV (fun x hx => H₁.mul_mem (H₁.mul_mem ha hx) (H₁.inv_mem ha)) hw
+  exact commV_apply_mem_of_normalizes (fun x hx => H₁.mul_mem (H₁.mul_mem ha hx) (H₁.inv_mem ha)) hw
 
 theorem TwoBlk.centralizer₂ (h : TwoBlk X H₁ H₂ m) {y : MulAut V} (hy : y ∈ H₁ ⊔ H₂)
     (hfix : ∀ w ∈ commV H₂, y w = w) : y ∈ H₁ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute h.comm hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm hy
   have hb1 : b = 1 := by
     refine h.symm.sym_faithful hb fun w hw => ?_
     have h1 := hfix w hw
     rw [MulAut.mul_apply] at h1
-    have h2 : b w ∈ commV H₂ := G6.apply_mem_commV
+    have h2 : b w ∈ commV H₂ := commV_apply_mem_of_normalizes
       (fun x hx => H₂.mul_mem (H₂.mul_mem hb hx) (H₂.inv_mem hb)) hw
     rwa [h.act₁ a ha _ h2] at h1
   rw [hb1, mul_one]
@@ -563,7 +544,7 @@ theorem TwoBlk.map_comm (h : TwoBlk X H₁ H₂ m) {u : MulAut V} (hu : u ∈ X)
       have h4 : a (u e₀) * (u e₀)⁻¹ = a e₁ * e₁⁻¹ := by
         rw [← he, map_mul, h.act₁ a ha e₂ he₂]
         simp
-      have h5 : a e₁ * e₁⁻¹ ∈ commV H₁ := G6.mem_commV_of_mem ha e₁
+      have h5 : a e₁ * e₁⁻¹ ∈ commV H₁ := AGLEmbeddingD2.GN.mem_commV_gen' ha e₁
       rw [h4] at h3
       have h6 : a e₁ * e₁⁻¹ ∈ W ⊓ commV H₁ := ⟨h3, h5⟩
       rw [h1, Subgroup.mem_bot, mul_inv_eq_one] at h6
@@ -583,8 +564,8 @@ theorem TwoBlk.mem_sup_of_normalizes (h : TwoBlk X H₁ H₂ m) {x : MulAut V} (
   have hnorm' : ∀ y ∈ H₁, x * y * x⁻¹ ∈ H₁ := fun y hy => (Subgroup.mem_normalizer_iff.mp hx y).mp hy
   have hnorm'' : ∀ y ∈ H₁, x⁻¹ * y * x⁻¹⁻¹ ∈ H₁ := fun y hy => by
     simpa using (Subgroup.mem_normalizer_iff''.mp hx y).mp hy
-  have hxE : ∀ w ∈ commV H₁, x w ∈ commV H₁ := fun w hw => G6.apply_mem_commV hnorm' hw
-  have hxE' : ∀ w ∈ commV H₁, x⁻¹ w ∈ commV H₁ := fun w hw => G6.apply_mem_commV hnorm'' hw
+  have hxE : ∀ w ∈ commV H₁, x w ∈ commV H₁ := fun w hw => commV_apply_mem_of_normalizes hnorm' hw
+  have hxE' : ∀ w ∈ commV H₁, x⁻¹ w ∈ commV H₁ := fun w hw => commV_apply_mem_of_normalizes hnorm'' hw
   obtain ⟨a, haH, hxa⟩ := exists_mem_eq_on_of_normalizes hm h.sym₁ x hxE hxE' hx
   set x' := a⁻¹ * x with hx'
   have hx'X : x' ∈ X := X.mul_mem (X.inv_mem (h.h1X haH)) hxX
@@ -601,15 +582,15 @@ theorem TwoBlk.mem_sup_of_normalizes (h : TwoBlk X H₁ H₂ m) {x : MulAut V} (
     refine h.centralizer₁ hY fun w hw => ?_
     rw [MulAut.mul_apply, MulAut.mul_apply, hz' w hw, h.act₂ y hy w hw, hz w hw]
   have hx'N : x' ∈ Subgroup.normalizer (H₂ : Set (MulAut V)) := by
-    apply B6.mem_normalizer_of_forall_mem (key x' hx'X hx'E hx'E')
+    apply r5e_mem_normalizer_of_conj (key x' hx'X hx'E hx'E')
     intro y hy
     have := key x'⁻¹ (X.inv_mem hx'X) hx'E' (fun w hw => by simpa using hx'E w hw) y hy
     simpa using this
   have hn₂' : ∀ y ∈ H₂, x' * y * x'⁻¹ ∈ H₂ := key x' hx'X hx'E hx'E'
   have hn₂'' : ∀ y ∈ H₂, x'⁻¹ * y * x'⁻¹⁻¹ ∈ H₂ := fun y hy => by
     simpa using (Subgroup.mem_normalizer_iff''.mp hx'N y).mp hy
-  have hx'E₂ : ∀ w ∈ commV H₂, x' w ∈ commV H₂ := fun w hw => G6.apply_mem_commV hn₂' hw
-  have hx'E₂' : ∀ w ∈ commV H₂, x'⁻¹ w ∈ commV H₂ := fun w hw => G6.apply_mem_commV hn₂'' hw
+  have hx'E₂ : ∀ w ∈ commV H₂, x' w ∈ commV H₂ := fun w hw => commV_apply_mem_of_normalizes hn₂' hw
+  have hx'E₂' : ∀ w ∈ commV H₂, x'⁻¹ w ∈ commV H₂ := fun w hw => commV_apply_mem_of_normalizes hn₂'' hw
   obtain ⟨b, hbH, hx'b⟩ := exists_mem_eq_on_of_normalizes hm h.sym₂ x' hx'E₂ hx'E₂' hx'N
   have hx'' : b⁻¹ * x' = 1 := by
     refine MulEquiv.ext fun v => ?_
@@ -733,7 +714,7 @@ theorem TwoBlk.exists_swap (h : TwoBlk X H₁ H₂ m) {t₀ : MulAut V} (ht₀ :
   have hc₁' := fun y (hy : y ∈ H₁) => conj_mem_of_conjSub hconj hy
   have hc₂' := fun y (hy : y ∈ H₂) => conj_mem_of_conjSub hc₂ hy
   have hn₁ : t₀ * t₀ ∈ Subgroup.normalizer (H₁ : Set (MulAut V)) := by
-    apply B6.mem_normalizer_of_forall_mem
+    apply r5e_mem_normalizer_of_conj
     · intro y hy
       have := hc₂' _ (hc₁' y hy)
       simpa [mul_assoc] using this
@@ -741,7 +722,7 @@ theorem TwoBlk.exists_swap (h : TwoBlk X H₁ H₂ m) {t₀ : MulAut V} (ht₀ :
       have h1 := conj_inv_mem_of_conjSub hc₂ hy
       have h2 := conj_inv_mem_of_conjSub hconj h1
       simpa [mul_assoc] using h2
-  obtain ⟨a₁, ha₁, a₂, ha₂, hsq⟩ := mem_sup_of_commute h.comm
+  obtain ⟨a₁, ha₁, a₂, ha₂, hsq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm
     (h.mem_sup_of_normalizes (X.mul_mem ht₀ ht₀) hn₁)
   have hcomm : (t₀ * a₁ * t₀⁻¹) * (t₀ * a₂ * t₀⁻¹) = a₁ * a₂ := by
     have : (t₀ * a₁ * t₀⁻¹) * (t₀ * a₂ * t₀⁻¹) = t₀ * (t₀ * t₀) * t₀⁻¹ := by
@@ -785,7 +766,7 @@ theorem TwoBlk.exists_swap (h : TwoBlk X H₁ H₂ m) {t₀ : MulAut V} (ht₀ :
   rcases h.conj_block hx with hxc | hxc
   · left
     refine h.mem_sup_of_normalizes hx ?_
-    apply B6.mem_normalizer_of_forall_mem
+    apply r5e_mem_normalizer_of_conj
     · intro y hy
       have := conj_mem_of_conjSub hxc hy
       exact this
@@ -795,7 +776,7 @@ theorem TwoBlk.exists_swap (h : TwoBlk X H₁ H₂ m) {t₀ : MulAut V} (ht₀ :
     refine h.mem_sup_of_normalizes (X.mul_mem htX hx) ?_
     set t := t₀ * a₂⁻¹ with ht
     have ht1 : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-    apply B6.mem_normalizer_of_forall_mem
+    apply r5e_mem_normalizer_of_conj
     · intro y hy
       have h1 : x * y * x⁻¹ ∈ H₂ := conj_mem_of_conjSub hxc hy
       have h2 := hconj₂ _ h1

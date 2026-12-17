@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.Recog.Ku.AmalgamData
 public import CFSG.GH74.QTGen4.Recog.Ku.NInvolutionsB
 public import CFSG.Quasithin.Recognition.HSType15f
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,21 +18,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Quasithin.H
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem subgroupOf_sup_subgroupOf_eq_top {L : Type*} [Group L] (A B : Subgroup L) :
-    A.subgroupOf (A ⊔ B) ⊔ B.subgroupOf (A ⊔ B) = ⊤ := by
-  have hA : A ≤ ((A.subgroupOf (A ⊔ B) ⊔ B.subgroupOf (A ⊔ B)).map (A ⊔ B).subtype) :=
-    fun a ha => ⟨⟨a, Subgroup.mem_sup_left ha⟩, Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mpr ha), rfl⟩
-  have hB : B ≤ ((A.subgroupOf (A ⊔ B) ⊔ B.subgroupOf (A ⊔ B)).map (A ⊔ B).subtype) :=
-    fun b hb => ⟨⟨b, Subgroup.mem_sup_right hb⟩, Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.mpr hb), rfl⟩
-  have hX : A ⊔ B ≤ ((A.subgroupOf (A ⊔ B) ⊔ B.subgroupOf (A ⊔ B)).map (A ⊔ B).subtype) :=
-    sup_le hA hB
-  rw [eq_top_iff]
-  rintro ⟨x, hx⟩ -
-  obtain ⟨s, hs, hsx⟩ := hX hx
-  have hsx' : s = ⟨x, hx⟩ := Subtype.ext hsx
-  rw [← hsx']
-  exact hs
 
 namespace KuHyp
 
@@ -90,7 +76,7 @@ theorem exists_K_iso (h : KuHyp G T M H P z) (hComm : KuLeaf LeafIsMulCommutativ
     have hmem : t₁ ∈ oTwoUpper M ⊓ Ψ.L2 := ⟨ht₁oT, hm⟩
     rw [h.oTwoUpper_inf_L2 hL2 Ψ] at hmem
     exact ht₁N hmem.2
-  have hgen := subgroupOf_sup_subgroupOf_eq_top (oTwoUpper M) Ψ.L2
+  have hgen := sup_subgroupOf_sup_eq_top (oTwoUpper M) Ψ.L2
   obtain ⟨Φ, hΦ₁, hΦ₂⟩ := exists_mulEquiv_m22Stab_of_parabolics hgen h₁ h₂ hE₁₂ hE₂₁ hne hB
     (t₁ := ⟨t₁, ht₁X⟩) (t₂ := ⟨j, hjX⟩)
     (Subgroup.mem_subgroupOf.mpr ht₁oT) (fun hm => ht₁L₂ (Subgroup.mem_subgroupOf.mp hm))

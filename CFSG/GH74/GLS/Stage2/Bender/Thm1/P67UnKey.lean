@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnForm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -70,14 +73,14 @@ theorem exists_rho [Nonempty ι] [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2) (hG 
   have hwe : gramForm h G w e = 0 := B_eq_zero_comm hG hew
   set M : Matrix ι ι K := LinearMap.toMatrix' (rhoLin h G e w c) with hM
   have hMv : ∀ v, M *ᵥ v = rhoLin h G e w c v := fun v => by
-    rw [← Matrix.toLin'_apply, hM, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, hM, LinearMap.mulVecLin_toMatrix']
   have hNv : ∀ v, (M - 1) *ᵥ v = gramForm h G e v • w - gramForm h G w v • e +
       (c * gramForm h G e v) • e := fun v => by
     rw [Matrix.sub_mulVec, Matrix.one_mulVec, hMv, rhoLin_apply]
     abel
   have hnil : (M - 1) ^ 3 = 0 := by
     by_contra hne
-    obtain ⟨v, hv⟩ := exists_mulVec_ne_zero hne
+    obtain ⟨v, hv⟩ := ggA6cs_exists_mulVec_ne_zero hne
     apply hv
     have e1 : (M - 1) ^ 3 *ᵥ v = (M - 1) *ᵥ ((M - 1) *ᵥ ((M - 1) *ᵥ v)) := by
       rw [pow_succ_mulVec, pow_succ_mulVec, pow_succ_mulVec, pow_zero, Matrix.one_mulVec]
@@ -224,16 +227,6 @@ theorem step_T (hG : HermGram h G) (hp2 : p ≠ 2) {E : Submodule K (ι → K)} 
   have hne : σ i0 * (l * h.bar l) ≠ 0 := mul_ne_zero hσi0 hNl
   exact mul_left_cancel₀ hne h3
 
-omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
-theorem one_apply_ringEquiv (c : K) : (1 : K ≃+* K) c = c := rfl
-
-theorem two_ne_zero_of_char (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  intro h2
-  apply hp2
-  have : ((2 : ℕ) : K) = 0 := by exact_mod_cast h2
-  exact ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp
-    ((CharP.cast_eq_zero_iff K p 2).mp this))
-
 theorem step_E (hG : HermGram h G) (hp2 : p ≠ 2) {E : Submodule K (ι → K)} {e : ι → K}
     (heE : e ∈ E) (heo : e ∈ orthU h G E) (he0 : e ≠ 0) (A : GL ι K) {μ : K}
     (hA : ((mx A).map h.bar)ᵀ * G * mx A = μ • G) {l : K} (hl0 : l ≠ 0)
@@ -262,11 +255,11 @@ theorem step_E (hG : HermGram h G) (hp2 : p ≠ 2) {E : Submodule K (ι → K)} 
     rw [hΦe, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, hv0] at this
     apply mul_left_cancel₀ hbarl
     rw [this]
-    simp only [one_apply_ringEquiv, mul_one]
+    simp only [CFSG.ringEquiv_one_apply, mul_one]
     rw [← hN]
     ring
   refine ⟨gramForm h G w v0 * l - gramForm h G w (semi A 1 v0), ?_⟩
-  simp only [semi_add, semi_sub, semi_smul, hΦe, hv0, hBe, one_apply_ringEquiv] at h1
+  simp only [semi_add, semi_sub, semi_smul, hΦe, hv0, hBe, CFSG.ringEquiv_one_apply] at h1
   linear_combination (norm := module) h1
 
 omit [Nonempty ι] in
@@ -324,12 +317,6 @@ theorem step_F {M N : Matrix ι ι K} {e : ι → K} {l : K} {s n : ℕ} (hl0 : 
   have hMA : M = l • A' := by rw [hA', smul_smul, mul_inv_cancel₀ hl0, one_smul]
   rw [hMA, hA1]
 
-omit [Nonempty ι] in
-theorem mat_eq_of_mulVec_eq {M M' : Matrix ι ι K} (hMM : ∀ v, M *ᵥ v = M' *ᵥ v) : M = M' := by
-  ext i j
-  have := congrFun (hMM (Pi.single j 1)) i
-  simpa using this
-
 theorem key_prop (hG : HermGram h G) (hp2 : p ≠ 2) {u : gramSU h G} (hup : u ^ p = 1)
     (hu1 : u ≠ 1) (A : GL ι K) (σ : K ≃+* K) {μ : K}
     (hA : ((mx A).map h.bar)ᵀ * G * mx A = μ • G)
@@ -373,7 +360,7 @@ theorem key_prop (hG : HermGram h G) (hp2 : p ≠ 2) {u : gramSU h G} (hup : u ^
   obtain ⟨i0, hi0, hi0t⟩ := exists_traceZero_ne_zero h
   have hNl' : l * h.bar l = μ := by
     have := hNl i0 hi0t
-    rw [one_apply_ringEquiv] at this
+    rw [ringEquiv_one_apply] at this
     exact mul_left_cancel₀ hi0 this
   have hker : ∀ w, N *ᵥ w = 0 → ∃ κ : K, mx A *ᵥ w = l • w + κ • e := by
     intro w hw
@@ -383,7 +370,7 @@ theorem key_prop (hG : HermGram h G) (hp2 : p ≠ 2) {u : gramSU h G} (hup : u ^
       rw [hw] at this
       exact sub_eq_zero.mp this.symm
     exact step_E hG hp2 heE heo he0 A hA hl0 hΦe hNl' hΦQ hwE
-  have hMU : mx A * U = U * mx A := mat_eq_of_mulVec_eq fun v => by
+  have hMU : mx A * U = U * mx A := ext_mulVec fun v => by
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     exact hΦu v
   have hMN : mx A * N = N * mx A := by

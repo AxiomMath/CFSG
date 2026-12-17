@@ -10,23 +10,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_autSec_le_normalizer {L Y : Subgroup (MulAut W)} {V C : Subgroup W}
-    (hLV : L ≤ stabSub V) (hLC : L ≤ stabSub C) (hYV : Y ≤ stabSub V) (hYC : Y ≤ stabSub C)
-    (hYL : Y ≤ normalizer (L : Set (MulAut W))) :
-    autSec Y V C ≤ normalizer ((autSec L V C : Subgroup (MulAut (Sec V C))) :
-      Set (MulAut (Sec V C))) := by
-  set X' : Subgroup (MulAut W) := stabSub V ⊓ stabSub C with hX'def
-  have hX'V : X' ≤ stabSub V := inf_le_left
-  have hX'C : X' ≤ stabSub C := inf_le_right
-  rw [← CFSG.Quasithin.B5.map_secHom_eq_autSec X' hX'V hX'C (le_inf hYV hYC),
-    ← CFSG.Quasithin.B5.map_secHom_eq_autSec X' hX'V hX'C (le_inf hLV hLC)]
-  refine le_trans (Subgroup.map_mono ?_) (Subgroup.le_normalizer_map _)
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_normalizer_iff.mp (hYL (Subgroup.mem_subgroupOf.mp hy)) (g : MulAut W)
-
 public theorem s16h_twoNat_orbit_fix [Finite W] {L : Subgroup (MulAut W)} {U Z : Subgroup W}
     (hS : SumOfNat (fun H U Z => CFSG.Quasithin.BinaryNaturalSL H U Z 3 1) L U Z 2)
     (hLU : L ≤ stabSub U) (hLZ : L ≤ stabSub Z) (hLcard : Nat.card ↥L = 168)

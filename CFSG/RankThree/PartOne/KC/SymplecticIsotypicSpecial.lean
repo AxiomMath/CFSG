@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicFixed
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,14 +19,6 @@ open scoped commutatorElement
 universe u
 
 section Generic
-
-theorem primaryMultiplicity_X_sub_C_eq {K : Type} [Field K] {V : Type*} [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] (x : Module.End K V) (μ : K) :
-    primaryMultiplicity x (X - C μ) = Module.finrank K (primaryComponent x (X - C μ)) := by
-  have : Fact (Irreducible (X - C μ : K[X])) := ⟨irreducible_X_sub_C μ⟩
-  have h := finrank_primaryComponent x (X - C μ)
-  rw [natDegree_X_sub_C, one_mul] at h
-  exact h.symm
 
 theorem eq_one_of_det_eq_one_of_finrank_le_one {E W : Type*} [Field E] [AddCommGroup W]
     [Module E W] [FiniteDimensional E W] (h : Module.finrank E W ≤ 1)
@@ -299,7 +292,7 @@ theorem spBlockFacts_of_fixed (hsq : Squarefree (minpoly K (x : Module.End K V))
   have h2 : 2 ≤ Module.finrank K 𝒲 := by omega
   have hm : primaryMultiplicity (x : Module.End K V) (a : K[X]) = Module.finrank K 𝒲 := by
     rw [ha, show (X - 1 : K[X]) = X - C 1 by rw [C_1]]
-    exact primaryMultiplicity_X_sub_C_eq _ _
+    exact KCUnitaryScalar.primaryMultiplicity_X_sub_C _ _
   have hm2 : 2 ≤ primaryMultiplicity (x : Module.End K V) (a : K[X]) := by omega
   have hQS : CFSG.IsQuasisimple (sesqUnitaryGroup (B.restrict 𝒲)) :=
     isQuasisimple_sesqUnitaryGroup_of_alt hBalt hnd h2 hK
@@ -317,7 +310,7 @@ theorem spBlockFacts_of_fixed (hsq : Squarefree (minpoly K (x : Module.End K V))
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro _
     rw [hspec]
-    exact commutator_eq_of_isPerfect hperf
+    exact PartTwo.Sec6.commutator_self_eq_of_isPerfect hperf
   · intro _
     rw [hspec]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm hQS

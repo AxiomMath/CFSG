@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item462AltProofKSLThreeGLTwoQs
 public import CFSG.RankThree.PartTwo.Sec4.Item462AltProofKSLThreeGLTwoCent
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -10,23 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Item462AltProof.KSLThree
 
 open CFSG.RankThree.PartTwo.Sec4
 open scoped commutatorElement
-
-theorem glTwoSol_perfect_hom_central {G : Type*} [Group G] [Group.IsPerfect G]
-    (f : G →* G) (hf : ∀ g, f g ∈ Subgroup.center G) (g : G) : f g = 1 := by
-  have hker : commutator G ≤ f.ker := by
-    unfold commutator
-    refine Subgroup.commutator_le.2 fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.1 (hf a) (f b)).symm
-  have htop : g ∈ commutator G := by
-    rw [Group.IsPerfect.commutator_eq_top]
-    exact Subgroup.mem_top g
-  exact MonoidHom.mem_ker.1 (hker htop)
-
-theorem glTwoSol_comm_mul {A : Type*} [Group A] (x a b : A) :
-    ⁅x, a * b⁆ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def, mul_inv_rev]
-  group
 
 theorem glTwoSol_solvable_of_le {A : Type*} [Group A] {G : Subgroup A} (N : Subgroup G)
     [Group.IsSolvable N] {L : Subgroup A} (hLN : L ≤ N.map G.subtype) :
@@ -43,22 +30,6 @@ theorem glTwoSol_solvable_of_le {A : Type*} [Group A] {G : Subgroup A} (N : Subg
     have h2 := congrArg Subtype.val h1
     exact Subtype.ext h2
   exact Group.isSolvable_of_isSolvable_injective (f := phi) hphi
-
-theorem glTwoSol_conj_map {A : Type*} [Group A] {G : Subgroup A} (N : Subgroup G) [N.Normal]
-    {x y : A} (hx : x ∈ G) (hy : y ∈ N.map G.subtype) : x * y * x⁻¹ ∈ N.map G.subtype := by
-  obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.1 hy
-  have h := Subgroup.mem_map_of_mem G.subtype
-    ((inferInstance : N.Normal).conj_mem n hn ⟨x, hx⟩)
-  simpa using h
-
-theorem glTwoSol_det_conj {K : Type} [Field K] (g a : GL (Fin 2) K) :
-    (g * a * g⁻¹ : GL (Fin 2) K).val.det = a.val.det := by
-  have h : (g⁻¹ : GL (Fin 2) K).val.det * g.val.det = 1 := by
-    rw [← Matrix.det_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.det_one]
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul]
-  calc g.val.det * a.val.det * (g⁻¹ : GL (Fin 2) K).val.det
-      = a.val.det * ((g⁻¹ : GL (Fin 2) K).val.det * g.val.det) := by ring
-    _ = a.val.det := by rw [h, mul_one]
 
 theorem glTwoSol_conj_slPi {π : Bool} {p f : ℕ} {K : Type} [Field K] (hK : PiField π p f K)
     {g a : GL (Fin 2) K} (hg : g ∈ glPi π 2 (p ^ f) K) (ha : a ∈ slPi π 2 (p ^ f) K) :
@@ -81,7 +52,7 @@ theorem glTwoSol_comm_trivial {B : Type*} [Group B] (L : Subgroup B) [Group.IsPe
       have h : (a : B) * ⁅y, (b : B)⁆ = ⁅y, (b : B)⁆ * (a : B) :=
         congrArg Subtype.val (Subgroup.mem_center_iff.1 (hcen b) a)
       rw [h, mul_inv_cancel_right]
-    rw [glTwoSol_comm_mul, hz])
+    rw [commutatorElement_mul_right', hz])
   have hf : ∀ g : ↥L, f g ∈ Subgroup.center ↥L := hcen
   exact congrArg Subtype.val (glTwoSol_perfect_hom_central f hf a)
 

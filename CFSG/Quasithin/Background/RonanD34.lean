@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Background.F918P1
 public import CFSG.Quasithin.Background.PGroupIrrTrivial
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A1cModuleHomog
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,13 +40,6 @@ structure Core (M Mp T : Subgroup (MulAut W)) (V : Subgroup W) : Prop where
 section Basic
 
 variable {M Mp T : Subgroup (MulAut W)} {V : Subgroup W}
-
-theorem leStab_of_inv {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) : X ≤ stabSub U := by
-  intro g hg u
-  refine ⟨fun hu => ?_, fun hu => h g hg u hu⟩
-  have := h g⁻¹ (X.inv_mem hg) (g u) hu
-  simpa using this
 
 theorem Core.T_le (h : Core M Mp T V) : T ≤ M := h.sylow.1
 
@@ -198,15 +197,6 @@ theorem normal_inf_centSub (h : Core M Mp T V) :
     (le_sup_left (a := Mp) (b := T) g.2) _ hn
   simpa using this
 
-theorem mem_normalizer_of_inv_conj {G : Type*} [Group G] {K : Subgroup G} {x : G}
-    (h1 : ∀ k ∈ K, x * k * x⁻¹ ∈ K) (h2 : ∀ k ∈ K, x⁻¹ * k * x ∈ K) :
-    x ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => h1 k hk, fun hk => ?_⟩
-  have := h2 _ hk
-  simpa [mul_assoc] using this
-
 theorem le_frattini_of_caseII (h : Core M Mp T V) {p : ℕ} (hII : CaseII Mp T p) :
     Mp ⊓ centSub (orbSup T V) ≤ (frattini ↥Mp).map Mp.subtype := by
   obtain ⟨-, -, -, -, hirrT⟩ := hII
@@ -216,11 +206,11 @@ theorem le_frattini_of_caseII (h : Core M Mp T V) {p : ℕ} (hII : CaseII Mp T p
   have hΦMp : Φ ≤ Mp := Subgroup.map_subtype_le _
   have hKinv := inf_centSub_inv (A := Mp) h.sup_le_normalizer h.sup_le_stabSub_orbSup
   have hΦn : Subgroup.normalizer (Mp : Set (MulAut W)) ≤ Subgroup.normalizer (Φ : Set (MulAut W)) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (frattini ↥Mp)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (frattini ↥Mp)
   have hNinv : ∀ t ∈ T, ∀ x ∈ K ⊔ Φ, t * x * t⁻¹ ∈ K ⊔ Φ := by
     intro t ht
     have htK : t ∈ Subgroup.normalizer (K : Set (MulAut W)) :=
-      mem_normalizer_of_inv_conj (hKinv t (le_sup_right (a := Mp) (b := T) ht))
+      mem_normalizer_of_both (hKinv t (le_sup_right (a := Mp) (b := T) ht))
         (fun k hk => by
           have h1 := hKinv t⁻¹ (le_sup_right (a := Mp) (b := T) (T.inv_mem ht)) k hk
           rwa [inv_inv] at h1)
@@ -241,18 +231,6 @@ theorem le_frattini_of_caseII (h : Core M Mp T V) {p : ℕ} (hII : CaseII Mp T p
     intro x hx
     have : (⟨x, hx⟩ : ↥Mp) ∈ K.subgroupOf Mp := by rw [hKtop]; trivial
     exact (Subgroup.mem_subgroupOf.mp this).2
-
-theorem commutator_central_mul_left {G : Type*} [Group G] {k : G} (hk : ∀ g, g * k = k * g)
-    (a b : G) : ⁅k * a, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul]
-  have h1 : ⁅k, b⁆ = 1 := (show Commute k b from (hk b).symm).commutator_eq
-  rw [h1, mul_one, (hk _).symm, mul_inv_cancel_right]
-
-theorem commutator_central_mul_right {G : Type*} [Group G] {k : G} (hk : ∀ g, g * k = k * g)
-    (a b : G) : ⁅a, k * b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  have h1 : ⁅a, k⁆ = 1 := (show Commute a k from hk a).commutator_eq
-  rw [h1, one_mul, (hk _).symm, mul_inv_cancel_right]
 
 theorem central_le_frattini {G : Type*} [Group G] [Finite G]
     (hperf : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤)
@@ -286,7 +264,7 @@ theorem isComponent_conjAutSub {M L X : Subgroup (MulAut W)} {t : MulAut W}
     have := cComp_map_mulEquiv (MulAut.conj t) hL
     rwa [hcM] at this
   have hLtX : conjAutSub t L ∈ cComp X := cComp_mem_of_le hLt hLX hXM
-  refine ⟨?_, A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hLtX))⟩
+  refine ⟨?_, IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hLtX))⟩
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     ((L.equivMapOfInjective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective).trans
       (Subgroup.subgroupOfEquivOfLe hLX).symm) hq
@@ -481,55 +459,17 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_of_forall_conj_mem {S Y : Subgroup G}
-    (h : ∀ s ∈ S, ∀ y ∈ Y, s * y * s⁻¹ ∈ Y) : S ≤ Subgroup.normalizer (Y : Set G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h s hs y hy, fun hy => ?_⟩
-  have h2 := h s⁻¹ (S.inv_mem hs) _ hy
-  have e : s⁻¹ * (s * y * s⁻¹) * s⁻¹⁻¹ = y := by group
-  rwa [e] at h2
-
-theorem eq_bot_of_perfect_of_isPGroup [Finite G] {Q : Subgroup G} (hq : ⁅Q, Q⁆ = Q)
-    (hQ : IsPGroup 2 ↥Q) : Q = ⊥ := by
-  by_contra hne
-  have : Nontrivial ↥Q := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
-  have : Group.IsPerfect ↥Q := Subgroup.isPerfect_iff.mpr hq
-  exact Group.IsPerfect.not_isNilpotent _ hQ.isNilpotent
-
 end Helpers
 
 section PointwiseSmul
 
 open scoped Pointwise
 
-theorem smul_eq_map (t : MulAut W) (S : Subgroup W) : t • S = S.map t.toMonoidHom := by
-  ext w
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, Subgroup.mem_map]
-  constructor
-  · intro hw
-    exact ⟨t⁻¹ • w, hw, by simp [MulAut.smul_def]⟩
-  · rintro ⟨s, hs, rfl⟩
-    simpa [MulAut.smul_def] using hs
-
 end PointwiseSmul
 
 section AutSubLemmas
 
 variable {Mp T : Subgroup (MulAut W)} {U : Subgroup W}
-
-theorem mul_pow_mem_of_normalizes {G : Type*} [Group G] {K : Subgroup G} {k σ : G} (hk : k ∈ K)
-    (hσ : σ ∈ Subgroup.normalizer (K : Set G)) (n : ℕ) : ∃ k' ∈ K, (k * σ) ^ n = k' * σ ^ n := by
-  induction n with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨k', hk', hn⟩ := ih
-    have hσn : σ ^ n ∈ Subgroup.normalizer (K : Set G) := Subgroup.pow_mem _ hσ n
-    have hc : σ ^ n * k * (σ ^ n)⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hσn k).mp hk
-    refine ⟨k' * (σ ^ n * k * (σ ^ n)⁻¹), K.mul_mem hk' hc, ?_⟩
-    rw [pow_succ, hn]
-    group
 
 theorem autSub_conj_mem {Y L : Subgroup (MulAut W)}
     (hN : Y ⊓ stabSub U ≤ Subgroup.normalizer (L : Set (MulAut W))) :
@@ -643,10 +583,10 @@ theorem pCoreOf_autSub_orbSup_eq_bot_of_cent (h : Core M Mp T V)
     exact hcent y hyT hy m hm
   have hPn : Mp ⊔ T ≤ Subgroup.normalizer (P : Set (MulAut W)) := by
     refine sup_le ?_ ?_
-    · refine le_normalizer_of_forall_conj_mem fun m hm p hp => ?_
+    · refine le_normalizer_of_forall_conj fun m hm p hp => ?_
       rw [← hPMp p hp m hm, mul_inv_cancel_right]
       exact hp
-    · refine le_normalizer_of_forall_conj_mem fun s hs p hp => ?_
+    · refine le_normalizer_of_forall_conj fun s hs p hp => ?_
       obtain ⟨hp1, hp2⟩ := Subgroup.mem_inf.mp hp
       obtain ⟨y, hy, hyp⟩ := Subgroup.mem_map.mp hp1
       have h1 : (⟨s, hTX hs⟩ * y * ⟨s, hTX hs⟩⁻¹ : ↥(Mp ⊔ T)) ∈ Yt := hYtn.conj_mem y hy _
@@ -739,12 +679,6 @@ theorem isIrr_smul_of_normalizes (h : XMod.Normalizes A T Q) (t : T) {L : Subgro
       rw [hJeq, h1, Subgroup.smul_bot]
     · right
       rw [hJeq, h1]
-
-theorem smul_iSup_subgroup {ι : Sort*} (g : T) (R : ι → Subgroup Q) :
-    g • (⨆ i, R i) = ⨆ i, g • R i := by
-  have h : ∀ K : Subgroup Q, g • K = K.map (MulDistribMulAction.toMonoidHom Q g) := fun K => rfl
-  rw [h, Subgroup.map_iSup]
-  exact iSup_congr fun i => (h (R i)).symm
 
 theorem smul_iSup_smul (r : T) (L : Subgroup Q) : r • (⨆ t : T, t • L) = ⨆ t : T, t • L := by
   rw [smul_iSup_subgroup]
@@ -920,22 +854,6 @@ section Clause4
 variable [Finite W]
 
 omit [Finite W] in
-theorem map_mem_fixV_iff {H : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ Subgroup.normalizer (H : Set (MulAut W))) (w : W) :
-    g w ∈ fixV H ↔ w ∈ fixV H := by
-  constructor
-  · intro hw x hx
-    have h1 := hw (g * x * g⁻¹) (conj_mem_of_mem_normalizer hg hx)
-    have h3 : g (x w) = g w := by
-      calc g (x w) = (g * x * g⁻¹) (g w) := by simp [MulAut.mul_apply]
-        _ = g w := h1
-    exact g.injective h3
-  · intro hw x hx
-    have h1 := hw (g⁻¹ * x * g) (inv_conj_mem_of_mem_normalizer hg hx)
-    calc x (g w) = g ((g⁻¹ * x * g) w) := by simp [MulAut.mul_apply]
-      _ = g w := by rw [h1]
-
-omit [Finite W] in
 theorem sup_inf_fixV_le {H : Subgroup (MulAut W)} {U I C : Subgroup W}
     (hU : ∀ x ∈ H, ∀ w ∈ U, x w ∈ U) (hI : I ∈ IrrPlus H (⊤ : Subgroup W))
     (hIC : I ⊓ fixV H ≤ C) (hCU : C ≤ U) (hUC : U ⊓ fixV H ≤ C) :
@@ -1023,7 +941,7 @@ theorem fixV_eq_iSup_map {M Mp : Subgroup (MulAut W)} {V : Subgroup W}
   have hCZ : C ≤ fixV Mp := by
     refine iSup₂_le fun m hm => ?_
     rintro _ ⟨v, hv, rfl⟩
-    exact (map_mem_fixV_iff (hMn hm) v).2 hv.2
+    exact (CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff (hMn hm) v).2 hv.2
   have hCinv : ∀ x ∈ Mp, ∀ w ∈ C, x w ∈ C := fun x hx w hw => by
     rw [mem_fixV.1 (hCZ hw) x hx]
     exact hw
@@ -1035,10 +953,10 @@ theorem fixV_eq_iSup_map {M Mp : Subgroup (MulAut W)} {V : Subgroup W}
     intro m hm
     have hVm : V.map m.toMonoidHom ∈ IrrPlus Mp (⊤ : Subgroup W) :=
       irrPlus_map (fun _ hx => conj_mem_of_mem_normalizer (hMn hm) hx)
-        (fun _ hx => inv_conj_mem_of_mem_normalizer (hMn hm) hx) hirr
+        (fun _ hx => Asc94.conj_mem_of_normalizer (hMn hm) hx) hirr
     have hVmC : V.map m.toMonoidHom ⊓ fixV Mp ≤ C := by
       rintro _ ⟨⟨v, hv, rfl⟩, hmv⟩
-      have hvZ : v ∈ fixV Mp := (map_mem_fixV_iff (hMn hm) v).1 hmv
+      have hvZ : v ∈ fixV Mp := (CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff (hMn hm) v).1 hmv
       have hle : (V ⊓ fixV Mp).map m.toMonoidHom ≤ C := le_iSup₂_of_le m hm le_rfl
       exact hle (Subgroup.mem_map_of_mem _ ⟨hv, hvZ⟩)
     have hP : C ≤ U ⊔ V.map m.toMonoidHom ∧
@@ -1120,35 +1038,19 @@ theorem le_generalizedFitting_map_of_isPGroup {H Z : Subgroup G} (p : ℕ) [Fact
   (CFSG.LieType.BorelTits.le_pCoreOf p hZH hZn hZp).trans
     (Subgroup.map_mono ((CFSG.pCore_le_fitting _ p).trans le_sup_left))
 
-theorem isComponent_map_subtype_of_normal {A : Type*} [Group A] {W : Subgroup A} (hW : W.Normal)
-    {K : Subgroup ↥W} (hK : CFSG.IsComponent K) : CFSG.IsComponent (K.map W.subtype) :=
-  ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (K.equivMapOfInjective W.subtype W.subtype_injective) hK.1,
-    hK.2.trans' hW.isSubnormal⟩
-
 theorem map_layer_le_layer_of_normal {A : Type*} [Group A] {W : Subgroup A} (hW : W.Normal) :
     (CFSG.layer ↥W).map W.subtype ≤ CFSG.layer A := by
   rw [Subgroup.map_le_iff_le_comap]
   refine sSup_le fun K hK => ?_
   rw [← Subgroup.map_le_iff_le_comap]
-  exact CFSG.LocalCores.component_le_layer (isComponent_map_subtype_of_normal hW hK)
-
-theorem layer_eq_top_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.layer A = ⊤) : CFSG.layer B = ⊤ := by
-  have hle : (CFSG.layer A).map e.toMonoidHom ≤ CFSG.layer B := by
-    rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact CFSG.LocalCores.component_le_layer (CFSG.LocalCores.isComponent_map_mulEquiv e hK)
-  rw [h, Subgroup.map_top_of_surjective _ e.surjective] at hle
-  exact top_le_iff.mp hle
+  exact CFSG.LocalCores.component_le_layer (RankThree.PartTwo.Sec3.isComponent_map_of_normal hW hK)
 
 omit [Finite G] in
 theorem le_generalizedFitting_map_of_layer_eq_top {H Z : Subgroup G} (hZH : Z ≤ H)
     (hZn : (Z.subgroupOf H).Normal) (hZl : CFSG.layer ↥Z = ⊤) :
     Z ≤ (CFSG.generalizedFitting ↥H).map H.subtype := by
   have hl : CFSG.layer ↥(Z.subgroupOf H) = ⊤ :=
-    layer_eq_top_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hZH).symm hZl
+    ComponentClassification.Sol78.layer_eq_top_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hZH).symm hZl
   have hle : Z.subgroupOf H ≤ CFSG.layer ↥H := by
     intro x hx
     refine map_layer_le_layer_of_normal hZn ?_
@@ -1321,7 +1223,7 @@ theorem commute_on_of_caseII (h : Core M Mp T V) {p : ℕ} (hII : CaseII Mp T p)
   have hZH : autSub Mp U ≤ autSub (Mp ⊔ T) U := autSub_mono le_sup_left U
   have hcom := commute_of_isPGroup_two hp hp2 hN2 hZp
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 (autSub (Mp ⊔ T) U)).trans
-      (le_normalizer_of_forall_conj_mem hZn))
+      (le_normalizer_of_forall_conj hZn))
     (hZH.trans hNn)
   have hρm : resHom U ⟨m, hMpU hm⟩ ∈ autSub Mp U := mem_autSub.mpr ⟨_, hm, rfl⟩
   have h1 := hcom _ hρ _ hρm
@@ -1509,7 +1411,7 @@ theorem irrPlus_map_of_mem_normalizer (h : Core M Mp T V) {x : MulAut W}
     (hx : x ∈ Subgroup.normalizer (Mp : Set (MulAut W))) :
     V.map x.toMonoidHom ∈ IrrPlus Mp (⊤ : Subgroup W) :=
   irrPlus_map (fun _ hy => conj_mem_of_mem_normalizer hx hy)
-    (fun _ hy => inv_conj_mem_of_mem_normalizer hx hy) h.irr
+    (fun _ hy => Asc94.conj_mem_of_normalizer hx hy) h.irr
 
 omit [Finite W] in
 theorem Core.commSub_top (h : Core M Mp T V) : commSub (⊤ : Subgroup W) Mp = ⊤ := by
@@ -1538,7 +1440,7 @@ theorem Core.ti (h : Core M Mp T V) (hC : V ⊓ fixV Mp = ⊥) :
   have hCx : V.map x.toMonoidHom ⊓ fixV Mp = ⊥ := by
     rw [eq_bot_iff]
     rintro _ ⟨⟨v, hv, rfl⟩, hmv⟩
-    have hvZ : v ∈ fixV Mp := (map_mem_fixV_iff (h.Mp_normal hx) v).1 hmv
+    have hvZ : v ∈ fixV Mp := (CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff (h.Mp_normal hx) v).1 hmv
     have hv1 : v ∈ V ⊓ fixV Mp := ⟨hv, hvZ⟩
     rw [hC, Subgroup.mem_bot] at hv1
     rw [Subgroup.mem_bot]

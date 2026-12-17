@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Ronan41F135ListDefs
 import CFSG.RankThree.PartTwo.Sec4.T444.Coprime
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SChoose
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SK
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -17,17 +19,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projSp)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isE27_subgroupOf1422 {Γ : Type*} [Group Γ] {A C : Subgroup Γ} (hAC : A ≤ C)
-    (hA : IsE27 A) : IsE27 (A.subgroupOf C) := by
-  refine ⟨⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩, ?_⟩
-  · have h := congrArg Subtype.val
-      (hA.1.1.is_comm.comm ⟨((x : ↥C) : Γ), x.2⟩ ⟨((y : ↥C) : Γ), y.2⟩)
-    simpa using h
-  · simpa using hA.1.2 _ hx
-  · rw [← hA.2]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv
 
 noncomputable def quotientCenterEquiv1422 {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
     X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y :=
@@ -321,7 +312,7 @@ theorem type431 (h431 : Sec4.Ronan431.Item4_31List42) (hCL : F135Last.ComponentL
       rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
       exact h1.trans (h.pRank_le C)
     · have hE := isE27_subgroupOf1422 hAC (img148_isE27 hA)
-      refine le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3
+      refine le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3
         Nat.prime_three ⊤) ⟨(img148 A M A).subgroupOf C, le_top, hE.1, ?_⟩
       rw [hE.2]
       norm_num
@@ -332,7 +323,7 @@ theorem type431 (h431 : Sec4.Ronan431.Item4_31List42) (hCL : F135Last.ComponentL
   have hKs : IsSimpleGroup ↥(img148 A M K) := MulEquiv.isSimpleGroup φ
   have hKnc : ∃ a b : ↥(img148 A M K), a * b ≠ b * a := by
     have : Nontrivial (alternatingGroup (Fin 6)) := hsimple6.toNontrivial
-    obtain ⟨a, b, hab⟩ := Main148.exists_ne_comm_of_isPerfect isPerfect_alternatingGroup_six
+    obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isPerfect CFSG.alternatingGroup_six_isPerfect
     exact ⟨φ.symm a, φ.symm b, fun h1 => hab (by simpa using congrArg φ h1)⟩
   have hMtop : M ⊔ A ≠ ⊤ := by rw [h.sup_A_eq]; exact h.M_ne_top
   have hM4 : SectionFourHyp ↥(M ⊔ A) := h.pt.std.toTheoremFourHyp.sectionFourHyp hMtop

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2FGraph
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem hasWit_graph_double (h2 : (2 : K) = 0) {A : GL (Fin n) K}
   have h3 : h ^ 3 = 1 := by
     ext i j
     rw [Matrix.SpecialLinearGroup.coe_pow, hH,
-      pow_three_of_rel (add_self_eq_zero_of_two h2) haa hbb haba hbab]
+      cube_eq_one (add_self_eq_zero_of_two h2) haa hbb haba hbab]
     rfl
   have hu : ∀ (X : Matrix (Fin n) (Fin n) K) (hX : X * X = 0),
       unipOf h2 X hX * unipOf h2 X hX = 1 := fun X hX => by

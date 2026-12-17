@@ -92,7 +92,7 @@ theorem le_rankTwoSpan_of_mem_omegaStarTwo_star (hΩ : InClass p f Ω)
   have hconj := hΩ.conjInvariant
   have hLa' := isClassicalMember_conj_inv hLa
   have hmem : conjSub h⁻¹ L ∈ centralizingMembers Ω {a} :=
-    ⟨hconj _ _ hLΩ, le_centralizer hLa'⟩
+    ⟨hconj _ _ hLΩ, RouteD.le_centralizer_of_isClassicalMember hLa'⟩
   have hY : conjSub h⁻¹ L ≤ exactLayer Ω a :=
     (le_centralizingLayer hmem).trans (centLayer_le_exactLayer (fun M hM => hΩ.classical M hM))
   have hY' : conjSub h⁻¹ L ≤ rankTwoSpan A :=

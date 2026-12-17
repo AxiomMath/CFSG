@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L771K
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L771In
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,27 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem sec7l771_normalizer_centralizer {H : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (H : Set G)) :
-    x ∈ normalizer (centralizer (H : Set G)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  have hconj : ∀ h ∈ H, x⁻¹ * h * x ∈ H := fun h hh =>
-    (Subgroup.mem_normalizer_iff''.mp hx h).mp hh
-  constructor
-  · intro hd h hh
-    have h1 := hd (x⁻¹ * h * x) (hconj h hh)
-    calc h * (x * d * x⁻¹) = x * ((x⁻¹ * h * x) * d) * x⁻¹ := by group
-      _ = x * (d * (x⁻¹ * h * x)) * x⁻¹ := by rw [h1]
-      _ = (x * d * x⁻¹) * h := by group
-  · intro hd h hh
-    have hxh : x * h * x⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp hx h).mp hh
-    have h1 := hd (x * h * x⁻¹) hxh
-    calc h * d = x⁻¹ * ((x * h * x⁻¹) * (x * d * x⁻¹)) * x := by group
-      _ = x⁻¹ * ((x * d * x⁻¹) * (x * h * x⁻¹)) * x := by rw [h1]
-      _ = d * h := by group
 
 theorem sec7l771_E_le_K [Finite G] {K B N E : Subgroup G} {s z : G}
     (hZ : K ⊓ centralizer (K : Set G) = ⊥)
@@ -133,7 +113,7 @@ theorem sec7l771_D_le_S_good [Finite G] {K S E : Subgroup G}
   have hN : S ⊓ K ≤ normalizer ((K ⊓ centralizer (E : Set G)) : Set G) := by
     intro x hx
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hx.2, sec7l771_normalizer_centralizer (hPE hx)⟩
+      ⟨Subgroup.le_normalizer hx.2, mem_normalizer_centralizer_of_mem_normalizer (hPE hx)⟩
   have hle := sec7l771_le_sylow (K := K) (P := S ⊓ K) (D := K ⊓ centralizer (E : Set G))
     hSyl inf_le_left hD hN
   exact hle.trans inf_le_left

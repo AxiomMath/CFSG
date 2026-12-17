@@ -88,19 +88,6 @@ theorem r_two_mem_center : (r 2 : DihedralGroup 4) ∈ Subgroup.center (Dihedral
   rw [DihedralGroup.center_eq_closure_of_even_ne_two (by decide) (by decide)]
   exact Subgroup.mem_zpowers _
 
-theorem card_center : Nat.card (Subgroup.center (DihedralGroup 4)) = 2 := by
-  rw [DihedralGroup.center_eq_closure_of_even_ne_two (by decide) (by decide), Nat.card_zpowers,
-    DihedralGroup.orderOf_r]
-  rfl
-
-theorem card_center_prod :
-    Nat.card (Subgroup.center (DihedralGroup 4 × DihedralGroup 4)) = 4 := by
-  rw [Subgroup.center_prod, Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod,
-    card_center]
-
-theorem card_prod : Nat.card (DihedralGroup 4 × DihedralGroup 4) = 64 := by
-  rw [Nat.card_prod, DihedralGroup.nat_card]
-
 end CaseIS6D8
 
 end CFSG.CGT.Foote82

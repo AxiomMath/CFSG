@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.D4Small.WeightBasic
 public import CFSG.LieType.D4Small.WeightClass
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -415,22 +417,18 @@ theorem rho_x_eq_of_eight_le (hK : 8 ≤ Nat.card K)
   simp only [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self]
   exact rootOp_sum_eq_of_small_class hK hCw hl hC hα c ha hx
 
-omit [Finite K] [CharP K 2] in
-theorem card_units_eq_three (hK : Nat.card K = 4) : Nat.card Kˣ = 3 := by
-  rw [Nat.card_units, hK]
-
 theorem rootOp_three_eq_zero (hK : Nat.card K = 4)
     (hCw : ∀ a, a ∈ C ↔ D.wtSpace ρ a ≠ ⊥)
     (hC : IsSmallClass (Nat.card Kˣ) σ C) {α : Fin 4 → ℤ} (hα : IsD4Root α) :
     rootOp D ρ α 3 = 0 := by
   have h := rootOp_card_eq_zero (C := C) (by omega : 4 ≤ Nat.card K) hCw hC hα
-  rwa [card_units_eq_three (K := K) hK] at h
+  rwa [nat_card_units_of_card_four (K := K) hK] at h
 
 theorem rootOp_one_mul_two (hK : Nat.card K = 4)
     (hCw : ∀ a, a ∈ C ↔ D.wtSpace ρ a ≠ ⊥)
     (hC : IsSmallClass (Nat.card Kˣ) σ C) {α : Fin 4 → ℤ} (hα : IsD4Root α) :
     rootOp D ρ α 1 * rootOp D ρ α 2 = 0 := by
-  have hN := card_units_eq_three (K := K) hK
+  have hN := nat_card_units_of_card_four (K := K) hK
   have h := rootOp_mul_of_odd (D := D) (ρ := ρ) hα
     (i := 1) (j := 2) (by omega) (by decide : Odd ((1 + 2).choose 1))
   rw [show (1 + 2 : ℕ) = 3 by norm_num, rootOp_three_eq_zero hK hCw hC hα] at h
@@ -440,7 +438,7 @@ theorem rootOp_two_mul_one (hK : Nat.card K = 4)
     (hCw : ∀ a, a ∈ C ↔ D.wtSpace ρ a ≠ ⊥)
     (hC : IsSmallClass (Nat.card Kˣ) σ C) {α : Fin 4 → ℤ} (hα : IsD4Root α) :
     rootOp D ρ α 2 * rootOp D ρ α 1 = 0 := by
-  have hN := card_units_eq_three (K := K) hK
+  have hN := nat_card_units_of_card_four (K := K) hK
   have h := rootOp_mul_of_odd (D := D) (ρ := ρ) hα
     (i := 2) (j := 1) (by omega) (by decide : Odd ((2 + 1).choose 2))
   rw [show (2 + 1 : ℕ) = 3 by norm_num, rootOp_three_eq_zero hK hCw hC hα] at h
@@ -448,7 +446,7 @@ theorem rootOp_two_mul_one (hK : Nat.card K = 4)
 
 theorem rootOp_one_mul_one (hK : Nat.card K = 4) {α : Fin 4 → ℤ} (hα : IsD4Root α) :
     rootOp D ρ α 1 * rootOp D ρ α 1 = 0 := by
-  have hN := card_units_eq_three (K := K) hK
+  have hN := nat_card_units_of_card_four (K := K) hK
   have hcoef : (((1 + 1).choose 1 : ℕ) : K) = 0 := by
     norm_num
     exact CharTwo.two_eq_zero
@@ -456,14 +454,14 @@ theorem rootOp_one_mul_one (hK : Nat.card K = 4) {α : Fin 4 → ℤ} (hα : IsD
 
 theorem rootOp_two_mul_two (hK : Nat.card K = 4) {α : Fin 4 → ℤ} (hα : IsD4Root α) :
     rootOp D ρ α 2 * rootOp D ρ α 2 = 0 := by
-  have hN := card_units_eq_three (K := K) hK
+  have hN := nat_card_units_of_card_four (K := K) hK
   rw [rootOp_mul D ρ α hα 2 2, ite_eq_right (by omega), zero_smul]
 
 theorem rho_x_eq_of_card_eq_four (hK : Nat.card K = 4)
     (hCw : ∀ a, a ∈ C ↔ D.wtSpace ρ a ≠ ⊥)
     (hC : IsSmallClass (Nat.card Kˣ) σ C) {α : Fin 4 → ℤ} (hα : IsD4Root α) (c : K) :
     ρ (D.x α c) = 1 + c • rootOp D ρ α 1 + c ^ 2 • rootOp D ρ α 2 := by
-  have hN := card_units_eq_three (K := K) hK
+  have hN := nat_card_units_of_card_four (K := K) hK
   have hA3 := rootOp_three_eq_zero (C := C) hK hCw hC hα
   refine ext_of_wtSpace hCw ?_
   intro a ha x hx

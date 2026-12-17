@@ -57,7 +57,7 @@ theorem stab_inf_normalizer_le_normalizer_zm {δ δ' β : Vtx (puAmalgam c.hyp.l
     inf_le_right.trans (S46.normalizer_qv_le_normalizer_vv h hβH)
   have hV₀β : V₀ ≤ Vv (puAmalgam h.le) β :=
     iSup₂_le fun _ hg => (Subgroup.map_mono (S46.zm_le_vv_of_adj hβ.symm hδ)).trans
-      (map_conj_eq_of_mem_normalizer (hNV hg)).le
+      (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hNV hg)).le
   have hV₀δ : V₀ ≤ Vv (puAmalgam h.le) δ := hV₀β.trans (c.vv_le_vv_of_adj hδ hβ)
   have hV₀Q : V₀ ≤ Qv (puAmalgam h.le) δ := hV₀δ.trans (c.vv_le_qv' hδ)
   have hHn : N ≤ Subgroup.normalizer (Hloc h.le L δ' : Set _) :=
@@ -151,7 +151,7 @@ theorem vv_inf_qv_le (hp : IsGoodPath _ p N) {x : ℕ} (hx : Even x) (h4 : 4 ≤
     have hfix : Module.finrank F ↥(fixN E) = 2 := by
       have h1 : 2 ≤ Module.finrank F ↥(fixN E) := hT.2 ▸ Submodule.finrank_mono (fixN_anti hET)
       have h2 : Module.finrank F ↥(fixN E) < 3 := by
-        have := Submodule.finrank_lt (fixN_ne_top hE)
+        have := Submodule.finrank_lt (S4A.F.fixN_ne_top hE)
         rwa [Module.finrank_fin_fun] at this
       omega
     have hcomm : commN E = fixN (natImage ψ (Qv (puAmalgam h.le) (p (x + 7)))) := by

@@ -158,7 +158,7 @@ theorem elementary_two_action_class_two_global_odd_rank_bound {r : ℕ} (hr : r.
       have h' : a • (c0 : D) = (c0 : D) ^ (μ a ⟨0, he⟩).val *
           (((c0 : D) ^ (μ a ⟨0, he⟩).val)⁻¹ * (a • (c0 : D))) := by group
       rw [h']
-      refine mul_mem (mem_sup_right (pow_mem (mem_zpowers _) _)) (mem_sup_left ?_)
+      refine mul_mem (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) _)) (Subgroup.mem_sup_left ?_)
       have h2 := inv_mem h
       rw [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, mul_inv_rev, inv_inv] at h2
       exact h2
@@ -178,9 +178,9 @@ theorem elementary_two_action_class_two_global_odd_rank_bound {r : ℕ} (hr : r.
       refine ⟨hZU.trans le_sup_left, fun a y hy => ?_, fun u hu v hv =>
         mem_centralizer_iff.mp (hXc hv) u hu⟩
       have hle : X ≤ X.comap (MulDistribMulAction.toMulAut A D a).toMonoidHom :=
-        sup_le (fun u hu => mem_sup_left (hUinv a u hu)) (zpowers_le.mpr (hxinv a))
+        sup_le (fun u hu => Subgroup.mem_sup_left (hUinv a u hu)) (zpowers_le.mpr (hxinv a))
       exact hle hy
-    exact hxU (hUmax.2 hXS le_sup_left (mem_sup_right (mem_zpowers _)))
+    exact hxU (hUmax.2 hXS le_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
   have hfaithU : ∀ a : A, (∀ u ∈ U, a • u = u) → a = 1 := by
     intro a ha
     refine hfaith a fun x => ?_

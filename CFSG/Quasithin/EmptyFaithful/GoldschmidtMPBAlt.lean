@@ -66,7 +66,7 @@ theorem eq_of_alternating {H T N R P K X L : Subgroup G} (hmin : MinParabolic H 
       rw [hcard, hfact 3 le_rfl]
       decide
     · exfalso
-      have hLsub : IsSubnormal L H := A4.subnormal_trans (C1GN.isSubnormal_of_isBlock2 hL) hXsub
+      have hLsub : IsSubnormal L H := IsSubnormal.trans (C1GN.isSubnormal_of_isBlock2 hL) hXsub
       have hTL : T ≤ Subgroup.normalizer (L : Set G) :=
         hTX.trans (normalizer_le_of_seven S.charTwo hXSQ hL α hα hker)
       have hLN : L ≤ N := le_of_seven hmin hLsub hTL α hα hker

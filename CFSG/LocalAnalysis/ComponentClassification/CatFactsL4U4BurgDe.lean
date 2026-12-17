@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4BurgDd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4BurgDc
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -22,17 +23,6 @@ theorem descendAut_std (B : GL (Fin 4) F) (τ : F ≃+* F) (ε : ℕ) :
       conjAut 4 F B * fieldAut 4 F τ * dualAut 4 F ^ ε := by
   rw [map_mul, map_mul, map_pow]
   rfl
-
-theorem exists_mem_not_mem {J₀ : Finset (Fin 4)} (hJ : Odd J₀.card) :
-    ∃ a b : Fin 4, a ∈ J₀ ∧ b ∉ J₀ := by
-  have hle : J₀.card ≤ 4 := by simpa using J₀.card_le_univ
-  obtain ⟨a, ha⟩ := Finset.card_pos.1 (show 0 < J₀.card by obtain ⟨m, hm⟩ := hJ; omega)
-  have hc : J₀ᶜ.Nonempty := by
-    rw [← Finset.card_pos, Finset.card_compl, Fintype.card_fin]
-    obtain ⟨m, hm⟩ := hJ
-    omega
-  obtain ⟨b, hb⟩ := hc
-  exact ⟨a, b, ha, Finset.mem_compl.1 hb⟩
 
 theorem burgoynePropBSL4ExcInput : BurgoynePropBSL4ExcInput := by
   intro J _ _ K _ t Y c hH F _ _ hF θ A hA H J₀ μ hodd hHA
@@ -179,7 +169,7 @@ theorem burgoynePropBSL4ExcInput : BurgoynePropBSL4ExcInput := by
         apply hya
         rw [h1, MulAut.one_apply, mul_inv_cancel]
         exact one_mem _
-      obtain ⟨i₁, i₂, hi₁, hi₂⟩ := exists_mem_not_mem hodd
+      obtain ⟨i₁, i₂, hi₁, hi₂⟩ := exists_in_out hodd
       obtain ⟨α', β', hD⟩ := split_oddCoreIn hF (by norm_num) hinj hInn' hi₁ hi₂
         (hψ't ▸ hmemcore y hy)
       have hρ1 : ψ' ((rhoZ K).rangeRestrict y) ^ 2 = 1 → False := by

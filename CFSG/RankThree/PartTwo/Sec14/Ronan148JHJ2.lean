@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JHJ
 import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofImgLe
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -134,9 +135,9 @@ theorem card_inf_centralizer_eq_three_of_j2
         (img148 A Y A ⊓ img148 A Y J) = ⊥ := by
     rw [eq_bot_iff, ← hJZ']
     exact fun x hx => ⟨hx.2.2, hx.1.2⟩
-  have h1 := card_sup_eq_mul_of_commute
-    (U := img148 A Y A ⊓ Subgroup.centralizer (img148 A Y J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)))
-    (V := img148 A Y A ⊓ img148 A Y J) (fun u hu v hv => hAab u hu.1 v hv.1) hCJ
+  have h1 := card_sup_of_comm
+    (K := img148 A Y A ⊓ Subgroup.centralizer (img148 A Y J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)))
+    (N := img148 A Y A ⊓ img148 A Y J) (fun u hu v hv => hAab u hu.1 v hv.1) hCJ
   rw [hCD, hAE.2, hAJeq, h9] at h1
   omega
 

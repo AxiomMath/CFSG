@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FFOrder
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -118,6 +119,6 @@ theorem four_dvd_rk_of_invariant {W : Type*} [CommGroup W] [Finite W] (hW : ∀ 
     exact Subgroup.mem_bot.mp hmem
   have hmod := CFSG.LocalAnalysis.EvenBN.Tits.N.card_mod_five_of_fpf f hf5 U hU hfpf
   rw [card_eq_two_pow hW U] at hmod
-  exact CFSG.Quasithin.Kleidman.F204.four_dvd_of_two_pow_mod_five (rk ↥U) hmod
+  exact four_dvd_of_pow_two (rk ↥U) hmod
 
 end CFSG.GroupTheory

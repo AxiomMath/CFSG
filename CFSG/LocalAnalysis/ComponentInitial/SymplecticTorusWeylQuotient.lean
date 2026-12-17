@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylLift
 import all CFSG.LieType.Universal.SymplecticRoots
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -234,10 +236,6 @@ section GroupRel
 
 variable {G : Type*} [Group G] {a b : G}
 
-theorem pow_two_eq_one_of_commute (ha : a * a = 1) (hb : b * b = 1) (h : a * b = b * a) :
-    (a * b) ^ 2 = 1 := by
-  rw [sq, mul_assoc, ← mul_assoc b, ← h, mul_assoc, hb, mul_one, ha]
-
 theorem pow_three_eq_one (ha : a * a = 1) (hb : b * b = 1) (h : b * a * b = a * b * a) :
     (a * b) ^ 3 = 1 := by
   have ha' : ∀ x, a * (a * x) = x := fun x => by rw [← mul_assoc, ha, one_mul]
@@ -255,10 +253,6 @@ theorem pow_four_eq_one (hb : b * b = 1) (hc : a * b * a * (a * b * a) = 1)
     _ = a * b * a * (b * (a * b * a)) * b := by simp only [mul_assoc]
     _ = a * b * a * (a * b * a) * (b * b) := by rw [← hcomm]; simp only [mul_assoc]
     _ = 1 := by rw [hc, hb, one_mul]
-
-theorem pow_eq_one_comm {n : ℕ} (h : (a * b) ^ n = 1) : (b * a) ^ n = 1 := by
-  have : b * a = a⁻¹ * (a * b) * a⁻¹⁻¹ := by group
-  rw [this, conj_pow, h, mul_one, inv_inv, inv_mul_cancel]
 
 end GroupRel
 
@@ -430,7 +424,7 @@ private theorem isLiftable_sClass :
         exact pow_four_eq_one (sClass_mul_self hS j) (sClass_long hS hadj hj).1
           (sClass_long hS hadj hj).2
     · rw [CFSG.LieType.Universal.Symplectic.coxeterMatrix_of_far r hij.ne hadj (by omega)]
-      exact pow_two_eq_one_of_commute (sClass_mul_self hS i) (sClass_mul_self hS j)
+      exact sq_of_comm (sClass_mul_self hS i) (sClass_mul_self hS j)
         (sClass_comm hS (by omega))
   intro i j
   rcases lt_trichotomy i j with h | rfl | h
@@ -438,7 +432,7 @@ private theorem isLiftable_sClass :
   · rw [CoxeterMatrix.diagonal, pow_one]
     exact sClass_mul_self hS i
   · rw [CoxeterMatrix.symmetric]
-    exact pow_eq_one_comm (key j i h)
+    exact cox_symm (key j i h)
 
 end Coxeter
 
@@ -543,3 +537,16 @@ theorem injective_pi_comp : Function.Injective (π.comp (liftWeyl π).subtype) :
 end Kernel
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
+open Subgroup
+open CFSG.Open
+
+public theorem sp6_center_sp2 {F : Type} [Field F] [CharP F 2] :
+    Subgroup.center (StatedSp 2 F) = ⊥ := by
+  rw [CFSG.LieType.Universal.Symplectic.center_eq 2 F,
+    CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi

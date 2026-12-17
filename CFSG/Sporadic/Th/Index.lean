@@ -23,7 +23,7 @@ theorem eq_one_of_idx_fix
   intro j hj
   have hjn : j < nX := lt_of_lt_of_le hj h124
   have hk : readKey thSt.keys j = deltaKeys[j]! := by
-    have := (allIn_eq_true.1 hd) j (Nat.zero_le _) hj
+    have := (KS.PK.mth_allIn_iff.1 hd) j (Nat.zero_le _) hj
     exact (Key.beq_iff).1 this
   have := (idx_eq_iff hF hjn hjn).1 (hg j hj)
   rw [planeAt, hk] at this

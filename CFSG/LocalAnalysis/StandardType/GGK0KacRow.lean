@@ -349,10 +349,6 @@ private theorem k0pAct_eq_self_of_getD (T : GGKacType) {a s : List ℕ}
 
 
 
-private theorem k0_marks_zero (T : GGKacType) :
-    (k0DiagOf T).marks.getD 0 0 = 1 := by
-  cases T <;> decide
-
 private theorem k0_idxNode_zero (r : ℕ) : idxNode (r := r) 0 = none := by
   simp [idxNode]
 
@@ -579,39 +575,6 @@ private theorem k0PermOfList_symm (T : GGKacType) {l : List ℕ}
     exact k0pInv_getD_of_perm (ha := hl) (hi := ht)
   rw [hinv, ← hlt, ← k0PermOfList_idxNode_of_lt T hl ht]
   exact Equiv.symm_apply_apply (k0PermOfList T l hl) (idxNode (r := (absTag T).rank) t)
-
-private theorem k0RepsAux_mem (stab : List (List ℕ)) (base : List ℕ) :
-    ∀ (fuel : ℕ) (as seenF acc : List (List ℕ)), (∀ a ∈ as, a ∈ stab) →
-      ∀ rho ∈ k0RepsAux stab base fuel as seenF acc,
-        (∃ a ∈ stab, rho = k0pMul a base) ∨ rho ∈ acc := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro as seenF acc _ rho hrho
-      exact Or.inr hrho
-  | succ fuel ih =>
-      intro as seenF acc hsub rho hrho
-      cases as with
-      | nil => exact Or.inr hrho
-      | cons a rest =>
-          simp only [k0RepsAux] at hrho
-          split at hrho
-          · exact ih rest seenF acc (fun x hx => hsub x (by simp [hx])) rho hrho
-          · rcases ih rest _ (acc ++ [k0pMul a base]) (fun x hx => hsub x (by simp [hx]))
-              rho hrho with h | h
-            · exact Or.inl h
-            · rcases List.mem_append.mp h with h' | h'
-              · exact Or.inr h'
-              · refine Or.inl ⟨a, hsub a (by simp), ?_⟩
-                simp only [List.mem_singleton] at h'
-                exact h'
-
-private theorem k0Reps_mem {stab : List (List ℕ)} {base rho : List ℕ}
-    (h : rho ∈ k0Reps stab base) : ∃ a ∈ stab, rho = k0pMul a base := by
-  rcases k0RepsAux_mem stab base (stab.length + 1) stab [] [] (fun x hx => hx) rho h with
-    h' | h'
-  · exact h'
-  · simp at h'
 
 private theorem k0Reps_perm (T : GGKacType) {stab : List (List ℕ)} {base r : List ℕ}
     (hstab : ∀ b ∈ stab, b ∈ (k0DiagOf T).omega)
@@ -946,22 +909,6 @@ private theorem k0_ofFn_alcove_eq_self
       exact hi
     rw [List.getD_eq_getElem _ _ (by rw [List.length_ofFn]; exact hi'), List.getElem_ofFn,
       hval ⟨i, hi'⟩, Int.toNat_natCast]
-
-private theorem k0BaseAux_mem {rho0 s : List ℕ} :
-    ∀ {l : List (List ℕ)} {r : List ℕ}, k0BaseAux rho0 s l = some r →
-      (∃ a0 ∈ l, r = k0pMul a0 rho0) ∧ k0pAct r s = s := by
-  intro l
-  induction l with
-  | nil => intro r h; simp [k0BaseAux] at h
-  | cons a0 rest ih =>
-      intro r h
-      simp only [k0BaseAux] at h
-      split at h
-      · rename_i hact
-        simp only [Option.some.injEq] at h
-        exact ⟨⟨a0, by simp, h.symm⟩, h ▸ hact⟩
-      · obtain ⟨⟨a0', ha0', heq⟩, hact⟩ := ih h
-        exact ⟨⟨a0', by simp [ha0'], heq⟩, hact⟩
 
 private theorem k0_zpow_dot_eq_zpow_alcove
     (T : GGKacType) {p : ℕ}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,11 +12,6 @@ open QuadraticMap CFSG.Assembly.LowTwoRank
 section General
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
-
-theorem nondegenerate_polarBilin_of_forall {Q : QuadraticForm K V}
-    (h : ∀ v, (∀ w, polar Q v w = 0) → v = 0) : (polarBilin Q).Nondegenerate :=
-  ⟨fun v hv => h v fun w => by simpa using hv w,
-    fun w hw => h w fun v => by rw [polar_comm]; simpa using hw v⟩
 
 theorem nondegenerate_of_nondegenerate_polarBilin {Q : QuadraticForm K V}
     (h : (polarBilin Q).Nondegenerate) : Q.Nondegenerate := by
@@ -170,7 +166,7 @@ theorem polar_quadMinus_single_inr_inr_one (b c : K)
   simp
 
 theorem nondegenerate_polarBilin_quadPlus : (polarBilin (quadPlus n K)).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   ext x
   rcases x with j | j
   · rw [Pi.zero_apply, ← polar_quadPlus_single_inr n K v j]; exact hv _
@@ -190,7 +186,7 @@ theorem eq_smul_single_of_forall_polar_quadOdd {v : Fin n ⊕ Fin n ⊕ Unit →
 
 theorem nondegenerate_polarBilin_quadOdd (h2 : (2 : K) ≠ 0) :
     (polarBilin (quadOdd n K)).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   have hz : v (.inr (.inr ())) = 0 := by
     have := hv (Pi.single (.inr (.inr ())) 1)
     rw [polar_quadOdd_single_inr_inr] at this
@@ -220,7 +216,7 @@ theorem nondegenerate_quadOdd : (quadOdd n K).Nondegenerate := by
 
 theorem nondegenerate_polarBilin_quadMinus {b c : K} (hbc : b ^ 2 - 4 * c ≠ 0) :
     (polarBilin (quadMinus n K b c)).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   have e0 := hv (Pi.single (.inr (.inr 0)) 1)
   have e1 := hv (Pi.single (.inr (.inr 1)) 1)
   rw [polar_quadMinus_single_inr_inr_zero] at e0
@@ -311,3 +307,90 @@ theorem nondegenerate_polarBilin_quadMinus_of_two_ne_zero (h2 : (2 : K) ≠ 0) {
   nondegenerate_polarBilin_quadMinus n K (discr_ne_zero_of_two_ne_zero h2 h)
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.SeitzReduction.OmegaPilot
+open QuadraticMap
+open CFSG.LieType.Universal.Spin (quadPlus quadPlus_apply coe_quadPlus)
+set_option linter.unusedSectionVars false
+set_option linter.unusedSimpArgs false
+variable {F : Type} [Field F] {m : ℕ}
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.K155XOr.orth_quadPlus_single (s : Fin m ⊕ Fin m) : quadPlus m F (Pi.single s 1) = 0 := by
+  rcases s with k | k <;> simp [quadPlus_apply, Pi.single_apply]
+
+end CFSG.SeitzReduction.OmegaPilot
+
+namespace CFSG.RankThree.CentralLift
+open CFSG.LieType.Universal.Spin
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16t3_quadMinus_ne_zero {K : Type} [Field K] (n : ℕ) (b c : K) :
+    ∃ v, quadMinus n K b c v ≠ 0 := by
+  refine ⟨Pi.single (Sum.inr (Sum.inr 0)) 1, ?_⟩
+  rw [quadMinus_apply]
+  simp
+
+end CFSG.RankThree.CentralLift
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public theorem bmdual_quadPlus_sl_isometry (m f : ℕ)
+    (x : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f))
+    (c d : Fin m → GaloisField 2 f) :
+    Spin.quadPlus m (GaloisField 2 f)
+      (Sum.elim (Matrix.mulVec (x : Matrix (Fin m) (Fin m) (GaloisField 2 f)) c)
+        (Matrix.mulVec (Matrix.transpose
+          ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
+            Matrix (Fin m) (Fin m) (GaloisField 2 f))) d)) =
+      Spin.quadPlus m (GaloisField 2 f) (Sum.elim c d) := by
+  have hmul : Matrix.transpose ((x : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
+        Matrix (Fin m) (Fin m) (GaloisField 2 f)) *
+      Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
+        Matrix (Fin m) (Fin m) (GaloisField 2 f)) = 1 := by
+    rw [← Matrix.transpose_mul, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
+      Matrix.SpecialLinearGroup.coe_one, Matrix.transpose_one]
+  have hdot : Matrix.mulVec (x : Matrix (Fin m) (Fin m) (GaloisField 2 f)) c ⬝ᵥ
+      Matrix.mulVec (Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
+        Matrix (Fin m) (Fin m) (GaloisField 2 f))) d = c ⬝ᵥ d := by
+    rw [Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec, hmul, Matrix.vecMul_one]
+  simpa only [Spin.quadPlus_apply, Sum.elim_inl, Sum.elim_inr, dotProduct] using hdot
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.KGOm
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open QuadraticMap
+open scoped MatrixGroups commutatorElement Pointwise
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem polar_fieldMap (τ : K ≃+* K) (y z : Fin n ⊕ Fin n → K) :
+    polar (quadPlus n K) (fun m => τ (y m)) (fun m => τ (z m)) = τ (polar (quadPlus n K) y z) := by
+  rw [polar_quadPlus, polar_quadPlus, map_sum]
+  exact Finset.sum_congr rfl fun i _ => by simp only [map_add, map_mul]
+
+end CFSG.StandardType.KGOm
+
+namespace CFSG.StandardType.GGOppRadOmega
+open QuadraticMap
+open CFSG.LieType.Universal.Spin
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem polar_single_eq (v : Fin n ⊕ Fin n → K) (c : Fin n ⊕ Fin n) :
+    polar (quadPlus n K) v (Pi.single c 1) = v c.swap := by
+  rcases c with c | c
+  · exact polar_quadPlus_single_inl n K v c
+  · exact polar_quadPlus_single_inr n K v c
+
+end CFSG.StandardType.GGOppRadOmega
+
+namespace CFSG.CGT.Foote82.BranchB
+
+public theorem coe_quadMinus₆ :
+    ⇑(CFSG.LieType.Universal.Spin.quadMinus (2 + 1) (ZMod 2) (1 : ZMod 2) 1) =
+      CFSG.Open.StatedQuadMinus (2 + 1) (ZMod 2) 1 1 :=
+  CFSG.LieType.Universal.Spin.coe_quadMinus (2 + 1) (ZMod 2) 1 1
+
+end CFSG.CGT.Foote82.BranchB

@@ -4,6 +4,11 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15418Triple
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Inv
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma116
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Apply
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,17 +33,6 @@ theorem not_le_pCoreOf {L : Subgroup G} (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.
     rfl
   rw [key a, key b]
 
-theorem not_mem_of_orderOf_eq_three {P : Subgroup G} (hP : IsPGroup 2 P) {y : G}
-    (hy : orderOf y = 3) : y ∉ P := by
-  intro hyP
-  obtain ⟨m, hm⟩ := hP ⟨y, hyP⟩
-  have hym : y ^ 2 ^ m = 1 := by
-    have := congrArg Subtype.val hm
-    simpa using this
-  have hdvd : 3 ∣ 2 ^ m := hy ▸ orderOf_dvd_of_pow_eq_one hym
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
-  omega
-
 theorem quasithinIsSylowTwo_map {L S : Subgroup G} (hS : IsSylowTwoOf S L) :
     quasithinIsSylowTwo ((S.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) :=
   ⟨(hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm).map _, fun h =>
@@ -56,7 +50,7 @@ theorem quotConj_ne_one {L : Subgroup G} (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG
   refine hLz.ge.trans ?_
   rw [Subgroup.commutator_le]
   intro l hl w hw
-  rcases eq_one_or_eq_of_mem_zpowers hz2 hw with rfl | rfl
+  rcases mem_zpowers_involution hz2 hw with rfl | rfl
   · simp
   · have h := (quotConj_eq_one_iff hz).mp h1 l⁻¹ (L.inv_mem hl)
     have hN := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hl
@@ -91,12 +85,12 @@ theorem X_le_normalizer (hC : Comp15420 s I₀ L y) :
   refine hC.le.trans (conjClosure_le fun g hg l hl => ?_)
   have hL' : L.map (MulAut.conj g).toMonoidHom ∈ cComp I₀ := by
     have h1 := cComp_map_mulEquiv (MulAut.conj g) hC.mem
-    rwa [map_conj_eq_self_of_mem hg.2] at h1
+    rwa [map_conj_self_of_mem hg.2] at h1
   exact le_normalizer_of_mem_cComp hC.mem hL' ⟨l, hl, rfl⟩
 
 theorem not_mem_pCoreOf (hC : Comp15420 s I₀ L y) : y ∉ pCoreOf 2 L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact L15420.not_mem_of_orderOf_eq_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
+  exact not_mem_of_orderOf_eq_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
     hC.y_order
 
 end Comp15420
@@ -111,7 +105,7 @@ theorem exists_lemma115Hyp (hyp : MultipleCentralizerHypothesis G T) (h17 : Stmt
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set B := pCoreOf 2 I₀ with hBdef
   set H := Subgroup.normalizer (B : Set G) with hHdef
-  have hBT : B ≤ T ⊓ I₀ := L15420.pCoreOf_le_of_isSylowTwoOf c.sylow
+  have hBT : B ≤ T ⊓ I₀ := pCoreOf_le_of_isSylowTwoOf c.sylow
   have hI₀H : I₀ ≤ H := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I₀
   have hBH : B ≤ pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl
@@ -140,7 +134,7 @@ theorem false_of_isComponentIn (facts : Facts15420) (hyp : MultipleCentralizerHy
   have hyX : y ∈ s.X := hC.y_mem.1
   have hyL : y ∈ L := hC.y_mem.2
   have hZT : ∀ z ∈ Z, z ∈ T ∧ z ∈ Subgroup.centralizer (T : Set G) := fun z hz =>
-    L15420.omegaOneCenter_le_center T hz
+    B2F.omegaOneCenter_le_inf_centralizer T hz
   have hZ2 : ∀ z ∈ Z, z * z = 1 := fun z hz => by
     rw [← sq]
     exact sq_eq_one_of_mem_omegaOneCenter T hz
@@ -160,7 +154,7 @@ theorem false_of_isComponentIn (facts : Facts15420) (hyp : MultipleCentralizerHy
     L15420.quotConj_ne_one hq (hZN z hz) (hZ2 z hz) (hact z hz hz1).2
   set TL := (T ⊓ I₀) ⊓ L with hTLdef
   have hTL : IsSylowTwoOf TL L :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hC.mem) c.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hC.mem) c.sylow
   set Sb := (TL.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) with hSbdef
   have hSb : quasithinIsSylowTwo Sb := L15420.quasithinIsSylowTwo_map hTL
   have hfix : ∀ z (hz : z ∈ Z), ∀ x ∈ Sb, L15420.quotConj L z (hZN z hz) x = x := by
@@ -282,7 +276,7 @@ theorem false_of_isComponentIn (facts : Facts15420) (hyp : MultipleCentralizerHy
       IsPGroup.to_sup_of_normal_right' (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 s.X)
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
         (hNL.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
-    refine L15420.not_mem_of_orderOf_eq_three h2grp hC.y_order ?_
+    refine not_mem_of_orderOf_eq_three h2grp hC.y_order ?_
     rw [← e]
     exact Subgroup.mul_mem_sup ((pCoreOf 2 s.X).inv_mem hmQ) hq₀
   ·

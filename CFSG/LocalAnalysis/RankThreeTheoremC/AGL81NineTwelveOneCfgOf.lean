@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTwelveOneSection
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTwelveOneLayer
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Generic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

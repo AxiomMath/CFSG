@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoPerOffenderSemi
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoPerOffenderG2Std
 import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFDescent
 import CFSG.Quasithin.Background.SmithB42G2FRank
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -51,10 +52,6 @@ theorem nontrivial_cayleyGroup (hq : 1 < Nat.card K) : Nontrivial ↥(cayleyGrou
   have : Finite ↥(cayleyGroup K) := Nat.finite_of_card_ne_zero (by omega)
   exact Finite.one_lt_card_iff_nontrivial.mp h1
 
-private theorem natCard_eq_two_pow_finrank (V : Type) [AddCommGroup V] [Module (ZMod 2) V]
-    [Module.Finite (ZMod 2) V] : Nat.card V = 2 ^ Module.finrank (ZMod 2) V := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V), Nat.card_zmod]
-
 omit [Finite K] in
 theorem dispRank_eq_mul_rank_of_natural (hK : Nat.card K = 2 ^ f)
     (π : ↥(cayleyGroup K) →* (M ≃ₗ[ZMod 2] M)) (φ : M ≃+ (Ix3 → K))
@@ -65,7 +62,7 @@ theorem dispRank_eq_mul_rank_of_natural (hK : Nat.card K = 2 ^ f)
   set N : (Ix3 → K) →ₗ[K] (Ix3 → K) := (repQ z - 1).mulVecLin with hN
   set R := LinearMap.range ((π z).toLinearMap - 1) with hR
   have hφR : ∀ w : M, φ (((π z).toLinearMap - 1) w) = N (φ w) := fun w => by
-    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, LinearEquiv.coe_coe, hφ, hN,
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, LinearEquiv.coe_toLinearMap, hφ, hN,
       Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, repQ_mulVec]
   have hcard : Nat.card R = Nat.card (LinearMap.range N) := by
     refine Nat.card_congr
@@ -78,10 +75,10 @@ theorem dispRank_eq_mul_rank_of_natural (hK : Nat.card K = 2 ^ f)
     · obtain ⟨u, hu⟩ := s.2
       refine ⟨φ.symm u, φ.injective ?_⟩
       rw [hφR, φ.apply_symm_apply, hu, φ.apply_symm_apply]
-  have h1 : Nat.card R = 2 ^ dispRank (π z) := natCard_eq_two_pow_finrank R
+  have h1 : Nat.card R = 2 ^ dispRank (π z) := natCard_eq_two_pow_finrank' R
   have h2 : Nat.card (LinearMap.range N) = 2 ^ (f * (repQ z - 1).rank) := by
     rw [Module.natCard_eq_pow_finrank (K := K), hK, ← pow_mul]
-    rfl
+    rw [hN, Matrix.finrank_range_mulVecLin]
   rw [hcard, h2] at h1
   exact (Nat.pow_right_injective le_rfl h1).symm
 
@@ -276,10 +273,10 @@ theorem two_mul_le_dispRank_of_natural
     have hM6 : Nat.card M = 2 ^ (6 * f) := by
       rw [Nat.card_congr ψ₆.toEquiv, Nat.card_fun, Nat.card_fin, hK, ← pow_mul, mul_comm]
     have hdimM : Module.finrank (ZMod 2) M = 6 * f := by
-      rw [natCard_eq_two_pow_finrank M] at hM6
+      rw [natCard_eq_two_pow_finrank' M] at hM6
       exact Nat.pow_right_injective le_rfl hM6
     have hdimK : Module.finrank (ZMod 2) ↥(LinearMap.ker (a.toLinearMap - 1)) = 3 * f := by
-      have h1 := natCard_eq_two_pow_finrank ↥(LinearMap.ker (a.toLinearMap - 1))
+      have h1 := natCard_eq_two_pow_finrank' ↥(LinearMap.ker (a.toLinearMap - 1))
       rw [hCa] at h1
       rw [h1, Nat.card_fun, Nat.card_fin, hK, ← pow_mul, ← pow_mul] at hfix
       have h2 := Nat.pow_right_injective le_rfl hfix

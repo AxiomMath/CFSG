@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D2
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Conn
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,8 +32,8 @@ theorem exists_conj_le_of_imgOf_le {X P Q : Subgroup G} (hQX : Q ≤ X)
       imgOf X P)]
     intro q hq
     exact hle (mem_map_of_mem _ hq)
-  obtain ⟨Q₁, hQ₁, hQQ₁⟩ := exists_isSylowOf_le hQ' hQle
-  obtain ⟨c, hc, hcQ⟩ := CFSG.ComponentClassification.Asc76.L26.IsSylowOf.exists_conj_mem hsyl hQ₁
+  obtain ⟨Q₁, hQ₁, hQQ₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hQ' hQle
+  obtain ⟨c, hc, hcQ⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hsyl hQ₁
   have hc' : c ∈ ((CFSG.Assembly.oddCore X ⊔ P' : Subgroup X) : Set X) := hc
   rw [Subgroup.normal_mul] at hc'
   obtain ⟨o, ho, p, hp, rfl⟩ := hc'
@@ -70,7 +73,7 @@ theorem membersIn_inv (hΩ : Assumption41 Ω) (X : Subgroup G) :
     ∀ J ∈ {L | L ∈ Ω ∧ L ≤ X}, ∀ x ∈ X,
       AschbacherTightEmbedding.rightConjugate J x ∈ {L | L ∈ Ω ∧ L ≤ X} := by
   rintro J ⟨hJ, hJX⟩ x hx
-  refine ⟨hΩ.conj_mem J hJ x, (rightConjugate_le_rightConjugate hJX x).trans ?_⟩
+  refine ⟨hΩ.conj_mem J hJ x, (AschbacherTheorem3.rightConjugate_le_rightConjugate hJX x).trans ?_⟩
   rw [(rightConjugate_eq_self_iff X x).mpr (le_normalizer hx)]
 
 theorem sec4W_le_of_omegaD_le (hΩ : Assumption41 Ω) {S X : Subgroup G} (hS : IsSylowOf 2 S ⊤)
@@ -91,7 +94,7 @@ theorem imgOf_sec4W_eq (hΩ : Assumption41 Ω) {S X : Subgroup G} (hS : IsSylowO
   set π := QuotientGroup.mk' (CFSG.Assembly.oddCore X) with hπ
   have hWX : W ≤ X := sec4W_le_of_omegaD_le hΩ hS hD
   have hΩ' := assumption41_imgΩ hΩ (show {L | L ∈ Ω ∧ L ≤ X} ⊆ Ω from fun L hL => hL.1) (membersIn_inv hΩ X) hgen
-  obtain ⟨S', hS', hP₀S'⟩ := exists_isSylowOf_le hP₀.isPGroup (le_top : P₀ ≤ ⊤)
+  obtain ⟨S', hS', hP₀S'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hP₀.isPGroup (le_top : P₀ ≤ ⊤)
   have hWS' : sec4W Ω S' = W := sec4W_eq_of_le hΩ hS hS' (hWP₀.trans hP₀S')
   apply le_antisymm
   ·
@@ -154,7 +157,7 @@ theorem MinCounter.imgOf_sec4W_normal {S : Subgroup G} (hM : MinCounter Ω S) {X
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hΩ := hM.assumption
   have hWX := sec4W_le_of_omegaD_le hΩ hM.sylow hD
-  obtain ⟨P₀, hP₀, hWP₀⟩ := exists_isSylowOf_le (hM.sylow.isPGroup.to_le (sec4W_le S)) hWX
+  obtain ⟨P₀, hP₀, hWP₀⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (hM.sylow.isPGroup.to_le (sec4W_le S)) hWX
   have hS₀ : IsSylowOf 2 (imgOf X P₀) ⊤ := by
     have := isSylowOf_imgOf hP₀ le_rfl
     rwa [imgOf_self] at this
@@ -188,25 +191,25 @@ theorem MinCounter.mem_omegaD_of_le {S : Subgroup G} (hM : MinCounter Ω S) {X :
   have hWX := sec4W_le_of_omegaD_le hΩ hM.sylow hD
   have hWn := hM.imgOf_sec4W_normal hX hgen hD
   set B : Subgroup G := W ⊔ oddCoreIn X with hB
-  have hBX : B ≤ X := sup_le hWX (oddCoreIn_le X)
+  have hBX : B ≤ X := sup_le hWX (Asc76X.oddCoreIn_le X)
   obtain ⟨T, hT⟩ := exists_isSylowOf 2 L
   have hTX : T ≤ X := hT.le.trans hLX
   have hTB : T ≤ normalizer (B : Set G) := by
     intro x hx
     have hxX := hTX hx
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rw [map_le_iff_le_comap]
     refine sup_le (fun w hw => ?_) (fun o ho => ?_)
     · have h1 := conj_mem_sup_of_mem_normalizer_imgOf hWX hxX
         ((normalizer_eq_top_iff.mpr hWn).ge (mem_top _)) w hw
       simpa [MulAut.conj_apply] using h1
     · have := (mem_normalizer_iff.mp (le_normalizer_oddCoreIn X hxX) o).mp ho
-      exact mem_sup_right (by simpa [MulAut.conj_apply] using this)
+      exact Subgroup.mem_sup_right (by simpa [MulAut.conj_apply] using this)
   obtain ⟨P, hP, hTP⟩ := exists_isSylowOf_normalized hT.isPGroup hTB
   have hPimg : imgOf X P ≤ imgOf X W :=
     (imgOf_mono hP.le).trans (imgOf_sup_oddCoreIn_le hWX)
   obtain ⟨o, ho, hoP⟩ := exists_conj_le_of_imgOf_le (hP.le.trans hBX) hW2 hP.isPGroup hPimg
-  obtain ⟨W₁, hW₁, hWW₁⟩ := exists_isSylowOf_le hW2 (le_sup_left : W ≤ B)
+  obtain ⟨W₁, hW₁, hWW₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hW2 (le_sup_left : W ≤ B)
   have hcard : Nat.card W ≤ Nat.card P := by
     rw [hP.card_eq, ← hW₁.card_eq]
     exact card_le_of_le hWW₁
@@ -221,7 +224,7 @@ theorem MinCounter.mem_omegaD_of_le {S : Subgroup G} (hM : MinCounter Ω S) {X :
       exact hcard
   have hON := oddCoreIn_le_normalizer_of_le hΩ hL hLX
   refine ⟨hL, AschbacherTightEmbedding.rightConjugate T o⁻¹, ?_, ?_⟩
-  · have h1 := isSylowOf_rightConjugate hT o⁻¹
+  · have h1 := FourEight.isSylowOf_rightConjugate' hT o⁻¹
     rwa [(rightConjugate_eq_self_iff L _).mpr (inv_mem (hON ho))] at h1
   · rw [← hPW]
     intro y hy

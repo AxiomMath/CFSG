@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusChecks
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusTypes
 public import CFSG.LocalAnalysis.StandardType.GGQ2InLLeafSel
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtCoverFrame
+import CFSG.Init.Data.Nat.Fold
 
 public section
 
@@ -24,24 +25,8 @@ private theorem lin_sgnN_mul_self (w : Chk.LinW) (i : ℕ) :
     (Chk.sgnN w i : ZMod 3) * (Chk.sgnN w i : ZMod 3) = 1 := by
   rcases lin_sgnN_eq w i with h | h <;> rw [h] <;> norm_num
 
-private theorem lin_sgnN_ne_zero (w : Chk.LinW) (i : ℕ) : (Chk.sgnN w i : ZMod 3) ≠ 0 := by
+public theorem lin_sgnN_ne_zero (w : Chk.LinW) (i : ℕ) : (Chk.sgnN w i : ZMod 3) ≠ 0 := by
   rcases lin_sgnN_eq w i with h | h <;> rw [h] <;> norm_num
-
-private theorem lin_nat_all_eq_true_iff {n : ℕ} {f : (i : ℕ) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  induction n with
-  | zero => rw [Nat.all_zero]; simp
-  | succ n ih =>
-    rw [Nat.all_succ, Bool.and_eq_true]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_or_ge i n with h | h
-      · exact ih.mp h1 i h
-      · have : i = n := by omega
-        subst this
-        simpa using h2
-    · intro h
-      exact ⟨ih.mpr fun i hi => h i (by omega), h n (by omega)⟩
 
 private theorem lin_testBit_shiftLeft_one (i j : ℕ) :
     ((1 : ℕ) <<< j).testBit i = true ↔ j = i := by
@@ -94,8 +79,8 @@ private theorem lin_typeOK_pair {r : ℕ} (h : Chk.typeOK T r w = true)
     Chk.sgnN w i * Chk.sgnN w j * (T.pair[Chk.nodeN w i]!)[Chk.nodeN w j]! =
       Chk.cartanN w.tc w.n i j := by
   simp only [Chk.typeOK, Bool.and_eq_true, beq_iff_eq] at h
-  have hinner := lin_nat_all_eq_true_iff.mp h.2 i i.2
-  exact beq_iff_eq.mp (lin_nat_all_eq_true_iff.mp hinner j j.2)
+  have hinner := nat_all_iff.mp h.2 i i.2
+  exact beq_iff_eq.mp (nat_all_iff.mp hinner j j.2)
 
 @[expose] def nodeRoot (m : Fin 6) (w : Chk.LinW)
     (hw : ∀ i : Fin (Chk.rkN w.tc w.n), Chk.nodeN w i < nroots m) (i : Fin (Chk.rkN w.tc w.n)) :

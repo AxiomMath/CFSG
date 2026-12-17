@@ -15,15 +15,6 @@ open scoped commutatorElement Pointwise
 
 variable {W : Type} [CommGroup W]
 
-private lemma s168e3_cyc_mem_stabSub_of_map_eq {U : Subgroup W} {g : MulAut W}
-    (h : U.map g.toMonoidHom = U) : g ∈ stabSub U := by
-  intro u
-  constructor
-  · intro hu
-    exact (Subgroup.mem_map_iff_mem (f := g.toMonoidHom) g.injective).mp (h.symm ▸ hu)
-  · intro hu
-    exact h ▸ (Subgroup.mem_map_iff_mem (f := g.toMonoidHom) g.injective).mpr hu
-
 private lemma s168e3_cyc7_x_invariant_map {A L : Subgroup (MulAut W)} {x g : MulAut W}
     {U : Subgroup W} (hLx : L = Subgroup.zpowers x)
     (hLn : ∀ g ∈ A, L.map (MulAut.conj g).toMonoidHom = L)
@@ -99,8 +90,8 @@ theorem s168e3_cyc7_main [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.car
     s168e3_cyc7_blocks hW hcard hx7 hfpf hinv
   have hxmap₁ : W₁.map x.toMonoidHom = W₁ := (hcomm x rfl).1
   have hxmap₂ : W₂.map x.toMonoidHom = W₂ := (hcomm x rfl).2
-  have hx₁ : x ∈ stabSub W₁ := s168e3_cyc_mem_stabSub_of_map_eq hxmap₁
-  have hx₂ : x ∈ stabSub W₂ := s168e3_cyc_mem_stabSub_of_map_eq hxmap₂
+  have hx₁ : x ∈ stabSub W₁ := s16e_twoO_mem_stabSub hxmap₁
+  have hx₂ : x ∈ stabSub W₂ := s16e_twoO_mem_stabSub hxmap₂
   have hW₁neW₂ : W₁ ≠ W₂ := by
     intro h
     have hbot : W₁ = ⊥ := by
@@ -114,10 +105,10 @@ theorem s168e3_cyc7_main [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.car
     exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc).2 x hxL).symm
   have hCstab₁ : C ≤ stabSub W₁ := by
     intro c hc
-    exact s168e3_cyc_mem_stabSub_of_map_eq (hcomm c (hCx c hc)).1
+    exact s16e_twoO_mem_stabSub (hcomm c (hCx c hc)).1
   have hCstab₂ : C ≤ stabSub W₂ := by
     intro c hc
-    exact s168e3_cyc_mem_stabSub_of_map_eq (hcomm c (hCx c hc)).2
+    exact s16e_twoO_mem_stabSub (hcomm c (hCx c hc)).2
   have hn₁ : ∃ y ∈ W₁, x y ≠ y := by
     by_contra h
     push Not at h
@@ -247,7 +238,7 @@ theorem s168e3_cyc7_main [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.car
       exact Subgroup.mem_map.mpr ⟨y, hy, hfixx y hy⟩
   have hxinv : ∀ u ∈ commSub ⊤ K, x u ∈ commSub ⊤ K := by
     intro u hu
-    have hmap := CFSG.Quasithin.Asc81c.commSub_map_conj K x
+    have hmap := s15_Infra_commSub_top_map_conj K x
     rw [hKx] at hmap
     rw [hmap]
     exact Subgroup.mem_map_of_mem x.toMonoidHom hu
@@ -306,7 +297,7 @@ theorem s168e3_cyc7_main [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.car
       · intro y hy
         exact Subgroup.mem_map.mpr ⟨y, hy, hfixt y hy⟩
     have hW₁t : (commSub ⊤ K).map t.toMonoidHom = commSub ⊤ K := by
-      have hmap := CFSG.Quasithin.Asc81c.commSub_map_conj K t
+      have hmap := s15_Infra_commSub_top_map_conj K t
       rw [hKtmap] at hmap
       exact hmap.symm
     rw [hKW] at hW₁t

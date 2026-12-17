@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150LieChev
 import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Alt
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -53,43 +54,43 @@ section Fixed
 variable {n : ℕ} {τ : Perm (Fin n)}
 
 theorem k150_goodAll_alternating_of_card_gt {J : Type} [Group J] {m : ℕ}
-    (hk : Multiset.card τ.cycleType ≤ 4) (hΩ : Fintype.card ↥(τ.supportᶜ) ≤ m)
+    (hk : Multiset.card τ.cycleType ≤ 4) (hΩ : Fintype.card ↥(τ.supportFinsetᶜ) ≤ m)
     (hJ : m.factorial < Nat.card J) : GoodAllFor J (autFix (conjPerm n τ)) := by
-  let ψ : alternatingGroup ↥(τ.supportᶜ) ≃* (alternatingGroup.ofSubtype τ.supportᶜ).range :=
+  let ψ : alternatingGroup ↥(τ.supportFinsetᶜ) ≃* (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range :=
     MonoidHom.ofInjective alternatingGroup.ofSubtype_injective
-  refine k150_goodAll_of_perfect_le (E := (alternatingGroup.ofSubtype τ.supportᶜ).range)
+  refine k150_goodAll_of_perfect_le (E := (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range)
     (fun K hK hKp => have := hKp; le_range_ofSubtype_of_card_cycleType_le hk hK) fun hdvd => ?_
-  have hle : Nat.card (alternatingGroup.ofSubtype τ.supportᶜ).range ≤ m.factorial := by
+  have hle : Nat.card (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range ≤ m.factorial := by
     rw [← Nat.card_congr ψ.toEquiv]
-    calc Nat.card (alternatingGroup ↥(τ.supportᶜ)) ≤ Nat.card (Perm ↥(τ.supportᶜ)) :=
+    calc Nat.card (alternatingGroup ↥(τ.supportFinsetᶜ)) ≤ Nat.card (Perm ↥(τ.supportFinsetᶜ)) :=
           Subgroup.card_le_card_group _
-      _ = (Fintype.card ↥(τ.supportᶜ)).factorial := by
+      _ = (Fintype.card ↥(τ.supportFinsetᶜ)).factorial := by
           rw [Nat.card_perm, Nat.card_eq_fintype_card]
       _ ≤ m.factorial := Nat.factorial_le hΩ
-  have hpos : 0 < Nat.card (alternatingGroup.ofSubtype τ.supportᶜ).range := Nat.card_pos
+  have hpos : 0 < Nat.card (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range := Nat.card_pos
   have hge := Nat.le_of_dvd hpos hdvd
   omega
 
 theorem k150_goodAll_alternating_a7 (hk : Multiset.card τ.cycleType ≤ 4)
-    (hΩ : Fintype.card ↥(τ.supportᶜ) ≤ 9) (h7 : Fintype.card ↥(τ.supportᶜ) ≠ 7) :
+    (hΩ : Fintype.card ↥(τ.supportFinsetᶜ) ≤ 9) (h7 : Fintype.card ↥(τ.supportFinsetᶜ) ≠ 7) :
     GoodAllFor (alternatingGroup (Fin 7)) (autFix (conjPerm n τ)) := by
-  by_cases h6 : Fintype.card ↥(τ.supportᶜ) ≤ 6
+  by_cases h6 : Fintype.card ↥(τ.supportFinsetᶜ) ≤ 6
   · refine k150_goodAll_alternating_of_card_gt (m := 6) hk h6 ?_
-    rw [k150_card_alternating_seven]
+    rw [card_alt7]
     decide
-  · have h8 : 8 ≤ Fintype.card ↥(τ.supportᶜ) := by omega
-    let ψ : alternatingGroup ↥(τ.supportᶜ) ≃* (alternatingGroup.ofSubtype τ.supportᶜ).range :=
+  · have h8 : 8 ≤ Fintype.card ↥(τ.supportFinsetᶜ) := by omega
+    let ψ : alternatingGroup ↥(τ.supportFinsetᶜ) ≃* (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range :=
       MonoidHom.ofInjective alternatingGroup.ofSubtype_injective
-    have : IsSimpleGroup (alternatingGroup ↥(τ.supportᶜ)) :=
+    have : IsSimpleGroup (alternatingGroup ↥(τ.supportFinsetᶜ)) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card]; omega)
-    have : IsSimpleGroup (alternatingGroup.ofSubtype τ.supportᶜ).range := ψ.symm.isSimpleGroup
+    have : IsSimpleGroup (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range := ψ.symm.isSimpleGroup
     refine k150_goodAll_of_le_simple (range_ofSubtype_le_autFix τ) ⟨fun e => ?_⟩
       (fun K hK hKp => have := hKp; le_range_ofSubtype_of_card_cycleType_le hk hK)
-    have : Nontrivial ↥(τ.supportᶜ) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-    have hc : Nat.card (alternatingGroup ↥(τ.supportᶜ)) = 2520 := by
-      rw [Nat.card_congr (ψ.toEquiv.trans e.toEquiv), k150_card_alternating_seven]
+    have : Nontrivial ↥(τ.supportFinsetᶜ) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+    have hc : Nat.card (alternatingGroup ↥(τ.supportFinsetᶜ)) = 2520 := by
+      rw [Nat.card_congr (ψ.toEquiv.trans e.toEquiv), card_alt7]
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card] at hc
-    have h40320 : (8 : ℕ).factorial ≤ (Fintype.card ↥(τ.supportᶜ)).factorial :=
+    have h40320 : (8 : ℕ).factorial ≤ (Fintype.card ↥(τ.supportFinsetᶜ)).factorial :=
       Nat.factorial_le h8
     have : (8 : ℕ).factorial = 40320 := rfl
     omega
@@ -99,7 +100,7 @@ end Fixed
 private theorem k150_alt_order_three {n : ℕ} (hn : n ≤ 12) (s : alternatingGroup (Fin n))
     (hs : orderOf s = 3) :
     ∃ τ : Perm (Fin n), MulAut.conj s = conjPerm n τ ∧ Multiset.card τ.cycleType ≤ 4 ∧
-      ∃ k : ℕ, 1 ≤ k ∧ 3 * k ≤ n ∧ Fintype.card ↥(τ.supportᶜ) = n - 3 * k := by
+      ∃ k : ℕ, 1 ≤ k ∧ 3 * k ≤ n ∧ Fintype.card ↥(τ.supportFinsetᶜ) = n - 3 * k := by
   have hconj : MulAut.conj s = conjPerm n (s : Perm (Fin n)) := by
     ext x
     rw [conjPerm_apply]
@@ -125,15 +126,15 @@ private theorem k150_alt_order_three {n : ℕ} (hn : n ≤ 12) (s : alternatingG
     · rfl
   set k := Multiset.card τ.cycleType with hk
   have hrep : τ.cycleType = Multiset.replicate k 3 := Multiset.eq_replicate.mpr ⟨rfl, hmem⟩
-  have hsupp : τ.support.card = 3 * k := by
+  have hsupp : τ.supportFinset.card = 3 * k := by
     rw [← sum_cycleType, hrep, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   have hsum : 3 * k ≤ n := by
-    have := τ.support.card_le_univ
+    have := τ.supportFinset.card_le_univ
     rw [Fintype.card_fin] at this
     omega
   have hk1 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr fun h0 =>
     hτ1 (card_cycleType_eq_zero.mp (by rw [← hk]; exact h0))
-  have hΩ : Fintype.card ↥(τ.supportᶜ) = n - 3 * k := by
+  have hΩ : Fintype.card ↥(τ.supportFinsetᶜ) = n - 3 * k := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hsupp]
   exact ⟨τ, hconj, by omega, k, hk1, hsum, hΩ⟩
 

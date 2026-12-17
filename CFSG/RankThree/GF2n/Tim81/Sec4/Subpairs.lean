@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec41List
 public import CFSG.Quasithin.Background.G2A5Iso
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec41Split
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -48,7 +49,7 @@ private theorem imgK_le_normalizer_of_le_normalizer {S : Subgroup G} (hPH : Pc M
   have hsN : (s : G) ∈ Subgroup.normalizer (Pc M V : Set G) := hSN hs
   have hconjP : conjSubgroup (s : G) (Pc M V) = Pc M V :=
     mem_normalizer_iff_conjSubgroup_eq.mp hsN
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   calc conjSubgroup (piK V H s) (imgK V H (Pc M V))
       = imgK V H (conjSubgroup (s : G) (Pc M V)) := (imgK_conjSubgroup s.2 hPH).symm
     _ = imgK V H (Pc M V) := by rw [hconjP]
@@ -543,7 +544,7 @@ private theorem center_eq_bot_of_alt5_injective
     Subgroup.center (HBar V X) = ⊥ := by
   have eZ : HBar V X ⧸ Subgroup.center (HBar V X) ≃* alternatingGroup (Fin 5) :=
     (MulEquiv.ofBijective α ⟨hα_inj, hα_surj⟩).symm
-  obtain ⟨e5⟩ := sl2_four_equiv_alt5 (GaloisField 2 2) card_gf4 card_sl2_gf4
+  obtain ⟨e5⟩ := sl2_four_equiv_alt5 (GaloisField 2 2) card_galoisField_two_two card_sl2_gf4
   let T : Subgroup (HBar V X) := imgK V X (Pc M V)
   have hT : Assembly.IsElemAbelian 2 T := isElemAbelian_imgK h hPX hVX
   have hgen : Subgroup.normalClosure (T : Set (HBar V X)) = ⊤ :=
@@ -562,7 +563,7 @@ private theorem center_eq_bot_of_alt5_injective
   have : Fintype (GaloisField 2 2) := Fintype.ofFinite _
   have hL2 : IsL2OrSzGroup (HBar V X ⧸ Subgroup.center (HBar V X)) := by
     refine Or.inl ⟨GaloisField 2 2, inferInstance, inferInstance, inferInstance, ?_, ?_⟩
-    · rw [← Nat.card_eq_fintype_card, card_gf4]
+    · rw [← Nat.card_eq_fintype_card, card_galoisField_two_two]
     · exact ⟨eZ.trans e5.symm⟩
   exact hCT (HBar V X) T (Subgroup.center (HBar V X)) hT hgen hTI hwc (le_refl _) hL2
 

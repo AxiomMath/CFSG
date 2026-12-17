@@ -76,7 +76,7 @@ theorem fz_oddLie_or_mathieu_of_quaternion (hCIT : ClassicalInvolutionTheoremMod
   have hnorm : (J.subgroupOf (centralizer ({z} : Set G))).Normal :=
     (normal_subgroupOf_iff_le_normalizer hJz).2 (centralizer_le_normalizer_fzCClosure z R)
   have hsub : CFSG.Open.IsSubnormal J (centralizer ({z} : Set G)) :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hJz hnorm
+    Quasithin.A3.subnormal_of_normal hJz hnorm
   have hcard : Nat.card R = 2 ^ 3 := by
     rw [Nat.card_congr e0.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
     norm_num

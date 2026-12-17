@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Sporadic.ONOddCore.LiftGraph
-public import CFSG.Sporadic.ONOddCore.LiftCount
+import Certificates.Kernel.Sporadic.OddCore.ON2121T
+public import CFSG.Sporadic.ONOddCore.LiftCountInputs
 
 public noncomputable section
 
@@ -29,20 +30,15 @@ theorem fst_image_lift
   · rintro ⟨j, hj, rfl⟩
     exact ⟨_, ⟨j, hj, rfl⟩, rfl⟩
 
-theorem exists_liftHom
-    {k : ℕ} (hk : k < 12) {e : LiftEntry} (he : e ∈ (recK k).lifts) :
-    ∃ φ : onM →* onM, ∀ i < 3, φ (hGen i) = liftImg e i :=
-  exists_liftHom_res hk he
-
 @[expose] def liftHom
     {k : ℕ} (hk : k < 12) {e : LiftEntry} (he : e ∈ (recK k).lifts) :
     onM →* onM :=
-  Classical.choose (exists_liftHom hk he)
+  Classical.choose (CFSG.Sporadic.ONOddCore.exists_liftHom_res hk he)
 
 theorem liftHom_gen
     {k : ℕ} (hk : k < 12) {e : LiftEntry} (he : e ∈ (recK k).lifts) {i : ℕ}
     (hi : i < 3) : liftHom hk he (hGen i) = liftImg e i :=
-  Classical.choose_spec (exists_liftHom hk he) i hi
+  Classical.choose_spec (CFSG.Sporadic.ONOddCore.exists_liftHom_res hk he) i hi
 
 theorem hGens_map_liftHom
     {k : ℕ} (hk : k < 12) {e : LiftEntry} (he : e ∈ (recK k).lifts) :
@@ -85,12 +81,12 @@ theorem candOK_lift
   rw [hc] at hok
   simp only [candOK, Bool.and_eq_true, decide_eq_true_eq] at hok
   obtain ⟨hi, hall⟩ := hok
-  have he : (recK k).lifts.getD i default ∈ (recK k).lifts := getD_mem hi _
+  have he : (recK k).lifts.getD i default ∈ (recK k).lifts := AGLEmbedding.MaxD2.getD_mem_of_lt hi _
   refine ⟨hi, fun j hj => Subtype.ext ?_⟩
   have h := allBelowN_spec hall hj
   obtain ⟨hl, hw, -⟩ := lift_form hk he
   have hjl : j < ((recK k).lifts.getD i default).words.length := by rw [hl]; exact hj
-  have hrep := prep_posArr_h (hw _ (getD_mem hjl []))
+  have hrep := prep_posArr_h (hw _ (AGLEmbedding.MaxD2.getD_mem_of_lt hjl []))
   have hc2 := candImgs_getD hk a hj
   have e1 : (candImgs ((liftData.lw.getD k []).map (posArr nPts (wordArrs Data.MWords))).toArray
       a)[j]! = (candImgs ((liftData.lw.getD k []).map
@@ -102,7 +98,7 @@ theorem candOK_lift
 theorem exists_cand_of_lift
     {k : ℕ} (hk : k < 12) {i : ℕ} (hi : i < (recK k).lifts.length) :
     ∃ a < 64, (liftData.cands.getD k []).getD a default = .lift i := by
-  obtain ⟨hcount, hnodup⟩ := cand_count_cert
+  obtain ⟨hcount, hnodup⟩ := CertificateChecks.KernelSpor.ON2121.facts2121_proved
   have hlen : (liftIdxs (liftData.cands.getD k [])).length = (recK k).lifts.length := by
     have h1 := congrArg (fun l => l.getD k 0) hcount
     rw [List.getD_eq_getElem _ _ (by simpa using hk), List.getElem_map, List.getElem_range] at h1

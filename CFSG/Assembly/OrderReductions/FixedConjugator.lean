@@ -16,6 +16,7 @@ public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RingTheory.TensorProduct.Finite
 public import CFSG.Assembly.OrderReductions.FixedPairSylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -120,6 +121,6 @@ theorem invariant_sylows_conjugate_of_coprime {actor group : Type*}
     first second first_invariant second_invariant
   obtain ⟨element, conjugates⟩ := MulAction.exists_smul_eq group first second
   refine ⟨element, ?_⟩
-  rw [← CFSG.OrderReductions.FixedPairSylow.sylow_smul_subgroup_eq, conjugates]
+  rw [← sylow_smul_subgroup_eq, conjugates]
 
 end CFSG.OrderReductions.FixedConjugator

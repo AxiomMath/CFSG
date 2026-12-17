@@ -28,14 +28,11 @@ open CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG
 variable {n w : Nat} {PS PSI LR TR TRI : Nat → Nat} {kS kO nb BP NS CH : Nat}
   {S : Array (Array Nat)} {base : Array Nat} {D : List (List Int)}
 
-private theorem bAnd_eq' (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem perm_of_chainS (hQ : ChainS n w PS PSI LR TR TRI kS kO nb BP S base D NS CH) {j : Nat}
     (hj : j < kO) : ∃ g : Equiv.Perm (Fin n), imageList g = (unpack n w (PS j)).toList := by
   have hh := hQ.2.1
   unfold headK at hh
-  simp only [bAnd_eq', Bool.and_eq_true] at hh
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at hh
   obtain ⟨-, -, hko, -, hp, -⟩ := hh
   have hko' : kO ≤ kS := Nat.le_of_ble_eq_true hko
   exact ⟨_, imageList_of_prep (Orb.prep_of_rep (CFSG.Monster.B.Co2.rep_permOfArr
@@ -191,7 +188,7 @@ theorem ppair_sound (hQ : ChainS n w PS PSI LR TR TRI kS kO nb BP S base D NS CH
     rw [hbs, ← hbm] at hb'
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hb'
     exact i.2
-  obtain ⟨ρ, pρ, hρG⟩ := rep_of_sift hK hn hbv (R := d.R) (by rw [bAnd_eq', hRc, hRs]; rfl)
+  obtain ⟨ρ, pρ, hρG⟩ := rep_of_sift hK hn hbv (R := d.R) (by rw [Orb.bAnd_eq, hRc, hRs]; rfl)
   have hρ : imageList ρ = (unpack n w d.R).toList := imageList_of_prep pρ
   have hRl : [ρ].length = [d].length ∧ ∀ j < [d].length,
       imageList ([ρ].getD j 1) = (unpack n w ([d].getD j clsD0).R).toList := ⟨rfl, fun j hj => by
@@ -202,7 +199,7 @@ theorem ppair_sound (hQ : ChainS n w PS PSI LR TR TRI kS kO nb BP S base D NS CH
       obtain rfl : j = 0 := by simpa using hj
       change bAnd(canonK n w (mask w) (n * w) d.R,
         siftK n w (mask w) (n * w) (pidn n w) LR TRI BP nb 0 d.R) = true
-      rw [bAnd_eq', hRc, hRs]
+      rw [Orb.bAnd_eq, hRc, hRs]
       rfl) hRl hmx hmy hr hws hSC
   have hsizes := (chainK_reps3 hA.symm hB.symm hsz hcls hRl hmx
     (X := List.replicate ([d].map ClsD.c).sum #[]) (by simp)).2.1

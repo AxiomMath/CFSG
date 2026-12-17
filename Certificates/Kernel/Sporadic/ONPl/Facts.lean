@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.ONPv.Facts
 public import CFSG.Certificates.Kernel.Spor.ONPlSound
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.PlaneFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.LineStab
+import CFSG.Mathlib.Combinatorics.Quiver.Schreier
 
 public section
 
@@ -221,8 +222,8 @@ theorem coe_alpha_hgenP : ∀ k < 2, ((α (hgenP k) : Pv) : Equiv.Perm (Fin N)) 
     interval_cases k
     · exact hgen_zero.trans (by rw [items_main.1]; rfl)
     · exact hgen_one.trans (by rw [items_main.2.1]; rfl)
-  have m1 := map_evalWord α.toMonoidHom (fun h : Fin 7 => pvS h) (ptoLetters 7 (wd (OPV.D (77 + k))))
-  have m2 := map_evalWord Pv.subtype (fun h : Fin 7 => α (pvS h))
+  have m1 := CFSG.map_evalWord α.toMonoidHom (fun h : Fin 7 => pvS h) (ptoLetters 7 (wd (OPV.D (77 + k))))
+  have m2 := CFSG.map_evalWord Pv.subtype (fun h : Fin 7 => α (pvS h))
     (ptoLetters 7 (wd (OPV.D (77 + k))))
   rw [e, pvEval_eq]
   refine ((congrArg Pv.subtype m1).trans m2).trans ?_
@@ -232,8 +233,8 @@ theorem coe_alpha_hgenP : ∀ k < 2, ((α (hgenP k) : Pv) : Equiv.Perm (Fin N)) 
 include hα0 hα1 in
 theorem coe_alpha_hval {w : List Int} (hw : Lm 2 w) :
     ((α ⟨hval w, hval_mem w⟩ : Pv) : Equiv.Perm (Fin N)) = wv (aI sgen OPV.D) w := by
-  have m1 := map_evalWord α.toMonoidHom (fun h : Fin 2 => hgenP h) (ptoLetters 2 w)
-  have m2 := map_evalWord Pv.subtype (fun h : Fin 2 => α (hgenP h)) (ptoLetters 2 w)
+  have m1 := CFSG.map_evalWord α.toMonoidHom (fun h : Fin 2 => hgenP h) (ptoLetters 2 w)
+  have m2 := CFSG.map_evalWord Pv.subtype (fun h : Fin 2 => α (hgenP h)) (ptoLetters 2 w)
   rw [hP_eq]
   refine ((congrArg Pv.subtype m1).trans m2).trans ?_
   refine (evalWord_eq_wv (fun k => ((α (hgenP k) : Pv) : Equiv.Perm (Fin N))) hw).trans ?_

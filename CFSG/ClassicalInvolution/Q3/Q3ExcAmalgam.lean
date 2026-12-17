@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.ClassicalFundamental
 public import CFSG.ClassicalInvolution.Q3.Q3PlanSplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,8 +20,6 @@ theorem exc3_eq_neg_one_of_orderOf_eq_two {s : SL(2, ZMod 3)} (h : orderOf s = 2
   · rw [h2, orderOf_one] at h
     exact absurd h (by norm_num)
   · exact h2
-
-theorem exc3_neg_one_ne_one : (-1 : SL(2, ZMod 3)) ≠ 1 := by decide +kernel
 
 section Amalgam
 
@@ -99,18 +98,18 @@ theorem exc3_eq_or_eq_of_isSubnormal_sup {J L₀ L : Subgroup G} {ε : G}
   let L₁ : Subgroup (↥J × ↥L₀) := β.range
   let eL₁ : SL(2, ZMod 3) ≃* ↥L₁ := MonoidHom.ofInjective hβinj
   have hsubX : IsSubnormal LX ⊤ := by
-    have h1 := isSubnormal_subgroupOf (hrange ▸ hsub : IsSubnormal L Φ.range) Φ.range
+    have h1 := ComponentClassification.LBalance.subnormal_subgroupOf (hrange ▸ hsub : IsSubnormal L Φ.range) Φ.range
     rwa [Subgroup.subgroupOf_self] at h1
   have hsubT : IsSubnormal (LX.comap π) ⊤ := by
-    have h1 := isSubnormal_comap₃ π hsubX
+    have h1 := IsSubnormal.comap π hsubX
     rwa [Subgroup.comap_top] at h1
   have hL₁le : L₁ ≤ LX.comap π := by
     rintro _ ⟨s, rfl⟩
     rw [Subgroup.mem_comap, hβ]
     exact (e' s).2
   have hL₁sub : IsSubnormal L₁ ⊤ := by
-    refine isSubnormal_trans ?_ hsubT
-    refine isSubnormal_of_normal_subgroupOf hL₁le ?_
+    refine IsSubnormal.trans ?_ hsubT
+    refine Quasithin.A3.subnormal_of_normal hL₁le ?_
     rw [Subgroup.normal_subgroupOf_iff hL₁le]
     intro y x hy hx
     have hx' : π x ∈ LX := hx
@@ -143,7 +142,7 @@ theorem exc3_eq_or_eq_of_isSubnormal_sup {J L₀ L : Subgroup G} {ε : G}
   have hzL₁ : z ∈ L₁ := ⟨-1, rfl⟩
   have hz1 : z ≠ 1 := by
     intro h
-    exact exc3_neg_one_ne_one (hβinj (by rw [← hz, h, map_one]))
+    exact sl23_neg_one_ne_one (hβinj (by rw [← hz, h, map_one]))
   have hcL₀ : (z.1 : G) ∈ L₀ := by
     have : (z.1 : G) = ε * (z.2 : G)⁻¹ := eq_mul_inv_of_mul_eq hzε
     rw [this]
@@ -160,7 +159,7 @@ theorem exc3_eq_or_eq_of_isSubnormal_sup {J L₀ L : Subgroup G} {ε : G}
       exact this
     let L₂ : Subgroup (↥L₀ × ↥J) := L₁.map (MulEquiv.prodComm).toMonoidHom
     have hL₂sub : IsSubnormal L₂ ⊤ := by
-      have h1 := CFSG.ComponentClassification.Components.chain_map
+      have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map
         (MulEquiv.prodComm (M := ↥J) (N := ↥L₀)).toMonoidHom hL₁sub
       rwa [Subgroup.map_top_of_surjective _ (MulEquiv.prodComm).surjective] at h1
     let eL₂ : SL(2, ZMod 3) ≃* ↥L₂ := eL₁.trans

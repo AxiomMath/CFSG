@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146E3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

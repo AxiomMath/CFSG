@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3NineCore
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SmallIndexElementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -13,14 +18,6 @@ open CFSG.Open
 open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem mem_normalizer_of_conj_le {K : Subgroup X} {y : X}
-    (h1 : ∀ k ∈ K, y * k * y⁻¹ ∈ K) (h2 : ∀ k ∈ K, y⁻¹ * k * y⁻¹⁻¹ ∈ K) :
-    y ∈ Subgroup.normalizer (K : Set X) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun k => ⟨h1 k, fun hk => ?_⟩
-  have := h2 _ hk
-  simpa [mul_assoc] using this
 
 namespace Core49
 
@@ -105,7 +102,7 @@ theorem thetaCore_le (A T : Subgroup X) : thetaCore A T ≤ gammaJoin A T :=
 
 theorem odd_card_thetaCore (A T : Subgroup X) : Odd (Nat.card (thetaCore A T)) := by
   rw [thetaCore, Subgroup.card_map_of_injective (gammaJoin A T).subtype_injective]
-  exact odd_card_oddCore _
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
 
 omit [Finite X] in
 theorem normalizer_gammaJoin_le (A T : Subgroup X) :
@@ -113,7 +110,7 @@ theorem normalizer_gammaJoin_le (A T : Subgroup X) :
       Subgroup.normalizer ((thetaCore A T : Subgroup X) : Set X) := by
   have : (CFSG.oddCore (gammaJoin A T)).Characteristic := OddCore.characteristic _
   intro y hy
-  exact mem_normalizer_map_of_characteristic _ hy
+  exact mem_normalizer_map_subtype_of_characteristic _ hy
 
 theorem odd_of_isSylowOf_bot {K : Subgroup X} (h : IsSylowOf 2 ⊥ K) : Odd (Nat.card K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -183,7 +180,7 @@ theorem mem_normalizer_gamma (c : Core49 A T S Q H) {y : X} (hyA : y ∈ A)
     (hyN : y ∈ Subgroup.normalizer
       ((T ⊔ (S ⊓ A ⊓ Subgroup.centralizer (T : Set X)) : Subgroup X) : Set X)) :
     y ∈ Subgroup.normalizer ((gammaJoin A T : Subgroup X) : Set X) :=
-  mem_normalizer_of_conj_le (c.conj_gamma_le hyA hyN)
+  keyRR_mem_normalizer_of (c.conj_gamma_le hyA hyN)
     (c.conj_gamma_le (A.inv_mem hyA) (Subgroup.inv_mem _ hyN))
 
 theorem odd_QA (c : Core49 A T S Q H) : Odd (Nat.card (Q ⊓ A : Subgroup X)) := by
@@ -203,7 +200,7 @@ theorem gamma_le_normalizer_QA (c : Core49 A T S Q H) :
     ⟨c.hyp43.le_normalizer (c.gammaJoin_le_H hg), c.normal (Subgroup.mem_top g)⟩
 
 theorem QA_le_theta (c : Core49 A T S Q H) : Q ⊓ A ≤ thetaCore A T := by
-  obtain ⟨E, hET, hE4, hEel⟩ := exists_four_le c.pRank_lt
+  obtain ⟨E, hET, hE4, hEel⟩ := Asc76.L26.exists_four_le c.pRank_lt
   have hEN : E ≤ Subgroup.normalizer ((Q ⊓ A : Subgroup X) : Set X) := fun e he =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer (c.hyp43.le_Q (hET he)), c.frame.le_normalizer (hET he)⟩
@@ -254,7 +251,7 @@ theorem gamma_le_normalizer (c : Core49 A T S Q H) :
           (c.hyp43.le_Q ht)
     exact fun k hk => hle hk
   intro g hg
-  exact mem_normalizer_of_conj_le (key g hg) (key g⁻¹ ((gammaJoin A T).inv_mem hg))
+  exact keyRR_mem_normalizer_of (key g hg) (key g⁻¹ ((gammaJoin A T).inv_mem hg))
 
 theorem normalizer_TU_le (c : Core49 A T S Q H) {y : X} (hyA : y ∈ A)
     (hyN : y ∈ Subgroup.normalizer
@@ -284,7 +281,7 @@ theorem normalizer_TU_le (c : Core49 A T S Q H) {y : X} (hyA : y ∈ A)
         rw [c.conj_U hu z]
         exact Subgroup.mem_sup_right hu
     exact fun k hk => hle hk
-  exact mem_normalizer_of_conj_le (key y hyA hyN) (key y⁻¹ (A.inv_mem hyA) (Subgroup.inv_mem _ hyN))
+  exact keyRR_mem_normalizer_of (key y hyA hyN) (key y⁻¹ (A.inv_mem hyA) (Subgroup.inv_mem _ hyN))
 
 theorem mem_normalizer_K (c : Core49 A T S Q H) {z : X}
     (hθ : z ∈ Subgroup.normalizer ((thetaCore A T : Subgroup X) : Set X))
@@ -314,7 +311,7 @@ theorem mem_normalizer_K (c : Core49 A T S Q H) {z : X}
         rw [c.conj_U hu w]
         exact Subgroup.mem_sup_right hu
     exact fun k hk => hle hk
-  exact mem_normalizer_of_conj_le (key z hθ hT1)
+  exact keyRR_mem_normalizer_of (key z hθ hT1)
     (key z⁻¹ (Subgroup.inv_mem _ hθ) hT2)
 
 theorem T_le_normalizer_gamma (c : Core49 A T S Q H) :
@@ -342,7 +339,7 @@ theorem T_le_normalizer_gamma (c : Core49 A T S Q H) :
         _ = t' * (z * g * z⁻¹) := by rw [show z * t' * z⁻¹ = t' by rw [hzt]; group]
     exact fun g hg => hle hg
   intro s hs
-  exact mem_normalizer_of_conj_le (hconj s hs) (hconj s⁻¹ (T.inv_mem hs))
+  exact keyRR_mem_normalizer_of (hconj s hs) (hconj s⁻¹ (T.inv_mem hs))
 
 theorem T_le_normalizer_K (c : Core49 A T S Q H) :
     T ≤ Subgroup.normalizer ((thetaCore A T ⊔ T ⊔ (S ⊓ A ⊓ Subgroup.centralizer (T : Set X)) :
@@ -400,7 +397,7 @@ theorem mem_normalizer_of_conj (c : Core49 A T S Q H) {a t : X} (haA : a ∈ A) 
     rw [mem_rightConjugate_iff, inv_inv] at hx
     have := haC _ hx
     simpa [mul_assoc] using this
-  have hsyl' := isSylowOf_rightConjugate hsyl a⁻¹
+  have hsyl' := RankTwoSporadic.J2End.isSylowOf_conj hsyl a⁻¹
   rw [hCa] at hsyl'
   obtain ⟨d, hdC, hdeq⟩ := exists_rightConjugate_eq_of_isSylowOf hsyl hsyl'
   have hyN : a⁻¹ * d ∈ Subgroup.normalizer ((T ⊔ U : Subgroup X) : Set X) := by
@@ -444,7 +441,7 @@ theorem sylow_U (c : Core49 A T S Q H) :
     (inf_le_right.trans (Subgroup.centralizer_le_normalizer _) :
       A ⊓ Subgroup.centralizer (T : Set X) ≤ Subgroup.normalizer (T : Set X))
     (fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨c.normal (Subgroup.mem_top x), normalizer_le_normalizer_centralizer _ hx⟩)
+      ⟨c.normal (Subgroup.mem_top x), normalizer_le_normalizer_CE _ hx⟩)
   have heq : (T ⊔ U) ⊓ (A ⊓ Subgroup.centralizer (T : Set X)) = U := by
     rw [← inf_assoc, c.sup_inf_eq (inf_le_left.trans inf_le_right) (c.le_normalizer_U T)]
     exact inf_eq_left.mpr inf_le_right

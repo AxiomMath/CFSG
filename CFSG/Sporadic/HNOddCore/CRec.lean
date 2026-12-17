@@ -4,18 +4,15 @@ module
 public import CFSG.Sporadic.HNOddCore.CRecBase
 
 public import CFSG.Sporadic.HNOddCore.Stab
-public import CFSG.Sporadic.HNOddCore.CCheck
 public import CFSG.Sporadic.HNSchreier.ThreeSpec
 public import CFSG.Sporadic.HNOddCore.CCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
+public import Certificates.Kernel.SporSch.HN.CTab
 
 public noncomputable section
 
@@ -30,36 +27,13 @@ theorem c_parts : plettersOK 17 LocalData.innerWord = true ∧
     pisInv hnsData.n wTab (pinvCand hnsData.n wTab) = true ∧
     cRecOK hnsData.n (natTab (hnsData.orbit ()).alpha) (natTab (hnsData.orbit ()).beta) parTab
       cABTab.1 cABTab.2 cRec = true := by
-  have h := c_cert
+  have h := CertificateChecks.KernelSporSch.HNCTab.cChecks_ok
   unfold cChecksO cChecks cChecksR cChecksH cChecksDU cChecksK at h
   simp only [Bool.and_eq_true] at h
   rw [← hRegs_eq, ← hStrongArr_eq, ← dTab_eq, ← uTab_eq, ← kTab_eq, ← wTab_eq, ← cABTab_eq,
     ← parTab_eq, ← cRec_eq] at h
   obtain ⟨h1, h2, ⟨h3, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
-
-theorem prep_dTab :
-    PRep hnsData.n dTab (permJ (hWordJ LocalData.innerWord)) := by
-  rw [dTab_eq]
-  exact prep_hWord c_parts.1
-
-theorem prep_kTab :
-    PRep hnsData.n kTab (permJ dJ) := by
-  rw [kTab_eq, dJ, map_mul, map_inv]
-  exact prep_pcomp prep_dTab (prep_inv_of_pisInv prep_uTab c_parts.2.1)
-
-theorem prep_cATab :
-    PRep hnsData.n cABTab.1 (permJ (conjC aJ)) := by
-  rw [cATab_eq, conjC_aJ, map_mul, map_mul, map_inv, mul_assoc]
-  exact prep_pcomp prep_kTab (prep_pcomp prep_aTab (prep_inv_of_pisInv prep_kTab c_parts.2.2.1))
-
-theorem prep_cBTab :
-    PRep hnsData.n cABTab.2 (permJ (conjC bJ)) := by
-  rw [cBTab_eq, conjC_bJ, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv]
-  have hki := prep_inv_of_pisInv prep_kTab c_parts.2.2.1
-  have hwi := prep_inv_of_pisInv prep_wTab c_parts.2.2.2.1
-  have := prep_pcomp prep_kTab (prep_pcomp hwi (prep_pcomp prep_bTab (prep_pcomp prep_wTab hki)))
-  simpa only [mul_assoc] using this
 
 theorem cRec_step {j : ℕ} (hj0 : 0 < j) (hj : j < hnsData.n) :
     cRecStep (natTab (hnsData.orbit ()).alpha) (natTab (hnsData.orbit ()).beta) parTab
@@ -98,16 +72,12 @@ theorem cR_smul_eq_cRec :
         have hy : (⟨j, hj⟩ : X) = aJ • (⟨p / 2, hi⟩ : X) :=
           Fin.ext (by rw [smul_val_aJ]; exact ha.symm)
         rw [hy, cR_smul_conj, hc, ← ih', ← permJ_apply]
-        exact (prep_cATab _).symm
+        exact (CertificateChecks.KernelSporSch.HNCTab.prep_cATab' _).symm
       · simp only [Bool.and_eq_true, beq_iff_eq] at hs
         obtain ⟨hb, hc⟩ := hs
         have hy : (⟨j, hj⟩ : X) = bJ • (⟨p / 2, hi⟩ : X) :=
           Fin.ext (by rw [smul_val_bJ]; exact hb.symm)
         rw [hy, cR_smul_conj, hc, ← ih', ← permJ_apply]
-        exact (prep_cBTab _).symm
-
-theorem prep_cRec :
-    PRep hnsData.n cRec (permR cR) := fun x => by
-  rw [permR_apply, cR_smul_eq_cRec]
+        exact (CertificateChecks.KernelSporSch.HNCTab.prep_cBTab' _).symm
 
 end CFSG.Sporadic.HNOddCore

@@ -5,6 +5,9 @@ public import CFSG.Foundations.MaxCardThompson
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.Gorenstein.RelativeZJ
 import CFSG.GroupTheory.ABGLocalTools.PStabilityDGroup
 import CFSG.LinearAlgebra.LinearGroups.OddPStableActions
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore_2
 
 public section
 
@@ -16,28 +19,21 @@ variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
 
 section Helpers
 
-private theorem odd_card_of_isPGroup (hp : p ≠ 2) {H : Subgroup G} (hH : IsPGroup p H) :
-    Odd (Nat.card H) := by
-  have hpp : p.Prime := Fact.out
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hH
-  rw [hn]
-  exact (hpp.odd_of_ne_two hp).pow
-
 private theorem pCore_le_oddCore' (hp : p ≠ 2) (H : Type*) [Group H] [Finite H] :
     pCore p H ≤ oddCore H :=
-  le_oddCore_of_normal inferInstance (odd_card_of_isPGroup hp pCore_isPGroup)
+  ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance (odd_natCard_of_isPGroup hp pCore_isPGroup)
 
 private theorem odd_card_sup_of_normal (hp : p ≠ 2) {N P : Subgroup G} [N.Normal]
     (hN : Odd (Nat.card N)) (hP : IsPGroup p P) : Odd (Nat.card (N ⊔ P : Subgroup G)) := by
   have h1 := Subgroup.relIndex_mul_card P (N ⊔ P)
   rw [inf_eq_left.mpr (le_sup_right : P ≤ N ⊔ P), relIndex_sup_eq_relIndex_of_normal N P] at h1
   rw [← h1]
-  exact (Odd.of_dvd_nat hN (Subgroup.relIndex_dvd_card _ _)).mul (odd_card_of_isPGroup hp hP)
+  exact (Odd.of_dvd_nat hN (Subgroup.relIndex_dvd_card _ _)).mul (odd_natCard_of_isPGroup hp hP)
 
 private theorem comap_le_oddCore {N : Subgroup G} [N.Normal] (hN : N ≤ oddCore G)
     (R : Subgroup (G ⧸ N)) [hR : R.Normal] (hodd : Odd (Nat.card R)) :
     R.comap (QuotientGroup.mk' N) ≤ oddCore G := by
-  apply le_oddCore_of_normal (hR.comap _)
+  apply ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal (hR.comap _)
   rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
   intro h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -51,7 +47,7 @@ private theorem comap_le_oddCore {N : Subgroup G} [N.Normal] (hN : N ≤ oddCore
   rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   have hdvd : orderOf (x : G) ∣ Nat.card (oddCore G) := Subgroup.orderOf_dvd_natCard _ (hN h1)
   rw [hxo] at hdvd
-  exact (Nat.not_even_iff_odd.mpr odd_card_oddCore) (even_iff_two_dvd.mpr hdvd)
+  exact (Nat.not_even_iff_odd.mpr GH74.GLS.SP.Local.zstar_odd_card_oddCore) (even_iff_two_dvd.mpr hdvd)
 
 private theorem isSylowOf_map {H : Type*} [Group H] {P K : Subgroup G}
     (h : IsSylowOf p P K) (f : G →* H) : IsSylowOf p (P.map f) (K.map f) := by
@@ -71,11 +67,6 @@ omit [Finite G] [Fact p.Prime] in
 private theorem map_pCore_le {N : Subgroup G} [N.Normal] :
     (pCore p N).map N.subtype ≤ pCore p G :=
   le_sSup ⟨inferInstance, pCore_isPGroup.map _⟩
-
-private theorem pPrimeCore_eq_bot_of_normal {N : Subgroup G} [N.Normal]
-    (h : pPrimeCore p G = ⊥) : pPrimeCore p N = ⊥ := by
-  have h1 : (pPrimeCore p N).map N.subtype = ⊥ := le_bot_iff.mp (h ▸ map_pPrimeCore_le)
-  exact (map_eq_bot_iff_of_injective _ N.subtype_injective).mp h1
 
 omit [Finite G] [Fact p.Prime] in
 private theorem le_of_isPGroup_two_of_le_sup {N K X : Subgroup G} [N.Normal]
@@ -144,9 +135,9 @@ private theorem map_oddCore_eq :
     (oddCore G).map (QuotientGroup.mk' (pPrimeCore p G)) = oddCore (G ⧸ pPrimeCore p G) := by
   have hqs := QuotientGroup.mk'_surjective (pPrimeCore p G)
   apply le_antisymm
-  · refine le_oddCore_of_normal ((inferInstance : (oddCore G).Normal).map _ hqs) ?_
-    exact Odd.of_dvd_nat odd_card_oddCore (Subgroup.card_map_dvd _ _)
-  · have h := comap_le_oddCore hO (oddCore (G ⧸ pPrimeCore p G)) odd_card_oddCore
+  · refine ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal ((inferInstance : (oddCore G).Normal).map _ hqs) ?_
+    exact Odd.of_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore (Subgroup.card_map_dvd _ _)
+  · have h := comap_le_oddCore hO (oddCore (G ⧸ pPrimeCore p G)) GH74.GLS.SP.Local.zstar_odd_card_oddCore
     calc oddCore (G ⧸ pPrimeCore p G) =
           ((oddCore (G ⧸ pPrimeCore p G)).comap (QuotientGroup.mk' (pPrimeCore p G))).map
             (QuotientGroup.mk' (pPrimeCore p G)) :=
@@ -194,7 +185,7 @@ theorem oddCore_sup_normalizer_zj_eq_top_of_quotient (hp : p ≠ 2) {P : Subgrou
   have hObn : Ob.Normal := (inferInstance : (oddCore G).Normal).map q hqs
   have hUbp : IsPGroup p Ub := hP.map q
   have hOb_eq : Ob = oddCore (G ⧸ M) := map_oddCore_eq hO
-  have hObodd : Odd (Nat.card Ob) := hOb_eq ▸ odd_card_oddCore
+  have hObodd : Odd (Nat.card Ob) := hOb_eq ▸ GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hQb : IsSylowOf p (Ub ⊓ Ob) Ob := map_inf_oddCore_eq hO P ▸ isSylowOf_map hQ q
   have hBO : pCore p (G ⧸ M) ≤ Ob := hOb_eq ▸ pCore_le_oddCore' hp _
   have hBU : pCore p (G ⧸ M) ≤ Ub := by
@@ -258,7 +249,7 @@ theorem oddCore_sup_normalizer_zj_eq_top_of_quotient (hp : p ≠ 2) {P : Subgrou
         refine ⟨fun n hn g => ?_⟩
         rw [mem_subgroupOf] at hn ⊢
         obtain ⟨y, hy, hyn⟩ := hn
-        refine ⟨⟨(g : G ⧸ M), mem_sup_left g.2⟩ * y * ⟨(g : G ⧸ M), mem_sup_left g.2⟩⁻¹,
+        refine ⟨⟨(g : G ⧸ M), Subgroup.mem_sup_left g.2⟩ * y * ⟨(g : G ⧸ M), Subgroup.mem_sup_left g.2⟩⁻¹,
           (pPrimeCore_normal (p := p) (G := K)).conj_mem y hy _, ?_⟩
         rw [Subgroup.coe_subtype] at hyn
         simp [hyn]
@@ -278,7 +269,7 @@ theorem oddCore_sup_normalizer_zj_eq_top_of_quotient (hp : p ≠ 2) {P : Subgrou
       rw [map_ambientMaxCardZJ_of_injective K.subtype _
         (K.subtype_injective.comp Subtype.val_injective), map_subgroupOf_eq_of_le le_sup_right]
     have : (ambientMaxCardZJ (Ub.subgroupOf K)).Normal := h62
-    have hN := le_normalizer_map_subtype K (ambientMaxCardZJ (Ub.subgroupOf K))
+    have hN := le_normalizer_map_subtype' K (ambientMaxCardZJ (Ub.subgroupOf K))
     rw [hmap] at hN
     exact le_sup_left.trans hN
   have hFr : ∀ (L : Subgroup (G ⧸ M)) [L.Normal], Ob ≤ L →
@@ -291,7 +282,7 @@ theorem oddCore_sup_normalizer_zj_eq_top_of_quotient (hp : p ≠ 2) {P : Subgrou
       refine ⟨hLeq ▸ hQb, ?_⟩
       have hLodd : L ≤ oddCore (G ⧸ M) := hOb_eq ▸ hLO
       have hR := comap_le_oddCore hLodd (pCore p ((G ⧸ M) ⧸ L))
-        (odd_card_of_isPGroup hp pCore_isPGroup)
+        (odd_natCard_of_isPGroup hp pCore_isPGroup)
       rw [← hOb_eq, ← hLeq] at hR
       have h := map_mono (f := QuotientGroup.mk' L) hR
       rw [map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _),
@@ -340,7 +331,7 @@ theorem pPrimeCore_le_oddCore_of_not_le_centralizer {P X : Subgroup G} (hP : IsP
   have hlt : oddCore G < pPrimeCore p G ⊔ oddCore G :=
     lt_of_le_of_ne le_sup_right fun h => hMO (le_sup_left.trans h.ge)
   have hXM : X ≤ pPrimeCore p G :=
-    le_of_isPGroup_two_of_le_sup odd_card_oddCore hX (hXN _ inferInstance hlt)
+    le_of_isPGroup_two_of_le_sup GH74.GLS.SP.Local.zstar_odd_card_oddCore hX (hXN _ inferInstance hlt)
   apply hXQ
   refine le_centralizer_of_commutator_mem (hP.to_le inf_le_left) pPrimeCore_coprime_card ?_ ?_
   · intro x hx
@@ -366,7 +357,7 @@ theorem centralizer_pCore_quotient_le_of_not_le_centralizer (_hp : p ≠ 2) {P X
   set B : Subgroup (G ⧸ M) := pCore p (G ⧸ M) with hBdef
   have hObn : Ob.Normal := (inferInstance : (oddCore G).Normal).map q hqs
   have hOb_eq : Ob = oddCore (G ⧸ M) := map_oddCore_eq hO
-  have hObodd : Odd (Nat.card Ob) := hOb_eq ▸ odd_card_oddCore
+  have hObodd : Odd (Nat.card Ob) := hOb_eq ▸ GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hQmap : (P ⊓ oddCore G).map q = Qb := map_inf_oddCore_eq hO P
   have hQb : IsSylowOf p Qb Ob := hQmap ▸ isSylowOf_map hQ q
   have hObbot : pPrimeCore p Ob = ⊥ :=
@@ -384,7 +375,7 @@ theorem centralizer_pCore_quotient_le_of_not_le_centralizer (_hp : p ≠ 2) {P X
   have hCOb : centralizer (B : Set (G ⧸ M)) ≤ Ob := by
     by_contra hCO'
     have hON : oddCore G < (centralizer (B : Set (G ⧸ M)) ⊔ Ob).comap q := by
-      refine lt_of_le_of_ne (fun x hx => mem_sup_right (mem_map_of_mem q hx)) ?_
+      refine lt_of_le_of_ne (fun x hx => Subgroup.mem_sup_right (mem_map_of_mem q hx)) ?_
       intro hEq
       apply hCO'
       have h := map_comap_eq_self_of_surjective hqs (centralizer (B : Set (G ⧸ M)) ⊔ Ob)
@@ -426,7 +417,7 @@ theorem le_of_oddCore_lt (hp : p ≠ 2) {L P : Subgroup G} (hL : L.Normal) (hP :
   rcases hLmin (N ⊓ L) (Subgroup.normal_inf_normal N L) (le_inf hON.le hOL) inf_le_right with
     h | h
   · exfalso
-    refine hON.not_ge (le_oddCore_of_normal hN ?_)
+    refine hON.not_ge (ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hN ?_)
     rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
     intro h2
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -449,7 +440,7 @@ theorem le_of_oddCore_lt (hp : p ≠ 2) {L P : Subgroup G} (hL : L.Normal) (hP :
     have hyO : (y : G) ∈ oddCore G := h ▸ ⟨y.2, h1⟩
     have hdvd : orderOf (y : G) ∣ Nat.card (oddCore G) := Subgroup.orderOf_dvd_natCard _ hyO
     rw [hyo] at hdvd
-    exact (Nat.not_even_iff_odd.mpr odd_card_oddCore) (even_iff_two_dvd.mpr hdvd)
+    exact (Nat.not_even_iff_odd.mpr GH74.GLS.SP.Local.zstar_odd_card_oddCore) (even_iff_two_dvd.mpr hdvd)
   · exact h ▸ inf_le_left
 
 theorem oddCore_sup_normalizer_zj_eq_top (hp : p ≠ 2) {P X L : Subgroup G} (hP : IsPGroup p P)

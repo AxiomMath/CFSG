@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517A5G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,17 +32,6 @@ theorem sqSub_conj_le_sqSub (X : Subgroup G) (k : G) :
     group
   rw [e]
   exact mul_self_mem_sqSub (conj_mem_conj_map hx)
-
-theorem isElemAbelian_of_mul_self {X : Subgroup G} (h : ∀ x ∈ X, x * x = 1) :
-    IsElemAbelian 2 X := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => by rw [pow_two]; exact h x hx⟩
-  have ha : (a : G)⁻¹ = a := inv_eq_of_mul_eq_one_right (h a a.2)
-  have hb : (b : G)⁻¹ = b := inv_eq_of_mul_eq_one_right (h b b.2)
-  have hab : ((a : G) * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (h _ (X.mul_mem a.2 b.2))
-  show (a : G) * b = b * a
-  calc (a : G) * b = ((a : G) * b)⁻¹ := hab.symm
-    _ = (b : G)⁻¹ * (a : G)⁻¹ := mul_inv_rev _ _
-    _ = b * a := by rw [ha, hb]
 
 variable [Finite G]
 
@@ -78,7 +69,7 @@ theorem sqSub_QC_eq_bot (hs : Setting T M L W F n) {k : G}
     Subgroup.eq_of_le_of_card_ge hle
       (Subgroup.card_map_of_injective (MulAut.conj k).injective).ge
   have hkD : k ∈ Subgroup.normalizer (D : Set G) := by
-    refine mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
+    refine mem_normalizer_of_conj' (fun x hx => ?_) fun x hx => ?_
     · rw [← heq]
       exact conj_mem_conj_map hx
     · rw [← heq, mem_conj_map] at hx
@@ -90,14 +81,14 @@ theorem sqSub_QC_eq_bot (hs : Setting T M L W F n) {k : G}
       intro x hx
       have hx' := (sqSub_le _ hx).2
       rw [Subgroup.mem_centralizer_iff.mp hx' l hl, mul_inv_cancel_right]
-    refine mem_normalizer_of_conj (fun x hx => by rw [hc x hx]; exact hx) fun x hx => ?_
+    refine mem_normalizer_of_conj' (fun x hx => by rw [hc x hx]; exact hx) fun x hx => ?_
     have h1 : l⁻¹ * x * l = x := by
       calc l⁻¹ * x * l = l⁻¹ * (l * x * l⁻¹) * l := by rw [hc x hx]
         _ = x := by group
     rw [h1]
     exact hx
   have hD2 : IsPGroup 2 D :=
-    hs.hyp.sylow.1.to_le ((sqSub_le _).trans (inf_le_left.trans (S_le_T T)))
+    hs.hyp.sylow.1.to_le ((sqSub_le _).trans (inf_le_left.trans (YG.AppD.baum_le_S' T)))
   have hkM : k ∈ M := hs.hyp.normalizer_le_of_le hs.h432 hne hD2 hLD hkD
   apply hkW
   rw [conj_map_le_iff]
@@ -108,7 +99,7 @@ theorem isElemAbelian_QC (hs : Setting T M L W F n) {k : G}
     (hk : k ∈ Subgroup.normalizer (baum T : Set G))
     (hkW : ¬ W.map (MulAut.conj k).toMonoidHom ≤ baum T ⊓ Subgroup.centralizer (W : Set G)) :
     IsElemAbelian 2 (baum T ⊓ Subgroup.centralizer (L : Set G)) := by
-  refine isElemAbelian_of_mul_self fun x hx => ?_
+  refine ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self fun x hx => ?_
   have h1 := mul_self_mem_sqSub hx
   rw [hs.sqSub_QC_eq_bot hk hkW, Subgroup.mem_bot] at h1
   exact h1
@@ -118,7 +109,7 @@ theorem isElemAbelian_Q (hs : Setting T M L W F n) {k : G}
     (hkW : ¬ W.map (MulAut.conj k).toMonoidHom ≤ baum T ⊓ Subgroup.centralizer (W : Set G)) :
     IsElemAbelian 2 (baum T ⊓ Subgroup.centralizer (W : Set G)) := by
   have hQC := hs.isElemAbelian_QC hk hkW
-  refine isElemAbelian_of_mul_self fun q hq => ?_
+  refine ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self fun q hq => ?_
   obtain ⟨w, hw, c, hc, rfl⟩ := hs.mem_decomp hq
   have hwc : Commute w c := Subgroup.mem_centralizer_iff.mp hc.2 w (hs.W_le_L hw)
   have hww : w * w = 1 := by rw [← pow_two]; exact hs.hB.el.2 w hw

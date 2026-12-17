@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -22,8 +23,8 @@ noncomputable def entL {p d : ℕ} (A : Matrix (Fin d) (Fin d) (ZMod p)) (t : �
 
 theorem entL_idx {p d : ℕ} (A : Matrix (Fin d) (Fin d) (ZMod p)) (i j : Fin d) :
     entL A (d * i.val + j.val) = (A i j).val := by
-  have hlt := idx_lt i.isLt j.isLt
-  obtain ⟨e1, e2⟩ := dm_eq (d := d) (i := i.val) j.isLt
+  have hlt := lt_mul_of_lt i.isLt j.isLt
+  obtain ⟨e1, e2⟩ := KS.Ord.dm_eq (d := d) (i := i.val) j.isLt
   unfold entL
   rw [dite_eq_left hlt]
   have key : ∀ a b : Fin d, a = i → b = j → (A a b).val = (A i j).val := by

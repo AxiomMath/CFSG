@@ -79,7 +79,7 @@ theorem mem_bitsOf_fmask {s : Finset (Fin n)} {i : ℕ} :
 theorem nodup_bitsOf (m : ℕ) : (bitsOf n m).Nodup := List.nodup_range.filter _
 
 theorem exists_cycMaps {e : Perm (Fin n)} {r : ℕ} (hr : r.Prime) (her : e ^ r = 1) {x : Fin n}
-    (hx : x ∈ e.support) {b : ℕ} {rest : List ℕ} (hbr : bitsOf n (fmask (blk e x)) = b :: rest) :
+    (hx : x ∈ e.supportFinset) {b : ℕ} {rest : List ℕ} (hbr : bitsOf n (fmask (blk e x)) = b :: rest) :
     ∃ c ∈ cycMaps b rest, c.1.length = c.2.length ∧ ∀ y : ℕ,
       (c.1.zip c.2).lookup y = if y ∈ b :: rest then some (imgE e y) else none := by
   set B := blk e x with hB
@@ -90,7 +90,7 @@ theorem exists_cycMaps {e : Perm (Fin n)} {r : ℕ} (hr : r.Prime) (her : e ^ r 
     have : b ∈ bitsOf n (fmask B) := by rw [hbr]; exact List.mem_cons_self
     obtain ⟨z, hz, h⟩ := mem_bitsOf_fmask.1 this
     exact ⟨z, hz, h⟩
-  have hzbS : zb ∈ e.support := (mem_blk.1 hzbB).mem_support_iff.1 hx
+  have hzbS : zb ∈ e.supportFinset := (mem_blk.1 hzbB).mem_supportFinset_iff.1 hx
   have : Fact r.Prime := ⟨hr⟩
   have hord : orderOf e = r := orderOf_eq_prime her fun h => by
     rw [h] at hx
@@ -145,7 +145,7 @@ theorem exists_cycMaps {e : Perm (Fin n)} {r : ℕ} (hr : r.Prime) (her : e ^ r 
   simp only [← hP0, hmemP0]
 
 theorem exists_blockMaps {e : Perm (Fin n)} {r : ℕ} (hr : r.Prime) (her : e ^ r = 1) :
-    ∀ Ls : List (List ℕ), (∀ pts ∈ Ls, ∃ x ∈ e.support, pts = bitsOf n (fmask (blk e x))) →
+    ∀ Ls : List (List ℕ), (∀ pts ∈ Ls, ∃ x ∈ e.supportFinset, pts = bitsOf n (fmask (blk e x))) →
     ∃ PI ∈ blockMaps Ls, ∀ y : ℕ,
       (PI.1.zip PI.2).lookup y = if ∃ pts ∈ Ls, y ∈ pts then some (imgE e y) else none
   | [], _ => ⟨([], []), by simp [blockMaps], fun y => by simp⟩
@@ -171,8 +171,8 @@ theorem exists_blockMaps {e : Perm (Fin n)} {r : ℕ} (hr : r.Prime) (her : e ^ 
         · simp only [hy, ite_false, Option.none_or, List.mem_cons, exists_eq_or_imp, false_or]
 
 theorem imgList_mem_elemsOf {e : Perm (Fin n)} {r : ℕ} (hr : r.Prime) (her : e ^ r = 1)
-    {L : List ℕ} (hL : ∀ m ∈ L, ∃ x ∈ e.support, fmask (blk e x) = m)
-    (hcov : ∀ x ∈ e.support, fmask (blk e x) ∈ L) : imgList e ∈ elemsOf n L := by
+    {L : List ℕ} (hL : ∀ m ∈ L, ∃ x ∈ e.supportFinset, fmask (blk e x) = m)
+    (hcov : ∀ x ∈ e.supportFinset, fmask (blk e x) ∈ L) : imgList e ∈ elemsOf n L := by
   obtain ⟨PI, hPI, hlook⟩ := exists_blockMaps hr her (L.map (bitsOf n)) fun pts hp => by
     obtain ⟨m, hm, rfl⟩ := List.mem_map.1 hp
     obtain ⟨x, hx, rfl⟩ := hL m hm
@@ -188,7 +188,7 @@ theorem imgList_mem_elemsOf {e : Perm (Fin n)} {r : ℕ} (hr : r.Prime) (her : e
     have hfix : e ⟨i, hin⟩ = ⟨i, hin⟩ := by
       by_contra hne
       apply hP
-      have hz : (⟨i, hin⟩ : Fin n) ∈ e.support := mem_support.2 hne
+      have hz : (⟨i, hin⟩ : Fin n) ∈ e.supportFinset := mem_supportFinset_iff.2 hne
       exact ⟨_, List.mem_map.2 ⟨_, hcov _ hz, rfl⟩,
         mem_bitsOf_fmask.2 ⟨_, mem_blk.2 (SameCycle.refl _ _), rfl⟩⟩
     simp [imgE, hin, hfix]

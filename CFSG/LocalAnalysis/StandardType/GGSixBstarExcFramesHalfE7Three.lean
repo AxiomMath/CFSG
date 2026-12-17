@@ -18,7 +18,7 @@ namespace CFSG.StandardType.ExcFramesHalf
 open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley TableBExc TableBExc.Three
   TableBExcTwoFusion TableBExcTwoTB TableBExc.E6Three
-open CFSG.HardMathSupport.Timmesfeld.CrossChar (e7_base_frame e7_base_01 e7_base_12)
+open CFSG.HardMathSupport.Timmesfeld.CrossChar (e7_base_01 e7_base_12)
 
 @[expose] def frameWordE7 : Fin 3 → List (Fin Tag.E7.rank) :=
   ![[], [3, 4, 5, 2, 3, 4, 0, 2, 3, 0], [3, 2, 1, 3, 4, 5, 0, 2, 3, 4, 1, 3]]
@@ -54,7 +54,7 @@ theorem lemmaT_E7 {K : Type} [Field K] {ζ : Kˣ} (hζo : orderOf ζ = 3) (i : F
     {E : Subgroup (ModGL .E7 K)} (hE : IsElemAbelian 3 E)
     (hEX : E ≤ xHat .E7 K (Subgroup.zpowers (gE7 i))) :
     ∃ y ∈ adjointGroup .E7 K, ∀ e ∈ E, ∃ c, y * e * y⁻¹ = rootDiagUnit .E7 c := by
-  have hfr := (e7_base_frame (L := K)).transport ((coxeterSystem .E7).wordProd (frameWordE7 i))
+  have hfr := (HardMathSupport.Solomon.Coordinator.LieSemisimple.e7FiveFrame (L := K)).transport ((coxeterSystem .E7).wordProd (frameWordE7 i))
   have hg : ∀ w : Fin Tag.E7.rank → ℤ, (gE7 i)⁻¹ • w = wordAct .E7 (wordE7G i).reverse w :=
     fun w => by rw [gE7, ← CoxeterSystem.wordProd_reverse, TableBExc.wordProd_smul]
   have h01 : (coxeterSystem .E7).wordProd (frameWordE7 i) •

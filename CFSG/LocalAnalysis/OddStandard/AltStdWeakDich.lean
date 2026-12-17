@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdWeakShape
 import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -133,7 +137,7 @@ theorem mem_center_of_pCore_ne_bot_of_le (ht : orderOf t = 2)
     have hord : orderOf (g * t * g⁻¹) = 2 := by
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]; exact ht
     have heq : g * t * g⁻¹ = t :=
-      CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977.eq_of_orderOf_eq_two_of_isCyclic
+      LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic
         (inferInstance : IsCyclic (zpowers t)) hgt (mem_zpowers t) hord ht
     calc g * t = (g * t * g⁻¹) * g := by group
       _ = t * g := by rw [heq]
@@ -221,7 +225,7 @@ theorem exists_component_of_weakShape (hO : CFSG.oddCore X = ⊥) (h : WeakShape
           (A : Set X) = {g | ∃ k ∈ K, k * (t * k * t⁻¹) = g}) := by
   classical
   have hpp : CFSG.pPrimeCore 2 X = ⊥ := by
-    rw [← ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two]; exact hO
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]; exact hO
   have ht2 : t ^ 2 = 1 := by
     have := pow_orderOf_eq_one t
     rwa [h.order] at this
@@ -259,23 +263,6 @@ theorem mem_map_conj_iff_exists {K : Subgroup X} {x : X} :
     x ∈ K.map (MulAut.conj t).toMonoidHom ↔ ∃ k ∈ K, t * k * t⁻¹ = x := by
   simp [Subgroup.mem_map, MulAut.conj_apply]
 
-theorem centralizer_layer_eq_bot (hF : CFSG.fittingSubgroup X = ⊥) :
-    centralizer (CFSG.layer X : Set X) = ⊥ := by
-  have hFL : CFSG.generalizedFitting X = CFSG.layer X := by
-    simp only [CFSG.generalizedFitting.eq_sup]
-    rw [hF, bot_sup_eq]
-  rw [eq_bot_iff]
-  intro x hx
-  have hxL : x ∈ CFSG.layer X := by
-    have h1 := CFSG.centralizer_generalizedFitting_le X (by rw [hFL]; exact hx)
-    rwa [hFL] at h1
-  have hmem : x ∈ (center (CFSG.layer X)).map (CFSG.layer X).subtype := by
-    refine ⟨⟨x, hxL⟩, Subgroup.mem_center_iff.2 (fun g => Subtype.ext ?_), rfl⟩
-    exact (mem_centralizer_iff.1 hx g g.2)
-  have h2 := center_layer_le_fitting (X := X) hmem
-  rw [hF] at h2
-  exact h2
-
 theorem eq_one_of_wreath (hF : CFSG.fittingSubgroup X = ⊥) {K : Subgroup X}
     (hall : ∀ L : Subgroup X, CFSG.IsComponent L →
       L = K ∨ L = K.map (MulAut.conj t).toMonoidHom)
@@ -304,7 +291,7 @@ theorem eq_one_of_wreath (hF : CFSG.fittingSubgroup X = ⊥) {K : Subgroup X}
         · exact mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 (hKKt hk) x hxKt).symm
         · exact mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 (hKKt hxK) k hk)
       exact mem_centralizer_singleton_iff.1 (hle hl)
-    have hxL : x ∈ CFSG.layer X := by rw [hlayer]; exact mem_sup_left hxK
+    have hxL : x ∈ CFSG.layer X := by rw [hlayer]; exact Subgroup.mem_sup_left hxK
     have hmem : x ∈ (center (CFSG.layer X)).map (CFSG.layer X).subtype :=
       ⟨⟨x, hxL⟩, Subgroup.mem_center_iff.2 (fun g => Subtype.ext (hzc g g.2)), rfl⟩
     have h2 := center_layer_le_fitting (X := X) hmem

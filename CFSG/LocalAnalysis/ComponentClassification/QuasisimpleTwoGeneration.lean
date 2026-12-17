@@ -33,7 +33,7 @@ theorem residual_eq_top_of_corefree {G : Type*} [Group G] [Finite G]
     (hquasisimple : IsQuasisimple G) (hcorefree : componentClassificationOddCore G = ⊥) :
     TwoResidual.subgroup G = ⊤ := by
   let : (TwoResidual.subgroup G).Characteristic := TwoResidual.characteristic G
-  rcases Quasisimple.normal_le_center_or_eq_top hquasisimple (TwoResidual.subgroup G) with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hquasisimple (TwoResidual.subgroup G) with
     hcentral | htop
   · let : Group.IsPerfect G := ⟨hquasisimple.1⟩
     let : Nontrivial G := Quasisimple.nontrivial hquasisimple

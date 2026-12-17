@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ON7Extra
 public import CFSG.RankThree.PartOne.KE8F.HyperGen
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -235,8 +236,8 @@ theorem inf_centralizer_eq_bot_of_mem_sup {G : Type} [Group G] [Finite G] {c w h
     simp
   have hEle : CFSG.Open.IsElemAbelian 7 (Subgroup.zpowers c ⊔ Subgroup.zpowers w) := by
     refine CFSG.Open.IsElemAbelian.sup_of_commute ?_ ?_ ?_
-    · exact CFSG.Open.isElemAbelian_zpowers hL.pow_eq
-    · exact CFSG.Open.isElemAbelian_zpowers hw7
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hL.pow_eq
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hw7
     · intro a ha b hb
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
@@ -357,8 +358,8 @@ theorem eq_bot_of_le_normalizer {G : Type} [Group G] [Finite G] {c w h : G} {F H
   have hEle : CFSG.Open.IsElemAbelian 7 E := by
     rw [hE]
     refine CFSG.Open.IsElemAbelian.sup_of_commute ?_ ?_ ?_
-    · exact CFSG.Open.isElemAbelian_zpowers hL.pow_eq
-    · exact CFSG.Open.isElemAbelian_zpowers hw7
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hL.pow_eq
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hw7
     · intro a ha b hb
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb

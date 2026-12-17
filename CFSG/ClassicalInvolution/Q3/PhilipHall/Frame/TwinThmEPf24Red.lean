@@ -7,6 +7,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUGen
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf9Fin
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.Ih8
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -48,13 +51,13 @@ theorem e189_comm_mod_odd_of_not_conj {G : Type} [Group G] [Finite G] {Ω : Set 
     rw [conjSub_subgroupOf]
     exact ⟨conjSub (g : G) M, hinv g g.2 M hM, rfl⟩
   have hΦ : HypOmegaGen (restrictFamily Ω Y₁) := hypOmegaGen_restrict hΩ Y₁
-  have hΛ₁ : HypOmegaGen Λ₁ := hypOmegaGen_of_sub hΦ hsub hinvΛ
-  have hΛ₁q8 := fun L (hL : L ∈ Λ₁) => q8_restrict hq8 Y₁ L (hsub hL)
-  have hΛ₁2 := fun L (hL : L ∈ Λ₁) => two_restrict h2 Y₁ L (hsub hL)
+  have hΛ₁ : HypOmegaGen Λ₁ := hypOmegaGen_sub hΦ hsub hinvΛ
+  have hΛ₁q8 := fun L (hL : L ∈ Λ₁) => TwinThmE.q8_restrict hq8 Y₁ L (hsub hL)
+  have hΛ₁2 := fun L (hL : L ∈ Λ₁) => TwinThmE.two_restrict h2 Y₁ L (hsub hL)
   have hΛ₁A : ∀ L ∈ Λ₁, AEmpty Λ₁ L :=
     aEmpty_of_sub hΦ hsub fun L hL => by
       obtain ⟨L₀, hL₀, hL₀Y, rfl⟩ := hL
-      exact AEmpty.restrict hΩ hL₀Y (hA L₀ hL₀)
+      exact C25J.aEmpty_restrict_gen hΩ hL₀Y (hA L₀ hL₀)
   have hΔ : HypOmegaGen (quotFamily Λ₁ N₁) := TwinEdge.hypOmegaGen_quotFamily_odd hΛ₁ hN₁odd
   have hΔ2 := two_quot_odd hΛ₁2 hN₁odd
   have hΔq8 : ∀ M ∈ quotFamily Λ₁ N₁, ∀ P : Subgroup (↥Y₁ ⧸ N₁), IsSylow2In P M →
@@ -76,7 +79,7 @@ theorem e189_comm_mod_odd_of_not_conj {G : Type} [Group G] [Finite G] {Ω : Set 
       rw [AscQuot.map_conjSub]
       exact hgb
     have hJ' : conjSub g' (J.subgroupOf Y₁) ∈ Λ₁ := hΛ₁.conjInvariant g' _ hJ₁
-    obtain ⟨n', hn'N, hn'⟩ := Q3T6.exists_conj_of_map_eq_gen hΛ₁ hN₁odd hJ' hL₁ h1
+    obtain ⟨n', hn'N, hn'⟩ := T3CII.exists_conj_of_map_eq_gen hΛ₁ hN₁odd hJ' hL₁ h1
     apply hnot
     refine ⟨((n' * g' : ↥Y₁) : G), (n' * g').2, ?_⟩
     have h3 : conjSub (n' * g') (J.subgroupOf Y₁) = L.subgroupOf Y₁ := by
@@ -121,7 +124,7 @@ theorem e189_exists_minimal (hT : T4Supply) (c : MinCexQ8 Ω K S R W H) {z t k :
   have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
     aEmpty_forall_of_transitive hΩ.conjInvariant (e18_3Q8 G Ω K S R W H c) c.stand.aEmpty
   have hT4 : Thm4RTwinBelow 3 (Nat.card G) := hT _ c.stand.ih.1 c.stand.ih.2
-  have hHn : Nat.card H < Nat.card G := natCard_lt_of_ne_top c.proper
+  have hHn : Nat.card H < Nat.card G := card_lt_of_ne_top c.proper
   let 𝒞 : Set (Subgroup G) := {Y' | Y' ≤ H ∧ K ≤ Y' ∧ ∃ y ∈ Y', conjSub y K = conjSub k K}
   have h𝒞 : H ∈ 𝒞 := ⟨le_rfl, hKH, k, hkH, rfl⟩
   obtain ⟨Y, hY𝒞, hYmin⟩ :=
@@ -172,7 +175,7 @@ theorem e189_exists_minimal (hT : T4Supply) (c : MinCexQ8 Ω K S R W H) {z t k :
         rw [Subgroup.orderOf_coe]
         exact hN₁odd.of_dvd_nat (by simpa using Subgroup.orderOf_dvd_natCard N₁ hmN)
       have h1 : (m : G) = 1 :=
-        e189_eq_one_of_isPGroup_of_odd
+        eq_one_of_isPGroup_zpowers_of_odd
           (S.isPGroup.to_le (Subgroup.zpowers_le.mpr (hm ▸ hcS))) hodd
       rw [hm] at h1
       have hxt : x * t = t * x := by
@@ -286,7 +289,7 @@ theorem e189ReduceQ8'_of_model (hT : T4Supply) (hmodel : TwinDisc.ExitE4.E4Model
   have hK : K ∈ Ω := c.stand.mem
   have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
     aEmpty_forall_of_transitive hΩ.conjInvariant (e18_3Q8 G Ω K S R W H c) c.stand.aEmpty
-  have hHn : Nat.card H < Nat.card G := natCard_lt_of_ne_top c.proper
+  have hHn : Nat.card H < Nat.card G := card_lt_of_ne_top c.proper
   have hzY : z ∈ Y := hdata.kY hz.mem
   have hzJ : IsUniqueInvolution (conjSub k K) t := by
     have := hz.conj k

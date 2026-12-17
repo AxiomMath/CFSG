@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP6Rad
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP6Cls
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -78,7 +79,7 @@ theorem all_inv
     IsConj u z ∨ IsConj u (c.iso.toG fhB) := by
   have hTG : IsSylowTwoOf (c.iso.imgG That) ⊤ := h2 G M₁ M₂ z c _ (isSylowTwoOf_imgG_That c.iso)
   have hp : IsPGroup 2 (Subgroup.zpowers u) :=
-    isPGroup_zpowers_of_sq (by rw [← pow_two]; exact hu2)
+    isPGroup_two_zpowers_of_mul_self (by rw [← pow_two]; exact hu2)
   obtain ⟨S, hS, huS⟩ := B6.exists_isSylowTwoOf_ge hp (le_top : Subgroup.zpowers u ≤ ⊤)
   obtain ⟨g, -, hSg⟩ := B6.isSylowTwoOf_exists_conj hTG hS
   have hu'T : g⁻¹ * u * g ∈ c.iso.imgG That :=

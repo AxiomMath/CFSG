@@ -94,9 +94,4 @@ theorem fan515a_of (F : FanTree Γ G) (h513b : Fan513b F) (h510 : Fan510 F) (h51
 
 end P515
 
-theorem fan_5_15a {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
-    (F : FanTree Γ G) (h513b : Fan513b F) (h510 : Fan510 F) (h511 : Fan511 F)
-    (h512cen : Fan512cen F) (h512b : Fan512b F) : Fan515a F :=
-  P515.fan515a_of F h513b h510 h511 h512cen h512b
-
 end CFSG.Quasithin.Fan86

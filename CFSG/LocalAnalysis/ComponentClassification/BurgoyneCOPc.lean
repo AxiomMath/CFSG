@@ -45,7 +45,7 @@ theorem isQuasisimple_isoCent_unit (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSq
   have hq : p ^ f ≠ 2 := by
     rw [← hKc]
     intro h2
-    have := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+    have := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
     rw [h2] at this
     exact (by decide : ¬ Odd 2) this
   rw [hZ, commutator_uGrp_eq_unitarySU h hn hq]

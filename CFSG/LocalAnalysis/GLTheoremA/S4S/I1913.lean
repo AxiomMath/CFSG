@@ -9,19 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
 
-private theorem gla_i1913_primeCoreOf_map {G G' : Type*} [Group G] [Group G'] (p : ℕ)
-    (f : G →* G') (hf : Function.Injective f) (X : Subgroup G) :
-    GLAPPrimeCoreOf p (X.map f) = (GLAPPrimeCoreOf p X).map f := by
-  have h1 : GLAPPrimeCore p ↥(X.map f) =
-      (GLAPPrimeCore p ↥X).map (Subgroup.equivMapOfInjective X f hf).toMonoidHom :=
-    (CFSG.pPrimeCore_map_iso p (Subgroup.equivMapOfInjective X f hf)).symm
-  have h2 : (X.map f).subtype.comp (Subgroup.equivMapOfInjective X f hf).toMonoidHom =
-      f.comp X.subtype := by
-    ext x
-    rfl
-  unfold GLAPPrimeCoreOf
-  rw [h1, Subgroup.map_map, h2, Subgroup.map_map]
-
 theorem i1913At_of (h : KD1913) : I1913At := by
   intro K _ _ hK hcat H hH x hxH hx
   have : Group.IsPerfect K := Group.isPerfect_def.2 hK.1
@@ -35,7 +22,7 @@ theorem i1913At_of (h : KD1913) : I1913At := by
     obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center K) s
     have hk : MulAut.conj k ∈ innerAut K := MonoidHom.mem_range.2 ⟨k, rfl⟩
     exact Subgroup.mem_map.2 ⟨MulAut.conj k, hH hk,
-      CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_conj k⟩
+      ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj k⟩
   have hxφ : CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom K x ∈
       H.map (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom K) :=
     Subgroup.mem_map_of_mem _ hxH
@@ -64,7 +51,7 @@ theorem i1913At_of (h : KD1913) : I1913At := by
       have hC' := (Subgroup.mem_centralizer_singleton_iff.1 hC).eq
       rw [commute_iff_eq, ← map_mul, ← map_mul, hC']
   have key := h (K ⧸ Subgroup.center K) hcat _ hinner _ hxφ hord
-  rw [hY, gla_i1913_primeCoreOf_map 3 _ hinj, Subgroup.card_map_of_injective hinj] at key
+  rw [hY, HardMathSupport.Timmesfeld.CrossChar.SmallQ3.gLAPPrimeCoreOf_map_of_injective 3 _ hinj, Subgroup.card_map_of_injective hinj] at key
   exact key
 
 end CFSG.LocalAnalysis.GLTheoremA

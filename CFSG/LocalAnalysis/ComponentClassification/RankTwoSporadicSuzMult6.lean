@@ -34,7 +34,7 @@ theorem suzMultiplierSix_of_checks
   have hE' : Nat.card E = Nat.card q.ker * 448345497600 := by
     rw [q.ker.card_eq_card_quotient_mul_card_subgroup,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hqs).toEquiv,
-      suzM_card_chain, mul_comm]
+      CFSG.Sporadic.SuzOddCore.suzM_card, mul_comm]
   have hm : Nat.card φ.ker * Nat.card q.ker = Nat.card (griessHopfMultiplier suzM) := by
     have h1 : 448345497600 * (Nat.card φ.ker * Nat.card q.ker) =
         448345497600 * Nat.card (griessHopfMultiplier suzM) := by

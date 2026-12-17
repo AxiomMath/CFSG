@@ -29,7 +29,7 @@ theorem layer_fix_iff_of_data (hψ : Function.Surjective ψ) (hZ : Subgroup.cent
     (hfix : ggFix (ggIE_indAutHom hψ hZ hker t) = X ⊔ D) (hX : IsCyclic X)
     (hXD : X ≤ Subgroup.centralizer (D : Set R)) (hDq : CFSG.IsQuasisimple D) (s : MulAut L') :
     (∀ j ∈ LargeEvenLayer (ggFix t), s j = j) ↔ ∀ x ∈ D, ggIE_indAutHom hψ hZ hker s x = x := by
-  have hlay := (layer_sup_eq hX hXD ((TableBSymp.isQuasisimple_iff _).2 hDq)).1
+  have hlay := (layer_sup_eq hX hXD ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 hDq)).1
   rw [← hfix] at hlay
   have h := fix_layer_iff hψ hker (indAutHom_apply_mk hψ hZ hker t)
     (indAutHom_apply_mk hψ hZ hker s)
@@ -47,7 +47,7 @@ theorem endNode_of_data (hψ : Function.Surjective ψ) (hZ : Subgroup.center R =
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set ρ := ggIE_indAutHom hψ hZ hker with hρdef
   have hc : ∀ a l, ρ a (ψ l) = ψ (a l) := indAutHom_apply_mk hψ hZ hker
-  obtain ⟨hlay, hcomp⟩ := layer_sup_eq hX hXD ((TableBSymp.isQuasisimple_iff _).2 hDq)
+  obtain ⟨hlay, hcomp⟩ := layer_sup_eq hX hXD ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 hDq)
   rw [← hfix] at hlay hcomp
   obtain ⟨-, hLcomp⟩ := layer_eq_commutator_comap hψ hker (hc t) hcomp
   have hmap : (LargeEvenLayer (ggFix t)).map ψ = D :=

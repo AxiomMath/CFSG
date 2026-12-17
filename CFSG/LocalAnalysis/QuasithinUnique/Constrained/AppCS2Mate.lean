@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Fin
 public import CFSG.Quasithin.Background.A4V
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -85,7 +87,7 @@ theorem key_count {y : G} (hy : y ∈ normalizer (S : Set G)) :
   have h4 := C.P.card_im_mul hVN
   have h5 := C.P.card_fix hV'N
   have hU : conjSubgroup (conjR (blockU L) y) y⁻¹ = blockU L :=
-    C5.conjSubgroup_conjSubgroup_inv (blockU L) y
+    E3.conjSubgroup_conj_inv (blockU L) y
   have e : Nat.card ↥(conjR (blockU L) y ⊓ centralizer (blockU L : Set G)) =
       Nat.card ↥(blockU L ⊓ centralizer (conjR (blockU L) y⁻¹ : Set G)) := by
     rw [← C5.card_conjSubgroup (conjR (blockU L) y ⊓ centralizer (blockU L : Set G)) y⁻¹,
@@ -117,7 +119,7 @@ theorem not_isTransv_of_not_mem {s : G} (hsS : s ∈ S) (hs : s ∉ normalizer (
       have e : s⁻¹ * (s * f * s⁻¹) * s⁻¹⁻¹ = f := by group
       rw [e]
       exact hf
-    rw [← blockU_conjR, hconj] at h1
+    rw [← YG.DoubleA3.blockU_conjR, hconj] at h1
     rw [blockU2_eq L t]
     exact h1
   let ψ : ↥F₁ → ↥({1, c} : Set G) := fun f =>
@@ -143,15 +145,6 @@ theorem not_isTransv_of_not_mem {s : G} (hsS : s ∈ S) (hs : s ∉ normalizer (
 end Cfg2
 
 
-omit [Finite G] in
-theorem sylow_card_alt_five (P : Sylow 2 (alternatingGroup (Fin 5))) : Nat.card P = 4 := by
-  rw [Sylow.card_eq_multiplicity, card_alt5]
-  have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h60, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
-  have h15 : (15 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h15]
-
 namespace Cfg2
 
 variable {t : G} (C : Cfg2 T M H S L t)
@@ -163,7 +156,7 @@ theorem exists_swapper : ∃ s₀ : G, s₀ ∈ S ∧ s₀ ∈ L ∧ C.P.pf s₀
   have hK₀2 : IsPGroup 2 ((S ⊓ L).subgroupOf L) :=
     hSyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
   let Pp : Sylow 2 ↥L := hK₀2.toSylow hSyl.2.2
-  have hcard := sylow_card_alt_five (Pp.mapSurjective C.P.hα)
+  have hcard := SteinbergCB.nat_card_sylow_two_alternating_five (Pp.mapSurjective C.P.hα)
   have hcoe : ((Pp.mapSurjective C.P.hα : Sylow 2 (alternatingGroup (Fin 5))) :
       Subgroup (alternatingGroup (Fin 5))) = ((S ⊓ L).subgroupOf L).map C.P.α := by
     rw [Sylow.coe_mapSurjective]
@@ -304,9 +297,9 @@ theorem im_V_eq {x : G} (hx : x ∈ normalizer (S : Set G))
   have hy₀U : conjR (blockU L) (x * s₀ * x⁻¹) = blockU L :=
     C5.conjSubgroup_eq_self (C1.mem_normalizer_blockU hy₀N)
   have hs₀V : conjR V s₀ = V := by
-    rw [hV, Dbl.conjR_conjR]
+    rw [hV, DoubleA3.conjR_conjR_eq]
     have e : x * s₀ = (x * s₀ * x⁻¹) * x := by group
-    rw [e, ← Dbl.conjR_conjR, hy₀U]
+    rw [e, ← DoubleA3.conjR_conjR_eq, hy₀U]
   have hVmem : ∀ v ∈ V, s₀ * v * s₀⁻¹ ∈ V := by
     intro v hv
     have : v ∈ conjSubgroup V s₀ := by

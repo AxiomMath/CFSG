@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoLMFrameCStab
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMFrameCDirect
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMFrameCNeg
 public import CFSG.LocalAnalysis.StandardType.GGQTwoFrameLDefs
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -98,7 +100,7 @@ theorem qTwoLMDivStab_pow_of_commute_permAutV {d p : ℕ} (hp : p.Prime) (hp2 : 
       · rw [hv0 k hk0 hk1, crd_rootV_other hk0 hk1, mul_zero]
   have hroot : ∀ i j : Fin d, i ≠ j → F (rootV i j) = rootV i j ^ c := by
     intro i j hij
-    obtain ⟨σ, hσi, hσj⟩ := exists_perm_apply_apply h01 hij
+    obtain ⟨σ, hσi, hσj⟩ := exists_perm_pair h01 hij
     rw [← hσi, ← hσj, ← permAutV_rootV, hF, ← hv, hvc, map_pow]
   refine ⟨c, fun f => ?_⟩
   rw [qTwoLMDivStab_eq_prod_rootV i₀ f, map_prod]
@@ -273,12 +275,6 @@ theorem qTwoLMDivStab_gamma_conj {G : Type} [Group G] {Bs L : Subgroup G} {x : G
     inv_apply_of_forall (ggConjAut_apply L hgL) l, ggGamma_coe]
   group
 
-theorem qTwoLMDivStab_ggConjAut_eq_of_eq {M : Type} [Group M] {A : Subgroup M} {a b : M}
-    (ha : a ∈ Subgroup.normalizer (A : Set M)) (hb : b ∈ Subgroup.normalizer (A : Set M))
-    (h : a = b) : ggConjAut A ha = ggConjAut A hb := by
-  subst h
-  rfl
-
 theorem qTwoLMDivStab_ggConjAut_inv_apply {M : Type} [Group M] {A : Subgroup M} {a : M}
     (ha : a ∈ Subgroup.normalizer (A : Set M)) (w : ↥A) :
     ((ggConjAut A ha)⁻¹ w : ↥A) =
@@ -306,7 +302,7 @@ theorem qTwoLMDivStab_ggConjAut_gamma {G : Type} [Group G] {Bs L : Subgroup G} {
       Subgroup.normalizer ((ggGamma L F.hN).range : Set (MulAut ↥L)) := by
     rw [← hconj]
     exact hn
-  rw [qTwoLMDivStab_ggConjAut_eq_of_eq hn hnW hconj, ggConjAut_apply]
+  rw [ggConjAut_congr hn hnW hconj, ggConjAut_apply]
   change ggConjAut L hnL * ggGamma L F.hN b * (ggConjAut L hnL)⁻¹ = _
   exact qTwoLMDivStab_gamma_conj F hnBs hnL b
 

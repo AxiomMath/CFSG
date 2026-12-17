@@ -31,6 +31,12 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K14ChevFacts
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporFi24
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporHe7
 public import Certificates.Data.TabCo1ThreeE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -48,7 +54,7 @@ theorem noCardComp_of_centralizer_equiv {Q : Type} [Group Q] [Finite Q] {k : Q} 
     (hp : 3 ∣ Nat.card T) (hc : Nat.card (T ⧸ Subgroup.center T) ≠ n) : NoCardComp n k := by
   set C := Subgroup.centralizer ({k} : Set Q) with hC
   have hq' : CFSG.Open.IsQuasisimple ↥C :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.isQuasisimple_of_mulEquiv' e.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   have ec : ↥(Subgroup.center ↥C) ≃* ↥(Subgroup.center T) :=
     ((Subgroup.center ↥C).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr (Subgroup.map_center_eq e))
@@ -106,7 +112,7 @@ theorem noCardComp_suzM
     · refine noCardComp_of_centralizer_eq (b := ⟨fuseXA, fuseXA_mem⟩)
         (I1431Z.centralizer_sub_eq suzM ?_) ?_
       · rw [hy]
-        exact CFSG.Quasithin.Kleidman.centralizer_pow_eq fuseXA_pow he
+        exact centralizer_pow_eq_of_pow_three fuseXA_pow he
       · obtain ⟨hq, hcen, ⟨eT⟩⟩ := aSub_quasisimple
         set k' : ↥suzM := ⟨fuseXA, fuseXA_mem⟩ with hk'
         have hmap : (Subgroup.centralizer ({k'} : Set ↥suzM)).map suzM.subtype = aSub := by
@@ -130,15 +136,15 @@ theorem noCardComp_suzM
       refine noCardComp_of_pConstrained ?_
       refine pConstrainedShape_of_map_injective suzM.subtype suzM.subtype_injective ?_
       rw [map_centralizer_subtype', hy,
-        CFSG.Quasithin.Kleidman.centralizer_pow_eq (c := fuseXB) xBPerm_pow he]
+        centralizer_pow_eq_of_pow_three (c := fuseXB) xBPerm_pow he]
       show CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PConstrainedShape 3
         (centralizer {xBPerm} ⊓ suzM)
       exact pConstrainedShape_of_normal_pgroup hle (normal_subgroupOf_of_conj hnorm)
         (IsPGroup.of_card (n := 6) (by rw [hcard]; norm_num)) hcent
     · obtain ⟨hC, hCcard⟩ := Cy_eq
       refine noCardComp_of_not_dvd ?_
-      rw [I1431Z.card_centralizer_sub, hy,
-        CFSG.Quasithin.Kleidman.centralizer_pow_eq yPerm_pow he, ← hC, hCcard]
+      rw [card_centralizer_sub, hy,
+        centralizer_pow_eq_of_pow_three yPerm_pow he, ← hC, hCcard]
       rcases hn with rfl | rfl <;> norm_num
   have h' := noCardComp_conj hY H
   have hk' : H * y * H⁻¹ = k := by
@@ -157,7 +163,7 @@ theorem cardRow_suz
   have : IsSimpleGroup ↥suzM :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Suz.isSimpleGroup_Suz e.symm
   exact cardRow_of_model (s := .Suz) (Q := ↥suzM) hOut (e.symm.trans (hbr .Suz).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     (noCardComp_suzM hn)
 
 end Suz
@@ -185,19 +191,19 @@ theorem noCardComp_co3P
     · obtain ⟨hX3, -, -, hcard, hle, hnorm, hcent⟩ := caseA_spec
       refine noCardComp_of_pConstrained ?_
       refine pConstrainedShape_of_map_injective co3P.subtype co3P.subtype_injective ?_
-      rw [map_centralizer_subtype', hy, CFSG.Quasithin.Kleidman.centralizer_pow_eq hX3 he]
+      rw [map_centralizer_subtype', hy, centralizer_pow_eq_of_pow_three hX3 he]
       exact pConstrainedShape_of_normal_pgroup hle (normal_subgroupOf_of_conj hnorm)
         (IsPGroup.of_card (n := 5) (by rw [hcard]; norm_num)) hcent
     · obtain ⟨hX3, -, -, hcard, hle, hnorm, hcent⟩ := caseB_spec
       refine noCardComp_of_pConstrained ?_
       refine pConstrainedShape_of_map_injective co3P.subtype co3P.subtype_injective ?_
-      rw [map_centralizer_subtype', hy, CFSG.Quasithin.Kleidman.centralizer_pow_eq hX3 he]
+      rw [map_centralizer_subtype', hy, centralizer_pow_eq_of_pow_three hX3 he]
       exact pConstrainedShape_of_normal_pgroup hle (normal_subgroupOf_of_conj hnorm)
         (IsPGroup.of_card (n := 5) (by rw [hcard]; norm_num)) hcent
     · obtain ⟨⟨hC, hCcard⟩, -⟩ := caseC_spec
       refine noCardComp_of_not_dvd ?_
-      rw [I1431Z.card_centralizer_sub, hy,
-        CFSG.Quasithin.Kleidman.centralizer_pow_eq yPerm_pow he, ← hC, hCcard]
+      rw [card_centralizer_sub, hy,
+        centralizer_pow_eq_of_pow_three yPerm_pow he, ← hC, hCcard]
       rcases hn with rfl | rfl <;> norm_num
   have h' := noCardComp_conj hY H
   have hk' : H * y * H⁻¹ = k := by
@@ -216,7 +222,7 @@ theorem cardRow_co3
   have : IsSimpleGroup ↥co3P :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co3.isSimpleGroup_Co3 e.symm
   exact cardRow_of_model (s := .Co3) (Q := ↥co3P) hOut (e.symm.trans (hbr .Co3).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     (noCardComp_co3P hn)
 
 end Co3
@@ -243,7 +249,7 @@ theorem noCardComp_s1'
   have hnp : ¬ (Nat.card ↥L1J).Prime := by
     rw [hcard]
     norm_num
-  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥L1J) hnp
+  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥L1J) hnp
   have h3 : 3 ∣ Nat.card ↥L1J := by
     rw [hcard]
     norm_num
@@ -274,7 +280,7 @@ theorem noCardComp_JH'
   · obtain ⟨g, hg⟩ := isConj_iff.1 h
     rw [← hg]
     exact noCardComp_conj
-      (noCardComp_of_pConstrained (pConstrainedShape_of_hn3bRChecks hn3bR_checks)) g
+      (noCardComp_of_pConstrained (pConstrainedShape_of_hn3bRChecks CertificateChecks.KernelSporSch.HN17380.facts17380)) g
 
 set_option maxRecDepth 100000 in
 theorem cardRow_hn
@@ -286,7 +292,7 @@ theorem cardRow_hn
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
   have hp : ¬ (Nat.card ↥JH).Prime := by rw [card_JH]; norm_num
   have hnc : ∃ x y : ↥JH, x * y ≠ y * x :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (S := ↥JH) hp
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := ↥JH) hp
   have hb : ↥JH ≃* (TauCeti.CFSGIndex.sporadic .HN).Group := hnEquivJ.symm.trans e
   refine cardRow_of_model (s := .HN) (Q := ↥JH) hOut ?_ ?_ ?_
   · exact hb
@@ -323,7 +329,7 @@ theorem k14SporU_of_BM
     (hB : K14Row .B) (hM : K14Row .M) : K14SporU := by
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOrd := CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
   have hrow : ∀ n, n = 13685760 ∨ n = 1451520 → ∀ s, s ≠ .B → s ≠ .M → s ≠ .Co2 →
       (13685760 ∣ sporOrd s ∨ 1451520 ∣ sporOrd s) → CardRow n s := by

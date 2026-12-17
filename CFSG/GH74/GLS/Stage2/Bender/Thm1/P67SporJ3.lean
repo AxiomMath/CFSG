@@ -2,19 +2,14 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporClsGlue
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import Certificates.Certificate5195
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.SporSch.PairBT.J3F67Facts
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
 
 open Subgroup CFSG CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.Certificates Cls67
-
-theorem triples_false_J3P :
-    ∀ (r s : ℕ) (a b y : ↥j3P), r.Prime → s.Prime → Odd r → Odd s → r ≠ s →
-      a ^ r = 1 → b ^ r = 1 → y ^ s = 1 → a ≠ 1 → b ∉ Subgroup.zpowers a → y ≠ 1 →
-        a * b = b * a → a * y = y * a → b * y = y * b → False :=
-  Certificates.certificate5195
 
 theorem noN2_J3 :
     ∀ (Y : Type) [Group Y], NativeSporadic.IsSporadic Y .J3 → NoN2 Y := by
@@ -27,9 +22,9 @@ theorem noN2_J3 :
   have hcenter : Subgroup.center ↥j3P = ⊥ := by
     have : IsSimpleGroup ↥j3P :=
       @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.J3.isSimpleGroup_J3 j3PermEquiv.symm
-    refine center_eq_bot_of_simple_card ?_
+    refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
     rw [card_j3P]
     norm_num
-  exact NoN2.of_mulEquiv e' (noN2_of_outer_card hcenter hcard triples_false_J3P)
+  exact NoN2.of_mulEquiv e' (noN2_of_outer_card hcenter hcard CertificateChecks.KernelSporSch.J3F67.triples_j3P)
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1

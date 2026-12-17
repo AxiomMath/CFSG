@@ -3,7 +3,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchLevel1Base
 
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchT1Check
+import Certificates.Kernel.OmegaEight.SB3872C
+public import Certificates.Certificate3873
+public import Certificates.Certificate3874
+public import Certificates.Certificate3875
+public import Certificates.Certificate3876
+public import Certificates.Certificate3877
+public import Certificates.Certificate3878
+public import Certificates.Certificate3879
 
 public section
 
@@ -39,13 +46,13 @@ theorem t1Kill_all
     exact this
   have h10 : i / 10 < 7 := by omega
   interval_cases h : i / 10
-  · exact key 0 t1KillRange_check_0 (by omega) (by omega)
-  · exact key 10 t1KillRange_check_10 (by omega) (by omega)
-  · exact key 20 t1KillRange_check_20 (by omega) (by omega)
-  · exact key 30 t1KillRange_check_30 (by omega) (by omega)
-  · exact key 40 t1KillRange_check_40 (by omega) (by omega)
-  · exact key 50 t1KillRange_check_50 (by omega) (by omega)
-  · exact key 60 t1KillRange_check_60 (by omega) (by omega)
+  · exact key 0 Certificates.certificate3873 (by omega) (by omega)
+  · exact key 10 Certificates.certificate3874 (by omega) (by omega)
+  · exact key 20 Certificates.certificate3875 (by omega) (by omega)
+  · exact key 30 Certificates.certificate3876 (by omega) (by omega)
+  · exact key 40 Certificates.certificate3877 (by omega) (by omega)
+  · exact key 50 Certificates.certificate3878 (by omega) (by omega)
+  · exact key 60 Certificates.certificate3879 (by omega) (by omega)
 
 namespace Hyp
 
@@ -78,7 +85,7 @@ theorem level1
     have hle : S ⊔ zpowers x ≤ normalizer (E₁ : Set G) :=
       sup_le hH.sylow.le_normalizer (zpowers_le.2 hxE)
     have := hH.sylow.maximal _ hle hp le_sup_left
-    exact hxS (this ▸ mem_sup_right (mem_zpowers x))
+    exact hxS (this ▸ Subgroup.mem_sup_right (mem_zpowers x))
   set u : SModel := e ⟨x * x, hx2⟩
   have hFF : ∀ y : SModel, sFm k m (sFm k m y.code) = (u * y * u⁻¹).code := by
     intro y
@@ -106,7 +113,7 @@ theorem level1
       List.mem_flatMap.2 ⟨m, List.mem_range.2 hm, ?_⟩⟩
     rw [hmove, ite_eq_right (by decide)]
     exact List.mem_map.2 ⟨z, hz, rfl⟩
-  have hcov := t1Enum_check
+  have hcov := CertificateChecks.KernelO8.SB3872.enum_check
   unfold t1EnumCheck at hcov
   simp only [Bool.and_eq_true, List.all_eq_true, List.any_eq_true, beq_iff_eq] at hcov
   have hex := hcov.1.2 _ hcand
@@ -131,7 +138,7 @@ theorem level1
     rw [sFTab_get _ _ (e s).lt]
     exact hF s
   let Φ₁ := (sIso e).extCodeIso hx hxS hx2 hF₁
-  have hft : Φ₁.f ⟨t, mem_sup_left htS⟩ = tCode ε := by
+  have hft : Φ₁.f ⟨t, Subgroup.mem_sup_left htS⟩ = tCode ε := by
     change (sIso e).extF x _ = _
     rw [CodeIso.extF_of_mem _ _ htS, sIso_f, ((he ⟨t, htS⟩).1).1 rfl, tM_code]
   unfold t1Kill at hkill
@@ -141,13 +148,13 @@ theorem level1
   have hG₁ := (sIso e).gen_ext sMul_zero_zero (fun c => (sFTab k m)[c]!) z sGens_lt sGen
   have hp := isPGroup_sup_zpowers hH.sylow.pgroup hx hx2
   have hTH₁ : TH ≤ S ⊔ zpowers x := hH.sylow.TH_le.trans le_sup_left
-  have hrep := repProp_kRepsC (mem_sup_left htS) Φ₁ (t1Mul_zero _ _) hinv t1Gens_lt hG₁
+  have hrep := repProp_kRepsC (Subgroup.mem_sup_left htS) Φ₁ (t1Mul_zero _ _) hinv t1Gens_lt hG₁
     (m := 8) (by norm_num) hcls (tInv ε)
   cases dn5
   · exact ⟨x, hx, hxS, hx2, k, m, hk, hm, hmove, hd, hF,
-      not_max_of_killAt_rep hp hTH₁ hH.TH_le hH.TH_max (mem_sup_left htS) hH.t_sq Φ₁
+      not_max_of_killAt_rep hp hTH₁ hH.TH_le hH.TH_max (Subgroup.mem_sup_left htS) hH.t_sq Φ₁
         (t1Mul_zero _ _) t1Gens_lt hG₁ hGt hchi (kRepsC_lt hcls) hrep hk1 rfl⟩
-  · exact (false_of_killAt_rep hp hTH₁ hH.TH_le hH.TH_max (mem_sup_left htS) hH.t_sq Φ₁
+  · exact (false_of_killAt_rep hp hTH₁ hH.TH_le hH.TH_max (Subgroup.mem_sup_left htS) hH.t_sq Φ₁
       (t1Mul_zero _ _) hinv t1Gens_lt hG₁ hGt hchi hrep hk1).elim
 
 end Hyp

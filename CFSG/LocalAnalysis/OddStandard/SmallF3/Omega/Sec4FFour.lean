@@ -19,7 +19,7 @@ theorem Sec4FSetup.four_pts (h : Sec4FSetup t L S z A B φ) {p q r s : Option (F
     (∃ k : G, sec4MPt t φ p * sec4MPt t φ q * (sec4MPt t φ r * sec4MPt t φ s) = k⁻¹ * z * k) ∧
       sec4MPt t φ p * sec4MPt t φ q * (sec4MPt t φ r * sec4MPt t φ s) ≠ 1 := by
   have hw_even : IsEvenVec (sec4MV p + sec4MV q + sec4MV r + sec4MV s) :=
-    isEvenVec_add (isEvenVec_add (isEvenVec_add (sec4MV_even p) (sec4MV_even q))
+    sec1011_isEvenVec_add (sec1011_isEvenVec_add (sec1011_isEvenVec_add (sec4MV_even p) (sec4MV_even q))
       (sec4MV_even r)) (sec4MV_even s)
   have hw_weight : vecWeight (sec4MV p + sec4MV q + sec4MV r + sec4MV s) = 4 :=
     sec4MV_weight_four hpq hpr hps hqr hqs hrs

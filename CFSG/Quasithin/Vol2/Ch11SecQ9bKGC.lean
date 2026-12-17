@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGB
 import CFSG.Adapters.StatedSmallProjOrders
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -22,12 +25,6 @@ open CFSG.Open CFSG.Blueprint SecS CFSG.Assembly.LowTwoRank
       ∀ x : X, orderOf x = 3 → x ∈ sectionCentralizer B (pCoreOf 2 B) → x ∈ Subgroup.center X
 
 namespace C11P9B
-
-theorem ordSU3_mono {a b : ℕ} (h : a ≤ b) :
-    a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 + 1)) ≤ b ^ 3 * ((b ^ 2 - 1) * (b ^ 3 + 1)) :=
-  Nat.mul_le_mul (Nat.pow_le_pow_left h 3) (Nat.mul_le_mul
-    (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1)
-    (Nat.add_le_add_right (Nat.pow_le_pow_left h 3) 1))
 
 theorem window_L {N q d a b : ℕ} (hd1 : 1 ≤ d) (hd3 : d ≤ 3)
     (h : N * d = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)))
@@ -60,33 +57,6 @@ theorem window_U {N q d a b : ℕ} (hd1 : 1 ≤ d) (hd3 : d ≤ 3)
   · by_contra hq
     have := ordSU3_mono (show b + 1 ≤ q by omega)
     omega
-
-theorem eq_two_two_of_pow_eq_four {p e : ℕ} (hp : p.Prime) (h : p ^ e = 4) : p = 2 ∧ e = 2 := by
-  have he : e ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hp2 : p = 2 := by
-    have h4 : p ∣ 2 ^ 2 := by
-      rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← h]
-      exact dvd_pow_self p he
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h4)
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective le_rfl (h.trans (by norm_num))⟩
-
-theorem card_mul_gcd_of_isPSL3' {X : Type} [Group X] {p e : ℕ} (h : IsPSL 3 p e X) :
-    Nat.card X * Nat.gcd 3 (p ^ e - 1) = (p ^ e) ^ 3 * (((p ^ e) ^ 2 - 1) * ((p ^ e) ^ 3 - 1)) := by
-  obtain ⟨⟨hp, -⟩, K, _, _, hK, ⟨φ⟩⟩ := h
-  rw [Nat.card_congr φ.toEquiv, CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL
-    (n := 3) (by norm_num), hK, show Finset.Icc 2 3 = ({2, 3} : Finset ℕ) by decide,
-    Finset.prod_pair (by norm_num), show (3 * (3 - 1) / 2 : ℕ) = 3 from rfl]
-  refine Nat.div_mul_cancel ((Nat.gcd_dvd_right 3 (p ^ e - 1)).trans ?_)
-  refine Dvd.dvd.mul_left (Dvd.dvd.mul_left ?_ _) _
-  rw [pow_three_sub_one (p ^ e) (Nat.one_le_pow _ _ hp.pos)]
-  exact Dvd.intro _ rfl
-
-theorem card_mul_gcd_of_isPSU3 {X : Type} [Group X] {p e : ℕ} (h : IsPSU 3 p e X) :
-    Nat.card X * Nat.gcd 3 (p ^ e + 1) = (p ^ e) ^ 3 * (((p ^ e) ^ 2 - 1) * ((p ^ e) ^ 3 + 1)) :=
-  CFSG.Open.StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three h
 
 theorem card_hypSU_three' {p f : ℕ} {K : Type} [Field K]
     (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f K) :
@@ -157,7 +127,7 @@ theorem factList2PSL3_of (hG2 : FactG2AdjointOrder) (h3D4 : Fact3D4Order) : Fact
   have hN := card_of_list2 hG2 h3D4 hX
   cases s
   · exfalso
-    have h := card_mul_gcd_of_isPSU3 hS
+    have h := B69.card_psu_three_mul hS
     generalize p ^ e = q at h
     have hd1 : 1 ≤ Nat.gcd 3 (q + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
     have hd3 : Nat.gcd 3 (q + 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
@@ -185,7 +155,7 @@ theorem factList2PSL3_of (hG2 : FactG2AdjointOrder) (h3D4 : Fact3D4Order) : Fact
       norm_num at h
     · obtain ⟨h1, h2⟩ := window_L hd1 hd3 h (a := 3) (b := 4) (by norm_num) (by norm_num)
       interval_cases q
-      exact ⟨rfl, eq_two_two_of_pow_eq_four hp hq⟩
+      exact ⟨rfl, LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.prime_pow_eq_four hp hq⟩
     · obtain ⟨h1, h2⟩ := window_L hd1 hd3 h (a := 5) (b := 6) (by norm_num) (by norm_num)
       interval_cases q
       norm_num at h
@@ -233,7 +203,7 @@ theorem factA7Cent_of (h7 : FactA7SectionCent) : FactA7Cent := by
           (by norm_num)
         omega
   · cases s
-    · have h := card_mul_gcd_of_isPSU3 hS
+    · have h := B69.card_psu_three_mul hS
       generalize p ^ e = q at h
       have hd1 : 1 ≤ Nat.gcd 3 (q + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
       have hd3 : Nat.gcd 3 (q + 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)

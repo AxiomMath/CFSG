@@ -26,12 +26,6 @@ theorem flipOrth_eq_dFlipSub_of_isLagrangian (hσ : ∀ x, σ (σ x) = x)
     flipOrth σ M = dFlipSub σ M := by
   rw [flipOrth_eq_qPerp_dFlipSub hσ, qPerp_dFlipSub hσ, qPerp_eq_of_isLagrangian hM]
 
-private theorem polar_eq_zero_of_mem_qSing {W : Submodule K (Fin n ⊕ Fin n → K)}
-    (hW : QSing W) {u v : Fin n ⊕ Fin n → K} (hu : u ∈ W) (hv : v ∈ W) :
-    polar (quadPlus n K) u v = 0 := by
-  have h := (mem_qPerp.mp (QSing.le_qPerp hW hu)) v hv
-  rwa [polar_comm] at h
-
 private theorem isLagrangian_dFlipSub (hσ : ∀ x, σ (σ x) = x)
     {M : Submodule K (Fin n ⊕ Fin n → K)} (hM : (quadPlusForm n K).IsLagrangian M) :
     (quadPlusForm n K).IsLagrangian (dFlipSub σ M) := by
@@ -80,7 +74,7 @@ theorem IsFlipflopSub.sup_dFlipSub (hσ : ∀ x, σ (σ x) = x)
     have hdy : dFlip σ y ∈ Y := (mem_dFlipSub hσ).mp hyd
     refine hY.nondeg y hyY fun v hv => ?_
     have h1 : flipHerm σ v y = 0 := by
-      have hp := polar_eq_zero_of_mem_qSing hY.total hv hdy
+      have hp := polar_eq_zero_of_qSing hY.total hv hdy
       simpa only [flipHerm] using hp
     have h2 := flipHerm_conj hσ y v
     rw [h1] at h2
@@ -96,7 +90,7 @@ theorem IsFlipflopSub.sup_dFlipSub (hσ : ∀ x, σ (σ x) = x)
       refine hY.nondeg y₂ hy₂ fun u hu => ?_
       have h := (mem_qPerp.mp hzp) u (Submodule.mem_sup_left hu)
       rw [← hzw] at h
-      rw [polar_add_right, polar_eq_zero_of_mem_qSing hY.total hu hy₁, zero_add] at h
+      rw [polar_add_right, polar_eq_zero_of_qSing hY.total hu hy₁, zero_add] at h
       exact (flipHerm_eq_zero_iff hσ).mp (by simpa only [flipHerm] using h)
     have hdy₂ : dFlip σ y₂ = 0 := by
       rw [hy₂0]
@@ -173,7 +167,7 @@ theorem IsFlipflopSub.exists_two_solids (hσ : ∀ x, σ (σ x) = x)
       rw [mem_flipOrth]
       intro x hx
       have hdr : dFlip σ r ∈ M := (mem_dFlipSub hσ).mp hrσ
-      have hp := polar_eq_zero_of_mem_qSing hMsing (hXM hx) hdr
+      have hp := polar_eq_zero_of_qSing hMsing (hXM hx) hdr
       simpa only [flipHerm] using hp
     have hRX : (M ⊓ dFlipSub σ M) ⊓ X = ⊥ := by
       rw [Submodule.eq_bot_iff]

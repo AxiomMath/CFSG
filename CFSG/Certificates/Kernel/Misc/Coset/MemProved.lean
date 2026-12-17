@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.Misc.Coset.MemDefs
 import all CFSG.Certificates.Kernel.CosetBounds
 import all CFSG.Certificates.Kernel.CosetBoundsLemmas
 import Mathlib.Data.Nat.Bitwise
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
 
 public section
 
@@ -111,7 +113,7 @@ theorem table_facts {G : Type*} [Group G] (gen : ℕ → G) {rels : List (List (
     intro j hj
     unfold words2Ok at hw2
     exact Nat.eq_of_beq_eq_true
-      (natrec_all (fun j => Nat.beq (Wd2 j) (pairs inv (Wd j))) nW hw2 j hj)
+      (recAnd (fun j => Nat.beq (Wd2 j) (pairs inv (Wd j))) nW hw2 j hj)
   intro f
   induction f using Nat.strong_induction_on with
   | _ f ih =>
@@ -135,12 +137,12 @@ theorem table_facts {G : Type*} [Group G] (gen : ℕ → G) {rels : List (List (
     have hn : Nat.land (Wd2 j) (nat_lit 255) = wN (Wd j) := by
       rw [hwd, wN_eq]
       change pairs inv (Wd j) &&& (2 ^ 8 - 1) = _
-      rw [land_mask]
+      rw [land_low]
       exact pairs_low inv (Wd j)
     have hk : Nat.land (Nat.shiftRight (Wd2 j) (nat_lit 8)) (nat_lit 1) = wKind (Wd j) := by
       rw [hwd, wKind_eq]
       change (pairs inv (Wd j) >>> 8) &&& (2 ^ 1 - 1) = _
-      rw [land_mask, Nat.shiftRight_eq_div_pow]
+      rw [land_low, Nat.shiftRight_eq_div_pow]
       exact pairs_kind inv (Wd j)
     have hpr : ∀ q < Nat.land (Wd2 j) (nat_lit 255),
         pairs inv (Wd j) / 2 ^ (24 + 16 * q) % 65536 = pr inv (Wd j) q := by
@@ -155,7 +157,7 @@ theorem table_facts {G : Type*} [Group G] (gen : ℕ → G) {rels : List (List (
         (Nat.add (nat_lit 24) (Nat.shiftLeft q (nat_lit 4)))) (nat_lit 255) = letter (Wd j) q := by
       intro q hq
       change (Wd2 j >>> (24 + (q <<< 4))) &&& (2 ^ 8 - 1) = _
-      rw [land_mask, Nat.shiftRight_eq_div_pow, shiftLeft_four, hwd,
+      rw [land_low, Nat.shiftRight_eq_div_pow, shiftLeft_four, hwd,
         ← Nat.mod_mod_of_dvd _ (by norm_num : 2 ^ 8 ∣ 65536), hpr q hq, pr,
         (by norm_num : (2 : ℕ) ^ 8 = 256), Nat.add_mul_mod_self_left]
       exact Nat.mod_eq_of_lt (hlet q)
@@ -164,7 +166,7 @@ theorem table_facts {G : Type*} [Group G] (gen : ℕ → G) {rels : List (List (
         (nat_lit 8) = byte inv (letter (Wd j) q) := by
       intro q hq
       change ((Wd2 j >>> (24 + (q <<< 4))) &&& (2 ^ 16 - 1)) >>> 8 = _
-      rw [land_mask, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, shiftLeft_four, hwd]
+      rw [land_low, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, shiftLeft_four, hwd]
       norm_num only
       rw [hpr q hq, pr, Nat.add_mul_div_left _ _ (by norm_num), Nat.div_eq_of_lt (hlet q),
         zero_add]
@@ -226,7 +228,7 @@ theorem refStep_bad {F : ℕ → ℕ} {f : ℕ} (hF : ∀ g < f, rY (F g) ≠ ba
     refStep F f r a ai bad = bad := by
   unfold refStep
   cases hg : Nat.ble f (Nat.shiftRight r (nat_lit 1))
-  · have hlt : Nat.shiftRight r (nat_lit 1) < f := ble_false hg
+  · have hlt : Nat.shiftRight r (nat_lit 1) < f := J3Tk.nLEf hg
     dsimp only
     cases Nat.beq (Nat.land r (nat_lit 1)) (nat_lit 1)
     · exact fwd_bad _ _
@@ -262,7 +264,7 @@ theorem memWalk_rel {G : Type*} [Group G] (H : Subgroup G) (val rep : ℕ → G)
       cases hg : Nat.ble f (Nat.shiftRight r (nat_lit 1))
       · rw [hg] at hstep
         dsimp only at hstep ⊢
-        have hlt : Nat.shiftRight r (nat_lit 1) < f := ble_false hg
+        have hlt : Nat.shiftRight r (nat_lit 1) < f := J3Tk.nLEf hg
         have hH := (hfacts _ hlt).1
         unfold Holds at hH
         cases hd : Nat.beq (Nat.land r (nat_lit 1)) (nat_lit 1)

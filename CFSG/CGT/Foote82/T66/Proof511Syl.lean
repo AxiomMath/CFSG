@@ -8,6 +8,8 @@ public import Certificates.Certificate919201
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.S8Facts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,26 +17,8 @@ namespace CFSG.CGT.Foote82.Proof511
 
 open Subgroup Equiv Equiv.Perm CFSG.ComponentClassification.GSThmB.Cat81A8
 
-theorem card_subtype_mem_filter {α : Type*} [DecidableEq α] (L : List α) (hL : L.Nodup)
-    (p : α → Prop) [DecidablePred p] :
-    Nat.card {y // y ∈ L ∧ p y} = (L.filter fun y => decide (p y)).length := by
-  have h1 : Nat.card {y // y ∈ L ∧ p y} =
-      Nat.card ↥(L.filter fun y => decide (p y)).toFinset :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun y => by simp)
-  rw [h1, Nat.card_eq_finsetCard, List.toFinset_card_of_nodup (hL.filter _)]
-
-theorem card_sqOne_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card {x : A // x ^ 2 = 1} = Nat.card {y : B // y ^ 2 = 1} :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv fun x => by
-    change x ^ 2 = 1 ↔ e x ^ 2 = 1
-    rw [← map_pow, MulEquiv.map_eq_one_iff])
-
 @[expose] def IsA10Type (P : Type*) [Group P] : Prop :=
   Nonempty (P ≃* ↥T8)
-
-theorem sqOne_count_holds :
-    (TList.filter fun y => decide (y * y = 1)).length = 44 :=
-  Certificates.certificate919201
 
 theorem sqOne_card_T8 :
     Nat.card {x : ↥T8 // x ^ 2 = 1} = 44 := by
@@ -48,8 +32,8 @@ theorem sqOne_card_T8 :
         invFun := fun y => ⟨⟨y.1, mem_T8_iff.mpr y.2.1⟩, Subtype.ext (by simpa [sq] using y.2.2)⟩
         left_inv := fun x => rfl
         right_inv := fun y => rfl }
-  rw [h1, card_subtype_mem_filter TList (bfs_nodup gensT 8) (fun y => y * y = 1)]
-  exact sqOne_count_holds
+  rw [h1, card_list_filter TList (bfs_nodup gensT 8) (fun y => y * y = 1)]
+  exact CertificateChecks.Batch919201.sqOne_count_holds
 
 theorem swap02_mem : (swap 0 2 : Perm (Fin 8)) ∈ T8 := by
   have h : (swap 0 2 : Perm (Fin 8)) = ts := by decide
@@ -96,7 +80,7 @@ theorem exists_e16_T8 : ∃ E : Subgroup ↥T8, Nat.card E = 16 ∧ ∀ x ∈ E,
           ((swap 4 6) ^ (a 2 : ℕ) * (swap 5 7) ^ (a 3 : ℕ))) ≠ 1 := by decide
     apply hdec a ha
     have h' := congrArg Subtype.val h
-    rw [CFSG.CGT.T75P.a8x_prod_four] at h'
+    rw [prod_ofFn_four] at h'
     simpa [e16gen] using h'
 
 
@@ -221,7 +205,7 @@ theorem A10SylowData.of_sylow
       have h2 : (e.symm.toMonoidHom v) ^ 2 = 1 := by rw [← map_pow, h1, map_one]
       have h3 := congrArg (S : Subgroup X).subtype h2
       rwa [map_pow, map_one] at h3
-  · exact CFSG.GH74.SectionalTwoRankLE.of_sylow S
+  · exact PushingUpLit.SolK.sectionalTwoRankLE_of_sylow S
       (CFSG.GH74.SectionalTwoRankLE.of_mulEquiv e.symm gen4_T8)
 
 end CFSG.CGT.Foote82.Proof511

@@ -9,6 +9,9 @@ public import CFSG.Adapters.LinearFieldTransport
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzFamilies
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -245,7 +248,7 @@ theorem inf_centralizer_sylow_eq_of_psl2 {L V : Subgroup G} {f : ℕ} (hf : 2 �
     have h1 : (center L).map e'.toMonoidHom = ⊥ := by
       have h2 : (center L).map e'.toMonoidHom = center SL(2, GaloisField 2 f) :=
         map_center_eq e'
-      rw [h2, CFSG.Walter.sl2_center_eq_bot_of_charTwo]
+      rw [h2, ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
     exact (map_eq_bot_iff_of_injective _ e'.injective).mp h1
   refine le_antisymm (fun x hx => ?_) (le_inf hVL fun x hx =>
     mem_centralizer_iff.mpr fun y hy =>
@@ -295,7 +298,7 @@ theorem psl2_centralizer_root_of_card_sylow_eq_two {L : Subgroup G} (h : SeitzSe
   have hst := h.standardSetting
   have hZ : center L = ⊥ := h.center_eq_bot
   have hstd : CFSG.Assembly.ComponentType.IsStandardSubgroup L := hst.standard
-  have hNC := normalizer_zpowers_eq_centralizer_of_involution ht
+  have hNC := normalizer_zpowers_eq_centralizer ht
   have hTH : T ≤ centralizer ({t} : Set G) := hNC ▸ hTN
   have hT' : ∃ P : Sylow 2 (centralizer ({t} : Set G)),
       (P : Subgroup _) = T.subgroupOf (centralizer ({t} : Set G)) := by
@@ -333,7 +336,7 @@ theorem psl2_centralizer_root_of_card_sylow_eq_two {L : Subgroup G} (h : SeitzSe
         _ = r⁻¹ * x * y := by group
     have hx' : x = r * (r⁻¹ * x) := by group
     rw [hx']
-    exact mul_mem (mem_sup_left hr) (mem_sup_right hrx)
+    exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right hrx)
   refine ⟨hNC, hV, inf_centralizer_sylow_eq_of_psl2 hf2 e inf_le_right hV, hHU, ?_⟩
   refine le_antisymm (fun x hx => ?_) (sup_le (le_inf inf_le_left hUC)
     (le_inf (zpowers_le.mpr htT) htCU))

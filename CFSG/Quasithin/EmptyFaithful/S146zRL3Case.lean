@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zRPair
 public import CFSG.Quasithin.EmptyFaithful.S146zRWr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,7 +25,7 @@ theorem q_card_conj_eq (hF : CaseIFacts N₁ N₂ ŝ) : Nat.card N₂ = Nat.card
 
 omit [Finite X] in
 theorem q_card_sup_pair (hF : CaseIFacts N₁ N₂ ŝ) : Nat.card ↥(N₁ ⊔ N₂) = Nat.card N₁ ^ 2 := by
-  rw [SBc15.card_sup_eq_mul_of_commute hF.comm (disjoint_iff.mpr hF.disj), q_card_conj_eq hF, sq]
+  rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hF.comm (disjoint_iff.mpr hF.disj), q_card_conj_eq hF, sq]
 
 omit [Finite X] in
 theorem q_ne_pair (hF : CaseIFacts N₁ N₂ ŝ) (hbot : N₁ ≠ ⊥) : N₁ ≠ N₂ := fun h => by
@@ -30,27 +34,10 @@ theorem q_ne_pair (hF : CaseIFacts N₁ N₂ ŝ) (hbot : N₁ ≠ ⊥) : N₁ �
   rwa [← h, inf_idem] at this
 
 omit [Finite X] in
-theorem q_normalizes_of_comm {A B : Subgroup X} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.normalizer (B : Set X) := fun x hx => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : x * y * x⁻¹ = y := by rw [hc x hx y hy]; group
-    rw [this]; exact hy
-  · intro hy
-    have e1 := hc x hx _ hy
-    have e2 : x * y * x⁻¹ = y := by
-      have e3 : x * (x * y * x⁻¹) = x * y := by rw [e1]; group
-      exact mul_left_cancel e3
-    rw [e2] at hy
-    exact hy
-
-omit [Finite X] in
 theorem q_sup_le_normalizer (hF : CaseIFacts N₁ N₂ ŝ) :
     N₁ ⊔ N₂ ≤ Subgroup.normalizer (N₁ : Set X) :=
   sup_le Subgroup.le_normalizer
-    (q_normalizes_of_comm (A := N₂) (B := N₁) fun b hb a ha => (hF.comm a ha b hb).symm)
+    (q_normalizes_of_comm (H := N₂) (N := N₁) fun b hb a ha => (hF.comm a ha b hb).symm)
 
 omit [Finite X] in
 theorem q_exists_mul_of_mem_sup (hF : CaseIFacts N₁ N₂ ŝ) {x : X} (hx : x ∈ N₁ ⊔ N₂) :
@@ -67,7 +54,7 @@ theorem q_mem_normalizer_snd (hF : CaseIFacts N₁ N₂ ŝ) (hbot : N₁ ≠ ⊥
     (hx : x ∈ Subgroup.normalizer (N₁ : Set X)) : x ∈ Subgroup.normalizer (N₂ : Set X) := by
   apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
   rcases QWr.conj_N₂_cases hF.conj hF.perm x with h | h
-  · exact absurd (QWr.map_conj_injective x ((Subgroup.mem_normalizer_iff_map_conj_eq.mp hx).trans
+  · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_injective x ((Subgroup.mem_normalizer_iff_map_conj_eq.mp hx).trans
       h.symm)) (q_ne_pair hF hbot)
   · exact h
 
@@ -130,7 +117,7 @@ theorem q_isPGroup_quotient_of_card_aut [(N₁ ⊔ N₂).Normal] (hF : CaseIFact
     intro x hx
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
     rcases QWr.conj_N₂_cases hF.conj hF.perm x with h | h
-    · exact absurd (QWr.map_conj_injective x (((hX₀ x).mp hx).trans h.symm)) hne
+    · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_injective x (((hX₀ x).mp hx).trans h.symm)) hne
     · exact h
   have hNX₀ : N₁ ⊔ N₂ ≤ σ.ker := by
     intro x hx

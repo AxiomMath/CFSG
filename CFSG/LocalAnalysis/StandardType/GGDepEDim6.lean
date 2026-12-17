@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.StandardType.GGResDepType
 public import CFSG.LocalAnalysis.StandardType.GGResLeaves
 public import CFSG.LocalAnalysis.StandardType.GGResLeaf
 import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGResLeaf
 
 public section
 
@@ -20,11 +23,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 private def lr7d6_kN : Fin 6 → ℕ := ![1, 0, 2, 0, 1, 2]
 
 private def lr7d6_k : Fin 6 → ZMod 3 := fun i => (lr7d6_kN i : ZMod 3)
-
-private theorem lr7d6_E6_symm (i j : Fin 6) :
-    CartanMatrix.E 6 i j = CartanMatrix.E 6 j i := by
-  rw [CartanMatrix.E_six_eq]
-  fin_cases i <;> fin_cases j <;> decide +kernel
 
 private theorem lr7d6_E6_kernel (j : Fin 6) :
     ∑ i : Fin 6, (CartanMatrix.E 6 j i : ZMod 3) * lr7d6_k i = 0 := by
@@ -170,7 +168,7 @@ theorem ggDepE_dim6_pos {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Mo
       _ = ∑ j, (∑ i, (CartanMatrix.E 6 j i : ZMod 3) * lr7d6_k i) * a j := by
           refine Finset.sum_congr rfl fun j _ => congrArg (· * a j) ?_
           refine Finset.sum_congr rfl fun i _ => ?_
-          rw [lr7d6_E6_symm i j]
+          rw [lr7dk_E6_symm i j]
           ring
       _ = ∑ j, (0 : ZMod 3) * a j := by
           refine Finset.sum_congr rfl fun j _ => congrArg (· * a j) ?_
@@ -187,7 +185,7 @@ theorem ggDepE_K_type_of_dep {p : ℕ} [Fact p.Prime] (hp3 : p = 3) {ι : Type} 
   have hzero : ((C.det : ℤ) : ZMod p) = 0 := l05nL3_det_cast_eq_zero h α C hP hdep
   have hdvd : (p : ℤ) ∣ C.det := (ZMod.intCast_zmod_eq_zero_iff_dvd C.det p).1 hzero
   have hp2 : p ≠ 2 := by rw [hp3]; norm_num
-  rcases l05nL3_det_of_weyl hM hC with hA | ⟨hE6, hdet3⟩ | hdet1 | hdet2 | hdet4
+  rcases l05nC2d_det_of_weyl hM hC with hA | ⟨hE6, hdet3⟩ | hdet1 | hdet2 | hdet4
   · obtain ⟨n, e, hn1, hML⟩ := hA
     have hn : n = 6 := by
       have := Fintype.card_congr e
@@ -201,9 +199,9 @@ theorem ggDepE_K_type_of_dep {p : ℕ} [Fact p.Prime] (hp3 : p = 3) {ι : Type} 
     rw [hdet, hp3] at hdvd
     norm_num at hdvd
   · exact hE6
-  · exact absurd hdvd (l05nL3_not_dvd_one_two_four Fact.out hp2 (Or.inl hdet1))
-  · exact absurd hdvd (l05nL3_not_dvd_one_two_four Fact.out hp2 (Or.inr (Or.inl hdet2)))
-  · exact absurd hdvd (l05nL3_not_dvd_one_two_four Fact.out hp2 (Or.inr (Or.inr hdet4)))
+  · exact absurd hdvd (ggTor_not_dvd_small Fact.out hp2 (Or.inl hdet1))
+  · exact absurd hdvd (ggTor_not_dvd_small Fact.out hp2 (Or.inr (Or.inl hdet2)))
+  · exact absurd hdvd (ggTor_not_dvd_small Fact.out hp2 (Or.inr (Or.inr hdet4)))
 
 theorem ggDepE_dim6_shape (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}

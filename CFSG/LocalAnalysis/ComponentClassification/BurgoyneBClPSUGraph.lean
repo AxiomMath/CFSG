@@ -14,8 +14,7 @@ open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.U
 open CFSG.ComponentClassification.Burgoyne.PSL (exists_frame det_eq_one_of_mem_commutator)
 open CFSG.ComponentClassification.Burgoyne.C (exists_statedSU_two_equiv)
-open CFSG.ComponentClassification.CatLeafProof.EndOddLin (two_ne_zero_of_unitary QuatBlock
-  quatBlock_map_of_sl2)
+open CFSG.ComponentClassification.CatLeafProof.EndOddLin (QuatBlock quatBlock_map_of_sl2)
 open scoped MatrixGroups commutatorElement
 
 variable {p f : ℕ} {K : Type} [Field K] (hu : UnitaryFieldData p f K) {n : ℕ}
@@ -196,7 +195,7 @@ theorem noL2At_uGraph_orth (hp2 : p ≠ 2) (hn : 6 ≤ n) (hn1 : 1 ≤ n)
   set Ω := ⁅I, I⁆ with hΩ
   have hΩle : Ω ≤ iso1 hu R := by
     intro X hX
-    refine ⟨commutator_le_self' I hX, ?_⟩
+    refine ⟨Subgroup.commutator_le_self I hX, ?_⟩
     show X ∈ (Matrix.GeneralLinearGroup.det : GL (Fin n) hu.fixedField →* hu.fixedFieldˣ).ker
     rw [MonoidHom.mem_ker, Units.ext_iff, GeneralLinearGroup.val_det_apply, Units.val_one]
     exact det_eq_one_of_mem_commutator hX
@@ -263,7 +262,7 @@ theorem noL2At_uGraph_symp (hp2 : p ≠ 2) (hn : 4 ≤ n) (hn1 : 1 ≤ n)
         (isQuasisimple_isometryGroup_alt hF2 hn hRa))
   have hLF := range_gHom_le_fixOf hu hPPi hPiP hs hR hb hbP
   have hcomm : ⁅fixOf (uLift hu A (barEq hu)), fixOf (uLift hu A (barEq hu))⁆ ≤ G.range :=
-    (commutator_le_self' _).trans (fixOf_uLift_bar_le hu hPPi hPiP hs hR hb hbP)
+    (Subgroup.commutator_le_self _).trans (fixOf_uLift_bar_le hu hPPi hPiP hs hR hb hbP)
   obtain ⟨e, e', hee⟩ := exists_hyperbolic_pair (by omega) R
   obtain ⟨E, F', hFE, h1, h2'⟩ := alt_emb h2F hRa hee
   let ι : SL(2, hu.fixedField) →* iso1 hu R :=

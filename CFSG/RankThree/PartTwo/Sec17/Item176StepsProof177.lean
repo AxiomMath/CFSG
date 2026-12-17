@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec17.Item171ProofKFact
 import CFSG.RankThree.PartTwo.Sec17.Item17TailEnd
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -62,7 +63,7 @@ theorem commutator_inf_ne_bot
   obtain ⟨⟨-, hAY⟩, hYres, -, hq⟩ := h.mem_y0Star.prop.1
   have hYM : Y₀ ≤ Subgroup.normalizer (Y₀ : Set G) := Subgroup.le_normalizer
   have hYV : Y₀ ≤ Subgroup.normalizer (V : Set G) := hYM.trans hMV
-  have hYW : Y₀ ≤ Subgroup.normalizer (W : Set G) := le_normalizer_inf hYV hYM
+  have hYW : Y₀ ≤ Subgroup.normalizer (W : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hYV hYM
   have hWC : W ≤ Subgroup.centralizer (A : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hWA
   set K : Subgroup ↥Y₀ := (Subgroup.centralizer (W : Set G)).subgroupOf Y₀ with hKdef
@@ -192,7 +193,7 @@ theorem commutator_inf_ne_bot
       le_inf (Subgroup.le_normalizer_iff_commutator_le_left.mp hYV)
         (by rw [Subgroup.commutator_comm]; exact
           Subgroup.le_normalizer_iff_commutator_le_left.mp hVM)
-    have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+    have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
     have hV3 : ¬ 3 ∣ Nat.card V := by
       obtain ⟨n, hn⟩ := hV2.exists_card_eq
       rw [hn]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.AsmDefs
 public import CFSG.RankThree.PartOne.CTP.ModelFacts
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,12 +12,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.RankThree
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
 variable {G : Type} [Group G]
-
-theorem card_mul_relIndex {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  unfold Subgroup.relIndex
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-  exact Subgroup.card_mul_index _
 
 theorem exists_perm_34 {u v : Fin 5} (h : u ≠ v) :
     ∃ σ : Equiv.Perm (Fin 5), σ 3 = u ∧ σ 4 = v :=
@@ -75,7 +70,7 @@ theorem R_eq_BK (σ : Equiv.Perm (Fin 5)) :
   have hcardK : Nat.card ↥(B ⊓ Ksg F σ) = 25 := by
     have : B ⊓ Ksg F σ = conjBy (F.W σ) (B ⊓ K) := by
       unfold Ksg
-      rw [conjBy_inf, Equivariance.conjBy_eq_of_mem_normalizer (F.W_B σ)]
+      rw [HESS.inf_conjBy, Equivariance.conjBy_eq_of_mem_normalizer (F.W_B σ)]
     rw [this, card_conjBy, F.BK_card]
   have hne : B ⊓ Subgroup.centralizer (F.J (σ 3) (σ 4) : Set G) ≠ B := by
     intro h
@@ -119,7 +114,7 @@ theorem card_R {u v : Fin 5} (huv : u ≠ v) :
   rw [← h3, ← h4, R_eq_BK F σ]
   have : B ⊓ Ksg F σ = conjBy (F.W σ) (B ⊓ K) := by
     unfold Ksg
-    rw [conjBy_inf, Equivariance.conjBy_eq_of_mem_normalizer (F.W_B σ)]
+    rw [HESS.inf_conjBy, Equivariance.conjBy_eq_of_mem_normalizer (F.W_B σ)]
   rw [this, card_conjBy, F.BK_card]
 
 theorem R_sup_line {u v : Fin 5} (huv : u ≠ v) :
@@ -159,7 +154,7 @@ theorem R_sup_line {u v : Fin 5} (huv : u ≠ v) :
 
 theorem relIndex_R {u v : Fin 5} (huv : u ≠ v) :
     (B ⊓ Subgroup.centralizer (F.J u v : Set G)).relIndex B = 5 := by
-  have h := card_mul_relIndex (inf_le_left : B ⊓ Subgroup.centralizer (F.J u v : Set G) ≤ B)
+  have h := card_mul_relIndex' (inf_le_left : B ⊓ Subgroup.centralizer (F.J u v : Set G) ≤ B)
   rw [card_R F huv, F.B_card] at h
   omega
 
@@ -179,7 +174,7 @@ theorem relIndex_R_inf {u v u' v' : Fin 5} (huv : u ≠ v) (huv' : u' ≠ v')
     rw [relIndex_R F huv, relIndex_R F huv'] at h1
     exact h1
   have hIB : R ⊓ R' ≤ B := inf_le_left.trans hRB
-  have hmul := card_mul_relIndex hIB
+  have hmul := card_mul_relIndex' hIB
   rw [F.B_card] at hmul
   have hRfin : Finite ↥R := Finite.of_injective (Subgroup.inclusion hRB)
     (Subgroup.inclusion_injective hRB)

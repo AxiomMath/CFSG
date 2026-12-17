@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.SUOddFieldThreeRadical
 public import CFSG.ClassicalGroups.Unitary.Form
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryRankOneLast
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -34,15 +35,6 @@ private theorem aform_single_left {n : ℕ} (i : Fin n) (c : F) (y : Fin n → F
   · intro a _ ha
     rw [Pi.single_eq_of_ne ha, map_zero, zero_mul]
   · simp
-
-private theorem eq_of_rev_eq {n : ℕ} {a b : Fin n} (ha : Fin.rev a = a) (hb : Fin.rev b = b) :
-    a = b := by
-  apply Fin.ext
-  have ha' : n - (a.val + 1) = a.val := by
-    simpa [Fin.val_rev] using congrArg Fin.val ha
-  have hb' : n - (b.val + 1) = b.val := by
-    simpa [Fin.val_rev] using congrArg Fin.val hb
-  omega
 
 open CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree in
 private theorem aform_heisenberg_mulVec {n : ℕ} {i o : Fin n} (ho : Fin.rev o = o) {b : F}

@@ -4,6 +4,8 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartOne.CTP.SeitzThree
 public import CFSG.RankThree.PartOne.K133.ParA
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -13,10 +15,6 @@ open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.St
   CFSG.RankThree.PartOne.K133
 open CFSG.RankThree.PartOne.Census3 (IsoLie TheoremThreeList)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem isElemAb_of_le {p : ℕ} {G : Type*} [Group G] {A K : Subgroup G}
-    (hA : IsElementaryAbelian p ↥A) (hKA : K ≤ A) : IsElementaryAbelian p ↥K :=
-  CFSG.IsElementaryAbelian.of_le hA hKA
 
 section Route
 

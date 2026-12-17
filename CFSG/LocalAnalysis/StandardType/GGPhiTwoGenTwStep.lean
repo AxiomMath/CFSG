@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGPhiTwoGenTwHyper
 public import CFSG.LocalAnalysis.StandardType.GGPhiTwoGenTwRow
 public import CFSG.LocalAnalysis.StandardType.GGPhiTwoRootGenStepOne
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -27,15 +28,6 @@ theorem card_mulSubmodule {p r : ℕ} [Fact p.Prime] (V : Submodule (ZMod p) (Fi
   have h1 : Nat.card ↥(mulSubmodule V) = Nat.card ↥V :=
     Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd (fun x => Iff.rfl))
   rw [h1, Module.natCard_eq_pow_finrank (K := ZMod p), Nat.card_zmod]
-
-theorem pow_eq_one_of_multiplicative_zmod {p r : ℕ} (x : Multiplicative (Fin r → ZMod p)) :
-    x ^ p = 1 := by
-  rw [← ofAdd_toAdd x, ← ofAdd_nsmul]
-  have h0 : p • x.toAdd = 0 := by
-    funext j
-    show p • (x.toAdd j) = 0
-    rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-  rw [h0, ofAdd_zero]
 
 theorem range_le_iSup_phiTwoCompIn_of_row
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .F4) {K : Type} [Field K] {p : ℕ}
@@ -92,7 +84,7 @@ theorem range_le_iSup_phiTwoCompIn_of_row
     · intro x hx
       obtain ⟨t, ht, hxt⟩ := (hmemE x).mp hx
       have h1 : Ψ (x ^ p) = 1 := by
-        rw [map_pow, hxt, ← map_pow, pow_eq_one_of_multiplicative_zmod, map_one]
+        rw [map_pow, hxt, ← map_pow, pow_eq_one_zmod, map_one]
       exact hΨ (by rw [h1, map_one])
   have hsc : ∀ g : X, (∀ e ∈ E, g * e = e * g) → g ^ p = 1 → g ∈ E := by
     intro g hgc hgp
@@ -173,7 +165,7 @@ theorem range_le_iSup_phiTwoCompIn_of_row
         rw [hTw, ← map_mul, ← map_mul] at hcz
         exact hcz
       · refine hΨ ?_
-        rw [map_pow, ← hTw, ← map_pow, pow_eq_one_of_multiplicative_zmod, map_one, map_one]
+        rw [map_pow, ← hTw, ← map_pow, pow_eq_one_zmod, map_one, map_one]
     have hge : g = e := by
       have := congrArg (fun u => e * u) hcent
       simpa using this

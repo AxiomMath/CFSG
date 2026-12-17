@@ -67,7 +67,7 @@ theorem sylow_Tf_of_center_le {T Sb N : Subgroup Mb} {f : Mb} {b : ↥N →* G}
     intro h
     have hxN : x₀ ∈ N := hTfN (by
       unfold spWf at hx₀W
-      exact (mem_centerOf_iff.mp hx₀W.1).1)
+      exact (A1c.mem_centerOf_iff.mp hx₀W.1).1)
     have hmem : b ⟨x₀, hxN⟩ ∈ W1 := mem_subImg_of_mem b hxN ⟨hx₀W, hx₀Z⟩
     rw [h, Subgroup.mem_bot] at hmem
     exact hx₀1 (congrArg Subtype.val (hb (hmem.trans (map_one b).symm)))

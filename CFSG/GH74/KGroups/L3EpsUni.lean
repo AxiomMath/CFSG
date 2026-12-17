@@ -10,6 +10,8 @@ public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -43,15 +45,10 @@ theorem coe_thetaU (A : primeFormUnitary h 𝟙) (σ : K ≃+* K) (g : gramSU h 
     (((thetaU h A σ g : gramSU h 𝟙) : GL (Fin 3) K)) =
       (A : GL (Fin 3) K) * glAut σ (g : GL (Fin 3) K) * (A : GL (Fin 3) K)⁻¹ := rfl
 
-theorem trace_conj_gl' (A : GL (Fin 3) K) (M : Matrix (Fin 3) (Fin 3) K) :
-    ((A : Matrix (Fin 3) (Fin 3) K) * M * ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)).trace =
-      M.trace := by
-  rw [Matrix.trace_mul_cycle, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mul]
-
 theorem trace_thetaU (A : primeFormUnitary h 𝟙) (σ : K ≃+* K) (g : gramSU h 𝟙) :
     (((thetaU h A σ g : gramSU h 𝟙) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
       σ (((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace) := by
-  rw [coe_thetaU, Units.val_mul, Units.val_mul, trace_conj_gl', coe_glAut]
+  rw [coe_thetaU, Units.val_mul, Units.val_mul, trace_conj_GL, coe_glAut]
   exact (AddMonoidHom.map_trace (σ : K →+* K).toAddMonoidHom _).symm
 
 theorem eq_of_mk_eq_u {a b : gramSU h 𝟙} {j : ℕ} (ha : a ^ 2 ^ j = 1) (hb : b ^ 2 ^ j = 1)

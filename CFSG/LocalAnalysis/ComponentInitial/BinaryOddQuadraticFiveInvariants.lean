@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveCommon
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,14 +14,14 @@ variable {E : Type} [AddCommGroup E] [Module (ZMod 2) E] {b : LinearMap.BilinFor
 
 theorem smul_add_smul_eq_zero {u v : E} (hu : u ≠ 0) (hv : v ≠ 0) (huv : u ≠ v) {α γ : ZMod 2}
     (h : α • u + γ • v = 0) : α = 0 ∧ γ = 0 := by
-  rcases zmod_two_cases α with rfl | rfl <;> rcases zmod_two_cases γ with rfl | rfl
+  rcases zmod2_cases α with rfl | rfl <;> rcases zmod2_cases γ with rfl | rfl
   · exact ⟨rfl, rfl⟩
   · rw [zero_smul, one_smul, zero_add] at h
     exact absurd h hv
   · rw [zero_smul, one_smul, add_zero] at h
     exact absurd h hu
   · rw [one_smul, one_smul] at h
-    exact absurd (eq_of_add_eq_zero_zmod2 h) huv
+    exact absurd (eq_of_add_eq_zero_V h) huv
 
 theorem eq_zero_of_invariant_linear (hb : b.IsAlt) (hnd : b.Nondegenerate)
     (ℓ : E →ₗ[ZMod 2] ZMod 2) (hℓ : ∀ (s : bilinIsometryGroup b) x, ℓ (sE s x) = ℓ x) (u : E) :
@@ -47,10 +49,10 @@ theorem exists_eq_mul_of_invariant_bilin (hb : b.IsAlt) (hnd : b.Nondegenerate)
     rw [symm_apply hb] at hx
     refine ⟨β v x, fun y => ?_⟩
     have h0 : b v (y + b v y • x) = 0 := by
-      rw [map_add, map_smul, smul_eq_mul, hx, mul_one, zmod2_add_self]
+      rw [map_add, map_smul, smul_eq_mul, hx, mul_one, two_add_self]
     have h1 := horth v _ h0
     rw [map_add, map_smul, smul_eq_mul] at h1
-    rw [eq_of_add_eq_zero_zmod2 h1, mul_comm]
+    rw [eq_of_add_eq_zero_V h1, mul_comm]
   by_cases hE0 : ∀ v : E, v = 0
   · exact ⟨0, fun x y => by rw [hE0 x, map_zero, LinearMap.zero_apply, zero_mul]⟩
   push Not at hE0
@@ -62,7 +64,7 @@ theorem exists_eq_mul_of_invariant_bilin (hb : b.IsAlt) (hnd : b.Nondegenerate)
   by_cases hxv : x = v₀
   · rw [hxv, hc]
   obtain ⟨c₁, hc₁⟩ := hline x hx
-  obtain ⟨c₂, hc₂⟩ := hline (x + v₀) fun h => hxv (eq_of_add_eq_zero_zmod2 h)
+  obtain ⟨c₂, hc₂⟩ := hline (x + v₀) fun h => hxv (eq_of_add_eq_zero_V h)
   have hz : (c₂ + c₁) • x + (c₂ + c) • v₀ = 0 := by
     refine hnd.1 _ fun y => ?_
     have h := hc₂ y
@@ -73,7 +75,7 @@ theorem exists_eq_mul_of_invariant_bilin (hb : b.IsAlt) (hnd : b.Nondegenerate)
         (a₂ + a₁) * p₁ + (a₂ + a₃) * p₂ = 0 := by decide
     exact key _ _ _ _ _ h
   obtain ⟨h1, h2⟩ := smul_add_smul_eq_zero hx hv₀ hxv hz
-  rw [hc₁, ← eq_of_add_eq_zero_zmod2 h1, eq_of_add_eq_zero_zmod2 h2]
+  rw [hc₁, ← eq_of_add_eq_zero_V h1, eq_of_add_eq_zero_V h2]
 
 theorem exists_orthogonal_pair (hnd : b.Nondegenerate) [Finite E]
     (hE : 4 < Nat.card E) : ∃ v w : E, v ≠ 0 ∧ w ≠ 0 ∧ w ≠ v ∧ b v w = 0 := by
@@ -107,7 +109,7 @@ theorem not_invariant_of_polar_eq (hb : b.IsAlt) (hnd : b.Nondegenerate) [Finite
     decide
   obtain ⟨v, w, hv, hw, hwv, hvw⟩ := exists_orthogonal_pair hnd hE
   have h := hf v w
-  rw [hone v hv, hone w hw, hvw, hone (v + w) fun h => hwv (eq_of_add_eq_zero_zmod2 h).symm] at h
+  rw [hone v hv, hone w hw, hvw, hone (v + w) fun h => hwv (eq_of_add_eq_zero_V h).symm] at h
   exact absurd h (by decide)
 
 section Quadratic
@@ -125,7 +127,7 @@ theorem eq_zero_of_invariant_linear_V (hb : b.IsAlt) (hnd : b.Nondegenerate)
   have hrel : ∀ (s : bilinIsometryGroup b) w,
       ℓ (sE s w, 0) + (Q w + Q (sE s w)) * ℓ rV = ℓ (w, 0) := fun s w => by
     rw [← hdec, ← hℓ s w 0, zero_add]
-  rcases zmod_two_cases (ℓ rV) with h0 | h1
+  rcases zmod2_cases (ℓ rV) with h0 | h1
   ·
     have hE0 := eq_zero_of_invariant_linear hb hnd (ℓ.comp (LinearMap.inl (ZMod 2) E (ZMod 2)))
       (fun s w => by
@@ -214,7 +216,7 @@ theorem exists_eq_mul_qV_of_invariant (hb : b.IsAlt) (hnd : b.Nondegenerate)
   refine ⟨c, fun v => ?_⟩
   have := hg v
   change f v + c * qV Q v = 0 at this
-  exact eq_of_add_eq_zero_zmod2 this
+  exact eq_of_add_eq_zero_V this
 
 end Quadratic
 

@@ -19,9 +19,6 @@ theorem det_dGL : ((dGL : GL (Fin 3) F4) : Matrix (Fin 3) (Fin 3) F4).det = F4.�
   rw [dGL_mat, det_diagonal, Fin.prod_univ_three]
   decide
 
-theorem det_GL_ne_zero (A : GL (Fin 3) F4) : ((A : Matrix (Fin 3) (Fin 3) F4)).det ≠ 0 :=
-  (Matrix.isUnit_iff_isUnit_det _).1 A.isUnit |>.ne_zero
-
 theorem exists_SL_mul_dGL_pow (A : GL (Fin 3) F4) :
     ∃ d < 3, ∃ B : SpecialLinearGroup (Fin 3) F4, A = SpecialLinearGroup.toGL B * dGL ^ d := by
   obtain ⟨d, hd, hdet⟩ := F4_unit_pow _ (det_GL_ne_zero A)

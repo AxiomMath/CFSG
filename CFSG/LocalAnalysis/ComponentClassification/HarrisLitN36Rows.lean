@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36Unique
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndInputs
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -78,7 +79,7 @@ theorem nonabelian_bar (h : Config G p m τ K) : ∃ a b : G ⧸ center G, a * b
   h.quasisimple.2.2
 
 theorem center_isPGroup (h : Config G p m τ K) : IsPGroup 2 (center G) :=
-  N36.center_isPGroup h.oddCore
+  OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot h.oddCore
 
 theorem center_ne_bot (h : Config G p m τ K) : center G ≠ ⊥ :=
   N36.center_ne_bot h.quasisimple h.not_simple
@@ -111,7 +112,7 @@ theorem lieModel_bar (h : Config G p m τ K) :
     Blueprint.LieModel (↥(K.map (QuotientGroup.mk' (center G))) ⧸
       pPrimeCore 2 ↥(K.map (QuotientGroup.mk' (center G)))) .PSL 2 p m := by
   obtain ⟨e⟩ := h.nonempty_equiv
-  exact GSThmB.OddQuot.lieModel_of_equiv
+  exact Blueprint.LieModel.of_mulEquiv
     (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 e) h.lieModel
 
 theorem seven_le (h : Config G p m τ K) : 7 ≤ p ^ m :=
@@ -136,7 +137,7 @@ theorem isComponent_bar (h : Config G p m τ K)
     ((QuotientGroup.quotientMulEquivOfEq hO').trans QuotientGroup.quotientBot).symm
   have e2 := UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
     (subgroupOfEquivOfLe hc.1)
-  exact GSThmB.OddQuot.lieModel_of_equiv (e1.trans e2).symm h.lieModel_bar
+  exact Blueprint.LieModel.of_mulEquiv (e1.trans e2).symm h.lieModel_bar
 
 end Config
 

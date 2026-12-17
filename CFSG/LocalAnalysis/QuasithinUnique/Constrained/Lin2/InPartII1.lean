@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InPartI3
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -41,7 +42,7 @@ theorem Lin2Data.conjR_D_le_normalizer_Bo {x : G} (hx : x ∈ T) (hxS : x ∉ S)
 omit [Finite G] h in
 theorem Lin2Data.x_mul_inv_mem {x x' : G} (hx : x ∈ T) (hxS : x ∉ S) (hx' : x' ∈ T)
     (hx'S : x' ∉ S) : x * x'⁻¹ ∈ S := by
-  have := inv_mul_mem_of_relIndex_two dat.index_two (a := x⁻¹) (b := x'⁻¹) (T.inv_mem hx)
+  have := index_two_inv_mul_mem dat.index_two (x := x⁻¹) (y := x'⁻¹) (T.inv_mem hx)
     (T.inv_mem hx') (fun hh => hxS (by simpa using S.inv_mem hh))
     (fun hh => hx'S (by simpa using S.inv_mem hh))
   simpa using this

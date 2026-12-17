@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3E213MP5C
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -40,7 +41,7 @@ theorem mem_stabilizer_of_mulVec_mem {g : Matrix.SpecialLinearGroup (Fin 3) k}
       intro h0
       rw [h0, zero_mul] at e0
       simp at e0
-    rw [mem_flagSpace_one]
+    rw [ASVolI.burnsideF411_mem_flag1]
     constructor
     · have : l * (((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) *ᵥ
           (Pi.single 0 1 : Fin 3 → k)) 1 = 0 := by simpa using e1.symm
@@ -57,7 +58,7 @@ theorem mem_stabilizer_of_mulVec_mem {g : Matrix.SpecialLinearGroup (Fin 3) k}
     refine ⟨((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) *ᵥ v, ?_, ?_⟩
     · rw [eq_smul_single_of_mem hv, Matrix.mulVec_smul]
       exact (flagSpace 3 k 1).smul_mem _ hgi
-    · simp only [mulVecLin_apply, Matrix.mulVec_mulVec, coe_mul_coe_inv, Matrix.one_mulVec]
+    · simp only [mulVecLin_apply, Matrix.mulVec_mulVec, slCoeMulInv, Matrix.one_mulVec]
 
 theorem mem_normalizer_pa1_of_conj_pzz_le [Finite k] [CharP k 2]
     (hk : ∃ m : ℕ, Nat.card k = 2 ^ m) {x : projectiveSL 3 k} (hx : conjSub x (pzz k) ≤ pa1 k) :

@@ -25,6 +25,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423ResProof432
 import CFSG.RankThree.PartOne.KF.R7Final
 import CFSG.RankThree.PartTwo.Sec4.RonanK432RowsBridge
 import CFSG.RankThree.SubgroupLists.ExtraspecialNormal
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -32,13 +33,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route
 
 open CFSG.Blueprint CFSG.PGLModel
 open CFSG.RankThree.PartTwo.Sec4.RonanK432
-
-private theorem three_ne_zero_gf {p f : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) :
-    (3 : GaloisField p f) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : GaloisField p f) = 0 := by exact_mod_cast h
-  have hdvd : p ∣ 3 := (CharP.cast_eq_zero_iff (GaloisField p f) p 3).mp h'
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).mp hdvd)
 
 private theorem ne_three_of_pow_mod {p f r : ℕ} (hf : 1 ≤ f) (hr : r ≠ 0) (hq : p ^ f % 3 = r) :
     p ≠ 3 := by
@@ -74,7 +68,7 @@ private theorem noroot_gf {p f : ℕ} [Fact p.Prime] (hf : 1 ≤ f) (hq : p ^ f 
     (hp3 : p ≠ 3) : ∀ c : GaloisField p f, c ^ 2 + c + 1 ≠ 0 := by
   intro c hc
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3 := three_ne_zero_gf (p := p) (f := f) hp3
+  have h3 := three_ne_zero_galoisField (p := p) (e := f) hp3
   have hc0 : c ≠ 0 := by
     rintro rfl
     simp at hc
@@ -110,7 +104,7 @@ theorem goodRow_psp4 {S : Type} [Group S] [Finite S] {p f : ℕ} (h : LieModel S
     (hp3 : p ≠ 3) : GoodRow S := by
   have : Fact p.Prime := ⟨h.admissible.1⟩
   obtain ⟨e⟩ := nonempty_projSp_of_lieModel h
-  have hlist : ListRow (projSp 2 (GaloisField p f)) := listRow_projSp_two (three_ne_zero_gf hp3)
+  have hlist : ListRow (projSp 2 (GaloisField p f)) := listRow_projSp_two (three_ne_zero_galoisField hp3)
   by_cases hp2 : p = 2
   · subst hp2
     exact GoodRow.of_mulEquiv e.symm ⟨hlist, evenSp4_outerRow_projSp (GaloisField 2 f)⟩
@@ -156,7 +150,7 @@ theorem goodRow_psl4_of_mod_two (hR : K332Rows) {S : Type} [Group S] [Finite S] 
   have : Fact p.Prime := ⟨h.admissible.1⟩
   have hp3 : p ≠ 3 := ne_three_of_pow_mod h.admissible.2.1 (by norm_num) hq
   obtain ⟨e⟩ := nonempty_projSL_of_lieModel h
-  exact ⟨ListRow.of_mulEquiv e.symm (listRow_projSL_four_of_noroot (three_ne_zero_gf hp3)
+  exact ⟨ListRow.of_mulEquiv e.symm (listRow_projSL_four_of_noroot (three_ne_zero_galoisField hp3)
       (noroot_gf h.admissible.2.1 hq hp3)), outerRow_psl4 hR h hp3⟩
 
 theorem goodRow_psl4_of_mod_one (hR : K332Rows) {S : Type} [Group S] [Finite S] {p f : ℕ}
@@ -166,7 +160,7 @@ theorem goodRow_psl4_of_mod_one (hR : K332Rows) {S : Type} [Group S] [Finite S] 
   obtain ⟨e⟩ := nonempty_projSL_of_lieModel h
   obtain ⟨ω, hω⟩ := exists_cube_root_gf h.admissible.2.1 hq
   exact ⟨ListRow.of_mulEquiv e.symm (L4Diag.listRow_projSL_four_of_cube_root hω
-      (three_ne_zero_gf hp3)), outerRow_psl4 hR h hp3⟩
+      (three_ne_zero_galoisField hp3)), outerRow_psl4 hR h hp3⟩
 
 theorem goodRow_psu4_of_mod_one (hR : K332Rows) {S : Type} [Group S] [Finite S] {p f : ℕ}
     (h : LieModel S .PSU 4 p f) (hq : p ^ f % 3 = 1) : GoodRow S := by

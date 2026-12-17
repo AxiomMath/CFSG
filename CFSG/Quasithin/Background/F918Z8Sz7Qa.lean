@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B1MoreQuot
 public import CFSG.Quasithin.Background.D2Offenders
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -45,7 +46,7 @@ variable {V : Type*} [CommGroup V] [Finite V]
 
 theorem rk_fixV_le_autQuot_gen {A : Subgroup (MulAut V)} {U : Subgroup V} :
     rk (fixV A) ≤ rk (fixV (autQuot A U)) + rk ↥(U ⊓ fixV A) := by
-  have h1 := B1More.card_map_mul_card_inf_ker (fixV A) (QuotientGroup.mk' U)
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (fixV A) (QuotientGroup.mk' U)
   have h2 : (fixV A).map (QuotientGroup.mk' U) ≤ fixV (autQuot A U) := by
     rintro _ ⟨v, hv, rfl⟩
     exact mk_mem_fixV_autQuot.2 fun g hg _ => by rw [hv g hg]; simp

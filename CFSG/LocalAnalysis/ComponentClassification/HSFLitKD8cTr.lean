@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8cMod
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.RankThree.PartTwo.Sec8.TransferExtremal
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8cCharB
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Monster.B.TwoA.Sp8.Par1Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -17,24 +23,6 @@ open KD7 KD8ab Sec8
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X}
-
-omit [Finite X] in
-theorem commutator_eq_top' [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a) :
-    commutator X = ⊤ := by
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup X) (⊤ : Subgroup X)).eq_bot_or_eq_top with
-    h | h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact (hab ((isMulCommutative_iff.mp ((commutator_eq_bot_iff X).mp h)) a b)).elim
-  · exact h
-
-theorem z2_cases : ∀ a : Multiplicative (ZMod 2), a = 1 ∨ a = Multiplicative.ofAdd 1 := by
-  decide
-
-theorem z2_comm : ∀ a b : Multiplicative (ZMod 2), a * b * a⁻¹ * b⁻¹ = 1 := by decide
-
-theorem z2_sq : ∀ a : Multiplicative (ZMod 2), a * a = 1 := by decide
-
-theorem z2_cube : (Multiplicative.ofAdd (1 : ZMod 2)) ^ 3 = Multiplicative.ofAdd 1 := by decide
 
 namespace Conf
 
@@ -83,7 +71,7 @@ theorem false_of_A137 [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
   have hG4 : G ^ 4 = 1 := by
     rw [show G ^ 4 = W.ψ (g * g * (g * g)) by simp [hG, map_mul, pow_succ, mul_assoc], hg4,
       map_one]
-  have hχg : χ g = Multiplicative.ofAdd 1 := (z2_cases _).resolve_left hg
+  have hχg : χ g = Multiplicative.ofAdd 1 := (zmodTwo_cases _).resolve_left hg
   have hred : ∀ m : ℤ, ∃ r : ℕ, r < 4 ∧ G ^ m = G ^ r := by
     intro m
     refine ⟨(m % 4).toNat, ?_, ?_⟩
@@ -136,7 +124,7 @@ theorem false_of_A137 [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
                 a⁻¹ * (W.ψ (g * g) * W.ψ (g * g)) * a := by group
               _ = 1 := by rw [h4]; group
         rw [← map_inv, ← map_mul, W.mem_Kχ, map_mul, map_inv, map_pow, hχg,
-          (z2_cases _).resolve_left hχy, hpar]
+          (zmodTwo_cases _).resolve_left hχy, hpar]
         exact inv_mul_cancel _
       interval_cases r
       · simp
@@ -154,14 +142,14 @@ theorem false_of_A137 [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
         have hχy : χ y = 1 := by
           by_contra h1
           exact hA2 y hy2 h1 hyc
-        rw [← hy, ← map_inv, ← map_mul, W.mem_Kχ, map_mul, map_inv, hχy, map_mul, z2_sq]
+        rw [← hy, ← map_inv, ← map_mul, W.mem_Kχ, map_mul, map_inv, hχy, map_mul, z2_mul_self]
         exact inv_mul_cancel _
       · exact hodd (by
           calc g ^ 3 * g ^ 3 = g * g * (g * g) * (g * g) := by
                 simp only [pow_succ, pow_zero, one_mul, mul_assoc]
             _ = g * g := by rw [hg4, one_mul]) z2_cube
   apply hmain
-  rw [show ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = commutator X from rfl, commutator_eq_top' hnonab]
+  rw [show ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = commutator X from rfl, commutator_eq_top_of_nonabelian hnonab]
   trivial
 
 theorem false_of_ext [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
@@ -176,7 +164,7 @@ theorem false_of_ext [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
   refine CFSG.RankThree.PartTwo.Sec8.commutator_ne_top_of_extremal (p := 2) W.sylow (N := W.Kχ χ)
     (fun y hy z hz => W.comm_mem_Kχ χ hy hz) (x := U) (W.ψ_mem _)
     (fun h => hu (W.mem_Kχ.mp h)) (by rw [pow_two]; exact hU2) (fun g hg => ?_)
-    (commutator_eq_top' hnonab)
+    (commutator_eq_top_of_nonabelian hnonab)
   have hUC : U ∈ T.P ⊓ centralizer ({U} : Set X) :=
     ⟨W.ψ_mem _, mem_centralizer_singleton_iff.mpr rfl⟩
   have hhP : g⁻¹ * U * g ∈ T.P := hg U hUC

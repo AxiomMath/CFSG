@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.CentralLiftSO.TailWeyl
 public import CFSG.RankThree.CentralLiftSO.SplitTriangular
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailParameterKernels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -151,7 +152,7 @@ theorem le_normalizer_tailUnipotent
     {S : Subgroup (((Fin r ⊕ Fin r → K) × L) ≃ₗ[K] ((Fin r ⊕ Fin r → K) × L))}
     (hS : S ≤ tailTorus r (normForm T)) :
     S ≤ Subgroup.normalizer (tailUnipotent r (normForm T) : Set _) := fun t ht =>
-  mem_normalizer_of_conj (fun _ hu => conj_mem_tailUnipotent_of_mem_tailTorus T (hS ht) hu)
+  mem_normalizer_of_both (fun _ hu => conj_mem_tailUnipotent_of_mem_tailTorus T (hS ht) hu)
     (fun _ hu => by
       simpa using conj_mem_tailUnipotent_of_mem_tailTorus T (hS (inv_mem ht)) hu)
 
@@ -288,7 +289,7 @@ theorem liftTorus_le_normalizer_liftUnip :
             tailUnipotent r (normForm T)
         rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
         exact conj_mem_tailUnipotent_of_mem_tailTorus T (coe_map_mem_tailTorus hS he) hu) hx
-  exact fun h hh => mem_normalizer_of_conj (key h hh) (fun x hx => by
+  exact fun h hh => mem_normalizer_of_both (key h hh) (fun x hx => by
     simpa using key h⁻¹ (inv_mem hh) x hx)
 
 theorem coe_liftBorel :

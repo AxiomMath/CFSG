@@ -7,28 +7,24 @@ public import CFSG.Certificates.Kernel.LocalCompOps3Snd.Bridge
 public import CFSG.Certificates.Kernel.Spor.F3LaneSound
 public import CFSG.Certificates.Kernel.Spor.Mat3Sound
 import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
 namespace CFSG.KC.LQT.F3S
 
 open CFSG.KC.LQT CFSG.KC.Ord CFSG.KS.Ord CFSG.F3.Native CFSG.KS.F3L
-open CFSG.KS.SporSch.LyM (canon_ext canon_ent eq_of_cast ordMat_apply testBit_ent andB_true' cfacts)
+open CFSG.KS.SporSch.LyM (canon_ext canon_ent ordMat_apply cfacts)
 open CFSG.KC.LocalComp.Ops3Snd (mat3 mat3_mul)
-
-theorem sl_one (i : Nat) : Nat.shiftLeft 1 i = 2 ^ i := by
-  change 1 <<< i = _
-  rw [Nat.one_shiftLeft]
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : CFSG.KC.LQT.strictB y k = k y := by
-  cases y <;> rfl
 
 theorem blkMask_testBit {P g : Nat} (hg : g ≤ P) (k q : Nat) :
     (blkMask P g k).testBit q = decide (q < P * 2 ^ k ∧ q % P < g) := by
   induction k generalizing q with
   | zero =>
     change (Nat.shiftLeft 1 g - 1).testBit q = _
-    rw [sl_one, Nat.testBit_two_pow_sub_one, pow_zero, mul_one, Bool.eq_iff_iff]
+    rw [shl_one, Nat.testBit_two_pow_sub_one, pow_zero, mul_one, Bool.eq_iff_iff]
     simp only [decide_eq_true_eq]
     constructor
     · intro h
@@ -37,7 +33,7 @@ theorem blkMask_testBit {P g : Nat} (hg : g ≤ P) (k q : Nat) :
       rwa [Nat.mod_eq_of_lt h1] at h2
   | succ i ih =>
     change (blkMask P g i ||| blkMask P g i <<< (P * Nat.shiftLeft 1 i)).testBit q = _
-    rw [Nat.testBit_or, Nat.testBit_shiftLeft, ih, ih, sl_one, Bool.eq_iff_iff]
+    rw [Nat.testBit_or, Nat.testBit_shiftLeft, ih, ih, shl_one, Bool.eq_iff_iff]
     simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
     have e2 : P * 2 ^ (i + 1) = P * 2 ^ i + P * 2 ^ i := by ring
     rw [e2]
@@ -155,7 +151,7 @@ theorem gStage_inv {w K s : Nat} (hw : 2 ≤ w) (hs : s < K) {b : Nat → Bool}
       (x ^^^ (x &&& blkMask (2 * (w * 2 ^ s)) (2 ^ s) (K - (s + 1)))) >>>
         (w * 2 ^ s - 2 ^ s)) := by
     unfold gStage
-    rw [strictT_eq, sl_one]
+    rw [strictT_eq, shl_one]
     rfl
   have ex : ∀ a c : Bool, (a ^^ (a && c)) = (a && !c) := by decide
   rw [eg, Nat.testBit_or, Nat.testBit_shiftRight, Nat.testBit_xor, ha, ha, ex,
@@ -292,7 +288,7 @@ theorem canon_inj {d w X Y : Nat} (hX : Canon 3 d w X) (hY : Canon 3 d w Y)
   canon_ext hX hY fun i hi j hj => by
     have e := congrFun (congrFun h ⟨i, hi⟩) ⟨j, hj⟩
     rw [ordMat_apply, ordMat_apply] at e
-    exact eq_of_cast (canon_ent hX hi hj) (canon_ent hY hi hj) e
+    exact twNat_eq (canon_ent hX hi hj) (canon_ent hY hi hj) e
 
 theorem stepOK_of_F3 {c : Lay} (hc : c.ok = true) (hp : c.p = 3) {K : Nat}
     (hK : c.d * c.d ≤ 2 ^ K) (hd : 0 < c.d) {V P : Nat → Nat} {n : Nat}
@@ -305,17 +301,17 @@ theorem stepOK_of_F3 {c : Lay} (hc : c.ok = true) (hp : c.p = 3) {K : Nat}
     · interval_cases hcw : c.w <;> simp at hpw
     · exact h2
   unfold stepF3 at h
-  simp only [strictB_eq] at h
-  obtain ⟨ha, h⟩ := andB_true' h
-  obtain ⟨hb, h⟩ := andB_true' h
-  obtain ⟨hvn, heq⟩ := andB_true' h
+  simp only [CFSG.KC.LQT.SecS.strictB_eq] at h
+  obtain ⟨ha, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hb, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hvn, heq⟩ := KS.Mat3.andB_true3 h
   have ha' : Nat.land (P n) 1048575 < n := Nat.le_of_ble_eq_true ha
   have hb' : Nat.shiftRight (P n) 20 < n := Nat.le_of_ble_eq_true hb
   have hA := hV _ ha'
   have hB := hV _ hb'
   have hN : Canon c.p c.d c.w (V n) := validM_canon hc hvn
   unfold eqV at heq
-  obtain ⟨h1, h2⟩ := andB_true' heq
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 heq
   have hG := CFSG.KS.F3L.V.ext' (Nat.eq_of_beq_eq_true h1) (Nat.eq_of_beq_eq_true h2)
   have hmul := mat3_mul c hc hp hA hB
   unfold mat3 at hmul
@@ -329,7 +325,7 @@ theorem stepOK_of_F3 {c : Lay} (hc : c.ok = true) (hp : c.p = 3) {K : Nat}
   have e := canon_inj hN hc3 m1.symm
   refine ⟨?_, hp ▸ hN⟩
   unfold stepOK
-  simp only [strictB_eq]
+  simp only [CFSG.KC.LQT.SecS.strictB_eq]
   rw [ha, hb, e, Nat.beq_refl]
   rfl
 
@@ -378,7 +374,7 @@ theorem mul_of_F3V {c : Lay} (hc : c.ok = true) (hp : Nat.beq c.p 3 = true) {K :
   have e3 : Nat.mul c.d c.S = c.d * c.S := rfl
   have hs : stepF3 c K (spreadE c.d c.d) V P 2 = true := by
     unfold stepF3
-    simp only [strictB_eq, P, e1, e2, e3, V, ↓reduceIte, Nat.succ_ne_zero, OfNat.ofNat_ne_zero,
+    simp only [CFSG.KC.LQT.SecS.strictB_eq, P, e1, e2, e3, V, ↓reduceIte, Nat.succ_ne_zero, OfNat.ofNat_ne_zero,
       OfNat.ofNat_ne_one, hQ, h]
     rfl
   have hV : ∀ k < 2, Canon c.p c.d c.w (V k) := by
@@ -388,9 +384,9 @@ theorem mul_of_F3V {c : Lay} (hc : c.ok = true) (hp : Nat.beq c.p 3 = true) {K :
     · exact CFSG.KS.Ord.validM_canon hc hB
   have h1 := (stepOK_of_F3 hc hp' (Nat.le_of_ble_eq_true hK) (Nat.le_of_ble_eq_true hd) hV hs).1
   unfold stepOK at h1
-  simp only [strictB_eq, P, e1, e2, V, ↓reduceIte, Nat.succ_ne_zero, OfNat.ofNat_ne_zero,
+  simp only [CFSG.KC.LQT.SecS.strictB_eq, P, e1, e2, V, ↓reduceIte, Nat.succ_ne_zero, OfNat.ofNat_ne_zero,
     OfNat.ofNat_ne_one] at h1
-  have e : Q = c.mul A B := Nat.eq_of_beq_eq_true (andB_true' (andB_true' h1).2).2
+  have e : Q = c.mul A B := Nat.eq_of_beq_eq_true (KS.Mat3.andB_true3 (KS.Mat3.andB_true3 h1).2).2
   rw [← e, Nat.beq_refl]
 
 end CFSG.KC.LQT.F3S

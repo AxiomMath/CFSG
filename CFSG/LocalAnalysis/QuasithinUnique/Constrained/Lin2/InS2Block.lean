@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Semi
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Torus
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppELoc
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem commute_of_block_singer {U W Z D₁ B' : Subgroup G} {n : ℕ} (hn : 2 �
     intro b hb
     rw [← conjR_eq_self_iff]
     show conjSubgroup ⁅W, D₁⁆ b = _
-    rw [C5.conjSubgroup_commutator]
+    rw [E3.conjSubgroup_commutator]
     have h1 : conjSubgroup W b = W := C5.conjSubgroup_eq_self (hBW hb)
     have h2 : conjSubgroup D₁ b = D₁ := C5.conjSubgroup_eq_self (hBD hb)
     rw [h1, h2]
@@ -44,21 +45,13 @@ theorem commute_of_block_singer {U W Z D₁ B' : Subgroup G} {n : ℕ} (hn : 2 �
   have := (Subgroup.mem_normalizer_iff.1 (hBD hb) d).1 hd
   exact this
 
-omit [Finite G] in
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [← conjR_eq_self_iff]
-  show conjSubgroup ⁅A, B⁆ g = _
-  rw [C5.conjSubgroup_commutator, C5.conjSubgroup_eq_self hA, C5.conjSubgroup_eq_self hB]
-
 theorem relIndex_Z_W_eq {Lb Wb Qb R : Subgroup G} {n q : ℕ} (hlin : IsLin2Type Lb n)
     (hloc : AppE.Loc R Lb (blockU Lb) Qb Wb q) (hZW : blockZ Lb ≤ Wb) :
     q = 2 ^ n ∧ (blockZ Lb).relIndex Wb = 2 ^ n := by
   have h2 : (blockZ Lb).relIndex (blockU Lb) = q ^ 2 := hloc.hZ
   have hq : q = 2 ^ n := by
     have h1 := Subgroup.relIndex_mul_card (H := blockZ Lb) (K := blockU Lb)
-    rw [inf_eq_left.mpr (blockZ_le_blockU Lb)] at h1
+    rw [inf_eq_left.mpr (H13.Ch4.G2Ru.blockZ_le_blockU Lb)] at h1
     have h3 := lin2_card_U hlin
     have hZpos : 0 < Nat.card (blockZ Lb) := Nat.card_pos
     have h4 : q ^ 2 = (2 ^ n) ^ 2 := by
@@ -87,7 +80,7 @@ theorem commute_of_block {Lb Rb Qb Wb R D₁ B' : Subgroup G} {n q : ℕ} (hn : 
   have hDW : ∀ d ∈ D₁, ∀ w ∈ Wb, d * w * d⁻¹ ∈ Wb := by
     intro d hd w hw
     have hdN : d ∈ Subgroup.normalizer (Wb : Set G) := by
-      have := mem_normalizer_commutator (hD₁U hd) (hD₁R hd)
+      have := mem_normalizer_commutator_of_mem (hD₁U hd) (hD₁R hd)
       rwa [hloc.rk.comm_UB] at this
     exact (Subgroup.mem_normalizer_iff.1 hdN w).1 hw
   have hDZ : ∀ d ∈ D₁, ∀ z ∈ blockZ Lb, d * z = z * d := fun d hd z hz =>

@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.ExcU62Type
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthShapeIdx
 public import CFSG.HardMathSupport.Dickson.Bal207.G28Shape
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Core
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -12,7 +14,7 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148R
 
 open CFSG.Open Finset
 open CFSG.HardMathSupport.Solomon.Coordinator (lieOrderBridge_holds)
-open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula add_one_dvd_sq_sub_one)
+open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ (IsTwoPow IsL2EightIndex)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal207Aux (IsSmallTwistedIdx)
 open CFSG.HardMathSupport.Dickson.Bal207 (SpCompType SpCompIdx ExcU62Type ExcU62CompIdx
@@ -20,22 +22,8 @@ open CFSG.HardMathSupport.Dickson.Bal207 (SpCompType SpCompIdx ExcU62Type ExcU62
 
 section Orders
 
-theorem two_pow_dvd_of_dvd_mul_odd {a m g : ℕ} (hg : Odd g) (h : 2 ^ a ∣ m * g) : 2 ^ a ∣ m :=
-  (Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hg)).dvd_of_dvd_mul_right h
-
-theorem le_two_of_two_pow_dvd_sixty {a : ℕ} (h : 2 ^ a ∣ 60) : a ≤ 2 := by
-  by_contra ha
-  push Not at ha
-  have h8 : 2 ^ 3 ∣ 2 ^ a := pow_dvd_pow 2 ha
-  have := h8.trans h
-  norm_num at this
-
 theorem two_pow_dvd_pow_of_even {q : ℕ} (hq : Even q) (N : ℕ) : 2 ^ N ∣ q ^ N :=
   pow_dvd_pow_of_dvd (even_iff_two_dvd.mp hq) N
-
-theorem odd_sub_one_of_even {q : ℕ} (hq : Even q) (hq2 : 2 ≤ q) : Odd (q - 1) := by
-  obtain ⟨k, rfl⟩ := hq
-  exact ⟨k - 1, by omega⟩
 
 theorem orderBC_ne_sixty {n q : ℕ} (hn : 2 ≤ n) (hq : Even q) (hq2 : 2 ≤ q) : orderBC n q ≠ 60 := by
   intro h
@@ -52,7 +40,7 @@ theorem orderTwistedA_ne_sixty {n q : ℕ} (hn : 2 ≤ n) (hq : Even q) (hq2 : 2
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hfac : q + 1 ∣ (fun i => if Even i then q ^ i - 1 else q ^ i + 1) 2 := by
     show q + 1 ∣ (if Even 2 then q ^ 2 - 1 else q ^ 2 + 1)
-    simpa using add_one_dvd_sq_sub_one q (by omega)
+    simpa using l154_dvd_sq_sub_one q (by omega)
   have hGd : Nat.gcd (n + 1) (q + 1) ∣ q ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), (if Even i then q ^ i - 1 else q ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans hfac).trans
@@ -66,7 +54,7 @@ theorem orderTwistedA_ne_sixty {n q : ℕ} (hn : 2 ≤ n) (hq : Even q) (hq2 : 2
     rw [show 60 * Nat.gcd (n + 1) (q + 1) = Nat.gcd (n + 1) (q + 1) * 60 from mul_comm _ _, hmul]
     exact Dvd.intro _ rfl
   have h2 := le_two_of_two_pow_dvd_sixty
-    (two_pow_dvd_of_dvd_mul_odd hodd ((two_pow_dvd_pow_of_even hq _).trans h1))
+    (two_pow_dvd_of_odd_mul hodd ((two_pow_dvd_pow_of_even hq _).trans h1))
   have h3 : 3 ≤ n * (n + 1) / 2 := (Nat.le_div_iff_mul_le (by norm_num)).2 (by nlinarith)
   omega
 

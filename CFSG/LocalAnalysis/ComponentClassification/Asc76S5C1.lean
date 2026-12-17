@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1h
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Thm4
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -69,9 +70,9 @@ theorem Overlap.false_of_minimal (h22 : Asc76Lemma22) (h75 : Asc75Theorem4)
   have hmC : 1 < Open.pRank 2 C := by
     by_contra hr1
     exact hCnc (isCyclic_of_pRank_le_one hCp hCc hr1)
-  have hJ₀K : J₀ ≤ K := (oUpperTwoPrime_le _).trans (sup_le hCK (oddCoreIn_le K))
+  have hJ₀K : J₀ ≤ K := (AS81.oUpper_le' _).trans (sup_le hCK (Asc76X.oddCoreIn_le K))
   have hCe := isElemAbelian_of_theorem4 h4' h.standard hO h.not_mem hJ₀K hJ₀N
-    (oUpperTwoPrime_oUpperTwoPrime _) hstar hCsyl hmC
+    (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.oUpperTwoPrime_idem _) hstar hCsyl hmC
   exact hTe (Asc76X.isElemAbelian_of_mulEquiv e hCe)
 
 theorem isSylowOf_of_overlap (h22 : Asc76Lemma22) (h75 : Asc75Theorem4) (h4' : Asc76Theorem4)
@@ -90,12 +91,6 @@ theorem isSylowOf_of_overlap (h22 : Asc76Lemma22) (h75 : Asc75Theorem4) (h4' : A
     push Not at hlt
     exact hnot' (ih _ (hcard ▸ hlt) x' V' hV' rfl)
 
-omit [Finite G] in
-theorem isDihedralTwoGroup_of_mulEquiv {P P' : Subgroup G} (e : P ≃* P')
-    (h : IsDihedralTwoGroup P') : IsDihedralTwoGroup P := by
-  obtain ⟨n, hn, ⟨f⟩⟩ := h
-  exact ⟨n, hn, ⟨e.trans f⟩⟩
-
 theorem isSylowOf_of_not_isDihedralTwoGroup (h22 : Asc76Lemma22) (h75 : Asc75Theorem4)
     (h4' : Asc76Theorem4) (hU : UniqueOfInverts) {A R : Subgroup G}
     (hA : standardComponentIsStandard A) (hO : standardComponentOddCore G = ⊥)
@@ -109,12 +104,12 @@ theorem isSylowOf_of_not_isDihedralTwoGroup (h22 : Asc76Lemma22) (h75 : Asc75The
   have hTN : T ≤ normalizer (K : Set G) := by
     rw [normalizer_centralizer_eq hA]
     exact hT.le.trans inf_le_right
-  obtain ⟨S, hS, hTS⟩ := exists_isSylowOf_le (le_sup_right : T ≤ K ⊔ T) hT.isPGroup
+  obtain ⟨S, hS, hTS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_sup_right : T ≤ K ⊔ T) hT.isPGroup
   have hR' : IsSylowOf 2 (S ⊓ K) K := hS.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hTN)
   have hTR' : T ≤ normalizer ((S ⊓ K : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_inf (le_normalizer (hTS ht)) (hTN ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hTS ht)) (hTN ht)
   obtain ⟨c, -, hcR⟩ := exists_rightConjugate_eq_of_isSylowOf hR' hR
-  have hR'd : ¬ IsDihedralTwoGroup (S ⊓ K) := fun hd => hRd (isDihedralTwoGroup_of_mulEquiv
+  have hR'd : ¬ IsDihedralTwoGroup (S ⊓ K) := fun hd => hRd (EvenSporadicStandard.Finkelstein77.Lemma25HProof.isDihedral_of_mulEquiv
     (by rw [← hcR]; exact R.equivMapOfInjective _ (MulAut.conj c⁻¹).injective) hd)
   exact isSylowOf_of_overlap h22 h75 h4' hU hO hII hm hR'd _ g T ⟨hA, hg, hT, hT1, hR', hTR'⟩ rfl
 

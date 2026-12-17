@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreDefs
 public import CFSG.LocalAnalysis.StandardType.GGWAutCommon
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -36,7 +37,7 @@ open CFSG CFSG.Assembly
       simpa [LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] using this
     exact key2
 
-private theorem ggQ2s08k11_res_mem_aux {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
+public theorem ggQ2s08k11_res_mem_aux {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (H : Submodule (ZMod 3) V) (R : Subgroup (V ≃ₗ[ZMod 3] V))
     (hRH : ∀ a ∈ R, ∀ h ∈ H, a h ∈ H) (a : V ≃ₗ[ZMod 3] V) (haR : a ∈ R) :
     ∃ b ∈ GGQ2S08Res H R hRH, ∀ h : ↥H, ((b h : ↥H) : V) = a h := by
@@ -82,7 +83,7 @@ theorem ggQ2s08core_res_refl {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     exact hh₀ne (by rw [ha_apply h₀, h0, zero_smul, sub_zero])
   have hc0 : c ≠ 0 := by
     intro hc
-    exact QTwoLin.two_ne_zero_of_charP_three (K := ZMod 3) (by rw [← hφc, hc, map_zero])
+    exact two_ne_zero_of_charP_three (K := ZMod 3) (by rw [← hφc, hc, map_zero])
   have hc_mem : (-(φ h₀)) • c ∈ H := by
     have hmem : a h₀ - h₀ ∈ H := H.sub_mem (hRH a haR h₀ hh₀H) hh₀H
     have hEq : a h₀ - h₀ = (-(φ h₀)) • c := by
@@ -142,13 +143,6 @@ theorem ggQ2s08core_res_refl {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
         exact hc'mem
     rw [hrange]
     exact finrank_span_singleton hc'_ne
-
-theorem ggQ2s08core_res_mem {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (H : Submodule (ZMod 3) V)
-    (R : Subgroup (V ≃ₗ[ZMod 3] V)) (hRH : ∀ a ∈ R, ∀ h ∈ H, a h ∈ H) (a : V ≃ₗ[ZMod 3] V)
-      (haR : a ∈ R) :
-    ∃ b ∈ GGQ2S08Res H R hRH, ∀ h : ↥H, ((b h : ↥H) : V) = a h := by
-  exact ggQ2s08k11_res_mem_aux H R hRH a haR
 
 end CFSG.StandardType
 

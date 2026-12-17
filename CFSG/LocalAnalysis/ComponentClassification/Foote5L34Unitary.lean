@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
-public import Certificates.Certificate23230
+import Certificates.Kernel.LocalComp.L34T3.Glue30
+public import CFSG.LocalAnalysis.ComponentClassification.Foote5L34CertInputs
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_w_not_mem
     (hx : x ^ 945 = 1) :
     ∃ s ∈ C₄, s ^ 8 = 1 ∧
       x⁻¹ * (s⁻¹ * x * s * x⁻¹) * x * (s⁻¹ * x * s * x⁻¹)⁻¹ ∉ ambientDerived C₄ 2 := by
-  have hc := Certificates.certificate23230
+  have hc := CertificateChecks.KernelLC.L34T3.unitary_true
   rw [unitaryCheck, Array.all_eq_true'] at hc
   obtain ⟨xt, hxt, hrep⟩ := enumerates_R.complete x hxR
   have h := hc xt (Array.mem_toList_iff.mp hxt)

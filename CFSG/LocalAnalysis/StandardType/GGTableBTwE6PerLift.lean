@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6PerRel
+import CFSG.Shared.LieType.Steinberg.CentralExt.MinusculeCentrallyClosed
 
 public section
 
@@ -24,7 +25,7 @@ theorem torusHom_pair_ne_one {a b : Fin (Tag.rank .E6)}
   intro h
   have e := minTorus_conj_xm e6Data_valid k (Pi.mulSingle a μ * Pi.mulSingle b μ⁻¹)
     (IsRoot.basis a) 1
-  rw [← torusHom_eq_minTorus, h, one_mul, inv_one, mul_one] at e
+  rw [← KG82.torusHom_eq_minTorus, h, one_mul, inv_one, mul_one] at e
   have e2 := e6Data_valid.xm_injective k (IsRoot.basis a) e
   have ha : cartanCoord (Pi.single a 1 : Fin (Tag.rank .E6) → ℤ) a = 2 := by
     simp [cartanCoord, Pi.single_apply, Tag.cartan_self]

@@ -29,10 +29,10 @@ theorem twoComponent_quasisimple_of_involutive {M : Type*} [Group M] [Finite M]
     have hM : CFSG.IsQuasisimple M := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnonab).1
     have hfix1 : CFSG.IsQuasisimple (fixedSubgroup (1 : MulAut M)) :=
       CatalogueBAlternating.quasisimple_iff_native.mpr
-        (Components.quasisimple_of_equiv e (CatalogueBAlternating.quasisimple_iff_native.mp hM))
+        (Open.IsQuasisimple.of_mulEquiv e (CatalogueBAlternating.quasisimple_iff_native.mp hM))
     have hLtop := CatalogueBAlternatingIsometry.pComponent_eq_top_of_quasisimple hfix1 2 L hL2
     rw [hLtop]
-    exact Components.quasisimple_of_equiv Subgroup.topEquiv
+    exact Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv
       (CatalogueBAlternating.quasisimple_iff_native.mp hfix1)
   · exact CatalogueBAlternating.quasisimple_iff_native.mp
       (hfix α (orderOf_eq_prime (by rw [sq]; exact hsq) h1) L hL2)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Z9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,8 +47,8 @@ theorem diag_le_commSub (hV : ∀ v : V, v ^ 2 = 1) {a b : MulAut V} {N : Subgro
   have hfix : F ⊓ fixV (Subgroup.zpowers (a * b * b)) = ⊥ := by
     rw [eq_bot_iff]
     rintro n ⟨hnF, hnfix⟩
-    have hc' : (a * b * b) n = n := mem_fixV_zpowers_iff.mp hnfix
-    have hc : (a * b) n = n := mem_fixV_zpowers_iff.mp hnF.2
+    have hc' : (a * b * b) n = n := mem_fixV_zpowers_iff_apply.mp hnfix
+    have hc : (a * b) n = n := mem_fixV_zpowers_iff_apply.mp hnF.2
     have h1 : a (b n) = n := hc
     have h2 : (a * b * b) n = b n := by
       calc (a * b * b) n = (a * b) (b n) := rfl
@@ -62,9 +63,6 @@ theorem diag_le_commSub (hV : ∀ v : V, v ^ 2 = 1) {a b : MulAut V} {N : Subgro
   rw [← hsup]
   exact commSub_mono inf_le_left le_rfl
 
-
-theorem iSup_fin_two_eq {α : Type*} [CompleteLattice α] (f : Fin 2 → α) : ⨆ i, f i = f 0 ⊔ f 1 :=
-  le_antisymm (iSup_le fun i => by fin_cases i <;> simp) (sup_le (le_iSup f 0) (le_iSup f 1))
 
 theorem iSupIndep_fin_two_iff {α : Type*} [CompleteLattice α] {f : Fin 2 → α} :
     iSupIndep f ↔ Disjoint (f 0) (f 1) := iSupIndep_pair (by decide) (by decide)
@@ -88,7 +86,7 @@ theorem pdecomp_two (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t u : MulAu
   have hPsup : pCoreOf 3 X = centR X t ⊔ centR X u := by
     rw [pCoreOf_eq_sup_triple hV h k.toTriple, h3, sup_bot_eq]
   have hcU : commV (pCoreOf 3 X) = commV (centR X t) := by
-    rw [hPsup, commV_sup, ← hNeq, sup_idem]
+    rw [hPsup, B19.commV_sup, ← hNeq, sup_idem]
   have c1 : Nat.card (centR X t) = 3 := (centR_data hV h k h1).1
   have c2 : Nat.card (centR X u) = 3 := (centR_data hV h k.symm h2).1
   obtain ⟨a, haQ, ha1, haz, hao⟩ := exists_generator_of_prime_card (p := 3) c1
@@ -160,7 +158,7 @@ theorem pdecomp_two (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t u : MulAu
     hstab x (hzle' hx) n hn
   have hfa : ∀ n ∈ N, a n = n → n = 1 := by
     intro n hn hfix
-    have hn' : n ∈ fixV (Subgroup.zpowers a) := mem_fixV_zpowers_iff.mpr hfix
+    have hn' : n ∈ fixV (Subgroup.zpowers a) := mem_fixV_zpowers_iff_apply.mpr hfix
     rw [haz] at hn'
     have : n ∈ commV (centR X t) ⊓ fixV (centR X t) := ⟨hn, hn'⟩
     rwa [(commV_card_three hV c1).2.1, Subgroup.mem_bot] at this
@@ -257,9 +255,9 @@ theorem pdecomp_two (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t u : MulAu
     · exact hcc'
   · rw [iSupIndep_fin_two_iff]
     exact disjoint_iff.mpr hdisj
-  · rw [iSup_fin_two_eq]
+  · rw [iSup_fin_two]
     exact hPeq
-  · rw [← hPeq, card_sup_of_commute hcomm_cc' hdisj, hcc, hcc']
+  · rw [← hPeq, card_sup_of_comm hcomm_cc' hdisj, hcc, hcc']
     norm_num
   · intro i
     fin_cases i
@@ -273,9 +271,9 @@ theorem pdecomp_two (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t u : MulAu
     have : x ∈ commV (Subgroup.zpowers (a * b * b)) ⊓ fixV (Subgroup.zpowers (a * b * b)) :=
       ⟨h2x, h1x.2⟩
     rwa [(commV_card_three hV hcc').2.1, Subgroup.mem_bot] at this
-  · rw [iSup_fin_two_eq]
+  · rw [iSup_fin_two]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [← hPeq, commV_sup]
+    rw [← hPeq, B19.commV_sup]
   · intro i j hij
     fin_cases i <;> fin_cases j <;> simp at hij ⊢
     · rw [← Eq2]; exact inf_le_right

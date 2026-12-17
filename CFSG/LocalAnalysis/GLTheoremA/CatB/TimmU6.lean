@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -94,14 +95,6 @@ theorem isMaxTwoLocal_map_iff {G H : Type} [Group G] [Group H] (e : G ≃* H) (M
       rw [hid, Subgroup.map_id]
     rw [← h2, heq]
 
-theorem pCoreOf_map_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H) (M : Subgroup G) :
-    pCoreOf 2 (M.map e.toMonoidHom) = (pCoreOf 2 M).map e.toMonoidHom := by
-  have hpc : Subgroup.map (MulEquiv.subgroupMap e M).toMonoidHom (pCore 2 ↥M) =
-      pCore 2 ↥(M.map e.toMonoidHom) := CFSG.pCore_map_iso 2 _
-  unfold pCoreOf
-  erw [← hpc, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem frattini_map_equiv {A B : Type} [Group A] [Group B] (θ : A ≃* B) :
     Subgroup.map θ.toMonoidHom (frattini A) = frattini B := by
   apply le_antisymm
@@ -117,11 +110,6 @@ theorem frattini_map_equiv {A B : Type} [Group A] [Group B] (θ : A ≃* B) :
     calc frattini B = Subgroup.map θ.toMonoidHom (Subgroup.map θ.symm.toMonoidHom (frattini B)) := by
           rw [Subgroup.map_map, hid, Subgroup.map_id]
       _ ≤ Subgroup.map θ.toMonoidHom (frattini A) := Subgroup.map_mono h3
-
-theorem commutator_map_equiv {A B : Type} [Group A] [Group B] (θ : A ≃* B) :
-    Subgroup.map θ.toMonoidHom (commutator A) = commutator B := by
-  unfold _root_.commutator
-  rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective _ θ.surjective]
 
 theorem timmesfeldIsExtraspecial_of_equiv {A B : Type} [Group A] [Group B] (θ : A ≃* B)
     (h : CFSG.Open.timmesfeldIsExtraspecial A) : CFSG.Open.timmesfeldIsExtraspecial B := by

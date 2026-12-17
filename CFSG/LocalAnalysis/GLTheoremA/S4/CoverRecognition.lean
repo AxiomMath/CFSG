@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -32,16 +34,6 @@ private theorem coverrec_isCyclic_of_card {G : Type} [Group G]
     exact inferInstance
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact isCyclic_of_prime_card h
-
-private theorem coverrec_valid_A_two {q : TauCeti.PrimePower} (h2 : q.card ≠ 2) :
-    (TauCeti.LieTypeIndex.A 2 q).Valid := by
-  rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
-    TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
-  refine ⟨⟨by norm_num, fun h => absurd h (by norm_num)⟩, ?_⟩
-  rintro (⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩)
-  · exact absurd h (by norm_num)
-  · exact h2 h
-  · exact absurd h (by norm_num)
 
 private theorem coverrec_valid_twistedA_two {q : TauCeti.PrimePower} (h3 : 3 ≤ q.card) :
     (TauCeti.LieTypeIndex.twistedA 2 q).Valid := by
@@ -140,7 +132,7 @@ theorem native_SL3_recognition
       · exact absurd h0 (by norm_num)
       · exact absurd h0 (by norm_num)
     · rw [ite_eq_right h2]
-      have hv : (TauCeti.LieTypeIndex.A 2 q).Valid := coverrec_valid_A_two (q := q) h2
+      have hv : (TauCeti.LieTypeIndex.A 2 q).Valid := valid_A_two_of_ne_two (q := q) h2
       let eK := CFSG.ClassicalModels.statedLinearModelEquivGaloisPSL K 3 r f hfpos hK
       refine ⟨.lie ⟨TauCeti.LieTypeIndex.A 2 q, hv⟩, rfl, ⟨eK.trans
         (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 2 q hv).symm⟩⟩

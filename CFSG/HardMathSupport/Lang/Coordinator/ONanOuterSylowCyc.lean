@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuter
 public import CFSG.RankThree.PartOne.S11d.PlaneCases
 public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.Sporadic.Bridge.Catalogue
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -50,7 +51,7 @@ theorem mem_inner_of_lie_model_cyc (hLie : LieOrderFormulasInput)
     rw [← hSsyl]
     exact Subgroup.card_dvd_of_le hSle
   have hnumK : (lieOrderNumerator t n (ℓ ^ f)).factorization p = (Nat.card K).factorization p := by
-    rw [← hcard, Nat.factorization_mul Nat.card_pos.ne' hdiv0, Finsupp.add_apply,
+    rw [← hcard, Nat.factorization_mul Nat.card_pos.ne' hdiv0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hdiv, add_zero]
   obtain ⟨f₀, hf, hfix⟩ := hb K t n ℓ f hadm hmodel ht p hp hp2 hdiv hD4 hT3 α hαp hα
   have hf₀ : 1 ≤ f₀ := by
@@ -120,7 +121,7 @@ theorem reducedOuterSylow_of_fixedOrderCyc (hLie : LieOrderFormulasInput)
         · cases h
       exact mem_inner_of_lie_model_cyc hLie hb hadm hmodel ht hp hp2 hpK hdiv hD4 hT3 hSp hSidx
         hαp hαS
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     refine mem_inner_of_not_dvd_card_outer hp ?_ hαp
     rw [Nat.card_congr (equivalence (e.trans e')).toEquiv]

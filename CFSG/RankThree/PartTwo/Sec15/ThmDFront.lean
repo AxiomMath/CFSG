@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec15.ThmDDefs
 public import CFSG.RankThree.PartTwo.Sec15.ThmCLemma7
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res6Proof159
 public import CFSG.RankThree.PartTwo.Sec15.Gagen1511Point
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -101,15 +102,6 @@ theorem cases148_split {A : Subgroup G} (h148 : Item148 A (lB A)) (hAab : IsMulC
     exact ((Proof1515.isEmpty_mulEquiv_prod_of_isQuasisimple hqX).false φ).elim
   · exact (false_of_case148Seven hAab hY hYΔ h7).elim
 
-theorem not_three_dvd_card_of_isPGroup_two {P : Subgroup G} (hP : IsPGroup 2 P) :
-    ¬ 3 ∣ Nat.card P := by
-  intro h3
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hP
-  rw [hn] at h3
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3)
-  omega
-
 theorem mem_scriptQ_of_two_subgroup
     (hbot : Item145BotS14) (h148 : Item148R) (h142 : Concl142S14) (h143 : Concl143S14)
     (h146 : Item146S14)
@@ -128,7 +120,7 @@ theorem mem_scriptQ_of_two_subgroup
   have hbot' : ∃ B, IsHyperplane A B ∧ lB A B = ⊥ := hbot G A c L hS
   have hYΔ : Y = deltaZero A (lB A) Y := rank3II_15_1_lB hA hbot' hY4
   have hV := hC G A c L hR Y hY0
-  have hP3 := not_three_dvd_card_of_isPGroup_two hP2
+  have hP3 := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hP2
   by_cases hcen : CentralizesQuot A Y
   · obtain ⟨a, haA, ha1, hc⟩ := hcen
     exact mem_scriptQ_of_centralizes hA (h142 G A c L hS) (h143 G A c L hS) (h146 G A c L hS)
@@ -151,7 +143,7 @@ theorem step153PushCoreR_of_faithful (hobs : Claim153ObsR)
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) := hY.prop.1.1.2
   have hAS : A ≤ Subgroup.normalizer (S : Set G) := hS.prop.1.1.1.2.2
   have hAT : A ≤ Subgroup.normalizer (T : Set G) :=
-    (Sec14.le_normalizer_sup hAY hAS).trans
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAY hAS).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hS2 : IsPGroup 2 S := isPGroup_of_mem_scriptQPi Nat.prime_two hS.prop
   have hST : S ≤ Subgroup.normalizer (T : Set G) :=
@@ -160,7 +152,7 @@ theorem step153PushCoreR_of_faithful (hobs : Claim153ObsR)
   have hTS2 : IsPGroup 2 ↥(S ⊔ T) := IsPGroup.to_sup_of_normal_right' hS2 hT2 hST
   have hP2 : IsPGroup 2 ↥((T ⊔ S) ⊓ Y) := hTS2.to_le (by rw [sup_comm]; exact inf_le_left)
   have hAP : A ≤ Subgroup.normalizer (((T ⊔ S) ⊓ Y : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (Sec14.le_normalizer_sup hAT hAS) hAY
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAT hAS) hAY
   exact mem_scriptQ_of_two_subgroup hbot h148 h142 h143 h146 hC hP4 hD3 hD4 G A c L hR Y
     (scriptY0Star_subset A (lB A) hY) _ inf_le_right hP2 hAP
 

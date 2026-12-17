@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SixAProof.Psi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SixAProof.ModelShapes
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -10,24 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] {a z x : G}
-
-private theorem sixA_mul_b_comm_iff {t g b : G} (hb : g * b = b * g) :
-    t * b * g = g * (t * b) ↔ t * g = g * t := by
-  constructor
-  · intro h
-    have h' : (t * g) * b = (g * t) * b := by
-      calc (t * g) * b = t * (g * b) := mul_assoc _ _ _
-        _ = t * (b * g) := by rw [hb]
-        _ = (t * b) * g := (mul_assoc _ _ _).symm
-        _ = g * (t * b) := h
-        _ = (g * t) * b := (mul_assoc _ _ _).symm
-    exact mul_right_cancel h'
-  · intro h
-    calc (t * b) * g = t * (b * g) := mul_assoc _ _ _
-      _ = t * (g * b) := by rw [← hb]
-      _ = (t * g) * b := (mul_assoc _ _ _).symm
-      _ = (g * t) * b := by rw [h]
-      _ = g * (t * b) := mul_assoc _ _ _
 
 private theorem sixA_sigma_mul_comm_iff (h : IsF5Type a z) (hx : x ∈ orb6A a a)
     (ψ : SixAIso a x) {g : G} (hgy : g ∈ Gxy a (x * (a * x) ^ 3)) :

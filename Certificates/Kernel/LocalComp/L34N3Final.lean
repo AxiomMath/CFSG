@@ -4,6 +4,7 @@ public import Certificates.Kernel.LocalComp.L34N3Chk
 public import Certificates.Kernel.LocalComp.L34NFinal
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 import CFSG.Certificates.Kernel.L34KSnd.Tab
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -102,10 +103,10 @@ theorem length_o3c {c : ℕ} (hc : c < 3) : (enumR.tabs.toList.filter (o3c c)).l
   rw [hR.1, e, List.filter_map, List.length_map, ← CFSG.KC.HeAutK.cntR_eq,
     ← kTot hc]
   unfold tot
-  rw [← L34N.count_eq (B := fun v => Nat.beq (v / 8) (c + 1)) (beq_false (by omega))]
+  rw [← L34N.count_eq (B := fun v => Nat.beq (v / 8) (c + 1)) (CFSG.nbeqF (by omega))]
   refine cntR_congr 0 241920 fun i hi => ?_
   rw [Nat.zero_add]
-  have h := L34N.listed_iff (B := fun v => Nat.beq (v / 8) (c + 1)) (beq_false (by omega)) hi
+  have h := L34N.listed_iff (B := fun v => Nat.beq (v / 8) (c + 1)) (CFSG.nbeqF (by omega)) hi
   simp only [Nat.beq_eq] at h
   rw [Bool.eq_iff_iff, Function.comp_apply, Nat.beq_eq, h, ← L34N.order3_iff hi hc]
   unfold o3c
@@ -227,3 +228,14 @@ theorem card_centS_of_order3 {x : Equiv.Perm (Fin 42)}
 end CertificateChecks.KernelLC.L34N3
 
 end
+
+namespace CertificateChecks.KernelLC.L34Gr
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.L34K
+open CertificateChecks.KernelLC.L34Cert
+open CFSG.PSL3Four.Native
+open CFSG.ComponentClassification.PSL3Four
+set_option maxRecDepth 400000
+
+end CertificateChecks.KernelLC.L34Gr

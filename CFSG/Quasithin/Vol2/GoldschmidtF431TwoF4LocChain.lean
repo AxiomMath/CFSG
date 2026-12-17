@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemai
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.GoldschmidtShultI85
 public import CFSG.Quasithin.Recognition.F4Moufang
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442G

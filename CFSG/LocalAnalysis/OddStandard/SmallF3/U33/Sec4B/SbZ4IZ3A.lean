@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IZ2A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IZ1A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -148,7 +149,7 @@ theorem exists_F_comm_not_Y (h : ZEData Q Y V V' B K ρ t τ l) :
     have hcard : Nat.card Q = Nat.card K := by rw [heq]
     rw [h.card_Q, h.card_K] at hcard
     norm_num at hcard
-  obtain ⟨x, hxK, hxQ⟩ := _root_.IsConcreteLE.exists_of_lt hQK
+  obtain ⟨x, hxK, hxQ⟩ := _root_.exists_mem_notMem_of_lt hQK
   refine ⟨⁅t, x⁆, ?_, ?_⟩
   · exact Subgroup.commutator_mem_commutator
       (Subgroup.mem_sup_right (Subgroup.subset_closure (by simp)))

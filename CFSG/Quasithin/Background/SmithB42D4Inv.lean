@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SmithB42D4Weyl
 public import CFSG.Quasithin.Background.SmithB42D4Rank
 public import CFSG.Sporadic.Schreier.J4SSylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -53,10 +55,6 @@ theorem fixed_of_bF_eq_zero {a c : K} (ha : a ≠ 0) (hB : bF σ a c = 0) : σ (
   have h5 := congrArg σ h4
   rw [h3, h4] at h5
   exact h5.symm
-
-theorem exists_mul_self_eq [Finite K] (x : K) : ∃ r : K, r * r = x := by
-  obtain ⟨r, hr⟩ := isSquare_of_charTwo' x
-  exact ⟨r, hr.symm⟩
 
 end Field
 
@@ -479,7 +477,7 @@ theorem CH_conj_C {β f : K} (hβ : σ β = β) (hf : σ f = f) (hβ0 : β ≠ 0
     rw [rel_P_C, mul_assoc, ← hPH'.inv_left.eq, ← mul_assoc, mul_inv_cancel_right]
   calc Xr d4P γ * (Xr d4C β * Xr d4H f) * (Xr d4P γ)⁻¹ =
       (Xr d4P γ * Xr d4C β * (Xr d4P γ)⁻¹) * Xr d4H f := by
-        rw [conj_mul2, hPH.eq, mul_inv_cancel_right]
+        rw [aux_conj_mul, hPH.eq, mul_inv_cancel_right]
     _ = Xr d4C β * (Xr d4H (γ * β) * Xr d4H f) := by rw [e1, mul_assoc]
     _ = Xr d4C β := by
         rw [← pinnedX_add, div_mul_cancel₀ _ hβ0, CharTwo.add_self_eq_zero, pinnedX_zero, mul_one]
@@ -497,10 +495,10 @@ theorem PH_conj_P {e f : K} (he : σ e = e) (hf : σ f = f) (he0 : e ≠ 0) :
     calc Xr d4C γ * Xr d4P e * Xr d4C γ = Xr d4C γ * (Xr d4P e * Xr d4C γ) := by group
       _ = Xr d4C γ * (Xr d4C γ * Xr d4P e * Xr d4H (e * γ)) := by rw [h]
       _ = (Xr d4C γ * Xr d4C γ) * Xr d4P e * Xr d4H (e * γ) := by group
-      _ = _ := by rw [Xr_mul_self, one_mul]
+      _ = _ := by rw [QuasithinUnique.Lin2.D4Exam.d4_mul_self, one_mul]
   calc Xr d4C γ * (Xr d4P e * Xr d4H f) * (Xr d4C γ)⁻¹ =
       (Xr d4C γ * Xr d4P e * (Xr d4C γ)⁻¹) * Xr d4H f := by
-        rw [conj_mul2, hCH.eq, mul_inv_cancel_right]
+        rw [aux_conj_mul, hCH.eq, mul_inv_cancel_right]
     _ = Xr d4P e * (Xr d4H (e * γ) * Xr d4H f) := by rw [e1, mul_assoc]
     _ = Xr d4P e := by
         rw [← pinnedX_add, mul_div_cancel₀ _ he0, CharTwo.add_self_eq_zero, pinnedX_zero, mul_one]

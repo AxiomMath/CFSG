@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAutModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,10 +16,8 @@ variable {F : Type} [Field F] (h : UnitaryFieldData 2 1 F)
   have := h.charP
   ZMod.castHom (dvd_refl 2) F
 
-theorem zmod_two_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
 theorem binCast_mem_bot (a : ZMod 2) : binCast h a ∈ (⊥ : Subfield F) := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · rw [map_zero]
     exact zero_mem _
   · rw [map_one]
@@ -83,7 +82,7 @@ theorem det_eq_one_of_GL (A : GL (Fin 3 ⊕ Fin 3) (ZMod 2)) :
     (A : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)).det = 1 := by
   have h1 : (A : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)).det ≠ 0 :=
     ((Matrix.isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero
-  rcases zmod_two_cases (A : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)).det with h0 | h0
+  rcases zmod2_cases (A : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)).det with h0 | h0
   · exact absurd h0 h1
   · exact h0
 

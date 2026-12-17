@@ -36,7 +36,7 @@ theorem perfectCore_inf_centralizer_map_conj_inv [Finite G] (D S : Subgroup G) (
       (perfectCore (D.map (MulAut.conj m).toMonoidHom ⊓ centralizer (S : Set G))).map
         (MulAut.conj m⁻¹).toMonoidHom := by
   rw [CFSG.Quasithin.map_perfectCore, Subgroup.map_inf_eq _ _ _ (MulAut.conj m⁻¹).injective,
-    map_centralizer_mulEquiv, Subgroup.map_map]
+    map_centralizer_tri, Subgroup.map_map]
   congr 2
   conv_lhs => rw [← Subgroup.map_id D]
   congr 1

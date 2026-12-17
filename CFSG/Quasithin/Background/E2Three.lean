@@ -172,3 +172,43 @@ theorem e23Statement_of_nonsolvable (hns : E23Nonsolvable) : E23Statement := by
 end E2
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.C126.Nat
+open CFSG.Open
+open CFSG.Quasithin
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+public theorem perfectCore_le_centralizer_of_solvable {P V : Subgroup G} (hV : IsElemAbelian 2 V)
+    (hPN : P ≤ Subgroup.normalizer (V : Set G)) (hsolv : Group.IsSolvable ↥(autI hV P)) :
+    perfectCore P ≤ Subgroup.centralizer (V : Set G) := by
+  intro x hx
+  have h1 : (perfectCore (P.subgroupOf (Subgroup.normalizer (V : Set G)))).map
+      (Subgroup.normalizer (V : Set G)).subtype = perfectCore P := by
+    rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hPN]
+  rw [← h1] at hx
+  obtain ⟨y, hy, rfl⟩ := hx
+  have h2 : (perfectCore (P.subgroupOf (Subgroup.normalizer (V : Set G)))).map (convI hV) = ⊥ := by
+    rw [map_perfectCore]
+    exact (isSolvable_iff_perfectCore_eq_bot _).1 hsolv
+  have h3 : convI hV y = 1 := by
+    have : convI hV y ∈ (perfectCore (P.subgroupOf (Subgroup.normalizer (V : Set G)))).map
+        (convI hV) := Subgroup.mem_map_of_mem _ hy
+    rw [h2, Subgroup.mem_bot] at this
+    exact this
+  exact (convI_eq_one_iff hV y).1 h3
+
+end CFSG.Quasithin.C126.Nat
+
+namespace CFSG.Quasithin.GE23
+open CFSG.QuasithinUnique
+variable {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)}
+
+public theorem card_isA5Module (h : E2.IsA5Module L) : Nat.card ↥L = 120 := by
+  obtain ⟨θ, -⟩ := h
+  rw [Nat.card_congr θ.toEquiv, Nat.card_perm, Nat.card_fin]
+  rfl
+
+end CFSG.Quasithin.GE23

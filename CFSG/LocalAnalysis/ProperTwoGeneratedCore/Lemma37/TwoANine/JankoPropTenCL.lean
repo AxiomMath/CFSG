@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTenFree
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTenCoprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,9 +30,9 @@ theorem C₁_inf_t_le (h : Hyp fr) :
   obtain ⟨m, hm, f, hf, rfl⟩ := Set.mem_mul.mp hx'
   have htx : fr.t * (m * f) * fr.t⁻¹ = m * f := by
     rw [← mem_centralizer_singleton_iff.mp hxt]; group
-  have hm' : fr.t * m * fr.t⁻¹ ∈ fr.M := conj_mem_of_le_normalizer le_rfl
+  have hm' : fr.t * m * fr.t⁻¹ ∈ fr.M := conj_mem_of_normalizes le_rfl
     (t_mem_normalizer_M fr) hm
-  have hf' : fr.t * f * fr.t⁻¹ ∈ fr.F := conj_mem_of_le_normalizer le_rfl
+  have hf' : fr.t * f * fr.t⁻¹ ∈ fr.F := conj_mem_of_normalizes le_rfl
     fr.t_mem_normalizer_F hf
   have hmf : m⁻¹ * (fr.t * m * fr.t⁻¹) = f * (fr.t * f * fr.t⁻¹)⁻¹ := by
     have : (fr.t * m * fr.t⁻¹) * (fr.t * f * fr.t⁻¹) = m * f := by rw [← htx]; group
@@ -52,7 +56,7 @@ theorem C₁_inf_t_le (h : Hyp fr) :
     refine ⟨hf, mem_centralizer_singleton_iff.mpr ?_⟩
     calc f * fr.t = fr.t * f * fr.t⁻¹ * fr.t := by rw [hft]
       _ = fr.t * f := by group
-  exact mul_mem (mem_sup_left hmA) (mem_sup_right hfF)
+  exact mul_mem (Subgroup.mem_sup_left hmA) (Subgroup.mem_sup_right hfF)
 
 theorem card_At_sup_F₁
     (h : Hyp fr) : Nat.card (fr.At ⊔ fr.F₁ : Subgroup G) = 216 := by
@@ -105,7 +109,7 @@ theorem false_of_sylow
   obtain ⟨W, hWC, hCW, hWodd, hW⟩ := exists_oddNormal hCQ2
   have hQC : Q ≤ centralizer (Q : Set G) := by
     rw [hQq]; exact Subgroup.le_centralizer _
-  have hX₀W : X₀ ≤ W := hW X₀ hX₀CQ (odd_card_of_isPGroup (by decide) hX₀)
+  have hX₀W : X₀ ≤ W := hW X₀ hX₀CQ (odd_natCard_of_isPGroup (by decide) hX₀)
   have hQ3' : IsPGroup 3 Q := IsPGroup.of_card (n := 1) (by rw [hQ3, pow_one])
   have hQW : Q ≤ W := hW Q hQC (by rw [hQ3]; decide)
   have hWQ : W ≤ normalizer (Q : Set G) :=
@@ -142,7 +146,7 @@ theorem false_of_sylow
       rw [← this, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
       rfl
     have hqZ : g⁻¹ * q * g ∈ (N₀ : Subgroup G) ⊓ centralizer ((N₀ : Subgroup G) : Set G) := by
-      refine ⟨mem_map_conj_iff.mp (by rw [hgN]; exact hQX' hqQ), mem_centralizer_iff.mpr ?_⟩
+      refine ⟨mem_map_conj_iff'.mp (by rw [hgN]; exact hQX' hqQ), mem_centralizer_iff.mpr ?_⟩
       intro n hn
       have hgn : g * n * g⁻¹ ∈ X' := by rw [← hgN]; exact ⟨n, hn, rfl⟩
       have hc := mem_centralizer_iff.mp (hX'C hgn) q hqQ
@@ -150,7 +154,7 @@ theorem false_of_sylow
         _ = g⁻¹ * (q * (g * n * g⁻¹)) * g := by rw [← hc]
         _ = g⁻¹ * q * g * n := by group
     rw [hZ] at hqZ
-    have hy3 : orderOf y = 3 := (orderOf_eq_of_isConj hy).trans fr.orderOf_s₁
+    have hy3 : orderOf y = 3 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hy).trans fr.orderOf_s₁
     have hne1 : g⁻¹ * q * g ≠ 1 := fun h1 => hq1 (by
       have := congrArg (fun x => g * x * g⁻¹) h1
       simpa [mul_assoc] using this)
@@ -182,7 +186,7 @@ theorem false_of_sylow
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hK]; norm_num
   have hZ₀3 : IsPGroup 3 Z₀ := IsPGroup.of_card (n := 4) (by rw [hZ₀card]; norm_num)
   have hZ₀CQ : Z₀ ≤ centralizer (Q : Set G) := (map_subtype_le _).trans
-    (inf_le_left.trans (by rw [hQq]; exact centralizer_singleton_le q))
+    (inf_le_left.trans (by rw [hQq]; exact cen_le_centralizer_zpowers q))
   have hZ₀W : Z₀ ≤ W := hW Z₀ hZ₀CQ (by rw [hZ₀card]; decide)
   have hZ₀t : Z₀ ≤ centralizer ({fr.t} : Set G) := (map_subtype_le _).trans inf_le_right
   have h81 := card_le_of_coprime (t_mul_t fr) hWodd htW hX₀syl htX₀ hZ₀3 hZ₀W hZ₀t

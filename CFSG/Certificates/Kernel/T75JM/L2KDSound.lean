@@ -52,14 +52,14 @@ theorem inv_class_of (hL : LetterRd L) (h1 : n0InvCheck = true)
     ∀ x : N0, x * x = 1 → (∀ k < 16, x ≠ n0 (tw k)) → ∃ n : N0, n * n0 (bGen 0) * n⁻¹ = x := by
   have h2 := n0RelCheck_of hL (n0kOk_parts hok).1
   unfold icK at h
-  rw [withL_eq, sB_eq] at h
+  rw [withL_eq, CFSG.KS.PK.strictB_eq] at h
   unfold icE at h
   refine n0K_forall hL h1 hok _ fun a ha k hk => ?_
   intro hsq hT
   have hg := allW2_spec h a (by rw [a6Words_length]; exact ha)
-  rw [Nat.zero_add, sB_eq, ← a6Words_getD ha] at hg
+  rw [Nat.zero_add, CFSG.KS.PK.strictB_eq, ← a6Words_getD ha] at hg
   have hg' := List.all_eq_true.1 hg k (List.mem_range.2 hk)
-  rw [sB_eq] at hg'
+  rw [CFSG.KS.PK.strictB_eq] at hg'
   have hdef : wordK 22 5 idn L ((a6Words.getD a []).map a6Z) = ak L a := rfl
   rw [hdef] at hg'
   have ha0 : Nat.beq a 0 = false := by

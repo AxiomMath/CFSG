@@ -6,6 +6,13 @@ public import CFSG.CGT.Foote82.T66.CaseIClimb
 import CFSG.Quasithin.Background.G11Basic
 import CFSG.LocalAnalysis.GLTheoremB.I2810.AltDegree
 public import CFSG.CGT.Foote82.T66.Overgroup
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 
 public section
 
@@ -81,8 +88,8 @@ theorem mem_centralizer_RR {x : GLV V} (hz : x * z = z * x) (hy : x * yy ψ = yy
 
 theorem Hyp.RR_isPGroup (h : Hyp G L z v H₁ m ψ) : IsPGroup 2 (RR z ψ) := by
   refine IsPGroup.to_sup_of_normal_right'
-    (isPGroup_zpowers_of_mul_self (mul_self_of_orderOf_two h.std.orderOf_s))
-    (isPGroup_zpowers_of_mul_self (mul_self_of_orderOf_two h.yy_orderOf)) ?_
+    (isPGroup_two_zpowers_of_mul_self (mul_self_of_orderOf_eq_two h.std.orderOf_s))
+    (isPGroup_two_zpowers_of_mul_self (mul_self_of_orderOf_eq_two h.yy_orderOf)) ?_
   refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
   rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
   intro x hx
@@ -102,7 +109,7 @@ theorem Hyp.BB_props (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) :
       (x : GLV V) ∈ BB ψ ∧ ρB x = σ := fun σ hσ => by
     obtain ⟨b, hb⟩ := hontoB σ hσ
     exact ⟨b, b.2, hb⟩
-  exact ⟨⟨e⟩, Open.IsQuasisimple.of_mulEquiv e (isQuasisimple_altGroup (by omega)),
+  exact ⟨⟨e⟩, Open.IsQuasisimple.of_mulEquiv e (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup (by omega)),
     hHB.hasIrrTildeV (by omega) honto', hHB.faithful hinjB (by omega),
     Or.inl ⟨m + 4, by omega, hHB.isAltNaturalModule honto'⟩⟩
 
@@ -147,7 +154,7 @@ theorem Hyp.BB_isComponentOf (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) :
         intro p hp hq
         have e := congrArg (fun π : Perm (Fin (m + 6)) => π ((a : Perm (Fin (m + 6)))⁻¹ p)) ha
         simp only [Perm.mul_apply] at e
-        rw [swap_apply_of_ne_of_ne hq.1 hq.2, perm_apply_inv] at e
+        rw [swap_apply_of_ne_of_ne hq.1 hq.2, perm_apply_inv_self] at e
         simp only [not_and_or, not_not] at hp
         rcases hp with rfl | rfl
         · rw [swap_apply_left] at e; exact ne01' e
@@ -156,7 +163,7 @@ theorem Hyp.BB_isComponentOf (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) :
       · refine mem_altOn_iff.2 ⟨(alternatingGroup _).mul_mem ((alternatingGroup _).mul_mem a.2
           (mem_altOn_iff.1 hσ).1) ((alternatingGroup _).inv_mem a.2), fun p hp => ?_⟩
         have h1 := (mem_altOn_iff.1 hσ).2 _ (hfix p hp)
-        rw [Perm.mul_apply, Perm.mul_apply, h1, perm_apply_inv]
+        rw [Perm.mul_apply, Perm.mul_apply, h1, perm_apply_inv_self]
       · show pe ψ (iota2 (m + 6) ((a : Perm (Fin (m + 6))) * σ * (a : Perm (Fin (m + 6)))⁻¹)) =
           jL ψ a * pe ψ (iota2 (m + 6) σ) * (jL ψ a)⁻¹
         rw [jL_apply, map_mul, map_mul, map_mul, map_mul, map_inv, map_inv]
@@ -172,22 +179,22 @@ theorem Hyp.BB_isComponentOf (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) :
 theorem Hyp.H_le_normalClosure_BB (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) :
     HH G L v ≤ normalClosure (HH G L v) (BB ψ) := by
   have hBH : BB ψ ≤ HH G L v := h.BB_le_L.trans h.L_le_H
-  obtain ⟨hperf, hne⟩ := perfect_ne_bot_of_isQuasisimple (h.BB_props hm).2.1
-  have := eq_of_perfect_le_of_normalized h.H_isComponentOf.2.2 hperf hne
-    (le_normalClosure _ _) (normalClosure_le_of_le_of_le le_rfl hBH)
-    (fun g hg x hx => conj_mem_normalClosure hg hx)
+  obtain ⟨hperf, hne⟩ := CaseIClimbAux.perfect_ne_bot (h.BB_props hm).2.1
+  have := CaseIClimbAux.eq_of_perfect_le h.H_isComponentOf.2.2 hperf hne
+    (le_normalClosure _ _) (CaseIClimbAux.normalClosure_le_of_le' le_rfl hBH)
+    (fun g hg x hx => BridgeG.normalClosure_conj_mem hg hx)
   exact this.ge
 
 theorem Hyp.L_le_normalClosure_BB (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) {Γ : Subgroup (GLV V)}
     (hHΓ : HH G L v ≤ Γ) : L ≤ normalClosure Γ (BB ψ) :=
-  h.L_le_H.trans ((h.H_le_normalClosure_BB hm).trans (normalClosure_mono_both hHΓ le_rfl))
+  h.L_le_H.trans ((h.H_le_normalClosure_BB hm).trans (CaseIClimbAux.normalClosure_mono' hHΓ le_rfl))
 
 theorem Hyp.confB (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) : Conf66 G (RR z ψ) (BB ψ) := by
   have hext := h.std.extremal
   obtain ⟨-, -, hirr, -, hfmod⟩ := h.BB_props hm
   refine ⟨hext.kProper, ⟨⟨h.RR_le_G, h.RR_isPGroup, h.BB_isComponentOf hm, hirr⟩,
     hext.setup.irr, ?_⟩, hfmod⟩
-  refine le_antisymm ?_ (sup_le (normalClosure_le_of_le_of_le le_rfl
+  refine le_antisymm ?_ (sup_le (CaseIClimbAux.normalClosure_le_of_le' le_rfl
     (h.BB_le_L.trans (h.L_le_H.trans h.H_le_G))) h.RR_le_G)
   calc G = normalClosure G L ⊔ Subgroup.zpowers z := hext.setup.gen
     _ ≤ normalClosure G (BB ψ) ⊔ RR z ψ :=
@@ -199,7 +206,7 @@ theorem Hyp.zy_props (h : Hyp G L z v H₁ m ψ) :
       orderOf (z * yy ψ) = 2 ∧ z * yy ψ ∈ HH G L v := by
   have hzy := h.z_comm_yy
   have hzz : z * z = 1 := h.zz
-  have hyy : yy ψ * yy ψ = 1 := mul_self_of_orderOf_two h.yy_orderOf
+  have hyy : yy ψ * yy ψ = 1 := mul_self_of_orderOf_eq_two h.yy_orderOf
   have heq : z * yy ψ = pe ψ (swap 0 1 * swap 2 3) := by rw [h.z_eq, yy, map_mul]
   refine ⟨(RR z ψ).mul_mem (Subgroup.mem_sup_left (Subgroup.mem_zpowers z))
     (Subgroup.mem_sup_right (Subgroup.mem_zpowers _)), mem_centralizer_RR ?_ ?_, ?_, ?_⟩
@@ -232,33 +239,27 @@ theorem Hyp.confE (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) {L₀ : Subgroup (G
   have huE : u ∈ layerIn G := h.H_le_layerIn huH
   have hp : IsPGroup 2 ↥(Subgroup.zpowers u) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu2, pow_one])
-  have hC := centralizer_zpowers_eq u
+  have hC := CaseIClimbAux.centralizer_zpowers' u
   have hs6 : Setup6 G (Subgroup.zpowers u) L₀ :=
-    ⟨Subgroup.zpowers_le.2 (layerIn_le G huE), hp, hC ▸ hL₀comp, hirr₀⟩
+    ⟨Subgroup.zpowers_le.2 (BranchB.layerIn_le G huE), hp, hC ▸ hL₀comp, hirr₀⟩
   have hL₀E : L₀ ≤ layerIn G := hs6.le_layerIn
   refine ⟨CFSG.ComponentClassification.CatalogueKProper.of_injective hext.kProper
-    (Subgroup.inclusion (layerIn_le G)) (Subgroup.inclusion_injective _), ?_, hfmod₀⟩
+    (Subgroup.inclusion (BranchB.layerIn_le G)) (Subgroup.inclusion_injective _), ?_, hfmod₀⟩
   refine ⟨⟨Subgroup.zpowers_le.2 huE, hp, ?_, hirr₀⟩, hext.setup.isIrr_of_layerIn_le le_rfl, ?_⟩
   · rw [hC]
     have hle : layerIn G ⊓ Subgroup.centralizer ({u} : Set (GLV V)) ≤
-        G ⊓ Subgroup.centralizer ({u} : Set (GLV V)) := inf_le_inf_right _ (layerIn_le G)
+        G ⊓ Subgroup.centralizer ({u} : Set (GLV V)) := inf_le_inf_right _ (BranchB.layerIn_le G)
     have hL₀le : L₀ ≤ layerIn G ⊓ Subgroup.centralizer ({u} : Set (GLV V)) :=
       le_inf hL₀E (hL₀comp.1.trans inf_le_right)
     refine ⟨hL₀le, ?_, hL₀comp.2.2⟩
     have := hL₀comp.2.1.inf_of_le hle
     rwa [inf_eq_left.2 hL₀le] at this
-  · refine le_antisymm ?_ (sup_le (normalClosure_le_of_le_of_le le_rfl hL₀E)
+  · refine le_antisymm ?_ (sup_le (CaseIClimbAux.normalClosure_le_of_le' le_rfl hL₀E)
       (Subgroup.zpowers_le.2 huE))
     calc layerIn G = normalClosure (layerIn G) L := hext.setup.normalClosure_layerIn.symm
       _ ≤ normalClosure (layerIn G) L₀ := normalClosure_le_normalClosure
-          ((h.L_le_normalClosure_BB hm h.H_le_layerIn).trans (normalClosure_mono_both le_rfl hBL₀))
+          ((h.L_le_normalClosure_BB hm h.H_le_layerIn).trans (CaseIClimbAux.normalClosure_mono' le_rfl hBL₀))
       _ ≤ _ := le_sup_left
-
-theorem eq_of_factorial_div_two {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (h : a.factorial / 2 = b.factorial / 2) : a = b := by
-  have h2 : a.factorial = b.factorial :=
-    (Nat.div_left_inj (Nat.dvd_factorial (by norm_num) ha) (Nat.dvd_factorial (by norm_num) hb)).1 h
-  exact (Nat.factorial_inj (by omega)).1 h2
 
 theorem le_of_factorial_div_two {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
     (h : a.factorial / 2 ≤ b.factorial / 2) : a ≤ b := by
@@ -288,13 +289,13 @@ theorem Hyp.false_of_ge8 (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) (hSA : Schur
     climbB hSA hSU hext (h.confB hm) hfB huR huC hu2
   have hconf := h.confE hm hBL₀ hL₀comp hirr₀ hfmod₀
   have hlt : Nat.card (layerIn G) < Nat.card G := Subgroup.card_lt_of_lt
-    (lt_of_le_of_ne (layerIn_le G) fun he => h.z_not_mem_layerIn hK2 h25 (by
+    (lt_of_le_of_ne (BranchB.layerIn_le G) fun he => h.z_not_mem_layerIn hK2 h25 (by
       rw [he]; exact h.z_mem_G))
   have hconcl := hext.min V (layerIn G) _ L₀ hlt hconf hfaith₀
   have hcardH : Nat.card (HH G L v) = (m + 6 + 2).factorial / 2 := by
     rw [h.H_eq, Subgroup.card_map_of_injective pe_injective, card_altGroup (by omega)]
   have hHE : Nat.card (HH G L v) ≤ Nat.card (layerIn G) := Subgroup.card_le_of_le h.H_le_layerIn
-  have hEE : layerIn (layerIn G) = layerIn G := hext.setup.layerIn_eq_of_le le_rfl (layerIn_le G)
+  have hEE : layerIn (layerIn G) = layerIn G := hext.setup.layerIn_eq_of_le le_rfl (BranchB.layerIn_le G)
   rcases hconcl with h1 | ⟨n', k', hn', hk', ⟨eL₀⟩, hheart⟩ | ⟨-, hom⟩
   ·
     refine not_mem_of_orderOf_two hu2 hext.setup.odd_card_centralizer_layerIn
@@ -311,20 +312,20 @@ theorem Hyp.false_of_ge8 (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) (hSA : Schur
       rcases hcases with h2 | ⟨n'', k'', hn'', hk'', ⟨eB⟩, ⟨eL₀''⟩⟩ | ⟨eΩ⟩
       · refine ⟨0, ?_⟩
         rw [h2, hcardB] at hcardL₀
-        have := eq_of_factorial_div_two (by omega) (by omega) hcardL₀
+        have := factorial_div_two_inj (by omega) (by omega) hcardL₀
         omega
       · have h3 : n'' = m + 4 := by
           have e1 := (Nat.card_congr eB.toEquiv).trans (card_altGroup (by omega))
           rw [hcardB] at e1
-          exact eq_of_factorial_div_two (by omega) (by omega) e1.symm
+          exact factorial_div_two_inj (by omega) (by omega) e1.symm
         have h4 : n' = n'' + 2 * k'' := by
           have e1 := (Nat.card_congr eL₀''.toEquiv).trans (card_altGroup (by omega))
           rw [hcardL₀] at e1
-          exact eq_of_factorial_div_two (by omega) (by omega) e1
+          exact factorial_div_two_inj (by omega) (by omega) e1
         exact ⟨k'', by omega⟩
       · exfalso
         obtain ⟨eΩ'⟩ := eΩ
-        have e1 := (Nat.card_congr eΩ'.toEquiv).trans card_omegaMinusTwo_two
+        have e1 := (Nat.card_congr eΩ'.toEquiv).trans MC2.card_omegaMinusTwo_two
         rw [hcardL₀] at e1
         exact CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.AltDegree.factorial_div_two_ne
           (by omega) e1
@@ -344,7 +345,7 @@ theorem Hyp.false_of_ge8 (h : Hyp G L z v H₁ m ψ) (hm : 2 ≤ m) (hSA : Schur
     rw [hEE] at hom
     obtain ⟨φ, -, -⟩ := hom
     have hcardE : Nat.card (layerIn G) = 25920 :=
-      (Nat.card_congr φ.toEquiv).trans card_omegaMinusTwo_two
+      (Nat.card_congr φ.toEquiv).trans MC2.card_omegaMinusTwo_two
     have h10 : (10 : ℕ).factorial / 2 ≤ (m + 6 + 2).factorial / 2 :=
       Nat.div_le_div_right (Nat.factorial_le (by omega))
     have h10' : (10 : ℕ).factorial / 2 = 1814400 := by decide

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisModel
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -134,7 +135,7 @@ theorem HarrisHyp.shape_small_of_ne (hH : HarrisHyp F) (hK : pGammaL2PSLRange F 
     by_contra hσ1
     have hσσ : σ₁ * σ₁ = 1 := by
       have := congrArg SemidirectProduct.right hα2
-      rwa [right_pow, nm_right, pow_two] at this
+      rwa [ClassicalInvolution.Q3.TL4.Z2W.right_pow, nm_right, pow_two] at this
     have := hH.eq_psiF hσ1 hσσ
     subst this
     exact ha₁2 (hH.mem_sq_of_involution ha₁ ε₁ (by rw [← pow_two]; exact hα2))

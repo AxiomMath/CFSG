@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,27 +53,10 @@ theorem secPre_eq_one_iff (x : ↥(Q ⊔ zpowers s)) :
 include hs in
 theorem innSub_le_secGrp : innSub Q ≤ secGrp Q hs := by
   rintro _ ⟨q, rfl⟩
-  refine ⟨⟨q, mem_sup_left q.2⟩, ?_⟩
+  refine ⟨⟨q, Subgroup.mem_sup_left q.2⟩, ?_⟩
   ext r
   rw [secPre_apply]
   simp [MulAut.conj_apply]
-
-omit hs in
-theorem ker_conj_eq_center : (MulAut.conj : ↥Q →* MulAut ↥Q).ker = center ↥Q := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h r
-    have := congrArg (fun α : MulAut ↥Q => α r) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc r * g = (g * r * g⁻¹) * g := by rw [this]
-      _ = g * r := by group
-  · intro h
-    ext r
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    exact congrArg Subtype.val (show g * r * g⁻¹ = r from by
-      calc g * r * g⁻¹ = (r * g) * g⁻¹ := by rw [h r]
-        _ = r := by group)
 
 omit hs in
 theorem innSub_normal : (innSub Q).Normal := by
@@ -85,7 +69,7 @@ theorem innSub_normal : (innSub Q).Normal := by
 
 omit hs in
 noncomputable def innSubEquiv : (↥Q ⧸ center ↥Q) ≃* ↥(innSub Q) :=
-  (QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center Q).symm).trans
+  (QuotientGroup.quotientMulEquivOfEq (hdRo7CLCoordAux_ker_conj_eq_center Q).symm).trans
     (QuotientGroup.quotientKerEquivRange (MulAut.conj : ↥Q →* MulAut ↥Q))
 
 omit hs in
@@ -178,7 +162,7 @@ include hs in
 theorem secGrp_index_le_two (hs2 : s ^ 2 ∈ centralizer (Q : Set H)) :
     ((innSub Q).subgroupOf (secGrp Q hs)).index ≤ 2 := by
   have hN : ((innSub Q).subgroupOf (secGrp Q hs)).Normal := (innSub_normal Q).subgroupOf _
-  let xs : ↥(Q ⊔ zpowers s) := ⟨s, mem_sup_right (mem_zpowers s)⟩
+  let xs : ↥(Q ⊔ zpowers s) := ⟨s, Subgroup.mem_sup_right (mem_zpowers s)⟩
   let σ : ↥(secGrp Q hs) := ⟨secPre Q hs xs, ⟨xs, rfl⟩⟩
   have hσ2 : σ * σ = 1 := by
     apply Subtype.ext
@@ -191,7 +175,7 @@ theorem secGrp_index_le_two (hs2 : s ^ 2 ∈ centralizer (Q : Set H)) :
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective y
     obtain ⟨β, x, hx⟩ := g
     obtain ⟨m, q, hq, hxm⟩ := exists_zpow_mul_of_mem_sup Q hs x.2
-    have hxeq : x = xs ^ m * ⟨q, mem_sup_left hq⟩ := by
+    have hxeq : x = xs ^ m * ⟨q, Subgroup.mem_sup_left hq⟩ := by
       apply Subtype.ext
       simp [xs, hxm]
     have hβ : (⟨β, ⟨x, hx⟩⟩ : ↥(secGrp Q hs)) =

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.MonomialCard
 import CFSG.LocalAnalysis.StandardType.ZS.TableFactsOrthGeom
 import CFSG.LocalAnalysis.StandardType.ZS.ImpExtSetting
 import CFSG.GroupTheory.SteinbergBKNormalPSubgroupTrivial
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -210,11 +211,6 @@ theorem false_of_isImprimitiveOnV_of_dMax_five_of_card_le [Module.Finite (ZMod p
         _ ≤ Nat.lcm 2 (orderOf ζ) ^ 2 := Nat.pow_le_pow_left h10le 2
     nlinarith
 
-private theorem seven_le_of_prime_of_five_lt {p : ℕ} (hpprime : p.Prime) (hp5 : 5 < p) : 7 ≤ p := by
-  by_contra h
-  have hp6 : p ≤ 6 := by omega
-  interval_cases p; norm_num at hpprime
-
 private theorem false_of_J34 {W : Type} [AddCommGroup W] [Module (ZMod p) W]
     {F : Subgroup (W ≃ₗ[ZMod p] W)} (hdY : DMax p (movedGroup F) 5)
     (h : DimThree.ExcData p .J34 (movedGroup F)) : False := by
@@ -243,7 +239,7 @@ private theorem h3_model {W : Type} [AddCommGroup W] [Module (ZMod p) W]
     rw [← card_movedGroup_of_splitSupport hSplit]
     exact hcard
   have hFrameF : H3Frame p F := H3Frame.of_movedGroup hSplit hframe
-  exact exists_basis_eq_h3Mats_of_h3Frame (by omega : p ≠ 2) (by omega : p ≠ 5) hW hSplit
+  exact rh3_exists (by omega : p ≠ 2) (by omega : p ≠ 5) hW hSplit
     hcardF hFrameF
 
 theorem tfDimThreeFive_holds :

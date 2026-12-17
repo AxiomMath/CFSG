@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnCount
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_split_orbit (hx : OddOrderIsometry Q p a) {h : K[X]} {Y : Submodu
       (sum_primaryProjection (x := a.toLinearMap) hx.squarefree_minpoly)
     simpa [LinearMap.sum_apply] using this
   have hYk : ∀ k, primaryProjection a.toLinearMap k y ∈ Y := fun k =>
-    CFSG.LieType.SeitzGeneration.aeval_mem_of_stable (S := Y) (x := a.toLinearMap)
+    aeval_mem_of_stable (S := Y) (x := a.toLinearMap)
       (fun s hs => hYa s hs) _ hy
   refine ⟨∑ k ∈ P.filter (fun k => k = h ∨ k = reciprocalPolynomial h),
       primaryProjection a.toLinearMap k y, ?_,

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ4FS10
 public import CFSG.Quasithin.Vol2.Ch10SecFComm
 public import CFSG.Quasithin.Vol2.Ch10SecQ4FS2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,7 +18,7 @@ theorem mem_pCoreOf_of_forall_commute {K : Subgroup G} (hKa : IsAltType K 5) {x 
     (hxK : x ∈ K) (hx : ∀ k ∈ K, x * k = k * x) : x ∈ pCoreOf 2 K := by
   obtain ⟨α, hαs, hαk, -⟩ := hKa
   have h1 : α ⟨x, hxK⟩ = 1 := by
-    refine SecF.alternatingGroup_five_center _ fun h => ?_
+    refine alternatingGroup_five_center _ fun h => ?_
     obtain ⟨k, rfl⟩ := hαs h
     rw [← map_mul, ← map_mul]
     congr 1
@@ -25,17 +27,6 @@ theorem mem_pCoreOf_of_forall_commute {K : Subgroup G} (hKa : IsAltType K 5) {x 
     rw [← hαk]
     exact h1
   exact Subgroup.mem_map_of_mem K.subtype hk
-
-theorem orderOf_ne_three_of_isPGroup {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx : x ∈ P) :
-    orderOf x ≠ 3 := by
-  intro h3
-  obtain ⟨n, hn⟩ := hP ⟨x, hx⟩
-  have hxn : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have h := orderOf_dvd_of_pow_eq_one hxn
-  rw [h3] at h
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h)
-  omega
 
 variable [Finite G]
 

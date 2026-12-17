@@ -8,6 +8,7 @@ public import CFSG.FeitThompson.Statements.SignalizerTypeStatements
 import CFSG.FeitThompson.Local.KappaCandidateMixedSupportCardinality
 import CFSG.FeitThompson.Local.SignalizerPacketCardinality
 import CFSG.FeitThompson.Local.KappaDerivedComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,20 +21,6 @@ open Subgroup Pointwise
 open _root_.CFSG.FeitThompson
 
 variable {G : Type*} [Group G]
-
-theorem two_mul_natCard_le_natCard_of_lt [Finite G] {Y X : Subgroup G} (h : Y < X) :
-    2 * Nat.card ↥Y ≤ Nat.card ↥X := by
-  obtain ⟨c, hc⟩ := Subgroup.card_dvd_of_le h.le
-  have hlt : Nat.card ↥Y < Nat.card ↥X :=
-    Set.Finite.card_lt_card (Set.toFinite _) (by exact_mod_cast h)
-  have hpos : 0 < Nat.card ↥Y := Nat.card_pos
-  have hc2 : 2 ≤ c := by
-    rcases Nat.lt_or_ge c 2 with hcl | hcl
-    · interval_cases c <;> omega
-    · exact hcl
-  calc 2 * Nat.card ↥Y = Nat.card ↥Y * 2 := by ring
-    _ ≤ Nat.card ↥Y * c := Nat.mul_le_mul_left _ hc2
-    _ = Nat.card ↥X := hc.symm
 
 theorem residual_measure_contradiction {α : Type*} {F : Finset α} {kf ff : α → ℚ} {g z c : ℚ}
     (hg : 0 < g) (hz : 0 < z) (hn : 2 ≤ (F.card : ℚ))
@@ -122,7 +109,7 @@ theorem FNI_kappa_candidate_has_nontrivial_residual
       - (Nat.card G : ℚ) / (2 * (Nat.card ↥Z : ℚ)) ≤ ((sigmaDelta V).ncard : ℚ) := by
     intro V hV
     have hZV : Z < V := (hb V hV).2.2.2.1
-    have h2z : 2 * Nat.card ↥Z ≤ Nat.card ↥V := two_mul_natCard_le_natCard_of_lt hZV
+    have h2z : 2 * Nat.card ↥Z ≤ Nat.card ↥V := two_mul_card_le_of_lt hZV
     have hsk : Nat.card ↥V = Nat.card ↥(sigmaCore V) * Nat.card ↥(KT V) := hfac V hV
     have hidx : Nat.card ↥V * V.index = Nat.card G := Subgroup.card_mul_index V
     have hs1 : 1 ≤ Nat.card ↥(sigmaCore V) := Nat.card_pos

@@ -75,7 +75,7 @@ theorem rootLong_zmod_two : rootLong (ZMod 2) = Subgroup.zpowers (uElt (0 : ZMod
   · rintro _ ⟨t, rfl⟩
     fin_cases t
     · rw [show (uElt (0 : ZMod 2) 0 ((⟨0, by decide⟩ : Fin 2) : ZMod 2) 0) = 1 from
-        uElt_zero_eq_one]
+        LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
       exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers _
   · rw [Subgroup.zpowers_le]
@@ -86,7 +86,7 @@ theorem rootShort_zmod_two : rootShort (ZMod 2) = Subgroup.zpowers (uElt (0 : ZM
   · rintro _ ⟨t, rfl⟩
     fin_cases t
     · rw [show (uElt (0 : ZMod 2) ((⟨0, by decide⟩ : Fin 2) : ZMod 2) 0 0) = 1 from
-        uElt_zero_eq_one]
+        LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
       exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers _
   · rw [Subgroup.zpowers_le]

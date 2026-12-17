@@ -1,9 +1,6 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp8Codes
-public import Certificates.Certificate899103
-public import Certificates.Certificate899104
-public import Certificates.Certificate899105
 public import Certificates.Certificate899106
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFSp8
@@ -14,6 +11,12 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import Certificates.Kernel.Misc.Sp8Cz.Final
+import Certificates.Kernel.Misc.Sp8N0.Final
+import Certificates.Kernel.Misc.Sp8Syl3.Final
+public import Certificates.Data.RudvalisFF81Sp8Cent
+public import Certificates.Data.RudvalisFF81Sp8Norm
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -27,36 +30,20 @@ open Matrix
 section Parts
 
 
-theorem cert899103_parts : pairsChk899103 = true ∧ e0Chk899103 = true ∧ pChk899103 = true ∧
-    cpChk899103 = true ∧ conjChk899103 = true :=
-  Certificates.certificate899103
+end Parts
+
+section Parts
+
 
 end Parts
 
 section Parts
 
 
-theorem cert899104_parts : n0Chk899104 = true ∧ fixChk899104 = true ∧ clsChk899104 = true ∧
-    normChk899104 = true ∧ prodChk899104 = true :=
-  Certificates.certificate899104
-
 end Parts
 
 section Parts
 
-
-theorem cert899105_parts : czChk899105 = true ∧ colChk899105 = true ∧ e0cChk899105 = true ∧
-    hypChk899105 = true ∧ f1Chk899105 = true ∧ e9Chk899105 = true :=
-  Certificates.certificate899105
-
-end Parts
-
-section Parts
-
-
-theorem cert899106_parts : u0Chk899106 = true ∧ zuChk899106 = true ∧ baseChk899106 = true ∧
-    covChk899106 = true :=
-  Certificates.certificate899106
 
 end Parts
 
@@ -113,24 +100,12 @@ theorem codeS_zE_mem (i : Fin 4) : codeS (zE i) ∈ e0Gens := by
   rw [codeS_zE]
   fin_cases i <;> simp [e0Gens]
 
-theorem factorization_pow_mul {p k m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) :
-    (p ^ k * m).factorization p = k := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
-    add_zero]
-
-theorem card_H8 : Nat.card H8 = 47377612800 :=
-  CFSG.RankThree.PartTwo.Sec4.RonanK429F.Sp8.card_H8
-
 theorem factorization_three_H8 : (Nat.card H8).factorization 3 = 5 := by
-  rw [card_H8, show (47377612800 : ℕ) = 3 ^ 5 * 194969600 by norm_num]
+  rw [CFSG.RankThree.PartTwo.Sec4.RonanK429F.Sp8.card_H8, show (47377612800 : ℕ) = 3 ^ 5 * 194969600 by norm_num]
   exact factorization_pow_mul Nat.prime_three (by norm_num)
 
 theorem factorization_two_H8 : (Nat.card H8).factorization 2 = 16 := by
-  rw [card_H8, show (47377612800 : ℕ) = 2 ^ 16 * 722925 by norm_num]
+  rw [CFSG.RankThree.PartTwo.Sec4.RonanK429F.Sp8.card_H8, show (47377612800 : ℕ) = 2 ^ 16 * 722925 by norm_num]
   exact factorization_pow_mul Nat.prime_two (by norm_num)
 
 abbrev E0 : Subgroup H8 := subS e0Gens
@@ -205,28 +180,28 @@ section Tables
 theorem e0_parts : tabOK e0Gens (tabS e0Gens 81) 81 = true ∧
     allCheck (fun x => e0Gens.all (commS x)) (tabS e0Gens 81) = true ∧
     allCheck (fun x => mulS x (mulS x x) == one8) (tabS e0Gens 81) = true := by
-  have h := cert899103_parts.2.1
+  have h := KD.Sp8Syl3.cert899103_ok.2.1
   simp only [e0Chk899103, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
-theorem p_tabOK : tabOK pGens (tabS pGens 243) 243 = true := cert899103_parts.2.2.1
+theorem p_tabOK : tabOK pGens (tabS pGens 243) 243 = true := KD.Sp8Syl3.cert899103_ok.2.2.1
 
 theorem n0_parts : tabOK n0Gens (tabS n0Gens 31104) 31104 = true ∧
     (n0Gens.all fun g => e0Gens.all fun z =>
       found (tabS e0Gens 81) (indexMap (tabS e0Gens 81)) (conjS g z) &&
         mulS g z == mulS (conjS g z) g) = true ∧
     (e0Gens.all fun z => found (tabS n0Gens 31104) (indexMap (tabS n0Gens 31104)) z) = true := by
-  have h := cert899104_parts.1
+  have h := KD.Sp8N0.cert899104_ok.1
   simp only [n0Chk899104, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
 theorem cz_parts :
     tabOK czGens (tabS czGens 12960) 12960 = true ∧ czGens.all (commS zzS) = true := by
-  have h := cert899105_parts.1
+  have h := KD.Sp8Cz.cert899105_ok.1
   simp only [czChk899105, Bool.and_eq_true] at h
   exact ⟨h.1, h.2⟩
 
-theorem u0_tabOK : tabOK u0Gens (tabS u0Gens 65536) 65536 = true := cert899106_parts.1
+theorem u0_tabOK : tabOK u0Gens (tabS u0Gens 65536) 65536 = true := Certificates.certificate899106.1
 
 theorem card_E0 : Nat.card E0 = 81 := card_subS e0_parts.1
 
@@ -270,7 +245,7 @@ theorem isElementaryAbelian_E0 : CFSG.IsElementaryAbelian 3 E0 where
 
 theorem fix_parts : fixS one8 = 256 ∧ fixS zzS = 16 ∧ fixS z012S = 4 ∧ fixS z0123S = 1 ∧
     (∀ z ∈ e0Gens, fixS z = 64) ∧ commS tS z012S = true ∧ commS tS z0123S = true := by
-  have h := cert899104_parts.2.1
+  have h := KD.Sp8N0.cert899104_ok.2.1
   simp only [fixChk899104, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
@@ -314,7 +289,7 @@ theorem E0_cases {w : H8} (hw : w ∈ E0) : w = 1 ∨
     (fixCount w = 16 ∧ ∃ n ∈ N0, n * zz * n⁻¹ = w) ∨
     (fixCount w = 4 ∧ ∃ n ∈ N0, n * z012 * n⁻¹ = w) ∨
     (fixCount w = 1 ∧ ∃ n ∈ N0, n * z0123 * n⁻¹ = w) := by
-  have h := cert899104_parts.2.2.1
+  have h := KD.Sp8N0.cert899104_ok.2.2.1
   simp only [clsChk899104] at h
   have hc := allCheck_mem e0_parts.1 h hw
   rw [← fixCount_eq_fixS] at hc
@@ -385,7 +360,7 @@ attribute [local irreducible] cWS cW'S fixW condW condW'
 @[expose] noncomputable def keyS (g : H8) : (ℕ × ℕ) × (ℕ × ℕ × ℕ × ℕ) := colKey (codeS g)
 
 theorem card_cen_zz_le : Nat.card (Subgroup.centralizer ({zz} : Set H8)) ≤ 12960 := by
-  have hcol := cert899105_parts.2.1
+  have hcol := KD.Sp8Cz.cert899105_ok.2.1
   simp only [colChk899105, Bool.and_eq_true, beq_iff_eq] at hcol
   have hcomm : ∀ g ∈ Subgroup.centralizer ({zz} : Set H8),
       mulS (codeS g) zzS = mulS zzS (codeS g) := fun g hg => by
@@ -525,7 +500,7 @@ theorem normalizer_E0_le : Subgroup.normalizer (E0 : Set H8) ≤ N0 := by
       not_or, List.nodup_nil, and_true, not_false_eq_true]
     exact ⟨⟨d 0 1 (by decide), d 0 2 (by decide), d 0 3 (by decide)⟩,
       ⟨d 1 2 (by decide), d 1 3 (by decide)⟩, d 2 3 (by decide)⟩
-  have hn := cert899104_parts.2.2.2.1
+  have hn := KD.Sp8N0.cert899104_ok.2.2.2.1
   simp only [normChk899104, List.all_eq_true, List.mem_range] at hn
   have h := hn (a 0) (ha 0) (a 1) (ha 1) (a 2) (ha 2) (a 3) (ha 3)
   simp only [hnd, decide_true, Bool.not_true, Bool.false_or] at h
@@ -558,7 +533,7 @@ theorem normalizer_E0_le : Subgroup.normalizer (E0 : Set H8) ≤ N0 := by
       have e1 : n⁻¹ * g * sp8Z 1 = sp8Z 1 * (n⁻¹ * g) := hcomm 1
       show n⁻¹ * g * (sp8Z 0 * sp8Z 1) = sp8Z 0 * sp8Z 1 * (n⁻¹ * g)
       rw [← mul_assoc, e0, mul_assoc, e1, ← mul_assoc]
-    have he := cert899105_parts.2.2.1
+    have he := KD.Sp8Cz.cert899105_ok.2.2.1
     dsimp only [e0cChk899105] at he
     have hx := allCheck_mem cz_parts.1 he hzz
     have hall : e0Gens.all (commS (codeS (n⁻¹ * g))) = true := by
@@ -618,7 +593,7 @@ theorem exists_le_conj_P0 {Q : Subgroup H8} (hQ : IsPGroup 3 Q) :
 theorem cp_parts : allCheck (fun p => found (tabS e0Gens 81) (indexMap (tabS e0Gens 81)) p ||
     decide (((List.range (tabS pGens 243).size).filter fun s =>
       commS p ((tabS pGens 243).getD s [])).length < 81)) (tabS pGens 243) = true := by
-  have h := cert899103_parts.2.2.2.1
+  have h := KD.Sp8Syl3.cert899103_ok.2.2.2.1
   dsimp only [cpChk899103] at h
   exact h
 
@@ -654,7 +629,7 @@ theorem conj_parts : allCheck (fun p => !(mulS p (mulS p p) == one8) || p == one
     found (tabS e0Gens 81) (indexMap (tabS e0Gens 81)) p ||
     conjL.any fun c => found (tabS e0Gens 81) (indexMap (tabS e0Gens 81)) (conjS c p) &&
       mulS c p == mulS (conjS c p) c) (tabS pGens 243) = true := by
-  have h := cert899103_parts.2.2.2.2
+  have h := KD.Sp8Syl3.cert899103_ok.2.2.2.2
   dsimp only [conjChk899103] at h
   exact h
 
@@ -675,7 +650,7 @@ theorem exists_conj_E0_of_P0 {p : H8} (hp : p ∈ P0) (h3 : orderOf p = 3) :
   rcases hc with hf | ⟨c, hc, hf, he⟩
   · exact ⟨1, by simpa using mem_subS_of_found e0_parts.1 hf⟩
   · have hs : spS c = true := by
-      have h := cert899103_parts.1
+      have h := KD.Sp8Syl3.cert899103_ok.1
       simp only [pairsChk899103, Bool.and_eq_true, List.all_eq_true] at h
       exact h.2 c hc
     obtain ⟨w, hw, hwc⟩ := exists_of_found e0_parts.1 hf
@@ -729,7 +704,7 @@ theorem e9_parts {i j : ℕ} (hij : (i, j) ∈ [(0, 1), (2, 3), (0, 3)]) :
       true ∧
     allCheck (fun x => x == one8 || l1S.contains x || (w2S i j).contains x)
       (tabS [e0Gens.getD i [], e0Gens.getD j []] 9) = true := by
-  have h := cert899105_parts.2.2.2.2.2
+  have h := KD.Sp8Cz.cert899105_ok.2.2.2.2.2
   dsimp only [e9Chk899105] at h
   have h' := List.all_eq_true.mp h (i, j) hij
   simp only [Bool.and_eq_true] at h'
@@ -768,13 +743,13 @@ theorem exists_mem_E9 {H : Subgroup H8} (hHE : H ≤ E0) (hH : Nat.card H = 27) 
 theorem hyp_parts : allCheck (fun x => (w2S 2 3).all fun a => (w2S 0 3).all fun b =>
     !(commS x a && commS x b) || found (tabS e0Gens 81) (indexMap (tabS e0Gens 81)) x)
     (tabS czGens 12960) = true := by
-  have h := cert899105_parts.2.2.2.1
+  have h := KD.Sp8Cz.cert899105_ok.2.2.2.1
   dsimp only [hypChk899105] at h
   exact h
 
 theorem f1_parts : spS f1S = true ∧ mulS f1S f1S = one8 ∧ commS f1S z0S = true ∧
     commS f1S z2S = true ∧ commS f1S z3S = true ∧ mulS (mulS f1S z1S) f1S = mulS z1S z1S := by
-  have h := cert899105_parts.2.2.2.2.1
+  have h := KD.Sp8Cz.cert899105_ok.2.2.2.2.1
   simp only [f1Chk899105, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -821,7 +796,7 @@ theorem zu_parts : allCheck (fun x => !(u0Gens.all (commS x)) || zuS.contains x)
     (tabS u0Gens 65536) = true ∧
     zuS.map (fun z => (fixS z, aTypeS z)) =
       [(256, true), (64, true), (128, false), (64, false)] := by
-  have h := cert899106_parts.2.1
+  have h := Certificates.certificate899106.2.1
   simp only [zuChk899106, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -859,7 +834,7 @@ theorem cov_parts : (gpS.all fun gg => mulS (gg.take 8) (gg.drop 8) == one8) = t
           found (((repS.map fun r => orbS r gpS 256).toArray).getD k #[])
             ((((repS.map fun r => orbS r gpS 256).toArray).map indexMap).getD k {}) x
       | none => false) (tabS u0Gens 65536) = true := by
-  have h := cert899106_parts.2.2.2
+  have h := Certificates.certificate899106.2.2.2
   dsimp only [covChk899106] at h
   simp only [Bool.and_eq_true] at h
   exact h
@@ -870,7 +845,7 @@ theorem base_parts : baseG.length = baseW.length ∧ repS.length = repBase.lengt
       mulS (baseG.getD j []) zzS = mulS (baseW.getD j []) (baseG.getD j [])) ∧
     ∀ k < repS.length, repBase.getD k 0 < baseW.length ∧
       commS (repS.getD k []) (baseW.getD (repBase.getD k 0) []) = true := by
-  have h := cert899106_parts.2.2.1
+  have h := Certificates.certificate899106.2.2.1
   simp only [baseChk899106, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨hl1, hl2⟩, hsp⟩, hb⟩, hr⟩ := h

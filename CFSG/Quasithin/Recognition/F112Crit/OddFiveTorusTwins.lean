@@ -73,7 +73,7 @@ theorem eq_of_nbrs_eq (hs : Setting L₁ L₂ S Z) {q i : ℕ} (hK : IsBenderQuo
     have hgy : g' • y ∈ nbrs e := h1.symm
     have h := hVa (g' • y) hgy
     rw [CosetGeom.Vv_smul hN g' y] at h
-    exact CosetGeom.mem_normalizer_of_conjSub_eq h
+    exact SBc13.mem_normalizer_of_conjSub_eq_self h
   have hstab_y : stab y ≤ Subgroup.normalizer (Vv Z y : Set G) :=
     CosetGeom.stab_le_normalizer_Vv hN y
   have hNorm : L₁ ⊔ L₂ ⊔ S ≤ Subgroup.normalizer (Vv Z y : Set G) :=

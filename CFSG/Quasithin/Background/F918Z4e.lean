@@ -7,6 +7,8 @@ public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 public import CFSG.Sporadic.J1
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_7
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -26,21 +28,6 @@ theorem two_mul_card_of_isPSL_two_odd {D : Type} [Group D] {p : ℕ} (hp : p.Pri
     hfm, hK']
   refine Nat.mul_div_cancel' ?_
   exact dvd_mul_of_dvd_right (even_iff_two_dvd.mp (Nat.Odd.sub_odd hodd.pow odd_one)) _
-
-theorem isPSL_two_two_two_of_isPSL_two_five {D : Type} [Group D]
-    (h : IsPSL 2 5 1 D) : IsPSL 2 2 2 D := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have hK5 : Nat.card K = 5 := by simpa using hK
-  obtain ⟨e5⟩ :=
-    CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K (Or.inr hK5)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc4 : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  obtain ⟨e4⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
-    (GaloisField 2 2) (Or.inl hc4)
-  exact ⟨⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩, GaloisField 2 2,
-    inferInstance, inferInstance, by rw [hc4]; norm_num, ⟨e.trans (e5.trans e4.symm)⟩⟩
 
 theorem eq_five_or_seven_le {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : p = 5 ∨ 7 ≤ p := by
   by_contra h
@@ -64,7 +51,7 @@ theorem exists_psl2_of_faithful_two
     exfalso
     obtain ⟨a, ha, ⟨e⟩⟩ :=
       CFSG.LieType.Simplicity.exists_mulEquiv_suzukiMatrixGroup_of_suzukiModel hn
-    rw [Nat.card_congr e.toEquiv, CFSG.SectionRank.card_suzukiMatrixGroup a ha] at hord
+    rw [Nat.card_congr e.toEquiv, BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha] at hord
     exact not_isEvenPSL2Order_suzuki a hord
   ·
     exfalso
@@ -75,7 +62,7 @@ theorem exists_psl2_of_faithful_two
     exact not_isEvenPSL2Order_j1 hord
   ·
     rcases eq_five_or_seven_le hp hp3 with rfl | hp7
-    · exact ⟨2, isPSL_two_two_two_of_isPSL_two_five hpsl⟩
+    · exact ⟨2, Background.Harris.CaseClassificationAndDescent.TwoComp.isPSL_two_two_two_of_isPSL_two_five hpsl⟩
     · exfalso
       exact not_isEvenPSL2Order_of_two_mul_eq hp hp7
         (two_mul_card_of_isPSL_two_odd hp (by omega) hpsl) hord

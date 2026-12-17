@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.M24S.NSOrbit2
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,7 +70,7 @@ theorem wset_T {s : G} (hs : s ∈ T) (hW : Wset c s) : s = 1 ∨ s = t := by
     tail_vec_conj c hg hs, hgB] at h0
   apply hBw
   have h1 := congrArg (· + tail (c.vec s)) h0
-  rwa [add_comm (tail (c.vec s)) (B *ᵥ _), add_assoc, vec_add_self, add_zero, zero_add] at h1
+  rwa [add_comm (tail (c.vec s)) (B *ᵥ _), add_assoc, inv_add_self_fin, add_zero, zero_add] at h1
 
 theorem wset_unique {e e' : G} (he : Wset c e) (he' : Wset c e')
     (hv : top (c.mat e') = top (c.mat e)) (hv0 : top (c.mat e) ≠ 0) : e' = e ∨ e' = e * t := by
@@ -87,7 +89,7 @@ theorem wset_unique {e e' : G} (he : Wset c e) (he' : Wset c e')
   rw [disp_mul_right' c hg hs hT, he.2.2 g hg hfix, add_zero, hgB] at h0
   apply hBw
   have h1 := congrArg (· + tail (c.vec s)) h0
-  rwa [add_comm (tail (c.vec s)) (B *ᵥ _), add_assoc, vec_add_self, add_zero, zero_add] at h1
+  rwa [add_comm (tail (c.vec s)) (B *ᵥ _), add_assoc, inv_add_self_fin, add_zero, zero_add] at h1
 
 theorem exists_wset (hF : Fixes c v₀) (v : Fin 3 → ZMod 2) : ∃ e : G, Wset c e ∧
     top (c.mat e) = v := by

@@ -16,7 +16,7 @@ theorem comm_mem_blockZ (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
     (hTN : T ≤ Subgroup.normalizer (L : Set G)) {q n : G} (hq : q ∈ pCoreOf 2 (L ⊔ T))
     (hn : n ∈ blockQ L) : q * n * q⁻¹ * n⁻¹ ∈ blockZ L := by
   have hqC : ∀ u ∈ blockU L, q * u = u * q := fun u hu => pCoreOf_comm_blockU hL hT hTN hq hu
-  have hnL : n ∈ L := C1.blockQ_le L hn
+  have hnL : n ∈ L := Setup.Campbell.blockQ_le_self L hn
   set e : G := q * n * q⁻¹ * n⁻¹ with he
   have heU : e ∈ blockU L := commutator_mem_blockU hL hTN hq hnL
   have hcent : ∀ ℓ ∈ L, ℓ * e * ℓ⁻¹ = e := by
@@ -59,13 +59,9 @@ theorem comm_mem_blockZ (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
     calc ℓ * e = (ℓ * e * ℓ⁻¹) * ℓ := by group
       _ = e * ℓ := by rw [this]⟩
 
-omit [Finite G] in
-theorem isMulCommutative_blockU (hL : IsShort2 L) : IsMulCommutative ↥(blockU L) :=
-  ⟨⟨fun a b => Subtype.ext (C1.blockU_comm hL a a.2 b (C1.blockU_le_blockQ hL b.2))⟩⟩
-
 theorem blockU_subgroupOf_normal (hL : IsShort2 L) : ((blockU L).subgroupOf L).Normal :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer
-    ((C1.blockU_le_blockQ hL).trans (C1.blockQ_le L))).mpr (C1.le_normalizer_blockU L)
+    ((Ch4.G2Ru.blockU_le_blockQ hL).trans (Setup.Campbell.blockQ_le_self L))).mpr (C1.le_normalizer_blockU L)
 
 @[expose] noncomputable def actU (L : Subgroup G) : ↥L →* ↥(autOn L (blockU L)) :=
   ((conjAct (blockU L)).comp (Subgroup.inclusion (C1.le_normalizer_blockU L))).codRestrict
@@ -84,7 +80,7 @@ theorem actU_surjective : Function.Surjective (actU L) := by
 
 theorem pCore_le_ker_actU (hL : IsShort2 L) : CFSG.pCore 2 ↥L ≤ (actU L).ker := by
   intro l hl
-  have hlQ : (l : G) ∈ blockQ L := (AppC.mem_pCore_iff_mem_blockQ l).1 hl
+  have hlQ : (l : G) ∈ blockQ L := (ModA5.mem_pCore_iff_mem_blockQ' l).1 hl
   rw [MonoidHom.mem_ker]
   apply Subtype.ext
   apply MulEquiv.ext
@@ -100,7 +96,7 @@ theorem alternatingNatural_of_isAltType {m : ℕ} (hm : Odd m) (hL : IsShort2 L)
     ∃ _ : IsMulCommutative ↥(blockU L),
       AlternatingNatural (V := ↥(blockU L)) (autOn L (blockU L)) ⊤ ⊥ m := by
   classical
-  have inst : IsMulCommutative ↥(blockU L) := isMulCommutative_blockU hL
+  have inst : IsMulCommutative ↥(blockU L) := ModC.isMulCommutative_blockU hL
   refine ⟨inst, ?_⟩
   obtain ⟨α, hαs, hαk, β, hβs, hβk, hβe⟩ := h
   have hker : α.ker ≤ (actU L).ker := hαk ▸ pCore_le_ker_actU hL

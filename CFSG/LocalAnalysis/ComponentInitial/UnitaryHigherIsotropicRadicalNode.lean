@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicCentralizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -53,7 +54,7 @@ theorem eq_of_primeFormConjHom_eq (hn : 3 ≤ n)
         rw [GeneralLinearGroup.coe_scalar, scalar_apply, diagonal_apply_eq]
       rw [← Units.val_pow_eq_pow_val, ← h5]
       exact h2.trans (by rw [Units.val_one, one_apply_eq])
-    exact Units.ext (eq_one_of_pow_four_eq_one_of_charTwo h3)
+    exact Units.ext (eq_one_of_pow_four_eq_one h3)
   refine Subtype.ext ?_
   rw [hXc, hc1, map_one, one_mul]
 

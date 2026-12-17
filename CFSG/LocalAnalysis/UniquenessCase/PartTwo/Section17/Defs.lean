@@ -184,3 +184,46 @@ theorem Sp_le (D : Data G) (p : ℕ) : Sp D p ≤ D.M :=
   ∃ (A B : Type) (_ : Group A) (_ : Group B), Nonempty (X ≃* A × B) ∧ IsL2 A n ∧ IsU3 B n
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UC410
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pRank_le_eM {M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
+    CFSG.Open.pRank p M ≤ S17.eM M := by
+  unfold CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17.eM
+  refine le_csSup ⟨Nat.card G, ?_⟩ ⟨p, hp, hp2, rfl⟩
+  rintro n ⟨q, hq, hq2, rfl⟩
+  exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt M
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UC410
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17 (IsMaxParabolicOver SwapsParabolics)
+variable {G : Type} [Group G]
+
+public theorem isMaxParabolicOver_conj {X S P : Subgroup G} {g : G}
+    (hP : IsMaxParabolicOver X S P) :
+    IsMaxParabolicOver (X.map (MulAut.conj g).toMonoidHom)
+      (S.map (MulAut.conj g).toMonoidHom) (P.map (MulAut.conj g).toMonoidHom) := by
+  obtain ⟨hPX, hN, hPne, hmax⟩ := hP
+  set f : G →* G := (MulAut.conj g).toMonoidHom
+  have hsurj : Function.Surjective f := (MulAut.conj g).surjective
+  refine ⟨Subgroup.map_mono hPX, ?_, fun h =>
+    hPne (Subgroup.map_injective (MulAut.conj g).injective h), fun Q hPQ hQX => ?_⟩
+  · rw [← Subgroup.map_equiv_normalizer_eq S (MulAut.conj g),
+      ← Subgroup.map_inf X _ _ (MulAut.conj g).injective]
+    exact Subgroup.map_mono hN
+  · have hPle : P ≤ Q.comap f := fun p hp => hPQ (Subgroup.mem_map_of_mem f hp)
+    have hle : Q.comap f ≤ X := fun y hy => by
+      obtain ⟨x, hx, hxy⟩ := hQX hy
+      rw [(MulAut.conj g).injective hxy] at hx
+      exact hx
+    rcases hmax _ hPle hle with h | h
+    · exact Or.inl (by rw [← Subgroup.map_comap_eq_self_of_surjective hsurj Q, h])
+    · exact Or.inr (by rw [← Subgroup.map_comap_eq_self_of_surjective hsurj Q, h])
+
+end CFSG.LocalAnalysis.WeakClosure81

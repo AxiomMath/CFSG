@@ -36,8 +36,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -95,7 +93,7 @@ private theorem rckl_marking_statedClassicalModel {X : Type} [Group X] {J : Subg
   let : Finite K := hKfinite
   have hadm : StatedLieAdmissible .PSL 3 2 1 :=
     ⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩
-  exact statedClassicalModel_of_mulEquiv' θ.symm
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv θ.symm
     (statedClassicalModel_linear 3 1 (by simpa using hKcard) hadm)
 
 theorem not_jRow_L32_of_hA {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -169,7 +167,7 @@ theorem not_jRow_L32_of_hA {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Pri
   have hp2dvdY : p ^ 2 ∣ Nat.card Y := dvd_trans (dvd_trans hp2_dvd_range hdvd1) hdvd2
   have hYdvd : Nat.card Y ∣ 168 := by
     obtain ⟨K', hK'F, hK'Fin, hK'card, ⟨e⟩⟩ :=
-      CFSG.AGLEmbedding.ParabAutIrr.exists_equiv_projectiveSL hSC
+      Quasithin.SteinbergBY.exists_projectiveSL_of_statedPSL hSC
     let : Field K' := hK'F
     let : Finite K' := hK'Fin
     have hdvd : Nat.card Y ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 3) K') := by

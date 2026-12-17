@@ -47,7 +47,7 @@ theorem cfAutInFGroup_of_component_U3 (hF : K_U3IndexF) {K S : Subgroup Q}
       CFSG.Open.IsSubnormal.trans hL.2.1
         (CFSG.Open.IsSubnormal.of_mathlib (Subgroup.Normal.isSubnormal hXn))
     exact ⟨CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hL.2.2,
-      CFSG.Quasithin.A3.subnormal_top_iff.mp hsub⟩
+      IsSubnormal.top_iff.mp hsub⟩
   have hLleF : L ≤ F := by
     by_contra hnot
     let π : Q →* Q ⧸ F := QuotientGroup.mk' F
@@ -65,7 +65,7 @@ theorem cfAutInFGroup_of_component_U3 (hF : K_U3IndexF) {K S : Subgroup Q}
     push Not at hnot
     have hcomm : ∀ s ∈ S, ⁅K.map (MulAut.conj s).toMonoidHom, L⁆ = ⊥ := by
       intro s hs
-      rcases CFSG.LocalCores.distinct_components_commute (isComponent_map_conjAut hK s)
+      rcases CFSG.LocalCores.distinct_components_commute (RankThree.PartTwo.Sec4.dmr_conj_isComponent hK s)
         hLcomp with h | h
       · exact absurd h.symm (hnot s hs)
       · exact h
@@ -182,7 +182,7 @@ theorem compFactorAutInF_of_orbitClosure_U3 (hF : K_U3IndexF)
         rw [show q⁻¹ * (q * y * q⁻¹) * q = y from by group]
         exact hy)
   set K' : Subgroup Q := K.map (MulAut.conj q).toMonoidHom with hK'def
-  have hK' : CFSG.IsComponent K' := isComponent_map_conjAut hK q
+  have hK' : CFSG.IsComponent K' := RankThree.PartTwo.Sec4.dmr_conj_isComponent hK q
   have hFconj : orbitClosure K' T' = orbitClosure K T := by
     rw [hK'def, hT'eq]
     exact (orbitClosure_map (MulAut.conj q).toMonoidHom K T).symm.trans
@@ -370,17 +370,17 @@ theorem k_U3IndexWreath_of_F (hF : K_U3IndexF) (h45 : W3Lem45_2Chief) :
   let Tbar : Subgroup (Bar2 H) :=
     (T.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))
   have hKbar : CFSG.IsComponent Kbar :=
-    s13_barImage_isComponent (M := H) (L := K) ⟨hsub, hperf, hq⟩
+    UC22.uc22p22l_barImage_isComponent (L := H) (K := K) ⟨hsub, hperf, hq⟩
   have hTbar : IsSylowIn 2 Tbar ⊤ := isSylowIn_barImage hTsyl
   have hgen : Kbar ⊔ Tbar = ⊤ := by
-    have h := s13_barImage_sup (M := H) (A := K) (B := T) hKH hTH
+    have h := UC22.u4x_barImage_sup (M := H) (L := K) (K := T) hKH hTH
     rw [hsup, s13_barImage_self] at h
     exact h.symm
   have hKT : orbitClosure Kbar Tbar ⊔ Tbar = ⊤ := by
     rw [eq_top_iff, ← hgen]
     exact sup_le ((le_orbitClosure Kbar Tbar).trans le_sup_left) le_sup_right
   have hO2 : pCoreOf 2 (⊤ : Subgroup (Bar2 H)) = ⊥ := by
-    rw [CFSG.CGT.PushingUpLit.Glue.pCoreOf_top_eq, pCore_two_bar2_eq_bot]
+    rw [ASVolI.burnsideB2d_pCoreOf_top, s13_pCore_bar_eq_bot]
   have hKbarU3 : IsU3 (↥Kbar ⧸ Subgroup.center ↥Kbar) n := by
     obtain ⟨e, -⟩ := UC22.uc22p20d_bar2Equiv hKH hsub
     exact LieModel.of_mulEquiv

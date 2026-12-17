@@ -25,7 +25,7 @@ theorem exists_mulEquiv_nodeElt_mem {K : Type} [Field K] [Finite K] [CharP K 2]
     ∃ α : adjointGroup .F4 K ≃* adjointGroup .F4 K, α (nodeElt K) ∈ A := by
   have : CharP K ReeTag.F4.prime := ‹CharP K 2›
   obtain ⟨g, hg⟩ :=
-    exists_conj_le_C3Levi_or_B3Levi hK hV hV2 hAV (isPGroup_of_isElemAbelian hA) h27
+    exists_conj_le_C3Levi_or_B3Levi hK hV hV2 hAV (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA) h27
   set A₁ := A.map (MulAut.conj g).toMonoidHom with hA₁
   have hA₁e : IsElemAbelian 3 A₁ := TableB.isElemAbelian_map hA _
   have hA₁c : 3 ^ 3 ≤ Nat.card A₁ := by

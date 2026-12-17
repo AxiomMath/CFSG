@@ -1,31 +1,14 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN32Frat
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.Quasithin.SzN32
 
 namespace Hx
-
-theorem comm_of_closure {G : Type*} [Group G] {s : Set G}
-    (hs : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) {a b : G} (ha : a ∈ Subgroup.closure s)
-    (hb : b ∈ Subgroup.closure s) : a * b = b * a := by
-  have := Subgroup.isMulCommutative_closure (k := s) (fun a ha b hb _ => hs a ha b hb)
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : Subgroup.closure s) ⟨b, hb⟩)
-
-theorem comm_of_card_dvd_nine {G : Type*} [Group G] (h : Nat.card G ∣ 9) (a b : G) :
-    a * b = b * a := by
-  rw [show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.dvd_prime_pow Nat.prime_three] at h
-  obtain ⟨k, hk, hk'⟩ := h
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  interval_cases k
-  · have : Subsingleton G := (Nat.card_eq_one_iff_unique.1 (by simpa using hk')).1
-    rw [Subsingleton.elim a b]
-  · have := isCyclic_of_prime_card (p := 3) (by simpa using hk')
-    exact mul_comm' a b
-  · have := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) hk'
-    exact mul_comm' a b
 
 theorem eq_sup_zpowers {G : Type*} [Group G] [Finite G] {A B : Subgroup G} (hAB : A ≤ B)
     (hcard : Nat.card B = 3 * Nat.card A) {b : G} (hb : b ∈ B) (hbA : b ∉ A) :
@@ -91,11 +74,11 @@ theorem exists_gen_pair {G : Type*} [Group G] [Finite G] {X X0 : Subgroup G} (hX
       rw [hX]
       exact sup_le (fun y hy => Subgroup.subset_closure (Or.inl hy))
         ((Subgroup.zpowers_le).2 (Subgroup.subset_closure (Or.inr rfl)))
-    refine hab (comm_of_closure (s := (X0 : Set G) ∪ {x1}) ?_ (hle ha) (hle hb))
+    refine hab (closure_comm (T := (X0 : Set G) ∪ {x1}) ?_ (hle ha) (hle hb))
     intro a ha b hb
     rcases ha with ha | ha <;> rcases hb with hb | hb
     · exact congrArg Subtype.val
-        (comm_of_card_dvd_nine (G := X0) (by rw [h9]) ⟨a, ha⟩ ⟨b, hb⟩)
+        (CFSG.comm_of_card_dvd_nine (G := X0) (by rw [h9]) ⟨a, ha⟩ ⟨b, hb⟩)
     · rw [Set.mem_singleton_iff.1 hb]
       exact hall a ha
     · rw [Set.mem_singleton_iff.1 ha]
@@ -116,7 +99,7 @@ theorem exists_gen_pair {G : Type*} [Group G] [Finite G] {X X0 : Subgroup G} (hX
     have hdvd9 : Nat.card (Subgroup.closure ({x0, x1} : Set G)) ∣ 9 := by
       rw [hk', show (9 : ℕ) = 3 ^ 2 by norm_num]
       exact pow_dvd_pow 3 (by omega)
-    exact hx01 (congrArg Subtype.val (comm_of_card_dvd_nine hdvd9
+    exact hx01 (congrArg Subtype.val (CFSG.comm_of_card_dvd_nine hdvd9
       ⟨x0, Subgroup.subset_closure (by simp)⟩ ⟨x1, Subgroup.subset_closure (by simp)⟩))
   exact Subgroup.eq_of_le_of_card_ge hY (by rw [hk', hk3, h27]; norm_num)
 

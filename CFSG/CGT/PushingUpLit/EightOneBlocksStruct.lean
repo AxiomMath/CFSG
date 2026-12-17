@@ -69,11 +69,11 @@ theorem eq_of_le_normalizer_of_not_le_oTwoIn {L Y : Subgroup G} (hL : IsShortGro
       refine ⟨(y' : G), hy', ((y'⁻¹ * ⟨b, hb⟩ : ↥L) : G), ⟨_, hc, rfl⟩, (y'⁻¹ * ⟨b, hb⟩).2, ?_⟩
       simp
     exact SubTwo.noTwoQuotient_of_oResidualTwo hL.residual_eq Y hYL hnorm
-      (fun b hb => SubTwo.exists_pow_mem_of_decomp hnorm (isPGroup_oTwoIn L) hdec b hb)
+      (fun b hb => SubTwo.exists_pow_mem_of_decomp hnorm (SixThree.isPGroup_oTwoIn L) hdec b hb)
 
 theorem EightOneBlocks.not_le_oTwoIn_of_inClassX {X Y L : Subgroup G} (hX : InClassX ↥X)
     (hXY : X ≤ Y) : ¬ Y ≤ oTwoIn L := fun h =>
-  InClassX.not_isPGroup hX ((isPGroup_oTwoIn L).to_le (hXY.trans h))
+  InClassX.not_isPGroup hX ((SixThree.isPGroup_oTwoIn L).to_le (hXY.trans h))
 
 theorem arrow_top_simple {X L : Subgroup G} (hX : InClassX ↥X) (hL : InClassX ↥L) (hXL : X ≤ L)
     (hne : X ≠ L) (harrow : Arrow X L) :

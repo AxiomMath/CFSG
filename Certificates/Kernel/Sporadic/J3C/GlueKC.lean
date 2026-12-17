@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.Sporadic.J3C.GlueK
+import CFSG.Init.GetElem
+import CFSG.Shared.Certificates.Kernel.SchreierFam.J3Cq
 
 set_option maxRecDepth 400000
 
@@ -20,7 +22,7 @@ theorem κP : ∀ h < 2, κ h ∈ J3Groups.P := by
   obtain ⟨g, hg, hrep⟩ := exists_rep_wordA (gs := fun h => Co2.permOfArr 20520 abArr[h]!)
     (H := J3Groups.P) abRep abInvRep abMem kWordsAB[h]! hw
   have e : kStrong[h]! = wordA 20520 abArr abInv kWordsAB[h]! :=
-    J3CqBind.toArray_map_get _ _ (by rw [J3CqBind.kWords_len]; exact hh)
+    CFSG.toArray_map_get _ _ (by rw [J3CqBind.kWords_len]; exact hh)
   rw [← e] at hrep
   rw [(repK h hh).1.unique hrep]
   exact hg

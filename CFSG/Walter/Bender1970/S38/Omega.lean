@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Bender1970.S38.Action
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,20 +34,6 @@ theorem conj_mem_omegaCenter {p : ℕ} {D : Subgroup Y} {y : Y}
     calc y * x * y⁻¹ * d = y * (x * (y⁻¹ * d * y)) * y⁻¹ := by group
       _ = y * ((y⁻¹ * d * y) * x) * y⁻¹ := by rw [h]
       _ = d * (y * x * y⁻¹) := by group
-
-theorem card_mul_card_le_of_inf_eq_bot [Finite Y] {H K L : Subgroup Y} (hHL : H ≤ L)
-    (hKL : K ≤ L) (hHK : H ⊓ K = ⊥) : Nat.card H * Nat.card K ≤ Nat.card L := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective (fun x : H × K => (⟨x.1 * x.2,
-    L.mul_mem (hHL x.1.2) (hKL x.2.2)⟩ : L)) fun x y h => ?_
-  have h1 : (x.1 : Y) * x.2 = y.1 * y.2 := congrArg Subtype.val h
-  have h2 : (y.1 : Y)⁻¹ * x.1 = y.2 * (x.2 : Y)⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h1, mul_inv_cancel_right]
-  have h3 : (y.1 : Y)⁻¹ * x.1 ∈ H ⊓ K :=
-    ⟨H.mul_mem (H.inv_mem y.1.2) x.1.2, h2 ▸ K.mul_mem y.2.2 (K.inv_mem x.2.2)⟩
-  rw [hHK, Subgroup.mem_bot, inv_mul_eq_one] at h3
-  have h4 : (x.2 : Y) = y.2 := by rw [h3] at h1; exact mul_left_cancel h1
-  exact Prod.ext (Subtype.ext h3.symm) (Subtype.ext h4)
 
 theorem map_conj_pow_eq [Finite Y] {S : Subgroup Y} {g : Y}
     (h : S.map (MulAut.conj g).toMonoidHom = S) (n : ℕ) :
@@ -161,7 +148,7 @@ theorem mem_X_of_normalizes [Finite A] [Finite Y] {F D : Subgroup Y} (hFX : F �
     rintro x ⟨⟨-, hxR⟩, ⟨-, hxK⟩⟩
     exact hRK x hxR hxK
   have hcardP : Nat.card P = Nat.card P₁ * Nat.card P₂ := by
-    refine le_antisymm ?_ (card_mul_card_le_of_inf_eq_bot inf_le_left inf_le_left hP₁₂)
+    refine le_antisymm ?_ (card_mul_le_of_inf_eq_bot inf_le_left inf_le_left hP₁₂)
     rw [← Nat.card_prod]
     refine Nat.card_le_card_of_surjective (fun x : P₁ × P₂ => (⟨x.1 * x.2,
       P.mul_mem x.1.2.1 x.2.2.1⟩ : P)) fun z => ?_
@@ -215,10 +202,10 @@ theorem mem_X_of_normalizes [Finite A] [Finite Y] {F D : Subgroup Y} (hFX : F �
     rintro S hS _ ⟨x, hx, rfl⟩
     exact hy x (hS hx)
   have hsq₁ : Nat.card P₁ * Nat.card P₁ ≤ Nat.card P := by
-    have h := card_mul_card_le_of_inf_eq_bot (hmapP P₁ hP₁P) hP₁P hP₁y
+    have h := card_mul_le_of_inf_eq_bot (hmapP P₁ hP₁P) hP₁P hP₁y
     rwa [hcardmap] at h
   have hsq₂ : Nat.card P₂ * Nat.card P₂ ≤ Nat.card P := by
-    have h := card_mul_card_le_of_inf_eq_bot (hmapP P₂ hP₂P) hP₂P hP₂y
+    have h := card_mul_le_of_inf_eq_bot (hmapP P₂ hP₂P) hP₂P hP₂y
     rwa [hcardmap] at h
   have hP1 : 1 < Nat.card P := (Subgroup.one_lt_card_iff_ne_bot P).mpr hP
   have hpos₁ : 0 < Nat.card P₁ := Nat.card_pos
@@ -263,7 +250,7 @@ theorem mem_X_of_normalizes [Finite A] [Finite Y] {F D : Subgroup Y} (hFX : F �
     refine Subgroup.eq_of_le_of_card_ge (sup_le hSP hTP) ?_
     calc Nat.card P = Nat.card S * Nat.card T := by rw [hcardPp, hS, hT]
       _ ≤ Nat.card (S ⊔ T : Subgroup Y) :=
-        card_mul_card_le_of_inf_eq_bot le_sup_left le_sup_right (hinf_bot S T hS hT hST)
+        card_mul_le_of_inf_eq_bot le_sup_left le_sup_right (hinf_bot S T hS hT hST)
   have hfixP : ∀ a ∈ fixOf ρ P, a = 1 := by
     intro a ha
     obtain ⟨⟨r, hrP₁⟩, hr1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hP₁ne

@@ -84,7 +84,7 @@ theorem node126k_of_inputs (h122 : Node122) (h122b : Node122b) (h123 : Node123)
     have hgW : g ∈ torusWeyl E :=
       (Subgroup.closure_le (k := torusReflections 5 E) (K := torusWeyl E)).2
         (fun t ht' => ht'.1) hg
-    obtain ⟨w, hw, hwg⟩ := WeylIso.exists_lift hgW
+    obtain ⟨w, hw, hwg⟩ := Sec1322.exists_lift hgW
     have h' := conj_mem_reflectionSet Nat.prime_five ht0D hw
     rw [hwg, hgt] at h'
     exact h'

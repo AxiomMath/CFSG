@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.U3L14B56
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.FaithfulSimple.SectionAction
 public import CFSG.Quasithin.EmptyFaithful.S152UGen2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -160,14 +162,14 @@ theorem comm_R1_mem {r y : G} (hr : r ∈ pCoreOf 2 (Lp ⊔ T)) (hy : y ∈ Lp) 
   have h2 : r * y * r⁻¹ * y⁻¹ ∈ pCoreOf 2 (Lp ⊔ T) := by
     have h3 : y * r⁻¹ * y⁻¹ ∈ pCoreOf 2 (Lp ⊔ T) :=
       (mem_normalizer_iff.mp (LieType.BorelTits.le_normalizer_pCoreOf 2 (Lp ⊔ T)
-        (mem_sup_left hy)) _).mp (inv_mem hr)
+        (Subgroup.mem_sup_left hy)) _).mp (inv_mem hr)
     have : r * y * r⁻¹ * y⁻¹ = r * (y * r⁻¹ * y⁻¹) := by group
     rw [this]
     exact mul_mem hr h3
   have hle : Lp ⊓ pCoreOf 2 (Lp ⊔ T) ≤ pCoreOf 2 Lp :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun l hl => mem_normalizer_inf (le_normalizer hl)
-        (LieType.BorelTits.le_normalizer_pCoreOf 2 (Lp ⊔ T) (mem_sup_left hl)))
+      (fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hl)
+        (LieType.BorelTits.le_normalizer_pCoreOf 2 (Lp ⊔ T) (Subgroup.mem_sup_left hl)))
       ((LieType.BorelTits.pCoreOf_isPGroup 2 (Lp ⊔ T)).to_le inf_le_right)
   exact hle (mem_inf.mpr ⟨h1, h2⟩)
 
@@ -182,7 +184,7 @@ theorem mem_R1_of_comm {t : G} (ht : t ∈ T)
       (sup_le hRT (zpowers_le.2 ht))
     rw [S.index2] at h1
     have h2 : R.relIndex (R ⊔ zpowers t) ≠ 1 := fun h2 =>
-      htR ((relIndex_eq_one.mp h2) (mem_sup_right (mem_zpowers t)))
+      htR ((relIndex_eq_one.mp h2) (Subgroup.mem_sup_right (mem_zpowers t)))
     have h3 : R.relIndex (R ⊔ zpowers t) ∣ 2 := Dvd.intro _ h1
     rcases (Nat.dvd_prime Nat.prime_two).1 h3 with h4 | h4
     · exact absurd h4 h2
@@ -197,7 +199,7 @@ theorem mem_R1_of_comm {t : G} (ht : t ∈ T)
       have hsub : R ⊔ zpowers t ≤ T.comap (MulAut.conj y).toMonoidHom := by
         refine sup_le (fun r hr => ?_) (zpowers_le.2 ?_)
         · show y * r * y⁻¹ ∈ T
-          exact hRT ((mem_normalizer_iff.mp (hRn (mem_sup_left hy)) r).mp hr)
+          exact hRT ((mem_normalizer_iff.mp (hRn (Subgroup.mem_sup_left hy)) r).mp hr)
         · show y * t * y⁻¹ ∈ T
           have h1 := h y hy
           have h2 : y * t * y⁻¹ = (t * y * t⁻¹ * y⁻¹)⁻¹ * t := by group
@@ -218,7 +220,7 @@ theorem inf_le_R1 {K : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hg : ¬ Lp �
     T ⊓ K ≤ pCoreOf 2 (Lp ⊔ T) := by
   have hKLp : K ⊓ Lp ≤ pCoreOf 2 Lp := by
     by_contra h
-    refine hg ((S.le_of_normal inf_le_right (fun l hl => mem_normalizer_inf (hD.Lp_K hl)
+    refine hg ((S.le_of_normal inf_le_right (fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hD.Lp_K hl)
       (le_normalizer hl)) h).trans inf_le_left)
   intro t ht
   obtain ⟨htT, htK⟩ := mem_inf.mp ht
@@ -250,8 +252,8 @@ theorem pCoreOf_KT_le_R1 {K : Subgroup G} (hD : KData14 T L V V₂ Lp K) :
     (normal_subgroupOf_iff_le_normalizer le_sup_left).2 (sup_le le_normalizer hD.T_K)
   have hKO : K ⊓ pCoreOf 2 (K ⊔ T) ≤ pCoreOf 2 K :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun k hk => mem_normalizer_inf (le_normalizer hk)
-        (LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ T) (mem_sup_left hk)))
+      (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hk)
+        (LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ T) (Subgroup.mem_sup_left hk)))
       ((LieType.BorelTits.pCoreOf_isPGroup 2 (K ⊔ T)).to_le inf_le_right)
   intro t ht
   refine S.mem_R1_of_kAct_eq_one hD (hOT ht) ((kAct_eq_one_iff _).2 fun k hk => hKO ?_)
@@ -259,7 +261,7 @@ theorem pCoreOf_KT_le_R1 {K : Subgroup G} (hD : KData14 T L V V₂ Lp K) :
   · exact mul_mem (inv_mem hk) ((mem_normalizer_iff.mp (hD.T_K (hOT ht)) k).mp hk)
   · have h1 : k⁻¹ * t * k ∈ pCoreOf 2 (K ⊔ T) := by
       have := (mem_normalizer_iff.mp (LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ T)
-        (mem_sup_left (inv_mem hk))) t).mp ht
+        (Subgroup.mem_sup_left (inv_mem hk))) t).mp ht
       simpa using this
     have : k⁻¹ * (t * k * t⁻¹) = (k⁻¹ * t * k) * t⁻¹ := by group
     rw [this]
@@ -273,8 +275,8 @@ theorem mem_normalizer_pCoreOf_KT {K : Subgroup G} (hD : KData14 T L V V₂ Lp K
   have hOR := S.pCoreOf_KT_le_R1 hD
   have hRn : Lp ⊔ T ≤ normalizer (R : Set G) := LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hKTn : K ⊔ T ≤ normalizer ((K ⊔ R : Subgroup G) : Set G) :=
-    sup_le (fun k hk => le_normalizer (mem_sup_left hk))
-      (fun t ht => inf_normalizer_le_normalizer_sup K R ⟨hD.T_K ht, hRn (mem_sup_right ht)⟩)
+    sup_le (fun k hk => le_normalizer (Subgroup.mem_sup_left hk))
+      (fun t ht => inf_normalizer_le_normalizer_sup K R ⟨hD.T_K ht, hRn (Subgroup.mem_sup_right ht)⟩)
   have hKRT : K ⊔ R ≤ K ⊔ T := sup_le le_sup_left (hRT.trans le_sup_right)
   have h1 : pCoreOf 2 (K ⊔ T) ≤ pCoreOf 2 (K ⊔ R) :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hOR.trans le_sup_right)
@@ -287,18 +289,18 @@ theorem mem_normalizer_pCoreOf_KT {K : Subgroup G} (hD : KData14 T L V V₂ Lp K
       (LieType.BorelTits.pCoreOf_isPGroup 2 (K ⊔ R))
   rw [← le_antisymm h2 h1]
   exact LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (K ⊔ R)
-    (inf_normalizer_le_normalizer_sup K R ⟨hD.Lp_K hx, hRn (mem_sup_left hx)⟩)
+    (inf_normalizer_le_normalizer_sup K R ⟨hD.Lp_K hx, hRn (Subgroup.mem_sup_left hx)⟩)
 
 theorem mem_normalizer_inf_K {K : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hg : ¬ Lp ≤ K)
     {x : G} (hx : x ∈ Lp) : x ∈ normalizer ((T ⊓ K : Subgroup G) : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set E := K ⊓ pCoreOf 2 Lp with hE
   have hTKR := S.inf_le_R1 hD hg
-  have hTKE : T ⊓ K ≤ normalizer (E : Set G) := fun t ht => mem_normalizer_inf
+  have hTKE : T ⊓ K ≤ normalizer (E : Set G) := fun t ht => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
     (hD.T_K (mem_inf.mp ht).1)
     (S.T_Lp.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Lp) (mem_inf.mp ht).1)
   have hsyl : IsSylowTwoOf (T ⊓ K) K :=
-    isSylowTwoOf_inf_of_le_normalizer (S.syl (le_sup_right : T ≤ K ⊔ T)) le_sup_left
+    A4.isSylowTwoOf_inf_normal (S.syl (le_sup_right : T ≤ K ⊔ T)) le_sup_left
       (sup_le le_normalizer hD.T_K)
   have hP2 : IsPGroup 2 ↥((T ⊓ K) ⊔ E) :=
     IsPGroup.to_sup_of_normal_right' (S.isP_T.to_le inf_le_left)

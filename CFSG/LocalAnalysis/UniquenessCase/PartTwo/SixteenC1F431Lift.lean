@@ -104,14 +104,6 @@ theorem s16c1_431_outer {D : Data G} (hkitB : OmegaKitB) (hkitC : OmegaKitC) {V�
   obtain ⟨w, hw⟩ := hout Q hQ hQi (actTil V₀ V hV m) hnorm hmnotL
   exact ⟨(m : G), m.2, hmA, w, hw⟩
 
-private theorem s16c1_quadF2_one {W : Type*} [CommGroup W] {Q : W → ZMod 2}
-    (hQ : IsQuadF2 Q) : Q 1 = 0 := by
-  have h := hQ.1 1 1 1
-  simp only [polarQ, mul_one] at h
-  generalize Q 1 = a at h ⊢
-  revert a
-  decide
-
 theorem s16c1_431_not_le_conj {D : Data G} (h22 : R1622 D) (h41 : R16_41 D)
     {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV)
     (hc : Case167_1 D V₀ V hV L) {i : ℕ} {A : Subgroup G} {g : G}
@@ -156,7 +148,7 @@ theorem s16c1_431_not_le_conj {D : Data G} (h22 : R1622 D) (h41 : R16_41 D)
       change v' = 1
       exact h1
     rw [hone, map_one]
-    exact s16c1_quadF2_one hQ.1.1
+    exact quadF2_one hQ.1.1
   have h41' := (h41 V₀ V L hV hS hc).2 Q hQ hQi
   have hCv' : Subgroup.centralizer ({v'} : Set G) ≤ D.M := by
     have h := (h41'.2 (mkTil V₀ V hV (IntMod.mk hV ⟨v', hv'V⟩)) hw').2
@@ -242,7 +234,7 @@ theorem s16c1_431_not_le_conj {D : Data G} (h22 : R1622 D) (h41 : R16_41 D)
   exact hgv'ne hmem
 
 omit [Finite G] in
-private theorem s16c1_relIndex_inf_preBarSub_eq_card_barSub {M X V₀ V : Subgroup G}
+public theorem s16c1_relIndex_inf_preBarSub_eq_card_barSub {M X V₀ V : Subgroup G}
     {hV : IsElemAbelian 2 V} (hXM : X ≤ M) (hX : X ≤ stabTil V₀ V) :
     (X ⊓ preBarSub M V₀ V hV ⊥).relIndex X = Nat.card (barSub V₀ V hV X) := by
   let ψ : ↥X →* MulAut (Vtil V₀ V hV) :=

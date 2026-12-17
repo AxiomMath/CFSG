@@ -59,9 +59,6 @@ theorem natCard_setOf_eq_card_filter {α : Type*} [Fintype α] (p : α → Prop)
   rw [← Fintype.card_subtype, Nat.card_eq_fintype_card]
   rfl
 
-theorem mem_traceZero_iff {X : Mat3} : X ∈ traceZero ↔ X.trace = 0 := by
-  simp [traceZero]
-
 theorem tzp_mem (p : Tup8) : tzp p ∈ traceZero := by
   rw [mem_traceZero_iff, Matrix.trace_fin_three]
   have h : ∀ a b : ZMod 2, a + b + (a + b) = 0 := by decide

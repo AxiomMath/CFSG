@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1NcycBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,31 +15,6 @@ open Subgroup CFSG.ABGLocalTools
 section GmiCore
 
 variable {X : Type*} [Group X]
-
-theorem gmi_isSylowOf_top [Finite X] {p : ℕ} [Fact p.Prime] (S : Sylow p X) :
-    IsSylowOf p (S : Subgroup X) ⊤ := by
-  rw [isSylowOf_iff]
-  refine ⟨le_top, S.isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact S.not_dvd_index
-
-theorem gmi_top_le_normalizer {N : Subgroup X} (hN : N.Normal) :
-    (⊤ : Subgroup X) ≤ normalizer (N : Set X) := by
-  rw [normalizer_eq_top_iff.mpr hN]
-
-theorem gmi_mem_normalizer_inf {S N : Subgroup X} {a : X} (haS : a ∈ S)
-    (haN : a ∈ normalizer (N : Set X)) : a ∈ normalizer ((S ⊓ N : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff] at haN ⊢
-  intro n
-  rw [mem_inf, mem_inf, haN n]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨mul_mem (mul_mem haS h1) (inv_mem haS), h2⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨?_, h2⟩
-    have : n = a⁻¹ * (a * n * a⁻¹) * a := by group
-    rw [this]
-    exact mul_mem (mul_mem (inv_mem haS) h1) haS
 
 theorem gmi_exists_mul_of_sylow [Finite X] {p : ℕ} [hp : Fact p.Prime] {S N₁ N₂ : Subgroup X}
     (hS : IsSylowOf p S ⊤) (hN₁ : N₁.Normal) (hN₂ : N₂.Normal) (hN : N₁ ⊔ N₂ = ⊤) {x : X}
@@ -55,8 +33,8 @@ theorem gmi_exists_mul_of_sylow [Finite X] {p : ℕ} [hp : Fact p.Prime] {S N₁
     gmi_mem_normalizer_inf (mem_inf.mp hb).1 (gmi_top_le_normalizer hN₁ (mem_top b))
   have hAB' : A ≤ normalizer (B : Set X) := fun a ha =>
     gmi_mem_normalizer_inf (mem_inf.mp ha).1 (gmi_top_le_normalizer hN₂ (mem_top a))
-  have hcAB := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hBA
-  have hcN := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hcAB := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBA
+  have hcN := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := N₁) (B := N₂) (fun b _ => gmi_top_le_normalizer hN₁ (mem_top b))
   rw [hN, Subgroup.card_top] at hcN
   rw [hAB, h1.card_eq, h2.card_eq, h12.card_eq] at hcAB
@@ -67,7 +45,7 @@ theorem gmi_exists_mul_of_sylow [Finite X] {p : ℕ} [hp : Fact p.Prime] {S N₁
       (Nat.card N₁).factorization p + (Nat.card N₂).factorization p := by
     have := congrArg (fun n => n.factorization p) hcN
     simp only [Nat.factorization_mul (Nat.card_pos (α := X)).ne' (hpos _),
-      Nat.factorization_mul (hpos N₁) (hpos N₂), Finsupp.add_apply] at this
+      Nat.factorization_mul (hpos N₁) (hpos N₂), add_apply] at this
     exact this
   have hcard : Nat.card (A ⊔ B : Subgroup X) = Nat.card S := by
     rw [hScard]
@@ -78,7 +56,7 @@ theorem gmi_exists_mul_of_sylow [Finite X] {p : ℕ} [hp : Fact p.Prime] {S N₁
   have hle : A ⊔ B ≤ S := sup_le inf_le_left inf_le_left
   have heq : A ⊔ B = S := Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
   rw [← heq] at hx
-  exact ncyc_exists_mul_of_mem_sup hAB' hx
+  exact gmh_exists_mul_of_mem_sup hAB' hx
 
 theorem gmi_le_of_fixedPointFree [Finite X] {F N : Subgroup X} {e : X} (heN : e ∈ N)
     (hFN : ∀ x ∈ F, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (heF : ∀ x ∈ F, e * x * e⁻¹ ∈ F)

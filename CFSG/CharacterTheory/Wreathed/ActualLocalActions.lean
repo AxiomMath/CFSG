@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.LocalNormalizerActions
 public import CFSG.CharacterTheory.Wreathed.BaseSquares
 public import CFSG.CharacterTheory.Wreathed.VCyclicFusion
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 
@@ -418,7 +420,7 @@ theorem original_Z_le_center (m : ℕ) : Original.Z m ≤ Subgroup.center (Wreat
   obtain ⟨⟨i, j, k⟩, rfl⟩ := (coordinateEquiv m).symm.surjective g
   change element m i j k * Original.a m = Original.a m * element m i j k
   rw [Original.a_eq]
-  rcases swap_exponent_cases k with rfl | rfl
+  rcases zmod2_cases k with rfl | rfl
   · simp only [element_base_mul, add_comm]
   · rw [element_swap_mul, element_base_mul]
     simp only [add_comm, zero_add]
@@ -747,3 +749,16 @@ theorem wreathed_actual_local_normalizer_actions [Finite G] (n : ℕ) (hn : 2 �
   v_order_two_replacement := modelVNormalizer_order_two_step_replacement n hn S e
 
 end CFSG.Wreathed
+
+end
+
+namespace CFSG.Wreathed.CompatibleFamilies
+open CFSG.Wreathed
+universe u
+variable {G : Type u} [Group G] {n : ℕ} (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
+
+public theorem x_mem_modelCenter :
+    wreathModelHom S e (Original.x (2 ^ n)) ∈ modelCenter S e :=
+  ⟨_, (Original.Z _).pow_mem (Subgroup.mem_zpowers _) _, rfl⟩
+
+end CFSG.Wreathed.CompatibleFamilies

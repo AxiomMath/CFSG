@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 import CFSG.Quasithin.Background.A4V
 import CFSG.Quasithin.EmptyFaithful.SBd5Perf
 import CFSG.Quasithin.Background.C118NoOuterAct
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -27,12 +28,6 @@ open P22x P22s
 variable {G : Type} [Group G] [Finite G]
 
 namespace P22s
-
-theorem charTwo_of_isSubnormal' {H K : Subgroup G} (hK : CFSG.QuasithinUnique.CharTwo K)
-    (h : CFSG.Open.IsSubnormal H K) : CFSG.QuasithinUnique.CharTwo H := by
-  induction h with
-  | refl => exact hK
-  | step hle hN _ ih => exact CFSG.QuasithinUnique.CharTwo.of_normal (ih hK) hle hN
 
 theorem mem_tripleE_iff {S H : Subgroup G} (hSH : S ≤ H) (s : ↥S) :
     Subgroup.inclusion hSH s ∈ tripleE ↥H ↔ (s : G) ∈ omegaZJ22 (pCoreOf 2 H) := by
@@ -71,10 +66,10 @@ theorem omegaZJ22_eq_of_comap_eq {S H₁ H₂ : Subgroup G} (h₁ : S ≤ H₁) 
 
 theorem Z_le_omegaOneCenterIn (D : Data G) : D.Z ≤ omegaOneCenterIn (proofS D) := by
   intro z hz
-  obtain ⟨hzT, hzc, hz2⟩ := CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.1 hz
+  obtain ⟨hzT, hzc, hz2⟩ := CGT.PushingUp.mem_omegaOneCenterIn_iff.1 hz
   have hzS : z ∈ proofS D := ⟨hzT, Subgroup.mem_centralizer_iff.2 fun e he =>
     hzc e (uc22p22e_mem_omegaZJ'.1 he).1⟩
-  exact CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.2
+  exact CGT.PushingUp.mem_omegaOneCenterIn_iff.2
     ⟨hzS, fun k hk => hzc k hk.1, hz2⟩
 
 end P22s

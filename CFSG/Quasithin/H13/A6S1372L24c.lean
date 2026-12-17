@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.G64RealizeSec
 public import CFSG.Quasithin.H13.A6S1372SixteenC1
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_alpha_L24 (hKH : K ≤ H)
   have : Fintype F := Fintype.ofFinite F
   have : CharP F 2 := charP_of_card_eq_prime_pow (p := 2) (f := 2)
     (by rw [← Nat.card_eq_fintype_card, hF])
-  have hπinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+  have hπinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   let e : ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 F) ≃* ↥(autSec (autOn K (conjClosure S.V3 H)) ⊤
       ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))) :=
     MulEquiv.ofBijective π ⟨hπinj, hπ.1⟩
@@ -125,7 +126,7 @@ theorem sixteen_le_nu_L24 (hKH : K ≤ H)
   have : Fintype F := Fintype.ofFinite F
   have : CharP F 2 := charP_of_card_eq_prime_pow (p := 2) (f := 2)
     (by rw [← Nat.card_eq_fintype_card, hF])
-  have hπinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+  have hπinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   obtain ⟨-, -, -, -, -, -, -, β', hβs, hβk, hβe⟩ := id hπ
   set κc : ↥Kt :=
     ⟨A6Mod.secAct hHU hHV ⟨c, hKH hcK⟩, (A6Mod.mem_autSec_iff hHU hHV hKH).2 ⟨_, hcK, rfl⟩⟩

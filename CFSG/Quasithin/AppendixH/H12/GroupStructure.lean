@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.AppendixH.H12.GroupPerm
 public import CFSG.Quasithin.AppendixH.H12.GroupHat
 public import CFSG.Quasithin.AppendixH.H12.Vocab
+import CFSG.Mathlib.GroupTheory.PGroup.EqBotOfNormalIsPGroupSymFive
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,10 +13,6 @@ namespace CFSG.Quasithin.AppendixH.H12
 open CFSG.Quasithin CFSG.Open CFSG.ASVolI.ChH
 
 open scoped commutatorElement
-
-set_option maxRecDepth 200000 in
-private theorem alt6_not_comm : ∃ a b : ↥(alternatingGroup (Fin 6)), a * b ≠ b * a := by
-  decide
 
 theorem structure_M {Γ : Type*} [Group Γ] [Finite Γ] {M Q : Subgroup Γ} {ω : Γ}
     (hMcard : Nat.card M ≤ 17280) (hQM : Q ≤ M) (hQcard : 16 ≤ Nat.card Q)
@@ -216,7 +214,7 @@ theorem structure_M {Γ : Type*} [Group Γ] [Finite Γ] {M Q : Subgroup Γ} {ω 
       (le_iSup_of_le hQnormal_M (le_iSup_of_le hPGQsub le_rfl))
   have hSimple : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
     alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 6))
-  have hncA6 : ∃ a b : ↥(alternatingGroup (Fin 6)), a * b ≠ b * a := alt6_not_comm
+  have hncA6 : ∃ a b : ↥(alternatingGroup (Fin 6)), a * b ≠ b * a := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   let qmap : ↥M →* ↥(alternatingGroup (Fin 6)) :=
     p.codRestrict (alternatingGroup (Fin 6)) (fun x => by
       rw [← hRangeA6]; exact ⟨x, rfl⟩)
@@ -232,7 +230,7 @@ theorem structure_M {Γ : Type*} [Group Γ] [Finite Γ] {M Q : Subgroup Γ} {ω 
     have hmapnorm : ((pCore 2 ↥M).map qmap).Normal := hPnorm.map qmap hqmapsurj
     have hmapP : IsPGroup 2 ((pCore 2 ↥M).map qmap) := IsPGroup.map hPp qmap
     have := hSimple
-    have hbot := normal_pGroup_eq_bot_of_simple hncA6 _ hmapnorm hmapP
+    have hbot := H13.F431.BN.eq_bot_of_normal_isPGroup hncA6 _ hmapnorm hmapP
     have hle : pCore 2 ↥M ≤ qmap.ker := (Subgroup.map_eq_bot_iff _).mp hbot
     have hleK : pCore 2 ↥M ≤ K.subgroupOf M := by
       rw [show K.subgroupOf M = E from rfl, hEeq, ← hqmapker]
@@ -461,7 +459,7 @@ theorem structure_S5 {Γ : Type*} [Group Γ] [Finite Γ] {X R : Subgroup Γ}
       have hPp : IsPGroup 2 (pCore 2 ↥X) := pCore_isPGroup
       have hmapnorm : ((pCore 2 ↥X).map p).Normal := hPnorm.map p hsurj
       have hmapP : IsPGroup 2 ((pCore 2 ↥X).map p) := IsPGroup.map hPp p
-      have hbot := perm5_normal_two_eq_bot _ hmapnorm hmapP
+      have hbot := eq_bot_of_normal_isPGroup_sym_five _ hmapnorm hmapP
       have hle : pCore 2 ↥X ≤ p.ker := (Subgroup.map_eq_bot_iff _).mp hbot
       have hle' : pCore 2 ↥X ≤ E := by rw [hEeq]; exact hle
       show (pCore 2 ↥X).map X.subtype ≤ R
@@ -523,7 +521,7 @@ theorem structure_A5 {Γ : Type*} [Group Γ] [Finite Γ] {X R : Subgroup Γ}
       have hnc : ∃ a b : ↥(alternatingGroup (Fin 5)), a * b ≠ b * a := by decide
       have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
         alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 5))
-      have hbot := normal_pGroup_eq_bot_of_simple hnc _ hmapnorm hmapP
+      have hbot := H13.F431.BN.eq_bot_of_normal_isPGroup hnc _ hmapnorm hmapP
       have hle : pCore 2 ↥X ≤ q.ker := (Subgroup.map_eq_bot_iff _).mp hbot
       have hle' : pCore 2 ↥X ≤ E := by rw [hEeq, ← hqker]; exact hle
       show (pCore 2 ↥X).map X.subtype ≤ R

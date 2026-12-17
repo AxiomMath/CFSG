@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCTAut
 public import CFSG.LocalAnalysis.OddStandard.ThmCTFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -133,14 +135,6 @@ variable {G : Type*} [Group G]
 
 theorem coe_conjEquiv (S : Subgroup G) {g : G} (hg : g ∈ Subgroup.normalizer (S : Set G))
     (s : S) : ((conjEquiv S hg s : S) : G) = g * s * g⁻¹ := rfl
-
-theorem mem_map_subtype_iff {S : Subgroup G} {H : Subgroup S} {x : G} (hx : x ∈ S) :
-    x ∈ H.map S.subtype ↔ (⟨x, hx⟩ : S) ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    exact hh
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
 
 theorem coe_mem_zpowers_iff {S : Subgroup G} (z x : S) :
     (x : G) ∈ Subgroup.zpowers (z : G) ↔ x ∈ Subgroup.zpowers z := by
@@ -293,13 +287,13 @@ theorem IsT.exists_tAmbient {S : Subgroup G} (hS : IsT S) :
           intro x hx
           have hxA : (x : G) ∈ A'.map S.subtype := ⟨x, hx, rfl⟩
           have h2 : conjEquiv S hg x ∈ A' :=
-            (mem_map_subtype_iff (conjEquiv S hg x).2).1 (hAg x hxA)
+            (FeitThompson.mem_map_subtype_iff (conjEquiv S hg x).2).1 (hAg x hxA)
           exact h2
         have hB'' : ∀ x : S, (e x).a = 0 → (e (conjEquiv S hg x)).a = 0 := by
           intro x hx
           have hxB : (x : G) ∈ B'.map S.subtype := ⟨x, hx, rfl⟩
           have h2 : conjEquiv S hg x ∈ B' :=
-            (mem_map_subtype_iff (conjEquiv S hg x).2).1 (hBg x hxB)
+            (FeitThompson.mem_map_subtype_iff (conjEquiv S hg x).2).1 (hBg x hxB)
           exact h2
         rcases diag_of_equiv e (conjEquiv S hg) hZ' hA'' hB'' with h | ⟨h1, h2⟩
         · left
@@ -308,7 +302,7 @@ theorem IsT.exists_tAmbient {S : Subgroup G} (hS : IsT S) :
         · right
           refine ⟨fun s hs hsZ => ?_, fun s hs => ?_⟩
           · have hc : conjEquiv S hg ⟨s, hs⟩ * (⟨s, hs⟩ : S)⁻¹ ∈ Subgroup.center S :=
-              (mem_map_subtype_iff (conjEquiv S hg ⟨s, hs⟩ * (⟨s, hs⟩ : S)⁻¹).2).1 hsZ
+              (FeitThompson.mem_map_subtype_iff (conjEquiv S hg ⟨s, hs⟩ * (⟨s, hs⟩ : S)⁻¹).2).1 hsZ
             exact ⟨_, h1 _ hc, rfl⟩
           · have heq : g ^ 3 * s * (g ^ 3)⁻¹ * s⁻¹ = ((conjEquiv S hg (conjEquiv S hg
                 (conjEquiv S hg ⟨s, hs⟩)) * (⟨s, hs⟩ : S)⁻¹ : S) : G) := by

@@ -290,12 +290,12 @@ theorem center_SU_four_eq_bot_ovl (hK : Nat.card K = (2 ^ 1) ^ 2) :
   rw [eq_bot_iff]
   intro z hz
   have hez : e z ∈ center (StatedSU 4 (2 ^ 1) K) := by
-    rw [← map_center_mulEquiv e]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv e]
     exact ⟨z, hz, rfl⟩
   have hcoe : ((e z : StatedSU 4 (2 ^ 1) K) : GL (Fin 4) K) =
       P * (z : GL (Fin 4) K) * P⁻¹ := rfl
   rw [hZ, Subgroup.mem_subgroupOf, StatedScalars,
-    ← Matrix.GeneralLinearGroup.center_eq_range_scalar, hcoe, conj_mem_center_iff,
+    ← Matrix.GeneralLinearGroup.center_eq_range_scalar, hcoe, mem_center_conj_iff,
     Matrix.GeneralLinearGroup.center_eq_range_scalar] at hez
   obtain ⟨u, hu⟩ := hez
   obtain ⟨hdet, hiso⟩ := z.2
@@ -375,13 +375,6 @@ theorem transvection_mul_rev_mem_unitarySL_ovl {σ : K →+* K} (h2 : (2 : K) = 
   rw [e]
   exact (Matrix.SpecialLinearGroup.commute_transvection _ _ hb ha s (σ s)).eq.symm
 
-theorem ker_realize_le_center_ovl (h2 : (2 : K) = 0) :
-    (realize h2).ker ≤ center (SpecialLinearGroup (Fin 6) K) := by
-  intro B hB
-  obtain ⟨l, hl3, hl⟩ := (mem_ker_realize h2 B).1 hB
-  exact Matrix.SpecialLinearGroup.mem_center_iff.2 ⟨l, by
-    rw [Fintype.card_fin, show (6 : ℕ) = 3 * 2 by rfl, pow_mul, hl3, one_pow], hl.symm⟩
-
 theorem realize_ovlEmbed_injective (h2 : (2 : K) = 0) (p : Fin 3) :
     Function.Injective ((realize h2).comp (ovlEmbed (K := K) p)) := by
   rw [injective_iff_map_eq_one]
@@ -401,7 +394,7 @@ theorem le_centralizer_comap_of_perfect_ovl {G H : Type*} [Group G] [Group H] (f
     (hker : f.ker ≤ center G) {Q : Subgroup G} (hQ : ⁅Q, Q⁆ = Q) :
     Q ≤ centralizer (((centralizer ((Q.map f : Subgroup H) : Set H)).comap f : Subgroup G) :
       Set G) := by
-  refine LinearPilot.le_centralizer_of_commutator_le_center_of_perfect hQ ?_
+  refine le_centralizer_of_commutator_le_center_of_perfect hQ ?_
   rw [Subgroup.commutator_le]
   intro q hq j hj
   apply hker

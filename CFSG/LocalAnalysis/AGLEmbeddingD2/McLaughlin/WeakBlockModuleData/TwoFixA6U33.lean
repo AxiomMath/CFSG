@@ -17,7 +17,7 @@ theorem pairBlockFixed_of_A6U33 (hCF : CitedFive) (hU33 : U33Atlas) {G : Type} [
     3 ∣ Nat.card (L ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) := by
   have hpr := hctx.pair
   have hVMe : IsElemAbelian 2 (Quasithin.omegaOneCenterOf (pCoreOf 2 M)) :=
-    CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+    RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hMV : M ≤ Subgroup.normalizer
       ((Quasithin.omegaOneCenterOf (pCoreOf 2 M) : Subgroup G) : Set G) :=
     CFSG.AGLEmbedding.le_normalizer_of_characteristic_pCoreOf

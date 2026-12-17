@@ -31,17 +31,17 @@ theorem exists_coset_mem_fixing_second_point {H : Subgroup G} {z : G}
   have hbase : e (rightCosetMk H 1) = (QuotientGroup.mk 1 : G ⧸ H) := by
     change (QuotientGroup.mk ((1 : G)⁻¹) : G ⧸ H) = QuotientGroup.mk 1
     rw [inv_one]
-  have hstab : MulAction.stabilizer G (QuotientGroup.mk 1 : G ⧸ H) = H := baseCoset_stabilizer H
+  have hstab : MulAction.stabilizer G (QuotientGroup.mk 1 : G ⧸ H) = H := MulAction.stabilizer_quotient H
   have hΩ : 1 < Nat.card (G ⧸ H) := Subgroup.one_lt_index_of_ne_top h.proper
   obtain ⟨q, hq, β, hβ, hfix⟩ :=
     InvolutionCounting.all_class_counting_excludes_single_point_central_involution_cosets
       (MulAction.isPretransitive_quotient G H) hΩ (QuotientGroup.mk 1 : G ⧸ H) hQ
       (by rw [hstab]; exact hQclass) (point_fixed_coset_unique h)
-      (fun r s hr hs hrs => heven r s (MixedClass.mem_pointClass_iff_isConj.mpr hr)
-        (MixedClass.mem_pointClass_iff_isConj.mpr hs) hrs)
-      (fun r s hr hs hne hrs => MixedClass.mem_pointClass_iff_isConj.mp
-        (hprod r s (MixedClass.mem_pointClass_iff_isConj.mpr hr)
-          (MixedClass.mem_pointClass_iff_isConj.mpr hs) hne hrs))
+      (fun r s hr hs hrs => heven r s (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hr)
+        (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hs) hrs)
+      (fun r s hr hs hne hrs => ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp
+        (hprod r s (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hr)
+          (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hs) hne hrs))
       (by rw [hstab]; exact hwH) hw hwQ
   refine ⟨q, hq, e.symm β, fun heq => hβ ?_, ?_⟩
   · rw [← e.apply_symm_apply β, heq, hbase]
@@ -107,7 +107,7 @@ theorem root_centralizer_involution_two_fixed_and_conj
   have hgq : g * q * g⁻¹ ∈ Q := by
     simpa only [inv_inv] using hQnorm g⁻¹ (H.inv_mem hgH) q hq
   have hvclass : v ∈ involutionPointClass (g * (v * q) * g⁻¹) := by
-    have h1 := conj_mem_pointClass (hcoset (g * q * g⁻¹) hgq) g
+    have h1 := ComponentClassification.AschbacherStrongEmbedding.class_conj_mem (hcoset (g * q * g⁻¹) hgq) g
     have h2 : g⁻¹ * (g * (v * q) * g⁻¹ * (g * q * g⁻¹)) * g = v := by
       calc g⁻¹ * (g * (v * q) * g⁻¹ * (g * q * g⁻¹)) * g = v * (q * q) := by group
         _ = v := by rw [hsqQ q hq, mul_one]

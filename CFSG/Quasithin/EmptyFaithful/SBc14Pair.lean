@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc13Pair
 public import CFSG.Quasithin.EmptyFaithful.S146P12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -59,14 +60,6 @@ theorem le_normalizer_kerAct {K O N : Subgroup G} (hK : N ≤ Subgroup.normalize
   have := key g⁻¹ (N.inv_mem hg) _ h
   simpa [mul_assoc] using this
 
-theorem mem_normalizer_inf {A B : Subgroup G} {k : G} (hA : k ∈ Subgroup.normalizer (A : Set G))
-    (hB : k ∈ Subgroup.normalizer (B : Set G)) :
-    k ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  simp only [Subgroup.mem_inf]
-  rw [hA h, hB h]
-
 end Ker
 
 section Basic
@@ -97,7 +90,7 @@ theorem commutator_mem_pCoreOf_kz (hset : Setup14615 T M H H₁ H₂ K₁ K₂ s
   have hcK : x * k * x⁻¹ * k⁻¹ ∈ K₁ ⊔ K₂ := (K₁ ⊔ K₂).mul_mem hxK ((K₁ ⊔ K₂).inv_mem hk)
   have hle : R ⊓ (K₁ ⊔ K₂) ≤ pCoreOf 2 (K₁ ⊔ K₂) :=
     le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (fun k' hk' => mem_normalizer_inf (hRK hk') (Subgroup.le_normalizer hk'))
+      (fun k' hk' => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hRK hk') (Subgroup.le_normalizer hk'))
       (hR2.to_le inf_le_left)
   exact hle ⟨hc, hcK⟩
 
@@ -138,8 +131,8 @@ theorem kerAct_le_g2 (hdec : IsDecP T M H p H₀ H₁ H₂ t) (hset : Setup14615
     calc conjSub y K₂ = oTwoUpper (conjSub y K₂) := hperf.symm
       _ ≤ oTwoUpper (O ⊔ K₂) := oTwoUpper_mono hle
       _ ≤ K₂ := hOup
-  exact CosetGeom.mem_normalizer_of_conjSub_eq
-    (Subgroup.eq_of_le_of_card_ge hle' (by rw [SBc13.card_conjSub']))
+  exact SBc13.mem_normalizer_of_conjSub_eq_self
+    (Subgroup.eq_of_le_of_card_ge hle' (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]))
 
 theorem pCoreOf_mcOf_le_kerAct (S : Setting146 G T M) {PQ : Subgroup G}
     (hred : IsRedCE T M H PQ p) (hset : Setup14615 T M H H₁ H₂ K₁ K₂ s) :
@@ -185,7 +178,7 @@ theorem pCoreOf_g12_eq (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRedCE 
           hx hk
     have hCg12 : C ≤ g12_14615 T K₂ := fun y hy => ⟨hy.2, kerAct_le_g2 hdec hset hy.1⟩
     have hCnorm : mcOf T ≤ Subgroup.normalizer (C : Set G) := fun g hg =>
-      mem_normalizer_inf (le_normalizer_kerAct (mcOf_le_normalizer_kz hset)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_kerAct (mcOf_le_normalizer_kz hset)
         (mcOf_le_normalizer_pCoreOf_kz hset) hg) (Subgroup.le_normalizer hg)
     have hRC' : R ≤ pCoreOf 2 C := le_pCoreOf_of_le_normalizer 2 hRC (hCg12.trans hRn) hR2
     exact hRC'.trans (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 C).trans inf_le_right)

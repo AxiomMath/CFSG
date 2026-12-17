@@ -12,17 +12,6 @@ open CFSG.RankThree.PartTwo.Sec13.F135Last
 
 variable {S : Type} [Group S] [Finite S]
 
-omit [Finite S] in
-theorem smul_subgroup_eq_map (φ : MulAut S) (T : Subgroup S) :
-    φ • T = T.map φ.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, Subgroup.mem_map]
-  constructor
-  · intro h
-    exact ⟨φ⁻¹ • y, h, by simp⟩
-  · rintro ⟨w, hw, rfl⟩
-    simpa using hw
-
 namespace KF135Hyp
 
 variable {p : ℕ} {P : Subgroup (MulAut S)} {x u : MulAut S} {V : Subgroup (MulAut S)}

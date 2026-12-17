@@ -120,7 +120,7 @@ theorem s16h_e3_l3_two_outside_swap_rank
   have hV := h.hyp151.isElemAbelian
   have hfix := s16h_e3_two_inf_map_le_fixV (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) t τ hW hτ hτ2
     (by simpa using hτn)
-  exact s16h_e3_rank_le_of_inf_map_le (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+  exact s16h_e3_rank_le_of_inf_map_le (s15_LP_vtil_sq_eq_one ⊥ V hV)
     (commSub (⊤ : Subgroup (Vtil ⊥ V hV)) (lBar ⊥ V hV L))
     (commSub (⊤ : Subgroup (Vtil ⊥ V hV)) (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L))
     τ hτ2 (le_inf inf_le_left hfix)

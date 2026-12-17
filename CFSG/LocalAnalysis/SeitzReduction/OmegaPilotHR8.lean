@@ -114,7 +114,7 @@ theorem OmegaNeighbourAlternative.exact {Y : Type} [Group Y] [Finite Y] (hO : pP
   · have hZ := E6Pilot.center_eq_bot_of_isComponent_of_odd hO hKc hZodd
     have hmodel : LieModel (Kc ⧸ center Kc) .POmegaPlus m 2 (2 * f) :=
       hlist.resolve_right (not_omegaSmall_of_ne hmf)
-    exact ⟨hDKK, .inl ⟨hKt, hDK, hsK, ⟨hsN, hout⟩, hZ, LieType.CurtisTits.lieModel_of_mulEquiv
+    exact ⟨hDKK, .inl ⟨hKt, hDK, hsK, ⟨hsN, hout⟩, hZ, LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel⟩⟩
   · exact ⟨hDKK, .inr hswap⟩
 

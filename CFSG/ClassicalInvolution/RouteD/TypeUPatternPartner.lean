@@ -28,7 +28,7 @@ theorem UCtx.partner_setup (c : UCtx p f m Ω K z) (nd : UNodes c) (hMFZ : FundN
       ∀ N ∈ centralizingMembers Ω {z}, Commutes N K →
         ((∀ a ∈ locImg Ω z N, locAut c.hΩ.conjInvariant htz a = a) ↔ Commutes N β) := by
   classical
-  have h2 : (2 : GaloisField p f) ≠ 0 := two_ne_zero_of_charP_ne_two c.hp2
+  have h2 : (2 : GaloisField p f) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP c.hp2
   have hΩ := c.hΩ
   have hex := c.hex
   have hconj := hΩ.conjInvariant
@@ -135,8 +135,8 @@ theorem UCtx.partner_pattern (c : UCtx p f m Ω K z) (hm : 4 ≤ m) (nd : UNodes
         locAut c.hΩ.conjInvariant htz (c.d.ψ (blockEmb2 (GaloisField p (2 * f)) p f m ⟨a, ha⟩ A)) =
           c.d.ψ (blockEmb2 (GaloisField p (2 * f)) p f m ⟨a, ha⟩ A) := by
     intro a ha hcomm A
-    refine (hfixiff (nd.j a) (nd.mem a ha) (commutes_symm (nd.commK a ha))).mpr
-      (commutes_symm hcomm) _ ?_
+    refine (hfixiff (nd.j a) (nd.mem a ha) (Commutes.symm (nd.commK a ha))).mpr
+      (Commutes.symm hcomm) _ ?_
     rw [himg a ha]
     exact ⟨_, ⟨A, rfl⟩, rfl⟩
   have hfix : ∀ a : Fin m, partnerFixed m a → ∀ A : Su (GaloisField p (2 * f)) p f 2,
@@ -154,13 +154,13 @@ theorem UCtx.partner_pattern (c : UCtx p f m Ω K z) (hm : 4 ≤ m) (nd : UNodes
       rw [himg 0 (by omega)] at ha
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hcon A
-    exact hfirst (commutes_symm ((hfixiff (nd.j 0) (nd.mem 0 (by omega))
-      (commutes_symm (nd.commK 0 (by omega)))).mp hfx))
+    exact hfirst (Commutes.symm ((hfixiff (nd.j 0) (nd.mem 0 (by omega))
+      (Commutes.symm (nd.commK 0 (by omega)))).mp hfx))
   obtain ⟨w, hpat, hiff, hroots⟩ := unitary_partner_pattern_roots c.card_eq c.hp2 c.hq hm c.d.ψ
     c.d.ker_le (locAut c.hΩ.conjInvariant htz) hσ2 hstab hfix hmove
   refine ⟨htz, w, hpat, fun hw => ?_, fun a ha => ?_⟩
-  · refine commutes_symm ((hfixiff (nd.j (m - 2)) (nd.mem (m - 2) (by omega))
-      (commutes_symm (nd.commK (m - 2) (by omega)))).mp ?_)
+  · refine Commutes.symm ((hfixiff (nd.j (m - 2)) (nd.mem (m - 2) (by omega))
+      (Commutes.symm (nd.commK (m - 2) (by omega)))).mp ?_)
     intro a ha
     rw [himg (m - 2) (by omega)] at ha
     obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha

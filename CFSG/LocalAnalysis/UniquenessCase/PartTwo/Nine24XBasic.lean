@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront09
 public import CFSG.Quasithin.Background.B6Sections
 import CFSG.Adapters.LieModelSimple
+import CFSG.Shared.Adapters.LieModelOrders_2
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 

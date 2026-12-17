@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SchurRankH
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicThree
 
 import CFSG.RankThree.PartOne.S11d.OutCentral
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -24,7 +25,7 @@ theorem kSch_holds : KSch := by
   by_cases hnab : ∃ a b : J, a * b ≠ b * a
   · have hcat : CFSG.Open.IsCatalogGroup J :=
       hK.isCatalogGroup_of_surjective ⊤ hnab (Subgroup.subtype ⊤) (fun x => ⟨⟨x, trivial⟩, rfl⟩)
-    exact CFSG.AGLEmbedding.kFactCatalogSchreier_holds J hs hnab hcat
+    exact AGLEmbedding.kFactCatalogSchreier J hs hnab hcat
   · push Not at hnab
     have hcyc : IsCyclic J := by
       by_cases h1 : ∀ g : J, g = 1
@@ -47,31 +48,6 @@ end KSch
 section KMult
 
 
-private theorem exists_not_comm_quotient_center {J : Type} [Group J]
-    (hq : CFSG.Open.IsQuasisimple J) : ∃ a b : J ⧸ Subgroup.center J, a * b ≠ b * a := by
-  obtain ⟨hperf, hsimple⟩ := hq
-  by_contra hab
-  push Not at hab
-  have hcomm : ∀ a b : J, a * b * a⁻¹ * b⁻¹ ∈ Subgroup.center J := by
-    intro a b
-    rw [← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [hab (a : J ⧸ Subgroup.center J) b]
-    group
-  have hle : commutator J ≤ Subgroup.center J := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [commutatorElement_def]
-    exact hcomm a b
-  rw [hperf, top_le_iff] at hle
-  have hall : ∀ q : J ⧸ Subgroup.center J, q = 1 := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H x => exact (QuotientGroup.eq_one_iff x).2 (hle ▸ Subgroup.mem_top x)
-  have := hsimple
-  obtain ⟨a, b, hab'⟩ := exists_pair_ne (J ⧸ Subgroup.center J)
-  exact hab' ((hall a).trans (hall b).symm)
-
 theorem kMult_holds : KMult := by
   intro J _ _ hq hK p hp hp5 hpz h3
   by_contra hne
@@ -79,7 +55,7 @@ theorem kMult_holds : KMult := by
   have hdvd : p ∣ Nat.card (Subgroup.center J) :=
     (hpz.card_eq_or_dvd).resolve_left fun h => hne (Subgroup.eq_bot_of_card_eq _ h)
   have : IsSimpleGroup (J ⧸ Subgroup.center J) := hq.2
-  have hnab := exists_not_comm_quotient_center hq
+  have hnab := HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq
   have hcat : CFSG.Open.IsCatalogGroup (J ⧸ Subgroup.center J) :=
     hK.isCatalogGroup_of_surjective ⊤ hnab (Subgroup.subtype ⊤) (fun x => ⟨⟨x, trivial⟩, rfl⟩)
   have h4 := schurMultiplierRankFact_holds p hp hp5 J hq hcat hdvd

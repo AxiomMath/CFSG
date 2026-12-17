@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBSt
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBDescent
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentationOdd
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -263,7 +264,7 @@ theorem exists_fixed_four_group_statedSp {K : Type} [Field K] [Finite K]
       ∃ V : Subgroup (StatedProj (StatedSp r K)), V ≤ fixedSubgroup α ∧
         CFSG.IsElementaryAbelian 2 V ∧ Nat.card V = 4 := fun β hβ ⟨V', hV', hab, hc⟩ => by
     have hcongr : MulAut.congr (projectiveStatedEquiv hr1) α = β := MulEquiv.ext fun y => by
-      rw [congr_apply_eq, hβ, MulEquiv.apply_symm_apply]
+      rw [congr_apply', hβ, MulEquiv.apply_symm_apply]
     exact exists_four_group_le_fixedSubgroup_of_congr _ α (hcongr ▸ hV') hab hc
   by_cases h1 : α = 1
   · subst h1

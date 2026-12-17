@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.T3F2a
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIOff
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -93,7 +94,7 @@ theorem T3_pair {x y : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
     have hf' : vtype x = false := by simpa using hf
     exact H2 F hf' hZx (hA.isElemAbelian_Zv y) hsx hnot2 hdis
   have hAy : IsPGroup 2 ((Zv y).subgroupOf (stab x)) :=
-    isPGroup_two_of_sq_gen fun u hu => Subtype.ext (by
+    OddStandard.Solomon75.isPGroup_two_of_sq fun u hu => Subtype.ext (by
       simpa using hV2y _ (Subgroup.mem_subgroupOf.mp hu))
   obtain ⟨hcx, hq, hcZC⟩ := H3' F hvx hsx hAy (exists_noncomm_of_not_le F hEx hnot1) hdis
   have hcZQ : Nat.card (Zv x ⊓ Qv y : Subgroup G) =
@@ -111,7 +112,7 @@ theorem T3_pair {x y : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
     have := relIndex_inf_Qv_le_two F hf' hsy (hA.isElemAbelian_Zv x)
     omega
   have hAx' : IsPGroup 2 ((Zv x).subgroupOf (stab y)) :=
-    isPGroup_two_of_sq_gen fun u hu => Subtype.ext (by
+    OddStandard.Solomon75.isPGroup_two_of_sq fun u hu => Subtype.ext (by
       simpa using hV2x _ (Subgroup.mem_subgroupOf.mp hu))
   have hidy : (Zv y ⊓ Subgroup.centralizer (Zv x : Set G)).relIndex (Zv y) ≤
       (Zv x ⊓ Qv y).relIndex (Zv x) := by

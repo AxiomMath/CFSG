@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartOne.K159F.AltLeaf
 public import CFSG.RankThree.PartOne.K159F.L2Leaf
 public import CFSG.RankThree.PartOne.K159F.NoRank
 public import CFSG.RankThree.PartOne.K159F.SporadicLeaf
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 

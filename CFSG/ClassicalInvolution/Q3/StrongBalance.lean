@@ -15,13 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_involutionOddCore {A : Subgroup G} (hA : IsElemAbelian 2 A) {a : G}
-    (ha : a ∈ A) : A ≤ Subgroup.normalizer (involutionOddCore a : Set G) := fun e he =>
-  normalizer_oddCoreIn (Subgroup.centralizer ({a} : Set G))
-    (Subgroup.mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (hA.1.is_comm.comm (⟨e, he⟩ : A) ⟨a, ha⟩)))
-
 theorem stronglyBalanced_of_weakBalanced {A : Subgroup G} (hA : IsElemAbelian 2 A)
     (h8 : 8 ≤ Nat.card A) (hW : WeakBalanced A)
     (hΔ : ∀ F ∈ signalizerFunctorEk 2 2 A, deltaCore F = ⊥) : StronglyBalanced A := by

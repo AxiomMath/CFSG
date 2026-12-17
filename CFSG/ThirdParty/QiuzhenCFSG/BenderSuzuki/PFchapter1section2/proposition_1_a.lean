@@ -16,27 +16,6 @@ open PFchapter1section1 PFAppendixIII
 # Peterfalvi, Part II, Chapter I, Section 2, Proposition 1(a)
 -/
 
-private theorem proposition_1_a_exists_involution_of_even_card
-    {G : Type*} [Group G] [Finite G] (L : Subgroup G)
-    (hL_even : Even (Nat.card L)) :
-    ∃ u : G, u ∈ L ∧ IsInvolution u := by
-  classical
-  have hL_even_card : Even (Nat.card L) := hL_even
-  have htwo_dvd_card : 2 ∣ Nat.card L := even_iff_two_dvd.mp hL_even_card
-  obtain ⟨u, hu_order⟩ := exists_prime_orderOf_dvd_card' (G := L) 2 htwo_dvd_card
-  refine ⟨u, u.property, ?_⟩
-  constructor
-  · intro hu_one
-    have horder_one : orderOf u = 1 := by
-      have : u = 1 := by
-        ext
-        exact hu_one
-      simp [this]
-    omega
-  · have hpow : u ^ 2 = 1 := by
-      simpa [hu_order] using pow_orderOf_eq_one u
-    exact congrArg Subtype.val hpow
-
 private theorem proposition_1_a_peterfalviKSet_one
     {G : Type*} [Group G] {D : Subgroup G} {t : G} :
     (1 : G) ∈ peterfalviKSet D t := by
@@ -54,7 +33,7 @@ private theorem proposition_1_a_rightConjugate_self_of_mem_centralizer
     _ = x⁻¹ * (x * u) := by rw [← hcomm]
     _ = u := by group
 
-private theorem proposition_1_a_map_K_to_involutions_injective
+public theorem proposition_1_a_map_K_to_involutions_injective
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q : Subgroup G) (t s : G)
     (hA1 : HypothesisA1 G Ω H D Q t)
@@ -91,7 +70,7 @@ private theorem proposition_1_a_map_K_to_involutions_injective
   apply Subtype.ext
   exact congrArg Subtype.val hxy
 
-private theorem proposition_1_a_fixed_cover_of_card_le_two
+public theorem proposition_1_a_fixed_cover_of_card_le_two
     {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
     {X : Subgroup G} {a b z : Ω}
     (ha : a ∈ fixedPointsOfSubgroup G Ω X)
@@ -135,44 +114,6 @@ private theorem proposition_1_a_fixed_cover_of_card_le_two
     have hle := Fintype.card_le_of_injective f hf_inj
     simpa [Nat.card_eq_fintype_card] using hle
   omega
-
-private theorem proposition_1_a_base_ne_t_inv_base
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    {H D Q : Subgroup G} {t : G} (hA1 : HypothesisA1 G Ω H D Q t)
-    {base : Ω} (hHbase : H = MulAction.stabilizer G base) :
-    base ≠ t⁻¹ • base := by
-  intro h
-  have ht_inv_H : t⁻¹ ∈ H := by
-    have ht_inv_stab : t⁻¹ ∈ MulAction.stabilizer G base := h.symm
-    simpa [hHbase] using ht_inv_stab
-  have htH : t ∈ H := by
-    simpa using H.inv_mem ht_inv_H
-  exact hA1.t_not_mem_H htH
-
-private theorem proposition_1_a_D_fixes_base
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    {H D Q : Subgroup G} {t d : G} (hA1 : HypothesisA1 G Ω H D Q t)
-    {base : Ω} (hHbase : H = MulAction.stabilizer G base) (hd : d ∈ D) :
-    d • base = base := by
-  have hdH : d ∈ H := hA1.D_le_H hd
-  have hdstab : d ∈ MulAction.stabilizer G base := by
-    simpa [hHbase] using hdH
-  simpa using hdstab
-
-private theorem proposition_1_a_D_fixes_t_inv_base
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    {H D Q : Subgroup G} {t d : G} (hA1 : HypothesisA1 G Ω H D Q t)
-    {base : Ω} (hHbase : H = MulAction.stabilizer G base) (hd : d ∈ D) :
-    d • (t⁻¹ • base) = t⁻¹ • base := by
-  have hd' : d ∈ H ⊓ rightConjugate H t := by
-    simpa [hA1.D_eq] using hd
-  have hconj :
-      rightConjugate H t = MulAction.stabilizer G (t⁻¹ • base) := by
-    rw [hHbase]
-    exact rightConjugate_stabilizer base t
-  have hdstab : d ∈ MulAction.stabilizer G (t⁻¹ • base) := by
-    simpa [hconj] using hd'.2
-  simpa using hdstab
 
 private theorem proposition_1_a_mem_fixed_of_mem_closure_singleton
     {G Ω : Type*} [Group G] [MulAction G Ω]
@@ -223,7 +164,7 @@ private theorem proposition_1_a_fixed_points_le_two_obligation
     simpa [C] using proposition_6_b H D Q (Subgroup.closure ({x} : Set G)) t hA1 hX_le_D
       hfixed
   rcases
-    proposition_1_a_exists_involution_of_even_card
+    PFchapter1section1.proposition_6_c_exists_involution_of_even_card
       ((C : Subgroup G) ⊓ Q)
       hCQ_even with
     ⟨u, huCQ, huI⟩
@@ -265,7 +206,7 @@ private theorem proposition_1_a_centralizer_Q_bot_of_fixed_points_le_two_obligat
       rw [Subgroup.closure_le]
       intro z hz
       rcases hz with rfl
-      exact proposition_1_a_D_fixes_base hA1 hHbase hxD
+      exact PFchapter1section1.hypothesisA1_D_fixes_base hA1 hHbase hxD
     intro z hz
     exact hclosure_le hz
   have hbeta_fixed :
@@ -275,11 +216,11 @@ private theorem proposition_1_a_centralizer_Q_bot_of_fixed_points_le_two_obligat
       rw [Subgroup.closure_le]
       intro z hz
       rcases hz with rfl
-      exact proposition_1_a_D_fixes_t_inv_base hA1 hHbase hxD
+      exact PFchapter1section1.hypothesisA1_D_fixes_t_inv_base hA1 hHbase hxD
     intro z hz
     exact hclosure_le hz
   have hbase_ne_beta : base ≠ beta :=
-    proposition_1_a_base_ne_t_inv_base hA1 hHbase
+    PFchapter1section1.hypothesisA1_base_ne_t_inv_base hA1 hHbase
   have hyH : y ∈ H := hA1.Q_le_H hy.2
   have hy_base : y • base = base := by
     have hystab : y ∈ MulAction.stabilizer G base := by
@@ -290,7 +231,7 @@ private theorem proposition_1_a_centralizer_Q_bot_of_fixed_points_le_two_obligat
   have hy_beta_fixed :
       y • beta ∈ fixedPointsOfSubgroup G Ω (Subgroup.closure ({x} : Set G)) := by
     exact proposition_1_a_mem_fixed_of_mem_closure_singleton hy_comm_x
-      (proposition_1_a_D_fixes_t_inv_base hA1 hHbase hxD)
+      (PFchapter1section1.hypothesisA1_D_fixes_t_inv_base hA1 hHbase hxD)
   have hy_beta_cases :
       y • beta = base ∨ y • beta = beta :=
     proposition_1_a_fixed_cover_of_card_le_two hbase_fixed hbeta_fixed hy_beta_fixed

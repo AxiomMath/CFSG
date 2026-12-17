@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S11b.Sec109LnTwoOuter
 public import CFSG.RankThree.PartOne.S12.Sec12Two
 import CFSG.RankThree.PartTwo.Census.Criteria
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -135,7 +136,7 @@ theorem three_le_localRank_three_SL {K : Type} [Field K] [Finite K] (hK : Nat.ca
   obtain ⟨X, hXN, hXc, hXe, hXcard⟩ := exists_elemAbelian_normalizer_radical_three (K := K) hn
   exact Sec9Excl.le_localRank_of_normalizes (by norm_num : 1 < 3)
     (Sec109.twoPlaneRadical_ne_bot (by omega))
-    (Sec109.twoPlaneRadical_isPGroup (Sec109.two_eq_zero_of_card_eq_two hK))
+    (Sec109.twoPlaneRadical_isPGroup (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK))
     hXc hXe hXcard hXN
 
 theorem three_le_localRank_model {L : Type} [Group L] [Finite L] {n : ℕ}

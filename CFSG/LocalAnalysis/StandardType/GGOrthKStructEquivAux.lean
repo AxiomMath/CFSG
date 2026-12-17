@@ -98,12 +98,6 @@ theorem okEq_psi_Phi_injective {G : Type} [Group G] {Bs K : Subgroup G} {n : ℕ
   intro a a' h
   exact Φ.injective (Subtype.ext (hψ.inj h))
 
-theorem okEq_card_coords (k : ℕ) :
-    Nat.card (Fin k → Multiplicative (ZMod 3)) = 3 ^ k := by
-  rw [Nat.card_fun, Nat.card_fin]
-  congr 1
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-
 end CFSG.StandardType
 
 end

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCSplit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCStd
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -72,15 +74,15 @@ theorem aU_spec {A : Subgroup G} (hA : IsElemAbelian 2 A) (hAS : A ≤ S) :
       blockU L ≤ aU L A := by
   have hAN : A ≤ Subgroup.normalizer (L : Set G) := hAS.trans C.hSN
   set K := A ⊓ Subgroup.centralizer (blockU L : Set G) with hK
-  have hKe : IsElemAbelian 2 K := B2F.isElemAbelian_mono inf_le_left hA
+  have hKe : IsElemAbelian 2 K := Fan86.Sigma3.elem_mono inf_le_left hA
   have hcomm : ∀ k ∈ K, ∀ u ∈ blockU L, k * u = u * k := fun k hk u hu =>
     (Subgroup.mem_centralizer_iff.1 hk.2 u hu).symm
   have hB1e := B2F.isElemAbelian_sup_of_commute hKe C.hU hcomm
-  have h2 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h2 := card_sup_mul_card_inf_of_comm hcomm
   have h3 : Nat.card ↥(K ⊓ blockU L) ≤
       Nat.card ↥(blockU L ⊓ Subgroup.centralizer (A : Set G)) := by
     refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
-    exact B2F.isElemAbelian_comm hA ha hx.1.1
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA ha hx.1.1
   have h4 := C.P.card_im_mul hAN
   have h5 := C.P.card_fix hAN
   have h6 := C.card_U

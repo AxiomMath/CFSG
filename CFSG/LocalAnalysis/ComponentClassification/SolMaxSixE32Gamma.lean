@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE32Frame
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE32Fuse
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE32Bound
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -28,12 +30,6 @@ private theorem mem_C_s {s t g : X} (hg : g ∈ centralizer ({s, t} : Set X)) :
     g ∈ centralizer ({s} : Set X) :=
   centralizer_le (by simp) hg
 
-private theorem conj_comm {n a b : X} (h : a * b = b * a) :
-    n * a * n⁻¹ * (n * b * n⁻¹) = n * b * n⁻¹ * (n * a * n⁻¹) := by
-  calc n * a * n⁻¹ * (n * b * n⁻¹) = n * (a * b) * n⁻¹ := by group
-    _ = n * (b * a) * n⁻¹ := by rw [h]
-    _ = n * b * n⁻¹ * (n * a * n⁻¹) := by group
-
 private theorem comm_t {s t y : X} (hs2 : s * s = 1) (h1 : s * y = y * s)
     (h2 : s * t * y = y * (s * t)) : t * y = y * t := by
   calc t * y = s * (s * t) * y := by rw [← mul_assoc s s t, hs2, one_mul]
@@ -44,15 +40,15 @@ private theorem comm_t {s t y : X} (hs2 : s * s = 1) (h1 : s * y = y * s)
     _ = y * (s * (s * t)) := mul_assoc _ _ _
     _ = y * t := by rw [← mul_assoc s s t, hs2, one_mul]
 
-private theorem conj_mem {s t n g : X} (hs2 : s * s = 1) (hnt : n * t * n⁻¹ = s)
+public theorem conj_mem {s t n g : X} (hs2 : s * s = 1) (hnt : n * t * n⁻¹ = s)
     (hns : n * s * n⁻¹ = s * t) (hg : g ∈ centralizer ({s, t} : Set X)) :
     n * g * n⁻¹ ∈ centralizer ({s, t} : Set X) := by
   obtain ⟨hgs, hgt⟩ := mem_pair_iff.mp hg
   have h1 : s * (n * g * n⁻¹) = n * g * n⁻¹ * s := by
-    have := conj_comm (n := n) hgt
+    have := RankThree.PartTwo.Sec21.FF81.conj_commute (g := n) hgt
     rwa [hnt] at this
   have h2 : s * t * (n * g * n⁻¹) = n * g * n⁻¹ * (s * t) := by
-    have := conj_comm (n := n) hgs
+    have := RankThree.PartTwo.Sec21.FF81.conj_commute (g := n) hgs
     rwa [hns] at this
   exact mem_pair_iff.mpr ⟨h1, comm_t hs2 h1 h2⟩
 
@@ -69,10 +65,10 @@ private theorem conj_inv_mem {s t n g : X} (hnt : n * t * n⁻¹ = s)
       _ = (g * s) * t := by rw [hgs]
       _ = g * (s * t) := mul_assoc _ _ _
   have h1 : t * (n⁻¹ * g * n) = n⁻¹ * g * n * t := by
-    have := conj_comm (n := n⁻¹) hgs
+    have := RankThree.PartTwo.Sec21.FF81.conj_commute (g := n⁻¹) hgs
     simpa only [inv_inv, e1] using this
   have h2 : s * (n⁻¹ * g * n) = n⁻¹ * g * n * s := by
-    have := conj_comm (n := n⁻¹) hgst
+    have := RankThree.PartTwo.Sec21.FF81.conj_commute (g := n⁻¹) hgst
     simpa only [inv_inv, e2] using this
   exact mem_pair_iff.mpr ⟨h2, h1⟩
 
@@ -100,7 +96,7 @@ private theorem mem_sup_Lam {M : Subgroup X} {ρ : ↥(normalizer (M : Set X)) �
       rw [rhoX_mul (le_normalizer (inv_mem huM)) (le_normalizer hvM),
         rhoX_inv (le_normalizer huM)]
       exact h⟩
-  have := mul_mem (mem_sup_left hu) (mem_sup_right hl : u⁻¹ * v ∈ A ⊔ Lam M ρ s t)
+  have := mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hl : u⁻¹ * v ∈ A ⊔ Lam M ρ s t)
   rwa [mul_inv_cancel_left] at this
 
 private theorem mem_sup_Lam_of_eq {M : Subgroup X}
@@ -154,17 +150,6 @@ namespace Ctx
 variable (Z : Ctx M θ ρ t s H Q)
 include Z
 
-private theorem gam_N {g : X} (hg : g ∈ centralizer ({s, t} : Set X)) :
-    g ∈ normalizer (M : Set X) :=
-  Z.mem_normalizer_of_mem_C (mem_C_t hg)
-
-private theorem gam_comm_σ₀ {g : X} (hg : g ∈ centralizer ({s, t} : Set X)) :
-    rhoX ρ g * σ₀ = σ₀ * rhoX ρ g := by
-  have hgN := Z.gam_N hg
-  have h := congrArg (rhoX ρ) (mem_pair_iff.mp hg).1
-  rw [rhoX_mul Z.s_mem_N hgN, rhoX_mul hgN Z.s_mem_N, Z.hρs] at h
-  exact h.symm
-
 private noncomputable def rhoG : ↥(centralizer ({s, t} : Set X)) →* Perm (Fin 9) :=
   ρ.comp (inclusion fun _ hg => Z.gam_N hg)
 
@@ -191,7 +176,7 @@ private theorem gam_ker :
   rwa [card_subtype] at h2
 
 private theorem Lam_odd : Odd (Nat.card ↥(Lam M ρ s t)) := by
-  refine odd_card_of_forall_mem_odd_orderOf fun y hy => ?_
+  refine GH74.Generic.S45.odd_card_of_forall_odd_orderOf fun y hy => ?_
   obtain ⟨-, hyM, hyS⟩ := hy
   have hyN : y ∈ normalizer (M : Set X) := le_normalizer hyM
   have h3 : (rhoX ρ y) ^ 3 = 1 := Stab6_alt_pow_three hyS (Z.rho_mem_alt hyM)
@@ -261,8 +246,8 @@ private theorem gam_rho_even {τ : Perm (Fin 9)} (hτ : τ ∈ alternatingGroup 
   obtain ⟨y, hyC, hyθ⟩ := Z.hρ.exists_lift_of_isPGroup hBN hB2 (b := ⟨τ, hτ⟩) hb
   have hyΓ : (y : X) ∈ centralizer ({s, t} : Set X) := by
     refine centralizer_le ?_ hyC
-    exact Set.insert_subset_iff.mpr ⟨mem_sup_left (mem_zpowers s),
-      Set.singleton_subset_iff.mpr (mem_sup_right (mem_zpowers t))⟩
+    exact Set.insert_subset_iff.mpr ⟨Subgroup.mem_sup_left (mem_zpowers s),
+      Set.singleton_subset_iff.mpr (Subgroup.mem_sup_right (mem_zpowers t))⟩
   refine ⟨y, hyΓ, ?_⟩
   rw [rhoX_of_mem (le_normalizer y.2), Z.hρ.apply_of_mem (by norm_num) y, hyθ]
 
@@ -328,10 +313,10 @@ private theorem gam_hEΛ {γ : X} (hγ : γ ∈ centralizer ({s, t} : Set X)) :
     fun hg => rhoX_conj hγN (le_normalizer hg)
   have hs' : γ * s * γ⁻¹ ∈ closure (Set.range ![s, t, w₀, w₁, x]) ⊔ Lam M ρ s t := by
     rw [← hγs, mul_inv_cancel_right]
-    exact mem_sup_left hsA
+    exact Subgroup.mem_sup_left hsA
   have ht' : γ * t * γ⁻¹ ∈ closure (Set.range ![s, t, w₀, w₁, x]) ⊔ Lam M ρ s t := by
     rw [← hγt, mul_inv_cancel_right]
-    exact mem_sup_left htA
+    exact Subgroup.mem_sup_left htA
   have hw₀' : γ * w₀ * γ⁻¹ ∈ closure (Set.range ![s, t, w₀, w₁, x]) ⊔ Lam M ρ s t := by
     have hρ' : rhoX ρ (γ * w₀ * γ⁻¹) = rhoX ρ γ * (p 1 * p 2) * (rhoX ρ γ)⁻¹ := by
       rw [hρconj F.w₀M, F.ρw₀]

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Parrott.SpinTFacts
 public import CFSG.RankThree.GF2n.Parrott.QA45ElementaryAbelian
 public import CFSG.RankThree.GF2n.Parrott.SpinStabW0
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Certificates.Data.ParrottSpin
 
 public section
 
@@ -59,21 +61,8 @@ private theorem polar_add_left (x y z : V) : b (x + y) z = b x z + b y z := by
     ring
   · simp
 
-private theorem polar_comm (x y : V) : b x y = b y x := by
-  unfold b
-  rw [add_comm y x]
-  ring
-
 private theorem polar_add_right (x y z : V) : b x (y + z) = b x y + b x z := by
-  rw [polar_comm, polar_add_left, polar_comm y x, polar_comm z x]
-
-private theorem v_add_self (x : V) : x + x = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (x i)
-
-private theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
+  rw [b_comm, polar_add_left, b_comm y x, b_comm z x]
 
 private theorem polar_zero_left (y : V) : b 0 y = 0 := by
   unfold b
@@ -82,10 +71,6 @@ private theorem polar_zero_left (y : V) : b 0 y = 0 := by
     simp
   rw [zero_add, h0, add_zero]
   exact CharTwo.add_self_eq_zero _
-
-private theorem polar_zero_right (x : V) : b x 0 = 0 := by
-  rw [polar_comm]
-  exact polar_zero_left x
 
 private noncomputable def spinBilin : LinearMap.BilinForm (ZMod 2) V :=
   LinearMap.mk₂ (ZMod 2) b polar_add_left
@@ -96,14 +81,14 @@ private noncomputable def spinBilin : LinearMap.BilinForm (ZMod 2) V :=
     polar_add_right
     (fun c x y => by
       rcases zmod2_cases c with rfl | rfl
-      · rw [zero_smul, zero_smul, polar_zero_right]
+      · rw [zero_smul, zero_smul, b_zero_right]
       · rw [one_smul, one_smul])
 
 private theorem polar_radical_check : ∀ m < 256, (∀ i < 8, bq m (2 ^ i) = 0) → m = 0 := by
   decide +kernel
 
 private theorem eq_zero_of_polar_eq_zero {x : V} (h : ∀ y, b x y = 0) : x = 0 := by
-  have h1 : bitmask x = 0 := polar_radical_check _ (bitmask_lt x) fun i hi => by
+  have h1 : bitmask x = 0 := polar_radical_check _ (SpinFaithful.bitmask_lt x) fun i hi => by
     have h2 := h (vecOfNat (2 ^ i))
     have h3 : 2 ^ i < 256 := by
       calc 2 ^ i < 2 ^ 8 := Nat.pow_lt_pow_right (by norm_num) hi
@@ -113,14 +98,7 @@ private theorem eq_zero_of_polar_eq_zero {x : V} (h : ∀ y, b x y = 0) : x = 0 
 
 private theorem spinBilin_nondegenerate : spinBilin.Nondegenerate :=
   ⟨fun x hx => eq_zero_of_polar_eq_zero hx,
-    fun y hy => eq_zero_of_polar_eq_zero fun z => by rw [polar_comm]; exact hy z⟩
-
-private theorem gen_add_self {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (x : W) :
-    x + x = 0 := by
-  have h : (1 + 1 : ZMod 2) = 0 := by decide
-  calc x + x = (1 : ZMod 2) • x + (1 : ZMod 2) • x := by rw [one_smul]
-    _ = ((1 : ZMod 2) + 1) • x := (add_smul 1 1 x).symm
-    _ = 0 := by rw [h, zero_smul]
+    fun y hy => eq_zero_of_polar_eq_zero fun z => by rw [b_comm]; exact hy z⟩
 
 private theorem ncard_mul_self_le_of_isotropic {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     [Finite W] (B : LinearMap.BilinForm (ZMod 2) W) (hB : B.Nondegenerate) (S₀ : Set W)
@@ -131,7 +109,7 @@ private theorem ncard_mul_self_le_of_isotropic {W : Type*} [AddCommGroup W] [Mod
   · simp
   have h0 : (0 : W) ∈ S₀ := by
     have h := hadd x₀ hx₀ x₀ hx₀
-    rwa [gen_add_self] at h
+    rwa [f2_add_self] at h
   let U : Submodule (ZMod 2) W :=
     { carrier := S₀
       add_mem' := fun {x y} hx hy => hadd x hx y hy
@@ -253,11 +231,11 @@ theorem card_spinFixS : Nat.card ↥spinFixS = 16 := by
 theorem spinFixS_singular : ∀ v ∈ spinFixS, q v = 0 := by
   intro v hv
   rw [q_eq_zero_iff]
-  exact fixesS_qTab_zero _ (bitmask_lt v) ((fixesS_iff v).1 hv)
+  exact fixesS_qTab_zero _ (SpinFaithful.bitmask_lt v) ((fixesS_iff v).1 hv)
 
 theorem spinFixS_perp : ∀ v : V, (∀ w ∈ spinFixS, b v w = 0) → v ∈ spinFixS := by
   intro v hv
-  refine (fixesS_iff v).2 (fixesS_of_perp_check _ (bitmask_lt v) fun n hn => ?_)
+  refine (fixesS_iff v).2 (fixesS_of_perp_check _ (SpinFaithful.bitmask_lt v) fun n hn => ?_)
   have hn256 := lt_of_mem_wMasks n hn
   have hfn : fixesS n = true := (fixesS_iff_mem_wMasks n hn256).2 hn
   have h := hv (vecOfNat n) ((fixesS_iff _).2 (by rw [bitmask_vecOfNat n hn256]; exact hfn))
@@ -267,7 +245,7 @@ theorem spinFixS_le_closure_commutators : spinFixS ≤ AddSubgroup.closure
     {x : V | ∃ s ∈ sQA45, ∃ v : V, x = ((rhoA s : GL8) : Mat8) *ᵥ v + v} := by
   intro w hw
   refine AddSubgroup.subset_closure ?_
-  obtain ⟨x, hx, hxm⟩ := exists_alpha_preimage _ (bitmask_lt w) ((fixesS_iff w).1 hw)
+  obtain ⟨x, hx, hxm⟩ := exists_alpha_preimage _ (SpinFaithful.bitmask_lt w) ((fixesS_iff w).1 hw)
   refine ⟨a1A * a2A, alA_mem_S, vecOfNat x, ?_⟩
   apply bitmask_injective
   rw [bitmask_add, ← bapply_colsOf, ← spinMat_apply, cols_alA, bitmask_vecOfNat x hx]
@@ -339,7 +317,7 @@ end CardBound
 
 theorem exists_range_rhoA_uA_mul_tA (w : V) (hw : w ∈ spinFixS) :
     ∃ x : V, ((rhoA (uA * tA) : GL8) : Mat8) *ᵥ x + x = w := by
-  obtain ⟨x, hx, hxm⟩ := exists_ut_preimage _ (bitmask_lt w) ((fixesS_iff w).1 hw)
+  obtain ⟨x, hx, hxm⟩ := exists_ut_preimage _ (SpinFaithful.bitmask_lt w) ((fixesS_iff w).1 hw)
   refine ⟨vecOfNat x, ?_⟩
   apply bitmask_injective
   have hcols : colsOf ((rhoA (uA * tA) : GL8) : Mat8) =

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueTypeInner
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalModel
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUnique
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatAlt
 
 public section
 
@@ -65,7 +69,7 @@ variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) {n : ℕ}
 
 theorem natCard_unitaryPSU_eq_ordTwistedA (hn : 3 ≤ n) (hnq : (n, 2 ^ f) ≠ (3, 2)) :
     Nat.card (unitaryPSU h n) = Open.ordTwistedA (n - 1) (2 ^ f) :=
-  LinearPilot.card_of_lieModel_PSU_two
+  card_of_lieModel_PSU_two_pow
     (lieModel_PSU_of_mulEquiv_unitaryPSU h hn hnq (MulEquiv.refl _))
 
 section AutOrder
@@ -93,7 +97,7 @@ theorem card_mulAut_unitaryPSU_dvd (hn : 3 ≤ n) (hnq : (n, 2 ^ f) ≠ (3, 2)) 
   have h3 : Nat.card D = Nat.card (D ⧸ I) * Nat.card I := Subgroup.card_eq_card_quotient_mul_card_subgroup I
   have h4 : Nat.card (D ⧸ I) ∣ 2 ^ f + 1 := card_primeFormD_quotient_dvd h (1 : GL (Fin n) K)
   have h5 : Nat.card I ∣ Nat.card P := by
-    have hle : inner P ≤ D := inner_le_primeFormD h _
+    have hle : inner P ≤ D := Quasithin.U31521.inner_le_primeFormD_aux h _
     rw [hI, Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv]
     exact Subgroup.card_range_dvd _
   rw [hAut, ← h1, h3, ← hP]
@@ -111,19 +115,19 @@ theorem factorization_card_mulAut_unitaryPSU_le (hn : 3 ≤ n) (hnq : (n, 2 ^ f)
   have hU0 : Nat.card (unitaryPSU h n) ≠ 0 := Nat.card_pos.ne'
   have hq0 : 2 ^ f + 1 ≠ 0 := by positivity
   have hf0 : 2 * f ≠ 0 := by omega
-  have hle := LinearPilot.factorization_two_le_of_dvd hdvd
+  have hle := factorization_two_le_of_dvd hdvd
     (mul_ne_zero (mul_ne_zero hU0 hq0) hf0)
-  rw [Nat.factorization_mul (mul_ne_zero hU0 hq0) hf0, Finsupp.add_apply,
-    Nat.factorization_mul hU0 hq0, Finsupp.add_apply,
-    Nat.factorization_mul two_ne_zero (by omega), Finsupp.add_apply,
+  rw [Nat.factorization_mul (mul_ne_zero hU0 hq0) hf0, add_apply,
+    Nat.factorization_mul hU0 hq0, add_apply,
+    Nat.factorization_mul two_ne_zero (by omega), add_apply,
     Nat.Prime.factorization_self Nat.prime_two] at hle
   have hodd : (2 ^ f + 1).factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd fun h2 =>
-      (Nat.not_even_iff_odd.2 (odd_two_pow_add_one hf)) (even_iff_two_dvd.2 h2)
+      (Nat.not_even_iff_odd.2 (odd_two_pow_add_one_of_pos hf)) (even_iff_two_dvd.2 h2)
   obtain ⟨r, hr, hU⟩ := exists_odd_ordTwistedA_eq (m := n - 1) (by omega) hf
   have hv : (Nat.card (unitaryPSU h n)).factorization 2 = f * (n * (n - 1) / 2) := by
     rw [natCard_unitaryPSU_eq_ordTwistedA h hn hnq, hU,
-      Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hr.pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hr.pos.ne', add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.2 hr)
         (even_iff_two_dvd.2 h2)), add_zero, show n - 1 + 1 = n by omega, mul_comm (n - 1) n]
@@ -149,7 +153,7 @@ theorem card_perfectCore_fixedSubgroup_conj_graphFieldAut (hn : 3 ≤ n)
         (conjAut n K H * graphFieldAut h n * (conjAut n K H)⁻¹))) =
       Nat.card (unitaryPSU h n) := by
   have := h.finite
-  rw [← LinearPilot.mulAut_congr_eq_mul, LinearPilot.card_perfectCore_fixedSubgroup_congr,
+  rw [← mulAut_congr_eq, LinearPilot.card_perfectCore_fixedSubgroup_congr,
     perfectCore_fixedSubgroup_graphFieldAut h hn hnq, MonoidHom.range_eq_map,
     Subgroup.card_map_of_injective (toPSL_injective h), Subgroup.card_top]
 
@@ -200,9 +204,9 @@ theorem not_card_centralizer_dvd_two_mul_card_mulAut_unitaryPSU (hn : 3 ≤ n)
   have hf := h.one_le
   have h1 := LinearPilot.le_factorization_card_centralizer_projectiveSL hf h.card hn hy
   have h2 := factorization_card_mulAut_unitaryPSU_le h hn hnq
-  have h3 := LinearPilot.factorization_two_le_of_dvd hdvd
+  have h3 := factorization_two_le_of_dvd hdvd
     (mul_ne_zero two_ne_zero Nat.card_pos.ne')
-  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
     Nat.Prime.factorization_self Nat.prime_two] at h3
   have hv : f.factorization 2 < f := Nat.factorization_lt 2 (by omega)
   omega
@@ -237,7 +241,7 @@ theorem graphFieldCoreTypeDet_of_graph (hn : 5 ≤ n) (hG : UnitaryGraphInvoluti
         exact card_le_card_perfectCore_fixedSubgroup_one_unitary h (by omega)
       · obtain ⟨y, hy, hyA⟩ :=
           OutcomeLocal.exists_involution_eq_conjAut (by omega) A (by rw [sq, hθ]) hA1
-        rw [hyA, LinearPilot.fixedSubgroup_mulAut_conj_eq] at h1
+        rw [hyA, AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at h1
         exact absurd h1 (not_card_centralizer_dvd_two_mul_card_mulAut_unitaryPSU h (by omega)
           hnq hy)
     · exact absurd h2 (not_card_perfectCore_fixedSubgroup_field_dvd h hn A hρ hθ)

@@ -14,6 +14,8 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.TwoWeightData
 import CFSG.RankThree.PartTwo.Sec16.Item16KFactsProofU
 import CFSG.Quasithin.Vol2.Ch11SecQ9aL3A
+public import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -32,19 +34,8 @@ variable {K : Type} [Field K] {ω : K}
 theorem omega_pow_three (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
   linear_combination (ω - 1) * hω
 
-theorem omega_ne_zero (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  rintro rfl
-  norm_num at hω
-
-theorem omega_sq_ne_one (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1) : ω ^ 2 ≠ 1 := by
-  intro h
-  apply hω1
-  have h3 := omega_pow_three hω
-  calc ω = ω ^ 3 * (ω ^ 2)⁻¹ := by field_simp [omega_ne_zero hω]
-    _ = 1 := by rw [h3, h, inv_one, mul_one]
-
 @[expose] def omegaUnit (hω : ω ^ 2 + ω + 1 = 0) : Kˣ :=
-  Units.mk0 ω (omega_ne_zero hω)
+  Units.mk0 ω (root_ne_zero hω)
 
 @[simp]
 theorem coe_omegaUnit (hω : ω ^ 2 + ω + 1 = 0) : (omegaUnit hω : K) = ω := rfl
@@ -129,13 +120,6 @@ theorem hessP_conj_hessD (hω : ω ^ 2 + ω + 1 = 0) :
 section Elementary
 
 variable (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1)
-
-private theorem pow_fin_add_of_pow_three {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1)
-    (i j : Fin 3) : x ^ ((i + j : Fin 3) : ℕ) = x ^ (i : ℕ) * x ^ (j : ℕ) := by
-  rw [← pow_add, pow_eq_pow_mod ((i + j : Fin 3) : ℕ) hx,
-    pow_eq_pow_mod ((i : ℕ) + (j : ℕ)) hx]
-  congr 1
-  fin_cases i <;> fin_cases j <;> decide
 
 private theorem pow_fin_neg_of_pow_three {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1)
     (i : Fin 3) : (x ^ (i : ℕ))⁻¹ = x ^ ((-i : Fin 3) : ℕ) := by
@@ -352,7 +336,7 @@ variable (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1)
 theorem injective_hessDiag (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1) : Function.Injective (![1, ω, ω ^ 2] : Fin 3 → K) := by
   intro i j hij
   have hω3 := omega_pow_three hω
-  have hω2 : ω ^ 2 ≠ 1 := omega_sq_ne_one hω hω1
+  have hω2 : ω ^ 2 ≠ 1 := k328dpso_mu_sq_ne_one hω hω1
   have hω_ne_sq : ω ≠ ω ^ 2 := by
     intro h
     apply hω2
@@ -377,7 +361,7 @@ theorem scalar_pow_three_of_conj_hessD {g : GL (Fin 3) K} {ζ : Kˣ}
       GeneralLinearGroup.scalar (Fin 3) ζ * hessDGL hω) : ζ ^ 3 = 1 := by
   have hdetScalar : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) ζ) = ζ ^ 3 := by
     apply Units.ext
-    rw [Matrix.GeneralLinearGroup.val_det_apply, det_scalar_eq, Units.val_pow_eq_pow_val]
+    rw [Matrix.GeneralLinearGroup.val_det_apply, det_scalar_val, Units.val_pow_eq_pow_val]
   have hdet := congrArg (fun x : GL (Fin 3) K => GeneralLinearGroup.det x) h
   rw [map_mul, map_mul, map_inv, map_mul, det_hessDGL_unit hω, mul_one, hdetScalar] at hdet
   simpa using hdet.symm
@@ -461,7 +445,7 @@ theorem exists_pow_mul_diag_of_conj_diag (hω1 : ω ≠ 1) {g : GL (Fin 3) K} {�
     have hIs : IsDiag3 (h' : Matrix (Fin 3) (Fin 3) K) :=
       isDiag3_of_commute_diagonal (injective_hessDiag (K := K) hω hω1) hcomm_mat
     exact exists_diagUnits_eq_of_isDiag (K := K) hIs
-  rcases CFSG.RankThree.PartTwo.Sec16.KS165UProof.cube_root_cases hω hζ3' with hζ | hζ | hζ
+  rcases cube_roots_eq hω hζ3' with hζ | hζ | hζ
   ·
     have hζu : ζ = 1 := Units.ext hζ
     obtain ⟨v, hv⟩ := hdiag_of_comm g (by rw [hζu] at h; simpa using h)
@@ -571,13 +555,6 @@ theorem hessDGL_eq_diagUnits :
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
-theorem scalar_eq_diagUnits (c : Kˣ) :
-    GeneralLinearGroup.scalar (Fin 3) c = diagUnits c c c := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, coe_diagUnits_eq]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem exists_scalar_pow_of_diag_conj_cycle {v : Fin 3 → Kˣ} {ζ : Kˣ}
     (h : C41Pf.diagUnits v * hessPGL (K := K) * (C41Pf.diagUnits v)⁻¹ =
       GeneralLinearGroup.scalar (Fin 3) ζ * hessPGL (K := K)) :
@@ -654,8 +631,8 @@ theorem exists_scalar_pow_of_diag_conj_cycle {v : Fin 3 → Kˣ} {ζ : Kˣ}
     calc diagUnits a b c = diagUnits a (a * ζ) (a * ζ ^ 2) := by rw [hb', hc']
       _ = diagUnits a a a * diagUnits 1 ζ (ζ ^ 2) := by rw [diagUnits_mul]; simp
       _ = GeneralLinearGroup.scalar (Fin 3) a * diagUnits 1 ζ (ζ ^ 2) := by
-          rw [← scalar_eq_diagUnits]
-  rcases CFSG.RankThree.PartTwo.Sec16.KS165UProof.cube_root_cases hω hζ3' with hζ | hζ | hζ
+          rw [← LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits]
+  rcases cube_roots_eq hω hζ3' with hζ | hζ | hζ
   ·
     have hζu : ζ = 1 := Units.ext hζ
     refine ⟨a, 0, ?_⟩
@@ -675,7 +652,7 @@ theorem exists_scalar_pow_of_diag_conj_cycle {v : Fin 3 → Kˣ} {ζ : Kˣ}
       rw [Units.val_pow_eq_pow_val, coe_omegaUnit]
       exact hζ)
     refine ⟨a, 2, ?_⟩
-    rw [hD_vec, hDa, hζu, hessDGL_eq_diagUnits, diagUnits_pow]
+    rw [hD_vec, hDa, hζu, hessDGL_eq_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow]
     simp
 
 theorem exists_scalar_pow_mul_diag_pow_of_normalizer (hω1 : ω ≠ 1) {g : GL (Fin 3) K}

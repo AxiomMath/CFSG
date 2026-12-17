@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T613
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64
@@ -35,7 +34,7 @@ theorem theorem_6_1
   refine ⟨?_, h.generation, h.lemma_6_4⟩
   by_cases hS : sSet p A θ 1 = ∅
   · exact Or.inl (h.theorem_6_13 hS)
-  · obtain ⟨E, K, -, core⟩ := h.theorem_6_14 (Set.nonempty_iff_ne_empty.mpr hS)
+  · obtain ⟨E, K, -, core⟩ := h.theorem_6_14 (Set.ne_empty_iff_nonempty.mp hS)
     exact Or.inr ⟨E, K, h.typeB_of_core core⟩
 
 end Counterexample

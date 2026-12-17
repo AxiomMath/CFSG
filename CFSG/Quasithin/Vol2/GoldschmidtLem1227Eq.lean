@@ -15,7 +15,7 @@ namespace Lem1227Eq
 theorem card_center_of_lieModel_psu {Q : Type} [Group Q] (hq : CFSG.IsQuasisimple Q)
     (h : LieModel Q .PSU 3 3 1) : Nat.card Q = 6048 ∧ Subgroup.center Q = ⊥ := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have hF9 : Nat.card F = 9 := by rw [hF]; norm_num
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hsimple : IsSimpleGroup (StatedProj (StatedSU 3 (3 ^ 1) F)) :=
@@ -26,7 +26,7 @@ theorem card_center_of_lieModel_psu {Q : Type} [Group Q] (hq : CFSG.IsQuasisimpl
   let e2 : StatedProj (StatedSU 3 3 F) ≃* ↥(StatedSU 3 3 F) :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
   let e3 : Q ≃* ↥(StatedSU 3 3 F) := e.trans e2
-  refine ⟨?_, Lem8.center_eq_bot_of_isQuasisimple hq⟩
+  refine ⟨?_, SmithD37.center_eq_bot_b hq⟩
   rw [Nat.card_congr e3.toEquiv, CFSG.LinearGroups.UnitaryThreeOverNine.card_statedSU hF9]
 
 end Lem1227Eq

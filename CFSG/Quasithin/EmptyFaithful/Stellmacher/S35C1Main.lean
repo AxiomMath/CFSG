@@ -43,8 +43,8 @@ theorem exists_arc (hS : Sit H M S) :
         simpa using hv
   obtain ⟨l, hl⟩ := exists_adj β
   have hl' : l ∈ nbrs β := hl
-  have hlt := Std.vtype_nbr_S5 hβ hl'
-  obtain ⟨δ, hδ, hne⟩ := exists_mem_nbrs_ne hS.glob.amalg l (Std.mem_nbrs_symm.mpr hl')
+  have hlt := S34.cii_vtype_true hβ hl'
+  obtain ⟨δ, hδ, hne⟩ := exists_nbr_ne hS.glob.amalg l (Std.mem_nbrs_symm.mpr hl')
   exact ⟨β, l, δ, hβ, hl', Std.mem_nbrs_symm.mpr hδ, hne⟩
 
 theorem claim1 (hS : Sit H M S) : CaseII H M ∨ CaseI H M := by
@@ -54,9 +54,9 @@ theorem claim1 (hS : Sit H M S) : CaseII H M ∨ CaseI H M := by
     intro β l δ hβ hl hlδ hδβ
     have hc := card_inter_eq hS hβ0 hl0 hlδ0 hne0 hβ hl hlδ hδβ
     rw [h] at hc
-    have hlt := Std.vtype_nbr_S5 hβ hl
+    have hlt := S34.cii_vtype_true hβ hl
     exact (Subgroup.eq_of_le_of_card_ge (Zv_le_inter hl hlδ)
-      (by rw [hc, hS.cardZ3 _ (Std.vtype_nbr_S5 hβ0 hl0), hS.cardZ3 l hlt])).symm
+      (by rw [hc, hS.cardZ3 _ (S34.cii_vtype_true hβ0 hl0), hS.cardZ3 l hlt])).symm
   · right
     intro β l δ hβ hl hlδ hδβ
     exact ⟨(card_inter_eq hS hβ0 hl0 hlδ0 hne0 hβ hl hlδ hδβ).trans h8,

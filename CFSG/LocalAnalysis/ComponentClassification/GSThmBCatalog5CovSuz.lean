@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpInputs
 public import CFSG.Sporadic.SuzOddCore.CTIComponents
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovSpor
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,20 +14,6 @@ open CFSG.ComponentClassification.CatFactsL4U4 CFSG.ComponentClassification.CatF
 open CFSG.ComponentClassification.GSThmB.Fus23 CFSG.LocalAnalysis.ComponentInitial
 
 variable {H : Type} [Group H] [Finite H] {h : Hyp52 H} (hKa : conjugate h.K h.a = h.K)
-
-theorem ordA_one_ne_20160 (m : ℕ) : Open.ordA 1 m ≠ 20160 :=
-  ordA_one_ne_of_lt (B := 35) (by norm_num) (by decide +kernel) m
-
-theorem fixSub_conj {Y : Type*} [Group Y] (s : Y) :
-    fixSub (MulAut.conj s) = centralizer ({s} : Set Y) := by
-  ext x
-  rw [mem_fixSub, MulAut.conj_apply, mem_centralizer_singleton_iff]
-  constructor
-  · intro hx
-    calc x * s = (s * x * s⁻¹) * s := by rw [hx]
-      _ = s * x := by group
-  · intro hx
-    rw [← hx, mul_inv_cancel_right]
 
 include hKa in
 theorem exists_fix_component_card (hZJ : center (OddBar h.J) = ⊥) :
@@ -89,15 +76,15 @@ theorem false_of_suz
       exact hSO (LK h) ⟨eLS⟩ φ hφ2 hin _ hB
   rcases hJ with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, hq, hmJ⟩
   · have h7 : Nat.card (OddBar h.J) = 2520 :=
-      (Nat.card_congr e7.toEquiv).trans card_alternatingGroup_seven
+      (Nat.card_congr e7.toEquiv).trans card_alt7
     rw [h7] at hcard
     omega
   · have hJc : Nat.card (OddBar h.J) = Open.ordA 1 (p ^ f) :=
       (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-        (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hmJ)).1 rfl
+        (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hmJ)).1 rfl
     rw [hJc] at hcard
     rcases hcard with hc | hc | hc
-    · exact ordA_one_ne_20160 _ hc
+    · exact CFSG.ComponentClassification.GSThmB.ordA_one_ne_20160 _ hc
     · exact CovM12.ordA_one_ne_95040 _ hc
     · exact CovJ2.ordA_one_ne_604800 _ hc
 

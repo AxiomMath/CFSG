@@ -32,15 +32,12 @@ theorem zipK_snd : ∀ {A B : List Nat}, A.length = B.length → (zipK A B).map 
   | a :: A, b :: B, h => by
     rw [zipK_cons, List.map_cons, zipK_snd (by simpa using h)]
 
-theorem co1I301_andB (a b : Bool) : CFSG.KLie.CT.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [CFSG.KLie.CT.andB]
-
 theorem eqListK_sound {F : Nat → Nat} : ∀ {L : List Nat} {k : Nat}, eqListK F L k = true →
     ∀ i (hi : i < L.length), L[i] = F (k + i)
   | [], _, _, i, hi => absurd hi (by simp)
   | a :: L, k, h, i, hi => by
     have h' : CFSG.KLie.CT.andB (Nat.beq a (F k)) (eqListK F L (Nat.succ k)) = true := h
-    rw [co1I301_andB] at h'
+    rw [Co1B.fixImp_andB] at h'
     cases i with
     | zero => exact Nat.eq_of_beq_eq_true h'.1
     | succ i =>
@@ -53,7 +50,7 @@ theorem impAllK_sound {p q : Nat → Bool} : ∀ {L : List Nat}, impAllK p q L =
   | [], _, x, hx, _ => absurd hx List.not_mem_nil
   | y :: L, h, x, hx, hp => by
     have h' : CFSG.KLie.CT.andB (CFSG.KLie.CT.orB (CFSG.KLie.CT.notB (p y)) (q y)) (impAllK p q L) = true := h
-    rw [co1I301_andB] at h'
+    rw [Co1B.fixImp_andB] at h'
     rcases List.mem_cons.1 hx with rfl | hx
     · have h1 := h'.1
       rw [hp] at h1

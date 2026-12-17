@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Main
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Steps
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -25,7 +29,7 @@ omit [Group X] in
 theorem fusionZStar_eq_iff_of_mulEquiv {P P' : Type*} [Group P] [Group P'] (e : P ≃* P') :
     Open.fusionZStar P = pPrimeCore 2 P ↔ Open.fusionZStar P' = pPrimeCore 2 P' := by
   rw [Sol78.fusionZStar_eq_iff, Sol78.fusionZStar_eq_iff,
-    ← Sol78.map_center_eq_of_mulEquiv (Sol78.coreQuotCongr e)]
+    ← center_map_mulEquiv (Sol78.coreQuotCongr e)]
   constructor
   · intro h
     rw [h, Subgroup.map_bot]
@@ -96,7 +100,7 @@ theorem IsCoverPair.coreQuotient (hSchur : SolAltLit.SchurAlternatingMultiplierI
   have hRC := hP.2.2.1.1
   set e := Sol78.coreQuotCongr (subgroupOfEquivOfLe hRC)
   refine ⟨LocalCores.isQuasisimple_of_mulEquiv e hq, ?_⟩
-  rw [← Sol78.map_center_eq_of_mulEquiv e, Subgroup.card_map_of_injective e.injective, hZ2]
+  rw [← center_map_mulEquiv e, Subgroup.card_map_of_injective e.injective, hZ2]
 
 theorem IsCoverPair.exists_sylow_centralizing (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
     {A R : Subgroup X} {m : ℕ} (hP : IsCoverPair A R m) :
@@ -154,7 +158,7 @@ theorem fusionZStar_le_sup_zpowers {P : Type*} [Group P] [Finite P] {y : P}
     exact absurd (Nat.Coprime.eq_one_of_dvd (pPrimeCore_coprime_card (p := 2) (G := P)) h2)
       (by norm_num)
   intro z hz
-  rw [Sol78.fusionZStar_eq_comap, mem_comap] at hz
+  rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hz
   have hcases : π z = 1 ∨ π z = π y := by
     by_contra hc
     push Not at hc
@@ -177,11 +181,11 @@ theorem fusionZStar_le_sup_zpowers {P : Type*} [Group P] [Finite P] {y : P}
     omega
   rcases hcases with h | h
   · rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-    exact mem_sup_left h
+    exact Subgroup.mem_sup_left h
   · rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h
     have hz' : z = y * (z⁻¹ * y)⁻¹ := by group
     rw [hz']
-    exact mul_mem (mem_sup_right (mem_zpowers y)) (mem_sup_left (inv_mem h))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers y)) (Subgroup.mem_sup_left (inv_mem h))
 
 theorem fusionZStar_ne_of_central_mem_sup {Y M₁ M₂ : Subgroup X} (hM₁ : IsTwoComponentIn M₁ Y)
     (hM₂ : IsTwoComponentIn M₂ Y) (hne : M₁ ≠ M₂) {y : X} (hy : orderOf y = 2) (hyY : y ∈ Y)
@@ -208,7 +212,7 @@ theorem fusionZStar_ne_of_central_mem_sup {Y M₁ M₂ : Subgroup X} (hM₁ : Is
     let e : ↥M ⧸ pPrimeCore 2 ↥M ≃* ↥((M.subgroupOf Y).map π) :=
       (Sol78.coreQuotCongr (subgroupOfEquivOfLe hM.1).symm).trans
         (CatalogueBHeldSmallCore.subnormalCoreQuotientEquivImage 2 (M.subgroupOf Y) hsub)
-    rw [← Sol78.map_center_eq_of_mulEquiv e, (Sol78.fusionZStar_eq_iff _).mp hex,
+    rw [← center_map_mulEquiv e, (Sol78.fusionZStar_eq_iff _).mp hex,
       Subgroup.map_bot]
   have hZ₁ := hZ hM₁ h₁
   have hZ₂ := hZ hM₂ h₂
@@ -235,7 +239,7 @@ theorem fusionZStar_ne_of_central_mem_sup {Y M₁ M₂ : Subgroup X} (hM₁ : Is
           _ = b * a * b⁻¹ := by group
       rw [e]
       exact ha
-  obtain ⟨u, hu, v, hv, huv⟩ := Sol76.exists_mul_of_mem_sup_normalizer hle hπy
+  obtain ⟨u, hu, v, hv, huv⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hle hπy
   have hyZ : ∀ w : ↥Y ⧸ N, π y' * w = w * π y' := by
     intro w
     obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective N w

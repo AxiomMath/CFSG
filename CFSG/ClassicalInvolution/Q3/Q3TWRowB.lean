@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TWModelB
 public import CFSG.ClassicalInvolution.Q3.Q3WAE6Row
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -21,7 +22,7 @@ theorem lieModel_of_surjective_simple3 {K G : Type} [Group K] [Group G] [IsSimpl
     (hker : ψ.ker ≤ Subgroup.center K) {t : StatedLieTag} {n : ℕ}
     (hmodel : CFSG.Blueprint.LieModel (K ⧸ Subgroup.center K) t n 3 1) :
     CFSG.Blueprint.LieModel (G ⧸ Subgroup.center G) t n 3 1 := by
-  have hZ : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hZ' : Subgroup.center G = (Subgroup.center K).map ψ := by
     rw [hZ]
     symm
@@ -30,7 +31,7 @@ theorem lieModel_of_surjective_simple3 {K G : Type} [Group K] [Group G] [IsSimpl
     have h : ψ k ∈ Subgroup.center G := Subgroup.map_center_le_center hsurj ⟨k, hk, rfl⟩
     rw [hZ, Subgroup.mem_bot] at h
     exact h
-  exact lieModel_of_mulEquiv (centerQuotientEquivOfSurjective ψ hsurj hker hZ') hmodel
+  exact Blueprint.LieModel.of_mulEquiv (centerQuotientEquivOfSurjective ψ hsurj hker hZ') hmodel
 
 
 theorem oddLieType_of_chainB3 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]

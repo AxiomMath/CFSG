@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootW12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -196,9 +199,9 @@ theorem C_inf_centralizer_S_le : h.C ⊓ centralizer (h.S : Set G) ≤ h.S₁ �
       exact (h.elt_mem_pull hgΓ).2
         (reeGamma_inf_centralizer_radS_le h.one_le_a h.card_K (mem_inf.2 ⟨hgΓ, hg⟩))
   · rw [hxe]
-    exact mem_sup_left hl
+    exact Subgroup.mem_sup_left hl
   · rw [hxe]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem S_inf_centralizer_S : h.S ⊓ centralizer (h.S : Set G) = h.S₁ := by
   refine le_antisymm (fun x hx => ?_) (le_inf h.S₁_le_S h.S₁_le_centralizer_S)
@@ -212,7 +215,7 @@ theorem S_inf_centralizer_S : h.S ⊓ centralizer (h.S : Set G) = h.S₁ := by
 
 theorem Kp_le_normalizer_S₁ : h.Kp ≤ normalizer (h.S₁ : Set G) := fun k hk => by
   rw [← h.S_inf_centralizer_S]
-  exact mem_normalizer_inf (mem_inf.1 hk).2 (mem_normalizer_centralizer (mem_inf.1 hk).2)
+  exact mem_normalizer_inf_of_mem (mem_inf.1 hk).2 (mem_normalizer_centralizer_of_mem (mem_inf.1 hk).2)
 
 theorem s_mem_L : h.s ∈ h.L := h.emb_mem _
 
@@ -345,7 +348,7 @@ theorem eq_one_of_mem_V11_of_mem_V12 {v : G} (h11 : v ∈ h.V .i11) (h12 : v ∈
 @[expose] def MS : Subgroup G where
   carrier := {x | x ∈ centralizer (h.S : Set G) ∧ ⁅x, h.t⁆ ∈ h.S₁}
   mul_mem' := fun {x y} hx hy => ⟨mul_mem hx.1 hy.1, by
-    rw [commutatorElement_mul_left_eq]
+    rw [commutatorElement_mul_left_eq_conj_mul]
     have hc : x * ⁅y, h.t⁆ * x⁻¹ = ⁅y, h.t⁆ := by
       rw [← mem_centralizer_iff.1 hx.1 _ (h.S₁_le_S hy.2), mul_inv_cancel_right]
     rw [hc]
@@ -360,7 +363,7 @@ theorem eq_one_of_mem_V11_of_mem_V12 {v : G} (h11 : v ∈ h.V .i11) (h12 : v ∈
 
 theorem comm_t_mul {x y : G} (hx : x ∈ h.MS) (hy : y ∈ h.MS) :
     ⁅x * y, h.t⁆ = ⁅x, h.t⁆ * ⁅y, h.t⁆ := by
-  rw [commutatorElement_mul_left_eq, ← mem_centralizer_iff.1 hx.1 _ (h.S₁_le_S hy.2),
+  rw [commutatorElement_mul_left_eq_conj_mul, ← mem_centralizer_iff.1 hx.1 _ (h.S₁_le_S hy.2),
     mul_inv_cancel_right, h.R₁_comm (h.S₁_le_R₁ hy.2) (h.S₁_le_R₁ hx.2)]
 
 theorem comm_t_inv {x : G} (hx : x ∈ h.MS) : ⁅x⁻¹, h.t⁆ = ⁅x, h.t⁆⁻¹ := by
@@ -370,7 +373,7 @@ theorem comm_t_inv {x : G} (hx : x ∈ h.MS) : ⁅x⁻¹, h.t⁆ = ⁅x, h.t⁆�
 
 theorem conj_Kp_mem_MS {k : G} (hk : k ∈ h.Kp) {x : G} (hx : x ∈ h.MS) : k * x * k⁻¹ ∈ h.MS := by
   obtain ⟨hkC, hkS⟩ := mem_inf.1 hk
-  refine ⟨(mem_normalizer_iff.1 (mem_normalizer_centralizer hkS) x).1 hx.1, ?_⟩
+  refine ⟨(mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem hkS) x).1 hx.1, ?_⟩
   have hkt : k * h.t * k⁻¹ = h.t := by
     rw [mem_centralizer_singleton_iff.1 hkC, mul_inv_cancel_right]
   have e : ⁅k * x * k⁻¹, h.t⁆ = k * ⁅x, h.t⁆ * k⁻¹ := by
@@ -420,14 +423,14 @@ theorem comm_S₁_mul_right {x : G} (hx : x ∈ h.MS) {v y : G} (hv : v ∈ h.S�
     ⁅x, v * y⁆ = ⁅x, y⁆ := by
   have h1 : ⁅x, v⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2
     (mem_centralizer_iff.1 hx.1 v (h.S₁_le_S hv)).symm
-  rw [commutatorElement_mul_right_eq, h1, one_mul, h.S₁_comm_sup hv (h.comm_mem_S₁_sup hx hy),
+  rw [commutatorElement_mul_right', h1, one_mul, h.S₁_comm_sup hv (h.comm_mem_S₁_sup hx hy),
     mul_inv_cancel_right]
 
 theorem comm_S₁_mul_left {v x y : G} (hv : v ∈ h.S₁) (hx : x ∈ h.MS) (hy : y ∈ h.MS) :
     ⁅v * x, y⁆ = ⁅x, y⁆ := by
   have h1 : ⁅v, y⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2
     (mem_centralizer_iff.1 hy.1 v (h.S₁_le_S hv))
-  rw [commutatorElement_mul_left_eq, h1, mul_one, h.S₁_comm_sup hv (h.comm_mem_S₁_sup hx hy),
+  rw [commutatorElement_mul_left_eq_conj_mul, h1, mul_one, h.S₁_comm_sup hv (h.comm_mem_S₁_sup hx hy),
     mul_inv_cancel_right]
 
 theorem conj_MS_sup {y : G} (hy : y ∈ h.MS) {w : G} (hw : w ∈ h.S₁ ⊔ zpowers h.t) :
@@ -435,7 +438,7 @@ theorem conj_MS_sup {y : G} (hy : y ∈ h.MS) {w : G} (hw : w ∈ h.S₁ ⊔ zpo
   obtain ⟨m, hm, rfl | rfl⟩ := h.exists_mul_of_mem_sup_zpowers_t (h.pull_le_L _) hw
   · rw [commutatorElement_eq_one_iff_mul_comm.2 (mem_centralizer_iff.1 hy.1 w (h.S₁_le_S hm)).symm]
     exact one_mem _
-  · rw [commutatorElement_mul_right_eq,
+  · rw [commutatorElement_mul_right',
       commutatorElement_eq_one_iff_mul_comm.2 (mem_centralizer_iff.1 hy.1 m (h.S₁_le_S hm)).symm,
       one_mul, h.R₁_comm (h.S₁_le_R₁ hm) (h.S₁_le_R₁ hy.2), mul_inv_cancel_right]
     exact hy.2
@@ -469,7 +472,7 @@ theorem W12_le_centralizer_S : d.W12 ≤ centralizer (h.S : Set G) := fun _ hz =
 theorem W11_le_centralizer_S : d.W11 ≤ centralizer (h.S : Set G) := by
   rintro _ ⟨z, hz, rfl⟩
   have hsS := (mem_inf.1 h.s_mem_Kp).2
-  have := (mem_normalizer_iff.1 (mem_normalizer_centralizer hsS) z).1
+  have := (mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem hsS) z).1
     (d.W12_le_centralizer_S hz)
   exact this
 
@@ -633,8 +636,8 @@ theorem comm_W12_W11_mem_S₁ {x : G} (hx : x ∈ d.W12) {y : G} (hy : y ∈ d.W
     have e : y * ⁅x, y'⁆ * y⁻¹ = ⁅y, ⁅x, y'⁆⁆ * ⁅x, y'⁆ := by
       simp only [commutatorElement_def]; group
     have hy2 : y * ⁅x, y'⁆ * y⁻¹ ∈ h.S₁ ⊔ zpowers h.t := by
-      rw [e]; exact mul_mem (mem_sup_left hc) (hmem hy')
-    rw [commutatorElement_mul_right_eq, h.mul_mem_iff_of_le_L (M := h.S₁) (h.pull_le_L _)
+      rw [e]; exact mul_mem (Subgroup.mem_sup_left hc) (hmem hy')
+    rw [commutatorElement_mul_right', h.mul_mem_iff_of_le_L (M := h.S₁) (h.pull_le_L _)
       (hmem hy) hy2, e]
     have : ⁅y, ⁅x, y'⁆⁆ * ⁅x, y'⁆ ∈ h.S₁ ↔ ⁅x, y'⁆ ∈ h.S₁ :=
       ⟨fun h1 => by
@@ -672,7 +675,7 @@ theorem comm_W12_W11_mem_S₁ {x : G} (hx : x ∈ d.W12) {y : G} (hy : y ∈ d.W
           (h.elt (torusPair h.a t))⁻¹ := by
         rw [e1, h.comm_S₁_mul_right hxM (h.V11_le_S₁ (inv_mem hv)) (d.W11_le_MS
           (d.conj_H_mem_W11 (h.Ht_le_H .i5 hb) (d.zc11_mem c))),
-          commutatorElement_conj_of_commute (d.W12_comm_H5 hx hb)]
+          conj_comm_central (d.W12_comm_H5 hx hb)]
       have h3 : (h.elt (torusPair h.a t) * ⁅x, d.zc11 c⁆ * (h.elt (torusPair h.a t))⁻¹ ∈ h.S₁ ↔
           ⁅x, d.zc11 c⁆ ∈ h.S₁) :=
         (mem_normalizer_iff.1 (h.Kp_le_normalizer_S₁ (h.H_le_Kp (h.Ht_le_H .i5 hb))) _).symm
@@ -691,12 +694,12 @@ theorem comm_W12_W11 {x : G} (hx : x ∈ d.W12) {y : G} (hy : y ∈ d.W11) : ⁅
     h.S₁_le_R₁ (hS hx hy)
   have bil_left : ∀ {x x' y}, x ∈ d.W12 → x' ∈ d.W12 → y ∈ d.W11 →
       ⁅x * x', y⁆ = ⁅x, y⁆ * ⁅x', y⁆ := fun hx hx' hy => by
-    rw [commutatorElement_mul_left_eq,
+    rw [commutatorElement_mul_left_eq_conj_mul,
       ← mem_centralizer_iff.1 (d.W12_le_centralizer_S hx) _ (h.S₁_le_S (hS hx' hy)),
       mul_inv_cancel_right, h.R₁_comm (hR hx' hy) (hR hx hy)]
   have bil_right : ∀ {x y y'}, x ∈ d.W12 → y ∈ d.W11 → y' ∈ d.W11 →
       ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆ := fun hx hy hy' => by
-    rw [commutatorElement_mul_right_eq,
+    rw [commutatorElement_mul_right',
       ← mem_centralizer_iff.1 (d.W11_le_centralizer_S hy) _ (h.S₁_le_S (hS hx hy')),
       mul_inv_cancel_right]
   have hxM := d.W12_le_MS hx
@@ -766,7 +769,7 @@ theorem comm_W12_W11 {x : G} (hx : x ∈ d.W12) {y : G} (hy : y ∈ d.W11) : ⁅
         group
       rw [e3, h.comm_S₁_mul_right hxM (h.V11_le_S₁ (inv_mem hzc))
         (d.W11_le_MS (d.conj_H_mem_W11 hbH (d.zc11_mem c))),
-        commutatorElement_conj_of_commute (d.W12_comm_H5 hx hb),
+        conj_comm_central (d.W12_comm_H5 hx hb),
         h.r1c_torus (hR hx (d.zc11_mem c)) t hk]
   have hS1 := hS hx hy
   have hSl : ∀ l ∈ ({.i11, .i12} : Finset Idx), l.isR1 = true := by decide
@@ -850,7 +853,7 @@ theorem MS_le_B1_sup : h.MS ≤ d.B1 ⊔ zpowers h.t := fun x hx => by
   have h2 := h.mem_S₁_sup_of_mem_MS (mul_mem (inv_mem hbM) hx) h1
   have e : x = b * (b⁻¹ * x) := by group
   rw [e]
-  exact mul_mem (mem_sup_left hb) (sup_le_sup_right d.S₁_le_B1 _ h2)
+  exact mul_mem (Subgroup.mem_sup_left hb) (sup_le_sup_right d.S₁_le_B1 _ h2)
 
 theorem t_mem_normalizer_B1 : h.t ∈ normalizer (d.B1 : Set G) := by
   have key : ∀ b ∈ d.B1, h.t * b * h.t⁻¹ ∈ d.B1 := fun b hb => by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOrthSplitCJ
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -51,7 +52,7 @@ theorem rank_eq_two_of {X : Matrix ι ι K} {u w : ι → K}
     (hli : ∀ a b : K, a • u + b • w = 0 → a = 0 ∧ b = 0)
     (hle : ∀ v, ∃ a b : K, X *ᵥ v = a • u + b • w) (hu : ∃ v, X *ᵥ v = u)
     (hw : ∃ v, X *ᵥ v = w) : X.rank = 2 := by
-  rw [Matrix.rank]
+  rw [← Matrix.finrank_range_mulVecLin]
   have hR : LinearMap.range X.mulVecLin = Submodule.span K (Set.range ![u, w]) := by
     apply le_antisymm
     · rintro _ ⟨v, rfl⟩
@@ -274,10 +275,6 @@ theorem cTwoT_isometry {y z : ι → K} (hQz : Q z = 0) (hQy : Q y = 1)
   linear_combination (d ^ 2 * Q.polarBilin v z ^ 2 + d * Q.polarBilin v y * Q.polarBilin v z) *
     CharTwo.two_eq_zero (R := K)
 
-omit [Finite K] [Fintype ι] [DecidableEq ι] in
-theorem add_self_vec (w : ι → K) : w + w = 0 := by
-  rw [← two_smul K w, CharTwo.two_eq_zero, zero_smul]
-
 namespace TypeCData
 
 variable {N : Matrix ι ι K} {z z' y' : ι → K} (hd : TypeCData Q N z z' y') (hN : N * N = 0)
@@ -427,12 +424,12 @@ theorem e₁_mulVec_z : e₁ Q N z y' *ᵥ z = 0 := by
 
 omit [Finite K] in
 theorem e₁_mulVec_z' : e₁ Q N z y' *ᵥ z' = 0 := by
-  rw [e₁_mulVec', hd.mulVec_z', hd.cTwoT_mulVec_z' hN hiso, one_smul, add_self_vec]
+  rw [e₁_mulVec', hd.mulVec_z', hd.cTwoT_mulVec_z' hN hiso, one_smul, pd_add_self]
 
 omit hN [Finite K] in
 theorem e₁_mulVec_y' : e₁ Q N z y' *ᵥ y' = 0 := by
   have h11 : (1 : K) + 1 ^ 2 = 0 := by rw [one_pow]; exact CharTwo.add_self_eq_zero 1
-  rw [e₁_mulVec', hd.cTwoT_mulVec_y' hiso, h11, zero_smul, zero_add, one_smul, add_self_vec]
+  rw [e₁_mulVec', hd.cTwoT_mulVec_y' hiso, h11, zero_smul, zero_add, one_smul, pd_add_self]
 
 omit hd [Finite K] in
 theorem adj_e₁ (u v : ι → K) :
@@ -751,7 +748,7 @@ theorem orthPlusSplitC : OrthPlusSplitC := by
   have hJ := regularOn_autCyclic_of_case hcase
   cases D with
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hreg, haut⟩ := hJ
     have haut' : AutCyclic A (jGroup A p) (Nat.card K - 1) := by
       rw [hK]
@@ -772,7 +769,7 @@ theorem orthMinusSplitC : OrthMinusSplitC := by
   have hJ := regularOn_autCyclic_of_case hcase
   cases D with
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hreg, haut⟩ := hJ
     have haut' : AutCyclic A (jGroup A p) (Nat.card K - 1) := by
       rw [hK]

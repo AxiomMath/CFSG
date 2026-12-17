@@ -31,7 +31,7 @@ theorem noncentralSylow_triple_pair_quotient_surjective
   let E := triplePointStabilizer H z beta
   let q := QuotientGroup.mk' (CFSG.oddCore B)
   change Function.Surjective (q.domRestrict (E.subgroupOf B))
-  obtain ⟨t, ht⟩ := original_pair_flip_exists h beta hbeta
+  obtain ⟨t, ht⟩ := localPointHull_pair_flip_nonempty h beta hbeta
   intro a
   obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.oddCore B) a
   have hb : (b : G) ∈ (pairPointStabilizer H beta : Set G) := b.property

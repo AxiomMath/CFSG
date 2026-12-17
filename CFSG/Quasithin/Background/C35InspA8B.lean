@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalCarmichael
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,22 +17,6 @@ open scoped commutatorElement
 section Central
 
 variable {K : Type*} [Group K]
-
-theorem commutatorElement_mul_central_left {c : K} (hc : c ∈ Subgroup.center K) (h b : K) :
-    ⁅h * c, b⁆ = ⁅h, b⁆ := by
-  have e : c * b * c⁻¹ = b := by
-    rw [← Subgroup.mem_center_iff.1 hc b, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc h * c * b * (c⁻¹ * h⁻¹) * b⁻¹ = h * (c * b * c⁻¹) * h⁻¹ * b⁻¹ := by group
-    _ = h * b * h⁻¹ * b⁻¹ := by rw [e]
-
-theorem commutatorElement_mul_central_right {c : K} (hc : c ∈ Subgroup.center K) (a h : K) :
-    ⁅a, h * c⁆ = ⁅a, h⁆ := by
-  have e : c * a⁻¹ * c⁻¹ = a⁻¹ := by
-    rw [← Subgroup.mem_center_iff.1 hc a⁻¹, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * (h * c) * a⁻¹ * (c⁻¹ * h⁻¹) = a * h * (c * a⁻¹ * c⁻¹) * h⁻¹ := by group
-    _ = a * h * a⁻¹ * h⁻¹ := by rw [e]
 
 end Central
 
@@ -153,7 +139,7 @@ theorem exists_not_sqOne_carmichael {n : ℕ} (hn : 3 ≤ n) (hθ : Function.Sur
     obtain ⟨h', hh', hhb⟩ := hdec b
     have e : ⁅a, b⁆ = ⁅h, h'⁆ := by
       rw [show a = h * (h⁻¹ * a) by group, show b = h' * (h'⁻¹ * b) by group,
-        commutatorElement_mul_central_left hha, commutatorElement_mul_central_right hhb]
+        CFSG.commutatorElement_mul_center_left hha, commutator_mul_central_right hhb]
     rw [e, commutatorElement_def]
     exact φ.range.mul_mem (φ.range.mul_mem (φ.range.mul_mem hh hh') (φ.range.inv_mem hh))
       (φ.range.inv_mem hh')

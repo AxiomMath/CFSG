@@ -2,14 +2,14 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148CRow
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.Ronan148C
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
-open CFSG.RankThree.PartTwo.Sec4.RonanK429 (AutNoE27 conj_injective_of_center_eq_bot
-  mem_inner_of_pow_three)
+open CFSG.RankThree.PartTwo.Sec4.RonanK429 (AutNoE27 mem_inner_of_pow_three)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.GH74.GLS (pPrimeCoreOf)
 
@@ -25,7 +25,7 @@ theorem rowS148_of_inner (hZ : Subgroup.center S = ⊥) (hout : ¬ 3 ∣ Nat.car
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro F E X R hc
   set ι : S →* MulAut S := MulAut.conj with hι
-  have hinj : Function.Injective ι := conj_injective_of_center_eq_bot hZ
+  have hinj : Function.Injective ι := conj_inj_of_center_bot hZ
   have hFι : F ≤ ι.range := fun f hf => mem_inner_of_pow_three hout (hc.isE27.1.2 f hf)
   have hEι : E ≤ ι.range := hc.le.trans hFι
   set E' := E.comap ι with hE'
@@ -105,7 +105,7 @@ theorem comap_inf_inner_le_pPrimeCoreOf (hZ : Subgroup.center S = ⊥) {X R : Su
       pPrimeCoreOf 3 (Subgroup.centralizer ({s} : Set S)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set ι : S →* MulAut S := MulAut.conj with hι
-  have hinj : Function.Injective ι := conj_injective_of_center_eq_bot hZ
+  have hinj : Function.Injective ι := conj_inj_of_center_bot hZ
   set W := (pPrimeCoreOf 3 (X ⊓ Subgroup.centralizer ({ι s} : Set (MulAut S))) ⊓
     ι.range).comap ι with hW
   have hRW : (R ⊓ ι.range).comap ι ≤ W := fun t ht => ⟨hR ht.1, ht.2⟩
@@ -150,7 +150,7 @@ theorem rowS148_of_inndiag (hZ : Subgroup.center S = ⊥) (D : Subgroup (MulAut 
     RowS148 S := by
   intro F E X R hc
   set ι : S →* MulAut S := MulAut.conj with hι
-  have hinj : Function.Injective ι := conj_injective_of_center_eq_bot hZ
+  have hinj : Function.Injective ι := conj_inj_of_center_bot hZ
   have hE3 : ∀ e ∈ E, e ^ 3 = 1 := fun e he => hc.isE27.1.2 e (hc.le he)
   have hEab : CFSG.Assembly.IsElemAbelian 3 E := by
     refine ⟨⟨⟨fun x y => ?_⟩⟩, hE3⟩
@@ -232,7 +232,7 @@ theorem rowS148_of_subgroupModel {P : Subgroup G'} (e : S ≃* P) (hZ : Subgroup
       exact (e x).2
     · intro hy
       exact ⟨e.symm ⟨y, hy⟩, by simp [f]⟩
-  have hmap := RonanK429H.map_centralizer_singleton f hf s
+  have hmap := k329o3f_centralizer_map f hf s
   rw [hr] at hmap
   have hfs : orderOf (f s) = 3 := by rw [orderOf_injective f hf s]; exact hs
   have h0 := h (f s) (by rw [← hr]; exact ⟨s, rfl⟩) hfs
@@ -381,7 +381,7 @@ theorem pPrimeCoreOf_centralizer_of_isConj {y z : G} (hyz : IsConj y z)
   obtain ⟨c, rfl⟩ := isConj_iff.mp hyz
   have hmap : (Subgroup.centralizer ({y} : Set G)).map (MulAut.conj c).toMonoidHom =
       Subgroup.centralizer ({c * y * c⁻¹} : Set G) := by
-    rw [map_centralizer_singleton]
+    rw [map_centralizer_singleton_eq]
     rfl
   rw [← hmap, ← Sec14.map_pPrimeCoreOf, h, Subgroup.map_bot]
 
@@ -390,7 +390,7 @@ theorem pPrimeCoreOf_centralizer_of_mulEquiv {S T : Type} [Group S] [Group T] (e
     ∀ s : S, orderOf s = 3 → pPrimeCoreOf 3 (Subgroup.centralizer ({s} : Set S)) = ⊥ := by
   intro s hs
   have h1 := h (e s) (by rw [MulEquiv.orderOf_eq]; exact hs)
-  rw [← map_centralizer_singleton, ← Sec14.map_pPrimeCoreOf] at h1
+  rw [← map_centralizer_singleton_eq, ← Sec14.map_pPrimeCoreOf] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
 
 end Criteria

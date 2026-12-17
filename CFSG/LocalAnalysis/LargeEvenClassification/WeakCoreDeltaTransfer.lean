@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreInternal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -26,7 +27,7 @@ theorem twoLocalPRank_subgroup_le {Ambient : Type groupUniverse} [Group Ambient]
   have hle : InternalLocal.map Local.subtype ≤ Subgroup.normalizer (MappedTwo : Set Ambient) := by
     rw [hnormalizer]
     exact Subgroup.le_normalizer_map Local.subtype
-  have hbound := (pRank_mono hprime hle).trans (pRank_le_twoLocalPRank hprime _ hlocal)
+  have hbound := (GH74.Uniqueness.SU.SU1.pRank_mono hprime hle).trans (pRank_le_twoLocalPRank hprime _ hlocal)
   rw [pRank_map_injective hprime Local.subtype Local.subtype_injective, hrank] at hbound
   exact hbound
 

@@ -31,23 +31,12 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem longInv_ne_one (h2 : (2 : F) ≠ 0) (k : Fin 2) : longInv F 2 k ≠ 1 := by
-  intro h
-  have h1 : longBlock F 2 k (-1) = longBlock F 2 k 1 := by
-    rw [map_one]
-    exact h
-  have h3 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0)
-    (longBlock_injective k h1)
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.neg_apply, Matrix.one_apply_eq] at h3
-  exact h2 (by linear_combination -h3)
-
 theorem longInv_sq (k : Fin 2) : longInv F 2 k * longInv F 2 k = 1 := by
   rw [longInv, ← map_mul, neg_mul_neg, mul_one, map_one]
 
 theorem center_eq {c : StatedSp 2 F}
     (hc : c ∈ Subgroup.center (StatedSp 2 F)) : c = 1 ∨ c = longInv F 2 0 * longInv F 2 1 := by
-  obtain ⟨u, hu⟩ := Models.SymplecticPairs.exists_scalar_of_mem_center hc
+  obtain ⟨u, hu⟩ := ComponentClassification.OddSelector.exists_scalar_of_mem_center_statedSp hc
   have hcc := mul_self_eq_one_of_mem_center (by norm_num : 1 ≤ 2) hc
   have hmat : mat 2 F c = Matrix.scalar _ (u : F) := by
     rw [mat_apply, hu, Matrix.GeneralLinearGroup.coe_scalar]

@@ -4,18 +4,14 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveTwoSplitDefs
 public import CFSG.Quasithin.H13.A6S13821Hat6b
 public import CFSG.Quasithin.EmptyFaithful.R3c13A6
 public import CFSG.Quasithin.Background.A318PHat
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Open Subgroup
-
-private theorem w85g_eq_one_of_sq_cube {G : Type*} [Group G] {x : G}
-    (h2 : x ^ 2 = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  calc x = x ^ 2 * x := by rw [h2, one_mul]
-    _ = x ^ 3 := by group
-    _ = 1 := h3
 
 theorem isPerfect_of_barSituation {X : Type} [Group X] [Finite X] {S : Subgroup X}
     (hS : BarSituation X S) (hZ : Nat.card (Subgroup.center X) = 3)
@@ -52,7 +48,7 @@ theorem isPerfect_of_barSituation {X : Type} [Group X] [Finite X] {S : Subgroup 
         have hc1 : (QuotientGroup.mk c : X ⧸ commutator X) = 1 :=
           (QuotientGroup.eq_one_iff c).mpr hc
         rw [hc1, one_mul]
-      refine w85g_eq_one_of_sq_cube hqs2 ?_
+      refine eq_one_of_sq_of_cube hqs2 ?_
       rw [hqcs, ← QuotientGroup.mk_pow, hz3, QuotientGroup.mk_one]
     exact (QuotientGroup.eq_one_iff s).mp hqs
   have hperf : commutator X = ⊤ := by
@@ -82,7 +78,7 @@ theorem exists_mem_of_involutory {X : Type} [Group X] [Finite X] [Group.IsPerfec
       rw [hZ] at h3
       simpa [Subgroup.coe_pow] using congrArg Subtype.val h3
     have hs2 : s ^ 2 = 1 := by rw [pow_two]; exact hS2 s hs
-    exact w85g_eq_one_of_sq_cube hs2 hs3
+    exact eq_one_of_sq_of_cube hs2 hs3
   let E : Subgroup (alternatingGroup (Fin 6)) := S.map π
   have hEcard : Nat.card E = 4 := by
     have hmap_eq : (⊤ : Subgroup S).map (π.comp S.subtype) = E := by
@@ -141,7 +137,7 @@ theorem card_le_of_forall_exists_conj {X : Type} [Group X] [Finite X] [Group.IsP
   have hsab : s a = s b := congrArg Subtype.val hab
   apply Subtype.ext
   have hτ : (b : MulAut X)⁻¹ * (a : MulAut X) = 1 := by
-    refine CFSG.Quasithin.A318P.mulAut_eq_one_of_inv_mul_mem_center ?_
+    refine mulAut_eq_one_of_inv_mul_mem_center ?_
     intro x
     have ha := hsP a x
     have hb := hsP b x

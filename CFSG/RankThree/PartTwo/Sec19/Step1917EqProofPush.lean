@@ -17,6 +17,7 @@ import CFSG.RankThree.PartTwo.Late.Item2010
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.GroupTheory.Fitting.CharacteristicP
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -160,7 +161,7 @@ theorem eq_sup_of_card_eq {K X : Subgroup G} (hKX : K ≤ X)
     obtain ⟨k, hk⟩ := hq
     have h1 : (Subgroup.inclusion hKX k)⁻¹ * ⟨x, hx⟩ ∈ CFSG.pCore 2 X := QuotientGroup.eq.mp hk
     have h2 : (((Subgroup.inclusion hKX k)⁻¹ * ⟨x, hx⟩ : X) : G) ∈ CFSG.Open.pCoreOf 2 X :=
-      (Sec18.mem_pCore_iff_mem_pCoreOf _).mp h1
+      (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp h1
     have e : x = (k : G) * (((Subgroup.inclusion hKX k)⁻¹ * ⟨x, hx⟩ : X) : G) := by simp
     rw [e]
     exact Subgroup.mul_mem_sup k.2 h2
@@ -232,7 +233,7 @@ theorem xStar_of_census
   have hXH : X ≤ H := le_of_mem_oTwoComponentsIn hX
   have hHtop : H ≠ ⊤ := by
     have : IsSimpleGroup G := hst.isSimpleGroup
-    exact ne_top_of_pCoreOf_ne_bot hst.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hH.1)
+    exact QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hst.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hH.1)
   have hXA4 : SectionFourHyp ↥(X ⊔ A) := hst.toTheoremFourHyp.sectionFourHyp
     (fun h => hHtop (top_le_iff.mp (h ▸ sup_le hXH hAH)))
   have hO2X : CFSG.Open.pCoreOf 2 X ≠ ⊥ :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.CT_rank_two_standard_recognition_frontier
 public import CFSG.Open.CTInitialFrontierTauCeti
+import CFSG.LocalAnalysis.ComponentClassification.RankTwoFrontierFinal
 
 public section
 
@@ -20,7 +21,7 @@ theorem ct_rank_two_standard_recognition_frontier_models_tauCeti_of_bridge
       (Blueprint.NativeSporadic.IsSporadic G .J2 ∨ Blueprint.NativeSporadic.IsSporadic G .Suz ∨
         Blueprint.NativeSporadic.IsSporadic G .He ∨ Blueprint.NativeSporadic.IsSporadic G .Ru ∨
         Blueprint.NativeSporadic.IsSporadic G .Co1) :=
-  Milestones.ct_rank_two_standard_recognition_frontier_models G hnonab
+  ComponentClassification.RankTwoStandard.ct_rank_two_standard_recognition_models G hnonab
     (CFSG.Open.CTInitialFrontierTauCeti.kProper_catalog_of_bridge hbridge hK) L hL hrank
 
 end CFSG.Open.CTRankTwoStandardTauCeti

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -152,8 +154,8 @@ theorem card_fixed_of_diag {N A A' : Subgroup G} {t : G} (htt : t * t = 1)
     have hxc' := Subgroup.mem_centralizer_singleton_iff.1 hxc
     have hxt : t * x * t⁻¹ = x := by rw [← hxc']; group
     have hx' : x ∈ A ⊔ A' := hsup ▸ hxN
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer (N := A) (H := A')
-      (le_normalizer_of_commute fun a ha b hb => hNab a (hA ha) b (hA' hb))).1 hx'
+    obtain ⟨a, ha, b, hb, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := A) (P := A')
+      (le_normalizer_of_elementwise_commute fun a ha b hb => hNab a (hA ha) b (hA' hb))).1 hx'
     set b' := t * b * t⁻¹ with hb'
     have hb'A : b' ∈ A := hA'A b hb
     have hbb : b = t * b' * t⁻¹ := by rw [hb', hττ]
@@ -246,7 +248,7 @@ theorem tau_N {n : G} (hn : n ∈ N) : t * n * t⁻¹ ∈ N := by
 
 theorem tau_R {r : G} (hr : r ∈ R) : t * r * t⁻¹ ∈ R := by
   have hr' : r ∈ U ⊔ V := hs.R_eq ▸ hr
-  obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer (N := U) (H := V)
+  obtain ⟨u, hu, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := U) (P := V)
     (fun x hx => hs.U_norm (hs.V_le hx))).1 hr'
   have : t * (u * v) * t⁻¹ = (t * u * t⁻¹) * (t * v * t⁻¹) := by group
   rw [this]
@@ -284,7 +286,7 @@ theorem mem_N_of_inv {x : G} (hx : x ∈ R) (hx2 : x * x = 1) (hτ : (t * x * t�
 
 theorem sq_mem_N {r : G} (hr : r ∈ R) : r * r ∈ N := by
   have hr' : r ∈ U ⊔ V := hs.R_eq ▸ hr
-  obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer (N := U) (H := V)
+  obtain ⟨u, hu, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := U) (P := V)
     (fun x hx => hs.U_norm (hs.V_le hx))).1 hr'
   set ν := u * v * u⁻¹ * v⁻¹ with hν
   have hνN : ν ∈ N := hs.comm_mem hu hv
@@ -305,7 +307,7 @@ theorem sq_mem_N {r : G} (hr : r ∈ R) : r * r ∈ N := by
 theorem H2 : ∀ r ∈ R, (t * r * t⁻¹) * r ∈ N → ∃ s ∈ R, r * (t * s * t⁻¹ * s⁻¹)⁻¹ ∈ N := by
   intro r hr hN
   have hr' : r ∈ U ⊔ V := hs.R_eq ▸ hr
-  obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer (N := U) (H := V)
+  obtain ⟨u, hu, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := U) (P := V)
     (fun x hx => hs.U_norm (hs.V_le hx))).1 hr'
   set a := t * u * t⁻¹ with ha
   set b := t * v * t⁻¹ with hb
@@ -436,7 +438,7 @@ theorem Rt_inf_V : hs.Rt ⊓ V = N := by
 theorem R_le_Rt_sup_V : R ≤ hs.Rt ⊔ V := by
   intro r hr
   have hr' : r ∈ U ⊔ V := hs.R_eq ▸ hr
-  obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer (N := U) (H := V)
+  obtain ⟨u, hu, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := U) (P := V)
     (fun x hx => hs.U_norm (hs.V_le hx))).1 hr'
   set c₀ := u * (t * u * t⁻¹) with hc₀
   have hτu : t * u * t⁻¹ ∈ V := hs.tU u hu
@@ -578,12 +580,12 @@ theorem card_V_eq : Nat.card V = Nat.card U := by
 
 theorem card_Rt : Nat.card hs.Rt = Nat.card U := by
   have hRV : hs.Rt ≤ Subgroup.normalizer (V : Set G) := hs.Rt_le.trans hs.V_norm
-  have h1 := card_sup_mul_card_inf hRV
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hRV
   have hsup : hs.Rt ⊔ V = R :=
     le_antisymm (sup_le hs.Rt_le hs.V_le) hs.R_le_Rt_sup_V
   rw [hsup, hs.Rt_inf_V] at h1
   have hUV : U ≤ Subgroup.normalizer (V : Set G) := hs.U_le.trans hs.V_norm
-  have h2 := card_sup_mul_card_inf hUV
+  have h2 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hUV
   rw [← hs.R_eq, hs.inf_eq] at h2
   have hVpos : 0 < Nat.card V := Nat.card_pos
   apply Nat.eq_of_mul_eq_mul_right hVpos
@@ -644,7 +646,7 @@ theorem transitive_of_centralizes (hτ : ∀ n ∈ N, t * n = n * t)
   have hRcard : Nat.card R = Nat.card (R ⧸ N') * Nat.card N' :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup N'
   have hUV : U ≤ Subgroup.normalizer (V : Set G) := hs.U_le.trans hs.V_norm
-  have h2 := card_sup_mul_card_inf hUV
+  have h2 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hUV
   rw [← hs.R_eq, hs.inf_eq, hs.card_V_eq, hcard] at h2
   have hcpos : 0 < Nat.card N := Nat.card_pos
   have hR3 : Nat.card R = Nat.card N * Nat.card N * Nat.card N := by
@@ -713,7 +715,7 @@ theorem R_le_C_sup_V
     R ≤ (R ⊓ Subgroup.centralizer ({t} : Set G)) ⊔ V := by
   intro r hr
   have hr' : r ∈ U ⊔ V := hs.R_eq ▸ hr
-  obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer (N := U) (H := V)
+  obtain ⟨u, hu, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := U) (P := V)
     (fun x hx => hs.U_norm (hs.V_le hx))).1 hr'
   set c₀ := u * (t * u * t⁻¹) with hc₀
   have hτu : t * u * t⁻¹ ∈ V := hs.tU u hu
@@ -761,11 +763,11 @@ theorem card_C
       Nat.card U * Nat.card (N ⊓ Subgroup.centralizer ({t} : Set G) : Subgroup G) := by
   set C := R ⊓ Subgroup.centralizer ({t} : Set G) with hC
   have hCV : C ≤ Subgroup.normalizer (V : Set G) := inf_le_left.trans hs.V_norm
-  have h1 := card_sup_mul_card_inf hCV
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hCV
   have hCsup : C ⊔ V = R := le_antisymm (sup_le inf_le_left hs.V_le) (hs.R_le_C_sup_V H3)
   rw [hCsup, hC, hs.C_inf_V_eq] at h1
   have hUV : U ≤ Subgroup.normalizer (V : Set G) := hs.U_le.trans hs.V_norm
-  have h2 := card_sup_mul_card_inf hUV
+  have h2 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hUV
   rw [← hs.R_eq, hs.inf_eq] at h2
   have hVpos : 0 < Nat.card V := Nat.card_pos
   apply Nat.eq_of_mul_eq_mul_right hVpos

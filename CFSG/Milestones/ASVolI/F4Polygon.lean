@@ -2,6 +2,9 @@ module
 
 public import CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -294,16 +297,13 @@ theorem burnsideF4f_f2_eq_f1 (β : Cpl M₁ M₂ Y) (u : ↥(M₁ ⊓ M₂)) :
   apply Subtype.ext
   exact (β.comm2 u).trans (β.comm1 u).symm
 
-theorem burnsideF4f_hom_conj {H K : Type*} [Group H] [Group K] (φ : H →* K) (m w : H) :
-    φ (m⁻¹ * w * m) = (φ m)⁻¹ * φ w * φ m := by simp
-
 theorem burnsideF4f_bm_conj₁ (β : Cpl M₁ M₂ Y) {m w : E} (hm : m ∈ M₁) (hw : w ∈ M₁ ⊓ M₂)
     (hw' : m⁻¹ * w * m ∈ M₁ ⊓ M₂) :
     burnsideF4f_bm β (m⁻¹ * w * m) =
       (f1 (c := β) ⟨m, hm⟩)⁻¹ * burnsideF4f_bm β w * f1 (c := β) ⟨m, hm⟩ := by
   unfold burnsideF4f_bm
   rw [dite_eq_left hw, dite_eq_left hw']
-  exact burnsideF4f_hom_conj (f1 (c := β)) ⟨m, hm⟩ ⟨w, hw.1⟩
+  exact hom_conj_eq (f1 (c := β)) ⟨m, hm⟩ ⟨w, hw.1⟩
 
 theorem burnsideF4f_bm_conj₂ (β : Cpl M₁ M₂ Y) {m w : E} (hm : m ∈ M₂) (hw : w ∈ M₁ ⊓ M₂)
     (hw' : m⁻¹ * w * m ∈ M₁ ⊓ M₂) :
@@ -315,7 +315,7 @@ theorem burnsideF4f_bm_conj₂ (β : Cpl M₁ M₂ Y) {m w : E} (hm : m ∈ M₂
   have e1 : ∀ (z : ↥(M₁ ⊓ M₂)), bmap β z = f2 (c := β) ((RankTwoAmalgam.ofSubgroups M₁ M₂).α2 z) :=
     fun z => (burnsideF4f_f2_eq_f1 β z).symm
   rw [e1, e1]
-  exact burnsideF4f_hom_conj (f2 (c := β)) ⟨m, hm⟩ ⟨w, hw.2⟩
+  exact hom_conj_eq (f2 (c := β)) ⟨m, hm⟩ ⟨w, hw.2⟩
 
 theorem burnsideF4f_transfer (β : Cpl M₁ M₂ Y) (Ū : Set E) {c : E}
     (hchain : Relation.ReflTransGen (burnsideF4f_ChRelE M₁ M₂ Ū) 1 c) :
@@ -590,11 +590,6 @@ theorem burnsideF4f_mem_coordinateSpace_two (v : Fin 3 → K) :
     · exact absurd (Or.inr rfl) hi
     · exact h2
 
-theorem burnsideF4f_det_of_col {g : Matrix (Fin 3) (Fin 3) K} (h10 : g 1 0 = 0) (h20 : g 2 0 = 0) :
-    g.det = g 0 0 * (g 1 1 * g 2 2 - g 1 2 * g 2 1) := by
-  rw [Matrix.det_fin_three, h10, h20]
-  ring
-
 theorem burnsideF4f_stab_one (g : GL (Fin 3) K) :
     g ∈ rawStabilizer ((fun v => ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).mulVec v) ''
       coordinateSpace (K := K) (flagOne .L3)) ↔ g.val 1 0 = 0 ∧ g.val 2 0 = 0 := by
@@ -611,7 +606,7 @@ theorem burnsideF4f_stab_one (g : GL (Fin 3) K) :
     have hdet : g.val.det ≠ 0 := by
       have := g.isUnit
       exact (Matrix.isUnit_iff_isUnit_det _).mp this |>.ne_zero
-    rw [burnsideF4f_det_of_col h10 h20] at hdet
+    rw [det_of_par h10 h20] at hdet
     have hΔ : g.val 1 1 * g.val 2 2 - g.val 1 2 * g.val 2 1 ≠ 0 := fun h => hdet (by rw [h]; ring)
     simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h10, h20]
     constructor
@@ -667,22 +662,6 @@ theorem burnsideF4f_mem_nativeBorel_L3 (q : ℕ) (g : nativeGroup .L3 q K) :
   rw [burnsideF4f_stab_one, burnsideF4f_stab_two]
   tauto
 
-theorem burnsideF4f_mem_StatedSL {n : ℕ} (g : GL (Fin n) K) :
-    g ∈ StatedSL n K ↔ (g : Matrix (Fin n) (Fin n) K).det = 1 := by
-  have h : (Subgroup.closure {A : GL (Fin n) K | (A : Matrix (Fin n) (Fin n) K).det = 1}) =
-      Matrix.GeneralLinearGroup.det.ker := by
-    rw [← Subgroup.closure_eq (Matrix.GeneralLinearGroup.det (n := Fin n) (R := K)).ker]
-    congr 1
-    ext A
-    simp [MonoidHom.mem_ker, Units.ext_iff, Matrix.GeneralLinearGroup.val_det_apply]
-  unfold StatedSL
-  rw [h]
-  simp [MonoidHom.mem_ker, Units.ext_iff, Matrix.GeneralLinearGroup.val_det_apply]
-
-theorem burnsideF4f_add_self_matrix [CharP K 2] {n : ℕ} (A : Matrix (Fin n) (Fin n) K) :
-    A + A = 0 := by
-  rw [← two_smul K A, CharTwo.two_eq_zero, zero_smul]
-
 theorem burnsideF4f_sq_zero [CharP K 2] {A : Matrix (Fin 3) (Fin 3) K} (hA : A * A = 1) :
     (A - 1) * (A - 1) = 0 := by
   have h1 : (A - 1) * (A - 1) = A * A - (A + A) + 1 := by noncomm_ring
@@ -714,7 +693,7 @@ theorem burnsideF4f_exists_kernel_vec {N : Matrix (Fin 3) (Fin 3) K} (hNN : N * 
     have := Submodule.finrank_mono hle
     rw [finrank_span_singleton hv] at this
     omega
-  obtain ⟨w, hw, hwn⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨w, hw, hwn⟩ := not_le_iff_exists_mem_notMem.mp hnle
   refine ⟨w, hw, fun c hc => hwn ?_⟩
   rw [hc]
   exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
@@ -814,7 +793,7 @@ theorem burnsideF4f_invol_conj [CharP K 2] {A : Matrix (Fin 3) (Fin 3) K} (hA : 
 @[expose] def burnsideF4f_mkSL (M : Matrix (Fin 3) (Fin 3) K) (h : M.det = 1) :
     ↥(StatedSL 3 K) :=
   ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero M (by rw [h]; exact one_ne_zero),
-    (burnsideF4f_mem_StatedSL _).mpr (by simpa using h)⟩
+    (GH74.GLS.IVK.Proofs2.linConj_mem_statedSL _).mpr (by simpa using h)⟩
 
 theorem burnsideF4f_mkSL_val (M : Matrix (Fin 3) (Fin 3) K) (h : M.det = 1) :
     ((burnsideF4f_mkSL M h : ↥(StatedSL 3 K)) : GL (Fin 3) K).val = M := rfl
@@ -862,7 +841,7 @@ theorem burnsideF4f_L3_lift (φ : ↥(StatedSL 3 K) →* E) (hsurj : Function.Su
       (c : K) • 1 := by
     have := congrArg Units.val hc
     simpa [Matrix.scalar_apply, Matrix.smul_one_eq_diagonal] using this.symm
-  have hdetB : (B : GL (Fin 3) K).val.det = 1 := (burnsideF4f_mem_StatedSL _).mp B.2
+  have hdetB : (B : GL (Fin 3) K).val.det = 1 := (GH74.GLS.IVK.Proofs2.linConj_mem_statedSL _).mp B.2
   have hc3 : (c : K) ^ 3 = 1 := by
     have := congrArg Matrix.det hcM
     rw [Matrix.det_mul, hdetB, Matrix.det_smul, Matrix.det_one] at this
@@ -972,7 +951,7 @@ theorem burnsideF4f_B0_det {g : ↥(StatedSL 3 K)} (hg : g ∈ burnsideF4f_B0 K)
 
 theorem burnsideF4f_B0_diag_ne_zero {g : ↥(StatedSL 3 K)} (hg : g ∈ burnsideF4f_B0 K) (i : Fin 3) :
     (g : GL (Fin 3) K).val i i ≠ 0 := by
-  have hd : (g : GL (Fin 3) K).val.det = 1 := (burnsideF4f_mem_StatedSL _).mp g.2
+  have hd : (g : GL (Fin 3) K).val.det = 1 := (GH74.GLS.IVK.Proofs2.linConj_mem_statedSL _).mp g.2
   rw [burnsideF4f_B0_det hg] at hd
   intro h0
   fin_cases i
@@ -1107,13 +1086,13 @@ theorem burnsideF4f_L3_two_elements [Finite K] [CharP K 2] (φ : ↥(StatedSL 3 
     simpa [d] using this
   set d0 : K := (g : GL (Fin 3) K).val 0 0 with hd0
   have hd0ne : d0 ≠ 0 := burnsideF4f_B0_diag_ne_zero hgB 0
-  have hdet : (g : GL (Fin 3) K).val.det = 1 := (burnsideF4f_mem_StatedSL _).mp g.2
+  have hdet : (g : GL (Fin 3) K).val.det = 1 := (GH74.GLS.IVK.Proofs2.linConj_mem_statedSL _).mp g.2
   rw [burnsideF4f_B0_det hgB, hg1, hg2] at hdet
   have hd3 : d0 ^ 3 = 1 := by rw [← hdet]; ring
   have hdetS : (d0 • (1 : Matrix (Fin 3) (Fin 3) K)).det = 1 := by
     rw [Matrix.det_smul, Matrix.det_one]; simpa using hd3
   have hdetg' : (d0⁻¹ • (g : GL (Fin 3) K).val).det = 1 := by
-    rw [Matrix.det_smul, (burnsideF4f_mem_StatedSL _).mp g.2]
+    rw [Matrix.det_smul, (GH74.GLS.IVK.Proofs2.linConj_mem_statedSL _).mp g.2]
     simp only [Fintype.card_fin, mul_one, inv_pow, hd3, inv_one]
   let S : ↥(StatedSL 3 K) := burnsideF4f_mkSL (d0 • (1 : Matrix (Fin 3) (Fin 3) K)) hdetS
   let g' : ↥(StatedSL 3 K) := burnsideF4f_mkSL (d0⁻¹ • (g : GL (Fin 3) K).val) hdetg'
@@ -1289,20 +1268,6 @@ theorem burnsideF4f_transport_eq_one_iff {kind : ClassicalRoots.Kind} {p exponen
   rw [QuotientGroup.eq_one_iff]
   exact Subgroup.mem_subgroupOf
 
-theorem burnsideF4f_charP_of_card {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ f)
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have := ringChar.charP K
-  obtain ⟨n, hp', hn⟩ := FiniteField.card K (ringChar K)
-  rw [← Nat.card_eq_fintype_card, hK] at hn
-  have hdvd : 2 ∣ ringChar K ^ (n : ℕ) := by
-    rw [← hn]
-    exact dvd_pow_self 2 (by omega)
-  have : 2 = ringChar K :=
-    (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp').mp (Nat.prime_two.dvd_of_dvd_pow hdvd)
-  rw [this]
-  infer_instance
-
 theorem burnsideF4f_L3_chart_data' {f : ℕ} {E : Type} [Group E] {Gp : Subgroup E}
     (chart : NativeChart .L3 2 f Gp) (hGp : Gp = ⊤) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2)
@@ -1319,7 +1284,7 @@ theorem burnsideF4f_L3_chart_data' {f : ℕ} {E : Type} [Group E] {Gp : Subgroup
   have hK : Nat.card marking.field = 2 ^ f := by
     have := marking.field_card
     simpa using this
-  have : CharP marking.field 2 := burnsideF4f_charP_of_card marking.exponent_pos hK
+  have : CharP marking.field 2 := burnsideB49_charP_two marking.exponent_pos hK
   have hbasis : marking.basis = 1 := marking.basis_compatible
   refine ⟨marking.field, inferInstance, inferInstance, inferInstance,
     Gp.subtype.comp marking.transport, ?_, ?_, ?_, ?_⟩

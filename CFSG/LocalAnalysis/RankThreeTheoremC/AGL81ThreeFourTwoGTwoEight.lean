@@ -5,6 +5,11 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 public import CFSG.Adapters.TauCetiExceptional.EvenB1
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalMain
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalSU
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 set_option linter.unusedSectionVars false
 
@@ -67,12 +72,6 @@ private theorem pullback_g28 {X Y : Type*} [Group X] [Group Y] {ι : X →* Y}
     rw [Subgroup.map_commutator, hmap, hJp]
   · have h := hJs.comap ι
     rwa [Subgroup.comap_inf, hKι, top_inf_eq] at h
-
-private theorem mul_conj_mul_inv_g28 {G : Type*} [Group G] (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 private theorem eq_one_of_mem_centralizer_g28 {X Y : Type*} [Group X] [Group Y] {K : Subgroup Y}
     (e : K ≃* X) (hZ : Subgroup.center X = ⊥) {c : Y} (hcK : c ∈ K)
@@ -166,7 +165,7 @@ private theorem mem_zpowers_zE_of_central_g28 {x : adjointGroup .G2 F} (hx : x �
 private noncomputable def TXSylow_g28 (hF : Nat.card F = 8) : Sylow 3 (adjointGroup .G2 F) :=
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   Sylow.ofCard (TX M) (by
-    rw [card_TX M, factorization_eq_of_mul (card_X' hF) (by norm_num)]
+    rw [card_TX M, factorization_eq_of_mul (G28Model.card_X hF) (by norm_num)]
     norm_num)
 
 private theorem commutator_SX_le_VX_g28 : ⁅SX M, SX M⁆ ≤ VX M := by
@@ -283,7 +282,7 @@ private theorem exists_equiv_map_TX_g28 (hF : Nat.card F = 8) {Y : Type} [Group 
     ∃ ε : K ≃* adjointGroup .G2 F,
       (TX M).map (K.subtype.comp ε.symm.toMonoidHom) = (R : Subgroup Y) ⊓ K := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hs : Function.Surjective e.toMonoidHom := e.surjective
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (adjointGroup .G2 F) (Sylow.mapSurjective hs T)
     (TXSylow_g28 M hF)
@@ -342,7 +341,7 @@ private theorem gElt_mem_of_witness_g28 {Y : Type} [Group Y] [Finite Y] {K Y₀ 
   have h2 : 2 ≤ CFSG.Open.pRank 3 Q := two_le_pRank_of_card_9 le_rfl hQe' hQc'
   refine hcore (CFSG.PreuniquenessRankFour.Helpers.normalizer_le_weakCore 3 hQR h2 h3 ?_)
   exact Subgroup.le_normalizer_map ι
-    (Subgroup.mem_map_of_mem ι (mem_normalizer_of_conj_le (gElt_normalizes_QX M hj)))
+    (Subgroup.mem_map_of_mem ι (mem_normalizer_of_forall (gElt_normalizes_QX M hj)))
 
 private theorem gElt_mem_of_centralizer_g28 (hF : Nat.card F = 8) {Y : Type} [Group Y]
     [Finite Y] {K Y₀ : Subgroup Y} [K.Normal] (e : K ≃* adjointGroup .G2 F) (R : Sylow 3 Y)
@@ -374,14 +373,14 @@ private theorem gElt_mem_of_inf_eq_bot_g28 (hF : Nat.card F = 8) {Y : Type} [Gro
       ⟨r.2, mem_centralizer_of_actHom_eq_one_g28 K e hr⟩
     rw [hRC, Subgroup.mem_bot] at h1
     exact Subgroup.mem_bot.mpr (Subtype.ext h1)
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hTcard : Nat.card T = 3 ^ 5 := by
     rw [Sylow.card_eq_multiplicity, Nat.card_congr e.toEquiv,
-      factorization_eq_of_mul (card_X' hF) (by norm_num)]
+      factorization_eq_of_mul (G28Model.card_X hF) (by norm_num)]
   have hRK : Nat.card ((R : Subgroup Y) ⊓ K : Subgroup Y) = 3 ^ 5 := by
     rw [← hT, Subgroup.card_map_of_injective K.subtype_injective, hTcard]
   have hcardA : Nat.card (MulAut (adjointGroup .G2 F)) = 3 ^ 6 * 17816092672 := by
-    rw [card_aut hF, card_X' hF]
+    rw [card_aut hF, G28Model.card_X hF]
     ring
   have hRcard : Nat.card (R : Subgroup Y) = 3 ^ 6 := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp R.isPGroup
@@ -490,7 +489,7 @@ private theorem gElt_mem_of_inf_eq_bot_g28 (hF : Nat.card F = 8) {Y : Type} [Gro
       have h1 := yA_comm_QA M hq hF (MulAut.conj q) ⟨q, hq', rfl⟩
       have h2 : yA M (if j < 2 then tY1 else tY2) q = q := by
         apply conj_injective_X (K := F)
-        rw [← mul_conj_mul_inv_g28, ← h1, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
       have h3 := actHom_apply K ε r q
       rw [hr, h2] at h3
       change r * ((ε.symm q : K) : Y) = ((ε.symm q : K) : Y) * r
@@ -612,7 +611,7 @@ theorem threeFourTwoAt_g28 :
     (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group)
   rw [hqp, hqe] at hF
   have hF8 : Nat.card F = 8 := by rw [hF]; norm_num
-  have : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨M⟩ := exists_model (K := F) hF8
   let e₂ : (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group ≃* adjointGroup .G2 F :=
     e₁.trans ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans

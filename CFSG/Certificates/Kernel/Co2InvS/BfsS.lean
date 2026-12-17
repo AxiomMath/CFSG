@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Co2InvCheckInputs
 public import Certificates.Data.Kernel.MonsterB.BfsReplay
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -30,27 +33,18 @@ abbrev OSt :=
 @[expose] def init : OSt :=
   (#[idRows 22], #[0], #[0], #[], (∅ : Std.HashMap (Array Nat) Nat).insert (idRows 22) 0)
 
-theorem forIn_id_eq_foldl {α β : Type} (l : List α) (b : β) (f : α → β → Id (ForInStep β))
-    (g : β → α → β) (hf : ∀ a b, f a b = ForInStep.yield (g b a)) :
-    forIn l b f = l.foldl g b := by
-  induction l generalizing b with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.forIn_cons, hf, List.foldl_cons]
-    exact ih _
-
 theorem bfsS_eq (gens : Array (Array Nat)) (cap : Nat) :
     bfsS gens cap = (fun s : OSt => (⟨s.1, s.2.1, s.2.2.1, s.2.2.2.1, s.2.2.2.2⟩ : SEnum))
       ((List.range cap).foldl (outer gens) init) := by
   unfold bfsS
   simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
     Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, ← List.range_eq_range']
-  rw [forIn_id_eq_foldl (g := outer gens)]
+  rw [KS.Bfs.forIn_yield (g := outer gens)]
   · rfl
   · intro h s
     unfold outer
     split
-    · rw [forIn_id_eq_foldl (g := inner gens s.1[h]! h)]
+    · rw [KS.Bfs.forIn_yield (g := inner gens s.1[h]! h)]
       · rfl
       · intro j t
         unfold inner
@@ -60,14 +54,6 @@ theorem bfsS_eq (gens : Array (Array Nat)) (cap : Nat) :
 section Replay
 
 variable {gens : Array (Array Nat)} {N : Nat} {Lf : Nat → Array Nat} {Tf : Nat → Nat → Nat}
-
-theorem push_get_lt {α : Type} [Inhabited α] (a : Array α) (x : α) {j : Nat} (h : j < a.size) :
-    (a.push x)[j]! = a[j]! := by
-  rw [getElem!_pos (a.push x) j (by rw [Array.size_push]; omega), getElem!_pos a j h,
-    Array.getElem_push_lt h]
-
-theorem push_get_size {α : Type} [Inhabited α] (a : Array α) (x : α) : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by rw [Array.size_push]; omega), Array.getElem_push_eq]
 
 structure Pre (gens : Array (Array Nat)) (Lf : Nat → Array Nat) (m : Nat) (el : Array (Array Nat))
     (par lab : Array Nat) (pos : Std.HashMap (Array Nat) Nat) : Prop where
@@ -152,9 +138,9 @@ theorem inner_spec (hinj : ∀ a < N, ∀ b < N, Lf a = Lf b → a = b)
         dsimp only
         refine ⟨hp₁, by rw [Array.size_push, hs₁], fun j hj => ?_⟩
         rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-        · rw [push_get_lt _ _ (by omega)]
+        · rw [get!_push_lt _ _ (by omega)]
           exact hr₁ j hj
-        · rw [← hs₁, push_get_size]
+        · rw [← hs₁, get!_push_eq]
       · split at h
         ·
           next _ heq =>
@@ -171,21 +157,21 @@ theorem inner_spec (hinj : ∀ a < N, ∀ b < N, Lf a = Lf b → a = b)
           dsimp only
           have hsz := hp₁.size
           have hget : ∀ i < m₁, (el.push (mulRows 22 (Lf k) gens[n]!))[i]! = el[i]! :=
-            fun i hi => push_get_lt _ _ (by omega)
+            fun i hi => get!_push_lt _ _ (by omega)
           refine ⟨⟨by rw [Array.size_push, hsz], fun i hi => ?_, by rw [Array.size_push,
             hp₁.psize], by rw [Array.size_push, hp₁.lsize], fun i h0 hi => ?_, fun x i => ?_⟩,
             by rw [Array.size_push, hs₁], fun j hj => ?_⟩
           · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
             · rw [hget i hi]
               exact hp₁.elem i hi
-            · rw [← hsz, push_get_size, hsz, ← heq, hTe]
+            · rw [← hsz, get!_push_eq, hsz, ← heq, hTe]
           · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
             · obtain ⟨h1, h2, h3⟩ := hp₁.tree i h0 hi
-              rw [push_get_lt _ _ (by rw [hp₁.psize]; exact hi),
-                push_get_lt _ _ (by rw [hp₁.lsize]; exact hi), hget i hi, hget _ (by omega)]
+              rw [get!_push_lt _ _ (by rw [hp₁.psize]; exact hi),
+                get!_push_lt _ _ (by rw [hp₁.lsize]; exact hi), hget i hi, hget _ (by omega)]
               exact ⟨h1, h2, h3⟩
-            · rw [← hp₁.psize, push_get_size, hp₁.psize, ← hp₁.lsize, push_get_size,
-                hp₁.lsize, ← hsz, push_get_size, hsz, hget k (by omega), hx]
+            · rw [← hp₁.psize, get!_push_eq, hp₁.psize, ← hp₁.lsize, get!_push_eq,
+                hp₁.lsize, ← hsz, get!_push_eq, hsz, hget k (by omega), hx]
               exact ⟨by omega, by omega, rfl⟩
           · rw [Std.HashMap.getElem?_insert]
             by_cases hy : mulRows 22 (Lf k) gens[n]! = x
@@ -209,9 +195,9 @@ theorem inner_spec (hinj : ∀ a < N, ∀ b < N, Lf a = Lf b → a = b)
                 · exact ⟨hi, hie⟩
                 · exact absurd (by rw [← hie, ← heq, hTe]) hy
           · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-            · rw [push_get_lt _ _ (by omega)]
+            · rw [get!_push_lt _ _ (by omega)]
               exact hr₁ j hj
-            · rw [← hs₁, push_get_size, hsz, hs₁, heq]
+            · rw [← hs₁, get!_push_eq, hsz, hs₁, heq]
         · exact absurd h (by simp)
 
 theorem outer_spec (hinj : ∀ a < N, ∀ b < N, Lf a = Lf b → a = b)
@@ -274,9 +260,9 @@ theorem outer_spec (hinj : ∀ a < N, ∀ b < N, Lf a = Lf b → a = b)
     dsimp only at hp' hs' hr' ⊢
     refine ⟨hp', by rw [Array.size_push, hr.1], fun i hi => ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · rw [push_get_lt _ _ (by rw [hr.1]; exact hi)]
+    · rw [get!_push_lt _ _ (by rw [hr.1]; exact hi)]
       exact hr.2 i hi
-    · rw [← hr.1, push_get_size, hr.1]
+    · rw [← hr.1, get!_push_eq, hr.1]
       exact ⟨hs', hr'⟩
 
 theorem bfsS_replay (hinj : ∀ a < N, ∀ b < N, Lf a = Lf b → a = b)

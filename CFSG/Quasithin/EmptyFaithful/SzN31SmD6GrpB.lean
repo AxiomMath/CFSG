@@ -1,25 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Quasithin.SzN31
 
 namespace SmD6GrpB
-
-theorem mul_comm_of_card_dvd_nine {H : Type*} [Group H] (h : Nat.card H ∣ 9) (a b : H) :
-    a * b = b * a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨m, hm, hmcard⟩ :=
-    (Nat.dvd_prime_pow Nat.prime_three).1 (show Nat.card H ∣ 3 ^ 2 by simpa using h)
-  interval_cases m
-  · have hone : Nat.card H = 1 := by simpa using hmcard
-    have : Subsingleton H := (Nat.card_eq_one_iff_unique.1 hone).1
-    exact Subsingleton.elim _ _
-  · have : IsCyclic H := isCyclic_of_prime_card (p := 3) (by simpa using hmcard)
-    exact (inferInstance : IsMulCommutative H).is_comm.comm a b
-  · exact (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) hmcard).is_comm.comm a b
 
 theorem card_center_eq_three {G : Type*} [Group G] (hG : Nat.card G = 27)
     (hnc : ∃ u v : G, u * v ≠ v * u) : Nat.card (Subgroup.center G) = 3 := by
@@ -99,7 +87,7 @@ theorem closure_pair_eq_top {G : Type*} [Group G] (hG : Nat.card G = 27) {u v : 
     exact (pow_dvd_pow 3 (by omega : m ≤ 2)).trans (by norm_num)
   have huH : u ∈ Subgroup.closure ({u, v} : Set G) := Subgroup.subset_closure (by simp)
   have hvH : v ∈ Subgroup.closure ({u, v} : Set G) := Subgroup.subset_closure (by simp)
-  exact huv (congrArg Subtype.val (mul_comm_of_card_dvd_nine hcard ⟨u, huH⟩ ⟨v, hvH⟩))
+  exact huv (congrArg Subtype.val (CFSG.comm_of_card_dvd_nine hcard ⟨u, huH⟩ ⟨v, hvH⟩))
 
 theorem card_not_mem_add_card {G : Type*} [Group G] [Finite G] (C : Subgroup G) :
     Nat.card {v : G // v ∉ C} + Nat.card C = Nat.card G := by

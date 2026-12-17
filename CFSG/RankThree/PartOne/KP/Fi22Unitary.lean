@@ -9,58 +9,6 @@ namespace CFSG.RankThree.PartOne
 
 open CFSG.Fischer CFSG.Assembly.LowTwoRank Matrix
 
-theorem isIsom_iff_stated {A : Matrix (Fin 6) (Fin 6) F4} :
-    IsIsom A ↔ (A.map (· ^ 2))ᵀ * A = 1 := by
-  constructor
-  · intro h
-    ext a b
-    have hab := h (Pi.single b 1) (Pi.single a 1)
-    rw [herm_eq, herm_eq] at hab
-    simp only [mulVec_single_one] at hab
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply, Matrix.one_apply]
-    simp only [Pi.single_apply] at hab
-    have e2 : ∑ x : Fin 6, (if x = b then (1 : F4) else 0) * (if x = a then 1 else 0) ^ 2 =
-        if a = b then 1 else 0 := by
-      rw [Finset.sum_eq_single b]
-      · by_cases hba : b = a
-        · subst hba
-          simp
-        · simp [hba, Ne.symm hba]
-      · intro x _ hx
-        simp [hx]
-      · intro hb
-        exact absurd (Finset.mem_univ b) hb
-    rw [e2] at hab
-    rw [← hab]
-    exact Finset.sum_congr rfl fun x _ => by simp [Matrix.col_apply, mul_comm]
-  · intro h x y
-    rw [herm_eq, herm_eq]
-    have hh : ∀ a b : Fin 6, ∑ k, A k a ^ 2 * A k b = if a = b then 1 else 0 := fun a b => by
-      have := congrFun (congrFun h a) b
-      simpa [Matrix.mul_apply, Matrix.one_apply] using this
-    have e1 : ∀ k, ((A.mulVec y) k) ^ 2 = ∑ b, A k b ^ 2 * y b ^ 2 := fun k => by
-      rw [Matrix.mulVec, dotProduct, sum_pow_char 2]
-      simp only [mul_pow]
-    calc ∑ k, (A.mulVec x) k * ((A.mulVec y) k) ^ 2
-        = ∑ k, ∑ a, ∑ b, (x a * (y b) ^ 2) * (A k a * A k b ^ 2) := by
-          refine Finset.sum_congr rfl fun k _ => ?_
-          rw [e1 k]
-          simp only [Matrix.mulVec, dotProduct]
-          rw [Finset.sum_mul_sum]
-          exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
-      _ = ∑ a, ∑ b, (x a * (y b) ^ 2) * ∑ k, A k a * A k b ^ 2 := by
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun a _ => ?_
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun b _ => by rw [Finset.mul_sum]
-      _ = ∑ a, x a * (y a) ^ 2 := by
-          refine Finset.sum_congr rfl fun a _ => ?_
-          have hk : ∀ b, ∑ k, A k a * A k b ^ 2 = if b = a then 1 else 0 := fun b => by
-            rw [← hh b a]
-            exact Finset.sum_congr rfl fun k _ => mul_comm _ _
-          simp_rw [hk]
-          simp
-
 theorem statedSU_eq_SU0 : StatedSU 6 (2 ^ 1) F4 = SU0 := by
   apply le_antisymm
   · rw [StatedSU, Subgroup.closure_le]

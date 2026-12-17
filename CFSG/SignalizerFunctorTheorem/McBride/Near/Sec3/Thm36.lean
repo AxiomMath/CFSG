@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.ThetaUMem
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm36Aux6
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm36Aux5
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -98,12 +99,12 @@ theorem mem_cset_of_not_inf_le
   have hinfeq : X₁' ⊓ (X₂' ⊔ C) = X₂' := by
     refine le_antisymm (fun x hx => ?_) (le_inf hX₂'X₁' le_sup_left)
     obtain ⟨hxX₁', hxS⟩ := Subgroup.mem_inf.mp hx
-    obtain ⟨r, hr, c, hc', rfl⟩ := (Thm32.mem_sup_iff_mul hCn₂').mp hxS
+    obtain ⟨r, hr, c, hc', rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hCn₂').mp hxS
     have hcX₁' : c ∈ X₁' := by
       have := mul_mem (inv_mem (hX₂'X₁' hr)) hxX₁'
       simpa using this
     exact mul_mem hr (hCX₁' ⟨hcX₁', hc'⟩)
-  have hBchief := Thm33a.pair_chief hBpair
+  have hBchief := Thm32.chief_of_mem_iPairsY hBpair
   rw [hXD] at hBchief
   have hsup : X₁' ⊔ (X₂' ⊔ C) = X₁' ⊔ C :=
     le_antisymm (sup_le le_sup_left (sup_le (hX₂'X₁'.trans le_sup_left) le_sup_right))

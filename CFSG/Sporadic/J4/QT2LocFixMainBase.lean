@@ -44,15 +44,12 @@ theorem eta_moves_rep (hM : MatFacts) {ℓ c : ℕ} (hℓ : ℓ < 7)
   rw [rep_toVec hM hℓ, eta_smul_toRow hM] at h
   exact differs_toVec hd h
 
-private theorem rep_zero : rep 0 = w₀ := by
-  simp [rep, uElt, repPaths, pathElt]
-
-private theorem smul_rep_form (hM : MatFacts) {ℓ : ℕ} {h h' : J} (hh' : h' ∈ Hj) :
+public theorem smul_rep_form (hM : MatFacts) {ℓ : ℕ} {h h' : J} (hh' : h' ∈ Hj) :
     (h * (pathElt (repPaths.getD ℓ []))⁻¹ * h') • w₀ = h • rep ℓ := by
   rw [mul_smul, mul_smul, smul_root_of_mem_Hj hM hh', rep_eq]
   rfl
 
-private theorem fix2B_facts : ∀ l ∈ List.range' 1 4, ∀ c ∈ tMasks,
+public theorem fix2B_facts : ∀ l ∈ List.range' 1 4, ∀ c ∈ tMasks,
     differs (frApply (frTable (etaRows (uTab (locMats ()) (locInvs ())) 11 c))
       (pathVec (repPaths.getD l []))) (pathVec (repPaths.getD l [])) = true := by
   have h := chkFix2B_true

@@ -10,8 +10,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open Subgroup
 open scoped Matrix
-open CFSG.HardMathSupport.Solomon.Coordinator (i1020_adjoin i1020_isElemAbelian_zpowers
-  i1020_coprime_lift)
+open CFSG.HardMathSupport.Solomon.Coordinator (i1020_adjoin i1020_coprime_lift)
 open CFSG.HardMathSupport.Solomon.Coordinator.Generation228 (exists_fixed_mem_coset)
 
 section D
@@ -120,7 +119,7 @@ theorem uc22s206i_elem [Finite H] {Q : Subgroup H} [Q.Normal] {R : Subgroup ↥Q
     rwa [Set.toFinset_singleton, Finset.card_singleton] at h'
   have hout : ∀ v : Fin d → ZMod p, ∃ w ∈ W, w ∉ Submodule.span (ZMod p) {v} := by
     intro v
-    refine IsConcreteLE.not_le_iff_exists.mp fun hle => ?_
+    refine not_le_iff_exists_mem_notMem.mp fun hle => ?_
     have h' := (Submodule.finrank_mono hle).trans (hspan v)
     omega
   obtain ⟨w₀, hw₀, hw₀0⟩ := hout 0
@@ -150,7 +149,7 @@ theorem uc22s206i_elem [Finite H] {Q : Subgroup H} [Q.Normal] {R : Subgroup ↥Q
   have hzp : orderOf z = p := orderOf_eq_prime (hexp z) hz1
   have hr1 : r ≠ 1 := fun h' => hrz (by rw [h']; exact (zpowers z).one_mem)
   have hrp : orderOf r = p := orderOf_eq_prime (hexp r) hr1
-  obtain ⟨hE₀, hE₀card⟩ := i1020_adjoin hp (i1020_isElemAbelian_zpowers (hexp z)) (m := 1)
+  obtain ⟨hE₀, hE₀card⟩ := i1020_adjoin hp (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hexp z)) (m := 1)
     (by rw [Nat.card_zpowers, hzp, pow_one]) hrp hrz (by
       intro a ha
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha

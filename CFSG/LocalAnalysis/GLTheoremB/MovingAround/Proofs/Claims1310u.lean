@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -15,12 +16,6 @@ section CubeRoots
 
 variable {ω : K}
 
-theorem cubeRoot_one_add_add_sq (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1) : 1 + ω + ω ^ 2 = 0 := by
-  have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω3
-  rcases mul_eq_zero.1 h with h1 | h1
-  · exact absurd (sub_eq_zero.1 h1) hω1
-  · exact h1
-
 theorem ker_sub_one_eq_eigenspace (t : Module.End K V) :
     LinearMap.ker (t - 1) = t.eigenspace 1 := by
   ext v
@@ -30,7 +25,7 @@ theorem ker_sub_one_eq_eigenspace (t : Module.End K V) :
 theorem eq_zero_of_add_eigen (h3 : (3 : K) ≠ 0) (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
     (t : Module.End K V) {a b c : V} (ha : t a = a) (hb : t b = ω • b) (hc : t c = ω ^ 2 • c)
     (h : a + b + c = 0) : a = 0 ∧ b = 0 ∧ c = 0 := by
-  have hs := cubeRoot_one_add_add_sq hω1 hω3
+  have hs := one_add_omega_add_sq hω1 hω3
   have h1 : a + ω • b + ω ^ 2 • c = 0 := by
     have := congrArg t h
     rwa [map_add, map_add, ha, hb, hc, map_zero] at this
@@ -64,7 +59,7 @@ theorem exists_eigen_decomp (h3 : (3 : K) ≠ 0) (hω1 : ω ≠ 1) (hω3 : ω ^ 
     {u : V} (hu : u ∈ U) :
     ∃ u₀ u₁ u₂ : V, u₀ ∈ U ∧ u₁ ∈ U ∧ u₂ ∈ U ∧ t u₀ = u₀ ∧ t u₁ = ω • u₁ ∧ t u₂ = ω ^ 2 • u₂ ∧
       u₀ + u₁ + u₂ = u := by
-  have hs := cubeRoot_one_add_add_sq hω1 hω3
+  have hs := one_add_omega_add_sq hω1 hω3
   have htu : t (t (t u)) = u := by
     have := congrArg (fun f : Module.End K V => f u) ht
     simpa only [pow_three, mul_apply_eq_comp, one_apply_eq_self] using this

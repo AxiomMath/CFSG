@@ -47,20 +47,14 @@ public import Certificates.Certificate118
 public import Certificates.Certificate120
 public import Certificates.Certificate122
 public import Certificates.Certificate123
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTwE6Split
 import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTwE6
 import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylRest13Known
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -92,7 +86,7 @@ theorem ggFieldKLevel_twE6Dvd_of_fixKnown
     ∀ (p : ℕ) (lab : LargeEvenLabel), p.Prime → p ≠ 2 → LargeEvenInLambda2 lab →
       GGFieldOtherTwE6DvdLabel p lab → LargeEvenLabelAll lab (GGNbrWeylFieldKLevelComp p) := by
   intro p lab hp hp2 hlab ⟨hdvd, ht, hp5, hpq⟩
-  have hpq₀ : p ∣ 2 ^ (lab.n / p) - 1 := (ggFermat_dvd_two_pow_sub_one_iff hp hdvd).mp hpq
+  have hpq₀ : p ∣ 2 ^ (lab.n / p) - 1 := (ggDvd_two_pow_sub_one_iff hp hdvd).mp hpq
   have hn₀ : 1 ≤ lab.n / p := Nat.div_pos (Nat.le_of_dvd hlab.1 hdvd) hp.pos
   have hlab₀ : LargeEvenInLambda2 ⟨lab.tag, lab.rank, lab.n / p⟩ := by
     obtain ⟨t, l, n⟩ := lab

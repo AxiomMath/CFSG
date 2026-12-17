@@ -176,7 +176,7 @@ theorem card_sup_zU_F4 : Nat.card ↥(V ⊔ centerOf (fsuU T V)) = 16 := by
   obtain ⟨_, S⟩ := c.setting
   have hVN : V ≤ Subgroup.normalizer (centerOf (fsuU T V) : Set G) :=
     fun v hv => L14332.l32nH_le_normalizer_zU (c.ctx.U_le (c.ctx.V_U hv))
-  have h := L32NSet14.card_sup_mul_card_inf hVN
+  have h := L32A.TJ1.card_sup_mul_card_inf hVN
   rw [c.vZ, S.card_V_F4, c.card_zU, c.ctx.card_V1] at h
   omega
 
@@ -239,7 +239,7 @@ theorem eq_oTwoUpper_F4 : K = oTwoUpper (l32nH T V) := by
     refine (Subgroup.closure_le K).mpr fun y hy => ?_
     exact c.odd_mem y hy.1 (orderOf y) hy.2 (pow_orderOf_eq_one y)
   refine eq_oTwoUpper_of_pow_mem hKH (fun y hy => ?_)
-    (C2Nine.oTwoUpper_eq_of_perfect (perfect_of_mem_cComp c.comp)).symm
+    (A5.oTwoUpper_eq_of_perfect' (perfect_of_mem_cComp c.comp)).symm
   obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper (l32nH T V) hy
   exact ⟨k, hle hk⟩
 

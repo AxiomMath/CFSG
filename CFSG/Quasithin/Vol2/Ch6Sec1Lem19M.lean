@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.G6Transvection
 import all CFSG.Quasithin.Background.G6Transvection
 public import CFSG.Quasithin.Background.B1MoreQuot
 public import CFSG.Quasithin.Background.G6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -130,13 +133,13 @@ theorem actQX_mem_stabSub (g : ↥(normWZX W Z X)) : actQX hW Z X g ∈ stabSub 
   intro u
   constructor
   · intro hu
-    have h1 := G6.apply_mem_commV (X := imgQ hW Z X) (k := actQX hW Z X g⁻¹)
+    have h1 := commV_apply_mem_of_normalizes (Y := imgQ hW Z X) (c := actQX hW Z X g⁻¹)
       (fun x hx => actQX_conj_mem hW Z X g⁻¹ hx) hu
     have h2 : actQX hW Z X g⁻¹ (actQX hW Z X g u) = u := by
       rw [map_inv, ← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
     rwa [h2] at h1
   · intro hu
-    exact G6.apply_mem_commV (fun x hx => actQX_conj_mem hW Z X g hx) hu
+    exact commV_apply_mem_of_normalizes (fun x hx => actQX_conj_mem hW Z X g hx) hu
 
 @[expose] noncomputable def act0 : ↥(normWZX W Z X) →* MulAut ↥(V0 hW Z X) :=
   (resHom (V0 hW Z X)).comp ((actQX hW Z X).codRestrict _ (actQX_mem_stabSub hW Z X))
@@ -154,7 +157,7 @@ theorem actQX_sq_eq_one {g : ↥(normWZX W Z X)} (hg : (g : G) ∈ X) (h1 : act0
     actQX hW Z X (g ^ 2) = 1 := by
   refine MulEquiv.ext fun q => ?_
   set v := actQX hW Z X g q * q⁻¹ with hv
-  have hvV : v ∈ V0 hW Z X := G6.mem_commV_of_mem (actQX_mem_imgQ hW Z X hg) q
+  have hvV : v ∈ V0 hW Z X := AGLEmbeddingD2.GN.mem_commV_gen' (actQX_mem_imgQ hW Z X hg) q
   have hfix : actQX hW Z X g v = v := by
     have := congrArg (fun φ : MulAut ↥(V0 hW Z X) => ((φ ⟨v, hvV⟩ : ↥(V0 hW Z X)) :
       IntMod W hW ⧸ modSub hW Z)) h1
@@ -188,7 +191,7 @@ theorem card_modSub {C : Subgroup G} (hC : C ≤ W) : Nat.card (modSub hW C) = N
 omit [Finite G] in
 theorem card_imgSub_mul {C : Subgroup G} (hC : C ≤ W) :
     Nat.card (imgSub hW Z C) * Nat.card ↥(C ⊓ Z) = Nat.card C := by
-  have h := B1More.card_map_mul_card_inf_ker (modSub hW C) (QuotientGroup.mk' (modSub hW Z))
+  have h := S143.card_map_mul_card_inf_ker_of_hom (modSub hW C) (QuotientGroup.mk' (modSub hW Z))
   rw [QuotientGroup.ker_mk'] at h
   have e : modSub hW C ⊓ modSub hW Z = modSub hW (C ⊓ Z) := (Subgroup.comap_inf _ _ _).symm
   rw [e, card_modSub hW (inf_le_left.trans hC), card_modSub hW hC] at h
@@ -212,7 +215,7 @@ theorem card_commV_zpowers_act0 {C : Subgroup G} (hcard : Nat.card (imgSub hW Z 
   set A : Subgroup ↥(V0 hW Z X) := (imgSub hW Z C).comap (V0 hW Z X).subtype with hA
   have hle : commV (Subgroup.zpowers d) ≤ A := by
     rw [Subgroup.zpowers_eq_closure]
-    refine G6.commV_closure_le fun s hs v => ?_
+    refine FixVLat.commV_closure_le fun s hs v => ?_
     rw [Set.mem_singleton_iff] at hs
     subst hs
     show ((d v * v⁻¹ : ↥(V0 hW Z X)) : IntMod W hW ⧸ modSub hW Z) ∈ imgSub hW Z C
@@ -228,7 +231,7 @@ theorem card_commV_zpowers_act0 {C : Subgroup G} (hcard : Nat.card (imgSub hW Z 
     intro h0
     apply h1
     refine MulEquiv.ext fun v => ?_
-    have := G6.mem_commV_of_mem (Subgroup.mem_zpowers d) v
+    have := AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers d) v
     rw [h0, Subgroup.mem_bot, mul_inv_eq_one] at this
     exact this
   have hc1 : Nat.card (commV (Subgroup.zpowers d)) ≠ 1 := fun h =>
@@ -294,17 +297,17 @@ theorem isY619_sup (h : Hyp611Nat G T M L V n) {z : G} (hzS : z ∈ ch6ZS T L V)
     IsY619 T L V z (ch619I T L V ⊔ conjSub d⁻¹ T) := by
   have hTV : conjSub d⁻¹ T ≤ Subgroup.normalizer (V : Set G) := by
     have h1 := conjSub_mono d⁻¹ h.toHyp611.T_le_normalizer
-    rwa [← conjSub_normalizer, conjSub_eq_of_mem_normalizer'
+    rwa [← conjSub_normalizer, zl_conjSub_eq
       (Subgroup.inv_mem _ (h.toHyp611.L_le_normalizer hd.1))] at h1
   have hTZ : conjSub d⁻¹ T ≤ Subgroup.normalizer (ch6ZS T L V : Set G) := by
     have h1 := conjSub_mono d⁻¹ h.T_le_normalizer_ZS
-    rwa [← conjSub_normalizer, conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ hd.2)] at h1
+    rwa [← conjSub_normalizer, zl_conjSub_eq (Subgroup.inv_mem _ hd.2)] at h1
   have hTI : conjSub d⁻¹ T ≤ Subgroup.normalizer (ch619I T L V : Set G) :=
     L619.normalizer_I_of hTZ
   refine ⟨le_sup_left, sup_le (le_normalizer_conjClosure _ _) fun t ht =>
       L619.mem_normalizer_conjClosure (hTV ht) (hTI ht),
     sup_le (Subgroup.centralizer_le_normalizer _) hTZ,
-    sup_le (L619.centralizer_le_centralizer_singleton hzS) hTz⟩
+    sup_le (cent_le_cent_of_mem hzS) hTz⟩
 
 namespace Cfg619
 
@@ -313,7 +316,7 @@ include h
 
 theorem isElemAbelian_W (hab : IsMulCommutative ↥(conjClosure V (ch619I T L V))) (z : G) :
     IsElemAbelian 2 (ch619W T L V z) :=
-  B2F.isElemAbelian_mono inf_le_left
+  Fan86.Sigma3.elem_mono inf_le_left
     (L619.isElemAbelian_conjClosure h.toHyp611.isElemAbelian hab)
 
 variable {H : Subgroup G} (c : Cfg619 T L V H n y)
@@ -360,7 +363,7 @@ theorem act0_eq_one_iff (h432 : Stmt4_3_2) {z : G} (hz : Z619 T L V H y z) {Y : 
     have hRX : R ≤ X := inf_le_right
     have hXR : X ≤ Subgroup.normalizer (R : Set G) := by
       intro g hg
-      refine mem_normalizer_of_forall_conj_mem_of_le fun r hr => ?_
+      refine od_mem_normalizer_of_conj_subset fun r hr => ?_
       obtain ⟨⟨r', hr', hrr⟩, hrX⟩ := hr
       refine ⟨⟨⟨g, hXN hg⟩ * r' * ⟨g, hXN hg⟩⁻¹, ?_, ?_⟩,
         X.mul_mem (X.mul_mem hg hrX) (X.inv_mem hg)⟩
@@ -404,7 +407,7 @@ theorem pCoreOf_img0_eq_bot (h432 : Stmt4_3_2) {z : G} (hz : Z619 T L V H y z)
   have hRX : R ≤ X := inf_le_right
   have hXR : X ≤ Subgroup.normalizer (R : Set G) := by
     intro g hg
-    refine mem_normalizer_of_forall_conj_mem_of_le fun r hr => ?_
+    refine od_mem_normalizer_of_conj_subset fun r hr => ?_
     obtain ⟨⟨r', hr', hrr⟩, hrX⟩ := hr
     refine ⟨⟨⟨g, hXN hg⟩ * r' * ⟨g, hXN hg⟩⁻¹, ?_, ?_⟩,
       X.mul_mem (X.mul_mem hg hrX) (X.inv_mem hg)⟩
@@ -444,7 +447,7 @@ theorem card_imgSub_conj_ZE {z : G} (hz : Z619 T L V H y z) {Y : Subgroup G}
   have hCW := c.conj_ZE_le_W h hz.ne_one hz.eq_inf hz.eq_comm (hY.le_normalizer_W hg)
   have h1 := L619.card_imgSub_mul hW (ch6ZS T L V) hCW
   have hC : Nat.card (conjSub g (conjSub y (ch6ZS T L V))) = 4 := by
-    rw [card_conjSub', card_conjSub', h.toHyp611Nat.card_ZS, c.n_eq]
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, GH74.QTGen4.DSGen4.dsa6_card_conjSub, h.toHyp611Nat.card_ZS, c.n_eq]
     norm_num
   have hinf := conj_ZE_inf_ZS hz.eq_inf (hY.le_normalizer_ZS hg) (hY.le_centralizer_z hg)
   have hz2 : Nat.card (Subgroup.zpowers z) = 2 := by
@@ -524,7 +527,7 @@ theorem commV_img0_eq_top (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
         push Not at hcon
         exact h1 (MulEquiv.ext hcon)
       set m₀ := L619.act0 hW (ch6ZS T L V) X ⟨g * e * g⁻¹, hxN⟩ v * v⁻¹ with hm₀
-      have hm₀K : m₀ ∈ commV K := G6.mem_commV_of_mem (L619.act0_mem_img0 hW _ X hxX) v
+      have hm₀K : m₀ ∈ commV K := AGLEmbeddingD2.GN.mem_commV_gen' (L619.act0_mem_img0 hW _ X hxX) v
       have hm₀M : (m₀ : IntMod (ch619W T L V z) hW ⧸ L619.modSub hW (ch6ZS T L V)) ∈ Mq :=
         ⟨m₀, hm₀K, rfl⟩
       have hm₀C : (m₀ : IntMod (ch619W T L V z) hW ⧸ L619.modSub hW (ch6ZS T L V)) ∈
@@ -558,7 +561,7 @@ theorem commV_img0_eq_top (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
     have : x' = x := Subtype.ext hxx
     rw [← this]
     exact hx'
-  have hV0 : L619.V0 hW (ch6ZS T L V) X ≤ Mq := G6.commV_le_iff.mpr fun k hk q => hle hk q
+  have hV0 : L619.V0 hW (ch6ZS T L V) X ≤ Mq := FixVLat.commV_le_iff.mpr fun k hk q => hle hk q
   rw [eq_top_iff]
   rintro v -
   obtain ⟨v', hv', hvv⟩ := hV0 v.2

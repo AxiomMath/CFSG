@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBCDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,28 +11,14 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
 
-lemma ggQ2x_two_div_neg (d : ZMod 3) (hd : d ≠ 0) : (2 : ZMod 3) / d = -d := by
-  have hdd : d * d = 1 := by revert d; decide
-  have hinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdd
-  have h2 : (2 : ZMod 3) = -1 := by decide
-  rw [div_eq_mul_inv, hinv, h2]
-  exact neg_one_mul d
-
 lemma ggQ2x_scalar_refl (d x y z : ZMod 3) (hd : d ≠ 0) :
     x - ((2 / d) * y) * z = x + (y * d) * z := by
-  rw [ggQ2x_two_div_neg d hd]
+  rw [ggQ2_DW_two_div d hd]
   exact (by decide : ∀ d x y z : ZMod 3, x - (-d * y) * z = x + (y * d) * z) d x y z
-
-lemma ggQ2x_mul_self_eq_one (x : ZMod 3) (hx : x ≠ 0) : x * x = 1 := by
-  revert hx; revert x; decide
 
 lemma ggQ2x_scalar_a (x y : ZMod 3) : x + (x - y) * 2 = y := by revert x y; decide
 
 lemma ggQ2x_scalar_b (x y : ZMod 3) : y + (x - y) * 2 * (-1) = x := by revert x y; decide
-
-lemma ggQ2x_ggBCDot_apply {n : ℕ} (c v : GGBCV n) : ggBCDot c v = c ⬝ᵥ v := by
-  simp only [ggBCDot, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.proj_apply, smul_eq_mul]
-  rfl
 
 lemma ggQ2x_ggBCRefl_apply {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) (v : GGBCV n) :
     ggBCRefl c hc v = v + ((c ⬝ᵥ v) * (c ⬝ᵥ c)) • c := by
@@ -41,61 +30,10 @@ lemma ggQ2x_ggBCRefl_apply {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) (v : 
     ggQ2x_ggBCDot_apply]
   exact ggQ2x_scalar_refl (c ⬝ᵥ c) (v j) (c ⬝ᵥ v) (c j) hc
 
-lemma ggQ2x_dot_self_eq_wt {n : ℕ} (v : GGBCV n) : v ⬝ᵥ v = (ggBCWt v : ZMod 3) := by
-  have hsq : ∀ x : ZMod 3, x * x = if x = 0 then 0 else 1 := by decide
-  simp only [ggBCWt]
-  rw [Finset.natCast_card_filter]
-  rw [dotProduct]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [hsq]
-  by_cases h : v i = 0 <;> simp [h]
-
 lemma ggQ2x_wt_eq_of_full {n : ℕ} {v : GGBCV n} (hv : ∀ i, v i ≠ 0) : ggBCWt v = n := by
   unfold ggBCWt
   rw [Finset.filter_true_of_mem (fun i _ => hv i)]
   simp [Fintype.card_fin]
-
-lemma ggQ2x_wt_single {n : ℕ} (i : Fin n) :
-    ggBCWt (Pi.single i (1 : ZMod 3) : GGBCV n) = 1 := by
-  unfold ggBCWt
-  have hset : Finset.univ.filter (fun j => (Pi.single i (1 : ZMod 3) : GGBCV n) j ≠ 0)
-      = {i} := by
-    ext j
-    rw [Finset.mem_filter, Finset.mem_singleton]
-    constructor
-    · rintro ⟨-, h⟩
-      by_contra hji
-      exact h (Pi.single_eq_of_ne (M := fun _ => ZMod 3) hji (1 : ZMod 3))
-    · rintro rfl
-      exact ⟨Finset.mem_univ _, by simp⟩
-  rw [hset, Finset.card_singleton]
-
-lemma ggQ2x_wt_sub_single {n : ℕ} (a b : Fin n) (hab : a ≠ b) :
-    ggBCWt (Pi.single a 1 - Pi.single b 1 : GGBCV n) = 2 := by
-  unfold ggBCWt
-  have hset : Finset.univ.filter
-      (fun j => (Pi.single a 1 - Pi.single b 1 : GGBCV n) j ≠ 0) = {a, b} := by
-    ext j
-    rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨-, h⟩
-      by_contra hcon
-      push Not at hcon
-      obtain ⟨hja, hjb⟩ := hcon
-      exact h (by rw [Pi.sub_apply,
-        Pi.single_eq_of_ne (M := fun _ => ZMod 3) hja,
-        Pi.single_eq_of_ne (M := fun _ => ZMod 3) hjb, sub_self])
-    · rintro (rfl | rfl)
-      · refine ⟨Finset.mem_univ _, ?_⟩
-        rw [Pi.sub_apply, Pi.single_eq_same,
-          Pi.single_eq_of_ne (M := fun _ => ZMod 3) hab]
-        decide
-      · refine ⟨Finset.mem_univ _, ?_⟩
-        rw [Pi.sub_apply, Pi.single_eq_same,
-          Pi.single_eq_of_ne (M := fun _ => ZMod 3) (Ne.symm hab)]
-        decide
-  rw [hset, Finset.card_pair hab]
 
 lemma ggQ2x_sub_single_apply_same {n : ℕ} (a b : Fin n) (hab : a ≠ b) :
     (Pi.single a 1 - Pi.single b 1 : GGBCV n) a = 1 := by
@@ -236,7 +174,7 @@ lemma ggQ2x_zero_coord_is_root {n : ℕ} [NeZero n] (Z : Set (GGBCV n))
     exact h rfl
   have hz'4 : 4 ≤ ggBCWt z' := by omega
   have hsupp : (Finset.univ.filter (fun i => z' i ≠ 0)).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro he
     have : ggBCWt z' = 0 := by simp [ggBCWt, he]
     omega
@@ -319,7 +257,7 @@ lemma ggQ2x_full_support_false {n : ℕ} [NeZero n] (hn : 5 ≤ n) (Z : Set (GGB
     have hzρ : z ⬝ᵥ rho = 2 := by
       rw [hrho_def, dotProduct_add, dotProduct_smul, dotProduct_smul, dotProduct_single_one,
         dotProduct_single_one, smul_eq_mul, smul_eq_mul,
-        ggQ2x_mul_self_eq_one (z 0) (hfull 0), ggQ2x_mul_self_eq_one (z j) (hfull j)]
+        zmod3_sq_eq_one (z 0) (hfull 0), zmod3_sq_eq_one (z j) (hfull j)]
       decide
     have hs_eq : ggBCRefl z hz0 rho = fun m => rho m + 2 * z m := by
       funext m
@@ -404,3 +342,102 @@ end CFSG.StandardType
 
 end
 
+namespace CFSG.StandardType
+
+public lemma ggQ2xQD_refl_smul {n : ℕ} (a : ZMod 3) (ha : a ≠ 0) (c : GGBCV n)
+    (hc : c ⬝ᵥ c ≠ 0) (hac : (a • c) ⬝ᵥ (a • c) ≠ 0) :
+    ggBCRefl (a • c) hac = ggBCRefl c hc := by
+  ext v
+  rw [ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
+  have h1 : (a • c) ⬝ᵥ v = a * (c ⬝ᵥ v) := by rw [smul_dotProduct, smul_eq_mul]
+  have h2 : (a • c) ⬝ᵥ (a • c) = c ⬝ᵥ c := by
+    rw [smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+    rw [show a * (a * (c ⬝ᵥ c)) = c ⬝ᵥ c by
+      rw [← mul_assoc, zmod3_sq_eq_one a ha, one_mul]]
+  rw [h1, h2, smul_smul]
+  rw [show a * (c ⬝ᵥ v) * (c ⬝ᵥ c) * a = c ⬝ᵥ v * (c ⬝ᵥ c) by
+    rw [show a * (c ⬝ᵥ v) * (c ⬝ᵥ c) * a = (a * a) * (c ⬝ᵥ v * (c ⬝ᵥ c)) by ring,
+      zmod3_sq_eq_one a ha, one_mul]]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma ggQ2xP_hc_sub {m : ℕ} (i j : Fin m) (hij : i ≠ j) :
+    ((Pi.single i (1 : ZMod 3) : GGBCV m) -
+      (Pi.single j (1 : ZMod 3) : GGBCV m)) ⬝ᵥ
+      ((Pi.single i (1 : ZMod 3) : GGBCV m) -
+        (Pi.single j (1 : ZMod 3) : GGBCV m)) ≠ 0 := by
+  simpa only [ggQ2x_sub_single_norm i j hij] using (by decide : (2 : ZMod 3) ≠ 0)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma ggQ2xS_refl_isometry {m : ℕ} (c : GGBCV m) (hc : c ⬝ᵥ c ≠ 0)
+    (x y : GGBCV m) :
+    (ggBCRefl c hc x) ⬝ᵥ (ggBCRefl c hc y) = x ⬝ᵥ y := by
+  have hcast : ∀ z : ZMod 3, z ≠ 0 → z * z = 1 := by decide
+  have hdd : (c ⬝ᵥ c) * (c ⬝ᵥ c) = 1 := hcast _ hc
+  rw [ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
+  simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul]
+  rw [dotProduct_comm (c : GGBCV m) x, dotProduct_comm (c : GGBCV m) y]
+  rw [ggWAutD_iso_scalar (x ⬝ᵥ y) (c ⬝ᵥ c) (x ⬝ᵥ c) (y ⬝ᵥ c) hdd]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma ggQ2xFN_refl_conj_isom {n : ℕ} (a : GGBCV n ≃ₗ[ZMod 3] GGBCV n)
+    (z : GGBCV n) (hz : z ⬝ᵥ z ≠ 0)
+    (ha : ∀ u v, (a u) ⬝ᵥ (a v) = u ⬝ᵥ v) :
+    ∃ hz' : (a z) ⬝ᵥ (a z) ≠ 0, a * ggBCRefl z hz * a.symm = ggBCRefl (a z) hz' := by
+  have haz : (a z) ⬝ᵥ (a z) ≠ 0 := by rw [ha z z]; exact hz
+  refine ⟨haz, ?_⟩
+  apply LinearEquiv.ext
+  intro v
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, CFSG.StandardType.ggQ2x_ggBCRefl_apply, CFSG.StandardType.ggQ2x_ggBCRefl_apply,
+    map_add, LinearEquiv.apply_symm_apply, map_smul]
+  have h1 : (a z) ⬝ᵥ v = z ⬝ᵥ a.symm v := by
+    calc (a z) ⬝ᵥ v = (a z) ⬝ᵥ a (a.symm v) := by rw [LinearEquiv.apply_symm_apply]
+      _ = z ⬝ᵥ a.symm v := ha z (a.symm v)
+  have h2 : (a z) ⬝ᵥ (a z) = z ⬝ᵥ z := ha z z
+  rw [h1, h2]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma ggQ2xFN_bc_refl_invol {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0)
+    (v : GGBCV n) : ggBCRefl c hc (ggBCRefl c hc v) = v := by
+  have hψ : ((2 / (c ⬝ᵥ c)) • ggBCDot c : Module.Dual (ZMod 3) (GGBCV n)) c = 2 := by
+    rw [LinearMap.smul_apply, CFSG.StandardType.ggQ2x_ggBCDot_apply, smul_eq_mul]
+    exact div_mul_cancel₀ 2 hc
+  have h1 : ggBCRefl c hc = Module.reflection hψ := by
+    unfold ggBCRefl
+    congr 1
+  simpa [h1] using Module.involutive_reflection hψ v
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma ggWAutD_refl_mul_self {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) :
+    ggBCRefl c hc * ggBCRefl c hc = 1 := by
+  ext v
+  rw [mul_apply_eq_comp, ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
+  have hd : (c ⬝ᵥ c) * (c ⬝ᵥ c) = 1 := by
+    have hcast : ∀ z : ZMod 3, z ≠ 0 → z * z = 1 := by decide
+    exact hcast _ hc
+  have hdot : c ⬝ᵥ (v + ((c ⬝ᵥ v) * (c ⬝ᵥ c)) • c) =
+      2 * (c ⬝ᵥ v) := by
+    rw [dotProduct_add, dotProduct_smul, smul_eq_mul, mul_assoc, hd, mul_one]
+    ring
+  rw [hdot]
+  have hsc : ∀ x d : ZMod 3, x * d + (2 * x) * d = 0 := by decide
+  rw [add_assoc, ← add_smul,
+    show (c ⬝ᵥ v) * (c ⬝ᵥ c) + (2 * (c ⬝ᵥ v)) * (c ⬝ᵥ c) = 0 from
+      hsc (c ⬝ᵥ v) (c ⬝ᵥ c)]
+  simp
+
+end CFSG.StandardType

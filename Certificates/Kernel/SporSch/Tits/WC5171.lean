@@ -6,6 +6,8 @@ public import Certificates.Kernel.LocalComp.Child3Lemmas
 public import CFSG.Certificates.Kernel.LocalQTCovTPrim
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.Schreier.TitsInvCheck
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
+import CFSG.Shared.Sporadic.Schreier.TitsInvCheck
 
 public section
 
@@ -27,22 +29,12 @@ open CertificateChecks.KernelSporSch.TitsAbel
     (!(Nat.beq (pc g Y) (pc Y g) && Nat.beq (pc g Z) (pc Z g)) || Nat.beq g I || Nat.beq g X ||
       Nat.beq g (pc X X))
 
-theorem wordK_eq {wd : List Int} (hl : lettersK 13 wd = true) :
-    wordEqK 1755 11 (mask 11) (pidn 1755 11) TitsD.S TitsD.SI 13 wd (wK wd) = true := by
-  have e : Nat.beq (wordK 1755 11 (mask 11) (pidn 1755 11) TitsD.S TitsD.SI wd) (wK wd) = true :=
-    Nat.beq_refl _
-  unfold wordEqK
-  rw [hl, e]; rfl
-
 theorem wa {wd : List Int} (hl : lettersK 13 wd = true) :
     wordArr 1755 titsDerivedArrs wd = unpack 1755 11 (wK wd) :=
-  wa_eq (wordK_eq hl)
+  wa_eq (TitsSyl.wordK_eq hl)
 
-theorem hI : unpack 1755 11 I = idA 1755 := CFSG.KC.LQT.Cov.T.unpack_pidn (by norm_num) (by norm_num)
+theorem hI : unpack 1755 11 I = idA 1755 := SporSch.unpack_pidn₀ (by norm_num) (by norm_num)
 
-theorem lX : lettersK 13 xWord = true := by quickRfl
-theorem lY : lettersK 13 yWord = true := by quickRfl
-theorem lZ : lettersK 13 zWord = true := by quickRfl
 theorem lU : lettersK 13 (titsUWord ++ titsUInvWord) = true := by quickRfl
 theorem lS : sylWords.all (lettersK 13) = true := by quickRfl
 
@@ -72,7 +64,7 @@ theorem wcP_sound {w : List Int} (hl : lettersK 13 w = true)
   obtain ⟨hc, h⟩ := h
   have cg : CnN 1755 11 (wK w) := hc
   unfold commA titsYArr titsZArr titsXArr
-  rw [wa hl, wa lY, wa lZ, wa lX, ← hI, compA_unpackN cg cY, compA_unpackN cY cg,
+  rw [wa hl, wa TitsSyl.lY, wa TitsSyl.lZ, wa TitsSyl.lX, ← hI, compA_unpackN cg cY, compA_unpackN cY cg,
     compA_unpackN cg cZ, compA_unpackN cZ cg, compA_unpackN cX cX,
     eqA_unpackN (canon_pcN cg cY) (canon_pcN cY cg), eqA_unpackN (canon_pcN cg cZ) (canon_pcN cZ cg),
     eqA_unpackN cg cI, eqA_unpackN cg cX, eqA_unpackN cg (canon_pcN cX cX)]
@@ -96,7 +88,7 @@ theorem titsWC_true : titsWCCheck = true := by
   have h7 : (!(eqA 1755 titsYArr (idA 1755)) && !(eqA 1755 titsYArr titsXArr) &&
       !(eqA 1755 titsYArr (compA 1755 titsXArr titsXArr))) = true := by
     unfold titsYArr titsXArr
-    rw [wa lY, wa lX, ← hI, compA_unpackN cX cX, eqA_unpackN cY cI, eqA_unpackN cY cX,
+    rw [wa TitsSyl.lY, wa TitsSyl.lX, ← hI, compA_unpackN cX cX, eqA_unpackN cY cI, eqA_unpackN cY cX,
       eqA_unpackN cY (canon_pcN cX cX)]
     exact kY
   unfold titsWCCheck

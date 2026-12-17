@@ -46,7 +46,7 @@ theorem eq_deltaZero_of_le_sSup148 {A : Subgroup G} {LB : Subgroup G → Subgrou
   obtain ⟨hVK, hVinv, hVA⟩ := hV
   have hVH : V ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
     hVK.trans (hKLb.trans ((le_centralizer_of_mem_thetaComponentsAt hLb).trans
-      (centralizer_singleton_le_normalizer_zpowers b)))
+      (ggCentralizer_le_normalizer_zpowers b)))
   exact le_deltaZero ⟨mem_scriptQ_of_le_normalizer148 h142 hbΩ hVH hVinv, hVA⟩ hVK
 
 end Item148Point

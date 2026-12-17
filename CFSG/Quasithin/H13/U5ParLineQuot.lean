@@ -132,7 +132,7 @@ private theorem alpha_ker (hf : 2 ≤ f) :
   · intro hx
     have hxS : ((perfEquiv h hf).symm x : hypSU h 2 1) ∈ Ssub h :=
       (lnSL_eq_one_iff h _).1 hx
-    rw [← mem_openPCoreOf_iff x, pCoreOf_perfectCore_u5LnP h hf]
+    rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x, pCoreOf_perfectCore_u5LnP h hf]
     have hxeq : (x : hypPSU h 2 1) = hypProj h 2 1 ((perfEquiv h hf).symm x : hypSU h 2 1) := by
       have h := perfEquiv_apply h hf ((perfEquiv h hf).symm x)
       rwa [MulEquiv.apply_symm_apply] at h
@@ -140,7 +140,7 @@ private theorem alpha_ker (hf : 2 ≤ f) :
     exact Subgroup.mem_map_of_mem _ hxS
   · intro hx
     have hxpo : (x : hypPSU h 2 1) ∈ CFSG.Open.pCoreOf 2 (perfectCore (u5LnP h)) :=
-      (mem_openPCoreOf_iff x).2 hx
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).2 hx
     rw [pCoreOf_perfectCore_u5LnP h hf] at hxpo
     obtain ⟨s, hsS, hπs⟩ := hxpo
     have hxR : (x : hypPSU h 2 1) ∈ (Ssub h ⊔ N₁sub h).map (hypProj h 2 1) := by

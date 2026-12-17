@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitEndRankOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoData
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitEndRankTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

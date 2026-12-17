@@ -11,6 +11,7 @@ import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
 import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -70,18 +71,10 @@ theorem canon_pc {p q : ℕ} (hp : canonK 276 9 (mask 9) (276 * 9) p = true)
     canonK 276 9 (mask 9) (276 * 9) (pc p q) = true :=
   CFSG.KC.BfsPin.canonK_pcomp hp hq
 
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 private theorem unpack_get' (P : ℕ) {p : ℕ} (hp : p < 276) : (unpack 276 9 P)[p]! = pt P p := by
   unfold unpack
   rw [getElem!_pos _ p (by rw [Array.size_ofFn]; exact hp), Array.getElem_ofFn]
   rfl
-
-private theorem compA_get (t u : Array ℕ) {p : ℕ} (hp : p < 276) :
-    (compA 276 t u)[p]! = t[u[p]!]! := by
-  unfold compA
-  rw [getElem!_pos _ p (by rw [Array.size_ofFn]; exact hp), Array.getElem_ofFn]
 
 private theorem pt_lt {P : ℕ} (h : canonK 276 9 (mask 9) (276 * 9) P = true) {p : ℕ}
     (hp : p < 276) : pt P p < 276 :=
@@ -99,12 +92,12 @@ private theorem hKey_unpack (X : ℕ) : hKey (unpack 276 9 X) = keyR X := by
   rw [keyOf2, unpack_get' X (p := 0) (by norm_num), unpack_get' X (p := 1) (by norm_num)]
   rfl
 
-private theorem key4_unpack (X : ℕ) : keyOf [0, 1, 2, 3] (unpack 276 9 X) = key4 X := by
+public theorem key4_unpack (X : ℕ) : keyOf [0, 1, 2, 3] (unpack 276 9 X) = key4 X := by
   rw [keyOf4, unpack_get' X (p := 0) (by norm_num), unpack_get' X (p := 1) (by norm_num),
     unpack_get' X (p := 2) (by norm_num), unpack_get' X (p := 3) (by norm_num)]
   rfl
 
-private theorem lex_iff (a b c d : ℕ) : lexLtK a b c d = true ↔ a < c ∨ (a = c ∧ b < d) := by
+public theorem lex_iff (a b c d : ℕ) : lexLtK a b c d = true ↔ a < c ∨ (a = c ∧ b < d) := by
   have e1 : Nat.blt a c = decide (a < c) :=
     Bool.eq_iff_iff.mpr (by rw [Nat.blt_eq, decide_eq_true_iff])
   have e2 : Nat.beq a c = decide (a = c) :=
@@ -198,7 +191,7 @@ theorem bfsC_sound {N c : ℕ} {G : Array (Array ℕ)} {t₀ : Array ℕ}
     unfold stepC at h
     obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
-    rw [strictB_eq'] at h
+    rw [C690.gcSB] at h
     obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h
     have hL : L k < 7 := Nat.blt_eq.mp h2
     refine ⟨Nat.blt_eq.mp h1, hL, ?_⟩
@@ -209,7 +202,7 @@ theorem bfsC_sound {N c : ℕ} {G : Array (Array ℕ)} {t₀ : Array ℕ}
       (stC G i (unpack 276 9 (E q)))[p]! = cpt GP GIP E q i p := by
     intro q hq i hi p hp
     unfold stC
-    rw [hGI i hi, hG i hi, compA_get _ _ hp, compA_get _ _ hp, unpack_get' (GP i) hp,
+    rw [hGI i hi, hG i hi, CFSG.KC.E3.compA_get3 _ _ hp, E3.compA_get3 _ _ hp, unpack_get' (GP i) hp,
       unpack_get' (E q) (pt_lt (hGc i hi).1 hp),
       unpack_get' (GIP i) (pt_lt (hE q hq) (pt_lt (hGc i hi).1 hp))]
     rfl
@@ -233,7 +226,7 @@ theorem bfsC_sound {N c : ℕ} {G : Array (Array ℕ)} {t₀ : Array ℕ}
       have h := hcl (e / 7) hq (e % 7) hi
       unfold cloC at h
       have ee : Nat.add (Nat.mul 7 (e / 7)) (e % 7) = e := Nat.div_add_mod e 7
-      rw [ee, strictB_eq'] at h
+      rw [ee, C690.gcSB] at h
       obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
       obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
       have hKc : K e < c := Nat.blt_eq.mp h1
@@ -325,7 +318,7 @@ private abbrev RelR (s : CFSG.KS.KeyBfsG.GSt (Array ℕ)) (t : RSt) : Prop :=
 private theorem small_compA {t : Array ℕ} (ht : Small t) (u : Array ℕ) : Small (compA 276 t u) := by
   intro p
   by_cases hp : p < 276
-  · rw [compA_get _ _ hp]
+  · rw [CFSG.KC.E3.compA_get3 _ _ hp]
     exact ht _
   · rw [getElem!_neg _ p (by unfold compA; rw [Array.size_ofFn]; exact hp)]
     exact Nat.zero_lt_succ _
@@ -445,10 +438,10 @@ private theorem rel_inner (G : Array (Array ℕ)) {h j : ℕ} {s : CFSG.KS.KeyBf
     · dsimp only at hi ⊢
       rw [Array.size_push] at hi
       rcases Nat.lt_or_ge i HL'.size with a | a
-      · rw [CFSG.KS.KeyBfs.push_lt a]
+      · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a]
         exact hsm i a
       · have : i = HL'.size := by omega
-        rw [this, CFSG.KS.KeyBfs.push_eq]
+        rw [this, BfsReplay.push_eq]
         exact hy
     · dsimp only
       rw [hget x hx, Std.HashSet.contains_insert, Bool.or_eq_true, beq_iff_eq]
@@ -464,11 +457,11 @@ private theorem rel_inner (G : Array (Array ℕ)) {h j : ℕ} {s : CFSG.KS.KeyBf
       rw [hget x hx] at hne ⊢
       rw [Array.size_push]
       by_cases e : x = hKey y
-      · rw [ite_eq_left e, Nat.add_sub_cancel, CFSG.KS.KeyBfs.push_eq]
+      · rw [ite_eq_left e, Nat.add_sub_cancel, BfsReplay.push_eq]
         exact ⟨Nat.lt_succ_self _, e.symm⟩
       · rw [ite_eq_right e] at hne ⊢
         obtain ⟨a, b⟩ := hP2 x hx hne
-        rw [CFSG.KS.KeyBfs.push_lt a]
+        rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a]
         exact ⟨by omega, b⟩
     · dsimp only at hi ⊢
       rw [Array.size_push] at hi
@@ -478,14 +471,14 @@ private theorem rel_inner (G : Array (Array ℕ)) {h j : ℕ} {s : CFSG.KS.KeyBf
         rw [hget z hz, ite_eq_right e]
         exact hne
       rcases Nat.lt_or_ge i HL'.size with a | a
-      · rw [CFSG.KS.KeyBfs.push_lt a]
+      · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a]
         have hzk := small_hKey (hsm i a)
         by_cases e : hKey HL'[i]! = hKey y
         · rw [hget _ hzk, ite_eq_left e]
           omega
         · exact hz _ hzk e (hP1 i a)
       · have : i = HL'.size := by omega
-        rw [this, CFSG.KS.KeyBfs.push_eq, hget _ hk, ite_eq_left rfl]
+        rw [this, BfsReplay.push_eq, hget _ hk, ite_eq_left rfl]
         omega
 
 private theorem rel_outer (G : Array (Array ℕ)) {h : ℕ} {s : CFSG.KS.KeyBfsG.GSt (Array ℕ)}
@@ -565,7 +558,7 @@ private theorem bfsR_main {N c : ℕ} {G : Array (Array ℕ)} {GP E P L K S SI :
       have h := hcl (e / 3) hq (e % 3) hi
       unfold cloR at h
       have ee : Nat.add (Nat.mul 3 (e / 3)) (e % 3) = e := Nat.div_add_mod e 3
-      rw [ee, strictB_eq'] at h
+      rw [ee, C690.gcSB] at h
       obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
       obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
       have hKc : K e < c := Nat.blt_eq.mp h1
@@ -576,7 +569,7 @@ private theorem bfsR_main {N c : ℕ} {G : Array (Array ℕ)} {GP E P L K S SI :
         have hp1 := pt_lt (hGc _ hi) (p := 1) (by norm_num)
         rw [hKey_unpack, hG _ hi]
         unfold hKey
-        rw [keyOf2, compA_get _ _ (p := 0) (by norm_num), compA_get _ _ (p := 1) (by norm_num),
+        rw [keyOf2, CFSG.KC.E3.compA_get3 _ _ (p := 0) (by norm_num), E3.compA_get3 _ _ (p := 1) (by norm_num),
           unpack_get' (GP _) (p := 0) (by norm_num), unpack_get' (GP _) (p := 1) (by norm_num),
           unpack_get' (E _) hp0, unpack_get' (E _) hp1, Nat.eq_of_beq_eq_true h2]
         rfl

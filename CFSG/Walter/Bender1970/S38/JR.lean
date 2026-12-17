@@ -5,6 +5,8 @@ public import CFSG.Walter.Bender1970.S3.PGroupFStar
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Adapters.GeneralizedFitting
 public import CFSG.Walter.Bender1970.S38.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,20 +16,6 @@ open CFSG.GorensteinWalter
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_centralizer_generalizedFitting_le (H : Subgroup G) :
-    H ⊓ Subgroup.centralizer (generalizedFittingSubgroupOf H : Set G) ≤
-      generalizedFittingSubgroupOf H := by
-  rintro x ⟨hxH, hxC⟩
-  rw [← generalizedFittingSubgroupOf_subgroup_top_eq H]
-  refine ⟨⟨x, hxH⟩, CFSG.Adapters.centralizer_generalizedFittingSubgroupOf_top_le ?_, rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  apply Subtype.ext
-  have hy' : (y : G) ∈ generalizedFittingSubgroupOf H := by
-    rw [← generalizedFittingSubgroupOf_subgroup_top_eq H]
-    exact ⟨y, hy, rfl⟩
-  exact (Subgroup.mem_centralizer_iff.mp hxC) y hy'
 
 omit [Finite G] in
 theorem jr_data_conj {w : G} {L : Subgroup G} {P : Type*} [Group P]
@@ -47,7 +35,7 @@ theorem jr_data_conj {w : G} {L : Subgroup G} {P : Type*} [Group P]
   set c := MulAut.conj g with hc
   have hC : Subgroup.centralizer ({g * w * g⁻¹} : Set G) =
       (Subgroup.centralizer ({w} : Set G)).map c.toMonoidHom :=
-    (map_conj_centralizer_singleton g w).symm
+    (map_centralizer_conj g w).symm
   rw [hC]
   refine ⟨isCoatom_map_conj g hco, Subgroup.map_mono hLC, ?_,
     ⟨(L.equivMapOfInjective c.toMonoidHom c.injective).symm.trans e⟩, ?_⟩
@@ -69,7 +57,7 @@ theorem jr_data_conj {w : G} {L : Subgroup G} {P : Type*} [Group P]
         group
   · have h1 : ((L.map c.toMonoidHom : Subgroup G) : Set G) = c '' (L : Set G) := by
       rw [Subgroup.coe_map, MulEquiv.coe_toMonoidHom]
-    rw [h1, ← map_centralizer_mulEquiv, ← Subgroup.map_inf_eq _ _ c.toMonoidHom c.injective, hCL,
+    rw [h1, ← map_centralizer_set, ← Subgroup.map_inf_eq _ _ c.toMonoidHom c.injective, hCL,
       MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom, hc, MulAut.conj_apply]
 
 namespace BenderCounterexample
@@ -117,7 +105,7 @@ theorem false_of_card_eq_two
   have hOodd : Odd (Nat.card (oddCoreOf H)) := odd_card_oddCoreOf H
   have hKO : ⁅K, oddCoreOf H⁆ = ⊥ :=
     isComponentOf_commutator_eq_bot_of_isSolvable hK (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hOodd)
-      (Subgroup.map_subtype_le _) (le_normalizer_of_isNormalIn (oddCoreOf_isNormalIn' H))
+      (Subgroup.map_subtype_le _) (GorensteinWalter.le_normalizer_of_isNormalIn_local (oddCoreOf_isNormalIn' H))
   have hTO : ∀ x ∈ (T : Subgroup G), ∀ o ∈ oddCoreOf H, x * o = o * x := by
     intro x hx o ho
     have hoH : o ∈ H := Subgroup.map_subtype_le _ ho
@@ -205,7 +193,7 @@ theorem false_of_card_eq_two
         rw [Subgroup.mem_centralizer_iff]
         intro y hy
         exact Subgroup.mem_centralizer_singleton_iff.mp (hFle hy)
-      have hxFs := inf_centralizer_generalizedFitting_le H ⟨hxH, hxF⟩
+      have hxFs := Bender35.inf_centralizer_le_generalizedFitting H ⟨hxH, hxF⟩
       have hxE : x ∈ Subgroup.centralizer (componentLayerOf H : Set G) := by
         rw [Subgroup.mem_centralizer_iff]
         intro y hy
@@ -219,7 +207,7 @@ theorem false_of_card_eq_two
     exact hKN
   have hco : IsCoatom (Subgroup.centralizer ({w} : Set G)) := hHw ▸ hH.1
   refine ⟨hG.isSimpleGroup, hG.hasAbelianSylowTwo, fun s hs => ?_⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow T hs
+  obtain ⟨g, hg⟩ := ProperTwoGeneratedCore.Lemma37.TwoANine.exists_conj_mem_sylow T hs
   have hgs2 : orderOf (g * s * g⁻¹) = 2 := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hs]
   obtain ⟨n, -, hnw⟩ := hG.exists_conj_of_isCyclic ht hH T htT hK hWcyc hwW.1 hw2 hg hgs2

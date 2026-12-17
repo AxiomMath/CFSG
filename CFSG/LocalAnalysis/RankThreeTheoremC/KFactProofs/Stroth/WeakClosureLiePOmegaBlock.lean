@@ -1,29 +1,13 @@
 module
 
 public import CFSG.GroupTheory.WeirSylow.OrthogonalTori
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 
 open CFSG.GroupTheory.WeirSylow Module QuadraticMap
-
-private theorem orthBlock_exists_hom {G : Type*} [Group G] {H : Subgroup G} {g : G} (hg : g ∈ H)
-    {n : ℕ} [NeZero n] (hn : orderOf g = n) :
-    ∃ ρ : Multiplicative (ZMod n) →* H, Function.Injective ρ ∧
-      ∀ c, ((ρ c : H) : G) ∈ Subgroup.zpowers g := by
-  have hcard : Nat.card (Multiplicative (ZMod n)) = Nat.card (Subgroup.zpowers g) := by
-    rw [Nat.card_zpowers, hn, Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-  let e := mulEquivOfCyclicCardEq hcard
-  exact ⟨(Subgroup.inclusion (Subgroup.zpowers_le.2 hg)).comp e.toMonoidHom,
-    (Subgroup.inclusion_injective (Subgroup.zpowers_le.2 hg)).comp e.injective,
-    fun c => (e c).2⟩
-
-private theorem orthBlock_conj_zpow_of_mem {G : Type*} [Group G] {φ g : G} {μ : ℤ}
-    (hφ : φ * g * φ⁻¹ = g ^ μ) {x : G} (hx : x ∈ Subgroup.zpowers g) :
-    φ * x * φ⁻¹ = x ^ μ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← conj_zpow, hφ, ← zpow_mul, ← zpow_mul, mul_comm μ k]
 
 private theorem orthBlock_trace_eq_zero_of_neg {K : Type} [Field K] [Fintype K] {L : Type}
     [Field L] [Algebra K L] [Finite L] {f : ℕ} (hfL : finrank K L = 2 * f) (σ : L ≃ₐ[K] L)
@@ -54,7 +38,7 @@ theorem exists_orthBlock_split (K : Type) [Field K] [Fintype K] {L : Type} [Fiel
   have hS₀ : IsPlusQuadSpace S₀ := ⟨hypQuadForm lam, fun _ _ => rfl,
     nondegenerate_polarBilin_hypQuadForm hlam, isPlusType_hypQuadForm lam⟩
   have hmem : prodUnitsHom K L ζ ∈ S₀.isom := fun v _ => hypQuadForm_prodUnitsHom lam ζ v
-  obtain ⟨ρ, hρ, hrange⟩ := orthBlock_exists_hom hmem (n := m)
+  obtain ⟨ρ, hρ, hrange⟩ := spBlock_exists_hom hmem (n := m)
     (by rw [orderOf_injective _ (prodUnitsHom_injective K L), hζ])
   let J : (L × L) ≃ₗ[K] (L × L) := LinearEquiv.prodComm K L L
   have hJmem : J ∈ S₀.isom := fun v w => by
@@ -103,10 +87,10 @@ theorem exists_orthBlock_split (K : Type) [Field K] [Fintype K] {L : Type} [Fiel
   · show finrank K (L × L) = 2 * finrank K L
     rw [Module.finrank_prod, two_mul]
   · simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_inv]
-    have := orthBlock_conj_zpow_of_mem (μ := -1) (by rwa [zpow_neg_one]) (hrange c)
+    have := suBlock_conj_zpow_of_mem (μ := -1) (by rwa [zpow_neg_one]) (hrange c)
     rwa [zpow_neg_one] at this
   · rw [map_zpow, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_zpow]
-    exact orthBlock_conj_zpow_of_mem hφg (hrange c)
+    exact suBlock_conj_zpow_of_mem hφg (hrange c)
 
 theorem exists_orthBlock_aniso (K : Type) [Field K] [Fintype K] {L : Type} [Field L] [Algebra K L]
     [Finite L] {f : ℕ} (hf : 0 < f) (hfL : finrank K L = 2 * f) {m : ℕ} [NeZero m]
@@ -181,7 +165,7 @@ theorem exists_orthBlock_aniso (K : Type) [Field K] [Fintype K] {L : Type} [Fiel
     exact eq_inv_of_mul_eq_one_right hζσ
   have hmem : DistribMulAction.toModuleAut K L ζ ∈ S₀.isom := fun x y =>
     twistQuadForm_toModuleAut lam σ hζσ x
-  obtain ⟨ρ, hρ, hrange⟩ := orthBlock_exists_hom hmem (n := m)
+  obtain ⟨ρ, hρ, hrange⟩ := spBlock_exists_hom hmem (n := m)
     (by rw [orderOf_toModuleAut, hζ])
   have hJmem : σ.toLinearEquiv ∈ S₀.isom := fun x y => by
     show twistQuadForm lam σ (σ x) = twistQuadForm lam σ x
@@ -224,9 +208,9 @@ theorem exists_orthBlock_aniso (K : Type) [Field K] [Fintype K] {L : Type} [Fiel
   refine ⟨S₀, ρ, ⟨σ.toLinearEquiv, hJmem⟩, ⟨φL.toLinearEquiv, hφmem⟩, hS₀, rfl, hρ,
     fun c => Subtype.ext ?_, fun c => Subtype.ext ?_⟩
   · simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_inv]
-    have := orthBlock_conj_zpow_of_mem (μ := -1) (by rwa [zpow_neg_one]) (hrange c)
+    have := suBlock_conj_zpow_of_mem (μ := -1) (by rwa [zpow_neg_one]) (hrange c)
     rwa [zpow_neg_one] at this
   · rw [map_zpow, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_zpow]
-    exact orthBlock_conj_zpow_of_mem hφg (hrange c)
+    exact suBlock_conj_zpow_of_mem hφg (hrange c)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure

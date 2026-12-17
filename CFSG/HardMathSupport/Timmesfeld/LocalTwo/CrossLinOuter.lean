@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LpEpsLin
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -121,7 +122,7 @@ theorem localDeltaIn_eq_bot_of_not_le_linearAutGroup_two (hn : 3 ≤ n) {p : ℕ
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : Fintype F := Fintype.ofFinite F
-  obtain ⟨x, hx, hxl⟩ := IsConcreteLE.not_le_iff_exists.1 hDl
+  obtain ⟨x, hx, hxl⟩ := not_le_iff_exists_mem_notMem.1 hDl
   have hxp := hD.2 x hx
   have hxE : x ∈ semilinearAutGroup n F := by
     refine mem_semilinearAutGroup_of_odd hn ?_
@@ -132,7 +133,7 @@ theorem localDeltaIn_eq_bot_of_not_le_linearAutGroup_two (hn : 3 ≤ n) {p : ℕ
   obtain ⟨C, _, hC, α, hα⟩ := exists_cyclic_quotient_linear hn hp hp2 D hD
   have hDfin : Finite D :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; exact pow_ne_zero 2 hp.ne_zero)
-  have hle := card_le_mul_card_ker' hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
+  have hle := card_le_mul_card_ker hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
   obtain ⟨y, hyker, hy1⟩ : ∃ y ∈ α.ker, y ≠ 1 := by
     by_contra hno
     push Not at hno

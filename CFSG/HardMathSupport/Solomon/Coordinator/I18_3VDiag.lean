@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop21
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
 public import CFSG.HardMathSupport.Solomon.Coordinator.I2_5
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -140,7 +141,7 @@ theorem i183vKb_components (c : I183vCyc X x M) {C : Subgroup (↥X ⧸ GLAPPrim
   have hK : i183vKb X x M ≤ Subgroup.centralizer (C : Set _) :=
     sup_le (sup_le (hcomm 0) (hcomm 1)) (hcomm 2)
   have hbot : ⁅C, C⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.2 (hC.1.trans hK)
-  rw [i25_commutator_eq hC.2.2] at hbot
+  rw [AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hC.2.2] at hbot
   have := Quasisimple.nontrivial hC.2.2
   exact (Subgroup.nontrivial_iff_ne_bot _).1 this hbot
 
@@ -190,7 +191,7 @@ theorem i183vEb_le_normalizer (c : I183vCyc X x M) :
     rwa [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one] at h))
 
 theorem i183v_isElemAbelian_zpowers (hx : x ^ 3 = 1) : IsElemAbelian 3 (Subgroup.zpowers x) :=
-  CFSG.Open.isElemAbelian_zpowers hx
+  Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx
 
 theorem i183v_apply_I25 (c : I183vCyc X x M) :
     (∀ X₁ : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X), IsComponentOf X₁ (i183vKb X x M) →
@@ -277,7 +278,7 @@ theorem i183v_comm_le {Y : Type*} [Group Y] {K D W C : Subgroup Y} (hC : C = D �
   have hb' : b ∈ (D : Set Y) * (W : Set Y) := by rw [← hmul]; exact hb
   obtain ⟨d₁, hd₁, w₁, hw₁, rfl⟩ := ha'
   obtain ⟨d₂, hd₂, w₂, hw₂, rfl⟩ := hb'
-  rw [i25_commutatorElement_mul_mul (hW w₁ hw₁ d₂ (hDK hd₂)) (hW w₁ hw₁ w₂ (hWK hw₂))
+  rw [commutatorElement_mul_mul (hW w₁ hw₁ d₂ (hDK hd₂)) (hW w₁ hw₁ w₂ (hWK hw₂))
     (hW w₂ hw₂ d₁ (hDK hd₁))]
   exact D.mul_mem (D.mul_mem (D.mul_mem hd₁ hd₂) (D.inv_mem hd₁)) (D.inv_mem hd₂)
 
@@ -328,7 +329,7 @@ theorem i183v_Jb_eq_layer (c : I183vCyc X x M) {J : Subgroup G}
       (barX 3 X (Subgroup.zpowers x) : Set (↥X ⧸ GLAPPrimeCore 3 ↥X))) ≤
       barX 3 X (X ⊓ Subgroup.centralizer ({x} : Set G)) :=
     (i25_layer_le _).trans (inf_le_right.trans hCY)
-  have hsnD := isSubnormal_of_le_of_le hsn hJbD hDle
+  have hsnD := Quasithin.A3.subnormal_of_le_of_le hsn hJbD hDle
   have hMc : IsComponentOf (barX 3 X M) (i183vKb X x M) := by
     have e : i183vMb X x M 0 = barX 3 X M := by
       unfold i183vMb
@@ -339,8 +340,8 @@ theorem i183v_Jb_eq_layer (c : I183vCyc X x M) {J : Subgroup G}
   have hQD : CFSG.Open.IsQuasisimple ↥(GLALayer (i183vKb X x M ⊓ Subgroup.centralizer
       (barX 3 X (Subgroup.zpowers x) : Set (↥X ⧸ GLAPPrimeCore 3 ↥X)))) := by
     have := hZn
-    exact Components.quasisimple_of_equiv φ (Quasisimple.central_quotient hMc.2.2 Z hZc)
-  rcases i183v_eq_or_le_center hsnD hQD with h | h
+    exact Open.IsQuasisimple.of_mulEquiv φ (Quasisimple.central_quotient hMc.2.2 Z hZc)
+  rcases UniquenessMaximal.isSubnormal_eq_or_le_center hsnD hQD with h | h
   · exact h
   · exfalso
     have hab : ⁅barX 3 X J, barX 3 X J⁆ = ⊥ := by
@@ -374,7 +375,7 @@ theorem i183v_diag (c : I183vCyc X x M) {J : Subgroup G}
   obtain ⟨Z, hZn, hZc, ⟨φ⟩⟩ := hconc1 _ hMc
   have hQD : CFSG.Open.IsQuasisimple ↥D := by
     have := hZn
-    exact Components.quasisimple_of_equiv φ (Quasisimple.central_quotient hMc.2.2 Z hZc)
+    exact Open.IsQuasisimple.of_mulEquiv φ (Quasisimple.central_quotient hMc.2.2 Z hZc)
   let e0 := quotEquivBarX Nat.prime_three c.hM.1 c.hM.2.1
   have hcoreMc : GLAPPrimeCore 3 ↥(barX 3 X M) = ⊥ := by
     rw [← glaPPrimeCore_map_iso 3 e0, glaPPrimeCore_quotient_eq_bot Nat.prime_three, Subgroup.map_bot]
@@ -410,7 +411,7 @@ theorem i183v_diag (c : I183vCyc X x M) {J : Subgroup G}
       rw [map_mul, map_mul, map_inv, hj, hun]
       simp
     have := hN
-    rcases Quasisimple.normal_le_center_or_eq_top hQD N with hNc | hNtop
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQD N with hNc | hNtop
     · intro u hu
       rw [MonoidHom.mem_ker]
       let nD : ↥D := ⟨ρ u, by rw [← hrange]; exact ⟨u, rfl⟩⟩
@@ -470,3 +471,29 @@ theorem i183v_diag (c : I183vCyc X x M) {J : Subgroup G}
 end Cyc
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S12
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+
+open CFSG.HardMathSupport.Solomon.Coordinator in
+public theorem layer_isSubnormal {Q : Type*} [Group Q] (H : Subgroup Q) : IsSubnormal (GLALayer H) H := by
+  have hle : GLALayer H ≤ H := i25_layer_le H
+  have hconj : ∀ g ∈ H, GLBConj g (GLALayer H) ≤ GLALayer H := by
+    intro g hg
+    show (GLALayer H).map (MulAut.conj g⁻¹).toMonoidHom ≤ GLALayer H
+    refine Subgroup.map_le_iff_le_comap.2 (sSup_le fun K hK => ?_)
+    refine Subgroup.map_le_iff_le_comap.1 ?_
+    exact le_sSup (i25_isComponentOf_gLBConj hK (Subgroup.le_normalizer hg))
+  have hN : H ≤ Subgroup.normalizer (GLALayer H : Set Q) := by
+    intro g hg
+    rw [mem_normalizer_iff_gLBConj_eq]
+    refine le_antisymm (hconj g hg) ?_
+    have h1 := CFSG.LocalAnalysis.GLTheoremB.gLBConj_mono g (hconj g⁻¹ (H.inv_mem hg))
+    rwa [gLBConj_gLBConj_inv] at h1
+  exact IsSubnormal.step hle ((Subgroup.normal_subgroupOf_iff_le_normalizer hle).2 hN) (IsSubnormal.refl H)
+
+end CFSG.LocalAnalysis.GLTheoremA.S12

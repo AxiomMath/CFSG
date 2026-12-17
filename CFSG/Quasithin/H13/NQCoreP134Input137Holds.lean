@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCoreP134Dich3
 public import CFSG.Quasithin.H13.NQCoreP134OutThreeHolds
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddAbel
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.QuasithinUnique
 theorem prop134Dich_holds :
     Prop134Dich :=
   prop134Dich_of_out Vol2Native.a36CoreForSQTKCat_proved Vol2Native.a37ForSQTKCat_proved
-    Vol2.Ch10.SecA.a38ForSQTKCat_proved outThreeFact_holds facts134Odd_outCyclic
+    A7.a38ForSQTKCat_holds outThreeFact_holds facts134Odd_outCyclic
     facts134Odd_outAbelian
 
 theorem input137_holds :

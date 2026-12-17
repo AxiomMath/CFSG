@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthPathsMoves
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.StandardType.QTwo
 open CFSG.StandardType CFSG.StandardType.OrthTorus
 
 variable {p r : ℕ}
-
-private theorem plh_exists_other {x : OmPlusIdx r} {b : Fin r} (hb : b ∈ omSupp x) :
-    ∃ a, a ≠ b ∧ omSupp x = {a, b} := by
-  simp only [omSupp, Finset.mem_insert, Finset.mem_singleton] at hb
-  rcases hb with rfl | rfl
-  · exact ⟨x.1.1.2, (ne_of_lt x.1.2).symm, by rw [Finset.pair_comm]; rfl⟩
-  · exact ⟨x.1.1.1, ne_of_lt x.1.2, rfl⟩
-
-private theorem plh_injective_vec3 {β : Type*} {p q s : β} (hpq : p ≠ q) (hps : p ≠ s)
-    (hqs : q ≠ s) : Function.Injective ![p, q, s] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp at h ⊢ <;> tauto
-
-private theorem plh_injective_vec4 {β : Type*} {p q s t : β} (hpq : p ≠ q) (hps : p ≠ s)
-    (hpt : p ≠ t) (hqs : q ≠ s) (hqt : q ≠ t) (hst : s ≠ t) :
-    Function.Injective ![p, q, s, t] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp at h ⊢ <;> tauto
 
 theorem exists_coords_chain {x y z : OmPlusIdx r} (hxz : Disjoint (omSupp x) (omSupp z))
     (hxy : ¬ Disjoint (omSupp x) (omSupp y)) (hyz : ¬ Disjoint (omSupp y) (omSupp z)) :
@@ -100,9 +83,9 @@ theorem omMove_chain (hr : 4 ≤ r) {x y z : OmPlusIdx r}
   let i1 : Fin r := ⟨1, by omega⟩
   let i2 : Fin r := ⟨2, by omega⟩
   let i3 : Fin r := ⟨3, by omega⟩
-  have hf : Function.Injective ![a, b, c, d] := plh_injective_vec4 hab hac had hbc hbd hcd
+  have hf : Function.Injective ![a, b, c, d] := vec_injective hab hac had hbc hbd hcd
   have hg : Function.Injective ![i0, i1, i2, i3] :=
-    plh_injective_vec4 (by simp [i0, i1, Fin.ext_iff]) (by simp [i0, i2, Fin.ext_iff])
+    vec_injective (by simp [i0, i1, Fin.ext_iff]) (by simp [i0, i2, Fin.ext_iff])
       (by simp [i0, i3, Fin.ext_iff]) (by simp [i1, i2, Fin.ext_iff])
       (by simp [i1, i3, Fin.ext_iff]) (by simp [i2, i3, Fin.ext_iff])
   obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair (α := Fin 4) (β := Fin r)
@@ -199,7 +182,7 @@ theorem omMove_fork (hr : 4 ≤ r) {x y z : OmPlusIdx r} (hxz : omSupp x = omSup
   let j2 : Fin r := ⟨r - 2, by omega⟩
   let j3 : Fin r := ⟨r - 3, by omega⟩
   have hf : Function.Injective ![c, b, a] :=
-    plh_injective_vec3 (fun h => hbc h.symm) (fun h => hac h.symm) (fun h => hab h.symm)
+    vec3_injective (fun h => hbc h.symm) (fun h => hac h.symm) (fun h => hab h.symm)
   have hj32 : j3 ≠ j2 := by
     intro h
     have h' : j3.val = j2.val := congrArg Fin.val h
@@ -215,7 +198,7 @@ theorem omMove_fork (hr : 4 ≤ r) {x y z : OmPlusIdx r} (hxz : omSupp x = omSup
     have h' : j2.val = j1.val := congrArg Fin.val h
     simp only [j2, j1] at h'
     omega
-  have hg : Function.Injective ![j3, j2, j1] := plh_injective_vec3 hj32 hj31 hj21
+  have hg : Function.Injective ![j3, j2, j1] := vec3_injective hj32 hj31 hj21
   obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair (α := Fin 3) (β := Fin r)
     ![c, b, a] ![j3, j2, j1] hf hg
   have hσc : σ c = j3 := by simpa using hσ 0

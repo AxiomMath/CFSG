@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.W67.Section6.Core62H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -38,7 +39,7 @@ include h
 theorem le_normalizer_of_isT {S : Subgroup G} (hS : IsPGroup r S) (hPS : P₀ ⊔ P₁ ≤ S)
     (hx : IsT S y₀ r x₀) : S ≤ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) := by
   intro s hs
-  apply JT.mem_normalizer_of_conj_mem
+  apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
   intro p hp
   rw [← h.inf_centralizer_eq hS hPS]
   refine Subgroup.mem_inf.mpr ⟨S.mul_mem (S.mul_mem hs (hPS hp)) (S.inv_mem hs), ?_⟩
@@ -79,7 +80,7 @@ theorem exists_d₁ {S : Subgroup G} (hS : IsPGroup r S)
     rw [← conj_zpow, hm, ← zpow_natCast, ← zpow_mul, ← zpow_natCast, ← zpow_mul, mul_comm]
   have hdinvY : d⁻¹ * y₀ * d ∈ Subgroup.zpowers y₀ := by
     have hN : d ∈ Subgroup.normalizer ((Subgroup.zpowers y₀ : Subgroup G) : Set G) := by
-      apply JT.mem_normalizer_of_conj_mem
+      apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
       intro y hy
       rw [hdY y hy]
       exact Subgroup.pow_mem _ hy m
@@ -90,7 +91,7 @@ theorem exists_d₁ {S : Subgroup G} (hS : IsPGroup r S)
   set K := Subgroup.normalizer (P : Set G) ⊓
     Subgroup.centralizer ((Vsub x₀ y₀ : Subgroup G) : Set G) with hK
   have hKN : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (K : Set G) := fun n hn =>
-    mem_normalizer_inf (Subgroup.le_normalizer hn)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn)
       (normalizer_le_normalizer_centralizer' _ (hNV hn))
   have hdS : cj d S ≤ S ⊔ K := by
     rintro _ ⟨s, hs, rfl⟩
@@ -197,17 +198,17 @@ theorem exists_d' {S : Subgroup G} (hS : IsPGroup r S)
   have hJN' : J ∈ N' := by
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨hJS,
       h.J_mem_normalizer⟩, ?_⟩, ?_⟩
-    · exact JT.mem_normalizer_of_conj_mem fun x hx' => by rw [hJx x hx']; exact hx'
-    · exact JT.mem_normalizer_of_conj_mem fun y hy => by rw [hJy y hy]; exact Y.inv_mem hy
+    · exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx' => by rw [hJx x hx']; exact hx'
+    · exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => by rw [hJy y hy]; exact Y.inv_mem hy
   have hd₁N' : d₁ ∈ N' := by
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨hd₁S, hd₁P⟩,
       ?_⟩, ?_⟩
-    · apply JT.mem_normalizer_of_conj_mem
+    · apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
       intro x hx'
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx'
       rw [← conj_zpow, hd₁x]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) k
-    · apply JT.mem_normalizer_of_conj_mem
+    · apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
       intro y hy
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       rw [← conj_zpow, hd₁y]
@@ -217,7 +218,7 @@ theorem exists_d' {S : Subgroup G} (hS : IsPGroup r S)
   have hN'X : N' ≤ Subgroup.normalizer (X : Set G) := inf_le_left.trans inf_le_right
   have hN'Y : N' ≤ Subgroup.normalizer (Y : Set G) := inf_le_right
   have hK'N' : N' ≤ Subgroup.normalizer (K' : Set G) := fun n hn =>
-    mem_normalizer_inf (Subgroup.le_normalizer hn)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn)
       (normalizer_le_normalizer_centralizer' _ (h.normalizer_le (hN'P hn)))
   have h2 := h.factorization_two_le h.isPGroup_P le_rfl hN'P
   have hcomm : ∀ n ∈ N', J⁻¹ * (n * J * n⁻¹) ∈ K' := by

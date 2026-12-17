@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CAD
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CACj
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -20,7 +21,7 @@ theorem y7c_J_card (c : K7Abs ρ t J Q P M6 M7) : Nat.card ↥J = 168 := by
 
 theorem y7c_J_simple (c : K7Abs ρ t J Q P M6 M7) : IsSimpleGroup ↥J := by
   obtain ⟨e⟩ := c.J_iso
-  have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact e.isSimpleGroup
 
 theorem y7c_J_nonabelian (c : K7Abs ρ t J Q P M6 M7) :

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.InnerTorusFact
 public import CFSG.GroupTheory.CardMapInfKer
 public import CFSG.GroupTheory.InvertingElements
 public import CFSG.GroupTheory.CoprimeCovering
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -109,7 +111,7 @@ private theorem cartan_image_card (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D
     intro x hx
     have hxDL : (x : G) ∈ DL := Subgroup.mem_subgroupOf.mp hx.1
     have hxcore : (x : G) ∈ CFSG.Open.pCoreOf 2 c.L :=
-      (CFSG.mem_openPCoreOf_iff x).mpr hx.2
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx.2
     have hmem : (x : G) ∈ DL ⊓ CFSG.Open.pCoreOf 2 c.L := ⟨hxDL, hxcore⟩
     rw [hdisj] at hmem
     exact Subtype.ext (Subgroup.mem_bot.mp hmem)
@@ -379,7 +381,7 @@ private theorem exists_centralizing_translate (D : Data G) (Ch : Choice2011 G)
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLleN).mp
       (Ctx23L.normal_L_N D Ch h4 h23 h208 h1930 c)
   have hFLn : FL ≤ Subgroup.normalizer (P : Set G) :=
-    ((hFLF.trans hFN).trans hNL).trans (UC6S846.normalizer_le_normalizer_pCoreOf c.L)
+    ((hFLF.trans hFN).trans hNL).trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf c.L)
   have hP2 : IsPGroup 2 P := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 c.L
   have : Group.IsNilpotent ↥P := hP2.isNilpotent
   have hsolv : Group.IsSolvable ↥P := inferInstance
@@ -434,7 +436,7 @@ private theorem lift_w0_sq_mem_cartanN0 {D : Data G} {Ch : Choice2011 G}
     have hq2 : q ⟨w0 ^ 2, hw02L⟩ = 1 := by
       rw [show (⟨w0 ^ 2, hw02L⟩ : ↥c.L) = ⟨w0, hw0L⟩ ^ 2 by rfl]
       rw [map_pow, hw0q, pow_two, hw2]
-    exact (CFSG.mem_openPCoreOf_iff ⟨w0 ^ 2, hw02L⟩).mpr
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨w0 ^ 2, hw02L⟩).mpr
       ((QuotientGroup.eq_one_iff _).mp hq2)
   have hw02L1 : w0 ^ 2 ∈ L1 := by
     simpa only [pow_two] using L1.mul_mem hw0L1 hw0L1
@@ -455,7 +457,7 @@ private theorem lift_w0_normalizes_cartanN0 (D : Data G) (Ch : Choice2011 G)
   have hw0L1 : w0 ∈ L1 := ⟨hw0L, hw0C⟩
   have hL1NP : L1 ≤ Subgroup.normalizer (P : Set G) :=
     ((inf_le_left : L1 ≤ c.L).trans (Subgroup.le_normalizer (H := c.L))).trans
-      (UC6S846.normalizer_le_normalizer_pCoreOf c.L)
+      (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf c.L)
   have hw0NP : w0 ∈ Subgroup.normalizer (P : Set G) := hL1NP hw0L1
   have hw0N0 : w0 ∈ Subgroup.normalizer (N0 : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf
@@ -465,7 +467,7 @@ private theorem lift_w0_normalizes_cartanN0 (D : Data G) (Ch : Choice2011 G)
   have hDLNP : DL ≤ Subgroup.normalizer (P : Set G) :=
     ((cartan_le_l1 D Ch c hDLleB hDLF hFcomm hFLleF).1.trans
       (Subgroup.le_normalizer (H := c.L))).trans
-      (UC6S846.normalizer_le_normalizer_pCoreOf c.L)
+      (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf c.L)
   have hDLN0 : DL ≤ Subgroup.normalizer (N0 : Set G) :=
     (le_inf (fun d hd => Subgroup.le_normalizer (hDLleL1 hd)) hDLNP).trans
       Subgroup.inf_normalizer_le_normalizer_inf
@@ -496,7 +498,7 @@ private theorem exists_lift_involution (D : Data G) (Ch : Choice2011 G)
   have hw0L : w0 ∈ c.L := hxn.1
   have _hw0C : w0 ∈ Subgroup.centralizer (FL : Set G) := hxn.2
   have hnq : q ⟨n, hPleL hnP⟩ = 1 :=
-    (QuotientGroup.eq_one_iff _).mpr ((CFSG.mem_openPCoreOf_iff ⟨n, hPleL hnP⟩).mp hnP)
+    (QuotientGroup.eq_one_iff _).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨n, hPleL hnP⟩).mp hnP)
   have hw0q : q ⟨w0, hw0L⟩ = q xL := by
     rw [show (⟨w0, hw0L⟩ : ↥c.L) = xL * ⟨n, hPleL hnP⟩ by rfl]
     rw [map_mul, hnq, mul_one]
@@ -541,7 +543,7 @@ private theorem conj_lift_mul_mem_cartanN0 (D : Data G) (Ch : Choice2011 G)
           ⟨d, hdL⟩ by rfl]
     rw [map_mul, hconjq, inv_mul_cancel]
   have hkP : (w0 * d * w0⁻¹) * d ∈ CFSG.Open.pCoreOf 2 c.L :=
-    (CFSG.mem_openPCoreOf_iff ⟨(w0 * d * w0⁻¹) * d, hprodL⟩).mpr
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨(w0 * d * w0⁻¹) * d, hprodL⟩).mpr
       ((QuotientGroup.eq_one_iff _).mp hprodq)
   have hkL1 : (w0 * d * w0⁻¹) * d ∈ L1 :=
     L1.mul_mem (L1.mul_mem (L1.mul_mem hw0L1 hdL1) (L1.inv_mem hw0L1)) hdL1
@@ -613,7 +615,7 @@ private theorem corrected_weyl_same_image {D : Data G} {Ch : Choice2011 G}
   let q := QuotientGroup.mk' (CFSG.pCore 2 ↥c.L)
   have hn0q : q ⟨v⁻¹ * w0, hPleL hvN.2⟩ = 1 :=
     (QuotientGroup.eq_one_iff _).mpr
-      ((CFSG.mem_openPCoreOf_iff ⟨v⁻¹ * w0, hPleL hvN.2⟩).mp hvN.2)
+      ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨v⁻¹ * w0, hPleL hvN.2⟩).mp hvN.2)
   rw [show (⟨v, hvL1.1⟩ : ↥c.L) =
       ⟨w0, hw0L⟩ * (⟨v⁻¹ * w0, hPleL hvN.2⟩)⁻¹ by
     apply Subtype.ext

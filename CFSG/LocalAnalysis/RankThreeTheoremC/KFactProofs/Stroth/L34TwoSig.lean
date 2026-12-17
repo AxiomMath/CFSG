@@ -3,15 +3,14 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTwoGroupCases
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.L34Hom
-import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.L34TwoSigSpec
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
+import Certificates.Kernel.LocalComp.L34Two.Final
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer
 
 open CFSG.ComponentClassification.PSL3Four CFSG.ABGLocalTools
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.L34TwoSig
 
 private theorem pow_256_eq_one {y : Equiv.Perm (Fin 42)}
     (hy : y ∈ R) {n : ℕ} (hn : y ^ 2 ^ n = 1) : y ^ 256 = 1 := by
@@ -36,7 +35,7 @@ theorem twoSignalizerL34 :
   have : K.Normal := hKn
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨ε, ψ, hker, hψR, hψK⟩ := L34Hom.exists_hom_R hL
-  obtain ⟨B₀, hB₀S, hB₀c, hcheck⟩ := l34TwoSig_check
+  obtain ⟨B₀, hB₀S, hB₀c, hcheck⟩ := CertificateChecks.KernelLC.L34Two.facts41504
   have hψK' : ∀ k (hk : k ∈ K), ψ k = ((ε ⟨k, hk⟩ : ↥S) : Equiv.Perm (Fin 42)) :=
     fun k hk => hψK ⟨k, hk⟩
   have hinj : Set.InjOn ψ (B : Set X) := by

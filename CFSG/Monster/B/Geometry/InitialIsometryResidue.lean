@@ -41,39 +41,35 @@ section Building
 variable (hδ : IsWeylDistanceBuilding cs δ)
 include hδ
 
-theorem parDist_mem {J : Set ι} {a x y : C} (hx : x ∈ residue cs δ J a)
-    (hy : y ∈ residue cs δ J a) : δ x y ∈ cs.parabolic J :=
-  mem_parabolic_of_mem_residue hδ hx hy
-
 theorem parToGroup_parDist_res {J : Set ι} {a x y : C} (hx : x ∈ residue cs δ J a)
     (hy : y ∈ residue cs δ J a) : parToGroup cs J (parDist cs δ J x y) = δ x y :=
-  parToGroup_parDist (parDist_mem hδ hx hy)
+  parToGroup_parDist (mem_parabolic_of_mem_residue hδ hx hy)
 
 theorem parDist_eq_simple_iff {J : Set ι} {a x y : C} (hx : x ∈ residue cs δ J a)
     (hy : y ∈ residue cs δ J a) (j : J) :
     parDist cs δ J x y = (parCS M J).simple j ↔ δ x y = cs.simple j := by
-  rw [parCS_simple, parDist_eq_iff (parDist_mem hδ hx hy), parToGroup_simple]
+  rw [parCS_simple, parDist_eq_iff (mem_parabolic_of_mem_residue hδ hx hy), parToGroup_simple]
 
 theorem parDist_eq_parDist_iff {C' : Type*} {δ' : C' → C' → W}
     (hδ' : IsWeylDistanceBuilding cs δ') {J : Set ι} {a x y : C} {a' x' y' : C'}
     (hx : x ∈ residue cs δ J a) (hy : y ∈ residue cs δ J a) (hx' : x' ∈ residue cs δ' J a')
     (hy' : y' ∈ residue cs δ' J a') :
     parDist cs δ' J x' y' = parDist cs δ J x y ↔ δ' x' y' = δ x y := by
-  rw [parDist_eq_iff (parDist_mem hδ' hx' hy'), parToGroup_parDist_res hδ hx hy]
+  rw [parDist_eq_iff (mem_parabolic_of_mem_residue hδ' hx' hy'), parToGroup_parDist_res hδ hx hy]
 
 theorem isWeylDistanceBuilding_parDist (J : Set ι) (a : C) :
     IsWeylDistanceBuilding (parCS M J) fun x y : residue cs δ J a => parDist cs δ J x y where
   nonempty := ⟨⟨a, self_mem_residue J a⟩⟩
   eq_one_iff x y := by
-    rw [parDist_eq_iff (parDist_mem hδ x.2 y.2), map_one, hδ.eq_one_iff, Subtype.ext_iff]
+    rw [parDist_eq_iff (mem_parabolic_of_mem_residue hδ x.2 y.2), map_one, hδ.eq_one_iff, Subtype.ext_iff]
   mul_simple x y z j h := by
     rw [parDist_eq_simple_iff hδ y.2 z.2] at h
     obtain ⟨h1, h2⟩ := hδ.mul_simple x y z j h
     have e1 : parDist cs δ J x z = parDist cs δ J x y ↔ δ x z = δ x y := by
-      rw [parDist_eq_iff (parDist_mem hδ x.2 z.2), parToGroup_parDist_res hδ x.2 y.2]
+      rw [parDist_eq_iff (mem_parabolic_of_mem_residue hδ x.2 z.2), parToGroup_parDist_res hδ x.2 y.2]
     have e2 : parDist cs δ J x z = parDist cs δ J x y * (parCS M J).simple j ↔
         δ x z = δ x y * cs.simple j := by
-      rw [parDist_eq_iff (parDist_mem hδ x.2 z.2), map_mul, parToGroup_parDist_res hδ x.2 y.2,
+      rw [parDist_eq_iff (mem_parabolic_of_mem_residue hδ x.2 z.2), map_mul, parToGroup_parDist_res hδ x.2 y.2,
         parCS_simple, parToGroup_simple]
     have e3 : (parCS M J).length (parDist cs δ J x y * (parCS M J).simple j) =
         cs.length (δ x y * cs.simple j) := by
@@ -91,14 +87,14 @@ theorem isWeylDistanceBuilding_parDist (J : Set ι) (a : C) :
       mem_residue_trans y.2 (Relation.ReflTransGen.single ⟨j, j.2, hyz⟩)
     refine ⟨⟨z, hz⟩, (parDist_eq_simple_iff hδ y.2 hz j).mpr hyz, ?_⟩
     change parDist cs δ J x z = parDist cs δ J x y * (parCS M J).simple j
-    rw [parDist_eq_iff (parDist_mem hδ x.2 hz), map_mul, parToGroup_parDist_res hδ x.2 y.2,
+    rw [parDist_eq_iff (mem_parabolic_of_mem_residue hδ x.2 hz), map_mul, parToGroup_parDist_res hδ x.2 y.2,
       parCS_simple, parToGroup_simple, hxz]
 
 theorem mem_residue_parDist_iff {J : Set ι} {a : C} (I : Set J) (y z : residue cs δ J a) :
     z ∈ residue (parCS M J) (fun x y : residue cs δ J a => parDist cs δ J x y) I y ↔
       (z : C) ∈ residue cs δ (Subtype.val '' I) y := by
   rw [mem_residue_iff_mem_parabolic (isWeylDistanceBuilding_parDist hδ J a),
-    mem_residue_iff_mem_parabolic hδ, parDist_of_mem (parDist_mem hδ y.2 z.2),
+    mem_residue_iff_mem_parabolic hδ, parDist_of_mem (mem_parabolic_of_mem_residue hδ y.2 z.2),
     parOfGroup_mem_parabolic_iff]
 
 theorem mem_foundation_parDist_iff {J : Set ι} {a : C} (y z : residue cs δ J a) :
@@ -121,7 +117,7 @@ theorem mem_foundation_parDist_iff {J : Set ι} {a : C} (y z : residue cs δ J a
 theorem parDist_eq_longest_iff [Finite W] {J : Set ι} {a x y : C} (hx : x ∈ residue cs δ J a)
     (hy : y ∈ residue cs δ J a) (I : Set J) :
     parDist cs δ J x y = longest (parCS M J) I ↔ δ x y = longest cs (Subtype.val '' I) := by
-  rw [parDist_eq_iff (parDist_mem hδ hx hy), parToGroup_longest]
+  rw [parDist_eq_iff (mem_parabolic_of_mem_residue hδ hx hy), parToGroup_longest]
 
 theorem parDist_eq_longest_univ_iff [Finite W] {J : Set ι} {a x y : C}
     (hx : x ∈ residue cs δ J a) (hy : y ∈ residue cs δ J a) :

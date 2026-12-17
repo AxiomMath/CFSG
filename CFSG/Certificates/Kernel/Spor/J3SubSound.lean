@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.Spor.PChainSound
 public import Certificates.Data.CFSGNative.J3.Check
 import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -10,35 +13,6 @@ namespace CFSG.KS.J3Sub
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.PC CFSG.KS.TBfs CFSG.Perm.Native
   CFSG.Sporadic.Th.Native CFSG.Sporadic.J3.Native
-
-theorem allIn_iff' {s e : Nat} {p : Nat → Bool} :
-    allIn s e p = true ↔ ∀ i, s ≤ i → i < e → p i = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i h1 h2
-    have := h ⟨i - s, by omega⟩ (List.mem_finRange _)
-    simpa [Nat.add_sub_cancel' h1] using this
-  · intro h ⟨i, hi⟩ _
-    simpa using h (s + i) (by omega) (by omega)
-
-theorem set!_get' {α : Type} [Inhabited α] {a : Array α} {i j : Nat} {v : α} (hj : j < a.size) :
-    (a.set! i v)[j]! = if i = j then v else a[j]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos _ j (by simp; omega), getElem!_pos a j hj]
-  by_cases e : i = j
-  · subst e
-    simp
-  · rw [Array.getElem_setIfInBounds_ne hj e]
-    simp [e]
-
-theorem fold_range'_ind {β : Type} (f : β → Nat → β) (P : Nat → β → Prop) (m : Nat) (b : β)
-    (h0 : P 0 b) (h : ∀ j < m, ∀ b, P j b → P (j + 1) (f b j)) :
-    P m ((List.range' 0 m).foldl f b) := by
-  induction m with
-  | zero => simpa using h0
-  | succ m ih =>
-    rw [List.range'_concat, List.foldl_append]
-    simpa using h m (by omega) _ (ih fun j hj b hb => h j (by omega) b hb)
 
 theorem labelsOf_eq (n : Nat) (S : Array Tree) :
     labelsOf n S = (List.range' 0 S.size).foldl (fun labs j =>
@@ -91,12 +65,6 @@ theorem labelsOf_get {n k : Nat} {S : Array Tree} {CNT : Nat → Nat} {PT : Nat 
         exact Or.inr ⟨e, q, by rw [← e]; exact hq1, by rw [← e]; exact h2⟩)
   exact ⟨this.1, fun p hp => this.2 p hp (hz p hp).1⟩
 
-theorem pts_ap {n cnt : Nat} {PTS POS PAR LAB : Nat → Nat} {i : Nat} (hi : i < cnt) :
-    ap (tbfsRec n cnt PTS POS PAR LAB).pts i = r32 PTS i := ap_ofFn hi
-
-theorem pos_ap {n cnt : Nat} {PTS POS PAR LAB : Nat → Nat} {z : Nat} (hz : z < n) :
-    ap (tbfsRec n cnt PTS POS PAR LAB).pos z = r32 POS z := ap_ofFn hz
-
 theorem walkInv_one {n NL cnt : Nat} {letters : Array Table} {L : Nat → Nat → Nat}
     {PTS POS PAR LAB : Nat → Nat}
     (hL : ∀ l < NL, ∀ x < n, ap letters[l]! x = L l x ∧ L l x < n)
@@ -133,10 +101,6 @@ section
 variable {n k : Nat} {T : Tree} {letters : Array Table} {reps labs : Array Nat}
   {LBL : Nat → Nat} {F : Nat → Nat × Nat → Nat} {KK : Nat → Nat} {W : Nat → Nat → Nat}
 
-theorem testBit_or_shift (b x j : Nat) :
-    (b ||| (1 <<< x)).testBit j = (b.testBit j || decide (x = j)) := by
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-
 theorem deriv_fold (hlabs : ∀ y < n, labs[y]! = LBL y ∧ LBL y < k) (hreps : reps.size = k)
     (hw : ∀ i < k, ∀ y < n, ap T.pos reps[i]! = KK i ∧ W i y < n ∧
       walkInv T letters (KK i) #[y] = #[W i y])
@@ -171,7 +135,7 @@ theorem deriv_fold (hlabs : ∀ y < n, labs[y]! = LBL y ∧ LBL y < k) (hreps : 
       have hlw := (hlabs _ e2).2
       rw [ite_eq_left hcn, ite_eq_left ⟨h1, h2, h3, h4⟩, hinv]
       refine ⟨by simp [hA1], fun j hj => ?_⟩
-      rw [set!_get' (by rw [hA1]; exact hj), testBit_or_shift, hA2 j hj]
+      rw [set!_get' (by rw [hA1]; exact hj), testBit_or_one_shiftLeft, hA2 j hj]
       by_cases e : LBL (W s.1 s.2) = j
       · simp [e]
       · simp [e]
@@ -201,7 +165,7 @@ theorem derivOK_of (hlabs : ∀ y < n, labs[y]! = LBL y ∧ LBL y < k) (hreps : 
   obtain ⟨-, h2⟩ := deriv_fold hlabs hreps hw hF steps
     (((Array.replicate k false).set! 0 true).set! c true) ((1 <<< 0) ||| (1 <<< c))
     ⟨by simp, fun j hj => by
-      rw [set!_get' (by simp; omega), set!_get' (by simp; omega), testBit_or_shift,
+      rw [set!_get' (by simp; omega), set!_get' (by simp; omega), testBit_or_one_shiftLeft,
         Nat.one_shiftLeft, Nat.testBit_two_pow]
       by_cases e1 : c = j
       · simp [e1]
@@ -290,17 +254,17 @@ theorem j3sub_core {NL k cnt0 : Nat} (D : Data) {letters : Array Table} {lv : Ar
       obtain ⟨h1, h2, h3⟩ := hz p hp
       rw [hlab p hp, hk.1, hSj _ h1]
       simp only [Bool.and_eq_true, decide_eq_true_eq, inTreeB, beq_iff_eq]
-      rw [pos_ap hp, pts_ap h2, h3]
+      rw [CertificateChecks.KernelSpor.ONC.rec_pos_ap hp, CertificateChecks.KernelSpor.ONC.rec_pts_ap h2, h3]
       simp [tbfsRec, h1, h2]
     · rw [hk.1, allIn_iff]
       intro j hj
       rw [hSj j hj, allIn_iff]
       intro t ht
       have ht' : t < SCNT j := by simpa [tbfsRec] using ht
-      rw [pts_ap ht', hlab _ ((hR j hj).pt t ht').lt, hq j hj t ht']
+      rw [CertificateChecks.KernelSpor.ONC.rec_pts_ap ht', hlab _ ((hR j hj).pt t ht').lt, hq j hj t ht']
       simp
   · unfold derivChecks
-    rw [allIn_iff']
+    rw [PK.mth_allIn_iff]
     intro c h1 h2
     rw [hk.1] at h2 ⊢
     refine derivOK_of (LBL := LBL) (KK := fun i => r32 POS0 (REP i))
@@ -313,7 +277,7 @@ theorem j3sub_core {NL k cnt0 : Nat} (D : Data) {letters : Array Table} {lv : Ar
       rw [e2]
       rfl
     rw [e3, hk.2.2.2 i hi]
-    exact ⟨pos_ap (hrep i hi), hw, e1⟩
+    exact ⟨CertificateChecks.KernelSpor.ONC.rec_pos_ap (hrep i hi), hw, e1⟩
 
 end CFSG.KS.J3Sub
 

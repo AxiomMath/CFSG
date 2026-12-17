@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcTD4Res
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcCore
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -91,7 +92,7 @@ theorem l154td4_exists_langSetup_frobRoot_untw_of_mon {τ : Tag}
     rw [hcomm, hfix]
   have hpq : Nat.Coprime p (2 ^ e) := ((Nat.coprime_primes hp Nat.prime_two).2 hp2).pow_right e
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon (Ne.symm hp2)
-    (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hhL hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hhL hup
   obtain ⟨D, R, hΦ, hq, hRq0, hRFr0, hmem, hfixd, hconjstep, hD0⟩ :=
     l154td4_exists_frobRoot_of_toral_frob he hpq hup hfix' hconj
   set ι₀ : ↥(adjointGroup τ K) →* ModGL τ L :=

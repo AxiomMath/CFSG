@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourStandard
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotFieldCoverBLift
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,15 +42,15 @@ theorem mem_center_of_mem_oddCore_of_commute_nonsplit_E7 (hL : standardComponent
     (htX : t ∈ centralizer (X : Set G)) :
     ∀ c ∈ oddCore (centralizer (X : Set G)), c * ⟨t, htX⟩ = ⟨t, htX⟩ * c →
       c ∈ center (centralizer (X : Set G)) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hKc
   obtain ⟨hcent, -, hAD⟩ := centralizer_nonsplit_E7 hq hAJ hA hcyc
   have hodd : Odd (Nat.card A) := by
     rw [hA, hKc]
     exact (Nat.even_pow.2 ⟨even_two, by omega⟩).add_one
   exact mem_center_of_mem_oddCore_of_commute_E7 hL htC ht hK e hcent hAD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) hodd le_rfl hX htX
+    (le_centralizer_self_of_isCyclic hcyc) hodd le_rfl hX htX
 
 theorem mem_center_of_mem_oddCore_of_commute_highTorusLine_E7
     (hL : standardComponentIsStandard L) {t : G} (htC : t ∈ centralizer (L : Set G))
@@ -59,8 +61,8 @@ theorem mem_center_of_mem_oddCore_of_commute_highTorusLine_E7
     (htX : t ∈ centralizer (X : Set G)) :
     ∀ c ∈ oddCore (centralizer (X : Set G)), c * ⟨t, htX⟩ = ⟨t, htX⟩ * c →
       c ∈ center (centralizer (X : Set G)) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   exact mem_center_of_mem_oddCore_of_commute_E7 hL htC ht hK e (centralizer_highTorusLine_E7 hq)
     highTorusLine_le_centralizer_perpLevi_E7 E6Pilot.highTorusLine_subgroupOf_le_centralizer_self
     (odd_card_highTorusLine_E7 hKc) le_rfl hX htX

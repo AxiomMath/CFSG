@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Sporadic.Recognition.LyonsLocalNormalizerA3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -123,7 +126,7 @@ theorem orderOf_x₃Q (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) : orderO
     have hH : x₁ ^ k = x₃ := Subtype.ext (hx1.symm.trans hk)
     have hρ : ρ (x₁ ^ k) = x3p := by rw [hH, S.rho₃]
     rw [map_zpow, S.rho₁] at hρ
-    rcases zpow_cases x1p_pow_three k with h | h | h <;> rw [h] at hρ <;>
+    rcases zpow_eq_of_pow_three x1p_pow_three k with h | h | h <;> rw [h] at hρ <;>
       exact absurd hρ.symm (by decide)
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   exact orderOf_eq_prime h3 hne
@@ -154,8 +157,8 @@ theorem x₃Q_notMem_zpowers (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
     simpa using hj'.symm
   have hρ := congrArg ρ hH
   rw [map_mul, map_inv, map_zpow, map_zpow, S.rho₁, S.rho₂, S.rho₃] at hρ
-  rcases zpow_cases x2p_pow_three k with h | h | h <;>
-    rcases zpow_cases x1p_pow_three j with h' | h' | h' <;>
+  rcases zpow_eq_of_pow_three x2p_pow_three k with h | h | h <;>
+    rcases zpow_eq_of_pow_three x1p_pow_three j with h' | h' | h' <;>
     rw [h, h'] at hρ <;> exact absurd hρ (by decide)
 
 end LyData
@@ -217,7 +220,7 @@ theorem card_Q3 (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃)
     have := congrArg Subtype.val hu₂
     simpa [uM, LyData.x₂M, LyData.x₃M] using this
   have hc3 : Nat.card ↥(centralizer ({D.x₃Q S} : Set (CentQuot (x₁ : G)))) = 29160 := by
-    rw [← card_centralizer_eq_of_isConj hconj]; exact hc2
+    rw [← natCard_centralizer_eq_of_isConj hconj]; exact hc2
   have h := hpair _ _ hy2 hy3 hc2 hc3 (D.x₂Q_mul_x₃Q S) (D.x₃Q_notMem_zpowers S)
   rw [D.Q3_eq_preimQ S, card_preimQ, orderOf_x₁ S, h]
 
@@ -231,7 +234,7 @@ theorem exists_sylowQ3 (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃)
   obtain ⟨P⟩ : Nonempty (Sylow 3 ↥W) := inferInstance
   have hfac : (Nat.card ↥W).factorization 3 = 5 := by
     rw [hcard, show (486 : ℕ) = 3 ^ 5 * 2 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 3), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hPcard : Nat.card ↥(P : Subgroup ↥W) = 243 := by

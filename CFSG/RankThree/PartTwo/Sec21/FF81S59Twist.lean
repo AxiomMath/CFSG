@@ -310,13 +310,13 @@ theorem twist_card (hW : ∀ x : W, x + x = 0)
       rw [hσn]
       have := congrArg (fun T : AddMonoid.End W => T x) hg
       simpa using this
-    have hcm := Equiv.Perm.card_compl_support_modEq (p := 7) (n := 1) (σ := σ)
+    have hcm := Equiv.Perm.card_compl_supportFinset_modEq (p := 7) (n := 1) (σ := σ)
       (by simpa using hσ)
-    have hsup : σ.supportᶜ.card = Nat.card {x : W // g x = x} := by
+    have hsup : σ.supportFinsetᶜ.card = Nat.card {x : W // g x = x} := by
       rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
       congr 1
       ext x
-      simp [Equiv.Perm.mem_support, σ]
+      simp [Equiv.Perm.mem_supportFinset_iff, σ]
     rw [hsup, ← Nat.card_eq_fintype_card] at hcm
     exact hcm.symm
   obtain ⟨a, ha⟩ := card_eq_two_pow_of_exp_two hW (AddMonoidHom.range θ₁)

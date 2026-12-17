@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526U4ext
 import CFSG.Quasithin.H13.U4ParOuterFacts
 import CFSG.Quasithin.Recognition.F112RShapes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -91,10 +92,10 @@ theorem stmt5_2_6_U4extC_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact)
     (U4Par.exists_embedding (Or.inr ⟨Y₀, inferInstance, ι, hY₀, hι, hidx⟩)).1
   have hψ₀ : Function.Injective (ι.comp e.toMonoidHom) := hι.comp e.injective
   have hidx₀ : (ι.comp e.toMonoidHom).range.index ≤ 2 := by
-    rw [F431.U42.Am.range_comp_mulEquiv, hidx]
+    rw [range_comp_mulEquiv, hidx]
   obtain ⟨ψ, hψ, hrange, hU⟩ := U4V.exists_adapted hK' hψ₀ hidx₀ hpair.1
   have hidx2 : ψ.range.index = 2 := by
-    rw [hrange, F431.U42.Am.range_comp_mulEquiv]
+    rw [hrange, range_comp_mulEquiv]
     exact hidx
   rw [← hrange] at hidx₀ hU
   have hC : Subgroup.centralizer (ψ.range : Set Yh) = ⊥ := by
@@ -127,7 +128,7 @@ theorem stmt5_2_6_U4extC_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact)
   obtain ⟨i₂, hM₂N, hM₂R⟩ :=
     U4V.inf_eq_of_adapted hK' ψ hψ hidx₀ hpair hU
   obtain ⟨i₁, hM₁N, hM₁R⟩ :=
-    U4V.inf_eq_of_adapted hK' ψ hψ hidx₀ (U4V.isYAmalgamPair_swap hpair) hU
+    U4V.inf_eq_of_adapted hK' ψ hψ hidx₀ (F431.yamPair_symm hpair) hU
   obtain ⟨y₀, hy₀, -, hact⟩ := U4Par.exists_frob_elt hK' ψ hψ hidx2 hC
   have hM₂ : Mh₂ = Subgroup.normalizer (((U4Par.parP hK').map ψ : Subgroup Yh) : Set Yh) ∧
       Mh₂ ⊓ ψ.range = (U4Par.parP hK').map ψ := by

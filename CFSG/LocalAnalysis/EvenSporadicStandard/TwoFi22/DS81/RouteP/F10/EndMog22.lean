@@ -35,6 +35,7 @@ theorem mog22EndU3_lt : ∀ i ∈ mog22EndU3, i < 2 := by decide +kernel
 theorem mog22EndG_fix_t0 : ∀ u ∈ mog22EndG, wAct [mog22ColsA, mog22ColsB] u 95 = 95 := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem mog22EndG_fixed : ∀ m < 2 ^ 11,
     (∀ u ∈ mog22EndG, wAct [mog22ColsA, mog22ColsB] u m = m) → m = 0 ∨ m = 95 := by
   decide +kernel
@@ -42,6 +43,7 @@ theorem mog22EndG_fixed : ∀ m < 2 ^ 11,
 theorem mog22EndH_fix_v0 : ∀ u ∈ mog22EndH, wAct [mog22ColsA, mog22ColsB] u 64 = 64 := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem mog22EndH_fixed : ∀ m < 2 ^ 11,
     (∀ u ∈ mog22EndH, wAct [mog22ColsA, mog22ColsB] u m = m) →
       m = 0 ∨ m = 95 ∨ m = 64 ∨ m = 64 ^^^ 95 := by

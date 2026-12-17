@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutOmega
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,7 +25,7 @@ theorem InvDichotomyAt.map_mulEquiv {G' : Type*} [Group G'] {S : Subgroup G}
   intro α' hα' hn
   set α := (MulAut.congr e).symm α' with hαdef
   have hα'eq : α' = MulAut.congr e α := by rw [hαdef, MulEquiv.apply_symm_apply]
-  have happ : ∀ g, α g = e.symm (α' (e g)) := fun g => congr_symm_apply' e α' g
+  have happ : ∀ g, α g = e.symm (α' (e g)) := fun g => automorphismTransport_symm_apply e α' g
   have hαα : α * α = 1 := by
     rw [hαdef, ← map_mul, hα', map_one]
   have hn' : ∀ s ∈ S, α s ∈ S := by
@@ -34,7 +35,7 @@ theorem InvDichotomyAt.map_mulEquiv {G' : Type*} [Group G'] {S : Subgroup G}
   rcases h α hαα hn' with ⟨y, hy⟩ | ⟨x, hx, hxn⟩
   · left
     refine ⟨e y, ?_⟩
-    rw [hα'eq, hy, congr_conj]
+    rw [hα'eq, hy, congr_mulAutConj]
   · right
     refine ⟨e x, fun hex => hx ?_, fun s' hs' => ?_⟩
     · have h1 := mem_normalizer_map e.symm hex
@@ -107,11 +108,11 @@ theorem exists_smul_eq_self_of_sq_eq_one (α : MulAut G) (hα : α * α = 1)
     rw [smul_smul, hα, one_smul]
   by_contra hcon
   push Not at hcon
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     ext S
-    simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     exact hcon S
-  have h2 := Equiv.Perm.two_dvd_card_support hσ
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ
   rw [hsupp, Finset.card_univ, ← Nat.card_eq_fintype_card] at h2
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
 
@@ -193,7 +194,7 @@ theorem exists_eq_conj_of_dichotomy [Finite G] (hSE : ∀ S : Sylow 2 G,
       apply Omega.smul_eq_of_mapsTo
       intro g hg
       show α g ∈ ((x • S : Sylow 2 G) : Subgroup G)
-      rw [Omega.mem_conj_smul_iff] at hg ⊢
+      rw [CGT.T75B.mem_smul_sylow] at hg ⊢
       have h1 := hxn _ hg
       have h2 : x * (x⁻¹ * g * x) * x⁻¹ = g := by group
       rw [h2] at h1
@@ -285,12 +286,12 @@ theorem invDichotomyAt_of_twisted [Finite G] [IsSimpleGroup G] {R R₀ : Sylow 2
         group
       rw [e]
       have hgs : g * s * g⁻¹ ∈ (R₀ : Subgroup G) := by
-        rw [← hg, Omega.mem_conj_smul_iff]
+        rw [← hg, CGT.T75B.mem_smul_sylow]
         have e' : g⁻¹ * (g * s * g⁻¹) * g = s := by group
         rw [e']
         exact hs
       have h2 := InvInner.apply_mem_of_smul_eq hrS hgs
-      rw [← hg, Omega.mem_conj_smul_iff] at h2
+      rw [← hg, CGT.T75B.mem_smul_sylow] at h2
       exact h2
 
 end Bender

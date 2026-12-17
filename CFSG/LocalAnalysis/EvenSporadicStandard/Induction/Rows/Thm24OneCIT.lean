@@ -6,6 +6,8 @@ import CFSG.Sporadic.Mathieu.M11
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,24 +26,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStan
       OddLieType (CFSG.Open.genFittingFStar G) ∨
         IsSporadic (CFSG.Open.genFittingFStar G) .M11 ∨
         IsSporadic (CFSG.Open.genFittingFStar G) .M12
-
-theorem centralizer_singleton_le_normalizer_of_stdBare {H : Type} [Group H] {A : Subgroup H}
-    (hA : StdBare A) {z : H} (hz : orderOf z = 2) (hzC : z ∈ centralizer (A : Set H)) :
-    centralizer ({z} : Set H) ≤ normalizer (A : Set H) := by
-  intro g hg
-  by_contra hgN
-  have hodd := hA.2 g hgN
-  have hzg : z ∈ (centralizer (A : Set H) ⊓
-      (centralizer (A : Set H)).map (MulAut.conj g).toMonoidHom : Subgroup H) := by
-    refine ⟨hzC, CFSG.ClassicalInvolution.mem_map_conj_iff.mpr ?_⟩
-    have hcomm : z * g = g * z := Subgroup.mem_centralizer_iff.mp hg z rfl
-    have : g⁻¹ * z * g = z := by rw [mul_assoc, hcomm, inv_mul_cancel_left]
-    rwa [this]
-  have h2 : 2 ∣ Nat.card (centralizer (A : Set H) ⊓
-      (centralizer (A : Set H)).map (MulAut.conj g).toMonoidHom : Subgroup H) := by
-    have := Subgroup.orderOf_dvd_natCard _ hzg
-    rwa [hz] at this
-  exact hodd.not_two_dvd_nat h2
 
 theorem exists_sylow_two_of_le {H : Type} [Group H] [Finite H] {C J : Subgroup H}
     (hJC : J ≤ C) (S : Sylow 2 C) (hSJ : (S : Subgroup C).map C.subtype ≤ J) :
@@ -86,7 +70,7 @@ theorem sol78Thm24_1CIT_of_citPart2 (h : CITPart2) : Sol78Thm24_1CIT := by
       z * (((x : (S : Subgroup C)) : C) : H) := by
     intro x
     have hx : x * u * x⁻¹ = u :=
-      huniq _ ((CFSG.ClassicalInvolution.orderOf_conj_eq x u).trans hu2)
+      huniq _ ((Monster.GMS.orderOf_conj_aux x u).trans hu2)
     have hx' : x * u = u * x := by
       rw [mul_inv_eq_iff_eq_mul] at hx
       exact hx
@@ -106,11 +90,11 @@ theorem sol78Thm24_1CIT_of_citPart2 (h : CITPart2) : Sol78Thm24_1CIT := by
     have h1 : g ∈ normalizer (A : Set H) :=
       centralizer_singleton_le_normalizer_of_stdBare hA.1 hz hzC hg
     have h2 : g ∈ normalizer (C : Set H) :=
-      CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup A h1
+      normalizer_le_centralizer_normalizer A h1
     have h3 : g ∈ normalizer (centralizer ({z} : Set H) : Set H) := Subgroup.le_normalizer hg
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h2, h3⟩
   have hsub : CFSG.Open.IsSubnormal J₀ (centralizer ({z} : Set H)) :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hJle
+    Quasithin.A3.subnormal_of_normal hJle
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hJle).mpr hCN)
   have hTE : CFSG.Open.classicalInvolutionTightlyEmbedded J₀ :=
     (CFSG.ClassicalInvolution.tightlyEmbedded_iff_centralizer_le_normalizer hzJ hz hJle S₀

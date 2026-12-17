@@ -55,7 +55,7 @@ theorem isDoubleCoverOfAlt_inf {L : Subgroup G} {u : G} (hu : u ∈ L) {n : ℕ}
   have eB : ↥(centralizer ({(⟨u, hu⟩ : L)} : Set ↥L)) ≃* ↥(centralizer ({u} : Set G) ⊓ L) :=
     (Subgroup.equivMapOfInjective _ L.subtype L.subtype_injective).trans
       (MulEquiv.subgroupCongr hBmap.symm)
-  exact Stage12.McLRec.isDoubleCoverOfAlt_congr eB hcov
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv eB hcov
 
 theorem hasIntrinsicAn_of_maximal {L : Subgroup G} {u : G} (hu : u ∈ L) (hu2 : orderOf u = 2)
     {n : ℕ} (hn : 8 ≤ n)
@@ -69,7 +69,7 @@ theorem hasIntrinsicAn_of_maximal {L : Subgroup G} {u : G} (hu : u ∈ L) (hu2 :
   let e : ↥B ⧸ pPrimeCore 2 ↥B ≃* ↥B :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
   have hQ : IsDoubleCoverOfAlt (↥B ⧸ pPrimeCore 2 ↥B) n :=
-    Stage12.McLRec.isDoubleCoverOfAlt_congr e.symm hB
+    IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e.symm hB
   obtain ⟨hq, hc, hquot⟩ := hQ
   refine ⟨u, B, n, hu2, hn, inf_le_left, hmax, ⟨mem_centralizer_singleton_iff.2 rfl, hu⟩,
     ?_, hc, hquot⟩

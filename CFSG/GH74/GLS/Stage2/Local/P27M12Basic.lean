@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.GH74.GLS.IVK.L2.Transport
 public import CFSG.GH74.GLS.TwoThin.Basic
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +31,7 @@ theorem normalizes_of_pgl {K : Subgroup G} {y : G} {q : ℕ}
   set O' : Subgroup G := pPrimeCoreOf 2 K with hO'
   have hKA : K ≤ A := le_sup_left
   have hyA : y ∈ A := (le_sup_right : zpowers y ≤ A) (Subgroup.mem_zpowers y)
-  have hO'K : O' ≤ K := TwoThin.pPrimeCoreOf_le K
+  have hO'K : O' ≤ K := Bender.Thm2.L128.pPrimeCoreOf_le K
   have hO'A : O' ≤ A := hO'K.trans hKA
   have hL0 : IVK.L2Field F₀ := ⟨by rw [hF₀]; exact hq, by rw [hF₀]; omega⟩
   have hL1 : IVK.L2Field F₁ := ⟨by rw [hF₁]; exact hq, by rw [hF₁]; omega⟩
@@ -70,34 +73,14 @@ section Perfect
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem conj_mem_sup {A B : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ B) : ∀ c ∈ A ⊔ B, g * c * g⁻¹ ∈ A ⊔ B := by
-  intro c hc
-  rw [Subgroup.sup_eq_closure] at hc ⊢
-  induction hc using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact Subgroup.subset_closure (Or.inl (hA y hy))
-    · exact Subgroup.subset_closure (Or.inr (hB y hy))
-  | one => simp
-  | mul y w _ _ hy hw =>
-    have e : g * (y * w) * g⁻¹ = (g * y * g⁻¹) * (g * w * g⁻¹) := by group
-    rw [e]
-    exact mul_mem hy hw
-  | inv y _ hy =>
-    have e : g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact inv_mem hy
-
-omit [Finite G] in
 theorem R_sup_O_conj {N : Subgroup G} : ∀ n ∈ N, ∀ j ∈ oPrimeResidualOf 2 N ⊔ pPrimeCoreOf 2 N,
     n * j * n⁻¹ ∈ oPrimeResidualOf 2 N ⊔ pPrimeCoreOf 2 N :=
-  fun _ hn j hj => conj_mem_sup (fun _ ha => oPrimeResidualOf_conj_mem N hn ha)
+  fun _ hn j hj => keyRR_fwd (fun _ ha => oPrimeResidualOf_conj_mem N hn ha)
     (fun _ hb => TwoThin.pPrimeCoreOf_normalized N hn hb) j hj
 
 omit [Finite G] in
 theorem R_sup_O_le (N : Subgroup G) : oPrimeResidualOf 2 N ⊔ pPrimeCoreOf 2 N ≤ N :=
-  sup_le (Subgroup.map_subtype_le _) (TwoThin.pPrimeCoreOf_le N)
+  sup_le (Subgroup.map_subtype_le _) (Bender.Thm2.L128.pPrimeCoreOf_le N)
 
 omit [Finite G] in
 theorem Jx_isPerfect (x : G) : ⁅Jx x, Jx x⁆ = Jx x := by
@@ -117,20 +100,6 @@ theorem perfect_le_R_sup_O {N P : Subgroup G} (hPN : P ≤ N) (hperf : ⁅P, P�
     (by simp) inferInstance bot_le
     (by rw [sup_bot_eq]; exact not_two_dvd_relIndex_oPrimeResidual_sup) (by simp) hPN hperf
 
-omit [Finite G] in
-theorem mem_normalizer_of_involution {S : Subgroup G} {g : G} (hg2 : g * g = 1)
-    (h1 : ∀ s ∈ S, g * s * g⁻¹ ∈ S) : g ∈ normalizer (S : Set G) := by
-  have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg2
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨h1 s, fun hs => ?_⟩
-  have := h1 _ hs
-  rw [hinv] at this
-  have e : g * (g * s * g) * g = s := by
-    calc g * (g * s * g) * g = (g * g) * s * (g * g) := by group
-      _ = s := by rw [hg2]; group
-  rwa [e] at this
-
 theorem Jx_le_sup {x y : G} {K : Subgroup G} (hx2 : x * x = 1) (hy2 : y * y = 1) (hxy : x * y = y * x)
     (hKN : K ≤ centralizer ({x} : Set G)) (hyC : y ∈ centralizer ({x} : Set G))
     (hKy : ∀ k ∈ K, y * k * y⁻¹ ∈ K)
@@ -141,7 +110,7 @@ theorem Jx_le_sup {x y : G} {K : Subgroup G} (hx2 : x * x = 1) (hy2 : y * y = 1)
   set O : Subgroup G := pPrimeCoreOf 2 N with hO
   set Q : Subgroup G := O ⊔ zpowers x ⊔ (K ⊔ zpowers y) with hQ
   have hxN : x ∈ N := Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have hJQ : Jx x ≤ Q := hRO ▸ perfect_le_R_sup_O (Jx_le_centralizer x) (Jx_isPerfect x)
+  have hJQ : Jx x ≤ Q := hRO ▸ perfect_le_R_sup_O (Prop28.Jx_le_cen x) (Jx_isPerfect x)
   have hxQ : x ∈ Q := (le_sup_right.trans le_sup_left : zpowers x ≤ Q) (Subgroup.mem_zpowers x)
   have hyQ : y ∈ Q := (le_sup_right.trans le_sup_right : zpowers y ≤ Q) (Subgroup.mem_zpowers y)
   have hOK : O ⊔ K ≤ Q := sup_le (le_sup_left.trans le_sup_left) (le_sup_left.trans le_sup_right)
@@ -150,9 +119,9 @@ theorem Jx_le_sup {x y : G} {K : Subgroup G} (hx2 : x * x = 1) (hy2 : y * y = 1)
     have e : x * k * x⁻¹ = k := by rw [← h]; group
     rwa [e]
   have hx_norm : x ∈ normalizer ((O ⊔ K : Subgroup G) : Set G) :=
-    mem_normalizer_of_involution hx2 (conj_mem_sup (fun o ho => TwoThin.pPrimeCoreOf_normalized N hxN ho) hxK)
+    normalizer_of_stable hx2 (keyRR_fwd (fun o ho => TwoThin.pPrimeCoreOf_normalized N hxN ho) hxK)
   have hy_norm : y ∈ normalizer ((O ⊔ K : Subgroup G) : Set G) :=
-    mem_normalizer_of_involution hy2 (conj_mem_sup (fun o ho => TwoThin.pPrimeCoreOf_normalized N hyC ho) hKy)
+    normalizer_of_stable hy2 (keyRR_fwd (fun o ho => TwoThin.pPrimeCoreOf_normalized N hyC ho) hKy)
   have hQnorm : Q ≤ normalizer ((O ⊔ K : Subgroup G) : Set G) :=
     sup_le (sup_le (le_sup_left.trans Subgroup.le_normalizer) ((Subgroup.zpowers_le).2 hx_norm))
       (sup_le (le_sup_right.trans Subgroup.le_normalizer) ((Subgroup.zpowers_le).2 hy_norm))
@@ -187,7 +156,7 @@ theorem isL2_Jx {x : G} {K : Subgroup G} {q : ℕ}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N : Subgroup G := centralizer ({x} : Set G) with hN
   have hKN : K ≤ N := hKc.1
-  have hJN : Jx x ≤ N := Jx_le_centralizer x
+  have hJN : Jx x ≤ N := Prop28.Jx_le_cen x
   have hKsub : (K.subgroupOf N).IsSubnormal := by
     obtain ⟨_, _, hs, _⟩ := hKc.2
     exact hs
@@ -204,7 +173,7 @@ theorem isL2_Jx {x : G} {K : Subgroup G} {q : ℕ}
     · calc ((Jx x).subgroupOf N).map π ≤ ((pPrimeCoreOf 2 N ⊔ K).subgroupOf N).map π :=
             Subgroup.map_mono (Subgroup.comap_mono hJ)
         _ = (pPrimeCore 2 ↥N ⊔ K.subgroupOf N).map π := by
-            rw [Subgroup.subgroupOf_sup (TwoThin.pPrimeCoreOf_le N) hKN, hO]
+            rw [Subgroup.subgroupOf_sup (Bender.Thm2.L128.pPrimeCoreOf_le N) hKN, hO]
         _ = (K.subgroupOf N).map π := by
             rw [Subgroup.map_sup]
             have : (pPrimeCore 2 ↥N).map π = ⊥ := by

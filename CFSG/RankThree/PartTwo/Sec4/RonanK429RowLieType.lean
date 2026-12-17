@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item153ClaimsKS
 public import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 public import CFSG.RankThree.PartTwo.Sec13.Item136Pair
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -129,22 +132,22 @@ theorem exists_e9_of_type429 {K : Subgroup S} [hKperf : Group.IsPerfect K]
     obtain ⟨⟨-, hM22z⟩, ⟨-, hM12z⟩, ⟨-, hJ2z⟩⟩ := Sec13.sporadicModels131
     rcases htype with ⟨p, e, hp, he, hcase⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
     · rcases hcase with ⟨hq3, ⟨φ⟩⟩ | ⟨hq3, ⟨φ⟩⟩
-      · exact Sec13.center_eq_bot_of_mulEquiv φ (Sec13.isPerfect_center_projSL p e he hq3).2
+      · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.isPerfect_center_projSL p e he hq3).2
       · by_cases hq2 : 2 < p ^ e
-        · exact Sec13.center_eq_bot_of_mulEquiv φ (Sec13.isPerfect_center_projSU p e he hq3 hq2).2
+        · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.isPerfect_center_projSU p e he hq3 hq2).2
         · exfalso
           have h2 : p ^ e = 2 := by
             have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
             omega
-          obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hp.out h2
+          obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
           have := Sec13.isSolvable_projSU_two
           have hsol : Group.IsSolvable (K ⧸ N) :=
             Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
           exact Group.IsPerfect.not_isSolvable _ hsol
-    · exact Sec13.center_eq_bot_of_mulEquiv φ Sec13.isPerfect_center_alt7.2
-    · exact Sec13.center_eq_bot_of_mulEquiv φ hM12z
-    · exact Sec13.center_eq_bot_of_mulEquiv φ hM22z
-    · exact Sec13.center_eq_bot_of_mulEquiv φ hJ2z
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ Sec13.isPerfect_center_alt7.2
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hM12z
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hM22z
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hJ2z
   obtain ⟨P, hPmap, hP9, hPN, hP⟩ := exists_e9_lift N hN3 hE' h9'
   refine ⟨P.map K.subtype, Subgroup.map_subtype_le P, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩

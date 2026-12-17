@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Not9
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Struct
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZTwoCase
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -151,23 +153,10 @@ section Trivial
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y}
 
-theorem mem_zpowers_of_sq {y v : Y} (hy2 : y * y = 1) (hv : v ∈ Subgroup.zpowers y) :
-    v = 1 ∨ v = y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  have hy2' : y ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hy2
-  rw [zpow_eq_zpow_emod k hy2']
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
-
-theorem centralizer_zpowers_eq' {G : Type} [Group G] (y : G) :
-    Subgroup.centralizer (Subgroup.zpowers y : Set G) = Subgroup.centralizer ({y} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem rLayerSub_zpowers {G : Type} [Group G] (Ω : Set (Subgroup G)) (y : G) :
     rLayerSub Ω (Subgroup.zpowers y) = rLayer Ω y := by
   unfold rLayerSub rLayer
-  simp only [centralizer_zpowers_eq']
+  simp only [centralizer_zpowers']
 
 theorem false_of_trivial (hc : P23Cfg n Y R S t K' W u e g)
     (D : AECover (SecQ R e) (TwinDisc.secFam (Om R) e)) {c' : Y}
@@ -186,7 +175,7 @@ theorem false_of_trivial (hc : P23Cfg n Y R S t K' W u e g)
     intro a ha
     have hyx : y * a * y⁻¹ ∈ E := by
       have := conj_mem_conjSub (n := y) ha
-      rwa [conjSub_rLayer_eq hΩ hyC] at this
+      rwa [TwinMu.Pf3.conjSub_rLayer hΩ hyC] at this
     have h1 := (piE_eq_iff hc ⟨a, ha⟩ ⟨y * a * y⁻¹, hyx⟩).mp
       (by rw [← secAut_piE hc hyC ⟨a, ha⟩ hyx]; exact (hid _).symm)
     have h2 : a⁻¹ * (y * a * y⁻¹) ∈ oddCoreOf E := h1
@@ -198,7 +187,7 @@ theorem false_of_trivial (hc : P23Cfg n Y R S t K' W u e g)
   have hcov : E ≤ oddCoreOf E ⊔ (E ⊓ rLayerSub (Om R) (Subgroup.zpowers y)) :=
     F7C.rLayer_le_cover hΩ hV2 (Subgroup.zpowers_le.mpr hyC) (by
       intro v hv a ha
-      rcases mem_zpowers_of_sq hy2 hv with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers hy2 hv with rfl | rfl
       · simp
       · exact hVE a ha)
   have hey : e ∈ rLayerSub (Om R) (Subgroup.zpowers y) :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXS3A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem step4_normalizer {Γ : Type} [Group Γ] [Finite Γ] {KΓ : Subgroup Γ} 
     ∀ g : Γ, g ∈ Subgroup.normalizer (KΓ : Set Γ) := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hsnK : KΓ.IsSubnormal := CFSG.Quasithin.A3.subnormal_top_iff.mp hK0.2.1
+  have hsnK : KΓ.IsSubnormal := IsSubnormal.top_iff.mp hK0.2.1
   obtain ⟨A₁, hA₁el, hA₁c⟩ := exists_e9_of_quotient (Subgroup.center ↥KΓ) E0 hE0 hE0c
   have hA₁'el : IsElemAbelian 3 (A₁.map KΓ.subtype) := isElemAbelian_map_aux hA₁el KΓ.subtype
   have hA₁'c : Nat.card (A₁.map KΓ.subtype) = 9 := by
@@ -89,7 +90,7 @@ theorem step4_normalizer {Γ : Type} [Group Γ] [Finite Γ] {KΓ : Subgroup Γ} 
     exact false_of_two_E9 hpz hA₁C hA₂C hA₁'el hA₂el hA₁'c hA₂c hcomm12 hint
   intro g
   have hg := hkey g⁻¹
-  apply normalizer_of_map_eq
+  apply mem_normalizer_of_map_conj_eq_self
   have h := hg
   unfold CFSG.conjugate at h
   rw [inv_inv] at h

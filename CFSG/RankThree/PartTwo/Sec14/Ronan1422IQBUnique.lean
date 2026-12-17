@@ -9,6 +9,8 @@ import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_8
 import CFSG.RankThree.PartTwo.KFacts.K71Coprime
 import CFSG.RankThree.PartTwo.Sec15.Item1423ProofTools
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -85,7 +87,7 @@ theorem exists_noncentral_three {M J : Subgroup G} (hJ : J ∈ thetaComponentsIn
     (h3 : 3 ∣ Nat.card J) :
     ∃ x : ↥J ⧸ aschbacherSolvableCore 3 ↥J, orderOf x = 3 ∧
       x ∉ Subgroup.center (↥J ⧸ aschbacherSolvableCore 3 ↥J) := by
-  have hq := Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423 hJ
+  have hq := Sec18.quasisimple_of_mem_thetaComponentsIn hJ
   have hθ3 : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 ↥J) :=
     (solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three).2.2.1
   have hcard : Nat.card J = Nat.card (aschbacherSolvableCore 3 ↥J) *
@@ -97,23 +99,7 @@ theorem exists_noncentral_three {M J : Subgroup G} (hJ : J ∈ thetaComponentsIn
     exact Nat.Coprime.dvd_of_dvd_mul_left
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3) h3
   exact HardMathSupport.Timmesfeld.ComponentBalance.exists_orderOf_eq_prime_not_mem_center
-    (open_isQuasisimple_of hq) Nat.prime_three (by norm_num) h3'
-
-theorem exists_invariant_sylow_of_three {A Q : Subgroup G} (hA : IsPGroup 3 A)
-    (hQ : ¬ 3 ∣ Nat.card Q) (hAQ : A ≤ Subgroup.normalizer (Q : Set G)) {r : ℕ} (hr : r.Prime) :
-    ∃ R : Subgroup G, R ≤ Q ∧ IsPGroup r R ∧ A ≤ Subgroup.normalizer (R : Set G) ∧
-      Nat.card R = r ^ (Nat.card Q).factorization r := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨S, hS⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 3 r
-    hA hQ (Q.normalizerMonoidHom.comp (Subgroup.inclusion hAQ))
-  refine ⟨(S : Subgroup Q).map Q.subtype, Subgroup.map_subtype_le _, S.isPGroup.map _,
-    fun a ha => ?_, ?_⟩
-  · rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    conv_rhs => rw [← hS ⟨a, ha⟩]
-    rw [Subgroup.map_map, Subgroup.map_map]
-    rfl
-  · rw [Subgroup.card_map_of_injective Q.subtype_injective, Sylow.card_eq_multiplicity]
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) Nat.prime_three (by norm_num) h3'
 
 omit [Finite G] in
 theorem mk_eq_of_mem_inSubgroup_theta {J : Subgroup G} {a b : G} (ha : a ∈ J) (hb : b ∈ J)
@@ -162,7 +148,7 @@ theorem eq_of_mem_thetaComponentsIn_of_three_dvd {B : Subgroup G}
   have hxC : ∀ b ∈ B, b * x = x * b := fun b hb => hBc b hb x (hJ₁C hxJ₁)
   set E := B ⊔ Subgroup.zpowers x with hEdef
   obtain ⟨-, hEcard⟩ := CFSG.RankThree.PartTwo.sup_zpowers_card (p := 3) hBe.1 hxB hx3 hxC
-  have hEe : CFSG.Assembly.IsElemAbelian 3 E := Sec15.isElemAbelian_sup_zpowers hBe hx3 hxC
+  have hEe : CFSG.Assembly.IsElemAbelian 3 E := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hBe hx3 hxC
   have hE27 : Nat.card E = 27 := by rw [hEcard, hB9]
   have hE3 : IsPGroup 3 E := fun g => ⟨1, Subtype.ext (by simpa using hEe.2 g g.2)⟩
   have hBθ : B ≤ Sec4.thetaQuotCentralizer J₂ := by
@@ -191,7 +177,7 @@ theorem eq_of_mem_thetaComponentsIn_of_three_dvd {B : Subgroup G}
   set θ₂ := aschbacherSolvableCore 3 ↥J₂ with hθ₂
   have hθ₂3 : ¬ 3 ∣ Nat.card θ₂ :=
     (solvable_prime_complement_core_characterization (H := ↥J₂) h3).2.2.1
-  have hq₂ := Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423 h₂
+  have hq₂ := Sec18.quasisimple_of_mem_thetaComponentsIn h₂
   have h2 : 2 ∣ Nat.card (↥J₂ ⧸ θ₂) := by
     by_contra hodd
     have hodd' : Odd (Nat.card (↥J₂ ⧸ θ₂)) := Nat.odd_iff.mpr (by omega)

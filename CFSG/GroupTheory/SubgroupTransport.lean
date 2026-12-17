@@ -22,24 +22,6 @@ theorem map_subgroupOf_equivMapOfInjective {G G' : Type*} [Group G] [Group G'] (
     subst hhk
     exact ⟨⟨h, hkK⟩, hh, rfl⟩
 
-theorem map_map_mk'_congr {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q')
-    {N : Subgroup Q} {N' : Subgroup Q'} [N.Normal] [N'.Normal] (hN : N.map e.toMonoidHom = N')
-    (B : Subgroup Q) :
-    (B.map (QuotientGroup.mk' N)).map (QuotientGroup.congr N N' e hN).toMonoidHom =
-      (B.map e.toMonoidHom).map (QuotientGroup.mk' N') := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  rfl
-
-theorem map_comap_mk'_congr {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q')
-    {N : Subgroup Q} {N' : Subgroup Q'} [N.Normal] [N'.Normal] (hN : N.map e.toMonoidHom = N')
-    {R : Subgroup (Q ⧸ N)} {R' : Subgroup (Q' ⧸ N')}
-    (hR : R.map (QuotientGroup.congr N N' e hN).toMonoidHom = R') :
-    (R.comap (QuotientGroup.mk' N)).map e.toMonoidHom = R'.comap (QuotientGroup.mk' N') := by
-  ext x'
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_comap, Subgroup.mem_comap, ← hR,
-    Subgroup.mem_map_equiv]
-  rfl
-
 theorem isSylowOf_map_mulEquiv {p : ℕ} [Fact p.Prime] {Q Q' : Type*} [Group Q] [Group Q']
     [Finite Q] [Finite Q'] (e : Q ≃* Q') {P K : Subgroup Q} :
     CFSG.ABGLocalTools.IsSylowOf p (P.map e.toMonoidHom) (K.map e.toMonoidHom) ↔

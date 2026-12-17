@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.C3.Layer1.BackConj
 public import CFSG.LieType.SteinbergBRTwoRankBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Order
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Adapters.StatedSmallProjOrders
 
 public section
 
@@ -30,7 +32,7 @@ theorem two_mul_card_of_hasL2Model {H : Type} [Group H] {P : ℕ → Prop} (hP :
     have h3 : Even (Nat.card F ^ 2 - 1) := Nat.Odd.sub_odd (hoddF.pow) odd_one
     exact even_iff_two_dvd.1 (h3.mul_left _)
   rw [Nat.card_congr e.toEquiv,
-    CFSG.ComponentClassification.CatFactsSp4.card_statedProj_statedSL_two_odd hoddF, hF]
+    Open.StatedAPI.card_statedProj_statedSL_two_of_odd hoddF, hF]
   rw [hF] at h2
   exact Nat.div_mul_cancel h2
 
@@ -107,14 +109,6 @@ section Sup
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {c : G}
-    (h₁ : ∀ x ∈ H, c * x * c⁻¹ ∈ H) (h₂ : ∀ x ∈ H, c⁻¹ * x * c⁻¹⁻¹ ∈ H) :
-    c ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h₁ x, fun hx => ?_⟩
-  simpa [mul_assoc] using h₂ _ hx
-
 theorem conj_mem_of_iSup {ι : Sort*} {S : ι → Subgroup G} {W : Subgroup G} (c : G)
     (h : ∀ i, ∀ x ∈ S i, c * x * c⁻¹ ∈ W) : ∀ x ∈ ⨆ i, S i, c * x * c⁻¹ ∈ W := by
   intro x hx
@@ -179,22 +173,10 @@ theorem isSn_map [Finite G] (φ : G ≃* G) {T B : Subgroup G} {n : ℕ} (h : Is
       (B.equivMapOfInjective φ.toMonoidHom φ.injective)
     rwa [← this]
 
-theorem map_conj_eq_of_mem_normalizer {T : Subgroup G} {c : G} (hc : c ∈ normalizer (T : Set G)) :
-    T.map (MulAut.conj c).toMonoidHom = T := by
-  have h1 : ∀ t ∈ T, c * t * c⁻¹ ∈ T := fun t ht => (Subgroup.mem_normalizer_iff.1 hc t).1 ht
-  have h2 : ∀ t ∈ T, c⁻¹ * t * c ∈ T := fun t ht =>
-    (Subgroup.mem_normalizer_iff.1 hc (c⁻¹ * t * c)).2 (by simpa [mul_assoc] using ht)
-  apply le_antisymm
-  · rintro _ ⟨t, ht, rfl⟩
-    simpa using h1 t ht
-  · intro t ht
-    refine ⟨c⁻¹ * t * c, h2 t ht, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem isSn_conj [Finite G] {T B : Subgroup G} {n : ℕ} {c : G} (hc : c ∈ normalizer (T : Set G))
     (h : IsSn n T B) : IsSn n T (B.map (MulAut.conj c).toMonoidHom) := by
   have := isSn_map (MulAut.conj c) h
-  rwa [map_conj_eq_of_mem_normalizer hc] at this
+  rwa [map_conj_eq_self hc] at this
 
 theorem mem_normalizer_biSup_isSn [Finite G] {T : Subgroup G} {n : ℕ} {a : G}
     (ha : a ∈ normalizer (T : Set G)) :
@@ -205,7 +187,7 @@ theorem mem_normalizer_biSup_isSn [Finite G] {T : Subgroup G} {n : ℕ} {a : G}
     refine conj_mem_biSup (p := fun B => B ∈ {B : Subgroup G | IsSn n T B}) (F := fun B => B) c
       fun B hB => ?_
     exact ⟨B.map (MulAut.conj c).toMonoidHom, isSn_conj hc hB, fun x hx => ⟨x, hx, by simp [MulAut.conj_apply]⟩⟩
-  exact mem_normalizer_of_conj_mem (key a ha) (key a⁻¹ (inv_mem ha))
+  exact keyRR_mem_normalizer_of (key a ha) (key a⁻¹ (inv_mem ha))
 
 end Transport
 
@@ -223,7 +205,7 @@ theorem mem_normalizer_Tstar_r3b {x : G} {K T S : Subgroup G} {a : G} (ha : a �
       fun s hs => ⟨c * s, S.mul_mem hc hs, fun y hy => ?_⟩
     obtain ⟨d, hd, rfl⟩ := hy
     exact ⟨d, hd, by simp [MulAut.conj_apply, mul_assoc]⟩
-  exact mem_normalizer_of_conj_mem (key a ha) (key a⁻¹ (S.inv_mem ha))
+  exact keyRR_mem_normalizer_of (key a ha) (key a⁻¹ (S.inv_mem ha))
 
 end Row3b
 

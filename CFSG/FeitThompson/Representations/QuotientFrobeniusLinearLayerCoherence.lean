@@ -13,6 +13,8 @@ import CFSG.FeitThompson.Representations.ProductCharactersFullBasis
 import CFSG.FeitThompson.Representations.TensorAndDualCharacters
 import CFSG.FeitThompson.Representations.FixedPointFreeActsFreelyOnLinearChars
 public import CFSG.FeitThompson.Definitions.KernelFilteredIrreducibleCharacters
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -35,29 +37,6 @@ open NormalInducedFamily (kerLayerIrr mem_kerLayerIrr kerLayerIrrFinset mem_kerL
 
 variable {L : Type*} [Group L] {K E : Subgroup L}
 
-theorem exists_monoidHom_units_coe_eq {X : Type*} [Group X] {θ : X → ℂ} (hθ : θ ∈ Irr X)
-    (h1 : θ 1 = 1) : ∃ ψ : X →* ℂˣ, (fun x => (ψ x : ℂ)) = θ := by
-  obtain ⟨W, hW, rfl⟩ := mem_Irr.1 hθ
-  have hfr : finrank ℂ W.V = 1 := by
-    have h := W.char_one
-    rw [h1] at h
-    exact_mod_cast h.symm
-  obtain ⟨χ, hχ⟩ := Representation.exists_monoidHom_units_of_finrank_eq_one W.ρ hfr
-  refine ⟨χ, ?_⟩
-  funext g
-  have hg : W.ρ g = (χ g : ℂ) • LinearMap.id := by ext v; simpa using hχ g v
-  rw [FDRep.character, hg]
-  simp [hfr]
-
-theorem abelianization_of_eq_iff {X : Type*} [Group X] {a b : X} :
-    Group.Abelianization.of a = Group.Abelianization.of b ↔ a⁻¹ * b ∈ commutator X := by
-  rw [← Group.Abelianization.ker_of (G := X), MonoidHom.mem_ker, map_mul, map_inv,
-    inv_mul_eq_one, eq_comm]
-
-theorem abelianization_of_eq_one_iff {X : Type*} [Group X] {a : X} :
-    Group.Abelianization.of a = 1 ↔ a ∈ commutator X := by
-  rw [← Group.Abelianization.ker_of (G := X), MonoidHom.mem_ker]
-
 noncomputable def conjAbelianizationAut (K : Subgroup L) [K.Normal] (u : L) :
     MulAut (Group.Abelianization ↥K) :=
   MulEquiv.abelianizationCongr (MulAut.conjNormal u⁻¹ : MulAut ↥K)
@@ -73,7 +52,7 @@ def FixesOnlyCommutatorCoset (K E : Subgroup L) : Prop :=
 theorem conjAbelianizationAut_of_eq_self_iff [K.Normal] (u : L) {k : L} (hk : k ∈ K) :
     conjAbelianizationAut K u (Group.Abelianization.of ⟨k, hk⟩) = Group.Abelianization.of ⟨k, hk⟩
       ↔ k⁻¹ * (u⁻¹ * k * u) ∈ (⁅K, K⁆ : Subgroup L) := by
-  rw [conjAbelianizationAut_of, abelianization_of_eq_iff]
+  rw [conjAbelianizationAut_of, Quasithin.H13.A5.abel_of_eq_iff]
   constructor
   · intro h
     have h' := (⁅K, K⁆ : Subgroup L).inv_mem ((coe_mem_commutator_iff K).2 h)
@@ -89,13 +68,13 @@ theorem fixesOnlyCommutatorCoset_iff_forall_fixedPointFree [K.Normal] :
       ↔ ∀ u ∈ E, u ≠ 1 → MonoidHom.FixedPointFree (conjAbelianizationAut K u) := by
   constructor
   · intro hfree u hu hu1 x hx
-    obtain ⟨k, rfl⟩ := abelianization_of_surjective ↥K x
-    rw [abelianization_of_eq_one_iff, ← coe_mem_commutator_iff K]
+    obtain ⟨k, rfl⟩ := Group.Abelianization.surjective_of ↥K x
+    rw [Quasithin.H13.A5.abel_of_eq_one_iff, ← coe_mem_commutator_iff K]
     exact hfree u hu hu1 (k : L) k.2
       ((conjAbelianizationAut_of_eq_self_iff u k.2).1 (by simpa using hx))
   · intro h u hu hu1 k hk hmem
     have hone := h u hu hu1 _ ((conjAbelianizationAut_of_eq_self_iff u hk).2 hmem)
-    rw [abelianization_of_eq_one_iff] at hone
+    rw [Quasithin.H13.A5.abel_of_eq_one_iff] at hone
     simpa using (coe_mem_commutator_iff K).2 hone
 
 theorem fixedPointFree_conjAbelianizationAut [K.Normal] (hfree : FixesOnlyCommutatorCoset K E)
@@ -147,7 +126,7 @@ theorem inertiaGroup_le_of_mem_nonprincipalLinearIrr [Finite L] [K.Normal]
     have hinv : ∀ x, ((Group.Abelianization.lift ψ) (conjAbelianizationAut K u x) : ℂ)
         = ((Group.Abelianization.lift ψ) x : ℂ) := by
       intro x
-      obtain ⟨k, rfl⟩ := abelianization_of_surjective ↥K x
+      obtain ⟨k, rfl⟩ := Group.Abelianization.surjective_of ↥K x
       rw [conjAbelianizationAut_of, hlamof, hlamof]
       have h := congrFun (mem_inertiaGroup.1 hu') k
       rwa [conjClassFun_apply] at h

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.SzG11TensorD
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.BoundBasic
 public import CFSG.GroupTheory.AltFiveConjCommutator
 public import CFSG.Walter.J1.A5Sub
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -132,7 +133,7 @@ theorem rk_commV_eq_eight_and_trivial [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
         exact eq_of_le_of_rk_le hW hJU (by omega)
   have hKperf : Group.IsPerfect ↥Kb := by
     obtain ⟨e⟩ := hAltK
-    exact CFSG.Quasithin.G11.SzG11S.Tensor.isPerfect_of_alt_five e
+    exact isPerfect_five e
   have hHC : H ≤ Subgroup.centralizer (Kb : Set (MulAut W)) := by
     rw [hHdef, Subgroup.closure_le]
     intro g hg

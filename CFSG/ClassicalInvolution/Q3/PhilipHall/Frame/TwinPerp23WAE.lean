@@ -18,13 +18,6 @@ theorem fpf_cases : ∀ d : Equiv.Perm (Fin 4), (d = 1 ∨ ∀ i, d i ≠ i ∧ 
 theorem d_fpf : ∀ d : Equiv.Perm (Fin 4), (d = d₁ ∨ d = d₂ ∨ d = d₃) → ∀ i, d i ≠ i ∧ d (d i) = i := by
   decide +kernel
 
-theorem kList_perm : ∀ k ∈ kList, k.perm = 1 ∨ k.perm = d₁ ∨ k.perm = d₂ ∨ k.perm = d₃ := by
-  decide +kernel
-
-theorem kStarList_perm :
-    ∀ k ∈ kStarList, k.perm = 1 ∨ k.perm = d₁ ∨ k.perm = d₂ ∨ k.perm = d₃ := by
-  decide +kernel
-
 theorem exists_kStarList_d₁ : ∃ k ∈ kStarList, k.perm = d₁ := by decide +kernel
 theorem exists_kStarList_d₂ : ∃ k ∈ kStarList, k.perm = d₂ := by decide +kernel
 theorem exists_kStarList_d₃ : ∃ k ∈ kStarList, k.perm = d₃ := by decide +kernel
@@ -68,10 +61,10 @@ theorem perm_memAt {α : Finset (Fin 5)} {h : α.card = 4} {b : Bool} {p : Fin 5
   cases b
   · obtain ⟨k, hk, rfl⟩ := ha
     rw [embed_perm]
-    exact V4m_embedPerm _ hpr (kStarList_perm k hk)
+    exact V4m_embedPerm _ hpr (AE.e16n_kStarList_perm k hk)
   · obtain ⟨k, hk, rfl⟩ := ha
     rw [embed_perm]
-    exact V4m_embedPerm _ hpr (kList_perm k hk)
+    exact V4m_embedPerm _ hpr (AE.e16n_kList_perm k hk)
 
 theorem exists_memAt_perm {α : Finset (Fin 5)} (h : α.card = 4) (b : Bool) {p : Fin 5} (hp : p ∉ α)
     {σ : Equiv.Perm (Fin 5)} (hσ : V4m p σ) : ∃ a ∈ memAt α h b, a.perm = σ := by

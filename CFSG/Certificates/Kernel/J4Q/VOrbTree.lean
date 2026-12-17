@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.J4Q.VOrb
 public import Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Finset.Card_3
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.KC.LQT.T2 (spanLt mergeK passK)
 private theorem andB_true (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
   cases a <;> cases b <;> decide
 
-private theorem eqLK_sound : ∀ {xs ys : List Nat}, eqLK xs ys = true → xs = ys
+public theorem eqLK_sound : ∀ {xs ys : List Nat}, eqLK xs ys = true → xs = ys
   | [], [], _ => rfl
   | [], _ :: _, h => (Bool.false_ne_true h).elim
   | _ :: _, [], h => (Bool.false_ne_true h).elim
@@ -100,17 +101,6 @@ private theorem mem_sortN (x : Nat) (xs : List Nat) : x ∈ sortN xs ↔ x ∈ x
       rw [mem_flatten_passK, ih]
   exact hrun 17
 
-private theorem mem_dropLt {a x : Nat} {ys : List Nat} : x ∈ dropLt a ys → x ∈ ys := by
-  induction ys with
-  | nil => simp only [dropLt, List.not_mem_nil, imp_self]
-  | cons y ys ih =>
-    intro hx
-    cases hb : Nat.blt y a with
-    | false => simpa only [dropLt, hb] using hx
-    | true =>
-      have ht : x ∈ dropLt a ys := by simpa only [dropLt, hb] using hx
-      exact List.mem_cons_of_mem y (ih ht)
-
 private theorem diffS_cover {xs ys : List Nat} {x : Nat} (hx : x ∈ xs) :
     x ∈ diffS xs ys ∨ x ∈ ys := by
   induction xs generalizing ys with
@@ -146,41 +136,6 @@ private theorem diffS_cover {xs ys : List Nat} {x : Nat} (hx : x ∈ xs) :
         · rcases ih hx (ys := b :: bs) with hr | hr
           · exact Or.inl (he.symm ▸ hr)
           · exact Or.inr (hsub x hr)
-
-private theorem mem_dedupS {xs : List Nat} {x : Nat} : x ∈ dedupS xs ↔ x ∈ xs := by
-  let go : List Nat → Option Nat → List Nat := fun l =>
-    List.rec (motive := fun _ => Option Nat → List Nat) (fun _ => [])
-      (fun y _ ih o => Option.rec (y :: ih (some y))
-        (fun a => Bool.rec (y :: ih (some y)) (ih (some y)) (Nat.beq y a)) o) l
-  have hgo : ∀ l o, (x ∈ go l o ∨ o = some x) ↔ (x ∈ l ∨ o = some x) := by
-    intro l
-    induction l with
-    | nil => intro o; simp [go]
-    | cons y ys ih =>
-      intro o
-      have ht := ih (some y)
-      simp only [Option.some.injEq] at ht
-      have hxy : x = y ↔ y = x := eq_comm
-      cases o with
-      | none =>
-        change (x ∈ y :: go ys (some y) ∨ (none : Option Nat) = some x) ↔
-          (x ∈ y :: ys ∨ (none : Option Nat) = some x)
-        simp only [List.mem_cons, reduceCtorEq, or_false]
-        tauto
-      | some a =>
-        change (x ∈ Bool.rec (motive := fun _ => List Nat) (y :: go ys (some y)) (go ys (some y)) (Nat.beq y a) ∨
-          some a = some x) ↔ (x ∈ y :: ys ∨ some a = some x)
-        cases hb : Nat.beq y a with
-        | false =>
-          simp only [List.mem_cons, Option.some.injEq]
-          tauto
-        | true =>
-          have hya : y = a := Nat.eq_of_beq_eq_true hb
-          simp only [List.mem_cons, Option.some.injEq]
-          subst a
-          tauto
-  change x ∈ go xs none ↔ x ∈ xs
-  simpa only [reduceCtorEq, or_false] using hgo xs none
 
 theorem inSK_sound {pc SP : List Nat} (h : inSK pc SP = true) :
     ∀ x ∈ pc, x ∈ SP := by

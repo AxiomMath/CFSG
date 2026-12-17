@@ -35,9 +35,6 @@ theorem coe_hessT (i : Fin 3) :
 
 variable {ω : F}
 
-theorem pow_three_eq_one_of_hess (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  linear_combination (ω - 1) * hω
-
 theorem one_add_two_mul_ne_zero (hω : ω ^ 2 + ω + 1 = 0) (h3 : (3 : F) ≠ 0) :
     1 + 2 * ω ≠ 0 := by
   intro h

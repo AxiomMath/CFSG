@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN4c
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN5a
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -90,7 +91,7 @@ theorem exists_hom_S3_Z2 (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h629 :
     have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
       rw [Nat.card_eq_fintype_card]
       rfl
-    rw [Nat.card_prod, card_perm_fin_three, h2]
+    rw [Nat.card_prod, card_perm_three, h2]
     omega
   exact MonoidHom.range_eq_top.mp (Subgroup.eq_top_of_card_eq _ hcard)
 

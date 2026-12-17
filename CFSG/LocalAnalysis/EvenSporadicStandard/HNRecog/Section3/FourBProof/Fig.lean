@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Perm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Decomp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.CubeEnum
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FourBProof.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +28,7 @@ private theorem fourBFig_aux (H : FourBHyps a z) (hp : IsConj a p) {b' : G}
   have hpbA : IsConj a (p * b') := (fourB_isConj_iff hp).mp hb.2
   have hpbord : orderOf (p * b') = 2 := perp_orderOf_of_isConj_a H.h hpbA
   have hpb2 : (p * b') ^ 2 = 1 := by rw [← hpbord]; exact pow_orderOf_eq_one (p * b')
-  have hcomm : p * b' = b' * p := fourB_comm_of_orders hpord hbord hpbord
+  have hcomm : p * b' = b' * p := comm_of_orderOf_two hpord hbord hpbord
   have hp1 : p ≠ 1 := by
     intro h
     have ha1 : a = 1 := isConj_one_left.mp (h ▸ hp)

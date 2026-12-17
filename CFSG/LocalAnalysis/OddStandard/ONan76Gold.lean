@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ONan76Main
 public import CFSG.Goldschmidt.OddCore
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 

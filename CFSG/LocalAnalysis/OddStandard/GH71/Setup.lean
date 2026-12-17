@@ -37,10 +37,6 @@ theorem not_mem_pPrimeCore_of_involution {X : Type*} [Group X] [Finite X] {x : X
   rw [hord] at this
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr this)
 
-theorem isElementaryAbelian_map'' {p : ℕ} {R T : Type*} [Group R] [Group T] {A : Subgroup R}
-    (hA : IsElementaryAbelian p A) (f : R →* T) : IsElementaryAbelian p (A.map f) :=
-  CFSG.IsElementaryAbelian.subgroup_map hA _
-
 namespace Ctx71
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S U : Subgroup G} {u : G}

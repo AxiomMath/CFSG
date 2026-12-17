@@ -28,8 +28,8 @@ theorem harris82Lemma54_of_hatFor (h : HatFor fun _ _ => True) : Harris82Lemma54
         (Open.griessHopfMultiplier ((X ⧸ pPrimeCore 2 X) ⧸ center (X ⧸ pPrimeCore 2 X)))) := by
     rcases hM with ⟨-, -, -, hc⟩ | ⟨-, ⟨e'⟩⟩
     · intro m r hm hr hl
-      have h1 := hc m r hm hr (hl.imp (GSThmB.OddQuot.lieModel_of_equiv e)
-        (GSThmB.OddQuot.lieModel_of_equiv e))
+      have h1 := hc m r hm hr (hl.imp (Blueprint.LieModel.of_mulEquiv e)
+        (Blueprint.LieModel.of_mulEquiv e))
       rw [Frame.ordProj_card_fusionZStar] at h1
       rw [h1, Nat.card_congr (LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e).toEquiv]
     · exfalso
@@ -37,8 +37,8 @@ theorem harris82Lemma54_of_hatFor (h : HatFor fun _ _ => True) : Harris82Lemma54
       exact TBLit.not_isPerfect_sl2Three
         (Group.IsPerfect.ofSurjective (f := e'.toMonoidHom) e'.surjective)
   exact Concl.of_map hπs hk htt htZ' (h (X ⧸ pPrimeCore 2 X) hX.2 Frame.isPGroup_center_bar p hp
-    hp2 τ n f trivial (GSThmB.OddQuot.lieModel_of_equiv e.symm hlie) h5
-    (fun h1 => hpsl (GSThmB.OddQuot.lieModel_of_equiv e h1)) hc _
+    hp2 τ n f trivial (Blueprint.LieModel.of_mulEquiv e.symm hlie) h5
+    (fun h1 => hpsl (Blueprint.LieModel.of_mulEquiv e h1)) hc _
     (Frame.orderOf_map_eq_two hk ht) htZ')
 
 end CFSG.ComponentClassification.HarrisLit.T1.P54

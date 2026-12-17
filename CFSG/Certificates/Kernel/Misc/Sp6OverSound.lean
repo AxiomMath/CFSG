@@ -6,6 +6,12 @@ public import CFSG.Certificates.Kernel.Sp62Pk.Sound
 public import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.Quasithin.H13.L32NMatNGen
 public import CFSG.Certificates.Kernel.Misc.BfsKSound
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.G2Three.Tables
+import CFSG.Shared.Certificates.Kernel.Misc.Spec.F2Mat
 
 public section
 
@@ -65,7 +71,7 @@ theorem relOK_encR (mul : ℕ → ℕ → ℕ) (one : ℕ) (G : ℕ → ℕ) {r 
     relOK mul one G (encR r) =
       Nat.beq (powM mul one (wordM mul one G r.1.length (digs r.1)) r.2) one := by
   unfold relOK encR
-  rw [letB_eq, shr16 hk, land16 hk, wordW_encW mul one G hw]
+  rw [Misc.E6Std.letB_eq', shr16 hk, land16 hk, wordW_encW mul one G hw]
 
 theorem allUp_from (f : ℕ → Bool) : ∀ m i, Nat.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
     (fun _ ih i => andB (f i) (ih (Nat.succ i))) m i = true ↔ ∀ j < m, f (i + j) = true
@@ -157,7 +163,7 @@ theorem h6_facts {R : ℕ → ℕ} (hR : HdrOK R) (h : h6K R = true) :
     rw [hwd i hi, wordW_encW _ _ _ hn]
     exact wordC_pk eA eB eC _ hl
   unfold h6K at h
-  simp only [letB_eq, andB_iff, notB_iff, beq_iff, allUp_iff, allN_iff] at h
+  simp only [Misc.E6Std.letB_eq', andB_iff, notB_iff, beq_eq_true, allUp_iff, allN_iff] at h
   obtain ⟨⟨p1, p2, p3⟩, hrel, ⟨g7, gne, h6⟩, ⟨hconj, hcomm⟩, hwords, y5, yne⟩ := h
   have hwords' : ∀ i < 8, wordW MULF ONE (gen3 (R 34) (R 36) (R 38)) (R (48 + i)) =
       R (40 + i) := hwords
@@ -283,23 +289,6 @@ theorem pkMat_codeL {A : List ℕ} (hA : ValidN n A) : pkMat n (codeL n A) = (de
   rw [← h]
   rfl
 
-theorem pkMat_inj' {A B : ℕ} (hA : A < 2 ^ (n * n)) (hB : B < 2 ^ (n * n))
-    (h : pkMat n A = pkMat n B) : A = B := by
-  apply Nat.eq_of_testBit_eq
-  intro p
-  by_cases hp : p < n * n
-  · have hn : 0 < n := by
-      rcases Nat.eq_zero_or_pos n with rfl | h
-      · simp at hp
-      · exact h
-    have hq : p / n < n := Nat.div_lt_of_lt_mul hp
-    have := congrFun (congrFun h ⟨p / n, hq⟩) ⟨p % n, Nat.mod_lt _ hn⟩
-    simp only [pkMat, Matrix.of_apply] at this
-    rw [Nat.div_add_mod] at this
-    exact ite_inj _ _ this
-  · have h2 : 2 ^ (n * n) ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) (by omega)
-    rw [Nat.testBit_lt_two_pow (by omega), Nat.testBit_lt_two_pow (by omega)]
-
 theorem stepF2_lt (_hn : 0 < n) (A B k : ℕ) : stepF2 n A B k < 2 ^ (n * n) := by
   have hm := repu_mul n n
   have hV : (B >>> (n * k)) &&& (2 ^ n - 1) ≤ 2 ^ n - 1 := Nat.and_le_right
@@ -323,7 +312,7 @@ theorem codeL_lt' {A : List ℕ} (hA : ValidN n A) : codeL n A < 2 ^ (n * n) := 
 
 theorem codeL_mulN (hn : 0 < n) {A B : List ℕ} (hA : ValidN n A) (hB : ValidN n B) :
     codeL n (mulN A B) = mulC n (codeL n A) (codeL n B) := by
-  apply pkMat_inj' (codeL_lt' (validN_mulN hA hB)) (mulF2_lt hn _ _)
+  apply KD.E27Orth.pkMat_inj (codeL_lt' (validN_mulN hA hB)) (mulF2_lt hn _ _)
   rw [pkMat_mulF2, pkMat_codeL (validN_mulN hA hB), pkMat_codeL hA, pkMat_codeL hB,
     decN_mulN hA.1 hB.1, Matrix.transpose_mul]
 
@@ -573,7 +562,7 @@ theorem bitB_maskOf (f : ℕ → Bool) : ∀ m i, i < m → bitB (maskOf m f) i 
 theorem fix6_codeL {L : List ℕ} (hL : ValidN 7 L) (x : ℕ) :
     fix6 (codeL 7 L) x = true ↔ Nat.rec (motive := fun _ => ℕ) x (fun _ y => mvN L y) 6 = x := by
   unfold fix6
-  rw [beq_iff]
+  rw [beq_eq_true]
   simp only [mvC_codeL hL]
 
 theorem rec_congr (f g : ℕ → ℕ) (S : ℕ → Prop) (h : ∀ y, S y → f y = g y ∧ S (g y)) :
@@ -689,8 +678,8 @@ theorem pin_facts {R : ℕ → ℕ} (hR : HdrOK R) (hP : PinHdr R) (h : pinK R =
   have eN2 : mulC 7 (codeL 7 nHc) (codeL 7 nHc) = codeL 7 n2c :=
     (codeL_mulN (by norm_num) validN_nHc validN_nHc).symm
   unfold pinK at h
-  rw [letB_eq, letB_eq, letB_eq, letB_eq, letB_eq, h17, h18, h19, h20, eN2] at h
-  simp only [letB_eq, andB_iff, allN_iff, impB_iff, beq_iff, orB_iff, notB_iff,
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', h17, h18, h19, h20, eN2] at h
+  simp only [Misc.E6Std.letB_eq', andB_iff, allN_iff, impB_iff, beq_eq_true, orB_iff, notB_iff,
     mvC_codeL validN_n2c] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨fun c hc e => fixL_complete c hc (h1 c hc e),
@@ -713,7 +702,7 @@ theorem pin_facts {R : ℕ → ℕ} (hR : HdrOK R) (hP : PinHdr R) (h : pinK R =
   have hA : bitB (maskOf 64 (blockA (codeL 7 n2c))) (8 * i1 + i2) = true := by
     rw [bitB_maskOf _ _ _ (by omega)]
     unfold blockA
-    rw [letB_eq, andB_iff, q1, q2, ea, eb, cand_num la (by norm_num) lb (by norm_num),
+    rw [Misc.E6Std.letB_eq', andB_iff, q1, q2, ea, eb, cand_num la (by norm_num) lb (by norm_num),
       fix6_codeL (validN_cand la (by norm_num) lb (by norm_num)),
       fix6_codeL (validN_cand la (by norm_num) lb (by norm_num))]
     have hS : ∀ y, y ∈ fixL →
@@ -728,7 +717,7 @@ theorem pin_facts {R : ℕ → ℕ} (hR : HdrOK R) (hP : PinHdr R) (h : pinK R =
   have hW : bitB (maskOf 256 (blockB (codeL 7 n2c))) (16 * j1 + j2) = true := by
     rw [bitB_maskOf _ _ _ (by omega)]
     unfold blockB
-    rw [letB_eq, andB_iff, andB_iff, andB_iff, q3, q4, eu, ev,
+    rw [Misc.E6Std.letB_eq', andB_iff, andB_iff, andB_iff, q3, q4, eu, ev,
       cand_num (by norm_num) lu (by norm_num) lv]
     have hV := validN_cand (a := 0) (b := 0) (by norm_num) lu (by norm_num) lv
     rw [fix6_codeL hV, fix6_codeL hV, fix6_codeL hV, fix6_codeL hV]
@@ -875,7 +864,7 @@ theorem case_facts {R : ℕ → ℕ} (hR : HdrOK R) (hP : PinHdr R) {x : List �
   have eK17 := kcK_eq 17 (by norm_num)
   have eK33 := kcK_eq 33 (by norm_num)
   unfold caseK at h
-  simp only [letB_eq, andB_iff, allN_iff, beq_iff, Nat.blt_eq, h17, h18, ONE7_eq,
+  simp only [Misc.E6Std.letB_eq', andB_iff, allN_iff, beq_eq_true, Nat.blt_eq, h17, h18, ONE7_eq,
     powM_codeL (by norm_num : 0 < 7) validN_nGc 6, powM_codeL (by norm_num : 0 < 7) validN_nHc 5,
     powM_codeL (by norm_num : 0 < 7) hx 5, eZ, eP, eK1, eK6, eK8, eK17, eK33] at h
   obtain ⟨hinv, h0, hbuild, hkw, hcnt, hcomm, hinvol, hr0, htab⟩ := h
@@ -995,7 +984,7 @@ theorem k_facts {R : ℕ → ℕ} (hR : HdrOK R) (hP : PinHdr R) (h : kK R 63 = 
     (∀ m ∈ [6, 8, 17, 33], mulN (kC m) (kC m) = oneN 7) ∧
     Nat.card (genSubN 7 (rGens x)) = 32 := by
   unfold kK at h
-  rw [andB_iff, letB_eq, letB_eq, hP.2.2.1, hP.2.2.2] at h
+  rw [andB_iff, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', hP.2.2.1, hP.2.2.2] at h
   rcases hx with rfl | rfl
   · exact case_facts hR hP validN_xSc h.1
   · exact case_facts hR hP validN_xIc h.2
@@ -1041,7 +1030,7 @@ theorem u_facts {R : ℕ → ℕ} (hR : HdrOK R) (hP : PinHdr R) (hM : MatHdr R)
     rw [hw, wordW_encW _ _ _ (by decide)]
     exact wordM_codeL (by norm_num) v0 v1 v2 wZ1 (by decide)
   unfold uK at h
-  simp only [letB_eq, andB_iff, allN_iff, beq_iff, e0, e1, e2, eA, eB, eC, h19, h20, ONE_eq,
+  simp only [Misc.E6Std.letB_eq', andB_iff, allN_iff, beq_eq_true, e0, e1, e2, eA, eB, eC, h19, h20, ONE_eq,
     eZ, piK_xSc, piK_xIc] at h
   obtain ⟨hpi, hgen, hr0, htab⟩ := h
   have hinv : ∀ s < 3, mulN (uGens.getD s []) (uGens.getD s []) = oneN 6 ∧
@@ -1340,7 +1329,7 @@ theorem actT_eq {T s : ℕ} {g : List ℕ} (h : laneOK T s (codeL 6 g) = true) {
     (hc : c < 2 ^ 15) :
     actT T s c = xs (fun p => imgF (codeL 6 g) (trC 6 (codeL 6 g)) (posAll.getD p 0)) c 15 := by
   unfold laneOK at h
-  simp only [letB_eq, allN_iff, beq_iff] at h
+  simp only [Misc.E6Std.letB_eq', allN_iff, beq_eq_true] at h
   have h0 := h 0 (by norm_num) (Nat.land c 31) (Nat.and_lt_two_pow (n := 5) _ (by norm_num))
   have h1 := h 1 (by norm_num) (Nat.land (Nat.shiftRight c 5) 31)
     (Nat.and_lt_two_pow (n := 5) _ (by norm_num))
@@ -1432,17 +1421,10 @@ theorem lk16_rootsOf (R : ℕ → ℕ) {W0 : ℕ} (hW : W0 < 2 ^ 16) :
 
 @[expose] def stepT (TAB a b : ℕ) : Prop := ∃ s < 3, b = actT TAB s a
 
-theorem wk6_bIf (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem testBit_lk16 (x j i : ℕ) :
     (lk16 x j).testBit i = (decide (i < 16) && x.testBit (16 * j + i)) := by
   have e : lk16 x j = (x >>> (16 * j)) &&& (2 ^ 16 - 1) := rfl
   rw [e, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Bool.and_comm]
-
-theorem wk6_testBit_hi {c : ℕ} (hc : c < 2 ^ 16) {i : ℕ} (hi : 16 ≤ i) : c.testBit i = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hc (Nat.pow_le_pow_right (by norm_num) hi))
 
 theorem lk16_zero (j : ℕ) : lk16 0 j = 0 :=
   Nat.eq_of_testBit_eq fun i => by rw [testBit_lk16, Nat.zero_testBit, Nat.zero_testBit, Bool.and_false]
@@ -1613,13 +1595,13 @@ theorem WalkInv.step {TAB ROOTS ST m r path bits rc : ℕ} {K : ℕ → ℕ → 
     ∃ p b c, WalkInv TAB ROOTS ST (m + 1) p b c ∧ K p b c = true := by
   obtain ⟨T, n, S, rfl, hn, hS, hnd, hdj, hemp, hlen, hcur, hreach, hpath⟩ := hI
   unfold walkStep at h
-  simp only [letB_eq] at h
-  rw [wk6_bIf] at h
+  simp only [Misc.E6Std.letB_eq'] at h
+  rw [KS.ON.bIfE] at h
   split_ifs at h with hd
-  · simp only [andB_iff, blt_iff, beq_iff] at h
+  · simp only [andB_iff, blt_eq_true, beq_eq_true] at h
     obtain ⟨hrc, hst, hadd⟩ := h
     unfold addC at hadd
-    simp only [andB_iff, letB_eq, blt_iff, beq_iff] at hadd
+    simp only [andB_iff, Misc.E6Std.letB_eq', blt_eq_true, beq_eq_true] at hadd
     obtain ⟨-, hbit, hK⟩ := hadd
     rw [wk6_bits_lo (by omega)] at hst
     have hlt : lk16 ROOTS rc < 2 ^ 16 := Nat.and_lt_two_pow _ (by norm_num)
@@ -1640,10 +1622,10 @@ theorem WalkInv.step {TAB ROOTS ST m r path bits rc : ℕ} {K : ℕ → ℕ → 
       rcases lk16_small hlt j with e | e
       · exact Or.inr ⟨rc, rfl, by rw [e]⟩
       · exact Or.inl e
-  · simp only [andB_iff, blt_iff] at h
+  · simp only [andB_iff, blt_eq_true] at h
     obtain ⟨hs, hadd⟩ := h
     unfold addC at hadd
-    simp only [andB_iff, letB_eq, blt_iff, beq_iff] at hadd
+    simp only [andB_iff, Misc.E6Std.letB_eq', blt_eq_true, beq_eq_true] at hadd
     obtain ⟨hc0, hbit, hK⟩ := hadd
     rcases hpath (Nat.pred (Nat.land r 63)) with hz | ⟨k, hk, hr⟩
     · rw [hz, h0 _ hs] at hc0
@@ -1704,7 +1686,7 @@ theorem walk_sound {TAB ROOTS ST : ℕ} {F : List ℕ} (h0 : ∀ s < 3, actT TAB
       ∀ r < 6, ∀ c ∈ T r, Relation.ReflTransGen (stepT TAB) (lk16 ROOTS r) c := by
   obtain ⟨m, p, b, c, hm, ⟨T, n, S, rfl, hn, -, hnd, hdj, -, hlen, hcur, hreach, -⟩, hK⟩ :=
     WalkInv.all h0 F 0 0 0 0 (by omega) (WalkInv.init TAB ROOTS ST) h
-  simp only [andB_iff, beq_iff] at hK
+  simp only [andB_iff, beq_eq_true] at hK
   obtain ⟨rfl, hst⟩ := hK
   rw [wk6_bits_lo (by omega)] at hst
   refine ⟨T, fun r hr => ?_, ?_, hreach⟩
@@ -1762,7 +1744,7 @@ theorem form_facts {R : ℕ → ℕ} (hM : MatHdr R) (hW : FormHdr R) {F : List 
   have hW0 : decF (R 16) = decN 6 w0c := by rw [hW, decF_w0c]
   have hW15 : R 16 < 2 ^ 15 := by rw [hW]; exact sym15_lt _
   unfold formK at h
-  simp only [letB_eq, andB_iff, allN_iff, beq_iff] at h
+  simp only [Misc.E6Std.letB_eq', andB_iff, allN_iff, beq_eq_true] at h
   obtain ⟨hfix, hinv, hw⟩ := h
   have hunit : ∀ m < 8, ∃ u : GL (Fin 6) (ZMod 2),
       (u : Mat6) = decN 6 ((sbGens ++ grs).getD m []) := by

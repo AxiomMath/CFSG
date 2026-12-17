@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCBCyclicFourCentric
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionZStar
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -346,7 +348,7 @@ theorem cyclic_times_four_inversion_sylow_central_normalizer_forces_isolation [F
     rw [hvv₀]
     have hcen : (Q : Subgroup G) ⊓ Subgroup.centralizer (D : Set G) ≤ D := fun z hz => by
       rw [hDcen] at hz
-      exact (mem_map_center_iff.1 hz).1
+      exact (Quasithin.SteinbergBQ.mem_map_center_subtype.1 hz).1
     exact hcfg.centric_conclusions hDQ hcen
 
 end CFSG.LocalAnalysis.ComponentInitial

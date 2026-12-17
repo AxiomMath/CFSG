@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FinalStruct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,9 +12,6 @@ section Calc
 
 variable {G : Type} [Group G]
 
-theorem conj_mul_conj (g a b : G) : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by
-  group
-
 theorem forall_mem_closure_conj_eq {S : Set G} {h : G} (hS : ∀ a ∈ S, h * a * h⁻¹ = a) :
     ∀ a ∈ Subgroup.closure S, h * a * h⁻¹ = a := by
   intro a ha
@@ -20,28 +19,12 @@ theorem forall_mem_closure_conj_eq {S : Set G} {h : G} (hS : ∀ a ∈ S, h * a 
   | mem x hx => exact hS x hx
   | one => group
   | mul x y _ _ hx hy =>
-    rw [conj_mul_conj, hx, hy]
+    rw [conj_mul_eq_mul_conj, hx, hy]
   | inv x _ hx =>
     have : h * x⁻¹ * h⁻¹ = (h * x * h⁻¹)⁻¹ := by group
     rw [this, hx]
 
 variable [Finite G]
-
-theorem mem_normalizer_closure_of_gens {S : Set G} {g : G}
-    (hS : ∀ a ∈ S, g * a * g⁻¹ ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  apply mem_normalizer_of_conj_mem
-  intro a ha
-  induction ha using Subgroup.closure_induction with
-  | mem x hx => exact hS x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    rw [conj_mul_conj]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ hx
 
 theorem calc_P1 {zK e t f u v : G} {A : Subgroup G}
     (hA : A = Subgroup.closure ({zK, e, t, f} : Set G))
@@ -68,7 +51,7 @@ theorem calc_P1 {zK e t f u v : G} {A : Subgroup G}
       _ = e := by rw [hv2, hu2]
   have c3 : g * t * g⁻¹ = t * (f * e) := by
     calc g * t * g⁻¹ = u * (v * t * v⁻¹) * u⁻¹ := by rw [hg]; group
-      _ = (u * t * u⁻¹) * (u * f * u⁻¹) := by rw [hv3, conj_mul_conj]
+      _ = (u * t * u⁻¹) * (u * f * u⁻¹) := by rw [hv3, conj_mul_eq_mul_conj]
       _ = t * (f * e) := by rw [hu3, hu4]
   have c4 : g * f * g⁻¹ = f * e := by
     calc g * f * g⁻¹ = u * (v * f * v⁻¹) * u⁻¹ := by rw [hg]; group
@@ -76,23 +59,23 @@ theorem calc_P1 {zK e t f u v : G} {A : Subgroup G}
   obtain ⟨h, hh⟩ : ∃ h : G, h = g * g := ⟨_, rfl⟩
   have hh' : ∀ a : G, h * a * h⁻¹ = g * (g * a * g⁻¹) * g⁻¹ := fun a => by rw [hh]; group
   have d1 : h * zK * h⁻¹ = zK := by
-    rw [hh', c1, conj_mul_conj, c1, c2]
+    rw [hh', c1, conj_mul_eq_mul_conj, c1, c2]
     calc zK * e * e = zK * (e * e) := by group
       _ = zK := by rw [he]; group
   have d2 : h * e * h⁻¹ = e := by rw [hh', c2, c2]
   have d3 : h * t * h⁻¹ = t * e := by
-    rw [hh', c3, conj_mul_conj, c3, conj_mul_conj, c4, c2]
+    rw [hh', c3, conj_mul_eq_mul_conj, c3, conj_mul_eq_mul_conj, c4, c2]
     calc t * (f * e) * (f * e * e) = t * ((f * e) * (f * e)) * e := by group
       _ = t * (f * (e * f) * e) * e := by group
       _ = t * (f * (f * e) * e) * e := by rw [hef]
       _ = t * ((f * f) * (e * e)) * e := by group
       _ = t * e := by rw [hf, he]; group
   have d4 : h * f * h⁻¹ = f := by
-    rw [hh', c4, conj_mul_conj, c4, c2]
+    rw [hh', c4, conj_mul_eq_mul_conj, c4, c2]
     calc f * e * e = f * (e * e) := by group
       _ = f := by rw [he]; group
   refine ⟨?_, ?_, ?_⟩
-  · apply mem_normalizer_closure_of_gens
+  · apply mem_normalizer_of_maps_gens
     intro a ha
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
     rcases ha with ha | ha | ha | ha
@@ -109,7 +92,7 @@ theorem calc_P1 {zK e t f u v : G} {A : Subgroup G}
       rcases ha with ha | ha | ha | ha
       · rw [ha, hg4, d1, d1]
       · rw [ha, hg4, d2, d2]
-      · rw [ha, hg4, d3, conj_mul_conj, d3, d2]
+      · rw [ha, hg4, d3, conj_mul_eq_mul_conj, d3, d2]
         calc t * e * e = t * (e * e) := by group
           _ = t := by rw [he]; group
       · rw [ha, hg4, d4, d4]
@@ -142,11 +125,11 @@ theorem calc_P2 {zK e t f u v : G} {A : Subgroup G}
       _ = zK * e := by rw [hv1, hu1]
   have c2 : g * e * g⁻¹ = e * f := by
     calc g * e * g⁻¹ = u * (v * e * v⁻¹) * u⁻¹ := by rw [hg]; group
-      _ = (u * e * u⁻¹) * (u * f * u⁻¹) := by rw [hv2, conj_mul_conj]
+      _ = (u * e * u⁻¹) * (u * f * u⁻¹) := by rw [hv2, conj_mul_eq_mul_conj]
       _ = e * f := by rw [hu2, hu4]
   have c3 : g * t * g⁻¹ = t * f := by
     calc g * t * g⁻¹ = u * (v * t * v⁻¹) * u⁻¹ := by rw [hg]; group
-      _ = (u * t * u⁻¹) * (u * f * u⁻¹) := by rw [hv3, conj_mul_conj]
+      _ = (u * t * u⁻¹) * (u * f * u⁻¹) := by rw [hv3, conj_mul_eq_mul_conj]
       _ = t * f := by rw [hu3, hu4]
   have c4 : g * f * g⁻¹ = f := by
     calc g * f * g⁻¹ = u * (v * f * v⁻¹) * u⁻¹ := by rw [hg]; group
@@ -154,20 +137,20 @@ theorem calc_P2 {zK e t f u v : G} {A : Subgroup G}
   obtain ⟨h, hh⟩ : ∃ h : G, h = g * g := ⟨_, rfl⟩
   have hh' : ∀ a : G, h * a * h⁻¹ = g * (g * a * g⁻¹) * g⁻¹ := fun a => by rw [hh]; group
   have d1 : h * zK * h⁻¹ = zK * f := by
-    rw [hh', c1, conj_mul_conj, c1, c2]
+    rw [hh', c1, conj_mul_eq_mul_conj, c1, c2]
     calc zK * e * (e * f) = zK * (e * e) * f := by group
       _ = zK * f := by rw [he]; group
   have d2 : h * e * h⁻¹ = e := by
-    rw [hh', c2, conj_mul_conj, c2, c4]
+    rw [hh', c2, conj_mul_eq_mul_conj, c2, c4]
     calc e * f * f = e * (f * f) := by group
       _ = e := by rw [hf]; group
   have d3 : h * t * h⁻¹ = t := by
-    rw [hh', c3, conj_mul_conj, c3, c4]
+    rw [hh', c3, conj_mul_eq_mul_conj, c3, c4]
     calc t * f * f = t * (f * f) := by group
       _ = t := by rw [hf]; group
   have d4 : h * f * h⁻¹ = f := by rw [hh', c4, c4]
   refine ⟨?_, ?_, ?_⟩
-  · apply mem_normalizer_closure_of_gens
+  · apply mem_normalizer_of_maps_gens
     intro a ha
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
     rcases ha with ha | ha | ha | ha
@@ -182,7 +165,7 @@ theorem calc_P2 {zK e t f u v : G} {A : Subgroup G}
       intro a ha
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
       rcases ha with ha | ha | ha | ha
-      · rw [ha, hg4, d1, conj_mul_conj, d1, d4]
+      · rw [ha, hg4, d1, conj_mul_eq_mul_conj, d1, d4]
         calc zK * f * f = zK * (f * f) := by group
           _ = zK := by rw [hf]; group
       · rw [ha, hg4, d2, d2]

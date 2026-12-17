@@ -53,25 +53,6 @@ theorem exists_conj_of_single (R₁ : G →* Matrix κ κ E) (R₂ : G →* Matr
 
 end Conj
 
-theorem exists_ringHom_of_dvd {F D : Type} [Field F] [Field D] [Finite F] [Finite D] [CharP F 2]
-    [CharP D 2] {f d : ℕ} (hF : Nat.card F = 2 ^ f) (hD : Nat.card D = 2 ^ d) (hfd : f ∣ d) :
-    Nonempty (F →+* D) := by
-  let _ : Algebra (ZMod 2) F := ZMod.algebra F 2
-  let _ : Algebra (ZMod 2) D := ZMod.algebra D 2
-  have : Fintype F := Fintype.ofFinite F
-  have : Fintype D := Fintype.ofFinite D
-  have hfF : Module.finrank (ZMod 2) F = f := by
-    have h := Module.card_eq_pow_finrank (K := ZMod 2) (V := F)
-    rw [ZMod.card, Fintype.card_eq_nat_card, hF] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  have hfD : Module.finrank (ZMod 2) D = d := by
-    have h := Module.card_eq_pow_finrank (K := ZMod 2) (V := D)
-    rw [ZMod.card, Fintype.card_eq_nat_card, hD] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  obtain ⟨ι⟩ := FiniteField.nonempty_algHom_of_finrank_dvd (F := ZMod 2) (K := F) (L := D)
-    (by rw [hfF, hfD]; exact hfd)
-  exact ⟨ι.toRingHom⟩
-
 end ClassFinal
 
 end CFSG.HardMathSupport.U4FF

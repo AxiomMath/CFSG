@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212C
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -107,7 +108,7 @@ theorem pCoreOf_lt (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
 theorem lt_inf_normalizer {I L T : Subgroup G} (hlt : pCoreOf 2 I < pCoreOf 2 (L ⊔ T)) :
     pCoreOf 2 I < pCoreOf 2 (L ⊔ T) ⊓ Subgroup.normalizer (pCoreOf 2 I : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨y, hy, hyN, hyR⟩ := exists_mem_normalizer_not_mem (pCoreOf_isPGroup 2 (L ⊔ T)) hlt
+  obtain ⟨y, hy, hyN, hyR⟩ := exists_mem_normalizer_ssub_twoGroup (pCoreOf_isPGroup 2 (L ⊔ T)) hlt
   refine lt_of_le_of_ne (le_inf hlt.le Subgroup.le_normalizer) fun he => hyR ?_
   rw [he]
   exact ⟨hy, hyN⟩

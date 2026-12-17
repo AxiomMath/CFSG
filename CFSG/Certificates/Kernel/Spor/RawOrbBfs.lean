@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.RawTreeDefs
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -111,14 +112,14 @@ theorem inv_push {n root : Nat} {steps : Array (Array Nat)} {a j : Nat}
     have := (hI.pt k hk).2
     rw [e, hy] at this
     omega
-  have pts_lt : ∀ k < m, (pts.push y)[k]! = pts[k]! := fun k hk => push_get_lt hk
-  have pts_m : (pts.push y)[m]! = y := push_get_eq rfl
+  have pts_lt : ∀ k < m, (pts.push y)[k]! = pts[k]! := fun k hk => ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt hk
+  have pts_m : (pts.push y)[m]! = y := SporSch.RuOrbKS.push_atR rfl
   have par_lt : ∀ k < m, (par.push a)[k]! = par[k]! := fun k hk =>
-    push_get_lt (by rw [hI.par_size]; exact hk)
-  have par_m : (par.push a)[m]! = a := push_get_eq hI.par_size.symm
+    ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by rw [hI.par_size]; exact hk)
+  have par_m : (par.push a)[m]! = a := SporSch.RuOrbKS.push_atR hI.par_size.symm
   have lab_lt : ∀ k < m, (lab.push j)[k]! = lab[k]! := fun k hk =>
-    push_get_lt (by rw [hI.lab_size]; exact hk)
-  have lab_m : (lab.push j)[m]! = j := push_get_eq hI.lab_size.symm
+    ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by rw [hI.lab_size]; exact hk)
+  have lab_m : (lab.push j)[m]! = j := SporSch.RuOrbKS.push_atR hI.lab_size.symm
   have hsz : (pts.push y).size = m + 1 := by simp [hm]
   refine ⟨by rw [Array.size_set!, hI.pos_size], by omega, ?_, by simp [hI.par_size],
     by simp [hI.lab_size], ?_, ?_, ?_, ?_, ?_, ?_, ?_, by omega⟩
@@ -312,7 +313,7 @@ theorem levelOKT_bfs {n root : Nat} {steps : Array (Array Nat)} (hr : root < n)
         rw [← hx]
         rw [← hx, beq_iff_eq] at hy
         refine ⟨inv_push hI ha hj (hs j hj) hy, by simp; omega, ?_⟩
-        rw [push_get_lt ha]
+        rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt ha]
       · rename_i hy
         dsimp only [StepP]
         rw [← hx, beq_iff_eq] at hy

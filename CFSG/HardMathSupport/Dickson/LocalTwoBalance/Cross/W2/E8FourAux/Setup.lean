@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8FourAux.Pl
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8FourAux.Order
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQFiveE8
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8FourFivePBig
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -99,7 +100,7 @@ theorem innerPlaneBalance_adjointE8_four_five (K : Type) [Field K] [Finite K]
   obtain ⟨ρ, hρ⟩ := frobeniusOnRoots_proved Tag.E8 (AlgebraicClosure K) D
   have hK0 : ((Nat.card K : ℕ) : AlgebraicClosure K) = 0 := by
     rw [← map_natCast (algebraMap K (AlgebraicClosure K)), Nat.card_eq_fintype_card,
-      FiniteField.cast_card_eq_zero K, map_zero]
+      Nat.cast_card_eq_zero K, map_zero]
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : AlgebraicClosure K) = 0 :=
     ⟨by
       rw [show D.q = Fintype.card K from Nat.card_eq_fintype_card]
@@ -117,7 +118,7 @@ theorem innerPlaneBalance_adjointE8_four_five (K : Type) [Field K] [Finite K]
   have hinj : Function.Injective (MulAut.conj : ↥S.Γ →* MulAut ↥S.Γ) := by
     show Function.Injective (MulAut.conj : ↥D.Γ →* MulAut ↥D.Γ)
     rw [hΓ]
-    exact CFSG.LieType.SeitzGeneration.conj_injective_of_mulEquiv
+    exact conj_injective_of_mulEquiv
       (langModelMulEquiv Tag.E8 K (AlgebraicClosure K) g0).symm
       (mulAut_conj_injective_adjointGroup (τ := Tag.E8) (K := K))
   let φ : adjointGroup Tag.E8 K ≃* ↥S.Γ :=

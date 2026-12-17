@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415P47
 public import CFSG.GH74.Orders.LieType
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415PK
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -12,36 +13,11 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalToo
 
 namespace L415
 
-theorem isOfType_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    {F : (Y : Type) → [Group Y] → Prop} (e : A ≃* B) (h : IsOfType F A) : IsOfType F B := by
-  obtain ⟨h2, Y, _, hY, ⟨eY⟩⟩ := h
-  have hk1 : ¬ 2 ∣ Nat.card e.symm.toMonoidHom.ker := by
-    rw [(MonoidHom.ker_eq_bot_iff _).mpr e.symm.injective, card_bot]
-    norm_num
-  obtain ⟨eZ⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective e.symm.toMonoidHom
-    e.symm.surjective hk1
-  exact ⟨isTwoQuasisimple_of_mulEquiv e h2, Y, inferInstance, hY, ⟨eZ.trans eY⟩⟩
-
-theorem layer_map_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (layer A).map e.toMonoidHom = layer B := by
-  apply le_antisymm
-  · rw [map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← map_le_iff_le_comap]
-    exact le_sSup (LocalCores.isComponent_map_mulEquiv e hK)
-  · refine sSup_le fun L hL => ?_
-    have hle : L.map e.symm.toMonoidHom ≤ layer A :=
-      le_sSup (LocalCores.isComponent_map_mulEquiv e.symm hL)
-    calc L = (L.map e.symm.toMonoidHom).map e.toMonoidHom := by
-          rw [map_map, show e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id B by
-            ext; simp, map_id]
-      _ ≤ (layer A).map e.toMonoidHom := map_mono hle
-
 theorem component_eq_layer {G : Type*} [Group G] [Finite G] (hE : IsQuasisimple ↥(layer G))
     {M : Subgroup G} (hM : IsComponent M) : M = layer G := by
   have hME : M ≤ layer G := LocalCores.component_le_layer hM
   have hsn := GorensteinWalter.isSubnormal_subgroupOf_of_subnormal_of_le hME hM.2
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hE hsn with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hE hsn with h | h
   · refine le_antisymm hME fun x hx => ?_
     have : (⟨x, hx⟩ : ↥(layer G)) ∈ M.subgroupOf (layer G) := by rw [h]; trivial
     exact this
@@ -86,7 +62,7 @@ theorem layer_eq_of_lemma46 [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b *
   rw [hD.t_mul_beta] at hg
   have hCC : (centralizer ({w ^ (orderOf w / 2) * t ^ (i + 1) * z ^ j} : Set X)).map
       (MulAut.conj g).toMonoidHom = centralizer ({z₁} : Set X) := by
-    rw [L415.map_conj_centralizer, hg]
+    rw [conjugation_centralizer_singleton_eq, hg]
   obtain ⟨Ψ, hΨb⟩ : ∃ Ψ : MBar (w ^ (orderOf w / 2) * t ^ (i + 1) * z ^ j) ≃* MBar z₁,
       Ψ (betaBar (w ^ (orderOf w / 2) * t ^ (i + 1) * z ^ j)) =
         (QuotientGroup.mk ⟨z₁, mem_centralizer_singleton_iff.mpr rfl⟩ : MBar z₁) := by
@@ -97,7 +73,7 @@ theorem layer_eq_of_lemma46 [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b *
     rw [UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr_mk]
     congr 1
     exact Subtype.ext hg
-  have hΨE := L415.layer_map_mulEquiv' Ψ
+  have hΨE := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer Ψ
   have h46 := h46d X hnab hK hcat t L p f S w z V i j hD.hs (i + 1) j
   rcases h46 with ⟨hq, hF⟩ | ⟨A, B, hsup, -, hcen, -, ⟨eA⟩, ⟨eB⟩, hlie, -, -⟩
   ·
@@ -136,7 +112,7 @@ theorem layer_eq_of_lemma46 [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b *
       rfl
   ·
     exfalso
-    obtain ⟨hs, hnabA⟩ := L415.simple_nonabelian_of_lieModel hlie
+    obtain ⟨hs, hnabA⟩ := GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hlie
     have : IsSimpleGroup ↥A := eA.isSimpleGroup
     have : IsSimpleGroup ↥B := eB.isSimpleGroup
     have hAn : ∃ a b : ↥A, a * b ≠ b * a := by

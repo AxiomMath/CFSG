@@ -15,18 +15,6 @@ open CFSG.Quasithin.H13.U4Par CFSG.Quasithin.H13.Ch9.F112Pf CFSG.ClassicalGroups
 
 variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
 
-private theorem parP_inf_parP2_eq_hypBorel : parP h ⊓ parP2 h = hypBorel h 2 0 := by
-  ext g
-  rw [Subgroup.mem_inf, mem_hypBorel]
-  constructor
-  · rintro ⟨h1, h2⟩ i hi1 hi2
-    interval_cases i
-    · exact MulAction.mem_stabilizer_iff.mp h1
-    · exact MulAction.mem_stabilizer_iff.mp h2
-  · intro hg
-    exact ⟨MulAction.mem_stabilizer_iff.mpr (hg 1 le_rfl (by norm_num)),
-      MulAction.mem_stabilizer_iff.mpr (hg 2 (by norm_num) le_rfl)⟩
-
 private theorem isSolvable_hypBorel : Group.IsSolvable ↥(hypBorel h 2 0) := by
   have := CFSG.Quasithin.H13.U4Par.finite_hypSU h
   have hU : Group.IsSolvable ↥((hypUnitriangular h 2 0).subgroupOf (hypBorel h 2 0)) :=
@@ -43,7 +31,7 @@ private theorem isSolvable_hypBorel : Group.IsSolvable ↥(hypBorel h 2 0) := by
 
 theorem isSolvable_parP_inf_parP2 :
     Group.IsSolvable ↥(parP h ⊓ parP2 h) := by
-  rw [parP_inf_parP2_eq_hypBorel]
+  rw [H13.Sec53F.Unit.parP_inf_parP2]
   exact isSolvable_hypBorel h
 
 private theorem genComm_perfectCore_parP (hm : 2 ≤ m) :
@@ -118,7 +106,7 @@ theorem eq_parP_or_parP2_of_isYAmalgamPair
     rw [Subgroup.map_id, hrange, inf_top_eq]
   obtain ⟨i1, -, hM1⟩ := CFSG.Quasithin.H13.U4V.inf_eq_of_adapted h
     (MonoidHom.id _) Function.injective_id hid
-    (CFSG.Quasithin.H13.U4V.isYAmalgamPair_swap hpair) hU
+    (H13.F431.yamPair_symm hpair) hU
   obtain ⟨i2, -, hM2⟩ := CFSG.Quasithin.H13.U4V.inf_eq_of_adapted h
     (MonoidHom.id _) Function.injective_id hid hpair hU
   have hM1' : M1 = ![parP h, parP2 h] i1 := by simpa [hrange] using hM1

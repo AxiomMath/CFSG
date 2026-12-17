@@ -62,3 +62,10 @@ open CFSG.KLie.CT CFSG.KC.Loop
 end CFSG.KC.M1F2
 
 end
+
+namespace CFSG.KC.SurjK.Pf
+
+public theorem strictB_m (y : Nat) (k : Nat → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.SurjK.Pf

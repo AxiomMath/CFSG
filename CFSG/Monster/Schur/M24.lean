@@ -2,13 +2,10 @@ module
 
 public import CFSG.Monster.Schur.CentralEps
 public import CFSG.Monster.Schur.M24.Words
-public import CFSG.Monster.Schur.M24.CheckPlain
 public import CFSG.Monster.Schur.M24.Checks
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.M24Exact
 public import CFSG.Sporadic.Bridge.M24Surj
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
-public import Certificates.Certificate9123
 public import CFSG.Monster.Schur.M24Cast
 public import CFSG.Monster.Schur.M24Lift
 public import CFSG.Monster.Schur.M24.Twist
@@ -31,12 +28,12 @@ public import Certificates.Certificate9263
 public import Certificates.Certificate9264
 public import Certificates.Certificate9265
 public import Certificates.Certificate9266
-public import Certificates.Certificate3017
 public meta import CFSG.Monster.Schur.M24.Words
 public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 public import CFSG.Certificates.CosetTableCompactColumns
 public import CFSG.Certificates.CosetTableShort
+import Certificates.Kernel.M24.Bridge
 
 public section
 
@@ -183,7 +180,7 @@ theorem bound_pres :
       Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     exact ⟨PresentedGroup.of (idx i), liftHom_of _ hf i⟩
-  have hfin : Finite SporadicName.M24.Group := CFSG.Sporadic.Presentation.M24.finite_card_le.1
+  have hfin : Finite SporadicName.M24.Group := CertificateChecks.KernelBounds.m24.1
   exact ⟨Finite.of_surjective φ hs, Nat.card_le_card_of_surjective φ hs⟩
 
 end CFSG.Monster.Schur.M24
@@ -195,7 +192,7 @@ open TauCeti CFSG.CosetTable CFSG.Sporadic.Presentation CFSG.Monster.Schur.M24
 theorem noPerfectDoubleCover_M24 :
     NoPerfectDoubleCover SporadicName.M24.Group := by
   have hfin : Finite SporadicName.M24.Group :=
-    CFSG.Sporadic.Presentation.M24.finite_card_le.1
+    CertificateChecks.KernelBounds.m24.1
   have hcard : 244823040 ≤ Nat.card SporadicName.M24.Group := by
     obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M24.nonempty_mulEquiv
     rw [← Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M24]

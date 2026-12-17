@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf3OddStand
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -153,7 +154,7 @@ theorem e189_lift_b_syl_gen (hΛ : HypOmegaGen Λ) (hN : Odd (Nat.card N)) {K : 
         ∀ w ∈ R₁ ⊔ R₂, w * (z * t) = (z * t) * w := by
   set mk := QuotientGroup.mk' N with hmk
   set a := z * t with ha
-  have ha2 : a * a = 1 := mul_involution_of_commute hz.sq ht2 hzt
+  have ha2 : a * a = 1 := mul_self_of_commute hz.sq ht2 hzt
   have hmka : mk a = mk z * mk t := map_mul _ _ _
   obtain ⟨x₀, hx₀⟩ := QuotientGroup.mk'_surjective N xb
   set K₁ := conjSub x₀ K with hK₁

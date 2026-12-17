@@ -136,7 +136,7 @@ theorem s16t_a_insp_of_case168_7 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D
     have hcomm1 : Commute (z : MulAut (Vtil ⊥ V hV)) w := by
       rcases s16t_a_conj_eq_or_inv hzord hzw hw2 with h1 | h1
       · exact (mul_inv_eq_iff_eq_mul.1 h1).symm
-      · exact (s16t_a_false_of_inverted (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+      · exact (s16t_a_false_of_inverted (s15_LP_vtil_sq_eq_one ⊥ V hV)
           (by rw [hrk]; decide) hzord hfix h1).elim
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 (hgen ⟨x, hx'⟩)
     have hxj : x = (z : MulAut (Vtil ⊥ V hV)) ^ j := by

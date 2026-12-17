@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveKSporMain
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -46,7 +48,7 @@ section Cert
 theorem eq_seven_of_lieModel_PSL_three_two {X : Type} [Group X] (hX : LieModel X .PSL 3 2 1)
     {t : StatedLieTag} {n p g : ℕ} (hp2 : p ≠ 2) (hadm : StatedLieAdmissible t n p g)
     (h : LieModel X t n p g) : t = .PSL ∧ n = 2 ∧ p ^ g = 7 := by
-  have hadm2 := CrossChar.statedLieAdmissible_of_lieModel hX
+  have hadm2 := LieModel.admissible hX
   have hT : t ≠ .Tits := by
     rintro rfl
     exact hp2 hadm.2.2.2.1
@@ -67,11 +69,11 @@ theorem lFiveSmallOddLieRankInput_of_seven (hGLS : GLS3OddLieAutComponentsInput)
     obtain ⟨rfl, -⟩ := eq_seven_of_pow_eq_seven hp hpow
     exact h7 t S hS hna n f hadm hL τ hτ D hD hDm h2 E hE
   · exfalso
-    have hDs := isSimpleGroup_of_lieModel_PSL hK
+    have hDs := OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hK
     have h504 : Nat.card D = 504 := by
       rw [card_of_lieModel_PSL_two hK]
       decide
-    have h168 := card_of_lieModel_PSL_three_two hDm
+    have h168 := LieModel.card_psl_three_two hDm
     have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup (center D)
     rw [h504, h168] at hmul
     rcases hDs.eq_bot_or_eq_top_of_normal (center D) with hb | ht

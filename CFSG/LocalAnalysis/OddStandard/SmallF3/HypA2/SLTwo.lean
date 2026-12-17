@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1NoSLTwo
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -12,26 +14,6 @@ open Subgroup CFSG.Blueprint CFSG.ComponentClassification
 open CFSG.Open (StatedLieAdmissible StatedProj StatedSL)
 open CFSG.Assembly.LowTwoRank
   (projectiveSpecialLinearGroupEquivStatedProj specialLinearGroupEquivStatedSL)
-
-private theorem card_of_isSLTwoOver' {q : ℕ} {Y : Type} [Group Y]
-    (h : HarrisLit.IsSLTwoOver q Y) : Nat.card Y = q * (q ^ 2 - 1) := by
-  obtain ⟨F, hF, hFint, hFcard, ⟨e⟩⟩ := h
-  let := hF
-  let := hFint
-  rw [Nat.card_congr e.toEquiv,
-    Nat.card_congr (specialLinearGroupEquivStatedSL 2 F).toEquiv,
-    CFSG.Open.StatedAPI.card_statedSL_two, Nat.card_eq_fintype_card, hFcard]
-
-private theorem isQuasisimple_of_perfect_of_simple_center {Q : Type*} [Group Q]
-    (hp : Group.IsPerfect Q) (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) :
-    CFSG.IsQuasisimple Q := by
-  refine ⟨hp, hs, ?_⟩
-  by_contra h
-  push Not at h
-  have : IsMulCommutative (Q ⧸ Subgroup.center Q) := ⟨⟨h⟩⟩
-  have hperf : Group.IsPerfect (Q ⧸ Subgroup.center Q) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-  exact Group.IsPerfect.not_isMulCommutative _ this
 
 private theorem isPGroup_two_center_sl2 (F : Type) [Field F] :
     IsPGroup 2 ↥(Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) := by
@@ -75,7 +57,7 @@ theorem isSLTwoOver_quotient {q : ℕ} (hq : Odd q) (h5 : 5 ≤ q) {N : Type} [G
   have : Finite N := Finite.of_equiv _ e.toEquiv.symm
   have h4 : 4 ≤ Nat.card F := by rw [Nat.card_eq_fintype_card, hFcard]; omega
   have hqSL : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    isQuasisimple_of_perfect_of_simple_center
+    GrSLit.isQuasisimple_of_perfect_of_simple_quot
       (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F h4)
       (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4)
   have hqN : CFSG.IsQuasisimple N := CFSG.IsQuasisimple.of_mulEquiv e hqSL
@@ -139,7 +121,7 @@ theorem isSLTwoOver_of_perfect_central_extension (hGA : TBLit.GriessMultipliersO
     CFSG.LocalCores.comap_center_eq_of_perfect hE (QuotientGroup.mk' A)
       (QuotientGroup.mk'_surjective A) hkerA
   have hqSL : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    isQuasisimple_of_perfect_of_simple_center
+    GrSLit.isQuasisimple_of_perfect_of_simple_quot
       (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F h4)
       (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4)
   have hqEbar : CFSG.IsQuasisimple (E ⧸ A) := CFSG.IsQuasisimple.of_mulEquiv eA hqSL
@@ -174,7 +156,7 @@ theorem isSLTwoOver_of_perfect_central_extension (hGA : TBLit.GriessMultipliersO
   have hZQne : Subgroup.center (E ⧸ A) ≠ ⊥ := by
     intro hbot
     have hcenterSL : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-      rw [← Sol78.map_center_eq_of_mulEquiv eA, hbot, Subgroup.map_bot]
+      rw [← center_map_mulEquiv eA, hbot, Subgroup.map_bot]
     rw [hcenterSL, Subgroup.mem_bot] at hnegmem
     exact hneg1 hnegmem
   have hZne : Subgroup.center E ≠ ⊥ := by
@@ -240,7 +222,7 @@ theorem isSLTwoOver_nine_of_psl_nine (hGA : TBLit.GriessMultipliersOdd) {M : Typ
   have hOQ : pPrimeCore 2 Q = ⊥ := CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := M) 2
   have h2grp : IsPGroup 2 ↥(Subgroup.center Q) := Sol78.center_isPGroup_two hOQ
   have hwcenter : QuotientGroup.mk' (pPrimeCore 2 M) w ∈ Subgroup.center Q := by
-    rw [Sol78.fusionZStar_eq_comap M] at hwZ
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore M] at hwZ
     simpa using hwZ
   have hw1 : QuotientGroup.mk' (pPrimeCore 2 M) w ≠ 1 := by
     intro hwq

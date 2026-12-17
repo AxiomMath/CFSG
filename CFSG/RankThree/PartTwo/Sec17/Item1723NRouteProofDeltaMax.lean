@@ -64,7 +64,7 @@ theorem claim1724DeltaMax_of_norm
   have hAR' : A ≤ Subgroup.normalizer (R' : Set G) := hR'.1.1.1.2.2
   have hAT : A ≤ Subgroup.normalizer
       ((R' ⊓ Subgroup.normalizer (R : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf hAR' (hAR.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAR' (hAR.trans Subgroup.le_normalizer)
   have hT : R' ⊓ Subgroup.normalizer (R : Set G) ∈ scriptQPi A (lB A) ⊤ (piOf p) :=
     mem_scriptQPi_of_le hR' inf_le_left hAT
   have hTM := hnorm G A c L Y₀ Y₁ S p P w Q h hJ R hR _ hT hlt inf_le_right

@@ -3,6 +3,13 @@ module
 public import CFSG.Goldschmidt.Steps.G3bL2
 public import CFSG.Goldschmidt.Basic
 public import CFSG.Walter.Bender1970.S2.OddFitting
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,32 +17,6 @@ namespace CFSG.Goldschmidt.G3b
 
 open CFSG.Open CFSG.Walter CFSG.GorensteinWalter
 open scoped MatrixGroups
-
-theorem normalizer_le_normalizer_centralizer' {G : Type*} [Group G] (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := by
-  intro n hn
-  have key : ∀ m ∈ Subgroup.normalizer (S : Set G), ∀ x ∈ Subgroup.centralizer (S : Set G),
-      m * x * m⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro m hm x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro s hs
-    have hs' : m⁻¹ * s * m⁻¹⁻¹ ∈ S :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hm) s).mp hs
-    rw [inv_inv] at hs'
-    have h := hx _ hs'
-    calc s * (m * x * m⁻¹) = m * ((m⁻¹ * s * m) * x) * m⁻¹ := by group
-      _ = m * (x * (m⁻¹ * s * m)) * m⁻¹ := by rw [h]
-      _ = m * x * m⁻¹ * s := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key n hn x, fun hx => ?_⟩
-  have h := key n⁻¹ (Subgroup.inv_mem _ hn) _ hx
-  simpa [mul_assoc] using h
-
-theorem eq_three_of_dvd_six {n : ℕ} (h6 : n ∣ 6) (hodd : ¬ 2 ∣ n) (h1 : n ≠ 1) : n = 3 := by
-  have hle : n ≤ 6 := Nat.le_of_dvd (by norm_num) h6
-  interval_cases n <;> simp_all
 
 section JR
 
@@ -68,7 +49,7 @@ theorem jr_normalizer_facts
     congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : Sg) ⟨y, hy⟩)
   have hSC : Sg ≤ C := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy => hcomm y hy x hx
-  have hCN : C ≤ N := fun x hx => mem_normalizer_of_mem_centralizer hx
+  have hCN : C ≤ N := fun x hx => mem_normalizer_of_mem_centralizer' hx
   have hSN : Sg ≤ N := Subgroup.le_normalizer
   obtain ⟨t, htS, ht1⟩ : ∃ t ∈ Sg, t ≠ 1 := by
     by_contra h
@@ -103,7 +84,7 @@ theorem jr_normalizer_facts
       rw [Subgroup.mem_center_iff]
       intro x
       exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp htCE) x x.2)
-    rw [center_eq_bot_of_isSimpleGroup hEnonab, Subgroup.mem_bot] at hZ
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hEnonab, Subgroup.mem_bot] at hZ
     exact ht1 (congrArg Subtype.val hZ)
   have hVidx : (V.subgroupOf Sg).index = 2 := by
     have h := (V.subgroupOf Sg).card_mul_index
@@ -239,7 +220,7 @@ theorem jr_normalizer_facts
       calc x * n = ((n : L) * x * (n : L)⁻¹) * n := by rw [h]
         _ = n * x := by group
     rw [hCE] at hmem
-    exact eq_one_or_eq_of_mem_zpowers ht2 hmem
+    exact ProperTwoGeneratedCore.involution_zpowers_elements ht2 hmem
   set y := (yE : L) with hy
   have hyE : y ∈ E := yE.2
   have hyCt : y ∈ Subgroup.centralizer ({t} : Set L) := hEC hyE
@@ -295,7 +276,7 @@ theorem jr_normalizer_facts
         change (n : L) * v * (n : L)⁻¹ = v
         rw [← Subgroup.mem_centralizer_iff.mp h v (hVS v.2), mul_inv_cancel_right]
     have hVK : IsKleinFour V := by
-      have h := isKleinFour_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hVE) (hP0eq ▸ hP0K)
+      have h := isKleinFour_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hVE) (hP0eq ▸ hP0K)
       exact h
     have h6 : (C.subgroupOf Nt).index ∣ 6 := by
       rw [← hψker, Subgroup.index_ker]
@@ -373,7 +354,7 @@ theorem jr_normalizer_facts
   have hZC : Z ≤ C := Subgroup.map_subtype_le _
   have hZodd : Odd (Nat.card Z) := by
     rw [hZ, oddCoreOf, Subgroup.card_map_of_injective C.subtype_injective,
-      goldschmidtOddCore_eq_pPrimeCore]
+      EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hZnormC : ∀ c ∈ C, ∀ z ∈ Z, c * z * c⁻¹ ∈ Z := by
     intro c hc z hz
@@ -382,10 +363,10 @@ theorem jr_normalizer_facts
     exact ⟨⟨c, hc⟩ * z' * ⟨c, hc⟩⁻¹, this.conj_mem z' hz' ⟨c, hc⟩, rfl⟩
   have hZN : N ≤ Subgroup.normalizer (Z : Set L) := by
     have : (goldschmidtOddCore C).Characteristic := by
-      rw [goldschmidtOddCore_eq_pPrimeCore]
+      rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
       infer_instance
-    exact (normalizer_le_normalizer_centralizer' Sg).trans
-      (normalizer_le_normalizer_map_of_characteristic (A := C) (goldschmidtOddCore C))
+    exact (normalizer_le_centralizer_normalizer Sg).trans
+      (fit3_normalizer_le_of_characteristic (Q := C) (goldschmidtOddCore C))
   have hZt : t ∉ Z := by
     intro htZ
     have h := orderOf_dvd_natCard (⟨t, htZ⟩ : Z)
@@ -532,7 +513,7 @@ theorem jr_normalizer_facts
           IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hw2, pow_one])
         have hwN' : Subgroup.zpowers (w : L) ≤ Subgroup.normalizer (Sg : Set L) := by
           rw [Subgroup.zpowers_le]
-          exact mem_normalizer_of_mem_centralizer hwC
+          exact mem_normalizer_of_mem_centralizer' hwC
         have hQp : IsPGroup 2 (Sg ⊔ Subgroup.zpowers (w : L) : Subgroup L) := by
           rw [sup_comm]
           exact hwp.to_sup_of_normal_right' S.isPGroup hwN'
@@ -545,7 +526,7 @@ theorem jr_normalizer_facts
         omega
       obtain ⟨x, hxS, hx1, hxw⟩ : ∃ x ∈ Sg, x ≠ 1 ∧ x ≠ (w : L) := by
         obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, ha1, hb1, hab⟩ :=
-          exists_ne_one_ne_of_three_le_card' (H := Sg) (by rw [hScard]; norm_num)
+          exists_two_ne_one (H := Sg) (by rw [hScard]; norm_num)
         by_cases haw : a = (w : L)
         · exact ⟨b, hb, fun h => hb1 (Subtype.ext h),
             fun h => hab (Subtype.ext (show a = b by rw [haw, h]))⟩
@@ -564,7 +545,7 @@ theorem jr_normalizer_facts
       rw [h, mul_inv_cancel_right]
       exact ha
     have hWsub : W.subgroupOf C ≤ goldschmidtOddCore C := by
-      rw [goldschmidtOddCore_eq_pPrimeCore]
+      rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
       apply le_sSup
       refine ⟨hWnorm, ?_⟩
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWC).toEquiv]

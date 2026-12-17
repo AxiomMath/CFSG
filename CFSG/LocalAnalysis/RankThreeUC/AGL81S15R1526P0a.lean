@@ -18,6 +18,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Omega8Cited
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511Defs
 import CFSG.Quasithin.Background.B15P4LayerDict
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -36,7 +37,7 @@ theorem isLThreeTwo_of_isLThreeOfExp_one {S : Type} [Group S] (h : IsLThreeOfExp
 
 theorem card_eq_of_isLThreeOfExp_one {S : Type} [Group S] (h : IsLThreeOfExp 1 S) :
     Nat.card S = 168 :=
-  CFSG.AGLEmbeddingD2.McLaughlin.isLThreeTwo_card_eq (isLThreeTwo_of_isLThreeOfExp_one h)
+  RankThreeTheoremC.a6a_card_isLThreeTwo (isLThreeTwo_of_isLThreeOfExp_one h)
 
 omit [Finite X] in
 theorem card_barO2_mul (L : Subgroup X) :
@@ -47,21 +48,6 @@ theorem card_barO2_mul (L : Subgroup X) :
   rw [inf_comm] at h2
   rw [h1]
   exact h2
-
-theorem pRank_le_one_of_not_sq_dvd {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} {q : ℕ}
-    (hq : q.Prime) (h : ¬ q ^ 2 ∣ Nat.card K) : CFSG.Open.pRank q K ≤ 1 := by
-  have : Fact q.Prime := ⟨hq⟩
-  refine CFSG.SectionRank.pRank_le hq.one_lt ?_
-  intro E hEK hE
-  have hEp : IsPGroup q E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-  obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp hEp
-  have hdvd : q ^ j ∣ Nat.card K := hj ▸ Subgroup.card_dvd_of_le hEK
-  have hj1 : j ≤ 1 := by
-    by_contra hj2
-    push Not at hj2
-    exact h ((pow_dvd_pow q hj2).trans hdvd)
-  rw [hj]
-  exact Nat.pow_le_pow_right hq.pos hj1
 
 theorem card_sylow_three_of_isLThree {L A : Subgroup X} (_hL : IsC2 L)
     (h3 : IsLThreeOfExp 1 ↥(barO2 L)) (hA : CFSG.ABGLocalTools.IsSylowOf 3 A L) :
@@ -91,8 +77,8 @@ theorem pRank_eq_one_of_isLThree {L : Subgroup X} (hL : IsC2 L) (h : IsLThreeOfE
     intro q hq hq2 h1 h2
     rw [pRank_barO2_eq hL hq hq2]
     apply le_antisymm
-    · exact pRank_le_one_of_not_sq_dvd hq (by rw [hc]; exact h2)
-    · exact one_le_pRank_of_dvd _ hq (by rw [hc]; exact h1)
+    · exact pRank_centre_barO2_normalClosure_le_one_aux_rank hq (by rw [hc]; exact h2)
+    · exact UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd _ hq (by rw [hc]; exact h1)
   exact ⟨key 3 Nat.prime_three (by norm_num) (by norm_num) (by norm_num),
     key 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
 

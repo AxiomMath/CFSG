@@ -6,6 +6,8 @@ public import Certificates.Certificate12623
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSpor
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -34,16 +36,6 @@ theorem fixN_inv (σ : Equiv.Perm (Fin 6156)) : fixN σ⁻¹ = fixN σ := by
   refine Nat.card_congr (Equiv.subtypeEquivRight fun p => ?_)
   rw [Equiv.Perm.inv_eq_iff_eq]
   exact eq_comm
-
-theorem card_fin_subtype_eq_countP' (N : ℕ) (q : ℕ → Bool) :
-    Nat.card {x : Fin N // q x = true} = (List.range N).countP q := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter,
-    Fin.sum_univ_eq_sum_range (fun i => if q i = true then 1 else 0) N]
-  induction N with
-  | zero => rfl
-  | succ N ih =>
-    rw [Finset.sum_range_succ, ih, List.range_succ, List.countP_append]
-    simp [List.countP_cons]
 
 theorem card_fixed_eq_j3fix {g : Array ℕ} {G : Equiv.Perm (Fin 6156)} (hg : Rep 6156 g G) :
     fixN G = Certificates.j3fix g := by
@@ -313,8 +305,8 @@ theorem j3_e27_class_split {Q : Type*} [Group Q] (e : Q ≃* NativeSporadic.J3) 
   have hA27 : Nat.card A = 27 := by
     rw [hA, Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, h27]
   have hA'e : IsElementaryAbelian 3 A' := by
-    have hB₀' := isElementaryAbelian_iff.1 hB₀e
-    rw [isElementaryAbelian_iff]
+    have hB₀' := Sec9B.isElementaryAbelian_iff_forall.1 hB₀e
+    rw [Sec9B.isElementaryAbelian_iff_forall]
     refine ⟨fun a ha b hb => Subtype.ext (hB₀'.1 a.1 ha b.1 hb), fun a ha => ?_⟩
     exact Subtype.ext (hB₀'.2 a.1 ha)
   have hA'27 : Nat.card A' = 27 := by
@@ -337,7 +329,7 @@ theorem j3_e27_class_split {Q : Type*} [Group Q] (e : Q ≃* NativeSporadic.J3) 
   · intro x hx hx1
     have hxB := hx.1
     have hxT : φ x ∈ T := hx.2
-    have hx3 : x ^ 3 = 1 := (isElementaryAbelian_iff.1 hB).2 x hxB
+    have hx3 : x ^ 3 = 1 := (Sec9B.isElementaryAbelian_iff_forall.1 hB).2 x hxB
     have hy3 : orderOf ((ψ x : ↥j3P) : Equiv.Perm (Fin 6156)) = 3 := by
       have h3 : ((ψ x : ↥j3P) : Equiv.Perm (Fin 6156)) ^ 3 = 1 := by
         have := congrArg (fun z : ↥j3P => (z : Equiv.Perm (Fin 6156)))
@@ -359,11 +351,11 @@ theorem j3_e27_class_split {Q : Type*} [Group Q] (e : Q ≃* NativeSporadic.J3) 
         (g : Equiv.Perm (Fin 6156)) * ((ψ x : ↥j3P) : Equiv.Perm (Fin 6156)) *
           (g : Equiv.Perm (Fin 6156))⁻¹ := rfl
     rw [hconj, fixN_conj] at hf
-    rw [CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv ψ x]
+    rw [card_centralizer_of_mulEquiv ψ x]
     exact (card_cent_j3P_of_fix (ψ x).2 hy3).2 hf
   · intro x hxB hxn
     have hxT : φ x ∉ T := fun h => hxn ⟨hxB, h⟩
-    have hx3 : x ^ 3 = 1 := (isElementaryAbelian_iff.1 hB).2 x hxB
+    have hx3 : x ^ 3 = 1 := (Sec9B.isElementaryAbelian_iff_forall.1 hB).2 x hxB
     have hx1 : x ≠ 1 := by
       rintro rfl
       exact hxn ⟨hxB, Subgroup.one_mem _⟩
@@ -385,9 +377,24 @@ theorem j3_e27_class_split {Q : Type*} [Group Q] (e : Q ≃* NativeSporadic.J3) 
         (g : Equiv.Perm (Fin 6156)) * ((ψ x : ↥j3P) : Equiv.Perm (Fin 6156)) *
           (g : Equiv.Perm (Fin 6156))⁻¹ := rfl
     rw [hconj, fixN_conj] at hf
-    rw [CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv ψ x]
+    rw [card_centralizer_of_mulEquiv ψ x]
     exact (card_cent_j3P_of_fix (ψ x).2 hy3).1 hf
 
 end Main
 
 end CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
+open CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
+set_option linter.unusedSectionVars false
+
+public theorem fixN_pow_of_pow_three {c : Equiv.Perm (Fin 6156)} (hc : c ^ 3 = 1) {e : ℕ}
+    (he : e = 1 ∨ e = 2) : fixN (c ^ e) = fixN c := by
+  rcases he with rfl | rfl
+  · simp
+  · have : c ^ 2 = c⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hc)
+    rw [this, fixN_inv]
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK432

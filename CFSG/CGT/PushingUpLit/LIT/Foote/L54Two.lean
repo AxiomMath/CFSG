@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L55Group
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L53C
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L54Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,7 +37,7 @@ theorem exists_fourGroup_pair {B : Subgroup G} (hB : QBlock B) {y : G} (hy : y *
     L54.isElemAbelian_sup hB.isElemAbelian_blockU hBy.isElemAbelian_blockU hcommUU
   have htV : ∀ v ∈ V, y * v * y⁻¹ ∈ V := by
     intro v hv
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute hcommUU).1 hv
+    obtain ⟨a, ha, b, hb, rfl⟩ := (reduce_mem_sup_of_commute hcommUU).1 hv
     have h1 : y * a * y⁻¹ ∈ blockU (rightConjugate B y) := by
       rw [hU₂, mem_rightConjugate_iff]
       have e : y * (y * a * y⁻¹) * y⁻¹ = a := by
@@ -51,7 +54,7 @@ theorem exists_fourGroup_pair {B : Subgroup G} (hB : QBlock B) {y : G} (hy : y *
     exact V.mul_mem (le_sup_right (a := blockU B) h1) (le_sup_left (b := blockU _) h2)
   have hcard : 8 ≤ Nat.card V := hB.eight_le_card_blockU.trans (Subgroup.card_le_of_le le_sup_left)
   obtain ⟨E, hEV, hEel, hE4, hEy⟩ := exists_fourGroup_centralizer hVel hy htV hcard
-  exact ⟨E, fun e he => by simpa using (mem_sup_iff_of_commute hcommUU).1 (hEV he), hEel, hE4, hEy⟩
+  exact ⟨E, fun e he => by simpa using (reduce_mem_sup_of_commute hcommUU).1 (hEV he), hEel, hE4, hEy⟩
 
 @[expose] def Good (M J : Subgroup G) (g : G) (T : Subgroup G) : Prop :=
   IsPGroup 2 T ∧ T ≤ rightConjugate J g ⊓ M ∧
@@ -146,7 +149,7 @@ theorem exists_two_noncentral (hA : FooteTheoremA) {z₀ : G} (hz₀ : ZData J z
     (∃ a ∈ J, a * a = 1 ∧ a ∈ rightConjugate M g ∧ ∃ k ∈ J, a * k ≠ k * a) ∧
     (∃ a' ∈ rightConjugate J g, a' * a' = 1 ∧ a' ∈ M ∧
       ∃ k ∈ rightConjugate J g, a' * k ≠ k * a') := by
-  obtain ⟨t₁, ht₁T, ht₁1, ht₁2⟩ := L54.exists_involution_of_isPGroup hT2 hT0
+  obtain ⟨t₁, ht₁T, ht₁1, ht₁2⟩ := exists_involution_of_isPGroup hT2 hT0
   have ht₁M : t₁ ∈ M := hTM ht₁T
   have ht₁J : t₁ ∈ rightConjugate J g := hTJ ht₁T
   have ht₁2' : ∃ n : ℕ, t₁ ^ 2 ^ n = 1 := twoElem_of_mul_self ht₁2
@@ -177,7 +180,7 @@ theorem exists_two_noncentral (hA : FooteTheoremA) {z₀ : G} (hz₀ : ZData J z
       _ = a' * b' * y := by group
   have hFN : F ≤ Subgroup.normalizer ((rightConjugate J g : Subgroup G) : Set G) :=
     c.fourGroup_normalizes_g hA hz₀ hg hFg hFel hF4 hFC
-  obtain ⟨w₁, hw₁, -, -, hw₁1, -, -⟩ := exists_two_ne_one (W := F) (by omega)
+  obtain ⟨w₁, hw₁, -, -, hw₁1, -, -⟩ := sec53n_two_ne_one (W := F) (by omega)
   have hw₁2 : w₁ * w₁ = 1 := by simpa [pow_two] using hFel.2 w₁ hw₁
   have hBg : QBlock (rightConjugate J g) := c.block.conj g
   have hw₁C : Subgroup.centralizer ({w₁} : Set G) ≤ M := hFC w₁ hw₁ hw₁1
@@ -187,7 +190,7 @@ theorem exists_two_noncentral (hA : FooteTheoremA) {z₀ : G} (hz₀ : ZData J z
   have hEJ : E ≤ rightConjugate J g := fun e he => blockU_le _ (hEV he)
   have hEN : E ≤ Subgroup.normalizer (J : Set G) :=
     c.normalizes_of_le_conj hA hz₀ hg (le_inf hEJ hEM) hEel hE4
-  obtain ⟨u, hu, -, -, hu1, -, -⟩ := exists_two_ne_one (W := E) (by omega)
+  obtain ⟨u, hu, -, -, hu1, -, -⟩ := sec53n_two_ne_one (W := E) (by omega)
   have hu2 : u * u = 1 := by simpa [pow_two] using hEel.2 u hu
   constructor
   · obtain ⟨a, haU, hau, k, hk, hak⟩ := hA G J c.block u (hEN hu) (twoElem_of_mul_self hu2)

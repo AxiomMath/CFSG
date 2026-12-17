@@ -75,7 +75,7 @@ theorem fzc_sy3_rank_P (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : 
   intro X hXP
   by_cases hXW : X ≤ Wp
   · exact hs.Wp_rank X hXW
-  obtain ⟨x, hxX, hxW⟩ := IsConcreteLE.not_le_iff_exists.mp hXW
+  obtain ⟨x, hxX, hxW⟩ := not_le_iff_exists_mem_notMem.mp hXW
   have hPU : P ≤ U := hs.chain.2.2.1
   have hx2 : x ^ 2 ∈ Wp := (hs.P_elem).1 x (hXP hxX)
   have hx2E : x ^ 2 ∉ baseGrp x₁ x₂ := hs.sq_notE x (hPU (hXP hxX)) hxW hx2
@@ -107,7 +107,7 @@ theorem fzc_sy3_rank_M₃ (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U)
   intro X hX
   by_cases hXF : X ≤ F
   · exact fzc_sy3_rank_P hs X (hXF.trans hs.chain.2.1)
-  obtain ⟨v, hvX, hvF⟩ := IsConcreteLE.not_le_iff_exists.mp hXF
+  obtain ⟨v, hvX, hvF⟩ := not_le_iff_exists_mem_notMem.mp hXF
   have hFP : F ≤ P := hs.chain.2.1
   have hPU : P ≤ U := hs.chain.2.2.1
   have hvM₃ : v ∈ M₃ := hX hvX

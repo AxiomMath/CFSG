@@ -36,7 +36,7 @@ theorem shape54Socle_of_psl2 {X : Type} [Group X] {p f : ℕ}
     obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five F
       (Or.inr (by rw [hF, pow_one]))
     exact Or.inl (Or.inl
-      (CFSG.StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five (e.trans e5)))
+      (OddStandard.Seitz77.lieModel_of_alt (e.trans e5)))
   · obtain ⟨rfl, rfl⟩ := ((by norm_num : Nat.Prime 7).pow_eq_iff).1 h7
     exact Or.inr (Or.inl (Or.inr (Or.inl ⟨by decide,
       CFSG.Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven h⟩)))

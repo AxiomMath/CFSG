@@ -1,6 +1,6 @@
 module
+public import Certificates.Kernel.SmithEK.ChkUA
 
-public import Certificates.Certificate21263
 
 public section
 
@@ -8,9 +8,6 @@ namespace CFSG.LargeExtraspecial.SMod20
 
 open CFSG.Fischer CFSG.SmithE CFSG.F4.Native CFSG.Fischer.Native CFSG.Sporadic.Th
   CFSG.Sporadic.Th.Native
-
-theorem uaPlaneCheck_holds : chkUA () = true :=
-  Certificates.certificate21263
 
 structure UaFacts : Prop where
   size : uaPts.size = 891
@@ -20,7 +17,7 @@ structure UaFacts : Prop where
   mask : uaMaskOK uaPts = true
 
 theorem uaFacts : UaFacts := by
-  have h := uaPlaneCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkUA_eq
   unfold chkUA at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1.1, parAll_eq_true h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -69,20 +66,20 @@ theorem uaPlane_parts {i : ℕ} (hi : i < 891) :
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   refine ⟨h1, fun k hk => ?_, fun k hk l hl hkl => ?_, fun k hk l hl => ?_, fun q hq H => ?_,
     fun k hk x hx => ?_, fun a ha1 ha2 => ?_⟩
-  · exact of_decide_eq_true ((allIn_eq_true.1 h2) k (Nat.zero_le _) hk)
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 h3) k (Nat.zero_le _) hk)) l (Nat.zero_le _) hl
+  · exact of_decide_eq_true ((KS.PK.mth_allIn_iff.1 h2) k (Nat.zero_le _) hk)
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h3) k (Nat.zero_le _) hk)) l (Nat.zero_le _) hl
     simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne] at this
     exact this.resolve_left hkl
-  · exact (allIn_eq_true.1 ((allIn_eq_true.1 h4) k (Nat.zero_le _) hk)) l (Nat.zero_le _) hl
-  · have := (allIn_eq_true.1 h5) q (Nat.zero_le _) hq
+  · exact (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h4) k (Nat.zero_le _) hk)) l (Nat.zero_le _) hl
+  · have := (KS.PK.mth_allIn_iff.1 h5) q (Nat.zero_le _) hq
     simp only [Bool.or_eq_true, Bool.not_eq_true'] at this
     rcases this with h' | h'
-    · exact absurd (allIn_eq_true.2 fun k _ hk => H k hk) (by rw [h']; decide)
+    · exact absurd (KS.PK.mth_allIn_iff.2 fun k _ hk => H k hk) (by rw [h']; decide)
     · obtain ⟨k, hk, hkq⟩ := anyIn_eq_true.1 h'
       exact ⟨k, hk, beq_iff_eq.1 hkq⟩
-  · exact beq_iff_eq.1 ((allIn_eq_true.1 ((allIn_eq_true.1 h6) k (Nat.zero_le _) hk)) x
+  · exact beq_iff_eq.1 ((KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h6) k (Nat.zero_le _) hk)) x
       (Nat.zero_le _) hx)
-  · obtain ⟨x, hx, hne⟩ := anyIn_eq_true.1 ((allIn_eq_true.1 h7) a ha1 ha2)
+  · obtain ⟨x, hx, hne⟩ := anyIn_eq_true.1 ((KS.PK.mth_allIn_iff.1 h7) a ha1 ha2)
     exact ⟨x, hx, bne_iff_ne.1 hne⟩
 
 theorem wPt_val {i k : ℕ} (hi : i < 891) (hk : k < 21) : (wPt i k).val = (uaPts[i]!)[k]! := by
@@ -120,7 +117,7 @@ theorem mem_wPlane_of_perp {i : ℕ} (hi : i < 891) {q : Fin 693}
   exact ⟨k, hk, Fin.ext (by rw [wPt_val hi hk, hkq])⟩
 
 theorem not_perp_tvP {p q : Fin 693} (h : ¬ perp p q) : ¬ perp q (tvP p q) := by
-  have H := (allIn_eq_true.1 ((allIn_eq_true.1 uaFacts.hyp) p.val (Nat.zero_le _) p.2)) q.val
+  have H := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 uaFacts.hyp) p.val (Nat.zero_le _) p.2)) q.val
     (Nat.zero_le _) q.2
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at H
   rcases H with H | H
@@ -137,7 +134,7 @@ end Perp
 theorem wPlane_injective {i j : ℕ} (hi : i < 891) (hj : j < 891) (h : wPlane i = wPlane j) :
     i = j := by
   by_contra hij
-  have H := (allIn_eq_true.1 ((allIn_eq_true.1 uaFacts.distinct) i (Nat.zero_le _) hi)) j
+  have H := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 uaFacts.distinct) i (Nat.zero_le _) hi)) j
     (Nat.zero_le _) hj
   simp only [Bool.or_eq_true, beq_iff_eq] at H
   obtain ⟨k, hk, hk'⟩ := anyIn_eq_true.1 (H.resolve_left hij)
@@ -151,7 +148,7 @@ theorem wPlane_injective {i j : ℕ} (hi : i < 891) (hj : j < 891) (h : wPlane i
 
 theorem mem_wPlane_iff_mask {i : ℕ} (hi : i < 891) {p : Fin 693} :
     p ∈ wPlane i ↔ (maskArr[i]!).testBit uPts[p.val]! = true := by
-  have H := (allIn_eq_true.1 ((allIn_eq_true.1 uaFacts.mask) i (Nat.zero_le _) hi)) p.val
+  have H := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 uaFacts.mask) i (Nat.zero_le _) hi)) p.val
     (Nat.zero_le _) p.2
   rw [beq_iff_eq] at H
   rw [H]

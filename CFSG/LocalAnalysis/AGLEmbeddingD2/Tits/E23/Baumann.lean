@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.HTransport
 public import CFSG.Quasithin.Background.C58Push
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X35Basic
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -54,8 +57,8 @@ theorem baum_sylow_of_top {T M V : Subgroup Γ} (hV : IsElemAbelian 2 V)
     IsSylowTwoOf (baum T) (twoResidual (⊤ : Subgroup Γ) ⊔ baum T) := by
   have hVN : V.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hred.2.1)
   have hTs : IsSylowTwoOf T (⊤ : Subgroup Γ) := hmin.isSylow
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hTs)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf hTs)
   have hTn : ¬ T.Normal := fun hn =>
     hmin.not_normal (fun x _ => by rw [Subgroup.normalizer_eq_top_iff.2 hn]; exact Subgroup.mem_top x)
   have hVH : ¬ (⊤ : Subgroup Γ) ≤ Subgroup.centralizer (V : Set Γ) := fun h =>
@@ -94,7 +97,7 @@ theorem baum_sylow_of_top {T M V : Subgroup Γ} (hV : IsElemAbelian 2 V)
         (( Subgroup.centralizer (V : Set Γ)).subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) :=
       ⟨⟨x, hxL⟩, Subgroup.mem_subgroupOf.2 hxC, rfl⟩
     have h3 := h1 h2
-    have h4 := (mem_frattini_comap_congr (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥L)
+    have h4 := (mem_frattini_comap_congr (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥L)
       ⟨x, hxL⟩).1 h3
     exact ⟨⟨x, hxL⟩, h4, rfl⟩
   have hN : ∀ x : Γ, x ∈ Subgroup.normalizer (V : Set Γ) := fun x => by
@@ -182,7 +185,7 @@ theorem thompsonJ_subgroupOf (hTH : T ≤ H) :
 
 theorem baum_subgroupOf (hTH : T ≤ H) : baum (T.subgroupOf H) = (baum T).subgroupOf H := by
   have h1 : (baum (T.subgroupOf H)).map H.subtype = baum T := by
-    rw [← baum_map_of_injective H.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hTH]
+    rw [← MS93.S51.baum_map_inj H.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hTH]
   have h2 : ((baum T).subgroupOf H).map H.subtype = baum T :=
     Subgroup.map_subgroupOf_eq_of_le (inf_le_left.trans hTH)
   exact Subgroup.map_injective H.subtype_injective (h1.trans h2.symm)
@@ -258,7 +261,7 @@ theorem isSylowTwoOf_baum_of_nat (hV : IsElemAbelian 2 V) (hmin : MinParabolic H
     have hj' : (⟨j, hjH⟩ : H) ∈ thompsonJ (T.subgroupOf H) := by
       rw [thompsonJ_subgroupOf hTH]
       exact Subgroup.mem_subgroupOf.2 hj
-    exact (BlueprintB2.mem_centralizer_subgroupOf_iff hVH ⟨j, hjH⟩).1 (h hj')
+    exact (mem_centralizer_subgroupOf_iff_coe_mem hVH ⟨j, hjH⟩).1 (h hj')
   · rw [← T1 hTH]
     exact no_strong_of_map e hnost
   · rw [baum_subgroupOf hTH, B6.twoResidual_top_eq_subgroupOf, ← T1 hBH, ← T1 hKH,

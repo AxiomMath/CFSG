@@ -2,6 +2,16 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Lie
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -10,39 +20,18 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped commutatorElement
 
-theorem zpowers_eq_of_mem_ch625 {Q : Type} [Group Q] [Finite Q] {r : ℕ} (hr : r.Prime)
-    {v x : Q} (hv : orderOf v = r) (hx : x ∈ Subgroup.zpowers v) (hx1 : x ≠ 1) :
-    Subgroup.zpowers x = Subgroup.zpowers v := by
-  have hle : Subgroup.zpowers x ≤ Subgroup.zpowers v := Subgroup.zpowers_le.mpr hx
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hpow : (v ^ i) ^ r = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hv, pow_orderOf_eq_one,
-      one_zpow]
-  have hord : orderOf (v ^ i) = r := by
-    rcases (Nat.dvd_prime hr).mp (orderOf_dvd_of_pow_eq_one hpow) with h1 | h1
-    · exact absurd (orderOf_eq_one_iff.mp h1) hx1
-    · exact h1
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [Nat.card_zpowers, Nat.card_zpowers, hord, hv])
-
 theorem card_sup_zpowers_ch625 {Q : Type} [Group Q] [Finite Q] {r : ℕ} {X : Subgroup Q} {c : Q}
     (hc : orderOf c = r) (hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (X : Set Q))
     (hXC : X ⊓ Subgroup.zpowers c = ⊥) :
     Nat.card ↥(X ⊔ Subgroup.zpowers c) = Nat.card X * r := by
   set C := Subgroup.zpowers c with hC
-  have h1 := A4.relIndex_sup_eq_of_le_normalizer' hcN
+  have h1 := relIndex_sup_of_le_normalizer_ctl hcN
   have h2 : X.relIndex C = Nat.card C := by
     rw [← Subgroup.inf_relIndex_right, hXC, Subgroup.relIndex_bot_left]
   have h3 := Subgroup.relIndex_mul_card X (C ⊔ X)
   rw [inf_eq_left.mpr le_sup_right, h1, h2, Nat.card_zpowers, hc] at h3
   rw [sup_comm, ← h3]
   ring
-
-theorem zpowers_commute_ch625 {Q : Type} [Group Q] {u v : Q} (h : u * v = v * u) :
-    ∀ a ∈ Subgroup.zpowers u, ∀ b ∈ Subgroup.zpowers v, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact (Commute.zpow_zpow h i j).eq
 
 theorem elemAbelian_card_three_ch625 {Q : Type} [Group Q] [Finite Q] {r : ℕ} (hr : r.Prime)
     {a b c : Q} (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b)
@@ -59,31 +48,31 @@ theorem elemAbelian_card_three_ch625 {Q : Type} [Group Q] [Finite Q] {r : ℕ} (
   set A := Subgroup.zpowers a with hA
   set B := Subgroup.zpowers b with hB
   set C := Subgroup.zpowers c with hC
-  have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := zpowers_commute_ch625 rfl
-  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := zpowers_commute_ch625 rfl
-  have hCc : ∀ x ∈ C, ∀ y ∈ C, x * y = y * x := zpowers_commute_ch625 rfl
-  have hAB := zpowers_commute_ch625 hab
-  have hAC := zpowers_commute_ch625 hac
-  have hBC := zpowers_commute_ch625 hbc
-  have hABc := isMulCommutative_sup_of_commute_ch625 hAc hBc hAB
+  have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := zpowers_commute rfl
+  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := zpowers_commute rfl
+  have hCc : ∀ x ∈ C, ∀ y ∈ C, x * y = y * x := zpowers_commute rfl
+  have hAB := zpowers_commute hab
+  have hAC := zpowers_commute hac
+  have hBC := zpowers_commute hbc
+  have hABc := comm_sup_of_comm hAc hBc hAB
   have hABC : ∀ x ∈ A ⊔ B, ∀ y ∈ C, x * y = y * x := by
     intro x hx y hy
     have hle : A ⊔ B ≤ Subgroup.centralizer ({y} : Set Q) := sup_le
       (fun u hu => Subgroup.mem_centralizer_singleton_iff.mpr (hAC u hu y hy))
       (fun u hu => Subgroup.mem_centralizer_singleton_iff.mpr (hBC u hu y hy))
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
-  have hFc := isMulCommutative_sup_of_commute_ch625 hABc hCc hABC
+  have hFc := comm_sup_of_comm hABc hCc hABC
   have hAB1 : A ⊓ B = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxA, hxB⟩
     rw [Subgroup.mem_bot]
     by_contra hx1
     apply hb
-    have h1 : Subgroup.zpowers x = Subgroup.zpowers b := zpowers_eq_of_mem_ch625 hr hbo hxB hx1
+    have h1 : Subgroup.zpowers x = Subgroup.zpowers b := zpowers_eq_of_orderOf_prime_local hr hbo hxB hx1
     have h2 : b ∈ Subgroup.zpowers x := h1 ▸ Subgroup.mem_zpowers b
     exact Subgroup.zpowers_le.mpr hxA h2
   have hBN : B ≤ Subgroup.normalizer (A : Set Q) := fun y hy =>
-    mem_normalizer_of_forall_conj_mem_of_le fun x hx => by
+    od_mem_normalizer_of_conj_subset fun x hx => by
       rw [← hAB x hx y hy]
       simpa using hx
   have hcardAB : Nat.card ↥(A ⊔ B) = r ^ 2 := by
@@ -96,11 +85,11 @@ theorem elemAbelian_card_three_ch625 {Q : Type} [Group Q] [Finite Q] {r : ℕ} (
     by_contra hx1
     apply hc
     have hcx : c ∈ Subgroup.zpowers x := by
-      rw [zpowers_eq_of_mem_ch625 hr hco hxC hx1]
+      rw [zpowers_eq_of_orderOf_prime_local hr hco hxC hx1]
       exact Subgroup.mem_zpowers c
     exact Subgroup.zpowers_le.mpr hxAB hcx
   have hCN : C ≤ Subgroup.normalizer ((A ⊔ B : Subgroup Q) : Set Q) := fun y hy =>
-    mem_normalizer_of_forall_conj_mem_of_le fun x hx => by
+    od_mem_normalizer_of_conj_subset fun x hx => by
       rw [← hABC x hx y hy]
       simpa using hx
   have hcard : Nat.card ↥(A ⊔ B ⊔ C) = r ^ 3 := by
@@ -126,7 +115,7 @@ theorem elemAbelian_card_three_ch625 {Q : Type} [Group Q] [Finite Q] {r : ℕ} (
 
 theorem piK_eq_one_iff_ch625 {G : Type} [Group G] {K : Subgroup G}
     (hZ : Subgroup.center (KQ K) = ⊥) (k : ↥K) : piK K k = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
-  rw [pCoreOf_two_eq_map_ch625]
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore]
   constructor
   · intro h
     have h1 : (QuotientGroup.mk' (CFSG.pCore 2 ↥K) k : KQ K) ∈ Subgroup.center (KQ K) :=
@@ -152,7 +141,7 @@ theorem mem_pCoreOf_of_comm_ch625 {G : Type} [Group G] {K : Subgroup G}
     have h1 : π (⟨k, hk⟩ * k' * (⟨k, hk⟩ : ↥K)⁻¹ * k'⁻¹) = 1 := by
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       have h2 := hc k' k'.2
-      rw [pCoreOf_two_eq_map_ch625] at h2
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore] at h2
       obtain ⟨w, hw, hwe⟩ := h2
       have : w = ⟨k, hk⟩ * k' * (⟨k, hk⟩ : ↥K)⁻¹ * k'⁻¹ := Subtype.ext hwe
       rw [← this]
@@ -164,7 +153,7 @@ theorem mem_pCoreOf_of_comm_ch625 {G : Type} [Group G] {K : Subgroup G}
       _ = π ⟨k, hk⟩ * QuotientGroup.mk' (CFSG.pCore 2 ↥K) k' := by
           rw [h1, inv_one, one_mul]
   rw [hZ, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hcen
-  rw [pCoreOf_two_eq_map_ch625]
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore]
   exact ⟨_, hcen, rfl⟩
 
 theorem comm_mem_of_phiK_eq_conj_ch625 {G : Type} [Group G] {K : Subgroup G}
@@ -177,7 +166,7 @@ theorem comm_mem_of_phiK_eq_conj_ch625 {G : Type} [Group G] {K : Subgroup G}
   have h2 : piK K (K.normalizerMonoidHom ⟨x, hxN⟩ y * y⁻¹) = 1 := by
     rw [map_mul, h1, map_inv, mul_inv_cancel]
   have h3 := (piK_eq_one_iff_ch625 hZ _).mp h2
-  simpa [normalizerMonoidHom_coe, mul_assoc] using h3
+  simpa [CFSG.actN_mk_coe, mul_assoc] using h3
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -242,7 +231,7 @@ theorem false_of_three {W N : Subgroup G}
   obtain ⟨hFel, hFcard⟩ := elemAbelian_card_three_ch625 hr (hcomm a' b' hab) (hcomm a' c' hac)
     (hcomm b' c' hbc) (hpow a' har) (hpow b' hbr) (hpow c' hcr) ha' hb' hc'
   have h3 : 3 ≤ CFSG.Open.pRank r (⊤ : Subgroup (↥W ⧸ N')) :=
-    le_pRank_of_isElemAbelian_ch625 hr.one_lt le_top hFel hFcard
+    SectionRank.le_pRank hr.one_lt le_top hFel hFcard
   have hNr : ¬ r ∣ Nat.card N' := by
     have hN2' : IsPGroup 2 N' := hN2.of_equiv (Subgroup.subgroupOfEquivOfLe hNW).symm
     obtain ⟨m, hm⟩ := (IsPGroup.iff_card).mp hN2'
@@ -302,9 +291,9 @@ theorem false_of_two_inner {K₀ : Subgroup G} (d₀ : Dat625 T M L V n l DL K�
   have hOI : pCoreOf 2 I ≠ ⊥ := d.pCoreOf_I_ne_bot
   have hKK₀ := (Vol2Native.lemma_1_2_1_two hLoc hI.h37 hOI d.comp d₀.comp hne.symm).1
   have hK₀N : K₀ ≤ Subgroup.normalizer (K : Set G) :=
-    le_normalizer_of_mem_cComp_ch625 d.comp d₀.comp
+    le_normalizer_of_mem_cComp d.comp d₀.comp
   have hKN₀ : K ≤ Subgroup.normalizer (K₀ : Set G) :=
-    le_normalizer_of_mem_cComp_ch625 d₀.comp d.comp
+    le_normalizer_of_mem_cComp d₀.comp d.comp
   have hcK : ∀ k₀ ∈ K₀, ∀ k ∈ K, k₀ * k * k₀⁻¹ * k⁻¹ ∈ pCoreOf 2 K := by
     intro k₀ hk₀ k hk
     have h1 : ⁅k, k₀⁆ ∈ ⁅K, K₀⁆ := Subgroup.commutator_mem_commutator hk hk₀
@@ -330,7 +319,7 @@ theorem false_of_two_inner {K₀ : Subgroup G} (d₀ : Dat625 T M L V n l DL K�
   have hWO₀ : W ≤ Subgroup.normalizer (pCoreOf 2 K₀ : Set G) :=
     inf_le_right.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K₀)
   have hWN : W ≤ Subgroup.normalizer (N : Set G) := fun w hw =>
-    mem_normalizer_sup_ch6 (hWO hw) (hWO₀ hw)
+    mem_normalizer_sup_of_mem (hWO hw) (hWO₀ hw)
   have hN2 : IsPGroup 2 N :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_sup_of_normal_left'
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₀) (hOK₀.trans (hK₀W.trans hWO))
@@ -348,7 +337,7 @@ theorem false_of_two_inner {K₀ : Subgroup G} (d₀ : Dat625 T M L V n l DL K�
     intro hy
     have hON : pCoreOf 2 K₀ ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
       hOK₀.trans (hK₀W.trans hWO)
-    obtain ⟨o, ho, o₀, ho₀, he⟩ := exists_mul_of_mem_sup_ch625 hON hy
+    obtain ⟨o, ho, o₀, ho₀, he⟩ := SBd8.mem_sup_of_le_normalizer hON hy
     have hoK₀ : o ∈ K₀ := by
       have h1 : o = y₀ * o₀⁻¹ := by rw [he]; group
       rw [h1]
@@ -363,7 +352,7 @@ theorem false_of_two_inner {K₀ : Subgroup G} (d₀ : Dat625 T M L V n l DL K�
     exact hy₀O (he ▸ (pCoreOf 2 K₀).mul_mem hoO ho₀)
   have hyP : y ∉ pCoreOf 2 K ⊔ K₀ := by
     intro hy
-    obtain ⟨o, ho, k₀, hk₀, he⟩ := exists_mul_of_mem_sup_ch625
+    obtain ⟨o, ho, k₀, hk₀, he⟩ := SBd8.mem_sup_of_le_normalizer
       (hK₀N.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)) hy
     have hk₀K : k₀ ∈ K := by
       have h1 : k₀ = o⁻¹ * y := by rw [he]; group

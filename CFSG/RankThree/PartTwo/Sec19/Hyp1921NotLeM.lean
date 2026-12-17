@@ -111,7 +111,7 @@ theorem Hyp1921.exists_zpowers_eq (hET : partTwoE G ⊆ partTwoT G) (h : Hyp1921
   obtain ⟨c, hc, hc1⟩ := h.exists_ne_one_mem_sectionCentralizer
   have hcK : c ∈ K := by rw [← SetLike.mem_coe, hK]; exact hc
   have hA := h.isE27
-  have hKE : CFSG.Open.IsElemAbelian 3 K := Late.isElemAbelian_of_le hA.1 hKA
+  have hKE : CFSG.Open.IsElemAbelian 3 K := Sec5.isElemAbelian_of_le hA.1 hKA
   have hK3 : IsPGroup 3 K := fun x => ⟨1, Subtype.ext (by simpa using hKE.2 x x.2)⟩
   have hlt : Nat.card K < 9 := by
     by_contra hge

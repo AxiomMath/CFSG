@@ -68,7 +68,7 @@ theorem not_threeRankLeOneInv_cat_trialityD4 (q : PrimePower)
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_fixSubgroup_fieldActor_equiv_G2
     (ℓ := q.p) (f := q.exponent) hq3 q.exponent_pos (Or.inr h5) hK σ hσ
   have : CharP K q.p :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.charP_of_card_pow_three q.prime_p
+    LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.d4_field_charP q.prime_p
       q.exponent_pos hK
   have hch : ringChar (fixSubfield σ) ≠ 2 := by
     rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_subfield (ringChar.eq K q.p)]

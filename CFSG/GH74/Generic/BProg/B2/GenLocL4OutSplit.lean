@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TFrameL
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutMix
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutNF
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

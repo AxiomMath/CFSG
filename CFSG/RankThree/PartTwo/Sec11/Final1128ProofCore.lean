@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Abelianization.Defs
 public import Mathlib.GroupTheory.SchurZassenhaus
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,23 +13,13 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_mul_left' (y₁ y₂ w : G) :
-    ⁅y₁ * y₂, w⁆ = y₁ * ⁅y₂, w⁆ * y₁⁻¹ * ⁅y₁, w⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_right' (y w₁ w₂ : G) :
-    ⁅y, w₁ * w₂⁆ = ⁅y, w₁⁆ * (w₁ * ⁅y, w₂⁆ * w₁⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 theorem commutatorElement_pow_left_of_commute {y w : G} (h : y * ⁅y, w⁆ = ⁅y, w⁆ * y)
     (k : ℕ) : ⁅y ^ k, w⁆ = ⁅y, w⁆ ^ k := by
   have hc : Commute y ⁅y, w⁆ := h
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', commutatorElement_mul_left', ih, (hc.pow_right k).eq, mul_inv_cancel_right,
+    rw [pow_succ', commutatorElement_mul_left_eq_conj_mul, ih, (hc.pow_right k).eq, mul_inv_cancel_right,
       pow_succ]
 
 theorem commutatorElement_pow_right_of_commute {y w : G} (h : w * ⁅y, w⁆ = ⁅y, w⁆ * w)
@@ -38,18 +30,6 @@ theorem commutatorElement_pow_right_of_commute {y w : G} (h : w * ⁅y, w⁆ = �
   | succ k ih =>
     rw [pow_succ', commutatorElement_mul_right', ih, (hc.pow_right k).eq, mul_inv_cancel_right,
       pow_succ']
-
-theorem conj_eq_commutatorElement_mul (y w : G) : y * w * y⁻¹ = ⁅y, w⁆ * w := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_commutatorElement (n y w : G) :
-    n * ⁅y, w⁆ * n⁻¹ = ⁅n * y * n⁻¹, n * w * n⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_eq_one_of_commute {y w : G} (h : y * w = w * y) : ⁅y, w⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr h
 
 theorem pow_mul_self_eq {δ : G} (hδ : δ ^ 3 = 1) {ρ : ℕ} (hρ : ¬ 3 ∣ ρ) : δ ^ (ρ * ρ) = δ := by
   have h1 : ρ * ρ % 3 = 1 := by
@@ -133,10 +113,10 @@ theorem comm_D (h : Core P A c e d x g) {y w : G} (hy : y ∈ P ⊓ Subgroup.cen
 
 theorem commutatorElement_zpowers (h : Core P A c e d x g) {y δ : G} (hy : y ∈ P)
     (hδ : δ ∈ Subgroup.zpowers d) : ⁅y, δ⁆ = 1 :=
-  commutatorElement_eq_one_of_commute (h.comm_of_mem_zpowers hδ hy)
+  comm_eq_one_of (h.comm_of_mem_zpowers hδ hy)
 
 theorem x_not_mem (h : Core P A c e d x g) : x ∉ P ⊓ Subgroup.centralizer {e} := fun hx =>
-  h.x_e (commutatorElement_eq_one_of_commute
+  h.x_e (comm_eq_one_of
     (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hx).2))
 
 theorem g_mem_C (h : Core P A c e d x g) : g ∈ P ⊓ Subgroup.centralizer {e} :=
@@ -176,7 +156,7 @@ theorem exists_mul_pow [Finite G] (h : Core P A c e d x g) {y : G} (hy : y ∈ P
   have hp : ⁅x ^ ρ, e⁆ = ⁅y, e⁆ := by rw [commutatorElement_pow_left_of_commute hxe, hρ]
   have hc : ⁅y * (x ^ ρ)⁻¹, e⁆ = 1 := by
     have e1 : ⁅y, e⁆ = ⁅y * (x ^ ρ)⁻¹ * x ^ ρ, e⁆ := by rw [inv_mul_cancel_right]
-    rw [commutatorElement_mul_left', hp] at e1
+    rw [commutatorElement_mul_left_eq_conj_mul, hp] at e1
     have hcen : y * (x ^ ρ)⁻¹ * ⁅y, e⁆ = ⁅y, e⁆ * (y * (x ^ ρ)⁻¹) :=
       h.comm_of_mem_zpowers (h.commutator_mem y hy e h.e_mem)
         (P.mul_mem hy (P.inv_mem (P.pow_mem h.x_mem ρ)))
@@ -187,7 +167,7 @@ theorem exists_mul_pow [Finite G] (h : Core P A c e d x g) {y : G} (hy : y ∈ P
 theorem mem_normalizer_A [Finite G] (h : Core P A c e d x g) {y : G} (hy : y ∈ P) :
     y ∈ Subgroup.normalizer (A : Set G) := by
   refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  rw [conj_eq_commutatorElement_mul]
+  rw [conj_eq_commutator_mul]
   exact A.mul_mem (Subgroup.zpowers_le.mpr h.d_mem_A (h.commutator_mem y hy z hz)) hz
 
 theorem exists_pow_mul [Finite G] (h : Core P A c e d x g) {y : G}
@@ -219,7 +199,7 @@ theorem commutator_g_mem [Finite G] (h : Core P A c e d x g) {γ : G}
   have hzg : ⁅z, g⁆ ∈ Subgroup.zpowers d := by
     rw [← commutatorElement_inv]
     exact Subgroup.inv_mem _ (h.commutator_mem g h.g_mem z hz)
-  rw [commutatorElement_mul_left', commutatorElement_eq_one_of_commute
+  rw [commutatorElement_mul_left_eq_conj_mul, comm_eq_one_of
     ((Commute.refl g).pow_left m).eq, mul_one,
     h.comm_of_mem_zpowers hzg (P.pow_mem h.g_mem m), mul_inv_cancel_right]
   exact hzg
@@ -232,7 +212,7 @@ theorem commutator_x_mul (h : Core P A c e d x g) {y₁ y₂ : G} (hy₁ : y₁ 
   have hδD : ⁅y₁, ⁅y₂, g⁆⁆ ∈ Subgroup.closure {e, d} :=
     Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)) hδ
   have e1 : ⁅y₁ * y₂, g⁆ = ⁅y₂, g⁆ * (⁅y₁, ⁅y₂, g⁆⁆ * ⁅y₁, g⁆) := by
-    rw [commutatorElement_mul_left', conj_eq_commutatorElement_mul,
+    rw [commutatorElement_mul_left_eq_conj_mul, conj_eq_commutator_mul,
       (h.comm_of_mem_zpowers hδ (h.le_P (h.closure_le_A hw₂))).symm, mul_assoc]
   rw [e1, h.commutatorElement_mul_D h.x_mem hw₂ (Subgroup.mul_mem _ hδD hw₁),
     h.commutatorElement_mul_D h.x_mem hδD hw₁, h.commutatorElement_zpowers h.x_mem hδ, one_mul]
@@ -254,7 +234,7 @@ theorem commutator_eq_pow (h : Core P A c e d x g) {γ w : G}
   have hxρ : ⁅x ^ ρ, w⁆ = ⁅x, w⁆ ^ ρ :=
     commutatorElement_pow_left_of_commute (h.comm_of_mem_zpowers hxw h.x_mem) ρ
   have hxρw : ⁅x ^ ρ, w⁆ ∈ Subgroup.zpowers d := h.commutator_mem_D (P.pow_mem h.x_mem ρ) hw
-  rw [commutatorElement_mul_left', commutatorElement_eq_one_of_commute (h.comm_D hγ hw), mul_one,
+  rw [commutatorElement_mul_left_eq_conj_mul, comm_eq_one_of (h.comm_D hγ hw), mul_one,
     h.comm_of_mem_zpowers hxρw (Subgroup.mem_inf.mp hγ).1, mul_inv_cancel_right, hxρ]
 
 theorem theta_eq [Finite G] (h : Core P A c e d x g) {y : G} (hy : y ∈ P)
@@ -293,7 +273,7 @@ theorem orient [Finite G] (h : Core P A c e d x g) {s₀ : ℕ}
   have hyz := h.commutator_mem y hy z hz
   have hyg := h.commutatorElement_mem hy h.g_mem
   have hL : ⁅g ^ m * z, c⁆ = ⁅g, c⁆ ^ m := by
-    rw [commutatorElement_mul_left', commutatorElement_eq_one_of_commute
+    rw [commutatorElement_mul_left_eq_conj_mul, comm_eq_one_of
       (h.mul_comm_A z hz c h.c_mem), mul_one, mul_inv_cancel, one_mul,
       commutatorElement_pow_left_of_commute (h.comm_of_mem_zpowers hgc h.g_mem)]
   have hgD : g * ⁅y, g⁆ = ⁅y, g⁆ * g := h.comm_D h.g_mem_C hyg
@@ -309,20 +289,12 @@ theorem orient [Finite G] (h : Core P A c e d x g) {s₀ : ℕ}
       (h.comm_of_mem_zpowers (h.commutator_mem_D hy hyg) (h.le_P (h.closure_le_A hyg))) m
   rw [hL, hR2, h.theta_eq hy hyC, ← hs₀, ← pow_mul, ← pow_mul, mul_comm]
 
-theorem conj_mem_commutator {n z : G} (hn : n ∈ Subgroup.normalizer (P : Set G))
-    (hz : z ∈ ⁅P, P⁆) : n * z * n⁻¹ ∈ ⁅P, P⁆ := by
-  have hP : P.map (MulAut.conj n).toMonoidHom = P := Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
-  have hmap : (⁅P, P⁆ : Subgroup G).map (MulAut.conj n).toMonoidHom = ⁅P, P⁆ := by
-    rw [Subgroup.map_commutator, hP]
-  rw [← hmap]
-  exact ⟨z, hz, by simp [MulAut.conj_apply]⟩
-
 theorem conj_mem_C (h : Core P A c e d x g) {n y : G} (hn : n ∈ Subgroup.normalizer (P : Set G))
     (hy : y ∈ P ⊓ Subgroup.centralizer {e}) : n * y * n⁻¹ ∈ P ⊓ Subgroup.centralizer {e} := by
   have hn' : n⁻¹ ∈ Subgroup.normalizer (P : Set G) := inv_mem hn
   have hw : n⁻¹ * e * n⁻¹⁻¹ ∈ Subgroup.closure {e, d} := by
     rw [← h.commutator_eq]
-    refine conj_mem_commutator hn' ?_
+    refine ComponentClassification.GSThmB.conj_mem_commutator_of_mem_normalizer hn' ?_
     rw [h.commutator_eq]
     exact Subgroup.subset_closure (by simp)
   have hyw := h.comm_D hy hw
@@ -349,7 +321,7 @@ theorem conj_mem [Finite G] (h : Core P A c e d x g) {n : G}
     have h1 := h.orient hs₀ h.x_mem h.x_not_mem hh₀
     have h2 : n * ⁅n⁻¹ * h' * n⁻¹⁻¹, c⁆ * n⁻¹ =
         n * ⁅x, ⁅x, n⁻¹ * h' * n⁻¹⁻¹⁆⁆ ^ s₀ * n⁻¹ := by rw [h1]
-    rw [conj_commutatorElement, ← conj_pow, conj_commutatorElement, conj_commutatorElement]
+    rw [conj_commutatorElement_eq, ← conj_pow, conj_commutatorElement_eq, conj_commutatorElement_eq]
       at h2
     have e1 : n * (n⁻¹ * h' * n⁻¹⁻¹) * n⁻¹ = h' := by group
     rw [e1] at h2
@@ -382,18 +354,6 @@ theorem mem_zpowers_of_central (h : Core P A c e d x g) {y : G} (hy : y ∈ P)
 end Core
 
 section Norm
-
-theorem mem_commutator_subtype_iff {P : Subgroup G} (z : P) :
-    z ∈ commutator P ↔ (z : G) ∈ ⁅P, P⁆ := by
-  have hmap : (commutator P).map P.subtype = ⁅P, P⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [← hmap]
-  constructor
-  · intro hz
-    exact ⟨z, hz, rfl⟩
-  · rintro ⟨w, hw, hwz⟩
-    have hwz' : w = z := Subtype.ext hwz
-    rwa [← hwz']
 
 variable [Finite G]
 
@@ -482,7 +442,7 @@ theorem mem_commutator_of_forall_conj {P : Subgroup G} (hP : IsPGroup 3 P)
     intro k
     rw [hψ]
     have hmem : (⟨c, hcP⟩ : P)⁻¹ * P.normalizerMonoidHom (k : N) ⟨c, hcP⟩ ∈ commutator P := by
-      rw [mem_commutator_subtype_iff]
+      rw [mem_commutator_top_iff]
       exact hfix _ (k : N).2
     have h1 : Group.Abelianization.of ((⟨c, hcP⟩ : P)⁻¹ * P.normalizerMonoidHom (k : N) ⟨c, hcP⟩) =
         1 := by
@@ -504,7 +464,7 @@ theorem mem_commutator_of_forall_conj {P : Subgroup G} (hP : IsPGroup 3 P)
   have hmem : (⟨c, hcP⟩ : P) ∈ commutator P := by
     rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact orderOf_eq_one_iff.mp hord
-  exact (mem_commutator_subtype_iff _).mp hmem
+  exact (mem_commutator_top_iff _).mp hmem
 
 end Norm
 

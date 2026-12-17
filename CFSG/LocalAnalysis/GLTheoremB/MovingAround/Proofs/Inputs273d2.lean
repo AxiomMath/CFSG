@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.RankThree.PartTwo.KFacts.AutKinds
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,26 +20,6 @@ section SpModel
 
 variable {n : ℕ} {F : Type} [Field F]
 
-theorem statedScalars_subgroupOf_sp [CharP F 2] (hn : 1 ≤ n) :
-    (StatedScalars (Fin n ⊕ Fin n) F).subgroupOf (StatedSp n F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hx
-  obtain ⟨u, hu⟩ := hx
-  have hx2 := SymplecticTorusWeyl.mem_statedSp_iff.1 x.2
-  rw [← hu, Matrix.GeneralLinearGroup.coe_scalar] at hx2
-  have hJ := congrFun (congrFun hx2 (Sum.inl ⟨0, by omega⟩)) (Sum.inr ⟨0, by omega⟩)
-  simp [Matrix.scalar_apply, Matrix.mul_apply, Matrix.diagonal_apply, Matrix.fromBlocks] at hJ
-  have hu1 : (u : F) = 1 := by
-    have h2 : ((u : F) - 1) ^ 2 = 0 := by
-      have h3 : ((u : F) - 1) ^ 2 = (u : F) * u - 1 - 2 * (u : F) + 2 := by ring
-      rw [h3, hJ, CharTwo.two_eq_zero]
-      ring
-    exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h2)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hu, show u = 1 from Units.ext hu1, map_one, OneMemClass.coe_one]
-
 noncomputable def projEquivSp [CharP F 2] (hn : 1 ≤ n) :
     StatedProj (StatedSp n F) ≃* ↥(StatedSp n F) :=
   (QuotientGroup.quotientMulEquivOfEq (statedScalars_subgroupOf_sp hn)).trans QuotientGroup.quotientBot
@@ -46,7 +27,7 @@ noncomputable def projEquivSp [CharP F 2] (hn : 1 ≤ n) :
 theorem nonempty_typeBGroupEquiv_spTwo (hn : 3 ≤ n) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.B n q).Valid) (hp : q.p = 2) (he : q.exponent = 1) :
     Nonempty (TauCeti.ValidLieTypeIndex.Group ⟨.B n q, hv⟩ ≃* ↥(StatedSp n (ZMod 2))) := by
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B n q, hv⟩
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B n q, hv⟩
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B n q, hv⟩) = 2 ^ 1 := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,
@@ -88,18 +69,9 @@ theorem all_inner_spTwo (hn : 3 ≤ n) (α : MulAut ↥(StatedSp n (ZMod 2))) :
       (MulAut.congr (projEquivSp (F := ZMod 2) hn1).symm α) = α := by
     ext x
     simp [MulAut.congr_apply]
-  rw [← h1, hg, CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj]
+  rw [← h1, hg, congr_mulAutConj]
 
 end SpModel
-
-theorem isElemAbelian_comap_of_injective {G H : Type*} [Group G] [Group H] {p : ℕ} {f : G →* H}
-    (hf : Function.Injective f) {A : Subgroup H} (hA : IsElemAbelian p A) :
-    IsElemAbelian p (A.comap f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact congrArg Subtype.val (hA.1.is_comm.comm ⟨_, a.2⟩ ⟨_, b.2⟩)
-  · rw [map_pow, map_one]
-    exact hA.2 _ hx
 
 section HyperplaneFix
 

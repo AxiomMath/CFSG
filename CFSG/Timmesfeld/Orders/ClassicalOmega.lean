@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.Orders.ClassicalOrthogonal
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailCharTwoSign
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Orthogonal
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -41,7 +43,7 @@ theorem card_orthogonalGroup_eq_two_mul (hQ : (polarBilin Q).Nondegenerate) {P P
   have hs₀E : s₀ ∉ E := hsep v₀ (by rw [hv₀]; exact one_ne_zero)
   have hrefl : ∀ v, Q v ≠ 0 → reflect Q v * s₀ ∈ E := by
     intro v hv
-    obtain ⟨c, hc⟩ := exists_sq_eq_of_charTwo (Q v)
+    obtain ⟨c, hc⟩ := exists_sq_eq_charTwo (Q v)
     have hc0 : c ≠ 0 := by
       rintro rfl
       exact hv (by rw [← hc]; ring)
@@ -201,3 +203,61 @@ theorem card_statedProj_statedOmega_quadMinus (hn : 4 ≤ n) {b c : K}
 end Models
 
 end CFSG.Timmesfeld.ClassicalOrders
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem endgK_card_ge_four {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
+    (hm : 4 ≤ m) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
+    (Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus m K b c)) : ℤ) =
+      (Nat.card K : ℤ) ^ (m * (m - 1)) * ((Nat.card K : ℤ) ^ m + 1) *
+        ∏ i ∈ Finset.Icc 1 (m - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
+  rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_quadMinus_eq_map hm hirr,
+    Subgroup.card_map_of_injective (MulEquiv.injective _)]
+  exact CFSG.Timmesfeld.ClassicalOrders.card_elementaryGroup_quadMinus hm hirr
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s15k_pord_omp_card_elem {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
+    (hn : 3 ≤ n) :
+    (Nat.card ↥(CFSG.ClassicalGroups.Orthogonal.elementaryGroup
+        (CFSG.LieType.Universal.Spin.quadPlus n K)) : ℤ) =
+      (Nat.card K : ℤ) ^ (n * (n - 1)) * ((Nat.card K : ℤ) ^ n - 1) *
+        ∏ i ∈ Finset.Icc 1 (n - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have hn0 : 0 < m + 1 := by omega
+  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
+  have hnd := CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus (m + 1) K
+  have hidx := CFSG.Timmesfeld.ClassicalOrders.card_orthogonalGroup_eq_two_mul hnd
+    (CFSG.ClassicalGroups.Orthogonal.plusPair_orth (K := K) (i := ⟨0, by omega⟩)
+      (j := ⟨1, by omega⟩) (by simp [Fin.ext_iff]))
+    (CFSG.ClassicalGroups.Orthogonal.regular_quadPlus (by omega)).2
+    (CFSG.ClassicalGroups.Orthogonal.orthogonalGroup_le_closure_of_two_eq_zero
+      (CFSG.ClassicalGroups.Orthogonal.plusFamily_orth hn0) hnd h2
+      (fun x hx _ => CFSG.ClassicalGroups.Orthogonal.eq_zero_of_mem_tailSpace_plusFamily hn0 hx)
+      (fun x hx hx0 => absurd
+        (CFSG.ClassicalGroups.Orthogonal.eq_zero_of_mem_tailSpace_plusFamily hn0 hx) hx0)
+      (by omega))
+  have hO := (CFSG.Timmesfeld.ClassicalOrders.card_quadPlus (K := K) m).2
+  rw [hidx] at hO
+  push_cast at hO
+  rw [Nat.add_sub_cancel, show (m + 1) * m = m * (m + 1) by ring]
+  linarith
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem endgJ_card_plus {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
+    (hm : 3 ≤ m) :
+    (Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadPlus m K)) : ℤ) =
+      (Nat.card K : ℤ) ^ (m * (m - 1)) * ((Nat.card K : ℤ) ^ m - 1) *
+        ∏ i ∈ Finset.Icc 1 (m - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
+  rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_quadPlus_eq_map hm,
+    Subgroup.card_map_of_injective (MulEquiv.injective _)]
+  exact LocalAnalysis.UniquenessCase.PartTwo.s15k_pord_omp_card_elem hm
+
+end CFSG.RankThree.GF2n.Stroth80

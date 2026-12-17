@@ -34,7 +34,7 @@ theorem exists_parity (h : IsTutteSys s r l ξ Hs) :
   have hik : ((i : ℕ) : ℤ) + (k : ℤ) = (s : ℤ) := by omega
   have hconj : r ^ (-(k : ℤ)) * tx r l i * r ^ (k : ℤ) = (tx r l k)⁻¹ * tx r l s := by
     have := tx_shift r l 0 i k
-    rw [tx_zero, inv_one, one_mul, zero_add, hik] at this
+    rw [Xvii.tx_zero, inv_one, one_mul, zero_add, hik] at this
     exact this
   have hsh := shift_mem h (c := i - 1) (j := k) (by omega) (tx_sq_mem h hi1 his)
   have hsq : r ^ (-(k : ℤ)) * tx r l i ^ 2 * r ^ (k : ℤ) = ((tx r l k)⁻¹ * tx r l s) ^ 2 := by

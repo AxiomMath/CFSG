@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23NeO2Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23AO2A
 import CFSG.Quasithin.Background.E6TwentyTwo
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -83,60 +84,10 @@ theorem c23ne_mSub_le_three {M V₀ V N₁ N₂ Y : Subgroup G} (hP : C23NePair 
   simp only [mSub]
   omega
 
-theorem c23ne_relIndex_le_card_of_orbit {U E : Subgroup G} {w : G}
-    (hw : ∀ u ∈ U, u * w * u⁻¹ * w⁻¹ ∈ E) :
-    (centralizer ({w} : Set G)).relIndex U ≤ Nat.card E := by
-  classical
-  let C : Subgroup G := centralizer ({w} : Set G)
-  let φ : ↥U → ↥E := fun u => ⟨u.1 * w * u.1⁻¹ * w⁻¹, hw u.1 u.2⟩
-  have hφ : ∀ a b : ↥U, QuotientGroup.leftRel (C.subgroupOf U) a b → φ a = φ b := by
-    intro a b hab
-    rw [QuotientGroup.leftRel_apply, Subgroup.mem_subgroupOf] at hab
-    apply Subtype.ext
-    have hv : a.1 * w * a.1⁻¹ = b.1 * w * b.1⁻¹ := by
-      have hc : a.1⁻¹ * b.1 * w = w * (a.1⁻¹ * b.1) := (Subgroup.mem_centralizer_singleton_iff.mp hab).eq
-      have key : b.1 * w * b.1⁻¹ = a.1 * w * a.1⁻¹ := by
-        calc b.1 * w * b.1⁻¹
-            = a.1 * (a.1⁻¹ * b.1 * w) * b.1⁻¹ := by group
-          _ = a.1 * (w * (a.1⁻¹ * b.1)) * b.1⁻¹ := by rw [hc]
-          _ = a.1 * w * a.1⁻¹ := by group
-      exact key.symm
-    show a.1 * w * a.1⁻¹ * w⁻¹ = b.1 * w * b.1⁻¹ * w⁻¹
-    rw [hv]
-  let ψ : ↥U ⧸ (C.subgroupOf U) → ↥E := Quotient.lift φ hφ
-  have hψ : Function.Injective ψ := by
-    intro q q' hq
-    obtain ⟨a, rfl⟩ := Quotient.mk_surjective q
-    obtain ⟨b, rfl⟩ := Quotient.mk_surjective q'
-    change φ a = φ b at hq
-    apply Quotient.sound
-    show QuotientGroup.leftRel (C.subgroupOf U) a b
-    rw [QuotientGroup.leftRel_apply, Subgroup.mem_subgroupOf]
-    have hv : a.1 * w * a.1⁻¹ = b.1 * w * b.1⁻¹ :=
-      mul_right_cancel (Subtype.ext_iff.mp hq)
-    have hc : b.1⁻¹ * a.1 ∈ C := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      have hcv : (b.1⁻¹ * a.1) * w * (b.1⁻¹ * a.1)⁻¹ = w := by
-        have h := congrArg (fun x => b.1⁻¹ * x * b.1) hv
-        have h1 : b.1⁻¹ * (a.1 * w * a.1⁻¹) * b.1 =
-            (b.1⁻¹ * a.1) * w * (b.1⁻¹ * a.1)⁻¹ := by group
-        have h2 : b.1⁻¹ * (b.1 * w * b.1⁻¹) * b.1 = w := by group
-        rwa [h1, h2] at h
-      calc (b.1⁻¹ * a.1) * w
-          = ((b.1⁻¹ * a.1) * w * (b.1⁻¹ * a.1)⁻¹) * (b.1⁻¹ * a.1) := by group
-        _ = w * (b.1⁻¹ * a.1) := by rw [hcv]
-    have h : a.1⁻¹ * b.1 = (b.1⁻¹ * a.1)⁻¹ := by group
-    change a.1⁻¹ * b.1 ∈ C
-    rw [h]
-    exact C.inv_mem hc
-  show (C.subgroupOf U).index ≤ Nat.card E
-  rw [Subgroup.index_eq_card]
-  exact Nat.card_le_card_of_injective ψ hψ
-
 theorem c23ne_mQuot_le_two_of_orbit {U E : Subgroup G} {w : G} (hU : IsPGroup 2 U)
     (hE : Nat.card E ≤ 4) (hw : ∀ u ∈ U, u * w * u⁻¹ * w⁻¹ ∈ E) :
     E3.mQuot U (centralizer ({w} : Set G)) ≤ 2 := by
-  have h1 := c23ne_relIndex_le_card_of_orbit hw
+  have h1 := relIndex_centralizer_le_card hw
   rw [E3.relIndex_eq_two_pow hU] at h1
   have h2 : 2 ^ E3.mQuot U (centralizer ({w} : Set G)) ≤ 2 ^ 2 := by
     simpa using h1.trans hE

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B2FactorizationBlocks
 public import CFSG.Quasithin.Background.B2FactorizationBaumannVar
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -79,7 +81,7 @@ theorem offenderImages_le_autI_thompsonJ (hHN : H ≤ Subgroup.normalizer (V : S
   have hsylC : IsSylowTwoOf (T ⊓ Subgroup.centralizer (V : Set G))
       (H ⊓ Subgroup.centralizer (V : Set G)) := by
     have hSN : T ≤ Subgroup.normalizer ((H ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-      hT.1.trans (le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer hHN))
+      hT.1.trans (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hHN))
     have h := not_two_dvd_relIndex_inf_of_normalizer (S := T) (D := H ⊓ Subgroup.centralizer (V : Set G))
       (K := H) hT.1 inf_le_left hT.2.2 hSN
     have heq : T ⊓ (H ⊓ Subgroup.centralizer (V : Set G)) = T ⊓ Subgroup.centralizer (V : Set G) :=
@@ -93,7 +95,7 @@ theorem offenderImages_le_autI_thompsonJ (hHN : H ≤ Subgroup.normalizer (V : S
     · rw [hT₁star]
       exact ⟨le_rfl, isPGroup_autI hV hT.2.1 hTN, by simp⟩
   obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_isSylowTwoOf hsyl hAT₁
-    (isPGroup_of_isElemAbelian hA.1.2.1)
+    (G92.isPGroup_two_of_elem hA.1.2.1)
   have hyH : y ∈ Subgroup.normalizer (H : Set G) := Subgroup.le_normalizer (hT₁H hy)
   have hyN : y ∈ Subgroup.normalizer (V : Set G) := hT₁N hy
   have hA'H : IsMaxElemAbelian H (cjSub y A) := isMaxElemAbelian_cjSub hyH hA.1
@@ -184,7 +186,7 @@ theorem _root_.CFSG.Quasithin.IsTransvectionBlocks.card_biSup_eq_prod
       calc S a ⊓ (⨆ L ∈ s, S L) ≤ a ⊓ ⨆ H' ∈ 𝓗, ⨆ (_ : H' ≠ a), H' :=
             inf_le_inf (hS a haH) hle2
         _ = ⊥ := hb.inf_biSup_ne_eq_bot haH
-    have h := card_sup_mul_card_inf_of_commute hcomm
+    have h := card_sup_mul_card_inf_of_comm hcomm
     rw [hinf, Subgroup.card_bot, mul_one] at h
     exact h
 
@@ -292,7 +294,7 @@ theorem structure_of_not_le (hred : IsTwoReducedIn H V) (hsolv : Group.IsSolvabl
     intro g hg
     obtain ⟨y, hy, rfl⟩ := (mem_autI hV).1 hg
     have hyN : (y : G) ∈ Subgroup.normalizer (V : Set G) := y.2
-    rw [conjAut_eq_map, autI_cjSub hV hyN (thompsonJ H),
+    rw [B3.conjAut_eq_map_conj, autI_cjSub hV hyN (thompsonJ H),
       cjSub_eq_of_mem_normalizer (normalizer_le_normalizer_thompsonJ H (Subgroup.le_normalizer hy))]
   have hdec := hb.decomp hW I hI𝓗
   refine ⟨I, ?_, hN, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -413,7 +415,7 @@ theorem rank_inf_centralizer (hred : IsTwoReducedIn H V) (hsolv : Group.IsSolvab
   have hV : IsElemAbelian 2 V := hred.2.2.1
   have hVH : V ≤ H := hred.1
   have hHN : H ≤ Subgroup.normalizer (V : Set G) := hred.2.1
-  have hVT : V ≤ T := (le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_le_of_isSylowTwoOf hT)
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := hT.1.trans hHN
   by_cases hJ : thompsonJ T ≤ Subgroup.centralizer (V : Set G)
   ·

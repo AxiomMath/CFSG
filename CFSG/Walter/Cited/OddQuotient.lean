@@ -18,26 +18,6 @@ theorem eq_one_of_pow_two_pow_eq_one {x : M} (hO : Odd (Nat.card O)) (hx : x ∈
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hO)
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
-theorem exists_orderOf_eq_two_mk_eq (hO : Odd (Nat.card O)) {x : M ⧸ O} (hx : orderOf x = 2) :
-    ∃ t : M, orderOf t = 2 ∧ (t : M ⧸ O) = x := by
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  have hx2 : (g : M ⧸ O) ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one _
-  have hmk : ((g ^ m : M) : M ⧸ O) = g := by
-    obtain ⟨j, rfl⟩ := hm
-    rw [QuotientGroup.mk_pow, pow_succ, pow_mul, hx2, one_pow, one_mul]
-  have hpow : (g ^ m) ^ 2 ^ k = 1 := by
-    rw [← pow_mul, mul_comm, ← hn, pow_orderOf_eq_one]
-  have hsq : (g ^ m) ^ 2 = 1 := by
-    have hmem : (g ^ m) ^ 2 ∈ O := by
-      rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, hmk, hx2]
-    refine eq_one_of_pow_two_pow_eq_one O hO hmem (k := k) ?_
-    rw [← pow_mul, mul_comm, pow_mul, hpow, one_pow]
-  refine ⟨g ^ m, orderOf_eq_prime hsq fun h1 => ?_, hmk⟩
-  have : (g : M ⧸ O) = 1 := by rw [← hmk, h1, QuotientGroup.mk_one]
-  rw [this, orderOf_one] at hx
-  exact absurd hx (by norm_num)
-
 omit [Finite M] in
 theorem exists_commute_mk_eq (hO : Odd (Nat.card O)) {t : M} (ht : t * t = 1) {x : M}
     (hx : (x : M ⧸ O) * (t : M ⧸ O) = (t : M ⧸ O) * (x : M ⧸ O)) :

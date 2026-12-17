@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionCaseOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionDihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -112,8 +114,8 @@ theorem data_bar [Finite G] (hs : Setting A S₀ t x ρ k) {u : G}
       apply huM
       have : u = h.e * (h.e⁻¹ * (u * ρ ^ i)) * ρ ^ (-i) := by group
       rw [this]
-      exact mul_mem (mul_mem h.e_mem_M (mem_sup_left hmem))
-        (mem_sup_left (zpow_mem (mem_zpowers ρ) _))
+      exact mul_mem (mul_mem h.e_mem_M (Subgroup.mem_sup_left hmem))
+        (Subgroup.mem_sup_left (zpow_mem (mem_zpowers ρ) _))
 
 theorem e_central_IIa [Finite G] (hs : Setting A S₀ t x ρ k) {u : G}
     (huS : u ∈ (S₀ : Subgroup A).map A.subtype) (huM : u ∉ zpowers ρ ⊔ zpowers x)
@@ -267,7 +269,7 @@ theorem false_of_caseIIa_E8 [Finite G] (hs : Setting A S₀ t x ρ k) {u : G}
       exact mul_mem (mul_mem huc (zpow_mem hρc i)) hec
   have he1 : bar A h.e ≠ 1 := fun h1 =>
     h.e_not_mem (hs.central_mem_zpowers_rho h.e_mem ((bar_eq_one_iff heA).1 h1))
-  refine false_of_abelian_sylow_fixed (DihedralTimesTwo.commutator_eq_top_of_simple hnonab)
+  refine false_of_abelian_sylow_fixed (commutator_eq_top_of_simple hnonab)
     (sylowBar S₀) hT (bar_mem_sylowBar S₀ h.e_mem) he1 fun nbar hn => ?_
   obtain ⟨n, hnA, rfl⟩ := bar_surjective nbar
   have hS2 : IsPGroup 2 ((S₀ : Subgroup A).map A.subtype) := S₀.isPGroup.map _
@@ -346,7 +348,7 @@ theorem false_of_caseIIa [Finite G] (hs : Setting A S₀ t x ρ k) {u : G}
           have hW := Config.central_le_zpowers_x_sq hs.quasi S₀ h
             (mem_inf.2 ⟨zpowers_le.2 h.rho_mem h.y_mem, h1⟩)
           apply h.x_sq_ne_one
-          rcases mem_zpowers_of_sq_eq_one hs.x_sq_sq hW with h2 | h2
+          rcases mem_zpowers_of_sq hs.x_sq_sq hW with h2 | h2
           · rw [← h.y_sq, h2, one_pow]
           · rw [← h.y_sq, h2, hs.x_sq_sq]
         have hfin : bar A ρ ^ 2 ^ (k - 2 + 1) = 1 := by

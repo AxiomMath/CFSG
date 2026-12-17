@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Tri
 public import CFSG.LieType.Universal.SpinOmega.Center
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbitModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusSwap
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -97,7 +99,7 @@ theorem cx_union_eq_tsFam [Finite K] : cx₁ K ∪ cx₂ K = tsFam (Qc K) := by
     rintro _ ⟨_, ⟨g, rfl⟩, rfl⟩
     change ((statedProjectiveSubspaceStabilizer (StatedQuadPlus 4 K) X₀).map
       (MulAut.conj g).toMonoidHom).map (Es K).toMonoidHom ∈ tsFam (Qc K)
-    rw [subgroupTransport_conj, statedStab_map_Es, subStab_map_conj]
+    rw [map_conj_map_mulEquiv, statedStab_map_Es, subStab_map_conj]
     exact subStab_mem_tsFam _ ((isTS_map_rc hX₀).subAction _)
   refine Set.Subset.antisymm (Set.union_subset (hmem hX) (hmem hXs)) ?_
   rintro _ ⟨W, hW, rfl⟩
@@ -171,11 +173,6 @@ theorem ptRigid_coord : PtRigid (Qc K) := by
     ((projectivePointStabilizer_eq_subStab _ L).trans
       (h.trans (projectivePointStabilizer_eq_subStab _ L').symm))
 
-theorem congr_conj_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (x : G) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext z
-  simp [MulAut.conj_apply]
-
 theorem conj_injective_of_simple {G : Type*} [Group G] [IsSimpleGroup G] [Group.IsPerfect G] :
     Function.Injective (MulAut.conj : G →* MulAut G) := by
   have hZ : center G = ⊥ := by
@@ -193,15 +190,6 @@ theorem conj_injective_of_simple {G : Type*} [Group G] [IsSimpleGroup G] [Group.
       _ = g'⁻¹ * g * x := by group
   rw [hZ, mem_bot, inv_mul_eq_one] at hc
   exact hc.symm
-
-theorem conj_injective_of_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (h : Function.Injective (MulAut.conj : G →* MulAut G)) :
-    Function.Injective (MulAut.conj : G' →* MulAut G') := by
-  intro x x' hxx'
-  obtain ⟨x, rfl⟩ := e.surjective x
-  obtain ⟨x', rfl⟩ := e.surjective x'
-  rw [← congr_conj_equiv, ← congr_conj_equiv] at hxx'
-  rw [h ((MulAut.congr e).injective hxx')]
 
 theorem conj_injective_coord :
     Function.Injective (MulAut.conj : StatedProj (matrixDerived (Qc K)) →*

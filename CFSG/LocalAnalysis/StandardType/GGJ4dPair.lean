@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLangTwoPairAux
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmallF4Const
 public import CFSG.GroupTheory.CommuteOfSqEqOne
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 
 public section
@@ -26,7 +27,7 @@ private theorem j4d_commute_pinnedX
   have hne' : γ ≠ -β := by
     intro h
     rw [h] at horth
-    rw [iform_neg_left] at horth
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at horth
     have hp := iform_self_pos_of_isRoot hβ
     omega
   by_cases hF : τ = .F4
@@ -108,7 +109,7 @@ private theorem j4d_commute_pinnedX
       have hab2 : (pinnedX Tag.F4 L γ c * pinnedX Tag.F4 L β d) ^ 2 = 1 := by
         rw [pow_two]
         simpa only [mul_assoc] using hformula
-      exact CFSG.commute_of_sq_eq_one ha2 hb2 hab2
+      exact mul_comm_of_sq ha2 hb2 hab2
     · exact pinnedX_commute_of_iform_eq_zero L hγ hβ horth hsum c d
   · have hτ' : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
       rcases hτ with h | h | h | h
@@ -144,7 +145,7 @@ theorem j4d_pair_detects_same
     (hργ : S.ρ γ = β) (hρβ : S.ρ β = γ) (horth : iform γ β = 0) (hne : γ ≠ β) :
     rootChar b γ = 1 ∧ rootChar b β = 1 := by
   classical
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow (f := 1) S (by rw [hq]; norm_num)
+  have : CharP L 2 := orbitTwo_charP_two (f := 1) S (by rw [hq]; norm_num)
   have h2L : (2 : L) = 0 := CharP.cast_eq_zero L 2
   obtain ⟨w, hw⟩ := j4e_exists_cubeRoot h2L
   have hw0 : w ≠ 0 := by

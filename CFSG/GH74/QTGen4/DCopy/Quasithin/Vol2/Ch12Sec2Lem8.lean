@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.F9Comp
 public import CFSG.Quasithin.H13.U3Local
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Star
 public import CFSG.Quasithin.Vol2.Ch1Inputs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,7 +30,7 @@ theorem stmt12_2_8_of_inputs_F4
 
   have hLn : (L.subgroupOf M).Normal := Subgroup.normal_in_normalizer
   have hsub : IsSubnormal L M := A3.subnormal_of_normal hLM hLn
-  have hO2M : pCoreOf 2 M ≠ ⊥ := fun h => U3.pCoreOf_ne_bot_of_isFaithfulLocal hH.faithful
+  have hO2M : pCoreOf 2 M ≠ ⊥ := fun h => Vol2.Ch11.SecE.pCoreOf_ne_bot_of_faithful hH.faithful
     (le_bot_iff.mp (h ▸ pCoreOf_le_pCoreOf_of_isSubnormal hsub))
   have hsqtk : SQTKGroup ↥M := sqtkGroup_of_pCoreOf_ne_bot hH.qtke hH.simple hH.nonabelian hO2M
   have hhyp := sqtkHyp_quotient_of_pCoreOf_ne_bot hH.qtke hH.simple hH.nonabelian hO2M
@@ -61,7 +63,7 @@ theorem stmt12_2_8_of_inputs_F4
     · rw [h]
   obtain ⟨g3, hg3⟩ := exists_orderOf_eq_three_of_two_le_pRank (le_trans (by norm_num) hR.rank)
   obtain ⟨eS⟩ := nonempty_mulEquiv_starImage L' hQ'
-    (by rw [card_center_eq_of_mulEquiv eQ]; exact hZQ)
+    (by rw [card_center_congr eQ]; exact hZQ)
     ⟨eQ.symm g3, by rw [MulEquiv.orderOf_eq]; exact hg3⟩
   let e : ↥L ⧸ CFSG.pCore 2 ↥L ≃* ↥(starImage 3 L') := eQ.symm.trans eS
   have hX : ListOrd (Nat.card ↥(starImage 3 L')) := by
@@ -73,7 +75,7 @@ theorem stmt12_2_8_of_inputs_F4
     exact ⟨e.symm.trans e8⟩
   have hZX : Nat.card (Subgroup.center ↥(starImage 3 L')) = 3 →
       Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) ≠ ⊥ := fun h hb => by
-    rw [← card_center_eq_of_mulEquiv e, hb, Subgroup.card_bot] at h
+    rw [← card_center_congr e, hb, Subgroup.card_bot] at h
     omega
   have hXhat : Nat.card (Subgroup.center ↥(starImage 3 L')) = 3 →
       Nat.card ↥(starImage 3 L') = 1080 ∨ Nat.card ↥(starImage 3 L') = 7560 := fun h => by

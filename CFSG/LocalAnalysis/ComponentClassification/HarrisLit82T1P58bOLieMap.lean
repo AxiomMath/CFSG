@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bInner
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eComp
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -10,18 +11,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.P58b.OLie
 
 open CFSG Subgroup Assembly.LowTwoRank
 open scoped MatrixGroups commutatorElement
-
-theorem mem_center_of_commutator_mem_center {G : Type*} [Group G] [Group.IsPerfect G] {a : G}
-    (h : ∀ m : G, ⁅a, m⁆ ∈ center G) : a ∈ center G := by
-  have hc : (QuotientGroup.mk a : G ⧸ center G) ∈ center (G ⧸ center G) := by
-    rw [mem_center_iff]
-    intro y
-    obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective y
-    have h1 : (QuotientGroup.mk' (center G)) ⁅a, m⁆ = 1 := (QuotientGroup.eq_one_iff _).2 (h m)
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
-    exact h1.symm
-  rw [Group.IsPerfect.center_quotient_center_eq_bot G, mem_bot] at hc
-  exact (QuotientGroup.eq_one_iff a).1 hc
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -111,7 +100,7 @@ theorem nonempty_fusionZStar_equiv_map {S : Type*} [Group S] (π : X →* S)
     · intro h
       have hOc : (pPrimeCore 2 ↥L).map ψ ≤ center ↥(L.map π) := by
         have : ((pPrimeCore 2 ↥L).map ψ).Normal := Subgroup.Normal.map inferInstance ψ hψs
-        rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+        rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
           ((pPrimeCore 2 ↥L).map ψ) with h' | h'
         · exact h'
         · exfalso
@@ -120,13 +109,13 @@ theorem nonempty_fusionZStar_equiv_map {S : Type*} [Group S] (π : X →* S)
               (Subgroup.card_map_dvd _ _)
           rw [h', Subgroup.card_top] at hodd
           exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h2)
-      refine mem_center_of_commutator_mem_center fun m => ?_
+      refine mem_center_of_forall_commutator_mem_center fun m => ?_
       obtain ⟨m', rfl⟩ := hψs m
       rw [← map_commutatorElement]
       exact hOc (mem_map_of_mem ψ (h m'))
     · intro h m
       have hl : l ∈ center ↥L := by
-        refine mem_center_of_commutator_mem_center fun m => ?_
+        refine mem_center_of_forall_commutator_mem_center fun m => ?_
         have h1 : ψ ⁅l, m⁆ = 1 := by
           rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
           exact (mem_center_iff.1 h (ψ m)).symm

@@ -9,6 +9,11 @@ import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_10
 
 public section
 
@@ -149,7 +154,7 @@ theorem kCnt_eq (K : ℕ) : kCnt K = K % 16777216 := by
   exact h
 
 theorem kStk_eq (K : ℕ) : kStk K = K / 16777216 := by
-  have h := shr_eq K 24
+  have h := sh_div K 24
   norm_num at h
   exact h
 
@@ -158,7 +163,7 @@ theorem kCnt_lt (K : ℕ) : kCnt K < 16777216 := by
   omega
 
 theorem mkK_eq {c : ℕ} (s : ℕ) (hc : c < 16777216) : mkK c s = c + s * 16777216 := by
-  have h := lor_shl (a := c) (b := s) (k := 24) (by norm_num; exact hc)
+  have h := lor_shl (a := c) (c := s) (o := 24) (by norm_num; exact hc)
   norm_num at h
   exact h
 
@@ -170,7 +175,7 @@ theorem kStk_mkK {c : ℕ} (s : ℕ) (hc : c < 16777216) : kStk (mkK c s) = s :=
   rw [kStk_eq, mkK_eq s hc]
   omega
 
-theorem kByte_eq (K i : ℕ) : kByte K i = kStk K / 256 ^ i % 256 := wLet_eq (kStk K) i
+theorem kByte_eq (K i : ℕ) : kByte K i = kStk K / 256 ^ i % 256 := Co1D.wLet_eq (kStk K) i
 
 theorem kByte_lt (K i : ℕ) : kByte K i < 256 := by
   rw [kByte_eq]
@@ -253,7 +258,7 @@ theorem liOk_of {li : ℕ → ℕ} {a : ℕ} (ha : a ≤ 253)
 
 theorem he_labInv (x : ℕ) : HeB.labInv x = if x = 0 then 0 else x ^^^ 1 := by
   unfold HeB.labInv
-  rw [brec_eq]
+  rw [bool_rec_eq]
   by_cases hx : x = 0
   · subst hx
     rfl
@@ -266,7 +271,7 @@ theorem he_labInv (x : ℕ) : HeB.labInv x = if x = 0 then 0 else x ^^^ 1 := by
 
 theorem ru_labInv (x : ℕ) : RuB.labInv x = if x = 2 then 2 else x ^^^ 1 := by
   unfold RuB.labInv
-  rw [brec_eq]
+  rw [bool_rec_eq]
   by_cases hx : x = 2
   · subst hx
     rfl
@@ -290,9 +295,9 @@ theorem lpush_spec (hli : LIOk u li) {K x : ℕ} (hc : kCnt K + 1 < 16777216) (h
     Clean (lpush li K x) ∧ kCnt (lpush li K x) ≤ kCnt K + 1 ∧ lab u (lpush li K x) = lab u K * lv u x := by
   obtain ⟨hs, hnz⟩ := hK
   unfold lpush
-  rw [brec_eq]
+  rw [bool_rec_eq]
   split_ifs with hcan
-  · simp only [andB_iff, Nat.blt_eq, Nat.beq_eq, land8] at hcan
+  · simp only [Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq, land_255] at hcan
     obtain ⟨hpos, htop⟩ := hcan
     obtain ⟨c, hc'⟩ : ∃ c, kCnt K = c + 1 := ⟨kCnt K - 1, by omega⟩
     have hx' : x ≤ 253 := by
@@ -306,7 +311,7 @@ theorem lpush_spec (hli : LIOk u li) {K x : ℕ} (hc : kCnt K + 1 < 16777216) (h
       change kCnt K - 1 = c
       omega
     have e2 : Nat.shiftRight (kStk K) 8 = kStk K / 256 := by
-      rw [shr_eq]
+      rw [sh_div]
       norm_num
     rw [e1, e2, clean_mkK _ (by omega), lab_mkK u _ (by omega), kCnt_mkK _ (by omega)]
     rw [hc', digs_succ'] at hnz
@@ -348,7 +353,7 @@ theorem lpush_spec (hli : LIOk u li) {K x : ℕ} (hc : kCnt K + 1 < 16777216) (h
 
 theorem pf_succ (li : ℕ → ℕ) (L k a : ℕ) :
     pf li L (k + 1) a = pf li L k (lpush li a (Nat.sub (kByte L k) 1)) :=
-  strictN_eq _ _
+  KS.Ord.strictN_eqO _ _
 
 @[expose] noncomputable def pinv (li : ℕ → ℕ) (L : ℕ) (k : ℕ) : ℕ → ℕ :=
   Nat.rec (motive := fun _ => Nat → Nat) (fun a => a)
@@ -357,7 +362,7 @@ theorem pf_succ (li : ℕ → ℕ) (L k a : ℕ) :
 
 theorem pinv_succ (li : ℕ → ℕ) (L k a : ℕ) : pinv li L (k + 1) a =
     pinv li L k (lpush li a (li (Nat.sub (kByte L (Nat.sub (Nat.sub (kCnt L) 1) k)) 1))) :=
-  strictN_eq _ _
+  KS.Ord.strictN_eqO _ _
 
 theorem pushFwd_gen (hli : LIOk u li) (L : ℕ) : ∀ k a, Clean a → kCnt a + k < 16777216 →
     Clean (pf li L k a) ∧ kCnt (pf li L k a) ≤ kCnt a + k ∧
@@ -413,7 +418,7 @@ theorem pushInv_spec (hli : LIOk u li) {L acc : ℕ} (hW : ∀ j < kCnt L, kByte
 
 theorem labWF_spec {K : ℕ} (h : labWF K = true) : kCnt K < 8192 ∧ ∀ j < kCnt K, kByte K j ≠ 255 := by
   unfold labWF at h
-  rw [andB_iff, Nat.blt_eq] at h
+  rw [Co1D.andB_iff, Nat.blt_eq] at h
   refine ⟨h.1, fun j hj => ?_⟩
   have h1 := (allRec2_iff (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
       andB ((fun i => Bool.rec (motive := fun _ => Bool) true
@@ -445,7 +450,7 @@ theorem pushLab_spec (hli : LIOk u li) {L dir acc : ℕ} (hL : labWF L = true) (
       lab u (pushLab li L dir acc) = lab u acc * (if dir = 1 then (lab u L)⁻¹ else lab u L) := by
   obtain ⟨hn, hW⟩ := labWF_spec hL
   unfold pushLab
-  rw [brec_eq]
+  rw [bool_rec_eq]
   by_cases hd : dir = 1
   · have hb : Nat.beq dir 1 = true := by
       rw [Nat.beq_eq]
@@ -479,13 +484,13 @@ theorem cycRed_eq (li : ℕ → ℕ) (K : ℕ) : cycRed li K = cRec li (Nat.shif
 theorem cRec_succ (li : ℕ → ℕ) (k P : ℕ) :
     cRec li (k + 1) P = if cCond li P = true then cRec li k (cStep P) else P := by
   change Bool.rec (motive := fun _ => Nat) P (strictN (cStep P) (cRec li k)) (cCond li P) = _
-  rw [brec_eq, strictN_eq]
+  rw [bool_rec_eq, KS.Ord.strictN_eqO]
 
 theorem cStep_spec (hli : LIOk u li) {P : ℕ} (hP : Clean P) (h1 : lab u P = 1)
     (hc : cCond li P = true) : Clean (cStep P) ∧ lab u (cStep P) = 1 := by
   obtain ⟨hs, hnz⟩ := hP
   unfold cCond at hc
-  rw [andB_iff, Nat.ble_eq, Nat.beq_eq] at hc
+  rw [Co1D.andB_iff, Nat.ble_eq, Nat.beq_eq] at hc
   obtain ⟨h2, htop⟩ := hc
   have h2' : 2 ≤ kCnt P := h2
   obtain ⟨c, hcP⟩ : ∃ c, kCnt P = c + 2 := ⟨kCnt P - 2, by omega⟩
@@ -500,7 +505,7 @@ theorem cStep_spec (hli : LIOk u li) {P : ℕ} (hP : Clean P) (h1 : lab u P = 1)
   set s := kStk P with hsdef
   have e3 : Nat.shiftRight (Nat.land s (Nat.sub (Nat.shiftLeft 1 (Nat.mul 8 (c + 1))) 1)) 8 =
       s % 256 ^ (c + 1) / 256 := by
-    rw [land_mask, shr_eq]
+    rw [land_mask, sh_div]
     change s % 2 ^ (8 * (c + 1)) / 2 ^ 8 = _
     rw [two_pow_eight_mul]
     norm_num
@@ -573,7 +578,7 @@ theorem cycRed_spec (hli : LIOk u li) {P : ℕ} (h1 : Clean P) (h2 : lab u P = 1
 
 theorem eRec_succ (W n k s : ℕ) :
     eRec W n (k + 1) s = eRec W n k (s * 256 + (wLet W (n - (k + 1)) + 1)) := by
-  have h := strictN_eq (Nat.add (Nat.mul s 256) (Nat.succ (wLet W (Nat.sub (Nat.sub n 1) k))))
+  have h := KS.Ord.strictN_eqO (Nat.add (Nat.mul s 256) (Nat.succ (wLet W (Nat.sub (Nat.sub n 1) k))))
     (eRec W n k)
   have e : Nat.sub (Nat.sub n 1) k = n - (k + 1) := by
     change n - 1 - k = _
@@ -581,11 +586,6 @@ theorem eRec_succ (W n k s : ℕ) :
   refine h.trans ?_
   rw [e]
   rfl
-
-theorem wLen_lt (E : ℕ) : wLen E < 1024 := by
-  unfold wLen
-  rw [land_lit _ 10 1023 (by norm_num)]
-  exact Nat.mod_lt _ (by norm_num)
 
 theorem eRec_gen (W n : ℕ) : ∀ k ≤ n, ∀ s m, eRec W n k s < 256 ^ (m + k) →
     (∀ b ∈ digs (eRec W n k s) (m + k), b ≠ 0) →
@@ -695,7 +695,7 @@ theorem WL_sF {rep : ℕ → G} {s W ft p st acc acc' R : ℕ} {a b l : G}
         omega
       obtain ⟨c1, c2, c3⟩ := hacc hcl (by omega)
       refine ⟨c1, by omega, fy R, fy_lt R, by rw [h3]; ring, WL_move u gen hX1 hX2 c3 ?_ hb⟩
-      rw [wLet_eq, h2, h1]
+      rw [Co1D.wLet_eq, h2, h1]
       rfl
   · exact Or.inl rfl
 
@@ -722,7 +722,7 @@ theorem WL_sB {rep : ℕ → G} {s W ft p st acc acc' R : ℕ} {a b l : G}
       obtain ⟨c1, c2, c3⟩ := hacc hcl (by omega)
       refine ⟨c1, by omega, fx R, fx_lt R, by rw [h3]; ring,
         WL_move u gen hX1 hX2 c3 ?_ (Or.inl ⟨hpf, hR⟩)⟩
-      rw [wLet_eq, h2, h1, hl]
+      rw [Co1D.wLet_eq, h2, h1, hl]
       unfold el
       group
   · exact Or.inl rfl
@@ -737,13 +737,13 @@ theorem WL_ref (hli : LIOk u li) {blk LB : ℕ → ℕ} {rep : ℕ → G} {s W f
     WL u gen rep s W ft a b (p + 1) (refStep blk i e st)
       (pushLab li (LB (Nat.shiftRight e 1)) (Nat.land e 1) acc) := by
   unfold refStep
-  rw [brec_eq]
+  rw [bool_rec_eq]
   split_ifs with hh
   · rw [Nat.blt_eq] at hh
-    simp only [strictN_eq]
+    simp only [KS.Ord.strictN_eqO]
     obtain ⟨h1, h2, h3⟩ := hrefs _ hh
     have hpl := fun hcl hc => pushLab_spec u hli (dir := Nat.land e 1) (acc := acc) h3 hcl hc
-    rw [brec_eq]
+    rw [bool_rec_eq]
     split_ifs with hd
     · rw [Nat.beq_eq] at hd
       refine WL_sB u gen hI hp (l := (lab u (LB (Nat.shiftRight e 1)))⁻¹) (fun hcl hc => ?_) hpf
@@ -763,7 +763,7 @@ theorem walkGo_succ' (blk : ℕ → ℕ) (i Ri ft n k J st : ℕ) :
     walkGo blk i Ri ft n (k + 1) J st =
       if Nat.beq (Nat.sub n (Nat.succ k)) ft = true then walkGo blk i Ri ft n k J (sF Ri st)
       else walkGo blk i Ri ft n k (Nat.shiftRight J 32) (refStep blk i (Nat.land J 4294967295) st) :=
-  brec_eq _ _ _
+  bool_rec_eq _ _ _
 
 theorem labGo_succ' (LB : ℕ → ℕ) (Li ft n k J acc : ℕ) :
     labGo li LB Li ft n (k + 1) J acc =
@@ -774,19 +774,19 @@ theorem labGo_succ' (LB : ℕ → ℕ) (Li ft n k J acc : ℕ) :
   change Bool.rec (motive := fun _ => ℕ) ((fun e => strictN (pushLab li (LB (Nat.shiftRight e 1))
       (Nat.land e 1) acc) (labGo li LB Li ft n k (Nat.shiftRight J 32))) (Nat.land J 4294967295))
     (strictN (pushFwd li Li acc) (labGo li LB Li ft n k J)) (Nat.beq (Nat.sub n (Nat.succ k)) ft) = _
-  rw [brec_eq]
-  simp only [strictN_eq]
+  rw [bool_rec_eq]
+  simp only [KS.Ord.strictN_eqO]
 
 theorem cycWalk_succ (blk : ℕ → ℕ) (nf k R st : ℕ) :
     cycWalk blk nf (k + 1) R st =
       cycWalk blk nf k (Nat.shiftRight R 32) (refStep blk nf (Nat.land R 4294967295) st) :=
-  strictN_eq _ _
+  KS.Ord.strictN_eqO _ _
 
 theorem cycLab_succ (LB : ℕ → ℕ) (k R acc : ℕ) :
     cycLab li LB (k + 1) R acc = cycLab li LB k (Nat.shiftRight R 32)
       (pushLab li (LB (Nat.shiftRight (Nat.land R 4294967295) 1))
         (Nat.land (Nat.land R 4294967295) 1) acc) :=
-  strictN_eq _ _
+  KS.Ord.strictN_eqO _ _
 
 theorem walk_joint (hli : LIOk u li) {blk LB : ℕ → ℕ} {rep : ℕ → G} {s W ft i Ri Li n : ℕ}
     (hrefs : RefsL u gen blk LB rep i) (hn : n < 1024) (hLi : labWF Li = true) :
@@ -845,7 +845,7 @@ theorem walk_fact (hli : LIOk u li) {blk LB : ℕ → ℕ} {rep : ℕ → G}
     (h3 : wKind w = 3 → bv gen (wWord w) (wLen w) = lab u (target w hh)) :
     recOK INV nC R = true ∧ el gen rep R = lab u (LB i) := by
   unfold walkOK at h
-  simp only [andB_iff, orB_iff, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at h
+  simp only [Co1D.andB_iff, Co1D.orB_iff, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at h
   obtain ⟨hrec, hft, hkind, hwalk⟩ := h
   refine ⟨hrec, ?_⟩
   have hn := wLen_lt w
@@ -885,7 +885,7 @@ theorem walk_fact (hli : LIOk u li) {blk LB : ℕ → ℕ} {rep : ℕ → G}
 theorem labStep_cases (LB : ℕ → ℕ) (Hs J X w : ℕ) :
     labStep li LB Hs J X w = 0 ∨ labStep li LB Hs J X w = X + 1 := by
   unfold labStep
-  simp only [brec_eq]
+  simp only [bool_rec_eq]
   split_ifs <;> first | exact Or.inl rfl | exact Or.inr rfl
 
 theorem good_dead {blk LB : ℕ → ℕ} {INV nC nf S I X' : ℕ} (X : ℕ) (hX : nf + 1 ≤ X)
@@ -1055,7 +1055,7 @@ theorem tree_step {blk LB : ℕ → ℕ} {INV nC nf L Hs : ℕ} (hnf : nf < 4294
   · exact Or.inr (Or.inr (Or.inl rfl))
   have hLB0 := Nat.eq_of_beq_eq_true hlb
   unfold fTree at htree
-  simp only [andB_iff, Nat.beq_eq, Nat.blt_eq] at htree
+  simp only [Co1D.andB_iff, Nat.beq_eq, Nat.blt_eq] at htree
   obtain ⟨hrR, hfy, hfx, hfc⟩ := htree
   change Good u gen blk LB INV nC nf (mkS (Nat.succ i) (Nat.succ N)) (Nat.succ X) I
   right
@@ -1126,10 +1126,10 @@ theorem chunk_all (hli : LIOk u li) {blk WT LB : ℕ → ℕ} {INV INV8 L nC nf 
               (Bool.rec (motive := fun _ => Nat) 0 I (Nat.blt id m)))))
         (Nat.beq (Nat.land J 1) 1))
     cases hJb : Nat.beq (Nat.land J 1) 1
-    · simp only [strictN_eq]
+    · simp only [KS.Ord.strictN_eqO]
       exact chunk_all hli hinv hnf hLB hWT k _ _ _ _
         (tree_step u gen hnf (Nat.ne_of_beq_eq_false hJb) h)
-    · simp only [strictN_eq]
+    · simp only [KS.Ord.strictN_eqO]
       exact chunk_all hli hinv hnf hLB hWT k _ _ _ _
         (walk_step u gen hli hinv hnf hLB hWT (Nat.eq_of_beq_eq_true hJb) h)
 
@@ -1146,7 +1146,7 @@ theorem runAll_good (hli : LIOk u li) {blk WT LB : ℕ → ℕ} {INV INV8 L nC n
     change Good u gen blk LB INV nC nf (strictN (runChunk blk WT INV nC L C S)
       (runFacts blk WT INV nC L Cs)) (strictN (labChunk li WT LB Hs C X) (runLab li WT LB Hs Cs))
       (strictN (LceSR.idsChunk WT m C I) (LceSR.runIds WT m Cs))
-    simp only [strictN_eq]
+    simp only [KS.Ord.strictN_eqO]
     exact runAll_good hli hinv hnf hLB hWT Cs _ _ _
       (chunk_all u gen hli hinv hnf hLB hWT (Nat.land C 255) (Nat.shiftRight C 8) S X I h)
 
@@ -1187,7 +1187,7 @@ theorem hintsLt_spec {WT : ℕ → ℕ} {m K Hs : ℕ} (h : hintsLt WT m K Hs = 
 
 theorem subLet_le (h : ℕ) : subLet h ≤ 2 := by
   unfold subLet
-  rw [brec_eq]
+  rw [bool_rec_eq]
   split_ifs
   · exact Nat.zero_le _
   · exact le_rfl
@@ -1214,20 +1214,20 @@ theorem coneOk_gen (gen : ℕ → G) (hli : LIOk u li) {blk WT RT ST LB : ℕ �
     (hc : cycOK li blk WT LB nf c wid R (entStk E) = true) :
     bv u (wWord E) (wLen E) = 1 := by
   unfold coneOk at h
-  obtain ⟨hwords, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hinv, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨-, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨-, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnf, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hS0, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hS1, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hX0, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hX1, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hhints, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hlabs, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hids, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hrunF, hrunL⟩ := (andB_iff _ _).1 h
-  have hnf' : nf < 4294967296 := blt_true hnf
+  obtain ⟨hwords, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hinv, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨-, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨-, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnf, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS1, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hX0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hX1, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hhints, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hlabs, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hids, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hrunF, hrunL⟩ := (Co1D.andB_iff _ _).1 h
+  have hnf' : nf < 4294967296 := lt_of_blt hnf
   have hS0' : S0 = mkS 0 1 := Nat.eq_of_beq_eq_true hS0
   have hS1' : S1 = mkS nf nCa := Nat.eq_of_beq_eq_true hS1
   have hX0' : X0 = 1 := Nat.eq_of_beq_eq_true hX0
@@ -1289,8 +1289,8 @@ theorem coneOk_gen (gen : ℕ → G) (hli : LIOk u li) {blk WT RT ST LB : ℕ �
         (lv_fic gen blk hinv (hrec h hh)).1, hLB h hh⟩⟩
   obtain ⟨rep, hrefs⟩ := hF
   unfold cycOK at hc
-  rw [letB_eq] at hc
-  simp only [andB_iff, Nat.beq_eq, Nat.add_eq] at hc
+  rw [KS.Fi24Net.letB_eq'] at hc
+  simp only [Co1D.andB_iff, Nat.beq_eq, Nat.add_eq] at hc
   obtain ⟨hk2, hwalk, hred⟩ := hc
   have hn := wLen_lt (WT wid)
   have h1 : bv gen (wWord (WT wid)) (wLen (WT wid)) = 1 := (hWT wid hwid).1 hk2

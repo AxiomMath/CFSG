@@ -4,6 +4,11 @@ public import CFSG.Quasithin.H13.AS91Sec6Kzero
 public import CFSG.Quasithin.H13.AS91Sec6M24
 public import CFSG.Quasithin.H13.AS91Sec5ToddDefs
 public import Certificates.Certificate89024
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Monster.Code.Bits_2
+import CFSG.Shared.Quasithin.H13.AS91Sec3Base
 
 public section
 
@@ -56,7 +61,7 @@ theorem fuse_conj_tree {H : Subgroup S24} {ps : List (Array ℕ × Array ℕ)}
         have e : ((Native.fuseConjSteps ps).getD r.2.2[j]! id) r.1[r.2.1[j]!]! =
             Native.kzeroConj (ps.getD r.2.2[j]! (#[], #[])) r.1[r.2.1[j]!]! := by
           unfold Native.fuseConjSteps
-          rw [getD_map_of_lt _ ps (#[], #[]) id hgm]
+          rw [getD_mapT _ ps (#[], #[]) id hgm]
         rw [← hstp, e]
         have h1 := kz_repT_conj hτ1 hτ2 hσf
         have e2 : τ * (σ * x₀ * σ⁻¹) * τ⁻¹ = τ * σ * x₀ * (τ * σ)⁻¹ := by group
@@ -89,28 +94,15 @@ theorem fuse_xorClose_mem {H : Subgroup W11} {gs : List ℕ} (hg : ∀ g ∈ gs,
           exact H.mul_mem (hL y hy) (hg g List.mem_cons_self)
   exact key gs [0] hg (by simp [toW_zero, H.one_mem])
 
-private theorem fuse_toddPopc_eq (k a : ℕ) : Native.toddPopc k a = popc k a := by
-  induction k generalizing a with
-  | zero => rfl
-  | succ k ih => simp only [Native.toddPopc, popc, ih]
-
 private theorem fuse_toddEven_iff (k a : ℕ) :
     Native.toddEven k a = true ↔ ((popc k a : ℕ) : ZMod 2) = 0 := by
-  rw [Native.toddEven, fuse_toddPopc_eq, ZMod.natCast_eq_zero_iff_even, Nat.even_iff]
+  rw [Native.toddEven, toddPopc_eq, ZMod.natCast_eq_zero_iff_even, Nat.even_iff]
   simp
-
-private theorem fuse_octFun_maskFin_toW (o m : ℕ) :
-    octFun (maskFin o) (toW 11 m) = ((popc 24 (o &&& actM liftECols m) : ℕ) : ZMod 2) := by
-  rw [octFun_def, toAdd_toW, liftE_bvec, ← bvec_dotProduct]
-  simp only [dotProduct, bvec_apply, maskFin]
-  rw [Finset.sum_filter]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  by_cases h : o.testBit i = true <;> simp [h]
 
 private theorem fuse_toddOct_iff (o m : ℕ) :
     Native.toddOct o m = true ↔ octFun (maskFin o) (toW 11 m) = 0 := by
   have e : Native.actM Native.liftEColsN m = actM liftECols m := actM_eq_actM _ _
-  rw [fuse_octFun_maskFin_toW, Native.toddOct, fuse_toddEven_iff, e]
+  rw [octFun_maskFin_toW, Native.toddOct, fuse_toddEven_iff, e]
 
 private theorem fuse_mem_annOf_toFinset_map (os : List ℕ) (m : ℕ) :
     toW 11 m ∈ annOf ((os.map maskFin).toFinset) ↔ Native.toddOctsKer os m = true := by
@@ -131,9 +123,9 @@ theorem fuse_mem_annOf_sextFin_zero_iff (m : ℕ) :
 theorem fuse_toW_toddAct_xor {t : Array ℕ} {k : S24} (hk : k ∈ M24g) (h : RepT t k) (m : ℕ) :
     toW 11 (Native.toddAct t m ^^^ m) =
       rho11 AutPerm le_rfl ⟨k, hk⟩ (toW 11 m) * (toW 11 m)⁻¹ := by
-  rw [toW_xor, rho11_toW_native hk h m, inv_eq_of_mul_eq_one_right (W11_mul_self (toW 11 m))]
+  rw [toW_xor, rho11_toW_native hk h m, inv_eq_of_mul_eq_one_right (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self (toW 11 m))]
 
-theorem fuse_one_inv_W11 : (1 : W11)⁻¹ = 1 := inv_eq_of_mul_eq_one_right (W11_mul_self 1)
+theorem fuse_one_inv_W11 : (1 : W11)⁻¹ = 1 := inv_eq_of_mul_eq_one_right (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self 1)
 
 @[expose] def piA : S24 where
   toFun := ![0, 1, 2, 3, 4, 5, 6, 7, 9, 8, 11, 10, 13, 12, 15, 14, 17, 16, 19, 18, 21, 20, 23, 22]
@@ -196,12 +188,10 @@ theorem fuseLetters_mem : ∀ t ∈ Native.fuseLetters (), ∃ σ ∈ M24g, RepT
 section Spec
 
 
-theorem fuseCheck_true : Native.fuseCheck () = true := Certificates.certificate89024
-
 theorem fuseCheck_parts : Native.fuseCommCheck () = true ∧ Native.fuseDuadCheck () = true ∧
     Native.fusePiCheck () = true ∧ Native.fuseInvCheck () = true ∧ Native.fuseX0Check () = true ∧
     Native.fusePiBCheck () = true ∧ Native.fusePiACheck () = true := by
-  have h := fuseCheck_true
+  have h := CertificateChecks.Batch89024.check_holds
   simp only [Native.fuseCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
@@ -361,7 +351,7 @@ theorem fuse_exists_conj_mem_sylS0 {s : S24} (hs : s ∈ M24g) (hs2 : s * s = 1)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hxx, one_zpow]
   obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow
-    (duad_isPGroup_two_of_sq (K := Subgroup.zpowers x) hK)
+    (isPGroup_of_mul_self (A := Subgroup.zpowers x) hK)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥M24g T Q
   have hxQ : x ∈ (Q : Subgroup ↥M24g) := hQ (Subgroup.mem_zpowers x)
   rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,

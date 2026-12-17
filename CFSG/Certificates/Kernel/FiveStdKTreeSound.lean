@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.FiveStdKTree
 public import CFSG.Certificates.Kernel.FiveStdKSound
 public import CFSG.GH74.GLS.LU.Local.FiveStdDict
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,9 +19,6 @@ theorem ifB_true {c t e : Bool} (h : ifB c t e = true) : (c = true → t = true)
   revert h
   cases c <;> cases t <;> cases e <;> decide
 
-theorem blt_iff (a b : Nat) : Nat.blt a b = true ↔ a < b := by
-  rw [Nat.blt_eq]
-
 theorem tPt_spec {T G nG N i : Nat} (h : tPt T G nG N i = true) :
     (i + 1 < N → rCode (f64 T i) < rCode (f64 T (i + 1))) ∧
     (rDep (f64 T i) = 0 → rCode (f64 T i) = oneK) ∧
@@ -31,7 +29,7 @@ theorem tPt_spec {T G nG N i : Nat} (h : tPt T G nG N i = true) :
   rw [letB_eq, letB_eq] at h
   obtain ⟨h1, h2⟩ := andB_true h
   have h2' := ifB_true h2
-  refine ⟨fun hi => (blt_iff _ _).1 ((ifB_true h1).1 ((blt_iff _ _).2 hi)), fun hz => ?_, fun hz => ?_⟩
+  refine ⟨fun hi => (cent_blt _ _).1 ((ifB_true h1).1 ((cent_blt _ _).2 hi)), fun hz => ?_, fun hz => ?_⟩
   · exact Nat.eq_of_beq_eq_true (h2'.1 (by rw [hz]; rfl))
   · have hb : Nat.beq (rDep (f64 T i)) 0 = false := by
       cases hb : Nat.beq (rDep (f64 T i)) 0
@@ -42,7 +40,7 @@ theorem tPt_spec {T G nG N i : Nat} (h : tPt T G nG N i = true) :
     obtain ⟨ha, h4⟩ := andB_true h3
     obtain ⟨hl, h5⟩ := andB_true h4
     obtain ⟨hd, hm⟩ := andB_true h5
-    exact ⟨(blt_iff _ _).1 ha, (blt_iff _ _).1 hl, (blt_iff _ _).1 hd, Nat.eq_of_beq_eq_true hm⟩
+    exact ⟨(cent_blt _ _).1 ha, (cent_blt _ _).1 hl, (cent_blt _ _).1 hd, Nat.eq_of_beq_eq_true hm⟩
 
 variable {Gp : Type} [Group Gp]
 

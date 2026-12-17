@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442Free
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 public import CFSG.Quasithin.Background.GoldschmidtShultThm
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Shared.Open.FusionDefs_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -30,16 +33,6 @@ theorem numerics (N b a m : ℕ) (h8 : 8 ∣ N) (hb : b ∣ 12288) (hodd : Odd a
     h | h | h | h | h | h <;>
   omega
 
-theorem odd_card_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 section Count
 
 variable {K : Type*} [Group K] [Finite K] {X L : Subgroup K}
@@ -58,7 +51,7 @@ theorem card_deltaSet_succ :
   have hstab : stabilizer ↥L ((1 : K) : K ⧸ X) = X.subgroupOf L := by
     ext l
     rw [mem_stabilizer_iff, Subgroup.mem_subgroupOf, smul_one_coset]
-    exact mk_eq_one_iff _
+    exact mk_eq_base_iff _
   have horb : orbit ↥L ((1 : K) : K ⧸ X) = insert ((1 : K) : K ⧸ X) (deltaSet X L) := by
     ext c
     constructor
@@ -67,7 +60,7 @@ theorem card_deltaSet_succ :
       rw [smul_one_coset]
       by_cases hl : (l : K) ∈ X
       · left
-        exact (mk_eq_one_iff _).2 hl
+        exact (mk_eq_base_iff _).2 hl
       · right
         exact ⟨l, l.2, hl, rfl⟩
     · rintro (rfl | ⟨l, hl, hlX, rfl⟩)
@@ -75,7 +68,7 @@ theorem card_deltaSet_succ :
       · exact ⟨⟨l, hl⟩, smul_one_coset _⟩
   have hnot : ((1 : K) : K ⧸ X) ∉ deltaSet X L := by
     rintro ⟨l, hl, hlX, h⟩
-    exact hlX ((mk_eq_one_iff _).1 h.symm)
+    exact hlX ((mk_eq_base_iff _).1 h.symm)
   have hcard : Nat.card ↥(orbit ↥L ((1 : K) : K ⧸ X)) = Nat.card ↥(deltaSet X L) + 1 := by
     rw [horb, Nat.card_coe_set_eq, Nat.card_coe_set_eq, Set.ncard_insert_of_notMem hnot
       (Set.toFinite _), add_comm]
@@ -116,13 +109,13 @@ theorem acore {K : Type} [Group K] [Finite K] {X V : Subgroup K} (hX : X ≠ ⊤
     have hcount := card_deltaSet_succ (X := X) (L := L)
     have hZodd : Odd (Nat.card ↥(Subgroup.center ↥L)) := by
       rw [hBQ.2.1]
-      exact odd_card_fusionOddCore ↥L
+      exact CGT.Timmesfeld75.odd_card_fusionOddCore ↥L
     have hLZ := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L)
     have hm : Nat.card (↥L ⧸ Subgroup.center ↥L) = 60 ∨
         Nat.card (↥L ⧸ Subgroup.center ↥L) = 62400 := by
       rcases hBQ.2.2 with ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨a, ha, hfa, -⟩
       · left
-        rw [Nat.card_congr e.toEquiv, CFSG.Walter.psl2_even_card (by norm_num)]
+        rw [Nat.card_congr e.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num)]
         norm_num
       · right
         rw [Nat.card_congr e.toEquiv,

@@ -4,6 +4,7 @@ public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.LinearCombination
 public import CFSG.LocalAnalysis.StandardType.ZS.ExcMatrices
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -102,12 +103,6 @@ variable {R : Type} [CommRing R] {n : ℕ}
     Matrix (Fin n) (Fin n) (ZMod p) :=
   ((2 : ZMod p) ^ k)⁻¹ • M.map φ
 
-private theorem evMat_two_ne_zero (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hpp : p.Prime := Fact.out
-  exact hp ((Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).mp
-    ((ZMod.natCast_eq_zero_iff 2 p).mp h))
-
 private theorem map_two_pow_smul_one (φ : R →+* ZMod p) (k : ℕ) :
     (((2 : R) ^ k • (1 : Matrix (Fin n) (Fin n) R)).map φ)
       = (2 : ZMod p) ^ k • (1 : Matrix (Fin n) (Fin n) (ZMod p)) := by
@@ -136,7 +131,7 @@ theorem evMat_pow (φ : R →+* ZMod p) (k e : ℕ) (M : Matrix (Fin n) (Fin n) 
 theorem evMat_two_pow_smul_one (hp : p ≠ 2) (φ : R →+* ZMod p) (k : ℕ) :
     evMat φ k ((2 : R) ^ k • (1 : Matrix (Fin n) (Fin n) R)) = 1 := by
   rw [evMat, map_two_pow_smul_one φ k, smul_smul,
-    inv_mul_cancel₀ (pow_ne_zero k (evMat_two_ne_zero hp)), one_smul]
+    inv_mul_cancel₀ (pow_ne_zero k (two_ne_zero_of_ne_two hp)), one_smul]
 
 theorem evMat_reflZ (hp : p ≠ 2) (φ : R →+* ZMod p) (r c : Fin n → R) :
     evMat φ 1 (reflZ r c) =
@@ -155,7 +150,7 @@ theorem evMat_reflZ (hp : p ≠ 2) (φ : R →+* ZMod p) (r c : Fin n → R) :
     simp only [Matrix.vecMulVec_apply, Matrix.smul_apply, smul_eq_mul]
     ring
   rw [evMat, reflZ, Matrix.map_sub φ (fun a b => map_sub φ a b), h2, hv, pow_one,
-    smul_sub, smul_smul, inv_mul_cancel₀ (evMat_two_ne_zero hp), one_smul, hsub]
+    smul_sub, smul_smul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp), one_smul, hsub]
 
 theorem evMat_diagZ (hp : p ≠ 2) (φ : R →+* ZMod p) (i : Fin n) :
     evMat φ 1 (diagZ i : Matrix (Fin n) (Fin n) R) = diagSignMat i := by
@@ -168,8 +163,8 @@ theorem evMat_diagZ (hp : p ≠ 2) (φ : R →+* ZMod p) (i : Fin n) :
     by_cases hji : j = i
     · subst hji
       rw [ite_eq_left rfl, ite_eq_left rfl, map_neg, map_ofNat, mul_neg,
-        inv_mul_cancel₀ (evMat_two_ne_zero hp)]
-    · rw [ite_eq_right hji, ite_eq_right hji, map_ofNat, inv_mul_cancel₀ (evMat_two_ne_zero hp)]
+        inv_mul_cancel₀ (two_ne_zero_of_ne_two hp)]
+    · rw [ite_eq_right hji, ite_eq_right hji, map_ofNat, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp)]
   · rw [ite_eq_right hjk, ite_eq_right hjk, map_zero, mul_zero]
 
 theorem evMat_ne_one (φ : R →+* ZMod p) {good : R → Prop} (hgood : ∀ x, good x → φ x ≠ 0)

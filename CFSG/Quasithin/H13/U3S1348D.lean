@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.U3S13227H
 public import CFSG.Quasithin.H13.VolIC113d
 public import CFSG.Quasithin.Background.C124BlkAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Block
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -64,7 +65,7 @@ theorem s134Alpha_ker (S : A6.Setting134 G T L V)
     (he : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6))) :
     (s134Alpha S).ker = CFSG.pCore 2 ↥L := by
   ext l
-  rw [MonoidHom.mem_ker, AppC.mem_pCore_iff_mem_blockQ]
+  rw [MonoidHom.mem_ker, ModA5.mem_pCore_iff_mem_blockQ']
   show _ ↔ (l : G) ∈ pCoreOf 2 L
   rw [s134_pCoreOf_L_eq S he]
   constructor
@@ -170,7 +171,7 @@ theorem s134_exists_L1_cube (S : A6.Setting134 G T L V)
     rw [h1, map_pow, hyσ]
     obtain ⟨k, hk⟩ : ∃ k, 4 ^ a = 3 * k + 1 := ⟨4 ^ a / 3, by
       have := Nat.div_add_mod (4 ^ a) 3
-      rw [four_pow_mod_three] at this
+      rw [ggNbrLSideRSExc_four_pow_mod] at this
       omega⟩
     rw [hk, pow_succ, pow_mul, hσ3, one_pow, one_mul]
   refine ⟨y ^ 4 ^ a, pow_mem hyL1 _, ?_, hcN, hcσ⟩

@@ -65,20 +65,12 @@ theorem d0Lam_mem (c : Kˣ) :
 
 variable {K}
 
-omit [CharP K 2] in
-private theorem hm_apply_single' (i : Fin (Tag.rank .E7)) (c : Kˣ) (a : Fin e7Data.d) :
-    (((e7Data_valid.hm K i c : ↥(e7Data_valid.minGroup K)) : (Module.End K (V K))ˣ) :
-        Module.End K (V K)) (Finsupp.single a 1) =
-      ((c ^ e7Data.wt a i : Kˣ) : K) • Finsupp.single a 1 := by
-  change e7Data_valid.endo K (e7Data_valid.hm K i c) (Finsupp.single a 1) = _
-  rw [e7Data_valid.endo_hm, e7Data.hDiag_single]
-
 set_option maxRecDepth 20000 in
 theorem d0Hom_apply_p0 (c : Kˣ) :
     ((d0Hom K c : ↥(EAut0 K)) : W K ≃ₗ[K] W K) (p0 K) = (c : K) • p0 K := by
   have hwt0 : e7Data.wt (⟨8, by decide⟩ : Fin e7Data.d) nodeQ2 = 1 := by decide +kernel
   have hwt : e7Data.wt (a0 : Fin e7Data.d) nodeQ2 = 1 := hwt0
-  have h := hm_apply_single' (K := K) nodeQ2 c (a0 : Fin e7Data.d)
+  have h := S81Z.hm_apply_single (K := K) nodeQ2 c (a0 : Fin e7Data.d)
   rw [hwt, zpow_one] at h
   apply emb_injective
   have hind := resV0_induces (K := K) (d0Lam K c) (p0 K)

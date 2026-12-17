@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PFalse
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4ChainMain
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63Om5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -33,7 +35,7 @@ theorem sec63_arrow_rank_aux' [Finite G] (h33 : Asc82Lemma33) (hF : Asc82AutFact
     (hYs : IsOmega5 Y ∨ IsL281 Y) (hT : IsSylow2Of T (centralizer (X : Set G)))
     (hxT : x ∈ T) (hyT : y ∈ T) : CFSG.Open.pRank 2 T ≤ 2 := by
   have hT2 : IsPGroup 2 ↥T := hT.2.1
-  have hxN : x ∈ normalizer (Y : Set G) := sec63_mem_normalizer_of_comm hcomm
+  have hxN : x ∈ normalizer (Y : Set G) := z_mem_normalizer_of_comm hcomm
   have hyH : y ∈ centralizer (Y : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
@@ -44,7 +46,7 @@ theorem sec63_arrow_rank_aux' [Finite G] (h33 : Asc82Lemma33) (hF : Asc82AutFact
       intro a ha
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.mp hxc a ha)
-    have hbot := commutator_zpowers_eq_bot_of_le_centralizer hYx
+    have hbot := commutator_zpowers_eq_bot_of_le hYx
     rw [hcomm] at hbot
     exact hYc.ne_bot hbot
   have hUcyc : IsCyclic ↥(T ⊓ centralizer (Y : Set G)) := sec63_isCyclic_inf h33 hS hYC hYF hT2

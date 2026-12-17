@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddGenForm
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddSp
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherMaximal
+import CFSG.Shared.LieType.BorelTits.Symplectic
 
 public section
 
@@ -15,12 +16,6 @@ open scoped Matrix
 section SpGen
 
 variable {r : ℕ} {F : Type} [Field F] [Finite F] {q : ℕ} [Fact q.Prime] [CharP F q]
-
-omit [Finite F] in
-theorem spForm_eq_paired (u v : Fin r ⊕ Fin r → F) :
-    (spForm r F).β u v = pairedSympForm F r u v := by
-  rw [spForm_β]
-  simp only [pairedSympForm, Matrix.toBilin'_apply']
 
 @[expose] noncomputable def spUrad (W : Submodule F (Fin r ⊕ Fin r → F)) : Subgroup (StatedSp r F) :=
   flagKernel (natRep (StatedSp r F)) (isoCompletion (spForm r F) (oneStep W) 1)
@@ -66,7 +61,7 @@ omit [Finite F] in
 theorem isTotallyIsotropic_spFlag {d : ℕ} (hdr : d ≤ r) :
     (spForm r F).IsTotallyIsotropic (SymplecticFlag.flag r F d) := by
   intro x hx w hw
-  rw [spForm_eq_paired]
+  rw [Quasithin.LieOver.ld_spForm_β]
   exact (SymplecticHigher.isCompleteIsotropicFlag_flag (r := r) (K := F)).2.2 d hdr w hw x hx
 
 omit [Finite F] in

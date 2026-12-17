@@ -2,6 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.GH72.Sec4IsoU
 public import CFSG.LocalAnalysis.GH72.Sec4A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -33,17 +43,17 @@ theorem exists_isMaxInvIn_inf_C {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H A P 
   set K : Subgroup G := H ⊓ C z with hK
   have hAK : A ≤ K := le_inf hAH hAz
   set W : Subgroup G := K ⊓ (P ⊔ O H) with hW
-  have hPO : P ≤ normalizer (O H : Set G) := hP.1.trans (le_normalizer_O H)
+  have hPO : P ≤ normalizer (O H : Set G) := hP.1.trans (G4c.le_normalizer_O H)
   have hWodd : Odd (Nat.card W) :=
-    odd_card_of_le inf_le_right (odd_card_sup hPO (odd_card_of_isPGroup hp hp2 hP.2.1)
+    odd_card_of_le inf_le_right (odd_card_sup_of_le_normalizer hPO (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hP.2.1)
       (card_O_odd H))
   have hAW : A ≤ normalizer (W : Set G) := fun a ha =>
-    mem_normalizer_inf (le_normalizer (hAK ha))
-      (mem_normalizer_sup (hP.2.2.1 ha) (le_normalizer_O H (hAH ha)))
-  obtain ⟨T, hT, -⟩ := exists_isMaxInvIn_ge (A := A) (H := W) bot_le IsPGroup.of_bot
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hAK ha))
+      (mem_normalizer_sup_of_mem (hP.2.2.1 ha) (G4c.le_normalizer_O H (hAH ha)))
+  obtain ⟨T, hT, -⟩ := exists_isMaxInvIn_ge_of_le (A := A) (H := W) bot_le IsPGroup.of_bot
     (by rw [normalizer_eq_top_iff.2 inferInstance]; exact le_top)
   have hTsyl := isSylowOf_of_isMaxInvIn hp hA2 hT hT.1 le_rfl hWodd hAW
-  obtain ⟨P', hP', hTP'⟩ := exists_isMaxInvIn_ge (hT.1.trans inf_le_left) hT.2.1 hT.2.2.1
+  obtain ⟨P', hP', hTP'⟩ := exists_isMaxInvIn_ge_of_le (hT.1.trans inf_le_left) hT.2.1 hT.2.2.1
   refine ⟨P', hP', ?_⟩
   have hWP : bar H W = bar H P := by
     apply le_antisymm
@@ -57,7 +67,7 @@ theorem exists_isMaxInvIn_inf_C {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H A P 
         refine mem_inf.2 ⟨hc, ?_⟩
         have e : c = x * (c⁻¹ * x)⁻¹ := by group
         rw [e]
-        exact mul_mem (mem_sup_left hx') (mem_sup_right (inv_mem hcx))
+        exact mul_mem (Subgroup.mem_sup_left hx') (Subgroup.mem_sup_right (inv_mem hcx))
       have he : QuotientGroup.mk' (CFSG.oddCore H) ⟨x, hxH⟩ =
           QuotientGroup.mk' (CFSG.oddCore H) ⟨c, hcH⟩ := by
         rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
@@ -166,7 +176,7 @@ theorem exists_conj_of_le_C (hS : ABGLocalTools.IsSylowOf 2 (P ⊔ Q) (C z))
     intro R hR
     have hR' := isMaxInvIn_bar hp hp2 hKz hAK hA2 hR
     have hRH : bar (C z) R ≤ H₁ := fun y hy => mem_H₁_of_odd hP h₁ h₂ h₃
-      (Odd.of_dvd_nat (odd_card_of_isPGroup hp hp2 hR'.2.1) (Subgroup.orderOf_dvd_natCard _ hy))
+      (Odd.of_dvd_nat (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hR'.2.1) (Subgroup.orderOf_dvd_natCard _ hy))
     refine ⟨le_inf hR'.1 hRH, hR'.2.1, (le_sup_right.trans hAWV.ge).trans hR'.2.2.1,
       fun Q' hQ'U hQ'p hVQ' hRQ' => hR'.2.2.2 Q' (hQ'U.trans inf_le_left) hQ'p ?_ hRQ'⟩
     rw [hAWV]
@@ -180,7 +190,7 @@ theorem exists_conj_of_le_C (hS : ABGLocalTools.IsSylowOf 2 (P ⊔ Q) (C z))
   refine exists_conj_of_bar hp hp2 hKz hAK hA2 hP₁ hP₂ (y := u) ?_ huP
   refine mem_inf.2 ⟨(mem_inf.1 huU).1, ?_⟩
   rw [hAWV]
-  exact mem_normalizer_sup (centralizer_le_normalizer _
+  exact mem_normalizer_sup_of_mem (centralizer_le_normalizer _
     (centralizer_le (SetLike.coe_subset_coe.2 (bar_mono hWP)) (h₃ (mem_inf.1 huU).2))) huV
 
 end Side
@@ -202,7 +212,7 @@ theorem exists_isIsolatedIn_mem {H A : Subgroup G} (hAH : A ≤ H) (hAS : A ≤ 
   obtain ⟨c, hcH, hct⟩ := exists_mem_conj_mem_of_isSylowOf hsyl ht₀.1 hT
   have ht : IsIsolatedIn H (c * t₀ * c⁻¹) := by
     have h := ht₀.map_conj c
-    rwa [mem_normalizer_iff_map_conj_eq'.1 (le_normalizer hcH)] at h
+    rwa [mem_normalizer_iff_map.1 (le_normalizer hcH)] at h
   set t := c * t₀ * c⁻¹ with htdef
   have htS : t ∈ (𝔖.S : Subgroup G) := (mem_inf.1 hct).1
   have hS2 : IsPGroup 2 (𝔖.S : Subgroup G) := 𝔖.S.isPGroup
@@ -211,28 +221,28 @@ theorem exists_isIsolatedIn_mem {H A : Subgroup G} (hAH : A ≤ H) (hAS : A ≤ 
     have h1 := ht.conj_mul_inv_mem_O (hAH ha)
     have h2 : a * t * a⁻¹ * t⁻¹ ∈ (𝔖.S : Subgroup G) :=
       mul_mem (mul_mem (mul_mem (hAS ha) htS) (inv_mem (hAS ha))) (inv_mem htS)
-    have h3 := eq_one_of_mem_of_mem hS2 (card_O_odd H) h2 h1
+    have h3 := eq_one_of_mem_of_isPGroup_of_odd hS2 (card_O_odd H) h2 h1
     calc a * t = (a * t * a⁻¹ * t⁻¹) * t * a := by group
       _ = t * a := by rw [h3, one_mul]
   have htt : t * t = 1 := by
     have h := pow_orderOf_eq_one t
     rwa [ht.2.1, pow_two] at h
-  have hA2 : ∀ x ∈ A, x * x = 1 := CFSG.CGT.Foote81L6.TStruct.isElemAbelian_two_iff.1 hA.1
+  have hA2 : ∀ x ∈ A, x * x = 1 := KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1
   have hZ2 : ∀ y ∈ zpowers t, y * y = 1 := fun y hy => by
-    rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers htt hy with rfl | rfl
+    rcases mem_zpowers_involution htt hy with rfl | rfl
     · exact mul_one 1
     · exact htt
   have hc : ∀ x ∈ A, ∀ y ∈ zpowers t, x * y = y * x := fun x hx y hy => by
-    rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers htt hy with rfl | rfl
+    rcases mem_zpowers_involution htt hy with rfl | rfl
     · rw [mul_one, one_mul]
     · exact hcomm x hx
   have hE2 : ∀ x ∈ A ⊔ zpowers t, x * x = 1 := fun x hx =>
     CFSG.CGT.Foote81L6.TStruct.mul_self_of_mem_sup hA2 hZ2 hc hx
   have hES : A ⊔ zpowers t ≤ 𝔖.S := sup_le hAS (zpowers_le.2 htS)
   have hEcard := 𝔖.decomp.card_le_sixteen hES
-    (CFSG.CGT.Foote81L6.TStruct.isElemAbelian_two_iff.2 hE2)
+    (KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 hE2)
   have hAE : A = A ⊔ zpowers t := eq_of_le_of_card_ge le_sup_left (by rw [hA.2]; exact hEcard)
-  exact ⟨t, hAE ▸ mem_sup_right (mem_zpowers t), ht⟩
+  exact ⟨t, hAE ▸ Subgroup.mem_sup_right (mem_zpowers t), ht⟩
 
 
 theorem lemma_4_5_iso_of
@@ -270,7 +280,7 @@ theorem lemma_4_5_iso_of
       ∃ g ∈ H ⊓ normalizer (A : Set G), P₁.map (MulAut.conj g).toMonoidHom = P₂ := by
     intro z n hnA hnz hzA hside
     have hAn : A.map (MulAut.conj n⁻¹).toMonoidHom = A :=
-      mem_normalizer_iff_map_conj_eq'.1 (inv_mem hnA)
+      mem_normalizer_iff_map.1 (inv_mem hnA)
     refine G4b.exists_conj_of_map_conj (x := n⁻¹) ?_ h₁ h₂
     rw [hAn]
     intro Q₁ Q₂ hQ₁ hQ₂
@@ -288,7 +298,7 @@ theorem lemma_4_5_iso_of
   · obtain ⟨n, hnA, hnt⟩ := exists_mem_normalizer_conj_eq_of_mem_X 𝔖 hAS hA htX ht1
     have hS : ABGLocalTools.IsSylowOf 2 (𝔖.S₁ ⊔ 𝔖.S₂) (C 𝔖.z₁) := by
       rw [𝔖.decomp.sup_eq]
-      exact isSylowOf_of_sylow_le 𝔖.S 𝔖.S_le_C_z₁
+      exact Quasithin.F134.LieF4.isSylowOf_of_sylow 𝔖.S 𝔖.S_le_C_z₁
     exact step hnA hnt (X_le_A 𝔖 (z₁_mem_X 𝔖 hAS hA)) fun K hKz hAK Q₁ Q₂ hQ₁ hQ₂ =>
       exists_conj_of_le_C hS (S₂_le_centralizer_S₁ 𝔖) 𝔖.decomp.inf_eq h₁' h₂' h₃' h₄'
         𝔖.decomp.isDih₂ (X_sup_Y 𝔖 hAS hA) (X_le_S₁ 𝔖) (Y_le_S₂ 𝔖) (isKleinFour_Y 𝔖 hAS hA)
@@ -297,7 +307,7 @@ theorem lemma_4_5_iso_of
   · obtain ⟨n, hnA, hnt⟩ := exists_mem_normalizer_conj_eq_of_mem_Y 𝔖 hAS hA htY ht1
     have hS : ABGLocalTools.IsSylowOf 2 (𝔖.S₂ ⊔ 𝔖.S₁) (C 𝔖.z₂) := by
       rw [sup_comm, 𝔖.decomp.sup_eq]
-      exact isSylowOf_of_sylow_le 𝔖.S (S_le_C_z₂ 𝔖)
+      exact Quasithin.F134.LieF4.isSylowOf_of_sylow 𝔖.S (S_le_C_z₂ 𝔖)
     have hPQ : 𝔖.S₂ ⊓ 𝔖.S₁ = ⊥ := by
       rw [inf_comm]
       exact 𝔖.decomp.inf_eq
@@ -344,17 +354,17 @@ theorem lemma_4_5_iso_of
       rw [map_pow]
       exact pow_mem_of_relIndex_eq hKn hm (hφC x)⟩
   have h2 : IsPGroup 2 (Bar H) :=
-    isPGroup_of_surjective_of_odd_normal (oddCore_quotient_oddCore_eq_bot H) _
+    isPGroup_of_surjective_of_odd_normal (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H) _
       (surjective_of_covers inf_le_left hcov) N hNn hNodd hpow
   have hbot : ∀ {P : Subgroup G}, IsMaxInvIn p A H P → bar H P = ⊥ := by
     intro P hP
     refine eq_bot_iff.2 fun y hy => (mem_bot).2 ?_
-    exact eq_one_of_mem_of_mem (A := ⊤) (h2.to_subgroup ⊤)
-      (odd_card_of_isPGroup hp hp2 ((hP.2.1.comap_subtype (K := H)).map _)) (mem_top y) hy
+    exact eq_one_of_mem_of_isPGroup_of_odd (R := ⊤) (h2.to_subgroup ⊤)
+      (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 ((hP.2.1.comap_subtype (K := H)).map _)) (mem_top y) hy
   refine exists_conj_of_bar hp hp2 le_rfl hAH hA2 h₁ h₂ (y := 1) ?_ ?_
   · rw [bar_self]
     exact mem_inf.2 ⟨mem_top _, one_mem _⟩
-  · rw [map_conj_one, hbot h₁, hbot h₂]
+  · rw [map_conj_one', hbot h₁, hbot h₂]
 
 theorem lemma_4_5_of
     (h44 : ∀ H : Subgroup G, H ≠ ⊤ → (∀ t, ¬ IsIsolatedIn H t) →
@@ -393,7 +403,7 @@ theorem lemma_4_5_of
   have hH' : H.map (MulAut.conj x).toMonoidHom ≠ ⊤ := by
     intro h
     apply hH
-    rw [← map_conj_inv_map_conj H x, h, map_top_of_surjective _ (MulAut.conj x⁻¹).surjective]
+    rw [← conj_conj_inv H x, h, map_top_of_surjective _ (MulAut.conj x⁻¹).surjective]
   by_cases hiso : ∀ t, ¬ IsIsolatedIn (H.map (MulAut.conj x).toMonoidHom) t
   · exact lemma_4_5_noniso_of 𝔖 h44 h44J _ hH' hiso _ (map_mono hAH) hAx (G4b.IsE16.map hA _)
       hsylx hp hp2 Q₁ Q₂ hQ₁ hQ₂

@@ -16,6 +16,10 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtyEightOq
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.QuotInfBar2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3b
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S21a
 
 public section
 
@@ -57,7 +61,7 @@ theorem uc22r3k_exists_mem_centralizer {D : Data G}
     · exact uc22p2214_inner_of_prime_L2 h hpp hpn hα
     · exact uc22p2214_inner_of_prime_Sz h hpp hpn hα
   obtain ⟨N₁, hN₁i, hN₁⟩ := act hL hc2 hS
-  obtain ⟨N₂, hN₂i, hN₂⟩ := act hK hcK (uc22s21ru4e_shape_conj hmemK hS)
+  obtain ⟨N₂, hN₂i, hN₂⟩ := act hK hcK (shape_conj hmemK hS)
   obtain ⟨hcomm, -⟩ := u4x_bar_structure hL hK hne hset hS
   have hne' : N₁ ⊓ N₂ ≠ ⊥ := by
     intro hbot
@@ -72,7 +76,7 @@ theorem uc22r3k_exists_mem_centralizer {D : Data G}
   have he1' : (e : G) ≠ 1 := fun h => he1 (Subtype.ext (Subtype.ext h))
   refine ⟨φ e, mem_centralizer_iff.2 fun h hh => ?_,
     orderOf_bar_eq_of_prime (hEM e.2) hpp hp2 (orderOf_eq_prime (hE.2 e e.2) he1')⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := u4x_mem_sup hcomm hh
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm hh
   rw [mul_assoc, ← hN₂ e he.2 b hb, ← mul_assoc, ← hN₁ e he.1 a ha, mul_assoc]
 
 theorem uc22r3k_false_of_le_two {D : Data G} {Ch : Choice2011 G}
@@ -85,7 +89,7 @@ theorem uc22r3k_false_of_le_two {D : Data G} {Ch : Choice2011 G}
     (h52 : ¬ 3 ≤ CFSG.Open.pRank 5 D.M) : False := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨K, hne, hset, hK⟩ := uc22s21ru4e_exists_second_member hc2 hL
-  have hq7 := PartTwo.s13_seven_le_of_dvd hm hq hqm
+  have hq7 := seven_le_of_prime_dvd_two_pow_sub_one hm hq hqm
   have hq2 : q ≠ 2 := by omega
   have h5L := uc22r3g_five_dvd_card hSz
   obtain ⟨a, haL, hao, hba⟩ := uc22r3g_exists_commute (by norm_num : Nat.Prime 5) hq hbo hbL
@@ -97,7 +101,7 @@ theorem uc22r3k_false_of_le_two {D : Data G} {Ch : Choice2011 G}
   have hpd := uc22r8100b_dvd_of_modEq (P2214S.sz_cong_of_s21_15C h15 h1930 c hL hc2 hSz hp)
   have hp3 : p ≠ 3 := by
     rintro rfl
-    exact UC6S898.not_three_dvd_two_pow_add_one_of_even (even_two_mul q) hpd
+    exact not_three_dvd_two_pow_add_one_of_even (even_two_mul q) hpd
   have hpq : ¬ p ∣ q := fun hd => by
     have : Fact q.Prime := ⟨hq⟩
     rw [(Nat.prime_dvd_prime_iff_eq hpP hq).1 hd] at hpd

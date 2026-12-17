@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubCenter
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoNode
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -30,14 +31,14 @@ theorem sl2Block_facts {k : Type} [Field k] [Finite k] [CharP k 2] (h4 : 4 ≤ N
     {S : Type} [Group S] (e : Matrix.SpecialLinearGroup (Fin 2) k ≃* S) :
     CFSG.Open.IsQuasisimple S ∧ Subgroup.center S = ⊥ ∧
       Nat.card S = Nat.card k * (Nat.card k ^ 2 - 1) := by
-  have hZ := sl2_center_eq_bot (k := k)
-  have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) k) := sl2_isSimpleGroup h4
+  have hZ := center_SL2_eq_bot' (F := k)
+  have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) k) := Quasithin.H.Om4.sl2_isSimple h4
   have hq : CFSG.Open.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) k) :=
     ⟨(sl2_isPerfect h4).commutator_eq_top,
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup⟩
-  refine ⟨isQuasisimple_of_mulEquiv e hq, ?_, ?_⟩
-  · rw [← map_center_mulEquiv e, hZ, Subgroup.map_bot]
-  · rw [← Nat.card_congr e.toEquiv, card_sl2]
+  refine ⟨LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e hq, ?_, ?_⟩
+  · rw [← center_map_mulEquiv e, hZ, Subgroup.map_bot]
+  · rw [← Nat.card_congr e.toEquiv, card_specialLinearGroup_two]
 
 theorem exists_sylow_le_subgroupOf_of_compParab {Y : Type} [Group Y] [Finite Y]
     {L P : Subgroup Y} (hCP : CompParab L P) :
@@ -158,7 +159,7 @@ theorem exists_leviData_g2 (hGA : CFSG.Open.GriessAllModelsStatement) {Y : Type}
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨eL⟩ := nonempty_sl2_mulEquiv_rankOne_g2 (F := GaloisField 2 f) i
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-    sl2_isSimpleGroup h4
+    Quasithin.H.Om4.sl2_isSimple h4
   have : IsSimpleGroup ↥(rankOne (g2Datum (GaloisField 2 f)).rootGroup i) := eL.symm.isSimpleGroup
   have hnc : ∃ a b : ↥(rankOne (g2Datum (GaloisField 2 f)).rootGroup i), a * b ≠ b * a :=
     ⟨eL (sl2Upper 1 * sl2Lower 1), eL (sl2Upper 1), fun h =>

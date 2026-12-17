@@ -5,15 +5,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.FrattiniActio
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.SylowData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.YSimple
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.GWApp
+import CFSG.Mathlib.Data.Multiset.Fintype
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.GH73
 
 private lemma prod_fin_three : (∏ i : Fin 3, ((2 : ℕ) ^ 3 - 2 ^ (i : ℕ))) = 168 := by
-  decide +kernel
-
-private lemma prod_fin_four : (∏ i : Fin 4, ((2 : ℕ) ^ 4 - 2 ^ (i : ℕ))) = 20160 := by
   decide +kernel
 
 theorem caseA
@@ -53,7 +51,7 @@ theorem caseA
   have hfacX : (Nat.card X).factorization 2 = 6 := by
     rw [hXcard, show (64 : ℕ) = 2 ^ 6 by norm_num]
     rw [Nat.factorization_mul (by positivity) (by omega)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [Nat.factorization_pow_self Nat.prime_two]
     have hz : (2 * j + 1).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (Odd.not_two_dvd_nat ⟨j, rfl⟩)
@@ -98,7 +96,7 @@ theorem caseA
     have hfacY : (Nat.card (X ⧸ Q)).factorization 2 = 3 := by
       rw [hY168, show (168 : ℕ) = 2 ^ 3 * 21 by norm_num]
       rw [Nat.factorization_mul (by norm_num) (by norm_num)]
-      simp only [Finsupp.add_apply]
+      simp only [add_apply]
       rw [Nat.factorization_pow_self Nat.prime_two]
       have hz : (21 : ℕ).factorization 2 = 0 :=
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)
@@ -119,7 +117,7 @@ theorem caseA
     exact Or.inr hXfinal
   ·
     subst d
-    rw [prod_fin_four] at hYdvd
+    rw [prod_gl_four] at hYdvd
     obtain ⟨a, ha⟩ := hQp.exists_card_eq
     have hfacQ : (Nat.card Q).factorization 2 = a := by
       rw [ha, Nat.factorization_pow_self Nat.prime_two]

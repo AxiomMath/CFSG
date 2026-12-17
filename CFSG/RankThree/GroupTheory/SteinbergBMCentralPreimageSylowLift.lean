@@ -49,7 +49,7 @@ theorem central_preimage_two_group_characteristic_sylow_lift [Finite M] {E : Typ
   have hO2 : inSubgroup (pCore 2) f.ker ≤ P :=
     h2P _ ((CFSG.pCore_isPGroup (p := 2) (G := f.ker)).map f.ker.subtype)
   have hPZ : (P : Subgroup M) ⊓ f.ker = inSubgroup (pCore 2) f.ker := by
-    refine le_antisymm (le_inSubgroup_pCore_of_normal (P.isPGroup.to_le inf_le_left) inf_le_right
+    refine le_antisymm (SteinbergBY.le_inSubgroup_pCore (P.isPGroup.to_le inf_le_left) inf_le_right
       fun z hz => centralizer_le_normalizer _ ?_) (le_inf hO2 (map_subtype_le _))
     rw [mem_centralizer_iff]
     intro m _
@@ -67,7 +67,7 @@ theorem central_preimage_two_group_characteristic_sylow_lift [Finite M] {E : Typ
       have : IsMulCommutative f.ker := ⟨⟨fun x y => Subtype.ext (hcentral y y.2 x)⟩⟩
       infer_instance
     have h := map_mono (f := f.ker.subtype)
-      (CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (p := 2) hab)
+      (GorensteinWalter.top_le_pCore_sup_pPrimeCore (p := 2) hab)
     rwa [Subgroup.map_sup, ← MonoidHom.range_eq_map, range_subtype] at h
   have hsup : inSubgroup (pPrimeCore 2) f.ker ⊔ (P : Subgroup M) = ⊤ := by
     rw [eq_top_iff, ← hZP]

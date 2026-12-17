@@ -25,14 +25,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -65,11 +58,9 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
@@ -90,6 +81,11 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.Models.Transport
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -165,36 +161,6 @@ private theorem fld_lieModel_of_isLnA_aux1 {q : TauCeti.PrimePower} {k : ℕ} (h
   rw [hp] at hk'
   exact Nat.pow_right_injective le_rfl hk'
 
-private theorem fld_lieModel_of_isLnA_aux2 {i : TauCeti.CFSGIndex} {n q : ℕ}
-    (h : onLie (isLnEps n q true) i) :
-    ∃ (r : ℕ) (qq : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.A r qq).Valid),
-      r + 1 = n ∧ qq.card = q ∧ i = TauCeti.CFSGIndex.lie ⟨.A r qq, hv⟩ := by
-  cases i with
-  | cyclic p hp => simp [onLie] at h
-  | alternating m hm => simp [onLie] at h
-  | sporadic s => simp [onLie] at h
-  | lie idx =>
-    obtain ⟨d, hv⟩ := idx
-    cases d with
-    | A r qq =>
-      have h' : r + 1 = n ∧ qq.card = q := h
-      exact ⟨r, qq, hv, h'.1, h'.2, rfl⟩
-    | _ => simp [onLie, isLnEps] at h
-
-theorem fld_lieModel_of_isLnA {S : Type} [Group S] {n : ℕ} (hn : 5 ≤ n)
-    (h : catalogIs S (isLnA n 2)) : CFSG.Blueprint.LieModel S .PSL n 2 1 := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  rcases hi with h1 | ⟨h2, -⟩ | ⟨h2, -⟩ | ⟨h3, -⟩ | ⟨h4, -⟩
-  · obtain ⟨r, qq, hv, hr, hq, rfl⟩ := fld_lieModel_of_isLnA_aux2 h1
-    obtain ⟨hp, he⟩ := fld_lieModel_of_isLnA_aux1 (k := 1) le_rfl (by simpa using hq)
-    have hm := CFSG.Models.lieModel_A r qq hv e
-    rw [hr, hp, he] at hm
-    exact CFSG.Models.LieModel.toBlueprint (by simp [CFSG.Blueprint.classicalTags]) hm
-  · omega
-  · omega
-  · omega
-  · omega
-
 private theorem fld_lieModel_of_isOmMA_aux1 {i : TauCeti.CFSGIndex} {n q : ℕ}
     (h : isOmM n q i) :
     ∃ (r : ℕ) (qq : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.twistedD r qq).Valid),
@@ -255,7 +221,7 @@ theorem fld_lieModel_of_isOmPA {S : Type} [Group S] {n k : ℕ} (hk : 1 ≤ k) (
     exact Or.inl ⟨by omega, Or.inl ⟨by simp [CFSG.Blueprint.classicalTags],
       CFSG.Models.LieModel.statedClassicalModel_of_ne_zero hn0 hm⟩⟩
   · rcases h2 with h2a | ⟨h42, -⟩ | ⟨h42, -⟩ | ⟨h43, -⟩ | ⟨_, h2e⟩
-    · obtain ⟨r, qq, hv, hr, hq, rfl⟩ := fld_lieModel_of_isLnA_aux2 h2a
+    · obtain ⟨r, qq, hv, hr, hq, rfl⟩ := T123CB.exists_typeA_of_isLnEps h2a
       obtain ⟨hp, he⟩ := fld_lieModel_of_isLnA_aux1 hk hq
       have hdup := ((TauCeti.LieTypeIndex.valid_iff (.A r qq)).mp hv).2
       have hkne : k ≠ 1 := by
@@ -343,7 +309,7 @@ theorem fld_catalogIs_isOmMA_of_lieModel {S : Type} [Group S] {n g : ℕ} (hr : 
   obtain ⟨φ⟩ := CFSG.ClassicalModels.nonempty_ringEquiv_validIndex_fixedField ⟨.twistedD n q, hv⟩ K (by
     simp [ValidLieTypeIndex.fieldOrder, q, hK])
   have _ : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := n) (by omega)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 := CFSG.Adapters.RankTwoModelTransports.statedProjCongr
@@ -618,25 +584,6 @@ theorem fld_card_gt_of_lieModel {S : Type} [Group S] {t : StatedLieTag} {n f : �
   · rw [h.card_eq_lieOrd (by omega)]
     exact fld_lieOrd_gt_omegaMinus hf hn
 
-theorem fld_card_alt_le {S : Type} [Group S] {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 8)
-    (e : S ≃* alternatingGroup (Fin n)) : Nat.card S ≤ 20160 := by
-  rw [Nat.card_congr e.toEquiv]
-  rcases hn with rfl | rfl | rfl <;>
-    · rw [nat_card_alternatingGroup]
-      norm_num [Nat.factorial]
-
-private theorem fld_card_lie_amb_le_aux1 {l : ℕ} (hl : l.Prime) (q : TauCeti.PrimePower)
-    (h : q.card = l) : q.p = l ∧ q.exponent = 1 := by
-  have hdvd : q.p ∣ q.card := by
-    rw [TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p q.exponent_pos.ne'
-  rw [h] at hdvd
-  have hp : q.p = l := (Nat.prime_dvd_prime_iff_eq q.prime_p hl).1 hdvd
-  refine ⟨hp, ?_⟩
-  have hc : q.p ^ q.exponent = l := (TauCeti.PrimePower.card_def q).symm.trans h
-  rw [hp] at hc
-  exact Nat.pow_right_injective hl.two_le (by simpa using hc)
-
 theorem fld_card_lie_amb_le {S : Type} [Group S] {d : TauCeti.ValidLieTypeIndex}
     (hd : ambiguousChev 2 (TauCeti.CFSGIndex.lie d)) (e : S ≃* (TauCeti.CFSGIndex.lie d).Group) :
     Nat.card S ≤ 20160 := by
@@ -647,7 +594,7 @@ theorem fld_card_lie_amb_le {S : Type} [Group S] {d : TauCeti.ValidLieTypeIndex}
     · simp [ambiguousChev] at hd
     · simp only [ambiguousChev] at hd
       rcases hd with ⟨h7, -⟩ | ⟨h8, h23⟩
-      · obtain ⟨hp, he⟩ := fld_card_lie_amb_le_aux1 Nat.prime_seven q h7
+      · obtain ⟨hp, he⟩ := pe_of_card_prime Nat.prime_seven q h7
         have hm : CFSG.Blueprint.LieModel S .PSL 2 7 1 := by
           have hthis := CFSG.Models.lieModel_A 1 q hv e
           rw [hp, he] at hthis
@@ -663,7 +610,7 @@ theorem fld_card_lie_amb_le {S : Type} [Group S] {d : TauCeti.ValidLieTypeIndex}
     · simp [ambiguousChev] at hd
     · simp only [ambiguousChev] at hd
       obtain ⟨h3, -⟩ := hd
-      obtain ⟨hp, he⟩ := fld_card_lie_amb_le_aux1 Nat.prime_three q h3
+      obtain ⟨hp, he⟩ := pe_of_card_prime Nat.prime_three q h3
       have hm : CFSG.Blueprint.LieModel S .PSU 3 3 1 := by
         have hthis := CFSG.Models.lieModel_twistedA 2 q hv e
         have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨.twistedA 2 q, hv⟩ = q.p :=

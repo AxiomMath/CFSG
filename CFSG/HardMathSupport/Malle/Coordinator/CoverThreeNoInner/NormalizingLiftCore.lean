@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,14 +46,6 @@ namespace CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner
 section Abstract
 
 variable {K : Type*} [Group K] (σ : MulAut K)
-
-theorem σ_mem_center {z : K} (hz : z ∈ Subgroup.center K) : σ z ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro k
-  have := hz (σ.symm k)
-  have h2 := congrArg σ this
-  rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
-  exact h2
 
 theorem σ_zpow {k c : K} (hc : c ∈ Subgroup.center K) (h : σ k = c * k) (j : ℤ) :
     σ (k ^ j) = c ^ j * k ^ j := by
@@ -91,7 +84,7 @@ theorem coprime_part (hσ3 : σ ^ 3 = 1) {ℓ c : K} (hc : c ∈ Subgroup.center
     simp at h3
   have ht1' : 1 < t := by omega
   obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime h3 ht1'
-  have hcc : σ c ∈ Subgroup.center K := σ_mem_center σ hc
+  have hcc : σ c ∈ Subgroup.center K := mulAut_mem_center σ hc
   have hcc' : σ c * c ∈ Subgroup.center K := Subgroup.mul_mem _ hcc hc
   have s2 : σ (σ ℓ) = σ c * c * ℓ := by rw [h, map_mul, h, mul_assoc]
   have s3 : σ (σ (σ ℓ)) = ℓ := by

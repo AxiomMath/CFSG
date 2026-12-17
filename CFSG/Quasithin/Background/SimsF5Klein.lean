@@ -41,8 +41,10 @@ theorem kleinInvMat_mul_kleinMat : kleinInvMat * kleinMat = 1 := by
 
 @[expose] def kleinEquiv : (Fin 3 ⊕ Fin 3 → ZMod 3) ≃ₗ[ZMod 3] (Fin 6 → ZMod 3) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' kleinMat) (Matrix.toLin' kleinInvMat)
-    (by rw [← Matrix.toLin'_mul, kleinMat_mul_kleinInvMat, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, kleinInvMat_mul_kleinMat, Matrix.toLin'_one])
+    (by simp only [Matrix.toLin'_apply']
+        rw [← Matrix.mulVecLin_mul, kleinMat_mul_kleinInvMat, Matrix.mulVecLin_one])
+    (by simp only [Matrix.toLin'_apply']
+        rw [← Matrix.mulVecLin_mul, kleinInvMat_mul_kleinMat, Matrix.mulVecLin_one])
 
 theorem kleinEquiv_eq_mulVec (w : Fin 3 ⊕ Fin 3 → ZMod 3) : kleinEquiv w = kleinMat.mulVec w :=
   rfl
@@ -112,10 +114,6 @@ theorem quasisimple_SL_four_three :
   CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 4 (ZMod 3)
     (by norm_num) (Or.inl (by norm_num)) (Or.inl (by norm_num))
 
-theorem isSimpleGroup_PSL_four_three :
-    IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 4) (ZMod 3)) :=
-  quasisimple_SL_four_three.2.1
-
 theorem rhoGL_transv_ne_one : rhoGL (K := ZMod 3) (transv 0 1 (by decide) 1) ≠ 1 := by
   intro h
   have h1 := LinearEquiv.congr_fun h (Pi.single (.inr 2) 1)
@@ -144,7 +142,7 @@ theorem center_le_ker_rhoGL :
 
 theorem ker_rhoGL_le_center :
     (rhoGL (K := ZMod 3)).ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin 4) (ZMod 3)) := by
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center
     quasisimple_SL_four_three (Subgroup.Normal.isSubnormal (MonoidHom.normal_ker rhoGL)) with h | h
   · exfalso
     refine rhoGL_transv_ne_one ?_
@@ -174,7 +172,7 @@ theorem card_MDot : Nat.card ↥MDot = 6065280 := by
   exact CFSG.Quasithin.H13.card_psl_four_three
 
 theorem isSimpleGroup_MDot : IsSimpleGroup ↥MDot := by
-  have := isSimpleGroup_PSL_four_three
+  have := H13.F431.U42Aut.isSimpleGroup_psl_four_three
   exact mdotEquivPSL.isSimpleGroup
 
 theorem center_MDot_eq_bot : Subgroup.center ↥MDot = ⊥ := by

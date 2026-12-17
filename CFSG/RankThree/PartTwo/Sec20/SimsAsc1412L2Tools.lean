@@ -16,6 +16,8 @@ import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,26 +27,6 @@ open Subgroup CFSG.GorensteinWalter
 open scoped MatrixGroups
 
 variable {X : Type} [Group X] [Finite X] {L S : Subgroup X}
-
-private theorem center_eq_bot_of_mulEquiv_tools {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  have hg' : e g ∈ Subgroup.center H := Subgroup.mem_center_iff.mpr fun y => by
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hg x]
-  rw [h, Subgroup.mem_bot] at hg'
-  rw [Subgroup.mem_bot]
-  exact e.injective (hg'.trans (map_one e).symm)
-
-private theorem false_of_orderOf_eq_three {G : Type*} [Group G] {H : Subgroup G}
-    (hH : IsPGroup 2 H) {y : G} (hy : y ∈ H) (h3 : orderOf y = 3) : False := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hH ⟨y, hy⟩
-  rw [Subgroup.orderOf_mk, h3] at hk
-  rcases k with _ | k
-  · norm_num at hk
-  · have h2 : 2 ∣ 3 := hk ▸ dvd_pow_self 2 (Nat.succ_ne_zero k)
-    omega
 
 omit [Finite X] in
 theorem isSimpleGroup_and_center_eq_bot_of_L2 {p f : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2)
@@ -59,7 +41,7 @@ theorem isSimpleGroup_and_center_eq_bot_of_L2 {p f : ℕ} [Fact p.Prime] (_hp2 :
   have hcard : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f hf0
   have hsimp := CFSG.PGLModel.isSimpleGroup_projSL_of_two_le (GaloisField p f) le_rfl
     (Or.inr (by rw [hcard]; omega)) (Or.inr (by rw [hcard]; omega))
-  exact ⟨e.isSimpleGroup, center_eq_bot_of_mulEquiv_tools
+  exact ⟨e.isSimpleGroup, GorensteinWalter.center_eq_bot_of_mulEquiv
     (e.trans (CFSG.RankThree.PartTwo.Sec4.projSLEquivPSL (GaloisField p f)))
     (psl2_center_eq_bot (GaloisField p f))⟩
 
@@ -154,7 +136,7 @@ theorem mem_map_normalizer_of_mem_normalizer (hKQ : CFSG.pPrimeCore 3 X = CFSG.p
     (show IsPGroup 2 ↥(CFSG.pPrimeCore 3 X) by rw [hKQ]; exact CFSG.pCore_isPGroup)
   have ha' : Nat.card K = 2 ^ a := ha
   have hfac : (Nat.card P).factorization 3 = 1 := by
-    rw [hPcard, ha', Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+    rw [hPcard, ha', Nat.factorization_mul (by norm_num) (by positivity), add_apply,
       Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (fun h3 => by
         have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3

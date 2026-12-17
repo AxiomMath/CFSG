@@ -237,9 +237,9 @@ theorem exists_quad_pkg (h : d.Hyp) (hK : d.KLinear)
       exact mul_mem (hYC hy₀Y) (mul_mem (hΓ₁C hw₁Γ) (hΓ₂C hw₂Γ))
     have hK₂C : d.K₂ ≤ centModSub d.Y x := by
       rw [Data.K₂_eq_sup_conj]
-      refine sup_le (fun z hz => hMYC (mem_sup_left (StdLin.X₂_le_M' h hz))) ?_
+      refine sup_le (fun z hz => hMYC (Subgroup.mem_sup_left (StdLin.X₂_le_M' h hz))) ?_
       rintro _ ⟨z, hz, rfl⟩
-      exact mul_mem (mul_mem hvC (hMYC (mem_sup_left (StdLin.X₂_le_M' h hz)))) (inv_mem hvC)
+      exact mul_mem (mul_mem hvC (hMYC (Subgroup.mem_sup_left (StdLin.X₂_le_M' h hz)))) (inv_mem hvC)
     have hkC := (hK₂C hk).2
     have e : x⁻¹ * (k * x * k⁻¹) = x⁻¹ * (k * x * k⁻¹ * x⁻¹) * x := by group
     rw [e]
@@ -275,8 +275,8 @@ theorem exists_quad_pkg (h : d.Hyp) (hK : d.KLinear)
     hJ₁, hJ₂, hJ₃⟩
   intro x hx
   obtain ⟨u₁, hu₁, u₂, hu₂, y', hy', rfl⟩ := hs.mem_MY_decomp hx
-  exact mul_mem (mul_mem (mem_sup_left (mem_sup_left ⟨u₁, hu₁, rfl⟩))
-    (mem_sup_left (mem_sup_right ⟨u₂, hu₂, rfl⟩))) (mem_sup_right ((hs.mem_YK_iff h).2 hy'))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨u₁, hu₁, rfl⟩))
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_right ⟨u₂, hu₂, rfl⟩))) (Subgroup.mem_sup_right ((hs.mem_YK_iff h).2 hy'))
 
 end Data.Hyp
 

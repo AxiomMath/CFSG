@@ -215,7 +215,7 @@ theorem eq_of_commutes_other_twE6_frame
   let d : adjointGroup .E6 L := ⟨Φ c,
     (mem_fixedPointsIn.mp (twistedE6Phi_mem_fixedPointsIn p e hp2 he c)).1⟩
   have hd : d ∈ stdRankOne (CFSG.ClassicalInvolution.ModelFacts.e6AdjDatum L) (frameE6Root k) := by
-    apply (mem_stdRankOne_e6_iff' (K := L) (frameE6.isRoot k) d).mpr
+    apply (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen (K := L) (frameE6.isRoot k) d).mpr
     obtain ⟨B, hB⟩ := hcΦ
     exact ⟨B, hB.symm⟩
   have hsign : Φ c = signDiagE6 L (frameE6Root k) := by

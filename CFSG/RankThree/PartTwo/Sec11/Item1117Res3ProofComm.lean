@@ -84,7 +84,7 @@ theorem step1119Comm_concl_of_family (h45 : Sec4.Item4_5) (h117 : Item117)
   have hxP : x ∈ sec11P R g := Item1119Proof.R_le_P R g (Item1116Proof.mem_R h).2.1
   have hgP : g ∈ sec11P R g := Item1119Proof.g_mem_P R g
   have hdP : d ∈ sec11P R g :=
-    Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 (Item1117Proof.d_mem_A h))
+    Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 (Item1117Proof.d_mem_A h))
   have hYP : ∀ w : Y, (w : G) ∈ Subgroup.closure ({x ^ 3, g, d} : Set G) → (w : G) ∈ sec11P R g :=
     fun w hw => by
       refine (Subgroup.closure_le _).mpr ?_ hw

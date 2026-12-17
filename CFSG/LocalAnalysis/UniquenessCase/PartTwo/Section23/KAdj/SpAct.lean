@@ -28,14 +28,6 @@ private theorem rootDiagSp_eq_torusHom_C04 (m : ℕ) {K : Type} [Field K] (c : K
     rootDiagSp m c = SymplecticTorusWeyl.torusHom (Pi.mulSingle 1 c⁻¹) := by
   rw [rootDiagSp, ← lam_eq_longBlock_C04, SymplecticTorusWeyl.lam_sl2Diag]
 
-private theorem sl2Diag_injective_C04 {K : Type} [Field K] :
-    Function.Injective (SymplecticTorusWeyl.sl2Diag (k := K)) := by
-  intro a b h
-  have h00 := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) K =>
-    (g : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  simp [SymplecticTorusWeyl.coe_sl2Diag] at h00
-  exact Units.ext h00
-
 private theorem coorootSp_eq_mul_C04 (m : ℕ) {K : Type} [Field K] (c : Kˣ) :
     coorootSp m c = SymplecticTorusWeyl.torusHom (Pi.mulSingle 0 c) * rootDiagSp m c := by
   rw [coorootSp, map_mul, rootDiagSp_eq_torusHom_C04]

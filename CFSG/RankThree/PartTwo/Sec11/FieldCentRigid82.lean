@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.FieldCentRigidProof
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiCField
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,9 +17,9 @@ namespace FieldCentRigid82
 theorem center_eq_bot_of_isType424 {X : Type} [Group X] (hX : IsType424 X) :
     Subgroup.center X = ⊥ := by
   rcases hX with ⟨n, -, ⟨e⟩⟩ | ⟨p, n, hp, -, -, ⟨e⟩⟩ | ⟨n, hn, ⟨hq, ⟨e⟩⟩ | ⟨hq, ⟨e⟩⟩⟩
-  · exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans (Sec4.projSLEquivPSL _))
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans (Sec4.projSLEquivPSL _))
       (CFSG.GorensteinWalter.psl2_center_eq_bot _)
-  · exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans (Sec4.projSLEquivPSL _))
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans (Sec4.projSLEquivPSL _))
       (CFSG.GorensteinWalter.psl2_center_eq_bot _)
   · have h : UnitaryFieldData 2 n (GaloisField 2 (2 * n)) :=
       ⟨Nat.prime_two, hn, GaloisField.card 2 _ (by omega)⟩
@@ -29,10 +30,10 @@ theorem center_eq_bot_of_isType424 {X : Type} [Group X] (hX : IsType424 X) :
       norm_num at hq
     have hq2 : 2 < 2 ^ n :=
       lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn2)
-    exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans φ.symm)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans φ.symm)
       (KFacts.center_unitaryPSU_three_eq_bot h hq2)
   · obtain ⟨φ⟩ := KFacts.nonempty_projSL_mulEquiv 3 (GaloisField 2 n)
-    exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans φ)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans φ)
       (KFacts.center_projectiveSL_three_eq_bot (by rwa [GaloisField.card 2 n (by omega)]))
 
 theorem isFieldCentClassical_of_projSL_two {X : Type} [Group X] {F : Type} [Field F] [Finite F]
@@ -65,40 +66,6 @@ theorem isSolvable_of_isSLThreePiAt_two {X : Type} [Group X]
     have := Sec13.isSolvable_slPi_two hK (by norm_num)
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   | true => exact absurd (show 2 ^ 1 % 3 = 1 from hq) (by norm_num)
-
-theorem eq_top_of_isSubnormal_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.IsSubnormal) (hNp : Group.IsPerfect N) (hN1 : N ≠ ⊥) : N = ⊤ := by
-  have hcentral : ¬ N ≤ Subgroup.center Q := by
-    intro hle
-    apply hN1
-    have hcomm : ⁅N, N⁆ = ⊥ := by
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro n hn m _
-      exact Subgroup.mem_center_iff.mp (hle hn) m
-    rw [← Subgroup.isPerfect_iff.mp hNp, hcomm]
-  have h1 : (N.map (QuotientGroup.mk' (Subgroup.center Q))).IsSubnormal :=
-    hN.map (QuotientGroup.mk'_surjective _)
-  rcases h1.eq_bot_or_top_of_isSimpleGroup hQ.2.1 with hbot | htop
-  · exfalso
-    apply hcentral
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
-  · have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have h2 := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at h2
-      exact h2.symm
-    have hNn : N.Normal := by
-      constructor
-      intro m hm q
-      have hq : q ∈ N ⊔ Subgroup.center Q := hsup ▸ Subgroup.mem_top q
-      obtain ⟨n, hn, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hq
-      have hzm : z * m * z⁻¹ = m := by
-        rw [← Subgroup.mem_center_iff.mp hz m, mul_inv_cancel_right]
-      have e : n * z * m * (n * z)⁻¹ = n * (z * m * z⁻¹) * n⁻¹ := by group
-      rw [e, hzm]
-      exact N.mul_mem (N.mul_mem hn hm) (N.inv_mem hn)
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ N with hle | htop
-    · exact absurd hle hcentral
-    · exact htop
 
 end FieldCentRigid82
 
@@ -146,7 +113,7 @@ theorem false_of_card_center_eq_three {Y K : Subgroup G} {c : G}
     exact congrArg Subtype.val h1
   have : Group.IsPerfect K' := hK'.1
   have htop : K'.map ψ = ⊤ :=
-    eq_top_of_isSubnormal_of_isQuasisimple hQ (hK'.2.1.map hψs) (Group.IsPerfect.map _) hne
+    PartOne.eq_top_of_isSubnormal_perfect_of_quasisimple hQ (hK'.2.1.map hψs) (Group.IsPerfect.map _) hne
   set χ : K' →* F := ψ.comp K'.subtype with hχ
   have hχs : Function.Surjective χ := by
     intro z
@@ -210,7 +177,7 @@ theorem false_of_card_center_eq_three {Y K : Subgroup G} {c : G}
     exact orderOf_eq_one_iff.mp ((Nat.Coprime.coprime_dvd_left hz3 hcop).eq_one_of_dvd hdvd)
   set e : K' ≃* K'.map M.subtype := K'.equivMapOfInjective M.subtype M.subtype_injective with he
   have hZ' : Subgroup.center (K' ⧸ aschbacherSolvableCore 3 K') = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv
       (QuotientGroup.congr _ _ e (CFSG.RankThree.aschbacherSolvableCore_map_mulEquiv
         Nat.prime_three e)) hZK
   rw [hZ', Subgroup.mem_bot] at hkc

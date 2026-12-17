@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Arith
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -54,16 +57,6 @@ theorem cube_le_four_mul_L2 {e M : ℕ} (he : 1 ≤ e)
   zify [h1]
   nlinarith
 
-theorem adm_L2 {e : ℕ} (he : 2 ≤ e) : StatedLieAdmissible .PSL 2 2 e := by
-  have h4 : 4 ≤ 2 ^ e := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
-  refine ⟨Nat.prime_two, by omega, le_rfl, fun h => ?_, fun h => ?_⟩
-  · have := (Prod.mk.inj h).2
-    omega
-  · have := (Prod.mk.inj h).2
-    omega
-
 theorem sylowExp_L2 : lieSylowExponent .PSL 2 = 1 := by
   simp [lieSylowExponent]
 
@@ -71,7 +64,7 @@ theorem cls_L2 {t : StatedLieTag} {e n f M : ℕ} (he : 2 ≤ e) (hadm : StatedL
     (hM : M * lieOrderDivisor t n (2 ^ f) = lieOrderNumerator t n (2 ^ f))
     (hM' : M * lieOrderDivisor .PSL 2 (2 ^ e) = lieOrderNumerator .PSL 2 (2 ^ e)) :
     (t = .PSL ∧ n = 2 ∧ f = e) ∨ (t = .PSL ∧ n = 3 ∧ f = 1) := by
-  have hadm' := adm_L2 he
+  have hadm' := StandardType.RCKRP.rckRPb2_admissible_PSL he
   have hv := v2_eq_of_two hadm hM hadm' hM'
   rw [sylowExp_L2, one_mul] at hv
   by_cases h2 : t = .PSL ∧ n = 2
@@ -90,10 +83,6 @@ theorem cls_L2 {t : StatedLieTag} {e n f M : ℕ} (he : 2 ≤ e) (hadm : StatedL
       rw [← pow_mul] at hcube hlt
       omega
 
-theorem adm_L3 {e : ℕ} (he : 1 ≤ e) : StatedLieAdmissible .PSL 3 2 e :=
-  ⟨Nat.prime_two, he, by norm_num, fun h => by have := (Prod.mk.inj h).1; omega,
-    fun h => by have := (Prod.mk.inj h).1; omega⟩
-
 theorem adm_U3 {e : ℕ} (he : 2 ≤ e) : StatedLieAdmissible .PSU 3 2 e := by
   have h4 : 4 ≤ 2 ^ e := by
     calc 4 = 2 ^ 2 := by norm_num
@@ -101,32 +90,6 @@ theorem adm_U3 {e : ℕ} (he : 2 ≤ e) : StatedLieAdmissible .PSU 3 2 e := by
   refine ⟨Nat.prime_two, by omega, le_rfl, fun h => ?_⟩
   have := (Prod.mk.inj h).2
   omega
-
-theorem sylowExp_L3 : lieSylowExponent .PSL 3 = 3 := by simp [lieSylowExponent]
-
-theorem sylowExp_U3 : lieSylowExponent .PSU 3 = 3 := by simp [lieSylowExponent]
-
-theorem num_L3 (Q : ℕ) :
-    lieOrderNumerator .PSL 3 Q = Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) := by
-  have : (∏ i ∈ Finset.Icc 2 3, (Q ^ i - 1)) = (Q ^ 2 - 1) * (Q ^ 3 - 1) := by
-    simp [Finset.prod_Icc_succ_top]
-  simp only [lieOrderNumerator, this]
-
-theorem num_U3 (Q : ℕ) :
-    lieOrderNumerator .PSU 3 Q = Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) := by
-  have : (∏ i ∈ Finset.Icc 2 3, (if Even i then Q ^ i - 1 else Q ^ i + 1)) =
-      (Q ^ 2 - 1) * (Q ^ 3 + 1) := by
-    simp [Finset.prod_Icc_succ_top, Nat.even_iff]
-  simp only [lieOrderNumerator, this]
-
-theorem three_dvd_pow_two_sub_one {e : ℕ} (he : Even e) : 3 ∣ 2 ^ e - 1 := by
-  obtain ⟨m, rfl⟩ := he
-  have : 2 ^ (m + m) = 4 ^ m := by rw [← two_mul, pow_mul]; norm_num
-  rw [this]
-  simpa using Nat.sub_dvd_pow_sub_pow 4 1 m
-
-theorem three_dvd_pow_two_add_one {e : ℕ} (he : Odd e) : 3 ∣ 2 ^ e + 1 := by
-  simpa using Odd.nat_add_dvd_pow_add_pow 2 1 he
 
 theorem big_of_P {Q M P : ℕ} (hQ : 16 ≤ Q) (hP : 9 * Q ^ 5 ≤ 10 * P) (hM : M * 3 = Q ^ 3 * P) :
     (Q ^ 3) ^ 5 < M ^ 2 := by
@@ -184,7 +147,7 @@ theorem cls_L3 {t : StatedLieTag} {m n f M : ℕ} (hm : 2 ≤ m) (hadm : StatedL
     (hM : M * lieOrderDivisor t n (2 ^ f) = lieOrderNumerator t n (2 ^ f))
     (hM' : M * lieOrderDivisor .PSL 3 (2 ^ (2 * m)) = lieOrderNumerator .PSL 3 (2 ^ (2 * m))) :
     t = .PSL ∧ n = 3 ∧ f = 2 * m := by
-  have hadm' := adm_L3 (e := 2 * m) (by omega)
+  have hadm' := Quasithin.H13.Sec526.adm_psl3 (f := 2 * m) (by omega)
   have hv := v2_eq_of_two hadm hM hadm' hM'
   rw [sylowExp_L3] at hv
   have hQ16 : 16 ≤ 2 ^ (2 * m) := by
@@ -193,8 +156,8 @@ theorem cls_L3 {t : StatedLieTag} {m n f M : ℕ} (hm : 2 ≤ m) (hadm : StatedL
   have hM'o := hM'
   have hD3 : lieOrderDivisor .PSL 3 (2 ^ (2 * m)) = 3 := by
     show Nat.gcd 3 (2 ^ (2 * m) - 1) = 3
-    exact Nat.gcd_eq_left (three_dvd_pow_two_sub_one (even_two_mul m))
-  rw [hD3, num_L3] at hM'
+    exact Nat.gcd_eq_left (three_dvd_two_pow_sub_one_of_even (even_two_mul m))
+  rw [hD3, StandardType.lieOrderNumerator_PSL_three] at hM'
   have hbig := big_of_P hQ16 (bigP_L3 hQ16) hM'
   have e3 : (2 ^ (2 * m)) ^ 3 = 2 ^ (3 * (2 * m)) := by rw [← pow_mul, mul_comm]
   by_cases hshape : (t = .PSL ∧ (n = 2 ∨ n = 3)) ∨ (t = .PSU ∧ n = 3)
@@ -217,7 +180,7 @@ theorem cls_L3 {t : StatedLieTag} {m n f M : ℕ} (hm : 2 ≤ m) (hadm : StatedL
       have hf : f = 2 * m := by rw [sylowExp_U3] at hv; omega
       subst hf
       have hDU : lieOrderDivisor .PSU 3 (2 ^ (2 * m)) ∣ 3 := Nat.gcd_dvd_left _ _
-      rw [num_U3] at hM
+      rw [RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.lieOrderNumerator_PSU_three] at hM
       have hc := cancel_L3U3 (Q := 2 ^ (2 * m)) (by omega) hM hM'
       rcases (Nat.dvd_prime Nat.prime_three).mp hDU with h | h
       · rw [h] at hc
@@ -246,8 +209,8 @@ theorem cls_U3 {t : StatedLieTag} {k n f M : ℕ} (hk : Odd k) (h5 : 5 ≤ k)
   have hM'o := hM'
   have hD3 : lieOrderDivisor .PSU 3 (2 ^ k) = 3 := by
     show Nat.gcd 3 (2 ^ k + 1) = 3
-    exact Nat.gcd_eq_left (three_dvd_pow_two_add_one hk)
-  rw [hD3, num_U3] at hM'
+    exact Nat.gcd_eq_left (CFSG.three_dvd_two_pow_add_one hk)
+  rw [hD3, RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.lieOrderNumerator_PSU_three] at hM'
   have hbig := big_of_P hQ16 (bigP_U3 hQ16) hM'
   have e3 : (2 ^ k) ^ 3 = 2 ^ (3 * k) := by rw [← pow_mul, mul_comm]
   by_cases hshape : (t = .PSL ∧ (n = 2 ∨ n = 3)) ∨ (t = .PSU ∧ n = 3)
@@ -267,7 +230,7 @@ theorem cls_U3 {t : StatedLieTag} {k n f M : ℕ} (hk : Odd k) (h5 : 5 ≤ k)
         have hf : f = k := by rw [sylowExp_L3] at hv; omega
         subst hf
         have hDL : lieOrderDivisor .PSL 3 (2 ^ f) ∣ 3 := Nat.gcd_dvd_left _ _
-        rw [num_L3] at hM
+        rw [StandardType.lieOrderNumerator_PSL_three] at hM
         have hc := cancel_L3U3 (Q := 2 ^ f) (by omega) hM hM'
         have hx : 100 ≤ (2 ^ f) ^ 3 := by
           calc 100 ≤ 16 ^ 3 := by norm_num

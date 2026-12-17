@@ -1,7 +1,10 @@
 module
 
-public import CFSG.Sporadic.Co2Smith.Check
 public import CFSG.Sporadic.Co2Smith.Elements
+import Certificates.Kernel.Co2SmithS.Smith
+public import CFSG.Certificates.InvariantMerge
+public meta import CFSG.Sporadic.Co2Cert.FaithfulCheckInputs
+public meta import Certificates.Data.CFSGNative.Co2Smith.Check
 
 public section
 
@@ -75,7 +78,7 @@ theorem zeta_spec :
       Native.zetaVecs[i]! < 4194304 ∧ Native.zetaPre[i]! < 4194304) ∧
     (∀ c < 63, Native.zetaComb (c + 1) ≠ 0) ∧
     (∀ k < 22, ∃ c < 64, Native.zetaComb c = Native.colAct (Native.subId co2RowsA) (1 <<< k)) := by
-  have h := zeta_check
+  have h := CertificateChecks.KernelCo2SmithS.zeta_ok
   simp only [Native.zetaOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.any_eq_true,
     List.mem_range, decide_eq_true_eq, and_assoc, bne_iff_ne, ne_eq] at h
   obtain ⟨-, -, h1, h2, h3, -⟩ := h

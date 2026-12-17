@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrEightBC
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrSetup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,17 +15,12 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W] {A : Subgroup (MulAut W)} {t : MulAut W}
 
-private theorem w16g_cube_mod_three (n : ℕ) : n ^ 3 % 3 = n % 3 := by
-  have hcases : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rw [show n ^ 3 % 3 = (n % 3) ^ 3 % 3 from Nat.pow_mod n 3 3]
-  rcases hcases with h | h | h <;> rw [h] <;> norm_num
-
 private theorem w16g_two_pow_three_pow_mod_three (k : ℕ) : 2 ^ (3 ^ k) % 3 = 2 := by
   induction k with
   | zero => norm_num
   | succ k ih =>
     rw [show (3 : ℕ) ^ (k + 1) = 3 ^ k * 3 from by rw [pow_succ], pow_mul,
-      w16g_cube_mod_three, ih]
+      pow_three_mod_three, ih]
 
 private theorem w16g_pCore_centralizes_conj_z (h : Cfg133 A t 3) {z : MulAut W}
     {N : Subgroup (MulAut W)} (hD : Data8 A t z N) {g : MulAut W} (hg : g ∈ A) :

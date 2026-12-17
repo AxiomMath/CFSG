@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec39Rt
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -10,22 +12,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-omit [Finite G] in
-theorem sec51_comm_mem {N : Subgroup G} {s x : G} (hs : s ∈ N) (hx : x ∈ N) : ⁅s, x⁆ ∈ N := by
-  rw [commutatorElement_def]
-  exact N.mul_mem (N.mul_mem (N.mul_mem hs hx) (N.inv_mem hs)) (N.inv_mem hx)
-
-omit [Finite G] in
-theorem sec51_comm_mem_inf {N P : Subgroup G} {l n : G} (hl : l ∈ P) (hn : n ∈ N)
-    (hlN : l * n * l⁻¹ ∈ N) (hNP : ∀ n ∈ N, ∀ x ∈ P, n * x * n⁻¹ ∈ P) : ⁅l, n⁆ ∈ P ⊓ N := by
-  refine ⟨?_, ?_⟩
-  · have e : ⁅l, n⁆ = l * (n * l⁻¹ * n⁻¹) := by simp only [commutatorElement_def]; group
-    rw [e]
-    exact P.mul_mem hl (hNP n hn _ (P.inv_mem hl))
-  · have e : ⁅l, n⁆ = (l * n * l⁻¹) * n⁻¹ := commutatorElement_def l n
-    rw [e]
-    exact N.mul_mem hlN (N.inv_mem hn)
 
 theorem sec51_exists_subgroup (N D : Subgroup G) (hDN : D ≤ N) :
     ∃ S : Subgroup G, ∀ s, s ∈ S ↔ ∀ x ∈ N, ⁅s, x⁆ ∈ D := by
@@ -71,7 +57,7 @@ theorem sec51_abstract {R N L L' : Subgroup G} {r : G} (hr : r ∈ R)
   have hA'D : L' ⊓ N ≤ (L ⊓ N) ⊔ (L' ⊓ N) := le_sup_right
   obtain ⟨S, hS⟩ := sec51_exists_subgroup N ((L ⊓ N) ⊔ (L' ⊓ N)) hDN
   have hNS : N ≤ S := fun s hs => (hS s).mpr fun x hx =>
-    hAD ⟨hNN (Subgroup.commutator_mem_commutator hs hx), sec51_comm_mem hs hx⟩
+    hAD ⟨hNN (Subgroup.commutator_mem_commutator hs hx), comm_mem_T hs hx⟩
   have hLS : L ≤ S := fun s hs => (hS s).mpr fun x hx => hAD (hcL s hs x hx)
   have hL'S : L' ≤ S := fun s hs => (hS s).mpr fun x hx => hA'D (hcL' s hs x hx)
   have hRS : R ≤ S := by rw [hgen]; exact sup_le (sup_le hNS hLS) hL'S
@@ -130,7 +116,7 @@ theorem Ctx.CN_normalizes_conj_LB (hc : Ctx M Q Z B)
   rw [← hc.LB_conj hhM, (hc.conj_of_mem hhM).mem_normalizer_LB_iff (hc.CQt_conj hhM h35) hnM]
   refine Subgroup.mem_normalizer_fintype fun x hx => ?_
   have hxV : x ∈ Vt M (LB M Q B) B Z t :=
-    (sup_le (sec39_conjB_le_Vt hhM hT) sec39_Z_le_Vt : conjSubgroup h B ⊔ Z ≤ _) hx
+    (sup_le (aux_le_Vt hhM hT) aux_Z_le_Vt : conjSubgroup h B ⊔ Z ≤ _) hx
   have e : n * x * n⁻¹ = ⁅n, x⁆ * x := by simp only [commutatorElement_def]; group
   rw [e]
   exact (conjSubgroup h B ⊔ Z : Subgroup G).mul_mem (Subgroup.mem_sup_right (hnV x hxV)) hx

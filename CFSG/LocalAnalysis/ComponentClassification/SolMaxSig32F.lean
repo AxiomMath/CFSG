@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32A
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32E
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig35A
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigSwap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -134,7 +135,7 @@ theorem le_normalizer_of_le_normalizer_sup [Finite X] {C L Y : Subgroup X} (hLC 
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := (pPrimeCore 2 ↥C).map C.subtype with hOdef
-  have hON : C ≤ normalizer (O : Set X) := Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥C)
+  have hON : C ≤ normalizer (O : Set X) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥C)
   intro y hy
   rw [mem_normalizer_iff_map_conj_eq]
   by_contra hne
@@ -187,7 +188,7 @@ theorem le_normalizer_of_le_normalizer_sup [Finite X] {C L Y : Subgroup X} (hLC 
       exact inv_mem h1
     intro g hg
     exact ((sup_le hOS hLS) hg).2
-  have hLyperf : ⁅Ly, Ly⁆ = Ly := UnbalancedCorr.commutator_eq_of_isPComponent hLyC hLypc
+  have hLyperf : ⁅Ly, Ly⁆ = Ly := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLyC hLypc
   have hLyO : Ly ≤ O := by
     rw [← hLyperf, commutator_le]
     intro a ha b hb
@@ -238,7 +239,7 @@ theorem pump_type_in (hPump : Sol78.AlternatingPumpUpInput) [Finite X] {Y : Subg
   have hTYY : T ≤ Y := hTY.trans inf_le_left
   set T' := T.subgroupOf Y with hT'def
   have hcent : centralizer ({x'} : Set ↥Y) = (Y ⊓ centralizer ({x} : Set X)).subgroupOf Y := by
-    rw [centralizer_mk_eq hxY, inf_comm]
+    rw [FooteLit.centralizer_mk_eq hxY, inf_comm]
   have hT'C : T' ≤ centralizer ({x'} : Set ↥Y) := by
     rw [hcent]
     intro y hy
@@ -273,7 +274,7 @@ theorem pump_type_in (hPump : Sol78.AlternatingPumpUpInput) [Finite X] {Y : Subg
       inf_le_left.trans (sup_le hMY hMxY)
     have heq : (M₀ ⊔ conjugate M₀ x') ⊓ centralizer ({x'} : Set ↥Y) =
         ((M ⊔ Mx) ⊓ centralizer ({x} : Set X)).subgroupOf Y := by
-      rw [centralizer_mk_eq hxY, ← hsup]
+      rw [FooteLit.centralizer_mk_eq hxY, ← hsup]
       ext y
       simp only [mem_inf, mem_subgroupOf]
       constructor

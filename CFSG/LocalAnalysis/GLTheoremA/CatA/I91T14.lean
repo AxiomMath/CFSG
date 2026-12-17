@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T9
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112DiagChev
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.AltSevenNotLie
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,19 +17,14 @@ open CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LocalAnalysis.GLTheoremA.CatB
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 
 
-theorem two_pow_mod_nine_eq (k : ℕ) : 2 ^ k % 9 = 2 ^ (k % 6) % 9 := by
-  conv_lhs => rw [← Nat.div_add_mod k 6, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem even_of_mod_nine_47 {k : ℕ} (h : 2 ^ k % 9 = 4 ∨ 2 ^ k % 9 = 7) : Even k := by
-  rw [two_pow_mod_nine_eq] at h
+  rw [CFSG.two_pow_mod_nine] at h
   have hk : k % 6 < 6 := Nat.mod_lt _ (by norm_num)
   rw [Nat.even_iff]
   interval_cases hr : k % 6 <;> simp_all <;> omega
 
 theorem odd_of_mod_nine_25 {k : ℕ} (h : 2 ^ k % 9 = 2 ∨ 2 ^ k % 9 = 5) (hk2 : 2 ≤ k) : Odd k ∧ 5 ≤ k := by
-  rw [two_pow_mod_nine_eq] at h
+  rw [CFSG.two_pow_mod_nine] at h
   have hk : k % 6 < 6 := Nat.mod_lt _ (by norm_num)
   have hodd : k % 2 = 1 := by
     interval_cases hr : k % 6 <;> simp_all <;> omega

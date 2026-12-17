@@ -57,7 +57,7 @@ theorem exists_involution (h : Config a J E) : ∃ e ∈ E, e ≠ 1 ∧ orderOf 
 
 theorem le_normalizer (h : Config a J E) :
     centralizer ({a} : Set X) ⊓ wCore E ≤ normalizer (J : Set X) := by
-  have h1 := le_normalizer_commutator (centralizer ({a} : Set X) ⊓ wCore E) J
+  have h1 := Subgroup.normalizer_commutator_ge_left (centralizer ({a} : Set X) ⊓ wCore E) J
   rwa [commutator_comm, h.commutator_eq] at h1
 
 variable [Finite X]

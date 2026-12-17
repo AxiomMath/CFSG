@@ -64,29 +64,6 @@ namespace KernSetting
 
 variable {Kk F P : Subgroup Y}
 
-private theorem kern_eq_of_perfect_of_pow_mem {X N : Subgroup Y} (hX : ⁅X, X⁆ = X) (hNX : N ≤ X)
-    (hN : (N.subgroupOf X).Normal) (hpow : ∀ x ∈ X, ∃ k : ℕ, x ^ 2 ^ k ∈ N) : N = X := by
-  have : Group.IsPerfect X := Subgroup.isPerfect_iff.mpr hX
-  have := hN
-  have hp : IsPGroup 2 (↥X ⧸ N.subgroupOf X) := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H x =>
-      obtain ⟨k, hk⟩ := hpow x x.2
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      exact hk
-  have : Group.IsNilpotent (↥X ⧸ N.subgroupOf X) := hp.isNilpotent
-  have hsub : Subsingleton (↥X ⧸ N.subgroupOf X) := by
-    by_contra hns
-    have : Nontrivial (↥X ⧸ N.subgroupOf X) := not_subsingleton_iff_nontrivial.mp hns
-    exact Group.IsPerfect.not_isNilpotent (↥X ⧸ N.subgroupOf X) inferInstance
-  refine le_antisymm hNX fun x hx => ?_
-  have h1 : (QuotientGroup.mk (⟨x, hx⟩ : X) : ↥X ⧸ N.subgroupOf X) = QuotientGroup.mk 1 :=
-    Subsingleton.elim _ _
-  rw [QuotientGroup.eq] at h1
-  simpa [Subgroup.mem_subgroupOf] using h1
-
 omit [Finite Y] in
 private theorem kern_mem_centralizer_of_commutator_mem_center {P : Subgroup Y} (hP : ⁅P, P⁆ = P)
     {h : Y} (hN : h ∈ normalizer (P : Set Y))

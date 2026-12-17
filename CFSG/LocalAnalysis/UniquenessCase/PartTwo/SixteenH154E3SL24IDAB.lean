@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3SL24Model
 public import CFSG.Milestones.ASVolI.I2Natural
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -37,7 +38,7 @@ instance s16h_charP_GF4 : CharP GF4 2 :=
       Multiplicative.ofAdd (w.1 0, w.1 1, w.2) := rfl
 
 theorem s16h_sl24_sqrt_eq_sq (t : GF4) : burnsideI23x_sqrt GF4 t = t ^ 2 := by
-  apply burnsideI23x_sq_injective
+  apply eq_of_sq_eq_sq
   rw [burnsideI23x_sqrt_sq]
   have h : (t ^ 2) ^ 2 = t := by revert t; decide
   exact h.symm

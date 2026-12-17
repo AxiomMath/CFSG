@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Step0
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.Stage2.Local.P34Stmt
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -15,14 +18,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12
 section Sylow
 
 variable {G : Type} [Group G]
-
-theorem mem_smul_sylow_iff (Q : Sylow 2 G) (g x : G) :
-    x ∈ ((g • Q : Sylow 2 G) : Subgroup G) ↔ g⁻¹ * x * g ∈ (Q : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, mem_pointwise_smul_iff_inv_smul_mem]
-  have : (MulAut.conj g)⁻¹ • x = g⁻¹ * x * g := by
-    rw [MulAut.smul_def]
-    simp
-  rw [this]
 
 variable [Finite G] {z : G} {k : Kind} {S : Subgroup G}
 
@@ -42,7 +37,7 @@ theorem exists_conj_mem_S (hctx : Stage2Ctx G z k S) {u : G} (hu : IsPGroup 2 �
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q P
   refine ⟨g, ?_⟩
   have hmem : g * u * g⁻¹ ∈ ((g • Q : Sylow 2 G) : Subgroup G) := by
-    rw [mem_smul_sylow_iff]
+    rw [cor2Beta_b4_mem_smul]
     have := hQ (mem_zpowers u)
     simpa [mul_assoc] using this
   rw [hg, hP] at hmem
@@ -55,38 +50,34 @@ theorem isConj_of_isCentralInvolution (hctx : Stage2Ctx G z k S) {x : G} (hx : I
   obtain ⟨P, hP⟩ := exists_sylow_S hctx
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S' P
   have hmem : g * x * g⁻¹ ∈ ((g • S' : Sylow 2 G) : Subgroup G) := by
-    rw [mem_smul_sylow_iff]
+    rw [cor2Beta_b4_mem_smul]
     simpa [mul_assoc] using hxS'
   rw [hg, hP] at hmem
   have hcomm : ∀ s ∈ S, s * (g * x * g⁻¹) = (g * x * g⁻¹) * s := by
     intro s hs
     have hs' : g⁻¹ * s * g ∈ (S' : Subgroup G) := by
       have : s ∈ ((g • S' : Sylow 2 G) : Subgroup G) := by rw [hg, hP]; exact hs
-      exact (mem_smul_sylow_iff S' g s).1 this
+      exact (cor2Beta_b4_mem_smul S' g s).1 this
     have := hxc _ hs'
     calc s * (g * x * g⁻¹) = g * ((g⁻¹ * s * g) * x) * g⁻¹ := by group
       _ = g * (x * (g⁻¹ * s * g)) * g⁻¹ := by rw [this]
       _ = (g * x * g⁻¹) * s := by group
   have hord : orderOf (g * x * g⁻¹) = 2 := by
     rw [← hx2]
-    exact (orderOf_eq_of_isConj' (isConj_iff.2 ⟨g, rfl⟩)).symm
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (isConj_iff.2 ⟨g, rfl⟩)).symm
   have hz := hctx.data.base.zcen _ hmem hcomm hord
   rw [isConj_iff]
   refine ⟨g⁻¹, ?_⟩
   rw [← hz]
   group
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf_eq_two {u : G} (hu : orderOf u = 2) : IsPGroup 2 ↥(zpowers u) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu, pow_one])
-
 theorem exists_nonCentral_in_S (hctx : Stage2Ctx G z k S) {x' : G} (hx2 : orderOf x' = 2)
     (hx : ¬ IsConj z x') : ∃ x ∈ S, IsNonCentralInvolution x := by
-  obtain ⟨g, hg⟩ := exists_conj_mem_S hctx (isPGroup_zpowers_of_orderOf_eq_two hx2)
+  obtain ⟨g, hg⟩ := exists_conj_mem_S hctx (isPGroup_zpowers_of_two hx2)
   have hconj : IsConj x' (g * x' * g⁻¹) := isConj_iff.2 ⟨g, rfl⟩
   refine ⟨g * x' * g⁻¹, hg, ?_, fun hc => hx ?_⟩
   · rw [← hx2]
-    exact (orderOf_eq_of_isConj' hconj).symm
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hconj).symm
   · exact (isConj_of_isCentralInvolution hctx hc).trans hconj.symm
 
 end Sylow
@@ -127,17 +118,6 @@ section Choice
 variable {G : Type} [Group G] [Finite G] {z : G}
 
 omit [Finite G] in
-theorem exists_prop27_x (h : ∃ x₀ ∈ Cen z, IsNonCentralInvolution x₀) :
-    ∃ x ∈ Cen z, IsNonCentralInvolution x ∧
-      (Ixz z x ≠ ⊥ ∨ ∀ x' ∈ Cen z, IsNonCentralInvolution x' → Ixz z x' = ⊥) := by
-  by_cases hex : ∃ x' ∈ Cen z, IsNonCentralInvolution x' ∧ Ixz z x' ≠ ⊥
-  · obtain ⟨x', hx'C, hx'nc, hI⟩ := hex
-    exact ⟨x', hx'C, hx'nc, Or.inl hI⟩
-  · push Not at hex
-    obtain ⟨x₀, hx₀C, hx₀nc⟩ := h
-    exact ⟨x₀, hx₀C, hx₀nc, Or.inr hex⟩
-
-omit [Finite G] in
 theorem exists_sylow_T {x : G} (hx : x ∈ Cen z) (hz2 : orderOf z = 2) :
     ∃ T : Subgroup G, CFSG.ABGLocalTools.IsSylowOf 2 T (centralizer ({x} : Set G)) ∧ z ∈ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -147,7 +127,7 @@ theorem exists_sylow_T {x : G} (hx : x ∈ Cen z) (hz2 : orderOf z = 2) :
   have hz' : orderOf (⟨z, hzC⟩ : ↥(centralizer ({x} : Set G))) = 2 := by
     rw [← hz2]
     exact (Subgroup.orderOf_coe _).symm
-  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_orderOf_eq_two hz').exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_two hz').exists_le_sylow
   refine ⟨(Q : Subgroup ↥(centralizer ({x} : Set G))).map (centralizer ({x} : Set G)).subtype, ⟨Q, rfl⟩, ?_⟩
   exact ⟨⟨z, hzC⟩, hQ (mem_zpowers _), rfl⟩
 

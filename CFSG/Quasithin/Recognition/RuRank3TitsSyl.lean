@@ -8,14 +8,12 @@ public meta import CFSG.Sporadic.Schreier.TitsInv
 public meta import CFSG.Sporadic.Schreier.TitsAbel
 public meta import CFSG.Sporadic.Schreier.RuOrbit
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
 public import Certificates.Certificate2264
 public import Certificates.Certificate2266
 public import Certificates.Certificate2268
-public import Certificates.Certificate2270
 public import CFSG.Quasithin.Recognition.RuRank3TitsSylInputs
-public import Certificates.Certificate7051
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.SporSch.Tits.Glue7051
 
 public section
 
@@ -54,14 +52,6 @@ theorem ncard_labelClass {n : ℕ} (lab : Array ℕ) (c : ℕ) :
   · intro m hm
     simp only [List.mem_toFinset, List.mem_filter, List.mem_range, beq_iff_eq] at hm
     exact ⟨⟨m, hm.1⟩, by simp [hm.2], rfl⟩
-
-theorem titsPA_orbit_check :
-    orbCheck 1755 titsPAGens = true ∧ labCount 1755 titsPALab titsPALab[0]! = 1 ∧
-    titsPALab[1]! = titsPALab[2]! ∧ labCount 1755 titsPALab titsPALab[1]! = 2 ∧
-    (allLt 1755 fun x => x == 0 || x == 1 || x == 2 ||
-      decide (8 ≤ labCount 1755 titsPALab titsPALab[x]!)) = true ∧
-    (titsGenArrs[1]!)[0]! = 0 :=
-  Certificates.certificate7051
 
 @[expose] noncomputable def titsPAGen (k : ℕ) : Equiv.Perm (Fin 1755) :=
   if k < 3 then titsSGen k else titsGen 1
@@ -112,7 +102,7 @@ theorem orbit_titsPA
     (x : Fin 1755) :
     MulAction.orbit titsPA x = {y : Fin 1755 | titsPALab[(y : ℕ)]! = titsPALab[(x : ℕ)]!} := by
   rw [← genSubgroup_titsPA]
-  exact orbit_eq_orbLab titsPAGens_rep titsPA_orbit_check.1 x
+  exact orbit_eq_orbLab titsPAGens_rep CertificateChecks.KernelSporSch.Glue7051.c7051.1 x
 
 theorem ncard_orbit_titsPA
     (x : Fin 1755) :
@@ -136,14 +126,14 @@ theorem titsPA_fixed_iff
     have h1 : labCount 1755 titsPALab titsPALab[(x : ℕ)]! = 1 := by
       rw [← ncard_orbit_titsPA, hsing, Set.ncard_singleton]
     by_contra hx0
-    have := allLt_spec titsPA_orbit_check.2.2.2.2.1 x.2
+    have := allLt_spec CertificateChecks.KernelSporSch.Glue7051.c7051.2.2.2.2.1 x.2
     simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at this
     rcases this with ((h0 | h6) | h9) | h8
     · exact hx0 (Fin.ext h0)
-    · rw [show (x : ℕ) = 1 from h6, titsPA_orbit_check.2.2.2.1] at h1
+    · rw [show (x : ℕ) = 1 from h6, CertificateChecks.KernelSporSch.Glue7051.c7051.2.2.2.1] at h1
       exact absurd h1 (by norm_num)
-    · rw [show (x : ℕ) = 2 from h9, ← titsPA_orbit_check.2.2.1,
-        titsPA_orbit_check.2.2.2.1] at h1
+    · rw [show (x : ℕ) = 2 from h9, ← CertificateChecks.KernelSporSch.Glue7051.c7051.2.2.1,
+        CertificateChecks.KernelSporSch.Glue7051.c7051.2.2.2.1] at h1
       exact absurd h1 (by norm_num)
     · rw [h1] at h8
       omega
@@ -151,7 +141,7 @@ theorem titsPA_fixed_iff
     have h2 : titsGen 1 0 = 0 := by
       apply Fin.ext
       rw [← titsGen1_rep 0]
-      exact titsPA_orbit_check.2.2.2.2.2
+      exact CertificateChecks.KernelSporSch.Glue7051.c7051.2.2.2.2.2
     rcases hg with hg | hg
     · exact (mem_titsH_iff.1 (titsS_le_titsH hg)).2
     · have h1 : (g * (titsGen 1)⁻¹) 0 = 0 := (mem_titsH_iff.1 (titsS_le_titsH hg)).2
@@ -190,7 +180,7 @@ theorem fixes_zero_of_card
     exact (titsPA_fixed_iff 0).2 rfl _ hg
   have hdvd : 4096 ∣ Nat.card (MulAction.stabilizer H (0 : Fin 1755)) := by
     have := Subgroup.card_dvd_of_le hle
-    rwa [card_subgroupOf_eq hPA, card_titsPA] at this
+    rwa [natCard_subgroupOf hPA, card_titsPA] at this
   have hcard : O.ncard * Nat.card (MulAction.stabilizer H (0 : Fin 1755)) = 20480 := by
     rw [← MulAction.index_stabilizer, mul_comm, Subgroup.card_mul_index, hH]
   have hO5 : O.ncard ∣ 5 := by
@@ -238,7 +228,7 @@ theorem fixes_zero_of_card
       have := Set.ncard_le_ncard horb (Set.toFinite _)
       rwa [Set.ncard_sdiff_singleton_of_mem hmem0, hO5'] at this
     rw [ncard_orbit_titsPA] at hle4
-    have := allLt_spec titsPA_orbit_check.2.2.2.2.1 x.2
+    have := allLt_spec CertificateChecks.KernelSporSch.Glue7051.c7051.2.2.2.2.1 x.2
     simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at this
     rcases this with ((h0 | h6) | h9) | h8
     · exact absurd (Fin.ext h0) hx0
@@ -269,7 +259,7 @@ theorem eq_stabilizer_zero_of_card
 theorem card_titsPASylow :
     Nat.card (titsPASylow : Subgroup titsA) = 4096 := by
   show Nat.card (titsPA.subgroupOf titsA) = 4096
-  rw [card_subgroupOf_eq titsPA_le_titsA, card_titsPA]
+  rw [natCard_subgroupOf titsPA_le_titsA, card_titsPA]
 
 theorem card_sylow_two_titsA
     (Q : Sylow 2 titsA) :

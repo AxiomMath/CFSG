@@ -39,13 +39,13 @@ theorem diagCase : DiagCase := by
   have hinn : ∀ J : Subgroup (MulAut ↥L), ⁅J, J⁆ = J →
       J ≤ (MulAut.conj : ↥L →* MulAut ↥L).range := by
     rcases hcase with ⟨hL, -⟩ | ⟨hU, -⟩
-    · obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+    · obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
       set e' : ↥L ≃* LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 4 F :=
         eL.trans ((projectiveSpecialLinearGroupEquivStatedProj 4 F).symm.trans
           (QuotientGroup.quotientMulEquivOfEq
             (LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center 4 F).symm))
       exact AZ.le_inner_of_mulEquiv e' (fun J hJ => DiagL.le_range_conj_of_perfect hJ)
-    · obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+    · obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
       have hUF : LocalAnalysis.ComponentInitial.UnitaryFieldData p f K' :=
         ⟨hp, hf, by rw [hK', ← pow_mul, mul_comm]⟩
       exact AZ.le_inner_of_mulEquiv eU (fun J hJ => DiagU.le_range_conj_of_perfect_U hUF hp2 hJ)
@@ -71,7 +71,7 @@ theorem diagCase : DiagCase := by
   obtain ⟨hJ2, hfin⟩ : 2 * Nat.card J₁ ≤ (p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1) ∧
       (β ∈ centralizer (J₁ : Set H) → ξ ∈ centralizer (J₁ : Set H) → False) := by
     rcases hcase with ⟨hL, h1⟩ | ⟨hU, h3⟩
-    · obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+    · obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
       let : Fintype F := Fintype.ofFinite F
       have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
       set e' : ↥L ≃* LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 4 F :=
@@ -82,7 +82,7 @@ theorem diagCase : DiagCase := by
       have := DiagL.diag_L4 hC (by rw [hFq]; exact h1) e' hαα hα1 hαc hJL hJC hJp
         (by rw [hF, e4]; exact hcard) hs hs2 (by rw [hF]; exact hsq) hy hys
       rwa [hF, e4] at this
-    · obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+    · obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
       have hUF : LocalAnalysis.ComponentInitial.UnitaryFieldData p f K' :=
         ⟨hp, hf, by rw [hK', ← pow_mul, mul_comm]⟩
       exact DiagU.diag_U4 hUF hC hp2 h3 eU hαα hα1 hαc hJL hJC hJp hcard hs hs2 hsq hy hys

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.FLcFlag
 public import Mathlib.Algebra.Module.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,10 +18,6 @@ theorem card_eq_of_bijective {G : Type} [Group G] {U : Subgroup G} {n : ℕ}
     {β : ↥U →* Multiplicative (Vt n)} (hi : Function.Injective β) (hs : Function.Surjective β) :
     Nat.card ↥U = 2 ^ n := by
   rw [Nat.card_congr (Equiv.ofBijective β ⟨hi, hs⟩), card_multiplicative_Vt]
-
-theorem zmod_two_eq_one_of_mul_eq_one {x y : ZMod 2} (h : x * y = 1) : x = 1 := by
-  revert x y
-  decide
 
 theorem exists_mat_of_mulEquiv {n : ℕ} (φ : Multiplicative (Vt n) ≃* Multiplicative (Vt n)) :
     ∃ g : SLt n, ∀ v : Vt n, Multiplicative.toAdd (φ (Multiplicative.ofAdd v)) = mat g *ᵥ v := by

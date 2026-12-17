@@ -58,7 +58,7 @@ private theorem r920l2_mem_uniqueSet_of_card_eq_prime {D : Data G} {L D₃ A : S
       rw [← hj] at this
       simpa [MulAut.conj_apply] using Subgroup.mem_subgroupOf.1 this
   rw [heq]
-  exact conj_mem_uniqueSet hXmem (CFSG.Open.IsSubnormal.le c.mem.1 j.2)
+  exact UC22.uc22s13a_conj_mem_uniqueSet hXmem (CFSG.Open.IsSubnormal.le c.mem.1 j.2)
 
 private theorem r920l2_mem_uniqueSet_of_card_three {D : Data G} {L D₃ A : Subgroup G} {n : ℕ}
     (c : R920CfgL2 D L D₃ A n) {E : Subgroup G} (hEL : E ≤ L) (hE : Nat.card E = 3) :
@@ -145,7 +145,7 @@ private theorem r920l2_normalizer_le_img9_of_pGroup {D : Data G} {L H : Subgroup
     rw [← hBmap]
     exact Subgroup.map_mono hB₁le
   have hP₁GM : P₁.map H.subtype ≤ D.M :=
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+    PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup
       D.maxLocal hBmem hBP₁G hP₁Gpg
   have hP₁Guniq : P₁.map H.subtype ∈ uniqueSet D.M :=
     CFSG.LocalAnalysis.RankThreeUC.mem_uniqueSet_of_le hBmem hBP₁G hP₁GM

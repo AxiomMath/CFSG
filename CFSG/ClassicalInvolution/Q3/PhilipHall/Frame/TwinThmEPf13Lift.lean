@@ -118,7 +118,7 @@ theorem e189_bar_noExit {n : ℕ} (hE : Q3T8.Asc77.E189Sect) (hcit : CIT3Below n
     intro h
     apply hne
     have hn : t ∈ Subgroup.normalizer ((satU (.sl2 3 1) LK uK : Subgroup Y) : Set Y) :=
-      mem_normalizer_of_conjSub_eq h
+      Sec13.e4_mem_normalizer_of_conjSub_eq h
     rw [ExactSylow.normalizer_eq hΩ h2 hex hKl hK hLK.le_sat] at hn
     exact conjSub_eq_of_mem_normalizer hn
   have hconcl := hE n hΛl hih Y hlt (liftFam Λ) hHM hgen hAΛ _ hKl _ hJl z t hzKl htJl hzt hnel

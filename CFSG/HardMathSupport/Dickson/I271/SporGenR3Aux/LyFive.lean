@@ -49,7 +49,7 @@ theorem isLocallyOneBalancedAbs_Ly_five (hOut : SporadicOuterLeTwo) (hBr : Spora
     (he : Nonempty (S ≃* (TauCeti.CFSGIndex.sporadic .Ly).Group)) :
     IsLocallyOneBalancedAbs 5 S := by
   have := hS
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hOutS : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) ≤ 2 :=
     hOut S hS hnab .Ly he
   obtain ⟨h1, h2⟩ := sporadicOnePairHolds_Ly_five

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Vol2.Ch6Vocab
 public import CFSG.Quasithin.Background.E3Defs
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -71,9 +73,9 @@ theorem omegaOneCenterOf_le_of_isMaxElemAbelian [Finite G] {j : ℕ} {P A : Subg
   have hcomm : ∀ d ∈ D, ∀ a ∈ A, d * a = a * d := fun d hd a ha =>
     (mem_centralizer_of_mem_omegaOneCenterOf hd (hAJ ha)).symm
   have hDA : IsElemAbelian 2 (D ⊔ A) :=
-    B2F.isElemAbelian_sup_of_commute (B2F.isElemAbelian_omegaOneCenterOf _) hA.2.1 hcomm
+    B2F.isElemAbelian_sup_of_commute (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _) hA.2.1 hcomm
   have hDP : D ⊔ A ≤ P :=
-    sup_le ((omegaOneCenterOf_le _).trans (thompsonJk_le j P)) hA.1
+    sup_le ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans (thompsonJk_le j P)) hA.1
   have heq : A = D ⊔ A :=
     Subgroup.eq_of_le_of_card_ge le_sup_right (hA.2.2 _ hDP hDA)
   rw [heq]
@@ -243,31 +245,15 @@ theorem le_normalizer_wGen (j : ℕ) {P Q K : Subgroup G}
       rw [mem_cjSub]; simpa [mul_assoc] using hx
     exact key g⁻¹ (K.inv_mem hg) h1
 
-theorem mem_normalizer_of_cjSub_eq {g : G} {X : Subgroup G} (h : cjSub g X = X) :
-    g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : g * x * g⁻¹ ∈ cjSub g X := by rw [mem_cjSub]; simpa [mul_assoc] using hx
-    rwa [h] at h1
-  · intro hx
-    rw [← h, mem_cjSub] at hx
-    simpa [mul_assoc] using hx
-
-theorem le_normalizer_thompsonJ (S : Subgroup G) :
-    S ≤ Subgroup.normalizer (thompsonJ S : Set G) := fun _ hg =>
-  mem_normalizer_of_cjSub_eq (cjSub_thompsonJ (Subgroup.le_normalizer hg))
-
 section Dichotomy
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
 theorem perfectCore_le_twoResidual (H : Subgroup Γ) : perfectCore H ≤ twoResidual H := by
-  obtain ⟨T, hT, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup Γ) ≤ H) IsPGroup.of_bot
+  obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup Γ) ≤ H) IsPGroup.of_bot
   refine perfectCore_le_of_sup_solvable (twoResidual_le H)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer (twoResidual_le H)).2
-      (le_normalizer_twoResidual H)) ?_ (E1.isSolvable_of_isPGroup_two hT.2.1)
+      (le_normalizer_twoResidual H)) ?_ (H13.S126T2.isSolvable_of_isPGroup hT.2.1)
   rw [sup_comm]
   exact (sup_twoResidual_eq hT).symm
 
@@ -329,7 +315,7 @@ theorem dichotomy {S B D X : Subgroup Γ} (hE : E1.EOne Γ B ∨ E1.ETwo Γ S B)
           have : x ^ p ^ a = 1 := congrArg Subtype.val ha
           rw [this]
           exact Subgroup.one_mem _
-        refine E1.mem_of_pow_mem_of_coprime ?_ ha' hk
+        refine mem_of_pow_mem_of_pow_mem ?_ ha' hk
         exact Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
       have hPC : Pb ≤ C.map π := by
         calc Pb ≤ twoResidual Xb := hPres
@@ -441,7 +427,7 @@ theorem twoResidual_le_iSup {j : ℕ} {H P A K : Subgroup G} (hP : IsSylowIn 2 P
   have hKH : K ≤ H := hK.1
   have hDA : D ≤ A := omegaOneCenterOf_le_of_isMaxElemAbelian hAmax
   have hDK : D ≤ K := hDA.trans hAK
-  have hDel : IsElemAbelian 2 D := B2F.isElemAbelian_omegaOneCenterOf _
+  have hDel : IsElemAbelian 2 D := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hPK : IsSylowIn 2 (P ⊓ K) K := hK.2.2.1
   have hKQ : K ≤ Subgroup.normalizer (Q : Set G) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K
   have hQK : Q ≤ K := CFSG.LieType.BorelTits.pCoreOf_le 2 K
@@ -450,7 +436,7 @@ theorem twoResidual_le_iSup {j : ℕ} {H P A K : Subgroup G} (hP : IsSylowIn 2 P
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hQK).2 hKQ) hQ2).trans inf_le_left
   have hcardA : ∀ B : Subgroup G, B ≤ P → IsElemAbelian 2 B → Nat.card B ≤ Nat.card A :=
     fun B hBP hB => hA.2.2 B (hBP.trans hP.le) hB
-  have hA₁ : A₁ ∈ wFam j P Q := ⟨inf_le_right, B2F.isElemAbelian_mono inf_le_left hA.2.1,
+  have hA₁ : A₁ ∈ wFam j P Q := ⟨inf_le_right, Fan86.Sigma3.elem_mono inf_le_left hA.2.1,
     fun B hBP hB => (hcardA B hBP hB).trans hAcard⟩
   set W := wGen j P Q with hWdef
   have hA₁W : A₁ ≤ W := le_wGen hA₁
@@ -532,7 +518,7 @@ theorem twoResidual_le_iSup {j : ℕ} {H P A K : Subgroup G} (hP : IsSylowIn 2 P
       · exact Or.inl h
       · exact Or.inr h
     have hD2 : IsPGroup 2 (D.subgroupOf K) :=
-      (B2F.isPGroup_of_isElemAbelian hDel).of_equiv (Subgroup.subgroupOfEquivOfLe hDK).symm
+      (G92.isPGroup_two_of_elem hDel).of_equiv (Subgroup.subgroupOfEquivOfLe hDK).symm
     have hXK' : twoResidual (X.subgroupOf K) ≤
         Subgroup.centralizer (CFSG.Open.pCore 2 ↥K : Set ↥K) := by
       intro y hy
@@ -585,12 +571,12 @@ theorem twoResidual_le_iSup {j : ℕ} {H P A K : Subgroup G} (hP : IsSylowIn 2 P
         (fun w hw => (Subgroup.mem_centralizer_iff.1 (hDW hd) w hw)) (hDel.2 d hd)
     have hKE : K ≤ Subgroup.normalizer (E : Set G) :=
       hKW.trans (normalizer_le_normalizer_omegaOneCenterOf W)
-    have hEel : IsElemAbelian 2 E := B2F.isElemAbelian_omegaOneCenterOf W
+    have hEel : IsElemAbelian 2 E := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian W
     have hEA₁ : IsElemAbelian 2 (E ⊔ A₁) :=
       B2F.isElemAbelian_sup_of_commute hEel hA₁.2.1 fun e he a ha =>
         (mem_centralizer_of_mem_omegaOneCenterOf he (hA₁W ha)).symm
     have hEA₁H : E ⊔ A₁ ≤ H :=
-      sup_le (((omegaOneCenterOf_le W).trans hWQ).trans (hQP.trans hP.le))
+      sup_le (((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le W).trans hWQ).trans (hQP.trans hP.le))
         (inf_le_left.trans (hAP.trans hP.le))
     have hrelE : A₁.relIndex E ≤ 2 ^ j := by
       have h3 := Subgroup.relIndex_mul_card A₁ (E ⊔ A₁)
@@ -648,7 +634,7 @@ theorem e5_2_centralizer {j : ℕ} {H P : Subgroup G} (hP : IsSylowIn 2 P H) (hH
       rw [← hKeq]
       refine sup_le ?_ ((twoResidual_le_iSup hP hA hAP hK).trans le_sup_right)
       exact le_sup_of_le_left (le_inf (inf_le_right.trans hK.1)
-        (inf_le_left.trans (le_normalizer_thompsonJ P)))
+        (inf_le_left.trans (H13.A5BaumHyp.T_le_normalizer_thompsonJ P)))
 
 end Core
 

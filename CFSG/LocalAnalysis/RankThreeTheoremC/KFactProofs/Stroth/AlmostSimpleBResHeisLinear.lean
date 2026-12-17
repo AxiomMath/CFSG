@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_3
 
 public section
 
@@ -61,14 +63,6 @@ private theorem map_eq_self_of_fixed {K : Type} [Field K] (σ : K ≃+* K)
   apply Matrix.SpecialLinearGroup.ext
   intro i j
   simp [h i j]
-
-private theorem zpow_eq_zpow_mod_three {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1)
-    (k : ℤ) : x ^ k = x ^ (k % 3) := by
-  have h3z : x ^ (3 : ℤ) = 1 := by simpa using hx
-  have hk : k = k % 3 + 3 * (k / 3) := by omega
-  calc x ^ k = x ^ (k % 3 + 3 * (k / 3)) := by rw [← hk]
-    _ = x ^ (k % 3) * (x ^ (3 : ℤ)) ^ (k / 3) := by rw [_root_.zpow_add, _root_.zpow_mul]
-    _ = x ^ (k % 3) := by rw [h3z, _root_.one_zpow, mul_one]
 
 theorem exists_heisenberg_pair_linear {K : Type} [Field K] [Finite K] [CharP K 2] {ω : K}
     (hω : ω ^ 2 + ω + 1 = 0) (σ : K ≃+* K) (hσω : σ ω = ω) :
@@ -180,7 +174,7 @@ theorem exists_heisenberg_pair_linear {K : Type} [Field K] [Finite K] [CharP K 2
       exact v.ne_zero (by linear_combination -e)
   have hind : ∀ i j : ℤ, proj 3 K d ^ i * proj 3 K c ^ j = 1 → (3 : ℤ) ∣ i ∧ (3 : ℤ) ∣ j := by
     intro i j hij
-    rw [zpow_eq_zpow_mod_three hx1 i, zpow_eq_zpow_mod_three hx2 j] at hij
+    rw [GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hx1 i, GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hx2 j] at hij
     obtain ⟨a, ha⟩ := Int.eq_ofNat_of_zero_le (by omega : (0 : ℤ) ≤ i % 3)
     obtain ⟨b, hb⟩ := Int.eq_ofNat_of_zero_le (by omega : (0 : ℤ) ≤ j % 3)
     have ha3 : a < 3 := by omega

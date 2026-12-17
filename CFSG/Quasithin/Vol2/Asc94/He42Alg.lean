@@ -37,18 +37,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Quasithin.A94.He42Alg
 
 variable {Γ : Type*} [Group Γ]
-
-private lemma he42al_conj_self {l y : Γ} (h : l * y = y * l) : l * y * l⁻¹ = y := by
-  rw [h, mul_inv_cancel_right]
-
-private lemma he42al_zpow_cube {y : Γ} (h : y ^ 3 = 1) (k : ℤ) : (y ^ k) ^ 3 = 1 := by
-  rw [← zpow_natCast (y ^ k) 3, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
 
 private lemma he42al_cube_comm {L y₁ y₂ : Γ} (hL1 : L * y₁ * L⁻¹ = y₂)
     (hL2 : L * y₂ * L⁻¹ = (y₁ * y₂)⁻¹) :
@@ -78,7 +73,7 @@ private lemma he42al_cube_comm {L y₁ y₂ : Γ} (hL1 : L * y₁ * L⁻¹ = y�
 theorem l1_conj_y2 {y₁ y₂ l₁ : Γ} (hy : y₁ * y₂ = y₂ * y₁) (h1 : y₁ ^ 3 = 1)
     (hl₁y₁ : l₁ * y₁ = y₁ * l₁) (hl₁y₀ : l₁ * (y₁ * y₂⁻¹) * l₁⁻¹ = (y₁ * y₂⁻¹)⁻¹) :
     l₁ * y₂ * l₁⁻¹ = (y₁ * y₂)⁻¹ := by
-  have hc1 : l₁ * y₁ * l₁⁻¹ = y₁ := he42al_conj_self hl₁y₁
+  have hc1 : l₁ * y₁ * l₁⁻¹ = y₁ := conj_eq_of_comm hl₁y₁
   have hcomm : Commute y₁ y₂⁻¹ := (show Commute y₁ y₂ from hy).inv_right
   have hy1inv : y₁ * y₁ = y₁⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_three']; exact h1)
   have key : y₁ * (l₁ * y₂⁻¹ * l₁⁻¹) = (y₁ * y₂⁻¹)⁻¹ := by
@@ -100,7 +95,7 @@ theorem l1_conj_y2 {y₁ y₂ l₁ : Γ} (hy : y₁ * y₂ = y₂ * y₁) (h1 : 
 theorem l2_conj_y1 {y₁ y₂ l₂ : Γ} (hy : y₁ * y₂ = y₂ * y₁) (h2 : y₂ ^ 3 = 1)
     (hl₂y₂ : l₂ * y₂ = y₂ * l₂) (hl₂y₀ : l₂ * (y₁ * y₂⁻¹) * l₂⁻¹ = (y₁ * y₂⁻¹)⁻¹) :
     l₂ * y₁ * l₂⁻¹ = (y₁ * y₂)⁻¹ := by
-  have hc2 : l₂ * y₂ * l₂⁻¹ = y₂ := he42al_conj_self hl₂y₂
+  have hc2 : l₂ * y₂ * l₂⁻¹ = y₂ := conj_eq_of_comm hl₂y₂
   have hc2' : l₂ * y₂⁻¹ * l₂⁻¹ = y₂⁻¹ := by
     calc l₂ * y₂⁻¹ * l₂⁻¹ = (l₂ * y₂ * l₂⁻¹)⁻¹ := by group
       _ = y₂⁻¹ := by rw [hc2]
@@ -125,7 +120,7 @@ theorem l_conj_y1 {y₁ y₂ l₁ l₂ : Γ} (hy : y₁ * y₂ = y₂ * y₁) (h
     (hl₁y₁ : l₁ * y₁ = y₁ * l₁) (hl₁y₀ : l₁ * (y₁ * y₂⁻¹) * l₁⁻¹ = (y₁ * y₂⁻¹)⁻¹)
     (hl₂y₂ : l₂ * y₂ = y₂ * l₂) (hl₂y₀ : l₂ * (y₁ * y₂⁻¹) * l₂⁻¹ = (y₁ * y₂⁻¹)⁻¹) :
     (l₁ * l₂) * y₁ * (l₁ * l₂)⁻¹ = y₂ := by
-  have hc1 : l₁ * y₁ * l₁⁻¹ = y₁ := he42al_conj_self hl₁y₁
+  have hc1 : l₁ * y₁ * l₁⁻¹ = y₁ := conj_eq_of_comm hl₁y₁
   have hA : l₁ * y₂ * l₁⁻¹ = (y₁ * y₂)⁻¹ := l1_conj_y2 hy h1 hl₁y₁ hl₁y₀
   have hB : l₂ * y₁ * l₂⁻¹ = (y₁ * y₂)⁻¹ := l2_conj_y1 hy h2 hl₂y₂ hl₂y₀
   calc (l₁ * l₂) * y₁ * (l₁ * l₂)⁻¹ = l₁ * (l₂ * y₁ * l₂⁻¹) * l₁⁻¹ := by group
@@ -138,7 +133,7 @@ theorem l_conj_y2 {y₁ y₂ l₁ l₂ : Γ} (hy : y₁ * y₂ = y₂ * y₁) (h
     (hl₂y₂ : l₂ * y₂ = y₂ * l₂) (_hl₂y₀ : l₂ * (y₁ * y₂⁻¹) * l₂⁻¹ = (y₁ * y₂⁻¹)⁻¹) :
     (l₁ * l₂) * y₂ * (l₁ * l₂)⁻¹ = (y₁ * y₂)⁻¹ := by
   calc (l₁ * l₂) * y₂ * (l₁ * l₂)⁻¹ = l₁ * (l₂ * y₂ * l₂⁻¹) * l₁⁻¹ := by group
-    _ = l₁ * y₂ * l₁⁻¹ := by rw [he42al_conj_self hl₂y₂]
+    _ = l₁ * y₂ * l₁⁻¹ := by rw [conj_eq_of_comm hl₂y₂]
     _ = (y₁ * y₂)⁻¹ := l1_conj_y2 hy h1 hl₁y₁ hl₁y₀
 
 theorem l_cube_comm {y₁ y₂ l₁ l₂ : Γ} (hy : y₁ * y₂ = y₂ * y₁) (h1 : y₁ ^ 3 = 1) (h2 : y₂ ^ 3 = 1)
@@ -215,7 +210,7 @@ theorem pow_three_eq_one {y₀ l v : Γ} (_hv : v * v = 1) (hvy : v * y₀ * v�
   have hcomm : Commute (y₀ ^ b) l := he42al_zpow_cube_comm hly b
   have hw : v * l * v⁻¹ = y₀ ^ b * l := by rw [hvt, hb]
   have h1 : v * l ^ 3 * v⁻¹ = l ^ 3 := by
-    rw [← conj_pow, hw, hcomm.mul_pow, he42al_zpow_cube hy3 b, one_mul]
+    rw [← conj_pow, hw, hcomm.mul_pow, zpow_pow_three hy3 b, one_mul]
   have h3 : v * y₀ ^ a * v⁻¹ = y₀ ^ (-a) := by
     rw [← conj_zpow, hvy, zpow_neg, inv_zpow]
   rw [← ha, h3] at h1
@@ -223,7 +218,7 @@ theorem pow_three_eq_one {y₀ l v : Γ} (_hv : v * v = 1) (hvy : v * y₀ * v�
   have hg2 : y₀ ^ a * y₀ ^ a = 1 := inv_eq_iff_mul_eq_one.mp h1
   have hg1 : y₀ ^ a = 1 := by
     have e : (y₀ ^ a) ^ 3 = y₀ ^ a := by rw [pow_three', hg2, one_mul]
-    exact e.symm.trans (he42al_zpow_cube hy3 a)
+    exact e.symm.trans (zpow_pow_three hy3 a)
   exact hz (ha.symm.trans hg1)
 
 theorem conj_comm_l2 {y₁ y₂ l₂ u : Γ} (hl₂ : l₂ * l₂ = 1) (h : l₂ * y₁ * l₂⁻¹ = (y₁ * y₂)⁻¹)

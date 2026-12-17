@@ -383,3 +383,78 @@ theorem not_equiv_dual :
   simp at h0
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S4A.F
+open CFSG.Quasithin
+open CFSG.Quasithin.MS93
+open scoped Matrix
+variable {F' : Type} [Field F'] [Finite F']
+
+omit [Finite F'] in
+public theorem fixN_ne_top {E : Subgroup (SL3 F')} (hE : E ≠ ⊥) : fixN E ≠ ⊤ := by
+  intro h
+  apply hE
+  rw [eq_bot_iff]
+  intro g hg
+  rw [Subgroup.mem_bot]
+  refine eq_one_of_mulVec_eq_self fun x => ?_
+  have hx : x ∈ fixN E := by rw [h]; trivial
+  exact hx g hg
+
+end CFSG.Quasithin.MS93.S4A.F
+
+namespace CFSG.Quasithin.MS93.S45R
+open CFSG.Quasithin
+open Matrix
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem eq_zero_of_dualMat_fixed {y : Fin 3 → F} (hy : ∀ g : SL3 F, dualMat g *ᵥ y = y) :
+    y = 0 := by
+  have key : ∀ i j : Fin 3, i ≠ j → y i = 0 := by
+    intro i j hij
+    have h1 := hy (rootElt i j 1)
+    rw [dualMat_rootElt_mulVec hij, add_eq_left] at h1
+    have h2 := congrFun h1 j
+    simpa using h2
+  funext k
+  fin_cases k
+  · exact key 0 1 (by decide)
+  · exact key 1 0 (by decide)
+  · exact key 2 0 (by decide)
+
+end CFSG.Quasithin.MS93.S45R
+
+namespace CFSG.Quasithin.MS93
+open Matrix
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem mulVec_mulVec_inv (x : SL3 F) (v : Fin 3 → F) :
+    (x : Matrix (Fin 3) (Fin 3) F) *ᵥ (((x⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
+  rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, mul_inv_cancel, coe_one_SL3, Matrix.one_mulVec]
+
+end CFSG.Quasithin.MS93
+
+namespace CFSG.Quasithin.MS93.ML3
+open CFSG.Quasithin
+open Matrix
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem card_pt0 [Finite F] : Nat.card (pt0 : Submodule F (Fin 3 → F)) = Nat.card F := by
+  symm
+  refine Nat.card_congr
+    { toFun := fun a => ⟨![a, 0, 0], ⟨rfl, rfl⟩⟩
+      invFun := fun x => (x : Fin 3 → F) 0
+      left_inv := fun a => rfl
+      right_inv := fun x => Subtype.ext (by
+        funext k
+        fin_cases k
+        · rfl
+        · exact x.2.1.symm
+        · exact x.2.2.symm) }
+
+end CFSG.Quasithin.MS93.ML3

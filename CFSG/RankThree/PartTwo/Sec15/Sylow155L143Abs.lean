@@ -6,53 +6,11 @@ import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155L143
-
-theorem mul_pow_three_of_central {G : Type*} [Group G] {u v : G}
-    (hc : u * v * u⁻¹ * v⁻¹ ∈ Subgroup.center G) (hv : v ^ 3 ∈ Subgroup.center G) :
-    (u * v) ^ 3 = u ^ 3 * v ^ 3 := by
-  set c := u * v * u⁻¹ * v⁻¹ with hcdef
-  have hcz : ∀ (k : ℕ) (g : G), g * c ^ k = c ^ k * g := fun k g =>
-    Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hc k) g
-  have h1 : u * v * u⁻¹ = c * v := by rw [hcdef]; group
-  have hk : ∀ k : ℕ, u ^ k * v * (u ^ k)⁻¹ = c ^ k * v := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      calc u ^ (k + 1) * v * (u ^ (k + 1))⁻¹ = u * (u ^ k * v * (u ^ k)⁻¹) * u⁻¹ := by group
-        _ = u * (c ^ k * v) * u⁻¹ := by rw [ih]
-        _ = c ^ k * (u * v * u⁻¹) := by
-          rw [← mul_assoc u, hcz k u]
-          simp only [mul_assoc]
-        _ = c ^ (k + 1) * v := by rw [h1, ← mul_assoc, ← pow_succ]
-  have hcv : Commute c v := by
-    have := hcz 1 v
-    rw [pow_one] at this
-    exact this.symm
-  have hc3 : c ^ 3 = 1 := by
-    have h2 : u * v ^ 3 * u⁻¹ = c ^ 3 * v ^ 3 := by
-      rw [← conj_pow, h1, hcv.mul_pow]
-    have h3 : u * v ^ 3 * u⁻¹ = v ^ 3 := by
-      rw [Subgroup.mem_center_iff.mp hv u]
-      group
-    rw [h3] at h2
-    calc c ^ 3 = c ^ 3 * v ^ 3 * (v ^ 3)⁻¹ := by group
-      _ = 1 := by rw [← h2, mul_inv_cancel]
-  calc (u * v) ^ 3
-      = (u ^ 1 * v * (u ^ 1)⁻¹) * (u ^ 2 * v * (u ^ 2)⁻¹) * (u ^ 3 * v * (u ^ 3)⁻¹) * u ^ 3 := by
-        rw [pow_three']
-        group
-    _ = (c ^ 1 * v) * (c ^ 2 * v) * (c ^ 3 * v) * u ^ 3 := by rw [hk 1, hk 2, hk 3]
-    _ = (c ^ 1 * c ^ 2) * (v * v) * v * u ^ 3 := by
-        rw [hc3, one_mul, mul_assoc (c ^ 1) v, ← mul_assoc v, hcz 2 v]
-        simp only [mul_assoc]
-    _ = u ^ 3 * v ^ 3 := by
-        rw [← pow_add, show 1 + 2 = 3 from rfl, hc3, one_mul, ← pow_three']
-        exact (Subgroup.mem_center_iff.mp hv (u ^ 3)).symm
 
 structure L143Config {Y : Type*} [Group Y] (a w : Y) : Prop where
   w_mem : w ∈ Subgroup.center Y

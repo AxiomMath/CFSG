@@ -27,12 +27,12 @@ theorem exists_mem_Vt_not_mem_sup_of_SLNat (hc : Ctx M Q Z B) {t : G} (hSL : SLN
       show Nat.card (Multiplicative (Fin m → K)) = Nat.card (Fin m → K) from rfl,
       Nat.card_fun, hK, Nat.card_eq_fintype_card (α := Fin m), Fintype.card_fin]
   have hcardZ : Nat.card (Z.subgroupOf (Vt M (LB M Q B) B Z t)) = Nat.card Z :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe sec39_Z_le_Vt).toEquiv
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe aux_Z_le_Vt).toEquiv
   have hcardV : Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card Z ^ m * Nat.card Z := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Z.subgroupOf _), hcardQ, hcardZ]
   have hBcard : Nat.card B = Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have hcle := Subgroup.card_le_of_le hle
   rw [hcardV, hc.card_sup_Z, hBcard] at hcle
   have hq4 : 4 ≤ Nat.card Z := hc.hyp.q4
@@ -58,7 +58,7 @@ theorem wpoint57_caseA (hc : Ctx M Q Z B) {n : ℕ} {t : G} (h : Sec5Hyp hc n t)
     push Not at hcon
     obtain ⟨g, hg⟩ := hc.conj
     exact hc.ne (Subgroup.eq_of_le_of_card_ge (fun x hx => hcon x hx)
-      (by rw [hg, card_conjSubgroup]))
+      (by rw [hg, natCard_conjSubgroup]))
   obtain ⟨b, hbB, hbZ⟩ := hBZ
   have hbV : b ∈ Vt M (LB M Q B) B Z t := hc.B_le_Vt h.mem hbB
   have hvec0 : ∀ x : ↥(Vt M (LB M Q B) B Z t),
@@ -129,8 +129,8 @@ theorem wpoint57_caseB (h34 : Stroth34Statement) (hspread : StrothNoA2SpreadStat
     exact hle hvV
   obtain ⟨m, hm, htm, hmB⟩ := hgen
   obtain ⟨c₀, hc₀, hc₀BZ⟩ := Set.not_subset.mp hmB
-  have hc₀V : c₀ ∈ Vt M (LB M Q B) B Z t := sec39_conjB_le_Vt hm htm hc₀
-  obtain ⟨a, ha, z, hz, haz⟩ := exists_mul_of_mem_sup
+  have hc₀V : c₀ ∈ Vt M (LB M Q B) B Z t := aux_le_Vt hm htm hc₀
+  obtain ⟨a, ha, z, hz, haz⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
     (fun a (ha : a ∈ Q ⊓ QB Y) z hz => (Smith81.Z_central hc.hyp hz ha.1).symm) (hVY hc₀V)
   have hcm := hc.conj_of_mem hm
   have hazZ : a ∉ Z := fun haZ => hc₀BZ (by
@@ -159,7 +159,7 @@ theorem wpoint57_caseB (h34 : Stroth34Statement) (hspread : StrothNoA2SpreadStat
       have hpR : p ∈ Rt M (LB M Q B) t := hc.Q_le_Rt h.mem hpQ
       rw [mem_conjSubgroup] at hx
       have h1 := (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt h.mem hpR) _).mp
-        (sec39_conjB_le_Vt hm htm hx)
+        (aux_le_Vt hm htm hx)
       rwa [show p * (p⁻¹ * x * p) * p⁻¹ = x by group] at h1
     exact ⟨⟨(hVQB hxV).1, QB_le_QB_zpowers hs (hCY hx)⟩, (hVQB hxV).2⟩
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95Input18Claim
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95NonAbDiag
 public import CFSG.LocalAnalysis.GLTheoremB.BlockDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -128,7 +130,7 @@ theorem claim_card_K {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {K : Subgrou
       intro g hg k hk
       have hgC : g ∈ Subgroup.centralizer (B : Set X) := CFSG.LieType.BorelTits.pCoreOf_le 2 _ hg
       by_contra hgk
-      have hK' := isComponentOf_conj hK g
+      have hK' := RankThreeUC.S15.isComponentOf_conj_aux hK g
       have hne : K.map (MulAut.conj g).toMonoidHom ≠ K := by
         intro heq
         apply hgk
@@ -145,12 +147,12 @@ theorem claim_card_K {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {K : Subgrou
           show g * s * g⁻¹ = s
           rw [hgs]
           group
-        exact comp_comm hK' hK hne hsK' hy
+        exact RankFourTheoremC.PEmpty.P64Asm.component_commute hK' hK hne hsK' hy
       have hKE : K ≤ compE X := le_compE hK
       have hKn : (K.subgroupOf (compE X)).Normal :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hKE).2 (compE_normalizes hK)
       have hTK := fusion_inf_normal hTEf hKE hKn
-      obtain ⟨P, hP⟩ := CFSG.Goldschmidt.SStarTransport.exists_sylow_of_isSylowIn hTK
+      obtain ⟨P, hP⟩ := Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn hTK
       refine not_central_sylow_K hK hOK P ?_
       intro x hx y
       have hx' : (x : X) ∈ TE ⊓ K := by
@@ -229,7 +231,7 @@ theorem claim_card_K {p : ℕ} [hpF : Fact p.Prime] (hp2 : p ≠ 2) {K : Subgrou
             ((Subgroup.centralizer ((Q : Subgroup X) : Set X)).inv_mem hcQ)
       have hM'2 : IsPGroup 2 M' := hD2.to_le inf_le_left
       have hM'le : M' ≤ pCoreOf 2 (Subgroup.centralizer ((Q ⊔ B : Subgroup X) : Set X)) :=
-        le_pCoreOf_of_normal hM'R hM'norm hM'2
+        OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two hM'R hM'norm hM'2
       have hxM' : x ∈ M' :=
         Subgroup.mem_inf.2 ⟨hx, Subgroup.mem_centralizer_iff.2 hxQ⟩
       exact IH (hM'le hxM')
@@ -390,9 +392,9 @@ theorem commute_cpow (hp : p.Prime) {K : Subgroup X} (hK : IsComponentOf K ⊤) 
   have key : ∀ {i j : ℕ}, i < j → j < p → ∀ {k k' : X}, k ∈ K → k' ∈ K →
       cpow d i k * cpow d j k' = cpow d j k' * cpow d i k := by
     intro i j hij hjp k k' hk hk'
-    have hKi := isComponentOf_conj hK (d ^ i)
-    have hKj := isComponentOf_conj hK (d ^ j)
-    exact comp_comm hKi hKj (map_conj_ne hp hd hdK hij hjp) ⟨k, hk, rfl⟩ ⟨k', hk', rfl⟩
+    have hKi := RankThreeUC.S15.isComponentOf_conj_aux hK (d ^ i)
+    have hKj := RankThreeUC.S15.isComponentOf_conj_aux hK (d ^ j)
+    exact RankFourTheoremC.PEmpty.P64Asm.component_commute hKi hKj (map_conj_ne hp hd hdK hij hjp) ⟨k, hk, rfl⟩ ⟨k', hk', rfl⟩
   rcases lt_or_gt_of_ne hij with h | h
   · exact key h hjp hk hk'
   · exact (key h hip hk' hk).symm
@@ -751,28 +753,6 @@ theorem mem_inducedAutGroup {W K : Subgroup X} {φ : MulAut ↥K} :
     exact ⟨⟨w, hw⟩, hwW, rfl⟩
 
 omit [Finite X] in
-theorem normalizerMonoidHom_apply_coe' {K : Subgroup X} {w : X}
-    (hw : w ∈ Subgroup.normalizer (K : Set X)) (k : ↥K) :
-    ((K.normalizerMonoidHom ⟨w, hw⟩ k : ↥K) : X) = w * k * w⁻¹ := rfl
-
-omit [Finite X] in
-theorem normalizerMonoidHom_eq_one_iff {K : Subgroup X} {w : X}
-    (hw : w ∈ Subgroup.normalizer (K : Set X)) :
-    K.normalizerMonoidHom ⟨w, hw⟩ = 1 ↔ w ∈ Subgroup.centralizer (K : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h k hk
-    have := congrArg (fun f : MulAut ↥K => ((f ⟨k, hk⟩ : ↥K) : X)) h
-    simp only [normalizerMonoidHom_apply_coe', MulAut.one_apply] at this
-    calc k * w = (w * k * w⁻¹) * w := by rw [this]
-      _ = w * k := by group
-  · intro h
-    ext k
-    rw [normalizerMonoidHom_apply_coe', MulAut.one_apply]
-    calc w * (k : X) * w⁻¹ = (k : X) * w * w⁻¹ := by rw [← h k k.2]
-      _ = k := by group
-
-omit [Finite X] in
 theorem inducedAutGroup_eq_bot_iff {W K : Subgroup X}
     (hW : W ≤ Subgroup.normalizer (K : Set X)) :
     inducedAutGroup W K = ⊥ ↔ W ≤ Subgroup.centralizer (K : Set X) := by
@@ -781,13 +761,13 @@ theorem inducedAutGroup_eq_bot_iff {W K : Subgroup X}
     have hmem : K.normalizerMonoidHom ⟨w, hW hw⟩ ∈ inducedAutGroup W K :=
       mem_inducedAutGroup.2 ⟨w, hW hw, hw, rfl⟩
     rw [h, Subgroup.mem_bot] at hmem
-    exact (normalizerMonoidHom_eq_one_iff (hW hw)).1 hmem
+    exact (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff (hW hw)).1 hmem
   · intro h
     rw [eq_bot_iff]
     intro φ hφ
     obtain ⟨w, hw, hwW, rfl⟩ := mem_inducedAutGroup.1 hφ
     rw [Subgroup.mem_bot]
-    exact (normalizerMonoidHom_eq_one_iff hw).2 (h hwW)
+    exact (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff hw).2 (h hwW)
 
 end B4
 

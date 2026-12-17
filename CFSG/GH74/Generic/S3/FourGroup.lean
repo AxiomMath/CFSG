@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.S3.Prop21Leaves
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -326,7 +329,7 @@ theorem cycFour_psl {K : Type} [Field K] (h2 : (2 : K) ≠ 0) :
     (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 K) ?_
   refine CycFour.of_central_cube (QuotientGroup.mk' (center SL(3, K))) (QuotientGroup.mk'_surjective _)
     (fun z hz => by rwa [QuotientGroup.ker_mk'] at hz)
-    (fun z hz => CFSG.GH74.GLS.LU.center_pow_three z (by rwa [QuotientGroup.ker_mk'] at hz))
+    (fun z hz => center_pow_three z (by rwa [QuotientGroup.ker_mk'] at hz))
     (cycFour_sl3 h2)
 
 theorem cycFour_psu {K : Type} [Field K] {p f : ℕ}
@@ -355,18 +358,6 @@ theorem cycFour_psu {K : Type} [Field K] {p f : ℕ}
   exact CycFour.of_mulEquiv
     (CFSG.ClassicalGroups.UnitaryFlag.unitaryPSUEquiv hU (n := 3) (by norm_num)) hY
 
-theorem eq_one_of_odd_center {L : Type*} [Group L] (hodd : Odd (Nat.card (center L))) {z : L}
-    (hz : z ∈ center L) (hzz : z * z = 1) : z = 1 := by
-  have h1 : orderOf z ∣ Nat.card (center L) := Subgroup.orderOf_dvd_natCard (center L) hz
-  have h2 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hzz)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exfalso
-    rw [h] at h1
-    obtain ⟨k, hk⟩ := hodd
-    obtain ⟨m, hm⟩ := h1
-    omega
-
 theorem b_L3_fourgroup : B_L3_fourgroup := by
   intro G _ _ t p f ht hp hp2 hq5 L hL hodd hmod a b haL hbL ha hb hab ha1 hb1 hne
   have hcyc : CycFour ↥L := by
@@ -376,7 +367,7 @@ theorem b_L3_fourgroup : B_L3_fourgroup := by
     rcases ht with rfl | rfl
     · obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psl_data hmod
       exact CycFour.of_mulEquiv e.symm
-        (cycFour_psl (Ring.two_ne_zero (ringChar_ne_two_of_card_pow hp hp2 hF)))
+        (cycFour_psl (Ring.two_ne_zero (ringChar_ne_two_of_card hp hp2 hF)))
     · obtain ⟨-, hf, F, _, _, hF, ⟨e⟩⟩ := lieModel_psu_data hmod
       have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f F :=
         ⟨hp, hf, by rw [hF, ← pow_mul, mul_comm]⟩

@@ -12,19 +12,12 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 variable {A0 A1 A2 X Xi S Si : Module.End (ZMod 2) V}
 
 omit [Finite V] in
-theorem Wt49.cube_A1_A2sq (hW : Wt49 A0 A1 A2 X Xi S Si) : (A1 * A2 ^ 2) ^ 3 = 1 := by
-  have hc : Commute A1 (A2 ^ 2) :=
-    Commute.pow_right (show Commute A1 A2 from hW.comm12) 2
-  rw [hc.mul_pow 3, hW.cube1, one_mul, ← pow_mul, show 2 * 3 = 3 * 2 by norm_num, pow_mul,
-    hW.cube2, one_pow]
-
-omit [Finite V] in
 theorem Wt49.A1_eq_A2_on_inf (hW : Wt49 A0 A1 A2 X Xi S Si) :
     ∀ v ∈ LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 (A1 * A2 ^ 2)),
       A1 v = A2 v := by
   intro v hv
   have hb : (A1 * A2 ^ 2) v = v :=
-    (mem_range_e2_iff (A1 * A2 ^ 2) (Wt49.cube_A1_A2sq hW) v).mp hv.2
+    (mem_range_e2_iff (A1 * A2 ^ 2) (Wt49.cube_mul_A1_A2sq hW) v).mp hv.2
   have hpow : A2 * A2 ^ 2 = A2 ^ 3 := by
     conv_rhs => rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ']
   have hmul : A2 * (A1 * A2 ^ 2) = A1 := by
@@ -53,7 +46,7 @@ theorem Wt49.A2_mem_inf_of_mem (hW : Wt49 A0 A1 A2 X Xi S Si) :
         _ = (A2 * A0) v := by rw [hW.comm02]
         _ = A2 (A0 v) := rfl
         _ = A2 v := by rw [hv0])
-  · exact (mem_range_e2_iff (A1 * A2 ^ 2) (Wt49.cube_A1_A2sq hW) (A2 v)).mpr (by
+  · exact (mem_range_e2_iff (A1 * A2 ^ 2) (Wt49.cube_mul_A1_A2sq hW) (A2 v)).mpr (by
       calc (A1 * A2 ^ 2) (A2 v) = A1 (A2 (A2 (A2 v))) := by
             simp only [pow_two, mul_apply_eq_comp]
         _ = A1 v := by rw [h3]
@@ -65,7 +58,7 @@ theorem Wt49.fpf_A2_on_inf (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0 A1 A2)
       A2 v = v → v = 0 := by
   intro v hv hv2
   have hb : (A1 * A2 ^ 2) v = v :=
-    (mem_range_e2_iff (A1 * A2 ^ 2) (Wt49.cube_A1_A2sq hW) v).mp hv.2
+    (mem_range_e2_iff (A1 * A2 ^ 2) (Wt49.cube_mul_A1_A2sq hW) v).mp hv.2
   have hv2sq : A2 (A2 v) = v := by rw [hv2, hv2]
   have hv1 : A1 v = v := by
     calc A1 v = A1 (A2 (A2 v)) := by rw [hv2sq]
@@ -89,22 +82,6 @@ theorem Wt49.z_apply_eq_A2_sq_of_mem (hW : Wt49 A0 A1 A2 X Xi S Si) :
     _ = A1 (A2 v) := by rw [hv0]
     _ = A2 (A2 v) := hA1A2 (A2 v) hA2mem
 
-omit [Finite V] in
-theorem Wt49.fpf_z_on_inf (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0 A1 A2) :
-    ∀ v ∈ LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 (A1 * A2 ^ 2)),
-      (A0 * A1 * A2) v = v → v = 0 := by
-  intro v hv hvZ
-  have hZeq := Wt49.z_apply_eq_A2_sq_of_mem hW v hv
-  have hA2sq : A2 (A2 v) = v := hZeq.symm.trans hvZ
-  have h3 : A2 (A2 (A2 v)) = v := by
-    have h := congrArg (fun f : Module.End (ZMod 2) V => f v) hW.cube2
-    simpa [pow_succ, mul_assoc, mul_apply_eq_comp] using h
-  have hA2v : A2 v = v := by
-    have h := congrArg (fun u => A2 u) hA2sq
-    rw [h3] at h
-    exact h.symm
-  exact Wt49.fpf_A2_on_inf hW hD v hv hA2v
-
 theorem Wt49.inf_range_e2_le_Wbz2 (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0 A1 A2) :
     LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 (A1 * A2 ^ 2)) ≤ Wbz2 A0 A1 A2 := by
   intro v hv
@@ -119,7 +96,7 @@ theorem Wt49.inf_range_e2_le_Wbz2 (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0
       rw [show (A0 * A1 * A2) w = A2 (A2 w) from Wt49.z_apply_eq_A2_sq_of_mem hW w hw]
       exact Wt49.A2_mem_inf_of_mem hW (A2 w) (Wt49.A2_mem_inf_of_mem hW w hw)
     · intro w hw hwZ
-      exact Wt49.fpf_z_on_inf hW hD w hw hwZ
+      exact Wt49.fpf_A0_A1A2sq hW hD w hw hwZ
 
 omit [Finite V] in
 theorem Wt49.comm_A0_products (hW : Wt49 A0 A1 A2 X Xi S Si) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExTwoPartE
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTrialityD4Untwist
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -66,13 +67,6 @@ theorem two_pow_dvd_of_card_fixedSubgroup_conj_eq [Finite G] {N n : ℕ}
   rw [hconst c hc1 hc2] at hdvd
   exact hP.trans hdvd
 
-theorem conj_mem_commutator_self {R : Subgroup G} {r h : G} (hr : r ∈ R) (hh : h ∈ ⁅R, R⁆) :
-    r * h * r⁻¹ ∈ ⁅R, R⁆ := by
-  have hn := commutator_subgroupOf_normal R
-  have hhR : h ∈ R := Subgroup.commutator_le_self R hh
-  have h1 := hn.conj_mem ⟨h, hhR⟩ (Subgroup.mem_subgroupOf.2 hh) ⟨r, hr⟩
-  rwa [Subgroup.mem_subgroupOf] at h1
-
 theorem card_inf_centralizer_conj_eq {R : Subgroup G} {g : G} (hg : g ∈ R) (y : G) :
     Nat.card ↥(⁅R, R⁆ ⊓ Subgroup.centralizer {g * y * g⁻¹}) =
       Nat.card ↥(⁅R, R⁆ ⊓ Subgroup.centralizer {y}) := by
@@ -106,7 +100,7 @@ theorem trialityInnerTwoPartInput
     {p f k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : k ≤ 6) : TrialityInnerTwoPartInput p f k := by
   classical
   intro J _ hm α hα hαi
-  have hadm := SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hm
+  have hadm := LieModel.admissible hm
   have hf : 1 ≤ f := hadm.2.1
   have : Fact p.Prime := ⟨hp⟩
   have hodd : Odd (p ^ f) := (hp.eq_two_or_odd'.resolve_left hp2).pow
@@ -228,7 +222,7 @@ theorem trialityInnerTwoPartInput
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβi : β ∈ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∈ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαi
   obtain ⟨c, hc⟩ := hβi
   have hc2 : c ^ 2 = 1 :=

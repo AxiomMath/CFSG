@@ -27,9 +27,9 @@ theorem natural_data_sp4_gen {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} 
   classical
   obtain ⟨K, hKf, hKfin, hK, π, hπ⟩ := hn
   obtain ⟨hinv, -, -, -⟩ := mem_irrPlus_top_iff.1 hW
-  have hLW : L ≤ stabSub W := B1.le_stabSub_of_invariant hinv
+  have hLW : L ≤ stabSub W := le_stabSub_of_forall hinv
   have hLZ : L ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hinv (isInv_fixV L))
+    le_stabSub_of_forall (isInv_inf hinv (isInv_fixV L))
   let σ := B5.secHom L hLW hLZ
   have hσ : ∀ l, σ l ∈ autSec L W (W ⊓ fixV L) := fun l => by
     have : σ l ∈ σ.range := ⟨l, rfl⟩

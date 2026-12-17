@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.Balance.Theorem5Core
 public import CFSG.ClassicalInvolution.Balance.BootstrapLevi
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyCanon
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -176,18 +178,6 @@ theorem exists_depTriple_of_distinctCentralTriple {K : Subgroup G} {z : G}
       (hc 0 2 (by decide)) (hc 1 2 (by decide)) (hd 0 1 (by decide)) (hd 0 2 (by decide))
       (hd 1 2 (by decide))⟩
 
-theorem injective_vec3 {α : Type*} {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    Function.Injective ![a, b, c] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp at h ⊢ <;>
-    first
-      | exact hab h
-      | exact hac h
-      | exact hbc h
-      | exact hab h.symm
-      | exact hac h.symm
-      | exact hbc h.symm
-
 theorem distinctCentralTriple_of_commuting (hp2 : p ≠ 2) (hf : 0 < f) {K : Subgroup G} {z : G}
     (hz : IsClassicalMember p f K z) (hA2 : ¬ A2Configuration z K) {a b c : G}
     (ha : ∃ g : G, a = g * z * g⁻¹) (hb : ∃ g : G, b = g * z * g⁻¹)
@@ -229,7 +219,7 @@ theorem distinctCentralTriple_of_commuting (hp2 : p ≠ 2) (hf : 0 < f) {K : Sub
       funext i
       fin_cases i <;> simp
     rw [this]
-    exact injective_vec3 hab hac hbc
+    exact vec3_injective hab hac hbc
 
 structure AxisData (p f : ℕ) [Fact p.Prime] (Ω : Set (Subgroup G)) (K₁ K₂ K₃ : Subgroup G)
     (z₁ z₂ z₃ t₁ t₂ t₃ w : G) : Prop where

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AC43a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A702
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A770k
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -76,7 +77,7 @@ theorem mem_pCoreOf_of_commute_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4
   have hNn : (N.subgroupOf Kb).Normal :=
     (Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)).subgroupOf Kb
   have hNZ : ∀ z ∈ N, ∀ l ∈ Kb, z * l = l * z := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqK (N.subgroupOf Kb)
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqK (N.subgroupOf Kb)
       with hZ | hT
     · intro z hz l hl
       have h1 := Subgroup.mem_center_iff.mp (hZ (show (⟨z, hNKb hz⟩ : ↥Kb) ∈ N.subgroupOf Kb
@@ -92,7 +93,7 @@ theorem mem_pCoreOf_of_commute_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4
       obtain ⟨n₀, ⟨hn₀k, -⟩, hn₀⟩ := hxN
       apply hx1
       have h2 : ((n₀⁻¹ * ⟨x, hKH hxK⟩ : ↥H) : G) ∈ pCoreOf 2 H := by
-        rw [← mk_pCore_eq_one_iff, map_mul, map_inv, hn₀, inv_mul_cancel]
+        rw [← NF314pt.yo2_mk_one_iff, map_mul, map_inv, hn₀, inv_mul_cancel]
       have h3 := C.act_eq_one_of_mem h2
       rw [map_mul, map_inv, MonoidHom.mem_ker.mp hn₀k, inv_one, one_mul] at h3
       exact h3
@@ -142,7 +143,7 @@ theorem mem_pCoreOf_of_commute_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4
   rw [CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot] at hDb
   have h1 := hDb htD
   rw [Subgroup.mem_bot] at h1
-  exact (mk_pCore_eq_one_iff ⟨t, htH⟩).mp h1
+  exact (NF314pt.yo2_mk_one_iff ⟨t, htH⟩).mp h1
 
 theorem autK_ne_bot_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) :
     C.autK ≠ ⊥ := by
@@ -160,7 +161,7 @@ theorem isQuasisimple_autK_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h
 theorem pCoreOf_range_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) :
     pCoreOf 2 C.act.range = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut (Hat V H W)) := finite_mulAut
+  have : Finite (MulAut (Hat V H W)) := TopW.finite_mulAut
   set R := pCoreOf 2 C.act.range with hR
   have hRT : R ≤ C.autT := F7.isSylowTwoOf_pCoreOf_le C.isSylowTwoOf_autT
   have hRn : C.act.range ≤ Subgroup.normalizer (R : Set (MulAut (Hat V H W))) :=
@@ -174,7 +175,7 @@ theorem pCoreOf_range_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 
       refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun g hg => ?_
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨hRn (C.autK_le hg), Subgroup.le_normalizer hg⟩
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqK
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqK
       ((R ⊓ C.autK).subgroupOf C.autK) with hZ | hT
     · intro z hz l hl
       have h1 := Subgroup.mem_center_iff.mp (hZ (show (⟨z, hz.2⟩ : ↥C.autK) ∈

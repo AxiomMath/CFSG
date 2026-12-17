@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.KE.LangDescent
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.LieType.Chevalley.DiagonalFieldActorData
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -111,7 +112,7 @@ theorem baseChangeGL_mem_adjointGroup_of_mem_inndiag {L : Type} [Field L] [IsAlg
     (ι : K →+* L) {w : ModGL τ K} (hw : w ∈ inndiagGroup τ K) :
     baseChangeGL ι w ∈ adjointGroup τ L := by
   obtain ⟨b, j, hj, rfl⟩ := hw
-  rw [map_mul, baseChangeGL_rootDiagUnit]
+  rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   exact mul_mem (exceptional_Lang_adjoint_diagonal_lift τ L _).1
     (baseChangeGL_mem_adjointGroup ι hj)
 
@@ -166,7 +167,7 @@ theorem exists_conj_eq_inndiagFieldAut_frob {ℓ f e p : ℕ} [Fact ℓ.Prime] [
   have : CharP L ℓ := charP_of_injective_algebraMap (algebraMap K L).injective ℓ
   have hTp : T ^ p = 1 := by
     refine RingEquiv.ext fun c => ?_
-    rw [ringEquiv_pow_apply, RingAut.one_apply]
+    rw [ringAut_pow_apply, RingAut.one_apply]
     have hit : ∀ n : ℕ, (⇑T)^[n] c = c ^ ((ℓ ^ e) ^ n) := by
       intro n
       induction n with
@@ -186,7 +187,7 @@ theorem exists_conj_eq_inndiagFieldAut_frob {ℓ f e p : ℕ} [Fact ℓ.Prime] [
     intro w
     apply Subtype.ext
     rw [hS, coe_inndiagEmbed, coe_inndiagEmbed, coe_inndiagFieldAut,
-      units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
   have hiterS : ∀ (n : ℕ) (g : adjointGroup τ L), (((S ^ n) g : adjointGroup τ L) :
       ModGL τ L) = Units.map (entrywiseHom ((iterateFrobenius L ℓ e) ^ n)) g := by
@@ -230,3 +231,32 @@ end Lang
 end RecipeExcLang
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.ExcUntw
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.StandardType.RecipeExcLang
+open CFSG.ComponentClassification.OuterAutomorphisms
+open scoped MatrixGroups
+
+public theorem exists_inndiag_of_mem_inner {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ}
+    (β : MulAut ↥(adjointGroup τ K)) (hβinn : β ∈ inner ↥(adjointGroup τ K))
+    (hβp : β ^ p = 1) (hβ1 : β ≠ 1) :
+    ∃ h ∈ inndiagGroup τ K, (∀ c : adjointGroup τ K, (β c : ModGL τ K) = h * c * h⁻¹) ∧
+      h ^ p = 1 ∧ h ≠ 1 := by
+  obtain ⟨g, rfl⟩ := hβinn
+  have hgp : g ^ p = 1 := by
+    have : MulAut.conj (g ^ p) = MulAut.conj 1 := by rw [map_pow, hβp, map_one]
+    exact mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot this
+  refine ⟨(g : ModGL τ K), adjointGroup_le_inndiagGroup g.2, fun c => ?_, ?_, ?_⟩
+  · simp [MulAut.conj_apply]
+  · rw [← Subgroup.coe_pow, hgp]
+    rfl
+  · intro h1
+    apply hβ1
+    have : g = 1 := Subtype.ext h1
+    rw [this, map_one]
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.ExcUntw

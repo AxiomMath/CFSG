@@ -80,7 +80,7 @@ theorem lyons_actual_column_facts [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b
     rw [ht4] at this
     exact absurd (Nat.le_of_dvd (by norm_num) this) (by norm_num)
   have hzy : Commute z (y : G) :=
-    (mem_centralizer_zpowers_iff.mp y.2)
+    (BrauerLinearThree.mem_centralizer_zpowers_iff.mp y.2)
   obtain ⟨localBasis⟩ := finiteIrreducibleCharacterBasis_exists
     (G := Subgroup.centralizer (Subgroup.zpowers z : Set G))
   obtain ⟨localPrincipal, hlocalPrincipal⟩ := finiteIrreducibleCharacterBasis_contains_irreducible

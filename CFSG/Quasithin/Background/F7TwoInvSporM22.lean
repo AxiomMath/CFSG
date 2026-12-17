@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvSporOut
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Outer
 public import CFSG.Quasithin.Background.F7TwoInvSporGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
+import Certificates.Kernel.SporSch.Mathieu.M22OFacts
 
 public section
 
@@ -12,14 +15,14 @@ open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Sporadic.Schrei
   CFSG.Sporadic.Schreier.Native CFSG.ComponentClassification.OuterAutomorphisms
 
 theorem m22_closure_eq_top : Subgroup.closure ({m22a, m22b} : Set NativeSporadic.M22) = ⊤ :=
-  closure_pair_eq_top m22_eq _ _
+  closure_pair_top m22_eq _ _
 
 theorem m22_inner_cover
     {u : Equiv.Perm (Fin 22)} (hu : u ∈ NativeSporadic.M22) (hu2 : orderOf u = 2) :
     ∃ c ∈ NativeSporadic.M22, u = c * m22Rep1 * c⁻¹ := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, -, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr1, hro1, -, -, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -41,7 +44,7 @@ theorem m22_outer_cover_conj :
         ∃ c ∈ NativeSporadic.M22, u = c * r * c⁻¹ := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, -, -⟩ := m22_outer_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   obtain ⟨hr1, hro1, -⟩ := m22_out_rep_data1
   obtain ⟨hr2, hro2, -⟩ := m22_out_rep_data2
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -107,7 +110,7 @@ theorem invAutGen_carrier_M22 :
       InvAutGen (NativeSporadic.Carrier .M22) φ := by
   intro φ h2 h1
   by_cases hin : φ ∈ inner NativeSporadic.M22
-  · refine invAutGen_of_inner_involutory NativeSporadic.M22 {m22Rep1} m22_center_eq_bot'
+  · refine invAutGen_of_inner_involutory NativeSporadic.M22 {m22Rep1} H13.J4.center_M22
       (fun u hu ho => ?_) (fun r hr x c h => ?_) φ hin h2 h1
     · obtain ⟨c, hc, hur⟩ := m22_inner_cover hu ho
       exact ⟨_, rfl, c, hc, hur⟩
@@ -115,7 +118,7 @@ theorem invAutGen_carrier_M22 :
       subst hr
       exact m22_class_inner x c h
   · refine invAutGen_of_outer_involutory NativeSporadic.M22 m22Delta m22_delta_normalizes
-      m22_delta_sq m22_center_eq_bot' m22_delta_outer m22_mulAut_card
+      m22_delta_sq H13.J4.center_M22 m22_delta_outer m22_mulAut_card
       {m22OutRep1, m22OutRep2} m22_outer_cover_conj (fun r hr α u c hα h => ?_) φ h2 hin
     rcases hr with rfl | rfl
     · exact m22_class_out1 α u c hα h

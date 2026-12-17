@@ -43,3 +43,38 @@ end Vocabulary
             ∃! Q : Subgroup (MulAut W), Q ≤ P ∧ IsPOnePlusTwo 3 ↥Q ∧ rk ↥(commSub ⊤ Q) = 6)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open scoped commutatorElement
+
+public theorem w16g_isZ3WrZ3_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
+    (h : IsZ3WrZ3 X) : IsZ3WrZ3 Y := by
+  obtain ⟨hcard, z, b, hz, hcomm, hb, hconj, hgen⟩ := h
+  refine ⟨?_, fun i => e (z i), e b, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [← Nat.card_congr e.toEquiv, hcard]
+  · intro i; rw [← map_pow, hz i, map_one]
+  · intro i j; exact (hcomm i j).map e
+  · rw [← map_pow, hb, map_one]
+  · intro i
+    rw [← map_inv, ← map_mul, ← map_mul, hconj i]
+  · have himg : Set.range (fun i => e (z i)) ∪ {e b} =
+        (e : X →* Y) '' (Set.range z ∪ {b}) := by
+      ext y
+      simp only [Set.mem_union, Set.mem_range, Set.mem_singleton_iff, Set.mem_image]
+      constructor
+      · rintro (⟨i, rfl⟩ | rfl)
+        · exact ⟨z i, Or.inl ⟨i, rfl⟩, rfl⟩
+        · exact ⟨b, Or.inr rfl, rfl⟩
+      · rintro ⟨x, hx | rfl, rfl⟩
+        · obtain ⟨i, rfl⟩ := hx; exact Or.inl ⟨i, rfl⟩
+        · exact Or.inr rfl
+    have hmap := MonoidHom.map_closure (e : X →* Y) (Set.range z ∪ {b})
+    rw [hgen, Subgroup.map_top_of_surjective _ e.surjective] at hmap
+    rw [← himg] at hmap
+    exact hmap.symm
+
+end CFSG.LocalAnalysis.WeakClosure81

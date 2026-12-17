@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S1IdentSl2
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -11,18 +12,6 @@ namespace S1FinalSl2
 
 open CFSG Subgroup
 open scoped MatrixGroups
-
-theorem eq_one_of_sq_of_mem_odd {X : Type} [Group X] (N : Subgroup X) (hN : Odd (Nat.card N))
-    {x : X} (hx : x ∈ N) (hx2 : x * x = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hx⟩ : ↥N) ∣ Nat.card ↥N := orderOf_dvd_natCard _
-  have h2 : orderOf (⟨x, hx⟩ : ↥N) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    simpa [pow_two] using hx2
-  have h3 := Nat.dvd_gcd h1 h2
-  rw [Nat.Coprime.gcd_eq_one hN.coprime_two_right] at h3
-  have := orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
-  exact congrArg Subtype.val this
 
 theorem eq_one_of_pow_two_pow_of_mem_odd {X : Type} [Group X] (N : Subgroup X)
     (hN : Odd (Nat.card N)) {x : X} (hx : x ∈ N) (k : ℕ) (hxk : x ^ (2 ^ k) = 1) : x = 1 := by
@@ -35,18 +24,6 @@ theorem eq_one_of_pow_two_pow_of_mem_odd {X : Type} [Group X] (N : Subgroup X)
   rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_right k hN.coprime_two_right)] at h3
   have := orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
   exact congrArg Subtype.val this
-
-theorem eq_one_of_central_of_simple {Y : Type} [Group Y] (hs : IsSimpleGroup Y)
-    (hn : ∃ a b : Y, a * b ≠ b * a) {z : Y} (hz : ∀ g : Y, g * z = z * g) : z = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with hb | ht
-  · have : z ∈ Subgroup.center Y := Subgroup.mem_center_iff.2 hz
-    rw [hb] at this
-    exact this
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    apply hab
-    have : a ∈ Subgroup.center Y := by rw [ht]; exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.1 this b).symm
 
 theorem odd_card_of_no_involution {X : Type} [Group X] [Finite X] (N : Subgroup X)
     (h : ∀ x ∈ N, x * x = 1 → x = 1) : Odd (Nat.card N) := by
@@ -74,7 +51,7 @@ theorem normal_odd_le_ker {H : Type} [Group H] {F : Type} [Field F] [Fintype F]
     (hθ : Function.Surjective θ) (N : Subgroup H) [N.Normal] (hN : Odd (Nat.card N)) :
     N ≤ θ.ker := by
   classical
-  have hk : ringChar F ≠ 2 := S1IdentSl2.ringChar_ne_two hodd
+  have hk : ringChar F ≠ 2 := a2l_ringChar_ne_two hodd
   have h4 : ∃ s : Finset F, s.card = 4 := by
     obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
       (by rw [Finset.card_univ]; omega)

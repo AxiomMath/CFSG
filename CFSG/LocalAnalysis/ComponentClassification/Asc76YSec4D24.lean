@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4B3Defs
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D11
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D20
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,8 +48,8 @@ theorem rot_le_blockGrp (hΩ : Assumption41 Ω)
     hV.eq_of_isCyclic hVL'.le hVL'.isCyclic hVL'.relIndex_eq
   have hLX : L ≤ sSup Δ := le_sSup hL
   have hOX : oddCoreIn L ≤ oddCoreIn (sSup Δ) :=
-    oddCoreIn_le_oddCoreIn_of_le hLX (hΔn L hL)
-  have hoY : o ∈ blockGrp Δ (sec4W Ω S) := mem_sup_right (hOX ho)
+    RankTwoAltFive.oddCoreIn_le_of_le_of_le_normalizer hLX (hΔn L hL)
+  have hoY : o ∈ blockGrp Δ (sec4W Ω S) := Subgroup.mem_sup_right (hOX ho)
   intro v hv
   rw [← hVeq, mem_rightConjugate_iff] at hv
   have e : v = o⁻¹ * (o * v * o⁻¹) * o := by group
@@ -69,7 +71,7 @@ theorem mem_normalizer_blockGrp (hΩ : Assumption41 Ω)
     rw [rightConjugate_le_iff]
     refine sSup_le fun V ⟨_, L, hL, T, hT, hV⟩ => ?_
     rw [← rightConjugate_le_iff]
-    exact rot_le_blockGrp hΩ hnil hS hΔ hΔn ((hg L).mp hL) (isSylowOf_rightConjugate hT g)
+    exact rot_le_blockGrp hΩ hnil hS hΔ hΔn ((hg L).mp hL) (FourEight.isSylowOf_rightConjugate' hT g)
       (hV.rightConjugate g)
   have hle : AschbacherTightEmbedding.rightConjugate Y g ≤ Y := by
     have e : AschbacherTightEmbedding.rightConjugate Y g =
@@ -149,10 +151,6 @@ omit [Finite G] in
 theorem mGrp_le_normalizer (W : Subgroup G) : MGrp Ω W ≤ normalizer (W : Set G) :=
   iSup₂_le fun _ hT => hT.2
 
-omit [Finite G] in
-theorem le_mGrp {W T : Subgroup G} (hT : T ∈ DSet Ω W) : T ≤ MGrp Ω W :=
-  le_iSup₂ (f := fun T (_ : T ∈ DSet Ω W) => T) T hT
-
 theorem MinCounter.omegaOne_stronglyClosed (h22 : Asc76Lemma22) (hB3 : B3Conclusion)
     {S : Subgroup G} (hM : MinCounter Ω S) (hconn : ∀ K ∈ Ω, ∀ J ∈ Ω, J ∈ dStarComp Ω K)
     (hZ2 : ∀ S' : Subgroup G, IsSylowOf 2 S' ⊤ →
@@ -194,7 +192,7 @@ theorem MinCounter.omegaOne_stronglyClosed (h22 : Asc76Lemma22) (hB3 : B3Conclus
   have hvc : ∀ m ∈ MGrp Ω W, m * v = v * m := hZ₀c v hvZ₀
   obtain ⟨m, hmM, htz'⟩ := hfix t htN htt
   set z' := m⁻¹ * z * m with hz'def
-  have hzM : z ∈ MGrp Ω W := le_mGrp hRD hz.mem
+  have hzM : z ∈ MGrp Ω W := DSet.le_mGrp hRD hz.mem
   have hz'Z : IsZInv Ω z' := hzZ.conj hΩ m
   set z'' := g * z' * g⁻¹ with hz''def
   have hz''v : z'' * v = v * z'' := by
@@ -204,19 +202,19 @@ theorem MinCounter.omegaOne_stronglyClosed (h22 : Asc76Lemma22) (hB3 : B3Conclus
   set C := centralizer ({v} : Set G) with hCdef
   have hWC : W ≤ C := fun w hw =>
     mem_centralizer_singleton_iff.mpr (sec4W_mul_comm hΩ hS hw hvW)
-  obtain ⟨Tv, hTv, hWTv⟩ := exists_isSylowOf_le hW2 hWC
+  obtain ⟨Tv, hTv, hWTv⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hW2 hWC
   have hz''z'' : z'' * z'' = 1 := by
     obtain ⟨-, -, -, -, -, -, -, -, h⟩ := hz'Z
     calc z'' * z'' = g * (z' * z') * g⁻¹ := by rw [hz''def]; group
       _ = 1 := by rw [h]; group
   have hz''P : IsPGroup 2 (zpowers z'') :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hz''z'')
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hz''z'')
   have hz''C : zpowers z'' ≤ C := (zpowers_le).mpr (mem_centralizer_singleton_iff.mpr hz''v)
-  obtain ⟨T₂, hT₂, hz''T₂⟩ := exists_isSylowOf_le hz''P hz''C
-  obtain ⟨c₁, hc₁C, hc₁⟩ := L26.IsSylowOf.exists_conj_mem hTv hT₂
+  obtain ⟨T₂, hT₂, hz''T₂⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hz''P hz''C
+  obtain ⟨c₁, hc₁C, hc₁⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hTv hT₂
   set y := c₁⁻¹ * z'' * c₁ with hydef
   have hyTv : y ∈ Tv := (hc₁ z'').mp (hz''T₂ (mem_zpowers z''))
-  obtain ⟨S', hS', hTvS'⟩ := exists_isSylowOf_le hTv.isPGroup (le_top : Tv ≤ ⊤)
+  obtain ⟨S', hS', hTvS'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hTv.isPGroup (le_top : Tv ≤ ⊤)
   have hWS' : sec4W Ω S' = W := sec4W_eq_of_le hΩ hS hS' (hWTv.trans hTvS')
   have hyZ : IsZInv Ω y := by
     have h1 := hz'Z.conj hΩ (g⁻¹ * c₁)
@@ -262,7 +260,7 @@ theorem MinCounter.omegaOne_stronglyClosed (h22 : Asc76Lemma22) (hB3 : B3Conclus
   set K' := AschbacherTightEmbedding.rightConjugate K₀ m with hK'def
   set R' := AschbacherTightEmbedding.rightConjugate R m with hR'def
   have hK' : K' ∈ Ω := hΩ.conj_mem K₀ hK₀Ω m
-  have hR' : IsSylowOf 2 R' K' := isSylowOf_rightConjugate hR m
+  have hR' : IsSylowOf 2 R' K' := FourEight.isSylowOf_rightConjugate' hR m
   have hR'W : R' ≤ normalizer (W : Set G) := rightConjugate_le_normalizer hRW hmW
   have hz'R' : IsZOf R' z' := hz.rightConjugate m
   have hK'D : K' ∈ omegaD Ω W := ⟨hK', R', hR', hR'W⟩
@@ -294,7 +292,7 @@ theorem MinCounter.omegaOne_stronglyClosed (h22 : Asc76Lemma22) (hB3 : B3Conclus
         _ = v := by group
     rwa [e] at h1
   have hvY : v ∈ blockGrp Δ' W :=
-    mem_sup_left (zZero_subset_rotIn H hS hK' hR' hR'W hz'R' hvZ₀')
+    Subgroup.mem_sup_left (zZero_subset_rotIn H hS hK' hR' hR'W hz'R' hvZ₀')
   have htY : t ∈ blockGrp Δ' W := by
     have h1 := (mem_normalizer_iff.mp (inv_mem hhY) v).mp hvY
     rw [inv_inv, hht] at h1

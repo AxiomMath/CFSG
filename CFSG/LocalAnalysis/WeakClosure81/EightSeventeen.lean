@@ -21,7 +21,7 @@ theorem Sit813.oTwoMod_eq_inf_centralizer_uGrp (h : Sit813 V H T i A L K)
     (hNV : oTwoMod (cGrp H T) K ≤ centralizer (V : Set G)) :
     oTwoMod (cGrp H T) K = K ⊓ centralizer (uGrp V K : Set G) := by
   have hle : oTwoMod (cGrp H T) K ≤ K ⊓ centralizer (uGrp V K : Set G) :=
-    le_inf oTwoMod_le_self (h.oTwoMod_le_centralizer_uGrp hNV)
+    le_inf oTwoMod_le (h.oTwoMod_le_centralizer_uGrp hNV)
   have hBK : K ⊓ centralizer (uGrp V K : Set G) ≤ K := inf_le_left
   have key : ∀ k ∈ K, ∀ b ∈ K ⊓ centralizer (uGrp V K : Set G),
       k * b * k⁻¹ ∈ K ⊓ centralizer (uGrp V K : Set G) := by
@@ -80,7 +80,7 @@ theorem Sit813.exists_section_card_mulAut (h : Sit813 V H T i A L K) :
   let : Group X := hXgrp
   obtain ⟨e⟩ := CFSG.Quasithin.nonempty_equiv_alt5_of_isPSL_two_two_two (isL2_iff_isPSL.mp hX)
   refine ⟨X, hXgrp, φ, hφ, hker, ?_⟩
-  rw [← CFSG.GH74.GLS.LU.Local.Five.nat_card_mulAut_alternatingGroup_five]
+  rw [← RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five]
   exact Nat.card_congr (MulAut.congr e).toEquiv
 
 theorem Sit813.eight_seventeen {X Y : Subgroup G} (h : Sit813 V H T i A L K)
@@ -97,7 +97,7 @@ theorem Sit813.eight_seventeen {X Y : Subgroup G} (h : Sit813 V H T i A L K)
   have hXK : X ≤ K := hX.le.trans inf_le_left
   have hN := h.oTwoMod_eq_inf_centralizer_uGrp hNV
   have hYU : ∀ y ∈ Y, y ∈ normalizer (uGrp V K : Set G) := fun y hy =>
-    mem_normalizer_conjClosure_of_mem_normalizers (hYV hy) (hYK hy)
+    mem_normalizer_conjClosure_of_mem_normalizer_A (hYV hy) (hYK hy)
   have key : ∀ y ∈ Y, ∀ n ∈ oTwoMod (cGrp H T) K, y * n * y⁻¹ ∈ oTwoMod (cGrp H T) K := by
     intro y hy n hn
     rw [hN] at hn ⊢

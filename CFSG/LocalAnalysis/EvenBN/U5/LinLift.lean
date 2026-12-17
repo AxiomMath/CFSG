@@ -77,7 +77,7 @@ theorem linlift_exists_mem_normalizer {M Λ : Type} [Group M] [Group Λ] [Finite
   have hR₁Tt : CFSG.ABGLocalTools.IsSylowOf 2 R₁ T := hR₁S.of_le hR₁T le_top
   have hRTt : CFSG.ABGLocalTools.IsSylowOf 2 R T := hR.of_le hRT le_top
   obtain ⟨t, htT, hRt⟩ :=
-    CFSG.LocalAnalysis.EvenBN.U5.Prelim.exists_conj_of_isSylowOf hR₁Tt hRTt
+    Quasithin.SteinbergBS.isSylowOf_exists_map_conj hR₁Tt hRTt
   have hkey : ∀ h : M, h ∈ R ↔ (MulAut.conj t).symm h ∈ R₁ := fun h => by
     rw [hRt, Subgroup.mem_map_equiv]
   have hn : t * m₀ ∈ Subgroup.normalizer (R : Set M) := by

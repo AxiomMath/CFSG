@@ -34,7 +34,7 @@ theorem commutator_V0_eq_bot_of_uniqueMax {D : Data G} (h127 : R127 D) {V₀ V :
     by_contra hlt
     have hV04 : Nat.card V₀ ≤ 4 := by
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp
-        (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV0.2.2.2)
+        (Quasithin.G92.isPGroup_two_of_elem hV0.2.2.2)
       rw [hn] at hlt ⊢
       have h2 : n ≤ 2 := by
         by_contra h
@@ -119,7 +119,7 @@ theorem uniqueMax_of_mem_calLp_of_jM_four {D : Data G} {V₀ V : Subgroup G} {p 
   have hcc : conjClosure D.M K = K := uc22p2214_conjClosure_eq_of_normal hKM (h54.2 K hK.1).1
   have hnotA5 : ¬ IsAlt (Bar2 K) 5 := by
     rintro ⟨e⟩
-    have h2 : IsL2 (Bar2 K) 2 := CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e
+    have h2 : IsL2 (Bar2 K) 2 := OddStandard.Seitz77.lieModel_of_alt e
     rcases hshapeK with hL2 | hU3
     · have := (CFSG.ComponentClassification.CatLeafProof.lieModel_eq_of_isChar2LieShape h2
         S17.isChar2LieShape_PSL hL2).2.2

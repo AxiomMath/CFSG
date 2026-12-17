@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.TheoremDThreeConstrained
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -21,9 +22,9 @@ open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X] {T T₁ T₂ : Subgroup X}
 
-private theorem charTwo_sup_of_normal (hX : GNSetting X T) (K : Subgroup X) : CharTwo (K ⊔ T) := by
+public theorem charTwo_sup_of_normal (hX : GNSetting X T) (K : Subgroup X) : CharTwo (K ⊔ T) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow
+  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow
   have hQnormal : (pCoreOf 2 (⊤ : Subgroup X)).Normal := by
     rw [B6.pCoreOf_top]; infer_instance
   have hQn : (K ⊔ T) ≤ Subgroup.normalizer ((pCoreOf 2 (⊤ : Subgroup X) : Subgroup X) : Set X) :=
@@ -35,27 +36,13 @@ private theorem charTwo_sup_of_normal (hX : GNSetting X T) (K : Subgroup X) : Ch
   exact hQM (hX.charTwo ⟨Subgroup.mem_top x, Subgroup.centralizer_le hQM hx.2⟩)
 
 omit [Finite X] in
-private theorem isSubnormal_inf_normal {A B N : Subgroup X} (h : IsSubnormal A B) (hNB : N ≤ B)
-    (hN : (N.subgroupOf B).Normal) : IsSubnormal (A ⊓ N) N := by
-  induction h with
-  | refl A =>
-    rw [inf_eq_right.mpr hNB]
-    exact IsSubnormal.refl _
-  | step hAM hn _ ih =>
-    refine IsSubnormal.step (inf_le_inf_right N hAM) ?_ (ih hNB hN)
-    rw [Subgroup.normal_subgroupOf_iff hAM] at hn
-    rw [Subgroup.normal_subgroupOf_iff (inf_le_inf_right N hAM)]
-    intro x g hx hg
-    exact ⟨hn x g hx.1 hg.1, N.mul_mem (N.mul_mem hg.2 hx.2) (N.inv_mem hg.2)⟩
-
-omit [Finite X] in
-private theorem isSubnormal_top_of_le {K Y : Subgroup X} (hK : K.Normal)
+public theorem isSubnormal_top_of_le {K Y : Subgroup X} (hK : K.Normal)
     (hY : IsSubnormal Y (K ⊔ T)) (hYK : Y ≤ K) : IsSubnormal Y ⊤ := by
   have h1 : IsSubnormal (Y ⊓ K) K := isSubnormal_inf_normal hY le_sup_left (hK.subgroupOf _)
   rw [inf_eq_left.2 hYK] at h1
   exact h1.trans (IsSubnormal.step le_top (hK.subgroupOf _) (IsSubnormal.refl _))
 
-private theorem s3Factor_covered_rel (hX : GNSetting X T) (hP : IsC118Pair T T₁ T₂)
+public theorem s3Factor_covered_rel (hX : GNSetting X T) (hP : IsC118Pair T T₁ T₂)
     {K : Subgroup X} (hK : K.Normal)
     (hU : IsElemAbelian 2 (conjClosure (quasithinOmegaOneCenter T) (K ⊔ T)))
     (I : Finset (Subgroup (MulAut (IntMod (conjClosure (quasithinOmegaOneCenter T) (K ⊔ T)) hU))))
@@ -105,7 +92,7 @@ private theorem normalizer_thompsonJ_inf_mul (hX : GNSetting X T) {M : Subgroup 
     inf_le_right.trans (normalizer_le_normalizer_of_map_mulEquiv omegaOneCenterOf_map_mulEquiv J)
   have hNK : N ≤ Subgroup.normalizer (K : Set X) := fun n hn =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hn,
-      CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup E (hNE hn)⟩
+      normalizer_le_centralizer_normalizer E (hNE hn)⟩
   have hKN : K ≤ N := inf_le_left
   have hTsyl : IsSylowTwoOf T N := B6.isSylowTwoOf_mono hX.sylow hTN le_top
   have hKsyl : IsSylowTwoOf (T ⊓ K) K := B6.isSylowTwoOf_inf_normal hTsyl hKN hNK
@@ -129,7 +116,7 @@ private theorem normalizer_thompsonJ_inf_mul (hX : GNSetting X T) {M : Subgroup 
       (h1.trans (omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ T)) hk.2, hk.1.1⟩, n, ⟨?_, hn.1.1⟩,
     rfl⟩
   rw [hTK] at hn
-  exact normalizer_le_normalizer_of_characteristic_subgroupOf h2 h2c
+  exact CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2 h2c
     (Subgroup.mem_normalizer_iff.mpr (fun z => by
       simpa using (Subgroup.mem_normalizer_iff.mp hn.2 z)))
 
@@ -165,11 +152,11 @@ theorem factor_of_threeConstrained_rel (hI59 : AGL81I59) (hX : GNSetting X T)
       · exact Or.inr (hLH.trans (autI_mono hU' (le_inf h' hHM)))
     have hVT : conjClosure (quasithinOmegaOneCenter T) (K ⊔ T) ≤ T := by
       obtain ⟨hle, -, -⟩ := conjClosure_isTwoReducedIn_of_charTwo hSylM hFM (le_refl _)
-      exact hle.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hSylM))
+      exact hle.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hSylM))
     have hBS := autI_baum_le_autI_thompsonJ hMN hSylM hVT hfam hJM
       (thompsonJ_le_thompsonJ_of_isSylowTwoOf hSylM) hperm
     have hSylB : IsSylowTwoOf (autI hU' (baum T)) (autI hU' (thompsonJ (K ⊔ T))) :=
-      isSylowTwoOf_of_le_of_le hSyl (autI_mono hU' (thompsonJ_le_baum T)) hBS
+      H13.F431.D4q.StdLoc.syl_of_le hSyl (autI_mono hU' (C1GN.thompsonJ_le_baum T)) hBS
         (isPGroup_autI hU' (hX.sylow.2.1.to_le (C1GN.baum_le T)))
     intro x hx
     obtain ⟨c, hc, a, ha, b, hb, n, hn, rfl⟩ := exists_factor_of_covering hMN hSylM
@@ -179,7 +166,7 @@ theorem factor_of_threeConstrained_rel (hI59 : AGL81I59) (hX : GNSetting X T)
       (KB := Subgroup.normalizer (T₂ : Set X) ⊓ (K ⊔ T)) inf_le_right inf_le_right hcov' x hx
     refine ⟨c * a, ⟨mul_mem (Subgroup.centralizer_le hT1V hc.1) ha.1, mul_mem hc.2 ha.2⟩, b * n,
       ⟨mul_mem hb.1 ?_, mul_mem hb.2 hn.1⟩, by group⟩
-    exact normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2c hn.2
+    exact CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2c hn.2
   ·
     obtain ⟨-, hfac⟩ := h
     intro x hx

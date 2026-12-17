@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartA
 public import CFSG.Quasithin.Vol2.KGNatSL3Torus
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem tSL_mem_stabE0_iff (t : Kˣ × Kˣ) : tSL t ∈ stabE0 K ↔ t.1 = 1 := 
     exact Units.ext h0
   · intro h
     rw [h]
-    exact KGNat.vec3_eq (by simp) (by simp) (by simp)
+    exact vec3_ext (by simp) (by simp) (by simp)
 
 theorem tSL_mem_stabRow2_iff (t : Kˣ × Kˣ) : tSL t ∈ stabRow2 K ↔ t.1 * t.2 = 1 := by
   rw [mem_stabRow2, coe_tSL]
@@ -60,7 +61,7 @@ theorem tSL_mulVec_e0 (t : Kˣ × Kˣ) :
     ((tSL t : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0] =
       (t.1 : K) • ![1, 0, 0] := by
   rw [tSL_mulVec]
-  exact KGNat.vec3_eq (by simp) (by simp) (by simp)
+  exact vec3_ext (by simp) (by simp) (by simp)
 
 theorem conj_tSL_mem_stabE0 (t : Kˣ × Kˣ) {B : SpecialLinearGroup (Fin 3) K}
     (hB : B ∈ stabE0 K) : tSL t * B * (tSL t)⁻¹ ∈ stabE0 K := by
@@ -124,7 +125,7 @@ theorem tSL_mem_sc1_iff (t : Kˣ × Kˣ) :
   constructor
   · rintro ⟨-, -, h⟩
     have hB0 : uSL (0 : K) 0 1 ∈ stabE0 K := by
-      refine mem_stabE0.mpr (KGNat.vec3_eq ?_ ?_ ?_) <;>
+      refine mem_stabE0.mpr (vec3_ext ?_ ?_ ?_) <;>
         simp [coe_uSL, uMat, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
     have h1 := h _ hB0
     rw [tSL_conj_uSL, uSL_inv, uSL_mul] at h1

@@ -29,7 +29,7 @@ theorem isoQuot_of_le_sup {L R N : Subgroup G} (hLN : L ≤ N) (hNLR : N ≤ L �
   have hker : ∀ l : L, φ l = 1 ↔ (l : G) ∈ CFSG.Open.pCoreOf 2 N := by
     intro l
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      Sec18.mem_pCore_iff_mem_pCoreOf]
+      Push153.mem_pCore_iff_mem_pCoreOf]
     rfl
   have hsurj : Function.Surjective φ := by
     intro q
@@ -38,7 +38,7 @@ theorem isoQuot_of_le_sup {L R N : Subgroup G} (hLN : L ≤ N) (hNLR : N ≤ L �
     refine ⟨⟨l, hl⟩, ?_⟩
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_eq_mk']
     refine ⟨⟨l⁻¹ * n, N.mul_mem (N.inv_mem (hLN hl)) n.2⟩,
-      (Sec18.mem_pCore_iff_mem_pCoreOf _).mpr hln, ?_⟩
+      (Push153.mem_pCore_iff_mem_pCoreOf _).mpr hln, ?_⟩
     apply Subtype.ext
     simp
   have hkerle : φ.ker ≤ CFSG.pCore 2 L := by

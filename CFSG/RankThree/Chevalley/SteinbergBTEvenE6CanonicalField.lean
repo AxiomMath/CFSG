@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public noncomputable section
 
@@ -49,7 +52,7 @@ theorem even_E6_canonical_field_derived_subgroup_and_pointwise_centralizer {d m 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hdm hK
   have hσfr : σ = fr ^ d := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hfr d c]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr d c]
   have hσord : orderOf σ = m := by
     rw [hσfr, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro m rfl), hord,
       Nat.mul_div_cancel_left m (by omega)]
@@ -65,7 +68,7 @@ theorem even_E6_canonical_field_derived_subgroup_and_pointwise_centralizer {d m 
       exact Subtype.ext h.2
   have hder : ⁅MonoidHom.eqLocus δ.toMonoidHom (MonoidHom.id C),
       MonoidHom.eqLocus δ.toMonoidHom (MonoidHom.id C)⁆ = J.subgroupOf C := by
-    rw [hFδ, commutator_subgroupOf_eq (H := entrywiseFixedGroup TwistTag.E6.tag σ) inf_le_left,
+    rw [hFδ, FeitThompson.commutator_subgroupOf_eq (P := entrywiseFixedGroup TwistTag.E6.tag σ) inf_le_left,
       commutator_entrywiseFixedGroup_eq (τ := TwistTag.E6.tag) (Or.inr (Or.inr (Or.inl rfl)))]
   have hJC : J ≤ C := fun j hj => (fixedFieldImage_le hj).1
   set k := fixSubfield σ

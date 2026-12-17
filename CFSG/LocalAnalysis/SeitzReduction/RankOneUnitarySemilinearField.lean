@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySmallTwoRegular
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem exists_mul_sigma_eq [Finite E] (hσ : ∀ x, σ x = x ^ q) (hE : Nat.car
     ext
     simp [hc1]
   have hq2 : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-    rw [sq_sub_one_eq_sub_one_mul_add_one q (by omega)]
+    rw [sq_sub_one q (by omega)]
   obtain ⟨i, hi⟩ : q + 1 ∣ n := by
     rw [hq2, mul_comm n] at hdvd
     exact Nat.dvd_of_mul_dvd_mul_left (show 0 < q - 1 by omega) hdvd

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.TransportInv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.Facts
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,32 +12,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.EvenSporadicStandard.TwoHS CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {H G : Type} [Group H] [Group G]
-
-private lemma conj_comp (f : H →* G) (n : H) :
-    (MulAut.conj (f n)).toMonoidHom.comp f = f.comp (MulAut.conj n).toMonoidHom := by
-  ext y
-  simp [MulAut.conj_apply, map_mul]
-
-private lemma map_mem_normalizer (f : H →* G) {A : Subgroup H} {n : H}
-    (hn : n ∈ normalizer (A : Set H)) : f n ∈ normalizer (A.map f : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hn ⊢
-  calc (A.map f).map (MulAut.conj (f n)).toMonoidHom
-      = A.map ((MulAut.conj (f n)).toMonoidHom.comp f) :=
-        Subgroup.map_map A (MulAut.conj (f n)).toMonoidHom f
-    _ = A.map (f.comp (MulAut.conj n).toMonoidHom) := by rw [conj_comp]
-    _ = (A.map (MulAut.conj n).toMonoidHom).map f :=
-        (Subgroup.map_map A f (MulAut.conj n).toMonoidHom).symm
-    _ = A.map f := congrArg (fun X : Subgroup H => X.map f) hn
-
-private lemma mem_normalizer_of_map_mem_normalizer (f : H →* G) (hf : Function.Injective f)
-    {A : Subgroup H} {n : H} (hn : f n ∈ normalizer (A.map f : Set G)) :
-    n ∈ normalizer (A : Set H) := by
-  rw [Subgroup.mem_normalizer_iff] at hn ⊢
-  intro y
-  rw [← Subgroup.mem_map_iff_mem hf (K := A) (x := y),
-    ← Subgroup.mem_map_iff_mem hf (K := A) (x := n * y * n⁻¹),
-    show f (n * y * n⁻¹) = f n * f y * (f n)⁻¹ by rw [map_mul, map_mul, map_inv]]
-  exact hn (f y)
 
 theorem HaradaFacts.toHData {G : Type} [Group G] {t : G} (ht : orderOf t = 2)
     {E : Subgroup ↥(centralizer ({t} : Set G))} {a z b z₁ : ↥(centralizer ({t} : Set G))}
@@ -134,7 +109,7 @@ theorem HaradaFacts.toHData {G : Type} [Group G] {t : G} (ht : orderOf t = 2)
     obtain ⟨h, hBh⟩ := hF.conj_E64 B₀ hcard₀ hea₀
     refine ⟨(h : G), h.2, ?_⟩
     have hcomp : f.comp (MulAut.conj h).toMonoidHom =
-        (MulAut.conj (f h)).toMonoidHom.comp f := (conj_comp f h).symm
+        (MulAut.conj (f h)).toMonoidHom.comp f := (bmPSL_conj_comp f h).symm
     calc B = B₀.map f := hmap.symm
       _ = (ι.range.map (MulAut.conj h).toMonoidHom).map f := by rw [hBh]
       _ = ι.range.map (f.comp (MulAut.conj h).toMonoidHom) :=
@@ -171,7 +146,7 @@ theorem HaradaFacts.toHData {G : Type} [Group G] {t : G} (ht : orderOf t = 2)
         rw [Subgroup.mem_inf] at hn
         let n' : ↥(centralizer ({t} : Set G)) := ⟨n, hn.2⟩
         have hn'N : n' ∈ normalizer (ι.range : Set ↥(centralizer ({t} : Set G))) := by
-          apply mem_normalizer_of_map_mem_normalizer f hf
+          apply sec8t84h_mem_normalizer_of_map f hf
           show n ∈ normalizer (ι.range.map f : Set G)
           rw [← hι'range]
           exact hn.1
@@ -179,13 +154,13 @@ theorem HaradaFacts.toHData {G : Type} [Group G] {t : G} (ht : orderOf t = 2)
       · intro hn
         obtain ⟨n', hn'N, rfl⟩ := Subgroup.mem_map.mp hn
         rw [Subgroup.mem_inf]
-        exact ⟨by rw [hι'range]; exact map_mem_normalizer f hn'N, n'.2⟩
+        exact ⟨by rw [hι'range]; exact ka_map_mem_normalizer f hn'N, n'.2⟩
     rw [hNH, Subgroup.card_map_of_injective hf, hF.card_normalizer]
   · intro v w hv0 hvtv hw0 hwtv hl hq
     obtain ⟨n, hn, heq⟩ := hF.fuse v w hv0 hvtv hw0 hwtv hl hq
     refine ⟨(n : G), ?_, ?_⟩
     · rw [Subgroup.mem_inf]
-      exact ⟨by rw [hι'range]; exact map_mem_normalizer f hn, n.2⟩
+      exact ⟨by rw [hι'range]; exact ka_map_mem_normalizer f hn, n.2⟩
     · simpa [map_mul, map_inv, hf_coe, Harada.coordElt] using congrArg f heq
 
 end CFSG.EvenSporadicStandard.HNRecog

@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25Pf2G
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpWz
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25Pf2B
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,9 +15,7 @@ set_option autoImplicit false
 namespace CFSG.ClassicalInvolution.Q8P.Asc77.P25S
 
 open CFSG.ClassicalInvolution.Asc77.C25Y (GoodFusion)
-open CFSG.ClassicalInvolution.Asc77.C25H (zpow_eq_one_or_self)
 open CFSG.ClassicalInvolution.Asc77.C25W (InFour mem_zStarOf_centralizer_conj_iff good_of_mem_zpowers exists_sq_mem_mod exists_conj_ge_sylow)
-open CFSG.ClassicalInvolution.Asc77.C25Y (mem_closure_pair)
 open scoped commutatorElement
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -223,7 +224,7 @@ theorem no_mixed (hSq : P25_SqZ)
     obtain ⟨⟨hyV, -⟩, hyw⟩ := (Subgroup.mem_inf.mp hy) |>.imp Subgroup.mem_inf.mp id
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hyw' : y * w = w * y := Subgroup.mem_centralizer_singleton_iff.mp hyw
-    rcases mem_closure_pair h.ha2 hz2 haz' hw with h1 | h1 | h1 | h1
+    rcases mem_closure_pair_of_comm h.ha2 hz2 haz' hw with h1 | h1 | h1 | h1
     · exact absurd h1 hw1
     · rw [h1] at hyw'
       exact hyw'
@@ -234,7 +235,7 @@ theorem no_mixed (hSq : P25_SqZ)
   
   obtain ⟨x, hxJ, hx4, hxa⟩ := CFSG.ClassicalInvolution.Q3.Q3CL.l9_3 hP (conjSub g K) hJ (g * z * g⁻¹) htJ V
     hV A₄ hAV hE a haA₄ h.ha1 hΓ
-  have hxx : x * x = g * z * g⁻¹ := CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.sq_eq_of_orderOf_four htJ hxJ hx4
+  have hxx : x * x = g * z * g⁻¹ := Uniform.U4.mul_self_eq_of_orderOf_four htJ hxJ hx4
   have hx4' : x * x * x * x = 1 := by
     have h1 : x ^ 4 = 1 := by
       have := pow_orderOf_eq_one x
@@ -353,7 +354,7 @@ theorem twisted_false {hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂} {a y : G}
         _ = z := by rw [hy'sq, hzS s hs]
     have hwf : w = (w * y'⁻¹) * y' := by group
     have hf := hy'c s hs
-    rcases mem_closure_pair ha2 hz2 haz' hf with h | h | h | h
+    rcases mem_closure_pair_of_comm ha2 hz2 haz' hf with h | h | h | h
     · have : w = y' := by rw [hwf]; show (s * y' * s⁻¹ * y'⁻¹) * y' = y'; rw [h, one_mul]
       rw [this]
       exact Subgroup.mem_zpowers y'
@@ -406,7 +407,7 @@ theorem twisted_false {hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂} {a y : G}
   have hy'z' : y' ∈ Subgroup.zpowers z := hE ▸ Subgroup.mem_zpowers y'
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy'z'
   have h1 : y' * y' = 1 := by
-    rcases zpow_eq_one_or_self hz2 k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 k with h | h
     · rw [← hk, h]; simp
     · rw [← hk, h]; exact hz2
   rw [hy'sq] at h1
@@ -451,7 +452,7 @@ theorem fourExhausts_of_centExt (hExt : P25_CentExt)
   obtain ⟨y, hyA, hyF, hy2, hyc⟩ := exists_sq_mem_mod S.isPGroup inf_le_left hAn hFA hFn hFne
   have hyS : y ∈ (S : Subgroup G) := hyA.1
   have hyaF : y * a * y⁻¹ ∈ F := hFc y hyS a (Subgroup.subset_closure (by simp))
-  rcases mem_closure_pair ha2 hz2 haz' hyaF with h | h | h | h
+  rcases mem_closure_pair_of_comm ha2 hz2 haz' hyaF with h | h | h | h
   · exfalso
     apply ha1
     calc a = y⁻¹ * (y * a * y⁻¹) * y := by group

@@ -29,7 +29,7 @@ theorem pCoreOf_mcOf_fixes_U_mod_Z (S : Setting146 G T M) {H : Subgroup G} (hH :
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) H) := S.lemma_14_5_15_two hH
   have hcom : ∀ a, a ∈ conjClosure (VZ T M) H → ∀ b, b ∈ conjClosure (VZ T M) H →
       a * b = b * a :=
-    fun a ha b hb => isElemAbelian_comm hUab ha hb
+    fun a ha b hb => StandardType.a8nr_comm_of_mem hUab ha hb
   have hZU : quasithinOmegaOneCenter T ≤ conjClosure (VZ T M) H :=
     (le_conjClosure _ _).trans (le_conjClosure _ _)
   have hHZ : ∀ h ∈ H, ∀ z ∈ quasithinOmegaOneCenter T, h * z * h⁻¹ = z := by
@@ -204,8 +204,8 @@ theorem g_mem_g2_of_theta_shapeOne (S : Setting146 G T M) {PQ : Subgroup G} (_hp
   have hle := core_shapeOne S hred hdec hset hc₁ hc₂ hs₁ hK'le hK'perf hs' hcard hz'U hz'Z hcent'
   have heq : conjSub (g : G)⁻¹ K₂ = K₂ := by
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [card_conjSub']
-  have := CosetGeom.mem_normalizer_of_conjSub_eq heq
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]
+  have := mem_normalizer_of_conjSub_eq_self heq
   exact (Subgroup.inv_mem_iff _).mp this
 
 end SBc13

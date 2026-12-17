@@ -48,13 +48,6 @@ theorem fixed_free {N : Subgroup H} {x a q c : H} (hx3 : x * x * x = 1)
   rw [hfix c hc h3.symm]
   group
 
-omit [Finite H] in
-theorem conj_eq_of_mem_centralizer {a g : H} (h : g ∈ Subgroup.centralizer {a}) :
-    a * g * a⁻¹ = g := by
-  have := Subgroup.mem_centralizer_singleton_iff.1 h
-  rw [← this]
-  group
-
 theorem card_sq_le {N : Subgroup H} {x a q : H} (hx3 : x * x * x = 1)
     (hxN : ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hxinv : ∀ n ∈ N, x⁻¹ * n * x ∈ N)
     (hfix : ∀ n ∈ N, x * n * x⁻¹ = n → n = 1) (hqN : ∀ n ∈ N, q * n = n * q)
@@ -75,9 +68,9 @@ theorem card_sq_le {N : Subgroup H} {x a q : H} (hx3 : x * x * x = 1)
         _ = (u' : H)⁻¹ * ((u : H) * (x * (v : H) * x⁻¹)) * (x * (v : H) * x⁻¹)⁻¹ := by rw [hΦ']
         _ = (u' : H)⁻¹ * (u : H) := by group
     have hw1 : x * c * x⁻¹ = 1 := by
-      refine fixed_free hx3 hxinv hfix hqN haxq hcC.1 (conj_eq_of_mem_centralizer hcC.2) ?_
+      refine fixed_free hx3 hxinv hfix hqN haxq hcC.1 (EvenSmallLie.OmegaEight.Stage2.conj_eq_of_mem_centralizer hcC.2) ?_
       rw [hw]
-      exact conj_eq_of_mem_centralizer (C.mul_mem (C.inv_mem u'.2) u.2).2
+      exact EvenSmallLie.OmegaEight.Stage2.conj_eq_of_mem_centralizer (C.mul_mem (C.inv_mem u'.2) u.2).2
     have hc1 : c = 1 := by
       calc c = x⁻¹ * (x * c * x⁻¹) * x := by group
         _ = 1 := by rw [hw1]; group

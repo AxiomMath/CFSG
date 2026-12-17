@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KLiftA7Ker
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.A7Lift.NatFinal
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.A7Lift.FourCase
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,7 +37,7 @@ theorem kLiftA7_holds :
       Ls.comap (QuotientGroup.mk' (gnC T)) ≤ gnC T
   · exact (false_of_alt7_yComponent_of_gnD hX hg.c118 hLs eL hDL).elim
   · have hZ : Subgroup.center ↥Ls = ⊥ :=
-      CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv eL
+      GorensteinWalter.center_eq_bot_of_mulEquiv eL
         (alternatingGroup.center_eq_bot (by norm_num))
     obtain ⟨e⟩ := nonempty_barO2_mulEquiv_of_not_gnD_le hX hLs.1 hZ hL hDL
     exact ⟨e.trans eL⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFFModelDefs
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -10,7 +12,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace CFSG.StandardType.GGFF
 
-open CFSG.RankThree.PartTwo.Sec4.Item434Kit (vecElt pow_val_add vecElt_single vecElt_single_one)
+open CFSG.RankThree.PartTwo.Sec4.Item434Kit (vecElt vecElt_single vecElt_single_one)
 
 section Torus
 
@@ -22,7 +24,7 @@ theorem vecElt_zero (z : Fin 3 → H) : vecElt z 0 = 1 := by simp [vecElt]
 
 theorem vecElt_add (hp : ∀ i, z i ^ 3 = 1) (hc : ∀ i j, z i * z j = z j * z i)
     (v w : Fin 3 → ZMod 3) : vecElt z (v + w) = vecElt z v * vecElt z w := by
-  simp only [vecElt, Pi.add_apply, pow_val_add (hp _)]
+  simp only [vecElt, Pi.add_apply, pow_val_add_of_pow_three (hp _)]
   set p0 := z 0 ^ (v 0).val
   set p1 := z 1 ^ (v 1).val
   set p2 := z 2 ^ (v 2).val
@@ -127,16 +129,6 @@ theorem vecElt_map {H H' : Type*} [Group H] [Group H'] {F : Type*} [FunLike F H 
     vecElt (fun i => f (z i)) v = f (vecElt z v) := by
   simp [vecElt, map_mul, map_pow]
 
-theorem isConj_mulEquiv_iff {H H' : Type*} [Group H] [Group H'] (e : H ≃* H') {a b : H} :
-    IsConj (e a) (e b) ↔ IsConj a b := by
-  simp only [isConj_iff]
-  constructor
-  · rintro ⟨c, hc⟩
-    refine ⟨e.symm c, e.injective ?_⟩
-    simpa [map_mul, map_inv] using hc
-  · rintro ⟨c, hc⟩
-    exact ⟨e c, by rw [← hc]; simp [map_mul, map_inv]⟩
-
 namespace Model
 
 variable {H : Type} [Group H] {z : Fin 3 → H}
@@ -204,7 +196,7 @@ theorem mono_of_aut (h : Model H z) (α : MulAut H) (hα : ∀ v, ∃ w, α (vec
   have hconj : ∀ v w, IsConj (vecElt z (f v)) (vecElt z (f w)) ↔
       IsConj (vecElt z v) (vecElt z w) := fun v w => by
     rw [← hf, ← hf]
-    exact isConj_mulEquiv_iff α
+    exact isConj_map_iff α
   set u : Fin 3 → ZMod 3 := Pi.single i 1 with hudef
   have hu : u ≠ 0 := fun h0 => by
     have := congrFun h0 i
@@ -327,7 +319,7 @@ theorem ofMulEquiv {H' : Type} [Group H'] (e : H ≃* H') (h : Model H z) :
     refine ⟨e g, v, ?_⟩
     rw [vecElt_map, ← map_inv, ← map_mul, ← map_mul, ← hgv, MulEquiv.apply_symm_apply]
   conj_iff v w hv hw := by
-    rw [vecElt_map, vecElt_map, isConj_mulEquiv_iff]
+    rw [vecElt_map, vecElt_map, isConj_map_iff]
     exact h.conj_iff v w hv hw
   mono σ ε hε := by
     obtain ⟨k, hk⟩ := h.mono σ ε hε

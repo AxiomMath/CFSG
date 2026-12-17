@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrIso
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -57,7 +58,7 @@ theorem AutScalarTorus.of_decomp [Finite Y] (S₁ : Sylow 2 Y)
     AutScalarTorus Y := by
   refine AutScalarTorus.of_sylow S₁ fun α hα hinn => ?_
   obtain ⟨x, φ, k, hαφ, hφ, hk⟩ := hdec α hinn
-  have hαS := forall_iff_of_map_eq hα
+  have hαS := Quasithin.F112R.St84.mem_iff_of_map_eq hα
   refine ⟨k, ?_⟩
   rw [hαφ]
   exact conj_mul_power_map hab (mem_normalizer_of_conj_mul hαφ hαS hφ) hφ hk

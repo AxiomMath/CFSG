@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveQNormal
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFivePoints
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -64,7 +66,7 @@ theorem commute_of_commute_invol {k : G} (hkz : k * f J2Syl.z0 = f J2Syl.z0 * k)
       exact Commute.one_right k
     · show Commute k (f s)
       refine hku (f s) (mem_map_of_mem f hs) (by rw [← map_mul, hs2, map_one]) fun hm => ?_
-      rcases eq_one_or_eq_of_mem_zpowers_of_sq hfz2 hm with h1 | h1
+      rcases mem_zpowers_involution hfz2 hm with h1 | h1
       · exact hs1 (hf (by rw [h1, map_one]))
       · exact hsz (hf h1)
   have hcz : ∀ b : Bool, Commute k (f (if b then J2Syl.z0 else 1)) := by
@@ -95,7 +97,7 @@ theorem card_invol_map_R :
   set F : {r : J2Syl // r ∈ J2Syl.R ∧ r * r = 1 ∧ r ≠ 1 ∧ r ≠ J2Syl.z0} →
       {y : J2Syl.R.map f // (y : G) * y = 1 ∧ (y : G) ∉ zpowers (f J2Syl.z0)} := fun r =>
     ⟨⟨f r.1, mem_map_of_mem f r.2.1⟩, by rw [← map_mul, r.2.2.1, map_one], fun hm => by
-      rcases eq_one_or_eq_of_mem_zpowers_of_sq hfz2 hm with h1 | h1
+      rcases mem_zpowers_involution hfz2 hm with h1 | h1
       · have h1' : f r.1 = f 1 := by rw [map_one]; exact h1
         exact r.2.2.2.1 (hf h1')
       · exact r.2.2.2.2 (hf h1)⟩ with hF
@@ -195,7 +197,7 @@ theorem centralizer_inf_eq_zpowers {S Q : Subgroup G} {z : G}
       mem_centralizer_singleton_iff.mp (mem_inf.mp hl).1))
     (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd))
   have hOL : oddCoreIn L = ⊥ := by
-    have hle : oddCoreIn L ≤ C := (oddCoreIn_le L).trans inf_le_left
+    have hle : oddCoreIn L ≤ C := (Asc76X.oddCoreIn_le L).trans inf_le_left
     have hn : ((oddCoreIn L).subgroupOf C).Normal :=
       (normal_subgroupOf_iff_le_normalizer hle).mpr
         (hCL.trans (normalizer_le_normalizer_oddCoreIn L))
@@ -279,7 +281,7 @@ theorem ptAction_facts_of_eps_one
     rw [hQR']
     exact ((hinv x hJ.x_mem).mpr (Or.inr ⟨hJ.x_not_mem, hJ.x_sq⟩)).1
   have hxz : x ∉ zpowers z := fun hm => by
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hm with h1 | h1
+    rcases mem_zpowers_involution hz2 hm with h1 | h1
     · exact hJ.x_not_mem (h1 ▸ one_mem P)
     · exact hJ.x_not_mem (h1 ▸ hzP)
   have hpts : Nat.card (points Q z) = 5 := by
@@ -304,7 +306,7 @@ theorem ptAction_facts_of_eps_one
     have hkL : (k : G) ∈ C ⊓ centralizer (Q : Set G) :=
       mem_inf.mpr ⟨k.2, mem_centralizer_iff.mpr fun q hq => (hkQ q hq).symm⟩
     rw [hCQ] at hkL
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hkL with h1 | h1
+    rcases mem_zpowers_involution hz2 hkL with h1 | h1
     · exact Subtype.ext h1
     · exfalso
       rw [h1, orderOf_eq_prime (by rw [sq]; exact hz2) hz1] at hodd

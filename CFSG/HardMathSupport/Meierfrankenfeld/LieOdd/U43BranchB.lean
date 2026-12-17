@@ -67,16 +67,6 @@ theorem eq_of_le_of_index_eq {G : Type} [Group G] [Finite G] {H K : Subgroup G} 
 
 variable {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)} {S : Type} [Group S]
 
-omit [Finite W] in
-theorem index_fixV_zpowers_ne_one {b : MulAut W} (hb1 : b ≠ 1) :
-    (fixV (Subgroup.zpowers b)).index ≠ 1 := by
-  intro h1
-  apply hb1
-  have htop := Subgroup.index_eq_one.1 h1
-  ext w
-  have : w ∈ fixV (Subgroup.zpowers b) := by rw [htop]; trivial
-  exact (mem_fixV.1 this) b (Subgroup.mem_zpowers b)
-
 theorem orderOf_mk_eq_two (hodd : Odd (Nat.card (Subgroup.center ↥L))) (e : CQ L ≃* S)
     {y : ↥L} (hy2 : y * y = 1) (hy1 : y ≠ 1) : orderOf (e (QuotientGroup.mk y)) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -234,7 +224,7 @@ theorem isSmallAut_psiAut (hW : ∀ w : W, w * w = 1) (e : CQ L ≃* S) {z : Mul
           (g' : MulAut W) * (b * b) * (g' : MulAut W)⁻¹ := by group
       _ = 1 := by rw [hb2]; group
   have hc4 : (fixV (Subgroup.zpowers ((g' : MulAut W) * b * (g' : MulAut W)⁻¹))).index = 4 := by
-    rw [FFToolkit.index_fixV_conj]
+    rw [HatM22.index_fixV_conj]
     exact hb4
   exact orderOf_mul_le_five_of_index_four hW hz3 hfpf hbz hcz hb2 hc2 hb4 hc4
 
@@ -307,7 +297,7 @@ theorem false_of_inf_eq_bot (hW : ∀ w : W, w * w = 1) (hq : CFSG.IsQuasisimple
   have hinner : ∀ g ∈ L, g ≠ 1 → g * g = 1 → 16 ≤ (fixV (Subgroup.zpowers g)).index :=
     fun g hg hg1 hg2 => sixteen_le_index_of_mem hW hodd e hF1 hz3 hfpf hzL hg hg1 hg2
   have hle_of : ∀ b ∈ E, fixV E ≤ fixV (Subgroup.zpowers b) := fun b hb =>
-    QuasithinUnique.Setup.X1.fixV_anti ((Subgroup.zpowers_le).2 hb)
+    LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti ((Subgroup.zpowers_le).2 hb)
   have hmono : ∀ b ∈ E, (fixV (Subgroup.zpowers b)).index ≤ (fixV E).index := fun b hb =>
     Subgroup.index_antitone (hle_of b hb)
   have hOutE := card_le_mul_card_inf_of_outer hW hperf hirr hEN hel e hOut
@@ -474,7 +464,7 @@ theorem false_of_inf_ne_bot (hW : ∀ w : W, w * w = 1) (hq : CFSG.IsQuasisimple
   have hinner : ∀ g ∈ L, g ≠ 1 → g * g = 1 → 16 ≤ (fixV (Subgroup.zpowers g)).index :=
     fun g hg hg1 hg2 => sixteen_le_index_of_mem hW hodd e hF1 hz3 hfpf hzL hg hg1 hg2
   have hle_of : ∀ b ∈ E, fixV E ≤ fixV (Subgroup.zpowers b) := fun b hb =>
-    QuasithinUnique.Setup.X1.fixV_anti ((Subgroup.zpowers_le).2 hb)
+    LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti ((Subgroup.zpowers_le).2 hb)
   have hmono : ∀ b ∈ E, (fixV (Subgroup.zpowers b)).index ≤ (fixV E).index := fun b hb =>
     Subgroup.index_antitone (hle_of b hb)
   have hOutE := card_le_mul_card_inf_of_outer hW hperf hirr hEN hel e hOut

@@ -59,7 +59,7 @@ theorem localDeltaIn_eq_bot_of_not_le_primeFormD_three (h : UnitaryFieldData ℓ
   have hσ : orderOf (F x) = 3 :=
     orderOf_eq_prime (by rw [← map_pow, hD.2 x hxD, map_one]) hσ1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    unitary_prime_semilinear_field_descent' h hn hq hp hp2 x hxp (F x) rfl hσ
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq hp hp2 x hxp (F x) rfl hσ
   set σ := F x with hσdef
   have hpf := (dvd_and_card_fixSubfield_unitary h hp hp2 hσ).1
   set h₀ := fixSubfield_unitaryFieldData h hp hp2 hσ with hh₀

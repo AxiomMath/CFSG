@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -58,32 +59,6 @@ theorem tr3_fixed_of_disp {p : ℕ} (hp : Odd p) (α : MulAut V) (hα : α ^ p =
   obtain ⟨m, rfl⟩ := hp
   rw [pow_succ, pow_mul, h2, one_pow, one_mul] at hw
   exact mul_inv_eq_one.1 hw
-
-theorem tr3_card_sup_of_inf_eq_bot {H K : Subgroup V} (h : H ⊓ K = ⊥) :
-    Nat.card (H ⊔ K : Subgroup V) = Nat.card H * Nat.card K := by
-  let f : H × K →* V :=
-    H.subtype.comp (MonoidHom.fst H K) * K.subtype.comp (MonoidHom.snd H K)
-  have hf : Function.Injective f := by
-    rintro ⟨h₁, k₁⟩ ⟨h₂, k₂⟩ he
-    have he' : (h₁ : V) * k₁ = h₂ * k₂ := he
-    have hx : (h₂ : V)⁻¹ * h₁ = k₂ * (k₁ : V)⁻¹ := by
-      rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← he', mul_inv_cancel_right]
-    have hmem : (h₂ : V)⁻¹ * h₁ ∈ H ⊓ K :=
-      ⟨H.mul_mem (H.inv_mem h₂.2) h₁.2, hx ▸ K.mul_mem k₂.2 (K.inv_mem k₁.2)⟩
-    rw [h, mem_bot] at hmem
-    have e1 : (h₁ : V) = h₂ := by rw [inv_mul_eq_one] at hmem; exact hmem.symm
-    have e2 : (k₁ : V) = k₂ := by rw [e1] at he'; exact mul_left_cancel he'
-    exact Prod.ext (Subtype.ext e1) (Subtype.ext e2)
-  have hrange : f.range = H ⊔ K := by
-    ext x
-    rw [MonoidHom.mem_range, mem_sup]
-    constructor
-    · rintro ⟨⟨y, z⟩, rfl⟩
-      exact ⟨y, y.2, z, z.2, rfl⟩
-    · rintro ⟨y, hy, z, hz, rfl⟩
-      exact ⟨(⟨y, hy⟩, ⟨z, hz⟩), rfl⟩
-  rw [← hrange, ← Nat.card_prod]
-  exact Nat.card_congr (MonoidHom.ofInjective hf).toEquiv.symm
 
 theorem tr3_norm_fixed (ρ : A →* MulAut V) {δ : A} {p : ℕ} (hp : 0 < p) (hδ : δ ^ p = 1)
     (u : V) :
@@ -162,7 +137,7 @@ theorem tr3_index_le_of_free {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hV : ∀ 
     refine (hB _).resolve_left fun h => hcL ?_
     have e : c = c * a ^ j * (a ^ j)⁻¹ := by rw [mul_inv_cancel_right]
     rw [e]
-    exact mul_mem (mem_sup_right h) (inv_mem (mem_sup_left (pow_mem (mem_zpowers a) j)))
+    exact mul_mem (Subgroup.mem_sup_right h) (inv_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers a) j)))
   have hUbot : ∀ u ∈ U, u = 1 := by
     intro u hu
     have h1 : ∏ j ∈ Finset.range p, ∏ k ∈ Finset.range p, ρ ((c * a ^ j) ^ k) u = 1 :=
@@ -277,7 +252,7 @@ theorem tr3_claim {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hV : ∀ v : V, v ^ 
         intro x hx
         have : x ∈ U₁ ⊓ U₂ := ⟨hW₁U hx.1, hW₂U hx.2⟩
         rwa [hdisj] at this
-      rw [tr3_card_sup_of_inf_eq_bot hdisjW]
+      rw [card_sup_of_inf hdisjW]
       calc 2 ^ k ≤ 2 ^ (k₁ + k₂) := Nat.pow_le_pow_right (by norm_num) hkk
         _ = 2 ^ k₁ * 2 ^ k₂ := pow_add _ _ _
         _ ≤ Nat.card W₁ * Nat.card W₂ := Nat.mul_le_mul (hW₁k k₁ hk₁.ge) (hW₂k k₂ hk₂.ge)

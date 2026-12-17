@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcE6TwistedRe
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.DS81ExTorus
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.DS81ExTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcE6TwistedCent
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -18,13 +20,6 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Che
 set_option linter.unusedSectionVars false
 
 
-theorem prod_zpow_eq_zpow_sum_ex {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, ξ ^ f i = ξ ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, zpow_add, ih]
-
 variable {K : Type} [Field K]
 
 theorem frameTorusElt_highRoot_E6_eq (ε : Kˣ) :
@@ -35,7 +30,7 @@ theorem frameTorusElt_highRoot_E6_eq (ε : Kˣ) :
   congr 1
   funext l
   simp only [cartanChar, ← zpow_mul]
-  rw [prod_zpow_eq_zpow_sum_ex]
+  rw [prodZpowSum]
   congr 1
   revert l
   decide
@@ -110,7 +105,7 @@ theorem lie23To89At_twistedE6 : Lie23To89At .twistedE6 := by
       rw [← Nat.card_eq_fintype_card, hcard1, sq]
     rw [hσ, hσ, ← pow_mul, ← hc]
     exact FiniteField.pow_card c
-  have h89 : 89 ∣ 2 ^ f - 1 := (eightynine_dvd_two_pow_sub_one_iff f).2 h11
+  have h89 : 89 ∣ 2 ^ f - 1 := (ClArith.eightynine_dvd_two_pow_sub_one_iff f).2 h11
   obtain ⟨ε, hε⟩ := exists_unit_orderOf_eightynine (K := K) (by
     rw [hcard1]
     have := Nat.sub_dvd_pow_sub_pow (2 ^ f) 1 2

@@ -13,21 +13,6 @@ section Elementary
 
 variable {G : Type} [Group G]
 
-private theorem eq_one_of_sq_eq_one_of_odd' {x : G} (h2 : x ^ 2 = 1) (hodd : Odd (orderOf x)) :
-    x = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h2) with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr even_two)
-
-private theorem odd_orderOf_of_mem_oddCoreOf' [Finite G] {B : Subgroup G} {g : G}
-    (hg : g ∈ oddCoreOf B) : Odd (orderOf g) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card (oddCoreOf B)) := by
-    rw [oddCoreOf, Subgroup.card_map_of_injective B.subtype_injective]
-    exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := B))
-  exact hodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hg)
-
 end Elementary
 
 theorem coreStatementA8_of_holt (hHolt : CFSG.Holt.H78.HoltTheorem1) : CoreStatementA8 := by
@@ -43,7 +28,7 @@ theorem coreStatementA8_of_holt (hHolt : CFSG.Holt.H78.HoltTheorem1) : CoreState
     · rw [hL.centralizer_T_eq, hK, sup_bot_eq]
     · exfalso
       have hzK : z ∈ oddCoreOf (Subgroup.centralizer (T : Set G)) := hK ▸ Subgroup.mem_top z
-      exact hz1 (eq_one_of_sq_eq_one_of_odd' (h.wc.1.2 z hzT) (odd_orderOf_of_mem_oddCoreOf' hzK))
+      exact hz1 (M24S.eq_one_of_sq_eq_one_of_odd (h.wc.1.2 z hzT) (Holt.H78.FinalC.odd_orderOf_of_mem_oddCoreOf hzK))
   · right
     have hSz : ∀ s ∈ (S : Subgroup G), s * z = z * s := fun s hs =>
       ((hZ z (hTS hzT)).mpr (Or.inr rfl) s hs).symm

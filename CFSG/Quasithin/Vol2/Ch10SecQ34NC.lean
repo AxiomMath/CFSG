@@ -17,7 +17,7 @@ theorem exists_involution_sl2_five :
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hd : 2 ∣ Fintype.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) := by
-    rw [← Nat.card_eq_fintype_card, card_sl2_zmod]
+    rw [← Nat.card_eq_fintype_card, LocalAnalysis.UniquenessCase.PartTwo.r925_card_sl2]
     norm_num
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card 2 hd
   refine ⟨g, fun h => by rw [h, orderOf_one] at hg; exact absurd hg (by norm_num), ?_⟩

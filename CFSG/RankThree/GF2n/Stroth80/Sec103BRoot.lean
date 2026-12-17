@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec10SevenRoots
 public import CFSG.RankThree.GF2n.Stroth80.Sec8BridgeModel
 public import CFSG.RankThree.GF2n.Smith81.S81BBridge
 public import CFSG.RankThree.GF2n.Smith81.TiRootLines
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -66,10 +67,6 @@ theorem apply_mem_line_of_apply_mem_plane
     exact hcon (hker (g i e) hwi h)
   rw [hcomm j i e] at hj
   exact hj (hkill (g j e) (he j))
-
-private theorem add_self_eq_zero_of_charP (K : Type*) [Field K] [CharP K 2]
-    {E : Type*} [AddCommGroup E] [Module K E] (x : E) : x + x = 0 := by
-  rw [← two_smul K x, CharTwo.two_eq_zero (R := K), zero_smul]
 
 private theorem finrank_eq_two_of_card {K W : Type*} [Field K] [Finite K] [AddCommGroup W]
     [Module K W] [Module.Finite K W] (hW : Nat.card W = Nat.card K ^ 2) :
@@ -153,7 +150,7 @@ private theorem card_img_Vt {hc : Ctx M Q Z B} (hD : GlobalModelData M Q Z γ M�
     Nat.card ↥(M₀.img (Vt M (LB M Q B) B Z t)) = Nat.card K ^ 2 := by
   set V := Vt M (LB M Q B) B Z t
   have hVQ : V ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have h1 : Nat.card ↥V = Nat.card Z ^ (2 + 1) := SLMNat.card_Vt h2
   have h2' : Nat.card ↥V = Nat.card Z * Nat.card ↥(M₀.img V) :=
     Tim79.QuadModel.card_eq M₀ hVQ hZV
@@ -224,7 +221,7 @@ private theorem action_sub_one_sq {_hc : Ctx M Q Z B}
   rw [hge]
   have hx : e - (φ ⟨i, hLC i.2⟩ : M₀.E →ₗ[K] M₀.E) e =
       -((φ ⟨i, hLC i.2⟩ : M₀.E →ₗ[K] M₀.E) e - e) := by abel
-  rw [hx, sub_eq_add_neg, ← neg_add, add_self_eq_zero_of_charP K, neg_zero]
+  rw [hx, sub_eq_add_neg, ← neg_add, add_self_eq_zero_mod K, neg_zero]
 
 omit [Finite K] [CharP K 2] in
 private theorem action_sub_one_mem_span {hc : Ctx M Q Z B}
@@ -240,7 +237,7 @@ private theorem action_sub_one_mem_span {hc : Ctx M Q Z B}
   have hsLB : s ∈ LB M Q C := Subgroup.mem_sup_right hs
   have hqLB : q ∈ LB M Q C := sec39_Q_le_LB hq
   have hvQ : v ∈ Q := hc.Vt_le_Q t hv
-  have hsv : ⁅s, v⁆ ∈ C := Smith81.Ctx.comm_mem_of_mem_QB hC hs.1 (hVC hv)
+  have hsv : ⁅s, v⁆ ∈ C := Ctx.comm_QB_le_B hC hs.1 (hVC hv)
   have hφi : φ ⟨i, hC.LB_le_H0 i.2⟩ = φ ⟨s, hC.LB_le_H0 hsLB⟩ := by
     have h1 : (⟨i, hC.LB_le_H0 i.2⟩ : ↥(H0 M Z)) =
         ⟨s, hC.LB_le_H0 hsLB⟩ * ⟨q, hC.LB_le_H0 hqLB⟩ := Subtype.ext hi

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZTwoWr
 public import CFSG.ClassicalInvolution.Q3.AE.PermElt
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -90,7 +91,7 @@ theorem ofVec_mul_embed_mul_ofVec (ι : Fin 4 ↪ Fin n) (V : Fin n → ZMod 2) 
     · obtain ⟨i, rfl⟩ := hx
       rw [embedVec_apply, embed_vec, embedVec_apply, embed_perm, embedPerm_symm_apply]
     · rw [embedVec_of_not_mem ι _ hx, embed_vec, embedVec_of_not_mem ι _ hx, embed_perm,
-        embedPerm_symm_of_not_mem ι _ hx, add_zero, zmod_two_add_self]
+        embedPerm_symm_of_not_mem ι _ hx, add_zero, zmod2_add_self]
   · show 1 * embedPerm ι k.perm * 1 = embedPerm ι (1 * k.perm * 1)
     simp only [one_mul, mul_one]
 
@@ -105,9 +106,9 @@ theorem conj_embed_of_perm (ι : Fin 4 ↪ Fin n) (w : Wr n) (c : Equiv.Perm (Fi
     · show w.perm = 1 * w.perm
       rw [one_mul]
   have hv : (ofVec w.vec)⁻¹ = ofVec w.vec :=
-    inv_eq_of_mul_eq_one_right (TwinThinPf10.ofVec_mul_self _)
+    inv_eq_of_mul_eq_one_right (TL4.ofVec_mul_self _)
   have hv' : (ofVec fun i => w.vec (ι i))⁻¹ = ofVec fun i => w.vec (ι i) :=
-    inv_eq_of_mul_eq_one_right (TwinThinPf10.ofVec_mul_self _)
+    inv_eq_of_mul_eq_one_right (TL4.ofVec_mul_self _)
   calc w * embed ι k * w⁻¹
       = ofVec w.vec * (ofPerm w.perm * embed ι k * (ofPerm w.perm)⁻¹) * (ofVec w.vec)⁻¹ := by
         conv_lhs => rw [hw]
@@ -167,7 +168,7 @@ theorem map_conj_memBar_of_odd {β γ : Finset (Fin 6)} (hβ : β.card = 4) (hγ
     · exfalso
       obtain ⟨x₀, hx₀⟩ : β.Nonempty := Finset.card_pos.mp (by rw [hβ]; norm_num)
       have h2 := congrFun (congrArg Wr.vec h1) x₀
-      rw [mul_vec, hwsymm x₀ hx₀, hε x₀ hx₀, zmod_two_add_self] at h2
+      rw [mul_vec, hwsymm x₀ hx₀, hε x₀ hx₀, zmod2_add_self] at h2
       exact absurd (show (0 : ZMod 2) = 1 from h2) (by decide)
   obtain ⟨κ, hκ₁⟩ : ∃ κ : ZMod 2, w.vec a₁ = κ := ⟨_, rfl⟩
   have hκ₂ : w.vec a₂ = κ := by

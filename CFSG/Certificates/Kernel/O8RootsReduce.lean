@@ -1,41 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeClasses
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.KC.O8
 
 open Subgroup CFSG.EvenSmallLie.OmegaEight
-
-theorem isPGroup_zpowers_of_pow_four {G : Type*} [Group G] {x : G} (h : x ^ 4 = 1) :
-    IsPGroup 2 (zpowers x) := fun g => ⟨2, by
-  obtain ⟨n, hn⟩ := mem_zpowers_iff.1 g.2
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, ← hn, OneMemClass.coe_one, show (2 : ℕ) ^ 2 = 4 by norm_num,
-    ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]⟩
-
-theorem zpowers_le_normalizer_of_inv {G : Type*} [Group G] {x b : G} (h : x * b * x⁻¹ = b⁻¹) :
-    zpowers x ≤ normalizer (zpowers b : Set G) := by
-  have e : b = x⁻¹ * b⁻¹ * x := by rw [← h]; group
-  have h' : x⁻¹ * b * x⁻¹⁻¹ = b⁻¹ := by
-    calc x⁻¹ * b * x⁻¹⁻¹ = (x⁻¹ * b⁻¹ * x)⁻¹ := by group
-      _ = b⁻¹ := by rw [← e]
-  rw [zpowers_le, mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-    exact mem_zpowers_iff.2 ⟨-n, by rw [← inv_zpow', ← h, conj_zpow]⟩
-  · intro hg
-    obtain ⟨n, hn⟩ := mem_zpowers_iff.1 hg
-    refine mem_zpowers_iff.2 ⟨-n, ?_⟩
-    rw [← inv_zpow', ← h', conj_zpow, hn]
-    group
-
-theorem conj_pow' {G : Type*} [Group G] (a g : G) : ∀ n : ℕ, (a * g * a⁻¹) ^ n = a * g ^ n * a⁻¹
-  | 0 => by simp
-  | n + 1 => by rw [pow_succ, conj_pow' a g n, pow_succ]; group
 
 
 theorem exists_conj_sylowT {K : Subgroup (Equiv.Perm (Fin 360))} (hSK : sylowT ≤ K)
@@ -177,7 +150,7 @@ theorem outer_root_of
           group
     · have e : j⁻¹ * (a⁻¹ * c * a⁻¹⁻¹) * j * (a⁻¹ * c * a⁻¹⁻¹)⁻¹ =
           a⁻¹ * ((a * j * a⁻¹)⁻¹ * c * (a * j * a⁻¹) * c⁻¹) * a⁻¹⁻¹ := by group
-      rw [e, conj_pow', conj_pow']
+      rw [e, conj_pow_gl, conj_pow_gl]
       refine ⟨fun h => hk1 ?_, ?_⟩
       · calc ((a * j * a⁻¹)⁻¹ * c * (a * j * a⁻¹) * c⁻¹) ^ k =
             a * (a⁻¹ * ((a * j * a⁻¹)⁻¹ * c * (a * j * a⁻¹) * c⁻¹) ^ k * a⁻¹⁻¹) * a⁻¹ := by
@@ -195,11 +168,11 @@ theorem outer_root_of
       ((isPGroup_zpowers_of_pow_four hj4).to_sup_of_normal_right'
         (isPGroup_zpowers_of_pow_four (by
           rw [show (4 : ℕ) = 2 + 2 by rfl, pow_add, pow_two, huu, hx2]))
-        (zpowers_le_normalizer_of_inv he))
+        (LargeExtraspecial.S10.zpowers_le_normalizer_of_inv he))
     obtain ⟨k, hk, b, hbA, hty', hjS, hjO', hjk, hbS⟩ :=
-      toRep haA (hconj j (mem_sup_left (mem_zpowers j)))
+      toRep haA (hconj j (Subgroup.mem_sup_left (mem_zpowers j)))
     have huS : b * u * b⁻¹ ∈ sylowT := by
-      have := hbS _ (hconj u (mem_sup_right (mem_zpowers u)))
+      have := hbS _ (hconj u (Subgroup.mem_sup_right (mem_zpowers u)))
       have e : b * a⁻¹ * (a * u * a⁻¹) * (b * a⁻¹)⁻¹ = b * u * b⁻¹ := by group
       rwa [e] at this
     have huk : b * u * b⁻¹ * (b * u * b⁻¹) = repPerm k := by

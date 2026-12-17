@@ -94,11 +94,9 @@ variable {X : Subgroup (GL (Fin 6) (ZMod 2))}
 
 theorem z0_mem_cls : z₀ ∈ cls X := ⟨1, X.one_mem, by group⟩
 
-theorem z0_mem_B₀' : z₀ ∈ B₀ := Subgroup.mem_sup_right (Subgroup.mem_zpowers z₀)
-
 theorem mem_of_mem_cls (hB : B₀ ≤ X) {d : GL (Fin 6) (ZMod 2)} (hd : d ∈ cls X) : d ∈ X := by
   obtain ⟨x, hx, rfl⟩ := hd
-  exact X.mul_mem (X.mul_mem hx (hB z0_mem_B₀')) (X.inv_mem hx)
+  exact X.mul_mem (X.mul_mem hx (hB OddStandard.AltStdSmall4.GL62.z0_mem_B₀)) (X.inv_mem hx)
 
 theorem conj_mem_cls {y d : GL (Fin 6) (ZMod 2)} (hy : y ∈ X) (hd : d ∈ cls X) :
     y * d * y⁻¹ ∈ cls X := by

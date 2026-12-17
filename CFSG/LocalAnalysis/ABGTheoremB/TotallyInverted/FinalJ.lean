@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.FinalTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -12,13 +17,6 @@ open scoped Pointwise MatrixGroups
 section SL2
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem exists_ne_zero_sq_ne_one (hF : 4 ≤ Nat.card F) : ∃ a : F, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  obtain ⟨x, hx⟩ : IsCyclic Fˣ := by infer_instance
-  refine ⟨x, Units.ne_zero x, fun h ↦ ?_⟩
-  grw [Nat.card_eq_card_units_add_one F, ← orderOf_eq_card_of_forall_mem_zpowers hx,
-    orderOf_le_of_pow_eq_one zero_lt_two (Units.ext <| by simpa using h)] at hF
-  omega
 
 theorem sl2_normal_eq_top_or_le_center (hF : 4 ≤ Nat.card F) (N : Subgroup SL(2, F))
     (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center SL(2, F) := by
@@ -46,21 +44,6 @@ theorem sl2_normal_eq_top_or_le_center (hF : 4 ≤ Nat.card F) (N : Subgroup SL(
         _ = n₁ * (g₂ * n₁⁻¹ * g₂⁻¹) := by rw [hzc]; group
     rw [commutatorElement_def, e]
     exact N.mul_mem hn₁ (hN.conj_mem _ (N.inv_mem hn₁) g₂)
-
-omit [Finite F] in
-theorem sl2_eq_one_or_neg_one_of_mem_center {A : SL(2, F)}
-    (hA : A ∈ Subgroup.center SL(2, F)) : A = 1 ∨ A = -1 := by
-  obtain ⟨c, hc, hcA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin, pow_two, mul_self_eq_one_iff] at hc
-  rcases hc with rfl | rfl
-  · left
-    ext i j
-    rw [← hcA, map_one]
-    rfl
-  · right
-    ext i j
-    rw [← hcA, map_neg, map_one, Matrix.SpecialLinearGroup.coe_neg,
-      Matrix.SpecialLinearGroup.coe_one]
 
 def sl2S : SL(2, F) := ⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two]⟩
 
@@ -112,15 +95,6 @@ section J
 variable {G : Type} [Group G] [Finite G] {σ : Setting G} {r : ℕ}
 
 theorem J_le_N (hσ : σ.IsValid) (Δ : Data σ r) : Δ.J ≤ σ.N := Δ.J_le.trans hσ.L₀_le_N
-
-theorem J_inf_ON_of_deltaEps (Δ : Data σ r) (hδ : σ.DeltaEpsMinus) : Δ.J ⊓ σ.ON = ⊥ := by
-  rcases Δ.J_inf with h | ⟨hq, hh, -⟩
-  · exact h
-  · exfalso
-    rcases hδ with ⟨_, h3⟩ | ⟨h1, _⟩
-    · rw [hq] at h3
-      norm_num at h3
-    · exact h1 hh
 
 theorem odd_q (hσ : σ.IsValid) : Odd σ.q := (hσ.p_prime.odd_of_ne_two hσ.p_ne_two).pow
 
@@ -197,7 +171,7 @@ theorem J_structure (hσ : σ.IsValid) (Δ : Data σ r) (hJ : Δ.J ⊓ σ.ON = �
     Subgroup.mem_centralizer_singleton_iff.mp (J_le_N hσ Δ hj)
   have hcen : ∀ g : Δ.J, (∀ j : Δ.J, g * j = j * g) → φ g = 1 ∨ φ g = -1 := by
     intro g hg
-    apply sl2_eq_one_or_neg_one_of_mem_center
+    apply GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center
     rw [Subgroup.mem_center_iff]
     intro A
     obtain ⟨j, rfl⟩ := φ.surjective A
@@ -206,7 +180,7 @@ theorem J_structure (hσ : σ.IsValid) (Δ : Data σ r) (hJ : Δ.J ⊓ σ.ON = �
     rcases hcen ⟨σ.x, hxJ⟩ (fun j => Subtype.ext (hxc j j.2).symm) with h | h
     · exfalso
       have : (⟨σ.x, hxJ⟩ : Δ.J) = 1 := φ.injective (by rw [h, map_one])
-      exact x_ne_one hσ (congrArg Subtype.val this)
+      exact DataConstruction.x_ne_one hσ (congrArg Subtype.val this)
     · exact h
   refine ⟨hxJ, ?_, ?_⟩
   · intro N₀ hN₀ hnorm
@@ -226,7 +200,7 @@ theorem J_structure (hσ : σ.IsValid) (Δ : Data σ r) (hJ : Δ.J ⊓ σ.ON = �
     · right
       intro g hg
       have hm : φ ⟨g, hN₀ hg⟩ ∈ N₁ := ⟨⟨g, hN₀ hg⟩, hg, rfl⟩
-      rcases sl2_eq_one_or_neg_one_of_mem_center (h hm) with h1 | h1
+      rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center (h hm) with h1 | h1
       · left
         have : (⟨g, hN₀ hg⟩ : Δ.J) = 1 := φ.injective (by rw [h1, map_one])
         exact congrArg Subtype.val this
@@ -257,7 +231,7 @@ theorem J_le_of_covers (hσ : σ.IsValid) (Δ : Data σ r) (hJ : Δ.J ⊓ σ.ON 
   have hJN := J_le_N hσ Δ
   have hWnorm : Δ.J ≤ Subgroup.normalizer (W : Set G) := by
     intro j hj
-    apply mem_normalizer_of_conj_mem
+    apply od_mem_normalizer_of_conj_subset
     intro w hw
     obtain ⟨y, hy, o, ho, rfl⟩ := hcov (Δ.J_le hj)
     have hwo : o * w * o⁻¹ = w := by
@@ -269,8 +243,8 @@ theorem J_le_of_covers (hσ : σ.IsValid) (Δ : Data σ r) (hJ : Δ.J ⊓ σ.ON 
     exact Y.mul_mem (Y.mul_mem hy hw.1) (Y.inv_mem hy)
   have hYJ : Y ≤ Subgroup.normalizer (Δ.J : Set G) := hYN.trans Δ.J_normal
   have hYO : Y ≤ Subgroup.normalizer (σ.ON : Set G) := hYN.trans σ.N_le_normalizer_ON
-  have h1 := card_sup_mul_card_inf hYJ
-  have h2 := card_sup_mul_card_inf hYO
+  have h1 := nfCard_sup_mul_card_inf hYJ
+  have h2 := nfCard_sup_mul_card_inf hYO
   have hle : Y ⊔ Δ.J ≤ Y ⊔ σ.ON := by
     refine sup_le le_sup_left ?_
     intro j hj

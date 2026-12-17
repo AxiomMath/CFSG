@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.NoncentralNormalSolvable
 public import CFSG.Timmesfeld.Orders.ExceptionalWeyl
 public import CFSG.Timmesfeld.Orders.ExceptionalTwistedUnipotent
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,12 +18,6 @@ open scoped commutatorElement
 section Chevalley
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem pinnedX_pow
-    (α : Fin τ.rank → ℤ) (c : K) (n : ℕ) : pinnedX τ K α c ^ n = pinnedX τ K α (n • c) := by
-  induction n with
-  | zero => rw [pow_zero, zero_smul, pinnedX_zero]
-  | succ n ih => rw [pow_succ, ih, ← pinnedX_add, succ_nsmul]
 
 theorem heightSeries_pow_eq_one
     {p : ℕ} [CharP K p] {h : ℤ}
@@ -106,10 +101,10 @@ theorem rankThreeCent_of_height
     exact commutator_posUnipotent_heightSeries_le m (Subgroup.commutator_mem_commutator hu ha)
   have hcardA : Nat.card ((heightSeries τ K m).subgroupOf (adjointGroup τ K)) =
       Nat.card K ^ Nm := by
-    rw [card_subgroupOf_of_le hAC, (positive_root_height_series τ K).2.2.2.2.2.2 m hm, hNm]
+    rw [natCard_subgroupOf_eq_natCard_of_le hAC, (positive_root_height_series τ K).2.2.2.2.2.2 m hm, hNm]
   have hcardB : Nat.card ((heightSeries τ K (m + 1)).subgroupOf (adjointGroup τ K)) =
       Nat.card K ^ Nm1 := by
-    rw [card_subgroupOf_of_le hBC, (positive_root_height_series τ K).2.2.2.2.2.2 (m + 1)
+    rw [natCard_subgroupOf_eq_natCard_of_le hBC, (positive_root_height_series τ K).2.2.2.2.2.2 (m + 1)
       (by omega), hNm1]
   have hpq : p ≤ Nat.card K := Nat.le_of_dvd Nat.card_pos (prime_dvd_card (K := K) p)
   refine rankThreeCent_of_witness_map π hπ hU hidx hAU hBA' hAab hcomm ?_ (Or.inl ?_) hinj
@@ -302,24 +297,24 @@ theorem rankThreeCent_of_twistedHeight
     · exact mul_mem (mul_mem (mul_mem hu2 ha2) (inv_mem hu2)) (inv_mem ha2)
   have hcardA : Nat.card ((heightSeries t.tag K m ⊓ twistedFixedGroup t K σ.toRingHom).subgroupOf
       C₀) = (p ^ f) ^ Nm := by
-    rw [card_subgroupOf_of_le hAC]
+    rw [natCard_subgroupOf_eq_natCard_of_le hAC]
     have := CFSG.Timmesfeld.ExceptionalOrders.card_rootSpan_inf_twistedFixedGroup (t := t)
       (K := K) (σ := σ.toRingHom) (q := p ^ f) hσs hq
       (S := {α : Fin t.tag.rank → ℤ | IsRoot t.tag α ∧ 0 < height α ∧ m ≤ height α})
       (fun α hα => ⟨hα.1, hα.2.1⟩)
       (fun α hα => ⟨hα.1.permLattice t.cartan_perm, by
-        rw [height_permLattice]; exact hα.2⟩) heightSeriesSet_closed
+        rw [ToralSign.height_permLattice]; exact hα.2⟩) heightSeriesSet_closed
     rw [hNm] at this
     exact this
   have hcardB : Nat.card ((heightSeries t.tag K (m + 1) ⊓
       twistedFixedGroup t K σ.toRingHom).subgroupOf C₀) = (p ^ f) ^ Nm1 := by
-    rw [card_subgroupOf_of_le hBC]
+    rw [natCard_subgroupOf_eq_natCard_of_le hBC]
     have := CFSG.Timmesfeld.ExceptionalOrders.card_rootSpan_inf_twistedFixedGroup (t := t)
       (K := K) (σ := σ.toRingHom) (q := p ^ f) hσs hq
       (S := {α : Fin t.tag.rank → ℤ | IsRoot t.tag α ∧ 0 < height α ∧ m + 1 ≤ height α})
       (fun α hα => ⟨hα.1, hα.2.1⟩)
       (fun α hα => ⟨hα.1.permLattice t.cartan_perm, by
-        rw [height_permLattice]; exact hα.2⟩) heightSeriesSet_closed
+        rw [ToralSign.height_permLattice]; exact hα.2⟩) heightSeriesSet_closed
     rw [hNm1] at this
     exact this
   have hpq : p ≤ p ^ f := by

@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8ACase
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abT2b
-public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abT2e
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -13,10 +13,6 @@ open CFSG Subgroup
 namespace KD8ab
 
 open KD7 Sec8
-
-theorem conj_k8 : ∀ (u : (ZMod 8)ˣ) (b : ZMod 8),
-    aff8 u b * k8 * (aff8 u b)⁻¹ * k8⁻¹ = 1 ∨ aff8 u b * k8 * (aff8 u b)⁻¹ * k8⁻¹ = z8 := by
-  decide
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} (S : KDBase A C)
@@ -125,21 +121,21 @@ theorem card_le_of_elem_le_T {T₁ : Subgroup X} (h4 : S.Sec4 T₁) {E : Subgrou
         rcases conj_k_cases' h4 (hET he₀E) with h | h
         · exact absurd (hmemF e₀ he₀E h) he₀F
         · exact h
-      have hN : e₀ ∈ normalizer (F : Set X) := mem_normalizer_of_conj_le fun a ha => by
+      have hN : e₀ ∈ normalizer (F : Set X) := od_mem_normalizer_of_conj_subset fun a ha => by
         rw [hE.comm e₀ he₀E a (hFE ha), mul_inv_cancel_right]; exact ha
       have he₀2 : e₀ * e₀ ∈ F := by
         rw [← pow_two, hE.sq_eq_one e₀ he₀E]; exact one_mem _
       have hle : E ≤ F ⊔ zpowers e₀ := by
         intro a ha
         rcases conj_k_cases' h4 (hET ha) with h | h
-        · exact mem_sup_left (hmemF a ha h)
+        · exact Subgroup.mem_sup_left (hmemF a ha h)
         · have hea : e₀ * a ∈ F := hmemF _ (mul_mem he₀E ha) (by
             rw [show e₀ * a * S.k * (e₀ * a)⁻¹ = e₀ * (a * S.k * a⁻¹) * e₀⁻¹ by group, h,
               show e₀ * (S.z * S.k) * e₀⁻¹ = (e₀ * S.z * e₀⁻¹) * (e₀ * S.k * e₀⁻¹) by group,
               conj_z S (hET he₀E), he₀k, ← mul_assoc, zz S, one_mul])
           have : a = e₀⁻¹ * (e₀ * a) := by group
           rw [this]
-          exact mul_mem (mem_sup_right (inv_mem (mem_zpowers e₀))) (mem_sup_left hea)
+          exact mul_mem (Subgroup.mem_sup_right (inv_mem (mem_zpowers e₀))) (Subgroup.mem_sup_left hea)
       calc Nat.card E ≤ Nat.card (F ⊔ zpowers e₀ : Subgroup X) := Subgroup.card_le_of_le hle
         _ = 2 * Nat.card F := Sec8.card_sup_zpowers hN he₀2 he₀F
   have hFp : IsPGroup 2 F := (Sec7.isPGroup_of_elemAbelianTwo hE).to_le hFE

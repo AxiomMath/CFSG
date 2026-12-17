@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Quasithin.Vol2.Ch10SecQ4H1
 public import CFSG.Quasithin.Background.TwoReduced
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 section
 
@@ -53,7 +54,7 @@ theorem not_mem_centralizer_conjClosure (hR : IsTwoReducedIn H V) (htH : t ∈ H
   have hKU : conjClosure (Subgroup.zpowers t) H ≤
       Subgroup.centralizer (conjClosure (Subgroup.zpowers v) H : Set G) :=
     conjClosure_le fun h hh z hz =>
-      conj_mem_centralizer_of_mem (le_normalizer_conjClosure _ H hh)
+      conj_mem_centralizer_of_mem_normalizer (le_normalizer_conjClosure _ H hh)
         ((Subgroup.zpowers_le.mpr htU) hz)
   have hKact := conjClosure_le_actTriv hV hHV htH hv htr
   have hKV : conjClosure (Subgroup.zpowers t) H ≤ Subgroup.centralizer (V : Set G) :=
@@ -70,7 +71,7 @@ theorem isTwoReducedIn_conjClosure (hR : IsTwoReducedIn H V) (htH : t ∈ H) (hv
   have hU2 : ∀ u ∈ conjClosure (Subgroup.zpowers v) H, u * u = 1 := fun u hu => by
     rw [← pow_two]
     exact hV.2 u (hUV hu)
-  refine ⟨hUV.trans hVH, le_normalizer_conjClosure _ H, isElemAbelian_two_of_le hV hUV, ?_⟩
+  refine ⟨hUV.trans hVH, le_normalizer_conjClosure _ H, LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hV hUV, ?_⟩
   intro D hDH hHD hD2
   have hKact := conjClosure_le_actTriv hV hHV htH hv htr
   have hDK : D ⊓ conjClosure (Subgroup.zpowers t) H ≤ Subgroup.centralizer (V : Set G) := by
@@ -219,13 +220,5 @@ theorem transvI_ne_one (hR : IsTwoReducedIn H V) (htH : t ∈ H) (hv : v ∈ V)
     (htr : ∀ x ∈ V, t * x * t⁻¹ = x ∨ t * x * t⁻¹ = x * v)
     (htC : t ∉ Subgroup.centralizer (V : Set G)) : transvI hUe htH ≠ 1 :=
   (convI_eq_one_iff hUe _).not.mpr (not_mem_centralizer_conjClosure hR htH hv htr htC)
-
-theorem zpow_eq_one_or_eq {M : Type*} [Group M] {a : M} (ha : a ^ 2 = 1) (k : ℤ) :
-    a ^ k = 1 ∨ a ^ k = a := by
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_ofNat, ha, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_ofNat, ha, one_zpow, one_mul]
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.C10E4

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Omega
 public import CFSG.ClassicalGroups.Orthogonal.Lines
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,13 +37,13 @@ theorem eichler_mem_timmesfeldOmega (u w : Fin 6 → ZMod 2) :
   · obtain ⟨hu, huw⟩ := h
     rw [qMinusForm_apply] at hu
     rw [polar_qMinusForm] at huw
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (qMinus w) with hw | hw
+    rcases zmod2_cases (qMinus w) with hw | hw
     · obtain ⟨a, hua, hwa, ha⟩ := exists_polar_eq_zero_map_ne_zero qMinusForm_nondegenerate
         (by rw [finrank_fin_six]; norm_num) u w
       rw [polar_qMinusForm] at hua hwa
       have ha1 : qMinus a = 1 := by
         rw [← qMinusForm_apply]
-        exact zmod_two_eq_one_of_ne_zero ha
+        exact zmod_two_eq_one ha
       have hwa1 : qMinus (w + a) = 1 := by
         rw [← qMinusForm_apply, QuadraticMap.map_add qMinusForm w a, qMinusForm_apply,
           qMinusForm_apply, hw, ha1, polar_qMinusForm, hwa]
@@ -152,7 +154,7 @@ theorem exists_mem_fix_apply_eq_of_polar_ne_zero {e x y : Fin 6 → ZMod 2} (he 
     (e := e) (x := x) (y := y) (by rwa [qMinusForm_apply]) (by rwa [qMinusForm_apply])
     (by rwa [qMinusForm_apply]) (by rwa [polar_qMinusForm]) (by rwa [polar_qMinusForm])
   refine ⟨g, elementaryGroup_le_timmesfeldOmega hg, hge, ?_⟩
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · exfalso
     rw [zero_smul, LinearEquiv.map_eq_zero_iff] at hgc
     apply hex

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneLambdaZeroQuot
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUSp6LagrangianStatements
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBISp6ActionParameters
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -139,7 +141,7 @@ theorem standard_binary_symplectic_six_lambda_zero_epsilon_one_common_normalizat
     obtain ⟨B, rfl⟩ := (mem_pullSub_iff φ he).1 ha
     have h := hpure d hd (Multiplicative.toAdd B) 0
     rw [zero_smul, add_zero, radHom_tau, ofAdd_toAdd] at h
-    exact comm_of_inv_mul_mul_eq h
+    exact iii_comm_of_conj h
   have hKz : ∀ j ∈ pullSub φ (pointRadical b hb (e (Sum.inl 0)) (e (Sum.inr 0))) ⊓
       pullSub φ (pointwiseStabilizer b (lagrangianOf e)), ∃ k ∈ D₁ ⊓ D₂,
         k⁻¹ * z * k = z * j := fun j hj =>
@@ -169,7 +171,7 @@ theorem standard_binary_symplectic_six_lambda_zero_epsilon_one_common_normalizat
     rw [h, orderOf_one] at h2
     exact absurd h2 (by norm_num)
   have hlam0' : lam = 0 := by
-    rcases zmod_two_eq_zero_or_eq_one lam with h | h
+    rcases zmod2_cases lam with h | h
     · exact h
     · exfalso
       obtain ⟨-, -, hZc, -⟩ := hlam1 h
@@ -184,7 +186,7 @@ theorem standard_binary_symplectic_six_lambda_zero_epsilon_one_common_normalizat
       rw [(ptA_facts he hb hnd φ).2.2.1, hZc] at hle
       norm_num at hle
   have hε1' : ε = 1 := by
-    rcases zmod_two_eq_zero_or_eq_one ε with h | h
+    rcases zmod2_cases ε with h | h
     · exfalso
       obtain ⟨hsq1, -, -⟩ := hε0 h
       obtain ⟨c, hc, hcw⟩ := hδs ![1, 0, 0]
@@ -227,7 +229,7 @@ theorem standard_binary_symplectic_six_lambda_zero_epsilon_one_common_normalizat
     rw [← hIcen _ hx _ g.2, mul_inv_cancel_right]
     exact hx
   refine ⟨C₁, ⟨hC₁D, hC₁n, hC₁c, hC₁z, hC₁B, hcomm₁, hclos₁, hZ₁, hZiso⟩,
-    ⟨hE₂n, hE₂F, elemAbelian_of_sq_eq_one hE₂sq, hE₂card, hE₂uniq, hcenC₂, hΩ₁⟩,
+    ⟨hE₂n, hE₂F, GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one hE₂sq, hE₂card, hE₂uniq, hcenC₂, hΩ₁⟩,
     ⟨hC₁C₂, by rw [hC₁C₂]; exact hK₀card, by rw [hC₁E₂]; exact hMcard, hJcard, hJ₀card,
       by rw [hC₁C₂]; exact hKconj, by rw [hC₁C₂]; exact hK₀A⟩,
     hP₁c, hP₁card, hP₂c, hP₂card, hAcard, hBcard, hD₂NB, hD₂NP₁, hD₂NP₂, hD₂NA, hD₂b₁,
@@ -359,8 +361,8 @@ theorem false_of_lambda_zero
   have hE : E₂' = sp6E₂ φ he z := (hE₂uniq _ hspec.1 hspec.2.1 hspec.2.2).symm
   subst hE
   have hε1 : ε = 1 := by
-    rcases zmod_two_eq_zero_or_eq_one ε with h | h
-    · exact absurd (elemAbelian_of_sq_eq_one (hε0 h).1) hC₂
+    rcases zmod2_cases ε with h | h
+    · exact absurd (GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one (hε0 h).1) hC₂
     · exact h
   have hAC₁ : A₁ ≤ C₁ := ptA_le_of_inf_eq hb φ hC₁B
   obtain ⟨hE₁c, -⟩ := hlam0 hlam

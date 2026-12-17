@@ -8,7 +8,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Monster.GMS.Leech.Linear
 public import CFSG.Sporadic.Co1.Module.OddFacts
 public import CFSG.Sporadic.Co1.Module.Pairs
-public import Certificates.Certificate10073Base
+import Certificates.Kernel.Co1B.Iota
 
 public section
 
@@ -32,10 +32,6 @@ open CFSG.KLie.CT CFSG.KC.Co1M CFSG.KC.VecK CertificateChecks.KernelVec.Co1
   orB (M (Nat.xor (P 0) (P p))) (andB (Nat.blt (W p) 98280)
     (andB (M (Nat.xor (P 0) (P (W p)))) (M (Nat.xor (P p) (P (W p))))))
 
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
 open CFSG.Blueprint.NativeSporadic CFSG.Sporadic.Co1.Module CFSG.Sporadic.Co1.Module.Pairs
   CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Monster.GMS.ASegConn in
 theorem diam_ok (h : ∀ p < 98280, diamAt p = true) : diamCheck = true := by
@@ -49,12 +45,12 @@ theorem diam_ok (h : ∀ p < 98280, diamAt p = true) : diamCheck = true := by
   rw [List.mem_range] at hp
   have hd := h p hp
   unfold diamAt at hd
-  rw [orB_eq, Bool.or_eq_true] at hd
+  rw [CFSG.KC.HeAutK.oB_eq, Bool.or_eq_true] at hd
   rw [Bool.or_eq_true, hget 0 (by decide), hget p hp]
   rcases hd with hd | hd
   · exact Or.inl hd
   · right
-    rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq] at hd
+    rw [KernelCo1B.andB_eq_and, KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq] at hd
     obtain ⟨hq, h1, h2⟩ := hd
     rw [List.any_eq_true]
     refine ⟨P (W p), ?_, h2⟩

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFamInnerCover
 public import CFSG.LocalAnalysis.StandardType.GGFamTameRange
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TypeASplit
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TypeASplitConj
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -107,7 +108,7 @@ theorem fam_split_exists_hom
     intro c
     ext i j
     simp only [ι, Matrix.SpecialLinearGroup.map_apply_coe, 
-      Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+      Matrix.map_apply, RingEquiv.toRingHom_eq_coe]
     exact (mem_fixSubfield σQ).1 (c i j).2
   have hιrange : ∀ Y : SL(ν, L), Matrix.SpecialLinearGroup.map σQ.toRingHom Y = Y →
       ∃ c : SL(ν, ↥K), ι c = Y := by
@@ -115,7 +116,7 @@ theorem fam_split_exists_hom
     refine exists_map_eq_of_forall_mem_range K.subtype_injective Y fun i j => ?_
     have := congrArg (fun Z : SL(ν, L) => (Z : Matrix (Fin ν) (Fin ν) L) i j) hY
     simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
-      Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at this
+      Matrix.map_apply, RingEquiv.toRingHom_eq_coe] at this
     exact ⟨⟨_, (mem_fixSubfield σQ).2 this⟩, rfl⟩
   let θ : SL(ν, ↥K) →* ModGL τ L := (MulAut.conj z).toMonoidHom.comp (ψ.comp ι)
   have hθ : ∀ c : SL(ν, ↥K), θ c = z * ψ (ι c) * z⁻¹ := fun c => rfl
@@ -161,7 +162,7 @@ theorem fam_split_exists_hom
         Commute w y := fun w hw y => (Subgroup.mem_center_iff.1 hw y).symm
     have hfixc : Matrix.SpecialLinearGroup.map σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     obtain ⟨c₀, hc₀⟩ := hιrange _ hfixc
     refine ⟨c₀, ?_⟩

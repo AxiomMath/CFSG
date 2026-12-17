@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointClassFreeSelection
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorAction
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorOrbit
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -60,7 +61,7 @@ theorem trivial_pair_intersection_commutator_factors
         Subgroup.centralizer ({u} : Set G) ∧
       ⁅J ⊓ Subgroup.centralizer ({u * t} : Set G), Subgroup.zpowers t⁆ = ⊥ := by
   refine ⟨first_pair_commutator_centralizes J u t hut, ?_⟩
-  apply (commutator_zpowers_eq_bot_iff _ t).mpr
+  apply (zjr_commutator_zpowers_eq_bot_iff _ t).mpr
   intro j hj
   exact trivial_pair_intersection_centralizes_flip H a b t (u * t) ht hflip
     L hLC hLnormal htL hbot ⟨hJD hj.1, hj.2⟩

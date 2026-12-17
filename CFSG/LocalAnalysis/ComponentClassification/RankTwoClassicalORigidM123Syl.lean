@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -57,13 +59,6 @@ variable {K}
 @[expose] noncomputable def oSylLevi (S₂ : Subgroup (GL ι₂ K)) : Subgroup (GL ι K) :=
   oRhoTwoU K oe ⊔ S₂.map (oKappaGL oe)
 
-theorem oRhoTwoGL_injective : Function.Injective (oRhoTwoGL (K := K) oe) := fun A A' h => by
-  have h1 := congrArg (fun g : GL ι K => (g : Matrix ι ι K)) h
-  simp only [coe_oRhoTwoGL] at h1
-  have h2 := (oblk_injective h1).2
-  rw [rhoTwoMat_apply, rhoTwoMat_apply, fromBlocks_inj] at h2
-  exact Subtype.ext h2.1
-
 theorem oKappaGL_injective : Function.Injective (oKappaGL (K := K) oe) := fun Y Y' h => by
   have h1 := congrArg (fun g : GL ι K => (g : Matrix ι ι K)) h
   simp only [coe_oKappaGL] at h1
@@ -93,7 +88,7 @@ theorem oRhoTwoU_inf_map_oKappaGL (S₂ : Subgroup (GL ι₂ K)) :
 
 theorem card_oSylLevi (S₂ : Subgroup (GL ι₂ K)) :
     Nat.card (oSylLevi oe S₂) = Nat.card K * Nat.card S₂ := by
-  rw [oSylLevi, CFSG.ComponentClassification.AS76b.card_sup_eq_mul
+  rw [oSylLevi, inv_card_sup
     ((map_oKappaGL_le_centralizer oe S₂).trans (centralizer_le_normalizer _))
     (oRhoTwoU_inf_map_oKappaGL oe S₂), card_oRhoTwoU,
     Subgroup.card_map_of_injective (oKappaGL_injective oe)]
@@ -162,7 +157,7 @@ omit [CharP K 2] in
 theorem oSylLevi_le_oL₀ (hS₂ : S₂ ≤ StatedOmega ⇑Q₂) : oSylLevi oe S₂ ≤ oL₀ oe Q₂ := by
   refine sup_le ?_ (le_sup_of_le_right (map_mono hS₂))
   rintro _ ⟨c, rfl⟩
-  exact mem_sup_left ⟨slTrHom K c, rfl⟩
+  exact Subgroup.mem_sup_left ⟨slTrHom K c, rfl⟩
 
 theorem oSylStep_le_oXt (hS₂ : S₂ ≤ StatedOmega ⇑Q₂) : oSylStep oe Q₂ S₂ ≤ oXt oe Q₂ :=
   sup_le_sup_left (oSylLevi_le_oL₀ hS₂) _
@@ -185,7 +180,7 @@ theorem card_oSylStep (hS₂ : S₂ ≤ StatedOmega ⇑Q₂) :
   have hinf : oQE oe Q₂ ⊓ oSylLevi oe S₂ = ⊥ := by
     rw [eq_bot_iff, ← oL₀_inf_oQE (oe := oe) (Q₂ := Q₂)]
     exact fun g hg => ⟨oSylLevi_le_oL₀ hS₂ hg.2, hg.1⟩
-  rw [oSylStep, CFSG.ComponentClassification.AS76b.card_sup_eq_mul
+  rw [oSylStep, inv_card_sup
     (oSylLevi_le_normalizer hQ hS₂) hinf, card_oQE, card_oSylLevi]
   ring
 

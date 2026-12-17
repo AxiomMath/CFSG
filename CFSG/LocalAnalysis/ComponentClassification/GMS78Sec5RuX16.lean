@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuX16Iso
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuX17Odd
 public import Certificates.Certificate15095
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSModel
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -58,7 +61,7 @@ theorem lt_four_of_pair : ∀ r : Lin8, ∀ s₁ s₂ : Fin 8, linApply r s₁ =
 theorem sMul_zero_right (ε : Bool) (c : ℕ) (t s : Fin 8) (d : Fin 8) :
     sMul ε (c, t, d) (0, s, 0) = (c, t ^^^ linApply (dCode d) s, d) := by
   simp only [sMul, dPart_zero, gam_zero_right, dOvf_zero_right, dMul_zero_right, Nat.xor_zero,
-    Bool.and_false, Bool.false_eq_true, ite_false, RuSimCode.fin8_xor_zero]
+    Bool.and_false, Bool.false_eq_true, ite_false, fin8_xor_zero]
 
 theorem sMul_zero_zero (ε : Bool) : sMul ε (0, 0, 0) (0, 0, 0) = (0, 0, 0) := by
   cases ε <;> decide
@@ -137,7 +140,7 @@ theorem mem_normalizer_gmsA_of_conj (hM : MaskCoords L T R μ ν)
     (hf₀ : ν f₀ = 4) {c : G} (hcF : c ∈ centralizer (F₁ : Set G))
     (hcf : c⁻¹ * f₀ * c ∈ gmsA L T) : c ∈ normalizer (gmsA L T : Set G) := by
   have hinv : c⁻¹ ∈ normalizer (gmsA L T : Set G) := by
-    refine mem_normalizer_of_conj_mem_of_finite fun b hb => ?_
+    refine mem_normalizer_of_forall_conj_mem fun b hb => ?_
     rw [inv_inv]
     have hfix : ∀ b' ∈ F₁, c⁻¹ * b' * c = b' := fun b' hb' => by
       calc c⁻¹ * b' * c = c⁻¹ * (b' * c) := by group
@@ -218,7 +221,7 @@ theorem centralizer_le_normalizer_of_codes
         (lift16_fst_lt q) (lift16_fst_lt p) h2
       obtain ⟨-, h4⟩ := fin8_eq_of_xor _ _ s (lift16_code p) (lift16_code q) hs4
         (congrArg (fun x => x.2.1) h3)
-      rw [h4, RuSimCode.fin8_xor_zero] at h3
+      rw [h4, fin8_xor_zero] at h3
       rw [← enc16_lift16 hp, ← enc16_lift16 hq, h3]
     ·
       rw [← hmul, ← hmul, hC5 p hp]
@@ -390,25 +393,6 @@ theorem mem_four_of_card {F : Subgroup G}
   have := Finset.card_le_card hsub
   omega
 
-theorem card_le_two_of_forall {F : Subgroup G} {b : G} (h : ∀ x ∈ F, x = 1 ∨ x = b) :
-    Nat.card F ≤ 2 := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  calc (Finset.univ.filter fun x : G => x ∈ F).card ≤ ({1, b} : Finset G).card :=
-        Finset.card_le_card fun x hx => by
-          rcases h x (Finset.mem_filter.mp hx).2 with rfl | rfl <;> simp
-    _ ≤ 2 := Finset.card_le_two
-
-omit [Finite G] in
-theorem mem_map_conj {F : Subgroup G} {g y : G} :
-    y ∈ F.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ F := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hx
-  · intro h
-    exact ⟨_, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem normalizer_le_of_model
     (hS : SzR G L T R 1 y d)
     (h4 : Nat.card (T ⊓ centralizer (L : Set G) : Subgroup G) = 4)
@@ -425,12 +409,12 @@ theorem normalizer_le_of_model
   obtain ⟨b₁, hb₁, hb₁1⟩ : ∃ b₁ ∈ F, b₁ ≠ 1 := by
     by_contra h
     push Not at h
-    have := card_le_two_of_forall (F := F) (b := 1) fun x hx => Or.inl (h x hx)
+    have := GF2Type.CenterFour.CaseB.card_le_two_of_subset (F := F) (b := 1) fun x hx => Or.inl (h x hx)
     omega
   obtain ⟨b₂, hb₂, hb₂1, hb₂₁⟩ : ∃ b₂ ∈ F, b₂ ≠ 1 ∧ b₂ ≠ b₁ := by
     by_contra h
     push Not at h
-    have := card_le_two_of_forall (F := F) (b := b₁) fun x hx => by
+    have := GF2Type.CenterFour.CaseB.card_le_two_of_subset (F := F) (b := b₁) fun x hx => by
       by_cases hx1 : x = 1
       · exact Or.inl hx1
       · exact Or.inr (h x hx hx1)
@@ -447,7 +431,7 @@ theorem normalizer_le_of_model
   set F' := F.map (MulAut.conj g).toMonoidHom with hF'
   have hF'c : ∀ b, b ∈ F' ↔ b ∈ gmsA L T ∧ (ν b).val < 4 := by
     intro b
-    rw [mem_map_conj]
+    rw [mem_conj_map]
     constructor
     · intro hb
       have hbA : b ∈ gmsA L T := by
@@ -475,7 +459,7 @@ theorem normalizer_le_of_model
   intro n hn
   have hgn : g * n * g⁻¹ ∈ normalizer (F' : Set G) := by
     refine mem_normalizer_iff.mpr fun y => ?_
-    rw [mem_map_conj, mem_map_conj,
+    rw [mem_conj_map, mem_conj_map,
       show g⁻¹ * (g * n * g⁻¹ * y * (g * n * g⁻¹)⁻¹) * g = n * (g⁻¹ * y * g) * n⁻¹ by group]
     exact mem_normalizer_iff.mp hn _
   have := hN' hgn

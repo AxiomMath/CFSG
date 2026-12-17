@@ -38,7 +38,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Listed
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFDefs
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommModel3UnitaryGen
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yb
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.C31Steps
 public import CFSG.Quasithin.Background.E2Statements
 public import CFSG.Quasithin.Background.FFC7G
@@ -66,6 +65,11 @@ public import CFSG.Quasithin.Vol2.KGFactC31HSMod
 public import CFSG.Quasithin.Vol2.KGFactC31Hat
 public import CFSG.RankThree.PartOne.KF4.EvenDescent
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree46
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.Adapters.LieModelOrders
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -104,7 +108,7 @@ theorem no_pElement_centMbar (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : S
   set hV := h.hyp125.isElemAbelian with hVdef
   set Xbar := barSub V₀ V hV (conjClosure D.M L) with hXbardef
   intro c hcM hcord hcX
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hfix : ∀ w : Vtil V₀ V hV, c w * w⁻¹ ∈ CFSG.Quasithin.fixV Xbar := by
     intro w
     exact hcomm hW Xbar f hnat c hcX (by rw [hcord]; exact hcopf) w
@@ -205,7 +209,7 @@ theorem pRank_centVec_ge (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgr
   have hLsub_inf : Lsub ≤ D.M ⊓ centralizer (V : Set G) := by
     intro e he
     obtain ⟨eE, heE, rfl⟩ := Subgroup.mem_map.mp he
-    obtain ⟨heM, heact⟩ := mem_centOverO2_iff.mp (hLsub_le he)
+    obtain ⟨heM, heact⟩ := Inputs1719.UC410.mem_centOverO2_iff_uc410.mp (hLsub_le he)
     refine ⟨heM, ?_⟩
     refine Subgroup.mem_centralizer_iff.mpr ?_
     intro v hv
@@ -343,7 +347,7 @@ theorem cong_of_isL2_barSub (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Su
     S17.hyp1754_of_thin_mem_calL0Star D h1742 h.hp h.hL hL0 hthin
   obtain ⟨m, -, hP, -, hL2m⟩ :=
     S17.exists_p1642_isL2_of_self (V₀ := V₀) (V := V) h1742 h641 h642 h643 h.hp h.hL hL0 hthin
-  have hmf : m = f := S17.isL2_field_unique hL2m hL2Bar
+  have hmf : m = f := Inputs1719.Thm14_5.isL2_param_unique hL2m hL2Bar
   subst hmf
   exact (h643 p h54 m hP).2
 
@@ -377,7 +381,7 @@ theorem pRank_le_two_of_isG2 {X : Type} [Group X] [Finite X] {f p : ℕ} (hf2 : 
     have hfac : (2 ^ f) ^ 2 - 1 = (2 ^ f + 1) * (2 ^ f - 1) := by
       simpa using Nat.sq_sub_sq (2 ^ f) 1
     rw [hfac]
-    exact dvd_mul_of_dvd_left (CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong) _
+    exact dvd_mul_of_dvd_left (dvd_of_cong hcong) _
   have hES : CFSG.LocalAnalysis.RankThreeUC.S15.eS (2 ^ f) p = 1 :=
     (CFSG.LocalAnalysis.RankThreeUC.S15.eS_eq_one_iff hp1).2 hdvd
   have hKcard' : Fintype.card K = 2 ^ f := by
@@ -585,8 +589,8 @@ theorem piCV_a_18_10
     obtain ⟨hEven, hOm, hNat⟩ := hOm4
     have hk : 1 ≤ f / 2 := by
       obtain ⟨-, K, hKf, hKfin, b, c, hKcard, -, -⟩ := hOm
-      exact CFSG.ComponentClassification.CatLeafProof.one_le_of_card_eq_pow hKcard
-    have hL2' : IsL2 Xbar (2 * (f / 2)) := isL2_of_isOmegaMinus_four hk hOm
+      exact one_le_of_card_eq_pow hKcard
+    have hL2' : IsL2 Xbar (2 * (f / 2)) := KOB.isL2_of_isOmegaMinus_four hk hOm
     have h2f : 2 * (f / 2) = f := by
       obtain ⟨m, hm⟩ := hEven
       omega
@@ -615,9 +619,9 @@ theorem piCV_b_18_10
   ·
     have hk : 1 ≤ f / 2 := by
       obtain ⟨-, K, hKf, hKfin, b, c, hKcard, -, -⟩ := hOm
-      exact CFSG.ComponentClassification.CatLeafProof.one_le_of_card_eq_pow hKcard
+      exact one_le_of_card_eq_pow hKcard
     have hL2' : IsL2 ↥(barSub V₀ V h.hyp125.isElemAbelian (conjClosure D.M L))
-        (2 * (f / 2)) := isL2_of_isOmegaMinus_four hk hOm
+        (2 * (f / 2)) := KOB.isL2_of_isOmegaMinus_four hk hOm
     have h2f : 2 * (f / 2) = f := by
       obtain ⟨m, hm⟩ := hEven
       omega

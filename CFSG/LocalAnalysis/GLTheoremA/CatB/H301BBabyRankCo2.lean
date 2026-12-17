@@ -15,13 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Monster.GMS CFSG.HardMathSupport.Timmesfeld.S
 
 attribute [local irreducible] Matrix.instHMulOfFintypeOfMulOfAddCommMonoid
 
-private theorem factorization_three_mul {a c : ℕ} (hc : ¬ 3 ∣ c) :
-    (3 ^ a * c).factorization 3 = a := by
-  have hc0 : c ≠ 0 := by rintro rfl; exact hc (dvd_zero 3)
-  rw [Nat.factorization_mul (by positivity) hc0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hc, add_zero]
-
 section Co2
 
 
@@ -45,7 +38,7 @@ theorem card_le_co2_three (E : Subgroup NativeSporadic.Co2) (hE : IsElemAbelian 
       3 ^ (Nat.card (⊤ : Subgroup NativeSporadic.Co2)).factorization 3 := by
     rw [card_map_of_injective CFSG.Sporadic.Co2Smith.G0c.subtype_injective, hQ, card_top,
       CFSG.Sporadic.Co2.card_Co2, show (42305421312000 : ℕ) = 3 ^ 6 * 58032128000 by norm_num,
-      factorization_three_mul (by norm_num)]
+      H1017.Fi22Twist.factorization_three_mul (by norm_num)]
   obtain ⟨g, -, hg⟩ := H1017.exists_conj_into_of_card (H := (⊤ : Subgroup NativeSporadic.Co2))
     le_top hQc le_top hF.isPGroup
   have hle : (T.map E.subtype).map (MulAut.conj g).toMonoidHom ≤ CFSG.Sporadic.Co2Smith.G0c :=
@@ -57,7 +50,7 @@ theorem card_le_co2_three (E : Subgroup NativeSporadic.Co2) (hE : IsElemAbelian 
         (MulEquiv.subgroupCongr CFSG.Sporadic.Co2Smith.range_thetaK))
   have hmod := CFSG.LieType.Universal.Unitary.statedClassicalModel_center_quotient
     (F := CFSG.Fischer.F4) (p := 2) (f := 1) (n := 6)
-    ⟨Nat.prime_two, le_rfl, by norm_num, by simp⟩ CFSG.Sporadic.Co2Smith.natCard_F4
+    ⟨Nat.prime_two, le_rfl, by norm_num, by simp⟩ Quasithin.H13.Ch9.L34N.card_F4_eq
   refine CFSG.RankThree.PartOne.F106.u6ThreeRank_holds _ hmod
     ((((T.map E.subtype).map (MulAut.conj g).toMonoidHom).subgroupOf
       CFSG.Sporadic.Co2Smith.G0c).map e.symm.toMonoidHom)

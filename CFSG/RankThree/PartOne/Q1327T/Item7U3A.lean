@@ -127,12 +127,6 @@ section Main
 variable {Q : Type} [Group Q] {K : Type} [Field K] [Finite K] {p f : ℕ}
 
 omit [Finite K] in
-theorem blockGL3_injective : Function.Injective (blockGL3 : GL (Fin 2) K →* GL (Fin 3) K) := by
-  rw [injective_iff_map_eq_one]
-  intro A hA
-  exact blockGL3_eq_one_of_scalar (by rw [hA]; exact Subgroup.one_mem _)
-
-omit [Finite K] in
 theorem blockGL3_commute_diagU {d : Fin 3 → Kˣ} (h01 : d 0 = d 1) (A : GL (Fin 2) K) :
     blockGL3 A * diagU d = diagU d * blockGL3 A := by
   apply Units.ext
@@ -197,7 +191,7 @@ theorem u3_component_card (hp : p.Prime) (hp5 : 5 ≤ p) (hf : 2 ≤ f)
   have hle := map_blockGL3_statedSU_le (K := K) hq1
   let eL : L ≃* StatedSU 2 (2 ^ f) K :=
     (Subgroup.subgroupOfEquivOfLe hle).trans
-      ((StatedSU 2 (2 ^ f) K).equivMapOfInjective blockGL3 blockGL3_injective).symm
+      ((StatedSU 2 (2 ^ f) K).equivMapOfInjective blockGL3 Quasithin.A312U3.blockGL3_injective).symm
   obtain ⟨eS⟩ := nonempty_sl2_mulEquiv_statedSU_two (r := 2) (f := f) hK
   have hcardF : Nat.card (CFSG.LieType.Steinberg.fixedSubfield K 2 f) = 2 ^ f :=
     CFSG.LieType.Steinberg.card_fixedSubfield hK

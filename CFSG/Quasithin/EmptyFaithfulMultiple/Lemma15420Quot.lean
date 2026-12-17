@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch1Comm
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderInterfaces
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Diag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -127,11 +134,6 @@ section CComp
 
 variable {G : Type} [Group G] [Finite G] {H L : Subgroup G}
 
-theorem isSolvable_pCoreOf (L : Subgroup G) : Group.IsSolvable ↥(pCoreOf 2 L) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).isNilpotent
-  infer_instance
-
 omit [Finite G] in
 theorem le_pCoreOf_of_map_eq_bot {N : Subgroup G} (hNL : N ≤ L)
     (h : (N.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) = ⊥) : N ≤ pCoreOf 2 L := by
@@ -158,7 +160,7 @@ theorem le_of_map_eq_top {N : Subgroup G} (hNL : N ≤ L) (hN : (N.subgroupOf L)
     have e : x = (n : G) * ((n⁻¹ * ⟨x, hx⟩ : L) : G) := by simp
     rw [e]
     exact Subgroup.mul_mem_sup hn h2
-  have hpc := perfectCore_le_of_sup_solvable hNL hN hsup (isSolvable_pCoreOf L)
+  have hpc := perfectCore_le_of_sup_solvable hNL hN hsup (Vol2.Ch11.SecS.isSolvable_pCoreOf_two L)
   rwa [perfectCore_eq_self_of_perfect hperf] at hpc
 
 theorem commutator_le_pCoreOf_of_ne {L' : Subgroup G} (hL : L ∈ cComp H) (hL' : L' ∈ cComp H)
@@ -166,14 +168,14 @@ theorem commutator_le_pCoreOf_of_ne {L' : Subgroup G} (hL : L ∈ cComp H) (hL' 
     (hZ : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥) : ⁅L, L'⁆ ≤ pCoreOf 2 L := by
   have hLL' : L' ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_mem_cComp hL hL'
   have hL'L : L ≤ Subgroup.normalizer (L' : Set G) := le_normalizer_of_mem_cComp hL' hL
-  have hNL : ⁅L, L'⁆ ≤ L := commutator_le_of_le_normalizer hLL'
+  have hNL : ⁅L, L'⁆ ≤ L := comm_le_of_le_normalizer hLL'
   have hNL' : ⁅L, L'⁆ ≤ L' := by
     rw [Subgroup.commutator_comm]
-    exact commutator_le_of_le_normalizer hL'L
+    exact comm_le_of_le_normalizer hL'L
   have hnorm : (⁅L, L'⁆.subgroupOf L).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNL]
     intro l hl
-    exact Ch1Sec3.commutator_le_normalizer (Subgroup.le_normalizer hl) (hL'L hl)
+    exact mem_normalizer_commutator' (Subgroup.le_normalizer hl) (hL'L hl)
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq
       (hnorm.map (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)) with h | h
   · exfalso
@@ -194,11 +196,11 @@ theorem mem_normalizer_of_conj_mem (hL : L ∈ cComp H)
   set L' := L.map (MulAut.conj r).toMonoidHom with hL'def
   have hL' : L' ∈ cComp H := by
     have h1 := cComp_map_mulEquiv (MulAut.conj r) hL
-    rwa [map_conj_eq_self_of_mem hr] at h1
+    rwa [map_conj_self_of_mem hr] at h1
   have hne : L ≠ L' := by
     intro h
     apply hrL
-    rw [mem_normalizer_iff_map_conj]
+    rw [mem_normalizer_iff_map]
     exact h.symm
   have hcomm := commutator_le_pCoreOf_of_ne hL hL' hne hq hZ
   have hy'L' : r * y * r⁻¹ ∈ L' := ⟨y, hyL, rfl⟩
@@ -240,7 +242,7 @@ theorem mem_normalizer_of_conj_mem (hL : L ∈ cComp H)
     rcases hε with rfl | rfl
     · simpa [inv_pow] using h4
     · simpa using h4
-  have h6 : y ∈ pCoreOf 2 L := L15420.mem_of_pow_mem_of_pow_mem
+  have h6 : y ∈ pCoreOf 2 L := mem_of_pow_mem_of_pow_mem
     (Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)) h5
     (by rw [← hy3, pow_orderOf_eq_one]; exact Subgroup.one_mem _)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -251,28 +253,6 @@ theorem mem_normalizer_of_conj_mem (hL : L ∈ cComp H)
   have hdvd : 3 ∣ 2 ^ m := hy3 ▸ orderOf_dvd_of_pow_eq_one hym
   have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd)
   omega
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {Q : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (Q : Set G) : Set G) := by
-  have key : ∀ {x : G}, x ∈ Subgroup.normalizer (Q : Set G) →
-      ∀ c ∈ Subgroup.centralizer (Q : Set G), x * c * x⁻¹ ∈ Subgroup.centralizer (Q : Set G) := by
-    intro x hx c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro q hq
-    have hq' : x⁻¹ * q * x ∈ Q := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) q).mp hq
-      simpa using this
-    have := Subgroup.mem_centralizer_iff.mp hc _ hq'
-    calc q * (x * c * x⁻¹) = x * ((x⁻¹ * q * x) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * q * x)) * x⁻¹ := by rw [this]
-      _ = x * c * x⁻¹ * q := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key hg c, fun h => ?_⟩
-  have := key (Subgroup.inv_mem _ hg) _ h
-  simpa [mul_assoc] using this
 
 theorem charTwo_or_isComponentIn (hL : L ∈ cComp H)
     (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L))
@@ -285,8 +265,8 @@ theorem charTwo_or_isComponentIn (hL : L ∈ cComp H)
   have hnorm : (C.subgroupOf L).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hCL]
     intro l hl
-    exact mem_normalizer_inf (Subgroup.le_normalizer hl)
-      (mem_normalizer_centralizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hl))
+    exact CFSG.mem_normalizer_inf_of_mem (Subgroup.le_normalizer hl)
+      (mem_normalizer_centralizer_of_mem_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hl))
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq
       (hnorm.map (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)) with h | h
   swap
@@ -328,7 +308,7 @@ theorem charTwo_or_isComponentIn (hL : L ∈ cComp H)
   have h1 := A3.subnormal_comap H.subtype (subnormal_of_mem_cComp hL)
   have h2 : Subgroup.comap H.subtype H = ⊤ := by simp
   rw [h2] at h1
-  exact A3.subnormal_top_iff.mp h1
+  exact IsSubnormal.top_iff.mp h1
 
 end CComp
 

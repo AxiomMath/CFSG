@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item1411Strong
 public import CFSG.RankThree.PartTwo.Sec14.Item146General
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -99,15 +100,6 @@ theorem delta_normalizer_mem_scriptY3 {A : Subgroup G} (hG : IsSimpleGroup G)
   rw [h0, le_bot_iff] at hO2
   exact hT1 hO2
 
-omit [Finite G] in
-theorem isPGroup_zpowers {w : G} {k : ℕ} (hw : w ^ 3 ^ k = 1) :
-    IsPGroup 3 (Subgroup.zpowers w) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw, one_zpow]
-
 end Proof159Res2
 
 open Proof159Res2 Proof159
@@ -131,7 +123,7 @@ theorem step159S_of (h146 : Item146R) : Step159S := by
     have hΔ := delta_mem_scriptQ hA h146' hinv
     rwa [← hV.2] at hΔ
   set R := A ⊔ Subgroup.zpowers w with hRdef
-  have hR3 : IsPGroup 3 R := IsPGroup.to_sup_of_normal_left' hA.isPGroup (isPGroup_zpowers hwk)
+  have hR3 : IsPGroup 3 R := IsPGroup.to_sup_of_normal_left' hA.isPGroup (a6vi_isPGroup_zpowers hwk)
     (Subgroup.zpowers_le.mpr hw.1)
   have hRV : R ≤ Subgroup.normalizer (V : Set G) :=
     sup_le hV.1.1.2 (Subgroup.zpowers_le.mpr hwV)
@@ -158,7 +150,7 @@ theorem step159S_of (h146 : Item146R) : Step159S := by
   have hlt := CFSG.Goldschmidt.G310.lt_inf_normalizer hT2 hST hne
   have hNQ : T ⊓ Subgroup.normalizer (S : Set G) ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le hT.1.1 inf_le_left
-      (Late.le_normalizer_inf hT.1.1.1.2.2 (hAS.trans Subgroup.le_normalizer))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hT.1.1.1.2.2 (hAS.trans Subgroup.le_normalizer))
   have hNV' : T ⊓ Subgroup.normalizer (S : Set G) ≤
       delta A (lB A) (Subgroup.normalizer (S : Set G)) := le_delta hNQ inf_le_right
   obtain ⟨hV'3, -⟩ := delta_normalizer_mem_scriptY3 h.isSimpleGroup hD.card_eq hSQ hS2 hS1

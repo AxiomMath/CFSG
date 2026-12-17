@@ -3,15 +3,17 @@ module
 public import CFSG.LieType.Chevalley.SteinbergBNInvariantRadical
 public import CFSG.LieType.Chevalley.EvenExceptionalActorCoverage
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityRadical
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public noncomputable section
 
 namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.ComponentClassification.UnbalancedCatalog
-
-theorem finite_mulAut_of_finite {C : Type*} [Group C] [Finite C] : Finite (MulAut C) :=
-  Finite.of_injective (fun φ : MulAut C => (φ : C → C)) DFunLike.coe_injective
 
 namespace RootWeightDatum
 
@@ -24,7 +26,7 @@ theorem pPrimeCore_inf_centralizer_eq_bot [Finite K] [CharP K 2] (hA : D.actors.
     CFSG.pPrimeCore 2 ↥(H ⊓ Subgroup.centralizer {α}) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hfin, hZ, hmain⟩ := D.root_p_subgroup_diagonal_field_invariant_radical (K := K) 2
-  have hιinj : Function.Injective (MulAut.conj : D.group →* MulAut D.group) := conj_injective hZ
+  have hιinj : Function.Injective (MulAut.conj : D.group →* MulAut D.group) := conj_injective_of_center_bot hZ
   obtain ⟨t, rfl⟩ := hα
   have ht : orderOf t = 2 := by
     rw [← orderOf_injective _ hιinj t]
@@ -42,7 +44,7 @@ theorem pPrimeCore_inf_centralizer_eq_bot [Finite K] [CharP K 2] (hA : D.actors.
     (fun β hβ hfix => hle ((hpt β).1 ⟨hβ, hfix⟩)) (fun β hβ hcomm u hu => ?_) H hH le_top
   have hβt : β t = t := by
     apply hιinj
-    rw [← mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
   have hβQ : β ∈ setwiseStabilizer D.actors Q := by
     refine ⟨hβ, ?_⟩
     rw [MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom, hβt]
@@ -91,7 +93,7 @@ theorem even_exceptional_inner_involution_full_centralizer_odd_core :
     have : Finite (adjointGroup τ K) := by
       have := finite_modGL (τ := τ) (K := K)
       infer_instance
-    have : Finite (MulAut (adjointGroup τ K)) := finite_mulAut_of_finite
+    have : Finite (MulAut (adjointGroup τ K)) := finite_mulAut_82
     have h0 := Subgroup.index_ne_zero_of_finite (H := diagonalFieldActors τ K)
     obtain ⟨e, he⟩ : ∃ e, (diagonalFieldActors τ K).index = 2 ^ e := by
       rcases (show (diagonalFieldActors τ K).index = 1 ∨ (diagonalFieldActors τ K).index = 2 by

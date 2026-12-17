@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNine
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.OmegaMinusStructure
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ShapeDisjointSL3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsOmegaPlus
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -23,7 +26,7 @@ private theorem not_isL2_and_isL2Square_of_b_eq {b n : ℕ} (hn : 1 ≤ n) (hb :
   have hodd2 : Odd ((2 ^ (2 * n) - 1) ^ 2) :=
     (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (by omega)).pow
   have hb2n : b = 2 * n :=
-    CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd1 hodd2 h
+    eq_of_pow_mul_odd hodd1 hodd2 h
   have heq2 : 2 ^ (2 * b) - 1 = (2 ^ (2 * n) - 1) ^ 2 := by
     rw [hb2n] at h ⊢
     exact Nat.mul_left_cancel (n := 2 ^ (2 * n)) (by positivity) h
@@ -54,7 +57,7 @@ theorem not_isL2_and_isL2Square' {X : Type} [Group X] [Finite X] {b n : ℕ} (hn
 theorem not_isOmegaMinus_of_isOmegaPlus {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 2 ≤ n)
     (hP : IsOmegaPlus X 4 n) (hM : IsOmegaMinus X 4 n) : False := by
   have hn1 : 1 ≤ n := le_trans (by norm_num) hn
-  exact not_isL2_and_isL2Square' hn1 (isL2_two_mul_of_isOmegaMinus_four hn1 hM)
+  exact not_isL2_and_isL2Square' hn1 (KOB.isL2_of_isOmegaMinus_four hn1 hM)
     (isL2Square_of_isOmegaPlus hn hP)
 
 omit [Finite G] in
@@ -115,9 +118,9 @@ private theorem omegaPlus_of_isNaturalClassicalModule (c : Ctx23L D Ch)
       (CFSG.Blueprint.LieModel.of_mulEquiv e.symm hL2) hsq).elim
   · obtain ⟨e⟩ := c.nonempty_bar2_mulEquiv hV hK hnat0 hS
       (Or.inl (isL2_quotientPCore_of_isL2
-        (isL2_two_mul_of_isOmegaMinus_four hn1 hMinus4) hbotH))
+        (KOB.isL2_of_isOmegaMinus_four hn1 hMinus4) hbotH))
     exact (not_isOmegaMinus_of_isOmegaPlus hn2 hP
-      (IsOmegaMinus.of_mulEquiv e.symm hMinus4)).elim
+      (PartTwo.s15_Three_isOmegaMinus_of_mulEquiv e.symm hMinus4)).elim
   · exact ⟨hPlus4, hNatPlus4⟩
   · exact (h1 (Or.inl ⟨hSp4, hNatSp4⟩)).elim
   · obtain ⟨e⟩ := nonempty_bar2_mulEquiv_H_of_isSLn c hV hK hnat0 hS3 hSL3 hn3

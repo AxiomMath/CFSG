@@ -82,7 +82,7 @@ theorem e213_six {Γ : Type} [Group Γ] [Finite Γ]
       exact Q₀.mul_mem (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.1 ht))
         (Subgroup.mem_sup_right htJ)
     have hVx2 : IsPGroup 2 (B6.conjSub (x : Γ) V) :=
-      (B6.isPGroup_of_isElemAbelian h.elem).map _
+      (G92.isPGroup_two_of_elem h.elem).map _
     obtain ⟨S', hS', hVS'⟩ := B6.exists_isSylowTwoOf_ge hVx2 hVxQ
     have hTQ : IsSylowTwoOf (T ⊓ I) Q₀ := B6.isSylowTwoOf_mono hsyl le_sup_left hQ₀I
     obtain ⟨y, hyQ, hyS⟩ := B6.isSylowTwoOf_exists_conj hTQ hS'

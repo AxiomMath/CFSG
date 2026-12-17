@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.Co1BSound
 public import CFSG.Certificates.Kernel.Co1BWordSound
 public import CFSG.Certificates.Kernel.Co1BInvSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundSpinCheck
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
 
 public section
 
@@ -25,8 +27,6 @@ theorem leqK_sound : ∀ {L L' : List Nat}, leqK L L' = true → L = L'
     change andB (Nat.beq a b) (leqK L L') = true at h
     obtain ⟨h1, h2⟩ := andB_true h
     rw [Nat.eq_of_beq_eq_true h1, leqK_sound h2]
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem packL_cons (v : Nat) (L : List Nat) : packL (v :: L) = v + packL L * 2 ^ 24 := by
   change v + packL L <<< 24 = _
@@ -76,13 +76,6 @@ theorem zeroRows_eq : zeroRows 24 = unpackR 24 0 := by
   · intro i h1 _
     simp
 
-theorem idRows_eq' : idRows 24 = unpackR 24 oneK := one_eq
-
-theorem getD_map_unpack (x : Nat) (L : List Nat) (j : Nat) :
-    (L.map (unpackR 24)).getD j (unpackR 24 x) = unpackR 24 (getL x L j) := by
-  rw [getL_eq, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases L[j]? <;> rfl
-
 theorem getD_map_unpack_lt {L : List Nat} {j : Nat} (hj : j < L.length) (x : Array Nat) :
     (L.map (unpackR 24)).getD j x = unpackR 24 (getL 0 L j) := by
   rw [getL_eq, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hj]
@@ -113,11 +106,6 @@ theorem rowK_lt (N r : Nat) : rowK N r < 2 ^ 24 := by
 theorem cact_unpack (X v : Nat) : cact 24 (unpackR 24 X) v = vmF 24 (trK 24 X) v := by
   rw [cact, transposeRows_unpackR, vecMulN_unpackR]
 
-theorem bit_eq' (X i : Nat) : bit X i = X.testBit i := by
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  exact Bool.eq_iff_iff.2 (by simp only [Nat.beq_eq, decide_eq_true_eq])
-
 theorem fold_sumAK (AK : List Nat) (c : Nat) : ∀ (l : List Nat) (acc : Nat),
     l.foldl (fun acc k => if c.testBit k = true then
       addRows 24 acc ((AK.map (unpackR 24)).getD k (unpackR 24 0)) else acc) (unpackR 24 acc) =
@@ -130,7 +118,7 @@ theorem fold_sumAK (AK : List Nat) (c : Nat) : ∀ (l : List Nat) (acc : Nat),
       rw [getD_map_unpack, addRows_unpack]
       cases c.testBit k <;> rfl
     change _ = unpackR 24 (sumAK AK c l (nIf(bit c k, Nat.xor acc (getL 0 AK k), acc)))
-    rw [bit_eq', List.foldl_cons, e, fold_sumAK AK c l]
+    rw [F2W.bit_eq, List.foldl_cons, e, fold_sumAK AK c l]
 
 theorem annW_unpack (RS AK bK : List Nat) (CP j i : Nat) :
     annW 24 (RS.map (unpackR 24)) (unpackR 24 CP) (AK.map (unpackR 24)) bK j i =
@@ -154,21 +142,6 @@ theorem selK_sound {RS AK bK : List Nat} {CP v0 : Nat} : ∀ {sel : List (Nat ×
     rcases List.mem_cons.1 ht' with rfl | ht'
     · exact Nat.eq_of_beq_eq_true h1
     · exact selK_sound h2 t' ht'
-
-theorem allN_true' {n : Nat} {f : Nat → Bool} (h : allN n f = true) : ∀ i < n, f i = true := by
-  induction n with
-  | zero => intro i hi; exact absurd hi (Nat.not_lt_zero _)
-  | succ n ih =>
-    change andB (f n) (allN n f) = true at h
-    obtain ⟨h1, h2⟩ := andB_true h
-    intro i hi
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · exact ih h2 i hi
-    · exact h1
-
-theorem beq_of_eqK {A B : Nat} (h : eqK A B = true) : unpackR 24 A = unpackR 24 B := by
-  rw [← beq_unpack] at h
-  exact beq_iff_eq.1 h
 
 theorem wordRows_eq (rs is : List (Array Nat)) (w : List Int) :
     wordRows 24 rs is w = CFSG.Sporadic.Co1Schreier.Native.word rs is w := rfl
@@ -333,9 +306,9 @@ theorem spinOK_of {D : SpinData} {RS RIS AK ATK bK : List Nat} {CP LP WC PP : Na
     exact beq_of_eqK h10
   ·
     intro x hx
-    have hcand := allN_true' h11 x (by simpa using hx)
+    have hcand := Co1F2.ctAllN_spec h11 x (by simpa using hx)
     unfold candK at hcand
-    rw [strictB_eq', strictB_eq'] at hcand
+    rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m] at hcand
     have hwx : SpinData.wx ⟨24, RS.map (unpackR 24), RIS.map (unpackR 24), v0, bw, unpackR 24 CP, sel,
         unpackR 24 LP, wcols, pcoords⟩ x = vmF 24 WC x := by
       change vecMulN 24 (SpinData.wcolsArr _) x = _
@@ -353,7 +326,7 @@ theorem spinOK_of {D : SpinData} {RS RIS AK ATK bK : List Nat} {CP LP WC PP : Na
         transposeRows_unpackR, transposeRows_unpackR]
     rw [hmx]
     intro i hi
-    have hc := allN_true' hcand i hi
+    have hc := Co1F2.ctAllN_spec hcand i hi
     have hAt : ((AK.map (unpackR 24)).map (transposeRows 24)).getD i #[] = unpackR 24 (getL 0 ATK i) := by
       rw [List.map_map]
       have : (transposeRows 24 ∘ unpackR 24) = unpackR 24 ∘ trK 24 := by

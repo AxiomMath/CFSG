@@ -16,12 +16,6 @@ theorem size_pWord (gens : List PArr) : ∀ wd : List ℤ, (pWord n gens wd).1.s
   | [] => by simp [pWord, pId, idA]
   | _ :: _ => by simp [pWord, pMul, compA]
 
-theorem arr_eq_of_rep {a b : Array ℕ} {g : Equiv.Perm (Fin n)} (ha : Rep n a g) (hb : Rep n b g)
-    (sa : a.size = n) (sb : b.size = n) : a = b := by
-  refine Array.ext (sa.trans sb.symm) fun i h1 h2 => ?_
-  have e := (ha.apply (sa ▸ h1)).trans (hb.apply (sa ▸ h1)).symm
-  rwa [getElem!_pos a i h1, getElem!_pos b i h2] at e
-
 theorem tGenK_sound {G GI : List ℕ} {T TI S : ℕ} {wd : List ℤ}
     (h : tGenK n w G GI T TI S wd = true) :
     (pWord n (unpackP n w G GI) wd).1 = unpack n w S ∧
@@ -38,7 +32,7 @@ theorem tGenK_sound {G GI : List ℕ} {T TI S : ℕ} {wd : List ℤ}
   obtain ⟨e1, e2⟩ := bAnd_true hk
   obtain ⟨t, ht, htA, -⟩ := prp_of_permOK hT
   have hS : RS n w S g := Nat.eq_of_beq_eq_true e1 ▸ hA
-  refine ⟨arr_eq_of_rep hr.1 (Orb.rep_unpack hS.1) (size_pWord _ wd) (by simp [unpack]), ?_⟩
+  refine ⟨LQT.SP.arr_eq hr.1 (Orb.rep_unpack hS.1) (size_pWord _ wd) (by simp [unpack]), ?_⟩
   have hc : g * t = t * g := eq_of_beq_rs e2 (rs_pcomp hn hnw hA htA) (rs_pcomp hn hnw htA hA)
   exact (eqA_iff (hr.mul ht).1 (ht.mul hr).1).2 hc
 

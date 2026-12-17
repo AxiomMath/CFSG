@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Cert690.SqPass
 public import CFSG.Certificates.Kernel.Cert690.SqSound
 public import CFSG.Certificates.Kernel.Cert690.TreeSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,14 +19,6 @@ theorem bitK_eq (m p : ℕ) : bitK m p = m.testBit p := by
   rw [e, Nat.testBit_eq_decide_div_mod_eq, ← Nat.shiftRight_eq_div_pow]
   rcases Nat.mod_two_eq_zero_or_one (m >>> p) with h | h <;> rw [h] <;> rfl
 
-theorem testBit_lor_one_shiftLeft (m k p : ℕ) :
-    (m ||| 1 <<< k).testBit p = (m.testBit p || decide (p = k)) := by
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-  by_cases h : p = k
-  · subst h
-    simp
-  · simp [h, Ne.symm h]
-
 theorem passL_spec (W : IT) (n M : ℕ) : ∀ (ks : List ℕ) (j m : ℕ), passL W n M ks j m = true →
     (∀ k ∈ ks, k < n) ∧ (∀ p, M.testBit p = (m.testBit p || decide (p ∈ ks))) ∧
       ∀ p ∈ ks, m.testBit p = false → W.find p n = j + ks.idxOf p
@@ -38,7 +31,7 @@ theorem passL_spec (W : IT) (n M : ℕ) : ∀ (ks : List ℕ) (j m : ℕ), passL
     have h' : bAnd(Nat.blt k n,
         bIf(bitK m k, passL W n M ks (j + 1) m,
           bAnd(Nat.beq (W.find k n) j, passL W n M ks (j + 1) (m ||| 1 <<< k)))) = true := h
-    rw [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, bitK_eq] at h'
+    rw [gcBA, Bool.and_eq_true, Nat.blt_eq, bitK_eq] at h'
     obtain ⟨hk, h'⟩ := h'
     cases hb : m.testBit k with
     | true =>
@@ -66,7 +59,7 @@ theorem passL_spec (W : IT) (n M : ℕ) : ∀ (ks : List ℕ) (j m : ℕ), passL
     | false =>
       rw [hb] at h'
       have h'' : (Nat.beq (W.find k n) j && passL W n M ks (j + 1) (m ||| 1 <<< k)) = true := by
-        rw [← bAnd_eq]
+        rw [← gcBA]
         exact h'
       rw [Bool.and_eq_true, Nat.beq_eq] at h''
       obtain ⟨hW, h''⟩ := h''
@@ -77,7 +70,7 @@ theorem passL_spec (W : IT) (n M : ℕ) : ∀ (ks : List ℕ) (j m : ℕ), passL
         · exact hk
         · exact h1 x hx
       · intro p
-        rw [h2 p, testBit_lor_one_shiftLeft]
+        rw [h2 p, testBit_or_pow]
         by_cases hp : p = k
         · subst hp
           simp
@@ -89,7 +82,7 @@ theorem passL_spec (W : IT) (n M : ℕ) : ∀ (ks : List ℕ) (j m : ℕ), passL
           omega
         · have hp' : p ∈ ks := (List.mem_cons.1 hp).resolve_left hpk
           have hpm' : (m ||| 1 <<< k).testBit p = false := by
-            rw [testBit_lor_one_shiftLeft, hpm]
+            rw [testBit_or_pow, hpm]
             simp [hpk]
           rw [h3 p hp' hpm', List.idxOf_cons_ne _ (Ne.symm hpk)]
           omega
@@ -125,7 +118,7 @@ theorem firstConj_of_passGo {E inv : List ℕ} {T W : IT} {M r : ℕ} (_hnd : E.
       else none := by
   have h' : (Nat.beq E.length inv.length && passL W E.length M
       (List.zipWith (fun x y => T.find (mulF (mulF x r) y) E.length) E inv) 0 0) = true := by
-    rw [← bAnd_eq]
+    rw [← gcBA]
     exact h
   rw [Bool.and_eq_true, Nat.beq_eq] at h'
   obtain ⟨hl, hp⟩ := h'

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.E64
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,32 +13,20 @@ variable {G : Type} [Group G] {t z b z₁ : G} {S Eg T T' W0 : Subgroup G} {ι :
 
 private lemma lam_zero : lam (0 : V6) = 0 := by simp [lam]
 
-private lemma qm_zero : qm (0 : V6) = 0 := by simp [qm]
-
-private lemma lam_tv : lam tv = 0 := by decide +kernel
-
-private lemma qm_tv : qm tv = 1 := by decide +kernel
+public lemma lam_tv : lam tv = 0 := by decide +kernel
 
 private lemma qm_add_tv (v : V6) : qm (v + tv) = qm v + 1 + lam v := by
   rw [qm_add, lam_eq_bil, qm_tv]
 
-private lemma zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-private lemma zmod_two_zero_ne_one : (0 : ZMod 2) ≠ 1 := by decide
-
-private lemma zmod_two_one_ne_zero : (1 : ZMod 2) ≠ 0 := by decide
-
 private lemma ne_zero_of_lam_eq_one {u : V6} (h : lam u = 1) : u ≠ 0 := by
   intro hu
   rw [hu, lam_zero] at h
-  exact zmod_two_zero_ne_one h
+  exact zmod2_zero_ne_one h
 
 private lemma ne_tv_of_lam_eq_one {u : V6} (h : lam u = 1) : u ≠ tv := by
   intro hu
   rw [hu, lam_tv] at h
-  exact zmod_two_zero_ne_one h
+  exact zmod2_zero_ne_one h
 
 private lemma mem_Yv2 {v : V6} : v ∈ Yv2 ↔ v = tv ∨ (lam v = 1 ∧ qm v = 0) := by
   simp [Yv2]
@@ -68,7 +57,7 @@ theorem HData.X_cases_prop21 (hD : HData G t z b z₁ S Eg T T' W0 ι)
   let P0 : Prop := ∃ u : V6, lam u = 1 ∧ qm u = 0 ∧ IsConj t (coordElt ι u)
   let P1 : Prop := ∃ u : V6, lam u = 1 ∧ qm u = 1 ∧ IsConj t (coordElt ι u)
   have hP : P0 ∨ P1 := by
-    rcases zmod_two_eq_zero_or_one (qm v₀) with h | h
+    rcases zmod2_cases (qm v₀) with h | h
     · exact Or.inl ⟨v₀, hv₀l, h, hv₀X⟩
     · exact Or.inr ⟨v₀, hv₀l, h, hv₀X⟩
   have hC0 : P0 → ∀ w, lam w = 1 → qm w = 0 → IsConj t (coordElt ι w) := by
@@ -86,10 +75,10 @@ theorem HData.X_cases_prop21 (hD : HData G t z b z₁ S Eg T T' W0 ι)
     rw [mem_Yv2]
     constructor
     · intro hX
-      rcases zmod_two_eq_zero_or_one (lam v) with hl | hl
+      rcases zmod2_cases (lam v) with hl | hl
       · exact Or.inl (hker v hl hX)
       · refine Or.inr ⟨hl, ?_⟩
-        rcases zmod_two_eq_zero_or_one (qm v) with hq | hq
+        rcases zmod2_cases (qm v) with hq | hq
         · exact hq
         · exact absurd ⟨v, hl, hq, hX⟩ hP1'
     · intro hv
@@ -102,10 +91,10 @@ theorem HData.X_cases_prop21 (hD : HData G t z b z₁ S Eg T T' W0 ι)
     rw [mem_Yv1]
     constructor
     · intro hX
-      rcases zmod_two_eq_zero_or_one (lam v) with hl | hl
+      rcases zmod2_cases (lam v) with hl | hl
       · exact Or.inl (hker v hl hX)
       · refine Or.inr ⟨hl, ?_⟩
-        rcases zmod_two_eq_zero_or_one (qm v) with hq | hq
+        rcases zmod2_cases (qm v) with hq | hq
         · exact absurd ⟨v, hl, hq, hX⟩ hP0'
         · exact hq
     · intro hv
@@ -118,14 +107,14 @@ theorem HData.X_cases_prop21 (hD : HData G t z b z₁ S Eg T T' W0 ι)
     rw [mem_Yv12]
     constructor
     · intro hX
-      rcases zmod_two_eq_zero_or_one (lam v) with hl | hl
+      rcases zmod2_cases (lam v) with hl | hl
       · exact Or.inl (hker v hl hX)
       · exact Or.inr hl
     · intro hv
       rcases hv with hv | hl
       · rw [hv]
         simpa [hD.ι_tv] using IsConj.refl t
-      · rcases zmod_two_eq_zero_or_one (qm v) with hq | hq
+      · rcases zmod2_cases (qm v) with hq | hq
         · exact hC0 hP0 v hl hq
         · exact hC1 hP1 v hl hq
   rcases hP with hP0 | hP1
@@ -148,7 +137,7 @@ theorem HData.X_cases_lemma23 (hD : HData G t z b z₁ S Eg T T' W0 ι) (hz : ¬
   have hvzt : vz ≠ tv := by
     intro h
     rw [h, qm_tv] at hvzq
-    exact zmod_two_one_ne_zero hvzq
+    exact q_one_ne hvzq
   have hzt : z * t = t * z := hD.core.z1_comm t hD.core.t_mem
   have hwzX : IsConj t (coordElt ι (vz + tv)) := by
     rw [coordElt_add, hvzcoord, hD.ι_tv, hzt]
@@ -161,8 +150,8 @@ theorem HData.X_cases_lemma23 (hD : HData G t z b z₁ S Eg T T' W0 ι) (hz : ¬
     ring
   have hwz0 : vz + tv ≠ 0 := by
     intro h
-    rw [h, qm_zero] at hqmwz
-    exact zmod_two_zero_ne_one hqmwz
+    rw [h, HaradaLA.qm_zero] at hqmwz
+    exact zmod2_zero_ne_one hqmwz
   have hwztv : vz + tv ≠ tv := by
     intro h
     exact hvz0 (add_right_cancel (show vz + tv = 0 + tv from by rw [h, zero_add]))
@@ -170,7 +159,7 @@ theorem HData.X_cases_lemma23 (hD : HData G t z b z₁ S Eg T T' W0 ι) (hz : ¬
     intro v hvl
     constructor
     · intro hX
-      rcases zmod_two_eq_zero_or_one (qm v) with hq | hq
+      rcases zmod2_cases (qm v) with hq | hq
       · exfalso
         by_cases hv0 : v = 0
         · subst hv0
@@ -179,7 +168,7 @@ theorem HData.X_cases_lemma23 (hD : HData G t z b z₁ S Eg T T' W0 ι) (hz : ¬
         · have hvt : v ≠ tv := by
             intro h
             rw [h, qm_tv] at hq
-            exact zmod_two_one_ne_zero hq
+            exact q_one_ne hq
           have hzv : IsConj t (coordElt ι vz) :=
             hD.isConj_fuse hX hvz0 hvzt hv0 hvt (by rw [hvl, hvzl]) (by rw [hq, hvzq])
           rw [hvzcoord] at hzv
@@ -191,15 +180,15 @@ theorem HData.X_cases_lemma23 (hD : HData G t z b z₁ S Eg T T' W0 ι) (hz : ¬
         simpa [hD.ι_tv] using IsConj.refl t
       · by_cases hv0 : v = 0
         · subst hv0
-          rw [qm_zero] at hq
-          exact absurd hq zmod_two_zero_ne_one
+          rw [HaradaLA.qm_zero] at hq
+          exact absurd hq zmod2_zero_ne_one
         · exact hD.isConj_fuse hwzX hv0 hvt hwz0 hwztv (by rw [hlamwz, hvl])
             (by rw [hqmwz, hq])
   let P0 : Prop := ∃ u : V6, lam u = 1 ∧ qm u = 0 ∧ IsConj t (coordElt ι u)
   let P1 : Prop := ∃ u : V6, lam u = 1 ∧ qm u = 1 ∧ IsConj t (coordElt ι u)
   have hP : P0 ∨ P1 := by
     obtain ⟨v₀, hv₀l, hv₀X⟩ := hex
-    rcases zmod_two_eq_zero_or_one (qm v₀) with h | h
+    rcases zmod2_cases (qm v₀) with h | h
     · exact Or.inl ⟨v₀, hv₀l, h, hv₀X⟩
     · exact Or.inr ⟨v₀, hv₀l, h, hv₀X⟩
   have hC0 : P0 → ∀ w, lam w = 1 → qm w = 0 → IsConj t (coordElt ι w) := by
@@ -220,17 +209,17 @@ theorem HData.X_cases_lemma23 (hD : HData G t z b z₁ S Eg T T' W0 ι) (hz : ¬
       by_cases hvl : lam v = 0
       · exact (hlam0 v hvl).mp hX
       · have hvl1 : lam v = 1 := by
-          rcases zmod_two_eq_zero_or_one (lam v) with h | h
+          rcases zmod2_cases (lam v) with h | h
           · exact absurd h hvl
           · exact h
-        rcases zmod_two_eq_zero_or_one (qm v) with hq | hq
+        rcases zmod2_cases (qm v) with hq | hq
         · exact absurd ⟨v, hvl1, hq, hX⟩ hP0'
         · exact hq
     · intro hq
       by_cases hvl : lam v = 0
       · exact (hlam0 v hvl).mpr hq
       · have hvl1 : lam v = 1 := by
-          rcases zmod_two_eq_zero_or_one (lam v) with h | h
+          rcases zmod2_cases (lam v) with h | h
           · exact absurd h hvl
           · exact h
         exact hC1 hP1 v hvl1 hq
@@ -243,10 +232,10 @@ theorem HData.X_cases_lemma23 (hD : HData G t z b z₁ S Eg T T' W0 ι) (hz : ¬
       · have hq := (hlam0 v hvl).mp hX
         rw [hq, hvl, add_zero]
       · have hvl1 : lam v = 1 := by
-          rcases zmod_two_eq_zero_or_one (lam v) with h | h
+          rcases zmod2_cases (lam v) with h | h
           · exact absurd h hvl
           · exact h
-        rcases zmod_two_eq_zero_or_one (qm v) with hq | hq
+        rcases zmod2_cases (qm v) with hq | hq
         · rw [hq, hvl1, zero_add]
         · exact absurd ⟨v, hvl1, hq, hX⟩ hP1'
     · intro hv
@@ -254,7 +243,7 @@ theorem HData.X_cases_lemma23 (hD : HData G t z b z₁ S Eg T T' W0 ι) (hz : ¬
       · have hq : qm v = 1 := by rw [hvl, add_zero] at hv; exact hv
         exact (hlam0 v hvl).mpr hq
       · have hvl1 : lam v = 1 := by
-          rcases zmod_two_eq_zero_or_one (lam v) with h | h
+          rcases zmod2_cases (lam v) with h | h
           · exact absurd h hvl
           · exact h
         have hq : qm v = 0 := by
@@ -269,13 +258,13 @@ theorem HData.X_cases_lemma23 (hD : HData G t z b z₁ S Eg T T' W0 ι) (hz : ¬
       by_cases hvl : lam v = 0
       · exact Or.inl ⟨hvl, (hlam0 v hvl).mp hX⟩
       · right
-        rcases zmod_two_eq_zero_or_one (lam v) with h | h
+        rcases zmod2_cases (lam v) with h | h
         · exact absurd h hvl
         · exact h
     · intro hv
       rcases hv with ⟨hvl, hq⟩ | hvl1
       · exact (hlam0 v hvl).mpr hq
-      · rcases zmod_two_eq_zero_or_one (qm v) with hq | hq
+      · rcases zmod2_cases (qm v) with hq | hq
         · exact hC0 hP0 v hvl1 hq
         · exact hC1 hP1 v hvl1 hq
   rcases hP with hP0 | hP1

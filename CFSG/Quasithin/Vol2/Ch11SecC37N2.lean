@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.InternalSecTwo
 public import CFSG.Quasithin.Vol2.Ch11SecAKind
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_odd_orderOf_pow (x : G) : ∃ e : ℕ, Odd (orderOf (x ^ 2 ^ e)) := by
-  suffices h : ∀ m : ℕ, ∀ y : G, orderOf y = m → ∃ e : ℕ, Odd (orderOf (y ^ 2 ^ e)) from
-    h _ x rfl
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    intro y hy
-    rcases Nat.even_or_odd m with he | ho
-    · have hpos : 0 < orderOf y := orderOf_pos y
-      have h2 : orderOf (y ^ 2) = m / 2 := by
-        rw [orderOf_pow_of_dvd (by norm_num) (hy ▸ even_iff_two_dvd.mp he), hy]
-      obtain ⟨e, he'⟩ := ih (m / 2) (by omega) (y ^ 2) h2
-      refine ⟨e + 1, ?_⟩
-      rwa [pow_succ', pow_mul]
-    · exact ⟨0, by rwa [pow_zero, pow_one, hy]⟩
 
 omit [Finite G] in
 theorem pow_eq_one_of_pow_two_pow {y : G} (hy : Odd (orderOf y)) {e k : ℕ}
@@ -63,7 +48,7 @@ theorem le_normalizer_of_borel {T L : Subgroup G} (hTL : QuasithinUnique.IsSylow
     rw [hb, SecA.eq_of_two_pow_mul_odd hidx hm h1]
   have hY'odd : ∀ y ∈ Y', Odd (orderOf y) → y ^ (2 ^ n - 1) = 1 := by
     rintro _ ⟨x, hx, rfl⟩ hyo
-    obtain ⟨e, he⟩ := exists_odd_orderOf_pow x
+    obtain ⟨e, he⟩ := exists_odd_pow x
     have hxe : (x : G) ^ 2 ^ e ∈ Y₀ := Y₀.pow_mem (Subgroup.mem_subgroupOf.mp hx) _
     have h1 : ((x : G) ^ 2 ^ e) ^ (2 ^ n - 1) = 1 := hY₀ _ hxe (by
       rw [← Subgroup.coe_pow, Subgroup.orderOf_coe]

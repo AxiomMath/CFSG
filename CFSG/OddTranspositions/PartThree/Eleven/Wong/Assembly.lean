@@ -2,7 +2,6 @@ module
 
 public import CFSG.OddTranspositions.PartThree.Eleven.Statements
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.RootData
-public import CFSG.ClassicalGroups.Symplectic.PSp45.Pres
 import CFSG.ClassicalGroups.Symplectic.PSp45.Recognition
 import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentBasic
 import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentPsi
@@ -14,6 +13,7 @@ import CFSG.OddTranspositions.PartThree.Eleven.Wong.Overgroup
 import CFSG.OddTranspositions.PartThree.Eleven.Wong.RootOuter
 public import CFSG.Certificates.CosetTableCompactColumns
 public import CFSG.Certificates.CosetTableShort
+public import Certificates.Certificate1449001
 
 public section
 

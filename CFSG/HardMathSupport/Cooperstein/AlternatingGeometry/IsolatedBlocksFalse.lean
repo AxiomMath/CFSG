@@ -59,7 +59,7 @@ theorem false_of_isolated_blocks {S L : Subgroup G}
   have hXL := commute_commutator_of_mem_omegaOneCenter hS2 hperf θ hθS hθV hcen hAlt' hD t hswap htJ
   have hZC : ∀ z ∈ omegaOneCenterOf (thompsonJ S), ∀ v ∈ blockV S L, z * v = v * z := by
     intro z hz v hv
-    exact (Subgroup.mem_centralizer_iff.1 (omegaOneCenterOf_le_centerOf _ hz).2 v (hVJ hv)).symm
+    exact (Subgroup.mem_centralizer_iff.1 (Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hz).2 v (hVJ hv)).symm
   set σ : Perm (Fin d) := swap (a 0) (a 1) * swap (a 1) (a 2) with hσdef
   have h01 : a 0 ≠ a 1 := (hdisj 0 1 (by decide)).1
   have h12 : a 1 ≠ a 2 := (hdisj 1 2 (by decide)).1

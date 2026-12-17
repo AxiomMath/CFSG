@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.LocalQTSimsSound
 import all CFSG.Certificates.Kernel.LocalQTChainGSound
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Core
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,18 +16,6 @@ open Equiv CFSG.KC.LQT.L CFSG.KC.LQT.S CFSG.QuasithinUnique.Vol2Native.A312L.Per
   CFSG.QuasithinUnique.Unc25K1.Six
 
 variable {n : ℕ}
-
-theorem recSumL (g : ℕ → ℕ) : ∀ m,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun j acc => Nat.add acc (g j)) m =
-      ∑ j ∈ Finset.range m, g j
-  | 0 => rfl
-  | m + 1 => by
-    change Nat.add (Nat.rec (motive := fun _ => ℕ) 0 (fun j acc => Nat.add acc (g j)) m) (g m) = _
-    rw [recSumL g m, Finset.sum_range_succ]
-    rfl
-
-theorem letN_eq' (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.LQT.Syl.letN y k = k y := by
-  cases y <;> rfl
 
 theorem inC_nil (hn : n ≤ 32) (σ : Perm (Fin n)) : InC n [] σ ↔ σ = 1 := by
   change (sift n [] (P.code σ)).isSome = true ↔ _
@@ -80,14 +72,14 @@ theorem cntFrom_sound (hn : n ≤ 32) (f : ℕ → Bool) : ∀ {prev : List ℕ}
       (Bool.rec (motive := fun _ => ℕ)
         (CFSG.KC.LQT.Syl.letN (P.mul n (P.code π) (getK lv.2.1 j))
           (CFSG.KC.LQT.PH.cntFrom n C f)) 0 (Nat.beq (getK lv.2.1 j) 0))) n = _
-    rw [recSumL, Finset.card_eq_sum_card_fiberwise (f := fun σ => P.img (P.code σ) lv.1)
+    rw [rec_sum, Finset.card_eq_sum_card_fiberwise (f := fun σ => P.img (P.code σ) lv.1)
       (t := Finset.range n) fun σ _ =>
         Finset.mem_coe.2 (Finset.mem_range.2 (img_lt hn (fc_code hn σ) hlv.1 lv.1))]
     refine Finset.sum_congr rfl fun j hj => ?_
     rw [Finset.mem_range] at hj
     rw [Finset.filter_filter]
     by_cases e : getK lv.2.1 j = 0
-    · have hb : Nat.beq (getK lv.2.1 j) 0 = true := P.beq_iff.2 e
+    · have hb : Nat.beq (getK lv.2.1 j) 0 = true := beq_eq_true.2 e
       rw [hb]
       refine (Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun σ _ h => ?_)).symm
       obtain ⟨⟨hσ, -⟩, hj'⟩ := h
@@ -101,7 +93,7 @@ theorem cntFrom_sound (hn : n ≤ 32) (f : ℕ → Bool) : ∀ {prev : List ℕ}
       have hb : Nat.beq (getK lv.2.1 j) 0 = false := by
         cases h : Nat.beq (getK lv.2.1 j) 0
         · rfl
-        · exact absurd (P.beq_iff.1 h) e
+        · exact absurd (beq_eq_true.1 h) e
       rw [hb]
       change CFSG.KC.LQT.Syl.letN (P.mul n (P.code π) (getK lv.2.1 j))
         (CFSG.KC.LQT.PH.cntFrom n C f) = _
@@ -136,7 +128,7 @@ theorem incK_eq (hn : n ≤ 32) (K : ℕ) (lab : List ℕ) (σ : Perm (Fin n)) :
   change Nat.rec (motive := fun _ => ℕ) 0 (fun p acc => Nat.add acc
     ((fun p => Nat.shiftLeft 1 (Nat.mul 8 (Nat.add (Nat.mul K (getK lab p))
       (getK lab (P.img (P.code σ) p))))) p)) n = _
-  rw [recSumL, Finset.sum_range]
+  rw [rec_sum, Finset.sum_range]
   refine Finset.sum_congr rfl fun q _ => ?_
   change 1 <<< (8 * (K * getK lab q + getK lab (P.img (P.code σ) q))) = _
   rw [Nat.one_shiftLeft, img_code_fix hn σ q.isLt]
@@ -161,7 +153,7 @@ theorem lab_closure (hn : n ≤ 32) {lab : List ℕ} {G : List (Perm (Fin n))}
     intro q
     have := h x hx
     rw [P.allN_iff] at this
-    have hq := P.beq_iff.1 (this q q.isLt)
+    have hq := beq_eq_true.1 (this q q.isLt)
     rw [img_code_fix hn x q.isLt] at hq
     exact hq
   | one => exact fun q => rfl
@@ -204,7 +196,7 @@ theorem eqG_sound (hn : n ≤ 32) {m : MemG} {H : Std.HashSet (RN n)}
   subst hA hB
   change CFSG.KC.Ord.andB _ (CFSG.KC.Ord.andB _ (zipX n (A.map P.code) (B.map P.code) ws)) =
     true at h
-  rw [P.andB_iff, P.andB_iff, P.allL_map, P.beq_iff, LK.lenA_eq, LK.lenA_eq, List.length_map] at h
+  rw [P.andB_iff, P.andB_iff, P.allL_map, beq_eq_true, BW.Pf.lenA_eq, BW.Pf.lenA_eq, List.length_map] at h
   obtain ⟨h1, h2, h3⟩ := h
   unfold eqCert
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq]
@@ -343,7 +335,7 @@ theorem coverOK_ofG (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
     refine c2'.imp fun {a b} hab t ht hin => ?_
     dsimp only at hab
     rcases P.orB_iff.1 hab with h1 | h2
-    · rw [P.notB_iff, P.beq_iff] at h1
+    · rw [P.notB_iff, beq_eq_true] at h1
       apply h1
       have eb : b.1 = t⁻¹ * a.1 * (a.1⁻¹ * t * b.1) := by group
       have htT : t⁻¹ ∈ Subgroup.closure {g | g ∈ c.tGens} :=
@@ -361,7 +353,7 @@ theorem coverOK_ofG (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
         (Nat.div (Nat.mul (chainF Tm.2.1) (chainF Tm.2.1)) k)
         (Nat.beq (Nat.mod (Nat.mul (chainF Tm.2.1) (chainF Tm.2.1)) k) 0)) = (dcos Ts ρ).card := by
     intro ρ
-    rw [strictN_eq, P.code_one, cntFrom_sound hn _ hTCP 1]
+    rw [KS.Ord.strictN_eqO, P.code_one, cntFrom_sound hn _ hTCP 1]
     have hk : (Finset.univ.filter fun σ => InC n Tm.2.1 σ ∧ memG n Tm
         (P.mul n (P.mul n (P.inv n (P.code ρ)) (P.code (1 * σ))) (P.code ρ)) = true) =
         Ts.filter fun t => ρ⁻¹ * t * ρ ∈ Ts := by
@@ -383,7 +375,7 @@ theorem coverOK_ofG (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
     rfl
   have hs : ((c.reps.map Prod.fst).map fun r => (dcos Ts r).card).sum = Ms.card := by
     unfold coverN at hN
-    rw [P.beq_iff] at hN
+    rw [beq_eq_true] at hN
     rw [hcMs, ← hN, recSum]
     unfold repsCode
     rw [List.map_map, List.map_map]
@@ -471,7 +463,7 @@ theorem latG_sound (hn : n ≤ 32) (C : List Lvl) (MW : List (List (List ℕ))) 
       exact eqG_sound hn hR.2.1 _ _ _ (by rw [List.map_append]; rfl) hR.1 this
   ·
     unfold joinsG at h6
-    rw [P.andB_iff, P.allN_iff, allA_eq_true, LK.lenA_eq] at h6
+    rw [P.andB_iff, P.allN_iff, allA_eq_true, BW.Pf.lenA_eq] at h6
     obtain ⟨j1, j2⟩ := h6
     unfold LatCert.joinsOK
     dsimp only
@@ -486,7 +478,7 @@ theorem latG_sound (hn : n ≤ 32) (C : List Lvl) (MW : List (List (List ℕ))) 
       have j1b := j1a b hb
       rw [LK.anyA_iff] at j1b
       obtain ⟨j, hj, e⟩ := j1b
-      rw [P.andB_iff, P.beq_iff, P.beq_iff] at e
+      rw [P.andB_iff, beq_eq_true, beq_eq_true] at e
       rw [List.any_eq_true]
       exact ⟨j, hj, by simp [e.1, e.2]⟩
     · have := j2 j hj
@@ -506,10 +498,10 @@ theorem latG_sound (hn : n ≤ 32) (C : List Lvl) (MW : List (List (List ℕ))) 
       exact eqG_sound hn rc.2.1 _ _ _ (by rw [ra.1, rb.1, List.map_append]; rfl) rc.1 this
   ·
     unfold sizesG at h7
-    rw [P.andB_iff, LK.eqL_iff, P.beq_iff] at h7
+    rw [P.andB_iff, LK.eqL_iff, beq_eq_true] at h7
     obtain ⟨e0, e2⟩ := h7
     have e1 : (m0 :: ms').map (fun m : MemG => chainF m.2.1) = c.sizes :=
-      (LK.recMap (fun m : MemG => chainF m.2.1) _).symm.trans e0
+      (listRec_map (fun m : MemG => chainF m.2.1) _).symm.trans e0
     unfold LatCert.sizesOK
     rw [Bool.and_eq_true, beq_iff_eq, beq_iff_eq]
     refine ⟨?_, by rw [← e2]; exact hMsz⟩
@@ -539,7 +531,7 @@ theorem containsG_sound (hn : n ≤ 32) (ms : List MemG)
   intro j hj
   rw [List.mem_range] at hj
   have hj' := hall j hj
-  rw [P.orB_iff, P.notB_iff, P.beq_iff, LK.getO_eq, getK_getD'] at hj'
+  rw [P.orB_iff, P.notB_iff, beq_eq_true, LK.getO_eq, getK_getD'] at hj'
   rw [Bool.or_eq_true]
   rcases hj' with e | e
   · left
@@ -555,7 +547,7 @@ theorem containsG_sound (hn : n ≤ 32) (ms : List MemG)
       change P.allL (A.map P.code) (fun g => Nat.beq g (P.one n)) = true at e
       rw [P.allL_map] at e
       have hg1 := e g hg
-      rw [P.beq_iff, P.code_one, P.code_eq_iff hn] at hg1
+      rw [beq_eq_true, P.code_one, P.code_eq_iff hn] at hg1
       subst hg1
       have hL : (c.tGens :: c.lat).getD j [] = [] := by
         have := congrArg List.length hms

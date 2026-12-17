@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRCommon
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,17 +21,6 @@ theorem ly_centralizer_not_isPGroup
   exact not_isPGroup_of_surjective (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
     (not_isPGroup_of_mulEquiv φ (not_isPGroup_of_three_dvd (by rw [hA]; norm_num)))
 
-theorem forall_conj_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∀ α : MulAut X, ∃ g, α = MulAut.conj g) : ∀ α : MulAut Y, ∃ g, α = MulAut.conj g := by
-  intro α
-  obtain ⟨g, hg⟩ := h ((MulAut.congr e).symm α)
-  refine ⟨e g, ?_⟩
-  have := congrArg (MulAut.congr e) hg
-  rw [MulEquiv.apply_symm_apply] at this
-  rw [this]
-  ext y
-  simp [MulAut.congr_apply]
-
 theorem sporNoTwoFix_Ly :
     SporNoTwoFix .Ly := by
   intro Y _ _ ⟨e₀⟩
@@ -37,7 +28,7 @@ theorem sporNoTwoFix_Ly :
   obtain ⟨-, -, hs⟩ := CFSG.Sporadic.Ly.fam_ly_simplicity
   have hsY : IsSimpleGroup Y := @MulEquiv.isSimpleGroup _ _ _ _ hs e
   have hZ : center Y = ⊥ := center_eq_bot_of_not_prime hsY
-    ((Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly) (by norm_num)
+    ((Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly') (by norm_num)
   have htop := CFSG.ComponentClassification.RestrictedStd.Spor.lyOuterTrivialInput
   have key : ∀ α : MulAut NativeSporadic.Ly, ∃ g : NativeSporadic.Ly, α = MulAut.conj g := by
     intro α
@@ -46,7 +37,7 @@ theorem sporNoTwoFix_Ly :
       trivial
     obtain ⟨g, hg⟩ := hα
     exact ⟨g, hg.symm⟩
-  exact forall_of_inner hZ (forall_conj_of_mulEquiv e₀.symm key) fun t ht =>
+  exact forall_of_inner hZ (forall_eq_conj_of_mulEquiv e₀.symm key) fun t ht =>
     ly_centralizer_not_isPGroup ⟨e⟩ ht
 
 end CFSG.ComponentClassification.HarrisLit.L33.SR

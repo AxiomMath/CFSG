@@ -11,7 +11,7 @@ namespace CFSG.OddStandard.SmallF3.HypA2Leaves
 open Subgroup CFSG.ComponentClassification
 open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab (Shape)
 
-open CFSG.GH74.GLS.IVK.GHInv (exists_shape_D4 isQuasisimple_sl2 normal_I₁)
+open CFSG.GH74.GLS.IVK.GHInv (exists_shape_D4 isQuasisimple_sl2)
 
 
 section Shape
@@ -37,7 +37,7 @@ theorem a2l_datum_of_shape [Finite X] [Finite F₁] (hz : orderOf z = 2)
   have hJn : ∀ g ∈ centralizer ({z} : Set X), ∀ x ∈ T, g * x * g⁻¹ ∈ T := by
     intro g hg x hx
     obtain ⟨y, hy, rfl⟩ := hx
-    exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, (normal_I₁ S).conj_mem y hy ⟨g, hg⟩, rfl⟩
+    exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, (GH74.GLS.IVK.Proofs2.Ivk47ab.Shape.normal₁ S).conj_mem y hy ⟨g, hg⟩, rfl⟩
   have hJq : CFSG.IsQuasisimple ↥T :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_sl2 (by omega))
   have hN : HarrisLit.IsSLTwoOver (Nat.card F₁) ↥T := by

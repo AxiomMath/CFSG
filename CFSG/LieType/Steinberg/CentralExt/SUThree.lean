@@ -514,3 +514,27 @@ theorem su_three_central_two_extension_splitting (hF : Nat.card F = (p ^ f) ^ 2)
 end Split
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.LieType.Steinberg
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem embPair_mulVec_single (c : Fin 3) (A : Matrix (Fin 2) (Fin 2) K) :
+    embPair c A *ᵥ Pi.single c 1 = Pi.single c 1 := by
+  fin_cases c <;> ext k <;> fin_cases k <;>
+    simp [embPair, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+
+end CFSG.LieType.Steinberg
+
+namespace CFSG.StandardType.QTwo
+open CFSG.LieType.Steinberg
+
+public theorem qtg_sigma_eq_inv {K : Type*} [Field K] {σ : K ≃+* K} (u : normOne σ) :
+    σ (((u : Kˣ) : K)) = (((u⁻¹ : normOne σ) : Kˣ) : K) := by
+  have hu : σ (((u : Kˣ) : K)) * (((u : Kˣ) : K)) = 1 := (mem_normOne σ).1 u.2
+  rw [Subgroup.coe_inv, Units.val_inv_eq_inv_val]
+  exact eq_inv_of_mul_eq_one_left hu
+
+end CFSG.StandardType.QTwo

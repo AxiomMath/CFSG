@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7W21N03
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21N04
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21N05
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21N06
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,7 +30,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 theorem le_exactLayer_of_sylow (hΩ : Q3T7M.HM Ω) {u : G} (hu2 : u * u = 1) {M R : Subgroup G}
     (hM : M ∈ Ω) (hR : IsSylow2In R M) (hRu : R ≤ Subgroup.centralizer ({u} : Set G)) :
     R ≤ ExactLayer.exactLayer Ω u := by
-  have hcA : IsPGroup 2 (Subgroup.zpowers u) := ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2
+  have hcA : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_two_zpowers_of_sq hu2
   have hMt : M ∈ ExactLayer.tqMembers Ω u :=
     (ExactLayer.mem_tqMembers_iff_exists_sylow hΩ hcA).mpr ⟨hM, R, hR, hRu⟩
   refine le_trans ?_ (ExactLayer.exactCore_le_exactLayer hMt)
@@ -104,7 +105,7 @@ theorem c21_normCent_of_Y_ne (hC3 : Q3T8.Asc77.C21_3) (hY : Q3T8.Asc77.C21_14_Y_
   set u₁ : G := n * u₀ * n⁻¹ with hu₁
   have hu₁mem : u₁ ∈ K ⊔ K' := by
     have h1 : u₁ ∈ conjSub n (K ⊔ K') := conj_mem_conjSub hu₀mem
-    rwa [T7A.conjSub_sup_eq, hnK, hnK'] at h1
+    rwa [AschTight.Sec7.conjSub_sup_eq, hnK, hnK'] at h1
   have hu₁sq : u₁ * u₁ = 1 := by
     calc u₁ * u₁ = n * (u₀ * u₀) * n⁻¹ := by rw [hu₁]; group
       _ = 1 := by rw [hu₀sq]; group

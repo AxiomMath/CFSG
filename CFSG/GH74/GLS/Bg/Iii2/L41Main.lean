@@ -134,11 +134,11 @@ theorem T1_of_terminal {x z : G} {K L : Subgroup G} (hterm : IsTwoTerminal x K)
   have hgN : g ∈ normalizer (L : Set G) := (Subgroup.mem_inf.mp hg).2.1
   have hgL : cmap g L = L := Subgroup.mem_normalizer_iff_map_conj_eq.mp hgN
   have hlt' := pumpUpLT_cmap hltJ g
-  rw [conj_fix_of_mem_centralizer hgY, hgL] at hlt'
+  rw [t_conj_of_mem_C hgY, hgL] at hlt'
   obtain ⟨hN', ⟨e'⟩⟩ := aux _ _ hlt' hgt
   refine ⟨?_, ?_⟩
-  · have := (mem_normalizer_cmap_iff' (c := g) (y := z) (K := J))
-    rw [conj_fix_of_mem_centralizer hgY] at this
+  · have := (mem_normalizer_cmap_iff (c := g) (y := z) (K := J))
+    rw [t_conj_of_mem_C hgY] at this
     exact this.mp hN'
   · obtain ⟨e1⟩ := nonempty_quot_cmap g J
     exact ⟨e1.symm.trans e'⟩
@@ -302,7 +302,7 @@ theorem KL {z : G} {L : Subgroup G} (hP : GoodPair z L) {t s : G} {J I : Subgrou
   have hcP : (⟨z * s * z⁻¹ * s⁻¹, hcY⟩ : ↥(centralizer ({t} : Set G))) ∈
       pPrimeCore 2 ↥(centralizer ({t} : Set G)) := (QuotientGroup.eq_one_iff _).mp hc1
   have hodd : Odd (orderOf (z * s * z⁻¹ * s⁻¹)) := by
-    have h1' := Odd.of_dvd_nat (odd_card_pPrimeCore ↥(centralizer ({t} : Set G)))
+    have h1' := Odd.of_dvd_nat (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥(centralizer ({t} : Set G)))
       (Subgroup.orderOf_dvd_natCard _ hcP)
     rwa [Subgroup.orderOf_mk] at h1'
   obtain ⟨k, hk⟩ := exists_pow_conj_commute hzsq hssq hodd
@@ -323,7 +323,7 @@ theorem KL {z : G} {L : Subgroup G} (hP : GoodPair z L) {t s : G} {J I : Subgrou
   have h1' : PumpUpLT 2 ((z * s * z⁻¹ * s⁻¹) ^ k * z * ((z * s * z⁻¹ * s⁻¹) ^ k)⁻¹)
       (cmap ((z * s * z⁻¹ * s⁻¹) ^ k) L) t J := by
     have := pumpUpLT_cmap h1 ((z * s * z⁻¹ * s⁻¹) ^ k)
-    rwa [conj_fix_of_mem_centralizer hc₀Y, hcJ] at this
+    rwa [t_conj_of_mem_C hc₀Y, hcJ] at this
   exact ⟨(z * s * z⁻¹ * s⁻¹) ^ k, KLcore (GoodPair_cmap hP' _) h1' h2 hk⟩
 
 @[expose] def Reach (z : G) (L : Subgroup G) (p : G × Subgroup G) : Prop :=
@@ -363,7 +363,7 @@ theorem isPRigid_of_goodPair {z : G} {L : Subgroup G} (hP : GoodPair z L) : IsPR
     exact ⟨MulEquiv.refl _⟩
   · have hreach : Reach z L p := ⟨1, by
       have : PumpUpLT 2 z L p.1 p.2 := hp
-      rwa [one_mul, inv_one, mul_one, cmap_one']⟩
+      rwa [one_mul, inv_one, mul_one, Pu5.cmap_one_self]⟩
     exact Reach.iso hP (Reach.chain hP hreach hpq)
 
 

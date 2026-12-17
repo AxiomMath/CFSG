@@ -61,7 +61,7 @@ theorem D2L34BetaConf3.l34Ctx_of_nine
     refine ⟨e.symm a, e.symm b, fun hba => hab ?_⟩
     simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e hba
   · exact CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-      (ComponentClassification.Components.mathlib_subnormal_of_chain hcomp.2.1
+      (IsSubnormal.mathlib hcomp.2.1
         Subgroup.IsSubnormal.top)
   · rw [hinf]
     intro h

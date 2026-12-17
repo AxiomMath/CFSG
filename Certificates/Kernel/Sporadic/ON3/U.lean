@@ -2,9 +2,8 @@ module
 
 public import Certificates.Kernel.Sporadic.ON3.Small
 public import Certificates.Kernel.Sporadic.ON3.Data2
-public import CFSG.Certificates.Kernel.Spor.ChainFKSound
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.Spor.ChainKSound
+public import CFSG.Certificates.Kernel.Spor.ChainFKGen
 
 public section
 
@@ -92,9 +91,9 @@ theorem u_facts : pisInv 120 Data.quotientConjugator (pinvCand 120 Data.quotient
         (pcomp 120 (bTab (wordArrs Data.LWords)[j]!)
           (pinvCand 120 Data.quotientConjugator)))) = true := by
   obtain ⟨hF, hu, hlev, hs⟩ := psl_parts
-  refine ⟨?_, allBelowN_iff.2 fun j hj => ?_⟩
+  refine ⟨?_, CH.allBelowN_iff'.2 fun j hj => ?_⟩
   · unfold pisInv
-    refine allBelowN_iff.2 fun x hx => ?_
+    refine CH.allBelowN_iff'.2 fun x hx => ?_
     obtain ⟨u1, u2⟩ := hu x hx
     rw [uinv_get u1, u2]
     simp [u1]
@@ -108,7 +107,7 @@ theorem u_facts : pisInv 120 Data.quotientConjugator (pinvCand 120 Data.quotient
       · rw [getElem!_neg _ _ (by rw [hqs]; exact h)]
         decide
     rw [(b_parts.2 j hj').2]
-    refine memFull3_sound (s := 12) (F := pF) (FI := pFI) (B := pB) (G := uG j) (IDX := pIDX)
+    refine CFSG.KS.CH.memFull3_gen (s := 12) (F := pF) (FI := pFI) (B := pB) (G := uG j) (IDX := pIDX)
       (LEN := pLEN) (Mr := pMr) (PTS := pPTS) (POS := pPOS) (PAR := pPAR) (LAB := pLAB) rfl
       (fun j' hj' x hx => hF j' hj' x hx) rfl (fun k hk => ?_) (fun y hy => ?_) hG
       (fun i hi => (hlev i hi).1) (fun i hi => (hlev i hi).2.1) (fun i hi => (hlev i hi).2.2.1)

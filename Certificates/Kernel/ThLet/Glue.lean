@@ -7,11 +7,8 @@ import Certificates.Kernel.ThCent.Consumers
 import CFSG.Certificates.Kernel.ThLet.Sound
 public import CFSG.Perm.CentralizerOrbit
 public import CFSG.Sporadic.Ly.ThreeBCount
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
-public import CFSG.Sporadic.Th.KernelContractBase
 public import CFSG.Sporadic.ThSchreier.FullAutCoreBase
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 
 public section
@@ -46,8 +43,8 @@ theorem th_letters17308 :
   generalize runPk ThS.c ThS.rm ThS.ONE TabThNative.progE
     (initPk (ThS.RBf 1) (ThS.RBf 2) ThS.ONE) = R at hR h
   unfold letOK17308 at h
-  obtain ⟨hrel, h⟩ := thLet_andB.1 h
-  obtain ⟨hpair, hne⟩ := thLet_andB.1 h
+  obtain ⟨hrel, h⟩ := CFSG.KC.KDenseP.rpAnd.1 h
+  obtain ⟨hpair, hne⟩ := CFSG.KC.KDenseP.rpAnd.1 h
   have hpair := pairsOK_spec hpair
   set g : Fin 6 → J := fun i => slpJ a b TabThNative.progE (TabThNative.eIdx i.val) with hg
   have hE : ∀ i : Fin 6, pkMat (R (TabThNative.eIdx i.val)) = 𝕄 (g i) := fun i => hR _

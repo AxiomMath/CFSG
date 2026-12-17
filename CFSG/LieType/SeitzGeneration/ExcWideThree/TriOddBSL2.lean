@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem triOdd_sl2_conj_hsl {K : Type} [Field K] (t : Kˣ) (ht3 : t ^ 3 = 1) (ht
     have h' : ((t⁻¹ : Kˣ) : K) = (t : K) := (sub_eq_zero.mp h).symm
     rw [h'] at hωω'
     exact hω1 (by linear_combination ((t : K) - 1) * (hq - hωω') - hωω')
-  have hMq := sl2_cube_quad hM3 hM1
+  have hMq := sq_add_self_add_one_eq_zero_of_pow_three hM3 hM1
   obtain ⟨a, b, c, d, hMe⟩ : ∃ a b c d : K, (M : Matrix (Fin 2) (Fin 2) K) = !![a, b; c, d] :=
     ⟨_, _, _, _, Matrix.eta_fin_two _⟩
   have hdet : a * d - b * c = 1 := by

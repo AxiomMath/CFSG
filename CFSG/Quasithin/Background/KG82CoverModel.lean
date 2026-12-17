@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsParabolic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -419,20 +420,6 @@ theorem le_apply_of_mem {x : Equiv.Perm (Fin 42)} (hx : x ∈ S) {i : Fin 42}
   rw [← ap_fin]
   exact (inv42_of_mem hx).2.1 i hi i.2
 
-theorem factorization_960 : (960 : ℕ).factorization 2 = 6 := by
-  have h : (960 : ℕ) = 2 ^ 6 * 15 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
-  simp
-
-theorem factorization_20160' : (20160 : ℕ).factorization 2 = 6 := by
-  have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
-  simp
-
 theorem card_stabilizer_of_orbit {r : Fin 42}
     {A : Finset (Fin 42)} (hA : A.card = 21) (horb : orbit ↥S r = ↑A) :
     Nat.card (stabilizer ↥S r) = 960 := by
@@ -623,7 +610,7 @@ theorem exists_conj_eq_stab
   set T' : Subgroup ↥S := (T : Subgroup ↥Q).map Q.subtype with hT'
   have hT'c : Nat.card T' = 2 ^ (Nat.card ↥S).factorization 2 := by
     rw [hT', Subgroup.card_map_of_injective Q.subtype_injective, Sylow.card_eq_multiplicity, hQ,
-      card_S, factorization_960, factorization_20160']
+      card_S, factorization_960, factorization_twenty_thousand_two]
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥S sylowT0 (Sylow.ofCard T' hT'c)
   have hgT : MulAut.conj g • T0.subgroupOf S = T' := by
     have h1 := congrArg (fun P : Sylow 2 ↥S => (P : Subgroup ↥S)) hg

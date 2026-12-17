@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -62,31 +66,6 @@ end Defs
 namespace GGL48
 
 variable {G : Type} [Group G]
-
-theorem commutator_le_self' (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
-theorem le_normalizer_commutator (H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((⁅H, H⁆ : Subgroup G) : Set G) :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mpr
-    (Subgroup.commutator_mono (commutator_le_self' H) le_rfl)
-
-theorem conj_mem_sup {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) {t : G} (ht : t ∈ A ⊔ B) : g * t * g⁻¹ ∈ A ⊔ B := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha))
-      (fun b hb => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB b).mp hb))
-  exact hle ht
-
-theorem exists_conj_mem_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {Q : Subgroup G}
-    (hQ : IsPGroup p Q) (S : Sylow p G) : ∃ g : G, ∀ q ∈ Q, g * q * g⁻¹ ∈ (S : Subgroup G) := by
-  obtain ⟨T, hT⟩ := hQ.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G T S
-  refine ⟨g, fun q hq => ?_⟩
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hT hq
 
 theorem mem_of_mem_centralizer_of_pow_eq_one [Finite G] {p : ℕ} [Fact p.Prime]
     {R U₁ : Subgroup G} (hRp : IsPGroup p R)
@@ -199,10 +178,10 @@ theorem not_mem_commutator_of_le_sup {N₀ H₀ C₀ : Subgroup G} (hH₀ : H₀
   intro hxN
   have hxS : x ∈ (S : Set G) := hcomm hxN
   rw [hS, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-    ((commutator_le_self' H₀).trans hHC)] at hxS
+    ((sd_commutator_self_le H₀).trans hHC)] at hxS
   obtain ⟨k, hk, c, hc, rfl⟩ := hxS
   apply hxn
-  have hkH : k ∈ H₀ := commutator_le_self' H₀ hk
+  have hkH : k ∈ H₀ := sd_commutator_self_le H₀ hk
   have hcH : c ∈ H₀ := by
     have := H₀.mul_mem (H₀.inv_mem hkH) hx
     simpa using this
@@ -218,14 +197,14 @@ theorem not_mem_sup_inf_of_not_mem_sup [Finite G] {p : ℕ} [Fact p.Prime] {H₀
   have hHn : H₀ ≤ Subgroup.normalizer ((H₀ ⊓ C₀ : Subgroup G) : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg, hCn hg⟩
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-    ((commutator_le_self' H₀).trans hHn)] at hx
+    ((sd_commutator_self_le H₀).trans hHn)] at hx
   obtain ⟨k, hk, c, hc, rfl⟩ := hx
   apply hxn
   set T : Subgroup G := ⁅H₀, H₀⁆ ⊔ U₂ with hT
-  have hkH : k ∈ H₀ := commutator_le_self' H₀ hk
+  have hkH : k ∈ H₀ := sd_commutator_self_le H₀ hk
   have hTn : (T.subgroupOf H₀).Normal := ⟨fun t ht g => by
     rw [Subgroup.mem_subgroupOf] at ht ⊢
-    exact conj_mem_sup (le_normalizer_commutator H₀ g.2) (hU₂n g.2) ht⟩
+    exact CFSG.conj_mem_sup_of_mem_normalizer (sevenTwelveRoot_commutator_normal H₀ g.2) (hU₂n g.2) ht⟩
   set π := QuotientGroup.mk' (T.subgroupOf H₀) with hπ
   have hπk : π ⟨k, hkH⟩ = 1 := by
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
@@ -298,7 +277,7 @@ theorem not_mem_commutator_of_cover {p : ℕ} {B Bs : Subgroup G} {x : G}
     ⟨Subgroup.mem_centralizer_singleton_iff.mpr rfl, hxN⟩
   have hNC : Subgroup.normalizer (U₁ : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (U₁ : Set G) : Set G) :=
-    ggNormalizer_le_normalizer_centralizer U₁
+    normalizer_le_centralizer_normalizer U₁
   have hHN : ggL48H0 x U₁ ≤ Subgroup.normalizer (U₁ : Set G) := inf_le_right
   have hU₂n : ggL48H0 x U₁ ≤ Subgroup.normalizer (ggL48U2 x U₁ : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hg.2, Subgroup.le_normalizer hg.1⟩

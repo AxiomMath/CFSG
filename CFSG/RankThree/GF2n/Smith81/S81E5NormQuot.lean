@@ -180,7 +180,7 @@ theorem mem_EGrp_of_normalizes [Finite K] [CharP K 2] {T : (Module.End K (V K))�
     rwa [hfin, inv_one, mul_one] at h
   have hodd : ¬ 2 ∣ Fintype.card K - 1 := by
     have h2 : 2 ∣ Fintype.card K :=
-      (CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)
+      (CharP.cast_eq_zero_iff K 2 _).mp (Nat.cast_card_eq_zero K)
     have hpos : 0 < Fintype.card K := Fintype.card_pos
     omega
   have hcop : Nat.Coprime ((Fintype.card K - 1) * (Fintype.card K - 1)) (2 ^ k) := by

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32AL2Ih
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC33b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2Ic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -24,7 +27,7 @@ theorem pCoreOf_l1_le_T_F4 (h1332 : Stmt13_3_2_F4) : pCoreOf 2 (l1 T L V) ≤ T 
       (sup_le (le_normalizer_pCoreOf 2 _) (hTN.trans (normalizer_le_normalizer_pCoreOf 2 _)))
       (pCoreOf_isPGroup 2 _)
   exact h1.trans (pCoreOf_le_of_isSylowTwoOf
-    (isSylowTwoOf_of_quasithinIsSylowTwo D.S.hyp.fsu.sylow le_sup_right))
+    (isSylowTwoOf_of_isSylowTwo D.S.hyp.fsu.sylow le_sup_right))
 
 theorem isQuotientOfSQTKTC_autOn_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4)
     (h1334 : A6.Stmt13_3_4_F4) :
@@ -47,7 +50,7 @@ theorem false_of_le_normalizer_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4
   have hΛI : Λ ≤ autOn (iI T L V z z') W := InternalSec.autOn_le_autOn_of_le l1_le_iI
   have hQΛ : Qp ≤ Λ := InternalSec.autOn_le_autOn_of_le (pCoreOf_le 2 _)
   have hΛQ : Λ ≤ Subgroup.normalizer (Qp : Set (MulAut ↥W)) :=
-    le_normalizer_of_conj (InternalSec.autOn_normal_of (le_normalizer_pCoreOf 2 _))
+    CFSG.le_normalizer_of_conj (InternalSec.autOn_normal_of (le_normalizer_pCoreOf 2 _))
   have hQ2 : IsPGroup 2 Qp :=
     D.isSylowTwoOf_autOn_T.2.1.to_le (InternalSec.autOn_le_autOn_of_le (D.pCoreOf_l1_le_T_F4 h1332))
   have h1 : Qp ≤ pCoreOf 2 Λ := le_pCoreOf_of_le_normalizer 2 hQΛ hΛQ hQ2

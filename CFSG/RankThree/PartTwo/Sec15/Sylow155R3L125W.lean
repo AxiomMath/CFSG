@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.PGroup
 import CFSG.LocalAnalysis.ComponentClassification.CoprimeAutomorphisms
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactDihedralTypeFrattini
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.OutQ8Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,14 +14,14 @@ open Subgroup
 
 private theorem res3L125W_sup_eq_top {R : Type*} [Group R] {M N : Subgroup R}
     (hM : M.index = 2) (h : ¬ N ≤ M) : M ⊔ N = ⊤ := by
-  obtain ⟨b, hbN, hbM⟩ := IsConcreteLE.not_le_iff_exists.mp h
+  obtain ⟨b, hbN, hbM⟩ := not_le_iff_exists_mem_notMem.mp h
   refine eq_top_iff.mpr fun x _ => ?_
   by_cases hx : x ∈ M
-  · exact mem_sup_left hx
+  · exact Subgroup.mem_sup_left hx
   · have h1 : b⁻¹ * x ∈ M := by
       rw [mul_mem_iff_of_index_two hM, inv_mem_iff]
       exact iff_of_false hbM hx
-    have h2 : b * (b⁻¹ * x) ∈ M ⊔ N := mul_mem (mem_sup_right hbN) (mem_sup_left h1)
+    have h2 : b * (b⁻¹ * x) ∈ M ⊔ N := mul_mem (Subgroup.mem_sup_right hbN) (Subgroup.mem_sup_left h1)
     simpa using h2
 
 private theorem res3L125W_comm_mem {R : Type*} [Group R] {M : Subgroup R} (hM : M.index = 2)
@@ -230,7 +231,7 @@ private theorem res3L125W_main {R : Type} [Group R] [Finite R] (hR : IsPGroup 2 
   have hcop : Nat.Coprime (orderOf β) (Nat.card A) := by
     rw [hk]
     exact Nat.Coprime.pow_right k (hβ.coprime_dvd_right (by norm_num : 2 ∣ 6))
-  exact CFSG.ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement A β
+  exact eq_one_of_fixed_displacement A β
     (orderOf β) (pow_orderOf_eq_one β) hcop hfix hdisp
 
 theorem res3L125_eq_one_of_coprime_six {R : Type*} [Group R] [Finite R] (hR : IsPGroup 2 R)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS6.SixEightType
 public import CFSG.CGT.PushingUpLit.BHS6.SixEightPerm
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_block_or_mem_cStar {G T : Subgroup Γ} (hEG : E ≤ G)
     (∃ F : Subgroup Γ, IsBTBlock G T F ∧ F ≤ E ∧ ¬ F ≤ cStarIn G T ∧
         IsNaturalAltModule ↥F 1) ∨
       ∃ g : ↥E, (g : Γ) ∈ cStarIn G T ∧ M.Ψ g = cyc x (t x) c := by
-  have e1 : t = Equiv.swap x (t x) := eq_swap_of_isSwap_apply_ne (hs t ht) hx
+  have e1 : t = Equiv.swap x (t x) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t ht) hx
   have hy : t (t x) = x := by
     have := congrArg (fun σ : Equiv.Perm (Fin n) => σ (t x)) e1
     simpa using this

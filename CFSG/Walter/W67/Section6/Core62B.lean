@@ -4,6 +4,7 @@ public import CFSG.Walter.W67.Section4.Prop41A
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Hall.theorem_14_4_2
 public import CFSG.Walter.W67.Section5.Sylow52
 public import CFSG.Walter.W67.W1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,20 +23,6 @@ theorem exists_mul_of_mem_sup {K₀ E : Subgroup G} (hE : E ≤ Subgroup.normali
   have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ (hE ha)) k).mp hk
   simpa using this
 
-omit [Finite G] in
-theorem exists_pow_mul_eq {K₀ : Subgroup G} {a k : G}
-    (ha : a ∈ Subgroup.normalizer (K₀ : Set G)) (hk : k ∈ K₀) (n : ℕ) :
-    ∃ k' ∈ K₀, (a * k) ^ n = a ^ n * k' := by
-  induction n with
-  | zero => exact ⟨1, K₀.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨k', hk', h⟩ := ih
-    refine ⟨a⁻¹ * k' * a * k, K₀.mul_mem ?_ hk, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ha) k').mp hk'
-      simpa using this
-    · rw [pow_succ, h, pow_succ]
-      group
-
 theorem hallPResidual_ne_top {r : ℕ} [Fact r.Prime] {N K₀ H H₃ P₀ : Subgroup G}
     (hNK₀ : N ≤ Subgroup.normalizer (K₀ : Set G)) (hK₀N : K₀ ≤ N) (hN : N ≤ (N ⊓ H) ⊔ K₀)
     (hpow : ∀ x ∈ H, x ^ Nat.card P₀ ∈ H₃) (hint : N ⊓ H ⊓ K₀ ≤ H₃) (hP₀N : P₀ ≤ N ⊓ H)
@@ -49,7 +36,7 @@ theorem hallPResidual_ne_top {r : ℕ} [Fact r.Prime] {N K₀ H H₃ P₀ : Subg
     intro g hg hgr
     obtain ⟨a, ha, k, hk, rfl⟩ := exists_mul_of_mem_sup hNH (hN hg)
     set m := orderOf (a * k) with hm
-    obtain ⟨k', hk', h1⟩ := exists_pow_mul_eq (hNH ha) hk m
+    obtain ⟨k', hk', h1⟩ := exists_pow_mul_eq_pow_mul (hNH ha) hk m
     rw [pow_orderOf_eq_one] at h1
     have ham : a ^ m ∈ K₀ := by
       have : a ^ m = k'⁻¹ := eq_inv_of_mul_eq_one_left h1.symm

@@ -88,7 +88,7 @@ theorem isUniqueM_Q (h331 : Stmt3_3_1) (h3228 : Stmt3_2_2_eight) (h1222 : Stmt12
   have hVQ : V ≤ T ⊓ Subgroup.centralizer (V : Set G) :=
     le_inf hVT fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy =>
       congrArg Subtype.val (mul_comm' (⟨y, hy⟩ : ↥V) ⟨x, hx⟩)
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G))
     ⟨T ⊓ Subgroup.centralizer (V : Set G), fun hb => hV1 (le_bot_iff.1 (hb ▸ hVQ)),
       hyp.sylow.1.to_le inf_le_left, rfl⟩

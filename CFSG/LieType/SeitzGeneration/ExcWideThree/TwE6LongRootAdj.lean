@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootOps
+import CFSG.LieType.Chevalley.E6GraphLeviModel
 
 public noncomputable section
 
@@ -8,8 +9,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.E6GraphHighestRoot
-
-theorem Psi.e6HighestRoot_idx_one : e6HighestRoot (e6Idx 1) = 2 := by decide
 
 theorem Psi.degOne_apply {γ : Fin TwistTag.E6.tag.rank → ℤ} (h : γ ∈ degOneRoots) :
     γ (e6Idx 1) = 1 := by
@@ -29,7 +28,7 @@ theorem Psi.isRoot_sub_highest (γ : Dr) :
   mem_rootFinset.1 (sub_e6HighestRoot_mem γ.1 γ.2)
 
 theorem Psi.sub_highest_apply_one (γ : Dr) : (γ.1 - e6HighestRoot) (e6Idx 1) = -1 := by
-  rw [Pi.sub_apply, degOne_apply γ.2, e6HighestRoot_idx_one]
+  rw [Pi.sub_apply, degOne_apply γ.2, E6GraphLevi.e6HighestRoot_one]
   norm_num
 
 theorem Psi.isRoot_neg_highest :
@@ -47,7 +46,7 @@ theorem Psi.isRoot_neg_highest :
 
 theorem Psi.v0_eq (K : Type) [Field K] :
     v0 K = Finsupp.single lab0 1 :=
-  rootVec_eq_single_of_isRoot isRoot_neg_highest
+  Chevalley.rootVec_eq_basisVec_of_isRoot isRoot_neg_highest
 
 theorem Psi.lab_ne_lab0 (γ : Dr) : lab γ ≠ lab0 := by
   intro h
@@ -63,7 +62,7 @@ theorem Psi.lblDeg_lab (γ : Dr) : lblDeg (lab γ) = -1 :=
   sub_highest_apply_one γ
 
 theorem Psi.lblDeg_lab0 : lblDeg lab0 = -2 := by
-  simp [lblDeg, lab0, Label.latticeWeight, e6HighestRoot_idx_one]
+  simp [lblDeg, lab0, Label.latticeWeight, E6GraphLevi.e6HighestRoot_one]
 
 variable (K : Type) [Field K]
 
@@ -88,7 +87,7 @@ theorem Psi.rootVec_apply_lab (ν : Fin TwistTag.E6.tag.rank → ℤ)
   unfold rootVec
   by_cases hν : IsRoot TwistTag.E6.tag ν
   · rw [dite_eq_left hν, lab, Finsupp.single_apply]
-    simp
+    simp [eq_comm]
   · rw [dite_eq_right hν]
     have : ν ≠ γ.1 - e6HighestRoot := fun e => hν (e ▸ isRoot_sub_highest γ)
     simp [this]
@@ -114,7 +113,7 @@ theorem Psi.piD_eq_zero_of_apply_eq_zero
 theorem psi_one : psi K (1 : ModGL TwistTag.E6.tag K) = 0 := by
   ext γ
   rw [psi_apply, Units.val_one, one_apply_eq_self, Psi.v0_eq, Finsupp.single_apply,
-    ite_eq_right (Psi.lab_ne_lab0 γ).symm]
+    ite_eq_right (Psi.lab_ne_lab0 γ)]
   rfl
 
 theorem Psi.psi_conj (g z : ModGL TwistTag.E6.tag K) (l : K)

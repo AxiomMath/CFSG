@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.SU.KI6BFacts
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankOneCover
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeRecognition
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,7 +17,7 @@ namespace RankOneAux
 theorem oddCore_eq_bot {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K) {z : K}
     (hz : orderOf z = 2) (hc : IsPGroup 2 ↥(center K)) : CFSG.oddCore K = ⊥ := by
   have hle : CFSG.oddCore K ≤ center K := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hK
+    rcases LocalCores.quasisimple_normal_subgroups hK
         (inferInstance : (CFSG.oddCore K).Normal) with h | h
     · exact absurd (h ▸ mem_top z) (CFSG.Adapters.not_mem_oddCore_of_orderOf_eq_two hz)
     · exact h
@@ -28,7 +30,7 @@ theorem oddCore_eq_bot {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple 
   have hodd : Odd (orderOf x) :=
     CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog.odd_card_oddCore.of_dvd_nat
       (Subgroup.orderOf_dvd_natCard _ hx)
-  exact RankOneCover.eq_one_of_odd_orderOf_of_pow hodd hxk
+  exact eq_one_of_odd_orderOf hodd hxk
 
 theorem exists_data {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K)
     (hrank : CFSG.pRank 2 K ≤ 1) (hc : IsPGroup 2 ↥(center K)) :

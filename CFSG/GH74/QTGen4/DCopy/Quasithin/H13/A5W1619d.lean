@@ -15,11 +15,10 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Y1367c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsFSU
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
-public import CFSG.GH74.QTGen4.U42.ModelP1
-public import CFSG.GH74.QTGen4.U42.StubA4b
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP3
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP4Mod
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5Psi
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,19 +63,19 @@ theorem false_of_levi_F4
   have hK₂im : autOn K₂ (S.WK K) = L' := by
     apply le_antisymm
     · intro a ha
-      obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 ha
+      obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
       obtain ⟨y, hy, hyk⟩ := hk.2
       have e : y = ⟨k, hkN⟩ := Subtype.ext hyk
       rw [← e]
       exact hy
     · intro a ha
-      obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 (hL'K ha)
-      exact Setup.mem_autOn_iff.2 ⟨⟨k, hkN⟩, ⟨hk, ⟨k, hkN⟩, ha, rfl⟩, rfl⟩
+      obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hL'K ha)
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkN⟩, ⟨hk, ⟨k, hkN⟩, ha, rfl⟩, rfl⟩
   have hTK₂ : S.Tv ≤ Subgroup.normalizer (K₂ : Set G) := by
     intro t ht
     have htN : t ∈ N := hTW ht
     have htL : conjAct (S.WK K) ⟨t, htN⟩ ∈ Subgroup.normalizer (L' : Set (MulAut ↥(S.WK K))) :=
-      hTL (Setup.mem_autOn_iff.2 ⟨⟨t, htN⟩, ht, rfl⟩)
+      hTL (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, htN⟩, ht, rfl⟩)
     refine Subgroup.inf_normalizer_le_normalizer_inf ⟨hT ht, ?_⟩
     exact Subgroup.le_normalizer_map N.subtype
       ⟨⟨t, htN⟩, Subgroup.le_normalizer_comap _ htL, rfl⟩
@@ -89,7 +88,7 @@ theorem false_of_levi_F4
   have hTK₁ : S.Tv ≤ Subgroup.normalizer (K₁ : Set G) :=
     hTK₂.trans (normalizer_le_normalizer_perfectCore K₂)
   have hK₁im : autOn K₁ (S.WK K) = L' := by
-    rw [hK₁def, autOn_perfectCore hK₂W, hK₂im, perfectCore_eq_self_of_perfect hL'p]
+    rw [hK₁def, Vol2.Ch11.SecA.autOn_perfectCore hK₂W, hK₂im, perfectCore_eq_self_of_perfect hL'p]
 
   have hTsyl : IsSylowTwoOf S.Tv (K₁ ⊔ S.Tv) := by
     have hsyl := S.isSylowTwoOf_Tv_F4 h1222 h517
@@ -123,7 +122,7 @@ theorem false_of_levi_F4
 
   have hLT : IsSylowTwoOf (autOn S.Tv (S.WK K) ⊓ L') L' := by
     have hTvHK : IsSylowTwoOf (autOn S.Tv (S.WK K)) (autOn (S.HK K) (S.WK K)) :=
-      Setup.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK_F4 h1222 h517 hK.1) hHKW
+      AutOn.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK_F4 h1222 h517 hK.1) hHKW
     have hLH : L' ⊔ autOn S.Tv (S.WK K) ≤ autOn (S.HK K) (S.WK K) :=
       sup_le (hL'K.trans (A4.autOn_mono hKHK)) (A4.autOn_mono (S.Tv_le_HK K))
     have hT1 : IsSylowTwoOf (autOn S.Tv (S.WK K)) (L' ⊔ autOn S.Tv (S.WK K)) := by
@@ -138,7 +137,7 @@ theorem false_of_levi_F4
   have hR1 := rankOneAt_of_levi hLT hK' hm hg hgk
 
   have hsup : autOn (K₁ ⊔ S.Tv) (S.WK K) = L' ⊔ autOn S.Tv (S.WK K) := by
-    rw [autOn_sup hK₁W hTW, hK₁im]
+    rw [S127.Mod.autOn_sup hK₁W hTW, hK₁im]
   have hM := isUniqueMaxOver_borelOf_sup hR1 hTL
   have hnn := not_le_normalizer_of_rankOneAt hR1
   rw [← hsup] at hM hnn
@@ -154,10 +153,10 @@ theorem false_of_levi_F4
     intro h
     obtain ⟨a, ha, w, hw, haw⟩ := hz
     rw [← hK₀im] at ha
-    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 ha
+    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
     apply haw
     apply Subtype.ext
-    rw [InternalSec.coe_conjAct_apply, hw, Subgroup.mem_centralizer_singleton_iff.mp (h hk),
+    rw [Ch4.G2Ru.conjAct_apply_coe, hw, Subgroup.mem_centralizer_singleton_iff.mp (h hk),
       mul_inv_cancel_right]
 
   obtain ⟨hblk, hcases⟩ := S.isChi0Block_of_minParabolic_F4 h126 h1222 h517 h132two h132fsu h132A5

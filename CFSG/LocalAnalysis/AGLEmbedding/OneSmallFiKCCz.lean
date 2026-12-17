@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPIdent
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneSetup
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallCentralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

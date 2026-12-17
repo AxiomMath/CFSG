@@ -21,7 +21,7 @@ theorem sec5o_acts_mul {m m' : G} {σ τ : Equiv.Perm (Fin 8)} (h : sec5oActs φ
     (h' : sec5oActs φ m' τ) : sec5oActs φ (m * m') (σ * τ) := by
   intro w hw
   have h1 := h' w hw
-  have h2 := h (permVec τ w) (isEvenVec_permVec τ hw)
+  have h2 := h (permVec τ w) (permVec_even τ hw)
   calc m * m' * φ (heartCoord w) * (m * m')⁻¹
       = m * (m' * φ (heartCoord w) * m'⁻¹) * m⁻¹ := by group
     _ = m * φ (heartCoord (permVec τ w)) * m⁻¹ := by rw [h1]
@@ -31,7 +31,7 @@ theorem sec5o_acts_mul {m m' : G} {σ τ : Equiv.Perm (Fin 8)} (h : sec5oActs φ
 theorem sec5o_acts_inv {m : G} {σ : Equiv.Perm (Fin 8)} (h : sec5oActs φ m σ) :
     sec5oActs φ m⁻¹ σ⁻¹ := by
   intro w hw
-  have hw' : IsEvenVec (permVec σ⁻¹ w) := isEvenVec_permVec σ⁻¹ hw
+  have hw' : IsEvenVec (permVec σ⁻¹ w) := permVec_even σ⁻¹ hw
   have h1 := h (permVec σ⁻¹ w) hw'
   have hfix : permVec σ (permVec σ⁻¹ w) = w := by
     rw [← sec5b_permVec_mul, mul_inv_cancel]

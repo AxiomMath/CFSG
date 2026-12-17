@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafOddJ
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthHyp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -61,11 +64,11 @@ theorem LeafConf.map {α : MulAut G} {P : Subgroup G} {x : G} {J : Subgroup G}
   xP := mem_map_of_mem _ h.xP
   x2 := by rw [MulEquiv.orderOf_eq]; exact h.x2
   JC := by
-    rw [← CatFactsSp4.map_centralizer_singleton]
+    rw [← map_centralizer_singleton_eq]
     exact map_mono h.JC
   Jc := by
     have := CatFactsSp4.isPComponent_map_subgroupOf 2 e h.JC h.Jc
-    rwa [CatFactsSp4.map_centralizer_singleton] at this
+    rwa [map_centralizer_singleton_eq] at this
   JP := map_mono h.JP
   Jfix := by
     rintro _ ⟨j, hj, rfl⟩
@@ -103,11 +106,6 @@ theorem noE8_of_lieModel {J : Subgroup S} {p f : ℕ} (hp2 : p ≠ 2)
     rwa [Subgroup.orderOf_mk] at this
   have hcop := pPrimeCore_coprime_card (p := 2) (G := ↥J)
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hd2 hdO)
-
-omit [Finite S] in
-theorem commutator_top_of_perfect {J : Subgroup S} (hJp : ⁅J, J⁆ = J) : commutator J = ⊤ := by
-  apply Subgroup.map_injective J.subtype_injective
-  rw [Subgroup.map_subtype_commutator, hJp, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 omit [Finite S] in
 theorem le_of_le_sup_oddCoreIn {J JB : Subgroup S} (hJp : ⁅J, J⁆ = J) (hJBJ : JB ≤ J)
@@ -176,7 +174,7 @@ theorem leafConf_of_leaf [IsSimpleGroup S] (hQ : FixedTwoComponentsQuasisimple S
   obtain ⟨hσ2', hPF, hPp, -⟩ := hP
   obtain ⟨-, hJc, hJZ, -⟩ := Pump516.leaf_J_data hQ hna ht2 hJC hJ hJm
   have hJα : J ≤ fixedSubgroup (MulAut.conj t) := by
-    rw [Pump516.fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hJC
   have hq : IsQuasisimple J :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJα) hJc.1
@@ -184,9 +182,9 @@ theorem leafConf_of_leaf [IsSimpleGroup S] (hQ : FixedTwoComponentsQuasisimple S
     have : Group.IsPerfect J := hq.1
     exact Subgroup.isPerfect_iff.1 this
   have hs : IsSimpleGroup (J ⧸ pPrimeCore 2 J) :=
-    Pump516.isSimpleGroup_of_lieModel_psl (by norm_num) hJm
+    CatLeafProof.X10Sp.isSimpleGroup_of_lieModel_psl (by norm_num) hJm
   have hZ : pPrimeCore 2 J ≤ center J := by
-    rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq (pPrimeCore 2 J) with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (pPrimeCore 2 J) with h | h
     · exact h
     · exfalso
       obtain ⟨a, b, hab⟩ := hs.toNontrivial.exists_pair_ne

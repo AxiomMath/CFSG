@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma33
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma27Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6AutCent
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma35
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -327,7 +328,7 @@ theorem A3A3K.part_one
     hinj.bijective_of_nat_card_le (by rw [hcardprod, hR64])
   refine ⟨⟨⟨?_, hK.rK_dihedral hD h27_1 e₀⟩, ?_, hN, ?_⟩, hR64⟩
   ·
-    have hKcard : Nat.card ↥K = 360 := (Nat.card_congr e₀.toEquiv).trans card_alt6'
+    have hKcard : Nat.card ↥K = 360 := (Nat.card_congr e₀.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     refine ⟨inf_le_right, (isPGroup_baum hcs).to_le inf_le_left, ?_⟩
     have h1 : Nat.card ↥((baum S ⊓ K).subgroupOf K) = 8 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : baum S ⊓ K ≤ K)).toEquiv]

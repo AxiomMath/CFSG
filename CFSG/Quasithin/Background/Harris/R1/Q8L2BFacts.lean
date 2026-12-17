@@ -20,8 +20,8 @@ theorem card_S_of_sylow {G : Type} [Group G] [Finite G] {K1 S : Subgroup G}
   have h1 := Sylow.card_eq_multiplicity P
   have hf : (Nat.card ↥K1).factorization 2 = 12 := by
     rw [hK, show (258048 : ℕ) = 2 ^ 12 * 63 by norm_num,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 63 by norm_num)]
     rfl
   rw [hf, hP] at h1

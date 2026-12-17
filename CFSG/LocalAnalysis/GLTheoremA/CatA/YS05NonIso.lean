@@ -7,6 +7,9 @@ public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS05NonIsoArith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -39,30 +42,11 @@ theorem valid_A3_ne2 {Q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.A 3 Q)
     ((TauCeti.LieTypeIndex.isDuplicateRepresentative_iff _).2
       (Or.inr (Or.inr ⟨rfl, (TauCeti.PrimePower.card_def Q).trans h⟩)))
 
-theorem cancel_common {M d1 d2 Z A B : ℕ} (hZ : 0 < Z) (E1 : M * d1 = Z * A) (E2 : M * d2 = Z * B) :
-    A * d2 = B * d1 := by
-  refine Nat.eq_of_mul_eq_mul_left hZ ?_
-  calc Z * (A * d2) = (Z * A) * d2 := by ring
-    _ = (M * d1) * d2 := by rw [E1]
-    _ = (M * d2) * d1 := by ring
-    _ = (Z * B) * d1 := by rw [E2]
-    _ = Z * (B * d1) := by ring
-
 theorem core_gen {M d1 d2 Z P1 P2 : ℕ} (hZ : 0 < Z) (E1 : M * d1 = Z * P1) (E2 : M * d2 = Z * P2)
     (hd1 : d1 ≤ 3) (hd2 : 1 ≤ d2) (hP : 3 * P2 < P1) : False := by
-  have key := cancel_common hZ E1 E2
+  have key := core_key hZ E1 E2
   have h1 : P2 * d1 ≤ P2 * 3 := Nat.mul_le_mul_left _ hd1
   have h2 : P1 ≤ P1 * d2 := Nat.le_mul_of_pos_right _ hd2
-  omega
-
-theorem ineq_t_A2B2 {t : ℕ} (ht : 2 ≤ t) : 3 * (t ^ 6 - 1) < t ^ 8 - 1 := by
-  have h8 : 4 * t ^ 6 ≤ t ^ 8 := by
-    have : t ^ 8 = t ^ 6 * t ^ 2 := by ring
-    rw [this]
-    have h4 : 4 ≤ t ^ 2 := by nlinarith
-    have := Nat.mul_le_mul_left (t ^ 6) h4
-    linarith
-  have h6 : 1 ≤ t ^ 6 := Nat.one_le_pow _ _ (by omega)
   omega
 
 theorem ineq_t_U3B2 {t : ℕ} (ht : 2 ≤ t) :
@@ -148,9 +132,6 @@ theorem ineq_s_U3A3 {s : ℕ} (hs : 2 ≤ s) : 3 * ((s ^ 2 - 1) * (s ^ 3 - 1)) <
       linarith
     have h6 : 2 ≤ s ^ 5 := le_trans (by norm_num) (Nat.pow_le_pow_left h4 5)
     exact lt_of_le_of_lt h1 (by omega)
-
-theorem core_key {M d1 d2 Z P1 P2 : ℕ} (hZ : 0 < Z) (E1 : M * d1 = Z * P1) (E2 : M * d2 = Z * P2) :
-    P1 * d2 = P2 * d1 := cancel_common hZ E1 E2
 
 theorem same_A2_B2 {M p a b : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hF1 : M.factorization p = 3 * a) (hF2 : M.factorization p = 4 * b)
@@ -269,15 +250,6 @@ theorem same_U3_U4 {M p a b : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hb : 1 ≤ b)
     have key := core_key hz E1' E2'
     norm_num at key
 
-theorem id_sq (v : ℕ) : (v + 1) ^ 2 - 1 = v * (v + 2) := by
-  rw [show (v + 1) ^ 2 = v * (v + 2) + 1 by ring]; exact Nat.add_sub_cancel _ _
-
-theorem id_cube (v : ℕ) : (v + 1) ^ 3 - 1 = v * (v ^ 2 + 3 * v + 3) := by
-  rw [show (v + 1) ^ 3 = v * (v ^ 2 + 3 * v + 3) + 1 by ring]; exact Nat.add_sub_cancel _ _
-
-theorem id_four (v : ℕ) : (v + 1) ^ 4 - 1 = v * (v + 2) * (v ^ 2 + 2 * v + 2) := by
-  rw [show (v + 1) ^ 4 = v * (v + 2) * (v ^ 2 + 2 * v + 2) + 1 by ring]; exact Nat.add_sub_cancel _ _
-
 theorem prepL3 {M x p a : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hx : x = p ^ a)
     (E : M * Nat.gcd 3 (x - 1) = x ^ 3 * ((x ^ 2 - 1) * (x ^ 3 - 1))) :
     ∃ v, 1 ≤ v ∧ p ∣ v + 1 ∧ p ^ (a * 3) = (v + 1) ^ 3 ∧
@@ -340,15 +312,6 @@ theorem prepU4 {M y s b : ℕ} (hs : s.Prime) (hb : 1 ≤ b) (hy : y = s ^ b)
       id_sq, id_four, ← hpow] at E
     rw [E]; ring
 
-theorem five_le {s : ℕ} (hs : s.Prime) (h2 : s ≠ 2) (h3 : s ≠ 3) : 5 ≤ s := by
-  by_contra hc
-  have h4 : s = 4 := by have := hs.two_le; omega
-  subst h4
-  norm_num at hs
-
-theorem pn_pow {p s b : ℕ} (hp : p.Prime) (hs : s.Prime) (hps : p ≠ s) : ¬ p ∣ s ^ b := fun h =>
-  hps ((Nat.prime_dvd_prime_iff_eq hp hs).1 (hp.dvd_of_dvd_pow h))
-
 theorem cross_L3_B2 {M p s a b : ℕ} (hp : p.Prime) (hs : s.Prime) (hps : p ≠ s) (hp2 : p ≠ 2)
     (hs2 : s ≠ 2) (ha : 1 ≤ a) (hb : 1 ≤ b) (hy3 : s ^ b ≠ 3)
     (E1 : M * Nat.gcd 3 (p ^ a - 1) = (p ^ a) ^ 3 * (((p ^ a) ^ 2 - 1) * ((p ^ a) ^ 3 - 1)))
@@ -374,7 +337,7 @@ theorem cross_L3_B2 {M p s a b : ℕ} (hp : p.Prime) (hs : s.Prime) (hps : p ≠
     have Y := bnd_L33 hv1 hR1
     rw [hs4] at Y
     exact fin_b hu3 Y X
-  · have hs5 : 5 ≤ s := five_le hs hs2 hs3
+  · have hs5 : 5 ≤ s := Nat.Prime.five_le_of_ne_two_of_ne_three hs hs2 hs3
     have Y := bnd_L3s hs hs5 hv1 hR1
     rw [hs4] at Y
     exact fin_a hu1 Y X
@@ -404,7 +367,7 @@ theorem cross_U3_B2 {M p s a b : ℕ} (hp : p.Prime) (hs : s.Prime) (hps : p ≠
     have Y := bnd_U33 hv1 hR1
     rw [hs4] at Y
     exact fin_b hu3 Y X
-  · have hs5 : 5 ≤ s := five_le hs hs2 hs3
+  · have hs5 : 5 ≤ s := Nat.Prime.five_le_of_ne_two_of_ne_three hs hs2 hs3
     have Y := bnd_U3s hs hs5 hv1 hR1
     rw [hs4] at Y
     exact fin_a hu1 Y X
@@ -424,11 +387,11 @@ theorem cross_L3_A3 {M p s a b : ℕ} (hp : p.Prime) (hs : s.Prime) (hps : p ≠
   by_cases hs3 : s = 3
   · subst hs3
     have Y := bnd_L33 hv1 hR1
-    have X := bnd_L4b hp (five_le hp hp2 hps) hpy hu1 hR2
+    have X := bnd_L4b hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hps) hpy hu1 hR2
     rw [hpow] at X
     rw [hs6] at Y
     exact fin_d (by omega) Y X
-  · have hs5 : 5 ≤ s := five_le hs hs2 hs3
+  · have hs5 : 5 ≤ s := Nat.Prime.five_le_of_ne_two_of_ne_three hs hs2 hs3
     have Y := bnd_L3s hs hs5 hv1 hR1
     have X := bnd_L4s hp hp2 hpy hu1 hR2
     rw [hpow] at X
@@ -449,11 +412,11 @@ theorem cross_U3_A3 {M p s a b : ℕ} (hp : p.Prime) (hs : s.Prime) (hps : p ≠
   by_cases hs3 : s = 3
   · subst hs3
     have Y := bnd_U33 hv1 hR1
-    have X := bnd_L4b hp (five_le hp hp2 hps) hpy hu1 hR2
+    have X := bnd_L4b hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hps) hpy hu1 hR2
     rw [hpow] at X
     rw [hs6] at Y
     exact fin_d (by omega) Y X
-  · have hs5 : 5 ≤ s := five_le hs hs2 hs3
+  · have hs5 : 5 ≤ s := Nat.Prime.five_le_of_ne_two_of_ne_three hs hs2 hs3
     have Y := bnd_U3s hs hs5 hv1 hR1
     have X := bnd_L4s hp hp2 hpy hu1 hR2
     rw [hpow] at X
@@ -474,11 +437,11 @@ theorem cross_L3_U4 {M p s a b : ℕ} (hp : p.Prime) (hs : s.Prime) (hps : p ≠
   by_cases hs3 : s = 3
   · subst hs3
     have Y := bnd_L33 hv1 hR1
-    have X := bnd_U4b hp (five_le hp hp2 hps) hpy hu1 hR2
+    have X := bnd_U4b hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hps) hpy hu1 hR2
     rw [hpow] at X
     rw [hs6] at Y
     exact fin_d (by omega) Y X
-  · have hs5 : 5 ≤ s := five_le hs hs2 hs3
+  · have hs5 : 5 ≤ s := Nat.Prime.five_le_of_ne_two_of_ne_three hs hs2 hs3
     have Y := bnd_L3s hs hs5 hv1 hR1
     have X := bnd_U4s hp hp2 hpy hu1 hR2
     rw [hpow] at X
@@ -499,11 +462,11 @@ theorem cross_U3_U4 {M p s a b : ℕ} (hp : p.Prime) (hs : s.Prime) (hps : p ≠
   by_cases hs3 : s = 3
   · subst hs3
     have Y := bnd_U33 hv1 hR1
-    have X := bnd_U4b hp (five_le hp hp2 hps) hpy hu1 hR2
+    have X := bnd_U4b hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hps) hpy hu1 hR2
     rw [hpow] at X
     rw [hs6] at Y
     exact fin_d (by omega) Y X
-  · have hs5 : 5 ≤ s := five_le hs hs2 hs3
+  · have hs5 : 5 ≤ s := Nat.Prime.five_le_of_ne_two_of_ne_three hs hs2 hs3
     have Y := bnd_U3s hs hs5 hv1 hR1
     have X := bnd_U4s hp hp2 hpy hu1 hR2
     rw [hpow] at X

@@ -4,6 +4,7 @@ public import CFSG.CGT.Foote82.T66.Basic
 public import CFSG.CGT.Foote82.T66.CitedL13
 import CFSG.CGT.Foote82.T66.FaithfulImage
 import CFSG.CGT.Foote82.T66.FaithfulAlt
+import CFSG.Shared.CGT.Foote82.Setup
 
 public section
 
@@ -21,7 +22,7 @@ theorem faithfulTildeV_of_isFPrimeModule (hU42 : H1OmegaMinusSix) (hO8 : H1Omega
   · exact L13Aux.faithfulTildeV_of_alt hq hirr hn h
   · exact L13Aux.faithfulTildeV_of_a7Four hA7 hq hirr h
   · exact L13Aux.faithfulTildeV_of_alt hq hirr (by norm_num)
-      (L13Aux.isAltNaturalModule_of_omegaPlus_three h)
+      (BranchAAux.altNatural_of_omegaPlus h)
   · exact L13Aux.faithfulTildeV_of_omegaMinus hq hirr h hU42
   · exact L13Aux.faithfulTildeV_of_omegaMinus hq hirr h hO8
   · exact L13Aux.faithfulTildeV_of_a6Z3 hA6 hq hirr h

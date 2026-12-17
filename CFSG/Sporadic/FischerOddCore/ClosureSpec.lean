@@ -19,12 +19,6 @@ theorem rep_powA {g : Array ℕ} {G : Equiv.Perm (Fin n)} (hg : Rep n g G) :
   | 0 => by rw [pow_zero]; exact rep_idA
   | k + 1 => by rw [pow_succ']; exact rep_compA hg (rep_powA hg k)
 
-theorem rep_of_eqA {t u : Array ℕ} {G : Equiv.Perm (Fin n)} (hu : Rep n u G)
-    (h : eqA n t u = true) : Rep n t G := fun x => by
-  have := allLt_spec h x.2
-  rw [beq_iff_eq] at this
-  rw [this, hu x]
-
 theorem isOrdP_iff {p : ℕ} {g : Array ℕ} {G : Equiv.Perm (Fin n)} (hg : Rep n g G) :
     isOrdP n p g = true ↔ G ≠ 1 ∧ G ^ p = 1 := by
   rw [isOrdP, Bool.and_eq_true, Bool.not_eq_true', eqA_iff (rep_powA hg p) rep_idA]
@@ -75,11 +69,11 @@ theorem exists_rep_mem_closure (hgens : ∀ k < gens.size, Rep n gens[k]! (Gs k)
     intro hi
     by_cases hi0 : i = 0
     · subst hi0
-      exact ⟨1, Subgroup.one_mem _, rep_of_eqA rep_idA h0⟩
+      exact ⟨1, Subgroup.one_mem _, EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA rep_idA h0⟩
     · obtain ⟨hp, hg, he⟩ := hpar i hi hi0
       obtain ⟨g, hgm, hgr⟩ := ih _ hp (lt_trans hp hi)
       exact ⟨Gs gen[i]! * g, Subgroup.mul_mem _ (Subgroup.subset_closure ⟨_, hg, rfl⟩) hgm,
-        rep_of_eqA (rep_compA (hgens _ hg) hgr) he⟩
+        EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA (rep_compA (hgens _ hg) hgr) he⟩
 
 theorem exists_rep_of_mem_closure (hgens : ∀ k < gens.size, Rep n gens[k]! (Gs k))
     (hok : closureOK n gens E par gen nxt = true) {g : Equiv.Perm (Fin n)}
@@ -89,7 +83,7 @@ theorem exists_rep_of_mem_closure (hgens : ∀ k < gens.size, Rep n gens[k]! (Gs
   have hleft : ∀ k < gens.size, ∀ e ∈ Eset, Gs k * e ∈ Eset := by
     rintro k hk e ⟨i, hi, hie⟩
     obtain ⟨hj, he⟩ := hnxt i hi k hk
-    exact ⟨_, hj, rep_of_eqA (rep_compA (hgens k hk) hie) he⟩
+    exact ⟨_, hj, EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA (rep_compA (hgens k hk) hie) he⟩
   have hpow : ∀ k < gens.size, ∀ m : ℕ, ∀ e ∈ Eset, Gs k ^ m * e ∈ Eset := by
     intro k hk m
     induction m with
@@ -97,7 +91,7 @@ theorem exists_rep_of_mem_closure (hgens : ∀ k < gens.size, Rep n gens[k]! (Gs
     | succ m ih => intro e he; rw [pow_succ', mul_assoc]; exact hleft k hk _ (ih e he)
   have hE : Eset = (gensClosure gens Gs : Set (Equiv.Perm (Fin n))) := by
     apply CFSG.Certificates.subgroup_enumeration_completeness_of_transitions
-    · exact ⟨0, hpos, rep_of_eqA rep_idA h0⟩
+    · exact ⟨0, hpos, EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA rep_idA h0⟩
     · rintro e ⟨i, hi, hie⟩
       obtain ⟨g, hgm, hgr⟩ := exists_rep_mem_closure hgens hok i hi
       rw [hgr.unique hie] at hgm

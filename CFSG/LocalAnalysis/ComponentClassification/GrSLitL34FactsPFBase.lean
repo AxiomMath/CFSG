@@ -1,38 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
 namespace CFSG.ComponentClassification.GrSLit.L34PF
 
 open CFSG Subgroup
-
-theorem isQuasisimple_of_simple {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hna : ∃ a b : Y, a * b ≠ b * a) : IsQuasisimple Y := by
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hna
-  let e : Y ⧸ center Y ≃* Y :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨⟨?_⟩, e.isSimpleGroup, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Y) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      apply hab
-      rw [← commutatorElement_eq_one_iff_mul_comm, ← mem_bot, ← h, _root_.commutator_def]
-      exact commutator_mem_commutator (mem_top a) (mem_top b)
-    · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul, h]))⟩
-
-theorem fusionZStar_eq_bot_of_simple {Y : Type*} [Group Y] [Finite Y] [IsSimpleGroup Y]
-    (hna : ∃ a b : Y, a * b ≠ b * a) (h2 : 2 ∣ Nat.card Y) : Open.fusionZStar Y = ⊥ := by
-  have hO : pPrimeCore 2 Y ≠ ⊤ := by
-    intro h
-    have hc := pPrimeCore_coprime_card (p := 2) (G := Y)
-    rw [h, Subgroup.card_top] at hc
-    exact Nat.not_coprime_of_dvd_of_dvd one_lt_two dvd_rfl h2 hc
-  rw [CatLeaf.fusionZStar_eq_center_of_quasisimple (isQuasisimple_of_simple hna) hO]
-  exact CatLeaf.center_eq_bot_of_simple hna
 
 theorem pRank_two_eq_zero_of_eq_bot {Y : Type*} [Group Y] {F : Subgroup Y} (h : F = ⊥) :
     pRank 2 ↥F = 0 := by
@@ -72,26 +48,11 @@ theorem eq_top_of_isPComponent_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
     exact not_nontrivial_iff_subsingleton.mpr this hs.toNontrivial
   · exact h
 
-theorem nonabelian_of_simple_of_four_dvd {P : Type*} [Group P] [Finite P] [IsSimpleGroup P]
-    (h4 : 4 ∣ Nat.card P) : ∃ a b : P, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := P) 2 (hp := ⟨Nat.prime_two⟩)
-    ((show 2 ∣ 4 by norm_num).trans h4)
-  have hN : (zpowers x).Normal :=
-    ⟨fun n hn g => by rw [hc g n, mul_inv_cancel_right]; exact hn⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (zpowers x) with h | h
-  · rw [zpowers_eq_bot] at h
-    rw [h, orderOf_one] at hx
-    norm_num at hx
-  · have h2 : Nat.card P = 2 := by rw [← Subgroup.card_top, ← h, Nat.card_zpowers, hx]
-    omega
-
 theorem pRank_fusionZStar_eq_zero_of_simple' {P : Type} [Group P]
     [Finite P] [IsSimpleGroup P] (h : IsL34Type (P ⧸ Open.fusionZStar P)) :
     pRank 2 ↥(Open.fusionZStar P) = 0 :=
   pRank_fusionZStar_eq_zero_of_simple
-    (nonabelian_of_simple_of_four_dvd ((show 4 ∣ 20160 by norm_num).trans
+    (exists_ne_comm_of_simple ((show 4 ∣ 20160 by norm_num).trans
       (dvd_card_of_isL34Type h))) h
 
 end CFSG.ComponentClassification.GrSLit.L34PF

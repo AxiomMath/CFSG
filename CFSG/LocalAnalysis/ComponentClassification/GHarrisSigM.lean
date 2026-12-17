@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSigV
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisP312
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -134,10 +135,10 @@ theorem M_le_H_A (hC : GorensteinHaradaThmCInput) (hA : ¬ D.caseB) (h10 : D.Fus
     have heK : D.toG e₀ ∉ klein D.z (D.toG w₀) hw hzw := by
       intro h
       rcases (mem_extInv.mp h) with h | h
-      · rcases eq_one_or_of_mem_zpowers D.z_mul_z h with h | h
+      · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self D.z_mul_z h with h | h
         · exact he1 (D.toG_eq_one_iff.mp h)
         · exact hez (D.toG_injective h)
-      · rcases eq_one_or_of_mem_zpowers D.z_mul_z h with h | h
+      · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self D.z_mul_z h with h | h
         · exact hne (D.toG_injective (by
             calc D.toG e₀ = D.toG e₀ * D.toG w₀ * D.toG w₀ := by rw [mul_assoc, hw, mul_one]
               _ = D.toG w₀ := by rw [h, one_mul]))

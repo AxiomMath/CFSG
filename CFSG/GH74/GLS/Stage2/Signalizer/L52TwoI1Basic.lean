@@ -49,28 +49,12 @@ theorem isQuasisimple_of_isL2 {X : Type} [Group X] {q : ℕ} (hq3 : 3 < q)
       intro z _
       rw [Subgroup.mem_center_iff]
       exact fun g => hcon g z
-    have hb : Subgroup.center X = ⊥ := GH74.GLS.Stage2.Local.P27.S45.center_eq_bot_of_isL2 h
+    have hb : Subgroup.center X = ⊥ := SP.Local.altCover_center_eq_bot_of_isL2 h
     rw [hb] at hc
     have := hs.toNontrivial
     obtain ⟨a, ha⟩ := exists_ne (1 : X)
     exact ha (Subgroup.mem_bot.1 ((Subgroup.eq_top_iff' _).1 hc a))
   exact (LocalCores.isQuasisimple_of_isSimpleGroup hnab).1
-
-theorem isFourSubgroup_of_card_sq {G : Type} [Group G] (V : Subgroup G) (h4 : Nat.card V = 4)
-    (hsq : ∀ v ∈ V, v * v = 1) : IVK.IsFourSubgroup V := by
-  have hVcomm : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v := by
-    intro v hv w hw
-    have h1 : v * w * (v * w) = 1 := hsq _ (V.mul_mem hv hw)
-    have hv' : v⁻¹ = v := inv_eq_of_mul_eq_one_right (hsq v hv)
-    have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right (hsq w hw)
-    have h2 : v * w = (v * w)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-    rw [h2, mul_inv_rev, hv', hw']
-  refine ⟨?_, h4⟩
-  exact
-    { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hVcomm a a.2 b b.2)⟩⟩
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one (fun a => by
-        apply Subtype.ext
-        simpa [sq] using hsq a a.2) }
 
 theorem exists_isFourSubgroup_of_isL2 {X : Type} [Group X] {q : ℕ} (hq : Odd q)
     (h : IVK.IsL2 X (fun r => r = q)) : ∃ V : Subgroup X, IVK.IsFourSubgroup V := by
@@ -92,7 +76,7 @@ theorem exists_isFourSubgroup_of_isL2 {X : Type} [Group X] {q : ℕ} (hq : Odd q
   let eM : M ≃* alternatingGroup (Fin 4) :=
     (Subgroup.equivMapOfInjective H₀ ψ.symm.toMonoidHom ψ.symm.injective).symm.trans eA
   obtain ⟨V, hV4, hV⟩ := CFSG.Glauberman.Dickson.MaxCases.exists_kleinFour eM
-  exact ⟨V, isFourSubgroup_of_card_sq V hV4 (fun v hv => ((hV v).mp hv).2)⟩
+  exact ⟨V, IVK.Proofs2.isFourSubgroup_of_card_sq V hV4 (fun v hv => ((hV v).mp hv).2)⟩
 
 theorem exists_isFourSubgroup_of_surjective {P S : Type} [Group P] [Finite P] [Group S]
     (g : P →* S) (hg : Function.Surjective g) (hker : Odd (Nat.card g.ker))
@@ -105,7 +89,7 @@ theorem exists_isFourSubgroup_of_surjective {P S : Type} [Group P] [Finite P] [G
     have := Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
       (IsElementaryAbelian.exponent_dvd_p 2 ↥V) w
     rwa [sq] at this
-  refine ⟨Q, isFourSubgroup_of_card_sq Q ?_ (fun v hv => ?_)⟩
+  refine ⟨Q, IVK.Proofs2.isFourSubgroup_of_card_sq Q ?_ (fun v hv => ?_)⟩
   · rw [Nat.card_congr e.toEquiv]
     exact hV.2
   · have h1 : e (⟨v, hv⟩ * ⟨v, hv⟩) = 1 := by rw [map_mul]; exact hsq _
@@ -135,24 +119,6 @@ section Ambient
 
 variable {G : Type} [Group G]
 
-theorem pLayerOf_eq_map_pLayer (p : ℕ) (H : Subgroup G) :
-    pLayerOf p H = (pLayer ↥H p).map H.subtype := by
-  apply le_antisymm
-  · refine sSup_le fun L hL => ?_
-    obtain ⟨hLH, hL2⟩ := hL
-    rw [← Subgroup.map_subgroupOf_eq_of_le hLH]
-    exact Subgroup.map_mono (le_sSup hL2)
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun M hM => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    refine le_sSup ⟨?_, ?_⟩
-    · rintro _ ⟨m, -, rfl⟩
-      exact m.2
-    · have : (M.map H.subtype).subgroupOf H = M :=
-        Subgroup.comap_map_eq_self_of_injective H.subtype_injective M
-      rw [this]
-      exact hM
-
 theorem mem_pPrimeCoreOf_iff {X : Subgroup G} {i : G} (hi : i ∈ X) :
     i ∈ pPrimeCoreOf 2 X ↔ (⟨i, hi⟩ : ↥X) ∈ pPrimeCore 2 ↥X := by
   constructor
@@ -161,24 +127,7 @@ theorem mem_pPrimeCoreOf_iff {X : Subgroup G} {i : G} (hi : i ∈ X) :
   · intro h
     exact ⟨⟨i, hi⟩, h, rfl⟩
 
-theorem le_pPrimeCoreOf_of_odd {N X : Subgroup G} (hNX : N ≤ X)
-    (hnorm : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hodd : Odd (Nat.card N)) :
-    N ≤ pPrimeCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnormal : (N.subgroupOf X).Normal := ⟨fun a ha h => by
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simpa using hnorm h h.2 a ha⟩
-  have hcop : Nat.Coprime 2 (Nat.card (N.subgroupOf X)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-    exact Nat.coprime_two_left.2 hodd
-  have hle : N.subgroupOf X ≤ pPrimeCore 2 ↥X := le_sSup ⟨hnormal, hcop⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNX]
-  exact Subgroup.map_mono hle
-
 variable [Finite G]
-
-theorem odd_card_pPrimeCoreOf (X : Subgroup G) : Odd (Nat.card ↥(pPrimeCoreOf 2 X)) :=
-  TwoThin.card_pPrimeCoreOf_odd X
 
 theorem mem_pPrimeCoreOf_of_mem_pPrimeCoreOf {L I Y : Subgroup G} (hIL : I ≤ L) (hIY : I ≤ Y)
     (hS : IsSimpleGroup (↥L ⧸ pPrimeCore 2 ↥L)) (hSe : Even (Nat.card (↥L ⧸ pPrimeCore 2 ↥L)))
@@ -200,20 +149,12 @@ theorem mem_pPrimeCoreOf_of_mem_pPrimeCoreOf {L I Y : Subgroup G} (hIL : I ≤ L
       rintro _ ⟨m, hm, rfl⟩
       exact hm
     rw [← Subgroup.card_map_of_injective I.subtype_injective]
-    exact Odd.of_dvd_nat (odd_card_pPrimeCoreOf Y) (Subgroup.card_dvd_of_le hmap)
+    exact Odd.of_dvd_nat (odd_card_O Y) (Subgroup.card_dvd_of_le hmap)
   have hle := le_ker_of_odd_normal hSe gI hgI M hModd
   have hker : gI ⟨i, hi⟩ = 1 := hle (show (⟨i, hi⟩ : ↥I) ∈ M from hiY)
   have h1 : ρ ⟨i, hIL hi⟩ = 1 := hker
   rw [hρ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   exact (mem_pPrimeCoreOf_iff (hIL hi)).2 h1
-
-theorem isQuasisimple_of_surjective_of_ker_eq {P A B : Type*} [Group P] [Group A] [Group B]
-    (f : P →* A) (g : P →* B) (hf : Function.Surjective f) (hg : Function.Surjective g)
-    (h : f.ker = g.ker) (hA : IsQuasisimple A) : IsQuasisimple B :=
-  LocalCores.isQuasisimple_of_mulEquiv
-    ((QuotientGroup.quotientKerEquivOfSurjective f hf).symm.trans
-      ((QuotientGroup.quotientMulEquivOfEq h).trans
-        (QuotientGroup.quotientKerEquivOfSurjective g hg))) hA
 
 theorem isQuasisimple_image {L I X : Subgroup G} (hIL : I ≤ L) (hIX : I ≤ X)
     (hXO : ∀ x ∈ X, ∀ o ∈ pPrimeCoreOf 2 L, x * o * x⁻¹ ∈ pPrimeCoreOf 2 L)
@@ -253,14 +194,14 @@ theorem isQuasisimple_image {L I X : Subgroup G} (hIL : I ≤ L) (hIX : I ≤ X)
     constructor
     · intro hiO
       have hN : I ⊓ pPrimeCoreOf 2 L ≤ pPrimeCoreOf 2 X := by
-        refine le_pPrimeCoreOf_of_odd (inf_le_left.trans hIX) (fun x hx n hn => ?_) ?_
+        refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' (inf_le_left.trans hIX) (fun x hx n hn => ?_) ?_
         · exact ⟨hXI x hx n hn.1, hXO x hx n hn.2⟩
-        · exact Odd.of_dvd_nat (odd_card_pPrimeCoreOf L)
+        · exact Odd.of_dvd_nat (odd_card_O L)
             (Subgroup.card_dvd_of_le inf_le_right)
       exact hN ⟨i.2, hiO⟩
     · intro hiX
       exact mem_pPrimeCoreOf_of_mem_pPrimeCoreOf hIL hIX hS hSe hsurj i.2 hiX
-  exact isQuasisimple_of_surjective_of_ker_eq f g hf hg hker hqs
+  exact P27.QId.isQuasisimple_of_surjective_of_ker_eq f g hf hg hker hqs
 
 theorem le_pLayerOf_of_perfect_normal {X I : Subgroup G} (hIX : I ≤ X)
     (hn : ∀ x ∈ X, ∀ i ∈ I, x * i * x⁻¹ ∈ I) (hperf : ⁅I, I⁆ = I)
@@ -292,7 +233,7 @@ theorem le_pLayerOf_of_perfect_normal {X I : Subgroup G} (hIX : I ≤ X)
   have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥X)) :=
     Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := ↥X))
   have h3 : I' ≤ pLayer ↥X 2 := le_of_perfect_of_le_sup_odd hperf' hodd hle2
-  rw [pLayerOf_eq_map_pLayer, ← hI'map]
+  rw [P34.pLayerOf_eq_map_P34, ← hI'map]
   exact Subgroup.map_mono h3
 
 theorem exists_perfect_core {L B X : Subgroup G} (hBL : B ≤ L)
@@ -374,7 +315,7 @@ theorem exists_isFourSubgroup_of_cover {L I : Subgroup G} {q : ℕ} (hqo : Odd q
       rw [hρ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
       exact (mem_pPrimeCoreOf_iff (hIL k.2)).2 h1
     rw [← Subgroup.card_map_of_injective I.subtype_injective]
-    exact Odd.of_dvd_nat (odd_card_pPrimeCoreOf L) (Subgroup.card_dvd_of_le hmap)
+    exact Odd.of_dvd_nat (odd_card_O L) (Subgroup.card_dvd_of_le hmap)
   obtain ⟨V, hV⟩ := exists_isFourSubgroup_of_isL2 hqo hS
   obtain ⟨Q, hQ⟩ := exists_isFourSubgroup_of_surjective gI hgI hker hV
   have : IsElementaryAbelian 2 ↥Q := hQ.1
@@ -408,35 +349,7 @@ theorem odd_orderOf_of_comm_mem {L I Y : Subgroup G} (hIL : I ≤ L) (hIY : I �
     exact h3.symm
   rw [hZ, Subgroup.mem_bot, hρ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hcen
   have hmem : i ∈ pPrimeCoreOf 2 L := (mem_pPrimeCoreOf_iff hiL).2 hcen
-  exact Odd.of_dvd_nat (odd_card_pPrimeCoreOf L) (Subgroup.orderOf_dvd_natCard _ hmem)
-
-theorem pLayerOf_inf_centralizer_le {H U : Subgroup G} (hUH : U ≤ H) (hU2 : IsPGroup 2 ↥U) :
-    pLayerOf 2 (H ⊓ centralizer (U : Set G)) ≤ pLayerOf 2 H := by
-  rw [pLayerOf_eq_map_pLayer, pLayerOf_eq_map_pLayer]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set A' : Subgroup ↥H := U.subgroupOf H with hA'
-  have hA'2 : IsPGroup 2 ↥A' := hU2.comap_of_injective H.subtype H.subtype_injective
-  have hbal := ClassicalInvolution.l2PrimeBalance ↥H A' hA'2
-  set Z : Subgroup ↥H := centralizer (A' : Set ↥H) with hZ
-  have hZmap : Z.map H.subtype = H ⊓ centralizer (U : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      refine Subgroup.mem_inf.mpr ⟨z.2, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_⟩
-      exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hz ⟨a, hUH ha⟩ ha)
-    · intro hx
-      obtain ⟨hxH, hxC⟩ := Subgroup.mem_inf.mp hx
-      refine ⟨⟨x, hxH⟩, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_, rfl⟩
-      exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC (a : G) ha)
-  let e : ↥Z ≃* ↥(H ⊓ centralizer (U : Set G)) :=
-    (Z.equivMapOfInjective H.subtype H.subtype_injective).trans (MulEquiv.subgroupCongr hZmap)
-  have hlayer := ComponentClassification.UnbalancedGS.FixedLayerPComponent.map_pLayer_mulEquiv 2 e
-  have key : (pLayer ↥(H ⊓ centralizer (U : Set G)) 2).map (H ⊓ centralizer (U : Set G)).subtype =
-      ((pLayer ↥Z 2).map Z.subtype).map H.subtype := by
-    rw [← hlayer, Subgroup.map_map, Subgroup.map_map]
-    congr 1
-  rw [key]
-  exact Subgroup.map_mono hbal
+  exact Odd.of_dvd_nat (odd_card_O L) (Subgroup.orderOf_dvd_natCard _ hmem)
 
 theorem barIn_le_layer_of_le_pLayerOf {H I : Subgroup G} (h : I ≤ pLayerOf 2 H) :
     barIn H I ≤ layer (HBar H) := by
@@ -444,7 +357,7 @@ theorem barIn_le_layer_of_le_pLayerOf {H I : Subgroup G} (h : I ≤ pLayerOf 2 H
   have h1 : I.subgroupOf H ≤ pLayer ↥H 2 := by
     intro y hy
     have hy' : (y : G) ∈ pLayerOf 2 H := h hy
-    rw [pLayerOf_eq_map_pLayer] at hy'
+    rw [P34.pLayerOf_eq_map_P34] at hy'
     obtain ⟨z, hz, hzy⟩ := hy'
     have hzy' : z = y := Subtype.ext hzy
     rwa [hzy'] at hz

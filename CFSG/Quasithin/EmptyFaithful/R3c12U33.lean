@@ -47,11 +47,11 @@ theorem eq_one_of_fixes_three {E : Matrix (Fin 3) (Fin 3) F} {v w u : Fin 3 → 
     refine LinearMap.ext_on hspan ?_
     rintro _ ⟨i, rfl⟩
     fin_cases i
-    · simpa [Matrix.toLin'_apply] using hv
-    · simpa [Matrix.toLin'_apply] using hw
-    · simpa [Matrix.toLin'_apply] using hu
+    · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hv
+    · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hw
+    · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hu
   have : Matrix.toLin' E = Matrix.toLin' (1 : Matrix (Fin 3) (Fin 3) F) := by
-    rw [hfun, Matrix.toLin'_one]
+    rw [hfun, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   exact Matrix.toLin'.injective this
 
 theorem linearIndependent_of_orth (h : UnitaryFieldData 3 1 F) {v w u : Fin 3 → F}

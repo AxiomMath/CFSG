@@ -50,3 +50,20 @@ open scoped MatrixGroups
     L = Subgroup.closure {x : G | x ∈ L ∧ Odd (orderOf x)}
 
 end CFSG.LocalAnalysis.RankThreeUC.AGL81C
+
+end
+
+namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section12
+open Subgroup
+open CFSG.LocalAnalysis.RankThreeUC.AGL81C
+open CFSG.RankThreeCoreUniqueness.Helpers
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {H : Subgroup G}
+
+omit [Finite G] in
+public theorem starImg_sup' {p : ℕ} {H A B : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
+    starImg p H (A ⊔ B) = starImg p H A ⊔ starImg p H B := by
+  unfold starImg
+  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
+
+end CFSG.LocalAnalysis.AGL81TheoremCD.Section12

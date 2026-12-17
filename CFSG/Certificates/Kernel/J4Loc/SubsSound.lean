@@ -4,42 +4,17 @@ public import CFSG.Certificates.Kernel.J4Loc.TrioSound
 public import CFSG.Sporadic.J4.QTRankProof
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import Certificates.Data.J4Loc.Native
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import Certificates.Kernel.J4Q.Mask
 
 public section
 
 namespace CFSG.KS.J4Loc
 
 open CFSG.KC.J4Q CFSG.KC.J4Loc CFSG.KC.Loop CFSG.Sporadic.J4.QT
-
-theorem xor_xor_cancel (a v : ℕ) : a ^^^ v ^^^ v = a :=
-  Nat.eq_of_testBit_eq fun i => by
-    simp only [Nat.testBit_xor]
-    cases a.testBit i <;> cases v.testBit i <;> rfl
-
-theorem xor_cancel_xor (a v : ℕ) : a ^^^ (a ^^^ v) = v :=
-  Nat.eq_of_testBit_eq fun i => by
-    simp only [Nat.testBit_xor]
-    cases a.testBit i <;> cases v.testBit i <;> rfl
-
-theorem xor_xor_right (x y v : ℕ) : x ^^^ (y ^^^ v) = x ^^^ y ^^^ v :=
-  Nat.eq_of_testBit_eq fun i => by
-    simp only [Nat.testBit_xor]
-    cases x.testBit i <;> cases y.testBit i <;> cases v.testBit i <;> rfl
-
-theorem xor_xor_left (x y v : ℕ) : x ^^^ v ^^^ y = x ^^^ y ^^^ v :=
-  Nat.eq_of_testBit_eq fun i => by
-    simp only [Nat.testBit_xor]
-    cases x.testBit i <;> cases y.testBit i <;> cases v.testBit i <;> rfl
-
-theorem xor_xor_both (x y v : ℕ) : x ^^^ v ^^^ (y ^^^ v) = x ^^^ y :=
-  Nat.eq_of_testBit_eq fun i => by
-    simp only [Nat.testBit_xor]
-    cases x.testBit i <;> cases y.testBit i <;> cases v.testBit i <;> rfl
-
-theorem xor_xor_swap (a b c d : ℕ) : a ^^^ b ^^^ (c ^^^ d) = a ^^^ c ^^^ (b ^^^ d) :=
-  Nat.eq_of_testBit_eq fun i => by
-    simp only [Nat.testBit_xor]
-    cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> cases d.testBit i <;> rfl
 
 theorem xorL_eq (v : ℕ) : ∀ l : List ℕ, xorL v l = l.map (· ^^^ v)
   | [] => rfl
@@ -61,11 +36,6 @@ theorem lenK_len : ∀ l : List ℕ, lenK l = l.length
     change Nat.succ (lenK l) = _
     rw [lenK_len l]
     rfl
-
-theorem getN_zero_getD : ∀ (l : List ℕ) (i : ℕ), getN 0 l i = l.getD i 0
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => getN_zero_getD l i
 
 theorem blkL_eq : ∀ (l : List (List (List ℕ))) (i : ℕ), blkL l i = l.getD i []
   | [], _ => rfl
@@ -108,10 +78,6 @@ theorem subK_of {a b : ℕ} (h : ∀ x, a.testBit x = true → b.testBit x = tru
   rw [e]
   exact Nat.beq_refl a
 
-theorem lor_shift_eq (acc x : ℕ) : Nat.lor acc (Nat.shiftLeft 1 x) = acc ||| 2 ^ x := by
-  change acc |||1 <<< x = _
-  rw [Nat.one_shiftLeft]
-
 theorem nodupFrom_spec : ∀ (l : List ℕ) (acc : ℕ), nodupFrom l acc = true →
     l.Nodup ∧ ∀ x ∈ l, acc.testBit x = false
   | [], _, _ => ⟨List.nodup_nil, by simp⟩
@@ -120,7 +86,7 @@ theorem nodupFrom_spec : ∀ (l : List ℕ) (acc : ℕ), nodupFrom l acc = true 
     obtain ⟨h1, h2⟩ := andB_true h
     obtain ⟨hnd, hl⟩ := nodupFrom_spec l _ h2
     rw [notB_eq, bitB_eq, Bool.not_eq_true'] at h1
-    rw [lor_shift_eq] at hl
+    rw [cctOr_eq] at hl
     refine ⟨List.nodup_cons.2 ⟨fun hx => ?_, hnd⟩, fun y hy => ?_⟩
     · have := hl x hx
       rw [Nat.testBit_or, Nat.testBit_two_pow_self, Bool.or_true] at this
@@ -172,10 +138,10 @@ theorem xor_mem_spanK : ∀ {b : List ℕ} {x y : ℕ}, x ∈ spanK b → y ∈ 
       rcases mem_spanK_cons.1 hy with hy1 | ⟨y', hy1, rfl⟩
     · exact mem_spanK_cons.2 (Or.inl (xor_mem_spanK hx1 hy1))
     · exact mem_spanK_cons.2
-        (Or.inr ⟨x ^^^ y', xor_mem_spanK hx1 hy1, (xor_xor_right x y' v).symm⟩)
+        (Or.inr ⟨x ^^^ y', xor_mem_spanK hx1 hy1, (xor_xor_left x y' v).symm⟩)
     · exact mem_spanK_cons.2
-        (Or.inr ⟨x' ^^^ y, xor_mem_spanK hx1 hy1, (xor_xor_left x' y v).symm⟩)
-    · rw [xor_xor_both]
+        (Or.inr ⟨x' ^^^ y, xor_mem_spanK hx1 hy1, (xor_right_swap x' y v).symm⟩)
+    · rw [applyCols_aux_cancel]
       exact mem_spanK_cons.2 (Or.inl (xor_mem_spanK hx1 hy1))
 
 theorem spanK_induct {S : ℕ → Prop} (h0 : S 0) (hx : ∀ x y, S x → S y → S (x ^^^ y)) :
@@ -221,12 +187,12 @@ theorem mem_foldl_span (x : ℕ) : ∀ (b acc : List ℕ),
       · exact ⟨a', ha', y, mem_spanK_cons.2 (Or.inl hy), rfl⟩
       · obtain ⟨a, ha, rfl⟩ := List.mem_map.1 ha'
         refine ⟨a, ha, y ^^^ v, mem_spanK_cons.2 (Or.inr ⟨y, hy, rfl⟩), ?_⟩
-        rw [xor_xor_left, Nat.xor_assoc]
+        rw [xor_right_swap, Nat.xor_assoc]
     · rintro ⟨a, ha, y, hy, rfl⟩
       rcases mem_spanK_cons.1 hy with hy | ⟨y', hy', rfl⟩
       · exact ⟨a, List.mem_append_left _ ha, y, hy, rfl⟩
       · refine ⟨a ^^^ v, List.mem_append_right _ (List.mem_map.2 ⟨a, ha, rfl⟩), y', hy', ?_⟩
-        rw [xor_xor_left, Nat.xor_assoc]
+        rw [xor_right_swap, Nat.xor_assoc]
 
 theorem length_foldl_span : ∀ (b acc : List ℕ),
     (b.foldl (fun acc v => acc ++ acc.map (· ^^^ v)) acc).length = acc.length * 2 ^ b.length
@@ -274,7 +240,7 @@ theorem subOK_spec {SB : List (List ℕ)} {SBK : List ℕ} {KT KIT : List (List 
       ∀ v ∈ rowL SB b, ∀ i < 4, actK (rowL KT i) v ∈ spanK (rowL SB b) ∧
         actK (rowL KIT i) v ∈ spanK (rowL SB b) := by
   unfold subOK at h
-  rw [strictB_eq] at h
+  rw [KC.J4NPV.vj_strictB_eq] at h
   obtain ⟨h1, h⟩ := andB_true h
   obtain ⟨h2, h3⟩ := andB_true h
   have hK : getN 0 SBK b = keyK (spanK (rowL SB b)) := Nat.eq_of_beq_eq_true h1
@@ -290,7 +256,7 @@ theorem chainOK_spec {SB : List (List ℕ)} {SBK : List ℕ} {KT : List (List �
     ∃ T < m, (∀ x, (getN 0 SBK b).testBit x = true → (getN 0 SBK T).testBit x = true) ∧
       (getN 0 SBK T).testBit v = true ∧ (rowL SB T).length = (rowL SB b).length + 1 := by
   unfold chainOK at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [KC.J4NPV.vj_strictB_eq, KC.J4NPV.vj_strictB_eq] at h
   have h1 := CFSG.KS.allN_spec h v hv
   rcases orB_true h1 with h2 | h2
   · rw [bitB_eq, hvK] at h2
@@ -326,11 +292,11 @@ theorem partner_eq {S S' : Finset ℕ} {v : ℕ} (hS : ∀ x ∈ S, ∀ y ∈ S,
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy'
     apply hvS
     have := hS x hx _ hy
-    rwa [xor_cancel_xor] at this
+    rwa [Nat.xor_xor_cancel_left] at this
   have hinj : (S.image (· ^^^ v)).card = S.card :=
     Finset.card_image_of_injective _ fun a c h => by
       have := congrArg (· ^^^ v) h
-      simpa only [xor_xor_cancel] using this
+      simpa only [Nat.xor_xor_cancel_right] using this
   have hcard : S'.card ≤ (S ∪ S.image (· ^^^ v)).card := by
     rw [Finset.card_union_of_disjoint hdisj, hinj]
     omega
@@ -344,7 +310,7 @@ theorem partner_eq {S S' : Finset ℕ} {v : ℕ} (hS : ∀ x ∈ S, ∀ y ∈ S,
 
 theorem actT_lin (t : List ℕ) (x y : ℕ) : actT t (x ^^^ y) ^^^ (x ^^^ y) =
     (actT t x ^^^ x) ^^^ (actT t y ^^^ y) := by
-  rw [actT_xor, xor_xor_swap]
+  rw [actT_xor, xor_xor_xor]
 
 theorem actT_mem_spanK {t b : List ℕ} (h : ∀ v ∈ b, actT t v ∈ spanK b) :
     ∀ c ∈ spanK b, actT t c ∈ spanK b := by
@@ -375,14 +341,14 @@ theorem invK_iff {t : List ℕ} (ht : t.length = 11) : invK t = true ↔ compT t
   constructor
   · intro h j hj
     have e := Nat.eq_of_beq_eq_true (allR_spec h j hj)
-    rw [getN_zero_getD, actK_eq_actT ht] at e
+    rw [CertificateChecks.KernelJ4Q.getN_zero_eq, actK_eq_actT ht] at e
     rw [e]
     exact Nat.one_shiftLeft j
   · intro h
     rw [invK, allR_eq, List.all_eq_true]
     intro j hj
     have hj' := List.mem_range.1 hj
-    rw [getN_zero_getD, actK_eq_actT ht, h j hj']
+    rw [CertificateChecks.KernelJ4Q.getN_zero_eq, actK_eq_actT ht, h j hj']
     have e : Nat.shiftLeft 1 j = 2 ^ j := Nat.one_shiftLeft j
     rw [e]
     exact Nat.beq_refl _
@@ -428,9 +394,6 @@ theorem inBK_iff {t b : List ℕ} {K : ℕ} (ht : t.length = 11)
     rw [bitB_eq, hK, actK_eq_actT ht, e]
     exact h2 _ (Nat.pow_lt_pow_right (by decide) hj')
 
-theorem strictN_eq_loop (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem rec_count_eq (q : ℕ → Bool) : ∀ n, Nat.rec (motive := fun _ => ℕ) 0
     (fun e acc => strictN acc fun a => Bool.rec (motive := fun _ => ℕ) a (Nat.succ a) (q e)) n =
       ((List.range n).filter q).length
@@ -439,7 +402,7 @@ theorem rec_count_eq (q : ℕ → Bool) : ∀ n, Nat.rec (motive := fun _ => ℕ
     change strictN (Nat.rec (motive := fun _ => ℕ) 0
       (fun e acc => strictN acc fun a => Bool.rec (motive := fun _ => ℕ) a (Nat.succ a) (q e)) n)
       (fun a => Bool.rec (motive := fun _ => ℕ) a (Nat.succ a) (q n)) = _
-    rw [strictN_eq_loop, rec_count_eq q n, List.range_succ, List.filter_append, List.length_append]
+    rw [Ord.strictN_eqO, rec_count_eq q n, List.range_succ, List.filter_append, List.length_append]
     cases h : q n <;> simp [h]
 
 set_option maxRecDepth 100000 in
@@ -461,12 +424,12 @@ theorem xOK_spec {SB : List (List ℕ)} {SBK : List ℕ} {TLB : List (List (List
       (8 * cntK TLB IV (rowL SB b) (getN 0 SBK b) = 2 ^ (rowL SB b).length →
         onlyIn TK N I0 (getN 0 SBK b) = true) := by
   unfold xOK at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [KC.J4NPV.vj_strictB_eq, KC.J4NPV.vj_strictB_eq] at h
   rw [← lenK_len] at hn ⊢
   rcases orB_true h with h1 | h1
   · have : lenK (rowL SB b) < 4 := lt_of_blt h1
     omega
-  rw [strictB_eq] at h1
+  rw [KC.J4NPV.vj_strictB_eq] at h1
   obtain ⟨h2, h3⟩ := andB_true h1
   have e : Nat.shiftLeft 1 (lenK (rowL SB b)) = 2 ^ lenK (rowL SB b) := Nat.one_shiftLeft _
   rw [e] at h2 h3

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5KeySpanU0
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.Algebra.CharP.Lemmas
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Trace
 
 public section
 

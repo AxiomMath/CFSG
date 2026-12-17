@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4ModelFacts
 public import CFSG.ClassicalInvolution.Q3.Q3T8M11
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,10 +16,6 @@ theorem sq_eq_of_cyclic_four {X : Type} [Group X] [Finite X] {R : Subgroup X} {S
   refine hd.eq_of_orderOf_eq_two (R.pow_mem (hUR s.2) 2) ?_
   have h := orderOf_pow_of_dvd (x := (s : X)) (n := 2) (by norm_num) (by rw [hs]; norm_num)
   rw [h, hs]
-
-theorem orderOf_gen_eq_four {X : Type} [Group X] {U : Subgroup X} {s : U}
-    (hs : ∀ x : U, x ∈ Subgroup.zpowers s) (hU4 : Nat.card U = 4) : orderOf (s : X) = 4 := by
-  rw [Subgroup.orderOf_coe, ← hU4, orderOf_eq_card_of_forall_mem_zpowers hs]
 
 theorem model164M11_proved : Model164M11 := by
   intro X _ _ R S z hm _ hX U hUR hUc hU4 β γ hγU hβ hβ2

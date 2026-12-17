@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflInner
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplectic
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -40,8 +44,8 @@ theorem pairedUnits_comp_fullSwap (u : Fin m → Kˣ) :
   rcases x with a | a <;> simp [pairedUnits, fullSwap]
 
 theorem permutationGL_fullSwap_conj (d : Fin m ⊕ Fin m → Kˣ) :
-    TauCeti.permutationGL (k := K) fullSwap * TauCeti.diagGL d *
-        (TauCeti.permutationGL (k := K) fullSwap)⁻¹ = TauCeti.diagGL (d ∘ fullSwap) := by
+    TauCeti.permutationGL (k := K) fullSwap * Matrix.GeneralLinearGroup.diagonal d *
+        (TauCeti.permutationGL (k := K) fullSwap)⁻¹ = Matrix.GeneralLinearGroup.diagonal (d ∘ fullSwap) := by
   rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix (TauCeti.permutationGL (k := K) fullSwap)
     fullSwap⁻¹ (TauCeti.permutationGL_coe _), mul_inv_cancel_right]
   congr 2
@@ -88,7 +92,7 @@ theorem fieldSp_spTorusSp {p : ℕ} [NeZero p] (σ : K ≃+* K) {ζ : Kˣ} {c : 
     (((spTorusSp hζ f ^ c : LargeEvenSpGroup K m) : GL (Fin m ⊕ Fin m) K) :
       Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K)
   rw [SubgroupClass.coe_pow, Units.val_pow_eq_pow_val, spTorusSp_coe, spTorusGL_apply,
-    TauCeti.diagGL_coe, Matrix.diagonal_map (map_zero σ), Matrix.diagonal_pow]
+    Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_map (map_zero σ), Matrix.diagonal_pow]
   congr 1
   funext x
   rcases x with i | i
@@ -105,14 +109,6 @@ theorem fieldAut_spTorus {p : ℕ} [NeZero p] (σ : K ≃+* K) {ζ : Kˣ} {c : �
   exact (fieldAut_proj (r := m) (K := K) σ (spTorusSp hζ f)).trans
     (congrArg (proj m K) (fieldSp_spTorusSp σ hζ hc f))
 
-theorem exists_ne_zero_col {ι : Type} [Fintype ι] [DecidableEq ι] (g : GL ι K) (x : ι) :
-    ∃ y, (g : Matrix ι ι K) y x ≠ 0 := by
-  by_contra h
-  push Not at h
-  have h1 := congrFun (congrFun g.inv_mul x) x
-  rw [Matrix.mul_apply, Matrix.one_apply_eq] at h1
-  simp [h] at h1
-
 theorem zmodPowHom_injective {p : ℕ} [NeZero p] {ζ : Kˣ} (hζ : ζ ^ p = 1)
     (hζo : orderOf ζ = p) : Function.Injective (zmodPowHom hζ) := by
   rw [injective_iff_map_eq_one]
@@ -126,7 +122,7 @@ theorem pairedUnits_eq_of_mul_eq {p : ℕ} {ζ : Kˣ} (hζ : ζ ^ p = 1) {g : GL
       pairedUnits (fun i => zmodPowHom hζ (f' i)) y := by
   have e := congrArg (fun g : GL (Fin m ⊕ Fin m) K =>
     (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) y x) h
-  simp only [Units.val_mul, spTorusGL_apply, TauCeti.diagGL_coe, Matrix.mul_diagonal,
+  simp only [Units.val_mul, spTorusGL_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.mul_diagonal,
     Matrix.diagonal_mul] at e
   apply Units.ext
   rw [mul_comm] at e
@@ -141,7 +137,7 @@ theorem exists_monomial_data {p : ℕ} [NeZero p] {ζ : Kˣ} (hζo : orderOf ζ 
       ∀ f f' : Fin m → Multiplicative (ZMod p), g * spTorusGL hζ f = spTorusGL hζ f' * g →
         Multiplicative.toAdd (f' j) = ε * Multiplicative.toAdd (f i) := by
     intro i
-    obtain ⟨y, hy⟩ := exists_ne_zero_col g (Sum.inl i)
+    obtain ⟨y, hy⟩ := ggKGOmM_exists_ne_zero_col g (Sum.inl i)
     rcases y with j | j
     · refine ⟨j, 1, Or.inl rfl, fun f f' h => ?_⟩
       have e := pairedUnits_eq_of_mul_eq hζ h hy
@@ -207,12 +203,6 @@ section Finite
 
 variable [Finite K] [CharP K 2]
 
-omit [CharP K 2] in
-theorem exists_orderOf_eq {p : ℕ} (hp : p.Prime) (hpq : p ∣ Nat.card K - 1) :
-    ∃ ζ : Kˣ, orderOf ζ = p := by
-  have := Fact.mk hp
-  exact exists_orderOf_eq_of_dvd hpq
-
 theorem exists_eq_conj_fieldAut (hm3 : 3 ≤ m) (β' : MulAut (LargeEvenProj (LargeEvenSpGroup K m))) :
     ∃ (s : LargeEvenProj (LargeEvenSpGroup K m))
       (φ : MulAut (LargeEvenProj (LargeEvenSpGroup K m))),
@@ -252,7 +242,7 @@ theorem exists_conj_spTorus [NeZero m] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     exact (Nat.card_congr (E₁.equivMapOfInjective _
       (LargeEvenSpGroup K m).subtype_injective).toEquiv).symm.trans hcard₁
   obtain ⟨P, hP, hPE⟩ := exists_conj_eq_range_spTorusGL (m := m) (E := E₂) hp2
-    (natCast_ne_zero_of_charTwo hp hp2) hζo hζ (by rw [hE₂]; exact Subgroup.map_subtype_le E₁)
+    (natCast_ne_zero_of_odd hp hp2) hζo hζ (by rw [hE₂]; exact Subgroup.map_subtype_le E₁)
     (by rw [hE₂]; exact TableB.isElemAbelian_map hE₁ab _) (by rw [hcard₂]; exact hcard)
   obtain ⟨P', hP'⟩ : ∃ P' : LargeEvenSpGroup K m, (P' : GL (Fin m ⊕ Fin m) K) = P :=
     ⟨⟨P, hP⟩, rfl⟩
@@ -337,7 +327,7 @@ theorem exists_conj_of_pseudoRefl [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime
     rw [hβ, map_mul, map_mul, map_inv, hφt, conj_pow]
     group
   have hpowp : ∀ f, (x * spTorus hζ f * x⁻¹) ^ p = 1 := fun f => by
-    rw [conj_pow, ← map_pow, ReflInner.pow_eq_one_of_zmod, map_one, mul_one, mul_inv_cancel]
+    rw [conj_pow, ← map_pow, pow_eq_one_of_fin, map_one, mul_one, mul_inv_cancel]
   rcases Nat.lt_or_ge c 2 with hc2 | hc2
   · interval_cases c
     ·
@@ -443,7 +433,7 @@ theorem ggTorusReflCore_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prim
   have : Finite E := Nat.finite_of_card_ne_zero (by
     have := Nat.one_le_pow 3 p hp.pos
     omega)
-  obtain ⟨ζ, hζo⟩ := exists_orderOf_eq (K := K) hp hpq
+  obtain ⟨ζ, hζo⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one (K := K) hp hpq
   have hζ : ζ ^ p = 1 := by
     rw [← hζo]
     exact pow_orderOf_eq_one ζ

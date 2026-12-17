@@ -71,7 +71,7 @@ theorem zbar_mem_normalizer (hc : D1IbAltConfig p P M H R Rbar K z) (hB : D1IbAl
     {L : Subgroup G} (hL : IsWeakSBlock M (pCoreOf 2 H) L) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨z, hc.mem_M⟩ ∈
       Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-  mem_normalizer_barM hc.mem_M (hc.mem_normalizer_block hB hL)
+  LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hc.mem_M (hc.mem_normalizer_block hB hL)
 
 theorem zbar_fixed_le (hc : D1IbAltConfig p P M H R Rbar K z) (L : Subgroup G) :
     ∀ l ∈ barM M L, QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨z, hc.mem_M⟩ * l *
@@ -106,7 +106,7 @@ theorem zbar_mem_sup (hc : D1IbAltConfig p P M H R Rbar K z) (hB : D1IbAltInputs
     rw [← Subgroup.map_commutator, h1]
   have hVL : V ≤ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨u, hu, rfl⟩
-    exact mem_normalizer_barM u.2 (hUN L hL (Subgroup.mem_subgroupOf.mp hu))
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM u.2 (hUN L hL (Subgroup.mem_subgroupOf.mp hu))
   have hzV : mkM ⟨z, hc.mem_M⟩ ∈ V := ⟨⟨z, hc.mem_M⟩, Subgroup.mem_subgroupOf.mpr hzU, rfl⟩
   rcases blockType_ib hc.phase hB.h85 hB.h93 hB.hD2 hL with htype | ⟨hcl, -, -, -⟩
   · exact hB.hOP _ (barM M L) hL.component p hc.prime hc.five_le htype _ hN hc.zbar_pow
@@ -128,7 +128,7 @@ theorem centralizer_le_d1X0 (hc : D1IbAltConfig p P M H R Rbar K z) :
 
 theorem inf_centralizer_eq_bot (hc : D1IbAltConfig p P M H R Rbar K z) :
     K ⊓ Subgroup.centralizer (K : Set (H ⧸ primeComplementCore (G := H) p)) = ⊥ :=
-  inf_centralizer_eq_bot_of_center hc.data.center
+  inf_centralizer_eq_bot_of_center_eq_bot hc.data.center
 
 theorem inf_d1X0_eq (hc : D1IbAltConfig p P M H R Rbar K z) {T₁ : Sylow p K}
     (hT₁ : (T₁ : Subgroup K).map K.subtype =

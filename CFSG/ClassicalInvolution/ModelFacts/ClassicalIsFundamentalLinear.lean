@@ -513,20 +513,6 @@ theorem exists_longRootGroup_data (h2 : (2 : F) ≠ 0) (hn : 0 < n)
     simp
   rw [hrange, ← longRootGroup_eq_map_conj_of_mul_eq P (hP.trans (by rw [← hdiag]))]
 
-theorem subsingleton_sl_of_le_one {a : ℕ} (ha : a ≤ 1) : Subsingleton SL(a, F) := by
-  interval_cases a
-  · infer_instance
-  · refine ⟨fun A B => Subtype.ext ?_⟩
-    ext i j
-    have hi : i = 0 := Subsingleton.elim _ _
-    have hj : j = 0 := Subsingleton.elim _ _
-    subst hi hj
-    have h1 := A.2
-    have h2 := B.2
-    rw [Matrix.det_unique] at h1 h2
-    simp only [Fin.default_eq_zero] at h1 h2
-    rw [h1, h2]
-
 end LongRootData
 
 open scoped MatrixGroups in
@@ -556,7 +542,7 @@ theorem false_of_sl_equiv_quotient_sl2 {F : Type} [Field F] [Finite F] (hF : 5 �
   have hquot : Nat.card (G ⧸ O) = N * (N ^ 2 - 1) := by
     rw [Nat.card_congr e2.toEquiv, hsl2]
   have hOle : Nat.card O ≤ N - 1 := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq O with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq O with h | h
     · calc Nat.card O ≤ Nat.card (Subgroup.center G) := Subgroup.card_le_of_le h
         _ = Nat.card (Subgroup.center (SL(m + 1, F))) :=
             (Nat.card_congr (Subgroup.centerCongr e1).toEquiv).symm

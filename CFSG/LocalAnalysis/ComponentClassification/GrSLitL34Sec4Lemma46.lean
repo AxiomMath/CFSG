@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma43
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -65,7 +66,7 @@ theorem l34Lemma46_of_inputs (hSol : SolomonCommutingCoreInput) (hKG : L34Unbala
   have hax : a * x = x * a := hU3.2.2.1
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
   have hJc := hU3.2.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   set P : Subgroup G := S ⊓ J with hPdef
   have hP : IsSylowTwoIn P J := isSylowTwoIn_inf hS
@@ -73,7 +74,7 @@ theorem l34Lemma46_of_inputs (hSol : SolomonCommutingCoreInput) (hKG : L34Unbala
   have hZP : P ⊓ zStarIn J = S ⊓ zStarIn J := by
     rw [hPdef, inf_assoc, inf_eq_right.mpr hZJ]
   have hxU : IsL34Unitary J x := hU G a x J hU3 hL34
-  have hxP : x ∈ normalizer (P : Set G) := inf_mem_normalizer (le_normalizer hxS) (hSN hxS)
+  have hxP : x ∈ normalizer (P : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hxS) (hSN hxS)
   obtain ⟨-, h8, -, -, -, hel, -, -⟩ := hC G J P x hJper hL34 hxU hP hxP
   set R : Subgroup G := P ⊓ centralizer ({x} : Set G) with hRdef
   have hR : IsEightGroup R := ⟨hel (by rwa [hZP]), h8⟩

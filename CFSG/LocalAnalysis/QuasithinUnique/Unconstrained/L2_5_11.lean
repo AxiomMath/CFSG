@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.NotationAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -40,7 +42,7 @@ theorem lemma2511 : Lemma2511 := by
   have hcomm : t * zK = zK * t := (Subgroup.mem_centralizer_iff.mp htZ.2 zK hzKZ.1).symm
   have hcommz : t * N.z = N.z * t := Subgroup.mem_centralizer_iff.mp hzSS.2 t htZ.1
   have htxC : N.x⁻¹ * t * N.x ∈ CFSG.conjugate N.SC N.x := by
-    rw [mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have e : N.x * (N.x⁻¹ * t * N.x) * N.x⁻¹ = t := by group
     rw [e]; exact htSC
   have hxt : N.x⁻¹ * t * N.x ≠ t := by
@@ -81,7 +83,7 @@ theorem lemma2511 : Lemma2511 := by
     · exact Subgroup.mem_centralizer_iff.mp b.2.2 a a.2.1
     · rw [hZt] at hw
       rw [sq]
-      rcases mem_closure_pair_of_involutions ht2 hzK2 hcomm hw with h1 | h1 | h1 | h1
+      rcases closure_pair_subset ht2 hzK2 hcomm hw with h1 | h1 | h1 | h1
       · rw [h1, one_mul]
       · rw [h1]; exact ht2
       · rw [h1]; exact hzK2
@@ -101,7 +103,7 @@ theorem lemma2511 : Lemma2511 := by
       rw [centerS_z] at hwZ
       have hwx : N.x * w = w * N.x := Subgroup.mem_centralizer_iff.mp hw.2 N.x hxT
       have hzx : N.x * N.z = N.z * N.x := Subgroup.mem_centralizer_iff.mp hzT.2 N.x hxT
-      rcases mem_closure_pair_of_involutions ht2 hz2 hcommz hwZ with h1 | h1 | h1 | h1
+      rcases closure_pair_subset ht2 hz2 hcommz hwZ with h1 | h1 | h1 | h1
       · rw [h1]; exact Subgroup.one_mem _
       · exfalso
         apply hxt
@@ -141,7 +143,7 @@ theorem lemma2511 : Lemma2511 := by
     intro g hg
     have hle : CFSG.conjugate T g ≤ Subgroup.centralizer ({t} : Set G) := by
       intro w hw
-      have hy : g * w * g⁻¹ ∈ T := mem_conjugate_iff.mp hw
+      have hy : g * w * g⁻¹ ∈ T := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hw
       have hyz : (g * w * g⁻¹) * N.z = N.z * (g * w * g⁻¹) :=
         Subgroup.mem_centralizer_iff.mp hzT.2 _ hy
       rw [Subgroup.mem_centralizer_singleton_iff, ← hg]
@@ -151,7 +153,7 @@ theorem lemma2511 : Lemma2511 := by
     have h2 : IsPGroup 2 ↥(CFSG.conjugate T g) :=
       hs.setting.isPGroup.map (MulAut.conj g⁻¹).toMonoidHom
     have hcard := card_le_twoPart hle h2
-    rw [← hSyl.card_eq, card_conjugate] at hcard
+    rw [← hSyl.card_eq, LocalAnalysis.GorensteinLyons.card_conjugate_wc] at hcard
     exact N.tuple.lt.ne (Subgroup.eq_of_le_of_card_ge hS hcard)
   exact ⟨t, zK, { zK_mem := hzK0
                   zK_proj := hzKproj

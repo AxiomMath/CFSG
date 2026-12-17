@@ -279,7 +279,7 @@ theorem cycleLength_dvd_orderOf {st : St} {L : ℕ} {gen : ℕ → F}
 
 end Act
 
-private theorem invCode_eq (c : ℕ) : invCode c = if c % 2 = 0 then c + 1 else c - 1 := by
+public theorem invCode_eq (c : ℕ) : invCode c = if c % 2 = 0 then c + 1 else c - 1 := by
   unfold invCode
   by_cases h : c % 2 = 0
   · have : Nat.beq (Nat.mod c 2) 0 = true := by rw [Nat.beq_eq]; exact h

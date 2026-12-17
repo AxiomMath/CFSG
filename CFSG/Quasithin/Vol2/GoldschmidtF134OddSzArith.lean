@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -50,11 +51,6 @@ theorem four_pow_mod_twentyFour {n : ℕ} (hn : 2 ≤ n) : 4 ^ n % 24 = 16 := by
   induction n, hn using Nat.le_induction with
   | base => norm_num
   | succ n hn ih => rw [pow_succ]; omega
-
-theorem five_pow_mod_twentyFour (j : ℕ) : 5 ^ j % 24 = 1 ∨ 5 ^ j % 24 = 5 := by
-  induction j with
-  | zero => simp
-  | succ j ih => rw [pow_succ]; omega
 
 theorem four_pow_odd_add_one_ne_prime_pow {a j : ℕ} (ha : 1 ≤ a) {p : ℕ} (hp : p.Prime) :
     4 ^ (2 * a + 1) + 1 ≠ p ^ j := by

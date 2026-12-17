@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14ClassCConj
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14ClassN
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14ClassCBasic
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -21,17 +25,17 @@ variable {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
 theorem i28_14_C_sp_step {f : LinearMap.BilinForm (ZMod 2) U} (halt : f.IsAlt) {v w : U}
     (hvw : f v w = 1) :
     ∃ g ∈ bilinIsometryGroup f, (g : U →ₗ[ZMod 2] U) v = w := by
-  have hcomm := i28_14_N_alt_comm halt
+  have hcomm := alt_comm halt
   have h0 : f (v + w) (v + w) = 0 := halt _
   refine ⟨tv (f (v + w)) (v + w) h0, tv_mem_bilinIsometryGroup hcomm h0, ?_⟩
   rw [tv_apply, map_add, LinearMap.add_apply, halt v, zero_add, hcomm w v, hvw, one_smul,
-    ← add_assoc, zmod2_add_self, zero_add]
+    ← add_assoc, f2_add_self, zero_add]
 
 theorem i28_14_C_sp_transitive {f : LinearMap.BilinForm (ZMod 2) U} (hnd : f.Nondegenerate)
     (halt : f.IsAlt) {v w : U} (hv : v ≠ 0) (hw : w ≠ 0) :
     ∃ g ∈ bilinIsometryGroup f, (g : U →ₗ[ZMod 2] U) v = w := by
-  have hcomm := i28_14_N_alt_comm halt
-  rcases zmod2_eq_zero_or_one (f v w) with h | h
+  have hcomm := alt_comm halt
+  rcases zmod2_cases (f v w) with h | h
   · have hfv : f v ≠ 0 := fun h0 => hv (hnd.1 v fun y => by rw [h0]; rfl)
     have hfw : f w ≠ 0 := fun h0 => hw (hnd.1 w fun y => by rw [h0]; rfl)
     obtain ⟨u, hu₁, hu₂⟩ := i28_14_C_exists_apply_pair hfv hfw
@@ -48,10 +52,10 @@ theorem i28_14_C_sp_conj {f : LinearMap.BilinForm (ZMod 2) U} {a c : U}
     g * tv (f a) a h * g⁻¹ = tv (f c) c h' := by
   have h'' : (f a ∘ₗ ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U))
       ((g : U →ₗ[ZMod 2] U) a) = 0 := by
-    rw [LinearMap.comp_apply, i28_14_C_inv_apply]; exact h
+    rw [LinearMap.comp_apply, gl_inv_apply]; exact h
   refine (conj_tv g (f a) a h h'').trans (i28_14_C_tv_congr _ _ ?_ hga)
   refine LinearMap.ext fun x => ?_
-  rw [LinearMap.comp_apply, ← hga, ← hg a, i28_14_C_apply_inv]
+  rw [LinearMap.comp_apply, ← hga, ← hg a, gl_apply_inv_apply]
 
 end
 

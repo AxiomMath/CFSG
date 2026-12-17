@@ -171,7 +171,7 @@ theorem kOutNormalSylow_three_of_filter {K P : Type} [Group K] [Finite K] [Group
       obtain ⟨x, hx⟩ := h1
       obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ x
       exact ⟨y, PerfectAutomorphisms.centerQuotientHom_injective K
-        ((centerQuotient_conj y).trans hx)⟩
+        ((PerfectAutomorphisms.centerQuotientHom_conj y).trans hx)⟩
   intro S
   have hK : ThreeFilter (inner K) := hI ▸ h.comap ι
   exact hK.normal_sup_sylow S

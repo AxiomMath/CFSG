@@ -16,6 +16,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection11.corollary_11_
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection11.corollary_11_6_b
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection11.theorem_11_7
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection5.theorem_5_5_c_2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,7 +54,7 @@ theorem IsCoord.map_inv (hf : IsCoord W W' a σ f) {x : G} (hx : x ∈ W) : f x�
 
 theorem IsCoord.map_comm (hf : IsCoord W W' a σ f) (haW : a ∈ normalizer (W : Set G)) {x : G}
     (hx : x ∈ W) : f (x⁻¹ * (a⁻¹ * x * a)) = f x + σ (f x) := by
-  rw [hf.map_mul _ (inv_mem hx) _ (inv_mul_mul_mem_of_mem_normalizer haW hx), hf.map_inv hx,
+  rw [hf.map_mul _ (inv_mem hx) _ (Quasithin.Asc94.conj_mem_of_normalizer haW hx), hf.map_inv hx,
     hf.equiv x hx]
 
 theorem IsCoord.isElementaryAbelian [hN : (W'.subgroupOf W).Normal] (hf : IsCoord W W' a σ f) :
@@ -72,7 +76,7 @@ theorem IsCoord.fixed_eq_range [hN : (W'.subgroupOf W).Normal] (hf : IsCoord W W
     {q | sectionRightConj haW haW' q = q} =
       Set.range fun q : W ⧸ W'.subgroupOf W => q⁻¹ * sectionRightConj haW haW' q := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hconj : ∀ x ∈ W, a⁻¹ * x * a ∈ W := fun x hx => inv_mul_mul_mem_of_mem_normalizer haW hx
+  have hconj : ∀ x ∈ W, a⁻¹ * x * a ∈ W := fun x hx => Quasithin.Asc94.conj_mem_of_normalizer haW hx
   apply le_antisymm
   · rintro q hq
     obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk_surjective q
@@ -265,10 +269,10 @@ theorem isCoord_U₂ (hv : FrobeniusInvolution φ t m v₀) (hσ : ∀ c, σ c =
     rw [(lcoord_uElt φ 0 0 c 0).2.2, mem_bot]
     constructor
     · rintro rfl
-      rw [uElt_zero_eq_one, map_one, OneMemClass.coe_one]
+      rw [UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, map_one, OneMemClass.coe_one]
     · intro h1
       have h2 : uElt (0 : K) 0 c 0 = uElt 0 0 0 0 := by
-        rw [uElt_zero_eq_one]
+        rw [UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
         exact φ.symm.map_eq_one_iff.mp (Subtype.ext h1)
       exact (uElt_inj h2).2.2.1
   · rw [hv.lcoord_conj 0 3 (pull_le φ _ hx), hσ]
@@ -304,7 +308,7 @@ theorem M_inf_centralizer [Finite G] (h : OneAxisData L K n φ TG t M) :
   obtain ⟨hxM, hxC⟩ := mem_inf.mp hx
   have hxA : x ∈ 𝐀₁ := by
     rw [← h.M₁_inf_centralizer]
-    exact mem_inf.mpr ⟨mem_sup_left hxM, hxC⟩
+    exact mem_inf.mpr ⟨Subgroup.mem_sup_left hxM, hxC⟩
   rw [← h.M_inf_P]
   exact mem_inf.mpr ⟨hxM, pull_mono φ radA1_le_antiUnipotent hxA⟩
 
@@ -339,17 +343,17 @@ theorem isCoord_M [Finite G] (h : OneAxisData L K n φ TG t M) (hv : FrobeniusIn
     rw [hiff, hbx]
     constructor
     · rintro rfl
-      exact ⟨hx, by rw [uElt_zero_eq_one, map_one, OneMemClass.coe_one]⟩
+      exact ⟨hx, by rw [UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, map_one, OneMemClass.coe_one]⟩
     · rintro ⟨-, h1⟩
       have h2 : uElt (0 : K) b 0 0 = uElt 0 0 0 0 := by
-        rw [uElt_zero_eq_one]
+        rw [UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
         exact φ.symm.map_eq_one_iff.mp (Subtype.ext h1)
       exact (uElt_inj h2).2.1
   · obtain ⟨m₁, hm₁, hm₁t⟩ := h.exists_mem_M₁_conj_eq (u := ((φ.symm (uElt 0 k 0 0) : L) : G))
       (symm_mem_pull.mpr ⟨k, rfl⟩)
     rw [← SetLike.mem_coe, ← h.coe_M₁] at hm₁
     obtain ⟨x, hx, a, ha, rfl⟩ := Set.mem_mul.mp hm₁
-    have hax : x * a = a * x := elemAb_comm h.elemAb₁ (mem_sup_left hx) (mem_sup_right ha)
+    have hax : x * a = a * x := Sporadic.LySchreier.ea_comm h.elemAb₁ (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ha)
     refine ⟨x, hx, ?_⟩
     have e : x⁻¹ * t * x = t * ((φ.symm (uElt 0 k 0 0) : L) : G) := by
       rw [← hm₁t, hax]
@@ -377,7 +381,7 @@ theorem isCoord_M₁ [Finite G] (h : OneAxisData L K n φ TG t M)
     IsCoord 𝐌₁ M v₀ σ (fun x => (heisParam φ t x).2.2) := by
   have hS := h.heis.sec.two
   have hex : ∀ x ∈ 𝐌₁, ∃ a b d : K, HAct φ t x a b d := fun x hx => h.exists_hAct (h.M₁_le_S hx)
-  refine ⟨fun x hx y hy => ?_, fun x hx => ?_, fun k => ⟨_, mem_sup_right (symm_mem_pull.mpr
+  refine ⟨fun x hx y hy => ?_, fun x hx => ?_, fun k => ⟨_, Subgroup.mem_sup_right (symm_mem_pull.mpr
     ⟨0, 0, k, rfl⟩), by rw [heisParam_eq hS (hAct_symm_uElt hS 0 0 0 k)]⟩, fun x hx => ?_⟩
   · obtain ⟨a, b, d, hx'⟩ := hex x hx
     obtain ⟨a', b', d', hy'⟩ := hex y hy
@@ -395,8 +399,8 @@ theorem comm_y₀_eq (h : OneAxisData L K n φ TG t M) {x : G} (hx : x ∈ M) (a
       ((φ.symm (uElt 0 a (a ^ 2) 0) : L) : G) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hy : ((φ.symm (uElt 0 0 0 1) : L) : G) ∈ 𝐌₁ :=
-    mem_sup_right (symm_mem_pull.mpr ⟨0, 0, 1, rfl⟩)
-  have hxy := elemAb_comm h.elemAb₁ (mem_sup_left hx) hy
+    Subgroup.mem_sup_right (symm_mem_pull.mpr ⟨0, 0, 1, rfl⟩)
+  have hxy := Sporadic.LySchreier.ea_comm h.elemAb₁ (Subgroup.mem_sup_left hx) hy
   have e : uElt a (b + a * d) c d * uElt 0 (0 + 0 * 1) 0 1 * uElt a b c d * uElt 0 0 0 1 =
       uElt 0 a (a ^ 2) 0 := by
     rw [uElt_mul, uElt_mul, uElt_mul]
@@ -436,7 +440,7 @@ theorem isCoord_E [Finite G] (h : OneAxisData L K n φ TG t M)
     obtain ⟨_, ⟨a, b, c, d, rfl⟩, rfl⟩ := exists_eq_symm_of_mem_pull hp
     exact ⟨x, hx, a, b, c, d, rfl⟩
   refine ⟨fun e he e' he' => ?_, fun e he => ?_, fun k => ⟨((φ.symm (uElt k 0 0 0) : L) : G),
-    mem_sup_right (symm_mem_pull.mpr ⟨k, 0, 0, 0, rfl⟩), ?_⟩, fun e he => ?_⟩
+    Subgroup.mem_sup_right (symm_mem_pull.mpr ⟨k, 0, 0, 0, rfl⟩), ?_⟩, fun e he => ?_⟩
   · obtain ⟨x, hx, a, b, c, d, rfl⟩ := hdec e he
     obtain ⟨x', hx', a', b', c', d', rfl⟩ := hdec e' he'
     have hp : ((φ.symm (uElt a b c d) : L) : G) ∈ 𝐒 :=
@@ -453,10 +457,10 @@ theorem isCoord_E [Finite G] (h : OneAxisData L K n φ TG t M)
     rw [hcoord x hx]
     constructor
     · rintro rfl
-      exact mul_mem (mem_sup_left hx) (mem_sup_right (symm_mem_pull.mpr ⟨b, c, d, rfl⟩))
+      exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (symm_mem_pull.mpr ⟨b, c, d, rfl⟩))
     · intro hM
       have hpM : ((φ.symm (uElt a b c d) : L) : G) ∈ 𝐌₁ := by
-        have := mul_mem (inv_mem (mem_sup_left hx : x ∈ 𝐌₁)) hM
+        have := mul_mem (inv_mem (Subgroup.mem_sup_left hx : x ∈ 𝐌₁)) hM
         rwa [inv_mul_cancel_left] at this
       rw [← SetLike.mem_coe, ← h.coe_M₁] at hpM
       obtain ⟨x', hx', a₁, ha₁, he⟩ := Set.mem_mul.mp hpM
@@ -468,14 +472,14 @@ theorem isCoord_E [Finite G] (h : OneAxisData L K n φ TG t M)
         have hZ : x' ∈ 𝐙 := by
           rw [← h.M_inf_P]
           exact mem_inf.mpr ⟨hx', hx'P⟩
-        exact pull_mono φ (center_le_rootA Axis.one) hZ
+        exact pull_mono φ (FullCenter.center_le_rootA Axis.one) hZ
       have hpA : ((φ.symm (uElt a b c d) : L) : G) ∈ 𝐀₁ := he ▸ mul_mem hx'A ha₁
       obtain ⟨b', c', d', hbcd⟩ := symm_mem_pull.mp hpA
       exact (uElt_inj hbcd).1
   · rw [show ((φ.symm (uElt k 0 0 0) : L) : G) = 1 * ((φ.symm (uElt k 0 0 0) : L) : G) by
       rw [one_mul], hcoord 1 (one_mem _)]
   · obtain ⟨x, hx, a, b, c, d, rfl⟩ := hdec e he
-    have hxv : v₀⁻¹ * x * v₀ ∈ M := inv_mul_mul_mem_of_mem_normalizer hvM hx
+    have hxv : v₀⁻¹ * x * v₀ ∈ M := Quasithin.Asc94.conj_mem_of_normalizer hvM hx
     have e1 : v₀⁻¹ * (x * ((φ.symm (uElt a b c d) : L) : G)) * v₀ =
         (v₀⁻¹ * x * v₀) * ((φ.symm ((frobAut K ^ m) (uElt a b c d)) : L) : G) := by
       rw [← hv.conj_symm]
@@ -523,11 +527,6 @@ set_option quotPrecheck false in
 local notation "𝐕" => (M ⊔ pull φ (rootA K Axis.one) ⊔
   (M ⊔ M.map (MulAut.conj ((φ.symm (sElt swapSL) : L) : G)⁻¹).toMonoidHom) : Subgroup G)
 
-omit [Finite K] in
-theorem normal_subgroupOf_of_conj {W W' : Subgroup G} (h : ∀ w ∈ W, ∀ x ∈ W', w * x * w⁻¹ ∈ W') :
-    (W'.subgroupOf W).Normal :=
-  ⟨fun x hx w => mem_subgroupOf.mpr (h w w.2 x (mem_subgroupOf.mp hx))⟩
-
 theorem frob_mem_rootU₂ (m : ℕ) :
     ∀ s ∈ rootU K Axis.two, (frobAut K ^ m) s ∈ rootU K Axis.two := by
   rintro _ ⟨c, rfl⟩
@@ -538,12 +537,6 @@ theorem frob_mem_center (m : ℕ) :
   rintro _ ⟨b, c, rfl⟩
   exact ⟨b ^ 2 ^ m, c ^ 2 ^ m, by
     rw [FieldInvolution.frobAut_pow_uElt, zero_pow (pow_ne_zero _ two_ne_zero)]⟩
-
-theorem frob_mem_unipotent (m : ℕ) :
-    ∀ s ∈ antiUnipotent K, (frobAut K ^ m) s ∈ antiUnipotent K := by
-  rintro _ ⟨a, b, c, d, rfl⟩
-  rw [FieldInvolution.frobAut_pow_uElt]
-  exact uElt_mem_antiUnipotent _ _ _ _
 
 namespace OneAxisData
 
@@ -649,7 +642,7 @@ theorem one_axis_half_fixed_series {G : Type} [Group G] [Finite G] {L : Subgroup
     normal_subgroupOf_of_conj fun w hw x hx => h.conj_mem (h.V_le_S hw) hx
   have nMM₁ : (M.subgroupOf (M ⊔ pull φ (rootA K Axis.one))).Normal :=
     normal_subgroupOf_of_conj fun w hw x hx => by
-      rw [elemAb_comm h.elemAb₁ hw (mem_sup_left hx), mul_inv_cancel_right]
+      rw [Sporadic.LySchreier.ea_comm h.elemAb₁ hw (Subgroup.mem_sup_left hx), mul_inv_cancel_right]
       exact hx
   have nM₁ : ((M ⊔ pull φ (rootA K Axis.one)).subgroupOf h.V₁).Normal :=
     normal_subgroupOf_of_conj fun w hw x hx => h.conj₁ w (h.V_le_S hw) x hx

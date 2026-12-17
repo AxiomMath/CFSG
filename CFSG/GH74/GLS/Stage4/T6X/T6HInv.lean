@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T6X.T6RA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -20,7 +24,7 @@ theorem t6_pelt_K {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {r : G} (hrz
   have hFz : ∀ f ∈ N.F, f * N.z = N.z * f := fun f hf => h.FS f hf _ h.sec5.loc.z_mem_S
   have hrC : r ∈ centralizer ({N.z} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 hrz
   have hFn := t2P53_F_normC₁ h.ctx hFz
-  obtain ⟨c, hc, f, hf, hrcf⟩ := t2P53_split hFn (hF.C_le hrC)
+  obtain ⟨c, hc, f, hf, hrcf⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hFn (hF.C_le hrC)
   have hvC₁ : v ∈ N.K₁ ⊔ N.K₂ ⊔ N.S := Subgroup.mem_sup_right hv
   have hfv : f * v = v * f := h.FS f hf v hv
   have hfv' : f * v⁻¹ = v⁻¹ * f := by
@@ -53,7 +57,7 @@ theorem t6_pelt_K {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {r : G} (hrz
   have hfK : f * f ∈ N.K₁ ⊔ N.K₂ := h.oddK _ hf2 hfodd
   have hbot : f * f ∈ N.F ⊓ (N.K₁ ⊔ N.K₂) := ⟨N.F.mul_mem hf hf, hfK⟩
   rw [hF.F_inter_K, Subgroup.mem_bot] at hbot
-  have hf1 : f = 1 := t2P53_odd_sq (hF.F_odd f hf) hbot
+  have hf1 : f = 1 := sq_eq_one_of_odd (hF.F_odd f hf) hbot
   subst hf1
   rw [mul_one] at hrcf
   rw [hrcf] at hrodd ⊢
@@ -94,7 +98,7 @@ theorem RA_conj_K {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {r : G} (hr 
       have := MulEquiv.orderOf_eq (MulAut.conj N.a) r
       simpa [MulAut.conj_apply] using this
     rw [this]
-    exact t6_odd_of_pGroup h.prime h.p_ne_two hpg hr.1
+    exact odd_orderOf_of_isPGroup h.prime h.p_ne_two hpg hr.1
   refine t6_pelt_K h ?_ hodd (v := N.z * u)
     (N.S.mul_mem h.sec5.loc.z_mem_S h.sec5.loc.u_mem_S) ?_
   ·

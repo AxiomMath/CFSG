@@ -20,7 +20,7 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Bar2)
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
-private theorem k1471l1_lt_of_primitive {r a n : ℕ} (hr : r.Prime) (ha : 0 < a) (hn : 0 < n)
+public theorem k1471l1_lt_of_primitive {r a n : ℕ} (hr : r.Prime) (ha : 0 < a) (hn : 0 < n)
     (hd : r ∣ a ^ n - 1) (hprim : ∀ k : ℕ, 0 < k → k < n → ¬ r ∣ a ^ k - 1) : n < r := by
   have := Fact.mk hr
   have hx : (a : ZMod r) ^ n = 1 :=
@@ -71,23 +71,6 @@ theorem exists_prime_g2_outer_free {p f : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (h
       obtain ⟨h5r, h1, h2⟩ := k1471l1_of_primitive hp (by omega) hr hd hprim
       exact ⟨r, hr, h5r, h1, h2⟩
 
-private theorem k1471l2_lt_of_primitive {r a n : ℕ} (hr : r.Prime) (ha : 0 < a) (hn : 0 < n)
-    (hd : r ∣ a ^ n - 1) (hprim : ∀ k : ℕ, 0 < k → k < n → ¬ r ∣ a ^ k - 1) : n < r := by
-  have := Fact.mk hr
-  have hx : (a : ZMod r) ^ n = 1 :=
-    (CFSG.SL2MinimalFaithful.Zsigmondy.dvd_pow_sub_one_iff ha n).1 hd
-  have hord : orderOf (a : ZMod r) = n := by
-    refine (orderOf_eq_iff hn).2 ⟨hx, fun k hkn hk hxk => hprim k hk hkn ?_⟩
-    exact (CFSG.SL2MinimalFaithful.Zsigmondy.dvd_pow_sub_one_iff ha k).2 hxk
-  have hx0 : (a : ZMod r) ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow hn.ne'] at hx
-    exact zero_ne_one hx
-  have hdvd : n ∣ r - 1 := hord ▸ ZMod.orderOf_dvd_card_sub_one hx0
-  have h2 := hr.two_le
-  have hle := Nat.le_of_dvd (by omega) hdvd
-  omega
-
 private theorem k1471l2_dvd_sq_add {q r : ℕ} (hr : r.Prime) (hq : 1 ≤ q) (hd : r ∣ q ^ 3 - 1)
     (hq1 : ¬ r ∣ q - 1) : r ∣ q ^ 2 + q + 1 := by
   have key : q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by
@@ -100,7 +83,7 @@ private theorem k1471l2_dvd_sq_add {q r : ℕ} (hr : r.Prime) (hq : 1 ≤ q) (hd
 private theorem k1471l2_of_primitive {p f r : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hr : r.Prime)
     (hd : r ∣ p ^ (3 * f) - 1) (hprim : ∀ k : ℕ, 0 < k → k < 3 * f → ¬ r ∣ p ^ k - 1) :
     5 ≤ r ∧ r ∣ (p ^ f) ^ 2 + p ^ f + 1 ∧ ¬ r ∣ 3 * f := by
-  have hlt : 3 * f < r := k1471l2_lt_of_primitive hr hp.pos (by omega) hd hprim
+  have hlt : 3 * f < r := k1471l1_lt_of_primitive hr hp.pos (by omega) hd hprim
   have hr4 : r ≠ 4 := by
     rintro rfl
     exact absurd hr (by norm_num)
@@ -125,23 +108,6 @@ theorem exists_prime_triality_outer_free {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ 
     obtain ⟨h5, h1, h2⟩ := k1471l2_of_primitive hp hf hr hd hprim
     exact ⟨r, hr, h5, h1, h2⟩
 
-private theorem k1471l3_lt_of_primitive {r a n : ℕ} (hr : r.Prime) (ha : 0 < a) (hn : 0 < n)
-    (hd : r ∣ a ^ n - 1) (hprim : ∀ k : ℕ, 0 < k → k < n → ¬ r ∣ a ^ k - 1) : n < r := by
-  have := Fact.mk hr
-  have hx : (a : ZMod r) ^ n = 1 :=
-    (CFSG.SL2MinimalFaithful.Zsigmondy.dvd_pow_sub_one_iff ha n).1 hd
-  have hord : orderOf (a : ZMod r) = n := by
-    refine (orderOf_eq_iff hn).2 ⟨hx, fun k hkn hk hxk => hprim k hk hkn ?_⟩
-    exact (CFSG.SL2MinimalFaithful.Zsigmondy.dvd_pow_sub_one_iff ha k).2 hxk
-  have hx0 : (a : ZMod r) ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow hn.ne'] at hx
-    exact zero_ne_one hx
-  have hdvd : n ∣ r - 1 := hord ▸ ZMod.orderOf_dvd_card_sub_one hx0
-  have h2 := hr.two_le
-  have hle := Nat.le_of_dvd (by omega) hdvd
-  omega
-
 theorem exists_prime_ree_outer_free {f : ℕ} (hf : 3 ≤ f) (hodd : Odd f) :
     ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ r ∣ 2 ^ f - 1 ∧ ¬ r ∣ f := by
   have hf6 : f ≠ 6 := by
@@ -149,7 +115,7 @@ theorem exists_prime_ree_outer_free {f : ℕ} (hf : 3 ≤ f) (hodd : Odd f) :
     omega
   obtain ⟨r, hr, hd, hprim⟩ :=
     CFSG.Timmesfeld.exists_primitive_prime_dvd_two_pow_sub_one f (by omega) hf6
-  have hlt : f < r := k1471l3_lt_of_primitive hr (by norm_num) (by omega) hd hprim
+  have hlt : f < r := k1471l1_lt_of_primitive hr (by norm_num) (by omega) hd hprim
   have hr4 : r ≠ 4 := by
     rintro rfl
     exact absurd hr (by norm_num)

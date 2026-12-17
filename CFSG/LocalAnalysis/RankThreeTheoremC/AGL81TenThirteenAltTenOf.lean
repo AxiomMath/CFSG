@@ -105,7 +105,7 @@ theorem agl81TenThirteenA10_of (hKF462 : KFactFourSixTwo) (hKFb : KFactBlockAFiv
     rw [hσrange] at h
     exact (map_mk_le_centralizer_iff (K := K) hI₀H).mp h
   have hperf : commutator ↥I₀ = ⊤ :=
-    ((CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq I₀).mpr
+    ((isPerfect_iff_commutator_eq I₀).mpr
       hI₀c.perfect).commutator_eq_top
   have hJp : ⁅σ.range, σ.range⁆ = σ.range := by
     rw [MonoidHom.range_eq_map, ← map_commutator, ← _root_.commutator_def, hperf]
@@ -162,7 +162,7 @@ theorem agl81TenThirteenA10_of (hKF462 : KFactFourSixTwo) (hKFb : KFactBlockAFiv
     rw [this, map_mul, map_mul, map_inv]
     rfl
   have hMloc : IsTwoLocal M := hT.maxTwoLocal_M.1
-  have h3M := CFSG.Quasithin.A1b.pRank_le_evenRank Nat.prime_three (by norm_num) hMloc
+  have h3M := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num) hMloc
   rw [hS.rank] at h3M
   have hO2I : pCoreOf 2 I₀ ≤ pCoreOf 2 H := by
     have h1 := CFSG.HardMathSupport.Cooperstein.Proving.pCoreOf_le_pCoreOf_of_isSubnormal 2

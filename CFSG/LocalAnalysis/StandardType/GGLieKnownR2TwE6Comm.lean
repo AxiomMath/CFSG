@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Unpack
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,16 +23,6 @@ open scoped commutatorElement
     {k : Type} [Field k] (θ : k →+* k) (j : Fin 12) : fixedGroup k θ :=
   xFixed θ (twE6Long_isRoot j) (twE6Long_rho j) 1 (map_one θ)
 
-private lemma teComm_coe_commutator {G : Type*} [Group G] (H : Subgroup G) (x y : H) :
-    ((⁅x, y⁆ : H) : G) = ⁅(x : G), (y : G)⁆ := by
-  change (H.subtype (⁅x, y⁆) : G) = ⁅(x : G), (y : G)⁆
-  rw [map_commutatorElement H.subtype]
-  simp only [Subgroup.subtype_apply]
-
-private lemma teComm_conj_eq_of_commute {G : Type*} [Group G] {a b : G} (h : Commute a b) :
-    a * b * a⁻¹ = b := by
-  rw [h.eq, mul_assoc, mul_inv_cancel, mul_one]
-
 private lemma teComm_commutator_mul_mul {G : Type*} [Group G] {x y z w U V : G}
     (hxz : ⁅x, z⁆ = 1) (hyw : ⁅y, w⁆ = 1)
     (hyz : ⁅y, z⁆ = U) (hxw : ⁅x, w⁆ = V)
@@ -39,7 +31,7 @@ private lemma teComm_commutator_mul_mul {G : Type*} [Group G] {x y z w U V : G}
   simp only [commutatorElement_mul_right_eq_mul_conj, commutatorElement_mul_left_eq_conj_mul]
   rw [hxz, hyw, hyz, hxw]
   simp only [mul_one]
-  rw [teComm_conj_eq_of_commute hxU]
+  rw [twDec_conj_eq_of_commute hxU]
   rw [show x * x⁻¹ * V = V by group]
   rw [show U * z * V * z⁻¹ = U * (z * V) * z⁻¹ by group]
   rw [hzV.eq]
@@ -52,18 +44,18 @@ private lemma twistSign_cast_eq_one {k : Type} [Ring k] [CharP k 2]
   · rw [h]; norm_num
     exact CharTwo.neg_eq 1
 
-private lemma rho_pairRoot_eq (i : Fin 8) :
+public lemma rho_pairRoot_eq (i : Fin 8) :
     rho (twE6PairRoot i) = rho (twE6Lift i) + twE6Lift i.rev := by
   revert i
   decide +kernel
 
-private lemma lift_add_rev_not_isRoot (i : Fin 8) :
+public lemma lift_add_rev_not_isRoot (i : Fin 8) :
     ¬ IsRoot .E6 (twE6Lift i + twE6Lift i.rev) := by
   rw [← mem_rootFinset]
   revert i
   decide +kernel
 
-private lemma lift_add_rev_ne_zero (i : Fin 8) : twE6Lift i + twE6Lift i.rev ≠ 0 := by
+public lemma lift_add_rev_ne_zero (i : Fin 8) : twE6Lift i + twE6Lift i.rev ≠ 0 := by
   revert i
   decide +kernel
 
@@ -161,7 +153,7 @@ theorem twE6_comm_pair
     ⁅twE6X θ hθ i t, twE6X θ hθ i.rev s⁆ =
       xPair θ hθ (twE6PairRoot_isRoot i) (twE6PairRoot_ne_rho i) (t * θ s) := by
   apply Subtype.ext
-  rw [teComm_coe_commutator]
+  rw [coe_commutator]
   simp only [twE6X, xPair_val, twistSign_cast_eq_one, one_mul]
   exact twE6_xm_comm_pair_core θ hθ i t s
 
@@ -229,21 +221,16 @@ theorem twE6_comm_shift_none
     (hj : twE6Shift j i = none) (c : k) :
     ⁅twE6Y θ j, twE6X θ hθ i c⁆ = 1 := by
   apply Subtype.ext
-  rw [teComm_coe_commutator]
+  rw [coe_commutator]
   simp only [twE6Y, twE6X, xFixed_val, xPair_val, twistSign_cast_eq_one, one_mul]
   exact twE6_xm_shift_none_core θ j i hj c
-
-private lemma teComm_conj_eq_commutator_mul {G : Type*} [Group G] (a b : G) :
-    a * b * a⁻¹ = ⁅a, b⁆ * b := by
-  rw [commutatorElement_def]
-  group
 
 private lemma commutator_mul_right_correction {G : Type*} [Group G] {z x y A C B : G}
     (hzx : ⁅z, x⁆ = A) (hzy : ⁅z, y⁆ = C) (hxC : ⁅x, C⁆ = B) (hBC : Commute B C) :
     ⁅z, x * y⁆ = A * C * B := by
   rw [commutatorElement_mul_right_eq_mul_conj, hzx, hzy]
   rw [show A * x * C * x⁻¹ = A * (x * C * x⁻¹) by group,
-    teComm_conj_eq_commutator_mul x C, hxC]
+    conj_eq_commutator_mul x C, hxC]
   rw [hBC.eq]
   group
 
@@ -311,7 +298,7 @@ theorem twE6_comm_shift_some
     exact ⟨by rw [twistedDatum_roots]; exact isRoot_proj hA',
       by rw [proj_A'_last j i]⟩
   · apply Subtype.ext
-    rw [teComm_coe_commutator]
+    rw [coe_commutator]
     simp only [twE6Y, twE6X, xFixed_val, xPair_val, Subgroup.coe_mul,
       twistSign_cast_eq_one, one_mul]
     have hZ0x : ⁅e6Data_valid.xm k (twE6Long j) 1, e6Data_valid.xm k (twE6Lift i) c⁆ =

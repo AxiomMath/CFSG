@@ -6,6 +6,8 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -13,54 +15,17 @@ namespace CFSG.RankThree.PartTwo.Sec4.Item434G28
 
 open CFSG.Quasithin
 
-theorem ofNat'_toNat' (a : GF8) : GF8.ofNat' a.toNat = a := by
-  obtain ⟨⟨v, hv⟩⟩ := a
-  simp only [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt hv]
-
-theorem toNat_lt' (a : GF8) : a.toNat < 8 := a.val.isLt
-
-theorem ofNat'_mulNat' {a b : ℕ} (ha : a < 8) (hb : b < 8) :
-    GF8.ofNat' (GF8.mulNat a b) = GF8.ofNat' a * GF8.ofNat' b := by
-  show _ = GF8.ofNat' (GF8.mulNat (GF8.ofNat' a).toNat (GF8.ofNat' b).toNat)
-  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
-
-theorem mulNat_lt' {a b : ℕ} (ha : a < 8) (hb : b < 8) : GF8.mulNat a b < 8 := by
-  have h : ∀ a : Fin 8, ∀ b : Fin 8, GF8.mulNat a b < 8 := by decide
-  exact h ⟨a, ha⟩ ⟨b, hb⟩
-
-theorem xor_lt8' {a b : ℕ} (ha : a < 8) (hb : b < 8) : a ^^^ b < 8 :=
-  Nat.xor_lt_two_pow (n := 3) ha hb
-
-theorem ofNat'_xor' {a b : ℕ} (ha : a < 8) (hb : b < 8) :
-    GF8.ofNat' (a ^^^ b) = GF8.ofNat' a + GF8.ofNat' b := by
-  show _ = GF8.ofNat' ((GF8.ofNat' a).toNat ^^^ (GF8.ofNat' b).toNat)
-  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
-
 theorem ofNat'_xor6 {t0 t1 t2 t3 t4 t5 : ℕ} (h0 : t0 < 8) (h1 : t1 < 8) (h2 : t2 < 8)
     (h3 : t3 < 8) (h4 : t4 < 8) (h5 : t5 < 8) :
     GF8.ofNat' (t0 ^^^ t1 ^^^ t2 ^^^ t3 ^^^ t4 ^^^ t5) =
       GF8.ofNat' t0 + GF8.ofNat' t1 + GF8.ofNat' t2 + GF8.ofNat' t3 + GF8.ofNat' t4 +
         GF8.ofNat' t5 := by
-  have h01 := xor_lt8' h0 h1
-  have h012 := xor_lt8' h01 h2
-  have h0123 := xor_lt8' h012 h3
-  have h01234 := xor_lt8' h0123 h4
-  rw [ofNat'_xor' h01234 h5, ofNat'_xor' h0123 h4, ofNat'_xor' h012 h3, ofNat'_xor' h01 h2,
-    ofNat'_xor' h0 h1]
-
-theorem ofNat'_eq_zero_iff' {x : ℕ} (hx : x < 8) : GF8.ofNat' x = 0 ↔ x = 0 := by
-  show GF8.ofNat' x = GF8.ofNat' 0 ↔ x = 0
-  simp [GF8.ofNat', Nat.mod_eq_of_lt hx]
-
-theorem ofNat'_inj' {x y : ℕ} (hx : x < 8) (hy : y < 8) (h : GF8.ofNat' x = GF8.ofNat' y) :
-    x = y := by
-  simp only [GF8.ofNat', GF8.mk.injEq, Fin.mk.injEq, Nat.mod_eq_of_lt hx,
-    Nat.mod_eq_of_lt hy] at h
-  exact h
-
-theorem getElem!_ofFn_nat' {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
+  have h01 := xor_lt8 h0 h1
+  have h012 := xor_lt8 h01 h2
+  have h0123 := xor_lt8 h012 h3
+  have h01234 := xor_lt8 h0123 h4
+  rw [AGLEmbedding.KFactProofs.Sp48.ofNat_xor h01234 h5, AGLEmbedding.KFactProofs.Sp48.ofNat_xor h0123 h4, AGLEmbedding.KFactProofs.Sp48.ofNat_xor h012 h3, AGLEmbedding.KFactProofs.Sp48.ofNat_xor h01 h2,
+    AGLEmbedding.KFactProofs.Sp48.ofNat_xor h0 h1]
 
 
 @[expose] def idCode : Array ℕ :=
@@ -78,19 +43,19 @@ theorem getElem!_ofFn_nat' {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → 
   Array.ofFn (n := 36) fun t => mulEntry A B (t.val / 6) (t.val % 6)
 
 theorem mt_eq {a b : ℕ} (ha : a < 8) (hb : b < 8) : mt a b = GF8.mulNat a b := by
-  rw [mt, mulTab, getElem!_ofFn_nat' _ (by omega)]
+  rw [mt, mulTab, getElem!_ofFn_lt _ (by omega)]
   have h1 : (8 * a + b) / 8 = a := by omega
   have h2 : (8 * a + b) % 8 = b := by omega
   simp only [h1, h2]
 
 theorem mt_lt {a b : ℕ} (ha : a < 8) (hb : b < 8) : mt a b < 8 := by
   rw [mt_eq ha hb]
-  exact mulNat_lt' ha hb
+  exact AGLEmbedding.KFactProofs.Sp48.mulNat_lt ha hb
 
 theorem ofNat'_mt {a b : ℕ} (ha : a < 8) (hb : b < 8) :
     GF8.ofNat' (mt a b) = GF8.ofNat' a * GF8.ofNat' b := by
   rw [mt_eq ha hb]
-  exact ofNat'_mulNat' ha hb
+  exact AGLEmbedding.KFactProofs.Sp48.ofNat_mulNat ha hb
 
 @[expose] def decode (A : Array ℕ) : Matrix (Fin 6) (Fin 6) GF8 :=
   Matrix.of fun i j => GF8.ofNat' A[6 * i.val + j.val]!
@@ -101,16 +66,16 @@ instance (A : Array ℕ) : Decidable (Valid A) := by unfold Valid; infer_instanc
 
 theorem valid_idCode : Valid idCode := by
   refine ⟨by simp [idCode], fun i hi => ?_⟩
-  rw [idCode, getElem!_ofFn_nat' _ hi]
+  rw [idCode, getElem!_ofFn_lt _ hi]
   split_ifs <;> norm_num
 
 theorem valid_mulCode {A B : Array ℕ} (hA : Valid A) (hB : Valid B) : Valid (mulCode A B) := by
   refine ⟨by simp [mulCode], fun t ht => ?_⟩
-  rw [mulCode, getElem!_ofFn_nat' _ ht]
+  rw [mulCode, getElem!_ofFn_lt _ ht]
   simp only [mulEntry]
   have l : ∀ a b : ℕ, a < 36 → b < 36 → mt A[a]! B[b]! < 8 := fun a b ha hb =>
     mt_lt (hA.2 a ha) (hB.2 b hb)
-  exact xor_lt8' (xor_lt8' (xor_lt8' (xor_lt8' (xor_lt8' (l _ _ (by omega) (by omega))
+  exact xor_lt8 (xor_lt8 (xor_lt8 (xor_lt8 (xor_lt8 (l _ _ (by omega) (by omega))
     (l _ _ (by omega) (by omega))) (l _ _ (by omega) (by omega))) (l _ _ (by omega) (by omega)))
     (l _ _ (by omega) (by omega))) (l _ _ (by omega) (by omega))
 
@@ -124,7 +89,7 @@ theorem decode_mulCode {A B : Array ℕ} (hA : Valid A) (hB : Valid B) :
   have e1 : (6 * i.val + j.val) / 6 = i.val := by omega
   have e2 : (6 * i.val + j.val) % 6 = j.val := by omega
   simp only [decode, Matrix.of_apply, Matrix.mul_apply, Fin.sum_univ_six]
-  rw [mulCode, getElem!_ofFn_nat' _ (by omega : 6 * i.val + j.val < 36)]
+  rw [mulCode, getElem!_ofFn_lt _ (by omega : 6 * i.val + j.val < 36)]
   simp only [e1, e2, mulEntry]
   rw [ofNat'_xor6 (hlt _ _ (by omega) (by omega)) (hlt _ _ (by omega) (by omega))
     (hlt _ _ (by omega) (by omega)) (hlt _ _ (by omega) (by omega))
@@ -142,7 +107,7 @@ theorem decode_idCode : decode idCode = 1 := by
   have hi := i.2
   have hj := j.2
   simp only [decode, Matrix.of_apply, Matrix.one_apply]
-  rw [idCode, getElem!_ofFn_nat' _ (by omega : 6 * i.val + j.val < 36)]
+  rw [idCode, getElem!_ofFn_lt _ (by omega : 6 * i.val + j.val < 36)]
   have e1 : (6 * i.val + j.val) / 6 = i.val := by omega
   have e2 : (6 * i.val + j.val) % 6 = j.val := by omega
   simp only [e1, e2]
@@ -165,7 +130,7 @@ theorem eq_of_decode_eq {A B : Array ℕ} (hA : Valid A) (hB : Valid B)
   simp only [decode, Matrix.of_apply] at this
   have ht' : 6 * (t / 6) + t % 6 = t := by omega
   simp only [ht'] at this
-  have := ofNat'_inj' (hA.2 t ht) (hB.2 t ht) this
+  have := AGLEmbedding.KFactProofs.Sp48.ofNat_inj (hA.2 t ht) (hB.2 t ht) this
   rw [getElem!_pos A t (by omega), getElem!_pos B t (by omega)] at this
   exact this
 
@@ -280,7 +245,7 @@ theorem valid_powCode {A : Array ℕ} (hA : Valid A) (k : ℕ) : Valid (powCode 
 theorem getElem!_t3List (U Z O : Array ℕ) {i : ℕ} (hi : i < 243) :
     (t3List U Z O)[i]! =
       mulCode (mulCode (powCode U (i / 27)) (powCode Z ((i / 3) % 9))) (powCode O (i % 3)) := by
-  rw [t3List, getElem!_ofFn_nat' _ hi]
+  rw [t3List, getElem!_ofFn_lt _ hi]
 
 theorem valid_t3List {U Z O : Array ℕ} (hU : Valid U) (hZ : Valid Z) (hO : Valid O) {i : ℕ}
     (hi : i < 243) : Valid (t3List U Z O)[i]! := by
@@ -290,7 +255,7 @@ theorem valid_t3List {U Z O : Array ℕ} (hU : Valid U) (hZ : Valid Z) (hO : Val
 
 theorem getElem!_e0List (u z : Array ℕ) {i : ℕ} (hi : i < 9) :
     (e0List u z)[i]! = mulCode (powCode u (i / 3)) (powCode z (i % 3)) := by
-  rw [e0List, getElem!_ofFn_nat' _ hi]
+  rw [e0List, getElem!_ofFn_lt _ hi]
 
 theorem valid_e0List {u z : Array ℕ} (hu : Valid u) (hz : Valid z) {i : ℕ} (hi : i < 9) :
     Valid (e0List u z)[i]! := by
@@ -360,3 +325,18 @@ theorem genOK_spec {u z : Array ℕ} {genW : Array (List ℕ)} {tn : Array ℕ} 
   exact ⟨h1, h2⟩
 
 end CFSG.RankThree.PartTwo.Sec4.Item434G28
+
+end
+
+namespace CFSG.KC.G28
+open CFSG.RankThree.PartTwo.Sec4.Item434G28
+
+public theorem decode_powCode {A : Array ℕ} (hA : Valid A) (k : ℕ) :
+    decode (powCode A k) = decode A ^ k := by
+  induction k with
+  | zero => exact decode_idCode
+  | succ k ih =>
+    change decode (mulCode (powCode A k) A) = _
+    rw [decode_mulCode (valid_powCode hA k) hA, ih, pow_succ]
+
+end CFSG.KC.G28

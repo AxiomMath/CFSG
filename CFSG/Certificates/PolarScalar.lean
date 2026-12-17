@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public noncomputable section
 
@@ -13,18 +14,6 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 theorem glPullback_apply (g : LinearMap.GeneralLinearGroup K V) (q : V → K) (u : V) :
     glPullback g q u = q (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) u) := rfl
-
-theorem gl_apply_inv_apply (g : LinearMap.GeneralLinearGroup K V) (u : V) :
-    (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) u) = u := by
-  change ((g * g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) u = u
-  rw [mul_inv_cancel]
-  rfl
-
-theorem gl_inv_apply_apply (g : LinearMap.GeneralLinearGroup K V) (u : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) u) = u := by
-  change ((g⁻¹ * g : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) u = u
-  rw [inv_mul_cancel]
-  rfl
 
 theorem glPullback_one (q : V → K) : glPullback 1 q = q := by
   funext u
@@ -45,7 +34,7 @@ theorem glPullback_eq_self_iff (g : LinearMap.GeneralLinearGroup K V) (q : V →
     rwa [glPullback_apply, gl_inv_apply_apply, eq_comm] at this
   · intro h
     funext u
-    rw [glPullback_apply, ← h, gl_apply_inv_apply]
+    rw [glPullback_apply, ← h, gl_apply_inv_apply']
 
 @[expose] def pullbackPerm (G : Subgroup (LinearMap.GeneralLinearGroup K V)) (X : Set (V → K))
     (hX : ∀ g ∈ G, ∀ q ∈ X, glPullback g q ∈ X) : G →* Equiv.Perm X where
@@ -79,7 +68,7 @@ theorem exists_unique_polarOperator [FiniteDimensional K V] {B : LinearMap.Bilin
   apply sub_eq_zero.1
   apply hB.2
   intro u
-  rw [map_sub, hT', LinearMap.comp_apply, LinearEquiv.coe_coe, key, sub_self]
+  rw [map_sub, hT', LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, key, sub_self]
 
 theorem commute_polarOperator_of_pullback {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate)
     {g : LinearMap.GeneralLinearGroup K V}
@@ -96,7 +85,7 @@ theorem commute_polarOperator_of_pullback {B : LinearMap.BilinForm K V} (hB : B.
   apply sub_eq_zero.1
   apply hB.2
   intro x
-  rw [← gl_apply_inv_apply g x, map_sub, mul_apply_eq_comp, mul_apply_eq_comp, hT, hgB, hT,
+  rw [← gl_apply_inv_apply' g x, map_sub, mul_apply_eq_comp, mul_apply_eq_comp, hT, hgB, hT,
     hβg, sub_self]
 
 theorem eq_smul_id_of_pullback_eq {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate)

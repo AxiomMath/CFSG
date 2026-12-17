@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYNormal
 public import CFSG.Quasithin.EmptyFaithful.S146zXFive
 public import CFSG.Quasithin.H13.NQCoreP134Setup
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Fitting
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -83,7 +84,7 @@ theorem prop134Five_of_pairFacts (h36 : A36CoreForSQTKCat) (h37 : A37ForSQTKCat)
   have hirr := irr_modO2Image' hPH (inf_le_left.trans hS.1) inf_le_right
     (irr_of_sylow hS hXH hX hp2 hpX hSyl)
   have hNT : modO2Image H (S ⊓ Subgroup.normalizer (P : Set G)) ≤ modO2Image H S :=
-    P134.modO2Image_mono inf_le_left
+    H13.L32A.modO2Image_mono inf_le_left
   have hNP : modO2Image H (S ⊓ Subgroup.normalizer (P : Set G)) ≤
       Subgroup.normalizer (modO2Image H P : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     P134.modO2Image_le_normalizer inf_le_right
@@ -148,13 +149,13 @@ theorem prop134Five_of_pairFacts (h36 : A36CoreForSQTKCat) (h37 : A37ForSQTKCat)
     have htL : t ∉ Subgroup.normalizer (L : Set G) := by
       intro h
       apply hnbL
-      rw [← A38.map_conj_eq_iff, ← hLtb, hLt, A38.map_conj_eq_iff.mpr h]
+      rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, ← hLtb, hLt, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr h]
     have hP2 : Nat.card P = p ^ 2 := hPc
     set A := P ⊓ L with hA
     have hAH : A ≤ H := inf_le_left.trans hPH
     have hAb : modO2Image H A = modO2Image H P ⊓ modO2Image H L := by
-      refine le_antisymm (le_inf (P134.modO2Image_mono inf_le_left)
-        (P134.modO2Image_mono inf_le_right)) fun x hx => ?_
+      refine le_antisymm (le_inf (H13.L32A.modO2Image_mono inf_le_left)
+        (H13.L32A.modO2Image_mono inf_le_right)) fun x hx => ?_
       obtain ⟨⟨a, haH⟩, haP, rfl⟩ := hx.1
       have haL : a ∈ L := mem_of_mem_modO2Image' hp2 (P134.pCoreOf_le_normalizer_of_mem_cComp hL)
         haH (hexp a haP) hx.2
@@ -215,7 +216,7 @@ theorem prop134Five_of_pairFacts (h36 : A36CoreForSQTKCat) (h37 : A37ForSQTKCat)
     have hPLLt : P ≤ L ⊔ Lt := by
       refine hPpull _ hOLt (hPK.trans ?_)
       rw [← hLtb]
-      exact sup_le (P134.modO2Image_mono le_sup_left) (P134.modO2Image_mono le_sup_right)
+      exact sup_le (H13.L32A.modO2Image_mono le_sup_left) (H13.L32A.modO2Image_mono le_sup_right)
     have hLLtS : L ⊔ Lt ≤ conjClosure L S := by
       refine sup_le (le_conjClosure L S) ?_
       rintro _ ⟨l, hl, rfl⟩

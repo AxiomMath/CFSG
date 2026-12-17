@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7_Lift
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,10 +22,6 @@ theorem eNineF_conj_vOneF : ∀ (i j : Fin 3) (m : Fin 4), ∃ n : Fin 4,
     eNineF i j * vOneF m * (eNineF i j)⁻¹ = vOneF n := by
   decide +kernel
 
-theorem eNineF_conj_vTwoF : ∀ (i j : Fin 3) (m : Fin 4), ∃ n : Fin 4,
-    eNineF i j * vTwoF m * (eNineF i j)⁻¹ = vTwoF n := by
-  decide +kernel
-
 theorem eNine_le_normalizer_vOne : eNine ≤ normalizer (vOne : Set (Perm (Fin 7))) := by
   rintro _ ⟨i, j, rfl⟩
   refine Subgroup.mem_normalizer_fintype fun y hy => ?_
@@ -32,24 +29,11 @@ theorem eNine_le_normalizer_vOne : eNine ≤ normalizer (vOne : Set (Perm (Fin 7
   obtain ⟨n, hn⟩ := eNineF_conj_vOneF i j m
   exact ⟨n, hn⟩
 
-theorem eNine_le_normalizer_vTwo : eNine ≤ normalizer (vTwo : Set (Perm (Fin 7))) := by
-  rintro _ ⟨i, j, rfl⟩
-  refine Subgroup.mem_normalizer_fintype fun y hy => ?_
-  obtain ⟨m, rfl⟩ := hy
-  obtain ⟨n, hn⟩ := eNineF_conj_vTwoF i j m
-  exact ⟨n, hn⟩
-
 theorem rFour_mem_normalizer_eNine : rFour ∈ normalizer (eNine : Set (Perm (Fin 7))) := by
   refine Subgroup.mem_normalizer_fintype fun y hy => ?_
   obtain ⟨i, j, rfl⟩ := hy
   obtain ⟨m, n, h⟩ := rFour_conj_eNineF i j
   exact ⟨m, n, h⟩
-
-theorem vOne_le_alternatingGroup : vOne ≤ alternatingGroup (Fin 7) :=
-  vOne_le_centOne.trans inf_le_right
-
-theorem vTwo_le_alternatingGroup : vTwo ≤ alternatingGroup (Fin 7) :=
-  vTwo_le_centTwo.trans inf_le_right
 
 theorem map_conj_rFour_vOne : vOne.map (MulAut.conj rFour).toMonoidHom = vTwo := by
   apply Subgroup.eq_of_le_of_card_ge
@@ -159,7 +143,7 @@ theorem a7_structure_of_embedding {ι : X →* Perm (Fin 7)} (hι : Function.Inj
     group
   have hDe : D.map ι' = eNine := by
     ext x
-    rw [hι', ← Subgroup.map_map, mem_map_conj_iff_implicit]
+    rw [hι', ← Subgroup.map_map, mem_conj_map]
     exact (hk x).symm
   have hW2 : IsPGroup 2 (V.map ι') := hV.1.map ι'
   have hEN : eNine ≤ normalizer ((V.map ι' : Subgroup (Perm (Fin 7))) : Set (Perm (Fin 7))) := by

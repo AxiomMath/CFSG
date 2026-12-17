@@ -63,7 +63,7 @@ theorem exists_lift_pGroup {S G : Type*} [Group S] [Group G] [Finite S] {p : ℕ
     rw [← h1]
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hP
     refine Subgroup.card_eq_iff_eq_top _ |>.1 ?_
-    rw [Sylow.card_eq_multiplicity, hn, Nat.factorization_pow, Finsupp.smul_apply,
+    rw [Sylow.card_eq_multiplicity, hn, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self hp.out, smul_eq_mul, mul_one]
   refine ⟨Q, hQp, ?_, ?_⟩
   · have h2 : Q.map π = ((Q₀ : Subgroup M).map ((π.comp M.subtype).codRestrict P fun x => x.2)).map
@@ -87,20 +87,11 @@ section Scalars
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem pow_three_eq_one_of_mem_scalars {x : SL(3, K)} (hx : x ∈ scalars 3 K) : x ^ 3 = 1 := by
-  obtain ⟨c, hc, hxc⟩ := hx
-  have h3 : ((c : K)) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-  apply Subtype.ext
-  simp only [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one]
-  rw [hxc, ← map_pow, h3, map_one]
-
 theorem eq_three_of_prime_dvd_card_scalars {q : ℕ} (hq : q.Prime)
     (h : q ∣ Nat.card (scalars 3 K)) : q = 3 := by
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := scalars 3 K) q h
-  have h3 : (x : SL(3, K)) ^ 3 = 1 := pow_three_eq_one_of_mem_scalars x.2
+  have h3 : (x : SL(3, K)) ^ 3 = 1 := GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three x.2
   have h4 : orderOf (x : SL(3, K)) = q := by rw [Subgroup.orderOf_coe]; exact hx
   have h5 : q ∣ 3 := h4 ▸ orderOf_dvd_of_pow_eq_one h3
   exact (Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).1 h5

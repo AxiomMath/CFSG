@@ -9,17 +9,13 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthNbrPump
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthNbrFix
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthNbrJoin
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNarrowInputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
 namespace CFSG.StandardType.OrthF3
 
 open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint CFSG.LieType.Universal TauCeti
-
-private lemma ct_nb5_eq_neg_self_zmod3 (c : ZMod 3) (h : c = -c) : c = 0 := by
-  have h' : c + c = 0 := eq_neg_iff_add_eq_zero.mp h
-  have h2 : (2 : ZMod 3) * c = 0 := by rwa [two_mul]
-  exact (mul_eq_zero.mp h2).resolve_left (by decide : (2 : ZMod 3) ≠ 0)
 
 theorem GGOrthSetup.exists_nbr
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}
@@ -44,8 +40,8 @@ theorem GGOrthSetup.exists_nbr
     have hsL : s ∈ ggAutomizer L Bs := hKL hs
     have h1 : OrthReflOfNorm Q c₁ (ggLin (p := 3) ι s) := hL' s hsL hsr
     have hceq : c₁ = -c₁ := orthReflOfNorm_unique h1 hsc
-    exact hc₁ (ct_nb5_eq_neg_self_zmod3 c₁ hceq)
-  have hc₂ne : c₁ ≠ -c₁ := fun h => hc₁ (ct_nb5_eq_neg_self_zmod3 c₁ h)
+    exact hc₁ (ggQ2x_eq_neg_self c₁ hceq)
+  have hc₂ne : c₁ ≠ -c₁ := fun h => hc₁ (ggQ2x_eq_neg_self c₁ h)
   have hnegc₁ : -c₁ ≠ 0 := neg_ne_zero.mpr hc₁
   have hsup : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAInf 3 B Bs x L D J :=
     sup_le le_sup_left hKInf

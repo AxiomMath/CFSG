@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7S2h
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -20,7 +22,7 @@ abbrev tau : X := S.t * C.D₁.u
 
 theorem ut : C.D₁.u * S.t = S.t * C.D₁.u := C.u_comm_B t_mem_B
 
-theorem u_t : C.D₁.u * S.t * C.D₁.u⁻¹ = S.t := conj_eq_of_comm C.ut
+theorem u_t : C.D₁.u * S.t * C.D₁.u⁻¹ = S.t := conj_of_comm C.ut
 
 theorem tau_mem : C.tau ∈ C.S₂ := mul_mem C.t_mem_S₂ C.u_mem_S₂
 
@@ -39,7 +41,7 @@ theorem tau_t : C.tau * S.t * C.tau⁻¹ = S.t := by
 
 theorem tau_E0 {e : X} (he : e ∈ C.E₀) : C.tau * e * C.tau⁻¹ = C.D₁.u * e * C.D₁.u⁻¹ := by
   rw [show C.tau * e * C.tau⁻¹ = S.t * (C.D₁.u * e * C.D₁.u⁻¹) * S.t⁻¹ by group,
-    conj_eq_of_comm (C.t_comm_E0 (C.u_conj_E0 he))]
+    conj_of_comm (C.t_comm_E0 (C.u_conj_E0 he))]
 
 theorem tau_y : C.tau * C.F.yF * C.tau⁻¹ = S.z * C.F.yF := by rw [C.tau_E0 C.y_mem_E0, C.u_y]
 
@@ -76,13 +78,13 @@ theorem alpha_Fv {f : X} (hf : f ∈ C.Fv) : alpha S f = 1 ∨ alpha S f = C.F.k
 theorem mem_Fv_of_alpha {x : X} (hx : x ∈ C.D₁.Q₁) (hxv : x * C.v' = C.v' * x)
     (hα : alpha S x = 1 ∨ alpha S x = C.F.kF) : x ∈ C.Fv := by
   rcases hα with h | h
-  · exact mem_sup_left (C.mem_E0_of_comm_v' (C.mem_E₁_of_comm_t hx (alpha_eq_one_iff.mp h)) hxv)
+  · exact Subgroup.mem_sup_left (C.mem_E0_of_comm_v' (C.mem_E₁_of_comm_t hx (alpha_eq_one_iff.mp h)) hxv)
   · have hx' : x * C.v' ∈ C.D₁.Q₁ := mul_mem hx C.v'_mem_Q₁
     have hα' : alpha S (x * C.v') = 1 := by rw [C.alpha_mul hx C.v'_mem_Q₁, h, C.alpha_v', C.kk]
     have hv' : x * C.v' * C.v' = C.v' * (x * C.v') := by rw [← mul_assoc, ← hxv]
     have hE := C.mem_E0_of_comm_v' (C.mem_E₁_of_comm_t hx' (alpha_eq_one_iff.mp hα')) hv'
     rw [show x = x * C.v' * C.v'⁻¹ by group]
-    exact mul_mem (mem_sup_left hE) (inv_mem (mem_sup_right (mem_zpowers _)))
+    exact mul_mem (Subgroup.mem_sup_left hE) (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem mem_Zz_of_tau {f : X} (hf : f ∈ C.Fv) (h : C.tau * f * C.tau⁻¹ = f) : f ∈ C.Zz := by
   have hel := C.isRefl_y.elemAbelianTwo_E0 C.isK_k
@@ -92,7 +94,7 @@ theorem mem_Zz_of_tau {f : X} (hf : f ∈ C.Fv) (h : C.tau * f * C.tau⁻¹ = f)
     exact C.mem_zk_of_mem_E0 he h
   · exfalso
     obtain ⟨e, he', rfl⟩ : ∃ e ∈ C.E₀, f = e * C.v' := ⟨_, he, by group⟩
-    rw [conj_mul_eq, C.tau_E0 he', C.tau_v'] at h
+    rw [conj_mul_eq_mul_conj, C.tau_E0 he', C.tau_v'] at h
     have h3 : C.D₁.u * e * C.D₁.u⁻¹ * C.F.kF = e :=
       mul_right_cancel (show (C.D₁.u * e * C.D₁.u⁻¹ * C.F.kF) * C.v' = e * C.v' by
         rw [← h]; group)
@@ -145,7 +147,7 @@ theorem E0_kzykzzy : C.F.kF * (S.z * C.F.yF) * (C.F.kF * (S.z * (S.z * C.F.yF)))
 theorem not_case₂ {f : X} (hf : f ∈ C.Fv) (hb : f * C.D₁.w₂ ∈ C.D₁.Q₁)
     (h2 : (f * C.D₁.w₂ * C.tau) ^ 2 = 1) : False := by
   have h := C.alpha_tau_mul hb h2
-  rw [C.alpha_mul (C.Fv_le_Q₁ hf) C.w₂_mem_Q₁, C.alpha_w₂, conj_mul_eq, C.tau_y] at h
+  rw [C.alpha_mul (C.Fv_le_Q₁ hf) C.w₂_mem_Q₁, C.alpha_w₂, conj_mul_eq_mul_conj, C.tau_y] at h
   rcases C.alpha_Fv hf with ha | ha <;> rw [ha] at h
   · rw [show C.tau * 1 * C.tau⁻¹ = 1 by group, one_mul, one_mul, C.E0_yzy] at h
     exact S.z_ne_one h
@@ -156,7 +158,7 @@ theorem not_case₃ {f : X} (hf : f ∈ C.Fv) (hb : f * (C.w₁' * C.D₁.w₂) 
     (h2 : (f * (C.w₁' * C.D₁.w₂) * C.tau) ^ 2 = 1) : False := by
   have h := C.alpha_tau_mul hb h2
   rw [C.alpha_mul (C.Fv_le_Q₁ hf) (mul_mem C.w₁'_mem_Q₁ C.w₂_mem_Q₁),
-    C.alpha_mul C.w₁'_mem_Q₁ C.w₂_mem_Q₁, C.alpha_w₁', C.alpha_w₂, conj_mul_eq, conj_mul_eq,
+    C.alpha_mul C.w₁'_mem_Q₁ C.w₂_mem_Q₁, C.alpha_w₁', C.alpha_w₂, conj_mul_eq_mul_conj, conj_mul_eq_mul_conj,
     C.tau_y, C.tau_z] at h
   rcases C.alpha_Fv hf with ha | ha <;> rw [ha] at h
   · rw [show C.tau * 1 * C.tau⁻¹ = 1 by group, one_mul, one_mul, C.E0_zyzzy] at h
@@ -225,16 +227,16 @@ theorem exists_conj_Zz_tau {s : X} (hs : s ∈ C.Q₂₀) (h2 : (s * C.tau) ^ 2 
     ∃ h : X, ∃ c ∈ C.Zz, h * (s * C.tau) * h⁻¹ = c * C.tau := by
   obtain ⟨-, a0, a1, a2, a3, -, -⟩ := C.q₁_spec
   obtain ⟨-, b0, b2, b1, b3, -, -⟩ := C.q₂_spec
-  have hvF : C.v' ∈ C.Fv := mem_sup_right (mem_zpowers _)
+  have hvF : C.v' ∈ C.Fv := Subgroup.mem_sup_right (mem_zpowers _)
   obtain ⟨w, hw, hwa | hwa⟩ := C.mem_S₂_cases hs.1
   swap
   · exfalso
     obtain ⟨a, ha, hsa⟩ : ∃ a ∈ C.D₁.Q₁, s = w * a * C.D₁.u := ⟨_, hwa, by group⟩
-    have hy := C.Q₂₀_F hs (mem_sup_left C.y_mem_E0)
+    have hy := C.Q₂₀_F hs (Subgroup.mem_sup_left C.y_mem_E0)
     rw [hsa, show w * a * C.D₁.u * C.F.yF * (w * a * C.D₁.u)⁻¹ =
       w * (a * (C.D₁.u * C.F.yF * C.D₁.u⁻¹) * a⁻¹) * w⁻¹ by group, C.u_y,
       C.conj_eq_of_mem_Q₁ ha (mul_mem C.z_mem_E0 C.y_mem_E0),
-      C.W_F hw (mem_sup_left (mul_mem C.z_mem_E0 C.y_mem_E0))] at hy
+      C.W_F hw (Subgroup.mem_sup_left (mul_mem C.z_mem_E0 C.y_mem_E0))] at hy
     exact S.z_ne_one (by simpa using hy)
   obtain ⟨a, ha, hsa⟩ : ∃ a ∈ C.D₁.Q₁, s = w * a := ⟨_, hwa, by group⟩
   clear hwa

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma116
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19MinSwap
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_lemma115Hyp_centralizer (hq : QTKECore G) {A : Subgroup G} (hA2 :
     rw [hbot, Subgroup.mem_bot] at hcmem
     exact Subtype.ext (Subtype.ext hcmem)
   obtain ⟨z, hzZ, hz1, hz2⟩ :=
-    exists_involution_of_isPGroup_ne_bot (hT.isPGroup.to_le inf_le_left) hZne
+    exists_involution_of_ne_bot (hT.isPGroup.to_le inf_le_left) hZne
   have hz2' : z * z = 1 := by rwa [sq] at hz2
   have hzord : orderOf z = 2 := orderOf_eq_prime hz2 hz1
   have hloc : IsTwoLocal (Subgroup.centralizer ({z} : Set G)) :=
@@ -62,25 +63,6 @@ theorem exists_lemma115Cases_centralizer (hlist : Lemma115_3_List) (hs : IsSimpl
     (hK : IsComponentIn K (Subgroup.centralizer (A : Set G))) : ∃ z : G, Lemma115Cases K z := by
   obtain ⟨S, M, z, h⟩ := exists_lemma115Hyp_centralizer hq hA2 hA1 hAc
   exact ⟨z, hlist G hs hnab hq _ S M z h K hK⟩
-
-omit [Finite G] in
-theorem centralizer_sup_zpowers (A : Subgroup G) (t : G) :
-    Subgroup.centralizer ((A ⊔ Subgroup.zpowers t : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer ({t} : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (le_sup_left : A ≤ A ⊔ Subgroup.zpowers t))
-      (Subgroup.centralizer_le (Set.singleton_subset_iff.2
-        ((le_sup_right : Subgroup.zpowers t ≤ A ⊔ Subgroup.zpowers t) (Subgroup.mem_zpowers t))))
-  · rintro x ⟨hxA, hxt⟩
-    have h1 : A ⊔ Subgroup.zpowers t ≤ Subgroup.centralizer ({x} : Set G) := by
-      refine sup_le (fun a ha => ?_) (Subgroup.zpowers_le.2 ?_)
-      · exact Subgroup.mem_centralizer_singleton_iff.2
-          (Subgroup.mem_centralizer_iff.1 hxA a ha)
-      · exact Subgroup.mem_centralizer_singleton_iff.2
-          (Subgroup.mem_centralizer_singleton_iff.1 hxt).symm
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact Subgroup.mem_centralizer_singleton_iff.1 (h1 hy)
 
 end Ambient
 

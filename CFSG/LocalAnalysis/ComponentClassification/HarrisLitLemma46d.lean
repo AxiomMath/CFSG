@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46dii
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitBlowupOdd
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46b
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -34,8 +36,8 @@ theorem center_KBar_quotient_eq_bot (hFC : AutPSL2FieldCentralizerInput)
     center (↥(KBar L (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ⧸
       pPrimeCore 2 ↥(KBar L (w ^ (orderOf w / 2) * t ^ i * z ^ j))) = ⊥ := by
   obtain ⟨eK⟩ := nonempty_KBar_quotient_equiv L (w ^ (orderOf w / 2) * t ^ i * z ^ j)
-  have hm := GSThmB.OddQuot.lieModel_of_equiv eK.symm (hσ.lieModel_bar_K hFC hKC i j)
-  have := isSimpleGroup_of_lieModel_psl2 hm
+  have hm := Blueprint.LieModel.of_mulEquiv eK.symm (hσ.lieModel_bar_K hFC hKC i j)
+  have := Blueprint.LieModel.isSimpleGroup_psl_two hm
   exact (LocalCores.isQuasisimple_of_isSimpleGroup (nonabelian_of_lieModel_psl2 hm)).2
 
 theorem pPrimeCore_KBar_eq_bot_of_ne (hσ : Setup42 h hS w z) (i j : ℕ) :
@@ -56,7 +58,7 @@ theorem pPrimeCore_KBar_eq_bot_of_ne (hσ : Setup42 h hS w z) (i j : ℕ) :
   have hKbφ := hKb.trans (centralizerResidual_sup_eq_range K₀ htb2 hc hK₀.1.1)
   have hO₀ : pPrimeCore 2 ↥K₀ = ⊥ := pPrimeCore_eq_bot_of_isSubnormal hO hK₀.2
   have hOR := pPrimeCore_eq_bot_of_surjective_of_isQuasisimple hK₀.1
-    (isPGroup_center_of_pPrimeCore_eq_bot hO₀) _ (swapDiag K₀ _ hc).rangeRestrict_surjective
+    (Sol78.center_isPGroup_two hO₀) _ (swapDiag K₀ _ hc).rangeRestrict_surjective
   unfold IsLemma46eOdd
   rw [← pPrimeCore_map_iso 2 (MulEquiv.subgroupCongr hKbφ.symm), hOR, Subgroup.map_bot]
 
@@ -85,14 +87,14 @@ theorem isLemma46d_eOdd_of_eq [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠
   have hEq : IsQuasisimple ↥(layer (MBar β)) := hEK₀ ▸ hK₀.1
   have hOE : pPrimeCore 2 ↥(layer (MBar β)) = ⊥ :=
     pPrimeCore_eq_bot_of_isSubnormal hO hEn.isSubnormal
-  have hZE := isPGroup_center_of_pPrimeCore_eq_bot hOE
+  have hZE := Sol78.center_isPGroup_two hOE
   have hKbE : IsTwoComponentIn (KBar L β) (layer (MBar β) ⊓ centralizer {tb}) := hEK₀ ▸ hKbK
   obtain ⟨eK⟩ := nonempty_KBar_quotient_equiv L β
   have hm := hσ.lieModel_bar_K hFC hKC i j
-  have hm' := GSThmB.OddQuot.lieModel_of_equiv eK.symm hm
+  have hm' := Blueprint.LieModel.of_mulEquiv eK.symm hm
   have hKZ := hσ.center_KBar_quotient_eq_bot hFC hKC i j
   have : IsSimpleGroup (↥(KBar L β) ⧸ pPrimeCore 2 ↥(KBar L β)) :=
-    isSimpleGroup_of_lieModel_psl2 hm'
+    Blueprint.LieModel.isSimpleGroup_psl_two hm'
   have hZstar : Open.fusionZStar ↥(KBar L β) = pPrimeCore 2 ↥(KBar L β) :=
     FooteLit.fusionZStar_eq_pPrimeCore _ (nonabelian_of_lieModel_psl2 hm')
   have eKb : ↥(KBar L β) ⧸ Open.fusionZStar ↥(KBar L β) ≃* Bar (centralizerResidual L β) :=
@@ -114,15 +116,15 @@ theorem isLemma46d_eOdd_of_eq [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠
         hEt)
   rcases commutator_eq_self_or_eq_bot_of_le_normalizer hT hEq with hτE | hτE
   ·
-    have hKM := UnbalancedCorr.isKGroupCat_of_ne_top hK (hσ.centralizer_beta_ne_top hnonab i j)
-    have hKMbar := GSThmB.OddQuot.isKGroupCat_of_surjective hKM _
+    have hKM := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK (hσ.centralizer_beta_ne_top hnonab i j)
+    have hKMbar := SectionRank.IsKGroupCat.of_surjective hKM _
       (QuotientGroup.mk'_surjective (pPrimeCore 2 ↥(centralizer ({β} : Set X))))
     have hcatY : Blueprint.Catalog (↥(layer (MBar β)) ⧸ center ↥(layer (MBar β))) :=
       hKMbar (layer (MBar β)) (center ↥(layer (MBar β))) hEq.2.1
     have hF : HarrisF p (↥(layer (MBar β)) ⧸ center ↥(layer (MBar β))) :=
       .blowup (.base hbase) hcatY (isBlowup_quotient_center hEq hZE htbo hτE hKbE hKZ ⟨eKb⟩)
     refine ⟨.inl ⟨hEq, hTQ, _, inferInstance, hF,
-      ⟨QuotientGroup.quotientMulEquivOfEq (fusionZStar_eq_center_of_pPrimeCore_eq_bot hOE)⟩⟩, ?_⟩
+      ⟨QuotientGroup.quotientMulEquivOfEq (N36.fusionZStar_eq_center hOE)⟩⟩, ?_⟩
     exact pPrimeCore_eq_bot_of_harris34 h34 hEq hZE htbo hτE hKbE hKZ h.config.prime
       h.config.ne_two hF ⟨p, f / 2, hm'⟩
   ·

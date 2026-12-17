@@ -26,7 +26,7 @@ theorem r16_20_holds (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.
   · have hS : Case168_2Small D ⊥ V hV L :=
       s16c167_twenty_two_small D hC (h13b ⊥ V L hV hC) h2
     have hk : D.k = 1 :=
-      s15_Thirteen_k_eq_one_of_three_mem D hSg h1219 (by rw [h2.2.2]; exact Set.mem_singleton 3)
+      s16c13beta_main_k_eq_one D hSg h1219 (by rw [h2.2.2]; exact Set.mem_singleton 3)
     obtain ⟨hB, hI, hcap⟩ :=
       s16c167_twenty_two D hk h13 h14 h18 hC hA hAg hΔ h2 hS (h16 ⊥ V L hV hC) hBU
     exact ⟨h2, hB, hI, hcap⟩

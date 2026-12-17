@@ -58,8 +58,8 @@ theorem yOp_rootVec_single_D4 (i : Fin Tag.D4.rank) (c : R) :
 theorem rootVec_apply_inl_D4 (β : Fin Tag.D4.rank → ℤ) (i : Fin Tag.D4.rank) :
     rootVec Tag.D4 R β (Sum.inl i) = 0 := by
   by_cases hβ : IsRoot Tag.D4 β
-  · rw [rootVec_eq_single_D4 hβ, Finsupp.single_apply, ite_eq_right Sum.inr_ne_inl]
-  · rw [rootVec_eq_zero_of_not_D4 hβ, Finsupp.zero_apply]
+  · rw [rootVec_eq_single_D4 hβ, Finsupp.single_apply, ite_eq_right Sum.inl_ne_inr]
+  · rw [rootVec_eq_zero_of_not_D4 hβ, zero_apply]
 
 theorem rootVec_apply_inr_D4 (β : Fin Tag.D4.rank → ℤ)
     (γ : {v : Fin Tag.D4.rank → ℤ // IsRoot Tag.D4 v}) :
@@ -67,9 +67,10 @@ theorem rootVec_apply_inr_D4 (β : Fin Tag.D4.rank → ℤ)
   by_cases hβ : IsRoot Tag.D4 β
   · rw [rootVec_eq_single_D4 hβ, Finsupp.single_apply]
     by_cases h : β = γ.1
-    · rw [ite_eq_left (congrArg Sum.inr (Subtype.ext h)), ite_eq_left h]
-    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)), ite_eq_right h]
-  · rw [rootVec_eq_zero_of_not_D4 hβ, Finsupp.zero_apply, ite_eq_right]
+    · rw [ite_eq_left (congrArg Sum.inr (Subtype.ext h.symm)), ite_eq_left h]
+    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)).symm,
+        ite_eq_right h]
+  · rw [rootVec_eq_zero_of_not_D4 hβ, zero_apply, ite_eq_right]
     rintro rfl
     exact hβ γ.2
 
@@ -77,12 +78,12 @@ theorem hVec_apply_inl_D4 (j i : Fin Tag.D4.rank) :
     hVec Tag.D4 R j (Sum.inl i) = if j = i then 1 else 0 := by
   rw [hVec, Finsupp.single_apply]
   by_cases h : j = i
-  · rw [ite_eq_left (congrArg Sum.inl h), ite_eq_left h]
-  · rw [ite_eq_right fun e => h (Sum.inl_injective e), ite_eq_right h]
+  · rw [ite_eq_left (congrArg Sum.inl h.symm), ite_eq_left h]
+  · rw [ite_eq_right fun e => h (Sum.inl_injective e).symm, ite_eq_right h]
 
 theorem hVec_apply_inr_D4 (j : Fin Tag.D4.rank) (γ : {v : Fin Tag.D4.rank → ℤ // IsRoot Tag.D4 v}) :
     hVec Tag.D4 R j (Sum.inr γ) = 0 := by
-  rw [hVec, Finsupp.single_apply, ite_eq_right Sum.inl_ne_inr]
+  rw [hVec, Finsupp.single_apply, ite_eq_right Sum.inr_ne_inl]
 
 end Ops
 
@@ -310,7 +311,7 @@ theorem apply_rootVec_diag_of_d4E0Shape {g : Module.End K (RootModule Tag.D4 K)}
       intro e
       have := congrFun e 0
       simp at this
-    rw [h.top m' m hm', Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply,
+    rw [h.top m' m hm', add_apply, smul_apply, smul_apply,
       rootVec_apply_inr_D4, rootVec_apply_inr_D4, ite_eq_left rfl, ite_eq_right hne]
     simp
   · obtain ⟨m', hm'⟩ := c1 hc
@@ -319,7 +320,7 @@ theorem apply_rootVec_diag_of_d4E0Shape {g : Module.End K (RootModule Tag.D4 K)}
       intro e
       have := congrFun e 0
       simp at this
-    rw [h.bot m m' hm', Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply,
+    rw [h.bot m m' hm', add_apply, smul_apply, smul_apply,
       rootVec_apply_inr_D4, rootVec_apply_inr_D4, ite_eq_left rfl, ite_eq_right hne]
     simp
   · rw [h.fix m hc, rootVec_apply_inr_D4, ite_eq_left rfl]
@@ -330,8 +331,8 @@ theorem apply_rootVec_diag_of_d4E0Shape {g : Module.End K (RootModule Tag.D4 K)}
     have hne : -d4RootVec m ≠ d4RootVec m := by
       rw [e]
       exact d4E0_ne_neg.symm
-    rw [hp, Finsupp.add_apply, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply,
-      Finsupp.smul_apply, rootVec_apply_inr_D4, rootVec_apply_inr_D4, hVec_apply_inr_D4,
+    rw [hp, add_apply, add_apply, smul_apply, smul_apply,
+      smul_apply, rootVec_apply_inr_D4, rootVec_apply_inr_D4, hVec_apply_inr_D4,
       ite_eq_left rfl, ite_eq_right hne]
     simp
   · have e := c4 hc
@@ -340,8 +341,8 @@ theorem apply_rootVec_diag_of_d4E0Shape {g : Module.End K (RootModule Tag.D4 K)}
     have hne : d4E0 ≠ d4RootVec m := by
       rw [e]
       exact d4E0_ne_neg
-    rw [hn, Finsupp.add_apply, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply,
-      Finsupp.smul_apply, rootVec_apply_inr_D4, rootVec_apply_inr_D4, hVec_apply_inr_D4,
+    rw [hn, add_apply, add_apply, smul_apply, smul_apply,
+      smul_apply, rootVec_apply_inr_D4, rootVec_apply_inr_D4, hVec_apply_inr_D4,
       ite_eq_right hne, ite_eq_left rfl]
     simp
 

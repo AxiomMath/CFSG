@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.St84.Sec4Local
 import CFSG.Quasithin.Recognition.St84.Sec6QQuot
 import CFSG.Quasithin.Recognition.St84.Gen.Sec6LeafGen
 import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -110,7 +111,7 @@ theorem CaseBGen.Z_le_S (B : X.CaseBGen) {i : ℤ} (hi : i = 0 ∨ i = 1) : X.Z 
   rw [← X.edgeSylow_zero]
   exact le_of_normal_isSylowTwoOf (X.isSylowTwoOf_edgeSylow 0)
     (X.edgeSylow_subgroupOf_normal 0) (le_inf h0 h1)
-    ((pCoreOf_isPGroup' (X.Gi i)).to_le (X.Z_le_Q i))
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)).to_le (X.Z_le_Q i))
 
 theorem CaseBGen.not_Z_le_Q (B : X.CaseBGen) {i : ℤ} (hi : i = 0 ∨ i = 1) :
     ¬ X.Z i ≤ X.Q (1 - i) := by

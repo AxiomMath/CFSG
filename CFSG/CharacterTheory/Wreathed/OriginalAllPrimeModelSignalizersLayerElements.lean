@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersBasic
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersTools
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
 
 public section
 
@@ -38,7 +39,7 @@ theorem modelY_conj_inl_specialInclusion (Z : SpecialLinearGroup (Fin 2) F) :
         SemidirectProduct.inl (specialInclusion F b m hm heven Z) *
         (modelY b m hm heven Sigma hSigma)⁻¹ =
       SemidirectProduct.inl (specialInclusion F b m hm heven (weyl F * Z * (weyl F)⁻¹)) := by
-  rw [modelY_eq, semidirect_conj_inl]
+  rw [modelY_eq, conj_inl]
   simp only [SemidirectProduct.left_inl, SemidirectProduct.right_inl, map_one, MulAut.one_apply]
   congr 1
   have hc : ∀ g : CentralExtension F b m hm heven,

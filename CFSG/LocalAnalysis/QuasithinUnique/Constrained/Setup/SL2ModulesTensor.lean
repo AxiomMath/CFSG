@@ -1,6 +1,11 @@
 module
 
 public import Mathlib
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -8,50 +13,13 @@ namespace CFSG.QuasithinUnique.Setup.SL2Modules
 
 open scoped MatrixGroups
 
-theorem fin2_cases (a : Fin 2) : a = 0 ∨ a = 1 := by fin_cases a <;> simp
-
 section Rep
 
 variable {G k V : Type*} [Monoid G] [Field k] [AddCommGroup V] [Module k V]
 
-theorem isIrreducible_iff (ρ : Representation k G V) : ρ.IsIrreducible ↔ Nontrivial V ∧
-    ∀ U : Submodule k V, (∀ g, ∀ u ∈ U, ρ g u ∈ U) → U = ⊥ ∨ U = ⊤ := by
-  constructor
-  · intro h
-    refine ⟨?_, fun U hU => ?_⟩
-    · by_contra hv
-      rw [not_nontrivial_iff_subsingleton] at hv
-      exact bot_ne_top (α := Subrepresentation ρ)
-        (Subrepresentation.toSubmodule_injective (Subsingleton.elim _ _))
-    · rcases h.eq_bot_or_eq_top (⟨U, fun g _ hv => hU g _ hv⟩ : Subrepresentation ρ) with h1 | h1
-      · exact Or.inl (congrArg Subrepresentation.toSubmodule h1)
-      · exact Or.inr (congrArg Subrepresentation.toSubmodule h1)
-  · rintro ⟨hv, h⟩
-    have hnt : Nontrivial (Subrepresentation ρ) := by
-      refine ⟨⊥, ⊤, fun h' => ?_⟩
-      obtain ⟨x, y, hxy⟩ := hv
-      have h1 : (⊥ : Subrepresentation ρ).toSubmodule = (⊤ : Subrepresentation ρ).toSubmodule :=
-        congrArg Subrepresentation.toSubmodule h'
-      have h2 : (⊥ : Submodule k V) = ⊤ := h1
-      have h3 : x - y ∈ (⊥ : Submodule k V) := h2 ▸ Submodule.mem_top
-      exact hxy (sub_eq_zero.mp ((Submodule.mem_bot k).mp h3))
-    refine ⟨fun Z => ?_⟩
-    rcases h Z.toSubmodule (fun g u hu => Z.apply_mem_toSubmodule g hu) with h1 | h1
-    · exact Or.inl (Subrepresentation.toSubmodule_injective h1)
-    · exact Or.inr (Subrepresentation.toSubmodule_injective h1)
-
 end Rep
 
 section Fixed
-
-theorem add_self_eq_zero_of_charTwo (k : Type*) {V : Type*} [Field k] [CharP k 2] [AddCommGroup V]
-    [Module k V] (w : V) : w + w = 0 := by
-  have h2 : (2 : k) = 0 := by exact_mod_cast CharP.cast_eq_zero k 2
-  rw [← two_smul k w, h2, zero_smul]
-
-theorem neg_eq_self_of_charTwo (k : Type*) {V : Type*} [Field k] [CharP k 2] [AddCommGroup V]
-    [Module k V] (w : V) : -w = w :=
-  neg_eq_of_add_eq_zero_right (add_self_eq_zero_of_charTwo k w)
 
 variable {G k V : Type*} [Group G] [Field k] [CharP k 2] [AddCommGroup V] [Module k V]
 
@@ -80,7 +48,7 @@ theorem exists_fixed_of_commuting_involutions (ρ : Representation k G V) (s : F
       · exact Z.sub_mem (hZ a (Finset.mem_insert_self a s) v hvZ) hvZ
       · rcases Finset.mem_insert.mp hx with rfl | hx
         · rw [map_sub, haa]
-          have := neg_eq_self_of_charTwo k (ρ x v - v)
+          have := Quasithin.InvolMat.neg_eq_self k (ρ x v - v)
           rw [neg_sub] at this
           exact this
         · rw [map_sub, hvfix x hx]
@@ -246,14 +214,14 @@ variable (F k)
 
 @[expose] def tensorRep (e : ι → ℕ) : Representation k SL(2, F) ((ι → Fin 2) → k) where
   toFun g := Matrix.toLin' (tmatE k e g)
-  map_one' := by rw [tmatE_one]; exact Matrix.toLin'_one
-  map_mul' g h := by rw [tmatE_mul, Matrix.toLin'_mul]; rfl
+  map_one' := by rw [tmatE_one]; exact Matrix.mulVecLin_one
+  map_mul' g h := by rw [tmatE_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]; rfl
 
 variable {F k}
 
 theorem tensorRep_apply (e : ι → ℕ) (g : SL(2, F)) (v : (ι → Fin 2) → k) (x' : ι → Fin 2) :
     tensorRep F k e g v x' = ∑ x, tmatE k e g x' x * v x := by
-  simp [tensorRep, Matrix.toLin'_apply, Matrix.mulVec, dotProduct]
+  simp [tensorRep, Matrix.toLin'_apply', Matrix.mulVec, dotProduct]
 
 omit [DecidableEq ι] in
 @[expose] def aexp (e : ι → ℕ) (y : ι → Fin 2) : ℕ := ∑ i, (y i : ℕ) * 2 ^ e i
@@ -265,7 +233,7 @@ theorem tmatE_uElt_base_row (e : ι → ℕ) (t : F) (y : ι → Fin 2) :
   rw [← Finset.prod_pow_eq_pow_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [twistMat_uElt]
-  rcases fin2_cases (y i) with h | h <;> simp [h]
+  rcases fin_two_cases (y i) with h | h <;> simp [h]
 
 omit [DecidableEq ι] in
 theorem tmatE_lElt_base_col (e : ι → ℕ) (t : F) (y : ι → Fin 2) :
@@ -274,7 +242,7 @@ theorem tmatE_lElt_base_col (e : ι → ℕ) (t : F) (y : ι → Fin 2) :
   rw [← Finset.prod_pow_eq_pow_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [twistMat_lElt]
-  rcases fin2_cases (y i) with h | h <;> simp [h]
+  rcases fin_two_cases (y i) with h | h <;> simp [h]
 
 omit [DecidableEq ι] in
 theorem tmatE_uElt_base_col (e : ι → ℕ) (t : F) (y : ι → Fin 2) :
@@ -287,7 +255,7 @@ theorem tmatE_uElt_base_col (e : ι → ℕ) (t : F) (y : ι → Fin 2) :
       exact hy (funext fun i => by by_contra hne; exact hc ⟨i, hne⟩)
     simp only [hy, ↓reduceIte]
     refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
-    rcases fin2_cases (y i) with h | h
+    rcases fin_two_cases (y i) with h | h
     · exact absurd h hi
     · simp [twistMat_uElt, h]
 
@@ -307,7 +275,7 @@ theorem tmatE_dElt_base_col (e : ι → ℕ) (z : Fˣ) (y : ι → Fin 2) :
       exact hy (funext fun i => by by_contra hne; exact hc ⟨i, hne⟩)
     simp only [hy, ↓reduceIte]
     refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
-    rcases fin2_cases (y i) with h | h
+    rcases fin_two_cases (y i) with h | h
     · exact absurd h hi
     · simp [twistMat_dElt, h]
 
@@ -322,7 +290,7 @@ theorem aexp_eq_sum_support (e : ι → ℕ) (he : Function.Injective e) (y : ι
   rw [Finset.sum_image (fun a _ b _ h => he h), Finset.sum_filter]
   unfold aexp
   refine Finset.sum_congr rfl fun i _ => ?_
-  rcases fin2_cases (y i) with h | h <;> simp [h]
+  rcases fin_two_cases (y i) with h | h <;> simp [h]
 
 theorem aexp_injective (e : ι → ℕ) (he : Function.Injective e) : Function.Injective (aexp e) := by
   intro y y' h
@@ -338,7 +306,7 @@ theorem aexp_injective (e : ι → ℕ) (he : Function.Injective e) : Function.I
     constructor
     · intro hy; obtain ⟨j, hj, hje⟩ := h3.mp ⟨i, hy, rfl⟩; rwa [he hje] at hj
     · intro hy; obtain ⟨j, hj, hje⟩ := h3.mpr ⟨i, hy, rfl⟩; rwa [he hje] at hj
-  rcases fin2_cases (y i) with h5 | h5 <;> rcases fin2_cases (y' i) with h6 | h6 <;> simp_all
+  rcases fin_two_cases (y i) with h5 | h5 <;> rcases fin_two_cases (y' i) with h6 | h6 <;> simp_all
 
 theorem aexp_lt (e : ι → ℕ) (he : Function.Injective e) {n : ℕ} (hn : ∀ i, e i < n)
     (y : ι → Fin 2) : aexp e y < 2 ^ n := by
@@ -515,30 +483,6 @@ theorem tensorRep_fixed_iff {n : ℕ} (hF : Fintype.card F = 2 ^ n) (e : ι → 
 
 end Irreducible
 
-theorem torus_weight_eq {F : Type*} [Field F] [Fintype F] {n : ℕ} (hF : Fintype.card F = 2 ^ n)
-    {a b : ℕ} (ha : a < 2 ^ n) (hb : b < 2 ^ n) (h : ∀ z : Fˣ, z ^ a = z ^ b) :
-    a = b ∨ (a = 0 ∧ b = 2 ^ n - 1) ∨ (b = 0 ∧ a = 2 ^ n - 1) := by
-  classical
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
-  have hord : orderOf g = 2 ^ n - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, Nat.card_eq_fintype_card, hF]
-  have hmod : a ≡ b [MOD 2 ^ n - 1] := by
-    rw [← hord]; exact pow_eq_pow_iff_modEq.mp (h g)
-  unfold Nat.ModEq at hmod
-  have key : ∀ x : ℕ, x < 2 ^ n → (x < 2 ^ n - 1 ∧ x % (2 ^ n - 1) = x) ∨
-      (x = 2 ^ n - 1 ∧ x % (2 ^ n - 1) = 0) := by
-    intro x hx
-    by_cases hxN : x < 2 ^ n - 1
-    · exact Or.inl ⟨hxN, Nat.mod_eq_of_lt hxN⟩
-    · right
-      have : x = 2 ^ n - 1 := by omega
-      exact ⟨this, by rw [this, Nat.mod_self]⟩
-  rcases key a ha with ⟨ha1, ha2⟩ | ⟨ha1, ha2⟩ <;> rcases key b hb with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩
-  · left; rw [← ha2, ← hb2]; exact hmod
-  · right; left; exact ⟨by rw [← ha2, hmod, hb2], hb1⟩
-  · right; right; exact ⟨by rw [← hb2, ← hmod, ha2], ha1⟩
-  · left; omega
-
 section FrobTensor
 
 variable (F : Type*) [Field F] (k : Type*) [Field k] [Algebra F k] [CharP k 2]
@@ -638,3 +582,65 @@ theorem frobTensor_nonisomorphic {n : ℕ} (hF : Fintype.card F = 2 ^ n) {J K : 
 end Noniso
 
 end CFSG.QuasithinUnique.Setup.SL2Modules
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80.Sp6NoEmb
+open Matrix
+open CFSG.QuasithinUnique.Setup.SL2Modules (uElt lElt dElt)
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_3.torus_diag_one : dElt (1 : Kˣ) = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [dElt]
+
+end CFSG.RankThree.GF2n.Stroth80.Sp6NoEmb
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open CFSG.QuasithinUnique.Setup.SL2Modules
+open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization
+variable {F : Type*} [Field F]
+
+public theorem sl2_eq_u_l_u (m : SL(2, F)) (hs : (m : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0) :
+    m = uElt (((m : Matrix (Fin 2) (Fin 2) F) 0 0 - 1) / (m : Matrix (Fin 2) (Fin 2) F) 1 0) *
+      lElt ((m : Matrix (Fin 2) (Fin 2) F) 1 0) *
+      uElt (((m : Matrix (Fin 2) (Fin 2) F) 1 1 - 1) / (m : Matrix (Fin 2) (Fin 2) F) 1 0) := by
+  have hdet := m.2
+  rw [Matrix.det_fin_two] at hdet
+  ext i j
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
+  fin_cases i <;> fin_cases j <;>
+    simp [uElt, lElt, Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp <;>
+    first | ring1 | linear_combination hdet | linear_combination (-1 : F) * hdet
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6
+open CFSG.QuasithinUnique.Setup.SL2Modules
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem lElt_inv' (c : K) : (lElt c : SL(2, K))⁻¹ = lElt (-c) := by
+  rw [inv_eq_iff_mul_eq_one]
+  apply Subtype.ext
+  rw [Matrix.SpecialLinearGroup.coe_mul]
+  simp [lElt, Matrix.one_fin_two]
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6
+open CFSG.QuasithinUnique.Setup.SL2Modules
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem uElt_inv' (c : K) : (uElt c : SL(2, K))⁻¹ = uElt (-c) := by
+  rw [inv_eq_iff_mul_eq_one, ← uElt_add, add_neg_cancel, uElt_zero]
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.SpinFrameEven
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -99,7 +100,7 @@ theorem polarNondegOn_of_minimal' (hNS : OrthNoInvariantSingular Q E) {S : Submo
           rw [QuadraticMap.map_add Q a b, ha.2, hb.2, hSS a ha.1 b hb.1]; simp⟩
         zero_mem' := ⟨S.zero_mem, QuadraticMap.map_zero Q⟩
         smul_mem' := fun c a ha => ⟨S.smul_mem c ha.1, by
-          rw [map_smul_eq_sq, ha.2, mul_zero]⟩ }
+          rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, ha.2, mul_zero]⟩ }
     have hS₀st : EStable E S₀ := fun x hx u hu =>
       ⟨hst x hx u hu.1, by
         rw [map_of_mem (orthDerived_mem_orthogonalGroup (Q := Q) (g := x)), hu.2]⟩
@@ -114,7 +115,7 @@ theorem polarNondegOn_of_minimal' (hNS : OrthNoInvariantSingular Q E) {S : Submo
           obtain ⟨y, hy, rfl⟩ := hg
           exact hcon y hy
       have hxsS := hst x hx s hsS
-      have hQ2 : (2 : K) * Q s = 0 := by rw [← polar_self_eq_two_mul]; exact hSS s hsS s hsS
+      have hQ2 : (2 : K) * Q s = 0 := by rw [← LBID4.polar_self_eq]; exact hSS s hsS s hsS
       have hd : (((x : orthDerived Q) : V ≃ₗ[K] V) s - s) ∈ S₀ := by
         refine ⟨S.sub_mem hxsS hsS, ?_⟩
         rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right,
@@ -485,7 +486,7 @@ theorem isPiece_anisotropic (hP : IsPiece Q E P) (hcomm : ∀ x y : E, x * y = y
   rw [← hspan] at hgtP
   obtain ⟨α, β, hαβ⟩ := Submodule.mem_span_pair.mp hgtP
   have hQgt : Q (((a : orthDerived Q) : V ≃ₗ[K] V) t) = 0 := by rw [map_of_mem hgO, hQt]
-  rw [← hαβ, QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hsQ, hQt,
+  rw [← hαβ, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hsQ, hQt,
     polar_smul_left_eq, polar_smul_right_eq] at hQgt
   have hαβ0 : α * β * polar Q s t = 0 := by linear_combination hQgt
   rcases mul_eq_zero.mp hαβ0 with h3 | h3

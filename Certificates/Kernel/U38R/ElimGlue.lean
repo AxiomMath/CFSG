@@ -3,6 +3,10 @@ module
 public import Certificates.Kernel.U38R.Glue
 public import Certificates.Kernel.U38R.ElimChecks
 public import CFSG.Certificates.Kernel.U38ElimSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -17,30 +21,6 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.RankThree.Native
 open CFSG.RankThree.PartTwo.Sec18.Item185Proof.U38Elim CFSG.RankThree.PartTwo.Sec4.Item434U38
 open CFSG.Monster.B.Co2 (allLt_iff)
 
-theorem bAnd_iff' {a b : Bool} :
-    Bool.rec (motive := fun _ => Bool) false b a = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem bIf_mp {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) true t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem beqF {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  apply Bool.eq_iff_iff.2
-  rw [beq_iff_eq]
-  exact ⟨fun h => h ▸ Nat.beq_refl a, Nat.eq_of_beq_eq_true⟩
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
-
 theorem mulK_lt {i j : ℕ} (hi : i < 729) (hj : j < 729) : mulK i j < 729 := by
   have h := tabOK_R
   unfold tabOK at h
@@ -54,11 +34,11 @@ theorem mulK_lt {i j : ℕ} (hi : i < 729) (hj : j < 729) : mulK i j < 729 := by
 theorem commI_R {i j : ℕ} (hi : i < 729) (hj : j < 729) :
     commI (mulTab (rCert ()).pts) i j = eComm i j := by
   unfold commI eComm
-  rw [mulI_R hi hj, mulI_R hj hi, beq_nat]
+  rw [mulI_R hi hj, mulI_R hj hi, CFSG.KC.NatBuckets.beqN]
 
 theorem cubeI_R {i : ℕ} (hi : i < 729) : cubeI (mulTab (rCert ()).pts) i = eCube i := by
   unfold cubeI eCube
-  rw [mulI_R hi hi, mulI_R hi (mulK_lt hi hi), beq_nat]
+  rw [mulI_R hi hi, mulI_R hi (mulK_lt hi hi), CFSG.KC.NatBuckets.beqN]
 
 theorem belems_R {i1 i2 : ℕ} (h1 : i1 < 729) (h2 : i2 < 729) :
     belems (mulTab (rCert ()).pts) i1 i2 = eBel i1 i2 := by
@@ -80,15 +60,15 @@ theorem eBel_lt {i1 i2 : ℕ} (h1 : i1 < 729) (h2 : i2 < 729) : ∀ b ∈ eBel i
 theorem S3_mem {i : ℕ} (hi : i < 729) (hx : eX i = true) (h0 : i ≠ 0) (hc : eCube i = true) :
     i ∈ S3L := by
   have h := Orb.allN_iff.1 e185S3 i hi
-  refine (eMem_iff _ _).1 (bIf_mp h ?_)
-  rw [bAnd_iff', bAnd_iff', beqF h0]
+  refine (eMem_iff _ _).1 (KernelO8.bImp h ?_)
+  rw [CFSG.band_true, CFSG.band_true, CFSG.nbeqF h0]
   exact ⟨hx, rfl, hc⟩
 
 theorem S3_in {s : ℕ} (hs : s ∈ S3L) : s < 729 ∧ eX s = true := by
   have h : Bool.rec (motive := fun _ => Bool) false (eX s) (Nat.blt s 729) = true :=
     (eAll_iff _ _).1 e185S3In s hs
-  rw [bAnd_iff'] at h
-  exact ⟨lt_of_blt h.1, h.2⟩
+  rw [CFSG.band_true] at h
+  exact ⟨CFSG.lt_of_blt h.1, h.2⟩
 
 theorem CM_bit {i : ℕ} (hi : i ∈ S3L) {x : ℕ} (hx : x < 729) : eBit (CM i) x = eComm x i := by
   have h : allN 729 (fun x =>
@@ -108,9 +88,9 @@ theorem pair_facts {i1 i2 : ℕ} (h1 : i1 ∈ S3L) (h2 : i2 ∈ S3L) (hc : eBit 
     (CM i1 &&& CM i2) = CN (pg 4 15 (PK i1) i2) ∧
       ∀ t < 9, eBK BK (pg 4 15 (PK i1) i2) t ∈ eBel i1 i2 := by
   have h := (eAll_iff _ _).1 ((eAll_iff _ _).1 e185Pairs i1 h1) i2 h2
-  have h' := bIf_mp h (by rw [bAnd_iff', bAnd_iff', beqF hn1, beqF hn2]; exact ⟨hc, rfl, rfl⟩)
+  have h' := KernelO8.bImp h (by rw [CFSG.band_true, CFSG.band_true, CFSG.nbeqF hn1, CFSG.nbeqF hn2]; exact ⟨hc, rfl, rfl⟩)
   unfold e185PairK at h'
-  rw [strictB_eq', bAnd_iff'] at h'
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.band_true] at h'
   exact ⟨Nat.eq_of_beq_eq_true h'.1, fun t ht => (eMem_iff _ _).1 (Orb.allN_iff.1 h'.2 t ht)⟩
 
 theorem pg4_lt (v i : ℕ) : pg 4 15 v i < 16 := by
@@ -123,21 +103,21 @@ theorem key_facts {k j : ℕ} (hk : k < 16) (hj : j < 729) (hb : eBit (CN k) j =
         ∀ x < 729, eBit (CN k) x = true → mulK x j ≠ mulK (mulK b j) x) ∨
       (j ∈ e185WJ ∧ ∀ l ∈ e185WL, ∃ t < 9, eBK BK k t = l) := by
   have h := Orb.allN_iff.1 (Orb.allN_iff.1 e185Keys k hk) j hj
-  have h' := bIf_mp h (by rw [bAnd_iff', bAnd_iff', hx]; exact ⟨hb, rfl, hc⟩)
-  rw [strictB_eq'] at h'
+  have h' := KernelO8.bImp h (by rw [CFSG.band_true, CFSG.band_true, hx]; exact ⟨hb, rfl, hc⟩)
+  rw [CFSG.KS.PF.strictB_eqP] at h'
   generalize pg 4 15 (TW k) j = t at h'
   cases ht : Nat.blt t 9
   · rw [ht] at h'
     unfold e185OmK at h'
-    rw [bAnd_iff'] at h'
+    rw [CFSG.band_true] at h'
     refine Or.inr ⟨(eMem_iff _ _).1 h'.1, fun l hl => ?_⟩
     obtain ⟨t', ht', e⟩ := (eAnyN_iff _ _).1 ((eAll_iff _ _).1 h'.2 l hl)
     exact ⟨t', ht', Nat.eq_of_beq_eq_true e⟩
   · rw [ht] at h'
     unfold e185RefK at h'
-    rw [strictB_eq'] at h'
-    refine Or.inl ⟨eBK BK k t, ⟨t, lt_of_blt ht, rfl⟩, fun x hx hbx e => ?_⟩
-    have h2 := bIf_mp (Orb.allN_iff.1 h' x hx) hbx
+    rw [CFSG.KS.PF.strictB_eqP] at h'
+    refine Or.inl ⟨eBK BK k t, ⟨t, CFSG.lt_of_blt ht, rfl⟩, fun x hx hbx e => ?_⟩
+    have h2 := KernelO8.bImp (Orb.allN_iff.1 h' x hx) hbx
     rw [e, Nat.beq_refl] at h2
     exact absurd h2 Bool.false_ne_true
 
@@ -146,10 +126,10 @@ theorem PT {i : ℕ} (hi : i < 729) : PP 513 10 (UR.T i) := PP_pts UR.ok pG i (b
 theorem witOK_of_witK {hi j : ℕ} (hj : j < 729) (h : witK hi j = true) :
     witOK (rCert ()).pts (hList ()) hi j = true := by
   unfold witK at h
-  simp only [strictB_eq', bAnd_iff'] at h
+  simp only [CFSG.KS.PF.strictB_eqP, CFSG.band_true] at h
   obtain ⟨hh, hc, h1, h2, h3, h4⟩ := h
-  have hi9 : hi < 9 := lt_of_blt hh
-  have pH : PP 513 10 (RH.F (3 + hi)) := pp_of_permB kW (pRH (by omega))
+  have hi9 : hi < 9 := CFSG.lt_of_blt hh
+  have pH : PP 513 10 (RH.F (3 + hi)) := pp_of_permB CertificateChecks.KernelU38.szOK' (pRH (by omega))
   have pA := PT (by norm_num : 247 < 729)
   have pB := PT (by norm_num : 263 < 729)
   have pC := PT (by norm_num : 282 < 729)
@@ -179,9 +159,9 @@ theorem witOK_of_witK {hi j : ℕ} (hj : j < 729) (h : witK hi j = true) :
     compA_PP cB pC, compA_PP pA z2', compA_PP z1 z2, compA_PP pH pJ, compA_PP pJ pH,
     eqA_PP (pH.mul pJ) (pJ.mul pH), compA_PP z1 z1, compA_PP (z1.mul z1) (z1.mul z1),
     compA_PP z2 z2, compA_PP (z2.mul z2) (z2.mul z2), compA_PP pp pp, compA_PP pp (pp.mul pp),
-    idA_eq kW, eqA_PP ((z1.mul z1).mul (z1.mul z1)) (PP.id kW),
-    eqA_PP ((z2.mul z2).mul (z2.mul z2)) (PP.id kW), eqA_PP (pp.mul (pp.mul pp)) (PP.id kW),
-    eqA_PP pp (PP.id kW)]
+    idA_eq CertificateChecks.KernelU38.szOK', eqA_PP ((z1.mul z1).mul (z1.mul z1)) (PP.id CertificateChecks.KernelU38.szOK'),
+    eqA_PP ((z2.mul z2).mul (z2.mul z2)) (PP.id CertificateChecks.KernelU38.szOK'), eqA_PP (pp.mul (pp.mul pp)) (PP.id CertificateChecks.KernelU38.szOK'),
+    eqA_PP pp (PP.id CertificateChecks.KernelU38.szOK')]
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨⟨⟨⟨⟨hi9, hc⟩, h1⟩, h2⟩, h3⟩, h4⟩
 

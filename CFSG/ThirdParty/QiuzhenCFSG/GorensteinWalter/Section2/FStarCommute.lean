@@ -49,42 +49,6 @@ universe u
 
 /-! ## Characteristic transport through a normal intermediate subgroup -/
 
-/-- The image of a characteristic subgroup of a subgroup normal in `A` is
-normal in `A`. -/
-public theorem fstar_characteristic_subgroupOf_map_normal_in
-    {G : Type u} [Group G] {A F : Subgroup G} {K : Subgroup (↥F)}
-    (hK : K.Characteristic) (hF : IsNormalIn F A) :
-    IsNormalIn (K.map F.subtype) A := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
-    exact hF.1 y.2
-  · intro a ha z hz
-    rcases (Subgroup.mem_map).1 hz with ⟨y, hy, rfl⟩
-    let α : ↥F ≃* ↥F :=
-      { toFun := fun y => ⟨a * (y : G) * a⁻¹, hF.2 a ha (y : G) y.2⟩
-        invFun := fun y =>
-          ⟨a⁻¹ * (y : G) * a, by
-            have h := hF.2 a⁻¹ (A.inv_mem ha) (y : G) y.2
-            simpa [mul_assoc] using h⟩
-        left_inv := by intro y; ext; group
-        right_inv := by intro y; ext; group
-        map_mul' := by
-          intro x y
-          ext
-          change a * ((x * y : ↥F) : G) * a⁻¹ =
-            (a * (x : G) * a⁻¹) * (a * (y : G) * a⁻¹)
-          rw [Subgroup.coe_mul]
-          group }
-    have hmap : K.map α.toMonoidHom = K :=
-      (Subgroup.characteristic_iff_map_eq.mp hK) α
-    have hαy : α y ∈ K := by
-      rw [← hmap]
-      exact (Subgroup.mem_map).mpr ⟨y, hy, rfl⟩
-    refine (Subgroup.mem_map).mpr ⟨α y, hαy, ?_⟩
-    change (α y).1 = a * (y : G) * a⁻¹
-    rfl
-
 /-! ## Normalizer of `Z(O_p(F(A)))` -/
 
 /-- The normalizer of `Z(O_p(F(A)))` is the maximal subgroup `A` when
@@ -112,12 +76,12 @@ public theorem fstar_normalizer_center_qCoreOf_fitting_eq_A
   have hZleA : Z ≤ A := hZleP.trans hPleA
   have hPnormalA : IsNormalIn P A := by
     simpa [P, qCoreOf] using
-      (fstar_characteristic_subgroupOf_map_normal_in (F := fittingSubgroupOf A)
+      (characteristic_subgroupOf_map_normal_in (F := fittingSubgroupOf A)
         (K := pCore p (↥(fittingSubgroupOf A)))
         (pCore_characteristic (p := p)) (fittingSubgroupOf_isNormalIn A))
   have hZnormalA : IsNormalIn Z A := by
     simpa [Z] using
-      (fstar_characteristic_subgroupOf_map_normal_in (F := P)
+      (characteristic_subgroupOf_map_normal_in (F := P)
         (K := Subgroup.center (↥P)) (Subgroup.centerCharacteristic) hPnormalA)
   have hAleN : A ≤ Subgroup.normalizer (Z : Set G) := by
     refine (Subgroup.le_normalizer_iff).mpr ?_
@@ -206,135 +170,6 @@ public theorem bender1970_1_7_centralizer_qCoreOf_S_le_A
 
 /-! ## `O^p(F*(A))` centralizes `O_p(A)` -/
 
-/-- The p-residual of `F*(A)` centralizes `O_p(A)`.  This is one of the two
-engine facts needed by the Thompson-lemma assembly of 1.7 (the other is the
-p-residual generation lemma recorded in the task card). -/
-public theorem fstar_pResidualOf_generalizedFitting_centralizer_qCore
-    {G : Type u} [Group G] [Finite G]
-    (A : Subgroup G) (p : ℕ) (hp : p.Prime) :
-    pResidualOf (generalizedFittingSubgroupOf A) p ≤
-      Subgroup.centralizer ((qCoreOf A p : Subgroup G) : Set G) := by
-  classical
-  let H : Subgroup G := generalizedFittingSubgroupOf A
-  let F : Subgroup G := fittingSubgroupOf A
-  let E : Subgroup G := componentLayerOf A
-  let P : Subgroup G := qCoreOf A p
-  let Z : Subgroup G := Subgroup.centralizer (P : Set G)
-  let K : Subgroup G := H ⊓ Z
-  have hHF : F ≤ H := le_sup_left
-  have hHE : E ≤ H := le_sup_right
-  have hHA : H ≤ A := fstar_generalizedFittingSubgroupOf_le A
-  have hFA : F ≤ A := hHF.trans hHA
-  have hPleF : P ≤ F := fstar_qCoreOf_le_fittingSubgroupOf A p hp
-  have hPleH : P ≤ H := hPleF.trans hHF
-  have hPleA : P ≤ A := hPleF.trans hFA
-  have hEF : E ≤ Subgroup.centralizer (F : Set G) :=
-    (Subgroup.commutator_eq_bot_iff_le_centralizer
-      (H₁ := E) (H₂ := F)).mp (layer_centralizes_fitting A)
-  have hZF : Subgroup.centralizer (F : Set G) ≤ Z :=
-    Subgroup.centralizer_le (show (P : Set G) ⊆ (F : Set G) from hPleF)
-  have hEcentral : E ≤ Z := hEF.trans hZF
-  have hHnormP : H ≤ Subgroup.normalizer (P : Set G) := by
-    refine (Subgroup.le_normalizer_iff).mpr ?_
-    intro h hh z hz
-    exact (qCoreOf_normal_in A p).2 h (hHA hh) z hz
-  have hKleH : K ≤ H := inf_le_left
-  have hKnormal : (K.subgroupOf H).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff hKleH]
-    intro x h hx hh
-    have hxH : x ∈ H := hx.1
-    have hxZ : x ∈ Z := hx.2
-    have hxZ' : x ∈ Subgroup.centralizer (P : Set G) := hxZ
-    have hmH : h * x * h⁻¹ ∈ H := H.mul_mem (H.mul_mem hh hxH) (H.inv_mem hh)
-    have hmZ : h * x * h⁻¹ ∈ Z := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      have hz' : h⁻¹ * z * h ∈ P :=
-        by simpa using
-          (Subgroup.le_set_normalizer_iff).1 hHnormP (h⁻¹) (H.inv_mem hh) z hz
-      have hkx : x * (h⁻¹ * z * h) = (h⁻¹ * z * h) * x :=
-        (Subgroup.mem_centralizer_iff.mp hxZ' (h⁻¹ * z * h) hz').symm
-      have hmain : (h * x * h⁻¹) * z = z * (h * x * h⁻¹) := by
-        calc
-          (h * x * h⁻¹) * z = h * (x * (h⁻¹ * z * h)) * h⁻¹ := by group
-          _ = h * ((h⁻¹ * z * h) * x) * h⁻¹ := by rw [hkx]
-          _ = z * (h * x * h⁻¹) := by group
-      exact hmain.symm
-    exact ⟨hmH, hmZ⟩
-  let π : H →* H ⧸ K.subgroupOf H := QuotientGroup.mk' (K.subgroupOf H)
-  have hKmap : (K.subgroupOf H).map π = ⊥ := by
-    apply (Subgroup.map_eq_bot_iff (H := K.subgroupOf H) (f := π)).2
-    intro x hx
-    simpa [π, QuotientGroup.ker_mk'] using hx
-  have hPsub : IsPGroup p (P.subgroupOf H) :=
-    (qCoreOf_isPGroup A p).of_equiv (Subgroup.subgroupOfEquivOfLe hPleH).symm
-  have hPm : IsPGroup p ((P.subgroupOf H).map π) :=
-    IsPGroup.map hPsub π
-  have hFleKP : F ≤ K ⊔ P := by
-    change fittingSubgroupOf A ≤ K ⊔ P
-    rw [fstar_fittingSubgroupOf_eq_iSup_qCoreOf A]
-    refine iSup_le ?_
-    intro q
-    by_cases hqp : q.1.1 = p
-    · rw [hqp]
-      exact le_sup_right
-    · have hqprime : q.1.1.Prime := Nat.prime_of_mem_primeFactors q.1.2
-      have hQleZ : qCoreOf A q.1.1 ≤ Z :=
-        fstar_qCoreOf_centralizer_of_ne A hp hqprime (by
-          intro hpq
-          exact hqp hpq.symm)
-      have hQleH : qCoreOf A q.1.1 ≤ H :=
-        (fstar_qCoreOf_le_fittingSubgroupOf A q.1.1 hqprime).trans hHF
-      exact le_trans (le_inf hQleH hQleZ) le_sup_left
-  have hFm_le : (F.subgroupOf H).map π ≤ (P.subgroupOf H).map π := by
-    calc
-      (F.subgroupOf H).map π ≤ ((K ⊔ P).subgroupOf H).map π :=
-        Subgroup.map_mono (f := π) (Subgroup.subgroupOf_mono H hFleKP)
-      _ = ((K.subgroupOf H ⊔ P.subgroupOf H).map π) := by
-        rw [Subgroup.subgroupOf_sup hKleH hPleH]
-      _ = (P.subgroupOf H).map π := by
-        rw [Subgroup.map_sup, hKmap]
-        simp
-  have hFm : IsPGroup p ((F.subgroupOf H).map π) :=
-    IsPGroup.to_le hPm hFm_le
-  have hEm : IsPGroup p ((E.subgroupOf H).map π) := by
-    have hEmap : (E.subgroupOf H).map π = ⊥ := by
-      apply (Subgroup.map_eq_bot_iff (H := E.subgroupOf H) (f := π)).2
-      intro e he
-      have heH : e.1 ∈ H := hHE (Subgroup.mem_subgroupOf.mp he)
-      have heZ : e.1 ∈ Z := hEcentral (Subgroup.mem_subgroupOf.mp he)
-      have heK : (e : G) ∈ K := ⟨heH, heZ⟩
-      simpa [π, QuotientGroup.ker_mk'] using (Subgroup.mem_subgroupOf).mpr heK
-    rw [hEmap]
-    exact IsPGroup.of_bot
-  have htop_eq : (⊤ : Subgroup H) = F.subgroupOf H ⊔ E.subgroupOf H := by
-    rw [← Subgroup.subgroupOf_self H]
-    change (F ⊔ E).subgroupOf H = F.subgroupOf H ⊔ E.subgroupOf H
-    exact Subgroup.subgroupOf_sup hHF hHE
-  have hQ : IsPGroup p ((⊤ : Subgroup H).map π) := by
-    rw [htop_eq, Subgroup.map_sup]
-    have hEmap : (E.subgroupOf H).map π = ⊥ := by
-      apply (Subgroup.map_eq_bot_iff (H := E.subgroupOf H) (f := π)).2
-      intro e he
-      have heH : e.1 ∈ H := hHE (Subgroup.mem_subgroupOf.mp he)
-      have heZ : e.1 ∈ Z := hEcentral (Subgroup.mem_subgroupOf.mp he)
-      have heK : (e : G) ∈ K := ⟨heH, heZ⟩
-      simpa [π, QuotientGroup.ker_mk'] using (Subgroup.mem_subgroupOf).mpr heK
-    have : ((E.subgroupOf H).map π).Normal := by
-      rw [hEmap]
-      infer_instance
-    exact IsPGroup.to_sup_of_normal_right hFm hEm
-  have hQquot : IsPGroup p (H ⧸ K.subgroupOf H) := by
-    have htopmap : (⊤ : Subgroup H).map π = ⊤ :=
-      Subgroup.map_top_of_surjective π (QuotientGroup.mk'_surjective (K.subgroupOf H))
-    have hQtop : IsPGroup p (⊤ : Subgroup (H ⧸ K.subgroupOf H)) := by
-      rw [← htopmap]
-      exact hQ
-    exact hQtop.of_equiv Subgroup.topEquiv
-  have hRes : pResidualOf H p ≤ K :=
-    fstar_pResidualOf_le_of_quotient_isPGroup H K p hp hKleH hKnormal hQquot
-  exact hRes.trans inf_le_right
-
 /-!
 ## Residual Thompson-lemma assembly — status
 
@@ -347,5 +182,28 @@ false as stated.  `Bender1970_17ii` currently imports this module for
 `residual_commutator_assembly`; that import must be re-routed to a future
 assembly lemma (see `tasks/gw-bender1970-17.md` Route Ledger).
 -/
+
+end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- `O^p(F*(A))` is normal in `A`. -/
+public theorem pResidualOf_generalizedFitting_isNormalIn
+    {G : Type u} [Group G] [Finite G]
+    (A : Subgroup G) (p : ℕ) :
+    IsNormalIn (pResidualOf (generalizedFittingSubgroupOf A) p) A := by
+  let R : Subgroup G := pResidualOf (generalizedFittingSubgroupOf A) p
+  have hKmap : (R.subgroupOf (generalizedFittingSubgroupOf A)).map
+      (generalizedFittingSubgroupOf A).subtype = R :=
+    Subgroup.map_subgroupOf_eq_of_le (pResidualOf_le (generalizedFittingSubgroupOf A) p)
+  have h := characteristic_subgroupOf_map_normal_in
+    (F := generalizedFittingSubgroupOf A)
+    (K := R.subgroupOf (generalizedFittingSubgroupOf A))
+    (pResidualOf_subgroupOf_characteristic (generalizedFittingSubgroupOf A) p)
+    (fstar_generalizedFittingSubgroupOf_isNormalIn A)
+  simpa [R, hKmap] using h
 
 end CFSG.GorensteinWalter

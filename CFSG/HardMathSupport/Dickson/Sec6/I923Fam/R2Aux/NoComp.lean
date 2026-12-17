@@ -30,7 +30,7 @@ theorem noGLAP3_of_constrained {G : Type} [Group G] [Finite G] (D Q : Subgroup G
     exact (hcomm j hj n hn).symm
   have : Group.IsSolvable ↥A :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hAC)
-  have hne : A ≠ ⊥ := glaPComponent_ne_bot hA
+  have hne : A ≠ ⊥ := LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA
   have : Nontrivial ↥A := (Subgroup.nontrivial_iff_ne_bot A).2 hne
   have hperf : ⁅A, A⁆ = A := glaPComponent_perfect hA
   have : Group.IsPerfect ↥A := Subgroup.isPerfect_iff.mpr hperf

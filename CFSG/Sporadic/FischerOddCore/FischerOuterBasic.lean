@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.FischerOddCore.Fi24R2Order
 public import CFSG.Sporadic.FischerOddCore.NoCompLemmas
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -15,27 +18,13 @@ section Components
 
 variable {H : Type*} [Group H]
 
-theorem le_of_isPerfect_of_isSolvable_quotient {N : Subgroup H} [N.Normal]
-    (hsolv : Group.IsSolvable (H ⧸ N)) {B : Subgroup H} (hB : Group.IsPerfect B) : B ≤ N := by
-  have := hsolv
-  have := hB
-  have hp : Group.IsPerfect (B.map (QuotientGroup.mk' N)) := Group.IsPerfect.map _
-  have hbot : B.map (QuotientGroup.mk' N) = ⊥ := by
-    by_contra hne
-    have : Nontrivial (B.map (QuotientGroup.mk' N)) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
-    exact Group.IsPerfect.not_isSolvable (B.map (QuotientGroup.mk' N)) inferInstance
-  intro b hb
-  have : QuotientGroup.mk' N b ∈ B.map (QuotientGroup.mk' N) := ⟨b, hb, rfl⟩
-  rw [hbot, Subgroup.mem_bot] at this
-  exact (QuotientGroup.eq_one_iff b).1 this
-
 theorem card_quotient_center_of_component_of_normal_simple [Finite H] {N : Subgroup H}
     [N.Normal] (hsolv : Group.IsSolvable (H ⧸ N)) (hN : IsSimpleGroup N)
     (hNc : ∃ a b : N, a * b ≠ b * a) {B : Subgroup H} (hB : IsComponent B) :
     Nat.card (B ⧸ Subgroup.center B) = Nat.card N := by
-  have hle : B ≤ N := le_of_isPerfect_of_isSolvable_quotient hsolv hB.1.1
+  have hle : B ≤ N := perfect_le_of_solvable_quotient hsolv hB.1.1
   have hB' := component_overgroup hB hle
-  rw [card_quotient_center_mulEquiv (Subgroup.subgroupOfEquivOfLe hle).symm]
+  rw [card_quotient_center_congr (Subgroup.subgroupOfEquivOfLe hle).symm]
   refine card_quotient_center_of_component_simple (MonoidHom.id N) Function.surjective_id ?_ hN
     hNc hB'
   rw [(MonoidHom.ker_eq_bot_iff _).2 Function.injective_id]
@@ -303,36 +292,21 @@ section Transport
 
 variable {G Q : Type*} [Group G] [Group Q]
 
-theorem congr_apply_apply (e : G ≃* Q) (α : MulAut G) (x : Q) :
-    MulAut.congr e α x = e (α (e.symm x)) := rfl
-
 @[expose] def fixSubCongr (e : G ≃* Q) (α : MulAut G) :
     fixSub α ≃* fixSub (MulAut.congr e α) where
   toFun g := ⟨e g, by
     show MulAut.congr e α (e g) = e g
-    rw [congr_apply_apply, MulEquiv.symm_apply_apply]
+    rw [congr_apply', MulEquiv.symm_apply_apply]
     exact congrArg e g.2⟩
   invFun h := ⟨e.symm h, by
     have h2 : MulAut.congr e α h = h := h.2
-    rw [congr_apply_apply] at h2
+    rw [congr_apply'] at h2
     show α (e.symm h) = e.symm h
     have h3 := congrArg e.symm h2
     rwa [MulEquiv.symm_apply_apply] at h3⟩
   left_inv g := Subtype.ext (e.symm_apply_apply (g : G))
   right_inv h := Subtype.ext (e.apply_symm_apply (h : Q))
   map_mul' x y := Subtype.ext (map_mul e (x : G) (y : G))
-
-theorem congr_mem_inner_iff (e : G ≃* Q) (α : MulAut G) :
-    MulAut.congr e α ∈ inner Q ↔ α ∈ inner G := by
-  constructor
-  · rintro ⟨q, hq⟩
-    refine ⟨e.symm q, MulEquiv.ext fun g => e.injective ?_⟩
-    have h := congrArg (fun β : MulAut Q => β (e g)) hq
-    simp only [MulAut.conj_apply, congr_apply_apply, MulEquiv.symm_apply_apply] at h
-    rw [MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, h]
-  · rintro ⟨g, rfl⟩
-    refine ⟨e g, MulEquiv.ext fun q => ?_⟩
-    simp only [MulAut.conj_apply, congr_apply_apply, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 theorem congr_mul_self (e : G ≃* Q) (α : MulAut G) (h : α * α = 1) :
     MulAut.congr e α * MulAut.congr e α = 1 := by

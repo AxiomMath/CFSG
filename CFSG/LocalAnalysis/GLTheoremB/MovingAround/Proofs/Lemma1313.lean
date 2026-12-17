@@ -13,14 +13,6 @@ section Basic
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem coprime_card_glaPPrimeCoreOf (p : ℕ) [Fact p.Prime] (H : Subgroup G) :
-    Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p H)) := by
-  have h1 : Nat.card ↥(GLAPPrimeCoreOf p H) = Nat.card ↥(GLAPPrimeCore p ↥H) := by
-    unfold GLAPPrimeCoreOf
-    exact Subgroup.card_map_of_injective (f := H.subtype) Subtype.val_injective
-  rw [h1]
-  exact CFSG.pPrimeCore_coprime_card
-
 theorem le_glaPPrimeCore_of_normal {p : ℕ} (H : Type) [Group H] [Finite H] {K : Subgroup H}
     (hK : K.Normal) (hcop : Nat.Coprime p (Nat.card K)) : K ≤ GLAPPrimeCore p H := by
   unfold GLAPPrimeCore CFSG.pPrimeCore
@@ -59,12 +51,6 @@ theorem mem_normalizer_glaPPrimeCoreOf {p : ℕ} {L0 : Subgroup G} {x : G} (hx :
     rw [← glaPPrimeCoreOf_gLBConj, hN]
   rw [← mem_gLBConj, h2]
 
-omit [Finite G] in
-theorem glaPPrimeCoreOf_le_self {p : ℕ} (H : Subgroup G) : GLAPPrimeCoreOf p H ≤ H := by
-  unfold GLAPPrimeCoreOf
-  rintro _ ⟨k, -, rfl⟩
-  exact k.2
-
 theorem cover_centralizer {p : ℕ} [Fact p.Prime] {L0 : Subgroup G} {b : G}
     (hbord : orderOf b = p) (hnorm : GLBConj b L0 = L0)
     (hcomm : ∀ x ∈ L0, b * x * b⁻¹ * x⁻¹ ∈ GLAPPrimeCoreOf p L0) :
@@ -74,14 +60,14 @@ theorem cover_centralizer {p : ℕ} [Fact p.Prime] {L0 : Subgroup G} {b : G}
   have hd : IsPGroup p (Subgroup.zpowers b) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hbord, pow_one])
   have hVp : ¬ p ∣ Nat.card ↥(GLAPPrimeCoreOf p L0) :=
-    (Nat.Prime.coprime_iff_not_dvd (Fact.out)).1 (coprime_card_glaPPrimeCoreOf p L0)
+    (Nat.Prime.coprime_iff_not_dvd (Fact.out)).1 (GLTheoremA.S9.basic_coprime_glaPPrimeCoreOf p L0)
   have hdV : b ∈ Subgroup.normalizer ((GLAPPrimeCoreOf p L0 : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro n
     rw [← mem_gLBConj, glaPPrimeCoreOf_gLBConj_eq hnorm]
   have hxV := mem_normalizer_glaPPrimeCoreOf (p := p) hx
   obtain ⟨v, hv, hxv⟩ := exists_mul_mem_centralizer hd hVp hdV hxV (hcomm x hx)
-  have hvL : v ∈ L0 := glaPPrimeCoreOf_le_self L0 hv
+  have hvL : v ∈ L0 := HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le L0 hv
   refine ⟨x * v, ⟨L0.mul_mem hx hvL, hxv⟩, v⁻¹, (GLAPPrimeCoreOf p L0).inv_mem hv, ?_⟩
   simp
 
@@ -146,9 +132,9 @@ theorem barOf_glaPLayer_inf_cent_iso {p : ℕ} [Fact p.Prime] {L0 : Subgroup G} 
   let e1 : (↥Y ⧸ GLAPPrimeCore p ↥Y) ≃* (↥L0 ⧸ GLAPPrimeCore p ↥L0) :=
     (QuotientGroup.quotientMulEquivOfEq hker).trans (QuotientGroup.quotientKerEquivOfSurjective f hsurj)
   have hYq : CFSG.Open.IsQuasisimple (↥Y ⧸ GLAPPrimeCore p ↥Y) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e1.symm hquasi
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e1.symm hquasi
   have hYqTop : CFSG.Open.IsQuasisimple (↥(⊤ : Subgroup (↥Y ⧸ GLAPPrimeCore p ↥Y))) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.topEquiv : ↥(⊤ : Subgroup (↥Y ⧸ GLAPPrimeCore p ↥Y)) ≃* (↥Y ⧸ GLAPPrimeCore p ↥Y)).symm
       hYq
   obtain ⟨K, hKc, hKtop⟩ := exists_glaPComponent_barX_eq (p := p) Y
@@ -236,29 +222,6 @@ theorem gLBConj_gLBConj_mul' (q g : G) (H : Subgroup G) :
   have e : g * q * y * (g * q)⁻¹ = g * (q * y * q⁻¹) * g⁻¹ := by group
   rw [e]
 
-omit [Finite G] in
-theorem L1of_gLBConj_eq_of_mem_istar {p : ℕ} {M D L0 : Subgroup G} {q : G}
-    (hq : q ∈ Istar p M D) :
-    GLBConj q (L1of p M D L0) = L1of p M D L0 := by
-  apply le_antisymm
-  · unfold L1of
-    rw [gLBConj_iSup_eq]
-    refine iSup_le fun g => ?_
-    by_cases hg : g ∈ Istar p M D
-    · rw [iSup_pos hg, gLBConj_gLBConj_mul']
-      exact le_iSup₂_of_le (g * q) ((Istar p M D).mul_mem hg hq) le_rfl
-    · rw [iSup_neg hg]
-      unfold GLBConj
-      rw [Subgroup.map_bot]
-      exact bot_le
-  · unfold L1of
-    refine iSup₂_le fun g hg => ?_
-    have e : GLBConj g L0 = GLBConj q (GLBConj (g * q⁻¹) L0) := by
-      rw [gLBConj_gLBConj_mul', mul_assoc, inv_mul_cancel, mul_one]
-    rw [e]
-    exact gLBConj_mono q (le_iSup₂_of_le (g * q⁻¹) ((Istar p M D).mul_mem hg ((Istar p M D).inv_mem hq))
-      le_rfl)
-
 theorem glbConj_eq_of_pComp {p : ℕ} [Fact p.Prime] {I P L0 L1 : Subgroup G} {b : G}
     (hL0P : GLAPComponent p P L0) (hPI : P ≤ I)
     (hPb : GLBConj b P = P) (hL0L1 : L0 ≤ L1) (hbL1 : GLBConj b L1 = L1)
@@ -270,7 +233,7 @@ theorem glbConj_eq_of_pComp {p : ℕ} [Fact p.Prime] {I P L0 L1 : Subgroup G} {b
     have := glaPComponent_gLBConj hL0P b
     rwa [hPb] at this
   have hL0P_le : L0 ≤ P := hL0P.1
-  have hcopL1 : Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p L1)) := coprime_card_glaPPrimeCoreOf p L1
+  have hcopL1 : Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p L1)) := GLTheoremA.S9.basic_coprime_glaPPrimeCoreOf p L1
   have hconjL1 : ∀ k ∈ GLBConj b L0, k ∈ L1 := by
     intro k hk
     have h := gLBConj_mono b hL0L1 hk
@@ -314,7 +277,7 @@ theorem comm_mem_glaPPrimeCoreOf {p : ℕ} [Fact p.Prime] {L0 L1 : Subgroup G} {
   have hz : b * x * b⁻¹ * x⁻¹ ∈ L0 := L0.mul_mem hbx (L0.inv_mem hx)
   exact mem_glaPPrimeCoreOf_of_mem_of_normalized (I := L1) (P := L0) (N := GLAPPrimeCoreOf p L1)
     hL0L1 (fun q hq => gLBConj_eq_of_mem_normalizer (mem_normalizer_glaPPrimeCoreOf (p := p) hq))
-    (coprime_card_glaPPrimeCoreOf p L1) hO1 hz
+    (GLTheoremA.S9.basic_coprime_glaPPrimeCoreOf p L1) hO1 hz
 
 theorem covering_data {p : ℕ} [Fact p.Prime] {L0 : Subgroup G} {b : G}
     (hbord : orderOf b = p) (hnorm : GLBConj b L0 = L0)
@@ -378,9 +341,9 @@ theorem covering_data {p : ℕ} [Fact p.Prime] {L0 : Subgroup G} {b : G}
   let e1 : (↥Y ⧸ GLAPPrimeCore p ↥Y) ≃* (↥L0 ⧸ GLAPPrimeCore p ↥L0) :=
     (QuotientGroup.quotientMulEquivOfEq hker).trans (QuotientGroup.quotientKerEquivOfSurjective f hsurj)
   have hYq : CFSG.Open.IsQuasisimple (↥Y ⧸ GLAPPrimeCore p ↥Y) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e1.symm hquasi
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e1.symm hquasi
   have hYqTop : CFSG.Open.IsQuasisimple (↥(⊤ : Subgroup (↥Y ⧸ GLAPPrimeCore p ↥Y))) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.topEquiv : ↥(⊤ : Subgroup (↥Y ⧸ GLAPPrimeCore p ↥Y)) ≃* (↥Y ⧸ GLAPPrimeCore p ↥Y)).symm
       hYq
   obtain ⟨K, hKc, hKtop⟩ := exists_glaPComponent_barX_eq (p := p) Y
@@ -419,7 +382,7 @@ theorem isQuasisimple_barOf_of_pComp {p : ℕ} [Fact p.Prime] {P L0 : Subgroup G
     (hL0P : GLAPComponent p P L0) : CFSG.Open.IsQuasisimple (barOf p L0) := by
   have e : barOf p L0 ≃* ↥(barX p P L0) := quotEquivBarX (Fact.out : Nat.Prime p) hL0P.1 hL0P.2.1
   have hc : CFSG.Open.IsComponentOf (barX p P L0) ⊤ := hL0P.2.2.1
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hc.2.2
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hc.2.2
 
 omit [Finite G] in
 theorem mem_normalizer_of_centBar {p : ℕ} {X L : Subgroup G} {c : G} (hc : c ∈ centBar p X L) :
@@ -459,16 +422,6 @@ theorem gLBConj_centralizer_singleton_of_comm {d b : G} (hbd : d * b = b * d) :
       _ = b * y * (b⁻¹ * d) := by rw [hdb']
       _ = b * y * b⁻¹ * d := by group
 
-omit [Finite G] in
-theorem le_L1of' {p : ℕ} {M D L0 : Subgroup G} : L0 ≤ L1of p M D L0 := by
-  refine le_iSup₂_of_le (1 : G) (Istar p M D).one_mem ?_
-  exact le_of_eq (gLBConj_eq_of_mem_normalizer (one_mem _)).symm
-
-omit [Finite G] in
-theorem piLayer_le_self' (p : ℕ) (H : Subgroup G) : piLayer p H ≤ H := by
-  unfold piLayer
-  exact iSup₂_le fun L hL => hL.1.1
-
 theorem setting_facts {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
     (h : Cex1310 G m p B M E A D T R L0 d) {U : Subgroup G} (hU : IsU1312 p B M D L0 d U)
     {b : G} (hb : b ∈ centBar p U (L1of p M D L0)) (hb1 : b ≠ 1) :
@@ -497,14 +450,14 @@ theorem setting_facts {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
     rw [mem_gLBConj, Subgroup.mem_inf, Subgroup.mem_inf, hIiff, hCiff]
   have hPb : GLBConj b P = P := by
     rw [hPdef, ← piLayer_gLBConj, hH]
-  have hPI : P ≤ Istar p M D := (piLayer_le_self' p _).trans inf_le_left
-  have hL0L1 : L0 ≤ L1of p M D L0 := le_L1of'
+  have hPI : P ≤ Istar p M D := (piLayer_le p _).trans inf_le_left
+  have hL0L1 : L0 ≤ L1of p M D L0 := Sec13g.le_L1of
   have hbL1 : GLBConj b (L1of p M D L0) = L1of p M D L0 :=
     gLBConj_eq_of_mem_normalizer (mem_normalizer_of_centBar hb)
   have hN : ∀ q ∈ Istar p M D, GLBConj q (GLAPPrimeCoreOf p (L1of p M D L0)) =
       GLAPPrimeCoreOf p (L1of p M D L0) := by
     intro q hq
-    rw [← glaPPrimeCoreOf_gLBConj, L1of_gLBConj_eq_of_mem_istar hq]
+    rw [← glaPPrimeCoreOf_gLBConj, Lemma1312b.L1_conj_eq hq]
   have hcb : ∀ x ∈ L1of p M D L0, (b * x * b⁻¹)⁻¹ * x ∈ GLAPPrimeCoreOf p (L1of p M D L0) :=
     fun x hx => inv_mul_mem_glaPPrimeCoreOf_of_centBar hb hx
   have hcb' : ∀ x ∈ L1of p M D L0, (b⁻¹ * x * b)⁻¹ * x ∈ GLAPPrimeCoreOf p (L1of p M D L0) := by
@@ -521,7 +474,7 @@ theorem setting_facts {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
       unfold Istar
       exact iSup₂_le fun g hg => by
         exact (gLBConj_le_iff_of_mem hg _).2 (Iof_le_M p M D)
-    exact (hL0P.1.trans (piLayer_le_self' p _ |>.trans inf_le_left)).trans hI
+    exact (hL0P.1.trans (piLayer_le p _ |>.trans inf_le_left)).trans hI
   exact ⟨hbord, hbM, hbC, hnorm, hcomm, hL0M, isQuasisimple_barOf_of_pComp hL0P⟩
 
 theorem barOf_L0b_iso {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
@@ -578,7 +531,7 @@ theorem not_le_piOf_of_setting {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : 
     unfold piOf piStar
     exact le_iSup_of_le d (le_iSup_of_le h.hd.1 (le_iSup_of_le h.hd.2 le_sup_left))
   have hcov := barX_le_glaPLayer_inf_cent hL0M hL0core hbord hnorm hcomm hquasi
-  exact h.notCov (hcov.trans (Lemma1311.barX_mono' p (h1.trans hpiS)))
+  exact h.notCov (hcov.trans (barX_mono_of_le p (h1.trans hpiS)))
 
 end Setting
 
@@ -692,7 +645,7 @@ theorem not_le_M_of_setting {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
     have hL0bL : L0b ≤ L := by
       refine le_iSup₂_of_le (1 : G) (one_mem _) ?_
       exact le_of_eq (gLBConj_eq_of_mem_normalizer (one_mem _)).symm
-    have hle : barX p T L0 ≤ barX p T L := hcovT.trans (Lemma1311.barX_mono' p hL0bL)
+    have hle : barX p T L0 ≤ barX p T L := hcovT.trans (barX_mono_of_le p hL0bL)
     have hcent : barX p T L ≤ Subgroup.centralizer ((barX p T L0 : Subgroup _) : Set _) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcommT
     have hcommL0 : ∀ x ∈ barX p T L0, ∀ y ∈ barX p T L0, x * y = y * x := fun x hx y hy =>

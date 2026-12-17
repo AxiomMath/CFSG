@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.AS91Sec8KautZ
 public import CFSG.Quasithin.H13.AS91Sec6Defs
 public import CFSG.Quasithin.H13.AS91Sec8Uniq
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -36,7 +37,7 @@ theorem E_not_le_K : ¬ c.E ≤ c.K := by
   intro hE
   have hRE_K : c.R ⊔ c.E ≤ c.K := sup_le c.R_le_K hE
   obtain ⟨φ, hφs, hφk⟩ := c.K_quot
-  have hs := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  have hs := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   let N : Subgroup ↥c.K := (c.R ⊔ c.E).subgroupOf c.K
   have hNn : N.Normal :=
     ⟨fun n hn k => by

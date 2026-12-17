@@ -7,6 +7,7 @@ public import CFSG.GH74.Generic.S3.Lem26Z
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Recognition.Stroth.BenderFF
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -130,7 +131,7 @@ theorem eq_or_mem_pCoreOf_of_normal {H K : Subgroup G} {q : ℕ}
           rw [map_mul, map_inv, hyx, inv_mul_cancel]
         exact (QuotientGroup.eq_one_iff (N := pCore 2 ↥H)
           (x := y⁻¹ * (⟨x, hx⟩ : ↥H))).mp hq
-      exact (CFSG.mem_openPCoreOf_iff (y⁻¹ * (⟨x, hx⟩ : ↥H))).mpr h1
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (y⁻¹ * (⟨x, hx⟩ : ↥H))).mpr h1
     have hxeq : x = (y : G) * ((y : G)⁻¹ * x) := by group
     rw [hxeq]
     exact K.mul_mem hyK (hQK hdiff)
@@ -158,7 +159,7 @@ theorem eq_or_mem_pCoreOf_of_normal {H K : Subgroup G} {q : ℕ}
     have hkR : (⟨k, hkH⟩ : ↥H) ∈ pCore 2 ↥H := by
       rw [← QuotientGroup.eq_one_iff]
       exact hz1
-    exact (CFSG.mem_openPCoreOf_iff (⟨k, hkH⟩ : ↥H)).mpr hkR
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨k, hkH⟩ : ↥H)).mpr hkR
 
 theorem eq_of_forall_pow_mem {H K : Subgroup G} {q : ℕ}
     (hX : IsSzU3Quot (oTwoQuot ↥H) q) (hKH : K ≤ H)
@@ -174,7 +175,7 @@ theorem eq_of_forall_pow_mem {H K : Subgroup G} {q : ℕ}
   have : Kq.Normal :=
     Subgroup.Normal.map hKnorm _ (QuotientGroup.mk'_surjective _)
   have hKqtop : Kq = ⊤ := by
-    refine CFSG.Quasithin.MS93.S36.eq_top_of_perfect_of_pow_mem Kq ?_
+    refine eq_top_of_perfect_of_pow_mem Kq ?_
     intro z
     obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective z
     obtain ⟨n, hn⟩ := h2 h h.2
@@ -195,7 +196,7 @@ theorem eq_of_forall_pow_mem {H K : Subgroup G} {q : ℕ}
         rw [map_mul, map_inv, hyx, inv_mul_cancel]
       exact (QuotientGroup.eq_one_iff (N := pCore 2 ↥H)
         (x := y⁻¹ * (⟨x, hx⟩ : ↥H))).mp hq
-    exact (CFSG.mem_openPCoreOf_iff (y⁻¹ * (⟨x, hx⟩ : ↥H))).mpr h1
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (y⁻¹ * (⟨x, hx⟩ : ↥H))).mpr h1
   have hxeq : x = (y : G) * ((y : G)⁻¹ * x) := by group
   rw [hxeq]
   exact K.mul_mem hyK (hQK hdiff)

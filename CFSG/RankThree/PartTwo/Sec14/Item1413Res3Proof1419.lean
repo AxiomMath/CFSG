@@ -110,12 +110,6 @@ theorem exists_lA_of_moved
         norm_num)).false (φ.symm.trans χ)
   · exact Or.inr (Or.inr hM12)
 
-omit [Finite G] in
-theorem le_centralizer_of_mem_inf {A R : Subgroup G} {x : G}
-    (hx : x ∈ A ⊓ Subgroup.centralizer (R : Set G)) :
-    R ≤ Subgroup.centralizer ({x} : Set G) := fun r hr =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hx.2 r hr)
-
 end Proof1413Res3
 
 theorem item1419R_of_parts (h1 : Item1419OneR) (h2 : Item1419TwoR) : Item1419R :=

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.B53FFJImage
 public import CFSG.Quasithin.Background.C124B2102
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DI
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5EFF
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -40,7 +43,7 @@ theorem b53Hyp_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX615 T L
   have hS : SQTKGroup ↥(borelL T L ⊔ H) := ⟨hq, hk⟩
   have hO2 : pCoreOf 2 (convHom hU (borelL T L ⊔ H) hXN).range = ⊥ := by
     rw [range_convHom]
-    exact C124.pCoreOf_autI_eq_bot hU c.U_red_ch615.2.2
+    exact C1Pack.pCoreOf_autI_eq_bot hU c.U_red_ch615.2.2
   have := FFJImage.b53Hyp_ffJ_range hS (convHom hU (borelL T L ⊔ H) hXN) hO2
   rwa [range_convHom] at this
 
@@ -89,7 +92,7 @@ theorem le_ffJ_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX615 T L
     · have hoff := offenderImages_isFFStarOffender hU hUT (hTX.trans hXN) ⟨A, ⟨hA, hAC⟩, rfl⟩
       have hoff' : IsFFStarOffender (autI hU X) (autI hU A) :=
         ⟨hoff.1.trans (autI_mono hU hTX), hoff.2.1, hoff.2.2.1, hoff.2.2.2⟩
-      exact B6.le_ffJ hoff' (convI_mem_autI hU ha haN)
+      exact B19.le_ffJ hoff' (convI_mem_autI hU ha haN)
   refine ⟨autI_le_of_le_preI615 hJ, autI_le_of_le_preI615 ?_⟩
   rw [← c.JK, Subgroup.commutator_le]
   intro k hk j hj
@@ -142,7 +145,7 @@ theorem borelL_le_normalizer_of_autI_ch615 {T L H : Subgroup G}
   have hbX : b ∈ X := Subgroup.mem_sup_left hb
   have hbC : b ∈ Subgroup.normalizer (C : Set G) := le_normalizer_cXU615 hbX
   have hbU : b ∈ Subgroup.normalizer (UX615 T L H : Set G) := hXN hbX
-  apply mem_normalizer_of_conj_mem_ch6
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   have hx' : x ∈ ((K ⊔ C : Subgroup G) : Set G) := hx
   rw [hKCeq] at hx'
@@ -171,16 +174,6 @@ theorem borelL_le_normalizer_of_autI_ch615 {T L H : Subgroup G}
 theorem sign_eq_one_iff_ch615 :
     ∀ σ : Equiv.Perm (Fin 3), Equiv.Perm.sign σ = 1 ↔ σ ^ 3 = 1 := by decide
 
-theorem mem_alternatingGroup_iff_ch615 (σ : Equiv.Perm (Fin 3)) :
-    σ ∈ alternatingGroup (Fin 3) ↔ σ ^ 3 = 1 := by
-  rw [Equiv.Perm.mem_alternatingGroup, sign_eq_one_iff_ch615]
-
-theorem pow_six_perm3_ch615 : ∀ σ : Equiv.Perm (Fin 3), σ ^ 6 = 1 := by decide
-
-theorem card_alternatingGroup_three_ch615 : Nat.card (alternatingGroup (Fin 3)) = 3 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 namespace Cx615C
 
 theorem not_b56Case2_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX615 T L H))
@@ -200,17 +193,17 @@ theorem not_b56Case2_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX6
     intro g hg
     constructor
     · rintro ⟨x, ⟨σ, hσ, rfl⟩, rfl⟩
-      have hσ3 := (mem_alternatingGroup_iff_ch615 σ).mp hσ
+      have hσ3 := (perm3_mem_alternating_iff σ).mp hσ
       have : (e.symm σ) ^ 3 = 1 := by rw [← map_pow]; simp [hσ3]
       simpa using congrArg Subtype.val this
     · intro h3
       have hg3 : (⟨g, hg⟩ : ↥Gs) ^ 3 = 1 := Subtype.ext (by simpa using h3)
       refine ⟨⟨g, hg⟩, ⟨e ⟨g, hg⟩, ?_, by simp⟩, rfl⟩
       show e ⟨g, hg⟩ ∈ alternatingGroup (Fin 3)
-      rw [mem_alternatingGroup_iff_ch615, ← map_pow, hg3, map_one]
+      rw [perm3_mem_alternating_iff, ← map_pow, hg3, map_one]
   have hodd3 : ∀ g ∈ Gs, Odd (orderOf g) → g ^ 3 = 1 := by
     intro g hg hodd
-    have h6 : (⟨g, hg⟩ : ↥Gs) ^ 6 = 1 := e.injective (by rw [map_pow, pow_six_perm3_ch615, map_one])
+    have h6 : (⟨g, hg⟩ : ↥Gs) ^ 6 = 1 := e.injective (by rw [map_pow, perm_three_pow_six, map_one])
     have h6' : g ^ 6 = 1 := by simpa using congrArg Subtype.val h6
     have hd : orderOf g ∣ 2 * 3 := orderOf_dvd_of_pow_eq_one h6'
     exact orderOf_dvd_iff_pow_eq_one.mp
@@ -229,7 +222,7 @@ theorem not_b56Case2_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX6
     exact Odd.of_dvd_nat hxodd this
   have hA3card : Nat.card A3 = 3 := by
     rw [hA3, Subgroup.card_map_of_injective Gs.subtype_injective,
-      Subgroup.card_map_of_injective e.symm.injective, card_alternatingGroup_three_ch615]
+      Subgroup.card_map_of_injective e.symm.injective, CFSG.Quasithin.C1GN.alt3_card]
   have hKeq : autI hU (oTwoUpper H) = A3 := by
     have hdvd : Nat.card (autI hU (oTwoUpper H)) ∣ 3 := hA3card ▸ Subgroup.card_dvd_of_le hKA
     have hne : Nat.card (autI hU (oTwoUpper H)) ≠ 1 := fun h1 =>

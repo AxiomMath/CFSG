@@ -138,7 +138,7 @@ private theorem toLin'_mulAutMat (n : ℕ) (f : MulAut (Multiplicative (Fin n �
     (u : Fin n → ZMod 2) :
     Matrix.toLin' (mulAutMat n f) u = Multiplicative.toAdd (f (Multiplicative.ofAdd u)) := by
   simp only [mulAutMat, MonoidHom.coe_mk, OneHom.coe_mk]
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   rfl
 
 private theorem irredAct_rhoC11_autPerm :
@@ -191,7 +191,7 @@ private theorem irredAct_rhoC10_mog22 :
       have h1 : (rep10b g).map (RingHom.id (ZMod 2)) = rep10b g := by
         ext i j
         rfl
-      rw [matrixBaseChange_apply, h1, rep10b_apply, ← Matrix.toLin'_apply, toLin'_mulAutMat]
+      rw [matrixBaseChange_apply, h1, rep10b_apply, ← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', toLin'_mulAutMat]
       exact hU g u hu⟩
   have := isIrreducible_rep10b (RingHom.id (ZMod 2))
   rcases IsSimpleOrder.eq_bot_or_eq_top S with h0 | h0
@@ -208,7 +208,7 @@ private theorem irredAct_rho10_mog22 :
       have h1 : (rep10a g).map (RingHom.id (ZMod 2)) = rep10a g := by
         ext i j
         rfl
-      rw [matrixBaseChange_apply, h1, rep10a_apply, ← Matrix.toLin'_apply, toLin'_mulAutMat]
+      rw [matrixBaseChange_apply, h1, rep10a_apply, ← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', toLin'_mulAutMat]
       exact hU g u hu⟩
   have := isIrreducible_rep10a (RingHom.id (ZMod 2))
   rcases IsSimpleOrder.eq_bot_or_eq_top S with h0 | h0

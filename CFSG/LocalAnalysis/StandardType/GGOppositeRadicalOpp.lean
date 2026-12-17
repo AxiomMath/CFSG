@@ -114,7 +114,7 @@ theorem det_mat : D.mat.det = 1 := by
   have hblk : D.mat.toSquareBlock (fun c => OrderDual.toDual (D.idx c)) x = 1 := by
     ext ⟨r, hr⟩ ⟨s, hs⟩
     have hrs : D.idx r = D.idx s := OrderDual.toDual.injective (hr.trans hs.symm)
-    rw [Matrix.toSquareBlock_def, Matrix.of_apply]
+    rw [Matrix.toSquareBlock_def, Matrix.toBlock_apply]
     change D.mat r s = _
     rw [D.mat_apply_of_not_lt (by omega)]
     simp only [Matrix.one_apply, Subtype.mk.injEq]

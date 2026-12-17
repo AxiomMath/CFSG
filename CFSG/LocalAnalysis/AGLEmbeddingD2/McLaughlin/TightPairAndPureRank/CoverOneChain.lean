@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverOneTorus
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverOneParab
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,7 +55,7 @@ theorem false_short_chain (h : BorelQuotient D n H π 3) (h4 : 4 ≤ Nat.card F)
     obtain ⟨hxV, hxT⟩ := hx
     have hcomm : ∀ x ∈ rankOne D.rootGroup j₀ ⊔ rankOne D.rootGroup j₁,
         ∀ c ∈ rankOne D.rootGroup s, x * c = c * x :=
-      Lie.commute_sup_of (commutes_rankOne_of_cartan_eq_zero h.extras h0s hc0s)
+      comm_sup_left (commutes_rankOne_of_cartan_eq_zero h.extras h0s hc0s)
         (commutes_rankOne_of_cartan_eq_zero h.extras h1s hc1s)
     exact hs.eq_one_of_central h4 (hTL hxT) fun g hg => hcomm x hxV g hg
   have key : ∀ (C C' : Subgroup Y), SolvFree C → SolvFree C' →

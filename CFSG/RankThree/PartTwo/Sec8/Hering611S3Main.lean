@@ -22,6 +22,8 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -92,7 +94,7 @@ theorem kF611J3_of (h45 : Sec4.Item4_5) (hJ3 : J3TwoLocalInput) : KF611J3 := by
   have hKd := C.K_le_centralizer
   have hKcomp := C.mem_thetaComponentsAt_K
   have hZ : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    center_eq_bot_of_mulEquiv_J3 e
+    center_eq_bot_of_certificate3169 e
   have hin : ∀ γ : MulAut (K ⧸ aschbacherSolvableCore 3 K), γ ^ 3 = 1 → KFacts.IsInnerAut γ :=
     fun γ hγ => exists_conj_of_pow_three_J3 e γ hγ
   obtain ⟨k, j, hkA, hck, hk1, hk3, hkact⟩ := step1_general h45 C hZ hin
@@ -148,7 +150,7 @@ theorem kF611J3_of (h45 : Sec4.Item4_5) (hJ3 : J3TwoLocalInput) : KF611J3 := by
   set E' : Subgroup G := Subgroup.zpowers c ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers a with hE'
   have hE'A : E' ≤ A := sup_le (sup_le (Subgroup.zpowers_le.mpr hcA)
     (Subgroup.zpowers_le.mpr hdA)) (Subgroup.zpowers_le.mpr haA)
-  have hE'3 : IsPGroup 3 E' := Sec5.isPGroup_of_isElemAbelian (Sec5.isElemAbelian_of_le hAe hE'A)
+  have hE'3 : IsPGroup 3 E' := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (Sec5.isElemAbelian_of_le hAe hE'A)
   have hE'K : E' ≤ Subgroup.normalizer (K : Set G) := hE'A.trans hAK
   have hcE' : c ∈ E' := Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers c))
   have hdE' : d ∈ E' := Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers d))
@@ -235,7 +237,7 @@ theorem kF611J3_of (h45 : Sec4.Item4_5) (hJ3 : J3TwoLocalInput) : KF611J3 := by
   have hUnorm : ∀ i, Subgroup.normalizer (V i : Set G) ≤ Subgroup.normalizer (U i : Set G) :=
     fun i => by
       rw [hUi]
-      exact normalizer_le_normalizer_pCoreOf_centralizer (V i)
+      exact Sec17.Proof174Host.normalizer_le_normalizer_w (V i)
   have hy3 : ∀ m : ℕ, (c * a ^ m) ^ 3 = 1 := fun m => by
     have hcm : Commute c (a ^ m) := hAcomm c hcA (a ^ m) (A.pow_mem haA m)
     rw [hcm.mul_pow, hc3, one_mul, ← pow_mul, mul_comm, pow_mul, ha3, one_pow]
@@ -265,7 +267,7 @@ theorem kF611J3_of (h45 : Sec4.Item4_5) (hJ3 : J3TwoLocalInput) : KF611J3 := by
     have hR2 : IsPGroup 2 (U i ⊔ P : Subgroup G) := isPGroup_sup_of_le_normalizer (hU2 i) hP2 hPU
     have hE'R : ∀ x ∈ E', ∀ r ∈ (U i ⊔ P : Subgroup G), x * r * x⁻¹ ∈ (U i ⊔ P : Subgroup G) :=
       fun x hx r hr => (Subgroup.mem_normalizer_iff.mp
-        (mem_normalizer_sup (hUnorm i (hE'V i hx)) (hE'P hx)) r).mp hr
+        (mem_normalizer_sup_of_mem (hUnorm i (hE'V i hx)) (hE'P hx)) r).mp hr
     have hyN : c * a ^ m ∈ Subgroup.normalizer (K : Set G) := hAK hyA
     have hyP : c * a ^ m ∈ Subgroup.normalizer (P : Set G) := hE'P hyE'
     have haP : a ∈ Subgroup.normalizer (P : Set G) := hE'P haE'

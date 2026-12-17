@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.AS35CS63Aut
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 

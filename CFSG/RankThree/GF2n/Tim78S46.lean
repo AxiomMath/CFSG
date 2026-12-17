@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Tim78S45
 import CFSG.RankThree.GF2n.Tim77TI
 import CFSG.RankThree.GF2n.Tim78Involution
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -29,7 +32,7 @@ theorem T_le_conj_M_of_conj_B_le_P {g : G} (hBgP : conjSubgroup g B ≤ P) :
     intro h
     apply H.B_ne_bot
     apply Subgroup.eq_bot_of_card_eq
-    have := card_conjSubgroup g B
+    have := Stroth80.natCard_conjSubgroup g B
     rw [h, Subgroup.card_bot] at this
     exact this.symm
   have hx1' : x ≠ 1 := fun h => hx1 (Subtype.ext h)
@@ -62,7 +65,7 @@ theorem exists_mem_P_not_normalizer {g : G}
     have hcomm : ∀ p ∈ P, p * y = y * p := by
       intro p hp
       have hpN : p ∈ Subgroup.normalizer (conjSubgroup g B : Set G) :=
-        conjSubgroup_eq_self_iff.mp (hcon p hp)
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hcon p hp)
       have h1 : ⁅p, y⁆ ∈ conjSubgroup g B := by
         have e0 : ⁅p, y⁆ = (p * y * p⁻¹) * y⁻¹ := rfl
         rw [e0]
@@ -81,7 +84,7 @@ theorem exists_mem_P_not_normalizer {g : G}
     rwa [inf_conjSubgroup_eq_bot_of_isTI H.ti hBgB] at this
   apply H.B_ne_bot
   apply Subgroup.eq_bot_of_card_eq
-  have := card_conjSubgroup g B
+  have := Stroth80.natCard_conjSubgroup g B
   rw [hbot, Subgroup.card_bot] at this
   exact this.symm
 
@@ -128,7 +131,7 @@ theorem tim78_4_6_alpha (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInp
     by_contra hne
     obtain ⟨b, hbD, hbB, hb1⟩ := H.exists_mem_B_of_normalizes H.T_le_Q H.B_le_T
       H.M_le_normalizer_T (inf_le_left : T ⊓ Tg ≤ T) hne
-      (fun t ht => mem_normalizer_inf (Subgroup.le_normalizer ht) (hTNTg ht))
+      (fun t ht => ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTNTg ht))
     have : b ∈ B ⊓ Tg := ⟨hbB, hbD.2⟩
     rw [H.inf_B_conj_T_eq_bot hCen hU hBgB, Subgroup.mem_bot] at this
     exact hb1 this
@@ -189,7 +192,7 @@ theorem exists_swap (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) 
     intro hbot
     apply H.B_ne_bot
     apply Subgroup.eq_bot_of_card_eq
-    have := card_conjSubgroup h' B
+    have := Stroth80.natCard_conjSubgroup h' B
     rw [hbot, Subgroup.card_bot] at this
     exact this.symm
   obtain ⟨hα1, hα2⟩ := H.tim78_4_6_alpha hCen hU hh'M hh'E
@@ -222,12 +225,12 @@ theorem tim78_4_6_beta (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInpu
   have hWel : Assembly.IsElemAbelian 2 (B ⊔ Bg) :=
     Tim77.tim77_2_3 H.elemAb H.ti (by rw [H.normalizer_B]; exact hBgM)
   have hcomm : ∀ x ∈ B ⊔ Bg, ∀ y ∈ B ⊔ Bg, x * y = y * x := fun x hx y hy =>
-    comm_of_isElemAbelian hWel hx hy
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hWel hx hy
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp H.isPGroup_B
   have hWcard : Nat.card (B ⊔ Bg : Subgroup G) = 2 ^ (2 * n) := by
-    have := PartTwo.Sec6.card_sup_mul_card_inf (X := B) (N := Bg)
-      (le_normalizer_of_comm fun x hx y hy => H.commute_of_conj_le_M hBgM x hx y hy)
-    rw [hBBg, Subgroup.card_bot, mul_one, hn, hBgdef, card_conjSubgroup, hn, ← pow_add,
+    have := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := B) (N := Bg)
+      (shift_le_normalizer_of_comm fun x hx y hy => H.commute_of_conj_le_M hBgM x hx y hy)
+    rw [hBBg, Subgroup.card_bot, mul_one, hn, hBgdef, Stroth80.natCard_conjSubgroup, hn, ← pow_add,
       ← two_mul] at this
     exact this
   have hBaW : Ba ≤ B ⊔ Bg := H.conj_conj_le_sup hBgP haP
@@ -236,9 +239,9 @@ theorem tim78_4_6_beta (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInpu
     rw [inf_comm]
     exact inf_conjSubgroup_eq_bot_of_isTI (isTI_conjSubgroup H.ti g) haN
   have hsupW : Ba ⊔ Bg = B ⊔ Bg :=
-    sup_eq_of_inf_eq_bot hWel hWcard hBaW hBgW (by rw [hBadef, card_conjSubgroup, hBgdef,
-      card_conjSubgroup, hn]) (by rw [hBgdef, card_conjSubgroup, hn]) hBaBg
-  have hBgNBa : Bg ≤ Subgroup.normalizer (Ba : Set G) := le_normalizer_of_comm fun x hx y hy =>
+    sup_eq_of_inf_eq_bot hWel hWcard hBaW hBgW (by rw [hBadef, Stroth80.natCard_conjSubgroup, hBgdef,
+      Stroth80.natCard_conjSubgroup, hn]) (by rw [hBgdef, Stroth80.natCard_conjSubgroup, hn]) hBaBg
+  have hBgNBa : Bg ≤ Subgroup.normalizer (Ba : Set G) := shift_le_normalizer_of_comm fun x hx y hy =>
     hcomm x (hBgW hx) y (hBaW hy)
   have hBaTa : Ba ≤ conjSubgroup a Tg := Subgroup.map_mono hBgTg
   intro u hu
@@ -246,7 +249,7 @@ theorem tim78_4_6_beta (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInpu
   have hb₀ : ⁅a, u⁆ ∈ B ⊔ Bg := Subgroup.mem_sup_left (H.commutator_mem (H.P_le_Q haP)
     (H.P_le_Q huP))
   rw [← hsupW] at hb₀
-  obtain ⟨γ, hγ, β, hβ, hγβ⟩ := exists_mul_of_mem_sup hBgNBa hb₀
+  obtain ⟨γ, hγ, β, hβ, hγβ⟩ := exists_mul_of_sup hBgNBa hb₀
   have hxTa : a * u * a⁻¹ ∈ conjSubgroup a Tg := by
     rw [mem_conjSubgroup, show a⁻¹ * (a * u * a⁻¹) * a = u by group]
     exact huTg

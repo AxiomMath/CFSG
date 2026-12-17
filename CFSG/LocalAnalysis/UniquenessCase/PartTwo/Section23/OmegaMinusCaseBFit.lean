@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.OmegaMinusQ
 public import CFSG.GroupTheory.PRankTwoOfPGroup
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RY9Group
 public import CFSG.GroupTheory.CoprimeActionSupport.CentralizerKernel
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -54,19 +55,14 @@ private theorem T_le_normalizer_zOneOf (D : Data G) :
     D.T ≤ Subgroup.normalizer (zOneOf D.T : Set G) :=
   (Subgroup.le_normalizer.trans (normalizer_le_normalizer_zOneOf D.T))
 
-private theorem jOf_eq_thompsonJ (T : Subgroup G) :
-    F12.jOf T = CFSG.Quasithin.thompsonJ T := by
-  rw [F12.jOf, CFSG.inSubgroup,
-    CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ]
-
 private theorem jOf_le_self (T : Subgroup G) : F12.jOf T ≤ T := by
-  rw [jOf_eq_thompsonJ]
+  rw [uc22p22se_jOf_eq]
   exact CFSG.Quasithin.thompsonJ_le_self T
 
 private theorem jOf_eq_of_le {S T : Subgroup G} (hJ : F12.jOf S ≤ T) (hTS : T ≤ S) :
     F12.jOf T = F12.jOf S := by
-  rw [jOf_eq_thompsonJ] at hJ ⊢
-  rw [jOf_eq_thompsonJ]
+  rw [uc22p22se_jOf_eq] at hJ ⊢
+  rw [uc22p22se_jOf_eq]
   exact (CFSG.Quasithin.thompsonJ_eq_of_le (S := S) (R := T) hJ hTS).symm
 
 private theorem jOf_le_jOneOf (T : Subgroup G) (hm : 1 < CFSG.pRank 2 ↥T) :
@@ -270,7 +266,7 @@ private theorem caseB_normalizer_P₀_le_T (D : Data G) {Ch : Choice2011 G}
     jOf_eq_of_le (le_inf (jOf_le_self D.T) hJleK) inf_le_left
   have h1 := CFSG.QuasithinUnique.GammaExtra.normalizer_le_normalizer_thompsonJ (D.T ⊓ K)
   have h2 : CFSG.Quasithin.thompsonJ (D.T ⊓ K) = F12.jOf D.T := by
-    rw [← jOf_eq_thompsonJ (D.T ⊓ K), hJeqP₀]
+    rw [← uc22p22se_jOf_eq (D.T ⊓ K), hJeqP₀]
   rw [h2] at h1
   intro y hy
   have hy' : y ∈ X ⊓ Subgroup.normalizer (F12.jOf D.T : Set G) :=
@@ -284,7 +280,7 @@ private theorem caseB_jOf_le_centralizer_zOne (D : Data G)
   have h2 : 2 ≤ CFSG.Open.pRank 2 D.T :=
     hn2.trans (CFSG.SectionRank.pRank_mono (by norm_num) hZleT)
   have hm : 1 < CFSG.pRank 2 ↥D.T := by
-    rwa [CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rwa [SectionRank.pRank_coe_eq_openPRank]
   exact (jOf_le_jOneOf D.T hm).trans (jOneOf_le_centralizer_zOneOf D.T)
 
 private theorem caseB_Q_centralizes_zOne (D : Data G) {Ch : Choice2011 G}
@@ -316,7 +312,7 @@ private theorem caseB_Q_centralizes_zOne (D : Data G) {Ch : Choice2011 G}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mp hKnormal
   have hJleX : F12.jOf D.T ≤ X := (jOf_le_self D.T).trans le_sup_right
   have hJleK : F12.jOf D.T ≤ K := le_inf hJleX hJleZ1
-  have hQM : Q ≤ D.M := hQleP.trans (uc22p21c_barPreimage_le D.M _)
+  have hQM : Q ≤ D.M := hQleP.trans (PartTwo.s13_barPreimage_le D.M _)
   have hXM : X ≤ D.M := sup_le hQM D.sylowM.le
   have hTX : CFSG.ABGLocalTools.IsSylowOf 2 D.T X := D.sylowM.of_le le_sup_right hXM
   have hP₀ : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ K) K :=
@@ -403,13 +399,13 @@ private theorem caseB_rankThreeGamma_le_of_not_sig (D : Data G) {Ch : Choice2011
     {E : Subgroup G} (hEQ : E ≤ Q) :
     rankThreeGamma 1 q E ≤ D.M := by
   classical
-  have hQ0M : Q₀ ≤ D.M := hQ₀.le.trans (uc22p21c_barPreimage_le D.M _)
+  have hQ0M : Q₀ ≤ D.M := hQ₀.le.trans (PartTwo.s13_barPreimage_le D.M _)
   have hQM : Q ≤ D.M := hQle.trans hQ0M
   obtain ⟨p, hp⟩ := hsig
   obtain ⟨hpp, hp2⟩ := D.sig_prime p hp
   have hpq : p ≠ q := fun h => hqsig (h ▸ hp)
   set P : Subgroup G := barPreimage D.M (CFSG.pCore q (Bar2 D.M)) with hP
-  have hPM : P ≤ D.M := uc22p21c_barPreimage_le D.M _
+  have hPM : P ≤ D.M := PartTwo.s13_barPreimage_le D.M _
   have hPn : (P.subgroupOf D.M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hPM).mpr uc22p22u_barPreimage_normalizes
   have hPle : P ≤ CFSG.Open.relPPrimeCore p D.M :=
@@ -420,7 +416,7 @@ private theorem caseB_rankThreeGamma_le_of_not_sig (D : Data G) {Ch : Choice2011
   have hconj := h71 h1930 c q hq hq2 Q hQM hQq hQnc hexp hcl p hp P hPM hPn hPle
     Q₀ hQ₀ hQleM hQn
   change CFSG.Open.GLBCore q 1 E ≤ D.M
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro F hFE hF
   have hFQ : F ≤ Q := hFE.trans hEQ
   have hFM : F ≤ D.M := hFQ.trans hQM
@@ -450,7 +446,7 @@ private theorem caseB_rankThreeGamma_le (D : Data G) {Ch : Choice2011 G}
     (hTQ : Permutes D.T Q) (hQnc : ¬ IsCyclic ↥Q) {E : Subgroup G} (hEQ : E ≤ Q) :
     rankThreeGamma 1 q E ≤ D.M := by
   classical
-  have hQ0M : Q₀ ≤ D.M := hQ₀.le.trans (uc22p21c_barPreimage_le D.M _)
+  have hQ0M : Q₀ ≤ D.M := hQ₀.le.trans (PartTwo.s13_barPreimage_le D.M _)
   have hQM : Q ≤ D.M := hQle.trans hQ0M
   by_cases hqsig : q ∈ D.sig
   · have hq_sig1 : q ∈ D.sig1 := by
@@ -492,7 +488,7 @@ private theorem caseB_H_core (D : Data G) {A₀ H : Subgroup G}
   have hA0sub2 : IsPGroup 2 (A₀.subgroupOf (H ⊓ D.M)) :=
     hA0el.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hA0X).symm
   have hcorele : A₀.subgroupOf (H ⊓ D.M) ≤ CFSG.pCore 2 ↥(H ⊓ D.M) :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup inferInstance hA0sub2
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup inferInstance hA0sub2
   have hA0core : A₀ ≤ CFSG.Open.pCoreOf 2 (H ⊓ D.M) := by
     rw [CFSG.Open.pCoreOf]
     rw [← Subgroup.map_subgroupOf_eq_of_le hA0X]
@@ -528,7 +524,7 @@ private theorem caseB_false_of_data (D : Data G) {Ch : Choice2011 G} (c : Ctx23L
     intro hle
     exact hxM (hle hxN)
   have hEM : E ≤ D.M :=
-    hEQ.trans (hQle.trans (hQ₀.le.trans (uc22p21c_barPreimage_le D.M _)))
+    hEQ.trans (hQle.trans (hQ₀.le.trans (PartTwo.s13_barPreimage_le D.M _)))
   have hΓ : rankThreeGamma 1 q E ≤ D.M :=
     caseB_rankThreeGamma_le D c h1930 h6 h71 hsig hsp hq (by omega : q ≠ 2) hQle hQq hQ₀
       hexp hcl hQn hTQ hQnc hEQ

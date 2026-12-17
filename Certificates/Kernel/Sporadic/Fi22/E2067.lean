@@ -31,13 +31,6 @@ namespace CertificateChecks.KernelSpor.Fi22E2067
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Text CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
 open CFSG.Sporadic.FischerOddCore CFSG.Monster.B.Fischer CFSG.Monster.B.Co2.Native
 
-theorem isInv_of {n w P Q : Nat} {a : Array Nat} (ha : a = unpack n w P)
-    (h : permOK n w (mask w) (n * w) P Q = true) :
-    isInvA n a (invCand n a) = true := by
-  obtain ⟨h1, h2⟩ := invEqK_sound (r := Q) h
-  rw [ha, h1]
-  exact h2
-
 @[expose] noncomputable def permSl (s : Nat) : Bool :=
   allN 20 (fun j => strictB (Nat.add (Nat.mul 20 s) j) (fun L => bIf(Nat.blt L 185,
     permOK 3510 12 (mask 12) (3510 * 12) (Fi22ExtT.L L) (EI L), true)))
@@ -82,13 +75,6 @@ theorem ext256_eq {L : Nat} (hL : L < 18) : fi22ExtArr256 L = unpack 256 9 (Fi22
   rw [Nat.zero_add, ← Fi22E256T.eq] at h
   exact h
 
-theorem dRange : allN 256 (fun i => Nat.blt (pg 12 (mask 12) Fi22X.DP i) 3510) = true := by
-  quickRfl
-
-theorem dInj : allN 256 (fun i => allN i (fun j =>
-    Bool.not (Nat.beq (pg 12 (mask 12) Fi22X.DP j) (pg 12 (mask 12) Fi22X.DP i)))) = true := by
-  quickRfl
-
 theorem pts_len : fi22ExtSmallPointsNat.length = 256 := by
   have h := Fi22X.dArr_size
   rw [fi22ExtDArr, List.size_toArray] at h
@@ -105,7 +91,7 @@ theorem pts_lt : ∀ x ∈ fi22ExtSmallPointsNat, x < 3510 := by
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
   have hi' : i < 256 := by rw [pts_len] at hi; exact hi
   rw [pts_get hi']
-  exact Eq.mp Nat.blt_eq (allN_spec dRange i hi')
+  exact Eq.mp Nat.blt_eq (allN_spec Fi22X.dLt i hi')
 
 theorem pts_nodup : fi22ExtSmallPointsNat.Nodup := by
   rw [List.nodup_iff_pairwise_ne, List.pairwise_iff_getElem]

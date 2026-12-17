@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.SpFC
 import CFSG.HardMathSupport.Dickson.Bal207.SU38Block
 import CFSG.HardMathSupport.Dickson.Bal207.UniOrder
 import CFSG.RankThree.PartOne.KC.UnitaryRegularUnipotentLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +44,7 @@ theorem su38FrameSp_of_griess (hGA : GriessAllModelsStatement)
       Subtype.ext (ctx.scp.2.1.2 a haB)
     rw [← map_pow, h3, map_one]
   have hβ1 : uniAut e ⟨a, hBK haB⟩ ≠ 1 := fun h1 =>
-    not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1
+    not_mem_centralizer_of_faithful ctx.disj haA ha1
       (mem_centralizer_of_uniAut_eq_one e hKq.1 (hBK haB) h1)
   have hlay := (compShape_psp hF hf hr hne _ hβ3 hβ1).layer
   obtain ⟨hcomp, hJc, -⟩ := uni_component e Nat.prime_three hKq hZ (hBK haB) hlay hJ
@@ -60,7 +62,7 @@ theorem su38FrameSp_of_griess (hGA : GriessAllModelsStatement)
   · obtain ⟨E, _, f', h, n, hf', hn, hne', ι, hι, hJι, x, hx, P, hP⟩ := h3
     have hZP := CFSG.RankThree.PartOne.KCUnitaryRegular.center_primeFormP_eq_bot h (C := 1)
       CFSG.HardMathSupport.Timmesfeld.LinearRank.isPrimeFormGram_one hn hne'
-    have hker := ker_eq_center_of_surjective _ (blockHom_surjective e h hJK hι hJι P)
+    have hker := exc3_ker_eq_center _ (blockHom_surjective e h hJK hι hJι P)
       (ker_blockHom_le_center e h hJK hι hJι hcomp.2.2.1 P) hZP
     have hcP : Nat.card (primeFormP h (oneGram E n)) = 5515776 := by
       rw [← Nat.card_congr (centerQuotientEquivOfHom _ (blockHom_surjective e h hJK hι hJι P)

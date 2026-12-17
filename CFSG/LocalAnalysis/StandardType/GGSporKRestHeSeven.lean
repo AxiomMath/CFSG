@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClosure
-public import Certificates.Certificate1023205
 public import CFSG.Sporadic.Bridge.HeSurj
+import Certificates.Kernel.SporCovBase.HeGlue
 
 public section
 
@@ -13,7 +13,7 @@ open CFSG.Sporadic.He
 theorem sporKRest_cover_He_7_carrier :
     SporKRestCover 7 Blueprint.NativeSporadic.He :=
   @SporKRestCover.of_mulEquiv ↥J Blueprint.NativeSporadic.He inferInstance inferInstance
-    heEquivJ.symm 7 Certificates.certificate1023205
+    heEquivJ.symm 7 KD.SporCovBase.He.sporKRestCover_seven_J
 
 theorem sporKRest_cover_He_7 :
     SporKRestCover 7 (TauCeti.CFSGIndex.sporadic .He).Group := by

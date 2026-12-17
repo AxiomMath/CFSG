@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ComponentInitial.KProperOddCoreFreeLayer
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
 public import CFSG.LocalAnalysis.SteinbergBVSp6LayerStatements
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -72,7 +73,7 @@ theorem card_le_two_of_sylow_eq_zpowers [Finite G] {C : Subgroup G} {τ : G}
     (hτ : orderOf τ = 2) (hV : ∃ V : Sylow 2 C, (V : Subgroup C).map C.subtype = zpowers τ)
     {P : Subgroup G} (hPC : P ≤ C) (hP : IsPGroup 2 P) : Nat.card P ≤ 2 := by
   obtain ⟨V, hV⟩ := hV
-  refine GMSK.card_le_two_of_sylow (fun S => ?_) hPC hP
+  refine card_le_two_of_sylow (fun S => ?_) hPC hP
   rw [Nat.card_congr (Sylow.equiv S V).toEquiv,
     ← card_map_of_injective C.subtype_injective, hV, Nat.card_zpowers, hτ]
 

@@ -82,7 +82,7 @@ theorem fixV_le_Hhyp {B : Subgroup (MulAut (HMod n K))} (hK : Nat.card K = (2 ^ 
   · exact (mul_eq_zero.mp h02).resolve_left h0
 
 omit [Finite K] in
-private theorem sq_eq_one_of_Q2 {g : SpecialLinearGroup (Fin 3) K} (hg : g ∈ Q2 K) :
+public theorem sq_eq_one_of_Q2 {g : SpecialLinearGroup (Fin 3) K} (hg : g ∈ Q2 K) :
     g ^ 2 = 1 := by
   obtain ⟨hgU, hg01⟩ := mem_Q2.mp hg
   rw [sq]

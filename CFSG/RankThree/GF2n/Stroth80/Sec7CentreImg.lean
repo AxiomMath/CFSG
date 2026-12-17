@@ -53,7 +53,7 @@ theorem sec7_mem_centre_of_img_le [(Q.subgroupOf M).Normal] (h34 : Stroth34State
       rw [← QuotientGroup.mk_mul]
       refine (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr ?_)
       simpa [pow_two] using hy2
-    rw [← act_mul_apply ρ, h1, map_one]
+    rw [← toAdd_mul_apply ρ, h1, map_one]
     rfl
   have hperp : ∀ e : M₀.E, M₀.B (M₀.π x)
       ((ρ (QuotientGroup.mk (⟨y, hyM⟩ : ↥M))).toAdd e - e) = 0 := by

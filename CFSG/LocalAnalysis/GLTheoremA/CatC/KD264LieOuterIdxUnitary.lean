@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridge
 public import CFSG.Adapters.CatalogueFieldBridges.Unitary
 public import CFSG.Adapters.CatalogueFieldBridges.UnitarySU
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryDiag
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -71,7 +72,7 @@ private theorem idxCoreAt_twistedA_fieldHom {q : TauCeti.PrimePower} {K : Type} 
   have hTq : CFSG.IsQuasisimple T :=
     isQuasisimple_of_simple_nonabelian hncT
   have hZ : Subgroup.center T = ⊥ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple
+    center_eq_bot_of_simple'
       hsimpleT hnabT
   have hv : (TauCeti.LieTypeIndex.twistedA n q₀).Valid := by
     refine (TauCeti.LieTypeIndex.valid_iff _).2

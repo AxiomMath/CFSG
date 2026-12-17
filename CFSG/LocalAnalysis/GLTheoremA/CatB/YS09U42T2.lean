@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.TwoCentral
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -48,11 +49,6 @@ theorem c_noncomm : wperm [4, 3, 1, 0] * wperm [16, 15] ≠ wperm [16, 15] * wpe
   exact (by decide +kernel : ¬ (tmul (wtab [4, 3, 1, 0]) (wtab [16, 15]) =
     tmul (wtab [16, 15]) (wtab [4, 3, 1, 0]))) (rep_eq_tab hA hB)
 
-theorem factorization_three_576 : (576 : ℕ).factorization 3 = 2 := by
-  rw [show (576 : ℕ) = 3 ^ 2 * 64 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 theorem exists_conj_E0 {F : Subgroup (Equiv.Perm (Fin 45))} (hF : F ≤ H0) (hFc : Nat.card F = 9) :
     ∃ h ∈ H0, F = E0.map (MulAut.conj h).toMonoidHom := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -79,7 +75,7 @@ theorem exists_conj_of_sylow {z : Equiv.Perm (Fin 45)} (hz1 : z ≠ 1)
     (hSc : ∀ s ∈ S, z * s = s * z) : ∃ g ∈ P, z = g * tauPerm 0 * g⁻¹ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨g, hgP, hSg⟩ := exists_conj_eq_of_card S0_le_P hSP card_S0_eq_P
-    (by rw [hScard, card_P, factorization_two_25920]; norm_num)
+    (by rw [hScard, card_P, factorization_25920]; norm_num)
   refine ⟨g, hgP, ?_⟩
   have hw : g⁻¹ * z * g ∈ S0 := by
     rw [hSg] at hzS
@@ -175,7 +171,7 @@ theorem finite_psp43_part {z : CFSG.GH74.Exceptional.PSp43} (hz2 : z ^ 2 = 1) (h
     ∃ T : Subgroup CFSG.GH74.Exceptional.PSp43, IsPGroup 2 T ∧ Nat.card T = 32 ∧
       (∀ f ∈ F, ∀ t ∈ T, f * t * f⁻¹ ∈ T) ∧ ∃ x ∈ T, ∃ y ∈ F, x * y ≠ y * x := by
   have hinj : Function.Injective CFSG.ComponentClassification.CatFactsSmall.PSp43.psi :=
-    psi_injective'
+    ComponentClassification.CatFactsSmall.PSp43.psi_injective
   have hPr := range_psi_eq
   set ψ := CFSG.ComponentClassification.CatFactsSmall.PSp43.psi with hψ
   have hSP : S.map ψ ≤ P := by

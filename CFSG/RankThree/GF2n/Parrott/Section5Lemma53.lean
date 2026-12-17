@@ -13,12 +13,10 @@ namespace CFSG.RankThree.GF2n.Parrott
 
 open CFSG CFSG.Open CFSG.ABGLocalTools Subgroup
 open scoped commutatorElement
-open CFSG.GH74.GLS.C3.Layer1.Back (mem_conjugate_iff' card_conjugate' conjugate_inf'
-  conjugate_of_mem conjugate_le_conjugate' isPGroup_conjugate' isSylowOf_conjugate
-  conjugate_centralizer_singleton isElementaryAbelian_of_forall forall_of_isElementaryAbelian
-  isElementaryAbelian_conjugate conjugate_one' exists_mem_conjugate_le_of_isSylowOf)
-open CFSG.GroupTheory (centralizer_map_conj centralizer_zpowers_eq mem_normalizer_zpowers_iff
-  isSylowOf_of_forall_pElement_normalizer_le)
+open CFSG.GH74.GLS.C3.Layer1.Back (conjugate_le_conjugate' isPGroup_conjugate' isSylowOf_conjugate
+  conjugate_centralizer_singleton forall_of_isElementaryAbelian
+  exists_mem_conjugate_le_of_isSylowOf)
+open CFSG.GroupTheory (centralizer_map_conj isSylowOf_of_forall_pElement_normalizer_le)
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
@@ -31,7 +29,7 @@ private theorem centerIn_conjugate (D : Subgroup G) (g : G) :
     centralizer_map_conj g⁻¹ D]
 
 omit [Finite G] in
-private theorem conjugate_centralizer_singleton_eq {a b g : G}
+public theorem conjugate_centralizer_singleton_eq {a b g : G}
     (h : CFSG.conjugate (Subgroup.zpowers a) g = Subgroup.zpowers b) :
     CFSG.conjugate (Subgroup.centralizer ({a} : Set G)) g =
       Subgroup.centralizer ({b} : Set G) := by
@@ -41,7 +39,7 @@ private theorem conjugate_centralizer_singleton_eq {a b g : G}
     change g⁻¹ * a * g = MulAut.conj g⁻¹ a
     rw [MulAut.conj_apply, inv_inv]
   rw [conjugate_centralizer_singleton,
-    ← centralizer_zpowers_eq (g⁻¹ * a * g), ← centralizer_zpowers_eq b, hzp]
+    ← ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq (g⁻¹ * a * g), ← ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq b, hzp]
 
 omit [Finite G] in
 private theorem conj_mem_centerIn_of_mem_normalizer {D : Subgroup G} {g : G}
@@ -207,7 +205,7 @@ theorem isSylowOf_centralizer_of_centerIn_eq_zpowers {b : G} (hz : orderOf z = 2
 omit [Finite G] in
 private theorem card_centerIn_conjugate (D : Subgroup G) (h : G) :
     Nat.card (centerIn (CFSG.conjugate D h)) = Nat.card (centerIn D) := by
-  rw [centerIn_conjugate, card_conjugate' (centerIn D) h]
+  rw [centerIn_conjugate, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card (centerIn D) h]
 
 omit [Finite G] in
 private theorem exp_centerIn_conjugate {D : Subgroup G} (h : G)
@@ -215,7 +213,7 @@ private theorem exp_centerIn_conjugate {D : Subgroup G} (h : G)
     ∀ x ∈ centerIn (CFSG.conjugate D h), x * x = 1 := by
   intro x hx
   rw [centerIn_conjugate] at hx
-  have hy : h * x * h⁻¹ ∈ centerIn D := mem_conjugate_iff.mp hx
+  have hy : h * x * h⁻¹ ∈ centerIn D := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
   have hy2 : (h * x * h⁻¹) * (h * x * h⁻¹) = 1 := hexp _ hy
   calc x * x = h⁻¹ * ((h * x * h⁻¹) * (h * x * h⁻¹)) * h := by group
     _ = h⁻¹ * 1 * h := by rw [hy2]
@@ -240,9 +238,9 @@ theorem conjugate_zpowers_ne_of_card_centerIn {a b : G} {Ta Tb : Subgroup G}
   let S : Subgroup G := CFSG.conjugate Ta (g * c)
   have hSle : S ≤ Tb := by
     change CFSG.conjugate Ta (g * c) ≤ Tb
-    rw [← CFSG.LocalCores.conjugate_conjugate]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact hcS
-  have hScard : Nat.card S = Nat.card Ta := card_conjugate' Ta (g * c)
+  have hScard : Nat.card S = Nat.card Ta := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card Ta (g * c)
   have hrel : S.relIndex Tb = 2 := by
     have hmul := Subgroup.relIndex_mul_card S Tb
     rw [inf_eq_left.mpr hSle, hScard, hcard] at hmul
@@ -261,7 +259,7 @@ private theorem mem_commutator_conjugate {Ta Tb : Subgroup G} {h x : G}
     h⁻¹ * x * h ∈ ⁅Tb, Tb⁆ := by
   have hxS : h⁻¹ * x * h ∈ CFSG.conjugate (⁅Ta, Ta⁆) h := by
     have hx' : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
-    rwa [mem_conjugate_iff, hx']
+    rwa [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hx']
   have hmap : CFSG.conjugate (⁅Ta, Ta⁆) h =
       ⁅CFSG.conjugate Ta h, CFSG.conjugate Ta h⁆ := by
     rw [CFSG.conjugate, Subgroup.map_commutator]
@@ -285,12 +283,12 @@ private theorem inf_centralizer_le_conjugate_inf {a b y h : G} {Tb : Subgroup G}
   have hx'a : h * x * h⁻¹ ∈ Subgroup.centralizer ({a} : Set G) := by
     have hx' : x ∈ CFSG.conjugate (Subgroup.centralizer ({a} : Set G)) h := by
       rw [hCb]; exact hxCb
-    exact mem_conjugate_iff.mp hx'
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx'
   have hx'z : h * x * h⁻¹ ∈ Subgroup.centralizer ({z} : Set G) := by
     have hx' : x ∈ CFSG.conjugate (Subgroup.centralizer ({z} : Set G)) h := by
       rw [hCy]; exact hxCy
-    exact mem_conjugate_iff.mp hx'
-  exact mem_conjugate_iff.mpr ⟨hx'z, hx'a⟩
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx'
+  exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ⟨hx'z, hx'a⟩
 
 private theorem card_le_of_le_conjugate_isSylowOf {K Ta R : Subgroup G} {h : G}
     (hTa : IsSylowOf 2 Ta K) (hR : R ≤ CFSG.conjugate K h)
@@ -299,9 +297,9 @@ private theorem card_le_of_le_conjugate_isSylowOf {K Ta R : Subgroup G} {h : G}
   have hSyl : IsSylowOf 2 (CFSG.conjugate Ta h) (CFSG.conjugate K h) :=
     isSylowOf_conjugate hTa h
   obtain ⟨k, hk, hkR⟩ := exists_mem_conjugate_le_of_isSylowOf hSyl hR hRp
-  calc Nat.card R = Nat.card ↥(CFSG.conjugate R k) := (card_conjugate' R k).symm
+  calc Nat.card R = Nat.card ↥(CFSG.conjugate R k) := (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card R k).symm
     _ ≤ Nat.card ↥(CFSG.conjugate Ta h) := Subgroup.card_le_of_le hkR
-    _ = Nat.card Ta := card_conjugate' Ta h
+    _ = Nat.card Ta := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card Ta h
 
 theorem conjugate_zpowers_ne_of_mem_commutator {a b : G} {Ta Tb : Subgroup G}
     (hTb : IsSylowOf 2 Tb (centralizer ({b} : Set G)))
@@ -323,7 +321,7 @@ theorem conjugate_zpowers_ne_of_mem_commutator {a b : G} {Ta Tb : Subgroup G}
   let h : G := g * c
   have hSle : CFSG.conjugate Ta h ≤ Tb := by
     change CFSG.conjugate Ta (g * c) ≤ Tb
-    rw [← CFSG.LocalCores.conjugate_conjugate]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact hcS
   let y : G := h⁻¹ * z * h
   have hy_eq : y = h⁻¹ * z * h := rfl
@@ -331,8 +329,8 @@ theorem conjugate_zpowers_ne_of_mem_commutator {a b : G} {Ta Tb : Subgroup G}
       Subgroup.centralizer ({b} : Set G) := by
     change CFSG.conjugate (Subgroup.centralizer ({a} : Set G)) (g * c) =
       Subgroup.centralizer ({b} : Set G)
-    rw [← CFSG.LocalCores.conjugate_conjugate, hcent]
-    exact conjugate_of_mem hc
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hcent]
+    exact Quasithin.H13.conjugate_eq_self_of_mem hc
   have hCy : CFSG.conjugate (Subgroup.centralizer ({z} : Set G)) h =
       Subgroup.centralizer ({y} : Set G) := by
     rw [hy_eq]
@@ -370,7 +368,7 @@ theorem conjugate_zpowers_ne_of_elementaryAbelian {a b : G} {Ta E : Subgroup G}
   have hcent_inv : Subgroup.centralizer ({a} : Set G) =
       CFSG.conjugate (Subgroup.centralizer ({b} : Set G)) g⁻¹ := by
     have h := congrArg (fun P => CFSG.conjugate P g⁻¹) hcent
-    rwa [CFSG.LocalCores.conjugate_conjugate, mul_inv_cancel, conjugate_one'] at h
+    rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h
   have hEp : IsPGroup 2 E := IsPGroup.of_card (n := 4) (by rw [hEc]; norm_num)
   have hF0C : CFSG.conjugate E g⁻¹ ≤ Subgroup.centralizer ({a} : Set G) := by
     rw [hcent_inv]
@@ -381,10 +379,10 @@ theorem conjugate_zpowers_ne_of_elementaryAbelian {a b : G} {Ta E : Subgroup G}
   have hFle : F ≤ Ta := hcF
   have hFcard : Nat.card F = 16 := by
     rw [show F = CFSG.conjugate (CFSG.conjugate E g⁻¹) c from rfl,
-      card_conjugate' (CFSG.conjugate E g⁻¹) c, card_conjugate' E g⁻¹, hEc]
-  have hEel : CFSG.IsElementaryAbelian 2 ↥E := isElementaryAbelian_of_forall hEab hE2
+      GH74.GLS.Stage1.Thm3.Sec8.conjugate_card (CFSG.conjugate E g⁻¹) c, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card E g⁻¹, hEc]
+  have hEel : CFSG.IsElementaryAbelian 2 ↥E := GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hEab hE2
   have hFel : CFSG.IsElementaryAbelian 2 ↥F :=
-    isElementaryAbelian_conjugate (isElementaryAbelian_conjugate hEel g⁻¹) c
+    GH74.Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate (GH74.Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hEel g⁻¹) c
   exact hnoE F hFle hFcard (forall_of_isElementaryAbelian hFel)
 
 omit [Finite G] in
@@ -399,18 +397,18 @@ theorem star_of_orderThree_classes {σ a b : G}
       ∃ h ∈ H z, CFSG.conjugate (zpowers σ) g = CFSG.conjugate (zpowers σ) h := by
   intro g hg
   have hRcard : Nat.card (CFSG.conjugate (Subgroup.zpowers σ) g) = 3 := by
-    rw [card_conjugate', Nat.card_zpowers, hσ]
+    rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, Nat.card_zpowers, hσ]
   obtain ⟨h, hhH, hheq⟩ := hcls _ hg hRcard
   have hgh : CFSG.conjugate (CFSG.conjugate (Subgroup.zpowers σ) g) h =
       CFSG.conjugate (Subgroup.zpowers σ) (g * h) :=
-    CFSG.LocalCores.conjugate_conjugate (Subgroup.zpowers σ) g h
+    Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul (Subgroup.zpowers σ) g h
   rcases hheq with h1 | h1 | h1
   · refine ⟨h⁻¹, (H z).inv_mem hhH, ?_⟩
     have hghσ : CFSG.conjugate (Subgroup.zpowers σ) (g * h) = Subgroup.zpowers σ := by
       rw [← hgh, h1]
     have hkey : CFSG.conjugate (CFSG.conjugate (Subgroup.zpowers σ) (g * h)) h⁻¹ =
         CFSG.conjugate (Subgroup.zpowers σ) g := by
-      rw [CFSG.LocalCores.conjugate_conjugate]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       congr 1
       group
     calc CFSG.conjugate (Subgroup.zpowers σ) g
@@ -424,43 +422,6 @@ theorem star_of_orderThree_classes {σ a b : G}
     have hghσ : CFSG.conjugate (Subgroup.zpowers σ) (g * h) = Subgroup.zpowers b := by
       rw [← hgh, h1]
     exact hb (g * h) hghσ
-
-omit [Finite G] in
-private theorem conj_eq_or_inv_of_mem_normalizer_zpowers {σ n : G} (hσ : orderOf σ = 3)
-    (hn : n ∈ normalizer (zpowers σ : Set G)) :
-    n * σ * n⁻¹ = σ ∨ n * σ * n⁻¹ = σ⁻¹ := by
-  have hσ3 : σ ^ 3 = 1 := by
-    have := pow_orderOf_eq_one σ
-    rwa [hσ] at this
-  have hσ2 : σ ^ 2 = σ⁻¹ := by
-    have h2 : σ ^ 2 * σ = 1 := by
-      calc σ ^ 2 * σ = σ ^ 3 := by group
-        _ = 1 := hσ3
-    exact eq_inv_of_mul_eq_one_left h2
-  have hnσ : n * σ * n⁻¹ ∈ Subgroup.zpowers σ :=
-    (Subgroup.mem_normalizer_iff.mp hn σ).mp (Subgroup.mem_zpowers σ)
-  have hord : orderOf (n * σ * n⁻¹) = 3 := by
-    rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hσ]
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hnσ
-  have hkmod : n * σ * n⁻¹ = σ ^ (k % (3 : ℤ)) := by
-    rw [← hk]
-    exact zpow_eq_zpow_emod' k hσ3
-  have hk3 : k % (3 : ℤ) = 0 ∨ k % (3 : ℤ) = 1 ∨ k % (3 : ℤ) = 2 := by
-    have h0 : 0 ≤ k % (3 : ℤ) := Int.emod_nonneg k (by norm_num)
-    have hlt : k % (3 : ℤ) < 3 := Int.emod_lt_of_pos k (by norm_num)
-    omega
-  rcases hk3 with h | h | h
-  · rw [h, zpow_zero] at hkmod
-    rw [hkmod, orderOf_one] at hord
-    norm_num at hord
-  · left
-    rwa [h, zpow_one] at hkmod
-  · right
-    rw [h] at hkmod
-    have hσ2z : σ ^ (2 : ℤ) = σ⁻¹ := by
-      rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-      exact hσ2
-    exact hkmod.trans hσ2z
 
 omit [Finite G] in
 private theorem mem_centralizer_zpowers_of_conj_eq {σ c : G} (h : c * σ * c⁻¹ = σ) :
@@ -480,7 +441,7 @@ theorem normalizer_zpowers_eq_mul_of_inv {σ w : G} (hσ : orderOf σ = 3) (hwH 
     ∀ n ∈ normalizer (zpowers σ : Set G), ∃ h ∈ normalizer (zpowers σ : Set G) ⊓ H z,
       ∃ c ∈ centralizer (zpowers σ : Set G), h * c = n := by
   intro n hn
-  rcases conj_eq_or_inv_of_mem_normalizer_zpowers hσ hn with hτ | hτ
+  rcases ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.conj_eq_or_eq_inv hσ hn with hτ | hτ
   · refine ⟨1, ?_, n, mem_centralizer_zpowers_of_conj_eq hτ, by simp⟩
     rw [Subgroup.mem_inf]
     exact ⟨Subgroup.one_mem _, Subgroup.one_mem _⟩
@@ -528,7 +489,7 @@ theorem exists_centralizer_conj_of_isConj {σ w : G} (hσ : orderOf σ = 3) (hσ
   obtain ⟨c, hcP, hc⟩ :=
     (prop4_fusion_centralizer Nat.prime_three (by norm_num) hP hPne hPH hstar hN ht2 htH
       htP).mp hconj
-  exact ⟨c, by rwa [centralizer_zpowers_eq] at hcP, hc⟩
+  exact ⟨c, by rwa [ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq] at hcP, hc⟩
 
 theorem lemma53 (h : Tim79a.ParrottHyp z) {σ₁ σ σ₃ : G} {T₁ T₂ T₃ : Subgroup G}
     (hT₁ : IsSylowOf 2 T₁ (H z ⊓ centralizer ({σ₁} : Set G))) (hT₁c : Nat.card T₁ = 2 ^ 7)
@@ -559,13 +520,13 @@ theorem lemma53 (h : Tim79a.ParrottHyp z) {σ₁ σ σ₃ : G} {T₁ T₂ T₃ :
     intro g hg
     have h' : Subgroup.zpowers σ = CFSG.conjugate (Subgroup.zpowers σ₁) g⁻¹ := by
       have h := congrArg (fun P => CFSG.conjugate P g⁻¹) hg
-      rwa [CFSG.LocalCores.conjugate_conjugate, mul_inv_cancel, conjugate_one'] at h
+      rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h
     exact hne₁ g⁻¹ h'.symm
   have h₃ : ∀ g : G, CFSG.conjugate (Subgroup.zpowers σ) g ≠ Subgroup.zpowers σ₃ := by
     intro g hg
     have h' : Subgroup.zpowers σ = CFSG.conjugate (Subgroup.zpowers σ₃) g⁻¹ := by
       have h := congrArg (fun P => CFSG.conjugate P g⁻¹) hg
-      rwa [CFSG.LocalCores.conjugate_conjugate, mul_inv_cancel, conjugate_one'] at h
+      rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h
     exact hne₃ g⁻¹ h'.symm
   exact ⟨hT₂syl, h₁, h₃⟩
 

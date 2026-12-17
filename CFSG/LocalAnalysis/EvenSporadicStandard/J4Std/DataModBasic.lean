@@ -25,13 +25,6 @@ theorem exists_Hconj_of_word (hM : MatFacts) {W : List ℤ}
     ∃ k ∈ Hj, k * eta uJ 11 c * k⁻¹ = eta uJ 11 c' :=
   ⟨wordProd xJ W, wordProd_mem_Hj hW, by rw [wordProd_conj hM hW, h]⟩
 
-theorem orbit_root_cases : ∀ o ∈ orbits, o.1 = 1 ∨ o.1 = 3 := by
-  intro o ho
-  have h : orbits.map Prod.fst = [1, 3] := rfl
-  have h1 : o.1 ∈ orbits.map Prod.fst := List.mem_map_of_mem ho
-  rw [h] at h1
-  simpa using h1
-
 theorem exists_Hconj_root (hM : MatFacts) {c : ℕ} (hc0 : c ≠ 0)
     (hc : c < 2 ^ 11) :
     ∃ r, (r = 1 ∨ r = 3) ∧ ∃ k ∈ Hj, k * eta uJ 11 r * k⁻¹ = eta uJ 11 c := by

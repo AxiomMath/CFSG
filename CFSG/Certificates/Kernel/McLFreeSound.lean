@@ -10,6 +10,11 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_10
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_17
 
 public section
 
@@ -25,28 +30,18 @@ variable {G : Type*} [Group G] (gen : ℕ → G)
 
 theorem pk_spec {n W : ℕ} (hn : n < 65536) :
     McL.Sub.pn (McL.Sub.pk n W) = n ∧ McL.Sub.pw (McL.Sub.pk n W) = W := by
-  have e : McL.Sub.pk n W = n + W * 2 ^ 16 := LceP.lor_shl (k := 16) (by norm_num; omega)
+  have e : McL.Sub.pk n W = n + W * 2 ^ 16 := lor_shl (o := 16) (by norm_num; omega)
   constructor
   · change Nat.land (McL.Sub.pk n W) 65535 = n
-    rw [LceP.land_lit _ 16 65535 (by norm_num), e]
+    rw [land_lit _ 16 65535 (by norm_num), e]
     omega
   · change Nat.shiftRight (McL.Sub.pk n W) 16 = W
-    rw [LceP.shr_eq, e]
+    rw [sh_div, e]
     omega
-
-theorem pn_lt (v : ℕ) : McL.Sub.pn v < 65536 := by
-  change Nat.land v 65535 < 65536
-  rw [LceP.land_lit _ 16 65535 (by norm_num)]
-  omega
-
-theorem wLen_lt (e : ℕ) : LceS.wLen e < 1024 := by
-  change Nat.land (Nat.shiftRight e 2) 1023 < 1024
-  rw [LceP.land_lit _ 10 1023 (by norm_num)]
-  omega
 
 theorem ofEnt_spec (e : ℕ) : McL.Sub.pn (McL.Sub.ofEnt e) = LceS.wLen e ∧
     McL.Sub.pw (McL.Sub.ofEnt e) = LceS.wWord e :=
-  pk_spec (by have := wLen_lt e; omega)
+  pk_spec (by have := LceP.HeL.wLen_lt e; omega)
 
 theorem ofEnt_val (e : ℕ) :
     pV gen (McL.Sub.ofEnt e) = bval gen (LceS.wWord e) (LceS.wLen e) := by
@@ -60,9 +55,9 @@ theorem cat_eq {a b : ℕ} (ha : McL.Sub.pw a < 256 ^ McL.Sub.pn a) :
       (McL.Sub.pw a + McL.Sub.pw b * 256 ^ McL.Sub.pn a) := by
   have hW : Nat.lor (McL.Sub.pw a) (Nat.shiftLeft (McL.Sub.pw b) (Nat.mul 8 (McL.Sub.pn a))) =
       McL.Sub.pw a + McL.Sub.pw b * 256 ^ McL.Sub.pn a := by
-    rw [LceP.lor_shl (by change _ < 2 ^ (8 * _); rw [LceP.two_pow_eight_mul]; exact ha)]
+    rw [lor_shl (by change _ < 2 ^ (8 * _); rw [two_pow_eight_mul]; exact ha)]
     change _ + _ * 2 ^ (8 * _) = _
-    rw [LceP.two_pow_eight_mul]
+    rw [two_pow_eight_mul]
   unfold McL.Sub.cat
   rw [← hW]
   rfl
@@ -88,7 +83,7 @@ theorem cat_let {a b : ℕ} (ha : McL.Sub.pw a < 256 ^ McL.Sub.pn a)
     wLet (McL.Sub.pw (McL.Sub.cat a b)) q = if q < McL.Sub.pn a then wLet (McL.Sub.pw a) q
       else wLet (McL.Sub.pw b) (q - McL.Sub.pn a) := by
   obtain ⟨-, h2⟩ := pk_spec (W := McL.Sub.pw a + McL.Sub.pw b * 256 ^ McL.Sub.pn a) hn
-  rw [cat_eq ha, h2, LceP.wLet_eq, LceP.byte_concat ha, LceP.wLet_eq, LceP.wLet_eq]
+  rw [cat_eq ha, h2, Co1D.wLet_eq, Co1D.byte_concat ha, Co1D.wLet_eq, Co1D.wLet_eq]
 
 @[expose] noncomputable def substAt (F : ℕ → ℕ) (v q : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => ℕ) (McL.Sub.pk (nat_lit 0) (nat_lit 0))
@@ -161,10 +156,10 @@ theorem pinvAt_spec (v : ℕ) : ∀ q ≤ McL.Sub.pn v, ∃ X, pinvAt v q = X * 
         (Nat.shiftLeft b (Nat.mul 8 (Nat.sub (Nat.sub n q) 1))) := rfl
     have e1 : X * 256 ^ (s + 1) = Nat.shiftLeft (Nat.shiftLeft X 8) (8 * s) := by
       change _ = (X <<< 8) <<< (8 * s)
-      rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, LceP.two_pow_eight_mul, pow_succ]
+      rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, two_pow_eight_mul, pow_succ]
       ring
     have e2 : Nat.lor b (Nat.shiftLeft X 8) = b + X * 256 := by
-      rw [LceP.lor_shl (by norm_num; omega)]
+      rw [lor_shl (by norm_num; omega)]
       norm_num
     refine ⟨b + X * 256, ?_, ?_, fun k hk => ?_⟩
     · rw [e, h1, hs1, hs, e1, hs2]
@@ -173,12 +168,12 @@ theorem pinvAt_spec (v : ℕ) : ∀ q ≤ McL.Sub.pn v, ∃ X, pinvAt v q = X * 
       change Nat.shiftLeft (Nat.lor b (Nat.shiftLeft X 8)) (8 * s) = _
       rw [e2]
       change (b + X * 256) <<< (8 * s) = _
-      rw [Nat.shiftLeft_eq, LceP.two_pow_eight_mul]
+      rw [Nat.shiftLeft_eq, two_pow_eight_mul]
     · calc b + X * 256 < 256 + X * 256 := by omega
         _ = (X + 1) * 256 := by ring
         _ ≤ 256 ^ q * 256 := Nat.mul_le_mul_right _ (by omega)
         _ = 256 ^ (q + 1) := by ring
-    · rw [LceP.wLet_eq]
+    · rw [Co1D.wLet_eq]
       rcases k with _ | j
       · have e3 : q + 1 - 1 - 0 = q := by omega
         rw [pow_zero, Nat.div_one, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hb, e3]
@@ -187,7 +182,7 @@ theorem pinvAt_spec (v : ℕ) : ∀ q ≤ McL.Sub.pn v, ∃ X, pinvAt v q = X * 
           congr 1
           omega
         have e4 : q + 1 - 1 - (j + 1) = q - 1 - j := by omega
-        rw [e3, ← LceP.wLet_eq, h3 j (by omega), e4]
+        rw [e3, ← Co1D.wLet_eq, h3 j (by omega), e4]
 
 theorem pinvW_spec (v : ℕ) : McL.Sub.pn (McL.Sub.pinvW v) = McL.Sub.pn v ∧
     McL.Sub.pw (McL.Sub.pinvW v) < 256 ^ McL.Sub.pn v ∧
@@ -196,7 +191,7 @@ theorem pinvW_spec (v : ℕ) : McL.Sub.pn (McL.Sub.pinvW v) = McL.Sub.pn v ∧
   obtain ⟨X, h1, h2, h3⟩ := pinvAt_spec v (McL.Sub.pn v) le_rfl
   have e : McL.Sub.pinvW v = McL.Sub.pk (McL.Sub.pn v) (pinvAt v (McL.Sub.pn v)) := rfl
   rw [Nat.sub_self, pow_zero, Nat.mul_one] at h1
-  obtain ⟨p1, p2⟩ := pk_spec (W := pinvAt v (McL.Sub.pn v)) (pn_lt v)
+  obtain ⟨p1, p2⟩ := pk_spec (W := pinvAt v (McL.Sub.pn v)) (McLLab.pn_lt v)
   rw [e, p1, p2, h1]
   exact ⟨rfl, h2, h3⟩
 
@@ -214,17 +209,6 @@ theorem pinvW_val {v : ℕ} (hv : ∀ q < McL.Sub.pn v, wLet (McL.Sub.pw v) q < 
   have hk' := List.mem_range.mp hk
   rw [s3 k hk', LceP.lv_xor_one gen (hv _ (by omega))]
 
-theorem mkK_spec {c s : ℕ} (hc : c < 65536) :
-    Bind.kCnt (Bind.mkK c s) = c ∧ Bind.kStk (Bind.mkK c s) = s := by
-  have e : Bind.mkK c s = c + s * 2 ^ 16 := LceP.lor_shl (k := 16) (by norm_num; omega)
-  constructor
-  · change Nat.land (Bind.mkK c s) 65535 = c
-    rw [LceP.land_lit _ 16 65535 (by norm_num), e]
-    omega
-  · change Nat.shiftRight (Bind.mkK c s) 16 = s
-    rw [LceP.shr_eq, e]
-    omega
-
 @[expose] noncomputable def redAt (v q : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => ℕ) (nat_lit 0)
     (fun q P => Bool.rec (motive := fun _ => ℕ) (Bind.push (nat_lit 1) P (wLet (McL.Sub.pw v) q)) P
@@ -236,11 +220,11 @@ theorem redAt_spec (v : ℕ) : ∀ q ≤ McL.Sub.pn v, ∃ l : List ℕ,
   | 0, _ => ⟨[], rfl, le_rfl, by simp, rfl⟩
   | q + 1, hq => by
     obtain ⟨l, hl, hlen, hlt, hlv⟩ := redAt_spec v q (by omega)
-    have hq' := pn_lt v
+    have hq' := McLLab.pn_lt v
     have e : redAt v (q + 1) = Bool.rec (motive := fun _ => ℕ)
         (Bind.push 1 (redAt v q) (wLet (McL.Sub.pw v) q)) (redAt v q)
         (Nat.beq (wLet (McL.Sub.pw v) q) 255) := rfl
-    rw [e, LceP.brec_eq, LceP.bv_succ, ← hlv, hl]
+    rw [e, bool_rec_eq, LceP.bv_succ, ← hlv, hl]
     set x := wLet (McL.Sub.pw v) q
     have hx := LceP.wLet_lt (McL.Sub.pw v) q
     split_ifs with h255
@@ -248,11 +232,11 @@ theorem redAt_spec (v : ℕ) : ∀ q ≤ McL.Sub.pn v, ∃ l : List ℕ,
       rw [h255, LceP.lv_255, mul_one]
       exact ⟨l, rfl, by omega, hlt, rfl⟩
     · rw [Nat.beq_eq] at h255
-      obtain ⟨k1, k2⟩ := mkK_spec (s := LceP.enc l) (show l.length < 65536 by omega)
+      obtain ⟨k1, k2⟩ := McLLab.mkK_spec (s := LceP.enc l) (show l.length < 65536 by omega)
       unfold Bind.push
-      rw [k1, k2, LceP.brec_eq]
+      rw [k1, k2, bool_rec_eq]
       split_ifs with hc
-      · simp only [LceP.andB_iff, Nat.blt_eq, Nat.beq_eq] at hc
+      · simp only [Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq] at hc
         obtain ⟨hpos, htop⟩ := hc
         rcases l with _ | ⟨y, l'⟩
         · exact absurd hpos (by simp)
@@ -314,10 +298,10 @@ theorem redEq_val {u v : ℕ} (h : McL.Sub.redEq u v = true) : pV gen u = pV gen
   obtain ⟨l2, h2, n2, b2, v2⟩ := red_spec gen v
   have e : McL.Sub.red u = McL.Sub.red v := Nat.eq_of_beq_eq_true h
   rw [h1, h2] at e
-  have hu := pn_lt u
-  have hv := pn_lt v
-  obtain ⟨-, s1⟩ := mkK_spec (c := l1.length) (s := LceP.enc l1) (by omega)
-  obtain ⟨-, s2⟩ := mkK_spec (c := l2.length) (s := LceP.enc l2) (by omega)
+  have hu := McLLab.pn_lt u
+  have hv := McLLab.pn_lt v
+  obtain ⟨-, s1⟩ := McLLab.mkK_spec (c := l1.length) (s := LceP.enc l1) (by omega)
+  obtain ⟨-, s2⟩ := McLLab.mkK_spec (c := l2.length) (s := LceP.enc l2) (by omega)
   have he : LceP.enc l1 = LceP.enc l2 := by rw [← s1, ← s2, e]
   rw [← v1, ← v2, enc_inj l1 l2 b1 b2 he]
 
@@ -339,15 +323,15 @@ theorem stkW_spec {l : List ℕ} (hl : ∀ x ∈ l, x < 255) (hn : l.length < 65
     McL.Sub.pn (McL.Sub.stkW (Bind.mkK l.length (LceP.enc l))) = l.length ∧
       (∀ q < l.length, wLet (McL.Sub.pw (McL.Sub.stkW (Bind.mkK l.length (LceP.enc l)))) q < 255) ∧
       pV gen (McL.Sub.stkW (Bind.mkK l.length (LceP.enc l))) = LceP.lval gen l := by
-  obtain ⟨k1, k2⟩ := mkK_spec (s := LceP.enc l) hn
+  obtain ⟨k1, k2⟩ := McLLab.mkK_spec (s := LceP.enc l) hn
   set P := Bind.mkK l.length (LceP.enc l)
   set f : ℕ → ℕ := fun q => Bind.kByte P (l.length - (q + 1)) - 1
   have hbyte : ∀ i < l.length, Bind.kByte P i = l[i]! + 1 := by
     intro i hi
     change Nat.land (Nat.shiftRight (Bind.kStk P) (Nat.mul 8 i)) 255 = _
-    rw [k2, LceP.land8, LceP.shr_eq]
+    rw [k2, land_255, sh_div]
     change LceP.enc l / 2 ^ (8 * i) % 256 = _
-    rw [LceP.two_pow_eight_mul]
+    rw [two_pow_eight_mul]
     exact enc_byte l hl i hi
   have hf : ∀ j, f j < 256 := fun j => by
     have := LceP.wLet_lt (Bind.kStk P) (l.length - (j + 1))
@@ -361,7 +345,7 @@ theorem stkW_spec {l : List ℕ} (hl : ∀ x ∈ l, x < 255) (hn : l.length < 65
   obtain ⟨p1, p2⟩ := pk_spec (W := HO.byteFold f l.length) hn
   rw [e, p1, p2]
   refine ⟨rfl, fun q hq => ?_, ?_⟩
-  · rw [LceP.wLet_eq, hb2 q hq]
+  · rw [Co1D.wLet_eq, hb2 q hq]
     change Bind.kByte P (l.length - (q + 1)) - 1 < 255
     rw [hbyte _ (by omega)]
     have := hl (l[l.length - (q + 1)]!) (by
@@ -388,7 +372,7 @@ theorem conjRot_one {e ul U : ℕ}
     (hU : ∀ q < McL.Sub.pn U, wLet (McL.Sub.pw U) q < 255)
     (h : McL.Sub.isConjRot e ul U = true) : pV gen U = 1 := by
   unfold McL.Sub.isConjRot at h
-  simp only [LceP.andB_iff, Nat.beq_eq, Nat.blt_eq] at h
+  simp only [Co1D.andB_iff, Nat.beq_eq, Nat.blt_eq] at h
   obtain ⟨hlen, hmir, -, hrot⟩ := h
   set m := LceS.wLen e
   set X := McL.Sub.pw U
@@ -408,13 +392,13 @@ theorem conjRot_one {e ul U : ℕ}
   rw [hlen', eX, LceP.bv_concat gen hA, eB, LceP.bv_concat gen hM]
   have hmid : M = Nat.land (Nat.shiftRight X (Nat.mul 8 ul))
       (Nat.sub (Nat.shiftLeft 1 (Nat.mul 8 m)) 1) := by
-    rw [LceP.land_mask, LceP.shr_eq]
+    rw [land_mask, sh_div]
     change B % 256 ^ m = X / 2 ^ (8 * ul) % 2 ^ (8 * m)
-    rw [LceP.two_pow_eight_mul, LceP.two_pow_eight_mul]
+    rw [two_pow_eight_mul, two_pow_eight_mul]
   rw [← hmid] at hrot
   obtain ⟨s, hs, hseq⟩ := LceP.anyRec_iff _ m hrot
   rw [Nat.beq_eq] at hseq
-  have hr' : LceS.wWord e < 256 ^ m := by rw [← LceP.two_pow_eight_mul]; exact hr.1
+  have hr' : LceS.wWord e < 256 ^ m := by rw [← two_pow_eight_mul]; exact hr.1
   have h1 : LceP.bv gen M m = 1 := by
     rw [← hseq]
     exact LceP.bv_rot gen hr' hs hr.2
@@ -422,11 +406,11 @@ theorem conjRot_one {e ul U : ℕ}
     (McL.Sub.pl U (Nat.sub (McL.Sub.pn U) (Nat.succ q)))) ul).1 hmir
   have hletA : ∀ q < ul, wLet A q = wLet X q := by
     intro q hq
-    rw [LceP.wLet_eq, LceP.wLet_eq, eX]
-    exact (HO.byte_add_high hq).symm
+    rw [Co1D.wLet_eq, Co1D.wLet_eq, eX]
+    exact (byte_add_high hq).symm
   have hletC : ∀ t < ul, wLet C t = wLet X (ul + m + t) := by
     intro t ht
-    rw [LceP.wLet_eq, LceP.wLet_eq]
+    rw [Co1D.wLet_eq, Co1D.wLet_eq]
     rw [pow_add, pow_add, ← Nat.div_div_eq_div_mul, ← Nat.div_div_eq_div_mul]
   have hA254 : ∀ q < ul, wLet A q < 254 := by
     intro q hq
@@ -447,7 +431,7 @@ theorem conjRot_one {e ul U : ℕ}
     rw [← HO.bval_invW gen (fun q hq => hA254 q hq)]
     apply HO.bval_congr gen
     intro k hk
-    rw [HO.invW_eq, (HO.byteFold_spec _ (fun k => HO.byte_xor_lt A _) ul).2 k hk, ← LceP.wLet_eq,
+    rw [HO.invW_eq, (HO.byteFold_spec _ (fun k => HO.byte_xor_lt A _) ul).2 k hk, ← Co1D.wLet_eq,
       hletC k hk]
     change _ = wLet A (ul - 1 - k) ^^^ 1
     rw [hletA _ (by omega)]
@@ -463,9 +447,9 @@ theorem conjRelOK_one {RT : ℕ → ℕ} {R r ul V : ℕ}
       bval gen (LceS.wWord (RT r)) (LceS.wLen (RT r)) = 1)
     (h : McL.Sub.conjRelOK RT R r ul V = true) : pV gen V = 1 := by
   obtain ⟨l, hl, hll, hlt, hlv⟩ := red_spec gen V
-  obtain ⟨s1, s2, s3⟩ := stkW_spec gen hlt (by have := pn_lt V; omega)
+  obtain ⟨s1, s2, s3⟩ := stkW_spec gen hlt (by have := McLLab.pn_lt V; omega)
   unfold McL.Sub.conjRelOK at h
-  simp only [LceP.andB_iff, Nat.blt_eq] at h
+  simp only [Co1D.andB_iff, Nat.blt_eq] at h
   obtain ⟨hrR, hconj⟩ := h
   rw [hl] at hconj
   have h1 := conjRot_one gen (hRT r hrR) (fun q hq => s2 q (by rw [s1] at hq; exact hq)) hconj

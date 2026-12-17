@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.L4Fusion
 public import CFSG.GH74.GLS.C3.Layer2.L4End
 public import CFSG.GH74.GLS.C3.Layer2.L4ModelDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -90,7 +92,7 @@ variable {G : Type} [Group G] [Finite G] {n : ℕ} [NeZero n] {x : G} {K T Q S :
   {h : IsAConfig n x K T Q S a} (c : Coord h)
 
 theorem x0T_comm (s : ↥(T0 n)) : s * x0T n = x0T n * s :=
-  Subtype.ext (x0_central n (T0_le_Fgrp n s.2))
+  Subtype.ext (CFSG.GH74.GLS.C3.Layer2.Model.x0_central_aux n (T0_le_Fgrp n s.2))
 
 theorem vHat_comm (α : ↥(T0 n) ≃* ↥(T0 n)) (t : ↥(T0 n)) : t * vHat n α = vHat n α * t := by
   obtain ⟨t', rfl⟩ := α.surjective t
@@ -221,9 +223,9 @@ theorem Eg_conj_a : ∀ e ∈ Eg c E, a * e * a⁻¹ ∈ Eg c E := by
 
 theorem S_norm_Eg (hS : S = T ⊔ zpowers a) : ∀ s ∈ S, ∀ e ∈ Eg c E, s * e * s⁻¹ ∈ Eg c E := by
   have hT : T ≤ normalizer (Eg c E : Set G) := fun t ht =>
-    TIData.mem_normalizer_of_forall _ (Eg_conj_T c hE t ht)
+    ksm_mem_normalizer_of_map_le _ (Eg_conj_T c hE t ht)
   have ha : a ∈ normalizer (Eg c E : Set G) :=
-    TIData.mem_normalizer_of_forall _ (Eg_conj_a c hE)
+    ksm_mem_normalizer_of_map_le _ (Eg_conj_a c hE)
   have hS' : S ≤ normalizer (Eg c E : Set G) :=
     hS.le.trans (sup_le hT (zpowers_le.2 ha))
   intro s hs e he
@@ -256,8 +258,8 @@ theorem exists_conj_sigma (_hn : n = 6 ∨ n = 7) {v₁ : G} (hv1 : IsConj v₁ 
         = g₁⁻¹ * (vElt x a * vElt x a) * g₁ := by group
       _ = 1 := by rw [v_mul_self h]; group
   have hv1C : v₁ ∈ centralizer ({x} : Set G) := mem_centralizer_singleton_iff.2 hc
-  obtain ⟨k, hk, hkT⟩ := exists_mem_conj_le_of_isSylowOf (p := 2) h.sylowT
-    (X := zpowers v₁) (zpowers_le.2 hv1C) (TIData.isPGroup_zpowers hv1sq)
+  obtain ⟨k, hk, hkT⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 (p := 2) h.sylowT
+    (X := zpowers v₁) (zpowers_le.2 hv1C) (isPGroup_zpowers_of_mul_self hv1sq)
   have hv2T : k⁻¹ * v₁ * k ∈ T := hkT v₁ (mem_zpowers v₁)
   have hkx : k * x = x * k := mem_centralizer_singleton_iff.1 hk
   have hxk' : x * k⁻¹ = k⁻¹ * x := by

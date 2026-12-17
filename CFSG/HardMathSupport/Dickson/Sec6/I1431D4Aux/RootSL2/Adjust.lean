@@ -2,6 +2,10 @@ module
 
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -53,7 +57,7 @@ theorem exists_conj_of_card {L : Type*} [Group L] [Finite L] {J S S' : Subgroup 
   have key : ∀ T : Subgroup L, T ≤ J → Nat.card T = q →
       ∃ P : Sylow p J, (P : Subgroup J) = T.subgroupOf J := by
     intro T hT hTc
-    have hcard : Nat.card (T.subgroupOf J) = q := (card_subgroupOf_of_le hT).trans hTc
+    have hcard : Nat.card (T.subgroupOf J) = q := (natCard_subgroupOf_eq_natCard_of_le hT).trans hTc
     have hp : IsPGroup p (T.subgroupOf J) := IsPGroup.of_card (n := n) (hcard.trans hq)
     have hidx : ¬ p ∣ (T.subgroupOf J).index := by
       have h := Subgroup.card_mul_index (T.subgroupOf J)
@@ -67,8 +71,8 @@ theorem exists_conj_of_card {L : Type*} [Group L] [Finite L] {J S S' : Subgroup 
   obtain ⟨c, hcP⟩ := MulAction.exists_smul_eq J P P'
   refine ⟨c, c.2, ?_⟩
   have h1 : ((c • P : Sylow p J) : Subgroup J) =
-      (P : Subgroup J).map (MulAut.conj c).toMonoidHom := coe_smul_sylow_eq_map c P
-  rw [hcP, hP', hP, map_conj_subgroupOf hS c] at h1
+      (P : Subgroup J).map (MulAut.conj c).toMonoidHom := Glauberman.sylow_smul_subgroup_eq_map_conj c P
+  rw [hcP, hP', hP, Timmesfeld.Bridge.map_conj_subgroupOf_eq hS c] at h1
   have hle : S.map (MulAut.conj (c : L)).toMonoidHom ≤ J := by
     rintro _ ⟨s, hs, rfl⟩
     exact mul_mem (mul_mem c.2 (hS hs)) (inv_mem c.2)
@@ -79,26 +83,6 @@ theorem exists_conj_of_card {L : Type*} [Group L] [Finite L] {J S S' : Subgroup 
 section Card
 
 variable [Finite K]
-
-theorem card_sl2 : Nat.card SL(2, K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  have := Fintype.ofFinite K
-  have h := Matrix.card_SL_field (𝔽 := K) 2
-  rw [Fin.prod_univ_two, ← Nat.card_eq_fintype_card] at h
-  simp only [Fin.val_zero, pow_zero, Fin.val_one, pow_one] at h
-  rw [h]
-  have hq : 2 ≤ Nat.card K := Nat.succ_le_of_lt Finite.one_lt_card
-  obtain ⟨r, hr⟩ : ∃ r, Nat.card K = r + 1 := ⟨Nat.card K - 1, by omega⟩
-  have hr1 : 1 ≤ r := by omega
-  rw [hr]
-  have e1 : (r + 1) ^ 2 - 1 = r ^ 2 + 2 * r := by
-    have : (r + 1) ^ 2 = r ^ 2 + 2 * r + 1 := by ring
-    omega
-  have e2 : (r + 1) ^ 2 - (r + 1) = r ^ 2 + r := by
-    have : (r + 1) ^ 2 = (r ^ 2 + r) + (r + 1) := by ring
-    omega
-  rw [e1, e2, Nat.add_sub_cancel]
-  refine Nat.div_eq_of_eq_mul_left (by omega) ?_
-  ring
 
 theorem exists_pow_card : ∃ n : ℕ, Nat.card K = ringChar K ^ n := by
   have := Fintype.ofFinite K
@@ -142,7 +126,7 @@ theorem exists_card_range : ∃ m : ℕ, Nat.card ρ.range = Nat.card K * m ∧ 
   obtain ⟨m, hm⟩ := h2
   refine ⟨m, hm, fun hpm => ?_⟩
   have h3 : Nat.card ρ.range ∣ Nat.card SL(2, K) := Subgroup.card_range_dvd ρ
-  rw [card_sl2, hm] at h3
+  rw [card_specialLinearGroup_two, hm] at h3
   have hqpos : 0 < Nat.card K := Nat.card_pos
   have h4 : m ∣ Nat.card K ^ 2 - 1 := Nat.dvd_of_mul_dvd_mul_left hqpos h3
   have hp : (ringChar K).Prime := CharP.char_is_prime K _
@@ -241,9 +225,9 @@ theorem exists_pairAut_adjust [Finite L] {η : MulAut L}
     (card_sl2RootX hker) ((hcardη _).trans (card_sl2RootX hker))
   set η₁ : MulAut L := MulAut.conj c⁻¹ * η with hη₁
   have hJη₁ : ρ.range.map η₁.toMonoidHom = ρ.range := by
-    rw [hη₁, map_mulAut_mul, hη, map_conj_self (inv_mem hc)]
+    rw [hη₁, map_mul_toMonoidHom, hη, map_conj_self_of_mem (inv_mem hc)]
   have hXη₁ : (sl2RootX ρ).map η₁.toMonoidHom = sl2RootX ρ := by
-    rw [hη₁, map_mulAut_mul, ← hcX, ← map_mulAut_mul, ← map_mul, inv_mul_cancel, map_one,
+    rw [hη₁, map_mul_toMonoidHom, ← hcX, ← map_mul_toMonoidHom, ← map_mul, inv_mul_cancel, map_one,
       map_mulAut_one]
   have hYη₁ : (sl2RootY ρ).map η₁.toMonoidHom ≤ ρ.range := by
     rw [← hJη₁]
@@ -263,9 +247,9 @@ theorem exists_pairAut_adjust [Finite L] {η : MulAut L}
     rw [← hwY, huY]
   refine ⟨(c * u)⁻¹, inv_mem (mul_mem hc (sl2RootX_le_range hu)), ?_, ?_⟩
   · show (sl2RootX ρ).map (MulAut.conj (c * u)⁻¹ * η).toMonoidHom = sl2RootX ρ
-    rw [hβ, map_mulAut_mul, hXη₁, map_conj_self (inv_mem hu)]
+    rw [hβ, map_mul_toMonoidHom, hXη₁, map_conj_self_of_mem (inv_mem hu)]
   · show (sl2RootY ρ).map (MulAut.conj (c * u)⁻¹ * η).toMonoidHom = sl2RootY ρ
-    rw [hβ, map_mulAut_mul, hYu, ← map_mulAut_mul, ← map_mul, inv_mul_cancel, map_one,
+    rw [hβ, map_mul_toMonoidHom, hYu, ← map_mul_toMonoidHom, ← map_mul, inv_mul_cancel, map_one,
       map_mulAut_one]
 
 end Rank

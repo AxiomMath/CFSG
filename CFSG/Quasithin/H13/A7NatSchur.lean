@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A7HyperplaneBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

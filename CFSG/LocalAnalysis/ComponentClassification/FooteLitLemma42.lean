@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma43Core
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitBalanceCore
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitOuterTools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm32
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -68,7 +73,7 @@ theorem le_inf_centralizer_sup_oddCoreIn {P J : Subgroup G} (hP : IsPGroup 2 P)
   have hnJ : n ∈ J := map_subtype_le _ hn
   have e1 : j = (j * n) * n⁻¹ := by group
   rw [e1]
-  exact mul_mem (mem_sup_left (mem_inf.mpr ⟨mul_mem hj hnJ, hjn⟩)) (mem_sup_right (inv_mem hn))
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨mul_mem hj hnJ, hjn⟩)) (Subgroup.mem_sup_right (inv_mem hn))
 
 theorem le_coreActionKernel_of_le_oddCoreIn_centralizer {V J U : Subgroup G}
     (hV : IsPGroup 2 V) (hVJ : V ≤ coreActionKernel J)
@@ -111,9 +116,9 @@ theorem le_coreActionKernel_of_le_oddCoreIn_centralizer {V J U : Subgroup G}
     have h4 : ⁅c, u⁆ ∈ W := by
       rw [commutatorElement_def]
       exact mul_mem ((mem_normalizer_iff.mp hcW u).mp (hU hu)) (inv_mem (hU hu))
-    exact mul_mem (mem_sup_left h2) (mem_sup_right (mem_inf.mpr ⟨h3, h4⟩))
+    exact mul_mem (Subgroup.mem_sup_left h2) (Subgroup.mem_sup_right (mem_inf.mpr ⟨h3, h4⟩))
   have hJUO : ⁅J, U⁆ ≤ oddCoreIn J := le_oddCoreIn
-    (commutator_le_left_of_le_normalizer hUJ) (le_normalizer_commutator J U)
+    (comm_le_of_le_normalizer hUJ) (Subgroup.normalizer_commutator_ge_left J U)
     (Odd.of_dvd_nat hRodd (card_dvd_of_le hJU))
   intro u hu
   refine ⟨hUJ hu, fun j hj => ?_⟩
@@ -131,7 +136,7 @@ theorem footeTheta_inf_centralizer_le {V : Subgroup G} {a : G}
   set A := ⁅oddCoreOfCentralizer a, V⁆ with hA
   set B := oddCoreOfCentralizer a ⊓ oddCoreIn (centralizer (V : Set G)) with hB
   have hBA : B ≤ normalizer (A : Set G) := fun y hy =>
-    le_normalizer_commutator _ V (mem_inf.mp hy).1
+    Subgroup.normalizer_commutator_ge_left _ V (mem_inf.mp hy).1
   have hxBA : x ∈ B ⊔ A := by rw [sup_comm]; exact hxθ
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right B A hBA] at hxBA
   obtain ⟨y, hy, z, hz, rfl⟩ := hxBA
@@ -166,10 +171,10 @@ theorem foote_lemma_4_2 (hLB : FooteLBalanceInput) {E V : Subgroup G}
     inf_le_inf_right _ (footeTheta_le (hVc a ha))
   have hYodd : Odd (Nat.card Y) :=
     Odd.of_dvd_nat (odd_card_footeTheta (hVc a ha)) (card_dvd_of_le inf_le_left)
-  have hVY : V ≤ normalizer (Y : Set G) := fun v hv => mem_normalizer_inf'
-    (mem_normalizer_of_map_conj_eq (map_conj_footeTheta
+  have hVY : V ≤ normalizer (Y : Set G) := fun v hv => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
+    (mem_normalizer_of_map_conj_eq_self (map_conj_footeTheta
       ((mem_centralizer_singleton_iff.mp (hVc a ha hv))) (hVV v hv)))
-    (mem_normalizer_centralizer_singleton (mem_centralizer_singleton_iff.mp (hVc b hb hv)))
+    (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer (mem_centralizer_singleton_iff.mp (hVc b hb hv)))
   have hθV := footeTheta_inf_centralizer_le (h41 a ha ha1)
   have hYO : Y ≤ oddCoreOfCentralizer b := by
     refine le_oddCoreOfCentralizer_of_le_coreActionKernel (hord a ha ha1) hab hYa
@@ -195,6 +200,6 @@ theorem foote_lemma_4_2 (hLB : FooteLBalanceInput) {E V : Subgroup G}
   · exact (commutator_mono hYO le_rfl).trans le_sup_left
   · intro x hx
     obtain ⟨hxY, hxV⟩ := mem_inf.mp hx
-    exact mem_sup_right (mem_inf.mpr ⟨hYO hxY, hθV (mem_inf.mpr ⟨(mem_inf.mp hxY).1, hxV⟩)⟩)
+    exact Subgroup.mem_sup_right (mem_inf.mpr ⟨hYO hxY, hθV (mem_inf.mpr ⟨(mem_inf.mp hxY).1, hxV⟩)⟩)
 
 end CFSG.ComponentClassification.FooteLit

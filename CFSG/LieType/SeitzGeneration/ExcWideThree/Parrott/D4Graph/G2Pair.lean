@@ -45,12 +45,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S1417Sylow
@@ -67,7 +64,6 @@ public import CFSG.RankThree.PartOne.FOC.PSLLie
 public import CFSG.RankThree.PartOne.FOCD.G2OddQPlus
 public import CFSG.RankThree.PartOne.FOCD.PRank
 public import CFSG.RankThree.PartOne.KC.UnitaryDefining
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.N143.LowTwoRankSplit
 public import CFSG.RankThree.PartOne.N143.SectionCenter
 public import CFSG.RankThree.PartOne.N143.SectionRankBound
@@ -90,26 +86,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -123,6 +107,20 @@ public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -343,21 +341,12 @@ theorem sl2At_mem_of_normalClosure [Finite K] (hK4 : 4 ≤ Nat.card K)
     subst ha
     obtain ⟨c, rfl⟩ := isConj_iff.1 hax
     exact hconj c
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy
       (CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.isQuasisimple_sl2 hK4)
       (Subgroup.normalClosure ({A} : Set (SL2 K))) with h | h
   · exact absurd (h (Subgroup.subset_normalClosure (Set.mem_singleton A))) hA
   · have : C ∈ N := hle (h ▸ Subgroup.mem_top C)
     exact this
-
-theorem sq_eq_one_of_mem_center {A : SL2 K} (hA : A ∈ Subgroup.center (SL2 K)) : A * A = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have hr2 : r * r = 1 := by simpa [sq] using hr
-  ext i j
-  have e : ((A * A : SL2 K) : Matrix (Fin 2) (Fin 2) K) = Matrix.scalar (Fin 2) (r * r) := by
-    rw [Matrix.SpecialLinearGroup.coe_mul, ← hrA, ← map_mul]
-  rw [e, hr2, map_one]
-  rfl
 
 theorem closure_eq_top_short [Finite K] (hK4 : 4 ≤ Nat.card K) {A : SL2 K}
     (hA : A ∉ Subgroup.center (SL2 K)) :

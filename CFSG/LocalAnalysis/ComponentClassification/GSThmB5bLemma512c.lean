@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma512b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -8,28 +10,6 @@ namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise commutatorElement
-
-theorem comm_of_mem_normalizer_zpowers {G : Type*} [Group G] {b y : G} (hb : orderOf b = 2)
-    (hy : y ∈ normalizer ((zpowers b : Subgroup G) : Set G)) : y * b = b * y := by
-  have h1 : y * b * y⁻¹ ∈ zpowers b := (mem_normalizer_iff.mp hy b).mp (mem_zpowers b)
-  have hne : y * b * y⁻¹ ≠ 1 := by
-    intro he
-    have : b = 1 := by
-      calc b = y⁻¹ * (y * b * y⁻¹) * y := by group
-        _ = 1 := by rw [he]; group
-    rw [this, orderOf_one] at hb
-    exact absurd hb (by norm_num)
-  have h2 := eq_of_mem_zpowers_of_orderOf_eq_two hb h1 hne
-  calc y * b = (y * b * y⁻¹) * y := by group
-    _ = b * y := by rw [h2]
-
-theorem mem_normalizer_zpowers_of_comm {G : Type*} [Group G] {b y : G} (hy : y * b = b * y) :
-    y ∈ normalizer ((zpowers b : Subgroup G) : Set G) := by
-  refine centralizer_le_normalizer _ ?_
-  rw [mem_centralizer_iff]
-  intro z hz
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
-  exact (Commute.zpow_left (show Commute b y from hy.symm) k).eq
 
 namespace Hyp52
 
@@ -41,7 +21,7 @@ theorem conj_mem_D {s y : H} (hs : s ∈ h.S) (hy : y ∈ h.D) : s * y * s⁻¹ 
 
 theorem D_le_normalizer_P : h.D ≤ normalizer (h.P : Set H) := by
   intro d hd
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_both
   · intro y hy
     exact h.conj_mem_P (h.D_le_S hd) hy
   · intro y hy
@@ -57,7 +37,7 @@ theorem exists_mul_of_mem_D_sup_P {y : H} (hy : y ∈ h.D ⊔ h.P) :
 
 theorem zpowers_a_le_normalizer_D : zpowers h.a ≤ normalizer (h.D : Set H) := by
   rw [zpowers_le]
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_both
   · intro d hd
     exact h.conj_mem_D h.a_mem_S hd
   · intro d hd
@@ -75,7 +55,7 @@ theorem conj_mem_D_sup_a {s y : H} (hs : s ∈ h.S) (hy : y ∈ h.D ⊔ zpowers 
     rw [(Commute.zpow_right (show Commute s h.a from h.comm_a hs) k).eq, mul_inv_cancel_right]
   have : s * (d * ε) * s⁻¹ = (s * d * s⁻¹) * (s * ε * s⁻¹) := by group
   rw [this, hsε]
-  exact mul_mem (mem_sup_left (h.conj_mem_D hs hd)) (mem_sup_right hε)
+  exact mul_mem (Subgroup.mem_sup_left (h.conj_mem_D hs hd)) (Subgroup.mem_sup_right hε)
 
 end Hyp52
 
@@ -106,7 +86,7 @@ theorem conj_x_b_of_P_eq_T {b : H} (hBb : h.B = zpowers b) (hb : orderOf b = 2)
     rw [← this]; exact hbB
   · exfalso; apply hb1
     have hbx : b ∈ conjugate h.B h.x := by
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       have : h.x * b * h.x⁻¹ = b := by
         calc h.x * b * h.x⁻¹ = h.x * (h.x⁻¹ * b * h.x) * h.x⁻¹ := by rw [h1]
           _ = b := by group
@@ -149,7 +129,7 @@ theorem commutator_le_of_P_eq_T (hB7 : EmbedsTQuotStatement)
     · calc q * (h.a * b) = h.a * (q * b) := by rw [← mul_assoc, hqa, mul_assoc]
         _ = h.a * b * q := by rw [hQb hq, mul_assoc]
   have hQ : ∀ {s : H}, s ∈ h.S → s * b = b * s → s ∈ h.Q := fun hs hsb =>
-    mem_inf.mpr ⟨hs, hBb ▸ mem_normalizer_zpowers_of_comm hsb⟩
+    mem_inf.mpr ⟨hs, hBb ▸ Quasithin.F6.mem_normalizer_zpowers_of_commute hsb⟩
   have hPQ : h.P ≤ h.Q := by rw [hPT]; exact inf_le_left
   have hDPQ : h.D ⊔ h.P ≤ h.Q :=
     sup_le (fun d hd => hQ (h.toHyp52.D_le_S hd) (h.toHyp52.D_comm_P hd hbP)) hPQ
@@ -157,7 +137,7 @@ theorem commutator_le_of_P_eq_T (hB7 : EmbedsTQuotStatement)
     intro hxQ
     apply hb1
     have hbx : b ∈ conjugate h.B h.x := by
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       exact (mem_normalizer_iff.mp (mem_inf.mp hxQ).2 b).mp hbB
     exact mem_bot.mp (h.inf_conjugate_x ▸ mem_inf.mpr ⟨hbB, hbx⟩)
   have hx2 : h.x ^ 2 ∈ h.P := (mem_inf.mp h.x_sq_mem).1
@@ -200,7 +180,7 @@ theorem commutator_le_of_P_eq_T (hB7 : EmbedsTQuotStatement)
       rw [hA] at heq
       exact mul_left_cancel heq
     rw [← hdt]
-    refine mul_mem (mem_sup_left hd₁) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left hd₁) (Subgroup.mem_sup_right ?_)
     have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
     rcases hPcases ht₁ with h0 | h0 | h0 | h0
     · rw [h0]; exact one_mem _
@@ -238,7 +218,7 @@ theorem commutator_le_of_P_eq_T (hB7 : EmbedsTQuotStatement)
     rw [← commutatorElement_eq_one_iff_commute, ← map_commutatorElement, hφ1]
     rfl
   have hφD : ∀ {d : H} (hd : d ∈ h.D), φ ⟨d, h.toHyp52.D_le_S hd⟩ = 1 := fun hd =>
-    (hφ1 _).mpr (mem_sup_left hd)
+    (hφ1 _).mpr (Subgroup.mem_sup_left hd)
   obtain ⟨x', hx'⟩ : ∃ x' : ↥h.S, (x' : H) = h.x := ⟨⟨h.x, h.x_mem⟩, rfl⟩
   have hkerQ : ∀ y : ↥h.S, y ∈ f.ker → (y : H) ∈ h.Q := by
     intro y hy
@@ -249,7 +229,7 @@ theorem commutator_le_of_P_eq_T (hB7 : EmbedsTQuotStatement)
     · rw [← map_pow, ← MonoidHom.mem_ker, hf, mem_subgroupOf]
       have : ((x' ^ 2 : ↥h.S) : H) = h.x ^ 2 := by rw [← hx']; rfl
       rw [this]
-      exact mem_sup_right hx2
+      exact Subgroup.mem_sup_right hx2
     · intro h1
       apply hxQ
       rw [← hx']
@@ -380,7 +360,7 @@ theorem commutator_le_zpowers_of_P_eq_T {d : H} (hd : d ∈ h.D) (hDP : h.D ⊓ 
     rw [hu₁d] at he
     exact (mul_left_cancel he).symm
   rw [htε]
-  exact mul_mem (mem_sup_left hu₁) (mem_sup_right hε)
+  exact mul_mem (Subgroup.mem_sup_left hu₁) (Subgroup.mem_sup_right hε)
 
 theorem commutator_structure (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     (hB7 : EmbedsTQuotStatement) (hCF23 : CFProp23Fusion) (hCF24 : CFProp24c)
@@ -400,7 +380,7 @@ theorem commutator_structure (hB1 : ConjFixStatement) (hB6 : SylowKernelStatemen
     have hPT := h.P_eq_T_of_card_lt hB7 hT h8
     obtain ⟨m, f, hf⟩ := hAQ H h.toHyp52 hSmall hZ
     have hSS : ⁅h.S, h.S⁆ ≤ h.D ⊔ h.P :=
-      hdle.trans (sup_le (zpowers_le.mpr (mem_sup_left hd)) le_sup_right)
+      hdle.trans (sup_le (zpowers_le.mpr (Subgroup.mem_sup_left hd)) le_sup_right)
     have hle := h.commutator_le_zpowers_of_P_eq_T hd hDP hdle
       (h.commutator_le_of_P_eq_T hB7 hT hPT hDP hSS f hf)
     have ha2 : 2 ∣ orderOf h.a := by simp [h.orderOf_a]

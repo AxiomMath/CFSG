@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5STwoSuzPerfect
 public import CFSG.Sporadic.Recognition.LyonsAS44ConjPerm
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldSupport
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -44,7 +45,7 @@ theorem pRank_centralizer_le_of_zStarAutRank
     have hinj : Function.Injective ((φ.range.subtype).comp
         (QuotientGroup.quotientKerEquivRange φ).toMonoidHom) :=
       (Subgroup.subtype_injective _).comp (QuotientGroup.quotientKerEquivRange φ).injective
-    exact (RankThree.OddKernel.pRank_le_of_injective (by norm_num) _ hinj).trans hAut
+    exact (FooteLit.pRank_le_pRank_of_injective (by norm_num) _ hinj).trans hAut
   have hker : pRank 2 ↥φ.ker ≤ 2 := by
     by_contra hlt
     push Not at hlt
@@ -75,7 +76,7 @@ theorem pRank_centralizer_le_of_zStarAutRank
       hWE
       (fun e he he1 => GrS5.commutator_oddCore_pLayer_le hS hU hheld hK ht2 hPt hPc
         ((mem_centralizer_singleton_iff.mp (hE'C he)).symm)
-        (GrS5.centralizer_ne_top_of_not_mem_center (GrS5.not_mem_center_of_ne_one hnonab he1)))
+        (centralizer_ne_top_of_not_mem_center (GrS5.not_mem_center_of_ne_one hnonab he1)))
       (Or.inr hE'8)
     apply hD
     rw [eq_bot_iff, commutator_le]
@@ -220,11 +221,6 @@ open scoped commutatorElement
 open CFSG.Sporadic.Recognition.LyonsSims (conjSub conjPerm mem_conjSub_iff)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem commute_conj_act {k x t : G} (hk : Commute k t) (hx : Commute x t) :
-    Commute (k * x * k⁻¹) t :=
-  (hk.mul_left hx).mul_left hk.inv_left
 
 omit [Finite G] in
 private theorem map_oddIn_conj (c : G ≃* G) (J : Subgroup G) :
@@ -494,7 +490,7 @@ theorem commutator_eq_bot_of_perfect_twoInvolutions
       (activeTwoComponents a (oddIn (centralizer ({t} : Set G)) ⊓
         centralizer ({a} : Set G))).ncard ≤ 8 := fun a ha hta =>
     (l34ActiveSupportCount_holds G t a ht ha hta (fun J hJ => htypes a t J hJ) _ le_rfl).trans
-      ((pRank_two_le_of_le inf_le_left).trans hrank)
+      ((GH74.GLS.C3.Layer1.Back.pRank_mono' inf_le_left).trans hrank)
   have h1 := commutator_le_oddIn_of_perfect_active ht hv htv (fun J hJ => htypes v t J hJ) hHt hHv
     hHp hH3 (hcnt v hv htv)
   have hHtv : H ≤ centralizer ({t * v} : Set G) := fun h hh => by

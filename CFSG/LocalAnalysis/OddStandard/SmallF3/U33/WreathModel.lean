@@ -69,9 +69,6 @@ instance : Group WMod where
   left_inv _ := rfl
   right_inv _ := rfl
 
-private instance : Fintype WMod :=
-  Fintype.ofEquiv (Fin 4 × Fin 4 × Fin 2) equivProd.symm
-
 theorem card_eq : Nat.card WMod = 32 := by
   rw [Nat.card_congr equivProd]
   simp [Nat.card_eq_fintype_card]

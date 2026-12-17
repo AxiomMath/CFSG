@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1H1bPure
 public import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -57,11 +58,11 @@ theorem h1b_map_normalized_by_centralizer {H : Type*} [Group H] [Finite H] (N0 :
   intro g hg n hn
   have hg' : g ∈ Subgroup.centralizer
       (((Subgroup.zpowers x).map (QuotientGroup.mk' N0) : Subgroup (H ⧸ N0)) : Set (H ⧸ N0)) := by
-    rw [MonoidHom.map_zpowers, aq_centralizer_zpowers_eq]
+    rw [MonoidHom.map_zpowers, centralizer_zpowers_om]
     exact hg
   rw [← hcen] at hg'
   obtain ⟨g₀, hg₀, rfl⟩ := Subgroup.mem_map.mp hg'
-  rw [aq_centralizer_zpowers_eq] at hg₀
+  rw [centralizer_zpowers_om] at hg₀
   obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hn
   have key : QuotientGroup.mk' N0 g₀ * QuotientGroup.mk' N0 s * (QuotientGroup.mk' N0 g₀)⁻¹ =
       QuotientGroup.mk' N0 (g₀ * s * g₀⁻¹) := by
@@ -220,28 +221,6 @@ open scoped commutatorElement IsMulCommutative
 
 namespace CFSG.RankThree.PartTwo.Sec11
 
-theorem h1b_mem_normalizer_inf_centralizer {G : Type*} [Group G] {P : Subgroup G} {c a : G}
-    (hc : c ∈ normalizer (P : Set G)) (hca : c * a = a * c) :
-    c ∈ normalizer ((P ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hP := Subgroup.mem_normalizer_iff.mp hc x
-  have hca' : Commute c a := hca
-  have hC : x ∈ Subgroup.centralizer ({a} : Set G) ↔
-      c * x * c⁻¹ ∈ Subgroup.centralizer ({a} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hx
-      exact ((hca'.mul_left (show Commute x a from hx)).mul_left hca'.inv_left).eq
-    · intro hx
-      have hy : Commute (c * x * c⁻¹) a := hx
-      have h2 : Commute (c⁻¹ * (c * x * c⁻¹) * c) a :=
-        (hca'.inv_left.mul_left hy).mul_left hca'
-      have e : c⁻¹ * (c * x * c⁻¹) * c = x := by group
-      rw [e] at h2
-      exact h2.eq
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hP, hC]
-
 section Certified
 
 
@@ -316,7 +295,7 @@ theorem h1b_prime_config (hP2b : Item116P2b) (hP2c : Item116P2c) (h45 : Sec4.Ite
   have hX : IsPGroup q (P ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) := hPq.to_inf_left
   have hcX := h1b_mem_normalizer_inf_centralizer (hTP hcT) hca
   have hU2 : IsPGroup 2 (inSubgroup (CFSG.pCore 2) (thetaCent a)) :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+    LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   have hXc := h1b_step4_pure hc3 (thetaCent a) (inSubgroup (CFSG.pCore 2) (thetaCent a))
     (P ⊓ Subgroup.centralizer ({a} : Set G)) hU2 hq2 hX hq hq3 hcX
     (fun x hx => hstep3 x (hPΘ hx.1) (Subgroup.mem_centralizer_singleton_iff.mp hx.2))

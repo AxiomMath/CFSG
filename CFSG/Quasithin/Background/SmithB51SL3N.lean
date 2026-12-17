@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB51SL3L
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -147,7 +148,7 @@ theorem SL3Split.card_mul_le (s : SL3Split G L) {A : Subgroup (MulAut V)} (hAL :
     (hA : A ≠ ⊥)
     (hAel : IsElemAbelian2 A) :
     Nat.card A * Nat.card ↥(commV L ⊓ fixV A) ≤ Nat.card (commV L) := by
-  have : CharP s.K 2 := charP_two_of_card_eq s.hK
+  have : CharP s.K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' s.hK
   rw [s.card_inf_fixV hAL, s.card_U, ← s.e₁.card_pre hAL]
   exact card_mul_card_fixK_sq_le (s.e₁.pre_ne_bot hAL hA) (s.e₁.pre_sq hAel) (s.e₁.pre_comm hAel)
 
@@ -165,7 +166,7 @@ theorem SL3Split.offender_iff (hGL : G = L) (A : Subgroup (MulAut V)) :
               Matrix (Fin 3) (Fin 3) s.K).mulVec w = w) ∧
             ∀ v, ((g : Matrix.GeneralLinearGroup (Fin 3) s.K) :
               Matrix (Fin 3) (Fin 3) s.K).mulVec v - v ∈ W := by
-  have : CharP s.K 2 := charP_two_of_card_eq s.hK
+  have : CharP s.K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' s.hK
   have hfixbot : fixV (⊥ : Subgroup (MulAut V)) ⊓ commV L = commV L := by
     rw [inf_eq_right]
     intro v _ x hx
@@ -247,10 +248,6 @@ theorem SL3Split.offender_iff (hGL : G = L) (A : Subgroup (MulAut V)) :
         exact Subgroup.card_le_of_le hBA
       exact Nat.mul_le_mul_right _ h1
 
-omit [Finite V] in
-theorem fixV_bot_eq_top : fixV (⊥ : Subgroup (MulAut V)) = ⊤ :=
-  eq_top_iff.2 fun v _ x hx => by rw [Subgroup.mem_bot.1 hx]; rfl
-
 theorem SL3Split.qOf_eq_one (s : SL3Split G L) (hV : ∀ v : V, v ^ 2 = 1) (hGL : G = L) :
     qOf G = ((1 : ℚ) : WithTop ℚ) := by
   have hA2 : IsA2 G s.A := ⟨s.hmin.1.1, s.hmin.1.2.1, s.hmin.1.2.2.1⟩
@@ -259,7 +256,7 @@ theorem SL3Split.qOf_eq_one (s : SL3Split G L) (hV : ∀ v : V, v ^ 2 = 1) (hGL 
     have h2 : rAV s.A ≤ 1 := by
       refine (rAV_le_one_iff hV hA2).2 ?_
       have := s.hmin.1.2.2.2 ⊥ bot_le
-      rw [Subgroup.card_bot, one_mul, fixV_bot_eq_top, Subgroup.card_top] at this
+      rw [Subgroup.card_bot, one_mul, CGT.PushingUpLit.CGT6.fixV_bot, Subgroup.card_top] at this
       exact this
     exact h1.trans (WithTop.coe_le_coe.2 h2)
   · show ((1 : ℚ) : WithTop ℚ) ≤ kq G 2

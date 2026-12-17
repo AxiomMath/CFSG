@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsWeakClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -39,29 +40,6 @@ structure Hyp64 (n : ℕ) (M V₀ V : Subgroup G) (g : G) : Prop where
   ∃ l ∈ LOf V g, conjSubgroup V l = conjSubgroup V g ∧ conjSubgroup (conjSubgroup V g) l = V
 
 omit [Finite G] in
-theorem conjSubgroup_mono {A B : Subgroup G} (h : A ≤ B) (g : G) :
-    conjSubgroup A g ≤ conjSubgroup B g :=
-  Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) h
-
-omit [Finite G] in
-theorem conjSubgroup_sup (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊔ B) g = conjSubgroup A g ⊔ conjSubgroup B g := by
-  unfold conjSubgroup
-  rw [Subgroup.map_sup]
-
-omit [Finite G] in
-theorem conjSubgroup_inf (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊓ B) g = conjSubgroup A g ⊓ conjSubgroup B g := by
-  unfold conjSubgroup
-  exact Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective
-
-omit [Finite G] in
-theorem conjSubgroup_commutator (A B : Subgroup G) (g : G) :
-    conjSubgroup ⁅A, B⁆ g = ⁅conjSubgroup A g, conjSubgroup B g⁆ := by
-  unfold conjSubgroup
-  rw [Subgroup.map_commutator]
-
-omit [Finite G] in
 theorem conjSubgroup_V₀_eq_of_conjSubgroup_eq {A M V : Subgroup G} {x y : G}
     (hM : normalizer (V : Set G) = M) (hAM : M ≤ normalizer (A : Set G))
     (hxy : conjSubgroup V x = conjSubgroup V y) :
@@ -77,17 +55,6 @@ theorem conjSubgroup_V₀_eq_of_conjSubgroup_eq {A M V : Subgroup G} {x y : G}
     _ = conjSubgroup (conjSubgroup A (x * y⁻¹)) y := by rw [conjSubgroup_conjSubgroup]
     _ = conjSubgroup A y := by rw [hA]
 
-omit [Finite G] in
-theorem timmesfeld_conjSubgroup_eq (A : Subgroup G) (g : G) :
-    CFSG.CGT.Timmesfeld75.conjSubgroup g A = conjSubgroup A g⁻¹ := by
-  ext x
-  simp only [CFSG.CGT.Timmesfeld75.conjSubgroup, conjSubgroup, Subgroup.mem_map]
-  constructor
-  · rintro ⟨a, ha, hx⟩
-    exact ⟨a, ha, by rw [← hx]; simp [MulAut.conj_apply, mul_assoc]⟩
-  · rintro ⟨a, ha, hx⟩
-    exact ⟨a, ha, by rw [← hx]; simp [MulAut.conj_apply, mul_assoc]⟩
-
 @[expose] def StepFHyp (M V₀ V : Subgroup G) (g : G) : Prop :=
   ∀ v ∈ V, v ∉ UOf M V g → ∀ b ∈ BOf M V g,
     ⁅b, v⁆ ∈ (V₀ ⊔ conjSubgroup V₀ g) ⊔ NOf M V g →
@@ -102,7 +69,7 @@ theorem NOf_eq (M V : Subgroup G) (g : G) (hVM : V ≤ M) :
   · rintro ⟨⟨hxV, -⟩, hxVg, -⟩
     exact ⟨hxV, hxVg⟩
   · rintro ⟨hxV, hxVg⟩
-    exact ⟨⟨hxV, conjSubgroup_mono hVM g hxVg⟩, hxVg, hVM hxV⟩
+    exact ⟨⟨hxV, nineThree_conj_mono hVM g hxVg⟩, hxVg, hVM hxV⟩
 
 omit [Finite G] in
 private theorem UOf_le_normalizer_conjV {M V : Subgroup G} {g : G}
@@ -360,7 +327,7 @@ theorem six_four_four_centralizer_B {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     · refine le_inf ?_ (conjSubgroup_V₀_le_cTilde hcopy)
       intro x hx
       have hxM : x ∈ M := (mem_cTilde_iff hV hM_le).1 (conjSubgroup_V₀_le_cTilde hcopy hx) |>.1
-      exact ⟨conjSubgroup_mono hV0 g hx, hxM⟩
+      exact ⟨nineThree_conj_mono hV0 g hx, hxM⟩
 
 theorem six_four_four_iff {n : ℕ} {M V₀ V : Subgroup G} {g : G} {b : G}
     (h : Hyp64 n M V₀ V g) (hfix : StepFHyp M V₀ V g)
@@ -456,28 +423,13 @@ theorem NOf_le_centralizer_L {n : ℕ} {M V₀ V : Subgroup G} {g : G}
   intro y hy
   exact (Subgroup.mem_centralizer_iff.1 (hL hy) x (Set.mem_singleton x)).symm
 
-omit [Finite G] in
-private theorem mem_normalizer_of_conj_mem {V : Subgroup G} {y : G} (hy2 : y * y = 1)
-    (h : ∀ v ∈ V, y * v * y⁻¹ ∈ V) : y ∈ Subgroup.normalizer (V : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  constructor
-  · exact h v
-  · intro hv
-    have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-    have h2 : y * (y * v * y⁻¹) * y⁻¹ ∈ V := h (y * v * y⁻¹) hv
-    rwa [show y * (y * v * y⁻¹) * y⁻¹ = v by
-      rw [hyinv]
-      calc y * (y * v * y) * y = (y * y) * v * (y * y) := by group
-        _ = v := by rw [hy2, one_mul, mul_one]] at h2
-
 theorem conjSubgroup_V₀_centralizer_le {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     (h : Hyp64 n M V₀ V g) {x : G} (hx : x ∈ conjSubgroup V₀ g) (hx1 : x ≠ 1) :
     Subgroup.centralizer ({x} : Set G) ≤ conjSubgroup M g := by
   obtain ⟨hV, hV0, hM, hM0, hTI, hN0, hg⟩ := h
   have hV0ne : V₀ ≠ ⊥ := by
     intro hbot
-    rw [conjSubgroup_eq_bot_iff.mpr hbot] at hx
+    rw [Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mpr hbot] at hx
     exact hx1 (Subgroup.mem_bot.1 hx)
   have hy0 : g * x * g⁻¹ ∈ V₀ := (mem_conjSubgroup_iff).1 hx
   have hy1 : g * x * g⁻¹ ≠ 1 := by
@@ -529,11 +481,11 @@ private theorem conjSubgroup_V₀_le_B {n : ℕ} {M V₀ V : Subgroup G} {g : G}
   have hy2 : y * y = 1 :=
     IsElemAbelian.mul_self_eq_one (IsElemAbelian.mono hV hV0 |>.map _) hy
   have hy_normV : y ∈ Subgroup.normalizer (V : Set G) :=
-    mem_normalizer_of_conj_mem hy2 fun v hv => by
+    normalizer_of_stable hy2 fun v hv => by
       have h1 : ⁅y, v⁆ ∈ V₀ := hcomm (Subgroup.commutator_mem_commutator hy hv)
       rw [show y * v * y⁻¹ = ⁅y, v⁆ * v by rw [commutatorElement_def]; group]
       exact V.mul_mem (hV0 h1) hv
-  exact ⟨conjSubgroup_mono hV0 g hy, by rw [← hM]; exact hy_normV⟩
+  exact ⟨nineThree_conj_mono hV0 g hy, by rw [← hM]; exact hy_normV⟩
 
 private theorem V₀_le_U {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     (h : Hyp64 n M V₀ V g) : V₀ ≤ UOf M V g := by
@@ -546,7 +498,7 @@ private theorem V₀_le_U {n : ℕ} {M V₀ V : Subgroup G} {g : G}
   · rw [hV0bot]; exact bot_le
   · obtain ⟨x, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 (hO.2.2.2 hV0bot)
     have hxg : (x : G) ∈ conjSubgroup V₀ g := x.2.1
-    have hxVg : (x : G) ∈ conjSubgroup V g := conjSubgroup_mono hV0 g hxg
+    have hxVg : (x : G) ∈ conjSubgroup V g := nineThree_conj_mono hV0 g hxg
     have hxM : (x : G) ∈ M := x.2.2
     have hxB : (x : G) ∈ BOf M V g := ⟨hxVg, hxM⟩
     have hxC : Subgroup.centralizer ({(x : G)} : Set G) ≤ conjSubgroup M g :=
@@ -663,7 +615,7 @@ theorem V_inf_K_eq_U {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     V ⊓ K = UOf M V g := by
   obtain ⟨hV, hV0, hM, hM0, hTI, hN0, hg⟩ := h
   have hVM : V ≤ M := by rw [← hM]; exact Subgroup.le_normalizer
-  have hVMg : conjSubgroup V g ≤ conjSubgroup M g := conjSubgroup_mono hVM g
+  have hVMg : conjSubgroup V g ≤ conjSubgroup M g := nineThree_conj_mono hVM g
   apply le_antisymm
   · intro y hy
     rw [Subgroup.mem_inf] at hy
@@ -838,7 +790,7 @@ theorem U_centralizesMod_le_N {n : ℕ} {M V₀ V : Subgroup G} {g : G}
         rw [mem_conjSubgroup_iff]
         rw [show l * (l⁻¹ * s * l) * l⁻¹ = s by group]
         exact hs.1
-      exact hlV' ▸ conjSubgroup_mono (fun u (hu : u ∈ UOf M V g) => hu.1) l hmem
+      exact hlV' ▸ nineThree_conj_mono (fun u (hu : u ∈ UOf M V g) => hu.1) l hmem
     have hK : l⁻¹ * s * l ∈ UOf M V g ⊔ BOf M V g := by
       have hsK : s ∈ K := by rw [hK_eq]; exact Subgroup.mem_sup_left hs.1
       have hmem : l⁻¹ * s * l ∈ conjSubgroup K l := by
@@ -852,7 +804,7 @@ theorem U_centralizesMod_le_N {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     have hconjS_le_N : conjSubgroup S l ≤ NOf M V g :=
       le_inf (hconjS_le_S.trans (fun s hs => hs.1)) hconjS_le_B
     have hmono : conjSubgroup (conjSubgroup S l) l⁻¹ ≤ conjSubgroup (NOf M V g) l⁻¹ :=
-      conjSubgroup_mono hconjS_le_N l⁻¹
+      nineThree_conj_mono hconjS_le_N l⁻¹
     rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one,
       conjSubgroup_NOf_eq hcopy ((LOf V g).inv_mem hlL)] at hmono
     exact hmono
@@ -909,7 +861,7 @@ theorem stepB {n : ℕ} {M V₀ V : Subgroup G} {g : G}
   have hBK : BOf M V g = conjSubgroup V g ⊓ K := by
     rw [hK_eq]; exact (conjSubgroup_V_inf_sup_U_B_eq_B hcopy).symm
   have hBl : conjSubgroup (BOf M V g) l⁻¹ = UOf M V g := by
-    rw [hBK, conjSubgroup_inf, conjSubgroup_conjSubgroup,
+    rw [hBK, UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, conjSubgroup_conjSubgroup,
       conjSubgroup_eq_iff_mem_normalizer.2 hgl, hKl]
     exact V_inf_K_eq_U hcopy hKset
   have hx_notB : x ∉ BOf M V g := by
@@ -963,7 +915,7 @@ private theorem commutator_B_V_le_U {n : ℕ} {M V₀ V : Subgroup G} {g : G}
   have hM_le : M ≤ normalizer (V : Set G) := le_of_eq hM.symm
   have hKle : K ≤ conjSubgroup M g := by
     rw [hK_eq]
-    exact sup_le (fun u hu => hu.2) (fun b hb => conjSubgroup_mono hVM g hb.1)
+    exact sup_le (fun u hu => hu.2) (fun b hb => nineThree_conj_mono hVM g hb.1)
   rw [Subgroup.commutator_le]
   intro b hb v hv
   refine ⟨?_, ?_⟩
@@ -1108,7 +1060,7 @@ private theorem stepF {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     intro n hn
     exact (Subgroup.mem_centralizer_iff.1 (NOf_le_centralizer_L hcopy hn) y hy).symm
   have hV0L : V₀ ≤ LOf V g := hV0.trans le_sup_left
-  have hV0gL : conjSubgroup V₀ g ≤ LOf V g := (conjSubgroup_mono hV0 g).trans le_sup_right
+  have hV0gL : conjSubgroup V₀ g ≤ LOf V g := (nineThree_conj_mono hV0 g).trans le_sup_right
   have hL0normN : V₀ ⊔ conjSubgroup V₀ g ≤ Subgroup.normalizer (NOf M V g : Set G) :=
     sup_le (hV0L.trans (hLcentN.trans (Subgroup.centralizer_le_normalizer _)))
       (hV0gL.trans (hLcentN.trans (Subgroup.centralizer_le_normalizer _)))
@@ -1200,7 +1152,7 @@ theorem six_four_five {n : ℕ} {M V₀ V : Subgroup G} {g : G}
       conjSubgroup_eq_iff_mem_normalizer.2 (hKnorm_L ((LOf V g).inv_mem hlL))
     have hBK : BOf M V g = conjSubgroup V g ⊓ K := by
       rw [hK_eq]; exact (conjSubgroup_V_inf_sup_U_B_eq_B hcopy).symm
-    rw [hBK, conjSubgroup_inf, conjSubgroup_conjSubgroup,
+    rw [hBK, UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, conjSubgroup_conjSubgroup,
       conjSubgroup_eq_iff_mem_normalizer.2 hgl, hKl]
     exact V_inf_K_eq_U hcopy hKset
   have hNm : conjSubgroup (NOf M V g) l⁻¹ = NOf M V g :=
@@ -1211,7 +1163,7 @@ theorem six_four_five {n : ℕ} {M V₀ V : Subgroup G} {g : G}
       _ = conjSubgroup V₀ (l * l⁻¹) := by rw [conjSubgroup_conjSubgroup]
       _ = V₀ := by rw [mul_inv_cancel, conjSubgroup_one]
   have hL0gm : conjSubgroup (NOf M V g ⊔ conjSubgroup V₀ g) l⁻¹ = NOf M V g ⊔ V₀ := by
-    rw [conjSubgroup_sup, hNm, hV0gm]
+    rw [nineThree_conj_sup, hNm, hV0gm]
   have hNmap : (NOf M V g).map (MulAut.conj l).toMonoidHom = NOf M V g := by
     simpa only [conjSubgroup, inv_inv] using hNm
   have hBmap : (BOf M V g).map (MulAut.conj l).toMonoidHom = UOf M V g := by
@@ -1268,7 +1220,7 @@ theorem genHyp_of_relIndex_two {n : ℕ} {M V₀ V : Subgroup G} {g : G}
       (f := (MulAut.conj l⁻¹).toMonoidHom) (MulAut.conj l⁻¹).injective
     have hUmap : (UOf M V g).map (MulAut.conj l⁻¹).toMonoidHom = BOf M V g := by
       change conjSubgroup (UOf M V g) l = BOf M V g
-      rw [← V_inf_K_eq_U h hKset, conjSubgroup_inf, ← hlV,
+      rw [← V_inf_K_eq_U h hKset, UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, ← hlV,
         conjSubgroup_eq_iff_mem_normalizer.2 (hKnorm_L hlL), hK_eq]
       exact conjSubgroup_V_inf_sup_U_B_eq_B h
     have hVmap : V.map (MulAut.conj l⁻¹).toMonoidHom = conjSubgroup V g := by
@@ -1387,7 +1339,7 @@ theorem conjSubgroup_U_eq_of_sup_eq {n : ℕ} {M V₀ V : Subgroup G} {g : G}
   have hxK' : conjSubgroup V x ⊔ K = V ⊔ K := by rw [hK_eq]; exact hxK
   have hxinvK' : conjSubgroup V x⁻¹ ⊔ K = V ⊔ K := by
     have h1 := congrArg (fun H : Subgroup G => conjSubgroup H x⁻¹) hxK'
-    rw [conjSubgroup_sup, conjSubgroup_sup, conjSubgroup_conjSubgroup, mul_inv_cancel,
+    rw [nineThree_conj_sup, nineThree_conj_sup, conjSubgroup_conjSubgroup, mul_inv_cancel,
       conjSubgroup_one,
       conjSubgroup_eq_iff_mem_normalizer.2 (hKnorm_L ((LOf V g).inv_mem hxL))] at h1
     exact h1.symm
@@ -1465,7 +1417,7 @@ theorem conjSubgroup_V_eq_of_sup_eq {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     conjSubgroup_eq_iff_mem_normalizer.2 (hKnorm_L hxL)
   have hXK : conjSubgroup V x ⊓ K = UOf M V g := by
     have hconj : conjSubgroup (V ⊓ K) x = conjSubgroup V x ⊓ K := by
-      rw [conjSubgroup_inf, hKx]
+      rw [UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, hKx]
     rw [V_inf_K_eq_U hcopy hKset, hUx] at hconj
     exact hconj.symm
   have hUB : UOf M V g ≤ Subgroup.normalizer (BOf M V g : Set G) := by
@@ -1548,7 +1500,7 @@ theorem conjSubgroup_V_eq_conjSubgroup_V_of_sup_eq {n : ℕ} {M V₀ V : Subgrou
   have hxK : conjSubgroup V (w * l₀⁻¹) ⊔ (UOf M V g ⊔ BOf M V g)
       = V ⊔ (UOf M V g ⊔ BOf M V g) := by
     have h1 := congrArg (fun H : Subgroup G => conjSubgroup H l₀⁻¹) hwK'
-    rw [conjSubgroup_sup, conjSubgroup_sup,
+    rw [nineThree_conj_sup, nineThree_conj_sup,
       conjSubgroup_eq_iff_mem_normalizer.2 (hKnorm_L ((LOf V g).inv_mem hl₀L))] at h1
     rw [conjSubgroup_conjSubgroup, hgl, hK_eq] at h1
     exact h1

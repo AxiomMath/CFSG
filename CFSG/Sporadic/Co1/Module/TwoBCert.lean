@@ -6,6 +6,8 @@ import all CFSG.Sporadic.Co1.Module.TwoBCertBase1
 
 public import CFSG.Sporadic.Co1.Module.InvReps
 public import CFSG.Sporadic.Co1.Module.OddBuild
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -80,7 +82,7 @@ theorem twoBFacts_conj {t : NativeSporadic.Co1} (h : TwoBFacts t) (x : NativeSpo
       map_conj_le_centralizer hS x, map_conj_le_centralizer hT x, ?_, ?_, ?_⟩
     · rw [card_map_conj, hSc]
     · rw [card_map_conj, hTc]
-    · rw [← map_conj_inf, card_map_conj]
+    · rw [← burnsideJ4NP_map_conj_inf, card_map_conj]
       exact hint
 
 theorem card_cent_le :
@@ -121,7 +123,7 @@ theorem card_cent_le :
   obtain ⟨hwd3, hwd4⟩ := andB_true hw
   have hH : ∀ l < 2, PermP (getL 0 W77.H l) ((W77.M01W.getD l []).map ng).prod := fun l hl => by
     have e := Nat.eq_of_beq_eq_true ((zip_spec [] hwd1).2 l (by rw [hlM01]; exact hl))
-    rw [getL_eq, ← e]
+    rw [CFSG.Sporadic.Co1.Module.Odd.getL73, ← e]
     exact permP_pwK _ ng 2 hPN (hwH l hl).1 (hwH l hl).2
   have hHi : ∀ l < 2, PermP (getL 0 W77.Hi l) (((W77.M01W.getD l []).map ng).prod)⁻¹ := by
     intro l hl
@@ -135,7 +137,7 @@ theorem card_cent_le :
     exact ei
   have hG : ∀ l < 3, PermP (getL 0 W77.G l) ((W77.M0W.getD l []).map ng).prod := fun l hl => by
     have e := Nat.eq_of_beq_eq_true ((zip_spec [] hwd2).2 l (by rw [hlM0]; exact hl))
-    rw [getL_eq, ← e]
+    rw [CFSG.Sporadic.Co1.Module.Odd.getL73, ← e]
     exact permP_pwK _ ng 2 hPN (hwG l hl).1 (hwG l hl).2
   obtain ⟨hf1, hf⟩ := andB_true ok.fix
   obtain ⟨hf2, hf3⟩ := andB_true hf
@@ -212,14 +214,14 @@ theorem card_cent_le :
     exact pm_pow (pm_wK _ nB 2 (fun l hl => pm_nB hl) w hw) m
   have hIE : ∀ k < 5, F77.Ind (eE k) 1 := fun k hk => by
     have h := ok.indE k hk
-    rw [getL_eq] at h
+    rw [CFSG.Sporadic.Co1.Module.Odd.getL73] at h
     exact ind1_of_check _ (hpmE k hk) (htrE k hk) h ok.sym
   have hsub : ∀ M ∈ prodsK W77.EM 5, ∃ x, F77.Ind x 1 ∧ PM x M :=
     mem_prodsK W77.EM (fun x => F77.Ind x 1) Frame.ind_one
       (fun x y hx hy => by
         have h := Frame.ind_mul hx hy
         rwa [mul_one] at h) 5
-      (fun h hh => ⟨eE h, hIE h hh, by rw [getL_eq]; exact hpmE h hh⟩)
+      (fun h hh => ⟨eE h, hIE h hh, by rw [CFSG.Sporadic.Co1.Module.Odd.getL73]; exact hpmE h hh⟩)
   have hlen32 := ok.elen
   have hE : ∀ k < 32, ∃ x, F77.Ind x 1 ∧ PM x ((prodsK W77.EM 5).getD k 0) := fun k hk =>
     hsub _ (by

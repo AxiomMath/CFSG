@@ -14,12 +14,6 @@ namespace HSSetting
 
 variable {z : G} {V : Subgroup G}
 
-theorem mem_smul_sylow' {X : Type*} [Group X] {p : ℕ} {S : Sylow p X} {g x : X} :
-    x ∈ g • S ↔ g⁻¹ * x * g ∈ S := by
-  show x ∈ ((g • S : Sylow p X) : Subgroup X) ↔ g⁻¹ * x * g ∈ (S : Subgroup X)
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
-
 theorem conj_mem_K [Finite G] (h : HSSetting z V) {g k : G} (hg : g ∈ hsH z) (hk : k ∈ hsK z) :
     g * k * g⁻¹ ∈ hsK z := by
   refine ⟨(hsH z).mul_mem ((hsH z).mul_mem hg hk.1) ((hsH z).inv_mem hg),

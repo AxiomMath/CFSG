@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section7B
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -10,25 +13,11 @@ open scoped IsMulCommutative Pointwise MatrixGroups
 
 section Solvable
 
-theorem isSolvable_of_normal {X : Type*} [Group X] (N : Subgroup X) [N.Normal]
-    (h1 : Group.IsSolvable N) (h2 : Group.IsSolvable (X ⧸ N)) : Group.IsSolvable X :=
-  Group.isSolvable_of_subgroup_quotient N
-
-theorem isSolvable_of_card_eq_two_pow_mul_three_pow {X : Type*} [Group X] [Finite X] {a b : ℕ}
-    (hX : Nat.card X = 2 ^ a * 3 ^ b) : Group.IsSolvable X := by
-  let _ : Fintype X := Fintype.ofFinite X
-  exact Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact hX)
-
-theorem isSolvable_of_le {X : Type*} [Group X] {H K : Subgroup X} (hHK : H ≤ K)
-    (hK : Group.IsSolvable K) : Group.IsSolvable H :=
-  Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hHK)
-
 theorem isSolvable_of_normal_odd {X : Type*} [Group X] [Finite X] (M : Subgroup X) [M.Normal]
     (hM : Odd (Nat.card M)) {a b : ℕ} (hX : Nat.card (X ⧸ M) = 2 ^ a * 3 ^ b) :
     Group.IsSolvable X :=
-  isSolvable_of_normal M (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hM)
-    (isSolvable_of_card_eq_two_pow_mul_three_pow hX)
+  GorensteinWalter.isSolvable_of_normal_solvable_quotient_solvable M (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hM)
+    (QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three hX)
 
 end Solvable
 
@@ -57,8 +46,8 @@ theorem isSolvable_normalizer_T :
   have hsolvQ : Group.IsSolvable (s.Q.subgroupOf N) := by
     have := hcyc
     infer_instance
-  refine isSolvable_of_normal (s.Q.subgroupOf N) hsolvQ
-    (isSolvable_of_card_eq_two_pow_mul_three_pow (a := 3) (b := 1) ?_)
+  refine GorensteinWalter.isSolvable_of_normal_solvable_quotient_solvable (s.Q.subgroupOf N) hsolvQ
+    (QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 3) (b := 1) ?_)
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (s.Q.subgroupOf N)
   rw [hNcard, hQcard] at h1
   have hpos : 0 < Nat.card s.Q := Nat.card_pos
@@ -83,7 +72,7 @@ theorem isSolvable_centralizer_of_mem_F
   have hy1 : y ≠ 1 := fun h0 => by rw [h0, orderOf_one] at hy; exact hr.one_lt.ne' hy.symm
   have hCN : Subgroup.centralizer ({y} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers y : Set G) := fun g hg =>
-    mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hg)
+    normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hg)
   by_cases hr3 : r = 3
   ·
     have hN4 := h.not_four_dvd_card_normalizer_of_orderOf_three hp3 hyF (by rw [hy, hr3])
@@ -126,7 +115,7 @@ theorem isSolvable_centralizer_of_mem_F
         have hpos : 0 < Nat.card M := Nat.card_pos
         norm_num
         nlinarith
-      exact isSolvable_of_le hCN hsolv
+      exact isSolvable_of_le_of_isSolvable hCN hsolv
     ·
       obtain ⟨⟨v, hvC⟩, hv⟩ := exists_prime_orderOf_dvd_card' (G := C) 2
         (by omega : 2 ∣ Nat.card C)
@@ -164,7 +153,7 @@ theorem isSolvable_centralizer_of_mem_F
       have hNy : Subgroup.normalizer (Subgroup.zpowers y : Set G) =
           Subgroup.normalizer (s.T : Set G) := by
         rw [s.lemma_4_3 hp hS hR hR1, s.lemma_7_1_b hp3 hS]
-      exact isSolvable_of_le (hCN.trans hNy.le) (s.isSolvable_normalizer_T hp)
+      exact isSolvable_of_le_of_isSolvable (hCN.trans hNy.le) (s.isSolvable_normalizer_T hp)
 
 theorem lemma_7_7_a
     (hS : SuzukiFourGroupTheorem) {x : G} (hx : x ^ 2 ≠ 1) :
@@ -191,7 +180,7 @@ theorem lemma_7_7_a
   have hCxy : Subgroup.centralizer ({x} : Set G) ≤ Subgroup.centralizer ({y} : Set G) :=
     fun g hg => Subgroup.mem_centralizer_singleton_iff.mpr
       ((Commute.pow_right (Subgroup.mem_centralizer_singleton_iff.mp hg) _).eq)
-  refine isSolvable_of_le hCxy ?_
+  refine isSolvable_of_le_of_isSolvable hCxy ?_
   by_cases hodd : Odd (Nat.card (Subgroup.centralizer ({y} : Set G)))
   · exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   rw [Nat.not_odd_iff_even] at hodd

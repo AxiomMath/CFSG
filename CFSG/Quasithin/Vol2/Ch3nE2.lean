@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3xE2
 public import CFSG.Quasithin.Background.E2PairMore
 public import CFSG.Quasithin.Background.E2Hyp
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem exists_cubic_of_pair {X T M V : Subgroup G} {g : G} (h : E2.Pair X T M V
   have hAX : A ≤ X := h.A_le_pCoreOf.trans (pCoreOf_le 2 X)
   have hAle : A ≤ B6.conjSub g V := (B6.conjSub g).monotone inf_le_right
   refine ⟨h.A_le_pCoreOf.trans h.pCoreOf_le_T, hAle, ?_, ?_, h.not_le_centralizer hchar hXV, ?_⟩
-  · refine isElemAbelian_mono hAle ?_
+  · refine Fan86.Sigma3.elem_mono hAle ?_
     rw [← cjSub_eq_conjSub]
     exact isElemAbelian_cjSub h.elem
   · have c1 : ⁅V, A⁆ ≤ B := by

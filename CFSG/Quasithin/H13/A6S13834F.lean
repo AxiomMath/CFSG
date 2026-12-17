@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A6Assembly
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 import CFSG.Quasithin.H13.A6S13834FK
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -26,20 +30,13 @@ theorem vp_zero (σ : Perm (Fin 6)) : vp σ 0 = 0 := rfl
 
 theorem vp_const (σ : Perm (Fin 6)) : vp σ (fun _ => 1) = fun _ => 1 := rfl
 
-theorem vadd_self (v : Fin 6 → ZMod 2) : v + v = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize v i = c
-  revert c
-  decide
-
 @[expose] def InL (a b v : Fin 6 → ZMod 2) : Prop := v = 0 ∨ v = a ∨ v = b ∨ v = a + b
 
 instance (a b v : Fin 6 → ZMod 2) : Decidable (InL a b v) := by unfold InL; infer_instance
 
 theorem inL_add {a b x y : Fin 6 → ZMod 2} (hx : InL a b x) (hy : InL a b y) :
     InL a b (x + y) := by
-  have h := vadd_self
+  have h := w6_add_self
   unfold InL at hx hy ⊢
   rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> rw [hx, hy]
   · exact Or.inl (add_zero 0)
@@ -65,7 +62,7 @@ instance (a b v : Fin 6 → ZMod 2) : Decidable (InLn a b v) := by unfold InLn; 
 
 theorem inLn_add {a b x y : Fin 6 → ZMod 2} (hx : InLn a b x) (hy : InLn a b y) :
     InLn a b (x + y) := by
-  have h := vadd_self (fun _ => (1 : ZMod 2))
+  have h := w6_add_self (fun _ => (1 : ZMod 2))
   rcases hx with hx | hx <;> rcases hy with hy | hy
   · exact Or.inl (inL_add hx hy)
   · right
@@ -111,9 +108,9 @@ theorem stabLn_maps {a b : Fin 6 → ZMod 2} {σ : Perm (Fin 6)} (h : StabLn a b
   · exact key v hv
   · have h1 := key _ hv
     rw [vp_add, vp_const] at h1
-    have h2 : InLn a b (fun _ => (1 : ZMod 2)) := Or.inr (Or.inl (vadd_self _))
+    have h2 : InLn a b (fun _ => (1 : ZMod 2)) := Or.inr (Or.inl (w6_add_self _))
     have := inLn_add h1 h2
-    rwa [add_assoc, vadd_self, add_zero] at this
+    rwa [add_assoc, w6_add_self, add_zero] at this
 
 theorem stabL_inv {a b : Fin 6 → ZMod 2} {σ : Perm (Fin 6)} (h : StabL a b σ) :
     StabL a b σ⁻¹ := by
@@ -200,8 +197,6 @@ theorem natCard_eq_length {X : Subgroup (Perm (Fin 6))} {l : List (Perm (Fin 6))
 @[expose] def a4List : List (Perm (Fin 6)) :=
   [1, c0, c0 * c0].flatMap fun y => e0List.map fun x => y * x
 
-private theorem hn6 : 6 ≤ 16 := by norm_num
-
 private theorem hC : (cList.map enc == A6K.CC) = true := by decide +kernel
 
 private theorem hA4 : (a4List.map enc == A6K.A4C) = true := by decide +kernel
@@ -215,75 +210,75 @@ private theorem hI : enc iota0 = A6K.IC := by decide +kernel
 theorem mem_cList : ∀ σ : Perm (Fin 6), σ * iota0 = iota0 * σ → σ ∈ cList := by
   intro σ hσ
   have h := walkK_sound A6K.walk_CC σ
-  rw [← hI, (comm_enc_iff hn6).2 hσ, Bool.not_true, Bool.false_or] at h
-  exact mem_of_memKL hn6 hC h
+  rw [← hI, (comm_enc_iff six_le).2 hσ, Bool.not_true, Bool.false_or] at h
+  exact mem_of_memKL six_le hC h
 
 theorem cList_comm : ∀ σ ∈ cList, σ * iota0 = iota0 * σ := by
   intro σ hσ
   have h := allK_iff.1 A6K.comm_CC _ (enc_mem_of_beq hC hσ)
   rw [← hI] at h
-  exact (comm_enc_iff hn6).1 h
+  exact (comm_enc_iff six_le).1 h
 
 theorem list_nodup : cList.Nodup ∧ a4List.Nodup ∧ e8List.Nodup := by
   decide +kernel
 
 theorem e0_sub_e8 : ∀ σ ∈ e0List, σ ∈ e8List :=
-  sub_of_KL hn6 e0List e8List _ _ hE0 hE8 A6K.sub_E0E8
+  sub_of_KL six_le e0List e8List _ _ hE0 hE8 A6K.sub_E0E8
 
 theorem a4_mul : ∀ σ ∈ a4List, ∀ τ ∈ a4List, σ * τ ∈ a4List :=
-  mul_mem_of_K hn6 a4List a4List _ _ hA4 hA4 A6K.mul_A4
+  mul_mem_of_K six_le a4List a4List _ _ hA4 hA4 A6K.mul_A4
 
 theorem a4_inv : ∀ σ ∈ a4List, σ⁻¹ ∈ a4List := by
   intro σ hσ
   have h := allK_iff.1 A6K.inv_A4 _ (enc_mem_of_beq hA4 hσ)
-  rw [← enc_inv hn6] at h
-  exact mem_of_memKL hn6 hA4 h
+  rw [← enc_inv six_le] at h
+  exact mem_of_memKL six_le hA4 h
 
 theorem a4_normal_e0 : ∀ a ∈ a4List, ∀ x ∈ e0List, a * x * a⁻¹ ∈ e0List := by
   intro a ha x hx
   have h := allK_iff.1 (allK_iff.1 A6K.norm_A4E0 _ (enc_mem_of_beq hA4 ha)) _
     (enc_mem_of_beq hE0 hx)
-  simp only [← enc_inv hn6, ← enc_mul hn6] at h
-  exact mem_of_memKL hn6 hE0 h
+  simp only [← enc_inv six_le, ← enc_mul six_le] at h
+  exact mem_of_memKL six_le hE0 h
 
 theorem a4_exp : ∀ _a ∈ a4List, _a ^ 6 = 1 := fun _a ha =>
-  A6K.eq_of_beq_pow hn6 A6K.enc_one6 (allK_iff.1 A6K.exp_A4 _ (enc_mem_of_beq hA4 ha))
+  A6K.eq_of_beq_pow six_le A6K.enc_one6 (allK_iff.1 A6K.exp_A4 _ (enc_mem_of_beq hA4 ha))
 
 theorem a4_two : ∀ a ∈ a4List, a ^ 2 = 1 → a ∈ e0List := by
   intro a ha h2
   have h := allK_iff.1 A6K.two_A4 _ (enc_mem_of_beq hA4 ha)
-  rw [A6K.beq_pow_of_eq hn6 A6K.enc_one6 h2, Bool.not_true, Bool.false_or] at h
-  exact mem_of_memKL hn6 hE0 h
+  rw [A6K.beq_pow_of_eq six_le A6K.enc_one6 h2, Bool.not_true, Bool.false_or] at h
+  exact mem_of_memKL six_le hE0 h
 
 theorem e8_mul : ∀ σ ∈ e8List, ∀ τ ∈ e8List, σ * τ ∈ e8List :=
-  mul_mem_of_K hn6 e8List e8List _ _ hE8 hE8 A6K.mul_E8
+  mul_mem_of_K six_le e8List e8List _ _ hE8 hE8 A6K.mul_E8
 
 theorem e8_inv : ∀ σ ∈ e8List, σ⁻¹ ∈ e8List := by
   intro σ hσ
   have h := allK_iff.1 A6K.inv_E8 _ (enc_mem_of_beq hE8 hσ)
-  rw [← enc_inv hn6] at h
-  exact mem_of_memKL hn6 hE8 h
+  rw [← enc_inv six_le] at h
+  exact mem_of_memKL six_le hE8 h
 
 theorem c3_mem_a4 : ∀ σ ∈ cList, σ ^ 3 = 1 → σ ∈ a4List := by
   intro σ hσ h3
   have h := allK_iff.1 A6K.c3_CC _ (enc_mem_of_beq hC hσ)
-  rw [A6K.beq_pow_of_eq hn6 A6K.enc_one6 h3, Bool.not_true, Bool.false_or] at h
-  exact mem_of_memKL hn6 hA4 h
+  rw [A6K.beq_pow_of_eq six_le A6K.enc_one6 h3, Bool.not_true, Bool.false_or] at h
+  exact mem_of_memKL six_le hA4 h
 
 theorem cList_exp : ∀ _σ ∈ cList, _σ ^ 12 = 1 := fun _σ hσ =>
-  A6K.eq_of_beq_pow hn6 A6K.enc_one6 (allK_iff.1 A6K.exp_CC _ (enc_mem_of_beq hC hσ))
+  A6K.eq_of_beq_pow six_le A6K.enc_one6 (allK_iff.1 A6K.exp_CC _ (enc_mem_of_beq hC hσ))
 
 theorem card_normalizer_c3 : ∀ c ∈ a4List, c ^ 3 = 1 → c ≠ 1 →
     (cList.filter fun σ => decide (σ * c * σ⁻¹ = c ∨ σ * c * σ⁻¹ = c⁻¹)).length = 12 := by
   intro c hc h3 h1
   have h := allK_iff.1 A6K.norm_A4 _ (enc_mem_of_beq hA4 hc)
-  rw [A6K.beq_pow_of_eq hn6 A6K.enc_one6 h3, A6K.beq_one_false hn6 A6K.enc_one6 h1] at h
+  rw [A6K.beq_pow_of_eq six_le A6K.enc_one6 h3, A6K.beq_one_false six_le A6K.enc_one6 h1] at h
   simp only [Bool.not_true, Bool.false_or] at h
   rw [A6K.length_filter_enc hC (fun σ => decide (σ * c * σ⁻¹ = c ∨ σ * c * σ⁻¹ = c⁻¹))
     (fun s => Nat.beq (mulK 6 (mulK 6 s (enc c)) (invPK 6 s)) (enc c) ||
       Nat.beq (mulK 6 (mulK 6 s (enc c)) (invPK 6 s)) (invPK 6 (enc c))) fun σ => by
-      simp only [← enc_inv hn6, ← enc_mul hn6]
-      rw [Bool.eq_iff_iff, decide_eq_true_iff, Bool.or_eq_true, beq_enc_iff hn6, beq_enc_iff hn6]]
+      simp only [← enc_inv six_le, ← enc_mul six_le]
+      rw [Bool.eq_iff_iff, decide_eq_true_iff, Bool.or_eq_true, beq_enc_iff six_le, beq_enc_iff six_le]]
   exact Nat.eq_of_beq_eq_true h
 
 theorem card_C_A6 : (cList.filter fun σ => decide (Perm.sign σ = 1)).length = 24 := by
@@ -295,18 +290,18 @@ theorem E0_of_two_c3 : ∀ c ∈ a4List, ∀ d ∈ a4List, c ^ 3 = 1 → c ≠ 1
       x = c⁻¹ * (c * d * c⁻¹ * d⁻¹) * c := by
   intro c hc d hd hc3 hc1 hd3 hd1 hdc hdci
   have h1 := allK_iff.1 A6K.e0two_A4 _ (enc_mem_of_beq hA4 hc)
-  rw [A6K.beq_pow_of_eq hn6 A6K.enc_one6 hc3, A6K.beq_one_false hn6 A6K.enc_one6 hc1] at h1
+  rw [A6K.beq_pow_of_eq six_le A6K.enc_one6 hc3, A6K.beq_one_false six_le A6K.enc_one6 hc1] at h1
   simp only [Bool.not_true, Bool.false_or] at h1
   have h2 := allK_iff.1 h1 _ (enc_mem_of_beq hA4 hd)
-  rw [A6K.beq_pow_of_eq hn6 A6K.enc_one6 hd3, A6K.beq_one_false hn6 A6K.enc_one6 hd1,
-    beq_enc_false hn6 hdc, ← enc_inv hn6 c, beq_enc_false hn6 hdci] at h2
-  simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true, A6K.commC, ← enc_inv hn6,
-    ← enc_mul hn6] at h2
+  rw [A6K.beq_pow_of_eq six_le A6K.enc_one6 hd3, A6K.beq_one_false six_le A6K.enc_one6 hd1,
+    beq_enc_false six_le hdc, ← enc_inv six_le c, beq_enc_false six_le hdci] at h2
+  simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true, A6K.commC, ← enc_inv six_le,
+    ← enc_mul six_le] at h2
   obtain ⟨hk, hall⟩ := h2
-  refine ⟨mem_of_memKL hn6 hE0 hk, fun x hx => ?_⟩
+  refine ⟨mem_of_memKL six_le hE0 hk, fun x hx => ?_⟩
   have h3 := allK_iff.1 hall _ (enc_mem_of_beq hE0 hx)
   rw [← A6K.enc_one6] at h3
-  simp only [Bool.or_eq_true, beq_enc_iff hn6] at h3
+  simp only [Bool.or_eq_true, beq_enc_iff six_le] at h3
   rcases h3 with ((h | h) | h) | h
   exacts [Or.inl h, Or.inr (Or.inl h), Or.inr (Or.inr (Or.inl h)), Or.inr (Or.inr (Or.inr h))]
 
@@ -396,10 +391,10 @@ theorem cls_cover45 : ∀ b : Fin 6 → ZMod 2, ClsC45 b := by
   decide +kernel
 
 theorem e0_mul : ∀ σ ∈ e0List, ∀ τ ∈ e0List, σ * τ ∈ e0List :=
-  CFSG.Permutation.FinPack.mul_mem_of_K hn6 e0List e0List _ _ hE0 hE0 A6K.mul_E0
+  CFSG.Permutation.FinPack.mul_mem_of_K six_le e0List e0List _ _ hE0 hE0 A6K.mul_E0
 
 theorem e0_sq : ∀ σ ∈ e0List, σ * σ = 1 :=
-  CFSG.Permutation.FinPack.sq_of_KL hn6 e0List _ _ hE0 A6K.enc_one6 A6K.sq_E0
+  CFSG.Permutation.FinPack.sq_of_KL six_le e0List _ _ hE0 A6K.enc_one6 A6K.sq_E0
 
 theorem one_mem_lists : (1 : Perm (Fin 6)) ∈ e0List ∧ (1 : Perm (Fin 6)) ∈ a4List ∧
     (1 : Perm (Fin 6)) ∈ e8List := by
@@ -529,14 +524,14 @@ theorem mem_E8_of_c3 : ∀ c ∈ a4List, c ^ 3 = 1 → c ≠ 1 → ∀ x ∈ cLi
     (x * (c * x * c⁻¹)) ^ 4 ≠ 1 := by
   intro c hc hc3 hc1 x hx hx4 hx8 h4
   have h1 := allK_iff.1 A6K.e8c3_A4 _ (enc_mem_of_beq hA4 hc)
-  rw [A6K.beq_pow_of_eq hn6 A6K.enc_one6 hc3, A6K.beq_one_false hn6 A6K.enc_one6 hc1] at h1
+  rw [A6K.beq_pow_of_eq six_le A6K.enc_one6 hc3, A6K.beq_one_false six_le A6K.enc_one6 hc1] at h1
   simp only [Bool.not_true, Bool.false_or] at h1
   have h2 := allK_iff.1 h1 _ (enc_mem_of_beq hC hx)
   have hm : memK (enc x) A6K.E8C = false :=
-    Bool.eq_false_iff.2 fun h => hx8 (mem_of_memKL hn6 hE8 h)
-  rw [A6K.beq_pow_of_eq hn6 A6K.enc_one6 hx4, hm] at h2
-  simp only [← enc_inv hn6, ← enc_mul hn6] at h2
-  rw [A6K.beq_pow_of_eq hn6 A6K.enc_one6 h4] at h2
+    Bool.eq_false_iff.2 fun h => hx8 (mem_of_memKL six_le hE8 h)
+  rw [A6K.beq_pow_of_eq six_le A6K.enc_one6 hx4, hm] at h2
+  simp only [← enc_inv six_le, ← enc_mul six_le] at h2
+  rw [A6K.beq_pow_of_eq six_le A6K.enc_one6 h4] at h2
   exact absurd h2 (by decide)
 
 theorem alt6_le_of_overgroup {X : Subgroup (Perm (Fin 6))} (hC : cA6 ≤ X) {s : Perm (Fin 6)}
@@ -556,7 +551,7 @@ theorem alt6_le_of_overgroup {X : Subgroup (Perm (Fin 6))} (hC : cA6 ≤ X) {s :
   have hcY : Nat.card Y = Nat.card ↥(X ⊓ A) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
   have hmul := Subgroup.card_mul_index Y
-  rw [hcY, card_alt6] at hmul
+  rw [hcY, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hmul
   obtain ⟨k, hk⟩ := h24
   have hki : k * Y.index = 15 := by
     rw [hk, mul_assoc] at hmul
@@ -568,7 +563,7 @@ theorem alt6_le_of_overgroup {X : Subgroup (Perm (Fin 6))} (hC : cA6 ≤ X) {s :
     interval_cases h : Y.index <;> omega
   have hcore := Subgroup.index_normalCore_le_factorial_index Y
   rcases (Subgroup.normalCore_normal Y).eq_bot_or_eq_top with h | h
-  · rw [h, Subgroup.index_bot, card_alt6] at hcore
+  · rw [h, Subgroup.index_bot, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hcore
     have : Nat.factorial Y.index ≤ Nat.factorial 5 := Nat.factorial_le hi5
     have h120 : Nat.factorial 5 = 120 := rfl
     omega

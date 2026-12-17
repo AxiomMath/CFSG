@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.S11d.FixedFacts
 public import CFSG.RankThree.PartOne.S11c.Sec66Orth
 public import CFSG.SignalizerFunctorTheorem.NonLocal.OrthContract
 public import CFSG.RankThree.PartOne.S11d.OrthSubfieldDickson
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalSubfieldBY
 
 public section
 
@@ -24,7 +28,6 @@ open CFSG.RankThree.PartOne.KCOrthogonalSubfield
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (orthPlus_hyps orthMinus_hyps congr_eq_fieldAutT
   NonLocalized)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 section Generic
 
@@ -48,14 +51,14 @@ theorem orth_fixedFacts_of_subfieldConclusion {T : Type} [Group T] [Finite T] {p
   have hperf : Group.IsPerfect ↥J := by
     have := hJs
     obtain ⟨x, y, hxy⟩ := hJn
-    exact isPerfect_of_simple_nonabelian ⟨x, y, hxy⟩
+    exact Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup ⟨x, y, hxy⟩
   have hZ : Subgroup.center ↥J = ⊥ := by
     have := hJs
     obtain ⟨x, y, hxy⟩ := hJn
-    exact center_eq_bot_of_simple' ⟨x, y, hxy⟩
-  have hXJ : LieModel ↥J t n 2 f₀ := lieModel_of_mulEquiv (inclEquiv k hext hd) hX
+    exact HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot ⟨x, y, hxy⟩
+  have hXJ : LieModel ↥J t n 2 f₀ := LieModel.of_mulEquiv (inclEquiv k hext hd) hX
   have hXQ : LieModel (↥J ⧸ Subgroup.center ↥J) t n 2 f₀ :=
-    lieModel_of_mulEquiv (centerQuotientEquivSelf hZ).symm hXJ
+    LieModel.of_mulEquiv (centerQuotientEquivSelf hZ).symm hXJ
   have hsolv0 : Group.IsSolvable (↥N ⧸ J.subgroupOf N) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hpg : IsPGroup 2 (↥N ⧸ J.subgroupOf N) := @hq hJnorm

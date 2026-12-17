@@ -316,13 +316,13 @@ theorem exists_mem_ker_avec_conj_mem [Finite K] {H : Subgroup (stabE (ε := ε) 
     ∃ x₀ ∈ (zBlockHom (ε := ε) h).ker, ∀ g ∈ H, avec h (x₀⁻¹ * g * x₀) ∈ C := by
   set π := S.projection C hSC with hπ
   let T : S →ₗ[K] S := (Matrix.toLin' (rmat h z - 1)).restrict (p := S) (q := S) (fun v hv => by
-    rw [Matrix.toLin'_apply, sub_mulVec, one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_mulVec, one_mulVec]
     exact sub_mem (hzS v hv) hv)
   have hTinj : Function.Injective T := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro v hv
     have h1 := congrArg Subtype.val hv
-    simp only [T, LinearMap.coe_restrict_apply, Matrix.toLin'_apply, sub_mulVec, one_mulVec,
+    simp only [T, LinearMap.coe_restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_mulVec, one_mulVec,
       ZeroMemClass.coe_zero] at h1
     exact Subtype.ext (hzinj v v.2 (sub_eq_zero.mp h1))
   obtain ⟨v₀, hv₀⟩ := (LinearMap.injective_iff_surjective.mp hTinj)

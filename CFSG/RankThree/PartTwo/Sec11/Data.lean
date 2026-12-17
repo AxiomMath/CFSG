@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Notation
 public import CFSG.RankThree.PartTwo.Sec12.Item123
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -124,7 +125,7 @@ theorem card_closure_pair_le_nine [Finite G] {c d : G} (hcd : c * d = d * c) (hc
       (Subgroup.pow_mem _ hdK _)⟩
   have hf : Function.Surjective f := by
     rintro ⟨z, hz⟩
-    obtain ⟨m, n, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hcd hz
+    obtain ⟨m, n, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hcd hz
     have hc3' : c ^ (3 : ℤ) = 1 := by
       rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hc3]
     have hd3' : d ^ (3 : ℤ) = 1 := by

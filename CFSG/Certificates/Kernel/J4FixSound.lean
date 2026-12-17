@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.J4FixK
 public import CFSG.Certificates.Kernel.OpsKSound
 import all CFSG.Certificates.Kernel.OpsF2KSound
 import CFSG.Certificates.Kernel.Co1BTrSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_2
+import CFSG.Shared.Certificates.Kernel.Co1F2Sound
 
 set_option maxRecDepth 400000
 
@@ -199,17 +202,12 @@ theorem rrefImK_eq (d : Nat) (img : Nat → Nat) : rrefImK d img = rrefImages d 
       exact stepRK_eq d _ _
   exact key d
 
-private theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by cases a <;> rfl
-
-private theorem testBit_pw (p q : Nat) : (1 <<< p).testBit q = decide (p = q) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-
 private theorem land_pw (w p : Nat) : w &&& 1 <<< p = if w.testBit p then 1 <<< p else 0 := by
   apply Nat.eq_of_testBit_eq
   intro i
-  rw [Nat.testBit_land, testBit_pw]
+  rw [Nat.testBit_land, testBit_shl1]
   by_cases hb : w.testBit p = true
-  · rw [ite_eq_left hb, testBit_pw]
+  · rw [ite_eq_left hb, testBit_shl1]
     by_cases hi : p = i
     · subst hi
       simp [hb]
@@ -250,9 +248,9 @@ private theorem pivOKR_iff (d : Nat) : ∀ (A : List (Nat × Nat)) (acc : Nat),
     change CFSG.KLie.CT.andB (CFSG.KLie.CT.andB (Nat.blt e.1 d) (Nat.blt 0 (e.2 &&& 1 <<< e.1)))
       (CFSG.KLie.CT.andB (Nat.beq (acc &&& 1 <<< e.1) 0)
         (pivOKR d A (acc ||| 1 <<< e.1))) = true ↔ _
-    rw [andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
       Nat.blt_eq, Nat.blt_eq, Nat.beq_eq, pos_land_pw, land_pw_eq_zero, ih]
-    simp only [Nat.testBit_lor, testBit_pw, Bool.or_eq_false_iff, decide_eq_false_iff_not,
+    simp only [Nat.testBit_lor, testBit_shl1, Bool.or_eq_false_iff, decide_eq_false_iff_not,
       List.map_cons, List.nodup_cons, List.mem_map, List.mem_cons]
     constructor
     · rintro ⟨⟨h1, h2⟩, h3, h4, h5, h6⟩
@@ -277,7 +275,7 @@ private theorem pivMaskR_testBit (A : List (Nat × Nat)) (q : Nat) :
     simp
   | cons e A ih =>
     change (1 <<< e.1 ||| pivMaskR A).testBit q = true ↔ _
-    rw [Nat.testBit_lor, Bool.or_eq_true, testBit_pw, decide_eq_true_eq, ih]
+    rw [Nat.testBit_lor, Bool.or_eq_true, testBit_shl1, decide_eq_true_eq, ih]
     simp only [List.mem_cons, exists_eq_or_imp]
 
 private theorem clrOKR_iff (P : Nat) (A : List (Nat × Nat)) :
@@ -288,7 +286,7 @@ private theorem clrOKR_iff (P : Nat) (A : List (Nat × Nat)) :
     simp
   | cons e A ih =>
     change CFSG.KLie.CT.andB (Nat.beq (e.2 &&& P) (1 <<< e.1)) (clrOKR P A) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, Nat.beq_eq, ih]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.beq_eq, ih]
     simp only [List.mem_cons, forall_eq_or_imp]
 
 private theorem rrefOKL_iff (d : Nat) (A : List (Nat × Nat)) :
@@ -314,7 +312,7 @@ private theorem rrefOKL_iff (d : Nat) (A : List (Nat × Nat)) :
 theorem rrefOKK_eq (d : Nat) (A : List (Nat × Nat)) : rrefOKK d A = rrefOKL d A := by
   rw [Bool.eq_iff_iff]
   change CFSG.KLie.CT.andB (pivOKR d A 0) (clrOKR (pivMaskR A) A) = true ↔ _
-  rw [andB_eq, Bool.and_eq_true, pivOKR_iff, clrOKR_iff, rrefOKL_iff]
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, pivOKR_iff, clrOKR_iff, rrefOKL_iff]
   simp only [Nat.zero_testBit, implies_true, and_true]
   have hne : ∀ (hnd : (A.map Prod.fst).Nodup) (i j : Nat) (hi : i < A.length)
       (hj : j < A.length), i ≠ j → A[i].1 ≠ A[j].1 := by
@@ -327,7 +325,7 @@ theorem rrefOKK_eq (d : Nat) (A : List (Nat × Nat)) : rrefOKK d A = rrefOKL d A
   · rintro ⟨⟨h1, hnd⟩, hclr⟩
     refine ⟨h1, fun i j hi hj hij => ?_⟩
     have hc := congrArg (fun n => n.testBit A[i].1) (hclr A[j] (List.getElem_mem hj))
-    simp only [Nat.testBit_land, testBit_pw] at hc
+    simp only [Nat.testBit_land, testBit_shl1] at hc
     have hP : (pivMaskR A).testBit A[i].1 = true :=
       (pivMaskR_testBit A _).2 ⟨A[i], List.getElem_mem hi, rfl⟩
     rw [hP, Bool.and_true] at hc
@@ -347,7 +345,7 @@ theorem rrefOKK_eq (d : Nat) (A : List (Nat × Nat)) : rrefOKK d A = rrefOKL d A
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hf
     apply Nat.eq_of_testBit_eq
     intro q
-    rw [Nat.testBit_land, testBit_pw]
+    rw [Nat.testBit_land, testBit_shl1]
     by_cases hq : (pivMaskR A).testBit q = true
     · obtain ⟨e, he, rfl⟩ := (pivMaskR_testBit A q).1 hq
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem he
@@ -417,13 +415,10 @@ theorem fixDimOK_of_K {d X k : Nat} (h : fixDimK d X k = true) :
 
 theorem powRows_unpackR (d M : Nat) : ∀ e : Nat,
     powRows d (unpackR d M) e = unpackR d (powLK d M e)
-  | 0 => (CFSG.KC.OpsK.unpackR_idF d).symm
+  | 0 => (SurjSeed.unpackR_idF_gen d).symm
   | e + 1 => by
     change mulRows d (powRows d (unpackR d M) e) (unpackR d M) = unpackR d (mulF d (powLK d M e) M)
     rw [powRows_unpackR d M e, CFSG.KC.F2W.mulRows_unpackR]
-
-theorem mulRows_eq (d A B : Nat) : mulRows d (unpackR d A) (unpackR d B) = unpackR d (mulF d A B) :=
-  CFSG.KC.F2W.mulRows_unpackR d A B
 
 variable {A B : Nat} {csA csB : List Char}
 
@@ -464,10 +459,10 @@ theorem check_of_K (hA : m1Bind csA 112 A = true) (hB : m1Bind csB 112 B = true)
       (powLK 112 (yK A B) b)) (powLK 112 (zK A B) c)) := by
     intro a b c
     unfold j4Word
-    rw [hX, hY, hZ, powRows_unpackR, powRows_unpackR, powRows_unpackR, mulRows_eq, mulRows_eq]
+    rw [hX, hY, hZ, powRows_unpackR, powRows_unpackR, powRows_unpackR, CFSG.KC.F2W.mulRows_unpackR, CFSG.KC.F2W.mulRows_unpackR]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hH, ← CFSG.KC.OpsF2K.unpackR_powK (by decide), ← CFSG.KC.OpsF2K.unpackR_idF_eq_one]
-    exact CFSG.KC.OpsF2K.eq_of_beq h40
+  · rw [hH, ← CFSG.KC.OpsF2K.unpackR_powK (by decide), ← OpsF2K.unpackR_idF_eq_one]
+    exact Ops2.eq_unpack h40
   · rw [hH, hX, hW]
     exact CFSG.KC.OpsF2K.conjOK_of_conjK hcx
   · rw [hH, hY, hW]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdWeakExact
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupCons
 public import CFSG.LocalAnalysis.OddStandard.AltStdWeakDich
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -131,7 +133,7 @@ theorem exactShape_of_weakShape (hlookup : AltComponentLookup) (hHN : HNLocalCom
   · exact h.exactShape_of_le (inf_le_zpowers_of_mem_center hO h
       (mem_center_of_pCore_ne_bot_of_weakShape h (by omega) hP))
   have hpp : CFSG.pPrimeCore 2 X = ⊥ := by
-    rw [← ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two]; exact hO
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]; exact hO
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF : CFSG.fittingSubgroup X = ⊥ := (CFSG.Fitting_eq_pcore X 2 hpp).trans hP
   obtain ⟨K, hKc, hall, hKK1, hKK2⟩ := exists_component_of_weakShape hO h (by omega)

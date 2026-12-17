@@ -105,12 +105,6 @@ theorem map_slE (r : ℕ) (τ : K ≃+* K) (v : Multiplicative (Fin 2 → ZMod 3
   rw [blk, ← submatrix_map, fromBlocks_map, spE_map]
   simp
 
-theorem pow_three_eq_one (a : Multiplicative (Fin 2 → ZMod 3)) : a ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_pow, toAdd_one, Pi.smul_apply, Pi.zero_apply]
-  rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
 theorem card_e9 : Nat.card (Multiplicative (Fin 2 → ZMod 3)) = 9 := by
   simp [Nat.card_eq_fintype_card]
 
@@ -279,7 +273,7 @@ theorem three_le_pRank_sl {X K : Type} [Group X] [Finite X] [Field K] [Finite K]
       (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj (4 + r) K)
   exact three_le_pRank_psl (by omega) hpow (card_ringAut_and_isCyclic Nat.prime_two K hK).2
     (e.trans b.symm) hc hab hinn hαH hα hαn (FieldTwoE9.slE r) (FieldTwoE9.projSlE_injective r)
-    FieldTwoE9.pow_three_eq_one FieldTwoE9.card_e9 (fun τ _ a => FieldTwoE9.map_slE r τ a)
+    Setup.X3.pow_three_multiplicative FieldTwoE9.card_e9 (fun τ _ a => FieldTwoE9.map_slE r τ a)
     hEH hE hEc
 
 theorem three_le_pRank_typeA {X : Type} [Group X] [Finite X] {d : TauCeti.ValidLieTypeIndex}

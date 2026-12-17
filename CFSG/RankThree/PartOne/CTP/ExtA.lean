@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S12.InputsCT
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.ClassicalInvolution.WeakCT.TwistedTransport
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,18 +19,6 @@ open scoped MatrixGroups
 
 section Bridges
 
-theorem charP_two_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (h : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
-theorem exists_ringEquiv_of_card_eq {K K' : Type} [Field K] [Field K'] [Finite K] [Finite K']
-    (h : Nat.card K = Nat.card K') : Nonempty (K ≃+* K') := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype K' := Fintype.ofFinite K'
-  exact ⟨FiniteField.ringEquivOfCardEq (by simpa [Nat.card_eq_fintype_card] using h)⟩
-
 @[expose] noncomputable def projectiveSLEquivStated (n : ℕ) (K : Type) [Field K] :
     projectiveSL n K ≃* CFSG.Assembly.LowTwoRank.StatedProj (StatedSL n K) :=
   (LinearCover.projectiveSpecialLinearEquivProjectiveSL n K).symm.trans
@@ -40,7 +29,7 @@ theorem exists_sl2_equiv_of_model {X : Type} [Group X] {f : ℕ}
     ∃ (L : Type) (_ : Field L) (_ : Finite L) (_ : CharP L 2), Nat.card L = 2 ^ f ∧
       Nonempty (SL(2, L) ≃* X) := by
   obtain ⟨-, L, _, _, hL, ⟨e⟩⟩ := h
-  have := charP_two_of_card_eq_two_pow hL
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hL
   exact ⟨L, inferInstance, inferInstance, this, hL,
     ⟨((LinearCover.projectiveSLTwoEquivSL L).symm.trans (projectiveSLEquivStated 2 L)).trans
       e.symm⟩⟩
@@ -95,7 +84,7 @@ theorem extCurtisTitsA : ExtCurtisTitsA := by
       exists_sl3_surj_of_centrallyL3 (hadj i j (Or.inl hij.symm))
     obtain ⟨Li, _, _, _, hLi, ⟨ρi⟩⟩ := exists_sl2_equiv_of_model (hK2 i)
     obtain ⟨Lj, _, _, _, hLj, ⟨ρj⟩⟩ := exists_sl2_equiv_of_model (hK2 j)
-    have : CharP L 2 := charP_two_of_card_eq_two_pow hL
+    have : CharP L 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hL
     let θ : SL(3, L) →* G := (K i ⊔ K j).subtype.comp θ₀
     have hrange : θ.range = K i ⊔ K j := by
       rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hsurj, Subgroup.map_top,
@@ -109,7 +98,7 @@ theorem extCurtisTitsA : ExtCurtisTitsA := by
       (by rw [hL]; exact hpq) hE' hrange.symm (by rw [hLi, hL]) (by rw [hLj, hL]) ρi ρj
     have hLB : LinearBlockStandardPair L (K i ⊔ K j) (K i) (K j) :=
       ⟨θ, c, hrange, hker, Or.inl ⟨hc1, hc2⟩⟩
-    obtain ⟨e⟩ := exists_ringEquiv_of_card_eq (K := L) (K' := GaloisField 2 f) (by rw [hL, hF])
+    obtain ⟨e⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq (F := L) (F' := GaloisField 2 f) (by rw [hL, hF])
     exact ⟨K i ⊔ K j, hLB.of_ringEquiv e⟩
   have hcomm' : ∀ i j : Fin n, (i : ℕ) + 1 < j → ∀ x ∈ K i, ∀ y ∈ K j, x * y = y * x := by
     intro i j hij x hx y hy
@@ -123,7 +112,7 @@ theorem extCurtisTitsA : ExtCurtisTitsA := by
   obtain ⟨ψ, hsurj, hker, -, hmodel⟩ := weakCT_recognition_of_pairs (GaloisField 2 f) 2 f
     Nat.prime_two hF hq4 hn hcomm' hpair hgen
   have h1 : StatedClassicalModel (G ⧸ Subgroup.center G) .PSL (n + 1) 2 f :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hmodel
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hmodel
   refine ⟨h1, fun hcop => ?_⟩
   have hZ : Subgroup.center SL(n + 1, GaloisField 2 f) = ⊥ := by
     have h3 := CFSG.LieType.Steinberg.card_center_specialLinearGroup_dvd (n := n + 1) (by omega)

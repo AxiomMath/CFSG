@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_normalizer_not_mem_of_not_isSylow {D : Type*} [Group D] [Finite D
   have htop : S.subgroupOf Q < ⊤ :=
     lt_top_iff_ne_top.mpr fun h => hlt.ne (le_antisymm hlt.le (subgroupOf_eq_top.mp h))
   obtain ⟨z, hz, hzS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ htop)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ htop)
   refine ⟨z, mem_normalizer_of_forall_inv_mul_mul_mem fun x hx => ?_,
     fun h => hzS (mem_subgroupOf.mpr h), Q, Q.isPGroup, hSQ, z.2⟩
   have h1 := (mem_normalizer_iff''.mp hz ⟨x, hSQ hx⟩).mp (mem_subgroupOf.mpr hx)
@@ -73,11 +74,11 @@ theorem mem_normalizer_szA_of_conj_mem_of_card_sylow (h : U3Start G L f t T)
   rw [coe_mul_of_right_le_normalizer_left _ _ hzN] at hyt'
   obtain ⟨r, hr, z, hz, hrz⟩ := Set.mem_mul.mp hyt'
   have hytA : y * t * y⁻¹ ∈ szA L T t := by
-    rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+    rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
     · exfalso
       rw [hz1, mul_one] at hrz
       have h1 : y⁻¹ * (y * t * y⁻¹) * y ∈ szT₁ L T ⊔ R₂ :=
-        (mem_normalizer_iff''.mp hyH _).mp (hrz ▸ mem_sup_right hr)
+        (mem_normalizer_iff''.mp hyH _).mp (hrz ▸ Subgroup.mem_sup_right hr)
       rw [show y⁻¹ * (y * t * y⁻¹) * y = t by group] at h1
       exact h.not_mem_szT₁_of_card_sylow hS2 (hTH ⟨htT, h1⟩)
     · rw [hz1] at hrz
@@ -85,15 +86,15 @@ theorem mem_normalizer_szA_of_conj_mem_of_card_sylow (h : U3Start G L f t T)
         rw [hrz, show (y * t * y⁻¹) ^ 2 = y * t ^ 2 * y⁻¹ by rw [sq, sq]; group, hR.t_sq,
           mul_one, mul_inv_cancel]
       rw [← hrz]
-      exact mul_mem (mem_sup_left (hR.mem_szA_of_sq_eq_one hc hr h2))
-        (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left (hR.mem_szA_of_sq_eq_one hc hr h2))
+        (Subgroup.mem_sup_right (mem_zpowers t))
   have key : ∀ x ∈ szA L T t, y⁻¹⁻¹ * x * y⁻¹ ∈ szA L T t := by
     intro x hx
     rw [inv_inv]
     have hle : szA L T t ≤ (szA L T t).comap (MulAut.conj y).toMonoidHom := by
       refine sup_le (fun a ha => ?_) (zpowers_le.mpr ?_)
       · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_left ((mem_normalizer_iff.mp hyA a).mp ha)
+        exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hyA a).mp ha)
       · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         exact hytA
     have := hle hx
@@ -115,7 +116,7 @@ theorem weakClosed_of_card_sylow (h : U3Start G L f t T)
       rw [hR₁] at hr
       exact h.sq_mem_szA₁_of_mem_u3R₁_of_card_sylow hS2 hr
     rw [show (k⁻¹ * r * k) ^ 2 = k⁻¹ * r ^ 2 * k by rw [sq, sq]; group]
-    exact mem_sup_left (szA₁_le _ ((mem_normalizer_iff''.mp hk _).mp hr2))
+    exact Subgroup.mem_sup_left (szA₁_le _ ((mem_normalizer_iff''.mp hk _).mp hr2))
   · obtain ⟨v, hvT, hv2, hvS⟩ := u3SplitInput G L f t T h hS2 hcyc
     exact h.weakClosed_of_outer_of_card_sylow hS2 hR hvT hv2 hvS
 
@@ -134,7 +135,7 @@ theorem conj_not_mem_of_card_sylow (h : U3Start G L f t T)
     (sup_le hsyl.le (zpowers_le.mpr hxNA)) (hP.to_le (sup_le hSP (zpowers_le.mpr hxP)))
   apply hxS
   rw [← heq]
-  exact mem_sup_right (mem_zpowers x)
+  exact Subgroup.mem_sup_right (mem_zpowers x)
 
 theorem exists_move_of_not_isSylow_of_card_sylow (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {R₂ : Subgroup G}
@@ -189,7 +190,7 @@ theorem exists_move_of_card_sylow (h : U3Start G L f t T)
       (sup_le hS₁A (zpowers_le.mpr (hN hxN))) (hP.to_le (sup_le hSP (zpowers_le.mpr hxP)))
     apply hxS
     rw [← heq]
-    exact mem_sup_right (mem_zpowers x)
+    exact Subgroup.mem_sup_right (mem_zpowers x)
   · exact h.exists_move_of_not_isSylow_of_card_sylow hS2 hR hc hsylA
 
 end Certificates

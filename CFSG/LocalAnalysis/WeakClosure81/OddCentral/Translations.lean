@@ -2,13 +2,13 @@ module
 public import Mathlib.Algebra.Group.Subgroup.Map
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Tactic.Group
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
+import CFSG.Init.Core
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup
-
-private theorem fin3_third : ∀ a b : Fin 3, a ≠ b →
-    ∃ c : Fin 3, c ≠ a ∧ c ≠ b ∧ ∀ d : Fin 3, d = a ∨ d = b ∨ d = c := by decide
 
 theorem false_of_translations {G : Type*} [Group G] {Z : Subgroup G} {V : Fin 3 → Subgroup G}
     {y : Fin 3 → G} {𝒦 : Subgroup G → Prop}

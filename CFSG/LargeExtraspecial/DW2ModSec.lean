@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.DW2ModRank
 public import CFSG.LargeExtraspecial.DW2ModFactor
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLCaseA
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -107,12 +110,12 @@ theorem commutatorSpace_secHom (hA : IsInv Y A) (hB : IsInv Y B) (y : Y) :
     congr 1
     ext
     simp only [Submodule.coe_add, sub_one_apply]
-    rw [sub_eq_add_zmod2 ((y : V ≃ₗ[ZMod 2] V) b) (b : V), add_comm]
+    rw [e_sub ((y : V ≃ₗ[ZMod 2] V) b) (b : V), add_comm]
   apply le_antisymm
   · rintro _ ⟨x, rfl⟩
     obtain ⟨b, rfl⟩ := secMk_surjective A B x
     rw [happ]
-    exact mem_map_of_mem (mem_sup_left (mem_map_of_mem b.2))
+    exact mem_map_of_mem (Submodule.mem_sup_left (mem_map_of_mem b.2))
   · rintro _ ⟨s, hs, rfl⟩
     obtain ⟨t, ⟨b, hb, rfl⟩, a, ha, hta⟩ := mem_sup.mp hs
     refine ⟨secMk A B ⟨b, hb⟩, ?_⟩

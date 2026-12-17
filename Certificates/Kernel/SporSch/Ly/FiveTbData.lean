@@ -12,13 +12,11 @@ public import CFSG.LinearAlgebra.SelfAdjointRankFactorization
 public import CFSG.RankThree.Native.LyFaithful
 public import CFSG.RankThree.Native.LyFiveData
 public import CFSG.RankThree.Native.LyFiveDataBase
-public import CFSG.RankThree.Native.LySeedCheckBase
 public import CFSG.RankThree.Native.LySeedOperatorBase
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

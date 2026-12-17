@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCRNSympOrth
 public import CFSG.LocalAnalysis.StandardType.GGCRNOrthNs
 public import CFSG.LocalAnalysis.StandardType.GGR4JMeetKGDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3ExcRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem ggCRN_lift
     (hdeg : ((lab.tag = .A ∨ lab.tag = .twA) ∧ 24 ≤ lab.rank + 1) ∨
       ((lab.tag = .B ∨ lab.tag = .C ∨ lab.tag = .D ∨ lab.tag = .twD) ∧ 24 ≤ 2 * lab.rank)) :
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift 3 9 R := by
-  rcases three_dvd_two_pow_pred_or_succ lab.n with h3 | h3
+  rcases ltqS1_three_dvd lab.n with h3 | h3
   · rcases hdeg with ⟨ht | ht, hd⟩ | ⟨ht | ht | ht | ht, hd⟩
     · exact ggCRN_lift_A_split hlab ht hd h3
     · exact ggCRN_lift_twA_split hlab ht hd h3

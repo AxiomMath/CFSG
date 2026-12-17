@@ -16,6 +16,9 @@ public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 import CFSG.FeitThompson.Local.CoprimeSolvableCommutatorDecomposition
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -119,7 +122,7 @@ theorem FTS_kappa_residual_contained_opposite_sigma_core
     intro h hh
     obtain ⟨s, hs, d, hd, rfl⟩ := hsemi.exists_mul hh
     exact mul_mem (Subgroup.le_normalizer (show s ∈ J from hSJ hs))
-      (mem_normalizer_sup (hHnS (hDH hd)) (hT'norm hd))
+      (i183_mem_normalizer_sup (hHnS (hDH hd)) (hT'norm hd))
   have hUH : U ≤ H := le_sup_left.trans hUKH
   have hKU : K ≤ normalizer (U : Set G) :=
     hP.config.isInternalSemidirectProduct_complement.right_le_normalizer
@@ -155,7 +158,7 @@ theorem FTS_kappa_residual_contained_opposite_sigma_core
   have hidx : ((sigmaCore H).subgroupOf J).index = Nat.card ↥T' := by
     have h1 := Subgroup.index_mul_card ((sigmaCore H).subgroupOf J)
     rw [Nat.card_congr (subgroupOfEquivOfLe hSJ).toEquiv,
-      natCard_sup_eq_mul_of_le_normalizer hT'nS hdisj] at h1
+      inv_card_sup hT'nS hdisj] at h1
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans (mul_comm _ _))
   have hcopUT : (Nat.card ↥U).Coprime (Nat.card ↥T') := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hT'p

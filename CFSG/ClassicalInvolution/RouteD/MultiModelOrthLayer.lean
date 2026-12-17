@@ -55,6 +55,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE6
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE7
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6
 public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
+import CFSG.Shared.ClassicalInvolution.Generic.Frame
 
 public section
 
@@ -75,7 +76,7 @@ theorem fundSet_layer_eq_of_noOrth (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.car
     ∀ L ∈ Gaps.fundSet Q, ∀ L₁ ∈ Gaps.fundSet Q, ∀ L₂ ∈ Gaps.fundSet Q, Commutes L L₁ →
       Commutes L L₂ → L₁ = L₂ := by
   rintro L ⟨i, hL⟩ L₁ ⟨i₁, hL₁⟩ L₂ ⟨i₂, hL₂⟩ c1 c2
-  have hn0 := not_commutes_self_of_isFundamental hodd h4 hL
+  have hn0 := Exotic.not_commutes_self hodd h4 hL
   obtain ⟨L', -, -, -, huniq⟩ := IsFundamental.exists_twin hodd hL
   have key : ∀ {M : Subgroup (V ≃ₗ[K] V)} {j : V ≃ₗ[K] V}, IsFundamental Q M j →
       Commutes L M → M = L' := by
@@ -85,7 +86,7 @@ theorem fundSet_layer_eq_of_noOrth (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.car
       obtain ⟨F₀, -, hi₀⟩ := hL
       obtain ⟨F₁, -, hj⟩ := hM
       rw [hi₀, hj] at horth
-      exact hNo F₀ F₁ (Exotic.span_le_perp_of_negSpace hodd horth)
+      exact hNo F₀ F₁ (Gaps.span_le_perp_of_orth hodd horth)
     · subst heq
       rcases huniq M hM with h | h
       · exact absurd (h ▸ hc) hn0
@@ -100,7 +101,7 @@ theorem fundSet_layer_eq_or_commutes_eight (hodd : Odd (Nat.card K)) (h4 : 4 ≤
       Commutes L L₂ → L₁ = L₂ ∨ Commutes L₁ L₂ := by
   rintro L ⟨i, hL⟩ L₁ ⟨i₁, hL₁⟩ L₂ ⟨i₂, hL₂⟩ h01 h02
   have h2 := IsFundamental.two_ne_zero_of_odd hodd
-  have hn0 := not_commutes_self_of_isFundamental hodd h4 hL
+  have hn0 := Exotic.not_commutes_self hodd h4 hL
   have hne01 : L ≠ L₁ := fun h => hn0 (h ▸ h01)
   have hne02 : L ≠ L₂ := fun h => hn0 (h ▸ h02)
   obtain ⟨F₀, rfl, rfl⟩ := hL
@@ -160,7 +161,7 @@ theorem layer_of_map (hker : π.ker ≤ Subgroup.center KY) (hperf : ∀ R ∈ �
     fun hA => Gaps.commutes_map_iff hker (hperf _ hA)
   rcases hgeo _ (hmap R hR) _ (hmap R₁ hR₁) _ (hmap R₂ hR₂) ((hci hR).mpr c1)
     ((hci hR).mpr c2) with h | h
-  · exact Or.inl (ModelFacts.eq_of_map_eq_of_isPerfect π hker (hperf _ hR₁) (hperf _ hR₂) h)
+  · exact Or.inl (StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker (hperf _ hR₁) (hperf _ hR₂) h)
   · exact Or.inr ((hci hR₁).mp h)
 
 end Transfer

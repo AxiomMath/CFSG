@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameModelNumD
 public import CFSG.LocalAnalysis.StandardType.GGFrameModelSignedTable
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -75,18 +76,6 @@ private lemma frameSN_card_P (α : Type*) [LinearOrder α] [Fintype α] :
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   have h := Finset.card_product_filter_lt (s := (Finset.univ : Finset α))
   simpa [Finset.card_univ] using h
-
-private lemma frameSN_card_ne (i : Fin k) :
-    Nat.card {j : Fin k // j ≠ i} = k - 1 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  have h : (Finset.univ.filter (fun j : Fin k => j ≠ i)) = Finset.univ.erase i := by
-    ext j; simp [Finset.mem_erase]
-  rw [h, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-
-private lemma frameSN_fintypeCard_ne (i : Fin k) :
-    Fintype.card {j : Fin k // j ≠ i} = k - 1 := by
-  rw [← Nat.card_eq_fintype_card]
-  exact frameSN_card_ne i
 
 private lemma frameSN_natCard_subtype {α : Type*} (p : α → Prop) :
     Nat.card {x : α // p x} = {x : α | p x}.ncard := rfl

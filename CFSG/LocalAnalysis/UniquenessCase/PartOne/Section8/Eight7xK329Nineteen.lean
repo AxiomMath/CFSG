@@ -14,7 +14,7 @@ theorem k329_nineteenFree :
   rcases h with h | h
   · rw [CFSG.LargeExtraspecial.A2Mod.Ord.card_of_lieModel_trialityD4 h]
     norm_num
-  · rw [CFSG.ComponentClassification.GrSLit.L34Facts.EvenCover.card_tits h]
+  · rw [GLTheoremA.I1431C2.card_eq_of_lieModel_tits h]
     norm_num
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

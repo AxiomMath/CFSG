@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.GroupTheory.SteinbergCBFTFactorization
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -28,7 +29,7 @@ lemma IsHallSubgroup.factorization_eq_card_of_mem {π : Set Nat.Primes} {H : Sub
             rw [hfac_index, add_zero]
     _ = (Nat.card H * H.index).factorization p := by
           rw [Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite]
-          rw [Finsupp.add_apply]
+          rw [add_apply]
     _ = (Nat.card G).factorization p := by
           rw [Subgroup.card_mul_index]
 
@@ -84,7 +85,7 @@ lemma card_mul_card_inf_dvd_of_pi_part {A B H H₁ H₂ : Subgroup G} {π : Set 
     Nat.card H * Nat.card ↥(H₁ ⊓ H₂) ∣ Nat.card H₁ * Nat.card H₂ := by
   classical
   have hcardAB : Nat.card G * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-    have h := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf (A := A) (B := B)
+    have h := card_setMul_mul_card_inf (A := A) (B := B)
     rw [hAB] at h
     simpa using h
   have hk_dvd : Nat.card ↥(H₁ ⊓ H₂) ∣ Nat.card ↥(A ⊓ B) :=
@@ -102,19 +103,19 @@ lemma card_mul_card_inf_dvd_of_pi_part {A B H H₁ H₂ : Subgroup G} {π : Set 
       (Nat.card G).factorization p + (Nat.card ↥(A ⊓ B)).factorization p
           = (Nat.card G * Nat.card ↥(A ⊓ B)).factorization p := by
               rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
-              rw [Finsupp.add_apply]
+              rw [add_apply]
       _ = (Nat.card A * Nat.card B).factorization p := by rw [hcardAB]
       _ = (Nat.card A).factorization p + (Nat.card B).factorization p := by
               rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
-              rw [Finsupp.add_apply]
+              rw [add_apply]
   have hleft : (Nat.card H * Nat.card ↥(H₁ ⊓ H₂)).factorization p =
       (Nat.card H).factorization p + (Nat.card ↥(H₁ ⊓ H₂)).factorization p := by
     rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
-    rw [Finsupp.add_apply]
+    rw [add_apply]
   have hright : (Nat.card H₁ * Nat.card H₂).factorization p =
       (Nat.card H₁).factorization p + (Nat.card H₂).factorization p := by
     rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
-    rw [Finsupp.add_apply]
+    rw [add_apply]
   by_cases hmem : (⟨p, hp⟩ : Nat.Primes) ∈ π
   · have hHp := IsHallSubgroup.factorization_eq_card_of_mem hH hp hmem
     have hH₁p := hH₁π p hp hmem
@@ -261,7 +262,7 @@ theorem exists_isHallSubgroup_factorized (hG : Group.IsSolvable G) {A B : Subgro
     card_mul_card_inf_dvd_of_pi_part hAB hHnew hH₁π hH₁π' hH₂π hH₂π' hH₁A hH₂B
   have hcard_prod : Nat.card ↥((H₁ : Set G) * (H₂ : Set G)) *
       Nat.card ↥(H₁ ⊓ H₂) = Nat.card H₁ * Nat.card H₂ :=
-    CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf (A := H₁) (B := H₂)
+    card_setMul_mul_card_inf (A := H₁) (B := H₂)
   have hle_mul : Nat.card Hnew * Nat.card ↥(H₁ ⊓ H₂) ≤
       Nat.card ↥((H₁ : Set G) * (H₂ : Set G)) * Nat.card ↥(H₁ ⊓ H₂) := by
     rw [hcard_prod]

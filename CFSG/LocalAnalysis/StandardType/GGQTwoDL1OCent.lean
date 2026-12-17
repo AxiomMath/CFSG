@@ -48,24 +48,6 @@ private theorem p9uOCnt_conjHom_injective {K : Type*} [Field K] {V W : Type*}
   have h' : e.symm (f x) = e.symm (g x) := by
     simpa [p9uOCnt_conjHom, LinearEquiv.trans_apply] using h
   exact e.symm.injective h'
-private theorem p9uOCnt_center_eq_bot {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
-    (Φ : OrthTorus.OrthFrameCore p Bs L) (hZ : Subgroup.center ↥L = ⊥)
-    {z : ↥(orthDerived Φ.Q)} (hz : ∀ y, z * y = y * z) : z = 1 := by
-  have hmem : ∀ y : ↥(orthDerived Φ.Q), Φ.ψ y ∈ L := by
-    intro y
-    have h : Φ.ψ y ∈ Φ.ψ.range := ⟨y, rfl⟩
-    rwa [Φ.hrange] at h
-  have hc : (⟨Φ.ψ z, hmem z⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro l
-    have hg' : (l : G) ∈ Φ.ψ.range := by rw [Φ.hrange]; exact l.2
-    obtain ⟨y, hy⟩ := hg'
-    apply Subtype.ext
-    show (l : G) * Φ.ψ z = Φ.ψ z * (l : G)
-    rw [← hy, ← map_mul, ← map_mul, hz y]
-  rw [hZ, Subgroup.mem_bot] at hc
-  have h1 : Φ.ψ z = 1 := congrArg Subtype.val hc
-  exact Φ.hinj (by rw [h1, map_one])
 private theorem p9uOCnt_beta_eq_one {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
     (Φ : OrthTorus.OrthFrameCore p Bs L) (hZ : Subgroup.center ↥L = ⊥) {b : ↥Bs}
     (hb : (b : G) ∈ Subgroup.centralizer (L : Set G)) : Φ.β b = 1 := by
@@ -84,7 +66,7 @@ private theorem p9uOCnt_beta_eq_one {p : ℕ} {G : Type} [Group G] {Bs L : Subgr
     intro y
     calc Φ.β b * y = (Φ.β b * y * (Φ.β b)⁻¹) * (Φ.β b) := by group
       _ = y * (Φ.β b) := by rw [hconj y]
-  exact p9uOCnt_center_eq_bot Φ hZ hc
+  exact OrthTorus.OrthFrameCore.eq_one_of_center_eq_bot Φ hZ hc
 theorem qtwoDL1_baseO_centChart_of_torus_fixed (ha₀ : GGLNoncyclicInput) {G : Type}
     [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}
@@ -120,7 +102,7 @@ theorem qtwoDL1_baseO_centChart_of_torus_fixed (ha₀ : GGLNoncyclicInput) {G : 
   have hpp : p.Prime := (ggRouteCfg_prime hcfg).1
   have : Fact p.Prime := ⟨hpp⟩
   have hBN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1
   have hS : LargeEvenSStar p B x L := hcfg.1.1.1.2.2.2.2.2.2.1
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hS.2.2.2.1.1
   have hxBs : x ∈ Bs := hcfg.1.1.2.1.1 hS.2.1
@@ -331,7 +313,7 @@ theorem qtwoDL1_baseO_centChart_of_torus_fixed (ha₀ : GGLNoncyclicInput) {G : 
                 (((Φ.β b)⁻¹ * α (Φ.β b))⁻¹)) * ((Φ.β b)⁻¹ * α (Φ.β b)) := by group
           _ = z * ((Φ.β b)⁻¹ * α (Φ.β b)) := by rw [hconj]
       have hαb : α (Φ.β b) = Φ.β b :=
-        (inv_mul_eq_one.mp (p9uOCnt_center_eq_bot Φ hZ hcentral)).symm
+        (inv_mul_eq_one.mp (OrthTorus.OrthFrameCore.eq_one_of_center_eq_bot Φ hZ hcentral)).symm
       have htβ : t = Φ.β b := Subtype.ext (ht.trans hb.symm)
       simpa only [htβ] using hαb
     obtain ⟨g, hgO, hgact⟩ := hrep α hατ

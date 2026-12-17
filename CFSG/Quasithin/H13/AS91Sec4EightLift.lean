@@ -5,13 +5,11 @@ public import CFSG.Quasithin.H13.AS91Sec4EightSplitInputs
 public import Certificates.Certificate89409
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.GF2Type.Smith1979.IdxFourCoset
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S3Asch
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LargeExtraspecial.S5Gen2
 public import CFSG.Open.SplitBNPair
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E2Hyp
@@ -41,9 +39,8 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -194,7 +191,7 @@ theorem exists_nx_lift {p : h.setting.O} (hp : p ∈ h.setting.Mbar) :
     rw [← M_eq_sup_normalizer D.ρ_c D.orderOf_c D.θ_mem D.orderOf_θ D.θ_normal D.card_QG]
     exact m.2
   obtain ⟨q, hq, n, hn, hqn⟩ :=
-    exists_mul_of_mem_sup (inf_le_left.trans (M_le_normalizer_QG h.setting)) hm
+    sixK_mem_sup_factor (inf_le_left.trans (M_le_normalizer_QG h.setting)) hm
   refine ⟨⟨n, hn.1⟩, hn.2, ?_⟩
   have e : m = ⟨q, h.setting.QG_le_M hq⟩ * ⟨n, hn.1⟩ := Subtype.ext hqn.symm
   rw [e, map_mul, (h.setting.ρ_eq_one_iff ⟨q, h.setting.QG_le_M hq⟩).mpr hq, one_mul]

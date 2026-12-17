@@ -41,7 +41,7 @@ theorem eightEightShapeNoAlt
     hA hL hSL
   have e3 : (Y ⧸ Subgroup.center Y) ≃* (↥(barM X L) ⧸ Subgroup.center ↥(barM X L)) :=
     e1.symm.trans e2
-  have hq := CFSG.HardMathSupport.Cooperstein.Coordinator.isQuasisimple_of_open' hL.component.2.2
+  have hq := Quasithin.B1Red.isQuasisimple_of_open hL.component.2.2
   have hsimp : IsSimpleGroup (Y ⧸ Subgroup.center Y) := by
     have := hq.2.1
     exact e3.isSimpleGroup

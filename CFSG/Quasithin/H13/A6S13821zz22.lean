@@ -72,7 +72,7 @@ theorem exists_slPi_of_case2List {Q : Type} [Group Q] [Finite Q]
         have := Fintype.ofFinite K
         refine charP_of_card_eq_prime_pow (f := 2 * e) ?_
         rw [← Nat.card_eq_fintype_card, hK, ← pow_mul, mul_comm]
-      have hcU := CFSG.RankThree.PartOne.D4RC.rcl_card_statedSU_three (f := e) hK
+      have hcU := SectionRank.OddCover.card_statedSU_three (f := e) hK
       rw [← Nat.card_congr φ.toEquiv, ← hqdef] at hcU
       have hlow := pow_eight_le_su3 (q := q) (by omega)
       have hq8 : q ≤ 8 := by

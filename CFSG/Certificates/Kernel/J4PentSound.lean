@@ -2,18 +2,15 @@ module
 
 public import Certificates.Data.Kernel.J4Pent
 public import CFSG.Certificates.Kernel.J4Q.Rep
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
 namespace CFSG.KC.J4Pent
 
 open CFSG.KC.Loop CFSG.KC.J4Q
-
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem bIf_eq (c t e : Bool) : bIf(c, t, e) = if c then t else e := by cases c <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) : nIf(c, t, e) = if c then t else e := by cases c <;> rfl
 
 theorem nthL_eq {α : Type} (d : α) (l : List α) (i : Nat) : nthL d l i = l.getD i d := by
   induction l generalizing i with
@@ -60,21 +57,21 @@ theorem eqL_iff (A B : List Nat) : eqL A B = true ↔ A = B := by
     | nil => simp [eqL]
     | cons b bs =>
       change bAnd(Nat.beq a b, eqL t bs) = true ↔ _
-      simp only [bAnd_eq, Bool.and_eq_true, ih bs, List.cons.injEq, Nat.beq_eq]
+      simp only [C690.gcBA, Bool.and_eq_true, ih bs, List.cons.injEq, Nat.beq_eq]
 
 theorem allB_eq {α : Type} (p : α → Bool) (l : List α) : allB p l = l.all p := by
   induction l with
   | nil => rfl
   | cons x t ih =>
     change bAnd(p x, allB p t) = _
-    rw [bAnd_eq, ih, List.all_cons]
+    rw [C690.gcBA, ih, List.all_cons]
 
 theorem anyB_eq {α : Type} (p : α → Bool) (l : List α) : anyB p l = l.any p := by
   induction l with
   | nil => rfl
   | cons x t ih =>
     change bIf(p x, true, anyB p t) = _
-    rw [bIf_eq, ih, List.any_cons]
+    rw [KS.ON.bIfE, ih, List.any_cons]
     cases p x <;> rfl
 
 theorem lenK_eq {α : Type} (l : List α) : lenK l = l.length := by
@@ -82,7 +79,7 @@ theorem lenK_eq {α : Type} (l : List α) : lenK l = l.length := by
   | nil => rfl
   | cons x t ih =>
     change strictN (lenK t) (fun n => Nat.succ n) = _
-    rw [strictN_eq, ih, List.length_cons]
+    rw [KS.Ord.strictN_eqO, ih, List.length_cons]
 
 theorem appendK_eq {α : Type} (L L' : List α) : appendK L L' = L ++ L' := by
   induction L with
@@ -103,7 +100,7 @@ theorem allLt_iff (b n : Nat) (l : List Nat) :
   | cons x t ih =>
     change bAnd(Nat.blt x b, Nat.rec (motive := fun _ => Bool) false (fun m _ => allLt b m t) n) =
       true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, Nat.blt_eq]
+    rw [C690.gcBA, Bool.and_eq_true, Nat.blt_eq]
     cases n with
     | zero => simp
     | succ m =>
@@ -114,7 +111,7 @@ theorem allLt_iff (b n : Nat) (l : List Nat) :
 
 theorem bitK_eq (c k : Nat) : bitK c k = c.testBit k := by
   change Nat.beq ((c >>> k) &&& 1) 1 = _
-  rw [and_one_bit]
+  rw [CTIBq.Aux.shr_and_one]
   cases c.testBit k <;> rfl
 
 theorem testBit_one_succ (n : Nat) : Nat.testBit 1 (n + 1) = false := by
@@ -126,7 +123,7 @@ theorem testBit_maskOf (L : List Nat) (l : Nat) : (maskOf L).testBit l = decide 
   | nil => simp [maskOf]
   | cons x t ih =>
     change (strictN (maskOf t) fun r => Nat.lor r (Nat.shiftLeft 1 x)).testBit l = _
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     change (maskOf t ||| 1 <<< x).testBit l = _
     rw [Nat.testBit_or, ih, Nat.one_shiftLeft, Nat.testBit_two_pow]
     by_cases h : l = x
@@ -147,9 +144,9 @@ theorem testBit_laneVF (B : List Nat) (l : Nat) : ∀ j0 j,
     intro j0 j
     change (strictN (laneVF t l (j0 + 1)) fun r =>
       Nat.lor r (Nat.shiftLeft (Nat.land (Nat.shiftRight b l) 1) j0)).testBit j = _
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     change (laneVF t l (j0 + 1) ||| ((b >>> l) &&& 1) <<< j0).testBit j = _
-    rw [Nat.testBit_or, ih, and_one_bit, Nat.testBit_shiftLeft]
+    rw [Nat.testBit_or, ih, CTIBq.Aux.shr_and_one, Nat.testBit_shiftLeft]
     rcases Nat.lt_trichotomy j j0 with h | rfl | h
     · simp [show ¬ j0 + 1 ≤ j by omega, show ¬ j0 ≤ j by omega]
     · cases hb : b.testBit l <;> simp [hb]
@@ -169,20 +166,13 @@ theorem laneV_lt (B : List Nat) (l : Nat) : laneV B l < 2 ^ B.length := by
   intro j hj
   rw [testBit_laneV, List.getD_eq_default _ _ hj, Nat.zero_testBit]
 
-theorem nxor (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-theorem nlor (a b : Nat) : Nat.lor a b = a ||| b := rfl
-theorem nland (a b : Nat) : Nat.land a b = a &&& b := rfl
-theorem nshl (a b : Nat) : Nat.shiftLeft a b = a <<< b := rfl
-theorem nshr (a b : Nat) : Nat.shiftRight a b = a >>> b := rfl
-theorem nmul (a b : Nat) : Nat.mul a b = a * b := rfl
-
 @[expose] noncomputable def xsel (c b0 b1 b2 b3 : Nat) : Nat :=
   (if c.testBit 0 then b0 else 0) ^^^ (if c.testBit 1 then b1 else 0) ^^^
     (if c.testBit 2 then b2 else 0) ^^^ (if c.testBit 3 then b3 else 0)
 
 theorem selT_tr4 (b0 b1 b2 b3 c : Nat) : selT (tr4 b0 b1 b2 b3) c = xsel c b0 b1 b2 b3 := by
   unfold selT tr4 xsel
-  simp only [bitK_eq, nxor]
+  simp only [bitK_eq, CFSG.raw_xor]
   cases c.testBit 0 <;> cases c.testBit 1 <;> cases c.testBit 2 <;> cases c.testBit 3 <;>
   · apply Nat.eq_of_testBit_eq
     intro i
@@ -248,7 +238,7 @@ theorem entry_tab4 {W : Nat} {b0 b1 b2 b3 : Nat} (h0 : b0 < 2 ^ W) (h1 : b1 < 2 
   by_cases hi : i < W
   · rw [decide_eq_true hi, Bool.and_true]
     unfold tab4
-    simp only [nxor, nlor, nshl, nmul]
+    simp only [CFSG.raw_xor, CFSG.raw_lor, CFSG.r_shl, CFSG.r_mul]
     rw [Nat.testBit_shiftLeft]
     rcases e with _ | e
     · simp only [Nat.zero_mul, Nat.zero_add, ge_iff_le, show ¬ W ≤ i by omega, decide_false,
@@ -300,9 +290,6 @@ theorem bsum_false {g : Nat → Bool} : ∀ {n : Nat}, (∀ k < n, g k = false) 
     rw [bsum_false (fun k hk => H k (by omega)), H n (by omega)]
     rfl
 
-theorem getD_drop (l : List Nat) (n m : Nat) : (l.drop n).getD m 0 = l.getD (n + m) 0 := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_drop]
-
 theorem getD_range_map (f : Nat → Nat) (n j : Nat) :
     ((List.range n).map f).getD j 0 = if j < n then f j else 0 := by
   by_cases h : j < n
@@ -347,9 +334,9 @@ theorem dotWF_tabsW {W : Nat} : ∀ (n : Nat) (B : List Nat), (∀ i, B.getD i 0
     change (strictN acc fun a => dotWF W (2 ^ W - 1) (tabsW W (dropK 4 B) n) (Nat.shiftRight c 4)
       (Nat.xor a (Nat.land (Nat.shiftRight (tab4 W (nthL 0 B 0) (nthL 0 B 1) (nthL 0 B 2)
         (nthL 0 B 3)) (Nat.mul (Nat.land c 15) W)) (2 ^ W - 1)))) = _
-    rw [strictN_eq, dotWF_tabsW n _ (fun i => by rw [dropK_eq, getD_drop]; exact hB _),
+    rw [KS.Ord.strictN_eqO, dotWF_tabsW n _ (fun i => by rw [dropK_eq, getD_drop]; exact hB _),
       dropK_eq, nthL_eq, nthL_eq, nthL_eq, nthL_eq]
-    simp only [nxor, nland, nshr, nmul]
+    simp only [CFSG.raw_xor, CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_mul]
     rw [entry_tab4 (hB 0) (hB 1) (hB 2) (hB 3), selS_four, Nat.xor_assoc]
 
 theorem dotW_tabsW {W : Nat} {B : List Nat} (hB : ∀ x ∈ B, x < 2 ^ W) (c : Nat) :
@@ -377,8 +364,8 @@ theorem dotTF_tabsT : ∀ (n : Nat) (B : List Nat) (c acc : Nat),
   | n + 1, B, c, acc => by
     change (strictN acc fun a => dotTF (tabsT (dropK 4 B) n) (Nat.shiftRight c 4)
       (Nat.xor a (selT (tr4 (nthL 0 B 0) (nthL 0 B 1) (nthL 0 B 2) (nthL 0 B 3)) c))) = _
-    rw [strictN_eq, dotTF_tabsT n, dropK_eq, nthL_eq, nthL_eq, nthL_eq, nthL_eq, selT_tr4]
-    simp only [nxor, nshr]
+    rw [KS.Ord.strictN_eqO, dotTF_tabsT n, dropK_eq, nthL_eq, nthL_eq, nthL_eq, nthL_eq, selT_tr4]
+    simp only [CFSG.raw_xor, Nat.shiftRight_eq]
     rw [selS_four, Nat.xor_assoc]
 
 theorem dotT_tabsT (B : List Nat) (c : Nat) : dotT (tabsT B 28) c = selS B c 112 := by
@@ -418,7 +405,7 @@ theorem testBit_vecJ (rm x m j : Nat) :
     (vecJ rm x m).testBit j = bsum (fun k => x.testBit k && (rowJ rm m k).testBit j) 112 := by
   rw [vecJ_eq, testBit_xsum]
   refine bsum_congr fun k _ => ?_
-  rw [and_one_bit]
+  rw [CTIBq.Aux.shr_and_one]
   cases x.testBit k <;> simp
 
 @[expose] def IsTr (MT M : Nat) : Prop :=
@@ -559,15 +546,8 @@ theorem canonAt_spec {W ones n MT tie : Nat} {Ts Rt : List Nat}
       bAnd(Nat.beq ((cmpS ones Rt (appW W ones MT Ts (112 - n) n)).1 |||
         (cmpS ones Rt (appW W ones MT Ts (112 - n) n)).2) ones,
         Nat.beq (cmpS ones Rt (appW W ones MT Ts (112 - n) n)).2 tie) := rfl
-  rw [e, bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at h
+  rw [e, C690.gcBA, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at h
   exact h
-
-theorem getD_map0 {f : Nat → Nat} (hf : f 0 = 0) (l : List Nat) (j : Nat) :
-    (l.map f).getD j 0 = f (l.getD j 0) := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getD_eq_getElem?_getD]
-  cases l[j]? with
-  | none => exact hf.symm
-  | some x => rfl
 
 theorem getD_zipWith0 {f : Nat → Nat → Nat} (hf : f 0 0 = 0) :
     ∀ (A B : List Nat), A.length = B.length → ∀ j,
@@ -626,7 +606,7 @@ theorem laneV_stepT {N AT BT CT MA MB MC : Nat} (hA : IsTr AT MA) (hB : IsTr BT 
     getD_zipWith0 (by simp) _ _ (by simp [lA, lB, lC]),
     getD_zipWith0 (by simp) _ _ (by simp [lA, lB]),
     getD_map0 (by simp)]
-  simp only [nlor, nland, nxor, Nat.testBit_or, Nat.testBit_and, Nat.testBit_xor,
+  simp only [CFSG.raw_lor, CFSG.raw_land, CFSG.raw_xor, Nat.testBit_or, Nat.testBit_and, Nat.testBit_xor,
     Nat.testBit_two_pow_sub_one, decide_eq_true hl, Bool.true_xor]
   have tA : (PA.getD j 0).testBit l = (vecJ (2 ^ 112 - 1) (laneV Y l) MA).testBit j := by
     rw [← eA, testBit_laneV]
@@ -733,7 +713,7 @@ theorem orX_false {p : Nat} : ∀ (A B : List Nat),
   | _ :: _, [], _ => Nat.zero_testBit p
   | a :: as, b :: bs, h => by
     change (strictN (orX as bs) fun r => Nat.lor r (Nat.xor a b)).testBit p = false
-    rw [strictN_eq, nlor, nxor, Nat.testBit_or, Nat.testBit_xor,
+    rw [KS.Ord.strictN_eqO, raw_lor, raw_xor, Nat.testBit_or, Nat.testBit_xor,
       orX_false as bs (fun j hj => by simpa using h (j + 1) (by simp; omega))]
     have h0 := h 0 (by simp)
     simp only [List.getD_cons_zero] at h0
@@ -783,7 +763,7 @@ theorem innerR_cons (W one1 ones4 h : Nat) (A B : List Nat) (Bs : List (List Nat
       innerR W one1 ones4 h A Bs r ||| agree4 W one1 ones4 h A B := by
   change strictN (innerR W one1 ones4 h A Bs r) (fun r2 => Nat.lor r2 (agree4 W one1 ones4 h A B))
     = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   rfl
 
 theorem innerR_mono {W one1 ones4 h l : Nat} (A : List Nat) {r : Nat} (hr : r.testBit l = true) :
@@ -806,7 +786,7 @@ theorem anyAgree_cons (W one1 ones4 h : Nat) (A : List Nat) (As Bs : List (List 
     anyAgree W one1 ones4 h (A :: As) Bs =
       innerR W one1 ones4 h A Bs (anyAgree W one1 ones4 h As Bs) := by
   change strictN (anyAgree W one1 ones4 h As Bs) (fun r => innerR W one1 ones4 h A Bs r) = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
 
 theorem anyAgree_of {W one1 ones4 h l : Nat} {A B : List Nat}
     (hAB : (agree4 W one1 ones4 h A B).testBit l = true) {Bs : List (List Nat)} (hB : B ∈ Bs) :

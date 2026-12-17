@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointClassFreeSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalPrimeFixedSets
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -13,12 +14,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer
 open CFSG.ProperTwoGeneratedCore.LocalCriterionMaximalPrime
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_zpowers_eq_bot_iff (X : Subgroup G) (t : G) :
-    ⁅X, Subgroup.zpowers t⁆ = ⊥ ↔ X ≤ Subgroup.centralizer ({t} : Set G) := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer,
-    Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem pair_normalized_noncentral_subgroup_sylow
     {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z)
@@ -78,13 +73,13 @@ theorem original_three_point_noncentral_sylow_selection
       pointFixedSet H X ⊆ pointFixedSet H ((P : Subgroup X).map X.subtype) ∧
       3 ≤ Nat.card (pointFixedSet H ((P : Subgroup X).map X.subtype)) := by
   have hXC : ¬ X ≤ Subgroup.centralizer ({t} : Set G) :=
-    fun hc => hnoncentral ((commutator_zpowers_eq_bot_iff X t).mpr hc)
+    fun hc => hnoncentral ((zjr_commutator_zpowers_eq_bot_iff X t).mpr hc)
   obtain ⟨p, hp, hpodd, P, hPnorm, hPnoncentral⟩ :=
     pair_normalized_noncentral_subgroup_sylow h S hzS hzcenter beta hbeta t ht X hXD hXnorm hXC
   have hfixed := pointFixedSet_antitone (Subgroup.map_subtype_le (P : Subgroup X)) (H := H)
   have hcard := Nat.card_le_card_of_injective (Set.inclusion hfixed) (Set.inclusion_injective hfixed)
   exact ⟨p, hp, hpodd, P, hPnorm,
-    fun heq => hPnoncentral ((commutator_zpowers_eq_bot_iff _ t).mp heq),
+    fun heq => hPnoncentral ((zjr_commutator_zpowers_eq_bot_iff _ t).mp heq),
     hfixed, hthree.trans hcard⟩
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionThreePointClassFree

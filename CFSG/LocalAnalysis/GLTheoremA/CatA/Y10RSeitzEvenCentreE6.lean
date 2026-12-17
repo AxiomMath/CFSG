@@ -22,7 +22,7 @@ theorem seitzEvenCentre_twE6 {K : Type} [Group K] [Finite K]
   let P : Sylow 2 Z := default
   let N : Subgroup K := (P : Subgroup Z).map Z.subtype
   have hNZ : N ≤ Z := Subgroup.map_subtype_le _
-  have hNnormal : N.Normal := CFSG.GroupTheory.normal_of_le_center hNZ
+  have hNnormal : N.Normal := Subgroup.normal_of_le_center hNZ
   have : N.Normal := hNnormal
   have hNP2 : IsPGroup 2 N := P.isPGroup.map Z.subtype
   have hN3 : ¬ 3 ∣ Nat.card N := by

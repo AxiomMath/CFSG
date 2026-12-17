@@ -6,6 +6,8 @@ public import CFSG.Sporadic.Co1.Module.OddLit
 public import CFSG.Sporadic.Co1.Module.Pairs
 public import CFSG.Monster.GMS.Leech.Linear
 public import CFSG.Sporadic.Co1.Module.OddNative
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -109,7 +111,7 @@ theorem cl73_conj45 {n t : Co1} (hn : n ∈ H) (ht : t ∈ Cl73 H) : n * t * n�
 
 theorem rho_ne_one45 (hS : (S73 H).ncard = 182919) : reg 27 ≠ 1 := by
   intro h1
-  have := finite73
+  have := Sporadic.Co1.Module.finite_co1
   have hsub : S73 H ⊆ {1} := fun t ht => by
     have h := ht.2
     rw [h1] at h
@@ -189,7 +191,7 @@ theorem c545 (hW : OddOK W) (hH : OddHyp73 H) (hS : (S73 H).ncard = 182919) {nw 
       rwa [this] at hy
     have e1 : y = reg 86 := pm73_inj hy' h86
     have hsq : reg 86 * reg 86 = 1 :=
-      @sq_of_conj73 Co1 _ (reg 27) (reg 86) hH.ρ_sq hH.t₁_conj
+      @mul_self_of_isConj Co1 _ (reg 27) (reg 86) hH.ρ_sq hH.t₁_conj
     rw [e1, hsq] at hm
     exact absurd (isConj_one_right.1 hm.2.symm) (rho_ne_one45 hS)
   · rw [← hSeq] at hm
@@ -343,7 +345,7 @@ theorem uk45_of_S (hW : OddOK W) {nw : ℕ} {U : UW} (hU : UOK W nw U) (hH : Odd
   by_cases hB : b ∈ Cl73 H
   · exact (hcl b hB a ha hab.symm (by rw [← hab]; exact hab')).swap hab.symm
   by_cases hAB : a * b ∈ Cl73 H
-  · have haa : a * a = 1 := @sq_of_conj73 Co1 _ (reg 27) a hH.ρ_sq ha.2
+  · have haa : a * a = 1 := @mul_self_of_isConj Co1 _ (reg 27) a hH.ρ_sq ha.2
     have e1 : a * b * a = b := by
       calc a * b * a = b * a * a := by rw [hab]
         _ = b := by rw [mul_assoc, haa, mul_one]

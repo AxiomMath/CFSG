@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate7245
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocDef
 public import CFSG.Quasithin.Vol2.GoldschmidtF134J4EOrbit
+import Certificates.Kernel.J4F2.J4M3SixGlue
+public import Certificates.Data.J4M3.Native
 
 public section
 
@@ -85,7 +86,7 @@ theorem Mx_u5 : Mx (pathElt (repPaths.getD 5 [])) = rowsMatrix (u5Rows ()) :=
 theorem Mx_u5_inv :
     Mx (pathElt (repPaths.getD 5 []))⁻¹ = rowsMatrix (u5Inv ()) := by
   have h1 : rowsMatrix (u5Rows ()) * rowsMatrix (u5Inv ()) = 1 := by
-    rw [← rowsMatrix_mulRows, rowsMatrix_eq_of_eqRows Certificates.certificate7245.1,
+    rw [← rowsMatrix_mulRows, rowsMatrix_eq_of_eqRows CertificateChecks.KernelJ4F2.c7245.1,
       rowsMatrix_idRows]
   have h2 : Mx (pathElt (repPaths.getD 5 []))⁻¹ * Mx (pathElt (repPaths.getD 5 [])) = 1 := by
     rw [← map_mul, inv_mul_cancel, map_one]
@@ -218,10 +219,10 @@ theorem mem_V0_of_mem_v0Masks {d : ℕ} (hd : d ∈ v0Masks) : eta uJ 11 d ∈ V
   have h1 : eta uJ 11 422 ∈ V0 := Subgroup.subset_closure (by simp)
   have h2 : eta uJ 11 553 ∈ V0 := Subgroup.subset_closure (by simp)
   have h3 : eta uJ 11 1131 ∈ V0 := Subgroup.subset_closure (by simp)
-  have e12 : eta uJ 11 911 = eta uJ 11 422 * eta uJ 11 553 := by rw [eta_mul_eta hM]; rfl
-  have e13 : eta uJ 11 1485 = eta uJ 11 422 * eta uJ 11 1131 := by rw [eta_mul_eta hM]; rfl
-  have e23 : eta uJ 11 1602 = eta uJ 11 553 * eta uJ 11 1131 := by rw [eta_mul_eta hM]; rfl
-  have e123 : eta uJ 11 2020 = eta uJ 11 911 * eta uJ 11 1131 := by rw [eta_mul_eta hM]; rfl
+  have e12 : eta uJ 11 911 = eta uJ 11 422 * eta uJ 11 553 := by rw [J4Seven.eta_mul_eta' hM]; rfl
+  have e13 : eta uJ 11 1485 = eta uJ 11 422 * eta uJ 11 1131 := by rw [J4Seven.eta_mul_eta' hM]; rfl
+  have e23 : eta uJ 11 1602 = eta uJ 11 553 * eta uJ 11 1131 := by rw [J4Seven.eta_mul_eta' hM]; rfl
+  have e123 : eta uJ 11 2020 = eta uJ 11 911 * eta uJ 11 1131 := by rw [J4Seven.eta_mul_eta' hM]; rfl
   simp only [v0Masks, List.mem_cons, List.not_mem_nil, or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · rw [eta_zero]; exact V0.one_mem
@@ -265,7 +266,7 @@ theorem nJ_mem_normalizer :
     nJ ∈ Subgroup.normalizer (V0 : Set J) := by
   have hM := j4Facts.mat
   refine mem_normalizer_V0_of_conj fun c hc => ?_
-  have h := Certificates.certificate7245.2.1
+  have h := CertificateChecks.KernelJ4F2.c7245.2.1
   dsimp only [chkN] at h
   obtain ⟨d, hd, hcd⟩ := chkNWith_spec h c hc
   refine ⟨d, hd, eq_of_eqRows' ?_ (Mx_eta' hM d) hcd⟩
@@ -277,7 +278,7 @@ theorem ptVec_facts :
       ∀ c ∈ ptMasks, ∀ d ∈ ptMasks, c ≠ d →
         differs (ptVec (nInvRows (locMats ()) (locInvs ())) T₀ c)
           (ptVec (nInvRows (locMats ()) (locInvs ())) T₀ d) = true  := by
-  have h := Certificates.certificate7245.2.2.1
+  have h := CertificateChecks.KernelJ4F2.c7245.2.2.1
   dsimp only [chkPts] at h
   exact chkPtsWith_spec h
 
@@ -319,7 +320,7 @@ theorem chkP_facts :
         (wordRows (locMats ()) (locInvs ()) (invWord xWord))) (eR T₀ d) = true) ∧
     rowsDiffer (mulRows (mulRows (wordRows (locMats ()) (locInvs ()) xWord) (eR T₀ 1131))
         (wordRows (locMats ()) (locInvs ()) (invWord xWord))) (eR T₀ 1131) = true := by
-  have h := Certificates.certificate7245.2.2.2.1
+  have h := CertificateChecks.KernelJ4F2.c7245.2.2.2.1
   dsimp only [chkP] at h
   exact chkPWith_spec h
 
@@ -385,7 +386,7 @@ theorem chkQ_facts : ∀ i < 12,
         (wordRows (locMats ()) (locInvs ()) (invWord xWord))
         (pRows (locMats ()) (locInvs ()) T₀ j) (pInvRows (locMats ()) (locInvs ()) T₀ j)))
       (eR T₀ ((commTab.getD i []).getD j 0)) = true := by
-  have h := Certificates.certificate7245.2.2.2.2.1
+  have h := CertificateChecks.KernelJ4F2.c7245.2.2.2.2.1
   dsimp only [chkQ] at h
   exact chkQWith_spec h
 
@@ -418,7 +419,7 @@ theorem chkC_facts :
     (frApply (frTable (wordRows (locMats ()) (locInvs ()) cWord))
       (ptVec (nInvRows (locMats ()) (locInvs ())) T₀ 17)).beq
       (ptVec (nInvRows (locMats ()) (locInvs ())) T₀ 16) = true := by
-  have h := Certificates.certificate7245.2.2.2.2.2
+  have h := CertificateChecks.KernelJ4F2.c7245.2.2.2.2.2
   dsimp only [chkC] at h
   exact chkCWith_spec h
 

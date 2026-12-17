@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Defs
 public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -78,11 +79,11 @@ theorem eq_sup_of_le (hA : ShapeA t L) {U : Subgroup G} (hUL : U ≤ L)
   refine le_antisymm (fun x hx => ?_) hUV
   have h1 : V ⊓ L = U :=
     hUmax _ inf_le_right (hV.to_le inf_le_left) (le_inf (le_sup_left.trans hUV) hUL)
-  have htV : t ∈ V := hUV (mem_sup_right (mem_zpowers t))
+  have htV : t ∈ V := hUV (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨l, hl, rfl | rfl⟩ := hA.mem_iff.1 (hVH hx)
-  · exact mem_sup_left (by rw [← h1]; exact ⟨hx, hl⟩)
+  · exact Subgroup.mem_sup_left (by rw [← h1]; exact ⟨hx, hl⟩)
   · have hlV : l ∈ V := by simpa using V.mul_mem hx (V.inv_mem htV)
-    exact mul_mem (mem_sup_left (by rw [← h1]; exact ⟨hlV, hl⟩))
-      (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left (by rw [← h1]; exact ⟨hlV, hl⟩))
+      (Subgroup.mem_sup_right (mem_zpowers t))
 
 end CFSG.EvenSmallLie.OmegaEight.Stage1

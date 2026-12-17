@@ -79,8 +79,8 @@ theorem concl_T [Finite P] {t : P} (htL : t ∈ L) (htN : t ∈ normalizer (M.T 
   have hD : conjugate M.D₁ t = M.D₂ := by
     apply Subgroup.eq_of_le_of_card_ge
     · intro y hy
-      rw [mem_conjugate_iff] at hy
-      rw [M.D₂_eq, mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj] at hy
+      rw [M.D₂_eq, SolAltLit.mem_conjugate_iff_conj]
       have hJ : x⁻¹ * (t * y * t⁻¹) * x⁻¹⁻¹ ∈ J :=
         (M.normJ _ hxC _).mp (by obtain ⟨a, ha⟩ := hy; rw [← ha]; exact M.le_J a)
       have hT : x⁻¹ * (t * y * t⁻¹) * x⁻¹⁻¹ ∈ M.T :=
@@ -200,7 +200,7 @@ theorem prop29ConclCorr_of_model {H : Type} [Group H] [Finite H] [(generalizedFi
         (zpowers_le.mpr htN)
     have h4 : zpowers t ⊔ S₁ ≤ centralizer ({ι} : Set H) := sup_le (zpowers_le.mpr htC) hS.1
     have h5 := eq_of_isSylowIn hS h4 h1 le_sup_right
-    exact htS (h5 ▸ mem_sup_left (mem_zpowers t))
+    exact htS (h5 ▸ Subgroup.mem_sup_left (mem_zpowers t))
   have htNT : t ∈ normalizer (T : Set H) := by
     rw [mem_normalizer_iff]
     intro x

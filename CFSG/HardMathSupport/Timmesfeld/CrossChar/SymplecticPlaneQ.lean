@@ -138,7 +138,7 @@ theorem localDeltaIn_eq_bot_psp_q {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤
         rw [spFixedLayerImage_eq]
         refine Subgroup.map_mono ?_
         unfold spFixedLayerS
-        split_ifs <;> first | exact commutator_le_self _ | exact le_rfl
+        split_ifs <;> first | exact Subgroup.commutator_le_self _ | exact le_rfl
       have htmem : t ∈ spFixedLayerImage (t₁ : StatedSp r K) := by
         rw [himg₁]
         exact Subgroup.map_mono hle (hlayer ht)

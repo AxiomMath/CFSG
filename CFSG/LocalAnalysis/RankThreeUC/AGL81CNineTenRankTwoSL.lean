@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.SubgroupLists.DicksonGL2
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_hom_GL_two {A : Subgroup X} (hAn : A.Normal)
   have hcomm : ∀ a b : A, a * b = b * a := isMulCommutative_iff.mp hA.1
   have hpow : ∀ a : A, a ^ p = 1 := fun a =>
     Subtype.ext (by simpa using hA.2 (a : X) a.2)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hAc
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hAc
   refine ⟨(CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp
     (MulAut.conjNormal (H := A)), ?_, ?_⟩
   · ext x

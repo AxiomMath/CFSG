@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.S111SJBenB
 public import CFSG.Quasithin.EmptyFaithful.SzN27Sp4F
 public import CFSG.StronglyEmbedded.UniqueCosetEnd
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.NormalComplement
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -28,13 +29,6 @@ private theorem conjNormal_injective_of_centralizer_eq_bot (hL : L.Normal)
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro q hq
   simpa [CFSG.BenderSuzuki.External.conjNormal_ker_eq_centralizer (H := L), hC] using hq
-
-omit [Finite Q] in
-private theorem conjNormal_mem_inner_of_mem [L.Normal] {a : Q} (ha : a ∈ L) :
-    MulAut.conjNormal (H := L) a ∈ inner ↥L := by
-  refine ⟨⟨a, ha⟩, ?_⟩
-  ext x
-  simp [MulAut.conj_apply, MulAut.conjNormal_apply]
 
 omit [Finite Q] in
 private theorem card_outer_eq_of_isSp4 (hn : 2 ≤ n) (hSp : IsSp4 ↥L n) :
@@ -101,10 +95,10 @@ theorem card_le_two_mul_card_inf (hn : 2 ≤ n) (hL : L.Normal) (hSp : IsSp4 ↥
     · rintro ⟨hl, hli⟩
       obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hl
       have haL : a ∈ L :=
-        CFSG.StronglyEmbedded.UniqueCoset.mem_of_conjNormal_mem_inner hC hli
+        UniquenessCase.PartTwo.Inputs1719.UCTenSeven.mem_of_conjNormal_mem_inner hC hli
       exact Subgroup.mem_map.mpr ⟨a, ⟨ha, haL⟩, rfl⟩
     · rintro ⟨a, ⟨ha, haL⟩, rfl⟩
-      exact ⟨Subgroup.mem_map.mpr ⟨a, ha, rfl⟩, conjNormal_mem_inner_of_mem haL⟩
+      exact ⟨Subgroup.mem_map.mpr ⟨a, ha, rfl⟩, ComponentInitial.SteinbergBM.conjNormal_mem_inner haL⟩
   have hle := CFSG.LargeExtraspecial.S11.card_le_two_mul_inf_inner Λ hΛ
   rw [hcardA, hinf, Subgroup.card_map_of_injective (K := A ⊓ L) hinj] at hle
   exact hle
@@ -118,7 +112,7 @@ theorem index_le_two (hn : 2 ≤ n) (hL : L.Normal) (hSp : IsSp4 ↥L n)
   have hLker : L ≤ f.ker := by
     intro l hl
     rw [MonoidHom.mem_ker]
-    exact (QuotientGroup.eq_one_iff (c l)).mpr (conjNormal_mem_inner_of_mem hl)
+    exact (QuotientGroup.eq_one_iff (c l)).mpr (ComponentInitial.SteinbergBM.conjNormal_mem_inner hl)
   let ψ : Q ⧸ L →* Outer ↥L := QuotientGroup.lift L f hLker
   have hψinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -129,7 +123,7 @@ theorem index_le_two (hn : 2 ≤ n) (hL : L.Normal) (hSp : IsSp4 ↥L n)
     have hmem : c q ∈ inner ↥L := (QuotientGroup.eq_one_iff (c q)).mp (by simpa [f] using hfq)
     rw [Subgroup.mem_bot, QuotientGroup.mk'_apply]
     have hqL : q ∈ L :=
-      CFSG.StronglyEmbedded.UniqueCoset.mem_of_conjNormal_mem_inner hC hmem
+      UniquenessCase.PartTwo.Inputs1719.UCTenSeven.mem_of_conjNormal_mem_inner hC hmem
     exact (QuotientGroup.eq_one_iff q).mpr hqL
   have h2 : IsPGroup 2 (Q ⧸ L) := isPGroup_quotient_of_sup_eq_top hL hT hLT
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2

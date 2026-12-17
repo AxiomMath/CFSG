@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ8.D4TwoRad
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -14,15 +17,6 @@ open scoped commutatorElement Matrix
 variable {K : Type} [Field K] {σ : K →+* K}
 
 local notation "SL2F" => Matrix.SpecialLinearGroup (Fin 2) (fixedField σ)
-
-theorem eq_zero_or_one_of_card_two {L : Type} [Field L] {k : Subfield L} (hk : Nat.card k = 2)
-    {c : L} (hc : c ∈ k) : c = 0 ∨ c = 1 := by
-  by_contra h
-  push Not at h
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : k)).1 hk
-  have h1 : (⟨1, k.one_mem⟩ : k) = y := huniq _ (fun h' => one_ne_zero (congrArg Subtype.val h'))
-  have h2 : (⟨c, hc⟩ : k) = y := huniq _ (fun h' => h.1 (congrArg Subtype.val h'))
-  exact h.2 (congrArg Subtype.val (h2.trans h1.symm))
 
 variable (σ) in
 @[expose] noncomputable def Gam (k : Subfield K) (τ : K → fixedField σ) (t₁ μ : fixedField σ) :
@@ -76,10 +70,6 @@ variable (σ) in
 theorem mem_lev {H : Subgroup (adjointGroup d4 K)} {A : SL2F} :
     A ∈ lev σ H ↔ ∃ g ∈ H, ActsAs g A := Iff.rfl
 
-theorem exists_sq_eq' {L : Type} [Field L] [Finite L] [CharP L 2] (a : L) : ∃ s : L, s ^ 2 = a := by
-  obtain ⟨s, hs⟩ := (Finite.injective_iff_surjective.1 (frobenius_inj L 2)) a
-  exact ⟨s, by simpa [frobenius_def] using hs⟩
-
 section Dickson
 
 variable {k : Subfield K} {τ : K → fixedField σ} {t₁ μ : fixedField σ}
@@ -108,8 +98,8 @@ theorem lev_eq_top (hk₂ : Nat.card k₂ = 2) {d : ℕ} (hd : d.Prime) (hd2 : d
   refine sl2_eq_top_of_root_groups hd hd2 hF (a₁ := 1) (a₂ := c) (b₀ := μ) one_ne_zero
     (by simpa using hck) hμ ?_ hl
   intro c₁ hc₁ c₂ hc₂
-  rcases eq_zero_or_one_of_card_two hk₂ hc₁ with rfl | rfl <;>
-    rcases eq_zero_or_one_of_card_two hk₂ hc₂ with rfl | rfl
+  rcases zero_or_one_of_mem_card_two hk₂ hc₁ with rfl | rfl <;>
+    rcases zero_or_one_of_mem_card_two hk₂ hc₂ with rfl | rfl
   · simp only [zero_mul, add_zero, u2_zero]
     exact one_mem _
   · simpa using huc
@@ -177,7 +167,7 @@ theorem exists_nontriv (hk₂ : Nat.card k₂ = 2) {d : ℕ} (hd : d.Prime) (hd2
       rw [h3, h4] at h1
       have := (ordT_inj σ h1).2.2.1
       simp [mkT] at this
-  · obtain ⟨r, hr⟩ := exists_sq_eq' (τ 1)
+  · obtain ⟨r, hr⟩ := exists_sq_eq (τ 1)
     have hr0 : r ≠ 0 := by
       rintro rfl
       apply h2

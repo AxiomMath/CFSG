@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLCoreDegree
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLCoreDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -66,15 +68,6 @@ theorem g₃_mul (c : F) : g₃ * SpecialLinearGroup.transvection (show (0 : Fin
   fin_cases a <;> fin_cases b <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.single_apply, Matrix.one_apply]
 
-theorem conj_eq_of_mul_eq {G : Type*} [Group G] {g x y : G} (h : g * x = y * g) :
-    g * x * g⁻¹ = y := by
-  rw [h, mul_inv_cancel_right]
-
-theorem mem_of_conj {G : Type*} [Group G] {H : Subgroup G} {g x y : G} (hg : g ∈ H) (hx : x ∈ H)
-    (h : g * x = y * g) : y ∈ H := by
-  rw [← conj_eq_of_mul_eq h]
-  exact H.mul_mem (H.mul_mem hg hx) (H.inv_mem hg)
-
 section Level
 
 variable {H : Subgroup (SpecialLinearGroup (Fin 3) F)} (hA : fixSL3 σ ≤ H)
@@ -83,17 +76,17 @@ include hA
 theorem x02_mem_of_x01 {c : F}
     (h : SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide) c ∈ H) :
     SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 2 by decide) c ∈ H :=
-  mem_of_conj (hA g₁_mem) h (g₁_mul c)
+  LieType.SeitzGeneration.mem_of_conj (hA g₁_mem) h (g₁_mul c)
 
 theorem x21_mem_of_x01 {c : F}
     (h : SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide) c ∈ H) :
     SpecialLinearGroup.transvection (show (2 : Fin 3) ≠ 1 by decide) c ∈ H :=
-  mem_of_conj (hA g₂_mem) h (g₂_mul c)
+  LieType.SeitzGeneration.mem_of_conj (hA g₂_mem) h (g₂_mul c)
 
 theorem x10_mem_of_x01 {c : F}
     (h : SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide) c ∈ H) :
     SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 0 by decide) (-c) ∈ H :=
-  mem_of_conj (hA g₃_mem) h (g₃_mul c)
+  LieType.SeitzGeneration.mem_of_conj (hA g₃_mem) h (g₃_mul c)
 
 theorem top_le_of_x01 [Finite F] (hr : (orderOf σ).Prime) {t : F}
     (ht : SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide) t ∈ H)
@@ -174,7 +167,7 @@ theorem top_le_of_x02 [Finite F] (hr : (orderOf σ).Prime) {t : F}
   have h : g₁⁻¹ * SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 2 by decide) t =
       SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide) t * g₁⁻¹ := by
     rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, g₁_mul, mul_assoc, mul_inv_cancel, mul_one]
-  exact top_le_of_x01 hA hr (mem_of_conj (H.inv_mem (hA g₁_mem)) ht h) hσt
+  exact top_le_of_x01 hA hr (LieType.SeitzGeneration.mem_of_conj (H.inv_mem (hA g₁_mem)) ht h) hσt
 
 theorem top_le_of_x12 [Finite F] (hr : (orderOf σ).Prime) {t : F}
     (ht : SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 2 by decide) t ∈ H)
@@ -190,7 +183,7 @@ theorem top_le_of_x12 [Finite F] (hr : (orderOf σ).Prime) {t : F}
   have h : g₃⁻¹ * SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 2 by decide) t =
       SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 2 by decide) t * g₃⁻¹ := by
     rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hg, mul_assoc, mul_inv_cancel, mul_one]
-  exact top_le_of_x02 hA hr (mem_of_conj (H.inv_mem (hA g₃_mem)) ht h) hσt
+  exact top_le_of_x02 hA hr (LieType.SeitzGeneration.mem_of_conj (H.inv_mem (hA g₃_mem)) ht h) hσt
 
 end Level
 

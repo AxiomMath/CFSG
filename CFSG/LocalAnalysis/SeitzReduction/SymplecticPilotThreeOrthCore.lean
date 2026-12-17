@@ -42,7 +42,7 @@ theorem le_centralizer_of_conj_eq_mul_three (hset : StandardSetting G L)
     S ≤ centralizer (B : Set G) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨κ, hκ⟩ := exists_units_ne_one (K := K) hK
+  obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one (K := K) hK
   set x₁ : StatedSp 3 K := siegDiag K (1 : Fin 3) 1 with hx₁
   set z : G := ((e.symm x₁ : L) : G) with hz
   set Q := transvRadical K (1 : Fin 3) with hQ
@@ -119,7 +119,7 @@ theorem le_centralizer_of_conj_eq_mul_three (hset : StandardSetting G L)
   rw [hQeq] at hq₀
   obtain ⟨q₀', hq₀'Q, rfl⟩ := hq₀
   set d : StatedSp 3 K := q₀' * c with hd
-  have hdΛ : d ∈ Q ⊔ M := mul_mem (mem_sup_left hq₀'Q) (mem_sup_right hcM)
+  have hdΛ : d ∈ Q ⊔ M := mul_mem (Subgroup.mem_sup_left hq₀'Q) (Subgroup.mem_sup_right hcM)
   have hdC : d ∈ centralizer ({x₁} : Set (StatedSp 3 K)) := by
     rw [hx₁, centralizer_siegDiag_eq_sup]
     exact hdΛ

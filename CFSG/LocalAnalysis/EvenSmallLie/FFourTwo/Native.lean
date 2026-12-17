@@ -4,25 +4,12 @@ public import CFSG.LocalAnalysis.EvenSmallLie.FFourTwo.Model
 public meta import CFSG.LocalAnalysis.EvenSmallLie.FFourTwo.Model
 public import CFSG.LocalAnalysis.EvenSmallLie.FFourTwo.NativeInputs
 public import Certificates.Certificate3087
+import Certificates.Kernel.LocalComp.F42.Gen
+import Certificates.Kernel.LocalComp.F42.Misc
 
 public section
 
 namespace CFSG.EvenSmallLie.FFourTwo
-
-theorem smallCheck_eq : smallCheck = true :=
-  Certificates.certificate3087.1
-
-theorem witCheck_eq : witCheck = true :=
-  Certificates.certificate3087.2.1
-
-theorem genCheck_eq : genCheck = true :=
-  Certificates.certificate3087.2.2.1
-
-theorem cenCheck_eq : cenCheck = true :=
-  Certificates.certificate3087.2.2.2.1
-
-theorem chainsCheck_eq : chainsCheck = true :=
-  Certificates.certificate3087.2.2.2.2.1
 
 theorem bigCheck_eq :
     (∀ c < 8, (Pc.preSq cmF 25 22).toList.countP (fun p => mulU p p == c * 2 ^ 22) =
@@ -46,14 +33,14 @@ theorem bfs_spec {p : ℕ} (hp : p ∈ invCosets (Pc.preSq cmF 25 22)) :
 
 theorem chains_spec {c z : ℕ} (hc : c < 34) (hz : z < 8) :
     chainOK (compReps.getD c 0 + z * 2 ^ 22) (digits (chainData.getD (8 * c + z) "")) = true := by
-  have h := chainsCheck_eq
+  have h := CertificateChecks.KernelLC.F42.chains_ok
   simp only [chainsCheck, List.all_eq_true, List.mem_range] at h
   exact h c hc z hz
 
 theorem cen_spec : Pc.preCen cmF 25 25 =
     #[0, 2 ^ 24, 2 ^ 23, 2 ^ 23 + 2 ^ 24, 2 ^ 22,
     2 ^ 22 + 2 ^ 24, 2 ^ 22 + 2 ^ 23, 2 ^ 22 + 2 ^ 23 + 2 ^ 24] := by
-  have h := cenCheck_eq
+  have h := CertificateChecks.KernelLC.F42.cen_ok
   simp only [cenCheck, beq_iff_eq] at h
   exact h
 
@@ -62,14 +49,14 @@ theorem wit_spec :
     witOK (2 ^ 22 + 2 ^ 23 + 2 ^ 24) [(3, 2), (14, 2), (7, 1), (6, 2), (8, 1)] = true ∧
     witOK (2 ^ 17 + 2 ^ 20) [(5, 3), (8, 3), (5, 0), (12, 0)] = true ∧
     witOK (2 ^ 17 + 2 ^ 20 + 2 ^ 24) [(7, 3), (9, 3), (12, 0), (13, 0)] = true := by
-  have h := witCheck_eq
+  have h := CertificateChecks.KernelLC.F42.wit_ok
   simp only [witCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
 theorem gen_spec :
     genOK (2 ^ 23) wordsL = true ∧ genOK (2 ^ 23 + 2 ^ 24) wordsL = true ∧
     genOK (2 ^ 22) wordsS = true ∧ genOK (2 ^ 22 + 2 ^ 24) wordsS = true := by
-  have h := genCheck_eq
+  have h := CertificateChecks.KernelLC.F42.gen_okAll
   simp only [genCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -80,7 +67,7 @@ theorem small_spec :
       mulU (2 ^ 23) (2 ^ i) = mulU (2 ^ i) (2 ^ 23)) ∧
     (∀ c < 8, mulU (c * 2 ^ 22) (c * 2 ^ 22) = 0) ∧ mulU (3 * 2 ^ 22) (7 * 2 ^ 22) = 2 ^ 24 ∧
     Pc.mulList cmF 25 0 [1, 2, 8] = mulU (Pc.mulList cmF 25 0 [2, 1, 5]) (2 ^ 24) := by
-  have h := smallCheck_eq
+  have h := CertificateChecks.KernelLC.F42.small_ok
   simp only [smallCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨a, b⟩, c⟩, d⟩, e⟩, f⟩, g⟩, k⟩ := h
   exact ⟨⟨a, b, c, d⟩, e, f, g, k⟩

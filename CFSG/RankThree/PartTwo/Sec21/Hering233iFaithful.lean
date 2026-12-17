@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Groups
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -24,7 +26,7 @@ theorem card_le_eight_of_faithful {G : Type*} [Group G] [Finite G] {p : ℕ} [hp
       CFSG.pRank p H ≤ 2)
     {n : ℕ} (hn : Nat.card E = 2 ^ n) : n ≤ 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨eE⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := E) hEc
+  obtain ⟨eE⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := E) hEc
     (fun a => Subtype.ext (hE2 a a.2)) hn
   set ι : Multiplicative (Fin n → ZMod 2) →* E := eE.symm.toMonoidHom with hιdef
   have hι : Function.Injective ι := eE.symm.injective
@@ -87,7 +89,7 @@ theorem card_le_eight_of_faithful {G : Type*} [Group G] [Finite G] {p : ℕ} [hp
         _ = (ι a : G) * c := by group
     have h1 := hrank (ι a : G) (ι a).2 (fun h => ha1 (Subtype.ext h)) (C.map D.subtype)
       (Subgroup.map_subtype_le C) hC
-    rwa [← CFSG.RankThree.PartTwo.pRank_congr_mulEquiv hp.out.one_lt
+    rwa [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.out.one_lt
       (C.equivMapOfInjective D.subtype D.subtype_injective)] at h1
   have hA : Nat.card (Multiplicative (Fin n → ZMod 2)) = 2 ^ n := by
     rw [← Nat.card_congr eE.toEquiv, hn]

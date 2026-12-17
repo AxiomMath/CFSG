@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ComponentNumberRestricti
 public import CFSG.Milestones.CL_LIT_Aschbacher_proper_two_generated_core
 public import CFSG.Milestones.LR_nonabelian_simple_two_rank_lower_bound
 public import CFSG.Goldschmidt.Steps.GSz8MultBasic
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -56,20 +58,20 @@ theorem nonempty_sz_of_twoPointCyclic
         exact absurd (even_iff_two_dvd.mpr h2) (Nat.not_even_iff_odd.mpr hodd)
     exact hab (hZinv a (hmem a ha) b (hmem b hb) ha hb)
   have h2 : 2 ≤ Open.twoRank (J ⧸ center J) :=
-    Milestones.lr_nonabelian_simple_two_rank_lower_bound _ hnab hev
+    Assembly.LowTwoRank.two_le_twoRank _ hnab hev
   have hne2 : Open.twoRank (J ⧸ center J) ≠ 2 := fun h =>
     hab (rankTwoCoverStatement J hperf hZ2 hZne hZcyc hs h a b ha hb)
   have h3 : 3 ≤ Open.pRank 2 (Ts : Subgroup (J ⧸ center J)) := by
     rw [sylow_two_rank_eq]
     omega
-  rcases Milestones.cl_lit_aschbacher_proper_two_generated_core _ hnab Ts h3 hΓ2 with
+  rcases Lemma37.aschbacher_proper_two_generated_core _ hnab Ts h3 hΓ2 with
     hΓ1 | hJ1
   · rcases CoverExcl.bender_cover_quotient_of_isCyclic hperf hZ2 hZcyc hZne hnab
         (CyclicCase.isBenderGroup_of_gamma_one_ne_top Ts h2 hΓ1) with he | he
     · obtain ⟨e⟩ := he
       exact absurd (GH74.twoRank_eq_of_mulEquiv_psl2Model (by norm_num) e) (by omega)
     · obtain ⟨e⟩ := he
-      exact ⟨e.trans (MulEquiv.subgroupCongr (GH74.Bender.szModel_eq_sz 1))⟩
+      exact ⟨e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz 1))⟩
   · obtain ⟨eJ⟩ := hJ1
     exact absurd (center_eq_bot_of_quotient_jOne hperf eJ) hZne
 
@@ -180,7 +182,7 @@ theorem component_quasi_of_mem
     have hZ : Nat.card (center L) = 2 :=
       card_center_eq_two_of_twoPoint hZ2 hZne hTB hΓT hgB hQ2 hQB hQc
     have IH : CanonicalBelow (Nat.card L) := fun K _ _ _ _ hnab' S h3 hΓ =>
-      Milestones.cl_lit_aschbacher_proper_two_generated_core K hnab' S h3 hΓ
+      Lemma37.aschbacher_proper_two_generated_core K hnab' S h3 hΓ
     have h2L : 2 ≤ Open.twoRank L := by
       rw [Open.twoRank, ← RankThreeCoreUniqueness.Helpers.pRank_subgroup_eq_internal_top 2
         one_lt_two]
@@ -190,6 +192,6 @@ theorem component_quasi_of_mem
     · exact ⟨hLn, hCL, hperf, hZ, Or.inl he⟩
     · obtain ⟨e⟩ := he
       exact ⟨hLn, hCL, hperf, hZ,
-        Or.inr ⟨e.trans (MulEquiv.subgroupCongr (GH74.Bender.szModel_eq_sz 1))⟩⟩
+        Or.inr ⟨e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz 1))⟩⟩
 
 end CFSG.ComponentClassification.Foote5

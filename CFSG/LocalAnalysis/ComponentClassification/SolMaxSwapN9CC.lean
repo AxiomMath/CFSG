@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9CB
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9CA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,34 +16,11 @@ variable {X : Type} [Group X]
 
 namespace SwapN9
 
-theorem map_conj_map_conj (L : Subgroup X) (a b : X) :
-    (L.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      L.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem map_conj_map_conj_self (L : Subgroup X) {g : X} (hg : g * g = 1) :
     (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g).toMonoidHom = L := by
-  rw [map_conj_map_conj, hg]
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hg]
   ext x
   simp
-
-theorem mem_coreActionKernel_of_le_centralizer {L : Subgroup X} {t : X}
-    (h : L ≤ centralizer ({t} : Set X)) : t ∈ UnbalancedLayer.coreActionKernel L := by
-  have hc : ∀ j ∈ L, t * j = j * t := fun j hj => (mem_centralizer_singleton_iff.mp (h hj)).symm
-  refine ⟨Sol78.mem_normalizer_of_commute fun j hj => hc j hj, fun j hj => ?_⟩
-  have h1 : j⁻¹ * t⁻¹ * j * t = 1 := by
-    have h2 : t⁻¹ * j = j * t⁻¹ := by
-      calc t⁻¹ * j = t⁻¹ * (j * t) * t⁻¹ := by group
-        _ = t⁻¹ * (t * j) * t⁻¹ := by rw [hc j hj]
-        _ = j * t⁻¹ := by group
-    calc j⁻¹ * t⁻¹ * j * t = j⁻¹ * (t⁻¹ * j) * t := by group
-      _ = j⁻¹ * (j * t⁻¹) * t := by rw [h2]
-      _ = 1 := by group
-  rw [h1]
-  exact one_mem _
 
 end SwapN9
 
@@ -91,7 +71,7 @@ theorem le_of_diagonal_nine
   have he₁e₀ : e₁ * e₀ = e₀ * e₁ := hcomm e₁ he₁E e₀ he₀E
   have he₁C : e₁ ∈ centralizer ({e₀} : Set X) := mem_centralizer_singleton_iff.mpr he₁e₀
   have hte₁ : t * e₁ = e₁ * t := (mem_centralizer_singleton_iff.mp (S.pair.1.2.1 he₁J)).symm
-  have hL₀perf : ⁅L₀, L₀⁆ = L₀ := UnbalancedCorr.commutator_eq_of_isPComponent P.L₀C P.L₀pc
+  have hL₀perf : ⁅L₀, L₀⁆ = L₀ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn P.L₀C P.L₀pc
   obtain ⟨χ⟩ := P.type
   have hL₀q : Nontrivial (↥L₀ ⧸ pPrimeCore 2 ↥L₀) := by
     have : Nontrivial (Fin 5) := Fin.nontrivial_iff_two_le.mpr (by norm_num)
@@ -118,16 +98,16 @@ theorem le_of_diagonal_nine
       hL₀N hKB with h | h | h | h
     · exact ⟨e₁, Or.inl rfl, h.symm⟩
     · refine ⟨t * e₁, Or.inr rfl, ?_⟩
-      rw [SwapN9.map_conj_map_conj, hte₁'] at h
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hte₁'] at h
       exact h.symm
     · refine ⟨t * e₁, Or.inr rfl, ?_⟩
       have h1 := congrArg (fun L : Subgroup X => L.map (MulAut.conj t).toMonoidHom) h
-      rw [SwapN9.map_conj_map_conj_self N ht2, SwapN9.map_conj_map_conj] at h1
+      rw [SwapN9.map_conj_map_conj_self N ht2, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj] at h1
       exact h1.symm
     · refine ⟨e₁, Or.inl rfl, ?_⟩
       have h1 := congrArg (fun L : Subgroup X => L.map (MulAut.conj t).toMonoidHom) h
-      rw [SwapN9.map_conj_map_conj_self N ht2, SwapN9.map_conj_map_conj,
-        SwapN9.map_conj_map_conj, htet] at h1
+      rw [SwapN9.map_conj_map_conj_self N ht2, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj,
+        LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, htet] at h1
       exact h1.symm
   have hu2 : u * u = 1 := by
     rcases hu with rfl | rfl
@@ -137,7 +117,7 @@ theorem le_of_diagonal_nine
   have huL : u ∈ UnbalancedLayer.coreActionKernel L₀ := by
     rcases hu with rfl | rfl
     · exact P.ker he₁E
-    · exact mul_mem (SwapN9.mem_coreActionKernel_of_le_centralizer hL₀t) (P.ker he₁E)
+    · exact mul_mem (mem_coreActionKernel_of_le_centralizer hL₀t) (P.ker he₁E)
   have hL₀Y : L₀ ≤ (N ⊔ Nt) ⊓ centralizer ({t} : Set X) := le_inf hL₀N hL₀t
   have hYle : (N ⊔ Nt) ⊓ centralizer ({t} : Set X) ≤
       centralizer ({t} : Set X) ⊓ centralizer ({e₀} : Set X) :=

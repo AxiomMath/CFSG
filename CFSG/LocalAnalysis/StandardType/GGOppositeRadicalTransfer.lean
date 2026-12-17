@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwoSignalizerRadical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem pCoreOf_inf_normalizer_map_conj (p : ℕ) {G₀ V : Subgroup G}
       V.map (MulAut.conj g).toMonoidHom := by
   have h1 : G₀ ⊓ Subgroup.normalizer ((V.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
       (G₀ ⊓ Subgroup.normalizer (V : Set G)).map (MulAut.conj g).toMonoidHom := by
-    rw [GGTwoSig.map_conj_inf, GGTwoSig.map_conj_normalizer, GGTwoSig.map_conj_eq hg]
+    rw [burnsideJ4NP_map_conj_inf, GGTwoSig.map_conj_normalizer, map_conj_eq_of_mem_normalizer' hg]
   rw [h1, pCoreOf_map_mulEquiv p (MulAut.conj g), hV]
 
 theorem map_conj_opposite (p : ℕ) {G₀ Q V : Subgroup G}
@@ -67,8 +68,8 @@ theorem map_conj_opposite (p : ℕ) {G₀ Q V : Subgroup G}
       Subgroup.card_map_of_injective (MulAut.conj g).injective, hVc]
   · have h1 : G₀ ⊓ Subgroup.normalizer ((Q.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
         (G₀ ⊓ Subgroup.normalizer (Q : Set G)).map (MulAut.conj g).toMonoidHom := by
-      rw [GGTwoSig.map_conj_inf, GGTwoSig.map_conj_eq hg, GGTwoSig.map_conj_normalizer]
-    rw [h1, ← GGTwoSig.map_conj_inf, hVb, Subgroup.map_bot]
+      rw [burnsideJ4NP_map_conj_inf, map_conj_eq_of_mem_normalizer' hg, GGTwoSig.map_conj_normalizer]
+    rw [h1, ← burnsideJ4NP_map_conj_inf, hVb, Subgroup.map_bot]
 
 theorem map_conj_mem_ggOppositeRadicals {G₀ Q V : Subgroup G}
     (hV : V ∈ ggOppositeRadicals G₀ Q) {g : G} (hg : g ∈ Subgroup.normalizer (G₀ : Set G)) :
@@ -98,16 +99,16 @@ theorem exists_opposite_map_conj (p : ℕ) {G₀ Q : Subgroup G}
   obtain ⟨hrad', hcard', hbot'⟩ := map_conj_opposite p hrad hcard hbot hg
   refine ⟨V₀.map (MulAut.conj g).toMonoidHom, hrad', hcard', hbot', ?_,
     fun V hVrad hVcard hVbot => ?_⟩
-  · rw [← Subgroup.map_sup, hgen, GGTwoSig.map_conj_eq hg]
+  · rw [← Subgroup.map_sup, hgen, map_conj_eq_of_mem_normalizer' hg]
   · obtain ⟨hVrad', hVcard', hVbot'⟩ := map_conj_opposite p hVrad hVcard hVbot (inv_mem hg)
-    rw [← GGTwoSig.map_conj_mul, inv_mul_cancel, GGTwoSig.map_conj_one] at hVcard' hVbot'
+    rw [← map_conj_mul_eq, inv_mul_cancel, map_conj_one'] at hVcard' hVbot'
     obtain ⟨u, hu, huV⟩ := hconj _ hVrad' hVcard' hVbot'
     refine ⟨g * u * g⁻¹, ⟨u, hu, rfl⟩, ?_⟩
     calc V = (V.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-          rw [← GGTwoSig.map_conj_mul, mul_inv_cancel, GGTwoSig.map_conj_one]
+          rw [← map_conj_mul_eq, mul_inv_cancel, map_conj_one']
       _ = (V₀.map (MulAut.conj u).toMonoidHom).map (MulAut.conj g).toMonoidHom := by rw [huV]
       _ = (V₀.map (MulAut.conj g).toMonoidHom).map (MulAut.conj (g * u * g⁻¹)).toMonoidHom := by
-          rw [← GGTwoSig.map_conj_mul, ← GGTwoSig.map_conj_mul]
+          rw [← map_conj_mul_eq, ← map_conj_mul_eq]
           congr 2
           group
 
@@ -123,14 +124,6 @@ namespace GGOppRad
 section Transfer
 
 variable {H : Type*} [Group H] [Finite H] {G : Type*} [Group G] (ψ : H →* G)
-
-omit [Finite H] in
-theorem map_map_conj (A : Subgroup H) (h : H) :
-    (A.map (MulAut.conj h).toMonoidHom).map ψ = (A.map ψ).map (MulAut.conj (ψ h)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
 
 omit [Finite H] in
 theorem ker_inf_eq_bot_of_isPGroup (p : ℕ) (hinv : ∀ z ∈ ψ.ker, z ^ p = 1 → z = 1)
@@ -247,15 +240,6 @@ theorem liftTwo_map [Finite G] (hker : ψ.ker ≤ Subgroup.center H)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   pCoreOf_comap_map ψ 2 hker hinv hY
 
-omit [Finite H] in
-theorem mem_normalizer_comap {X : Subgroup G} {h : H}
-    (hh : ψ h ∈ Subgroup.normalizer (X : Set G)) :
-    h ∈ Subgroup.normalizer ((X.comap ψ : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_comap, map_mul, map_inv]
-  exact Subgroup.mem_normalizer_iff.mp hh (ψ x)
-
 theorem normalizer_pCoreOf_comap (p : ℕ) [Fact p.Prime] [Finite G]
     (hker : ψ.ker ≤ Subgroup.center H) {X : Subgroup G} (hX : IsPGroup p X) (hXr : X ≤ ψ.range) :
     Subgroup.normalizer (pCoreOf p (X.comap ψ) : Set H) =
@@ -264,10 +248,10 @@ theorem normalizer_pCoreOf_comap (p : ℕ) [Fact p.Prime] [Finite G]
   constructor
   · intro hh
     refine ⟨MonoidHom.mem_range.mpr ⟨h, rfl⟩, ?_⟩
-    apply GGTwoSig.mem_normalizer_of_map_conj_eq
-    rw [← map_pCoreOf_comap ψ p hker hX hXr, ← map_map_conj, GGTwoSig.map_conj_eq hh]
+    apply mem_normalizer_of_map_conj_eq'
+    rw [← map_pCoreOf_comap ψ p hker hX hXr, ← subgroup_map_conjugate, map_conj_eq_of_mem_normalizer' hh]
   · rintro ⟨-, hh⟩
-    exact normalizer_le_normalizer_pCoreOf p _ (mem_normalizer_comap ψ hh)
+    exact normalizer_le_normalizer_pCoreOf p _ (LocalAnalysis.RankThreeTheoremC.TenNineOneThree.mem_normalizer_comap ψ hh)
 
 theorem normalizer_liftTwo [Finite G] (hker : ψ.ker ≤ Subgroup.center H) {X : Subgroup G}
     (hX : IsPGroup 2 X) (hXr : X ≤ ψ.range) :
@@ -298,8 +282,8 @@ theorem pCoreOf_normalizer_pCoreOf_comap (p : ℕ) [Fact p.Prime] [Finite G]
     have hh : h ∈ Subgroup.normalizer (pCoreOf p (X.comap ψ) : Set H) := by
       rw [hN]
       exact ⟨MonoidHom.mem_range.mpr ⟨h, rfl⟩, hyN⟩
-    apply GGTwoSig.mem_normalizer_of_map_conj_eq
-    rw [← map_map_conj, GGTwoSig.map_conj_eq (le_normalizer_pCoreOf p _ hh)]
+    apply mem_normalizer_of_map_conj_eq'
+    rw [← subgroup_map_conjugate, map_conj_eq_of_mem_normalizer' (le_normalizer_pCoreOf p _ hh)]
   exact le_pCoreOf_comap ψ p hker hXp (Subgroup.map_le_iff_le_comap.mp hmapR) hRp
 
 theorem radicalTwo_liftTwo [Finite G] (hker : ψ.ker ≤ Subgroup.center H) {X : Subgroup G}
@@ -330,7 +314,7 @@ theorem pCoreOf_range_inf_normalizer_of_comap (p : ℕ) [Fact p.Prime] [Finite G
       exact (pCoreOf_le p _).trans (Subgroup.comap_mono hYle)
     · rw [hN] at hh
       exact normalizer_le_normalizer_pCoreOf p _
-        (mem_normalizer_comap ψ (le_normalizer_pCoreOf p _ hh))
+        (LocalAnalysis.RankThreeTheoremC.TenNineOneThree.mem_normalizer_comap ψ (le_normalizer_pCoreOf p _ hh))
   rw [hL] at hLY
   calc pCoreOf p (ψ.range ⊓ Subgroup.normalizer (X : Set G))
       = (pCoreOf p ((pCoreOf p (ψ.range ⊓ Subgroup.normalizer (X : Set G))).comap ψ)).map ψ :=
@@ -420,7 +404,7 @@ theorem exists_opposite_of_lift (p : ℕ) [Fact p.Prime] [Finite G]
     obtain ⟨u, hu, huW⟩ :=
       hconj _ (pCoreOf_normalizer_pCoreOf_comap ψ p hker hVrad) hWcard hWbot
     refine ⟨ψ u, hLmap ▸ Subgroup.mem_map_of_mem ψ hu, ?_⟩
-    rw [← hWmap, huW, map_map_conj]
+    rw [← hWmap, huW, subgroup_map_conjugate]
 
 theorem GGOppRadGood.of_lift [Finite G] (hker : ψ.ker ≤ Subgroup.center H)
     (hinv : ∀ z ∈ ψ.ker, z ^ 2 = 1 → z = 1)

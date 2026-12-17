@@ -16,11 +16,6 @@ section Plane
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spForm_antisymm (x y : Fin r ⊕ Fin r → K) : spForm r K y x = - spForm r K x y := by
-  have h := spForm_isAlt (r := r) (K := K) (x + y)
-  simp only [map_add, LinearMap.add_apply, spForm_isAlt x, spForm_isAlt y] at h
-  linear_combination h
-
 @[expose] noncomputable def planeProj (e f y : Fin r ⊕ Fin r → K) : Fin 2 → K :=
   ![spForm r K y f, - spForm r K y e]
 
@@ -31,24 +26,6 @@ theorem spForm_antisymm (x y : Fin r ⊕ Fin r → K) : spForm r K y x = - spFor
 @[expose] noncomputable def planeExt (e f : Fin r ⊕ Fin r → K) (g : Matrix (Fin 2) (Fin 2) K)
     (y : Fin r ⊕ Fin r → K) : Fin r ⊕ Fin r → K :=
   y + planeEmb e f ((g - 1) *ᵥ planeProj e f y)
-
-theorem exists_spEnd_eq' {u v : Fin r ⊕ Fin r → K} (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ s : StatedSp r K, spEnd s u = v := by
-  obtain ⟨l, -, hl⟩ :=
-    (CFSG.ClassicalGroups.Alternating.alternating_transvection_vector_transitivity
-      (spForm_isAlt (r := r) (K := K)) spForm_nondegenerate).1 u v hu hv
-  refine ⟨(l.map fun p => spTransvection p.1 p.2).prod, ?_⟩
-  have hlin : spLin r K (l.map fun p => spTransvection p.1 p.2).prod =
-      (l.map fun p => CFSG.ClassicalGroups.Alternating.symplecticTransvection (spForm r K)
-        spForm_isAlt p.1 p.2).prod := by
-    rw [map_list_prod, List.map_map]
-    congr 1
-    refine List.map_congr_left fun p _ => ?_
-    exact spLin_spTransvection p.1 p.2
-  change ((spLin r K (l.map fun p => spTransvection p.1 p.2).prod :
-    LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) : Module.End K (Fin r ⊕ Fin r → K)) u = v
-  rw [hlin]
-  exact hl
 
 variable {e f : Fin r ⊕ Fin r → K}
 
@@ -109,15 +86,15 @@ theorem planeExt_one (y : Fin r ⊕ Fin r → K) : planeExt e f 1 y = y := by
 
 theorem spForm_planeEmb_left (a : Fin 2 → K) (z : Fin r ⊕ Fin r → K) :
     spForm r K (planeEmb e f a) z = a 0 * planeProj e f z 1 - a 1 * planeProj e f z 0 := by
-  have h1 := spForm_antisymm (r := r) (K := K) e z
-  have h2 := spForm_antisymm (r := r) (K := K) f z
+  have h1 := spForm_antisymm (k := r) (F := K) e z
+  have h2 := spForm_antisymm (k := r) (F := K) f z
   simp only [planeEmb, planeProj, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
     smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one, h1, h2]
   ring
 
 theorem spForm_planeEmb_right (a : Fin 2 → K) (z : Fin r ⊕ Fin r → K) :
     spForm r K z (planeEmb e f a) = -(a 0 * planeProj e f z 1 - a 1 * planeProj e f z 0) := by
-  rw [spForm_antisymm (r := r) (K := K) (planeEmb e f a) z, spForm_planeEmb_left]
+  rw [spForm_antisymm (k := r) (F := K) (planeEmb e f a) z, spForm_planeEmb_left]
 
 theorem spForm_planeEmb_planeEmb (hef : spForm r K e f = 1) (a b : Fin 2 → K) :
     spForm r K (planeEmb e f a) (planeEmb e f b) = a 0 * b 1 - a 1 * b 0 := by
@@ -231,3 +208,27 @@ end Plane
 end RootPair
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.StandardType.FieldTwoPSp
+open Matrix
+open CFSG.LieType.SeitzGeneration.RootPair (spSL2Hom planeEmb planeProj planeProj_emb planeProj_ext)
+variable {n : ℕ} {F : Type} [Field F] {v : Fin n ⊕ Fin n → F} {w : Fin n ⊕ Fin n → F}
+
+public theorem spSL2Hom_injective (hvw : CFSG.RankThree.Classical.spForm n F v w = 1) :
+    Function.Injective (spSL2Hom hvw) := by
+  intro g g' h
+  have hv : ∀ a : Fin 2 → F,
+      (g : Matrix (Fin 2) (Fin 2) F) *ᵥ a = (g' : Matrix (Fin 2) (Fin 2) F) *ᵥ a := by
+    intro a
+    have h1 := CFSG.LieType.SeitzGeneration.RootPair.spEnd_spSL2Hom hvw g (planeEmb v w a)
+    have h2 := CFSG.LieType.SeitzGeneration.RootPair.spEnd_spSL2Hom hvw g' (planeEmb v w a)
+    rw [h] at h1
+    have h3 := congrArg (planeProj v w) (h1.symm.trans h2)
+    rwa [planeProj_ext hvw, planeProj_ext hvw, planeProj_emb hvw] at h3
+  refine Matrix.SpecialLinearGroup.ext g g' fun i j => ?_
+  have h4 := congrFun (hv (Pi.single j 1)) i
+  simpa [Matrix.mulVec_single] using h4
+
+end CFSG.StandardType.FieldTwoPSp

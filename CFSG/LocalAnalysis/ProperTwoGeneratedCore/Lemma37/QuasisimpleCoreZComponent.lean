@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreYBasic
 public import CFSG.GroupTheory.ThompsonAxB
 public import CFSG.Permutation.FiveTransitive.CyclicTwoAutomorphismKernel
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -17,7 +19,7 @@ theorem mem_centralizer_of_odd_of_isCyclic {C : Subgroup X} (hC2 : IsPGroup 2 C)
     (hodd : Odd (orderOf g)) : g ∈ Subgroup.centralizer (C : Set X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hAut : IsPGroup 2 (MulAut C) :=
-    CFSG.FiveTransitive.CyclicTwoAutomorphismKernel.automorphism_two_group hC2
+    automorphism_two_group hC2
   obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hAut (C.normalizerMonoidHom ⟨g, hg⟩)
   have hdvd : orderOf (C.normalizerMonoidHom ⟨g, hg⟩) ∣ orderOf g := by
     have h := orderOf_map_dvd C.normalizerMonoidHom (⟨g, hg⟩ : Subgroup.normalizer (C : Set X))
@@ -155,7 +157,7 @@ theorem exists_component_not_le_of_sq (hc : BaseConfig Y e) (hv : v * v = e)
   push Not at hall
   set N := CFSG.layer X ⊔ CFSG.Open.pCore 2 X with hN
   have : N.Normal := by
-    have := layer_normal (X := X)
+    have := ClassicalInvolution.Asc77.AscThmA.normal_layer (X := X)
     have := TheoremC.twoCore_normal (X := X)
     infer_instance
   have hNY : N ≤ Y := sup_le (sSup_le fun L hL => hall L hL) hc.twoCore_le
@@ -164,7 +166,7 @@ theorem exists_component_not_le_of_sq (hc : BaseConfig Y e) (hv : v * v = e)
   have hNrank : CFSG.Open.pRank 2 N ≤ 1 := by
     by_contra hlt
     have h2 : 2 ≤ CFSG.Open.pRank 2 ((P₀ : Subgroup N).map N.subtype) := by
-      rw [sylow_image_two_rank_eq]
+      rw [ComponentClassification.InvolutionGeneratedSubgroup.sylow_rank_eq]
       omega
     have hnorm := hc.normalizer_le _ hP₀Y h2
     have hfrat := Sylow.normalizer_sup_eq_top P₀
@@ -186,8 +188,8 @@ theorem exists_oneComponent_of_sq (hc : BaseConfig Y e) (hv : v * v = e)
   obtain ⟨L, hL, hLY⟩ := hc.exists_component_not_le_of_sq hv hvn
   have hunique : ∀ L' : Subgroup X, CFSG.IsComponent L' → L' = L := fun L' hL' =>
     hc.component_unique hv hvn hL hLY hL'
-  have hlayer := layer_eq_of_unique hL hunique
-  have hnormal : L.Normal := hlayer ▸ layer_normal
+  have hlayer := GH74.GLS.Stage2.Signalizer.Ivk8.P2S2.layer_eq_of_forall_eq hL hunique
+  have hnormal : L.Normal := hlayer ▸ ClassicalInvolution.Asc77.AscThmA.normal_layer
   obtain ⟨hZc, hZO⟩ := hc.component_center_isCyclic hL
   exact ⟨L, hL, hunique, hlayer, hnormal, hall L hL, hLY, mem_centralizer_component hvn hL,
     fun k hk hk2 => hc.eq_of_mem_centralizer_of_not_le hLY hk hk2, hZc, hZO⟩

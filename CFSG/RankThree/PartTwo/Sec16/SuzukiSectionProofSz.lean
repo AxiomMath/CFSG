@@ -58,7 +58,7 @@ theorem false_of_elemAbelian_eight (h2 : (2 : K) ≠ 0) {E : Subgroup (GL (Fin 3
     CFSG.RankThree.PartTwo.eight_action_small_fixed_space hE8 h2 ρ hinj hfix
   have hmat : ((a₀ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = -1 := by
     apply Matrix.toLin'.injective
-    rw [← hρ, ha₀, map_neg, Matrix.toLin'_one]
+    rw [← hρ, ha₀, map_neg, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have h1 := hdet a₀ a₀.2
   rw [hmat, Matrix.det_neg, Matrix.det_one, Fintype.card_fin] at h1
@@ -202,7 +202,7 @@ theorem false_of_suzukiModel {K : Type} [Field K] [Finite K]
   rw [hf] at hF
   have hdet : ∀ x ∈ X, (x : Matrix (Fin 3) (Fin 3) K).det = 1 := by
     intro x hx
-    have h1 := Sec6.BThreeCensus.map_eq_one_of_isPerfect hXp
+    have h1 := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dpso_monoidHom_eq_one_of_isPerfect hXp
       (Matrix.GeneralLinearGroup.det.comp X.subtype) ⟨x, hx⟩
     have h2 := congrArg Units.val h1
     simpa using h2

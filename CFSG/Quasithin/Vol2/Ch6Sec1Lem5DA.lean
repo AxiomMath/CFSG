@@ -36,7 +36,7 @@ theorem commutator_thompsonJ_ne_ch615 (c : Cx615B G T M L V H n) :
     exact hVJ
   have hJO : thompsonJ T ≤ pCoreOf 2 (L ⊔ T) := by
     rw [← h.centralizer_eq]
-    exact le_inf (GammaExtra.thompsonJ_le fun A hA => hA.1) hJV
+    exact le_inf (Setup.Campbell.thompsonJ_le_of_forall fun A hA => hA.1) hJV
   have hLO : L ≤ pCoreOf 2 (L ⊔ T) := by
     have h1 : ⁅L, thompsonJ T⁆ ≤ pCoreOf 2 (L ⊔ T) :=
       (Subgroup.commutator_mono le_rfl hJO).trans

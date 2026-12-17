@@ -108,8 +108,8 @@ theorem Frame4.not_prime_dvd_card_normalizer_J (F : Frame4 G z) (p : ℕ) [hp : 
   have hyN : y ∈ Subgroup.normalizer (F.J : Set G) := x.2
   obtain ⟨hyA, hyA'⟩ := F.normalizer_J_le hyN
   have hyB : y ∈ Subgroup.normalizer ((F.A ⊓ F.A' : Subgroup G) : Set G) := by
-    rw [Gen.mem_normalizer_iff_cj, Gen.cj_inf, Gen.mem_normalizer_iff_cj.1 hyA,
-      Gen.mem_normalizer_iff_cj.1 hyA']
+    rw [RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj, RankThree.GF2n.Tim79a.tiPair_conj_inf, RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj.1 hyA,
+      RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj.1 hyA']
   have hmod := Gen.card_modEq_card_centralizer_inf hyo hyB
   have hdvdc : Nat.card ↥((F.A ⊓ F.A') ⊓ Subgroup.centralizer ({y} : Set G)) ∣ 16 := by
     rw [← F.card_B]

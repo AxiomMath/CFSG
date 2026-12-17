@@ -8,6 +8,9 @@ public import CFSG.Sporadic.Th.TableSpec
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -15,10 +18,6 @@ namespace CFSG.KS.RouteP
 
 open CFSG.KS.PK CFSG.KC.RouteP CFSG.Sporadic.Th.Native CFSG.Perm.Native
 open CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Rigid.Native
-
-theorem getD_mem' {l : List Nat} {k : Nat} (hk : k < l.length) : l.getD k 0 ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk]
-  exact List.getElem_mem hk
 
 theorem letters_congr {F G : Nat → Nat → Nat} {n h p : Nat} (hp : p < n) :
     ∀ (ls : List Nat), (∀ l ∈ ls, ∀ x < n, F l x < n) → (∀ l ∈ ls, ∀ x < n, F l x = G l x) →
@@ -60,7 +59,7 @@ theorem run_congr {F G : Nat → Nat → Nat} {lv : List Nat} {n r : Nat} (hr : 
       unfold BS.step
       by_cases hk : k < s.pts.length
       · rw [ite_eq_left hk, ite_eq_left hk]
-        have hp : s.pts.getD k 0 < n := hlt _ (getD_mem' hk)
+        have hp : s.pts.getD k 0 < n := hlt _ (getD_mem hk)
         exact letters_congr hp lv hF hFG s hlt
       · rw [ite_eq_right hk, ite_eq_right hk]
         exact ⟨rfl, hlt⟩
@@ -137,16 +136,11 @@ theorem treeOf_size : (treeOf n s).pts.size = s.pts.length := by
   simp [treeOf]
 
 
-theorem getD_idxOf' {l : List Nat} {q : Nat} (hq : q ∈ l) : l.getD (l.idxOf q) 0 = q := by
-  have hlt := List.idxOf_lt_length_of_mem hq
-  rw [← List.getElem_eq_getD 0 (h := hlt)]
-  exact List.getElem_idxOf hlt
-
 theorem inTree_treeOf (hn : n < 2 ^ 32) (hs : RunOK n F lv r s) {v : Nat} (hv : v < n) :
     inTree (treeOf n s) v = s.pts.contains v := by
   unfold inTree
   by_cases hm : v ∈ s.pts
-  · rw [treeOf_pos_ap hn hs hv hm, treeOf_size, treeOf_pts_ap hn hs, getD_idxOf' hm,
+  · rw [treeOf_pos_ap hn hs hv hm, treeOf_size, treeOf_pts_ap hn hs, getD_idxOfT hm,
       List.contains_iff_mem.mpr hm]
     simp [List.idxOf_lt_length_of_mem hm]
   · rw [treeOf_pos_nmem hv hm, treeOf_size]
@@ -218,19 +212,6 @@ theorem propagate_treeOf (hn : n < 2 ^ 32) (hs : RunOK n F lv r s)
     exact hL _ hl _ (propLF_lt hF hc _ _)
   · rw [dite_eq_right h, ite_eq_right h]
 
-theorem all_congr' {α : Type} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
-theorem allIn_zero_eq' (m : Nat) (p : Nat → Bool) : allIn 0 m p = (List.range m).all p := by
-  apply Bool.eq_iff_iff.mpr
-  rw [CFSG.Sporadic.Th.allIn_eq_true, List.all_eq_true]
-  simp
-
 theorem candOK_treeOf (hn : n < 2 ^ 32) {L : Array Table} (hs : RunOK n F (List.range L.size) r s)
     (hcl : ∀ p ∈ s.pts, ∀ l < L.size, F l p ∈ s.pts)
     (hL : ∀ l < L.size, ∀ x < n, ap L[l]! x = F l x) (hF : ∀ l, ∀ x < n, F l x < n)
@@ -243,15 +224,15 @@ theorem candOK_treeOf (hn : n < 2 ^ 32) {L : Array Table} (hs : RunOK n F (List.
     fun l hl => hL l (List.mem_range.1 hl)
   have hprop := propagate_treeOf hn hs hlv' hL' hF (List.mem_range.2 hm) hc
   unfold candOK candTw
-  simp only [allIn_zero_eq']
+  simp only [CertificateChecks.KernelRouteP.allIn_zero_eq]
   rw [treeOf_size]
-  apply all_congr'
+  apply all_eq_of
   intro k hk
   have hk := List.mem_range.1 hk
-  apply all_congr'
+  apply all_eq_of
   intro l hl
   have hl := List.mem_range.1 hl
-  have hp := getD_mem' hk
+  have hp := getD_mem hk
   have hpn := hs.lt _ hp
   have hq := hcl _ hp l hl
   have hqn := hs.lt _ hq
@@ -305,8 +286,8 @@ theorem candTw_root {m : Nat} (hs : RunOK n F lv r s) (hcl : ∀ p ∈ s.pts, �
   rw [List.all_eq_true]
   intro l hl
   have hk' := List.mem_range.1 hk
-  have hq := hcl _ (getD_mem' hk') l (List.mem_range.1 hl)
-  rw [propL_root hs _ (List.idxOf_lt_length_of_mem hq), getD_idxOf' hq, propL_root hs _ hk']
+  have hq := hcl _ (getD_mem hk') l (List.mem_range.1 hl)
+  rw [propL_root hs _ (List.idxOf_lt_length_of_mem hq), getD_idxOfT hq, propL_root hs _ hk']
   simp
 
 end Tree

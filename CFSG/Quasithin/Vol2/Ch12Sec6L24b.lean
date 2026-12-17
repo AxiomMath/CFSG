@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L24a
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Basic
 public import CFSG.Quasithin.Vol2.Ch12Sec6L20c
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 

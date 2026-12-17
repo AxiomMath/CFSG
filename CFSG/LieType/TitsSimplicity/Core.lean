@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.TitsSimplicity.Descent
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -152,3 +153,59 @@ theorem center_eq_iInf_map_conj_borel (hBU : BruhatExtras D H) :
   rw [center_eq_normalCore_borel hct hext hBU, Subgroup.normalCore_eq_iInf_map_conj]
 
 end CFSG.LieType.TitsSimplicity
+
+end
+
+namespace CFSG.StandardType.SteinbergAut
+open CFSG.LieType.Universal
+open CFSG.LieType.CurtisTits
+open CFSG.LieType.RootSystem
+open CFSG.LieType.Steinberg
+open CFSG.LieType.TitsSimplicity
+open scoped commutatorElement
+
+public theorem nrep_conj_mem_posUnipotent_of_forall_isRightDescent {K : Type*} [Group K]
+    {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
+    (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
+      (weylAction D.isFiniteType) D.roots D.rootGroup n H)
+    {w₀ : (coxeterMatrix D.isFiniteType).Group}
+    (hw₀ : ∀ i, ((coxeterMatrix D.isFiniteType).toCoxeterSystem).IsRightDescent w₀ i) {u : K}
+    (hu : u ∈ negUnipotent D) :
+    nrep hct w₀ * u * (nrep hct w₀)⁻¹ ∈ posUnipotent D :=
+  conj_mem_of_forall_mem (P := {γ | γ ∈ D.roots ∧ ht γ < 0}) (X := D.rootGroup)
+    (fun _ hγ _ hy => rootGroup_le_posUnipotent
+    (weylAction_mem_roots _ w₀ hγ.1) (by
+      have h := ht_weylAction_neg hw₀ (OfCartan.neg_mem_roots D.isFiniteType hγ.1)
+        (by rw [ht_neg]; linarith [hγ.2])
+      rw [map_neg, ht_neg] at h
+      linarith)
+    ((actsAs_nrep hct w₀).conj_mem hγ.1 hy)) hu
+
+end CFSG.StandardType.SteinbergAut
+
+namespace CFSG.RankThree.PartTwo.Sec14.Ronan148T
+
+public theorem eq_one_of_finrank_eq_one {F : Type*} [Field F] {E : Type*} [AddCommGroup E] [Module F E]
+    (hE : Module.finrank F E = 1) {Y : Type*} [Group Y] [Group.IsPerfect Y]
+    (χ : Y →* (Module.End F E)ˣ) (y : Y) : χ y = 1 := by
+  have hcomm : ∀ a b : (Module.End F E)ˣ, a * b = b * a := by
+    intro a b
+    apply Units.ext
+    obtain ⟨c, hc, -⟩ :=
+      LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hE (a : Module.End F E)
+    obtain ⟨d, hd, -⟩ :=
+      LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hE (b : Module.End F E)
+    rw [Units.val_mul, Units.val_mul, hc, hd]
+    ext v
+    simp [smul_smul, mul_comm]
+  have hle : commutator Y ≤ χ.ker := by
+    rw [commutator_def, Subgroup.commutator_le]
+    intro a _ b _
+    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
+    exact hcomm _ _
+  have hy : y ∈ commutator Y := by
+    rw [Group.IsPerfect.commutator_eq_top]
+    exact Subgroup.mem_top y
+  exact (MonoidHom.mem_ker).mp (hle hy)
+
+end CFSG.RankThree.PartTwo.Sec14.Ronan148T

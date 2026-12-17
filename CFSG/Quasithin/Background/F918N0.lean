@@ -84,3 +84,71 @@ structure Z35 {X : Type} [CommGroup X] [Finite X] (Mb Tb Lb : Subgroup (MulAut X
       B42Case11 (autSub (Lb ⊔ (Tb ⊓ stabSub Vb)) Vb) (autSub Lb Vb) (autSub A Vb))
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {X : Type} [CommGroup X] [Finite X] {Mb : Subgroup (MulAut X)} {Tb : Subgroup (MulAut X)} {Lb : Subgroup (MulAut X)} {Vb : Subgroup X}
+
+public theorem n5_le_normalizer (h : Z35 Mb Tb Lb Vb) :
+    Tb ≤ Subgroup.normalizer (Mb : Set (MulAut X)) := by
+  rw [h.Mp_eq]
+  exact le_normalizer_conjClosure Lb Tb
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {X : Type} [CommGroup X] [Finite X] {Mb : Subgroup (MulAut X)} {Tb : Subgroup (MulAut X)} {Lb : Subgroup (MulAut X)} {Vb : Subgroup X}
+
+public theorem n5_V_inv (h : Z35 Mb Tb Lb Vb) {m : MulAut X} (hm : m ∈ Mb) {v : X} (hv : v ∈ Vb) :
+    m v ∈ Vb :=
+  h.irr.1 ⟨m, hm⟩ v hv
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+variable {X : Type} [CommGroup X] [Finite X] {Mb : Subgroup (MulAut X)} {Tb : Subgroup (MulAut X)} {Lb : Subgroup (MulAut X)} {Vb : Subgroup X}
+
+public theorem n7_Lb_le_stabSub (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) : Lb ≤ stabSub Vb := by
+  subst hML
+  intro g hg u
+  refine ⟨fun hu => ?_, fun hu => h.irr.1 ⟨g, hg⟩ u hu⟩
+  have h1 := h.irr.1 ⟨g, hg⟩⁻¹ _ hu
+  change (g⁻¹ : MulAut X) (g u) ∈ Vb at h1
+  simpa using h1
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {X : Type} [CommGroup X] [Finite X] {Mb : Subgroup (MulAut X)} {Tb : Subgroup (MulAut X)} {Lb : Subgroup (MulAut X)} {Vb : Subgroup X}
+
+public theorem n5_conj_mem (h : Z35 Mb Tb Lb Vb) {t : MulAut X} (ht : t ∈ Tb) {x : MulAut X}
+    (hx : x ∈ Mb) : t * x * t⁻¹ ∈ Mb :=
+  (Subgroup.mem_normalizer_iff.mp (n5_le_normalizer h ht) x).mp hx
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {X : Type} [CommGroup X] [Finite X] {Mb : Subgroup (MulAut X)} {Tb : Subgroup (MulAut X)} {Lb : Subgroup (MulAut X)} {Vb : Subgroup X}
+
+public theorem n5_conj_mem' (h : Z35 Mb Tb Lb Vb) {t : MulAut X} (ht : t ∈ Tb) {x : MulAut X}
+    (hx : x ∈ Mb) : t⁻¹ * x * t ∈ Mb :=
+  (Subgroup.mem_normalizer_iff''.mp (n5_le_normalizer h ht) x).mp hx
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {X : Type} [CommGroup X] [Finite X] {Mb : Subgroup (MulAut X)} {Tb : Subgroup (MulAut X)} {Lb : Subgroup (MulAut X)} {Vb : Subgroup X}
+
+public theorem n5_map_inv (h : Z35 Mb Tb Lb Vb) {t : MulAut X} (ht : t ∈ Tb) {m : MulAut X}
+    (hm : m ∈ Mb) {w : X} (hw : w ∈ Vb.map t.toMonoidHom) : m w ∈ Vb.map t.toMonoidHom := by
+  obtain ⟨v, hv, rfl⟩ := hw
+  refine ⟨(t⁻¹ * m * t) v, n5_V_inv h (n5_conj_mem' h ht hm) hv, ?_⟩
+  simp [MulAut.mul_apply]
+
+end CFSG.Quasithin

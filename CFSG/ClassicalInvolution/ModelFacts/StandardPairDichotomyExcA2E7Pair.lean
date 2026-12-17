@@ -18,17 +18,6 @@ section RankOne
 
 variable {K : Type} [Field K]
 
-theorem mem_stdRankOne_e7_iff' {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
-    (r : ↥(adjointGroup .E7 K)) :
-    r ∈ stdRankOne (e7AdjDatum K) β ↔
-      ∃ A : SL2 K, (r : ModGL .E7 K) = rootSL2 .E7 K β A := by
-  have hb := subgroupOf_rootSubgroup_sup_eq (K := K) (rootOperatorFamily .E7) hβ
-  have hL := (exceptional_Lang_root_rank_one_torus_transport .E7 K hβ).1
-  change r ∈ rootGroup (rootOperatorFamily .E7) K β ⊔
-    rootGroup (rootOperatorFamily .E7) K (-β) ↔ _
-  rw [← hb, Subgroup.mem_subgroupOf, ← hL, rootRankOneGroup, MonoidHom.mem_range]
-  exact exists_congr fun A => eq_comm
-
 theorem rootSL2_HSL_eq_thetaDiag_E7 {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β) (c : Kˣ) :
     rootSL2 .E7 K β (HSL c) = rootDiagUnit .E7 (thetaDiag β c) := by
   obtain ⟨-, hdH, -, -, hact, -, -, -⟩ :=
@@ -49,11 +38,11 @@ theorem rootSL2_HSL_eq_thetaDiag_E7 {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsR
     rw [rootDiag_rootVec _ (isRoot_single .E7 i), hs]
   rw [h2] at h1
   have hne : rootVec .E7 K (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single .E7 i)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single .E7 i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective K hne h1
   have h4 : 2 * iform β (Pi.single i 1) / iform β β = iform β (Pi.single i 1) := by
-    rw [iform_self_isRoot_E7 hβ]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hβ]
     omega
   rw [h4] at h3
   exact Units.ext h3
@@ -71,7 +60,7 @@ theorem eq_signDiagE7_of_orderOf_eq_two (hK : ringChar K ≠ 2) {β : Fin (Tag.r
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   have hinj : Function.Injective (rootSL2 .E7 K β) :=
     ((exceptional_Lang_root_rank_one_data .E7 K β).2.2.2.2.2.2.2.1 hK).1
-  obtain ⟨A, hA⟩ := (mem_stdRankOne_e7_iff' hβ c).1 hc
+  obtain ⟨A, hA⟩ := (E7Model.mem_stdRankOne_adj_iff hβ c).1 hc
   obtain ⟨hc1, hne⟩ := (orderOf_eq_prime_iff (p := 2)).1 hc2
   have hAA : A * A = 1 := by
     apply hinj
@@ -90,16 +79,16 @@ theorem signDiagE7_mem_stdRankOne {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoo
         rw [signDiagE7, ← rootSL2_HSL_eq_thetaDiag_E7 hβ (-1)]
         exact rootSL2_mem_adjointGroup _ _⟩ : ↥(adjointGroup .E7 K)) ∈
       stdRankOne (e7AdjDatum K) β :=
-  (mem_stdRankOne_e7_iff' hβ _).2 ⟨HSL (-1), (rootSL2_HSL_eq_thetaDiag_E7 hβ (-1)).symm⟩
+  (E7Model.mem_stdRankOne_adj_iff hβ _).2 ⟨HSL (-1), (rootSL2_HSL_eq_thetaDiag_E7 hβ (-1)).symm⟩
 
 theorem conj_mem_stdRankOne_of_mem_h1E7 {g : ↥(adjointGroup .E7 K)}
     (hg : (g : ModGL .E7 K) ∈ h1E7 K) {x : ↥(adjointGroup .E7 K)}
     (hx : x ∈ stdRankOne (e7AdjDatum K) thetaE7) :
     g * x * g⁻¹ ∈ stdRankOne (e7AdjDatum K) thetaE7 := by
-  obtain ⟨B, hB⟩ := (mem_stdRankOne_e7_iff' isRoot_thetaE7 x).1 hx
+  obtain ⟨B, hB⟩ := (E7Model.mem_stdRankOne_adj_iff isRoot_thetaE7 x).1 hx
   obtain ⟨n, hn, A, hgA⟩ := hg
   obtain ⟨A', hA'⟩ := exists_levi_conj_rootSL2_eq_E7 hn (A * B * A⁻¹)
-  refine (mem_stdRankOne_e7_iff' isRoot_thetaE7 _).2 ⟨A', ?_⟩
+  refine (E7Model.mem_stdRankOne_adj_iff isRoot_thetaE7 _).2 ⟨A', ?_⟩
   rw [← hA']
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, hgA, hB, map_mul, map_inv]
   group
@@ -145,7 +134,7 @@ theorem isPartnerE7_of_isPartner {p e : ℕ} [Fact p.Prime] {δ : Fin (Tag.rank 
   refine ⟨hδ, ?_⟩
   rw [IsPartner, lenSq, hform, hform] at hp
   have h3 : c * (2 * (iform thetaE7 δ : ℚ)) = c * (-2) := by
-    have : (iform δ δ : ℚ) = 2 := by exact_mod_cast iform_self_isRoot_E7 hδ
+    have : (iform δ δ : ℚ) = 2 := by exact_mod_cast HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hδ
     rw [this] at hp
     linear_combination hp
   have h4 := mul_left_cancel₀ hc.ne' h3
@@ -213,13 +202,13 @@ theorem injOn_e7Isogeny_stdRankOne (hp2 : p ≠ 2) (hadm : StatedLieAdmissible .
       have hx' : e7Isogeny (GaloisField p e) x ∈ stdRankOne (e7AdjDatum (GaloisField p e)) β := by
         rw [← hmap]
         exact Subgroup.mem_map_of_mem _ hx
-      obtain ⟨A, hA⟩ := (mem_stdRankOne_e7_iff' hβ _).1 hx'
+      obtain ⟨A, hA⟩ := (E7Model.mem_stdRankOne_adj_iff hβ _).1 hx'
       exact ⟨A, hA.symm⟩
     · rintro ⟨A, rfl⟩
       have hx' : (⟨rootSL2 .E7 (GaloisField p e) β A, rootSL2_mem_adjointGroup _ _⟩ :
           ↥(adjointGroup .E7 (GaloisField p e))) ∈
             stdRankOne (e7AdjDatum (GaloisField p e)) β :=
-        (mem_stdRankOne_e7_iff' hβ _).2 ⟨A, rfl⟩
+        (E7Model.mem_stdRankOne_adj_iff hβ _).2 ⟨A, rfl⟩
       rw [← hmap] at hx'
       obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.1 hx'
       exact ⟨x, hx, congrArg Subtype.val hxy⟩
@@ -346,7 +335,7 @@ theorem eq_of_mem_longestFundamental_E7 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
         MonoidHom.coe_ofClass, MulAut.conj_apply]
       group
     rw [h3, ← Subgroup.map_map, hconj]
-  exact eq_of_map_eq_of_isPerfect (e7Isogeny (GaloisField p e)) ker_e7Isogeny_le_center
+  exact StandardType.TableCRes.tcPerfect_eq_of_map_eq (e7Isogeny (GaloisField p e)) ker_e7Isogeny_le_center
     (commutator_eq_of_mem_longestFundamental (t := .E7) hp2 hq trivial hadm hR)
     (commutator_eq_of_mem_longestFundamental (t := .E7) hp2 hq trivial hadm hR') hmap
 
@@ -361,7 +350,7 @@ theorem conj_stdRankOne_theta_E7 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
       stdRankOne (e7Datum (GaloisField p e)) thetaE7 := by
   have hK := ringChar_galoisField_ne_two (p := p) (e := e) hp2
   have hθ := stdRankOne_mem_longestFundamental_E7 hadm (p := p) (e := e) isRoot_thetaE7
-  refine eq_of_map_eq_of_isPerfect (e7Isogeny (GaloisField p e)) ker_e7Isogeny_le_center
+  refine StandardType.TableCRes.tcPerfect_eq_of_map_eq (e7Isogeny (GaloisField p e)) ker_e7Isogeny_le_center
     (commutator_eq_of_mem_longestFundamental (t := .E7) hp2 hq trivial hadm
       (map_conj_mem_longestFundamental u hθ))
     (commutator_eq_of_mem_longestFundamental (t := .E7) hp2 hq trivial hadm hθ) ?_

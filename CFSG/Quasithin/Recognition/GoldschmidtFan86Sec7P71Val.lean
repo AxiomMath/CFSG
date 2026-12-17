@@ -79,11 +79,6 @@ theorem layer_trans {S P : Subgroup G} (hPS : P ≤ S) {v u w : V}
   refine ⟨n * m⁻¹, S.mul_mem (hPS hn) (S.inv_mem (hPS hm)), ?_⟩
   rw [mul_smul, inv_smul_eq_iff.2 hma.symm, hnb]
 
-theorem finite_nbrStab (F : FanTree Γ G) (v : V) : Finite (nbrStab Γ G v) := by
-  have := F.loc_finite v
-  exact Finite.of_injective (Subgroup.inclusion (F.nbrStab_le_stabilizer v))
-    (Subgroup.inclusion_injective _)
-
 theorem prod_valence_chain (x : ℕ → V) (a : ℕ) (h1 : Fan86.valence Γ (x (a + 1)) = 3)
     (h2 : Fan86.valence Γ (x (a + 2)) = 5) (h3 : Fan86.valence Γ (x (a + 3)) = 3) :
     ∏ j ∈ Finset.range 3, (Fan86.valence Γ (x (a + 1 + j)) - 1) = 16 := by
@@ -94,3 +89,17 @@ theorem prod_valence_chain (x : ℕ → V) (a : ℕ) (h1 : Fan86.valence Γ (x (
 end P71
 
 end CFSG.Quasithin.Fan86
+
+end
+
+namespace CFSG.Quasithin.Fan86.P71
+open SimpleGraph
+variable {V : Type*} {G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
+
+public theorem exists_valence_five (F : FanTree Γ G) (T : Track Γ G) :
+    ∃ c : ℤ, Fan86.valence Γ (T.line.vert c) = 5 := by
+  rcases F.valence (T.line.vert 0) with h | h
+  · exact ⟨1, valence_three_five F (T.line.adj 0) h⟩
+  · exact ⟨0, h⟩
+
+end CFSG.Quasithin.Fan86.P71

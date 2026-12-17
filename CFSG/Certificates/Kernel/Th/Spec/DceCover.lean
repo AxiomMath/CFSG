@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Th.Spec.DceFacts
 import Mathlib.Tactic.Group
+import CFSG.Shared.Certificates.Kernel.DceLoops
 
 public section
 
@@ -25,18 +26,18 @@ theorem slotOK_spec {FB OB : ℕ → ℕ} {sh wd osh owd om NB sel NF AL D w x t
             (pt OB osh owd om (rJ (rec FB sh wd (x >>> 1)) - 1)) tau = true)) := by
   unfold DceS.slotOK at hs
   beta_reduce at hs
-  obtain ⟨e1, e2⟩ := andB_iff.1 hs
+  obtain ⟨e1, e2⟩ := stAndB.1 hs
   refine ⟨Nat.blt_eq.mp e1, ?_⟩
   revert e2
   cases Nat.beq (Nat.land x 1) 1
   · intro e2
-    obtain ⟨f1, r⟩ := andB_iff.1 e2
-    obtain ⟨f2, f3⟩ := andB_iff.1 r
+    obtain ⟨f1, r⟩ := stAndB.1 e2
+    obtain ⟨f2, f3⟩ := stAndB.1 r
     exact Or.inl ⟨Nat.eq_of_beq_eq_true f1, Nat.eq_of_beq_eq_true f2, (aliveD_iff _ _).1 f3⟩
   · intro e2
-    obtain ⟨f1, r⟩ := andB_iff.1 e2
-    obtain ⟨f2, r⟩ := andB_iff.1 r
-    obtain ⟨f3, f4⟩ := andB_iff.1 r
+    obtain ⟨f1, r⟩ := stAndB.1 e2
+    obtain ⟨f2, r⟩ := stAndB.1 r
+    obtain ⟨f3, f4⟩ := stAndB.1 r
     exact Or.inr ⟨Nat.eq_of_beq_eq_true f1, Nat.blt_eq.mp f2, (aliveD_iff _ _).1 f3, f4⟩
 
 @[expose] noncomputable def covStepT (slot : ℕ → ℕ → ℕ → ℕ → Bool) (tb NO AL : ℕ)
@@ -91,12 +92,12 @@ theorem covInT_inv {slot : ℕ → ℕ → ℕ → ℕ → Bool} {tb NO AL : ℕ
     · have ha' : aliveG AL D = false := ha
       rw [ha'] at hnext
       dsimp only at hnext ⊢
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       exact ih _ _ (hnext (fun hal => absurd ((aliveG_iff AL D).2 hal) (by rw [ha']; decide)))
     · have ha' : aliveG AL D = true := ha
       rw [ha'] at hnext
       dsimp only at hnext ⊢
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       apply ih
       cases hs : slot D w (bits J 0 21)
           (bits J 21 (Bool.rec (motive := fun _ => ℕ) 0 tb (Nat.beq (Nat.land (bits J 0 21) 1) 1)))
@@ -115,7 +116,7 @@ theorem coverRunT_inv {slot : ℕ → ℕ → ℕ → ℕ → Bool} {tb NO AL : 
       (Nat.shiftRight C 16) S) (fun S => List.rec (motive := fun _ => ℕ → ℕ) (fun S => S)
         (fun C _ ih S => strictN (covInT slot tb NO AL (Nat.land C 65535) (Nat.shiftRight C 16) S)
           ih) Cs S))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact coverRunT_inv hNO hNO0 Cs _ (covInT_inv hNO hNO0 _ _ _ h)
 
 theorem runCover_spec {FB OB : ℕ → ℕ} {sh wd osh owd om NB sel NF NO AL ND : ℕ} {Cs : List ℕ}
@@ -139,9 +140,6 @@ theorem runCover_spec {FB OB : ℕ → ℕ} {sh wd osh owd om NB sel NF NO AL ND
   subst d3
   exact hprev D hD hal w hw
 
-theorem runSorted_eq (get : ℕ → ℕ) (qb m : ℕ) (Cs : List ℕ) (S : ℕ) :
-    DceS.runSorted get qb m Cs S = sortRun get qb m Cs S := rfl
-
 theorem runStab_eq (FB EB : ℕ → ℕ) (sh wd NF D SG : ℕ) (Cs : List ℕ) (S : ℕ) :
     DceS.runStab FB EB sh wd NF D SG Cs S = cntRun
       (fun k J => andB (Nat.blt (bits J 0 17) k)
@@ -159,10 +157,10 @@ theorem stabGen_spec (FB : ℕ → ℕ) (sh wd NF D SG s : ℕ) :
       (andB (Nat.beq (rD (rec FB sh wd g)) D) (andB (Nat.beq (rJ (rec FB sh wd g)) 0)
         (Nat.beq (rDp (rec FB sh wd g)) D))))
   · exact Or.inl rfl
-  · obtain ⟨-, r⟩ := andB_iff.1 hc
-    obtain ⟨f1, r⟩ := andB_iff.1 r
-    obtain ⟨f2, r⟩ := andB_iff.1 r
-    obtain ⟨f3, f4⟩ := andB_iff.1 r
+  · obtain ⟨-, r⟩ := stAndB.1 hc
+    obtain ⟨f1, r⟩ := stAndB.1 r
+    obtain ⟨f2, r⟩ := stAndB.1 r
+    obtain ⟨f3, f4⟩ := stAndB.1 r
     exact Or.inr ⟨g, Nat.blt_eq.mp f1, Nat.eq_of_beq_eq_true f2, Nat.eq_of_beq_eq_true f3,
       Nat.eq_of_beq_eq_true f4, rfl⟩
 
@@ -193,7 +191,7 @@ theorem stab_sem {EB : ℕ → ℕ} {D SG m Y1 : ℕ} {Cs Ce : List ℕ}
         rw [rc_one φ, mul_one, mul_inv_cancel]
         exact N.one_mem
       obtain ⟨J, hJ⟩ := hi k hk0 hk
-      obtain ⟨e1, e2⟩ := andB_iff.1 hJ
+      obtain ⟨e1, e2⟩ := stAndB.1 hJ
       have hp : bits J 0 17 < k := Nat.blt_eq.mp e1
       have he : mat EB k = mul24 (mat EB (bits J 0 17))
           (DceS.stabGen FB sh wd NF D SG (bits J 17 5)) := Nat.eq_of_beq_eq_true e2
@@ -258,7 +256,7 @@ theorem relsNorm_mono {RR : ℕ → ℕ} : ∀ {n m : ℕ}, n ≤ m → CFSG.KC.
       rcases Nat.lt_succ_iff_lt_or_eq.mp (Nat.lt_succ_of_le hnm) with h1 | h1
       · have h' : CFSG.KC.andB (CFSG.KC.relsNorm RR m) (Nat.blt (Nat.shiftRight (RR m) 12)
           (Nat.shiftLeft 1 (Nat.mul 8 (Nat.land (Nat.shiftRight (RR m) 2) 1023)))) = true := h
-        exact ih (by omega) (andBK_iff.1 h').1
+        exact ih (by omega) (KDenseP.rpAnd.1 h').1
       · rw [h1]
         exact h
 

@@ -118,12 +118,12 @@ theorem conj_mem_radA2 {u x : antiSp K} (hu : u ∈ antiUnipotent K) (hx : x ∈
 
 theorem U_le_normalizer_radA1 :
     antiUnipotent K ≤ Subgroup.normalizer (radA1 K : Set (antiSp K)) := fun u hu =>
-  mem_normalizer_of_conj _ (fun v hv => conj_mem_radA1 hu hv)
+  L3.mem_normalizer_of_conj _ (fun v hv => conj_mem_radA1 hu hv)
     (fun v hv => by simpa using conj_mem_radA1 (inv_mem hu) hv)
 
 theorem U_le_normalizer_radA2 :
     antiUnipotent K ≤ Subgroup.normalizer (radA2 K : Set (antiSp K)) := fun u hu =>
-  mem_normalizer_of_conj _ (fun v hv => conj_mem_radA2 hu hv)
+  L3.mem_normalizer_of_conj _ (fun v hv => conj_mem_radA2 hu hv)
     (fun v hv => by simpa using conj_mem_radA2 (inv_mem hu) hv)
 
 theorem radA1_ne_radA2 : radA1 K ≠ radA2 K := by
@@ -240,12 +240,12 @@ theorem wT_mul_conj_radA2 {x : antiSp K} (hx : x ∈ radA2 K) : (wT : antiSp K) 
 
 theorem wS_mem_normalizer_radA1 :
     (wS : antiSp K) ∈ Subgroup.normalizer (radA1 K : Set (antiSp K)) :=
-  mem_normalizer_of_conj _ (fun v hv => by rw [wS_inv]; exact wS_mul_conj_radA1 hv)
+  L3.mem_normalizer_of_conj _ (fun v hv => by rw [wS_inv]; exact wS_mul_conj_radA1 hv)
     (fun v hv => by rw [wS_inv]; exact wS_mul_conj_radA1 hv)
 
 theorem wT_mem_normalizer_radA2 :
     (wT : antiSp K) ∈ Subgroup.normalizer (radA2 K : Set (antiSp K)) :=
-  mem_normalizer_of_conj _ (fun v hv => by rw [wT_inv]; exact wT_mul_conj_radA2 hv)
+  L3.mem_normalizer_of_conj _ (fun v hv => by rw [wT_inv]; exact wT_mul_conj_radA2 hv)
     (fun v hv => by rw [wT_inv]; exact wT_mul_conj_radA2 hv)
 
 theorem lt_normalizer_radA1 [Finite K] :
@@ -517,7 +517,7 @@ theorem dSp_mem_normalizer (s t : Kˣ) :
     obtain ⟨a, b, c, d, rfl⟩ := hu
     rw [dSp_conj_uElt]
     exact uElt_mem_antiUnipotent _ _ _ _
-  refine mem_normalizer_of_conj _ (key s t) fun v hv => ?_
+  refine L3.mem_normalizer_of_conj _ (key s t) fun v hv => ?_
   have := key s⁻¹ t⁻¹ v hv
   rwa [dSp_inv s⁻¹ t⁻¹, inv_inv, inv_inv, ← dSp_inv] at this
 

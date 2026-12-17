@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4W49D
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -40,17 +47,10 @@ theorem eq_zero_of_mv_eq_zero {A : GL (Fin 3) (ZMod 2)} {v : Fin 3 → ZMod 2} (
 
 theorem eq_of_mv_eq {A B : GL (Fin 3) (ZMod 2)} (h : ∀ v, mv A v = mv B v) : A = B := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact h v
-
-theorem add_self_v (v : Fin 3 → ZMod 2) : v + v = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize v i = a
-  revert a
-  decide
 
 abbrev ev0 : Fin 3 → ZMod 2 := ![1, 0, 0]
 abbrev ev1 : Fin 3 → ZMod 2 := ![0, 1, 0]
@@ -326,9 +326,9 @@ theorem P2_le_X0 : P2 ι ≤ X0 ι := by
 
 @[expose] def K2 (ι : (Fin 3 → ZMod 2) → (Fin 3 → ZMod 2) → X) : Subgroup X := ⁅P2 ι, P2 ι⁆
 
-theorem K1_le_P1 : K1 ι ≤ P1 ι := commutator_le_self _
+theorem K1_le_P1 : K1 ι ≤ P1 ι := sd_commutator_self_le _
 
-theorem K2_le_P2 : K2 ι ≤ P2 ι := commutator_le_self _
+theorem K2_le_P2 : K2 ι ≤ P2 ι := sd_commutator_self_le _
 
 section P
 
@@ -489,7 +489,7 @@ theorem HatData.exists_act [Finite X] (A B : GL (Fin 3) (ZMod 2)) :
     omega
   have htop : h.rho0.range = ⊤ := by
     apply Subgroup.eq_top_of_le_card
-    rw [Nat.card_prod, CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3]
+    rw [Nat.card_prod, card_GL_three_two]
     exact hrange
   obtain ⟨x, hx⟩ : (A, B) ∈ h.rho0.range := htop ▸ mem_top _
   refine ⟨x, fun a b => ?_⟩
@@ -712,7 +712,7 @@ theorem HatData.card_K1 [Finite X] : Nat.card (K1 ι) = 1344 := by
       rw [Subgroup.coe_inclusion, ha, mv_one, h.comm a 0 a' b', mul_inv_cancel_right]
   have h1 := Subgroup.card_ker_mul_card_range ρK
   rw [hker, hsurj, Subgroup.card_top,
-    CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3,
+    card_GL_three_two,
     Nat.card_congr (subgroupOfEquivOfLe h.T1_le_K1).toEquiv, h.card_T1] at h1
   omega
 
@@ -745,13 +745,13 @@ theorem HatData.center_K1 [Finite X] : center (K1 ι) = ⊥ := by
   rw [eq_zero_of_mv_fix a₀ (hfix t01) (hfix t12) (hfix t10), h.zero]
 
 theorem HatData.commutator_K1 [Finite X] : ⁅K1 ι, K1 ι⁆ = K1 ι := by
-  refine le_antisymm (commutator_le_self _) (fun x hx => ?_)
+  refine le_antisymm (sd_commutator_self_le _) (fun x hx => ?_)
   have hreal : ∀ A : GL (Fin 3) (ZMod 2), ∃ y ∈ K1 ι, Acts1 ι y A := fun A => h.exists_K1 A
   have hT : T1 ι ≤ ⁅K1 ι, K1 ι⁆ := h.T1_le_comm_of_realize h.T1_le_K1 hreal
   obtain ⟨A, hA⟩ := K1_le_P1 hx
   obtain ⟨k, hk, hkA⟩ := HatData.exists_comm_of_realize hreal A
   have h1 : x * k⁻¹ ∈ T1 ι := by
-    refine h.K1_inf_Tc ▸ mem_inf.2 ⟨mul_mem hx (inv_mem (commutator_le_self _ hk)),
+    refine h.K1_inf_Tc ▸ mem_inf.2 ⟨mul_mem hx (inv_mem (sd_commutator_self_le _ hk)),
       h.mem_Tc_of_acts_one ?_⟩
     have := Acts1.mul (ι := ι) hA hkA.inv
     rwa [mul_inv_cancel] at this
@@ -778,14 +778,14 @@ theorem HatData.conj_K2 {x : X} (hx : x ∈ K2 ι) : zh * x * zh⁻¹ ∈ K1 ι 
   h.swapped.conj_K1 hx
 
 theorem HatData.K2_le_normalizer [Finite X] : K2 ι ≤ normalizer (K1 ι : Set X) :=
-  ModIso.le_normalizer_of_conj' fun y hy x hx => by
+  CFSG.le_normalizer_of_conj fun y hy x hx => by
     rw [← h.K1_comm_K2 hx hy, mul_inv_cancel_right]
     exact hx
 
 theorem HatData.X0_eq_sup [Finite X] : X0 ι = K1 ι ⊔ K2 ι := by
   refine (Subgroup.eq_of_le_of_card_ge (sup_le (K1_le_P1.trans P1_le_X0)
     (K2_le_P2.trans P2_le_X0)) ?_).symm
-  rw [card_sup_of_inf_eq_bot h.K2_le_normalizer h.K1_inf_K2, h.card_X0, h.card_K1,
+  rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot h.K2_le_normalizer h.K1_inf_K2, h.card_X0, h.card_K1,
     show Nat.card (K2 ι) = 1344 from h.swapped.card_K1]
 
 theorem HatData.exists_mul_of_mem_X0 [Finite X] {x : X} (hx : x ∈ X0 ι) :

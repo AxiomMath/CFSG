@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OutdiagHeisGen
 public import CFSG.LieType.SeitzGeneration.HeisTorusCaseB
 public import CFSG.LieType.SeitzGeneration.HeisLinearRoot
+import CFSG.Mathlib.Logic.Equiv.Fin.Rotate
 
 public section
 

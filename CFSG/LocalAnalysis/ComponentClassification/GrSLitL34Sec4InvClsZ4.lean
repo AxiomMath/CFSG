@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS4
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End46R
 public import CFSG.ClassicalInvolution.Asc77.AscT3CoreInvol
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -153,7 +154,7 @@ theorem l34CyclicInvolutionClassFact_of_facts
     rw [hB8.2, hVc, hcard2] at h1
     omega
   have hw'w' : w' * w' = 1 := hB8.1.2 w' hw'B
-  have hw'a : w' ∉ zpowers a := fun h => hw'V (mem_sup_left h)
+  have hw'a : w' ∉ zpowers a := fun h => hw'V (Subgroup.mem_sup_left h)
   obtain ⟨hH, hHc⟩ := GrS4.isElemTwo_sup_zpowers (isElemTwo_zpowers haa) hw'w' hw'a
     fun e he => hB8.1.1 e ((zpowers_le.mpr haB) he) w' hw'B
   set H : Subgroup G := zpowers a ⊔ zpowers w' with hHdef
@@ -166,14 +167,14 @@ theorem l34CyclicInvolutionClassFact_of_facts
     · apply hw'V
       have : w' = e⁻¹ * w := by rw [hwe]; group
       rw [this]
-      exact mul_mem (mem_sup_left (inv_mem he)) (mem_sup_right (mem_zpowers w))
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem he)) (Subgroup.mem_sup_right (mem_zpowers w))
   have hEH : B ≤ H ⊔ zpowers w := by
     obtain ⟨hHw, hHwc⟩ := GrS4.isElemTwo_sup_zpowers hH hww hwH
       fun e he => hB8.1.1 e (hHB he) w hwB
     have hle : H ⊔ zpowers w ≤ B := sup_le hHB (zpowers_le.mpr hwB)
     have heq := eq_of_le_of_card_ge hle (by rw [hB8.2, hHwc, hHc, hcard2])
     rw [heq]
-  obtain ⟨τ, hτ, hτw⟩ := GrS4.exists_transvection hB8.1 hHB (mem_sup_left (mem_zpowers a)) hwB
+  obtain ⟨τ, hτ, hτw⟩ := GrS4.exists_transvection hB8.1 hHB (Subgroup.mem_sup_left (mem_zpowers a)) hwB
     hwH hEH
   obtain ⟨p, hp, hpw⟩ := hTr G J P B a hJ hL hP hcyc hc4 hBP hB8 hBZ τ hτ
   have hwwa : p⁻¹ * w * p = w * a := by rw [← hτw]; exact hpw ⟨w, hwB⟩
@@ -222,8 +223,8 @@ theorem l34CyclicInvolutionClassFact_of_facts
           rw [hdi])
         rw [e1, map_mul, map_inv, hjq, inv_mul_cancel]
       exact (mem_oddIn_iff _).mpr h1
-    obtain ⟨k, hk⟩ := CFSG.ClassicalInvolution.Asc77.T3Core.exists_conj_of_mul_mem_odd hwzwz ht't'
-      ((odd_card_map_pPrimeCore J).of_dvd_nat ((oddIn J).orderOf_dvd_natCard hO))
+    obtain ⟨k, hk⟩ := exists_conj_eq_of_odd hwzwz ht't'
+      ((UnbalancedGS.odd_card_map_pPrimeCore_two J).of_dvd_nat ((oddIn J).orderOf_dvd_natCard hO))
     set o : G := (w * z * t') ^ k with ho
     have hoJ : o ∈ J := map_subtype_le _ (pow_mem hO k)
     have hm : ((j : G) * o)⁻¹ * t * ((j : G) * o) = w * z := by

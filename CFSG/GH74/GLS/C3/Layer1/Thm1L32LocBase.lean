@@ -82,10 +82,4 @@ theorem local_data {Z : Type} [Group Z] (L : Subgroup Z) (s : Z) (hs2 : s * s = 
     ext x
     simp [f, Subgroup.mem_subgroupOf]
 
-theorem isSolvable_of_card_two_pow_mul_three_pow {X : Type*} [Group X] [Finite X] {a b : ℕ}
-    (hX : Nat.card X = 2 ^ a * 3 ^ b) : Group.IsSolvable X := by
-  let _ : Fintype X := Fintype.ofFinite X
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact hX)
-
 end CFSG.GH74.GLS.C3.Layer1.Thm1L32.Loc

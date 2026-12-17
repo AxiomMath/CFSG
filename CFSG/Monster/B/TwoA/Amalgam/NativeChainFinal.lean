@@ -85,3 +85,26 @@ theorem native_universal_completion
   native_universal_completion_of_ambient_cu ambientRootOrbitsHyp φv φe φt hve hvt het
 
 end CFSG.Monster.B.TwoA.Amalgam
+
+end
+
+namespace CFSG.Monster.B.GSide
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA
+open CFSG.Monster.B.TwoA.Sp8
+open CFSG.Monster.B.TwoA.Amalgam
+
+public theorem clabel_injective_native :
+    Function.Injective clabel :=
+  fun _ _ h => native_global_label_bijection_and_full_vertex_centralizer.1 h
+
+end CFSG.Monster.B.GSide
+
+namespace CFSG.Monster.B.GSide
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA
+open CFSG.Monster.B.TwoA.Amalgam
+
+end CFSG.Monster.B.GSide

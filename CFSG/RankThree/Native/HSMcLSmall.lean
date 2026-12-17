@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Native.HSMcLSmallCheck
 public import CFSG.Sporadic.Schreier.PairHSOrder
 public import CFSG.Sporadic.Schreier.PairMcLOrder
+import Certificates.Kernel.Misc.Perm.HSMcL
 
 public noncomputable section
 
@@ -87,18 +88,9 @@ theorem hs100K1_lt_K2 (x : Fin 3850) : hs100K1 x < hs100K2 x := by
   rw [Fin.lt_def, hs100K1_val, hs100K2_val]
   exact (hs100Kappa_lt x).1
 
-theorem card_hs100Kappa (x : Fin 3850) : (hs100Kappa x).card = 2 := hs100Kappa_facts.2.1 x
-
-theorem hs100Kappa_zero : hs100Kappa 0 = {0, 78} := hs100Kappa_facts.2.2.1
-
 theorem mem_hs100Kappa {x : Fin 3850} {i : Fin 100} :
     i ∈ hs100Kappa x ↔ i = hs100K1 x ∨ i = hs100K2 x := by
   simp [hs100Kappa]
-
-theorem hs100Kappa_injective : Function.Injective hs100Kappa := hs100Kappa_facts.1
-
-theorem hs100Kappa_degree (i : Fin 100) :
-    (Finset.univ.filter fun x => i ∈ hs100Kappa x).card = 77 := hs100Kappa_facts.2.2.2 i
 
 theorem rep_hs100A : Rep 100 (hs100Arr 0) hs100A := rep_hs100Arr (by norm_num)
 
@@ -170,7 +162,7 @@ theorem hs100Kappa_unique (κ' : Fin 3850 → Finset (Fin 100)) (h0 : κ' 0 = {0
   funext x
   obtain ⟨g, hg⟩ := hsP_transitive.exists_smul_eq (0 : Fin 3850) x
   rw [← hg]
-  exact hpres g g.2 0 (h0.trans hs100Kappa_zero.symm)
+  exact hpres g g.2 0 (h0.trans CertificateChecks.KernelMisc.HSMcL.kappa_zero.symm)
 
 @[expose] def hs100Star (i : Fin 100) : Set (Fin 3850) := {x | i ∈ hs100Kappa x}
 
@@ -253,13 +245,13 @@ theorem hs100Star_injective : Function.Injective hs100Star := by
       rcases hy with rfl | rfl
       · exact hx
       · exact hjx
-    · rw [card_hs100Kappa, Finset.card_pair hne]
+    · rw [CertificateChecks.KernelMisc.HSMcL.kappa_card, Finset.card_pair hne]
   have hle : (Finset.univ.filter fun x => i ∈ hs100Kappa x).card ≤ 1 := by
     apply Finset.card_le_one.2
     intro x hx y hy
     rw [Finset.mem_filter] at hx hy
-    exact hs100Kappa_injective ((hsub x hx.2).trans (hsub y hy.2).symm)
-  rw [hs100Kappa_degree] at hle
+    exact CertificateChecks.KernelMisc.HSMcL.kappa_inj ((hsub x hx.2).trans (hsub y hy.2).symm)
+  rw [CertificateChecks.KernelMisc.HSMcL.kappa_count] at hle
   omega
 
 theorem hsP_fix (g : hsP) (hg : ∀ i, g • hs100Star i = hs100Star i) : g = 1 := by
@@ -272,8 +264,8 @@ theorem hsP_fix (g : hsP) (hg : ∀ i, g • hs100Star i = hs100Star i) : g = 1 
     rw [hg i] at this
     exact this
   have hsub : hs100Kappa x ⊆ hs100Kappa ((g : Equiv.Perm (Fin 3850)) x) := hmem
-  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [card_hs100Kappa, card_hs100Kappa])
-  have := hs100Kappa_injective heq
+  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [CertificateChecks.KernelMisc.HSMcL.kappa_card, CertificateChecks.KernelMisc.HSMcL.kappa_card])
+  have := CertificateChecks.KernelMisc.HSMcL.kappa_inj heq
   rw [← this]
   rfl
 
@@ -337,11 +329,11 @@ theorem CTUC_HS_McL_faithful_small_permutation_actions :
     ⟨mclChain_valid.1, mclChain_orbitSizes, card_mclP⟩,
     ⟨hs100Equiv, hs100Equiv_seedA, hs100Equiv_seedB⟩,
     ⟨mcl275Equiv, mcl275Equiv_seedA, mcl275Equiv_seedB⟩, fun κ => ⟨?_, ?_⟩,
-    hs100Kappa_injective, ?_, hs100Kappa_degree, rfl, rfl⟩
+    CertificateChecks.KernelMisc.HSMcL.kappa_inj, ?_, CertificateChecks.KernelMisc.HSMcL.kappa_count, rfl, rfl⟩
   · rintro ⟨-, h0, h1, h2⟩
     exact hs100Kappa_unique κ h0 h1 h2
   · rintro rfl
-    exact ⟨card_hs100Kappa, hs100Kappa_zero, hs100Kappa_gen0, hs100Kappa_gen1⟩
-  · rw [Finset.card_image_of_injective _ hs100Kappa_injective, Finset.card_univ, Fintype.card_fin]
+    exact ⟨CertificateChecks.KernelMisc.HSMcL.kappa_card, CertificateChecks.KernelMisc.HSMcL.kappa_zero, hs100Kappa_gen0, hs100Kappa_gen1⟩
+  · rw [Finset.card_image_of_injective _ CertificateChecks.KernelMisc.HSMcL.kappa_inj, Finset.card_univ, Fintype.card_fin]
 
 end CFSG.RankThree.Native

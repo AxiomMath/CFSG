@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec17.F174L3AutTv
 public import CFSG.RankThree.PartTwo.Sec17.F174L3AutAux
 public import CFSG.RankThree.PartTwo.Sec17.F174L3AutCls
 public import CFSG.RankThree.PartTwo.Sec15.F153L3KOutNatFour
+import CFSG.Shared.RankThree.PartTwo.Sec15.F153L3KOutNatLin
 
 open scoped MatrixGroups Matrix
 
@@ -24,7 +25,7 @@ omit [CharP F 2] in
 
 theorem tvSL_mul_self {φ v : Fin 3 → F} (h : φ ⬝ᵥ v = 0) : tvSL φ v h * tvSL φ v h = 1 :=
   Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.coe_mul, coe_tvSL, Tv.tvM_mul_self h,
+    rw [Matrix.SpecialLinearGroup.coe_mul, coe_tvSL, Sec15.F153L3K.Out.NatCore.tvM_sq h,
       Matrix.SpecialLinearGroup.coe_one])
 
 theorem exists_tvSL_of_invol {z : SL(3, F)} (hz : z * z = 1) (hz1 : z ≠ 1) :

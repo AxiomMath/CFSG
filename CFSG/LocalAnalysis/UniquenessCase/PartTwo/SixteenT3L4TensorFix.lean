@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenDefs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3L4TensorGL
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Open.LocalVocabulary_5
 
 public section
 
@@ -23,15 +29,6 @@ private def s16t_l4f_a2 : ↥(CFSG.Quasithin.permCore 3) :=
 
 private def s16t_l4f_sigma0 : Equiv.Perm (Fin 3) := finRotate 3
 
-private lemma s16t_l4f_zmod2_sum_zero (p0 p1 p2 : ZMod 2) (h : p0 + p1 + p2 = 0) :
-    p2 = p0 + p1 := by
-  revert p0 p1 p2
-  decide
-
-private lemma s16t_l4f_zmod2_add_add_cancel (p q : ZMod 2) : p + (p + q) = q := by
-  revert p q
-  decide
-
 private lemma s16t_l4f_a1a2_span :
     ⊤ ≤ Submodule.span (ZMod 2) (Set.range ![s16t_l4f_a1, s16t_l4f_a2]) := by
   intro x _
@@ -41,8 +38,8 @@ private lemma s16t_l4f_a1a2_span :
     funext j
     have hsum : ∑ i, (x : Fin 3 → ZMod 2) i = 0 := x.2
     rw [Fin.sum_univ_three] at hsum
-    have h2 := s16t_l4f_zmod2_sum_zero _ _ _ hsum
-    fin_cases j <;> simp [s16t_l4f_a1, s16t_l4f_a2, h2, s16t_l4f_zmod2_add_add_cancel]
+    have h2 := zmod2_eq_add_of_add_add _ _ _ hsum
+    fin_cases j <;> simp [s16t_l4f_a1, s16t_l4f_a2, h2, unitri_line_key]
   rw [hx]
   exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
     (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
@@ -87,12 +84,6 @@ private lemma s16t_l4f_sigma0_pow_three : s16t_l4f_sigma0 ^ 3 = 1 := by
 private lemma s16t_l4f_sigma0_ne_one : s16t_l4f_sigma0 ≠ 1 := by
   decide
 
-private lemma s16t_l4f_basisFun_linearCombination {m : ℕ} (w : Fin m → ZMod 2) :
-    Fintype.linearCombination (ZMod 2) (Pi.basisFun (ZMod 2) (Fin m)) w = w := by
-  rw [Fintype.linearCombination_apply]
-  conv_rhs => rw [← Module.Basis.sum_repr (Pi.basisFun (ZMod 2) (Fin m)) w]
-  simp
-
 private lemma s16t_l4f_tensor_decomp {m : ℕ}
     (t : ↥(CFSG.Quasithin.permCore 3) ⊗[ZMod 2] (Fin m → ZMod 2)) :
     ∃ c₁ c₂ : Fin m → ZMod 2,
@@ -119,22 +110,6 @@ private lemma s16t_l4f_tensor_decomp {m : ℕ}
       s16t_l4f_basisFun_linearCombination, hb1]
   conv_lhs => rw [← Module.Basis.sum_repr bt t]
   rw [Fintype.sum_prod_type, Fin.sum_univ_two, h0, h1]
-
-private lemma s16t_l4f_zmod2_eq_of_add_eq_zero (p q : ZMod 2) (h : p + q = 0) : p = q := by
-  revert p q
-  decide
-
-private lemma s16t_l4f_eq_of_add_eq_zero {m : ℕ} {x y : Fin m → ZMod 2} (h : x + y = 0) :
-    x = y := by
-  funext c
-  exact s16t_l4f_zmod2_eq_of_add_eq_zero (x c) (y c) (congrFun h c)
-
-private lemma s16t_l4f_tensor_add_self {m : ℕ}
-    (x : ↥(CFSG.Quasithin.permCore 3) ⊗[ZMod 2] (Fin m → ZMod 2)) : x + x = 0 := by
-  rw [← one_smul (ZMod 2) x, ← add_smul, show (1 + 1 : ZMod 2) = 0 by decide, zero_smul]
-
-private lemma s16t_l4f_ofAdd_add {α : Type*} [Add α] (x y : α) :
-    Multiplicative.ofAdd (x + y) = Multiplicative.ofAdd x * Multiplicative.ofAdd y := rfl
 
 private lemma s16t_l4f_tensor_fix_rank2 {m : ℕ} (c₁ c₂ : Fin m → ZMod 2) :
     s16t_l4f_a2 ⊗ₜ[ZMod 2] (c₁ + c₂) +
@@ -184,7 +159,7 @@ private lemma s16t_l4f_fix_rank2 {W : Type} [CommGroup W] {G : Subgroup (MulAut 
         = ψ ((φ.symm (s16t_l4f_sigma0, g) : MulAut W)
             (ψ.symm (Multiplicative.ofAdd (s16t_l4f_a1 ⊗ₜ[ZMod 2] c₁)) *
               ψ.symm (Multiplicative.ofAdd (s16t_l4f_a2 ⊗ₜ[ZMod 2] c₂)))) := by
-          rw [s16t_l4f_ofAdd_add, map_mul]
+          rw [ofAdd_add, map_mul]
       _ = ψ ((φ.symm (s16t_l4f_sigma0, g) : MulAut W)
               (ψ.symm (Multiplicative.ofAdd (s16t_l4f_a1 ⊗ₜ[ZMod 2] c₁))) *
             (φ.symm (s16t_l4f_sigma0, g) : MulAut W)
@@ -205,7 +180,7 @@ private lemma s16t_l4f_fix_rank2 {W : Type} [CommGroup W] {G : Subgroup (MulAut 
             (s16t_l4f_a2 ⊗ₜ[ZMod 2] ((g : Matrix (Fin m) (Fin m) (ZMod 2)).mulVec c₁) +
               (s16t_l4f_a1 + s16t_l4f_a2) ⊗ₜ[ZMod 2]
                 ((g : Matrix (Fin m) (Fin m) (ZMod 2)).mulVec c₂)) := by
-          rw [s16t_l4f_ofAdd_add]
+          rw [ofAdd_add]
       _ = Multiplicative.ofAdd (s16t_l4f_a1 ⊗ₜ[ZMod 2] c₁ +
             s16t_l4f_a2 ⊗ₜ[ZMod 2] c₂) := by
           rw [hg₁, hg₂, s16t_l4f_tensor_fix_rank2]
@@ -215,91 +190,6 @@ private lemma s16t_l4f_fix_rank2 {W : Type} [CommGroup W] {G : Subgroup (MulAut 
       rw [← hw, MulEquiv.symm_apply_apply]
     rw [hw', hmain, MulEquiv.apply_symm_apply]
   exact ψ.injective hmain'
-
-private lemma s16t_l4f_zmod2_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-private lemma s16t_l4f_permAct_one (n : ℕ) (a : Fin n → ZMod 2) :
-    CFSG.Quasithin.permAct (1 : Equiv.Perm (Fin n)) a = a := by
-  funext i
-  simp [CFSG.Quasithin.permAct]
-
-private lemma s16t_l4f_zpowers_le_normalizer_of_commute {H : Type*} [Group H] {a b : H}
-    (h : a * b = b * a) :
-    Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers a) := by
-  rw [Subgroup.zpowers_le]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hc : (a ^ n) * b = b * (a ^ n) := (show Commute a b from h).zpow_left n
-    rw [← hn, ← hc, mul_assoc, mul_inv_cancel, mul_one]
-    exact Subgroup.zpow_mem_zpowers a n
-  · intro hx
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hc : Commute (a ^ n) b := (show Commute a b from h).zpow_left n
-    have hx' : b⁻¹ * a ^ n * b = a ^ n := by
-      have h1 : b⁻¹ * a ^ n = a ^ n * b⁻¹ := hc.inv_right.eq.symm
-      rw [h1]
-      group
-    have hxy : x = b⁻¹ * (b * x * b⁻¹) * b := by group
-    rw [hxy, ← hn, hx']
-    exact Subgroup.zpow_mem_zpowers a n
-
-private lemma s16t_l4f_disjoint_zpowers_of_prime {H : Type*} [Group H] {p : ℕ} (hp : p.Prime)
-    {a b : H} (ha : a ^ p = 1) (ha1 : a ≠ 1) (hain : a ∉ Subgroup.zpowers b) :
-    Disjoint (Subgroup.zpowers a) (Subgroup.zpowers b) := by
-  rw [Subgroup.disjoint_def]
-  intro x hxa hxb
-  by_contra hx1
-  have : Fact p.Prime := ⟨hp⟩
-  have hoa : orderOf a = p := orderOf_eq_prime ha ha1
-  have hdvd : orderOf x ∣ p := by
-    rw [← hoa]
-    exact orderOf_dvd_of_mem_zpowers hxa
-  have hox : orderOf x = p := by
-    rcases hp.eq_one_or_self_of_dvd _ hdvd with h1 | h1
-    · exact absurd (orderOf_eq_one_iff.mp h1) hx1
-    · exact h1
-  have : Finite (Subgroup.zpowers a) :=
-    (isOfFinOrder_iff_pow_eq_one.mpr ⟨p, hp.pos, ha⟩).finite_zpowers
-  have heq : Subgroup.zpowers x = Subgroup.zpowers a :=
-    Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hxa)
-      (by rw [Nat.card_zpowers, Nat.card_zpowers, hoa, hox])
-  have hax : a ∈ Subgroup.zpowers x := heq ▸ Subgroup.mem_zpowers a
-  exact hain (Subgroup.zpowers_le.2 hxb hax)
-
-private lemma s16t_l4f_closure_pair_elemAbelian_nine {H : Type*} [Group H] {q₁ q₂ : H}
-    (h₁ : q₁ ^ 3 = 1) (h₂ : q₂ ^ 3 = 1) (hne : q₁ ≠ 1) (hne₂ : q₂ ≠ 1)
-    (hcomm : q₁ * q₂ = q₂ * q₁) (hdisj : Disjoint (Subgroup.zpowers q₁) (Subgroup.zpowers q₂)) :
-    IsElemAbelian 3 (Subgroup.closure ({q₁, q₂} : Set H)) ∧
-      Nat.card (Subgroup.closure ({q₁, q₂} : Set H)) = 9 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have hcomm' : ∀ x ∈ ({q₁, q₂} : Set H), ∀ y ∈ ({q₁, q₂} : Set H), x * y = y * x := by
-    intro x hx y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · rfl
-    · exact hcomm
-    · exact hcomm.symm
-    · rfl
-  have hpw : ∀ x ∈ ({q₁, q₂} : Set H), x ^ 3 = 1 := by
-    intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl
-    · exact h₁
-    · exact h₂
-  refine ⟨IsElemAbelian.closure_of_commute hcomm' hpw, ?_⟩
-  have hclosure : Subgroup.closure ({q₁, q₂} : Set H) =
-      Subgroup.zpowers q₁ ⊔ Subgroup.zpowers q₂ := by
-    rw [show ({q₁, q₂} : Set H) = {q₁} ∪ {q₂} from by ext x; simp [or_comm],
-      Subgroup.closure_union, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure]
-  rw [hclosure,
-    CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _
-      (s16t_l4f_zpowers_le_normalizer_of_commute hcomm) hdisj,
-    Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime h₁ hne, orderOf_eq_prime h₂ hne₂]
 
 private lemma s16t_l4f_fix_two_pure {W : Type} [CommGroup W] {G : Subgroup (MulAut W)} {m : ℕ}
     {φ : ↥G ≃* (Equiv.Perm (Fin 3) × Matrix.GeneralLinearGroup (Fin m) (ZMod 2))}
@@ -335,7 +225,7 @@ private lemma s16t_l4f_fix_two_pure {W : Type} [CommGroup W] {G : Subgroup (MulA
         = ψ ((φ.symm ((1 : Equiv.Perm (Fin 3)), g) : MulAut W)
             (ψ.symm (Multiplicative.ofAdd (s16t_l4f_a1 ⊗ₜ[ZMod 2] c₁)) *
               ψ.symm (Multiplicative.ofAdd (s16t_l4f_a2 ⊗ₜ[ZMod 2] c₂)))) := by
-          rw [s16t_l4f_ofAdd_add, map_mul]
+          rw [ofAdd_add, map_mul]
       _ = ψ ((φ.symm ((1 : Equiv.Perm (Fin 3)), g) : MulAut W)
               (ψ.symm (Multiplicative.ofAdd (s16t_l4f_a1 ⊗ₜ[ZMod 2] c₁))) *
             (φ.symm ((1 : Equiv.Perm (Fin 3)), g) : MulAut W)
@@ -356,7 +246,7 @@ private lemma s16t_l4f_fix_two_pure {W : Type} [CommGroup W] {G : Subgroup (MulA
             (s16t_l4f_a1 ⊗ₜ[ZMod 2] ((g : Matrix (Fin m) (Fin m) (ZMod 2)).mulVec c₁) +
               s16t_l4f_a2 ⊗ₜ[ZMod 2]
                 ((g : Matrix (Fin m) (Fin m) (ZMod 2)).mulVec c₂)) := by
-          rw [s16t_l4f_ofAdd_add]
+          rw [ofAdd_add]
       _ = Multiplicative.ofAdd (s16t_l4f_a1 ⊗ₜ[ZMod 2] c₁ +
             s16t_l4f_a2 ⊗ₜ[ZMod 2] c₂) := by
           rw [hg₁, hg₂]
@@ -512,8 +402,8 @@ theorem s16t_l4_tensor_fix_or_pure {W : Type} [CommGroup W] {G : Subgroup (MulAu
             (f 0 • c₁ + f 1 • c₂) - (g 0 • c₁ + g 1 • c₂) := by
           module
         rw [h2, h1, sub_self]
-      rcases s16t_l4f_zmod2_eq_zero_or_one (f 0 - g 0) with h0 | h0 <;>
-        rcases s16t_l4f_zmod2_eq_zero_or_one (f 1 - g 1) with h1 | h1
+      rcases zmod2_cases (f 0 - g 0) with h0 | h0 <;>
+        rcases zmod2_cases (f 1 - g 1) with h1 | h1
       · intro i
         fin_cases i
         · exact sub_eq_zero.mp h0
@@ -523,7 +413,7 @@ theorem s16t_l4_tensor_fix_or_pure {W : Type} [CommGroup W] {G : Subgroup (MulAu
       · rw [h0, h1, one_smul, zero_smul, add_zero] at hd
         exact (hcon.1 hd).elim
       · rw [h0, h1, one_smul, one_smul] at hd
-        exact (hcon.2.2 (s16t_l4f_eq_of_add_eq_zero hd)).elim
+        exact (hcon.2.2 (vec_eq_of_add_eq_zero hd)).elim
     obtain ⟨a, c, hdecomp'⟩ : ∃ (a : ↥(CFSG.Quasithin.permCore 3)) (c : Fin 4 → ZMod 2),
         t = a ⊗ₜ[ZMod 2] c := by
       rcases hdep with h₁ | h₁ | h₁

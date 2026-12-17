@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.LocalCompTits.TabP
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Data.List.Nodup
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PF CFSG.SectionRank.Native.Tits CFSG.Sporadic.
   CFSG.KC.LocalComp.Tits
 
 theorem nPts_eq : nPts () = 1755 := rfl
-
-theorem getElem!_nat (l : List Nat) (i : Nat) : l[i]! = l.getD i 0 := by
-  simp only [getElem!_def, List.getD_eq_getElem?_getD]
-  cases l[i]? <;> rfl
 
 theorem eqOn_iff {CP : List Nat} (hc : checkPts = CP.toArray) (P Q : Table) :
     eqOn P Q = true ↔ ∀ p ∈ CP, ap P p = ap Q p := by
@@ -206,7 +203,7 @@ theorem cubicOK_of_K {TG : Nat → Nat} {CP : List Nat} {D : TitsWitness}
   have pH := wT_eq hg hTG' (texpand D.wh)
   unfold conjOnK at h12 h13 h14
   unfold cubicOK
-  simp only [nPts_eq, getElem!_nat, Bool.and_eq_true, Bool.not_eq_true', and_assoc]
+  simp only [nPts_eq, list_get, Bool.and_eq_true, Bool.not_eq_true', and_assoc]
   refine ⟨by rw [lettersOK_eq]; exact hl, by simpa using Nat.eq_of_beq_eq_true hlen,
     invOK_of_Pk pX hXp, invOK_of_Pk pY hYp, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact (eqOn_eq hc (by pk) (by pk)).trans h6
@@ -233,7 +230,7 @@ theorem squareOK_of_K {TG : Nat → Nat} {CP : List Nat} {D : TitsWitness}
   have pH := wT_eq hg hTG' (texpand D.wh)
   unfold conjOnK at h8 h9
   unfold squareOK
-  simp only [nPts_eq, getElem!_nat, Bool.and_eq_true, and_assoc]
+  simp only [nPts_eq, list_get, Bool.and_eq_true, and_assoc]
   refine ⟨by rw [lettersOK_eq]; exact hl, by simpa using Nat.eq_of_beq_eq_true hlen,
     ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact (eqOn_eq hc (by pk) (by pk)).trans h4

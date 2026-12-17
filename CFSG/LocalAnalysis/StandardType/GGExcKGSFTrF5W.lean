@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGExcKGSFTr
 import CFSG.LocalAnalysis.StandardType.GGExcKGSFCore
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,10 +17,6 @@ namespace GGSFTr
 
 variable {t : StatedLieTag} {n f p : ℕ} {M : GGKGModel t n f p} {G : Type} [Group G]
   {ψ : (ggU t n f).K →* G} {Bs : Subgroup G} (T : GGSFTr t n f p M ψ Bs)
-
-private lemma mul_conj_inv_cancel {Q : Type*} [Group Q] (κ x : Q) :
-    κ * (κ⁻¹ * x * κ) * κ⁻¹ = x := by
-  rw [mul_assoc κ⁻¹ x κ, mul_inv_cancel_left κ (x * κ), mul_inv_cancel_right x κ]
 
 private lemma orderOf_psi_eq (TT : GGSFTr t n f p M ψ Bs) (r : (ggU t n f).K) :
     orderOf (ψ r) = orderOf (ggPsiU t n f r) := by

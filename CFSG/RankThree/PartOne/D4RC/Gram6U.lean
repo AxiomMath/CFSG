@@ -5,7 +5,6 @@ import CFSG.RankThree.PartOne.KLCE.A2Model
 import CFSG.ClassicalGroups.Unitary.Finite
 import CFSG.ClassicalGroups.Unitary.Transitivity
 import CFSG.LieType.AlgebraicGroups.ConvolutionPoints
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KE.StabGeneral
 import CFSG.RankThree.PartOne.KLCE.Descent
 
@@ -216,7 +215,7 @@ theorem rgu_entry (hε : ε = -1) (sp : RclSpecial F x i) (D : RclAlgData F i) {
     with hW
   set n := canonicalRep (coxeterSystem d4) L v with hn
   let Λ : Matrix (Fin 3) (Fin 3) L →ₗ[L] L :=
-    (Finsupp.lapply rgLo) ∘ₗ (W : Module.End L (RootModule d4 L)) ∘ₗ
+    FunLike.evalLinearMap L (RootModule d4 L) rgLo ∘ₗ (W : Module.End L (RootModule d4 L)) ∘ₗ
       (n : Module.End L (RootModule d4 L)) ∘ₗ rsLieₗ
   have hΛ : ∀ N, Λ N = ((W : Module.End L (RootModule d4 L))
       ((n : Module.End L (RootModule d4 L)) (rsLie N))) rgLo := fun N => rfl
@@ -242,7 +241,7 @@ theorem rgu_entry (hε : ε = -1) (sp : RclSpecial F x i) (D : RclAlgData F i) {
         SL(3, L)) : Matrix (Fin 3) (Fin 3) L) * Matrix.single 0 1 1 *
       ((X * (D.H * Matrix.SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 0 by decide)
         (1 : L)) : SL(3, L)) : Matrix (Fin 3) (Fin 3) L)⁻¹)))) rgLo at e1
-  rw [rgu_conj_single hY hXY, hsum, map_smul, Finsupp.smul_apply, smul_eq_mul] at e1
+  rw [rgu_conj_single hY hXY, hsum, map_smul, smul_apply, smul_eq_mul] at e1
   rw [e1]
   have h2 : ((W : Module.End L (RootModule d4 L)) ((n : Module.End L (RootModule d4 L))
       (rsLie (∑ a, ∑ b, (w a * w b ^ 2 ^ f) • ((D.H : Matrix (Fin 3) (Fin 3) L) *

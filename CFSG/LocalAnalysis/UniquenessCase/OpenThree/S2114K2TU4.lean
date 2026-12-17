@@ -75,7 +75,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KStrongEmbedde
 public import CFSG.HardMathSupport.Foote.FamilyReduction.ClassicalFive
 public import Certificates.Certificate8176
 public import Certificates.Certificate1015335
-public import Certificates.Certificate1567001
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4U3Out
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cfg2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Field
@@ -130,9 +129,12 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qx
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R869M
 public import CFSG.Quasithin.SteinbergBNA7ThreeRankClosure
 public import Certificates.Certificate1089001
-public import Certificates.Certificate9681
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossSp
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8L4
+public import Certificates.Data.McLFivePairs
+public meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12CoverData
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -150,7 +152,7 @@ theorem s21_14K2TU4_dataOfSetup
     (hC : AGL81TheoremC G) (S : Setup G) (hMS : S.InMSigma) :
     S21_14K2TU4 (PartTwo.Three.dataOfSetup hS S) (fun _ _ => True) := by
   have h40 : K2TU4McClurg (PartTwo.Three.dataOfSetup hS S) := k2TU4McClurg_holds _
-  have hGA := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hGA := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hK108 : F10.K108H207 := F10.k108H207_holds
   have hK331 : InS3.K331 := InS3.k331_of_residue InS3.k331Residue_holds
   have hGy : Global22yNo := global22yNo_holds
@@ -171,12 +173,12 @@ theorem s21_14K2TU4_dataOfSetup
   have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   have hSg := UC6S846.sigmaStd_dataOfSetup hS S
   have hr66 := PartTwo.Three.r6_6_dataOfSetup hS hUC hC S
@@ -195,7 +197,7 @@ theorem s21_14K2TU4_dataOfSetup
     uc22p20g_hn3_of hGy.excFacts _ _ h207
   have h2010 := uc22m22_s20_10 hGh hr66 h206
   have h3NN4 : S21_3RestNN4 (PartTwo.Three.dataOfSetup hS S) (fun _ _ => True) :=
-    s21_3RestNN4_of_tables CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+    s21_3RestNN4_of_tables CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
       (CFSG.RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M22) UCK.k32_holds
@@ -211,8 +213,8 @@ theorem s21_14K2TU4_dataOfSetup
     R8105.r8_105_holds hSg (PartTwo.Three.r6_1_dataOfSetup hS S) h8103
   have h8106 : F08.R8106 (PartTwo.Three.dataOfSetup hS S) :=
     r8106_of_kFacts kU45Lines_holds kU45Syl3_holds UCK.k462_holds
-      (CFSG.LocalAnalysis.RankThreeUC.S15.kSch_of_catalog CFSG.AGLEmbedding.kFactCatalogSchreier_holds)
-      (kU3Ident_of_fix CFSG.AGLEmbedding.kFactCatalogSchreier_holds UCK.k32_holds kU3SU3L2Fix_holds)
+      (CFSG.LocalAnalysis.RankThreeUC.S15.kSch_of_catalog AGLEmbedding.kFactCatalogSchreier)
+      (kU3Ident_of_fix AGLEmbedding.kFactCatalogSchreier UCK.k32_holds kU3SU3L2Fix_holds)
       kU3Mult_holds kU3Facts_holds hSg h8103 h8105
   exact s21_14K2TU4_of_inputs hGA UC22.kStrongEmbedded72_holds kU45Syl3_holds kU4SylOdd_holds kU45Types_holds
     kU45Out_holds kU45TorusFix_holds kAltTen_holds kU45AltFive_holds hS.rank hSg h614 h76 h72 h40

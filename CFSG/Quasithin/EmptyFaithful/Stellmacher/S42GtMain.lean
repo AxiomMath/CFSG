@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42GtIdx
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.IrrSec
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42B1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42GtStep4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,13 +58,13 @@ theorem Sit.exists_dtrans_elem (hs : Sit H M S α a₂ a₃ β) {θ : ↥(stab �
       rintro _ ⟨s, hs', rfl⟩ _ ⟨w', hw', rfl⟩
       have hs'' : (s : G) ∈ stab α ⊓ stab β := Subgroup.mem_subgroupOf.mp hs'
       have hw'' := Subgroup.mem_subgroupOf.mp hw'
-      have hsn := normalizer_le_normalizer_centralizer _ (hs.R_normal hs''.2)
+      have hsn := normalizer_le_centralizer_normalizer _ (hs.R_normal hs''.2)
       refine ⟨s * w' * s⁻¹, Subgroup.mem_subgroupOf.mpr ⟨?_, ?_⟩, ?_⟩
       · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hs'' hw''.1)
           (Subgroup.inv_mem _ hs'')
       · exact (Subgroup.mem_normalizer_iff.mp hsn (w' : G)).mp hw''.2
       · rw [map_mul, map_mul, map_inv]
-    exact fun p hp => F53B3.O1.mem_normalizer_of_conj (fun x hx => key p hp x hx)
+    exact fun p hp => mem_normalizer_of_conj' (fun x hx => key p hp x hx)
       (fun x hx => by simpa using key p⁻¹ (Subgroup.inv_mem _ hp) x hx)
   obtain ⟨z', hz'N, hz'1, hz'2, hz'sg⟩ :=
     exists_double_transposition_of_normal hP8 hNP hnorm hN0
@@ -74,7 +76,7 @@ theorem hss42Comm_gt_of_irr (hA : F53Amalgam H M S) (h28 : Hss28At H M) (hirr : 
     {α β α' : Geo H M} (hc : IsCritData α β α') (hα : vtype α = false)
     (hz : ⁅Zv α, Zv α'⁆ = ⊥) (hb : 1 < bMin H M) :
     IsOrthSec (stab α) ⊥ (Zv α) ∨ IsNatSec (stab α) ⊥ (Zv α) := by
-  have hZβc : Zv β ≤ centerOf (stab β) := Zv_central_of_comm_eq_bot hA hc hz
+  have hZβc : Zv β ≤ centerOf (stab β) := zvCentral_of_comm hA hc hz
   obtain ⟨-, hodd, hvt⟩ := hss114_ab hA hc hz hb
   have hb3 : 3 ≤ bMin H M := by
     obtain ⟨k, hk⟩ := hodd

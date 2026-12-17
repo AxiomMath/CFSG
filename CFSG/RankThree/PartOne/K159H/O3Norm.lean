@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.K159H.O3Rot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -13,52 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail CFSG.LocalAnalysis.Compo
 section GroupTheory
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_closure {s : Set G} {g : G} (h : ∀ x ∈ s, g * x * g⁻¹ ∈ Subgroup.closure s) :
-    ∀ x ∈ Subgroup.closure s, g * x * g⁻¹ ∈ Subgroup.closure s := by
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [this]
-    exact mul_mem ha hb
-  | inv a _ ha =>
-    have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact inv_mem ha
-
-theorem mem_normalizer_closure {s : Set G} {g : G} (h1 : ∀ x ∈ s, g * x * g⁻¹ ∈ Subgroup.closure s)
-    (h2 : ∀ x ∈ s, g⁻¹ * x * g ∈ Subgroup.closure s) : g ∈ Subgroup.normalizer ((Subgroup.closure s : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact conj_mem_closure h1 x
-  · intro hx
-    have := conj_mem_closure (g := g⁻¹) (by simpa using h2) _ hx
-    have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [e] at this
-
-theorem commutator_sup_le {R A : Subgroup G} (hn : A ≤ Subgroup.normalizer (R : Set G))
-    (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) : ⁅R ⊔ A, R ⊔ A⁆ ≤ R := by
-  have hMN : R ⊔ A ≤ Subgroup.normalizer (R : Set G) := sup_le Subgroup.le_normalizer hn
-  have hRM : R ≤ R ⊔ A := le_sup_left
-  have hAM : A ≤ R ⊔ A := le_sup_right
-  have hnorm : (R.subgroupOf (R ⊔ A)).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff hRM]
-    intro h g hh hg
-    exact ((Subgroup.mem_normalizer_iff.mp (hMN hg)) h).mp hh
-  have : IsMulCommutative (A.subgroupOf (R ⊔ A)) :=
-    ⟨⟨fun a b => Subtype.ext (Subtype.ext (hA a.1.1 a.2 b.1.1 b.2))⟩⟩
-  have hsup : R.subgroupOf (R ⊔ A) ⊔ A.subgroupOf (R ⊔ A) = ⊤ := by
-    apply Subgroup.map_injective (R ⊔ A).subtype_injective
-    rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hRM, Subgroup.map_subgroupOf_eq_of_le hAM,
-      ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have h1 := Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-  have h2 := Subgroup.map_mono (f := (R ⊔ A).subtype) h1
-  rw [Subgroup.map_subtype_commutator, Subgroup.map_subgroupOf_eq_of_le hRM] at h2
-  exact h2
 
 end GroupTheory
 
@@ -79,7 +35,7 @@ theorem torH_conj_mem_rootSet (d : Fin r → Kˣ) {x : ((Fin r ⊕ Fin r → K) 
 
 theorem Tor_le_normalizer_Rts : Tor K A r ≤ Subgroup.normalizer ((Rts qA S : Subgroup _) : Set _) := by
   rintro _ ⟨d, rfl⟩
-  refine mem_normalizer_closure (fun x hx => ?_) (fun x hx => ?_)
+  refine mem_normalizer_closure_of_conj (fun x hx => ?_) (fun x hx => ?_)
   · exact Subgroup.subset_closure (torH_conj_mem_rootSet d hx)
   · have := torH_conj_mem_rootSet d⁻¹ hx
     rw [map_inv] at this
@@ -109,7 +65,7 @@ theorem rot_conj_mem_rootSet {ρ : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fi
 omit [Finite K] [CharP K 2] [FiniteDimensional K A] in
 theorem Rot_le_normalizer_Rts : Rot qA r ≤ Subgroup.normalizer ((Rts qA S : Subgroup _) : Set _) := by
   intro ρ hρ
-  refine mem_normalizer_closure (fun x hx => ?_) (fun x hx => ?_)
+  refine mem_normalizer_closure_of_conj (fun x hx => ?_) (fun x hx => ?_)
   · exact Subgroup.subset_closure (rot_conj_mem_rootSet hρ hx)
   · have := rot_conj_mem_rootSet (S := S) (inv_mem hρ) hx
     exact Subgroup.subset_closure (by simpa using this)

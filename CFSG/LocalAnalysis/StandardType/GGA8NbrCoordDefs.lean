@@ -28,3 +28,16 @@ theorem genK_eq_a8MonK :
 end CFSG.StandardType.A8Coord
 
 end
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open CFSG.StandardType
+open Matrix
+
+public lemma a8g_vecMul_a8MonK_succ (v : Fin 4 → ZMod 7) (π : Equiv.Perm (Fin 3))
+    (k : Fin 3 → ZMod 3) (i : Fin 3) :
+    vecMul v (a8MonK π k) (π i).succ = v i.succ * (2 : ZMod 7) ^ (k i).val := by
+  fin_cases i <;>
+    simp [a8MonK, blk, a8MonK3, Matrix.vecMul, dotProduct, Fin.sum_univ_four]
+
+end CFSG.StandardType.A8Coord

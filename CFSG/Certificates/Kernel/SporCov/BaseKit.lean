@@ -19,9 +19,6 @@ theorem fP_zero (a b : G) : fP a b 0 = a := rfl
 
 theorem fP_two (a b : G) : fP a b 2 = b := rfl
 
-private theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 variable {n : ℕ} [MulAction G (Fin n)]
 
 theorem inv_of_left {g : G} {f h : ℕ → ℕ} (hf : ∀ x < n, f x = idx n g x)
@@ -58,7 +55,7 @@ theorem imB_eq : ∀ (w : List ℕ) {x : ℕ}, x < n →
     rw [wE_nil, idx_one]
   | c :: w, x, hx => by
     change strictN (letB fA fAi fB fBi c x) (imB fA fAi fB fBi w) = _
-    rw [strictN_eq, letB_eq hA hAi hB hBi c hx,
+    rw [KS.Ord.strictN_eqO, letB_eq hA hAi hB hBi c hx,
       imB_eq w (idx_lt _ hx), wE_cons, idx_mul]
 
 omit hA hAi hB hBi in

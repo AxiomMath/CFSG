@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.UnitaryONExt
 public import CFSG.LieType.SeitzGeneration.UnitaryTwoPlane
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Fin_2
 
 public section
 
@@ -93,17 +95,9 @@ variable {ω : K}
 @[expose] def dftMat (ω : K) : Matrix (Fin 3) (Fin 3) K :=
   !![1, 1, 1; 1, ω, ω ^ 2; 1, ω ^ 2, ω]
 
-theorem one_add_add_sq_eq_zero (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) : 1 + ω + ω ^ 2 = 0 := by
-  have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω3
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hω1)
-
-theorem ne_zero_of_cube (hω3 : ω ^ 3 = 1) : ω ≠ 0 := by
-  rintro rfl
-  norm_num at hω3
-
 theorem sigma_cube_root (hq : ∀ c : K, c ≠ 0 → σ c * c = 1) (hω3 : ω ^ 3 = 1) :
     σ ω = ω ^ 2 := by
-  have h := hq ω (ne_zero_of_cube hω3)
+  have h := hq ω (RankThree.PartTwo.Sec21.Item21Early3Proof.ne_zero_of_pow_three hω3)
   linear_combination ω ^ 2 * h - σ ω * hω3
 
 theorem sigma_cube_root_sq (hq : ∀ c : K, c ≠ 0 → σ c * c = 1) (hω3 : ω ^ 3 = 1) :

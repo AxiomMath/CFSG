@@ -69,7 +69,7 @@ theorem s16h_sl28_seven_kbar_faithful_on_Z
       rw [hdcen a ha, mul_assoc, mul_inv_cancel, mul_one]
   have hVg : ∀ v ∈ commSub ⊤ Lb, d v ∈ commSub ⊤ Lb := by
     intro v hv
-    have hcomm := CFSG.Quasithin.Asc81c.commSub_map_conj (X := Lb) d
+    have hcomm := s15_Infra_commSub_top_map_conj (X := Lb) d
     have h1 : d v ∈ (commSub ⊤ Lb).map d.toMonoidHom := ⟨v, hv, rfl⟩
     rw [← hcomm, hmapL] at h1
     exact h1
@@ -78,7 +78,7 @@ theorem s16h_sl28_seven_kbar_faithful_on_Z
       commSub (commSub ⊤ Lb ⊓ fixV (Subgroup.zpowers d)) Lb :=
     s16h_coprime_commSub_inf_fixV_eq
       (W := Vtil ⊥ V h.hyp151.isElemAbelian)
-      (hW := s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian)
+      (hW := s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian)
       (Y := Lb) (g := d) (V := commSub ⊤ Lb) hdodd hdcen hVY hVg hgen
   have hCZ : commSub ⊤ Lb ⊓ fixV (Subgroup.zpowers d) ≤ commSub ⊤ Lb ⊓ fixV Lb := by
     rintro v ⟨hvW, hvd⟩

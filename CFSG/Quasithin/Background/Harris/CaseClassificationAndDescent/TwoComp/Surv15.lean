@@ -280,11 +280,6 @@ theorem IsTensorModel.of_ringEquiv {V : Type} [AddCommGroup V] [Module (ZMod 2) 
   simp only [LinearEquiv.trans_apply, zmodEquiv_apply, MulEquiv.trans_apply, hp1, hp2, hmap, hψ]
   simp [Matrix.transpose_map]
 
-theorem statedScalars_sl2_eq_bot {K : Type} [Field K] [CharP K 2] :
-    (StatedScalars (Fin 2) K).subgroupOf
-      (StatedSL 2 K) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
-
 theorem psl2_facts
     {X : Type} [Group X] [Finite X] (hq : CFSG.Open.IsQuasisimple X)
     (hodd : Odd (Nat.card (Subgroup.center X))) {n : ℕ}
@@ -298,7 +293,7 @@ theorem psl2_facts
     have : Group.IsPerfect X := ⟨hq.1⟩
     obtain ⟨φ, -, -, hD⟩ := CFSG.SectionRank.EvenCover.even_linear_perfect_odd_cover_map
       (K := K) (n := 2) le_rfl hodd e
-    rw [← hD, statedScalars_sl2_eq_bot, Subgroup.map_bot]
+    rw [← hD, Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot, Subgroup.map_bot]
   obtain ⟨e⟩ := L2.nonempty_mulEquiv_sl2 hS
   let q : X ≃* (X ⧸ Subgroup.center X) :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
@@ -315,7 +310,7 @@ theorem Setting.tensor15
   have hq : CFSG.Open.IsQuasisimple ↥L := h.hyp.L_comp.2.2
   have hq₂ : CFSG.Open.IsQuasisimple ↥L₂ := h.comp₂.2.2
   have hfin : Finite (GLV V) :=
-    CFSG.Quasithin.Background.Harris.OrdinaryProofs.finite_GLV_of_finite (V := V)
+    SzG11S.M12Vec.finite_glv (V := V)
   obtain ⟨hZ, ⟨eL⟩, hsimp⟩ := psl2_facts hq h.centerL_odd hS
   obtain ⟨φ, -⟩ := h.qe
   have hsimp₂ : IsSimpleGroup ↥L₂ := φ.symm.isSimpleGroup

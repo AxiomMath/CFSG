@@ -49,10 +49,10 @@ private theorem conj_mem_PSub {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hM : M ≤ Subgroup.normalizer (V : Set G)) (hM₀ : M ≤ Subgroup.normalizer (V₀ : Set G))
     {x a : G} (hx : x ∈ F11.CTilde M V₀ V) (ha : a ∈ FourteenTwo.PSub M V₀ V) :
     x⁻¹ * a * x ∈ FourteenTwo.PSub M V₀ V := by
-  have hxM : x ∈ M := cTilde_le_M M V₀ V hx
+  have hxM : x ∈ M := UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hx
   have hxV₀ : x ∈ Subgroup.normalizer (V₀ : Set G) := cTilde_le_normalizer₀ hV hM hx
   have hMnormC : M ≤ Subgroup.normalizer (F11.CTilde M V₀ V : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).1
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).1
       (cTilde_subgroupOf_normal hV hM hM₀)
   obtain ⟨haC, haMC⟩ := Subgroup.mem_inf.1 ha
   obtain ⟨haM, haCV₀⟩ := Subgroup.mem_inf.1 haMC
@@ -92,7 +92,7 @@ theorem le_normalizer_Z0 (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g)
     (hV₀K : ¬ V₀ ≤ KOf M V g) (hn : (UOf M V g).relIndex V = 2) :
     M ≤ normalizer ((Z0Of M V₀ g : Subgroup G) : Set G) := by
   by_contra hnot
-  rw [IsConcreteLE.not_le_iff_exists] at hnot
+  rw [not_le_iff_exists_mem_notMem] at hnot
   obtain ⟨k, hkM, hkNot⟩ := hnot
   have hkD : conjSubgroup (Z0Of M V₀ g) k ≠ Z0Of M V₀ g :=
     fun hconj => hkNot (conjSubgroup_eq_iff_mem_normalizer.1 hconj)
@@ -100,7 +100,7 @@ theorem le_normalizer_Z0 (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g)
   have hxD : conjSubgroup (Z0Of M V₀ g) x ≠ Z0Of M V₀ g := by
     rw [hxDk]
     exact hkD
-  have hxM : x ∈ M := cTilde_le_M M V₀ V hxCT
+  have hxM : x ∈ M := UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hxCT
   have hM : M ≤ Subgroup.normalizer (V : Set G) := le_of_eq h.normalizer_eq.symm
   have hM₀ : M ≤ Subgroup.normalizer (V₀ : Set G) := le_of_eq h.normalizer₀.symm
   have hxN₀ : x ∈ Subgroup.normalizer (V₀ : Set G) :=
@@ -110,10 +110,10 @@ theorem le_normalizer_Z0 (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g)
   obtain ⟨I, hIV, hV₀I, hIrelIndex, haxis⟩ := exists_axis h15 h hV₀K hn
   have hxI : x ∈ Subgroup.normalizer (I : Set G) :=
     mem_normalizer_of_comm_mem hIV hV₀I
-      (FourteenTwo.mem_cTilde_iff_comm.1 hxCT).2.2
+      (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hxCT).2.2
       (by
         simpa only [inv_inv] using
-          (FourteenTwo.mem_cTilde_iff_comm.1 ((F11.CTilde M V₀ V).inv_mem hxCT)).2.2)
+          (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 ((F11.CTilde M V₀ V).inv_mem hxCT)).2.2)
   have hxIiff : ∀ w : G, w ∈ I ↔ x * w * x⁻¹ ∈ I :=
     Subgroup.mem_normalizer_iff.1 hxI
   have hVcomm : IsMulCommutative ↥V := h.elemAbelian.1
@@ -133,7 +133,7 @@ theorem le_normalizer_Z0 (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g)
       Subgroup.relIndex_eq_one.1 h1
     have hDxle : conjSubgroup (Z0Of M V₀ g) x ≤ Z0Of M V₀ g := le_sup_right.trans hle
     have hcard : Nat.card (conjSubgroup (Z0Of M V₀ g) x) = Nat.card (Z0Of M V₀ g) :=
-      E3.card_conjSubgroup (Z0Of M V₀ g) x
+      S153E.card_conjSubgroup153 (Z0Of M V₀ g) x
     have heq : conjSubgroup (Z0Of M V₀ g) x = Z0Of M V₀ g :=
       Subgroup.eq_of_le_of_card_ge hDxle (le_of_eq hcard.symm)
     exact hxD heq
@@ -225,7 +225,7 @@ theorem le_normalizer_Z0 (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g)
         _ = (z₁ * z₂) * v := by group
   have hAV₁ : ∀ a ∈ FourteenTwo.PSub M V₀ V, ∀ v ∈ V, a * v * a⁻¹ * v⁻¹ ∈ V₀ := by
     intro a ha v hv
-    exact (FourteenTwo.mem_cTilde_iff_comm.1 (Subgroup.mem_inf.1 ha).1).2.2 v hv
+    exact (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (Subgroup.mem_inf.1 ha).1).2.2 v hv
   have hNleV : NOf M V g ≤ V := inf_le_left.trans inf_le_left
   have hF : NOf M V g ∈ FourteenTwo.FamV V₀ (⊥ : Subgroup G) V :=
     ⟨hNleV, by rw [sup_comm, ← h.V_eq_V₀_sup_N hV₀K],

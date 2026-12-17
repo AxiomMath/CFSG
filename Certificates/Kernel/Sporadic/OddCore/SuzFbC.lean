@@ -28,8 +28,6 @@ namespace CertificateChecks.KernelSpor.SuzFb
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KS.PEnum
 open CFSG.PSL3Four.Native CertificateChecks.KernelSpor CertificateChecks.KernelSpor.SuzMGF
 
-theorem kSz : szOK 64 7 = true := by quickRfl
-
 theorem kHd : penumHdK (pidn 64 7) SuzFbE.cnt 25920 SuzFbE.T SuzFbE.PL = true := by quickRfl
 
 theorem kG : allN 10 (fun k => Nat.beq (SuzFbE.G k) (SuzABM k)) = true := by quickRfl

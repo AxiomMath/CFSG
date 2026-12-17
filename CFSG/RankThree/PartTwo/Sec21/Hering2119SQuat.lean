@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SPair
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -203,14 +204,6 @@ theorem negE_sq : negE V * negE V = 1 := by
   show -(-v) = v
   rw [neg_neg]
 
-theorem two_elt_mul {G : Type*} [Group G] {a b : G} (hab : Commute a b) {m n : ℕ}
-    (ha : a ^ (2 ^ m) = 1) (hb : b ^ (2 ^ n) = 1) : (a * b) ^ (2 ^ (m + n)) = 1 := by
-  have h1 : a ^ (2 ^ (m + n)) = 1 := by
-    rw [pow_add, pow_mul, ha, one_pow]
-  have h2 : b ^ (2 ^ (m + n)) = 1 := by
-    rw [pow_add, pow_mul', hb, one_pow]
-  rw [hab.mul_pow, h1, h2, one_mul]
-
 theorem two_pow_neg_mul {T : Subgroup (V ≃ₗ[F3] V)} (hT2 : IsPGroup 2 T) {x : V ≃ₗ[F3] V}
     (hx : x ∈ T) : ∃ m : ℕ, (negE V * x) ^ (2 ^ m) = 1 := by
   obtain ⟨k, hk⟩ := two_pow_of_mem hT2 hx
@@ -234,20 +227,6 @@ theorem eq_neg_of_neg_on_range (ε : V →ₗ[F3] V) (hk : ∀ v, ε v = 0 → v
   have h' : negE V (x v) = v := congrArg (fun f : V ≃ₗ[F3] V => f v) h
   rw [negE_apply] at h'
   exact neg_eq_iff_eq_neg.mp h'
-
-theorem q8_mem_T {T : Subgroup (V ≃ₗ[F3] V)} {I J : V ≃ₗ[F3] V} (hI : I ∈ T) (hJ : J ∈ T) :
-    ∀ y ∈ q8 I J, y ∈ T := by
-  intro y hy
-  simp only [q8, List.mem_cons, List.not_mem_nil, or_false] at hy
-  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact T.one_mem
-  · exact hI
-  · exact T.mul_mem hI hI
-  · exact T.mul_mem (T.mul_mem hI hI) hI
-  · exact hJ
-  · exact T.mul_mem hI hJ
-  · exact T.mul_mem (T.mul_mem hI hI) hJ
-  · exact T.mul_mem (T.mul_mem (T.mul_mem hI hI) hI) hJ
 
 theorem quat_rel (ε : V →ₗ[F3] V) (hk : ∀ v, ε v = 0 → v ∈ LinearMap.range ε)
     {T : Subgroup (V ≃ₗ[F3] V)} (hT2 : IsPGroup 2 T) (hTc : ∀ h ∈ T, ∀ v, h (ε v) = ε (h v))
@@ -363,8 +342,8 @@ theorem quat_line [Finite V] (hV : Nat.card V = 81) (ε : V →ₗ[F3] V) (hε :
   obtain ⟨y₂, hy₂, hy₂e⟩ := q8_pre_gen f IK JK yb₂ hyb₂
   have hy₁q := q8g_coe_mem IK JK y₁ hy₁
   have hy₂q := q8g_coe_mem IK JK y₂ hy₂
-  have hy₁T := q8_mem_T hIT hJT _ hy₁q
-  have hy₂T := q8_mem_T hIT hJT _ hy₂q
+  have hy₁T := q8_mem hIT hJT _ hy₁q
+  have hy₂T := q8_mem hIT hJT _ hy₂q
   refine ⟨⟨(y₁ : V ≃ₗ[F3] V), hy₁q, ?_⟩, ⟨(y₂ : V ≃ₗ[F3] V), hy₂q, ?_⟩⟩
   · refine lift_step hV ε hε hk K hcomm u₁ hu₁ hu₁K htrans hord3 hbound T hTK hT2 k I y₁ hkK hIT
       hy₁T (fun w hw => ?_)

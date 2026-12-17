@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofArith
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
 import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofG2Two
 import CFSG.RankThree.PartTwo.Sec21.LangTwisted3ProofD4Even
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -79,7 +81,7 @@ theorem exists_involution_of_trialityD4 {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card 
     with hCwdef
   set Kb := inSubgroup perfectResidual Cw with hKbdef
   have hCw : Cw.map τ.toMonoidHom = Cw := by
-    rw [hCwdef, PartTwo.map_centralizer_singleton τ w, hτw]
+    rw [hCwdef, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv τ w, hτw]
   have hKb : Kb.map τ.toMonoidHom = Kb := by
     rw [hKbdef, PartTwo.map_inSubgroup_perfectResidual τ Cw, hCw]
   have hKbCw : Kb ≤ Cw := by
@@ -92,7 +94,7 @@ theorem exists_involution_of_trialityD4 {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card 
   · exact ⟨v, hv1, hv2, hτv, Subgroup.mem_centralizer_singleton_iff.mp (hKbCw hvK)⟩
   exfalso
   have hcomm : Commute τ (MulAut.conj k) := by
-    have h1 := mul_mulAutConj_mul_inv τ k
+    have h1 := Fischer.mul_conj_mul_inv τ k
     rw [hτk] at h1
     exact mul_inv_eq_iff_eq_mul.mp h1
   have h3 : (τ * (MulAut.conj k)⁻¹) ^ 3 = 1 := by
@@ -131,7 +133,7 @@ theorem kF89D4FixInvEven_holds :
     (fun α hα3 hαin hstd => ?_) hτ3 hτin hτw φ
   rw [Item812Res8.card_of_isoPGLThree hm
     (kF89D4SecondCentEven_holds m hev hm K σ hK hσ α hα3 hαin hstd)]
-  exact Item812Res8.not_dvd_linear (Item812Res8.two_le_two_pow hm)
+  exact Item812Res8.not_dvd_linear (CFSG.two_le_two_pow hm)
 
 theorem kF89D4FixInv_holds :
     KF89D4FixInv := by
@@ -148,6 +150,6 @@ theorem kF89D4FixInv_holds :
       α hα3 hαin with hs | ⟨-, -, -, -, -, -, hP⟩
     · exact absurd hs hstd
     · rw [Item812Res8.card_of_isoPGUThree hm hP]
-      exact Item812Res8.not_dvd_unitary (Item812Res8.two_le_two_pow hm)
+      exact Item812Res8.not_dvd_unitary (CFSG.two_le_two_pow hm)
 
 end CFSG.RankThree.PartTwo.Sec8

@@ -47,39 +47,21 @@ theorem nrm_eq (p : Perm (Fin 16)) : nrm p = p := by
 theorem map_nrm (L : List (Perm (Fin 16))) : L.map nrm = L := by
   rw [List.map_congr_left (g := id) (fun p _ => nrm_eq p), List.map_id]
 
-theorem sh0_R1_not_ge_chk :
-    RhatL0.any (fun p => !(decide (p ∈ R1L))) = true :=
-  Certificates.certificate5059.1
-
 theorem sh0_R1_not_ge :
     ¬ (RsubP0 ≤ R1subP) := by
   intro hle
-  have h := sh0_R1_not_ge_chk
+  have h := CertificateChecks.Batch5059.sh0_R1_not_ge_chk_0
   simp only [List.any_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at h
   obtain ⟨p, hp, hpn⟩ := h
   exact hpn (hle hp)
 
-theorem RhatL1_nodup : RhatL1.Nodup :=
-  Certificates.certificate5059.2.1
-
-theorem RhatL1_length : RhatL1.length = 16 :=
-  Certificates.certificate5059.2.2.1
-
 theorem RsubP1_card :
     Nat.card RsubP1 = 16 := by
-  rw [natCard_eq_length RsubP1 RhatL1 RhatL1_nodup (fun p => Iff.rfl)]
-  exact RhatL1_length
-
-theorem RhatL1_sq_chk :
-    RhatL1.all (fun a => decide (a * a = 1)) = true :=
-  Certificates.certificate5059.2.2.2.1
-
-theorem RhatL1_comm_chk :
-    RhatL1.all (fun a => RhatL1.all fun b => decide (a * b = b * a)) = true :=
-  Certificates.certificate5059.2.2.2.2
+  rw [natCard_eq_length RsubP1 RhatL1 CertificateChecks.Batch5059.RhatL1_nodup_1 (fun p => Iff.rfl)]
+  exact CertificateChecks.Batch5059.RhatL1_length_2
 
 theorem RsubP1_le_Sh1 : RsubP1 ≤ Sh1 := fun p hp => by
-  have h := RsubP1_le_Sh1_chk
+  have h := CertificateChecks.Batch5051.RsubP1_le_Sh1_chk_47
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h p hp
 
@@ -99,8 +81,8 @@ theorem aut1_of_e16
     intro b hb
     obtain ⟨y, -, rfl⟩ := (hmemB b).1 hb
     exact (γ y).2
-  have hsq := RhatL1_sq_chk
-  have hcomm := RhatL1_comm_chk
+  have hsq := CertificateChecks.Batch5059.RhatL1_sq_chk_3
+  have hcomm := CertificateChecks.Batch5059.RhatL1_comm_chk_4
   simp only [List.all_eq_true, decide_eq_true_eq] at hsq hcomm
   have hBcard : Nat.card B = 16 := by
     rw [hB, Subgroup.card_map_of_injective hfinj,

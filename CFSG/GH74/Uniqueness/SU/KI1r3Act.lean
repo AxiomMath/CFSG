@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.KleinFourAutomorphism
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,23 +16,11 @@ theorem perm3_core1 (σ τ : Equiv.Perm (Fin 3)) :
   revert σ τ
   decide
 
-theorem perm3_core2 (τ : Equiv.Perm (Fin 3)) : (∀ a, τ a ≠ a) → τ ^ 3 = 1 := by
-  revert τ
-  decide
-
-theorem perm3_core3 (σ : Equiv.Perm (Fin 3)) : σ * σ = 1 → ∃ a, σ a = a := by
-  revert σ
-  decide
-
-theorem perm3_core4 (τ : Equiv.Perm (Fin 3)) : τ ^ 3 = 1 → τ ≠ 1 → ∀ a, τ a ≠ a := by
-  revert τ
-  decide
-
 theorem perm3_core (σ τ : Equiv.Perm (Fin 3)) :
     (σ * σ = 1 → σ ≠ 1 → (∀ a, τ a ≠ a) → ∀ a, (σ * τ⁻¹ * σ * τ) a ≠ a) ∧
       ((∀ a, τ a ≠ a) → τ ^ 3 = 1) ∧ (σ * σ = 1 → ∃ a, σ a = a) ∧
       (τ ^ 3 = 1 → τ ≠ 1 → ∀ a, τ a ≠ a) :=
-  ⟨perm3_core1 σ τ, perm3_core2 τ, perm3_core3 σ, perm3_core4 τ⟩
+  ⟨perm3_core1 σ τ, s3_cube_of_no_fix τ, perm3_involution_fixed σ, perm3_fpf τ⟩
 
 theorem perm3 {α : Type*} [Fintype α] [DecidableEq α] (hα : Fintype.card α = 3)
     (σ τ : Equiv.Perm α) :

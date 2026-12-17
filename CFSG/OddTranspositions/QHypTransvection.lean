@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Transvection.QTwoSetup
 public import CFSG.Fischer.Pairs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 namespace CFSG.OddTranspositions
@@ -28,11 +30,11 @@ theorem opposite_zpowers_of_orderOf_eq_three
         _ = d⁻¹ * e⁻¹ * d⁻¹ := by rw [← pow_three', hp3]; group
     rw [hei, hdi, h1, hdi, hei]
   refine ⟨hz, fun a ha ha1 => ?_, fun b hb hb1 => ?_⟩
-  · rcases eq_one_or_eq_of_mem_zpowers hdd ha with rfl | rfl
+  · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hdd ha with rfl | rfl
     · exact absurd rfl ha1
     refine ⟨e, Subgroup.mem_zpowers e, hne e he, ?_⟩
     rw [conjSub_zpowers, conjSub_zpowers, key]
-  · rcases eq_one_or_eq_of_mem_zpowers hee hb with rfl | rfl
+  · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hee hb with rfl | rfl
     · exact absurd rfl hb1
     refine ⟨d, Subgroup.mem_zpowers d, hne d hd, ?_⟩
     rw [conjSub_zpowers, conjSub_zpowers, key]
@@ -49,12 +51,12 @@ theorem transvectionHyp_of_qHyp (h : QHyp H D) :
     exact ⟨fun hde => Pair.mem_of_isConj hP hd hde, fun he => Pair.isConj hP hd he⟩
   have hcardΔ : ∀ A ∈ Δ, Nat.card A = 2 := by
     rintro A ⟨d, hd, rfl⟩
-    exact card_zpowers_eq_two (hmul d hd) (hne d hd)
+    exact card_zpowers_of_involution (hmul d hd) (hne d hd)
   have hz_inj : ∀ {x y : H}, x ∈ D → y ∈ D →
       Subgroup.zpowers x = Subgroup.zpowers y → x = y := by
     intro x y hx hy hxy
     have hmem : x ∈ Subgroup.zpowers y := hxy ▸ Subgroup.mem_zpowers x
-    rcases eq_one_or_eq_of_mem_zpowers (hmul y hy) hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (hmul y hy) hmem with h1 | h1
     · exact absurd h1 (hne x hx)
     · exact h1
   have hnebot : ∀ A ∈ Δ, A ≠ ⊥ := by
@@ -86,7 +88,7 @@ theorem transvectionHyp_of_qHyp (h : QHyp H D) :
         rw [hD₀]
         exact isConj_iff.2 ⟨g, rfl⟩
     · rintro A ⟨d, hd, rfl⟩ a ha
-      rcases eq_one_or_eq_of_mem_zpowers (hmul d hd) ha with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (hmul d hd) ha with h1 | h1
       · rw [h1]
         exact one_mul 1
       · rw [h1]

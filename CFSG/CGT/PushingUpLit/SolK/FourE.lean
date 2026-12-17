@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.FourD
 public import CFSG.CGT.PushingUpLit.SolK.FourC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -115,7 +117,7 @@ theorem normalizer_E_le_M (hT : TightData S) (hQe : QElem S) (hR : RSmall S) {w 
       (fun p hp => Subgroup.mem_centralizer_iff.1 hz.2 p hp)
   have hB : Subgroup.zpowers (w * r) ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
   have hB2 : IsPGroup 2 (Subgroup.zpowers (w * r)) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 hxQ)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 hxQ)
   have hcons := centralizer_two_constrained S.hyp.charTwo hB hB2
   have hxE : w * r ∈ E := by
     have hxK : w * r ∈ CGOf (w * r) := S.Q_le_CGOf hT hxQ hxQ
@@ -147,7 +149,7 @@ theorem normalizer_E_le_M (hT : TightData S) (hQe : QElem S) (hR : RSmall S) {w 
   have hnormTE : ∀ g ∈ Subgroup.normalizer (E : Set G),
       ∀ t ∈ pCoreOf 2 (Subgroup.centralizer (E : Set G)),
         g * t * g⁻¹ ∈ pCoreOf 2 (Subgroup.centralizer (E : Set G)) := fun g hg t ht =>
-    pCoreOf_normalized_of_normal (fun n' hn' k hk => centralizer_normalized hn' hk) hg ht
+    pCoreOf_normalized_of_normal (fun n' hn' k hk => HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hn' hk) hg ht
   have hTE : pCoreOf 2 (Subgroup.centralizer (E : Set G)) = TOf M (w * r) := by
     apply le_antisymm
     ·
@@ -155,7 +157,7 @@ theorem normalizer_E_le_M (hT : TightData S) (hQe : QElem S) (hR : RSmall S) {w 
       have hTEC : TE ≤ Subgroup.centralizer (E : Set G) := pCoreOf_le_self _
       have hUM : TE ≤ M := hTEC.trans hCEM
       have hUC : TE ≤ CMOf M (w * r) := fun t ht => hmemC t (hTEC ht)
-      have hU2 : IsPGroup 2 ↥TE := isPGroup_pCoreOf' _
+      have hU2 : IsPGroup 2 ↥TE := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _
       have hUn : ∀ τ ∈ altOn (vsupp (S.D.β ⟨w, hw⟩)), ∀ (c : G) (hcM : c ∈ M),
           S.θ ⟨c, hcM⟩ = τ → ∀ u ∈ TE, c * u * c⁻¹ ∈ TE := by
         intro τ hτ c hcM hcτ u hu

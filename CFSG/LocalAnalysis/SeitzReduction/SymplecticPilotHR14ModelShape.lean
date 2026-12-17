@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelPiece
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14PartnerModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,18 +16,13 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (blockSwapJ)
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupEvenCanonical (matrixIsometryGroup
   mem_matrixIsometryGroup)
 open CFSG.ComponentClassification.UnbalancedCatalog (mem_matrixIsometryGroup_iff_inverseTranspose
-  sq_injective_of_charTwo dotProduct_mulVec_self_eq_zero)
+  dotProduct_mulVec_self_eq_zero)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OutcomeLocal (blockSwapIsometryEquivStatedSp)
 
 section Matrices
 
 variable {m : ℕ} {F : Type} [Field F] [CharP F 2]
-
-omit [CharP F 2] in
-theorem mulVec_dotProduct_eq_dotProduct_transpose (g : Matrix (Fin m) (Fin m) F) (v w : Fin m → F) :
-    (g *ᵥ v) ⬝ᵥ w = v ⬝ᵥ (gᵀ *ᵥ w) := by
-  rw [dotProduct_comm, dotProduct_mulVec, ← mulVec_transpose, dotProduct_comm]
 
 theorem dotProduct_add_single_mulVec_self {J : Matrix (Fin m) (Fin m) F} (hJs : Jᵀ = J)
     (hJd : ∀ i, J i i = 0) (b : Fin m) (x : Fin m → F) :
@@ -41,7 +40,7 @@ theorem row_eq_of_isometry_add_single {J : Matrix (Fin m) (Fin m) F} (hJs : Jᵀ
     rw [mulVec_dotProduct_eq_dotProduct_transpose, mulVec_mulVec, mulVec_mulVec, hg]
   rw [dotProduct_add_single_mulVec_self hJs hJd, dotProduct_add_single_mulVec_self hJs hJd]
     at h1
-  have h2 := sq_injective_of_charTwo h1
+  have h2 := eq_of_sq_eq_sq h1
   rw [mulVec_single_one, col_apply] at h2
   rw [h2, Pi.single_apply, Matrix.one_apply]
 
@@ -220,7 +219,7 @@ theorem conj_siegDiag_mul_graph_sq (hn : 2 ≤ n) (p : Fin n) :
   set z := spModelPSL n F (siegDiag F p 1) with hz
   set β := conjAut (2 * n) F (spBlockSwapGL n F) * dualAut (2 * n) F with hβ
   have hβz : β z = z := conjAut_dualAut_spModelPSL hn coe_spBlockSwapGL _
-  have hcomm : β * MulAut.conj z = MulAut.conj z * β := by rw [mulAut_mul_conj_eq_conj_apply_mul, hβz]
+  have hcomm : β * MulAut.conj z = MulAut.conj z * β := by rw [aut_mul_conj, hβz]
   have hz2 : z * z = 1 := by rw [hz, ← map_mul, siegDiag_one_mul_self, map_one]
   have hβ2 : β ^ 2 = 1 :=
     CFSG.ComponentClassification.UnbalancedCatalog.pureGraph_sq isCanonicalGram_spBlockSwapGL
@@ -420,22 +419,6 @@ theorem map_statedSpMap_centralizer_siegDiag (σ : K ≃+* F) (p : Fin n) :
 end FieldMap
 
 section Row
-
-theorem mulAut_congr_trans_apply {X Y Z : Type*} [Group X] [Group Y] [Group Z] (e₁ : X ≃* Y)
-    (e₂ : Y ≃* Z) (γ : MulAut X) :
-    MulAut.congr (e₁.trans e₂) γ = MulAut.congr e₂ (MulAut.congr e₁ γ) := by
-  ext x
-  simp [MulAut.congr_apply]
-
-theorem mulAut_congr_congr_symm_apply {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (γ : MulAut Y) :
-    MulAut.congr e (MulAut.congr e.symm γ) = γ := by
-  ext x
-  simp [MulAut.congr_apply]
-
-theorem mulAut_congr_symm_congr_apply {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (γ : MulAut X) :
-    MulAut.congr e.symm (MulAut.congr e γ) = γ := by
-  ext x
-  simp [MulAut.congr_apply]
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [Finite K]
   [CharP K 2]

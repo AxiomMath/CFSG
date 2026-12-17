@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P43fE24
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,37 +16,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1.Bk
   CFSG.LieType.SteinbergBR.SmallAlt
 
 variable {G : Type} [Group G] {x : G} {K T S : Subgroup G} {a z : G} {psi : G → Perm (Fin 7)}
-
-omit [Group G] in
-theorem mem_normalizer_of_map_le {G : Type} [Group G] [Finite G] {H : Subgroup G} {n : G}
-    (h : ∀ h ∈ H, n * h * n⁻¹ ∈ H) : n ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj n).toMonoidHom ≤ H := by
-    rintro _ ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using h y hy
-  have hcard : Nat.card ↥(H.map (MulAut.conj n).toMonoidHom) = Nat.card ↥H :=
-    Subgroup.card_map_of_injective (MulAut.conj n).injective
-  have heq : H.map (MulAut.conj n).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hcard])
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact h y hy
-  · intro hy
-    have : n * y * n⁻¹ ∈ H.map (MulAut.conj n).toMonoidHom := by rw [heq]; exact hy
-    obtain ⟨w, hw, hwe⟩ := this
-    have : w = y := by
-      have h1 : n * w * n⁻¹ = n * y * n⁻¹ := by simpa [MulAut.conj_apply] using hwe
-      exact mul_left_cancel (mul_right_cancel h1)
-    rw [← this]
-    exact hw
-
-omit [Group G] in
-theorem mem_sup_mul_of_le_normalizer {G : Type} [Group G] {S X : Subgroup G}
-    (h : S ≤ normalizer (X : Set G)) {g : G} (hg : g ∈ S ⊔ X) : ∃ s ∈ S, ∃ t ∈ X, g = s * t := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right S X h] at hg
-  obtain ⟨s, hs, t, ht, rfl⟩ := Set.mem_mul.1 hg
-  exact ⟨s, hs, t, ht, rfl⟩
 
 theorem a7P_rho' {g : Perm (Fin 7)} (hg : (g = a7P 2 ∨ g = a7P 3) ∨ (g = a7P 6 ∨ g = a7P 7)) :
     ∃ ρ : Perm (Fin 7), sign ρ = 1 ∧ ρ * a7P 1 * ρ⁻¹ = g ∧ ρ * g * ρ⁻¹ = a7P 1 * g := by
@@ -61,7 +34,7 @@ include F
 theorem mem_normalizer_Y {c : G} (hc : c ∈ centralizer ({x} : Set G)) :
     c ∈ normalizer (pPrimeCoreOf 2 K : Set G) := by
   have h1 : c ∈ normalizer (K : Set G) := by
-    refine mem_normalizer_of_two_sided (fun k hk => F.K_norm c hc k hk) (fun k hk => ?_)
+    refine mem_normalizer_of_conj' (fun k hk => F.K_norm c hc k hk) (fun k hk => ?_)
     have := F.K_norm c⁻¹ ((centralizer ({x} : Set G)).inv_mem hc) k hk
     simpa using this
   exact TwoThin.mem_normalizer_pPrimeCoreOf h1
@@ -76,7 +49,7 @@ theorem isSylowOf_sup_Y [Finite G] {B : Subgroup G} (hB : IsPGroup 2 ↥B)
   have hfac := C3.Layer1.Back.Setup91.factorization_two_card_sup hBY
     (by rw [hinf, Subgroup.card_bot]; exact odd_one)
   have hY : (Nat.card ↥(pPrimeCoreOf 2 K)).factorization 2 = 0 :=
-    C3.Layer1.Back.Setup91.factorization_two_of_odd (TwoThin.card_pPrimeCoreOf_odd K)
+    factorization_two_of_odd (Stage2.Signalizer.L52Two.odd_card_O K)
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hB
   have hle : B ≤ B ⊔ pPrimeCoreOf 2 K := le_sup_left
   refine CFSG.ABGLocalTools.isSylowOf_of_card hle ?_
@@ -142,10 +115,10 @@ theorem frat_lift [Finite G] {D : Subgroup G} (hD : IsFourSub (T ⊓ K) D)
         _ = psi (u * (z * u)) := (F.psi_mul u (hDC u hu) (z * u) (hDC _ hzuD)).symm
         _ = psi z := by rw [hzu_eq]
   have hDaP : ∀ q ∈ conjugate D a, q ∈ conjugate (T ⊓ K) a := fun q hq => by
-    rw [mem_conjugate_iff'] at hq ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hq ⊢
     exact hD.1 hq
   have hqpsi : ∀ q ∈ conjugate D a, psi q = 1 := fun q hq => by
-    have h1 : a * q * a⁻¹ ∈ D := mem_conjugate_iff'.1 hq
+    have h1 : a * q * a⁻¹ ∈ D := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hq
     have h2 := hθ _ h1
     have e : a⁻¹ * (a * q * a⁻¹) * a = q := by group
     rwa [e] at h2
@@ -169,14 +142,14 @@ theorem frat_lift [Finite G] {D : Subgroup G} (hD : IsFourSub (T ⊓ K) D)
   have hBC : B ≤ centralizer ({x} : Set G) := by
     refine sup_le (fun d hd => hDC d hd) (fun q hq => hqC q hq)
   have hBel : CFSG.IsElementaryAbelian 2 ↥B := by
-    have hDa_el : CFSG.IsElementaryAbelian 2 ↥(conjugate D a) := isElementaryAbelian_conjugate hD.2.1 a
+    have hDa_el : CFSG.IsElementaryAbelian 2 ↥(conjugate D a) := Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hD.2.1 a
     exact isElementaryAbelian_sup_of_commute hD.2.1 hDa_el
       (fun d hd d' hd' => F.core.comm_P_conj d (hD.1 hd) d' (hDaP d' hd'))
   have hBp : IsPGroup 2 ↥B := CFSG.IsElementaryAbelian.isPGroup 2 _
   have hkB : ∀ b ∈ B, k * b * k⁻¹ ∈ B ⊔ Y := by
     intro b hb
     obtain ⟨d, hd, q, hq, rfl⟩ :=
-      CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp
         (fun d hd q hq => F.core.comm_P_conj d (hD.1 hd) q (hDaP q hq)) hb
     obtain ⟨d₂, hd₂, hy₁⟩ := hDimg d hd
     have e : k * (d * q) * k⁻¹ = (k * d * k⁻¹ * d₂⁻¹) * d₂ * ((k * q * k⁻¹ * q⁻¹) * q) := by group
@@ -197,9 +170,9 @@ theorem frat_lift [Finite G] {D : Subgroup G} (hD : IsFourSub (T ⊓ K) D)
     have := hgW hmem
     have e : g * k * b * (g * k)⁻¹ = g * (k * b * k⁻¹) * g⁻¹ := by group
     rwa [e]
-  refine ⟨g * k, mem_normalizer_of_map_le (fun b hb => hn b hb), ?_⟩
+  refine ⟨g * k, mem_normalizer_of_forall_conj_mem (fun b hb => hn b hb), ?_⟩
   have hBY : B ≤ normalizer (Y : Set G) := fun b hb => F.mem_normalizer_Y (hBC hb)
-  obtain ⟨b₁, hb₁, y₁, hy₁, hg⟩ := mem_sup_mul_of_le_normalizer hBY hgBY
+  obtain ⟨b₁, hb₁, y₁, hy₁, hg⟩ := mem_sup_decomp hBY hgBY
   have hzB : z ∈ B := Subgroup.mem_sup_left hzD
   have huB : u ∈ B := Subgroup.mem_sup_left hu
   have hmB : (g * k) * z * (g * k)⁻¹ ∈ B := hn z hzB

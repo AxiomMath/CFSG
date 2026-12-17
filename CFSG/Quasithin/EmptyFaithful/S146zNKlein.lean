@@ -61,7 +61,7 @@ theorem CCtx.sigma_apply (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s)
   have e1 : secRho hXZ hXU ⟨kx, hkxX⟩ = c.hSec.rho ⟨kx, hkx⟩ := (hρ kx hkx).symm
   rw [hxkx, e1, hσρ]
   have hcoe : ((conjAct K ⟨s⁻¹, hnuK⟩ ⟨kx, hkx⟩ : ↥K) : G) = s⁻¹ * kx * s := by
-    have := conjAct_apply_coe' K ⟨s⁻¹, hnuK⟩ ⟨kx, hkx⟩
+    have := AutOn.coe_conjAct_apply K ⟨s⁻¹, hnuK⟩ ⟨kx, hkx⟩
     simpa using this
   have hkxsK : s⁻¹ * kx * s ∈ K := hcoe ▸ (conjAct K ⟨s⁻¹, hnuK⟩ ⟨kx, hkx⟩).2
   have e2 : c.hSec.rho (conjAct K ⟨s⁻¹, hnuK⟩ ⟨kx, hkx⟩) =
@@ -96,14 +96,14 @@ theorem CCtx.act_eq_of_fix (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {
   have hXZ : X ≤ Subgroup.normalizer (Zz : Set G) := inf_le_left
   have hXU : X ≤ Subgroup.normalizer (U₁ : Set G) := inf_le_right
   have hKX : K ≤ X := fun k hk => ⟨c.hSec.KZ hk, c.hSec.KU hk⟩
-  have hxX : x ∈ X := ⟨hxZ, mem_normalizer_of_conjSub_eq hx₁⟩
-  have hyX : y ∈ X := ⟨hyZ, mem_normalizer_of_conjSub_eq hy₁⟩
+  have hxX : x ∈ X := ⟨hxZ, SBc13.mem_normalizer_of_conjSub_eq_self hx₁⟩
+  have hyX : y ∈ X := ⟨hyZ, SBc13.mem_normalizer_of_conjSub_eq_self hy₁⟩
   have hxsX : s⁻¹ * x * s ∈ X :=
     ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hsZ) hxZ) hsZ,
-      mem_normalizer_of_conjSub_eq (c.conjSub_s_inner S hxK hxU hxZ hx₁)⟩
+      SBc13.mem_normalizer_of_conjSub_eq_self (c.conjSub_s_inner S hxK hxU hxZ hx₁)⟩
   have hysX : s⁻¹ * y * s ∈ X :=
     ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hsZ) hyZ) hsZ,
-      mem_normalizer_of_conjSub_eq (c.conjSub_s_inner S hyK hyU hyZ hy₁)⟩
+      SBc13.mem_normalizer_of_conjSub_eq_self (c.conjSub_s_inner S hyK hyU hyZ hy₁)⟩
   have hσx := c.sigma_apply S hσρ hXZ hXU hKX hxK hxU hxZ hx₁ hxX hxsX
   have hσy := c.sigma_apply S hσρ hXZ hXU hKX hyK hyU hyZ hy₁ hyX hysX
   set a := secRho hXZ hXU ⟨x, hxX⟩ with ha
@@ -142,7 +142,7 @@ theorem CCtx.act_eq_of_fix (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {
     exact hB _ hu₂
   have hel := c.hSec.isElemAbelian_tilde
   have hab : a = b := fix_injective (W := ↥(tildeOf Zz U₁))
-    (fun p q => Subtype.ext (isElemAbelian_comm hel p.2 q.2))
+    (fun p q => Subtype.ext (StandardType.a8nr_comm_of_mem hel p.2 q.2))
     (fun p => Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel p.2))
     c.hSec.card_tilde σ hσout ha2 hb2 ha1 hb1 hF hFσ
   have htriv : ∀ w ∈ U₁, (x⁻¹ * y) * w * (x⁻¹ * y)⁻¹ * w⁻¹ ∈ Zz :=

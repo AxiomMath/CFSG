@@ -113,7 +113,7 @@ theorem Std81.exists_S₁ (s : Std81 T T₁) (hInd : SimpleCaseUpTo (Nat.card G)
       have hnil : Group.IsNilpotent ↥S₁ := hS₁2.isNilpotent
       have hlt : Q' < Subgroup.normalizer (Q' : Set ↥S₁) :=
         Group.normalizerCondition_of_isNilpotent Q' hQ'lt
-      obtain ⟨n, hn, hnQ'⟩ := (IsConcreteLE.lt_iff_le_and_exists.1 hlt).2
+      obtain ⟨n, hn, hnQ'⟩ := (lt_iff_le_and_exists_mem_notMem.1 hlt).2
       have hnS : (n : G) ∈ S₁ := n.2
       have hnB : (n : G) ∉ B := fun hnB => hnQ' (Subgroup.mem_subgroupOf.2 ⟨hnS, hnB⟩)
       have hnorm : ∀ q ∈ S₁ ⊓ B, (n : G) * q * (n : G)⁻¹ ∈ S₁ ⊓ B := by
@@ -140,7 +140,7 @@ theorem Std81.exists_S₁ (s : Std81 T T₁) (hInd : SimpleCaseUpTo (Nat.card G)
         Yc_conj_le (n : G) c₁
       have hYconj : Y ≤ conjSubgroup (n : G) Y := heq.le.trans hle2
       have heq2 : Y = conjSubgroup (n : G) Y :=
-        Subgroup.eq_of_le_of_card_ge hYconj (by rw [card_conjSubgroup])
+        Subgroup.eq_of_le_of_card_ge hYconj (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup])
       have hsN : (n : G) ∈ Subgroup.normalizer (Y : Set G) :=
         mem_normalizer_of_conjSubgroup_eq heq2.symm
       have hcent := s.centralizes_of_normalizes hY.ugen_le hY.gen e (hS₁C hnS) hsN

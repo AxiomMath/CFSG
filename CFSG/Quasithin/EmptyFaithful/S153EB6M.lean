@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G64PermAut
 public import CFSG.Quasithin.EmptyFaithful.S153EB6H
 public import CFSG.Quasithin.EmptyFaithful.S153EB6J
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -152,7 +154,7 @@ theorem modelFacts_of_perm [Finite V] {G Kb : Subgroup (MulAut V)} {a : MulAut V
   obtain ⟨π₀, hπ₀⟩ := hreal
   let π : Equiv.Perm (Fin n) →* ↥G := π₀
   have hπ : (G64.permModel n Z).RealizesVia G ⊤ ⊥ π := hπ₀
-  have hinj : Function.Injective π := G64.RealizesVia.injective_of_faithful' hF hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on hF hπ
   refine ⟨fun p => exists_three_fix_of_mt hI.mt hI.big p,
     simple_core_of_perm hn π hπ.1 hinj hI.sq hI.perf hI.KbG, Or.inr ?_⟩
   have hsw := G64.isSwap_of_realization hn hZ hπ hinj hI.aG hI.card
@@ -172,13 +174,13 @@ theorem modelFacts_of_perm [Finite V] {G Kb : Subgroup (MulAut V)} {a : MulAut V
     simp only [Finset.mem_erase, Finset.mem_univ, and_true] at h₁ h₂ h₃
     exact ⟨c₁, c₂, c₃, h12, h13, h23, ⟨h₁.2, h₁.1⟩, ⟨h₂.2, h₂.1⟩, ⟨h₃.2, h₃.1⟩⟩
   set τ : Equiv.Perm (Fin n) := Equiv.swap c₁ c₂ * Equiv.swap c₂ c₃ with hτ
-  have hτ3 : τ ^ 3 = 1 := cyc3_pow h12 h13 h23
+  have hτ3 : τ ^ 3 = 1 := swap_mul_swap_cube h12 h13 h23
   have hτcomm : τ * σ = σ * τ := by
     rw [hσ, hτ]
     have e1 : Equiv.swap c₁ c₂ * Equiv.swap x y = Equiv.swap x y * Equiv.swap c₁ c₂ :=
-      G64.swap_mul_swap_comm_of_ne hc₁.1 hc₁.2 hc₂.1 hc₂.2
+      Permutation.SymmetricCoxeter.swap_mul_swap_comm hc₁.1 hc₁.2 hc₂.1 hc₂.2
     have e2 : Equiv.swap c₂ c₃ * Equiv.swap x y = Equiv.swap x y * Equiv.swap c₂ c₃ :=
-      G64.swap_mul_swap_comm_of_ne hc₂.1 hc₂.2 hc₃.1 hc₃.2
+      Permutation.SymmetricCoxeter.swap_mul_swap_comm hc₂.1 hc₂.2 hc₃.1 hc₃.2
     rw [mul_assoc, e2, ← mul_assoc, e1, mul_assoc]
   have hτne : τ ≠ 1 := by
     intro h1

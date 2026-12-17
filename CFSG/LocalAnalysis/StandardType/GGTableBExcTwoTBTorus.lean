@@ -6,6 +6,12 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBF4Torus
 public import CFSG.LocalAnalysis.StandardType.GGTableBE6TwoTBSec
 public import CFSG.LieType.Chevalley.WeylRootTransport
 public import CFSG.RankThree.CentralCover.SteinbergBNReflectionNormalizers
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 
 public section
 
@@ -20,30 +26,22 @@ section Two
 
 variable {K : Type} [Field K]
 
-theorem two_eq_zero_of_card_two (hK : Nat.card K = 2) : (2 : K) = 0 := by
-  rcases eq_zero_or_eq_one_of_card_eq_two hK (2 : K) with h | h
-  · exact h
-  · exfalso
-    have h1 : (1 : K) + 1 = 1 := by rw [one_add_one_eq_two, h]
-    have h0 : (1 : K) = 0 := by linear_combination h1
-    exact one_ne_zero h0
-
 theorem mat_eq_of_pow_three (hK : Nat.card K = 2) (M : Matrix (Fin 2) (Fin 2) K)
     (hdet : M.det = 1) (h3 : M * M * M = 1) (h1 : M ≠ 1) :
     M = !![0, 1; 1, 1] ∨ M = !![1, 1; 1, 0] := by
-  have h2 := two_eq_zero_of_card_two hK
-  have key := eq_zero_or_eq_one_of_card_eq_two hK
+  have h2 := HardMathSupport.Timmesfeld.CrossChar.two_eq_zero_of_card hK
+  have key := eq_zero_or_eq_one_of_card hK
   rw [Matrix.det_fin_two] at hdet
   rw [Matrix.eta_fin_two M] at h3 h1 ⊢
   rcases key (M 0 0) with a | a <;> rcases key (M 0 1) with b | b <;>
     rcases key (M 1 0) with c | c <;> rcases key (M 1 1) with d | d <;>
     simp only [a, b, c, d] at hdet h3 h1 ⊢ <;>
     simp [one_add_one_eq_two, h2,
-      TableBF4Two.neg_one_eq_one_of_two h2, Matrix.one_fin_two] at hdet h3 h1 ⊢
+      CFSG.neg_one_eq_one_of_two h2, Matrix.one_fin_two] at hdet h3 h1 ⊢
 
 theorem sl2_eq_of_pow_three (hK : Nat.card K = 2) (A : SL2 K) (h3 : A ^ 3 = 1) (h1 : A ≠ 1) :
     A = uSL 1 * vSL 1 ∨ A = (uSL 1 * vSL 1)⁻¹ := by
-  have h2 := two_eq_zero_of_card_two hK
+  have h2 := HardMathSupport.Timmesfeld.CrossChar.two_eq_zero_of_card hK
   have hdet : (A : Matrix (Fin 2) (Fin 2) K).det = 1 := Matrix.SpecialLinearGroup.det_coe A
   have h3M : (A : Matrix (Fin 2) (Fin 2) K) * A * A = 1 := by
     have := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K)) h3
@@ -56,7 +54,7 @@ theorem sl2_eq_of_pow_three (hK : Nat.card K = 2) (A : SL2 K) (h3 : A ^ 3 = 1) (
   rcases mat_eq_of_pow_three hK _ hdet h3M h1M with h | h
   · left
     apply Subtype.ext
-    rw [h, TableBF4Two.coe_S0 h2]
+    rw [h, TableBExc.E6Three.coe_uvSL h2]
   · right
     have hinv : (uSL 1 * vSL 1 : SL2 K)⁻¹ = (uSL 1 * vSL 1) ^ 2 := by
       rw [inv_eq_iff_mul_eq_one, ← pow_succ', show (2 : ℕ) + 1 = 3 from rfl, hS3]
@@ -65,12 +63,6 @@ theorem sl2_eq_of_pow_three (hK : Nat.card K = 2) (A : SL2 K) (h3 : A ^ 3 = 1) (
     rw [h, TableBF4Two.coe_S0_sq h2]
 
 end Two
-
-theorem zmod3_mul_self_of_ne_zero : ∀ k : ZMod 3, k ≠ 0 → k * k = 1 := by decide
-
-theorem zmod3_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
-theorem zmod3_two_mul_eq_zero : ∀ z : ZMod 3, 2 * z = 0 → z = 0 := by decide
 
 theorem zmod3_val_one : (Multiplicative.toAdd (Multiplicative.ofAdd (1 : ZMod 3))).val = 1 := rfl
 
@@ -313,15 +305,15 @@ theorem map_conj_nW_rootSubgroup (τ : Tag) (K : Type) [Field K] (w : List (Fin 
 
 theorem rootSL2_range_neg (τ : Tag) (K : Type) [Field K] {α : Fin τ.rank → ℤ}
     (hα : IsRoot τ α) : (rootSL2 τ K (-α)).range = (rootSL2 τ K α).range := by
-  rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (CFSG.LieType.Chevalley.IsRoot.neg hα),
-    CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hα, neg_neg, sup_comm]
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq (CFSG.LieType.Chevalley.IsRoot.neg hα),
+    ComponentClassification.ExcSelector.range_rootSL2_eq hα, neg_neg, sup_comm]
 
 theorem map_conj_nW_rootSL2_range (τ : Tag) (K : Type) [Field K] (w : List (Fin τ.rank))
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
     (rootSL2 τ K α).range.map (MulAut.conj (nW τ K w)).toMonoidHom =
       (rootSL2 τ K (wAct τ w α)).range := by
-  rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hα,
-    CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (isRoot_wAct hα w), Subgroup.map_sup,
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq hα,
+    ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_wAct hα w), Subgroup.map_sup,
     map_conj_nW_rootSubgroup τ K w hα,
     map_conj_nW_rootSubgroup τ K w (CFSG.LieType.Chevalley.IsRoot.neg hα), wAct_neg]
 
@@ -396,7 +388,7 @@ theorem conj_nWA_tGen (hK : Nat.card K = 2) (F : OrthFrame τ d) {w : List (Fin 
     rfl
   · refine ⟨2, by decide, ?_⟩
     apply Subtype.ext
-    rw [h, S0_inv_eq_sq (two_eq_zero_of_card_two hK), map_pow, tC_apply, zmod3_val_two,
+    rw [h, S0_inv_eq_sq (HardMathSupport.Timmesfeld.CrossChar.two_eq_zero_of_card hK), map_pow, tC_apply, zmod3_val_two,
       Subgroup.coe_pow]
     rfl
 
@@ -435,7 +427,7 @@ theorem tGen_mem_of_tC_mem (F : OrthFrame τ d) {a : Fin (d + 1)}
     (h : tC K F a (Multiplicative.ofAdd k) ∈ E') : tGen K F a ∈ E' := by
   have h1 : tC K F a (Multiplicative.ofAdd k) ^ k.val = tGen K F a := by
     rw [← map_pow, ← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_zmod_val,
-      zmod3_mul_self_of_ne_zero k hk]
+      zmod3_sq_eq_one k hk]
     exact tC_one F a
   rw [← h1]
   exact E'.pow_mem h _
@@ -480,7 +472,7 @@ theorem irreducible_frame (hK : Nat.card K = 2) (F : OrthFrame τ d) {w₁ w₂ 
     exact E'.mul_mem hxE (E'.inv_mem hc)
   have hcne : reflCoeff i v ≠ 0 := by
     rw [reflCoeff_apply]
-    exact mul_ne_zero zmod3_two_ne_zero hi
+    exact mul_ne_zero two_ne_zero_z3 hi
   have hS1 : tGen K F i ∈ E' := tGen_mem_of_tC_mem F hcne hc'
   have hcl₁ : ∀ a, tGen K F a ∈ E' → tGen K F (π₁ a) ∈ E' := by
     intro a ha
@@ -556,7 +548,7 @@ theorem schur_frame (hK : Nat.card K = 2) (F : OrthFrame τ d) {w₁ w₂ : List
     have hj := congrFun hinj j
     simp only [Pi.sub_apply, Pi.smul_apply, reflCoeff_apply, Pi.single_eq_same, smul_eq_mul,
       mul_one] at hj
-    apply zmod3_two_mul_eq_zero
+    apply quat_two_mul_eq_zero
     linear_combination hj
   have hdiag : ∀ a, fE (Pi.single a 1) = Pi.single a (c a) := by
     intro a

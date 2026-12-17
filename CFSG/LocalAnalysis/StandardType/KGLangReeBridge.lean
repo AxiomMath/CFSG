@@ -16,19 +16,11 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.HardMathSupport.C14Exc CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Ree CFSG.RankThree.PartOne.TCX.Ree
 
-private lemma kgLangReeBridgeAux_pow_apply (G : Type*) [Group G] (e : MulAut G) (n : ℕ) :
-    ∀ x : G, ((e ^ n : MulAut G) : G → G) x = e^[n] x := by
-  induction n with
-  | zero => intro x; rfl
-  | succ n ih =>
-    intro x
-    rw [pow_succ, MulAut.mul_apply, ih, Function.iterate_succ_apply]
-
-private lemma kgLangReeBridgeAux_endPow_toMonoidHom (G : Type*) [Group G] (e : MulAut G) (n : ℕ) :
+public lemma kgLangReeBridgeAux_endPow_toMonoidHom (G : Type*) [Group G] (e : MulAut G) (n : ℕ) :
     endPow e.toMonoidHom n = ((e ^ n).toMonoidHom : G →* G) := by
   ext x
   rw [endPow_apply]
-  simpa using (kgLangReeBridgeAux_pow_apply G e n x).symm
+  simpa using (kgLangReeAsmAux_pow_apply G e n x).symm
 
 private lemma kgLangReeBridgeAux_Fr_pow_xElement {L : Type}
     [Field L] [CharP L 2] (C : ReeClosure L) (k : ℕ) (i : Fin ReeTag.F4.tag.rank) (c : L) :

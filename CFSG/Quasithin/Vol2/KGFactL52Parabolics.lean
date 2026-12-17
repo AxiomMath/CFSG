@@ -22,12 +22,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActual
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -44,7 +42,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -56,7 +53,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -91,7 +90,7 @@ theorem QF_le_iff {s t : Finset ℕ} (ht : ∀ i ∈ t, 1 ≤ i ∧ i < 5) : QF 
   exact (refl_mem_QF h1 h5).1 (h ((refl_mem_QF h1 h5).2 his)) hi
 
 theorem U_le_QF (s : Finset ℕ) : unitriangular 5 (ZMod 2) ≤ QF s :=
-  BinaryParabolic.unitriangular_le_flagStabilizer _
+  KG1297.unitriangular_le_flag _
 
 theorem QF_full : QF {1, 2, 3, 4} = unitriangular 5 (ZMod 2) := by
   rw [QF, ← BinaryParabolic.flagStabilizer_Icc (n := 5)]
@@ -100,18 +99,6 @@ theorem QF_full : QF {1, 2, 3, 4} = unitriangular 5 (ZMod 2) := by
   simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff,
     Set.mem_Icc]
   omega
-
-theorem card_U : Nat.card (unitriangular 5 (ZMod 2)) = 1024 := by
-  rw [card_unitriangular, Nat.card_zmod]
-  norm_num
-
-theorem card_SL5 : Nat.card SL5 = 9999360 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_five, ZMod.card]
-
-theorem card_SL3 : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three, ZMod.card]
 
 theorem card_QF_of_relIndex {s : Finset ℕ} {m : ℕ}
     (h : (unitriangular 5 (ZMod 2)).relIndex (QF s) = m) : Nat.card (QF s) = m * 1024 := by
@@ -148,7 +135,7 @@ theorem card_QF_singleton {k c : ℕ} (hk : k ≤ 5) (hc : gaussianCoeff 5 k 2 =
     Nat.card (QF {k}) * c = 9999360 := by
   have h := Subgroup.card_mul_index (QF {k})
   have hi : (QF {k}).index = c := by exact_mod_cast (index_QF_singleton hk).trans hc
-  rw [card_SL5, hi] at h
+  rw [card_sl_five_zmod_two, hi] at h
   exact h
 
 theorem card_QF_one : Nat.card (QF {1}) = 315 * 1024 := by
@@ -315,7 +302,7 @@ theorem card_QF_14 : Nat.card (QF {1, 4}) = 21 * 1024 := by
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hker
   have h2 : Nat.card (q1 (ZMod 2) hK).range ∣ 168 := by
     have h := Subgroup.card_subgroup_dvd_card (q1 (ZMod 2) hK).range
-    rwa [card_SL3] at h
+    rwa [E9P2.FinL3.card_sl3] at h
   rw [hk] at h1
   have hc : 2 ^ k * Nat.card (q1 (ZMod 2) hK).range =
       Nat.card (QF {1, 4}) := by

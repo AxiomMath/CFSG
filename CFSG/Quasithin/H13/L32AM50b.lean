@@ -11,6 +11,7 @@ public import CFSG.Quasithin.H13.A5S1523
 public import CFSG.Quasithin.H13.A5Sit15d
 public import CFSG.Quasithin.H13.L32AC38a
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -117,7 +118,7 @@ include C
 theorem hKH : K ≤ H := le_of_mem_cComp C.hK
 
 theorem pi_eq_one_iff (h : ↥H) : π h = 1 ↔ (h : G) ∈ pCoreOf 2 H := by
-  rw [← MonoidHom.mem_ker, C.hker, ← pCoreOf_subgroupOf',
+  rw [← MonoidHom.mem_ker, C.hker, ← subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf]
 
 theorem range_piK : (π.comp (Subgroup.inclusion C.hKH)).range = alternatingGroup (Fin 7) := by
@@ -125,7 +126,7 @@ theorem range_piK : (π.comp (Subgroup.inclusion C.hKH)).range = alternatingGrou
   set φ := π.comp (Subgroup.inclusion C.hKH) with hφ
   have hker : φ.ker = CFSG.pCore 2 ↥K := by
     ext k
-    rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, C.pi_eq_one_iff, ← pCoreOf_subgroupOf' K,
+    rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, C.pi_eq_one_iff, ← subgroupOf_pCoreOf_eq K,
       Subgroup.mem_subgroupOf]
     exact mem_pCoreOf_iff_of_mem_cComp C.hK k.2
   have hcard : Nat.card φ.range = 2520 := by
@@ -133,7 +134,7 @@ theorem range_piK : (π.comp (Subgroup.inclusion C.hKH)).range = alternatingGrou
     rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv,
       Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hker).toEquiv,
       ← Nat.card_congr (cStarEquiv K).toEquiv, Nat.card_congr ε.toEquiv]
-    exact Alt7.card_alt7
+    exact card_alt7
   have hnorm : ∀ a ∈ alternatingGroup (Fin 7), ∀ x ∈ φ.range, a * x * a⁻¹ ∈ φ.range := by
     rintro a ha _ ⟨k, rfl⟩
     obtain ⟨h, rfl⟩ := C.hA7 ha
@@ -146,7 +147,7 @@ theorem range_piK : (π.comp (Subgroup.inclusion C.hKH)).range = alternatingGrou
   rcases Alt7.eq_bot_or_le hnorm with h | h
   · rw [h, Subgroup.card_bot] at hcard
     omega
-  · exact (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, Alt7.card_alt7])).symm
+  · exact (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, card_alt7])).symm
 
 theorem pi_mem_alt {k : G} (hk : k ∈ K) : π ⟨k, C.hKH hk⟩ ∈ alternatingGroup (Fin 7) := by
   rw [← C.range_piK]

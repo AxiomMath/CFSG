@@ -7,6 +7,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,35 +21,10 @@ open CFSG.LieType.Universal CFSG.LieType.CurtisTits CFSG.LieType.Steinberg
 
 namespace PB1
 
-theorem three_dvd_mul_sq_sub_one (n : ℕ) : 3 ∣ n * (n ^ 2 - 1) := by
-  rcases n with _ | m
-  · simp
-  · have h : (m + 1) ^ 2 - 1 = m * (m + 2) :=
-      Nat.sub_eq_of_eq_add (by ring)
-    rw [h]
-    have h3 : 3 ∣ m ∨ 3 ∣ m + 1 ∨ 3 ∣ m + 2 := by omega
-    rcases h3 with h3 | h3 | h3
-    · exact ((h3.mul_right _).mul_left _)
-    · exact h3.mul_right _
-    · exact ((h3.mul_left _).mul_left _)
-
 theorem three_dvd_card_sl2 (F : Type*) [Field F] [Finite F] :
     3 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by
   rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
   exact three_dvd_mul_sq_sub_one _
-
-theorem center_sl2_eq_bot {F : Type*} [Field F] (h2 : (2 : F) = 0) :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have h1 : (r - 1) ^ 2 = 0 := by linear_combination hr + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h1)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
 
 theorem center_range_eq_bot {G H : Type*} [Group G] [Group H] {f : G →* H}
     (hf : Function.Injective f) (hG : Subgroup.center G = ⊥) :
@@ -64,22 +42,10 @@ theorem center_range_eq_bot {G H : Type*} [Group G] [Group H] {f : G →* H}
   rw [Subgroup.mem_bot]
   exact Subtype.ext (map_one f)
 
-theorem card_range_of_injective {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) : Nat.card ↥f.range = Nat.card G :=
-  (Nat.card_congr (MonoidHom.ofInjective hf).toEquiv).symm
-
 variable {k : Type} [Field k] (θ : k →+* k)
 
 theorem two_eq_zero_fixedField [CharP k 2] : (2 : ↥(fixedField θ)) = 0 :=
   Subtype.ext (CharTwo.two_eq_zero (R := k))
-
-theorem two_le_of_card [Finite k] {q : ℕ} (hk : Nat.card k = q ^ 2) : 2 ≤ q := by
-  have h1 : 1 < Nat.card k := Finite.one_lt_card
-  rw [hk] at h1
-  rcases q with _ | _ | q
-  · simp at h1
-  · simp at h1
-  · omega
 
 theorem involutive_of_card [Finite k] {q : ℕ} (hk : Nat.card k = q ^ 2)
     (hθq : ∀ c, θ c = c ^ q) (c : k) : θ (θ c) = c := by
@@ -89,7 +55,7 @@ theorem involutive_of_card [Finite k] {q : ℕ} (hk : Nat.card k = q ^ 2)
 
 theorem exists_ne_of_card [Finite k] {q : ℕ} (hk : Nat.card k = q ^ 2)
     (hθq : ∀ c, θ c = c ^ q) : ∃ c : k, θ c ≠ c := by
-  have hq : 2 ≤ q := two_le_of_card hk
+  have hq : 2 ≤ q := two_le_of_card_sq hk
   by_contra! h
   classical
   have := Fintype.ofFinite k
@@ -184,25 +150,25 @@ theorem three_dvd_card_rankOne [Finite k] [CharP k 2] (hθ : ∀ c, θ (θ c) = 
     3 ∣ Nat.card (rankOne (twistedDatum k θ).rootGroup i) := by
   rcases PB1.fin_four_cases θ i with rfl | rfl | rfl | rfl
   · rw [rankOne_twistedE6_zero,
-      PB1.card_range_of_injective (f := nodeHom0 θ) (rFixed_injective θ _ _)]
+      card_range_eq_of_injective (f := nodeHom0 θ) (rFixed_injective θ _ _)]
     exact PB1.three_dvd_card_sl2 _
   · rw [rankOne_twistedE6_one,
-      PB1.card_range_of_injective (f := nodeHom1 θ) (rFixed_injective θ _ _)]
+      card_range_eq_of_injective (f := nodeHom1 θ) (rFixed_injective θ _ _)]
     exact PB1.three_dvd_card_sl2 _
   · rw [rankOne_twistedE6_two θ hθ,
-      PB1.card_range_of_injective (f := nodeHom2 θ hθ) (slOrbitHom_injective θ hθ _)]
+      card_range_eq_of_injective (f := nodeHom2 θ hθ) (slOrbitHom_injective θ hθ _)]
     exact PB1.three_dvd_card_sl2 _
   · rw [rankOne_twistedE6_three θ hθ,
-      PB1.card_range_of_injective (f := nodeHom3 θ hθ) (slOrbitHom_injective θ hθ _)]
+      card_range_eq_of_injective (f := nodeHom3 θ hθ) (slOrbitHom_injective θ hθ _)]
     exact PB1.three_dvd_card_sl2 _
 
 theorem center_rankOne_eq_bot [Finite k] [CharP k 2] (hθ : ∀ c, θ (θ c) = c)
     (i : Fin (twistedDatum k θ).rank) :
     center ↥(rankOne (twistedDatum k θ).rootGroup i) = ⊥ := by
   have hk : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) k) = ⊥ :=
-    PB1.center_sl2_eq_bot CharTwo.two_eq_zero
+    center_sl2_eq_bot_of_two_eq_zero CharTwo.two_eq_zero
   have hF : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) ↥(fixedField θ)) = ⊥ :=
-    PB1.center_sl2_eq_bot (PB1.two_eq_zero_fixedField θ)
+    center_sl2_eq_bot_of_two_eq_zero (PB1.two_eq_zero_fixedField θ)
   rcases PB1.fin_four_cases θ i with rfl | rfl | rfl | rfl
   · rw [rankOne_twistedE6_zero]
     exact PB1.center_range_eq_bot (f := nodeHom0 θ) (rFixed_injective θ _ _) hF
@@ -218,11 +184,11 @@ theorem card_rankOne_fixed [Finite k] (hk2 : Nat.card (fixedField θ) = 2)
     Nat.card (rankOne (twistedDatum k θ).rootGroup j) = 6 := by
   rcases hj with rfl | rfl
   · rw [rankOne_twistedE6_zero,
-      PB1.card_range_of_injective (f := nodeHom0 θ) (rFixed_injective θ _ _),
+      card_range_eq_of_injective (f := nodeHom0 θ) (rFixed_injective θ _ _),
       CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hk2]
     norm_num
   · rw [rankOne_twistedE6_one,
-      PB1.card_range_of_injective (f := nodeHom1 θ) (rFixed_injective θ _ _),
+      card_range_eq_of_injective (f := nodeHom1 θ) (rFixed_injective θ _ _),
       CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hk2]
     norm_num
 
@@ -252,7 +218,7 @@ theorem exists_eq_add_of_fixed [Finite k] [CharP k 2] {q : ℕ} (hk : Nat.card k
   have hF : Nat.card ↥F = q := card_fixedField θ hk hθq
   have hcard := AddSubgroup.card_ker_mul_card_range T
   rw [hker, hF, hk] at hcard
-  have hq : 0 < q := by have := PB1.two_le_of_card hk; omega
+  have hq : 0 < q := by have := two_le_of_card_sq hk; omega
   have hR : Nat.card ↥T.range = q :=
     Nat.eq_of_mul_eq_mul_left hq (by rw [hcard, sq])
   have heq : T.range = F := AddSubgroup.eq_of_le_of_card_ge hle (le_of_eq (hF.trans hR.symm))

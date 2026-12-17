@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614B1Ran
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.L62Situation
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Fail614Stage
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.U0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -79,7 +80,7 @@ theorem pieceCaseDelta_holds : PieceCaseDelta := by
     (P614B1.isMaxTwoInvariantIn_subgroupOf (hBP.trans hPM) hTmax)
   have hmap : (normalizer ((T.subgroupOf M : Subgroup ↥M) : Set ↥M)).map M.subtype =
       M ⊓ normalizer (T : Set G) := by
-    rw [CFSG.RankThree.Coprime.map_subtype_normalizer, Subgroup.map_subgroupOf_eq_of_le hTmax.1.1]
+    rw [subgroup_normalizer_map, Subgroup.map_subgroupOf_eq_of_le hTmax.1.1]
   calc CFSG.Open.pRank 3 (P : Subgroup G) = 3 := hP3
     _ ≤ CFSG.Open.pRank 3 (normalizer ((T.subgroupOf M : Subgroup ↥M) : Set ↥M)) := hk
     _ ≤ CFSG.Open.pRank 3 ((normalizer ((T.subgroupOf M : Subgroup ↥M) : Set ↥M)).map

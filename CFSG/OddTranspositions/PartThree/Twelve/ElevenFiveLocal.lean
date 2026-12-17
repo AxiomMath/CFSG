@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveAdjoin
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveChart
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveForm
 public import CFSG.OddTranspositions.PartThree.Twelve.TenFiveModelBridge
+import CFSG.Shared.OddTranspositions.PartThree.Twelve.TenFiveMultQuad
 
 public section
 
@@ -29,7 +30,7 @@ theorem adjoinLinearMap_injective (A : FiveAdjoin k ε π) :
   have h1 : A.j p.1 + p.2 • A.a = A.j q.1 + q.2 • A.a := h
   have h2 : fiveForm (k + 1) (ε == π) (A.j p.1 + p.2 • A.a) A.a =
       fiveForm (k + 1) (ε == π) (A.j q.1 + q.2 • A.a) A.a := by rw [h1]
-  simp only [fiveForm_add_left, fiveForm_smul_left, A.perp p.1, A.perp q.1, zero_add] at h2
+  simp only [fiveForm_add_left', fiveForm_smul_left, A.perp p.1, A.perp q.1, zero_add] at h2
   have hQ : fiveForm (k + 1) (ε == π) A.a A.a ≠ 0 := A.sign_a.1
   have hc : p.2 = q.2 := mul_right_cancel₀ hQ h2
   have hj : A.j p.1 = A.j q.1 := by
@@ -125,7 +126,7 @@ theorem adjoinLinearEquiv_fiveReflO (A : FiveAdjoin k ε π)
     adjoinLinearEquiv A (fiveReflO k ε y v, c) =
       fiveReflO (k + 1) (ε == π) (A.j y) (adjoinLinearEquiv A (v, c)) := by
   rw [adjoinLinearEquiv_apply, adjoinLinearEquiv_apply, fiveReflO_apply, fiveReflO_apply]
-  rw [map_sub, map_smul, fiveForm_add_left, fiveForm_smul_left, A.isom v y,
+  rw [map_sub, map_smul, fiveForm_add_left', fiveForm_smul_left, A.isom v y,
     fiveForm_comm (k + 1) (ε == π) A.a (A.j y), A.perp y, mul_zero, add_zero, A.isom y y]
   module
 
@@ -225,12 +226,6 @@ theorem adjoinPhi_apply (A : FiveAdjoin k ε π) (g : fiveReflectionGroup k ε �
     adjoinPhi A g = QuotientGroup.mk (adjoinIotaSub A g) := by
   simp [adjoinPhi]
 
-private theorem fiveAdjoin_a_ne_zero (A : FiveAdjoin k ε π) : A.a ≠ 0 := by
-  intro h
-  apply A.sign_a.1
-  rw [h]
-  simp [fiveForm]
-
 private theorem fiveAdjoin_a_ne_neg (A : FiveAdjoin k ε π) (h : A.a = -A.a) : False := by
   have h2 : (2 : ZMod 5) • A.a = 0 := by
     rw [two_smul]
@@ -240,7 +235,7 @@ private theorem fiveAdjoin_a_ne_neg (A : FiveAdjoin k ε π) (h : A.a = -A.a) : 
     calc A.a = (2 : ZMod 5)⁻¹ • ((2 : ZMod 5) • A.a) := by
           rw [smul_smul, inv_mul_cancel₀ (by decide : (2 : ZMod 5) ≠ 0), one_smul]
       _ = 0 := by rw [h2, smul_zero]
-  exact fiveAdjoin_a_ne_zero A hzero
+  exact FiveAdjoin.a_ne_zero A hzero
 
 private theorem coe_adjoinIotaSub_eq_fiveReflOf (A : FiveAdjoin k ε π)
     {g : fiveReflectionGroup k ε π} {y : Fin (k + 1) → ZMod 5}
@@ -368,7 +363,7 @@ theorem commSet_fiveProjClass_eq_image (A : FiveAdjoin k ε π) (hk : 4 ≤ k) :
         rw [← hvc, adjoinLinearEquiv_apply]
       have hc : c = 0 := by
         have h := horth
-        rw [hb_decomp, fiveForm_add_left, fiveForm_smul_left, A.perp v, zero_add] at h
+        rw [hb_decomp, fiveForm_add_left', fiveForm_smul_left, A.perp v, zero_add] at h
         exact (mul_eq_zero.mp h).resolve_right A.sign_a.1
       have hb_j : b = A.j v := by rw [hb_decomp, hc, zero_smul, add_zero]
       have hv : fiveForm k ε v v ≠ 0 := by rw [← A.isom v v, ← hb_j]; exact hbQ
@@ -391,7 +386,7 @@ theorem commSet_fiveProjClass_eq_image (A : FiveAdjoin k ε π) (hk : 4 ≤ k) :
     · exfalso
       have hμ0 : μ ≠ 0 := by
         intro h0
-        exact fiveAdjoin_a_ne_zero A (by rw [hμ, h0, zero_smul])
+        exact FiveAdjoin.a_ne_zero A (by rw [hμ, h0, zero_smul])
       have hb_eq : b = μ⁻¹ • A.a := by
         rw [hμ, smul_smul, inv_mul_cancel₀ hμ0, one_smul]
       have hr_eq : r = adjoinRa A := by

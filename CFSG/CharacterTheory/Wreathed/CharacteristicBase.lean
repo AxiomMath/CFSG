@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.BaseAndDerived
 public import CFSG.CharacterTheory.Wreathed.NonabelianCentralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem abelian_subgroup_outside_card_le (m : ℕ) (hm : 0 < m)
   obtain ⟨⟨c, d, f⟩, hw⟩ := (coordinateEquiv m).symm.surjective w
   change element m c d f = w at hw
   have hf : f = 1 := by
-    rcases swap_exponent_cases f with h | h
+    rcases zmod2_cases f with h | h
     · apply False.elim
       apply hwU
       rw [← hw, element_mem_base, h]
@@ -59,7 +60,7 @@ theorem abelian_subgroup_outside_card_le (m : ℕ) (hm : 0 < m)
     rw [← hx] at hcx
     rw [← hy] at hcy
     rw [← hx, ← hy]
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · have hb := (base_commutes_swap_iff m a b c d).mp hcx
       have hv := (base_commutes_swap_iff m a v c d).mp hcy
       rw [← hb, ← hv]

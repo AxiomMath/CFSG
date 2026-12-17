@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.D8Ctx
 public import CFSG.RankThree.PartOne.KF.R9Perm
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -366,7 +367,7 @@ theorem exists_d8ctx (hc : D8Comb n) (hc2 : D8Comb2 hc) (hp : p.Prime) (hp2 : p 
     refine ⟨g, hg, Subgroup.mem_top _, ?_⟩
     refine MulEquiv.ext fun t => ?_
     obtain ⟨v, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     apply Subtype.ext
     show (permGL (d8Perm hc γ) : GL (Fin n) K) * diagU (d8Vec n v) *
@@ -407,7 +408,7 @@ theorem exists_d8ctx (hc : D8Comb n) (hc2 : D8Comb2 hc) (hp : p.Prime) (hp2 : p 
     obtain ⟨w, hw⟩ := hc2.closure τ hτc
     refine ⟨w, MulEquiv.ext fun t => ?_⟩
     obtain ⟨v, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     obtain ⟨v', hv'1, hv'2⟩ := hτv v
     apply Subtype.ext
     apply Subtype.ext

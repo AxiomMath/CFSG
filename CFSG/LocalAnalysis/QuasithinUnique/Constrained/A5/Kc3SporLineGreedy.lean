@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3SporLineGroup
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -57,7 +58,7 @@ theorem gE_label_inj (hsq : ∀ t, g t * g t = 1) (hc : ∀ s t, g s * g t = g t
     exact gE_self_mul g hsq hc b
   by_contra hne
   have hx : a ^^^ b ≠ 0 := fun h0 => hne (Nat.eq_of_xor_eq_zero h0)
-  exact gE_ne_one_of_new hsq hc hnew (Nat.pos_of_ne_zero hx) (xor_lt_16 ha hb) h1
+  exact gE_ne_one_of_new hsq hc hnew (Nat.pos_of_ne_zero hx) (xor_lt_sixteen ha hb) h1
 
 end Greedy
 

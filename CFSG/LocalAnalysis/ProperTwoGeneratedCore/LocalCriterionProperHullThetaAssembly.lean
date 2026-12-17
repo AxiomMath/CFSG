@@ -87,7 +87,7 @@ theorem properHull_original_sylow_theta_prime_contradiction
   have hXnoncentral := properHull_self_commutator_noncentral X z hXne hself
   have hXrank := properHull_commutator_normalizer_hull_rank h U hzP
     (lt_top_iff_ne_top.mpr hMproper) hMescape hMrank hXescape
-  obtain ⟨d, hd, hdH⟩ := IsConcreteLE.not_le_iff_exists.mp hXescape
+  obtain ⟨d, hd, hdH⟩ := not_le_iff_exists_mem_notMem.mp hXescape
   let delta : numeratorRightOrbit H (Subgroup.normalizer (X : Set G)) (rightCosetMk H 1) :=
     ⟨pointRightCosetMul H (rightCosetMk H 1) d, d, hd, rfl⟩
   have hdelta : delta.val ≠ rightCosetMk H 1 := by

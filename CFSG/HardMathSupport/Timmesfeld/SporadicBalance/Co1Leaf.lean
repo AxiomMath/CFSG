@@ -3,6 +3,7 @@ module
 public import Certificates.Data.CFSGNative.Timmesfeld.Co1Leaf
 public import CFSG.Sporadic.Schreier.Co1Base
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,27 +15,12 @@ open CFSG.Sporadic.Co1Schreier.Native (Rows mul one pow act add wf)
 
 abbrev M24 : Type := Matrix (Fin 24) (Fin 24) (ZMod 2)
 
-theorem rowsMatrix_mul24 (X Y : Rows) :
-    rowsMatrix 24 (mul X Y) = rowsMatrix 24 X * rowsMatrix 24 Y :=
-  rowsMatrix_mulRows 24 X Y
-
-theorem rowsMatrix_one24 : rowsMatrix 24 (one ()) = 1 := rowsMatrix_idRows 24
-
 theorem rowsMatrix_pow24 (X : Rows) (e : ℕ) : rowsMatrix 24 (pow X e) = rowsMatrix 24 X ^ e := by
   induction e with
-  | zero => exact rowsMatrix_one24
+  | zero => exact Sporadic.Co1Schreier.rowsMatrix_one
   | succ e ih =>
     show rowsMatrix 24 (mul (pow X e) X) = _
-    rw [rowsMatrix_mul24, ih, pow_succ]
-
-theorem toVecD_shiftLeft (i : Fin 24) : toVecD 24 (1 <<< i.val) = Pi.single i 1 := by
-  funext j
-  rw [toVecD_apply, Nat.one_shiftLeft, Nat.testBit_two_pow]
-  by_cases h : i = j
-  · subst h
-    simp
-  · have h' : i.val ≠ j.val := fun e => h (Fin.ext e)
-    simp [h', Ne.symm h]
+    rw [Sporadic.Co1Schreier.rowsMatrix_mul, ih, pow_succ]
 
 theorem vecMulN_lt (R : Array ℕ) (hR : ∀ r ∈ R, r < 2 ^ 24) (v : ℕ) : vecMulN 24 R v < 2 ^ 24 := by
   unfold vecMulN
@@ -54,18 +40,6 @@ theorem vecMulN_lt (R : Array ℕ) (hR : ∀ r ∈ R, r < 2 ^ 24) (v : ℕ) : ve
       | none => simp
       | some r => exact hR r (Array.mem_of_getElem? h)
     · exact ha
-
-theorem exists_toVecD (v : Vec24) : ∃ x < 2 ^ 24, toVecD 24 x = v := by
-  refine ⟨ofBits 24 fun j => if h : j < 24 then decide (v ⟨j, h⟩ = 1) else false,
-    ofBits_lt 24 _, ?_⟩
-  funext j
-  rw [toVecD_ofBits]
-  simp only [j.isLt, dite_true]
-  have : v j = 0 ∨ v j = 1 := by
-    generalize v j = x
-    revert x
-    decide
-  rcases this with h | h <;> simp [h]
 
 theorem matrix_eq_one_of_mulVec {A : M24} (h : ∀ v : Vec24, A *ᵥ v = v) : A = 1 := by
   ext i j
@@ -169,10 +143,10 @@ theorem comm_eltR {n : M24} (h : ∀ g ∈ gs, n * rowsMatrix 24 g = rowsMatrix 
       intro acc hl hacc
       rw [List.foldl_cons]
       refine ih _ (fun x hx => hl x (List.mem_cons_of_mem _ hx)) ?_
-      rw [rowsMatrix_mul24, rowsMatrix_pow24]
+      rw [Sporadic.Co1Schreier.rowsMatrix_mul, rowsMatrix_pow24]
       exact comm_mul24 hacc (comm_pow24 (h _ (hl ge List.mem_cons_self)) _)
   refine key _ _ (fun ge hge => (List.of_mem_zip hge).1) ?_
-  rw [rowsMatrix_one24]
+  rw [Sporadic.Co1Schreier.rowsMatrix_one]
   exact comm_one24
 
 theorem eltR_cube
@@ -192,17 +166,17 @@ theorem eltR_cube
       have hg := hl ge List.mem_cons_self
       refine ih _ (fun x hx => hl x (List.mem_cons_of_mem _ hx)) ?_ ?_
       · intro g hgm
-        rw [rowsMatrix_mul24, rowsMatrix_pow24]
+        rw [Sporadic.Co1Schreier.rowsMatrix_mul, rowsMatrix_pow24]
         have h1 : rowsMatrix 24 g * rowsMatrix 24 acc = rowsMatrix 24 acc * rowsMatrix 24 g :=
           (hca g hgm).symm
         have h2 : rowsMatrix 24 g * rowsMatrix 24 ge.1 ^ ge.2 =
             rowsMatrix 24 ge.1 ^ ge.2 * rowsMatrix 24 g := comm_pow24 (hc g hgm _ hg) _
         exact (comm_mul24 h1 h2).symm
-      · rw [rowsMatrix_mul24, rowsMatrix_pow24, mul_pow24 (comm_pow24 (hca _ hg) _), h3a, one_mul,
+      · rw [Sporadic.Co1Schreier.rowsMatrix_mul, rowsMatrix_pow24, mul_pow24 (comm_pow24 (hca _ hg) _), h3a, one_mul,
           ← pow_mul, mul_comm, pow_mul, h3 _ hg, one_pow]
   refine key _ _ (fun ge hge => (List.of_mem_zip hge).1) (fun g _ => ?_) ?_
-  · rw [rowsMatrix_one24, mul_one, one_mul]
-  · rw [rowsMatrix_one24, one_pow]
+  · rw [Sporadic.Co1Schreier.rowsMatrix_one, mul_one, one_mul]
+  · rw [Sporadic.Co1Schreier.rowsMatrix_one, one_pow]
 
 theorem comm_eltR_eltR
     (hc : GensComm gs)
@@ -281,10 +255,6 @@ theorem IsSumF.pow_four
 
 end Elements
 
-theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
 theorem vec_eq_ite (v : Vec24) :
     v = ∑ i : Fin 24, if v i = 1 then (Pi.single i 1 : Vec24) else 0 := by
   conv_lhs => rw [vec_eq_sum v]
@@ -297,13 +267,6 @@ theorem mulVec_eq_ite (M : M24) (v : Vec24) :
   rw [Matrix.mulVec_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   split_ifs <;> simp
-
-theorem vec_add_self (v : Vec24) : v + v = 0 := by
-  funext i
-  rw [Pi.add_apply, Pi.zero_apply]
-  generalize v i = x
-  revert x
-  decide
 
 theorem mulVec_fix_of_cube {n : M24} {m : ℕ} (hm : n ^ m = 1) (hm3 : Nat.Coprime m 3)
     {v : Vec24} (h3 : (n ^ 3) *ᵥ v = v) : n *ᵥ v = v := by

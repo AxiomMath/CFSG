@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbBasic
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbCover
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbPerf
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDataAt
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -180,16 +181,6 @@ theorem exists_perfect_cover_onto (hp : p.Prime)
     obtain ⟨w', hw'W, hw'l⟩ := hl
     exact ⟨w', hWU ▸ ⟨w', hw'W, rfl⟩, hYH w'.2, hw'l⟩
 
-theorem catalogSimpleSections_of_isKGroup {X : Type*} [Group X] (hX : Open.IsKGroup X) :
-    CatalogSimpleSections X := by
-  intro K L hL hs hn
-  have e : (L.map K.subtype).subgroupOf K = L :=
-    Subgroup.comap_map_eq_self_of_injective K.subtype_injective L
-  revert hL hs hn
-  rw [← e]
-  intro hL hs hn
-  exact hX K (L.map K.subtype) (Subgroup.map_subtype_le L) hs hn
-
 theorem D1PhaseThree.mem_sup_of_perfect_cat (h : D1PhaseThree p P M H R)
     (hSch : KFactCatalogSchreier) {L : Subgroup G} (hL : IsWeakSBlock M (pCoreOf 2 H) L)
     {V : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)} (hVp : ⁅V, V⁆ = V)
@@ -264,7 +255,7 @@ theorem D1CaseTwoDataAt.exists_perfect_blocks (hd : D1CaseTwoDataAt p P M H R Rb
   have hU₀N : U₀ ≤ Subgroup.normalizer (N₀ : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨⟨g, hgM⟩, hg, rfl⟩
     have hgH := (hUHM (Subgroup.mem_subgroupOf.mp hg)).1
-    exact CFSG.GH74.Uniqueness.Hering.mem_normalizer_of_conj_mem fun n hn =>
+    exact mem_normalizer_of_forall fun n hn =>
       conj_mem_iInf_normalizer_barM hgM hgH hn
   have hK : (U₀.subgroupOf B).map θ = L₂ := by
     refine le_antisymm ?_ fun l hl => ?_

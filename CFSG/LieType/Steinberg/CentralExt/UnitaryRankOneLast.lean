@@ -37,14 +37,14 @@ theorem det_submatrix_of_isBlkOn (he : Function.Injective e) {M : Matrix (Fin n)
   classical
   rw [M.twoBlockTriangular_det' (fun s => s ∈ Set.range e) fun a ha b hb => by
     rw [hM a b (Or.inr hb), one_apply_ne (show a ≠ b from fun h => hb (h ▸ ha))]]
-  have h1 : M.toSquareBlockProp (fun s => s ∉ Set.range e) = 1 := by
+  have h1 : M.toBlock (fun s => s ∉ Set.range e) (fun s => s ∉ Set.range e) = 1 := by
     ext ⟨a, ha⟩ ⟨b, hb⟩
-    rw [toSquareBlockProp, Matrix.toBlock_apply, hM a b (Or.inl ha), Matrix.one_apply,
+    rw [Matrix.toBlock_apply, hM a b (Or.inl ha), Matrix.one_apply,
       Matrix.one_apply]
     simp only [Subtype.mk.injEq]
   rw [h1, det_one, mul_one]
   convert det_submatrix_equiv_self (Equiv.ofInjective e he)
-    (M.toSquareBlockProp fun s => s ∈ Set.range e) using 2
+    (M.toBlock (fun s => s ∈ Set.range e) fun s => s ∈ Set.range e) using 2
   rfl
 
 variable (σ) in
@@ -508,3 +508,41 @@ theorem nonempty_rankOne_last_odd_mulEquiv (hF : Nat.card F = (p ^ f) ^ 2) {n : 
 end Main
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree
+open Matrix
+open CFSG.LieType.Steinberg (IsBlkOn)
+variable {F : Type*} [Field F] {r : ℕ} {n : ℕ} {e : Fin r → Fin n}
+
+public theorem isBlkOn_mul {M N : Matrix (Fin n) (Fin n) F} (hM : IsBlkOn e M) (hN : IsBlkOn e N) :
+    IsBlkOn e (M * N) := by
+  intro a b hab
+  rcases hab with ha | hb
+  · have h1 : (M * N) a b = ((1 : Matrix (Fin n) (Fin n) F) * N) a b := by
+      simp only [Matrix.mul_apply]
+      exact Finset.sum_congr rfl fun t _ => by rw [hM a t (Or.inl ha)]
+    rw [h1, Matrix.one_mul, hN a b (Or.inl ha)]
+  · have h1 : (M * N) a b = (M * (1 : Matrix (Fin n) (Fin n) F)) a b := by
+      simp only [Matrix.mul_apply]
+      exact Finset.sum_congr rfl fun t _ => by rw [hN t b (Or.inr hb)]
+    rw [h1, Matrix.mul_one, hM a b (Or.inr hb)]
+
+end CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree
+
+namespace CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree
+open Matrix
+open CFSG.LieType.Steinberg (IsBlkOn)
+variable {F : Type*} [Field F] {r : ℕ} {n : ℕ} {e : Fin r → Fin n}
+
+public theorem isBlkOn_ext {M N : Matrix (Fin n) (Fin n) F} (hM : IsBlkOn e M) (hN : IsBlkOn e N)
+    (h : M.submatrix e e = N.submatrix e e) : M = N := by
+  ext a b
+  by_cases hab : a ∈ Set.range e ∧ b ∈ Set.range e
+  · obtain ⟨⟨i, rfl⟩, ⟨j, rfl⟩⟩ := hab
+    exact congrFun (congrFun h i) j
+  · rw [not_and_or] at hab
+    rw [hM a b hab, hN a b hab]
+
+end CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree

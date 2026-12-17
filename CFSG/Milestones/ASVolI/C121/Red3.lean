@@ -33,11 +33,11 @@ theorem burnsideC121_part3 (h610 : B_6_10) (h123 : I_2_3) {Ω : Type} [Group Ω]
   have hc2 : C₂ T = C₂ (baum T) := hC.c2_eq T hT hT0
   have hNC2 : Subgroup.normalizer (baum T : Set Ω) ≤ Subgroup.normalizer (C₂ T : Set Ω) := by
     rw [hc2]
-    exact normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char
-  have h1S : C₁ (baum T) ≤ baum T := h1Z.trans (C1GN.omegaOneCenterOf_le_self _)
+    exact CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char
+  have h1S : C₁ (baum T) ≤ baum T := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hNC1 : Subgroup.normalizer (baum T : Set Ω) ≤
       Subgroup.normalizer (C₁ (baum T) : Set Ω) :=
-    normalizer_le_normalizer_of_characteristic_subgroupOf h1S h1char
+    CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h1S h1char
   obtain ⟨h1, h2⟩ := burnsideC121_part1 h610 h123 hC hX hT hSR hRT hQR hRX hY
   by_cases ha : Y ≤ Subgroup.normalizer (C₂ T : Set Ω)
   ·
@@ -94,7 +94,7 @@ theorem burnsideC121_part2 (h610 : B_6_10) (h123 : I_2_3) {Ω : Type} [Group Ω]
   have hc2 : C₂ T = C₂ (baum T) := hC.c2_eq T hT hT0
   have hNC2 : Subgroup.normalizer (baum T : Set Ω) ≤ Subgroup.normalizer (C₂ T : Set Ω) := by
     rw [hc2]
-    exact normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char
+    exact CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char
   by_cases hred : ∃ Y ∈ 𝒴, ¬ Y ≤ Subgroup.normalizer (C₂ T : Set Ω) ∧
       ¬ (Y ≤ Subgroup.centralizer (C₁ T : Set Ω) ∧
         Y ≤ Subgroup.centralizer (C₁ (baum T) : Set Ω))
@@ -127,12 +127,12 @@ theorem burnsideC121_part2 (h610 : B_6_10) (h123 : I_2_3) {Ω : Type} [Group Ω]
         intro z hz
         rw [hC.c1_eq T hT hT0] at hz
         have hzS : z ∈ omegaOneCenterOf (baum T) := h1Z hz.2
-        have hzR : z ∈ R := hSR (C1GN.omegaOneCenterOf_le_self _ hzS)
+        have hzR : z ∈ R := hSR (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ hzS)
         have hzC : z ∈ Subgroup.centralizer (R : Set Ω) := Subgroup.centralizer_le hRT hz.1.2
-        exact Subgroup.subset_closure ⟨⟨hzR, hzC⟩, (B2F.isElemAbelian_omegaOneCenterOf _).2 z hzS⟩
+        exact Subgroup.subset_closure ⟨⟨hzR, hzC⟩, (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _).2 z hzS⟩
       have hXC : X ≤ Subgroup.centralizer (C₁ T : Set Ω) :=
         hgen.le.trans (sup_le (iSup₂_le hb) (inf_le_right.trans (Subgroup.centralizer_le hC1R)))
-      exact le_inf (hC1R.trans ((C1GN.omegaOneCenterOf_le_self R).trans hRX))
+      exact le_inf (hC1R.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le R).trans hRX))
         (Subgroup.le_centralizer_iff.1 hXC)
 
 end CFSG.ASVolI

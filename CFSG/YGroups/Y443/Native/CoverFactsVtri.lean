@@ -2,6 +2,8 @@ module
 
 public import CFSG.YGroups.Y443.Native.CoverFactsCx
 public import CFSG.YGroups.Y443.Tri.CosetCover
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,32 +18,6 @@ open CFSG.Monster.Tri (baseVertex coe_baseVertex longTri coxeter_conj coxeter_sq
 section Coxeter
 
 variable {G : Type*} [Group G]
-
-theorem vtri_braid {a b : G} (ha : a * a = 1) (hb : b * b = 1) (h : (a * b) ^ 3 = 1) :
-    a * b * a = b * a * b := by
-  have h' : a * (b * (a * (b * (a * b)))) = 1 := by
-    simpa only [pow_succ, pow_zero, one_mul, mul_assoc] using h
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h3 : a * b * a = (b * a * b)⁻¹ :=
-    eq_inv_of_mul_eq_one_left (by simpa only [mul_assoc] using h')
-  rw [h3]
-  simp only [mul_inv_rev, hai, hbi, mul_assoc]
-
-theorem vtri_cube_swap {a b : G} (ha : a * a = 1) (hb : b * b = 1) (h : (a * b) ^ 3 = 1) :
-    (b * a) ^ 3 = 1 := by
-  have hn : (a * b)⁻¹ = b * a := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-  rw [← hn, inv_pow, h, inv_one]
-
-theorem vtri_comm_of_sq {a b : G} (ha : a * a = 1) (hb : b * b = 1) (h : (a * b) ^ 2 = 1) :
-    a * b = b * a := by
-  have hn : (a * b)⁻¹ = b * a := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-  have h2 : a * b = (a * b)⁻¹ := by
-    have : a * b * (a * b) = 1 := by rw [← pow_two]; exact h
-    exact eq_inv_of_mul_eq_one_left this
-  rw [h2, hn]
 
 theorem vtri_algebra {c x y b a : G} (hc : c * c = 1) (hy : y * y = 1) (hb : b * b = 1)
     (ha : a * a = 1) (hyb : (y * b) ^ 3 = 1) (hba : (b * a) ^ 3 = 1)
@@ -67,8 +43,8 @@ theorem vtri_algebra {c x y b a : G} (hc : c * c = 1) (hy : y * y = 1) (hb : b *
     have h3 : Commute a y := kya.symm
     exact (((h1.mul_right h2).mul_right h3).mul_right h1).eq.symm
   · intro h
-    have hbr1 : b * a * b = a * b * a := vtri_braid hb ha hba
-    have hbr2 : y * b * y = b * y * b := vtri_braid hy hb hyb
+    have hbr1 : b * a * b = a * b * a := braid_of_pow_three hb ha hba
+    have hbr2 : y * b * y = b * y * b := braid_of_pow_three hy hb hyb
     subst h
     have hlhs : b * (c * y) * b = c * (b * y * b) := by
       calc b * (c * y) * b = (b * c) * y * b := by simp only [mul_assoc]
@@ -91,11 +67,6 @@ theorem y443Y_eq_Tl : y443Y = y443Tl 3 := by
   rw [y443LetterOfGen_D1] at h
   rw [y443Y, y443Tl, h]
 
-theorem y443X_eq_Tl : y443X = y443Tl 4 := by
-  have h := y443GenOfLetter_letterOfGen y443E1
-  rw [y443LetterOfGen_E1] at h
-  rw [y443X, y443Tl, h]
-
 theorem fM_tl_mul_self
     (k : ℕ) : fM (y443Tl k) * fM (y443Tl k) = 1 := by
   rw [← map_mul, y443Tl_mul_self, map_one]
@@ -115,11 +86,6 @@ theorem fM_tl_comm
   exact vtri_comm_of_sq (fM_tl_mul_self s) (fM_tl_mul_self t)
     (by rw [← map_mul, ← map_pow, h1, map_one])
 
-theorem fM_c_comm_tl
-    {k : ℕ} (hk : k < 12) (hk4 : k ≠ 4) :
-    fM y443C * fM (y443Tl k) = fM (y443Tl k) * fM y443C := by
-  rw [← map_mul, ← map_mul, (y443C_comm_H (y443Tl_mem_H hk hk4))]
-
 @[expose] noncomputable def y443H2 : MonsterY443Derived :=
   y443Tl 2 * (y443Y * y443Tl 1) * y443Tl 2
 
@@ -134,7 +100,7 @@ theorem fM_vtri_algebra :
       fM y443S * fM (y443Tl 1) = fM (y443Tl 1) * fM y443S ∧
       fM (y443Tl 1) ≠ fM y443C * fM y443Y := by
   have hY : fM y443Y = fM (y443Tl 3) := by rw [y443Y_eq_Tl]
-  have hX : fM y443X = fM (y443Tl 4) := by rw [y443X_eq_Tl]
+  have hX : fM y443X = fM (y443Tl 4) := by rw [CFSG.YGroups.Y443.EdgeNoncomm.y443X_eq]
   have hYY : fM y443Y * fM y443Y = 1 := by rw [hY]; exact fM_tl_mul_self 3
   have hyb : (fM y443Y * fM (y443Tl 2)) ^ 3 = 1 := by
     rw [hY]
@@ -152,8 +118,8 @@ theorem fM_vtri_algebra :
     rw [hY]
     exact (fM_tl_comm (by norm_num) (by norm_num) (by decide)).symm
   have h := vtri_algebra (x := fM y443X) fM_c_mul_self hYY (fM_tl_mul_self 2) (fM_tl_mul_self 1)
-    hyb hba kcy (fM_c_comm_tl (by norm_num) (by norm_num))
-    (fM_c_comm_tl (by norm_num) (by norm_num)) kxa kya fM_c_ne_one
+    hyb hba kcy (HardMathSupport.Dickson.I271.TabMThreeA.fM_C_comm_Tl (by norm_num) (by norm_num))
+    (HardMathSupport.Dickson.I271.TabMThreeA.fM_C_comm_Tl (by norm_num) (by norm_num)) kxa kya fM_c_ne_one
   simp only [y443H2, y443S, map_mul]
   exact h
 
@@ -219,3 +185,19 @@ theorem y443_Vtri_native :
   y443_Vtri fM_cx_cube fM_cy_conj
 
 end CFSG.YGroups.Y443
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic
+open CFSG.Monster.Generated
+open CFSG.YGroups
+open CFSG.YGroups.Y443
+set_option linter.unusedSectionVars false
+
+public theorem fM_isConj_c_y : IsConj (fM y443C) (fM y443Y) := by
+  have h := fM_S_conj fM_cx_cube
+  refine isConj_iff.2 ⟨fM y443S, ?_⟩
+  rw [← map_inv, y443S_inv]
+  exact h
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic

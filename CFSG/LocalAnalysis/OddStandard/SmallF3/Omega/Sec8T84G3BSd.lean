@@ -2,46 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3AS
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F3Yd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-theorem sec8t84g3b_mem_sup_comm {G : Type} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [(h a' ha' b hb).symm]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h1 := congrArg (fun x => x⁻¹) (h a ha b hb)
-        simpa [mul_inv_rev] using h1 }
-  have hle : A ⊔ B ≤ S := sup_le
-    (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  exact hle hx
-
-theorem sec8t84g3b_mem_normalizer_of_conj {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge (by rintro _ ⟨x, hx, rfl⟩; exact h x hx) ?_
-  exact (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm.le
-
-theorem sec8t84g3b_conj_sup {G : Type} [Group G] {A B C : Subgroup G} {g : G}
-    (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ C) (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ C) :
-    ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ C := by
-  have h : A ⊔ B ≤ C.comap (MulAut.conj g).toMonoidHom := sup_le hA hB
-  exact fun x hx => h hx
 
 theorem sec8t84g3b_pow_sq {G : Type} [Group G] {x w : G} {Y : Subgroup G} (hw : w ∈ Y)
     (hxx : x * x = w * w) (hodd : Odd (orderOf x)) : x ∈ Y := by
@@ -124,7 +91,7 @@ theorem N_le (S : Sec8T84G3BSide G E E0 Y Y' V V' F F' P H) :
 theorem E0_inf (S : Sec8T84G3BSide G E E0 Y Y' V V' F F' P H) : E0 ⊓ Y ≤ F := by
   intro x hx
   have hx0 : x ∈ F ⊔ F' := S.E0_eq ▸ hx.1
-  obtain ⟨f, hf, f', hf', rfl⟩ := sec8t84g3b_mem_sup_comm S.FF'_comm hx0
+  obtain ⟨f, hf, f', hf', rfl⟩ := exists_mul_of_mem_sup_of_comm S.FF'_comm hx0
   have hf'Y : f' ∈ Y := by
     have h1 := Y.mul_mem (Y.inv_mem (S.F_le_Y hf)) hx.2
     simpa using h1
@@ -168,7 +135,7 @@ theorem odd_Y (S : Sec8T84G3BSide G E E0 Y Y' V V' F F' P H) {x : G}
         _ = (a * v) * b := by rw [h2]
         _ = a * (v * b) := by group
     exact (mul_left_cancel h3).symm
-  obtain ⟨v, hv, n, hn, rfl⟩ := sec8t84g3b_mem_sup_comm (fun v hv n hn => S.N_cent' v hv n hn)
+  obtain ⟨v, hv, n, hn, rfl⟩ := exists_mul_of_mem_sup_of_comm (fun v hv n hn => S.N_cent' v hv n hn)
     (S.cent' ⟨hb, hbc⟩)
   have hvn : v * n = n * v := S.N_cent' v hv n hn
   set a' : G := a * n with ha'

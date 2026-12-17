@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.SteinbergCCSymplecticFourCenterFusion
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bTensor
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -53,7 +54,7 @@ theorem exists_conj_commute_ne [Finite K] (hK : 2 < Nat.card K) {s : antiSp K} (
       have : (x * x - 1) * c = 0 := by linear_combination hc
       exact (mul_eq_zero.mp this).resolve_left hxx
     apply hs1
-    rw [hs', hb0, hc0, X7b.uElt_zero_eq_one]
+    rw [hs', hb0, hc0, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     group
   · rw [hconj, hs']
     have hcomm := antiUnipotentCenter_comm (⟨b, c, rfl⟩ : uElt (0 : K) b c 0 ∈ antiUnipotentCenter K)
@@ -116,7 +117,7 @@ theorem exists_involution_of_aut [Finite K] {n : ℕ} (hn : 2 ≤ n) (hodd : Odd
       rintro rfl
       exact hα1 (map_one _)
     have h2 : 2 < Nat.card K := by
-      have := K148.four_le_card hn hK
+      have := four_le_card hn hK
       omega
     obtain ⟨l, hl1, hl2⟩ := exists_conj_commute_ne h2 hs hs1
     have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs

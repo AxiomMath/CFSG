@@ -33,38 +33,11 @@ theorem nine3_dcal_le_H0 (hc : Nine3Choice V T A K S X p g x) {D : Subgroup G}
     _ = nineH0 V K g := hconj
 
 omit [Finite G] in
-private theorem nine3_conjSubgroup_iSup {ι : Sort*} (B : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, B i) g = ⨆ i, conjSubgroup (B i) g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_iSup _ _
-
-omit [Finite G] in
 private theorem nine3_conjSubgroup_iSup₂ {ι : Sort*} (q : ι → Prop) (B : ι → Subgroup G)
     (g : G) :
     conjSubgroup (⨆ i, ⨆ (_ : q i), B i) g = ⨆ i, ⨆ (_ : q i), conjSubgroup (B i) g := by
-  rw [nine3_conjSubgroup_iSup]
-  exact iSup_congr fun i => nine3_conjSubgroup_iSup (fun _ : q i => B i) g
-
-omit [Finite G] in
-private theorem nine3_le_normalizer_nineH {k : G} (hk : k ∈ K) :
-    k ∈ Subgroup.normalizer (nineH V K : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer]
-  have hmap : ∀ j : G, conjSubgroup (nineH V K) j =
-      ⨆ U ∈ omegaIn V K (nineE V K), conjSubgroup U j := by
-    intro j
-    unfold nineH
-    simp only [CFSG.Quasithin.conjSubgroup, Subgroup.map_iSup]
-  apply le_antisymm
-  · rw [hmap k]
-    exact iSup₂_le fun U hU =>
-      le_iSup₂_of_le (conjSubgroup U k) (conjSubgroup_mem_omegaIn hU hk) le_rfl
-  · have hle_inv : conjSubgroup (nineH V K) k⁻¹ ≤ nineH V K := by
-      rw [hmap k⁻¹]
-      exact iSup₂_le fun U hU =>
-        le_iSup₂_of_le (conjSubgroup U k⁻¹) (conjSubgroup_mem_omegaIn hU (K.inv_mem hk)) le_rfl
-    calc nineH V K = conjSubgroup (conjSubgroup (nineH V K) k⁻¹) k :=
-          (E3.conjSubgroup_inv_conj (nineH V K) k).symm
-      _ ≤ conjSubgroup (nineH V K) k := E3.conjSubgroup_mono_left k hle_inv
+  rw [conjSubgroup_iSup]
+  exact iSup_congr fun i => conjSubgroup_iSup (fun _ : q i => B i) g
 
 private theorem nine3_exists_ne_A (h : Nine3T79Setup V T A K S X p g x) :
     ∃ A' ∈ nineOmegaIn V K S, A' ≠ A := by
@@ -170,7 +143,7 @@ theorem nine3_dcal_inf_I0 (h : Nine3T79Setup V T A K S X p g x) {D : Subgroup G}
     ⟨h.hc.core.A_mem_nineOmegaIn.1, h.hc.core.A_mem_nineOmegaIn.2.trans h.hc.core.S_le_K⟩
   have hA0 : A ⊓ pCoreOf 2 K ≠ ⊥ := by
     intro hbot
-    have hrel := nine3_relIndex_of_mem_omegaIn h.hc hAΩ
+    have hrel := nine3_relIndex_of_mem_omega h.hc hAΩ
     rw [hbot, Subgroup.relIndex_bot_left] at hrel
     have hcardA : Nat.card A = Nat.card V := by
       rw [← h.hc.V_g]
@@ -225,7 +198,7 @@ theorem nine3_dcal_not_le_pCore (h : Nine3T79Setup V T A K S X p g x) {D : Subgr
     obtain ⟨y, -, -, hnot⟩ := mem_omegaSet.mp h.hc.core.A_mem_nineOmegaIn.1
     exact hnot
   have hV1rel : (nineV1 V K g).relIndex V = 2 := by
-    have hrel := nine3_relIndex_of_mem_omegaIn h.hc hAΩ
+    have hrel := nine3_relIndex_of_mem_omega h.hc hAΩ
     have hmap := Subgroup.relIndex_map_map_of_injective (H := A ⊓ pCoreOf 2 K) (K := A)
       (f := (MulAut.conj g⁻¹).toMonoidHom) (MulAut.conj g⁻¹).injective
     have hleft : (conjSubgroup (A ⊓ pCoreOf 2 K) g).relIndex (conjSubgroup A g) =
@@ -257,7 +230,7 @@ theorem nine3_dcal_not_le_pCore (h : Nine3T79Setup V T A K S X p g x) {D : Subgr
     exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hHK : nineH V K ≤ K := Nine3Choice.nineH_le_K
   have hN_H : K ≤ Subgroup.normalizer (nineH V K : Set G) :=
-    fun k hk => nine3_le_normalizer_nineH hk
+    fun k hk => Nine3Choice.nineThree_le_normalizer_nineH hk
   have hHgK : conjSubgroup (nineH V K) g ≤ conjSubgroup K g :=
     E3.conjSubgroup_mono_left g hHK
   have hNKg : conjSubgroup K g ≤ Subgroup.normalizer (conjSubgroup (nineH V K) g : Set G) := by

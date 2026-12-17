@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SmallOddCore.LocalTransport
 public import CFSG.Sporadic.SmallOddCore.Co3Classes
 public import CFSG.Sporadic.Schreier.Co3FirstAut
 public import CFSG.ClassicalGroups.Symplectic.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -49,7 +51,7 @@ theorem co3M_component
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hBM : B = co3M := isComponentOf_eq_of_isQuasisimple hB co3M_isQuasisimple
     (IsPGroup.of_card (n := 1) (by rw [card_co3M_center, pow_one]))
-  rw [hBM, card_inf_centralizer_self, card_co3M_center]
+  rw [hBM, card_inf_centralizer_eq_card_center, card_co3M_center]
 
 theorem card_co3Z1 :
     Nat.card co3Z1 = 2 := by
@@ -107,7 +109,7 @@ theorem co3M1_component
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLn : co3M1 ≤ normalizer (co3L : Set (Equiv.Perm (Fin 276))) :=
     (normal_subgroupOf_iff_le_normalizer co3L_le_M1).1 co3L1_normal
-  rcases isComponentOf_le_or_commute hB co3L_le_M1 hLn with hle | hcomm
+  rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hB co3L_le_M1 hLn with hle | hcomm
   ·
     have : IsSimpleGroup co3L := by
       have := CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
@@ -119,7 +121,7 @@ theorem co3M1_component
       simpa only [map_mul, MulEquiv.apply_symm_apply] using this
     obtain ⟨hLq, hLZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab
     have hBL : B = co3L := isComponentOf_eq_of_isQuasisimple
-      (isComponentOf_of_le hB hle co3L_le_M1) hLq (p := 2) (by rw [hLZ]; exact IsPGroup.of_bot)
+      (Assembly.IsComponentOf.of_le_of_le hB hle co3L_le_M1) hLq (p := 2) (by rw [hLZ]; exact IsPGroup.of_bot)
     rw [hBL]
     exact card_co3M1_centralizer_L
   · exfalso
@@ -157,7 +159,7 @@ theorem co3P_local_components
   have hBr : CFSG.Assembly.IsComponentOf (B.map (MulAut.conj g⁻¹).toMonoidHom)
       (co3P ⊓ centralizer ({r} : Set _)) := by
     have h := (isComponentOf_map_iff hfinj).2 hB
-    rwa [Subgroup.map_inf _ _ _ hfinj, map_conj_self (co3P.inv_mem hg), map_conj_centralizer,
+    rwa [Subgroup.map_inf _ _ _ hfinj, map_conj_self_of_mem (co3P.inv_mem hg), map_conj_centralizer,
       Set.image_singleton, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hgr] at h
   have hmap := map_conj_inf_inf_centralizer (co3P.inv_mem hg) (g * r * g⁻¹) B
   rw [hgr] at hmap

@@ -11,11 +11,6 @@ open scoped Matrix
 
 variable {F : Type} [Field F]
 
-theorem rootElt_mulVec_add_single {i j : Fin 3} (hij : i ≠ j) (c : F) (v : Fin 3 → F) :
-    ((rootElt i j c : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v + Pi.single i (c * v j) := by
-  rw [coe_rootElt hij, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec]
-  rfl
-
 @[expose] def rotE01 : SL3 F := ⟨!![0, -1, 0; 1, 0, 0; 0, 0, 1], by simp [Matrix.det_fin_three]⟩
 
 theorem rotE01_mulVec (x : Fin 3 → F) :
@@ -73,15 +68,15 @@ theorem exists_map_eq_coordZero {P : Submodule F (Fin 3 → F)} (hP : Module.fin
     refine ⟨((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ u, hyinv u hu1, ?_⟩
     show ((rotE01 * y : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
       (((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ u) = v
-    rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, mulVec_inv_mulVec_SL3, rotE01_mulVec]
+    rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, mulVec_mulVec_inv, rotE01_mulVec]
     ext i
     fin_cases i <;> simp [hu]
 
 theorem rootElt_mul_mulVec_e₁ (a b : F) :
     ((rootElt 0 1 a * rootElt 2 1 b : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0] =
       ![a, 1, b] := by
-  rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, rootElt_mulVec_add_single (by decide),
-    rootElt_mulVec_add_single (by decide)]
+  rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, rootElt_mulVec (by decide),
+    rootElt_mulVec (by decide)]
   ext i
   simp only [Pi.add_apply, Pi.single_apply]
   fin_cases i <;> simp
@@ -103,7 +98,7 @@ theorem exists_conj_eq_rootGroup [Finite F] {P : Submodule F (Fin 3 → F)}
         ((h : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w = w := by
       intro w hw
       rw [hh, coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-        hfix g hg _ (hyinv w hw), mulVec_inv_mulVec_SL3]
+        hfix g hg _ (hyinv w hw), mulVec_mulVec_inv]
     obtain ⟨c, hc⟩ : ∃ c : F, ((h : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0] =
         ![c, 1, 0] := by
       set u := ((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0] with hu
@@ -114,13 +109,13 @@ theorem exists_conj_eq_rootGroup [Finite F] {P : Submodule F (Fin 3 → F)}
         rw [hh, coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
       rw [e1, show ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ u = u + c • r by
         rw [hc]; abel, Matrix.mulVec_add, Matrix.mulVec_smul, hyr, hu,
-        mulVec_inv_mulVec_SL3]
+        mulVec_mulVec_inv]
       ext i
       fin_cases i <;> simp
     refine ⟨c, ?_⟩
     apply Subtype.ext
     refine Matrix.ext_of_mulVec_single fun j => ?_
-    rw [rootElt_mulVec_add_single (by decide)]
+    rw [rootElt_mulVec (by decide)]
     fin_cases j
     · have := hpre (Pi.single 0 1) (by simp)
       simp only [Fin.zero_eta, Fin.isValue] at this ⊢

@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.AschTight.HypOmegaGenCover
 public import CFSG.GroupTheory.OddOrderLift
 public import CFSG.ClassicalInvolution.Asc77.AscE189Comp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FunHypOmega
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +37,7 @@ theorem mem_normalizer_of_fundamental_involution_of_odd
   have hzmap : IsUniqueInvolution (R.map ψ) (ψ z₀) :=
     isUniqueInvolution_map_of_injOn ψ hinj hz₀
   have hzeq : ψ z₀ = z := hzmap.eq (hKR ▸ hz)
-  obtain ⟨g₀, hg₀, hgo⟩ := CFSG.GroupTheory.exists_odd_orderOf_preimage ψ hψ hgodd
+  obtain ⟨g₀, hg₀, hgo⟩ := exists_odd_orderOf_preimage ψ hψ hgodd
   have hc : ⁅z₀, g₀⁆ ∈ center (modelUniv t n p e Fact.out).K := by
     apply hker
     rw [MonoidHom.mem_ker, commutatorElement_def, map_mul, map_mul, map_mul, map_inv,

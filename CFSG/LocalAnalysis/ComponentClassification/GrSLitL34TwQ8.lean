@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryCe
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwGen
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwRLev
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -72,30 +75,11 @@ theorem isElemTwo_map_conj {E : Subgroup (Equiv.Perm (Fin 42))} (hE : IsElemTwo 
     calc k * t * k⁻¹ * (k * t * k⁻¹) = k * (t * t) * k⁻¹ := by group
       _ = 1 := by rw [hE.2 t ht]; group
 
-private theorem factorization_20160 : (20160 : ℕ).factorization 2 = 6 := by
-  have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
-  simp
-
 theorem card_C₁_subgroupOf :
     Nat.card (C₁.subgroupOf S) = 2 ^ (Nat.card S).factorization 2 := by
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show C₁ ≤ S from inf_le_right)).toEquiv,
-    card_C₁, card_S, factorization_20160]
+    card_C₁, card_S, factorization_twenty_thousand_two]
   norm_num
-
-theorem r₁_mul_self : r₁ * r₁ = 1 := by
-  have h := pow_orderOf_eq_one r₁R
-  rw [orderOf_r₁R, pow_two] at h
-  exact congrArg Subtype.val h
-
-theorem r₁_ne_one : r₁ ≠ 1 := by
-  intro h
-  have h1 : r₁R = 1 := Subtype.ext h
-  have h2 := orderOf_r₁R
-  rw [h1, orderOf_one] at h2
-  exact absurd h2 (by norm_num)
 
 theorem exists_E16_centralizer
     {s : Equiv.Perm (Fin 42)} (hs : s ∈ S) (hs2 : s * s = 1) :
@@ -326,7 +310,7 @@ theorem exists_a_invariant_sylow {J : Subgroup G} {a : G} (haN : a ∈ normalize
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N : Subgroup G := J ⊔ zpowers a
   have hNn : N ≤ normalizer (J : Set G) := sup_le le_normalizer (zpowers_le.mpr haN)
-  have haN' : a ∈ N := mem_sup_right (mem_zpowers a)
+  have haN' : a ∈ N := Subgroup.mem_sup_right (mem_zpowers a)
   have ha'2 : (⟨a, haN'⟩ : ↥N) * ⟨a, haN'⟩ = 1 := Subtype.ext ha2
   have hp : IsPGroup 2 (zpowers (⟨a, haN'⟩ : ↥N)) := by
     rintro ⟨h, n, rfl⟩
@@ -417,6 +401,6 @@ theorem exists_q8_step
       z * z = 1 ∧ z ≠ 1 ∧ y * y = z ∧ z * a = a * z ∧ q⁻¹ * a * q = a * z := by
   have haK : a ∉ withKernel J' := Q8.not_mem_withKernel hL hZ haN ha2 hrank
   have hU : IsL34Unitary J' a := Q8.isL34Unitary_of_perf hJ hL haN ha2 haK hperf
-  exact ⟨fun h => haK (mem_sup_left h), Q8.exists_q8_of_unitary hJ hL hZ haN ha2 hU⟩
+  exact ⟨fun h => haK (Subgroup.mem_sup_left h), Q8.exists_q8_of_unitary hJ hL hZ haN ha2 hU⟩
 
 end CFSG.ComponentClassification.GrSLit.L34Tw

@@ -14,9 +14,6 @@ variable {K : Type} [Field K] {n : ℕ}
 
 section Orth
 
-theorem form_add_right (v a b : Fin n ⊕ Fin n → K) : form v (a + b) = form v a + form v b := by
-  simp [form, Matrix.mulVec_add, dotProduct_add]
-
 theorem form_smul_right (v a : Fin n ⊕ Fin n → K) (c : K) : form v (c • a) = c * form v a := by
   simp [form, Matrix.mulVec_smul, dotProduct_smul]
 
@@ -38,9 +35,6 @@ theorem form_mulVec_inv_left (g : StatedSp n K) (w u : Fin n ⊕ Fin n → K) :
 @[expose] def orthSet (P : Set (Fin n ⊕ Fin n → K)) : Set (Fin n ⊕ Fin n → K) :=
   {v | ∀ u ∈ P, form v u = 0}
 
-theorem form_zero_right (v : Fin n ⊕ Fin n → K) : form v 0 = 0 := by
-  simp [form]
-
 theorem mem_orthSet_span {S : Set (Fin n ⊕ Fin n → K)} {v : Fin n ⊕ Fin n → K} :
     v ∈ orthSet (Submodule.span K S : Set (Fin n ⊕ Fin n → K)) ↔ ∀ u ∈ S, form v u = 0 := by
   constructor
@@ -49,8 +43,8 @@ theorem mem_orthSet_span {S : Set (Fin n ⊕ Fin n → K)} {v : Fin n ⊕ Fin n 
   · intro h x hx
     induction hx using Submodule.span_induction with
     | mem u hu => exact h u hu
-    | zero => exact form_zero_right v
-    | add a b _ _ ha hb => rw [form_add_right, ha, hb, add_zero]
+    | zero => exact HardMathSupport.Meierfrankenfeld.LieOdd.form_zero_right v
+    | add a b _ _ ha hb => rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, ha, hb, add_zero]
     | smul c a _ ha => rw [form_smul_right, ha, mul_zero]
 
 theorem mem_orthSet_span_pair {u w v : Fin n ⊕ Fin n → K} :
@@ -61,7 +55,7 @@ theorem mem_orthSet_span_pair {u w v : Fin n ⊕ Fin n → K} :
     exact ⟨h u (Submodule.subset_span (by simp)), h w (Submodule.subset_span (by simp))⟩
   · rintro ⟨h1, h2⟩ x hx
     obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.1 hx
-    rw [form_add_right, form_smul_right, form_smul_right, h1, h2]
+    rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right, h1, h2]
     ring
 
 @[expose] def IsHyperbolicPlane (P : Submodule K (Fin n ⊕ Fin n → K)) : Prop :=
@@ -274,3 +268,32 @@ theorem exists_isLongRootSp2_iff (h2 : (2 : K) ≠ 0) (L : Subgroup (StatedSp n 
 end Planes
 
 end CFSG.ClassicalInvolution.Models.SymplecticPairs
+
+end
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem form_neg_right (u v : Fin 2 ⊕ Fin 2 → K) : form u (-v) = -form u v := by
+  have h := form_smul_right u v (-1 : K)
+  rwa [neg_one_smul, neg_one_mul] at h
+
+end CFSG.RankThree.PartOne.CTP
+
+namespace CFSG.ClassicalInvolution.Balance.StrongBalance.Sp
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+variable {F : Type} [Field F]
+
+public theorem exists_form_eq_one {n : ℕ} {v : Fin n ⊕ Fin n → F} (hv : v ≠ 0) :
+    ∃ w, form v w = 1 := by
+  obtain ⟨a, ha⟩ : ∃ a, v a ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hv (funext h)
+  have hc : v a * sgn F a ≠ 0 := mul_ne_zero ha (sgn_ne_zero a)
+  refine ⟨(v a * sgn F a)⁻¹ • Pi.single (par a) 1, ?_⟩
+  rw [form_smul_right, form_single_right, par_par, inv_mul_cancel₀ hc]
+
+end CFSG.ClassicalInvolution.Balance.StrongBalance.Sp

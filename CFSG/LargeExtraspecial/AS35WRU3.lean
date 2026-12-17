@@ -38,8 +38,8 @@ theorem card_dvd_card_centralizer_U3_of_family {A : hypSU h 1 1} {G : Type} [Add
     ((A : GL (HypIndex 1 1) K) : Matrix (HypIndex 1 1) (HypIndex 1 1) K) with hAm
   have hext : ∀ M₁ M₂ : Matrix (HypIndex 1 1) (HypIndex 1 1) K, (∀ x, M₁ *ᵥ x = M₂ *ᵥ x) →
       M₁ = M₂ := fun M₁ M₂ hM =>
-    Matrix.toLin'.injective (LinearMap.ext fun x => by
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hM])
+    Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hM])
   have hNN' : ∀ a b, N a * N b = 0 := fun a b =>
     hext _ _ fun x => by rw [← Matrix.mulVec_mulVec, hNN, Matrix.zero_mulVec]
   set M : G → Matrix (HypIndex 1 1) (HypIndex 1 1) K := fun a => 1 + N a with hM

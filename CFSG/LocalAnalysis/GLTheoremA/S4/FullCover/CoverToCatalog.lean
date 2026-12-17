@@ -8,6 +8,8 @@ public import CFSG.Open.StatedSUFieldChange
 import CFSG.Open.StatedCenterThree
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
+import CFSG.Shared.Adapters.LinearCatalog_2
 
 public section
 
@@ -61,17 +63,6 @@ private noncomputable def i1912_quotCenter_SU {Q F : Type} [Group Q] [Field F] [
   (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans
     (QuotientGroup.quotientMulEquivOfEq
       (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 2) (f := f) hF hd hdq).2)
-
-private theorem i1912_fullLinear_false_iff (d q : ℕ) (Q : Type) [Group Q] :
-    FullLinearCover false d q Q ↔
-      ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q ∧ Nonempty (Q ≃* StatedSL d F) :=
-  Iff.rfl
-
-private theorem i1912_fullLinear_true_iff (d q : ℕ) (Q : Type) [Group Q] :
-    FullLinearCover true d q Q ↔
-      ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q ^ 2 ∧
-        Nonempty (Q ≃* StatedSU d q F) :=
-  Iff.rfl
 
 private def i1912_galois_transport {G : Type} [Group G] (r : ℕ) {c c' fe fe' : ℕ}
     [Fact c.Prime] [Fact c'.Prime] (hc : c = c') (hf : fe = fe')
@@ -202,90 +193,13 @@ theorem k2Cover_imp_catalogIs (p : ℕ) {Q : Type} [Group Q] (h : K2Cover p Q) :
 
 end Catalogue
 
-private theorem k3_exists_primePower_card_eq (F : Type) [Field F] [Finite F] :
-    ∃ (q : TauCeti.PrimePower) (_ : Fact q.p.Prime), q.card = Nat.card F ∧
-      Nonempty (F ≃+* GaloisField q.p q.exponent) := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨m, hp, hm⟩ := FiniteField.card F (ringChar F)
-  have : Fact (ringChar F).Prime := ⟨hp⟩
-  refine ⟨⟨ringChar F, m, hp, m.pos⟩, ⟨hp⟩, ?_, ⟨?_⟩⟩
-  · rw [TauCeti.PrimePower.card_def, Nat.card_eq_fintype_card, hm]
-  · have : Fintype (GaloisField (ringChar F) m) := Fintype.ofFinite _
-    refine FiniteField.ringEquivOfCardEq (K := F) (K' := GaloisField (ringChar F) m) ?_
-    rw [hm, ← Nat.card_eq_fintype_card, GaloisField.card _ _ m.ne_zero]
-
-private theorem k3_exists_primePower_sq_card_eq (F : Type) [Field F] [Finite F] {q : ℕ}
-    (hFq : Nat.card F = q ^ 2) (hq : 2 ≤ q) :
-    ∃ (Q : TauCeti.PrimePower) (_ : Fact Q.p.Prime), Q.card = q ∧
-      Nonempty (F ≃+* GaloisField Q.p (2 * Q.exponent)) := by
-  obtain ⟨⟨p, e, hp, he⟩, hpf, hQ₀, ⟨φ⟩⟩ := k3_exists_primePower_card_eq F
-  rw [TauCeti.PrimePower.card_def, hFq] at hQ₀
-  have hqd : q ∣ p ^ e := ⟨q, by rw [hQ₀, pow_two]⟩
-  obtain ⟨k, -, rfl⟩ := (Nat.dvd_prime_pow hp).1 hqd
-  have hk : k ≠ 0 := by
-    rintro rfl
-    simp at hq
-  have hek : e = 2 * k := by
-    refine Nat.pow_right_injective hp.two_le ?_
-    show p ^ e = p ^ (2 * k)
-    rw [hQ₀, ← pow_mul, mul_comm]
-  subst hek
-  exact ⟨⟨p, k, hp, Nat.pos_of_ne_zero hk⟩, ⟨hp⟩, TauCeti.PrimePower.card_def _, ⟨φ⟩⟩
-
-private theorem k3_center_statedSU_three_eq {F : Type} [Field F] [Finite F] {q : ℕ}
-    (hF : Nat.card F = q ^ 2) (h3 : 3 ∣ q + 1) :
-    Subgroup.center (StatedSU 3 q F) = (StatedScalars (Fin 3) F).subgroupOf (StatedSU 3 q F) := by
-  have hq2 := CFSG.Open.StatedCenterThree.two_le_of_card_eq_sq hF
-  have hq : q ≠ 0 := by omega
-  symm
-  refine Subgroup.eq_of_le_of_card_ge (CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _) ?_
-  rw [CFSG.Open.StatedCenterThree.card_center_statedSU_three hF h3]
-  have h3F : 3 ∣ Nat.card F - 1 := by
-    rw [hF, CFSG.Open.StatedCenterThree.sq_sub_one_eq (by omega)]
-    exact Dvd.dvd.mul_left h3 _
-  have hr : Nat.card (rootsOfUnity 3 F) = 3 :=
-    CFSG.Open.StatedCenterThree.card_rootsOfUnity_three h3F
-  let f : rootsOfUnity 3 F → ↥((StatedScalars (Fin 3) F).subgroupOf (StatedSU 3 q F)) := fun ζ =>
-    ⟨⟨Matrix.GeneralLinearGroup.scalar (Fin 3) (ζ : Fˣ),
-      CFSG.Open.StatedCenterThree.scalar_mem hq h3 ((mem_rootsOfUnity 3 (ζ : Fˣ)).mp ζ.2)⟩,
-      Subgroup.mem_subgroupOf.2 ⟨(ζ : Fˣ), rfl⟩⟩
-  refine hr.symm.le.trans (Nat.card_le_card_of_injective f fun ζ₁ ζ₂ h => ?_)
-  have h' : ((Matrix.GeneralLinearGroup.scalar (Fin 3) (ζ₁ : Fˣ) : GL (Fin 3) F) :
-        Matrix (Fin 3) (Fin 3) F) 0 0 =
-      ((Matrix.GeneralLinearGroup.scalar (Fin 3) (ζ₂ : Fˣ) : GL (Fin 3) F) :
-        Matrix (Fin 3) (Fin 3) F) 0 0 :=
-    congrArg (fun z : ↥((StatedScalars (Fin 3) F).subgroupOf (StatedSU 3 q F)) =>
-      ((((z : StatedSU 3 q F) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0 0)) h
-  simp only [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.diagonal_apply_eq] at h'
-  exact Subtype.ext (Units.ext h')
-
-private theorem catalogIs_k3_of_statedSL_three {Q F : Type} [Group Q] [Field F] [Finite F]
-    (h6 : Nat.card F % 6 = 1) (e : Q ≃* StatedSL 3 F) :
-    catalogIs (Q ⧸ Subgroup.center Q) (k3 3) := by
-  obtain ⟨q, _, hqc, ⟨φ⟩⟩ := k3_exists_primePower_card_eq F
-  have hv : (TauCeti.LieTypeIndex.A 2 q).Valid := by
-    rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
-      TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
-    simp only [hqc]
-    omega
-  refine ⟨.lie ⟨.A 2 q, hv⟩, ?_, ⟨?_⟩⟩
-  · show 3 = 3 ∧ q.card % 6 = 1
-    rw [hqc]
-    exact ⟨rfl, h6⟩
-  · let e₁ : Q ≃* Matrix.SpecialLinearGroup (Fin 3) F :=
-      e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).symm
-    exact ((QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)).trans
-      (CFSG.Adapters.RankTwoModelTransports.projectiveSpecialLinearGroupCongr (Fin 3) φ)).trans
-      (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 2 q hv).symm
-
 private theorem catalogIs_k3_of_statedSU_three {Q F : Type} [Group Q] [Field F] [Finite F] {q : ℕ}
     (hFq : Nat.card F = q ^ 2) (h6 : q % 6 = 5) (e : Q ≃* StatedSU 3 q F) :
     catalogIs (Q ⧸ Subgroup.center Q) (k3 3) := by
   have hq2 := CFSG.Open.StatedCenterThree.two_le_of_card_eq_sq hFq
   have h3 : 3 ∣ q + 1 := by omega
   have hq3 : 3 ≤ q := by omega
-  obtain ⟨R, _, hRc, ⟨φ⟩⟩ := k3_exists_primePower_sq_card_eq F hFq hq2
+  obtain ⟨R, _, hRc, ⟨φ⟩⟩ := exists_primePower_sq_card_eq F hFq hq2
   have hv : (TauCeti.LieTypeIndex.twistedA 2 R).Valid := by
     rw [TauCeti.LieTypeIndex.valid_iff]
     refine ⟨⟨le_rfl, fun _ => ?_⟩, fun h => h⟩

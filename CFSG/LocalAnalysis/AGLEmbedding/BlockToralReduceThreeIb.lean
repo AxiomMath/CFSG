@@ -7,6 +7,7 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsPLType
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceCover
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceCycle
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -15,10 +16,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInitial LinearFlag
 
 namespace ToralReduce
-
-theorem isElemAbelian_subgroupOf {Y : Type*} [Group Y] {p : ℕ} {E : Subgroup Y}
-    (h : IsElemAbelian p E) (K : Subgroup Y) : IsElemAbelian p (E.subgroupOf K) :=
-  CFSG.Open.IsElemAbelian.subgroupOf h K
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -35,8 +32,8 @@ theorem false_of_toral_three_two
     (hEc : Nat.card E = 3 ^ 3) : False := by
   obtain ⟨hCP, hjoin, e, he, ⟨φ⟩⟩ :=
     exists_census_of_nineThreeTwo hC hG hA hL hS h2 hcyc hu hu3 huC hV hfix
-  have hK4 := four_le_card_galoisField he
-  have hE'el := isElemAbelian_subgroupOf hEel (barM M L)
+  have hK4 := ggSecFiveBFour_le_card_galois he
+  have hE'el := IsElemAbelian.subgroupOf hEel (barM M L)
   have hE'c : Nat.card (E.subgroupOf (barM M L)) = 3 ^ 3 := by
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv

@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupExt
 public import CFSG.ClassicalGroups.PCoreSection
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupChar
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
 
 public section
 
@@ -78,19 +82,10 @@ theorem isPGroup_Lom [CharP K 2] (u : V) : IsPGroup 2 (Lom Q u) := by
 
 theorem Lom_le_pCoreOf_pointStabilizer [CharP K 2] (u : V) :
     Lom Q u ≤ pCoreOf 2 (pointStabilizer Q u) :=
-  le_pCoreOf (Lom_le_pointStabilizer u) (fun _ hs _ hn => conj_mem_Lom_of_mem_pointStabilizer hs hn)
+  ASVolI.ChH.le_pCoreOf_of_isPGroup_normal (Lom_le_pointStabilizer u) (fun _ hs _ hn => conj_mem_Lom_of_mem_pointStabilizer hs hn)
     (isPGroup_Lom u)
 
 section Orth
-
-private theorem polarBilin_isRefl : (polarBilin Q).IsRefl := fun x y h => by
-  rw [polarBilin_apply_apply] at h ⊢
-  rwa [polar_comm]
-
-theorem mem_orth_iff {W : Submodule K V} {z : V} :
-    z ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) W ↔ ∀ x ∈ W, polar Q x z = 0 := by
-  rw [LinearMap.BilinForm.mem_orthogonal_iff]
-  exact Iff.rfl
 
 theorem mem_orth_span_single_iff {u z : V} :
     z ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) (Submodule.span K {u}) ↔ polar Q u z = 0 := by
@@ -113,13 +108,6 @@ theorem mem_orth_span_pair_iff {a b z : V} :
     obtain ⟨c, d, rfl⟩ := Submodule.mem_span_pair.mp hx
     rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, h1, h2]
     ring
-
-theorem finrank_span_pair_le (a b : V) : Module.finrank K (Submodule.span K {a, b}) ≤ 2 := by
-  classical
-  have h := finrank_span_finset_le_card (R := K) ({a, b} : Finset V)
-  have h2 : (({a, b} : Finset V) : Set V) = {a, b} := by simp
-  rw [Set.finrank, h2] at h
-  exact h.trans Finset.card_le_two
 
 variable [FiniteDimensional K V] (hQ : (polarBilin Q).Nondegenerate)
 
@@ -262,7 +250,7 @@ theorem exists_singular_mem [Finite K] [CharP K 2] (h5 : 5 ≤ Module.finrank K 
     rw [hv, polar_add_right, polar_smul_right_eq, hyu, hum]
     ring
   have hyv : polar Q y v = 0 := by
-    rw [hv, polar_add_right, polar_smul_right_eq, hym, polar_self_eq_two_mul]
+    rw [hv, polar_add_right, polar_smul_right_eq, hym, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     linear_combination (a * Q y) * h2
   have hyspan : y ∉ Submodule.span K {u, v} := by
     intro hy'

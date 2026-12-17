@@ -17,7 +17,7 @@ theorem exists_mapRange_fixed_mem_not_mem {σ : Type*} [Finite σ] {k : Type*} [
   have : Module.Finite k (σ →₀ k) := Module.Finite.finsupp
   have : Module.Free k W := Module.Free.of_divisionRing k W
   have : Module.Projective k W := Module.Projective.of_free
-  let f : σ → Module.Dual k W := fun j => (Finsupp.lapply j).comp W.subtype
+  let f : σ → Module.Dual k W := fun j => (FunLike.evalLinearMap k (σ →₀ k) j).comp W.subtype
   have hfmem : ∀ z : W, z ≠ 0 → ∃ j, f j z ≠ 0 := by
     intro z hz
     by_contra h

@@ -54,12 +54,6 @@ theorem thinShape_of_thin8 (D : Data G) (hKThin : KThinSimple) {L : Subgroup G}
   · exact Or.inr (Or.inl h2)
   · exact Or.inr (Or.inr h2)
 
-theorem isCyclic_of_isPGroup_of_pRank_eq_one {L : Subgroup G} (h : CFSG.Open.pRank 3 L = 1)
-    {B : Subgroup G} (hBL : B ≤ L) (hB : IsPGroup 3 B) : IsCyclic ↥B :=
-  CFSG.RankThree.PartOne.isCyclic_of_pRank_le_one Nat.prime_three (by norm_num) hBL hB
-    (((CFSG.SectionRank.pRank_eq_open_pRank_top 3 ↥L).trans
-      (CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) L).symm).trans_le h.le)
-
 end CFSG.LocalAnalysis.UniquenessCase.UC22.R8107Shape
 
 end

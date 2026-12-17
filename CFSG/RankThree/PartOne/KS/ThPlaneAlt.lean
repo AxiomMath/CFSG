@@ -5,45 +5,13 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
 namespace CFSG.RankThree.PartOne.ThPlane
 
 open Equiv Equiv.Perm Subgroup
-
-theorem cycleType_eq_of_orderOf {σ : Perm (Fin 9)} {n : ℕ} (hn : n.Prime) (hn2 : 5 ≤ n)
-    (h : orderOf σ = n) : σ.cycleType = {n} := by
-  have hlcm : σ.cycleType.lcm = n := by rw [Perm.lcm_cycleType, h]
-  have hmem : ∀ m ∈ σ.cycleType, m = n := by
-    intro m hm
-    have h1 : m ∣ n := hlcm ▸ Multiset.dvd_lcm hm
-    have h2 : 2 ≤ m := Perm.two_le_of_mem_cycleType hm
-    rcases (Nat.dvd_prime hn).mp h1 with h3 | h3
-    · omega
-    · exact h3
-  have hne : σ.cycleType ≠ 0 := by
-    intro h0
-    have : σ = 1 := Perm.cycleType_eq_zero.mp h0
-    rw [this, orderOf_one] at h
-    omega
-  have hsum : σ.cycleType.sum ≤ 9 := by
-    rw [Perm.sum_cycleType]
-    exact (Finset.card_le_univ _).trans (by simp)
-  have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) n :=
-    Multiset.eq_replicate_of_mem hmem
-  have hsum' : Multiset.card σ.cycleType * n ≤ 9 := by
-    have := hsum
-    rw [hrep, Multiset.sum_replicate, smul_eq_mul] at this
-    exact this
-  have hcard1 : Multiset.card σ.cycleType = 1 := by
-    have hpos : 0 < Multiset.card σ.cycleType := Multiset.card_pos.mpr hne
-    by_contra hc
-    have h2 : 2 ≤ Multiset.card σ.cycleType := by omega
-    have := Nat.mul_le_mul h2 hn2
-    omega
-  rw [hrep, hcard1]
-  rfl
 
 theorem card_centralizer_cycle {σ : Perm (Fin 9)} {n : ℕ} (hσ : σ.cycleType = {n}) :
     Nat.card (Subgroup.centralizer ({σ} : Set (Perm (Fin 9)))) = (9 - n).factorial * n := by
@@ -126,7 +94,7 @@ theorem card_dvd_four_of_commute_five (g : alternatingGroup (Fin 9)) (hg : order
     Nat.card H ∣ 4 := by
   have hord : orderOf (g : Perm (Fin 9)) = 5 := by
     rw [← hg]; exact (Subgroup.orderOf_coe g)
-  have hct := cycleType_eq_of_orderOf (n := 5) Nat.prime_five le_rfl hord
+  have hct := cycleType_eq_of_orderOf (p := 5) Nat.prime_five le_rfl hord
   have hdvd : Nat.card H ∣ Nat.card (Subgroup.centralizer ({(g : Perm (Fin 9))} :
       Set (Perm (Fin 9))) ⊓ alternatingGroup (Fin 9) : Subgroup (Perm (Fin 9))) := by
     rw [← Subgroup.card_map_of_injective (Subgroup.subtype_injective (alternatingGroup (Fin 9)))]
@@ -143,7 +111,7 @@ theorem eq_bot_of_commute_seven (g : alternatingGroup (Fin 9)) (hg : orderOf g =
     H = ⊥ := by
   have hord : orderOf (g : Perm (Fin 9)) = 7 := by
     rw [← hg]; exact (Subgroup.orderOf_coe g)
-  have hct := cycleType_eq_of_orderOf (n := 7) (by decide) (by norm_num) hord
+  have hct := cycleType_eq_of_orderOf (p := 7) (by decide) (by norm_num) hord
   have hdvd : Nat.card H ∣ Nat.card (Subgroup.centralizer ({(g : Perm (Fin 9))} :
       Set (Perm (Fin 9))) ⊓ alternatingGroup (Fin 9) : Subgroup (Perm (Fin 9))) := by
     rw [← Subgroup.card_map_of_injective (Subgroup.subtype_injective (alternatingGroup (Fin 9)))]

@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.Basic
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XCerts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XGlue
 
 public section
 
@@ -11,7 +11,7 @@ section Cert
 
 
 theorem autExtOpen_holds : AutExtOpen :=
-  ⟨xInnerFacts_holds, xCentFacts_holds⟩
+  ⟨CFSG.EvenSporadicStandard.HNRecog.Section4.xInnerFacts_of_check, CFSG.EvenSporadicStandard.HNRecog.Section4.xCentFacts_of_check⟩
 
 end Cert
 

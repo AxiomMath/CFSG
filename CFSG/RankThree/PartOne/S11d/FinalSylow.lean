@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.S11d.OutCentral
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,7 +41,7 @@ theorem two_le_of_conj_ne {p n : ℕ} (hp : p.Prime) {S : Subgroup G} (hS : IsCy
     simp
   ·
     obtain ⟨k, hk⟩ := hmem _ ((mem_normalizer_iff.mp hu s0).mp hs0S)
-    have hkp := pow_conj_eq_zpow hk p
+    have hkp := pow_conj hk p
     rw [hup, inv_one, mul_one, one_mul] at hkp
     have h1 : s0 ^ (k ^ p - 1) = 1 := by rw [zpow_sub, zpow_one, ← hkp, mul_inv_cancel]
     have h2 : (p : ℤ) ∣ k ^ p - 1 := by
@@ -83,10 +86,10 @@ theorem exists_sylow_of_transvection {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {J
     (Q := A ⊔ zpowers y) le_sup_right hW
   have hKJ : J ⊔ (A ⊔ zpowers y) ≤ normalizer (J : Set G) := sup_le le_normalizer hWJ
   have hS : IsSylowOf p (T ⊓ J) J := hT.inf_of_le_normalizer le_sup_left hKJ
-  have hAT : A ≤ T := fun x hx => hWT (mem_sup_left hx)
-  have hyT : y ∈ T := hWT (mem_sup_right (mem_zpowers y))
+  have hAT : A ≤ T := fun x hx => hWT (Subgroup.mem_sup_left hx)
+  have hyT : y ∈ T := hWT (Subgroup.mem_sup_right (mem_zpowers y))
   have hAS : A ≤ normalizer ((T ⊓ J : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf (hAT hx) (hAJ hx)
+    gmi_mem_normalizer_inf (hAT hx) (hAJ hx)
   have hScyc : IsCyclic (T ⊓ J : Subgroup G) :=
     isCyclic_of_pRank_le_one hp hp2 inf_le_right hS.isPGroup hJ
   have hyS : y ∈ T ⊓ J := ⟨hyT, hyJ⟩
@@ -154,7 +157,7 @@ theorem exists_conj_zpowers_eq [Finite G] {p : ℕ} (hp : p.Prime) {H : Subgroup
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle₁).toEquiv,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle₂).toEquiv, Nat.card_zpowers,
       Nat.card_zpowers, hord]
-    exact (CFSG.RankThree.PGroups.orderOf_inv_mul_mul k ξ₂).symm
+    exact (orderOf_conj_inv k ξ₂).symm
   have heq := (IsCyclic.subgroup_eq_iff_card_eq (G := Q₁)).mpr hcard
   have := (Subgroup.subgroupOf_inj).mp heq
   rw [inf_eq_left.mpr hle₁, inf_eq_left.mpr hle₂] at this

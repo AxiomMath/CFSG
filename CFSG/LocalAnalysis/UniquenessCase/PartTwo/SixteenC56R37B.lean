@@ -13,16 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem centralizer_singleton_le_M_of_mem_V₀' (D : Data G) {V₀ V : Subgroup G}
-    (h : Hyp125 D V₀ V) {z : G} (hzV₀ : z ∈ V₀) (hz : z ≠ 1) :
-    centralizer ({z} : Set G) ≤ D.M := by
-  have hXV : Subgroup.zpowers z ≤ V₀ := Subgroup.zpowers_le.2 hzV₀
-  have hX1 : Subgroup.zpowers z ≠ ⊥ := Subgroup.zpowers_ne_bot.mpr hz
-  have hN := h.hyp62.normalizer_le _ hXV hX1
-  have hcent_eq : centralizer ({z} : Set G) = centralizer (Subgroup.zpowers z : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact ((le_of_eq hcent_eq).trans (Subgroup.centralizer_le_normalizer _)).trans hN
-
 theorem card_preTil {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (hV₀ : V₀ ≤ V)
     (P : Subgroup (Vtil V₀ V hV)) :
     Nat.card ↥(preTil V₀ V hV P) = Nat.card ↥V₀ * Nat.card ↥P := by
@@ -92,7 +82,7 @@ theorem centralizer_le_M_of_mem_preTil_line (D : Data G) (h61 : UC6.R6_1 D) (hex
   have hxV : x ∈ V := preTil_le V₀ V hV _ hx
   let xi : IntMod V hV := IntMod.mk hV ⟨x, hxV⟩
   by_cases hx0 : x ∈ V₀
-  · exact centralizer_singleton_le_M_of_mem_V₀' D hS.setting.hyp16.hyp125 hx0 hx1
+  · exact centralizer_singleton_le_M_of_mem_V₀ D hS.setting.hyp16.hyp125 hx0 hx1
   · have hxline : mkTil V₀ V hV xi ∈ S.line e :=
       (mem_preTil_iff_of_mem V₀ V hV _ hxV).1 hx
     have hxi1 : mkTil V₀ V hV xi ≠ 1 := fun h =>

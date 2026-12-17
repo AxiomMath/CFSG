@@ -13,6 +13,7 @@ import CFSG.GroupTheory.ConjActionModPCore
 import CFSG.Monster.B.Fischer.Fi22Order
 import CFSG.Quasithin.Background.F1Models
 import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem seven_dvd_card_of_threeCover_onan {Y : Type} [Group Y]
   obtain ⟨-, -, ⟨e⟩⟩ := hY
   have hcard : Nat.card (Y ⧸ Subgroup.center Y) = 460815505920 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Sporadic.ON.card_ON
+    exact CFSG.Sporadic.ON.card_ON_eq
   have hdvd : Nat.card (Y ⧸ Subgroup.center Y) ∣ Nat.card Y :=
     Subgroup.card_quotient_dvd_card (Subgroup.center Y)
   rw [hcard] at hdvd

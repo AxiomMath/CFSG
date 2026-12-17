@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.KGLangS1ALinTypeDet
 public import CFSG.LocalAnalysis.StandardType.KGLangS1ALinTransfer
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearAction
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalSubfield
+import CFSG.Shared.LocalAnalysis.StandardType.GGTableBTypeATransport
 
 public section
 
@@ -42,86 +43,6 @@ private theorem l02qt2_pslRingCongr_conjAut
       (CFSG.SeitzReduction.LinearPilot.projMap d (τ : F₀ →+* E) x)
   simpa only [map_one, pow_zero, mul_one] using h.symm
 
-private theorem l02qt2_conjAut_mul_inv_eq
-    {d : ℕ} {K : Type} [Field K] (A B : GL (Fin d) K) :
-    LinearFlag.conjAut d K A * LinearFlag.conjAut d K B * (LinearFlag.conjAut d K A)⁻¹ =
-      LinearFlag.conjAut d K (A * B * A⁻¹) := by
-  rw [← map_inv, ← map_mul, ← map_mul]
-
-private theorem l02qt2_conj_std
-    {d : ℕ} {K : Type} [Field K] (A : GL (Fin d) K) (σ : K ≃+* K) (ε : ℕ) (hε : ε ≤ 1)
-    (X : GL (Fin d) K) :
-    (LinearFlag.conjAut d K A * LinearFlag.fieldAut d K σ * LinearFlag.dualAut d K ^ ε) *
-        LinearFlag.conjAut d K X *
-        (LinearFlag.conjAut d K A * LinearFlag.fieldAut d K σ * LinearFlag.dualAut d K ^ ε)⁻¹ =
-      LinearFlag.conjAut d K (A *
-        (if ε = 0 then Matrix.GeneralLinearGroup.map (σ : K →+* K) X
-         else Matrix.GeneralLinearGroup.inverseTranspose
-           (Matrix.GeneralLinearGroup.map (σ : K →+* K) X)) *
-        A⁻¹) := by
-  obtain ⟨hcc, hff, hfc, hδδ, hδc, hδf, -, -, -⟩ :=
-    LinearFlag.standard_automorphism_transport (K := K) (n := d)
-  rcases (by omega : ε = 0 ∨ ε = 1) with rfl | rfl
-  · simp only [pow_zero, mul_one]
-    calc (LinearFlag.conjAut d K A * LinearFlag.fieldAut d K σ) * LinearFlag.conjAut d K X *
-          (LinearFlag.conjAut d K A * LinearFlag.fieldAut d K σ)⁻¹
-        = LinearFlag.conjAut d K A *
-            (LinearFlag.fieldAut d K σ * LinearFlag.conjAut d K X *
-              (LinearFlag.fieldAut d K σ)⁻¹) * (LinearFlag.conjAut d K A)⁻¹ := by group
-      _ = LinearFlag.conjAut d K A *
-            LinearFlag.conjAut d K (Matrix.GeneralLinearGroup.map (σ : K →+* K) X) *
-            (LinearFlag.conjAut d K A)⁻¹ := by rw [hfc]
-      _ = LinearFlag.conjAut d K
-            (A * Matrix.GeneralLinearGroup.map (σ : K →+* K) X * A⁻¹) :=
-            l02qt2_conjAut_mul_inv_eq A _
-  · simp only [pow_one, ite_eq_right (by norm_num : (1 : ℕ) ≠ 0)]
-    have hδinv : (LinearFlag.dualAut d K)⁻¹ = LinearFlag.dualAut d K :=
-      inv_eq_of_mul_eq_one_right hδδ
-    have hinv : (LinearFlag.conjAut d K A * LinearFlag.fieldAut d K σ *
-        LinearFlag.dualAut d K)⁻¹ =
-        LinearFlag.dualAut d K * (LinearFlag.fieldAut d K σ)⁻¹ *
-          (LinearFlag.conjAut d K A)⁻¹ := by
-      rw [mul_inv_rev, mul_inv_rev, hδinv]; group
-    calc (LinearFlag.conjAut d K A * LinearFlag.fieldAut d K σ * LinearFlag.dualAut d K) *
-          LinearFlag.conjAut d K X *
-          (LinearFlag.conjAut d K A * LinearFlag.fieldAut d K σ * LinearFlag.dualAut d K)⁻¹
-        = LinearFlag.conjAut d K A *
-            (LinearFlag.fieldAut d K σ *
-              (LinearFlag.dualAut d K * LinearFlag.conjAut d K X * LinearFlag.dualAut d K) *
-              (LinearFlag.fieldAut d K σ)⁻¹) * (LinearFlag.conjAut d K A)⁻¹ := by
-            rw [hinv]; group
-      _ = LinearFlag.conjAut d K A *
-            (LinearFlag.fieldAut d K σ *
-              LinearFlag.conjAut d K (Matrix.GeneralLinearGroup.inverseTranspose X) *
-              (LinearFlag.fieldAut d K σ)⁻¹) * (LinearFlag.conjAut d K A)⁻¹ := by rw [hδc]
-      _ = LinearFlag.conjAut d K A *
-            LinearFlag.conjAut d K
-              (Matrix.GeneralLinearGroup.map (σ : K →+* K)
-                (Matrix.GeneralLinearGroup.inverseTranspose X)) *
-            (LinearFlag.conjAut d K A)⁻¹ := by rw [hfc]
-      _ = LinearFlag.conjAut d K
-            (A * Matrix.GeneralLinearGroup.map (σ : K →+* K)
-                (Matrix.GeneralLinearGroup.inverseTranspose X) * A⁻¹) :=
-            l02qt2_conjAut_mul_inv_eq A _
-      _ = LinearFlag.conjAut d K
-            (A * Matrix.GeneralLinearGroup.inverseTranspose
-                (Matrix.GeneralLinearGroup.map (σ : K →+* K) X) * A⁻¹) := by
-            rw [show Matrix.GeneralLinearGroup.map (σ : K →+* K)
-                  (Matrix.GeneralLinearGroup.inverseTranspose X) =
-                Matrix.GeneralLinearGroup.inverseTranspose
-                  (Matrix.GeneralLinearGroup.map (σ : K →+* K) X) from
-                Matrix.GeneralLinearGroup.map_inverseTranspose (σ : K →+* K) X]
-
-private theorem l02qt2_slKerEquiv_conjNormal {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (h : LargeEvenSLGroup (Fin d) K) :
-    TypeA.slKerEquiv d K (MulAut.conjNormal A h) =
-      slConjugation d K A (TypeA.slKerEquiv d K h) := by
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  have hc : ∀ h : LargeEvenSLGroup (Fin d) K,
-      Matrix.SpecialLinearGroup.toGL (TypeA.slKerEquiv d K h) = (h : GL (Fin d) K) :=
-    fun h => Units.ext (TypeA.coe_slKerEquiv h)
-  rw [toGL_slConjugation, hc, hc, MulAut.conjNormal_apply]
-
 private theorem l02qt2_recipeEquiv_linConjAut {d : ℕ} {K : Type} [Field K]
     (A : GL (Fin d) K) (x : LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
     TypeA.recipeEquiv d K (TableB.linConjAut (Fin d) K A x) =
@@ -133,7 +54,7 @@ private theorem l02qt2_recipeEquiv_linConjAut {d : ℕ} {K : Type} [Field K]
     from TypeA.recipeEquiv_mk (MulAut.conjNormal A h)]
   rw [show (TypeA.recipeEquiv d K) (↑h) = LinearFlag.proj d K (TypeA.slKerEquiv d K h)
     from TypeA.recipeEquiv_mk h]
-  rw [LinearFlag.conjAut_proj, l02qt2_slKerEquiv_conjNormal]
+  rw [LinearFlag.conjAut_proj, kgLangS1ALinContAux_slKerEquiv_conjNormal]
 
 private theorem l02qt2_exists_conjAut {d : ℕ} (hd : 3 ≤ d)
     {K K' : Type} [Field K] [Finite K] [Field K'] [Finite K']
@@ -164,7 +85,7 @@ private theorem l02qt2_exists_conjAut {d : ℕ} (hd : 3 ≤ d)
   have hβinv : β⁻¹ * LinearFlag.conjAut d K' X * (β⁻¹)⁻¹ =
       LinearFlag.conjAut d K' gval := by
     rw [hβ']
-    exact l02qt2_conj_std A' σ' ε' hε' X
+    exact kgLangS1ALinTransferAux_conj_std A' σ' ε' hε' X
   have key : β⁻¹ (LinearFlag.conjAut d K' X (β (ψ x))) =
       LinearFlag.conjAut d K' gval (ψ x) := by
     have h := congrArg (fun e : MulAut (LinearFlag.projectiveSL d K') => e (ψ x)) hβinv

@@ -29,7 +29,7 @@ theorem exists_elemAbelian_above_plane {p : ℕ} [Fact p.Prime] [Finite G] {P U 
     have hUF0 : F0 = U := Subgroup.eq_of_le_of_card_ge h (by rw [hU.2]; exact hF0card)
     have hUF : U ≤ F := hUF0 ▸ inf_le_left
     have hFC : F ≤ Subgroup.centralizer (U : Set G) := fun f hf =>
-      Subgroup.mem_centralizer_iff.2 fun u hu => elemAbelian_comm hF (hUF hu) hf
+      Subgroup.mem_centralizer_iff.2 fun u hu => StandardType.a8nr_comm_of_mem hF (hUF hu) hf
     have hFF0 : F0 = F := inf_eq_left.2 hFC
     have : Nat.card F = p ^ 2 := by rw [← hFF0, hUF0, hU.2]
     have h3 : p ^ 2 < p ^ 3 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
@@ -42,7 +42,7 @@ theorem exists_elemAbelian_above_plane {p : ℕ} [Fact p.Prime] [Finite G] {P U 
   have hzF : Subgroup.zpowers c ≤ F := (Subgroup.zpowers_le).2 hcF
   have hzC : Subgroup.zpowers c ≤ Subgroup.centralizer (U : Set G) := (Subgroup.zpowers_le).2 hcC
   refine ⟨U ⊔ Subgroup.zpowers c, sup_le hUP (hzF.trans hFP), ?_, le_sup_left, ?_⟩
-  · exact isElemAbelian_sup_of_commute hU.1 (isElemAbelian_mono hF hzF)
+  · exact AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hU.1 (RankFourTheoremC.crossRank_isElemAbelian_of_le hF hzF)
       (Subgroup.le_centralizer_iff.1 hzC)
   · have hEP : U ⊔ Subgroup.zpowers c ≤ P := sup_le hUP (hzF.trans hFP)
     obtain ⟨k, hk⟩ := exists_card_eq_pow (hP.to_le hEP)
@@ -69,7 +69,7 @@ theorem isTwoConnectedIn_of_rank_three {p : ℕ} [Fact p.Prime] [Finite G] {P U 
         _ ≤ Nat.card E := hE3
         _ ≤ p * Nat.card F0 := hcard
     exact Nat.le_of_mul_le_mul_left h1 hp.pos
-  have hF0el : IsElemAbelian p F0 := isElemAbelian_mono hE inf_le_left
+  have hF0el : IsElemAbelian p F0 := RankFourTheoremC.crossRank_isElemAbelian_of_le hE inf_le_left
   obtain ⟨k, hk⟩ : ∃ k : ℕ, Nat.card F0 = p ^ k :=
     exists_card_eq_pow (hP.to_le (inf_le_left.trans hEP : F0 ≤ P))
   have hk2 : 2 ≤ k := by
@@ -89,7 +89,7 @@ theorem isTwoConnectedIn_of_rank_three {p : ℕ} [Fact p.Prime] [Finite G] {P U 
     ⟨hUP, hU.1, not_isCyclic_of_isElemAbelian hU.1 (hU.2 ▸ le_rfl)⟩
   refine ⟨hEnc, hUnc, Relation.ReflTransGen.tail (Relation.ReflTransGen.single
     ⟨hEnc, hDnc, fun e he => Subgroup.mem_centralizer_iff.2 fun d hd =>
-      elemAbelian_comm hE (hDE hd) he⟩) ⟨hDnc, hUnc, hDC⟩⟩
+      StandardType.a8nr_comm_of_mem hE (hDE hd) he⟩) ⟨hDnc, hUnc, hDC⟩⟩
 
 theorem isTwoConnectedIn_of_rank_three' {p : ℕ} [Fact p.Prime] [Finite G] {P U E E' : Subgroup G}
     (hP : IsPGroup p P) (hU : IsPPlane p U) (hUP : U ≤ P)

@@ -22,7 +22,6 @@ public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B69E22Pre
 public import CFSG.Quasithin.Background.B69Final
 public import CFSG.Quasithin.Background.B69Iso
@@ -41,11 +40,10 @@ public import CFSG.Quasithin.Background.InternalSecB4
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputD15Proof
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 import CFSG.LocalAnalysis.UniquenessCase.UCR638
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -69,7 +67,7 @@ theorem mem_normalizer_omegaZJ22 {P : Subgroup G} {g : G} (hg : g ∈ normalizer
       uc22p22e_conj_jOf fun x hx => (mem_normalizer_iff.1 hy x).1 (uc22p22e_jOf_le_self P hx)
     exact uc22p22e_conj_omegaZJ (hJ y hy) fun x hx => by
       simpa using hJ y⁻¹ (inv_mem hy) x hx
-  exact le_normalizer_of_conj (K := normalizer (P : Set G)) key hg
+  exact le_normalizer_of_conj (T := normalizer (P : Set G)) key hg
 
 end P22s
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263CITD4
+import CFSG.Shared.LocalAnalysis.StandardType.ChevTwoMarking
 
 public section
 
@@ -35,23 +36,23 @@ theorem t263CaseIxTD4_holds : T263CaseIxTD4 := by
   obtain ⟨q, hv, ⟨eS⟩⟩ := td4_index' hTD4
   have hq2 : q.p = 2 := by
     by_contra hne
-    exact td4_odd_false' hv hne eS hchev
+    exact tri_odd_false hv hne eS hchev
   rcases Nat.lt_or_ge q.exponent 2 with hf1 | hf2
   ·
     have hexp : q.exponent = 1 := by
       have := q.exponent_pos
       omega
     have hLM : CFSG.Blueprint.LieModel (PSimple 3 S) .trialityD4 0 2 1 := by
-      have := td4_blueprint_model' hv eS
+      have := td4_blueprint_model hv eS
       rwa [hq2, hexp] at this
     have hLM' : CFSG.Blueprint.LieModel (↥S ⧸ Subgroup.center ↥S) .trialityD4 0 2 1 :=
-      CFSG.StandardType.lieModel_of_mulEquiv' e₆ hLM
+      Blueprint.LieModel.of_mulEquiv e₆ hLM
     refine hF2 rfl ?_
     refine CFSG.StandardType.Canonical.largeEvenMarking_mono ?_
       (CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hSq.1 hLM')
     intro lab R _ I F θ hlab
     obtain ⟨-, -, hc, hd⟩ := hlab
-    exact t263_n_eq_one_of_mark hc hd
+    exact S265.quFour_n_one hc hd
   ·
     obtain ⟨E, hEC, hEs, hEna, hperf, hpE⟩ := t263CI_td4_core3 hbN hcomp hbp hNI hv hq2 hf2 eS
     have := hEs

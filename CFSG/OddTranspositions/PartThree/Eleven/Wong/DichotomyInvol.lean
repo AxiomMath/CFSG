@@ -87,7 +87,7 @@ theorem WongHyp.exists_mem_sup_conj_eq (h : WongHyp t i₁.range i₂.range)
     have hp' : p⁻¹ * hM * p = g := by rw [← hp]; group
     have hq' : q⁻¹ * hM * q = g' := by rw [← hq]; group
     refine ⟨i₁ p⁻¹ * i₂ q⁻¹, ?_, ?_⟩
-    · exact mul_mem (mem_sup_left ⟨p⁻¹, rfl⟩) (mem_sup_right ⟨q⁻¹, rfl⟩)
+    · exact mul_mem (Subgroup.mem_sup_left ⟨p⁻¹, rfl⟩) (Subgroup.mem_sup_right ⟨q⁻¹, rfl⟩)
     · calc
         (i₁ p⁻¹ * i₂ q⁻¹) * (i₁ hM * i₂ hM) * (i₁ p⁻¹ * i₂ q⁻¹)⁻¹
             = prodHom hcomm (p⁻¹, q⁻¹) * prodHom hcomm (hM, hM) *

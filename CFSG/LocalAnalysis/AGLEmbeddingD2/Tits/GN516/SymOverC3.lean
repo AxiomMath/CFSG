@@ -24,7 +24,7 @@ theorem exists_symOver_lift {G : Type} [Group G] [Finite G] {K S T M V : Subgrou
   have hHV : ¬ K ≤ Subgroup.centralizer (V : Set G) := fun hle =>
     hJ ((thompsonJ_le_self S).trans (hSK.trans hle))
   have hQC : pCoreOf 2 K ≤ Subgroup.centralizer (V : Set G) :=
-    MinParabolic.pCoreOf_le_centralizer hred
+    A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred
   have hCK : F.C ≤ autI hV K := by
     intro φ hφ
     exact autI_mono hV (thompsonJ_le_self K) (F.L_J (F.C_le hφ))

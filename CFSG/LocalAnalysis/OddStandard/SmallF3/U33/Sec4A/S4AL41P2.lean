@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL41GPh
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL43A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL41P2A
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,12 +51,6 @@ private def sqGrp (W : Subgroup G) (hW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a
 omit [Finite G] in
 private theorem mem_sqGrp {W : Subgroup G} {hW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a} {a : G} :
     a ∈ sqGrp W hW ↔ ∃ w ∈ W, a = w * w := Iff.rfl
-
-private theorem p2_commW (h : Ctx0 t L S x₁ x₂ lam rho) :
-    ∀ a ∈ ctxW t x₁ x₂, ∀ b ∈ ctxW t x₁ x₂, a * b = b * a := by
-  have : IsMulCommutative (ctxW t x₁ x₂) := h.abelian_W
-  intro a ha b hb
-  simpa using congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ctxW t x₁ x₂) ⟨b, hb⟩)
 
 private theorem p2_ctxE_le_ctxW (h : Ctx0 t L S x₁ x₂ lam rho) :
     ctxE t x₁ x₂ ≤ ctxW t x₁ x₂ := by
@@ -119,7 +114,7 @@ theorem l41_p2_exists_u (h : L41GPh4 t L S x₁ x₂ lam rho) :
       u ∉ l41N t x₁ x₂ := by
   obtain ⟨𝒮, h𝒮⟩ := exists_sylow_gt h.normalizerFacts.V_pGroup h.normalizerFacts.V_not_sylow
   obtain ⟨u, hu𝒮, hun, hunV⟩ :=
-    exists_mem_normalizer_not_mem (show IsPGroup 2 (𝒮 : Subgroup G) from 𝒮.isPGroup) h𝒮
+    exists_mem_normalizer_not_mem_of_lt_isPGroup_two (show IsPGroup 2 (𝒮 : Subgroup G) from 𝒮.isPGroup) h𝒮
   refine ⟨u, hun, fun huN => hunV ?_⟩
   have hK_le : l41V S t x₁ x₂ ⊔ zpowers u ≤ l41N t x₁ x₂ :=
     sup_le h.normalizerFacts.V_le (Subgroup.zpowers_le.mpr huN)
@@ -173,7 +168,7 @@ theorem l41_p2_false (h : L41GPh4 t L S x₁ x₂ lam rho) {p : G} (hp : p ∈ t
     have hBeq : B = ctxE t x₁ x₂ :=
       Subgroup.eq_of_le_of_card_ge hBA (le_of_eq (by rw [hBcard, hAcard]))
     apply huN
-    refine mem_normalizer_of_conj_mem (fun a ha => ?_)
+    refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun a ha => ?_)
     have hmem : u * a * u⁻¹ ∈ B := (hBmem _).mpr ⟨a, ha, rfl⟩
     rwa [hBeq] at hmem
   obtain ⟨φ, -, hker⟩ := h.normalizerFacts.quot_V

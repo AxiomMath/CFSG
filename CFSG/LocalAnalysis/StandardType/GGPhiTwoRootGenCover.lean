@@ -142,7 +142,7 @@ theorem iSup_phiTwoComp_eq_top_of_cover
     obtain ⟨v, S, hαS, hΦS, hS⟩ := hcover α hα
     exact Subgroup.mem_map_of_mem (adjointGroup τ K).subtype
       (mem_iSup_phiTwoComp_of_mem_rootSpan_of_step (x := ⟨y, rootSubgroup_le_adjointGroup α hy⟩)
-        hw hstep hz hzFr hΦS hS (rootSubgroup_le_rootSpan hαS hy))
+        hw hstep hz hzFr hΦS hS (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hαS hy))
   obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp (hle hxC)
   exact (Subtype.ext hyx) ▸ hy
 
@@ -180,7 +180,7 @@ theorem iSup_phiTwoComp_eq_top_of_kernelRoots_cover
     exact FiniteField.pow_card c
   have hdFr : Units.map (entrywiseHom Fr) d =
       d * canonicalRep (coxeterSystem τ) (AlgebraicClosure K) w := by
-    rw [hg0eq, map_mul, units_map_entrywiseHom_eq_baseChangeGL Fr (baseChangeGL _ _),
+    rw [hg0eq, map_mul, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL Fr (baseChangeGL _ _),
       baseChangeGL_baseChangeGL, hcomp, mul_assoc] at hg0
     exact mul_left_cancel hg0
   rw [hg0eq, iSup_phiTwoComp_baseChange_mul h d,

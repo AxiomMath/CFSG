@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4GCover
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4Facts
 public import CFSG.Quasithin.EmptyFaithful.S14610Hat6
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4GRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.B6Sections
 
 public section
 
@@ -24,17 +26,17 @@ theorem oTwoZIn_le_inf
     (hpar : IsMaxParabolic2 (autOn X (P4V M I X)) (autOn (M ⊓ I ⊓ X) (P4V M I X))) :
     oTwoZIn X ≤ M ⊓ I ⊓ X := by
   intro z hz
-  obtain ⟨hzX, hcomm⟩ := mem_oTwoZIn_iff_commutator.mp hz
+  obtain ⟨hzX, hcomm⟩ := SmithC27.mem_oTwoZIn_iff.mp hz
   have hXN := le_normalizer_V X M I
   have hker : pCoreOf 2 X ≤ Subgroup.centralizer (P4V M I X : Set G) := hC ▸ inf_le_right
   have hzN := hXN hzX
   obtain ⟨-, S₀, hS₀, hnorm⟩ := hpar.1
   have hζL : conjAct (P4V M I X) ⟨z, hzN⟩ ∈ autOn X (P4V M I X) :=
-    mem_autOn_iff_exists.mpr ⟨z, hzN, hzX, rfl⟩
+    FLc.mem_autOn_iff.mpr ⟨z, hzN, hzX, rfl⟩
   have hcent : ∀ a ∈ autOn X (P4V M I X),
       conjAct (P4V M I X) ⟨z, hzN⟩ * a * (conjAct (P4V M I X) ⟨z, hzN⟩)⁻¹ = a := by
     intro a ha
-    obtain ⟨y, hyN, hyX, rfl⟩ := mem_autOn_iff_exists.mp ha
+    obtain ⟨y, hyN, hyX, rfl⟩ := FLc.mem_autOn_iff.mp ha
     have hcC : z * y * z⁻¹ * y⁻¹ ∈ Subgroup.centralizer (P4V M I X : Set G) := hker (hcomm y hyX)
     have hcN : z * y * z⁻¹ * y⁻¹ ∈ Subgroup.normalizer (P4V M I X : Set G) :=
       Subgroup.centralizer_le_normalizer (P4V M I X : Set G) hcC
@@ -57,7 +59,7 @@ theorem oTwoZIn_le_inf
         convert this using 1
         group
       rwa [hcent h hhL] at hh
-  obtain ⟨m, hmN, hmMX, hmζ⟩ := mem_autOn_iff_exists.mp
+  obtain ⟨m, hmN, hmMX, hmζ⟩ := FLc.mem_autOn_iff.mp
     (hnorm (Subgroup.mem_inf.mpr ⟨hζL, hζnorm⟩))
   have h3 : conjAct (P4V M I X) (⟨z, hzN⟩⁻¹ * ⟨m, hmN⟩) = 1 := by
     rw [map_mul, map_inv, hmζ]
@@ -125,12 +127,12 @@ theorem exists_orderOf_three_mem_oTwoZIn
     rw [map_mul, map_mul, hζ0, MulEquiv.apply_symm_apply]
     exact h.symm
   have hζ03 : orderOf ζ0 = 3 := by rw [hζ0, MulEquiv.orderOf_eq]; exact hσ3
-  obtain ⟨x, hxN, hxX, hxa⟩ := mem_autOn_iff_exists.mp ζ0.2
+  obtain ⟨x, hxN, hxX, hxa⟩ := FLc.mem_autOn_iff.mp ζ0.2
   have hxZ : x ∈ oTwoZIn X := by
-    refine mem_oTwoZIn_iff_commutator.mpr ⟨hxX, fun w hw => ?_⟩
+    refine SmithC27.mem_oTwoZIn_iff.mpr ⟨hxX, fun w hw => ?_⟩
     have hwN := hXN hw
     have hwa : conjAct (P4V M I X) ⟨w, hwN⟩ ∈ autOn X (P4V M I X) :=
-      mem_autOn_iff_exists.mpr ⟨w, hwN, hw, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨w, hwN, hw, rfl⟩
     have hcomm := congrArg Subtype.val (hζ0c ⟨_, hwa⟩)
     have hcN : x * w * x⁻¹ * w⁻¹ ∈ Subgroup.normalizer (P4V M I X : Set G) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hxN hwN) (Subgroup.inv_mem _ hxN))
@@ -174,7 +176,7 @@ theorem false_of_even (hcover : AsA36NoOddCover) (c : P4Ctx T Mc M H B₀ I X)
     rw [c.inputs.hN.eq_inf]
     exact ⟨(hZM hu.2).1.1, oTwoUpper_le H (hEK hu.1)⟩
   have hu3 : u ^ 3 = 1 := hE.2 u hu.1
-  exact hu1 (Subtype.ext (eq_one_of_isPGroup_two_of_pow_three c.setting.qtfe.sylow.1 huT hu3))
+  exact hu1 (Subtype.ext (CFSG.eq_one_of_pow_three c.setting.qtfe.sylow.1 huT hu3))
 
 end S15223P4.G
 

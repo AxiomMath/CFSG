@@ -5,6 +5,9 @@ public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenQPlusTorus
 public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenSplitPrime
 public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenCyclotomicTori
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -53,7 +56,7 @@ theorem odd_card_commutator_of_alternative
   have hEM : E ≤ centralizer ({b} : Set B) := fun e he =>
     Subgroup.mem_centralizer_singleton_iff.2 (hE e he b hxE)
   have hfixM : ∀ m ∈ centralizer ({b} : Set B), (m : MulAut C) x = x :=
-    fun m hm => apply_eq_of_commute_conj hinj
+    fun m hm => apply_eq_of_commute hinj
       (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hm))
   have hgenY : ∀ s ∈ S, ∀ e ∈ E, ∃ c ∈ centralizer ({x} : Set C),
       MulAut.conj c = ((⁅s, e⁆ : B) : MulAut C) := by
@@ -83,7 +86,7 @@ theorem odd_card_commutator_of_alternative
         rw [commutatorElement_def]
         exact mul_mem (mul_mem (mul_mem hu hv) (inv_mem hu)) (inv_mem hv)
     have hfixR := aschbacherSolvableCore_fixes_quasisimple hinj hp hB x hRY
-      (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hRq
+      (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hRq
     refine odd_card_of_le_comap_map_conj hinj hodd ?_
     rw [Subgroup.commutator_le]
     intro s hs e he
@@ -96,7 +99,7 @@ theorem odd_card_commutator_of_alternative
       rw [hce, show ((⁅s, e⁆ : B) : MulAut C) = ⁅(s : MulAut C), (e : MulAut C)⁆ from
         map_commutatorElement B.subtype s e]
       exact commutatorElement_apply_of_fixed (hfixR s hs r hr)
-        (hfixR s hs _ (apply_mem_commutator_centralizer_of_apply_eq he' hr))
+        (hfixR s hs _ (HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer he' hr))
     rw [MulAut.conj_apply] at h1
     exact (mul_inv_eq_iff_eq_mul.1 h1).symm
 
@@ -156,7 +159,7 @@ theorem centralizer_alternative_split_of_charTwo {p : ℕ} (hp : p.Prime) (hp3 :
   have hPx : IsPGroup p (Subgroup.zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
   obtain ⟨g, hg⟩ :=
-    exists_conj_map_le_of_not_dvd_index (not_dvd_index_torusGroup_G2 hp hp3 hpq) hPx
+    exists_conj_map_le (not_dvd_index_torusGroup_G2 hp hp3 hpq) hPx
   have hgx : g * x * g⁻¹ ∈ (torusGroup .G2 K).subgroupOf (adjointGroup .G2 K) :=
     hg ⟨x, Subgroup.mem_zpowers x, rfl⟩
   obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hgx
@@ -221,7 +224,7 @@ theorem centralizer_alternative_qplus_of_charTwo {p : ℕ} (hp : p.Prime) (hp3 :
       Subgroup.range_subtype]
   have hmapF : (centralizer ({x} : Set (adjointGroup .G2 K))).map F =
       conjEntrywiseImage K g ⊓ centralizer {rootDiagUnit .G2 a} := by
-    rw [SteinbergBN.map_centralizer_singleton_of_injective F hF x, hFrange, ← ha]
+    rw [map_centralizer_single F hF x, hFrange, ← ha]
   have hTa : rootDiagUnit .G2 a ∈ torusGroup .G2 K₂ ⊓ conjEntrywiseImage K g := ha ▸ hFT
   have hao : orderOf (rootDiagUnit .G2 a) = p := by
     rw [ha, orderOf_injective F hF x, hx]

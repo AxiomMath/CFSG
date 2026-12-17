@@ -45,31 +45,6 @@ private theorem ggDiagConj_diagAt_eq_self_of_mem_blockSpecialLinear
     · rw [diagAt_apply_of_ne hi, diagAt_apply_of_ne hj]
       simp
 
-private theorem exists_zpow_mul_zpow_of_mem_closure_pair {G : Type*} [Group G] {a b c : G}
-    (hab : a * b = b * a) (hc : c ∈ Subgroup.closure ({a, b} : Set G)) :
-    ∃ i j : ℤ, c = a ^ i * b ^ j := by
-  have hcomm : Commute a b := hab
-  refine Subgroup.closure_induction (k := ({a, b} : Set G)) ?_ ?_ ?_ ?_ hc
-  · intro x hx
-    rcases hx with rfl | rfl
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-  · exact ⟨0, 0, by simp⟩
-  · intro x y hx hy ihx ihy
-    obtain ⟨i, j, rfl⟩ := ihx
-    obtain ⟨k, l, rfl⟩ := ihy
-    refine ⟨i + k, j + l, ?_⟩
-    calc a ^ i * b ^ j * (a ^ k * b ^ l)
-        = a ^ i * (b ^ j * a ^ k) * b ^ l := by group
-      _ = a ^ i * (a ^ k * b ^ j) * b ^ l := by rw [(hcomm.symm.zpow_zpow j k).eq]
-      _ = (a ^ i * a ^ k) * (b ^ j * b ^ l) := by group
-      _ = a ^ (i + k) * b ^ (j + l) := by rw [← _root_.zpow_add, ← _root_.zpow_add]
-  · intro x hx ihx
-    obtain ⟨i, j, rfl⟩ := ihx
-    refine ⟨-i, -j, ?_⟩
-    rw [_root_.mul_inv_rev, ← _root_.zpow_neg, ← _root_.zpow_neg]
-    exact (hcomm.symm.zpow_zpow (-j) (-i)).eq
-
 theorem exists_eq_map_blockSpecialLinear_erase {X : Type} [Group X] [Finite X] {F : Type}
     [Field F] [Finite F] [CharP F 2] {p n : ℕ} (hp : p.Prime) {Bs : Subgroup X}
     (hBs : IsElemAbelian p Bs) {φ : SpecialLinearGroup (Fin (n + 1)) F →* X}
@@ -155,7 +130,7 @@ theorem exists_eq_map_blockSpecialLinear_erase {X : Type} [Group X] [Finite X] {
     have h := mul_comm' (⟨z, hzB⟩ : Bs) (⟨w, hwB⟩ : Bs)
     exact (commute_iff_eq z w).mpr (Subtype.ext_iff.mp h)
   obtain ⟨a, k, hg_eq⟩ :=
-    exists_zpow_mul_zpow_of_mem_closure_pair hcomm_zw.eq (hDzw ▸ hgD)
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.e6Cen_mem_closure_pair_zpow hcomm_zw.eq (hDzw ▸ hgD)
   have hg_acts : GGActsVec φ g (h_w ^ k) := by
     rw [hg_eq]
     have h2 : GGActsVec φ (z ^ a) (1 : Fin (n + 1) → Fˣ) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S13821zs
 public import CFSG.Quasithin.H13.A6S13821l
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeB42
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -72,7 +74,7 @@ theorem not_isStrongFFModule_sl2 (hF10 : Facts10_1)
         have : 6 * 35 ≤ q * (q * q - 1) := Nat.mul_le_mul hge h1
         omega
     · refine card_false ?_ (not_shapeCard_SL_three h2)
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_three_pow hK'c]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hK'c]
   ·
     obtain ⟨K', _, _, hK'c, ⟨e⟩⟩ := hsp.exists_equiv
     have h1 := one_le hK'c
@@ -94,15 +96,15 @@ theorem not_isStrongFFModule_sl2 (hF10 : Facts10_1)
     have hK'2 : Nat.card K' = 2 := by rw [hK'c]; norm_num
     rcases hm with rfl | rfl
     · refine card_false ?_ not_shapeCard_20160
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_four_of_two hK'2]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_four hK'2]
     · refine card_false ?_ not_shapeCard_9999360
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_five_of_two hK'2]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_five hK'2]
   ·
     obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective
       (isSimpleGroup_statedSL_two (n := 4) (by norm_num)) π hR.1
     refine card_false ?_ not_shapeCard_20160
     rw [← Nat.card_congr e.toEquiv]
-    rw [card_statedSL, card_SL_four_two]
+    rw [StatedAPI.card_statedSL, card_SL_four_two]
 
 section Offender
 
@@ -281,12 +283,12 @@ theorem isStrongFFModule_of_lt {T V L V₁ Vp H K I : Subgroup G} (hF : HypF918 
   have hcardC : Nat.card ↥(C.subgroupOf I) = Nat.card ↥C :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCI).toEquiv
   have hSec : Nat.card (Sec (⊤ : Subgroup ↥U) C') * Nat.card ↥C = Nat.card ↥I := by
-    have h := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥I) f
+    have h := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥I) f
     rw [Subgroup.map_top_of_surjective f hfsurj, top_inf_eq, hker, hcardC, Subgroup.card_top,
       Subgroup.card_top] at h
     exact h
   have hCBc : Nat.card ↥((CB.subgroupOf I).map f) * Nat.card ↥C = Nat.card ↥CB := by
-    have h := B1More.card_map_mul_card_inf_ker (CB.subgroupOf I) f
+    have h := S143.card_map_mul_card_inf_ker_of_hom (CB.subgroupOf I) f
     have hinf : CB.subgroupOf I ⊓ f.ker = C.subgroupOf I := by
       rw [hker]
       exact inf_eq_right.mpr fun x hx =>
@@ -305,7 +307,7 @@ theorem isStrongFFModule_of_lt {T V L V₁ Vp H K I : Subgroup G} (hF : HypF918 
   · intro h
     have h1 : Nat.card ↥Abar = 1 := by rw [h, Subgroup.card_bot]
     rw [hAbarc] at h1
-    have := relIndex_ne_zero' CB I
+    have := Stroth.s1_relIndex_ne_zero CB I
     omega
   · exact isElemAbelian2_autSec ⊤ C' (isElemAbelian2_autSub U hmemQ.1.1.2.2)
   · have hCpos : 0 < Nat.card ↥C := Nat.card_pos

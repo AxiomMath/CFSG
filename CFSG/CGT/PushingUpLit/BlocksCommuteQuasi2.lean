@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BlocksCommuteQuasi1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,11 +11,6 @@ open CFSG CFSG.RankThree.PartOne
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_commutator_subtype (X : Subgroup G) :
-    (commutator ↥X).map X.subtype = ⁅X, X⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
 
 theorem commutator_eq_self_of_qs {X : Subgroup G} (hX : IsShortGroup ↥X)
     (hq : IsQuasisimple (↥X ⧸ pCore 2 ↥X)) : ⁅X, X⁆ = X := by

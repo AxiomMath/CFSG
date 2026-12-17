@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcEngine
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_4
 
 public section
 
@@ -12,12 +15,6 @@ open scoped commutatorElement
 
 namespace ExcEngine
 
-theorem normalizer_commutator_le_normalizer {G : Type*} [Group G] (M : Subgroup G) :
-    Subgroup.normalizer (M : Set G) ≤ Subgroup.normalizer (⁅M, M⁆ : Subgroup G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  rw [Subgroup.map_commutator, hg]
-
 theorem dvd_card_commutator_comap {H K : Type*} [Group H] [Group K] {π : H →* K}
     (hπ : Function.Surjective π) {L : Subgroup K} (hL : ⁅L, L⁆ = L) {p : ℕ}
     (hp : p ∣ Nat.card L) :
@@ -26,11 +23,11 @@ theorem dvd_card_commutator_comap {H K : Type*} [Group H] [Group K] {π : H →*
     (π.comp (⁅Subgroup.comap π L, Subgroup.comap π L⁆).subtype).codRestrict L fun x => by
       have hx : π (x : H) ∈ (⁅Subgroup.comap π L, Subgroup.comap π L⁆).map π :=
         ⟨(x : H), x.2, rfl⟩
-      rwa [CFSG.ClassicalInvolution.RouteD.Exotic.map_commutator_comap_eq π hπ hL] at hx
+      rwa [map_commutator_comap π hπ hL] at hx
   have hψ : Function.Surjective ψ := by
     intro y
     have hy : (y : K) ∈ (⁅Subgroup.comap π L, Subgroup.comap π L⁆).map π := by
-      rw [CFSG.ClassicalInvolution.RouteD.Exotic.map_commutator_comap_eq π hπ hL]
+      rw [map_commutator_comap π hπ hL]
       exact y.2
     obtain ⟨x, hx, hxy⟩ := hy
     exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
@@ -46,7 +43,7 @@ theorem commutator_comap_le_centralizer {H K : Type*} [Group H] [Group K] {π : 
   have hPperf : Group.IsPerfect ↥P :=
     Subgroup.isPerfect_iff.mpr (by
       rw [hP]
-      exact CFSG.ClassicalInvolution.RouteD.Exotic.commutator_comap_perfect π hπ hker hL)
+      exact Quasithin.HSRuLoc.Lift.commutator_commutator_comap π hπ hker hL)
   have hMx : ⁅M, Subgroup.zpowers x⁆ ≤ π.ker := by
     rw [← Subgroup.map_eq_bot_iff (f := π)]
     rw [Subgroup.map_commutator, MonoidHom.map_zpowers]
@@ -124,7 +121,7 @@ theorem concl165Avoid_of_central_lift {H K : Type} [Group H] [Finite H] [Group K
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hJx).mp hJn hπg)
   have hJ'n : (J'.subgroupOf (Subgroup.centralizer ({x} : Set H))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hJ'x, hJ']
-    exact hxCent.trans (ExcEngine.normalizer_commutator_le_normalizer M)
+    exact hxCent.trans (normalizer_commutator_le_normalizer M)
   have hQ'q : CFSG.Open.IsQuasisimple ↥Q' := by
     rw [hQ']
     exact CFSG.ClassicalInvolution.RouteD.Exotic.isQuasisimple_commutator_comap π hπ hker hQ
@@ -154,7 +151,7 @@ theorem concl165Avoid_of_central_lift {H K : Type} [Group H] [Finite H] [Group K
     exact ExcEngine.mem_normalizer_comap_of_mem_normalizer hπ (hQN ⟨hπgJ, hπgz⟩)
   have hQ'n : (Q'.subgroupOf (J' ⊓ Subgroup.centralizer ({z} : Set H))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hQ'le, hQ']
-    exact hJn_le.trans (ExcEngine.normalizer_commutator_le_normalizer N)
+    exact hJn_le.trans (normalizer_commutator_le_normalizer N)
   have hF_le_NJ' : F ≤ Subgroup.normalizer (J' : Set H) := by
     intro f hf
     have hπf : π f ∈ Subgroup.normalizer (J : Set K) :=
@@ -162,7 +159,7 @@ theorem concl165Avoid_of_central_lift {H K : Type} [Group H] [Finite H] [Group K
     have hfN : f ∈ Subgroup.normalizer (M : Set H) :=
       ExcEngine.mem_normalizer_comap_of_mem_normalizer hπ hπf
     rw [hJ']
-    exact ExcEngine.normalizer_commutator_le_normalizer M hfN
+    exact normalizer_commutator_le_normalizer M hfN
   exact concl165Avoid_of_layers hp hÃ hx hz hx1 hzx hJ'x hJ'n hJ'q hpJ'
     hQ'J' hQ'z hQ'n hQ'q hpQ' hF hFx hF_le_NJ' hF3 hFZ
 

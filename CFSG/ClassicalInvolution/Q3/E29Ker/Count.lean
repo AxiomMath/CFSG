@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.E29Ker.Frame
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -29,9 +30,6 @@ private theorem ct_memBarOf_mk {α : Finset (Fin 8)} (h : α.card = 4) (b : Bool
     ct_memBarOf (α, b) = memBar α h b := by
   unfold ct_memBarOf
   exact dite_eq_left h
-
-private theorem ct_univ_bool : (Set.univ : Set Bool).ncard = 2 := by
-  rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_bool]
 
 private theorem ct_members_subset :
     {M : Subgroup (AEQ 8) | ∃ α ∈ e29Sets, ∃ (h : α.card = 4) (b : Bool), M = memBar α h b} ⊆

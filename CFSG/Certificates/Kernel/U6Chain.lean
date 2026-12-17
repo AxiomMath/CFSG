@@ -42,17 +42,9 @@ theorem buildStrong_append (S : List (Equiv.Perm (Fin n))) (ws vs : List (List �
   | nil => rfl
   | cons w ws ih => exact ih _
 
-theorem buildStrong_prefix (S : List (Equiv.Perm (Fin n))) (ws : List (List ℤ)) :
-    ∃ R, buildStrong S ws = S ++ R := by
-  induction ws generalizing S with
-  | nil => exact ⟨[], (List.append_nil S).symm⟩
-  | cons w ws ih =>
-    obtain ⟨R, hR⟩ := ih (S ++ [tab (evalCodes S w)])
-    exact ⟨[tab (evalCodes S w)] ++ R, by rw [buildStrong, hR, List.append_assoc]⟩
-
 theorem buildStrong_getD_lt (S : List (Equiv.Perm (Fin n))) (ws : List (List ℤ)) {h : ℕ}
     (hh : h < S.length) : (buildStrong S ws).getD h 1 = S.getD h 1 := by
-  obtain ⟨R, hR⟩ := buildStrong_prefix S ws
+  obtain ⟨R, hR⟩ := KS.PK.buildStrong_prefix S ws
   rw [hR, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
     List.getElem?_append_left hh]
 
@@ -68,7 +60,7 @@ theorem buildStrong_getD (S : List (Equiv.Perm (Fin n))) (ws : List (List ℤ)) 
       buildStrong (P ++ [tab (evalCodes P (ws.getD t []))]) (ws.drop (t + 1)) := by
     conv_lhs => rw [e]
     rw [buildStrong_append, buildStrong]
-  obtain ⟨R, hR⟩ := buildStrong_prefix (P ++ [tab (evalCodes P (ws.getD t []))]) (ws.drop (t + 1))
+  obtain ⟨R, hR⟩ := KS.PK.buildStrong_prefix (P ++ [tab (evalCodes P (ws.getD t []))]) (ws.drop (t + 1))
   rw [hb, hR, List.getD_eq_getElem?_getD, List.append_assoc,
     List.getElem?_append_right (le_refl _)]
   simp
@@ -76,12 +68,6 @@ theorem buildStrong_getD (S : List (Equiv.Perm (Fin n))) (ws : List (List ℤ)) 
 theorem length_buildStrong_take (S : List (Equiv.Perm (Fin n))) (ws : List (List ℤ)) {t : ℕ}
     (ht : t ≤ ws.length) : (buildStrong S (ws.take t)).length = S.length + t := by
   rw [length_buildStrong, List.length_take, min_eq_left ht]
-
-theorem rep_of_eqA {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (hu : Rep n u g)
-    (he : eqA n t u = true) : Rep n t g := fun x => by
-  have := allLt_spec he x.2
-  rw [beq_iff_eq] at this
-  rw [this, hu x]
 
 theorem certificate_chainArrays (hn : 1 ≤ n) (gens : List (Equiv.Perm (Fin n)))
     (words : List (List ℤ)) {k : ℕ} (base : Vector (Fin n) k) (hbase : base.toList.Nodup)
@@ -111,7 +97,7 @@ theorem certificate_chainArrays (hn : 1 ≤ n) (gens : List (Equiv.Perm (Fin n))
       · have hr := hrep j hjo
         have he := hF.initial j (by omega)
         rw [show gs j = gens.getD j 1 from buildStrong_getD_lt gens words hjo]
-        exact rep_of_eqA hr he
+        exact EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA hr he
       · obtain ⟨hl, he⟩ := hF.words j hj (by omega)
         have hSinv : ∀ h < j, Rep n (rawInvs n S)[h]! (gs h)⁻¹ := fun h hh =>
           rep_inv_of_isInvA (ih h hh (by omega)) (hF.strong_inv h (by omega))
@@ -126,10 +112,10 @@ theorem certificate_chainArrays (hn : 1 ≤ n) (gens : List (Equiv.Perm (Fin n))
           rw [hjt, buildStrong_getD gens words htw, tab_eq]
         rw [hgj, ← hWj j (by omega) (by omega)]
         rw [evalCodes_eq_evalWord (j := j) _ gs (fun h hh => ?_) _ hl]
-        · exact rep_of_eqA hw he
+        · exact EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA hw he
         · rw [hgs]
           simp only
-          obtain ⟨R, hR⟩ := buildStrong_prefix (buildStrong gens (words.take t))
+          obtain ⟨R, hR⟩ := KS.PK.buildStrong_prefix (buildStrong gens (words.take t))
             (words.drop t)
           rw [← buildStrong_append, List.take_append_drop] at hR
           rw [hR, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
@@ -151,7 +137,7 @@ theorem certificate_chainArrays (hn : 1 ≤ n) (gens : List (Equiv.Perm (Fin n))
     obtain ⟨hl, -⟩ := hF.words j.val (by rw [hS]; exact hjs) (by rw [hO]; exact hj)
     rw [hWj j.val hj hjs] at hl
     simp only [decodeWord, toLetters]
-    apply List.filterMap_congr
+    refine List.filterMap_congr rfl ?_
     intro z hz
     have hzl := List.all_eq_true.1 hl z hz
     simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq] at hzl

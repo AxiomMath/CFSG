@@ -95,14 +95,14 @@ theorem j1_card_centralizer
     have e1 : Nat.card (Subgroup.centralizer ({t} : Set NativeSporadic.J1)) =
         Nat.card ((Subgroup.centralizer ({t} : Set NativeSporadic.J1)).map
           φ.toMonoidHom) := (Subgroup.card_map_of_injective φ.injective).symm
-    rw [map_centralizer_equiv φ t] at e1
+    rw [lmap_centralizer φ t] at e1
     have e2 : Nat.card (Subgroup.centralizer ({φ t} : Set ↥CFSG.Sporadic.Schreier.j1P)) =
         Nat.card ((Subgroup.centralizer ({φ t} : Set ↥CFSG.Sporadic.Schreier.j1P)).map
           CFSG.Sporadic.Schreier.j1P.subtype) :=
       (Subgroup.card_map_of_injective CFSG.Sporadic.Schreier.j1P.subtype_injective).symm
     rw [map_centralizer_subtype] at e2
     rw [e1, e2, ← h120]
-  have e1 := map_centralizer_equiv nativeEquiv t
+  have e1 := lmap_centralizer nativeEquiv t
   have hut' : nativeEquiv t = u := by rw [ht, MulEquiv.apply_symm_apply]
   rw [hut'] at e1
   rw [← e1, Subgroup.card_map_of_injective nativeEquiv.injective, hCt]
@@ -144,7 +144,7 @@ theorem desc_j1
   have : IsSimpleGroup (NativeSporadic.Carrier .J1) := CFSG.Sporadic.J1.isSimpleGroup_J1
   have hLs : IsSimpleGroup ↥L := eL.isSimpleGroup
   have hTL := hT.1
-  have hBc : Nat.card B = 60 := A314.card_isAlt_five hA
+  have hBc : Nat.card B = 60 := L32A.C.card_of_isAlt_five hA
   have hX := sup_ne_of_isSimpleGroup hB hBL hne hLs
   have hXT : T.subgroupOf L ≤ (B ⊔ T).subgroupOf L := Subgroup.subgroupOf_mono L le_sup_right
   have hXt : (B ⊔ T).subgroupOf L ≠ ⊤ := fun h =>

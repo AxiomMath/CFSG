@@ -16,9 +16,6 @@ section Twelve
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_lt_of_lt' {H K : Subgroup G} (h : H < K) : Nat.card ↥H < Nat.card ↥K :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le h.le) (fun heq => h.ne (Subgroup.eq_of_le_of_card_ge h.le heq.ge))
-
 omit [Finite G] in
 theorem ne_top_of_isPGroup_three {z : G} (hz : orderOf z = 2) {A : Subgroup G} (hA : IsPGroup 3 ↥A) : A ≠ ⊤ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.BrauerPermutation
 public import CFSG.CharacterTheory.Semidihedral.Principal.TensorGapBound
 public import CFSG.CharacterTheory.Wreathed.CoprimeClassUnitRatio
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.NormalComplementPrincipal
+import CFSG.Mathlib.RingTheory.Complex
 
 public section
 
@@ -34,7 +35,7 @@ theorem ofMulAction_character_eq_card_fixedBy [Fintype Ω] (w : W) :
     intro q
     simp [T, sigma]
   change LinearMap.trace ℂ (MonoidAlgebra ℂ Ω) (Representation.ofMulAction ℂ W Ω w) = _
-  rw [hmap, CFSG.Theory.Character.trace_linearEquiv_eq_ncard_fixedPoints_of_permutes_basis
+  rw [hmap, trace_linearEquiv_eq_ncard_fixedPoints_of_permutes_basis
     (MonoidAlgebra.basis Ω ℂ) sigma T hT]
   congr 1
 
@@ -199,7 +200,7 @@ theorem doubly_transitive_prime_divisible_degree_principal_augmentation
     { vector := MonoidAlgebra ℂ Ω, representation := Representation.ofMulAction ℂ W Ω }
   have hperm : ∀ w, perm.character w = (Nat.card (MulAction.fixedBy Ω w) : ℂ) :=
     fun w => ofMulAction_character_eq_card_fixedBy w
-  choose m hm using characterPairing_basis_natural basis perm
+  choose m hm using CyclicInversion.character_pairing_nat basis perm
   have hexp : ∀ w, perm.character w =
       ∑ θ, (m θ : ℂ) * (basis.representation θ).character w := by
     intro w
@@ -356,7 +357,8 @@ theorem doubly_transitive_prime_divisible_degree_principal_augmentation
       localizedComplexIntegerResidue ideal (localCentralCharacterHom basis ideal θ₀ v)
     rw [hωp, map_natCast]
     rw [hn0] at hres
-    linear_combination hres + hkey
+    rw [sub_mul, zero_mul, one_mul, mul_sub, hkey, mul_one, zero_sub, zero_sub, neg_inj] at hres
+    exact hres.symm
   refine ⟨θ₀, hchar, basis.irreducible θ₀, fun w => ⟨(Nat.card (MulAction.fixedBy Ω w) : ℤ) - 1,
     by rw [hchar w]; push_cast; ring⟩, hblock, hfin, hker⟩
 

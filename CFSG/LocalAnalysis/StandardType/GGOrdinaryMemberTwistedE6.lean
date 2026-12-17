@@ -163,11 +163,11 @@ theorem bstar_le_normalizer_ggG0_of_join
     (hJoin : ggG0 p B x L D J = L ⊔ ⨆ K ∈ 𝒦, K) :
     Bs ≤ Subgroup.normalizer (ggG0 p B x L D J : Set G) := by
   have hNL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1
   have hNK : ∀ K ∈ 𝒦, Bs ≤ Subgroup.normalizer (K : Set G) := by
     intro K hK
     obtain ⟨y, hy⟩ := hcfg.2.2.2.1.2 K hK
-    exact GGDichotomy.le_normalizer_of_innerDiagOn (hcfg.1.2.2.1.2 y K hy)
+    exact ggInnerDiagOn_le_normalizer (hcfg.1.2.2.1.2 y K hy)
   intro b hb
   apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
   rw [hJoin]
@@ -397,7 +397,7 @@ theorem exists_native_E7_centralizer_of_twistedE6_join_of_marking
     rw [hΓ]
     have hzL : lambda z ∈ L := by rw [← hmap]; exact Subgroup.mem_map_of_mem lambda hz
     exact (Subgroup.mem_normalizer_iff.mp
-      ((GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1) b.2) _).mp hzL
+      ((ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1) b.2) _).mp hzL
   exact ⟨q, hq4, hpq, lambda, hPP, r₀, hr₀A, hr₀C, hr₀R, j, Γ, y, M,
     hrootEq, hΓ, hyp, hΓx, hM, hmap, hRM, hstable⟩
 

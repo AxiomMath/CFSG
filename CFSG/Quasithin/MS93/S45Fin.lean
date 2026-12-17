@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S45Z
 public import CFSG.Quasithin.MS93.S45Q4PD
 public import CFSG.Quasithin.MS93.S45Y2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -103,7 +104,7 @@ theorem case13_of_baseA (h : PUHyp M T L) {φ : ↥M →* ↥(StatedSL 3 F)}
   obtain ⟨-, hZM, -, -⟩ := s41_holds G M T L h hfull
   obtain ⟨n, hn⟩ := hφ.1
   have hZU : Zq M L ⊓ Uq M T L = ⊥ := hφ.2.2.2.1
-  have hOM : pCoreOf 2 M ≤ M := pCoreOf_le' M
+  have hOM : pCoreOf 2 M ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hVM : Vq M L ≤ M := Vq_le h.L_le
   have hZqM : Zq M L ≤ M := inf_le_left.trans (Xq_le M)
@@ -151,14 +152,14 @@ theorem case13_of_baseA (h : PUHyp M T L) {φ : ↥M →* ↥(StatedSL 3 F)}
     rw [← imM_le_imM_iff h.le hCLM, eCL, ← hZl]
     exact hHZ
   have hZs : centerOf V = Uq M T L ⊔ V ⊓ Subgroup.centralizer (L : Set G) := by
-    rw [← S46.imM_eq_imM_iff h.le hZVM (sup_le hUM hCLM), imM_sup h.le hUM hCLM, eZ, eCL, ← hUl,
+    rw [← S46.imM_eq_imM_iff h.le hZVM (sup_le hUM hCLM), S33.imM_sup h.le hUM hCLM, eZ, eCL, ← hUl,
       hF3]
   have hUH : Uq M T L ⊓ (V ⊓ Subgroup.centralizer (L : Set G)) = ⊥ := by
     refine le_bot_iff.mp ((inf_le_inf_left _ hHpZ).trans ?_)
     rw [inf_comm, hZU]
   have hUc : Uq M T L ≤ Subgroup.centralizer (Uq M T L : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      isMulCommutative_subgroup_iff.mp h.isElemAbelian_Uq.1 y hy x hx
+      wsup_isMulCommutative_iff.mp h.isElemAbelian_Uq.1 y hy x hx
   have hψ : Function.Surjective
       (ψ₀.comp ((S46.imMEquiv h.le le_rfl).trans (MulEquiv.subgroupCongr hstab)).toMonoidHom) :=
     hψ₀.comp (MulEquiv.surjective _)
@@ -168,8 +169,8 @@ theorem case13_of_baseA (h : PUHyp M T L) {φ : ↥M →* ↥(StatedSL 3 F)}
   · intro y
     obtain ⟨ℓ, hℓL, hℓ⟩ := exists_mem_L_eq h hψ y
     exact ⟨⟨ℓ, hℓL⟩, hℓ⟩
-  · rw [← card_imM h.le hCLM, eCL, hHc, hn]
-  · exact isElemAbelian_of_le h.isElemAbelian_Xq (hHpZ.trans inf_le_left)
+  · rw [← S33.card_imM h.le hCLM, eCL, hHc, hn]
+  · exact RankThree.PartTwo.Sec5.isElemAbelian_of_le h.isElemAbelian_Xq (hHpZ.trans inf_le_left)
   · rw [eZL, sup_comm]
     exact hZs
   · rw [eZL, inf_comm]

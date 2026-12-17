@@ -42,10 +42,6 @@ theorem sigmaAct_eq_of_conj_mem {x u : SigmaU6} (hc : x * u * x⁻¹ ∈ flagSta
       rw [← sigmaAct_mul, inv_mul_cancel_right]
     _ = sigmaAct S x := by rw [hSs]
 
-theorem sigmaAct_lt_of_finrank_lt {S S' : Submodule CFSG.Fischer.F4 V6} (h : S ≤ S')
-    (hr : finrank CFSG.Fischer.F4 S < finrank CFSG.Fischer.F4 S') : S < S' :=
-  lt_of_le_of_ne h fun e => by rw [e] at hr; exact lt_irrefl _ hr
-
 theorem panel_mem_of_Qam
     {i : Fin 4} (hi : i ≠ 0) {h : Pc 0} (hh : (h : Dfull) ∈ Qam i)
     (hB : (h : Dfull) ∉ Bam) :
@@ -87,7 +83,7 @@ theorem panel_mem_of_Qam
     have h2 := hH (Qam_le_Pc (by decide) hh)
     refine ⟨Tsp, Or.inr (Or.inr rfl), Or.inr (Or.inr ⟨?_, uIso_Tsp.sigmaAct _,
       fun e => hnot (hT' e)⟩)⟩
-    refine sigmaAct_lt_of_finrank_lt ?_ ?_
+    refine lt_of_finrank ?_ ?_
     · rw [← h2]
       exact sigmaAct_mono Hsp_le_Tsp _
     · rw [finrank_sigmaAct, finrank_Hsp, uIso_Tsp.1]
@@ -96,12 +92,12 @@ theorem panel_mem_of_Qam
     have h1 := hT (Qam_le_Pc (by decide) hh)
     have h3 := hR (Qam_le_Pc (by decide) hh)
     refine ⟨Hsp, Or.inr (Or.inl rfl), Or.inr (Or.inl ⟨?_, ?_, ?_, fun e => hnot (hH' e)⟩)⟩
-    · refine sigmaAct_lt_of_finrank_lt ?_ ?_
+    · refine lt_of_finrank ?_ ?_
       · rw [← h3]
         exact sigmaAct_mono Rsp_le_Hsp _
       · rw [finrank_sigmaAct, finrank_Hsp, finrank_Rsp]
         norm_num
-    · refine sigmaAct_lt_of_finrank_lt ?_ ?_
+    · refine lt_of_finrank ?_ ?_
       · rw [← h1]
         exact sigmaAct_mono Hsp_le_Tsp _
       · rw [finrank_sigmaAct, finrank_Hsp, uIso_Tsp.1]
@@ -111,7 +107,7 @@ theorem panel_mem_of_Qam
     have h2 := hH (Qam_le_Pc (by decide) hh)
     refine ⟨Rsp, Or.inl rfl, Or.inl ⟨by rw [finrank_sigmaAct, finrank_Rsp], ?_,
       fun e => hnot (hR' e)⟩⟩
-    refine sigmaAct_lt_of_finrank_lt ?_ ?_
+    refine lt_of_finrank ?_ ?_
     · rw [← h2]
       exact sigmaAct_mono Rsp_le_Hsp _
     · rw [finrank_sigmaAct, finrank_Hsp, finrank_Rsp]

@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.SmithL6K.GluePr
 public import Certificates.Data.SmithL6TrDist
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Data.Finset.Card_2
 
 public section
 
@@ -65,13 +68,13 @@ theorem meet2_zero : meet2 0 = 784 := by
   have hm : wmk.getD 0 0 ∈ wmk.take 1 := by
     have e := List.getElem_mem (l := wmk.take 1) (n := 0) (by rw [List.length_take]; omega)
     rw [List.getElem_take] at e
-    rw [getD_of_lt hl0]
+    rw [CFSG.KC.U6Three.getD_lt hl0]
     exact e
   have h := beq_iff_eq.mp (List.all_eq_true.mp h _ hm)
   have hl : wmk = (List.range 1395).map fun j => wmk.getD j 0 := by
     refine List.ext_getElem (by rw [List.length_map, List.length_range, wmk_length]) ?_
     intro n h1 h2
-    rw [List.getElem_map, List.getElem_range, getD_of_lt h1]
+    rw [List.getElem_map, List.getElem_range, CFSG.KC.U6Three.getD_lt h1]
   rw [← wMask_eq (by decide)] at h
   rw [hl, List.countP_map] at h
   rw [← countP_twoB (by decide), ← h]

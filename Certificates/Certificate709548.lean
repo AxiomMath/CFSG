@@ -2,20 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameE78Defs
 import Certificates.Kernel.FrameE78.Glue
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
 namespace Certificates
 
 open CFSG.StandardType.FrameRoute CFSG.KC.FrameE78 CFSG.KC.FrameE78.Refl CFSG.KD.FrameE78
-
-private theorem cm7 : ∀ p q : Fin 7,
-    ((cij C7 p q : ℕ) : ZMod 3) = ((CartanMatrix.E 7 p q : ℤ) : ZMod 3) := by
-  decide +kernel
-
-private theorem cm8 : ∀ p q : Fin 8,
-    ((cij C8 p q : ℕ) : ZMod 3) = ((CartanMatrix.E 8 p q : ℤ) : ZMod 3) := by
-  decide +kernel
 
 private theorem feS_eq {n C : ℕ}
     (h : ∀ p q : Fin n, ((cij C p q : ℕ) : ZMod 3) = ((CartanMatrix.E n p q : ℤ) : ZMod 3))

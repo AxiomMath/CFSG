@@ -78,7 +78,7 @@ theorem adjL_comm_s (hs : adjM τ s * s = 1) {E : (Fin n → L) →ₗ[L] (Fin n
       _ = s * (adjM τ (LinearMap.toMatrix' E) * adjM τ s) * s := by rw [hc]
       _ = s * adjM τ (LinearMap.toMatrix' E) * (adjM τ s * s) := by simp only [mul_assoc]
       _ = s * adjM τ (LinearMap.toMatrix' E) := by rw [hs, mul_one]
-  rw [adjL, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hA,
+  rw [adjL, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hA,
     ← Matrix.mulVec_mulVec]
 
 @[expose] noncomputable def natE (H : PrimaryHyp τ s m F a b) (src : ↥(Fset s b F))

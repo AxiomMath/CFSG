@@ -38,7 +38,7 @@ theorem le_rankTwoSpan_of_mem_omegaStarTwo3' (hΩ : InClass3 Ω) (hF : FrameSide
   have hconj := hΩ.conjInvariant
   have hLa' := isClassicalMember3_conj_inv hLa
   have hmem : conjSub h⁻¹ L ∈ centralizingMembers Ω {a} :=
-    ⟨hconj _ _ hLΩ, isSubnormal_le hLa'.subnormal⟩
+    ⟨hconj _ _ hLΩ, IsSubnormal.le hLa'.subnormal⟩
   have hY : conjSub h⁻¹ L ≤ rankTwoSpan A :=
     (le_centralizingLayer hmem).trans (hF.layer a haA ⟨K, hK, hKa⟩)
   intro x hx

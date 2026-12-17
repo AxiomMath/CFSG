@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CSideOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_sigma_centralizer (h : Setup L A C z) (σ : egNL L A →* Equiv.P
   have hΨ'mem : ∀ x, Ψ' x ∈ centralizer ({zt h} : Set (egQD C)) := by
     intro x
     rw [centralizer_quot_eq h]
-    exact mul_mem (mem_sup_left ⟨x.1, rfl⟩) (mem_sup_right x.2.2)
+    exact mul_mem (Subgroup.mem_sup_left ⟨x.1, rfl⟩) (Subgroup.mem_sup_right x.2.2)
   let Ψ : egNL L A × T →* ↥(centralizer ({zt h} : Set (egQD C))) := Ψ'.codRestrict _ hΨ'mem
   have hΨ_apply : ∀ n t, (Ψ (n, t) : egQD C) = psi h n * (t : egQD C) := fun n t => rfl
   have hΨsurj : Function.Surjective Ψ := by
@@ -97,9 +98,9 @@ theorem exists_sigma_centralizer (h : Setup L A C z) (σ : egNL L A →* Equiv.P
     obtain ⟨n, hn⟩ := hσ y
     exact ⟨Ψ (n, 1), by rw [hσ'Ψ]; simpa [φ1] using hn⟩
   have hcards : Nat.card σ'.ker = 6 ∧ Nat.card (centralizer ({zt h} : Set (egQD C))) = 4320 := by
-    have c1 := natCard_eq_of_surjective σ hσ
-    have c2 := natCard_eq_of_surjective Ψ hΨsurj
-    have c3 := natCard_eq_of_surjective σ' hσ's
+    have c1 := card_eq_mul_card_ker σ hσ
+    have c2 := card_eq_mul_card_ker Ψ hΨsurj
+    have c3 := card_eq_mul_card_ker σ' hσ's
     rw [Nat.card_prod, hTcard, c1, hk, hkerΨcard] at c2
     have h6 : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
       rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]

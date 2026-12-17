@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Local.PGroupTripleCommutatorCentral
 import CFSG.FeitThompson.Local.ExponentPrimeRankTwoOrderCube
 import CFSG.FeitThompson.Local.PrimePowerMapHomClassThree
 public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -108,7 +110,7 @@ private theorem mul_pow_eq_one_aux (hp : p.Prime) (hp3 : 3 < p) (n : ℕ) :
       have h1 : Nat.card R = Nat.card ((N : Set R) * (Subgroup.zpowers y : Set R)) := by
         rw [← Nat.card_congr (Set.equivOfEq hcoe), hsup]
         simp
-      have h2 := natCard_mul_mul_natCard_inf N (Subgroup.zpowers y)
+      have h2 := card_setMul_mul_card_inf N (Subgroup.zpowers y)
       have h3 : Nat.card ((N : Set R) * (Subgroup.zpowers y : Set R))
           ≤ Nat.card ↥N * Nat.card ↥(Subgroup.zpowers y) := by
         rw [← h2]

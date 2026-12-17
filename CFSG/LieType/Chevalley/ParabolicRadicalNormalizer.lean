@@ -26,7 +26,7 @@ theorem weylElt_not_mem_normalizer_parabolicRadical
   intro hn
   have hx := xUnit_mem_parabolicRadical (K := K) hi 1
   have hy := (Subgroup.mem_normalizer_iff.1 hn _).1 hx
-  rw [weylElt_one_conj_xUnit] at hy
+  rw [Quasithin.SmithCurtis.Chev.weylElt_conj_xUnit] at hy
   have h1 : yUnit τ K i (-1) ∈ borelGroup τ K ⊓ negUnipotent τ K :=
     Subgroup.mem_inf.2 ⟨(le_sup_right : posUnipotent τ K ≤ borelGroup τ K)
       (parabolicRadical_le_posUnipotent J hy),

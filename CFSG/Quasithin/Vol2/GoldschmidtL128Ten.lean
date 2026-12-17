@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneThirteenZ
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -54,7 +56,7 @@ theorem ten_four_relIndex (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) 
     exact zpow_mem hxK j
   let N : Subgroup G :=
     { carrier := {a | a ∈ uA V V₁ ∧ D.π a ∈ R}
-      one_mem' := ⟨(uA V V₁).one_mem, by rw [HatU.π_one D]; exact R.zero_mem⟩
+      one_mem' := ⟨(uA V V₁).one_mem, by rw [HatModelU.π_one D]; exact R.zero_mem⟩
       mul_mem' := fun {a b} ha hb =>
         ⟨(uA V V₁).mul_mem ha.1 hb.1, by
           rw [D.π_mul a ha.1 b hb.1]
@@ -67,7 +69,7 @@ theorem ten_four_relIndex (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) 
     rw [Subgroup.commutator_le]
     intro u hu y hy
     obtain ⟨hyN, hyK⟩ := hyK y hy
-    have hyu : y * u⁻¹ * y⁻¹ ∈ uA V V₁ := HatU.conj_mem hyN ((uA V V₁).inv_mem hu)
+    have hyu : y * u⁻¹ * y⁻¹ ∈ uA V V₁ := conj_mem_of_mem_normalizer' hyN ((uA V V₁).inv_mem hu)
     have e : ⁅u, y⁆ = u * (y * u⁻¹ * y⁻¹) := by
       rw [commutatorElement_def]
       group
@@ -106,13 +108,6 @@ namespace L128P
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem inf_centralizerMod_eq {V₁ X Y U : Subgroup G} (hXY : X ≤ Y) :
-    X ⊓ centralizerMod V₁ Y U = centralizerMod V₁ X U := by
-  ext x
-  simp only [Subgroup.mem_inf, mem_centralizerMod]
-  exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, hXY h.1, h.2⟩⟩
-
 theorem commutator_eq_bot_centerOf_i128 (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
     {T L V : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G} (hs : Setting1282One G T L V n V₁ V₂)
     {k : G} (hk : k ∈ oTwoUpper (p128 T L V)) (hkN : k ∉ Subgroup.normalizer (V₁ : Set G))
@@ -137,14 +132,14 @@ theorem commutator_eq_bot_centerOf_i128 (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_
   have hTJ : T ≤ Subgroup.normalizer (J : Set G) := le_sup_right.trans hLTN
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hs.hyp.hyp.normalizes ht,
-      normalizer_le_normalizer_centralizer'' J (hTJ ht)⟩
+      normalizer_le_centralizer_normalizer J (hTJ ht)⟩
   have hLC : L ≤ C ⊔ T :=
     (le_sup_left.trans hX).trans (sup_le_sup_right (sup_le hKC' hL₁C) T)
   have hCL : (C.subgroupOf L).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
     intro l hl
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hl,
-      normalizer_le_normalizer_centralizer'' J (hLTN (Subgroup.mem_sup_left hl))⟩
+      normalizer_le_centralizer_normalizer J (hLTN (Subgroup.mem_sup_left hl))⟩
   have hCeq : C = L := hs.hyp.hyp.faithful.2.1 C inf_le_left hCL fun x hx =>
     exists_two_pow_mem_of_le_sup hs.hyp.hyp.sylow.1 hTC hLC hx
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (hCeq.ge.trans inf_le_right)
@@ -203,9 +198,9 @@ theorem lemma12_8_10_of_four (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
     have hZk : CFSG.conjugate (zU128 V V₁) k ≤ Subgroup.normalizer (V₁ : Set G) :=
       hZT.trans hs.v1.2.2
     refine ⟨?_, ?_, h63, ?_, ?_, h66⟩
-    · rw [inf_centralizerMod_eq hZk, inf_centralizerMod_eq hZk]
+    · rw [L14332.inf_centralizerMod hZk, L14332.inf_centralizerMod hZk]
       exact h61
-    · rw [inf_centralizerMod_eq hZk]
+    · rw [L14332.inf_centralizerMod hZk]
       exact h62
     · rw [inf_comm (CFSG.conjugate (zU128 V V₁) k) (zU128 V V₁)]
       exact h64

@@ -7,6 +7,7 @@ import CFSG.Models.Blueprint
 import CFSG.LocalAnalysis.WeakClosure81.FiveFiveFstar
 import CFSG.LocalAnalysis.WeakClosure81.InFGroupSwapSp4Act
 import CFSG.LocalAnalysis.WeakClosure81.InFGroupSwapSp4Model
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -80,47 +81,6 @@ theorem not_inf_centralizer_le_normalizer_of_isSimpleGroup {Q : Type} [Group Q] 
     obtain ⟨x, y, hxy⟩ := hnab
     exact hxy (((Subgroup.mem_center_iff.mp (hcenter ▸ Subgroup.mem_top x)) y).symm)
 
-private theorem isMaxParabolicOver_map_conj {Q : Type} [Group Q] {X S P : Subgroup Q} {g : Q}
-    (hP : IsMaxParabolicOver X S P) :
-    IsMaxParabolicOver (X.map (MulAut.conj g).toMonoidHom)
-      (S.map (MulAut.conj g).toMonoidHom) (P.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨hPX, hN, hPne, hmax⟩ := hP
-  refine ⟨Subgroup.map_mono hPX, ?_, ?_, ?_⟩
-  · rw [← Subgroup.map_equiv_normalizer_eq S (MulAut.conj g),
-      ← Subgroup.map_inf X _ _ (MulAut.conj g).injective]
-    exact Subgroup.map_mono hN
-  · intro h
-    exact hPne (Subgroup.map_injective (MulAut.conj g).injective h)
-  · intro Y hPY hYX
-    have hmapY : (Y.comap (MulAut.conj g).toMonoidHom).map (MulAut.conj g).toMonoidHom = Y :=
-      Subgroup.map_comap_eq_self_of_surjective (MulAut.conj g).surjective Y
-    have hle : P ≤ Y.comap (MulAut.conj g).toMonoidHom := by
-      refine (Subgroup.map_le_map_iff_of_injective
-        (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective).mp ?_
-      rwa [hmapY]
-    have hYX' : Y.comap (MulAut.conj g).toMonoidHom ≤ X := by
-      intro y hy
-      obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp (hYX hy)
-      have hxy' : x = y := (MulAut.conj g).injective hxy
-      rwa [hxy'] at hx
-    rcases hmax (Y.comap (MulAut.conj g).toMonoidHom) hle hYX' with h | h
-    · left; rw [← hmapY, h]
-    · right; rw [← hmapY, h]
-
-private theorem map_conj_map_conj {Q : Type} [Group Q] (A : Subgroup Q) (s t : Q) :
-    (A.map (MulAut.conj s).toMonoidHom).map (MulAut.conj t).toMonoidHom =
-      A.map (MulAut.conj (t * s)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem map_conj_one {Q : Type} [Group Q] (A : Subgroup Q) :
-    A.map (MulAut.conj (1 : Q)).toMonoidHom = A := by
-  have h : MulAut.conj (1 : Q) = 1 := by ext x; simp
-  rw [h]
-  exact Subgroup.map_id A
-
 theorem sp4_graph_involution_centralizer_escape {Q : Type}
     [Group Q] [Finite Q] {L T : Subgroup Q} (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
     (hnab : ∃ x y : ↥L, x * y ≠ y * x) {f : ℕ} (hL : CFSG.Models.LieModel ↥L .PSp 2 2 f)
@@ -181,18 +141,18 @@ theorem sp4_graph_involution_centralizer_escape {Q : Type}
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hgL)
   set R' : Subgroup Q := R.map (MulAut.conj g).toMonoidHom with hR'def
   have hR'par : IsMaxParabolicOver L (T ⊓ L) R' := by
-    have h := isMaxParabolicOver_map_conj (X := L) (S := S) (P := R) (g := g) hRover
+    have h := isMaxParabolicOver_conj (X := L) (S := S) (P := R) (g := g) hRover
     rwa [← hSW, hLmap] at h
   have hinv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
   have hR'moved : R'.map (MulAut.conj a).toMonoidHom ≠ R' := by
     intro heq
     have hRinv : R = R'.map (MulAut.conj g⁻¹).toMonoidHom := by
-      rw [hR'def, map_conj_map_conj R g g⁻¹, inv_mul_cancel]
-      exact (map_conj_one R).symm
+      rw [hR'def, UniquenessCase.UC22.uc22p22d_map_conj_map_conj R g g⁻¹, inv_mul_cancel]
+      exact (conj_map_one R).symm
     have hkey : ∀ t : Q, R'.map (MulAut.conj (t * a)).toMonoidHom =
         R'.map (MulAut.conj t).toMonoidHom := by
       intro t
-      rw [← map_conj_map_conj R' a t, heq]
+      rw [← UniquenessCase.UC22.uc22p22d_map_conj_map_conj R' a t, heq]
     have hmL : (a * g⁻¹ * a) * g ∈ L := by
       have h1 : a * g⁻¹ * a ∈ L := by
         have h2 := hLn.conj_mem g⁻¹ (L.inv_mem hgL) a
@@ -203,13 +163,13 @@ theorem sp4_graph_involution_centralizer_escape {Q : Type}
       calc R.map (MulAut.conj a).toMonoidHom
           = (R'.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
               rw [hRinv]
-        _ = R'.map (MulAut.conj (a * g⁻¹)).toMonoidHom := map_conj_map_conj R' g⁻¹ a
+        _ = R'.map (MulAut.conj (a * g⁻¹)).toMonoidHom := UniquenessCase.UC22.uc22p22d_map_conj_map_conj R' g⁻¹ a
         _ = R'.map (MulAut.conj ((a * g⁻¹) * a)).toMonoidHom := (hkey (a * g⁻¹)).symm
         _ = R'.map (MulAut.conj (((a * g⁻¹ * a) * g) * g⁻¹)).toMonoidHom := by
               rw [show (a * g⁻¹ * a) * g * g⁻¹ = (a * g⁻¹) * a by group]
         _ = (R'.map (MulAut.conj g⁻¹).toMonoidHom).map
               (MulAut.conj ((a * g⁻¹ * a) * g)).toMonoidHom :=
-              (map_conj_map_conj R' g⁻¹ ((a * g⁻¹ * a) * g)).symm
+              (UniquenessCase.UC22.uc22p22d_map_conj_map_conj R' g⁻¹ ((a * g⁻¹ * a) * g)).symm
         _ = R.map (MulAut.conj ((a * g⁻¹ * a) * g)).toMonoidHom := by rw [← hRinv]
     have hconj_eq : conjSubgroup R a⁻¹ = conjSubgroup R ((a * g⁻¹ * a) * g)⁻¹ := by
       simpa [conjSubgroup] using hchain
@@ -258,7 +218,7 @@ theorem sp4_graph_involution_centralizer_escape {Q : Type}
       simpa using Subgroup.mem_normalizer_iff_map_conj_eq.mp haNL
     have hUmapA : (T ⊓ L).map (MulAut.conj a).toMonoidHom = T ⊓ L := by
       simpa using Subgroup.mem_normalizer_iff_map_conj_eq.mp haUnorm
-    have h := isMaxParabolicOver_map_conj (X := L) (S := T ⊓ L) (P := R') (g := a) hR'par
+    have h := isMaxParabolicOver_conj (X := L) (S := T ⊓ L) (P := R') (g := a) hR'par
     rwa [hLmapA, hUmapA] at h
   have hcases : R' = P₀ ∨ R' = P₁ := hpar R' hR'par
   have hcases' : R'.map (MulAut.conj a).toMonoidHom = P₀ ∨
@@ -272,9 +232,9 @@ theorem sp4_graph_involution_centralizer_escape {Q : Type}
       · calc P₀.map (MulAut.conj a).toMonoidHom
             = (R'.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
                 rw [h]
-          _ = R'.map (MulAut.conj (a * a)).toMonoidHom := map_conj_map_conj R' a a
+          _ = R'.map (MulAut.conj (a * a)).toMonoidHom := UniquenessCase.UC22.uc22p22d_map_conj_map_conj R' a a
           _ = R'.map (MulAut.conj (1 : Q)).toMonoidHom := by rw [ha]
-          _ = R' := map_conj_one R'
+          _ = R' := conj_map_one R'
           _ = P₁ := h1
       · rw [← h1] at h
         exact absurd h hR'moved

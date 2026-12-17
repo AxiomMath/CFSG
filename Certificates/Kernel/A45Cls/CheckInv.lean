@@ -132,14 +132,14 @@ theorem k0_words {c : ℕ → P45} (hc : ∀ i < 120, PRep 45 6 (K0Z.T i) (c i))
       obtain ⟨-, hstep⟩ := closPtL_spec hcl
       obtain ⟨-, hT⟩ := hstep _ hlab
       rw [he] at hT
-      have hpr := prep_pcomp hn45 (prep_i7kg _ hlab) (hc _ hp)
+      have hpr := prep_pcomp CFSG.KC.Pk442010.hn45' (prep_i7kg _ hlab) (hc _ hp)
       rw [hT] at hpr
       refine ⟨i7kg (tLab (K0Z.D i)) :: l, fun g hg => ?_, by simp; omega, ?_⟩
       · rcases List.mem_cons.1 hg with rfl | hg
         · exact i7kg_mem_list hlab
         · exact hl g hg
       · rw [List.prod_cons, hprod]
-        exact prep_eq hpr (hc i hi)
+        exact Suz27216.suzPrep_eq hpr (hc i hi)
 
 theorem mem_k0List_iff {x : P45} : x ∈ k0List () ↔ x ∈ K0 := by
   constructor
@@ -158,7 +158,7 @@ theorem mem_k0List_iff {x : P45} : x ∈ k0List () ↔ x ∈ K0 := by
     have hc0 : c 0 = 1 := by
       have h := (hc 0 (by norm_num)).1
       rw [i7binds.2.2.2.2.1] at h
-      exact prep_eq h prep_pid
+      exact Suz27216.suzPrep_eq h prep_pid
     obtain ⟨l, hl, hlen, hprod⟩ := k0_words (fun i hi => (hc i hi).1) hc0 _ i hi rfl
     rw [← hprod]
     have hdep := allN_spec i7binds.2.2.2.2.2 i hi
@@ -183,7 +183,7 @@ theorem k0_core : ∀ d ∈ QP45.originalSubgroup ⊓ centralizer ({r4 ()} : Set
   · obtain ⟨j, hj, hj'⟩ := exN_spec h
     obtain ⟨hgD, hgP, hgiP⟩ := i7g_D j hj
     obtain ⟨i', hi', e⟩ := hall _ (hdK _ hgD)
-    have hp := prep_pcomp hn45 hgP (prep_pcomp hn45 (hc i hi).1 hgiP)
+    have hp := prep_pcomp CFSG.KC.Pk442010.hn45' hgP (prep_pcomp CFSG.KC.Pk442010.hn45' (hc i hi).1 hgiP)
     rw [← mul_assoc, ← e] at hp
     have := inPts_of hi' (hc i' hi').1 hp
     have h3 : (!inPts 45 6 120 K0Z.T (pcomp 45 6 (mask 6) (i7gP j)

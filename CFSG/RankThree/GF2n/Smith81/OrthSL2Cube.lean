@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthE2Natural
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA
 public import CFSG.RankThree.GF2n.Smith81.Sec2Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -198,16 +202,6 @@ theorem orth_not_pgroup_statedSL {F : Type} [Field F] [Finite F] [CharP F 2]
   subst hp2
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hpd)
 
-theorem orth_isPGroup_map {G H : Type*} [Group G] [Group H] {W : Subgroup G}
-    (hW : IsPGroup 2 ↥W) (f : G →* H) : IsPGroup 2 ↥(W.map f) := by
-  intro y
-  obtain ⟨w, hw, hwy⟩ := y.2
-  obtain ⟨k, hk⟩ := hW ⟨w, hw⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have h1 : w ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  show (y : H) ^ (2 ^ k) = 1
-  rw [← hwy, ← map_pow, h1, map_one]
-
 theorem orth_normal_pgroup_prod_eq_bot {Γ₂ Γ₃ : Type*} [Group Γ₂] [Group Γ₃] [IsSimpleGroup Γ₂]
     [IsSimpleGroup Γ₃] (h2 : ¬ IsPGroup 2 Γ₂) (h3 : ¬ IsPGroup 2 Γ₃)
     {W : Subgroup (Γ₂ × Γ₃)} [hWn : W.Normal] (hW : IsPGroup 2 ↥W) : W = ⊥ := by
@@ -219,14 +213,14 @@ theorem orth_normal_pgroup_prod_eq_bot {Γ₂ Γ₃ : Type*} [Group Γ₂] [Grou
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (W.map (MonoidHom.fst Γ₂ Γ₃)) with h | h
     · exact h
     · exfalso
-      have hp := orth_isPGroup_map hW (MonoidHom.fst Γ₂ Γ₃)
+      have hp := isPGroup_map_two hW (MonoidHom.fst Γ₂ Γ₃)
       rw [h] at hp
       exact h2 (hp.of_equiv Subgroup.topEquiv)
   have hb2 : W.map (MonoidHom.snd Γ₂ Γ₃) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (W.map (MonoidHom.snd Γ₂ Γ₃)) with h | h
     · exact h
     · exfalso
-      have hp := orth_isPGroup_map hW (MonoidHom.snd Γ₂ Γ₃)
+      have hp := isPGroup_map_two hW (MonoidHom.snd Γ₂ Γ₃)
       rw [h] at hp
       exact h3 (hp.of_equiv Subgroup.topEquiv)
   rw [eq_bot_iff]
@@ -246,7 +240,7 @@ theorem orth_normal_pgroup_eq_bot_of_equiv {B' : Type*} [Group B'] {K : Type} [F
       (CFSG.RankThree.GF2n.Stroth80.statedSL_quasisimple_of_card 2 K le_rfl hK)
   have : (W.map eB.toMonoidHom).Normal := Subgroup.Normal.map hWn _ eB.surjective
   have h := orth_normal_pgroup_prod_eq_bot (orth_not_pgroup_statedSL hK)
-    (orth_not_pgroup_statedSL hK) (W := W.map eB.toMonoidHom) (orth_isPGroup_map hW _)
+    (orth_not_pgroup_statedSL hK) (W := W.map eB.toMonoidHom) (isPGroup_map_two hW _)
   exact (Subgroup.map_eq_bot_iff_of_injective W eB.injective).mp h
 
 end StatedSL
@@ -285,15 +279,6 @@ section NtBar
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 omit [Finite G] in
-theorem orth_Nt_le_Rt (M L : Subgroup G) (t : G) : Nt M L t ≤ Rt M L t :=
-  Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem orth_Nt_isPGroup (M L : Subgroup G) (t : G) : IsPGroup 2 ↥(Nt M L t) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥(Rt M L t))).of_equiv
-    (Subgroup.equivMapOfInjective _ (Rt M L t).subtype (Subgroup.subtype_injective _))
-
-omit [Finite G] in
 theorem orth_Nt_conj_mem (M L : Subgroup G) (t : G) {r x : G} (hr : r ∈ Rt M L t)
     (hx : x ∈ Nt M L t) : r * x * r⁻¹ ∈ Nt M L t := by
   obtain ⟨x', hx', rfl⟩ := hx
@@ -303,11 +288,11 @@ theorem orth_Nt_conj_mem (M L : Subgroup G) (t : G) {r x : G} (hr : r ∈ Rt M L
 omit [Finite G] in
 theorem orth_isPGroup_bar_Nt [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) (t : G) :
     IsPGroup 2 ↥(bar M Q (Nt M (LB M Q B) t)) := by
-  have hle : Nt M (LB M Q B) t ≤ M := (orth_Nt_le_Rt _ _ t).trans (hc.Rt_le_M t)
+  have hle : Nt M (LB M Q B) t ≤ M := (SubCfg.Nt_le_Rt _ _ t).trans (hc.Rt_le_M t)
   have h1 : IsPGroup 2 ↥((Nt M (LB M Q B) t).subgroupOf M) :=
     (orth_Nt_isPGroup (M := M) (LB M Q B) t).of_equiv
       (Subgroup.subgroupOfEquivOfLe hle).symm
-  exact orth_isPGroup_map h1 _
+  exact isPGroup_map_two h1 _
 
 omit [Finite G] in
 theorem orth_bar_Nt_conj_mem [(Q.subgroupOf M).Normal] (_hc : Ctx M Q Z B) (t : G)
@@ -342,7 +327,7 @@ theorem orth_bar_pgroup_le_bar_Nt [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {
       have h2 : (⟨(r : G), hRM r.2⟩ : ↥M) ∈ Q.subgroupOf M := (QuotientGroup.eq_one_iff _).mp h1
       exact Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mp h2)
     have hQ2 : IsPGroup 2 ↥(Q.subgroupOf (Rt M (LB M Q B) t)) :=
-      (isPGroup_Q' hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
+      (Stroth80.isPGroup_Q hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
     exact hQ2.of_injective (Subgroup.inclusion hkle) (Subgroup.inclusion_injective _)
   have hp : IsPGroup 2 ↥(D.comap f) := hD2.comap_of_ker_isPGroup f hker
   have hnorm : (D.comap f).Normal := ⟨fun x hx r => by
@@ -358,32 +343,6 @@ theorem orth_bar_pgroup_le_bar_Nt [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {
     ⟨⟨(y : G), hyR⟩, hle hyD, rfl⟩
   exact Subgroup.mem_map.mpr ⟨y, Subgroup.mem_subgroupOf.mpr hmem, rfl⟩
 
-theorem orth_card_mul_of_inf_eq_bot {H : Type*} [Group H] {R N X : Subgroup H}
-    (hNR : N ≤ R) (hXR : X ≤ R) (hNX : N ⊓ X = ⊥)
-    (h : ∀ r ∈ R, ∃ n ∈ N, ∃ x ∈ X, r = n * x) :
-    Nat.card R = Nat.card N * Nat.card X := by
-  have hbij : Function.Bijective (fun p : N × X =>
-      (⟨(p.1 : H) * (p.2 : H), R.mul_mem (hNR p.1.2) (hXR p.2.2)⟩ : R)) := by
-    constructor
-    · intro p q hpq
-      have h1 : (p.1 : H) * (p.2 : H) = (q.1 : H) * (q.2 : H) := congrArg Subtype.val hpq
-      have h2 : (q.1 : H)⁻¹ * (p.1 : H) = (q.2 : H) * (p.2 : H)⁻¹ := by
-        rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, eq_mul_inv_iff_mul_eq]
-        exact h1.symm ▸ rfl
-      have h3 : (q.1 : H)⁻¹ * (p.1 : H) ∈ N ⊓ X :=
-        ⟨N.mul_mem (N.inv_mem q.1.2) p.1.2, h2 ▸ X.mul_mem q.2.2 (X.inv_mem p.2.2)⟩
-      rw [hNX, Subgroup.mem_bot, inv_mul_eq_one] at h3
-      have h4 : p.1 = q.1 := Subtype.ext h3.symm
-      have h5 : (p.2 : H) = q.2 := by
-        have : (p.1 : H) * (p.2 : H) = (p.1 : H) * (q.2 : H) := by rw [h1, h3]
-        exact mul_left_cancel this
-      exact Prod.ext h4 (Subtype.ext h5)
-    · rintro ⟨r, hr⟩
-      obtain ⟨n, hn, x, hx, rfl⟩ := h r hr
-      exact ⟨(⟨n, hn⟩, ⟨x, hx⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective _ hbij)).symm
-
 omit [Finite G] in
 theorem orth_Q_le_Nt [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) :
     Q ≤ Nt M (LB M Q B) t := by
@@ -392,7 +351,7 @@ theorem orth_Q_le_Nt [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t : G} (ht : 
   have : (Q.subgroupOf (Rt M (LB M Q B) t)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer fun x hx => hc.hyp.Q_normal.2 (hRM hx)
   have hp : IsPGroup 2 (Q.subgroupOf (Rt M (LB M Q B) t)) :=
-    (isPGroup_Q' hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
+    (Stroth80.isPGroup_Q hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
   have hle : Q.subgroupOf (Rt M (LB M Q B) t) ≤ CFSG.pCore 2 ↥(Rt M (LB M Q B) t) :=
     le_sSup ⟨inferInstance, hp⟩
   calc Q = (Q.subgroupOf (Rt M (LB M Q B) t)).map (Rt M (LB M Q B) t).subtype :=
@@ -551,10 +510,10 @@ theorem orth_support [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement) (hc : C
     refine orth_bar_Rt_le_of_forall hc (X := (C.prod ⊤).map ψ₀) (t := (t' : G)) fun m htm y hy => ?_
     have hmk1 : (QuotientGroup.mk y : Mbar M Q) ∈
         conjSubgroup (QuotientGroup.mk m : Mbar M Q) (bar M Q (LB M Q B)) :=
-      (mk_mem_conj_bar_iff_sec4 hLQ m y).mpr hy
+      (Stroth80.mk_mem_conj_bar_iff hLQ m y).mpr hy
     have hmk2 : (QuotientGroup.mk t' : Mbar M Q) ∈
         conjSubgroup (QuotientGroup.mk m : Mbar M Q) (bar M Q (LB M Q B)) :=
-      (mk_mem_conj_bar_iff_sec4 hLQ m t').mpr htm
+      (Stroth80.mk_mem_conj_bar_iff hLQ m t').mpr htm
     have hcomm : (QuotientGroup.mk y : Mbar M Q) * QuotientGroup.mk t' =
         QuotientGroup.mk t' * QuotientGroup.mk y := by
       rw [mem_conjSubgroup] at hmk1 hmk2
@@ -577,7 +536,7 @@ theorem orth_support [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement) (hc : C
         Lgen M (LB M Q B)) hy
     have hmkr : (QuotientGroup.mk y : Mbar M Q) ∈ ψ₀.range := by
       rw [hψ₀r]
-      exact (mk_mem_bar_iff_sec4 (hLQ.trans (le_Lgen_self M (LB M Q B))) y).mpr hyL
+      exact (Stroth80.mk_mem_bar_iff (hLQ.trans (le_Lgen_aux M (LB M Q B))) y).mpr hyL
     obtain ⟨⟨a, b⟩, hab⟩ := hmkr
     have haC : a ∈ C := by
       rw [hCdef, Subgroup.mem_centralizer_iff]
@@ -665,15 +624,15 @@ theorem orth_support [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement) (hc : C
     rw [hbW]
     exact map_one ψ₀
   have hQN : Q ≤ Nt M (LB M Q B) (t' : G) := orth_Q_le_Nt hc htLB
-  have hNM : Nt M (LB M Q B) (t' : G) ≤ M := (orth_Nt_le_Rt _ _ _).trans (hc.Rt_le_M _)
+  have hNM : Nt M (LB M Q B) (t' : G) ≤ M := (SubCfg.Nt_le_Rt _ _ _).trans (hc.Rt_le_M _)
   have hbar : Nat.card ↥(bar M Q (Rt M (LB M Q B) (t' : G))) =
       Nat.card ↥(bar M Q (Nt M (LB M Q B) (t' : G))) * Nat.card B' := by
-    have h := orth_card_mul_of_inf_eq_bot (R := bar M Q (Rt M (LB M Q B) (t' : G)))
+    have h := card_eq_mul_of_factor (R := bar M Q (Rt M (LB M Q B) (t' : G)))
       (N := bar M Q (Nt M (LB M Q B) (t' : G))) (X := embProdSnd ψ₀)
-      (Subgroup.map_mono (fun x hx => orth_Nt_le_Rt _ _ _ hx)) hXR hXN hRX
+      (Subgroup.map_mono (fun x hx => SubCfg.Nt_le_Rt _ _ _ hx)) hXR hXN hRX
     rw [h, ← Nat.card_congr (embProdSndEquiv ψ₀ hψ₀).toEquiv]
-  have hR := bar_card_mul_card_of_le (M := M) (Q := Q) (hc.Q_le_Rt htLB) (hc.Rt_le_M (t' : G))
-  have hN := bar_card_mul_card_of_le (M := M) (Q := Q) hQN hNM
+  have hR := Tim37.card_bar_mul_card_of_le (M := M) (Q := Q) (hc.Q_le_Rt htLB) (hc.Rt_le_M (t' : G))
+  have hN := Tim37.card_bar_mul_card_of_le (M := M) (Q := Q) hQN hNM
   refine ⟨(t' : G), htLB, htQ, hXR, hRX, ?_⟩
   rw [← hR, ← hN, hbar]
   ring

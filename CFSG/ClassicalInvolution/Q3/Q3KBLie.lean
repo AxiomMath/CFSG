@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.LieDecomposition
 public import CFSG.ClassicalInvolution.Q3.M11Kernel
 public import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -105,7 +106,7 @@ theorem component_cases (hΩ : InClass3 Ω) {ι : Type}
     OmegaFreeAt Ω a L ∨ ∃ k, L = ((layerQuotientHom hΩ.conjInvariant a).comp (D.hom k)).range ∧
       D.kind k ≠ CompData.sl23 := by
   have hθ := layerQuotientHom_injective (a := a) hΩ.conjInvariant
-  let Dec := lieDecomposition3_of_lieSystemData3' ModelFacts.modelClauseZero m11Facts D
+  let Dec := lieDecomposition3_of_lieSystemData3' ModelFacts.modelClauseZero MilestoneAssembly.m11Facts D
     (layerQuotientHom hΩ.conjInvariant a) hθ
     (by
       rintro _ ⟨_, ⟨K, hK, hKY, rfl⟩, rfl⟩

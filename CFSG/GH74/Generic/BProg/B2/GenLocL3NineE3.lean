@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3NineE3Core
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -66,19 +68,13 @@ theorem w_rel (t : Fin 3) {w : Fin 3 → Kˣ} (hs : ∀ i i', (w i : K) * w i = 
     have h10 : (w 1 : K) = w 0 := by rw [hwt]
     linear_combination this + h10
 
-theorem pow_eight_eq_one [Finite K] (hK : Nat.card K = 9) {a : K} (ha : a ≠ 0) : a ^ 8 = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 9 := by rw [Fintype.card_eq_nat_card]; exact hK
-  have := FiniteField.pow_card_sub_one_eq_one a ha
-  rwa [hK'] at this
-
 theorem isSquare_of_pow_four [Finite K] (hK : Nat.card K = 9) {a : K} (ha : a ≠ 0) (h : a ^ 4 = 1) :
     IsSquare a := by
   have : Fintype K := Fintype.ofFinite K
   have hK' : Fintype.card K = 9 := by rw [Fintype.card_eq_nat_card]; exact hK
   have hodd : Odd (Nat.card K) := by rw [hK]; decide
   have h2 : ringChar K ≠ 2 :=
-    CFSG.ComponentClassification.CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+    ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   rw [FiniteField.isSquare_iff h2 ha, hK']
   simpa using h
 
@@ -149,7 +145,7 @@ theorem excE3 [Finite K] (hK : Nat.card K = 9) : ExcE3 K := by
   have hσσ : σ * σ = 1 := sigma_sq_one_of_involution (hsqv ya) (Nat.zero_le 1) hyu
   have hpow := sigma_eq_pow hK hσ1 hσσ
   have hcomm : (ya : MulAut (LinearFlag.projectiveSL 3 K)) * yr = yr * ya :=
-    (WeakSigGen.forall_of_isElementaryAbelian hD).1 ya.1 ya.2 yr.1 yr.2
+    (GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD).1 ya.1 ya.2 yr.1 yr.2
   have hx := comm_relation hcomm hpow hyu hyv
   have hu4 := quartic_equal hK (hsqv ya) hσ1 hyu
   obtain ⟨t, w, hw, hwt, hws⟩ := T1D_data D hD ((mem_T1D D).2 hτd)
@@ -211,7 +207,7 @@ theorem excE3 [Finite K] (hK : Nat.card K = 9) : ExcE3 K := by
     have hdiag : ((diag3 u * GeneralLinearGroup.map (σ : K →+* K) (diag3 w) : GL (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K).IsDiag := by
       rw [Units.val_mul]
-      exact GenLocL3NFFrame.isDiag_mul' (isDiag_diag3 u)
+      exact isDiag_mul' (isDiag_diag3 u)
         (GenLocL3NFFrame.isDiag_map_gl σ (isDiag_diag3 w))
     obtain ⟨u', hu'⟩ := exists_diag3 hdiag
     have hentry : ∀ i, ((u' i : Kˣ) : K) = (u i : K) * σ (w i : K) := by

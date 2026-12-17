@@ -1,6 +1,5 @@
 module
 
-public import CFSG.Monster.B.TwoA.Unitary.PlanesPrelude
 public import Certificates.Certificate3175
 
 public import CFSG.Monster.B.TwoA.Unitary.PlanesBase
@@ -9,7 +8,6 @@ import all CFSG.Monster.B.TwoA.Unitary.PlanesBase
 public import CFSG.Monster.B.TwoA.Unitary.Form
 public meta import CFSG.Monster.B.TwoA.Unitary.Form
 public import CFSG.Monster.B.TwoA.Unitary.PlanesInputs
-public import Certificates.Certificate3175Base
 import all CFSG.Fischer.F4
 public import Certificates.Certificate3080Base
 
@@ -21,19 +19,12 @@ open CFSG.Fischer Matrix
 open CFSG.Monster.B.Classical.UnitarySix (bar bar_add bar_mul bar_bar bar_zero bar_one
   bar_eq_zero_iff)
 
-theorem rrefOK_all : ∀ j, rrefOK j :=
-  Certificates.certificate3175.1
-
-theorem isotropic_rows :
-    ∀ (j : Fin 891) (a b : Fin 3), hU (planeRow j a) (planeRow j b) = 0 :=
-  Certificates.certificate3175.2.1
-
 theorem expand_rows (j : Fin 891) (c : Fin 3 → F4) :
     expand j (∑ a, c a • planeRow j a) = ∑ a, c a • planeRow j a := by
   rw [expand]
   refine Finset.sum_congr rfl fun b _ => ?_
   congr 1
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, rrefOK_all j _ b, mul_ite, mul_one,
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, CertificateChecks.Batch3175.rrefOK_all j _ b, mul_ite, mul_one,
     mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 theorem mem_plane_iff (j : Fin 891) (x : V6) :
@@ -51,7 +42,7 @@ theorem linearIndependent_planeRow (j : Fin 891) :
   rw [Fintype.linearIndependent_iff]
   intro g hg b
   have h := congrFun hg (piv (planeRow j b))
-  simpa [Finset.sum_apply, rrefOK_all j _ b] using h
+  simpa [Finset.sum_apply, CertificateChecks.Batch3175.rrefOK_all j _ b] using h
 
 theorem finrank_plane (j : Fin 891) :
     Module.finrank F4 (plane j) = 3 := by
@@ -62,11 +53,7 @@ theorem isMaxIso_plane (j : Fin 891) : IsMaxIso (plane j) := by
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun F4).1 hs
   obtain ⟨d, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun F4).1 ht
   rw [hU_sum_sum]
-  simp [isotropic_rows]
-
-theorem distinct_check : ∀ i j : Fin 891, i < j → ∃ b : Fin 3,
-    expand i (planeRow j b) ≠ planeRow j b :=
-  Certificates.certificate3175.2.2.1
+  simp [CertificateChecks.Batch3175.isotropic_rows]
 
 theorem rows_mem_plane {i j : Fin 891} (h : plane i = plane j)
     (b : Fin 3) :
@@ -78,30 +65,23 @@ theorem plane_injective : Function.Injective plane := by
   intro i j h
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hlt
-  · obtain ⟨b, hb⟩ := distinct_check i j hlt
+  · obtain ⟨b, hb⟩ := CertificateChecks.Batch3175.distinct_check i j hlt
     exact hb (rows_mem_plane h b)
-  · obtain ⟨b, hb⟩ := distinct_check j i hlt
+  · obtain ⟨b, hb⟩ := CertificateChecks.Batch3175.distinct_check j i hlt
     exact hb (rows_mem_plane h.symm b)
-
-theorem b6Mat_det : ∀ k : Fin 17, (b6Mat k).det = 1 :=
-  Certificates.certificate3175.2.2.2.1
-
-theorem b6Mat_gram :
-    ∀ k : Fin 17, b6Mat k * hGram * (barM (b6Mat k))ᵀ = hGram :=
-  Certificates.certificate3175.2.2.2.2.1
 
 theorem b6N_det (k : Fin 17) : (b6N k).det = 1 := by
   rw [b6N, barPowM]
   split_ifs
-  · exact b6Mat_det k
-  · rw [det_barM, b6Mat_det, bar_one]
+  · exact CertificateChecks.Batch3175.b6Mat_det k
+  · rw [det_barM, CertificateChecks.Batch3175.b6Mat_det, bar_one]
 
 theorem b6N_gram (k : Fin 17) :
     b6N k * hGram * (barM (b6N k))ᵀ = hGram := by
   rw [b6N, barPowM]
   split_ifs
-  · exact b6Mat_gram k
-  · have h := congrArg barM (b6Mat_gram k)
+  · exact CertificateChecks.Batch3175.b6Mat_gram k
+  · have h := congrArg barM (CertificateChecks.Batch3175.b6Mat_gram k)
     rw [barM_mul, barM_mul] at h
     have hH : barM hGram = hGram := by
       ext i j
@@ -134,14 +114,10 @@ theorem sigmaAct_slElt_span (S : Set V6) (k : Fin 17) :
   rw [sigmaAct_slElt, subBarPow_span, subMul_span, Set.image_image]
   rfl
 
-theorem imgOK : ∀ (k : Fin 17) (j : Fin 891) (a : Fin 3),
-    expand (b6Iso (n6perm k j)) (imgRow k j a) = imgRow k j a :=
-  Certificates.certificate3175.2.2.2.2.2
-
 theorem linearIndependent_imgRow (k : Fin 17) (j : Fin 891) :
     LinearIndependent F4 (imgRow k j) :=
   linearIndependent_vecMul (linearIndependent_barPowV (linearIndependent_planeRow _) _)
-    (by rw [b6Mat_det]; exact one_ne_zero)
+    (by rw [CertificateChecks.Batch3175.b6Mat_det]; exact one_ne_zero)
 
 theorem sigmaAct_slElt_plane (k : Fin 17) (j : Fin 891) :
     sigmaAct (plane (b6Iso j)) (slElt k) = plane (b6Iso (n6perm k j)) := by
@@ -153,7 +129,7 @@ theorem sigmaAct_slElt_plane (k : Fin 17) (j : Fin 891) :
   refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
   · rw [Submodule.span_le]
     rintro _ ⟨a, rfl⟩
-    exact (mem_plane_iff _ _).2 (imgOK k j a)
+    exact (mem_plane_iff _ _).2 (CertificateChecks.Batch3175.imgOK k j a)
   · rw [finrank_span_eq_card (linearIndependent_imgRow k j), Fintype.card_fin, finrank_plane]
 
 theorem eq_one_of_sigmaAct_plane (x : SigmaU6)

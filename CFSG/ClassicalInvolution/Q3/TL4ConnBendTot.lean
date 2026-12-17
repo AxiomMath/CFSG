@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,34 +25,6 @@ theorem TwoTot.of_mulEquiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') (
   · obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h1
     right
     exact mem_zpowers_iff.mpr ⟨k, by simpa using congrArg e hk⟩
-
-theorem mem_zpowers_or_of_isCyclic {P : Type*} [Group P] [Finite P] [IsCyclic P]
-    (hP : IsPGroup 2 P) (a b : P) : a ∈ zpowers b ∨ b ∈ zpowers a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := P)
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp (hg a)
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp (hg b)
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hP
-  have hord : orderOf g = 2 ^ m := (orderOf_eq_card_of_forall_mem_zpowers hg).trans hm
-  have hdi : i.gcd (orderOf g : ℤ) ∣ 2 ^ m := by
-    have := Int.gcd_dvd_right i (orderOf g : ℤ)
-    rw [hord] at this ⊢
-    exact_mod_cast this
-  have hdj : j.gcd (orderOf g : ℤ) ∣ 2 ^ m := by
-    have := Int.gcd_dvd_right j (orderOf g : ℤ)
-    rw [hord] at this ⊢
-    exact_mod_cast this
-  obtain ⟨u, -, hu⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdi
-  obtain ⟨w, -, hw⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdj
-  rcases le_total u w with h | h
-  · right
-    refine (zpowers_le_zpowers_iff g j i).mpr ?_ (mem_zpowers _)
-    rw [hu, hw]
-    exact pow_dvd_pow 2 h
-  · left
-    refine (zpowers_le_zpowers_iff g i j).mpr ?_ (mem_zpowers _)
-    rw [hu, hw]
-    exact pow_dvd_pow 2 h
 
 theorem TwoTot.of_forall_isCyclic {X : Type*} [Group X] [Finite X]
     (h : ∀ P : Subgroup X, IsPGroup 2 ↥P → IsCyclic ↥P) : TwoTot X := by

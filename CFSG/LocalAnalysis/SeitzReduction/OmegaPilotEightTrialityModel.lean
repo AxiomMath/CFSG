@@ -25,9 +25,6 @@ section Equiv
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem spinMatrix_quadPlus_four_injective : Function.Injective (spinMatrix (quadPlus 4 F)) :=
-  (MonoidHom.ker_eq_bot_iff _).1 (ker_spinMatrix_quadPlus_eq_bot CharTwo.two_eq_zero)
-
 variable (F) in
 @[expose] noncomputable def spin8OmegaEquiv :
     spinGroup (quadPlus 4 F) ≃* StatedOmega (StatedQuadPlus 4 F) :=

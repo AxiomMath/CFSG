@@ -25,8 +25,6 @@ import CFSG.RankThree.PartOne.S15K.LayerModel
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
 
 public section
 
@@ -181,25 +179,6 @@ theorem fixedSpace_signElt (hF : IsPlaneFrame Q p U e E) (a : Fin k) {x : ↥(or
 end FrameCalculus
 
 section LinearAlgebra
-
-omit [Finite F] [FiniteDimensional F V] in
-private theorem oddOrderIsometry_of_mem_frame (hF : IsPlaneFrame Q p U e E)
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Prime) (hp2 : p ≠ 2)
-    {x : ↥(orthDerived Q)} (hxE : x ∈ E) :
-    OddOrderIsometry Q p (x : V ≃ₗ[F] V) := by
-  have hpl : p ≠ ringChar F := by rw [ringChar.eq F 2]; exact hp2
-  have hpF : (p : F) ≠ 0 := by
-    intro h0
-    have h1 := (ringChar.spec F p).mp h0
-    rw [ringChar.eq F 2] at h1
-    rcases (Nat.dvd_prime hp).mp h1 with h2 | h2
-    · exact absurd h2 (by norm_num)
-    · exact hp2 h2.symm
-  refine ⟨orthDerived_le_orthogonalGroup x.2, ?_, hpF, fun v hv => hQ.1 v fun w => ?_⟩
-  · have hxp : x ^ p = 1 := hF.isElemAbelian.2 x hxE
-    simpa [Subgroup.coe_pow] using
-      congrArg (fun z : ↥(orthDerived Q) => (z : V ≃ₗ[F] V)) hxp
-  · simpa using hv w
 
 omit [Finite F] [CharP F 2] in
 private theorem polarNondegOn_polarPerp (hF : IsPlaneFrame Q p U e E)
@@ -370,7 +349,7 @@ private theorem isQuasisimple_supportedFixedDerived_signElt (hF : IsPlaneFrame Q
         (Q.comp (fixedSpace (x : V ≃ₗ[F] V)).subtype) hR hdim hts
     have : IsSimpleGroup ↥ρ.range := hsimple
     have hqA : CFSG.IsQuasisimple ↥ρ.range :=
-      CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_of_simple_nonabelian hnonab
+      HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr hder.symm) hqA
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (supportedFixedDerivedEquiv hxOO).symm hqR
 

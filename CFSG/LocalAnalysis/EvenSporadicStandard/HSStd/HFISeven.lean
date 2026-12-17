@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIPerm
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -34,10 +36,10 @@ theorem false_of_good_triple_perm_seven {D : Type*} [Group D] (e7 : D ≃* Perm 
     have hx1 : x ≠ 1 := fun h => by rw [h, orderOf_one] at hx; omega
     refine sign_eq_neg_one_of_card_eq_240 (by rw [← map_mul, hx2, map_one])
       (fun h => hx1 (e7.injective (h.trans (map_one e7).symm))) ?_
-    rw [card_centralizer_singleton_map e7 x, card_centralizer_of_good ex]
+    rw [card_centralizer_equiv e7 x, card_centralizer_of_good ex]
   have h1 := hodd ha ea
   have h2 := hodd hb eb
-  have h3 := hodd (orderOf_mul_eq_two ha hb hab hcomm) eab
+  have h3 := hodd (GroupTheory.InvolutionHexagon.orderOf_mul_eq_two ha hb hab hcomm) eab
   rw [map_mul, Perm.sign_mul, h1, h2] at h3
   exact absurd h3 (by decide)
 

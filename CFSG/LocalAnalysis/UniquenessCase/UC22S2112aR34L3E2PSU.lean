@@ -12,6 +12,7 @@ import CFSG.GH74.Orders.LieType
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55UDesc
 public import CFSG.ClassicalInvolution.RouteD.TypeULocal
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
 
 public section
 
@@ -26,7 +27,7 @@ private theorem uc22s2112r34_psu_ordTwistedA_ne_one {q n : ℕ} (hq : 3 ≤ q)
     let d : ℕ := Nat.gcd n (q + 1)
     have hterm : (q ^ 2 - (-1 : ℤ) ^ 2).toNat = q ^ 2 - 1 := by
       simpa using
-        CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even (q := q) (i := 2)
+        toNat_even (q := q) (i := 2)
           (by omega) even_two
     have hdvdC : d ∣ C := by
       have h1 : d ∣ q + 1 := Nat.gcd_dvd_right _ _
@@ -69,7 +70,7 @@ private theorem uc22s2112r34_psu_ordTwistedA_ne_one {q n : ℕ} (hq : 3 ≤ q)
     exact Nat.Coprime.dvd_of_dvd_mul_right hcop hdiv
   have hnot : ¬ q ^ 2 ∣ ordA 1 q := by
     have htwo : 2 * ordA 1 q = q * (q ^ 2 - 1) :=
-      CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hodd
+      ComponentClassification.CatFactsL4U4.two_mul_ordA_one hodd
     intro h
     have h1 : q ^ 2 ∣ q * (q ^ 2 - 1) := by
       have h2 := h.mul_right 2
@@ -137,7 +138,7 @@ theorem uc22s2112r34_l3E2_trichotomy_psu {X : Type} [Group X] [Finite X] [IsSimp
         have hq3' : 3 ≤ r ^ f' :=
           hr3.trans (Nat.le_self_pow (by omega : f' ≠ 0) r)
         have htwo : 2 * ordA 1 (r ^ f') = r ^ f' * ((r ^ f') ^ 2 - 1) :=
-          CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one
+          ComponentClassification.CatFactsL4U4.two_mul_ordA_one
             ((hr.odd_of_ne_two hr2).pow)
         have h2 : 2 = r ^ f' * ((r ^ f') ^ 2 - 1) := by
           rw [← htwo, hq1, mul_one]
@@ -761,7 +762,7 @@ theorem uc22s2112r34_l3E2_trichotomy_psu {X : Type} [Group X] [Finite X] [IsSimp
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       exact orderOf_eq_prime hσ3 hσ1
     obtain ⟨-, -, -, -, -, Mfield, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core
         h (by norm_num : 3 ≤ 3) hne Nat.prime_three (by norm_num : 3 ≠ 2)
         θ' hθ'ord σ rfl hσord
     let δ := CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormConjHom h

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A5X1367h
 public import CFSG.Quasithin.EmptyFaithful.SzN17Fac
 public import CFSG.Quasithin.H13.A5X1367b
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,7 +19,7 @@ theorem eq_of_card_three_of_card_six {X : Type} [Group X] [Finite X] (hX : Nat.c
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfac : (Nat.card X).factorization 3 = 1 := by
     rw [hX, show (6 : ℕ) = 2 * 3 by rfl, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+      add_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hcQ : Nat.card ↥Q = 3 ^ (Nat.card X).factorization 3 := by rw [hfac, pow_one, hQ]
   have hcQ' : Nat.card ↥Q' = 3 ^ (Nat.card X).factorization 3 := by rw [hfac, pow_one, hQ']
@@ -49,29 +53,6 @@ theorem eq_of_card_three_of_le {Γ : Type} [Group Γ] [Finite Γ] {G Q Q' : Subg
     (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQ'G).toEquiv, hQ'])
   have := congrArg (Subgroup.map G.subtype) h
   rwa [Subgroup.map_subgroupOf_eq_of_le hQG, Subgroup.map_subgroupOf_eq_of_le hQ'G] at this
-
-theorem eq_or_eq_inv_of_mem_zpowers {Γ : Type} [Group Γ] {y x : Γ} (hy : orderOf y = 3)
-    (hx : x ∈ Subgroup.zpowers y) (hx1 : x ≠ 1) : x = y ∨ x = y⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hy] at hx1 ⊢
-  have hk3 : k % (3 : ℕ) = 0 ∨ k % (3 : ℕ) = 1 ∨ k % (3 : ℕ) = 2 := by omega
-  have hy3 : y ^ 3 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
-  rcases hk3 with h | h | h <;> rw [h] at hx1 ⊢
-  · simp at hx1
-  · left; simp
-  · right
-    have : y ^ (2 : ℤ) = y⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one, ← zpow_add_one]
-      exact_mod_cast hy3
-    exact this
-
-theorem orderOf_conj' {Γ : Type} [Group Γ] (g y : Γ) : orderOf (g * y * g⁻¹) = orderOf y := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective y
-  simpa [MulAut.conj_apply] using this
-
-theorem card_zpowers_three {Γ : Type} [Group Γ] {x : Γ} (hx : orderOf x = 3) :
-    Nat.card ↥(Subgroup.zpowers x) = 3 := by
-  rw [Nat.card_zpowers, hx]
 
 theorem two_trivial_of_comm {U : Type} [Group U] {E : Subgroup U} (hE : Nat.card ↥E = 4)
     (hE2 : ∀ e ∈ E, e * e = 1) {α β : MulAut U} (hαE : ∀ e ∈ E, α e ∈ E)
@@ -167,7 +148,7 @@ theorem zpowers_normal₁ (h : DS3 J G₁ G₂ W₁ W₂ y₁ y₂) :
     ∀ g ∈ J, g * y₁ * g⁻¹ ∈ Subgroup.zpowers y₁ := by
   intro g hg
   rw [← h.sup] at hg
-  obtain ⟨a, ha, b, hb, rfl⟩ := S153L.comp_exists_mul h.comm hg
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm hg
   have hby : b * y₁ * b⁻¹ = y₁ := by
     rw [mul_inv_eq_iff_eq_mul, h.comm y₁ h.y₁mem b hb]
   have e : a * b * y₁ * (a * b)⁻¹ = a * y₁ * a⁻¹ := by
@@ -175,7 +156,7 @@ theorem zpowers_normal₁ (h : DS3 J G₁ G₂ W₁ W₂ y₁ y₂) :
       _ = a * y₁ * a⁻¹ := by rw [hby]
   rw [e]
   have hx : a * y₁ * a⁻¹ ∈ G₁ := G₁.mul_mem (G₁.mul_mem ha h.y₁mem) (G₁.inv_mem ha)
-  have hxo : orderOf (a * y₁ * a⁻¹) = 3 := by rw [orderOf_conj', h.y₁ord]
+  have hxo : orderOf (a * y₁ * a⁻¹) = 3 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, h.y₁ord]
   have hQ := eq_of_card_three_of_le h.card₁
     ((Subgroup.zpowers_le).mpr hx) ((Subgroup.zpowers_le).mpr h.y₁mem)
     (card_zpowers_three hxo) (card_zpowers_three h.y₁ord)
@@ -187,7 +168,7 @@ theorem conj_cases (h : DS3 J G₁ G₂ W₁ W₂ y₁ y₂) {g : MulAut U}
     (g * y₁ * g⁻¹ = y₁ ∨ g * y₁ * g⁻¹ = y₁⁻¹) ∨ (g * y₁ * g⁻¹ = y₂ ∨ g * y₁ * g⁻¹ = y₂⁻¹) := by
   set x := g * y₁ * g⁻¹ with hxdef
   have hxJ : x ∈ J := (Subgroup.mem_normalizer_iff.mp hg y₁).mp (h.G₁_le h.y₁mem)
-  have hxo : orderOf x = 3 := by rw [hxdef, orderOf_conj', h.y₁ord]
+  have hxo : orderOf x = 3 := by rw [hxdef, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, h.y₁ord]
   have hx1 : x ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hxo; omega
   have hQn : ∀ k ∈ J, ∀ q ∈ Subgroup.zpowers x, k * q * k⁻¹ ∈ Subgroup.zpowers x := by
     intro k hk q hq
@@ -210,11 +191,11 @@ theorem conj_cases (h : DS3 J G₁ G₂ W₁ W₂ y₁ y₂) {g : MulAut U}
   · left
     have hQ := eq_of_card_three_of_le h.card₁ h1 ((Subgroup.zpowers_le).mpr h.y₁mem)
       (card_zpowers_three hxo) (card_zpowers_three h.y₁ord)
-    exact eq_or_eq_inv_of_mem_zpowers h.y₁ord (hQ ▸ Subgroup.mem_zpowers x) hx1
+    exact eq_or_eq_inv_of_orderOf_three h.y₁ord (hQ ▸ Subgroup.mem_zpowers x) hx1
   · right
     have hQ := eq_of_card_three_of_le h.card₂ h2 ((Subgroup.zpowers_le).mpr h.y₂mem)
       (card_zpowers_three hxo) (card_zpowers_three h.y₂ord)
-    exact eq_or_eq_inv_of_mem_zpowers h.y₂ord (hQ ▸ Subgroup.mem_zpowers x) hx1
+    exact eq_or_eq_inv_of_orderOf_three h.y₂ord (hQ ▸ Subgroup.mem_zpowers x) hx1
 
 theorem trivial_W₂ (hU2 : ∀ u : U, u * u = 1) (h : DS3 J G₁ G₂ W₁ W₂ y₁ y₂) {s : MulAut U}
     (hs : s ∈ G₁) (hs2 : ∃ k : ℕ, s ^ 2 ^ k = 1) : ∀ w ∈ W₂, s w = w := by

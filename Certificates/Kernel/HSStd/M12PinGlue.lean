@@ -57,10 +57,10 @@ theorem centA : centTabs 12 (pts 12 6 95040 M12.T) m12a₀T = pts 12 6 240 M12C.
 theorem canonP : ∀ k < 240, canonK 12 6 (mask 6) (12 * 6) (M12C.P k) = true := by
   intro k hk
   have h := CFSG.KS.Raw.Orb.allN_iff.1 kList k hk
-  rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.L34KSnd.andB_iff] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KC.SortTree.andB_true_iff] at h
   obtain ⟨h1, h2⟩ := h
-  obtain ⟨-, h3⟩ := CFSG.KC.L34KSnd.andB_iff.1 h2
-  obtain ⟨-, h4⟩ := CFSG.KC.L34KSnd.andB_iff.1 h3
+  obtain ⟨-, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h2
+  obtain ⟨-, h4⟩ := CFSG.KC.SortTree.andB_true_iff.1 h3
   rw [Nat.eq_of_beq_eq_true h4]
   exact pinM.canon _ (Nat.blt_eq.mp h1)
 
@@ -118,8 +118,8 @@ theorem hfiM12_true :
     rw [pts_size] at hk
     have hx := canonP k hk
     have hax := CFSG.KC.BfsPin.canonK_pcomp cA hx
-    rw [pts_get' hk, bindA, sq_id hx, beq_id hx, beq_r hx cA, hfiMem_eq, hfiMem_eq,
-      memTab_pts hcA hx, CFSG.KC.L34KSnd.comp_unpack' cA hx, memTab_pts hcA hax,
+    rw [pts_get' hk, bindA, sq_id hx, beq_id hx, CFSG.KC.L34KSnd.beq_unpack hx cA, hfiMem_eq, hfiMem_eq,
+      memTab_pts hcA hx, CFSG.KD.LQT.HO.comp_unp cA hx, memTab_pts hcA hax,
       Bool.or_eq_true, Bool.not_eq_true']
     by_cases hP : (Nat.beq (pcomp 12 6 (mask 6) (M12C.P k) (M12C.P k)) (pidn 12 6) &&
         !Nat.beq (M12C.P k) (pidn 12 6) && !Nat.beq (M12C.P k) (M12A.T 0) &&
@@ -130,15 +130,15 @@ theorem hfiM12_true :
       obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := hP
       have hi : invNeK 12 6 (pidn 12 6) (M12A.T 0) (M12C.P k) = true := by
         unfold invNeK
-        rw [andB_eq, andB_eq, notB_eq, notB_eq, h1]
+        rw [KernelCo1B.andB_eq_and, KernelCo1B.andB_eq_and, CFSG.KC.O8.PA.ctNotB_eq, CFSG.KC.O8.PA.ctNotB_eq, h1]
         simp only [Bool.true_and, Bool.and_eq_true]
         exact ⟨h2, h3⟩
       obtain ⟨hj, e1, e2⟩ := conjWit_spec kWit k hk hi h4 h5
       have hh := pinM.canon _ hj
-      rw [CFSG.KC.L34KSnd.anyBelow_iff]
+      rw [MaxD2.anyBelow_iff]
       refine ⟨M12C.H k, by rw [pts_size]; exact hj, ?_⟩
-      rw [pts_get' hj, CFSG.KC.L34KSnd.comp_unpack' hh cA, CFSG.KC.L34KSnd.comp_unpack' hx hh,
-        CFSG.KC.L34KSnd.comp_unpack' hh hx, CFSG.KC.L34KSnd.comp_unpack' hax hh, e1, e2,
+      rw [pts_get' hj, CFSG.KD.LQT.HO.comp_unp hh cA, CFSG.KD.LQT.HO.comp_unp hx hh,
+        CFSG.KD.LQT.HO.comp_unp hh hx, CFSG.KD.LQT.HO.comp_unp hax hh, e1, e2,
         Bool.and_eq_true, beq_iff_eq, beq_iff_eq]
       exact ⟨rfl, rfl⟩
     · left

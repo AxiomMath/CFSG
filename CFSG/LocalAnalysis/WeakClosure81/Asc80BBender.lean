@@ -256,7 +256,7 @@ private theorem asc80B_eq_normalizer {G : Type} [Group G] [Finite G] {H A M : Su
     have hxN : xH ∈ Subgroup.normalizer ((B : Subgroup ↥H) : Set ↥H) :=
       hN (M.subgroupOf H) (hB ▸ hMT) hMtop hxM'
     refine ⟨hxH, ?_⟩
-    exact CFSG.Goldschmidt75.mem_normalizer_of_mem_normalizer_subgroupOf hT.le (by simpa [hB] using hxN)
+    exact GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hT.le (by simpa [hB] using hxN)
   have hAinf : A ≤ H ⊓ Subgroup.normalizer (T : Set G) :=
     le_inf hAH (hAT.trans Subgroup.le_normalizer)
   have hHne : H ⊓ Subgroup.normalizer (T : Set G) ≠ H := by
@@ -291,22 +291,22 @@ theorem asc80ThmBCase_l2 :
   have hL2L : IsL2 ↥L f := CFSG.Models.LieModel.toBlueprint (by decide) hmod
   have hf2 : 2 ≤ f := (P22fin.isL2Ev_of_isL2 hL2L).2
   have hLnorm : H ≤ Subgroup.normalizer (L : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (fstar_le_group H)).mp
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (GF2Reps86.fstar_le H)).mp
       (normal_subgroupOf_fstar H)
   obtain ⟨T, hT, hAT⟩ := exists_isSylowIn_ge 2 hAH hA.isPGroup
   have hAL : A ≤ L := by
     by_contra hnot
-    rw [IsConcreteLE.not_le_iff_exists] at hnot
+    rw [not_le_iff_exists_mem_notMem] at hnot
     obtain ⟨a, haA, haL⟩ := hnot
     have haH : a ∈ H := hAH haA
     have haa : a * a = 1 := by
       have := hA.2 a haA
       simpa [pow_two] using this
-    have hσmul := conjOnNormal_mul_self (fstar_le_group H) (normal_subgroupOf_fstar H) haH haa
-    have hσout : conjOnNormal (fstar_le_group H) (normal_subgroupOf_fstar H) a haH ∉
+    have hσmul := conjOnNormal_mul_self (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H) haH haa
+    have hσout : conjOnNormal (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H) a haH ∉
         (MulAut.conj : ↥L →* MulAut ↥L).range := by
       rintro ⟨l, hl⟩
-      exact haL (mem_of_conjOnNormal_eq_conj (fstar_le_group H) (normal_subgroupOf_fstar H)
+      exact haL (mem_of_conjOnNormal_eq_conj (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H)
         hsetup.inf_centralizer haH hl.symm)
     obtain ⟨F, hField, hFinite, hCharP, hcardF, ⟨eSL⟩⟩ :=
       P22y.exists_equiv_sl2 (P22fin.isL2Ev_of_isL2 hL2L).1
@@ -314,16 +314,16 @@ theorem asc80ThmBCase_l2 :
     let : Finite F := hFinite
     let : CharP F 2 := hCharP
     let ψ : MulAut SL(2, F) := MulAut.congr eSL
-      (conjOnNormal (fstar_le_group H) (normal_subgroupOf_fstar H) a haH)
+      (conjOnNormal (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H) a haH)
     have hψψ : ψ * ψ = 1 := by
-      change MulAut.congr eSL (conjOnNormal (fstar_le_group H) (normal_subgroupOf_fstar H) a haH) *
-          MulAut.congr eSL (conjOnNormal (fstar_le_group H) (normal_subgroupOf_fstar H) a haH) = 1
+      change MulAut.congr eSL (conjOnNormal (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H) a haH) *
+          MulAut.congr eSL (conjOnNormal (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H) a haH) = 1
       rw [← map_mul, hσmul, map_one]
     have hψout : ψ ∉ (MulAut.conj : SL(2, F) →* MulAut SL(2, F)).range := by
       rintro ⟨g, hg⟩
       refine hσout ⟨eSL.symm g, ?_⟩
       have h1 : (MulAut.congr eSL).symm ψ =
-          conjOnNormal (fstar_le_group H) (normal_subgroupOf_fstar H) a haH :=
+          conjOnNormal (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H) a haH :=
         (MulAut.congr eSL).symm_apply_apply _
       have h2 : (MulAut.congr eSL).symm (MulAut.conj g) = MulAut.conj (eSL.symm g) := by
         apply MulEquiv.ext
@@ -336,10 +336,10 @@ theorem asc80ThmBCase_l2 :
       exists_fixed_involutions_of_outer_sl2 (n := f) (by omega) hcardF ψ hψψ hψout
     let u' : ↥L := eSL.symm u
     let v' : ↥L := eSL.symm v
-    have hu'_fix : conjOnNormal (fstar_le_group H) (normal_subgroupOf_fstar H) a haH u' = u' := by
+    have hu'_fix : conjOnNormal (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H) a haH u' = u' := by
       have := congrArg eSL.symm hu_fix
       simpa [u', ψ, MulAut.congr_apply] using this
-    have hv'_fix : conjOnNormal (fstar_le_group H) (normal_subgroupOf_fstar H) a haH v' = v' := by
+    have hv'_fix : conjOnNormal (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H) a haH v' = v' := by
       have := congrArg eSL.symm hv_fix
       simpa [v', ψ, MulAut.congr_apply] using this
     have hu'_ord : orderOf u' = 2 := by
@@ -366,7 +366,7 @@ theorem asc80ThmBCase_l2 :
       have haC : a ∈ Subgroup.centralizer (L : Set G) := by
         rw [Subgroup.mem_centralizer_iff]
         intro y hy
-        have hyH : y ∈ H := fstar_le_group H hy
+        have hyH : y ∈ H := GF2Reps86.fstar_le H hy
         have hmem : y ∈ C := hCH ▸ hyH
         exact ((Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hmem).2) a
           (Set.mem_singleton a)).symm
@@ -398,13 +398,13 @@ theorem asc80ThmBCase_l2 :
       calc a * (v' : G) = (a * (v' : G) * a⁻¹) * a := by group
         _ = (v' : G) * a := by rw [h1]
     have hu'M : (u' : G) ∈ M :=
-      hCM (Subgroup.mem_inf.mpr ⟨fstar_le_group H u'.2, hu'cent⟩)
+      hCM (Subgroup.mem_inf.mpr ⟨GF2Reps86.fstar_le H u'.2, hu'cent⟩)
     have hv'M : (v' : G) ∈ M :=
-      hCM (Subgroup.mem_inf.mpr ⟨fstar_le_group H v'.2, hv'cent⟩)
+      hCM (Subgroup.mem_inf.mpr ⟨GF2Reps86.fstar_le H v'.2, hv'cent⟩)
     have hTtwo : IsSylowTwoOf T H :=
       ⟨hT.1, hT.2.1, by simpa [Subgroup.relIndex] using hT.2.2⟩
     have hTLsyl : IsSylowTwoOf (T ⊓ L) L :=
-      CFSG.Quasithin.B6.isSylowTwoOf_inf_normal hTtwo (fstar_le_group H) hLnorm
+      CFSG.Quasithin.B6.isSylowTwoOf_inf_normal hTtwo (GF2Reps86.fstar_le H) hLnorm
     have hTM : T ≤ M := (isUniqueMaxOver_iff.mp (hsetup.maxOver_sylow hT hAT)).2.1
     have hTML : T ⊓ L ≤ M ⊓ L := le_inf (inf_le_left.trans hTM) inf_le_right
     have hMLne : M ⊓ L ≠ L := by
@@ -429,7 +429,7 @@ theorem asc80ThmBCase_l2 :
       have hxN : xL ∈ Subgroup.normalizer ((B : Subgroup ↥L) : Set ↥L) := hPle hxP
       have hxN' : xL ∈ Subgroup.normalizer (((T ⊓ L).subgroupOf L : Subgroup ↥L) : Set ↥L) := by
         rwa [hBco] at hxN
-      exact CFSG.Goldschmidt75.mem_normalizer_of_mem_normalizer_subgroupOf (S := L) (S₀ := T ⊓ L) inf_le_right hxN'
+      exact GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf (J := L) (V := T ⊓ L) inf_le_right hxN'
     have hu'T : (u' : G) ∈ T ⊓ L := by
       have hu'Gord : orderOf ((u' : G)) = 2 := (Subgroup.orderOf_coe u').trans hu'_ord
       have hX2 : IsPGroup 2 ↥(Subgroup.zpowers (u' : G)) :=
@@ -500,23 +500,23 @@ theorem asc80ThmBCase_sz :
           ⟨eTAU.trans (CFSG.LocalAnalysis.GLTheoremA.suzukiCatalogueEquiv m hv).symm⟩⟩
       exact CFSG.Blueprint.LieModel.twistedB2_iff.mpr ⟨rfl, hmodel⟩
   have hLnorm : H ≤ Subgroup.normalizer (L : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (fstar_le_group H)).mp
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (GF2Reps86.fstar_le H)).mp
       (normal_subgroupOf_fstar H)
   have hAL : A ≤ L := by
     by_contra hnot
-    rw [IsConcreteLE.not_le_iff_exists] at hnot
+    rw [not_le_iff_exists_mem_notMem] at hnot
     obtain ⟨a, haA, haL⟩ := hnot
     have haH : a ∈ H := hAH haA
     have haa : a * a = 1 := by
       have := hA.2 a haA
       simpa [pow_two] using this
-    have hσmul := conjOnNormal_mul_self (fstar_le_group H) (normal_subgroupOf_fstar H) haH haa
+    have hσmul := conjOnNormal_mul_self (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H) haH haa
     obtain ⟨b, hb1, -, ⟨eSz⟩⟩ :=
       CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_sz_of_lieModel_twistedB2 hSzL
     have hodd : Odd (Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥L)) :=
       CFSG.CGT.T75M.sz_outer_odd hb1 eSz
     obtain ⟨g, hg⟩ := CFSG.CGT.T75M.exists_conj_of_mul_self_eq_one hodd hσmul
-    exact haL (mem_of_conjOnNormal_eq_conj (fstar_le_group H) (normal_subgroupOf_fstar H)
+    exact haL (mem_of_conjOnNormal_eq_conj (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H)
       hsetup.inf_centralizer haH hg)
   have hH : H = L := by
     rw [hsetup.eq_sup]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Blk
 public import Mathlib.RingTheory.Coalgebra.CoassocSimps
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,10 +15,6 @@ variable {n : ℕ}
 section Char2
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem add_self_W (x : W) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x]
-  rw [show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 end Char2
 
@@ -60,7 +57,7 @@ theorem matOfN_eq_of_single (e : W ≃ₗ[ZMod 2] (Fin (n + n) → ZMod 2)) (f :
     matOfN e f = M := by
   ext i j
   rw [matOfN, LinearMap.toMatrix'_apply]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [h j, mulVec_single_one]
   rfl
 
@@ -114,7 +111,7 @@ theorem tau_add_adaptedLinN (hτι : ∀ u, τ (ι u) = ι u)
     τ (adaptedLinN ι w (Fin.append u v)) + adaptedLinN ι w (Fin.append u v) = ι v := by
   rw [adaptedLinN_append, map_add, hτι, map_sum]
   simp only [map_smul]
-  rw [show ∀ a b c : W, a + b + (a + c) = (a + a) + (b + c) by intro a b c; abel, add_self_W,
+  rw [show ∀ a b c : W, a + b + (a + c) = (a + a) + (b + c) by intro a b c; abel, f2_add_self,
     zero_add, ← Finset.sum_add_distrib]
   simp only [← smul_add, hw]
   have hv : v = ∑ x, v x • (Pi.single x 1 : Fin n → ZMod 2) := by
@@ -147,7 +144,7 @@ theorem adaptedLinN_injective (hτι : ∀ u, τ (ι u) = ι u)
     (hw : ∀ j, τ (w j) + w j = ι (Pi.single j 1)) (hι : Function.Injective ι) :
     Function.Injective (adaptedLinN ι w) := by
   intro x y hxy
-  have h0 := adaptedLinN_eq_zero hτι hw hι (x + y) (by rw [map_add, hxy, add_self_W])
+  have h0 := adaptedLinN_eq_zero hτι hw hι (x + y) (by rw [map_add, hxy, f2_add_self])
   ext i
   have := congrFun h0 i
   simp only [Pi.add_apply, Pi.zero_apply] at this
@@ -241,7 +238,7 @@ theorem matOfN_tau : matOfN (adaptedEquivN hτι hw hι hW).symm τ = tMN n := b
       adaptedEquivN_symm_iota, tMN, blkN_mulVec_append, one_mulVec, one_mulVec, add_zero]
   · rw [appendN_single_natAdd, LinearEquiv.symm_symm, adaptedEquivN_zero_append_single]
     have h2 : τ (w j) = ι (Pi.single j 1) + w j := by
-      rw [← hw j, add_assoc, add_self_W, add_zero]
+      rw [← hw j, add_assoc, f2_add_self, add_zero]
     rw [h2, map_add, adaptedEquivN_symm_iota, adaptedEquivN_symm_w, tMN, blkN_mulVec_append,
       one_mulVec, one_mulVec, appendN_add_append, add_zero, zero_add]
 

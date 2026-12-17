@@ -1,9 +1,11 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.A2Check
-public import Certificates.Certificate272036
 public import Mathlib.Algebra.Order.Ring.Star
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.K272036.Fact
+public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.SigmaKDefs
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.Quasithin.J2Cz CFSG.Quasithin.J2Cz.QM CFSG.Quasithin.J2Cz.F2 Equiv
 
 @[expose] def mixedRels : List (List (Fin 7 × Bool)) :=
   j3WordsRest.filter fun r => (r.any fun x => x.1.val == 6) && (r.any fun x => x.1.val == 4)
-
-theorem sigma_forced (σ : KK →* KK)
-    (hy : ((σ (gK 0) : KK) : Model) = elY) (hx : ((σ (gK 1) : KK) : Model) = elX)
-    (hz : ((σ (gK 2) : KK) : Model) = elZ * elX)
-    (hsq : ∀ k : KK, ((σ (σ k) : KK) : Model) = elA * (k : Model) * elA⁻¹) :
-    ((σ (gK 3) : KK) : Model) = elT :=
-  Certificates.certificate272036 σ hy hx hz hsq
 
 section Final
 
@@ -73,12 +68,6 @@ theorem beta_facts {G : Type*} [Group G] (y x z b : G) (hxx : x * x = 1) (hzz : 
       _ = z * x := hxz
   exact ⟨hbb, hbx, hby, hbz⟩
 
-theorem conj_comm {G : Type*} [Group G] (b p c : G) (h : p * c = c * p) :
-    (b * p * b⁻¹) * (b * c * b⁻¹) = (b * c * b⁻¹) * (b * p * b⁻¹) := by
-  calc (b * p * b⁻¹) * (b * c * b⁻¹) = b * (p * c) * b⁻¹ := by group
-    _ = b * (c * p) * b⁻¹ := by rw [h]
-    _ = _ := by group
-
 theorem mixedRels_eq : mixedRels =
     [[(4, false), (4, false), (0, false), (4, false), (4, false), (6, true), (6, true)],
      [(3, true), (6, true), (4, false), (1, true), (6, false), (4, true), (1, true)]] := by
@@ -125,8 +114,8 @@ theorem mixed_rels_of_beta {G : Type*} [Group G]
       rw [h2, ← map_mul, ← map_mul]; exact congrArg ψ hk1.symm
     have hkz : ψ (k : Model) * e 3 = e 3 * ψ (k : Model) := by
       rw [h3, ← map_mul, ← map_mul]; exact congrArg ψ hk2.symm
-    have cx := conj_comm β _ _ hkx
-    have cz := conj_comm β _ _ hkz
+    have cx := conj_comm_of β _ _ hkx
+    have cz := conj_comm_of β _ _ hkz
     rw [hbx] at cx
     rw [hbz] at cz
     set q := β * ψ (k : Model) * β⁻¹ with hq
@@ -186,7 +175,7 @@ theorem mixed_rels_of_beta {G : Type*} [Group G]
       rw [h0, h2]
     rw [hσ, hσ, map_mul, map_mul, map_inv, hA, ← hbb]
     group
-  have key := sigma_forced σ hy' hx' hz' hsq
+  have key := CertificateChecks.K272036.forced σ hy' hx' hz' hsq
   have hU : β * ((e 4)⁻¹ * e 1) * β⁻¹ = e 3 * e 1 * (e 4)⁻¹ := by
     have := hσ (gK 3)
     rw [key] at this

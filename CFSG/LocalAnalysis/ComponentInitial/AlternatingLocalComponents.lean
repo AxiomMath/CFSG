@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingLocalBetween
 public import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -55,7 +59,7 @@ theorem perfect_normalizer_fixedSupport [Finite Ω] {p : ℕ} [Fact p.Prime]
       map_mul' _ _ := Subtype.ext (Equiv.ext fun _ => rfl) }
   have : Group.IsNilpotent (equivariantSubgroup P o.orbit) :=
     (transitive_equivariant_isPGroup p hP ⟨x, hxo⟩).isNilpotent
-  have hf : f = 1 := SolvableKernelContainment.hom_eq_one f
+  have hf : f = 1 := hom_eq_one f
   exact congrArg (fun d : equivariantSubgroup P o.orbit => (d.val ⟨x, hxo⟩).val)
     (DFunLike.congr_fun hf c)
 
@@ -89,7 +93,7 @@ theorem ordinary_permutation_local_component_fixed_support [Fintype Ω] [Decidab
   set N := normalizer (P : Set (Equiv.Perm Ω))
   set F := MulAction.fixedPoints P Ω
   have hKN : CFSG.Assembly.IsComponentOf K N := by
-    refine ⟨hK.1.trans inf_le_right, assembly_isSubnormal_trans hK.2.1
+    refine ⟨hK.1.trans inf_le_right, Assembly.IsSubnormal.trans hK.2.1
       (CFSG.Assembly.IsSubnormal.step inf_le_right ?_ (CFSG.Assembly.IsSubnormal.refl N)),
       hK.2.2⟩
     rw [inf_subgroupOf_right]
@@ -134,38 +138,6 @@ theorem ordinary_permutation_local_component_fixed_support [Fintype Ω] [Decidab
   have hKeq : K = (J.map φ).map N.subtype := by rw [hJmap, map_subgroupOf_eq_of_le hKN.1]
   rw [hKeq, map_map, hJalt]
   rfl
-
-theorem centralizer_singleton_eq_normalizer_zpowers {G : Type*} [Group G] {x : G}
-    (hx : orderOf x = 2) : centralizer ({x} : Set G) = normalizer (zpowers x : Set G) := by
-  apply le_antisymm
-  · rw [← centralizer_closure, ← zpowers_eq_closure]
-    exact centralizer_le_normalizer _
-  · intro g hg
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.1 ((mem_normalizer_iff.1 hg x).1 (mem_zpowers x))
-    rw [← zpow_mod_orderOf, hx, Nat.cast_ofNat] at hk
-    rw [mem_centralizer_singleton_iff]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · rw [h, zpow_zero] at hk
-      have hx1 : x = 1 := conj_eq_one_iff.1 hk.symm
-      rw [hx1, orderOf_one] at hx
-      exact absurd hx (by decide)
-    · rw [h, zpow_one] at hk
-      calc g * x = g * x * g⁻¹ * g := by group
-        _ = x * g := by rw [← hk]
-
-theorem mem_fixedPoints_zpowers_iff {x : Equiv.Perm Ω} {ω : Ω} :
-    ω ∈ MulAction.fixedPoints (zpowers x) Ω ↔ x ω = ω := by
-  rw [MulAction.mem_fixedPoints]
-  constructor
-  · intro h
-    exact h ⟨x, mem_zpowers x⟩
-  · rintro h ⟨g, hg⟩
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hg
-    exact Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self h k
-
-theorem isPGroup_zpowers_of_orderOf_eq_two {G : Type*} [Group G] {x : G} (hx : orderOf x = 2) :
-    IsPGroup 2 (zpowers x) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
 
 theorem exists_two_ne_of_three_le_card {α : Type*} [Finite α] (h : 3 ≤ Nat.card α) (u : α) :
     ∃ v w : α, v ≠ u ∧ w ≠ u ∧ v ≠ w := by
@@ -228,7 +200,7 @@ theorem alternating_commuting_universal_pair_exclusion [Fintype Ω]
   have hc₁ := h₁ x x.2 hx2
   rw [centralizer_singleton_eq_normalizer_zpowers hx2] at hc₁
   obtain ⟨hF, hK₁⟩ := ordinary_permutation_local_component_fixed_support hT Nat.prime_two
-    (zpowers_le.2 (hK₂T x.2)) (isPGroup_zpowers_of_orderOf_eq_two hx2) hc₁
+    (zpowers_le.2 (hK₂T x.2)) (isPGroup_zpowers_of_orderOf_two hx2) hc₁
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := Fin 5)
     (β := MulAction.fixedPoints (zpowers (x : Equiv.Perm Ω)) Ω)
     (by rw [Fintype.card_fin, ← Nat.card_eq_fintype_card]; exact hF)
@@ -247,18 +219,18 @@ theorem alternating_commuting_universal_pair_exclusion [Fintype Ω]
   have hc₂ := h₂ y hyK hy2
   rw [centralizer_singleton_eq_normalizer_zpowers hy2] at hc₂
   obtain ⟨hB, hK₂⟩ := ordinary_permutation_local_component_fixed_support hT Nat.prime_two
-    (zpowers_le.2 (hK₁T hyK)) (isPGroup_zpowers_of_orderOf_eq_two hy2) hc₂
+    (zpowers_le.2 (hK₁T hyK)) (isPGroup_zpowers_of_orderOf_two hy2) hc₂
   have hfB : (e 4 : Ω) ∈ MulAction.fixedPoints (zpowers y) Ω := by
-    rw [mem_fixedPoints_zpowers_iff, hy, Equiv.Perm.mul_apply,
+    rw [mem_fixedPoints_zpowers, hy, Equiv.Perm.mul_apply,
       Equiv.swap_apply_of_ne_of_ne (hne 4 2 (by decide)) (hne 4 3 (by decide)),
       Equiv.swap_apply_of_ne_of_ne (hne 4 0 (by decide)) (hne 4 1 (by decide))]
   have haB : (e 0 : Ω) ∉ MulAction.fixedPoints (zpowers y) Ω := by
-    rw [mem_fixedPoints_zpowers_iff, hy, Equiv.Perm.mul_apply,
+    rw [mem_fixedPoints_zpowers, hy, Equiv.Perm.mul_apply,
       Equiv.swap_apply_of_ne_of_ne (hne 0 2 (by decide)) (hne 0 3 (by decide)),
       Equiv.swap_apply_left]
     exact hne 1 0 (by decide)
   have hbB : (e 1 : Ω) ∉ MulAction.fixedPoints (zpowers y) Ω := by
-    rw [mem_fixedPoints_zpowers_iff, hy, Equiv.Perm.mul_apply,
+    rw [mem_fixedPoints_zpowers, hy, Equiv.Perm.mul_apply,
       Equiv.swap_apply_of_ne_of_ne (hne 1 2 (by decide)) (hne 1 3 (by decide)),
       Equiv.swap_apply_right]
     exact hne 0 1 (by decide)

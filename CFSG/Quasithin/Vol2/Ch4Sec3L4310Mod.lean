@@ -3,6 +3,14 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3L439Mod
 public import CFSG.Quasithin.Vol2.Ch4Sec3Final
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -28,34 +36,6 @@ open scoped commutatorElement Pointwise
         Nat.card ↥(A ⊓ pCoreOf 2 L) = 2 ^ (4 * n)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_pow_eq_mul_of_mem_normalizer {K : Subgroup G} {s : G}
-    (hs : s ∈ Subgroup.normalizer (K : Set G)) {k : G} (hk : k ∈ K) (m : ℕ) :
-    ∃ k' ∈ K, (k * s) ^ m = k' * s ^ m := by
-  induction m with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨k', hk', h⟩ := ih
-    have hsm : s ^ m ∈ Subgroup.normalizer (K : Set G) := Subgroup.pow_mem _ hs m
-    refine ⟨k' * (s ^ m * k * (s ^ m)⁻¹), K.mul_mem hk'
-      ((Subgroup.mem_normalizer_iff.mp hsm k).mp hk), ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
-theorem charTwo_sup_of_isPGroup {K S : Subgroup G} (hK : CharTwo K) (hS : IsPGroup 2 S)
-    (hSK : S ≤ Subgroup.normalizer (K : Set G)) : CharTwo (K ⊔ S) :=
-  CFSG.QuasithinUnique.CharTwo.sup_of_le_normalizer hK hS hSK
-
-omit [Finite G] in
-theorem mem_cComp_sup {K S H : Subgroup G} (hK : K ∈ cComp H)
-    (hSK : S ≤ Subgroup.normalizer (K : Set G)) : K ∈ cComp (K ⊔ S) := by
-  obtain ⟨hne, hperf, hsub, hmin⟩ := hK
-  refine ⟨hne, hperf, ?_, fun K' hK'K hK'ne hK'perf hK'sub => ?_⟩
-  · exact IsSubnormal.step le_sup_left (Subgroup.normal_subgroupOf_of_le_normalizer
-      (_root_.sup_le (fun x hx => Subgroup.le_normalizer hx) hSK)) (IsSubnormal.refl _)
-  · exact hmin K' hK'K hK'ne hK'perf
-      (subnormal_trans (subnormal_of_le_of_le hK'sub hK'K.le le_sup_left) hsub)
 
 omit [Finite G] in
 theorem isRankTwoLie2Derived_of_equiv_statedSL {X : Type} [Group X] {F : Type} [Field F]
@@ -117,8 +97,8 @@ theorem isMSPair_sup (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37F
     refine ⟨le_sup_right, hSsylH.2.1, fun h2 => hSsylH.2.2 ?_⟩
     have h1 := Subgroup.relIndex_mul_relIndex S (K ⊔ S) H le_sup_right hKSH
     exact h2.trans (Dvd.intro _ h1)
-  refine ⟨⟨hsqtk, charTwo_sup_of_isPGroup hchar hSsylH.2.1 hSK, K,
-    mem_cComp_sup sk.cComp hSK, Subgroup.coe_mul_of_right_le_normalizer_left K S hSK,
+  refine ⟨⟨hsqtk, A5.C25.charTwo_sup hchar hSsylH.2.1 hSK, K,
+    S151TC.mem_cComp_sup_of_normalizer sk.cComp hSK, Subgroup.coe_mul_of_right_le_normalizer_left K S hSK,
     isRankTwoLie2Derived_of_equiv_statedSL (by omega) hF e⟩,
     Or.inl ⟨S, ?_, hSsyl.2.2, (le_antisymm (pCoreOf_le 2 S) (le_pCoreOf_of_le_normalizer 2 le_rfl
       (fun x hx => Subgroup.le_normalizer hx) hSsylH.2.1)).symm⟩, ?_⟩
@@ -132,7 +112,7 @@ theorem isMSPair_sup (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37F
         (Subgroup.inclusion_injective hKS))
   · intro C hCS hC hchC hKSC
     have htC : t ∈ Subgroup.normalizer (C : Set G) := by
-      have h1 := normalizer_le_normalizer_map_of_characteristic (C.subgroupOf S) sk.t_normalizer
+      have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map (C.subgroupOf S) sk.t_normalizer
       rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCS] at h1
     have hLC : L ⊔ (S ⊔ Subgroup.zpowers t) ≤ Subgroup.normalizer (C : Set G) :=
       _root_.sup_le (sk.L_le_K.trans (le_sup_left.trans hKSC))
@@ -178,19 +158,19 @@ theorem not_isC134Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A
     have hON : pCoreOf 2 (K ⊔ X) ≤ Subgroup.normalizer (K : Set G) :=
       (pCoreOf_le 2 _).trans hKXN
     show ⁅pCoreOf 2 (K ⊔ X), K⁆ ≤ ⁅U, K⁆
-    rw [commutator_eq_commutator_commutator_of_perfect' hperf hON]
+    rw [CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf hON]
     exact Subgroup.commutator_mono h1 le_rfl
   have hQeq : c134Q (K ⊔ S) K = c134Q (K ⊔ R) K := (hQX S hSK).trans (hQX R hRK).symm
   have hQU : c134Q (K ⊔ R) K ≤ U := (commutator_le_pCoreOf_of_le hperf hRK le_rfl).1
-  have hchKS := charTwo_sup_of_isPGroup hchar hSsylH.2.1 hSK
+  have hchKS := A5.C25.charTwo_sup hchar hSsylH.2.1 hSK
   have hCKS : (K ⊔ S) ⊓ Subgroup.centralizer (K : Set G) = ⊥ := by
     set N := (K ⊔ S) ⊓ Subgroup.centralizer (K : Set G) with hNdef
     have hNN : K ⊔ S ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
-      mem_normalizer_inf (Subgroup.le_normalizer hx) (mem_normalizer_centralizer_of_mem (hKSN hx))
+      mem_normalizer_inf (Subgroup.le_normalizer hx) (mem_normalizer_centralizer_of_mem_normalizer (hKSN hx))
     have hNS : N ⊓ S = ⊥ := by
       rw [eq_bot_iff, ← hCS]
       exact fun x hx => ⟨hx.2, hx.1.2⟩
-    have hOKS : pCoreOf 2 (K ⊔ S) ≤ S := pCoreOf_two_le_of_isSylowTwoOf hSsyl
+    have hOKS : pCoreOf 2 (K ⊔ S) ≤ S := F53Push.pCoreOf_le_of_sylow hSsyl
     have hNC : N ≤ (K ⊔ S) ⊓ Subgroup.centralizer (pCoreOf 2 (K ⊔ S) : Set G) := by
       intro x hx
       refine ⟨hx.1, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
@@ -229,7 +209,7 @@ theorem not_isC134Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A
     exact hm
   obtain ⟨c, hc0, hc1, hcc⟩ := exists_good_scalar hm (hcard.symm.trans hF)
   obtain ⟨hUC, hUmax, A, hAK, hAmax, hAS, hAcard⟩ := h136 G (K ⊔ S) S K S n₂ F₂ α
-    (sk.isMSPair_sup hR hC h37 h38 h39 hchar h438.1) (mem_cComp_sup sk.cComp hSK)
+    (sk.isMSPair_sup hR hC h37 h38 h39 hchar h438.1) (S151TC.mem_cComp_sup_of_normalizer sk.cComp hSK)
     (Subgroup.coe_mul_of_right_le_normalizer_left K S hSK) hKSN hn₂ hF₂ hαm hSsyl hCKS
     (hQeq ▸ hN)
   have hUab : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := by
@@ -242,7 +222,7 @@ theorem not_isC134Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A
       intro a ha
       have h1 : a ∈ α.ker := ha
       rw [hαm.2] at h1
-      exact hUab _ ((mem_pCoreOf_iff' a).mpr h1) x hx
+      exact hUab _ ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).mpr h1) x hx
     have hxK : ∀ g ∈ K, x⁻¹ * (g * x * g⁻¹) ∈ c134Q (K ⊔ R) K := by
       intro g hg
       rw [hQX R hRK]
@@ -284,8 +264,8 @@ theorem not_isC134Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A
       have ht2 : t * t ∈ Subgroup.normalizer (U : Set G) := by
         have h1 : t * t ∈ S := by rw [← pow_two]; exact sk.t_sq
         exact normalizer_le_normalizer_pCoreOf 2 K (hSK h1)
-      have hU2 := map_conj_eq_of_mem_normalizer ht2
-      rw [map_conj_mul, hUtA, h] at hU2
+      have hU2 := map_conj_eq_self ht2
+      rw [conj_map_mul, hUtA, h] at hU2
       exact hUtne (hUtA.trans hU2)
   have hLA : L ≤ Subgroup.normalizer (A : Set G) := by
     intro l hl
@@ -295,7 +275,7 @@ theorem not_isC134Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A
       simpa using h1
     have hlU : t⁻¹ * l * t ∈ Subgroup.normalizer (U : Set G) :=
       le_normalizer_pCoreOf 2 K (hLK hl')
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     refine ⟨(t⁻¹ * l * t) * u * (t⁻¹ * l * t)⁻¹, (Subgroup.mem_normalizer_iff.mp hlU u).mp hu, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -437,7 +417,7 @@ theorem not_isC134Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A
     exact C₀.neg_mem h1
   have hALU : ⁅A, L⁆ ≤ U := by
     have h1 : ⁅A, L⁆ = (⁅U, L⁆).map (MulAut.conj t).toMonoidHom := by
-      rw [Subgroup.map_commutator, hUtA, map_conj_eq_of_mem_normalizer htL]
+      rw [Subgroup.map_commutator, hUtA, map_conj_eq_self htL]
     rw [h1]
     rintro _ ⟨w, hw, rfl⟩
     have hwU : w ∈ U := commutator_le_left_of_le_normalizer
@@ -471,7 +451,7 @@ theorem not_isC134Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A
     obtain ⟨k, rfl⟩ := hα' γ
     have h1 := haKK k k.2
     have h2 : α' (⟨a, haK⟩ * k * (⟨a, haK⟩ : ↥K)⁻¹ * k⁻¹) = 1 := by
-      rw [← MonoidHom.mem_ker, hkerα', ← mem_pCoreOf_iff']
+      rw [← MonoidHom.mem_ker, hkerα', ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
       simpa [commutatorElement_def] using h1
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h2
     calc α' ⟨a, haK⟩ * α' k =
@@ -520,7 +500,7 @@ theorem not_isC134Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A
     rw [← hr, hr1, map_one]
   have h1 : (⟨a, haK⟩ : ↥K) ∈ α'.ker := hα'a
   rw [hkerα'] at h1
-  exact haU ((mem_pCoreOf_iff' _).mpr h1)
+  exact haU ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1)
 
 end Setting432K
 

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6C626L2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B5a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C626Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C636a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -49,7 +51,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem innerPart_normalized {L P : Subgroup G} (hPL : ∀ y ∈ P, y ∈ normalizer (L : Set G)) :
     P ≤ normalizer (innerPart L P : Set G) := by
   intro y hy
-  refine mem_normalizer_of_forward_uc6 fun s hs => ?_
+  refine mem_normalizer_of_forall fun s hs => ?_
   obtain ⟨hsL, x, hxP, hx⟩ := hs
   have hyL := hPL y hy
   have hysL : y * s * y⁻¹ ∈ L := (mem_normalizer_iff.1 hyL s).1 hsL
@@ -140,12 +142,12 @@ theorem c626gen_of_lieModel (h620 : m.C620) (hL : LieModel ↥m.L .PSL 2 m.r 2) 
     have hQ0 : m.E ⊓ m.L ≠ ⊥ := m.E_inf_L_ne_bot h620
     have hQ0p : IsPGroup m.r (m.E ⊓ m.L : Subgroup G) :=
       (IsElemAbelian.isPGroup m.d.E_el).to_inf_left
-    have hQ0rank : 1 ≤ CFSG.Open.pRank m.r (m.E ⊓ m.L : Subgroup G) := one_le_pRank_of_ne_bot m.hr hQ0p hQ0
+    have hQ0rank : 1 ≤ CFSG.Open.pRank m.r (m.E ⊓ m.L : Subgroup G) := RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot m.hr hQ0p hQ0
     refine le_trans ?_ (le_iSup_of_le (m.E ⊓ m.L) (le_iSup_of_le inf_le_left
       (le_iSup_of_le hQ0rank le_rfl)))
     intro a ha
     refine ⟨ha.2, ?_⟩
-    refine mem_normalizer_of_forward_uc6 fun q hq => ?_
+    refine mem_normalizer_of_forall fun q hq => ?_
     have hcomm : a * q = q * a := by
       have := m.isElemAbelian_A.1.is_comm.comm ⟨a, ha.1⟩ ⟨q, m.E_le_A hq.1⟩
       exact congrArg Subtype.val this
@@ -175,7 +177,7 @@ theorem c626gen_of_lieModel (h620 : m.C620) (hL : LieModel ↥m.L .PSL 2 m.r 2) 
       · rw [← hPweq, Subgroup.subgroupOf_map_subtype]
         exact inf_le_left
       · rintro _ ⟨n, hn, rfl⟩
-        refine ⟨n.2, mem_normalizer_of_forward_uc6 fun y hy => ?_⟩
+        refine ⟨n.2, mem_normalizer_of_forall fun y hy => ?_⟩
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
         have h1 : (n * l' ^ k * n⁻¹ : ↥m.L) ∈ zpowers l' :=
           (mem_normalizer_iff.1 hn (l' ^ k)).1 (Subgroup.zpow_mem_zpowers l' k)
@@ -238,7 +240,7 @@ theorem c626gen_of_lieModel (h620 : m.C620) (hL : LieModel ↥m.L .PSL 2 m.r 2) 
         have hzp : IsPGroup p (zpowers y) := hPp.to_le (Subgroup.zpowers_le.2 hyP)
         have hzM : zpowers y ≤ m.M := Subgroup.zpowers_le.2 (hPM hyP)
         refine hstrong.normalizer_le hzy hzp hzM ?_
-        refine mem_normalizer_of_forward_uc6 fun w hw => ?_
+        refine mem_normalizer_of_forall fun w hw => ?_
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
         have : t * y ^ k * t⁻¹ = y ^ k := by
           have hc : Commute t y := hty
@@ -274,18 +276,18 @@ theorem c626gen_of_lieModel (h620 : m.C620) (hL : LieModel ↥m.L .PSL 2 m.r 2) 
       rw [this, orderOf_one] at hlord
       exact hpp.one_lt.ne hlord
     have hQrank : 1 ≤ CFSG.Open.pRank p (zpowers l : Subgroup G) :=
-      one_le_pRank_of_ne_bot hpp (hPp.to_le hQP) hQne
+      RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot hpp (hPp.to_le hQP) hQne
     have hS2 : m.L ⊓ normalizer (zpowers l : Set G) ≤ gammaL m.L p P :=
       le_iSup_of_le (zpowers l) (le_iSup_of_le hQP (le_iSup_of_le hQrank le_rfl))
     exact (hgenL l hlL hlord).trans (sup_le (hS1.trans le_sup_right) (hS2.trans le_sup_left))
   ·
     have hK1 : 1 ≤ CFSG.Open.pRank p (P ⊓ centralizer (m.L : Set G) : Subgroup G) :=
-      one_le_pRank_of_ne_bot hpp (hPp.to_inf_left) hK
+      RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot hpp (hPp.to_inf_left) hK
     have hL1 : m.L ≤ gammaL m.L p P := by
       refine le_trans ?_ (le_iSup_of_le (P ⊓ centralizer (m.L : Set G)) (le_iSup_of_le inf_le_left
         (le_iSup_of_le hK1 le_rfl)))
       intro l hl
-      refine ⟨hl, mem_normalizer_of_forward_uc6 fun k hk => ?_⟩
+      refine ⟨hl, mem_normalizer_of_forall fun k hk => ?_⟩
       have hkc : k * l = l * k := (mem_centralizer_iff.1 hk.2 l hl).symm
       have : l * k * l⁻¹ = k := by rw [← hkc]; group
       rw [this]

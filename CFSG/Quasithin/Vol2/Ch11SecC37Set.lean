@@ -16,20 +16,6 @@ open scoped IsMulCommutative
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem Z_le_center (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) := by
-  unfold quasithinOmegaOneCenter
-  rw [Subgroup.closure_le]
-  exact fun x hx => hx.1
-
-omit [Finite G] in
-theorem Z_le_VZ (T H : Subgroup G) : quasithinOmegaOneCenter T ≤ VZ T H := le_conjClosure _ _
-
-omit [Finite G] in
-theorem le_normalizer_VZ (T H : Subgroup G) : H ≤ Subgroup.normalizer (VZ T H : Set G) :=
-  le_normalizer_conjClosure _ _
-
-omit [Finite G] in
 theorem K_le_normalizer_VZ (T H : Subgroup G) :
     oTwoUpper H ≤ Subgroup.normalizer (VZ T H : Set G) :=
   (oTwoUpper_le H).trans (le_normalizer_VZ T H)
@@ -67,7 +53,7 @@ theorem isTwoReducedIn_VZ : IsTwoReducedIn H (VZ T H) := s.vz.2.2
 theorem VZ_le_T : VZ T H ≤ T :=
   s.vz.1.trans (inf_le_left.trans (F7.isSylowTwoOf_pCoreOf_le s.sylow))
 
-theorem sup_eq : oTwoUpper H ⊔ T = H := oTwoUpper_sup_eq s.sylow
+theorem sup_eq : oTwoUpper H ⊔ T = H := C1Pack12.oTwoUpper_sup_eq_of_sylow s.sylow
 
 theorem not_le_M : ¬ H ≤ Subgroup.normalizer (L : Set G) := s.h31.hstar.2.1
 

@@ -19,6 +19,9 @@ public import CFSG.RankThree.PartTwo.Sec11.Item118
 public import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 public import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.LieType.Ree.SuzukiOrder
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -66,7 +69,7 @@ theorem isSolvable_of_center_ne_bot_psl2 {F : Type} [Field F]
     (H : Subgroup (PSL2 F)) (hZ : Subgroup.center H ≠ ⊥) : Group.IsSolvable H := by
   have hZ' : ∀ (M : Type) [Group M], Nonempty (H ≃* M) → Subgroup.center M ≠ ⊥ := by
     rintro M _ ⟨e⟩ hM
-    exact hZ (ABGLocalTools.center_eq_bot_of_mulEquiv e hM)
+    exact hZ (GorensteinWalter.center_eq_bot_of_mulEquiv e hM)
   rcases CFSG.Glauberman.Dickson.huppert_II_8_27_dickson_psl2_subgroup_classification hF H with
     hab | ⟨z, -, -, hcyc⟩ | ⟨z, -, hz, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ |
       ⟨m, t, -, -, N, C, hN, hNab, -, hC, -, -, hNC⟩ | ⟨m, -, -, ⟨e⟩⟩ | ⟨m, -, -, ⟨e⟩⟩
@@ -75,7 +78,7 @@ theorem isSolvable_of_center_ne_bot_psl2 {F : Type} [Field F]
   · have : NeZero z := ⟨fun hz0 => by
       rw [hz0, mul_zero] at hz
       exact Nat.card_pos.ne' hz⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
   · exact (hZ' _ ⟨e⟩ (alternatingGroup.center_eq_bot (by simp))).elim
   · exact (hZ' _ ⟨e⟩ ABGLocalTools.center_perm_fin_four_eq_bot).elim
@@ -133,7 +136,7 @@ theorem census424_of_psl2 {F : Type} [Field F] [Finite F]
   have hKp : Group.IsPerfect K := isPerfect_of_mem_thetaComponentsIn h.mem_thetaComponentsIn
   have hKn : Nontrivial K := by
     obtain ⟨x, y, hxy⟩ := (CFSG.LocalCores.isQuasisimple_nontrivial
-      (isQuasisimple_of_mem_thetaComponentsIn h.mem_thetaComponentsIn)).exists_pair_ne
+      (Sec18.quasisimple_of_mem_thetaComponentsIn h.mem_thetaComponentsIn)).exists_pair_ne
     obtain ⟨x', rfl⟩ := QuotientGroup.mk_surjective x
     obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective y
     exact ⟨⟨x', y', fun hx => hxy (by rw [hx])⟩⟩
@@ -247,7 +250,7 @@ theorem k424Inner46Six_of
   · exact hR X (Or.inl ⟨n, hn, Or.inr ⟨φ⟩⟩) hq hZ hSL
   · exact hR X (Or.inr ⟨f, Or.inl hf⟩) hq hZ hSL
   · exact hR X (Or.inr ⟨f, Or.inr (Or.inl hf)⟩) hq hZ hSL
-  · exact census424_of_not_three_dvd (ThinCatalog.not_three_dvd_card_of_suzukiModel hf)
+  · exact census424_of_not_three_dvd (KFacts.KP7.three_not_dvd_card hf)
   · exact hR X (Or.inr ⟨f, Or.inr (Or.inr (Or.inl hf))⟩) hq hZ hSL
   · exact hR X (Or.inr ⟨f, Or.inr (Or.inr (Or.inr hf))⟩) hq hZ hSL
   · exact census424_of_cyclic_sylow (isCyclic_sylow_of_isSLThreeEpsAt (by norm_num) hX

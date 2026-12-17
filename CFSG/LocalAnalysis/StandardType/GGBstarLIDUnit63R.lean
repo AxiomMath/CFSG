@@ -43,7 +43,7 @@ theorem ggFieldInnR_unitary_63 (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n)
   obtain ⟨Q, hQ, hfr⟩ := exists_frame_inndiag63 hK hpq hEb hEbD h3 hV
   set Wb := frameWeights h Q hQ hd1 3 Eb with hWb
   obtain ⟨V, hV1, hV2, hEbV⟩ := hV
-  have hcinj := mulAut_conj_injective (TableBUE.center_proj_eq_bot hK hd hdq)
+  have hcinj := conj_injective_of_center_bot (TableBUE.center_proj_eq_bot hK hd hdq)
   set φ₀ := (MulAut.conj : LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ n)) →* MulAut _).comp
     (frameMk h Q hQ) with hφ₀
   have hkerφ₀ : φ₀.ker ≤ Subgroup.center ↥(unitarySU 2 n K 6) := by

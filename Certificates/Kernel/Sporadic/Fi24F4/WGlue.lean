@@ -5,6 +5,8 @@ public import Certificates.Kernel.Sporadic.Fi24ThreeO.Group
 public import Certificates.Kernel.Sporadic.Fi24Base.Glue
 public import CFSG.Certificates.Kernel.Spor.Fi24F4WSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.Fi24WitFacts
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -22,38 +24,10 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 attribute [local instance] CFSG.Sporadic.Fi24.rAction
 
 
-theorem smul_eq_iff_comm (r : R) (k : Fin 306936) : r • k = k ↔ r * cls k = cls k * r := by
-  constructor
-  · intro h
-    have e := CFSG.Sporadic.Fi24.cls_smul_R r k
-    rw [h] at e
-    calc r * cls k = r * cls k * r⁻¹ * r := by group
-      _ = cls k * r := by rw [← e]
-  · intro h
-    apply CFSG.Sporadic.Fi24.cls_injective
-    rw [CFSG.Sporadic.Fi24.cls_smul_R, h, mul_inv_cancel_right]
-
-theorem cls_not_mem_JR' (k : Fin 306936) : cls k ∉ JR := by
-  intro h
-  obtain ⟨c, hc⟩ := isConj_iff.1 (CFSG.Sporadic.Fi24.cls_mem k)
-  apply CFSG.Sporadic.Fi24.tR_not_mem_JR
-  have h' := CFSG.Sporadic.Fi24.normal_JR.conj_mem _ h c⁻¹
-  rwa [← hc, show c⁻¹ * (c * tR * c⁻¹) * c⁻¹⁻¹ = tR by group] at h'
-
-theorem cls_mul_cls_mem_JR' (k l : Fin 306936) : cls k * cls l ∈ JR :=
-  (Subgroup.mul_mem_iff_of_index_two CFSG.Sporadic.Fi24.index_JR).2
-    (iff_of_false (cls_not_mem_JR' k) (cls_not_mem_JR' l))
-
 theorem mul_self_D24 {x : R} (hx : x ∈ D24) : x * x = 1 := by
   obtain ⟨c, rfl⟩ := isConj_iff.1 hx
   calc c * tR * c⁻¹ * (c * tR * c⁻¹) = c * (tR * tR) * c⁻¹ := by group
     _ = 1 := by rw [CFSG.Sporadic.Fi24.tR_mul_tR, mul_one, mul_inv_cancel]
-
-theorem rtg_symm' {α : Type*} {r : α → α → Prop} (hs : ∀ a b, r a b → r b a) {a b : α}
-    (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact Relation.ReflTransGen.head (hs _ _ hbc) ih
 
 theorem cube_of_ne' {x y : R} (hx : x ∈ D24) (hy : y ∈ D24) (hne : x * y ≠ y * x) :
     (x * y) ^ 3 = 1 := by
@@ -113,14 +87,7 @@ theorem wN_eq_cP (cs : List ℕ) (hcs : ∀ l ∈ cs, l < 26) (x : ℕ) : wN NW 
     unfold CF
     rw [ite_eq_right (by have := hcs c List.mem_cons_self; omega)]
 
-theorem wv_of {cs : List ℕ} (hcs : ∀ l ∈ cs, l < 26) : WV NW cs := fun l hl =>
-  CFSG.KD.Fi24Base.nv_LN (hcs l hl)
-
 theorem nv_NT : CFSG.KS.Fi24Net.NV NT := (CFSG.KS.Fi24Net.net_spec CFSG.KD.Fi24Kit.Ck.n).1
-
-theorem getD_mem' {α : Type*} {l : List α} {i : ℕ} (d : α) (h : i < l.length) : l.getD i d ∈ l := by
-  rw [List.getD_eq_getElem _ _ h]
-  exact List.getElem_mem h
 
 theorem cls_val' (hB : Bridge) (k p : ℕ) (hk : k < 306936) (hp : p < 306936) :
     (cls (⟨k, hk⟩ : Fin 306936) • (⟨p, hp⟩ : Fin 306936)).val = clsK OL NT k p :=
@@ -139,7 +106,7 @@ theorem wit_mem {i : ℕ} (h : wit i = true) :
   | nil => intro e he; exact absurd he List.not_mem_nil
   | cons x l ih =>
     intro e he
-    obtain ⟨h1, h2⟩ := andB_iff.1 h
+    obtain ⟨h1, h2⟩ := KDenseP.rpAnd.1 h
     rcases List.mem_cons.1 he with rfl | he
     · exact h1
     · exact ih h2 e he
@@ -182,7 +149,7 @@ theorem witFacts_of (hB : Bridge) {i : ℕ} {r : R}
       (r • (⟨x, hx⟩ : Fin 306936)).val :=
     fun x hx => by rw [rPt_eq, hr]
   unfold nd at hnd
-  obtain ⟨hnd1, hnd2⟩ := andB_iff.1 hnd
+  obtain ⟨hnd1, hnd2⟩ := KDenseP.rpAnd.1 hnd
   have hr1 : r ≠ 1 := by
     intro h1
     rw [hrpt _ hx.2, h1, one_smul, Nat.beq_refl] at hnd2
@@ -196,14 +163,14 @@ theorem witFacts_of (hB : Bridge) {i : ℕ} {r : R}
     exact Bool.noConfusion hnd1
   have hfix := qfixOK_spec hfixq
   have hrQ : ∀ q ∈ QF, r * cls q = cls q * r := fun q hq => by
-    rw [← smul_eq_iff_comm]
+    rw [← CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three.smul_eq_iff_commute_R]
     apply Fin.ext
     rw [hr]
     exact hfix _ ((hmemQF q).1 hq)
   have hcomm : ∀ a b : ℕ, a < 306936 → b < 306936 →
       (cls (finP a) * cls (finP b) = cls (finP b) * cls (finP a) ↔ clsK OL NT a b = b) := by
     intro a b ha hb
-    rw [← smul_eq_iff_comm (cls (finP a)) (finP b), ← Fin.val_eq_val, act_val hB ha,
+    rw [← CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three.smul_eq_iff_commute_R (cls (finP a)) (finP b), ← Fin.val_eq_val, act_val hB ha,
       finP_val hb]
   obtain ⟨hpar, hth⟩ := graphOK_spec hgph
   have hperf : evenSub (clsSet QF) ≤ ⁅evenSub (clsSet QF), evenSub (clsSet QF)⁆ := by
@@ -242,20 +209,20 @@ theorem witFacts_of (hB : Bridge) {i : ℕ} {r : R}
       have hsymm : ∀ {a b : R}, Relation.ReflTransGen
           (fun a b => a ∈ clsSet QF ∧ b ∈ clsSet QF ∧ a * b ≠ b * a) a b →
           Relation.ReflTransGen (fun a b => a ∈ clsSet QF ∧ b ∈ clsSet QF ∧ a * b ≠ b * a) b a :=
-        fun h => rtg_symm' (fun a b h => ⟨h.2.1, h.1, Ne.symm h.2.2⟩) h
+        fun h => reflTransGen_symm (fun a b h => ⟨h.2.1, h.1, Ne.symm h.2.2⟩) h
       intro p hp q hq
       obtain ⟨a, ha, rfl⟩ := hS p hp
       obtain ⟨b, hb, rfl⟩ := hS q hq
       exact (hsymm (hreach a ha)).trans (hreach b hb)
   unfold prd at hprd
-  obtain ⟨hlen, hprd'⟩ := andB_iff.1 hprd
+  obtain ⟨hlen, hprd'⟩ := KDenseP.rpAnd.1 hprd
   have hprod : ∀ j < (nthL W.Qc i).length, (∀ x : Fin 306936,
       ((cls (finP (nthN (nthL W.Qc i) j)) * cls (finP q₀)) • x).val =
         wN NW (nthL (W.prods.getD i []) j) x.val) ∧
       cls (finP (nthN (nthL W.Qc i) j)) * cls (finP q₀) =
         cls (finP q₀) * cls (finP (nthN (nthL W.Qc i) j)) := by
     intro j hj
-    obtain ⟨h1, h2⟩ := andB_iff.1 (CFSG.KS.allN_spec hprd' j hj)
+    obtain ⟨h1, h2⟩ := KDenseP.rpAnd.1 (CFSG.KS.allN_spec hprd' j hj)
     have hqm : nthN (nthL W.Qc i) j ∈ nthL W.Qc i := by
       rw [nthN_eq]
       exact getD_mem' 0 hj
@@ -268,7 +235,7 @@ theorem witFacts_of (hB : Bridge) {i : ℕ} {r : R}
     have hcl : ∀ l ∈ c, l < 26 := hpl c hcm
     have hmemJ : cls (finP q) * cls (finP q₀) ∈ (jR).range := by
       rw [CFSG.Sporadic.Fi24.range_jR]
-      exact cls_mul_cls_mem_JR' _ _
+      exact CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three.cls_mul_cls_mem_JR _ _
     obtain ⟨g, hg⟩ := hmemJ
     have hbase := prodOK_spec h1
     have hgw : g = wordElt c := eq_of_base fun t ht => by
@@ -285,7 +252,7 @@ theorem witFacts_of (hB : Bridge) {i : ℕ} {r : R}
     hrQ, hrq0, hperf, ?_⟩
   intro p hpD hrp hpq
   obtain ⟨k, rfl⟩ := CFSG.Sporadic.Fi24.exists_cls hpD
-  have hrk : r • k = k := (smul_eq_iff_comm r k).2 hrp
+  have hrk : r • k = k := (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three.smul_eq_iff_commute_R r k).2 hrp
   have hkq : k.val ≠ q₀ := fun h => hpq (by
     congr 1
     exact Fin.ext (by rw [finP_val hq0lt, h]))
@@ -311,7 +278,7 @@ theorem witFacts_of (hB : Bridge) {i : ℕ} {r : R}
       by_contra hall
       push Not at hall
       unfold cov at hcov
-      have hmem := coverOK_spec (wv_of hcs) (fun c hc => wv_of (hpl c hc)) nv_NT hcov k.isLt
+      have hmem := coverOK_spec (Fi24Kit.WV_of hcs) (fun c hc => Fi24Kit.WV_of (hpl c hc)) nv_NT hcov k.isLt
         hkfix hall
       rcases List.mem_cons.1 hmem with h | h
       · exact hkq h
@@ -338,7 +305,7 @@ theorem witFacts_of (hB : Bridge) {i : ℕ} {r : R}
         _ = 1 := by rw [CFSG.Sporadic.Fi24.cls_mul_cls, CFSG.Sporadic.Fi24.cls_mul_cls, one_mul]
     have hgk : cls (finP q) * cls (finP q₀) * cls k ≠ cls k * (cls (finP q) * cls (finP q₀)) := by
       intro h
-      have h' := (smul_eq_iff_comm _ k).2 h
+      have h' := (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three.smul_eq_iff_commute_R _ k).2 h
       apply hne
       rw [← hcj, ← hact k, h']
     have hqQ : finP q ∈ QF := (hmemQF _).2 (by rw [finP_val hqlt]; exact hQcQ _ hqm)

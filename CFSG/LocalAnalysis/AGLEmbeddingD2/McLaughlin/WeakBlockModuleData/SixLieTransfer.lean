@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OutCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -116,17 +117,6 @@ theorem normalizer_le_of_normalizer_sylow_le {Y : Type*} [Group Y] [Finite Y] {p
   rw [this]
   exact J.mul_mem (hNJ hn') hk'
 
-theorem card_map_eq_of_inj_on {A B : Type*} [Group A] [Group B] (f : A →* B) {V : Subgroup A}
-    (h : ∀ x ∈ V, f x = 1 → x = 1) : Nat.card (V.map f) = Nat.card V := by
-  have hinj : Function.Injective (f.comp V.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (h x.1 x.2 hx)
-  have hr : (f.comp V.subtype).range = V.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hr]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 theorem exists_line_of_cover [Finite Q] {Lb P E N : Subgroup Q} (hPL : P ≤ Lb) (hEP : E ≤ P)
     (hperf : ⁅Lb, Lb⁆ = Lb)
     (hX : ∀ ψ : (↥Lb ⧸ Subgroup.center ↥Lb) ≃* (↥Lb ⧸ Subgroup.center ↥Lb),
@@ -169,7 +159,7 @@ theorem exists_line_of_cover [Finite Q] {Lb P E N : Subgroup Q} (hPL : P ≤ Lb)
       exact ⟨e, ⟨he, hy⟩, rfl⟩
   have hcardW' : Nat.card W' = 3 := by
     rw [← hcard, ← hWmap]
-    exact (card_map_eq_of_inj_on ρ fun x hx => hinj x (Subgroup.mem_inf.mp hx).1).symm
+    exact (card_map_of_ker ρ fun x hx => hinj x (Subgroup.mem_inf.mp hx).1).symm
   have hE'map : E'.map Lb.subtype = E := Subgroup.map_subgroupOf_eq_of_le hEL
   refine ⟨W'.map Lb.subtype, (Subgroup.map_mono inf_le_left).trans hE'map.le, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective Lb.subtype_injective, hcardW']

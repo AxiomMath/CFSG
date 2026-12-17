@@ -113,8 +113,8 @@ theorem twistedE6ClassV_sq [CharP K 2] : twistedE6ClassV K ^ 2 = 1 := by
     rw [isRoot_iff_twistedE6TwoRootB]; decide +kernel
   have hA'B : ¬IsRoot TwistTag.E6.tag (twistedE6ClassRootA' + twistedE6ClassRootB) := by
     rw [isRoot_iff_twistedE6TwoRootB]; decide +kernel
-  have h2 := commute_pinnedX_of_not_isRoot_add_E6 (K := K) hA hB (by decide) (by decide) hAB 1 1
-  have h3 := commute_pinnedX_of_not_isRoot_add_E6 (K := K) hA' hB (by decide) (by decide) hA'B 1 1
+  have h2 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (E := K) hA hB (by decide) (by decide) hAB 1 1
+  have h3 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (E := K) hA' hB (by decide) (by decide) hA'B 1 1
   rw [twistedE6ClassV, (h2.mul_left h3).mul_pow, h1.mul_pow, pinnedX_one_sq_of_charTwo,
     pinnedX_one_sq_of_charTwo, pinnedX_one_sq_of_charTwo, one_mul, one_mul]
 

@@ -30,14 +30,14 @@ theorem threeSubgroups_of_quasisimple (hGA : CFSG.Open.GriessAllModelsStatement)
     have hker₀ : (QuotientGroup.mk' O).ker = O := QuotientGroup.ker_mk' O
     obtain ⟨hT₁, hN₁, hJ₁, hperf₁⟩ :=
       map_overgroup_of_central hρ₀ (hker₀.le.trans hO) S hNJ hJ hperf
-    obtain ⟨S₁, hS₁⟩ := exists_sylow_of_isSylowTwoOf_top hT₁
+    obtain ⟨S₁, hS₁⟩ := Quasithin.wj_sylow_of_top hT₁
     rw [← hS₁] at hN₁ hJ₁
     have hY₁ : Group.IsPerfect (W ⧸ O) := Group.IsPerfect.ofSurjective hρ₀
-    have hX := center_centerQuotient_eq_bot hW
+    have hX := GLTheoremA.Y10F.center_centerQuot_eq_bot hW
     rcases threeSubgroups_of_model_two hGA hExc hY₁ _ (quotCenterOfLeCenter_surjective hO)
       (ker_quotCenterOfLeCenter_le_center hO) (isPGroup_ker_quotCenterOfLeCenter hO) hX hc ht
       hcard S₁ _ hN₁ hJ₁ hperf₁ with hE | h3
-    · refine Or.inl (isElemAbelian_of_map (ρ := QuotientGroup.mk' O) ?_ hE)
+    · refine Or.inl (BlockB.PLElem.isElemAbelian_of_map_three (ρ := QuotientGroup.mk' O) ?_ hE)
       rw [hker₀]
       exact primeComplementCore_coprime 3
     · refine Or.inr ?_

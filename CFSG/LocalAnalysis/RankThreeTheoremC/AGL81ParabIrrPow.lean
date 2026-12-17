@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrGeneric
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -140,14 +141,6 @@ theorem forall_eq_one_of_cyclic [Finite A] {N B : Subgroup A} (hBM : B ≤ M) (h
   obtain ⟨hb', h1⟩ := mem_preB_iff.1 hbD
   exact Subgroup.mem_bot.1 h1
 
-theorem eq_one_of_pow_two_pow {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {y : G} {j k : ℕ} (hj : y ^ p ^ j = 1) (hk : y ^ 2 ^ k = 1) : y = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one hj
-  have h2 := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime (p ^ j) (2 ^ k) :=
-    Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 theorem actsAsPow_of_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B : Subgroup A} (hBM : B ≤ M)
     (hBp : IsPGroup p ↥B) {n : ↥M} (hnB : ∀ b ∈ B, (n : A) * b * (n : A)⁻¹ ∈ B) (e : ℤ)
     (h : ∀ b (hb : b ∈ B), ∃ k : ℕ,
@@ -166,7 +159,7 @@ theorem actsAsPow_of_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B : Subgr
     rw [← hρy, ← map_pow]
     have : (⟨_, hBM hy⟩ : ↥M) ^ p ^ j = 1 := Subtype.ext (by simpa using congrArg Subtype.val hj)
     rw [this, map_one]
-  have h1 := eq_one_of_pow_two_pow hp hp2 hj' hk
+  have h1 := t263_eq_one_of_pow_pow hp hp2 hj' hk
   exact mul_inv_eq_one.1 h1
 
 @[expose] def eigen (X : Subgroup Q) (hX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) (g : Q) (t : ℤ) :

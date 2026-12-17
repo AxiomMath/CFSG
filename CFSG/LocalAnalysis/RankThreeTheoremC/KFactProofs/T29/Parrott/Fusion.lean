@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.Assembly
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -124,7 +126,7 @@ theorem sylow_comm_and_noE27 (d : ValidLieTypeIndex) (hch : d.1.characteristic �
     obtain ⟨-, F, _, _, hF, ⟨f⟩⟩ :=
       CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
     have hF3 : ¬ 3 ∣ Nat.card F := by
-      rw [hF]; exact not_three_dvd_prime_pow q.prime_p hp3
+      rw [hF]; exact not_three_dvd_pow q.prime_p hp3
     have hFq : Nat.card F % 3 = 2 := by rw [hF, ← PrimePower.card_def]; exact hq
     have hlt : (r + 1) / orderOf (Nat.card F : ZMod 3) < 3 := by
       rw [orderOf_card_zmod_three hFq]
@@ -138,7 +140,7 @@ theorem sylow_comm_and_noE27 (d : ValidLieTypeIndex) (hch : d.1.characteristic �
     obtain ⟨hr, hq⟩ := hd
     obtain ⟨-, F, _, _, hF, ⟨f⟩⟩ :=
       CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
-    have hq3 : ¬ 3 ∣ q.p ^ q.exponent := not_three_dvd_prime_pow q.prime_p hp3
+    have hq3 : ¬ 3 ∣ q.p ^ q.exponent := not_three_dvd_pow q.prime_p hp3
     have hq1 : q.p ^ q.exponent % 3 = 1 := by rw [← PrimePower.card_def]; exact hq
     have hlt : (r + 1) / orderOf (-((q.p ^ q.exponent : ℕ) : ZMod 3)) < 3 := by
       rw [I294Cross.orderOf_neg_natCast_one hq1]
@@ -152,7 +154,7 @@ theorem sylow_comm_and_noE27 (d : ValidLieTypeIndex) (hch : d.1.characteristic �
     obtain rfl : r = 2 := hd
     obtain ⟨-, F, _, _, hF, ⟨f⟩⟩ := CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv e
     have hF3 : ¬ 3 ∣ Nat.card F := by
-      rw [hF]; exact not_three_dvd_prime_pow q.prime_p hp3
+      rw [hF]; exact not_three_dvd_pow q.prime_p hp3
     exact ⟨sylow_comm_of_surjective f.symm.toMonoidHom f.symm.surjective
       (sylow_comm_projSp_two hF3), NoE27.of_injective (φ := f.toMonoidHom) f.injective
         (noE27_projSp_two hF3)⟩

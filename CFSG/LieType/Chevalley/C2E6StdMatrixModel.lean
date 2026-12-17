@@ -12,7 +12,6 @@ public import Certificates.Data.CFSGNative.Chevalley.C2E6StdMatrix
 public import CFSG.LieType.Chevalley.C2E6StdMatrixVec
 public import CFSG.LieType.Chevalley.C2E6StdMatrixData
 public import CFSG.LieType.Chevalley.C2E6StdMatrixModelInputs
-public import Certificates.Certificate10004
 public meta import Certificates.Data.CFSGNative.Chevalley.C2E6StdMatrix
 public meta import CFSG.LieType.Chevalley.C2E6StdMatrixData
 public meta import CFSG.Monster.B.Classical.E6AdjointTable
@@ -24,7 +23,8 @@ import CFSG.LieType.Chevalley.FoldedWeylIdentification
 import CFSG.LieType.Chevalley.C2E6FirstResidueGeometry
 import CFSG.LieType.Chevalley.TwistedE6FieldTwoCyclicKernel
 import all CFSG.Fischer.F4
-public import Certificates.Certificate10004Base
+import Certificates.Kernel.Misc.E6StdBridge
+import CFSG.Shared.Sporadic.Bridge.Common
 
 public section
 
@@ -164,8 +164,8 @@ theorem matOf_rootOp
     rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
   have h2 : (1 <<< (r : ℕ)).testBit k = decide ((r : ℕ) = k) := by
     rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-  rw [Finsupp.add_apply, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply,
-    Finsupp.smul_apply, CFSG.Monster.B.E6.StdF4.toVec_apply_lab, single_lab_apply,
+  rw [add_apply, add_apply, smul_apply, smul_apply,
+    smul_apply, CFSG.Monster.B.E6.StdF4.toVec_apply_lab, single_lab_apply,
     single_lab_apply, vecOf_vadd, vecOf_vadd, Pi.add_apply, Pi.add_apply, vecOf_vsmul,
     Pi.smul_apply, vecOf_mask, vecOf_mask, h1, ← ofBits_sq]
   cases fbit r l
@@ -393,7 +393,7 @@ theorem glMat_wordProd
     | nil => intro acc; simp [wordProd]
     | cons l v ih =>
       intro acc
-      rw [List.foldl_cons, ih, toMat_mul, wordProd_cons, map_mul, glMat_signed hA hB, mul_assoc]
+      rw [List.foldl_cons, ih, toMat_mul, ComponentClassification.GMS78.RuCz.wordProd_cons, map_mul, glMat_signed hA hB, mul_assoc]
   rw [Native.wordMat, key, toMat_one, one_mul]
 
 theorem genA_mul_genA_of_relCheck
@@ -423,7 +423,7 @@ theorem relators_hold_std
 
 theorem check_eq_true :
     Native.check bracketCodes formBits fwdProg idxA idxB bwdProg letterIdx = true :=
-  Certificates.certificate10004.1
+  KD.Misc.E6Std.facts.1
 
 private theorem check_parts :
     (∀ j < 12, Native.eqM ((Native.slpRun #[nativeAB.1, nativeAB.2] bwdProg).getD
@@ -489,7 +489,7 @@ theorem orderOf_ababb :
     orderOf (wordProd (img2 genA genB) [(0, true), (1, true), (0, true), (1, true), (1, true)]) =
       5 :=
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  orderOf_wordProd _ Certificates.certificate10004.2
+  orderOf_wordProd _ KD.Misc.E6Std.facts.2
 
 theorem closure_stdA_stdB :
     Subgroup.closure {stdA, stdB} = (⊤ : Subgroup stdGroup) := by

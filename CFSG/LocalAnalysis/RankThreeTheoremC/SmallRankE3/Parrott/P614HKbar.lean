@@ -31,22 +31,13 @@ theorem normal_pCoreOf_subgroupOf (h618 : Stage618 M H K z) :
   constructor
   intro n hn g
   rw [mem_subgroupOf] at hn ⊢
-  have h := (mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H (h618.comp.le g.2)) n).mp hn
+  have h := (mem_normalizer_iff.mp (LieType.BorelTits.le_normalizer_pCoreOf 2 H (h618.comp.le g.2)) n).mp hn
   simpa using h
 
 omit [Finite G] in
 theorem isPGroup_pCoreOf_subgroupOf (K H : Subgroup G) :
     IsPGroup 2 ((pCoreOf 2 H).subgroupOf K) :=
-  (isPGroup_pCoreOf 2 H).comap_subtype
-
-omit [Finite G] in
-theorem not_mem_pCoreOf_of_orderOf {g : G} (hg : orderOf g = 3) : g ∉ pCoreOf 2 H := by
-  intro h
-  obtain ⟨n, hn⟩ := isPGroup_pCoreOf 2 H ⟨g, h⟩
-  have h1 : orderOf g ∣ 2 ^ n :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hn)
-  rw [hg] at h1
-  exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h1) (by norm_num)
+  (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H).comap_subtype
 
 theorem mem_pPrimeCore_iff (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) (k : K) :
     k ∈ CFSG.pPrimeCore 3 K ↔ (k : G) ∈ pCoreOf 2 H := by
@@ -157,7 +148,7 @@ theorem isKGroup_kbar (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) :
   have hH : CFSG.IsKGroup H :=
     CFSG.ComponentClassification.CatalogueKProper.proper_subgroup_isKGroup
       (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.1 hyp.setting.kProper)
-      H (twoLocal_ne_top hyp.setting.nonab H hyp.optimal.ext.pair.isTwoLocal)
+      H (RankThreeEvenClassification.Helpers.twoLocal_ne_top hyp.setting.nonab H hyp.optimal.ext.pair.isTwoLocal)
   exact (hH.of_injective (inclusion h618.comp.le) (inclusion_injective _)).quotient _
 
 theorem pRank_kbar (h618 : Stage618 M H K z) :
@@ -179,7 +170,7 @@ theorem orderOf_zbar (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) :
       Subtype.ext (by simpa using hyp.central.pow_eq_one), map_one]
   · intro h
     rw [kbarMk_eq_one_iff hyp h618] at h
-    exact not_mem_pCoreOf_of_orderOf (orderOf_z hyp) h
+    exact AGLEmbedding.not_mem_pCoreOf_two_of_orderOf_eq_three (orderOf_z hyp) h
 
 noncomputable def kbarEquiv (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) {T : Type*}
     [Group T] (f : K →* T) (hf : Function.Surjective f)

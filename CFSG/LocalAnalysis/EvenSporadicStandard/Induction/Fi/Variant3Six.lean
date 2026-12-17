@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCoverMore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -40,7 +42,7 @@ theorem componentProduct_eq_of_noOther_out {L K : Subgroup H} {t u : H}
       have hMcomp : IsCompIn M X := hB M hA
       have hKleM : K ≤ M :=
         le_iSup₂_of_le (f := fun g (_ : g ∈ oddLayer X) => CFSG.conjugate K g) 1 (one_mem _)
-          (by rw [conjugate_one])
+          (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one])
       by_cases hMK : M = K
       · rw [hMK] at hMcomp
         exact hMcomp
@@ -50,11 +52,11 @@ theorem componentProduct_eq_of_noOther_out {L K : Subgroup H} {t u : H}
       have hKJ : K ≤ J ⊔ CFSG.conjugate J t := by
         rw [← hJeq]
         exact le_iSup₂_of_le (f := fun g (_ : g ∈ oddLayer X) => CFSG.conjugate K g) 1 (one_mem _)
-          (by rw [conjugate_one])
+          (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one])
       have hJK : J ≠ K := by
         intro hJK
         apply hJne
-        rw [hJK, conjugate_eq_of_mem_centralizer htK]
+        rw [hJK, RankThree.GF2n.Parrott.conjugate_eq_self_of_mem_centralizer_derivedJ htK]
       exact hex J hJcomp hKJ hJK
   have hn : (K.subgroupOf X).Normal :=
     normal_of_component_emb hKM htH htK ht2' hCt hΛs hemb
@@ -160,7 +162,7 @@ theorem characteristic_of_outer {L K : Subgroup H} {u : H} (huN : u ∈ normaliz
         exact Subgroup.mul_mem_sup hk hz
       have h1 := Subgroup.commutator_mem_commutator hx' hy'
       have h2 : ⁅(⟨(x : H), x.2.1⟩ : ↥L), (⟨(y : H), y.2.1⟩ : ↥L)⁆ ∈ K.subgroupOf L :=
-        Cover.commutator_self_le _ (Cover.commutator_sup_center_le _ h1)
+        sd_commutator_self_le _ (ComponentClassification.HarrisLit.L35.commutator_sup_center_le _ h1)
       rw [Subgroup.mem_subgroupOf]
       exact Subgroup.mem_subgroupOf.1 h2
   rw [heq]

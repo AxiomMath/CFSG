@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualMatrixTwist
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -39,7 +42,7 @@ theorem eq_eichler_of_commute_rootSylowSub [CharP F 2] (hQ : (polarBilin Q).Nond
   have hγ : γ = 1 := by
     apply eq_one_of_mul_self_eq_one
     have h1 := map_of_mem hZO (P₂.e + P₂.f)
-    rw [hZ', map_smul_eq_sq, map_of_mem (eichler_mem_orthogonalGroup Q P₁.e x₀),
+    rw [hZ', ClassicalGroups.Orthogonal.map_smul_eq_sq, map_of_mem (eichler_mem_orthogonalGroup Q P₁.e x₀),
       QuadraticMap.map_add Q, P₂.Q_e, P₂.Q_f, P₂.polar_ef] at h1
     linear_combination h1
   have hZE : ∀ x, Z x = eichler Q P₁.e x₀ x := fun x => by rw [hZ', hγ, one_smul]
@@ -72,7 +75,7 @@ theorem exists_eq_eichler_of_commute_sylow [Finite F] [CharP F 2] [FiniteDimensi
     (fun _ _ h => LinearEquiv.ext (congrFun h))
   have hR : IsPGroup 2 ((rootSylowSub (Q := Q) P₁.e P₂.e).subgroupOf (orthDerived Q)) :=
     (isPGroup_rootSylowSub (Q := Q) P₁.e P₂.e).comap_subtype
-  obtain ⟨y, hy⟩ := exists_conj_mem_sylow hR U
+  obtain ⟨y, hy⟩ := exists_conj_mem_sylow_of_isPGroup hR U
   have hyO : (y : V ≃ₗ[F] V) ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     Subgroup.commutator_le_self _ y.2
   set Z : V ≃ₗ[F] V := (y : V ≃ₗ[F] V)⁻¹ * g * y with hZdef
@@ -103,10 +106,6 @@ end GeneralRoot
 section Core
 
 variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
-
-theorem coe_commutatorElement' {G : Type*} [Group G] {H : Subgroup G} (a b : H) :
-    ((⁅a, b⁆ : H) : G) = ⁅(a : G), (b : G)⁆ := by
-  simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
 
 variable {S : similarityPairs Q} {hS : S ∈ unitMultiplierPairs Q}
   (e : ↥(pairCentralizer S) ≃* ↥(TauCeti.QuadraticMap.orthogonalGroup (pairDescentForm hS)))

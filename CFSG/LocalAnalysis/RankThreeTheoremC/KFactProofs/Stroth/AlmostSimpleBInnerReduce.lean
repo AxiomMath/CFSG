@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.Adapters.StatedClassicalOrders
 public import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -88,29 +89,6 @@ theorem PClosureOdd.of_mulEquiv {p : ℕ} {L M : Type*} [Group L] [Group M] (e :
 end Transport
 
 section Rank
-
-theorem exists_isElemAbelian_card_sq_of_pRank_eq_two {L : Type*} [Group L] [Finite L] {p : ℕ}
-    (hp : p.Prime) (h : CFSG.Open.pRank p (⊤ : Subgroup L) = 2) :
-    ∃ E : Subgroup L, IsElemAbelian p E ∧ Nat.card E = p ^ 2 := by
-  unfold CFSG.Open.pRank at h
-  set s : Set ℕ := {k | ∃ E : Subgroup L, E ≤ ⊤ ∧ IsElemAbelian p E ∧ Nat.card E = p ^ k} with hs
-  have hne : s.Nonempty := by
-    by_contra hemp
-    rw [Set.not_nonempty_iff_eq_empty] at hemp
-    rw [hemp] at h
-    simp at h
-  have hbdd : BddAbove s := by
-    refine ⟨Nat.card L, ?_⟩
-    rintro k ⟨E, -, -, hk⟩
-    have h1 : Nat.card E ≤ Nat.card L :=
-      Nat.card_le_card_of_injective E.subtype E.subtype_injective
-    have h2 : k < p ^ k := Nat.lt_pow_self hp.one_lt
-    rw [hk] at h1
-    omega
-  have hmem : sSup s ∈ s := Nat.sSup_mem hne hbdd
-  rw [h] at hmem
-  obtain ⟨E, -, hE, hcard⟩ := hmem
-  exact ⟨E, hE, hcard⟩
 
 end Rank
 
@@ -240,18 +218,6 @@ theorem statedClassicalModel_of_twistedA {L : Type} [Group L] (r : ℕ) (q : Tau
     exact h
   · omega
 
-theorem primePower_eq_three {q : TauCeti.PrimePower} (hq : q.card = 3) :
-    q.p = 3 ∧ q.exponent = 1 := by
-  have h1 : q.p ^ q.exponent = 3 := (TauCeti.PrimePower.card_def q).symm.trans hq
-  have hp3 : q.p ∣ 3 := by
-    rw [← h1]
-    exact dvd_pow_self _ q.exponent_pos.ne'
-  have hq3 : q.p = 3 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_three).1 hp3
-  refine ⟨hq3, ?_⟩
-  rw [hq3] at h1
-  have h2 : (3 : ℕ) ^ q.exponent = 3 ^ 1 := by rw [h1]; norm_num
-  exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) h2
-
 theorem false_of_pRank_two_psl_two_seven {L : Type} [Group L] [Finite L] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hrk : CFSG.Open.pRank p (⊤ : Subgroup L) = 2) (q : TauCeti.PrimePower)
     (hq : q.card = 7) (hv : (TauCeti.LieTypeIndex.A 1 q).Valid)
@@ -261,7 +227,7 @@ theorem false_of_pRank_two_psl_two_seven {L : Type} [Group L] [Finite L] {p : �
   have hcard := CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl (k := 1 + 1) (by norm_num) hmod
   rw [hq'] at hcard
   have hL : Nat.card L = 168 := by simpa using hcard
-  obtain ⟨E, -, hEcard⟩ := exists_isElemAbelian_card_sq_of_pRank_eq_two hp hrk
+  obtain ⟨E, -, hEcard⟩ := exists_elemAbelian_sq_of_pRank_eq_two hp hrk
   have hdvd : p ^ 2 ∣ Nat.card L := hEcard ▸ Subgroup.card_subgroup_dvd_card E
   rw [hL] at hdvd
   have hle : p ^ 2 ≤ 168 := Nat.le_of_dvd (by norm_num) hdvd
@@ -277,7 +243,7 @@ theorem isRankTwoSEGroup_of_pRank_two_psu_three_three {L : Type} [Group L] [Fini
   rw [hqp, hqe] at hmod
   have hL : Nat.card L = 6048 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three hmod
-  obtain ⟨E, -, hEcard⟩ := exists_isElemAbelian_card_sq_of_pRank_eq_two hp hrk
+  obtain ⟨E, -, hEcard⟩ := exists_elemAbelian_sq_of_pRank_eq_two hp hrk
   have hdvd : p ^ 2 ∣ Nat.card L := hEcard ▸ Subgroup.card_subgroup_dvd_card E
   rw [hL] at hdvd
   have hpd : p ∣ 6048 := (dvd_pow_self p two_ne_zero).trans hdvd

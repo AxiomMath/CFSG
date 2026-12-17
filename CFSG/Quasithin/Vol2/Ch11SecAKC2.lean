@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11G2Q8CartanW
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts15b
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -44,7 +45,7 @@ theorem factRadicalFixedG2_holds : FactRadicalFixedG2 := by
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have := finite_cayleyGroup (F := K)
   have h4 := four_le_card hn hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU1 := eq_U1_of_isFlagWG hW hf hc0 hc1 hg (by rw [hK]; exact hU)

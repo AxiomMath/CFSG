@@ -32,7 +32,7 @@ theorem ThCyc.kCommutator_complement {k : G} (hkL : k ∈ L) (hkA : ∀ x ∈ A,
     intro x hx
     obtain ⟨hxD, hxt⟩ := hx
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hxt
-    rcases zpow_eq_one_or_self H.sq_t j with h | h
+    rcases rankBound_zpow_cases H.sq_t j with h | h
     · rw [h]
       exact one_mem _
     · rw [h] at hxD
@@ -41,7 +41,7 @@ theorem ThCyc.kCommutator_complement {k : G} (hkL : k ∈ L) (hkA : ∀ x ∈ A,
     refine le_antisymm (sup_le hDC ?_) fun c hc => ?_
     · exact zpowers_le.2 (H.t_mem_inf_centralizer_Aa W W2)
     · obtain ⟨d, hd, e, he, rfl⟩ := hfac c hc
-      exact mul_mem (mem_sup_left hd) (mem_sup_right he)
+      exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right he)
   refine ⟨hsup, hdisj, ?_⟩
   have hcard := H.natCard_Bp_inf_centralizer_Aa W W2
   have ht2 : Nat.card (zpowers t) = 2 := by

@@ -37,7 +37,7 @@ theorem card_entrywiseFixedGroup_E7_dvd {M : Type} [Field M] [Finite M] (σ : M 
     (Nat.card_congr (fixedFieldImageEquiv (τ := Tag.E7) σ).toEquiv).symm
   have h4 : Nat.card (adjointGroup Tag.E7 (fixSubfield σ)) = CFSG.Open.ordE7 q₀ := by
     rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E7, hq₀]
-  obtain ⟨hd2, hdq⟩ := fixedFieldImage_index_dvd_card (τ := Tag.E7) σ
+  obtain ⟨hd2, hdq⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := Tag.E7) σ
   have hdet : Tag.E7.cartan.det.natAbs = 2 := by
     rw [det_cartan_E7]
     rfl
@@ -67,7 +67,7 @@ theorem outerFixedOrderBoundAt_E7 :
         QuotientGroup.quotientBot)
     have hβp : MulAut.congr θ α ^ p = 1 := by rw [← map_pow, hαp, map_one]
     have hβout : MulAut.congr θ α ∉ inner (adjointGroup Tag.E7 F) := fun hin =>
-      hαin ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ α).mp hin)
+      hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
     rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr θ α]
     have hdet : ¬ p ∣ Tag.E7.cartan.det.natAbs := by
       rw [det_cartan_E7]

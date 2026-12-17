@@ -4,24 +4,13 @@ public import Certificates.Data.Kernel.Misc.PairCount
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Basic
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.Misc.PairCount
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw
-
-private theorem bit_eq (a i : Nat) :
-    Bool.rec (motive := fun _ => Nat) (nat_lit 0) (nat_lit 1) (Nat.beq a i) =
-      if a = i then 1 else 0 := by
-  by_cases h : a = i
-  · subst h
-    rw [Nat.beq_refl, ite_eq_left_iff.2 (fun h => absurd rfl h)]
-  · have : Nat.beq a i = false := by
-      cases e : Nat.beq a i
-      · rfl
-      · exact absurd (Nat.eq_of_beq_eq_true e) h
-    rw [this, ite_eq_right_iff.2 (fun h' => absurd h' h)]
 
 private theorem pair_spec {N w K1 K2 : Nat} (hp : pairK N w K1 K2 = true) :
     ∀ x < N, pg w (mask w) K1 x < pg w (mask w) K2 x := by
@@ -70,7 +59,7 @@ theorem cntAt_sound {N w K1 K2 i : Nat} (hp : pairK N w K1 K2 = true) :
     change _ = cntAt n w K1 K2 i +
       Bool.rec (motive := fun _ => Nat) (nat_lit 0) (nat_lit 1) (Nat.beq (pg w (mask w) K1 n) i) +
       Bool.rec (motive := fun _ => Nat) (nat_lit 0) (nat_lit 1) (Nat.beq (pg w (mask w) K2 n) i)
-    rw [bit_eq, bit_eq, ← ih (fun x hx => hl x (Nat.lt_succ_of_lt hx))]
+    rw [nIf_beq_eq_ite, nIf_beq_eq_ite, ← ih (fun x hx => hl x (Nat.lt_succ_of_lt hx))]
     have := hl n (Nat.lt_succ_self n)
     have hn : n ∉ (Finset.range n).filter fun x =>
         i = pg w (mask w) K1 x ∨ i = pg w (mask w) K2 x := by
@@ -78,10 +67,17 @@ theorem cntAt_sound {N w K1 K2 i : Nat} (hp : pairK N w K1 K2 = true) :
     have hc := Finset.card_insert_of_notMem hn
     split_ifs <;> omega
 
-theorem unpack_get {n w P x : Nat} (hx : x < n) : (unpack n w P)[x]! = pg w (mask w) P x := by
-  unfold unpack
-  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-
 end CFSG.KC.Misc.PairCount
 
 end
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2T
+
+public theorem anyLt_true {n : ℕ} {p : ℕ → Bool} (h : CFSG.Sporadic.Schreier.Co3.Native.anyLt n p = true) :
+    ∃ i < n, p i = true := by
+  unfold CFSG.Sporadic.Schreier.Co3.Native.anyLt at h
+  rw [Nat.any_eq_finRange_any, List.any_eq_true] at h
+  obtain ⟨⟨i, hi⟩, -, h⟩ := h
+  exact ⟨i, hi, h⟩
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2T

@@ -5,14 +5,13 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.CatalogueBHeldSmallCore
 
 open scoped LinearAlgebra.Projectivization MatrixGroups
-
-instance three_prime_fact : Fact (Nat.Prime 3) := ⟨by decide⟩
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
@@ -116,12 +115,6 @@ theorem linearAut_solvable_of_projective_card_le_four [Finite (Projectivization 
   exact Group.isSolvable_of_ker_le_range (projectiveAction (K := K) (V := V)).ker.subtype
     projectiveAction (by rw [Subgroup.range_subtype])
 
-theorem projective_line_three_card :
-    Nat.card (Projectivization (ZMod 3) (Fin 2 → ZMod 3)) = 4 := by
-  rw [Projectivization.card_of_finrank_two (ZMod 3) (Fin 2 → ZMod 3)
-    (by simp [Module.finrank_fintype_fun_eq_card])]
-  simp
-
 theorem gl_two_three_solvable :
     Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) := by
   let : Group.IsSolvable ((Fin 2 → ZMod 3) ≃ₗ[ZMod 3] (Fin 2 → ZMod 3)) :=
@@ -129,11 +122,6 @@ theorem gl_two_three_solvable :
   let e := Matrix.GeneralLinearGroup.toLin.trans
     (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 3) (Fin 2 → ZMod 3))
   exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-
-theorem cyclic_automorphism_solvable (H : Type*) [Group H] [IsCyclic H] :
-    Group.IsSolvable (MulAut H) :=
-  Group.isSolvable_of_isSolvable_injective
-    (f := (IsCyclic.mulAutMulEquiv H).toMonoidHom) (IsCyclic.mulAutMulEquiv H).injective
 
 theorem elementaryAbelian_nine_automorphism_solvable (H : Type*) [Group H] [Finite H]
     [CFSG.IsElementaryAbelian 3 H] (hcard : Nat.card H = 9) :

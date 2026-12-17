@@ -9,19 +9,13 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem r925_card_eq_sixty_of_isAlt_five {X : Type} [Group X] (h : IsAlt X 5) :
-    Nat.card X = 60 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 private theorem r925_sixty_dvd_card_of_isPerfA5Cover {X : Type} [Group X] [Finite X]
     (h : IsPerfA5Cover X) : 60 ∣ Nat.card X := by
   obtain ⟨-, Z, hZn, -, he⟩ := h
   have := hZn
   have hcard : Nat.card X = Nat.card (X ⧸ Z) * Nat.card Z :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup Z
-  rw [hcard, r925_card_eq_sixty_of_isAlt_five he]
+  rw [hcard, s15_Three_card_alt_five he]
   exact dvd_mul_right 60 (Nat.card Z)
 
 private theorem r925_im_alt5_hmap {Γ : Type} [Group Γ] [Finite Γ] {Y K M : Subgroup Γ}
@@ -58,7 +52,7 @@ private theorem r925_im_alt5_isAlt
     IsAlt ↥(K.map (toModO3p Γ)) 5 := by
   have hrank : CFSG.Open.pRank 3 (⊤ : Subgroup ↥(K.map (toModO3p Γ))) = 1 := by
     rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (K.map (toModO3p Γ))]
-    exact r925_kbar_pRank h
+    exact r925_kbar_pRank_aux h
   exact r925_alt5_of_dvd hK32 (r925_kbar_kgroup h) (r925_kbar_simple h)
     (r925_kbar_nonabelian h) hrank (r925_im_alt5_card_dvd h hle)
 
@@ -70,7 +64,7 @@ private theorem r925_im_alt5_eq {Γ : Type} [Group Γ] [Finite Γ] {Y K M : Subg
   have h60 : 60 ∣ Nat.card ↥(Y.map (toModO3p Γ)) :=
     r925_sixty_dvd_card_of_isPerfA5Cover hYcover
   refine Subgroup.eq_of_le_of_card_ge (Subgroup.map_mono h.y_le_k) ?_
-  rw [r925_card_eq_sixty_of_isAlt_five hAlt]
+  rw [s15_Three_card_alt_five hAlt]
   exact Nat.le_of_dvd Nat.card_pos h60
 
 theorem r925_im_alt5

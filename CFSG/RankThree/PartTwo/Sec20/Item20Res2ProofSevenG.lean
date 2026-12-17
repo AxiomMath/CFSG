@@ -36,7 +36,7 @@ theorem step207Gen_core
     rw [hφ, QuotientGroup.ker_mk']
     intro x hx
     rw [hY', Subgroup.mem_subgroupOf]
-    exact ⟨x.2, hO2M ((mem_pCore_iff_mem_pCoreOf_two x).mp hx)⟩
+    exact ⟨x.2, hO2M ((Quasithin.szN4_mem_pCore_iff x).mp hx)⟩
   have hYtop : Y'.map φ ≠ ⊤ := by
     intro htop
     apply hLM
@@ -58,7 +58,7 @@ theorem step207Gen_core
     rw [hφ, QuotientGroup.ker_mk']
     intro x hx
     rw [hJ', Subgroup.mem_subgroupOf]
-    exact hOJ ((mem_pCore_iff_mem_pCoreOf_two x).mp hx)
+    exact hOJ ((Quasithin.szN4_mem_pCore_iff x).mp hx)
   have hNJ : Subgroup.normalizer (Bb : Set _) ≤ J'.map φ := by
     set Sb := ((T ⊓ (L ⊓ M)).subgroupOf L).map φ with hSb
     set Q := Subgroup.normalizer (Bb : Set (↥L ⧸ CFSG.pCore 2 ↥L)) with hQ
@@ -75,14 +75,14 @@ theorem step207Gen_core
       omega
     have hTLsyl : CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ (L ⊓ M)) (L ⊓ M) :=
       (hT.sylow.of_le le_sup_left (sup_le hTM inf_le_right)).inf_of_le_normalizer le_sup_right
-        (sup_le (fun t ht => mem_normalizer_inf_of_mem (hTL ht) (Subgroup.le_normalizer (hTM ht)))
+        (sup_le (fun t ht => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTL ht) (Subgroup.le_normalizer (hTM ht)))
           Subgroup.le_normalizer)
     obtain ⟨-, -, hodd⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hTLsyl
     have hkerS : φ.ker ≤ (T ⊓ (L ⊓ M)).subgroupOf L := by
       rw [hφ, QuotientGroup.ker_mk']
       intro x hx
       rw [Subgroup.mem_subgroupOf]
-      have hx' := (mem_pCore_iff_mem_pCoreOf_two x).mp hx
+      have hx' := (Quasithin.szN4_mem_pCore_iff x).mp hx
       exact ⟨hO2T hx', x.2, hO2M hx'⟩
     have hSidx : Sb.relIndex Q = (T ⊓ (L ⊓ M)).relIndex (L ⊓ M) := by
       rw [hSb, ← hY, hY', Subgroup.relIndex_map_map, sup_eq_left.mpr hkerS, sup_eq_left.mpr hkerY,
@@ -129,7 +129,7 @@ theorem step207Gen_core
   have hker : y⁻¹ * ⟨x, hx.1⟩ ∈ φ.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hyx, inv_mul_cancel]
   rw [hφ, QuotientGroup.ker_mk'] at hker
-  have hO := (mem_pCore_iff_mem_pCoreOf_two _).mp hker
+  have hO := (Quasithin.szN4_mem_pCore_iff _).mp hker
   apply hxM
   have : x = (y : G) * ((y⁻¹ * ⟨x, hx.1⟩ : ↥L) : G) := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]

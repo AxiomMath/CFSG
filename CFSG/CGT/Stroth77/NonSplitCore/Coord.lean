@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeHeart
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,8 +11,6 @@ open CFSG.RankThree.PartTwo CFSG.QuasithinUnique Equiv Equiv.Perm
   CFSG.HardMathSupport.Cooperstein.Coordinator CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
 
 abbrev U4 : Type := Fin 4 → ZMod 2
-
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by revert a; decide
 
 @[expose] def lift4 (c : U4) (j : Fin 6) : ZMod 2 :=
   if h : j.val < 4 then c ⟨j.val, h⟩ else if j.val = 4 then c 0 + c 1 + c 2 + c 3 else 0
@@ -24,11 +23,8 @@ theorem lift4_add (c d : U4) : lift4 (c + d) = lift4 c + lift4 d := by
 theorem coordFun_add (x y : Fin 6 → ZMod 2) : coordFun (x + y) = coordFun x + coordFun y := by
   funext i; simp only [coordFun, Pi.add_apply]; ring
 
-theorem mem_evenWeight_iff {x : Fin 6 → ZMod 2} : x ∈ evenWeight 6 ↔ ∑ i, x i = 0 := by
-  rw [evenWeight, AddMonoidHom.mem_ker]; rfl
-
 theorem lift4_mem (c : U4) : lift4 c ∈ evenWeight 6 := by
-  rw [mem_evenWeight_iff]
+  rw [Quasithin.SBc9.mem_evenWeight_six]
   simp only [Fin.sum_univ_succ, lift4, Fin.sum_univ_zero]
   simp
   generalize c 0 = a; generalize c 1 = b; generalize c 2 = d; generalize c 3 = e
@@ -39,13 +35,13 @@ theorem coordFun_lift4 (c : U4) : coordFun (lift4 c) = c := by
 
 theorem lift4_coordFun {x : Fin 6 → ZMod 2} (hx : x ∈ evenWeight 6) (j : Fin 6) :
     lift4 (coordFun x) j = x j + x 5 := by
-  rw [mem_evenWeight_iff] at hx
+  rw [Quasithin.SBc9.mem_evenWeight_six] at hx
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero] at hx
   fin_cases j <;> simp [lift4, coordFun] at hx ⊢
   · generalize x 0 = a at hx ⊢; generalize x 1 = b at hx ⊢; generalize x 2 = d at hx ⊢
     generalize x 3 = e at hx ⊢; generalize x 4 = f at hx ⊢; generalize x 5 = g at hx ⊢
     revert a b d e f g; decide
-  · exact (zmod2_add_self _).symm
+  · exact (two_add_self _).symm
 
 @[expose] def actC (σ : Perm (Fin 6)) : U4 →+ U4 where
   toFun c := coordFun fun i => lift4 c (σ⁻¹ i)
@@ -60,7 +56,7 @@ theorem lift4_coordFun {x : Fin 6 → ZMod 2} (hx : x ∈ evenWeight 6) (j : Fin
     ((AddMonoidHom.mk' coordFun coordFun_add).comp (evenWeight 6).subtype) fun x hx => by
     obtain ⟨c, hc⟩ := exists_forall_eq_of_mem_evenWeightOnes hx
     funext i
-    simp [coordFun, hc, zmod2_add_self]
+    simp [coordFun, hc, two_add_self]
 
 @[expose] noncomputable def uncoord (c : U4) : altHeart 6 := ((⟨lift4 c, lift4_mem c⟩ : evenWeight 6) : altHeart 6)
 

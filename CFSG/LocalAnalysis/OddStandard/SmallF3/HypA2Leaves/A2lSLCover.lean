@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.SectionCard
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Lift
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -32,7 +33,7 @@ theorem a2l_isSLTwoOver_commutator_of_cover (hGA : TBLit.GriessMultipliersOdd)
   have hψ : Function.Surjective ψ := by
     intro h
     have hmem : h ∈ (commutator G).map f := by
-      rw [CentralExtensions.derived_map_eq_top f hf]
+      rw [derived_map_eq_top f hf]
       exact Subgroup.mem_top _
     obtain ⟨g, hg, hgh⟩ := Subgroup.mem_map.mp hmem
     exact ⟨⟨g, hg⟩, hgh⟩
@@ -45,7 +46,7 @@ theorem a2l_isSLTwoOver_commutator_of_cover (hGA : TBLit.GriessMultipliersOdd)
   have hmD : Blueprint.LieModel (↥(commutator G) ⧸ center ↥(commutator G)) .PSL 2 p k :=
     hmH.of_mulEquiv eC.symm
   have hcen : (center H).comap ψ = center ↥(commutator G) :=
-    Quasisimple.center_comap_of_central_kernel ψ hψ hψker
+    comap_center_eq_center ψ hψ hψker
   have hZ2 : IsPGroup 2 ↥(center H) := IsPGroup.of_card (n := 1) (by rw [hZH, pow_one])
   have hker2 : IsPGroup 2 ↥ψ.ker := by
     refine h2.of_injective (⟨⟨fun x => ⟨x.1.1, x.2⟩, rfl⟩, fun x y => rfl⟩ : ↥ψ.ker →* ↥f.ker) ?_

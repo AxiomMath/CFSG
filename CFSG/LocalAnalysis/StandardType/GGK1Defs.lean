@@ -61,3 +61,54 @@ theorem ggK0MainBS_of_cont {Gen : LargeEvenLabel → ℕ → Prop}
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ltrd4a_datum
+    (hB : GGK0MainBS GGKacGenericCl GGMultValidCl)
+    {L : Type} [Group L] [Finite L] {J : Subgroup L} {y : MulAut L}
+    {E : Subgroup (MulAut L)} {labL : LargeEvenLabel}
+    (hΛL : LargeEvenInLambda2 labL)
+    (hgen : GGKacGenericCl labL 3) (hperfL : commutator L = ⊤)
+    (hraw : LargeEvenRawDatum labL (fun R _ I _F =>
+      IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧
+        ∃ θ : L ⧸ Subgroup.center L ≃* R, GGInducedInn E θ I))
+    (hyE : y ∈ E) (hy3 : y ^ 3 = 1)
+    (hcomp : IsComponentOf J (ggAutFixedSubgroup y)) :
+    ∃ D : GGKacDatum, GGMultValidCl labL 3 D ∧ ∃ o ∈ D.orbits,
+      LargeEvenInLambda2 o.lab ∧ GGHasLabel o.lab (J ⧸ Subgroup.center J) := by
+  have hmain := hB 3 labL hΛL hgen _ hraw
+  obtain ⟨R, hRgrp, I, _F, hQR⟩ := largeEvenRawDatum_exists hmain
+  obtain ⟨hsimple, hna, θ, hInd⟩ := hQR.1
+  let ψ : L →* R := θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
+  have hψ : Function.Surjective ψ := by
+    intro r
+    obtain ⟨q, hq⟩ := θ.surjective r
+    obtain ⟨l, hl⟩ := QuotientGroup.mk'_surjective (Subgroup.center L) q
+    refine ⟨l, ?_⟩
+    show θ (QuotientGroup.mk' (Subgroup.center L) l) = r
+    rw [hl]
+    exact hq
+  have hker_le : ψ.ker ≤ Subgroup.center L := by
+    intro l hl
+    rw [MonoidHom.mem_ker] at hl
+    have hl' : θ (QuotientGroup.mk' (Subgroup.center L) l) = 1 := by simpa [ψ] using hl
+    have hl'' : QuotientGroup.mk' (Subgroup.center L) l = 1 :=
+      θ.injective (by simpa using hl')
+    exact (QuotientGroup.eq_one_iff l).mp hl''
+  have hfixsub : ggFixSub y = ggAutFixedSubgroup y := by ext l; rfl
+  have hcomp' : IsComponentOf J (ggFixSub y) := by rw [hfixsub]; exact hcomp
+  have hφ_apply : ∀ l : L, ggInducedAut θ y (ψ l) = ψ (y l) := by
+    intro l
+    change ggInducedAut θ y (θ (l : L ⧸ Subgroup.center L)) =
+      θ ((y l : L) : L ⧸ Subgroup.center L)
+    exact ggInducedAut_apply θ y l
+  have hφ_mem : ggInducedAut θ y ∈ I := hInd y hyE
+  obtain ⟨D, hDval, ha, -⟩ :=
+    hQR.2 L ψ hψ hker_le hperfL y hy3 ⟨ggInducedAut θ y, hφ_mem, hφ_apply⟩
+  obtain ⟨o, ho, hqs, hdvd, hΛo, hHasO⟩ := ha J hcomp'
+  exact ⟨D, hDval, o, ho, hΛo, hHasO⟩
+
+end CFSG.StandardType

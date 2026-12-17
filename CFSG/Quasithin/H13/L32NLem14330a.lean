@@ -15,7 +15,7 @@ variable {G : Type} [Group G]
 omit [Group G] in
 theorem conjugate_inv_mem_iff [Group G] {X : Subgroup G} {m x : G} :
     x ∈ CFSG.conjugate X m⁻¹ ↔ m⁻¹ * x * m ∈ X := by
-  rw [mem_conj_iff, inv_inv]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
 
 theorem conjugate_le_normalizer {T L : Subgroup G} {m : G}
     (hm : m ∈ Subgroup.normalizer (L : Set G)) (hT : T ≤ Subgroup.normalizer (L : Set G)) :
@@ -50,7 +50,7 @@ theorem index_subgroupOf_conjugate {T K : Subgroup G} {m : G} (hm : m ∈ K) :
     ((CFSG.conjugate T m⁻¹).subgroupOf K).index = (T.subgroupOf K).index := by
   have h1 : (CFSG.conjugate T m⁻¹).relIndex (CFSG.conjugate K m⁻¹) = T.relIndex K :=
     Subgroup.relIndex_map_map_of_injective T K (MulAut.conj m⁻¹⁻¹).injective
-  have hK : CFSG.conjugate K m⁻¹ = K := L14328.conjugate_eq_self
+  have hK : CFSG.conjugate K m⁻¹ = K := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer
     (Subgroup.le_normalizer (K.inv_mem hm))
   rw [hK] at h1
   exact h1
@@ -69,7 +69,7 @@ theorem isLocal_of_conjugate {T K : Subgroup G} {m : G} (hm : m ∈ K)
   have h' := isLocal_conjugate (T := CFSG.conjugate T m⁻¹) (K.inv_mem hm) h
   have e : CFSG.conjugate (CFSG.conjugate T m⁻¹) m⁻¹⁻¹ = T := by
     ext x
-    rw [mem_conj_iff, mem_conj_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simp only [inv_inv]
     rw [show m⁻¹ * (m * x * m⁻¹) * m = x by group]
   rwa [e] at h'
@@ -157,12 +157,12 @@ theorem setting1282One_conj {T L V V₁ V₂ : Subgroup G} {n : ℕ}
   hyp := hyp1281One_conj hs.hyp hTV hm
   v1 := isTSub_conj hs.v1 (hs.hyp.hyp.irrPlus.2.2.1 hm)
   v2 := isTSub_conj hs.v2 (hs.hyp.hyp.irrPlus.2.2.1 hm)
-  le := conjugate_mono hs.le _
+  le := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hs.le _
   nonabelian := by
     have hmV : m⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
       (Subgroup.normalizer _).inv_mem (hs.hyp.hyp.irrPlus.2.2.1 hm)
     have e : u128 V (CFSG.conjugate V₁ m⁻¹) = CFSG.conjugate (u128 V V₁) m⁻¹ := by
-      rw [u128, u128, conjugate_conjClosure, conjugate_normalizer, conjugate_eq_self hmV]
+      rw [u128, u128, conjugate_conjClosure, ComponentClassification.UnbalancedCorr.conjugate_normalizer, CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hmV]
     rw [e]
     intro hc
     apply hs.nonabelian

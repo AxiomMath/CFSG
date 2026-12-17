@@ -78,21 +78,12 @@ theorem localRank_subgroup_le {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p
   exact (CFSG.RankThreeEvenClassification.Helpers.pRank_le_card p hp Z).trans
     (Subgroup.card_le_card_group Z)
 
-theorem evenRank_subgroup_le {G : Type*} [Group G] [Finite G] (H : Subgroup G) :
-    evenRank H ≤ evenRank G := by
-  apply csSup_le'
-  rintro _ ⟨p, X, hp, hp2, hX, rfl⟩
-  obtain ⟨Y, hY, hXY⟩ := exists_isTwoLocal_map_subtype_le hX
-  exact ((CFSG.RankThreeEvenClassification.Helpers.pRank_le_map_of_injective p hp H.subtype
-    H.subtype_injective X).trans (CFSG.RankThreeEvenClassification.Helpers.pRank_mono p hp
-      hXY)).trans (CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank p hp hp2 Y hY)
-
 theorem TheoremFourHyp.sectionFourHyp {G : Type} [Group G] [Finite G] (h : TheoremFourHyp G)
     {H : Subgroup G} (hH : H ≠ ⊤) : SectionFourHyp H :=
   ⟨(CFSG.LocalAnalysis.ComponentInitial.k_proper_local
       (CFSG.LocalAnalysis.ComponentInitial.isKProper_of_kProper h.kProper)).1 H
       (lt_top_iff_ne_top.mpr hH),
-    (evenRank_subgroup_le H).trans h.evenRank_eq.le,
+    (PartOne.Sec9A.evenRank_subgroup_le H).trans h.evenRank_eq.le,
     fun p hp h3 => (localRank_subgroup_le hp H).trans_lt (h.localRank_lt p hp h3)⟩
 
 theorem theoremFourTwo_iff {G : Type} [Group G] [Finite G] :
@@ -127,3 +118,27 @@ theorem theorem_four_of_items (h433 : Item433) (h236 : Item236) (h2011 : Item201
     TheoremFourHyp.conclusion h433 h236 h2011 ⟨inferInstance, hnonab, hK, hchar, he, hq⟩
 
 end CFSG.RankThree.PartTwo
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof1711
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem centralizer_ne_top (hG : TheoremFourHyp G) {b : G} (hb : b ≠ 1) :
+    Subgroup.centralizer ({b} : Set G) ≠ ⊤ := by
+  intro htop
+  have : IsSimpleGroup G := hG.isSimpleGroup
+  have hbZ : b ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g =>
+    Subgroup.mem_centralizer_singleton_iff.mp (htop ▸ Subgroup.mem_top g)
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h0 | h1
+  · rw [h0, Subgroup.mem_bot] at hbZ
+    exact hb hbZ
+  · obtain ⟨x, y, hxy⟩ := hG.nonabelian
+    have hy : y ∈ Subgroup.center G := h1 ▸ Subgroup.mem_top y
+    exact hxy (Subgroup.mem_center_iff.mp hy x)
+
+end CFSG.RankThree.PartTwo.Sec17.Proof1711

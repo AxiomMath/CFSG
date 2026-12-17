@@ -37,9 +37,9 @@ theorem card_modEq_fixedBy_four {G X : Type*} [Group G] [MulAction G X] [Finite 
   have hcard : Fintype.card (Function.fixedPoints (φ e)) = Nat.card (MulAction.fixedBy X e) := by
     rw [← Nat.card_eq_fintype_card]
     exact congrArg (fun s : Set X => Nat.card ↥s) hfix
-  have hcompl : Fintype.card (Function.fixedPoints (φ e)) = ((φ e).supportᶜ).card := by
+  have hcompl : Fintype.card (Function.fixedPoints (φ e)) = ((φ e).supportFinsetᶜ).card := by
     rw [Equiv.Perm.card_fixedPoints, Equiv.Perm.sum_cycleType, Finset.card_compl]
-  have hpar := Equiv.Perm.card_compl_support_modEq (p := 2) (n := 1) (σ := φ e)
+  have hpar := Equiv.Perm.card_compl_supportFinset_modEq (p := 2) (n := 1) (σ := φ e)
     (by rw [pow_one]; exact hσ)
   have hle : Fintype.card (Function.fixedPoints (φ e)) ≤ Fintype.card X := by
     rw [hcompl]

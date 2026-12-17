@@ -1,12 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KFactL34FixedPoints
-public import Certificates.Certificate9461
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.L34Transitive
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import Certificates.Kernel.LocalComp.L34F9461
+public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 
 public section
 
@@ -243,7 +244,7 @@ theorem kFactL34FixedPointsGen :
         _ = (zR * zR)⁻¹ := by group
     rw [hx_eq]
     exact (S.subgroupOf R).inv_mem ((S.subgroupOf R).mul_mem hzSR hzSR)
-  obtain ⟨z₀, hz₀S, hz₀3, hz₀1, hgen⟩ := Certificates.certificate9461
+  obtain ⟨z₀, hz₀S, hz₀3, hz₀1, hgen⟩ := CertificateChecks.KernelLC.L34F946.spec9461
   obtain ⟨s, hsS, hsz⟩ := exists_conj_eq_z0 hz₀S hz₀3 hz₀1 hzS hz3 hz1
   let Y' : Subgroup S := Y.map ε.toMonoidHom
   let Yp : Subgroup (Equiv.Perm (Fin 42)) := Y'.map S.subtype

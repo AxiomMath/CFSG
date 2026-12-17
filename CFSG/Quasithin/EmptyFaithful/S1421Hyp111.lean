@@ -37,7 +37,7 @@ theorem charTwo_k1_sup_s (st : Setting1427 T M H K1) : CharTwo (K1 ⊔ sOf T K1)
   have hXH : K1 ⊔ sOf T K1 ≤ H :=
     sup_le (N.le_K.trans (oTwoUpper_le H)) (inf_le_left.trans hTH)
   have hOS : pCoreOf 2 H ≤ sOf T K1 :=
-    le_inf (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hyp.sylow hTH)) N.pCore_le
+    le_inf (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo hyp.sylow hTH)) N.pCore_le
   have hOX : pCoreOf 2 H ≤ pCoreOf 2 (K1 ⊔ sOf T K1) :=
     le_pCoreOf_of_le_normalizer 2 (hOS.trans le_sup_right)
       (hXH.trans (le_normalizer_pCoreOf 2 H)) (pCoreOf_isPGroup 2 H)
@@ -76,7 +76,7 @@ theorem hyp111_of_inputs (h311 : Theorem311) (st : Setting1427 T M H K1)
   have hBorel2 : borelOf (l2Of T H (yOfL22 T M)) (sOf T K1) = s2Of T H (yOfL22 T M) :=
     borelOf_l2_eq h311 st h13
   have hTL : T ≤ Subgroup.normalizer (l2Of T H (yOfL22 T M) : Set G) :=
-    F1.le_normalizer_sup (T_le_normalizer_y hyp) (T_le_normalizer_s2 hyp hTH)
+    A1a.le_normalizer_sup (T_le_normalizer_y hyp) (T_le_normalizer_s2 hyp hTH)
   refine ⟨⟨inferInstance, hyp.sylow.1.to_le sOf_le_T, inf_le_right, ?_, ?_, ?_, ?_⟩,
     ⟨inferInstance, hyp.sylow.1.to_le sOf_le_T, sOf_le_T.trans hTL, ?_, ?_, ?_, hf⟩, h15⟩
   · rw [sOf_inf_K1]
@@ -105,10 +105,20 @@ theorem hyp111_of_inputs (h311 : Theorem311) (st : Setting1427 T M H K1)
     have hXTK : K1 ⊓ Subgroup.normalizer ((T ⊓ K1 : Subgroup G) : Set G) ≤
         Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) :=
       (le_inf hXM hXK).trans N.borel_inf
-    exact F1.le_normalizer_sup hXY (F1.le_normalizer_sup hXO hXTK)
+    exact A1a.le_normalizer_sup hXY (A1a.le_normalizer_sup hXO hXTK)
 
 end Hyp111
 
 end S1421
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S1421
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {H : Subgroup G} {K1 : Subgroup G}
+
+public theorem isPGroup_sOf (st : Setting1427 T M H K1) : IsPGroup 2 (sOf T K1) :=
+  st.hyp.sylow.1.to_le sOf_le_T
+
+end CFSG.Quasithin.S1421

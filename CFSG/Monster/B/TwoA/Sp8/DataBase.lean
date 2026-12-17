@@ -26,3 +26,9 @@ theorem b0_single (i j : Fin 8) :
 theorem Ehat_le_Shat : Ehat ≤ Shat := Ehat_le_Jhat.trans Jhat_le_Shat
 
 end CFSG.Monster.B.TwoA.Sp8
+
+namespace CFSG.Monster.B.TwoA.Sp8
+
+public theorem qPoly_zero : qPoly 0 = 0 := by decide
+
+end CFSG.Monster.B.TwoA.Sp8

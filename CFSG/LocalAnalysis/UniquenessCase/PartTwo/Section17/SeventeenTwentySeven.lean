@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.FourteenFour
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27A
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieCfg
 public import CFSG.RankThree.PartTwo.Sec17.G1724J2
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -214,19 +215,19 @@ theorem psiNQ_surjective {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V₀ V
   obtain ⟨m, hmM, hmy⟩ :=
     (mem_barSub V₀ V h.isElemAbelian D.M (y : MulAut (Vtil V₀ V h.isElemAbelian))).mp y.2
   obtain ⟨n, hn, c, hc, hmn⟩ :=
-    exists_mem_normalizer_mul_of_isSylowIn (cTilde_le_M D.M V₀ V)
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M D.M V₀ V)).1
+    exists_mem_normalizer_mul_of_isSylowIn (c8_cTilde_le D.M V₀ V)
+      ((Subgroup.normal_subgroupOf_iff_le_normalizer (c8_cTilde_le D.M V₀ V)).1
         (cTilde_subgroupOf_normal h.isElemAbelian h.pairFacts.le_normalizer
           h.pairFacts.le_normalizer₀))
       (by
         have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
         have hTsyl : CFSG.Quasithin.IsSylowIn 2 D.T D.M :=
           (CFSG.ABGLocalTools.isSylowOf_iff (p := 2)).1 D.sylowM
-        exact hTsyl.inf_normal (cTilde_le_M D.M V₀ V)
+        exact hTsyl.inf_normal (c8_cTilde_le D.M V₀ V)
           (cTilde_subgroupOf_normal h.isElemAbelian h.pairFacts.le_normalizer
             h.pairFacts.le_normalizer₀))
       (m : G) hmM
-  have hcM : c ∈ D.M := cTilde_le_M D.M V₀ V hc
+  have hcM : c ∈ D.M := c8_cTilde_le D.M V₀ V hc
   have hcS : c ∈ stabTil V₀ V :=
     le_stabTil h.pairFacts.le_normalizer h.pairFacts.le_normalizer₀ hcM
   have hnS : n ∈ stabTil V₀ V :=
@@ -278,7 +279,7 @@ theorem seventeen_twentyseven
       (E3.e3_15_normalizer hTsyl (inf_le_left.trans D.sylowM.le)
         (hTsyl.2.1.to_le inf_le_left) hWS)
   have hL1 : barSub V₀ V hV L ≠ ⊥ := by
-    have hWpow : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+    have hWpow : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
     have hcardW : Nat.card (Vtil V₀ V hV) =
         2 ^ CFSG.Quasithin.rk (⊤ : Subgroup (Vtil V₀ V hV)) := by
       rw [← Subgroup.card_top (G := Vtil V₀ V hV)]

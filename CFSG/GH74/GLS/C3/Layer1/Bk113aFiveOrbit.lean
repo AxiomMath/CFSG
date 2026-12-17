@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkP46Cnt
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -22,7 +23,7 @@ theorem cj_mem_NRConj (s : ↥(normalizer (R : Set G))) (Q' : ↥(NRConj R Q)) :
   refine ⟨g * (s : G)⁻¹, (normalizer _).mul_mem hg ((normalizer _).inv_mem s.2), ?_⟩
   rw [hgQ]
   ext z
-  rw [Th2.mem_cj_iff, mem_conjugate_iff', mem_conjugate_iff']
+  rw [Th2.mem_cj_iff, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have e : g * ((s : G)⁻¹ * z * (s : G)) * g⁻¹ = (g * (s : G)⁻¹) * z * (g * (s : G)⁻¹)⁻¹ := by
     group
   rw [e]
@@ -54,7 +55,7 @@ theorem coe_smul_NRConj (s : ↥(normalizer (R : Set G))) (Q' : ↥(NRConj R Q))
 
 omit [Finite G] in
 theorem NRConj.mem_self : Q ∈ NRConj R Q :=
-  ⟨1, one_mem _, (conjugate_eq_of_mem_normalizer' (one_mem _)).symm⟩
+  ⟨1, one_mem _, (CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (one_mem _)).symm⟩
 
 omit [Finite G] in
 theorem NRConj.isPretransitive :
@@ -66,7 +67,7 @@ theorem NRConj.isPretransitive :
   apply Subtype.ext
   rw [coe_smul_NRConj, h₁, h₂]
   ext z
-  rw [Th2.mem_cj_iff, mem_conjugate_iff', mem_conjugate_iff']
+  rw [Th2.mem_cj_iff, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have e : g₁ * ((g₂⁻¹ * g₁)⁻¹ * z * (g₂⁻¹ * g₁)) * g₁⁻¹ = g₂ * z * g₂⁻¹ := by group
   rw [e]
 
@@ -74,8 +75,8 @@ omit [Finite G] in
 theorem NRConj_le' (hQR : Q ≤ R) (hQ4 : Nat.card ↥Q = 4) {Q' : Subgroup G}
     (hQ' : Q' ∈ NRConj R Q) : Q' ≤ R ∧ Nat.card ↥Q' = 4 := by
   obtain ⟨g, hg, rfl⟩ := hQ'
-  refine ⟨fun z hz => ?_, by rw [card_conjugate', hQ4]⟩
-  have h1 : g * z * g⁻¹ ∈ R := hQR (mem_conjugate_iff'.1 hz)
+  refine ⟨fun z hz => ?_, by rw [Stage1.Thm3.Sec8.conjugate_card, hQ4]⟩
+  have h1 : g * z * g⁻¹ ∈ R := hQR (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hz)
   have h2 := (Subgroup.mem_normalizer_iff.1 ((normalizer _).inv_mem hg) (g * z * g⁻¹)).1 h1
   have e : g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z := by group
   rwa [e] at h2
@@ -86,14 +87,14 @@ theorem NRConj.eq_of_inf_ne_bot
     {g₁ g₂ : G} (hg₁ : g₁ ∈ normalizer (R : Set G)) (hg₂ : g₂ ∈ normalizer (R : Set G))
     (hne : conjugate Q g₁ ⊓ conjugate Q g₂ ≠ ⊥) : conjugate Q g₁ = conjugate Q g₂ := by
   obtain ⟨⟨u, hu⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hne
-  have hu₁ : g₁ * u * g₁⁻¹ ∈ Q := mem_conjugate_iff'.1 hu.1
-  have hu₂ : g₂ * u * g₂⁻¹ ∈ Q := mem_conjugate_iff'.1 hu.2
+  have hu₁ : g₁ * u * g₁⁻¹ ∈ Q := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hu.1
+  have hu₂ : g₂ * u * g₂⁻¹ ∈ Q := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hu.2
   have hhN : g₂ * g₁⁻¹ ∈ normalizer (R : Set G) :=
     (normalizer _).mul_mem hg₂ ((normalizer _).inv_mem hg₁)
   have hne' : Q ⊓ conjugate Q (g₂ * g₁⁻¹) ≠ ⊥ := by
     intro hbot
     have hmem : g₁ * u * g₁⁻¹ ∈ Q ⊓ conjugate Q (g₂ * g₁⁻¹) := by
-      refine ⟨hu₁, mem_conjugate_iff'.2 ?_⟩
+      refine ⟨hu₁, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 ?_⟩
       have e : (g₂ * g₁⁻¹) * (g₁ * u * g₁⁻¹) * (g₂ * g₁⁻¹)⁻¹ = g₂ * u * g₂⁻¹ := by group
       rw [e]
       exact hu₂
@@ -110,11 +111,11 @@ theorem NRConj.eq_of_inf_ne_bot
     apply hne'
     rwa [inf_comm]
   ext z
-  rw [mem_conjugate_iff', mem_conjugate_iff']
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have hiff : ∀ v, v ∈ Q ↔ (g₂ * g₁⁻¹) * v * (g₂ * g₁⁻¹)⁻¹ ∈ Q := by
     intro v
     have := (Subgroup.ext_iff.1 hTI' v)
-    rw [mem_conjugate_iff'] at this
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at this
     exact this.symm
   rw [hiff (g₁ * z * g₁⁻¹)]
   have e : (g₂ * g₁⁻¹) * (g₁ * z * g₁⁻¹) * (g₂ * g₁⁻¹)⁻¹ = g₂ * z * g₂⁻¹ := by group
@@ -132,7 +133,7 @@ theorem eq_P_of_w_normalizes' {P Q : Subgroup G} {w : G} (hCD : CommDisj P Q)
     group
   have hcent : ∀ c ∈ Q₃, w * c * w⁻¹ = c → c = 1 := by
     intro c hc hwc
-    obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hCD.comm (hQ₃R hc)
+    obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm (hQ₃R hc)
     have h1 : w * p * w⁻¹ = p := by
       have e : w * (p * q) * w⁻¹ = (w * p * w⁻¹) * (w * q * w⁻¹) := by group
       rw [e, hwQ' q hq] at hwc
@@ -165,7 +166,7 @@ theorem eq_P_of_w_normalizes' {P Q : Subgroup G} {w : G} (hCD : CommDisj P Q)
     intro q' hq'
     obtain ⟨a', ha'⟩ := hdsurj ⟨q', hq'⟩
     have hq'eq : q' = (a' : G)⁻¹ * (w * a' * w⁻¹) := (congrArg Subtype.val ha').symm
-    obtain ⟨p, hp, q, hq, hpq⟩ := mem_sup_of_commute hCD.comm (hQ₃R a'.2)
+    obtain ⟨p, hp, q, hq, hpq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm (hQ₃R a'.2)
     have hu : p⁻¹ * (w * p * w⁻¹) ∈ P := P.mul_mem (P.inv_mem hp) (hwP p hp)
     have hcomm : q⁻¹ * (p⁻¹ * (w * p * w⁻¹)) * q = p⁻¹ * (w * p * w⁻¹) := by
       have := hCD.comm _ hu q hq
@@ -200,8 +201,8 @@ theorem five_orbit_false {P Q T : Subgroup G} {w : G}
   have hRN : R ≤ N := Subgroup.le_normalizer
   have hRab : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hCD.comm ha
-    obtain ⟨p', hp', q', hq', rfl⟩ := mem_sup_of_commute hCD.comm hb
+    obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm ha
+    obtain ⟨p', hp', q', hq', rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm hb
     calc p * q * (p' * q') = p * (q * p') * q' := by group
       _ = p * (p' * q) * q' := by rw [← hCD.comm p' hp' q hq]
       _ = (p * p') * (q * q') := by group
@@ -209,11 +210,11 @@ theorem five_orbit_false {P Q T : Subgroup G} {w : G}
       _ = p' * (p * q') * q := by group
       _ = p' * (q' * p) * q := by rw [hCD.comm p hp q' hq']
       _ = p' * q' * (p * q) := by group
-  have hwQN : w ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_le (fun q hq => by
+  have hwQN : w ∈ normalizer (Q : Set G) := mem_normalizer_of_forall_conj_mem (fun q hq => by
     have : w * q * w⁻¹ = q := by rw [hwQ q hq]; group
     rw [this]; exact hq)
   have hTQN : T ≤ normalizer (Q : Set G) := fun t ht =>
-    mem_normalizer_of_conj_le (fun q hq => hTQ t ht q hq)
+    mem_normalizer_of_forall_conj_mem (fun q hq => hTQ t ht q hq)
   have hTI' : ∀ g₁ ∈ N, ∀ g₂ ∈ N, conjugate Q g₁ ⊓ conjugate Q g₂ ≠ ⊥ →
       conjugate Q g₁ = conjugate Q g₂ := fun g₁ hg₁ g₂ hg₂ h =>
     NRConj.eq_of_inf_ne_bot R Q hTI hg₁ hg₂ h
@@ -340,13 +341,13 @@ theorem five_orbit_false {P Q T : Subgroup G} {w : G}
     have hX : Fintype.card ↥(NRConj R Q) = 5 := by rw [← Nat.card_eq_fintype_card]; exact hk5
     have hF : Fintype.card {Q' : ↥(NRConj R Q) // σ Q' = Q'} = 2 := by
       rw [← Nat.card_eq_fintype_card]; exact hfix2
-    have hsupp : σ.support.card = 3 := by
+    have hsupp : σ.supportFinset.card = 3 := by
       have h1 := Fintype.card_subtype_compl (fun Q' : ↥(NRConj R Q) => σ Q' = Q')
-      have h2 : σ.support = Finset.univ.filter (fun Q' => ¬ σ Q' = Q') := rfl
-      have h3 : Fintype.card {Q' : ↥(NRConj R Q) // ¬ σ Q' = Q'} = σ.support.card := by
+      have h2 : σ.supportFinset = Finset.univ.filter (fun Q' => ¬ σ Q' = Q') := rfl
+      have h3 : Fintype.card {Q' : ↥(NRConj R Q) // ¬ σ Q' = Q'} = σ.supportFinset.card := by
         rw [h2, Fintype.card_subtype]
       omega
-    exact card_support_eq_three_iff.1 hsupp
+    exact card_supportFinset_eq_three_iff.1 hsupp
   let H : Subgroup (Equiv.Perm ↥(NRConj R Q)) := ρ.range
   have hσH : σ ∈ H := ⟨wN, rfl⟩
   have : MulAction.IsPretransitive ↥H ↥(NRConj R Q) := by
@@ -374,7 +375,7 @@ theorem five_orbit_false {P Q T : Subgroup G} {w : G}
     show ((r • Q' : ↥(NRConj R Q)) : Subgroup G) = (Q' : Subgroup G)
     rw [coe_smul_NRConj]
     have hrN : (r : G) ∈ normalizer ((Q' : Subgroup G) : Set G) :=
-      mem_normalizer_of_conj_le (fun z hz => by
+      mem_normalizer_of_forall_conj_mem (fun z hz => by
         have hzR : z ∈ R := (NRConj_le' R Q hQR hQ4 Q'.2).1 hz
         have : (r : G) * z * (r : G)⁻¹ = z := by
           rw [hRab _ hrR z hzR]; group

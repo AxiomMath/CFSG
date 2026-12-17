@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalField
 import CFSG.Quasithin.Recognition.St84.Gen.SL2InnerAut
 import CFSG.ClassicalGroups.PCoreSection
 import CFSG.Quasithin.Recognition.St84.Gen.AmalVertexLocal
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 

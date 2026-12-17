@@ -87,7 +87,7 @@ theorem nonempty_neighborSet_inter_sphereDistThree
     (cgraph.neighborSet a ∩ sphereDistThree b).Nonempty := by
   obtain ⟨u₀, hu₀⟩ := h3 b
   obtain ⟨a₀, ha₀u, ha₀⟩ := (hloc b u₀ hu₀).2.1
-  obtain ⟨s, hsb, hsa⟩ := exists_cvMul_eq_of_mem_sphereFour ha₀ (mem_sphereFour_comm.1 hb)
+  obtain ⟨s, hsb, hsa⟩ := exists_cvMul_eq_of_mem_sphereFour ha₀ (Amalgam.mem_sphereFour_symm.1 hb)
   refine ⟨cvMul u₀ s, ?_, ?_⟩
   · have h := (cgraph_adj_cvMul a₀ u₀ s).2 (cgraph.adj_symm ha₀u)
     rwa [hsa] at h

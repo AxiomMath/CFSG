@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLTwF4
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeTits
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.LargeReeFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -154,10 +156,6 @@ theorem fixRes_perfect {T : Type} [Group T] [Finite T] (α : MulAut T) :
   unfold CFSG.RankThree.PartOne.Sec66T.fixRes CFSG.inSubgroup
   rw [← Subgroup.map_commutator, hP]
 
-theorem fixRes_le_fixSub {T : Type} [Group T] (α : MulAut T) :
-    CFSG.RankThree.PartOne.Sec66T.fixRes α ≤ CFSG.RankThree.PartOne.Sec66T.fixSub α :=
-  Subgroup.map_subtype_le _
-
 end Perfect
 
 section Family
@@ -195,7 +193,7 @@ theorem twF4NoLocalTwoN {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
       E.map eT.toMonoidHom := by
     set T := CFSG.RankThree.PartOne.Sec66T.fixRes (F4.reeGammaFieldAut K a β) with hT
     have hTfix : T ≤ CFSG.RankThree.PartOne.Sec66T.fixSub (F4.reeGammaFieldAut K a β) :=
-      fixRes_le_fixSub _
+      RankThree.PartOne.FieldFix.fixRes_le_fixSub _
     have hC' : T.map eT.symm.toMonoidHom ≤ FP.fixSub f := by
       rintro _ ⟨x, hx, rfl⟩
       have hx' : F4.reeGammaFieldAut K a β x = x := hTfix hx
@@ -221,7 +219,7 @@ theorem twF4NoLocalTwoN {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
       isSolvable_of_isPGroup_two (hU2.map eT.toMonoidHom)
     have hNL := CFSG.SignalizerFunctorTheorem.CatalogBridge.nonLocalized_tits_of_odd ha hK hp hp2
       hpa β hβord
-    exact hNL _ hU' hsolv (hTE.trans (map_le_normalizer_map eT hN))
+    exact hNL _ hU' hsolv (hTE.trans (map_le_normalizer_map_of_le eT hN))
   exact noLocalTwo_of_coreSub hp hcore hW
 
 theorem i2015NLResTwF4_holds : I2015NLResTwF4 := by

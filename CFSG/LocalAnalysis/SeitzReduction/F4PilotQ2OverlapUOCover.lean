@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapGraphLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,24 +40,6 @@ variable {M M' : Type*} [Group M] [Group M']
       _ = z * ((c : M) * y * (c : M)⁻¹ * y⁻¹) := by group
       _ = ((c : M) * y * (c : M)⁻¹ * y⁻¹) * z := (hz _).symm
 
-theorem commutator_le_centralizer_of_conj_mem_center {H : Subgroup M} {y : M}
-    (hH : ∀ a ∈ H, a * y * a⁻¹ * y⁻¹ ∈ center M) :
-    ⁅H, H⁆ ≤ centralizer ({y} : Set M) := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have hb' : centralConjCommHom H y hH ⟨b, hb⟩ ∈ center M := hH b hb
-  have h1 : centralConjCommHom H y hH ⁅(⟨a, ha⟩ : H), ⟨b, hb⟩⁆ = 1 := by
-    rw [map_commutatorElement, commutatorElement_def,
-      mem_center_iff.1 hb' (centralConjCommHom H y hH ⟨a, ha⟩)]
-    group
-  have h2 : ⁅a, b⁆ * y * ⁅a, b⁆⁻¹ * y⁻¹ = 1 := h1
-  rw [mem_centralizer_singleton_iff]
-  have h3 : ⁅a, b⁆ * y * ⁅a, b⁆⁻¹ = y := by
-    calc ⁅a, b⁆ * y * ⁅a, b⁆⁻¹ = (⁅a, b⁆ * y * ⁅a, b⁆⁻¹ * y⁻¹) * y := by group
-      _ = y := by rw [h2, one_mul]
-  calc ⁅a, b⁆ * y = (⁅a, b⁆ * y * ⁅a, b⁆⁻¹) * ⁅a, b⁆ := by group
-    _ = y * ⁅a, b⁆ := by rw [h3]
-
 variable [Finite M] [Finite M']
 
 theorem map_centralizerPerfectCore_zpowers_of_central (π : M →* M')
@@ -64,19 +49,19 @@ theorem map_centralizerPerfectCore_zpowers_of_central (π : M →* M')
   set C' := (centralizer ((zpowers (π y) : Subgroup M') : Set M')).comap π with hC'
   have hCC' : C ≤ C' := by
     intro m hm
-    rw [hC, centralizer_zpowers_twoLin, mem_centralizer_singleton_iff] at hm
+    rw [hC, centralizer_zpowers_om, mem_centralizer_singleton_iff] at hm
     change π m ∈ centralizer ((zpowers (π y) : Subgroup M') : Set M')
-    rw [centralizer_zpowers_twoLin, mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers_om, mem_centralizer_singleton_iff]
     exact hm.map π
   have hmap : C'.map π = centralizer ((zpowers (π y) : Subgroup M') : Set M') :=
     map_comap_eq_self_of_surjective hπ _
   have hcomm : ⁅C', C'⁆ ≤ C := by
-    rw [hC, centralizer_zpowers_twoLin]
-    apply commutator_le_centralizer_of_conj_mem_center
+    rw [hC, centralizer_zpowers_om]
+    apply commutator_le_centralizer_of_central
     intro a ha
     apply hker
     have ha' : π a ∈ centralizer ((zpowers (π y) : Subgroup M') : Set M') := ha
-    rw [centralizer_zpowers_twoLin, mem_centralizer_singleton_iff] at ha'
+    rw [centralizer_zpowers_om, mem_centralizer_singleton_iff] at ha'
     rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, ha']
     group
   have hcore : perfectCore C' = perfectCore C := by
@@ -88,22 +73,6 @@ theorem map_centralizerPerfectCore_zpowers_of_central (π : M →* M')
     · exact perfectCore_mono hCC'
   rw [centralizerPerfectCore, centralizerPerfectCore, ← hmap, ← CFSG.Quasithin.map_perfectCore,
     hcore]
-
-omit [Finite M] [Finite M'] in
-theorem card_map_cover_of_inf_ker_eq_bot (π : M →* M') {A : Subgroup M} (hA : A ⊓ π.ker = ⊥) :
-    Nat.card (A.map π) = Nat.card A := by
-  have hinj : Function.Injective (π.comp A.subtype) := by
-    intro x y hxy
-    have h1 : π (x : M) = π (y : M) := hxy
-    have h2 : (x : M) * (y : M)⁻¹ ∈ A ⊓ π.ker :=
-      Subgroup.mem_inf.2 ⟨mul_mem x.2 (inv_mem y.2), by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, h1, mul_inv_cancel]⟩
-    rw [hA, mem_bot, mul_inv_eq_one] at h2
-    exact Subtype.ext h2
-  have hr : (π.comp A.subtype).range = A.map π := by
-    rw [MonoidHom.range_comp, range_subtype]
-  rw [← hr]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 omit [Finite M] [Finite M'] in
 theorem centralizer_map_inf_map_of_inf_ker (π : M →* M') {A U : Subgroup M}
@@ -156,12 +125,12 @@ theorem twoGraphModelValues_of_cover {κ : Sp6Kind} {K : Type} [Field K] {M M' :
         Nat.card (centralizer (U : Set M) ⊓ O : Subgroup M) := by
     intro U hU
     rw [centralizer_map_inf_map_of_inf_ker π hOk hU]
-    exact card_map_cover_of_inf_ker_eq_bot π (eq_bot_iff.2 fun x hx => by
+    exact LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot π (eq_bot_iff.2 fun x hx => by
       rw [← hOk]
       exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hx).1).2,
         (Subgroup.mem_inf.1 hx).2⟩)
   refine ⟨?_, fun hg => ?_⟩
-  · rw [hcore, card_map_cover_of_inf_ker_eq_bot π hOk, hV1]
+  · rw [hcore, LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot π hOk, hV1]
   · obtain ⟨h1, h2⟩ := hV2 hg
     refine ⟨?_, ?_⟩
     · rw [hcore, ← Subgroup.map_map, hcard hL, h1]

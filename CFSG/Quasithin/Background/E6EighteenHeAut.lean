@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.E6EighteenHeOut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -46,11 +47,6 @@ theorem card_range_barHomOn (hKq : CFSG.IsQuasisimple ↥K)
   rfl
 
 end BarHomOn
-
-theorem apply_eq_of_conj_comm {S : Type*} [Group S] (hZ : Subgroup.center S = ⊥)
-    {σ : MulAut S} {d : S} (h : MulAut.conj d * σ = σ * MulAut.conj d) : σ d = d := by
-  apply Id2519.conj_injective_of_center_bot hZ
-  rw [← mulAut_mul_conj_mul_inv, ← h, mul_inv_cancel_right]
 
 theorem relIndex_inf_inner_le_two_of_card_outer {S : Type*} [Group S]
     (hOut : Nat.card (Outer S) = 2) (H : Subgroup (MulAut S)) : (H ⊓ inner S).relIndex H ≤ 2 := by
@@ -99,7 +95,7 @@ theorem barHom_eq_one_of_mem_inner
   have huu : Bar.barHom K u * Bar.barHom K u = 1 := by
     rw [← map_mul, show u * u = 1 from Subtype.ext hu2, map_one]
   have hxx : x * x = 1 := by
-    apply Id2519.conj_injective_of_center_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_mul, hx, huu, map_one]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two, hxx]) hx1
@@ -125,22 +121,22 @@ theorem centralizer_le_normalizer_of_isHeQuot {G : Type} [Group G]
   have hKq := BenderBranch.isQuasisimple_of_isComponentIn hK
   intro g hg
   have hAg : CFSG.conjugate A g = A :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.2 (Subgroup.centralizer_le_normalizer _ hg)
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 (Subgroup.centralizer_le_normalizer _ hg)
   have hKg : IsComponentIn (CFSG.conjugate K g) (Subgroup.centralizer (A : Set G)) := by
     have := isComponentIn_conjugate' hK g
     rwa [hAg] at this
   rcases BenderBranch.eq_or_commute_of_isComponentIn hK hKg with heq | hc
-  · exact BenderBranch.conjugate_eq_iff_mem_normalizer.1 heq.symm
+  · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 heq.symm
   exfalso
   have hc' : K ≤ Subgroup.centralizer ((CFSG.conjugate K g : Subgroup G) : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc
   set Eg := CFSG.conjugate E g with hEgdef
-  have hEgK : Eg ≤ CFSG.conjugate K g := BenderBranch.conjugate_mono hEK g
+  have hEgK : Eg ≤ CFSG.conjugate K g := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hEK g
   have hEg3 : IsElemAbelian 3 Eg :=
     CFSG.SectionRank.isElemAbelian_map hE3 (MulAut.conj g⁻¹).toMonoidHom
   have hne : ¬ Eg ≤ E := by
     intro hle
-    have hEg9 : Nat.card Eg = 9 := by rw [hEgdef, BenderBranch.card_conjugate, hE9]
+    have hEg9 : Nat.card Eg = 9 := by rw [hEgdef, LocalAnalysis.GorensteinLyons.card_conjugate_wc, hE9]
     obtain ⟨x, hxE, hx1⟩ : ∃ x ∈ Eg, x ≠ 1 := by
       by_contra hall
       push Not at hall

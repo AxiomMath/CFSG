@@ -43,7 +43,7 @@ theorem sqLeft_mul (x y : PGammaL2 F) : SqLeft (x * y) ↔ (SqLeft x ↔ SqLeft 
   obtain ⟨B, hB⟩ := Matrix.ProjGenLinGroup.mk_surjective y.left
   have hxy : (x * y).left =
       Matrix.ProjGenLinGroup.mk (A * Matrix.GeneralLinearGroup.map x.right.toRingHom B) := by
-    rw [SemidirectProduct.mul_left, ← hA, ← hB, pgl2FieldAut_mk, ← map_mul]
+    rw [SemidirectProduct.mul_left, ← hA, ← hB, Quasithin.H13.pgl2FieldAut_mk614, ← map_mul]
   have hd : ((A * Matrix.GeneralLinearGroup.map x.right.toRingHom B : GL (Fin 2) F) :
       Matrix (Fin 2) (Fin 2) F).det =
       (A : Matrix (Fin 2) (Fin 2) F).det * x.right (B : Matrix (Fin 2) (Fin 2) F).det := by

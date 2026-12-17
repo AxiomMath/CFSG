@@ -90,7 +90,7 @@ private theorem three_dvd_card_of_isL3TwoPow_of_odd {X : Type} [Group X] {n : �
   unfold IsL3TwoPow CFSG.LocalAnalysis.RankThreeUC.AGL81C.IsPSLType at hX
   obtain ⟨e⟩ := hX
   have hF : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n hn0
-  have hmod : 2 ^ n % 3 = 2 := CFSG.two_pow_mod_three_of_odd hn
+  have hmod : 2 ^ n % 3 = 2 := GLTheoremA.T123C.two_pow_mod_three hn
   have hnot : ¬ 3 ∣ 2 ^ n - 1 := by
     intro h
     have h0 : (2 ^ n - 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp h

@@ -47,7 +47,7 @@ theorem eq_one_of_central_two_power {L : Subgroup G} {z : ↥L ⧸ CFSG.pCore 2 
 
 theorem sqtkGroup_quot_pCore {X : Type} [Group X] [Finite X] (hX : SQTKGroup X) :
     SQTKGroup (X ⧸ CFSG.pCore 2 X) :=
-  ⟨sqt_quotient_two_group hX.1 (CFSG.pCore 2 X) CFSG.pCore_isPGroup, kGroup_quotient hX.2 _⟩
+  ⟨sqt_quotient_two_group hX.1 (CFSG.pCore 2 X) CFSG.pCore_isPGroup, SectionRank.IsKGroupCat.quotient hX.2 _⟩
 
 theorem nonempty_quot_mulEquiv_autOn (hcover : AsA36NoOddCover) {L W : Subgroup G}
     (hLN : L ≤ Subgroup.normalizer (W : Set G))

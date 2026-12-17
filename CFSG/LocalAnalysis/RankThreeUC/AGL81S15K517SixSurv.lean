@@ -32,7 +32,7 @@ theorem exists_class_of_two_bad (hS : IsSylowTwoOf S₀ L) (hcov : CoveredByTwo 
         (posUnipotent D).map π' ∧
       ∃ A : Subgroup W, (A = A₁ ∨ A = A₂) ∧ NodeIn (D := D) L A π' a ∧ NodeIn (D := D) L A π' b ∧
         ¬ NodeIn (D := D) L A π' c := by
-  obtain ⟨π', hπ', hT⟩ := exists_borelQuotient_conj hS hbq
+  obtain ⟨π', hπ', hT⟩ := AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.exists_conj_borelQuotient hS hbq
   have hcl : ∀ i, NodeIn (D := D) L A₁ π' i ∨ NodeIn (D := D) L A₂ π' i := fun i =>
     CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.cover_of_borelQuotient hS hcov hπ' hT i
   have key : ∀ {A : Subgroup W}, A ≤ L → CFSG.Open.pRank 3 A ≤ 1 → ∀ {i j : Fin D.rank},

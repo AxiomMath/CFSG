@@ -73,7 +73,7 @@ theorem gsFixedLayer_isPComponent_of_gsWeakCorr (hS : SchreierFor Blueprint.Cata
       Nonempty (gsFixedLayer L b ⧸ pPrimeCore 2 (gsFixedLayer L b) ≃* L ⧸ pPrimeCore 2 L) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨ha, hb, hab, hLa, hL, hMb, hM, hbL, hLb, hTK⟩ := id h
-  have hLaa : conjugate L a = L := UnbalancedCorr.conjugate_eq_self_of_le_centralizer hLa
+  have hLaa : conjugate L a = L := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hLa
   have hKe : ∀ k ∈ L ⊔ conjugate L a, k⁻¹ * b⁻¹ * k * b ∈
       (pPrimeCore 2 (centralizer ({a} : Set G))).map (centralizer ({a} : Set G)).subtype := by
     rw [hLaa, sup_idem]

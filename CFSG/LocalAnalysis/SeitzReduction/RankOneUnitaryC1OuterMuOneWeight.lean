@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterStepLevel
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -59,7 +61,7 @@ theorem muOne_comm_t_of_mem_sup {y r : G} (hy : y ∈ szT₁ L T) (hr : r ∈ V)
   have hyr2 : y * r ^ 2 * y⁻¹ = r ^ 2 := by
     rw [show y * r ^ 2 = r ^ 2 * y from hL.muOne_T₁_comm hS hy (pow_mem hr 2),
       mul_inv_cancel_right]
-  rw [SzC1.comm_t_mul, hσr, hyr2, show y * t * y⁻¹ * t⁻¹ = 1 by rw [hyt]; group, mul_one]
+  rw [comm_t_mul, hσr, hyr2, show y * t * y⁻¹ * t⁻¹ = 1 by rw [hyt]; group, mul_one]
 
 theorem muOne_sq_mul_mul_t {y r : G} (hy : y ∈ szT₁ L T) (hr : r ∈ V) :
     (y * r * t) ^ 2 = y ^ 2 := by
@@ -77,7 +79,7 @@ theorem muOne_sq_mul_mul_t {y r : G} (hy : y ∈ szT₁ L T) (hr : r ∈ V) :
 
 theorem muOne_comm_t_mem_szA₁_of_mem_sup {x : G} (hx : x ∈ szT₁ L T ⊔ V) :
     x * t * x⁻¹ * t⁻¹ ∈ szA₁ (szT₁ L T) := by
-  obtain ⟨y, hy, r, hr, rfl⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) hx
+  obtain ⟨y, hy, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) hx
   have hyt : y * t = t * y := mem_centralizer_iff.mp hS.start.mem_centralizer_szT₁ y hy
   have hσr : r * t * r⁻¹ * t⁻¹ = r ^ 2 := SzC1.comm_eq_sq_of_inv (hS.conf.inv r hr)
   have hr2 := hL.muOne_sq_mem_szA₁_of_mem_V hS hr
@@ -85,7 +87,7 @@ theorem muOne_comm_t_mem_szA₁_of_mem_sup {x : G} (hx : x ∈ szT₁ L T ⊔ V)
     rw [show y * r ^ 2 = r ^ 2 * y from hL.muOne_T₁_comm hS hy (pow_mem hr 2),
       mul_inv_cancel_right]
   have e : y * r * t * (y * r)⁻¹ * t⁻¹ = r ^ 2 := by
-    rw [SzC1.comm_t_mul, hσr, hyr2, show y * t * y⁻¹ * t⁻¹ = 1 by rw [hyt]; group, mul_one]
+    rw [comm_t_mul, hσr, hyr2, show y * t * y⁻¹ * t⁻¹ = 1 by rw [hyt]; group, mul_one]
   rw [e]
   exact hr2
 
@@ -126,7 +128,7 @@ theorem muOne_S_mul {x y : G} (hx : x ∈ U₁) (hy : y ∈ U₁) :
       v ((x * t * x⁻¹ * t⁻¹) ^ 2) + v ((y * t * y⁻¹ * t⁻¹) ^ 2) := by
   have hσy := hL.muOne_comm_t_mem hS (hL.U₁_le hy)
   have hσx := hL.muOne_comm_t_mem hS (hL.U₁_le hx)
-  rw [SzC1.comm_t_mul, (Commute.mul_pow (hS.conf.comm _ (hL.muOne_conj_V hS hx hσy) _ hσx) _),
+  rw [comm_t_mul, (Commute.mul_pow (hS.conf.comm _ (hL.muOne_conj_V hS hx hσy) _ hσx) _),
     conj_pow, hL.muOne_conj_szA₁ hS hx (hL.muOne_sq_mem_szA₁_of_mem_V hS hσy),
     hc.mul _ (hL.muOne_sq_mem_szA₁_of_mem_V hS hσy) _ (hL.muOne_sq_mem_szA₁_of_mem_V hS hσx),
     add_comm]
@@ -187,10 +189,10 @@ theorem muOne_exists_comm_t_eq (hμV : ¬ U₁ ≤ centralizer (V : Set G))
       inv_mul_cancel]
   obtain ⟨w, hw, hw2⟩ := SzC1.exists_sq_eq_of_pow_eq_one (k := 1) hS.conf.comm hS.conf.omega
     hS.conf.pow (by rw [hA₁card, hS.conf.card]) (mul_mem (inv_mem hσ) hr) h1
-  have hwU₁ : w ∈ U₁ := hL.sup_le_U₁ (mem_sup_right hw)
+  have hwU₁ : w ∈ U₁ := hL.sup_le_U₁ (Subgroup.mem_sup_right hw)
   refine ⟨w * y₀, mul_mem hwU₁ hy₀, ?_⟩
   have hc1 : w * σ₀ * w⁻¹ = σ₀ := by rw [hS.conf.comm w hw σ₀ hσ, mul_inv_cancel_right]
-  rw [SzC1.comm_t_mul, ← hσ₀, SzC1.comm_eq_sq_of_inv (hS.conf.inv w hw), hc1, ← hw2]
+  rw [comm_t_mul, ← hσ₀, SzC1.comm_eq_sq_of_inv (hS.conf.inv w hw), hc1, ← hw2]
   group
 
 theorem muOne_chi_mul_left {x x' : G} (hx : x ∈ U₁) (hx' : x' ∈ U₁) {r : G} (hr : r ∈ V) :
@@ -230,7 +232,7 @@ theorem muOne_B_mul_right {x y y' : G} (hx : x ∈ U₁) (hy : y ∈ U₁) (hy' 
   have hχA : ((y' * t * y'⁻¹ * t⁻¹)⁻¹ * (y * (y' * t * y'⁻¹ * t⁻¹) * y⁻¹))⁻¹ *
       (x * ((y' * t * y'⁻¹ * t⁻¹)⁻¹ * (y * (y' * t * y'⁻¹ * t⁻¹) * y⁻¹)) * x⁻¹) = 1 := by
     rw [hL.muOne_conj_szA₁ hS hx hcA, inv_mul_cancel]
-  rw [SzC1.comm_t_mul, hL.muOne_chi_mul_right hS hc hx ha hb, e1,
+  rw [comm_t_mul, hL.muOne_chi_mul_right hS hc hx ha hb, e1,
     hL.muOne_chi_mul_right hS hc hx hb' (hS.conf.le hcA), hχA, mul_one,
     hc.mul _ (hL.conj_V₁ x hx _ hb') _ (hL.conj_V₁ x hx _ hb), add_comm]
 
@@ -245,7 +247,7 @@ theorem muOne_B_eq_zero_left {x : G} (hx : x ∈ U₁) (h0 : v ((x * t * x⁻¹ 
 theorem muOne_B_eq_zero_right {y : G} (hy : y ∈ U₁) (h0 : v ((y * t * y⁻¹ * t⁻¹) ^ 2) = 0)
     {x : G} (hx : x ∈ U₁) :
     v ((y * t * y⁻¹ * t⁻¹)⁻¹ * (x * (y * t * y⁻¹ * t⁻¹) * x⁻¹)) = 0 := by
-  obtain ⟨y₀, hy₀, r, hr, rfl⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS)
+  obtain ⟨y₀, hy₀, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS)
     (hL.muOne_mem_sup_of_S_eq_zero hS hc hy h0)
   rw [hL.muOne_comm_t_of_mem_sup hS hy₀ hr, sq, hL.muOne_chi_mul_right hS hc hx hr hr, ← sq,
     hc.sq_eq_one (hL.conj_V₁ x hx r hr), hc.v_one]
@@ -313,7 +315,7 @@ theorem muOne_sq_mem_V {x : G} (hx : x ∈ U₁) : x ^ 2 ∈ V := by
   obtain ⟨-, -, -, -, -, hA₁2, -⟩ := hS.start.facts_of_card_sylow hS.card_sylow
   have hS0 : v ((x * x * t * (x * x)⁻¹ * t⁻¹) ^ 2) = 0 := by
     rw [hL.muOne_S_mul hS hc hx hx, CharTwo.add_self_eq_zero]
-  obtain ⟨y, hy, r, hr, hyr⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS)
+  obtain ⟨y, hy, r, hr, hyr⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS)
     (hL.muOne_mem_sup_of_S_eq_zero hS hc (mul_mem hx hx) hS0)
   have hcent : ∀ y₀ ∈ szT₁ L T, y₀ * (x * x) = x * x * y₀ := by
     intro y₀ hy₀
@@ -346,7 +348,7 @@ theorem muOne_sq_mem_szA₁ (hμV : ¬ U₁ ≤ centralizer (V : Set G))
     (hx : x ∈ U₁) : x ^ 2 ∈ szA₁ (szT₁ L T) := by
   by_cases hSx : v ((x * t * x⁻¹ * t⁻¹) ^ 2) = 0
   · obtain ⟨-, -, -, hsqT, -, -, -⟩ := hS.start.facts_of_card_sylow hS.card_sylow
-    obtain ⟨y, hy, r, hr, rfl⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS)
+    obtain ⟨y, hy, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS)
       (hL.muOne_mem_sup_of_S_eq_zero hS hc hx hSx)
     rw [(Commute.mul_pow (hL.muOne_T₁_comm hS hy hr) 2)]
     exact mul_mem (hsqT y hy) (hL.muOne_sq_mem_szA₁_of_mem_V hS hr)
@@ -366,7 +368,7 @@ theorem muOne_mem_V_of_sq_eq_one (hμV : ¬ U₁ ≤ centralizer (V : Set G))
     rw [e1, h2, mul_one]
     exact inv_mem hu2
   have hmem := hL.muOne_mem_sup_of_comm_t_mem_szA₁ hS (inv_mem hu) hσ
-  obtain ⟨y, hy, r, hr, hyr⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS)
+  obtain ⟨y, hy, r, hr, hyr⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS)
     (by simpa using inv_mem hmem)
   rw [← hyr, hL.muOne_sq_mul_mul_t hS hy hr] at h2
   rw [← hyr]
@@ -395,7 +397,7 @@ theorem muOne_mem_sup_of_conj (hμV : ¬ U₁ ≤ centralizer (V : Set G))
     calc (w⁻¹ * g) * t = w⁻¹ * (g * t * g⁻¹) * g := by group
       _ = w⁻¹ * (w * t * w⁻¹) * g := by rw [e]
       _ = t * (w⁻¹ * g) := by group
-  have hwP : w ∈ P := hUP (mem_sup_left (hL.U₁_le hw))
+  have hwP : w ∈ P := hUP (Subgroup.mem_sup_left (hL.U₁_le hw))
   have hH : T ⊔ zpowers (w⁻¹ * g) ≤ centralizer ({t} : Set G) :=
     sup_le hS.start.le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hc'))
   have hHP : T ⊔ zpowers (w⁻¹ * g) ≤ P :=
@@ -403,9 +405,9 @@ theorem muOne_mem_sup_of_conj (hμV : ¬ U₁ ≤ centralizer (V : Set G))
   have heq := hTsyl.eq_of_le le_sup_left hH (hP2.to_le hHP)
   have hwgT : w⁻¹ * g ∈ T := by
     rw [← heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   rw [show g = w * (w⁻¹ * g) by group]
-  exact mul_mem (mem_sup_left (hL.U₁_le hw)) (mem_sup_right hwgT)
+  exact mul_mem (Subgroup.mem_sup_left (hL.U₁_le hw)) (Subgroup.mem_sup_right hwgT)
 
 end Coords
 

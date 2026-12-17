@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie9
+import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -48,8 +51,8 @@ theorem exists_heisPair (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ :
     rw [← map_pow, diagTau_pow_three hτ, map_one])
   have hc3 : cM ^ 3 = 1 := Subtype.ext (by
     change ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) ^ 3 = 1
-    rw [← map_pow, cycThree_pow_three, map_one])
-  have hd1 : dM ≠ 1 := fun h => mk_diagTau_ne_one hτ hτ1 (congrArg Subtype.val h)
+    rw [← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one])
+  have hd1 : dM ≠ 1 := fun h => Sec14.L3PGL.mk_d_ne_one hτ hτ1 (congrArg Subtype.val h)
   have hc1 : cM ≠ 1 := by
     intro h
     have h' : ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) = 1 := congrArg Subtype.val h
@@ -89,7 +92,7 @@ theorem pow_three_eq_one_of_projImage [Finite K] (hK : PiField π p f K)
   obtain ⟨dM, cM, -, -, hdc, hdo, hco, hcd⟩ := exists_heisPair hK hq hτ hτ1
   set E := Subgroup.zpowers dM ⊔ Subgroup.zpowers cM with hE
   have hE9 : Nat.card E = 9 := by
-    rw [hE, Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [hE, Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   have hEexp : ∀ x ∈ E, x ^ 3 = 1 := by
@@ -128,7 +131,7 @@ theorem ks1917Lie3Sylow : KS1917Lie3Sylow := by
   have h9 : (Nat.card X).factorization 3 = 2 :=
     Sec13.Item138Proof.factorization_card_three_eq_two he hiso (by omega)
   refine ⟨by rw [Sylow.card_eq_multiplicity, h9]; norm_num, ?_⟩
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have := hK.finite
   have h9' : (Nat.card (projImage (slPi π 3 (p ^ e) K))).factorization 3 = 2 := by
     rw [← Nat.card_congr φ.toEquiv, h9]
@@ -148,7 +151,7 @@ theorem ks1917Lie3Fusion : KS1917Lie3Fusion := by
   obtain ⟨hS9, hS3⟩ := ks1917Lie3Sylow X p e he hiso h91 h98 S
   have h9 : (Nat.card X).factorization 3 = 2 :=
     Sec13.Item138Proof.factorization_card_three_eq_two he hiso (by omega)
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have := hK.finite
   have : Finite (ProjGenLinGroup (Fin 3) K) := by
     unfold ProjGenLinGroup
@@ -160,7 +163,7 @@ theorem ks1917Lie3Fusion : KS1917Lie3Fusion := by
   obtain ⟨dM, cM, hdM, hcM, hdc, hdo, hco, hcd⟩ := exists_heisPair hK hq hτ hτ1
   set E := Subgroup.zpowers dM ⊔ Subgroup.zpowers cM with hE
   have hE9 : Nat.card E = 9 := by
-    rw [hE, Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [hE, Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   set S₀ := Sylow.ofCard E (by rw [hE9, h9M]; norm_num) with hS₀
@@ -207,7 +210,7 @@ theorem ks1917Lie3Fusion : KS1917Lie3Fusion := by
     have h2 := congrArg (fun w => k⁻¹ * w * k) h1
     simpa [mul_assoc] using h2
   have hsup9 : Nat.card (Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ : Subgroup X) = 9 := by
-    rw [Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hx₂o hx₂x₁ (by
+    rw [Sec20.Res7.card_sup_zpowers _ hx₂o hx₂x₁ (by
       rintro _ ⟨j, rfl⟩
       exact ((Commute.zpow_left hx₁₂ j).eq)), Nat.card_zpowers, hx₁,
       MulEquiv.orderOf_eq, ← MulAut.conj_apply, MulEquiv.orderOf_eq, hdo]

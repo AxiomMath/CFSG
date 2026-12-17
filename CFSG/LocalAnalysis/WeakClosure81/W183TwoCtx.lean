@@ -126,7 +126,7 @@ theorem tail1812Two_setting (hB : ListBNonabelian) {g : G}
       congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
     exact ⟨⟨x, MonoidHom.mem_ker.mpr hx1⟩, rfl⟩
   have hleRad : R.comap π ≤ CFSG.solvableRadical ↥H :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+    Timmesfeld.Bridge.le_solvableRadical'
       (Subgroup.Normal.comap hR π) hcomapSolv
   have hmapLe : (R.comap π).map H.subtype ≤ kerMV V H := by
     rw [← hOK]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,11 +17,6 @@ open scoped commutatorElement
 section Final
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem subgroupOf_le_subgroupOf {A A' H : Subgroup G} (h : A ≤ A') : A.subgroupOf H ≤ A'.subgroupOf H := by
-  intro t ht
-  exact Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 ht))
 
 omit [Finite G] in
 theorem commutator_ne_bot_of_map {H : Subgroup G} {M T : Subgroup ↥H} {A C : Subgroup G}
@@ -51,7 +49,7 @@ theorem i173At_of_facts (hN : I173FactNoncyc) (hA : I173FactA) (hD : I173FactD) 
     intro y hy
     rw [Set.mem_singleton_iff] at hy
     rw [hy]
-    exact isElemAbelian_commute hBel hxB hb'
+    exact RankThreeUC.S15.tiPair_comm hBel hxB hb'
   have hBNt : B ≤ Subgroup.normalizer (B : Set G) ⊓ Subgroup.centralizer ({x} : Set G) :=
     le_inf Subgroup.le_normalizer hBC
   obtain ⟨H, hH⟩ : ∃ H : Subgroup G, L ⊔ (Subgroup.normalizer (B : Set G) ⊓
@@ -87,9 +85,9 @@ theorem i173At_of_facts (hN : I173FactNoncyc) (hA : I173FactA) (hD : I173FactD) 
       (⁅T, B.subgroupOf H⁆ : Subgroup ↥H) ≠ ⊥ := by
     obtain ⟨T₀, hT₀L, hT₀2, hT₀B, hT₀c⟩ := hb
     have hT₀H : T₀ ≤ H := hT₀L.trans hLH
-    refine ⟨T₀.subgroupOf H, subgroupOf_le_subgroupOf hT₀L, S265.isPGroup_subgroupOf' hT₀2 hT₀H, ?_, ?_⟩
+    refine ⟨T₀.subgroupOf H, subgroupOf_le20 hT₀L, MovingAround.Lemma114Layer.isPGroup_subgroupOf_of_le hT₀2 hT₀H, ?_, ?_⟩
     · intro b hb''
-      exact (mem_normalizer_subgroupOf_iff hT₀H b).2 (hT₀B (Subgroup.mem_subgroupOf.1 hb''))
+      exact (kg7One_mem_normalizer_iff hT₀H b).2 (hT₀B (Subgroup.mem_subgroupOf.1 hb''))
     · exact commutator_ne_bot_of_map (Subgroup.map_subgroupOf_eq_of_le hT₀H)
         (Subgroup.map_subgroupOf_eq_of_le hBH) hT₀c
   have hc' : ∃ T : Subgroup ↥H, T ≤ L.subgroupOf H ∧ IsPGroup 2 T ∧
@@ -100,17 +98,17 @@ theorem i173At_of_facts (hN : I173FactNoncyc) (hA : I173FactA) (hD : I173FactD) 
         Subgroup.centralizer ({(⟨x, hxH⟩ : ↥H)} : Set ↥H)), T⁆ : Subgroup ↥H) ≠ ⊥ := by
     obtain ⟨T₀, hT₀L, hT₀2, hT₀C, hT₀c⟩ := hc
     have hT₀H : T₀ ≤ H := hT₀L.trans hLH
-    refine ⟨T₀.subgroupOf H, subgroupOf_le_subgroupOf hT₀L, S265.isPGroup_subgroupOf' hT₀2 hT₀H, ?_, ?_⟩
+    refine ⟨T₀.subgroupOf H, subgroupOf_le20 hT₀L, MovingAround.Lemma114Layer.isPGroup_subgroupOf_of_le hT₀2 hT₀H, ?_, ?_⟩
     · apply sup_le
       · intro g hg
-        apply (mem_normalizer_subgroupOf_iff hT₀H g).2
+        apply (kg7One_mem_normalizer_iff hT₀H g).2
         have hgm : (g : G) ∈ closureIn K (Subgroup.normalizer (B : Set G) ⊓
             Subgroup.centralizer ({x} : Set G)) := by
           rw [← hclos]
           exact Subgroup.mem_map_of_mem _ hg
         exact hT₀C (Subgroup.mem_sup_left hgm)
       · intro b hb''
-        exact (mem_normalizer_subgroupOf_iff hT₀H b).2
+        exact (kg7One_mem_normalizer_iff hT₀H b).2
           (hT₀C (Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.1 hb'')))
     · exact commutator_ne_bot_of_map hclos (Subgroup.map_subgroupOf_eq_of_le hT₀H) hT₀c
   have hcfg : Cfg173 p (L.subgroupOf H) (B.subgroupOf H)
@@ -150,7 +148,7 @@ theorem i173At_of_facts (hN : I173FactNoncyc) (hA : I173FactA) (hD : I173FactD) 
         simp
       exact gLAIsBmax_subgroupOf hp hBmax hBH hT₀H hT₀2 hT1 hT₀B
     · show p ^ 4 ≤ Nat.card ↥(B.subgroupOf H)
-      rw [Y10F.card_subgroupOf hBH]
+      rw [toAConfig_aux_card hBH]
       exact h4
     · intro h
       apply hx1
@@ -158,7 +156,7 @@ theorem i173At_of_facts (hN : I173FactNoncyc) (hA : I173FactA) (hD : I173FactD) 
       simpa using this
     · intro b' hb''
       show b' ∈ Subgroup.centralizer ((L.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔ _
-      rw [S172.mem_centralizer_subgroupOf_iff hLH, S172.mem_zpowers_subtype_iff]
+      rw [Quasithin.E2.mem_centralizer_subgroupOf_iff₄ hLH, smallSub_mem_zpowers_sub]
       exact hcent (b' : G) (Subgroup.mem_subgroupOf.1 hb'')
     · have hDH' : (D.subgroupOf H).map H.subtype = D := Subgroup.map_subgroupOf_eq_of_le hDH
       have key : GLAStdSubPre p ((B.subgroupOf H).map H.subtype) ((⟨x, hxH⟩ : ↥H) : G)

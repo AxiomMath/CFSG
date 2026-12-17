@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Template
 import CFSG.LieType.ChevTwo.OppCl.SL
 import CFSG.LieType.ChevTwo.OppCl.Toolkit
+import CFSG.Shared.LieType.ChevTwo.OppCl.ToolkitAutLift
 
 public section
 
@@ -123,7 +124,7 @@ theorem radRigid_PSL (core : RigidSLCore) (hn : 3 ≤ n) :
     (fun p hp hp2 => rigidProp_SL n core p hp hp2)
   intro p hp hp2 R hR
   have : Fact p.Prime := ⟨hp⟩
-  exact autLift_of_induced (fun _ => True) trivial (fun _ _ _ _ => trivial) (fun _ _ => trivial)
+  exact TK.autLift_of_induced (fun _ => True) trivial (fun _ _ _ _ => trivial) (fun _ _ => trivial)
     p R hR (induced_PSL n F hn p hp2 R hR)
 
 end SL

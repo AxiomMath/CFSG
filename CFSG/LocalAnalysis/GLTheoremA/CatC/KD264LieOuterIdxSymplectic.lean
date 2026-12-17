@@ -71,7 +71,7 @@ private theorem idxCoreAt_fieldAut_C {r p : ℕ} {K : Type} [Field K] [Finite K]
     rw [hTeq] at ht ⊢
     exact mul_mem (mul_mem hf ht) (inv_mem hf)
   · exact ⟨(QuotientGroup.quotientMulEquivOfEq
-      (CFSG.Walter.center_eq_bot_of_isSimpleGroup ⟨hHnc.choose, hHnc.choose_spec.choose,
+      (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot ⟨hHnc.choose, hHnc.choose_spec.choose,
         hHnc.choose_spec.choose_spec⟩)).trans QuotientGroup.quotientBot |>.trans
       (eH.symm.trans eCat)⟩
   · refine Or.inl ⟨rfl, ?_⟩
@@ -170,9 +170,9 @@ private theorem idxCoreAt_fieldAut_B_two_two {p : ℕ} {K : Type} [Field K] [Fin
         Subgroup.normalizer (subfieldFixedGroup K 2 σ : Set (StatedProj (StatedSp 2 K))) := by
       rw [hJN]
       exact Subgroup.le_normalizer
-    have h := CFSG.GroupTheory.FT63ChII.le_normalizer_commutator
-      (H₁ := subfieldFixedGroup K 2 σ) (H₂ := subfieldFixedGroup K 2 σ)
-      (K := fixSubgroup (fieldAut 2 K σ)) hle hle
+    have h := le_normalizer_commutator_of_le_normalizer₂
+      (A := subfieldFixedGroup K 2 σ) (B := subfieldFixedGroup K 2 σ)
+      (C := fixSubgroup (fieldAut 2 K σ)) hle hle
     intro f hf t ht
     exact (Subgroup.mem_normalizer_iff.1 (h hf) t).1 ht
   exact ⟨⁅subfieldFixedGroup K 2 σ, subfieldFixedGroup K 2 σ⁆, hTle,
@@ -195,7 +195,7 @@ private theorem idxCoreAt_fieldAut_B_two_three {p : ℕ} {K : Type} [Field K] [F
     MonoidHom.ofInjective (subfieldSpProj_injective (r := 2) (by norm_num) _)
   obtain ⟨eCat⟩ := nonempty_mulEquiv_lie_u42 hk3
   have hcenter : Subgroup.center ↥(subfieldFixedGroup K 2 σ) = ⊥ :=
-    CFSG.Walter.center_eq_bot_of_isSimpleGroup hHnc
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hHnc
   have hiso : ↥(subfieldFixedGroup K 2 σ) ⧸
       Subgroup.center ↥(subfieldFixedGroup K 2 σ) ≃*
       (TauCeti.CFSGIndex.lie u42Index).Group :=
@@ -241,7 +241,7 @@ private theorem idxCoreAt_fieldAut_B_two_generic {p : ℕ} {K : Type} [Field K] 
     MonoidHom.ofInjective (subfieldSpProj_injective (r := 2) (by norm_num) _)
   obtain ⟨eCat⟩ := nonempty_mulEquiv_lie_B2_of_statedProj hv₀ hq₀card.symm
   have hcenter : Subgroup.center ↥(subfieldFixedGroup K 2 σ) = ⊥ :=
-    CFSG.Walter.center_eq_bot_of_isSimpleGroup hHnc
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hHnc
   have hiso : ↥(subfieldFixedGroup K 2 σ) ⧸
       Subgroup.center ↥(subfieldFixedGroup K 2 σ) ≃*
       (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.B 2 q₀, hv₀⟩).Group :=
@@ -284,7 +284,7 @@ private theorem idxCoreAt_fieldAut_B_three {r p : ℕ} {K : Type} [Field K] [Fin
     MonoidHom.ofInjective (subfieldSpProj_injective (r := r) (by omega) _)
   obtain ⟨eCat⟩ := nonempty_mulEquiv_lie_B_of_statedProj hv₀ hq₀2 hr3 hq₀card.symm
   have hcenter : Subgroup.center ↥(subfieldFixedGroup K r σ) = ⊥ :=
-    CFSG.Walter.center_eq_bot_of_isSimpleGroup hHnc
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hHnc
   have hiso : ↥(subfieldFixedGroup K r σ) ⧸
       Subgroup.center ↥(subfieldFixedGroup K r σ) ≃*
       (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.B r q₀, hv₀⟩).Group :=
@@ -438,7 +438,7 @@ theorem outerIdxAt_B_PSp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   · subst hr2
     let d : TauCeti.ValidLieTypeIndex := ⟨TauCeti.LieTypeIndex.B 2 q, hv⟩
     let K := ↥d.fixedField
-    have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+    have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
     let eT := CFSG.QuasithinUnique.SQTK.typeB2GroupEquivStatedProj q hv
     let eN := e.trans eT
     have : Finite (StatedProj (StatedSp 2 K)) := Finite.of_equiv S eN.toEquiv
@@ -458,7 +458,7 @@ theorem outerIdxAt_B_PSp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       · exact h
     let d : TauCeti.ValidLieTypeIndex := ⟨TauCeti.LieTypeIndex.B r q, hv⟩
     let K := ↥d.fixedField
-    have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+    have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
     let eT := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj r q hv
       hq2 hr3
     let eN := e.trans eT

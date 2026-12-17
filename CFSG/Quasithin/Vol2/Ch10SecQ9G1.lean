@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.G64ProofBasic
 public import CFSG.Quasithin.Vol2.Ch10SecB6C23
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -76,7 +79,7 @@ theorem oddCoreOf_eq_bot (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38F
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((c.pCoreOf_fsuM_le.trans c.R_le).trans (SecB.le_normalizer_oddCoreOf' H))
   have hinf : pCoreOf 2 (fsuM T L) ⊓ A37.oddCoreOf H = ⊥ :=
-    SecB.inf_eq_bot_of_two_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
+    inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
       (SecB.odd_card_oddCoreOf H)
   have hc : ⁅pCoreOf 2 (fsuM T L), A37.oddCoreOf H⁆ = ⊥ := le_bot_iff.mp (hinf ▸ le_inf h1 h2)
   have hOC : A37.oddCoreOf H ≤ Subgroup.centralizer (pCoreOf 2 (fsuM T L) : Set G) :=
@@ -96,7 +99,7 @@ theorem hypC23Cat (hK : LocalSQTK G) (h331 : Stmt3_3_1) (h37 : Vol2Native.A37For
   have hQH : Q ≤ H := c.pcore.trans c.R_le
   have hL0TN : fsuL0 T L ⊔ T ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
-  have hNQ := SecB.normalizer_le_fsuM_of_L0T h331 hyp hQp hQ1 hL0TN
+  have hNQ := SecB.C11AmS.normalizer_le_fsuM h331 hyp hQp hQ1 hL0TN
   have hT : IsSylowTwoOf T (fsuM T L) :=
     CFSG.Quasithin.isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow (SecA.le_fsuM T L)
   have h427 := a4_2_7 (eq_oTwoUpper_of_perfect (SecB.fsuL0_perfect' h37 h38 hyp))
@@ -125,10 +128,10 @@ theorem hypC23Cat (hK : LocalSQTK G) (h331 : Stmt3_3_1) (h37 : Vol2Native.A37For
   ·
     refine iSup₂_le fun C hCQ => iSup₂_le fun hC1 hCc => ?_
     have hCN : Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-      have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := Q) (C.subgroupOf Q)
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := Q) (C.subgroupOf Q)
       rwa [Subgroup.map_subgroupOf_eq_of_le hCQ] at h
-    exact le_inf (inf_le_right.trans (SecB.normalizer_le_fsuM_of_L0T h331 hyp (hQp.to_le hCQ)
+    exact le_inf (inf_le_right.trans (SecB.C11AmS.normalizer_le_fsuM h331 hyp (hQp.to_le hCQ)
       hC1 (hL0TN.trans hCN))) inf_le_left
   ·
     exact B6.isSylowTwoOf_mono h427.2.2.2.2.2 (le_conjClosure Q _)

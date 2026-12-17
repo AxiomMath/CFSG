@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -15,23 +16,6 @@ theorem charP_of_natCard_eq_prime_pow {F : Type*} [Field F] [Finite F] {p f : �
   have h1 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
   rw [← Nat.card_eq_fintype_card, hFc, Nat.cast_pow] at h1
   exact (pow_eq_zero_iff hf0).mp h1
-
-theorem pow_eq_one_of_mulVec_eq_smul {K : Type*} [Field K] {n : Type*} [Fintype n]
-    [DecidableEq n] {N : Matrix n n K} {ℓ : ℕ} (hN : N ^ ℓ = 1) {ζ : K} {v : n → K}
-    (hv : v ≠ 0) (hNv : N *ᵥ v = ζ • v) : ζ ^ ℓ = 1 := by
-  have key : ∀ k : ℕ, (N ^ k) *ᵥ v = ζ ^ k • v := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, ← Matrix.mulVec_mulVec, hNv, Matrix.mulVec_smul, ih, smul_smul, pow_succ']
-  have h1 := key ℓ
-  rw [hN, Matrix.one_mulVec] at h1
-  by_contra hne
-  have h2 : (ζ ^ ℓ - 1) • v = 0 := by rw [sub_smul, one_smul, ← h1, sub_self]
-  rcases smul_eq_zero.mp h2 with h3 | h3
-  · exact hne (sub_eq_zero.mp h3)
-  · exact hv h3
 
 theorem isRoot_charpoly_iff_exists_mulVec_eq_smul {K : Type*} [Field K] {n : Type*}
     [Fintype n] [DecidableEq n] (N : Matrix n n K) (ζ : K) :

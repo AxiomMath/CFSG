@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusSplit
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusNPlus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,16 +29,6 @@ theorem normal_of_map_conj (N : Subgroup W) (h : ∀ g : W, N.map (MulAut.conj g
   have : MulAut.conj g x ∈ N.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
   rw [h g] at this
   simpa using this
-
-theorem map_conj_eq_of_normal (N : Subgroup W) [N.Normal] (g : W) :
-    N.map (MulAut.conj g).toMonoidHom = N := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa using (inferInstance : N.Normal).conj_mem y hy g
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by show g * (g⁻¹ * x * g) * g⁻¹ = x; group⟩
-    simpa using (inferInstance : N.Normal).conj_mem x hx g⁻¹
 
 theorem map_eq_of_map_le [Finite W] (H : Subgroup W) (α : MulAut W)
     (h : H.map α.toMonoidHom ≤ H) : H.map α.toMonoidHom = H :=
@@ -65,8 +57,8 @@ theorem exists_split_NQ [Finite W] {Q : Type} [Group Q] (hQ : GoodQ Q) (h3 : pCo
   have hψ' : ∀ ψ : W ≃* W, X.map ψ.toMonoidHom = X →
       N0.map ψ.toMonoidHom = N0 ∧ N1.map ψ.toMonoidHom = N1 := fun ψ hψX => hψ ψ (hinv ψ) hψX
   refine ⟨N0, N1, ?_, ?_, by rw [hNQ, ← hsup, hsupN], h0, h1, h2, h3', hψ'⟩
-  · exact normal_of_map_conj N0 fun g => (hψ' (MulAut.conj g) (map_conj_eq_of_normal X g)).1
-  · exact normal_of_map_conj N1 fun g => (hψ' (MulAut.conj g) (map_conj_eq_of_normal X g)).2
+  · exact normal_of_map_conj N0 fun g => (hψ' (MulAut.conj g) (y2l_map_conj X g)).1
+  · exact normal_of_map_conj N1 fun g => (hψ' (MulAut.conj g) (y2l_map_conj X g)).2
 
 section Step
 
@@ -199,7 +191,7 @@ theorem step_split [Finite Y] (XY M' : Subgroup Y) [XY.Normal] [M'.Normal] (hXM 
         rw [sup_comm]
         exact hZD hyZ
       obtain ⟨o, ho, d, hd, rfl⟩ :=
-        (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing O D
+        (mem_sup_of_normalizing O D
           Subgroup.le_normalizer_of_normal _).mp hyDO
       refine ⟨⟨d, hd⟩, Subtype.ext ?_⟩
       have hπo : π o = 1 := (QuotientGroup.eq_one_iff _).mpr ho

@@ -57,7 +57,7 @@ theorem centerOf_K_elemAbelian (hCov : Cover257a) (hlv : Lv256 N) {n : ℕ} {K�
     rw [hSC]
     refine ⟨hw.1, ?_⟩
     have := hCov G N.K N.SK n hset.quasi hset.model hset.list N.SK_sylow hZ w (hSN hw.1)
-      (fun y hy => (Subgroup.mem_centralizer_iff.mp hw.2 y (L257.SK_le_S N hy)).symm)
+      (fun y hy => (Subgroup.mem_centralizer_iff.mp hw.2 y (SK_le_S N hy)).symm)
     exact this
   have hxz : N.x * N.z * N.x⁻¹ ∈ centerOf N.S := by
     refine ⟨L257.x_conj_S N hzS.1, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
@@ -67,7 +67,7 @@ theorem centerOf_K_elemAbelian (hCov : Cover257a) (hlv : Lv256 N) {n : ℕ} {K�
       _ = N.x * (N.z * (N.x⁻¹ * y * N.x)) * N.x⁻¹ := by rw [hc]
       _ = N.x * N.z * N.x⁻¹ * y := by group
   have hz1 : N.z ∈ N.SC ⊓ CFSG.conjugate N.SC N.x :=
-    ⟨hZSC _ hzS, (CFSG.QuasithinUnique.mem_conjugate_iff).mpr (hZSC _ hxz)⟩
+    ⟨hZSC _ hzS, (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv).mpr (hZSC _ hxz)⟩
   rw [hlv.concl255.1] at hz1
   exact N.tuple.z_ne_one (Subgroup.mem_bot.mp hz1)
 

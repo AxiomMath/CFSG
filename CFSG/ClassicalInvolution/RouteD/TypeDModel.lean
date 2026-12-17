@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.LocalTwinModel
 public import CFSG.ClassicalInvolution.RouteD.TypeARecognition
 public import CFSG.ClassicalInvolution.WeakCT.Spin
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -172,7 +173,7 @@ theorem exists_theta_plusDatum {p f : ℕ} {n : ℕ} (hn : 6 ≤ n) {F : Type} [
   set X : Subgroup (spinGroup (quadPlus n F)) := ⨆ k, L k with hX
   have hLle : ∀ k, L k ≤ X := fun k => le_iSup L k
   obtain ⟨Ψ, hsurj, hker, -, -, -, hnodes⟩ := weakCT_spinPlus (n := n - 2) (p := p) (f := f) hadm
-    hn3' hF hq (X := ↥X) (fun k => (L k).subgroupOf X) (CFSG.ClassicalInvolution.Generic.iSup_subgroupOf_self L)
+    hn3' hF hq (X := ↥X) (fun k => (L k).subgroupOf X) (iSup_subgroupOf_self L)
     (fun i j hij h1 h2 a ha b hb => by
       have hc : cartanD n (nodeD (n := n) (by omega) i) (nodeD (n := n) (by omega) j) = 0 := by
         refine (CFSG.Timmesfeld.LevisSpin.cartanD_of_not_edgeD ?_ ?_ ?_).1
@@ -184,7 +185,7 @@ theorem exists_theta_plusDatum {p f : ℕ} {n : ℕ} (hn : 6 ≤ n) {F : Type} [
     (fun i j hij => by
       obtain ⟨W, hW⟩ := standardPair_plusDatum_edge (F := F) hn3 ((edgeD_shift (by omega)).mp hij)
       have hWle : W ≤ X :=
-        (linearBlockStandardPair_le_sup hW).trans (sup_le (hLle i) (hLle j))
+        (linearBlockStandardPair_le_sup' hW).trans (sup_le (hLle i) (hLle j))
       exact ⟨W.subgroupOf X, CFSG.ClassicalInvolution.Generic.linearBlockStandardPair_subgroupOf hWle
         hW⟩)
   refine ⟨X.subtype.comp Ψ, ?_, ?_, ?_⟩

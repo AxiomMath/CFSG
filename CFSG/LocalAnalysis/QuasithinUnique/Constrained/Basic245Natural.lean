@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Tail
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,7 +44,7 @@ theorem baum_inf_centralizer_eq {L B : Subgroup G} (hL : IsShort2 L) (hB2 : IsPG
   have hBX : B ≤ L ⊔ B := le_sup_right
   have hXN : L ⊔ B ≤ normalizer (L : Set G) := sup_le Subgroup.le_normalizer hBN
   have hXpow : ∀ g ∈ L ⊔ B, ∃ k : ℕ, g ^ 2 ^ k ∈ L := fun _ hg =>
-    C1.exists_pow_mem_of_mem_sup hB2 hBN hg
+    exists_pow_mem hB2 hBN hg
   have hC111X : (L ⊔ B) ⊓ centralizer (blockU L : Set G) = pCoreOf 2 (L ⊔ B) :=
     C1.inf_centralizer_blockU_eq hL hLX hXN hXpow
   refine le_antisymm (fun g hg => ?_) (fun g hg => ?_)
@@ -59,7 +61,7 @@ theorem le_of_le_sup_isPGroup {L Λ Q : Subgroup G} (hL : IsShort2 L) (hQ2 : IsP
     refine ⟨fun n hn g => ?_⟩
     have hn' : (n : G) ∈ Λ := hn
     have hgΛQ : (g : G) ∈ Q ⊔ Λ := by rw [sup_comm]; exact hLΛQ g.2
-    obtain ⟨q, hq, l', hl', hg⟩ := C5.mem_sup_of_le_normalizer hQΛ hgΛQ
+    obtain ⟨q, hq, l', hl', hg⟩ := mem_sup_of_normalizer hQΛ hgΛQ
     show (g : G) * n * (g : G)⁻¹ ∈ Λ
     rw [hg]
     have h1 : l' * (n : G) * l'⁻¹ ∈ Λ := mul_mem (mul_mem hl' hn') (inv_mem hl')
@@ -71,7 +73,7 @@ theorem le_of_le_sup_isPGroup {L Λ Q : Subgroup G} (hL : IsShort2 L) (hQ2 : IsP
   have hq : IsPGroup 2 (L ⧸ N') := by
     intro g
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective g
-    obtain ⟨k, hk⟩ := C1.exists_pow_mem_of_mem_sup hQ2 hQΛ (show (l : G) ∈ Λ ⊔ Q from hLΛQ l.2)
+    obtain ⟨k, hk⟩ := exists_pow_mem hQ2 hQΛ (show (l : G) ∈ Λ ⊔ Q from hLΛQ l.2)
     refine ⟨k, ?_⟩
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
     exact hk
@@ -101,7 +103,7 @@ theorem natural_A3 {R H L : Subgroup G}
   have hXN : X ≤ normalizer (L : Set G) := sup_le Subgroup.le_normalizer hBN
   have hXU : X ≤ normalizer (U : Set G) := sup_le (C1.le_normalizer_blockU L) hBU
   have hQX : B ⊓ centralizer (U : Set G) = pCoreOf 2 X := baum_inf_centralizer_eq hLsh hB2 hBN hBsyl
-  have hUL : U ≤ L := (C1.blockU_le_blockQ hLsh).trans (C1.blockQ_le L)
+  have hUL : U ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLsh).trans (Setup.Campbell.blockQ_le_self L)
   have hUB : U ≤ B := hBsyl.le_of_normalizes (hUL.trans hLX) hXU (C1.isPGroup_blockU hLsh)
   have hXQ : X ≤ normalizer ((pCoreOf 2 X : Subgroup G) : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 X
@@ -132,14 +134,14 @@ theorem natural_A3 {R H L : Subgroup G}
       ∃ k ∈ L, L ≤ conjSubgroup U y ⊔ conjSubgroup (conjSubgroup U y) k := by
     intro y hy hy1 _
     refine ⟨c, hcL, ?_⟩
-    obtain ⟨y₁, hy₁U, hy₁Q⟩ := IsConcreteLE.not_le_iff_exists.mp hy1
+    obtain ⟨y₁, hy₁U, hy₁Q⟩ := not_le_iff_exists_mem_notMem.mp hy1
     have hy₁B : y₁ ∈ B := hR1.conj_le_B hy hy₁U
     have hs : y₁ * y₁ ∈ Q := mul_self_mem_of_relIndex_two hR1.idx_Q hy₁B hy₁Q
     have hy₁L : y₁ * c * y₁⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hBN hy₁B) c).mp hcL
     have hcc : c ^ 3 = 1 := by rw [← hc3]; exact pow_orderOf_eq_one c
     have hzc : zpowers c ≤ normalizer (U : Set G) := Subgroup.zpowers_le.mpr hcN
     have hmem : y₁ * c * y₁⁻¹ ∈ zpowers c ⊔ U := by rw [sup_comm, ← hLc]; exact hy₁L
-    obtain ⟨cm, hcm, u, hu, hdec⟩ := C5.mem_sup_of_le_normalizer hzc hmem
+    obtain ⟨cm, hcm, u, hu, hdec⟩ := mem_sup_of_normalizer hzc hmem
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hcm
     have hcpow : c ^ m = 1 ∨ c ^ m = c ∨ c ^ m = c⁻¹ := by
       have h := zpow_mod_orderOf c m
@@ -192,7 +194,7 @@ theorem natural_A3 {R H L : Subgroup G}
             _ = (c * z * c⁻¹) * y₁ := by rw [hconj]
         exact h'.symm
       have hvW : c * z * c⁻¹ ∈ zpowers z := (hR1.cent_y y₁ hy₁B hy₁Q _ hv).mpr hvc
-      rcases (DoubleA3.mem_zpowers_iff_of_sq_eq_one (hU2 z hzU)).mp hvW with h2 | h2
+      rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (hU2 z hzU)).mp hvW with h2 | h2
       · apply hz1
         have : z = c⁻¹ * (c * z * c⁻¹) * c := by group
         rw [this, h2]; group
@@ -238,11 +240,11 @@ theorem natural_A3 {R H L : Subgroup G}
           have := C5.conjSubgroup_mono hQUt c
           rw [C5.conjSubgroup_eq_self hcQ, C5.conjSubgroup_normalizer] at this
           exact this hg
-        exact C1.mem_normalizer_sup (hQUt hg) h2
+        exact mem_normalizer_sup' (hQUt hg) h2
       exact le_of_le_sup_isPGroup hLsh hQ2 hQΛ hLΛQ
   have hHN : H ≤ normalizer (L : Set G) := hHLR ▸ sup_le Subgroup.le_normalizer hRN
   have hHpow : ∀ g ∈ H, ∃ k : ℕ, g ^ 2 ^ k ∈ L := fun g hg =>
-    C1.exists_pow_mem_of_mem_sup hR2 hRN (hHLR ▸ hg)
+    exists_pow_mem hR2 hRN (hHLR ▸ hg)
   have hC111 : H ⊓ centralizer (U : Set G) = pCoreOf 2 H :=
     C1.inf_centralizer_blockU_eq hLsh (hHLR ▸ le_sup_left) hHN hHpow
   have hPR : pCoreOf 2 H ≤ R := hmin.1.pCoreOf_le

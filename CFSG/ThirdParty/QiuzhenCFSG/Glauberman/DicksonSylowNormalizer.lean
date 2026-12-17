@@ -12,6 +12,9 @@ import Mathlib.Algebra.BigOperators.Ring.Nat
 import Mathlib.GroupTheory.GroupAction.ConjAct
 import Mathlib.GroupTheory.SchurZassenhaus
 import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Init
 
 namespace CFSG
 end CFSG
@@ -1165,7 +1168,7 @@ public theorem huppert_II_8_22_sylow_normalizer_shape
   let P₀ : Sylow p (PSL2MatrixGroup F) := default
   obtain ⟨U₈₅, S₈₅, hU₈₅_cyclic, hU₈₅_card,
       hS₈₅_cyclic, hS₈₅_card, hpartition⟩ :=
-    huppert_II_8_5_a_psl2_partition hFcard P₀
+    huppert_II_8_5_a_psl2_cover hFcard P₀
   let Family : Subgroup (PSL2MatrixGroup F) → Prop := fun A =>
     (∃ g, A = (P₀ : Subgroup (PSL2MatrixGroup F)).map
       (MulAut.conj g).toMonoidHom) ∨

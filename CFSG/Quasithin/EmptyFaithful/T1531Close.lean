@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1531Line
 public import CFSG.Quasithin.Background.F6SQTK
 public import CFSG.Quasithin.EmptyFaithful.S143Aux
 public import CFSG.GroupTheory.KleinFourAutomorphism
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -117,7 +118,7 @@ theorem exists_conj_mem_YE153 (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153
   have hg' : (g : G) ∈ YE153 Mc M E ⊔ TE153 T E := hg
   have hcoe : e = (g : G) * z * (g : G)⁻¹ := by
     have h1 := congrArg Subtype.val hφ
-    rw [← hgφ, A1b.conjAct_coe] at h1
+    rw [← hgφ, AutOn.coe_conjAct_apply] at h1
     exact h1.symm
   have hmul := Subgroup.coe_mul_of_right_le_normalizer_left (YE153 Mc M E) (TE153 T E)
     (TE153_le_normalizer_YE153 c)
@@ -186,7 +187,7 @@ theorem FE153_le_V (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153 T M V₁ V
 
 omit [Finite G] in
 theorem card_FE153 (L : LineData153 T M V₁ V₂ E) : Nat.card (FE153 E s) = 4 :=
-  (E3.card_conjSubgroup E s).trans L.card_eq
+  (S153E.card_conjSubgroup153 E s).trans L.card_eq
 
 omit [Finite G] in
 theorem FE153_ne_E (gl : GoldLine153 T V₁ E s) : FE153 E s ≠ E := by
@@ -219,7 +220,7 @@ theorem card_sup_E_FE153 (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153 T M 
   have hFc : Nat.card (FE153 E s) = 4 := card_FE153 L
   have hFn : FE153 E s ≤ Subgroup.normalizer (E : Set G) :=
     (FE153_le_V c L gl).trans (HypF91.le_normalizer_of_isElemAbelian_le hV L.le_V)
-  have hprod := S143.card_sup_mul_card_inf_of_le_normalizer hFn
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hFn
   rw [L.card_eq, hFc] at hprod
   have hZ2 : Nat.card (quasithinOmegaOneCenter T) = 2 := c.hyp.lemma_15_3_2_two.2
   have hZle : Nat.card (quasithinOmegaOneCenter T) ≤ Nat.card ↥(E ⊓ FE153 E s) :=
@@ -254,7 +255,7 @@ theorem not_totSingular_EF (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153 T 
   have hV := c.hyp.elemAbelian
   have hV₁N : V₁ ≤ Subgroup.normalizer ((E ⊔ FE153 E s : Subgroup G) : Set G) :=
     c.decomp.le₁.trans (HypF91.le_normalizer_of_isElemAbelian_le hV hle)
-  have hprod := S143.card_sup_mul_card_inf_of_le_normalizer hV₁N
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hV₁N
   rw [h1, Subgroup.card_bot, card_sup_E_FE153 c L r66 gl, c.decomp.card₁] at hprod
   have hcard : Nat.card ↥((E ⊔ FE153 E s) ⊔ V₁) ≤ Nat.card (VZ T M) :=
     Subgroup.card_le_of_le (sup_le hle c.decomp.le₁)

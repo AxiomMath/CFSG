@@ -12,7 +12,7 @@ open scoped commutatorElement Pointwise
 
 @[expose] def quotAutOfChar {Q : Type*} [Group Q] (R : Subgroup Q) [R.Characteristic] :
     MulAut Q →* MulAut (Q ⧸ R) where
-  toFun σ := QuotientGroup.congr R R σ (UnbalancingLocal.map_mulAut_eq_of_characteristic R σ)
+  toFun σ := QuotientGroup.congr R R σ (characteristic_map_equiv_eq R σ)
   map_one' := by
     refine MulEquiv.ext fun q => ?_
     induction q using QuotientGroup.induction_on with
@@ -82,7 +82,7 @@ theorem oddQuotAction_eq_one_iff {S : Subgroup X} (g : normalizer (S : Set X)) :
 theorem conj_mem_oddCoreIn {S : Subgroup X} {g : X} (hg : g ∈ normalizer (S : Set X)) {o : X}
     (ho : o ∈ oddCoreIn S) : g * o * g⁻¹ ∈ oddCoreIn S := by
   obtain ⟨o', ho', rfl⟩ := ho
-  have h1 := UnbalancingLocal.map_mulAut_eq_of_characteristic (pPrimeCore 2 S)
+  have h1 := characteristic_map_equiv_eq (pPrimeCore 2 S)
     (S.normalizerMonoidHom ⟨g, hg⟩)
   have h2 : S.normalizerMonoidHom ⟨g, hg⟩ o' ∈ pPrimeCore 2 S := by
     rw [← h1]
@@ -102,8 +102,8 @@ theorem closure_insert_le_sup_zpowers (t : X) (E : Subgroup X) :
     closure (insert t (E : Set X)) ≤ E ⊔ zpowers t := by
   rw [closure_le]
   rintro x (rfl | hx)
-  · exact mem_sup_right (mem_zpowers x)
-  · exact mem_sup_left hx
+  · exact Subgroup.mem_sup_right (mem_zpowers x)
+  · exact Subgroup.mem_sup_left hx
 
 theorem not_mem_of_orderOf_two_of_odd [Finite X] {E : Subgroup X} (hE : Odd (Nat.card E)) {t : X}
     (ht : orderOf t = 2) : t ∉ E := by

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.A3Structure36AQuasi
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Alt
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -228,7 +229,7 @@ theorem a312ListFactsCat_of_families
     A312ListFactsCat := by
   intro X _ _ hq hS hO T hTs B hB hBtop
   have key : A312For X := by
-    have hodd : Odd (Nat.card (Subgroup.center X)) := A36A.odd_card_center hO
+    have hodd : Odd (Nat.card (Subgroup.center X)) := Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot hO
     have hstep : CatalogStepConclusion X := catalogStepHyp X hq hS hodd
     have hnonab : ∃ a b : X ⧸ Subgroup.center X, a * b ≠ b * a := hq.2.2
     have hlist : CFSG.Milestones.SQTKSimpleList (X ⧸ Subgroup.center X) :=
@@ -237,7 +238,7 @@ theorem a312ListFactsCat_of_families
     rcases hstep.1 with h1 | h3
     · have hZbot : Subgroup.center X = ⊥ := Subgroup.eq_bot_of_card_eq _ h1
       exact a312For_of_sqtkSimpleList hF hq
-        (CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv
+        (Quasithin.F6.sqtkSimpleList_of_mulEquiv
           (CFSG.QuasithinUnique.Ch1.mulEquivQuotientOfCenterEqBot hZbot) hlist)
     · exact a312For_of_coverList hF hq (hT X hq h3 hlist)
   exact key T hTs B hB hBtop

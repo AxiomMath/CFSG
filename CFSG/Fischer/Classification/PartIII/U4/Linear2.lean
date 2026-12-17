@@ -68,7 +68,7 @@ theorem eq_zero_of_section_two {δ : (Fin 2 → K) → K} (hδ : IsSectionFun δ
     rw [hv, hδ.1 _ (v2_ne_zero_of_left one_ne_zero _) (isotropic_v2 hω1) ω hω0] at hstep
     have h3 : δ (v2 1 (ω + 1)) = 0 := (mul_eq_zero.1 hstep).resolve_left hω0
     intro c hc
-    rcases K_cases c with rfl | rfl | rfl | rfl
+    rcases LargeExtraspecial.AS35N.K_cases' c with rfl | rfl | rfl | rfl
     · exact (hc rfl).elim
     · exact h1
     · exact h2

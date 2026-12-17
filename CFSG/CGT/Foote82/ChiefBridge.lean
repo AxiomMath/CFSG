@@ -8,6 +8,8 @@ import CFSG.ClassicalInvolution.LBalance.Main
 import CFSG.LocalAnalysis.GLTheoremB.I2810.Induced
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitGW35
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -28,23 +30,14 @@ abbrev hatIn (N A : Subgroup G) : Subgroup (NHat N) :=
   ((layerClosure (hatIn N K)).comap (QuotientGroup.mk' (CFSG.pCore 2 ↥N))).map N.subtype
 
 omit [Finite G] in
-theorem mem_pCore_iff {N : Subgroup G} (x : ↥N) :
-    x ∈ CFSG.pCore 2 ↥N ↔ (x : G) ∈ pCoreOf 2 N := by
-  constructor
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    rwa [← Subtype.ext hyx]
-
-omit [Finite G] in
 theorem mk_eq_one_iff {N : Subgroup G} (x : ↥N) :
     (QuotientGroup.mk x : NHat N) = 1 ↔ (x : G) ∈ pCoreOf 2 N := by
-  rw [QuotientGroup.eq_one_iff, mem_pCore_iff]
+  rw [QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff]
 
 omit [Finite G] in
 theorem mk_eq_mk_iff {N : Subgroup G} (x y : ↥N) :
     (QuotientGroup.mk x : NHat N) = QuotientGroup.mk y ↔ (x : G)⁻¹ * y ∈ pCoreOf 2 N := by
-  rw [QuotientGroup.eq, mem_pCore_iff]
+  rw [QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff]
   rfl
 
 omit [Finite G] in
@@ -142,7 +135,7 @@ theorem isQuasisimple_of_block {K : Subgroup G} (hK : IsFooteBlock K K) {L : Typ
     rw [Subgroup.mem_center_iff]
     intro l'
     obtain ⟨k', rfl⟩ := hf l'
-    have hkQ : (k : G) ∈ blockQ K := (mem_pCore_iff k).mp hk
+    have hkQ : (k : G) ∈ blockQ K := (Quasithin.szN4_mem_pCore_iff k).mp hk
     have hc : ⁅(k : G), (k' : G)⁆ ∈ blockU K :=
       Subgroup.commutator_mem_commutator hkQ k'.2
     have h1 := hU ⁅k, k'⁆ (by
@@ -158,10 +151,6 @@ theorem isQuasisimple_of_block {K : Subgroup G} (hK : IsFooteBlock K K) {L : Typ
       CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _
         hK.quasisimple⟩
   exact (CFSG.LocalCores.isQuasisimple_iff_of_surjective hLp g hgs hgk).mpr hq
-
-theorem isQuasisimple_open_of_native {L : Type*} [Group L] (h : CFSG.IsQuasisimple L) :
-    CFSG.Open.IsQuasisimple L :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
 
 @[expose] noncomputable def hatMap {N K : Subgroup G} (hKN : K ≤ N) : ↥K →* ↥(hatIn N K) :=
   ((QuotientGroup.mk' (CFSG.pCore 2 ↥N)).comp (Subgroup.inclusion hKN)).codRestrict
@@ -223,11 +212,6 @@ theorem mem_normalizer_layerClosure {Y : Type} [Group Y] [Finite Y] {A : Subgrou
   refine ⟨key y hy x, fun hx => ?_⟩
   have := key y⁻¹ (inv_mem hy) _ hx
   simpa [mul_assoc] using this
-
-theorem commutator_eq_of_isPerfect {Y : Type*} [Group Y] {A : Subgroup Y}
-    (hA : Group.IsPerfect ↥A) : ⁅A, A⁆ = A := by
-  have h := congrArg (Subgroup.map A.subtype) hA.commutator_eq_top
-  rwa [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h
 
 @[expose] def kClosure (N K : Subgroup G) : Subgroup G :=
   Subgroup.closure {g | ∃ x ∈ footeX N K, ∃ k ∈ K, g = x * k * x⁻¹}
@@ -400,7 +384,7 @@ theorem le_core_of_isPGroup {R : Subgroup G} (hR : IsPGroup 2 R) (hRX : R ≤ fo
 omit [Finite G] in
 theorem commutator_hatK : ⁅hatIn N K, hatIn N K⁆ = hatIn N K := by
   have := isPerfect_of_block h.block
-  exact commutator_eq_of_isPerfect (Group.IsPerfect.ofSurjective (hatMap_surjective h.K_le))
+  exact Sec6.commutator_self_eq_of_isPerfect (Group.IsPerfect.ofSurjective (hatMap_surjective h.K_le))
 
 omit [Finite G] in
 theorem kClosure_le_footeX : kClosure N K ≤ footeX N K := by
@@ -515,7 +499,7 @@ theorem exists_wZero : ∃ W₀ : Subgroup G, Maximal (fun W : Subgroup G => W �
     (Set.toFinite _) ⟨⊥, bot_le, fun _ _ => ?_, fun hle => ?_⟩
   · rw [Subgroup.normalizer_eq_top_iff.mpr (inferInstance : (⊥ : Subgroup G).Normal)]
     trivial
-  · obtain ⟨u, hu, hz⟩ := _root_.IsConcreteLE.exists_of_lt h.block.chief.1
+  · obtain ⟨u, hu, hz⟩ := _root_.exists_mem_notMem_of_lt h.block.chief.1
     have h1 : u = 1 := (Subgroup.mem_bot).mp (hle hu)
     exact hz (h1 ▸ Subgroup.one_mem _)
 
@@ -616,7 +600,7 @@ private def cW (K W₀ : Subgroup G) (hKW : K ≤ Subgroup.normalizer (W₀ : Se
 theorem ChiefHyp.inf_wZero_le_blockZ : blockU K ⊓ W₀ ≤ blockZ K := by
   have hKW := h.K_le_normalizer_wZero hW₀
   set C := cW K W₀ hKW with hC
-  have hZC : blockZ K ≤ C := fun z hz => ⟨blockZ_le_blockU K hz, fun k hk => by
+  have hZC : blockZ K ≤ C := fun z hz => ⟨Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU K hz, fun k hk => by
     have hzk : z * k = k * z :=
       (Subgroup.mem_centralizer_iff.mp hz.2 k hk).symm
     rw [hzk]
@@ -962,8 +946,8 @@ theorem ChiefHyp.vec_mem_fixedSpace_iff (u : ↥(blockU K)) :
     have h2 := Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU K hk) x
     exact ⟨fun hx => ⟨h1.mp hx.1, h2.mp hx.2⟩, fun hx => ⟨h1.mpr hx.1, h2.mpr hx.2⟩⟩
   have hZF : blockZ K ≤ F := fun z hz =>
-    ⟨(lin.mem_preW).mpr ⟨CFSG.CGT.Foote82.ChiefHyp.blockU_le_wOne (blockZ_le_blockU K hz),
-      hZ ⟨z, blockZ_le_blockU K hz⟩ hz⟩, blockZ_le_blockU K hz⟩
+    ⟨(lin.mem_preW).mpr ⟨CFSG.CGT.Foote82.ChiefHyp.blockU_le_wOne (Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU K hz),
+      hZ ⟨z, Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU K hz⟩ hz⟩, Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU K hz⟩
   rcases h.block.chief.2 F hZF inf_le_right hFn with hFZ | hFU
   · rw [← hFZ]
     exact ⟨(lin.mem_preW).mpr ⟨_, hu⟩, u.2⟩
@@ -1060,7 +1044,7 @@ private theorem restr_blockU (k : ↥K) (hk : (k : G) ∈ blockU K) : lin.restr 
   exact h.ρ_eq_one_of_mem_core hW₀ lin _ (h.blockU_le hk)
 
 private theorem isQuasisimple_img : CFSG.Open.IsQuasisimple ↥(lin.img K) :=
-  isQuasisimple_open_of_native (isQuasisimple_of_block h.block (lin.restr h.K_le_gam)
+  LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_of_block h.block (lin.restr h.K_le_gam)
     (lin.restr_surjective h.K_le_gam) (h.ker_restr_le hW₀ lin) (restr_blockU h hW₀ lin))
 
 omit [Finite G] h hW₀ [Finite V] in

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4CentCard
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4N0StructBase
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmallFusion
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.OddStandard.AltStdSmall4Defs
 
 public section
 
@@ -56,10 +59,10 @@ theorem mem_sup_zpowers_iff_of_mul_self {P : Subgroup G} {u : G} (hu : u * u = 1
       rw [hu]
       exact P.one_mem
     · rintro x (hx | hx)
-      · exact mem_sup_left hx
+      · exact Subgroup.mem_sup_left hx
       · have : x = (x * u) * u := by rw [mul_assoc, hu, mul_one]
         rw [this]
-        exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers u))
+        exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_zpowers u))
   rw [hK]
   rfl
 
@@ -89,9 +92,6 @@ theorem card_sup_zpowers_of_mul_self [Finite G] {P : Subgroup G} {u : G} (hu : u
   rw [h1, hunion, Set.ncard_union_eq hdisj, hinj.ncard_image, h2]
   ring
 
-theorem self_mem_centralizer_singleton (z : G) : z ∈ centralizer ({z} : Set G) :=
-  mem_centralizer_singleton_iff.2 rfl
-
 end Group
 
 variable {G : Type} [Group G] [Finite G] {L Q : Subgroup G} {n : ℕ}
@@ -102,17 +102,11 @@ section Basic
 variable (c : Config G L Q n θ z)
 include c
 
-theorem z_mul_self : z * z = 1 := c.ot.cyc.mul_self
-
 theorem z_ne_one : z ≠ 1 := by
   intro h
   have h2 := c.ot.cyc.order
   rw [h, orderOf_one] at h2
   exact absurd h2 (by norm_num)
-
-theorem z_mem_centralizer_L : z ∈ centralizer (L : Set G) := c.ot.cyc.le c.ot.cyc.mem
-
-theorem L_le_cent : L ≤ centralizer ({z} : Set G) := le_cent_single c.ot.std c.ot.cyc
 
 theorem rhoC_coe (l : L) (hl : (l : G) ∈ centralizer ({z} : Set G)) :
     rhoC c ⟨l, hl⟩ = ((θ l : alternatingGroup (Fin n)) : Perm (Fin n)) := by
@@ -149,7 +143,7 @@ theorem w_mul_self : w θ c.hn8 * w θ c.hn8 = 1 := by
   rw [N0.w_eq_eps, N0.eps_mul_self]
 
 theorem w_comm_z : w θ c.hn8 * z = z * w θ c.hn8 :=
-  mem_centralizer_singleton_iff.1 (L_le_cent c (w_mem_L c))
+  mem_centralizer_singleton_iff.1 (G2.L_le_centralizer_z c (w_mem_L c))
 
 end Basic
 
@@ -180,15 +174,15 @@ theorem IsHStar.w_mem (hH : IsHStar c H Nbar) : w θ c.hn8 ∈ H := hH.L_le (w_m
 end HStar
 
 theorem isHStar_inner (c : Config G L Q n θ z) : IsHStar c L (alternatingGroup (Fin n)) where
-  le := L_le_cent c
+  le := G2.L_le_centralizer_z c
   L_le := le_rfl
   inj h hL hK := AltStdBal.eq_one_of_mem_of_mem_centralizer θ (by have := c.hn8; omega) hL hK
-  surj σ hσ := ⟨⟨θ.symm ⟨σ, hσ⟩, L_le_cent c (θ.symm ⟨σ, hσ⟩).2⟩, (θ.symm ⟨σ, hσ⟩).2,
+  surj σ hσ := ⟨⟨θ.symm ⟨σ, hσ⟩, G2.L_le_centralizer_z c (θ.symm ⟨σ, hσ⟩).2⟩, (θ.symm ⟨σ, hσ⟩).2,
     rhoC_symm c ⟨σ, hσ⟩ _⟩
 
 theorem isHStar_outer (c : Config G L Q n θ z) {u : G} (huC : u ∈ centralizer ({z} : Set G))
     (huO : u ∉ L ⊔ centralizer (L : Set G)) (hu2 : u ^ 2 = 1) : IsHStar c (L ⊔ zpowers u) ⊤ where
-  le := sup_le (L_le_cent c) (zpowers_le.2 huC)
+  le := sup_le (G2.L_le_centralizer_z c) (zpowers_le.2 huC)
   L_le := le_sup_left
   inj h hh hK := by
     have huN : u ∈ normalizer (L : Set G) := cent_le_normalizer c.ot.std c.ot.cyc huC
@@ -199,11 +193,11 @@ theorem isHStar_outer (c : Config G L Q n θ z) {u : G} (huC : u ∈ centralizer
       apply huO
       have : u = h⁻¹ * (h * u) := by group
       rw [this]
-      exact mul_mem (mem_sup_right (inv_mem hK)) (mem_sup_left h1)
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hK)) (Subgroup.mem_sup_left h1)
   surj σ _ := by
     by_cases hσ : σ ∈ alternatingGroup (Fin n)
-    · exact ⟨⟨θ.symm ⟨σ, hσ⟩, L_le_cent c (θ.symm ⟨σ, hσ⟩).2⟩,
-        mem_sup_left (θ.symm ⟨σ, hσ⟩).2, rhoC_symm c ⟨σ, hσ⟩ _⟩
+    · exact ⟨⟨θ.symm ⟨σ, hσ⟩, G2.L_le_centralizer_z c (θ.symm ⟨σ, hσ⟩).2⟩,
+        Subgroup.mem_sup_left (θ.symm ⟨σ, hσ⟩).2, rhoC_symm c ⟨σ, hσ⟩ _⟩
     · have hu : rhoC c ⟨u, huC⟩ ∉ alternatingGroup (Fin n) := fun h =>
         huO (mem_sup_of_rho_mem θ c.hn8 (cent_le_normalizer c.ot.std c.ot.cyc huC) h)
       have hm : σ * (rhoC c ⟨u, huC⟩)⁻¹ ∈ alternatingGroup (Fin n) := by
@@ -215,8 +209,8 @@ theorem isHStar_outer (c : Config G L Q n θ z) {u : G} (huC : u ∈ centralizer
         · exact absurd h' hu
         rw [h, h']
         decide
-      refine ⟨⟨θ.symm ⟨_, hm⟩, L_le_cent c (θ.symm ⟨_, hm⟩).2⟩ * ⟨u, huC⟩,
-        mul_mem (mem_sup_left (θ.symm ⟨_, hm⟩).2) (mem_sup_right (mem_zpowers u)), ?_⟩
+      refine ⟨⟨θ.symm ⟨_, hm⟩, G2.L_le_centralizer_z c (θ.symm ⟨_, hm⟩).2⟩ * ⟨u, huC⟩,
+        mul_mem (Subgroup.mem_sup_left (θ.symm ⟨_, hm⟩).2) (Subgroup.mem_sup_right (mem_zpowers u)), ?_⟩
       rw [map_mul, rhoC_symm c ⟨_, hm⟩, inv_mul_cancel_right]
 
 section Sylow
@@ -257,13 +251,13 @@ theorem rhoC_mem_of_mem_rStar {s : centralizer ({z} : Set G)} (hs : (s : G) ∈ 
 theorem IsHStar.mem_rStar_of_mem_L (hH : IsHStar c H Nbar) {l : G} (hl : l ∈ L)
     (h : ((θ ⟨l, hl⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) ∈ Rbar) :
     l ∈ rStar c H Rbar :=
-  mem_rStar_iff.2 ⟨hH.L_le hl, L_le_cent c hl, by rw [rhoC_of_mem_L c hl]; exact h⟩
+  mem_rStar_iff.2 ⟨hH.L_le hl, G2.L_le_centralizer_z c hl, by rw [rhoC_of_mem_L c hl]; exact h⟩
 
 theorem IsHStar.E_le_rStar (hH : IsHStar c H Nbar) (htr : ∀ v : Fin 8, tr c.hn8 v ∈ Rbar) :
     E θ c.hn8 ≤ rStar c H Rbar := by
   intro g hg
   obtain ⟨i, rfl⟩ := (N0.mem_E_iff θ c.hn8 g).1 hg
-  have hC : N0.eps θ c.hn8 i ∈ centralizer ({z} : Set G) := L_le_cent c (N0.eps_mem_L θ c.hn8 i)
+  have hC : N0.eps θ c.hn8 i ∈ centralizer ({z} : Set G) := G2.L_le_centralizer_z c (N0.eps_mem_L θ c.hn8 i)
   exact mem_rStar_iff.2 ⟨hH.L_le (N0.eps_mem_L θ c.hn8 i), hC, by rw [rhoC_eps]; exact htr i⟩
 
 theorem IsHStar.w_mem_rStar (hH : IsHStar c H Nbar) (htr : ∀ v : Fin 8, tr c.hn8 v ∈ Rbar) :
@@ -297,7 +291,7 @@ theorem IsHStar.card_rStar (hH : IsHStar c H Nbar) (hle : Rbar ≤ Nbar) :
 
 theorem rStar_le_sSyl : rStar c H Rbar ≤ sSyl c H Rbar := le_sup_left
 
-theorem z_mem_sSyl : z ∈ sSyl c H Rbar := mem_sup_right (mem_zpowers z)
+theorem z_mem_sSyl : z ∈ sSyl c H Rbar := Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem conj_z_mem_rStar {r : G} (hr : r ∈ rStar c H Rbar) : z * r * z⁻¹ ∈ rStar c H Rbar := by
   have hrz : r * z = z * r := mem_centralizer_singleton_iff.1 (rStar_le_cent hr)
@@ -309,7 +303,7 @@ theorem mem_sSyl_iff {g : G} :
   mem_sup_zpowers_iff_of_mul_self (z_mul_self c) (fun _ hr => conj_z_mem_rStar hr)
 
 theorem sSyl_le_cent : sSyl c H Rbar ≤ centralizer ({z} : Set G) :=
-  sup_le rStar_le_cent (zpowers_le.2 (self_mem_centralizer_singleton z))
+  sup_le rStar_le_cent (zpowers_le.2 (mem_centralizer_self z))
 
 theorem IsHStar.z_not_mem_rStar (hH : IsHStar c H Nbar) : z ∉ rStar c H Rbar := fun h =>
   hH.z_not_mem (rStar_le_H h)
@@ -328,14 +322,14 @@ theorem rhoC_mem_of_mem_sSyl {s : centralizer ({z} : Set G)} (hs : (s : G) ∈ s
     rhoC c s ∈ Rbar := by
   rcases mem_sSyl_iff.1 hs with h | h
   · exact rhoC_mem_of_mem_rStar h
-  · have h1 := rhoC_mem_of_mem_rStar (s := s * ⟨z, self_mem_centralizer_singleton z⟩) h
+  · have h1 := rhoC_mem_of_mem_rStar (s := s * ⟨z, mem_centralizer_self z⟩) h
     rwa [map_mul, rhoC_z, mul_one] at h1
 
 theorem IsHStar.comm_of_rhoC_comm (hH : IsHStar c H Nbar) {a b : centralizer ({z} : Set G)}
     (ha : (a : G) ∈ sSyl c H Rbar) (hb : (b : G) ∈ sSyl c H Rbar)
     (h : rhoC c a * rhoC c b = rhoC c b * rhoC c a) : (a : G) * b = b * a := by
   have hD : (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ rStar c H Rbar := by
-    have := AltStdSmall.commutator_le_of_relIndex_two hH.relIndex_rStar
+    have := commutator_le_of_relIndex_two hH.relIndex_rStar
       (commutator_mem_commutator ha hb)
     rwa [commutatorElement_def] at this
   have h1 : a * b * a⁻¹ * b⁻¹ = 1 := hH.eq_of_rhoC_eq (rStar_le_H hD) (one_mem H) (by
@@ -377,7 +371,7 @@ theorem IsHStar.eq_of_mem_rStar_central (hH : IsHStar c H Nbar) (hR : FusR n c.h
     have h2 : (⟨r, hrC⟩ : centralizer ({z} : Set G)) * h = h * ⟨r, hrC⟩ :=
       Subtype.ext (hc _ (rStar_le_sSyl hhR))
     rw [← hρ, ← map_mul, ← map_mul, h2]
-  have hwC : w θ c.hn8 ∈ centralizer ({z} : Set G) := L_le_cent c (w_mem_L c)
+  have hwC : w θ c.hn8 ∈ centralizer ({z} : Set G) := G2.L_le_centralizer_z c (w_mem_L c)
   rcases hR.center _ hrR key with h1 | h1
   · left
     have : (⟨r, hrC⟩ : centralizer ({z} : Set G)) = 1 :=
@@ -395,7 +389,7 @@ theorem IsHStar.w_mem_commutator (hH : IsHStar c H Nbar) (hR : FusR n c.hn8 Nbar
   obtain ⟨b', hb'H, hb'ρ⟩ := hH.surj b (hR.le hb)
   have ha'R : (a' : G) ∈ rStar c H Rbar := mem_rStar_iff'.2 ⟨ha'H, ha'ρ ▸ ha⟩
   have hb'R : (b' : G) ∈ rStar c H Rbar := mem_rStar_iff'.2 ⟨hb'H, hb'ρ ▸ hb⟩
-  have hwC : w θ c.hn8 ∈ centralizer ({z} : Set G) := L_le_cent c (w_mem_L c)
+  have hwC : w θ c.hn8 ∈ centralizer ({z} : Set G) := G2.L_le_centralizer_z c (w_mem_L c)
   have hmem : ((a' * b' * a'⁻¹ * b'⁻¹ : centralizer ({z} : Set G)) : G) ∈ H :=
     mul_mem (mul_mem (mul_mem ha'H hb'H) (inv_mem ha'H)) (inv_mem hb'H)
   have h1 : a' * b' * a'⁻¹ * b'⁻¹ = ⟨w θ c.hn8, hwC⟩ := hH.eq_of_rhoC_eq hmem hH.w_mem (by

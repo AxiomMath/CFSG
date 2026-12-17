@@ -1,24 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutBasic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralComponentLifts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.AGLEmbedding.LieOut
 
 open scoped commutatorElement
-
-theorem nat_card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 5), Fintype.card_fin] at h
-  have h5 : Nat.factorial 5 = 120 := by decide
-  omega
-
-theorem nat_card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 7)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 7), Fintype.card_fin] at h
-  have h7 : Nat.factorial 7 = 5040 := by decide
-  omega
 
 @[expose] def NoAp (p : ℕ) (S : Type) [Group S] : Prop :=
   ∀ (R : Type) [Group R] [Finite R] (ι : R →* alternatingGroup (Fin p)),
@@ -41,7 +32,7 @@ theorem noAp_seven_of_card_eq {S : Type} [Group S] [Finite S] (hS : Nat.card S =
   intro R _ _ ι hι f hf
   have hAsimple : IsSimpleGroup (alternatingGroup (Fin 7)) :=
     alternatingGroup.isSimpleGroup (by simp)
-  have hA : Nat.card (alternatingGroup (Fin 7)) = 2520 := nat_card_alt_seven
+  have hA : Nat.card (alternatingGroup (Fin 7)) = 2520 := card_alt7
   have hSR : Nat.card S ∣ Nat.card R := by
     have := Subgroup.card_ker_mul_card_range f
     rw [MonoidHom.range_eq_top_of_surjective f hf, Subgroup.card_top] at this
@@ -106,29 +97,6 @@ theorem noAp_seven_of_card_eq {S : Type} [Group S] [Finite S] (hS : Nat.card S =
     · rw [htop, Subgroup.card_top, hA] at hcard
       omega
 
-theorem isQuasisimple_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : CFSG.Open.IsQuasisimple G) : CFSG.Open.IsQuasisimple H :=
-  h.of_mulEquiv e.symm
-
-theorem center_eq_bot_of_isSimpleGroup_perfect {G : Type*} [Group G] [IsSimpleGroup G]
-    (hperf : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤) : Subgroup.center G = ⊥ := by
-  rcases (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G)) with h | h
-  · exact h
-  · exfalso
-    have hc : ∀ a b : G, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm
-    have hcomm : (⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆) = ⊥ := by
-      rw [eq_bot_iff, Subgroup.commutator_le]
-      intro a _ b _
-      rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact hc a b
-    rw [hperf] at hcomm
-    exact (IsSimpleGroup.toNontrivial (G := G)).exists_pair_ne.elim fun a ⟨b, hab⟩ => hab (by
-      have : a ∈ (⊥ : Subgroup G) := hcomm ▸ Subgroup.mem_top a
-      have h2 : b ∈ (⊥ : Subgroup G) := hcomm ▸ Subgroup.mem_top b
-      rw [Subgroup.mem_bot] at this h2
-      rw [this, h2])
-
 theorem exists_quasisimple_of_node {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y}
     (hZ : ∀ z : ↥L, z ∈ Subgroup.center ↥L → (z : Y) ∈ J) {p : ℕ}
     {S : Subgroup (↥L ⧸ Subgroup.center ↥L)} (hSJ : S ≤ quotImage L J)
@@ -167,7 +135,7 @@ theorem exists_quasisimple_of_node {Y : Type} [Group Y] [Finite Y] {L J : Subgro
     exact Subtype.ext (hc v)
   have hScenter : Subgroup.center ↥S = ⊥ := by
     have := hSs
-    refine center_eq_bot_of_isSimpleGroup_perfect ?_
+    refine center_eq_bot_of_commutator_eq_top ?_
     have h1 : (commutator ↥S).map S.subtype = ⁅S, S⁆ := by
       rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
     rw [hS] at h1
@@ -196,7 +164,7 @@ theorem exists_quasisimple_of_node {Y : Type} [Group Y] [Finite Y] {L J : Subgro
       exact e'.isSimpleGroup
   set X : Subgroup Y := W.map L.subtype with hX
   let eX : ↥W ≃* ↥X := Subgroup.equivMapOfInjective W L.subtype L.subtype_injective
-  refine ⟨X, ?_, isQuasisimple_of_mulEquiv eX hWq, ?_, ?_⟩
+  refine ⟨X, ?_, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eX hWq, ?_, ?_⟩
   · rintro _ ⟨w, hw, rfl⟩
     exact hWJ w hw
   · have h1 : Nat.card X = Nat.card W := (Nat.card_congr eX.toEquiv).symm
@@ -332,7 +300,7 @@ theorem exists_quasisimple_of_cover {Y : Type} [Group Y] [Finite Y] {L J : Subgr
     exact e'.isSimpleGroup
   set X : Subgroup Y := W.map L.subtype with hX
   let eX : ↥W ≃* ↥X := Subgroup.equivMapOfInjective W L.subtype L.subtype_injective
-  refine ⟨X, ?_, isQuasisimple_of_mulEquiv eX hWq, ?_, ?_⟩
+  refine ⟨X, ?_, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eX hWq, ?_, ?_⟩
   · rintro _ ⟨w, hw, rfl⟩
     exact hWJ w hw
   · have h1 : Nat.card X = Nat.card W := (Nat.card_congr eX.toEquiv).symm

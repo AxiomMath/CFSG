@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Tools
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -20,10 +23,6 @@ variable {G : Type*} [Group G] [Finite G] {p : ℕ}
 theorem open_pRank_top_eq_pRank (p : ℕ) (H : Type*) [Group H] [Finite H] :
     CFSG.Open.pRank p (⊤ : Subgroup H) = CFSG.pRank p H :=
   (pRank_eq_open_pRank_top p H).symm
-
-theorem open_pRank_eq_pRank_top (H : Subgroup G) :
-    CFSG.Open.pRank p H = CFSG.Open.pRank p (⊤ : Subgroup ↥H) :=
-  pRank_eq_pRank_top_subgroup H
 
 variable {G' : Type*} [Group G'] [Finite G']
 
@@ -90,7 +89,7 @@ theorem pRank_top_le_pRank_ker_add_pRank_range (hp : p.Prime) (f : G →* G') :
       obtain ⟨x, -, rfl⟩ := Subgroup.mem_map.1 hy
       exact ⟨x, rfl⟩) (isElemAbelian_map hE f) hi
   have hj' : j ≤ CFSG.Open.pRank p f.ker :=
-    le_pRank hp1 hFk (isElemAbelian_of_le hE hFE) hj
+    le_pRank hp1 hFk (IsElemAbelian.mono hE hFE) hj
   omega
 
 theorem pRank_top_le_add_of_normal (hp : p.Prime) (N : Subgroup G) [N.Normal] :
@@ -131,25 +130,6 @@ theorem pRank_quotient_center_eq_of_not_dvd (hp : p.Prime)
   haveI : Fact p.Prime := ⟨hp⟩
   pRank_quotient_eq (Subgroup.center L) hZ
 
-omit [Finite L] in
-theorem exists_noncomm_quotient_center_of_quasisimple (hq : CFSG.Open.IsQuasisimple L) :
-    ∃ a b : L ⧸ Subgroup.center L, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hcomm : commutator L ≤ Subgroup.center L := by
-    rw [commutator_def]
-    refine Subgroup.commutator_le.2 fun g₁ _ g₂ _ => ?_
-    have h1 : QuotientGroup.mk' (Subgroup.center L) ⁅g₁, g₂⁆ = 1 := by
-      rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-      exact hcon _ _
-    exact (QuotientGroup.eq_one_iff _).1 h1
-  have htop : Subgroup.center L = ⊤ := top_le_iff.1 (hq.1 ▸ hcomm)
-  have := hq.2.toNontrivial
-  have hsub : Subsingleton (L ⧸ Subgroup.center L) := by
-    rw [htop]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact not_subsingleton _ hsub
-
 end Perfect
 
 section Out
@@ -168,24 +148,9 @@ instance innerAut_normal : (innerAut X).Normal where
 variable {X}
 
 noncomputable def innerAutEquiv (hZ : Subgroup.center X = ⊥) : X ≃* innerAut X :=
-  MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)
+  MonoidHom.ofInjective (conj_injective_of_center_bot hZ)
 
 variable [Finite X] {p : ℕ}
-
-omit [Finite X] in
-theorem center_eq_bot_of_simple_nonabelian [IsSimpleGroup X] (h : ∃ a b : X, a * b ≠ b * a) :
-    Subgroup.center X = ⊥ := by
-  rcases (Subgroup.center X).normal_of_characteristic.eq_bot_or_eq_top with h0 | h0
-  · exact h0
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ Subgroup.center X := by rw [h0]; trivial
-    exact hab (by simpa [eq_comm] using (Subgroup.mem_center_iff.1 ha b))
-
-theorem center_quotient_eq_bot_of_quasisimple {L : Type*} [Group L] (hq : CFSG.Open.IsQuasisimple L) :
-    Subgroup.center (L ⧸ Subgroup.center L) = ⊥ := by
-  have := hq.2
-  exact center_eq_bot_of_simple_nonabelian (exists_noncomm_quotient_center_of_quasisimple hq)
 
 end Out
 

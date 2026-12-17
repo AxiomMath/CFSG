@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem commutator_ne_bot_of_short {X : Subgroup G} (hX : IsShortGroup ↥X) : ⁅X, X⁆ ≠ ⊥ := by
   intro h
   refine blockU_ne_bot_of_short hX (le_bot_iff.mp ?_)
-  exact h ▸ Subgroup.commutator_mono (oTwoIn_le X) le_rfl
+  exact h ▸ Subgroup.commutator_mono (SixThree.oTwoIn_le X) le_rfl
 
 theorem commutator_eq_bot_of_qs {X Y : Subgroup G} (hX : IsBlockOf X)
     (hq : IsQuasisimple (↥X ⧸ pCore 2 ↥X)) (hY : IsBlockOf Y) (hne : X ≠ Y) : ⁅X, Y⁆ = ⊥ := by

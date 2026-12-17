@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1FFW
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Kv
+public import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -49,7 +53,7 @@ theorem crd₁_spec {a : G} (ha : a ∈ S.W₁) :
     S.C₁.E a = (F.s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ PairStab.emb F.h (crd₁ F a) := by
   obtain ⟨ξ, hξ⟩ := exists_emb₁ F ha
   have h1 : crd₁ F a = ξ := by
-    rw [crd₁, hξ, VecStab.inv_mulVec_mulVec, PairStab.proj_emb]
+    rw [crd₁, hξ, sl_mulVec_inv_self, PairStab.proj_emb]
   rw [h1]
   exact hξ
 
@@ -65,7 +69,7 @@ theorem crd₂_spec {c : G} (hc : c ∈ S.W₂) :
 @[expose] noncomputable def natCoord₁ : KGH91.NatCoord (Sec1216Lv.lv L (a₀ * c₀)) S.W₁ m where
   E := crd₁ F
   ρ := psi F S.lv_le_Xv
-  le := fun _ hl => Sec121Swap.mem_normalizer_of_conj_mem fun _ ha => S.lv_conj_mem_W₁ hl ha
+  le := fun _ hl => mem_normalizer_of_forall_conj_mem fun _ ha => S.lv_conj_mem_W₁ hl ha
   map_mul a ha b hb := by
     rw [crd₁, crd₁, crd₁, S.C₁.map_mul a ha.1 b hb.1, Matrix.mulVec_add, PairStab.proj_add]
   inj a ha b hb h := by
@@ -73,17 +77,17 @@ theorem crd₂_spec {c : G} (hc : c ∈ S.W₂) :
     rw [crd₁_spec F ha, crd₁_spec F hb, h]
   surj ξ := ⟨S.C₁.inv ((F.s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ PairStab.emb F.h ξ),
     S.inv_mem_W₁ (s_emb_dot F ξ), by
-      rw [crd₁, S.C₁.E_inv, VecStab.inv_mulVec_mulVec, PairStab.proj_emb]⟩
+      rw [crd₁, S.C₁.E_inv, sl_mulVec_inv_self, PairStab.proj_emb]⟩
   conj l a ha := by
     have h1 := psi_spec₁ F S.lv_le_Xv l ha.1
     rw [crd₁_spec F ha, frameMat_mulVec_emb] at h1
-    rw [crd₁, h1, VecStab.inv_mulVec_mulVec, PairStab.proj_emb]
+    rw [crd₁, h1, sl_mulVec_inv_self, PairStab.proj_emb]
   ρ_surj := psi_lv_surjective F
 
 @[expose] noncomputable def natCoord₂ : KGH91.NatCoord (Sec1216Lv.lv L (a₀ * c₀)) S.W₂ m where
   E := crd₂ F
   ρ := (slGraphAut m (ZMod 2)).toMonoidHom.comp (psi F S.lv_le_Xv)
-  le := fun _ hl => Sec121Swap.mem_normalizer_of_conj_mem fun _ hc => S.lv_conj_mem_W₂ hl hc
+  le := fun _ hl => mem_normalizer_of_forall_conj_mem fun _ hc => S.lv_conj_mem_W₂ hl hc
   map_mul c hc d hd := by
     rw [crd₂, crd₂, crd₂, S.C₂.map_mul c hc.1 d hd.1, Matrix.mulVec_add, PairStab.proj_add]
   inj c hc d hd h := by
@@ -189,21 +193,21 @@ theorem mem_normalizer_of_lv_le {K : Subgroup G}
     t ∈ Subgroup.normalizer (K : Set G) := by
   have hH : (Subgroup.centralizer ({a₀ * c₀} : Set G)).map (MulAut.conj t).toMonoidHom =
       Subgroup.centralizer ({a₀ * c₀} : Set G) :=
-    A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer htv)
+    LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer htv)
   have hK' := BenderBranch.isComponentIn_map (MulAut.conj t) hK
   rw [hH] at hK'
   have hlv' : Sec1216Lv.lv L (a₀ * c₀) ≤ K.map (MulAut.conj t).toMonoidHom := fun x hx => by
-    rw [A38.mem_map_conj]
+    rw [burnsideJ27_mem_map_conj]
     have h1 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ htN) x).mp hx
     rw [inv_inv] at h1
     exact hlvK h1
-  exact A38.map_conj_eq_iff.mp (S.eq_of_lv_le hK' hK hlv' hlvK)
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (S.eq_of_lv_le hK' hK hlv' hlvK)
 
 theorem W_inf_centralizer {K : Subgroup G} (hlvK : Sec1216Lv.lv L (a₀ * c₀) ≤ K) :
     (S.W₁ ⊔ S.W₂) ⊓ Subgroup.centralizer (K : Set G) = ⊥ := by
   rw [eq_bot_iff]
   rintro w ⟨hwW, hwC⟩
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun x (hx : x ∈ S.W₁) y (hy : y ∈ S.W₂) => S.comm (S.le₁ hx.1) (S.le₂ hy.1)) hwW
   have hfix : ∀ l ∈ Sec1216Lv.lv L (a₀ * c₀), l * x * l⁻¹ = x ∧ l * y * l⁻¹ = y := by
     intro l hl

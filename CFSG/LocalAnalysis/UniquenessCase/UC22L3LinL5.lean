@@ -189,7 +189,7 @@ theorem comm_of_abelian_lin [Finite F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
     calc conjAut 3 F dG * conjAut 3 F X * conjAut 3 F dG * conjAut 3 F X =
         (conjAut 3 F dG * conjAut 3 F X * (conjAut 3 F dG)⁻¹) * conjAut 3 F X := by rw [hdi]
       _ = 1 := by rw [h, inv_mul_cancel]
-  obtain ⟨μ, hμ⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).1 hz1
+  obtain ⟨μ, hμ⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).1 hz1
   have hz' : !![-1, 0, 0; 0, -1, 0; 0, 0, 1] * (X : Matrix (Fin 3) (Fin 3) F) *
       !![-1, 0, 0; 0, -1, 0; 0, 0, 1] * (X : Matrix (Fin 3) (Fin 3) F) = (μ : F) • 1 := by
     have h := congrArg Units.val hμ
@@ -222,7 +222,7 @@ theorem comm_of_abelian_lin [Finite F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
       exact hdetX (mul_self_eq_zero.1 this)
     have ha2 : conjAut 3 F X ^ 2 = 1 := by
       rw [← map_pow]
-      refine (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).2 ⟨Units.mk0 s hs0, ?_⟩
+      refine (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).2 ⟨Units.mk0 s hs0, ?_⟩
       apply Units.ext
       rw [Units.val_pow_eq_pow_val, sq, hs, GeneralLinearGroup.coe_scalar,
         Matrix.smul_one_eq_diagonal]
@@ -247,7 +247,7 @@ theorem comm_of_abelian_lin [Finite F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
       by_contra hc
       push Not at hc
       apply ha1
-      refine (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).2 ⟨Units.mk0 x hx0, ?_⟩
+      refine (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).2 ⟨Units.mk0 x hx0, ?_⟩
       apply Units.ext
       rw [hXm, hc.1, hc.2, GeneralLinearGroup.coe_scalar]
       ext i j
@@ -283,7 +283,7 @@ theorem comm_of_abelian_lin [Finite F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
       have h := pow_orderOf_eq_one (g : MulAut (projectiveSL 3 F))
       rwa [Subgroup.orderOf_coe, hg] at h
     have hG3 : conjAut 3 F (G ^ 3) = 1 := by rw [map_pow, hG, hg3]
-    obtain ⟨s, hs⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).1 hG3
+    obtain ⟨s, hs⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).1 hG3
     have hs' : (G : Matrix (Fin 3) (Fin 3) F) * G * G = (s : F) • 1 := by
       have h := congrArg Units.val hs
       rw [Units.val_pow_eq_pow_val, pow_three, GeneralLinearGroup.coe_scalar, ← mul_assoc] at h
@@ -298,7 +298,7 @@ theorem comm_of_abelian_lin [Finite F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
       rw [hc, h0, zero_smul, Matrix.det_zero] at hd
       exact hd rfl
     have hG1 : conjAut 3 F G = 1 :=
-      (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).2 ⟨Units.mk0 c hc0, Units.ext (by
+      (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).2 ⟨Units.mk0 c hc0, Units.ext (by
         rw [hc, GeneralLinearGroup.coe_scalar, Matrix.smul_one_eq_diagonal]; rfl)⟩
     have hg1 : g = 1 := Subtype.ext (by rw [← hG, hG1]; rfl)
     rw [hg1, orderOf_one] at hg

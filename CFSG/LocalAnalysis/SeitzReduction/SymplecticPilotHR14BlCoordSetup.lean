@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaCanonica
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphOmegaDickson
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14Partner
 public import CFSG.RankThree.PartOne.AUTSL.OmegaOut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -215,7 +216,7 @@ theorem bCoord_fixed_centreless {n : ℕ} (e : L ≃* StatedSp n K) {t : G} (ht 
       (∀ z : spGlobal e, (spGlobal e).normalizerMonoidHom ⟨t, htN⟩ z = z → z * y = y * z) →
         y = 1 := by
   intro y hy hz
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hyt : t * (y : G) = (y : G) * t := by
     have h1 := congrArg Subtype.val hy
     rw [Subgroup.normalizerMonoidHom_apply_apply_coe] at h1

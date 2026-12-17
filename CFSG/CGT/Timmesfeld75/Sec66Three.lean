@@ -33,7 +33,7 @@ theorem Sec6Ctx.sec66_loc_card (h62 : Sec62) (h63 : Sec63) (hc : Sec6Ctx T T₁ 
   have hUab : IsElemAbelian 2 (conjSubgroup g T) :=
     isElemAbelian_conjSubgroup hc.hy.pair.wc.1 g
   have h23 := card_commSub_mul_card_centralizer hUab hy2 hyN
-  rw [card_conjSubgroup, hCU, hc.hT] at h23
+  rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, hCU, hc.hT] at h23
   have hcomm : Nat.card ↥(commSub y (conjSubgroup g T)) = 2 ^ m := by
     have hpos : 0 < (2 ^ m) ^ 2 := by positivity
     refine Nat.eq_of_mul_eq_mul_right hpos ?_

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2LInner
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -92,7 +94,7 @@ theorem exists_dual_pair {x₁ x₂ y ρ : Fin n → K} (hρ1 : ρ ⬝ᵥ x₁ =
     rw [hb, zero_smul, add_zero] at hab
     have := hp 1 (-a) (by rw [← hab, one_smul, neg_smul, add_neg_cancel])
     exact one_ne_zero this.1
-  obtain ⟨χ, h1, hW⟩ := exists_dotProduct_of_notMem hx
+  obtain ⟨χ, h1, hW⟩ := exists_vec_of_notMem hx
   exact ⟨χ, h1, hW _ (Submodule.subset_span (by simp)), hW _ (Submodule.subset_span (by simp))⟩
 
 theorem hasWit_of_rank_one (h2 : (2 : K) = 0) (hn : 4 ≤ n) {A : GL (Fin n) K} {μ : K}
@@ -102,7 +104,7 @@ theorem hasWit_of_rank_one (h2 : (2 : K) = 0) (hn : 4 ≤ n) {A : GL (Fin n) K} 
   obtain ⟨y, hy⟩ : ∃ y, y = N *ᵥ f₀ := ⟨_, rfl⟩
   rw [← hy] at hy0 hφy
   have hNy' : N = vecMulVec y φ₀ := by rw [hy]; exact hNy
-  obtain ⟨ρ, hρy, -⟩ := exists_dotProduct_of_notMem (W := ⊥) (v := y)
+  obtain ⟨ρ, hρy, -⟩ := exists_vec_of_notMem (W := ⊥) (v := y)
     (by rwa [Submodule.mem_bot])
   obtain ⟨x₁, x₂, hφ1, hρ1, hφ2, hρ2, hind⟩ := exists_pair_ker hn φ₀ ρ
   have hp := LinearIndependent.pair_iff.mp hind
@@ -130,7 +132,7 @@ theorem hasWit_of_rank_one (h2 : (2 : K) = 0) (hn : 4 ≤ n) {A : GL (Fin n) K} 
   have h3 : h ^ 3 = 1 := by
     ext i j
     rw [Matrix.SpecialLinearGroup.coe_pow, hH,
-      pow_three_of_rel (add_self_eq_zero_of_two h2) haa hbb haba hbab]
+      cube_eq_one (add_self_eq_zero_of_two h2) haa hbb haba hbab]
     rfl
   have hcomm : (h : Matrix (Fin n) (Fin n) K) * N = N * h := by
     rw [hH, mul_assoc, ← one_add_comm (hcommU hφ2 h1y), ← mul_assoc,

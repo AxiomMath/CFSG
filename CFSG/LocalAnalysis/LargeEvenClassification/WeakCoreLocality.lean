@@ -14,7 +14,7 @@ universe groupUniverse
 theorem subgroup_le_normalizer_own_core {Ambient : Type groupUniverse} [Group Ambient]
     [Finite Ambient] (prime : ℕ) (SubgroupOfAmbient : Subgroup Ambient) :
     SubgroupOfAmbient ≤ Subgroup.normalizer (pCoreOf prime SubgroupOfAmbient : Set Ambient) := by
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le prime SubgroupOfAmbient)).mp
+  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (RankThreeCoreUniqueness.Helpers.pCoreOf_le prime SubgroupOfAmbient)).mp
     (pCoreOf_subgroupOf_normal prime SubgroupOfAmbient)
 
 theorem nontrivial_core_local_container {Ambient : Type groupUniverse} [Group Ambient]

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.I21Filter
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Outer
 public import CFSG.Milestones.CL_LIT_Walter_abelian_Sylow_two_simple
 public import CFSG.Milestones.LR_semidihedral_simple_recognition
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,17 +17,6 @@ open scoped MatrixGroups
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem orderOf_sq_of_orderOf_four {w : G} (hw4 : orderOf w = 4) : orderOf (w ^ 2) = 2 := by
-  refine orderOf_eq_prime ?_ ?_
-  · rw [← pow_mul]
-    show w ^ 4 = 1
-    rw [← hw4]
-    exact pow_orderOf_eq_one w
-  · intro h
-    have := orderOf_dvd_of_pow_eq_one h
-    rw [hw4] at this
-    omega
 
 theorem uniqueInv_zpowers [Finite G] {w : G} (hw4 : orderOf w = 4) :
     Sec622UniqueInv (zpowers w) := by
@@ -47,11 +37,6 @@ theorem uniqueInv_zpowers [Finite G] {w : G} (hw4 : orderOf w = 4) :
     have h3 : n % 4 = 2 := by omega
     rw [← pow_mod_orderOf, hw4, h3]
   exact fun a ha b hb ha2 hb2 => (key a ha ha2).trans (key b hb hb2).symm
-
-theorem eq_zpowers_of_card [Finite G] {M : Subgroup G} {w : G} (hwM : w ∈ M)
-    (hw4 : orderOf w = 4) (hM4 : Nat.card M = 4) : M = zpowers w := by
-  refine (Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hwM) ?_).symm
-  rw [Nat.card_zpowers, hw4, hM4]
 
 theorem orderOf_w {t u w : G} (h : SecTwoHyp G t u) (hw : w = u ∨ w = t * u) :
     orderOf w = 4 := by
@@ -74,16 +59,9 @@ theorem w_mem {M : Subgroup G} {t w : G}
     exact mem_zpowers w
   exact this.1
 
-theorem isMulCommutative_subgroupOf {M L : Subgroup G} (hab : IsMulCommutative M) :
-    IsMulCommutative (M.subgroupOf L) :=
-  IsMulCommutative.of_comm fun a b => by
-    refine Subtype.ext (Subtype.ext ?_)
-    exact congrArg (Subtype.val : M → G)
-      (isMulCommutative_iff.mp hab ⟨a.1.1, a.2⟩ ⟨b.1.1, b.2⟩)
-
 theorem card_eq_pow_factorization [Finite G] {M L : Subgroup G} (hM : fusionIsSylowIn 2 M L) :
     Nat.card M = 2 ^ (Nat.card L).factorization 2 := by
-  obtain ⟨S, hS⟩ := I21.Excl.exists_sylow hM
+  obtain ⟨S, hS⟩ := Goldschmidt.G3a.exists_sylow_of_fusionIsSylowIn hM
   have h1 := Sylow.card_eq_multiplicity S
   rw [hS] at h1
   rw [← h1]
@@ -96,7 +74,7 @@ theorem factorization_eq_of_card [Finite G] {M L : Subgroup G} (hM : fusionIsSyl
 
 theorem exists_sylow_equiv {M L : Subgroup G} (hM : fusionIsSylowIn 2 M L) {X : Type*}
     [Group X] (e : M ≃* X) : ∃ S : Sylow 2 L, Nonempty ((S : Subgroup L) ≃* X) := by
-  obtain ⟨S, hS⟩ := I21.Excl.exists_sylow hM
+  obtain ⟨S, hS⟩ := Goldschmidt.G3a.exists_sylow_of_fusionIsSylowIn hM
   exact ⟨S, ⟨(MulEquiv.subgroupCongr hS).trans ((Subgroup.subgroupOfEquivOfLe hM.1).trans e)⟩⟩
 
 end Generic
@@ -140,9 +118,9 @@ theorem abelian_false {G : Type} [Group G] [Finite G] {L M : Subgroup G} [IsSimp
     · have hM4 : Nat.card M = 4 := by
         rw [card_eq_pow_factorization hM, hcardL, hv]
         norm_num
-      have hMeq := eq_zpowers_of_card hwM hw4 hM4
+      have hMeq := e15h2_eq_zpowers hwM hw4 hM4
       refine sec622_not_uniqueInv hnonab hM ⟨w ^ 2, pow_mem hwM 2,
-        orderOf_sq_of_orderOf_four hw4⟩ ?_
+        orderOf_sq_of_four hw4⟩ ?_
       rw [hMeq]
       exact uniqueInv_zpowers hw4
     all_goals
@@ -233,9 +211,9 @@ theorem sec622_branch_Z_false_of
   rcases h62 hLn htL hM.2.1 hM.1 hMt hw hZ with huniq | hab | hsd | hdih | h16 | hcen | hprod
   ·
     exact sec622_not_uniqueInv hnonab hM
-      ⟨w ^ 2, pow_mem hwM 2, I21.BranchZ.orderOf_sq_of_orderOf_four hw4⟩ huniq
+      ⟨w ^ 2, pow_mem hwM 2, orderOf_sq_of_four hw4⟩ huniq
   ·
-    obtain ⟨S, hS⟩ := I21.Excl.exists_sylow hM
+    obtain ⟨S, hS⟩ := Goldschmidt.G3a.exists_sylow_of_fusionIsSylowIn hM
     have hP : IsMulCommutative (S : Subgroup L) :=
       hS ▸ I21.BranchZ.isMulCommutative_subgroupOf hab
     exact I21.BranchZ.abelian_false hnonab hM hdvd hwM hw4

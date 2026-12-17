@@ -60,13 +60,10 @@ end Lifts
 
 section Model
 
-theorem admissible : StatedLieAdmissible .PSU 4 3 1 :=
-  ⟨Fact.out, Nat.one_pos, by norm_num, by simp⟩
-
 theorem perfect_model : Group.IsPerfect (modelUniv .PSU 4 3 1 Fact.out).K := by
-  obtain ⟨φ, -⟩ := RouteD.psu_model_equiv (p := 3) (f := 1) (by norm_num) admissible
+  obtain ⟨φ, -⟩ := RouteD.psu_model_equiv (p := 3) (f := 1) (by norm_num) admissible_psu4_three
   have hperf : Group.IsPerfect (Phan.Su (GaloisField 3 2) 3 1 4) :=
-    Q3.Q3W.isPerfect_su3 (by norm_num)
+    Q3W.isPerfect_su_three_le (by norm_num)
   exact Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
 
 theorem psu_dichotomy3 {R₁ R₂ : Subgroup (modelUniv .PSU 4 3 1 Fact.out).K}
@@ -81,7 +78,7 @@ theorem psu_dichotomy3 {R₁ R₂ : Subgroup (modelUniv .PSU 4 3 1 Fact.out).K}
   have hn3 : 3 ≤ 4 := by norm_num
   have hn : 2 ≤ 4 := by norm_num
   have hF : Nat.card (GaloisField 3 (2 * 1)) = (3 ^ 1) ^ 2 := card_galoisField_two_mul 3 1 hf
-  obtain ⟨φ, hφ⟩ := RouteD.psu_model_equiv (p := 3) (f := 1) hp2 admissible
+  obtain ⟨φ, hφ⟩ := RouteD.psu_model_equiv (p := 3) (f := 1) hp2 admissible_psu4_three
   obtain ⟨i₁, hi₁⟩ := (hφ R₁).mp h₁
   obtain ⟨i₂, hi₂⟩ := (hφ R₂).mp h₂
   have e₁ : φ c₁ = i₁ := hi₁.eq_of_orderOf_eq_two hF hp2 ⟨c₁, hc₁, rfl⟩
@@ -94,8 +91,8 @@ theorem psu_dichotomy3 {R₁ R₂ : Subgroup (modelUniv .PSU 4 3 1 Fact.out).K}
   by_cases hne : i₁ = i₂
   · left
     have h12 : R₁.map φ.toMonoidHom = R₂.map φ.toMonoidHom := by
-      rw [hi₁.eq_longRootGroupSU (two_ne_zero_of_charP_ne_two hp2),
-        hi₂.eq_longRootGroupSU (two_ne_zero_of_charP_ne_two hp2), hne]
+      rw [hi₁.eq_longRootGroupSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2),
+        hi₂.eq_longRootGroupSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2), hne]
     exact Subgroup.map_injective φ.injective h12
   · rcases commute_or_unitaryBlockStandardPair hF hp2 hn3 hi₁ hi₂ hcφ hne with h | ⟨-, h⟩
     · refine Or.inr (Or.inl fun x hx y hy => φ.injective ?_)
@@ -138,11 +135,11 @@ theorem psuLayer_pair3 {X : Type} [Group X] {Φ : Set (Subgroup X)} (P : PSULaye
     (Subgroup.commutator_eq_self (H := (⊤ : Subgroup (modelUniv .PSU 4 3 1 Fact.out).K))).ge
   have hker : P.ψ.ker ≤ Subgroup.center (modelUniv .PSU 4 3 1 Fact.out).K := P.ker_le
   have hcop : ∀ x ∈ P.ψ.ker, ¬ 3 ∣ orderOf x :=
-    Q3.Q3W.ker_not_dvd_three_model (show IsFundTag .PSU from trivial) PsuPair.admissible P.ψ hker
+    Q3.Q3W.ker_not_dvd_three_model (show IsFundTag .PSU from trivial) admissible_psu4_three P.ψ hker
   obtain ⟨eK⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups (by norm_num)
-    (t := .PSU) (n := 4) (by trivial) PsuPair.admissible (by decide) (by decide) hRK
+    (t := .PSU) (n := 4) (by trivial) admissible_psu4_three (by decide) (by decide) hRK
   obtain ⟨eL⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups (by norm_num)
-    (t := .PSU) (n := 4) (by trivial) PsuPair.admissible (by decide) (by decide) hRL
+    (t := .PSU) (n := 4) (by trivial) admissible_psu4_three (by decide) (by decide) hRL
   obtain ⟨c₁, hc₁R, hc₁o, -, hzc₁, hinjK, hP3⟩ :=
     Q3.Q3W.exists_lift_central_involution3 P.ψ hker hcop eK hzK
   obtain ⟨c₂, hc₂R, hc₂o, -, htc₂, -, -⟩ :=

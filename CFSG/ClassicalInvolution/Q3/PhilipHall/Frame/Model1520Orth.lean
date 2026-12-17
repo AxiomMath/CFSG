@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarConj
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -20,17 +21,6 @@ open Module QuadraticMap CFSG.RankThree.PartOne.KCOrthogonal CFSG.RankThree.Part
 section Eichler
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem three_eq_zero_of_card_eq_three [Finite K] (hK3 : Nat.card K = 3) : (3 : K) = 0 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK3] at h
-  exact_mod_cast h
-
-theorem two_ne_zero_of_card_eq_three [Finite K] (hK3 : Nat.card K = 3) : (2 : K) ≠ 0 := by
-  intro h
-  have h3 := three_eq_zero_of_card_eq_three hK3
-  exact one_ne_zero (show (1 : K) = 0 by linear_combination h3 - h)
 
 theorem eichler_pow_three [Finite K] (hK3 : Nat.card K = 3) {u w : V} (hw : polar Q u w = 0) :
     eichler Q u w * eichler Q u w * eichler Q u w = 1 := by

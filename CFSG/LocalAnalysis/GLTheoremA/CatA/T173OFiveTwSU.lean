@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentKGStructTwE6Levi
 import CFSG.LocalAnalysis.StandardType.GGTwE6CorootCoreOfFuse
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitSL2
 import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldImages
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -102,7 +103,7 @@ theorem exists_unitarySU_hom_su6Levi {f : ℕ} {F : Type} [Field F] [Finite F]
   have hTN : twistedE6DiagGL F σ ≤ Subgroup.normalizer (su6Levi σ.toRingHom : Set (Γ₂ F)) := by
     intro d hd
     obtain ⟨b, hb, rfl⟩ := (mem_twistedE6DiagGL_iff F σ).1 hd
-    exact mem_normalizer_inf_of_mem_normalizer_twE6
+    exact CFSG.mem_normalizer_inf_of_mem
       (rootDiagUnit_mem_normalizer_subsystemGroup setA b)
       (rootDiagUnit_mem_normalizer_graphFixedRootGroup hb)
   have hmat := exists_isJUnitary_conj_of_mem_sup hF hσ' hψ₀ hr₀ hTN

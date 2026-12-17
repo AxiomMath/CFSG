@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L714A
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.ClassicalInvolution.Disconnected.AschTight.S19C
 open CFSG.ClassicalInvolution.Disconnected.AschTight
 
 variable {G : Type} [Group G]
-
-theorem conj_comm_eq_inv {a s : G} (ha2 : a * a = 1) :
-    a * (a * s * a⁻¹ * s⁻¹) * a⁻¹ = (a * s * a⁻¹ * s⁻¹)⁻¹ := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
-  calc a * (a * s * a⁻¹ * s⁻¹) * a⁻¹ = (a * a) * s * a⁻¹ * s⁻¹ * a⁻¹ := by group
-    _ = s * a⁻¹ * s⁻¹ * a⁻¹ := by rw [ha2, one_mul]
-    _ = s * a * s⁻¹ * a⁻¹ := by rw [show s * a⁻¹ = s * a by rw [hai]]
-    _ = (a * s * a⁻¹ * s⁻¹)⁻¹ := by group
 
 theorem mul_self_eq_one_of_zpow {u y : G} {k : ℕ} (hk : 2 ≤ k) (hu : orderOf u = 2 ^ (k + 1))
     (hy : y ∈ Subgroup.zpowers u) (hy1 : y ^ ((2 : ℤ) ^ k + 2) = 1) : y * y = 1 := by

@@ -22,6 +22,9 @@ import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -113,7 +116,7 @@ theorem F09_rank_obstruction {z : G} (hz : orderOf z = 3) {K₁ K₂ : Subgroup 
     rw [Nat.card_zpowers, hzbar_order]
   have hF₁ea : IsElemAbelian 3 F₁ := CFSG.Open.IsElemAbelian.map hE₁ea K1b.subtype
   have hF₂ea : IsElemAbelian 3 F₂ := CFSG.Open.IsElemAbelian.map hE₂ea K2b.subtype
-  have hZea : IsElemAbelian 3 Z := CFSG.Open.isElemAbelian_zpowers hzbar_pow
+  have hZea : IsElemAbelian 3 Z := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzbar_pow
   have hF₁card : Nat.card F₁ = 3 ^ r := by
     change Nat.card (E₁.map K1b.subtype) = 3 ^ r
     rw [Subgroup.card_map_of_injective K1b.subtype_injective, hE₁card]
@@ -215,11 +218,11 @@ theorem F09_rank_obstruction {z : G} (hz : orderOf z = 3) {K₁ K₂ : Subgroup 
   have hEbar_ea : IsElemAbelian 3 Ebar := hWea.sup_of_commute hZea hcommWZ
   have hcardW : Nat.card W = 3 ^ r * 3 ^ r := by
     change Nat.card ↥(F₁ ⊔ F₂) = 3 ^ r * 3 ^ r
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.i224_card_sup hcomm12 hF₁F₂,
+    rw [card_sup_of_comm hcomm12 hF₁F₂,
       hF₁card, hF₂card]
   have hcardEbar : Nat.card Ebar = 3 ^ (2 * r + 1) := by
     change Nat.card ↥(W ⊔ Z) = 3 ^ (2 * r + 1)
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.i224_card_sup hcommWZ hWZ,
+    rw [card_sup_of_comm hcommWZ hWZ,
       hcardW, hZcard]
     rw [← pow_add, ← pow_succ]
     congr 1

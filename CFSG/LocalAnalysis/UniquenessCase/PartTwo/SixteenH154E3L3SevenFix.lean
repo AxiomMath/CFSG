@@ -19,7 +19,7 @@ theorem s16h_e3_l3_mem_of_comm_mem_sum {L : Subgroup (MulAut W)} {Z : Subgroup W
     {x : W} (hx : ∀ l ∈ L, l x * x⁻¹ ∈ Z) : x ∈ Z := by
   obtain ⟨I, hZI, hind, hsup, hnat⟩ := hsum
   have hIinv : ∀ i, ∀ l ∈ L, ∀ w ∈ I i, l w ∈ I i :=
-    fun i => s16c1614_invariant_of_binaryNaturalSL (hnat i)
+    fun i => c23_binaryNatural_stable (hnat i)
   have hxZ : x ∈ Z ⊔ ⨆ i, I i := by rw [hsup]; exact Subgroup.mem_top x
   obtain ⟨z, hz, y, hy, hzy⟩ := Subgroup.mem_sup.mp hxZ
   obtain ⟨j, hj, hyprod⟩ := d321i_exists_prod_of_mem_iSup I hy

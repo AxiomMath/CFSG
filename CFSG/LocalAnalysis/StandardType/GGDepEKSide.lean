@@ -107,7 +107,7 @@ private theorem lr7ek_hw (_hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput) {G : T
     ggTBFixNbrInput_wA hFixK G p B Bs x L D J hH.1 hH.2.1 hH.2.2.1 hH.2.2.2.1 y K hH.2.2.2.2.1
       hH.2.2.2.2.2.1 hH.2.2.2.2.2.2 bb hxmem hfixK
   have hx1 : x = 1 := by simpa [bb] using hbb1
-  exact l05nDK1_x_ne_one hH hx1
+  exact l6aF_x_ne_one hH hx1
 
 private theorem lr7ek_join (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput) {G : Type} [Group G]
     [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G}
@@ -191,7 +191,7 @@ private theorem lr7ek_nt (_hFix : GGTBFixInput) {G : Type} [Group G]
   obtain ⟨ψ, hψA, hψeq⟩ := Subgroup.mem_map.mp hgA
   have hψsup : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs := hψA
   have hψind : ψ ∈ ggInduced ⊤ Bs :=
-    l05nDK2_mem_ggInduced_top_of_mem_sup hψsup
+    ggResI_mem_ggInduced_top hψsup
   have hcond' : Module.finrank (ZMod p) (ggLinMove (ggLin (p := p) ι ψ)) = 1 ∧
       ∀ w, ggLin (p := p) ι ψ (ggLin (p := p) ι ψ w - w) =
         ggLin (p := p) ι ψ w - w := by

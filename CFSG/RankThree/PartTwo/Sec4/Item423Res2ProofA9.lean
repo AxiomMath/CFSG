@@ -61,7 +61,7 @@ theorem exists_conj_le_W {D : Subgroup (alternatingGroup (Fin 9))} (hD9 : Nat.ca
   have hEe : CFSG.Assembly.IsElemAbelian 3 E := by
     have hA0 := isElemAbelian_A0 wFacts_nine.toA0Facts
     have hE'e : CFSG.Assembly.IsElemAbelian 3 E' :=
-      isElemAbelian_map' _ ⟨hA0.1, hA0.2⟩
+      LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ ⟨hA0.1, hA0.2⟩
     refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
     · have h := congrArg Subtype.val (hE'e.1.is_comm.comm ⟨_, a.2⟩ ⟨_, b.2⟩)
       exact h
@@ -105,7 +105,7 @@ theorem noSignalizer_alt9 {D : Subgroup (alternatingGroup (Fin 9))}
   have hQ'3 : ¬ 3 ∣ Nat.card Q' := by
     rwa [hQ', Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective,
       Subgroup.card_map_of_injective autNineEquiv.symm.injective]
-  have hD₂e : CFSG.Assembly.IsElemAbelian 3 D₂ := isElemAbelian_map' _ (isElemAbelian_map' _ hD)
+  have hD₂e : CFSG.Assembly.IsElemAbelian 3 D₂ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD)
   have hD₂9 : Nat.card D₂ = 9 := by
     rw [hD₂, Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hD',
       Subgroup.card_map_of_injective (alternatingGroup (Fin 9)).subtype_injective, hD9]
@@ -133,13 +133,13 @@ theorem alphaVanishes_alt9 {X : Type} [Group X] [Finite X] (e : X ≃* alternati
     {D : Subgroup X} (hD : Maximal (fun B : Subgroup X => CFSG.Assembly.IsElemAbelian 3 B) D)
     (hD9 : Nat.card D = 9) : AlphaVanishes X D := by
   set D₁ := D.map e.toMonoidHom with hD₁
-  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := isElemAbelian_map' _ hD.prop
+  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD.prop
   have hD₁9 : Nat.card D₁ = 9 := by rw [hD₁, Subgroup.card_map_of_injective e.injective, hD9]
   have hmax : ∀ E : Subgroup (alternatingGroup (Fin 9)), CFSG.Assembly.IsElemAbelian 3 E →
       D₁ ≤ E → E ≤ D₁ := by
     intro E hE hDE
     have hEe : CFSG.Assembly.IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
-      isElemAbelian_map' _ hE
+      LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE
     have hDE' : D ≤ E.map e.symm.toMonoidHom := by
       intro x hx
       exact ⟨e x, hDE ⟨x, hx, rfl⟩, e.symm_apply_apply x⟩

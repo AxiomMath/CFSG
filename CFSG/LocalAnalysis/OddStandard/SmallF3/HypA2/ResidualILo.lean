@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.Basic
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.S9.Planes.Basic
 public import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -112,7 +113,7 @@ theorem isILo_of_residual (hR : ResidualTwoRank) {G : Type} [Group G] [Finite G]
   · simpa [GH74.GLS.oBound] using h3C
   · have h3top : 3 ≤ CFSG.pRank 2 ↥(⊤ : Subgroup G) :=
       h3C.trans (CFSG.RankThree.PartOne.OddCore37.pRank_le_of_le Nat.prime_two le_top)
-    rwa [CFSG.RankThree.PartTwo.pRank_congr_mulEquiv (p := 2) one_lt_two
+    rwa [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv (p := 2) one_lt_two
       (Subgroup.topEquiv : ↥(⊤ : Subgroup G) ≃* G)] at h3top
 
 end CFSG.OddStandard.SmallF3.HypA2

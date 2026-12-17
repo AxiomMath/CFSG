@@ -61,7 +61,7 @@ theorem pCoreOf_le_pCoreOf_k1_sup_s (st : Setting1427 T M H K1) :
   have hXH : K1 ⊔ sOf T K1 ≤ H :=
     sup_le (N.le_K.trans (oTwoUpper_le H)) (inf_le_left.trans hTH)
   have hOS : pCoreOf 2 H ≤ sOf T K1 :=
-    le_inf (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hyp.sylow hTH)) N.pCore_le
+    le_inf (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo hyp.sylow hTH)) N.pCore_le
   exact le_pCoreOf_of_le_normalizer 2 (hOS.trans le_sup_right)
     (hXH.trans (le_normalizer_pCoreOf 2 H)) (pCoreOf_isPGroup 2 H)
 
@@ -129,7 +129,7 @@ theorem r1Setting_of_setting1427_legacyBare (h311 : Theorem311) (st : Setting142
       Z_le := Z_le_pCoreOf_l2 hyp F
       Z_cent := Z_le_centralizer_pCoreOf_l2 hyp F
       Z_not_norm := not_l2_le_normalizer_Z hyp F
-      Z_cent_S := (quasithinOmegaOneCenter_le_center T).trans
+      Z_cent_S := (SzF53B2.B2Base.zb_le_S T).trans
         (inf_le_right.trans (Subgroup.centralizer_le sOf_le_T))
       K1_cent_Z := k1_le_centralizer_Z st
       V_le := conjClosure_l2_le_pCoreOf_k1_sup_s st

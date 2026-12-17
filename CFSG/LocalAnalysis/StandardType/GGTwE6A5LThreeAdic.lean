@@ -2,6 +2,9 @@ module
 
 public import CFSG.Open.Defs
 import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -12,11 +15,6 @@ open CFSG.Open
 section LTE
 
 variable {x : ℕ}
-
-private theorem sq_sub_one_eq_3a (hx : 1 ≤ x) : x ^ 2 - 1 = (x + 1) * (x - 1) := by
-  have h2 : 1 ≤ x ^ 2 := Nat.one_le_pow _ _ hx
-  zify [hx, h2]
-  ring
 
 private theorem padicValNat_pow_two_mul_sub_one_3a (hx : 3 ∣ x + 1) (hx2 : 2 ≤ x) {i : ℕ}
     (hi : i ≠ 0) :
@@ -39,13 +37,6 @@ private theorem padicValNat_pow_add_one_3a (hx : 3 ∣ x + 1) {k : ℕ} (hk : Od
     padicValNat 3 (x ^ k + 1) = padicValNat 3 (x + 1) + padicValNat 3 k := by
   have h := Nat.multiplicity_pow_add_pow (p := 3) (x := x) (y := 1) (by decide) hx (by omega) hk
   simpa [one_pow, Nat.padicValNat_def] using h
-
-private theorem padicValNat_pow_3a (hx : 3 ∣ x + 1) (k : ℕ) : padicValNat 3 (x ^ k) = 0 :=
-  by
-    rw [Nat.padicValNat_def]
-    exact multiplicity_eq_zero_of_not_dvd fun h => by
-      have := Nat.prime_three.dvd_of_dvd_pow h
-      omega
 
 private theorem pow_two_mul_sub_one_ne_zero_3a (hx2 : 2 ≤ x) {i : ℕ} (hi : i ≠ 0) :
     x ^ (2 * i) - 1 ≠ 0 :=
@@ -75,19 +66,6 @@ private theorem padicValNat_mul_six_3a {a b c d e f : ℕ} (ha : a ≠ 0) (hb : 
 
 end LTE
 
-private theorem toNat_even_3a {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i - 1 := by
-  rw [hi.neg_one_pow]
-  have : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  have h : ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) := by push_cast [this]; ring
-  rw [h, Int.toNat_natCast]
-
-private theorem toNat_odd_3a {q i : ℕ} (hi : Odd i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i + 1 := by
-  rw [hi.neg_one_pow, sub_neg_eq_add]
-  have h : ((q : ℤ) ^ i + 1) = ((q ^ i + 1 : ℕ) : ℤ) := by push_cast; ring
-  rw [h, Int.toNat_natCast]
-
 private theorem ordBC_five_eq_3a {q : ℕ} (hq : Even q) (hq2 : 2 ≤ q) :
     ordBC 5 q = q ^ (5 * 5) * ((q ^ (2 * 1) - 1) * ((q ^ (2 * 2) - 1) * ((q ^ (2 * 3) - 1) *
       ((q ^ (2 * 4) - 1) * (q ^ (2 * 5) - 1))))) := by
@@ -111,8 +89,8 @@ private theorem ordTwistedA_five_mul_3a {Q : ℕ} (hQ : 1 ≤ Q) :
   have h3 : Q + 1 ∣ Q ^ 3 + 1 := by simpa using Odd.nat_add_dvd_pow_add_pow Q 1 (by decide : Odd 3)
   rw [ordTwistedA, show Finset.Icc 2 (5 + 1) = ({2, 3, 4, 5, 6} : Finset ℕ) from rfl,
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_pair (by norm_num), toNat_even_3a hQ (by decide), toNat_odd_3a (by decide),
-    toNat_even_3a hQ (by decide), toNat_odd_3a (by decide), toNat_even_3a hQ (by decide),
+    Finset.prod_pair (by norm_num), toNat_even hQ (by decide), toNat_odd (by decide),
+    toNat_even hQ (by decide), toNat_odd (by decide), toNat_even hQ (by decide),
     show 5 * (5 + 1) / 2 = 15 from rfl, show (5 : ℕ) + 1 = 6 from rfl]
   exact Nat.div_mul_cancel ((Nat.gcd_dvd_right _ _).trans
     (Dvd.dvd.mul_left (Dvd.dvd.mul_left (Dvd.dvd.mul_right h3 _) _) _))
@@ -186,19 +164,10 @@ theorem padicValNat_ordTwistedA_five {Q : ℕ} (hQ2 : 2 ≤ Q) (h3 : 3 ∣ Q + 1
     hv one_ne_zero, hv two_ne_zero, hv three_ne_zero, hone, h2, h3', h5] at hval
   exact ⟨hU0, by omega⟩
 
-private theorem odd_of_three_dvd_3a {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : Odd n := by
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | hn
-  · exfalso
-    have h4 : 2 ^ (k + k) % 3 = 1 := by
-      rw [← two_mul, pow_mul, Nat.pow_mod]
-      norm_num
-    omega
-  · exact hn
-
 private theorem setup_3a {g n : ℕ} (hg : 1 ≤ g) (hgn : g ∣ n) (hn : 3 ∣ 2 ^ n + 1) :
     Even (2 ^ g) ∧ 2 ≤ 2 ^ g ∧ 3 ∣ 2 ^ g + 1 ∧ 2 ≤ 2 ^ n ∧
       padicValNat 3 (2 ^ g + 1) ≤ padicValNat 3 (2 ^ n + 1) := by
-  have hnodd := odd_of_three_dvd_3a hn
+  have hnodd := odd_of_three_dvd_two_pow_add_one hn
   obtain ⟨c, rfl⟩ := hgn
   have hc : Odd c := (Nat.odd_mul.mp hnodd).2
   have hgodd : Odd g := (Nat.odd_mul.mp hnodd).1

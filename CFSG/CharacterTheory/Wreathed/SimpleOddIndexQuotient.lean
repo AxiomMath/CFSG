@@ -5,6 +5,9 @@ public import CFSG.CharacterTheory.Wreathed.OddNormalQuotientInvolutions
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.NormalSylowIntersection
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public noncomputable section
 
@@ -241,17 +244,6 @@ theorem original_involutionClosure_odd_index {G : Type u} [Group G] [Finite G]
   exact hindex (K.comap (QuotientGroup.mk' (involutionClosure G)))
     ((Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective _)).trans hK)
 
-theorem Sylow_le_normal_of_odd_index {G : Type u} [Group G] [Finite G]
-    (N : Subgroup G) [N.Normal] (hindex : Odd N.index) (S : Sylow 2 G) :
-    (S : Subgroup G) ≤ N := by
-  let Q := S.mapSurjective (QuotientGroup.mk'_surjective N)
-  have hQ : (Q : Subgroup (G ⧸ N)) = ⊥ := by
-    apply (Subgroup.eq_bot_iff_card _).mpr
-    exact Q.isPGroup.card_eq_or_dvd.resolve_right (fun h => hindex.not_two_dvd_nat
-      ((Subgroup.index_eq_card N).symm ▸ h.trans (Subgroup.card_subgroup_dvd_card _)))
-  rw [Sylow.coe_mapSurjective, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hQ
-  exact hQ
-
 theorem simple_factor_inf_eq_bot {G : Type u} [Group G]
     {N : Subgroup G} {r : ℕ} (F : Fin r → Subgroup G)
     (E : ((i : Fin r) → F i) ≃* N)
@@ -359,12 +351,6 @@ theorem original_involutionClosure_unique_minimal {G : Type u} [Group G] [Finite
   · exact (hOmega h).elim
   · exact h.symm
 
-theorem center_eq_bot_of_nonabelian_simple {G : Type u} [Group G] [IsSimpleGroup G]
-    (hG : ¬ IsMulCommutative G) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exact (hG (Subgroup.center_eq_top_iff.mp h)).elim
-
 theorem original_involutionClosure_centralizer_eq_bot {G : Type u} [Group G] [Finite G]
     (hcore : CFSG.oddCore G = ⊥)
     (hfusion : ∀ x y : G, orderOf x = 2 → orderOf y = 2 → IsConj x y)
@@ -373,7 +359,7 @@ theorem original_involutionClosure_centralizer_eq_bot {G : Type u} [Group G] [Fi
     Subgroup.centralizer (involutionClosure G : Set G) = ⊥ := by
   let : IsSimpleGroup (involutionClosure G) := hOmega
   let C := Subgroup.centralizer (involutionClosure G : Set G)
-  have hcenter := center_eq_bot_of_nonabelian_simple hnonab
+  have hcenter := TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnonab
   by_contra hC
   have hle : involutionClosure G ≤ C :=
     involutionClosure_le_nontrivial_normal hcore hfusion C hC
@@ -385,27 +371,6 @@ theorem original_involutionClosure_centralizer_eq_bot {G : Type u} [Group G] [Fi
     exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp (hle x.property)) y y.property)
   exact top_ne_bot (htop.symm.trans hcenter)
 
-theorem conjNormal_ker {G : Type u} [Group G] (L : Subgroup G) [L.Normal] :
-    (MulAut.conjNormal : G →* MulAut L).ker = Subgroup.centralizer (L : Set G) := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    have heq := congrArg (fun a : MulAut L => (a (⟨x, hx⟩ : L) : G)) h
-    have hconj : g * x * g⁻¹ = x := by
-      simpa only [MulAut.conjNormal_apply, MulAut.one_apply] using heq
-    exact ((mul_inv_eq_iff_eq_mul).mp hconj).symm
-  · intro h
-    ext x
-    change g * (x : G) * g⁻¹ = (x : G)
-    rw [← h x x.property, mul_inv_cancel_right]
-
-theorem conjNormal_injective_of_centralizer_eq_bot {G : Type u} [Group G]
-    (L : Subgroup G) [L.Normal] (hC : Subgroup.centralizer (L : Set G) = ⊥) :
-    Function.Injective (MulAut.conjNormal : G →* MulAut L) := by
-  apply (MonoidHom.ker_eq_bot_iff _).mp
-  rw [conjNormal_ker, hC]
-
 theorem actual_oddCore_odd (G : Type u) [Group G] [Finite G] :
     Odd (Nat.card (CFSG.oddCore G)) := by
   rw [CFSG.oddCore_eq_piCore]
@@ -413,10 +378,6 @@ theorem actual_oddCore_odd (G : Type u) [Group G] [Finite G] :
   intro h
   exact CFSG.LocalCores.piCore_isPiSubgroup (G := G) {q : Nat.Primes | q.val ≠ 2}
     ⟨2, Nat.prime_two⟩ h.two_dvd rfl
-
-theorem actual_oddCore_quotient_eq_bot (G : Type u) [Group G] [Finite G] :
-    CFSG.oddCore (G ⧸ CFSG.oddCore G) = ⊥ := by
-  exact CFSG.Wreathed.weakClosure_oddCore_quotient_eq_bot G
 
 theorem quotient_no_index_two {G : Type u} [Group G]
     (R : Subgroup G) [R.Normal] (hindex : ∀ K : Subgroup G, K.index ≠ 2) :
@@ -506,7 +467,7 @@ theorem one_involution_class_no_index_two_has_simple_odd_index_core_quotient
   have hO : Odd (Nat.card O) := actual_oddCore_odd X
   let E : S ≃* Sbar := oddQuotientSylowEquiv O hO S
   let ebar : Sbar ≃* Wreath (2 ^ n) := E.symm.trans e
-  have hcore : CFSG.oddCore Xbar = ⊥ := actual_oddCore_quotient_eq_bot X
+  have hcore : CFSG.oddCore Xbar = ⊥ := ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot X
   have hf : ∀ x y : Xbar, orderOf x = 2 → orderOf y = 2 → IsConj x y :=
     odd_quotient_single_involution_class O hO hfusion
   have hi : ∀ K : Subgroup Xbar, K.index ≠ 2 := quotient_no_index_two O hindex
@@ -516,7 +477,7 @@ theorem one_involution_class_no_index_two_has_simple_odd_index_core_quotient
   have hC := original_involutionClosure_centralizer_eq_bot hcore hf hsimple hnonab
   change L.Normal ∧ L ≠ ⊥ ∧ _
   refine ⟨hmin.1, hmin.2.1, hmin.2.2, ?_, hsimple, hnonab, hodd, hSL, hC,
-    inferInstance, conjNormal_ker L, conjNormal_injective_of_centralizer_eq_bot L hC, ?_⟩
+    inferInstance, ker_conjNormal L, conjNormal_injective_of_centralizer L hC, ?_⟩
   · intro N hN hNne hNmin
     let : N.Normal := hN
     exact original_involutionClosure_unique_minimal hcore hf N hNne hNmin hmin.2.1

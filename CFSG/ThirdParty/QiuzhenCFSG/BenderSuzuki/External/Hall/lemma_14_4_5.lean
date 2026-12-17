@@ -102,7 +102,7 @@ private noncomputable def hallResidualCosetEquiv
       exact habH.2)
   apply Equiv.ofBijective f
   constructor
-  · refine Quotient.ind₂' ?_
+  · refine Quotient.ind₂ ?_
     intro a b hab
     apply QuotientGroup.eq.mpr
     change a⁻¹ * b ∈ H.subgroupOf G₀
@@ -110,7 +110,7 @@ private noncomputable def hallResidualCosetEquiv
     rw [hH]
     exact ⟨G₀.mul_mem (G₀.inv_mem a.property) b.property,
       QuotientGroup.eq.mp hab⟩
-  · refine Quotient.ind' ?_
+  · refine Quotient.ind ?_
     intro g
     have hg : g ∈ G₀ ⊔ H₁ := by
       rw [hSup]
@@ -138,7 +138,7 @@ private theorem hallResidualCosetEquiv_leftMul
     hallResidualCosetEquiv G₀ H₁ H hH hSup
         (hallResidualCosetLeftMul G₀ H u q) =
       ((u : G) • hallResidualCosetEquiv G₀ H₁ H hH hSup q : G ⧸ H₁) := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro x
   rfl
 

@@ -25,51 +25,6 @@ theorem conj_LB_le_H0 (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) :
   rw [← hc.LB_conj hm]
   exact LB_le_H0 (hc.conj_of_mem hm)
 
-omit [Finite G] in
-theorem conj_mem_Q (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M) :
-    (∀ x ∈ Q, t * x * t⁻¹ ∈ Q) ∧ ∀ x ∈ Q, t⁻¹ * x * t ∈ Q := by
-  refine ⟨fun x hx => (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 htM) x).mp hx,
-    fun x hx => ?_⟩
-  have := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (M.inv_mem htM)) x).mp hx
-  simpa using this
-
-theorem exists_conj_not_le_sup (hc : Ctx M Q Z B) : ∃ m ∈ M, ¬ conjSubgroup m B ≤ B ⊔ Z := by
-  by_contra hcon
-  push Not at hcon
-  apply hc.not_commutative_genB
-  have hle : (⨆ (m : G) (_ : m ∈ M), conjSubgroup m B) ≤ Q ⊓ QB B :=
-    iSup₂_le fun m hm => (hcon m hm).trans (sup_comm B Z ▸ hc.ZB_le_inf)
-  have : IsMulCommutative ↥(Q ⊓ QB B) := hc.inf_QB_elemAbelian.1
-  exact fun x hx y hy => setLike_mul_comm (hle hx) (hle hy)
-
-omit [Finite G] in
-theorem conj_le_of_commute (hc : Ctx M Q Z B)
-    (horth : ∀ m ∈ M, (∀ x ∈ conjSubgroup m B, ∀ y ∈ B, x * y = y * x) →
-      conjSubgroup m B ≤ B ⊔ Z)
-    {m₁ m₂ : G} (hm₁ : m₁ ∈ M) (hm₂ : m₂ ∈ M)
-    (hcomm : ∀ x ∈ conjSubgroup m₂ B, ∀ y ∈ conjSubgroup m₁ B, x * y = y * x) :
-    conjSubgroup m₂ B ≤ conjSubgroup m₁ B ⊔ Z := by
-  have hm : m₁⁻¹ * m₂ ∈ M := M.mul_mem (M.inv_mem hm₁) hm₂
-  have he : conjSubgroup m₁ (conjSubgroup (m₁⁻¹ * m₂) B) = conjSubgroup m₂ B := by
-    rw [← conjSubgroup_mul, mul_inv_cancel_left]
-  have h1 : conjSubgroup (m₁⁻¹ * m₂) B ≤ B ⊔ Z := by
-    refine horth _ hm fun x hx y hy => ?_
-    have hx' : m₁ * x * m₁⁻¹ ∈ conjSubgroup m₂ B := by
-      rw [← he, mem_conjSubgroup]
-      simpa [mul_assoc] using hx
-    have hy' : m₁ * y * m₁⁻¹ ∈ conjSubgroup m₁ B := by
-      rw [mem_conjSubgroup]
-      simpa [mul_assoc] using hy
-    have h2 := hcomm _ hx' _ hy'
-    have h3 : m₁ * (x * y) * m₁⁻¹ = m₁ * (y * x) * m₁⁻¹ := by
-      calc m₁ * (x * y) * m₁⁻¹ = (m₁ * x * m₁⁻¹) * (m₁ * y * m₁⁻¹) := by group
-        _ = (m₁ * y * m₁⁻¹) * (m₁ * x * m₁⁻¹) := h2
-        _ = m₁ * (y * x) * m₁⁻¹ := by group
-    simpa using h3
-  have h2 : conjSubgroup m₁ (conjSubgroup (m₁⁻¹ * m₂) B) ≤ conjSubgroup m₁ (B ⊔ Z) :=
-    Subgroup.map_mono h1
-  rwa [he, conjSubgroup_sup', hc.conj_Z_eq hm₁] at h2
-
 theorem comm_of_mem_inf (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ}
     (hw : Width Q Z n) (hn : 2 < n) (hno : NoA2 Q Z (LB M Q B)) (hgen : GenByB M Q B)
     {m : G} (hm : m ∈ M) {t : G} (htL : t ∈ LB M Q B)
@@ -101,17 +56,6 @@ section Glue
 
 variable {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
 
-omit [Finite G] [Finite K] in
-theorem img_le_of_le_sup_Z (h : GlobalModelData M Q Z γ M₀) {C D : Subgroup G}
-    (hC : C ≤ Q) (hDC : D ≤ C ⊔ Z) : M₀.img D ≤ M₀.img C := by
-  have hle : C ⊔ Z ≤ M₀.lift (M₀.img C) := by
-    refine sup_le (fun u hu => ⟨hC hu, M₀.pi_mem_img hu (hC hu)⟩) (fun z hz => ?_)
-    refine ⟨h.reg.V_le hz, ?_⟩
-    rw [(M₀.π_ker z (h.reg.V_le hz)).mpr hz]
-    exact AddSubgroup.zero_mem _
-  rintro _ ⟨x, hxD, -, rfl⟩
-  exact (hle (hDC hxD)).2
-
 omit [Finite K] in
 theorem conj_LB_eq_of_maps_line (hc : Ctx M Q Z B) {b : M₀.E}
     (hB : ∀ v : M₀.E, v ∈ M₀.img B ↔ ∃ s : K, v = s • b) {a : G} (haM : a ∈ M)
@@ -122,7 +66,7 @@ theorem conj_LB_eq_of_maps_line (hc : Ctx M Q Z B) {b : M₀.E}
   obtain ⟨u, hu, rfl⟩ : ∃ u ∈ B, a * u * a⁻¹ = y :=
     ⟨a⁻¹ * y * a, mem_conjSubgroup.mp hy, by group⟩
   have huQ : u ∈ Q := hc.le hu
-  have hyQ : a * u * a⁻¹ ∈ Q := (conj_mem_Q hc haM).1 u huQ
+  have hyQ : a * u * a⁻¹ ∈ Q := (Ctx.conj_mem_Q_of_mem_M hc haM).1 u huQ
   obtain ⟨s, hs⟩ := (hB _).mp (M₀.pi_mem_img hu huQ)
   obtain ⟨s', hs'⟩ := hTb s
   have hπ : M₀.π (a * u * a⁻¹) ∈ M₀.img B := by
@@ -229,7 +173,7 @@ theorem fixed_aux (hc : Ctx M Q Z B) (h : GlobalModelData M Q Z γ M₀) {b : M�
   obtain ⟨x, hxQ, rfl⟩ := M₀.π_surj v
   have hxC : x ∈ CQt Q Z (LB M Q B) := by
     refine ⟨hxQ, fun t ht => ?_⟩
-    have htQ := (conj_mem_Q hc (hc.LB_le_M ht)).1 x hxQ
+    have htQ := (Ctx.conj_mem_Q_of_mem_M hc (hc.LB_le_M ht)).1 x hxQ
     refine (M₀.comm_mem_iff hxQ htQ).mpr ?_
     have h1 : M₀.π (t * x * t⁻¹) = φ (Subgroup.inclusion hLB ⟨t, ht⟩) (M₀.π x) :=
       hφπ (Subgroup.inclusion hLB ⟨t, ht⟩) x hxQ
@@ -237,49 +181,6 @@ theorem fixed_aux (hc : Ctx M Q Z B) (h : GlobalModelData M Q Z γ M₀) {b : M�
     exact hv _ ⟨⟨t, ht⟩, rfl⟩
   rw [h35] at hxC
   exact (hB _).mp (img_le_of_le_sup_Z h hc.le le_rfl (M₀.pi_mem_img hxC hxQ))
-
-omit [Finite K] in
-theorem orth_aux (hc : Ctx M Q Z B)
-    (horth : ∀ m ∈ M, (∀ x ∈ conjSubgroup m B, ∀ y ∈ B, x * y = y * x) →
-      conjSubgroup m B ≤ B ⊔ Z)
-    (h : GlobalModelData M Q Z γ M₀) {p p' : M₀.E} {m₁ m₂ : G} (hm₁ : m₁ ∈ M) (hm₂ : m₂ ∈ M)
-    (hp0 : p ≠ 0) (hp : p ∈ M₀.img (conjSubgroup m₁ B)) (hp' : p' ∈ M₀.img (conjSubgroup m₂ B))
-    (hnp : ∀ c : K, p' ≠ c • p) : M₀.B p p' ≠ 0 := by
-  intro h0
-  have hc₁ := hc.conj_of_mem hm₁
-  have hc₂ := hc.conj_of_mem hm₂
-  obtain ⟨b₁, -, -, hB₁, -, -⟩ := hc₁.dictB h
-  obtain ⟨b₂, -, -, hB₂, -, -⟩ := hc₂.dictB h
-  obtain ⟨s₁, rfl⟩ := (hB₁ p).mp hp
-  obtain ⟨s₂, rfl⟩ := (hB₂ p').mp hp'
-  have hs₁ : s₁ ≠ 0 := fun h' => hp0 (by rw [h', zero_smul])
-  have hs₂ : s₂ ≠ 0 := fun h' => hnp 0 (by rw [h', zero_smul, zero_smul])
-  have h12 : M₀.B b₁ b₂ = 0 := by
-    simpa only [map_smul, LinearMap.smul_apply, smul_eq_mul, mul_eq_zero, hs₁, hs₂, false_or]
-      using h0
-  have hcomm : ∀ x ∈ conjSubgroup m₂ B, ∀ y ∈ conjSubgroup m₁ B, x * y = y * x := by
-    rw [M₀.commute_iff h.reg hc₂.le hc₁.le]
-    intro e he f hf
-    obtain ⟨t₂, rfl⟩ := (hB₂ e).mp he
-    obtain ⟨t₁, rfl⟩ := (hB₁ f).mp hf
-    simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, Tim79.QuadModel.B_comm b₂ b₁, h12,
-      neg_zero, mul_zero]
-  have hle := img_le_of_le_sup_Z h hc₁.le (conj_le_of_commute hc horth hm₁ hm₂ hcomm)
-  obtain ⟨r, hr⟩ := (hB₁ _).mp (hle hp')
-  exact hnp (r * s₁⁻¹) (by rw [hr, smul_smul, mul_assoc, inv_mul_cancel₀ hs₁, mul_one])
-
-omit [Finite K] [Finite G] in
-theorem conj_mem_img_aux (hc : Ctx M Q Z B) {φ : ↥(H0 M Z) →* (M₀.E ≃ₗ[K] M₀.E)}
-    (hφπ : ∀ (m : H0 M Z) (x : G), x ∈ Q → M₀.π ((m : G) * x * (m : G)⁻¹) = φ m (M₀.π x))
-    (a : H0 M Z) {m : G} {p : M₀.E} (hp : p ∈ M₀.img (conjSubgroup m B)) :
-    φ a p ∈ M₀.img (conjSubgroup ((a : G) * m) B) := by
-  obtain ⟨x, hxB, hxQ, rfl⟩ := hp
-  have haM : (a : G) ∈ M := (a.2 : (a : G) ∈ M ⊓ _).1
-  rw [← hφπ a x hxQ]
-  refine M₀.pi_mem_img ?_ ((conj_mem_Q hc haM).1 x hxQ)
-  rw [conjSubgroup_mul, mem_conjSubgroup,
-    show (a : G)⁻¹ * ((a : G) * x * (a : G)⁻¹) * (a : G) = x by group]
-  exact hxB
 
 omit [Finite K] in
 omit [Finite G] in
@@ -328,7 +229,7 @@ theorem semi_aux (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} (hw : Wi
   have hxM : (x : G) ∈ M := (x.2 : (x : G) ∈ M ⊓ _).1
   have hLx := conj_LB_eq_of_fix_line hc' hB' hxM (T := (φ x : M₀.E →ₗ[K] M₀.E)) (hφπ x) hTb'
   have hcomm := comm_of_mem_inf h34 hc hw hn hno hgen hm hxL
-    (conjSubgroup_eq_self_iff.mp hLx) hxQ
+    (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hLx) hxQ
   obtain ⟨r, hr⟩ := (hB _).mp (img_le_of_le_sup_Z h hc.le (horth m hm hcomm) hpm)
   exact hpb r hr
 
@@ -342,7 +243,7 @@ theorem moves_aux (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} (hw : W
     (hφπ : ∀ (m : H0 M Z) (x : G), x ∈ Q → M₀.π ((m : G) * x * (m : G)⁻¹) = φ m (M₀.π x)) :
     ∃ m ∈ M, ∃ x : H0 M Z, (x : G) ∈ conjSubgroup m (LB M Q B) ∧
       ¬ ∃ μ : K, φ x b = μ • b := by
-  obtain ⟨m, hm, hmB⟩ := exists_conj_not_le_sup hc
+  obtain ⟨m, hm, hmB⟩ := Ctx.exists_conj_not_le_sup hc
   obtain ⟨t₀, ht₀L, ht₀Q⟩ : ∃ t₀ ∈ LB M Q B, t₀ ∉ Q := by
     by_contra hcon
     push Not at hcon
@@ -358,7 +259,7 @@ theorem moves_aux (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} (hw : W
   have htL : m * t₀ * m⁻¹ ∈ conjSubgroup m (LB M Q B) :=
     mem_conjSubgroup.mpr (by simpa [mul_assoc] using ht₀L)
   have htQ : m * t₀ * m⁻¹ ∉ Q := fun h' => ht₀Q (by
-    simpa [mul_assoc] using (conj_mem_Q hc hm).2 _ h')
+    simpa [mul_assoc] using (Ctx.conj_mem_Q_of_mem_M hc hm).2 _ h')
   have htH : m * t₀ * m⁻¹ ∈ H0 M Z := conj_LB_le_H0 hc hm htL
   refine ⟨m, hm, ⟨_, htH⟩, htL, ?_⟩
   rintro ⟨μ, hμ⟩
@@ -366,7 +267,7 @@ theorem moves_aux (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} (hw : W
   have hLt := conj_LB_eq_of_fix_line hc hB htM (T := (φ ⟨_, htH⟩ : M₀.E →ₗ[K] M₀.E))
     (hφπ ⟨_, htH⟩) hμ
   exact hmB (horth m hm (comm_of_mem_conj_inf h34 hc hw hn hno hgen hm htL
-    (conjSubgroup_eq_self_iff.mp hLt) htQ))
+    (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hLt) htQ))
 
 omit [Finite K] in
 theorem conj_mem_range_of_line (hc : Ctx M Q Z B) {b : M₀.E} (hb0 : b ≠ 0)
@@ -398,7 +299,7 @@ theorem conj_mem_range_of_line (hc : Ctx M Q Z B) {b : M₀.E} (hb0 : b ≠ 0)
       have := mem_conjSubgroup.mp hy
       rwa [show m⁻¹ * ((a : G) * y * (a : G)⁻¹) * m =
         ((a : G)⁻¹ * m)⁻¹ * y * ((a : G)⁻¹ * m) by group]
-    have hy'Q : (a : G) * y * (a : G)⁻¹ ∈ Q := (conj_mem_Q hc haM).1 y hyQ
+    have hy'Q : (a : G) * y * (a : G)⁻¹ ∈ Q := (Ctx.conj_mem_Q_of_mem_M hc haM).1 y hyQ
     obtain ⟨s, hs⟩ := (hB' _).mp (M₀.pi_mem_img hy' hy'Q)
     rw [hφπ a y hyQ] at hs
     have hπy : M₀.π y = (s * ν⁻¹) • b := by

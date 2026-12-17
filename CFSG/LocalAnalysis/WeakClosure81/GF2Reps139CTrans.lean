@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139Defs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139CTensor
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139CMov
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenN3MovedContradictionFinal
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -177,11 +178,11 @@ theorem Std139.moved_axis (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n)
   have he1 : e ≠ 1 := fun h => henot (h ▸ (centSub (commSub ⊤ (swapPair K d))).one_mem)
   constructor
   · intro heu
-    have hmem : u ∈ fixV (Subgroup.zpowers e) := mem_fixV_zpowers_iff.mpr heu
+    have hmem : u ∈ fixV (Subgroup.zpowers e) := Quasithin.mem_fixV_zpowers_iff_apply.mpr heu
     rw [Std139.fixV_eq_axis hw2 S he he1] at hmem
     exact ⟨hu, hmem⟩
   · rintro ⟨-, huY⟩
-    exact mem_fixV_zpowers_iff.mp (by rw [Std139.fixV_eq_axis hw2 S he he1]; exact huY)
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mp (by rw [Std139.fixV_eq_axis hw2 S he he1]; exact huY)
 
 theorem Std139.moved_transvection (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n)
     {K : Subgroup (MulAut W)} {d : MulAut W} (hK : IsComponentOf K G) (hd : d ∈ D)
@@ -205,7 +206,7 @@ theorem Std139.moved_transvection (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D
   obtain ⟨x, hxgen, hx3, hxne, hfixX, hsx⟩ := Std139.exists_gen hw2 S
   have hxmem : x ∈ X := hxgen ▸ Subgroup.mem_zpowers x
   have hKd' : IsComponentOf (K.map (MulAut.conj d).toMonoidHom) G :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK (S.DG hd)
+    CGT.Foote82.BranchAAux.isComponentOf_conj hK (S.DG hd)
   have hLle : swapPair K d ≤ Subgroup.centralizer ({x} : Set (MulAut W)) := by
     rw [swapPair]
     refine sup_le ?_ ?_
@@ -316,7 +317,7 @@ theorem Std139.moved_transvection (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D
       rw [eq_bot_iff]
       intro u hu
       have hfix : u ∈ fixV (Subgroup.zpowers x) := by
-        rw [mem_fixV_zpowers_iff]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply]
         have h := congrArg (fun f : GLV (Additive ↥U) =>
           f (Additive.ofMul ⟨u, hu⟩)) hεx1
         have h2 : restrictLinearOf x hxU (Additive.ofMul ⟨u, hu⟩) =

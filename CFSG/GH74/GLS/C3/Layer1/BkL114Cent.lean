@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Back114Defs
 public import CFSG.GH74.GLS.C3.Layer1.Th2Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,30 +28,30 @@ theorem Q_inf_conj_of [Finite G] {a : G} {Q T S : Subgroup G} (hS : IsPGroup 2 �
   have hH : IsPGroup 2 ↥(T ⊔ zpowers a) := hS.to_le hHS
   have hQan : ∀ t ∈ T, ∀ y ∈ conjugate Q a, t * y * t⁻¹ ∈ conjugate Q a := by
     intro t ht y hy
-    rw [mem_conjugate_iff'] at hy ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy ⊢
     have h1 := hQn (a * t * a⁻¹) (haNT t ht) _ hy
     have e : a * t * a⁻¹ * (a * y * a⁻¹) * (a * t * a⁻¹)⁻¹ = a * (t * y * t⁻¹) * a⁻¹ := by group
     rwa [e] at h1
   have hWn : ∀ t ∈ T, ∀ w ∈ Q ⊓ conjugate Q a, t * w * t⁻¹ ∈ Q ⊓ conjugate Q a :=
     fun t ht w hw => ⟨hQn t ht w hw.1, hQan t ht w hw.2⟩
   have hTnorm : T ≤ normalizer ((Q ⊓ conjugate Q a : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_of_two_sided (hWn t ht)
+    mem_normalizer_of_conj' (hWn t ht)
       (fun w hw => by simpa using hWn t⁻¹ (T.inv_mem ht) w hw)
   have haW : a ∈ normalizer ((Q ⊓ conjugate Q a : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_two_sided (fun w hw => Subgroup.mem_inf.2 ⟨?_, ?_⟩)
+    refine mem_normalizer_of_conj' (fun w hw => Subgroup.mem_inf.2 ⟨?_, ?_⟩)
       (fun w hw => Subgroup.mem_inf.2 ⟨?_, ?_⟩)
-    · exact mem_conjugate_iff'.1 hw.2
-    · rw [mem_conjugate_iff']
+    · exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hw.2
+    · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have := hQn (a * a) ha2 w hw.1
       have e : a * (a * w * a⁻¹) * a⁻¹ = a * a * w * (a * a)⁻¹ := by group
       rw [e]
       exact this
     ·
-      have hy := mem_conjugate_iff'.1 hw.2
+      have hy := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hw.2
       have h1 := hQn (a * a)⁻¹ (T.inv_mem ha2) _ hy
       have e : (a * a)⁻¹ * (a * w * a⁻¹) * (a * a)⁻¹⁻¹ = a⁻¹ * w * a := by group
       rwa [e] at h1
-    · rw [mem_conjugate_iff']
+    · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : a * (a⁻¹ * w * a) * a⁻¹ = w := by group
       rw [e]
       exact hw.1
@@ -129,7 +130,7 @@ theorem aconfigW_Q_inf_conj [Finite G] {n : ℕ} {x : G} {K T Q S : Subgroup G} 
   have hQn : ∀ t ∈ T, ∀ q ∈ Q, t * q * t⁻¹ ∈ Q := by
     intro t ht q hq
     have hCnorm : centralizer ({x} : Set G) ≤ normalizer (K : Set G) := fun c hc =>
-      mem_normalizer_of_two_sided (fun w hw => h.normalInC c hc w hw) (fun w hw => by
+      mem_normalizer_of_conj' (fun w hw => h.normalInC c hc w hw) (fun w hw => by
         simpa using h.normalInC c⁻¹ ((centralizer ({x} : Set G)).inv_mem hc) w hw)
     have hNxK : t ∈ NxK x K := ⟨h.T_le_C ht, hCnorm (h.T_le_C ht)⟩
     have hQ := h.hQ

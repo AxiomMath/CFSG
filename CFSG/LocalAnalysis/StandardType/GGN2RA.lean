@@ -11,19 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private lemma ltrn2a4_labelIso_twA {lab : LargeEvenLabel}
-    (h : GGLabelIso (⟨.twA, 3, 1⟩ : LargeEvenLabel) lab) :
-    lab = ⟨.twA, 3, 1⟩ ∨ lab = ⟨.twD, 3, 1⟩ := by
-  rcases h with h | h | h | h | h | h | h | h
-  · exact Or.inl h.symm
-  · exact absurd h.1 (by decide)
-  · exact absurd (congrArg LargeEvenLabel.tag h.1) (by decide)
-  · exact absurd (congrArg LargeEvenLabel.tag h.1) (by decide)
-  · exact absurd (congrArg LargeEvenLabel.tag h.1) (by decide)
-  · exact Or.inr (by simpa using h.2)
-  · exact absurd (congrArg LargeEvenLabel.tag h.1) (by decide)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-
 theorem ggN2RA_classify (hrig : GGLabelRigidInput) {X : Type} [Group X] [Finite X]
     {A Ab : Subgroup (MulAut X)} {σ : MulAut X} {J : Subgroup X} {n : ℕ}
     (hd : GGTPNDatumB 3 n (fun _ _ => True) A Ab σ J) {labX : LargeEvenLabel}

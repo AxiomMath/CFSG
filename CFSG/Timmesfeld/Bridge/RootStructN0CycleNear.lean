@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructN0Cycle
 public import CFSG.Timmesfeld.Bridge.RootStructR2Count
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,7 +85,7 @@ theorem mem_rootSet_of_special (h : Hyp G D) (hc : RootClosure D) (hs : SpecialC
   have hpi := hP.mem i
   obtain ⟨hwD, hpw, hzw, -⟩ := sq_mem_of_orderOf_eq_four hD hpi hz h4
   have hpz : ¬ Commute (p i) z :=
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hpi) (hD.mul_self_eq_one hz) h4
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hpi) (hD.mul_self_eq_one hz) h4
   set w := (p i * z) ^ 2 with hw
   have hwT : w ∉ rootSet D (p i) := fun h' => hpz ((h'.2 z hz).1 hzw.symm)
   have hpwD : p i * w ∈ D := mul_sq_mem_of_orderOf_eq_four hclass hD hpi hz h4
@@ -148,7 +150,7 @@ theorem mem_rootSet_of_oneOpposite (h : Hyp G D) (hc : RootClosure D) (hs : Spec
         rw [show p i * c = c * p i from hpc.eq]; group] at this) hgcT
   have h4gc : orderOf (z * (g * c * g⁻¹)) = 4 := by
     have h' : orderOf (g * z * g⁻¹ * (g * c * g⁻¹)) = 4 := by
-      rw [show g * z * g⁻¹ * (g * c * g⁻¹) = g * (z * c) * g⁻¹ by group, orderOf_conj_eq]
+      rw [show g * z * g⁻¹ * (g * c * g⁻¹) = g * (z * c) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux]
       exact h4
     exact (orderOf_mul_eq_four_iff_of_mem_rootSet hD hz hgz hgcD).1 h'
   have hgc : g * c * g⁻¹ ∈ rootSet D c :=

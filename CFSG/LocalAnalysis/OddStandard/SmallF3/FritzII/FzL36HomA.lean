@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzShape
 public import Certificates.Data.FzJ36
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -94,10 +97,6 @@ private theorem fzl_conj_conj {X : Type*} [Group X] {g a b : X} (h : g * a * g�
   calc g * (g * a * g⁻¹) * g⁻¹ = (g * g) * a * (g⁻¹ * g⁻¹) := by group
     _ = a := by rw [hg', ← mul_inv_rev, hg', inv_one]; group
 
-private theorem fzl_conj_eq_self_of_commute {X : Type*} [Group X] {g x : X}
-    (h : Commute g x) : g * x * g⁻¹ = x := by
-  rw [h.eq]; group
-
 def fzl_lamHom (lam : G) (h : lam ^ 2 = 1) : Multiplicative (ZMod 2) →* G where
   toFun e := if e = 1 then 1 else lam
   map_one' := by simp
@@ -107,8 +106,6 @@ def fzl_lamHom (lam : G) (h : lam ^ 2 = 1) : Multiplicative (ZMod 2) →* G wher
     have hmul : Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 = 1 := by decide
     have hl : lam * lam = 1 := by rw [← pow_two]; exact h
     rcases h2 a with rfl | rfl <;> rcases h2 b with rfl | rfl <;> simp [hne, hmul, hl]
-
-private theorem fzl_ofAdd_ne_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
 
 @[simp] theorem fzl_lamHom_one (lam : G) (h : lam ^ 2 = 1) :
     fzl_lamHom lam h 1 = 1 := by simp [fzl_lamHom]
@@ -146,8 +143,8 @@ private theorem fzl_lam_conj₂ (hsh : FzSpShape t x₁ x₂ lam T₂ a₁₂ a�
 private theorem fzl_lam_conj₃ (hsh : FzSpShape t x₁ x₂ lam T₂ a₁₂ a₂₂ a₃₂) (q : Q8) :
     lam * q8Hom hsh.quat₃ q * lam⁻¹ = q8Hom hsh.quat₃ q := by
   have hx : lam * ((x₁ * x₂)⁻¹ * t) * lam⁻¹ = (x₁ * x₂)⁻¹ * t :=
-    fzl_conj_eq_self_of_commute hsh.lam_comm₃.1
-  have ha : lam * a₃₂ * lam⁻¹ = a₃₂ := fzl_conj_eq_self_of_commute hsh.lam_comm₃.2
+    twDec_conj_eq_of_commute hsh.lam_comm₃.1
+  have ha : lam * a₃₂ * lam⁻¹ = a₃₂ := twDec_conj_eq_of_commute hsh.lam_comm₃.2
   cases q with
   | a i =>
       change lam * ((x₁ * x₂)⁻¹ * t) ^ i.val * lam⁻¹ = ((x₁ * x₂)⁻¹ * t) ^ i.val
@@ -172,11 +169,6 @@ private theorem fzl_lam_conj_triple (hsh : FzSpShape t x₁ x₂ lam T₂ a₁�
         rw [(fzl_comm₁₂ hsh b a).eq.symm]
     _ = q8Hom hsh.quat₁ b * (q8Hom hsh.quat₂ a * q8Hom hsh.quat₃ c) := by group
 
-theorem fzl_forall_eq (e : Multiplicative (ZMod 2)) :
-    e = 1 ∨ e = Multiplicative.ofAdd 1 := by
-  have h : ∀ e : Multiplicative (ZMod 2), e = 1 ∨ e = Multiplicative.ofAdd 1 := by decide
-  exact h e
-
 private theorem fzl_coherence (hsh : FzSpShape t x₁ x₂ lam T₂ a₁₂ a₂₂ a₃₂) :
     ∀ e : Multiplicative (ZMod 2),
       (fzl_fn hsh).comp ((act e).toMonoidHom) =
@@ -184,7 +176,7 @@ private theorem fzl_coherence (hsh : FzSpShape t x₁ x₂ lam T₂ a₁₂ a₂
   intro e
   ext n
   obtain ⟨a, b, c⟩ := n
-  rcases fzl_forall_eq e with rfl | rfl
+  rcases zmodTwo_cases e with rfl | rfl
   · simp [fzl_lamHom_one, act]
   · have hact : (MulEquiv.toMonoidHom (act (Multiplicative.ofAdd 1))) (a, b, c)
         = (b, a, c) := by

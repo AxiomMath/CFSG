@@ -62,7 +62,7 @@ private theorem five_fourth_not_dvd_five_point_stabilizer_of_not_alternating
     rw [show (25 : ℕ).factorial =
         5 ^ 6 * 992717442773183102976 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 5 by norm_num).factorization_pow,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -134,7 +134,7 @@ private theorem five_point_stabilizer_card_dvd_without_five_fourth
       rw [show 73156608000 =
           5 ^ 3 * 585252864 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 5 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -143,11 +143,11 @@ private theorem five_point_stabilizer_card_dvd_without_five_fourth
   · have horiginal :
         (365783040000 : ℕ).factorization p =
           (73156608000 : ℕ).factorization p := by
-      have hp' : 5 ≠ p := Ne.symm hp
+      have hp' : p ≠ 5 := hp
       rw [show 365783040000 =
           5 * 73156608000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 5 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']
@@ -195,7 +195,7 @@ theorem five_point_stabilizer_card_dvd_final
       rw [show 10450944000 =
           7 * 1492992000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 7 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -204,11 +204,11 @@ theorem five_point_stabilizer_card_dvd_final
   · have horiginal :
         (73156608000 : ℕ).factorization p =
           (10450944000 : ℕ).factorization p := by
-      have hp' : 7 ≠ p := Ne.symm hp
+      have hp' : p ≠ 7 := hp
       rw [show 73156608000 =
           7 * 10450944000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 7 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']

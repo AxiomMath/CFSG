@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec2IrrPlus
 public import CFSG.Quasithin.Vol2.Ch12Sec2GlueIrr
 public import CFSG.Quasithin.Vol2.Ch6Remark612
 public import CFSG.Quasithin.Vol2.Ch5ModulesFFOrd
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -39,7 +41,7 @@ theorem eq_of_isPGroup_quot (h : Hyp5_0_1 G T M L n) {N : Subgroup G} (hNL : N �
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
     rw [h.card_quot] at hk
     have hn1 : 1 ≤ n := by have := h.two_le; omega
-    obtain ⟨-, h1⟩ := two_pow_mul_odd_inj (odd_two_pow_pow_sub_one hn1 (by norm_num)) odd_one
+    obtain ⟨-, h1⟩ := two_pow_mul_odd_eq (odd_pow_sub_one_two_pow hn1 (by norm_num)) odd_one
       (hk.trans (mul_one _).symm)
     have h4 : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h.two_le
     have h16 : 16 ≤ (2 ^ n) ^ 2 := by nlinarith
@@ -77,7 +79,7 @@ theorem exists_irrPlusIn_le_normalizer (hD : D310L2Fact) (h : Hyp5_0_1 G T M L n
     apply hI.2.1
     rw [← hI.2.2.2.1, eq_bot_iff, ← hb]
     exact Subgroup.commutator_mono (le_conjClosure I T) le_rfl
-  have hVTel : IsElemAbelian 2 VT := isElemAbelian_mono hVel hVTV
+  have hVTel : IsElemAbelian 2 VT := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel hVTV
   have hCT : VT ⊓ Subgroup.centralizer (L : Set G) = ⊥ :=
     le_bot_iff.mp (hC ▸ inf_le_inf_right _ hVTV)
   have hIVT : IsIrrPlusIn L VT T I := by

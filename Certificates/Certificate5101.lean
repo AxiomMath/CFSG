@@ -30,9 +30,6 @@ theorem card_conj (r : Lg) :
   intro l
   simp [mul_assoc]
 
-theorem card_F9 : Fintype.card F9 = 9 := by
-  rw [Fintype.card_congr F9.equivProd, Fintype.card_prod, ZMod.card]
-
 theorem sum_card_fix :
     ∑ l : Lg, (Finset.univ.filter fun p : Option F9 => (repPt p)⁻¹ * l * repPt p ∈ BL).card =
       1440 := by
@@ -41,7 +38,7 @@ theorem sum_card_fix :
     (fun l p => (repPt p)⁻¹ * l * repPt p ∈ BL)
   simp only [Finset.bipartiteAbove, Finset.bipartiteBelow, card_conj,
     KernelDirect.C5101.card_filter_BL] at h
-  rw [h, Finset.sum_const, Finset.card_univ, Fintype.card_option, card_F9, smul_eq_mul]
+  rw [h, Finset.sum_const, Finset.card_univ, Fintype.card_option, CFSG.GH74.GLS.Stage4.Q9.card_F9, smul_eq_mul]
 
 theorem sum_aTabFast : ∑ l : Lg, aTabFast l = 0 := by
   simp only [aTabFast, Finset.sum_sub_distrib, ← Nat.cast_sum, sum_card_fix, Finset.sum_const,

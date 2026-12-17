@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7E9Main
 public import CFSG.ClassicalInvolution.Q3.Q3T7E9Comp
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -109,7 +110,7 @@ theorem e189_bar_comp {Λ : Set (Subgroup Y)} (hΛc : ConjInvariant Λ) (c : Q3.
         ModelFacts.finite_modelUniv (by norm_num) Nat.prime_three hfund hadm
       have hk3 : ∀ x ∈ φ.ker, x ^ 3 = 1 → x = 1 := fun x hx hx3 =>
         CFSG.ComponentClassification.RankTwoOddLie.modelCenterPPrime t' k 3 1 Nat.prime_three
-          (by norm_num) (ih8_isFundTag_mf hfund) hadm x (hker hx) hx3
+          (by norm_num) (Asc77.isFundTag_modelFacts hfund) hadm x (hker hx) hx3
       have hgen : Gen3 F₁ := gen3_of_mem_fundamentalSubgroups_three hfund hadm hG2 hD4 hF₁
       have key := e189_component_three 1 t' k hmodel hΛc φ hker hk3 hF₁ hinj hgen hKΛ hz₁ q hzt₁
         (by rw [hφz₁, hφt]; exact e189_mul_ne_one hz hne)
@@ -133,7 +134,7 @@ theorem e189_bar_comp {Λ : Set (Subgroup Y)} (hΛc : ConjInvariant Λ) (c : Q3.
     apply hne
     have hinjφ : Function.Injective φ := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-      exact hker.trans (Q3.center_m11_eq_bot Q3.m11Facts).le
+      exact hker.trans (Q3.center_m11_eq_bot MilestoneAssembly.m11Facts).le
     obtain ⟨z₀, h0⟩ := hF₁
     have hz0sq : z₀ * z₀ = 1 := by
       have := pow_orderOf_eq_one z₀

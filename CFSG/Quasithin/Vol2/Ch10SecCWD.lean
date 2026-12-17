@@ -13,13 +13,6 @@ namespace CW
 
 variable {G : Type} [Group G]
 
-theorem conjClosure_sup_eq_sup (L T : Subgroup G) : conjClosure L T ⊔ T = L ⊔ T := by
-  apply le_antisymm
-  · refine sup_le (conjClosure_le fun t ht l hl => ?_) le_sup_right
-    exact (L ⊔ T).mul_mem ((L ⊔ T).mul_mem (Subgroup.mem_sup_right ht)
-      (Subgroup.mem_sup_left hl)) ((L ⊔ T).inv_mem (Subgroup.mem_sup_right ht))
-  · exact sup_le ((le_conjClosure L T).trans le_sup_left) le_sup_right
-
 theorem noTwoQuotient_conjClosure {L T : Subgroup G}
     (hL : ∀ N : Subgroup G, N ≤ L → (N.subgroupOf L).Normal →
       (∀ x ∈ L, ∃ k : ℕ, x ^ 2 ^ k ∈ N) → N = L) :

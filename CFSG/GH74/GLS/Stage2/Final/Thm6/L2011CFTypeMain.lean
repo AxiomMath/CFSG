@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011CFTypeStmt
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011CFD411
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011CFTrans
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011C413Stmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +29,7 @@ theorem cfTypeAut_of_data (h93 : Ivk93Pair) (h413 : IVK413H) (h411 : Data411Clau
   obtain ⟨⟨ε, hε, h8, hLn'⟩, hval2', hpc', hcomp', hle'⟩ :=
     h413 ↥X K' q hK'n hcfg.odd hq3 hfix' hcen (innIn X hX x) (innIn_mem_innRange X hX x)
       ⟨S, hzS, hz2, hSc⟩ hne
-  have hLn : IsLnEps 4 K ε q := isLnEps_of_equiv' eK.symm hLn'
+  have hLn : IsLnEps 4 K ε q := Stage4.Rest.isLnEps_of_equiv eK.symm hLn'
   obtain ⟨I₁, I₂, hd⟩ := h411 K ε q hε hcfg.odd hq3 h8 hLn x hx
   have hpair := pair_eq hcfg.odd hcfg hd
   obtain ⟨hc₁, hc₂⟩ := isComponent_I hcfg.five hd

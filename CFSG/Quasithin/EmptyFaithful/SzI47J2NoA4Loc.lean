@@ -13,11 +13,6 @@ theorem eq_one_of_commute_of_pow_five : ∀ σ : Equiv.Perm (Fin 5), σ ≠ 1 �
     ∀ τ : Equiv.Perm (Fin 5), σ * τ = τ * σ → τ * τ = 1 → τ = 1 := by
   decide +kernel
 
-theorem orderOf_dvd_card_of_mem {Γ : Type*} [Group Γ] (C : Subgroup Γ) {x : Γ} (hx : x ∈ C) :
-    orderOf x ∣ Nat.card C := by
-  have h := orderOf_dvd_natCard (⟨x, hx⟩ : ↥C)
-  rwa [← Subgroup.orderOf_coe (⟨x, hx⟩ : ↥C)] at h
-
 variable {G : Type} [Group G] [Finite G] {z : G}
 
 theorem exists_orderOf_eq_five (hH : IsTypeH2 G z) :
@@ -30,7 +25,7 @@ theorem exists_orderOf_eq_five (hH : IsTypeH2 G z) :
 omit [Finite G] in
 theorem not_mem_pCoreOf_of_orderOf_eq_five (hH : IsTypeH2 G z) {g : G} (hg5 : orderOf g = 5)
     (hgQ : g ∈ pCoreOf 2 (Subgroup.centralizer ({z} : Set G))) : False := by
-  have h := orderOf_dvd_card_of_mem _ hgQ
+  have h := Subgroup.orderOf_dvd_natCard _ hgQ
   rw [hg5, hH.card_pCoreOf] at h
   omega
 

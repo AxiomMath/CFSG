@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.G6Natural
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SubrepresentationLattice
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtM22ModK
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -447,7 +448,7 @@ private theorem w183_rank_NA : NA.rank = 4 := by
     have h4 : Module.finrank (ZMod 2) (Submodule.span (ZMod 2)
         (Set.range (fun k : Fin 4 => NA.col (colIdxA k)))) = 4 := by
       rw [finrank_span_eq_card hli, Fintype.card_fin]
-    rw [Matrix.rank_eq_finrank_span_cols]
+    rw [← Matrix.finrank_span_range_col]
     calc 4 = Module.finrank (ZMod 2) (Submodule.span (ZMod 2)
           (Set.range (fun k : Fin 4 => NA.col (colIdxA k)))) := h4.symm
       _ ≤ Module.finrank (ZMod 2) (Submodule.span (ZMod 2) (Set.range NA.col)) :=
@@ -470,7 +471,7 @@ private theorem w183_rank_NB : NB.rank = 2 := by
     have h2 : Module.finrank (ZMod 2) (Submodule.span (ZMod 2)
         (Set.range (fun k : Fin 2 => NB.col (colIdxB k)))) = 2 := by
       rw [finrank_span_eq_card hli, Fintype.card_fin]
-    rw [Matrix.rank_eq_finrank_span_cols]
+    rw [← Matrix.finrank_span_range_col]
     calc 2 = Module.finrank (ZMod 2) (Submodule.span (ZMod 2)
           (Set.range (fun k : Fin 2 => NB.col (colIdxB k)))) := h2.symm
       _ ≤ Module.finrank (ZMod 2) (Submodule.span (ZMod 2) (Set.range NB.col)) :=
@@ -641,29 +642,10 @@ private theorem w183AppB_pow4 :
   rw [hB]
   decide +kernel
 
-private theorem w183MaskOf_aux : ∀ (l : List ℕ) (acc x : ℕ),
-    (l.foldl (fun m y => m ||| (1 <<< y)) acc).testBit x = true →
-      acc.testBit x = true ∨ x ∈ l := by
-  intro l
-  induction l with
-  | nil => intro acc x h; exact Or.inl (by simpa using h)
-  | cons y l ih =>
-      intro acc x h
-      rw [List.foldl_cons] at h
-      rcases ih (acc ||| (1 <<< y)) x h with h1 | h2
-      · rw [Nat.testBit_or] at h1
-        rcases Bool.or_eq_true_iff.mp h1 with h1 | h1
-        · exact Or.inl h1
-        · refine Or.inr ?_
-          have h2 := h1
-          rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow] at h2
-          exact (of_decide_eq_true h2).symm ▸ List.mem_cons_self
-      · exact Or.inr (List.mem_cons_of_mem y h2)
-
 private theorem w183mem_maskOf {l : List ℕ} {x : ℕ}
     (h : (w183MaskOf l).testBit x = true) : x ∈ l := by
   rw [w183MaskOf] at h
-  rcases w183MaskOf_aux l 0 x h with h0 | hl
+  rcases levTwoS3t_testBit_foldl_or l 0 x h with h0 | hl
   · simp at h0
   · exact hl
 
@@ -1036,10 +1018,10 @@ theorem s16nt_m22_module :
   · exact w183_a_sq
   · exact w183_b_pow4
   · rw [w183_sum_a]
-    change NA.rank = 4
+    rw [Matrix.finrank_range_mulVecLin]
     exact w183_rank_NA
   · rw [w183_sum_b]
-    change NB.rank = 2
+    rw [Matrix.finrank_range_mulVecLin]
     exact w183_rank_NB
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

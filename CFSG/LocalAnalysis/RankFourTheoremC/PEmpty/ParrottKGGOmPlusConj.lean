@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongKGOutTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongKGL34Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,7 +47,7 @@ theorem kgConcl_of_conj_le {K : Type} [Group K] (p : ℕ) (E : Subgroup (MulAut 
   have hBN' : B.map φ.toMonoidHom ≤
       normalizer ((S.map φ.toMonoidHom : Subgroup (MulAut K)) : Set (MulAut K)) := by
     rintro _ ⟨b, hb, rfl⟩
-    exact FongOut.kg_normalizer_map φ S (hBN hb)
+    exact kg_normalizer_map φ S (hBN hb)
   obtain ⟨σ₁', σ₂', h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ :=
     hcore (S.map φ.toMonoidHom) (B.map φ.toMonoidHom) hβ hS' hSnc' hSI' hBN'
   refine ⟨φ.symm σ₁', φ.symm σ₂', Subgroup.mem_map_equiv.mp h1, Subgroup.mem_map_equiv.mp h2,

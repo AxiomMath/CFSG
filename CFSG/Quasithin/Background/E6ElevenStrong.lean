@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.E6ElevenSinger
 public import CFSG.Quasithin.Background.E6ElevenComp
 public import CFSG.Quasithin.Background.E6EightBorel
 public import CFSG.Quasithin.Background.E6EightStmt
+import CFSG.Shared.Foundations.Basic_6
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -31,7 +33,7 @@ theorem map_valHom_commSub_eq (hV : CFSG.Open.IsElemAbelian 2 V) {X : Subgroup G
   refine ⟨convI hV ⟨x, hXN hx⟩ w * w⁻¹,
     Subgroup.subset_closure ⟨_, hξ, w, Subgroup.mem_top w, rfl⟩, ?_⟩
   have hxv : x * v⁻¹ * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 (hXN hx) v⁻¹).1 (V.inv_mem hv)
-  have hc : x * v⁻¹ * x⁻¹ * v = v * (x * v⁻¹ * x⁻¹) := B2F.isElemAbelian_comm hV hxv hv
+  have hc : x * v⁻¹ * x⁻¹ * v = v * (x * v⁻¹ * x⁻¹) := LocalAnalysis.RankThreeTheoremC.parity_comm hV hxv hv
   rw [map_mul, map_inv, E3.valHom_apply, E3.valHom_apply, convI_apply_val, commutatorElement_def]
   show x * v⁻¹ * x⁻¹ * (v⁻¹)⁻¹ = v * x * v⁻¹ * x⁻¹
   rw [inv_inv, hc]
@@ -67,8 +69,8 @@ theorem singer_autI {U X : Subgroup G} (hV : CFSG.Open.IsElemAbelian 2 V) (hUV :
         _ ≤ 2 ^ E3.mQuot V U := Nat.pow_le_pow_right (by norm_num) hn
     have he : Even (2 ^ E3.mQuot V U) := (Nat.even_pow' (by omega)).2 even_two
     exact Nat.Even.sub_odd (by omega) he odd_one
-  have hdec1 := Asc81c.fixV_inf_commSub_eq_bot' hW hodd
-  have hdec2 := Asc81c.fixV_sup_commSub_eq_top' hW hodd
+  have hdec1 := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd
+  have hdec2 := EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hodd
   have hcomm := map_valHom_commSub_eq hV hXN
   refine ⟨?_, ?_, ?_⟩
   · rw [eq_bot_iff]
@@ -115,20 +117,12 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem isBlock2_conjugate_of_mem_normalizer {H B : Subgroup G} (hB : IsBlock2 H B) {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : IsBlock2 H (CFSG.conjugate B g) := by
-  have h := Setup.Campbell.isBlock2_map_conj hB g⁻¹
-  have hH : H.map (MulAut.conj g⁻¹).toMonoidHom = H :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hg
-  rw [hH] at h
-  exact h
-
 theorem isComponentIn_conjugate_of_mem_normalizer' {H L : Subgroup G} (hL : IsComponentIn L H)
     {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     IsComponentIn (CFSG.conjugate L g) H := by
   have h := BenderBranch.isComponentIn_map (MulAut.conj g⁻¹) hL
   have hH : H.map (MulAut.conj g⁻¹).toMonoidHom = H :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hg
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hg
   rw [hH] at h
   exact h
 
@@ -139,13 +133,13 @@ theorem mem_normalizer_of_eq_or_commute {M V U L W : Subgroup G} {g : G}
     (hdich : CFSG.conjugate L g = L ∨ ⁅L, CFSG.conjugate L g⁆ = ⊥) :
     g ∈ Subgroup.normalizer (L : Set G) := by
   rcases hdich with he | hc
-  · exact BenderBranch.conjugate_eq_iff_mem_normalizer.1 he
+  · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 he
   · exfalso
     apply hLM
     have hLgU : CFSG.conjugate L g ≤ Subgroup.centralizer (U : Set G) := by
-      have h1 := BenderBranch.conjugate_mono hLU g
-      rwa [BenderBranch.conjugate_centralizer,
-        BenderBranch.conjugate_eq_iff_mem_normalizer.2 hgU] at h1
+      have h1 := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hLU g
+      rwa [ComponentClassification.GSLit.conjugate_centralizer,
+        OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 hgU] at h1
     have hLgW : CFSG.conjugate L g ≤ Subgroup.centralizer (W : Set G) :=
       (Subgroup.commutator_eq_bot_iff_le_centralizer.1
         (by rw [Subgroup.commutator_comm]; exact hc)).trans (Subgroup.centralizer_le hWL)
@@ -154,7 +148,7 @@ theorem mem_normalizer_of_eq_or_commute {M V U L W : Subgroup G} {g : G}
       exact sup_le (Subgroup.le_centralizer_iff.1 hLgU) (Subgroup.le_centralizer_iff.1 hLgW)
     intro l hl
     have hl' : g⁻¹ * l * g ∈ CFSG.conjugate L g :=
-      BenderBranch.mem_conjugate_iff.2 (by rw [show g * (g⁻¹ * l * g) * g⁻¹ = l by group]; exact hl)
+      ComponentClassification.SolAltLit.mem_conjugate_iff_conj.2 (by rw [show g * (g⁻¹ * l * g) * g⁻¹ = l by group]; exact hl)
     have hm := hCV (hLgV hl')
     have he : l = g * (g⁻¹ * l * g) * g⁻¹ := by group
     rw [he]
@@ -186,7 +180,7 @@ theorem not_dvd_card_inf_centralizer_of_borel [Finite G] (hBK : E68BorelKernel)
       ¬ p ∣ Nat.card ↥((L ⊓ M) ⊓ Subgroup.centralizer (V : Set G)) := by
   intro p hp hpd hpK
   have : Fact p.Prime := ⟨hp⟩
-  have hS' : IsSylowTwoOf ((Q ⊓ L).subgroupOf L) ⊤ := SBc5.isSylowTwoOf_subgroupOf_top hS
+  have hS' : IsSylowTwoOf ((Q ⊓ L).subgroupOf L) ⊤ := isSylowTwoOf_top_subgroupOf hS
   have h2 := hBK ↥L n hn htype hZ _ hS' p hp hpd
   have h3 : Nat.card (Subgroup.normalizer (((Q ⊓ L).subgroupOf L : Subgroup ↥L) : Set ↥L)) =
       Nat.card ↥(L ⊓ M) := by
@@ -246,7 +240,7 @@ theorem e611Strong_of (h68 : E68Stmt)
   have hCVM : Subgroup.centralizer (V : Set G) ≤ M := h.centralizer_le
   have hO : oddCoreIn H = ⊥ := oddCoreIn_eq_bot_of_maximal h hU hmax hn
   have hNH : ∀ g ∈ Subgroup.normalizer (U : Set G), g ∈ Subgroup.normalizer (H : Set G) :=
-    fun g hg => B2F.le_normalizer_centralizer le_rfl hg
+    fun g hg => B6.le_normalizer_centralizer le_rfl hg
   have hCV : ∀ L : Subgroup G, L ≤ H → ¬ L ≤ M → V ⊓ Subgroup.centralizer (L : Set G) = U := by
     intro L hLH hLM
     have hUC : U ≤ V ⊓ Subgroup.centralizer (L : Set G) := le_inf hUV fun u hu =>
@@ -344,7 +338,7 @@ theorem e611Strong_of (h68 : E68Stmt)
         by_cases he : CFSG.conjugate L g = L
         · exact Or.inl he
         · exact Or.inr (distinctBlocksCommuteStatement H L (CFSG.conjugate L g) hH hL
-            (isBlock2_conjugate_of_mem_normalizer hL hg) (Ne.symm he))
+            (isBlock2_conjugate_of_normalizer hL hg) (Ne.symm he))
       have hNL : ∀ g ∈ M ⊓ Subgroup.normalizer (V : Set G),
           g ∈ Subgroup.normalizer (U : Set G) → g ∈ Subgroup.normalizer (L : Set G) :=
         fun g hg hgU => mem_normalizer_of_eq_or_commute hCVM hLH hiM (hVXL L hVN) hsup hg.1 hgU
@@ -396,7 +390,7 @@ theorem e611Strong_of (h68 : E68Stmt)
     obtain ⟨L, hL⟩ : ∃ L : Subgroup G, IsComponentIn L H := by
       by_contra hno
       push Not at hno
-      exact hH (DoubleA3.charTwo_of_no_component hno hO)
+      exact hH (H13.Sec1216Gen.charTwo_of_no_component hno hO)
     obtain ⟨hLM, hcases⟩ := h68 G T M V U L hV h hU hL
     have hLH : L ≤ H := hL.1
     have hCL := hCV L hLH hLM
@@ -434,7 +428,7 @@ theorem e611Strong_of (h68 : E68Stmt)
         exact absurd (hmax A (lt_of_le_of_ne hUA hne) hAV) fun hle => hAM (inf_le_right.trans hle)
       · omega
     obtain ⟨hinf, hsup, hreg⟩ := singer_autI hV hUV hn (hXU L hLH) (hXN L hLH) hcyc hcard
-    have hcoreH : CFSG.pPrimeCore 2 ↥H = ⊥ := pPrimeCore_eq_bot_of_oddCoreIn' hO
+    have hcoreH : CFSG.pPrimeCore 2 ↥H = ⊥ := c2aux_pPrimeCore_eq_bot hO
     have hQ2' : IsPGroup 2 (Q.subgroupOf H) :=
       hQH.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hQH.1).symm
     set P : Sylow 2 ↥H := hQ2'.toSylow hQH.2.2 with hPdef
@@ -464,7 +458,7 @@ theorem e611Strong_of (h68 : E68Stmt)
       intro y hy
       have hyN : y ∈ Subgroup.normalizer (H : Set G) := Subgroup.le_normalizer hy
       rcases hdich y hyN with he | hc
-      · exact BenderBranch.conjugate_eq_iff_mem_normalizer.1 he
+      · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 he
       · exfalso
         have hLy := isComponentIn_conjugate_of_mem_normalizer' hL hyN
         have hLyU : CFSG.conjugate L y ≤ H := hLy.1

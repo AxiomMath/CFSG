@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClUTools
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUSplit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,8 +16,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.U
 open CFSG.ComponentClassification.Burgoyne.PSL (compInd compInd_mul_apply mul_compInd_apply
-  compInd_apply commute_compInd_iff commute_compInd_compl signMat commute_signMat_iff
-  commutator_eq_self_of_isQuasisimple mul_conj_mul_inv)
+  compInd_apply commute_compInd_iff commute_compInd_compl signMat commute_signMat_iff)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
@@ -52,7 +54,7 @@ theorem ClU.split_core (hgen : ClU.UBlockThreeGen) (hp2 : p ≠ 2) (hn : 3 ≤ n
     have : 3 ≤ p ^ f := hp3.trans (Nat.le_self_pow (by have := h.one_le; omega) p)
     obtain ⟨k, hk⟩ := hqodd
     omega
-  have hodd := ClSp.odd_orderOf_of_mem hRodd hy
+  have hodd := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   have hyBC := hRi _ hy
   obtain ⟨D, φ, rfl⟩ := exists_uConjAut_mul_uFieldAut h hn hq y
   have hφm : φ ^ orderOf (uConjAut h (by omega) D * uFieldAut h (by omega) φ) = 1 :=
@@ -102,7 +104,7 @@ theorem ClU.split_core (hgen : ClU.UBlockThreeGen) (hp2 : p ≠ 2) (hn : 3 ≤ n
         ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
     intro I hI h2I hqI g hg
     have hQ := isQuasisimple_uBlock h hp2 h2I hqI
-    exact uSemilinear_eq_of_fix h (by omega) (commutator_eq_self_of_isQuasisimple hQ)
+    exact uSemilinear_eq_of_fix h (by omega) (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQ)
       (fun g' hg' => ClU.fix_of_lift hinj hRodd hRi hRc (uLift h (uSign h J) 1) hliftinj hlift
         (hQF hI) (hQn hI) hQ hy hg') hg
   have hφ : φ = 1 := by
@@ -120,8 +122,8 @@ theorem ClU.split_core (hgen : ClU.UBlockThreeGen) (hp2 : p ≠ 2) (hn : 3 ≤ n
         · exact ⟨J, Or.inl rfl, hJ⟩
         · exact ⟨Jᶜ, Or.inr rfl, by omega⟩
       obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.1 h2I
-      obtain ⟨μ, hμ⟩ := exists_norm_neg_one h
-      obtain ⟨η, hη0, hη⟩ := exists_skew h
+      obtain ⟨μ, hμ⟩ := OddUnitaryInvolutionSylow.exists_norm_eq_neg_one h
+      obtain ⟨η, hη0, hη⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
       set v : Fin n → K := Pi.single i 1 + Pi.single j μ with hv
       have hvI : ∀ x, x ∉ I → v x = 0 := by
         intro x hx
@@ -232,10 +234,10 @@ theorem ClU.split_core (hgen : ClU.UBlockThreeGen) (hp2 : p ≠ 2) (hn : 3 ≤ n
                 conjProjH (StatedSU n (p ^ f) K) ⟨_, uConjSU_mem h D w⟩ := by
             change uConjAut h (by omega) D * MulAut.conj (projH _ w) *
               (uConjAut h (by omega) D)⁻¹ = MulAut.conj (projH _ _)
-            rw [mul_conj_mul_inv, uConjAut_proj]
+            rw [Fischer.mul_conj_mul_inv, uConjAut_proj]
           rw [e1, map_mul, map_inv]
         rw [hz] at hmem
-        have ho := ClSp.odd_orderOf_of_mem hRodd hmem
+        have ho := ABGTheoremB.odd_orderOf_of_mem hRodd hmem
         have hzm : (⟨_, uConjSU_mem h D w⟩ : StatedSU n (p ^ f) K) * w⁻¹ ∈
             uBlock p f K {x, z} :=
           mul_mem (conj_mem_uBlock hDD hDiD hcI hw rfl) (inv_mem hw)

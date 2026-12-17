@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AL24
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems143
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,7 +17,7 @@ variable [CFSG.GH74.QTGen4.Finite4 G] {T L V : Subgroup G}
 
 theorem isElemAbelian_fsuU_of_F4 (h : Hyp147 G T L V) (hMod : StmtL32NModule_F4) :
     IsElemAbelian 2 (fsuU T V) := by
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   have hV := (hMod G T L V h.hyp h.fsu).1
   refine ⟨fun x hx y hy => fsuU_comm h hx hy, fun x hx => ?_⟩
   induction hx using Subgroup.closure_induction with
@@ -49,7 +50,7 @@ theorem hz_le_normalizer_u0_F4 (h : Hyp147 G T L V) (hMod : StmtL32NModule_F4) :
     hz T V ≤ Subgroup.normalizer (u0 T V : Set G) := by
   obtain ⟨-, -, -, hV1, -⟩ := hMod G T L V h.hyp h.fsu
   have hHN : hz T V = Subgroup.normalizer (fsuV1 T V : Set G) :=
-    (normalizer_eq_centralizer_of_card_two hV1).symm
+    (CFSG.normalizer_eq_centralizer_of_card_two hV1).symm
   exact le_normalizer_centralizerMod hHN.le (hHN.le.trans (le_normalizer_conjClosure V _))
     (le_normalizer_oTwoUpper (hz T V))
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eLin
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerULift
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSU
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -37,15 +38,15 @@ theorem notBC3_unitary {E W : Type} [Field E] [Finite E] [AddCommGroup W] [Modul
     (hsigma : sigma ^ 2 = 1) (hne : sigma ≠ 1) (hsig : ∀ z, sigma z = z ^ (ℓ ^ e))
     {L : Subgroup (CatalogueBUnitaryIsometry.isometryGroup h)} (hL : IsComponent L) :
     NotBC3 ℓ L := by
-  have hq3 := CatLeafProof.OddInner.three_le_pow hℓ hℓ2 he
+  have hq3 := three_le_prime_pow hℓ hℓ2 he
   have hfix := CatLeafProof.OddInner.card_fixedSubfield hsigma hne hE
   rcases Nat.lt_or_ge (Module.finrank E W) 3 with hW3 | hW3
   · have hd : Module.finrank E W = 2 := by omega
     by_cases h3 : ℓ ^ e = 3
     · have := CatalogueBUnitaryIsometry.isometry_two_three_solvable h hsym hnd hsigma hne hd
         (hfix.trans h3)
-      exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
-    · have hq5 := CatLeafProof.OddInner.five_le_pow hℓ hℓ2 he h3
+      exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
+    · have hq5 := five_le_pow_of_ne_three hℓ hℓ2 he h3
       have hquasi := CatalogueBUnitaryIsometry.specialIsometry_two_quasisimple h hsym hnd hsigma
         hne hd (by rw [hfix]; omega) (by rw [hfix]; exact h3)
       obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism
@@ -73,7 +74,7 @@ theorem notBC3_unitary_pos {E W : Type} [Field E] [Finite E] [AddCommGroup W] [M
     NotBC3 ℓ L := by
   rcases Nat.lt_or_ge (finrank E W) 2 with h1 | h2
   · have := CatalogueBUnitaryIsometry.isometry_one_solvable h (by omega)
-    exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   · exact notBC3_unitary hℓ hℓ2 he hE h2 h hsym hnd hsigma hne hsig hL
 
 theorem notBC3_sesqCentralizer {p f : ℕ} {E : Type} [Field E] (h : UnitaryFieldData p f E)

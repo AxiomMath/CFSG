@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Orders.LieType
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -9,18 +11,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 open CFSG
 
 namespace C1
-
-theorem eq_of_pow_mul_eq {p a b N N' : ℕ} (hp : p.Prime) (hN : ¬ p ∣ N) (hN' : ¬ p ∣ N')
-    (h : p ^ a * N = p ^ b * N') : a = b ∧ N = N' := by
-  have hN0 : N ≠ 0 := fun h0 => hN (h0 ▸ dvd_zero p)
-  have hN'0 : N' ≠ 0 := fun h0 => hN' (h0 ▸ dvd_zero p)
-  have hf : ∀ c M : ℕ, M ≠ 0 → ¬ p ∣ M → (p ^ c * M).factorization p = c := fun c M hM hpM => by
-    rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hM, Finsupp.add_apply,
-      hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hpM,
-      add_zero]
-  have hab : a = b := by rw [← hf a N hN0 hN, ← hf b N' hN'0 hN', h]
-  subst hab
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos a) h⟩
 
 theorem prod_Icc_two_four_sub (q : ℕ) :
     ∏ i ∈ Finset.Icc 2 4, (q ^ i - 1) = (q ^ 2 - 1) * ((q ^ 3 - 1) * (q ^ 4 - 1)) := by
@@ -86,12 +76,6 @@ theorem psu_four_factor_lt {s : ℕ} (hs : 1 ≤ s) :
           (Nat.mul_pos (by have := Nat.one_le_pow 3 s hs; omega) (Nat.one_le_pow _ _ hs))
     _ = 2 * s ^ 9 := by ring
 
-theorem add_one_dvd_sq_sub_one (s : ℕ) : s + 1 ∣ s ^ 2 - 1 := by
-  have h := Nat.sq_sub_sq s 1
-  rw [one_pow] at h
-  rw [h]
-  exact dvd_mul_right _ _
-
 theorem ordA_one_eq {q : ℕ} (hq : Odd q) : Open.ordA 1 q = q * ((q ^ 2 - 1) / 2) := by
   obtain ⟨m, hm⟩ := hq
   have hg2 : Nat.gcd (1 + 1) (q - 1) = 2 := by
@@ -112,7 +96,7 @@ end C1
 theorem not_lieModel_psl_two_of_four {Y : Type} [Group Y] {p a k : ℕ} (hp2 : p ≠ 2)
     (h2 : Blueprint.LieModel Y .PSL 2 p a)
     (h4 : Blueprint.LieModel Y .PSL 4 p k ∨ Blueprint.LieModel Y .PSU 4 p k) : False := by
-  obtain ⟨⟨hp, ha, -⟩, -⟩ := GH74.statedClassicalModel_of_lieModel two_ne_zero h2
+  obtain ⟨⟨hp, ha, -⟩, -⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero two_ne_zero h2
   have hpos : 0 < p := hp.pos
   have hodd : Odd p := hp.eq_two_or_odd'.resolve_left hp2
   have h3p : 3 ≤ p := by rcases hodd with ⟨m, hm⟩; have := hp.two_le; omega
@@ -135,12 +119,12 @@ theorem not_lieModel_psl_two_of_four {Y : Type} [Group Y] {p a k : ℕ} (hp2 : p
     have hv : ¬ p ∣ P / d := fun h => hpP (h.trans (Nat.div_dvd_of_dvd hdP))
     have heq : p ^ a * (((p ^ a) ^ 2 - 1) / 2) = p ^ (6 * k) * (P / d) := by
       rw [← hY2, hY4, ← pow_mul, mul_comm k 6]
-    obtain ⟨ha6, huv⟩ := C1.eq_of_pow_mul_eq hp hu hv heq
+    obtain ⟨ha6, huv⟩ := eq_of_pow_mul_eq hp hu hv heq
     have hqs : p ^ a = (p ^ k) ^ 6 := by rw [ha6, ← pow_mul, mul_comm k 6]
     rw [hqs] at huv
     omega
   rcases h4 with h4 | h4
-  · obtain ⟨⟨-, hk, -⟩, -⟩ := GH74.statedClassicalModel_of_lieModel four_ne_zero h4
+  · obtain ⟨⟨-, hk, -⟩, -⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero four_ne_zero h4
     have hps : p ∣ p ^ k := dvd_pow_self p (by omega)
     have hs1 : 1 ≤ p ^ k := Nat.one_le_pow _ _ hpos
     have hs3 : 3 ≤ p ^ k :=
@@ -171,7 +155,7 @@ theorem not_lieModel_psl_two_of_four {Y : Type} [Group Y] {p a k : ℕ} (hp2 : p
     have h3 := Nat.div_le_self (((p ^ k) ^ 2 - 1) * (((p ^ k) ^ 3 - 1) * ((p ^ k) ^ 4 - 1)))
       (Nat.gcd 4 (p ^ k - 1))
     omega
-  · obtain ⟨⟨-, hk, -⟩, -⟩ := GH74.statedClassicalModel_of_lieModel four_ne_zero h4
+  · obtain ⟨⟨-, hk, -⟩, -⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero four_ne_zero h4
     have hps : p ∣ p ^ k := dvd_pow_self p (by omega)
     have hs1 : 1 ≤ p ^ k := Nat.one_le_pow _ _ hpos
     have hs3 : 3 ≤ p ^ k :=
@@ -179,7 +163,7 @@ theorem not_lieModel_psl_two_of_four {Y : Type} [Group Y] {p a k : ℕ} (hp2 : p
     have hdP : Nat.gcd 4 (p ^ k + 1) ∣
         ((p ^ k) ^ 2 - 1) * (((p ^ k) ^ 3 + 1) * ((p ^ k) ^ 4 - 1)) :=
       (Nat.gcd_dvd_right 4 (p ^ k + 1)).trans
-        ((C1.add_one_dvd_sq_sub_one (p ^ k)).trans (dvd_mul_right _ _))
+        ((RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd (p ^ k)).trans (dvd_mul_right _ _))
     have hd2 : 2 ≤ Nat.gcd 4 (p ^ k + 1) := by
       obtain ⟨m, hm⟩ := (hodd.pow : Odd (p ^ k))
       exact Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ (by norm_num))

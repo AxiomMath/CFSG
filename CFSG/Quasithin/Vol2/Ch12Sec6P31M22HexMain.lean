@@ -16,7 +16,7 @@ theorem m22Hexad_w31_holds :
     M22Hexad_w31 := by
   intro Γ _ _ X S₀ hS₀X hX hSyl
   obtain ⟨π, hπ, hKc, hKchar⟩ := exists_cover_hom hX
-  have hPsyl := isSylowTwoOf_map π hπ hSyl
+  have hPsyl := SBc5.isSylowTwoOf_map_surjective π hπ hSyl
   have hsimple : IsSimpleGroup ↥CFSG.Blueprint.NativeSporadic.M22 :=
     CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
   obtain ⟨B, hPB, huniq, hself, f, hf, hker⟩ := hexad_of_sylow_of_eq

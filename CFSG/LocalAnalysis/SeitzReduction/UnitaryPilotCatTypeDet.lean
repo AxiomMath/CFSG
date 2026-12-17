@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
 public import CFSG.RankThree.PartOne.S12K.OrdRigid
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -19,9 +24,9 @@ theorem profile_idxU {n g : ℕ} (hn : 2 ≤ n) (hg : 1 ≤ g) :
   set F : ℕ → ℕ := fun i => (((2 ^ g : ℕ) : ℤ) ^ i - (-1) ^ i).toNat
   have hq : 1 ≤ 2 ^ g := Nat.one_le_two_pow
   have hFe : ∀ i, Even i → F i = (2 ^ g) ^ i - 1 := fun i hi =>
-    toNat_pow_sub_neg_one_pow_of_even hq hi
+    toNat_even hq hi
   have hFo : ∀ i, Odd i → F i = (2 ^ g) ^ i + 1 := fun i hi =>
-    toNat_pow_sub_neg_one_pow_of_odd hi
+    toNat_odd hi
   have hP : Odd (∏ i ∈ Finset.Icc 2 (n + 1), F i) := odd_prod fun i hi => by
     have hi0 : 0 < i := by simp at hi; omega
     rcases Nat.even_or_odd i with h | h
@@ -37,14 +42,14 @@ theorem profile_idxU {n g : ℕ} (hn : 2 ≤ n) (hg : 1 ≤ g) :
       simp only [Finset.mem_Icc]; omega
     have := Finset.prod_dvd_prod_of_subset _ _ F h23
     rw [Finset.prod_pair (by norm_num), hFe 2 even_two, hFo 3 (by decide)] at this
-    exact (mul_dvd_mul (add_one_dvd_sq_sub_one _) (add_one_dvd_pow_add_one _ (by decide))).trans
+    exact (mul_dvd_mul (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _) (add_one_dvd_pow_add_one _ (by decide))).trans
       this
   refine Profile.of_div hm hP (Nat.gcd_dvd_right _ _) hsq (Nat.gcd_pos_of_pos_left _ (by omega))
     (fun p k hp hk => ?_)
   rw [(Nat.Prime.prime hp.prime).dvd_finsetProd_iff]
   refine exists_congr fun i => and_congr_right fun _ => ?_
   rcases Nat.even_or_odd i with h | h
-  · rw [hFe i h, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  · rw [hFe i h, RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
     exact ⟨fun h' => Or.inl ⟨h, h'⟩, fun h' => h'.elim (fun h'' => h''.2)
       (fun h'' => absurd h (Nat.not_even_iff_odd.mpr h''.1))⟩
   · rw [hFo i h, PrimDiv.dvd_pow_add_one_iff hp hk]
@@ -245,7 +250,7 @@ theorem evenLieOrder_eq_ordTwistedA {t : StatedLieTag} {n g m f : ℕ}
     (hadm : StatedLieAdmissible t n 2 g) (hm : 4 ≤ m) (hf : 1 ≤ f)
     (h : F4Pilot.evenLieOrder t n g = ordTwistedA (m - 1) (2 ^ f)) :
     t = .PSU ∧ n = m ∧ g = f := by
-  have hG2 : t = .G2 → 2 ≤ g := fun ht => F4Pilot.two_le_of_admissible_G2 (ht ▸ hadm)
+  have hG2 : t = .G2 → 2 ≤ g := fun ht => Quasithin.LieOver.lo1_two_le_of_g2 (ht ▸ hadm)
   obtain ⟨-, hg, ht⟩ := hadm
   have hu : 2 ≤ m - 1 := by omega
   cases t
@@ -287,8 +292,8 @@ section Orders
 theorem lieModel_PSU_two_unique_of_card_eq {X Y : Type} [Group X] [Group Y] {m f : ℕ}
     (hm : 4 ≤ m) (hX : LieModel X .PSU m 2 f) {t : StatedLieTag} {n f' : ℕ}
     (h : LieModel Y t n 2 f') (hcard : Nat.card Y = Nat.card X) : t = .PSU ∧ n = m ∧ f' = f := by
-  refine evenLieOrder_eq_ordTwistedA (F4Pilot.statedLieAdmissible_of_lieModel h) hm
-    (F4Pilot.statedLieAdmissible_of_lieModel hX).2.1 ?_
+  refine evenLieOrder_eq_ordTwistedA (LieModel.admissible h) hm
+    (LieModel.admissible hX).2.1 ?_
   rw [← F4Pilot.card_eq_evenLieOrder h, hcard,
     F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) hX]
   rfl

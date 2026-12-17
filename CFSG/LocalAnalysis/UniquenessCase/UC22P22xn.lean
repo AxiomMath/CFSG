@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xm
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xk
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xh
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,12 +26,6 @@ theorem proofS_le_M (D : Data G) : proofS D ≤ D.M := inf_le_left.trans D.sylow
 
 theorem jOf_T_le_M (D : Data G) : jOf D.T ≤ D.M :=
   (uc22p22e_jOf_le_self D.T).trans D.sylowM.le
-
-theorem jOf_T_le_proofS (D : Data G) : jOf D.T ≤ proofS D := by
-  refine le_inf (uc22p22e_jOf_le_self D.T) (fun j hj => ?_)
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  exact ((uc22p22e_mem_omegaZJ'.1 hz).2.1 j hj).symm
 
 end Basic
 
@@ -117,12 +113,12 @@ theorem proj_relIndex_odd (D : Data G) (e : ↥D.U ≃* Multiplicative Umod)
   have hA'N : A' ≤ proofN D := hA'J.trans (uc22p22e_jOf_le D.sylowM)
   have hAb : mbarImage D.M D.U A' ≤ mbarImage D.M D.U (proofN D) := mbarImage_mono D.M D.U hA'N
   have hAbp : IsPGroup 2 (mbarImage D.M D.U A') :=
-    ((uc22p22e_isPGroup_of_elem hmax.2.1).comap_subtype (K := D.M)).map _
+    ((RankThreeTheoremC.isPGroup_of_openIsElemAbelian hmax.2.1).comap_subtype (K := D.M)).map _
   have hoff : Nat.card Umod ≤ Nat.card (mbarImage D.M D.U A') *
       Nat.card (fixSub ρ (mbarImage D.M D.U A')) := by
     rw [← relIndex_mul_card_fixSub D e ρ hc hA'M, uc22br4_card_mbarImage D.M D.U _ hV hA'M]
     exact Nat.mul_le_mul_right _
-      (uc22p22xf_relIndex_le (uc22p22xf_UleT D) (uc22p22xf_hel D) hmax)
+      (uc22p22xf_relIndex_le (Data.u_le_T D) (uc22p22xf_hel D) hmax)
   obtain ⟨-, hsyl⟩ := d.offender_eq hAb hAbp hoff
   have hP : ¬ 2 ∣ (d.proj i (mbarImage D.M D.U A')).relIndex (Nb i) :=
     (hsyl i).resolve_left hne
@@ -139,7 +135,7 @@ theorem fix_of_centralizes_E (D : Data G) (e : ↥D.U ≃* Multiplicative Umod)
   rw [fixSub_mbarImage hV e ρ hc (jOf_T_le_M D)] at hv
   have hz : iota e v ∈ centralizer ((jOf D.T : Subgroup G) : Set G) := mem_bsub.1 hv
   have hzE : iota e v ∈ proofE D :=
-    uc22p22e_mem_omegaZJ'.2 ⟨uc22p22xf_UleT D (iota_mem e v),
+    uc22p22e_mem_omegaZJ'.2 ⟨Data.u_le_T D (iota_mem e v),
       fun j hj => Subgroup.mem_centralizer_iff.1 hz j hj, (uc22p22xf_hel D).2 _ (iota_mem e v)⟩
   apply iota_injective e
   rw [iota_rho hV e ρ hc ⟨x, hxM⟩ v]
@@ -255,7 +251,7 @@ theorem uc22p22x_S_normalizes (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D C
   have hN : s ∈ normalizer ((proofN D : Subgroup G) : Set G) :=
     uc22p22t_M_le_normalizer_jOf D hsM
   have hNi : s ∈ normalizer ((preN D (Nb i) : Subgroup G) : Set G) :=
-    mem_normalizer_inf hN (mem_normalizer_preMbar D hsM h1)
-  exact ⟨h1, hNi, mem_normalizer_commutator (mem_normalizer_commutator hU hN) hNi⟩
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf hN (mem_normalizer_preMbar D hsM h1)
+  exact ⟨h1, hNi, mem_normalizer_commutator_of_mem (mem_normalizer_commutator_of_mem hU hN) hNi⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

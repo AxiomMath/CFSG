@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.S10.PlaneFrattiniAction
 import CFSG.RankThree.PartOne.S10.PlaneQuotientStep
 import CFSG.GroupTheory.ThompsonAxB
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -182,7 +183,7 @@ theorem claim_all (n : ℕ) : Claim n := by
       obtain ⟨m, hm⟩ := hfix ⟨β (SemidirectProduct.inl y₀), hmem⟩
       obtain ⟨k, hk⟩ := hS y₀
       have h1 : β (SemidirectProduct.inl y₀) = 1 :=
-        PlaneFrattini.eq_one_of_pow_eq_one hp hp2 (congrArg Subtype.val hm)
+        t263_eq_one_of_pow_pow hp hp2 (congrArg Subtype.val hm)
           (by rw [← map_pow, ← map_pow, hk, map_one, map_one])
       exact hy₀ (by rw [h1]; rfl)
     have hD₀p : IsPGroup p D₀ := hDp.to_subgroup D₀

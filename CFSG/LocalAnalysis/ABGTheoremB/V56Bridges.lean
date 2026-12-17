@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.ABGTheoremB.V3
 import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,85 +24,6 @@ universe u
 section General
 
 variable {G : Type u} [Group G]
-
-private theorem eq_one_of_mem_of_pow_two_pow {O : Subgroup G} (hO : Odd (Nat.card O)) {g : G}
-    (hg : g ∈ O) {k : ℕ} (hk : g ^ (2 ^ k) = 1) : g = 1 := by
-  have hodd : Odd (orderOf g) := hO.of_dvd_nat (Subgroup.orderOf_dvd_natCard O hg)
-  have h2 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  exact orderOf_eq_one_iff.mp (((Nat.coprime_two_right.mpr hodd).pow_right k).eq_one_of_dvd h2)
-
-private theorem mem_of_sq_mem_of_odd {H : Subgroup G} {x : G} (hx : Odd (orderOf x))
-    (h : x ^ 2 ∈ H) : x ∈ H := by
-  obtain ⟨k, hk⟩ := hx
-  have hx1 : x ^ (2 * (k + 1)) = x := by
-    rw [show 2 * (k + 1) = orderOf x + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
-  rw [← hx1, pow_mul]
-  exact H.pow_mem h _
-
-private theorem mem_of_pow_two_pow_mem_of_odd {H : Subgroup G} {x : G} (hx : Odd (orderOf x))
-    (k : ℕ) (h : x ^ 2 ^ k ∈ H) : x ∈ H := by
-  induction k generalizing x with
-  | zero => simpa using h
-  | succ k ih =>
-    apply mem_of_sq_mem_of_odd hx
-    apply ih (hx.of_dvd_nat (orderOf_pow_dvd 2))
-    rwa [← pow_mul, ← pow_succ']
-
-private theorem exists_pow_mem_of_mem_sup {p : ℕ} {A P : Subgroup G} (hP : IsPGroup p P)
-    (hPA : P ≤ Subgroup.normalizer (A : Set G)) {b : G} (hb : b ∈ A ⊔ P) :
-    ∃ k : ℕ, b ^ (p ^ k) ∈ A := by
-  have hb' : b ∈ ((A ⊔ P : Subgroup G) : Set G) := hb
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left A P hPA] at hb'
-  obtain ⟨a, ha, t, ht, rfl⟩ := hb'
-  have key : ∀ m : ℕ, ∃ a' ∈ A, (a * t) ^ m = a' * t ^ m := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, A.one_mem, by simp⟩
-    | succ m ih =>
-      obtain ⟨a', ha', hm⟩ := ih
-      refine ⟨a' * (t ^ m * a * (t ^ m)⁻¹), A.mul_mem ha' ?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.mp (hPA (P.pow_mem ht m)) a).mp ha
-      · rw [pow_succ, hm, pow_succ]
-        group
-  obtain ⟨k, hk⟩ := hP ⟨t, ht⟩
-  have hk' : t ^ (p ^ k) = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨a', ha', h⟩ := key (p ^ k)
-  refine ⟨k, ?_⟩
-  rw [h, hk', mul_one]
-  exact ha'
-
-private theorem normalizer_le_normalizer_centralizer' [Finite G] (R : Subgroup G) :
-    Subgroup.normalizer (R : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (R : Set G) : Set G) := by
-  intro n hn
-  apply Subgroup.mem_normalizer_fintype
-  intro c hc
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hc ⊢
-  intro r hr
-  have hrn : n⁻¹ * r * n ∈ R := by
-    have h := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (R : Set G)).inv_mem hn)
-      r).mp hr
-    simpa using h
-  have h := hc _ hrn
-  calc r * (n * c * n⁻¹) = n * ((n⁻¹ * r * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * r * n)) * n⁻¹ := by rw [h]
-    _ = n * c * n⁻¹ * r := by group
-
-private theorem normalizer_le_normalizer_oddCoreIn' [Finite G] (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤ Subgroup.normalizer (oddCoreIn H : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  have hinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
-  have hle : (oddCoreIn H).map (MulAut.conj g).toMonoidHom ≤ oddCoreIn H := by
-    apply le_oddCoreIn
-    · exact (Subgroup.map_mono (oddCoreIn_le H)).trans hg.le
-    · rw [← Subgroup.map_equiv_normalizer_eq]
-      exact hg.ge.trans (Subgroup.map_mono (le_normalizer_oddCoreIn H))
-    · rw [Subgroup.card_map_of_injective hinj]
-      exact odd_card_oddCoreIn H
-  exact Subgroup.eq_of_le_of_card_ge hle (Subgroup.card_map_of_injective hinj).ge
 
 private theorem exists_inv_mul_mem_centralizer [Finite G] {A M : Subgroup G} (hA : IsPGroup 2 A)
     (hM : Odd (Nat.card M)) (hAM : A ≤ Subgroup.normalizer (M : Set G)) {g : G}
@@ -147,7 +72,7 @@ private theorem exists_inv_mul_mem_centralizer [Finite G] {A M : Subgroup G} (hA
   obtain ⟨k₂, hk₂⟩ := hA ⟨_, h3⟩
   have hk₂' : ((m⁻¹ * g) * a * (m⁻¹ * g)⁻¹ * a⁻¹) ^ (2 ^ k₂) = 1 := by
     simpa using congrArg Subtype.val hk₂
-  have h4 := eq_one_of_mem_of_pow_two_pow hM h2 hk₂'
+  have h4 := eq_one_of_mem_odd hM h2 hk₂'
   rw [mul_inv_eq_one] at h4
   calc a * (m⁻¹ * g) = (m⁻¹ * g) * a * (m⁻¹ * g)⁻¹ * (m⁻¹ * g) := by rw [h4]
     _ = (m⁻¹ * g) * a := by group
@@ -163,7 +88,7 @@ private theorem D_le_normalizer_C : σ.D ≤ Subgroup.normalizer (σ.C : Set G) 
 
 private theorem D_le_normalizer_oddCoreIn_C :
     σ.D ≤ Subgroup.normalizer (oddCoreIn σ.C : Set G) :=
-  σ.D_le_normalizer_C.trans (normalizer_le_normalizer_oddCoreIn' σ.C)
+  σ.D_le_normalizer_C.trans (normalizer_le_normalizer_oddCoreIn_v3 σ.C)
 
 theorem oddCoreIn_C_sup_eq (hN : σ.IVNFacts) :
     oddCoreIn σ.C ⊔ (σ.D ⊓ Subgroup.centralizer (σ.T : Set G)) = σ.C := by
@@ -198,7 +123,7 @@ private theorem covers (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.IVN
   have hMO : M ≤ σ.ON := by
     rw [hMdef, ← hJ.inf_eq]
     exact inf_le_right
-  have hNM : σ.N ≤ Subgroup.normalizer (M : Set G) := le_normalizer_map_subtype σ.N _
+  have hNM : σ.N ≤ Subgroup.normalizer (M : Set G) := le_normalizer_map_subtype' σ.N _
   have hModd : Odd (Nat.card M) := σ.odd_card_ON.of_dvd_nat (Subgroup.card_dvd_of_le hMO)
   have hF₀2 : IsPGroup 2 (σ.D ⊓ Subgroup.centralizer (σ.T : Set G) : Subgroup G) :=
     σ.S.isPGroup.to_le (inf_le_left.trans σ.D_le_S)
@@ -222,7 +147,7 @@ private theorem covers (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.IVN
     (odd_card_oddCoreIn σ.C).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ ho)
   have hoL₀ : o ∈ σ.L₀ := by
     rw [hII.L_eq] at hoL
-    obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup hF₀2
+    obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_pGroup hF₀2
       ((inf_le_left.trans (σ.D_le_N hσ)).trans hσ.N_le_normalizer_L₀) hoL
     exact mem_of_pow_two_pow_mem_of_odd hoodd k hk
   have hoC : o ∈ σ.C := oddCoreIn_le σ.C ho

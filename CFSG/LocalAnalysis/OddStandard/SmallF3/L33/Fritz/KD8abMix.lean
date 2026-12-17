@@ -42,7 +42,7 @@ theorem u_eq_of_act (h4 : S.Sec4 T₁) {F : Frame S} {ui : X} (huiR : ui ∈ A.R
   have hvt : D.v * t * D.v⁻¹ = t * F.kF := hA.2.1
   have hvz : D.v * S.z * D.v⁻¹ = S.z := (hA.1 _ F.z_mem_E0).1
   have hvk : D.v * S.k * D.v⁻¹ = S.k := (hA.1 _ F.k_mem_E0).1
-  have hvT₁ : D.v ∈ T₁ := D.T₁_eq.symm.le (mem_sup_left (mem_sup_right (mem_zpowers _)))
+  have hvT₁ : D.v ∈ T₁ := D.T₁_eq.symm.le (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
   have hvu : D.v * ui * D.v⁻¹ = F.kF * ui := by
     have hc : D.u * D.v = D.v * D.u := D.u_comm_C D.v (D.C_eq ▸ subset_closure (by simp))
     rw [h] at hc
@@ -105,8 +105,8 @@ theorem u_eq₁ (h4 : S.Sec4 T₁) (D₁ : S.Sec6 T₁ S.y S.k (S.x * S.y))
     (hact₂ : D₂.act = .one) : D₁.u = S.x * S.y := by
   obtain ⟨h1, h2⟩ := vw_conj (F := frame₂ S) D₂ hact₂
   refine u_eq_of_act (F := frame₁ S) h4 (isRefl_xy S).mem D₁ hact₁
-    (mul_mem (D₂.T₁_eq.symm.le (mem_sup_left (mem_sup_right (mem_zpowers _))))
-      (D₂.T₁_eq.symm.le (mem_sup_right (mem_zpowers _)))) ?_ ?_ (Or.inl ?_)
+    (mul_mem (D₂.T₁_eq.symm.le (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))))
+      (D₂.T₁_eq.symm.le (Subgroup.mem_sup_right (mem_zpowers _)))) ?_ ?_ (Or.inl ?_)
   · rw [h1]
     show t * (S.z * (S.z * S.k)) = t * S.k
     rw [← mul_assoc S.z, zz S, one_mul]
@@ -119,8 +119,8 @@ theorem u_eq₂ (h4 : S.Sec4 T₁) (D₁ : S.Sec6 T₁ S.y S.k (S.x * S.y))
   obtain ⟨h1, h2⟩ := vw_conj (F := frame₁ S) D₁ hact₁
   have hzyR : S.z * S.y ∈ A.R := mul_mem (z_mem_R S) S.y_mem
   refine u_eq_of_act (F := frame₂ S) h4 hzyR D₂ hact₂
-    (mul_mem (D₁.T₁_eq.symm.le (mem_sup_left (mem_sup_right (mem_zpowers _))))
-      (D₁.T₁_eq.symm.le (mem_sup_right (mem_zpowers _)))) h1 ?_ (Or.inl ?_)
+    (mul_mem (D₁.T₁_eq.symm.le (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))))
+      (D₁.T₁_eq.symm.le (Subgroup.mem_sup_right (mem_zpowers _)))) h1 ?_ (Or.inl ?_)
   · exact h2 _ (frame₁ S).k_mem_E0
   · exact h2 _ (mul_mem (frame₁ S).z_mem_E0 (frame₁ S).yF_mem_E0)
 

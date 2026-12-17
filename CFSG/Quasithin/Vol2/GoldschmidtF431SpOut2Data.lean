@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2Core
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2X
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -55,7 +57,7 @@ theorem OutCtx.T_le (C : OutCtx m Φ ψ k₀ U R i N) (j : Fin 2) : spT Φ ψ U 
   unfold spT
   refine sup_le ?_ ?_
   · rintro _ ⟨u, hu, rfl⟩
-    exact map_mem_normalizer_map Φ (C.hD.shape.Q_norm j hu)
+    exact map_mem_normalizer Φ (C.hD.shape.Q_norm j hu)
   · rw [Subgroup.zpowers_le]
     exact C.P.psi2_mem_normalizer_map (C.X.R_fr j)
 
@@ -76,8 +78,8 @@ theorem OutCtx.pCore_le_range (C : OutCtx m Φ ψ k₀ U R i N) (j : Fin 2) :
     intro x hx
     have hxN : Φ x ∈ N j := by
       rw [C.hN j]
-      exact map_mem_normalizer_map Φ hx
-    have hc1 := pCoreOf_conj_mem hxN hy
+      exact map_mem_normalizer Φ hx
+    have hc1 := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hxN hy
     have hc2 := Subgroup.mul_mem _ hc1 (Subgroup.inv_mem _ hy)
     have h3 := C.P.act_psi2_pow s x⁻¹
     simp only [map_inv] at h3
@@ -149,7 +151,7 @@ theorem OutCtx.spZ_eq (C : OutCtx m Φ ψ k₀ U R i N) (j : Fin 2) :
     spZ (N 0) (N 1) j = (spZc R j).map Φ := by
   unfold spZ spZc
   rw [OutCtx.spN_eq j, C.P.perfectCore_eq_inf_range, C.N_inf_range j,
-    perfectCore_map_of_injective Φ C.P.inj, centerOf_map_of_injective Φ C.P.inj]
+    perfectCore_map_of_injective Φ C.P.inj, ASVolI.burnsideB46_centerOf_map Φ C.P.inj]
 
 omit [Finite H] in
 theorem spZc_stable {X : Type} [Group X] {R : Fin 2 → Subgroup X} (θ : MulAut X)
@@ -171,7 +173,7 @@ theorem spZc_stable {X : Type} [Group X] {R : Fin 2 → Subgroup X} (θ : MulAut
     rw [← perfectCore_map_of_injective θ.toMonoidHom θ.injective, h1]
   have h3 : (spZc R j).map θ.toMonoidHom = spZc R j := by
     unfold spZc
-    rw [← centerOf_map_of_injective θ.toMonoidHom θ.injective, h2]
+    rw [← ASVolI.burnsideB46_centerOf_map θ.toMonoidHom θ.injective, h2]
   constructor
   · intro hx
     rw [← h3] at hx
@@ -196,7 +198,7 @@ theorem OutCtx.Z_cls (C : OutCtx m Φ ψ k₀ U R i N) (j : Fin 2) {x y : H}
     (hx : x ∈ spZ (N 0) (N 1) j) (hy : y ∈ centerOf (U.map Φ)) (h : IsConj x y) :
     y ∈ spZ (N 0) (N 1) j := by
   rw [C.spZ_eq j] at hx ⊢
-  rw [centerOf_map_of_injective Φ C.P.inj] at hy
+  rw [ASVolI.burnsideB46_centerOf_map Φ C.P.inj] at hy
   obtain ⟨x₀, hx₀, rfl⟩ := hx
   obtain ⟨y₀, hy₀, rfl⟩ := hy
   obtain ⟨g, hg⟩ := isConj_iff.mp h
@@ -232,8 +234,8 @@ theorem OutProps.psi2_pow_commute (P : OutProps Φ ψ k₀) {a : antiSp F}
 theorem OutCtx.I_center (C : OutCtx m Φ ψ k₀ U R i N) {x : H} (hx : x ∈ spI Φ i) :
     x ∈ centerOf (spT Φ ψ U) := by
   obtain ⟨k, rfl⟩ := mem_spI.mp hx
-  obtain ⟨hik, hcomm⟩ := mem_centerOf_iff.mp (C.hD.i_mem k)
-  refine mem_centerOf_iff.mpr ⟨(C.P.mem_spT_iff C.X.U_fr).mpr ⟨i k, hik, 0, by simp⟩, ?_⟩
+  obtain ⟨hik, hcomm⟩ := A1c.mem_centerOf_iff.mp (C.hD.i_mem k)
+  refine A1c.mem_centerOf_iff.mpr ⟨(C.P.mem_spT_iff C.X.U_fr).mpr ⟨i k, hik, 0, by simp⟩, ?_⟩
   intro t ht
   obtain ⟨u, hu, s, rfl⟩ := (C.P.mem_spT_iff C.X.U_fr).mp ht
   calc Φ u * psi2 ψ ^ s * Φ (i k) = Φ u * (psi2 ψ ^ s * Φ (i k)) := mul_assoc _ _ _
@@ -246,7 +248,7 @@ omit [Finite H] in
 theorem OutCtx.I_le_S (C : OutCtx m Φ ψ k₀ U R i N) {x : H} (hx : x ∈ spI Φ i) :
     x ∈ U.map Φ := by
   obtain ⟨k, rfl⟩ := mem_spI.mp hx
-  exact Subgroup.mem_map_of_mem Φ (mem_centerOf_iff.mp (C.hD.i_mem k)).1
+  exact Subgroup.mem_map_of_mem Φ (A1c.mem_centerOf_iff.mp (C.hD.i_mem k)).1
 
 omit [Finite H] in
 theorem OutCtx.order_two (C : OutCtx m Φ ψ k₀ U R i N) {x : H} (hx : x ∈ spI Φ i) :
@@ -265,7 +267,7 @@ theorem OutCtx.nonconj (C : OutCtx m Φ ψ k₀ U R i N) {k k' : Fin 3}
     rw [C.spZ_eq j]
     exact Subgroup.mem_map_iff_mem C.P.inj
   have hiS : ∀ k, Φ (i k) ∈ centerOf (U.map Φ) := fun k => by
-    rw [centerOf_map_of_injective Φ C.P.inj]
+    rw [ASVolI.burnsideB46_centerOf_map Φ C.P.inj]
     exact Subgroup.mem_map_of_mem Φ (C.hD.i_mem k)
   have hiZ0 : Φ (i 0) ∈ spZ (N 0) (N 1) 0 := (hmem 0 _).mpr C.hD.i0
   have hiZ1 : Φ (i 1) ∈ spZ (N 0) (N 1) 1 := (hmem 1 _).mpr C.hD.i1
@@ -303,7 +305,7 @@ theorem OutCtx.fusion (C : OutCtx m Φ ψ k₀ U R i N) {x : H} (hx : x ∈ U.ma
   refine ⟨Φ (i k), mem_spI.mpr ⟨k, rfl⟩, ?_⟩
   have hgN : Φ g ∈ N j := by
     rw [C.hN j]
-    exact map_mem_normalizer_map Φ hg
+    exact map_mem_normalizer Φ hg
   have e : Φ g * Φ u * (Φ g)⁻¹ = Φ (i k) := by
     rw [← map_inv, ← map_mul, ← map_mul, hgu]
   fin_cases j
@@ -447,7 +449,7 @@ theorem OutCtx.f_not_central (C : OutCtx m Φ ψ k₀ U R i N) (hev : Even (orde
   intro h
   obtain ⟨u, hu, hmove⟩ := C.X.moves m C.frobAut_pow_m_ne_one
   have hT : Φ u ∈ spT Φ ψ U := (C.P.mem_spT_iff C.X.U_fr).mpr ⟨u, hu, 0, by simp⟩
-  have h1 := (mem_centerOf_iff.mp h).2 _ hT
+  have h1 := (A1c.mem_centerOf_iff.mp h).2 _ hT
   rw [C.spf_conj hev u] at h1
   exact hmove (C.P.inj (mul_right_cancel h1)).symm
 
@@ -470,7 +472,7 @@ theorem OutCtx.frobPow_U0 (C : OutCtx m Φ ψ k₀ U R i N) (k : ℕ) (x : antiS
 theorem OutCtx.W_le (C : OutCtx m Φ ψ k₀ U R i N) (hev : Even (orderOf ψ)) :
     spWf (spT Φ ψ U) (spf ψ) ≤ centerOf (U.map Φ) := by
   rintro y ⟨hyZ, hyC⟩
-  have hyT := (mem_centerOf_iff.mp hyZ).1
+  have hyT := (A1c.mem_centerOf_iff.mp hyZ).1
   obtain ⟨u, hu, s, rfl⟩ := (C.mem_spTf_iff hev).mp hyT
   have hrange : Φ u * psi2 ψ ^ s ∈ Φ.range := by
     have h1 : ⁅spTf (spT Φ ψ U) (spf ψ), spTf (spT Φ ψ U) (spf ψ)⁆ ≤ Φ.range := by
@@ -492,13 +494,13 @@ theorem OutCtx.W_le (C : OutCtx m Φ ψ k₀ U R i N) (hev : Even (orderOf ψ)) 
     intro t ht
     have hT : Φ t ∈ spTf (spT Φ ψ U) (spf ψ) :=
       (C.mem_spTf_iff hev).mpr ⟨t, ht, 0, by simp⟩
-    have := (mem_centerOf_iff.mp hyZ).2 _ hT
+    have := (A1c.mem_centerOf_iff.mp hyZ).2 _ hT
     exact C.P.inj (by rw [map_mul, map_mul]; exact this)
   have hu0 : u ∈ centerOf U := by
     refine hgen u hu.1 ?_ ?_
     · exact (hcomm a ⟨ha, hafix m⟩).symm
     · exact (hcomm d ⟨hd, hdfix m⟩).symm
-  rw [centerOf_map_of_injective Φ C.P.inj]
+  rw [ASVolI.burnsideB46_centerOf_map Φ C.P.inj]
   exact Subgroup.mem_map_of_mem Φ hu0
 
 theorem OutProps.index_range {n : ℕ} (P : OutProps Φ ψ k₀) (hn : 1 ≤ n)
@@ -519,7 +521,7 @@ theorem twoPart_le_mul {G : Type u} [Group G] [Finite G] (M Inn : Subgroup G) [I
   have hfk : k.factorization 2 ≤ a :=
     ((Nat.factorization_le_iff_dvd hk0 hidx).mpr hk 2).trans ha
   unfold twoPart
-  rw [hMk, Nat.factorization_mul Nat.card_pos.ne' hk0, Finsupp.add_apply, pow_add]
+  rw [hMk, Nat.factorization_mul Nat.card_pos.ne' hk0, add_apply, pow_add]
   exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num) hfk)
 
 theorem twoPart_map_of_injective {G G' : Type*} [Group G] [Group G'] (Φ : G →* G')
@@ -739,11 +741,11 @@ theorem OutCtx.W_ne (C : OutCtx m Φ ψ k₀ U R i N) (hev : Even (orderOf ψ))
     ∃ j, ∃ x ∈ spWf (spT Φ ψ U) (spf ψ), x ∈ spZ (N 0) (N 1) j ∧ x ≠ 1 := by
   have hiU : ∀ k, i k ∈ (U ⊓ fixedSubgroup (frobAut F ^ m) : Subgroup (antiSp F)) := by
     intro k
-    exact ⟨(mem_centerOf_iff.mp (C.hD.i_mem k)).1, C.X.i_fr m k⟩
+    exact ⟨(A1c.mem_centerOf_iff.mp (C.hD.i_mem k)).1, C.X.i_fr m k⟩
   refine ⟨0, Φ (i 0), ⟨?_, ?_⟩, ?_, ?_⟩
-  · refine mem_centerOf_iff.mpr ⟨(C.mem_spTf_iff hev).mpr ⟨i 0, hiU 0, 0, by simp⟩, ?_⟩
+  · refine A1c.mem_centerOf_iff.mpr ⟨(C.mem_spTf_iff hev).mpr ⟨i 0, hiU 0, 0, by simp⟩, ?_⟩
     intro t ht
-    exact (mem_centerOf_iff.mp (C.I_center (mem_spI.mpr ⟨0, rfl⟩))).2 t ht.1
+    exact (A1c.mem_centerOf_iff.mp (C.I_center (mem_spI.mpr ⟨0, rfl⟩))).2 t ht.1
   · have h1 : ⁅(U ⊓ fixedSubgroup (frobAut F ^ m) : Subgroup (antiSp F)),
         (U ⊓ fixedSubgroup (frobAut F ^ m) : Subgroup (antiSp F))⁆.map Φ ≤
         ⁅spTf (spT Φ ψ U) (spf ψ), spTf (spT Φ ψ U) (spf ψ)⁆ := by

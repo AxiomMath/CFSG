@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelBase
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelLoop
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -152,7 +153,7 @@ theorem getElem_commBitmap (R : Rep M H) {A B : Array Bool} (hA : A.size = M.N)
     (hB : B.size = M.N) (z : ℕ) :
     (commBitmap M A B)[z]! = true ↔
       ∃ a ∈ R.set A, ∃ b ∈ R.set B, R.pt (a⁻¹ * b⁻¹ * a * b) = z := by
-  rw [commBitmap, foldl_set_getElem _ _ (fun c hc => ?_), getElem!_replicate_false,
+  rw [commBitmap, foldl_set_getElem _ _ (fun c hc => ?_), replicate_false_get,
     ← R.mem_commPts_iff hA hB]
   · simp
   · rw [Array.size_replicate]
@@ -189,3 +190,57 @@ theorem set_commSub (R : Rep M H) {A B : Array Bool} (hA : A.size = M.N) (hB : B
 end Rep
 
 end CFSG.OddStandard.ChengHeld.Model
+
+end
+
+namespace CFSG.OddStandard.ChengHeld.Model.Struct2Aux
+open CFSG.OddStandard.ChengHeldData
+open CFSG.OddStandard.ChengHeldData.RegModel
+open Subgroup
+variable {H : Type} [Group H] {M : RegModel}
+
+public theorem set3 (R : Rep M H) (a b c : H) :
+    R.set (M.closure [R.pt a, R.pt b, R.pt c]) = (closure {a, b, c} : Set H) := by
+  have e : {h : H | R.pt h ∈ [R.pt a, R.pt b, R.pt c]} = {a, b, c} := by
+    ext h
+    simp [R.pt_inj.eq_iff]
+  rw [R.set_closure (by simp [R.pt_lt]), e]
+
+end CFSG.OddStandard.ChengHeld.Model.Struct2Aux
+
+namespace CFSG.OddStandard.ChengHeld.Model.Struct2Aux
+open CFSG.OddStandard.ChengHeldData
+open CFSG.OddStandard.ChengHeldData.RegModel
+variable {H : Type} [Group H] {M : RegModel}
+
+public theorem size5 (R : Rep M H) (a b c d e : H) :
+    (M.closure [R.pt a, R.pt b, R.pt c, R.pt d, R.pt e]).size = M.N :=
+  R.closure_size (by simp [R.pt_lt])
+
+end CFSG.OddStandard.ChengHeld.Model.Struct2Aux
+
+namespace CFSG.OddStandard.ChengHeld.Model.Struct2Aux
+open CFSG.OddStandard.ChengHeldData
+open CFSG.OddStandard.ChengHeldData.RegModel
+variable {H : Type} [Group H] {M : RegModel}
+
+public theorem size3 (R : Rep M H) (a b c : H) : (M.closure [R.pt a, R.pt b, R.pt c]).size = M.N :=
+  R.closure_size (by simp [R.pt_lt])
+
+end CFSG.OddStandard.ChengHeld.Model.Struct2Aux
+
+namespace CFSG.OddStandard.ChengHeld.Model.Struct2Aux
+open CFSG.OddStandard.ChengHeldData
+open CFSG.OddStandard.ChengHeldData.RegModel
+open Subgroup
+variable {H : Type} [Group H] {M : RegModel}
+
+public theorem set5 (R : Rep M H) (a b c d e : H) :
+    R.set (M.closure [R.pt a, R.pt b, R.pt c, R.pt d, R.pt e]) =
+      (closure {a, b, c, d, e} : Set H) := by
+  have e' : {h : H | R.pt h ∈ [R.pt a, R.pt b, R.pt c, R.pt d, R.pt e]} = {a, b, c, d, e} := by
+    ext h
+    simp [R.pt_inj.eq_iff]
+  rw [R.set_closure (by simp [R.pt_lt]), e']
+
+end CFSG.OddStandard.ChengHeld.Model.Struct2Aux

@@ -3,6 +3,13 @@ module
 public import Certificates.Kernel.MonsterExist.Eb.Defs
 public import CFSG.Monster.Existence.EbCheck
 public import Certificates.Kernel.MonsterExist.ShortKey.Check
+import CFSG.Init.Core
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -19,14 +26,10 @@ theorem bXK_eq (x y : ℕ) : bXK x y = (bX x y).toNat := by
   change pairT x (y >>> 12) ^^^ pairT y (x >>> 12) = _
   rw [pairT_eq, pairT_eq, toNat_xor]
 
-theorem beq_one_toNat (b : Bool) : Nat.beq b.toNat 1 = b := by cases b <;> rfl
-
-theorem bNot_true {c : Bool} : bIf(c, false, true) = true ↔ c = false := by cases c <;> simp
-
 theorem bNot_true' {t : Bool} : bIf(true, t, true) = t := rfl
 
 theorem case1Range_iff (lo n : ℕ) : case1Range lo n = true ↔ ∀ k < n, case1Bucket (lo + k) = true :=
-  natRec_and_iff (fun k => case1Bucket (Nat.add lo k)) n
+  CFSG.allRec_iff (fun k => case1Bucket (Nat.add lo k)) n
 
 theorem case1OK_of_buckets (h : ∀ a < 4096, case1Bucket a = true) :
     case1OK = true := by
@@ -39,7 +42,7 @@ theorem case1OK_of_buckets (h : ∀ a < 4096, case1Bucket a = true) :
   have hc := h a ha
   unfold case1Bucket at hc
   dsimp only at hc
-  have hc2 := (natRec_and_iff _ _).1 hc k hk
+  have hc2 := (CFSG.allRec_iff _ _).1 hc k hk
   rw [laneW_slice SKV (offB (bkt a)) (cntB (bkt a)) k hk] at hc2
   change case1V (a + 4096 * dAt a k) = true at hc2
   generalize a + 4096 * dAt a k = v at hc2 hv24 ⊢
@@ -50,13 +53,13 @@ theorem case1OK_of_buckets (h : ∀ a < 4096, case1Bucket a = true) :
   have l3 : v ^^^ 782336 ^^^ 520192 < 2 ^ 24 := Nat.xor_lt_two_pow l1 (by norm_num)
   rw [hA, hB, ← memK_eq_isShortX l1, ← memK_eq_isShortX l2, ← memK_eq_isShortX l3]
   unfold case1V at hc2
-  rw [bXK_eq, bXK_eq, beq_one_toNat, beq_one_toNat] at hc2
+  rw [bXK_eq, bXK_eq, CFSG.beq_toNat_one, CFSG.beq_toNat_one] at hc2
   revert hc2
   cases bX v 782336 <;> cases bX v 520192 <;> cases memK (v ^^^ 782336) <;>
     cases memK (v ^^^ 520192) <;> cases memK (v ^^^ 782336 ^^^ 520192) <;> decide
 
 theorem allN_iff (P : ℕ → Bool) (n : ℕ) : allN P n = true ↔ ∀ k < n, P k = true :=
-  natRec_and_iff P n
+  CFSG.allRec_iff P n
 
 
 section Class0
@@ -75,7 +78,7 @@ theorem edgeRange_iff (lo n : ℕ) :
 theorem treeOK_parts (ht : treeOK = true) :
     pt 0 = classEnc 0 ∧ ∀ i, 0 < i → i < 256 → treeAt i = true := by
   unfold treeOK at ht
-  rw [bAnd_true, ShortKey.beq_true] at ht
+  rw [CFSG.band_true, CFSG.beq_eq_true] at ht
   refine ⟨ht.1, fun i hi0 hi => ?_⟩
   have := (allN_iff _ _).1 ht.2 (i - 1) (by change i - 1 < 255; omega)
   rwa [show Nat.succ (i - 1) = i by omega] at this
@@ -84,13 +87,13 @@ theorem treeAt_spec {i : ℕ} (h : treeAt i = true) :
     ∃ par lab, par < i ∧ lab < 24 ∧ pt i = actK lab (pt par) := by
   unfold treeAt at h
   dsimp only at h
-  rw [bAnd_true, bAnd_true, blt_true, blt_true, ShortKey.beq_true] at h
+  rw [CFSG.band_true, CFSG.band_true, CFSG.blt_eq_true, CFSG.blt_eq_true, CFSG.beq_eq_true] at h
   exact ⟨_, _, h.1, h.2.1, h.2.2⟩
 
 theorem edgeAt_spec {i k : ℕ} (h : edgeAt i k = true) : ∃ e < 256, pt e = actK k (pt i) := by
   unfold edgeAt at h
   dsimp only at h
-  rw [bAnd_true, blt_true, ShortKey.beq_true] at h
+  rw [CFSG.band_true, CFSG.blt_eq_true, CFSG.beq_eq_true] at h
   exact ⟨_, h.1, h.2⟩
 
 theorem pts_mem (ht : treeOK = true) (he : ∀ i < 256, ∀ k < 24, edgeAt i k = true) :
@@ -150,14 +153,14 @@ theorem boundOK_parts (hbd : boundOK = true) :
     CL < 2 ^ 6656 ∧ SH < 2 ^ 3120 ∧ (∀ i < 256, pt i < 2 ^ (26 - 1)) ∧
       ∀ j < 120, spt j < 2 ^ (26 - 1) := by
   unfold boundOK at hbd
-  rw [bAnd_true, bAnd_true, bAnd_true, blt_true, blt_true] at hbd
+  rw [CFSG.band_true, CFSG.band_true, CFSG.band_true, CFSG.blt_eq_true, CFSG.blt_eq_true] at hbd
   obtain ⟨h1, h2, h3, h4⟩ := hbd
   have h3 := (allN_iff _ _).1 h3
   have h4 := (allN_iff _ _).1 h4
-  refine ⟨?_, ?_, fun i hi => blt_true.1 (h3 i hi), fun j hj => blt_true.1 (h4 j hj)⟩
-  · rw [shl_one] at h1
+  refine ⟨?_, ?_, fun i hi => CFSG.blt_eq_true.1 (h3 i hi), fun j hj => CFSG.blt_eq_true.1 (h4 j hj)⟩
+  · rw [CFSG.bmS_shl] at h1
     exact h1
-  · rw [shl_one] at h2
+  · rw [CFSG.bmS_shl] at h2
     exact h2
 
 theorem mem_CL_iff (hbd : boundOK = true) {d : ℕ} (hd : d < 2 ^ 25) :

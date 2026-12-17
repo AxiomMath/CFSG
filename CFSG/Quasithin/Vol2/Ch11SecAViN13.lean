@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAViLevi
 public import CFSG.Quasithin.Vol2.Ch11SecAKind
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,7 +74,7 @@ theorem conjV_mem_stabW_centralizer {L V : Subgroup G} {m : G}
     conjV V m hmV ∈ stabW ((Subgroup.centralizer (L : Set G)).subgroupOf V) := by
   intro z
   simp only [Subgroup.mem_subgroupOf, conjV_apply_coe]
-  exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer hm) z)
+  exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer hm) z)
 
 omit [Finite G] in
 theorem conjV_normalizes_autOn {L V : Subgroup G} {m : G}

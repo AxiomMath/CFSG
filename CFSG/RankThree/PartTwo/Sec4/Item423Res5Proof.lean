@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res5ProofStd
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res4ProofSLThree
 public import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -86,8 +87,8 @@ theorem k423TypeCAlpha_of_two_lt {X : Type} [Group X] [Finite X] (hK : PiField �
       MulAut (projImage (slPi π 3 (p ^ f) K))).range ≤ Y.map Ψ.toMonoidHom := by
     rintro _ ⟨w, rfl⟩
     refine ⟨MulAut.conj (e.symm (pglConj hK ⟨g, hg⟩ w)), hInn ⟨_, rfl⟩, ?_⟩
-    rw [MulEquiv.coe_toMonoidHom, hΨapp, Res423Two.mulAut_congr_conj, MulEquiv.apply_symm_apply]
-    have h1 := Res423Two.mulAut_mul_conj_mul_inv (pglConj hK ⟨g, hg⟩)⁻¹ (pglConj hK ⟨g, hg⟩ w)
+    rw [MulEquiv.coe_toMonoidHom, hΨapp, ggCongr_conj_eq, MulEquiv.apply_symm_apply]
+    have h1 := mul_conj_mul_inv (pglConj hK ⟨g, hg⟩)⁻¹ (pglConj hK ⟨g, hg⟩ w)
     rw [inv_inv, MulAut.inv_apply_self] at h1
     exact h1
   have hBY' : stdPlane hK hq ≤ Y.map Ψ.toMonoidHom := hBmap ▸ Subgroup.map_mono hBY
@@ -133,16 +134,6 @@ theorem coe_quotientCenterEquivProj_mk (hK : PiField π p f K) (hq : ModThree π
       ProjGenLinGroup.mk (e x : GL (Fin 3) K) :=
   rfl
 
-theorem centerDescend_injective [Group.IsPerfect X] :
-    Function.Injective (KFacts.centerDescend X) := by
-  intro α β h
-  apply mulAut_eq_of_inv_mul_mem_center
-  intro s
-  have h1 := congrArg (fun τ : MulAut (X ⧸ Subgroup.center X) =>
-    τ (s : X ⧸ Subgroup.center X)) h
-  simp only [KFacts.centerDescend_mk] at h1
-  exact QuotientGroup.eq.mp h1.symm
-
 theorem centerDescend_conj' (x : X) :
     KFacts.centerDescend X (MulAut.conj x) = MulAut.conj (x : X ⧸ Subgroup.center X) := by
   ext z
@@ -180,7 +171,7 @@ theorem k423TypeCAlphaSL_holds : K423TypeCAlphaSL := by
       omega
   set ρ := KFacts.centerDescend X with hρ
   set ē := quotientCenterEquivProj hK hq e with hē
-  apply thetaAlpha_subgroupOf_eq_bot_of_map ρ centerDescend_injective B Y
+  apply thetaAlpha_subgroupOf_eq_bot_of_map ρ HardMathSupport.Dickson.Sec6.I923.centerDescend_injective_of_perfect B Y
   refine k423TypeCAlpha_of_two_lt hK hq hq2 ē hD (B.map ρ) (Y.map ρ) ?_
     (Subgroup.map_mono hBY) ?_ ?_
   · rintro _ ⟨z, rfl⟩

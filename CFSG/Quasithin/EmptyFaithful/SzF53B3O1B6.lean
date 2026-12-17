@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.SzF53B3NGeo
 public import CFSG.Quasithin.EmptyFaithful.SzF53B1Defs
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3O1Alg
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,9 +52,9 @@ theorem b6 [Finite G] {H M S : Subgroup G} (hB : B3Base H M S) {μ x y : Geo H M
   set R := Vn x ⊓ Vn y with hR
   set R0 := ⁅R, Qv μ⁆ with hR0
   have hRn : stab μ ≤ Subgroup.normalizer (R : Set G) := vn_inf_normal_of hB hxy.symm hμ hxn hyn
-  have hQn : stab μ ≤ Subgroup.normalizer (Qv μ : Set G) := N37.stab_le_normalizer_Qv μ
-  have hR0n : stab μ ≤ Subgroup.normalizer (R0 : Set G) := le_normalizer_commutator hRn hQn
-  have hQμs : Qv μ ≤ stab μ := N37.Qv_le_stab_self μ
+  have hQn : stab μ ≤ Subgroup.normalizer (Qv μ : Set G) := Stellmacher.S34.stab_le_normQv μ
+  have hR0n : stab μ ≤ Subgroup.normalizer (R0 : Set G) := le_normalizer_commutator_of hRn hQn
+  have hQμs : Qv μ ≤ stab μ := Stellmacher.S29.S29Step5.Qv_le_stab_self μ
   have hVxQμ : Vn x ≤ Qv μ := vn_le_qv_of_dist hB (N37.dist_le_one_of_adj hx.symm)
   have hVyQμ : Vn y ≤ Qv μ := vn_le_qv_of_dist hB (N37.dist_le_one_of_adj hy.symm)
   have hRQ : R ≤ Qv μ := inf_le_left.trans hVxQμ
@@ -63,7 +67,7 @@ theorem b6 [Finite G] {H M S : Subgroup G} (hB : B3Base H M S) {μ x y : Geo H M
   have hZμR : Zv μ ≤ R := le_inf (N37.Zv_le_Vn_of_adj hx.symm) (N37.Zv_le_Vn_of_adj hy.symm)
   have hZR0 : Zv μ ⊓ ⁅R, Qv μ⁆ = ⊥ := by
     have hUn : stab μ ≤ Subgroup.normalizer ((Zv μ ⊓ R0 : Subgroup G) : Set G) :=
-      F7.le_normalizer_inf (stab_le_normalizer_Zv hA μ) hR0n
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (stab_le_normalizer_Zv hA μ) hR0n
     have hdvd := Subgroup.card_dvd_of_le (inf_le_left : Zv μ ⊓ R0 ≤ Zv μ)
     rw [card_zv_true hB hμ] at hdvd
     have hpos : 0 < Nat.card (Zv μ ⊓ R0 : Subgroup G) := Nat.card_pos
@@ -105,7 +109,7 @@ theorem b6 [Finite G] {H M S : Subgroup G} (hB : B3Base H M S) {μ x y : Geo H M
     have hR0Q : R0 ≤ Qv w := (hR0R.trans hRw).trans hVwQ
     have h1 : ⁅R0, Qv w⁆ ≤ R0 := by
       refine (commutator_le_inf_of_normalizes (A := R0) (B := Qv w)
-        (hR0Q.trans ((N37.Qv_le_stab_self w).trans (N37.stab_le_normalizer_Qv w)))
+        (hR0Q.trans ((Stellmacher.S29.S29Step5.Qv_le_stab_self w).trans (Stellmacher.S34.stab_le_normQv w)))
         ((Qv_le_stab_of_mem_nbrs hA hμw).trans hR0n)).trans inf_le_left
     have h2 : ⁅R0, Qv w⁆ ≤ Zv μ :=
       ((Subgroup.commutator_mono (hR0R.trans hRw) le_rfl).trans
@@ -117,7 +121,7 @@ theorem b6 [Finite G] {H M S : Subgroup G} (hB : B3Base H M S) {μ x y : Geo H M
     by_contra hne
     have hP : IsPGroup 2 (Qv μ) := pCoreOf_isPGroup 2 (stab μ)
     obtain ⟨⟨r, hr⟩, hr1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-      (inf_centralizer_ne_bot_of_normalized hP (hR0R.trans hRQ) (hQμs.trans hR0n) hne)
+      (inf_centralizer_ne_bot_of_le hP (hR0R.trans hRQ) (hQμs.trans hR0n) hne)
     have hr1' : r ≠ 1 := fun h => hr1 (Subtype.ext h)
     have hrQ : ∀ q ∈ Qv μ, q * r = r * q := Subgroup.mem_centralizer_iff.mp hr.2
     have hrx : ∀ q ∈ Qv x, q * r = r * q := fun q hq => by
@@ -176,10 +180,10 @@ theorem b6 [Finite G] {H M S : Subgroup G} (hB : B3Base H M S) {μ x y : Geo H M
       vn_le_qv_of_dist hB (by rw [CosetGeom.dist_self]; exact Nat.zero_le _)
     refine ⟨s, hsw, ?_, ?_⟩
     · have := relIndex_inf_centralizer_le (R := R) (Z := Zv w) (s := s)
-        (fun a ha b hb => mul_comm_of_elemAbelian (isElemAbelian_Zv hA w) ha hb)
+        (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Zv hA w) ha hb)
         (fun r hr z hz => by
           have h1 := conj_eq_of_central hB hwf
-            ((N37.Qv_le_stab_self w) (hVwQ (hRw hr))) hz
+            ((Stellmacher.S29.S29Step5.Qv_le_stab_self w) (hVwQ (hRw hr))) hz
           calc r * z = (r * z * r⁻¹) * r := by group
             _ = z * r := by rw [h1])
         (fun r hr => by

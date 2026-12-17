@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm4.Closed
 public import CFSG.GH74.GLS.Stage1.Thm4.Pure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,11 +46,6 @@ theorem exists_conj_mem_sylow (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) {x : C
   rw [hc, Sec4.M.mem_cj] at this
   exact this
 
-omit [Finite C] in
-theorem orderOf_conj_eq' (g x : C) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
-
 theorem core_S_le (hA : IVK_5_1_index) (hD : IVK_5_1d) [N.Normal] [K.Normal] {n : ℕ}
     (hyp : Hyp5B (C ⧸ N) (K.map (QuotientGroup.mk' N)) n) (hN : Odd (Nat.card N))
     (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) (hinv : ∀ u ∈ S, orderOf u = 2 → u ∈ K) :
@@ -63,7 +62,7 @@ theorem core_S_le (hA : IVK_5_1_index) (hD : IVK_5_1d) [N.Normal] [K.Normal] {n 
     have hupg : IsPGroup 2 ↥(zpowers u) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu2]; norm_num)
     obtain ⟨g, hg⟩ := exists_conj_mem_sylow hS hupg
-    have hord : orderOf (g * u * g⁻¹) = 2 := by rw [orderOf_conj_eq']; exact hu2
+    have hord : orderOf (g * u * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hu2
     have hK' := hinv _ hg hord
     have hmem : (QuotientGroup.mk' N) (g * u * g⁻¹) ∈ K.map (QuotientGroup.mk' N) :=
       Subgroup.mem_map_of_mem _ hK'
@@ -178,7 +177,7 @@ theorem core_P_conj (hC : IVK_5_1f) [N.Normal] {n : ℕ}
     have hmem : x⁻¹ * zc ∈ N := QuotientGroup.eq.1 heq
     have hSx : x⁻¹ * zc ∈ S := mul_mem (inv_mem hx.1) hzS
     have : x⁻¹ * zc ∈ S ⊓ N := ⟨hSx, hmem⟩
-    rw [inf_eq_bot_of_odd hSp hN] at this
+    rw [Quasithin.RonanF13.inf_eq_bot_of_odd hSp hN] at this
     have h1 : x⁻¹ * zc = 1 := this
     exact (inv_mul_eq_one.1 h1)
   have hnc : ∀ x ∈ S ⊓ K, orderOf x = 2 → x ≠ zc →
@@ -213,7 +212,7 @@ theorem core_P_conj (hC : IVK_5_1f) [N.Normal] {n : ℕ}
     (hord u hu2 huP.2) (hord t ht2 htP.2) (hcen u huP hu2 huz) (hcen t htP ht2 htz)
   obtain ⟨cb, hcb⟩ := isConj_iff.1 hkb
   obtain ⟨k, hkK, hk⟩ := cb.2
-  have hu' : orderOf (k * u * k⁻¹) = 2 := by rw [orderOf_conj_eq']; exact hu2
+  have hu' : orderOf (k * u * k⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hu2
   have himg : QuotientGroup.mk' N (k * u * k⁻¹) = QuotientGroup.mk' N t := by
     have := congrArg Subtype.val hcb
     simp only [Subgroup.coe_mul, Subgroup.coe_inv] at this

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenSetup
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSevenARank
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -26,24 +27,17 @@ structure PairHyp (V A : Subgroup G) : Prop where
   nIn_lt : NIn V A < V
 
 
-theorem s716P_card_eq_two_pow_pRank {W : Subgroup G} (hW : IsElemAbelian 2 W) :
-    Nat.card ↥W = 2 ^ CFSG.pRank 2 ↥W := by
-  have : CFSG.IsElementaryAbelian 2 W := CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hW
-  obtain ⟨m, hm⟩ := (CFSG.IsElementaryAbelian.isPGroup 2 W).exists_card_eq
-  rw [CFSG.pRank_eq_of_card_eq_pow one_lt_two hm]
-  exact hm
-
 theorem pairHyp_conj (h : Hyp716 V H E) {a : G} (ha : a ∈ kSub V H E)
     (hne : ⁅V, conjSubgroup V a⁆ ≠ ⊥) :
     PairHyp V (conjSubgroup V a) ∧ PairHyp (conjSubgroup V a) V := by
-  have hA : IsElemAbelian 2 (conjSubgroup V a) := isElemAbelian_conjSubgroup' h.elemAbelian a
+  have hA : IsElemAbelian 2 (conjSubgroup V a) := Quasithin.conjSubgroup_isElemAbelian h.elemAbelian a
   have hTIV : CFSG.ASVolI.ChIJK.IsTISubgroup V := isTISubgroup_of_isTI h.ti
   have hTIA : CFSG.ASVolI.ChIJK.IsTISubgroup (conjSubgroup V a) :=
     isTISubgroup_of_isTI (isTI_conj h.ti a)
   have hrank : CFSG.pRank 2 ↥V = CFSG.pRank 2 ↥(conjSubgroup V a) := by
     apply Nat.pow_right_injective (by norm_num : 1 < 2)
     change 2 ^ CFSG.pRank 2 ↥V = 2 ^ CFSG.pRank 2 ↥(conjSubgroup V a)
-    rw [← s716P_card_eq_two_pow_pRank h.elemAbelian, ← s716P_card_eq_two_pow_pRank hA]
+    rw [← ASVolI.burnsideI62_card_eq_two_pow h.elemAbelian, ← ASVolI.burnsideI62_card_eq_two_pow hA]
     exact (card_conjSubgroup' a V).symm
   have hne' : V ≠ conjSubgroup V a := by
     intro heq
@@ -151,8 +145,8 @@ theorem nIn_le_normalizer_nIn (hP : PairHyp V A) :
 
 theorem pairY_isPGroup (hP : PairHyp V A) : IsPGroup 2 ↥(pairY V A) :=
   IsPGroup.to_sup_of_normal_right'
-    ((isPGroup_two_of_isElemAbelian hP.elemAbelian_left).to_le inf_le_left)
-    ((isPGroup_two_of_isElemAbelian hP.elemAbelian_right).to_le inf_le_left)
+    ((G92.isPGroup_two_of_elem hP.elemAbelian_left).to_le inf_le_left)
+    ((G92.isPGroup_two_of_elem hP.elemAbelian_right).to_le inf_le_left)
     (nIn_le_normalizer_nIn hP)
 
 theorem card_pairY (hP : PairHyp V A) :
@@ -181,7 +175,7 @@ theorem pair_nIn_le (hP : PairHyp A V) {W : Subgroup G} (hVW : NIn V A ≤ W)
     (hAW : A ≤ Subgroup.normalizer (W : Set G)) : NIn A V ≤ W := by
   obtain ⟨hdp, -, hv⟩ := pairHyp_part_a hP
   obtain ⟨hcomm, -, -⟩ := hdp
-  obtain ⟨v, hvA, hvN⟩ := _root_.IsConcreteLE.exists_of_lt hP.nIn_lt
+  obtain ⟨v, hvA, hvN⟩ := _root_.exists_mem_notMem_of_lt hP.nIn_lt
   rw [(hv v hvA hvN).2, Subgroup.commutator_le]
   intro y hy u hu
   have hy' : y ∈ ((NIn A V ⊔ NIn V A : Subgroup G) : Set G) := hy

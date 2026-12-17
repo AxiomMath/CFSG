@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151cShapeD10
 public import CFSG.Quasithin.Recognition.F112WLocal2
 public import CFSG.Quasithin.EmptyFaithful.S151cTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,22 +15,6 @@ open CFSG.Open
 section ShapeNineAux151c
 
 variable {V : Type} [CommGroup V]
-
-private theorem nine_mem_of_odd_orderOf_of_index_eq_two {G : Type*} [Group G] {Q : Subgroup G}
-    (hQ : Q.index = 2) {y : G} (hy : Odd (orderOf y)) : y ∈ Q := by
-  have : Q.Normal := Subgroup.normal_of_index_eq_two hQ
-  have h1 : orderOf (QuotientGroup.mk y : G ⧸ Q) ∣ orderOf y :=
-    orderOf_dvd_of_pow_eq_one (by rw [← QuotientGroup.mk_pow, pow_orderOf_eq_one]; simp)
-  have h2 : orderOf (QuotientGroup.mk y : G ⧸ Q) ∣ 2 := by
-    have := orderOf_dvd_natCard (QuotientGroup.mk y : G ⧸ Q)
-    rwa [← Subgroup.index_eq_card, hQ] at this
-  have h3 : orderOf (QuotientGroup.mk y : G ⧸ Q) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-    · exact h
-    · exfalso
-      rw [h] at h1
-      exact (Nat.not_even_iff_odd.mpr hy) (even_iff_two_dvd.mpr h1)
-  exact (QuotientGroup.eq_one_iff y).mp (orderOf_eq_one_iff.mp h3)
 
 private theorem nine_inf_centSub_commV_eq_bot [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     {P : Subgroup (MulAut V)} (hP3 : Nat.card P = 3) : P ⊓ centSub (commV P) = ⊥ := by
@@ -56,16 +42,11 @@ private theorem nine_exists_mem_of_odd_stab [Finite V] (hV : ∀ v : V, v ^ 2 = 
       orderOf_map_dvd (resHom U) _
     rw [Subgroup.orderOf_mk] at h1
     exact Odd.of_dvd_nat hodd h1
-  have hmem := nine_mem_of_odd_orderOf_of_index_eq_two hidx hy'
+  have hmem := mem_of_odd_of_index_two hidx hy'
   obtain ⟨g, hgP, hg⟩ := mem_autSub.mp hmem
   refine ⟨(g : MulAut V), hgP, fun u hu => ?_⟩
   have := congrArg (fun φ : MulAut U => ((φ ⟨u, hu⟩ : U) : V)) hg
   simpa [resHom_apply] using this
-
-private theorem nine_nonempty_zmod_of_cyclic {G : Type*} [Group G] (hG : IsCyclic G) {n : ℕ}
-    (h : Nat.card G = n) : Nonempty (G ≃* Multiplicative (ZMod n)) := by
-  subst h
-  exact ⟨(zmodCyclicMulEquiv hG).symm⟩
 
 private theorem nine_nonempty_mulEquiv_zmod_four [Finite V] {T N : Subgroup (MulAut V)}
     {σ : MulAut V} (hσ : σ ∈ T) (hcard : Nat.card N ∣ 2) (hσN : σ * σ ∈ N) (hσ2 : σ * σ ≠ 1)
@@ -145,7 +126,7 @@ theorem two_le_rk_commV_of_qhat [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X : Subg
   have hne1 : rk (commV (Subgroup.zpowers c)) ≠ 1 := fun e =>
     not_transvection hV hq (by rw [hr]; norm_num) hcX hc1 hc2 e
   have hle : commV (Subgroup.zpowers c) ≤ commV (Subgroup.zpowers g) :=
-    commV_mono216 (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers g) _))
+    H13.Mat.commV_mono_mat (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers g) _))
   have := rk_mono hle
   omega
 
@@ -301,7 +282,7 @@ theorem rk_commV_swap_le [Finite V] (hrk : rk V = 4) (h : E9Planes151c J P₁ P�
   rw [hker, rk_bot, add_zero, h.rk₁] at hr
   have hle : (commV P₁).map ψ ≤ fixV (Subgroup.zpowers σ) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [mem_fixV_zpowers_iff, hψapp, map_mul, hσσ, mul_comm]
+    rw [mem_fixV_zpowers_iff_apply, hψapp, map_mul, hσσ, mul_comm]
   have h2 := rk_mono hle
   have h3 := rk_commV_add_rk_fixV σ
   omega
@@ -333,7 +314,7 @@ theorem card_dvd_two_of_stab [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hrk : rk V 
     have hpos := rk_inf_fixV_pos_of_isPGroup_two hV hz2 hinv h.commV_ne_bot₂
     set W : Subgroup V := commV P₂ ⊓ fixV (Subgroup.zpowers (n : MulAut V))
     have hU1 : commV P₁ ≤ fixV (Subgroup.zpowers (n : MulAut V)) := fun u hu =>
-      mem_fixV_zpowers_iff.mpr (hfix1 u hu)
+      mem_fixV_zpowers_iff_apply.mpr (hfix1 u hu)
     have hsupfix : commV P₁ ⊔ W ≤ fixV (Subgroup.zpowers (n : MulAut V)) :=
       sup_le hU1 inf_le_right
     have hinf : commV P₁ ⊓ W = ⊥ := by

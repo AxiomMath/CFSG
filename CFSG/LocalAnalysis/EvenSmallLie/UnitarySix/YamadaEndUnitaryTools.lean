@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndRoots
 public import CFSG.LieType.Multipliers.U62
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -54,7 +55,7 @@ theorem le_sup_inf_of_mul_conj_mem {M M' W : Subgroup G} {t : G} (hc : ⁅M, M'�
     exact M'.mul_mem hm' (M'.inv_mem (hconj m hm))
   have : m = w * (w⁻¹ * m) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hw) (mem_sup_right hz)
+  exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right hz)
 
 theorem le_of_mul_conj_mem_of_perfect {M M' W : Subgroup G} {t : G} (hc : ⁅M, M'⁆ = ⊥)
     (hWM : W ≤ M) (hperf : ⁅M, M⁆ = M) (hconj : ∀ m ∈ M, t * m * t⁻¹ ∈ M')
@@ -86,19 +87,19 @@ theorem le_or_le_of_quasisimple {G₁ G₂ Q : Subgroup G} (hQ : CFSG.Open.IsQua
     hQle.trans (sup_le le_normalizer (h21.trans (centralizer_le_normalizer _)))
   have hn₂ : Q ≤ normalizer (G₂ : Set G) :=
     hQle.trans (sup_le (h12.trans (centralizer_le_normalizer _)) le_normalizer)
-  have hperf := commutator_eq_self_of_quasisimple hQ
+  have hperf := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hQ
   have key : ∀ X : Subgroup G, Q ≤ normalizer (X : Set G) → X ≤ normalizer (Q : Set G) →
       Q ⊓ X ≤ centralizer (Q : Set G) → ⁅Q, X⁆ = ⊥ := by
     intro X hQX hXQ hcen
     have h1 : ⁅⁅Q, X⁆, Q⁆ = ⊥ := by
       rw [commutator_eq_bot_iff_le_centralizer]
-      exact (commutator_le_inf_of_le_normalizer hQX hXQ).trans hcen
+      exact (Quasithin.F7.commutator_le_inf_of_normalizes hQX hXQ).trans hcen
     have h2 : ⁅⁅X, Q⁆, Q⁆ = ⊥ := by rw [commutator_comm X Q]; exact h1
     have h3 := commutator_commutator_eq_bot_of_rotate h1 h2
     rwa [hperf] at h3
   have hQN : ∀ X : Subgroup G, Q ≤ normalizer (X : Set G) →
       Q ≤ normalizer ((Q ⊓ X : Subgroup G) : Set G) := fun X hQX q hq =>
-    YamadaEnd.mem_normalizer_inf (le_normalizer hq) (hQX hq)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hq) (hQX hq)
   by_cases h₁ : Q ⊓ G₁ ≤ centralizer (Q : Set G)
   · by_cases h₂ : Q ⊓ G₂ ≤ centralizer (Q : Set G)
     · exfalso
@@ -122,13 +123,8 @@ theorem le_or_le_of_quasisimple {G₁ G₂ Q : Subgroup G} (hQ : CFSG.Open.IsQua
 theorem isQuasisimple_of_injective {X Y : Subgroup G} (φ : X →* G)
     (hinj : Function.Injective φ) (hrange : φ.range = Y) (hY : CFSG.Open.IsQuasisimple Y) :
     CFSG.Open.IsQuasisimple X :=
-  isQuasisimple_of_mulEquiv ((MonoidHom.ofInjective hinj).trans
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv ((MonoidHom.ofInjective hinj).trans
     (MulEquiv.subgroupCongr hrange)).symm hY
-
-theorem commutator_eq_top_of_commutator_eq {X : Subgroup G} (h : ⁅X, X⁆ = X) :
-    commutator X = ⊤ := by
-  apply map_injective X.subtype_injective
-  rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype, h]
 
 theorem commutator_eq_self_of_isSimpleGroup {X : Subgroup G} [IsSimpleGroup X]
     (hX : ¬ X ≤ centralizer (X : Set G)) : ⁅X, X⁆ = X := by
@@ -187,7 +183,7 @@ theorem le_range_diagHom {A A' K : Subgroup G} {t : G} (hc : ⁅A, A'⁆ = ⊥)
   have hRle : (diagHom A t hcomm).range ≤ A ⊔ A' := by
     rintro _ ⟨x, rfl⟩
     rw [diagHom_apply]
-    exact mul_mem (mem_sup_left x.2) (mem_sup_right (hconj x x.2))
+    exact mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right (hconj x x.2))
   have hZc : ∀ z ∈ A ⊓ A', z ∈ centralizer ((A ⊔ A' : Subgroup G) : Set G) := fun z hz =>
     mem_centralizer_sup (fun a ha => mem_centralizer_iff.mp (hA'C hz.2) a ha)
       (fun b hb => mem_centralizer_iff.mp (hAC hz.1) b hb)
@@ -196,11 +192,11 @@ theorem le_range_diagHom {A A' K : Subgroup G} {t : G} (hc : ⁅A, A'⁆ = ⊥)
     have hgt : t * g * t⁻¹ = g := by
       rw [← mem_centralizer_singleton_iff.mp (hKt hg), mul_inv_cancel_right]
     obtain ⟨x, hx, z, hz, rfl⟩ := exists_mul_conj_mul_of_fixed hc hconj hconj' (hK hg) hgt
-    exact mul_mem (mem_sup_left ⟨⟨x, hx⟩, rfl⟩) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left ⟨⟨x, hx⟩, rfl⟩) (Subgroup.mem_sup_right hz)
   have hRZ : ∀ r ∈ (diagHom A t hcomm).range, ∀ z ∈ A ⊓ A', r * z = z * r := fun r hr z hz =>
     mem_centralizer_iff.mp (hZc z hz) r (hRle hr)
   have hZZ : ∀ z ∈ A ⊓ A', ∀ z' ∈ A ⊓ A', z * z' = z' * z := fun z hz z' hz' =>
-    mem_centralizer_iff.mp (hZc z' hz') z (mem_sup_left hz.1)
+    mem_centralizer_iff.mp (hZc z' hz') z (Subgroup.mem_sup_left hz.1)
   rw [← hperf]
   exact (commutator_mono hKR hKR).trans (YamadaSection4.commutator_sup_le hRZ hZZ)
 

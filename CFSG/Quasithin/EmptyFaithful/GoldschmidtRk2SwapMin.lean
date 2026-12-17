@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2SwapOrb
 public import CFSG.Quasithin.EmptyFaithful.S151S4D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -30,7 +33,7 @@ theorem isMinParabolic_of_invariant {L S D : Subgroup G}
     apply hDne
     refine le_antisymm hDL (fun l hl => ?_)
     have hl' : l ∈ D ⊔ S := hXeq ▸ Subgroup.mem_sup_left hl
-    obtain ⟨b, hb, s, hs, hbs⟩ := zb_mem_sup hSDn hl'
+    obtain ⟨b, hb, s, hs, hbs⟩ := SBd8.mem_sup_of_le_normalizer hSDn hl'
     have hsL : s ∈ L := by
       have : s = b⁻¹ * l := by rw [hbs]; group
       rw [this]
@@ -44,7 +47,7 @@ theorem isMinParabolic_of_invariant {L S D : Subgroup G}
     have hY1 : Y ⊓ L ≤ D := by
       refine hmax (Y ⊓ L) (fun s hs => ?_) (le_inf (inf_le_left.trans hSY) inf_le_right)
         inf_le_right ?_
-      · exact zb_mem_normalizer_inf (Subgroup.le_normalizer (hSY hs)) (hSN hs)
+      · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSY hs)) (hSN hs)
       · intro hYL
         have hLY : L ≤ Y := by
           intro x hx
@@ -54,7 +57,7 @@ theorem isMinParabolic_of_invariant {L S D : Subgroup G}
           exact hx'.1
         exact absurd (sup_le hLY hSY) (not_le_of_gt hYH)
     intro y hy
-    obtain ⟨l, hl, s, hs, rfl⟩ := zb_mem_sup hSN (hYH.le hy)
+    obtain ⟨l, hl, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer hSN (hYH.le hy)
     have hlY : l ∈ Y := by
       have := Y.mul_mem hy (Y.inv_mem (hSY hs))
       simpa [mul_assoc] using this
@@ -63,7 +66,7 @@ theorem isMinParabolic_of_invariant {L S D : Subgroup G}
     intro hH
     apply hnn
     intro l hl
-    exact zb_mem_normalizer_inf (hH (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hH (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
   have hmaxX' : IsMaxSubgroupIn (L ⊔ S) (D ⊔ S) := by
     refine ⟨hXH, fun K hXK hKH => ?_⟩
     by_contra hne
@@ -94,7 +97,7 @@ theorem isMinParabolic_of_swap (h : RkData L SL ρ U P)
     pCoreOf_two_le_of_sylowIn h.sylow.1 h.sylow.2.1 h.sylow.2.2
   have hSSL : ∀ t ∈ S, t ∈ Subgroup.normalizer (SL : Set G) := fun t ht => by
     rw [hSL]
-    exact zb_mem_normalizer_inf (Subgroup.le_normalizer ht) (hSN ht)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht) (hSN ht)
   have hsw' : B6.conjSub s₀ (parUp L ρ (P 1)) = parUp L ρ (P 0) := by
     rcases swap_or_fix h hperf hQ (hSN hs₀) (hSSL s₀ hs₀) with ⟨h0, -⟩ | ⟨-, h1⟩
     · exact absurd (h0.symm.trans hsw) (parUp_zero_ne_one h)

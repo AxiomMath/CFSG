@@ -24,7 +24,7 @@ theorem not_isC134Case4W (hF : Facts15) (hF11 : Facts11) (hG2 : FactG2DerivedOrd
   rintro ⟨⟨a, F, _, _, α, hF', hα, -, -, ⟨hLU, -, β, hβs, hβker, hβ⟩, -, -⟩, hNC⟩
   obtain ⟨_, hirr, -, -, -⟩ := h1102 G T L I n h
   have hLZ : L ≤ Subgroup.normalizer (centerOf (c134Q (L ⊔ ROf T L V₁) L) : Set G) :=
-    le_normalizer_centerOf L_le_normalizer_c134Q
+    GH74.QTGen4.DSGen4.zs_le_normalizer_center L_le_normalizer_c134Q
   have hVU : fsuV T I ≤ ⁅centerOf (c134Q (L ⊔ ROf T L V₁) L), L⁆ :=
     calc fsuV T I = ⁅fsuV T I, L⁆ := hirr.2.2.2.1.symm
       _ ≤ ⁅centerOf (c134Q (L ⊔ ROf T L V₁) L), L⁆ :=

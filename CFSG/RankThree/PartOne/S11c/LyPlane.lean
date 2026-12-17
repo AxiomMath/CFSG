@@ -19,7 +19,7 @@ theorem lyLargePrimePlaneCentralization :
     have h4 : p = 4 := by omega
     rw [h4] at hp
     norm_num at hp
-  have hcenter : Subgroup.center T = ⊥ := Sec66T.center_eq_bot_of_simple' hnab
+  have hcenter : Subgroup.center T = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   exact ly_plane_core hLy hcenter hp hp5 E hpl.card U hpl.two_group hpl.normalized
 
 end CFSG.RankThree.PartOne

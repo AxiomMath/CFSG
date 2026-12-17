@@ -13,20 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {K : Subgroup G} {z : G} {S : Sylow 2 G} {W L : Subgroup G} {t : G} {V : Subgroup G}
 
-omit [Finite G] [IsSimpleGroup G] in
-theorem mem_centralizer_sup_of {H₁ H₂ : Subgroup G} {x : G}
-    (h₁ : x ∈ Subgroup.centralizer (H₁ : Set G)) (h₂ : x ∈ Subgroup.centralizer (H₂ : Set G)) :
-    x ∈ Subgroup.centralizer ((H₁ ⊔ H₂ : Subgroup G) : Set G) := by
-  have hle : H₁ ⊔ H₂ ≤ Subgroup.centralizer ({x} : Set G) := by
-    refine sup_le (fun y hy => ?_) (fun y hy => ?_)
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_centralizer_iff.mp h₁ y hy
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_centralizer_iff.mp h₂ y hy
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle hy)
-
 variable {a : G}
 
 theorem comm_V_of_mem_A (hd : Sec19DataT p f K z S W L t V) (haS : a ∈ (S : Subgroup G))

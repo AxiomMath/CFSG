@@ -50,7 +50,7 @@ theorem exists_component {G : Type*} [Group G] [Finite G]
             exact heq.symm.trans htop
         let : IsSimpleGroup G := hsimple
         exact ⟨⊤, le_rfl, .refl ⊤,
-          Components.quasisimple_of_equiv Subgroup.topEquiv (simple_quasisimple hfree)⟩
+          Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv (simple_quasisimple hfree)⟩
       · have hsmaller : Nat.card minimalNormal < cardinal := by
           have hle := minimalNormal.card_le_card_group
           have hne : Nat.card minimalNormal ≠ Nat.card G :=
@@ -61,7 +61,7 @@ theorem exists_component {G : Type*} [Group G] [Finite G]
           (SolvableRadical.free_normal_subgroup hfree minimalNormal) rfl
         exact ⟨component.map minimalNormal.subtype,
           LocalComponents.of_subnormal_subgroup minimalNormal
-            (Components.chain_of_mathlib_subnormal
+            (IsSubnormal.of_mathlib
               (inferInstance : minimalNormal.Normal).isSubnormal) component hcomponent⟩
 
 theorem center_eq_bot {G : Type*} [Group G] (hfree : SolvableRadical.Free G) :
@@ -81,7 +81,7 @@ theorem layer_centralizer_eq_bot {G : Type*} [Group G] [Finite G]
   obtain ⟨component, hcomponent⟩ := exists_component
     (SolvableRadical.free_normal_subgroup hfree centralizer)
   have hambient := LocalComponents.of_subnormal_subgroup centralizer
-    (Components.chain_of_mathlib_subnormal (inferInstance : centralizer.Normal).isSubnormal)
+    (IsSubnormal.of_mathlib (inferInstance : centralizer.Normal).isSubnormal)
     component hcomponent
   let image := component.map centralizer.subtype
   have hleLayer : image ≤ layer := Layer.component_le hambient
@@ -156,7 +156,7 @@ theorem involution_component_enters_layer {G : Type*} [Group G] [Finite G]
     obtain ⟨lift, hlift, rfl⟩ := Subgroup.mem_map.mp hmember
     exact hcontained hlift
   · let image := localComponent.map centralizer.subtype
-    let : Group.IsPerfect image := ⟨(Components.quasisimple_of_equiv
+    let : Group.IsPerfect image := ⟨(Open.IsQuasisimple.of_mulEquiv
       (localComponent.equivMapOfInjective centralizer.subtype centralizer.subtype_injective).symm
       hlocal.2.2).1⟩
     have hfixed : ⁅image, layer ⊓ centralizer⁆ = ⊥ := by

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.CTP.SeitzL2Odd
 public import CFSG.RankThree.PartOne.CTP.SeitzL2Even
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import all CFSG.RankThree.PartOne.CTP.SeitzL2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -18,13 +20,6 @@ open CFSG.ComponentClassification.CatalogueBLinearTwoDescent (fixedSubfield)
 section Data
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem fieldAutData_psl2_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hmax : ∀ τ : F ≃+* F, orderOf τ = p →
-      IsCoatom (signalizerFixedSubgroup (psl2FieldAut F τ)) ∨
-        ¬ p ∣ Nat.card (signalizerFixedSubgroup (psl2FieldAut F τ))) :
-    FieldAutData (PSL2 F) p :=
-  CFSG.RankThree.PartOne.CTP.fieldAutData_psl2_of_ne_two hp hp2 hmax
 
 end Data
 
@@ -65,7 +60,7 @@ theorem isCoatom_or_fixed_psl2FieldAut_even_odd {p : ℕ}
   · right
     have hm1' : m = 1 := by omega
     have h6 : Nat.card (signalizerFixedSubgroup (psl2FieldAut F τ)) = 6 := by
-      rw [Nat.card_congr e'.toEquiv, CFSG.Walter.psl2_even_card hm1.ne', hm1']
+      rw [Nat.card_congr e'.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm1.ne', hm1']
       norm_num
     have hFp : Nat.card F = 2 ^ p := by rw [hFc, hm, hm1', mul_one]
     rw [h6]
@@ -82,30 +77,16 @@ theorem isCoatom_or_fixed_psl2FieldAut_even_odd {p : ℕ}
 theorem fieldAutData_psl2_even_odd_prime {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hexc : ¬ (p = 3 ∧ Nat.card F = 8)) (hchar : ringChar F = 2) :
     FieldAutData (PSL2 F) p :=
-  fieldAutData_psl2_of_ne_two hp hp2 fun _ hτ =>
+  RankThree.PartOne.CTP.fieldAutData_psl2_of_ne_two hp hp2 fun _ hτ =>
     isCoatom_or_fixed_psl2FieldAut_even_odd hp hp2 hexc hchar hτ
 
 theorem fieldAutData_psl2_odd_prime {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hodd : ringChar F ≠ 2) : FieldAutData (PSL2 F) p :=
-  fieldAutData_psl2_of_ne_two hp hp2 fun _ hτ => Or.inl (isCoatom_fixed_psl2FieldAut hp hp2 hodd hτ)
+  RankThree.PartOne.CTP.fieldAutData_psl2_of_ne_two hp hp2 fun _ hτ => Or.inl (isCoatom_fixed_psl2FieldAut hp hp2 hodd hτ)
 
 end Even
 
 section Main
-
-theorem exists_noncomm_of_perfect {G : Type*} [Group G] [Nontrivial G] (h : commutator G = ⊤) :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hbot : commutator G = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro g _
-    rw [Subgroup.mem_centralizer_iff]
-    intro x _
-    exact hcon x g
-  obtain ⟨x, hx⟩ := exists_ne (1 : G)
-  have hx' : x ∈ (⊥ : Subgroup G) := hbot ▸ h ▸ Subgroup.mem_top x
-  exact hx (Subgroup.mem_bot.mp hx')
 
 
 theorem planeGen_outer_A1 {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.A 1 q).Valid)
@@ -133,7 +114,7 @@ theorem planeGen_outer_A1 {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.A
   have hperf := (CFSG.LinearGroups.linear_projective_perfect (n := 2)
     (K := GaloisField q.p q.exponent) le_rfl hfour).commutator_eq_top
   have hnab : ∃ a b : PSL2 (GaloisField q.p q.exponent), a * b ≠ b * a :=
-    exists_noncomm_of_perfect hperf
+    exists_mul_ne_of_perfect hperf
   have hd : FieldAutData (PSL2 (GaloisField q.p q.exponent)) p := by
     by_cases hchar : ringChar (GaloisField q.p q.exponent) = 2
     · refine fieldAutData_psl2_even_odd_prime hp hp2 ?_ hchar

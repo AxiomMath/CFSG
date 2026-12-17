@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQTermInternalModule
 public import CFSG.Quasithin.SteinbergBMTIPairCommutation
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -29,8 +30,8 @@ theorem nq_irreducible_TI_intersection_four_witness {T L M : Subgroup G} (h : QT
   obtain ⟨-, hcharV, -, -, ⟨hU1, hUM, hUn, hUel⟩, -⟩ :=
     nonquasisimple_normalizer_internal_module_properties h
   have := hcharV
-  have hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := (isElementaryAbelian_iff.mp hUel).1
-  have hU2 : ∀ a ∈ U, a ^ 2 = 1 := (isElementaryAbelian_iff.mp hUel).2
+  have hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hUel).1
+  have hU2 : ∀ a ∈ U, a ^ 2 = 1 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hUel).2
   have hUp : IsPGroup 2 U := CFSG.IsElementaryAbelian.isPGroup 2 U
   have hMN : M ≤ Subgroup.normalizer (U : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUM).mp hUn
@@ -38,7 +39,7 @@ theorem nq_irreducible_TI_intersection_four_witness {T L M : Subgroup G} (h : QT
     h.max_two_local.2 _ ⟨U, hU1, hUp, rfl⟩ hMN
   have hAU : A ≠ U := fun he => hAM (he ▸ hUM)
   have hAel : CFSG.IsElementaryAbelian 2 A := CFSG.IsElementaryAbelian.map _
-  have hA2 : ∀ a ∈ A, a ^ 2 = 1 := (isElementaryAbelian_iff.mp hAel).2
+  have hA2 : ∀ a ∈ A, a ^ 2 = 1 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hAel).2
   have hRad : ∀ r ∈ (CFSG.solvableRadical ↥L).map L.subtype, ∀ u ∈ U, r * u = u * r := by
     intro r hr u hu
     rw [← h.centralizer_eq_radical] at hr
@@ -47,7 +48,7 @@ theorem nq_irreducible_TI_intersection_four_witness {T L M : Subgroup G} (h : QT
       intro v hv l hl
       have hl' : l ∈ Subgroup.normalizer (qtnqVc M : Set G) :=
         (Subgroup.le_normalizer.trans
-          (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+          (Holt.General.NoRelevant.normalizer_le_normalizer_map
             (primeReducedAggregate M 2))) (h.l_le hl)
       have h1 : l * v⁻¹ * l⁻¹ ∈ qtnqVc M :=
         (Subgroup.mem_normalizer_iff.mp hl' v⁻¹).mp ((qtnqVc M).inv_mem hv)

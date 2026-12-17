@@ -2,6 +2,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Block
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,9 +14,6 @@ open scoped commutatorElement
 
 section Cohomology
 
-theorem alt5_exists_apply : ∀ x : Fin 5, ∃ σ : Perm (Fin 5), σ.sign = 1 ∧ σ 4 = x := by
-  decide +kernel
-
 theorem a4_split : ∀ σ : Perm (Fin 5), σ 4 = 4 → σ.sign = 1 →
     ∃ a : Perm (Fin 5), a 4 = 4 ∧ a.sign = 1 ∧ a ^ 3 = 1 ∧ (a⁻¹ * σ) ^ 3 = 1 := by
   decide +kernel
@@ -22,10 +21,6 @@ theorem a4_split : ∀ σ : Perm (Fin 5), σ 4 = 4 → σ.sign = 1 →
 theorem fixed_vector_zero : ∀ x : Fin 5 → ZMod 2, isEven x →
     (∀ σ : Perm (Fin 5), σ.sign = 1 → pact σ x = x) → x = 0 := by
   decide +kernel
-
-theorem zmod_two_add_self_thrice (a : ZMod 2) : a + a + a = a := by
-  revert a
-  decide
 
 theorem zmod_two_sub_shift (a b c : ZMod 2) : a - b = (b + c) - (a + c) := by
   revert a b c
@@ -91,7 +86,7 @@ theorem h1_alt5_delta5 (ρ : Γ →* Alt5) (hρ : Function.Surjective ρ) (δ : 
     simp
   have hgx : ∀ x : Fin 5, ∃ g : Γ, (ρ g : Perm (Fin 5)) 4 = x := by
     intro x
-    obtain ⟨τ, hτ, hτx⟩ := alt5_exists_apply x
+    obtain ⟨τ, hτ, hτx⟩ := exists_even_perm_moving_four x
     obtain ⟨g, hg⟩ := hlift τ hτ
     exact ⟨g, by rw [hg]; exact hτx⟩
   choose gx hgx using hgx

@@ -132,7 +132,7 @@ private theorem isCoboundary_natDual_omegaMinus_six
       intro x
       have hx := CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
         (Q₀ := StatedQuadMinus 3 K b d)
-        (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore
+        (RankFourTheoremC.crossExcCl_statedOmega_le
           (StatedQuadMinus 3 K b d) a.2) x
       rw [toLinEquiv_apply]
       rw [← coe_quadMinus (n := 3) (K := K) (b := b) (c := d)] at hx

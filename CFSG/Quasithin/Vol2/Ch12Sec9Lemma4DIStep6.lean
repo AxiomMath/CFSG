@@ -14,23 +14,6 @@ section GroupFacts
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conj_mono' {H K : Subgroup G} (h : H ≤ K) (g : G) :
-    CFSG.conjugate H g ≤ CFSG.conjugate K g :=
-  Subgroup.map_mono h
-
-omit [Finite G] in
-theorem mem_conj' {H : Subgroup G} {g x : G} : x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    have : g * (MulAut.conj g⁻¹).toMonoidHom h * g⁻¹ = h := by simp [mul_assoc]
-    rw [this]
-    exact hh
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
 theorem zU_le_W {T L V V₁ V₂ : Subgroup G} (hs : Setting1282One G T L V 4 V₁ V₂) :
     zU128 V V₁ ≤ w128 V V₁ V₂ := by
   intro z hz
@@ -56,7 +39,7 @@ theorem pCore_i128_le_T (_h1222 : Stmt12_2_2) (h1289 : Lemma12_8_9W)
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.1 hw).2
   have hWgN : CFSG.conjugate (w128 V V₁ V₂) g ≤ Subgroup.normalizer (V₂ : Set G) := by
     intro x hx
-    have hgx : g * x * g⁻¹ ∈ w128 V V₁ V₂ := mem_conj'.1 hx
+    have hgx : g * x * g⁻¹ ∈ w128 V V₁ V₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
     have hgxN := hWN hgx
     have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
     rw [this]
@@ -89,7 +72,7 @@ theorem Dg_le_T (h1222 : Stmt12_2_2) (h1289 : Lemma12_8_9W)
   have h9 := h1289 G T L V 4 V₁ V₂ hs g hgP hgN
   have hO := h9.2.2
   calc CFSG.conjugate (zU128 V V₁) g ≤ CFSG.conjugate (w128 V V₁ V₂) g :=
-        conj_mono' (zU_le_W hs) g
+        GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' (zU_le_W hs) g
     _ ≤ w128 V V₁ V₂ ⊔ CFSG.conjugate (w128 V V₁ V₂) g := le_sup_right
     _ = pCoreOf 2 (i128 T L V V₁) := hO.symm
     _ ≤ T := pCore_i128_le_T h1222 h1289 hcx hs hgP hgN
@@ -113,7 +96,7 @@ variable {G : Type} [Group G] [Finite G]
       rw [D.π_mul x hx.1 y hy.1]
       exact Submodule.add_mem _ hx.2 hy.2⟩
   one_mem' := ⟨(u128 V V₁).one_mem, by
-    rw [L128A.HatU.π_one D]
+    rw [HatModelU.π_one D]
     exact Submodule.zero_mem _⟩
   inv_mem' := fun {x} hx =>
     ⟨(u128 V V₁).inv_mem hx.1, by
@@ -151,7 +134,7 @@ theorem zU_sup_V2_le_piSub (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
     rw [mem_piSub]
     refine ⟨hUV x (hs.v2.1 hx), ?_⟩
     rcases L128P.eq_of_mem_four hs.le hV₁2 hV₂4 hz hz1 haV₁ haV₂ hx with h | h | h | h
-    · rw [h, L128A.HatU.π_one D]
+    · rw [h, HatModelU.π_one D]
       exact Submodule.zero_mem _
     · rw [h, hπz]
       exact Submodule.zero_mem _

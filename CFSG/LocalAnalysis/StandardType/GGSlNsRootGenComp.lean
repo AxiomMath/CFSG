@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3ZeroBlockCount
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorusField
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSLComp
 public import CFSG.Sporadic.Th.Max3.Core
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -289,7 +290,7 @@ theorem isComponentOf_zeroBlock (hp2 : p ≠ 2) (hpK : p ∣ Nat.card K + 1)
       have hm : m ∉ blockCoords ε i := by
         rw [mem_blockCoords_inl (ε := ε) (i := i) (x := m) (a := a0) (m := j) (by simp [m])]
         exact hji
-      exact Subtype.ext (TypeA.eq_one_of_mem_coordBlockSL_of_mem_scalars hm hN' hscal)
+      exact Subtype.ext (TypeA.coordBlockSL_inf_scalars_of_not_mem hm hN' hscal)
     have hrange : (φ.comp (zeroBlock g ε i).subtype).range = (zeroBlock g ε i).map φ := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
     have hqmap : CFSG.IsQuasisimple ((zeroBlock g ε i).map φ) :=
@@ -346,7 +347,7 @@ theorem isComponentOf_pairBlock (hp2 : p ≠ 2) (hpK : p ∣ Nat.card K + 1)
   classical
   have hp : p.Prime := Fact.out
   have : Fact (1 < p) := ⟨hp.one_lt⟩
-  have : Finite (AdjoinRoot g) := finite_adjoinRoot
+  have : Finite (AdjoinRoot g) := AGLEmbedding.ToralCensus.finite_adjoinRoot
   have hpK' : (p : K) ≠ 0 := OrdPNS.natCast_ne_zero_of_charTwo hp hp2
   have hprim : IsPrimitiveRoot (AdjoinRoot.root g) p := root_isPrimitiveRoot hp hpK' hgd
   have hal : Aligned hprim.pow_eq_one (pairVec (p := p) i j) := aligned_pairVec i j

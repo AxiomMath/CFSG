@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217L27Grp
 public import CFSG.Quasithin.Background.E2TwoProofDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,16 +15,6 @@ namespace E217L27
 
 section Counts
 
-theorem le_eight_of_two_pow_dvd {a : ℕ} (h : 2 ^ a ∣ 168) : 2 ^ a ≤ 8 := by
-  have hle : 2 ^ a ≤ 168 := Nat.le_of_dvd (by norm_num) h
-  have ha : a < 8 := by
-    by_contra hh
-    push Not at hh
-    have : 2 ^ 8 ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) hh
-    omega
-  have key : ∀ m : Fin 8, 2 ^ (m : ℕ) ∣ 168 → 2 ^ (m : ℕ) ≤ 8 := by decide
-  exact key ⟨a, ha⟩ h
-
 variable {X : Type} [Group X] [Finite X] {K T M : Subgroup X}
 
 theorem card_inf_le_eight (hK : Nat.card K = 168) (hT : IsPGroup 2 T) :
@@ -31,13 +23,7 @@ theorem card_inf_le_eight (hK : Nat.card K = 168) (hT : IsPGroup 2 T) :
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (hT.to_inf_left : IsPGroup 2 ↥(T ⊓ K))
   have hd : Nat.card ↥(T ⊓ K) ∣ 168 := hK ▸ Subgroup.card_dvd_of_le inf_le_right
   rw [hn] at hd ⊢
-  exact le_eight_of_two_pow_dvd hd
-
-theorem autCard_eq_card (hX : E2P.ASHyp K T M) : E2.autCard T K = Nat.card T := by
-  have := hX.normal
-  unfold E2.autCard
-  rw [Subgroup.normalizer_eq_top, hX.cent]
-  simp [Subgroup.relIndex_bot_left]
+  exact two_pow_le_eight hd
 
 theorem index_eq_two (hX : E2P.ASHyp K T M) (hK : Nat.card K = 168)
     (hA : Nat.card (MulAut ↥K) = 336) (haut : 8 < E2.autCard T K) : K.index = 2 := by
@@ -66,7 +52,7 @@ theorem index_eq_two (hX : E2P.ASHyp K T M) (hK : Nat.card K = 168)
     have htop : K = ⊤ := Subgroup.index_eq_one.1 h
     have hTK : T ⊓ K = T := inf_eq_left.2 (htop ▸ le_top)
     have := card_inf_le_eight hK hX.minPar.isSylow.2.1
-    rw [hTK, ← autCard_eq_card hX] at this
+    rw [hTK, ← E2P.ASHyp.autCard_eq_card hX] at this
     omega
   · exact h
 
@@ -76,12 +62,12 @@ theorem card_inf_eq_eight (hX : E2P.ASHyp K T M) (hK : Nat.card K = 168) (hidx :
   have hTN : T ≤ Subgroup.normalizer (K : Set X) := by
     rw [Subgroup.normalizer_eq_top]
     exact le_top
-  have h1 : K.relIndex (T ⊔ K) = K.relIndex T := B6.relIndex_sup_eq_of_le_normalizer hTN
+  have h1 : K.relIndex (T ⊔ K) = K.relIndex T := relIndex_sup_of_le_normalizer_ctl hTN
   have hsup : T ⊔ K = ⊤ := by rw [sup_comm]; exact hX.sup
   rw [hsup, Subgroup.relIndex_top_right, hidx] at h1
   have h2 : K.relIndex T * Nat.card ↥(K ⊓ T) = Nat.card T := Subgroup.relIndex_mul_card K T
   rw [← h1, inf_comm] at h2
-  rw [autCard_eq_card hX] at haut
+  rw [E2P.ASHyp.autCard_eq_card hX] at haut
   have hle := card_inf_le_eight hK hX.minPar.isSylow.2.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (hX.minPar.isSylow.2.1.to_inf_left : IsPGroup 2 ↥(T ⊓ K))

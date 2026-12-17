@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9L34M18
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -99,11 +100,11 @@ theorem isSl_iff_trace (X : Matrix (Fin 3) (Fin 3) F4) : IsSl X ↔ X.trace = 0 
   constructor
   · intro h
     rw [h]
-    exact add_self_F4 _
+    exact EvenSmallLie.UnitarySix.YamadaN2.add_self_F4 _
   · intro h
     calc X 2 2 = X 2 2 + (X 0 0 + X 1 1 + X 2 2) := by rw [h, add_zero]
       _ = X 0 0 + X 1 1 + (X 2 2 + X 2 2) := by abel
-      _ = X 0 0 + X 1 1 := by rw [add_self_F4, add_zero]
+      _ = X 0 0 + X 1 1 := by rw [EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, add_zero]
 
 theorem isSl_conj (g h : Matrix (Fin 3) (Fin 3) F4) (hgh : h * g = 1)
     {X : Matrix (Fin 3) (Fin 3) F4} (hX : IsSl X) : IsSl (g * X * h) := by
@@ -140,7 +141,7 @@ theorem isSl_grSl {X : Matrix (Fin 3) (Fin 3) F4} (h : IsSl X) : IsSl (grSl X) :
   have e0 : grSl X 0 0 = X 2 2 := rfl
   have e1 : grSl X 1 1 = X 1 1 := rfl
   have e2 : grSl X 2 2 = X 0 0 := rfl
-  rw [e0, e1, e2, h, add_assoc, add_self_F4, add_zero]
+  rw [e0, e1, e2, h, add_assoc, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, add_zero]
 
 @[expose] def act16 (g h : Matrix (Fin 3) (Fin 3) F4) (m : ℕ) : ℕ := csl (g * sl m * h)
 

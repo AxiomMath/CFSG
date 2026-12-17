@@ -15,7 +15,7 @@ theorem fl3_card_formula {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (_hp : p.Pr
     Nat.card Y * Nat.gcd 3 (p ^ f - 1) =
       (p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 - 1) := by
   have hcl : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL 3 p f :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLie
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hLie
   obtain ⟨hord, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound Y 3 p f hcl
   set q := p ^ f with hq

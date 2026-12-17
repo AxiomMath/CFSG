@@ -3,33 +3,13 @@ module
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.LocalRing.Basic
 
 public section
 
 namespace CFSG.RankThree.PartOne.KCMatrixAlgebra
-
-theorem modEq_one_of_pow_modEq_one_of_odd {j N t : ℕ} (hN : Odd N)
-    (h : j ^ N ≡ 1 [MOD 2 ^ t]) : j ≡ 1 [MOD 2 ^ t] := by
-  rcases Nat.eq_zero_or_pos t with rfl | ht
-  · simp [Nat.modEq_one]
-  have hcop : Nat.Coprime (j ^ N) (2 ^ t) := by
-    have := h.gcd_eq
-    simpa [Nat.Coprime] using this
-  have hcopj : Nat.Coprime j (2 ^ t) := (Nat.coprime_pow_left_iff hN.pos j _).1 hcop
-  have h2 : j ^ Nat.totient (2 ^ t) ≡ 1 [MOD 2 ^ t] := Nat.ModEq.pow_totient hcopj
-  rw [Nat.totient_prime_pow Nat.prime_two ht] at h2
-  simp only [Nat.add_one_sub_one, mul_one] at h2
-  have hx1 : (j : ZMod (2 ^ t)) ^ N = 1 := by
-    have := (ZMod.natCast_eq_natCast_iff _ _ _).2 h
-    simpa using this
-  have hx2 : (j : ZMod (2 ^ t)) ^ (2 ^ (t - 1)) = 1 := by
-    have := (ZMod.natCast_eq_natCast_iff _ _ _).2 h2
-    simpa using this
-  have hg : Nat.gcd N (2 ^ (t - 1)) = 1 :=
-    Nat.Coprime.pow_right _ (Nat.coprime_two_right.2 hN)
-  have := pow_gcd_eq_one.2 ⟨hx1, hx2⟩
-  rw [hg, pow_one] at this
-  exact (ZMod.natCast_eq_natCast_iff _ _ _).1 (by simpa using this)
 
 theorem monoidHom_apply_eq_of_pow_two_pow_eq_one {F : Type*} [Field F] (τ : F →* F) {N : ℕ}
     (hN : Odd N) (hτ : ∀ y, τ^[N] y = y) {c : F} {s : ℕ} (hc : c ^ 2 ^ s = 1) : τ c = c := by
@@ -51,7 +31,7 @@ theorem monoidHom_apply_eq_of_pow_two_pow_eq_one {F : Type*} [Field F] (τ : F �
     have := hfin.pow_inj_mod.1 hN1
     rwa [ht] at this
   have hj1 : j ≡ 1 [MOD orderOf c] := by
-    rw [ht]; exact modEq_one_of_pow_modEq_one_of_odd hN hmod
+    rw [ht]; exact modEq_one_of_pow_odd hN hmod
   have := hfin.pow_inj_mod.2 hj1
   rw [← hj, this, pow_one]
 
@@ -59,33 +39,11 @@ section Idempotents
 
 variable {ι : Type*} [DecidableEq ι] {K : ι → Type*} [∀ i, Field (K i)]
 
-theorem single_one_ne_zero (i : ι) : (Pi.single i 1 : ∀ i, K i) ≠ 0 := by
-  intro h
-  have := congrFun h i
-  simp at this
-
-theorem apply_ne_zero_of_mul_single_one_eq {g : ∀ i, K i} {i : ι}
-    (hg : g * Pi.single i 1 = g) (hg0 : g ≠ 0) : g i ≠ 0 := by
-  intro hi
-  apply hg0
-  funext l
-  by_cases hl : l = i
-  · subst hl; exact hi
-  · have := congrFun hg l
-    simpa [Pi.single_eq_of_ne hl] using this.symm
-
 theorem single_one_mul_single_one_of_ne {i j : ι} (hij : i ≠ j) :
     (Pi.single i 1 : ∀ i, K i) * Pi.single j 1 = 0 := by
   funext l
   by_cases hl : l = i
   · subst hl; simp [Pi.single_eq_of_ne hij]
-  · simp [Pi.single_eq_of_ne hl]
-
-theorem single_one_mul_eq_single_one {f : ∀ i, K i} {j : ι} (hj : f j = 1) :
-    (Pi.single j 1 : ∀ i, K i) * f = Pi.single j 1 := by
-  funext l
-  by_cases hl : l = j
-  · subst hl; simp [hj]
   · simp [Pi.single_eq_of_ne hl]
 
 theorem ringAut_single_one (σ : RingAut (∀ i, K i)) (i : ι) :

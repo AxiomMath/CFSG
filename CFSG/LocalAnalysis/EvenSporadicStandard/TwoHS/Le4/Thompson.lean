@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -54,7 +57,7 @@ theorem false_of_thompson_pow [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠
     (hUidx : U.relIndex T = 2) {x : G} (hxT : x ∈ T) (hxU : x ∉ U)
     (hpow : ∀ (g : G) (k : ℕ), g⁻¹ * x ^ (2 * k) * g ∈ T → g⁻¹ * x ^ (2 * k) * g ∈ U)
     (hconj : ∀ g : G, g⁻¹ * x * g ∉ U) : False :=
-  not_exists_normal_index_two_of_nonabelian hnonab
+  not_exists_normal_index_two hnonab
     (exists_normal_index_two_of_thompson_pow hT hTidx hUT hUidx hxT hxU hpow hconj)
 
 end CFSG.EvenSporadicStandard.TwoHS

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Lift
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Quasi
 public import CFSG.Quasithin.Background.B2FactorizationSolvable
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,49 +15,6 @@ open scoped commutatorElement
 namespace L246C127
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pCoreOf_autI_eq_bot {X V : Subgroup G} (hV : IsElemAbelian 2 V) (hred : IsTwoReducedIn X V) :
-    pCoreOf 2 (autI hV X) = ⊥ := by
-  have hMN : X ≤ Subgroup.normalizer (V : Set G) := hred.2.1
-  have hPX : pCoreOf 2 (autI hV X) ≤ autI hV X := pCoreOf_le 2 _
-  have hP2 : IsPGroup 2 (pCoreOf 2 (autI hV X)) := pCoreOf_isPGroup 2 _
-  have hXn : autI hV X ≤ Subgroup.normalizer
-      ((pCoreOf 2 (autI hV X) : Subgroup (MulAut (IntMod V hV))) :
-        Set (MulAut (IntMod V hV))) := le_normalizer_pCoreOf 2 _
-  have hDM : preI hV X hMN (pCoreOf 2 (autI hV X)) ≤ X := preI_le hV
-  have key : ∀ m ∈ X, ∀ d ∈ preI hV X hMN (pCoreOf 2 (autI hV X)),
-      m * d * m⁻¹ ∈ preI hV X hMN (pCoreOf 2 (autI hV X)) := by
-    intro m hm d hd
-    obtain ⟨hdM, hdP⟩ := (mem_preI hV).1 hd
-    have hmem : m * d * m⁻¹ ∈ X := X.mul_mem (X.mul_mem hm hdM) (X.inv_mem hm)
-    refine (mem_preI hV).2 ⟨hmem, ?_⟩
-    have e : (⟨m * d * m⁻¹, hmem⟩ : ↥X) = ⟨m, hm⟩ * ⟨d, hdM⟩ * ⟨m, hm⟩⁻¹ := rfl
-    have hmX : convHom hV X hMN ⟨m, hm⟩ ∈ autI hV X := by
-      rw [convHom_apply]
-      exact convI_mem_autI hV hm (hMN hm)
-    rw [e, map_mul, map_mul, map_inv]
-    exact (Subgroup.mem_normalizer_iff.mp (hXn hmX) _).mp hdP
-  have hDn : X ≤ Subgroup.normalizer
-      ((preI hV X hMN (pCoreOf 2 (autI hV X)) : Subgroup G) : Set G) := fun m hm =>
-    B6.mem_normalizer_of_forall_mem (key m hm)
-      (fun x hx => by simpa using key m⁻¹ (X.inv_mem hm) x hx)
-  have hD2 : ∀ d ∈ preI hV X hMN (pCoreOf 2 (autI hV X)),
-      ∃ k : ℕ, d ^ (2 ^ k) ∈ Subgroup.centralizer (V : Set G) := by
-    intro d hd
-    obtain ⟨hdM, hdP⟩ := (mem_preI hV).1 hd
-    obtain ⟨k, hk⟩ := hP2 ⟨convHom hV X hMN ⟨d, hdM⟩, hdP⟩
-    refine ⟨k, ?_⟩
-    have h2 : (⟨d, hdM⟩ : ↥X) ^ 2 ^ k ∈ (convHom hV X hMN).ker := by
-      rw [MonoidHom.mem_ker, map_pow]
-      exact congrArg Subtype.val hk
-    rw [ker_convHom hV X hMN, Subgroup.mem_subgroupOf] at h2
-    simpa using h2.2
-  have hDC := hred.2.2.2 _ hDM hDn hD2
-  refine eq_bot_iff.mpr fun φ hφ => ?_
-  obtain ⟨g, hgM, rfl⟩ := (mem_autI hV).1 (hPX hφ)
-  have hgD : (g : G) ∈ preI hV X hMN (pCoreOf 2 (autI hV X)) :=
-    (mem_preI hV).2 ⟨hgM, by rw [convHom_apply]; exact hφ⟩
-  exact Subgroup.mem_bot.mpr ((convI_eq_one_iff hV g).2 (hDC hgD))
 
 section Hom
 
@@ -130,7 +88,7 @@ theorem ker_toAutI_le_pCore (hV : IsElemAbelian 2 (VZ T X)) (hUV : blockU K ≤ 
   rw [Subgroup.mem_subgroupOf] at hk
   have : (k : G) ∈ blockQ K :=
     C1.inf_centralizer_blockU_le S.short ⟨k.2, Subgroup.centralizer_le hUV hk.2⟩
-  exact (L246.mem_blockQ_iff k).1 this
+  exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff k).1 this
 
 theorem map_pCore_le_center (hV : IsElemAbelian 2 (VZ T X)) (hUV : blockU K ≤ VZ T X) :
     (CFSG.pCore 2 ↥K).map (toAutI hV K S.hKN) ≤ Subgroup.center ↥(autI hV K) := by
@@ -139,7 +97,7 @@ theorem map_pCore_le_center (hV : IsElemAbelian 2 (VZ T X)) (hUV : blockU K ≤ 
   rw [Subgroup.mem_center_iff]
   intro a
   obtain ⟨k, rfl⟩ := hsurj a
-  have hr' : (r : G) ∈ blockQ K := (L246.mem_blockQ_iff r).2 hr
+  have hr' : (r : G) ∈ blockQ K := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff r).2 hr
   have hcomm : (⁅(r : G), (k : G)⁆ : G) ∈ blockU K := Subgroup.commutator_mem_commutator hr' k.2
   have hc1 : ⁅r, k⁆ ∈ (toAutI hV K S.hKN).ker := by
     rw [toAutI_ker, Subgroup.mem_subgroupOf]
@@ -234,7 +192,7 @@ theorem not_thompsonJ_le_centralizer (hKJ : ⁅K, thompsonJ T⁆ = K) (hne : ⁅
   have hVJ : ⁅thompsonJ T, VZ T X⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.2 hJC
   have h1 : ⁅⁅thompsonJ T, VZ T X⁆, K⁆ = ⊥ := by rw [hVJ]; exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 bot_le
   have hVK : ⁅VZ T X, K⁆ ≤ VZ T X :=
-    CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing (VZ T X) K S.hKN
+    commutator_le_of_normalized (VZ T X) K S.hKN
   have h2 : ⁅⁅VZ T X, K⁆, thompsonJ T⁆ = ⊥ := by
     refine le_bot_iff.1 ?_
     calc ⁅⁅VZ T X, K⁆, thompsonJ T⁆ ≤ ⁅VZ T X, thompsonJ T⁆ := Subgroup.commutator_mono hVK le_rfl
@@ -249,7 +207,7 @@ theorem isStableFF_offenderImages (hV : IsElemAbelian 2 (VZ T X)) (hKJ : ⁅K, t
     (hne : ⁅VZ T X, K⁆ ≠ ⊥) : IsStableFF (autI hV X) (offenderImages hV X) := by
   have hJ : ¬ thompsonJ X ≤ Subgroup.centralizer (VZ T X : Set G) := fun h =>
     S.not_thompsonJ_le_centralizer hKJ hne ((thompsonJ_le_thompsonJ_of_isSylowTwoOf S.sylow).trans h)
-  exact B2_5 hV (le_pCoreOf_of_isTwoReducedIn S.hred |>.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 X))
+  exact B2_5 hV (A4.le_pCoreOf_of_isTwoReducedIn S.hred |>.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 X))
     S.hXV ((offenderImages_nonempty_iff_not_le hV).2 hJ)
 
 end Setting

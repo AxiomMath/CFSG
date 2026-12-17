@@ -22,11 +22,11 @@ theorem excluded
   have hg : orderOf (u : Equiv.Perm Y) = 7 := (Subgroup.orderOf_coe u).trans hu
   have hc : (u : Equiv.Perm Y).IsCycle := Equiv.Perm.isCycle_of_prime_order
     (by rw [hg]; decide) (by
-      have hs := Finset.card_le_univ (u : Equiv.Perm Y).support
+      have hs := Finset.card_le_univ (u : Equiv.Perm Y).supportFinset
       rw [← Nat.card_eq_fintype_card] at hs
       rw [hg]
       omega)
-  have hs : (u : Equiv.Perm Y).support.card = 7 := hc.orderOf.symm.trans hg
+  have hs : (u : Equiv.Perm Y).supportFinset.card = 7 := hc.orderOf.symm.trans hg
   have hp := LargePrimeCyclePrimitive.isPreprimitive J u.property hc
     (by rw [hs]; decide) (by rw [hs]; omega)
   have halt := OddOrder.Isaacs.Ch08.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem

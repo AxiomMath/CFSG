@@ -32,11 +32,11 @@ theorem clauses_of_fcores {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) (C : Su
   omega1 := by
     intro M hM
     obtain ⟨J, hJ, rfl, ⟨z, hz, hzm⟩, ⟨P, hP, hnc⟩, -⟩ := hmem M hM
-    exact ⟨⟨z, isUniqueInvolution_mono hz ((tightCore_le _).trans inf_le_left) hzm⟩, P, hP, hnc⟩
+    exact ⟨⟨z, AscL62.isUniqueInvolution_of_le hz ((tightCore_le _).trans inf_le_left) hzm⟩, P, hP, hnc⟩
   omega2 := by
     intro M hM
     obtain ⟨J, hJ, rfl, -⟩ := hmem M hM
-    exact Or.inl (tightCore_tightCore _)
+    exact Or.inl (TwinEdge.tightCore_idem _)
   omega3 := by
     intro M₁ hM₁ M₂ hM₂ Q Q' hQ hQ'
     obtain ⟨J₁, hJ₁, rfl, -, -, h₁⟩ := hmem M₁ hM₁
@@ -100,7 +100,7 @@ theorem clauses_of_fcores {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) (C : Su
     obtain ⟨J₂, hJ₂, rfl, -⟩ := hmem M₂ hM₂
     have hJJ : J₁ ≠ J₂ := fun h => hne (by rw [h])
     have hle₁ : tightCore (J₁ ⊓ C) ≤ J₁ := (tightCore_le _).trans inf_le_left
-    have hzz : z = z₀ := hz.eq (isUniqueInvolution_mono hz₀ hle₁ hz₀m)
+    have hzz : z = z₀ := hz.eq (AscL62.isUniqueInvolution_of_le hz₀ hle₁ hz₀m)
     subst hzz
     have hvJ₂C : v ∈ J₂ ⊓ C := tightCore_le _ hv
     have hnc' : ¬ ∀ w ∈ J₂, v * w = w * v := fun h =>
@@ -108,7 +108,7 @@ theorem clauses_of_fcores {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) (C : Su
     have hn := hΩ.omega5 J₁ hJ₁ J₂ hJ₂ hJJ z hz₀ v hvJ₂C.1 hnc' hv2 hvz
     have hvC : v ∈ C := hvJ₂C.2
     have hconj : conjSub v (J₁ ⊓ C) = J₁ ⊓ C := by
-      rw [conjSub_inf, tl3_conjSub_eq_of_mem_normalizer hn, conjSub_eq_self_of_mem hvC]
+      rw [conjSub_inf, RouteD.conjSub_eq_of_mem_normalizer hn, conjSub_eq_self_of_mem hvC]
     exact mem_normalizer_of_conjSub_eq
       (conjSub_tightCore_of_mem_normalizer (mem_normalizer_of_conjSub_eq hconj))
 

@@ -28,14 +28,6 @@ theorem iform_add_two_smul (r w : Fin τ.rank → ℤ) :
     iform_smul_right, iform_smul_right, iform_comm w r]
   ring
 
-theorem iform_eq_sum_single (r w : Fin τ.rank → ℤ) :
-    iform r w = ∑ i, w i * iform r (Pi.single i 1) := by
-  conv_lhs => rw [show w = ∑ i, w i • (Pi.single i 1 : Fin τ.rank → ℤ) by
-    funext j
-    simp [Finset.sum_apply, Pi.single_apply]]
-  rw [iform_finset_sum_right]
-  exact Finset.sum_congr rfl fun i _ => iform_smul_right _ _ _
-
 theorem exists_odd_iform_single {t : ℤ}
     (heven : ∀ b : Fin τ.rank → Bool, (iform (bitVec b) (bitVec b)) % 2 = 0)
     (hcheck : ∀ b : Fin τ.rank → Bool, (∀ i, (iform (bitVec b) (Pi.single i 1)) % 2 = 0) →
@@ -53,7 +45,7 @@ theorem exists_odd_iform_single {t : ℤ}
     rw [hsr, iform_add_left, iform_smul_left] at this
     omega
   have hrw : iform r w % 2 = 0 := by
-    rw [iform_eq_sum_single, ← Int.even_iff]
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right, ← Int.even_iff]
     exact Finset.even_sum _ fun i _ =>
       (Int.even_iff.2 (hr i)).mul_left _
   have hww : iform w w % 2 = 0 := by

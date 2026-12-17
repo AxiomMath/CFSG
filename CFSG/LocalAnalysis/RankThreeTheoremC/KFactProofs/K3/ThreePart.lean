@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.Cases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,7 +36,7 @@ theorem conj_three_distinct {L : Subgroup H} {g : H} (hg : ∃ n : ℕ, g ^ 3 ^ 
     rw [hg2]
     exact Subgroup.pow_mem _ h2 _
   · have e1 : (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-        L.map (MulAut.conj (g * g)).toMonoidHom := cc_map_conj_map L g g
+        L.map (MulAut.conj (g * g)).toMonoidHom := UniquenessCase.UC22.uc22p22d_map_conj_map_conj L g g
     rw [← e1] at h
     have h2 := Subgroup.map_injective (f := (MulAut.conj g).toMonoidHom)
       (MulAut.conj g).injective h
@@ -77,21 +80,21 @@ theorem not_nine_dvd_card_component_quotient (_hH : primeComplementCore (G := H)
     ¬ 9 ∣ Nat.card (↥L ⧸ Subgroup.center ↥L) := by
   intro h9
   obtain ⟨e⟩ := hSW
-  obtain ⟨g, hgS, hgL⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨g, hgS, hgL⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hg3 : ∃ n : ℕ, g ^ 3 ^ n = 1 := by
     obtain ⟨n, hn⟩ := S.isPGroup (⟨g, hgS⟩ : (S : Subgroup H))
     exact ⟨n, congrArg Subtype.val hn⟩
   obtain ⟨hne12, hne13, hne23⟩ := conj_three_distinct hg3 hgL
   set L₂ := L.map (MulAut.conj g).toMonoidHom with hL₂
   set L₃ := L.map (MulAut.conj (g * g)).toMonoidHom with hL₃
-  have hc2 : IsComponentOf L₂ ⊤ := isComponentOf_map_conj hL g
-  have hc3 : IsComponentOf L₃ ⊤ := isComponentOf_map_conj hL (g * g)
+  have hc2 : IsComponentOf L₂ ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hL g
+  have hc3 : IsComponentOf L₃ ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hL (g * g)
   have h12 : ∀ a ∈ L, ∀ b ∈ L₂, a * b = b * a := fun a ha b hb =>
-    component_commute hL hc2 (Ne.symm hne12) ha hb
+    RankFourTheoremC.PEmpty.P64Asm.component_commute hL hc2 (Ne.symm hne12) ha hb
   have h13 : ∀ a ∈ L, ∀ c ∈ L₃, a * c = c * a := fun a ha c hc =>
-    component_commute hL hc3 (Ne.symm hne13) ha hc
+    RankFourTheoremC.PEmpty.P64Asm.component_commute hL hc3 (Ne.symm hne13) ha hc
   have h23 : ∀ b ∈ L₂, ∀ c ∈ L₃, b * c = c * b := fun b hb c hc =>
-    component_commute hc2 hc3 (Ne.symm hne23) hb hc
+    RankFourTheoremC.PEmpty.P64Asm.component_commute hc2 hc3 (Ne.symm hne23) hb hc
   let Ψ := prodThree L L₂ L₃ h12 h13 h23
   have hker : Ψ.ker ≤ (Subgroup.center ↥L).prod
       ((Subgroup.center ↥L₂).prod (Subgroup.center ↥L₃)) := by

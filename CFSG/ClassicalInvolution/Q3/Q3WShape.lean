@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PBranch
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3W
 open CFSG.Open hiding StatedLieTag
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.RouteD CFSG.Assembly.LowTwoRank
-
-theorem not_subset_center_of_ne_one {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : z ≠ 1) :
-    ¬ ({z} : Set G) ⊆ Subgroup.center G := by
-  intro h
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h0 | h1
-  · exact hz (by simpa [h0] using h (Set.mem_singleton z))
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center G := by rw [h1]; trivial
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 section Shapes
 
@@ -99,7 +90,7 @@ theorem exists_shape_or_multi3 {G : Type} [Group G] {Ω : Set (Subgroup G)}
     (∃ (a : ℕ) (c : CompData), LocalShapeC3 a c Ω z) ∨ MultiShape3 Ω z := by
   obtain ⟨ι, hι, ⟨D⟩⟩ := hLL {z} hnc
   have hmem : locImg Ω z K ∈ locFamily Ω z :=
-    mem_locFamily_iff.mpr ⟨K, ⟨hK, isSubnormal_le hz.subnormal⟩, rfl⟩
+    mem_locFamily_iff.mpr ⟨K, ⟨hK, Open.IsSubnormal.le hz.subnormal⟩, rfl⟩
   obtain ⟨i, -⟩ := D.fundamental _ hmem
   have : Nonempty ι := ⟨i⟩
   rcases shape_dichotomy3 D with h | ⟨a, c, hc, i₁, hk, hrest⟩

@@ -16,8 +16,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.B3S3 CFSG.HardMathSupport.Solomon.
 open CFSG.KC.Misc.ArrEnum CFSG.KC.Misc.ChainTail CFSG.KC.B3S3K CFSG.Certificates.Native
 open CFSG.Monster.B.Co2.Native CFSG.RankThree.Native CFSG.RankThree.PartTwo.KFacts.K426
 
-theorem szOK' : szOK 315 9 = true := KernelGFR3.J2.szOK'
-
 theorem binds1 : Binds 315 9 C1.S 9 5 C1.BP j2S3C1S j2S3C1Base :=
   ⟨by norm_num, by norm_num, by norm_num, by decide +kernel, fun j hj => arrBind_sound (bS1 j hj),
     by decide +kernel, bget1⟩
@@ -103,7 +101,7 @@ theorem crit0 (pts : Array (Array ℕ)) (hs : pts.size = KernelGFR3.J2.E.N)
   change (convProdOK 315 pts [2, 5] [1, 2, 5] &&
     (Nat.primeFactorsList 1080).all fun q => q == 3 || [2, 5].contains q) = true
   rw [Bool.and_eq_true]
-  exact ⟨convProdOK_of szOK' hs hp (fun i hi => Orb.allN_iff.1 KernelGFR3.J2.E.perm i hi) conv0,
+  exact ⟨convProdOK_of CertificateChecks.KernelGFR3.J2.szOK' hs hp (fun i hi => Orb.allN_iff.1 KernelGFR3.J2.E.perm i hi) conv0,
     by simp only [Nat.primeFactorsList_ofNat]; decide⟩
 
 theorem crit1 (pts : Array (Array ℕ)) (_hs : pts.size = E1.N)
@@ -114,7 +112,7 @@ theorem crit1 (pts : Array (Array ℕ)) (_hs : pts.size = E1.N)
 
 theorem case0 : caseOK j2S3Data j2S3Data.cases[0]! j2S3Data.caseX[0]! = true := by
   have hN := KernelGFR3.J2.hN
-  refine caseOK_of_orb szOK' (n := 315) rfl KernelGFR3.J2.hA KernelGFR3.J2.hB KernelGFR3.J2.pAB.1
+  refine caseOK_of_orb CertificateChecks.KernelGFR3.J2.szOK' (n := 315) rfl KernelGFR3.J2.hA KernelGFR3.J2.hB KernelGFR3.J2.pAB.1
     KernelGFR3.J2.pAB.2 hx0 pX0 (by rw [Nat.eq_of_beq_eq_true bX0]; exact KernelGFR3.J2.x0.2.1)
     KernelGFR3.J2.binds KernelGFR3.J2.perm KernelGFR3.J2.C.head KernelGFR3.J2.C.hl KernelGFR3.J2.hNS
     KernelGFR3.J2.C.hs KernelGFR3.J2.hW KernelGFR3.J2.head.1 KernelGFR3.J2.head.2 (by norm_num) hnd0
@@ -136,7 +134,7 @@ theorem case0 : caseOK j2S3Data j2S3Data.cases[0]! j2S3Data.caseX[0]! = true := 
 
 theorem case1 : caseOK j2S3Data j2S3Data.cases[1]! j2S3Data.caseX[1]! = true := by
   have hN := Nat.eq_of_beq_eq_true n0.2.2.1
-  refine caseOK_of_orb szOK' (n := 315) rfl KernelGFR3.J2.hA KernelGFR3.J2.hB KernelGFR3.J2.pAB.1
+  refine caseOK_of_orb CertificateChecks.KernelGFR3.J2.szOK' (n := 315) rfl KernelGFR3.J2.hA KernelGFR3.J2.hB KernelGFR3.J2.pAB.1
     KernelGFR3.J2.pAB.2 hx1 x1.1 x1.2 binds1 perm1 C1.head C1.hl hNS1 C1.hs hW1 head1.1 head1.2
     (by norm_num) hnd1 (by norm_num) bindG1 comm1 (fun j hj => ?_) E1.ok E1.keys E1.perm hN rels1
     (NR := NR1 0) (RB := RB1) (RI := RI1) (EK := EK1) (fun j hj => ?_) ?_ crit1
@@ -149,7 +147,7 @@ theorem case1 : caseOK j2S3Data j2S3Data.cases[1]! j2S3Data.caseX[1]! = true := 
 
 theorem trans_ok : transOK2 13 315 j2S3Trans j2S3Data.caseX j2S3Lines j2S3Rec
     (rawLevels 315 j2ThreeArrs j2ThreeBaseArr) j2ThreeBaseArr = true :=
-  transOK2_of szOK' bindH bindX (fun c hc => by
+  transOK2_of CertificateChecks.KernelGFR3.J2.szOK' bindH bindX (fun c hc => by
       interval_cases c
       · exact pX0
       · exact x1.1) bindL (Orb.allN_iff.1 pL) (by decide +kernel)
@@ -161,7 +159,7 @@ theorem lines_ok : linesOK3 3 27 13 315 j2S3QGens j2ThreeBaseArr.toList
   rw [Nat.eq_of_beq_eq_true n0.1] at h2 h3
   have hl := lines
   rw [Nat.eq_of_beq_eq_true n0.1] at hl
-  exact linesOK3_of szOK' h1 h2 h3 (fun i hi => Orb.allN_iff.1 EQ.perm i
+  exact linesOK3_of CertificateChecks.KernelGFR3.J2.szOK' h1 h2 h3 (fun i hi => Orb.allN_iff.1 EQ.perm i
     (by rw [Nat.eq_of_beq_eq_true n0.1]; exact hi)) bindL hl
 
 theorem j2_ok : check j2S3Data = true := by

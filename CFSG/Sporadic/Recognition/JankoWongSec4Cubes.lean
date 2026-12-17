@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.JankoWongSec4Comm
 public import CFSG.Sporadic.Recognition.JankoWongSec4A4
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCoreQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -124,9 +125,6 @@ theorem Sec4Hyp.a1_mul_v : a₁ * v = v * a₁⁻¹ := by
   have e : v⁻¹ * a₁ * v = a₁⁻¹ := h.rel.a1_by_v
   calc a₁ * v = v * (v⁻¹ * a₁ * v) := by group
     _ = v * a₁⁻¹ := by rw [e]
-
-include h in
-theorem Sec4Hyp.a2_mul_v' : c.a2 a₁ * v = v * (c.a2 a₁)⁻¹ := h.a2_mul_v
 
 include h in
 theorem Sec4Hyp.e_sq : (a₁ * c.a2 a₁) * (a₁ * c.a2 a₁) = 1 := by
@@ -296,7 +294,7 @@ theorem cube_mem_OG_of_centralizes {y i f : G} (hy : y ∈ c.ocl c.s) (hi2 : i ^
   have hodd : ∀ K : Subgroup (↥c.Cg ⧸ CFSG.oddCore ↥c.Cg), K.Normal → Odd (Nat.card K) →
       K = ⊥ := by
     intro K hKn hKodd
-    have := le_oddCore_of_normal_odd K hKn hKodd
+    have := BrauerSuzuki.Helpers.normal_odd_le_oddCore K hKn hKodd
     rw [hKO] at this
     exact le_bot_iff.mp this
   have hfO : (⟨cj f g, hf'⟩ : ↥c.Cg) ∉ CFSG.oddCore ↥c.Cg := by

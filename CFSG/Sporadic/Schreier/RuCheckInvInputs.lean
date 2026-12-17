@@ -8,9 +8,9 @@ public meta import CFSG.Sporadic.Schreier.RuTreeEltA
 public meta import CFSG.Sporadic.Schreier.RuWitArrays
 public meta import CFSG.Sporadic.Schreier.RuCheckChains
 public meta import CFSG.Sporadic.Schreier.RuEnum
-public meta import CFSG.Sporadic.Schreier.RuCheckTree
-public import CFSG.Sporadic.Schreier.RuCheckTree
 public import Std.Data.HashMap
+public import Certificates.Certificate2259
+public meta import Certificates.Certificate2259
 
 public section
 

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedSLAux
 import CFSG.LocalAnalysis.AGLEmbedding.CentralAlphaOut
 import CFSG.LocalAnalysis.AGLEmbedding.RankOneAutomizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -152,7 +156,7 @@ theorem inf_sup_le_inf_sup_of_normal (P : Sylow p G) {K C : Subgroup G} [K.Norma
   have hKH : K ⊔ H = K ⊔ C := by
     rw [hH, ← sup_assoc, sup_eq_left.mpr (inf_le_right : (P : Subgroup G) ⊓ K ≤ K)]
   have hcop : ¬ p ∣ H.relIndex (K ⊔ C) := by
-    rw [← hKH, relIndex_sup_left_eq_of_normal]
+    rw [← hKH, ABGLocalTools.relIndex_sup_eq_relIndex_of_normal]
     intro h
     refine not_dvd_relIndex_sylow_of_normal P K ?_
     rw [← Subgroup.inf_relIndex_right]
@@ -187,35 +191,6 @@ theorem exists_mul_eq_of_mem_inf_sup (P : Sylow p G) {K C : Subgroup G} [K.Norma
   have h' := (P : Subgroup G).mul_mem ((P : Subgroup G).inv_mem ht.1) hrP
   rwa [inv_mul_cancel_left] at h'
 
-theorem exists_conj_mem_sylow_of_isPGroup (S : Sylow p G) {Q : Subgroup G} (hQ : IsPGroup p Q) :
-    ∃ g : G, ∀ q ∈ Q, g⁻¹ * q * g ∈ (S : Subgroup G) := by
-  obtain ⟨T, hQT⟩ := hQ.exists_le_sylow
-  obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G S T
-  refine ⟨g, fun q hq => ?_⟩
-  have h := hQT hq
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at h
-  simpa [MulAut.smul_def, mul_assoc] using h
-
-theorem inf_normal_ne_bot_of_dvd_card (P : Sylow p G) {K : Subgroup G} [K.Normal]
-    (hKp : p ∣ Nat.card K) : (P : Subgroup G) ⊓ K ≠ ⊥ := by
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hKp
-  have hxp : IsPGroup p (Subgroup.zpowers (x : G)) := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx, pow_one]
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow_of_isPGroup P hxp
-  have hxg := hg x (Subgroup.mem_zpowers _)
-  intro hbot
-  have hK : g⁻¹ * (x : G) * g ∈ K := by
-    simpa using ‹K.Normal›.conj_mem (x : G) x.2 g⁻¹
-  have h1 : g⁻¹ * (x : G) * g ∈ (P : Subgroup G) ⊓ K := ⟨hxg, hK⟩
-  rw [hbot, Subgroup.mem_bot] at h1
-  have h2 : (x : G) = 1 := by
-    have := congrArg (fun y => g * y * g⁻¹) h1
-    simpa [mul_assoc] using this
-  have hx1 : x = 1 := Subtype.ext h2
-  rw [hx1, orderOf_one] at hx
-  exact (Fact.out : p.Prime).one_lt.ne hx
-
 end Sylow
 
 theorem exists_orderOf_eq_prime_commute {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
@@ -243,21 +218,6 @@ theorem exists_orderOf_eq_prime_commute {X : Type*} [Group X] [Finite X] {p : �
   · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hx]
   · have h := Subgroup.mem_center_iff.mp x.2.2 ⟨r, hr⟩
     exact congrArg Subtype.val h
-
-theorem le_normalizer_inf_of_normal_right {X : Type*} [Group X] (R K : Subgroup X) [K.Normal] :
-    R ≤ Subgroup.normalizer ((R ⊓ K : Subgroup X) : Set X) := by
-  intro r hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨hhR, hhK⟩
-    exact ⟨R.mul_mem (R.mul_mem hr hhR) (R.inv_mem hr), ‹K.Normal›.conj_mem _ hhK _⟩
-  · rintro ⟨hhR, hhK⟩
-    have hh : h = r⁻¹ * (r * h * r⁻¹) * r := by group
-    rw [hh]
-    refine ⟨R.mul_mem (R.mul_mem (R.inv_mem hr) hhR) hr, ?_⟩
-    have := ‹K.Normal›.conj_mem _ hhK r⁻¹
-    rwa [inv_inv] at this
 
 section Main
 
@@ -398,8 +358,8 @@ theorem three_le_pRank_mulAut_of_outer_extraspecial (R : Sylow p X) {K : Subgrou
   set A : Subgroup (MulAut K) := E.map ρ with hA
   have hAel : IsElemAbelian p A := isElemAbelian_map_conjNormal hEexp hEC e
   have hAcard : Nat.card A = p ^ 2 := card_map_conjNormal hEcard hEC e
-  have hS : (R : Subgroup X) ⊓ K ≠ ⊥ := inf_normal_ne_bot_of_dvd_card R hKp
-  have hSn := le_normalizer_inf_of_normal_right (R : Subgroup X) K
+  have hS : (R : Subgroup X) ⊓ K ≠ ⊥ := sylow_inf_ne_bot_of_dvd R hKp
+  have hSn := le_normalizer_inf_normal (R : Subgroup X) K
   obtain ⟨w, ⟨hwR, hwK⟩, hwp, hwc⟩ :=
     exists_orderOf_eq_prime_commute R.isPGroup inf_le_left hSn hS
   set y : MulAut K := ρ w with hy
@@ -413,7 +373,7 @@ theorem three_le_pRank_mulAut_of_outer_extraspecial (R : Sylow p X) {K : Subgrou
   have hyA : y ∉ A := by
     rintro ⟨e₀, he₀, hρe⟩
     have hker : w⁻¹ * e₀ ∈ Subgroup.centralizer (K : Set X) := by
-      rw [← ker_conjNormal_eq_centralizer K, MonoidHom.mem_ker, map_mul, map_inv, hρe, hy]
+      rw [← ker_conjNormal K, MonoidHom.mem_ker, map_mul, map_inv, hρe, hy]
       exact inv_mul_cancel _
     have hmem : e₀ ∈ K ⊔ Subgroup.centralizer (K : Set X) := by
       have := Subgroup.mul_mem_sup hwK hker
@@ -423,10 +383,10 @@ theorem three_le_pRank_mulAut_of_outer_extraspecial (R : Sylow p X) {K : Subgrou
       rw [← hEC] at this
       exact this.2
     have hρ1 : ρ e₀ = 1 := by
-      rw [← MonoidHom.mem_ker, hρ, ker_conjNormal_eq_centralizer]
+      rw [← MonoidHom.mem_ker, hρ, ker_conjNormal]
       exact hC
     have hwC : w ∈ Subgroup.centralizer (K : Set X) := by
-      rw [← ker_conjNormal_eq_centralizer K, MonoidHom.mem_ker]
+      rw [← ker_conjNormal K, MonoidHom.mem_ker]
       exact hy.symm.trans (hρe ▸ hρ1)
     have hmem' : (⟨w, hwK⟩ : K) ∈ Subgroup.center K := Subgroup.mem_center_iff.mpr fun g =>
       Subtype.ext (Subgroup.mem_centralizer_iff.mp hwC g g.2)

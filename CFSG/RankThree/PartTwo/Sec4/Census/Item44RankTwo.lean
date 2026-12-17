@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartTwo
 import CFSG.GroupTheory.PRankCoprimeQuotient
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -78,7 +80,7 @@ theorem fittingSubgroup_le_oddCore {G : Type*} [Group G] [Finite G] (hO2 : pCore
   by_cases hq2 : (q : ℕ) = 2
   · rw [hq2, hO2]
     exact bot_le
-  · refine le_oddCore pCore_normal ?_
+  · refine ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal pCore_normal ?_
     obtain ⟨k, hk⟩ := (pCore_isPGroup : IsPGroup (q : ℕ) (pCore (q : ℕ) G)).exists_card_eq
     rw [hk]
     exact Odd.pow (hq.odd_of_ne_two hq2)
@@ -92,7 +94,7 @@ theorem isQuasisimple_quot_oddCore_of {G : Type*} [Group G] [Finite G] {N : Subg
   have hMe : (M.map e.toMonoidHom).Normal := hMn.map _ e.surjective
   have hodd : Odd (Nat.card (M.map e.toMonoidHom)) := by
     rw [card_map_of_injective e.injective]
-    exact (CFSG.ABGDGroups.odd_card_oddCore G).of_dvd_nat
+    exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G).of_dvd_nat
       (Subgroup.card_map_dvd (oddCore G) (QuotientGroup.mk' N))
   have hbot := eq_bot_of_odd_card_of_isQuasisimple hJ hZ hMe hodd
   rw [map_eq_bot_iff_of_injective _ e.injective, hM, Subgroup.map_eq_bot_iff,
@@ -135,10 +137,10 @@ theorem partTwoRankTwo : PartTwoRankTwo := by
     have hKXs : Group.IsSolvable KX :=
       Group.isSolvable_of_surjective ((QuotientGroup.mk' (oddCore G)).subgroupMap_surjective K)
     have hOX : oddCore (G ⧸ oddCore G) = ⊥ :=
-      CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot G
+      ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot G
     have hRank : CFSG.pRank 2 (G ⧸ oddCore G) ≤ 2 := by
       rw [CFSG.GroupTheory.PRankCoprimeQuotient.pRank_quotient_eq_of_not_dvd Nat.prime_two _
-        (fun h2 => (Nat.not_even_iff_odd.mpr (CFSG.ABGDGroups.odd_card_oddCore G))
+        (fun h2 => (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G))
           (even_iff_two_dvd.mpr h2)), CFSG.SectionRank.pRank_eq_open_pRank_top]
       exact hm2
     have hSne : pCore 2 (G ⧸ oddCore G) ≠ ⊥ := fun h0 =>
@@ -205,7 +207,7 @@ theorem partTwoRankTwo : PartTwoRankTwo := by
         (card_center_SL2 (by norm_num))
     · have : Fact p.Prime := ⟨hp⟩
       have hp2 : p ≠ 2 := by omega
-      refine isQuasisimple_quot_oddCore_of (le_oddCore pCore_normal ?_) e
+      refine isQuasisimple_quot_oddCore_of (ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal pCore_normal ?_) e
         (isQuasisimple_SL2 (five_le_of_prime hp hp3)) (card_center_SL2 hp2)
       obtain ⟨k, hk⟩ := (pCore_isPGroup : IsPGroup p (pCore p G)).exists_card_eq
       rw [hk]

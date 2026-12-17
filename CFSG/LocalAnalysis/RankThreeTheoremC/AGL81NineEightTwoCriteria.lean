@@ -34,12 +34,6 @@ private theorem comm_mem_right {Q : Subgroup A} {w x : A} (hx : x ∈ Q)
     (hw : w ∈ normalizer (Q : Set A)) : w * x * w⁻¹ * x⁻¹ ∈ Q :=
   Q.mul_mem ((mem_normalizer_iff.mp hw x).mp hx) (Q.inv_mem hx)
 
-private theorem mul_comm_of_comm_eq_one {w x : A} (h : w * x * w⁻¹ * x⁻¹ = 1) :
-    x * w = w * x := by
-  have e : w * x = (w * x * w⁻¹ * x⁻¹) * (x * w) := by group
-  rw [h, one_mul] at e
-  exact e.symm
-
 theorem eq_bot_of_normalizer_of_centralizer_le {p : ℕ} {K Q W : Subgroup A} [hK : K.Normal]
     (hQ : IsPGroup p Q) (hW : Nat.Coprime p (Nat.card W)) (hQK : Q ≤ K)
     (hQW : Q ≤ normalizer (W : Set A)) (hWQ : W ⊓ K ≤ normalizer (Q : Set A))
@@ -120,15 +114,6 @@ theorem le_normal_of_inf_centralizer_eq_bot {K E : Subgroup A} [hK : K.Normal] [
   have h1 : (e : A)⁻¹ * z * e ∈ K := by simpa using hK.conj_mem z hzK (e : A)⁻¹
   exact K.mul_mem h1 (K.inv_mem hzK)
 
-private theorem isElemAbelian_of_le {q : ℕ} {E F : Subgroup A} (hF : IsElemAbelian q F)
-    (hEF : E ≤ F) : IsElemAbelian q E := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hF.2 x (hEF hx)⟩
-  exact (congrArg Subtype.val (hF.1.is_comm.comm (⟨a, hEF a.2⟩ : F) ⟨b, hEF b.2⟩) :)
-
-private theorem isPGroup_of_isElemAbelian {q : ℕ} {E : Subgroup A} (hE : IsElemAbelian q E) :
-    IsPGroup q E :=
-  fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-
 theorem coprime_card_of_isPGroup [Finite A] {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hpq : p ≠ q) {V : Subgroup A} (hV : IsPGroup q V) : Nat.Coprime p (Nat.card V) := by
   have : Fact q.Prime := ⟨hq⟩
@@ -144,7 +129,7 @@ theorem forall_eq_bot_of_selfCentralizing [Finite A] {p q : ℕ} (hp : p.Prime) 
       T ≤ normalizer (W : Set A) → W = ⊥ := by
   intro W hW hWz hTW
   exact eq_bot_of_normalizer_of_centralizer_le (K := K) hQ
-    (coprime_card_of_isPGroup hp hq hpq (isPGroup_of_isElemAbelian hW)) hQK (hQT.trans hTW)
+    (coprime_card_of_isPGroup hp hq hpq (GLTheoremB.isPGroup_of_isElemAbelian' hW)) hQK (hQT.trans hTW)
     (fun w hw => hzQ ⟨hw.2, hWz hw.1⟩) (fun w hw => hCQ ⟨hWz hw.1, hw.2⟩)
 
 end General
@@ -172,34 +157,12 @@ theorem eq_bot_of_central [Finite A] {q : ℕ} (hq : q.Prime) {K T V : Subgroup 
   by_cases hC : E ⊓ centralizer ({z} : Set A) = ⊥
   · exact hE1 (h2 E hE (le_normal_of_inf_centralizer_eq_bot hzK
       (normalizer_le_normalizer_omegaOneCenterOf q V hzV) hC) hTE hC)
-  · exact hC (h1 _ (isElemAbelian_of_le hE inf_le_left) inf_le_right
+  · exact hC (h1 _ (RankThree.PartTwo.Sec5.isElemAbelian_of_le hE inf_le_left) inf_le_right
       ((le_inf hTE (hTz.trans le_normalizer)).trans inf_normalizer_le_normalizer_inf))
 
 end Central
 
 section MulAut
-
-private theorem conj_injective {K : Type*} [Group K] (hZ : center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxZ : x ∈ center K := by
-    rw [mem_center_iff]
-    intro g
-    have h := congrArg (fun f : MulAut K => f g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc g * x = (x * g * x⁻¹) * x := by rw [h]
-      _ = x * g := by group
-  rw [hZ, mem_bot] at hxZ
-  exact hxZ
-
-private theorem normal_range_conj {K : Type*} [Group K] :
-    ((MulAut.conj : K →* MulAut K).range).Normal := by
-  refine ⟨fun n hn f => ?_⟩
-  obtain ⟨x, rfl⟩ := hn
-  refine ⟨f x, ?_⟩
-  ext y
-  simp [MulAut.conj_apply]
 
 private theorem conj_mem_normalizer_map {K : Type*} [Group K] {Q : Subgroup K} {x : K}
     (hx : x ∈ normalizer (Q : Set K)) :
@@ -217,7 +180,7 @@ theorem mulAut_eq_bot_of_sig {K : Type*} [Group K] [Finite K] (hZ : center K = �
     (V : Subgroup (MulAut K)) (hV : Nat.Coprime p (Nat.card V))
     (hTV : ∀ t ∈ T, MulAut.conj t ∈ normalizer (V : Set (MulAut K))) : V = ⊥ := by
   have := normal_range_conj (K := K)
-  have hinj := conj_injective hZ
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   refine eq_bot_of_sig (K := (MulAut.conj : K →* MulAut K).range)
     (B := B.map (MulAut.conj : K →* MulAut K)) hp ?_ ?_ (hQ.map _) (map_le_range _ _) ?_ ?_ hCQ
     hV ?_ ?_
@@ -250,7 +213,7 @@ theorem mulAut_forall_eq_bot_of_selfCentralizing {K : Type*} [Group K] [Finite K
       W ≤ centralizer ({MulAut.conj z} : Set (MulAut K)) →
       (∀ t ∈ T, MulAut.conj t ∈ normalizer (W : Set (MulAut K))) → W = ⊥ := by
   have := normal_range_conj (K := K)
-  have hinj := conj_injective hZ
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   intro W hW hWz hTW
   refine forall_eq_bot_of_selfCentralizing (K := (MulAut.conj : K →* MulAut K).range)
     (T := T.map (MulAut.conj : K →* MulAut K)) hp hq hpq (hQ.map _) (map_le_range _ _)
@@ -271,7 +234,7 @@ theorem mulAut_eq_bot_of_central {K : Type} [Group K] [Finite K] (hZ : center K 
     (V : Subgroup (MulAut K)) (hV : IsPGroup q V)
     (hTV : ∀ t ∈ T, MulAut.conj t ∈ normalizer (V : Set (MulAut K))) : V = ⊥ := by
   have := normal_range_conj (K := K)
-  have hinj := conj_injective hZ
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   set ι : K →* MulAut K := MulAut.conj
   refine eq_bot_of_central (K := ι.range) (T := T.map ι) hq ⟨z, rfl⟩ (hTV z hzT) ?_
     (fun W hW hWz hTW => h1 W hW hWz fun t ht => hTW ⟨t, ht, rfl⟩) ?_ hV

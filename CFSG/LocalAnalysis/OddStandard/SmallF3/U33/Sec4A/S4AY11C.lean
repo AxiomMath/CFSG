@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AY11B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -117,7 +118,7 @@ theorem m11_cent_V_Y (h : L41GPh10 t L S x₁ x₂ lam rho) :
 theorem m11_cent_V_F2 (h : L41GPh10 t L S x₁ x₂ lam rho) :
     l41V S t x₁ x₂ ⊓ centralizer ((fourGrp x₁ x₂ : Subgroup G) : Set G) = l41F t x₁ x₂ rho := by
   have htF2 : ∀ x ∈ fourGrp x₁ x₂, t * x = x * t := fun x hx =>
-    m13_t_comm_base h.toL41GPh5 (m11_fourGrp_le_B x₁ x₂ hx)
+    m13_t_comm_base h.toL41GPh5 (pt_four_le_base x₁ x₂ hx)
   apply le_antisymm
   · intro g hg
     obtain ⟨hgV, hgc⟩ := Subgroup.mem_inf.mp hg
@@ -146,18 +147,6 @@ theorem m11_center_F (h : L41GPh10 t L S x₁ x₂ lam rho) :
   exact inf_eq_right.mpr ((n4_base_le_R h.toL41GPh3).trans le_sup_left)
 
 omit [Finite G] in
-theorem m11_F2_cases {y z g : G} (hy : y * y = 1) (hz : z * z = 1) (hyz : y * z = z * y)
-    (hg : g ∈ closure ({y, z} : Set G)) : g = 1 ∨ g = y ∨ g = z ∨ g = y * z :=
-  (m11_mem_closure_pair_iff hy hz hyz).mp hg
-
-omit [Finite G] in
-theorem m11_lam_conj_y (h : WreathRel x₁ x₂ lam) :
-    lam * x₁ ^ 2 * lam⁻¹ = x₁ ^ 2 * (x₁ * x₂) ^ 2 := by
-  calc lam * x₁ ^ 2 * lam⁻¹ = (lam * x₁ * lam⁻¹) ^ 2 := conj_pow.symm
-    _ = x₂ ^ 2 := by rw [h.conj_x₁]
-    _ = x₁ ^ 2 * (x₁ * x₂) ^ 2 := h.x₂_sq
-
-omit [Finite G] in
 theorem m11_lam_conj_z (h : WreathRel x₁ x₂ lam) : lam * (x₁ * x₂) ^ 2 * lam⁻¹ = (x₁ * x₂) ^ 2 := by
   have h2 : lam * x₂ * lam⁻¹ = x₁ := by
     calc lam * x₂ * lam⁻¹ = lam * (lam * x₁ * lam⁻¹) * lam⁻¹ := by rw [h.conj_x₁]
@@ -178,15 +167,15 @@ theorem m11_cent_F2_lam (h : Ctx0 t L S x₁ x₂ lam rho) {g : G} (hg : g ∈ f
   have hy : x₁ ^ 2 * x₁ ^ 2 = 1 := m11_fourGrp_sq h (Subgroup.subset_closure (by simp))
   have hz : (x₁ * x₂) ^ 2 * (x₁ * x₂) ^ 2 = 1 := h.wreath.sq_x₁x₂_mul_self
   have hyz : x₁ ^ 2 * (x₁ * x₂) ^ 2 = (x₁ * x₂) ^ 2 * x₁ ^ 2 :=
-    baseGrp_comm h.wreath (m11_fourGrp_le_B x₁ x₂ (Subgroup.subset_closure (by simp)))
-      (m11_fourGrp_le_B x₁ x₂ (Subgroup.subset_closure (by simp)))
+    baseGrp_comm h.wreath (pt_four_le_base x₁ x₂ (Subgroup.subset_closure (by simp)))
+      (pt_four_le_base x₁ x₂ (Subgroup.subset_closure (by simp)))
   have hzne : (x₁ * x₂) ^ 2 ≠ 1 := h.wreath.sq_x₁x₂_ne_one
-  have hly := m11_lam_conj_y h.wreath
+  have hly := n4_lam_y h.wreath
   have hlz := m11_lam_conj_z h.wreath
   have hcy : ∀ u : G, lam * u = u * lam → lam * u * lam⁻¹ = u := fun u hu => by
     rw [hu]
     group
-  rcases m11_F2_cases hy hz hyz hg with rfl | rfl | rfl | rfl
+  rcases fzfus_mem_four hy hz hyz hg with rfl | rfl | rfl | rfl
   · exact Or.inl rfl
   · exfalso
     have := (hcy _ hc).symm.trans hly
@@ -204,7 +193,7 @@ theorem m11_cent_F2_lam (h : Ctx0 t L S x₁ x₂ lam rho) {g : G} (hg : g ∈ f
 theorem m11_z_comm_V (h : L41GPh8 t L S x₁ x₂ lam rho) {v : G} (hv : v ∈ l41V S t x₁ x₂) :
     (x₁ * x₂) ^ 2 * v = v * (x₁ * x₂) ^ 2 := by
   have hzF : (x₁ * x₂) ^ 2 ∈ fourGrp x₁ x₂ := Subgroup.subset_closure (by simp)
-  have hzB : (x₁ * x₂) ^ 2 ∈ baseGrp x₁ x₂ := m11_fourGrp_le_B x₁ x₂ hzF
+  have hzB : (x₁ * x₂) ^ 2 ∈ baseGrp x₁ x₂ := pt_four_le_base x₁ x₂ hzF
   have hzt : (x₁ * x₂) ^ 2 * t = t * (x₁ * x₂) ^ 2 := (m13_t_comm_base h.toL41GPh5 hzB).symm
   have hzl : (x₁ * x₂) ^ 2 * lam = lam * (x₁ * x₂) ^ 2 := by
     have := m11_lam_conj_z h.wreath

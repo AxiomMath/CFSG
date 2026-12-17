@@ -94,7 +94,7 @@ theorem central_or_exc (hV : ∀ v : V, v ^ 2 = 1) (hsolv : Group.IsSolvable ↥
         apply hc
         intro c hcC a ha
         rw [← htA'] at ha
-        exact (mem_fixV_zpowers_iff.mpr (hcl c hcC)) a ha
+        exact (mem_fixV_zpowers_iff_apply.mpr (hcl c hcC)) a ha
   ·
     obtain ⟨hp3, hhyp⟩ := h13.2.2.2.2 (by omega)
     subst hp3
@@ -179,7 +179,7 @@ theorem central_or_exc (hV : ∀ v : V, v ^ 2 = 1) (hsolv : Group.IsSolvable ↥
       refine hα ⟨hcC, ?_⟩
       intro g hg
       rw [← hBz] at hg
-      exact (mem_fixV_zpowers_iff.mpr (hcl c hcC)) g hg
+      exact (mem_fixV_zpowers_iff_apply.mpr (hcl c hcC)) g hg
     · have hr2' : r = 2 := by
         have h4 : rkIdx (fixV A) = 4 := by omega
         have : (r : ℚ) * 2 = 4 := by

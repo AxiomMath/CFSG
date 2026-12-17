@@ -11,9 +11,14 @@ public import CFSG.RankThree.PartTwo.Sec16.Item164Proof
 public import CFSG.RankThree.PartTwo.Sec16.Item169HJ
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import Certificates.Certificate2202
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
 
 public section
 
@@ -111,7 +116,7 @@ theorem factorization_three_g2_sq {q : ℕ} (h3 : 3 ∣ q + 1) (hq : 2 ≤ q) :
     have : 0 < q ^ 2 - 1 := by omega
     positivity
   have hB : q ^ 6 * (q ^ 6 + 1) * (q ^ 2 + 1) ≠ 0 := by positivity
-  rw [hdecomp, Nat.factorization_mul hA hB, Finsupp.add_apply,
+  rw [hdecomp, Nat.factorization_mul hA hB, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
 
 section Certified
@@ -131,7 +136,7 @@ theorem exists_split_ext (K : Type) [Field K] [Finite K] (hK3 : ¬ 3 ∣ Nat.car
     refine ⟨K₂, inferInstance, inferInstance, Sec11.KS11Lie4Proof.bcG2 K K₂,
       Sec11.KS11Lie4Proof.bcG2_injective, ?_, ?_⟩
     · rw [hK₂]
-      exact Sec11.KS11Lie4Proof.three_dvd_sq_sub_one h2
+      exact dvd_sq_sub_one_of_add h2
     · obtain ⟨-, hC, -⟩ := exact_G2_finite_order K rfl
       obtain ⟨-, hC₂, -⟩ := exact_G2_finite_order K₂ hK₂
       rw [hC, hC₂, factorization_three_g2_sq h2 hq]
@@ -236,7 +241,7 @@ theorem hasCommOfZ_g2 {K : Type}
   obtain ⟨x, hxS, rfl⟩ := hx'
   obtain ⟨y, hyS, rfl⟩ := hy'
   rw [← map_commutatorElement] at hne hc3 hcenter
-  obtain ⟨z₀, hz₀, hz₀1⟩ := Proof176Steps.exists_ne_one_of_card_three hZ3
+  obtain ⟨z₀, hz₀, hz₀1⟩ := exists_ne_one_of_card_three hZ3
   have hZz : Z = Subgroup.zpowers z₀ := Proof176Steps.eq_zpowers_of_card_three hZ3 hz₀ hz₀1
   have hfz : f z₀ ∈ Subgroup.zpowers (f ⁅x, y⁆) := by
     refine hcenter (f z₀) (by rw [hS']; exact ⟨z₀, hZS hz₀, rfl⟩) fun u hu => ?_

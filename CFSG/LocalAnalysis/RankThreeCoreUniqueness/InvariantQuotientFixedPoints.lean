@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeNonabelian
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map_3
 
 public section
 
@@ -9,20 +11,6 @@ open CFSG.Open
 
 namespace CFSG.RankThreeCoreUniqueness.Helpers
 
-theorem action_invariant_subgroup_map_eq
-    {Actor Value : Type*} [Group Actor] [Group Value]
-    (action : Actor →* MulAut Value) (invariantGroup : Subgroup Value)
-    (hinvariant : ∀ actingElement : Actor, ∀ element ∈ invariantGroup,
-      action actingElement element ∈ invariantGroup) (actingElement : Actor) :
-    Subgroup.map (action actingElement : Value →* Value) invariantGroup = invariantGroup := by
-  apply le_antisymm
-  · rintro element ⟨preimage, hpreimage, rfl⟩
-    exact hinvariant actingElement preimage hpreimage
-  · intro element helement
-    refine ⟨action actingElement⁻¹ element, hinvariant actingElement⁻¹ element helement, ?_⟩
-    rw [map_inv]
-    exact MulAut.apply_inv_self _ _ _
-
 @[expose] def invariantQuotientActionHom
     {Actor Value : Type*} [Group Actor] [Group Value]
     (action : Actor →* MulAut Value) (invariantGroup : Subgroup Value)
@@ -30,7 +18,7 @@ theorem action_invariant_subgroup_map_eq
     (hinvariant : ∀ actingElement : Actor, ∀ element ∈ invariantGroup,
       action actingElement element ∈ invariantGroup) : Actor →* MulAut (Value ⧸ invariantGroup) where
   toFun actingElement := QuotientGroup.congr invariantGroup invariantGroup (action actingElement)
-    (action_invariant_subgroup_map_eq action invariantGroup hinvariant actingElement)
+    (Semidihedral.Principal.CoprimeFixedPoint.map_eq action invariantGroup hinvariant actingElement)
   map_one' := by
     ext element
     obtain ⟨preimage, rfl⟩ := QuotientGroup.mk'_surjective invariantGroup element
@@ -40,12 +28,12 @@ theorem action_invariant_subgroup_map_eq
     ext element
     obtain ⟨preimage, rfl⟩ := QuotientGroup.mk'_surjective invariantGroup element
     change (QuotientGroup.congr invariantGroup invariantGroup (action (first * second))
-        (action_invariant_subgroup_map_eq action invariantGroup hinvariant (first * second)))
+        (Semidihedral.Principal.CoprimeFixedPoint.map_eq action invariantGroup hinvariant (first * second)))
         ((QuotientGroup.mk' invariantGroup) preimage) =
       (QuotientGroup.congr invariantGroup invariantGroup (action first)
-        (action_invariant_subgroup_map_eq action invariantGroup hinvariant first))
+        (Semidihedral.Principal.CoprimeFixedPoint.map_eq action invariantGroup hinvariant first))
         ((QuotientGroup.congr invariantGroup invariantGroup (action second)
-          (action_invariant_subgroup_map_eq action invariantGroup hinvariant second))
+          (Semidihedral.Principal.CoprimeFixedPoint.map_eq action invariantGroup hinvariant second))
           ((QuotientGroup.mk' invariantGroup) preimage))
     rw [QuotientGroup.congr_mk', QuotientGroup.congr_mk', QuotientGroup.congr_mk', map_mul]
     rfl
@@ -60,7 +48,7 @@ theorem invariantQuotientActionHom_mk
       ((QuotientGroup.mk' invariantGroup) element) =
         (QuotientGroup.mk' invariantGroup) (action actingElement element) := by
   exact QuotientGroup.congr_mk' invariantGroup invariantGroup (action actingElement)
-    (action_invariant_subgroup_map_eq action invariantGroup hinvariant actingElement) element
+    (Semidihedral.Principal.CoprimeFixedPoint.map_eq action invariantGroup hinvariant actingElement) element
 
 theorem coprime_normal_quotient_fixed_lift
     {Actor Value : Type*} [Group Actor] [Group Value] [Finite Value]

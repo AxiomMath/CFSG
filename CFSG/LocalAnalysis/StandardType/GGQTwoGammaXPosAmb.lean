@@ -7,6 +7,14 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoTBWNormAmbInner
 import CFSG.LocalAnalysis.StandardType.GGQTwoDLeafNorm
 import CFSG.LocalAnalysis.StandardType.GGQTwoDFourLeafNorm
 import CFSG.LocalAnalysis.StandardType.GGQTwoTBWNormAmbResEvenD
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoLin
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -54,7 +62,8 @@ open CFSG CFSG.Assembly Module QTwoLin
       ¬ Nonempty (GGQTwoModel p Bs x y D L J K)) →
     ∀ {y : G} {K : Subgroup G}, GGNbr p B x D J y K →
     ∀ M : GGQTwoAmbModel p Bs x y L (L ⊔ K), ∀ e : Fin 5 ≃ M.ι,
-      (∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) → M.a = e 0 →
+      (∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) →
+      M.a = e 0 →
       Submodule.span (ZMod p) (insert M.xV (Set.range fun i : {k // k ≠ M.a} => M.coroot i)) = ⊤ →
       ∀ φ ∈ ggAutomizer ⊤ Bs,
         ggLin (p := p) M.model φ M.xV ∈ Submodule.span (ZMod p) {M.xV} →
@@ -66,28 +75,6 @@ open CFSG CFSG.Assembly Module QTwoLin
         π ⟨M.b, M.a_ne_b.symm⟩ ≠ ⟨M.b, M.a_ne_b.symm⟩ →
         (∀ i : {k // k ≠ M.a}, (i : M.ι) = e 1 → ((π i : {k // k ≠ M.a}) : M.ι) ≠ e 1) →
         φ ∈ ggAutomizer (Subgroup.normalizer (ggG0 p B x L D J : Set G)) Bs
-
-theorem ggQ2xa_x_stable {G : Type} [Group G] {Bs : Subgroup G} {x : G} (hx : x ∈ Bs)
-    {u : ↥Bs} (hu : Subgroup.zpowers (u : G) = Subgroup.zpowers x) {φ : MulAut ↥Bs}
-    (hφu : φ u ∈ Subgroup.zpowers u) :
-    φ ⟨x, hx⟩ ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
-  obtain ⟨r, hr⟩ := Subgroup.mem_zpowers_iff.mp hφu
-  have hxmem : x ∈ Subgroup.zpowers (u : G) := by
-    rw [hu]
-    exact Subgroup.mem_zpowers x
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxmem
-  have hux : (⟨x, hx⟩ : ↥Bs) = u ^ k := by
-    apply Subtype.ext
-    rw [Subgroup.coe_zpow, hk]
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨r, ?_⟩
-  calc (⟨x, hx⟩ : ↥Bs) ^ r = (u ^ k) ^ r := by rw [hux]
-    _ = u ^ (k * r) := (zpow_mul u k r).symm
-    _ = u ^ (r * k) := by rw [mul_comm]
-    _ = (u ^ r) ^ k := zpow_mul u r k
-    _ = (φ u) ^ k := by rw [hr]
-    _ = φ (u ^ k) := (map_zpow φ u k).symm
-    _ = φ ⟨x, hx⟩ := by rw [← hux]
 
 lemma ggQ2xa_model_mem_span {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {x y : G} {L H : Subgroup G} (M : GGQTwoAmbModel p Bs x y L H)
@@ -121,63 +108,6 @@ theorem ggQ2xa_bridge {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgro
     exact hw' _ hbspan
   rw [hDxy]
   exact (M.mem_closure_iff ((ψ * φ) b)).mpr hspan'
-
-private lemma ggQ2xa_F4_coxeter {ι : Type} [Fintype ι] [DecidableEq ι]
-    (N : CoxeterMatrix ι) (C : Matrix ι ι ℤ) (h : GGIntCartan N C)
-    (a : ι) (e : Fin 4 ≃ {k // k ≠ a})
-    (hC : (∀ i j : Fin 4, C (e i) (e j) = CartanMatrix.F₄ i j) ∨
-          (∀ i j : Fin 4, C (e i) (e j) = CartanMatrix.F₄ j i)) :
-    ∀ i j : Fin 4, N (e i) (e j) = CoxeterMatrix.F₄ i j := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    exact (CoxeterMatrix.diagonal N (e i)).trans
-      (CoxeterMatrix.diagonal CoxeterMatrix.F₄ i).symm
-  · have hne : (e i : ι) ≠ (e j : ι) := fun hh => hij (e.injective (Subtype.ext hh))
-    have h2 := h.2 (e i) (e j) hne
-    rcases hC with hC | hC <;>
-      (fin_cases i <;> fin_cases j <;>
-        (rcases h2 with ⟨hm, hcond⟩ | ⟨hm, hcond⟩ | ⟨hm, hcond⟩ | ⟨hm, hcond⟩ <;>
-          first
-            | (rw [hm]; decide +kernel)
-            | (exfalso; simp only [hC] at hcond; revert hcond; decide +kernel)))
-
-lemma ggQ2xa_D_succ_succ {k : ℕ} (hk : 2 ≤ k) (i j : Fin (2 * k)) :
-    CartanMatrix.D (2 * k + 1) i.succ j.succ = CartanMatrix.D (2 * k) i j := by
-  simp only [CartanMatrix.D, Matrix.of_apply]
-  rw [if_congr (show i.succ = j.succ ↔ i = j from
-    ⟨fun h => Fin.succ_injective (2 * k) h, fun h => by rw [h]⟩) rfl ?_]
-  rw [ite_eq_right (by omega : ¬ 2 * k + 1 ≤ 2), ite_eq_right (by omega : ¬ 2 * k ≤ 2)]
-  have hsi : (i.succ : Fin (2 * k + 1)).val = i.val + 1 := rfl
-  have hsj : (j.succ : Fin (2 * k + 1)).val = j.val + 1 := rfl
-  have h1 : (i.succ.val + 1 = j.succ.val ∧ j.succ.val + 2 < 2 * k + 1) ↔
-      (i.val + 1 = j.val ∧ j.val + 2 < 2 * k) := by
-    rw [hsi, hsj]
-    constructor <;> intro h <;> omega
-  have h2 : (j.succ.val + 1 = i.succ.val ∧ i.succ.val + 2 < 2 * k + 1) ↔
-      (j.val + 1 = i.val ∧ i.val + 2 < 2 * k) := by
-    rw [hsi, hsj]
-    constructor <;> intro h <;> omega
-  have h3 : (i.succ.val + 3 = 2 * k + 1 ∧
-      (j.succ.val + 2 = 2 * k + 1 ∨ j.succ.val + 1 = 2 * k + 1)) ↔
-      (i.val + 3 = 2 * k ∧ (j.val + 2 = 2 * k ∨ j.val + 1 = 2 * k)) := by
-    rw [hsi, hsj]
-    constructor <;> intro h <;> omega
-  have h4 : (j.succ.val + 3 = 2 * k + 1 ∧
-      (i.succ.val + 2 = 2 * k + 1 ∨ i.succ.val + 1 = 2 * k + 1)) ↔
-      (j.val + 3 = 2 * k ∧ (i.val + 2 = 2 * k ∨ i.val + 1 = 2 * k)) := by
-    rw [hsi, hsj]
-    constructor <;> intro h <;> omega
-  rw [if_congr h1 rfl (if_congr h2 rfl (if_congr h3 rfl (if_congr h4 rfl rfl)))]
-
-private lemma ggQ2xa_fin4_perm (π : Equiv.Perm (Fin 4)) (h0 : π 0 = 0) (h1 : π 1 = 1) :
-    π = 1 ∨ π = Equiv.swap (2 : Fin 4) 3 := by
-  revert π
-  decide +kernel
-
-private lemma ggQ2xa_one_ne_zero : (1 : ZMod 3) ≠ 0 := by decide
-
-private lemma ggQ2xa_neg_one : (-1 : ZMod 3) = 2 := by decide
 
 lemma ggQ2xa_tau_swap : ∀ i : Fin 6,
     (![6, 5, 4, 3, 1, 2] : Fin 6 → Fin 7)
@@ -213,7 +143,7 @@ theorem ggQ2_gammaX_of_noNbr (hLN : GGLNoncyclicInput) {G : Type} [Group G] [Fin
     simpa using h1
   have hgL : g ∈ Subgroup.normalizer (L : Set G) :=
     mem_normalizer_of_sstar' hI.2.2.2.2.2.2.1 (hLN G p B x L hI)
-      (CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem hgx)
+      (mem_normalizer_zpowers_of_mem hgx)
   refine mem_ggAutomizer_iff.mpr ⟨g, ?_, hgN, hφg⟩
   rw [hG0]
   exact hgL
@@ -265,7 +195,7 @@ theorem ggQ2_gammaX_of_ambModelRes (hLB : GGLBalanceInput) (hP : GGStdSubPrimeIn
   have hfix1 : ∀ v, (∀ g ∈ M.toLin.parab {k | k ≠ M.a}, g v = v) ↔
       v ∈ Submodule.span (ZMod 3) {M.xV} := M.fixed_lin
   have hxα : ∀ j : {k // k ≠ M.a}, M.root j M.xV = 0 :=
-    ggQ2g_alpha_fixed rfl M.toLin M.a M.xV hfix1
+    ggQ2gc_alpha_xV rfl M.toLin M.a M.xV hfix1
   have hxne : x ≠ 1 := hS.1.1.1.2.2.2.2.2.2.1.2.2.1
   have hx0 : M.xV ≠ 0 := by
     intro h
@@ -324,7 +254,7 @@ theorem ggQ2_gammaX_of_ambModelRes (hLB : GGLBalanceInput) (hP : GGStdSubPrimeIn
     by_cases hin : M.toLin.WeylInnerLeaf M.a
     · obtain ⟨c, hc0, w, hw, hTw⟩ :=
         ggQ2_tbwNormAmb_of_weylInnerLeaf hLB hP h5 hS rfl M hbas hin hψ hψx
-      refine ⟨Equiv.refl _, fun _ => 1, c, hc0, fun _ => ggQ2xa_one_ne_zero, fun i j => rfl, w, hw,
+      refine ⟨Equiv.refl _, fun _ => 1, c, hc0, fun _ => zmod3_one_ne_zero, fun i j => rfl, w, hw,
         fun i => ?_⟩
       simp only [Equiv.refl_apply, one_smul]
       exact hTw i
@@ -337,7 +267,7 @@ theorem ggQ2_gammaX_of_ambModelRes (hLB : GGLBalanceInput) (hP : GGStdSubPrimeIn
         · exact ggQ2_tbwNormAmb_of_dFourLeaf hLB hP h5 hS rfl M hind f hf hψ hψx
         · exact ggQ2_tbwNormAmb_of_dLeaf hLB hP h5 hS rfl M hind hn5 f hf hψ hψx
       obtain ⟨π, c, hc0, hπ, w, hw, hTw⟩ := hD
-      refine ⟨π, fun _ => 1, c, hc0, fun _ => ggQ2xa_one_ne_zero, fun i j => by rw [hπ i j], w, hw,
+      refine ⟨π, fun _ => 1, c, hc0, fun _ => zmod3_one_ne_zero, fun i j => by rw [hπ i j], w, hw,
         fun i => ?_⟩
       rw [one_smul]
       exact hTw i
@@ -452,7 +382,8 @@ theorem ggQ2_gammaX_of_ambModelRes (hLB : GGLBalanceInput) (hP : GGStdSubPrimeIn
           ·
             let e' : Fin (2 * k + 1) ≃ M.ι := e
             have hecart' : ∀ i j : Fin (2 * k + 1),
-                M.cartan (e' i) (e' j) = CartanMatrix.D (2 * k + 1) i j := hecart
+                M.cartan (e' i) (e' j) =
+                    (CartanMatrix.D (2 * k + 1)).submatrix Fin.rev Fin.rev i j := hecart
             have hcox' : M.toLin.coxeter = (ggCoxeterMatrixD (2 * k + 1)).reindex e' := hcox
             have he0' : M.a = e' ⟨0, by omega⟩ := he0
             let σf : Fin (2 * k) → {i : M.ι // i ≠ M.a} := fun i =>
@@ -474,10 +405,12 @@ theorem ggQ2_gammaX_of_ambModelRes (hLB : GGLBalanceInput) (hP : GGStdSubPrimeIn
                 have hσfj : (σf j : M.ι) = e' j.succ := rfl
                 exact ⟨j, Subtype.ext (by rw [hσfj, hj])⟩
             let σ : Fin (2 * k) ≃ {i : M.ι // i ≠ M.a} := Equiv.ofBijective σf hσf_bij
-            have hσ : ∀ i j, M.cartan (σ i) (σ j) = CartanMatrix.D (2 * k) i j := by
+            have hσ : ∀ i j, M.cartan (σ i) (σ j) =
+                (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j := by
               intro i j
               have h1 := hecart' i.succ j.succ
-              change M.cartan (e' i.succ) (e' j.succ) = CartanMatrix.D (2 * k) i j
+              change M.cartan (e' i.succ) (e' j.succ) =
+                  (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j
               rw [h1, ggQ2xa_D_succ_succ hk i j]
             obtain ⟨π', μ', hμ'0, hrel, hπσ, hμσ⟩ := ggQ2g_transport M.toLin M.a σ hσ hScaled
             have hπσv : ∀ i, ((π (σ i) : {k // k ≠ M.a}) : M.ι) =
@@ -552,7 +485,7 @@ theorem ggQ2_gammaX_of_ambModelRes (hLB : GGLBalanceInput) (hP : GGStdSubPrimeIn
               subst hk2
               obtain ⟨hμc, hπ1⟩ := ggQ2g_scaledD4 π' μ' hμ'0 hrel
               by_cases hπ0 : π' 0 = 0
-              · have hperm := ggQ2xa_fin4_perm π' hπ0 hπ1
+              · have hperm := ggQ2gk_perm4 π' hπ0 hπ1
                 have hπ' : π' = Equiv.swap (⟨2, by omega⟩ : Fin 4) ⟨3, by omega⟩ := by
                   rcases hperm with h | h
                   · exact absurd h hπ'ne
@@ -643,9 +576,9 @@ theorem ggQ2_gammaX_of_ambModelRes (hLB : GGLBalanceInput) (hP : GGStdSubPrimeIn
               rw [← htΦ, map_smul, hwy]
             have hscalar : ∀ s : ZMod 3, s ≠ 0 → s = 1 ∨ s = 2 := by
               intro s hs
-              rcases CFSG.LinearAlgebra.zmod_three_eq_one_or_neg_one s hs with h | h
+              rcases omm_sign_eq s hs with h | h
               · exact Or.inl h
-              · exact Or.inr (by rw [h]; exact ggQ2xa_neg_one)
+              · exact Or.inr (by rw [h]; exact lr7tl_neg_one)
             have hs0 : c * μ' ⟨0, by norm_num⟩ ≠ 0 := mul_ne_zero hc0 (hμ'0 _)
             have hs : c * μ' ⟨0, by norm_num⟩ = 1 ∨ c * μ' ⟨0, by norm_num⟩ = 2 := hscalar _ hs0
             have ht : t = 1 ∨ t = 2 := hscalar t ht0
@@ -673,10 +606,10 @@ theorem ggQ2_gammaX_of_ambModelRes (hLB : GGLBalanceInput) (hP : GGStdSubPrimeIn
               (c * μ' ⟨0, by norm_num⟩) • M.coroot (e' (ggg7_tau j))
             rw [← hσi, hΨσ i, hσπ]
         · obtain ⟨i, j, hij⟩ := ggQ2_no_F4_leaf M.coxeter M.isWeyl M.a f
-          exact absurd (ggQ2xa_F4_coxeter M.coxeter M.cartan M.isCartan M.a f
+          exact absurd (ggQ2gc_F4_coxeter M.coxeter M.cartan M.isCartan M.a f
             (Or.inl hf) i j) hij
         · obtain ⟨i, j, hij⟩ := ggQ2_no_F4_leaf M.coxeter M.isWeyl M.a f
-          exact absurd (ggQ2xa_F4_coxeter M.coxeter M.cartan M.isCartan M.a f
+          exact absurd (ggQ2gc_F4_coxeter M.coxeter M.cartan M.isCartan M.a f
             (Or.inr hf) i j) hij
 
 theorem ggQ2_gammaXPosNoModel_of_ambRes (hLN : GGLNoncyclicInput) (hLB : GGLBalanceInput)

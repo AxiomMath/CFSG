@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B2L34
 import CFSG.RankThree.PartOne.SPOR.I613Even
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma44bOrd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +36,7 @@ theorem commutator_eq_bot_of_evenLieType
   have hF := CFSG.ComponentClassification.CatLeaf.generalizedFitting_mulAut_eq_range hnc
   let e : S ≃* CFSG.generalizedFitting (MulAut S) :=
     (MonoidHom.ofInjective
-      (CFSG.ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hnc)).trans
+      (conj_injective_of_simple hnc)).trans
       (MulEquiv.subgroupCongr hF.symm)
   have : IsSimpleGroup (CFSG.generalizedFitting (MulAut S)) := e.symm.isSimpleGroup
   have hnonab : ∃ a b : CFSG.generalizedFitting (MulAut S), a * b ≠ b * a := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma513
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,18 +23,13 @@ theorem mem_center_of_conj_eq {a b : K} (h : (MulAut.conj a : MulAut K) = MulAut
     _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [h1]
     _ = (b⁻¹ * a) * g := by group
 
-theorem mul_conj_mul_inv (v : MulAut K) (a : K) :
-    v * MulAut.conj a * v⁻¹ = MulAut.conj (v a) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 theorem cover_conj_formula (hK : commutator K = ⊤) {Ŵ : Type*} [Group Ŵ] {π : Ŵ →* MulAut K}
     {ι : K →* Ŵ} (hc : IsThreeCover π ι) (w : Ŵ) (k : K) :
     ι (π w k) = w * ι k * w⁻¹ := by
   have key : ∀ a : K, ∃ a' : K, w * ι a * w⁻¹ = ι a' ∧ (π w a)⁻¹ * a' ∈ Subgroup.center K := by
     intro a
     have h1 : π (w * ι a * w⁻¹) = MulAut.conj (π w a) := by
-      rw [map_mul, map_mul, hc.conj, map_inv, mul_conj_mul_inv]
+      rw [map_mul, map_mul, hc.conj, map_inv, Fischer.mul_conj_mul_inv]
     obtain ⟨a', ha'⟩ := hc.inner _ (by rw [h1]; exact ⟨π w a, rfl⟩)
     refine ⟨a', ha'.symm, ?_⟩
     apply mem_center_of_conj_eq

@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3ZAdjSp
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCAdaptModel
 public import CFSG.ClassicalInvolution.WeakCT.DLWeakAgree
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -65,16 +67,6 @@ theorem wordVal_sp4Gen_rels : ∀ r ∈ sp4Rels, wordVal sp4Gen r = 1 := by
   revert r
   decide +kernel
 
-private theorem elt_mem_of_one_sp4 {n : ℕ} (H : Subgroup (StatedSp n (ZMod 3)))
-    (r : RootSubgroupIndex n) (h : elt r (1 : ZMod 3) ∈ H) (c : ZMod 3) : elt r c ∈ H := by
-  have hnat : ∀ k : ℕ, elt r (k : ZMod 3) ∈ H := by
-    intro k
-    induction k with
-    | zero => simp [elt_zero]
-    | succ k ih => rw [Nat.cast_succ, elt_add]; exact H.mul_mem ih h
-  rw [← ZMod.natCast_zmod_val c]
-  exact hnat _
-
 private theorem equivStatedSp_difference_sp4 {n : ℕ} {i j : Fin n} (hij : i ≠ j) (c : ZMod 3) :
     equivStatedSp n (ZMod 3) (differenceShortRootUnit hij c) = elt (.difference i j hij) c := by
   rw [elt, RootSubgroupIndex.hom_difference, differenceShortRootHom_apply, toAdd_ofAdd]
@@ -99,15 +91,15 @@ theorem sp4_closure_eq_top : Subgroup.closure (Set.range sp4Gen) = ⊤ := by
       rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, equivStatedSp_difference_sp4]
       fin_cases i <;> fin_cases j
       · exact absurd rfl hij
-      · exact elt_mem_of_one_sp4 H _ (hgen 2) c
-      · exact elt_mem_of_one_sp4 H _ (hgen 3) c
+      · exact Q3.Q3Z.elt_mem_of_one H _ (hgen 2) c
+      · exact Q3.Q3Z.elt_mem_of_one H _ (hgen 3) c
       · exact absurd rfl hij
     · intro c
       rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, equivStatedSp_positiveLong_sp4]
-      exact elt_mem_of_one_sp4 H _ (hgen 0) c
+      exact Q3.Q3Z.elt_mem_of_one H _ (hgen 0) c
     · intro c
       rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, equivStatedSp_negativeLong_sp4]
-      exact elt_mem_of_one_sp4 H _ (hgen 1) c
+      exact Q3.Q3Z.elt_mem_of_one H _ (hgen 1) c
   rw [eq_top_iff]
   intro x _
   obtain ⟨y, rfl⟩ := (equivStatedSp 2 (ZMod 3)).surjective x
@@ -115,9 +107,6 @@ theorem sp4_closure_eq_top : Subgroup.closure (Set.range sp4Gen) = ⊤ := by
     rw [hT]
     exact Subgroup.mem_top y
   exact hy
-
-theorem card_statedSp_two_zmod_three : Nat.card (StatedSp 2 (ZMod 3)) = 51840 :=
-  CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three
 
 theorem sp4_lift_of_card (h : Finite (PG 4 sp4Rels) ∧ Nat.card (PG 4 sp4Rels) ≤ 51840)
     {X : Type} [Group X] (x : Fin 4 → X) (hx : ∀ r ∈ sp4Rels, wordVal x r = 1) :
@@ -137,7 +126,7 @@ theorem sp4_lift_of_card (h : Finite (PG 4 sp4Rels) ∧ Nat.card (PG 4 sp4Rels) 
   have hbij : Function.Bijective p := by
     have := hfin
     refine hsurj.bijective_of_nat_card_le ?_
-    rw [card_statedSp_two_zmod_three]
+    rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three]
     exact hle
   let e : PG 4 sp4Rels ≃* StatedSp 2 (ZMod 3) := MulEquiv.ofBijective p hbij
   let q : PG 4 sp4Rels →* X := PresentedGroup.toGroup (f := x) (by
@@ -173,31 +162,19 @@ theorem sp4Gen_not_central (m : Fin 4) : sp4Gen m ∉ Subgroup.center (StatedSp 
 
 theorem sp4_ker_le_center {X : Type} [Group X] (θ : StatedSp 2 (ZMod 3) →* X) (m : Fin 4)
     (h1 : θ (sp4Gen m) ≠ 1) : θ.ker ≤ Subgroup.center (StatedSp 2 (ZMod 3)) := by
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple isQuasisimple_sp4_zmod
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy isQuasisimple_sp4_zmod
     θ.ker with h | h
   · exact h
   · exact absurd (MonoidHom.mem_ker.mp (h ▸ Subgroup.mem_top (sp4Gen m))) h1
 
 theorem sp4_hom_eq_one_of_gen {X : Type} [Group X] (θ : StatedSp 2 (ZMod 3) →* X) (m : Fin 4)
     (h : θ (sp4Gen m) = 1) : θ = 1 := by
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple isQuasisimple_sp4_zmod
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy isQuasisimple_sp4_zmod
     θ.ker with h1 | h1
   · exact absurd (h1 (MonoidHom.mem_ker.mpr h)) (sp4Gen_not_central m)
   · exact MonoidHom.ext fun x => MonoidHom.mem_ker.mp (h1 ▸ Subgroup.mem_top x)
 
 section Pair
-
-private theorem slMap_surjective_sp4 {K K' : Type} [Field K] [Field K'] (e : K ≃+* K') (m : ℕ) :
-    Function.Surjective (Matrix.SpecialLinearGroup.map e.toRingHom : SL(m, K) →* SL(m, K')) := by
-  intro b
-  refine ⟨Matrix.SpecialLinearGroup.map e.symm.toRingHom b, ?_⟩
-  apply Subtype.ext
-  ext i j
-  simp
-
-private theorem range_comp_of_surjective_sp4 {A B C : Type*} [Group A] [Group B] [Group C]
-    (g : B →* C) {f : A →* B} (hf : Function.Surjective f) : (g.comp f).range = g.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hf, Subgroup.map_top]
 
 theorem range_longBlock_eq_closure :
     (longBlock (ZMod 3) 2 1).range = Subgroup.closure {sp4Gen 0, sp4Gen 1} := by
@@ -251,11 +228,11 @@ theorem symplecticBlockPair_of_hom (hF : Nat.card F = 3) {X : Type} [Group X]
   · have := injective_comp_conj_longBlock (le_refl 2) θF hkerF ((1 : StatedSp 2 F)⁻¹) 1
     rwa [MonoidHom.comp_assoc] at this
   · rw [hconj, ← MonoidHom.range_comp, cL,
-      range_comp_of_surjective_sp4 _ (slMap_surjective_sp4 e.symm 2), MonoidHom.range_comp,
+      ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e.symm 2), MonoidHom.range_comp,
       range_longBlock_eq_closure, MonoidHom.map_closure, Set.image_pair]
     exact hU
   · rw [hconj, ← MonoidHom.range_comp, cS,
-      range_comp_of_surjective_sp4 _ (slMap_surjective_sp4 e.symm 2), MonoidHom.range_comp,
+      ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e.symm 2), MonoidHom.range_comp,
       range_shortBlock_eq_closure, MonoidHom.map_closure, Set.image_pair]
     exact hV
 

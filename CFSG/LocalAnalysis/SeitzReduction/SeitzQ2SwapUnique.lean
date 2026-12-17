@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2Diagonal
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapUnique
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -41,7 +44,7 @@ theorem iSup_map_conj_eq_of_isSimpleGroup {L D : Subgroup G} (hL : IsSimpleGroup
     intro l
     rw [hN, Subgroup.map_iSup]
     refine iSup_le fun g => ?_
-    rw [F4Pilot.map_conj_map_conj_toMonoidHom]
+    rw [Subgroup.map_conj_map_conj]
     exact le_iSup (fun g : L => D.map (MulAut.conj (g : G)).toMonoidHom) (l * g)
   have hnorm : (N.subgroupOf L).Normal := by
     refine ⟨fun n hn l => ?_⟩
@@ -141,7 +144,7 @@ theorem le_iSup_centralizerPerfectCore_of_swap (hset : StandardSetting G L)
       intro k
       rw [hC, CFSG.Quasithin.map_perfectCore, Subgroup.map_comap_eq_self_of_surjective hπs,
         CFSG.Quasithin.perfectCore_eq_self_of_perfect
-          (CFSG.SeitzReduction.commutator_subgroupOf_eq_self (hDL k) (hDperf k))]
+          (commutator_subgroupOf_self (hDL k) (hDperf k))]
     have hmap : (⨆ k, C k).map π = ⊤ := by
       rw [Subgroup.map_iSup]
       simp_rw [hi]
@@ -190,7 +193,7 @@ theorem conjugate_eq_of_swap_of_neighbours (hset : SeitzSetting G L)
         ≤ (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom :=
           map_mono hAle
       _ = G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom :=
-          F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 htG₀
+          mem_normalizer_iff_map.1 htG₀
   have hle : CFSG.conjugate (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom) h ≤
       G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom := by
     rw [CFSG.conjugate, Subgroup.map_sup]
@@ -251,8 +254,8 @@ theorem unique_of_swapFactors_of_neighbours (hset : SeitzSetting G L)
           Nat.card (CFSG.conjugate (G₁.map (MulAut.conj t).toMonoidHom) h) := by
         rw [← hBconj, Subgroup.card_map_of_injective (MulAut.conj _).injective]
         exact hcardA
-      refine hnorm h (F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hAA)
-        (F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hBB) ?_ ?_
+      refine hnorm h (mem_normalizer_iff_map.2 hAA)
+        (mem_normalizer_iff_map.2 hBB) ?_ ?_
       · exact LinearPilot.not_mem_centralizer_of_conj_le_centralizer hset hOut htC ht hpA hcardA
           _ (hBconj ▸ hAB)
       · exact LinearPilot.not_mem_centralizer_of_conj_le_centralizer hset hOut htC ht hpB hcardB
@@ -260,7 +263,7 @@ theorem unique_of_swapFactors_of_neighbours (hset : SeitzSetting G L)
     ·
       exfalso
       have hAB' : CFSG.conjugate (G₁.map (MulAut.conj t).toMonoidHom) h = CFSG.conjugate G₁ h :=
-        F4Pilot.map_conj_toMonoidHom_inj.1 (hBA'.trans hAA.symm)
+        Timmesfeld.RankOne.map_conj_inj.1 (hBA'.trans hAA.symm)
       rw [hAB'] at hAB
       exact hbA (by rw [← hpA, commutator_eq_bot_iff_le_centralizer.2 hAB])
   · exact conjugate_eq_of_swap_of_neighbours hset hOut htC ht hq h₁₂ hδ hsurj X D hXL hDX hDperf
@@ -320,7 +323,7 @@ theorem unique_of_swapFactors_of_neighbours_of_factorNormal (hset : SeitzSetting
     ∀ g : G, g⁻¹ * t * g ∈
         normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) →
       g ∈ normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) :=
-  unique_of_swapFactors_of_neighbours hset hOut (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+  unique_of_swapFactors_of_neighbours hset hOut (mem_centralizer_of_inf_eq_zpowers hKt)
     ht hq h₁₂ hδ hsurj X D hXL hDX hDperf hgen hE
     (nonSwap_of_factorNormal hset ht hKt hloc hq h₁₂ hδ hsurj)
 
@@ -341,7 +344,7 @@ theorem le_sup_map_conj_of_surj {t : G} {G₁ : Subgroup G}
     L ≤ G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom := by
   intro y hy
   obtain ⟨x, hx, rfl⟩ := hsurj y hy
-  exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨x, hx, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨x, hx, rfl⟩)
 
 theorem unique_of_swapFactors_of_neighbour (hset : SeitzSetting G L)
     (hOut : Group.IsSolvable (Outer L)) {t : G} (htC : t ∈ centralizer (L : Set G))
@@ -382,7 +385,7 @@ theorem unique_of_swapFactors_of_neighbour (hset : SeitzSetting G L)
         ≤ (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom).map (MulAut.conj (g : G)).toMonoidHom :=
           map_mono hE
       _ = G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom :=
-          F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 (le_normalizer (hLG₀ g.2))
+          mem_normalizer_iff_map.1 (le_normalizer (hLG₀ g.2))
 
 theorem false_of_swapFactors_of_neighbours (hset : SeitzSetting G L)
     (hOut : Group.IsSolvable (Outer L)) {t : G} (htC : t ∈ centralizer (L : Set G))
@@ -430,7 +433,7 @@ theorem false_of_coherent_swapParam_of_overlaps (hset : SeitzSetting G L)
     False := by
   have hL := isSimpleGroup_of_seitzSetting hset
   obtain ⟨hq, h₁₂, hδ, hsurj, hpiece⟩ := isQuasisimple_iSup_fst P hL O ν hOν hOperf hpair hgen
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   exact false_of_swapFactors_of_neighbours hset hOut htC ht hq h₁₂ hδ hsurj X O hXL hOX hOperf hgen
     (fun k => (hM k).trans_le (hpiece k)) (nonSwap_of_factorNormal hset ht hKt hloc hq h₁₂ hδ hsurj)
 

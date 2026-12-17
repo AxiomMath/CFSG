@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.Involutions
 public import CFSG.GH74.GLS.IVK.L2.Transport
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -12,17 +13,6 @@ open Subgroup Matrix CFSG CFSG.GorensteinWalter CFSG.ABGLocalTools CFSG.ABGDGrou
 section L114
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem exists_eps_mod_four_of_odd {q : ℕ} (hq : Odd q) :
-    ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ (q : ℤ) ≡ ε [ZMOD 4] := by
-  obtain ⟨k, hk⟩ := hq
-  by_cases h : k % 2 = 0
-  · refine ⟨1, Or.inl rfl, ?_⟩
-    unfold Int.ModEq
-    omega
-  · refine ⟨-1, Or.inr rfl, ?_⟩
-    unfold Int.ModEq
-    omega
 
 theorem ne_two_of_card_eq_prime_pow (hF : L2Field F) {p n : ℕ} (hq : Nat.card F = p ^ n) : p ≠ 2 := by
   rintro rfl

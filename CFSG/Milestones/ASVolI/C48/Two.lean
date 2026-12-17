@@ -3,6 +3,10 @@ module
 public import CFSG.Milestones.ASVolI.C48.Lin
 public import CFSG.Quasithin.Background.C48AsmLineStep
 public import CFSG.Milestones.ASVolI.C4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,19 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 section Groups
 
 variable {G : Type} [Group G]
-
-theorem burnsideC48_le_normalizer {P X : Subgroup G}
-    (h : ∀ p ∈ P, ∀ x ∈ X, p * x * p⁻¹ ∈ X) : P ≤ Subgroup.normalizer (X : Set G) := by
-  intro p hp
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h p hp y, fun hy => ?_⟩
-  have h1 := h p⁻¹ (P.inv_mem hp) _ hy
-  rwa [show p⁻¹ * (p * y * p⁻¹) * p⁻¹⁻¹ = y by group] at h1
-
-theorem burnsideC48_omegaOneCenterOf_le (X : Subgroup G) :
-    CFSG.Quasithin.omegaOneCenterOf X ≤ X :=
-  (Subgroup.closure_le X).mpr fun _ hx => (Subgroup.mem_inf.mp hx.1).1
 
 theorem burnsideC48_natural_irred {K W X : Subgroup G} {N : Subgroup ↥K} {F : Type} [Field F]
     {α : ↥K →* ↥(CFSG.Open.StatedSL 3 F)} {β : ↥W →* Multiplicative (Fin 3 → F)}
@@ -204,7 +195,7 @@ theorem burnsideC48_theta {K W Q : Subgroup G} {N₀ : Subgroup ↥K} {F F' : Ty
   have hX : ∀ j, (θ j).ker.map W.subtype = ⊥ ∨ (θ j).ker.map W.subtype = W := by
     intro j
     refine burnsideC48_natural_irred h (Subgroup.map_subtype_le _) ?_
-    refine burnsideC48_le_normalizer fun k hk y hy => ?_
+    refine le_normalizer_of_conj fun k hk y hy => ?_
     obtain ⟨w, hw, rfl⟩ := hy
     have hz : k * (w : G) * k⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp (hKW hk) w).mp w.2
     refine ⟨⟨_, hz⟩, ?_, rfl⟩
@@ -298,7 +289,7 @@ theorem burnsideC48_prod_equiv {V V₁ V₂ : Subgroup G} (hV : V = V₁ ⊔ V�
       exact Prod.ext (Subtype.ext h2) (Subtype.ext h3)
     · have hv : (v : G) ∈ ((V₁ ⊔ V₂ : Subgroup G) : Set G) := hV ▸ v.2
       rw [Subgroup.coe_mul_of_left_le_normalizer_right V₁ V₂
-        (C48.le_normalizer_of_le_centralizer fun x hx => Subgroup.mem_centralizer_iff.mpr
+        (le_normalizer_of_le_centralizer_ch615 fun x hx => Subgroup.mem_centralizer_iff.mpr
           fun y hy => hab _ (hV₂ hy) _ (hV₁ hx))] at hv
       obtain ⟨a, ha, b, hb, hab'⟩ := hv
       exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab'⟩
@@ -399,7 +390,7 @@ theorem burnsideC48_c48Case1_of_twoLines {H R M L V K V₁ V₂ : Subgroup G}
   obtain ⟨⟨n', F', _, _, α', -, ⟨hα's, -⟩, hsum⟩, -⟩ := h134
   have hWQ : ∀ {W : Subgroup G}, W ≤ ⁅omegaOneCenterOf (pCoreOf 2 (K ⊔ R)), K⁆ →
       W ≤ c134Q (K ⊔ R) K := fun hW =>
-    hW.trans (Subgroup.commutator_mono (burnsideC48_omegaOneCenterOf_le _) le_rfl)
+    hW.trans (Subgroup.commutator_mono (LocalAnalysis.RankThreeUC.S15.omegaOneCenterOf_le_subgroup _) le_rfl)
   have hβ₁i : Function.Injective β₁ := by
     rw [← MonoidHom.ker_eq_bot_iff, hns₁.2.2.2.2.1, Subgroup.bot_subgroupOf]
   have hβ₂i : Function.Injective β₂ := by
@@ -457,7 +448,7 @@ theorem burnsideC48_c48Case1_of_twoLines {H R M L V K V₁ V₂ : Subgroup G}
   let U : Subgroup G := ((V₂.subgroupOf W₂).map τ').map W₁.subtype
   have hUW : U ≤ W₁ := Subgroup.map_subtype_le _
   have hUN : K ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (U : Set G) := by
-    refine burnsideC48_le_normalizer fun p hp y hy => ?_
+    refine le_normalizer_of_conj fun p hp y hy => ?_
     obtain ⟨_, ⟨x, hx, rfl⟩, rfl⟩ := hy
     have hpK : p ∈ K := hp.1
     have hpN₂ : p ∈ Subgroup.normalizer (V₂ : Set G) := (hP ▸ hp).2
@@ -514,9 +505,9 @@ theorem burnsideC48_c48Case1_of_twoLines {H R M L V K V₁ V₂ : Subgroup G}
   have hRV₁ : R ≤ Subgroup.centralizer (V₁ : Set G) := hRV.trans (Subgroup.centralizer_le hV₁)
   have hRV₂ : R ≤ Subgroup.centralizer (V₂ : Set G) := hRV.trans (Subgroup.centralizer_le hV₂)
   have hLR₁ : L ⊔ R ≤ Subgroup.normalizer (V₁ : Set G) :=
-    sup_le (hLn hl1) (C48.le_normalizer_of_le_centralizer hRV₁)
+    sup_le (hLn hl1) (le_normalizer_of_le_centralizer_ch615 hRV₁)
   have hLR₂ : L ⊔ R ≤ Subgroup.normalizer (V₂ : Set G) :=
-    sup_le (hLn hl2) (C48.le_normalizer_of_le_centralizer hRV₂)
+    sup_le (hLn hl2) (le_normalizer_of_le_centralizer_ch615 hRV₂)
   have hconj : ∀ a ∈ L ⊔ R, ∀ u v : ↥V, (v : G) = a * u * a⁻¹ →
       (((e.symm v).1 : ↥V₁) : G) = a * ((e.symm u).1 : G) * a⁻¹ ∧
         (((e.symm v).2 : ↥V₂) : G) = a * ((e.symm u).2 : G) * a⁻¹ := by
@@ -625,7 +616,7 @@ theorem burnsideC48_c48Case1_of_twoLines {H R M L V K V₁ V₂ : Subgroup G}
         (moduleAct false ((α a : GL (Fin 2) F))).mulVec (Multiplicative.toAdd (β u) i) := by
     intro a u v huv i
     obtain ⟨hc1, hc2⟩ := hconj a a.2 u v huv
-    obtain ⟨l, hl, r, hr, hlr⟩ := C48.exists_mul_of_mem_sup hLR a.2
+    obtain ⟨l, hl, r, hr, hlr⟩ := mem_sup_prod hLR a.2
     show _ = ((α a : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec _
     fin_cases i
     · show Multiplicative.toAdd (β v) 0 = ((α a : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec

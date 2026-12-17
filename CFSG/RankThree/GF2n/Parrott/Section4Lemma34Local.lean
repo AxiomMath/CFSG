@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.Section4Defs
 public import CFSG.RankThree.GF2n.Parrott.QuadraticV
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,39 +15,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G}
 
 section Basic
-
-omit [Finite G] in
-theorem lemma34_exists_mul_of_mem_sup {A E : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (E : Set G)) {x : G} (hx : x ∈ A ⊔ E) :
-    ∃ a ∈ A, ∃ e ∈ E, x = a * e := by
-  have hEN : E ≤ Subgroup.normalizer (E : Set G) := Subgroup.le_normalizer
-  have hxN : x ∈ Subgroup.normalizer (E : Set G) := sup_le hA hEN hx
-  have h1 : (⟨x, hxN⟩ : ↥(Subgroup.normalizer (E : Set G))) ∈
-      A.subgroupOf (Subgroup.normalizer (E : Set G)) ⊔
-        E.subgroupOf (Subgroup.normalizer (E : Set G)) := by
-    rw [← Subgroup.subgroupOf_sup hA hEN]
-    exact hx
-  obtain ⟨a, ha, e, he, hae⟩ := Subgroup.mem_sup_of_normal_right.mp h1
-  exact ⟨(a : G), ha, (e : G), he, (congrArg Subtype.val hae).symm⟩
-
-omit [Finite G] in
-theorem lemma34_eq_one_or_eq_of_mem_zpowers {x : G} (hz : orderOf z = 2)
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hk' : z ^ (k % 2) = z ^ k := by
-    have := zpow_mod_orderOf z k
-    rwa [hz] at this
-  have hmod : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases hmod with h0 | h1
-  · left
-    rw [← hk', h0, zpow_zero]
-  · right
-    rw [← hk', h1, zpow_one]
-
-omit [Finite G] in
-theorem lemma34_conj_mem_J {g j : G} (hg : g ∈ H z) (hj : j ∈ J z) : g * j * g⁻¹ ∈ J z :=
-  Subgroup.mem_subgroupOf.mp ((J_subgroupOf_normal z).conj_mem ⟨j, J_le_H hj⟩
-    (Subgroup.mem_subgroupOf.mpr hj) ⟨g, hg⟩)
 
 theorem lemma34_mem_normalizer_conj_iff {A : Type*} [Group A] {Ebar S : Subgroup A} {c a : A}
     (hS : ∀ s, s ∈ S ↔ c⁻¹ * s * c ∈ Ebar) :
@@ -131,8 +100,8 @@ theorem commutator_mem_of_mem_J_sup (h : Tim79a.ParrottHyp z) {E : Subgroup G}
     (Subgroup.mem_normalizer_iff.mp (hJN hj) e).mp he
   have hconj' : ∀ j ∈ J z, ∀ e ∈ E, j⁻¹ * e * j ∈ E := fun j hj e he => by
     simpa using hconj j⁻¹ ((J z).inv_mem hj) e he
-  obtain ⟨j, hj, e, he, rfl⟩ := lemma34_exists_mul_of_mem_sup hJN hr
-  obtain ⟨j', hj', e', he', rfl⟩ := lemma34_exists_mul_of_mem_sup hJN hs
+  obtain ⟨j, hj, e, he, rfl⟩ := mem_sup_decomp hJN hr
+  obtain ⟨j', hj', e', he', rfl⟩ := mem_sup_decomp hJN hs
   have hX : (j'⁻¹ * e * j') * e' * ((j⁻¹ * e' * j) * e)⁻¹ ∈ E :=
     E.mul_mem (E.mul_mem (hconj' j' hj' e he) he')
       (E.inv_mem (E.mul_mem (hconj' j hj e' he') he))
@@ -150,7 +119,7 @@ theorem mul_self_mem_of_mem_J_sup (h : Tim79a.ParrottHyp z) {E : Subgroup G}
   have hzE : z ∈ E := hE.2.2.1 ⟨z_mem_J h, z_centralizes_J h⟩
   have hconj' : ∀ j ∈ J z, ∀ e ∈ E, j⁻¹ * e * j ∈ E := fun j hj e he => by
     simpa using (Subgroup.mem_normalizer_iff.mp (hJN ((J z).inv_mem hj)) e).mp he
-  obtain ⟨j, hj, e, he, rfl⟩ := lemma34_exists_mul_of_mem_sup hJN hr
+  obtain ⟨j, hj, e, he, rfl⟩ := mem_sup_decomp hJN hr
   have hjj : j * j ∈ E := Subgroup.zpowers_le.mpr hzE (sq_mem_zpowers_z h hj)
   have hid : j * e * (j * e) = (j * j) * ((j⁻¹ * e * j) * e) := by group
   rw [hid]
@@ -160,7 +129,7 @@ omit [Finite G] in
 theorem exists_commutator_eq_z (h : Tim79a.ParrottHyp z) {E : Subgroup G} (hE : IsParrottE z E)
     {r : G} (hr : r ∈ J z ⊔ E) (hrE : r ∉ E) : ∃ e ∈ E, ⁅r, e⁆ = z := by
   have hJN := J_le_normalizer_of_isParrottE h hE
-  obtain ⟨j, hj, e', he', rfl⟩ := lemma34_exists_mul_of_mem_sup hJN hr
+  obtain ⟨j, hj, e', he', rfl⟩ := mem_sup_decomp hJN hr
   obtain ⟨hEH, -, hZE, hEab, -, -, hEC, -⟩ := hE
   have hjE : j ∉ E := fun hjE => hrE (E.mul_mem hjE he')
   have hjC : j ∉ Subgroup.centralizer ((E ⊓ J z : Subgroup G) : Set G) := fun hC =>
@@ -171,7 +140,7 @@ theorem exists_commutator_eq_z (h : Tim79a.ParrottHyp z) {E : Subgroup G} (hE : 
   refine ⟨f, hf.1, ?_⟩
   have hne1 : ⁅j, f⁆ ≠ 1 := fun h1 => hfj (commutatorElement_eq_one_iff_mul_comm.mp h1).symm
   have hjf : ⁅j, f⁆ = z := by
-    rcases lemma34_eq_one_or_eq_of_mem_zpowers h.1 (commutator_mem_zpowers_z h hj hf.2) with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.1 (commutator_mem_zpowers_z h hj hf.2) with h1 | h1
     · exact absurd h1 hne1
     · exact h1
   have he'f : e' * f = f * e' :=
@@ -187,7 +156,7 @@ theorem commutator_eq_z_of_isConj (h : Tim79a.ParrottHyp z) {E : Subgroup G}
     (hE : IsParrottE z E) (hJ : ∀ j ∈ J z, j ∉ Subgroup.zpowers z → ¬ IsConj z j)
     {r e : G} (hr : r ∈ J z ⊔ E) (he : e ∈ E) (hc : IsConj z ⁅r, e⁆) : ⁅r, e⁆ = z := by
   have hJN := J_le_normalizer_of_isParrottE h hE
-  obtain ⟨j, hj, e', he', rfl⟩ := lemma34_exists_mul_of_mem_sup hJN hr
+  obtain ⟨j, hj, e', he', rfl⟩ := mem_sup_decomp hJN hr
   have hEH : E ≤ H z := hE.1
   have hEab := hE.2.2.2.1
   have he'e : e' * e = e * e' :=
@@ -200,12 +169,12 @@ theorem commutator_eq_z_of_isConj (h : Tim79a.ParrottHyp z) {E : Subgroup G}
   have hJmem : ⁅j, e⁆ ∈ J z := by
     have h3 : ⁅j, e⁆ = j * (e * j⁻¹ * e⁻¹) := by simp only [commutatorElement_def]; group
     rw [h3]
-    exact (J z).mul_mem hj (lemma34_conj_mem_J (hEH he) ((J z).inv_mem hj))
+    exact (J z).mul_mem hj (conj_mem_J_of_mem_H (hEH he) ((J z).inv_mem hj))
   rw [h2] at hc ⊢
   by_contra hne
   have hnot : ⁅j, e⁆ ∉ Subgroup.zpowers z := by
     intro hmem
-    rcases lemma34_eq_one_or_eq_of_mem_zpowers h.1 hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.1 hmem with h1 | h1
     · rw [h1] at hc
       have := isConj_one_left.mp hc
       rw [this] at h

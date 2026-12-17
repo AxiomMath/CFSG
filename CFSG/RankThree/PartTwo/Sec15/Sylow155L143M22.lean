@@ -32,7 +32,7 @@ theorem l143Rows_M22 :
     rw [Sylow.card_eq_multiplicity, hfac]
     norm_num
   have hy3 : y ^ 3 = 1 :=
-    (CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.mp
+    (PartOne.Sec9B.isElementaryAbelian_iff_forall.mp
       (CFSG.RankThree.PartTwo.KFacts.KP4.m22_isElementaryAbelian ⟨MulEquiv.refl _⟩ hP9)).2 y
       (hP (Subgroup.mem_zpowers y))
   refine ⟨hy3, ?_⟩

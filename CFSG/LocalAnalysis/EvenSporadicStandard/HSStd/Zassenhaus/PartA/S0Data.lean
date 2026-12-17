@@ -174,3 +174,15 @@ open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer CFSG.Certificates.Native
 @[noinline, expose] def s0OK : Bool := basicOK && classesOK && yOK && kOK && aOK && tableOK
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S0
+
+end
+
+namespace CertificateChecks.KernelMisc.HS100.S0
+open CFSG.EvenSporadicStandard.HSStd
+open CFSG.EvenSporadicStandard.HSStd.Zassenhaus
+open CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S0
+set_option maxRecDepth 400000
+
+public theorem keysOK : ∀ p ∈ keys, p < 100 := by decide
+
+end CertificateChecks.KernelMisc.HS100.S0

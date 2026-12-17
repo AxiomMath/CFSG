@@ -257,7 +257,7 @@ public theorem corollary85Conclusion_of_data
   let F : Subgroup X := centralizerTwoPrimeResidual Y
   let N : Subgroup X := Subgroup.normalizer (Y : Set X)
   have hFC : F ≤ Subgroup.centralizer (Y : Set X) := by
-    simpa [F] using centralizerTwoPrimeResidual_le_ambientCentralizer Y
+    simpa [F] using centralizerTwoPrimeResidual_le_centralizer Y
   have hFleN : F ≤ N := by
     exact hFC.trans (centralizer_le_normalizer Y)
   have hFnormal : (F.subgroupOf N).Normal := by
@@ -378,7 +378,7 @@ public theorem Proposition84Statement.corollary85_II4
     intro y hy
     exact Subgroup.mem_centralizer_singleton_iff.mp (hYDt hy).2
   have hFleN : centralizerTwoPrimeResidual Y ≤ N :=
-    (centralizerTwoPrimeResidual_le_ambientCentralizer Y).trans
+    (centralizerTwoPrimeResidual_le_centralizer Y).trans
       (centralizer_le_normalizer Y)
   obtain ⟨PSyl, hSdef⟩ := hSsylow
   have hSp : IsPGroup 2 S := by
@@ -489,7 +489,7 @@ public theorem Proposition84Statement.corollary85_II4
         (Subgroup.closure
           {x : D | rightConjugateElem (x : N) tn = (x : N)⁻¹}).Normal := by
       simpa using PFchapter1section1.lemma_b tn D hA1.involution_t hA1.D_odd
-        (hypothesisA1_t_mem_normalizer_D H D Q tn hA1)
+        (PFchapter1section1.proposition_5_involution_t_mem_normalizer_D H D Q tn hA1)
     rw [hclosure_eq]
     exact hclosure_normal
   have hVeq : V = peterfalviV D tn := by
@@ -601,9 +601,9 @@ public theorem Proposition84Statement.corollary85_II4
         intro p hp
         exact hPV hp) hPlocal_ne hKne hfixedLocal
   have hPcard : Nat.card Plocal = Nat.card P :=
-    natCard_subgroupOf_eq P N hPleN
+    rankThree_card_subgroupOf_eq P N hPleN
   have hKcardAmbient : Nat.card K = Nat.card d.J :=
-    natCard_subgroupOf_eq d.J N hJleN
+    rankThree_card_subgroupOf_eq d.J N hJleN
   have hn : d.n = Nat.card P := by
     have hsub : 2 ^ d.n - 1 = 2 ^ Nat.card P - 1 := by
       calc

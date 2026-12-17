@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd14Mid
 public import CFSG.Quasithin.EmptyFaithful.SBd9Glue
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,6 +40,6 @@ theorem le_normalizer_of_eq_center {G : Type} [Group G] {V₁ I L : Subgroup G}
   intro g hg
   rw [hV]
   exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨hNL hg, S153F.mem_normalizer_centralizer_of_mem_normalizer (hNL hg)⟩
+    ⟨hNL hg, mem_normalizer_centralizer_of_mem_normalizer (hNL hg)⟩
 
 end CFSG.Quasithin.SBd14

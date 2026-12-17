@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148MInd
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJRes2ProofImg
 import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -71,7 +73,7 @@ theorem card_img148_of_le {E : Subgroup G} (hA3 : ∀ a ∈ A, a ^ 3 = 1) (hEA :
   rw [card_map_eq_of_ker148 fun x hx h1 => ?_]
   · exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hEA.trans le_sup_right)).toEquiv
   · rw [mk'_ker148_eq_one_iff] at h1
-    exact Subtype.ext (eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) h1
+    exact Subtype.ext (eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) h1
       (k := 1) (by rw [pow_one]; exact hA3 _ (hEA (Subgroup.mem_subgroupOf.mp hx))))
 
 theorem img148_hyperplane_max (hA : Late.IsE27 A) {E : Subgroup G} (hE : IsHyperplane A E) :
@@ -149,7 +151,7 @@ theorem img148_deltaZero_le_sup_centPre148 (hA : Late.IsE27 A) {LB : Subgroup G 
   have hRM : R ≤ Y ⊔ A := hRY.trans le_sup_left
   have hRJ := img148_le_normalizer_of_component hA hR hJc hjJ hjA hjZ
   have hRA : img148 A Y R ≤ ⁅img148 A Y R, img148 A Y A⁆ := by
-    rw [← HJRes2.img148_commutator_eq hRM le_sup_right, ← hR.2]
+    rw [← Item148PtRes.img148_commutator hRM le_sup_right, ← hR.2]
   have hRE : img148 A Y R ≤
       Subgroup.centralizer (img148 A Y E : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
     img148_le_centralizer (hRYE.trans inf_le_right)

@@ -34,7 +34,7 @@ theorem fieldOnComponentOuter_of_residuals
     (hSpor : FOC.FieldInnerSpor) (hExc : FOC.FieldInnerExc) : FieldOnComponentOuter :=
   fieldOnComponentOuter_of_cases hbridge h68 (FOC.sectionProviderK_listNative hSLB)
     FOC.fieldInnerAlt hSpor
-    (fun t ℓ ht => FOC.fieldInnerLie_classical FOCD.defInnerComponent FOCD.defOuterComponent t
+    (fun t ℓ ht => FOC.fieldInnerLie_classical CFSG.RankThree.PartOne.FOCD.defInnerComponent_of_certs CFSG.RankThree.PartOne.FOCD.defOuterComponent_of_certs t
       ℓ ht)
     hExc FOC.fieldInnerCenter
 

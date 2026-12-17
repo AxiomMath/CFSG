@@ -74,7 +74,7 @@ theorem card_center_eq_one_or_three (h : Hyp711 V H E) {X : Type} [Group X]
     Nat.card (Subgroup.center X) = 1 ∨ Nat.card (Subgroup.center X) = 3 := by
   have : Finite X := Finite.of_surjective φ hφ.surjective
   have hO2 : CFSG.pCore 2 X = ⊥ := pCore_eq_bot_of_isBarMap hφ
-  have hodd : Odd (Nat.card (Subgroup.center X)) := CFSG.Quasithin.A36A.odd_card_center hO2
+  have hodd : Odd (Nat.card (Subgroup.center X)) := SteinbergCD.odd_card_center_of_pCore_eq_bot hO2
   let π : X →* alternatingGroup (Fin 6) :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))
   have hπ : Function.Surjective π :=

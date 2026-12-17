@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKNormalComp
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Coprime
 import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2NonsplitGen.Lift
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiFact36Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -29,9 +30,9 @@ private theorem commute_conj_maps_fap [Finite (MulAut W)]
     have hcl : l * c = c * l := Subgroup.mem_centralizer_iff.mp (hCZ hc) l hl
     exact Commute.map hcl.symm (MulAut.conj s)
   · refine CFSG.ComponentClassification.GrSLit.HeKN.commute_of_components
-      (CFSG.ComponentClassification.GrSLit.HeKN.map_conj_le (D := Y) (K := L) hLY
+      (conj_le_s4c2 (D := Y) (K := L) hLY
         (hSY hs))
-      (CFSG.ComponentClassification.GrSLit.HeKN.map_conj_le (D := Y) (K := L) hLY
+      (conj_le_s4c2 (D := Y) (K := L) hLY
         (hSY ht))
       (CFSG.ComponentClassification.GrSLit.HeKN.isComponent_map_conj (D := Y) (K := L) hLc
         ⟨s, hSY hs⟩)
@@ -46,12 +47,12 @@ private theorem image_conj_conjSet_fap {G : Type} [Group G] (C S : Subgroup G) {
   constructor
   · rintro ⟨y, ⟨s, hs, hy⟩, rfl⟩
     exact ⟨u * s, S.mul_mem hu hs, by
-      rw [← CFSG.ComponentClassification.GrSLit.HeKN.map_conj_map_conj C u s]
+      rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul C u s]
       exact Subgroup.mem_map_of_mem (MulAut.conj u).toMonoidHom hy⟩
   · rintro ⟨s, hs, hx⟩
     refine ⟨(MulAut.conj u⁻¹).toMonoidHom x,
       ⟨u⁻¹ * s, S.mul_mem (S.inv_mem hu) hs, ?_⟩, ?_⟩
-    · rw [← CFSG.ComponentClassification.GrSLit.HeKN.map_conj_map_conj C u⁻¹ s]
+    · rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul C u⁻¹ s]
       exact Subgroup.mem_map_of_mem (MulAut.conj u⁻¹).toMonoidHom hx
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
@@ -100,7 +101,7 @@ private theorem pow_card_of_mem_closure_fap {G : Type} [Group G] {C S : Subgroup
     have hcp : c ^ Nat.card C = 1 :=
       orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard C hc)
     rw [← map_pow (MulAut.conj s).toMonoidHom, hcp, map_one]
-  exact pow_eq_one_of_mem_closure hpair hn hx
+  exact pow_eq_one_of_mem_closure_of_pairwise_commute hpair hn hx
 
 theorem GomiFact36Hyp.eq_bot_of_fixV_le [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {Y S L : Subgroup (MulAut W)} (h : GomiFact36Hyp Y S L) {C : Subgroup (MulAut W)}

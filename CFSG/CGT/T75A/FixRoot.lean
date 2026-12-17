@@ -26,7 +26,7 @@ theorem exists_sylow_center_conj {D : Type*} [Group D] [Finite D] (S : Sylow 2 D
 
 theorem benderBorel_of_model {D : Type} [Group D] [Finite D] {f : ℕ} (hf : 2 ≤ f)
     (hD : StatedClassicalModel D .PSU 3 2 f) : fusionBenderBorel D (2 ^ f) 3 := by
-  obtain ⟨e⟩ := exists_psu3_of_statedClassicalModel hf hD
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hf hD
   have : Finite (CFSG.Open.PSU3 2 f) := Finite.of_equiv D e.toEquiv
   exact (bender_psu3_borel_full f hf).map_mulEquiv e.symm
 
@@ -76,7 +76,7 @@ theorem fix_sylowCenter {D : Type} [Group D] [Finite D] {f : ℕ} (hf : 2 ≤ f)
     (hαT : ∀ x ∈ sylowCenter (S : Subgroup D), α x ∈ sylowCenter (S : Subgroup D)) :
     ∀ x ∈ sylowCenter (S : Subgroup D), α x = x := by
   have hαS := map_sylow_of_center hf hD α hαT
-  obtain ⟨e⟩ := exists_psu3_of_statedClassicalModel hf hD
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hf hD
   intro x hx
   obtain ⟨hxS, hxc⟩ := mem_sylowCenter.1 hx
   exact CFSG.Timmesfeld.Bridge.Asc72.YU3.fix_center_of_mulEquiv_psu3 hf e S α hαα hαS hxS

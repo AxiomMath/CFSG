@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Schreier.TitsCentral
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ExcTitsGroup
 public import CFSG.Certificates.Kernel.Spor.RawTreeDefs
 public import CFSG.Sporadic.Schreier.TitsInvCheckInputs
+import Certificates.Kernel.Sporadic.Tits.Final2268
 
 public section
 
@@ -18,7 +19,7 @@ theorem prodH_rep {a b c d e : ℕ} (ha : a < titsHLevels[0]!.pts.size)
     (hd : d < titsHLevels[3]!.pts.size) (he : e < titsHLevels[4]!.pts.size) :
     ∃ g ∈ titsH, Rep 1755 (prod5 1755 titsHLevels a b c d e) g := by
   have hA := titsH_chainArrays
-  have hF := chainCheckFacts titsLocalChains_check.1
+  have hF := chainCheckFacts KernelSpor.Tits2268.chains.1
   have hQ := titsQH_facts.1
   have h5 : titsQH.baseCount = 5 := by
     show (finList 1755 titsHBase).length = 5

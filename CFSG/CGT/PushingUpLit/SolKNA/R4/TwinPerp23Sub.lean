@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscBSCModel
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12Coprime
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,15 +31,6 @@ theorem mk_eq_one_iff {C : Subgroup Y} {x : Y} (hx : x ∈ C) :
     have : y = ⟨x, hx⟩ := Subtype.ext hyx
     rw [this] at hy
     exact (QuotientGroup.eq_one_iff _).mpr hy
-
-theorem le_normalizer_of_conj {G : Type*} [Group G] {A H : Subgroup G}
-    (h : ∀ a ∈ A, ∀ x ∈ H, a * x * a⁻¹ ∈ H) : A ≤ Subgroup.normalizer (H : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h a ha x hx, fun hx => ?_⟩
-  have := h a⁻¹ (A.inv_mem ha) _ hx
-  simpa [mul_assoc] using this
 
 theorem isPGroup_map_of_pow {A Q : Type*} [Group A] [Group Q] (π : A →* Q) (H : Subgroup A)
     (h : ∀ a ∈ H, ∃ k : ℕ, π (a ^ 2 ^ k) = 1) : IsPGroup 2 (H.map π) := by
@@ -126,7 +118,7 @@ theorem tightInO2_of_trans {z : Y} {K K' W : Subgroup Y}
     exact ⟨k, (hmk _ _).mpr (by simpa using hk)⟩
   have hWb : IsPGroup 2 (W₁.map π) := (hW2.comap_subtype).map π
   have hcommb : K₁.map π ≤ Subgroup.normalizer ((K₁'.map π : Subgroup _) : Set _) := by
-    refine le_normalizer_of_conj fun y hy x hx => ?_
+    refine le_normalizer_of_forall_conj fun y hy x hx => ?_
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hy
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hx
     have h1 : (a : Y) * (b : Y) * (a : Y)⁻¹ * (b : Y)⁻¹ ∈ oddCoreIn C :=
@@ -142,7 +134,7 @@ theorem tightInO2_of_trans {z : Y} {K K' W : Subgroup Y}
   have hKKb : IsPGroup 2 ((K₁.map π) ⊔ (K₁'.map π) : Subgroup _) :=
     hKb.to_sup_of_normal_right' hKb' hcommb
   have hWnb : W₁.map π ≤ Subgroup.normalizer (((K₁.map π) ⊔ (K₁'.map π) : Subgroup _) : Set _) := by
-    refine le_normalizer_of_conj fun y hy x hx => ?_
+    refine le_normalizer_of_forall_conj fun y hy x hx => ?_
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hy
     rw [← Subgroup.map_sup] at hx ⊢
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hx

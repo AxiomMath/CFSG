@@ -36,7 +36,7 @@ theorem wGroup_eq_bot_iff {E U : Subgroup G} :
 
 theorem theta_le_oddCoreIn {U : Subgroup G} {b : G} (hU : U ≤ centralizer ({b} : Set G)) :
     theta U b ≤ oddCoreIn (centralizer ({b} : Set G)) :=
-  sup_le (CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ _
+  sup_le (commutator_le_of_normalized _ _
       (hU.trans (le_normalizer_oddCoreIn _))) inf_le_left
 
 theorem lemma315bInputFor_of_theta {𝒜 : Thm13Ambient}

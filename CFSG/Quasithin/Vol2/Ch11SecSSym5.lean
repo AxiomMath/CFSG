@@ -32,40 +32,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 SecA
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem inf_omegaOneCenter_ne_bot' [Finite G] {T V : Subgroup G} (hT : IsPGroup 2 T)
-    (hV : IsElemAbelian 2 V) (hVT : V ≤ T) (hN : T ≤ Subgroup.normalizer (V : Set G))
-    (hV1 : V ≠ ⊥) : V ⊓ quasithinOmegaOneCenter T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hnorm : (V.subgroupOf T).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hVT]
-    exact hN
-  have hne : V.subgroupOf T ≠ ⊥ := by
-    intro h0
-    apply hV1
-    rw [eq_bot_iff]
-    intro v hv
-    have : (⟨v, hVT hv⟩ : ↥T) ∈ V.subgroupOf T := hv
-    rw [h0, Subgroup.mem_bot] at this
-    exact congrArg Subtype.val this
-  obtain ⟨x, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  intro h0
-  apply hx1
-  have hxV : ((x : ↥T) : G) ∈ V := (Subgroup.mem_inf.mp x.2).1
-  have hxZ : (x : ↥T) ∈ Subgroup.center ↥T := (Subgroup.mem_inf.mp x.2).2
-  have hmem : ((x : ↥T) : G) ∈ quasithinOmegaOneCenter T := by
-    refine Subgroup.subset_closure ⟨⟨(x : ↥T).2, ?_⟩, hV.2 _ hxV⟩
-    show ((x : ↥T) : G) ∈ Subgroup.centralizer (T : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    have := Subgroup.mem_center_iff.mp hxZ ⟨t, ht⟩
-    exact congrArg Subtype.val this
-  have : ((x : ↥T) : G) ∈ (⊥ : Subgroup G) := h0 ▸ ⟨hxV, hmem⟩
-  rw [Subgroup.mem_bot] at this
-  exact Subtype.ext (Subtype.ext this)
-
 namespace StarHyp
 
 variable {T L I V₁ V₂ X K : Subgroup G}
@@ -99,7 +65,7 @@ theorem fsuV_inf_centralizer_eq_bot (hPG : FactParabGen) (h37 : A37ForSQTK)
   have hP1 : P ≠ ⊥ := fun hb => h1 (eq_bot_iff.mpr fun x hx => hb ▸ ⟨hx.2, hx.1.2⟩)
   have hloc : IsTwoLocal (Subgroup.normalizer (P : Set G)) :=
     ⟨P, hP1, h.sylow.1.to_le (inf_le_left.trans hZT), rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hCN : Subgroup.centralizer (P : Set G) ≤ Subgroup.normalizer (P : Set G) :=
     Subgroup.centralizer_le_normalizer _
   have hJN : J ≤ Subgroup.normalizer (P : Set G) :=

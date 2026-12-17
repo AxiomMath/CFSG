@@ -6,6 +6,9 @@ public import CFSG.Timmesfeld.Orders.Exceptional
 public import CFSG.Quasithin.H13.ExcludedOrders
 public import CFSG.Quasithin.H13.L1332Inputs
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -34,7 +37,7 @@ theorem rankTwo_cases
     exact ⟨e, he.1.2.1, (card_statedClassicalModel_two he).2.2.1 rfl⟩
   · obtain ⟨φ⟩ := hA
     right; right; right; right; right; left
-    rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin 6 (by norm_num)]
+    rw [Nat.card_congr φ.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     decide
   · right; right; right; right; right; right; left
     refine ⟨e, ?_, card_chevalleyExceptionalModel_two he⟩
@@ -43,7 +46,7 @@ theorem rankTwo_cases
     obtain rfl : e = 1 := by omega
     norm_num at h3
   · right; right; right; right; right; right; right; left
-    exact card_of_statedClassicalModel_psu_three_three he
+    exact StatedAPI.card_of_statedClassicalModel_psu_three_three he
   · right; right; right; right; right; right; right; right; left
     exact ⟨e, he.1.2.1, card_chevalleyExceptionalModel_two he⟩
   · right; right; right; right; right; right; right; right; right; left

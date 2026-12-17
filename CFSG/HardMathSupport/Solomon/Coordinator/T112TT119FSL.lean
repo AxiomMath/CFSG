@@ -3,20 +3,13 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TF9SL
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TF9Glue
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TNine
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open CFSG.SectionRank.OddCover Matrix
-
-theorem det_eq_one_of_mem_statedSL {F : Type} [Field F] {x : GL (Fin 3) F}
-    (hx : x ∈ StatedSL 3 F) : (x : Matrix (Fin 3) (Fin 3) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hx
-
-theorem mem_statedSL_of_det {F : Type} [Field F] {x : GL (Fin 3) F}
-    (hx : (x : Matrix (Fin 3) (Fin 3) F).det = 1) : x ∈ StatedSL 3 F :=
-  CFSG.Open.StatedAPI.mem_statedSL_of_det hx
 
 theorem fieldNine_SL {F : Type} [Field F] [Finite F] (hF : Nat.card F % 9 = 1)
     {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimple K) (e : K ≃* ↥(StatedSL 3 F))
@@ -40,7 +33,7 @@ theorem fieldNine_SL {F : Type} [Field F] [Finite F] (hF : Nat.card F % 9 = 1)
     · exact mem_statedSL_of_det (by simp [coe_tMat, Matrix.det_fin_three])
   have hconj := nineFix_conj hstd M (fun x hx => by
     refine mem_statedSL_of_det ?_
-    rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, det_eq_one_of_mem_statedSL hx]
+    rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, QuasithinUnique.Lin2.OddRank.det_eq_one_of_mem_sl hx]
     have : (M : Matrix (Fin 3) (Fin 3) F).det * ((M⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 := by
       rw [← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
     rw [mul_one, this])

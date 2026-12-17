@@ -61,7 +61,7 @@ theorem scalar_of_piU_mem_centralizer_leviSL (hp2 : p ≠ 2) (hF : Nat.card F = 
     (hc : piU p F (Lemma41aU3.blkU (uniData hF) N) ∈
       Subgroup.centralizer (leviSL hF : Set (PSU3F p F))) :
     ∃ μ : F, ((N : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) μ := by
-  have h2 := two_ne_zero_u hp2 hF
+  have h2 := A312U3.two_ne_zero_of_card_sq hp2 hF
   obtain ⟨c₁, d₁, hQ⟩ := exists_quatPair_su2 hp2 hF
   have hQ' := hQ.map (StatedSU 2 (p ^ 1) F).subtype (StatedSU 2 (p ^ 1) F).subtype_injective
   obtain ⟨hC, hD, hDC⟩ := quat_relations h2 (det_of_mem_su2 hF c₁) hQ'
@@ -151,7 +151,7 @@ theorem ne_mul_of_involution (hp2 : p ≠ 2) (hp4 : p % 4 = 1) (hF : Nat.card F 
     {s c : PSU3F p F} (hs : s ∈ leviSL hF)
     (hc : c ∈ Subgroup.centralizer (leviSL hF : Set (PSU3F p F))) : x ≠ s * c := by
   intro hxsc
-  have h2 := two_ne_zero_u hp2 hF
+  have h2 := A312U3.two_ne_zero_of_card_sq hp2 hF
   obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := hxB
   obtain ⟨S, rfl⟩ := exists_eq_piU_ofSU2 hF hs
   set N : ↥(GU2Stated (p ^ 1) F) := (Subgroup.inclusion su2_le_gu2 S)⁻¹ * A with hN

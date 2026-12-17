@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOutElemRankAut
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -142,7 +143,7 @@ theorem false_of_outPlaneSeries {Y : Type} [Group Y] {p : ℕ} {L E Q : Subgroup
     (hirr : ∀ F : Subgroup Y, F ≤ E → Q ≤ Subgroup.normalizer (F : Set Y) → F = ⊥ ∨ F = E) :
     False := by
   obtain ⟨N, hN, h3a, h3b⟩ := hS
-  have hEel := CFSG.AGLEmbedding.OutElemRank.isElementaryAbelian_of_open hE
+  have hEel := Open.IsElemAbelian.isElementaryAbelian hE
   obtain ⟨α, hα⟩ : ∃ α : E →* MulAut (L ⧸ Subgroup.center L),
       α = (actionOnQuot L).comp (Subgroup.inclusion hEN) := ⟨_, rfl⟩
   have hαe : ∀ e : E, α e = actionOnQuot L ⟨e, hEN e.2⟩ := fun e => by rw [hα]; rfl

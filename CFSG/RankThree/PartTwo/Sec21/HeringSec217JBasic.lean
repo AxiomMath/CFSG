@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -132,20 +133,6 @@ section Contradiction
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem j217_mem_zpowers_of_cube {g x : G} (hg : g ^ 3 = 1) (hx : x ∈ Subgroup.zpowers g)
-    (hx1 : x ≠ 1) : g ∈ Subgroup.zpowers x := by
-  rcases mem_zpowers_of_pow_three hg hx with h | h | h
-  · exact absurd h hx1
-  · rw [← h]
-    exact Subgroup.mem_zpowers x
-  · have hgg : g = x ^ 2 := by
-      rw [h]
-      calc g = g ^ 3 * g := by rw [hg, one_mul]
-        _ = (g ^ 2) ^ 2 := by group
-    rw [hgg]
-    exact Subgroup.pow_mem _ (Subgroup.mem_zpowers x) 2
-
 theorem j217_false_of_card_inf_le {A F J : Subgroup G} {d t : G} (hdF : d ∈ F) (_hFA : F ≤ A)
     (hF27 : Nat.card F = 27) (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1) (hdJ : d ∉ J)
     (htJ : t ∈ Subgroup.normalizer (J : Set G))
@@ -166,7 +153,7 @@ theorem j217_false_of_card_inf_le {A F J : Subgroup G} {d t : G} (hdF : d ∈ F)
     · exfalso
       apply hdJ
       have hmem : d ∈ Subgroup.zpowers (d ^ n) :=
-        j217_mem_zpowers_of_cube hd3 (Subgroup.zpow_mem_zpowers d n) h1
+        mem_zpowers_of_mem_zpowers_ne_one hd3 (Subgroup.zpow_mem_zpowers d n) h1
       exact Subgroup.zpowers_le.2 hdn hmem
   have hdisj : Disjoint (F ⊓ J) (Subgroup.zpowers d) := by
     rw [Subgroup.disjoint_def]
@@ -174,7 +161,7 @@ theorem j217_false_of_card_inf_le {A F J : Subgroup G} {d t : G} (hdF : d ∈ F)
     by_contra hx1
     apply hdJ
     have hmem : d ∈ Subgroup.zpowers x :=
-      j217_mem_zpowers_of_cube hd3 hxd hx1
+      mem_zpowers_of_mem_zpowers_ne_one hd3 hxd hx1
     exact Subgroup.zpowers_le.2 hxJ hmem
   have hcard := card_mul_le_card_sup_of_disjoint (F ⊓ J) (Subgroup.zpowers d) hdisj
   have hord : orderOf d = 3 := orderOf_eq_prime hd3 hd1

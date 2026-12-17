@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 public import CFSG.RankThree.PartTwo.Sec19.Item194Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.RankThree.PartTwo.Sec19.Item1923Defs
 
 public section
 
@@ -32,12 +37,6 @@ private theorem step1923_five_map_one (Q : Subgroup X) :
   have h2 : (MulAut.conj (1 : X)).toMonoidHom = MonoidHom.id X := by
     ext x; simp
   rw [h1, h2]
-
-private theorem step1923_five_map_conj_one (Q : Subgroup X) :
-    Q.map (MulAut.conj (1 : X)).toMonoidHom = Q := by
-  have h2 : (MulAut.conj (1 : X)).toMonoidHom = MonoidHom.id X := by
-    ext x; simp
-  rw [h2, Subgroup.map_id]
 
 private theorem step1923_five_map_mul (Q : Subgroup X) {σ τ : MulAut X} {k l : X}
     (hσ : Q.map σ.toMonoidHom = Q.map (MulAut.conj k).toMonoidHom)
@@ -157,9 +156,9 @@ private theorem step1923_five_inv_stab {K N : Subgroup G} {g : G}
   rw [e]
   have h1 : (starIm K N).map (Sec3.Sims321.barAut K ⟨g, hg⟩).toMonoidHom =
       (starIm K N).map (MulAut.conj (1 : K ⧸ CFSG.pCore 2 K)).toMonoidHom := by
-    rw [hQ, step1923_five_map_conj_one]
+    rw [hQ, conj_map_one]
   rw [step1923_five_map_inv (starIm K N) h1, inv_one, map_one]
-  exact step1923_five_map_conj_one _
+  exact conj_map_one _
 
 omit [Finite G] in
 private theorem step1923_five_conj_inf_mem {K N : Subgroup G} (hOKN : CFSG.Open.pCoreOf 2 K ≤ N)
@@ -177,73 +176,13 @@ private theorem step1923_five_conj_inf_mem {K N : Subgroup G} (hOKN : CFSG.Open.
   unfold starIm at hmem
   obtain ⟨y, hy, hyeq⟩ := Subgroup.mem_map.mp hmem
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hyeq
-  have hpc := (CFSG.mem_openPCoreOf_iff (y⁻¹ * (⟨g * x * g⁻¹, hgxK⟩ : K))).mpr
+  have hpc := (Sec17.PropU.pu_mem_pCoreOf_iff (y⁻¹ * (⟨g * x * g⁻¹, hgxK⟩ : K))).mpr
     (QuotientGroup.eq.mp hyeq)
   have hpcG : (y : G)⁻¹ * (g * x * g⁻¹) ∈ CFSG.Open.pCoreOf 2 K := by
     simpa using hpc
   have e : g * x * g⁻¹ = (y : G) * ((y : G)⁻¹ * (g * x * g⁻¹)) := by group
   rw [e]
   exact N.mul_mem (Subgroup.mem_subgroupOf.mp hy) (hOKN hpcG)
-
-omit [Finite G] in
-private theorem step1923_five_mem_normalizer_of {X : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ X, g * x * g⁻¹ ∈ X) (h2 : ∀ x ∈ X, g⁻¹ * x * g⁻¹⁻¹ ∈ X) :
-    g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h1 x
-  · intro hx
-    have := h2 (g * x * g⁻¹) hx
-    have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [e] at this
-
-omit [Finite G] in
-private theorem step1923_five_sup_conj {A B : Subgroup G} {g : G}
-    (hA : ∀ x ∈ A, g * x * g⁻¹ ∈ A) (hB : ∀ x ∈ B, g * x * g⁻¹ ∈ B) :
-    ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ A ⊔ B := by
-  have hA' : A.map (MulAut.conj g).toMonoidHom ≤ A := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact hA x hx
-  have hB' : B.map (MulAut.conj g).toMonoidHom ≤ B := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact hB x hx
-  have hmap : (A ⊔ B).map (MulAut.conj g).toMonoidHom ≤ A ⊔ B := by
-    rw [Subgroup.map_sup]
-    exact sup_le (hA'.trans le_sup_left) (hB'.trans le_sup_right)
-  intro x hx
-  exact hmap ⟨x, hx, rfl⟩
-
-omit [Finite G] in
-private theorem step1923_five_conj_mem {M : Subgroup G} {y o : G} (hy : y ∈ M)
-    (ho : o ∈ CFSG.Open.pCoreOf 2 M) : y * o * y⁻¹ ∈ CFSG.Open.pCoreOf 2 M :=
-  (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M hy) o).mp ho
-
-private theorem step1923_five_isSimple {X : Type} [Group X] (hL3 : IsL3OddType X) :
-    IsSimpleGroup X := by
-  obtain ⟨n, hn, ⟨e⟩⟩ := hL3
-  have hs3 : IsSimpleGroup
-      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 (GaloisField 2 n)) :=
-    CFSG.RankThree.PartOne.KCLinearSubfield.isSimpleGroup_projectiveSL (by norm_num)
-  exact (e.trans (CFSG.RankThree.PartTwo.KFacts.L34.projSLEquivProjectiveSL 3 _)).isSimpleGroup
-
-private theorem step1923_five_relIndex_le_two {H M : Subgroup G}
-    (h : ∀ a ∈ M, ∀ b ∈ M, ∀ c ∈ M, a⁻¹ * b ∈ H ∨ a⁻¹ * c ∈ H ∨ b⁻¹ * c ∈ H) :
-    H.relIndex M ≤ 2 := by
-  classical
-  rw [Subgroup.relIndex, Subgroup.index]
-  by_contra hlt
-  push Not at hlt
-  have : Fintype (M ⧸ H.subgroupOf M) := Fintype.ofFinite _
-  rw [Nat.card_eq_fintype_card] at hlt
-  obtain ⟨x, y, z, hxy, hxz, hyz⟩ := Fintype.two_lt_card_iff.mp hlt
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective z
-  rcases h a a.2 b b.2 c c.2 with h1 | h1 | h1
-  · exact hxy (QuotientGroup.eq.mpr (Subgroup.mem_subgroupOf.mpr (by simpa using h1)))
-  · exact hxz (QuotientGroup.eq.mpr (Subgroup.mem_subgroupOf.mpr (by simpa using h1)))
-  · exact hyz (QuotientGroup.eq.mpr (Subgroup.mem_subgroupOf.mpr (by simpa using h1)))
 
 private theorem step1923_five_core (kfl3 : KFL3Par) (_h : Hyp1921 G A M N L)
     (hK : K ∈ scriptJ M N) (hKM : M ≤ Subgroup.normalizer (K : Set G))
@@ -326,7 +265,7 @@ private theorem step1923_five_core (kfl3 : KFL3Par) (_h : Hyp1921 G A M N L)
   · rintro m ⟨hmM, hmN⟩
     rw [hM₀]
     refine ⟨hmM, 1, ?_⟩
-    rw [step1923_five_map_barAut_starIm (hKM hmM) hmN, step1923_five_map_conj_one]
+    rw [step1923_five_map_barAut_starIm (hKM hmM) hmN, conj_map_one]
   · intro m hm
     obtain ⟨hmM, y, hy⟩ := (hM₀ m).mp hm
     exact ⟨y, hKM hmM, hy⟩
@@ -368,7 +307,7 @@ private theorem step1923_five_key (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
       have e : x * y * k * (x * y)⁻¹ * k⁻¹ =
           x * (y * k * y⁻¹ * k⁻¹) * x⁻¹ * (x * k * x⁻¹ * k⁻¹) := by group
       rw [e]
-      exact (CFSG.Open.pCoreOf 2 M).mul_mem (step1923_five_conj_mem hxM (hyk k hk)) (hxk k hk)
+      exact (CFSG.Open.pCoreOf 2 M).mul_mem (Quasithin.H13.kzPCoreOfConj_kz3 hxM (hyk k hk)) (hxk k hk)
     · refine (hS 1).mpr ⟨M.one_mem, fun k hk => ?_⟩
       simp
     · intro x hx
@@ -379,7 +318,7 @@ private theorem step1923_five_key (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
       have e : x⁻¹ * k * x⁻¹⁻¹ * k⁻¹ = x⁻¹ * (k * (x * k⁻¹ * x⁻¹ * k) * k⁻¹) * x⁻¹⁻¹ := by
         group
       rw [e]
-      exact step1923_five_conj_mem (M.inv_mem hxM) (step1923_five_conj_mem (hKM' hk) ho)
+      exact Quasithin.H13.kzPCoreOfConj_kz3 (M.inv_mem hxM) (Quasithin.H13.kzPCoreOfConj_kz3 (hKM' hk) ho)
   have hCN : C ≤ N := fun x hx => hC x ((hCmem x).mp hx).1 ((hCmem x).mp hx).2
   have hCM : ∀ z ∈ M, ∀ x ∈ C, z * x * z⁻¹ ∈ C := by
     intro z hz x hx
@@ -391,7 +330,7 @@ private theorem step1923_five_key (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
     have e : z * x * z⁻¹ * k * (z * x * z⁻¹)⁻¹ * k⁻¹ =
         z * (x * (z⁻¹ * k * z) * x⁻¹ * (z⁻¹ * k * z)⁻¹) * z⁻¹ := by group
     rw [e]
-    exact step1923_five_conj_mem hz h1
+    exact Quasithin.H13.kzPCoreOfConj_kz3 hz h1
   intro z hz hQz
   have hQzinv := step1923_five_inv_stab (hKM hz) hQz
   have hzinc : ∀ x ∈ N ⊓ K, z * x * z⁻¹ ∈ N ⊓ K := fun x hx =>
@@ -399,9 +338,9 @@ private theorem step1923_five_key (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
   have hzinc' : ∀ x ∈ N ⊓ K, z⁻¹ * x * z⁻¹⁻¹ ∈ N ⊓ K := fun x hx =>
     step1923_five_conj_inf_mem hOKN ((Subgroup.normalizer (K : Set G)).inv_mem (hKM hz)) hQzinv hx
   have hXz : z ∈ Subgroup.normalizer (((N ⊓ K) ⊔ C : Subgroup G) : Set G) :=
-    step1923_five_mem_normalizer_of
-      (step1923_five_sup_conj hzinc (fun x hx => hCM z hz x hx))
-      (step1923_five_sup_conj hzinc' (fun x hx => hCM z⁻¹ (M.inv_mem hz) x hx))
+    keyRR_mem_normalizer_of
+      (keyRR_fwd hzinc (fun x hx => hCM z hz x hx))
+      (keyRR_fwd hzinc' (fun x hx => hCM z⁻¹ (M.inv_mem hz) x hx))
   have hpar' : Sec18.IsMaxParabolicRankTwo
       (((N ⊓ K).subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 K))) := by
     have e : (N ⊓ K).subgroupOf K = N.subgroupOf K := by
@@ -426,7 +365,7 @@ private theorem step1923_five_key (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
     have hstab : ∃ g : K ⧸ CFSG.pCore 2 K,
         (starIm K N).map (Sec3.Sims321.barAut K ⟨s, hsnorm⟩).toMonoidHom =
           (starIm K N).map (MulAut.conj g).toMonoidHom :=
-      ⟨1, by rw [hQs, step1923_five_map_conj_one]⟩
+      ⟨1, by rw [hQs, conj_map_one]⟩
     have hin := kfl3two (K ⧸ CFSG.pCore 2 K) hL3 (starIm K N) hpar _ hpow hstab
     obtain ⟨g', hg'⟩ := MonoidHom.mem_range.mp hin
     obtain ⟨gt, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 K) g'
@@ -437,7 +376,7 @@ private theorem step1923_five_key (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
         starIm K N := by
       rw [hbar', hg', hQs]
     have hgtNK : (gt : G) ∈ Subgroup.normalizer ((N ⊓ K : Subgroup G) : Set G) :=
-      step1923_five_mem_normalizer_of
+      keyRR_mem_normalizer_of
         (fun x hx => step1923_five_conj_inf_mem hOKN (hKM (hKM' gt.2)) hQgt hx)
         (fun x hx => step1923_five_conj_inf_mem hOKN
           ((Subgroup.normalizer (K : Set G)).inv_mem (hKM (hKM' gt.2)))
@@ -445,7 +384,7 @@ private theorem step1923_five_key (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
     have hgtNK' : (gt : G) ∈ N ⊓ K :=
       CFSG.RankThree.PartTwo.Sec20.Res7.mem_of_mem_normalizer_parabolic
         (le_inf hOKN (CFSG.LieType.BorelTits.pCoreOf_le 2 K))
-        (step1923_five_isSimple hL3) hpar' gt.2 hgtNK
+        (isSimpleGroup_of_isL3OddType hL3) hpar' gt.2 hgtNK
     obtain ⟨c, hc⟩ : ∃ c : G, c = s * (gt : G)⁻¹ := ⟨_, rfl⟩
     have hcM : c ∈ M := by
       rw [hc]
@@ -468,11 +407,11 @@ private theorem step1923_five_key (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
       rw [QuotientGroup.mk'_apply, Sec3.Sims321.barAut_mk] at hfix
       have hq := QuotientGroup.eq.mp hfix
       have ht : (c * k * c⁻¹)⁻¹ * k ∈ CFSG.Open.pCoreOf 2 K := by
-        have := (CFSG.mem_openPCoreOf_iff _).mpr hq
+        have := (Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hq
         simpa using this
       have e : c * k * c⁻¹ * k⁻¹ = k * ((c * k * c⁻¹)⁻¹ * k)⁻¹ * k⁻¹ := by group
       rw [e]
-      exact step1923_five_conj_mem (hKM' hk) ((CFSG.Open.pCoreOf 2 M).inv_mem (hOKM ht))
+      exact Quasithin.H13.kzPCoreOfConj_kz3 (hKM' hk) ((CFSG.Open.pCoreOf 2 M).inv_mem (hOKM ht))
     have hcC : c ∈ C := (hCmem c).mpr ⟨hcM, hcK⟩
     have hsc : s = c * (gt : G) := by
       rw [hc]
@@ -490,14 +429,14 @@ private theorem step1923_five_key (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
     have hnK : n ∈ Subgroup.normalizer (K : Set G) := hKM hn.2
     have hQn := step1923_five_map_barAut_starIm hnK hn.1
     have hconj : ∀ x ∈ (N ⊓ K) ⊔ C, n * x * n⁻¹ ∈ (N ⊓ K) ⊔ C :=
-      step1923_five_sup_conj (fun y hy => step1923_five_conj_inf_mem hOKN hnK hQn hy)
+      keyRR_fwd (fun y hy => step1923_five_conj_inf_mem hOKN hnK hQn hy)
         (fun y hy => hCM n hn.2 y hy)
     have hconj' : ∀ x ∈ (N ⊓ K) ⊔ C, n⁻¹ * x * n⁻¹⁻¹ ∈ (N ⊓ K) ⊔ C :=
-      step1923_five_sup_conj
+      keyRR_fwd
         (fun y hy => step1923_five_conj_inf_mem hOKN
           ((Subgroup.normalizer (K : Set G)).inv_mem hnK) (step1923_five_inv_stab hnK hQn) hy)
         (fun y hy => hCM n⁻¹ (M.inv_mem hn.2) y hy)
-    exact step1923_five_mem_normalizer_of hconj hconj'
+    exact keyRR_mem_normalizer_of hconj hconj'
   have hSeq : CFSG.Open.pCoreOf 2 ((N ⊓ K) ⊔ C) = CFSG.Open.pCoreOf 2 N := by
     have h1 : (N ⊓ K) ⊔ C ≤ N ⊓ M := le_inf hX₁N hX₁M
     have h2 : CFSG.Open.pCoreOf 2 ((N ⊓ K) ⊔ C) ≤ CFSG.Open.pCoreOf 2 (N ⊓ M) :=
@@ -535,7 +474,7 @@ theorem item1923_five_b (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
     have hrel : (starIm K N).map (Sec3.Sims321.barAut K ⟨y, hyk⟩).toMonoidHom =
         ((starIm K N).map (MulAut.conj (QuotientGroup.mk' (CFSG.pCore 2 K) k)).toMonoidHom).map
           (MulAut.conj (1 : K ⧸ CFSG.pCore 2 K)).toMonoidHom := by
-      rw [hyeq, step1923_five_map_conj_one]
+      rw [hyeq, conj_map_one]
     have hQz : (starIm K N).map
         (Sec3.Sims321.barAut K ⟨(k : G)⁻¹ * y, hKM hzM⟩).toMonoidHom = starIm K N := by
       have e : Sec3.Sims321.barAut K ⟨(k : G)⁻¹ * y, hKM hzM⟩ =
@@ -545,7 +484,7 @@ theorem item1923_five_b (kfl3two : KFL3Two) (h : Hyp1921 G A M N L)
       have := step1923_five_map_rel (starIm K N)
         (σ := MulAut.conj (QuotientGroup.mk' (CFSG.pCore 2 K) k))
         (τ := Sec3.Sims321.barAut K ⟨y, hyk⟩) (g := 1) hrel
-      rw [this, map_one, step1923_five_map_conj_one]
+      rw [this, map_one, conj_map_one]
     have hzN : (k : G)⁻¹ * y ∈ N := hkey _ hzM hQz
     have hzM₀ : (k : G)⁻¹ * y ∈ M₀ := M₀.mul_mem (M₀.inv_mem (hKM₀ hkK)) hy
     have hyk' : y = (k : G) * ((k : G)⁻¹ * y) := by group
@@ -566,7 +505,7 @@ private theorem step1923_five_relIndex_K (h : Hyp1921 G A M N L) (hKM' : K ≤ M
   have hker : (QuotientGroup.mk' (CFSG.pCore 2 K)).ker ≤ N.subgroupOf K := by
     rw [QuotientGroup.ker_mk']
     intro x hx
-    exact Subgroup.mem_subgroupOf.mpr (hOKN ((CFSG.mem_openPCoreOf_iff x).mpr hx))
+    exact Subgroup.mem_subgroupOf.mpr (hOKN ((Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx))
   rw [Subgroup.relIndex, hsub]
   unfold starIm
   exact (Subgroup.index_map_eq (N.subgroupOf K) (QuotientGroup.mk'_surjective _) hker).symm
@@ -576,7 +515,7 @@ private theorem step1923_five_relIndex_eq {M₀ : Subgroup G} (hKM₀ : K ≤ M�
     (M₀ ⊓ N).relIndex M₀ = (K ⊓ N).relIndex K := by
   have hXM₀ : M₀ ⊓ N ≤ M₀ := inf_le_left
   have hXN : M₀ ⊓ N ≤ Subgroup.normalizer (K : Set G) := hXM₀.trans hM₀N
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hXN
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hXN
   rw [← hM₀eq] at hcard
   have hKX : K ⊓ (M₀ ⊓ N) = K ⊓ N := by
     apply le_antisymm
@@ -622,39 +561,6 @@ private theorem step1923_five_of_index (kfl3 : KFL3Par) (kfl3two : KFL3Two)
       step1923_five_relIndex_eq hKM₀ (hM₀M.trans hKM) hM₀eq,
       step1923_five_relIndex_K h hKM' hKM, hidx]
 
-private theorem step1923_five_card_ne (n : ℕ) (hn : Odd n) :
-    Nat.card (projSL 3 (GaloisField 2 n)) ≠ 1814400 := by
-  intro h
-  obtain ⟨m, rfl⟩ := hn
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hq : Nat.card (GaloisField 2 (2 * m + 1)) = 2 ^ (2 * m + 1) :=
-    GaloisField.card 2 (2 * m + 1) (by omega)
-  have hmul := CFSG.RankThree.PartTwo.KFacts.KS14.card_projSL_three_mul_gcd
-    (GaloisField 2 (2 * m + 1))
-  rw [hq, h] at hmul
-  have hmod : 2 ^ (2 * m + 1) % 3 = 2 := by
-    have h4 : 4 ^ m % 3 = 1 := by
-      rw [Nat.pow_mod]; norm_num
-    have h2 : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by
-      rw [pow_succ, pow_mul]; ring
-    rw [h2]; omega
-  have hg : Nat.gcd 3 (2 ^ (2 * m + 1) - 1) = 1 := by
-    have hnd : ¬ 3 ∣ 2 ^ (2 * m + 1) - 1 := by omega
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hnd
-  rw [hg, mul_one] at hmul
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · norm_num at hmul
-  · have hq8 : 8 ≤ 2 ^ (2 * m + 1) :=
-      calc 8 = 2 ^ 3 := by norm_num
-        _ ≤ 2 ^ (2 * m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    generalize 2 ^ (2 * m + 1) = q at hmul hq8
-    have h2q : 64 ≤ q ^ 2 := by nlinarith
-    have h3q : 512 ≤ q ^ 3 := by nlinarith
-    have h1' : 63 ≤ q ^ 2 - 1 := by omega
-    have h2' : 511 ≤ q ^ 3 - 1 := by omega
-    have key := Nat.mul_le_mul h3q (Nat.mul_le_mul h1' h2')
-    linarith
-
 private theorem step1923_five_false_alt10 {X : Type} [Group X] (hL3 : IsL3OddType X)
     (hA : Nonempty (X ≃* alternatingGroup (Fin 10))) : False := by
   obtain ⟨n, hn, ⟨e⟩⟩ := hL3
@@ -665,25 +571,6 @@ private theorem step1923_five_false_alt10 {X : Type} [Group X] (hL3 : IsL3OddTyp
   have h3 : Nat.card (alternatingGroup (Fin 10)) = 1814400 := by
     rw [nat_card_alternatingGroup]; simp [Nat.factorial]
   exact step1923_five_card_ne n hn (h1.trans (h2.trans h3))
-
-private theorem step1923_five_orderOf_mk {K : Subgroup G} {c : G} (hcK : c ∈ K)
-    (h3 : orderOf c = 3) :
-    orderOf (QuotientGroup.mk' (CFSG.pCore 2 K) (⟨c, hcK⟩ : K)) = 3 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc3 : c ^ 3 = 1 := by rw [← h3]; exact pow_orderOf_eq_one c
-  apply orderOf_eq_prime
-  · have hx3 : (⟨c, hcK⟩ : K) ^ 3 = 1 := Subtype.ext (by simpa using hc3)
-    rw [← map_pow, hx3, map_one]
-  · intro h1
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have hcO : c ∈ CFSG.Open.pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff _).mpr h1
-    obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨c, hcO⟩
-    have hck : c ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    have hdvd : 3 ∣ 2 ^ k := by
-      rw [← h3]; exact orderOf_dvd_of_pow_eq_one hck
-    have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
-    norm_num at this
 
 theorem item1923_five (hkf : KFacts1923) (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L c)
     (hK : K ∈ scriptJ M N) (hKM : M ≤ Subgroup.normalizer (K : Set G))

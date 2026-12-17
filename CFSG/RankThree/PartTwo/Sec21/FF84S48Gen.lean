@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4BIso
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -12,57 +14,12 @@ open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF84
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem op2_le (H : Subgroup G) : Op 2 H ≤ H := by
-  intro x hx
-  have hx' : x ∈ (pCore 2 H).map H.subtype := hx
-  obtain ⟨y, _, rfl⟩ := Subgroup.mem_map.1 hx'
-  exact y.2
-
-omit [Finite G] in
-theorem op2_isPGroup (H : Subgroup G) : IsPGroup 2 (Op 2 H) := by
-  intro g
-  have hg2 : (g : G) ∈ (pCore 2 H).map H.subtype := g.2
-  obtain ⟨y, hy, hyg⟩ := Subgroup.mem_map.1 hg2
-  obtain ⟨k, hk⟩ := (pCore_isPGroup (p := 2) (G := H)) ⟨y, hy⟩
-  have h2 : (y : G) ^ 2 ^ k = 1 := by
-    have h1 := congrArg (fun z : ↥(pCore 2 H) => ((z : H) : G)) hk
-    simpa using h1
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [show (g : G) = (y : G) from hyg.symm]
-  exact h2
-
-omit [Finite G] in
-theorem op2_of_normal {H N : Subgroup G} (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal)
-    (hp : IsPGroup 2 N) : N ≤ Op 2 H := by
-  have hp' : IsPGroup 2 (N.subgroupOf H) := by
-    intro g
-    obtain ⟨k, hk⟩ := hp ⟨(g : G), Subgroup.mem_subgroupOf.1 g.2⟩
-    refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-    have h1 := congrArg Subtype.val hk
-    simpa using h1
-  have hle : N.subgroupOf H ≤ pCore 2 H := le_sSup ⟨hN, hp'⟩
-  intro x hx
-  show x ∈ (pCore 2 H).map H.subtype
-  exact Subgroup.mem_map.2 ⟨⟨x, hNH hx⟩, hle (Subgroup.mem_subgroupOf.2 hx), rfl⟩
-
-omit [Finite G] in
-theorem op2_conj {H : Subgroup G} {g x : G} (hg : g ∈ H) (hx : x ∈ Op 2 H) :
-    g * x * g⁻¹ ∈ Op 2 H := by
-  have hx' : x ∈ (pCore 2 H).map H.subtype := hx
-  show g * x * g⁻¹ ∈ (pCore 2 H).map H.subtype
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx'
-  refine Subgroup.mem_map.2 ⟨(⟨g, hg⟩ : H) * y * (⟨g, hg⟩ : H)⁻¹, ?_, ?_⟩
-  · exact (pCore_normal (p := 2) (G := H)).conj_mem y hy _
-  · simp
-
-omit [Finite G] in
 theorem le_nor_op2 (H : Subgroup G) : H ≤ Nor (Op 2 H) := by
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  refine ⟨fun hx => op2_conj hg hx, fun hx => ?_⟩
-  have := op2_conj (inv_mem hg) hx
+  refine ⟨fun hx => FF79.op2_conj hg hx, fun hx => ?_⟩
+  have := FF79.op2_conj (inv_mem hg) hx
   simpa [mul_assoc] using this
 
 omit [Finite G] in
@@ -71,21 +28,13 @@ theorem normal_subgroupOf_of {H N : Subgroup G} (hH : H ≤ Nor N) (hNH : N ≤ 
   (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).2 hH
 
 omit [Finite G] in
-theorem mem_conjBy_iff {g x : G} {H : Subgroup G} : x ∈ conjBy g H ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
 theorem mem_conjBy_iff' {g x : G} {H : Subgroup G} : x ∈ conjBy g⁻¹ H ↔ g * x * g⁻¹ ∈ H := by
-  rw [mem_conjBy_iff]; simp
+  rw [StandardType.GGFF.mem_conjBy]; simp
 
 omit [Finite G] in
 theorem conjBy_conjBy_inv (g : G) (H : Subgroup G) : conjBy g (conjBy g⁻¹ H) = H := by
   ext x
-  rw [mem_conjBy_iff, mem_conjBy_iff']
+  rw [StandardType.GGFF.mem_conjBy, mem_conjBy_iff']
   simp [mul_assoc]
 
 omit [Finite G] in
@@ -97,15 +46,11 @@ omit [Finite G] in
 theorem conjBy_le_iff {g : G} {H K : Subgroup G} : conjBy g H ≤ conjBy g K ↔ H ≤ K := by
   constructor
   · intro h x hx
-    have := h (mem_conjBy_iff.2 (by simpa [mul_assoc] using hx) : g * x * g⁻¹ ∈ conjBy g H)
-    simpa [mem_conjBy_iff, mul_assoc] using this
+    have := h (StandardType.GGFF.mem_conjBy.2 (by simpa [mul_assoc] using hx) : g * x * g⁻¹ ∈ conjBy g H)
+    simpa [StandardType.GGFF.mem_conjBy, mul_assoc] using this
   · intro h x hx
-    rw [mem_conjBy_iff] at hx ⊢
+    rw [StandardType.GGFF.mem_conjBy] at hx ⊢
     exact h hx
-
-omit [Finite G] in
-theorem card_conjBy (g : G) (H : Subgroup G) : Nat.card ↥(conjBy g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 omit [Finite G] in
 theorem mem_nor_conjBy {m g : G} {K : Subgroup G} : g ∈ Nor (conjBy m K) ↔ m⁻¹ * g * m ∈ Nor K := by
@@ -113,22 +58,17 @@ theorem mem_nor_conjBy {m g : G} {K : Subgroup G} : g ∈ Nor (conjBy m K) ↔ m
   constructor
   · intro h k
     have := h (m * k * m⁻¹)
-    rw [mem_conjBy_iff, mem_conjBy_iff] at this
+    rw [StandardType.GGFF.mem_conjBy, StandardType.GGFF.mem_conjBy] at this
     simpa [mul_assoc] using this
   · intro h x
-    rw [mem_conjBy_iff, mem_conjBy_iff]
+    rw [StandardType.GGFF.mem_conjBy, StandardType.GGFF.mem_conjBy]
     have := h (m⁻¹ * x * m)
     simpa [mul_assoc] using this
 
 omit [Finite G] in
-theorem conjBy_inf (g : G) (H K : Subgroup G) : conjBy g (H ⊓ K) = conjBy g H ⊓ conjBy g K := by
-  ext x
-  rw [Subgroup.mem_inf, mem_conjBy_iff, mem_conjBy_iff, mem_conjBy_iff, Subgroup.mem_inf]
-
-omit [Finite G] in
 theorem conjBy_cen {g x : G} : conjBy g (Cen x) = Cen (g * x * g⁻¹) := by
   ext y
-  rw [mem_conjBy_iff, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [StandardType.GGFF.mem_conjBy, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
     have h' : (g⁻¹ * y * g) * x = x * (g⁻¹ * y * g) := h
@@ -148,12 +88,6 @@ theorem conjBy_closure_pair (g x y : G) :
   rw [MonoidHom.map_closure]
   congr 1
   ext z
-  simp [MulAut.conj_apply]
-
-omit [Finite G] in
-theorem conjBy_zpowers (g x : G) : conjBy g (Subgroup.zpowers x) = Subgroup.zpowers (g * x * g⁻¹) := by
-  unfold conjBy
-  rw [MonoidHom.map_zpowers]
   simp [MulAut.conj_apply]
 
 abbrev EA2 (H : Subgroup G) : Prop :=
@@ -192,13 +126,13 @@ omit [Finite G] in
 theorem EA2.conj {H : Subgroup G} (h : EA2 H) (g : G) : EA2 (conjBy g H) := by
   constructor
   · intro x hx y hy
-    rw [mem_conjBy_iff] at hx hy
+    rw [StandardType.GGFF.mem_conjBy] at hx hy
     have := h.1 _ hx _ hy
     have e : g * (g⁻¹ * x * g * (g⁻¹ * y * g)) * g⁻¹ = x * y := by group
     have e' : g * (g⁻¹ * y * g * (g⁻¹ * x * g)) * g⁻¹ = y * x := by group
     rw [← e, ← e', this]
   · intro x hx
-    rw [mem_conjBy_iff] at hx
+    rw [StandardType.GGFF.mem_conjBy] at hx
     have := h.2 _ hx
     have e : g * (g⁻¹ * x * g * (g⁻¹ * x * g)) * g⁻¹ = x * x := by group
     rw [← e, this]; group
@@ -224,7 +158,7 @@ theorem piStar_conj {X A U : Subgroup G} {q : ℕ} {g : G} (hgX : g ∈ Nor X) (
     simpa using this
   refine ⟨?_, hUq.map (MulAut.conj g).toMonoidHom, ?_, ?_⟩
   · intro x hx
-    rw [mem_conjBy_iff] at hx
+    rw [StandardType.GGFF.mem_conjBy] at hx
     have := hconjX _ (hUX hx)
     simpa [mul_assoc] using this
   · intro a ha
@@ -235,7 +169,7 @@ theorem piStar_conj {X A U : Subgroup G} {q : ℕ} {g : G} (hgX : g ∈ Nor X) (
       intro x hx
       rw [mem_conjBy_iff']
       apply hUV
-      rw [mem_conjBy_iff]; simpa [mul_assoc] using hx
+      rw [StandardType.GGFF.mem_conjBy]; simpa [mul_assoc] using hx
     have h2 : conjBy g⁻¹ V ≤ X := by
       intro x hx
       rw [mem_conjBy_iff'] at hx

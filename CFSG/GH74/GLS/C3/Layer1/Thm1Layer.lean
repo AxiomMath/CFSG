@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31s
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.LieType.Universal.Unitary.Model
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,45 +14,20 @@ namespace CFSG.GH74.GLS.C3.Layer1.Thm1
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1
 open scoped commutatorElement
 
-theorem isQuasisimple_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : IsQuasisimple A) : IsQuasisimple B := by
-  refine LieType.CurtisTits.isQuasisimple_of_surjective (φ := e.toMonoidHom) hA e.surjective ?_
-  obtain ⟨-, -, a, b, hab⟩ := hA
-  by_contra h
-  push Not at h
-  apply hab
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective _ a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ b
-  have hx : x = 1 := e.injective (by simpa using h x)
-  have hy : y = 1 := e.injective (by simpa using h y)
-  simp [hx, hy]
-
-theorem exists_pComponent_of_quotient_component {X : Type} [Group X] [Finite X]
-    {Kh : Subgroup (X ⧸ pPrimeCore 2 X)} (hK : IsComponent Kh) :
-    ∃ L : Subgroup X, IsPComponent 2 L ∧ L.map (QuotientGroup.mk' (pPrimeCore 2 X)) = Kh := by
-  let π : X →* X ⧸ pPrimeCore 2 X := QuotientGroup.mk' (pPrimeCore 2 X)
-  have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
-  let S : Set (Subgroup X) := {J | J.IsSubnormal ∧ J.map π = Kh}
-  have hS : S.Nonempty :=
-    ⟨Kh.comap π, isSubnormal_comap π hK.2, by
-      rw [Subgroup.map_comap_eq, MonoidHom.range_eq_top_of_surjective _ hπ, top_inf_eq]⟩
-  obtain ⟨L, hLS, hmin⟩ := WellFounded.has_min (wellFounded_lt (α := Subgroup X)) S hS
-  exact ⟨L, ⟨Kh, hK, hLS.1, hLS.2, fun J hJ hJs hJm => hmin J ⟨hJs, hJm⟩ hJ⟩, hLS.2⟩
-
 theorem pLayerOf_ne_bot_of_hom {G : Type} [Group G] [Finite G] {H : Subgroup G} {Y : Type}
     [Group Y] [Finite Y] (ρ : ↥H →* Y) (hρ : Function.Surjective ρ)
     (hodd : Odd (Nat.card ρ.ker)) (hY : pPrimeCore 2 Y = ⊥) {Kh : Subgroup Y}
     (hKh : IsComponent Kh) : pLayerOf 2 H ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hker_le : ρ.ker ≤ pPrimeCore 2 ↥H :=
-    GroupTheory.le_pPrimeCore_of_normal (MonoidHom.normal_ker ρ) (Nat.coprime_two_left.2 hodd)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore (MonoidHom.normal_ker ρ) (Nat.coprime_two_left.2 hodd)
   have hO_le : pPrimeCore 2 ↥H ≤ ρ.ker := by
     have hN : ((pPrimeCore 2 ↥H).map ρ).Normal :=
       (inferInstance : (pPrimeCore 2 ↥H).Normal).map ρ hρ
     have hcop : Nat.Coprime 2 (Nat.card ↥((pPrimeCore 2 ↥H).map ρ)) :=
       Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd (pPrimeCore 2 ↥H) ρ)
         pPrimeCore_coprime_card
-    have h1 := GroupTheory.le_pPrimeCore_of_normal hN hcop
+    have h1 := LocalAnalysis.ComponentInitial.le_pPrimeCore hN hcop
     rw [hY] at h1
     intro x hx
     have := h1 (Subgroup.mem_map_of_mem ρ hx)
@@ -67,7 +46,7 @@ theorem pLayerOf_ne_bot_of_hom {G : Type} [Group G] [Finite G] {H : Subgroup G} 
   have hmap : ↥(Kh.comap e.toMonoidHom) ≃* ↥Kh :=
     (MulEquiv.subgroupCongr hcm).trans (e.symm.subgroupMap Kh).symm
   have hKq : IsComponent (Kh.comap e.toMonoidHom) :=
-    ⟨isQuasisimple_of_mulEquiv' hmap.symm hKh.1, isSubnormal_comap e.toMonoidHom hKh.2⟩
+    ⟨LocalCores.isQuasisimple_of_mulEquiv hmap.symm hKh.1, isSubnormal_comap e.toMonoidHom hKh.2⟩
   obtain ⟨L, hL, hLmap⟩ := exists_pComponent_of_quotient_component hKq
   have hLne : L ≠ ⊥ := by
     intro hL0
@@ -75,7 +54,7 @@ theorem pLayerOf_ne_bot_of_hom {G : Type} [Group G] [Finite G] {H : Subgroup G} 
     have hsolv : Group.IsSolvable ↥(Kh.comap e.toMonoidHom) := by
       rw [← hLmap]
       infer_instance
-    exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hKq.1 hsolv
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hKq.1 hsolv
   have hcomp : IsPCompIn 2 H (L.map H.subtype) := by
     refine ⟨?_, ?_⟩
     · rintro _ ⟨l, -, rfl⟩
@@ -117,12 +96,12 @@ theorem exists_centralizing_mem_coset_of {G : Type} [Group G] [Finite G] {K Q : 
         simp [mul_assoc]) }
   have hcard : ¬ 2 ∣ Nat.card ↥S := by
     let e : ↥(pPrimeCoreOf 2 K) ≃ ↥S :=
-      { toFun := fun o => ⟨k * o, K.mul_mem hk (TwoThin.pPrimeCoreOf_le K o.2), by simp⟩
+      { toFun := fun o => ⟨k * o, K.mul_mem hk (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K o.2), by simp⟩
         invFun := fun x => ⟨k⁻¹ * x, x.2.2⟩
         left_inv := fun o => Subtype.ext (by simp)
         right_inv := fun x => Subtype.ext (by simp) }
     rw [← Nat.card_congr e]
-    exact fun hd => (Nat.not_even_iff_odd.2 (TwoThin.card_pPrimeCoreOf_odd K))
+    exact fun hd => (Nat.not_even_iff_odd.2 (Stage2.Signalizer.L52Two.odd_card_O K))
       (even_iff_two_dvd.2 hd)
   obtain ⟨⟨x, hxK, hxO⟩, hfix⟩ := hQ2.nonempty_fixed_point_of_prime_not_dvd_card ↥S hcard
   refine ⟨x, hxK, fun q hq => ?_, hxO⟩
@@ -142,7 +121,7 @@ theorem exists_fixed_mem_coset {G : Type} [Group G] [Finite G] {K : Subgroup G} 
   have hQN : zpowers f ≤ normalizer (K : Set G) := (zpowers_le).2 hfN
   obtain ⟨c, hcK, hcQ, hck⟩ := exists_centralizing_mem_coset_of (K := K) (Q := zpowers f) hQ2
     (fun q hq k' hk' => (Subgroup.mem_normalizer_iff.1 (hQN hq) k').1 hk') hk (fun q hq => by
-      rcases mem_zpowers_of_mul_self hff hq with rfl | rfl
+      rcases mem_zpowers_involution hff hq with rfl | rfl
       · simp only [commutatorElement_one_right]
         exact (pPrimeCoreOf 2 K).one_mem
       · exact hfix)
@@ -183,7 +162,7 @@ theorem centMap_surjective [Finite G] (hf2 : orderOf f = 2) : Function.Surjectiv
       QuotientGroup.mk (⟨k, hk⟩ : ↥K) := hkb
   rw [QuotientGroup.eq] at h1
   have h2 : (f * k * f⁻¹)⁻¹ * k ∈ pPrimeCoreOf 2 K :=
-    Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨K.mul_mem (K.inv_mem (hKN f hfC k hk)) hk, h1⟩
+    Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨K.mul_mem (K.inv_mem (hKN f hfC k hk)) hk, h1⟩
   have hfix : ⁅k, f⁆ ∈ pPrimeCoreOf 2 K := by
     have h3 := TwoThin.pPrimeCoreOf_normalized K hk h2
     have : ⁅k, f⁆ = k * ((f * k * f⁻¹)⁻¹ * k) * k⁻¹ := by
@@ -195,7 +174,7 @@ theorem centMap_surjective [Finite G] (hf2 : orderOf f = 2) : Function.Surjectiv
     exists_fixed_mem_coset hf2 (U1a.mem_normalizer_of_norm hKN hfC) hk hfix
   refine ⟨⟨c, hcK, mem_centralizer_singleton_iff.2 hcf.symm⟩, Subtype.ext ?_⟩
   show (QuotientGroup.mk (⟨c, hcK⟩ : ↥K) : kBar K) = QuotientGroup.mk (⟨k, hk⟩ : ↥K)
-  obtain ⟨hmem, h5⟩ := Back.Setup91.mem_pPrimeCoreOf_iff.1 hkc
+  obtain ⟨hmem, h5⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 hkc
   exact ((QuotientGroup.eq).2 h5).symm
 
 theorem centMap_ker_odd [Finite G] : Odd (Nat.card (centMap hKN hfC).ker) := by
@@ -205,10 +184,10 @@ theorem centMap_ker_odd [Finite G] : Odd (Nat.card (centMap hKN hfC).ker) := by
     have h0 : ((centMap hKN hfC h : ↥(fixedSubgroup (kBar K) (Back.actHom hKN ⟨f, hfC⟩))) :
         kBar K) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hh)
     rw [centMap_apply] at h0
-    exact Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨h.2.1, (QuotientGroup.eq_one_iff _).1 h0⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨h.2.1, (QuotientGroup.eq_one_iff _).1 h0⟩
   have hdvd := Subgroup.card_dvd_of_le hle
   rw [Subgroup.card_map_of_injective (K ⊓ centralizer ({f} : Set G)).subtype_injective] at hdvd
-  exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) hdvd
+  exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) hdvd
 
 theorem layer_ne_bot_of_good [Finite G] (hf2 : orderOf f = 2)
     (hgood : GoodC (kBar K) (Back.actHom hKN ⟨f, hfC⟩)) :

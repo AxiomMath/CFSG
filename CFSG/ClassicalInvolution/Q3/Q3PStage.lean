@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PBranch
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,39 +11,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Balance.Bootstrap
 
 variable {G : Type} [Group G]
-
-theorem card_closure_pair_le_four [Finite G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : Nat.card (Subgroup.closure ({a, b} : Set G)) ≤ 4 := by
-  classical
-  have hba : b * a = a * b := hab.symm
-  have ia : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have ib : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hab' : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, hba, mul_assoc]
-  have hsub : ((Subgroup.closure ({a, b} : Set G) : Subgroup G) : Set G) ⊆
-      (({1, a, b, a * b} : Finset G) : Set G) := by
-    intro x hx
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff]
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with rfl | rfl <;> simp
-    | one => simp
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp [mul_assoc, ha, hb, ha', hab', hba]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;> simp [mul_inv_rev, ia, ib, hba]
-  calc Nat.card (Subgroup.closure ({a, b} : Set G))
-      = Nat.card ((Subgroup.closure ({a, b} : Set G) : Subgroup G) : Set G) := rfl
-    _ ≤ Nat.card (({1, a, b, a * b} : Finset G) : Set G) := Nat.card_mono (Set.toFinite _) hsub
-    _ = Finset.card ({1, a, b, a * b} : Finset G) := Nat.card_eq_finsetCard _
-    _ ≤ 4 := by
-      refine (Finset.card_insert_le _ _).trans ?_
-      refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
-      refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
-      simp
 
 theorem card_closure_triple_le_four [Finite G] {u v w : G} (hu : u * u = 1) (hv : v * v = 1)
     (hw : w * w = 1) (huv : u * v = v * u) (huw : u * w = w * u) (hvw : v * w = w * v)
@@ -107,7 +75,7 @@ theorem IndepTriple3.exists_exactTriple (h : IndepTriple3 Ω) :
     have : z i ^ 2 = 1 := by rw [← h2]; exact pow_orderOf_eq_one _
     simpa [pow_two] using this
   have hcen : ∀ i, ∀ k ∈ K i, k * z i = z i * k := fun i k hk =>
-    (Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le (hmem i).2.subnormal hk))
+    (Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le (hmem i).2.subnormal hk))
   have hzc : ∀ i j, i ≠ j → z i * z j = z j * z i := fun i j hij =>
     hcomm i j hij (z i) (hmem i).2.mem (z j) (hmem j).2.mem
   have hrange : Set.range z = ({z 0, z 1, z 2} : Set G) := by

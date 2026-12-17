@@ -5,6 +5,7 @@ import CFSG.ClassicalInvolution.Models.SymplecticPairs.LongNormalizer
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLevi
 import CFSG.ClassicalInvolution.Q3.Q3ZAdjSp
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2Sp
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 

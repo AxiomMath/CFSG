@@ -20,17 +20,6 @@ theorem ne_bot_of_two_dvd {S : Type*} [Group S] [Finite S] {U : Subgroup S}
   rw [Subgroup.index_bot] at hidx
   exact hidx h2
 
-theorem pCoreOf_top_eq_pCore' {S : Type*} [Group S] :
-    pCoreOf 2 (⊤ : Subgroup S) = CFSG.Open.pCore 2 S := by
-  unfold pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Subgroup.topEquiv (G := S)).symm,
-    Subgroup.map_map]
-  have : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := S)).symm.toMonoidHom =
-      MonoidHom.id S := by
-    ext x
-    rfl
-  rw [this, Subgroup.map_id]
-
 theorem pCoreOf_top_eq_bot_of_simple {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
     {U P : Subgroup S} (hU : IsSylowTwoOf U ⊤) (hUP : U ≤ P) (hP : P ≠ ⊤) :
     pCoreOf 2 (⊤ : Subgroup S) = ⊥ := by

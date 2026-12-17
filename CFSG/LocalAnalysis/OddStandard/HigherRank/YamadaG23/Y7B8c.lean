@@ -26,7 +26,7 @@ theorem y7b_normIn_norm_BM (c : Ctx7 G L) (hb : B5Std c) {n : G}
     n ∈ normalizer (y7bBM c.s : Set G) ∧ n ∈ normalizer (M3 c.s : Set G) := by
   have hn' : n ∈ c.s.H ⊓ normalizer (c.s.fr.B : Set G) := by simpa only [normIn] using hn
   obtain ⟨-, hnB⟩ := Subgroup.mem_inf.mp hn'
-  exact ⟨mem_normalizer_sup hnB (y7b_N_le_NM3 c hb hn), y7b_N_le_NM3 c hb hn⟩
+  exact ⟨b5_mem_normalizer_sup hnB (y7b_N_le_NM3 c hb hn), y7b_N_le_NM3 c hb hn⟩
 
 theorem y7b_S_le_normIn (c : Ctx7 G L) (hb : B5Std c) : c.s.fr.S ≤ normIn c.s.H c.s.fr.B := by
   intro x hx

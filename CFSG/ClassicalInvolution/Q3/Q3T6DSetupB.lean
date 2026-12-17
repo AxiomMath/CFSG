@@ -58,7 +58,7 @@ theorem exists_W_setup3 (hΩ : HypOmegaGen Ω) (S : Sylow 2 G) :
   obtain ⟨η, hη, hinv⟩ := Sec6Gen.exists_invariant_mem_etaSet hΩ S
   refine ⟨η, hη, hinv, ⟨η, ⟨S, hη, hinv⟩, rfl⟩, iSup₂_le fun U hU => (hη.1 hU).2, ?_⟩
   intro s hs
-  exact mem_normalizer_of_conjSub_le (conjSub_iSup_le' (hinv s hs))
+  exact Thompson.mem_normalizer_of_conjSub_le (Sec7.conjSub_iSup_le (hinv s hs))
 
 end Sylow
 
@@ -140,8 +140,6 @@ theorem sec20Setup3_of : Sec20Setup3 := by
   exact ⟨K', S, K ⊓ (S : Subgroup G), K' ⊓ (S : Subgroup G), ⨆ U ∈ η, U, Subgroup.zpowers v,
     ⟨h.branch, h.hyp, h.ih, h.viol, h.hne, htw', hswap, htKK, h.star, hSz, hR,
       inf_le_right, hR', inf_le_right, hrset, hW, hWS, hWN, hVU, hVS, hVW, htV⟩⟩
-
-theorem sec20Setup3_proved : Sec20Setup3 := sec20Setup3_of
 
 end Setup
 

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIISymplecticField
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIILinearFiveTwo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpSuzukiCentralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -63,7 +68,7 @@ theorem not_commute_transvection [Finite K] [CharP K 2] {f : ℕ} (hf : 2 ≤ f)
   set γ := exceptionalAut K with hγ
   have hγE : γ ^ 2 ∈ spSemilinearAutGroup 2 K := by
     rw [hEsup]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   obtain ⟨⟨g, j⟩, hgj, -⟩ := huniq s
   simp only at hgj
   have hj : ¬ Even (j : ℕ) := by
@@ -82,8 +87,8 @@ theorem not_commute_transvection [Finite K] [CharP K 2] {f : ℕ} (hf : 2 ≤ f)
     have h1 : s * MulAut.conj (proj 2 K (transvSp K)) * s⁻¹ =
         MulAut.conj (proj 2 K (transvSp K)) := by
       rw [← spInner_eq_conj, hcomm, mul_inv_cancel_right]
-    rw [mulAut_mul_conj_mul_inv] at h1
-    exact RankTwoHypIIY.conj_injective_of_center_eq_bot
+    rw [Fischer.mul_conj_mul_inv] at h1
+    exact conj_injective_of_center_bot
       (center_eq_bot (r := 2) hK (by norm_num) (Or.inl hf) (by omega)) h1
   have h2' : γ (proj 2 K (transvSp K)) = (s * γ⁻¹)⁻¹ (proj 2 K (transvSp K)) := by
     have : γ (proj 2 K (transvSp K)) = (s * γ⁻¹)⁻¹ (s (proj 2 K (transvSp K))) := by
@@ -115,30 +120,6 @@ theorem rigidInvolution_fieldAut_four {f : ℕ} (hf : 4 ≤ f) (hfe : Even f)
     (fun s hs hsN => ?_) hX h2
   apply not_commute_transvection (by omega) hK hs
   exact (mem_centralizer_iff.mp hsN _ (spInner_transvSp_mem_range _)).symm
-
-theorem mem_normalizer_commutator {W : Type*} [Group W] {N : Subgroup W} {c : W}
-    (hc : c ∈ normalizer (N : Set W)) : c ∈ normalizer ((⁅N, N⁆ : Subgroup W) : Set W) := by
-  have hmap : ∀ d ∈ normalizer (N : Set W), N.map (MulAut.conj d).toMonoidHom = N := by
-    intro d hd
-    apply le_antisymm
-    · rintro _ ⟨x, hx, rfl⟩
-      exact (mem_normalizer_iff.mp hd x).mp hx
-    · intro x hx
-      refine ⟨d⁻¹ * x * d, ?_, by simp [mul_assoc]⟩
-      have := (mem_normalizer_iff.mp (inv_mem hd) x).mp hx
-      simpa [mul_assoc] using this
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : (MulAut.conj c).toMonoidHom y ∈ (⁅N, N⁆ : Subgroup W).map (MulAut.conj c).toMonoidHom :=
-      mem_map_of_mem _ hy
-    rwa [Subgroup.map_commutator, hmap c hc] at this
-  · intro hy
-    have hy' : (MulAut.conj c⁻¹).toMonoidHom (c * y * c⁻¹) ∈
-        (⁅N, N⁆ : Subgroup W).map (MulAut.conj c⁻¹).toMonoidHom := mem_map_of_mem _ hy
-    rw [Subgroup.map_commutator, hmap c⁻¹ (inv_mem hc)] at hy'
-    simpa [mul_assoc] using hy'
 
 theorem rigidInvolution_fieldAut_four_two (hK : Nat.card K = 2 ^ 2) (σ : K ≃+* K)
     (hσ : ∀ t, σ t = t ^ 2 ^ (2 / 2))
@@ -217,7 +198,7 @@ theorem rigidInvolution_fieldAut_four_two (hK : Nat.card K = 2 ^ 2) (σ : K ≃+
         simpa [mul_assoc] using this
       · have := mul_mem (mul_mem (inv_mem hc) hyC) hc
         simpa [mul_assoc] using this
-  refine ⟨L, hLN.trans hNI, hLN.trans hNC, fun c hc => mem_normalizer_commutator (hCN hc), hLp,
+  refine ⟨L, hLN.trans hNI, hLN.trans hNC, fun c hc => mem_normalizer_commutator_self (hCN hc), hLp,
     twoNilpotentCentral_of_isSimpleGroup hLsimple hLp heven, ?_⟩
   intro s hs hsL hs2
   have hsN : s ∈ centralizer (N : Set (MulAut (StatedProj (StatedSp 2 K)))) := by
@@ -228,7 +209,7 @@ theorem rigidInvolution_fieldAut_four_two (hK : Nat.card K = 2 ^ 2) (σ : K ≃+
       rw [mem_centralizer_iff]
       intro a ha
       have hna : n * a * n⁻¹ ∈ L :=
-        (mem_normalizer_iff.mp (mem_normalizer_commutator (le_normalizer hn)) a).mp ha
+        (mem_normalizer_iff.mp (mem_normalizer_commutator_self (le_normalizer hn)) a).mp ha
       have h1 : s * (n * a * n⁻¹) * s⁻¹ = n * a * n⁻¹ := by
         rw [← mem_centralizer_iff.mp hsL _ hna, mul_inv_cancel_right]
       have h2 : s * a * s⁻¹ = a := by
@@ -249,7 +230,7 @@ theorem rigidInvolution_fieldAut_four_two (hK : Nat.card K = 2 ^ 2) (σ : K ≃+
   by_cases hsE : s ∈ spSemilinearAutGroup 2 K
   · have hs' : s ∈ spSemilinearAutGroup 2 K ⊓ centralizer (N : Set _) := ⟨hsE, hsN⟩
     rw [hCEN] at hs'
-    exact eq_one_or_eq_of_mem_zpowers h2 hs'
+    exact mem_zpowers_of_sq h2 hs'
   · exact absurd (mem_centralizer_iff.mp hsN _ (spInner_transvSp_mem_range k)).symm
       (not_commute_transvection le_rfl hK hsE)
 

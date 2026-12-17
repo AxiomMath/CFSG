@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res7ProofL3Aut
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -144,7 +145,7 @@ theorem proj_injective_of_odd (hn : Odd n) :
 
 theorem center_projectiveSL_eq_bot :
     Subgroup.center (projectiveSL 3 (GaloisField 2 n)) = ⊥ :=
-  CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot le_rfl
+  SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' le_rfl
 
 theorem conjAut_mul_dualAut_proj (A : GL (Fin 3) (GaloisField 2 n))
     (g : SL(3, GaloisField 2 n)) :

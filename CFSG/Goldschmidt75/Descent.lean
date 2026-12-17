@@ -53,7 +53,7 @@ theorem respects_conj_of_le (hSP : S ≤ P) (hS : fusionStronglyClosed (S : Set 
         exact hz₀1 this
       have hmS₁ : m ≤ Nat.card S₁ := by
         have hle : conjSub g (S ⊓ A) ≤ S₁ := by
-          have h1 : conjSub g (S ⊓ A) ≤ U₀ := (conjSub_mono inf_le_right).trans hcur
+          have h1 : conjSub g (S ⊓ A) ≤ U₀ := (G310.conjSub_mono inf_le_right).trans hcur
           exact le_inf (conjSub_le P hS inf_le_left (h1.trans hU₀P)) h1
         calc m ≤ Nat.card ↥(S ⊓ A) := hm
           _ = Nat.card (conjSub g (S ⊓ A)) := (card_conjSub g _).symm

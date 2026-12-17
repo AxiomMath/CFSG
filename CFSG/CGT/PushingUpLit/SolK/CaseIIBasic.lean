@@ -10,15 +10,6 @@ open CFSG CFSG.Assembly CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit.BHS CFSG.Qu
   CFSG.Quasithin.G6 Equiv Equiv.Perm
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup)
 
-theorem mem_of_pow_mem_of_coprime {G : Type*} [Group G] (H : Subgroup G) {y : G} {a b : ℕ}
-    (hab : Nat.Coprime a b) (ha : y ^ a ∈ H) (hb : y ^ b ∈ H) : y ∈ H := by
-  obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.2 hab
-  have h1 : y = y ^ ((a : ℤ) * u + (b : ℤ) * v) := by
-    have : (a : ℤ) * u + (b : ℤ) * v = 1 := by linarith [huv]
-    rw [this, zpow_one]
-  rw [h1, zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast]
-  exact H.mul_mem (H.zpow_mem ha u) (H.zpow_mem hb v)
-
 variable {G : Type} [Group G] [Finite G] {M X : Subgroup G} {n : ℕ} (S : SolCfg G M X n)
 
 namespace SolCfg
@@ -89,7 +80,7 @@ theorem comm_R_of_two_alt (hP : TightDataPlus S) {p : G} (hpM : p ∈ M)
       _ = r * d ^ (2 ^ j) := by rw [← this]
   have hcop : Nat.Coprime m' (2 ^ j) := (Nat.coprime_two_right.2 hm').pow_right j
   have hdC : d ∈ Subgroup.centralizer ({r} : Set G) :=
-    mem_of_pow_mem_of_coprime _ hcop h1 h2
+    RankThree.PartTwo.Sec16.ProofKSL3Two.mem_of_pow_mem_of_coprime _ hcop h1 h2
   rw [Subgroup.mem_centralizer_singleton_iff] at hdC
   rw [hact r hr]
   calc d * r * d⁻¹ = (r * d) * d⁻¹ := by rw [hdC]

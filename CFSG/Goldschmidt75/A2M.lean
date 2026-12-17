@@ -68,7 +68,7 @@ theorem comp_quasi_type
     CFSG.Open.IsQuasisimple (K.map M.subtype) ∧
       (IsGoldTypeI (K.map M.subtype) ∨ IsGoldTypeII (K.map M.subtype)) := by
   let e : K ≃* K.map M.subtype := K.equivMapOfInjective M.subtype M.subtype_injective
-  refine ⟨CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm hK.2.2, ?_⟩
+  refine ⟨Open.IsQuasisimple.of_mulEquiv e.symm hK.2.2, ?_⟩
   rcases (comp_data hcore hK).1 with hI | hII
   · exact Or.inl (SStarTransport.isGoldTypeI_of_mulEquiv e hI)
   · exact Or.inr (SStarTransport.isGoldTypeII_of_mulEquiv e hII)

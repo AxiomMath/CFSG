@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoSixFrameAux
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -213,7 +214,7 @@ theorem e6QTwoSixFrameInnerPartCard (hK : Nat.card K = 4) {Bs L : Subgroup G}
   have hcinj : Function.Injective
       (MulAut.conj : LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)) →*
         MulAut (LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))) :=
-    CFSG.StandardType.mulAut_conj_injective
+    conj_injective_of_center_bot
       (TableBUE.center_proj_eq_bot hK' (by norm_num : 3 ≤ 6) (by norm_num : (6, 2 ^ 1) ≠ (3, 2)))
   have hTle : (e6QTwoFrameTorusHom hK Q hQ).range.map
       (MulAut.conj : LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)) →*
@@ -399,7 +400,7 @@ theorem e6QTwoSixCardInfSupCentralizer (hK : Nat.card K = 4) {Bs L : Subgroup G}
       (inf_le_right : Inn ⊓ β.range ≤ β.range)).toEquiv, hinner]
   have hcardpre : Nat.card ↥(Inn.comap β) =
       Nat.card ↥β.ker * Nat.card ↥Isub := by
-    have h := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card β' hβ'surj Isub
+    have h := Semidihedral.FixedFieldCentralizer.preimage_card β' hβ'surj Isub
     have hker : β'.ker = β.ker :=
       MonoidHom.ker_codRestrict β β.range (fun b => by
         rw [MonoidHom.mem_range]

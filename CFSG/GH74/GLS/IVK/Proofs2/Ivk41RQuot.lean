@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk41RConj
 public import CFSG.LieType.BorelTits.CentralQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,16 +26,6 @@ theorem eq_one_of_isPGroup_mem {p : ℕ} (Z V : Subgroup S) (hZ : Nat.Coprime (N
     (hV : IsPGroup p V) {w : S} (hwV : w ∈ V) (hwZ : w ∈ Z) : w = 1 := by
   obtain ⟨k, hk⟩ := hV ⟨w, hwV⟩
   exact eq_one_of_pow_eq_one_of_coprime Z hZ hwZ (k := k) (by simpa using congrArg Subtype.val hk)
-
-theorem card_map_of_injOn {H : Type} [Group H] (f : S →* H) (V : Subgroup S)
-    (hinj : ∀ x ∈ V, ∀ y ∈ V, f x = f y → x = y) : Nat.card (V.map f) = Nat.card V := by
-  symm
-  refine Nat.card_eq_of_bijective
-    (fun v : V => (⟨f v, Subgroup.mem_map_of_mem f v.2⟩ : V.map f)) ⟨?_, ?_⟩
-  · intro a b hab
-    exact Subtype.ext (hinj a a.2 b b.2 (congrArg Subtype.val hab))
-  · rintro ⟨_, x, hx, rfl⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
 
 theorem mk_injOn_of_isPGroup {p : ℕ} (Z : Subgroup S) [Z.Normal] (hZ : Nat.Coprime (Nat.card Z) p)
     (V : Subgroup S) (hV : IsPGroup p V) :
@@ -95,7 +86,7 @@ theorem rgood_quotient [Finite S] {p n : ℕ} [Fact p.Prime] (Z : Subgroup S) [Z
   subst hVX
   have hVinj := mk_injOn_of_isPGroup Z hZ V hVp
   have hVc : Nat.card V = p ^ n := by
-    rw [← card_map_of_injOn _ V hVinj]
+    rw [← card_map_eq_of_inj _ V hVinj]
     exact hXc
   have hVC : V ≤ centralizer ({a} : Set S) := by
     intro x hx
@@ -129,7 +120,7 @@ theorem rgood_quotient [Finite S] {p n : ℕ} [Fact p.Prime] (Z : Subgroup S) [Z
       exact this
   · rw [hCmap]
     exact Subgroup.map_mono hRC
-  · rw [card_map_of_injOn _ R (mk_injOn_of_isPGroup Z hZ R hRp), hRcard]
+  · rw [card_map_eq_of_inj _ R (mk_injOn_of_isPGroup Z hZ R hRp), hRcard]
   · rintro _ ⟨r, hr, rfl⟩ hc
     have hcomm' : ∀ s ∈ R, r * s = s * r := by
       intro s hs
@@ -154,21 +145,6 @@ end Quot
 section Proj
 
 variable {F : Type} [Field F]
-
-theorem scalars_pow_three {w : SpecialLinearGroup (Fin 3) F} (hw : w ∈ scalars 3 F) : w ^ 3 = 1 := by
-  obtain ⟨c, hc, hwc⟩ := mem_scalars.mp hw
-  have hc3 : c * c * c = 1 := by
-    rw [← pow_three']
-    exact hc
-  have h2 : w ^ 3 = w * w * w := pow_three' w
-  have hc3' : (c : F) * c * c = 1 := by
-    have := congrArg (fun u : Fˣ => (u : F)) hc3
-    simpa using this
-  rw [h2]
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [hwc, Matrix.mul_apply, hc3', Matrix.scalar_apply, Matrix.diagonal_apply]
 
 theorem rgood_projectiveSL3 [Finite F] {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [CharP F p]
     (hF : Nat.card F = p ^ n) {z : projectiveSL 3 F} (hz : orderOf z = 2)

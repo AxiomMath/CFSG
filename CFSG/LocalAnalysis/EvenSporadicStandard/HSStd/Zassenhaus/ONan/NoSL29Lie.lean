@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21L52a
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21HSp44
 public import CFSG.Quasithin.H13.NQCatA314SL3
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

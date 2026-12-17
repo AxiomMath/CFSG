@@ -41,6 +41,7 @@ public import Certificates.Certificate72
 public import Certificates.Certificate73
 public import Certificates.Certificate74
 public import Certificates.Certificate75
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -83,16 +84,6 @@ theorem two_le_pRank_of_injective_prod {A B G : Type*} [Group A] [Group B] [Grou
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb', one_zpow]
   · rw [Nat.card_prod, Nat.card_zpowers, Nat.card_zpowers, ha, hb, sq]
 
-theorem exists_odd_prime_dvd_two_pow_sub_one {f : ℕ} (hf : 2 ≤ f) :
-    ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ∣ 2 ^ f - 1 := by
-  have h4 : 4 ≤ 2 ^ f := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)
-  obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd (n := 2 ^ f - 1) (by omega)
-  refine ⟨r, hr, fun h2 => ?_, hrd⟩
-  subst h2
-  have hev : Even (2 ^ f) := (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  have hodd : Odd (2 ^ f - 1) := Nat.Even.sub_odd (by omega) hev odd_one
-  exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hrd)
-
 theorem exists_two_le_pRank_of_G2_even {S : Type} [Group S] [Finite S] {f : ℕ} (hf : 2 ≤ f)
     (h : UntwistedChevalleyModel S .G2 (2 ^ f)) :
     ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 ≤ CFSG.pRank r S := by
@@ -130,7 +121,7 @@ theorem exists_two_le_pRank_of_trialityD4_even {S : Type} [Group S] [Finite S] {
     (hf : 2 ≤ f) (h : TwistedChevalleyModel S .D4 (2 ^ f)) :
     ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 ≤ CFSG.pRank r S := by
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_of_twisted (by omega) h
-  have : CharP K 2 := charP_two_of_natCard (by rw [hK, ← pow_mul])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [hK, ← pow_mul])
   have h3 : ∀ c, σ (σ (σ c)) = c := fun c => by
     have := Fintype.ofFinite K
     have hord : TwistTag.D4.order = 3 := rfl

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S11c.Sec66Glue
 public import CFSG.RankThree.PartOne.S11d.FixedFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,7 +12,6 @@ namespace CFSG.RankThree.PartOne.FieldFix
 open Subgroup CFSG CFSG.Assembly CFSG.Blueprint CFSG.RankThree.PartOne
   CFSG.RankThree.PartOne.Sec66T
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.RankThreeCoreUniqueness.Helpers (finite_perfectResidual_map_eq)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
 
@@ -56,8 +57,8 @@ theorem fieldAutT_of_inducesFieldAut {p : ℕ} (hp : p.Prime) {J : Subgroup G}
     (J ⊓ Subgroup.centralizer ({u} : Set G)) (fixSub (centerQuotientConj J ⟨u, hu⟩)) θ hsurj hker
   refine ⟨t, n, f, hf, hmodelJ, ?_⟩
   rcases hfix with h | ⟨ht, hn, hf1, h⟩
-  · exact Or.inl (lieModel_of_mulEquiv e h)
-  · exact Or.inr ⟨ht, hn, hf1, lieModel_of_mulEquiv e h⟩
+  · exact Or.inl (LieModel.of_mulEquiv e h)
+  · exact Or.inr ⟨ht, hn, hf1, LieModel.of_mulEquiv e h⟩
 
 omit [Finite G] in
 theorem centerQuotientConj_coset_rel {J : Subgroup G} {u d : G}
@@ -145,10 +146,6 @@ theorem orderOf_dvd_card_center_of_mem_ker {hu : u ∈ Subgroup.normalizer (J : 
       (Subgroup.inclusion_injective _) z
   have h2 := orderOf_dvd_natCard (⟨(⟨(z : G), z.2.1⟩ : J), hc⟩ : Subgroup.center J)
   rwa [Subgroup.orderOf_mk, h1] at h2
-
-omit [Finite G] in
-theorem inSubgroup_perfectResidual_le_self (X : Subgroup G) : inSubgroup perfectResidual X ≤ X :=
-  Subgroup.map_subtype_le _
 
 theorem exists_preimage_of_mem_fixRes (hp : p.Prime) (hZ : ¬ p ∣ Nat.card (Subgroup.center J))
     (hu : u ∈ Subgroup.normalizer (J : Set G)) (hup : u ^ p = 1)
@@ -240,7 +237,7 @@ theorem commutator_eq_bot_of_fixedFacts (hp : p.Prime) (hZ : ¬ p ∣ Nat.card (
     have : Group.IsNilpotent ↥Sbar := hSbar2.isNilpotent
     infer_instance
   have hnorm : fixRes (centerQuotientConj J ⟨u, hu⟩) ≤ Subgroup.normalizer (Sbar : Set _) := by
-    refine le_normalizer_of_conj_mem _ _ ?_
+    refine le_normalizer_of_forward _ _ ?_
     intro x hx y hy
     obtain ⟨e, he, rfl⟩ := exists_preimage_of_mem_fixRes hp hZ hu hup hx
     set eJ : ↥J := ⟨e, (inSubgroup_perfectResidual_le_self _ he).1⟩ with heJ
@@ -293,7 +290,7 @@ theorem inducesFieldAut_coset_of_tags (hT : ∀ t, TagFixedFacts t) {p : ℕ} (h
     have h1 : a ^ s ∈ J ⊔ Subgroup.centralizer (J : Set G) := by
       have := Subgroup.mul_mem _ hmem (Subgroup.inv_mem _ hd')
       simpa using this
-    exact hfa.2.1 ((Subgroup.zpowers_le.mpr h1) (mem_zpowers_zpow_of_pow_eq_one hp hap hs))
+    exact hfa.2.1 ((Subgroup.zpowers_le.mpr h1) (mem_zpowers_zpow hp hap hs))
   have hvc : (a ^ s * d) * c = c * (a ^ s * d) := by
     have h1 : Commute (a ^ s) c := Commute.zpow_left (show Commute a c from hac) s
     have h2 : Commute d c := (Subgroup.mem_centralizer_iff.mp hcC) d hdJ

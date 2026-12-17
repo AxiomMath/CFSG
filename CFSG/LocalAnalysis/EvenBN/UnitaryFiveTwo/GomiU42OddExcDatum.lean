@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddExcNeigh
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddExcToral
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedComponentPrimes
 public import CFSG.LocalAnalysis.SteinbergCAOddResidualInner
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -14,25 +15,11 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-theorem gomi_iform_eq_sum_single {τ : Tag} (u γ : Fin τ.rank → ℤ) :
-    iform u γ = ∑ j, γ j * iform u (Pi.single j 1) := by
-  classical
-  have h : ∀ j, iform u (Pi.single j 1 : Fin τ.rank → ℤ) = ∑ i, u i * τ.symmetrizedCartan i j := by
-    intro j
-    simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, ite_true]
-  calc iform u γ = ∑ i, ∑ j, u i * τ.symmetrizedCartan i j * γ j := rfl
-    _ = ∑ j, ∑ i, u i * τ.symmetrizedCartan i j * γ j := Finset.sum_comm
-    _ = ∑ j, γ j * ∑ i, u i * τ.symmetrizedCartan i j := Finset.sum_congr rfl fun j _ => by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun i _ => by ring
-    _ = ∑ j, γ j * iform u (Pi.single j 1) := Finset.sum_congr rfl fun j _ => by rw [h j]
-
 theorem gomi_rootChar_neg_one_zpow {τ : Tag} {K : Type} [Field K] (c γ : Fin τ.rank → ℤ) :
     rootChar (fun i => (-1 : Kˣ) ^ c i) γ = (-1 : Kˣ) ^ ∑ i, c i * γ i := by
   classical
   unfold rootChar
-  rw [← gomi_prod_zpow_eq_zpow_sum]
+  rw [← Finset.prod_zpow_eq_zpow_sum]
   exact Finset.prod_congr rfl fun i _ => by rw [← zpow_mul]
 
 section Datum
@@ -72,7 +59,7 @@ theorem gomi_orbitMap_neg_one_comm (hτ : τ = .E6 ∨ τ = .E7) {O : Set (Fin �
       rw [h1]
       have h2 : ∑ i, iform (D.orbitVec O j) (Pi.single i 1) * γ i =
           iform (D.orbitVec O j) γ := by
-        rw [gomi_iform_eq_sum_single (D.orbitVec O j) γ]
+        rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right (D.orbitVec O j) γ]
         exact Finset.sum_congr rfl fun i _ => mul_comm _ _
       rw [h2]
       exact (heven j hj γ hγ).neg_one_zpow

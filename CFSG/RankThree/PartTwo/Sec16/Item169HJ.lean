@@ -59,7 +59,7 @@ omit [Finite G] in
 theorem xA_le_normalizer_zpowers {A : Subgroup G} {c : G} (hcA : c ∈ A) :
     xA A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
   (pPrimeCoreOf_le 3 _).trans ((Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcA)).trans
-    (centralizer_singleton_le_normalizer_zpowers c))
+    (ggCentralizer_le_normalizer_zpowers c))
 
 omit [Finite G] in
 theorem le_normalizer_normalizer_zpowers {A : Subgroup G} {c : G} (hAab : IsMulCommutative A)
@@ -69,7 +69,7 @@ theorem le_normalizer_normalizer_zpowers {A : Subgroup G} {c : G} (hAab : IsMulC
   have hAC : A ≤ Subgroup.centralizer ({c} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hAab.is_comm.comm ⟨a, ha⟩ ⟨c, hcA⟩))
-  exact (hAC.trans (centralizer_singleton_le_normalizer_zpowers c)).trans Subgroup.le_normalizer
+  exact (hAC.trans (ggCentralizer_le_normalizer_zpowers c)).trans Subgroup.le_normalizer
 
 theorem rank3II_16_9_1_of_not_transOn {A : Subgroup G} {LB : Subgroup G → Subgroup G} {c : G}
     (hAab : IsMulCommutative A) (hcA : c ∈ A) (h1610 : Item1610 A LB)

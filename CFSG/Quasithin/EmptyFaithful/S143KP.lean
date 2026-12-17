@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143JA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -47,20 +49,20 @@ theorem Counter.normalizer_Ac_le_kOf_sup_dOf {A : Subgroup G} {t : G} (hb : Conc
   have hNH : oTwoUpper (mcOf T ⊓ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G)) ⊔
       (rOf T M ⊔ qOf T) = mcOf T ⊓ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G) := by
     have := sup_twoResidual_eq hsyl
-    rw [F6.twoResidual_eq_oTwoUpper, sup_comm] at this
+    rw [H13.twoResidual_eq_oTwoUpper_bridge, sup_comm] at this
     exact this
   have hRQN : rOf T M ⊔ qOf T ≤ Subgroup.normalizer
       (oTwoUpper (mcOf T ⊓ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G)) : Set G) := fun x hx =>
     normalizer_le_normalizer_oTwoUpper _ (Subgroup.le_normalizer (hsyl.le hx))
   rw [← hNH] at hmNH
-  obtain ⟨ω, hω, ρ, hρ, hωρ⟩ := (Lin2.mem_sup_iff_of_le_normalizer hRQN).1 hmNH
+  obtain ⟨ω, hω, ρ, hρ, hωρ⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hRQN).1 hmNH
   have hQR : qOf T ≤ Subgroup.normalizer (rOf T M : Set G) := fun x hx =>
     c.T_le_normalizer_rOf' (hRQT ((le_sup_right : qOf T ≤ rOf T M ⊔ qOf T) hx))
-  obtain ⟨r', hr', q, hqQ, hρrq⟩ := (Lin2.mem_sup_iff_of_le_normalizer hQR).1 hρ
+  obtain ⟨r', hr', q, hqQ, hρrq⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hQR).1 hρ
   have hDN : dOf T M ≤ Subgroup.normalizer (uOfL22 T M : Set G) := fun x hx =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.mp hx).2
   rw [hq.q_eq] at hqQ
-  obtain ⟨u, hu, d, hd, hqud⟩ := (Lin2.mem_sup_iff_of_le_normalizer hDN).1 hqQ
+  obtain ⟨u, hu, d, hd, hqud⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDN).1 hqQ
   have hωK : ω ∈ kOf T M (c.Ac hrW hrV hr2) := (le_sup_left : oTwoUpper _ ≤ _) hω
   have hn_eq : n = (k⁻¹ * (ω * r' * u)) * d := by
     have h1 : k * n = ω * (r' * (u * d)) := by rw [hωρ, hρrq, hqud]

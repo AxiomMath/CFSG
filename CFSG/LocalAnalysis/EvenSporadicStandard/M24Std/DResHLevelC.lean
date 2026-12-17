@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResHLevelCA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -227,8 +228,8 @@ theorem levelC
     have hxZ1 : x ∈ Z1 := mem_of_central q1 hxS1 fun g hg => (hcomm g hg x hxS2).symm
     have hxZ2 : x ∈ Z2 := mem_of_central q2 hxS2 fun g hg => hcomm x hxS1 g hg
     by_contra hx1
-    have h1 := eq_one_or_eq_or_eq_inv_of_card_three q1.card_Z hxZ1 hx1 hz1
-    have h2 := eq_one_or_eq_or_eq_inv_of_card_three q2.card_Z hxZ2 hx1 hz2
+    have h1 := eq_one_or_eq_or_eq_inv_of_mem_of_card_three q1.card_Z hxZ1 hx1 hz1
+    have h2 := eq_one_or_eq_or_eq_inv_of_mem_of_card_three q2.card_Z hxZ2 hx1 hz2
     have hprod : ∀ a b : Y, a = x → b = x⁻¹ → ρ z1 * ρ z2 = 1 → False := fun _ _ _ _ h => hnotinv h
     rcases h1 with h1 | h1 | h1
     · exact hz1ne h1

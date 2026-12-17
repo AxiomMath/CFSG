@@ -99,9 +99,9 @@ theorem hrun : runProgN O5 (initRegsN O5 hnFiveN (D.A, D.A) (D.B, D.B2)) hnFiveP
 
 theorem kHN5 : forceB (pay HS1.chars) (fun A => forceB (pay HS2.chars) fun B =>
     checkHN5 hnFiveProg A B) = true := by
-  rw [forceB_eq, forceB_eq, Nat.eq_of_beq_eq_true kA, Nat.eq_of_beq_eq_true kB]
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq, Nat.eq_of_beq_eq_true kA, Nat.eq_of_beq_eq_true kB]
   unfold checkHN5
-  rw [forceB_eq, Nat.eq_of_beq_eq_true kB2, runK_eq, hrun, kvA, kvB, kRels]
+  rw [CFSG.KC.J3Rec.forceB_eq, Nat.eq_of_beq_eq_true kB2, runK_eq, hrun, kvA, kvB, kRels]
   rfl
 
 end CertificateChecks.KernelGLQ.HNFiveK

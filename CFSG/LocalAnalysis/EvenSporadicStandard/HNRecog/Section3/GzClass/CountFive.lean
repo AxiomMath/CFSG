@@ -25,30 +25,6 @@ private theorem commutator_eq_sq_of_conj {G : Type*} [Group G] {c q : G} (hc : c
     _ = q * q := by rw [h1]
     _ = q ^ 2 := by rw [pow_two]
 
-private theorem pow_two_mem_centerOf_of_isPlusExtraspecial {K : Type*} [Group K]
-    {Q : Subgroup K} (hQ : IsPlusExtraspecial 4 Q) {q : K} (hq : q ∈ Q) :
-    q ^ 2 ∈ centerOf Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let qQ : ↥Q := ⟨q, hq⟩
-  have : CFSG.IsElementaryAbelian 2 (↥Q ⧸ Subgroup.center ↥Q) :=
-    hQ.1.quotient_elementary_abelian
-  have hExp : Monoid.exponent (↥Q ⧸ Subgroup.center ↥Q) ∣ 2 :=
-    CFSG.IsElementaryAbelian.exponent_dvd_p 2 (↥Q ⧸ Subgroup.center ↥Q)
-  have hpow : ((qQ : ↥Q ⧸ Subgroup.center ↥Q)) ^ 2 = 1 :=
-    Monoid.exponent_dvd_iff_forall_pow_eq_one.mp hExp (qQ : ↥Q ⧸ Subgroup.center ↥Q)
-  have hq2center : qQ ^ 2 ∈ Subgroup.center ↥Q := by
-    exact (QuotientGroup.eq_one_iff (qQ ^ 2)).mp (by
-      rw [QuotientGroup.mk_pow]
-      exact hpow)
-  rw [centerOf, Subgroup.mem_inf]
-  refine ⟨pow_mem hq 2, ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have hyQ : (⟨y, hy⟩ : ↥Q) * qQ ^ 2 = qQ ^ 2 * ⟨y, hy⟩ :=
-    (Subgroup.mem_center_iff.mp hq2center) ⟨y, hy⟩
-  have hcoe := congrArg (fun z : ↥Q => (z : K)) hyQ
-  simpa [qQ, Subgroup.coe_pow] using hcoe
-
 private theorem fiber_card_le {K : Type*} [Group K] [Finite K] (Q : Subgroup K) [Q.Normal]
     (hQ : IsPlusExtraspecial 4 Q) {c : K} (hc2 : c ^ 2 = 1) :
     Nat.card {s : K // (∃ k : K, k * c * k⁻¹ = s) ∧ (s : K ⧸ Q) = (c : K ⧸ Q)} ≤
@@ -71,7 +47,7 @@ private theorem fiber_card_le {K : Type*} [Group K] [Finite K] (Q : Subgroup K) 
         rw [mul_assoc, hsq]
       exact eq_inv_of_mul_eq_one_left h
     rw [commutator_eq_sq_of_conj hc2 hcqc]
-    exact pow_two_mem_centerOf_of_isPlusExtraspecial hQ hqmem
+    exact fiberLe_sq_mem_centerOf hQ hqmem
   refine Nat.card_le_card_of_injective f ?_
   intro a b hab
   have h : c⁻¹ * a.1 = c⁻¹ * b.1 := congrArg Subtype.val hab

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankLists
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Vocab
 public import CFSG.Quasithin.Background.A1cRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -84,7 +85,7 @@ theorem one_lt_mS_of_isElemAbelian_le_gnA {X : Type} [Group X] [Finite X]
     (hE : IsElemAbelian q E) (hcard : Nat.card E = q ^ 2) :
     1 < mS T Ti q Ls := by
   have h2 : 2 ≤ CFSG.Open.pRank q (gnA T Ti Ls) :=
-    CFSG.Quasithin.le_pRank hq hle hE hcard
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hq hle hE hcard
   exact h2
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

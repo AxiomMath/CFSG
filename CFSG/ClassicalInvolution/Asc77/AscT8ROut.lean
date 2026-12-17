@@ -157,7 +157,7 @@ theorem eq_sup_oddCoreOf_conj (hΩ : HypOmegaMod p f Ω)
     omegaNbrGen Ω (conjSub n K) = conjSub n J ⊔ oddCoreOf (omegaNbrGen Ω (conjSub n K)) := by
   rw [omegaNbrGen_conjSub hΩ, oddCoreOf_conjSub_eq]
   conv_lhs => rw [hX]
-  exact conjSub_sup n _ _
+  exact AschTight.Sec7.conjSub_sup_eq n _ _
 
 end Cert
 

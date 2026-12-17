@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Residual54
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Layer54NormMain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Layer54SchreierMain
 public import CFSG.LocalAnalysis.ComponentInitial.KProperOddCoreFreeLayer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -53,7 +54,7 @@ theorem ds81Lemma54Core_of_schreier (hSch : SchreierFor CFSG.Blueprint.Catalog) 
     intro h
     rw [h, orderOf_one] at hz2
     omega
-  have hCtop : centZ z ≠ ⊤ := centralizer_ne_top_of_simple hS.std.nonabelian hz1
+  have hCtop : centZ z ≠ ⊤ := centralizer_ne_top hS.std.nonabelian hz1
   exact d.centPair_le_layer_of_normalizes hodd hP
     (outer_component_solvable_of_schreier hSch hS.std.kProper hCtop)
     (fun i _ hk _ hn => d.conj_mem_component hodd hP i hk hn)

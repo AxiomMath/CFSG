@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HeldLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,13 +15,6 @@ open CFSG Subgroup CFSG.Sporadic.HeldB CFSG.ComponentClassification.UnbalancedLa
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_normalizer_sup_of {A B : Subgroup G} {x : G}
-    (hA : x ∈ normalizer (A : Set G)) (hB : x ∈ normalizer (B : Set G)) :
-    x ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 omit [Finite G] in
 theorem eq_one_of_card_lt {P Q R : Type*} [Group P] [Finite P] [Group Q] [IsSimpleGroup Q]
@@ -80,7 +78,7 @@ theorem exists_perfect_cover
       have h2 := (mem_coreActionKernel.mp htK).2 k k.2
       rw [hti] at h2 ⊢
       simpa only [mul_assoc] using h2
-    obtain ⟨o, ho, hko⟩ := exists_commute_mul_mem (odd_card_map_pPrimeCore K) htt h1
+    obtain ⟨o, ho, hko⟩ := exists_commute_mul_mem (UnbalancedGS.odd_card_map_pPrimeCore_two K) htt h1
     obtain ⟨o', ho', rfl⟩ := mem_map.mp ho
     refine ⟨⟨k * o', mem_inf.mpr ⟨mul_mem k.2 o'.2,
       mem_centralizer_singleton_iff.mpr hko.symm⟩⟩, ?_⟩
@@ -91,7 +89,7 @@ theorem exists_perfect_cover
       rintro _ ⟨y, hy, rfl⟩
       exact ⟨_, (heModelL_eq_one_iff e _).mp (MonoidHom.mem_ker.mp hy), rfl⟩
     rw [← Subgroup.card_map_of_injective H.subtype_injective]
-    exact (odd_card_map_pPrimeCore K).of_dvd_nat (Subgroup.card_dvd_of_le hle)
+    exact (UnbalancedGS.odd_card_map_pPrimeCore_two K).of_dvd_nat (Subgroup.card_dvd_of_le hle)
   have hTH : T ≤ H := le_inf hTK hTt
   set TH : Subgroup ↥H := T.subgroupOf H with hTHdef
   have hTHmap : TH.map H.subtype = T := by rw [hTHdef, subgroupOf_map_subtype, inf_eq_left.mpr hTH]
@@ -176,7 +174,7 @@ theorem le_coreActionKernel_of_small {N P : Subgroup G}
   have hNbperf : Group.IsPerfect Nb :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (pPrimeCore 2 ↥N))
       (QuotientGroup.mk'_surjective _)
-  obtain ⟨eS⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hNt
+  obtain ⟨eS⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hNt
   obtain ⟨eR, -, -⟩ := PSL3Four.full_automorphism_action
   have hcardA : Nat.card (MulAut (Nb ⧸ center Nb)) = 241920 := by
     rw [Nat.card_congr (MulAut.congr ((Sol78.coreQuotientCenterEquiv ↥N).trans eS)).toEquiv,
@@ -209,14 +207,14 @@ theorem false_of_le_coreActionKernel {N N' T : Subgroup G}
   set Q : Subgroup G := oddIn N ⊔ oddIn N' with hQ
   have hON : ∀ {A B : Subgroup G}, B ≤ normalizer (A : Set G) →
       B ≤ normalizer (oddIn A : Set G) := fun {A B} hBA =>
-    hBA.trans (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic A (pPrimeCore 2 ↥A))
+    hBA.trans (normalizer_le_normalizer_map_characteristic A (pPrimeCore 2 ↥A))
   have hOO : oddIn N' ≤ normalizer (oddIn N : Set G) :=
     hON ((map_subtype_le (pPrimeCore 2 ↥N')).trans hN'N)
   have hQodd : Odd (Nat.card Q) :=
-    odd_card_sup_held hOO (odd_card_map_pPrimeCore N) (odd_card_map_pPrimeCore N')
+    odd_card_sup hOO (UnbalancedGS.odd_card_map_pPrimeCore_two N) (UnbalancedGS.odd_card_map_pPrimeCore_two N')
   have hNQ : ∀ {A : Subgroup G}, A ≤ normalizer (N : Set G) → A ≤ normalizer (N' : Set G) →
       A ≤ normalizer (Q : Set G) := fun {A} h1 h2 x hx =>
-    mem_normalizer_sup_of (hON h1 hx) (hON h2 hx)
+    mem_normalizer_sup_of_mem (hON h1 hx) (hON h2 hx)
   have hsupQ : N ⊔ N' ≤ normalizer (Q : Set G) :=
     sup_le (hNQ le_normalizer hNN') (hNQ hN'N le_normalizer)
   have hsup : N ⊔ N' = closure ((N : Set G) ∪ N') := by
@@ -236,8 +234,8 @@ theorem false_of_le_coreActionKernel {N N' T : Subgroup G}
     induction hy using closure_induction with
     | mem y hy =>
       rcases hy with hy | hy
-      · exact ⟨hsupQ (mem_sup_left hy), fun x hx => mem_sup_left (hcomm (hTk hx) hy)⟩
-      · exact ⟨hsupQ (mem_sup_right hy), fun x hx => mem_sup_right (hcomm (hTk' hx) hy)⟩
+      · exact ⟨hsupQ (Subgroup.mem_sup_left hy), fun x hx => Subgroup.mem_sup_left (hcomm (hTk hx) hy)⟩
+      · exact ⟨hsupQ (Subgroup.mem_sup_right hy), fun x hx => Subgroup.mem_sup_right (hcomm (hTk' hx) hy)⟩
     | one =>
       exact ⟨one_mem _, fun x _ => by rw [commutatorElement_one_right]; exact one_mem _⟩
     | mul y z _ _ hy hz =>

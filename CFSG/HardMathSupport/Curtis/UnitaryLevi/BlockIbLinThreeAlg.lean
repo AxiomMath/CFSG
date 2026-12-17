@@ -50,6 +50,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -60,12 +61,6 @@ open Matrix Polynomial
 section Basic
 
 variable {K : Type} [Field K]
-
-theorem sq_eq_trace_det (M : Matrix (Fin 2) (Fin 2) K) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace, Matrix.det_fin_two] <;> ring
 
 theorem fixed_eq_zero [CharP K 2] {M : Matrix (Fin 2) (Fin 2) K} (hdet : M.det = 1)
     (hne : M ≠ 1) {m : ℕ} (hm : Odd m) (hMm : M ^ m = 1) {v : Fin 2 → K} (hv : M *ᵥ v = v) :
@@ -83,7 +78,7 @@ theorem fixed_eq_zero [CharP K 2] {M : Matrix (Fin 2) (Fin 2) K} (hdet : M.det =
     have : M.trace = M.det + 1 - (M - 1).det := by rw [h3]; ring
     rw [this, h2, hdet, sub_zero, h11]
   have hsq : M * M = 1 := by
-    rw [sq_eq_trace_det, htr, hdet, zero_smul, zero_sub, one_smul, CharTwo.neg_eq]
+    rw [fin_two_mul_self, htr, hdet, zero_smul, zero_sub, one_smul, CharTwo.neg_eq]
   obtain ⟨k, rfl⟩ := hm
   apply hne
   have : M ^ (2 * k + 1) = M := by
@@ -205,7 +200,7 @@ theorem pow_card_sq_eq_self [CharP K 2] (F : Subfield K) [Finite F] {M : Matrix 
   have hpM : aeval M (p.map (algebraMap F K)) = 0 := by
     rw [hpK]
     simp only [map_add, map_mul, map_pow, aeval_C, aeval_X, map_one]
-    have h1 := sq_eq_trace_det M
+    have h1 := fin_two_mul_self M
     rw [hdet] at h1
     have h2 : M.trace • M + M.trace • M = 0 := by
       rw [← add_smul, CharTwo.add_self_eq_zero, zero_smul]
@@ -283,7 +278,7 @@ theorem false_of_fixed_trace [CharP K 2] {b : ℕ} (hb : b = padicValNat 3 (Nat.
   have hMunit : IsUnit M := by
     rw [Matrix.isUnit_iff_isUnit_det, hdet]; exact isUnit_one
   by_cases ht0 : M.trace = 0
-  · have h1 := sq_eq_trace_det M
+  · have h1 := fin_two_mul_self M
     rw [hdet, ht0, zero_smul] at h1
     have hM2 : M ^ 2 = 1 := by
       rw [sq, h1, zero_sub, one_smul, CharTwo.neg_eq]

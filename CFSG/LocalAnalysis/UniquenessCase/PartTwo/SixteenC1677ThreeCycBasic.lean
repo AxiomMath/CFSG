@@ -13,11 +13,8 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstructi
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.SubnormalPSubgroupLeQCore
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.Tools
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -31,7 +28,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -45,6 +41,15 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -55,21 +60,11 @@ open scoped commutatorElement Pointwise
 
 variable {W : Type} [CommGroup W]
 
-private theorem s168e3_cyc_natCard_multiplicative (α : Type*) :
-    Nat.card (Multiplicative α) = Nat.card α :=
-  Nat.card_congr Multiplicative.ofAdd.symm
-
-private theorem s168e3_cyc_card_of_isElemAbelianOfRank {p n : ℕ} {X : Type*} [Group X]
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, s168e3_cyc_natCard_multiplicative, Nat.card_fun, Nat.card_fin,
-    Nat.card_zmod]
-
 theorem s168e3_cyc_gen {L : Subgroup (MulAut W)} {p : ℕ} (hp : p.Prime)
     (hL : IsElemAbelianOfRank p 1 ↥L) :
     ∃ x : MulAut W, L = Subgroup.zpowers x ∧ orderOf x = p := by
   have hcardL : Nat.card ↥L = p := by
-    simpa using s168e3_cyc_card_of_isElemAbelianOfRank hL
+    simpa using s16h_e3_CycTwoMasterG_rank_card hL
   have : Fact p.Prime := ⟨hp⟩
   have : IsCyclic ↥L := isCyclic_of_prime_card hcardL
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥L)
@@ -125,7 +120,7 @@ theorem s168e3_cyc_fpf [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (Mul
     refine ⟨hfix, ?_⟩
     rw [hWL]
     exact Subgroup.mem_top w
-  rw [CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW hoddL, Subgroup.mem_bot] at hmem
+  rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hoddL, Subgroup.mem_bot] at hmem
   exact hmem
 
 theorem s168e3_cyc_card_dvd [Finite W] {A L : Subgroup (MulAut W)} {p : ℕ} (hp : p.Prime)

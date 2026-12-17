@@ -61,7 +61,7 @@ theorem offender_dichotomy_crit (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs
   have hα'v : vtype α' = false := hs.vtype_crit hA he hc
   have hs' : Sit43 α' := hs.sit_crit hA he hc
   have hνv : vtype ν = true := vtype_true_of_adj hα'v hν
-  have hα'ν : α' ∈ nbrs ν := nbrs_symm hν
+  have hα'ν : α' ∈ nbrs ν := S42B1.nbrs_symm hν
   have hZQ : Zv α ≤ Qv ν := hs.Zv_le_Qv_of_dist_lt_false hs.vα hd
   have hBS : Zv α ≤ stab α' ⊓ stab ν :=
     le_inf (hZQ.trans (Qv_le_stab_of_mem_nbrs hA hα'ν)) (hZQ.trans (pCoreOf_le 2 _))
@@ -152,7 +152,7 @@ theorem exists_common_nbr_of_dist_two (hA : F53Amalgam H M S) {l : Geo H M} (h :
     ∃ μ : Geo H M, μ ∈ nbrs α ∧ l ∈ nbrs μ := by
   obtain ⟨μ, hμ, hd⟩ := exists_adj_dist_eq hA.amalgam.gen (α := α) (δ := l) (d := 1)
     (by rw [CosetGeom.dist_comm, h])
-  exact ⟨μ, dist_eq_one_iff_adj.mp hd, nbrs_symm hμ⟩
+  exact ⟨μ, dist_eq_one_iff_adj.mp hd, S42B1.nbrs_symm hμ⟩
 
 theorem exists_dist_two (hA : F53Amalgam H M S) (hs : Sit43 α) {μ : Geo H M}
     (hμ : μ ∈ nbrs α) : ∃ l : Geo H M, l ∈ nbrs μ ∧ dist l α = 2 := by
@@ -167,8 +167,8 @@ theorem exists_dist_two (hA : F53Amalgam H M S) (hs : Sit43 α) {μ : Geo H M}
     omega
   obtain ⟨l, hl, hne⟩ := hex
   refine ⟨l, hl, ?_⟩
-  have hlμ : dist l μ = 1 := dist_eq_one_iff_adj.mpr (nbrs_symm hl)
-  have hμα : dist μ α = 1 := dist_eq_one_iff_adj.mpr (nbrs_symm hμ)
+  have hlμ : dist l μ = 1 := dist_eq_one_iff_adj.mpr (S42B1.nbrs_symm hl)
+  have hμα : dist μ α = 1 := dist_eq_one_iff_adj.mpr (S42B1.nbrs_symm hμ)
   have h1 := dist_triangle hA.amalgam.gen l μ α
   have h0 : dist l α ≠ 0 := fun h => hne ((dist_eq_zero_iff hA.amalgam.gen).mp h)
   have h1' : dist l α ≠ 1 := by
@@ -181,13 +181,9 @@ theorem exists_dist_two (hA : F53Amalgam H M S) (hs : Sit43 α) {μ : Geo H M}
 omit [Finite G] in
 theorem Vn_le_Qv_of_true (hs : Sit43 α) {δ : Geo H M} (hδ : vtype δ = true) : Vn δ ≤ Qv δ := by
   refine iSup₂_le fun l hl => hs.Zv_le_Qv_of_dist_lt_false (vtype_false_of_adj hδ hl) ?_
-  have : dist l δ = 1 := dist_eq_one_iff_adj.mpr (nbrs_symm hl)
+  have : dist l δ = 1 := dist_eq_one_iff_adj.mpr (S42B1.nbrs_symm hl)
   have := hs.b1
   omega
-
-theorem isElemAbelian_Vn_of_three (hA : F53Amalgam H M S) (hb : 3 ≤ bMin H M) (δ : Geo H M) :
-    IsElemAbelian 2 (Vn δ) :=
-  isElemAbelian_Vn hA hb δ
 
 omit [Finite G] in
 theorem Zv_le_Wn_of_dist {l : Geo H M} (h : dist l α = 2) : Zv l ≤ Wn α :=
@@ -243,8 +239,8 @@ theorem comm_le_Zv_of_dist_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs 
       have h4 := dist_triangle hA.amalgam.gen l α μ
       have h5 : dist α μ = 1 := dist_eq_one_iff_adj.mpr hμα
       omega
-    have hαμ : α ∈ nbrs μ := nbrs_symm hμα
-    exact ((hs.of_vtype_false hlv).comm_le_Yv hA h26 he ⟨hle, hd⟩ (nbrs_symm hμl') hdl).trans
+    have hαμ : α ∈ nbrs μ := S42B1.nbrs_symm hμα
+    exact ((hs.of_vtype_false hlv).comm_le_Yv hA h26 he ⟨hle, hd⟩ (S42B1.nbrs_symm hμl') hdl).trans
       (Yv_le_Zv hαμ)
 
 omit [Finite G] in

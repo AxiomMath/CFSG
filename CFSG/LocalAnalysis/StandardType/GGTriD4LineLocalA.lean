@@ -4,24 +4,15 @@ public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineModel
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineLocalANormal
 import CFSG.Open.StatedCenterThree
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.RingTheory.Norm.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private lemma triD4Line_det_mul (k K : Type) [Field k] [Field K] [Algebra k K]
-    (g g' : GL (Fin 3) k) (c c' : Kˣ)
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
-    (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c') :
-    Matrix.GeneralLinearGroup.det (g * g') =
-      Units.map (Algebra.norm k (S := K)) (c * c') := by
-  rw [map_mul, map_mul, h, h']
-
-private lemma triD4Line_omega_sq_cube_eq_one (k : Type) [Field k] (ω : k) (hω : ω ^ 3 = 1) :
-    (ω ^ 2) ^ 3 = 1 := by
-  rw [← pow_mul, show (2 : ℕ) * 3 = 3 * 2 by norm_num, pow_mul, hω, one_pow]
 
 private lemma triD4Line_vec_injective (k : Type) [Field k] (ω : k) (hω : ω ^ 3 = 1)
     (hω1 : ω ≠ 1) : Function.Injective ![1, ω, ω ^ 2] := by
@@ -35,7 +26,7 @@ private lemma triD4Line_vec_injective (k : Type) [Field k] (ω : k) (hω : ω ^ 
   intro i j hij
   exact Fin.ext (hprim.pow_inj i.isLt j.isLt hij)
 
-private lemma triD4LineMk_mul_three (k K : Type) [Field k] [Field K] [Algebra k K]
+public lemma triD4LineMk_mul_three (k K : Type) [Field k] [Field K] [Algebra k K]
     (g g' g'' : GL (Fin 3) k) (c c' c'' : Kˣ)
     (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
     (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c')
@@ -105,7 +96,7 @@ theorem triD4LineX_exists_conj_mk_diagonal_of_le_N0 (k K : Type) [Field k] [Fiel
   have hdiag : (g : Matrix (Fin 3) (Fin 3) k) =
       Matrix.diagonal (fun i => (g : Matrix (Fin 3) (Fin 3) k) i i) := by
     rw [hd_mat] at hgD
-    exact CFSG.Open.StatedCenterThree.eq_diagonal_of_commute
+    exact eq_diagonal_of_mul_diagonal_eq
       (triD4Line_vec_injective k ω hω3 hω1) hgD
   exact ⟨ω, zz, d, s, y, g, c, hgdet, hω3, hω1, hzz_mat, hz0, hd_mat, hsE, hsz, hgen, hyN0,
     hyconj, hx'eq, hdiag⟩

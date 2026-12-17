@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafLieOrder
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafSporOrder
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Sporadic.ON.Simple
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -25,25 +28,6 @@ theorem prime_dvd_suz {p : ℕ} (hp : p.Prime) (h : p ∣ 448345497600) :
       · exact Or.inr (Or.inr (Or.inr (Or.inl (hq 7 (by norm_num) h7))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hq 11 (by norm_num) h11)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (hq 13 (by norm_num) h13)))))
-
-theorem prime_dvd_onan {p : ℕ} (hp : p.Prime) (h : p ∣ 460815505920) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 19 ∨ p = 31 := by
-  rw [show (460815505920 : ℕ) = 2 ^ 9 * 3 ^ 4 * 5 * 7 ^ 3 * 11 * 19 * 31 by norm_num] at h
-  have hq : ∀ q : ℕ, q.Prime → p ∣ q → p = q := fun q hq hpq =>
-    (Nat.prime_dvd_prime_iff_eq hp hq).mp hpq
-  rcases (Nat.Prime.dvd_mul hp).mp h with h | h31
-  · rcases (Nat.Prime.dvd_mul hp).mp h with h | h19
-    · rcases (Nat.Prime.dvd_mul hp).mp h with h | h11
-      · rcases (Nat.Prime.dvd_mul hp).mp h with h | h7
-        · rcases (Nat.Prime.dvd_mul hp).mp h with h | h5
-          · rcases (Nat.Prime.dvd_mul hp).mp h with h2 | h3
-            · exact Or.inl (hq 2 Nat.prime_two (hp.dvd_of_dvd_pow h2))
-            · exact Or.inr (Or.inl (hq 3 Nat.prime_three (hp.dvd_of_dvd_pow h3)))
-          · exact Or.inr (Or.inr (Or.inl (hq 5 (by norm_num) h5)))
-        · exact Or.inr (Or.inr (Or.inr (Or.inl (hq 7 (by norm_num) (hp.dvd_of_dvd_pow h7)))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hq 11 (by norm_num) h11)))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hq 19 (by norm_num) h19))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (hq 31 (by norm_num) h31))))))
 
 theorem le_five_of_choose_le_thirteen {n : ℕ} (h : n * (n - 1) / 2 ≤ 13) : n ≤ 5 := by
   by_contra hn
@@ -234,13 +218,13 @@ theorem not_dvd_card_carrier_suz
       Sporadic.Ru.card_Ru]; decide
   | Suz => exact absurd rfl hSuz
   | ONan => rw [show Nat.card (NativeSporadic.Carrier .ONan) = Nat.card NativeSporadic.ON from rfl,
-      Sporadic.ONOddCore.card_native_ON]; decide
+      Sporadic.ON.card_ON_eq]; decide
   | HN => rw [show Nat.card (NativeSporadic.Carrier .HN) = Nat.card NativeSporadic.HN from rfl,
-      Sporadic.HNSchreier.card_HN]; decide
+      CFSG.Sporadic.HN.card_HN]; decide
   | Ly => rw [show Nat.card (NativeSporadic.Carrier .Ly) = Nat.card NativeSporadic.Ly from rfl,
-      Sporadic.Ly.card_Ly]; decide
+      CFSG.Sporadic.Ly.card_Ly']; decide
   | Th => rw [show Nat.card (NativeSporadic.Carrier .Th) = Nat.card NativeSporadic.Th from rfl,
-      UnbalancedCorr.card_nativeTh]; decide
+      CFSG.Sporadic.Th.card_nativeTh_kernel]; decide
   | B => exact absurd rfl hB
   | M => exact absurd rfl hM
 
@@ -294,11 +278,11 @@ theorem not_dvd_card_carrier_onan
       Sporadic.Suz.card_Suz]; decide
   | ONan => exact absurd rfl hONan
   | HN => rw [show Nat.card (NativeSporadic.Carrier .HN) = Nat.card NativeSporadic.HN from rfl,
-      Sporadic.HNSchreier.card_HN]; decide
+      CFSG.Sporadic.HN.card_HN]; decide
   | Ly => rw [show Nat.card (NativeSporadic.Carrier .Ly) = Nat.card NativeSporadic.Ly from rfl,
-      Sporadic.Ly.card_Ly]; decide
+      CFSG.Sporadic.Ly.card_Ly']; decide
   | Th => rw [show Nat.card (NativeSporadic.Carrier .Th) = Nat.card NativeSporadic.Th from rfl,
-      UnbalancedCorr.card_nativeTh]; decide
+      CFSG.Sporadic.Th.card_nativeTh_kernel]; decide
   | B => rw [show Nat.card (NativeSporadic.Carrier .B) = Nat.card NativeSporadic.B from rfl,
       card_nativeB']; decide
   | M => exact absurd rfl hM

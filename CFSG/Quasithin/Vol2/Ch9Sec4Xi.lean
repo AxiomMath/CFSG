@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecOE2A
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
 public import CFSG.Quasithin.H13.NQCoreCanonicalResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,30 +21,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G]
 
 namespace Xi
-
-theorem mem_normalizer_sup {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have e : ∀ {y : G}, y ∈ Subgroup.normalizer (A : Set G) → y ∈ Subgroup.normalizer (B : Set G) →
-      (A ⊔ B).map (MulAut.conj y).toMonoidHom = A ⊔ B := fun hA hB => by
-    rw [Subgroup.map_sup, Ch1Sec3.map_conj_eq_of_mem_normalizer hA,
-      Ch1Sec3.map_conj_eq_of_mem_normalizer hB]
-  exact Ch1Sec3.mem_normalizer_of_map_conj_le (e hA hB).le
-    (e (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB)).le
-
-theorem mul_pow_mul_inv_mem {W : Subgroup G} {w o : G} (hw : w ∈ W)
-    (ho : o ∈ Subgroup.normalizer (W : Set G)) (n : ℕ) : (w * o) ^ n * (o ^ n)⁻¹ ∈ W := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hon : o ^ n ∈ Subgroup.normalizer (W : Set G) := Subgroup.pow_mem _ ho n
-    have h1 : o ^ n * w * (o ^ n)⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hon w).mp hw
-    have e : (w * o) ^ (n + 1) * (o ^ (n + 1))⁻¹ =
-        ((w * o) ^ n * (o ^ n)⁻¹) * (o ^ n * w * (o ^ n)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact W.mul_mem ih h1
 
 theorem card_le_card_mul_card_centralizer [Finite G] {P Z : Subgroup G} {a : G}
     (h : ∀ b ∈ P, b * a * b⁻¹ * a⁻¹ ∈ Z) :
@@ -181,12 +164,12 @@ theorem IsXi.map_conj_eq {T X D : Subgroup G} (hX : IsXi T X) (g : G)
     Subgroup.card_map_of_injective (MulAut.conj g).injective
   obtain ⟨P, hP, -⟩ := exists_isSylowIn_ge q (bot_le : (⊥ : Subgroup G) ≤ X) IsPGroup.of_bot
   set Φ := ⁅X, X⁆ ⊔ pCoreOf 2 X with hΦ
-  have hXX : ⁅X, X⁆ ≤ X := commutator_le_left_of_le_normalizer Subgroup.le_normalizer
+  have hXX : ⁅X, X⁆ ≤ X := comm_le_of_le_normalizer Subgroup.le_normalizer
   have hTY : T ≤ Subgroup.normalizer (((X ⊓ X') ⊔ Φ : Subgroup G) : Set G) := fun t ht =>
-    Xi.mem_normalizer_sup (Subgroup.inf_normalizer_le_normalizer_inf ⟨hTX ht, hT ht⟩)
-      (Xi.mem_normalizer_sup (commutator_le_normalizer (hTX ht) (hTX ht))
+    mem_normalizer_sup_of_mem (Subgroup.inf_normalizer_le_normalizer_inf ⟨hTX ht, hT ht⟩)
+      (mem_normalizer_sup_of_mem (mem_normalizer_commutator' (hTX ht) (hTX ht))
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X (hTX ht)))
-  have hPP : ⁅P, P⁆ ≤ P := commutator_le_left_of_le_normalizer Subgroup.le_normalizer
+  have hPP : ⁅P, P⁆ ≤ P := comm_le_of_le_normalizer Subgroup.le_normalizer
   rcases hirr ((X ⊓ X') ⊔ Φ) le_sup_right
     (sup_le inf_le_left (sup_le hXX (CFSG.LieType.BorelTits.pCoreOf_le 2 X))) hTY with hY | hY
   ·
@@ -332,7 +315,7 @@ theorem IsXi.map_conj_eq {T X D : Subgroup G} (hX : IsXi T X) (g : G)
   ·
     set N := (X ⊓ X') ⊔ pCoreOf 2 X with hN
     have hXN : X ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
-      Xi.mem_normalizer_sup (Subgroup.inf_normalizer_le_normalizer_inf
+      mem_normalizer_sup_of_mem (Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hx, hXg hx⟩)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X hx)
     have hPPN : ⁅P, P⁆ ≤ Subgroup.normalizer (N : Set G) := (hPP.trans hP.le).trans hXN
@@ -344,7 +327,7 @@ theorem IsXi.map_conj_eq {T X D : Subgroup G} (hX : IsXi T X) (g : G)
               (le_sup_right.trans le_sup_left))
     have hP1 : P ≤ (P ⊓ N) ⊔ ⁅P, P⁆ := by
       intro x hx
-      obtain ⟨n, hn, c, hc, rfl⟩ := (mem_sup_iff_of_le_normalizer hPPN).mp (hXle (hP.le hx))
+      obtain ⟨n, hn, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hPPN).mp (hXle (hP.le hx))
       have hnP : n ∈ P := by
         have := P.mul_mem hx (P.inv_mem (hPP hc))
         simpa using this
@@ -366,11 +349,11 @@ theorem IsXi.map_conj_eq {T X D : Subgroup G} (hX : IsXi T X) (g : G)
     have hXX' : X ≤ X ⊓ X' := by
       calc X = oTwoUpper X := hX1
         _ ≤ X ⊓ X' := oTwoUpper_le_of_pow_mem fun x hx => by
-            obtain ⟨w, hw, o, ho, rfl⟩ := (mem_sup_iff_of_le_normalizer hO).mp (hXN' hx)
+            obtain ⟨w, hw, o, ho, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hO).mp (hXN' hx)
             obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X ⟨o, ho⟩
             have hk' : o ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
             refine ⟨k, ?_⟩
-            have := Xi.mul_pow_mul_inv_mem hw (hO ho) (2 ^ k)
+            have := mul_pow_mul_inv_mem hw (hO ho) (2 ^ k)
             rwa [hk', inv_one, mul_one] at this
     exact (Subgroup.eq_of_le_of_card_ge (hXX'.trans inf_le_right) hcard.le).symm
 
@@ -379,23 +362,6 @@ end XiConj
 section Local
 
 variable [Finite G]
-
-theorem Xi.isSolvable_comap {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hker : Group.IsSolvable f.ker) {Y : Subgroup B} (hY : Group.IsSolvable Y) :
-    Group.IsSolvable (Y.comap f) := by
-  let g : ↥(Y.comap f) →* ↥Y := (f.comp (Y.comap f).subtype).codRestrict Y fun x => x.2
-  have hgk : Group.IsSolvable g.ker := by
-    let i : ↥g.ker →* ↥f.ker :=
-      { toFun := fun x => ⟨((x : ↥(Y.comap f)) : A), by
-          have := congrArg Subtype.val (MonoidHom.mem_ker.mp x.2)
-          exact MonoidHom.mem_ker.mpr this⟩
-        map_one' := rfl
-        map_mul' := fun _ _ => rfl }
-    have hi : Function.Injective i := fun x y h => by
-      have := congrArg (fun z : ↥f.ker => (z : A)) h
-      exact Subtype.ext (Subtype.ext this)
-    exact Group.isSolvable_of_isSolvable_injective hi
-  exact Group.isSolvable_of_ker_le_range g.ker.subtype g (by rw [Subgroup.range_subtype])
 
 theorem exists_isXi_of_cComp {Y T L : Subgroup G}
     (hY : CFSG.Open.SQTKTauCeti.StronglyQuasithin ↥Y) (hTY : QuasithinUnique.IsSylowTwoOf T Y)
@@ -458,7 +424,7 @@ theorem exists_isXi_of_cComp {Y T L : Subgroup G}
     Subgroup.comap_map_eq_self_of_injective L.subtype_injective Xq
   have hXchar : (X.subgroupOf L).Characteristic := hXsub ▸ hXc
   have hNX : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (X : Set G) :=
-    H13.NQSetup.normalizer_le_normalizer_of_characteristic hXL hXchar
+    normalizer_le_normalizer_of_characteristic hXL hXchar
   have hTX : T ≤ Subgroup.normalizer (X : Set G) := hTL.trans hNX
   have hO2 : pCoreOf 2 (X ⊔ T) ≠ ⊥ := by
     have h1 : pCoreOf 2 Y ≤ T := pCoreOf_le_of_isSylowIn hTY
@@ -518,7 +484,7 @@ theorem exists_isXi_of_cComp {Y T L : Subgroup G}
   set R := (CFSG.fittingSubgroup (↥L ⧸ CFSG.pCore 2 ↥L)).comap (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
     with hR
   have hRs : Group.IsSolvable ↥R := by
-    refine Xi.isSolvable_comap _ ?_ inferInstance
+    refine isSolvable_comap _ ?_ inferInstance
     rw [QuotientGroup.ker_mk']
     have := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).isNilpotent
     infer_instance

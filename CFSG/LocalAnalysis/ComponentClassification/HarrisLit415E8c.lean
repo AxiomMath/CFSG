@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415E8b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -26,8 +29,8 @@ theorem comm_beta_z : ∀ a ∈ zpowers (w ^ (orderOf w / 2) * t ^ i * z ^ j), �
     rw [← sq]
     exact hσ.sq_eq_one_of_mem_X hs.beta.mem_X
   intro a ha b hb
-  rcases L415.mem_zpowers_two hβ2 ha with rfl | rfl <;>
-    rcases L415.mem_zpowers_two hz2 hb with rfl | rfl <;> try simp
+  rcases mem_zpowers_involution hβ2 ha with rfl | rfl <;>
+    rcases mem_zpowers_involution hz2 hb with rfl | rfl <;> try simp
   exact hσ.X_comm hs.beta.mem_X (subset_closure (by simp))
 
 theorem conj_t_not_mem {g : X} (hg : g ∈ W) :
@@ -43,11 +46,11 @@ theorem conj_t_not_mem {g : X} (hg : g ∈ W) :
     intro x hx y hy
     obtain ⟨a, ha, b, hb, rfl⟩ := L415.mem_sup_of_commute hc.comm_beta_z hx
     have hay : a * y = y * a := by
-      rcases L415.mem_zpowers_two hβ2 ha with rfl | rfl
+      rcases mem_zpowers_involution hβ2 ha with rfl | rfl
       · simp
       · exact (hc.comm_beta hy).symm
     have hby : b * y = y * b := by
-      rcases L415.mem_zpowers_two hz2 hb with rfl | rfl
+      rcases mem_zpowers_involution hz2 hb with rfl | rfl
       · simp
       · exact (hc.comm_z hy).symm
     calc a * b * y = a * (y * b) := by rw [mul_assoc, hby]
@@ -92,10 +95,10 @@ theorem false_of_le_centralizer_t (hKC : AutPSL2CentralizerInput) {𝒱 : Subgro
         calc g * t * g⁻¹ = t⁻¹ * (t * (g * t * g⁻¹)) := by group
           _ = t * (a * b) := by rw [hab, hti]
       rw [h3]
-      rcases L415.mem_zpowers_two hβ2 ha with rfl | rfl <;>
-        rcases L415.mem_zpowers_two hz2 hb with rfl | rfl <;> simp
+      rcases mem_zpowers_involution hβ2 ha with rfl | rfl <;>
+        rcases mem_zpowers_involution hz2 hb with rfl | rfl <;> simp
   have h1 := hc.eight_le_of_conj_mem hKC hs4
-  have h2 := L415.card_le_four t (t * (w ^ (orderOf w / 2) * t ^ i * z ^ j)) (t * z)
+  have h2 := ClassicalInvolution.Phan.PhanE.plh_card_insert_four t (t * (w ^ (orderOf w / 2) * t ^ i * z ^ j)) (t * z)
     (t * ((w ^ (orderOf w / 2) * t ^ i * z ^ j) * z))
   omega
 
@@ -151,11 +154,11 @@ theorem false_of_tβ_mem (hKC : AutPSL2CentralizerInput) {𝒱 : Subgroup X} (hW
     intro h1
     apply hc.conj_t_not_mem (one_mem W)
     rw [show (1 : X) * t * 1⁻¹ = (t * β) * β by simp [mul_assoc, hβ2]]
-    exact mul_mem (mem_sup_right h1) (mem_sup_left (mem_zpowers β))
+    exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left (mem_zpowers β))
   have hcomm₂ : ∀ a ∈ zpowers z, ∀ b ∈ zpowers (t * β), a * b = b * a := by
     intro a ha b hb
-    rcases L415.mem_zpowers_two hz2 ha with ha' | ha' <;>
-      rcases L415.mem_zpowers_two htβ2 hb with hb' | hb' <;> rw [ha', hb'] <;> try simp
+    rcases mem_zpowers_involution hz2 ha with ha' | ha' <;>
+      rcases mem_zpowers_involution htβ2 hb with hb' | hb' <;> rw [ha', hb'] <;> try simp
     calc z * (t * β) = (z * t) * β := by group
       _ = (t * z) * β := by rw [htz]
       _ = t * (z * β) := by group
@@ -177,12 +180,12 @@ theorem false_of_tβ_mem (hKC : AutPSL2CentralizerInput) {𝒱 : Subgroup X} (hW
     have h2 : g * t * g⁻¹ = a * b * β := by
       calc g * t * g⁻¹ = g * (t * β) * g⁻¹ * (g * β * g⁻¹)⁻¹ := by group
         _ = a * b * β := by rw [← hab, hgβ, inv_eq_of_mul_eq_one_right hβ2]
-    rcases L415.mem_zpowers_two hz2 ha with ha' | ha' <;>
-      rcases L415.mem_zpowers_two htβ2 hb with hb' | hb' <;> rw [ha', hb'] at h2
+    rcases mem_zpowers_involution hz2 ha with ha' | ha' <;>
+      rcases mem_zpowers_involution htβ2 hb with hb' | hb' <;> rw [ha', hb'] at h2
     · exfalso
       apply hc.conj_t_not_mem hg
       rw [h2, one_mul, one_mul]
-      exact mem_sup_left (mem_zpowers β)
+      exact Subgroup.mem_sup_left (mem_zpowers β)
     · rw [h2]
       simp only [one_mul, Finset.mem_insert, Finset.mem_singleton]
       left
@@ -190,7 +193,7 @@ theorem false_of_tβ_mem (hKC : AutPSL2CentralizerInput) {𝒱 : Subgroup X} (hW
     · exfalso
       apply hc.conj_t_not_mem hg
       rw [h2, mul_one]
-      exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left (mem_zpowers β))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left (mem_zpowers β))
     · rw [h2]
       simp only [Finset.mem_insert, Finset.mem_singleton]
       right

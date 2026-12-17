@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.U5K.Pkg.Fixed
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,15 +21,15 @@ theorem fixedIn_reflectionGroup_eq_bot (h : Sec12Hyp G p A c L E) (hF : Sec12Fac
   have hp := h.prime
   set C := fixedIn E (reflectionGroup p E : Set (MulAut E)) with hCdef
   by_contra hC
-  have hLX := torusImage_le_reflectionGroup hF
+  have hLX := K1320.torusImage_le_reflectionGroup hF
   have hinv : torusInvariant E L C := by
     intro w hw b hb
     obtain ⟨hbE, hbf⟩ := hb
     have hwN : w ∈ Subgroup.normalizer (E : Set G) := hw.2
     have hmem : conjAut E w hwN ∈ reflectionGroup p E :=
-      hLX (conjAut_mem_torusImage hwN hw.1)
+      hLX (Sec138Trans.conjAut_mem_torusImage hwN hw.1)
     have h2 := congrArg (fun z : E => (z : G)) (hbf _ hmem)
-    simp only [coe_conjAut_apply hwN] at h2
+    simp only [Equivariance.coe_conjAut hwN] at h2
     show w * b * w⁻¹ ∈ C
     rw [h2]
     exact ⟨hbE, hbf⟩
@@ -47,9 +48,6 @@ theorem fixedIn_reflectionGroup_eq_bot (h : Sec12Hyp G p A c L E) (hF : Sec12Fac
       exact hL ((Subgroup.eq_bot_iff_forall _).2 (eq_one_of_fixedIn_eq hLfix))
     · exact hCE (hC0.trans hB0)
 
-theorem card_perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_fin]; decide
-
 theorem rows (h15 : Sec15Hyp G p A c L E) (hF : Sec12Facts G p A c L E)
     (hout : Outcome152Five p E A (lieGenerated p E)) :
     Nat.card (torusImage E L) = 24 ∧ RowModel p L 9 ∧
@@ -61,7 +59,7 @@ theorem rows (h15 : Sec15Hyp G p A c L E) (hF : Sec12Facts G p A c L E)
   have hr9' : 9 ≤ r := by
     by_contra hlt
     exact hEA (hr8 (by omega))
-  have hLX := torusImage_le_reflectionGroup hF
+  have hLX := K1320.torusImage_le_reflectionGroup hF
   have hX120 : Nat.card (reflectionGroup p E) = 120 := by
     rw [Nat.card_congr ψ.toEquiv, card_perm_five]
   have hdvd : Nat.card (torusImage E L) ∣ 120 := hX120 ▸ Subgroup.card_dvd_of_le hLX

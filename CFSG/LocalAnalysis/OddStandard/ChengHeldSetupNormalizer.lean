@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSetupCenter
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Certified
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
 
 theorem relIndex_sup_centralizer_dvd (h : Hyp G A) :
     (A ⊔ centralizer (A : Set G)).relIndex (normalizer (A : Set G)) ∣ 12 := by
-  obtain ⟨e⟩ := ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel h.model
+  obtain ⟨e⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel h.model
   obtain ⟨ψ, hψ⟩ := ComponentClassification.RankTwoSporadic.exists_isActionHom
     ComponentClassification.RankTwoL3Four.HypII.l34AutModel h.commutator_eq_top e
   let Sbar : Subgroup ↥ComponentClassification.PSL3Four.R :=
@@ -108,7 +109,7 @@ theorem normalizer_eq (h : Hyp G A)
 theorem inf_centralizer_S_le
     (h : Hyp G A) :
     d.X ⊓ centralizer (d.S : Set G) ≤ (d.S ⊓ centralizer (d.S : Set G)) ⊔ d.Q := by
-  obtain ⟨e⟩ := ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel h.model
+  obtain ⟨e⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel h.model
   rintro x ⟨hxX, hxS⟩
   have hxN : x ∈ normalizer (A : Set G) := d.X_sylow.le hxX
   have h1 := Seitz77.centralizer_V_le_of_certificate h.commutator_eq_top e d.S_sylow ⟨hxN, hxS⟩
@@ -119,7 +120,7 @@ theorem inf_centralizer_S_le
   have hbX : b ∈ d.X := by
     have := d.X.mul_mem (d.X.inv_mem (d.S_le_X ha.1)) hxX
     simpa using this
-  exact mul_mem (mem_sup_left ha) (mem_sup_right ⟨hbX, hb⟩)
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right ⟨hbX, hb⟩)
 
 theorem fixes_q_of_center_S_le
     (h : Hyp G A) (hZS : d.S ⊓ centralizer (d.S : Set G) ≤ centralizer (A : Set G)) :

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGASp
 public import CFSG.LocalAnalysis.StandardType.GGTwAutHolds
 public import CFSG.LocalAnalysis.StandardType.GGTwOmPlusHolds
 public import CFSG.LocalAnalysis.StandardType.GGResILineBThreeExc
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -82,7 +83,7 @@ theorem ggResILineBThree_C4_card
   have hpq : 3 ∣ (2 ^ f) ^ 2 - 1 := by
     change 3 ∣ (2 ^ f) ^ 2 - (1 : ℕ) ^ 2
     rw [Nat.sq_sub_sq]
-    rcases three_dvd_two_pow_pred_or_succ f with h | h
+    rcases ltqS1_three_dvd f with h | h
     · exact dvd_mul_of_dvd_right h _
     · exact dvd_mul_of_dvd_left h _
   have h := KGA.kga_label (p := 3) (f := f) (N := 4) Nat.prime_three (by norm_num)

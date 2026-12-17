@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceAssemblyElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_sup_zpowers [Finite X] {p : ℕ} [Fact p.Prime] {P : Subgroup X}
     · rw [h] at hmul
       have hrel : Q.relIndex (Q ⊔ zpowers x) = 1 :=
         Nat.eq_of_mul_eq_mul_right hp.pos (hmul.trans (one_mul p).symm)
-      exact (hx (relIndex_eq_one.mp hrel (mem_sup_right (mem_zpowers x)))).elim
+      exact (hx (relIndex_eq_one.mp hrel (Subgroup.mem_sup_right (mem_zpowers x)))).elim
   refine ⟨Q.map P.subtype, map_subtype_le Q, ?_, x, x.2, ?_, ?_⟩
   · rw [card_map_of_injective P.subtype_injective]
     have hcard := Q.card_mul_index
@@ -50,26 +51,6 @@ theorem exists_sup_zpowers [Finite X] {p : ℕ} [Fact p.Prime] {P : Subgroup X}
     refine le_of_eq ?_
     rw [← h, hsup, ← MonoidHom.range_eq_map, range_subtype]
 
-theorem mem_normalizer_centralizer {Q : Subgroup X} {x : X} (hx : x ∈ normalizer (Q : Set X)) :
-    x ∈ normalizer (centralizer (Q : Set X) : Set X) := by
-  rw [mem_normalizer_iff] at hx ⊢
-  intro c
-  simp only [mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · intro hc q hq
-    have hq' : x⁻¹ * q * x ∈ Q :=
-      (hx _).mpr (by rwa [show x * (x⁻¹ * q * x) * x⁻¹ = q by group])
-    calc q * (x * c * x⁻¹) = x * ((x⁻¹ * q * x) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * q * x)) * x⁻¹ := by rw [hc _ hq']
-      _ = x * c * x⁻¹ * q := by group
-  · intro hc q hq
-    have h := hc _ ((hx q).mp hq)
-    have h2 : x * (q * c) * x⁻¹ = x * (c * q) * x⁻¹ :=
-      calc x * (q * c) * x⁻¹ = x * q * x⁻¹ * (x * c * x⁻¹) := by group
-        _ = x * c * x⁻¹ * (x * q * x⁻¹) := h
-        _ = x * (c * q) * x⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h2)
-
 theorem le_of_perfect_le_sup_zpowers {Y L : Subgroup X} {x : X}
     (hx : x ∈ normalizer (Y : Set X)) [Group.IsPerfect L] (hL : L ≤ Y ⊔ zpowers x) : L ≤ Y := by
   obtain ⟨M, hM⟩ : ∃ M : Subgroup X, M = Y ⊔ zpowers x := ⟨_, rfl⟩
@@ -78,7 +59,7 @@ theorem le_of_perfect_le_sup_zpowers {Y L : Subgroup X} {x : X}
     exact le_sup_left
   have hxM : x ∈ M := by
     rw [hM]
-    exact mem_sup_right (mem_zpowers x)
+    exact Subgroup.mem_sup_right (mem_zpowers x)
   have hLM : L ≤ M := hM ▸ hL
   have : (Y.subgroupOf M).Normal :=
     (normal_subgroupOf_iff_le_normalizer hYM).mpr
@@ -131,9 +112,9 @@ theorem lBalancePLayer_centralizer_le (hX : SchreierSections X) (P : Subgroup X)
       centralizer_eq_top_iff_subset.mpr (SetLike.coe_subset_coe.mpr bot_le)
     exact (congrArg (lBalancePLayer p) htop).le
   obtain ⟨Q, hQP, hcard, x, hxP, hxQ, hPQ⟩ := Asm.exists_sup_zpowers hP hbot
-  have hxY := Asm.mem_normalizer_centralizer hxQ
+  have hxY := mem_normalizer_centralizer_of_mem hxQ
   have hYM : centralizer (Q : Set X) ≤ centralizer (Q : Set X) ⊔ zpowers x := le_sup_left
-  have hxM : x ∈ centralizer (Q : Set X) ⊔ zpowers x := mem_sup_right (mem_zpowers x)
+  have hxM : x ∈ centralizer (Q : Set X) ⊔ zpowers x := Subgroup.mem_sup_right (mem_zpowers x)
   have hMN : centralizer (Q : Set X) ⊔ zpowers x ≤ normalizer (centralizer (Q : Set X) : Set X) :=
     sup_le le_normalizer (zpowers_le.mpr hxY)
   have hCP : centralizer (P : Set X) = centralizer (Q : Set X) ⊓ centralizer ({x} : Set X) := by
@@ -162,14 +143,14 @@ theorem lBalancePLayer_centralizer_le (hX : SchreierSections X) (P : Subgroup X)
       lBalancePLayer p (centralizer (Q : Set X)) := by
     refine Asm.pLayer_le_of_pComponents_le p _ _ hYM fun L hL => ?_
     have : Group.IsPerfect L := pComponent_perfect p _ L hL
-    exact Asm.le_of_perfect_le_sup_zpowers hxY (subnormal_le hL.1)
+    exact Asm.le_of_perfect_le_sup_zpowers hxY (IsSubnormal.le hL.1)
   have h4 := ih (Nat.card Q) (hcard.trans_eq hn) Q (hP.to_le hQP) rfl
   exact h1.trans (h2.trans (h3.trans h4))
 
 theorem lBalancePLayer_normalizer_le_centralizer (P : Subgroup X) (hP : IsPGroup p P) :
     lBalancePLayer p (normalizer (P : Set X)) ≤ lBalancePLayer p (centralizer (P : Set X)) := by
   refine Asm.pLayer_le_of_pComponents_le p _ _ (centralizer_le_normalizer _) fun L hL => ?_
-  have hLN : L ≤ normalizer (P : Set X) := subnormal_le hL.1
+  have hLN : L ≤ normalizer (P : Set X) := IsSubnormal.le hL.1
   have hnative := (CatalogueBAlternating.pComponent_subgroupOf_iff_lBalance p _ L hLN).mpr hL
   have hPN : IsPGroup p (P.subgroupOf (normalizer (P : Set X))) :=
     hP.comap_of_injective _ (normalizer (P : Set X)).subtype_injective

@@ -17,11 +17,6 @@ theorem isPGroup_of_mem_WSet {W : Subgroup G} (hW : W ∈ WSet Ω) : IsPGroup 2 
   obtain ⟨S, hS⟩ := exists_sylow_of_mem_etaG hη
   exact S.isPGroup.to_le (iSup₂_le hS)
 
-omit [Finite G] in
-theorem isPGroup_of_mem_RSet {R : Subgroup G} (hR : R ∈ RSet Ω) : IsPGroup 2 R := by
-  obtain ⟨J, -, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR
-  exact hRJ.2.1
-
 theorem control_centralizer_of_weaklyClosed {W : Subgroup G} {S : Sylow 2 G}
     (hW2 : IsPGroup 2 W) (hWC : WeaklyClosedIn W S) {x : G}
     (hx : x ∈ Subgroup.centralizer (W : Set G)) {g : G}
@@ -50,7 +45,7 @@ theorem le_normalizer_of_mem_DSet (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOm
   have hW2 := isPGroup_of_mem_WSet hW
   obtain ⟨η, hη, rfl⟩ := hW
   have hRW : IsPGroup 2 ↥(R ⊔ ⨆ U ∈ η, U) :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_RSet hR.1) hW2 hR.2
+    IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_rSet hR.1) hW2 hR.2
   obtain ⟨S₁, hS₁⟩ := hRW.exists_le_sylow
   have hγ : η ∈ etaGIn Ω (S₁ : Subgroup G) :=
     ⟨hη, fun V hV => (le_iSup₂_of_le (f := fun V (_ : V ∈ η) => V) V hV le_rfl).trans

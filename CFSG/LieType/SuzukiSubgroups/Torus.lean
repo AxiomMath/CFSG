@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsSzPointAction
 import CFSG.LocalAnalysis.WeakClosure81.SzStructureFacts
 import CFSG.Permutation.UnitaryThreeRecognition.Orbits
 import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -128,7 +130,7 @@ private theorem oddTorus_three_fixed {X : Type} [Group X] [Finite X] {q : ℕ}
     (T : CFSG.GroupTheory.SuzukiTorusData X q) {k : X} (hk : k ≠ 1)
     {P Q R : Sylow 2 X} (hP : k • P = P) (hQ : k • Q = Q) (hR : k • R = R)
     (hPQ : P ≠ Q) (hPR : P ≠ R) (hQR : Q ≠ R) : False := by
-  have : Finite (Sylow 2 X) := CFSG.GroupTheory.SuzukiTorusData.sylow_finite
+  have : Finite (Sylow 2 X) := sylow_finite
   have hle := T.fixes_le_two k hk
   have h3 : 3 ≤ Nat.card {S : Sylow 2 X // k • S = S} := by
     let f : Fin 3 → {S : Sylow 2 X // k • S = S} :=
@@ -301,7 +303,7 @@ private theorem oddTorus_dvd_orbit_sub_one {X : Type} [Group X] [Finite X] {n : 
     Nat.card ↥(CFSG.GroupTheory.SuzukiTorusData.torus Q₁ Q₂) ∣
       Nat.card (MulAction.orbit W Q₁) - 1 := by
   classical
-  have : Finite (Sylow 2 X) := CFSG.GroupTheory.SuzukiTorusData.sylow_finite
+  have : Finite (Sylow 2 X) := sylow_finite
   let O : Set (Sylow 2 X) := MulAction.orbit W Q₁
   have hQ₁O : Q₁ ∈ O := MulAction.mem_orbit_self Q₁
   let K : Subgroup X := CFSG.GroupTheory.SuzukiTorusData.torus Q₁ Q₂
@@ -352,7 +354,7 @@ private theorem oddTorus_dvd_orbit_sub_one {X : Type} [Group X] [Finite X] {n : 
         hkfix hne (Ne.symm hPne) hPQ₂.symm
     simp [hk1]
   have hdvd : Nat.card K ∣ Nat.card α :=
-    CFSG.UnitaryThreeRecognition.card_dvd_of_stabilizer_eq_bot hfree
+    card_dvd_of_stabilizer_eq_bot hfree
   have hα : Nat.card α = Nat.card O - 1 := by
     change Nat.card ↥(O \ {Q₁}) = Nat.card O - 1
     rw [Nat.card_coe_set_eq, Set.ncard_sdiff_singleton_of_mem hQ₁O, Nat.card_coe_set_eq]
@@ -404,7 +406,7 @@ private theorem oddTorus_w_dvd_card_sylow {X : Type} [Group X]
     {Q₁ Q₂ : Sylow 2 X} (hne : Q₁ ≠ Q₂) {W : Subgroup X}
     (hKW : CFSG.GroupTheory.SuzukiTorusData.torus Q₁ Q₂ ≤ W) (hW : Odd (Nat.card W)) :
     Nat.card (MulAction.orbit W Q₁) ∣ (2 ^ n) ^ 2 + 1 := by
-  have : Finite (Sylow 2 X) := CFSG.GroupTheory.SuzukiTorusData.sylow_finite
+  have : Finite (Sylow 2 X) := sylow_finite
   have : Fintype (MulAction.orbitRel.Quotient W (Sylow 2 X)) := Fintype.ofFinite _
   have hcard : Nat.card (Sylow 2 X) =
       ∑ ω : MulAction.orbitRel.Quotient W (Sylow 2 X),
@@ -500,7 +502,7 @@ theorem eq_torus_of_odd_card {n : ℕ} {H : Type} [Group H]
   let T : CFSG.GroupTheory.SuzukiTorusData H (2 ^ n) :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.szPointActionFacts_holds H n
       (CFSG.GH74.Filter.lieModel_of_suzuki hH)
-  have : Finite (Sylow 2 H) := CFSG.GroupTheory.SuzukiTorusData.sylow_finite
+  have : Finite (Sylow 2 H) := sylow_finite
   have hKW : CFSG.GroupTheory.SuzukiTorusData.torus Q₁ Q₂ ≤ W := hK
   obtain ⟨hWQ1, -⟩ := oddTorus_stabilizer_eq_torus hH T hne hKW hW
   have hQ₂ : Q₂ ∉ MulAction.orbit W Q₁ := by

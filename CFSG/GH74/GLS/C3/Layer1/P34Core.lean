@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34L311
 public import CFSG.GH74.GLS.C3.Layer1.P34L313
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,7 +17,7 @@ theorem normalizer_le_normalizer_T0 {T : Subgroup X} :
     normalizer (T : Set X) ≤ normalizer (T0 T : Set X) := by
   intro n hn
   have hn' := (normalizer (T : Set X)).inv_mem hn
-  refine mem_normalizer_of_conj_le (fun a ha => ?_)
+  refine uc611_fus_mem_normalizer_of_conj_le (fun a ha => ?_)
   induction ha using Subgroup.closure_induction with
   | mem t ht =>
     refine subset_closure ⟨?_, ?_⟩

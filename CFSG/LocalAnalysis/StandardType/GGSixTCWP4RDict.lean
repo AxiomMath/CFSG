@@ -5,6 +5,7 @@ public import CFSG.Blueprint.Chevalley
 public import CFSG.Blueprint.ChevalleyRoots
 public import CFSG.LieType.Chevalley.KernelComponentRoots
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RDefs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -34,9 +35,6 @@ theorem tcrBasisV_ofFn (τ : Tag) (j : Fin τ.rank) :
   · intro m h1 h2
     simp [tcrBasisV, Pi.single_apply, Fin.ext_iff]
 
-theorem tcr_getD_ofFn {n : ℕ} (γ : Fin n → ℤ) (j : Fin n) : (List.ofFn γ).getD j.val 0 = γ j := by
-  simp [List.getD_eq_getElem?_getD]
-
 section Good
 
 variable {τ : Tag} {S : TcrSys}
@@ -50,7 +48,7 @@ theorem TcrGood.rv_spec (hG : TcrGood τ S) {i : ℕ} (hi : i < S.tcrN) :
   obtain ⟨γ, hγ, hr⟩ := hG.gen _ hmem
   have : tcrRv S τ i = γ := by
     funext j
-    simp only [tcrRv, hr, tcr_getD_ofFn]
+    simp only [tcrRv, hr, getD_ofFn_eq]
   exact ⟨this ▸ hγ, by rw [this]; exact hr⟩
 
 theorem TcrGood.rv_inj (hG : TcrGood τ S) {i j : ℕ} (hi : i < S.tcrN) (hj : j < S.tcrN)
@@ -74,9 +72,9 @@ theorem tcrFormL_ofFn {τ : Tag} {cartanArr : Array Int}
   rw [Finset.sum_range]
   unfold iform
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.sum_range, tcr_getD_ofFn, Finset.mul_sum]
+  rw [Finset.sum_range, getD_ofFn_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [tcr_getD_ofFn, hc, hsym]
+  rw [getD_ofFn_eq, hc, hsym]
   ring
 
 section Tables
@@ -118,7 +116,7 @@ theorem TcrGood.basis_spec (hG : TcrGood τ S) (j : Fin τ.rank) :
   refine ⟨h1, ?_⟩
   funext k
   have : tcrRv S τ j.val k = (S.roots[j.val]!).getD k.val 0 := rfl
-  rw [this, h2, hG.rank, tcrBasisV_ofFn, tcr_getD_ofFn]
+  rw [this, h2, hG.rank, tcrBasisV_ofFn, getD_ofFn_eq]
 
 theorem TcrGood.tcrPos_iff (hG : TcrGood τ S) {i : ℕ} (hi : i < S.tcrN) :
     S.posFlag[i]! = true ↔ ∀ j, 0 ≤ tcrRv S τ i j := by

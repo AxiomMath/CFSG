@@ -23,7 +23,7 @@ variable (τ) in
 theorem simpleImages_wordProd
     (ω : List (Fin τ.rank)) :
     simpleImages ((coxeterSystem τ).wordProd ω) = wordImages τ ω := by
-  simp only [simpleImages, wordImages, CFSG.LieType.Ree.wordProd_smul]
+  simp only [simpleImages, wordImages, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem simpleImages_injective
     : Function.Injective (simpleImages (τ := τ)) := by

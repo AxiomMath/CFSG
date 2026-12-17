@@ -28,9 +28,7 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -51,7 +49,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -80,6 +77,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.Sporadic.Schreier.TitsOther
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.LocalAnalysis.SectionRank.AmbientRank
+public import Certificates.Certificate7014
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -87,16 +87,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Timmesfeld.ComponentBalance CFSG.HardMathSupport.Solomon.UniquenessMaximal
-
-theorem i271h_isLThreeFour_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : IsLThreeFour A) : IsLThreeFour B := by
-  obtain ⟨F, hF, hfin, hc, ⟨f⟩⟩ := h
-  exact ⟨F, hF, hfin, hc, ⟨e.symm.trans f⟩⟩
-
-theorem i271h_isSLThreeFour_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : IsSLThreeFour A) : IsSLThreeFour B := by
-  obtain ⟨F, hF, hfin, hc, ⟨f⟩⟩ := h
-  exact ⟨F, hF, hfin, hc, ⟨e.symm.trans f⟩⟩
 
 section Main
 
@@ -113,13 +103,13 @@ theorem i271ChevQLThreeFour_holds :
   have hOKof : GLAPPrimeCoreOf 3 K = ⊥ := i271h_primeCoreOf_eq_bot hH.core hH.comp
   have hcover : IsLThreeFour ↥K ∨ IsSLThreeFour ↥K := by
     refine Proving.inputL34Cover_holds ↥K hq ?_
-    exact i271h_isLThreeFour_of_mulEquiv
+    exact I28_8.isLThreeFour_of_equiv
       (QuotientGroup.quotientMulEquivOfEq (i271h_pCore_three_eq_center hq hOK).symm) hL34
   have hbar : IsLThreeFour (↥K ⧸ GLAPPrimeCore 3 ↥K) ∨
       IsSLThreeFour (↥K ⧸ GLAPPrimeCore 3 ↥K) := by
     let e : ↥K ≃* (↥K ⧸ GLAPPrimeCore 3 ↥K) :=
       (QuotientGroup.quotientBot (G := ↥K)).symm.trans (QuotientGroup.quotientMulEquivOfEq hOK.symm)
-    exact hcover.imp (i271h_isLThreeFour_of_mulEquiv e) (i271h_isSLThreeFour_of_mulEquiv e)
+    exact hcover.imp (I28_8.isLThreeFour_of_equiv e) (MovingAround.sec9_isSLThreeFour_of_mulEquiv e)
   have h4 := hH.rank_four
   have hmain := input23_20_proved X ⊤ K B hH.comp hbar le_top hBel hBN
   rcases hmain with h | ⟨hinn, hrel⟩
@@ -132,7 +122,7 @@ theorem i271ChevQLThreeFour_holds :
     refine iSup₂_le fun E hE => ?_
     have hE3 : 3 ≤ CFSG.Open.pRank 3 E := by
       have := hE.2
-      rw [i271h_pRank_coe, i271h_pRank_coe] at this
+      rw [SectionRank.pRank_coe_eq_openPRank, SectionRank.pRank_coe_eq_openPRank] at this
       omega
     refine sup_le ?_ ?_
     · exact i271h_le_coreIn_of_le_centralizer hE.1 hE3 (Subgroup.map_subtype_le _)

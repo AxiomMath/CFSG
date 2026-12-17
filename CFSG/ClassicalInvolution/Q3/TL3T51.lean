@@ -19,11 +19,6 @@ open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 
 variable {G : Type} [Group G] {Z : Set (Subgroup G)} {j : ℕ}
 
-theorem AEIdent.mem_aeModel (I : AEIdent Z j) (y : ↥(pSpan Z)) : I.φ y ∈ TL4.aeModel j := by
-  show I.φ y ∈ (aeSub j).map (mkQ j)
-  rw [← I.range_eq]
-  exact ⟨y, rfl⟩
-
 theorem AEIdent.ker_eq (hj : 5 ≤ j) (I₁ I₂ : AEIdent Z j) : I₁.φ.ker = I₂.φ.ker :=
   le_antisymm (fun _ hx => AEIdent.center_le_ker hj I₂ (I₁.ker_le hx))
     (fun _ hx => AEIdent.center_le_ker hj I₁ (I₂.ker_le hx))

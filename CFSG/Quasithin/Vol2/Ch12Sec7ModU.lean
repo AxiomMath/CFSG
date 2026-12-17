@@ -14,7 +14,7 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative 
 
 omit [IsMulCommutative ↥V] in
 theorem L_le_MV (h : Hyp1271 G T L V) : L ≤ h.hyp.MV :=
-  le_inf Subgroup.le_normalizer (L_le_normalizer h)
+  le_inf Subgroup.le_normalizer (L5.le_normalizer_V h)
 
 omit [IsMulCommutative ↥V] in
 theorem T_le_MV (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) : T ≤ h.hyp.MV :=
@@ -23,7 +23,7 @@ theorem T_le_MV (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) : T ≤ h.hyp.MV :=
 omit [IsMulCommutative ↥V] in
 theorem MVbar_le_normalizer (h : Hyp1271 G T L V) :
     h.hyp.MVbar ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
-  autOn_le_normalizer_autOn inf_le_left inf_le_right (L_le_normalizer h)
+  autOn_le_normalizer_autOn inf_le_left inf_le_right (L5.le_normalizer_V h)
 
 theorem gm6_isLin {B : B6} (hB : B ∈ gm6) : IsLin B := by
   obtain ⟨A, hA, rfl⟩ := List.mem_map.1 hB
@@ -74,7 +74,7 @@ theorem card_MVbar_of_ne
     (hne : h.hyp.MVbar ≠ autOn L V) : Nat.card h.hyp.MVbar = 2160 := by
   have hle : autOn L V ≤ h.hyp.MVbar := A4.autOn_mono (L_le_MV h)
   have hlt : autOn L V < h.hyp.MVbar := lt_of_le_of_ne hle (Ne.symm hne)
-  have hcard := card_autOn_L h.hatA6 (L_le_normalizer h)
+  have hcard := card_autOn_L h.hatA6 (L5.le_normalizer_V h)
   have hi := ((autOn L V).subgroupOf h.hyp.MVbar).card_mul_index
   have hcL : Nat.card ((autOn L V).subgroupOf h.hyp.MVbar) = 1080 := by
     rw [← hcard]
@@ -139,7 +139,7 @@ theorem exists_T_not_L
     interval_cases k <;> omega
   have hTL : autOn T V ≤ autOn L V := fun τ hτ => hno τ hτ
   have hd := Subgroup.card_dvd_of_le hTL
-  rw [hk, card_autOn_L h.hatA6 (L_le_normalizer h)] at hd
+  rw [hk, card_autOn_L h.hatA6 (L5.le_normalizer_V h)] at hd
   have : 2 ^ 4 ∣ 1080 := dvd_trans (pow_dvd_pow 2 hk4) hd
   norm_num at this
 

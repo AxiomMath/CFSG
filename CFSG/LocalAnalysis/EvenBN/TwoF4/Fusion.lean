@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.FusionModel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreeLocalFusionZStar
 public import CFSG.Monster.B.Recog.GenericBurnsideCenter
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -16,24 +18,6 @@ open CFSG.ABGLocalTools (IsSylowOf isSylowOf_iff)
 open CFSG.ProperTwoGeneratedCore.LocalCriterionThreeLocalFusion
   (not_isolated_involution_of_nonabelian_simple)
 open scoped commutatorElement
-
-theorem commutator_self_le {X : Type*} [Group X] (D : Subgroup X) : ⁅D, D⁆ ≤ D :=
-  commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem conj_mem_commutator_self {X : Type*} [Group X] {D : Subgroup X} {d x : X} (hd : d ∈ D)
-    (hx : x ∈ ⁅D, D⁆) : d * x * d⁻¹ ∈ ⁅D, D⁆ :=
-  le_normalizer_iff.1 (le_normalizer_iff_commutator_le_right.2
-    (commutator_mono le_rfl (commutator_self_le D))) d hd x hx
-
-theorem exists_mul_of_mem_sup_of_le_centralizer {X : Type*} [Group X] {A B : Subgroup X}
-    (hB : B ≤ centralizer (A : Set X)) {u : X} (hu : u ∈ A ⊔ B) :
-    ∃ x ∈ A, ∃ y ∈ B, u = x * y := by
-  rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left A B
-    (hB.trans (centralizer_le_normalizer _)), Set.mem_mul] at hu
-  obtain ⟨x, hx, y, hy, rfl⟩ := hu
-  exact ⟨x, hx, y, hy, rfl⟩
 
 namespace Setup
 
@@ -91,7 +75,7 @@ theorem exists_hom_ne_one : ∃ (A : Type) (_ : CommGroup A) (χ : h.C →* A),
   let ψ : H₀ →* T := (MonoidHom.snd h.L T).comp (e₁.trans (e₂.trans e₃)).toMonoidHom
   have htH : (⟨h.t, h.t_mem_C⟩ : h.C) ∈ H₀ := by
     rw [hH₀, mem_subgroupOf]
-    exact mem_sup_right h.t_mem_Tsyl
+    exact Subgroup.mem_sup_right h.t_mem_Tsyl
   have hFt : F (1, ⟨h.t, h.t_mem_Tsyl⟩) = h.t := by
     rw [hF, MonoidHom.noncommCoprod_apply]
     exact one_mul _
@@ -351,8 +335,8 @@ theorem conj_mem_S₄_sup_Tsyl_of_mem {x : G} (hx : x ∈ h.C ⊓ centralizer ({
   obtain ⟨s, hs, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer
     h.Tsyl_le_centralizer_S₄ hy
   rw [show x * (s * c) * x⁻¹ = (x * s * x⁻¹) * (x * c * x⁻¹) by group]
-  exact mul_mem (mem_sup_left (h.conj_mem_S₄_of_mem hx hs))
-    (mem_sup_right (h.conj_mem_Tsyl (mem_inf.1 hx).1 hc))
+  exact mul_mem (Subgroup.mem_sup_left (h.conj_mem_S₄_of_mem hx hs))
+    (Subgroup.mem_sup_right (h.conj_mem_Tsyl (mem_inf.1 hx).1 hc))
 
 theorem f_mem_L : h.f ∈ h.L :=
   h.P_le_L (h.V_le_P .i10 h.e_f_mem_orderOf.2.1)
@@ -428,9 +412,9 @@ theorem conj_mem_S₄_sup_Tsyl {g : G}
   have hlM : l ∈ M := by
     refine mem_inf.2 ⟨?_, hl⟩
     rw [show l = (g * y * g⁻¹) * c⁻¹ by rw [hlc]; group]
-    exact mul_mem (mem_sup_left hu) (mem_sup_right (inv_mem hc))
+    exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (inv_mem hc))
   rw [hlc]
-  exact mul_mem (mem_sup_left (hMS4 hlM)) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left (hMS4 hlM)) (Subgroup.mem_sup_right hc)
 
 theorem conj_mem_S₂ {g : G}
     (hg : ∀ x ∈ h.C ⊓ centralizer ({h.f} : Set G), g * x * g⁻¹ ∈ h.C ⊓ centralizer ({h.f} : Set G))
@@ -450,7 +434,7 @@ theorem conj_mem_S₂ {g : G}
     calc s * (w * c) = w * s * c := by rw [← mul_assoc, h1]
       _ = w * c * s := by rw [mul_assoc, ← h2, ← mul_assoc]
   set u := g * s * g⁻¹ with hu
-  have huY : u ∈ h.S₄ ⊔ h.Tsyl := h.conj_mem_S₄_sup_Tsyl hg hg' (mem_sup_left (hS24 hs))
+  have huY : u ∈ h.S₄ ⊔ h.Tsyl := h.conj_mem_S₄_sup_Tsyl hg hg' (Subgroup.mem_sup_left (hS24 hs))
   have huc : ∀ y ∈ h.S₄ ⊔ h.Tsyl, u * y = y * u := by
     intro y hy
     have hy' := h.conj_mem_S₄_sup_Tsyl (g := g⁻¹) (fun x hx => by rw [inv_inv]; exact hg' x hx)
@@ -465,7 +449,7 @@ theorem conj_mem_S₂ {g : G}
   have hcs' : c * s' = s' * c := (mem_centralizer_iff.1 (h.Tsyl_le_centralizer_S₄ hc) s' hs').symm
   have hs'S₂ : s' ∈ h.S₂ := by
     refine h.mem_S₂_of_commute hs' fun w hw => ?_
-    have h1 := huc w (mem_sup_left hw)
+    have h1 := huc w (Subgroup.mem_sup_left hw)
     rw [hsc'] at h1
     have hcw : c * w = w * c := (mem_centralizer_iff.1 (h.Tsyl_le_centralizer_S₄ hc) w hw).symm
     have : s' * c * w = w * s' * c := h1.trans (by group)
@@ -710,7 +694,7 @@ theorem exists_mul_of_mem_center_P_sup_Tsyl {z : G} (hz : z ∈ h.P ⊔ h.Tsyl)
     centralizer_le (fun _ hx => h.P_le_L hx) (mem_inf.1 hc).1
   obtain ⟨p, hp, c, hc', rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hTP hz
   refine ⟨p, h.mem_V12_of_commute_P hp fun w hw => ?_, c, hc', rfl⟩
-  have h1 := hc w (mem_sup_left hw)
+  have h1 := hc w (Subgroup.mem_sup_left hw)
   have hcw : c * w = w * c := (mem_centralizer_iff.1 (hTP hc') w hw).symm
   calc w * p = w * (p * c) * c⁻¹ := by group
     _ = p * c * w * c⁻¹ := by rw [h1]
@@ -740,7 +724,7 @@ theorem sec3_1_of_conj_te {g : G} (hg : g * h.t * g⁻¹ = h.t * h.e) :
   have hnZ : ∀ u ∈ h.Tsyl, ∃ v ∈ h.V .i12, ∃ c ∈ h.Tsyl, n * u * n⁻¹ = v * c := by
     intro u hu
     refine h.exists_mul_of_mem_center_P_sup_Tsyl
-      ((mem_normalizer_iff.1 hn u).1 (mem_sup_right hu)) fun y hy => ?_
+      ((mem_normalizer_iff.1 hn u).1 (Subgroup.mem_sup_right hu)) fun y hy => ?_
     have hy' : n⁻¹ * y * n ∈ PT := by
       have := (mem_normalizer_iff.1 (inv_mem hn) y).1 hy
       rwa [inv_inv] at this

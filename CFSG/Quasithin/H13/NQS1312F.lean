@@ -4,6 +4,11 @@ public import CFSG.Quasithin.H13.NQS1312H
 public import CFSG.Quasithin.Background.E3Prop
 public import CFSG.Quasithin.Background.C2Six
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -17,31 +22,6 @@ open CFSG.Quasithin.SteinbergCB
 open scoped IsMulCommutative Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSolvable_oTwoFIn_line (H : Subgroup G) : Group.IsSolvable ↥(oTwoFIn H) := by
-  set π : ↥H →* ↥H ⧸ CFSG.pCore 2 ↥H := QuotientGroup.mk' (CFSG.pCore 2 ↥H) with hπ
-  set F := CFSG.fittingSubgroup (↥H ⧸ CFSG.pCore 2 ↥H) with hF
-  set P : Subgroup ↥H := F.comap π with hP
-  have hKP : CFSG.pCore 2 ↥H ≤ P := fun k hk => by
-    show π k ∈ F
-    rw [hπ, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff k).mpr hk]
-    exact F.one_mem
-  have hp : IsPGroup 2 (CFSG.pCore 2 ↥H) := CFSG.pCore_isPGroup (G := ↥H) (p := 2)
-  have hKn : Group.IsNilpotent ↥(CFSG.pCore 2 ↥H) := hp.isNilpotent
-  have hFs : Group.IsSolvable ↥F := inferInstance
-  have hKs : Group.IsSolvable ↥(CFSG.pCore 2 ↥H) := inferInstance
-  let f : ↥(CFSG.pCore 2 ↥H) →* ↥P := Subgroup.inclusion hKP
-  let g : ↥P →* ↥F := (π.comp P.subtype).codRestrict F (fun x => x.2)
-  have hker : g.ker ≤ f.range := by
-    intro x hx
-    have h1 : π (x : ↥H) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
-    have h2 : (x : ↥H) ∈ CFSG.pCore 2 ↥H := (QuotientGroup.eq_one_iff _).mp h1
-    exact ⟨⟨x, h2⟩, rfl⟩
-  have hPs : Group.IsSolvable ↥P := Group.isSolvable_of_ker_le_range f g hker
-  have hsurj : Function.Surjective
-      (Subgroup.equivMapOfInjective P H.subtype H.subtype_injective).toMonoidHom :=
-    (Subgroup.equivMapOfInjective P H.subtype H.subtype_injective).surjective
-  exact Group.isSolvable_of_surjective hsurj
 
 theorem isSolvable_sup_line {Y S : Subgroup G} (hY : Group.IsSolvable ↥Y) (hS : IsPGroup 2 ↥S)
     (hN : S ≤ normalizer (Y : Set G)) : Group.IsSolvable ↥(Y ⊔ S) := by
@@ -134,7 +114,7 @@ theorem two_le_rParam
     have hCM := u3_hyperplane_centralizer h1332 h311 hH hU3 hF hUV hidx
     have hU1 : U ≠ ⊥ := by
       intro h
-      have h1 := card_mul_relIndex hUV
+      have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hUV
       rw [hidx, hV64, h, card_bot] at h1
       norm_num at h1
     apply hUN
@@ -142,12 +122,12 @@ theorem two_le_rParam
     rcases hTIM c (hCM hc) with h | h
     · rw [mem_normalizer_iff]
       intro x
-      rw [← mem_conjugate_iff', h]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h]
     · exfalso
       apply hU1
       rw [eq_bot_iff, ← h]
       intro f hf
-      refine ⟨hUV hf, mem_conjugate_iff'.2 ?_⟩
+      refine ⟨hUV hf, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 ?_⟩
       rw [← (mem_centralizer_iff.1 hc) f hf, mul_inv_cancel_right]
       exact hUV hf
 
@@ -252,28 +232,6 @@ theorem one_lt_sParam
   E3.lt_sParam_of_lt hV (lt_of_lt_of_le (by norm_num) (two_le_rParam h1332 h311 hH hU3 hF))
     (two_le_mParam h1332 hH hU3 hF hV)
 
-omit [Finite G] in
-theorem centralizer_le_normalizer_self (V : Subgroup G) :
-    centralizer (V : Set G) ≤ normalizer (V : Set G) := by
-  intro c hc
-  have hcx : ∀ y ∈ V, c * y * c⁻¹ = y := fun y hy => by
-    have h := (mem_centralizer_iff.1 hc) y hy
-    calc c * y * c⁻¹ = y * c * c⁻¹ := by rw [← h]
-      _ = y := by group
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [hcx x hx]
-    exact hx
-  · intro hx
-    have h3 : c * (c * x * c⁻¹) * c⁻¹ = c * x * c⁻¹ := hcx _ hx
-    have h4 := congrArg (fun w => c⁻¹ * w * c) h3
-    simp only [mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] at h4
-    have h2 : c * x * c⁻¹ = x := by rw [mul_assoc]; exact h4
-    rw [← h2]
-    exact hx
-
 theorem oTwoFIn_le_line
     (h1332 : Stmt13_3_2) (h311 : Theorem311Stmt) {T L V : Subgroup G} {z : G}
     [IsElementaryAbelian 2 V] (hH : QTH13 G T L)
@@ -299,7 +257,7 @@ theorem oTwoFIn_le_line
   have hQX : IsSylowTwoOf Q X := c2_6_one hC23
   have hS : IsSylowIn 2 Q X := hQX
   have hXsolv : Group.IsSolvable ↥X :=
-    isSolvable_sup_line (isSolvable_oTwoFIn_line H) hQp (hQH.trans C2Six.le_normalizer_oTwoFIn)
+    isSolvable_sup_line (isSolvable_oTwoFIn H) hQp (hQH.trans C2Six.le_normalizer_oTwoFIn)
   have hn1 : E1.nParam X ≤ 1 := E1.solvable_nParam_le_one hXsolv
   have hn0 : ¬ E1.nParam X ≤ 0 := by
     intro h0

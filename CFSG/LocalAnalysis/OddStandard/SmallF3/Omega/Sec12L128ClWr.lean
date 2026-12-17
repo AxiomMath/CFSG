@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128ClPerf
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128Layer
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -88,18 +90,6 @@ theorem sec128Pf_swap (a b : D) :
       simp [sec128PfPair, sec128PfSigma_ne]
   · simp [sec128PfPair]
 
-theorem sec128_A5_perfect : _root_.commutator ↥(alternatingGroup (Fin 5)) = ⊤ := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (_root_.commutator ↥(alternatingGroup (Fin 5))) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := sec128_A5_noncomm
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact hab (commutatorElement_eq_one_iff_mul_comm.mp h1)
-  · exact h
-
 theorem sec128_A5_exists_noncomm {a : ↥(alternatingGroup (Fin 5))} (ha : a ≠ 1) :
     ∃ h : ↥(alternatingGroup (Fin 5)), h * a ≠ a * h := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
@@ -110,7 +100,7 @@ theorem sec128_A5_exists_noncomm {a : ↥(alternatingGroup (Fin 5))} (ha : a ≠
       (Subgroup.center ↥(alternatingGroup (Fin 5))) with h | h
   · rw [h, Subgroup.mem_bot] at hz
     exact ha hz
-  · obtain ⟨x, y, hxy⟩ := sec128_A5_noncomm
+  · obtain ⟨x, y, hxy⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     have hy : y ∈ Subgroup.center ↥(alternatingGroup (Fin 5)) := by
       rw [h]
       exact Subgroup.mem_top y

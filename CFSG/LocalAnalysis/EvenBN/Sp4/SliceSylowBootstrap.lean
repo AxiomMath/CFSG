@@ -98,7 +98,7 @@ theorem sylow_of_slice_of_centralizer_normalizer_le [Finite G] {t : G} {L P T S 
   have hC : centralizer ({t} : Set G) ≤ normalizer ((zpowers t : Subgroup G) : Set G) := by
     rw [zpowers_eq_closure, ← centralizer_closure]
     exact centralizer_le_normalizer _
-  exact sylow_of_slice_of_le_normalizer hLn hP (hQT (mem_sup_right (mem_zpowers t)))
+  exact sylow_of_slice_of_le_normalizer hLn hP (hQT (Subgroup.mem_sup_right (mem_zpowers t)))
     (le_sup_left.trans hQT) hST
     (fun _ hy => hcan ⟨hy.1, inf_normalizer_le_normalizer_sup _ _ ⟨hy.2, hC hy.1⟩⟩)
     hslice hW hTW hWN hWmax
@@ -132,7 +132,7 @@ theorem firstTransferData_of_slice [Finite G] {t : G} (ht : orderOf t = 2)
     FirstTransferData W S t :=
   firstTransferData_of_isSylow ht
     (sylow_of_slice_of_centralizer_normalizer_le hLn hP hQT hST hcan hslice hW hTW hWN hWmax)
-    (hTW (hQT (mem_sup_right (mem_zpowers t)))) (hST.trans hTW) hSn hab htS
+    (hTW (hQT (Subgroup.mem_sup_right (mem_zpowers t)))) (hST.trans hTW) hSn hab htS
     fun g hg => hslice g (hWN hg)
 
 theorem not_perfect_of_slice [Finite G] [Group.IsPerfect G] {t : G} (ht : orderOf t = 2)

@@ -89,9 +89,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
  (15, 13, .tri (2, [0, 7]) 1),
  (16, 6, .tri (2, [0, 7]) 1)]
 
-theorem hsymm : ∀ i j, (CartanMatrix.A 7) i j = (CartanMatrix.A 7) j i := fun i j =>
-  Matrix.IsSymm.apply (CartanMatrix.A_isSymm 7) j i
-
 theorem hdet : (CartanMatrix.A 7).det = 8 := by rw [CartanMatrix.A_det]; norm_num
 
 theorem hadj : adj * CartanMatrix.A 7 = (8 : ℤ) • (1 : Matrix (Fin 7) (Fin 7) ℤ) := by decide
@@ -118,7 +115,7 @@ theorem hcell17 : GGCellCheck 17 (CartanMatrix.A 7) 0 2 adj 8 cell17 := by
   unfold GGCellCheck; decide +kernel
 
 theorem ok : GGResIIShapeOK (CartanMatrix.A 7) 0 2 := by
-  refine ggResII_shape_ok hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
+  refine ggResII_shape_ok A7b0c1.hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
   · intro q hq hq2 _ hd
     simp only [exc, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl

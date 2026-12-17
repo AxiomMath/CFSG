@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.CardZvSq
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,30 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.F53 CFSG.Quasithin.CosetGeom CFSG.L
   CFSG.Quasithin.F53Mod Equiv
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_mul_le_card_sup_of_inf_eq_bot {A B : Subgroup G} (h : A ⊓ B = ⊥) :
-    Nat.card A * Nat.card B ≤ Nat.card (A ⊔ B : Subgroup G) := by
-  let f : A × B → (A ⊔ B : Subgroup G) := fun p =>
-    ⟨(p.1 : G) * (p.2 : G), mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Injective f := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-    have hab' : (a : G) * (b : G) = (a' : G) * (b' : G) := congrArg Subtype.val hab
-    have h1 : (a' : G)⁻¹ * (a : G) = (b' : G) * (b : G)⁻¹ := by
-      calc (a' : G)⁻¹ * (a : G) = (a' : G)⁻¹ * ((a : G) * (b : G)) * (b : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * ((a' : G) * (b' : G)) * (b : G)⁻¹ := by rw [hab']
-        _ = (b' : G) * (b : G)⁻¹ := by group
-    have h2 : (a' : G)⁻¹ * (a : G) ∈ A ⊓ B :=
-      ⟨A.mul_mem (A.inv_mem a'.2) a.2, h1 ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-    rw [h, Subgroup.mem_bot] at h2
-    have ha : (a : G) = (a' : G) := by
-      calc (a : G) = (a' : G) * ((a' : G)⁻¹ * (a : G)) := by group
-        _ = (a' : G) := by rw [h2, mul_one]
-    have hb : (b : G) = (b' : G) := by
-      rw [ha] at hab'
-      exact mul_left_cancel hab'
-    exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-  calc Nat.card A * Nat.card B = Nat.card (A × B) := (Nat.card_prod _ _).symm
-    _ ≤ Nat.card (A ⊔ B : Subgroup G) := Nat.card_le_card_of_injective f hf
 
 theorem Zv_sup_eq_and_inf_eq_bot {H M S : Subgroup G} (hA : F53Amalgam H M S) {α β γ : Geo H M}
     (hα : vtype α = true)
@@ -112,7 +89,7 @@ theorem Zv_sup_eq_and_inf_eq_bot {H M S : Subgroup G} (hA : F53Amalgam H M S) {�
     have h3 : Nat.card (Zv β) ^ 2 = Nat.card (Zv γ) ^ 2 := h1.symm.trans h2
     exact (Nat.pow_left_injective (by norm_num)) h3.symm
   have hcard : Nat.card (Zv α) ≤ Nat.card (Zv β ⊔ Zv γ : Subgroup G) := by
-    have hlow := card_mul_le_card_sup_of_inf_eq_bot hinf
+    have hlow := sa_card_mul_le_sup hinf
     rw [hcardβγ] at hlow
     rw [card_Zv_eq_sq hA hα hαβ hz, pow_two]
     exact hlow

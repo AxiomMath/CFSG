@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.Co1TernaryCode
 public import Certificates.Certificate16017
+import CFSG.Init.Data.List.FinRange
 
 public section
 
@@ -24,17 +25,13 @@ instance (g : Mat12) : Decidable (IsMono g) :=
     simp only [List.all_eq_true, List.mem_finRange, true_implies, beq_iff_eq, decide_eq_decide]
     rfl)
 
-theorem find?_eq_self :
-    ∀ k : Fin 12, (List.finRange 12).find? (fun i => decide (i = k)) = some k :=
-  Certificates.certificate16017
-
 theorem lineMap_eq
     {g : Mat12} {j k : Fin 12} (h : ∀ i, g i j ≠ 0 ↔ i = k) : lineMap g j = k := by
   unfold lineMap
   have : (fun i => decide (g i j ≠ 0)) = fun i => decide (i = k) := by
     funext i
     exact decide_eq_decide.mpr (h i)
-  rw [this, find?_eq_self]
+  rw [this, certificate16017]
   rfl
 
 theorem IsMono.ne_zero {g : Mat12} (hg : IsMono g) (j : Fin 12) : g (lineMap g j) j ≠ 0 :=

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.TwistNativePCore
+import CFSG.Mathlib.Algebra.CharP.Two
+import Certificates.Kernel.Co1B.C21141
+import Certificates.Kernel.Co1B.C21142
 
 public section
 
@@ -24,14 +27,6 @@ theorem countTw_eq (k t : ℕ) :
     countTw k t = ((List.range 64).map fun c => (aList.filter (countPred k t c)).length).sum := by
   unfold countTw
   exact congrArg (fun f => ((List.range 64).map f).sum) (funext fun c => rfl)
-
-theorem sum_range_eq_list (f : ℕ → ℕ) (n : ℕ) :
-    ∑ c ∈ Finset.range n, f c = ((List.range n).map f).sum := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih, List.range_succ, List.map_append, List.sum_append]
-    simp
 
 theorem card_pairs_filter (l : List (ℕ × ℕ)) (hl : l.Nodup) (B : ℕ → ℕ × ℕ → Bool) :
     Nat.card {q : {q : ℕ × (ℕ × ℕ) // q.1 < 64 ∧ q.2 ∈ l} // B q.1.1 q.1.2 = true} =
@@ -58,7 +53,7 @@ theorem card_Idx_filter (B : ℕ → ℕ × ℕ → Bool) :
 
 theorem countOK_parts :
     countTw 1 0 = 3136 ∧ countTw 1 1 = 4032 ∧ countTw 2 0 = 3136 ∧ countTw 2 1 = 4032 := by
-  have h := tw_count_check
+  have h := CertificateChecks.KernelCo1B.c21142
   simp only [countOK, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -86,7 +81,7 @@ theorem liftSq_neg_iff (c : ℕ) :
 
 theorem signOK_parts : ∀ k ∈ [1, 2], ∀ c < 64,
     (eqA 240 (liftSq k c) negArr || eqA 240 (liftSq k c) (idA 240)) = true := by
-  have h := tw_sign_check
+  have h := CertificateChecks.KernelCo1B.tw_sign
   simp only [signOK, List.all_eq_true, List.mem_range] at h
   exact h
 
@@ -109,8 +104,8 @@ theorem valid_sqRow (c : ℕ) {p : ℕ × ℕ} (hp : p.1 < 256) :
     CFSG.Sporadic.Co1.InvNative.validRows
       (Native.mul (Native.mul (hprodRow c) (aRowOf p))
         (Native.mul (hprodRow c) (aRowOf p))) = true :=
-  valid_mul (valid_mul (valid_hprodRow c) (valid_aRowOf hp))
-    (valid_mul (valid_hprodRow c) (valid_aRowOf hp))
+  validRows_mul (validRows_mul (valid_hprodRow c) (valid_aRowOf hp))
+    (validRows_mul (valid_hprodRow c) (valid_aRowOf hp))
 
 theorem sqRow_beq_iff (c : ℕ) {p : ℕ × ℕ} (hp : p.1 < 256) {Y : Native.Rows}
     {y : centralizer ({aNC} : Set NativeSporadic.Co1)} (hY : MRep Y (centEmb y))
@@ -118,22 +113,6 @@ theorem sqRow_beq_iff (c : ℕ) {p : ℕ × ℕ} (hp : p.1 < 256) {Y : Native.Ro
     (Native.mul (Native.mul (hprodRow c) (aRowOf p)) (Native.mul (hprodRow c) (aRowOf p)) ==
       Y) = true ↔ (hcH c * aElt p) * (hcH c * aElt p) = y := by
   rw [rows_beq_iff (rep_sqRow c p) hY (valid_sqRow c hp) vY, centEmb_injective.eq_iff]
-
-theorem rep_z_row : MRep iotaARows (centEmb typeSystemC.z) := by
-  rw [show centEmb typeSystemC.z = aG from centEmb_zM]
-  exact rep_iotaA
-
-theorem rep_one_row : MRep Native.one (centEmb 1) := by
-  rw [map_one]
-  exact MRep.one
-
-theorem rep_w_row : MRep (yRow 0) (centEmb (yH 0)) := by
-  rw [centEmb_yH]
-  exact rep_yG 0
-
-theorem rep_wz_row : MRep (Native.mul (yRow 0) iotaARows) (centEmb (yH 0 * typeSystemC.z)) := by
-  rw [map_mul]
-  exact rep_w_row.mul rep_z_row
 
 theorem tw_eq_zT_iff (g : FP k) : tw k g = zT k ↔
     (g.val.1 = typeSystemC.z ∧ g.val.2 = 1) ∨ (g.val.1 = 1 ∧ g.val.2 = zPlus) := by
@@ -225,7 +204,7 @@ theorem sq_Ψ_eq_wT_iff (hk : IsGenuine k) {c : ℕ} (hc : c < 64) {p : ℕ × �
   simp only [countPred, one_ne_zero, ↓reduceIte, Bool.or_eq_true, Bool.and_eq_true,
     Bool.not_eq_true']
   rw [sqRow_beq_iff c hp1 rep_w_row (dagOK_parts.2.2.1 0 (by norm_num)),
-    sqRow_beq_iff c hp1 rep_wz_row (valid_mul (dagOK_parts.2.2.1 0 (by norm_num))
+    sqRow_beq_iff c hp1 rep_wz_row (validRows_mul (dagOK_parts.2.2.1 0 (by norm_num))
       dagOK_parts.2.1), ← Bool.not_eq_true, liftSq_neg_iff, not_iff_one (eHat_sq k hk hc)]
 
 theorem card_sq_zT (hk : IsGenuine k) :

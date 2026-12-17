@@ -78,7 +78,7 @@ theorem frac53Three_of_pieces (hTC : Solomon75TwoComp) : Solomon75Frac53Three :=
   intro X _ _ n z Z S h s hs A hA hsA M h3 hf
   have hn : 8 ≤ n := h.maxdeg.1
   by_cases h1 : Sec5One X n Z
-  · have hσ2 := perm_sq_eq_one hn M hsA hs.sq
+  · have hσ2 := AhatModel.perm_mul_self_eq_one hn M hsA hs.sq
     have hsign := sign_perm_eq_one_of_sec5One h h1 hs hA hsA M
     rw [sign_eq_neg_one_of_transCount_three hσ2 h3] at hsign
     exact absurd hsign (by decide)

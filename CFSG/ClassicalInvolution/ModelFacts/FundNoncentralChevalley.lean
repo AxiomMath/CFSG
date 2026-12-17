@@ -32,7 +32,7 @@ theorem eq_one_or_eq_map_sq_of_mem_center {φ : SL(2, F) →* K} (hφ : Function
 theorem wS_one_mul_self_eq_one (h2 : (2 : F) = 0) : wS (1 : Fˣ) * wS (1 : Fˣ) = 1 := by
   apply Subtype.ext
   simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one, wS,
-    coe_sl2Upper, coe_sl2Lower, Matrix.mul_fin_two]
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper', CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower', Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
   all_goals linear_combination (-1 : F) * h2
@@ -60,8 +60,8 @@ theorem weylElement_sq_not_commute (hE : Steinberg.ChevalleyExtras D F x C O) (h
     (hodd : Odd (∑ j, D.cartan k j * β j)) :
     ¬ Commute (Steinberg.weylElement x k 1 ^ 2) (x β 1) := by
   intro hc
-  have hk : D.cartan k k = 2 := D.isFiniteType.apply_self k
-  have hβ' : reflection D.cartan k β ∈ D.roots := reflection_mem_roots k hβ
+  have hk : D.cartan k k = 2 := D.isFiniteType.isGeneralizedCartan.diag k
+  have hβ' : reflection D.cartan k β ∈ D.roots := StandardType.PsiDiag.reflection_mem_roots k hβ
   have hss : reflection D.cartan k (reflection D.cartan k β) = β := by
     have := congrArg (fun f => f β) (reflection_mul_self hk)
     simpa using this

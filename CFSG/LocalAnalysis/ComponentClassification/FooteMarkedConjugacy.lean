@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76ChoiceConj
 public import CFSG.Assembly.OrderReductions.OddKernelInvolutions
 public import CFSG.ClassicalInvolution.Generic.Generation.DeltaClosureBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Thm13Aux
+import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -18,54 +20,9 @@ open CFSG.ComponentClassification.CatalogueBPrimeJoin
 
 variable {G : Type*} [Group G]
 
-theorem conjugate_zpowers (x g : G) :
-    CFSG.conjugate (zpowers x) g = zpowers (g⁻¹ * x * g) := by
-  rw [CFSG.conjugate, MonoidHom.map_zpowers]
-  simp
-
-theorem conjugate_sup (A B : Subgroup G) (g : G) :
-    CFSG.conjugate (A ⊔ B) g = CFSG.conjugate A g ⊔ CFSG.conjugate B g :=
-  Subgroup.map_sup _ _ _
-
 @[simp] theorem conjugate_one_eq (K : Subgroup G) : CFSG.conjugate K 1 = K := by
   ext x
   simp [CFSG.conjugate]
-
-theorem centralizer_conjugate (U : Subgroup G) (g : G) :
-    CFSG.conjugate (centralizer (U : Set G)) g =
-      centralizer ((CFSG.conjugate U g : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · intro hx
-    rw [UnbalancedLayer.mem_conjugate_iff] at hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro y hy
-    have hy' : g * y * g⁻¹ ∈ U :=
-      (UnbalancedLayer.mem_conjugate_iff (K := U) (g := g) (x := y)).mp hy
-    have h := hx (g * y * g⁻¹) hy'
-    calc
-      y * x = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by rw [h]
-      _ = x * y := by group
-  · intro hx
-    rw [UnbalancedLayer.mem_conjugate_iff]
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro y hy
-    have hy' : g⁻¹ * y * g ∈ CFSG.conjugate U g :=
-      (UnbalancedLayer.mem_conjugate_iff (K := U) (g := g) (x := g⁻¹ * y * g)).mpr
-        (by rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group])
-    have h := hx (g⁻¹ * y * g) hy'
-    calc
-      y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-      _ = (g * x * g⁻¹) * y := by group
-
-theorem centralizer_singleton_conjugate (a g : G) :
-    CFSG.conjugate (centralizer ({a} : Set G)) g =
-      centralizer ({g⁻¹ * a * g} : Set G) := by
-  rw [← UnbalancedLayer.centralizer_zpowers_eq a,
-    ← UnbalancedLayer.centralizer_zpowers_eq (g⁻¹ * a * g),
-    centralizer_conjugate, conjugate_zpowers]
 
 theorem perfectResidualOf_conjugate (M : Subgroup G) (g : G) :
     CFSG.conjugate ((CFSG.perfectResidual ↥M).map M.subtype) g =
@@ -95,7 +52,7 @@ theorem fixedShadow_conjugate (M U : Subgroup G) (g : G) :
     change (M ⊓ centralizer (U : Set G)).map (MulAut.conj g⁻¹).toMonoidHom = _
     rw [Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective]
     change CFSG.conjugate M g ⊓ CFSG.conjugate (centralizer (U : Set G)) g = _
-    rw [centralizer_conjugate]
+    rw [GSLit.conjugate_centralizer]
   unfold fixedShadow
   rw [perfectResidualOf_conjugate, hC]
 
@@ -103,7 +60,7 @@ theorem fixedShadowAt_conjugate (M : Subgroup G) (a g : G) :
     CFSG.conjugate (fixedShadowAt M a) g =
       fixedShadowAt (CFSG.conjugate M g) (g⁻¹ * a * g) := by
   rw [← fixedShadow_zpowers M a, ← fixedShadow_zpowers (CFSG.conjugate M g) (g⁻¹ * a * g),
-    fixedShadow_conjugate, conjugate_zpowers]
+    fixedShadow_conjugate, ASVolI.RuChoice.fx_conjugate_zpowers]
 
 theorem oddCoreIn_conjugate (M : Subgroup G) (g : G) :
     CFSG.conjugate (FooteLit.oddCoreIn M) g = FooteLit.oddCoreIn (CFSG.conjugate M g) := by
@@ -123,7 +80,7 @@ theorem oddCoreOfCentralizer_conjugate (a g : G) :
       oddCoreOfCentralizer (g⁻¹ * a * g) := by
   change CFSG.conjugate (FooteLit.oddCoreIn (centralizer ({a} : Set G))) g =
     FooteLit.oddCoreIn (centralizer ({g⁻¹ * a * g} : Set G))
-  rw [oddCoreIn_conjugate, centralizer_singleton_conjugate]
+  rw [oddCoreIn_conjugate, QuasithinUnique.BenderBranch.conjugate_centralizer_singleton]
 
 theorem mem_coreActionKernel_conjugate {M : Subgroup G} {a : G}
     (ha : a ∈ coreActionKernel M) (g : G) :
@@ -132,22 +89,22 @@ theorem mem_coreActionKernel_conjugate {M : Subgroup G} {a : G}
   refine ⟨?_, ?_⟩
   · have hconj : CFSG.conjugate (CFSG.conjugate M g) (g⁻¹ * a * g) =
         CFSG.conjugate M g := by
-      rw [UnbalancedLayer.conjugate_conjugate]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       rw [show g * (g⁻¹ * a * g) = a * g by group]
-      rw [← UnbalancedLayer.conjugate_conjugate]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       rw [UnbalancedLayer.conjugate_eq_of_mem_normalizer ha.1]
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    have hiff := UnbalancedLayer.mem_conjugate_iff (K := CFSG.conjugate M g)
+    have hiff := SolAltLit.mem_conjugate_iff_conj (K := CFSG.conjugate M g)
       (g := g⁻¹ * a * g) (x := y)
     rwa [hconj] at hiff
   · intro y hy
     have hy' : g * y * g⁻¹ ∈ M :=
-      (UnbalancedLayer.mem_conjugate_iff (K := M) (g := g) (x := y)).mp hy
+      (SolAltLit.mem_conjugate_iff_conj (K := M) (g := g) (x := y)).mp hy
     have hcomm := ha.2 (g * y * g⁻¹) hy'
     have hmem : g⁻¹ * ((g * y * g⁻¹)⁻¹ * a⁻¹ * (g * y * g⁻¹) * a) * g ∈
         CFSG.conjugate (FooteLit.oddCoreIn M) g := by
-      rw [UnbalancedLayer.mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       rw [show g * (g⁻¹ * ((g * y * g⁻¹)⁻¹ * a⁻¹ * (g * y * g⁻¹) * a) * g) * g⁻¹ =
           (g * y * g⁻¹)⁻¹ * a⁻¹ * (g * y * g⁻¹) * a by group]
       exact hcomm
@@ -179,21 +136,8 @@ theorem Marked.conjugate {S : Set (Subgroup G)} {T : Type*} [Group T]
   · exact mem_coreActionKernel_conjugate haKer g
   · exact hFam.2.2.1 Sa hSaS g
   · have hsup := congrArg (fun H : Subgroup G => CFSG.conjugate H g) heq
-    rw [conjugate_sup, conjugate_sup] at hsup
+    rw [SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate] at hsup
     simpa only [fixedShadowAt_conjugate, oddCoreOfCentralizer_conjugate] using hsup
-
-theorem conjugate_le_of_mem {M H : Subgroup G} (hMH : M ≤ H) {g : G} (hg : g ∈ H) :
-    CFSG.conjugate M g ≤ H := by
-  intro x hx
-  rw [UnbalancedLayer.mem_conjugate_iff] at hx
-  have h := H.mul_mem (H.mul_mem (H.inv_mem hg) (hMH hx)) hg
-  simpa [mul_assoc] using h
-
-theorem isPComponent_conjugate_subgroupOf {M H : Subgroup G} {g : G} (hg : g ∈ H)
-    (hM : IsPComponent 2 (M.subgroupOf H)) :
-    IsPComponent 2 ((CFSG.conjugate M g).subgroupOf H) := by
-  have h := UnbalancedLayer.isPComponent_conjugate hM (⟨g, hg⟩ : H)
-  rwa [UnbalancedLayer.conjugate_subgroupOf_eq] at h
 
 theorem markedComponents_conjugate_iff {S : Set (Subgroup G)} {T : Type*} [Group T]
     (hFam : IsomorphicFamily S T) (X : Subgroup G) (x : X) (K : Subgroup G) :
@@ -201,15 +145,15 @@ theorem markedComponents_conjugate_iff {S : Set (Subgroup G)} {T : Type*} [Group
   have hforward : ∀ (y : X) (K : Subgroup G), K ∈ markedComponents S T X →
       CFSG.conjugate K (y : G) ∈ markedComponents S T X := by
     rintro y K ⟨hKX, hMK⟩
-    exact ⟨⟨conjugate_le_of_mem hKX.1 y.2,
-      isPComponent_conjugate_subgroupOf y.2 hKX.2⟩,
+    exact ⟨⟨UnbalancedCorr.conjugate_le_of_mem hKX.1 y.2,
+      UnbalancedCorr.isPComponent_conjugate_subgroupOf y.2 hKX.2⟩,
       Marked.conjugate hFam hMK (y : G)⟩
   constructor
   · exact hforward x K
   · intro hK
     have h := hforward x⁻¹ (CFSG.conjugate K (x : G)) hK
     rw [show ((x⁻¹ : X) : G) = (x : G)⁻¹ from rfl,
-      UnbalancedLayer.conjugate_conjugate, mul_inv_cancel, conjugate_one_eq] at h
+      Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, conjugate_one_eq] at h
     exact h
 
 theorem markedLayer_conjugate {S : Set (Subgroup G)} {T : Type*} [Group T]
@@ -244,7 +188,7 @@ theorem markedLayer_le_normalizer {S : Set (Subgroup G)} {T : Type*} [Group T]
     markedLayer_conjugate hFam X ⟨x, hx⟩
   rw [Subgroup.mem_normalizer_iff]
   intro y
-  have hiff := UnbalancedLayer.mem_conjugate_iff (K := markedLayer S T X) (g := x) (x := y)
+  have hiff := SolAltLit.mem_conjugate_iff_conj (K := markedLayer S T X) (g := x) (x := y)
   rwa [hfix] at hiff
 
 theorem markedLayer_subgroupOf_normal {S : Set (Subgroup G)} {T : Type*} [Group T]
@@ -425,9 +369,9 @@ theorem all_pure_containment_of_oddCore_cover {K J H : Subgroup G} (hKJ : K ≤ 
   intro u g hg hu
   constructor
   · rw [← oddCoreOfCentralizer_conjugate u g]
-    exact conjugate_le_of_mem hu.1 hg
-  · rw [← centralizer_singleton_conjugate u g,
+    exact UnbalancedCorr.conjugate_le_of_mem hu.1 hg
+  · rw [← QuasithinUnique.BenderBranch.conjugate_centralizer_singleton u g,
       ← base_conjugate (centralizer ({u} : Set G)) g]
-    exact conjugate_le_of_mem hu.2 hg
+    exact UnbalancedCorr.conjugate_le_of_mem hu.2 hg
 
 end CFSG.ComponentClassification.FooteMarked

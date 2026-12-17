@@ -28,9 +28,6 @@ private abbrev f4Datum0 : UniversalRootDatum (Multiplicative (ZMod 2)) where
   divisible := ∅
   rootGroup := fun _ => ⊥
 
-private theorem isoLen_f4_height_le_rootFinset :
-    ∀ v ∈ rootFinset Tag.F4, (∑ i, v i) ≤ 11 := by decide +kernel
-
 private theorem f4_height_eleven_eq_highest :
     ∀ v ∈ rootFinset Tag.F4, (∑ i, v i) = 11 → v = isoLen_f4Highest := by decide +kernel
 
@@ -61,7 +58,7 @@ private theorem f4_height_le0 :
   intro δ hδ
   have hδ' : IsRoot .F4 δ :=
     (CFSG.LieType.Chevalley.isRoot_iff_mem_roots (τ := .F4)).2 hδ
-  have hle : (∑ i, δ i) ≤ 11 := isoLen_f4_height_le_rootFinset δ (mem_rootFinset.2 hδ')
+  have hle : (∑ i, δ i) ≤ 11 := f4_height_le_rootFinset δ (mem_rootFinset.2 hδ')
   have hsum : (∑ i : Fin (Tag.rank .F4), isoLen_f4Highest i) = 11 := f4_highest_sum
   omega
 
@@ -111,7 +108,7 @@ private theorem f4_eq_highest_of_isMaxHeight0
   have h1 : (∑ i, isoLen_f4Highest i) ≤ ∑ i, γ i := hmax isoLen_f4Highest hθ
   have hγ' : IsRoot .F4 γ :=
     (CFSG.LieType.Chevalley.isRoot_iff_mem_roots (τ := .F4)).2 hγ
-  have h2 : (∑ i, γ i) ≤ 11 := isoLen_f4_height_le_rootFinset γ (mem_rootFinset.2 hγ')
+  have h2 : (∑ i, γ i) ≤ 11 := f4_height_le_rootFinset γ (mem_rootFinset.2 hγ')
   have hsum : (∑ i, γ i) = 11 := by
     have := f4_highest_sum
     omega
@@ -149,16 +146,6 @@ private theorem f4_ggLongRoot_single_iff_aux
     · have hi1 : i = (⟨1, by decide⟩ : Fin (Tag.rank .F4)) := Fin.ext h
       rw [hi1]
       exact isoLen_f4_longRoot_e1
-
-theorem ggLongRoot_weylAction_iff {U : Type} [Group U] (Δ : UniversalRootDatum U) (w : GGWeyl Δ)
-    (γ : Fin Δ.rank → ℤ) :
-    GGLongRoot Δ (weylAction Δ.isFiniteType w γ) ↔ GGLongRoot Δ γ := by
-  constructor
-  · rintro ⟨w', γ₀, hγ₀, hmax, hγw⟩
-    refine ⟨w⁻¹ * w', γ₀, hγ₀, hmax, ?_⟩
-    rw [weylAction_mul_apply, ← hγw, weylAction_inv_apply_apply]
-  · rintro ⟨w', γ₀, hγ₀, hmax, hγw⟩
-    exact ⟨w * w', γ₀, hγ₀, hmax, by rw [weylAction_mul_apply, hγw]⟩
 
 theorem f4_ggLongRoot_single_iff
     (K : Type) [Field K] (i : Fin (f4Datum K).rank) :

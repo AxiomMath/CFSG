@@ -11,7 +11,7 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.StandardType.S2MathAs51642Interfaces
 
 
-private lemma l02qu7_E_isElemAbelian
+public lemma l02qu7_E_isElemAbelian
     {G : Type} [Group G] [Finite G] {p : ℕ} {Bs : Subgroup G}
     {L : Subgroup G} (hN : Bs ≤ Subgroup.normalizer (L : Set G))
     (hAb : IsElemAbelian p Bs) {R : Type} [Group R] [Finite R]
@@ -30,7 +30,7 @@ private lemma l02qu7_E_isElemAbelian
   refine isElemAbelian_range (fun a b => hAb.1.is_comm.comm a b)
     (fun b => Subtype.ext (by simpa using hAb.2 b b.2)) hcomp
 
-private lemma l02qu7_E_subset_I
+public lemma l02qu7_E_subset_I
     {G : Type} [Group G] [Finite G] {_p : ℕ} {Bs : Subgroup G}
     {L : Subgroup G} (hN : Bs ≤ Subgroup.normalizer (L : Set G))
     {R : Type} [Group R] {I : Set (MulAut R)}

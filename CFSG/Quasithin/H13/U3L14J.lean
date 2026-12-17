@@ -79,7 +79,7 @@ theorem hyp318_K (h1332 : Stmt13_3_2) {K : Subgroup G} (hfK : quasithinIsFaithfu
   exact
     { inM := ⟨hMK, hTK⟩
       nonempty := hne
-      perfect := le_antisymm (perfect_le_oTwoUpper le_rfl (Subgroup.isPerfect_iff.2 hperf))
+      perfect := le_antisymm (B1Red.perfect_le_oTwoUpper' le_rfl (Subgroup.isPerfect_iff.2 hperf))
         (oTwoUpper_le K)
       le_M := le_normalizer
       normal := le_rfl

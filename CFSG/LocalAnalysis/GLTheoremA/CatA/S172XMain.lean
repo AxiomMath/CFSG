@@ -16,11 +16,6 @@ theorem exists_zpowers_eq_of_card_eq_prime {G : Type*} [Group G] {p : ℕ} [Fact
     {H : Subgroup G} (hH : Nat.card H = p) : ∃ g : G, Subgroup.zpowers g = H :=
   (Subgroup.isCyclic_iff_exists_zpowers_eq H).1 (isCyclic_of_prime_card hH)
 
-theorem centralizer_zpowers_eq {G : Type*} [Group G] (d : G) :
-    Subgroup.centralizer ((Subgroup.zpowers d : Subgroup G) : Set G) =
-      Subgroup.centralizer ({d} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem centralizer_zpowers_sup_zpowers_eq {G : Type*} [Group G] (d y : G) :
     Subgroup.centralizer ((Subgroup.zpowers d ⊔ Subgroup.zpowers y : Subgroup G) : Set G) =
       Subgroup.centralizer ({d, y} : Set G) := by
@@ -105,7 +100,7 @@ theorem exists_layer_data [Finite Ω] {p : ℕ} {D K : Subgroup Ω} {x : Ω} (hc
   have hLK : LayerIs p (S ⊓ cs D) QK :=
     ⟨hKc', (catalogIs_pSimple_congr_eq hKeq).1 hK⟩
   have hcenteq : Subgroup.centralizer (M.img D : Set G₀) = Subgroup.centralizer ({d} : Set G₀) := by
-    rw [← hd, centralizer_zpowers_eq]
+    rw [← hd, centralizer_zpowers_om]
   refine ⟨d, hdr, hd.symm, ?_, ?_⟩
   · rw [← hcenteq]
     exact (M.layerIs_centralizer_img_iff hp hDB).2 hLK
@@ -132,7 +127,7 @@ theorem exist_of_model_of_mem_sup {G₀ : Type} [Group G₀] {m p : ℕ}
   obtain ⟨D₁, hD₁B, hD₁x, hD₁img, hD₁e, hD₁card, hxD₁⟩ :=
     M.exists_isE2_img_eq hcfg hyr hy1 (hBb.2 y hyr)
   have hcentY : Subgroup.centralizer (M.img D₁ : Set G₀) = Subgroup.centralizer ({y} : Set G₀) := by
-    rw [hD₁img, centralizer_zpowers_eq]
+    rw [hD₁img, centralizer_zpowers_om]
   obtain ⟨hKc₁, hK₁⟩ := (M.layerIs_centralizer_img_iff hp hD₁B).1 (by rw [hcentY]; exact hLy)
   have hK₁S : GLALayer (S ⊓ cs D₁) ≤ S := hKc₁.1.trans inf_le_left
   have hD₁K : D₁ = B ⊓ cs (GLALayer (S ⊓ cs D₁)) := by
@@ -166,7 +161,7 @@ theorem false_of_modelSolvable_of_mem_sup {G₀ : Type} [Group G₀] {m p : ℕ}
     rw [hEc, hDc] at h1
     have := Nat.pow_lt_pow_right hp.one_lt (show 2 < 3 by norm_num)
     omega
-  obtain ⟨e', he'E, he'D⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨e', he'E, he'D⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have heB : e' ∈ B := hEB he'E
   have hed : M.β ⟨e', heB⟩ ∉ Subgroup.zpowers d := by
     intro h

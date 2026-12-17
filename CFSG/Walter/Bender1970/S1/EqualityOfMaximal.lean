@@ -76,7 +76,7 @@ theorem bender1970_1_7_v_equalityOfMaximal
         (_root_.CFSG.fittingSubgroupOf A).map (MulAut.conj g).toMonoidHom := by
       rw [hg]
       exact fittingSubgroupOf_conjugateSubgroup A g
-    have hqB := mem_primesOfOrder_of_qCoreOf_ne_bot B q hq hne
+    have hqB := GorensteinWalter.lemma25_mem_primesOfOrder_of_qCoreOf_ne_bot B q hq hne
     rw [show CFSG.GorensteinWalter.fittingSubgroupOf B = _ from hFB] at hqB
     change q ∈ (Nat.card _).primeFactors at hqB
     rw [Subgroup.card_map_of_injective hinj] at hqB

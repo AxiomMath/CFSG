@@ -3,6 +3,9 @@ module
 public import CFSG.GF2Type.Smith1980Orth.S2Coord
 public import CFSG.GF2Type.Smith1980Orth.S2Lbar
 public import CFSG.GF2Type.Smith1980Orth.LocalAssembly
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,44 +23,14 @@ private instance instFiniteDimensionalVt (g : G) (t : S.O) :
     FiniteDimensional (ZMod 2) (Vt S g t) :=
   Module.Finite.of_finite
 
-private theorem ρ_pow_mul_eq_one_iff {x y : G} (hxM : x ∈ S.M) (hyM : y ∈ S.M) (n : ℕ) :
+public theorem ρ_pow_mul_eq_one_iff {x y : G} (hxM : x ∈ S.M) (hyM : y ∈ S.M) (n : ℕ) :
     (S.ρ ⟨x, hxM⟩ * S.ρ ⟨y, hyM⟩) ^ n = 1 ↔ (x * y) ^ n ∈ S.QG := by
   rw [← map_mul, ← map_pow, S.ρ_eq_one_iff]
   rfl
 
-private theorem eq_one_of_pow_two_of_pow_three {M : Type*} [Group M] {x : M} (h2 : x ^ 2 = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h3, h2, inv_one, mul_one]
-
-private theorem sq_eq_one_of_comm {M : Type*} [Group M] {a b : M} (haa : a * a = 1)
-    (hbb : b * b = 1) (hc : a * b = b * a) : (a * b) ^ 2 = 1 := by
-  rw [pow_two]
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hc]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [haa, hbb, mul_one]
-
-private theorem mul_ne_one_of_ne {M : Type*} [Group M] {a b : M} (haa : a * a = 1) (hab : a ≠ b) :
-    a * b ≠ 1 :=
-  fun h => hab (mul_left_cancel (h.trans haa.symm)).symm
-
 private theorem false_of_comm_of_pow_three {M : Type*} [Group M] {a b : M} (haa : a * a = 1)
     (hbb : b * b = 1) (hc : a * b = b * a) (hab : a ≠ b) (h3 : (a * b) ^ 3 = 1) : False :=
-  mul_ne_one_of_ne haa hab (eq_one_of_pow_two_of_pow_three (sq_eq_one_of_comm haa hbb hc) h3)
-
-private theorem eq_of_mem_of_finrank_le_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    [FiniteDimensional (ZMod 2) V] {U : Submodule (ZMod 2) V} (hU : finrank (ZMod 2) U ≤ 1)
-    {a b : V} (ha : a ∈ U) (hb : b ∈ U) (ha0 : a ≠ 0) (hb0 : b ≠ 0) : a = b := by
-  obtain ⟨v, hv⟩ := finrank_le_one_iff.mp hU
-  obtain ⟨c₁, h₁⟩ := hv ⟨a, ha⟩
-  obtain ⟨c₂, h₂⟩ := hv ⟨b, hb⟩
-  have key : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-  rcases key c₁ with rfl | rfl
-  · exact absurd (by simpa using (congrArg Subtype.val h₁).symm) ha0
-  rcases key c₂ with rfl | rfl
-  · exact absurd (by simpa using (congrArg Subtype.val h₂).symm) hb0
-  simpa using (congrArg Subtype.val h₁).symm.trans (congrArg Subtype.val h₂)
+  ProperTwoGeneratedCore.Lemma37.CoverExclusion.mul_ne_one_of_ne haa hab (eq_one_of_pow_two_of_pow_three (sq_of_comm haa hbb hc) h3)
 
 namespace S2Data
 
@@ -127,8 +100,8 @@ theorem mul_pow_three_of_isTInv {a b : S.O} (ha : D.IsTInv a) (hb : D.IsTInv b) 
       _ = 1 := by rw [D.k_cube, one_pow]
 
 theorem mem_sup_of_isTInv {a : S.O} (ha : D.IsTInv a) : a ∈ D.Obar ⊔ zpowers D.t := by
-  have hk : D.k ∈ D.Obar ⊔ zpowers D.t := mem_sup_left D.k_mem_Obar
-  have ht : D.t ∈ D.Obar ⊔ zpowers D.t := mem_sup_right (mem_zpowers D.t)
+  have hk : D.k ∈ D.Obar ⊔ zpowers D.t := Subgroup.mem_sup_left D.k_mem_Obar
+  have ht : D.t ∈ D.Obar ⊔ zpowers D.t := Subgroup.mem_sup_right (mem_zpowers D.t)
   rcases ha with rfl | rfl | rfl
   · exact ht
   · exact mul_mem hk ht
@@ -197,10 +170,10 @@ theorem mem_commSpace_kkt_iff_coord {x : S.Qt} :
     refine congrArg D.coord (Prod.ext ?_ ?_)
     · show a + b + b - a = 0
       calc a + b + b - a = b + b := by abel
-        _ = 0 := OrthoF2.vec_add_self b
+        _ = 0 := f2_add_self b
     · show b + (a + b + b) - b = a
       calc b + (a + b + b) - b = a + (b + b) := by abel
-        _ = a := by rw [OrthoF2.vec_add_self, add_zero]
+        _ = a := by rw [f2_add_self, add_zero]
   · rintro ⟨u, rfl⟩
     refine ⟨D.coord (u, 0), ?_⟩
     rw [coe_mul_apply, coe_mul_apply, D.t_apply_coord, D.k_apply_coord, D.k_apply_coord,
@@ -403,9 +376,9 @@ theorem pow_eq_one_cases_of_types {a b : S.O} (ha : D.IsTInv a ∨ D.IsUInv a)
   rcases ha with ha | ha <;> rcases hb with hb | hb
   · exact Or.inr (Or.inr (Or.inl (D.mul_pow_three_of_isTInv ha hb)))
   · obtain ⟨hs, -⟩ := hb
-    exact Or.inr (Or.inl (sq_eq_one_of_comm haa hbb (D.comm_of_isTInv_of_mem_Cbar ha hs)))
+    exact Or.inr (Or.inl (sq_of_comm haa hbb (D.comm_of_isTInv_of_mem_Cbar ha hs)))
   · obtain ⟨hs, -⟩ := ha
-    exact Or.inr (Or.inl (sq_eq_one_of_comm haa hbb (D.comm_of_isTInv_of_mem_Cbar hb hs).symm))
+    exact Or.inr (Or.inl (sq_of_comm haa hbb (D.comm_of_isTInv_of_mem_Cbar hb hs).symm))
   · obtain ⟨hsa, hα⟩ := ha
     obtain ⟨hsb, hβ⟩ := hb
     exact D.uu_pow_cases ⟨a, hsa⟩ ⟨b, hsb⟩ hα hβ
@@ -444,7 +417,7 @@ private theorem sing2_and_zero_of_mem {a b : S.O} (ha : D.IsTInv a ∨ D.IsUInv 
     · exact eq_of_mem_of_finrank_le_one (D.finrank_inf_le_one ⟨a, hsa⟩ ⟨b, hsb⟩ hα hβ hcd)
         (Submodule.mem_inf.mpr ⟨hu1, hu2⟩) (Submodule.mem_inf.mpr ⟨hw1, hw2⟩) hu0 hw0
     · have hbot := D.inf_eq_bot_of_pow_three ⟨a, hsa⟩ ⟨b, hsb⟩ hα hβ h3
-        (mul_ne_one_of_ne haa hab)
+        (ProperTwoGeneratedCore.Lemma37.CoverExclusion.mul_ne_one_of_ne haa hab)
       refine ⟨?_, ?_⟩
       · have hu : u ∈ commSpace (D.resC ⟨a, hsa⟩) ⊓
             commSpace (D.resC ⟨b, hsb⟩) := Submodule.mem_inf.mpr ⟨hu1, hu2⟩

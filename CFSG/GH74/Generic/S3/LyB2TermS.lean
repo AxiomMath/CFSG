@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.S3.LyB2TermD
 public import CFSG.GH74.GLS.TwoThin.Central
 public import CFSG.GH74.GLS.TwoThin.SwapH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -74,7 +78,7 @@ theorem exists_dpair_mu_maxC (Cls : G → Subgroup G → Prop)
   obtain ⟨e1⟩ := hat_equiv_subgroupOf hMGY
   have hMGsubn : (MG.subgroupOf Y').IsSubnormal := by
     rw [hMGsub]
-    exact Components.mathlib_subnormal_of_chain hM2.1 Subgroup.IsSubnormal.top
+    exact Open.IsSubnormal.mathlib hM2.1 Subgroup.IsSubnormal.top
   obtain ⟨e2⟩ := hat_equiv_map hMGsubn
   have hcardMG : Nat.card (↥MG ⧸ pPrimeCore 2 ↥MG) = Nat.card ↥L := by
     rw [Nat.card_congr (e1.trans e2).toEquiv]
@@ -103,7 +107,7 @@ theorem exists_dpair_mu_maxC (Cls : G → Subgroup G → Prop)
   have hqs : ∀ q ∈ Q, q ∈ centralizerSection K (pPrimeCoreOf 2 K) := fun q hq => (hQ.le hq).2
   have hΛq : ∀ q ∈ Q, ∀ a ∈ Λ, q * a * q⁻¹ ∈ Λ := fun q hq a ha =>
     conj_mem_of_unique_isPCompIn hΛpc hΛuniq
-      (mem_normalizer_inf (hqs q hq).1 (Subgroup.le_normalizer (hqY q hq))) ha
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hqs q hq).1 (Subgroup.le_normalizer (hqY q hq))) ha
   have hstar : ∀ (q : G) (hq : q ∈ Q) (a : G) (ha : a ∈ Λ),
       barMk ↥Y' (⟨q, hqY q hq⟩ * ⟨a, hΛY ha⟩ * ⟨q, hqY q hq⟩⁻¹) = barMk ↥Y' ⟨a, hΛY ha⟩ := by
     intro q hq a ha
@@ -165,7 +169,7 @@ theorem exists_dpair_mu_maxC (Cls : G → Subgroup G → Prop)
     have huM : (⟨u, huY⟩ : ↥Y') ∈ M := by
       refine le_of_isPGroup_of_map_le (barMk ↥Y') barMk_surjective odd_card_ker_barMk
         (Subgroup.zpowers ⟨u, huY⟩) M ?_ hM2.1 ?_ (Subgroup.mem_zpowers _)
-      · exact isPGroup_zpowers_of_pow_eq_one (n := 1) (Subtype.ext (by simpa using hu2))
+      · exact Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (Subtype.ext (by simpa using hu2))
       · rw [hML, Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le]
         have : barMk ↥Y' ⟨u, huY⟩ ∈ I := ⟨⟨u, huY⟩, Subgroup.mem_subgroupOf.mpr huΛ, rfl⟩
         rw [hIeq] at this
@@ -344,7 +348,7 @@ theorem exists_dpair_mu_maxC (Cls : G → Subgroup G → Prop)
         simpa [mul_assoc] using this⟩
     have hL'q : CFSG.IsQuasisimple ↥(conjSub (barMk ↥Y' sY)⁻¹ L) := hL'comp.1
     have hZ : IsPGroup 2 ↥(center ↥(conjSub (barMk ↥Y' sY)⁻¹ L)) :=
-      isPGroup_two_center_of_subnormal (pPrimeCore_quotient_eq_bot ↥Y') hL'comp.2
+      isPGroup_two_center_of_subnormal (Uniqueness.pPrimeCore_quotient_pPrimeCore ↥Y') hL'comp.2
     obtain ⟨b, hb, hdvdL'⟩ := exists_pow_dvd_card_of_isQuasisimple hL'q hZ
     have hdvdNG : 2 ^ (b + 2) ∣ Nat.card ↥NG := by
       have h1 : Nat.card ↥(conjSub (barMk ↥Y' sY)⁻¹ L) ∣ Nat.card ↥NY := by
@@ -385,13 +389,13 @@ theorem exists_dpair_mu_maxC (Cls : G → Subgroup G → Prop)
         change barMk ↥Y' (⟨(z₁ : G)⁻¹ * z₂, hgY⟩ : ↥Y') = 1
         rw [this, map_mul, map_inv, hπeq, inv_mul_cancel]
       have hodd : Odd (orderOf (⟨(z₁ : G)⁻¹ * z₂, hgY⟩ : ↥Y')) :=
-        (odd_card_pPrimeCore ↥Y').of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hgker)
+        (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥Y').of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hgker)
       obtain ⟨n, hn⟩ := hQ.isPGroup ⟨(z₁ : G)⁻¹ * z₂, hgQ⟩
       have hn' : ((z₁ : G)⁻¹ * z₂) ^ (2 ^ n) = 1 := by
         have := congrArg Subtype.val hn
         simpa using this
       have h1 : (⟨(z₁ : G)⁻¹ * z₂, hgY⟩ : ↥Y') = 1 :=
-        eq_one_of_pow_two_pow_eq_one_of_odd (n := n) (Subtype.ext (by simpa using hn')) hodd
+        eq_one_of_two_pow_of_odd (k := n) (Subtype.ext (by simpa using hn')) hodd
       have h2 : (z₁ : G)⁻¹ * z₂ = 1 := congrArg Subtype.val h1
       exact Subtype.ext (inv_mul_eq_one.mp h2)
     have hinter : Nat.card ↥(NG ⊓ (CxK u MG ⊓ Q)) ≤ 2 ^ b := by

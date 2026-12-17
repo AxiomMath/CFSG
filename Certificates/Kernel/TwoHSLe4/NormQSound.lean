@@ -28,11 +28,11 @@ theorem inA_map (h : ℕ → α) : (inA o h).map f = inA o' (fun j => f (h j)) :
   simp only [inA, Q4.map, pm, zr_map o o' f hx ht]
 
 theorem eqL_map (A B : Q4 α) : f (eqL o A B) = eqL o' (A.map f) (B.map f) := by
-  simp only [eqL, eqLE, Q4.map, pm, ha, hx, bnot_map' o o' f hx ht]
+  simp only [eqL, eqLE, Q4.map, pm, ha, hx, CFSG.KC.F4M3B.bnot_map o o' f hx ht]
 
 theorem finA_map (N : List R4) (A : Q4 α) (P Q : List (Q4 α)) :
     f (finA o N A P Q) = finA o' N (A.map f) (P.map (Q4.map f)) (Q.map (Q4.map f)) := by
-  simp only [finA, bor_map' o o' f ha hx, bnot_map' o o' f hx ht, ha,
+  simp only [finA, CFSG.KC.F4M3B.bor_map o o' f ha hx, CFSG.KC.F4M3B.bnot_map o o' f hx ht, ha,
     allA_map o o' f ha ht, anyA_map o o' f ha hx ht, List.map_map, Function.comp_def,
     eqL_map o o' f ha hx ht, eqM_map o o' f ha hx ht, cQ_map o o' f hx ht]
 

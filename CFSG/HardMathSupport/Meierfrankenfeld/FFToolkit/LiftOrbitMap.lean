@@ -8,24 +8,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
 
 open CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
 
-theorem map_le_normalizer_map {H S : Type*} [Group H] [Group S] (ι : H →* S)
-    {U T : Subgroup H} (hTN : T ≤ Subgroup.normalizer (U : Set H)) :
-    T.map ι ≤ Subgroup.normalizer ((U.map ι : Subgroup S) : Set S) := by
-  rintro _ ⟨t, ht, rfl⟩
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    refine ⟨t * u * t⁻¹, ?_, by simp [map_mul, map_inv]⟩
-    exact (Subgroup.mem_set_normalizer_iff.1 (hTN ht) u).1 hu
-  · rintro ⟨u, hu, hx⟩
-    refine ⟨t⁻¹ * u * t, ?_, ?_⟩
-    · have := (Subgroup.mem_set_normalizer_iff.1 (hTN ht) (t⁻¹ * u * t)).2
-      apply this
-      simpa [mul_assoc] using hu
-    · rw [map_mul, map_mul, map_inv, hx]
-      group
-
 theorem two_pow_le_card_of_lift_orbit_map {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w * w = 1) {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {L : Subgroup (MulAut W)} {S H : Type} [Group S] [Group H] (π : ↥L →* S)
@@ -37,7 +19,7 @@ theorem two_pow_le_card_of_lift_orbit_map {W : Type} [CommGroup W] [Finite W]
       m ≤ (T₀ ⊓ Subgroup.normalizer (D₀ : Set H)).relIndex T₀) :
     2 ^ (m * orderOf (2 : ZMod p)) ≤ Nat.card W := by
   refine two_pow_le_card_of_lift_orbit hW hp2 π hπ hker hKp (U₀ := U₀.map ι) (T₀ := T₀.map ι)
-    ?_ ?_ ?_ (map_le_normalizer_map ι hTN) ?_
+    ?_ ?_ ?_ (burnsideAut_map_le_normalizer_map ι hTN) ?_
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, hUc a ha b hb]
   · rintro _ ⟨a, ha, rfl⟩
@@ -92,7 +74,7 @@ theorem two_pow_le_card_of_lift_orbit_map {W : Type} [CommGroup W] [Finite W]
         refine ⟨⟨t, ht, rfl⟩, ?_⟩
         show ι t ∈ Subgroup.normalizer (D' : Set S)
         rw [← hDmap]
-        exact map_le_normalizer_map ι (T := Subgroup.zpowers t) (U := D)
+        exact burnsideAut_map_le_normalizer_map ι (Y := Subgroup.zpowers t) (X := D)
           (fun y hy => by
             obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
             exact Subgroup.zpow_mem _ htN k) ⟨t, Subgroup.mem_zpowers t, rfl⟩

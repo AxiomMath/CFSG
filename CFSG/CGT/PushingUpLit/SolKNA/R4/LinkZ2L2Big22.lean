@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big19
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big10
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big11
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,11 +28,6 @@ theorem autU_mem_zpowers_of_mem (σ : F ≃+* F) {ξ w : Fˣ} (hw : w ∈ Subgro
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
   rw [autU_zpow]
   exact Subgroup.zpow_mem _ (autU_mem_zpowers σ ξ) n
-
-theorem zpowers_pow_eq_one {K : Type} [Group K] {ψ : K} {m : ℕ} (h : ψ ^ m = 1) {σ : K}
-    (hσ : σ ∈ Subgroup.zpowers ψ) : σ ^ m = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hσ
-  rw [← zpow_natCast, ← zpow_mul, mul_comm k (m : ℤ), zpow_mul, zpow_natCast, h, one_zpow]
 
 @[expose] noncomputable def stdSylow (ξ : Fˣ) (ψ : F ≃+* F) : Subgroup (PGammaL2 F) where
   carrier := {g | ∃ σ ∈ Subgroup.zpowers ψ, ∃ w ∈ Subgroup.zpowers ξ,

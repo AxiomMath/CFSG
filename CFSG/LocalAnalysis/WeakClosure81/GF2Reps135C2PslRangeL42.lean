@@ -78,7 +78,7 @@ theorem w135c2_psl_range_l42 {f s d : ℕ} (hf : f = 1) (hs : 1 ≤ s)
   · right
     have h2 : 2 ≤ (ε r₀).card := by
       have hpos : 0 < (ε r₀).card :=
-        Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hSne)
+        Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hSne)
       omega
     exact ⟨le_trans (c2l42r_twelve_le_orbitSize (S := ε r₀) (h0 r₀) h2) hlow', hd21⟩
 

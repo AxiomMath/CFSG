@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyNorm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyAtlas
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9HIndex
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -28,9 +29,9 @@ theorem y_conj_zpow (i : ℤ) : y * f ^ i * y⁻¹ = (f ^ i)⁻¹ := by
 theorem sq_mem_of_cent {a : G} (ha : a * f ^ 2 = f ^ 2 * a) : a * a ∈ L := by
   have haN : a ∈ (L ⊔ zpowers f) ⊔ zpowers y := by
     rw [← hH.cent_eq]; exact mem_centralizer_singleton_iff.2 ha
-  rcases mem_or_exists_of_mem_sup_zpowers hH.yy (fun b hb => hH.conj_y_mem_f hb) haN with
+  rcases mem_sup_zpowers_of_sq hH.yy (fun b hb => hH.conj_y_mem_f hb) haN with
     h | ⟨b, hb, rfl⟩
-  · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup (fun l hl => hH.comm_f hl) h
+  · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers (fun l hl => hH.comm_f hl) h
     have hc : l * f ^ i = f ^ i * l := ((show Commute l f from hH.comm_f hl).zpow_right i).eq
     have hff : f ^ i * f ^ i = (f ^ 2) ^ i := by
       rw [← (Commute.refl f).mul_zpow, ← sq]
@@ -41,7 +42,7 @@ theorem sq_mem_of_cent {a : G} (ha : a * f ^ 2 = f ^ 2 * a) : a * a ∈ L := by
         _ = l * l * (f ^ 2) ^ i := by rw [hff]
     rw [e]
     exact L.mul_mem (L.mul_mem hl hl) (zpow_mem hH.sq_mem_L i)
-  · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup (fun l hl => hH.comm_f hl) hb
+  · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers (fun l hl => hH.comm_f hl) hb
     have hl' : y * l * y⁻¹ ∈ L := hH.y_normalizes hl
     have hc : (y * l * y⁻¹) * f ^ i = f ^ i * (y * l * y⁻¹) :=
       ((show Commute (y * l * y⁻¹) f from hH.comm_f hl').zpow_right i).eq
@@ -129,10 +130,10 @@ theorem exists_three_commuting (hO : HSOuterThree) {w : G} (hww : w * w = 1)
     ∃ r : G, r ∈ L ∧ orderOf r = 3 ∧ r * w = w * r := by
   have hwN : w ∈ (L ⊔ zpowers f) ⊔ zpowers y := by
     rw [← hH.cent_eq]; exact mem_centralizer_singleton_iff.2 hw
-  rcases mem_or_exists_of_mem_sup_zpowers hH.yy (fun b hb => hH.conj_y_mem_f hb) hwN with
+  rcases mem_sup_zpowers_of_sq hH.yy (fun b hb => hH.conj_y_mem_f hb) hwN with
     h | ⟨b, hb, rfl⟩
   · exact absurd h hwf
-  obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup (fun l hl => hH.comm_f hl) hb
+  obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers (fun l hl => hH.comm_f hl) hb
   have hc : l * f ^ i = f ^ i * l := ((show Commute l f from hH.comm_f hl).zpow_right i).eq
   set w₁ : G := l * y with hw₁
   have hw₁H : w₁ ∈ L ⊔ zpowers y :=

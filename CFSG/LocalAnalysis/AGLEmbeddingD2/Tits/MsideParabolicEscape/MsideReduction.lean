@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.Purity
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.NoConjugateInA
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.CoreFreeTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PCoreQuotient
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -93,7 +94,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.permutedConcl
     rintro _ ⟨w, hw, rfl⟩
     exact (Subgroup.mem_subgroupOf.mp (hc.esc.primeComplementCore_le_inf hw)).2
   have hT₀M : pCoreOf 2 (H ⊓ M) ≤ M :=
-    (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 (H ⊓ M)).trans inf_le_right
+    (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (H ⊓ M)).trans inf_le_right
   have hUM : U ≤ M := hU.2.2.1.trans (sup_le hWM hT₀M)
   have hU2 : IsPGroup 2 U := hU.1
   have hsyl : ¬ 2 ∣ ((U ⊓ D₀).subgroupOf D₀).index := hsylU.2.2
@@ -169,7 +170,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.exists_s3Parabolic_of_permut
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hU2 : IsPGroup 2 U := hU.1
-  have hcoe := S3AmalgamBound.coe_sup_eq_mul_of_permutable hperm'
+  have hcoe := coe_sup_eq_mul_of_mul_comm hperm'
   have hinf' : P₁ ⊓ U = ⊥ := by
     obtain ⟨k, hk⟩ := hU2.exists_card_eq
     exact (Subgroup.disjoint_of_coprime_natCard (by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.HomTransfer
 public import CFSG.CGT.PushingUpLit.BHS7.SevenSeven
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -33,8 +34,8 @@ theorem minPar_of_minimal (h : MinCex G T) {H P : Subgroup Γ} (hTH : T ≤ H)
     (hNH : G ⊓ Subgroup.normalizer (T : Set Γ) ≤ H) (hTP : T ≤ P) (hPG : P < G)
     (hPH : ¬ P ≤ H) (hmin : ∀ X : Subgroup Γ, T ≤ X → X < P → X ≤ H) :
     MinPar P T (P ⊓ H) where
-  syl := isSylowOf_of_isSylowTwoOf
-    (isSylowTwoOf_of_le_of_le (isSylowTwoOf_of_isSylowOf h.sylow) hTP hPG.le)
+  syl := AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf
+    (Quasithin.ya7_isSylowTwoOf_restrict (isSylowTwoOf_of_isSylowOf h.sylow) hTP hPG.le)
   not_normal := fun hPN => hPH (fun _ hg => hNH ⟨hPG.le hg, hPN hg⟩)
   le_M := le_inf hTP hTH
   lt_P := lt_of_le_of_ne inf_le_left fun heq => hPH (heq.symm ▸ inf_le_right)

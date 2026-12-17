@@ -50,7 +50,7 @@ theorem disjoint_image_conj_inv {g : G} (hg : g ∉ L) :
     Disjoint D ((fun x => g⁻¹ * x * g) '' D) := by
   have hg' : g⁻¹ ∉ L := fun hc => hg (by simpa using inv_mem hc)
   refine (h.disjoint_conj_image _ hg').mono_right (le_of_eq ?_)
-  exact (Set.image_congr' fun x => by simp).symm
+  exact (Set.image_congr' rfl fun x => by simp).symm
 
 theorem disjoint_conj_image_conj_image {g k : G} (hgk : g⁻¹ * k ∉ L) :
     Disjoint (MulAut.conj g '' D) (MulAut.conj k '' D) := by
@@ -59,7 +59,7 @@ theorem disjoint_conj_image_conj_image {g k : G} (hgk : g⁻¹ * k ∉ L) :
     (MulAut.conj g).injective (s := D) (t := MulAut.conj (g⁻¹ * k) '' D)).2 hd
   rw [Set.image_image] at himg
   refine himg.mono_right (le_of_eq ?_)
-  refine (Set.image_congr' fun x => ?_).symm
+  refine (Set.image_congr' rfl fun x => ?_).symm
   simp only [MulAut.conj_apply]
   group
 
@@ -90,3 +90,17 @@ theorem isTIWithNormalizer_compl_singleton_one [Nontrivial G] :
   disjoint_conj_image := by simp
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson.PrimeFixedTIPGroupCoherence
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {L : Type*} [Group L]
+
+public theorem eq_one_of_conj_eq_one {y g : L} (h : g⁻¹ * y * g = 1) : y = 1 := by
+  have hy : y = g * (g⁻¹ * y * g) * g⁻¹ := by group
+  rw [h] at hy
+  simpa using hy
+
+end CFSG.FeitThompson.PrimeFixedTIPGroupCoherence

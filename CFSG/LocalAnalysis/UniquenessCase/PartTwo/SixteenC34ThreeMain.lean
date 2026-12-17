@@ -70,7 +70,7 @@ theorem r16_3_four_gamma_le_three (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 
     rcases s16c34_conc4_136W_odd hW hodd hdvd hrk with ⟨hcyc, hrk2⟩ | ⟨hcyc, hrk3⟩
     · refine Or.inl (Or.inl (Or.inr (Or.inr ⟨⟨L, le_rfl, hcyc, ?_, ?_⟩, Or.inl h.hyp16.small⟩)))
       · exact s16c34_isDirectProdOfConj_self _ _ inf_le_right
-      · exact s16c34_alternatingNatural_of_cyclic_three (s15_Infra_vtil_sq_eq_one V₀ V hV)
+      · exact s16c34_alternatingNatural_of_cyclic_three (s15_LP_vtil_sq_eq_one V₀ V hV)
           hcyc hrk2
     · unfold Concl163
       iterate 12 right

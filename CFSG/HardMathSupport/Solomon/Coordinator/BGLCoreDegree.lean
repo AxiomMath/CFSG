@@ -2,6 +2,8 @@ module
 
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import CFSG.LargeExtraspecial.A2ModSL
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -10,9 +12,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.BGL
 open scoped IntermediateField
 
 variable {F : Type} [Field F] {σ : F ≃+* F}
-
-theorem finite_ringAut [Finite F] : Finite (F ≃+* F) :=
-  Finite.of_injective (fun e : F ≃+* F => (e : F → F)) DFunLike.coe_injective
 
 theorem mem_fixedField_iff {x : F} :
     x ∈ FixedPoints.subfield (Subgroup.zpowers σ) F ↔ σ x = x := by
@@ -26,7 +25,7 @@ theorem mem_fixedField_iff {x : F} :
 
 theorem finrank_fixed_eq_orderOf [Finite F] :
     Module.finrank (FixedPoints.subfield (Subgroup.zpowers σ) F) F = orderOf σ := by
-  have := finite_ringAut (F := F)
+  have := finite_ringAut (K := F)
   let _ : Fintype (Subgroup.zpowers σ) := Fintype.ofFinite _
   rw [FixedPoints.finrank_eq_card, ← Nat.card_eq_fintype_card, Nat.card_zpowers]
 

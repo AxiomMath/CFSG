@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NmD
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NmG
 public import CFSG.Quasithin.Vol2.KGNatG2Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -40,7 +41,7 @@ theorem lem1211NormalLin_holds : Lem1211NormalLin := by
   split_ifs at hBor with h3
   · exact absurd h3 hcard3
   obtain ⟨S, hS, hSD⟩ := hBor
-  have hQS : blockQ B ≤ S := hS.le_of_normalizes (C1.blockQ_le B) (C1.le_normalizer_blockQ B)
+  have hQS : blockQ B ≤ S := hS.le_of_normalizes (Setup.Campbell.blockQ_le_self B) (C1.le_normalizer_blockQ B)
     (C1.blockQ_isPGroup B)
   set Sb := (S.subgroupOf B).map α with hSb
   have hSb2 : IsPGroup 2 Sb :=
@@ -60,11 +61,11 @@ theorem lem1211NormalLin_holds : Lem1211NormalLin := by
         _ = 1 := by rw [hx]; group
     have h2 : x ∈ α.ker := h1
     rw [hαk] at h2
-    exact (C56.mem_blockQ_iff x).mpr h2
+    exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff x).mpr h2
   have hD : ∀ x : ↥B, (α' x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 →
       (x : G) ∈ B ⊓ Subgroup.normalizer (S : Set G) := by
     intro x hx
-    refine ⟨x.2, Sec121Swap.mem_normalizer_of_conj_mem fun s hs => ?_⟩
+    refine ⟨x.2, mem_normalizer_of_forall_conj_mem fun s hs => ?_⟩
     have hsB : s ∈ B := hS.1 hs
     have h1 : α ⟨s, hsB⟩ ∈ Sb := ⟨⟨s, hsB⟩, hs, rfl⟩
     have h2 : α' ⟨s, hsB⟩ ∈ unitri2 := by rw [hα'a]; exact (hg₀ _).mp h1
@@ -79,7 +80,7 @@ theorem lem1211NormalLin_holds : Lem1211NormalLin := by
     have hk : y⁻¹ * (x * ⟨s, hsB⟩ * x⁻¹) ∈ α.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hyx, inv_mul_cancel]
     rw [hαk] at hk
-    have hkQ := hQS ((C56.mem_blockQ_iff _).mpr hk)
+    have hkQ := hQS ((Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff _).mpr hk)
     have e : (x : G) * s * (x : G)⁻¹ =
         (y : G) * ((y⁻¹ * (x * ⟨s, hsB⟩ * x⁻¹) : ↥B) : G) := by
       simp
@@ -129,7 +130,7 @@ theorem lem1211NormalLin_holds : Lem1211NormalLin := by
   have hU : ∀ b ∈ B, p * b * p⁻¹ * b⁻¹ ∈ blockU B :=
     C1.commutator_mem_of_noTwoQuotient hB.1 (C1.blockQ_isPGroup B)
       (fun m hm n hn => (Subgroup.mem_normalizer_iff.mp
-        (C1.le_normalizer_blockU B (C1.blockQ_le B hm)) n).mp hn)
+        (C1.le_normalizer_blockU B (Setup.Campbell.blockQ_le_self B hm)) n).mp hn)
       (fun l hl w hw => C1.commutator_mem_blockU' hl hw) hQ
   have hconjU : ∀ (b : ↥B) (w : ↥(blockU B)), (b : G) * w * (b : G)⁻¹ ∈ blockU B := fun b w =>
     (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU B b.2) w).mp w.2

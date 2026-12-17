@@ -2,28 +2,14 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11E
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Quasithin.ASInputs CFSG.Quasithin.Vol2.Ch10.SecD
-
-theorem nonempty_mulEquiv_fin_zmod_two_ch611 {E : Type*} [CommGroup E] [Finite E]
-    (hE : ∀ x : E, x ^ 2 = 1) {n : ℕ} (hcard : Nat.card E = 2 ^ n) :
-    Nonempty (E ≃* Multiplicative (Fin n → ZMod 2)) := by
-  have hA : ∀ x : Additive E, (2 : ℕ) • x = 0 := fun x => by
-    apply Additive.toMul.injective
-    rw [toMul_nsmul, hE]
-    rfl
-  let _ : Module (ZMod 2) (Additive E) := AddCommGroup.zmodModule hA
-  let _ : Fintype (Additive E) := Fintype.ofFinite _
-  have hfin : Module.finrank (ZMod 2) (Additive E) = n := by
-    have h := Module.card_eq_pow_finrank (K := ZMod 2) (V := Additive E)
-    rw [ZMod.card, ← Nat.card_eq_fintype_card, ← Nat.card_congr Additive.ofMul, hcard] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  exact ⟨AddEquiv.toMultiplicativeRight
-    (Module.finBasisOfFinrankEq (ZMod 2) (Additive E) hfin).equivFun.toAddEquiv⟩
 
 @[expose] def permCoordCh611 {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     Multiplicative (Fin n → ZMod 2) ≃* Multiplicative (Fin n → ZMod 2) where
@@ -59,7 +45,7 @@ theorem exists_mulAut_order_three_ch611 {E : Type*} [CommGroup E] [Finite E]
     push Not at hcon
     have : 2 ^ n ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨e⟩ := nonempty_mulEquiv_fin_zmod_two_ch611 hE hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_vec hE hn
   set a : Fin n := ⟨0, by omega⟩
   set b : Fin n := ⟨1, by omega⟩
   set c : Fin n := ⟨2, by omega⟩

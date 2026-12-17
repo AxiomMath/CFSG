@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.SmithTypeE.L6.ModBase
 public import CFSG.GF2Type.SmithTypeE.L6.ModSteps
 public import Certificates.Certificate38651
+import CFSG.Shared.GF2Type.SmithTypeE.LMod.Basic
 
 public section
 
@@ -15,18 +16,6 @@ open CFSG.SmithL6 CFSG.GF2Type.SmithTypeE.LMod
 open CFSG.SmithE (applyCols)
 open CFSG.LargeExtraspecial.SMod20 (V decode decode_xor decode_zero eq_of_decode_eq)
 
-theorem wtCheck_holds : mfChkWt = true :=
-  Certificates.certificate38651.1
-
-theorem tvAdjCheck_holds : mfChkTvAdj = true :=
-  Certificates.certificate38651.2
-
-theorem maskArr_get' {i : Nat} (hi : i < 1395) : maskArr[i]! = wMask i := by
-  simp [maskArr, getElem!_pos, hi]
-
-theorem adjM_eq' {i j : Nat} (hi : i < 1395) (hj : j < 1395) : adjM i j = adjW i j := by
-  simp only [adjM, adjW, maskArr_get' hi, maskArr_get' hj]
-
 section Wt
 
 
@@ -34,19 +23,19 @@ theorem mfChkWt_parts :
     (∀ j < 1395, wtIdx[wt j]! = j) ∧
       ∀ i < 1395, wt i < 2 ^ 20 ∧ wt i ≠ 0 ∧ (∃ j < 1395, adjW i j = true ∧ wt j ≠ wt i) ∧
         ∀ j < 1395, adjW i j = false → mfIsWt (wt i ^^^ wt j) = false := by
-  have hW := wtCheck_holds
+  have hW := CertificateChecks.KernelSmithL6K.mfChkWt_holds
   simp only [mfChkWt, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, List.mem_range,
     beq_iff_eq, bne_iff_ne, ne_eq, Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq] at hW
   obtain ⟨h1, h3⟩ := hW
-  refine ⟨fun j hj => by simpa [wtArr_get hj] using h1 j hj, fun i hi => ?_⟩
+  refine ⟨fun j hj => by simpa [CFSG.SmithL6.Kernel.wtArr_get hj] using h1 j hj, fun i hi => ?_⟩
   obtain ⟨⟨⟨h4, h4'⟩, j, hj, h5, h6⟩, h7⟩ := h3 i hi
-  refine ⟨by simpa [wtArr_get hi] using h4, by simpa [wtArr_get hi] using h4',
-    ⟨j, hj, by rwa [adjM_eq' hi hj] at h5, by simpa [wtArr_get hi, wtArr_get hj] using h6⟩,
+  refine ⟨by simpa [CFSG.SmithL6.Kernel.wtArr_get hi] using h4, by simpa [CFSG.SmithL6.Kernel.wtArr_get hi] using h4',
+    ⟨j, hj, by rwa [adjM_eq' hi hj] at h5, by simpa [CFSG.SmithL6.Kernel.wtArr_get hi, CFSG.SmithL6.Kernel.wtArr_get hj] using h6⟩,
     fun j hj hadj => ?_⟩
   rcases h7 j hj with h | h
   · rw [adjM_eq' hi hj, hadj] at h
     exact absurd h (by decide)
-  · simpa [wtArr_get hi, wtArr_get hj] using h
+  · simpa [CFSG.SmithL6.Kernel.wtArr_get hi, CFSG.SmithL6.Kernel.wtArr_get hj] using h
 
 theorem wt_ne_zero' {i : Nat} (hi : i < 1395) : wt i ≠ 0 :=
   (mfChkWt_parts.2 i hi).2.1
@@ -64,7 +53,7 @@ theorem wt_ne_xor' {i j : Nat} (hi : i < 1395) (hj : j < 1395) (hadj : adjW i j 
   have h := (mfChkWt_parts.2 i hi).2.2.2 j hj hadj
   have : mfIsWt (wt i ^^^ wt j) = true := by
     simp only [mfIsWt, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-    rw [← hk', mfChkWt_parts.1 k hk, wtArr_get hk]
+    rw [← hk', mfChkWt_parts.1 k hk, CFSG.SmithL6.Kernel.wtArr_get hk]
     exact ⟨hk, rfl⟩
   rw [h] at this
   exact absurd this (by decide)
@@ -77,7 +66,7 @@ section Tv
 theorem tv_wt' {k i : Nat} (hk : k < 1953) (hi : i < 1395) :
     ∃ j < 1395, wt j = applyCols (tvCols k) (wt i) ∧ adjW i j = true := by
   obtain ⟨hj, hw, -⟩ := tw_parts hk hi
-  have h := tvAdjCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.mfChkTvAdj_holds
   simp only [mfChkTvAdj, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     decide_eq_true_eq] at h
   have h' := (h k hk i hi).2

@@ -13,7 +13,7 @@ theorem lt_orbitSize_of_symmetric_six (S : Finset (Fin 6)) (h0 : (⟨0, by omega
     (hsym : ∀ (j : Fin 6) (hj : 1 ≤ j.val), (j ∈ S ↔ (⟨6 - j.val, by omega⟩ : Fin 6) ∈ S)) :
     15 < orbitSize S := by
   classical
-  have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
+  have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hS)
   rcases lt_or_ge S.card 2 with hlt | hge
   · have hcard : S.card = 1 := by omega
     obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp hcard

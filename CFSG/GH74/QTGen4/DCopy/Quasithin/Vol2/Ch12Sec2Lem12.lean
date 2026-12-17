@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem12
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem12Inputs
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem12Stmt
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -48,17 +52,17 @@ theorem stmt12_2_12_one_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3) (h3228 : S
       refine le_inf ?_ (pCoreOf_le_centralizer_of_autOn hVN hO2)
       have hsyl : IsSylowTwoOf (hH.Tv v) (hH.Lv v ⊔ hH.Tv v) :=
         A4.isSylowTwoOf_mono hTv le_sup_right (sup_le hLvMv hTv.1)
-      exact (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl).trans inf_le_left
+      exact (pCoreOf_le_of_isSylowTwoOf hsyl).trans inf_le_left
 
   have hNR : hH.Gv v ⊓ Subgroup.normalizer (hH.Q : Set G) ≤ hH.Mv v :=
     (inf_normalizer_le_cgsIn hQ1).trans hcgs
   have hXN : ((hH.Lv v).subgroupOf (hH.Mv v)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLvMv).mpr hMvN
-  obtain ⟨hsylK, hO2Q, -, hsylcc⟩ := a4_2_7_rel (oTwoUpper_oTwoUpper _).symm hLvMv hXN
+  obtain ⟨hsylK, hO2Q, -, hsylcc⟩ := a4_2_7_rel (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm hLvMv hXN
     inf_le_right hTv hR hNR
 
   have hGv1 : pCoreOf 2 (hH.Gv v) ≠ ⊥ := pCoreOf_centralizer_ne_bot hH.sylow.1 (hVT hv) hv1
-    (Lem5.centralizer_le_normalizer_zpowers v)
+    (ggCentralizer_le_normalizer_zpowers v)
   refine ⟨hR, hsylK, ?_⟩
   exact { sqtk := sqtkGroup_of_pCoreOf_ne_bot hH.qtke hH.simple hH.nonabelian hGv1
           radical := ⟨hQTv.trans inf_le_right, hQ1, hO2Q⟩
@@ -110,7 +114,7 @@ theorem stmt12_2_12_two_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3) (h3228 : S
   have hcc : conjClosure (perfectCore (hH.Lv v)) (hH.Mv v) = perfectCore (hH.Lv v) :=
     conjClosure_eq_self_of_normalizes hMvL'
   have haut : autOn (perfectCore (hH.Lv v)) V = autOn (hH.Lv v) V := by
-    rw [autOn_perfectCore_eq hLvNV]
+    rw [Vol2.Ch11.SecA.autOn_perfectCore hLvNV]
     exact hperf.symm
   have hcomm' : ⁅V, perfectCore (hH.Lv v)⁆ = V := by
     rw [commutator_eq_of_autOn_eq hL'NV hLvNV haut]
@@ -118,7 +122,7 @@ theorem stmt12_2_12_two_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3) (h3228 : S
   have hVL' : V ≤ perfectCore (hH.Lv v) := by
     calc V = ⁅V, perfectCore (hH.Lv v)⁆ := hcomm'.symm
       _ ≤ perfectCore (hH.Lv v) :=
-        commutator_le_of_le_normalizer ((hVTv.trans hTv.1).trans hMvL')
+        commutator_le_right_of_le_normalizer ((hVTv.trans hTv.1).trans hMvL')
 
   have hR' : hH.Q = pCoreOf 2 (perfectCore (hH.Lv v) ⊔ hH.Tv v) := by
     refine le_antisymm ?_ ?_
@@ -134,7 +138,7 @@ theorem stmt12_2_12_two_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3) (h3228 : S
       refine le_inf ?_ (pCoreOf_le_centralizer_of_autOn hNV' hO2')
       have hsyl : IsSylowTwoOf (hH.Tv v) (perfectCore (hH.Lv v) ⊔ hH.Tv v) :=
         A4.isSylowTwoOf_mono hTv le_sup_right (sup_le hL'Mv hTv.1)
-      exact (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl).trans inf_le_left
+      exact (pCoreOf_le_of_isSylowTwoOf hsyl).trans inf_le_left
   have hXN : ((perfectCore (hH.Lv v)).subgroupOf (hH.Mv v)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hL'Mv).mpr hMvL'
   obtain ⟨-, -, hsylM, -⟩ := a4_2_7_rel (eq_oTwoUpper_of_perfect (perfectCore_perfect _)) hL'Mv
@@ -143,13 +147,13 @@ theorem stmt12_2_12_two_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3) (h3228 : S
   have hQNV : hH.Q ≤ Subgroup.normalizer (V : Set G) := hQTv.trans hTvNV
   have hLQ : perfectCore (hH.Lv v) ⊔ hH.Q ≤ Subgroup.normalizer (V : Set G) := sup_le hL'NV hQNV
   have hautLQ : autOn (perfectCore (hH.Lv v) ⊔ hH.Q) V = autOn (hH.Lv v) V := by
-    rw [autOn_sup_eq_sup_autOn hL'NV hQNV, haut, autOn_eq_bot_of_le_centralizer hQV, sup_bot_eq]
+    rw [autOn_sup_eq_sup_autOn hL'NV hQNV, haut, C1Pack5.autOn_eq_bot_of_le_centralizer hQV, sup_bot_eq]
   have hO2Lv : pCoreOf 2 (autOn (hH.Lv v) V) = ⊥ := by
     rw [eq_bot_iff, ← hO2]
-    refine pCoreOf_le_pCoreOf_of_normal (A4.autOn_mono le_sup_left) ?_
+    refine S1549D.pCoreOf_le_pCoreOf_of_normalizes (A4.autOn_mono le_sup_left) ?_
     rw [autOn_sup_eq_sup_autOn hLvNV hTvNV]
     exact sup_le Subgroup.le_normalizer
-      (autOn_le_normalizer_autOn hLvNV hTvNV (hTv.1.trans hMvN))
+      (autOn_le_normalizer hLvNV hTvNV (hTv.1.trans hMvN))
   have hPV : pCoreOf 2 (perfectCore (hH.Lv v) ⊔ hH.Q) ≤ Subgroup.centralizer (V : Set G) :=
     pCoreOf_le_centralizer_of_autOn hLQ (by rw [hautLQ]; exact hO2Lv)
   have hVP : V ≤ pCoreOf 2 (perfectCore (hH.Lv v) ⊔ hH.Q) :=
@@ -168,7 +172,7 @@ theorem stmt12_2_12_two_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3) (h3228 : S
           le_H := inf_le_right
           charTwo := hMvC2
           pCore_ne := pCoreOf_centralizer_ne_bot hH.sylow.1 (hVT hv) hv1
-            (Lem5.centralizer_le_normalizer_zpowers v)
+            (ggCentralizer_le_normalizer_zpowers v)
           comp := hcomp G T L V hH v hv hv1 hTv hO2 hperf hVL
           sylow := by rw [hcc]; exact hsylM
           cgs := hcgs

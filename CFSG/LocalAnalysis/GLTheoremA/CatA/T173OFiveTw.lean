@@ -74,7 +74,7 @@ private theorem exists_std_and_conj_levi_twE6 {F : Type} [Field F] [Finite F] {n
   have hAN : M.barB ≤ Subgroup.normalizer (R : Set (Γ₂ F)) := le_trans le_sup_right hRnorm
   have hLN : M.piImg K ≤ Subgroup.normalizer (R : Set (Γ₂ F)) :=
     le_trans (Subgroup.map_mono (Subgroup.map_mono
-      (Subgroup.subgroupOf_mono S (le_closureIn_self K N)))) (le_trans le_sup_left hRnorm)
+      (Subgroup.subgroupOf_mono S (T173S.le_closureIn_self K N)))) (le_trans le_sup_left hRnorm)
   obtain ⟨g, hgC, J, hJ, hAg, hKg⟩ :=
     exists_conj_levi_twE6 hF σ hσ hRne hR2 hRG hA3 hAG hAN hLN hdbar
       (le_of_eq hdK.symm) hcomp

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A770i
 public import CFSG.Quasithin.H13.L32A770h
 public import CFSG.Quasithin.H13.L32NSet14Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -108,16 +109,16 @@ theorem T_le_normalizer_E (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
   have hFV := N.inf_V_eq h hMod h63 hF h1222 h1332 h1334 h64 h69 h2 h8
   have hTH : T ≤ hz T V := hF.T_le_H
   have hzαF : zα ∈ F := hZF hzα
-  obtain ⟨hUc, hUe⟩ := F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
+  obtain ⟨hUc, hUe⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
   have hsq : ∀ x ∈ fsuU T V, x * x = 1 := fun x hx => by rw [← sq]; exact hUe x hx
   have hconjF : ∀ t ∈ T, ∀ x ∈ F, t * x * t⁻¹ ∈ F := fun t ht x hx =>
     (Subgroup.mem_normalizer_iff.mp (hTF ht) x).mp hx
   have hred : ∀ t ∈ T, t * zα * t⁻¹ ∈ E → t ∈ Subgroup.normalizer (E : Set G) := by
     intro t ht hmem
     have htH := hTH ht
-    rw [← conjSub_eq_self_iff]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff]
     refine conjSub_eq_of_le ?_
-    rw [hE, conjSub_sup, conjSub_eq_self_iff.mpr (hF.H_normalizes_V₁ htH)]
+    rw [hE, conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.H_normalizes_V₁ htH)]
     refine sup_le le_sup_left ?_
     rintro _ ⟨y, hy, rfl⟩
     show t * y * t⁻¹ ∈ E
@@ -185,7 +186,7 @@ theorem T_le_normalizer_E (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
   have hQαN : ∀ c ∈ conjSub ((k : G) * g) (pCoreOf 2 (hz T V)),
       c ∈ Subgroup.normalizer (F : Set G) := by
     intro c hc
-    rw [← conjSub_eq_self_iff]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff]
     refine conjSub_eq_of_le ?_
     rintro _ ⟨x, hx, rfl⟩
     show c * x * c⁻¹ ∈ F
@@ -196,12 +197,12 @@ theorem T_le_normalizer_E (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
   obtain ⟨s₀, hs₀W, hs₀Q, -⟩ := N.exists_mem_not_mem h hMod hF h2
   have hsup := N.sup_u0 h hMod h63 hF h1222 h1332 h1334 hs₀W hs₀Q
   have hwVU : w ∈ Subgroup.normalizer ((V ⊔ u0 T V : Subgroup G) : Set G) := by
-    rw [← hsup, ← conjSub_eq_self_iff, conjSub_sup, conjSub_eq_self_iff.mpr hwN,
-      conjSub_eq_self_iff.mpr (hz_le_normalizer_u0 h hMod hwH)]
+    rw [← hsup, ← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr hwN,
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (hz_le_normalizer_u0 h hMod hwH)]
   have hwP := normalizer_sup_u0_le h hMod h63 hF h1222 h1332 h1334 ⟨hwH, hwVU⟩
   have hwV : w ∈ Subgroup.normalizer (V : Set G) := hF.L₁T_normalizes_Vp hwP
   have hwU0 : w ∈ Subgroup.normalizer (u0 T V : Set G) := hz_le_normalizer_u0 h hMod hwH
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2

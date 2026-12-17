@@ -238,7 +238,7 @@ theorem rootDiagUnit_mem_twistedTorus_of_eigenColumn {p : ℕ} [NeZero p] {ζ : 
       have h2 : rootChar (fun i => ζ ^ (z i).val) (M *ᵥ u) *
           (rootChar (fun i => ζ ^ (z i).val) u ^ q)⁻¹ =
           rootChar (fun i => ζ ^ (z i).val) (M *ᵥ u + (-(q : ℤ)) • u) := by
-        rw [rootChar_add, rootChar_zsmul, _root_.zpow_neg, zpow_natCast]
+        rw [rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, _root_.zpow_neg, zpow_natCast]
       rw [h2, hker]
       rw [charVal_add, charVal_smul, ← charVal_mulVec, hz, charVal_smul_col]
       push_cast

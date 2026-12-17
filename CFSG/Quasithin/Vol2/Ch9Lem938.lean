@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch9Lem936
 public import CFSG.Quasithin.Vol2.Ch9Sec3Cart
 public import CFSG.Quasithin.Vol2.Ch9Sec3Conj
 public import CFSG.Quasithin.Vol2.Ch9Sec3Field
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -146,7 +147,7 @@ theorem lem938' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hL0N := hc.L0_le_normalizer_L h37 h38 h37c h38c
   have hK₀M₀ : K₀ ≤ M₀ := le_of_mem_cComp hK₀
   have hDT : ∀ x ∈ D, x ∈ T → x = 1 := fun x hx hxT =>
-    eq_one_of_odd_of_mem hfsu.sylow.1 hxT (hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hx))
+    F53Push.eq_one_of_odd_of_mem hfsu.sylow.1 hxT (hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hx))
   have hψinj : ∀ x (hx : x ∈ D), ψ ⟨x, hDL0 hx⟩ = 1 → x = 1 := fun x hx hψx =>
     hc.eq_one_of_odd h37c h38c ⟨x, hDL0 hx⟩
       (hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hx)) hψx
@@ -350,7 +351,7 @@ theorem lem938 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     · exact absurd (hc.mem_normalizer_L_of_isNS h37 h38 h37c h38c (Setup.T_le_fsuM htT) hf) htn
     · exact hf
   have hDT : ∀ x ∈ D, x ∈ T → x = 1 := fun x hx hxT =>
-    eq_one_of_odd_of_mem hfsu.sylow.1 hxT (hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hx))
+    F53Push.eq_one_of_odd_of_mem hfsu.sylow.1 hxT (hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hx))
   have hψinj : ∀ x (hx : x ∈ D), ψ ⟨x, hDL0 hx⟩ = 1 → x = 1 := fun x hx hψx =>
     hc.eq_one_of_odd h37c h38c ⟨x, hDL0 hx⟩
       (hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hx)) hψx

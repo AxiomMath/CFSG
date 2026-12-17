@@ -7,31 +7,15 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveRestOriginalWeyl
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordRefl
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordReflGroup
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordConj
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.StandardType
 
 open SpCoord
-
-private theorem card_fixedPoints_map_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (A : Subgroup (MulAut X)) :
-    Nat.card {y : Y // ∀ φ ∈ A.map (MulAut.congr e).toMonoidHom, φ y = y} =
-      Nat.card {x : X // ∀ ψ ∈ A, ψ x = x} := by
-  refine Nat.card_congr (Equiv.subtypeEquiv e.symm.toEquiv ?_)
-  have hcongr_apply : ∀ (ψ : MulAut X) (z : Y),
-      (MulAut.congr e ψ) z = e (ψ (e.symm z)) := fun _ _ => rfl
-  intro y
-  constructor
-  · intro hy ψ hψ
-    have h := hy (MulAut.congr e ψ) (Subgroup.mem_map.mpr ⟨ψ, hψ, rfl⟩)
-    rw [hcongr_apply ψ y] at h
-    simpa using congrArg e.symm h
-  · intro hx φ hφ
-    simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv] at hx
-    obtain ⟨ψ, hψ, rfl⟩ := Subgroup.mem_map.mp hφ
-    change ((MulAut.congr e) ψ) y = y
-    rw [hcongr_apply ψ y, hx ψ hψ, e.apply_symm_apply]
 
 private theorem congr_reflection_data {G : Type} [Group G] {p n : ℕ} {Bs : Subgroup G}
     (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))) {φ : MulAut ↥Bs}
@@ -141,11 +125,11 @@ theorem bOriginalPositionTheoryInput_holds : BOriginalPositionTheoryInput := by
       (MulAut.conj δ).toMonoidHom.comp (MulAut.congr eta).toMonoidHom := by
     refine MonoidHom.ext fun φ => ?_
     change MulAut.congr (eta.trans δ) φ = (MulAut.conj δ) (MulAut.congr eta φ)
-    rw [CFSG.SeitzReduction.SymplecticPilot.mulAut_congr_trans_apply eta δ φ,
-      CFSG.RankThree.PartTwo.Sec4.mulAut_congr_eq_conj, MulAut.conj_apply]
+    rw [congr_trans_apply eta δ φ,
+      mulAut_congr_eq, MulAut.conj_apply]
   have hjoin : (ggAutomizerJoin L Bs 𝒦).map (MulAut.congr eta').toMonoidHom =
       bSignedFull n p := by
-    rw [hcongr, ← Subgroup.map_map, hEta, CFSG.Walter.map_conj_eq_self_of_mem hδ]
+    rw [hcongr, ← Subgroup.map_map, hEta, ggRCS_map_conj_eq_of_mem hδ]
   have hblock' : (ggAutomizer L Bs).map (MulAut.congr eta').toMonoidHom =
       bCoordinateBlock n p i0 ∨
       (ggAutomizer L Bs).map (MulAut.congr eta').toMonoidHom = dCoordinateBlock n p i0 ∨

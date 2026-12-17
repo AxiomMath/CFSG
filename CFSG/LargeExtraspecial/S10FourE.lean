@@ -145,13 +145,13 @@ theorem flag_of_commute (X : Hyp10 S g t) {x : S.Qt ≃ₗ[ZMod 2] S.Qt}
     rw [← hcomm] at hv ⊢
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
     refine mem_commSpace.mpr ⟨x w - w, ?_⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub, hxtv]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub, hxtv]
   have hB : (Wt S g t).map ((x : S.Qt →ₗ[ZMod 2] S.Qt) - 1) ≤ Wt S g t := by
     rintro _ ⟨v, hv, rfl⟩
     have hv' : v ∈ fixSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) := hfix ▸ hv
     rw [← hfix, mem_fixSpace]
     rw [mem_fixSpace] at hv'
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub, ← hxtv,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub, ← hxtv,
       hv']
   have h := finrank_flag ((x : S.Qt →ₗ[ZMod 2] S.Qt) - 1) (Vt_le_Wt X.H X.ht1) hA hB
   have h2 : finrank (ZMod 2) ↥(commSpace x ⊔ fixSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) =

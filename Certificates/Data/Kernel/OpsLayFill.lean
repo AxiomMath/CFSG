@@ -50,3 +50,14 @@ open CFSG.KC.LQT CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native
 end CFSG.KC.OpsLayK
 
 end
+
+namespace CFSG.KC.OpsLayK
+open CFSG.KC.LQT
+open CFSG.RankThree.Asc83Table.Native
+
+public theorem evalOnto_append (c : Lay) (R : List Nat) (u w : Word) (X : Nat) :
+    evalOnto c R (u ++ w) X = evalOnto c R u (evalOnto c R w X) := by
+  unfold evalOnto
+  rw [List.foldr_append]
+
+end CFSG.KC.OpsLayK

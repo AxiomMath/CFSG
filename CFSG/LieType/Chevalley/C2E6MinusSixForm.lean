@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Chevalley.C2E6MinusSixPoints
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.NumberTheory.LucasPrimality
 
 public noncomputable section
 
@@ -61,7 +64,7 @@ theorem polarQ_nondeg (x : X) (hx : ∀ y, polarQ x y = 0) : x = 0 := by
   fin_cases i <;> assumption
 
 theorem nondegenerate_polarBilin_Q : (QuadraticMap.polarBilin Q).Nondegenerate :=
-  CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv =>
+  nondegenerate_polarBilin fun v hv =>
     polarQ_nondeg v fun w => by rw [← polar_Q]; exact hv w
 
 theorem nondegenerate_Q : Q.Nondegenerate :=
@@ -95,7 +98,7 @@ theorem three_orthogonal : ∀ i k m : Fin 27, i ≠ k → polarQ (ptVec i) (ptV
 theorem mem_span_of_orthogonal {a b c : X} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b)
     (hQa : Q a = 0) (hQb : Q b = 0) (hQc : Q c = 0) (h1 : polarQ a b = 0) (h2 : polarQ a c = 0)
     (h3 : polarQ b c = 0) : c ∈ Submodule.span (ZMod 2) {a, b} := by
-  rw [mem_span_pair_zmod_two]
+  rw [mem_span_pair_iff]
   by_cases hc : c = 0
   · exact Or.inl hc
   obtain ⟨i, rfl⟩ := exists_ptVec_eq ha hQa
@@ -114,7 +117,7 @@ theorem exists_pair_of_two_le_finrank {U : Submodule (ZMod 2) X}
     have := finrank_span_singleton (K := ZMod 2) ha0
     rw [h] at this
     omega
-  obtain ⟨b, hb, hba⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hb, hba⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨a, ha, b, hb, ha0, fun h => hba (h ▸ Submodule.zero_mem _), fun h => hba ?_⟩
   rw [← h]
   exact Submodule.mem_span_singleton_self a
@@ -128,9 +131,9 @@ theorem finrank_le_two_of_isTotallySingular {U : Submodule (ZMod 2) X}
     exact ⟨ha, hb⟩
   have hlt' : Submodule.span (ZMod 2) {a, b} < U := by
     refine lt_of_le_of_ne hle fun h => ?_
-    rw [← h, finrank_span_pair_zmod_two ha0 hb0 hab] at hlt
+    rw [← h, Sporadic.ThSchreier.finrank_span_pair_of_ne ha0 hb0 hab] at hlt
     omega
-  obtain ⟨c, hc, hcab⟩ := IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨c, hc, hcab⟩ := exists_mem_notMem_of_lt hlt'
   exact hcab (mem_span_of_orthogonal ha0 hb0 hab (hU a ha) (hU b hb) (hU c hc)
     (polarQ_eq_zero_of_isTotallySingular hU ha hb) (polarQ_eq_zero_of_isTotallySingular hU ha hc)
     (polarQ_eq_zero_of_isTotallySingular hU hb hc))

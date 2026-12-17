@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCHGF2CenterFourCyclicR
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCHGF2CenterFourWidthFourRankFour
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCHGF2CenterFourWidthTwoCore
 public import CFSG.LocalAnalysis.SteinbergCECyclicTwoQuotientFusion
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,46 +27,6 @@ namespace SteinbergCH
 
 variable {G : Type*} [Group G]
 
-theorem isElementaryAbelian_of_forall_sq_eq_one {H : Subgroup G} (h : ∀ x ∈ H, x ^ 2 = 1) :
-    CFSG.IsElementaryAbelian 2 H where
-  is_comm := ⟨fun x y => Subtype.ext (by
-    have hinv : ∀ w ∈ H, w⁻¹ = w := fun w hw =>
-      inv_eq_of_mul_eq_one_right (by rw [← sq, h w hw])
-    have hxy := hinv _ (mul_mem x.2 y.2)
-    rw [mul_inv_rev, hinv _ x.2, hinv _ y.2] at hxy
-    rw [Subgroup.coe_mul, Subgroup.coe_mul]
-    exact hxy.symm)⟩
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-    Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact h x x.2)
-
-theorem mem_sup_of_commute {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  have hle : K ≤ normalizer (H : Set G) := fun k hk => mem_normalizer_iff.mpr fun h => by
-    constructor
-    · intro hh
-      rw [← hc h hh k hk, mul_inv_cancel_right]
-      exact hh
-    · intro hh
-      have h1 := hc _ hh k hk
-      have h2 : h = k * h * k⁻¹ := by
-        calc h = k⁻¹ * (k * h * k⁻¹ * k) := by group
-          _ = k⁻¹ * (k * (k * h * k⁻¹)) := by rw [h1]
-          _ = k * h * k⁻¹ := by group
-      rw [h2]
-      exact hh
-  rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left H K hle, Set.mem_mul]
-  rfl
-
-theorem sq_mem_of_relIndex_eq_two {H K : Subgroup G} (h : H.relIndex K = 2) {x : G}
-    (hx : x ∈ K) : x ^ 2 ∈ H := by
-  have h1 := Subgroup.sq_mem_of_index_two (H := H.subgroupOf K) h ⟨x, hx⟩
-  rw [mem_subgroupOf, Subgroup.coe_pow] at h1
-  exact h1
-
-theorem add_self_eq_zero_of_zmod_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (x : V) :
-    x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem lagrangian_of_ker_isotropic {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {b : LinearMap.BilinForm (ZMod 2) V} (hnd : b.Nondegenerate)
     {v : ℕ} (hdim : Module.finrank (ZMod 2) V = 2 * v) {T : Module.End (ZMod 2) V}
@@ -72,7 +38,7 @@ theorem lagrangian_of_ker_isotropic {V : Type*} [AddCommGroup V] [Module (ZMod 2
     rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self,
       one_apply_eq_self, map_sub, hT2]
     calc x - T x - (T x - x) = (x + x) - (T x + T x) := by abel
-      _ = 0 := by rw [add_self_eq_zero_of_zmod_two, add_self_eq_zero_of_zmod_two, sub_zero]
+      _ = 0 := by rw [f2_add_self, f2_add_self, sub_zero]
   have hrn := LinearMap.finrank_range_add_finrank_ker (T - 1)
   have h1 := Submodule.finrank_mono hle
   have hLorth : L ≤ b.orthogonal L := fun x hx y hy => hiso y hy x hx
@@ -269,7 +235,7 @@ theorem exists_fixed_lift {Q Z : Subgroup G} {z c a q : G} (hz : orderOf z = 2) 
     rw [hainv z hzZ]
     exact inv_eq_of_mul_eq_one_right (by rw [← sq, hz2])
   have hsq' : a * q ^ 2 * a⁻¹ = q ^ 2 := by
-    rcases eq_one_or_eq_of_mem_zpowers hz hsq with h | h <;> rw [h]
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hsq with h | h <;> rw [h]
     · group
     · exact haz
   have hy2 : y ^ 2 = 1 := by
@@ -439,7 +405,7 @@ theorem card_fixed_core [Finite G] {M Q : Subgroup G}
   have hL : Nat.card {x : Additive (CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M)) //
       ∃ q : CFSG.pCore 2 M, ((q : M) : G) ∈ Q ⊓ centralizer ({a} : Set G) ∧
         x = Additive.ofMul (q : CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M))} = 2 ^ v := by
-    rw [← Nat.card_congr (Equiv.subtypeEquivRight hmem), natCard_eq_two_pow_finrank, hLv]
+    rw [← Nat.card_congr (Equiv.subtypeEquivRight hmem), Quasithin.H.SL3Rep.natCard_eq_two_pow, hLv]
   rw [hc, hL, pow_succ, mul_comm]
 
 theorem centralizer_fixed_core_eq [Finite G] {M Q : Subgroup G}
@@ -470,7 +436,7 @@ theorem centralizer_fixed_core_eq [Finite G] {M Q : Subgroup G}
     have h1 : ((q₀ : M) : G) =
         ((p : M) : G) * (((q₀ : M) : G)⁻¹ * ((p : M) : G))⁻¹ := by group
     rw [h1]
-    exact mul_mem (mem_sup_right hp) (mem_sup_left (inv_mem hw))
+    exact mul_mem (Subgroup.mem_sup_right hp) (Subgroup.mem_sup_left (inv_mem hw))
   · refine sup_le (fun w hw => ⟨map_subtype_le _ hw, mem_centralizer_iff.mpr fun p hp => ?_⟩)
       fun p hp => ⟨(mem_inf.mp hp).1, mem_centralizer_iff.mpr fun p' hp' => hPcomm _ hp' _ hp⟩
     exact (center_map_commute hw (mem_inf.mp hp).1).symm
@@ -502,7 +468,7 @@ theorem commutator_mem_sup_fixed [Finite G] {M Q : Subgroup G}
   have h2 : ((q₀ : M) : G)⁻¹ * (a * ((q₀ : M) : G) * a⁻¹) = ((p : M) : G) *
       ((((q₀ : M) : G)⁻¹ * (a * ((q₀ : M) : G) * a⁻¹))⁻¹ * ((p : M) : G))⁻¹ := by group
   rw [h2]
-  exact mul_mem (mem_sup_right hp) (inv_mem (mem_sup_left hw))
+  exact mul_mem (Subgroup.mem_sup_right hp) (inv_mem (Subgroup.mem_sup_left hw))
 
 theorem image_commutator_set {M Q : Subgroup G} (hQ : Q = CFSG.inSubgroup (CFSG.pCore 2) M)
     {a : G} (haM : a ∈ M)
@@ -573,7 +539,7 @@ theorem commutator_set_package {Q Z : Subgroup G} {z c a : G} (hz : orderOf z = 
     have h3 : ⁅(q₁⁻¹ * (a * q₁ * a⁻¹))⁻¹, q₂⁻¹⁆ ∈ zpowers z := by
       rw [← hQ']
       exact commutator_mem_commutator (inv_mem hd₁Q) (inv_mem hq₂)
-    rcases eq_one_or_eq_of_mem_zpowers hz h3 with h4 | h4
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz h3 with h4 | h4
     · left
       rw [h1, h2, h4, mul_one]
     · right
@@ -617,7 +583,7 @@ theorem commutator_set_package {Q Z : Subgroup G} {z c a : G} (hz : orderOf z = 
       exact commutator_mem_commutator (inv_mem hq) (mem_zpowers a)
     · rw [commutator_le]
       intro q hq k hk
-      rcases eq_one_or_eq_of_mem_zpowers ha hk with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ha hk with rfl | rfl
       · rw [commutatorElement_one_right]
         exact one_mem _
       · refine ⟨q⁻¹, inv_mem hq, ?_⟩
@@ -661,7 +627,7 @@ theorem mem_of_mem_sup_of_sq_eq_one {Q Z P : Subgroup G} {z : G}
     (hx : x ∈ Z ⊔ P) (hx2 : x ^ 2 = 1) : x ∈ P := by
   have := Fact.mk Nat.prime_two
   obtain ⟨w, hw, p, hp, rfl⟩ :=
-    (mem_sup_of_commute fun w hw p hp => hZQ w hw p (hPQ hp)).mp hx
+    (mem_sup_iff_of_comm fun w hw p hp => hZQ w hw p (hPQ hp)).mp hx
   have hw2 : w ^ 2 = 1 := by
     have h1 : (w * p) ^ 2 = w ^ 2 * p ^ 2 := by
       rw [sq, sq, sq]
@@ -683,8 +649,8 @@ theorem sup_isMulCommutative_of_commute {Q Z P : Subgroup G} (hZQle : Z ≤ Q) (
     IsMulCommutative ↥(Z ⊔ P) := by
   have hc : ∀ w ∈ Z, ∀ p ∈ P, w * p = p * w := fun w hw p hp => hZQ w hw p (hPQ hp)
   refine ⟨⟨fun x y => Subtype.ext ?_⟩⟩
-  obtain ⟨w, hw, p, hp, hx⟩ := (mem_sup_of_commute hc).mp x.2
-  obtain ⟨w', hw', p', hp', hy⟩ := (mem_sup_of_commute hc).mp y.2
+  obtain ⟨w, hw, p, hp, hx⟩ := (mem_sup_iff_of_comm hc).mp x.2
+  obtain ⟨w', hw', p', hp', hy⟩ := (mem_sup_iff_of_comm hc).mp y.2
   rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hx, ← hy]
   have h1 : w * w' = w' * w := hZQ w hw w' (hZQle hw')
   calc w * p * (w' * p') = w * (p * w') * p' := by group
@@ -732,7 +698,7 @@ theorem nonempty_mulEquiv_pi_of_sq_eq_one {W : Subgroup G} (hW : ∀ w ∈ W, w 
   have : Finite (Additive W) := inferInstanceAs (Finite W)
   have : FiniteDimensional (ZMod 2) (Additive W) := Module.Finite.of_finite
   have hfin : Module.finrank (ZMod 2) (Additive W) = k := by
-    have h1 := natCard_eq_two_pow_finrank (Additive W)
+    have h1 := Quasithin.H.SL3Rep.natCard_eq_two_pow (Additive W)
     rw [Nat.card_congr Additive.toMul, hk] at h1
     exact (Nat.pow_right_injective (le_refl 2) h1).symm
   let e : Additive W ≃ₗ[ZMod 2] (Fin k → ZMod 2) :=
@@ -764,13 +730,13 @@ theorem sup_zpowers_elementary {P : Subgroup G} {a : G} (ha : orderOf a = 2) (ha
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxP, hxa⟩ := mem_inf.mp hx
-    rcases eq_one_or_eq_of_mem_zpowers ha hxa with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha hxa with rfl | rfl
     · exact one_mem _
     · exact absurd hxP haP
   refine ⟨isElementaryAbelian_of_forall_sq_eq_one fun x hx => ?_, ?_⟩
-  · obtain ⟨p, hp, y, hy, rfl⟩ := (mem_sup_of_commute hc).mp hx
+  · obtain ⟨p, hp, y, hy, rfl⟩ := (mem_sup_iff_of_comm hc).mp hx
     have hy2 : y ^ 2 = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers ha hy with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ha hy with rfl | rfl
       · exact one_pow 2
       · exact ha2
     rw [(Commute.mul_pow (hc p hp y hy) 2), hPsq p hp, hy2, one_mul]
@@ -823,7 +789,7 @@ theorem centralizer_transfer_package [Finite G] {S S₀ : Subgroup G} {z a g : G
       Nonempty (↥(zpowers z) × ↥R ≃* ↥(S ⊓ centralizer ({a} : Set G))) := by
   have hmemR : ∀ x, x ∈ R ↔ x ∈ S ⊓ centralizer ({a} : Set G) ∧ g⁻¹ * x * g ∈ S₀ := by
     intro x
-    rw [hR, mem_inf, mem_conjugate_iff_conj_mem, inv_inv]
+    rw [hR, mem_inf, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
   have hzC : z ∈ S ⊓ centralizer ({a} : Set G) := by
     refine mem_inf.mpr ⟨hS₀S hzS₀, ?_⟩
     rw [mem_centralizer_singleton_iff]
@@ -868,7 +834,7 @@ theorem centralizer_transfer_package [Finite G] {S S₀ : Subgroup G} {z a g : G
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxz, hxR⟩ := mem_inf.mp hx
-    rcases eq_one_or_eq_of_mem_zpowers hz hxz with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hxz with rfl | rfl
     · exact one_mem _
     · exact absurd hxR hzR
   obtain ⟨φ⟩ := SteinbergBK.nonempty_prod_mulEquiv_sup hcomm hinf
@@ -936,12 +902,12 @@ theorem commutator_alternatives [Finite G] {Z P D : Subgroup G} {z : G} (hz : or
     exact absurd h4 (by decide)
   · push Not at hall
     obtain ⟨u, huD, hu2⟩ := hall
-    have hu2z : u ^ 2 = z := (eq_one_or_eq_of_mem_zpowers hz (hsqD u huD)).resolve_left hu2
+    have hu2z : u ^ 2 = z := (ProperTwoGeneratedCore.involution_zpowers_elements hz (hsqD u huD)).resolve_left hu2
     have huP : u ∉ P := fun h => hu2 (hPsq u h)
     have hidx : (D ⊓ P).relIndex D = 2 := by
       rw [relIndex_eq_two_iff_exists_notMem_and]
       refine ⟨u, huD, fun h => huP (mem_inf.mp h).2, fun d hd => ?_⟩
-      rcases eq_one_or_eq_of_mem_zpowers hz (hsqD d hd) with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hz (hsqD d hd) with h | h
       · exact Or.inr (mem_inf.mpr ⟨hd, hΩ d (hDZP hd) h⟩)
       · refine Or.inl (mem_inf.mpr ⟨mul_mem hd huD, hΩ _ (hDZP (mul_mem hd huD)) ?_⟩)
         rw [(Commute.mul_pow (hDcomm d hd u huD) 2), h, hu2z, ← sq, hz2]
@@ -978,7 +944,7 @@ theorem commutator_alternatives [Finite G] {Z P D : Subgroup G} {z : G} (hz : or
           rw [Subgroup.orderOf_mk]
           exact orderOf_eq_prime hx2 hx1
         have hzo : orderOf (⟨z, hzu⟩ : zpowers u) = 2 := by rw [Subgroup.orderOf_mk]; exact hz
-        have hxz : x = z := congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic hxo hzo)
+        have hxz : x = z := congrArg Subtype.val (Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic hxo hzo)
         rw [← hWinf]
         exact mem_inf.mpr ⟨hxz ▸ mem_zpowers z, hxW⟩
     have hcomm : ∀ x ∈ zpowers u, ∀ w ∈ W, x * w = w * x := by
@@ -1043,7 +1009,7 @@ theorem finrank_core_eq [Finite G] {M Q : Subgroup G}
   have h1 := card_eq_card_quotient_mul_card_subgroup (center (CFSG.pCore 2 M))
   rw [Nat.card_congr e.toEquiv, hQv, Nat.card_congr (Subgroup.centerCongr e).toEquiv,
     hZcard] at h1
-  have h2 := natCard_eq_two_pow_finrank (Additive (CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M)))
+  have h2 := Quasithin.H.SL3Rep.natCard_eq_two_pow (Additive (CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M)))
   rw [Nat.card_congr Additive.toMul] at h2
   rw [h2, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_add] at h1
   have := Nat.pow_right_injective (le_refl 2) h1
@@ -1070,7 +1036,7 @@ theorem weak_closure_root_package
       a ∉ M ⊓ centralizer ((center Q).map Q.subtype : Set G) ∧
       ∀ c ∈ (center Q).map Q.subtype, a * c * a⁻¹ = c⁻¹ := by
   obtain ⟨z'', hz''Z, hz''ord, huniq'', _inst, _b, -, -, -, _ι, -, -, hF⟩ :=
-    gf2_center_four_all_cyclic_root_images_and_weak_closure_obstruction hchar he hM hsym hB hBM
+    all_cyclic_roots_aux hchar he hM hsym hB hBM
       hQ hnex hexp _ rfl
   obtain rfl : z = z'' := huniq'' z hzZ hz
   have hF0 : ({w | ∃ g : G, g⁻¹ * z * g = w} ∩ (Q : Set G)) \ {z} = ∅ := by
@@ -1084,7 +1050,7 @@ theorem fixed_core_sq_eq_one {Q R C : Subgroup G} {z a : G} (hz : orderOf z = 2)
     (hsq : ∀ q ∈ Q, q ^ 2 ∈ zpowers z) : ∀ p ∈ Q ⊓ centralizer ({a} : Set G), p ^ 2 = 1 := by
   intro p hp
   have h1 := sq_mem_of_relIndex_eq_two hRC (hQC hp)
-  rcases eq_one_or_eq_of_mem_zpowers hz (hsq p (mem_inf.mp hp).1) with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hz (hsq p (mem_inf.mp hp).1) with h | h
   · exact h
   · rw [h] at h1
     exact absurd h1 hzR
@@ -1178,13 +1144,13 @@ theorem s0_commutator_aux {G : Type*} [Group G] [Finite G] {M Q : Subgroup G}
     rw [hDZ, Nat.card_zpowers, hz,
       Nat.card_congr (Equiv.subtypeEquivRight (image_commutator_set hQ haM hT hD'mem))] at h1
     have h2 : Nat.card ↥(LinearMap.range (T - 1)) = 2 ^ v := by
-      rw [hrange, natCard_eq_two_pow_finrank, hLv]
+      rw [hrange, Quasithin.H.SL3Rep.natCard_eq_two_pow, hLv]
     rw [h1, show Nat.card {x // x ∈ LinearMap.range (T - 1)} = 2 ^ v from h2, pow_succ,
       mul_comm]
   have hainvD : ∀ d ∈ D, a * d * a⁻¹ = d⁻¹ := by
     intro d hd
     obtain ⟨w, hw, p, hp, rfl⟩ :=
-      (mem_sup_of_commute fun w hw p hp => hZcomm w hw p (hPQ hp)).mp (hDZP hd)
+      (mem_sup_iff_of_comm fun w hw p hp => hZcomm w hw p (hPQ hp)).mp (hDZP hd)
     have hpa : a * p * a⁻¹ = p := by
       rw [← mem_centralizer_singleton_iff.mp (mem_inf.mp hp).2, mul_inv_cancel_right]
     have hpinv : p⁻¹ = p := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hPsq p hp)

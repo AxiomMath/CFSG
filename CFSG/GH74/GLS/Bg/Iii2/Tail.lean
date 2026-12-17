@@ -12,11 +12,6 @@ namespace CFSG.GH74.GLS.Bg.Iii2
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Assembly.LowTwoRank CFSG.ABGLocalTools
   CFSG.GH74.GLS.Stage1.Thm2.Recip CFSG.GH74.GLS.Stage1.Thm3.Sec6
 
-private theorem orderOf_eq_of_isConj' {G : Type} [Group G] {x y : G} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq _ hc
-
 theorem tailP_of (hquat : II4_4_quat) (h44 : II4_44) (hCM : CM) (hF : FusionKlein) : TailP := by
   intro G _ _ hG hgen h3 x T E
   by_contra hcon
@@ -35,7 +30,7 @@ theorem tailP_of (hquat : II4_4_quat) (h44 : II4_44) (hCM : CM) (hF : FusionKlei
   · exact false_of_isolated hG E hiso
   push Not at hiso
   obtain ⟨y, hyT, hcy, hyx⟩ := hiso
-  have hyo : orderOf y = 2 := (orderOf_eq_of_isConj' hcy).symm.trans hxo
+  have hyo : orderOf y = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hcy).symm.trans hxo
   have hxZ : x ∈ zStar (rigidProduct x) := hY x E.mem (IsConj.refl x)
   have hyZ : y ∈ zStar (rigidProduct x) := hY y hyT hcy
   have hx1 : x ≠ 1 := hne1 x hxo
@@ -90,7 +85,7 @@ theorem tailP_of (hquat : II4_4_quat) (h44 : II4_44) (hCM : CM) (hF : FusionKlei
         g * x * g⁻¹ = x ∨ g * x * g⁻¹ = y ∨ g * x * g⁻¹ = x * y := by
       intro g hg
       have hcw : IsConj x (g * x * g⁻¹) := isConj_iff.2 ⟨g, rfl⟩
-      have hwo : orderOf (g * x * g⁻¹) = 2 := (orderOf_eq_of_isConj' hcw).symm.trans hxo
+      have hwo : orderOf (g * x * g⁻¹) = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hcw).symm.trans hxo
       exact hswap _ (hmem3 _ ⟨hg, hY _ hg hcw⟩ (hne1 _ hwo))
     have hconj_xy : IsConj x (x * y) :=
       hF G T E.sylow x y (hsq x hxo) (hsq y hyo) hx1 hy1 hyx.symm hcomm E.mem hyT hxc hcy hweak

@@ -29,7 +29,7 @@ theorem exists_y322_matrix_refl :
     rw [hgen ⟨c, hc⟩]
     apply Fin.ext
     have htab : Rep 2187 rTabs[c]! (ψ (rG c)) := by
-      rw [rTabs, getElem!_ofFn' _ hc]
+      rw [rTabs, Sporadic.Schreier.Tits.getElem!_ofFn_of_lt _ hc]
       exact rep_tabOf (by simp [rG, hc])
     have h1 := htab (βf x)
     change (rTabs[c]!)[betaArr[x.val]!]! = (ψ (rG c) (βf x)).val at h1
@@ -78,7 +78,7 @@ theorem exists_y322_matrix_refl :
         intro c hc
         exact yModelHom_yGen (show c < ngen 3 2 2 from
           (by decide : ∀ d ∈ y322WordF1, d < 8) c hc)
-      rw [y322F1, hmap, evalWord_congr (g' := tG) htgen]
+      rw [y322F1, hmap, KC.B433Alt.omS_evalWord_congr (gen' := tG) htgen]
       exact evalWord_tG_eq_one (List.mem_append_right _ hfmem)
     rw [hτ, mul_one, show y322WordF1.length = 63 by decide] at h
     have hm2 : mOne * mOne = 1 := by simp [mOne]

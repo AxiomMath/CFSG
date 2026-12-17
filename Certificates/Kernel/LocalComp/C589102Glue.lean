@@ -21,10 +21,8 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
@@ -43,7 +41,6 @@ public import CFSG.Monster.B.TwoA.Unitary.LinThree
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C2Six
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.D2Tools
 public import CFSG.Quasithin.Background.E2TwoProofDefs
@@ -58,7 +55,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421STDefs
 public import CFSG.Quasithin.EmptyFaithful.S146F4
 public import CFSG.Quasithin.EmptyFaithful.S152N11
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.L32NLem14328e
 public import CFSG.Quasithin.H13.L32NLem14332g
 public import CFSG.Quasithin.H13.NQBlockSourceModule
@@ -97,33 +93,20 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Red
 public import CFSG.Quasithin.Vol2.Ch1EightFourChar2
 public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.He
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
-public import CFSG.Walter.PSL2Facts
 public import CFSG.YGroups.Y322Central
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate3006
 public import Certificates.Certificate3008
 public import Certificates.Certificate3063
@@ -132,6 +115,15 @@ public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate9130
 public import Certificates.Kernel.J4Count.Prim
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import Certificates.Certificate7014
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import CFSG.Walter.PSL2Facts.FieldAut
+public import Certificates.Certificate10017
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 
 public section
 
@@ -237,24 +229,9 @@ abbrev E16Body (G : Type) [Group G] (A : Subgroup G) : Prop :=
       ∀ i j, i ≠ j → ∀ x ∈ B, (∃ a ∈ A, x = k i * a * (k i)⁻¹) →
         (∃ a ∈ A, x = k j * a * (k j)⁻¹) → x = 1
 
-theorem comm_of_isElemAbelian {G : Type} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 theorem isElemAbelian_of_comm_pow {G : Type} [Group G] (p : ℕ) (E : Subgroup G)
     (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hp : ∀ x ∈ E, x ^ p = 1) : IsElemAbelian p E :=
   ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, hp⟩
-
-theorem isElemAbelian_map_hom {G H : Type} [Group G] [Group H] {p : ℕ} {E : Subgroup G}
-    (f : G →* H) (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  apply isElemAbelian_of_comm_pow
-  · intro x hx y hy
-    obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.mp hx
-    obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy
-    rw [← map_mul, ← map_mul, comm_of_isElemAbelian hE hx' hy']
-  · intro x hx
-    obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, hE.2 x' hx', map_one]
 
 theorem E16Body.of_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H) {A : Subgroup G}
     (h : E16Body H (A.map e.toMonoidHom)) : E16Body G A := by
@@ -265,7 +242,7 @@ theorem E16Body.of_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H) {A : Su
   have hBe : ∀ g : G, g ∈ B.map e.symm.toMonoidHom ↔ e g ∈ B := fun g => by
     rw [Subgroup.mem_map_equiv]
     simp
-  refine ⟨B.map e.symm.toMonoidHom, isElemAbelian_map_hom _ hB, ?_, ?_, ?_,
+  refine ⟨B.map e.symm.toMonoidHom, CFSG.LocalAnalysis.GLTheoremA.I142.isElemAbelian_map_of _ hB, ?_, ?_, ?_,
     fun i => e.symm (k i), ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective e.symm.injective]
     exact hBc
@@ -324,7 +301,7 @@ theorem rep_pc {p q : Nat} {g h : Equiv.Perm (Fin 42)} (hp : Cn p) (hq : Cn q)
     (hg : TabRep (unpack 42 6 p) g) (hh : TabRep (unpack 42 6 q) h) :
     TabRep (unpack 42 6 (pc42 p q)) (g * h) := by
   unfold pc42
-  rw [← CFSG.KC.L34KSnd.comp_unpack' hp hq]
+  rw [← CFSG.KD.LQT.HO.comp_unp hp hq]
   exact hg.comp hh
 
 theorem cn_pc {p q : Nat} (hp : Cn p) (hq : Cn q) : Cn (pc42 p q) :=
@@ -344,34 +321,22 @@ theorem pc_eq_iff {p q r s : Nat} {g h k l : Equiv.Perm (Fin 42)} (hp : Cn p) (h
     pc42 p q = pc42 r s ↔ g * h = k * l :=
   rep_eq (cn_pc hp hq) (cn_pc hr hs) (rep_pc hp hq hg hh) (rep_pc hr hs hk hl)
 
-theorem szOK42 : szOK 42 6 = true := by decide
-
-theorem cn_id : Cn (pidn 42 6) := CFSG.KC.L34KSnd.canon_pidn szOK42
-
-theorem rep_id : TabRep (unpack 42 6 (pidn 42 6)) (1 : Equiv.Perm (Fin 42)) := by
-  rw [← CFSG.KC.L34KSnd.idTab_unpack' szOK42]
-  exact TabRep.idTab
+theorem cn_id : Cn (pidn 42 6) := CFSG.KC.L34KSnd.canon_pidn CFSG.KC.L34Scan.hsz42
 
 theorem cn_S {s : Nat} (hs : s < 20160) : Cn (L34S.T s) := L34Cert.pinS.canon s hs
 
 theorem enumS_tabs : enumS.tabs = pts 42 6 20160 L34S.T := L34Cert.hS.1
 
-theorem rep_S {s : Nat} (hs : s < 20160) :
-    ∃ g ∈ S, TabRep (unpack 42 6 (L34S.T s)) g := by
-  apply enumerates_S.sound
-  rw [enumS_tabs]
-  exact mem_pts.2 ⟨s, hs, rfl⟩
-
 theorem centK_pt {n w N r m : Nat} {T I CT : Nat → Nat} (h : centK n w N T r m I CT = true) :
     ∀ k < m, ∃ j < N, CT k = T j := by
   intro k hk
   unfold centK at h
-  rw [CFSG.KC.BfsPin.strictB_app] at h
-  have h1 := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KC.L34KSnd.andB_iff.1 h).2 k hk
-  rw [CFSG.KC.BfsPin.strictB_app] at h1
-  obtain ⟨h2, h3⟩ := CFSG.KC.L34KSnd.andB_iff.1 h1
-  obtain ⟨-, h5⟩ := CFSG.KC.L34KSnd.andB_iff.1 h3
-  obtain ⟨-, h7⟩ := CFSG.KC.L34KSnd.andB_iff.1 h5
+  rw [CFSG.KS.Raw.strictB_eq] at h
+  have h1 := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KC.SortTree.andB_true_iff.1 h).2 k hk
+  rw [CFSG.KS.Raw.strictB_eq] at h1
+  obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h1
+  obtain ⟨-, h5⟩ := CFSG.KC.SortTree.andB_true_iff.1 h3
+  obtain ⟨-, h7⟩ := CFSG.KC.SortTree.andB_true_iff.1 h5
   exact ⟨I k, Nat.blt_eq.mp h2, Nat.eq_of_beq_eq_true h7⟩
 
 theorem cn_C1 {i : Nat} (hi : i < 64) : Cn (L34C1.P i) := by
@@ -548,7 +513,7 @@ theorem E16Body.of_packed {ET BT K : Nat → Nat} {BG : Array Tab}
   have hKp : ∀ i < 5, ∃ g ∈ S, TabRep (unpack 42 6 (K i)) g := fun i hi => by
     obtain ⟨s, hs, e⟩ := hKS i hi
     rw [← e]
-    exact rep_S hs
+    exact L34Gr.S_rep hs
   choose! kP hkPS hkPr using hKp
   obtain ⟨-, -, hgen⟩ := pin_facts hB
   have hBGp : ∀ j < BG.size, ∃ g ∈ S, TabRep BG[j]! g := fun j hj => by
@@ -557,7 +522,7 @@ theorem E16Body.of_packed {ET BT K : Nat → Nat} {BG : Array Tab}
     obtain ⟨a, ha, e⟩ := mem_pts.1 h
     obtain ⟨s, hs, e'⟩ := hBS a ha
     rw [← e, ← e']
-    exact rep_S hs
+    exact L34Gr.S_rep hs
   choose! gB hgBS hgBr using hBGp
   have hA0 : ∀ a ∈ {x : Equiv.Perm (Fin 42) | ∃ j < BG.size, x = gB j},
       ∃ j < BG.size, TabRep BG[j]! a := by
@@ -768,7 +733,7 @@ theorem E16Body_model
   obtain ⟨g, hg⟩ := model_inv_sub a (⟨r₁, r₁_mem_S⟩ : ↥S)
     ha2 ha1
     (Subtype.ext (by simpa using hr2P)) (fun h => hr1P (congrArg Subtype.val h))
-  have hA1 : IsElemAbelian 2 (A.map (MulAut.conj g).toMonoidHom) := isElemAbelian_map_hom _ hA
+  have hA1 : IsElemAbelian 2 (A.map (MulAut.conj g).toMonoidHom) := CFSG.LocalAnalysis.GLTheoremA.I142.isElemAbelian_map_of _ hA
   have hA1c : Nat.card ↥(A.map (MulAut.conj g).toMonoidHom) = 16 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact hc
@@ -782,7 +747,7 @@ theorem E16Body_model
     intro x hx y hy
     obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.1 hx
     obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.1 hy
-    exact congrArg Subtype.val (comm_of_isElemAbelian hA1 hx' hy')
+    exact congrArg Subtype.val (CFSG.LocalAnalysis.RankThreeUC.S15.tiPair_comm hA1 hx' hy')
   have hEsq : ∀ x ∈ (A.map (MulAut.conj g).toMonoidHom).map S.subtype, x * x = 1 := by
     intro x hx
     obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.1 hx
@@ -804,7 +769,7 @@ theorem E16Body_model
 theorem ktS16_model : KtS16 := by
   intro G0 _ _ hG0 A hA hc
   obtain ⟨e⟩ := nonempty_equiv_of_stated G0 hG0
-  have hA' : IsElemAbelian 2 (A.map e.toMonoidHom) := isElemAbelian_map_hom _ hA
+  have hA' : IsElemAbelian 2 (A.map e.toMonoidHom) := CFSG.LocalAnalysis.GLTheoremA.I142.isElemAbelian_map_of _ hA
   have hc' : Nat.card ↥(A.map e.toMonoidHom) = 16 := by
     rw [Subgroup.card_map_of_injective e.injective]
     exact hc

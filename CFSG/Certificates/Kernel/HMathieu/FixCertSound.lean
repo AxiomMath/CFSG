@@ -14,16 +14,8 @@ theorem linL_xor (M : List ℕ) : XorLin (linL M) := fun a b => by
   simp only [linL, actM_xor M a b]
   ac_rfl
 
-theorem xor_eq_zero_iff {a b : ℕ} : a ^^^ b = 0 ↔ a = b := by
-  constructor
-  · intro h
-    calc a = (a ^^^ b) ^^^ b := by rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-      _ = b := by rw [h, Nat.zero_xor]
-  · rintro rfl
-    exact Nat.xor_self a
-
 theorem linL_eq_zero_iff {M : List ℕ} {m : ℕ} : linL M m = 0 ↔ actM M m = m :=
-  xor_eq_zero_iff
+  Nat.xor_eq_zero_iff
 
 @[expose] def fixF (n : ℕ) (M : List ℕ) : Finset ℕ :=
   (Finset.range (2 ^ n)).filter fun m => actM M m = m

@@ -19,12 +19,6 @@ variable {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] [CharP K 3]
 include hf hK hσ
 
 omit hf [Finite K] [CharP K 3] hK hσ in
-private theorem pinnedX_mem_posUnipotent_caseB {γ : Fin TwistTag.D4.tag.rank → ℤ}
-    (hγ : IsRoot TwistTag.D4.tag γ) (hp : 0 < height γ) (c : K) :
-    pinnedX TwistTag.D4.tag K γ c ∈ posUnipotent TwistTag.D4.tag K :=
-  pinnedX_mem_rootSpan (S := {α | IsRoot TwistTag.D4.tag α ∧ 0 < height α}) ⟨hγ, hp⟩ c
-
-omit hf [Finite K] [CharP K 3] hK hσ in
 private theorem posUnipotent_le_borelGroup_caseB :
     posUnipotent TwistTag.D4.tag K ≤ borelGroup TwistTag.D4.tag K :=
   le_sup_right

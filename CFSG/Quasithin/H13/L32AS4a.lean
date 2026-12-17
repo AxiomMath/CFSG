@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6Nu
 public import CFSG.Quasithin.H13.L32A72d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -154,7 +155,7 @@ theorem exists_card_four_of_lt [Finite G] {B Y V₁ : Subgroup G} (hB : IsPGroup
   refine ⟨D, lt_of_le_of_ne hVD fun h => hm'V (h ▸ hm'D),
     sup_le (Subgroup.zpowers_le.mpr hm'Y) hVY, ?_, ?_⟩
   ·
-    have hprod := card_sup_mul_card_inf' hZV
+    have hprod := card_sup_mul_card_inf_of_normalizes hZV
     rw [← hD, hV₁] at hprod
     have hm'1 : m' ≠ 1 := fun h => hm'V (h ▸ V₁.one_mem)
     by_cases hsq : m' ^ 2 = 1

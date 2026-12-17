@@ -13,6 +13,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossReeF4Core
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldReeF4Core
 public import CFSG.LieType.SeitzGeneration.ExcParabolicTits
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.Reduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_4
 
 public section
 
@@ -97,7 +99,7 @@ private theorem outerPLayerAt_suzuki {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     simp [MulAut.congr_apply, MulAut.mul_apply]
   have hfixmap : fixSubgroup δ = (fixSubgroup x).map (MulAut.conj h).toMonoidHom := by
     rw [← hconj']
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr (MulAut.conj h) x
+    exact GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k (MulAut.conj h) x
   obtain ⟨y, hy, hyord⟩ := exists_orderOf_eq_prime_mem_fixSubgroup hp x hxp hpdvdM
   have hpfixx : p ∣ Nat.card (fixSubgroup x) := by
     have hord : p = orderOf (⟨y, hy⟩ : fixSubgroup x) := by
@@ -243,7 +245,7 @@ private theorem outerPLayerAt_reeF4 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hσp : σ ^ p = 1 := by
       obtain ⟨z, hz⟩ : ∃ z, (MulAut.conj y * ReeTag.F4.reeGammaFieldAut X m σ) ^ p =
           MulAut.conj z * ReeTag.F4.reeGammaFieldAut X m σ ^ p :=
-        ⟨_, CFSG.RankThree.PartOne.KE.conj_mul_pow_aut y (ReeTag.F4.reeGammaFieldAut X m σ) p⟩
+        ⟨_, conj_mul_pow_aut y (ReeTag.F4.reeGammaFieldAut X m σ) p⟩
       have h' : MulAut.conj 1 * ReeTag.F4.reeGammaFieldAut X m 1 =
           MulAut.conj z * ReeTag.F4.reeGammaFieldAut X m (σ ^ p) := by
         rw [map_one, hone, one_mul, hpow, ← hz, ← hxσ]
@@ -256,7 +258,7 @@ private theorem outerPLayerAt_reeF4 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact ⟨y, rfl⟩
     have hσ : orderOf σ = p := orderOf_eq_prime hσp hσ1
     obtain ⟨b, _, hkcard, hfixed⟩ :=
-      CFSG.HardMathSupport.Lang.Coordinator.largeRee_fixed_data_of_odd hX hp hp2 σ hσ
+      SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hX hp hp2 σ hσ
     set φ := ReeTag.F4.reeGammaFieldAut X m σ with hφ
     have hφpow : φ ^ p = 1 := by
       rw [hφ, ← hpow σ p, hσp, hone]

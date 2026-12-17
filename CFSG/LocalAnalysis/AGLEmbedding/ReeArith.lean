@@ -119,7 +119,7 @@ theorem card_sylow_of_card_ree {L : Type} [Group L] [Finite L] {n : ℕ} (hn : 1
   have hcard' : Nat.card L = 3 ^ (3 * n) * m := by
     rw [hcard, hm, ← pow_mul, mul_comm n 3, mul_assoc]
   rw [S.card_eq_multiplicity, hcard', Nat.factorization_mul (by positivity) hm0,
-    Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+    add_apply, Nat.factorization_pow, smul_apply,
     Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd hm3]
   simp
 

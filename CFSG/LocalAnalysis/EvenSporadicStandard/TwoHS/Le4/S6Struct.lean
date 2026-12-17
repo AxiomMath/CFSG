@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.Tight
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,8 +23,8 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.card_four_structure (h : StdHyp 
   classical
   obtain ⟨z, hz2, hZz⟩ := exists_map_center_eq_zpowers hZ
   have hzZ : z ∈ (center L).map L.subtype := hZz ▸ mem_zpowers z
-  have hzC : z ∈ centralizer (L : Set G) := ((map_center_eq_inf_centralizer L) ▸ hzZ).2
-  have hzL : z ∈ L := ((map_center_eq_inf_centralizer L) ▸ hzZ).1
+  have hzC : z ∈ centralizer (L : Set G) := ((center_map_subtype_eq_inf_centralizer L) ▸ hzZ).2
+  have hzL : z ∈ L := ((center_map_subtype_eq_inf_centralizer L) ▸ hzZ).1
   obtain ⟨S', hS'cyc, hzS'⟩ := h.exists_cyclic_sylow_mem hzC hz2
   have hE := h.centralizer_inf_centralizer_eq_map_sylow hzC hz2 S' hS'cyc hzS'
   have hCH : centralizer (L : Set G) ≤ centralizer ({z} : Set G) := fun c hc =>
@@ -69,11 +72,11 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.card_four_structure (h : StdHyp 
         _ = n * (z * (n⁻¹ * l * n)) * n⁻¹ := by rw [hz']
         _ = (n * z * n⁻¹) * l := by group
     have hnz : n * z * n⁻¹ ∈ (center L).map L.subtype := by
-      rw [map_center_eq_inf_centralizer]
+      rw [center_map_subtype_eq_inf_centralizer]
       refine ⟨(mem_normalizer_iff.1 hn z).1 hzL, mem_centralizer_iff.2 fun l hl => ?_⟩
       exact hcomm l hl
     rw [hZz] at hnz
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz2 hnz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz2 hnz with h1 | h1
     · exfalso
       have : z = 1 := by
         have h2 : n⁻¹ * (n * z * n⁻¹) * n = z := by group

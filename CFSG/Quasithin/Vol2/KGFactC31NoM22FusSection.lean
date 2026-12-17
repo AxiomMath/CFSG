@@ -2,71 +2,15 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31NoM22FusBurnside
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 open scoped Pointwise
 
 namespace CFSG.Quasithin.KGC31
-
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} {x : G} {r : ℕ}
-    (hx : x ^ (p ^ r) = 1) : IsPGroup p (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨r, ?_⟩
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, hx, one_zpow]
-
-theorem normalizer_of_conj_le {K : Type*} [Group K] [Finite K] (H : Subgroup K) (b : K)
-    (hb : ∀ h ∈ H, b * h * b⁻¹ ∈ H) : b ∈ Subgroup.normalizer (H : Set K) := by
-  have hpow : ∀ t : ℕ, ∀ h ∈ H, b ^ t * h * (b ^ t)⁻¹ ∈ H := by
-    intro t
-    induction t with
-    | zero => intro h hh; simpa using hh
-    | succ t ih =>
-      intro h hh
-      rw [show b ^ (t + 1) * h * (b ^ (t + 1))⁻¹ = b * (b ^ t * h * (b ^ t)⁻¹) * b⁻¹ by
-        rw [pow_succ']; group]
-      exact hb _ (ih h hh)
-  have hb1 : b ^ (orderOf b - 1) = b⁻¹ := by
-    apply eq_inv_of_mul_eq_one_left
-    rw [← pow_succ, Nat.sub_add_cancel (orderOf_pos b), pow_orderOf_eq_one]
-  have hinv : ∀ h ∈ H, b⁻¹ * h * b⁻¹⁻¹ ∈ H := by
-    intro h hh
-    have := hpow (orderOf b - 1) h hh
-    rwa [hb1] at this
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact hb h hh
-  · intro hh
-    have := hinv _ hh
-    simpa [mul_assoc] using this
-
-theorem normalizer_map_subtype {G : Type*} [Group G] {A : Subgroup G} {Q : Subgroup A} {x : A}
-    (hx : x ∈ Subgroup.normalizer (Q : Set A)) :
-    (x : G) ∈ Subgroup.normalizer ((Subgroup.map A.subtype Q : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨x * z * x⁻¹, (Subgroup.mem_normalizer_iff.1 hx z).1 hz, ?_⟩
-    simp
-  · intro hw
-    obtain ⟨z, hz, hzw⟩ := Subgroup.mem_map.1 hw
-    have hmem : x⁻¹ * z * x ∈ Q := by
-      refine (Subgroup.mem_normalizer_iff.1 hx (x⁻¹ * z * x)).2 ?_
-      rw [show x * (x⁻¹ * z * x) * x⁻¹ = z by group]
-      exact hz
-    refine Subgroup.mem_map.2 ⟨x⁻¹ * z * x, hmem, ?_⟩
-    have hzw' : (z : G) = (x : G) * w * (x : G)⁻¹ := by
-      rw [← hzw]
-      rfl
-    simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [hzw']
-    group
 
 theorem frattini_elem {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
     (H : Subgroup K) (b : K) (hb : ∀ h ∈ H, b * h * b⁻¹ ∈ H)
@@ -82,7 +26,7 @@ theorem frattini_elem {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
     apply Subtype.ext
     apply Subtype.ext
     simp [hqNq, hqr]
-  obtain ⟨P, hPle⟩ := (isPGroup_zpowers_of_pow_eq_one hqNpow).exists_le_sylow
+  obtain ⟨P, hPle⟩ := (e34_pGroup_zpowers hqNpow).exists_le_sylow
   have hqP : qN ∈ (P : Subgroup ↥(H.subgroupOf (Subgroup.normalizer (H : Set K)))) :=
     hPle (Subgroup.mem_zpowers qN)
   have hfr := Sylow.normalizer_sup_eq_top P
@@ -101,7 +45,7 @@ theorem frattini_elem {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
   · refine Subgroup.mem_map.2 ⟨(H.subgroupOf (Subgroup.normalizer (H : Set K))).subtype qN,
       Subgroup.mem_map.2 ⟨qN, hqP, rfl⟩, ?_⟩
     exact hqNq
-  · exact normalizer_map_subtype hx'
+  · exact coe_mem_normalizer_map hx'
   · exact Subgroup.mem_subgroupOf.1 hy'
 
 theorem exists_pPart_of_orderOf {K X : Type*} [Group K] [Finite K] [Group X] {p : ℕ}
@@ -148,7 +92,7 @@ theorem section_fusion {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   have hqH : q₀ ∈ H := (memH q₀).2 (by rw [hq₀]; exact Subgroup.mem_zpowers _)
   obtain ⟨Q, hQp, hq₀Q, x, y, hxN, hyH, hbxy⟩ := frattini_elem H b hb q₀ hqH r hqr
   have hQG : IsPGroup p (Subgroup.map A.subtype Q) := hQp.map A.subtype
-  have hxG := normalizer_map_subtype hxN
+  have hxG := coe_mem_normalizer_map hxN
   have hq₀G : (q₀ : G) ∈ Subgroup.map A.subtype Q := Subgroup.mem_map.2 ⟨q₀, hq₀Q, rfl⟩
   have key := pow_centralizes_pgroup P hP hm (Subgroup.map A.subtype Q) hQG (x : G) hxG
     (q₀ : G) hq₀G

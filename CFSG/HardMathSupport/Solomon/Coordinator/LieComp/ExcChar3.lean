@@ -28,7 +28,7 @@ theorem excChar3Export_of_outer (hQ : YS08.LieQ.LieQConstrainedInner 3)
     obtain ⟨x, hx, hx3, hx1⟩ :=
       CFSG.HardMathSupport.Dickson.SuzukiReeB.exists_eq_conj_of_mem_range
         (b3Lie_center_eq_bot hna) ⟨t, rfl⟩ hβ hβ1
-    have hS : IsChevOfChar 3 S := ⟨idx, YS08.isChevIndexOfChar_of_lieIndexChar_eq h3, he⟩
+    have hS : IsChevOfChar 3 S := ⟨idx, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' h3, he⟩
     rw [hx]
     exact Or.inr (noThreeComponents_of_conj hQ hs hna hS hx1 hx3)
   · exact hO S hs hna idx hF h3 he β hβ fun a h => hin ⟨a, h⟩

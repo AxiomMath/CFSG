@@ -4,6 +4,12 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Statements
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.GlueLib
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,9 +34,9 @@ theorem comp_pRank (h : Std4r1 G z S K F) : pRank 2 ↥K = 1 := h.comp_rigid.2
 
 theorem orderOf_z (h : Std4r1 G z S K F) : orderOf z = 2 := h.classical.1
 
-theorem z_sq (h : Std4r1 G z S K F) : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two h.orderOf_z
+theorem z_sq (h : Std4r1 G z S K F) : z * z = 1 := mul_self_of_orderOf_eq_two h.orderOf_z
 
-theorem z_ne (h : Std4r1 G z S K F) : z ≠ 1 := ne_one_of_orderOf_eq_two h.orderOf_z
+theorem z_ne (h : Std4r1 G z S K F) : z ≠ 1 := fendel_ne_one h.orderOf_z
 
 theorem rigidProduct_eq (h : Std4r1 G z S K F) : rigidProduct z = K := by
   unfold rigidProduct; rw [h.comps, sSup_singleton]
@@ -58,11 +64,11 @@ theorem z_cent (h : Std4r1 G z S K F) {s : G} (hs : s ∈ S) : z * s = s * z :=
 
 theorem z_mem_S (h : Std4r1 G z S K F) : z ∈ S := by
   obtain ⟨P', hP', hzP'⟩ := M.exists_syl2In_ge (M.isPGroup_zpowers_of_sq h.z_sq h.z_ne)
-    (zpowers_le.2 (M.z_mem_centralizer (z := z)))
+    (zpowers_le.2 (t_mem_C (t := z)))
   obtain ⟨c, hc, hcP⟩ := h.syl_C.exists_conj hP'
   have hzP : z ∈ P' := hzP' (mem_zpowers z)
   rw [hcP, M.mem_cj] at hzP
-  have : c * z * c⁻¹ = z := by rw [M.centralizer_comm hc]; group
+  have : c * z * c⁻¹ = z := by rw [commute_t_of_mem_C hc]; group
   rwa [this] at hzP
 
 theorem S_top (h : Std4r1 G z S K F) : M.Syl2In S ⊤ := by
@@ -98,7 +104,7 @@ theorem O_odd_core (_h : Std4r1 G z S K F) : M.IsOddCore K (pPrimeCoreOf 2 K) :=
   isOddCore_pPrimeCoreOf K
 
 theorem S_inf_O (h : Std4r1 G z S K F) : S ⊓ pPrimeCoreOf 2 K = ⊥ :=
-  M.inf_eq_bot_of_pgroup_odd h.S_pgroup h.O_odd_core.odd
+  RankThree.OddKernel.inf_eq_bot_of_odd h.S_pgroup h.O_odd_core.odd
 
 theorem comm_PQ (h : Std4r1 G z S K F) {p q : G} (hp : p ∈ S ⊓ K) (hq : q ∈ S ⊓ cSec K) :
     p * q = q * p := by
@@ -127,8 +133,8 @@ theorem inv_zStarK (h : Std4r1 G z S K F) {w : G} (hw : w ∈ zStar K) (hw2 : w 
   obtain ⟨c, hc, hcW⟩ := hb'.exists_conj hW
   have hcC : c ∈ centralizer ({z} : Set G) := h.K_le_C hc.1
   have hwW' : w ∈ W := hwW (mem_zpowers w)
-  rw [hcW, M.cj_zpowers_of_comm h.z_sq (M.centralizer_comm hcC)] at hwW'
-  rcases (M.mem_zpowers_of_sq h.z_sq).1 hwW' with h1 | h1
+  rw [hcW, M.cj_zpowers_of_comm h.z_sq (commute_t_of_mem_C hcC)] at hwW'
+  rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 hwW' with h1 | h1
   · exact absurd h1 hw1
   · exact h1
 
@@ -153,7 +159,7 @@ theorem S_inf_zStar (h : Std4r1 G z S K F) (hII : II4_4_4_center) :
   have hle : zpowers z ≤ S ⊓ zStar K := zpowers_le.2 hzmem
   have heq : zpowers z = S ⊓ zStar K := by
     apply Subgroup.eq_of_le_of_card_ge hle
-    rw [hcard, M.card_zpowers_of_sq h.z_sq h.z_ne]
+    rw [hcard, card_zpowers_of_sq h.z_sq h.z_ne]
   exact ⟨heq.symm, hzmem.2.1⟩
 
 theorem z_mem_K (h : Std4r1 G z S K F) (hII : II4_4_4_center) : z ∈ K := (h.S_inf_zStar hII).2
@@ -169,11 +175,11 @@ theorem PQ_inf (h : Std4r1 G z S K F) (hII : II4_4_4_center) {x : G} (hxP : x �
     (hxQ : x ∈ S ⊓ cSec K) : x = 1 ∨ x = z := by
   have : x ∈ S ⊓ zStar K := ⟨hxP.1, hxP.2, hxQ.2⟩
   rw [(h.S_inf_zStar hII).1] at this
-  exact (M.mem_zpowers_of_sq h.z_sq).1 this
+  exact (mem_zpowers_iff_of_mul_self h.z_sq).1 this
 
 theorem P_inv (h : Std4r1 G z S K F) (hII : II4_4_4_center) {x : G} (hx : x ∈ S ⊓ K)
     (hx2 : x * x = 1) : x = 1 ∨ x = z := by
-  have hcomm : x * z = z * x := M.centralizer_comm (h.K_le_C hx.2)
+  have hcomm : x * z = z * x := commute_t_of_mem_C (h.K_le_C hx.2)
   rcases rk1_of_pRank_one h.comp_pRank x hx.2 z (h.z_mem_K hII) hx2 h.z_sq hcomm with h1 | h1 | h1
   · exact Or.inl h1
   · exact absurd h1 h.z_ne

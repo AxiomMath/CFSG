@@ -201,7 +201,7 @@ theorem natVecG_commutator_ne_zero (h466a : I466a) (h467 : I467) (d : X3Data c �
     natVecG d.lh.nat ⁅z₁, (E : (puAmalgam c.pu.le).Universal)⁻¹ * z₁ * E⁆ 2 ≠ 0 := by
   have hz₁V : z₁ ∈ Vv (puAmalgam c.pu.le) α := d.zγVα hz₁
   obtain ⟨x, hx, hxQ⟩ := Set.not_subset.mp hle
-  rw [SetLike.mem_coe, zm_smul, mem_map_conj] at hx
+  rw [SetLike.mem_coe, zm_smul, mem_map_conj_iff'] at hx
   have hxV : x ∈ Vv (puAmalgam c.pu.le) α := by
     have h1 := (Subgroup.mem_normalizer_iff.mp (d.lh.vN hg) _).mp (d.zγVα hx)
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group

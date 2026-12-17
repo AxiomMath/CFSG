@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairHul
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPointGroupCoset
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPointGroupDegree
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPointGroupSylow
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -33,12 +35,6 @@ theorem odd_suzuki_norm {q : ℕ} (hq : Even q) : Odd (q ^ 2 - q + 1) := by
   have h1 : Even (q ^ 2 - q) :=
     (Nat.even_sub hle).mpr ⟨fun _ => hq, fun _ => (Nat.even_pow' two_ne_zero).mpr hq⟩
   exact h1.add_one
-
-omit [Finite G] in
-theorem relIndex_map_subtype {J : Subgroup G} (P : Subgroup J) :
-    (P.map J.subtype).relIndex J = P.index := by
-  change ((P.map J.subtype).subgroupOf J).index = _
-  rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective J.subtype_injective]
 
 theorem point_root_conj_mem
     {H : Subgroup G} {z : G} (h : MinimalInvolutionPointLocalFailure H z)

@@ -82,7 +82,7 @@ theorem le_rankTwoSpan_of_mem_omegaStarTwoD (hΩ : InClass p f Ω) (hF : FrameSi
   have hconj := hΩ.conjInvariant
   have hLa' := isClassicalMember_conj_inv hLa
   have hmem : conjSub h⁻¹ L ∈ centralizingMembers Ω {a} :=
-    ⟨hconj _ _ hLΩ, le_centralizer hLa'⟩
+    ⟨hconj _ _ hLΩ, RouteD.le_centralizer_of_isClassicalMember hLa'⟩
   have hY : conjSub h⁻¹ L ≤ rankTwoSpan A :=
     (le_centralizingLayer hmem).trans (centralizingLayer_le_rankTwoSpan hconj hF.elem hF.card haA
       (hF.generation a haA ⟨K, hK, hKa⟩))

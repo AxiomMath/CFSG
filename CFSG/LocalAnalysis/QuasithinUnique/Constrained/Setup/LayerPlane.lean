@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerInvarian
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerPlaneAux
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddModule
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -70,12 +72,12 @@ theorem coprime_AN : Nat.Coprime (Nat.card A) (Nat.card N) := by
   exact Nat.Coprime.pow_left n (Nat.coprime_two_left.2 h.N_odd)
 
 omit [CharP k 2] [Finite V] in
-theorem L_le_N : ⁅N, A⁆ ≤ N := commutator_le_left h.A_le_normalizer_N
+theorem L_le_N : ⁅N, A⁆ ≤ N := comm_le_of_le_normalizer h.A_le_normalizer_N
 
 omit [CharP k 2] [Finite V] in
 theorem A_le_normalizer_L :
     A ≤ Subgroup.normalizer ((⁅N, A⁆ : Subgroup (V ≃ₗ[k] V)) : Set (V ≃ₗ[k] V)) :=
-  le_normalizer_commutator h.A_le_normalizer_N
+  AGLEmbedding.le_normalizer_commutator_of_le_normalizer h.A_le_normalizer_N
 
 omit [CharP k 2] in
 theorem comm_comm : ⁅⁅N, A⁆, A⁆ = ⁅N, A⁆ :=

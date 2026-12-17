@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL36HomA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -10,7 +12,7 @@ open Certificates.FzJ36 CFSG.ComponentClassification.AschbacherTheorem5.DeltaLoc
 
 variable {G : Type} [Group G] {t x₁ x₂ lam : G} {T₂ : Subgroup G} {a₁₂ a₂₂ a₃₂ : G}
 
-private theorem fzl_q8Hom_mem {p q : G} (hpq : IsQ8Pair p q) (hp : p ∈ T₂) (hq : q ∈ T₂)
+public theorem fzl_q8Hom_mem {p q : G} (hpq : IsQ8Pair p q) (hp : p ∈ T₂) (hq : q ∈ T₂)
     (r : Q8) : q8Hom hpq r ∈ T₂ := by
   cases r with
   | a i => change p ^ i.val ∈ T₂; exact T₂.pow_mem hp _
@@ -19,7 +21,7 @@ private theorem fzl_q8Hom_mem {p q : G} (hpq : IsQ8Pair p q) (hp : p ∈ T₂) (
 private theorem fzl_lamHom_mem (hsh : FzSpShape t x₁ x₂ lam T₂ a₁₂ a₂₂ a₃₂)
     (e : Multiplicative (ZMod 2)) : fzl_lamHom lam hsh.lam_sq e ∈ T₂ := by
   have hlam : lam ∈ T₂ := by rw [hsh.gen]; exact Subgroup.subset_closure (by simp)
-  rcases fzl_forall_eq e with rfl | rfl
+  rcases zmodTwo_cases e with rfl | rfl
   · rw [fzl_lamHom_one]; exact T₂.one_mem
   · rw [fzl_lamHom_gen]; exact hlam
 

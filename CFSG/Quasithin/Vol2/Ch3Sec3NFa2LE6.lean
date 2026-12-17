@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2E6
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2KTC
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -23,7 +24,7 @@ theorem A2Cfg.normalizer_Z_le_normalizer_K0 (h36 : A36ForSQTK)
   have hZT : a2Z T ≤ T := (Subgroup.closure_le _).2 fun _ hz => hz.1.1
   have hP2 : IsPGroup 2 (a2Z T) := c.nf.hyp.sylow.1.to_le hZT
   have hloc : IsTwoLocal (Subgroup.normalizer (a2Z T : Set G)) := ⟨a2Z T, hZ0, hP2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hG2 : a2G2 K T ≤ Subgroup.centralizer (a2Z T : Set G) := c.G2_le_centralizer_Z h36
   have hKT : K ⊔ T ≤ Subgroup.normalizer (a2Z T : Set G) :=
     ((sup_le ((le_conjClosure K T).trans le_sup_left) le_sup_right).trans hG2).trans
@@ -48,9 +49,9 @@ theorem A2Cfg.TC_le_kerAct_K0 (_c : A2Cfg G T M L D H K q) :
     have e : x * k * x⁻¹ * k⁻¹ = x * (k * x⁻¹ * k⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _ hx
-      (conj_mem_pCoreOf_of_mem_normalizer (Subgroup.le_normalizer hkG) ((a2TC K T).inv_mem hx))
+      (EvenSporadicStandard.HNRecog.Section3.mem_pCoreOf_conj (Subgroup.le_normalizer hkG) ((a2TC K T).inv_mem hx))
   have hXN : a2K0 K T ≤ Subgroup.normalizer ((a2K0 K T ⊓ a2TC K T : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (fun y hy => le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hy))
   have hXle : a2K0 K T ⊓ a2TC K T ≤ a2N0 K T :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left hXN
@@ -84,7 +85,7 @@ theorem A2Cfg.K0_inf_kerAct_le_TC (h37 : A37ForSQTKCat)
     intro J hJ
     refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
       ((pCoreOf_isPGroup 2 _).to_le inf_le_right)
-    exact F7.le_normalizer_inf Subgroup.le_normalizer
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (fun y hy => le_normalizer_pCoreOf 2 _ (hJ hy))
   have hxK : x ∈ kerAct K := by
     refine mem_kerAct.mpr ⟨hK0N hxK0, fun k hk => ?_⟩
@@ -144,7 +145,7 @@ theorem leaf_E6ii_of (h36 : A36ForSQTK)
     have e : y⁻¹ * (y * d * y⁻¹) * y⁻¹⁻¹ = d := by group
     rwa [e] at h2
   have hconjK0 : conjSub (g : G) (a2K0 K T) = a2K0 K T :=
-    F7.conjSub_eq_of_mem_normalizer hgK0
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' hgK0
   have hGγeq : conjSub (g : G) (a2G2 K T) = a2K0 K T ⊔ conjSub (g : G) T := by
     show (a2K0 K T ⊔ T).map _ = _
     rw [Subgroup.map_sup]

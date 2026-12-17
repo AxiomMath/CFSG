@@ -15,7 +15,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -82,7 +81,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -137,15 +135,11 @@ theorem twF4_le {e k : ℕ} (he : 1 ≤ e) (hk : (k ∣ 2 * (e * 6) ∧ ¬ k ∣
     (k ∣ 2 * (e * 3) ∧ ¬ k ∣ e * 3) ∨ k ∣ e) : k ≤ 2 * (e * 6) := by
   rcases hk with ⟨h, -⟩ | h | ⟨h, -⟩ | h <;> exact le_of_dvd_le (by positivity) (by omega) h
 
-theorem not_two_mul_dvd {a : ℕ} (ha : 0 < a) : ¬ 2 * a ∣ a := fun h => by
-  have := Nat.le_of_dvd ha h
-  omega
-
 theorem twE6_top {e : ℕ} (he : 1 ≤ e) : 2 * (e * 9) ∣ e * 12 ∨
     (2 * (e * 9) ∣ 2 * (e * 9) ∧ ¬ 2 * (e * 9) ∣ e * 9) ∨ 2 * (e * 9) ∣ e * 8 ∨
     2 * (e * 9) ∣ e * 6 ∨ (2 * (e * 9) ∣ 2 * (e * 5) ∧ ¬ 2 * (e * 9) ∣ e * 5) ∨
     2 * (e * 9) ∣ e * 2 :=
-  Or.inr (Or.inl ⟨dvd_rfl, not_two_mul_dvd (by positivity)⟩)
+  Or.inr (Or.inl ⟨dvd_rfl, CFSG.SeitzReduction.F4Pilot.EvenExc.not_two_mul_dvd_self (by positivity)⟩)
 
 theorem triD4_top {e : ℕ} (he : 1 ≤ e) :
     (e * 12 ∣ e * 12 ∧ ¬ e * 12 ∣ e * 4) ∨ e * 12 ∣ e * 6 ∨ e * 12 ∣ e * 2 :=
@@ -154,7 +148,7 @@ theorem triD4_top {e : ℕ} (he : 1 ≤ e) :
 theorem twF4_top {e : ℕ} (he : 1 ≤ e) : (2 * (e * 6) ∣ 2 * (e * 6) ∧ ¬ 2 * (e * 6) ∣ e * 6) ∨
     2 * (e * 6) ∣ e * 4 ∨ (2 * (e * 6) ∣ 2 * (e * 3) ∧ ¬ 2 * (e * 6) ∣ e * 3) ∨
     2 * (e * 6) ∣ e :=
-  Or.inl ⟨dvd_rfl, not_two_mul_dvd (by positivity)⟩
+  Or.inl ⟨dvd_rfl, CFSG.SeitzReduction.F4Pilot.EvenExc.not_two_mul_dvd_self (by positivity)⟩
 
 open CFSG.SeitzReduction.F4Pilot in
 theorem ordE6_ne_ordF4 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) : ordE6 (2 ^ a) ≠ ordF4 (2 ^ b) := by
@@ -436,7 +430,7 @@ theorem ggMarkTypeDetAt_classical {lab : LargeEvenLabel} (hc : markChar lab = 2)
       t = .POmegaMinus ∨ t = .E7) : GGMarkTypeDetAt lab t := by
   intro X _ n f hadm hrk hM hX
   have hX' := lieModel_of_markedModel hc hX
-  have hadm' := CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hX'
+  have hadm' := LieModel.admissible hX'
   suffices h : markTag lab = t ∧ markRank lab = n ∧ markDeg lab = f from
     ⟨h.1, h.2.1, hc, h.2.2⟩
   rcases ht with rfl | rfl | rfl | rfl | rfl | rfl

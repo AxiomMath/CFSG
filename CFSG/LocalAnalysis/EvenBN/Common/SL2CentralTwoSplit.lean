@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.SL2CentrallyClosed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.LieType.Steinberg.Adjoint.RankOne
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,91 +18,23 @@ namespace SL2Split
 
 variable {k : Type} [Field k]
 
-theorem sl2_eq_upper_lower_upper (s : Matrix.SpecialLinearGroup (Fin 2) k)
-    (h : (s : Matrix (Fin 2) (Fin 2) k) 1 0 ≠ 0) :
-    s = sl2Upper (((s : Matrix (Fin 2) (Fin 2) k) 0 0 - 1) / (s : Matrix (Fin 2) (Fin 2) k) 1 0) *
-      sl2Lower ((s : Matrix (Fin 2) (Fin 2) k) 1 0) *
-      sl2Upper (((s : Matrix (Fin 2) (Fin 2) k) 1 1 - 1) / (s : Matrix (Fin 2) (Fin 2) k) 1 0) := by
-  have hdet := s.2
-  rw [Matrix.det_fin_two] at hdet
-  ext x y
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower]
-  fin_cases x <;> fin_cases y
-  · simp [Matrix.mul_apply, Fin.sum_univ_two]
-    field_simp
-    ring
-  · simp [Matrix.mul_apply, Fin.sum_univ_two]
-    field_simp
-    linear_combination (-1 : k) * hdet
-  · simp [Matrix.mul_apply, Fin.sum_univ_two]
-  · simp [Matrix.mul_apply, Fin.sum_univ_two]
-    field_simp
-    ring
-
-theorem sl2_eq_prod (s : Matrix.SpecialLinearGroup (Fin 2) k) :
-    ∃ e a b c : k, s = sl2Lower e * sl2Upper a * sl2Lower b * sl2Upper c := by
-  have hlow0 : sl2Lower (0 : k) = 1 := by
-    ext x y
-    fin_cases x <;> fin_cases y <;> rfl
-  by_cases h : (s : Matrix (Fin 2) (Fin 2) k) 1 0 = 0
-  · set s' := sl2Lower (1 : k) * s with hs'_def
-    have hdet := s.2
-    rw [Matrix.det_fin_two, h, mul_zero, sub_zero] at hdet
-    have h' : (s' : Matrix (Fin 2) (Fin 2) k) 1 0 ≠ 0 := by
-      simp only [s', Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, Matrix.mul_apply,
-        Fin.sum_univ_two]
-      simp [h]
-      exact left_ne_zero_of_mul_eq_one hdet
-    have hs' := sl2_eq_upper_lower_upper s' h'
-    refine ⟨-1, ((s' : Matrix (Fin 2) (Fin 2) k) 0 0 - 1) / (s' : Matrix (Fin 2) (Fin 2) k) 1 0,
-      (s' : Matrix (Fin 2) (Fin 2) k) 1 0,
-      ((s' : Matrix (Fin 2) (Fin 2) k) 1 1 - 1) / (s' : Matrix (Fin 2) (Fin 2) k) 1 0, ?_⟩
-    rw [mul_assoc, mul_assoc, ← mul_assoc (sl2Upper _), ← hs', hs'_def, ← mul_assoc,
-      show sl2Lower (-1 : k) * sl2Lower 1 = 1 by
-        ext x y
-        fin_cases x <;> fin_cases y <;> simp [Matrix.mul_apply, Fin.sum_univ_two, coe_sl2Lower],
-      one_mul]
-  · refine ⟨0, ((s : Matrix (Fin 2) (Fin 2) k) 0 0 - 1) / (s : Matrix (Fin 2) (Fin 2) k) 1 0,
-      (s : Matrix (Fin 2) (Fin 2) k) 1 0,
-      ((s : Matrix (Fin 2) (Fin 2) k) 1 1 - 1) / (s : Matrix (Fin 2) (Fin 2) k) 1 0, ?_⟩
-    rw [hlow0, one_mul]
-    exact sl2_eq_upper_lower_upper s h
-
-theorem sl2Rels_sub_eq_top : (sl2Rels k).sub = ⊤ := by
-  rw [eq_top_iff]
-  intro s _
-  obtain ⟨e, a, b, c, rfl⟩ := sl2_eq_prod s
-  exact mul_mem (mul_mem (mul_mem ((sl2Rels k).y_mem_sub e) ((sl2Rels k).x_mem_sub a))
-    ((sl2Rels k).y_mem_sub b)) ((sl2Rels k).x_mem_sub c)
-
 end SL2Split
 
 variable {k : Type} [Field k] [Finite k]
 
-theorem exists_section_of_central_sl2 (hk : 5 ≤ Nat.card k) (hk9 : Nat.card k ≠ 9)
-    {E : Type*} [Group E] {π : E →* SpecialLinearGroup (Fin 2) k} (hπ : Function.Surjective π)
-    (hcen : π.ker ≤ Subgroup.center E) :
-    ∃ σ : SpecialLinearGroup (Fin 2) k →* E, ∀ g, π (σ g) = g := by
-  obtain ⟨u, hu0, hu1⟩ := exists_sq_ne_one hk
-  obtain ⟨φ, hφ⟩ := (sl2Rels k).exists_section_of_central (by omega) hk9 hu0 hu1 sl2_cells_one
-    sl2_cells_two hπ hcen
-  let e : SpecialLinearGroup (Fin 2) k ≃* (sl2Rels k).sub :=
-    Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr SL2Split.sl2Rels_sub_eq_top.symm)
-  exact ⟨φ.comp e.toMonoidHom, fun g => hφ (e g)⟩
-
 theorem commutator_inf_ker_eq_bot_sl2 (hk : 5 ≤ Nat.card k) (hk9 : Nat.card k ≠ 9)
     {E : Type*} [Group E] {π : E →* SpecialLinearGroup (Fin 2) k} (hπ : Function.Surjective π)
     (hcen : π.ker ≤ Subgroup.center E) : commutator E ⊓ π.ker = ⊥ := by
-  obtain ⟨σ, hσ⟩ := exists_section_of_central_sl2 hk hk9 hπ hcen
+  obtain ⟨σ, hσ⟩ := CentralExt.SL2Closed.sl2_exists_section_of_central hk hk9 hπ hcen
   have hz : ∀ u : E, (σ (π u))⁻¹ * u ∈ π.ker := fun u => by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hσ, inv_mul_cancel]
   have hdec : ∀ u : E, u = σ (π u) * ((σ (π u))⁻¹ * u) := fun u => by group
   have hcomm : ∀ u v : E, ⁅u, v⁆ ∈ σ.range := fun u v => by
     have e1 : ⁅u, v⁆ = ⁅σ (π u), σ (π v)⁆ := by
       conv_lhs => rw [hdec u, hdec v]
-      rw [CFSG.LieType.Steinberg.CentralExt.TorusLift.commutatorElement_mul_central_left
+      rw [commutatorElement_mul_center_left
           (hcen (hz u)),
-        CFSG.LieType.Steinberg.CentralExt.TorusLift.commutatorElement_mul_central_right
+        commutator_mul_central_right
           (hcen (hz v))]
     rw [e1, ← map_commutatorElement]
     exact ⟨_, rfl⟩

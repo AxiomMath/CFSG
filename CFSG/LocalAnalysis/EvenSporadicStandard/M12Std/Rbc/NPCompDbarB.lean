@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPCompBurnside
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPCompConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPCompDbarA
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -96,25 +97,6 @@ theorem card_inf_centralizer_h₀_le_two [Finite K] (e : ↥A ≃* alternatingGr
       exact hcard_sup_le
     omega
   exact hT_le
-
-private theorem map_centralizer_singleton_subtype {K : Type*} [Group K] {H : Subgroup K} {g : K}
-    (hg : g ∈ H) :
-    (centralizer ({(⟨g, hg⟩ : ↥H)} : Set ↥H)).map H.subtype =
-      H ⊓ centralizer ({g} : Set K) := by
-  ext x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    exact Subgroup.mem_inf.mpr ⟨y.2, by
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy)⟩
-  · intro hx
-    obtain ⟨hxH, hxg⟩ := Subgroup.mem_inf.mp hx
-    rw [Subgroup.mem_map]
-    refine ⟨⟨x, hxH⟩, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxg)
 
 private theorem card_centralizer_singleton_subtype {K : Type*} [Group K] {H : Subgroup K} {g : K}
     (hg : g ∈ H) :

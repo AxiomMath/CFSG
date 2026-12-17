@@ -11,12 +11,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
-omit [Finite G] in
-private theorem nineThree_conj_sup_twelve (P Q : Subgroup G) (g : G) :
-    conjSubgroup (P ⊔ Q) g = conjSubgroup P g ⊔ conjSubgroup Q g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_sup _ _ _
-
 namespace Nine3Choice
 
 theorem nine_twelve_Ig_A (hc : Nine3Choice V T A K S X p g x) :
@@ -78,7 +72,7 @@ theorem nine_twelve_H_le_normalizer (_hc : Nine3Choice V T A K S X p g x)
       exact (nineI V K ⊔ conjSubgroup (nineI V K) g).mul_mem
         (Subgroup.mem_sup_left hinv) (Subgroup.mem_sup_right hu')
     show conjSubgroup (nineI V K ⊔ conjSubgroup (nineI V K) g) h ≤ nineI0 V K g
-    rw [nineThree_conj_sup_twelve, hIN]
+    rw [nineThree_conj_sup, hIN]
     exact sup_le le_sup_left hIg_le
   intro h hh
   have h1 := key h hh

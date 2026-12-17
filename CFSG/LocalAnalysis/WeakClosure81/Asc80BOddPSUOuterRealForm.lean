@@ -191,7 +191,7 @@ theorem exists_real_form (h : UnitaryFieldData p f K) (hn : n ≠ 0)
   obtain ⟨ε, hεne, hεbar⟩ : ∃ ε : K, ε ≠ 0 ∧ h.bar ε = d * ε := by
     rcases hd with rfl | rfl
     · exact ⟨1, one_ne_zero, by rw [map_one, one_mul]⟩
-    · obtain ⟨t, ht0, ht⟩ := OddUnitaryInvolutionSylow.exists_bar_eq_neg h
+    · obtain ⟨t, ht0, ht⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
       exact ⟨t, ht0, by rw [ht, neg_one_mul]⟩
   let G : Matrix (Fin n) (Fin n) K := ε⁻¹ • Q
   have hGdef : G = ε⁻¹ • Q := rfl

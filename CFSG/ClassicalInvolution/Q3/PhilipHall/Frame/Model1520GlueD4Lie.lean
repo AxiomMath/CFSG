@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520GlueD4
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520GluePSULie
 public import CFSG.ClassicalInvolution.ModelFacts.TG3OrthTags
 public import CFSG.ClassicalInvolution.ModelFacts.TG3Models
+import CFSG.Shared.ClassicalInvolution.Asc77.AscIH8Bridge
 
 public section
 
@@ -101,7 +102,7 @@ theorem model1520_of_modelUniv_member_d4 (tag : StatedLieTag) (n : ℕ)
   have hfin : Finite (Generic.modelUniv tag n 3 1 Nat.prime_three).K :=
     ModelFacts.finite_modelUniv (t := tag) hp2 Nat.prime_three hfund hadm
   have hcard : Nat.card (R.map ψ) = 24 := hLR ▸ hL24
-  obtain ⟨hu, -⟩ := uniqueInvolution_map3 ψ e hcard
+  obtain ⟨hu, -⟩ := Uniform.uniqueInvolution_map ψ e hcard
   have htsq : t * t = 1 := by
     have h := pow_orderOf_eq_one t
     rw [hLt.orderOf_eq_two, pow_two] at h

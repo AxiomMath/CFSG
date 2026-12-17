@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,26 +15,10 @@ open scoped commutatorElement
 
 variable {W : Type*} [Group W]
 
-theorem mem_map_conj_iff {K : Subgroup W} {g x : W} :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem conj_mem_map_conj {K : Subgroup W} {g k : W} (hk : k ∈ K) :
-    g * k * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom := by
-  rw [mem_map_conj_iff]
-  simpa [mul_assoc] using hk
-
-theorem commute_conj {a b : W} (g : W) (h : Commute a b) :
-    Commute (g * a * g⁻¹) (g * b * g⁻¹) := by
-  change g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹)
-  calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-    _ = g * (b * a) * g⁻¹ := by rw [h.eq]
-    _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
-
 theorem map_conj_map_conj {K : Subgroup W} {g : W} (hg2 : ∀ x ∈ K, g ^ 2 * x = x * g ^ 2) :
     (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g).toMonoidHom = K := by
   ext x
-  rw [mem_map_conj_iff, mem_map_conj_iff]
+  rw [mem_map_conj_iff', mem_map_conj_iff']
   constructor
   · intro hx
     have h := hg2 _ hx
@@ -48,12 +34,6 @@ theorem map_conj_map_conj {K : Subgroup W} {g : W} (hg2 : ∀ x ∈ K, g ^ 2 * x
     simpa [mul_assoc] using hx
 
 variable [Finite W]
-
-theorem commute_of_ne {K L : Subgroup W} (hK : IsComponent K) (hL : IsComponent L) (hne : K ≠ L)
-    {a b : W} (ha : a ∈ K) (hb : b ∈ L) : Commute a b := by
-  rcases distinct_components_commute hK hL with h | h
-  · exact absurd h hne
-  · exact ((mem_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp h ha)) b hb).symm
 
 theorem exists_mem_mul_centralizer {K : Subgroup W} (hK : IsComponent K) {y : W}
     (hy : y ∈ layer W) : ∃ u ∈ K, ∀ k ∈ K, Commute k (u⁻¹ * y) := by
@@ -89,9 +69,9 @@ theorem le_of_pieces {J T : Subgroup W} (hJ : ⁅J, J⁆ = J) (hJE : J ≤ layer
     intro K hJK j hj
     rw [mem_centralizer_iff]
     intro x hx
-    rw [hσ1, SetLike.mem_coe, mem_map_conj_iff] at hx
+    rw [hσ1, SetLike.mem_coe, mem_map_conj_iff'] at hx
     have h1 : Commute (g⁻¹ * x * g) j := (mem_centralizer_iff.mp (hJK hj)) _ hx
-    have h2 := commute_conj g h1
+    have h2 := commute_conj_conj g h1
     have e1 : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     have e2 : g * j * g⁻¹ = j := by rw [(hJg j hj).eq]; group
     rw [e1, e2] at h2
@@ -153,35 +133,35 @@ theorem le_of_pieces {J T : Subgroup W} (hJ : ⁅J, J⁆ = J) (hJE : J ≤ layer
             refine ⟨u, ⟨hfix _ K₀.2 hJK hfx hu, component_le_layer K₀.2 hu⟩, huc, ?_, ?_⟩
             · rw [hσK₀]; exact huc
             · intro K hK _ k hk
-              exact commute_of_ne K.2 K₀.2 (fun h => hK (Subtype.ext h)) hk hu
+              exact RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent K.2 K₀.2 (fun h => hK (Subtype.ext h)) hk hu
           ·
             have hne : K₀.1 ≠ (σ K₀).1 := fun h => hfx h.symm
-            have hgu : g * u * g⁻¹ ∈ (σ K₀).1 := conj_mem_map_conj hu
-            have hcomm : Commute u (g * u * g⁻¹) := commute_of_ne K₀.2 (σ K₀).2 hne hu hgu
+            have hgu : g * u * g⁻¹ ∈ (σ K₀).1 := conj_mem_map hu
+            have hcomm : Commute u (g * u * g⁻¹) := RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent K₀.2 (σ K₀).2 hne hu hgu
             refine ⟨u * (g * u * g⁻¹), ⟨hswap _ K₀.2 hJK hfx u hu, mul_mem
               (component_le_layer K₀.2 hu) (component_le_layer (σ K₀).2 hgu)⟩, ?_, ?_, ?_⟩
             · intro k hk
-              have h2 : Commute k (g * u * g⁻¹) := commute_of_ne K₀.2 (σ K₀).2 hne hk hgu
+              have h2 : Commute k (g * u * g⁻¹) := RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent K₀.2 (σ K₀).2 hne hk hgu
               have e : (u * (g * u * g⁻¹))⁻¹ * y' = (g * u * g⁻¹)⁻¹ * (u⁻¹ * y') := by group
               rw [e]
               exact h2.inv_right.mul_right (huc k hk)
             · intro k hk
-              have hk' : g⁻¹ * k * g ∈ K₀.1 := mem_map_conj_iff.mp hk
-              have h1 := commute_conj g (huc _ hk')
+              have hk' : g⁻¹ * k * g ∈ K₀.1 := mem_map_conj_iff'.mp hk
+              have h1 := commute_conj_conj g (huc _ hk')
               have e1 : g * (g⁻¹ * k * g) * g⁻¹ = k := by group
               have e2 : g * (u⁻¹ * y') * g⁻¹ = (g * u * g⁻¹)⁻¹ * y' := by
                 have : g * y' * g⁻¹ = y' := by rw [hy'g.eq]; group
                 calc g * (u⁻¹ * y') * g⁻¹ = (g * u * g⁻¹)⁻¹ * (g * y' * g⁻¹) := by group
                   _ = (g * u * g⁻¹)⁻¹ * y' := by rw [this]
               rw [e1, e2] at h1
-              have h2 : Commute u k := commute_of_ne K₀.2 (σ K₀).2 hne hu hk
+              have h2 : Commute u k := RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent K₀.2 (σ K₀).2 hne hu hk
               have e : (u * (g * u * g⁻¹))⁻¹ * y' = u⁻¹ * ((g * u * g⁻¹)⁻¹ * y') := by
                 rw [hcomm.eq]; group
               rw [e]
               exact h2.symm.inv_right.mul_right h1
             · intro K hK hKσ k hk
-              exact (commute_of_ne K.2 K₀.2 (fun h => hK (Subtype.ext h)) hk hu).mul_right
-                (commute_of_ne K.2 (σ K₀).2 (fun h => hKσ (Subtype.ext h)) hk hgu)
+              exact (RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent K.2 K₀.2 (fun h => hK (Subtype.ext h)) hk hu).mul_right
+                (RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent K.2 (σ K₀).2 (fun h => hKσ (Subtype.ext h)) hk hgu)
         refine ⟨r * r₀, mul_mem hr hr₀, fun K => ⟨fun hK k hk => ?_, fun hK k hk => ?_⟩⟩
         · have e : (r * r₀)⁻¹ * y = r₀⁻¹ * y' := by rw [hy']; group
           rw [e]
@@ -248,16 +228,6 @@ theorem le_of_pieces {J T : Subgroup W} (hJ : ⁅J, J⁆ = J) (hJE : J ≤ layer
   have hr'T := (mem_inf.mp hr').1
   exact mul_mem (mul_mem (mul_mem hrT hr'T) (inv_mem hrT)) (inv_mem hr'T)
 
-omit [Finite W] in
-theorem le_normalizer_of_forall_conj_mem {H S : Subgroup W}
-    (h : ∀ c ∈ H, ∀ x ∈ S, c * x * c⁻¹ ∈ S) : H ≤ normalizer (S : Set W) := by
-  intro c hc
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h c hc x hx, fun hx => ?_⟩
-  have := h c⁻¹ (inv_mem hc) _ hx
-  simpa [mul_assoc] using this
-
 theorem le_pLayer_of_isQuasisimple {C P : Subgroup W} (hPC : P ≤ C) (hq : IsQuasisimple P)
     (hs : (P.subgroupOf C).IsSubnormal) : P ≤ (pLayer ↥C 2).map C.subtype := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -293,16 +263,16 @@ theorem commute_of_forall_mul {K J : Subgroup W} {g : W} (hK : ⁅K, K⁆ = K)
     (hgK : K.map (MulAut.conj g).toMonoidHom = K) (hJg : ∀ j ∈ J, Commute g j)
     (hcov : ∀ k ∈ K, ∃ j ∈ J, ∀ x ∈ K, Commute x (j⁻¹ * k)) : ∀ k ∈ K, Commute g k := by
   have hgk : ∀ k ∈ K, g * k * g⁻¹ ∈ K := fun k hk => by
-    rw [← hgK]; exact conj_mem_map_conj hk
+    rw [← hgK]; exact conj_mem_map hk
   have hgk' : ∀ k ∈ K, g⁻¹ * k * g ∈ K := fun k hk => by
-    rw [← hgK] at hk; exact mem_map_conj_iff.mp hk
+    rw [← hgK] at hk; exact mem_map_conj_iff'.mp hk
   have he : ∀ k ∈ K, ∀ x ∈ K, Commute x (k⁻¹ * (g * k * g⁻¹)) := by
     intro k hk x hx
     obtain ⟨j, hj, hjc⟩ := hcov k hk
     set c := j⁻¹ * k with hc
     have hkc : k = j * c := by rw [hc]; group
     have hgc : Commute x (g * c * g⁻¹) := by
-      have h1 := commute_conj g (hjc _ (hgk' x hx))
+      have h1 := commute_conj_conj g (hjc _ (hgk' x hx))
       have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
       rwa [e] at h1
     have e : k⁻¹ * (g * k * g⁻¹) = c⁻¹ * (g * c * g⁻¹) := by
@@ -359,7 +329,7 @@ theorem le_pLayer_centralizer {J : Subgroup W} (hJ : ⁅J, J⁆ = J) (hJE : J �
     have hK'c : IsComponent K' := isComponent_map_mulEquiv (MulAut.conj g) hK
     have hne : K ≠ K' := fun h => hgK h.symm
     have hcK : ∀ v ∈ K, ∀ w ∈ K, Commute w (g * v * g⁻¹) := fun v hv w hw =>
-      commute_of_ne hK hK'c hne hw (conj_mem_map_conj hv)
+      RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK hK'c hne hw (conj_mem_map hv)
     let δ : ↥K →* W :=
       { toFun := fun v => (v : W) * (g * v * g⁻¹)
         map_one' := by simp
@@ -384,7 +354,7 @@ theorem le_pLayer_centralizer {J : Subgroup W} (hJ : ⁅J, J⁆ = J) (hJE : J �
           rw [hδ] at h1
           have e : v = (g * v * g⁻¹)⁻¹ := eq_inv_of_mul_eq_one_left h1
           rw [e]
-          exact inv_mem (conj_mem_map_conj hv)
+          exact inv_mem (conj_mem_map hv)
         obtain ⟨a, b, hab⟩ := hK.1.2.2
         induction a using QuotientGroup.induction_on with
         | H a =>
@@ -393,7 +363,7 @@ theorem le_pLayer_centralizer {J : Subgroup W} (hJ : ⁅J, J⁆ = J) (hJE : J �
         apply hab
         rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
         congr 1
-        exact Subtype.ext (commute_of_ne hK hK'c hne a.2 (hKK' b b.2)).eq
+        exact Subtype.ext (RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK hK'c hne a.2 (hKK' b b.2)).eq
       have := isQuasisimple_map htop δ hker
       rwa [← MonoidHom.range_eq_map] at this
     have hδC : δ.range ≤ C := by
@@ -413,11 +383,11 @@ theorem le_pLayer_centralizer {J : Subgroup W} (hJ : ⁅J, J⁆ = J) (hJE : J �
         _ = g * ((v : W) * (g * v * g⁻¹)) := by group
     have hδE : δ.range ≤ layer W := by
       rintro _ ⟨v, rfl⟩
-      exact mul_mem (hKE v.2) (hK'E (conj_mem_map_conj v.2))
+      exact mul_mem (hKE v.2) (hK'E (conj_mem_map v.2))
     have : (layer W).Characteristic := layer_characteristic
     have : (layer W).Normal := inferInstance
     have hDn : layer W ⊓ C ≤ normalizer (δ.range : Set W) := by
-      refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+      refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
       obtain ⟨hcE, hcC⟩ := mem_inf.mp hc
       have hcg : c * g = g * c := mem_centralizer_singleton_iff.mp hcC
       obtain ⟨v, rfl⟩ := hx
@@ -430,7 +400,7 @@ theorem le_pLayer_centralizer {J : Subgroup W} (hJ : ⁅J, J⁆ = J) (hJE : J �
         _ = c * v * c⁻¹ * (c * g) * v * (c * g)⁻¹ := by rw [e]
         _ = c * ((v : W) * (g * v * g⁻¹)) * c⁻¹ := by group
     have hCn : C ≤ normalizer ((layer W ⊓ C : Subgroup W) : Set W) := by
-      refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+      refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
       obtain ⟨hxE, hxC⟩ := mem_inf.mp hx
       exact mem_inf.mpr ⟨Subgroup.Normal.conj_mem (H := layer W) x hxE c,
         mul_mem (mul_mem hc hxC) (inv_mem hc)⟩

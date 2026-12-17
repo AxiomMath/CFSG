@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelGlobalAut
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Main
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionKernel
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public noncomputable section
 
@@ -308,16 +309,6 @@ theorem commutator_L (h : d.Hyp) : ⁅d.L, d.L⁆ = d.L := by
   have h2 := congrArg (Subgroup.map d.L.subtype) h1
   rwa [_root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at h2
 
-omit [Finite G] in
-theorem commutatorElement_mul_mul_eq {a b c e : G} (hcb : c * b = b * c) (hce : c * e = e * c)
-    (hea : e * a = a * e) : ⁅a * c, b * e⁆ = ⁅a, b⁆ := by
-  have hea' : e * a⁻¹ = a⁻¹ * e := (Commute.inv_right (hea : Commute e a)).eq
-  calc ⁅a * c, b * e⁆ = a * (c * b) * e * c⁻¹ * a⁻¹ * e⁻¹ * b⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * (c * e) * c⁻¹ * a⁻¹ * e⁻¹ * b⁻¹ := by rw [hcb]; group
-    _ = a * b * (e * a⁻¹) * e⁻¹ * b⁻¹ := by rw [hce]; group
-    _ = ⁅a, b⁆ := by rw [hea', commutatorElement_def]; group
-
 theorem perfect_le (h : d.Hyp) {P : Subgroup G} (hP : ⁅P, P⁆ = P) (hPH : P ≤ d.H) : P ≤ d.L := by
   have hcomm : ∀ φ ψ : F4 ≃+* F4, φ * ψ = ψ * φ := by
     intro φ ψ
@@ -338,7 +329,7 @@ theorem perfect_le (h : d.Hyp) {P : Subgroup G} (hP : ⁅P, P⁆ = P) (hPH : P �
   intro a ha b hb
   obtain ⟨l, hl, c, hc, rfl⟩ := hdec a ha
   obtain ⟨l', hl', c', hc', rfl⟩ := hdec b hb
-  rw [commutatorElement_mul_mul_eq (mem_centralizer_iff.1 hc.1 l' hl').symm
+  rw [commutator_mul_commuting (mem_centralizer_iff.1 hc.1 l' hl').symm
     (h.kernel_comm hc hc') (mem_centralizer_iff.1 hc'.1 l hl).symm]
   have hll := commutator_mem_commutator hl hl'
   rwa [h.commutator_L] at hll

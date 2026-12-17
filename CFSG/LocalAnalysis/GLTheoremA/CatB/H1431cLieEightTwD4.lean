@@ -7,6 +7,7 @@ import all CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OrtHOut
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
 import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Comp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -50,7 +51,7 @@ theorem lieSEight_orth_not_sp48 {K : Type} [Field K] [Finite K] [CharP K 2] {V :
     rw [← hcard]
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup _
   have hv2 : (1056706560 : ℕ).factorization 2 = 12 :=
-    factorization_two_of_eq (N := 1056706560) (a := 12) (u := 257985) (by norm_num) (by decide)
+    RankThree.GF2n.Smith81.factorization_two_eq_of_odd (N := 1056706560) (a := 12) (u := 257985) (by norm_num) (by decide)
   rcases inner_comp_cases hKor hQ x hx3 hL with ⟨hmem, hq, rfl⟩ | ⟨F, -, hFle, -, hF, rfl⟩
   ·
     set xe : V ≃ₗ[K] V := (x : V ≃ₗ[K] V) with hxe
@@ -194,7 +195,7 @@ theorem lieSEight_d4m_inner_noSp (hLO : LieOrderBridge) {S : Type} [Group S] [Fi
       (fun h => hs1 (eQ.injective (h.trans (map_one eQ).symm)))
   have : Finite (ProjOrthDerived Q) := Finite.of_equiv S eQ.toEquiv
   have hJ' : GLAPComponent 3 (fixSub (MulAut.conj (eQ s))) (J.map eQ.toMonoidHom) := by
-    rw [← CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj eQ s]
+    rw [← congr_mulAutConj eQ s]
     exact CFSG.LocalAnalysis.GLTheoremA.Y10F.glaPComponent_transport eQ (MulAut.conj s) hJ
   have hpl : (3 : ℕ) ≠ ringChar F := by
     rw [ringChar.eq F 2]
@@ -210,7 +211,7 @@ theorem lieSEight_d4m_inner_noSp (hLO : LieOrderBridge) {S : Type} [Group S] [Fi
     exact Module.nontrivial_of_finrank_pos (R := F)
       (lt_of_lt_of_le (by norm_num : 0 < 3) (hU3 ▸ Submodule.finrank_le U))
   obtain ⟨x, hxt, hx3⟩ := exists_lift_orderOf_three hQ ht3
-  rw [fixSubgroup_conj_eq_centralizer, ← hxt] at hcomp
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj, ← hxt] at hcomp
   have hT' : catalogIs (PSimple 3 (J.map eQ.toMonoidHom)) S8.L84.isSp48 :=
     (CFSG.LocalAnalysis.GLTheoremA.T123C.catalogIs_pSimple_map_iff (f := eQ.toMonoidHom)
       eQ.injective 3 J _).2 hT
@@ -233,14 +234,14 @@ theorem lieSEightNoAt_twistedD4 (hLO : LieOrderBridge) :
   have hM'' : CFSG.Blueprint.LieModel (Y ⧸ Subgroup.center Y) .POmegaMinus 4 2 3 :=
     (CFSG.Blueprint.LieModel.classical_iff (by decide)).mpr hM'
   have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hY.2
-  have hZ : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := I1431C2.cl_center_eq_bot_of_simple
+  have hZ : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := center_eq_bot_of_nonabelian
     (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hY)
   obtain ⟨s, hs⟩ := CFSG.HardMathSupport.Dickson.Sec6.I1431.outDerived3_orthMinusNe3
     (Y ⧸ Subgroup.center Y) .POmegaMinus 4 2 3 ⟨Nat.prime_two, by norm_num, by norm_num⟩
     (by decide) ⟨rfl, by norm_num⟩ hM'' α hα hα3
   rw [← hs] at hα3 hα1 ⊢
   have hs3 : s ^ 3 = 1 := by
-    apply CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_pow, hα3, map_one]
   have hs1 : s ≠ 1 := fun h => hα1 (by rw [h, map_one])
   exact lieSEight_d4m_inner_noSp hLO hM' hs3 hs1

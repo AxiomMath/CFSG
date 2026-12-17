@@ -116,10 +116,10 @@ theorem eProdG_inj (hc : Y14Coords d θ₂ ιG) {μ μ' : ℕ} (hμ : μ < 16) (
     (h : eProdG θ₂ μ = eProdG θ₂ μ') : μ = μ' := by
   rw [eProdG_eq, eProdG_eq] at h
   have hM : rhoA (prodSL μ) = rhoA (prodSL μ') := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro u
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     apply ι₂_inj hc
     rw [← hc.K₂_ι, ← hc.K₂_ι, h]
   rw [rhoA_prodSL, rhoA_prodSL] at hM

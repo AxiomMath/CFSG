@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309ModelPkg
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBLin
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309ModelDft
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309ModelOrd
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

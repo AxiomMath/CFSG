@@ -54,7 +54,7 @@ theorem inf_pPrimeCoreOf_hyperplane_eq_bot (hbal : Step143Balance) (h9 : CardInf
       rw [Nat.card_zpowers]
       exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (pow_three_of_std h hcA))
     omega
-  obtain ⟨b, hbB, hbc⟩ := IsConcreteLE.not_le_iff_exists.mp hBc
+  obtain ⟨b, hbB, hbc⟩ := not_le_iff_exists_mem_notMem.mp hBc
   have hb1 : b ≠ 1 := fun h1 => hbc (h1 ▸ Subgroup.one_mem _)
   have hbΩ : Subgroup.zpowers b ∉ omegaA A := by
     rw [hΩ, Set.mem_singleton_iff]
@@ -63,17 +63,17 @@ theorem inf_pPrimeCoreOf_hyperplane_eq_bot (hbal : Step143Balance) (h9 : CardInf
   have hAM : A ≤ Subgroup.normalizer (Y₀ : Set G) := Subgroup.le_normalizer.trans h.normalizer_le
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := hAM.trans hMV
   have hAc : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun a ha =>
-    centralizer_singleton_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
+    ggCentralizer_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
       (h.toSec13Data.commute ha hcA))
-  have hAU : A ≤ Subgroup.normalizer (U : Set G) := le_normalizer_commutator hAV hAc
+  have hAU : A ≤ Subgroup.normalizer (U : Set G) := le_normalizer_commutator_of hAV hAc
   have hACB : A ≤ Subgroup.centralizer (B : Set G) := fun a ha => by
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     exact h.toSec13Data.commute hx.1 ha
   have hAO : A ≤ Subgroup.normalizer (O : Set G) :=
     hACB.trans (le_normalizer_pPrimeCoreOf 3 _)
-  have hAW : A ≤ Subgroup.normalizer ((U ⊓ O : Subgroup G) : Set G) := le_normalizer_inf hAU hAO
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+  have hAW : A ≤ Subgroup.normalizer ((U ⊓ O : Subgroup G) : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAU hAO
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hVab.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hWW : U ⊓ O = ⁅U ⊓ O, Subgroup.zpowers c⁆ :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalEndData
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -31,7 +33,7 @@ omit [Finite G] in
 theorem core_le_factorZStar (i : Fin r) : aschbacherThm5Core D ≤ factorZStar D Abar i := by
   intro o ho
   refine ⟨core_le_preimage D _ ho, (mem_centralizing_iff (Abar i) o).mpr
-    ⟨core_le D ho, fun a ha => ?_⟩⟩
+    ⟨AS76b.Lemma22Full.core_le D ho, fun a ha => ?_⟩⟩
   have haH : a ∈ Subgroup.normalizer (D : Set G) :=
     Subgroup.le_normalizer (preimage_le D _ ha)
   have h1 : a⁻¹ * o * a ∈ aschbacherThm5Core D := by
@@ -80,11 +82,6 @@ theorem le_normalizer_centerBar {A : Subgroup G} {x : Bar D}
   refine ⟨key x hx z, fun hz => ?_⟩
   have := key x⁻¹ (Subgroup.inv_mem _ hx) _ hz
   simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem isElemAbelian_map {X Y : Type*} [Group X] [Group Y] {E : Subgroup X}
-    (hE : IsElemAbelian 2 E) (f : X →* Y) : IsElemAbelian 2 (E.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hE _
 
 namespace EndHyp
 
@@ -137,9 +134,9 @@ theorem barU_le_normalizer_S :
 theorem mem_barV {x : Bar D} (hx : x ∈ bar D d.S) (hx2 : x ^ 2 = 1) :
     x ∈ bar D (AschbacherTheorem3.omegaOne d.S) := by
   obtain ⟨s, hs, rfl⟩ := (mem_bar_iff D d.S x).mp hx
-  refine toBar_mem_bar D (mem_omegaOne hs ?_)
+  refine toBar_mem_bar D (AschbacherTheorem3.mem_omegaOne hs ?_)
   rw [← map_pow, toBar_eq_one_iff] at hx2
-  have h1 := eq_one_of_mem_core hx2 (twoElt_of_mem d.sylowS.isPGroup (d.S.pow_mem hs 2))
+  have h1 := eq_one_of_mem_core hx2 (Quasithin.St84.Setup.exists_pow_two_of_mem d.sylowS.isPGroup (d.S.pow_mem hs 2))
   simpa using h1
 
 theorem barU_comm_barV (hE : EndHyp d) (hC : Counterexample G D r Abar) :
@@ -199,7 +196,7 @@ theorem barA_inf_centralizer_le (hE : EndHyp d) (hC : Counterexample G D r Abar)
     apply orderOf_eq_prime (hE.U_elem.2 u hu) hu1
   rw [← BarTools.bar_inf_centralizer (core_le_preimage D _) (U_le_H hC hu) hu2]
   refine bar_mono D (inf_le_inf_left _ ?_)
-  exact centralizer_le_conj hC a d.g (twoElt_of_mem (d.sylowT.isPGroup.to_le U_le_T) hu) hu1
+  exact centralizer_le_conj hC a d.g (Quasithin.St84.Setup.exists_pow_two_of_mem (d.sylowT.isPGroup.to_le U_le_T) hu) hu1
     (U_le_L hu)
 
 theorem false_of_barA_le (hC : Counterexample G D r Abar)

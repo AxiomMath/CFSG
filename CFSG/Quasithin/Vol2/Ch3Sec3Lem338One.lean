@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338Fac
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122ASimple
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -25,8 +30,8 @@ theorem autOn_commute {X Y V : Subgroup G}
     (hXY : ⁅X, Y⁆ ≤ Subgroup.centralizer (V : Set G)) :
     ∀ a ∈ autOn X V, ∀ b ∈ autOn Y V, a * b = b * a := by
   intro a ha b hb
-  obtain ⟨x, hx, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp ha
-  obtain ⟨y, hy, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp hb
+  obtain ⟨x, hx, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp ha
+  obtain ⟨y, hy, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hb
   have hc : ((⁅x, y⁆ : Subgroup.normalizer (V : Set G)) : G) ∈
       Subgroup.centralizer (V : Set G) :=
     hXY (Subgroup.commutator_mem_commutator hx hy)
@@ -63,7 +68,7 @@ theorem commutator_conjugate_le
     intro heq
     apply htn
     have h1 : t⁻¹ ∈ Subgroup.normalizer (L : Set G) :=
-      Ch3Sec3.mem_normalizer_of_map_conj_eq heq.symm
+      mem_normalizer_of_map_conj_eq_self heq.symm
     simpa using inv_mem h1
   obtain ⟨h1, h2⟩ := lemma_1_2_1_two h.qtke h.simple h.nonabelian
     (a37ForSQTK_of_cat CFSG.QuasithinUnique.Vol2Native.a37ForSQTKCat_proved)
@@ -84,7 +89,7 @@ theorem lemma_3_3_8_one_group
       ((∃ n : ℕ, LieModel ↥(autOn L (vPlus L T)) .PSL 2 2 n) ∨
         IsPSL 3 2 1 ↥(autOn L (vPlus L T))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨t, ht, htn⟩ := IsConcreteLE.not_le_iff_exists.mp hT
+  obtain ⟨t, ht, htn⟩ := not_le_iff_exists_mem_notMem.mp hT
   have hMp := h.mPlus_eq_sup_conjugate h38 hT ht htn
   have hcV := h.commutator_conjugate_le ht htn
   obtain ⟨hVc, hFF⟩ := h.isFFModule h38 h39
@@ -107,13 +112,13 @@ theorem lemma_3_3_8_one_group
   set K := autOn (mPlus L T) V with hKdef
   have hKsup : K = K₁ ⊔ K₂ := by
     rw [hKdef, hMp]
-    exact autOn_sup hLV hLtV
+    exact autOn_sup_eq_sup_autOn hLV hLtV
   have hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a := autOn_commute hcV
   set s := conjAct V ⟨t⁻¹, inv_mem htV⟩ with hs
   have hK₂eq : K₂ = K₁.map (MulAut.conj s).toMonoidHom := autOn_map_conj (X := L) (inv_mem htV)
-  have hsX : s ∈ X := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mpr
+  have hsX : s ∈ X := CGT.PushingUpLit.BHS.mem_autOn_iff.mpr
     ⟨⟨t⁻¹, inv_mem htV⟩, (L ⊔ T).inv_mem (Subgroup.mem_sup_right ht), rfl⟩
-  have hK₂N : K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut ↥V)) := le_normalizer_of_commute hc
+  have hK₂N : K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut ↥V)) := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc
   have hK₁K : K₁ ≤ K := by rw [hKsup]; exact le_sup_left
   have hKN₁ : K ≤ Subgroup.normalizer (K₁ : Set (MulAut ↥V)) := by
     rw [hKsup]
@@ -166,7 +171,7 @@ theorem lemma_3_3_8_one_group
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥K₁) with hz | hz
     · exact hz
     · exfalso
-      obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hq₁
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq₁
       have hb : b ∈ Subgroup.center ↥K₁ := by rw [hz]; exact Subgroup.mem_top b
       exact hab (Subgroup.mem_center_iff.mp hb a)
   have hinf : K₁ ⊓ K₂ = ⊥ := by
@@ -180,8 +185,8 @@ theorem lemma_3_3_8_one_group
   have hJX : J ≤ X := B6.ffJ_le X
   have hXJ : X ≤ Subgroup.normalizer (J : Set (MulAut ↥V)) := B6.le_normalizer_ffJ X
   obtain ⟨A, hA⟩ := ((B1_4_5 hV2 X).out 1 2).1 hFF
-  have hAJ : A ≤ J := B6.le_ffJ hA
-  have hperf₁ : ⁅K₁, K₁⁆ = K₁ := commutator_eq_self_of_isPerfect hq₁.1
+  have hAJ : A ≤ J := B19.le_ffJ hA
+  have hperf₁ : ⁅K₁, K₁⁆ = K₁ := commutator_eq_self_of_perfect hq₁.1
   have hK₁J : K₁ ≤ J := by
     rcases le_or_commute_of_isSimpleGroup hs₁ hperf₁ ((hK₁K.trans hKX).trans hXJ)
         (((Subgroup.commutator_mono hK₁K hJX).trans

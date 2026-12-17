@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,10 +11,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem commutator_zpowers_le {Y : Subgroup G} {d : G}
-    (hd : d ∈ Subgroup.normalizer (Y : Set G)) : ⁅Y, Subgroup.zpowers d⁆ ≤ Y :=
-  (Subgroup.le_normalizer_iff_commutator_le_left).1 (Subgroup.zpowers_le.2 hd)
 
 @[expose] def commModJ (X J : Subgroup G) (d : G) : Subgroup G :=
   ⁅X, Subgroup.zpowers d⁆ ⊔ J
@@ -78,7 +75,7 @@ theorem commModJ_sup_eq {Y J : Subgroup G} {d : G}
     rw [← hyj]
     have hzN : z ∈ Subgroup.normalizer (J : Set G) := (Subgroup.zpowers_le.2 hdJ) hz
     have hcommJ : ⁅j, z⁆ ∈ J :=
-      (Subgroup.commutator_le.1 (commutator_zpowers_le hzN)) j hj z (Subgroup.mem_zpowers z)
+      (Subgroup.commutator_le.1 (commutator_zpowers_le_of_mem_normalizer hzN)) j hj z (Subgroup.mem_zpowers z)
     have hconj : y * ⁅j, z⁆ * y⁻¹ ∈ J :=
       (Subgroup.mem_normalizer_iff.1 (hY hy) ⁅j, z⁆).1 hcommJ
     have hyz : ⁅y, z⁆ ∈ ⁅Y, Subgroup.zpowers d⁆ :=

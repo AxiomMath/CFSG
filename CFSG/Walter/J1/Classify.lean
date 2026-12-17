@@ -2,6 +2,13 @@ module
 
 public import CFSG.Walter.J1.MaxInv
 public import CFSG.Walter.J1.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,13 +33,6 @@ theorem mem_normalizer_of_mem_four {a b s : G} {M : Subgroup G} (hM : IsInv a b 
   · exact hM.2.1
   · exact hM.2.2
   · exact hM.mul_mem
-
-theorem pow_card_eq_one_of_mem {X : Subgroup G} {x : G} (hx : x ∈ X) :
-    x ^ Nat.card X = 1 := by
-  rw [← Subgroup.coe_mk X x hx, ← Subgroup.coe_pow, pow_card_eq_one', Subgroup.coe_one]
-
-theorem odd_orderOf_of_mem {X : Subgroup G} (hX : Odd (Nat.card X)) {x : G} (hx : x ∈ X) :
-    Odd (orderOf x) := Odd.of_dvd_nat hX (Subgroup.orderOf_dvd_natCard X hx)
 
 theorem odd_orderOf_of_pow {p : ℕ} (hp : Odd p) {x : G} {k : ℕ} (hk : x ^ p ^ k = 1) :
     Odd (orderOf x) := Odd.of_dvd_nat (hp.pow) (orderOf_dvd_of_pow_eq_one hk)
@@ -61,18 +61,11 @@ theorem sq_eq_one_of_conj_inv {w y : G} {m : ℕ} (hm : Odd m) (hwm : w ^ m = 1)
   calc y * y = y * y⁻¹ := by rw [← h1]
     _ = 1 := mul_inv_cancel y
 
-theorem eq_one_of_mul_self_of_odd {y : G} (hy : Odd (orderOf y)) (h2 : y * y = 1) : y = 1 := by
-  have : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp this with h1 | h1
-  · exact orderOf_eq_one_iff.mp h1
-  · rw [h1] at hy
-    exact absurd hy (by decide)
-
 theorem factorization_mul_mul {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) :
     (p * p * q).factorization p = 2 := by
   rw [Nat.factorization_mul (Nat.mul_ne_zero hp.ne_zero hp.ne_zero) hq.ne_zero,
     Nat.factorization_mul hp.ne_zero
-    hp.ne_zero, Finsupp.add_apply, Finsupp.add_apply, hp.factorization_self,
+    hp.ne_zero, add_apply, add_apply, hp.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd (fun h => hpq ((Nat.prime_dvd_prime_iff_eq hp hq).mp h))]
 
 theorem exists_sylow_of_card_mixed [Finite G] {M : Subgroup G} {p q : ℕ}
@@ -112,27 +105,6 @@ theorem exists_sylow_of_card_mixed [Finite G] {M : Subgroup G} {p q : ℕ}
     obtain ⟨Q', hQ'⟩ := hZ.exists_le_sylow
     rw [Subsingleton.elim Q' Q] at hQ'
     exact ⟨⟨x, hx⟩, hQ' (Subgroup.mem_zpowers _), rfl⟩
-
-theorem map_conj_eq_of_mem_normalizer {C : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (C : Set G)) : C.map (MulAut.conj x).toMonoidHom = C := by
-  ext y
-  rw [mem_map_conj]
-  constructor
-  · intro hy
-    have := (Subgroup.mem_normalizer_iff.mp hx _).mp hy
-    simpa [mul_assoc] using this
-  · intro hy
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) y).mp hy
-    simpa using this
-
-theorem mem_normalizer_sup [Finite G] {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
-  have h1 : (A ⊔ B).map (MulAut.conj x).toMonoidHom = A ⊔ B := by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
-  rw [← h1]
-  exact conj_mem_map_conj hy
 
 theorem commute_of_central_of_card [Finite G] {M D : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hDM : D ≤ M) (hcard : Nat.card M = p * Nat.card D)
@@ -190,7 +162,7 @@ theorem false_of_two {a b : G} (hT : IsFour a b) {M : Subgroup G}
   obtain ⟨y, hy, hy1⟩ := exists_ne_one_of_card ha hpp.one_lt
   have hgy : g * y * g⁻¹ ∈ M ⊓ Subgroup.centralizer ({b} : Set G) := by
     rw [← hg]
-    exact conj_mem_map_conj hy
+    exact conj_mem_map hy
   obtain ⟨n, hn, hny⟩ := exists_normalizer_conj P (x := y) (g := g) hy.1 hgy.1
   obtain ⟨m, hm, s, hs, rfl⟩ := hdec n hn
   have hsM := mem_normalizer_of_mem_four hM.1 hs
@@ -233,7 +205,7 @@ theorem false_of_mixed {a b : G} (hT : IsFour a b) {M : Subgroup G} (hM : IsMaxI
   have hMbP : Mb ≤ P := fun x hx => hPp x hx.1 (hpelt hb x hx)
   have hNP : ∀ y ∈ Subgroup.normalizer (M : Set G), y ∈ Subgroup.normalizer (P : Set G) := by
     intro y hy
-    refine mem_normalizer_of_conj_mem fun x hx => hPp _ ((Subgroup.mem_normalizer_iff.mp hy x).mp
+    refine mem_normalizer_of_forall fun x hx => hPp _ ((Subgroup.mem_normalizer_iff.mp hy x).mp
       (hPM hx)) ⟨2, ?_⟩
     rw [conj_pow, show p ^ 2 = Nat.card P by rw [hPcard, pow_two], pow_card_eq_one_of_mem hx]
     group
@@ -265,7 +237,7 @@ theorem false_of_mixed {a b : G} (hT : IsFour a b) {M : Subgroup G} (hM : IsMaxI
   obtain ⟨y, hy, hy1⟩ := exists_ne_one_of_card ha hp.one_lt
   have hgy : g * y * g⁻¹ ∈ Mb := by
     rw [← hg]
-    exact conj_mem_map_conj hy
+    exact conj_mem_map hy
   obtain ⟨n, hn, hny⟩ := exists_normalizer_conj S (x := y) (g := g) (hMaP hy) (hMbP hgy)
   obtain ⟨m, hm, s, hs, rfl⟩ := hdec n hn
   have hsM := mem_normalizer_of_mem_four hM.1 hs
@@ -333,7 +305,7 @@ theorem false_of_mixed {a b : G} (hT : IsFour a b) {M : Subgroup G} (hM : IsMaxI
   have hzq : (z * z) ^ q = 1 := by
     rw [← pow_two, ← pow_mul, mul_comm, pow_mul, ← hab, pow_card_eq_one_of_mem hz, one_pow]
   have := sq_eq_one_of_conj_inv hqodd hzq hw
-  exact hy'1 (eq_one_of_mul_self_of_odd (odd_orderOf_of_mem (by rw [ha]; exact hpodd) hy') this)
+  exact hy'1 (eq_one_of_odd_of_mul_self (ABGTheoremB.odd_orderOf_of_mem (by rw [ha]; exact hpodd) hy') this)
 
 include h in
 theorem commute_of_central {a b : G} (hT : IsFour a b) {M : Subgroup G} (hM : IsMaxInv a b M)
@@ -381,7 +353,7 @@ theorem commute_of_central {a b : G} (hT : IsFour a b) {M : Subgroup G} (hM : Is
     rwa [inf_of_le_left (inf_le_right : Ma ≤ _)] at this
   have hMMa : M ≤ Subgroup.normalizer (Ma : Set G) := by
     intro m hm
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     rw [← hcent z hz m hm, mul_inv_cancel_right]
     exact hz
   obtain ⟨hN₁, -⟩ := h.maxInv_normalizer hT hM hMainv hMaa hMaab hMMa
@@ -391,23 +363,23 @@ theorem commute_of_central {a b : G} (hT : IsFour a b) {M : Subgroup G} (hM : Is
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hMcard]
   have hN₂ : ∀ y ∈ Subgroup.normalizer (Mb : Set G), Odd (orderOf y) → y ∈ Mt := by
     intro y hy hyodd
-    rw [mem_map_conj]
-    refine hN₁ _ (mem_normalizer_of_conj_mem fun x hx => ?_) (by
+    rw [mem_map_conj_iff']
+    refine hN₁ _ (mem_normalizer_of_forall fun x hx => ?_) (by
       rw [show g⁻¹ * y * g = MulAut.conj g⁻¹ y by simp,
         MulEquiv.orderOf_eq]
       exact hyodd)
-    have hgx : g * x * g⁻¹ ∈ Mb := by rw [← hg]; exact conj_mem_map_conj hx
+    have hgx : g * x * g⁻¹ ∈ Mb := by rw [← hg]; exact conj_mem_map hx
     have := (Subgroup.mem_normalizer_iff.mp hy _).mp hgx
-    rw [← hg, mem_map_conj] at this
+    rw [← hg, mem_map_conj_iff'] at this
     simpa [mul_assoc] using this
   have hMaN : Ma ≤ Subgroup.normalizer (Mb : Set G) := by
     intro z hz
-    refine mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     rw [hcent z hz w hw.1, mul_inv_cancel_right]
     exact hw
-  have hMaMt : Ma ≤ Mt := fun z hz => hN₂ z (hMaN hz) (odd_orderOf_of_mem hMaodd hz)
+  have hMaMt : Ma ≤ Mt := fun z hz => hN₂ z (hMaN hz) (ABGTheoremB.odd_orderOf_of_mem hMaodd hz)
   have hMbMt : Mb ≤ Mt := fun z hz => hN₂ z (Subgroup.le_normalizer hz)
-    (odd_orderOf_of_mem hMbodd hz)
+    (ABGTheoremB.odd_orderOf_of_mem hMbodd hz)
   set D := Mb ⊔ Ma
   have hdisj : Disjoint Mb Ma := by
     rw [disjoint_iff, eq_bot_iff]
@@ -433,8 +405,8 @@ theorem commute_of_central {a b : G} (hT : IsFour a b) {M : Subgroup G} (hM : Is
   have hMD := hnormal hMcard hDM
   have hMtD := hnormal hMtcard hDMt
   have hDinv : IsInv a b D := ⟨by rw [hDcard]; exact hpodd.mul hpodd,
-    mem_normalizer_sup (mem_normalizer_inf_centralizer hM.1.2.1 hT.2.2.2.symm) hMainv.2.1,
-    mem_normalizer_sup (mem_normalizer_inf_centralizer hM.1.2.2 rfl) hMainv.2.2⟩
+    conj_sup_mem (mem_normalizer_inf_centralizer hM.1.2.1 hT.2.2.2.symm) hMainv.2.1,
+    conj_sup_mem (mem_normalizer_inf_centralizer hM.1.2.2 rfl) hMainv.2.2⟩
   have hDa : D ⊓ Subgroup.centralizer ({a} : Set G) ≠ ⊥ := by
     intro h0
     have : Ma ≤ D ⊓ Subgroup.centralizer ({a} : Set G) := le_inf le_sup_right inf_le_right
@@ -465,15 +437,15 @@ theorem commute_of_central {a b : G} (hT : IsFour a b) {M : Subgroup G} (hM : Is
     exact Subgroup.card_eq_one.mp h3
   obtain ⟨hN₃, -⟩ := h.maxInv_normalizer hT hM hDinv hDa hDab hMD
   have hMtodd : Odd (Nat.card Mt) := by rw [hMtcard]; exact hpodd.pow
-  have hMtM : Mt ≤ M := fun y hy => hN₃ y (hMtD hy) (odd_orderOf_of_mem hMtodd hy)
+  have hMtM : Mt ≤ M := fun y hy => hN₃ y (hMtD hy) (ABGTheoremB.odd_orderOf_of_mem hMtodd hy)
   have hMteq : Mt = M := Subgroup.eq_of_le_of_card_ge hMtM (by rw [hMcard, hMtcard])
   have hcentb : ∀ z ∈ Mb, ∀ m ∈ M, z * m = m * z := by
     intro z hz m hm
     have hz' : g⁻¹ * z * g ∈ Ma := by
-      rw [← hg, mem_map_conj] at hz
+      rw [← hg, mem_map_conj_iff'] at hz
       exact hz
     have hm' : g⁻¹ * m * g ∈ M := by
-      rw [← hMteq, mem_map_conj] at hm
+      rw [← hMteq, mem_map_conj_iff'] at hm
       exact hm
     have := hcent _ hz' _ hm'
     have := congrArg (fun w => g * w * g⁻¹) this
@@ -528,7 +500,7 @@ theorem exists_central_of_pure {a b : G} (hT : IsFour a b) {M : Subgroup G}
       exact hnab fun x hx y hy => hZcent x (hZeq ▸ hx) y hy
   have hZN : ∀ s ∈ Subgroup.normalizer (M : Set G), s ∈ Subgroup.normalizer (Z : Set G) := by
     intro s hs
-    refine mem_normalizer_of_conj_mem fun z hz => ⟨(Subgroup.mem_normalizer_iff.mp hs z).mp hz.1,
+    refine mem_normalizer_of_forall fun z hz => ⟨(Subgroup.mem_normalizer_iff.mp hs z).mp hz.1,
       Subgroup.mem_centralizer_iff.mpr fun m hm => ?_⟩
     have hm' : s⁻¹ * m * s ∈ M := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hs) m).mp hm

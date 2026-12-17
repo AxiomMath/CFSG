@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KNGen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FD4
 public import CFSG.ClassicalInvolution.Asc77.AscThm5IHTD4Odd
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87D4Out
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,9 +31,9 @@ theorem kay_D4 :
     odd_triality_exact_automorphism_normal_form hp hp2 hf M hM σ hσ
   have : IsCyclic (M ≃+* M) := hcyc
   obtain ⟨Θ, hΘ⟩ := kn_hom_of_mulEquiv e Θ₀ hker₀
-  have hZY : center Y = ⊥ := center_eq_bot_of_mulEquiv_target e hZ
+  have hZY : center Y = ⊥ := center_bot_of_mulEquiv e hZ
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    kn_conj_injective_of_center_bot hZY
+    conj_inj_of_center_bot hZY
   have hNoP : KANoP α := by
     by_cases hin : α ∈ innSub Y
     · have hadm : StatedLieAdmissible .trialityD4 0 p f := ⟨Fact.out, hf, rfl⟩

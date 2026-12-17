@@ -6,6 +6,16 @@ public import CFSG.Certificates.Kernel.Spor.Fi24FixSound
 public import Mathlib.Combinatorics.Colex
 public import Mathlib.Data.Nat.Bitwise
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Combinatorics.Colex
 
 public section
 
@@ -62,7 +72,7 @@ theorem ent_mkT {m : Nat} {f : Nat → Nat} (hf : ∀ j < m, f j < 2048) {i : Na
     · norm_num
   have e : mkT m f = ∑ j ∈ range m, g j * 2048 ^ j := by
     unfold mkT
-    rw [CFSG.KC.Fi24FixS.sumBelow_eq _ _ _ (hiOf_ok m)]
+    rw [Co2HeavyK.sumBelow_eq_sum _ _ _ (hiOf_ok m)]
     refine sum_congr rfl fun j hj => ?_
     have hj' : j < m := mem_range.1 hj
     simp only [g, hj', ite_true]
@@ -96,7 +106,7 @@ theorem ent_wT {m : Nat} (hm : m ≤ 2048) {L : List Nat} (hL : ∀ l, ∀ j < m
   | [], _, hi => ent_idT hm hi
   | l :: u, i, hi => by
     change ent (strictN (wT m L u) (fun t => cmpT m (nthL 0 L l) t)) i = _
-    rw [CFSG.KS.Fi24NetPt.strictN_eq, ent_cmpT hi, ent_wT hm hL u hi, wF_cons]
+    rw [Ord.strictN_eqO, ent_cmpT hi, ent_wT hm hL u hi, wF_cons]
 
 theorem nthP_mem {C : List (Nat × Nat)} {i : Nat} (hi : i < C.length) : nthP C i ∈ C := by
   induction C generalizing i with
@@ -105,13 +115,6 @@ theorem nthP_mem {C : List (Nat × Nat)} {i : Nat} (hi : i < C.length) : nthP C 
     cases i with
     | zero => exact List.mem_cons_self
     | succ i => exact List.mem_cons_of_mem a (ih (by simpa using hi))
-
-theorem lenL_eq {α : Type} (l : List α) : lenL l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    change Nat.succ (lenL l) = _
-    rw [ih, List.length_cons]
 
 theorem cBuild_mem_aux {m n : Nat} (P : Nat × Nat → Prop)
     (hstep : ∀ x y, P x → P y → P (ent x.2 y.1, cmpT m (cmpT m x.2 y.2) x.2)) :
@@ -226,7 +229,7 @@ theorem plF_testBit {m F : Nat} (hinc : ∀ i j, i < j → j < m → pt F i < pt
     (plF m F).testBit x = true ↔ ∃ i < m, pt F i = x := by
   have h : plF m F = ∑ i ∈ range m, 2 ^ (pt F i) := by
     change sumBelow m (hiOf m) (fun i => 1 <<< pt F i) = ∑ i ∈ range m, 2 ^ (pt F i)
-    rw [CFSG.KC.Fi24FixS.sumBelow_eq m (hiOf m) (fun i => 1 <<< pt F i) (hiOf_ok m)]
+    rw [Co2HeavyK.sumBelow_eq_sum m (hiOf m) (fun i => 1 <<< pt F i) (hiOf_ok m)]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Nat.shiftLeft_eq, Nat.one_mul]
   rw [h]
@@ -256,17 +259,9 @@ theorem fsOK_spec (hV : VN NW NT) {w : List Nat} {m F : Nat} (h : fsOK NW NT w m
   rw [← plF_testBit hinc x, hAeq]
   exact (testBit_fixC hV w x).symm
 
-private theorem tkb_pt_lt (F i : Nat) : pt F i < 524288 := by
+public theorem tkb_pt_lt (F i : Nat) : pt F i < 524288 := by
   rw [show (524288 : Nat) = 2 ^ 19 by norm_num]
   exact Nat.and_lt_two_pow _ (by norm_num)
-
-private theorem tkb_mask_testBit (s : Finset Nat) (j : Nat) :
-    (∑ i ∈ s, 2 ^ i).testBit j = decide (j ∈ s) := by
-  have h := Finset.toFinset_bitIndices_sum_two_pow s
-  have hiff : (∑ i ∈ s, 2 ^ i).testBit j = true ↔ j ∈ s := by
-    rw [← Nat.mem_bitIndices, ← List.mem_toFinset, h]
-  cases hb : (∑ i ∈ s, 2 ^ i).testBit j <;> by_cases hj : j ∈ s <;>
-    simp [hb, hj] at hiff ⊢
 
 private theorem tkb_bitN_eq (n k : Nat) : bitN n k = (n.testBit k).toNat := by
   unfold bitN
@@ -290,10 +285,10 @@ private theorem tkb_jk_testBit {m F T k i : Nat}
   have hf : ∀ a, nIf(Nat.beq (bitN (ent T a) k) 1, 1 <<< pt F a, 0)
       = if bitN (ent T a) k = 1 then 2 ^ pt F a else 0 := by
     intro a
-    simp only [CFSG.Certificates.LceP.brec_eq, Nat.beq_eq, Nat.one_shiftLeft]
+    simp only [bool_rec_eq, Nat.beq_eq, Nat.one_shiftLeft]
   have hsum : jk m F T k = ∑ e ∈ S.image (pt F), 2 ^ e := by
     unfold jk
-    rw [CFSG.KC.Fi24FixS.sumBelow_eq _ _ _ (hiOf_ok m)]
+    rw [Co2HeavyK.sumBelow_eq_sum _ _ _ (hiOf_ok m)]
     have hinjS : Set.InjOn (pt F) ↑S := by
       intro a ha b hb hab
       have haS : a ∈ S := by simpa using ha
@@ -331,15 +326,15 @@ private theorem tkb_jk_testBit {m F T k i : Nat}
       refine ⟨i, ?_, rfl⟩
       rw [hS, Finset.mem_filter]
       exact ⟨Finset.mem_range.2 hi, hbit⟩
-  simp only [tkb_mask_testBit, hmem, tkb_decide_bitN]
+  simp only [testBit_sum_pow, hmem, tkb_decide_bitN]
 
 theorem tabOK_spec (hV : VN NW NT) {m F : Nat} (hm : m ≤ 2048)
     (hinc : ∀ i j, i < j → j < m → pt F i < pt F j) {cs : List Nat} {T : Nat}
     (h : tabOK NW NT m F cs T = true) :
     ∀ i < m, ent T i < m ∧ cP NW NT cs (pt F i) = pt F (ent T i) := by
   unfold tabOK at h
-  rw [CFSG.Certificates.LceP.letB_eq, CFSG.Certificates.LceP.letB_eq,
-    CFSG.Certificates.LceP.andB_iff] at h
+  rw [Fi24Net.letB_eq', Fi24Net.letB_eq',
+    Certificates.Co1D.andB_iff] at h
   obtain ⟨h1, h2⟩ := h
   have hP : Nat.land (wkC NW NT cs (plF m F)) (plF m F) = plF m F :=
     Nat.eq_of_beq_eq_true h1
@@ -390,21 +385,13 @@ theorem tabOK_spec (hV : VN NW NT) {m F : Nat} (hm : m ≤ 2048)
   · rw [hjeq]; exact hj
   · rw [hjeq]; exact hpj.symm
 
-private theorem tkc_notB_true {a : Bool} (h : notB a = true) : a = false := by
-  cases a <;> simp_all [notB]
-
 private theorem tkc_orB_false_left {b : Bool} (h : orB false b = true) : b = true := by
   simpa [orB] using h
 
 private theorem tkc_eqB_true {a b : Bool} (h : eqB a b = true) : a = b := by
   cases a <;> cases b <;> simp_all [eqB, notB]
 
-private theorem tkc_beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b with
-  | false => rfl
-  | true => exact absurd (Nat.eq_of_beq_eq_true hb) h
-
-private theorem tkc_nthL_eq {α : Type} (d : α) (l : List α) (i : Nat) :
+public theorem tkc_nthL_eq {α : Type} (d : α) (l : List α) (i : Nat) :
     nthL d l i = l.getD i d := by
   induction l generalizing i with
   | nil => rfl
@@ -417,7 +404,7 @@ theorem rowOK_spec {m T0 p T : Nat} (h : rowOK m T0 p T = true) :
     ent T0 p ≠ p ∧ ∀ i < m, i ≠ 0 → i ≠ p → (ent T0 i = i ↔ ent T i = i) := by
   unfold rowOK at h
   obtain ⟨h1, h2⟩ := andB_true h
-  have hb : Nat.beq (ent T0 p) p = false := tkc_notB_true h1
+  have hb : Nat.beq (ent T0 p) p = false := ThCent.notB_tt h1
   refine ⟨?_, fun i hi hi0 hip => ?_⟩
   · intro he
     have ht : Nat.beq (ent T0 p) p = true := by
@@ -427,7 +414,7 @@ theorem rowOK_spec {m T0 p T : Nat} (h : rowOK m T0 p T = true) :
     exact Bool.noConfusion ht
   · have hf := CFSG.KC.Fi24FixS.allBelow_spec h2 (hiOf_ok m) i hi
     dsimp only at hf
-    rw [tkc_beq_false hi0, tkc_beq_false hip] at hf
+    rw [nbeqF hi0, nbeqF hip] at hf
     have heq : eqB (Nat.beq (ent T0 i) i) (Nat.beq (ent T i) i) = true :=
       tkc_orB_false_left (tkc_orB_false_left hf)
     have hbeq := tkc_eqB_true heq
@@ -443,47 +430,6 @@ theorem rowOK_spec {m T0 p T : Nat} (h : rowOK m T0 p T = true) :
         exact he
       exact Nat.eq_of_beq_eq_true ht
 
-private theorem tkd_beq_bitN (x k : Nat) : Nat.beq (bitN x k) 1 = x.testBit k := by
-  unfold bitN
-  change Nat.beq ((x >>> k) &&& 1) 1 = x.testBit k
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ k) with h | h <;> rw [h] <;> decide
-
-private theorem tkd_testBit_land (a b q : Nat) :
-    (Nat.land a b).testBit q = (a.testBit q && b.testBit q) := by
-  change (a &&& b).testBit q = _
-  rw [Nat.testBit_land]
-
-private theorem tkd_testBit_lor (a b q : Nat) :
-    (Nat.lor a b).testBit q = (a.testBit q || b.testBit q) := by
-  change (a ||| b).testBit q = _
-  rw [Nat.testBit_lor]
-
-private theorem tkd_testBit_xor (a b q : Nat) :
-    (Nat.xor a b).testBit q = (a.testBit q ^^ b.testBit q) := by
-  change (a ^^^ b).testBit q = _
-  rw [Nat.testBit_xor]
-
-private theorem tkd_testBit_shiftLeft_one (n m : Nat) :
-    (Nat.shiftLeft 1 n).testBit m = decide (n = m) := by
-  change (1 <<< n).testBit m = _
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-
-private theorem tkd_notB_false {a : Bool} (h : notB a = true) : a = false := by
-  cases a
-  · rfl
-  · simp [notB] at h
-
-private theorem tkd_nbeq_ne {a b : Nat} (h : notB (Nat.beq a b) = true) : a ≠ b := by
-  have hb := tkd_notB_false h
-  intro e
-  rw [e, Nat.beq_refl] at hb
-  exact Bool.noConfusion hb
-
-private theorem tkd_pt_lt (F i : Nat) : pt F i < 524288 := by
-  unfold pt
-  exact Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
-
 private theorem tkd_plC_testBit (F : Nat) : ∀ (C : List (Nat × Nat)) (x : Nat),
     (plC F C).testBit x = true ↔ ∃ e ∈ C, pt F e.1 = x
   | [], x => by
@@ -491,8 +437,8 @@ private theorem tkd_plC_testBit (F : Nat) : ∀ (C : List (Nat × Nat)) (x : Nat
     simp
   | e :: C, x => by
     change (Nat.lor (Nat.shiftLeft 1 (pt F e.1)) (plC F C)).testBit x = true ↔ _
-    rw [tkd_testBit_lor, Bool.or_eq_true, tkd_plC_testBit F C x,
-      tkd_testBit_shiftLeft_one, decide_eq_true_iff]
+    rw [tb_lor, Bool.or_eq_true, tkd_plC_testBit F C x,
+      testBit_one_shiftLeft, decide_eq_true_iff]
     constructor
     · rintro (h | h)
       · exact ⟨e, List.mem_cons_self, h⟩
@@ -513,7 +459,7 @@ private theorem tkd_foldA_testBit (B : Nat) (g : List Nat → Nat) (p : Nat) :
     change (strictN (List.rec (motive := fun _ => Nat) B
       (fun W _ ih => strictN ih (fun a => Nat.land a (g W))) t)
         (fun a => Nat.land a (g W))).testBit p = true
-    rw [CFSG.KS.Fi24NetPt.strictN_eq, tkd_testBit_land,
+    rw [Ord.strictN_eqO, tb_land,
       tkd_foldA_testBit B g p t hb (fun V hV => hg V (List.mem_cons_of_mem W hV)),
       hg W List.mem_cons_self]
     rfl
@@ -535,19 +481,19 @@ theorem k2OK_spec_ (hV : VN NW NT) {m F : Nat} (_hm : m ≤ 2048)
     obtain ⟨hbits, hne⟩ := andB_true (allL_spec hAll W hW)
     obtain ⟨hbitFT, hbitP⟩ := andB_true hbits
     have hFTt : (fixC NW NT [26]).testBit (ptC NW NT W 0) = true := by
-      rw [← tkd_beq_bitN]
+      rw [← KD.Fi24ThreeO.bitN_one]
       exact hbitFT
     have hPt : (plF m F).testBit (ptC NW NT W 0) = true := by
-      rw [← tkd_beq_bitN]
+      rw [← KD.Fi24ThreeO.bitN_one]
       exact hbitP
     obtain ⟨_, hfix⟩ := (testBit_fixC hV [26] (ptC NW NT W 0)).1 hFTt
     have ht : cP NW NT W 0 = ptC NW NT W 0 := (ptC_eq NW NT W 0).symm
     have hPt' : (plF m F).testBit (cP NW NT W 0) = true := by
       rwa [ht]
     obtain ⟨i, hi, hpi⟩ := (plF_testBit hinc (cP NW NT W 0)).1 hPt'
-    exact ⟨by rw [ht]; exact tkd_nbeq_ne hne, by simpa [ht] using hfix, ⟨i, hi, hpi⟩⟩
+    exact ⟨by rw [ht]; exact Fi24ThreeO.ne_of_notB_beq hne, by simpa [ht] using hfix, ⟨i, hi, hpi⟩⟩
   · intro i hi hTmove hfixW
-    have hptlt : pt F i < 524288 := tkd_pt_lt F i
+    have hptlt : pt F i < 524288 := tkb_pt_lt F i
     have hPbit : (plF m F).testBit (pt F i) = true :=
       (plF_testBit hinc (pt F i)).2 ⟨i, hi, rfl⟩
     have hFTfalse : (fixC NW NT [26]).testBit (pt F i) = false := by
@@ -556,7 +502,7 @@ theorem k2OK_spec_ (hV : VN NW NT) {m F : Nat} (_hm : m ≤ 2048)
       | true => exact absurd ((testBit_fixC hV [26] (pt F i)).1 hb).2 hTmove
     have hB : (Nat.xor (plF m F) (Nat.land (plF m F) (fixC NW NT [26]))).testBit
         (pt F i) = true := by
-      rw [tkd_testBit_xor, tkd_testBit_land, hPbit, hFTfalse]
+      rw [testBit_nxor, tb_land, hPbit, hFTfalse]
       rfl
     have hct : ∀ W ∈ xt,
         (ctP NW NT (fixC NW NT [26]) W).testBit (pt F i) = true := by
@@ -571,7 +517,7 @@ theorem k2OK_spec_ (hV : VN NW NT) {m F : Nat} (_hm : m ≤ 2048)
     have hEq := Nat.eq_of_beq_eq_true hAok
     have hpl : (plC F C).testBit (pt F i) = true := by
       have hbit := congrArg (fun n => n.testBit (pt F i)) hEq
-      rw [tkd_testBit_land, hA] at hbit
+      rw [tb_land, hA] at hbit
       simpa using hbit
     exact (tkd_plC_testBit F C (pt F i)).1 hpl
 
@@ -583,15 +529,6 @@ theorem k2OK_spec_ (hV : VN NW NT) {m F : Nat} (_hm : m ≤ 2048)
 
 @[expose] noncomputable def sF (L : List Nat) (gw : List (List Nat)) (v : List Nat) (i : Nat) : Nat :=
   v.foldr (fun e f j => (if e % 2 = 0 then gF L gw (e / 2) else gFI L gw (e / 2)) (f j)) id i
-
-private theorem tke_nthL_eq {α : Type} (d : α) (l : List α) (i : Nat) :
-    nthL d l i = l.getD i d := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons a l ih =>
-    cases i with
-    | zero => rfl
-    | succ i => change nthL d l i = _; rw [ih]; rfl
 
 private noncomputable def tke_pk (m : Nat) : List Nat → Nat → Nat :=
   List.rec (motive := fun _ => Nat → Nat) (fun _ => 0)
@@ -685,7 +622,7 @@ private theorem tke_mkT_lt {m : Nat} {f : Nat → Nat} (hf : ∀ j < m, f j < 20
     · norm_num
   have e : mkT m f = ∑ j ∈ range m, g j * 2048 ^ j := by
     unfold mkT
-    rw [CFSG.KC.Fi24FixS.sumBelow_eq _ _ _ (hiOf_ok m)]
+    rw [Co2HeavyK.sumBelow_eq_sum _ _ _ (hiOf_ok m)]
     refine sum_congr rfl fun j hj => ?_
     have hj' : j < m := mem_range.1 hj
     simp only [g, hj', ite_true]
@@ -710,7 +647,7 @@ private theorem tke_wT_lt {m : Nat} (hm : m ≤ 2048) {L : List Nat}
   | cons l u ih =>
     have e : wT m L (l :: u) = cmpT m (nthL 0 L l) (wT m L u) := by
       change strictN (wT m L u) (fun t => cmpT m (nthL 0 L l) t) = _
-      rw [CFSG.KS.Fi24NetPt.strictN_eq]
+      rw [Ord.strictN_eqO]
     rw [e]
     exact tke_mkT_lt (fun i hi => by
       have h1 : ent (wT m L u) i < m := tke_wT_ent_lt hm hL u hi
@@ -787,24 +724,17 @@ private theorem tke_ent_gAt_gTabsI {m : Nat} (hm : m ≤ 2048) {L : List Nat}
     tke_revL_eq]
   rfl
 
-private theorem tke_shiftRight_one (e : Nat) : Nat.shiftRight e 1 = e / 2 := by
-  change e >>> 1 = e / 2
-  rw [Nat.shiftRight_eq_div_pow]
-
 private theorem tke_allI_nthL {α : Type} {d : α} {f : Nat → α → Bool} {l : List α}
     (h : allI f l 0 = true) (j : Nat) (hj : j < l.length) :
     f j (nthL d l j) = true := by
   have h0 := allI_spec h j hj
   simp only [Nat.zero_add] at h0
-  rw [← List.getD_eq_getElem (l := l) (d := d) (n := j) hj, ← tke_nthL_eq d l j] at h0
+  rw [← List.getD_eq_getElem (l := l) (d := d) (n := j) hj, ← tkc_nthL_eq d l j] at h0
   exact h0
 
 private theorem tke_ent_nIf (c : Bool) (a b j : Nat) :
     ent (nIf(c, a, b)) j = nIf(c, ent a j, ent b j) := by
   cases c <;> rfl
-
-private theorem tke_land_one (e : Nat) : Nat.land e 1 = e % 2 := by
-  simp
 
 private theorem tke_ent_nIf_beq (e : Nat) (a b j : Nat) :
     ent (nIf(Nat.beq (Nat.land e 1) 0, a, b)) j =
@@ -812,14 +742,14 @@ private theorem tke_ent_nIf_beq (e : Nat) (a b j : Nat) :
   rw [tke_ent_nIf]
   by_cases he : e % 2 = 0
   · have hc : Nat.beq (Nat.land e 1) 0 = true := by
-      rw [Nat.beq_eq, tke_land_one]
+      rw [Nat.beq_eq, SlpM.chk_land]
       exact he
     rw [hc, ite_eq_left he]
   · have hc : Nat.beq (Nat.land e 1) 0 = false := by
       cases hb : Nat.beq (Nat.land e 1) 0 with
       | false => rfl
       | true =>
-        rw [Nat.beq_eq, tke_land_one] at hb
+        rw [Nat.beq_eq, SlpM.chk_land] at hb
         exact absurd hb he
     rw [hc, ite_eq_right he]
 
@@ -862,7 +792,7 @@ private theorem tke_sT_eq {m : Nat} (hm : m ≤ 2048) {L : List Nat}
           (sT m G GI v) from by
       change strictN (sT m G GI v) (fun t => cmpT m
         (nIf(Nat.beq (Nat.land e 1) 0, gAt m G (e / 2), gAt m GI (e / 2))) t) = _
-      rw [CFSG.KS.Fi24NetPt.strictN_eq]]
+      rw [Ord.strictN_eqO]]
     rw [ent_cmpT hi, h1, tke_ent_nIf_beq,
       show sF L gw (e :: v) i =
         (if e % 2 = 0 then gF L gw (e / 2) else gFI L gw (e / 2)) (sF L gw v i) from rfl]
@@ -878,27 +808,27 @@ theorem nmChk_spec {m : Nat} (hm : m ≤ 2048) {L : List Nat}
         ∀ i < m, ent (nthL 0 L c) (gF L gw k (ent (nthL 0 L c) i)) =
           sF L gw (nthL [] (nthL [] nw c) k) i := by
   unfold nmChk at h
-  rw [CFSG.Certificates.LceP.letB_eq, CFSG.Certificates.LceP.letB_eq,
-    CFSG.Certificates.LceP.andB_iff, Nat.ble_eq] at h
+  rw [Fi24Net.letB_eq', Fi24Net.letB_eq',
+    Certificates.Co1D.andB_iff, Nat.ble_eq] at h
   obtain ⟨hle, hok⟩ := h
-  refine ⟨by simpa only [lenL_eq] using hle, fun c hc => ?_⟩
+  refine ⟨by simpa only [Fi24ThreeO.lenL_length] using hle, fun c hc => ?_⟩
   unfold nmOK at hok
   have hrow := tke_allI_nthL (d := []) hok c hc
-  rw [CFSG.Certificates.LceP.andB_iff, CFSG.Certificates.LceP.letB_eq] at hrow
+  rw [Certificates.Co1D.andB_iff, Fi24Net.letB_eq'] at hrow
   obtain ⟨hlen, hk2⟩ := hrow
   have hlen' : (nthL [] nw c).length = gw.length := by
-    rw [Nat.beq_eq, lenL_eq, lenL_eq] at hlen
+    rw [Nat.beq_eq, Fi24ThreeO.lenL_length, Fi24ThreeO.lenL_length] at hlen
     exact hlen
   refine ⟨hlen', fun k hk => ?_⟩
   have hk'' : k < (nthL [] nw c).length := by omega
   have hkrow := tke_allI_nthL (d := []) hk2 k hk''
-  rw [CFSG.Certificates.LceP.andB_iff] at hkrow
+  rw [Certificates.Co1D.andB_iff] at hkrow
   obtain ⟨hall, hbeq⟩ := hkrow
   have hall' : ∀ e ∈ nthL [] (nthL [] nw c) k, e / 2 < gw.length := by
     intro e he
     have h := allL_spec hall e he
-    rw [Nat.blt_eq, tke_shiftRight_one] at h
-    simpa [lenL_eq] using h
+    rw [Nat.blt_eq, SlpM.chk_shr] at h
+    simpa [Fi24ThreeO.lenL_length] using h
   refine ⟨hall', fun i hi => ?_⟩
   have heq := Nat.eq_of_beq_eq_true hbeq
   have hLc : ent (nthL 0 L c) i < m := hL c i hi
@@ -962,7 +892,7 @@ theorem c2Chk_spec_ {m : Nat} (hm : m ≤ 2048) {L : List Nat}
   | true =>
     refine ⟨fun _ => ?_, fun hfalse => absurd hfalse (by decide)⟩
     unfold c2Chk at h
-    rw [CFSG.Certificates.LceP.letB_eq, CFSG.Certificates.LceP.letB_eq, lenL_eq] at h
+    rw [Fi24Net.letB_eq', Fi24Net.letB_eq', Fi24ThreeO.lenL_length] at h
     unfold c2OK at h
     have hb : gw.length ≤ 64 * 1 := by omega
     have hG : ∀ k, k < gw.length → ∀ y < m,
@@ -974,7 +904,7 @@ theorem c2Chk_spec_ {m : Nat} (hm : m ≤ 2048) {L : List Nat}
       intro i j hi hj hji
       have hi' := CFSG.KC.Fi24FixS.allBelow_spec h hb i hi
       have hj' := CFSG.KC.Fi24FixS.allBelow_spec hi' hb j hj
-      rw [CFSG.Certificates.LceP.orB_iff] at hj'
+      rw [Certificates.Co1D.orB_iff] at hj'
       rcases hj' with hle | hbif
       · exact absurd (Nat.le_of_ble_eq_true hle) hji
       · have hbeq : Nat.beq (cmpT m (gAt m (gPack m (gTabs m L gw)) i)
@@ -1001,7 +931,7 @@ theorem c2Chk_spec_ {m : Nat} (hm : m ≤ 2048) {L : List Nat}
   | false =>
     refine ⟨fun htrue => absurd htrue (by decide), fun _ => ?_⟩
     unfold c2Chk at h
-    rw [CFSG.Certificates.LceP.letB_eq, CFSG.Certificates.LceP.letB_eq, lenL_eq] at h
+    rw [Fi24Net.letB_eq', Fi24Net.letB_eq', Fi24ThreeO.lenL_length] at h
     unfold c2OK at h
     have hb : gw.length ≤ 64 * 1 := by omega
     have hG : ∀ k, k < gw.length → ∀ y < m,
@@ -1013,7 +943,7 @@ theorem c2Chk_spec_ {m : Nat} (hm : m ≤ 2048) {L : List Nat}
     intro i hi j hj hij l hl x hx
     have hi' := CFSG.KC.Fi24FixS.allBelow_spec h hb i hi
     have hj' := CFSG.KC.Fi24FixS.allBelow_spec hi' hb j hj
-    rw [CFSG.Certificates.LceP.orB_iff] at hj'
+    rw [Certificates.Co1D.orB_iff] at hj'
     rcases hj' with hle | hbif
     · have hji : j ≤ i := Nat.le_of_ble_eq_true hle
       omega
@@ -1025,7 +955,7 @@ theorem c2Chk_spec_ {m : Nat} (hm : m ≤ 2048) {L : List Nat}
             Nat.beq (cmpT m Cij (gAt m (gPack m (gTabs m L gw)) l))
               (cmpT m (gAt m (gPack m (gTabs m L gw)) l) Cij)))) = true := by
         simpa using hbif
-      rw [CFSG.Certificates.LceP.letB_eq] at hlet
+      rw [Fi24Net.letB_eq'] at hlet
       have hl' := CFSG.KC.Fi24FixS.allBelow_spec hlet hb l hl
       have heq := Nat.eq_of_beq_eq_true hl'
       have hCij : ∀ {y : Nat}, y < m →
@@ -1067,7 +997,7 @@ theorem gtOK_spec (_hV : VN NW NT) {F : Nat} {C : List (Nat × Nat)} {gt : List 
   obtain ⟨h1, h2⟩ := andB_true h
   have hlen : gt.length + 1 = C.length := by
     have e := Nat.eq_of_beq_eq_true h1
-    rw [lenL_eq, lenL_eq] at e
+    rw [Fi24ThreeO.lenL_length, Fi24ThreeO.lenL_length] at e
     omega
   refine ⟨hlen, fun k hk => ?_⟩
   have hf := CFSG.KS.Fi24ThreeO.allI_spec h2 k hk

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Lemma118
 public import CFSG.GH74.GLS.C3.Layer1.BackConj
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.GH74.GLS.TwoThin.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -59,12 +60,6 @@ theorem two_mul_val_of_two_mul_eq_zero {k : ℕ} [NeZero k] {x : ZMod k} (hx0 : 
       omega
     omega
   rw [hm, hm1, mul_one]
-
-theorem eq_of_two_mul_eq_zero {k : ℕ} [NeZero k] {x y : ZMod k} (hx0 : x ≠ 0) (hy0 : y ≠ 0)
-    (hx : 2 * x = 0) (hy : 2 * y = 0) : x = y := by
-  have h1 := two_mul_val_of_two_mul_eq_zero hx0 hx
-  have h2 := two_mul_val_of_two_mul_eq_zero hy0 hy
-  exact ZMod.val_injective k (by omega)
 
 theorem exists_sr_of_involution_ne_central {k : ℕ} [NeZero k] (hk : 3 ≤ k) {b v : DihedralGroup k}
     (hb2 : b * b = 1) (hb1 : b ≠ 1) (hv2 : v * v = 1) (hv1 : v ≠ 1)
@@ -152,7 +147,7 @@ theorem ivk_10_6_L2 {K : Type} [Group K] [Finite K]
   have : NeZero k := ⟨by omega⟩
   have hxu : xu x = pPrimeCoreOf 2 (centralizer ({v} : Set K)) := by
     show pPrimeCoreOf 2 (fixedSubgroup K (MulAut.conj v)) = _
-    rw [fixedSubgroup_conj]
+    rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer]
   have hXodd : Odd (Nat.card (pPrimeCore 2 ↥(fixedSubgroup K x))) :=
     Nat.coprime_two_left.1 pPrimeCore_coprime_card
   have hXcard : Nat.card ↥(xu x) = Nat.card (pPrimeCore 2 ↥(fixedSubgroup K x)) :=
@@ -177,10 +172,10 @@ theorem ivk_10_6_L2 {K : Type} [Group K] [Finite K]
   have hcX : c ∈ pPrimeCoreOf 2 (centralizer ({v} : Set K)) := by
     rw [← hxu]; exact c'.2
   have hcC : c ∈ fixedSubgroup K x := by
-    rw [hx, fixedSubgroup_conj]
-    exact TwoThin.pPrimeCoreOf_le _ hcX
+    rw [hx, Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer]
+    exact Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hcX
   have hmem : ∀ y : K, y ∈ fixedSubgroup K x ↔ y * v = v * y := fun y => by
-    rw [hx, fixedSubgroup_conj, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    rw [hx, Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hvC : v ∈ fixedSubgroup K x := (hmem v).2 rfl
   have hbC : b ∈ fixedSubgroup K x := (hmem b).2 hbc
   set vD : ↥(fixedSubgroup K x) := ⟨v, hvC⟩ with hvD

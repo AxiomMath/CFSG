@@ -187,7 +187,7 @@ theorem s16t_l4_exists_lift_barSub {D : Data G} {V₀ V : Subgroup G} {hV : IsEl
 theorem s16t_l4_not_isCyclic_of_barSub {D : Data G} {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
     (hM : D.M ≤ stabTil V₀ V) {P : Subgroup G} (hP : P ≤ D.M)
     (hnc : ¬ IsCyclic ↥(barSub V₀ V hV P)) : ¬ IsCyclic ↥P := by
-  obtain ⟨φ, hφsurj, -⟩ := s16t_l4_exists_hom_barSub hM hP
+  obtain ⟨φ, hφsurj, -⟩ := c8_exists_hom_barSub hM hP
   intro hcyc
   exact hnc (isCyclic_of_surjective φ hφsurj)
 
@@ -197,7 +197,7 @@ theorem s16t_l4_card_barSub {D : Data G} {V₀ V : Subgroup G} {hV : IsElemAbeli
     (hker : ¬ p ∣ Nat.card ↥(Y ⊓ F11.CTilde D.M V₀ V)) :
     Nat.card ↥(barSub V₀ V hV A) = Nat.card ↥A := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨φ, hφsurj, hφker⟩ := s16t_l4_exists_hom_barSub hM (hAY.trans hYM)
+  obtain ⟨φ, hφsurj, hφker⟩ := c8_exists_hom_barSub hM (hAY.trans hYM)
   have hAKbot : A ⊓ F11.CTilde D.M V₀ V = ⊥ := by
     have hKp : IsPGroup p ↥(A ⊓ F11.CTilde D.M V₀ V) :=
       IsPGroup.to_le (H := A ⊓ F11.CTilde D.M V₀ V) (K := A) hA inf_le_left

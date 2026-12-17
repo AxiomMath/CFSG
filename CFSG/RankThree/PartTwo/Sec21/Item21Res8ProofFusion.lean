@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21Res8ProofM24
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec13.Item134Residual
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -129,7 +130,7 @@ theorem exists_fusion_of_m24 {L : Subgroup G} {d : G}
   have hxQ : f d₀ ∈ (Q₀ : Subgroup ↥L).map f := mem_map_of_mem f hd₀Q
   have hx1 : f d₀ ≠ 1 := by
     intro h1
-    have h2 := Sec13.eq_one_of_pow_three_pow_of_not_dvd hN3 (hfker d₀ h1) (k := 1)
+    have h2 := eq_one_of_mem_of_pow_three_pow hN3 (hfker d₀ h1) (k := 1)
       (by rw [pow_one]; exact hd₀3)
     exact hd₀1 h2
   have hxc : ∀ q ∈ (Q₀ : Subgroup ↥L).map f, q * f d₀ = f d₀ * q := by
@@ -143,7 +144,7 @@ theorem exists_fusion_of_m24 {L : Subgroup G} {d : G}
     have hmem : s₀ ^ 3 ∈ N := hfker _ (by rw [map_pow, hs₀w, hw3])
     obtain ⟨m, hm⟩ := Q₀.isPGroup ⟨s₀, hs₀Q⟩
     have hm' : s₀ ^ 3 ^ m = 1 := by simpa using congrArg Subtype.val hm
-    refine Sec13.eq_one_of_pow_three_pow_of_not_dvd hN3 hmem (k := m) ?_
+    refine eq_one_of_mem_of_pow_three_pow hN3 hmem (k := m) ?_
     rw [← pow_mul, mul_comm, pow_mul, hm', one_pow]
   have had : (s₀ : G) ∉ zpowers d := by
     intro h
@@ -163,7 +164,7 @@ theorem exists_fusion_of_m24 {L : Subgroup G} {d : G}
       hfker _ (by rw [map_mul, map_inv, map_zpow, hn, inv_mul_cancel])
     have h2 : g₁ * s₀ * g₁⁻¹ = d₀ ^ n * ((d₀ ^ n)⁻¹ * (g₁ * s₀ * g₁⁻¹)) := by group
     rw [h2]
-    exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers _) n)) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers _) n)) (Subgroup.mem_sup_right h1)
   have hv3 : (g₁ * s₀ * g₁⁻¹) ^ 3 = 1 := by rw [conj_pow, hs₀3, mul_one, mul_inv_cancel]
   have hv1 : g₁ * s₀ * g₁⁻¹ ≠ 1 := by
     intro h1

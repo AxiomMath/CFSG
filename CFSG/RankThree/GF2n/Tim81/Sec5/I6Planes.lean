@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec5.I6Basic
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthSec5
 public import CFSG.RankThree.GF2n.Tim81.Sec5.Defs
 public import CFSG.RankThree.GF2n.Tim81.Sec4.SecRepFixed
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -256,7 +257,7 @@ private theorem plane_model_eq {M V H : Subgroup G} {h₀ : G} (h : RootHyp M V)
             ((ψ (piK V H ⟨y, hy⟩))⁻¹ * a * (ψ (piK V H ⟨y, hy⟩)))) *
           (ψ (piK V H ⟨y, hy⟩))⁻¹ := by group
       _ = 1 := by rw [h2]; group
-  have hA'card : Nat.card A' = 2 ^ (2 * l) := by rw [hA'eq, card_conjSubgroup, hAcard]
+  have hA'card : Nat.card A' = 2 ^ (2 * l) := by rw [hA'eq, Stroth80.natCard_conjSubgroup, hAcard]
   have hne : A ≠ A' := by
     intro heq
     refine hS.imgK_conj_ne h hy hyV ?_
@@ -408,7 +409,7 @@ private theorem card_commutator_conj_le_card_V (h : RootHyp M V)
     rw [← hEq1] at h1
     exact h1.trans inf_le_right
   have hrange := commutator_zpowers_eq_range hZA hxA hBx
-  have hAcard' : Nat.card ↥(conjSubgroup y V) = Nat.card V := card_conjSubgroup y V
+  have hAcard' : Nat.card ↥(conjSubgroup y V) = Nat.card V := Stroth80.natCard_conjSubgroup y V
   have hrangecard : Nat.card ↥(commutatorElementHom x hZA hxA).range =
       Nat.card ↥⁅conjSubgroup y V, Subgroup.zpowers x⁆ := by
     rw [hrange]
@@ -480,7 +481,7 @@ theorem mem_kOf_of_commutator_mem (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
     rw [hsup] at h1
     exact h1.trans inf_le_right
   have hrange := commutator_zpowers_eq_range hZA hxA hBx
-  have hAcard : Nat.card ↥(conjSubgroup y V) = Nat.card V := card_conjSubgroup y V
+  have hAcard : Nat.card ↥(conjSubgroup y V) = Nat.card V := Stroth80.natCard_conjSubgroup y V
   have hrangecard : Nat.card ↥(commutatorElementHom p hZA hxA).range =
       Nat.card ↥⁅conjSubgroup y V, Subgroup.zpowers p⁆ := by
     rw [hrange]
@@ -833,7 +834,7 @@ private theorem le_commutator_Pc_conj (h : RootHyp M V) (hS : Sec45Shape M V H h
   have hNP : ⁅⁅Pc M V, conjSubgroup y V⁆, Pc M V⁆ ≤ ⁅Pc M V, conjSubgroup y V⁆ :=
     (Subgroup.le_normalizer_iff_commutator_le_left).mp hPN
   obtain ⟨x, hxP, hxK⟩ := h.exists_mem_Pc_not_mem_kOf hS.Pc_le hS.hH hS.not_le
-  have hAy_card : Nat.card ↥(conjSubgroup y V) = Nat.card V := card_conjSubgroup y V
+  have hAy_card : Nat.card ↥(conjSubgroup y V) = Nat.card V := Stroth80.natCard_conjSubgroup y V
   have hAy_ne : conjSubgroup y V ≠ ⊥ := by
     intro hbot
     have h1 : Nat.card ↥(conjSubgroup y V) = 1 := by rw [hbot]; simp
@@ -1204,7 +1205,7 @@ theorem Sec5Hyp.commutator_facts_of_mem_sigmaSet {M V : Subgroup G} (hS : Sec5Hy
     rw [(hSg.pCore_eq_and h).1] at h2
     rw [show Pc M V ⊓ Subgroup.centralizer (Pc M V : Set G) =
       (Subgroup.center ↥(Pc M V)).map (Pc M V).subtype from
-      CFSG.GroupTheory.inf_centralizer_eq_map_center _]
+      inf_centralizer_self_eq _]
     exact h2
   exact ⟨g, hUeq, hEg, hcardE, hcardC, hVE, hVC, hZP⟩
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5TypesB
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -12,12 +15,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mulAut_mul_conj_mul_inv {Y : Type*} [Group Y] (α : MulAut Y) (s : Y) :
-    α * MulAut.conj s * α⁻¹ = MulAut.conj (α s) := by
-  ext g
-  simp [MulAut.mul_apply, MulAut.conj_apply]
 
 namespace Sec5
 
@@ -47,7 +44,7 @@ theorem nonabelian_R_of_fix (hD : Foote5AutData 𝕊 Lin) {β : MulAut 𝕊} (h�
   have hβC : β ∈ centralizer (I : Set (MulAut 𝕊)) := by
     rw [mem_centralizer_iff]
     rintro _ ⟨ρ, hρ, rfl⟩
-    have h1 := mulAut_mul_conj_mul_inv β ρ
+    have h1 := Fischer.mul_conj_mul_inv β ρ
     rw [hfix ρ hρ] at h1
     calc MulAut.conj ρ * β = β * MulAut.conj ρ * β⁻¹ * β := by rw [h1]
       _ = β * MulAut.conj ρ := by group
@@ -104,7 +101,7 @@ theorem nonabelian_R_of_fix (hD : Foote5AutData 𝕊 Lin) {β : MulAut 𝕊} (h�
     obtain ⟨ρ, -, hρ⟩ := hβ'
     exact hβ (hρ ▸ hD.inn_le ⟨ρ, rfl⟩)
   have hlt : I < I ⊔ zpowers β :=
-    lt_of_le_of_ne le_sup_left fun h1 => hβI (h1 ▸ mem_sup_right (mem_zpowers β))
+    lt_of_le_of_ne le_sup_left fun h1 => hβI (h1 ▸ Subgroup.mem_sup_right (mem_zpowers β))
   have hdvd := card_dvd_of_le hlt.le
   have hlt' := card_lt_of_lt hlt
   obtain ⟨k, hk⟩ := hdvd

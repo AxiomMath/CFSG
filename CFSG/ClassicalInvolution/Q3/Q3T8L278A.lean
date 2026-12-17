@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8L274B
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.ClassicalInvolution.Asc77.AscT8MinProofEng
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -49,7 +53,7 @@ theorem oddCoreOf_exactLayer3_le_of_good (hΩ : ConjInvariant Ω) {E J : Subgrou
     (hgood : ∀ e ∈ E, e ≠ 1 → Subgroup.centralizer ({e} : Set G) ≤ J) :
     oddCoreOf (exactLayer3 Ω x) ≤ J :=
   CFSG.Goldschmidt.LemmaX.le_of_forall_inf_centralizer_le hEcomm hEexp hE4
-    (fun _ hw => mem_normalizer_oddCoreOf_exactLayer3 hΩ (hEx hw)) (odd_natCard_oddCoreOf _)
+    (fun _ hw => mem_normalizer_oddCoreOf_exactLayer3 hΩ (hEx hw)) (Asc77.oddCoreOf_odd_natCard _)
     (fun e he he1 => inf_le_right.trans (hgood e he he1))
 
 theorem oddCoreOf_exactLayer3_le_of_good_pair (hΩ : ConjInvariant Ω) {u v : G} {J : Subgroup G}
@@ -60,14 +64,14 @@ theorem oddCoreOf_exactLayer3_le_of_good_pair (hΩ : ConjInvariant Ω) {u v : G}
     oddCoreOf (exactLayer3 Ω x) ≤ J := by
   refine oddCoreOf_exactLayer3_le_of_good hΩ (E := Subgroup.closure ({u, v} : Set G))
     ⟨⟨fun a b => Subtype.ext (closure_pair_mul_comm huv a.2 b.2)⟩⟩
-    (fun w hw => closure_pair_sq hu hv huv hw)
-    (four_le_natCard_closure_pair hu hu1 hv1 hne) ?_ ?_
+    (fun w hw => T8.closure_pair_sq hu hv huv hw)
+    (T8.four_le_natCard_closure_pairE hu hu1 hv1 hne) ?_ ?_
   · rw [Subgroup.closure_le]
     rintro w (rfl | rfl)
     · exact hux
     · exact hvx
   · intro e he he1
-    rcases mem_closure_pair_involutions hu hv huv he with h | h | h | h
+    rcases mem_closure_pair_of_comm hu hv huv he with h | h | h | h
     · exact absurd h he1
     · rw [h]
       exact hgu

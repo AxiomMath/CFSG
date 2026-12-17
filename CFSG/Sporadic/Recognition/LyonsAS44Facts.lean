@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Recognition.LyonsAS44Setup
 public import CFSG.Sporadic.Recognition.LyonsAS44Collinear
 public import CFSG.Sporadic.Recognition.LyonsLocalA3Cert
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -77,7 +79,7 @@ theorem exists_lyAFacts (hnrm : nrmCheck = true) (D : LyData G t ρ) (S : LyStd 
     have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
     exact orderOf_eq_prime h3 hne
   have hc3 : Nat.card ↥(centralizer ({D.x₃Q S} : Set (CentQuot (x₁ : G)))) = 29160 := by
-    rw [← card_centralizer_eq_of_isConj hconj]; exact hc2
+    rw [← natCard_centralizer_eq_of_isConj hconj]; exact hc2
   have hcmul : Nat.card ↥(centralizer ({D.x₂Q S * D.x₃Q S} : Set (CentQuot (x₁ : G)))) = 972 := by
     rcases card_centralizer_eq_or e hmul3 with h | h
     · exfalso
@@ -95,7 +97,7 @@ theorem exists_lyAFacts (hnrm : nrmCheck = true) (D : LyData G t ρ) (S : LyStd 
     have hw : IsConj (D.x₂Q S * D.x₃Q S) r₂ := by
       rcases hall _ hmul3 with h' | h'
       · exfalso
-        rw [card_centralizer_eq_of_isConj h', c₁] at hcmul
+        rw [natCard_centralizer_eq_of_isConj h', c₁] at hcmul
         omega
       · exact h'
     exact h.trans hw.symm

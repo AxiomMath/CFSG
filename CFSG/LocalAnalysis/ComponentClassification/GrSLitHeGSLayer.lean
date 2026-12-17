@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeGSTwoB
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeFactsModel
+import CFSG.Sporadic.Schreier.PairHeClassesBase
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -16,10 +18,6 @@ open scoped commutatorElement
 
 theorem heGSKW_append (a b : List ℕ) : heGSKW (a ++ b) = heGSKW a * heGSKW b := by
   simp only [heGSKW, List.map_append, List.prod_append]
-
-theorem size_wordA_heGS (n : ℕ) (S Sinv : Array (Array ℕ)) (w : List ℤ) :
-    (CFSG.Monster.B.Co2.Native.wordA n S Sinv w).size = n := by
-  cases w <;> simp [CFSG.Monster.B.Co2.Native.wordA, Native.idA, Native.compA]
 
 theorem heDPerm_mem_D {j : ℕ} (hj : j < 5) : heDPerm j ∈ genGroup 105 heDGens heDPerm :=
   Subgroup.subset_closure ⟨j, by simpa [heDGens] using hj, rfl⟩
@@ -56,7 +54,7 @@ theorem tabRep_heGSC0Tabs : ∀ j < heGSC0Tabs.size, TabRep heGSC0Tabs[j]! (heIn
   intro j hj
   have hj9 : j < 9 := by simpa [heGSC0Tabs] using hj
   rw [heGSC0Tabs, getElem!_pos _ j (by simpa using hj9), Array.getElem_ofFn]
-  exact tabRep_of_rep (rep_heInnerC0 hj9) (by simp [heInnerC0, size_wordA_heGS])
+  exact tabRep_of_rep (rep_heInnerC0 hj9) (by simp [heInnerC0, KS.SporSch.size_wordA])
 
 theorem tabRep_heGSKTab {w : List ℕ} (hw : ∀ j ∈ w, j < 9) : TabRep (heGSKTab w) (heGSKW w) :=
   tabRep_wordTabS tabRep_heGSC0Tabs w fun j hj => by simpa [heGSC0Tabs] using hw j hj
@@ -75,11 +73,11 @@ theorem tabRep_heGen0 : TabRep (heGen 0) (heGenPerm 0) :=
   tabRep_of_rep (rep_heGen (by norm_num)) (by simp [heGen, Native.hexTable])
 
 theorem heGenPerm0_sq : heGenPerm 0 * heGenPerm 0 = 1 := by
-  rw [← sq, ← orderOf_heA0, pow_orderOf_eq_one]
+  rw [← sq, ← Sporadic.Schreier.orderOf_heGenPerm_zero, pow_orderOf_eq_one]
 
 theorem heInnerCP0_sq {j : ℕ} (hj : j < 9) :
     heInnerCP0 j * heInnerCP0 j = 1 := by
-  have h := heGS_layer_check.1 j hj
+  have h := Certificates.certificate22701.1 j hj
   have h1 := rep_comp (rep_heInnerC0 hj) (rep_heInnerC0 hj)
   rw [h] at h1
   exact h1.unique TabRep.idTab.2
@@ -195,14 +193,14 @@ theorem ker_comm {a b : ↥(centralizerIn heP (heGenPerm 0))} (ha : a ∈ HeLay.
     ((IsPGroup.isMulCommutative_of_card_eq_prime_sq hG).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 theorem heGST0_mem_ker : heGST0 ∈ HeLay.rho0.ker :=
-  rho0_eq_one_of_fixesOK (rep_heGen (by norm_num)) heGS_layer_check.2.2.1
+  rho0_eq_one_of_fixesOK (rep_heGen (by norm_num)) Certificates.certificate22701.2.2.1
 
 theorem coe_heGSU : (heGSU : Equiv.Perm (Fin 8330)) = heGSKW (heGSComm2 heGSUComm) :=
   coe_heGSComm2C _
 
 theorem heGSU_mem_ker : heGSU ∈ HeLay.rho0.ker := by
   refine rho0_eq_one_of_fixesOK (t := heGSKTab (heGSComm2 heGSUComm)) ?_
-    heGS_layer_check.2.2.2.1
+    Certificates.certificate22701.2.2.2.1
   rw [coe_heGSU]
   exact (tabRep_heGSKTab (heGSComm2_lt _)).2
 
@@ -210,12 +208,12 @@ theorem heGST0_eq : heGST0 = heGSComm2C heGST0Comm := by
   apply Subtype.ext
   rw [coe_heGSComm2C]
   have h := tabRep_heGSKTab (heGSComm2_lt heGST0Comm)
-  rw [heGS_layer_check.2.1] at h
+  rw [Certificates.certificate22701.2.1] at h
   exact tabRep_heGen0.perm_eq h
 
 theorem mem_ker_rho0 {k : ↥(centralizerIn heP (heGenPerm 0))} (hk : k ∈ HeLay.rho0.ker) :
     k = 1 ∨ k = heGST0 ∨ k = heGSU ∨ k = heGST0 * heGSU := by
-  obtain ⟨-, -, -, -, hu1, hut, -⟩ := heGS_layer_check
+  obtain ⟨-, -, -, -, hu1, hut, -⟩ := Certificates.certificate22701
   have hU := tabRep_heGSKTab (heGSComm2_lt heGSUComm)
   have ht1 : heGST0 ≠ 1 := fun h => heA0_ne_one (congrArg Subtype.val h)
   have hu1' : heGSU ≠ 1 := fun h => hu1 ((hU.eq_iff TabRep.idTab).2 (by
@@ -340,11 +338,11 @@ theorem mem_heK0_of_rho0_mem {x : ↥(centralizerIn heP (heGenPerm 0))}
 
 theorem heGSV_mem_conjClass :
     (heGSV : Equiv.Perm (Fin 8330)) ∈ Sporadic.Schreier.conjClass heP (heGenPerm 0) := by
-  obtain ⟨-, -, -, -, -, -, hv2, hv1, hvf, -⟩ := heGS_layer_check
+  obtain ⟨-, -, -, -, -, -, hv2, hv1, hvf, -⟩ := Certificates.certificate22701
   exact mem_conjClass_t0_of_tab tabRep_heGSVTab (mem_centralizerIn.mp heGSV.2).1 hv2 hv1 hvf
 
 theorem heldTwoAPairModel : HeldTwoAPairModel := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hnc, hnc', -⟩ := heGS_layer_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hnc, hnc', -⟩ := Certificates.certificate22701
   have hE0T := tabRep_heGSKTab (heDWords_lt 0)
   have hE1T := tabRep_heGSKTab (heDWords_lt 1)
   have he0K : ((heGSE 0 : ↥(centralizerIn heP (heGenPerm 0))) : Equiv.Perm (Fin 8330)) ∈ heK0 :=
@@ -352,12 +350,12 @@ theorem heldTwoAPairModel : HeldTwoAPairModel := by
   refine ⟨heGSV, mem_heK0_of_rho0_mem (by
     rw [rho0_heGSV]; exact heDPerm_mem_D (by norm_num)), heGSV_mem_conjClass, ?_, ?_⟩
   · intro hZ
-    rw [heZ0, LocalAnalysis.ComponentInitial.mem_map_center_iff] at hZ
+    rw [heZ0, Quasithin.SteinbergBQ.mem_map_center_subtype] at hZ
     apply hnc
     rw [(hE0T.comp tabRep_heGSVTab).eq_iff (tabRep_heGSVTab.comp hE0T)]
     exact hZ.2 _ he0K
   · intro hZ
-    rw [heZ0, LocalAnalysis.ComponentInitial.mem_map_center_iff] at hZ
+    rw [heZ0, Quasithin.SteinbergBQ.mem_map_center_subtype] at hZ
     apply hnc'
     have he1 : heGenPerm 0 * (heGSV : Equiv.Perm (Fin 8330)) = heGSKW (heDWords.getD 1 []) := by
       rw [heGSV, coe_mul]

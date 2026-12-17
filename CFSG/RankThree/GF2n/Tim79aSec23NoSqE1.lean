@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim79aSec23MinGrp
 public import CFSG.RankThree.GF2n.Tim79aSec23NoSq
 public import CFSG.Timmesfeld.Transvection.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -515,7 +516,7 @@ theorem isPGroup_quotient_of_characteristic (hd : Sec23Data V H)
   have hXn : (barOf V H (xOf V H)).Normal := normal_barOf_xOf V H
   set Xs := barOf V H (xOf V H) with hXs
   set Nb : Subgroup (Hbar V H) := N.map Xs.subtype with hNb
-  have hNbn : Nb.Normal := normal_map_subtype_of_characteristic N
+  have hNbn : Nb.Normal := normal_map_of_characteristic N
   set N₀ : Subgroup G := preimOf V H Nb with hN₀
   have hN₀H : N₀ ≤ H := preimOf_le_H V H Nb
   have hKH : N₀ ⊔ P ≤ H := sup_le hN₀H hc.PleH
@@ -608,7 +609,7 @@ theorem isPGroup_quotient_of_characteristic (hd : Sec23Data V H)
     have hTbO : Tb ≤ inSubgroup (pCore 2) N := le_inSubgroup_pCore hTbN hNTb hTb2
     have : N.Normal := inferInstance
     have hOn' : (inSubgroup (pCore 2) N).Normal :=
-      normal_map_subtype_of_characteristic (pCore 2 ↥N)
+      normal_map_of_characteristic (pCore 2 ↥N)
     have hOsol : Group.IsSolvable (inSubgroup (pCore 2) N) := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have : Group.IsNilpotent (inSubgroup (pCore 2) N) :=

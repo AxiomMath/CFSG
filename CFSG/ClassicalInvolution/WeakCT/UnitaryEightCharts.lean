@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.UnitaryEightNodes
 import CFSG.ClassicalInvolution.WeakCT.TwistedRankOne
 import CFSG.ClassicalInvolution.WeakCT.Standard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,20 +18,6 @@ open CFSG.Timmesfeld (tv LeviEmbedding)
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2]
-
-omit [Finite K] in
-theorem center_SL4_eq_bot_of_charTwo : Subgroup.center SL(4, K) = ⊥ := by
-  refine eq_bot_iff.2 fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have h1 : (r - 1) ^ (2 ^ 2) = 0 := by
-    rw [sub_pow_char_pow, one_pow]
-    norm_num [hr]
-  have hr1 : r = 1 := sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h1)
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hrA, hr1]
-  simp
 
 theorem rankOne_six_zero_le_range (hK : Nat.card K = (2 ^ f) ^ 2) :
     CurtisTits.rankOne (rootDatum hK 6).rootGroup k0 ≤
@@ -204,13 +191,13 @@ theorem weakCT_unitary_eight_of_charts (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 �
     intro h
     have h1 : φ (blockSL2 K 3 0 (tv 0 1 1)) = 1 := congrArg Subtype.val h
     have h2 := hφ (MonoidHom.mem_ker.mpr h1)
-    rw [center_SL4_eq_bot_of_charTwo, Subgroup.mem_bot] at h2
-    exact tv_zero_one_one_ne_one ((blockSL2_injective 3 0) (h2.trans (map_one _).symm))
+    rw [RankThree.PartOne.K159.Klein.center_sl4_eq_bot, Subgroup.mem_bot] at h2
+    exact tv01_ne_one ((blockSL2_injective 3 0) (h2.trans (map_one _).symm))
   have hZ : ∀ (a : SL(2, K)) (b : SL(2, fixedSubfield K 2 f)), a ∈ Subgroup.center SL(2, K) →
       b ∈ Subgroup.center SL(2, fixedSubfield K 2 f) → rS8 _ hσ 0 a = rL8 K f b →
         rS8 _ hσ 0 a = 1 := by
     intro a b ha _ _
-    rw [CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot_of_two_eq_zero
+    rw [center_sl2_eq_bot_of_two_eq_zero
       (CharTwo.two_eq_zero (R := K)), Subgroup.mem_bot] at ha
     rw [ha, map_one]
   have hcX : ∀ a b, Commute (ρS 0 a) (ρL b) := fun a b =>

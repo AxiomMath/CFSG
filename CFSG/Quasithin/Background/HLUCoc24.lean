@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Background.HLUBlocks
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import Certificates.Certificate7260
 public import CFSG.Quasithin.Background.HMathieuO2Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -60,24 +63,6 @@ theorem card_mulAut_le : Nat.card (MulAut (Wn 3)) ≤ 168 := by
   rw [← card_linEquiv3]
   exact Nat.card_le_card_of_injective _ autLin_injective
 
-theorem isSimpleGroup_GL32 : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  let e₁ : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) ≃*
-      Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) :=
-    MulEquiv.ofBijective Matrix.ProjectiveSpecialLinearGroup.toPGL
-      ⟨Matrix.ProjectiveSpecialLinearGroup.toPGL_injective,
-        Matrix.ProjectiveSpecialLinearGroup.toPGL_surj_of_roots fun r =>
-          ⟨1, Subsingleton.elim _ _⟩⟩
-  have hZ : Subgroup.center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-    rintro _ ⟨r, rfl⟩
-    rw [Subsingleton.elim r 1, map_one]
-    exact Subgroup.one_mem _
-  let e₂ : Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) ≃* GL (Fin 3) (ZMod 2) :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact (e₁.trans e₂).symm.isSimpleGroup
-
 theorem isSimpleGroup_mulAut (h : 168 ≤ Nat.card (MulAut (Wn 3))) :
     IsSimpleGroup (MulAut (Wn 3)) := by
   have hbij : Function.Bijective autLinHom :=
@@ -86,7 +71,7 @@ theorem isSimpleGroup_mulAut (h : 168 ≤ Nat.card (MulAut (Wn 3))) :
     ((MulEquiv.ofBijective autLinHom hbij).trans
       (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (Fin 3 → ZMod 2)).symm).trans
       (Matrix.GeneralLinearGroup.toLin (n := Fin 3) (R := ZMod 2)).symm
-  have := isSimpleGroup_GL32
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact e.isSimpleGroup
 
 theorem lab_val (x : Fin 24) : ((lab x : Fin 3) : ℕ) = labL.getD x 0 :=
@@ -384,7 +369,7 @@ theorem lu_coc_std
       IsSimpleGroup ↥(autSub (img11 trQ) UT) ∧
       (∃ a b : ↥(autSub (img11 trQ) UT), a * b ≠ b * a) ∧
       IsPGroup 2 ↥(img11 trQ ⊓ centSub UT) := by
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   have : Finite (MulAut ↥UT) :=
     Finite.of_injective (fun f : MulAut ↥UT => (f : ↥UT → ↥UT)) DFunLike.coe_injective
   have hC64 := le_card_cent
@@ -442,7 +427,7 @@ theorem cocCols_eq : matOf 11 (act11 pAArr) = CFSG.Quasithin.H.LU24.cocColsA ∧
 
 theorem card_stab_UT_le :
     Nat.card ↥(img11 AutPerm ⊓ stabSub UT) ≤ 64512 := by
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   obtain ⟨hst, hlt, hnd, hlen⟩ :=
     CFSG.Quasithin.H.LU24.orbCheck_spec Certificates.certificate7260.2.2
   set rA : MulAut W11 := rho11 AutPerm le_rfl ⟨bridgePA, bridgePA_mem⟩

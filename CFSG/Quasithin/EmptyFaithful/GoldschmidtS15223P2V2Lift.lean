@@ -55,7 +55,7 @@ theorem quasithinV2_ne_bot_of_normal {X X₀ : Subgroup G} (hX : X = oPrimeResid
     have h1 : b ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rw [h1]
     exact Subgroup.one_mem _
-  obtain ⟨x, hxX, hxc⟩ := IsConcreteLE.not_le_iff_exists.mp hnfix
+  obtain ⟨x, hxX, hxc⟩ := not_le_iff_exists_mem_notMem.mp hnfix
   obtain ⟨z, hz, hzx⟩ : ∃ z ∈ z2Of X ⊓ Subgroup.centralizer (pCoreOf 2 X₀ : Set G),
       z * x ≠ x * z := by
     by_contra hall

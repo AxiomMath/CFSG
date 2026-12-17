@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5GL2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -29,14 +32,6 @@ theorem RankLeTwo.of_injective {G H : Type*} [Group G] [Group H] (f : G →* H)
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hf h1))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (hf (by rw [map_mul]; exact h1)))))))
 
-theorem sq_mul_eq_one {G : Type*} [Group G] {u v : G} (hu : u ^ 2 = 1) (hv : v ^ 2 = 1)
-    (huv : u * v = v * u) : (u * v) ^ 2 = 1 := by
-  rw [pow_two] at hu hv ⊢
-  calc u * v * (u * v) = u * (v * u) * v := by group
-    _ = u * (u * v) * v := by rw [huv]
-    _ = (u * u) * (v * v) := by group
-    _ = 1 := by rw [hu, hv, one_mul]
-
 theorem rankLeTwo_of_pred {G : Type*} [Group G] (P : G → Prop)
     (hP : ∀ u v : G, u ^ 2 = 1 → v ^ 2 = 1 → u * v = v * u → ¬ P u → ¬ P v → P (u * v))
     (hE : ∀ u v : G, u ^ 2 = 1 → v ^ 2 = 1 → u * v = v * u → P u → P v →
@@ -48,9 +43,9 @@ theorem rankLeTwo_of_pred {G : Type*} [Group G] (P : G → Prop)
   have hx' : x * x = 1 := by rw [← pow_two]; exact hx
   have hy' : y * y = 1 := by rw [← pow_two]; exact hy
   have hz' : z * z = 1 := by rw [← pow_two]; exact hz
-  have sxy := sq_mul_eq_one hx hy hxy
-  have sxz := sq_mul_eq_one hx hz hxz
-  have syz := sq_mul_eq_one hy hz hyz
+  have sxy := mul_sq_eq_one hx hy hxy
+  have sxz := mul_sq_eq_one hx hz hxz
+  have syz := mul_sq_eq_one hy hz hyz
   have c1 : x * (y * z) = y * z * x := by
     rw [← mul_assoc, hxy, mul_assoc, hxz, ← mul_assoc]
   have c2 : y * (x * z) = x * z * y := by
@@ -140,24 +135,19 @@ theorem eq_of_mem_of_card_dvd_two {G : Type*} [Group G] {H : Subgroup G} (hH : N
     have h2 : (⟨v, hv⟩ : H) = y := hy _ fun h => hv1 (congrArg Subtype.val h)
     exact Or.inr (Or.inr (congrArg Subtype.val (h1.trans h2.symm)))
 
-theorem r_mem_zpowers_r_one {m : ℕ} [NeZero m] (i : ZMod m) :
-    DihedralGroup.r i ∈ Subgroup.zpowers (DihedralGroup.r (1 : ZMod m)) := by
-  rw [Subgroup.mem_zpowers_iff]
-  exact ⟨(i.val : ℤ), by rw [zpow_natCast, DihedralGroup.r_one_pow, ZMod.natCast_zmod_val]⟩
-
 theorem rankLeTwo_dihedral (m : ℕ) [NeZero m] : RankLeTwo (DihedralGroup m) := by
   refine rankLeTwo_of_pred (fun x => x ∈ Subgroup.zpowers (DihedralGroup.r (1 : ZMod m)))
     ?_ ?_
   · intro u v _ _ _ hu hv
     cases u with
-    | r i => exact absurd (r_mem_zpowers_r_one i) hu
+    | r i => exact absurd (GorensteinWalter.r_mem_zpowers_r_one i) hu
     | sr i =>
       cases v with
-      | r j => exact absurd (r_mem_zpowers_r_one j) hv
+      | r j => exact absurd (GorensteinWalter.r_mem_zpowers_r_one j) hv
       | sr j =>
         show DihedralGroup.sr i * DihedralGroup.sr j ∈ _
         rw [DihedralGroup.sr_mul_sr]
-        exact r_mem_zpowers_r_one _
+        exact GorensteinWalter.r_mem_zpowers_r_one _
   · intro u v hu hv _ hu' hv'
     have hu2 : (⟨u, hu'⟩ : Subgroup.zpowers (DihedralGroup.r (1 : ZMod m))) ^ 2 = 1 :=
       Subtype.ext (by simpa using hu)

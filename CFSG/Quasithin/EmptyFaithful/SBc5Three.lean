@@ -6,6 +6,9 @@ import CFSG.Open.StatedZModTwo
 public import CFSG.Quasithin.EmptyFaithful.R3c2Kernel
 public import CFSG.Quasithin.EmptyFaithful.R3cBase
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
+import CFSG.Shared.Quasithin.EmptyFaithful.S153D25Defs
 
 public section
 
@@ -51,70 +54,13 @@ end A318
 
 section Alt8
 
-theorem eq_alt8_of_perfect_normal {K : Subgroup (Equiv.Perm (Fin 8))} (hn : K.Normal)
-    (hperf : commutator ↥K = ⊤) (hbot : K ≠ ⊥) : K = alternatingGroup (Fin 8) := by
-  have hle : K ≤ alternatingGroup (Fin 8) := by
-    intro k hk
-    have hker := Group.Abelianization.commutator_le_ker
-      ((Equiv.Perm.sign : Equiv.Perm (Fin 8) →* ℤˣ).comp K.subtype)
-    have hmem : (⟨k, hk⟩ : ↥K) ∈ commutator ↥K := by rw [hperf]; trivial
-    have := hker hmem
-    simpa [Equiv.Perm.mem_alternatingGroup] using this
-  have hsimple : IsSimpleGroup (alternatingGroup (Fin 8)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  have hKn : (K.subgroupOf (alternatingGroup (Fin 8))).Normal := hn.subgroupOf _
-  rcases hsimple.eq_bot_or_eq_top_of_normal (K.subgroupOf (alternatingGroup (Fin 8))) with h | h
-  · exfalso
-    apply hbot
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hle hx⟩ : ↥(alternatingGroup (Fin 8))) ∈ K.subgroupOf (alternatingGroup (Fin 8)) := hx
-    rw [h, Subgroup.mem_bot] at this
-    have := congrArg Subtype.val this
-    simpa using this
-  · exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp h)
-
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G}
-
-omit [Finite G] in
-theorem starL_equiv_alt8 (hLI : L ≤ I) (hIL : I ≤ Subgroup.normalizer (L : Set G))
-    (hq : CFSG.IsQuasisimple ↥(Star153 T I L))
-    (e : ↥(Star153 T I I) ≃* Equiv.Perm (Fin 8)) :
-    Nonempty (↥(Star153 T I L) ≃* ↥(alternatingGroup (Fin 8))) := by
-  have hAB : Star153 T I L ≤ Star153 T I I := InternalSec.autOn_le_autOn_of_le hLI
-  set N : Subgroup ↥(Star153 T I I) := (Star153 T I L).subgroupOf (Star153 T I I) with hN
-  set K : Subgroup (Equiv.Perm (Fin 8)) := N.map e.toMonoidHom with hK
-  let eAK : ↥(Star153 T I L) ≃* ↥K :=
-    (Subgroup.subgroupOfEquivOfLe hAB).symm.trans (e.subgroupMap N)
-  have hKn : K.Normal := by
-    refine ⟨fun k hk g => ?_⟩
-    obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp hk
-    refine Subgroup.mem_map.mpr ⟨e.symm g * n * (e.symm g)⁻¹, ?_, by simp⟩
-    rw [hN, Subgroup.mem_subgroupOf] at hn ⊢
-    have := InternalSec.autOn_normal_of (U := UI153 T I) hIL _ (e.symm g).2 _ hn
-    simpa using this
-  have hqK : CFSG.IsQuasisimple ↥K := CFSG.LocalCores.isQuasisimple_of_mulEquiv eAK hq
-  have hperf : commutator ↥K = ⊤ := hqK.1.commutator_eq_top
-  have hbot : K ≠ ⊥ := by
-    intro hb
-    obtain ⟨-, -, a, b, hab⟩ := hqK
-    have hs : Subsingleton ↥K := by rw [hb]; infer_instance
-    have : Subsingleton (↥K ⧸ Subgroup.center ↥K) := ⟨fun x y => by
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-      rw [Subsingleton.elim x y]⟩
-    exact hab (Subsingleton.elim _ _)
-  exact ⟨eAK.trans (MulEquiv.subgroupCongr (eq_alt8_of_perfect_normal hKn hperf hbot))⟩
 
 noncomputable def alt8EquivStatedSL :
     ↥(alternatingGroup (Fin 8)) ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2)) :=
   CFSG.GH74.Exceptional.alternatingEightEquivGLFourTwo.trans
     ((CFSG.QuasithinUnique.Setup.Family.slEquivGL 4).symm.trans
       (specialLinearGroupEquivStatedSL 4 (ZMod 2)))
-
-theorem isPSL_two_of_statedSL {n : ℕ} (hn : 3 ≤ n) {X : Type} [Group X]
-    (e : X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL n (ZMod 2))) : IsPSL n 2 1 X :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_of_mulEquiv_statedSL_zmod_two hn e
 
 end Alt8
 
@@ -239,7 +185,7 @@ theorem input32Three_of_comp (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 : A38Fo
   obtain ⟨eA⟩ := starL_equiv_alt8 hLI hIL hStarQ e
   have : Finite ↥(Star153 T I L) := Finite.of_equiv _ eA.symm.toEquiv
   have hPSL : IsPSL 4 2 1 ↥(Star153 T I L) :=
-    isPSL_two_of_statedSL (by norm_num) (eA.trans alt8EquivStatedSL)
+    R3c2.isPSL_two_of_statedSL (by norm_num) (eA.trans alt8EquivStatedSL)
   have hS : A318Exclusion ↥(Star153 T I L) := hK.l42 _ hPSL
   have hr : 2 ≤ CFSG.Open.pRank 3 L := by
     rw [R3c2.pRank_three_eq_star c25.ctx.inH c25.facts hLI]
@@ -253,9 +199,9 @@ theorem input32Three_of_comp (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 : A38Fo
   have hZ₁I₁ : (ZS153 T M V₁ ⊓ V₁ : Subgroup G) ≤
       Subgroup.centralizer ((ZS153 T M V₁ ⊓ V₁ : Subgroup G) : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      B2F.isElemAbelian_comm hh.elemAbelian (hZ₁V hy) (hZ₁V hx)
+      LocalAnalysis.RankThreeTheoremC.parity_comm hh.elemAbelian (hZ₁V hy) (hZ₁V hx)
   have hZ₁2 : IsPGroup 2 ↥(ZS153 T M V₁ ⊓ V₁) :=
-    (B2F.isPGroup_of_isElemAbelian hh.elemAbelian).to_le hZ₁V
+    (G92.isPGroup_two_of_elem hh.elemAbelian).to_le hZ₁V
   have hZ₁N : Subgroup.centralizer ((ZS153 T M V₁ ⊓ V₁ : Subgroup G) : Set G) ≤
       Subgroup.normalizer ((ZS153 T M V₁ ⊓ V₁ : Subgroup G) : Set G) :=
     Subgroup.centralizer_le_normalizer _

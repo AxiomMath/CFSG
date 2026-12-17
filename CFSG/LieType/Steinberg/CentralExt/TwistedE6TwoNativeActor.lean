@@ -26,10 +26,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Adj
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeGen
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -80,7 +78,7 @@ theorem exists_std_transport_of_card_four
   classical
   let : Fintype L := Fintype.ofFinite L
   let τ : L ≃+* K := FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hL4, natCard_K])
+    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hL4, CFSG.LieType.Chevalley.C2E6Std.RelativeRoots.card_K'])
   have hbar : ∀ c : K, barEquivStd c = c ^ 2 := by
     intro c
     change barEquivStd.toRingHom c = c ^ 2
@@ -131,7 +129,7 @@ theorem exists_inner_mul_levi_pow_of_std_outer
   have hDcard_le : Nat.card (D.map π) ≤ 3 := by
     rw [show D = twistedE6Diag K barEquivStd from rfl]
     exact CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.card_twistedE6Diag_map_le_three
-      K natCard_K barEquivStd (fun c => by
+      K CFSG.LieType.Chevalley.C2E6Std.RelativeRoots.card_K' barEquivStd (fun c => by
         change barEquivStd.toRingHom c = c ^ 2
         rw [show barEquivStd.toRingHom = barHom from rfl, barHom_apply, bar])
   have hIbot : I.map π = ⊥ := by

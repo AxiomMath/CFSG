@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableA4
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixCount
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -44,60 +48,8 @@ theorem k32_comm_center_right (c : K) (hc : c ∈ Subgroup.center K) (x y : K) :
         _ = c * ((c⁻¹ * (x * y * x⁻¹)) * y⁻¹) := by rw [h3]
         _ = x * y * x⁻¹ * y⁻¹ := by group
 
-theorem k32_eq_one_of_trivial_mod_center [Group.IsPerfect K] (γ : MulAut K)
-    (h : ∀ k, γ k * k⁻¹ ∈ Subgroup.center K) : γ = 1 := by
-  have hfix : ∀ a b : K, γ ⁅a, b⁆ = ⁅a, b⁆ := by
-    intro a b
-    obtain ⟨za, hza, hza'⟩ : ∃ za ∈ Subgroup.center K, γ a = za * a :=
-      ⟨γ a * a⁻¹, h a, by group⟩
-    obtain ⟨zb, hzb, hzb'⟩ : ∃ zb ∈ Subgroup.center K, γ b = zb * b :=
-      ⟨γ b * b⁻¹, h b, by group⟩
-    have e1 : γ ⁅a, b⁆ = ⁅γ a, γ b⁆ := map_commutatorElement γ.toMonoidHom a b
-    rw [e1, hza', hzb', k32_comm_center_left za hza, k32_comm_center_right zb hzb]
-  have hle : commutator K ≤ MonoidHom.eqLocus γ.toMonoidHom (MonoidHom.id K) := by
-    rw [commutator_def, Subgroup.commutator_def]
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro _ ⟨a, -, b, -, rfl⟩
-    exact hfix a b
-  have htop := Group.IsPerfect.commutator_eq_top (G := K)
-  ext k
-  have hk : k ∈ MonoidHom.eqLocus γ.toMonoidHom (MonoidHom.id K) :=
-    hle (htop ▸ Subgroup.mem_top k)
-  exact hk
-
-theorem k32_conj_ker : (MulAut.conj : K →* MulAut K).ker = Subgroup.center K := by
-  ext k
-  simp only [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := congrArg (fun φ : MulAut K => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * k = (k * g * k⁻¹) * k := by rw [this]
-      _ = k * g := by group
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    calc k * g * k⁻¹ = (g * k) * k⁻¹ := by rw [← h g]
-      _ = g := by group
-
-theorem k32_center_map_eq (α : MulAut K) :
-    (Subgroup.center K).map α.toMonoidHom = Subgroup.center K := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨z, hz, rfl⟩ g
-    have := hz (α.symm g)
-    have := congrArg α this
-    simpa using this
-  · intro hx
-    refine ⟨α.symm x, ?_, by simp⟩
-    intro g
-    have := hx (α g)
-    have := congrArg α.symm this
-    simpa using this
-
 @[expose] def k32AutQuot (K : Type) [Group K] : MulAut K →* MulAut (K ⧸ Subgroup.center K) where
-  toFun α := QuotientGroup.congr (Subgroup.center K) (Subgroup.center K) α (k32_center_map_eq α)
+  toFun α := QuotientGroup.congr (Subgroup.center K) (Subgroup.center K) α (map_center_aut α)
   map_one' := by
     ext x
     induction x using QuotientGroup.induction_on with
@@ -139,7 +91,7 @@ theorem k32_card_mulAut_le [Group.IsPerfect K] :
 omit [Finite K] in
 theorem k32_card_innAut : Nat.card (innAut K) = Nat.card (K ⧸ Subgroup.center K) := by
   have e1 := QuotientGroup.quotientKerEquivRange (MulAut.conj : K →* MulAut K)
-  have e2 := QuotientGroup.quotientMulEquivOfEq (k32_conj_ker (K := K))
+  have e2 := QuotientGroup.quotientMulEquivOfEq (conj_ker (X := K))
   calc Nat.card (innAut K)
       = Nat.card (K ⧸ (MulAut.conj : K →* MulAut K).ker) := (Nat.card_congr e1.toEquiv).symm
     _ = Nat.card (K ⧸ Subgroup.center K) := Nat.card_congr e2.toEquiv
@@ -147,25 +99,6 @@ theorem k32_card_innAut : Nat.card (innAut K) = Nat.card (K ⧸ Subgroup.center 
 end Counting
 
 section AltFacts
-
-theorem k32_card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem k32_card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem k32_card_mulAut_alt7 : Nat.card (MulAut (alternatingGroup (Fin 7))) = 5040 := by
-  have hc : Function.Bijective (MulAut.conjNormal (H := alternatingGroup (Fin 7)) :
-      Equiv.Perm (Fin 7) →* MulAut (alternatingGroup (Fin 7))) :=
-    CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 7 (by norm_num)
-      (by norm_num)
-  have hperm : Nat.card (Equiv.Perm (Fin 7)) = 5040 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-    norm_num
-  rw [← Nat.card_congr (Equiv.ofBijective _ hc)]
-  exact hperm
 
 end AltFacts
 
@@ -210,17 +143,17 @@ theorem k32AltOut_proved : K32AltOut := by
   rcases hCQ with he | he
   · obtain ⟨e⟩ := he
     have hK : Nat.card (K ⧸ Subgroup.center K) = 360 := by
-      rw [Nat.card_congr e.toEquiv]; exact k32_card_alt6
+      rw [Nat.card_congr e.toEquiv]; exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     have hAut : Nat.card (MulAut (K ⧸ Subgroup.center K)) ≤ 1440 := by
       rw [Nat.card_congr (MulAut.congr e).toEquiv]
       exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.automorphism_card_le
     omega
   · obtain ⟨e⟩ := he
     have hK : Nat.card (K ⧸ Subgroup.center K) = 2520 := by
-      rw [Nat.card_congr e.toEquiv]; exact k32_card_alt7
+      rw [Nat.card_congr e.toEquiv]; exact card_alt7
     have hAut : Nat.card (MulAut (K ⧸ Subgroup.center K)) = 5040 := by
       rw [Nat.card_congr (MulAut.congr e).toEquiv]
-      exact k32_card_mulAut_alt7
+      exact EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven
     omega
 
 end Main

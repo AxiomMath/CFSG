@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4PrimeKernels
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.ZInvariantTen
 public import CFSG.Sporadic.Schreier.J4SElevenBase1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -13,18 +15,10 @@ open scoped Matrix
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem comm_zpow_of_comm {G : Type*} [Group G] {a b : G} (h : a * b = b * a) (k : ℤ) :
-    a ^ k * b = b * a ^ k :=
-  (Commute.zpow_left (show Commute a b from h) k).eq
-
 theorem zpow_pow_eq_one_of_orderOf {G : Type*} [Group G] {c : G} {r : ℕ} (hc : orderOf c = r)
     (k : ℤ) : (c ^ k) ^ r = 1 := by
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hc, pow_orderOf_eq_one,
     one_zpow]
-
-theorem comm_inv_of_comm {G : Type*} [Group G] {a b : G} (h : a * b = b * a) :
-    a * b⁻¹ = b⁻¹ * a :=
-  (Commute.inv_right (show Commute a b from h)).eq
 
 theorem not_commute_qz_of_prime
     {r : ℕ} (hr : r ∈ ({5, 7, 23, 29, 31, 37, 43} : Finset ℕ)) {c : J} (hc : orderOf c = r) :

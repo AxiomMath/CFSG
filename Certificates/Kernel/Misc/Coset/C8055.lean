@@ -2,12 +2,13 @@ module
 
 public import CFSG.Timmesfeld.Exceptional.DeepQData
 public import CFSG.Certificates.Kernel.Misc.Coset.PG
-public import CFSG.Certificates.Kernel.Misc.Coset.MemSound
 public import Certificates.Kernel.Misc.Coset.XQW
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.CosetTablePresented
 public import CFSG.Certificates.WordPresentation
 public import Mathlib
+import CFSG.Certificates.Kernel.Misc.Coset.MemProved
+public import CFSG.Certificates.Kernel.Misc.Coset.MemDefs
 
 public section
 
@@ -33,7 +34,7 @@ theorem mem : PresentedGroup.mk {r : FreeGroup (Fin 3) | r ∈ relsQ.map FreeGro
       (subsetOf 3 [0, 1]) := by
   have h := XQW.t1
   unfold CFSG.KBRoute.XQW.T1.ok at h
-  have hm := Mem.memOK_sound (pgGen relsQ) (sword_rels relsQ t) h (by norm_num)
+  have hm := Mem.memOK_sound_proved (pgGen relsQ) (sword_rels relsQ t) h (by norm_num)
     CFSG.KBRoute.XQW.top (u := encW wQC6) (by
       intro l hl
       obtain ⟨x, -, rfl⟩ := List.mem_map.1 hl

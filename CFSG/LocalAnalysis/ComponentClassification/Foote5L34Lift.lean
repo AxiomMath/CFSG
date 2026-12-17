@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L34Real
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreL34
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,7 +34,7 @@ theorem commutator_mem_map_fixed (hqsurj : ∀ s ∈ S, ∃ y, q y = s) (hqker :
   change α ⁅y₁, y₂⁆ = ⁅y₁, y₂⁆
   rw [map_commutatorElement, show α y₁ = y₁ * (y₁⁻¹ * α y₁) by group,
     show α y₂ = y₂ * (y₂⁻¹ * α y₂) by group, commutatorElement_mul_center_left hz₁,
-    commutatorElement_mul_center_right hz₂]
+    commutator_mul_central_right hz₂]
 
 theorem le_map_fixed_of_perfect (hqsurj : ∀ s ∈ S, ∃ y, q y = s) (hqker : q.ker = center Y₀)
     (hψ : ∀ β y, q (β y) = ψ β * q y * (ψ β)⁻¹) (α : MulAut Y₀) {C : Subgroup (Equiv.Perm (Fin 42))}

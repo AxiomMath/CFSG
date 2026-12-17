@@ -4,6 +4,7 @@ public import CFSG.Monster.AxisCount.DenseWord
 public import CFSG.Monster.AxisCount.AxisFacts
 public import CFSG.Monster.AxisCount.SchreierBasic
 public import Certificates.Data.CFSGNative.MonsterAxis.HSEval
+import CFSG.Mathlib.RingTheory.FilteredAlgebra.Basic
 
 public section
 
@@ -276,8 +277,6 @@ theorem getElem!_finRange_map {n : ℕ} {β : Type*} [Inhabited β] (f : Fin n �
     ((List.finRange n).map f).toArray[(i : ℕ)]! = f i := by
   simp
 
-theorem mem_bool (ε : Bool) : ε ∈ [true, false] := by cases ε <;> simp
-
 
 @[expose] def qtab : Array Native.DVec :=
   ((List.finRange 10).map fun j : Fin 10 => Native.evalWordC hsCtx (babyW j) axisM).toArray
@@ -321,14 +320,6 @@ theorem babyFix_sound (h : babyFix = true) :
   ((List.range 24).map fun i =>
     ((List.range 24).map fun j => (d.D.getD (Native.aIdx i j) 0) ^ 2).sum).sum
 
-theorem sum_range_map (f : ℕ → ℤ) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
 theorem trA2_interp
     (d : Native.DVec) : trA2 (interp d) = (trA2N d : ℚ) / 4 ^ d.e := by
   have h1 : trA2 (interp d) = ∑ i : Fin 24, ∑ j : Fin 24,
@@ -350,3 +341,16 @@ theorem trA2_interp
 
 
 end CFSG.Monster.AxisCount.HS
+
+end
+
+namespace CFSG.Monster.Existence
+open CFSG.Monster
+open CFSG.Monster.AxisCount
+
+public theorem fi_pw_flatten (L : List (List Native.Gen)) :
+    HS.pw L.flatten = (L.map HS.pw).flatten := by
+  unfold HS.pw Native.prepWordG
+  exact List.map_flatten ..
+
+end CFSG.Monster.Existence

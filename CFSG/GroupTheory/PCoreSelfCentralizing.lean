@@ -29,7 +29,7 @@ theorem pCoreOf_normalizer_pCoreOf_eq [Finite G] [Fact p.Prime] (S : Sylow p G)
     pCoreOf p (normalizer (pCoreOf p X : Set G)) = pCoreOf p X := by
   have hXY : X ≤ normalizer (pCoreOf p X : Set G) := LieType.BorelTits.le_normalizer_pCoreOf p X
   have hYS : pCoreOf p (normalizer (pCoreOf p X : Set G)) ≤ S := by
-    have h0 := CFSG.fitting_pCore_le_sylow (S.subtype (hSX.trans hXY))
+    have h0 := BenderSuzuki.External.hkt_pCore_le_sylow (S.subtype (hSX.trans hXY))
     rw [Sylow.coe_subtype] at h0
     exact (map_mono h0).trans (by rw [subgroupOf_map_subtype]; exact inf_le_left)
   refine le_antisymm ?_

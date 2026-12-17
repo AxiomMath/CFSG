@@ -13,29 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {K : Type} [Field K]
 
-theorem conjAut_scalar {n : ℕ} (u : Kˣ) :
-    LinearFlag.conjAut n K (Matrix.GeneralLinearGroup.scalar (Fin n) u) = 1 := by
-  have hc : Matrix.GeneralLinearGroup.scalar (Fin n) u ∈ Subgroup.center (GL (Fin n) K) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨u, rfl⟩
-  refine MulEquiv.ext fun x => ?_
-  obtain ⟨g, rfl⟩ := proj_surjective n K x
-  rw [conjAut_proj, MulAut.one_apply]
-  congr 1
-  apply Subtype.ext
-  have hcomm := Subgroup.mem_center_iff.mp hc (Matrix.SpecialLinearGroup.toGL g)
-  rw [coe_slConjugation, ← Matrix.SpecialLinearGroup.coe_GL_coe_matrix g,
-    ← Units.val_mul, ← Units.val_mul, ← hcomm, mul_inv_cancel_right]
-
-theorem conj_proj_eq_conjAut {n : ℕ} (g : SpecialLinearGroup (Fin n) K) :
-    MulAut.conj (LinearFlag.proj n K g) = LinearFlag.conjAut n K (SpecialLinearGroup.toGL g) := by
-  ext x
-  obtain ⟨h, rfl⟩ := proj_surjective n K x
-  rw [MulAut.conj_apply, conjAut_proj, ← map_mul, ← map_inv, ← map_mul]
-  congr 1
-  apply SpecialLinearGroup.toGL_injective
-  rw [CatalogueBHigherLinearAction.toGL_slConjugation, map_mul, map_mul, map_inv]
-
 
 theorem conjAut_mem_inner_of_sq [Finite K] {n : ℕ} (hn : Odd n) (hn3 : 3 ≤ n) (A : GL (Fin n) K)
     (hA : LinearFlag.conjAut n K A * LinearFlag.conjAut n K A = 1) :
@@ -80,7 +57,7 @@ theorem conjAut_mem_inner_of_sq [Finite K] {n : ℕ} (hn : Odd n) (hn3 : 3 ≤ n
       rfl
     rw [h1, hB, mul_assoc, ← map_mul, inv_mul_cancel, map_one, mul_one]
   refine ⟨LinearFlag.proj (2 * m + 1) K g, ?_⟩
-  rw [conj_proj_eq_conjAut, hBA, map_mul, conjAut_scalar, mul_one]
+  rw [GLS.Stage2.Signalizer.Ivk8.OrdPL.conj_proj_eq_conjAut, hBA, map_mul, GLS.Stage2.Bender.Thm1.Ln.conjAut_scalar', mul_one]
 
 
 theorem exists_fixed_E16 [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
@@ -91,7 +68,7 @@ theorem exists_fixed_E16 [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
   classical
   have hn : 3 ≤ 5 := by norm_num
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.odd_of_ne_two hp2).pow
-  have hK2 : ringChar K ≠ 2 := CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+  have hK2 : ringChar K ≠ 2 := ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK2
   have hea : CFSG.IsElementaryAbelian 2 ↥(GenLocL5Sign.signGroup 5 K) :=
     GenLocL5Sign.isEA_signGroup 5

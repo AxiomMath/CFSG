@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKG2024Basic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKG2024Cycle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly_2
 
 public section
 
@@ -10,13 +13,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KG2024
 open Equiv Equiv.Perm Subgroup CFSG.Open
 
 variable {Ω : Type} [Fintype Ω] [DecidableEq Ω]
-
-theorem three_dvd_factorial_div_two {m : ℕ} (hm : 5 ≤ m) : 3 ∣ m.factorial / 2 := by
-  have h3 : 3 ∣ m.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-  have h2 : 2 ∣ m.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-  have e : m.factorial = 2 * (m.factorial / 2) := (Nat.mul_div_cancel' h2).symm
-  rw [e] at h3
-  exact Nat.Coprime.dvd_of_dvd_mul_left (by norm_num) h3
 
 theorem case_one {p : ℕ} {z : Perm Ω} (hp : p.Prime) (hp5 : 5 ≤ p) (hz : orderOf z = p)
     (hn : Fintype.card Ω < 2 * p) (T : Subgroup (Perm Ω))
@@ -39,8 +35,8 @@ theorem case_one {p : ℕ} {z : Perm Ω} (hp : p.Prime) (hp5 : 5 ≤ p) (hz : or
       · rwa [h]
       · exact hSF (z x) (fun h' => h (z.injective h'))
   have hFcard : 5 ≤ Nat.card ↥F := by
-    have hsub : (z.support : Set Ω) ⊆ F := fun x hx =>
-      hSF x (Equiv.Perm.mem_support.1 (Finset.mem_coe.1 hx))
+    have hsub : (z.supportFinset : Set Ω) ⊆ F := fun x hx =>
+      hSF x (Equiv.Perm.mem_supportFinset_iff.1 (Finset.mem_coe.1 hx))
     have := Set.ncard_le_ncard hsub (Set.toFinite F)
     rw [Set.ncard_coe_finset, hsupp] at this
     rw [Nat.card_coe_set_eq]
@@ -78,11 +74,11 @@ theorem case_one {p : ℕ} {z : Perm Ω} (hp : p.Prime) (hp5 : 5 ≤ p) (hz : or
     rw [← Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
   have h3Y : 3 ∣ Nat.card ↥Y := by
     rw [hcardY]
-    exact three_dvd_factorial_div_two hFcard
+    exact EvenSporadicStandard.Induction.Thm54Reach.three_dvd_factorial_div_two hFcard
   have hpY : p ∣ Nat.card ↥Y := by
     have := Subgroup.orderOf_dvd_natCard Y hzY
     rwa [hz] at this
-  exact ⟨Y, hYalt, fun y hy => mem_normalizer_of_commute (fun t ht => hYcomm y hy t ht), hzY,
+  exact ⟨Y, hYalt, fun y hy => mem_normalizer_of_commutes (fun t ht => hYcomm y hy t ht), hzY,
     isSimpleSection_bot hYsimple hp5 hpY h3Y, h3Y⟩
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KG2024

@@ -149,7 +149,7 @@ theorem tailA_surjective (a : Fin 2 → K) : ∃ a' : Fin 2 → K, tailA b c a' 
 theorem mem_tailFlag_mnFrob_iff (k : ℕ) (v : (Fin (n - 1) ⊕ Fin (n - 1) → K) × (Fin 2 → K)) :
     mnFrob n hn b c hb v ∈ tailFlag K (Fin 2 → K) (n - 1) k ↔
       v ∈ tailFlag K (Fin 2 → K) (n - 1) k := by
-  rw [mem_tailFlag_iff, mem_tailFlag_iff, mem_flag_iff_coord, mem_flag_iff_coord, mnFrob_snd,
+  rw [mem_tailFlag_iff, mem_tailFlag_iff, LocalAnalysis.ComponentInitial.OrthogonalSplit.mem_flag, LocalAnalysis.ComponentInitial.OrthogonalSplit.mem_flag, mnFrob_snd,
     tailA_eq_zero_iff n hn b c hb]
   simp only [mnFrob_fst, pow_eq_zero_iff two_ne_zero]
 

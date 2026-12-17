@@ -27,15 +27,11 @@ theorem signedProd_comp {G : Type*} [Group G] {m k : ℕ} (x : Fin k → G) (f :
     rw [signedProd_cons, List.map_cons, signedProd_cons, ih]
     rfl
 
-theorem map_lineRels_two :
-    ∀ w ∈ lineRels 2 false, (w.map fun l => (emb l.1, l.2)) ∈ lineRels 5 true :=
-  Certificates.certificate15953.1
-
 noncomputable def fromA6 : A6.Pres →* Pres :=
   wordsHom (lineRels 2 false) (fun j => PresentedGroup.of (emb j)) (fun w hw => by
     rw [show (fun j => (PresentedGroup.of (emb j) : Pres)) = PresentedGroup.of ∘ emb from rfl,
       signedProd_comp]
-    exact signedProd_of_eq_one (map_lineRels_two w hw))
+    exact signedProd_of_eq_one (cert15953_0 w hw))
 
 noncomputable abbrev sub : Subgroup Pres := fromA6.range
 
@@ -66,7 +62,7 @@ theorem index_sub_le : sub.FiniteIndex ∧ sub.index ≤ 560 := by
     (refs := J2Data.refs) (pl := J2Data.pl) (ffi := J2Data.ffi) (live := J2Data.live)
     (lineRels 5 true) subWords J2Data.words (fun w hw => ⟨w, hw, rfl⟩) subWords_mem
     Certificates.certificate15953.2 J2Data.live_zero (by norm_num)
-    (by rw [codes_subWords]; exact J2Data.facts_all) J2Data.cover_all
+    (by rw [codes_subWords]; exact J2Data.facts_all) CFSG.Timmesfeld.Moufang.J2Data.cover_0
   rw [J2Data.liveCount_eq] at h
   exact h
 
@@ -103,7 +99,7 @@ theorem genL_sq (i : ℕ) : mulL (genL i) (genL i) = idL := by
   | 4 => exact genL_sq_4
   | 5 => exact genL_sq_5
   | 6 => exact genL_sq_6
-  | _ + 7 => exact mulL_idL_idL
+  | _ + 7 => exact Quasithin.mulL_idL_idL'
 
 @[expose] noncomputable def unitGen (i : ℕ) : GL (Fin 14) (ZMod 5) :=
   unitL (genL i) (genL i) (genL_wf i) (genL_wf i) (genL_sq i) (genL_sq i)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -8,34 +9,6 @@ namespace CFSG.RankThree.PartTwo.KFacts
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open scoped IsMulCommutative
-
-theorem not_isMulCommutative_sylow_of_perfect {X : Type*} [Group X] [Finite X] {p : ℕ}
-    [hp : Fact p.Prime] (hX : commutator X = ⊤) {z : X} (hz : z ∈ Subgroup.center X)
-    (hzp : orderOf z = p) (S : Sylow p X) : ¬ IsMulCommutative (S : Subgroup X) := by
-  intro hS
-  have : IsMulCommutative (S : Subgroup X) := hS
-  have hzS : z ∈ (S : Subgroup X) := by
-    have hN : (Subgroup.zpowers z).Normal :=
-      Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hz)
-    have hP : IsPGroup p (Subgroup.zpowers z) :=
-      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hzp, pow_one])
-    exact hP.le_sylow_of_normal S (Subgroup.mem_zpowers z)
-  set ϕ := MonoidHom.transfer (MonoidHom.id (S : Subgroup X)) with hϕ
-  have key : ∀ (k : ℕ) (g₀ : X), g₀⁻¹ * z ^ k * g₀ ∈ (S : Subgroup X) →
-      g₀⁻¹ * z ^ k * g₀ = z ^ k := fun k g₀ _ => by
-    have hzk : z ^ k ∈ Subgroup.center X := Subgroup.pow_mem _ hz k
-    rw [mul_assoc, ← Subgroup.mem_center_iff.mp hzk g₀, ← mul_assoc, inv_mul_cancel, one_mul]
-  have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id (S : Subgroup X)) z key
-  have h2 : ϕ z = 1 := by
-    have hzc : z ∈ commutator X := hX ▸ Subgroup.mem_top z
-    exact Group.Abelianization.commutator_le_ker ϕ hzc
-  rw [h2] at h1
-  have h3 : z ^ (S : Subgroup X).index = 1 := by
-    have := congrArg Subtype.val h1
-    simpa using this.symm
-  have h4 := orderOf_dvd_of_pow_eq_one h3
-  rw [hzp] at h4
-  exact S.not_dvd_index h4
 
 theorem exists_normalizer_moves_of_factorization {X : Type*} [Group X] [Finite X]
     (hX : commutator X = ⊤) (hZ : Nat.card (Subgroup.center X) = 3)
@@ -92,14 +65,8 @@ theorem factorization_three_mul_nine_mul {k : ℕ} (hk : ¬ 3 ∣ k) :
     (3 * (9 * k)).factorization 3 = 3 := by
   have hk0 : k ≠ 0 := fun h => hk (h ▸ dvd_zero 3)
   rw [show 3 * (9 * k) = 3 ^ 3 * k by ring, Nat.factorization_mul (by positivity) hk0,
-    Finsupp.add_apply, Nat.prime_three.factorization_pow, Finsupp.single_eq_same,
+    add_apply, Nat.prime_three.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hk, add_zero]
-
-theorem card_of_isTripleCover {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (h : Sec4.IsTripleCover X Y) : Nat.card X = 3 * Nat.card Y := by
-  obtain ⟨hZ, ⟨e⟩⟩ := h
-  rw [← hZ, ← Nat.card_congr e.toEquiv, mul_comm]
-  exact (Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X))
 
 theorem exists_normalizer_moves_of_isTripleCover_alt {X : Type} [Group X] [Finite X]
     (hq : IsQuasisimple X)
@@ -112,12 +79,12 @@ theorem exists_normalizer_moves_of_isTripleCover_alt {X : Type} [Group X] [Finit
     have h := hq.1
     rwa [Group.isPerfect_def] at h
   rcases hX with h6 | h7
-  · have hcard := card_of_isTripleCover h6
+  · have hcard := Sec15.card_of_isTripleCover h6
     rw [nat_card_alternatingGroup, Nat.card_fin] at hcard
     refine exists_normalizer_moves_of_factorization hp h6.1 ?_ T hT9
     rw [hcard, show Nat.factorial 6 / 2 = 9 * 40 by decide]
     exact factorization_three_mul_nine_mul (by norm_num)
-  · have hcard := card_of_isTripleCover h7
+  · have hcard := Sec15.card_of_isTripleCover h7
     rw [nat_card_alternatingGroup, Nat.card_fin] at hcard
     refine exists_normalizer_moves_of_factorization hp h7.1 ?_ T hT9
     rw [hcard, show Nat.factorial 7 / 2 = 9 * 280 by decide]

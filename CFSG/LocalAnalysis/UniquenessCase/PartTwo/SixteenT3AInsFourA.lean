@@ -31,20 +31,20 @@ theorem s16t_a_case168_4_two_of_fixing (D : Data G) {V : Subgroup G} (h : Hyp125
     have h1 := hrk i₀
     rw [h0, rk_bot] at h1
     rcases hp37 with rfl | rfl
-    · rw [s16c1610_dParam_three] at h1
+    · rw [s16n9b_dParam_three] at h1
       omega
-    · rw [s16c1610_dParam_seven] at h1
+    · rw [s16n9b_dParam_seven] at h1
       omega
   obtain ⟨n, hnY, hn1, hnfix⟩ := s16c13bc_exists_fixed_in D h hY0
-    (fun b hb => s16c13bcA_mem_stabSub_of_map_eq (hi₀ b hb))
+    (fun b hb => s16n9b_mem_stabSub_of_map_eq (hi₀ b hb))
   have hYcard : Nat.card ↥(Y i₀) < p ^ 2 := by
     have hsq : ∀ v : ↥(Y i₀), v ^ 2 = 1 := fun v =>
-      Subtype.ext (by simpa using s15_Infra_vtil_sq_eq_one ⊥ V hV v.1)
+      Subtype.ext (by simpa using s15_LP_vtil_sq_eq_one ⊥ V hV v.1)
     rw [card_eq_two_pow_rk hsq, hrk i₀]
     rcases hp37 with rfl | rfl
-    · rw [s16c1610_dParam_three]
+    · rw [s16n9b_dParam_three]
       norm_num
-    · rw [s16c1610_dParam_seven]
+    · rw [s16n9b_dParam_seven]
       norm_num
   exact s16t_a_insp_of_orbit D h hpσ hEM hEel hEc hYcard (fun b hb => hEfix b hb i₀) hnY hn1
     hnfix
@@ -62,7 +62,7 @@ theorem s16t_a_case168_4_two_of_rank (D : Data G) {V L : Subgroup G}
   obtain ⟨ι, hι, Y, hind, hinj, hsup, hcard, hrk, hperm, hsurj⟩ := s16n9b_case4_data hS
   let := hι
   obtain ⟨F, hFX, hFel, hFcard, hFY, -⟩ := s16n9b_case4_kernel
-    (s15_Infra_vtil_sq_eq_one ⊥ V hV) hp37 (by norm_num) hL hcore hrank hind hinj hsup hcard hrk
+    (s15_LP_vtil_sq_eq_one ⊥ V hV) hp37 (by norm_num) hL hcore hrank hind hinj hsup hcard hrk
     hperm hsurj
   obtain ⟨i₀, hi₀⟩ := s16c13bcA_exists_stable_index hinj (s16c13bcA_wBar_isPGroup D hV)
     (fun b hb i => hperm b (s16c13bcA_wBar_le_mbar D hV hb) i)
@@ -72,20 +72,20 @@ theorem s16t_a_case168_4_two_of_rank (D : Data G) {V L : Subgroup G}
     have h1 := hrk i₀
     rw [h0, rk_bot] at h1
     rcases hp37 with rfl | rfl
-    · rw [s16c1610_dParam_three] at h1
+    · rw [s16n9b_dParam_three] at h1
       omega
-    · rw [s16c1610_dParam_seven] at h1
+    · rw [s16n9b_dParam_seven] at h1
       omega
   obtain ⟨n, hnY, hn1, hnfix⟩ := s16c13bc_exists_fixed_in D h125 hY0
-    (fun b hb => s16c13bcA_mem_stabSub_of_map_eq (hi₀ b hb))
+    (fun b hb => s16n9b_mem_stabSub_of_map_eq (hi₀ b hb))
   have hYcard : Nat.card ↥(Y i₀) < p ^ 2 := by
     have hsq : ∀ v : ↥(Y i₀), v ^ 2 = 1 := fun v =>
-      Subtype.ext (by simpa using s15_Infra_vtil_sq_eq_one ⊥ V hV v.1)
+      Subtype.ext (by simpa using s15_LP_vtil_sq_eq_one ⊥ V hV v.1)
     rw [card_eq_two_pow_rk hsq, hrk i₀]
     rcases hp37 with rfl | rfl
-    · rw [s16c1610_dParam_three]
+    · rw [s16n9b_dParam_three]
       norm_num
-    · rw [s16c1610_dParam_seven]
+    · rw [s16n9b_dParam_seven]
       norm_num
   obtain ⟨P, hPF, hPc, hPfix⟩ := s16c13bcA_exists_noncyclic_fixing hpp hFel hFcard
     (fun f hf => hFY f hf i₀) hYcard hnY

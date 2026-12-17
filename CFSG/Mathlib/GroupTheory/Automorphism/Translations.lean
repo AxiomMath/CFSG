@@ -2,7 +2,9 @@ module
 
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Tactic.SetLike
 

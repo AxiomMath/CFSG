@@ -76,7 +76,7 @@ theorem Hyp.q8Datum (h : Hyp Φ) {J : Subgroup Y} (hJ : J ∈ Φ) {u : Y}
   obtain ⟨e⟩ := h.sylow J hJ _ hS
   have e' : ↥(S : Subgroup J) ≃* QuaternionGroup (2 ^ (3 - 2)) :=
     ((S : Subgroup J).equivMapOfInjective J.subtype J.subtype_injective).trans e
-  have hcent : J ≤ Subgroup.centralizer ({u} : Set Y) := isUniqueInvolution_le_centralizer hu
+  have hcent : J ≤ Subgroup.centralizer ({u} : Set Y) := Frame.le_centralizer_of_unique hu
   refine ⟨⟨3, le_rfl, ⟨e'⟩⟩, ?_, orderOf_eq_prime (by rw [pow_two]; exact hu.sq)
     hu.ne_one, hcent, h.twoGroup J hJ⟩
   refine TL4.mem_of_isPGroup_of_ne_bot hu hS.1 hS.2.1 fun hbot => ?_
@@ -89,7 +89,7 @@ theorem Hyp.q8Datum (h : Hyp Φ) {J : Subgroup Y} (hJ : J ∈ Φ) {u : Y}
 theorem Hyp.hypOmegaGen_conjClass (h : Hyp Φ) {J : Subgroup Y} (hJ : J ∈ Φ) :
     HypOmegaGen (CoreAssembly.conjClass (tightCore J)) := by
   rw [show tightCore J = J from h.gen hJ]
-  refine hypOmegaGen_sub h.hyp ?_ (TL4.conjInvariant_conjClass J)
+  refine hypOmegaGen_sub h.hyp ?_ (Asc77.conjInvariant_conjClass J)
   rintro _ ⟨g, rfl⟩
   exact h.hyp.conjInvariant g J hJ
 
@@ -148,7 +148,7 @@ theorem Hyp.not_mem_component_of_ne (h : Hyp Φ) (hno : TL4.NoInvO2 Φ) {K : Sub
     z ∉ M := by
   intro hzM
   have hzZ := TightA.mem_centerLayer_of_mem_center hL hzL fun y hy =>
-    comm_of_ne hL hM hLM hy hzM
+    LocalAnalysis.GLTheoremA.commute_of_comp_ne hL hM hLM hy hzM
   exact hno K hK z hz ⟨_, TightA.centerLayer_normal, TightA.centerLayer_isPGroup h.odd, hzZ⟩
 
 theorem Hyp.eq_component_of_inv_mem (h : Hyp Φ) (hgen : omegaGen Φ = ⊤) (hno : TL4.NoInvO2 Φ)
@@ -214,7 +214,7 @@ theorem thm3RFStar_proved : Thm3RFStar := by
     rw [hcl] at hxZ
     exact Subgroup.mem_bot.mpr (Subtype.ext (Subgroup.mem_bot.mp hxZ))
   have hq : CFSG.Open.IsQuasisimple ↥L₀ := ((CFSG.isComponent_iff_open L₀).mp hL₀).2.2
-  obtain ⟨hs, hnab⟩ := isSimpleGroup_of_quasisimple_of_center_eq_bot hq hZ
+  obtain ⟨hs, hnab⟩ := LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hq hZ
   unfold FStarSimple
   rw [hF]
   exact ⟨hs, hnab⟩

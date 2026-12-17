@@ -1,14 +1,13 @@
 module
 
 public import Certificates.Kernel.J4Pent.Lanes
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CertificateChecks.KernelJ4Pent
 
 open CFSG.KC.J4Pent CFSG.KD.J4Pent CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KC.Loop
-
-theorem nadd (a b : Nat) : Nat.add a b = a + b := rfl
 
 @[expose] def LexLt (p q : Nat × Nat) : Prop := p.1 < q.1 ∨ (p.1 = q.1 ∧ p.2 < q.2)
 
@@ -18,7 +17,7 @@ theorem lexLt_trans {p q r : Nat × Nat} (h1 : LexLt p q) (h2 : LexLt q r) : Lex
 
 theorem pairLt_eq (p q : Nat × Nat) : pairLt p q = true ↔ LexLt p q := by
   unfold pairLt LexLt
-  rw [bIf_eq, bAnd_eq]
+  rw [CFSG.KS.ON.bIfE, CFSG.KC.C690.gcBA]
   by_cases hlt : p.1 < q.1
   · have e : Nat.blt p.1 q.1 = true := by rw [Nat.blt_eq]; exact hlt
     rw [e]
@@ -42,7 +41,7 @@ theorem incrP_some : ∀ (L : List (Nat × Nat)) (q : Nat × Nat), incrP L (some
   | [], q, _ => List.pairwise_singleton _ _
   | p :: L, q, h => by
     change bAnd(pairLt q p, incrP L (some p)) = true at h
-    rw [bAnd_eq, Bool.and_eq_true, pairLt_eq] at h
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, pairLt_eq] at h
     have ih := incrP_some L p h.2
     refine List.Pairwise.cons ?_ ih
     intro x hx
@@ -73,7 +72,7 @@ theorem blkK_eq : ∀ blk : List (List Nat × List Nat), blkK blk = blockSum blk
   | [] => rfl
   | p :: blk => by
     have e : blkK (p :: blk) = strictN (blkK blk) fun r2 => Nat.add r2 (lenK p.1) := rfl
-    rw [e, strictN_eq, blkK_eq blk, lenK_eq]
+    rw [e, CFSG.KS.Ord.strictN_eqO, blkK_eq blk, lenK_eq]
     unfold blockSum
     rw [List.map_cons, List.sum_cons]
     exact Nat.add_comm _ _
@@ -82,7 +81,7 @@ theorem totK_eq : ∀ T : List (List (List Nat × List Nat)), totK T = (T.map bl
   | [] => rfl
   | blk :: T => by
     have e : totK (blk :: T) = strictN (totK T) fun r => Nat.add r (blkK blk) := rfl
-    rw [e, strictN_eq, totK_eq T, blkK_eq, List.map_cons, List.sum_cons]
+    rw [e, CFSG.KS.Ord.strictN_eqO, totK_eq T, blkK_eq, List.map_cons, List.sum_cons]
     exact Nat.add_comm _ _
 
 theorem fixTotal_eq : fixTotal = (TB.map blockSum).sum := totK_eq TB
@@ -149,7 +148,7 @@ theorem ties_total : ∑ t ∈ Finset.range 6720, (tiesAt t).1.length ≤ fixTot
 theorem fxl_parts : FXL.Pairwise LexLt ∧ (∀ p ∈ FXL, p.1 ∈ (tiesAt p.2).1 ∧ 0 < p.2) ∧
     FXL.length = fixTotal := by
   have h := fxl_ok
-  rw [bAnd_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, allB_eq,
+  rw [CFSG.KC.C690.gcBA, CFSG.KC.C690.gcBA, CFSG.KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, allB_eq,
     allB_eq, List.all_eq_true, List.all_eq_true, Nat.beq_eq, lenK_eq] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨incrP_none _ h1, fun p hp => ⟨(memN_iff _ _).1 (h2 p hp), ?_⟩, h4⟩
@@ -183,7 +182,7 @@ theorem runSum_cons (p : Nat × Nat) (L : List (Nat × Nat)) (l f : Nat) :
     ((fun r => Bool.rec (motive := fun _ => Nat × Nat)
         (Nat.add r.1 (Nat.div 6720 (Nat.succ f)), Nat.succ r.2) r (Nat.beq f 0)) (runSum L p.1 1))
     (runSum L l (Nat.succ f)) (bAnd(Nat.beq p.1 l, Nat.blt 0 f)) = _
-  rw [bAnd_eq]
+  rw [CFSG.KC.C690.gcBA]
   by_cases h1 : p.1 = l
   · by_cases h2 : 0 < f
     · have e1 : Nat.beq p.1 l = true := by rw [Nat.beq_eq]; exact h1
@@ -322,7 +321,7 @@ theorem sum_lanes : ∑ x ∈ Finset.range NL, 6720 / (1 + cnt FXL x) = 17306738
     (fun q hq => ⟨Nat.zero_le _, (bnd_parts.1 q hq).1⟩) (fun h => absurd h (Nat.lt_irrefl 0))
   have hs : Nat.beq (Nat.add (Nat.mul (Nat.sub NL (runSum FXL 0 0).2) 6720) (runSum FXL 0 0).1)
       173067389 = true := sum_ok
-  rw [Nat.beq_eq, nadd, nmul, nsub] at hs
+  rw [Nat.beq_eq, CFSG.r_add, CFSG.r_mul, CFSG.r_sub] at hs
   simp only [ite_self, Nat.add_zero] at h1
   generalize (runSum FXL 0 0).1 = s at h1 hs
   generalize (runSum FXL 0 0).2 = n at h1 h2 hs

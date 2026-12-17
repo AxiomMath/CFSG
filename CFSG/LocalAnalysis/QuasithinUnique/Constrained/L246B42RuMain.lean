@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeTrans
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.LocalAnalysis.SectionRank.SporadicCatalogBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,11 +43,6 @@ theorem ru_gen
   gen_of_equiv (G := Equiv.Perm (Fin 4060)) (H := ruP) (A := ruP) le_rfl ruAutEquiv ruEquivC
     (fun s => ruAutEquiv_apply s) fun x hx hx2 hx1 => ru_gen_perm hx (by rw [sq]; exact hx2) hx1
 
-theorem orderOf_two_zmod_29 : orderOf (2 : ZMod 29) = 28 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 theorem ru_dim
     (V : Type) [CommGroup V] [Finite V] (hV : ∀ v : V, v * v = 1)
     (σ : NativeSporadic.Carrier .Ru →* MulAut V) (hσ : Function.Injective σ) :
@@ -60,7 +56,7 @@ theorem ru_dim
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 29 h29
   have hσx : orderOf (σ x) = 29 := by rw [orderOf_injective σ hσ x, hx]
   have h := two_pow_orderOf_le_index_fixV hV (p := 29) (by norm_num) hσx
-  rw [orderOf_two_zmod_29] at h
+  rw [orderOf_two_zmod_twentyNine] at h
   exact h.trans (index_fixV_le_card _)
 
 theorem ru_cover

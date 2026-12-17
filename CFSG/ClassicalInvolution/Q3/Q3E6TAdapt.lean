@@ -58,16 +58,6 @@ theorem commutes_partner_of_perfect_ctx3 (c : UCtx3 5 Ω K z) (hMFZ : Gaps.FundN
 
 end Perfect
 
-theorem partner_involution_commutes3 {K N : Subgroup G} {z v : G} (hz : IsClassicalMember3 K z)
-    (hv : IsClassicalMember3 N v)
-    (hKN : ∃ W, LinearBlockStandardPair (GaloisField 3 1) W K N) : v * z * v⁻¹ = z := by
-  obtain ⟨W, hW⟩ := hKN
-  have := Gaps.standardPair_involutions_commute
-    (two_ne_zero_of_charP_ne_two (K := GaloisField 3 1) (p := 3) (by norm_num)) hW hz.mem
-    hv.mem hz.orderOf_eq_two hv.orderOf_eq_two
-  rw [mul_inv_eq_iff_eq_mul]
-  exact this.symm
-
 section Fixed
 
 variable [Finite G]
@@ -105,7 +95,7 @@ theorem te6Adaptation3_of_adaptedFrames (hP : Phan3Rec)
   classical
   intro N hN hNK hNj
   obtain ⟨v, hv⟩ := c.hΩ.classical N hN.1
-  have hvz : v * z * v⁻¹ = z := partner_involution_commutes3 c.hz hv hNK
+  have hvz : v * z * v⁻¹ = z := Q3W.fix_of_stdpair3 c.hz hv hNK
   have hv2 : v * v = 1 := by
     rw [← pow_two]
     have := pow_orderOf_eq_one v

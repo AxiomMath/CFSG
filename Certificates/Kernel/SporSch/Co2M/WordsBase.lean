@@ -89,8 +89,6 @@ theorem dT_len : dT.length = 2 := by rw [dT, List.length_map, lens.2.1]
 
 theorem rT_len : rT.length = 10 := by rw [rT, List.length_map, lens.2.2.2.1]
 
-theorem cT_len : cT.length = 2 := by rw [cT, List.length_map, cInitT_len]
-
 theorem qT_len : qT.length = 8 := by rw [qT, List.length_map, lens2.1]
 
 theorem sT_len : sT.length = 15 := by
@@ -98,7 +96,7 @@ theorem sT_len : sT.length = 15 := by
 
 theorem rep_unpack {P M M' : ℕ} (h : bindK (PV 0) P M M' = true) :
     MatRep.Rep 22 co2PackedVecs (unpack 2300 12 P) M M' :=
-  bindK_sound good V_size (fun _ hi => V_get hi) rfl h
+  bindK_sound good CertificateChecks.KernelSpor.Co2Faith.size_ok (fun _ hi => V_get hi) rfl h
 
 theorem eq_of_rep {a b : Array ℕ} {M M' M'' : ℕ} (ha : MatRep.Rep 22 co2PackedVecs a M M')
     (hb : MatRep.Rep 22 co2PackedVecs b M M'') : a = b := by
@@ -115,14 +113,8 @@ theorem range_of_bindK {P M M' : ℕ} (h : bindK (PV 0) P M M' = true) :
   refine allN_of_forall fun i hi => ?_
   have := allN_spec h.1.1 i hi
   rw [Bool.and_eq_true] at this
-  rw [mask12]
+  rw [CFSG.KC.Co2R3.Snd.mask12]
   exact this.1
-
-theorem allInv_of_repT {A : Array (Array ℕ)} {T : List (ℕ × ℕ)}
-    (hT : RepT 22 co2PackedVecs A T) : allInv A = true := by
-  rw [allInv, CFSG.Monster.B.Co2.allLt_iff]
-  intro j hj
-  exact isInvA_rep (repT_get hT (hT.1 ▸ hj))
 
 theorem sift_of {P : ℕ} {a : Array ℕ} {p : ℕ × ℕ} (ha : MatRep.Rep 22 co2PackedVecs a p.1 p.2)
     (hb : bindK (PV 0) P p.1 p.2 = true) (hs : siftS P = true) :
@@ -140,13 +132,13 @@ theorem orig_eqA {c : CFSG.Monster.B.Mathieu.ChainRecord} {PS : ℕ → ℕ} {kS
       getElem!_pos c.strongArrs k (by omega)]
     simp
   rw [e, hS k (by omega), unpack_eq ha h]
-  exact eqA_self _ _
+  exact CFSG.KC.B0SuzK.eqA_self _ _
 
 theorem eqA_of_mat {a b : Array ℕ} {p q : ℕ × ℕ} (ha : MatRep.Rep 22 co2PackedVecs a p.1 p.2)
     (hb : MatRep.Rep 22 co2PackedVecs b q.1 q.2) (h : p.1 = q.1) : eqA 2300 a b = true := by
   rw [h] at ha
   rw [eq_of_rep ha hb]
-  exact eqA_self _ _
+  exact CFSG.KC.B0SuzK.eqA_self _ _
 
 theorem ne_of_mat {a : Array ℕ} {p : ℕ × ℕ} (ha : MatRep.Rep 22 co2PackedVecs a p.1 p.2) {i : ℕ}
     (hi : i < 2300) (h : Nat.beq (vmK (VG (PV 0) i) p.1) (VG (PV 0) i) = false) :
@@ -156,7 +148,7 @@ theorem ne_of_mat {a : Array ℕ} {p : ℕ × ℕ} (ha : MatRep.Rep 22 co2Packed
   · exfalso
     have hx := CFSG.Monster.B.Co2.allLt_iff.1 hc i hi
     rw [CFSG.Monster.B.Co2.idA_get hi, beq_iff_eq] at hx
-    have hg := (get_rep ha (i := i) (by rw [V_size]; exact hi)).2
+    have hg := (get_rep ha (i := i) (by rw [CertificateChecks.KernelSpor.Co2Faith.size_ok]; exact hi)).2
     rw [hx, V_get hi, ← vmK_eq] at hg
     rw [← hg, Nat.beq_refl] at h
     exact Bool.false_ne_true h.symm

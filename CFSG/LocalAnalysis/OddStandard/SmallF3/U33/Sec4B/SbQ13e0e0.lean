@@ -135,7 +135,7 @@ theorem q13e_Ap_onto (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     omega
   have hle : (e0e0_phi h).range ≤ C.subgroupOf A := e0e0_phi_range_le h
   have hCcard : Nat.card ↥C = 4 :=
-    le_antisymm (q13d_card_CA_lam_le h) (q13d_card_CA_lam_ge h)
+    le_antisymm (dI2a_C_le h) (q13d_card_CA_lam_ge h)
   have hCsubcard : Nat.card ↥(C.subgroupOf A) = 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : C ≤ A)).toEquiv, hCcard]
   have hsub : C.subgroupOf A = (e0e0_phi h).range :=

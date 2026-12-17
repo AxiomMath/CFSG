@@ -51,7 +51,7 @@ theorem parts : pinK pin (W (signedWord wx)) (W (signedWord wy)) (W hw) (W nw1) 
     gA gB = true := by
   have h := ok
   unfold allPin at h
-  simp only [Fi22C9554.strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   exact h
 
 theorem parts' : allN 16 (fun k => Fi22X.cn (pin k)) = true ∧

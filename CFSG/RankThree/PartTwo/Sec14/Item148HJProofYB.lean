@@ -8,6 +8,10 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.RankThree.PartTwo.Sec14.Item148Steps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.RankThree.PartOne.S10.EmbeddingTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,15 +22,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 open scoped commutatorElement
 
 namespace Item148HJ
-
-theorem le_inSubgroup_perfectResidual {X : Type*} [Group X] [Finite X] {S T : Subgroup X}
-    (hST : S ≤ T) (hS : Group.IsPerfect S) : S ≤ inSubgroup perfectResidual T := by
-  have hS' : Group.IsPerfect (S.subgroupOf T) :=
-    Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hST).symm.toMonoidHom)
-      (MulEquiv.surjective _)
-  have h := (perfect_residual_transport (MonoidHom.id ↥T)).2.2 _ hS'
-  have h' := Subgroup.map_mono (f := T.subtype) h
-  rwa [Subgroup.map_subgroupOf_eq_of_le hST] at h'
 
 theorem eq_top_of_pow_mem {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) {D : Subgroup Q}
     (hD : D.Normal) {m : ℕ} (hm : Nat.Coprime m 3) (hpow : ∀ w : Q, w ^ m ∈ D) {w₀ : Q}
@@ -78,31 +73,6 @@ theorem alternatingGroup_five_facts :
   exact ⟨hq, hc, ⟨Equiv.swap 0 1 * Equiv.swap 1 2, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
     Subtype.ext (by decide), fun h => absurd (congrArg Subtype.val h) (by decide)⟩
 
-theorem isPerfect_inSubgroup_perfectResidual {X : Type*} [Group X] [Finite X] (T : Subgroup X) :
-    Group.IsPerfect ↥(inSubgroup perfectResidual T) := by
-  have h := (perfect_residual_characterization (G := ↥T)).2.2.1
-  exact Group.IsPerfect.ofSurjective
-    (f := ((perfectResidual ↥T).equivMapOfInjective _ (Subgroup.subtype_injective _)).toMonoidHom)
-    (MulEquiv.surjective _)
-
-theorem not_dvd_card_comap {X Y : Type*} [Group X] [Group Y] [Finite X] (f : X →* Y)
-    {U : Subgroup Y} (hU : ¬ 3 ∣ Nat.card U) (hk : ¬ 3 ∣ Nat.card f.ker) :
-    ¬ 3 ∣ Nat.card (U.comap f) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  intro h3
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 3 h3
-  have hg' : orderOf (g : X) = 3 := by rw [Subgroup.orderOf_coe]; exact hg
-  have h1 : orderOf (f g) ∣ 3 := hg' ▸ orderOf_map_dvd f g
-  have h2 : orderOf (f g) ∣ Nat.card U := Subgroup.orderOf_dvd_natCard U g.2
-  have h3' : orderOf (f g) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-    · exact h
-    · exact absurd (h ▸ h2) hU
-  have hker : (g : X) ∈ f.ker := orderOf_eq_one_iff.mp h3'
-  apply hk
-  have := Subgroup.orderOf_dvd_natCard f.ker hker
-  rwa [hg'] at this
-
 theorem aschbacherSolvableCore_eq_ker {K Y : Type*} [Group K] [Group Y] [Finite K] [Finite Y]
     (φ : K →* Y) (hq : IsQuasisimple φ.range) (hZ : IsPGroup 3 (Subgroup.center φ.range))
     (h3 : 3 ∣ Nat.card φ.range) (hs : Group.IsSolvable φ.ker) (hk3 : ¬ 3 ∣ Nat.card φ.ker) :
@@ -145,7 +115,7 @@ theorem le_sup_residual {A L B Lb : Subgroup G} {c b d : G} (h : Sec14Std G A c 
   have hJN : C ≤ Subgroup.normalizer (J : Set G) :=
     Item148HJ.centralizer_le_normalizer_residual h hc
   have hCNJ : C ≤ Subgroup.normalizer ((N ⊔ J : Subgroup G) : Set G) :=
-    le_normalizer_sup (le_normalizer_pPrimeCoreOf 3 C) hJN
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_pPrimeCoreOf 3 C) hJN
   have h1 := hQ.1.2 B hB
   rw [inf_eq_left.mpr hQB, qBound, Item148HJ.lB_eq_residual h hB hc, sup_right_comm] at h1
   rw [hQ.2]
@@ -177,7 +147,7 @@ theorem step148YBShape_holds : Step148YBShape := by
     intro x hxJ hxN
     have hMn : (N.subgroupOf J).Normal :=
       Subgroup.normal_subgroupOf_iff_le_normalizer_inf.mpr
-        (Late.le_normalizer_inf (hJC.trans hCN) Subgroup.le_normalizer)
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hJC.trans hCN) Subgroup.le_normalizer)
     have hM3 : ¬ 3 ∣ Nat.card (N.subgroupOf J) := fun h3 =>
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hN3 (h3.trans (by
         rw [← Subgroup.card_map_of_injective J.subtype_injective, Subgroup.subgroupOf_map_subtype]
@@ -193,12 +163,12 @@ theorem step148YBShape_holds : Step148YBShape := by
         (centralizer_le_normalizer_of_j2 hS (Item148HJ.j2_of_isLBConfig hc))
     have hθn : C ≤ Subgroup.normalizer
         ((inSubgroup (aschbacherSolvableCore 3) Lb : Subgroup G) : Set G) :=
-      hCLb.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      hCLb.trans (normalizer_le_normalizer_characteristic_map
         Lb _ (solvable_prime_complement_core_characterization Nat.prime_three).2.1)
     obtain ⟨-, -, hθ3, -⟩ :=
       solvable_prime_complement_core_characterization (H := ↥Lb) Nat.prime_three
     have hle : inSubgroup (aschbacherSolvableCore 3) Lb ⊓ C ≤ N :=
-      le_pPrimeCoreOf inf_le_right (Late.le_normalizer_inf hθn Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hθn Subgroup.le_normalizer)
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 => hθ3 (h3.trans (by
           refine (Subgroup.card_dvd_of_le inf_le_left).trans ?_
           rw [inSubgroup, Subgroup.card_map_of_injective Lb.subtype_injective])))
@@ -306,9 +276,9 @@ theorem step148YBShape_holds : Step148YBShape := by
     exfalso
     apply hnot
     have hCNJ : C ≤ Subgroup.normalizer ((N ⊔ J : Subgroup G) : Set G) :=
-      le_normalizer_sup hCN hJN
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCN hJN
     have hYCM : YC ≤ Subgroup.normalizer (M : Set G) :=
-      Late.le_normalizer_inf Subgroup.le_normalizer (inf_le_right.trans hCNJ)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (inf_le_right.trans hCNJ)
     have hOM : pPrimeCoreOf 3 M ≤ pPrimeCoreOf 3 YC :=
       le_pPrimeCoreOf ((pPrimeCoreOf_le 3 M).trans inf_le_left)
         (hYCM.trans (normalizer_le_normalizer_pPrimeCoreOf 3 M)) (coprime_card_pPrimeCoreOf 3 M)
@@ -333,16 +303,16 @@ theorem step148YBShape_holds : Step148YBShape := by
       refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 => ?_
       have h3' := h3.trans (Subgroup.card_dvd_of_le inf_le_right)
       rw [← hQN, Subgroup.card_map_of_injective C.subtype_injective] at h3'
-      refine Item148HJ.not_dvd_card_comap π hQ3 ?_ h3'
+      refine not_dvd_card_comap π hQ3 ?_ h3'
       rw [QuotientGroup.ker_mk']
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hN₀3
     have hQM : Q ≤ pPrimeCoreOf 3 M :=
       (le_inf (le_inf hQYC hQNJ) le_sup_left).trans (le_pPrimeCoreOf inf_le_left
-        (Late.le_normalizer_inf Subgroup.le_normalizer hMQN) hcop)
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hMQN) hcop)
     exact hQM.trans hOM
   set P := inSubgroup perfectResidual Tt with hPdef
   have hPT : P ≤ Tt := Subgroup.map_subtype_le _
-  have hPperf : Group.IsPerfect ↥P := Item148HJ.isPerfect_inSubgroup_perfectResidual Tt
+  have hPperf : Group.IsPerfect ↥P := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual Tt
   obtain ⟨hPq, hPZ, w₀, hw₀3, hw₀⟩ : IsQuasisimple ↥P ∧ IsPGroup 3 (Subgroup.center ↥P) ∧
       ∃ w₀ : ↥P, w₀ ^ 3 = 1 ∧ w₀ ∉ Subgroup.center ↥P := by
     rcases hP with hP5 | hP𝔍
@@ -405,7 +375,7 @@ theorem step148YBShape_holds : Step148YBShape := by
     simpa using Subgroup.mem_subgroupOf.mp h2
   set D := ((YJ.subgroupOf C).map π).subgroupOf P with hDdef
   have hDn : D.Normal := Subgroup.normal_subgroupOf_iff_le_normalizer_inf.mpr
-    (Late.le_normalizer_inf (hPT.trans hTnorm) Subgroup.le_normalizer)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hPT.trans hTnorm) Subgroup.le_normalizer)
   have hpow : ∀ w : ↥P, w ^ Nat.card N₀ ∈ D := by
     intro w
     obtain ⟨m, hmM, hmw⟩ := hTM w (hPT w.2)
@@ -420,9 +390,9 @@ theorem step148YBShape_holds : Step148YBShape := by
   have hYBP : YBH.map π = P := by
     rw [hYBHdef, Item148HJ.map_inSubgroup_perfectResidual]
     apply le_antisymm
-    · exact Item148HJ.le_inSubgroup_perfectResidual ((Subgroup.map_subtype_le _).trans hYJT)
-        (Item148HJ.isPerfect_inSubgroup_perfectResidual _)
-    · exact Item148HJ.le_inSubgroup_perfectResidual hPle hPperf
+    · exact PartOne.U4F.le_inSubgroup_perfectResidual_of_perfect ((Subgroup.map_subtype_le _).trans hYJT)
+        (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _)
+    · exact PartOne.U4F.le_inSubgroup_perfectResidual_of_perfect hPle hPperf
   set φ : ↥YB →* (↥C ⧸ N₀) := π.comp (Subgroup.inclusion hYBC) with hφ
   have hφr : φ.range = P := by
     rw [hφ, MonoidHom.range_comp, Subgroup.inclusion_range, hYBsub, hYBP]
@@ -458,11 +428,11 @@ theorem step148YBShape_holds : Step148YBShape := by
     ((QuotientGroup.quotientMulEquivOfEq hθYB).trans (QuotientGroup.quotientKerEquivRange φ)).trans
       (MulEquiv.subgroupCongr hφr)
   have hYCYJ : YC ≤ Subgroup.normalizer (YJ : Set G) :=
-    Late.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer) (inf_le_right.trans hJN)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer) (inf_le_right.trans hJN)
   have hYCYB : YC ≤ Subgroup.normalizer (YB : Set G) :=
-    hYCYJ.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+    hYCYJ.trans (normalizer_le_normalizer_characteristic_map
       YJ _ (perfect_residual_characterization (G := ↥YJ)).2.1)
-  have hYBperf : Group.IsPerfect ↥YB := Item148HJ.isPerfect_inSubgroup_perfectResidual YJ
+  have hYBperf : Group.IsPerfect ↥YB := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual YJ
   have hmem : YB ∈ thetaComponentsIn YC := by
     let e : ↥(YB.subgroupOf YC) ≃* ↥YB := Subgroup.subgroupOfEquivOfLe hYBYC
     refine mem_thetaComponentsIn_iff.mpr ⟨hYBYC, ?_, ?_, ?_⟩

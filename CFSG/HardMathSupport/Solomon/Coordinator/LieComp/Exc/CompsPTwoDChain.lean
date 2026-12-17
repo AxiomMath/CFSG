@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDPair
 public import CFSG.ClassicalInvolution.WeakCT.Standard
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ClassicalInvolution.WeakCT.Standard
 
 public section
 
@@ -73,48 +76,6 @@ theorem linearBlockStandardPair_of_blocks' {θ : SL(3, K) →* G}
       H.map (MulAut.conj (1 : SL(3, K))⁻¹).toMonoidHom = H := fun H => by ext x; simp
   exact ⟨θ, 1, rfl, hker, Or.inl ⟨by rw [hc]; exact hU, by rw [hc]; exact hV⟩⟩
 
-theorem linearBlockStandardPair_eq_sup' {W U V : Subgroup G}
-    (h : LinearBlockStandardPair K W U V) : W = U ⊔ V := by
-  obtain ⟨θ, c, hrange, -, hor⟩ := h
-  have htop : (B12 K).map (MulAut.conj c⁻¹).toMonoidHom ⊔
-      (B23 K).map (MulAut.conj c⁻¹).toMonoidHom = ⊤ := by
-    rw [← Subgroup.map_sup, B12_sup_B23, Subgroup.map_top]
-    exact MonoidHom.range_eq_top.mpr (MulAut.conj c⁻¹).surjective
-  have hW : W = ((B12 K).map (MulAut.conj c⁻¹).toMonoidHom).map θ ⊔
-      ((B23 K).map (MulAut.conj c⁻¹).toMonoidHom).map θ := by
-    rw [← hrange, MonoidHom.range_eq_map, ← Subgroup.map_sup, htop]
-  rcases hor with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [hW, h1, h2]
-  · rw [hW, h1, h2, sup_comm]
-
-theorem map_codRestrict_eq_subgroupOf' {S : Type*} [Group S] (θ : S →* G) (N : Subgroup G)
-    (hN : ∀ g, θ g ∈ N) (H : Subgroup S) :
-    H.map (θ.codRestrict N hN) = (H.map θ).subgroupOf N := by
-  ext x
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact ⟨g, hg, rfl⟩
-  · rintro ⟨g, hg, hgx⟩
-    exact ⟨g, hg, Subtype.ext hgx⟩
-
-theorem linearBlockStandardPair_subgroupOf' {W U V : Subgroup G}
-    (h : LinearBlockStandardPair K W U V) (N : Subgroup G) (hU : U ≤ N) (hV : V ≤ N) :
-    LinearBlockStandardPair K (W.subgroupOf N) (U.subgroupOf N) (V.subgroupOf N) := by
-  have hW : W ≤ N := (linearBlockStandardPair_eq_sup' h) ▸ sup_le hU hV
-  obtain ⟨θ, c, hrange, hker, hor⟩ := h
-  have hN : ∀ g, θ g ∈ N := fun g => hW (hrange ▸ ⟨g, rfl⟩)
-  refine ⟨θ.codRestrict N hN, c, ?_, ?_, ?_⟩
-  · rw [MonoidHom.range_eq_map, map_codRestrict_eq_subgroupOf', ← MonoidHom.range_eq_map, hrange]
-  · rw [MonoidHom.ker_codRestrict]
-    exact hker
-  · rcases hor with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · left
-      rw [map_codRestrict_eq_subgroupOf', map_codRestrict_eq_subgroupOf', h1, h2]
-      exact ⟨rfl, rfl⟩
-    · right
-      rw [map_codRestrict_eq_subgroupOf', map_codRestrict_eq_subgroupOf', h1, h2]
-      exact ⟨rfl, rfl⟩
-
 end Pair
 
 section Linear
@@ -130,7 +91,7 @@ theorem exists_ne_one_of_injective_comp {m : ℕ} (θ : SL(m, k) →* G) (ψ : S
     rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hcon, hcon]
   have h2 := h h1
   have h3 := congrArg (fun A : SL(2, k) => (A : Matrix (Fin 2) (Fin 2) k) 0 1) h2
-  simp [CFSG.LinearGroups.coe_transvection] at h3
+  simp at h3
 
 theorem linearPair_of_frame (ι : F →+* k) {θ : SL(3, k) →* G} {ρi ρj : SL(2, k) →* G}
     (h0 : θ.comp (blockSL k 3 2 0 (by omega)) = ρi)
@@ -166,7 +127,7 @@ theorem linearPair_of_frame (ι : F →+* k) {θ : SL(3, k) →* G} {ρi ρj : S
     (U := (ρi.comp (Matrix.SpecialLinearGroup.map ι)).range)
     (V := (ρj.comp (Matrix.SpecialLinearGroup.map ι)).range)
     (by rw [B12, ← MonoidHom.range_comp, e0]) (by rw [B23, ← MonoidHom.range_comp, e1])
-  exact ⟨_, linearBlockStandardPair_subgroupOf' hpair C hi hj⟩
+  exact ⟨_, GH74.L5U5.linearBlockStandardPair_subgroupOf hpair C hi hj⟩
 
 end Linear
 
@@ -189,10 +150,6 @@ theorem phi_usbSL (ι : K →+* k) (hσ : ∀ x : K, σ₀.toRingHom (σ₀.toRi
   rw [usbSL_apply, map_mul, map_mul, map_blockSL2, map_blockSL2, hb]
   rw [← h0, ← h2]
   rfl
-
-theorem mul_comm_of_mul {a x y : G} (hx : a * x = x * a) (hy : a * y = y * a) :
-    a * (x * y) = (x * y) * a := by
-  rw [← mul_assoc, hx, mul_assoc, hy, mul_assoc]
 
 end Fork
 
@@ -253,7 +210,7 @@ theorem lieModel_of_chain {k : Type} [Field k] {G : Type} [Group G] {n p f : ℕ
           ρ i A := by
     intro i hi A B
     rw [phi_usbSL ι _ Φ hΦ0 hΦ2]
-    exact mul_comm_of_mul
+    exact comm_mul_of
       (hcomm i (n - 2) (by omega) (by omega) (by omega) (by simp only [dEdge]; omega)
         (by simp only [dEdge]; omega) _ _)
       (hcomm i (n - 1) (by omega) (by omega) (by omega) (by simp only [dEdge]; omega)

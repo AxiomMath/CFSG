@@ -1,23 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.ExcSelector
 
 open CFSG Subgroup CFSG.Open
-
-theorem eq_of_two_pow_mul_odd' {a b r s : ℕ} (hr : Odd r) (hs : Odd s)
-    (h : 2 ^ a * r = 2 ^ b * s) : a = b := by
-  have h2 := congrArg (multiplicity 2) h
-  have hr2 : ¬ 2 ∣ r := by have := Nat.odd_iff.mp hr; omega
-  have hs2 : ¬ 2 ∣ s := by have := Nat.odd_iff.mp hs; omega
-  rwa [Nat.multiplicity_mul (by positivity) hr.pos.ne',
-    Nat.multiplicity_mul (by positivity) hs.pos.ne',
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd hr2, multiplicity_eq_zero_of_not_dvd hs2,
-    add_zero, add_zero] at h2
 
 theorem not_smallType_of_two_adic {X : Type} [Group X] (hZ : center X = ⊥) {N m : ℕ}
     (hm : Odd m) (hX : Nat.card X = 2 ^ N * m) (hN : 2 ≤ N) (hN3 : N ≠ 3) (hN6 : N ≠ 6)
@@ -26,37 +17,18 @@ theorem not_smallType_of_two_adic {X : Type} [Group X] (hZ : center X = ⊥) {N 
   · exact two_mul_ne_of_two_adic (by omega) hm hX (hlt.trans_le (pow_le_two_adic_bound hN)) hr
   · intro h
     rw [h, show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num] at hX
-    exact hN3 (eq_of_two_pow_mul_odd' hm (by decide) hX.symm)
+    exact hN3 (eq_of_pow_mul_odd hm (by decide) hX.symm)
   · intro h
     rw [h, show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num] at hX
-    exact hN6 (eq_of_two_pow_mul_odd' hm (by decide) hX.symm)
+    exact hN6 (eq_of_pow_mul_odd hm (by decide) hX.symm)
 
 section Factors
 
 variable {e : ℕ}
 
-theorem two_le_two_pow (he : 1 ≤ e) : 2 ≤ 2 ^ e :=
-  (pow_one 2).symm.le.trans (Nat.pow_le_pow_right (by norm_num) he)
-
-theorem odd_two_pow_pow_sub_one (he : 1 ≤ e) {k : ℕ} (hk : 1 ≤ k) : Odd ((2 ^ e) ^ k - 1) := by
-  rw [← pow_mul]
-  exact Nat.Even.sub_odd (Nat.one_le_two_pow) (Nat.even_pow.2 ⟨even_two, by positivity⟩) odd_one
-
 theorem odd_two_pow_pow_add_one (he : 1 ≤ e) {k : ℕ} (hk : 1 ≤ k) : Odd ((2 ^ e) ^ k + 1) := by
   rw [← pow_mul]
   exact (Nat.even_pow.2 ⟨even_two, by positivity⟩).add_one
-
-theorem pow_sub_one_le (q k : ℕ) : q ^ k - 1 ≤ q ^ k := Nat.sub_le _ _
-
-theorem pow_add_one_le {q : ℕ} (hq : 2 ≤ q) (k : ℕ) : q ^ k + 1 ≤ q ^ (k + 1) := by
-  have h1 : 1 ≤ q ^ k := Nat.one_le_pow _ _ (by omega)
-  calc q ^ k + 1 ≤ q ^ k + q ^ k := by omega
-    _ = 2 * q ^ k := by ring
-    _ ≤ q * q ^ k := Nat.mul_le_mul_right _ hq
-    _ = q ^ (k + 1) := by ring
-
-theorem two_pow_pow (e a : ℕ) : (2 ^ e) ^ a = 2 ^ (a * e) := by
-  rw [← pow_mul, mul_comm]
 
 end Factors
 
@@ -82,14 +54,14 @@ theorem not_smallType_of_card_ordG2 (he2 : 2 ≤ e) (hX : Nat.card X = ordG2 (2 
   set q := 2 ^ e with hq
   have hq2 : 2 ≤ q := two_le_two_pow he
   have hm : Odd ((q ^ 6 - 1) * (q ^ 2 - 1)) :=
-    (odd_two_pow_pow_sub_one he (by norm_num)).mul (odd_two_pow_pow_sub_one he (by norm_num))
+    (odd_pow_pow_sub_one he (by norm_num)).mul (odd_pow_pow_sub_one he (by norm_num))
   refine not_smallType_of_two_adic hZ hm (N := 6 * e) ?_ (by omega) (by omega) (by omega) ?_
   · rw [hX, ordG2, ← two_pow_pow, ← hq, mul_assoc]
   · have h1 : (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 6 * q ^ 2 :=
-      Nat.mul_le_mul (pow_sub_one_le q 6) (pow_sub_one_le q 2)
+      Nat.mul_le_mul (sub_one_le_pow q 6) (sub_one_le_pow q 2)
     have h2 : (q ^ 6 - 1) * (q ^ 2 - 1) < q ^ 8 := by
       have : (q ^ 6 - 1) * (q ^ 2 - 1) < q ^ 6 * q ^ 2 :=
-        Nat.mul_lt_mul_of_le_of_lt (pow_sub_one_le q 6)
+        Nat.mul_lt_mul_of_le_of_lt (sub_one_le_pow q 6)
           (Nat.sub_lt (pow_pos (by omega) 2) one_pos) (by positivity)
       calc _ < q ^ 6 * q ^ 2 := this
         _ = q ^ 8 := by ring
@@ -102,14 +74,14 @@ theorem not_smallType_of_card_ordG2 (he2 : 2 ≤ e) (hX : Nat.card X = ordG2 (2 
 theorem not_smallType_of_card_ordF4 (hX : Nat.card X = ordF4 (2 ^ e)) : ¬ SmallType X := by
   set q := 2 ^ e with hq
   have hq2 : 2 ≤ q := two_le_two_pow he
-  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_two_pow_pow_sub_one he hk
+  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_pow_pow_sub_one he hk
   refine not_smallType_of_pow_mul hZ (e := e) (a := 24) (b := 28)
     (((o 12 (by norm_num)).mul (o 8 (by norm_num))).mul ((o 6 (by norm_num)).mul
       (o 2 (by norm_num)))) ?_ ?_ (by omega) (by omega) (by omega) (by omega)
   · calc (q ^ 12 - 1) * (q ^ 8 - 1) * ((q ^ 6 - 1) * (q ^ 2 - 1)) ≤
           q ^ 12 * q ^ 8 * (q ^ 6 * q ^ 2) :=
-        Nat.mul_le_mul (Nat.mul_le_mul (pow_sub_one_le q 12) (pow_sub_one_le q 8))
-          (Nat.mul_le_mul (pow_sub_one_le q 6) (pow_sub_one_le q 2))
+        Nat.mul_le_mul (Nat.mul_le_mul (sub_one_le_pow q 12) (sub_one_le_pow q 8))
+          (Nat.mul_le_mul (sub_one_le_pow q 6) (sub_one_le_pow q 2))
       _ = q ^ 28 := by ring
   · rw [hX, ordF4]
     ring
@@ -117,7 +89,7 @@ theorem not_smallType_of_card_ordF4 (hX : Nat.card X = ordF4 (2 ^ e)) : ¬ Small
 theorem not_smallType_of_card_ordE6 (hX : Nat.card X = ordE6 (2 ^ e)) : ¬ SmallType X := by
   set q := 2 ^ e with hq
   have hq2 : 2 ≤ q := two_le_two_pow he
-  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_two_pow_pow_sub_one he hk
+  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_pow_pow_sub_one he hk
   set A := (q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 - 1) * (q ^ 2 - 1)
     with hA
   set d := Nat.gcd 3 (q - 1) with hd
@@ -137,8 +109,8 @@ theorem not_smallType_of_card_ordE6 (hX : Nat.card X = ordE6 (2 ^ e)) : ¬ Small
   · calc A / d ≤ A := Nat.div_le_self _ _
       _ ≤ q ^ 12 * q ^ 9 * q ^ 8 * q ^ 6 * q ^ 5 * q ^ 2 :=
         Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul
-          (pow_sub_one_le q 12) (pow_sub_one_le q 9)) (pow_sub_one_le q 8))
-          (pow_sub_one_le q 6)) (pow_sub_one_le q 5)) (pow_sub_one_le q 2)
+          (sub_one_le_pow q 12) (sub_one_le_pow q 9)) (sub_one_le_pow q 8))
+          (sub_one_le_pow q 6)) (sub_one_le_pow q 5)) (sub_one_le_pow q 2)
       _ = q ^ 42 := by ring
   · rw [hX, ordE6, ← hd, show q ^ 36 * (q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 - 1) * (q ^ 2 - 1) = q ^ 36 * A by rw [hA]; ring, Nat.mul_div_assoc _ hdA]
@@ -147,7 +119,7 @@ theorem not_smallType_of_card_ordTwistedE6 (hX : Nat.card X = ordTwistedE6 (2 ^ 
     ¬ SmallType X := by
   set q := 2 ^ e with hq
   have hq2 : 2 ≤ q := two_le_two_pow he
-  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_two_pow_pow_sub_one he hk
+  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_pow_pow_sub_one he hk
   have o' : ∀ k, 1 ≤ k → Odd (q ^ k + 1) := fun k hk => odd_two_pow_pow_add_one he hk
   set A := (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1)
     with hA
@@ -171,8 +143,8 @@ theorem not_smallType_of_card_ordTwistedE6 (hX : Nat.card X = ordTwistedE6 (2 ^ 
   · calc A / d ≤ A := Nat.div_le_self _ _
       _ ≤ q ^ 12 * q ^ 10 * q ^ 8 * q ^ 6 * q ^ 6 * q ^ 2 :=
         Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul
-          (pow_sub_one_le q 12) (pow_add_one_le hq2 9)) (pow_sub_one_le q 8))
-          (pow_sub_one_le q 6)) (pow_add_one_le hq2 5)) (pow_sub_one_le q 2)
+          (sub_one_le_pow q 12) (pow_add_one_le hq2 9)) (sub_one_le_pow q 8))
+          (sub_one_le_pow q 6)) (pow_add_one_le hq2 5)) (sub_one_le_pow q 2)
       _ = q ^ 44 := by ring
   · rw [hX, ordTwistedE6, ← hd, show q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) *
       (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1) = q ^ 36 * A by rw [hA]; ring,
@@ -181,7 +153,7 @@ theorem not_smallType_of_card_ordTwistedE6 (hX : Nat.card X = ordTwistedE6 (2 ^ 
 theorem not_smallType_of_card_ordE7 (hX : Nat.card X = ordE7 (2 ^ e)) : ¬ SmallType X := by
   set q := 2 ^ e with hq
   have hq2 : 2 ≤ q := two_le_two_pow he
-  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_two_pow_pow_sub_one he hk
+  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_pow_pow_sub_one he hk
   have hg : Nat.gcd 2 (q - 1) = 1 := by
     have := o 1 le_rfl
     rw [pow_one] at this
@@ -194,9 +166,9 @@ theorem not_smallType_of_card_ordE7 (hX : Nat.card X = ordE7 (2 ^ e)) : ¬ Small
           ((q ^ 6 - 1) * (q ^ 2 - 1)) ≤
           q ^ 18 * q ^ 14 * q ^ 12 * q ^ 10 * q ^ 8 * (q ^ 6 * q ^ 2) :=
         Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul
-          (pow_sub_one_le q 18) (pow_sub_one_le q 14)) (pow_sub_one_le q 12))
-          (pow_sub_one_le q 10)) (pow_sub_one_le q 8))
-          (Nat.mul_le_mul (pow_sub_one_le q 6) (pow_sub_one_le q 2))
+          (sub_one_le_pow q 18) (sub_one_le_pow q 14)) (sub_one_le_pow q 12))
+          (sub_one_le_pow q 10)) (sub_one_le_pow q 8))
+          (Nat.mul_le_mul (sub_one_le_pow q 6) (sub_one_le_pow q 2))
       _ = q ^ 70 := by ring
   · rw [hX, ordE7, hg, Nat.div_one]
     ring
@@ -204,7 +176,7 @@ theorem not_smallType_of_card_ordE7 (hX : Nat.card X = ordE7 (2 ^ e)) : ¬ Small
 theorem not_smallType_of_card_ordE8 (hX : Nat.card X = ordE8 (2 ^ e)) : ¬ SmallType X := by
   set q := 2 ^ e with hq
   have hq2 : 2 ≤ q := two_le_two_pow he
-  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_two_pow_pow_sub_one he hk
+  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_pow_pow_sub_one he hk
   refine not_smallType_of_pow_mul hZ (e := e) (a := 120) (b := 128)
     (((((((o 30 (by norm_num)).mul (o 24 (by norm_num))).mul (o 20 (by norm_num))).mul
       (o 18 (by norm_num))).mul (o 14 (by norm_num))).mul (o 12 (by norm_num))).mul
@@ -214,9 +186,9 @@ theorem not_smallType_of_card_ordE8 (hX : Nat.card X = ordE8 (2 ^ e)) : ¬ Small
           (q ^ 12 - 1) * ((q ^ 8 - 1) * (q ^ 2 - 1)) ≤
           q ^ 30 * q ^ 24 * q ^ 20 * q ^ 18 * q ^ 14 * q ^ 12 * (q ^ 8 * q ^ 2) :=
         Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul
-          (Nat.mul_le_mul (pow_sub_one_le q 30) (pow_sub_one_le q 24)) (pow_sub_one_le q 20))
-          (pow_sub_one_le q 18)) (pow_sub_one_le q 14)) (pow_sub_one_le q 12))
-          (Nat.mul_le_mul (pow_sub_one_le q 8) (pow_sub_one_le q 2))
+          (Nat.mul_le_mul (sub_one_le_pow q 30) (sub_one_le_pow q 24)) (sub_one_le_pow q 20))
+          (sub_one_le_pow q 18)) (sub_one_le_pow q 14)) (sub_one_le_pow q 12))
+          (Nat.mul_le_mul (sub_one_le_pow q 8) (sub_one_le_pow q 2))
       _ = q ^ 128 := by ring
   · rw [hX, ordE8]
     ring
@@ -225,7 +197,7 @@ theorem not_smallType_of_card_ordTrialityD4 (hX : Nat.card X = ordTrialityD4 (2 
     ¬ SmallType X := by
   set q := 2 ^ e with hq
   have hq2 : 2 ≤ q := two_le_two_pow he
-  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_two_pow_pow_sub_one he hk
+  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_pow_pow_sub_one he hk
   have hev : Even q := by rw [hq]; exact (Nat.even_pow.2 ⟨even_two, by omega⟩)
   have hodd8 : Odd (q ^ 8 + q ^ 4 + 1) := by
     have h8 : Even (q ^ 8) := Nat.even_pow.2 ⟨hev, by norm_num⟩
@@ -244,7 +216,7 @@ theorem not_smallType_of_card_ordTrialityD4 (hX : Nat.card X = ordTrialityD4 (2 
     (hodd8.mul ((o 6 (by norm_num)).mul (o 2 (by norm_num)))) ?_ ?_
     (by omega) (by omega) (by omega) (by omega)
   · calc (q ^ 8 + q ^ 4 + 1) * ((q ^ 6 - 1) * (q ^ 2 - 1)) ≤ q ^ 9 * (q ^ 6 * q ^ 2) :=
-        Nat.mul_le_mul h9 (Nat.mul_le_mul (pow_sub_one_le q 6) (pow_sub_one_le q 2))
+        Nat.mul_le_mul h9 (Nat.mul_le_mul (sub_one_le_pow q 6) (sub_one_le_pow q 2))
       _ = q ^ 17 := by ring
   · rw [hX, ordTrialityD4]
     ring
@@ -253,7 +225,7 @@ theorem not_smallType_of_card_ordTwistedF4 (he3 : 3 ≤ e)
     (hX : Nat.card X = ordTwistedF4 (2 ^ e)) : ¬ SmallType X := by
   set q := 2 ^ e with hq
   have hq2 : 2 ≤ q := two_le_two_pow he
-  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_two_pow_pow_sub_one he hk
+  have o : ∀ k, 1 ≤ k → Odd (q ^ k - 1) := fun k hk => odd_pow_pow_sub_one he hk
   have o' : ∀ k, 1 ≤ k → Odd (q ^ k + 1) := fun k hk => odd_two_pow_pow_add_one he hk
   have o1 : Odd (q - 1) := by simpa using o 1 le_rfl
   refine not_smallType_of_pow_mul hZ (e := e) (a := 12) (b := 16)
@@ -261,7 +233,7 @@ theorem not_smallType_of_card_ordTwistedF4 (he3 : 3 ≤ e)
     (by omega) (by omega) (by omega) (by omega)
   · calc (q ^ 6 + 1) * (q ^ 4 - 1) * (q ^ 3 + 1) * (q - 1) ≤ q ^ 7 * q ^ 4 * q ^ 4 * q :=
         Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (pow_add_one_le hq2 6)
-          (pow_sub_one_le q 4)) (pow_add_one_le hq2 3)) (Nat.sub_le q 1)
+          (sub_one_le_pow q 4)) (pow_add_one_le hq2 3)) (Nat.sub_le q 1)
       _ = q ^ 16 := by ring
   · rw [hX, ordTwistedF4]
     ring

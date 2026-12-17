@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecTransport
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -9,12 +10,6 @@ namespace CFSG.ComponentClassification.Sp4Rec
 open CFSG Subgroup
 
 variable {M : Type*} [Group M] [Finite M] {x : M} {K K' : Subgroup M}
-
-omit [Finite M] in
-theorem le_centralizer_sup' {T : Subgroup M} (h : T ≤ centralizer (K : Set M))
-    (h' : T ≤ centralizer (K' : Set M)) : T ≤ centralizer ((K ⊔ K' : Subgroup M) : Set M) := by
-  rw [le_centralizer_iff] at h h' ⊢
-  exact sup_le h h'
 
 omit [Finite M] in
 theorem zpowers_le_centralizer {z : M} (hz : ∀ k ∈ K, z * k = k * z) :
@@ -72,8 +67,8 @@ theorem PairConfig.false_of_klein (hc : PairConfig M x K K') {z : M} (hz2 : z ^ 
       (le_centralizer_sup' (zpowers_le_centralizer hzK) (zpowers_le_centralizer hzK'))
   have hcard := hc.sylow T hT hTC
   have : Fintype T := Fintype.ofFinite T
-  have hxT : x ∈ T := mem_sup_left (mem_zpowers x)
-  have hzT : z ∈ T := mem_sup_right (mem_zpowers z)
+  have hxT : x ∈ T := Subgroup.mem_sup_left (mem_zpowers x)
+  have hzT : z ∈ T := Subgroup.mem_sup_right (mem_zpowers z)
   have h3 : ({1, ⟨x, hxT⟩, ⟨z, hzT⟩} : Finset T).card = 3 := by
     rw [Finset.card_eq_three]
     refine ⟨1, ⟨x, hxT⟩, ⟨z, hzT⟩, ?_, ?_, ?_, rfl⟩

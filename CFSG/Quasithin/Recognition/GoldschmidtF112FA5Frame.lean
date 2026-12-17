@@ -73,7 +73,7 @@ theorem D_le_B : D ≤ bigB L1 L2 S := F.bigB_eq ▸ le_sup_right
 theorem P1_inf_P2 : P1 L1 L2 S ⊓ P2 L1 L2 S = bigB L1 L2 S := F1.parabolic_inf_parabolic F.pair.hyp
 
 omit [Finite G] in
-theorem charTwo_P1 : CharTwo (P1 L1 L2 S) := F112W.charTwo_beta F.pair.hyp
+theorem charTwo_P1 : CharTwo (P1 L1 L2 S) := F1.parabolic_charTwo F.pair.hyp
 
 theorem charTwo_P2 : CharTwo (P2 L1 L2 S) :=
   (F112W.amalgamHyp_alpha F.pair.hyp).charTwo
@@ -170,7 +170,7 @@ theorem inf_kerα_le : S ⊓ F112W.kerα (P1 L1 L2 S) (P2 L1 L2 S) ≤ Q1 L1 L2 
     have := F112W.kerα_le_inf (G₁ := P1 L1 L2 S) (G₂ := P2 L1 L2 S)
     rwa [F.P1_inf_P2] at this
   have hnorm : K ≤ Subgroup.normalizer ((S ⊓ K : Subgroup G) : Set G) :=
-    le_normalizer_inf (hKB.trans F.B_le_normalizer_S) Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hKB.trans F.B_le_normalizer_S) Subgroup.le_normalizer
   have hp : IsPGroup 2 (S ⊓ K : Subgroup G) := F.pair.hyp.hyp.h1.pgroup.to_le inf_le_left
   have hle : S ⊓ K ≤ pCoreOf 2 K := le_pCoreOf_of_le_normalizer 2 inf_le_right hnorm hp
   rw [F112W.pCoreOf_kerα (F112W.amalgamHyp_beta F.pair.hyp)] at hle

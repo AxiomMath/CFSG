@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.TwoLinearLocalBlocks
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -1419,7 +1421,7 @@ theorem central_involution_defect_zero_local_blocks_four_characters_and_section_
     · rw [Submodule.span_le, Set.singleton_subset_iff]
       exact Submodule.mem_inf.mpr ⟨hωB, hωsupp⟩
   have hinj : Function.Injective ![θ₀, θ₁, θ₂, θ₃] :=
-    vec_four_injective hθ01 hθ02 hθ03 hθ12 hθ13 hθ23
+    vec_injective hθ01 hθ02 hθ03 hθ12 hθ13 hθ23
   have himg : B = Finset.univ.image ![θ₀, θ₁, θ₂, θ₃] := by
     rw [hBeq, image_vec_four]
   refine ⟨![θ₀, θ₁, θ₂, θ₃], Module.finrank ℂ (basis.representation θ₀).vector, hinj, himg,

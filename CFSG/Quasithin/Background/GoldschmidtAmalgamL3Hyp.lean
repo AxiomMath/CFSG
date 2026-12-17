@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamF9V
 public import CFSG.Quasithin.Background.A4Reduced
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL1Bound
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL1Two
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,13 +30,6 @@ theorem pCoreOf_pCoreOf [Finite D] (X : Subgroup D) : pCoreOf 2 (pCoreOf 2 X) = 
   le_antisymm (pCoreOf_le 2 _)
     (le_pCoreOf_of_le_normalizer 2 le_rfl Subgroup.le_normalizer (pCoreOf_isPGroup 2 X))
 
-theorem mem_centralizer_zpowers_of_mul_comm {y z : D} (hc : y * z = z * y) :
-    y ∈ Subgroup.centralizer (Subgroup.zpowers z : Set D) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro u hu
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  exact ((Commute.zpow_right (show Commute y z from hc) k).symm).eq
-
 theorem centralizerMod_le_normalizer_of_le {V₁ H Vp : Subgroup D} (hV : V₁ ≤ Vp) :
     centralizerMod V₁ H Vp ≤ H ⊓ Subgroup.normalizer (Vp : Set D) := by
   intro x hx
@@ -53,11 +49,11 @@ theorem exists_order_three_of_normal_not_le [Finite D] {H N : Subgroup D}
     ∃ x ∈ N, orderOf x = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨π, hπ, hker⟩ := GoldAmN.exists_hom_perm_three H hq
-  obtain ⟨n, hnN, hnQ⟩ := IsConcreteLE.not_le_iff_exists.mp hN
+  obtain ⟨n, hnN, hnQ⟩ := not_le_iff_exists_mem_notMem.mp hN
   have hnH : n ∈ H := hNH hnN
   have hπn : π ⟨n, hnH⟩ ≠ 1 := fun e =>
     hnQ ((GoldAmN.mem_pCoreOf_iff hnH).mpr (by rw [← hker]; exact e))
-  obtain ⟨b, hb3, hb1⟩ := GoldAmN.perm3_exists_order_three_prod (π ⟨n, hnH⟩) hπn
+  obtain ⟨b, hb3, hb1⟩ := perm3_exists_order_three_prod (π ⟨n, hnH⟩) hπn
   obtain ⟨g, rfl⟩ := hπ b
   have hgn : (g : D) * n * (g : D)⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hH g.2) n).mp hnN
   have hcN : n * ((g : D) * n * (g : D)⁻¹) ∈ N := N.mul_mem hnN hgn
@@ -163,7 +159,7 @@ theorem hypF91V_of_labelled (h : GoldHyp A B) (hn : IsNaturalAt A (A ⊓ B) z V)
     exact mem_centralizer_zpowers_of_mul_comm
       (Subgroup.mem_centralizer_iff.mp hn.z_mem.2 t ht)
   H_le_centralizer := fun y hy =>
-    mem_centralizer_zpowers_of_mul_comm (mul_eq_of_conj_eq (hz y hy))
+    mem_centralizer_zpowers_of_mul_comm (CFSG.commute_of_conj_eq (hz y hy))
   L₁T_le_H := by
     have hL₁ : L₁Of (oTwoRes A) (Subgroup.zpowers z) ≤ A ⊓ B :=
       (oTwoRes_le _).trans ((inf_le_inf_right _ (oTwoRes_le A)).trans

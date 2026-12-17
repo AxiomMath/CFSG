@@ -78,7 +78,7 @@ theorem omegaMinus_card_fixedSubgroup {G : Type} [Group G] [Finite G] {n f : ℕ
   set β := MulAut.congr θ α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   rw [← card_fixedSubgroup_congr θ α]
@@ -111,7 +111,7 @@ theorem omegaMinus_card_fixedSubgroup {G : Type} [Group G] [Finite G] {n f : ℕ
   have hfix := card_fixedSubgroup_eq_subfieldFixedGroup hsetup Θ g' hg'l hg'r hΘ'
   refine ⟨f / p, (Nat.mul_div_cancel' hpf).symm, ?_⟩
   rw [hfix, ← hcard']
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   rw [card_subfieldFixedGroup_eq_model _ hsetup.hext hsetup.hnd₀ hsetup.hT₀ hsetup.hnd]
   exact card_model_minus_eq _ n hn4 hirr'
 
@@ -126,7 +126,7 @@ theorem twoPart_lieOrderNumerator_omegaMinus {l e : ℕ} (hl : 1 ≤ l) (he : 1 
   have hodd1 : Odd ((2 ^ e) ^ l + 1) :=
     ((Nat.even_pow' (by omega)).mpr hq).add_one
   have hodd2 : Odd (∏ i ∈ Finset.Icc 1 (l - 1), ((2 ^ e) ^ (2 * i) - 1)) :=
-    CFSG.SeitzReduction.OmegaPilot.odd_prod_pow_sub_one hq Nat.one_le_two_pow _
+    UniquenessCase.PartTwo.s16t3_odd_prod_pow_sub_one hq Nat.one_le_two_pow _
       (fun i => 2 * i) fun i hi => by
         simp only [Finset.mem_Icc] at hi
         omega
@@ -134,7 +134,7 @@ theorem twoPart_lieOrderNumerator_omegaMinus {l e : ℕ} (hl : 1 ≤ l) (he : 1 
       (((2 ^ e) ^ l + 1) * ∏ i ∈ Finset.Icc 1 (l - 1), ((2 ^ e) ^ (2 * i) - 1)) := by
     simp only [lieOrderNumerator]
     rw [← pow_mul, mul_assoc]
-  rw [h, twoPart_two_pow_mul_odd (hodd1.mul hodd2)]
+  rw [h, K155X.l154d4tp_twoPart_two_pow_mul_odd (hodd1.mul hodd2)]
 
 theorem card_omegaMinus_proj {K : Type} [Field K] [Finite K] [CharP K 2] {l : ℕ} (hl : 4 ≤ l)
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -164,7 +164,7 @@ theorem stOrderBody_omegaMinus {l n : ℕ} (hl : 4 ≤ l) (hn : 1 ≤ n) {K : Ty
     (I F : Set (MulAut (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (l - 1) b c)))))
     (hF : InnFree p F) :
     StOrderBody p (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (l - 1) b c))) I F := by
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   intro f hf hord
   have hcl := statedClassicalModel_omegaMinus l n hK b c hirr ⟨Nat.prime_two, hn, hl⟩
   have : Finite (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (l - 1) b c))) :=

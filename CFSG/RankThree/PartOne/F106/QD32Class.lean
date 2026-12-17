@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.F106.QD32Weyl
 public import CFSG.RankThree.PartOne.BRANCH.RankClassical
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyEvenOrthogonal
 
 public section
 
@@ -21,10 +23,6 @@ theorem not_dvd_small {q n : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq5 : q ≠ 5)
   have hle : q ≤ 5 := (Nat.le_of_dvd (by omega) hdvd).trans hn5
   have h2 := hq.two_le
   interval_cases q <;> interval_cases n <;> first | omega | (exfalso; norm_num at hq)
-
-theorem natCast_ne_zero_of_prime_ne_two {K : Type} [Field K] [CharP K 2] {q : ℕ} (hq : q.Prime)
-    (hq2 : q ≠ 2) : (q : K) ≠ 0 :=
-  natCast_ne_zero_of_charTwo (hq.eq_two_or_odd.resolve_left hq2)
 
 theorem false_of_qd32_statedProj_det {n : ℕ} (hn : n < 16) {K : Type} [Field K]
     [Finite K] (M : Subgroup (GL (Fin n) K))
@@ -51,11 +49,11 @@ theorem false_psl_qd32 {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 5 ∨ ((n = 
     (h : InducesQD32 E R) : False := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hn2 : 2 ≤ n := hadm.2.2.1
-  have : CharP K 2 := charP_two_of_card hK
-  have hqK : (q : K) ≠ 0 := natCast_ne_zero_of_prime_ne_two hq hq2
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have hqK : (q : K) ≠ 0 := natCast_ne_zero_of_odd hq hq2
   rcases hn with hn5 | ⟨hn67, rfl⟩
   · exact false_of_qd32_statedProj_det (by omega) (StatedSL n K)
-      (fun g hg => det_eq_one_of_mem_statedSL' hg) e hq hqK (not_dvd_small hq hq2 hq5 h33 hn2 hn5)
+      (fun g hg => Open.StatedAPI.det_of_mem_statedSL hg) e hq hqK (not_dvd_small hq hq2 hq5 h33 hn2 hn5)
       hE h
   · obtain ⟨ψ, hψs, hψc⟩ := h.hom
     exact false_of_qd32_matrix_model (StatedSL n K) e hq hqK
@@ -68,11 +66,11 @@ theorem false_psu_qd32 {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 5 ∨ (n = 6
     (h : InducesQD32 E R) : False := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hn3 : 3 ≤ n := hadm.2.2.1
-  have : CharP K 2 := charP_two_of_card (g := 2 * f) (by rw [hK, ← pow_mul, mul_comm])
-  have hqK : (q : K) ≠ 0 := natCast_ne_zero_of_prime_ne_two hq hq2
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * f) (by rw [hK, ← pow_mul, mul_comm])
+  have hqK : (q : K) ≠ 0 := natCast_ne_zero_of_odd hq hq2
   rcases hn with hn5 | ⟨rfl, rfl⟩
   · exact false_of_qd32_statedProj_det (by omega) (StatedSU n (2 ^ f) K)
-      (fun g hg => det_eq_one_of_mem_statedSU' hg) e hq hqK
+      (fun g hg => Open.StatedAPI.det_of_mem_statedSU hg) e hq hqK
       (not_dvd_small hq hq2 hq5 (fun h3 => h33 ⟨h3.1, Or.inl h3.2⟩) (by omega) hn5) hE h
   · have hq6 : ¬ q ∣ 6 := by
       intro hdvd
@@ -80,7 +78,7 @@ theorem false_psu_qd32 {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 5 ∨ (n = 6
       have h2 := hq.two_le
       interval_cases q <;> first | omega | (exfalso; norm_num at hq)
     exact false_of_qd32_statedProj_det (by omega) (StatedSU 6 (2 ^ 1) K)
-      (fun g hg => det_eq_one_of_mem_statedSU' hg) e hq hqK hq6 hE h
+      (fun g hg => Open.StatedAPI.det_of_mem_statedSU hg) e hq hqK hq6 hE h
 
 theorem false_of_qd32_scalar_sq {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     [Finite K] (M : Subgroup (GL ι K)) {T : Type} [Group T] (e : T ≃* StatedProj M) {q : ℕ}
@@ -89,7 +87,7 @@ theorem false_of_qd32_scalar_sq {ι : Type} [Fintype ι] [DecidableEq ι] {K : T
     (hι : Fintype.card ι < 16) {E R : Subgroup T} (hE : IsElementaryAbelian q E)
     (h : InducesQD32 E R) : False := by
   obtain ⟨ψ, hψs, hψc⟩ := h.hom
-  exact false_of_qd32_matrix_model M e hq (natCast_ne_zero_of_prime_ne_two hq hq2) hd
+  exact false_of_qd32_matrix_model M e hq (natCast_ne_zero_of_odd hq hq2) hd
     (fun hdvd => hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp hdvd)) hι hE h.normalizes ψ
     hψs hψc
 
@@ -98,7 +96,7 @@ theorem false_psp_qd32 {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 4)
     {E R : Subgroup T} (hE : IsElementaryAbelian q E) (h : InducesQD32 E R) : False := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hn2 : 2 ≤ n := hadm.2.2.1
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine false_of_qd32_scalar_sq (StatedSp n K) e hq hq2 ?_ (by simp; omega) hE h
   intro c hc
   have hJ := statedSp_le_isoGroup n K hc
@@ -114,11 +112,11 @@ theorem false_pomegaPlus_qd32 {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 4)
     {E R : Subgroup T} (hE : IsElementaryAbelian q E) (h : InducesQD32 E R) : False := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hn4 : 4 ≤ n := hadm.2.2
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine false_of_qd32_scalar_sq (StatedOmega (StatedQuadPlus n K)) e hq hq2 ?_ (by simp; omega) hE
     h
   intro c hc
-  exact sq_eq_one_of_scalar_mem_isoQ (quadPlus_smul n) (quadPlus_one n (by omega))
+  exact sq_eq_one_of_scalar_mem_isoQ (GF2n.Smith81.Smith23E1.statedQuadPlus_hom n) (quadPlus_one n (by omega))
     (statedOmega_le_isoQ _ hc)
 
 theorem false_pomegaMinus_qd32 {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 4)
@@ -126,11 +124,11 @@ theorem false_pomegaMinus_qd32 {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 4)
     {E R : Subgroup T} (hE : IsElementaryAbelian q E) (h : InducesQD32 E R) : False := by
   obtain ⟨hadm, K, _, _, hK, b, c, hbc, ⟨e⟩⟩ := hmod
   have hn4 : 4 ≤ n := hadm.2.2
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine false_of_qd32_scalar_sq (StatedOmega (StatedQuadMinus n K b c)) e hq hq2 ?_
     (by simp; omega) hE h
   intro d hd
-  exact sq_eq_one_of_scalar_mem_isoQ (quadMinus_smul n b c) (quadMinus_one n b c (by omega))
+  exact sq_eq_one_of_scalar_mem_isoQ (LocalAnalysis.RankFourTheoremC.quadMinus_smul n b c) (quadMinus_one n b c (by omega))
     (statedOmega_le_isoQ _ hd)
 
 end CFSG.RankThree.PartOne.F106

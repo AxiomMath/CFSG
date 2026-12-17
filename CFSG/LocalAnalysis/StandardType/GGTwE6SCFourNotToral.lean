@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6SCFourTypeW0
 import CFSG.LocalAnalysis.StandardType.GGTwE6SCFourRetype
 import CFSG.LocalAnalysis.StandardType.GGTwE6SCFourCoroot
 import CFSG.LocalAnalysis.StandardType.GGTwE6SCFourCover
+import CFSG.Shared.HardMathSupport.Lang.E6Descent.OuterFixed27TwistedE6Core
 
 public section
 
@@ -102,7 +103,7 @@ theorem not_e6AdToral_rgrpModel
     have h1 : (⟨x, hxR⟩ : ↥(TwistedDiag.Rgrp Ω Fr)) ^ 3 = 1 :=
       rgrpRecipeAut_injective hn hK σ hσ Fr hFr ε (by
         rw [map_pow, map_one]
-        refine TypeA.induced_unique ψ hψ (TypeA.induced_pow ψ hφ 3) fun l => ?_
+        refine TypeA.induced_unique ψ hψ (induced_pow ψ hφ 3) fun l => ?_
         rw [hA a ha]
         rfl)
     have h := congrArg Subtype.val h1

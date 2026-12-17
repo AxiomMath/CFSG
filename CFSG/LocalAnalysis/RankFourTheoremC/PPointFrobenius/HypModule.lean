@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.PlaneModuleLines
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

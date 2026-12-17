@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKQuot
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Listed
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -34,7 +35,7 @@ theorem hs_centralizer :
       Subgroup.centralizer ({z₀} : Set (J hsData)) = (hsCtx hsLat_of_cert).Y 1 := by
   obtain ⟨z₀, hz2, hZ, hzT⟩ := hsCtx_centre
   have : FaithfulSMul (J hsData) (Fin hsData.n) :=
-    faithfulSMul_of_base (base_lt hs_facts) (base_property hs_facts)
+    faithfulSMul_of_base (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts)
   obtain ⟨-, hw⟩ := Certificates.certificate4214
   obtain ⟨hnc, hR⟩ := hw z₀ hzT
   have hL : (hsCtx hsLat_of_cert).D.Om.map (fun o => o.lbl.size) = #[1, 15, 21, 3, 3] := hs_Om_map hsLat_of_cert
@@ -69,13 +70,13 @@ theorem desc_hs
     have : Z.Normal := ⟨fun z hz g => by
       rw [Subgroup.mem_center_iff.mp (hZc hz) g, mul_inv_cancel_right]
       exact hz⟩
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_normal E Z
+    have h1 := card_sup_mul_card_inf_of_normal' E Z
     rw [sup_comm, hZE, inf_comm, hZEi, hZ4, hE.2, Subgroup.card_top] at h1
     norm_num at h1
     omega
   have hBc : Nat.card B = 3840 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-    rw [A314.card_isAlt_five hA, hVc] at h1
+    rw [L32A.C.card_of_isAlt_five hA, hVc] at h1
     norm_num at h1
     exact h1
   have hX := sup_ne_of_isSimpleGroup hB hBL hne hLs
@@ -106,7 +107,7 @@ theorem desc_hs
       Nat.card (Subgroup.centralizer ({z₀} : Set (J hsData))) := by
     rw [card_sup_subgroupOf hBL hTL, hXc, hC, hY1]
   obtain ⟨z', hz'T, hz'c, hz'o, hXeq⟩ := @exists_eq_centralizer_of_unique (J hsData) ↥L
-    (Subgroup.toGroup _) _ _ _ (eL.trans (seedEquiv hs_facts.toBaseFacts)) (hsCtx hsLat_of_cert).S (hs_S_sylow hsLat_of_cert) z₀
+    (Subgroup.toGroup _) _ _ _ (eL.trans (seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts)) (hsCtx hsLat_of_cert).S (hs_S_sylow hsLat_of_cert) z₀
     hz0Z huniq (T.subgroupOf L) ((B ⊔ T).subgroupOf L) (isSylowTwoOf_top_subgroupOf hT) hXT hXL
   set z : G := (z' : G) with hzdef
   have hCX : L ⊓ Subgroup.centralizer ({z} : Set G) = B ⊔ T := by

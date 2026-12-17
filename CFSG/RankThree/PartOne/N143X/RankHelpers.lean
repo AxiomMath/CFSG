@@ -7,10 +7,6 @@ public section
 
 namespace CFSG.RankThree.PartOne.N143X
 
-theorem isPGroup_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : ∀ x ∈ E, x ^ p = 1) : IsPGroup p E :=
-  fun x => ⟨1, Subtype.ext (by simpa using hE x.1 x.2)⟩
-
 theorem card_le_sq_of_injective_fun {E : Type} {L : Type} [Field L] {p : ℕ} (hp : 0 < p)
     (φ : E → (Fin 2 → Lˣ)) (hφ : Function.Injective φ) (hpow : ∀ x k, φ x k ^ p = 1) :
     Nat.card E ≤ p ^ 2 := by

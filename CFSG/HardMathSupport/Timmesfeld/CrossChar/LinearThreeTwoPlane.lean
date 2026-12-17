@@ -29,13 +29,13 @@ theorem exists_plane_fixing_vector (hn : 1 ≤ n) (h3 : (3 : F) ≠ 0)
   let ρ : SpecialLinearGroup (Fin n) F → Module.End F (Fin n → F) := fun x =>
     Matrix.toLin' (x : Matrix (Fin n) (Fin n) F)
   have hmul : ∀ g h, ρ (g * h) = ρ g * ρ h := fun g h => by
-    simp only [ρ, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul]
+    simp only [ρ, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
   have hone : ρ 1 = 1 := by
-    simp only [ρ, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+    simp only [ρ, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hρ : ∀ x v, ρ x v = (x : Matrix (Fin n) (Fin n) F).mulVec v := fun x v => by
-    simp [ρ, Matrix.toLin'_apply]
+    simp [ρ, Matrix.toLin'_apply']
   have hcomm : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hD.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hexp : ∀ x ∈ D, x ^ 3 = 1 := hD.2
@@ -176,7 +176,7 @@ theorem localDeltaIn_eq_bot_psl_nonsplit_fix {p : ℕ} (hp : p.Prime) (hpF : ¬ 
   refine eq_bot_iff.2 fun g hg => ?_
   rw [Subgroup.mem_bot]
   refine eq_one_of_fixSub_toPSL (eq_top_of_good_blocks_le_fix hp
-    (natCast_ne_zero_of_not_dvd_card hp hpF) hpF hpq E₀ hc₀ hp4 _ ?_)
+    (LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF) hpF hpq E₀ hc₀ hp4 _ ?_)
   intro a ha ha1 hsq h hgood hpd x hx
   obtain ⟨s, hs⟩ := blockImage_le_range_toGL_of_good hsq h hgood hx
   rw [← hs] at hx ⊢

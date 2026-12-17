@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarL3Pure
 public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarL3Mat
 public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarCenter
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -33,7 +37,7 @@ theorem congr_pow_form (φ : Z ≃* projImage (slPi π 3 (p ^ f) Kf)) {h₀ : GL
       ProjGenLinGroup.mk (h₀ * diagE (l ^ n) * h₀⁻¹) * m *
         (ProjGenLinGroup.mk (h₀ * diagE (l ^ n) * h₀⁻¹))⁻¹ := by
   intro m
-  rw [map_pow, mulAut_pow_coe hσ n m, ← map_pow, conj_pow_gl, diagE_pow]
+  rw [map_pow, conjAct_pow hσ n m, ← map_pow, conj_pow_gl, diagE_pow]
 
 omit [Finite Z] in
 theorem mem_range_conj_of_cube (hKf : PiField π p f Kf)
@@ -47,15 +51,9 @@ theorem mem_range_conj_of_cube (hKf : PiField π p f Kf)
   obtain ⟨x, hx⟩ := exists_mem_projImage_diagE_cube hKf hh₀ hu
   refine ⟨φ.symm x, ?_⟩
   apply (MulAut.congr φ).injective
-  rw [congr_conj_eq, MulEquiv.apply_symm_apply]
+  rw [congr_conj', MulEquiv.apply_symm_apply]
   ext m
   rw [hτ m, ht, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hx]
-
-omit [Finite Z] in
-theorem congr_apply_apply {X : Type} [Group X] (φ : Z ≃* X) (σ : MulAut Z) (z : Z) :
-    MulAut.congr φ σ (φ z) = φ (σ z) := by
-  show φ (σ (φ.symm (φ z))) = φ (σ z)
-  rw [MulEquiv.symm_apply_apply]
 
 theorem v0Concl_of_model (hKf : PiField π p f Kf) (hq : ModThree π (p ^ f)) (hq2 : 2 < p ^ f)
     (φ : Z ≃* projImage (slPi π 3 (p ^ f) Kf))
@@ -87,7 +85,7 @@ theorem v0Concl_of_model (hKf : PiField π p f Kf) (hq : ModThree π (p ^ f)) (h
     apply φ.injective
     apply conj_injective_projImage hKf hq hq2
     have h := congrArg (MulAut.congr φ) hxy
-    rwa [congr_conj_eq, congr_conj_eq] at h
+    rwa [congr_conj', congr_conj'] at h
   have hord : orderOf σ = orderOf l := by
     rw [← MulEquiv.orderOf_eq (MulAut.congr φ) σ]
     exact orderOf_eq_orderOf_iff.mpr (fun n => pow_eq_one_iff_of_conj hKf hq hq2 hσ n)
@@ -117,7 +115,7 @@ theorem v0Concl_of_model (hKf : PiField π p f Kf) (hq : ModThree π (p ^ f)) (h
     intro j hj
     obtain ⟨B, hB⟩ := (hJ j).mp hj
     apply φ.injective
-    rw [← congr_apply_apply φ σ j]
+    rw [← GH74.Generic.BProg.B3.S3T5L3.congr_apply_apply φ σ j]
     apply Subtype.ext
     rw [hσ, hB, mul_inv_eq_iff_eq_mul, mk_diagE_commute_blockProj hKf hh₀ l B]
   have hdisj := zpowers_inf_zpowers_conj_eq_bot hJT hξJ
@@ -136,14 +134,14 @@ theorem v0Concl_of_model (hKf : PiField π p f Kf) (hq : ModThree π (p ^ f)) (h
       rw [hb, pow_succ, Nat.mul_div_cancel _ (by norm_num)]
       simp
     have hζo : orderOf (MulAut.conj (φ.symm x)) = 3 ^ (a - 1) := by
-      rw [← hxo, ← MulEquiv.orderOf_eq (MulAut.congr φ), congr_conj_eq, MulEquiv.apply_symm_apply]
+      rw [← hxo, ← MulEquiv.orderOf_eq (MulAut.congr φ), congr_conj', MulEquiv.apply_symm_apply]
     have hζ3 : ∃ k : ℕ, (φ.symm x) ^ 3 ^ k = 1 := by
       refine ⟨a - 1, hcent ?_⟩
       rw [map_pow, map_one, ← hζo]
       exact pow_orderOf_eq_one _
     have hαζ : α (φ.symm x) = φ.symm x := by
       apply φ.injective
-      rw [← congr_apply_apply φ α, MulEquiv.apply_symm_apply]
+      rw [← GH74.Generic.BProg.B3.S3T5L3.congr_apply_apply φ α, MulEquiv.apply_symm_apply]
       apply Subtype.ext
       rw [hα, hx, mul_inv_eq_iff_eq_mul]
       exact mk_diagE_commute h₀ e (u ^ 3)

@@ -9,6 +9,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamPC
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
 
 public section
 
@@ -21,17 +24,6 @@ open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   CFSG.RankThree.PartOne.KGD
-
-theorem ggNbrLSideRSExcU1TriD4_conj_injective {G : Type*} [Group G]
-    (hZ : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  rw [← Subgroup.mem_bot, ← hZ, Subgroup.mem_center_iff]
-  intro g
-  have h := congrArg (fun φ : MulAut G => φ g) hx
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc g * x = (x * g * x⁻¹) * x := by rw [h]
-    _ = x * g := by group
 
 theorem ggNbrLSideRSExc_u1_triD4 :
     ∀ (K : Type) [Field K] [Finite K] (n : ℕ), 1 ≤ n → Nat.card K = (2 ^ n) ^ 3 →
@@ -68,16 +60,16 @@ theorem ggNbrLSideRSExc_u1_triD4 :
   let c₀ : graphFixedRootGroup TwistTag.D4 K σ.toRingHom := eC c
   let c'₀ : graphFixedRootGroup TwistTag.D4 K σ.toRingHom := eC c'
   have hφ_conj : MulAut.congr eC φ = MulAut.conj c₀ := by
-    rw [← hc, mulAut_congr_conj]
+    rw [← hc, congr_conj_eq]
   have hψ_conj : MulAut.congr eC ψ = MulAut.conj c'₀ := by
-    rw [← hc', mulAut_congr_conj]
+    rw [← hc', congr_conj_eq]
   have hφ03 : (MulAut.congr eC φ) ^ 3 = 1 := by rw [← map_pow, hφ3, map_one]
   have hψ03 : (MulAut.congr eC ψ) ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hc03 : c₀ ^ 3 = 1 := by
-    apply ggNbrLSideRSExcU1TriD4_conj_injective hCz
+    apply CFSG.conj_injective_of_center_bot hCz
     rw [map_pow, ← hφ_conj, hφ03, map_one]
   have hc'03 : c'₀ ^ 3 = 1 := by
-    apply ggNbrLSideRSExcU1TriD4_conj_injective hCz
+    apply CFSG.conj_injective_of_center_bot hCz
     rw [map_pow, ← hψ_conj, hψ03, map_one]
   have hφ01 : MulAut.congr eC φ ≠ 1 := by
     intro h
@@ -89,7 +81,7 @@ theorem ggNbrLSideRSExc_u1_triD4 :
       MulAut.conj c'₀ * MulAut.conj c₀ := by
     rw [← hφ_conj, ← hψ_conj, ← map_mul, ← map_mul, hcomm]
   have hc0comm : c₀ * c'₀ = c'₀ * c₀ := by
-    apply ggNbrLSideRSExcU1TriD4_conj_injective hCz
+    apply CFSG.conj_injective_of_center_bot hCz
     rw [map_mul, map_mul]
     exact hconjcomm
   let u : ModGL TwistTag.D4.tag (AlgebraicClosure K) :=
@@ -134,7 +126,7 @@ theorem ggNbrLSideRSExc_u1_triD4 :
   have hconjT : ∃ g ∈ adjointGroup TwistTag.D4.tag (AlgebraicClosure K),
       g⁻¹ * u * g ∈ torusGroup TwistTag.D4.tag (AlgebraicClosure K) :=
     exists_conj_torusGroup_of_pow_eq_one (τ := Tag.D4) (p := 3) Nat.prime_three hmon
-      (by norm_num) (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+      (by norm_num) (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
       (triEmb_mem_adjointGroup c₀) hu3
   obtain ⟨D, hDΦ, hDq, hmem⟩ :=
     exists_langDatum_of_toral_twisted TwistTag.D4 (L := AlgebraicClosure K) n hn hufix hconjT
@@ -142,7 +134,7 @@ theorem ggNbrLSideRSExc_u1_triD4 :
     rw [hDΦ]
     exact triEmb_fixed (iterateFrobenius (AlgebraicClosure K) 2 n) hcommL c'₀
   have hd : LangDescent D 3 (triEmb K σ (AlgebraicClosure K)) :=
-    langDescent_triD4_inner (K := K) (L := AlgebraicClosure K) (ℓ := 2) (f := n)
+    HardMathSupport.Timmesfeld.LangTorus.langDescent_triD4 (K := K) (L := AlgebraicClosure K) (ℓ := 2) (f := n)
       Nat.prime_two hn hK σ hσ (Fr := iterateFrobenius (AlgebraicClosure K) 2 n)
       (fun c => iterateFrobenius_def 2 n c) D hDΦ (p := 3)
   obtain ⟨S, a, e₀, y, hSq, hT, ha3, h1, hyM, hyC, hy3, hφeq, hψeq⟩ :=

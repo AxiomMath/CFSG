@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.E32
 public import Certificates.Certificate27581
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -61,16 +63,6 @@ theorem conj_eq_of_conjToA {g x y : Array ℕ} {G X Y : Equiv.Perm (Fin 1755)} (
   have e := eq_of_eqA (rep_compA hg hx) (rep_compA hy hg) h
   rw [e, mul_inv_cancel_right]
 
-theorem mem_normalizer_closure {M : Type*} [Group M] [Finite M] {S : Set M} {g : M}
-    (h : ∀ s ∈ S, g * s * g⁻¹ ∈ closure S) : g ∈ normalizer (closure S : Set M) := by
-  apply CFSG.Quasithin.mem_normalizer_of_forall_conj_mem_f4
-  intro x hx
-  have hle : closure S ≤ (closure S).comap (MulAut.conj g).toMonoidHom := by
-    rw [closure_le]
-    intro s hs
-    simpa [MulAut.conj_apply] using h s hs
-  simpa [MulAut.conj_apply] using hle hx
-
 theorem ncard_image_range {f : ℕ → Equiv.Perm (Fin 1755)}
     (hf : ∀ a < 32, ∀ b < 32, f a = f b → a = b) (p : ℕ → Prop) [DecidablePred p] :
     {x | ∃ m < 32, p m ∧ f m = x}.ncard = ((Finset.range 32).filter p).card := by
@@ -82,14 +74,6 @@ theorem ncard_image_range {f : ℕ → Equiv.Perm (Fin 1755)}
   intro a ha b hb hab
   simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at ha hb
   exact hf a ha.1 b hb.1 hab
-
-theorem getD_mem_of_lt {α : Type*} {l : List α} {d : α} {n : ℕ} (h : n < l.length) :
-    l.getD n d ∈ l := by
-  rw [List.getD_eq_getElem _ _ h]
-  exact List.getElem_mem h
-
-theorem orbCheck_eq_true : orbCheck () = true :=
-  Certificates.certificate27581
 
 theorem orbCheck_parts :
     eOrbData.all (eOrbOK (eArrs ())) = true ∧
@@ -107,7 +91,7 @@ theorem orbCheck_parts :
       fCommData.all (fun e => hLetters e.2.1 && hLetters e.2.2 &&
         eqA 1755 (compA 1755 (hArr e.2.1) (hArr e.2.2))
           (compA 1755 (compA 1755 (vA e.1) (hArr e.2.2)) (hArr e.2.1))) = true := by
-  have h := orbCheck_eq_true
+  have h := CertificateChecks.Batch27581.tits_e32_orb_check_0
   unfold orbCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
@@ -196,8 +180,8 @@ theorem mem_parrottU_ten_iff
         a * b ∈ {x | ∃ m < 8, u10Elt m = x} := by
       rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       have h := List.any_eq_true.1 (List.all_eq_true.1 (List.all_eq_true.1
-        orbCheck_parts.2.2.2.2.2.1 _ (getD_mem_of_lt (d := #[]) (by simpa [u10Arrs] using ha)))
-        _ (getD_mem_of_lt (d := #[]) (by simpa [u10Arrs] using hb)))
+        orbCheck_parts.2.2.2.2.2.1 _ (getD_mem_listT (d := #[]) (by simpa [u10Arrs] using ha)))
+        _ (getD_mem_listT (d := #[]) (by simpa [u10Arrs] using hb)))
       obtain ⟨c, hc, hce⟩ := h
       obtain ⟨m, hm, hcm⟩ := exists_of_mem_u10Arrs hc
       exact ⟨m, hm, (eq_of_eqA (rep_compA (rep_u10Arrs ha) (rep_u10Arrs hb)) hcm hce).symm⟩
@@ -226,7 +210,7 @@ theorem eOrb_mem {m : ℕ} (hm : m < 32) (h1 : 1 ≤ m) : (m, eTag m, eWord m) �
   have e : (m, eTag m, eWord m) = eOrbData.getD (m - 1) (0, 0, []) :=
     Prod.ext (hfst m hm h1).symm rfl
   rw [e]
-  exact getD_mem_of_lt (by omega)
+  exact getD_mem_listT (by omega)
 
 theorem fOrb_mem {m : ℕ} (hm : m < 32) (h1 : 1 ≤ m) : (m, fTag m, fWord m) ∈ fOrbData := by
   have hlen : fOrbData.length = 31 := by decide
@@ -234,7 +218,7 @@ theorem fOrb_mem {m : ℕ} (hm : m < 32) (h1 : 1 ≤ m) : (m, fTag m, fWord m) �
   have e : (m, fTag m, fWord m) = fOrbData.getD (m - 1) (0, 0, []) :=
     Prod.ext (hfst m hm h1).symm rfl
   rw [e]
-  exact getD_mem_of_lt (by omega)
+  exact getD_mem_listT (by omega)
 
 theorem eTag_facts : (∀ m < 32, 1 ≤ m → (eTag m = 0 ↔ m = 16)) ∧ (∀ m < 32, eTag m ≤ 2) ∧
     ((Finset.range 32).filter fun m => 1 ≤ m ∧ eTag m = 1).card = 10 ∧
@@ -310,7 +294,7 @@ theorem exists_conj_fElt
     · intro hU
       obtain ⟨k, hk, hke⟩ := mem_parrottU_ten_iff.1 hU
       have hany : (u10Arrs ()).any (eqA 1755 ((fArrs ()).getD m #[])) = true :=
-        List.any_eq_true.2 ⟨_, getD_mem_of_lt (d := #[]) (by simpa [u10Arrs] using hk),
+        List.any_eq_true.2 ⟨_, getD_mem_listT (d := #[]) (by simpa [u10Arrs] using hk),
           (eqA_iff (rep_fArrs hm) (rep_u10Arrs hk)).2 hke.symm⟩
       rw [hany] at hu
       exact of_decide_eq_true hu.symm
@@ -321,15 +305,11 @@ theorem exists_conj_fElt
       rw [(eqA_iff (rep_fArrs hm) huk).1 hue]
       exact mem_parrottU_ten_iff.2 ⟨k, hk, rfl⟩
 
-theorem parrottV_twelve_eq :
-    parrottV 12 = titsZ :=
-  parrottV_twelve
-
 theorem isLong_parrottV_eleven :
     IsLong (parrottV 11) := by
   have ht : fTag 8 = 1 := by decide
   obtain ⟨n, hn, h⟩ := (exists_conj_fElt (m := 8) (by norm_num) (by norm_num)).1 ht
-  rw [elt_values.2.2.2.2.2.2.2.1, parrottV_twelve_eq] at h
+  rw [elt_values.2.2.2.2.2.2.2.1, CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve] at h
   exact ⟨n, titsN_le_titsD hn, h⟩
 
 theorem isShort_parrottV_ten :
@@ -423,7 +403,7 @@ theorem titsD_inf_normalizer_parrottF
     le_inf titsN_le_titsD (CFSG.Quasithin.le_extSub.trans twoF4N_le_normalizer_parrottF)
   refine (eq_of_coatom_le titsN_isCoatom titsN_le_titsD inf_le_left hNle fun h => ?_).symm
   have hz : titsZ ∈ parrottF := by
-    rw [← parrottV_twelve_eq]
+    rw [← CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve]
     exact subset_closure ⟨12, by simp, rfl⟩
   exact not_le_normalizer_of_card parrottF_le_titsD hz card_parrottF (h ▸ inf_le_right)
 
@@ -477,7 +457,7 @@ theorem not_map_conj_hatE_eq_parrottF
     refine mem_inf.2 ⟨mul_mem (mul_mem ha hbA) (inv_mem ha), ?_⟩
     rw [mem_normalizer_iff]
     intro y
-    rw [← h, mem_map_conj_iff, mem_map_conj_iff, (mem_normalizer_iff.1 hbN) (a⁻¹ * y * a)]
+    rw [← h, mem_map_conj_iff', mem_map_conj_iff', (mem_normalizer_iff.1 hbN) (a⁻¹ * y * a)]
     have e : a⁻¹ * (a * b * a⁻¹ * y * (a * b * a⁻¹)⁻¹) * a = b * (a⁻¹ * y * a) * b⁻¹ := by group
     rw [e]
   let f : twoF4H → twoF4N := fun b => ⟨a * b * a⁻¹, hmap b b.2⟩

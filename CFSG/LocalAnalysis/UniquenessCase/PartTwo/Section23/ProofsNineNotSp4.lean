@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.Permutation.FiveTransitive.PrimeFreeOrderLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtySevenPrelim
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -41,11 +43,6 @@ end CFSG.GroupTheory
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
-theorem IsSUn.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsSUn X n a) : IsSUn Y n a := by
-  obtain ⟨K, hKf, hKfin, hcard, ⟨e'⟩⟩ := h
-  exact ⟨K, hKf, hKfin, hcard, ⟨e.symm.trans e'⟩⟩
-
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22
@@ -66,7 +63,7 @@ theorem not_isL2_and_isL2Square {X : Type} [Group X] [Finite X] {b n : ℕ} (hn 
   have heq : 2 ^ b * (2 ^ (2 * b) - 1) = 2 ^ (2 * n) * (2 ^ (2 * n) - 1) ^ 2 :=
     (S17.card_of_isL2 hL2).symm.trans (S17.card_of_isL2Square_eq hSq)
   have hb2n : b = 2 * n :=
-    CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd1 hodd2 heq
+    eq_of_pow_mul_odd hodd1 hodd2 heq
   have heq2 : 2 ^ (2 * b) - 1 = (2 ^ (2 * n) - 1) ^ 2 := by
     have h := heq
     rw [hb2n] at h ⊢
@@ -114,8 +111,8 @@ theorem comap_pCore_eq_of_pCore_eq_bot_of_kSchurC1
     refine hSC Xb K hcomm hcenter hodd ?_
     rcases hshape with ⟨n, hn, hSp⟩ | ⟨a, ha, hSU⟩ | ⟨n, hn, hOm⟩
     · exact Or.inl ⟨n, hn, CFSG.Blueprint.LieModel.of_mulEquiv e.symm hSp⟩
-    · exact Or.inr (Or.inl ⟨a, ha, IsSUn.of_mulEquiv e.symm hSU⟩)
-    · exact Or.inr (Or.inr ⟨n, hn, IsOmegaMinus.of_mulEquiv e.symm hOm⟩)
+    · exact Or.inr (Or.inl ⟨a, ha, Inputs1719.Thm14_5.isSUn_of_mulEquiv e.symm hSU⟩)
+    · exact Or.inr (Or.inr ⟨n, hn, PartTwo.s15_Three_isOmegaMinus_of_mulEquiv e.symm hOm⟩)
   have hmain := comap_pCore_eq_of_surjective_of_schur f hf hperfect hker hSchur
   rw [← hmain, hbot, MonoidHom.comap_bot]
 
@@ -257,20 +254,10 @@ theorem phiL_ker_eq_pCore_of_kSchurC1 {D : Data G} {Ch : Choice2011 G}
         IsOmegaMinus (↥(c.H hV) ⧸ CFSG.pCore 2 ↥(c.H hV)) 6 m) := by
     rcases hshape with ⟨m, hm, hSp⟩ | ⟨a, ha, hSU⟩ | ⟨m, hm, hOm⟩
     · exact Or.inl ⟨m, hm, CFSG.Blueprint.LieModel.of_mulEquiv eY.symm hSp⟩
-    · exact Or.inr (Or.inl ⟨a, ha, IsSUn.of_mulEquiv eY.symm hSU⟩)
-    · exact Or.inr (Or.inr ⟨m, hm, IsOmegaMinus.of_mulEquiv eY.symm hOm⟩)
+    · exact Or.inr (Or.inl ⟨a, ha, Inputs1719.Thm14_5.isSUn_of_mulEquiv eY.symm hSU⟩)
+    · exact Or.inr (Or.inr ⟨m, hm, PartTwo.s15_Three_isOmegaMinus_of_mulEquiv eY.symm hOm⟩)
   exact comap_pCore_eq_of_pCore_eq_bot_of_kSchurC1 (c.phiL hV) (c.phiL_surjective hV)
     (c.commutator_L_eq_top) (c.phiL_ker_commutator_mem_pCore hV hK hnat) hSC hshapeQ hbotH
-
-private theorem mem_normalizer_of_forall_conj_mem {H : Type} [Group H] [Finite H]
-    {A : Subgroup H} {w : H} (hw : ∀ a ∈ A, w * a * w⁻¹ ∈ A) :
-    w ∈ Subgroup.normalizer (A : Set H) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hmap_le : A.map (MulAut.conj w).toMonoidHom ≤ A := by
-    rintro - ⟨x, hx, rfl⟩
-    exact hw x hx
-  exact Subgroup.eq_of_le_of_card_ge hmap_le
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj w).injective])
 
 private theorem comap_zpowers_eq_ker_sup_and_isSylowOf {D : Data G} {Ch : Choice2011 G}
     (c : Ctx23L D Ch)
@@ -346,7 +333,7 @@ private theorem sup_ker_zpowers_le_inf_subgroupOf {D : Data G} {Ch : Choice2011 
     refine ⟨?_, x.2⟩
     have hx' : (x : G) ∈ Subgroup.zpowers (a : G) := by
       simpa [MonoidHom.map_zpowers] using Subgroup.mem_map_of_mem c.L.subtype hx
-    exact ((uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left)
+    exact ((uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left)
       (Subgroup.zpowers_le.mpr haK hx')
 
 private theorem mem_stabilizer_of_frattini {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)

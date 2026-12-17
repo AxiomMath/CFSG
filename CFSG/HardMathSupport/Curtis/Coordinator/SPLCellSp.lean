@@ -117,7 +117,7 @@ theorem not_isSolvable_statedSp_of {s : ℕ} (hs : 2 ≤ s) {K : Type} [Field K]
   have hsolv : Group.IsSolvable (StatedProj (StatedSp s K)) :=
     Group.isSolvable_of_surjective (SymplecticHigher.proj_surjective (r := s) (K := K))
   have : Nontrivial (StatedProj (StatedSp s K)) := hsimple.toNontrivial
-  exact CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect hsolv
+  exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect hsolv
 
 theorem sp_inner_false (hn : 2 ≤ n) {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     (hrq : ¬ (n = 2 ∧ 2 ^ f = 2))

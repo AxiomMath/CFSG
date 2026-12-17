@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3Gen
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallModelConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,24 +12,6 @@ open CFSG.GH74.KGroups Subgroup
 open CFSG.ComponentClassification.GSThmB
 
 variable {K : Type} {G : Type*} [Group K] [Group G] (M : AutModel K G)
-
-theorem conj_inv_mem_of_conj_mem {H : Subgroup G} [Finite H] {g : G}
-    (h : ∀ q ∈ H, g * q * g⁻¹ ∈ H) : ∀ q ∈ H, g⁻¹ * q * g ∈ H := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact h q hq
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    eq_of_le_of_card_ge hle (by
-      rw [card_map_of_injective (MulAut.conj g).injective])
-  intro q hq
-  rw [← heq] at hq
-  obtain ⟨r, hr, hrq⟩ := hq
-  have : r = g⁻¹ * q * g := by
-    rw [← hrq]
-    show r = g⁻¹ * (g * r * g⁻¹) * g
-    group
-  rw [← this]
-  exact hr
 
 variable (hPA : M.P ≤ M.A) (hcent : ∀ g ∈ M.A, (∀ x ∈ M.P, g * x = x * g) → g = 1)
 include hPA hcent

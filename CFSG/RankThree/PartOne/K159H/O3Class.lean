@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.K159H.O3Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -32,23 +33,13 @@ theorem trivOn_swap_iff (j : Fin r ⊕ Fin r) : TrivOn S j.swap ↔ TrivOn S j :
 theorem TrivOn.of_sim {j j' : Fin r ⊕ Fin r} (h : SimOn S j j') (hj : TrivOn S j) : TrivOn S j' :=
   fun d hd => (h d hd).symm.trans (hj d hd)
 
-theorem unit_eq_one_of_sq_eq_one [CharP K 2] {u : Kˣ} (h : u ^ 2 = 1) : u = 1 := by
-  have h2 : ((u : K) - 1) ^ 2 = 0 := by
-    have h' : (u : K) ^ 2 = 1 := by
-      have := congrArg (fun x : Kˣ => (x : K)) h
-      simpa using this
-    have : (2 : K) = 0 := CharTwo.two_eq_zero
-    linear_combination h' + (1 - (u : K)) * this
-  have := pow_eq_zero_iff (two_ne_zero) |>.1 h2
-  exact Units.ext (by simpa [sub_eq_zero] using this)
-
 theorem not_sim_swap [CharP K 2] {j : Fin r ⊕ Fin r} (hj : ¬ TrivOn S j) : ¬ SimOn S j j.swap := by
   intro h
   apply hj
   intro d hd
   have h1 := h d hd
   rw [wt_swap] at h1
-  apply unit_eq_one_of_sq_eq_one
+  apply units_eq_one_of_sq_eq_one
   rw [pow_two]
   calc wt d j * wt d j = wt d j * (wt d j)⁻¹ := by rw [← h1]
     _ = 1 := mul_inv_cancel _

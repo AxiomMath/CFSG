@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.Sp4InfMain
 public import CFSG.Quasithin.Background.Sp4InfNorm
 public import CFSG.Quasithin.Background.Sp4InfField
 public import CFSG.Quasithin.Background.FFC2Sp4
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -153,7 +157,7 @@ theorem noStrongSp4One
   have hkerh : πh.ker = Subgroup.center ↥(L.subgroupOf X) :=
     ker_eq_center_of_surj hLhat.2.2 hcenter πh hπh
   have hev : Even (Nat.card ↥(alternatingGroup (Fin 6))) := by
-    rw [Sp4Inf.card_alt_six']
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact ⟨180, by norm_num⟩
   obtain ⟨t, -, htN, hall⟩ := exists_swap Sp4Inf.swapGeo_alt6 hev hmp hLhat πh hπh hkerh
   have ht : ∀ x ∈ L, (t : MulAut V) * x * (t : MulAut V)⁻¹ ∈ L := by
@@ -167,11 +171,11 @@ theorem noStrongSp4One
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem htN) ⟨x, hLX hx⟩).mp hx'
     exact this
   have htV : (t : MulAut V) ∈ Subgroup.normalizer (L : Set (MulAut V)) :=
-    mem_normalizer_of_forall_mem ht ht'
-  obtain ⟨thb, hthb⟩ := exists_aut_of_ker_eq π₀ hπ₀ (indAut L (t : MulAut V)) (by
+    r5e_mem_normalizer_of_conj ht ht'
+  obtain ⟨thb, hthb⟩ := exists_induced_aut π₀ hπ₀ (indAut L (t : MulAut V)) (by
     intro l
     rw [← MonoidHom.mem_ker, ← MonoidHom.mem_ker, hker₀]
-    exact mem_center_map_iff _ l)
+    exact mulAut_mem_center_iff _ l)
   have hind : ∀ l l' : ↥L, (l' : MulAut V) = (t : MulAut V) * l * (t : MulAut V)⁻¹ →
       indAut L (t : MulAut V) l = l' := by
     intro l l' hl'

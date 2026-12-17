@@ -1,8 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2017ClsRed
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -65,23 +63,14 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
 public import Certificates.Certificate8117
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate17002
@@ -143,6 +132,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -166,7 +158,7 @@ theorem dvd_card_of_hasA8Comp {T : Type} [Group T] {β : MulAut T} (h : HasA8Com
   obtain ⟨K, -, -, ⟨eK⟩⟩ := h
   have h1 : Nat.card (↥K ⧸ Subgroup.center ↥K) = 20160 := by
     rw [Nat.card_congr eK.toEquiv]
-    exact CFSG.LocalAnalysis.GLTheoremB.MovingAround.AltFacts4.card_alt_eight
+    exact CFSG.card_alt8
   have h2 := Subgroup.card_quotient_dvd_card (Subgroup.center ↥K)
   rw [h1] at h2
   exact h2.trans (Subgroup.card_subgroup_dvd_card K)
@@ -275,45 +267,6 @@ open CFSG.StandardType (GGInndiagCommEq ggInndiagComm GGInndiagCommExclLabel GGI
   GGInndiagCommRestInput LargeEvenSimpleGuard)
 
 
-private theorem mem_innAutDerived_of_innDiagKind_nd (hRest : GGInndiagCommRestInput) {S : Type}
-    [Group S] [Finite S] {lab : GLALabel} {α : MulAut S} (hcen : Subgroup.center S = ⊥)
-    (hnd : lab.tag ≠ .B2der ∧ lab.tag ≠ .G2der ∧ lab.tag ≠ .twF4der)
-    (hin : InnDiagKind S lab α) : α ∈ innAutDerived S := by
-  by_cases hF : FamOrth lab
-  · obtain ⟨-, a, ha⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnOrthMark.innDiagKind_orth_data hcen hF hin
-    exact inner_le_innAutDerived S ⟨a, ha⟩
-  obtain ⟨-, lab', hlam, hraw⟩ := hin
-  obtain ⟨_, _, _, _, -, -, -, hlab, -⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
-  subst lab'
-  have hnd' : ¬ CFSG.LocalAnalysis.GLTheoremA.MI.DerivedLab lab := fun h => h.elim hnd.2.1 hnd.2.2
-  have hne : ¬ GGInndiagCommExclLabel lab := by
-    rintro (⟨ht, hr⟩ | h)
-    · exact hF (Or.inl ⟨ht, by omega⟩)
-    · exact hnd.1 h
-  have hall : CFSG.StandardType.LargeEvenLabelAll lab (LargeEvenSimpleGuard GGInndiagCommEq) := by
-    by_cases hp : GGInndiagCommProvedLabel lab
-    · exact CFSG.StandardType.largeEvenLabelAll_inndiagComm_proved hlam hp
-    · exact hRest lab hlam hne hp
-  have h2 := (CFSG.LocalAnalysis.GLTheoremA.MI.canonAll_iff_legacyAll hlam hnd' _).2 hall _ hraw
-  obtain ⟨R, _, I, F, ⟨hs, hna, θ, -, u, hu, hind⟩, hEq⟩ :=
-    CFSG.StandardType.Canonical.largeEvenRawDatum_exists h2
-  have hu' : u ∈ ggInndiagComm R := by
-    rw [← hEq hs hna]
-    exact Subgroup.mem_sup_right (Subgroup.subset_closure hu)
-  let e : S ≃* R := (CanonInn.quotCenterEquivOfBot hcen).symm.trans θ
-  have he : ∀ s, e s = θ (QuotientGroup.mk s) := fun s => by
-    show θ ((CanonInn.quotCenterEquivOfBot hcen).symm s) = _
-    congr 1
-    rw [MulEquiv.symm_apply_eq, CanonInn.quotCenterEquivOfBot_mk]
-  have hconj : MulAut.congr e α = u := by
-    ext r
-    obtain ⟨s, rfl⟩ := e.surjective r
-    show e (α (e.symm (e s))) = u (e s)
-    rw [MulEquiv.symm_apply_apply, he, he]
-    exact (hind s (α s) rfl).symm
-  rw [← mem_innAutDerived_congr e, hconj]
-  exact hu'
-
 end InnDiag
 
 theorem outA8_of (hD4 : D4TwoNoA8) : OutA8 := by
@@ -330,7 +283,7 @@ theorem outA8_of (hD4 : D4TwoNoA8) : OutA8 := by
   have hna : ∃ a b : (TauCeti.CFSGIndex.lie d).Group, a * b ≠ b * a :=
     CFSG.LocalAnalysis.GLTheoremA.exists_mul_ne_mul_of_glaPComponent Nat.prime_three hK
   have hZ : Subgroup.center (TauCeti.CFSGIndex.lie d).Group = ⊥ :=
-    CFSG.StandardType.center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hperf : commutator (TauCeti.CFSGIndex.lie d).Group = ⊤ :=
     (CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hna).1
   let eZ : (TauCeti.CFSGIndex.lie d).Group ≃*
@@ -368,7 +321,7 @@ theorem outA8_of (hD4 : D4TwoNoA8) : OutA8 := by
     · have hdt := eq_tits_of_tag htK htw
       rw [hdt] at hdvd
       exact not_dvd_lieOrder_tits hdvd
-    · exact hmem (mem_innAutDerived_of_innDiagKind_nd
+    · exact hmem (S265.mem_innAutDerived_aux
         CFSG.StandardType.ggInndiagCommRestInput_holds hZ ⟨hB, hG, htw⟩ hin)
   · by_cases htri : labK.tag = .triD4
     ·

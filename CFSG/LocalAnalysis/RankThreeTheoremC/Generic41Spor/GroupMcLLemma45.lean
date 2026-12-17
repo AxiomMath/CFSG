@@ -6,58 +6,13 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupBridge
 public import CFSG.RankThree.Native.HSMcLFiveCentralizers
 public import CFSG.Sporadic.Presentation.McLExact
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 
 open Subgroup CFSG.RankThree.Native
-
-private theorem conj_mem_closure_of_gen_mcl {G : Type*} [Group G] {S : Set G} (g : G)
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ Subgroup.closure S) :
-    ∀ x ∈ Subgroup.closure S, g * x * g⁻¹ ∈ Subgroup.closure S := by
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul x y _ _ ihx ihy =>
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this]
-    exact mul_mem ihx ihy
-  | inv x _ ihx =>
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact inv_mem ihx
-
-private theorem sq_eq_one_of_closure_comm_mcl {G : Type*} [Group G] {S : Set G}
-    (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hs : ∀ x ∈ S, x ^ 2 = 1) :
-    ∀ g ∈ Subgroup.closure S, g ^ 2 = 1 := by
-  have h1 : ∀ g ∈ Subgroup.closure S, ∀ s ∈ S, s * g = g * s := by
-    intro g hg s hs'
-    have : Subgroup.closure S ≤ Subgroup.centralizer {s} := by
-      rw [Subgroup.closure_le]
-      intro x hx y hy
-      rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact hc y hs' x hx
-    exact this hg s rfl
-  have h2 : ∀ g ∈ Subgroup.closure S, ∀ h ∈ Subgroup.closure S, h * g = g * h := by
-    intro g hg h hh
-    have : Subgroup.closure S ≤ Subgroup.centralizer {g} := by
-      rw [Subgroup.closure_le]
-      intro x hx y hy
-      rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact (h1 y hg x hx).symm
-    exact (this hh g rfl).symm
-  intro g hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => exact hs x hx
-  | one => simp
-  | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := h2 y hy x hx
-    rw [hxy.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
 
 theorem mcl_twoWitness_of_commuting_conjugates {G : Type} [Group G] {u w : G} (hu : u ^ 5 = 1)
     (hw : w * w = 1) (hne : u * w * u⁻¹ ≠ w)
@@ -93,7 +48,7 @@ theorem mcl_twoWitness_of_commuting_conjugates {G : Type} [Group G] {u w : G} (h
     intro x
     refine ⟨1, ?_⟩
     apply Subtype.ext
-    simpa using sq_eq_one_of_closure_comm_mcl hSc hSs x.1 x.2
+    simpa using a10_sq_eq_one_of_closure_comm hSc hSs x.1 x.2
   have hwV : w ∈ V := Subgroup.subset_closure ⟨0, by simp⟩
   refine ⟨V, hV2, ?_, w, hwV, ?_⟩
   · rw [Subgroup.mem_normalizer_iff]

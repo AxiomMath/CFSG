@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Symp
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Basis
 
 public section
 

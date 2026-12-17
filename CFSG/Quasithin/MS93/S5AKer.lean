@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S5ACand
 public import CFSG.Quasithin.MS93.S32Basic
 public import CFSG.Quasithin.MS93.M15Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,21 +19,11 @@ namespace S5
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} {k : ℕ} {F : Type} [Field F]
   [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
 
-omit [Finite G] in
-theorem mem_of_pow_mem_of_coprime {S : Subgroup G} {x : G} {p q : ℕ} (hpq : Nat.Coprime p q)
-    (hp : x ^ p ∈ S) (hq : x ^ q ∈ S) : x ∈ S := by
-  have h := Nat.gcd_eq_gcd_ab p q
-  rw [hpq.gcd_eq_one, Nat.cast_one] at h
-  have e : x = (x ^ p) ^ (Nat.gcdA p q) * (x ^ q) ^ (Nat.gcdB p q) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e]
-  exact S.mul_mem (S.zpow_mem hp _) (S.zpow_mem hq _)
-
 theorem mem_L_of_odd (h : PUHyp M T L) {m : G} (hm : m ∈ M) {n : ℕ} (hn : Odd n)
     (hmn : m ^ n = 1) : m ∈ L := by
   obtain ⟨e, he⟩ := h.exists_pow_mem_L hm
   have hcop : Nat.Coprime (2 ^ e) n := Nat.Coprime.pow_left e (Nat.coprime_two_left.2 hn)
-  exact mem_of_pow_mem_of_coprime hcop he (by rw [hmn]; exact L.one_mem)
+  exact mem_of_pow_mem_of_coprime_GB1 hcop he (by rw [hmn]; exact L.one_mem)
 
 theorem mem_of_two_odd {S : Subgroup G} {x : G}
     (h2 : ∀ y : G, (∃ e : ℕ, y ^ 2 ^ e = 1) → y ∈ Subgroup.zpowers x → y ∈ S)
@@ -46,7 +37,7 @@ theorem mem_of_two_odd {S : Subgroup G} {x : G}
     (Subgroup.npow_mem_zpowers x _)
   have hcop : Nat.Coprime m (2 ^ e) :=
     Nat.Coprime.pow_right _ (Nat.coprime_two_right.2 hm)
-  exact mem_of_pow_mem_of_coprime hcop h1 h3
+  exact mem_of_pow_mem_of_coprime_GB1 hcop h1 h3
 
 namespace IsSp4Data
 
@@ -166,7 +157,7 @@ theorem L_le_of_imSp_le {H : Subgroup G} (hQH : pCoreOf 2 M ≤ H)
     (hLH : imSp a L ≤ imSp a H) : L ≤ H := by
   have hO : pCoreOf 2 L ≤ pCoreOf 2 M :=
     pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer
-  have hOL : pCoreOf 2 L ≤ L := pCoreOf_le' L
+  have hOL : pCoreOf 2 L ≤ L := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le L
   have hcomm := hd.commutator_kerG_le h
   have hdec : ∀ l ∈ L, ∃ y ∈ L ⊓ H, ∃ z ∈ L ⊓ kerG a, l = y * z := by
     intro l hl

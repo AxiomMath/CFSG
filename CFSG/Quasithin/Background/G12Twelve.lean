@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G12Forms
 public import CFSG.Quasithin.Background.G12Part4Stmt
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,7 +32,7 @@ theorem g12_exists_mem_hyperplane_inter (hB : IsSymplectic B) (hd : 4 ≤ Module
   obtain ⟨x, hx0⟩ := Module.finrank_pos_iff_exists_ne_zero.1 hpos
   have hxm := x.2
   rw [Submodule.mem_inf, Submodule.mem_inf] at hxm
-  exact ⟨x, hxm.1.1, fun h => hx0 (Subtype.ext h), mem_perp_iff.1 hxm.1.2, mem_perp_iff.1 hxm.2⟩
+  exact ⟨x, hxm.1.1, fun h => hx0 (Subtype.ext h), mem_perp_iff_decomp.1 hxm.1.2, mem_perp_iff_decomp.1 hxm.2⟩
 
 theorem g12_hyperplane_eq_perp (hB : IsSymplectic B) (hd : 4 ≤ Module.finrank (ZMod 2) V)
     {Q : Subgroup (GLV V)} (hQ : Q ≤ spSub B) {W : Submodule (ZMod 2) V}
@@ -38,9 +40,9 @@ theorem g12_hyperplane_eq_perp (hB : IsSymplectic B) (hd : 4 ≤ Module.finrank 
     (hv_mem : v ∈ W) (hv0 : v ≠ 0) (hT : FullTransvections Q W v hv_mem) : W = perp B v := by
   have hle : W ≤ perp B v := by
     intro w hw
-    rw [mem_perp_iff]
+    rw [mem_perp_iff_decomp]
     by_contra hne
-    have hvw : B v w = 1 := g12_eq_one_of_ne_zero _ hne
+    have hvw : B v w = 1 := zmod2_eq_one _ hne
     have hw0 : w ≠ 0 := fun h => by
       rw [h, map_zero] at hvw
       exact absurd hvw (by decide)
@@ -52,7 +54,7 @@ theorem g12_hyperplane_eq_perp (hB : IsSymplectic B) (hd : 4 ≤ Module.finrank 
       intro hmem
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
       have hc' : c • v = x := congrArg Subtype.val hc
-      rcases g12_eq_zero_or_one c with h0 | h1
+      rcases zmod2_cases c with h0 | h1
       · rw [h0, zero_smul] at hc'
         exact hx0 hc'.symm
       · rw [h1, one_smul] at hc'
@@ -153,7 +155,7 @@ theorem g12_12_of_part4 (h : G121Stmt) (h4 : G1212Part4) : G1212Stmt := by
   have hbk : f (k0 v) v ≠ 0 := by
     intro h0
     apply hk0W
-    rw [hW, mem_perp_iff, hf.symm']
+    rw [hW, mem_perp_iff_decomp, hf.symm']
     exact h0
   have hconcl : G121Concl f (K ⊔ Q) v :=
     h V f (K ⊔ Q) (k0 v) v hf hKQ (hstarK k0 hk0) hstar hbk hd4

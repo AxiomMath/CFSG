@@ -6,6 +6,9 @@ import CFSG.HardMathSupport.Malle.LocalAction.ReeF4SocleFacts
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBExcRee
 import CFSG.RankThree.PartOne.K133.KillBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -78,7 +81,7 @@ theorem eq_bot_of_normalizes_reeF4 {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .
     have := h2.trans (outer_reeGamma (a := 2) (K := F) (by norm_num) hF).2
     omega
   exact eq_bot_of_noSylowNormalizesTwo
-    (center_bot_of_simple_nonab (nonabelian_of_simple_of_sq_dvd Nat.prime_five h25)) hOut
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (nonabelian_of_simple_of_sq_dvd Nat.prime_five h25)) hOut
     (noSylowNormalizesTwo_of_mulEquiv eΓ
       (noSylowNormalizesTwo_ree hF Nat.prime_five le_rfl (by norm_num) he (Or.inr rfl)))
     T hV hTV

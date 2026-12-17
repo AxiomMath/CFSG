@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA312AQ
 public import CFSG.Quasithin.Vol2.Ch10SecA312AW
 public import CFSG.Quasithin.Vol2.Ch10SecA312AS
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -18,7 +21,7 @@ theorem false_of_types_of_card {B : Subgroup X} (h : A312Types B)
     (hN : ¬ 2 ^ (N + 1) ∣ m) (hq : ∀ n, 1 < n → n ≤ N → 2 ^ n * ((2 ^ n) ^ 2 - 1) ≠ m) :
     False := by
   rcases h with ⟨n, hn, F, _, _, hF, ⟨e⟩⟩ | he5 | he3 | ⟨n, hSz⟩
-  · rw [Nat.card_congr e.toEquiv, CFSG.LieType.HighestRoot.card_SL2, hF] at hM
+  · rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, hF] at hM
     refine hq n hn (not_lt.mp fun hc => hN ?_) hM
     exact (pow_dvd_pow 2 hc).trans ⟨_, hM.symm⟩
   · obtain ⟨e⟩ := he5
@@ -28,28 +31,28 @@ theorem false_of_types_of_card {B : Subgroup X} (h : A312Types B)
   · obtain ⟨e⟩ := he3
     rw [Nat.card_congr e.toEquiv, Matrix.card_SL_field] at hM
     exact h168 (by rw [← hM]; simp [Fin.prod_univ_three])
-  · exact CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hSz (by rw [hM]; exact h3)
+  · exact RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hSz (by rw [hM]; exact h3)
 
 omit [Finite X] in
 theorem card_modO2_of_simple {B : Subgroup X} (W : Subgroup ↥B) [W.Normal] (hW : IsPGroup 2 W)
     (hs : IsSimpleGroup (↥B ⧸ W)) (hnp : ¬ IsPGroup 2 (↥B ⧸ W)) :
     Nat.card (ModO2 B) = Nat.card (↥B ⧸ W) :=
   Nat.card_congr (QuotientGroup.quotientMulEquivOfEq
-    (pCore_eq_of_isSimpleGroup W hW hs hnp)).toEquiv
+    (SBd17.pCore_eq_of_simple_quotient W hW hs hnp)).toEquiv
 
 theorem false_of_isHat_types {B : Subgroup X} (W : Subgroup ↥B) [W.Normal] (hW : IsPGroup 2 W)
     {S : Type} [Group S] (hH : IsHat (↥B ⧸ W) S) (h : A312Types B) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hq, hZ3, -⟩ := hH
   have hWle : W ≤ CFSG.pCore 2 ↥B :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup inferInstance hW
+    SteinbergCC.le_pCore_of_normal_of_isPGroup inferInstance hW
   have hle : CFSG.pCore 2 ↥B ≤ W := by
     set N := (CFSG.pCore 2 ↥B).map (QuotientGroup.mk' W) with hN
     have hn : N.Normal :=
       (inferInstance : (CFSG.pCore 2 ↥B).Normal).map _ (QuotientGroup.mk'_surjective W)
     have hNp : IsPGroup 2 N := (CFSG.pCore_isPGroup (p := 2) (G := ↥B)).map _
     have hbot : N = ⊥ := by
-      rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hn with h | h
+      rcases LocalCores.quasisimple_normal_subgroups hq hn with h | h
       · exfalso
         apply not_isPGroup_two_of_quasisimple hq
         rw [h] at hNp
@@ -92,7 +95,7 @@ theorem card_centralizerIn_m23 :
       Nat.card (centralizerIn NativeSporadic.M23 u) = 2688 := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m23_rep_data1
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -100,7 +103,7 @@ theorem card_centralizerIn_m23 :
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [← m23Certificate_originalSubgroup]
   intro u hu ho
-  obtain ⟨d, hd, hcard⟩ := CFSG.QuasithinUnique.Ch1.centralizer_card_of_reps hn m23Certificate
+  obtain ⟨d, hd, hcard⟩ := GH74.Generic.S45.LAlt.card_centralizerIn_of_reps hn m23Certificate
     hQ (pairTables_spec hn hA hB) 1 (fun h hh => by simpa using hh)
     [(m23Rep1, m23CentQ1.originalSubgroup)]
     (by
@@ -172,7 +175,7 @@ theorem a312ZCentM23_of
     have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
       CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
     exact false_of_simple hB e.isSimpleGroup hVB hV hBV hcomm hV1 hcV
-  · exact false_of_simple hB (isSimpleGroup_of_stated h2) hVB hV hBV hcomm hV1 hcV
+  · exact false_of_simple hB (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h2) hVB hV hBV hcomm hV1 hcV
   · obtain ⟨eA⟩ := hY
     have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
     have hM := card_modO2_of_simple W (hW2 hW) eA.isSimpleGroup

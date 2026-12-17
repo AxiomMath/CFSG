@@ -10,6 +10,7 @@ import CFSG.Goldschmidt.Steps.G76L2
 import CFSG.Walter.Bender1970.S3.FStar
 import CFSG.Walter.Bender1970.S38.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -125,7 +126,7 @@ theorem typeII_facts
     rintro c ⟨hcA, hcC⟩
     have hcZ : (⟨c, hAL hcA⟩ : L) ∈ Subgroup.center L := Subgroup.mem_center_iff.mpr fun g =>
       Subtype.ext (Subgroup.mem_centralizer_iff.mp hcC g g.2)
-    have h1 := eq_one_of_pow_two_of_odd (K := Subgroup.center L) hII.1 hcZ (k := 1)
+    have h1 := eq_one_of_two_elem (N := Subgroup.center L) hII.1 hcZ (a := 1)
       (Subtype.ext (by simpa using hA.2 c hcA))
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val h1)
   · obtain ⟨b, hb, hbw⟩ := G76.exists_acts_of_sylow h.quasisimple T₀ hT₀ab hw (fun p hp => by

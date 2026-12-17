@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.MOddCore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocMRow
 import CFSG.Sporadic.Bridge.MonsterModelsGriess
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -57,7 +58,7 @@ theorem fusionRowData_m : FusionRowData .M (fun _ _ _ => False) := by
     have := hMf.simple
     obtain ⟨e⟩ := h
     obtain ⟨hinn, hcen, hcomm⟩ := m_data_of_simple e
-    have hZ : center Y = ⊥ := center_eq_bot_of_simple_nonabelian hMf.nonabelian
+    have hZ : center Y = ⊥ := center_eq_bot_of_nonabelian hMf.nonabelian
     exact ⟨autCenterCond_of_inner hinn hZ hcen, umovesCond_of_inner hinn hZ hcomm,
       autOddCoreTrivial_of_allInner hinn hZ (monsterOddCore_of_isSporadic ⟨e⟩)⟩
   exact ⟨fun Y _ h => (key Y h).1.toExc, fun Y _ h => (key Y h).2.1,

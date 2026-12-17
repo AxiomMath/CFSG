@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.NatSL2Order4
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma7Act
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,18 +68,6 @@ theorem commutator_mem_of_relIndex_le_two {A B : Subgroup G}
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem le_p128 {T L V : Subgroup G} : T ≤ p128 T L V := by
-  refine le_inf le_sup_right ?_
-  refine le_iInf fun Y => le_iInf fun hY => ?_
-  obtain ⟨i, -, hYi⟩ := hY
-  exact hYi.2.2
-
-omit [Finite G] in
-theorem p128_le_normalizer {T L V Y : Subgroup G} {i : ℕ} (hi : 2 ≤ i) (hY : IsTSub T V Y i) :
-    p128 T L V ≤ Subgroup.normalizer (Y : Set G) :=
-  inf_le_right.trans ((iInf_le _ Y).trans (iInf_le _ ⟨i, hi, hY⟩))
-
 theorem mem_p128_of_conj (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ}
     (h : Hyp1281One G T L V n) {V₂ : Subgroup G} (hV₂ : IsTSub T V V₂ 2) {l : G} (hlL : l ∈ L)
     (hlN : l ∈ Subgroup.normalizer (V : Set G))
@@ -103,11 +95,6 @@ theorem mem_p128_of_conj (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ}
     have e : y = (l * y * l⁻¹ * y⁻¹)⁻¹ * (l * y * l⁻¹) := by group
     rw [e]
     exact Y.mul_mem (Y.inv_mem (hV₂Y (hl y hyV))) hy
-
-omit [Finite G] in
-theorem oTwoUpper_oTwoUpper (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ?_
-  exact Subgroup.closure_mono fun x hx => ⟨Subgroup.subset_closure hx, hx.2⟩
 
 theorem exists_mem_oTwoUpper_of_order_three {X V : Subgroup G} {l : G} (hlX : l ∈ X)
     (α : MulAut ↥V) (hα3 : α ^ 3 = 1)
@@ -266,7 +253,7 @@ theorem exists_rotation_mem (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ}
       rw [this] at hmem'
       exact hmem'
     rw [hc0, zero_add] at hcq
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · exact hx0 (by rw [← hcq, zero_smul])
     · exact hxy (by rw [← hcq, one_smul])
   obtain ⟨ρ, hρ3, hρa, hρb, hρC⟩ := exists_rotation (hnot haS hbS ha0 hab')
@@ -333,7 +320,7 @@ theorem eq_of_mem_four {V₁ V₂ : Subgroup G} (hle : V₁ ≤ V₂) (hV₁2 : 
   by_cases hvV₁ : v ∈ V₁
   · by_cases hv1 : v = 1
     · exact Or.inl hv1
-    · exact Or.inr (Or.inl (SteinbergBS.eq_of_card_le_two hV₁2.le hvV₁ ha hv1 ha1))
+    · exact Or.inr (Or.inl (eq_of_mem_of_card_le_two hV₁2.le hvV₁ ha hv1 ha1))
   · have hidx : (V₁.subgroupOf V₂).index = 2 := by
       have h1 := Subgroup.relIndex_mul_card V₁ V₂
       rw [inf_eq_left.2 hle, hV₁2, hV₂4] at h1
@@ -346,7 +333,7 @@ theorem eq_of_mem_four {V₁ V₂ : Subgroup G} (hle : V₁ ≤ V₂) (hV₁2 : 
     have hvb : v * b⁻¹ ∈ V₁ := by simpa using key
     by_cases hvb1 : v * b⁻¹ = 1
     · exact Or.inr (Or.inr (Or.inl (by rw [← mul_inv_eq_one]; exact hvb1)))
-    · have := SteinbergBS.eq_of_card_le_two hV₁2.le hvb ha hvb1 ha1
+    · have := eq_of_mem_of_card_le_two hV₁2.le hvb ha hvb1 ha1
       right; right; right
       rw [← this]
       group
@@ -378,7 +365,7 @@ theorem pCoreOf_le_centralizer (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : �
   set K := oTwoUpper (p128 T L V) with hK
   have hTsyl : QuasithinUnique.IsSylowTwoOf T (K ⊔ T) :=
     isSylowTwoOf_of_quasithinIsSylowTwo h.hyp.sylow le_sup_right
-  have hOT : pCoreOf 2 (K ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hOT : pCoreOf 2 (K ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hkN : k ∈ Subgroup.normalizer (pCoreOf 2 (K ⊔ T) : Set G) :=
     LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ T) (Subgroup.mem_sup_left hk)
   have hfix : ∀ o ∈ pCoreOf 2 (K ⊔ T), o * a * o⁻¹ = a := fun o ho =>
@@ -417,7 +404,7 @@ theorem mem_centralizer_iff_mem_pCoreOf (h1222 : Stmt12_2_2) {T L V : Subgroup G
   have hD : (K ⊔ T) ⊓ Subgroup.centralizer (V₂ : Set G) ≤ pCoreOf 2 (K ⊔ T) :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
       ((le_inf Subgroup.le_normalizer
-        (hKTN.trans (normalizer_le_normalizer_centralizer'' V₂))).trans
+        (hKTN.trans (normalizer_le_centralizer_normalizer V₂))).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
       ((isPGroup_centralizer_p128 h1222 h hV₁ hle).to_le (inf_le_inf_right _ hKTP))
   exact hD ⟨Subgroup.mem_sup_left hx, hxC⟩
@@ -462,7 +449,7 @@ theorem almostSpecialHyp (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V : Su
         fun x hx => hsq x (hV₂.1 hx)⟩
       ne_bot := hA.ne_bot
       le_V := hle
-      oTwo_eq := (oTwoUpper_oTwoUpper _).symm
+      oTwo_eq := (S15221.oTwoUpper_idem_eq _).symm
       V_le_T := hV₂.1.trans hA.V_le_T
       T_le_normV₁ := hV₁.2.2
       T_le_normV := hV₂.2.2
@@ -490,15 +477,6 @@ theorem almostSpecialHyp (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V : Su
   · right
     exact Subgroup.eq_of_le_of_card_ge hW₂ (by rw [hjW, hV₂4]; norm_num)
 
-omit [Finite G] in
-theorem isNaturalSL2Module_one_of {A R V V₁ : Subgroup G}
-    (hAN : A ≤ Subgroup.normalizer (V : Set G)) (hVe : IsElemAbelian 2 V) (hV4 : Nat.card V = 4)
-    (hres : A = oTwoUpper A)
-    (hker : ∀ x ∈ A, x ∈ Subgroup.centralizer (V : Set G) ↔ x ∈ R)
-    (hne : ¬ A ≤ Subgroup.centralizer (V : Set G)) (hV₁V : V₁ ≤ V) (hV₁2 : Nat.card V₁ = 2) :
-    IsNaturalSL2Module 1 A R V V₁ :=
-  NatSL2.isNaturalSL2Module_one_of hAN hVe hV4 hres hker hne hV₁V hV₁2
-
 theorem isNaturalSL2Module (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V : Subgroup G}
     {n : ℕ} {V₁ V₂ : Subgroup G} (hs : Setting1282One G T L V n V₁ V₂) :
     IsNaturalSL2Module 1 (oTwoUpper (p128 T L V))
@@ -509,7 +487,7 @@ theorem isNaturalSL2Module (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V : 
   obtain ⟨a, ha, ha1, b, hb, hbV₁⟩ := exists_gens hV₁2 hV₂4
   obtain ⟨k, hk, hka, -, -⟩ :=
     exists_rotation_mem h1222 hs.hyp hs.v1 hs.v2 hs.le ha ha1 hb hbV₁
-  refine isNaturalSL2Module_one_of ((oTwoUpper_le _).trans (p128_le_normalizer le_rfl hs.v2))
+  refine NatSL2.isNaturalSL2Module_one_of ((oTwoUpper_le _).trans (p128_le_normalizer le_rfl hs.v2))
     hA.elemAbelian hV₂4 hA.oTwo_eq
     (fun x hx => mem_centralizer_iff_mem_pCoreOf h1222 hs.hyp hs.v1 hs.v2 hs.le hx)
     (fun hKC => hbV₁ ?_) hs.le hV₁2

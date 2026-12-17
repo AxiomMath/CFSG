@@ -104,7 +104,7 @@ open scoped Matrix
 
 theorem rank_toMatrix' (f : (ι → K) →ₗ[K] (ι → K)) :
     (LinearMap.toMatrix' f).rank = finrank K (LinearMap.range f) := by
-  rw [Matrix.rank, ← Matrix.toLin'_apply', Matrix.toLin'_toMatrix']
+  rw [← Matrix.finrank_range_mulVecLin, LinearMap.mulVecLin_toMatrix']
 
 theorem exists_split_sq_eq_zero [Finite K] [CharP K 2] (N : Matrix ι ι K) (hN : N * N = 0)
     (hℓ : 2 ≤ N.rank) :
@@ -115,9 +115,10 @@ theorem exists_split_sq_eq_zero [Finite K] [CharP K 2] (N : Matrix ι ι K) (hN 
         ((D⁻¹ : GL ι K) : Matrix ι ι K) * E₂ * D = c • E₂ := by
   classical
   set Nl := Matrix.toLin' N with hNl
-  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, ← Matrix.toLin'_mul, hN, map_zero]
+  have hNl2 : Nl ∘ₗ Nl = 0 := by
+    rw [hNl, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN, Matrix.mulVecLin_zero]
   have hrank : N.rank = finrank K (LinearMap.range Nl) := by
-    rw [Matrix.rank, hNl, Matrix.toLin'_apply']
+    rw [← Matrix.finrank_range_mulVecLin, hNl, Matrix.toLin'_apply']
   obtain ⟨r, b, hb1, hb2⟩ := exists_basis_sq_eq_zero Nl hNl2
   rw [hrank] at hℓ ⊢
   generalize hℓdef : finrank K (LinearMap.range Nl) = ℓ at b hb1 hb2 hℓ ⊢
@@ -127,6 +128,7 @@ theorem exists_split_sq_eq_zero [Finite K] [CharP K 2] (N : Matrix ι ι K) (hN 
   have hcoord : ∀ k k', b.coord k' (b k) = if k = k' then 1 else 0 := by
     intro k k'
     rw [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   set E₁l : (ι → K) →ₗ[K] (ι → K) := (b.coord (.inl i₀)).smulRight w with hE₁l
   set E₂l := Nl - E₁l with hE₂l
   have hE₁b : ∀ k, E₁l (b k) = if k = .inl i₀ then w else 0 := by
@@ -204,7 +206,7 @@ theorem exists_split_sq_eq_zero [Finite K] [CharP K 2] (N : Matrix ι ι K) (hN 
     rw [hR, finrank_span_eq_card hg, Fintype.card_subtype_compl, Fintype.card_subtype_eq,
       Fintype.card_fin]
   refine ⟨LinearMap.toMatrix' E₁l, LinearMap.toMatrix' E₂l, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← map_add, hE₂l, add_sub_cancel, hNl, LinearMap.toMatrix'_toLin']
+  · rw [← map_add, hE₂l, add_sub_cancel, hNl, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
   · rw [← LinearMap.toMatrix'_comp, h11, map_zero]
   · rw [← LinearMap.toMatrix'_comp, h12, map_zero]
   · rw [← LinearMap.toMatrix'_comp, h21, map_zero]
@@ -257,7 +259,7 @@ theorem exists_split_sq_eq_zero [Finite K] [CharP K 2] (N : Matrix ι ι K) (hN 
         by_cases h : i = j
         · subst h
           simp
-        · simp [h, Ne.symm h]
+        · simp [h]
       rw [hdiag, Matrix.det_diagonal, Fintype.prod_sum_type, Fintype.prod_sum_type,
         ← mul_assoc, ← Finset.prod_mul_distrib]
       have h1 : ∀ i : Fin ℓ, d (.inl i) * d (.inr (.inl i)) = 1 := by
@@ -293,3 +295,17 @@ theorem exists_split_sq_eq_zero [Finite K] [CharP K 2] (N : Matrix ι ι K) (hN 
 end Split
 
 end CFSG.ComponentClassification.RankTwoClassical
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6
+open scoped commutatorElement Pointwise Matrix
+variable {ι : Type} {F : Type} [Fintype ι] [DecidableEq ι] [Field F] [CharP F 2]
+
+omit [DecidableEq ι] [CharP F 2] in
+public lemma vecMulVec_mulVec_wedge (v w x : ι → F) :
+    (Matrix.vecMulVec v w) *ᵥ x = (w ⬝ᵥ x) • v := by
+  rw [← Matrix.vecMul_transpose, Matrix.transpose_vecMulVec, Matrix.vecMul_vecMulVec,
+    dotProduct_comm]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6

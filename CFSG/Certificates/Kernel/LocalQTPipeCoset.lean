@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.LocalQTPipeCosetReps
 public import CFSG.Certificates.Kernel.LocalQTPipeCosetOrb
 public import CFSG.Certificates.Kernel.LocalQTPipeCosetShape
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,7 +15,7 @@ namespace CFSG.KC.LQT.PPC
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.PPB
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem getT_eq : ∀ (L : List (List Nat)) (j : Nat), getT L j = L.getD j []
   | [], _ => rfl
@@ -53,17 +57,17 @@ theorem f2_facts {N W : Nat} {GS : List Nat} {ts : List (Array Nat)}
   refine ⟨fun g hg => ?_, fun t ht => ?_, fun t ht => ?_, fun t ht => ?_⟩
   · obtain ⟨t, ht, hp⟩ := f2_mem_left h hg
     exact ⟨t, ht, fun x hx => (hp.1.2 x hx).2⟩
-  · obtain ⟨g, hg, hp⟩ := f2_mem_right h ht
+  · obtain ⟨g, hg, hp⟩ := exists_of_mem_right h ht
     exact ⟨g, hg, fun x hx => (hp.1.2 x hx).2⟩
-  · obtain ⟨g, hg, hp⟩ := f2_mem_right h ht
+  · obtain ⟨g, hg, hp⟩ := exists_of_mem_right h ht
     exact fun i hi => (hp.1.2 i hi).1
-  · obtain ⟨g, hg, hp⟩ := f2_mem_right h ht
+  · obtain ⟨g, hg, hp⟩ := exists_of_mem_right h ht
     exact hp.2
 
 theorem perm_spec {N : Nat} {l : List Nat} (h : PP.permK N l = true) :
     tabL N l = true ∧ ∀ i < N, ∀ j < N, l.getD i 0 = l.getD j 0 → i = j := by
   unfold PP.permK at h
-  rw [andB_iff, beq_iff] at h
+  rw [andB_iff, beq_eq_true] at h
   obtain ⟨ht, hm⟩ := h
   refine ⟨ht, ?_⟩
   obtain ⟨hlen, hlt⟩ := tabL_spec ht
@@ -71,7 +75,7 @@ theorem perm_spec {N : Nat} {l : List Nat} (h : PP.permK N l = true) :
     intro j hj
     rw [← maskL_testBit, hm]
     change (Nat.shiftLeft 1 N - 1).testBit j = true
-    rw [shiftLeft_one, Nat.testBit_two_pow_sub_one]
+    rw [shl_one, Nat.testBit_two_pow_sub_one]
     simpa using hj
   let f : Fin N → Fin N := fun i => ⟨l.getD i 0, hlt _ (by
     rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)⟩
@@ -96,7 +100,7 @@ theorem tabP_of_perm {N W : Nat} (hW : N ≤ 2 ^ W) {a : Array (Array Nat)} {c :
     TabP N W c (Array.flatten a) := by
   obtain ⟨ht, hi⟩ := perm_spec hp
   have := rep_chunksK hW ht
-  rw [← beq_iff.1 hc]
+  rw [← beq_eq_true.1 hc]
   refine ⟨this, fun i hi' j hj e => ?_⟩
   apply hi i hi' j hj
   have e' : (Array.flatten a).getD i 0 = (Array.flatten a).getD j 0 := e
@@ -105,7 +109,7 @@ theorem tabP_of_perm {N W : Nat} (hW : N ≤ 2 ^ W) {a : Array (Array Nat)} {c :
 theorem rep_of_tab {N W : Nat} (hW : N ≤ 2 ^ W) {a : Array (Array Nat)} {c : Nat}
     (ht : tabL N (chunksK a) = true) (hc : Nat.beq (codeK W (chunksK a)) c = true) :
     Rep N W c (Array.flatten a) := by
-  rw [← beq_iff.1 hc]
+  rw [← beq_eq_true.1 hc]
   exact rep_chunksK hW ht
 
 theorem xs_getD_toList (xs : Array (List Nat)) (h : Nat) : xs.toList.getD h [] = xs.getD h [] := by
@@ -224,7 +228,7 @@ theorem coset_core {N W : Nat} (hN : 0 < N) {Aa' Ab' par gen repR : Array Nat}
           (getT PWL (REPS.length * h + c)) := rfl
       rw [e, lenA_eq REPS, hdm.1, hdm.2] at hpi
       exact hpi
-    rw [andB_iff, blt_iff, lenA_eq] at hpair
+    rw [andB_iff, blt_eq_true, lenA_eq] at hpair
     obtain ⟨hk, horb⟩ := hpair
     have hBL' : BM.length = KB := by rw [← lenA_eq]; exact hBL
     have hk' : headK (getT PWL (REPS.length * h + c)) < xs.size := by omega
@@ -340,7 +344,7 @@ theorem coset_sound {N W : Nat} (hW : N ≤ 2 ^ W) (hN : 0 < N)
     intro x hx
     rw [allL_iff] at hRM
     have := hRM x hx
-    rw [orB_iff, beq_iff, any_beq_iff] at this
+    rw [orB_iff, beq_eq_true, any_beq_iff] at this
     exact this
   have hXM' : ∀ l ∈ xs.toList, ∀ x ∈ l, x = 0 ∨ x ∈ ML := by
     intro l hl x hx
@@ -348,7 +352,7 @@ theorem coset_sound {N W : Nat} (hW : N ≤ 2 ^ W) (hN : 0 < N)
     have := hXM l hl
     rw [allL_iff] at this
     have := this x hx
-    rw [orB_iff, beq_iff, any_beq_iff] at this
+    rw [orB_iff, beq_eq_true, any_beq_iff] at this
     exact this
   exact coset_core (tab := fun j => (slpTabsA (Array.flatten Aa) (Array.flatten Ab) prog)[j]!)
     hN xs TF MF ML REPS OML BM BWL PWL PRK GNK RPK RIK QPK QGK DPK h₁ h₂ KM KR LR KB KP t0 t1 rP rG

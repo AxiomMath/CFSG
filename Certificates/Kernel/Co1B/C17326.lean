@@ -9,6 +9,7 @@ public import Certificates.Kernel.Co1B.Lvl17326B
 public import Certificates.Kernel.Co1B.C17330
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Monster.B.TwoA.Par3.Main
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -22,7 +23,7 @@ open CFSG.KC.Co1BBoundN CFSG.KC.Co1BBound CFSG.KC.Co1BSpin CFSG.KC.Co1B CFSG.KC.
   CFSG.HardMathSupport.Dickson.I271.TabCo1 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1.TwoBNative
 open CertificateChecks.KernelCo1B.Bound17591 (XB)
-open CertificateChecks.KernelCo1B.Bound17330 (boundOK_of_sel wf_unpackR not_of_notB mul_unpackW')
+open CertificateChecks.KernelCo1B.Bound17330 (boundOK_of_sel wf_unpackR not_of_notB)
 open CFSG.KS.SporSch.M24 (unpackR_eq_unpack dagWK_sound gtBFS_of_bfsK bfsMemK_sound
   contains_bfsTree bfsTree gensArr bfsK gtStepK idM bfsMemK)
 
@@ -83,10 +84,6 @@ theorem c_wfz : wf (nd (kDag ext) 88) = true := by
   rw [z_eq]
   exact wf_unpackR _
 
-theorem c_wf1 : wf (one ()) = true := by
-  rw [CFSG.KC.Co1B.one_eq]
-  exact wf_unpackR _
-
 theorem c_rep : (nd (kDag ext) 88 == repZ) = true := by
   rw [z_eq, repZ_eq, beq_unpack]
   exact kSmall'.2.2.1
@@ -101,27 +98,27 @@ theorem c_ne : (nd (kDag ext) 88 != one ()) = true := by
 
 theorem c_zt1 : (mul (nd (kDag ext) 88) (nd (kDag ext) 89) ==
     mul (nd (kDag ext) 89) (nd (kDag ext) 88)) = true := by
-  rw [z_eq, t1_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [z_eq, t1_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kSmall'.2.2.2.1
 
 theorem c_zt2 : (mul (nd (kDag ext) 88) (nd (kDag ext) 90) ==
     mul (nd (kDag ext) 90) (nd (kDag ext) 88)) = true := by
-  rw [z_eq, t2_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [z_eq, t2_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kSmall'.2.2.2.2.1
 
 theorem c_zs1 : (mul (nd (kDag ext) 88) (nd (kDag ext) 91) ==
     mul (nd (kDag ext) 91) (nd (kDag ext) 88)) = true := by
-  rw [z_eq, s1_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [z_eq, s1_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kSmall'.2.2.2.2.2.1
 
 theorem c_zs2 : (mul (nd (kDag ext) 88) (nd (kDag ext) 92) ==
     mul (nd (kDag ext) 92) (nd (kDag ext) 88)) = true := by
-  rw [z_eq, s2_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [z_eq, s2_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kSmall'.2.2.2.2.2.2.1
 
 theorem c_comm : (nd (kDag ext) 88 == mul (mul (nd (kDag ext) 89) (nd (kDag ext) 90))
     (mul (ndI (kDag ext) 89) (ndI (kDag ext) 90))) = true := by
-  rw [z_eq, t1_eq, t2_eq, t1I_eq, t2I_eq, mul_unpackW', mul_unpackW', mul_unpackW', beq_unpack]
+  rw [z_eq, t1_eq, t2_eq, t1I_eq, t2I_eq, mul_unpackWK, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kSmall'.2.2.2.2.2.2.2
 
 theorem kTT' : bfsK (gtStepK TM) TT.P TT.PAR TT.LAB TT.W TT.S 2 200 TT.N idM = true ∧
@@ -200,48 +197,48 @@ theorem kNorm' : bfsMemK TT.P TT.S TT.N (mulWK (mulWK S1K T1K) (DC.MI 90)) = tru
 
 theorem c_n1 : (gtBFS [nd (kDag ext) 89, nd (kDag ext) 90].toArray 200).pts.contains
     (mul (mul (nd (kDag ext) 91) (nd (kDag ext) 89)) (ndI (kDag ext) 91)) = true := by
-  rw [gtT_eq, s1_eq, s1I_eq, t1_eq, mul_unpackW', mul_unpackW']
+  rw [gtT_eq, s1_eq, s1I_eq, t1_eq, mul_unpackWK, mul_unpackWK]
   exact memT kNorm'.1
 
 theorem c_n2 : (gtBFS [nd (kDag ext) 89, nd (kDag ext) 90].toArray 200).pts.contains
     (mul (mul (nd (kDag ext) 91) (nd (kDag ext) 90)) (ndI (kDag ext) 91)) = true := by
-  rw [gtT_eq, s1_eq, s1I_eq, t2_eq, mul_unpackW', mul_unpackW']
+  rw [gtT_eq, s1_eq, s1I_eq, t2_eq, mul_unpackWK, mul_unpackWK]
   exact memT kNorm'.2.1
 
 theorem c_n3 : (gtBFS [nd (kDag ext) 89, nd (kDag ext) 90].toArray 200).pts.contains
     (mul (mul (nd (kDag ext) 92) (nd (kDag ext) 89)) (ndI (kDag ext) 92)) = true := by
-  rw [gtT_eq, s2_eq, s2I_eq, t1_eq, mul_unpackW', mul_unpackW']
+  rw [gtT_eq, s2_eq, s2I_eq, t1_eq, mul_unpackWK, mul_unpackWK]
   exact memT kNorm'.2.2.1
 
 theorem c_n4 : (gtBFS [nd (kDag ext) 89, nd (kDag ext) 90].toArray 200).pts.contains
     (mul (mul (nd (kDag ext) 92) (nd (kDag ext) 90)) (ndI (kDag ext) 92)) = true := by
-  rw [gtT_eq, s2_eq, s2I_eq, t2_eq, mul_unpackW', mul_unpackW']
+  rw [gtT_eq, s2_eq, s2I_eq, t2_eq, mul_unpackWK, mul_unpackWK]
   exact memT kNorm'.2.2.2.1
 
 theorem c_n5 : (gtBFS [nd (kDag ext) 89, nd (kDag ext) 90].toArray 200).pts.contains
     (mul (mul (ndI (kDag ext) 91) (nd (kDag ext) 89)) (nd (kDag ext) 91)) = true := by
-  rw [gtT_eq, s1_eq, s1I_eq, t1_eq, mul_unpackW', mul_unpackW']
+  rw [gtT_eq, s1_eq, s1I_eq, t1_eq, mul_unpackWK, mul_unpackWK]
   exact memT kNorm'.2.2.2.2.1
 
 theorem c_n6 : (gtBFS [nd (kDag ext) 89, nd (kDag ext) 90].toArray 200).pts.contains
     (mul (mul (ndI (kDag ext) 91) (nd (kDag ext) 90)) (nd (kDag ext) 91)) = true := by
-  rw [gtT_eq, s1_eq, s1I_eq, t2_eq, mul_unpackW', mul_unpackW']
+  rw [gtT_eq, s1_eq, s1I_eq, t2_eq, mul_unpackWK, mul_unpackWK]
   exact memT kNorm'.2.2.2.2.2.1
 
 theorem c_n7 : (gtBFS [nd (kDag ext) 89, nd (kDag ext) 90].toArray 200).pts.contains
     (mul (mul (ndI (kDag ext) 92) (nd (kDag ext) 89)) (nd (kDag ext) 92)) = true := by
-  rw [gtT_eq, s2_eq, s2I_eq, t1_eq, mul_unpackW', mul_unpackW']
+  rw [gtT_eq, s2_eq, s2I_eq, t1_eq, mul_unpackWK, mul_unpackWK]
   exact memT kNorm'.2.2.2.2.2.2.1
 
 theorem c_n8 : (gtBFS [nd (kDag ext) 89, nd (kDag ext) 90].toArray 200).pts.contains
     (mul (mul (ndI (kDag ext) 92) (nd (kDag ext) 90)) (nd (kDag ext) 92)) = true := by
-  rw [gtT_eq, s2_eq, s2I_eq, t2_eq, mul_unpackW', mul_unpackW']
+  rw [gtT_eq, s2_eq, s2I_eq, t2_eq, mul_unpackWK, mul_unpackWK]
   exact memT kNorm'.2.2.2.2.2.2.2
 
 theorem kT' : KC.T.length = 5 ∧ ∀ i < 5, eqK (getL 0 KC.T i) (trK 24 (powWK ZK i)) = true := by
   have h := kT
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  exact ⟨h.1, allN_true' h.2⟩
+  exact ⟨h.1, CFSG.KC.Co1F2.ctAllN_spec h.2⟩
 
 theorem cs1 : colsOf (powList (nd (kDag ext) 88) 5) = (KC.T.map (unpackR 24)).toArray := by
   obtain ⟨hl, hall⟩ := kT'
@@ -259,7 +256,7 @@ theorem kNF {i : Nat} (hi : i < 7) : memK XB (base.getD i 0) = true ∧
     (KC.CNs.getD i []).length = 9 ∧ (KC.CNs.getD i []).sum ≤ cnts.getD i 0 := by
   have h := kNs
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -289,12 +286,12 @@ theorem c_bound1 : boundOK (colsOf (powList (nd (kDag ext) 88) 5)) 5 base conds 
 theorem kT2' : KC.T2.length = 7 ∧ ∀ i < 7, eqK (getL 0 KC.T2 i) (trK 24 (getL 0 PT2 i)) = true := by
   have h := kT2
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  exact ⟨h.1, allN_true' h.2⟩
+  exact ⟨h.1, CFSG.KC.Co1F2.ctAllN_spec h.2⟩
 
 theorem cs2 : colsOf (ptRows (nd (kDag ext) 88) (nd (kDag ext) 89) (nd (kDag ext) 90)) =
     (KC.T2.map (unpackR 24)).toArray := by
   have hpt : ptRows (unpackR 24 ZK) (unpackR 24 T1K) (unpackR 24 T2K) = PT2.map (unpackR 24) := by
-    simp only [ptRows, PT2, List.map_cons, List.map_nil, pow_unpack', mul_unpackW']
+    simp only [ptRows, PT2, List.map_cons, List.map_nil, pow_unpack', mul_unpackWK]
   have hPT : PT2.length = 7 := rfl
   obtain ⟨hl, hall⟩ := kT2'
   rw [z_eq, t1_eq, t2_eq, hpt, colsOf, List.map_toArray, List.map_map]
@@ -311,7 +308,7 @@ theorem kN2F {i : Nat} (hi : i < 4) : memK XB (base2.getD i 0) = true ∧
     (KC.CNs2.getD i []).length = 9 ∧ (KC.CNs2.getD i []).sum ≤ cnts2.getD i 0 := by
   have h := kNs2
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -339,7 +336,7 @@ open Certificates in
 open CFSG.HardMathSupport.Dickson.I271.TabCo1FiveC in
 theorem c17326 : fiveCCheck () = true := by
   unfold fiveCCheck
-  simp only [hflag, c_wfz, c_wf1, c_rep, c_pow, c_ne, c_zt1, c_zt2, c_zs1, c_zs2, c_comm, c_gtT,
+  simp only [hflag, c_wfz, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.wf_one, c_rep, c_pow, c_ne, c_zt1, c_zt2, c_zs1, c_zs2, c_comm, c_gtT,
     c_sizeT, c_n1, c_n2, c_n3, c_n4, c_n5, c_n6, c_n7, c_n8, c_gtC, c_sizeC, c_bound1, c_bound2,
     c_prod1, c_prod2, Bool.and_self]
 

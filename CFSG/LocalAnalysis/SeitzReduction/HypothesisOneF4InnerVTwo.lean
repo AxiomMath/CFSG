@@ -40,7 +40,7 @@ theorem mem_of_mem_heightSeries_three_of_forall_xr (hK : Nat.card K = 2)
     {u : adjointGroup .F4 K} (hu : (u : ModGL .F4 K) ∈ heightSeries .F4 K 3) : u ∈ H := by
   obtain ⟨-, -, -, -, hht⟩ := f4ClassV_check
   refine mem_of_mem_heightSeries_three_of_forall_f4x (fun p hp hp' h3 c => ?_) hu
-  rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
+  rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK c with rfl | rfl
   · convert one_mem H
     exact Subtype.ext (f4x_zero p)
   · exact h p (hht p (by omega) hp h3)

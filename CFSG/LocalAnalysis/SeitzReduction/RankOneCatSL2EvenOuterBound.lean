@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2EvenOuter
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarBound
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2Small
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -22,11 +25,6 @@ theorem two_pow_three_mul_two_mul_lt (n : ℕ) : 2 ^ (n * 3) * (2 * n) < 2 * (2 
   calc 2 ^ (n * 3) * (2 * n) < 2 ^ (n * 3) * (2 * 2 ^ n) :=
         Nat.mul_lt_mul_of_pos_left (by omega) h2
     _ = 2 * (2 ^ n) ^ 4 := by ring
-
-theorem odd_gcd_three (m : ℕ) : Odd (Nat.gcd 3 m) := by
-  have h := Nat.gcd_dvd_left 3 m
-  have h3 : Nat.gcd 3 m = 1 ∨ Nat.gcd 3 m = 3 := (Nat.dvd_prime Nat.prime_three).mp h
-  rcases h3 with h3 | h3 <;> rw [h3] <;> decide
 
 theorem card_lt_of_isPGroup_mulAut_psl2_sq {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 1 ≤ n)
     (h : LieModel X .PSL 2 2 (2 * n)) {P : Subgroup (MulAut X)} (hP : IsPGroup 2 P) :
@@ -50,7 +48,7 @@ theorem card_lt_of_isPGroup_mulAut_psu3 {X : Type} [Group X] [Finite X] (hs : Is
   have hout : Nat.card (Outer X) = Nat.gcd 3 (2 ^ n + 1) * (2 * n) := by
     rw [← hDd, ← hQ, mul_comm]
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup Dd
-  have hZ : center X = ⊥ := center_eq_bot_of_simple_nonabelian hs hna
+  have hZ : center X = ⊥ := sd_center_eq_bot_of_simple hs hna
   have hcardX : Nat.card X = Open.ordTwistedA 2 (2 ^ n) :=
     F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) h
   obtain ⟨r, hr, hrX⟩ := (Timmesfeld.Orders.profile_ordTwistedA (n := 2) le_rfl
@@ -66,11 +64,11 @@ theorem card_lt_of_isPGroup_mulAut_psu3 {X : Type} [Group X] [Finite X] (hs : Is
 theorem card_lt_of_isPGroup_mulAut_psl3 {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
     (hna : ∃ a b : X, a * b ≠ b * a) {n : ℕ} (hn : 1 ≤ n) (h : LieModel X .PSL 3 2 n)
     {P : Subgroup (MulAut X)} (hP : IsPGroup 2 P) : Nat.card P < 2 * (2 ^ n) ^ 4 := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearPilot.exists_projectiveSL_equiv_of_lieModel_PSL h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have hout : Nat.card (Outer X) ∣ 2 * n * Nat.gcd 3 (2 ^ n - 1) := by
     rw [Nat.card_congr (OuterAutomorphisms.equivalence e).toEquiv]
     exact higher_linear_outer_order_divides_field_gcd_bound Nat.prime_two hn le_rfl hK
-  have hZ : center X = ⊥ := center_eq_bot_of_simple_nonabelian hs hna
+  have hZ : center X = ⊥ := sd_center_eq_bot_of_simple hs hna
   have hcardX : Nat.card X = Open.ordA 2 (2 ^ n) := LinearPilot.card_of_lieModel_PSL_two h
   obtain ⟨r, hr, hrX⟩ := (Timmesfeld.Orders.profile_ordA (n := 2) (by norm_num) hn).two
   have : Finite (MulAut X) :=
@@ -93,7 +91,7 @@ theorem catSL2EvenOuterBound_of_list {n : ℕ} (hlist : CatSL2EvenOuterList n) :
   intro J _ _ hJ hna heven τ hout hyp P hP
   have hn : 2 ≤ n := by
     obtain ⟨-, D, -, hDm, -⟩ := hyp
-    exact two_le_of_lieModel_PSL_two_two hDm
+    exact LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   rcases hlist J hJ hna heven τ hout hyp with h | h | h
   · exact card_lt_of_isPGroup_mulAut_psl2_sq (by omega) h hP
   · exact card_lt_of_isPGroup_mulAut_psu3 hJ hna hn h hP

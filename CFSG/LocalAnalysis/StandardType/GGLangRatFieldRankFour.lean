@@ -51,10 +51,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 
@@ -64,7 +62,6 @@ import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 import CFSG.ClassicalInvolution.Q3.Q3TWWMinus
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Lie
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Rank4
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Rank4All
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4
@@ -106,6 +103,7 @@ import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartOne.KEXC.Basic
 import CFSG.RankThree.PartOne.TCX.Ree.Perm
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -140,8 +138,8 @@ theorem langRatField_outerD_four
   have hℓp : ringChar L ≠ p := by
     rw [ringChar.eq L 2]
     exact fun h => hp2 h.symm
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp : rootDiagUnit τ a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp : rootDiagUnit τ a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hq' : CFSG.Open.IsQuasisimple
       ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
     ⟨hq.1.commutator_eq_top, hq.2.1⟩

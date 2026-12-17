@@ -202,7 +202,7 @@ theorem m_not_mem_E0 : P.W.D.w₁ ∉ S.E0 P.V.yi P.V.ki := by
 theorem m_sq : P.W.D.w₁ ^ 2 = 1 := P.W.w₁_sq
 
 theorem elemAbelianTwo_Fside : ElemAbelianTwo P.Fside :=
-  elemAbelianTwo_sup (P.V.hyi.elemAbelianTwo_E0 P.V.hki) P.m_sq fun _ he => P.m_comm_E0 he
+  HSDihedral.elem_sup_zpowers (P.V.hyi.elemAbelianTwo_E0 P.V.hki) P.m_sq fun _ he => P.m_comm_E0 he
 
 theorem card_Fside : Nat.card P.Fside = 16 := by
   rw [Fside, card_sup_of_not_mem (P.V.hyi.elemAbelianTwo_E0 P.V.hki) P.m_sq P.m_not_mem_E0
@@ -214,15 +214,15 @@ theorem not_conjTo_Fside (D₁ : S.Sec6 T₁ F.yF F.kF (F.xF * F.yF))
   refine not_conjTo_of_gens D₁ D₂ P.elemAbelianTwo_Fside P.card_Fside
     (s := (S.E0 P.V.yi P.V.ki : Set X) ∪ {P.W.D.w₁}) ?_ ?_ ?_ ha
   · rintro x (hx | hx)
-    · exact mem_sup_left hx
-    · rw [Set.mem_singleton_iff.mp hx]; exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left hx
+    · rw [Set.mem_singleton_iff.mp hx]; exact Subgroup.mem_sup_right (mem_zpowers _)
   · refine sup_le ?_ (zpowers_le.mpr (subset_closure (Or.inr rfl)))
     intro x hx
     exact subset_closure (Or.inl hx)
   · rintro x (hx | hx)
     · exact P.V.not_conjTo_of_mem_Q0 (P.V.E0_le_Q0 hx)
     · rw [Set.mem_singleton_iff.mp hx]
-      exact P.W.not_conjTo_of_mem_Q0 (mem_sup_left (mem_sup_right (mem_zpowers _)))
+      exact P.W.not_conjTo_of_mem_Q0 (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem ι_mem_Fside {x : MC} (hx : MC.inF1 x = true) : P.ι x ∈ P.Fside := by
   obtain ⟨c, hc, hm⟩ := P.exists_m_eq'
@@ -232,12 +232,12 @@ theorem ι_mem_Fside {x : MC} (hx : MC.inF1 x = true) : P.ι x ∈ P.Fside := by
   · rw [P.ι_v]
     have : P.V.vN = P.W.D.w₁ * (P.V.yi * c)⁻¹ := by rw [hm]; group
     rw [this]
-    refine mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (inv_mem (mul_mem
+    refine mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (inv_mem (mul_mem
       (yi_mem_E0 _ _) ?_)))
-    rw [E0_eq]; exact mem_sup_left hc
-  · rw [P.ι_z]; exact mem_sup_left (z_mem_E0 _ _)
-  · rw [P.ι_y]; exact mem_sup_left (yi_mem_E0 _ _)
-  · rw [P.ι_k]; exact mem_sup_left (ki_mem_E0 _ _)
+    rw [E0_eq]; exact Subgroup.mem_sup_left hc
+  · rw [P.ι_z]; exact Subgroup.mem_sup_left (z_mem_E0 _ _)
+  · rw [P.ι_y]; exact Subgroup.mem_sup_left (yi_mem_E0 _ _)
+  · rw [P.ι_k]; exact Subgroup.mem_sup_left (ki_mem_E0 _ _)
 
 @[expose] noncomputable def Fother : Subgroup X := S.E0 P.W.yi P.W.ki ⊔ zpowers P.V.D.w₁
 
@@ -255,13 +255,13 @@ theorem ι_mem_Fother {x : MC} (hx : MC.inF2 x = true) : P.ι x ∈ P.Fother := 
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl | rfl
   · rw [P.ι_w₁, P.w₁N_eq]
-    refine mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left ?_)
+    refine mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left ?_)
     rcases P.cN_eq with h | h <;> rw [h]
     · exact one_mem _
     · exact P.ki_mem_E0W
-  · rw [P.ι_z]; exact mem_sup_left (z_mem_E0 _ _)
-  · rw [P.ι_k]; exact mem_sup_left P.ki_mem_E0W
-  · rw [map_mul, P.ι_t, P.ι_u]; exact mem_sup_left P.xyi_mem_E0W'
+  · rw [P.ι_z]; exact Subgroup.mem_sup_left (z_mem_E0 _ _)
+  · rw [P.ι_k]; exact Subgroup.mem_sup_left P.ki_mem_E0W
+  · rw [map_mul, P.ι_t, P.ι_u]; exact Subgroup.mem_sup_left P.xyi_mem_E0W'
 
 theorem ι_mem_EW {x : MC} (hx : MC.inE2 x = true) : P.ι x ∈ S.E P.W.yi := by
   have hE0 : S.E0 P.W.yi P.W.ki ≤ S.E P.W.yi := E0_le_E P.W.hki P.W.yi

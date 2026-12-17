@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511P
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -30,7 +32,7 @@ theorem E_le_H (hD : Foote5AutData 𝕊 Lin) (hna : ∃ a ∈ S ⊓ L, ∃ b ∈
   have heS := hES he
   by_cases hinn : actG L ε e ∈ innAut5 𝕊
   · obtain ⟨q, hq, ρ, hρ, rfl⟩ := h.exists_mul_of_inner ε heS hinn
-    exact mul_mem (mem_sup_left (mem_sup_left hq)) (h.R_le_H ε hD hsN hss hRs hz hr hr2 hrlin hρ)
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hq)) (h.R_le_H ε hD hsN hss hRs hz hr hr2 hrlin hρ)
   · by_cases hlin : actG L ε e ∈ Lin
     · exact (h.false_of_pgl_mem_E ε hD hna hES hTE hEsq hE8 htE hzE he hlin hinn).elim
     · exact h.mem_H_of_not_lin ε hD hsN hss hRs hz hr hr2 hrlin heS (hEsq e he) hlin
@@ -44,13 +46,13 @@ theorem false_of_field_involution (hKF : Foote5FieldCentralizerC) (h𝕊 : Foote
     (htE : t ∈ E) (hzE : z ∈ E) : False := by
   classical
   have hsN := mem_normalizer_of_card_eq_two_mul h.ST hT2 hsT
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have hzt := h.conj_t_eq_z hss hz
   have hst : s * t * s⁻¹ ≠ t := by rw [hzt]; exact h.z_ne_t
   have hRs := h.inf_conjugate_R_eq_bot hna hsN hst
   have hrinn : actG L ε r ∉ innAut5 𝕊 := fun h1 => hrlin (hD.inn_le h1)
   have hcard := h.card_centralizer_Q_le_two_of_field ε hKF h𝕊 hna hsN hRs hz hr hr2 hrinn
-  have hrS : r ∈ S := conjugate_le_of_mem_normalizer hsN inf_le_left hr
+  have hrS : r ∈ S := RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hsN inf_le_left hr
   have hrQ : r ∉ Q := fun h1 => hrinn (by
     rw [(h.actG_eq_one_iff_mem_Q ε hrS).mpr h1]
     exact one_mem _)
@@ -119,7 +121,7 @@ theorem false_of_field_involution (hKF : Foote5FieldCentralizerC) (h𝕊 : Foote
   have hEH := h.E_le_H ε hD hna hsN hss hRs hz hr hr2 hrlin hES hTE hEsq hE8 htE hzE
   have hEzt : ∀ e ∈ E, e ∈ ({z * t, z, t, 1} : Finset G) := by
     intro e he
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_commute hcomm (hEH he)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hEH he)
     have hab := hcomm a ha b hb
     have haa : a * a = 1 := by
       have h1 : (a * a) * (b * b) = 1 := by
@@ -159,7 +161,7 @@ theorem false_of_field_involution (hKF : Foote5FieldCentralizerC) (h𝕊 : Foote
     have ha' := htest₁ a ha haa (by rw [← hc₁]; exact hEsq _ (hcE v₁ hv₁S))
     have hb' := htest₂ b hb hbb (by rw [← hc₂]; exact hEsq _ (hcE v₂ hv₂S))
     rcases ha' with rfl | rfl <;> rcases hb' with rfl | rfl <;> simp
-  have h4 := (SmallLocal.card_le_of_forall_mem_finset ({z * t, z, t, 1} : Finset G) hEzt).trans
+  have h4 := (card_le_of_forall_mem_finset ({z * t, z, t, 1} : Finset G) hEzt).trans
     Finset.card_le_four
   omega
 

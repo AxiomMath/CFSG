@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerA
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutCard
+import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4IStr
 
 public noncomputable section
 
@@ -18,7 +19,7 @@ theorem fixOf_one {G : Type*} [Group G] : fixOf (1 : MulAut G) = ⊤ := by
 
 theorem exists_noncomm_P [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) :
     ∃ x y : StatedProj (StatedSp 2 K), x * y ≠ y * x := by
-  obtain ⟨x, -, y, -, hxy⟩ := exists_mul_ne_of_isQuasisimple (isQuasisimple_E1 h2 h4)
+  obtain ⟨x, -, y, -, hxy⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (isQuasisimple_E1 h2 h4)
   exact ⟨x, y, hxy⟩
 
 theorem even_card_P [Finite K] (h2 : (2 : K) ≠ 0) :
@@ -68,35 +69,15 @@ theorem isPComponent_E1 [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) 
     (isComponent_E1 h2 h4).2 (even_card_of_mem u1_mem_E1
       (orderOf_eq_prime (by rw [pow_two]; exact u1_mul_u1) (u1_ne_one h2)))
 
-theorem E2_le_centralizer_u1 (h2 : (2 : K) ≠ 0) : E2 K ≤ centralizer {u1 K} :=
-  (E2_le_X0 h2).trans X0_le_centralizer
-
-theorem isComponent_E2 [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) :
-    IsComponent ((E2 K).subgroupOf (centralizer {u1 K})) := by
-  have hE := E2_le_centralizer_u1 h2
-  have hX : X0 K ≤ centralizer {u1 K} := X0_le_centralizer
-  refine ⟨(isQuasisimple_congr (subgroupOfEquivOfLe hE)).mpr (isQuasisimple_E2 h2 h4), ?_⟩
-  have hXn : ((X0 K).subgroupOf (centralizer {u1 K})).Normal := by
-    rw [normal_subgroupOf_iff hX]
-    intro x c hx hc
-    exact conj_mem_map_centralizer (T1 K) hc hx
-  have hEX : (E2 K).subgroupOf (centralizer {u1 K}) ≤ (X0 K).subgroupOf (centralizer {u1 K}) :=
-    fun x hx => E2_le_X0 h2 hx
-  refine IsSubnormal.trans hEX ?_ hXn.isSubnormal
-  apply Normal.isSubnormal
-  rw [normal_subgroupOf_iff hEX]
-  intro x c hx hc
-  exact conj_mem_E2 h2 hc hx
-
 theorem isPComponent_E2 [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) :
     CFSG.IsPComponent 2 ((E2 K).subgroupOf (centralizer {u1 K})) :=
   isPComponent_two_of_quasisimple' (E2_le_centralizer_u1 h2) (isQuasisimple_E2 h2 h4)
-    (isComponent_E2 h2 h4).2 (even_card_of_mem u1_mem_E2
+    (GSThmB.X10.isComponent_E2 h2 h4).2 (even_card_of_mem u1_mem_E2
       (orderOf_eq_prime (by rw [pow_two]; exact u1_mul_u1) (u1_ne_one h2)))
 
 theorem layerOf_u1 [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K) :
     layerOf (centralizer {u1 K}) = E1 K ⊔ E2 K := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   apply le_antisymm
   · refine sSup_le fun M ⟨hMX, hM⟩ => ?_
     rcases (pComponent_centralizer_u1 hodd hMX hM).1 with h | h <;> rw [h]
@@ -194,7 +175,7 @@ theorem isPComponent_Lsub [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K
 
 theorem layerOf_u2 [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K) :
     layerOf (centralizer {u2 K}) = Lsub K := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   exact layerOf_eq_of_unique Lsub_le_centralizer (isPComponent_Lsub h2 h4)
     fun M hMX hM => (pComponent_centralizer_u2 hodd hMX hM).1
 
@@ -211,8 +192,8 @@ theorem gI_range_normal (ha : a ≠ 0) (h2 : (2 : K) ≠ 0) :
     · rintro ⟨k, hk⟩
       apply Units.ext
       change detI ha g = 1
-      have : g = ⟨gI ha k, gI_mem_fixI ha k⟩ := Subtype.ext hk.symm
-      rw [this, detI_gI]
+      have : g = ⟨gI ha k, GH74.GLS.Stage2.Signalizer.Ivk8.gI_mem_fixI ha k⟩ := Subtype.ext hk.symm
+      rw [this, GH74.GLS.Stage2.Signalizer.Ivk8.detI_gI]
   rw [← hker]
   infer_instance
 
@@ -226,7 +207,7 @@ theorem isPComponent_JI [Finite K] (ha : a ≠ 0) (h2 : (2 : K) ≠ 0) (h4 : 4 �
   have hθα : ∀ g, alphaI ha (proj 2 K g) = proj 2 K (conjSp 2 K (aIgsp ha) g) := fun g => by
     rw [alphaI, conjAut_proj]
   have hsub := map_isSubnormal_fixOf (conjSp 2 K (aIgsp ha)) hθα (M := (gI ha).range)
-    (by rintro _ ⟨k, rfl⟩; exact gI_mem_fixI ha k) (gI_range_normal ha h2)
+    (by rintro _ ⟨k, rfl⟩; exact GH74.GLS.Stage2.Signalizer.Ivk8.gI_mem_fixI ha k) (gI_range_normal ha h2)
   have hJmem : proj 2 K (gI ha J₁SL) ∈ JI ha := ⟨_, ⟨J₁SL, rfl⟩, rfl⟩
   exact isPComponent_two_of_quasisimple' (JI_le_fix ha) hq hsub
     (even_card_of_mem hJmem (orderOf_proj_J₁SL (gI ha) (ker_proj_comp_gI ha)))
@@ -235,5 +216,24 @@ theorem layerOf_alphaI [Finite K] (ha : a ≠ 0) (h2 : (2 : K) ≠ 0) (h4 : 4 �
     layerOf (fixAlphaI ha) = JI ha :=
   layerOf_eq_of_unique (JI_le_fix ha) (isPComponent_JI ha h2 h4)
     fun _M hMX hM => pComponent_fix_alphaI ha h2 h4 hMX hM
+
+end CFSG.ComponentClassification.CatFactsSp4
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsSp4
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+open SymplecticHigher
+open SymplecticFlag
+open Subgroup
+variable {K : Type} [Field K]
+
+public theorem isQuasisimple_Lsub [Finite K] (h4 : 4 ≤ Nat.card K) : CFSG.IsQuasisimple (Lsub K) := by
+  have hL : Lsub K = ((proj 2 K).comp (diagSL K)).range := by
+    rw [Lsub, MonoidHom.range_comp]
+  rw [hL]
+  exact isQuasisimple_range_comp h4 (diagSL K) (ker_proj_comp_diagSL (K := K))
 
 end CFSG.ComponentClassification.CatFactsSp4

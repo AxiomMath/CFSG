@@ -1,18 +1,20 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcTwistedBad
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryBasic
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
 public import CFSG.LargeExtraspecial.AS35WSp4Gen
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLang
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.RankThree.PartOne.KLC.G2
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.Sec6
 
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
-  CFSG.RankThree.Chevalley CFSG.RankThree.Classical CFSG.RankThree.PartOne.KD4T
+  CFSG.RankThree.Chevalley CFSG.RankThree.Classical
   CFSG.HardMathSupport.Solomon.UniquenessMaximal CFSG.LocalAnalysis.GLTheoremB
   CFSG.ClassicalInvolution.ModelFacts.Levi
 
@@ -21,18 +23,6 @@ namespace Up34Chev2
 section SL2Basic
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem sl2_eq_one_of_forall_comm {A : SL2 K} (hA : ∀ B : SL2 K, A * B = B * A) : A = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1
-    (Subgroup.mem_center_iff.2 fun B => (hA B).symm)
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := by
-    have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-    have : (r - 1) ^ 2 = 0 := by linear_combination hr - r * h2 + h2
-    have := pow_eq_zero_iff (two_ne_zero) |>.1 this
-    linear_combination this
-  subst hr1
-  exact Subtype.ext (by rw [← hrA]; simp)
 
 end SL2Basic
 
@@ -44,10 +34,6 @@ theorem centerless_range {G H : Type*} [Group G] [Group H] (ψ : G →* H)
   rintro _ ⟨x, rfl⟩ h
   have : x = 1 := hG x fun b => hψ (by rw [map_mul, map_mul]; exact h _ ⟨b, rfl⟩)
   rw [this, map_one]
-
-theorem card_range_of_injective {G H : Type*} [Group G] [Group H] (ψ : G →* H)
-    (hψ : Function.Injective ψ) : Nat.card ψ.range = Nat.card G :=
-  (Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv).symm
 
 end Centerless
 
@@ -62,14 +48,6 @@ theorem sl2_map_map {R S T : Type} [Field R] [Field S] [Field T] (f : R →+* S)
   apply Subtype.ext
   ext i j
   simp
-
-theorem sl2_map_injective {R S : Type} [Field R] [Field S] (f : R →+* S) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) f) := by
-  intro A B h
-  apply Subtype.ext
-  ext i j
-  have := congrArg (fun M : SL2 S => (M : Matrix (Fin 2) (Fin 2) S) i j) h
-  simpa using f.injective this
 
 @[expose] noncomputable def slHom (β : Fin τ.rank → ℤ) (φ : L →+* L) (K : Subfield L) :
     SL2 K →* ModGL τ L :=
@@ -162,30 +140,22 @@ structure D4Cfg (τ : Tag) (βa βb βk βc : Fin τ.rank → ℤ) : Prop where
 @[expose] noncomputable def wD4 (βa βb βk βc : Fin τ.rank → ℤ) : WeylGroup τ :=
   rootReflection βc * rootReflection βa * rootReflection βb * rootReflection βk
 
-theorem reflect_apply (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {β : Fin τ.rank → ℤ}
-    (hβ : IsRoot τ β) (v : Fin τ.rank → ℤ) : rootReflection β • v = v - iform β v • β := by
-  rw [rootReflection_smul hβ]
-  have h2 := corootPair_mul hβ v
-  rw [CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hβ] at h2
-  have : corootPair β v = iform β v := by linarith
-  rw [this]
-
 theorem wD4_smul (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {βa βb βk βc : Fin τ.rank → ℤ}
     (cfg : D4Cfg τ βa βb βk βc) :
     wD4 βa βb βk βc • βc = βa + βb + βk + (2 : ℤ) • βc := by
   have e1 : rootReflection βk • βc = βc + βk := by
-    rw [reflect_apply hτ cfg.rk, iform_comm βk βc, cfg.ck]
+    rw [I1431.excOth_reflect hτ cfg.rk, iform_comm βk βc, cfg.ck]
     simp
   have e2 : rootReflection βb • (βc + βk) = βc + βk + βb := by
-    rw [reflect_apply hτ cfg.rb, iform_add_right, iform_comm βb βc, cfg.cb, cfg.bk]
+    rw [I1431.excOth_reflect hτ cfg.rb, iform_add_right, iform_comm βb βc, cfg.cb, cfg.bk]
     simp
   have e3 : rootReflection βa • (βc + βk + βb) = βc + βk + βb + βa := by
-    rw [reflect_apply hτ cfg.ra, iform_add_right, iform_add_right, iform_comm βa βc, cfg.ca,
+    rw [I1431.excOth_reflect hτ cfg.ra, iform_add_right, iform_add_right, iform_comm βa βc, cfg.ca,
       cfg.ak, cfg.ab]
     simp
   have e4 : rootReflection βc • (βc + βk + βb + βa) = βa + βb + βk + (2 : ℤ) • βc := by
-    rw [reflect_apply hτ cfg.rc, iform_add_right, iform_add_right, iform_add_right,
-      CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ cfg.rc, cfg.ck, cfg.cb, cfg.ca]
+    rw [I1431.excOth_reflect hτ cfg.rc, iform_add_right, iform_add_right, iform_add_right,
+      I1431.excOth_iform_self hτ cfg.rc, cfg.ck, cfg.cb, cfg.ca]
     have h : (2 + -1 + -1 + -1 : ℤ) = -1 := by norm_num
     rw [h, neg_smul, one_smul, sub_neg_eq_add, two_smul]
     abel
@@ -198,7 +168,7 @@ theorem commute_rootSL2_of_iform_zero {L : Type} [Field L]
     (hβ : IsRoot τ β) (h0 : iform α β = 0) (A B : SL2 L) :
     Commute (rootSL2 τ L α A) (rootSL2 τ L β B) := by
   have h4 : ∀ x : Fin τ.rank → ℤ, IsRoot τ x → iform x x = 2 := fun x hx =>
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hx
+    I1431.excOth_iform_self hτ hx
   have hp : ¬ IsRoot τ (α + β) := fun hr => by
     have := h4 _ hr
     rw [iform_add_left, iform_add_right, iform_add_right, h4 _ hα, h4 _ hβ, h0, iform_comm,
@@ -263,14 +233,14 @@ theorem card_sl2_frobFixed [IsAlgClosed L] {m : ℕ} (hm : 0 < m) :
   have hc : Nat.card (frobeniusFixedField L 2 m) = 2 ^ m := card_frobeniusFixedField hm
   have : Finite (frobeniusFixedField L 2 m) :=
     Nat.finite_of_card_ne_zero (by rw [hc]; positivity)
-  rw [CFSG.LargeExtraspecial.AS35W.card_SL2, hc]
+  rw [card_specialLinearGroup_two, hc]
 
 theorem iform_theta_zero (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     (cfg : D4Cfg τ βa βb βk βc) {x : Fin τ.rank → ℤ}
     (hx : x = βa ∨ x = βb ∨ x = βk) : iform (wD4 βa βb βk βc • βc) x = 0 := by
   rw [wD4_smul hτ cfg]
   have h2 : ∀ y, IsRoot τ y → iform y y = 2 := fun y hy =>
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hy
+    I1431.excOth_iform_self hτ hy
   rcases hx with rfl | rfl | rfl
   · rw [iform_add_left, iform_add_left, iform_add_left, iform_smul_left, h2 _ cfg.ra,
       iform_comm βb x, cfg.ab, iform_comm βk x, cfg.ak, cfg.ca]
@@ -319,8 +289,8 @@ theorem exists_theta_factor [IsAlgClosed L] (hτ : τ = .D4 ∨ τ = .E6 ∨ τ 
   · intro g hg
     obtain ⟨A, rfl⟩ := hconj g hg
     exact mul_mem (mul_mem hnC (hXC ⟨A, rfl⟩)) (inv_mem hnC)
-  · exact centerless_map_conj nW (centerless_range _ hinj fun A hA => sl2_eq_one_of_forall_comm hA)
-  · rw [Subgroup.card_map_of_injective (MulAut.conj nW).injective, card_range_of_injective _ hinj,
+  · exact centerless_map_conj nW (centerless_range _ hinj fun A hA => RankThree.PartOne.KLC.eq_one_of_forall_commute_sl2 hA)
+  · rw [Subgroup.card_map_of_injective (MulAut.conj nW).injective, card_range_of_injective' _ hinj,
       card_sl2_frobFixed (by omega)]
   · intro g hg B
     obtain ⟨A, rfl⟩ := hconj g hg
@@ -431,32 +401,6 @@ theorem mem_fixSub {F₁ : ModGL τ L →* ModGL τ L} {g : ModGL τ L} : g ∈ 
   Iff.rfl
 
 omit [CharP L 2] in
-theorem sl2_map_WSL (φ : L →+* L) :
-    Matrix.SpecialLinearGroup.map φ (WSL : SL2 L) = WSL := by
-  apply Subtype.ext
-  ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
-  fin_cases i <;> fin_cases j <;> simp [WSL]
-
-omit [CharP L 2] in
-theorem sl2_map_uSL (φ : L →+* L) (c : L) :
-    Matrix.SpecialLinearGroup.map φ (CFSG.LieType.Chevalley.uSL c : SL2 L) =
-      CFSG.LieType.Chevalley.uSL (φ c) := by
-  apply Subtype.ext
-  ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Chevalley.uSL]
-
-omit [CharP L 2] in
-theorem sl2_map_vSL (φ : L →+* L) (c : L) :
-    Matrix.SpecialLinearGroup.map φ (CFSG.LieType.Chevalley.vSL c : SL2 L) =
-      CFSG.LieType.Chevalley.vSL (φ c) := by
-  apply Subtype.ext
-  ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Chevalley.vSL]
-
-omit [CharP L 2] in
 theorem slHom_commute_gen (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {α β : Fin τ.rank → ℤ}
     (hα : IsRoot τ α) (hβ : IsRoot τ β) (h0 : iform α β = 0) (φ ψ : L →+* L)
     (K K' : Subfield L) (A : SL2 K) (B : SL2 K') :
@@ -481,7 +425,7 @@ theorem pair_injective (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {
     rw [h2]
     exact ((commute_rootSL2_of_iform_zero hτ hα hβ h0 C
       (Matrix.SpecialLinearGroup.map (ψ.comp K.subtype) A)).inv_right).eq
-  have h3 := sl2_eq_one_of_forall_comm (fun B => (hcen B).symm)
+  have h3 := RankThree.PartOne.KLC.eq_one_of_forall_commute_sl2 (fun B => (hcen B).symm)
   exact sl2_map_injective (φ.comp K.subtype) (by rw [h3, map_one])
 
 theorem nD4_fixed_swap (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {f : ℕ}
@@ -496,7 +440,7 @@ theorem nD4_fixed_swap (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {
       rootSL2 τ L βc (Matrix.SpecialLinearGroup.map (iterateFrobenius L 2 f) A)) :
     F₁ (nD4 L βa βb βk βc) = nD4 L βa βb βk βc := by
   unfold nD4
-  rw [map_mul, map_mul, map_mul, hFc, hFa, hFb, hFk, sl2_map_WSL]
+  rw [map_mul, map_mul, map_mul, hFc, hFa, hFb, hFk, I1431.excOth_map_WSL]
   have hc : rootSL2 τ L βb WSL * rootSL2 τ L βa WSL = rootSL2 τ L βa WSL * rootSL2 τ L βb WSL :=
     (commute_rootSL2_of_iform_zero hτ cfg.rb cfg.ra (by rw [iform_comm]; exact cfg.ab) _ _).eq
   congr 1
@@ -518,7 +462,7 @@ theorem mulHom_injective_right {β : Fin τ.rank → ℤ} (φ : L →+* L) (K : 
     have h2 : rootSL2 τ L β (Matrix.SpecialLinearGroup.map (φ.comp K.subtype) A) = (f A)⁻¹ := h1
     rw [h2]
     exact ((hall A C).symm.inv_right).eq
-  have h3 := sl2_eq_one_of_forall_comm (fun B => (hcen B).symm)
+  have h3 := RankThree.PartOne.KLC.eq_one_of_forall_commute_sl2 (fun B => (hcen B).symm)
   exact sl2_map_injective (φ.comp K.subtype) (by rw [h3, map_one])
 
 theorem nD4_fixed_cycle (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {f : ℕ}
@@ -533,7 +477,7 @@ theorem nD4_fixed_cycle (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) 
       rootSL2 τ L βc (Matrix.SpecialLinearGroup.map (iterateFrobenius L 2 f) A)) :
     F₁ (nD4 L βa βb βk βc) = nD4 L βa βb βk βc := by
   unfold nD4
-  rw [map_mul, map_mul, map_mul, hFc, hFa, hFb, hFk, sl2_map_WSL]
+  rw [map_mul, map_mul, map_mul, hFc, hFa, hFb, hFk, I1431.excOth_map_WSL]
   have hba : rootSL2 τ L βb WSL * rootSL2 τ L βa WSL = rootSL2 τ L βa WSL * rootSL2 τ L βb WSL :=
     (commute_rootSL2_of_iform_zero hτ cfg.rb cfg.ra (by rw [iform_comm]; exact cfg.ab) _ _).eq
   have hka : rootSL2 τ L βk WSL * rootSL2 τ L βa WSL = rootSL2 τ L βa WSL * rootSL2 τ L βk WSL :=
@@ -549,13 +493,6 @@ theorem nD4_fixed_cycle (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) 
         rw [hba]
     _ = rootSL2 τ L βc WSL * rootSL2 τ L βa WSL * rootSL2 τ L βb WSL * rootSL2 τ L βk WSL := by
         simp only [mul_assoc]
-
-theorem sl2_map_WSL' {R S : Type} [Field R] [Field S] (f : R →+* S) :
-    Matrix.SpecialLinearGroup.map f (WSL : SL2 R) = WSL := by
-  apply Subtype.ext
-  ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
-  fin_cases i <;> fin_cases j <;> simp [WSL]
 
 @[expose] noncomputable def psiAB (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hβ : IsRoot τ β) (h0 : iform α β = 0)
@@ -613,7 +550,7 @@ theorem nD4_eq_swap (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
       slHom βc (RingHom.id L) (frobeniusFixedField L 2 f) WSL *
         psiAB hτ cfg.ra cfg.rb cfg.ab f (2 * f) WSL *
         slHom βk (RingHom.id L) (frobeniusFixedField L 2 f) WSL := by
-  simp only [psiAB_apply, slHom_apply, sl2_map_WSL']
+  simp only [psiAB_apply, slHom_apply, LieType.Chevalley.map_WSL]
   unfold nD4
   simp only [mul_assoc]
 
@@ -622,7 +559,7 @@ theorem nD4_eq_cycle (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     nD4 L βa βb βk βc =
       slHom βc (RingHom.id L) (frobeniusFixedField L 2 f) WSL *
         psiABK hτ cfg f (3 * f) WSL := by
-  simp only [psiABK_apply, slHom_apply, sl2_map_WSL']
+  simp only [psiABK_apply, slHom_apply, LieType.Chevalley.map_WSL]
   unfold nD4
   simp only [mul_assoc]
 
@@ -688,10 +625,10 @@ theorem bad3_swap_in [IsAlgClosed L] (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 �
       (show Commute _ g from (hZb g hg _).symm)).eq
   · rintro _ ⟨A, rfl⟩ g hg
     exact (show Commute _ g from (hZk g hg _).symm).eq
-  · exact centerless_range _ hΨab_inj fun A hA => sl2_eq_one_of_forall_comm hA
-  · exact centerless_range _ hΨk_inj fun A hA => sl2_eq_one_of_forall_comm hA
+  · exact centerless_range _ hΨab_inj fun A hA => RankThree.PartOne.KLC.eq_one_of_forall_commute_sl2 hA
+  · exact centerless_range _ hΨk_inj fun A hA => RankThree.PartOne.KLC.eq_one_of_forall_commute_sl2 hA
   · exact hZc
-  · rw [card_range_of_injective _ hΨab_inj, card_range_of_injective _ hΨk_inj, hZcard,
+  · rw [card_range_of_injective' _ hΨab_inj, card_range_of_injective' _ hΨk_inj, hZcard,
       card_sl2_frobFixed (by omega : 0 < 2 * f), card_sl2_frobFixed (by omega : 0 < f), h22]
     exact not_dvd_swap hf
 
@@ -792,11 +729,11 @@ theorem bad3_cycle_in [IsAlgClosed L] (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 
     rw [Subgroup.mem_bot.1 hb, mul_one, one_mul]
   · rintro a _ b hb
     rw [Subgroup.mem_bot.1 hb, mul_one, one_mul]
-  · exact centerless_range _ hΨ₃_inj fun A hA => sl2_eq_one_of_forall_comm hA
+  · exact centerless_range _ hΨ₃_inj fun A hA => RankThree.PartOne.KLC.eq_one_of_forall_commute_sl2 hA
   · exact hZc
   · intro a ha _
     exact Subgroup.mem_bot.1 ha
-  · rw [card_range_of_injective _ hΨ₃_inj, hZcard, Subgroup.card_bot,
+  · rw [card_range_of_injective' _ hΨ₃_inj, hZcard, Subgroup.card_bot,
       card_sl2_frobFixed (by omega : 0 < 3 * f), h33, mul_one]
     exact not_dvd_cycle hf
 

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.LayerGN
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.LayerCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.LayerOfNotConstrained
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -13,20 +16,6 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.LocalAnalysis.RankT
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs
 open scoped commutatorElement
 
-theorem isPSolvable_of_isSolvable' {Y : Type*} [Group Y] {p : ℕ} (hp : p.Prime)
-    (hY : Group.IsSolvable Y) : CFSG.HallHigman.IsPSolvable p Y := by
-  intro H _ T _ hs
-  have := hY
-  have := hs
-  have hcomm : ∀ a b : ↥H ⧸ T, a * b = b * a :=
-    (IsSimpleGroup.comm_iff_isSolvable).mpr inferInstance
-  have : IsMulCommutative (↥H ⧸ T) := ⟨⟨hcomm⟩⟩
-  have hq : (Nat.card (↥H ⧸ T)).Prime := Group.is_simple_iff_prime_card.mp hs
-  change Nat.card (↥H ⧸ T) = p ∨ Nat.Coprime p (Nat.card (↥H ⧸ T))
-  by_cases hpq : Nat.card (↥H ⧸ T) = p
-  · exact Or.inl hpq
-  · exact Or.inr ((Nat.coprime_primes hp hq).mpr (Ne.symm hpq))
-
 theorem ker_eq_top_of_isPSolvable_range {P H : Type} [Group P] [Finite P] [Group H]
     (hP : CFSG.IsQuasisimple P) (hns : ¬ CFSG.HallHigman.IsPSolvable 3 P) (φ : P →* H)
     (hφ : CFSG.HallHigman.IsPSolvable 3 ↥φ.range) : φ.ker = ⊤ := by
@@ -36,7 +25,7 @@ theorem ker_eq_top_of_isPSolvable_range {P H : Type} [Group P] [Finite P] [Group
   · exfalso
     apply hns
     have hk : CFSG.HallHigman.IsPSolvable 3 ↥φ.ker := by
-      refine isPSolvable_of_isSolvable' Nat.prime_three (Group.isSolvable_of_comm fun a b => ?_)
+      refine HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three (Group.isSolvable_of_comm fun a b => ?_)
       exact Subtype.ext (by
         rw [Subgroup.coe_mul, Subgroup.coe_mul]
         exact Subgroup.mem_center_iff.mp (h b.2) a)
@@ -70,11 +59,11 @@ theorem jHat_sup_normalizer (hT : IsSylowTwoOf T ⊤) :
   have hfr := Sylow.normalizer_sup_eq_top P
   have hJT : thompsonJ T ≤ T := iSup₂_le fun _ hA => hA.1
   have hJS : thompsonJ (T ⊓ jHat T) = thompsonJ T :=
-    Lin2.thompsonJ_eq_of_le (le_inf hJT (thompsonJ_le_jHat T)) inf_le_left
+    GammaExtra.thompsonJ_eq_of_le (le_inf hJT (thompsonJ_le_jHat T)) inf_le_left
   have hN : Subgroup.normalizer ((T ⊓ jHat T : Subgroup X) : Set X) ≤
       Subgroup.normalizer (thompsonJ T : Set X) := by
     have hJle : thompsonJ (T ⊓ jHat T) ≤ T ⊓ jHat T := iSup₂_le fun _ hA => hA.1
-    have h := normalizer_le_normalizer_of_char hJle (Setup.characteristic_thompsonJ (T ⊓ jHat T))
+    have h := normalizer_le_normalizer_of_characteristic hJle (Setup.characteristic_thompsonJ (T ⊓ jHat T))
     rwa [hJS] at h
   rw [hP] at hfr
   rw [eq_top_iff, ← hfr, sup_comm]
@@ -225,24 +214,10 @@ end Image
 
 section Core
 
-theorem exists_not_comm_of_isQuasisimple {P : Type*} [Group P] (hP : CFSG.IsQuasisimple P) :
-    ∃ a b : P, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hP
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨x, y, fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
-
 theorem center_map_congr {Y : Type*} [Group Y] {H₁ H₂ : Subgroup Y} (h : H₁ = H₂) :
     (Subgroup.center ↥H₁).map H₁.subtype = (Subgroup.center ↥H₂).map H₂.subtype := by
   subst h
   rfl
-
-theorem isRankTwoLayerType_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsRankTwoLayerType Y) : IsRankTwoLayerType Y' := by
-  rcases h with ⟨⟨e'⟩⟩ | ⟨hadm, K, hK, hKf, hc, ⟨e'⟩⟩ | ⟨hadm, K, hK, hKf, hc, ⟨e'⟩⟩
-  · exact Or.inl ⟨e.symm.trans e'⟩
-  · exact Or.inr (Or.inl ⟨hadm, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨hadm, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩)
 
 variable {X : Type} [Group X] [Finite X] {T : Subgroup X}
 
@@ -265,14 +240,6 @@ theorem jHat_commute (h3J : ThreePrimeJCentral) (hX : GNSetting X T)
   have hY := Subgroup.normalClosure_le_normal (N := Subgroup.centralizer (N : Set (X ⧸ gnC T)))
     (s := (gnImg T (thompsonJ T) : Set (X ⧸ gnC T))) hJ
   exact (Subgroup.mem_centralizer_iff.mp (hY hx) n hn).symm
-
-theorem map_inf_comap' {Y Z : Type*} [Group Y] [Group Z] (φ : Y →* Z) (A : Subgroup Y)
-    (B : Subgroup Z) : (A ⊓ B.comap φ).map φ = A.map φ ⊓ B := by
-  refine le_antisymm (le_inf (Subgroup.map_mono inf_le_left) ?_) ?_
-  · rintro _ ⟨y, hy, rfl⟩
-    exact hy.2
-  · rintro _ ⟨⟨y, hy, rfl⟩, hyB⟩
-    exact ⟨y, ⟨hy, hyB⟩, rfl⟩
 
 theorem exists_rankTwo_normal_of_rankTwo (hGN : GlaubermanNilesInput)
     (h3J : ThreePrimeJCentral) (hZ : KFactOddCentreE9) (hX : GNSetting X T) (hloc : GNLocal T)
@@ -328,7 +295,7 @@ theorem exists_rankTwo_normal_of_rankTwo (hGN : GlaubermanNilesInput)
   have hKperf : ⁅K, K⁆ = K := Quasithin.perfectCore_perfect _
   have hKY : K ≤ jHat T := (Quasithin.perfectCore_le _).trans inf_le_left
   have hKmap : K.map π = Kt := by
-    rw [hKdef, Quasithin.map_perfectCore, map_inf_comap', inf_eq_right.mpr hKtY,
+    rw [hKdef, Quasithin.map_perfectCore, map_inf_comap_eq, inf_eq_right.mpr hKtY,
       Quasithin.perfectCore_eq_self_of_perfect (Subgroup.isPerfect_iff.mp hKt.1.1)]
   have hKsn : K.IsSubnormal := by
     have h1 : (jHat T ⊓ Kt.comap π).IsSubnormal :=
@@ -352,7 +319,7 @@ theorem exists_rankTwo_normal_of_rankTwo (hGN : GlaubermanNilesInput)
     have hns' : ¬ CFSG.HallHigman.IsPSolvable 3 ↥(Ks.map (MulAut.conj g).toMonoidHom) :=
       fun h => hKsns (QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
         (Ks.equivMapOfInjective _ (MulAut.conj g).injective).symm h)
-    have heq := eq_of_gn hGN hX hloc (isComponentOf_map_conj hKsO g) hKsO hns' hKsns
+    have heq := eq_of_gn hGN hX hloc (LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hKsO g) hKsO hns' hKsns
     rw [← heq]
     exact ⟨x, hx, rfl⟩
   have hJ : ⁅Ks, J⁆ = Ks := by
@@ -379,7 +346,7 @@ theorem exists_rankTwo_normal_of_rankTwo (hGN : GlaubermanNilesInput)
         exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h2
       have hYc := Subgroup.normalClosure_le_normal
         (N := Subgroup.centralizer (Ks : Set (X ⧸ gnC T))) (s := (J : Set (X ⧸ gnC T))) hJc
-      obtain ⟨a, b, hab⟩ := exists_not_comm_of_isQuasisimple hKsc.1
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKsc.1
       apply hab
       obtain ⟨x, hx, hxa⟩ := a.2
       apply Subtype.ext
@@ -453,7 +420,7 @@ theorem exists_rankTwo_normal_of_rankTwo (hGN : GlaubermanNilesInput)
     exact congrArg Subtype.val hz
   have hF1 : ∀ k ∈ K, π k ∈ Zt → f k = 1 := by
     intro k hk hkZ
-    have hkc := (mem_center_map_iff.mp hkZ).2
+    have hkc := (mem_map_center_iff_ch615.mp hkZ).2
     have hz : (⟨f k, k, hk, rfl⟩ : ↥Ks) ∈ Subgroup.center ↥Ks := by
       rw [Subgroup.mem_center_iff]
       rintro ⟨_, x, hx, rfl⟩
@@ -570,7 +537,7 @@ theorem exists_rankTwo_normal_of_rankTwo (hGN : GlaubermanNilesInput)
       rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
       · exact absurd (orderOf_eq_one_iff.mp h) hz1
       · exact h
-    have hzu : Commute z (π u) := (mem_center_map_iff.mp hzZ).2 (π u) huKt
+    have hzu : Commute z (π u) := (mem_map_center_iff_ch615.mp hzZ).2 (π u) huKt
     set E : Subgroup (X ⧸ Q) := Subgroup.closure ({z, π u} : Set (X ⧸ Q)) with hE
     have hzE : z ∈ E := Subgroup.subset_closure (by simp)
     have huE : π u ∈ E := Subgroup.subset_closure (by simp)
@@ -589,7 +556,7 @@ theorem exists_rankTwo_normal_of_rankTwo (hGN : GlaubermanNilesInput)
     have hEle : E ≤ (K ⊓ Subgroup.normalizer (T₁ : Set X)).map π := by
       rw [hE, Subgroup.closure_le]
       rintro x (rfl | rfl)
-      · have hzK : x ∈ K.map π := hKmap.symm ▸ (mem_center_map_iff.mp hzZ).1
+      · have hzK : x ∈ K.map π := hKmap.symm ▸ (mem_map_center_iff_ch615.mp hzZ).1
         obtain ⟨k, hk, rfl⟩ := hzK
         exact ⟨k, ⟨hk, hCN ((QuotientGroup.eq_one_iff k).mp (hF1 k hk hzZ))⟩, rfl⟩
       · exact ⟨u, ⟨huK, huN⟩, rfl⟩
@@ -616,7 +583,7 @@ theorem exists_rankTwo_normal_of_rankTwo (hGN : GlaubermanNilesInput)
   have hKss : IsSimpleGroup ↥Ks := eKs.symm.isSimpleGroup
   refine ⟨Kt, hKtN, eKt.isSimpleGroup, fun hc => ?_,
     isRankTwoLayerType_of_mulEquiv eKt.symm (isRankTwoLayerType_of_mulEquiv eKs hrt)⟩
-  obtain ⟨a, b, hab⟩ := exists_not_comm_of_isQuasisimple hKt.1
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKt.1
   exact hab (hc.is_comm.comm a b)
 
 theorem exists_rankTwo_normal_of_gn (hGN : GlaubermanNilesInput)

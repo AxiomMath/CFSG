@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Hyperplane
 public import CFSG.Quasithin.Vol2.Ch6Sec1ZS
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,51 +10,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped Matrix commutatorElement
-
-theorem eq_one_of_mulVec_ch62 {F : Type*} [Field F] (h2 : (2 : F) = 0)
-    {g : Matrix.SpecialLinearGroup (Fin 2) F} {k : ℕ} (hk : g ^ 3 ^ k = 1) {v : Fin 2 → F}
-    (hv : v ≠ 0) (hg : (g : Matrix (Fin 2) (Fin 2) F) *ᵥ v = v) : g = 1 := by
-  have hgg : g * g = 1 := by
-    have hdet : (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 1 -
-        (g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-      rw [← Matrix.det_fin_two]
-      exact g.2
-    have h0 := congrFun hg 0
-    have h1 := congrFun hg 1
-    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0 h1
-    set a := (g : Matrix (Fin 2) (Fin 2) F) 0 0
-    set b := (g : Matrix (Fin 2) (Fin 2) F) 0 1
-    set c := (g : Matrix (Fin 2) (Fin 2) F) 1 0
-    set d := (g : Matrix (Fin 2) (Fin 2) F) 1 1
-    have e0 : (a + d) * v 0 = 0 := by
-      linear_combination (1 - d) * h0 + b * h1 + v 0 * hdet + v 0 * h2
-    have e1 : (a + d) * v 1 = 0 := by
-      linear_combination c * h0 + (1 - a) * h1 + v 1 * hdet + v 1 * h2
-    have hs : a + d = 0 := by
-      by_contra hs
-      apply hv
-      funext i
-      fin_cases i
-      · exact (mul_eq_zero.mp e0).resolve_left hs
-      · exact (mul_eq_zero.mp e1).resolve_left hs
-    ext i j
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-    fin_cases i <;> fin_cases j <;>
-      simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one, Fin.isValue,
-        Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, zero_ne_one, one_ne_zero,
-        not_false_eq_true]
-    · linear_combination a * hs - hdet - h2
-    · linear_combination b * hs
-    · linear_combination c * hs
-    · linear_combination d * hs - hdet - h2
-  have h1 : g ^ 2 = 1 := by rw [sq]; exact hgg
-  have h3 : orderOf g ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h4 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one h1
-  have hcop : Nat.Coprime (3 ^ k) 2 := Nat.Coprime.pow_left _ (by norm_num)
-  have h5 : orderOf g ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd h3 h4
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h5)
 
 variable {G : Type} [Group G]
 
@@ -76,8 +32,8 @@ theorem exists_eq_commutator_of_free_ch62 [Finite G] {V : Subgroup G} (hV : IsEl
           (Subgroup.mem_normalizer_iff.mp hdV _).mp (V.inv_mem x.2)
         have hb : d * (y : G)⁻¹ * d⁻¹ ∈ V :=
           (Subgroup.mem_normalizer_iff.mp hdV _).mp (V.inv_mem y.2)
-        have hab := B2F.isElemAbelian_comm hV hb ha
-        have hya := B2F.isElemAbelian_comm hV y.2 ha
+        have hab := LocalAnalysis.RankThreeTheoremC.parity_comm hV hb ha
+        have hya := LocalAnalysis.RankThreeTheoremC.parity_comm hV y.2 ha
         calc (x : G) * y * d * ((x : G) * y)⁻¹ * d⁻¹ =
               (x : G) * y * ((d * (y : G)⁻¹ * d⁻¹) * (d * (x : G)⁻¹ * d⁻¹)) := by group
           _ = (x : G) * y * ((d * (x : G)⁻¹ * d⁻¹) * (d * (y : G)⁻¹ * d⁻¹)) := by rw [hab]
@@ -128,11 +84,11 @@ theorem le_normalizer_of_commutator_le_ch62 [Finite G] {V U UH K D : Subgroup G}
       have e : ⁅⁅w, k⁆, d⁆ = w * p⁻¹ * r * q⁻¹ := by
         rw [commutatorElement_def, commutatorElement_def, hrdef, hpdef, hqdef]; group
       rwa [e] at he
-    have hc1 := B2F.isElemAbelian_comm hUH (UH.inv_mem hp) hr
-    have hc2 := B2F.isElemAbelian_comm hUH hwUH hr
-    have hc3 := B2F.isElemAbelian_comm hUH (UH.inv_mem hq) hs
-    have hc4 := B2F.isElemAbelian_comm hUH hwUH hs
-    have hc5 := B2F.isElemAbelian_comm hUH (UH.inv_mem hq) (UH.inv_mem hp)
+    have hc1 := LocalAnalysis.RankThreeTheoremC.parity_comm hUH (UH.inv_mem hp) hr
+    have hc2 := LocalAnalysis.RankThreeTheoremC.parity_comm hUH hwUH hr
+    have hc3 := LocalAnalysis.RankThreeTheoremC.parity_comm hUH (UH.inv_mem hq) hs
+    have hc4 := LocalAnalysis.RankThreeTheoremC.parity_comm hUH hwUH hs
+    have hc5 := LocalAnalysis.RankThreeTheoremC.parity_comm hUH (UH.inv_mem hq) (UH.inv_mem hp)
     have hfe : (w * d * w⁻¹ * d⁻¹) * k * (w * d * w⁻¹ * d⁻¹)⁻¹ * k⁻¹ =
         (s * r⁻¹) * (w * p⁻¹ * r * q⁻¹) := by
       calc (w * d * w⁻¹ * d⁻¹) * k * (w * d * w⁻¹ * d⁻¹)⁻¹ * k⁻¹ = w * q⁻¹ * s * p⁻¹ := by
@@ -161,27 +117,6 @@ theorem le_normalizer_of_commutator_le_ch62 [Finite G] {V U UH K D : Subgroup G}
   have := key k⁻¹ (K.inv_mem hk) _ hv
   simpa [mul_assoc] using this
 
-theorem card_sup_mul_card_inf_ch62 [Finite G] {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have h1 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N ⊔ A.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf N ≤ _)] at h1
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hAN hB), hc A hAN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hAN), hc B hB] at h2
-  rw [← h1, ← h2]
-  ring
-
 namespace Hyp611Nat
 
 theorem eq_one_of_commute_of_pow_three_ch62 [Finite G] {T M L V : Subgroup G} {n : ℕ}
@@ -205,14 +140,14 @@ theorem eq_one_of_commute_of_pow_three_ch62 [Finite G] {T M L V : Subgroup G} {n
     rw [← h.data.conj_eq_rho, h.data.conj_apply]
     congr 2
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     show d * w * d⁻¹ = w
     rw [hdw, mul_inv_cancel_right]
   have hρ3 : h.data.rho ℓ ^ 3 ^ 1 = 1 := by
     rw [pow_one, ← map_pow]
     have : ℓ ^ 3 = 1 := Subtype.ext (by simpa [hℓ] using hd3)
     rw [this, map_one]
-  have hρ1 := eq_one_of_mulVec_ch62 h2 hρ3 hE hfix
+  have hρ1 := eq_one_of_mulVec_ch6 h2 hρ3 hE hfix
   exact hdC ((h.data.mem_ker_rho_iff ℓ).mp hρ1)
 
 end Hyp611Nat

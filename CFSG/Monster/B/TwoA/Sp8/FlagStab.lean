@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Sp8.P0UCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 
@@ -25,14 +26,8 @@ open CFSG.Monster.Code CFSG.Monster.B CFSG.Monster.B.TwoA
 @[expose] def flagS : Subgroup Dfull :=
   Xgrp ⊓ ⨅ i, Subgroup.normalizer (flagGrp i : Set Dfull)
 
-private theorem tD_zero_eq_one : tD 0 = (1 : Dfull) := by
-  have h : tD 0 * tD 0 = tD 0 * 1 := by
-    rw [mul_one]
-    exact (tD_xor 0 0).symm
-  exact mul_left_cancel h
-
 private theorem tD_mul_self (τ : ℕ) : tD τ * tD τ = 1 := by
-  rw [← tD_xor, Nat.xor_self, tD_zero_eq_one]
+  rw [← tD_xor, Nat.xor_self, tD_zero]
 
 private theorem tD_one_eq_xhat : tD (1 : ℕ) = xhat := by
   simpa [tT] using tD_two_pow (0 : Fin 9)
@@ -123,7 +118,7 @@ theorem tD_mem_closure_of_mem_xorSpan {l : List ℕ} {τ : ℕ} (h : τ ∈ xorS
   | nil =>
     rw [xorSpan] at h
     simp only [List.mem_singleton] at h
-    rw [h, tD_zero_eq_one]
+    rw [h, tD_zero]
     exact Subgroup.one_mem _
   | cons a l ih =>
     rw [xorSpan, List.mem_append, List.mem_map] at h
@@ -154,7 +149,7 @@ private theorem mem_flagGrp_iff {i : Fin 4} {h : Dfull} :
     | mem y hy =>
       obtain ⟨v, hv, rfl⟩ := hy
       exact ⟨v, mem_xorSpan_of_mem hv, rfl⟩
-    | one => exact ⟨0, zero_mem_xorSpan _, tD_zero_eq_one.symm⟩
+    | one => exact ⟨0, zero_mem_xorSpan _, tD_zero.symm⟩
     | mul y z _ _ ihy ihz =>
       obtain ⟨a, ha, rfl⟩ := ihy
       obtain ⟨b, hb, rfl⟩ := ihz
@@ -192,7 +187,7 @@ private theorem eq_one_or_eq_tD_one_of_mem_flagGrp_zero {h : Dfull}
   have hτ01 : τ = 0 ∨ τ = 1 := by
     simpa [flagGens, xorSpan] using hτ
   rcases hτ01 with rfl | rfl
-  · exact Or.inl tD_zero_eq_one
+  · exact Or.inl tD_zero
   · exact Or.inr rfl
 
 private theorem conj_tD_one_ne_one (g : Dfull) : MulAut.conj g (tD 1) ≠ 1 := by

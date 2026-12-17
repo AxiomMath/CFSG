@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.Defs
 import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.FiveChevalley
 import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.FiveDichotomy
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -60,7 +61,7 @@ theorem fiveFixedDichotomy_holds : FiveFixedDichotomy := by
       rintro rfl
       rw [zero_smul, eq_comm, LinearEquiv.map_eq_zero_iff] at ha
       exact hv0 ha
-    rw [eq_one_of_ne_zero hK ha0, one_smul] at ha
+    rw [eq_one_of_ne_zero_of_card_eq_two hK ha0, one_smul] at ha
     exact false_of_fixed_of_solid hK hV hQ hφQ hφ5 hφ1 hv0 ha.symm hU4 hUQ fun x hx => by
       rw [← hUφ]
       exact Submodule.mem_map_of_mem hx
@@ -73,13 +74,13 @@ theorem fiveFixedDichotomy_holds : FiveFixedDichotomy := by
       refine hfix ⟨K ∙ c, ⟨finrank_span_singleton hc0, fun x hx => ?_⟩, ?_⟩
       · obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hx
         rw [QuadraticMap.map_smul, hQc, smul_zero]
-      · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hc]
+      · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hc]
     obtain ⟨v, hv0, h0, h1, h2⟩ := exists_ne_zero_common_zero hK (by simp) (quadPlus 4 K)
       (LinearMap.BilinMap.toQuadraticMap ((polarBilin (quadPlus 4 K)).compl₂ φ.toLinearMap))
       (LinearMap.BilinMap.toQuadraticMap
         ((polarBilin (quadPlus 4 K)).compl₂ (φ ^ 2).toLinearMap))
     simp only [LinearMap.BilinMap.toQuadraticMap_apply, LinearMap.compl₂_apply,
-      polarBilin_apply_apply, LinearEquiv.coe_coe] at h1 h2
+      polarBilin_apply_apply, LinearEquiv.coe_toLinearMap] at h1 h2
     obtain ⟨U, hU4, hUQ, hUφ⟩ := exists_solid_of_forall_fixed hK hV hφQ hφ5 hfix' hv0 h0 h1 h2
     exact ⟨U, ⟨hU4, hUQ⟩, hUφ⟩
 

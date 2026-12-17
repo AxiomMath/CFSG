@@ -45,6 +45,7 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Core
 
 public section
 
@@ -59,10 +60,6 @@ theorem lenL_eq {α : Type} (l : List α) : lenL l = l.length := by
   induction l with
   | nil => rfl
   | cons _ _ ih => exact congrArg Nat.succ ih
-
-theorem bAnd_eq_true (a b : Bool) :
-    Bool.rec (motive := fun _ => Bool) false b a = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
 
 theorem allL_iff {α : Type} (l : List α) (f : α → Bool) : allL l f = true ↔ ∀ x ∈ l, f x = true := by
   induction l with

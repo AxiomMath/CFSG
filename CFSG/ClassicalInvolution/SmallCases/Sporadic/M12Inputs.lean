@@ -23,3 +23,17 @@ open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Sporadic.Schrei
   tabWords m12KGens2 [[1], [3]]
 
 end CFSG.ClassicalInvolution
+
+end
+
+namespace CertificateChecks.KernelSmallSpor.M12
+open CFSG
+open CFSG.Sporadic
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Mathieu
+open CFSG.ClassicalInvolution
+
+public theorem k1_eq : m12KGens1 = m12CentWords1.map (evalCodes [m12gA, m12gB]) := by
+  simp only [m12KGens1, tabWords, tab_eq]
+
+end CertificateChecks.KernelSmallSpor.M12

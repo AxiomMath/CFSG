@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionLie
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionN1Common
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -175,13 +176,6 @@ private theorem transport_data {K P : Type} [Group K] [Group P] (e : K ≃* P)
 end Rels
 
 section Arith
-
-private theorem cube_mod_nine (r : ℕ) : r ^ 3 % 9 = 0 ∨ r ^ 3 % 9 = 1 ∨ r ^ 3 % 9 = 8 := by
-  have h : r ^ 3 % 9 = (r % 9) ^ 3 % 9 := Nat.pow_mod r 3 9
-  have hlt : r % 9 < 9 := Nat.mod_lt _ (by norm_num)
-  rw [h]
-  generalize r % 9 = s at hlt ⊢
-  interval_cases s <;> simp
 
 private theorem not_three_dvd_of_sub {ℓ f : ℕ} (h3 : 3 ∣ ℓ ^ f - 1) (h9 : ¬ 9 ∣ ℓ ^ f - 1)
     (hℓ : 0 < ℓ) : ¬ 3 ∣ f := by

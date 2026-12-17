@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item419Res3ProofOneField
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldTransfer
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldGL3Twisted
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUFaithful
+import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
 
 public section
 
@@ -103,14 +104,6 @@ theorem descend_apply_proj {p f : ℕ} {F : Type} [Field F] {hF : UnitaryFieldDa
     MulEquiv.symm_apply_apply, centerDescend_mk]
   rfl
 
-theorem isPerfect_unitarySU_three {p f : ℕ} {F : Type} [Field F] (hF : UnitaryFieldData p f F)
-    (hq : 2 < p ^ f) : Group.IsPerfect (unitarySU p f F 3) := by
-  have := hF.finite
-  have : Fact p.Prime := ⟨hF.prime⟩
-  have hcard : Nat.card F = (p ^ f) ^ 2 := by rw [hF.card, ← pow_mul, mul_comm]
-  exact (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hcard le_rfl
-    (by intro hh; simp only [Prod.mk.injEq, true_and] at hh; omega)).1.1
-
 end HeringOF
 
 section Final
@@ -166,7 +159,7 @@ theorem k419OneFieldSU3_holds : K419OneFieldSU3 := by
   have ha3' : a ^ 3 = 1 := ha3 ▸ pow_orderOf_eq_one a
   obtain ⟨e⟩ : Nonempty (L ⧸ aschbacherSolvableCore 3 L ≃* unitarySU p f F 3) := by
     rcases hxk with ⟨e, -⟩ | ⟨e, -⟩ <;> exact ⟨e⟩
-  have := HeringOF.isPerfect_unitarySU_three hF hq
+  have := KFacts.isPerfect_unitarySU_three hF hq
   obtain ⟨e', A, hA⟩ : ∃ (e' : L ⧸ aschbacherSolvableCore 3 L ≃* unitarySU p f F 3)
       (A : unitaryIsom3 hF), psuConj hF A = MulAut.congr (suCenterEquiv hF hq)
         (centerDescend _ (inducedAutHom L e' ⟨a, haL⟩)) := by

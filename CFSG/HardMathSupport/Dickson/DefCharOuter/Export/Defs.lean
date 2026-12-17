@@ -45,3 +45,27 @@ structure OuterCentData (p : ℕ) {S : Type} [Group S] (β : MulAut S) : Prop wh
 @[expose] def OuterCentAll : Prop := ∀ F : LieFamily, CarrierOn F ∧ OuterCentOn F
 
 end CFSG.HardMathSupport.Dickson.DefCharOuter.Export
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcUntwisted
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+variable {p : ℕ} {S : Type} [Group S]
+
+public theorem outerCentData_of_pow {β : MulAut S} (r : ℕ) (h : OuterCentData p (β ^ r))
+    (hfix : fixSubgroup (β ^ r) = fixSubgroup β) : OuterCentData p β where
+  unique I J hI hJ := h.unique I J (hfix ▸ hI) (hfix ▸ hJ)
+  chev I hI := h.chev I (hfix ▸ hI)
+  core hexc := hfix ▸ h.core hexc
+  cent hexc w hw hwβ hfixw :=
+    h.cent hexc w hw (Commute.pow_right (show Commute w β from hwβ) r).eq
+      (fun x hx => hfixw x (hfix ▸ hx))
+  noHatSix hp3 I hI := h.noHatSix hp3 I (hfix ▸ hI)
+  l227 hp3 I hI hL β' hβ3 hββ' hmap :=
+    h.l227 hp3 I (hfix ▸ hI) hL β' hβ3 (Commute.pow_right (show Commute β' β from hββ') r).eq
+      hmap
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcUntwisted

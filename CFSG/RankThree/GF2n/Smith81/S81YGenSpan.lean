@@ -36,11 +36,11 @@ theorem caseII_of_spanC [Finite G] {M Q Z B : Subgroup G} {K : Type}
   rw [Submodule.map_span] at h2
   have h3 : e ∈ Submodule.span K ((ψ.symm : V →ₗ[K] M₀.E) ''
       {v : V | t v = v ∧ (v = 0 ∨ IsPurePt Γ p₀ v)}) := by
-    simpa only [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] using h2
+    simpa only [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] using h2
   refine Submodule.span_mono ?_ h3
   rintro _ ⟨v, ⟨hvt, hv⟩, rfl⟩
   refine ⟨?_, ?_⟩
-  · rw [MinuscT.mem_Cs_iff_E d hxL Tx hφ, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+  · rw [MinuscT.mem_Cs_iff_E d hxL Tx hφ, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     exact hvt
   · by_cases hv0 : v = 0
     · left

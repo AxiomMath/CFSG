@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.LayersTwoModel
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LocalAnalysis.EvenBN.U4.LayersFieldBound
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -11,7 +15,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_of_card)
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_inf card_sup_mul_card_inf_eq)
 
 noncomputable abbrev miyamotoH2G {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     {G : Type} [Group G] (L : Subgroup G) (η : L ≃* gramSU h (miyamotoJ4 K)) (t : G)
@@ -182,7 +185,7 @@ theorem RG_le_normalizer_F2 (hS : Setting h L η t Q T) :
 
 theorem t_mem_normalizer_F2 (hS : Setting h L η t Q T) :
     t ∈ normalizer (miyamotoF2G h L η t Q : Set G) :=
-  mem_normalizer_inf (le_normalizer hS.t_mem_D2) hS.t_mem_normalizer_RG
+  mem_normalizer_inf_of_mem (le_normalizer hS.t_mem_D2) hS.t_mem_normalizer_RG
 
 theorem t_mem_H2 (hS : Setting h L η t Q T) : t ∈ miyamotoH2G h L η t Q :=
   ⟨hS.t_mem_normalizer_F2, hS.t_mem_centralizer_I2⟩
@@ -231,7 +234,7 @@ theorem isSylowOf_rootB_N2 (hS : Setting h L η t Q T) :
     exact Nat.not_even_iff_odd.2 (Nat.Even.sub_odd h1 h2 odd_one) ∘ (even_iff_two_dvd.2)
   have hne : (2 ^ f) ^ 2 - 1 ≠ 0 := fun e => hodd (e ▸ dvd_zero 2)
   rw [hS.card_rootB, hS.card_N2G, Nat.factorization_mul (by positivity) hne,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
 
 theorem IN2G_le_N2G (_hS : Setting h L η t Q T) :
@@ -293,7 +296,7 @@ theorem rootB_sup_IN2G (hS : Setting h L η t Q T) :
     rw [coe_mul, coe_miyamotoIN2HomSU, hβ'β]
     exact hcβ
   rw [e]
-  exact mul_mem (mem_sup_left (hS.rootEltB_mem _)) (mem_sup_right (miyamotoIN2Hom_mem h L η β'))
+  exact mul_mem (Subgroup.mem_sup_left (hS.rootEltB_mem _)) (Subgroup.mem_sup_right (miyamotoIN2Hom_mem h L η β'))
 
 theorem IN2G_regular_rootB (hS : Setting h L η t Q T) :
     ∀ u ∈ miyamotoPull h L η (miyamotoRootB h), u ≠ 1 →
@@ -365,7 +368,7 @@ theorem V2_le_F1 (hS : Setting h L η t Q T) :
 theorem t_mem_normalizer_V2 (hS : Setting h L η t Q T) :
     t ∈ normalizer ((miyamotoRG h L η t Q ⊓ centralizer (miyamotoI2G h L η : Set G) :
       Subgroup G) : Set G) :=
-  mem_normalizer_inf hS.t_mem_normalizer_RG (le_normalizer hS.t_mem_centralizer_I2)
+  mem_normalizer_inf_of_mem hS.t_mem_normalizer_RG (le_normalizer hS.t_mem_centralizer_I2)
 
 theorem isPGroup_V2 (hS : Setting h L η t Q T) :
     IsPGroup 2 (miyamotoRG h L η t Q ⊓ centralizer (miyamotoI2G h L η : Set G) : Subgroup G) :=
@@ -377,7 +380,7 @@ theorem card_V2 (hS : Setting h L η t Q T) :
   set V := miyamotoRG h L η t Q ⊓ centralizer (miyamotoI2G h L η : Set G) with hV
   have hVF : V ≤ normalizer (miyamotoFG h L η t Q : Set G) :=
     inf_le_left.trans hS.RG_le_normalizer_F
-  have h1 := card_sup_mul_card_inf_eq hVF
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hVF
   rw [← hS.F1_eq_F_sup] at h1
   have hinf : miyamotoFG h L η t Q ⊓ V = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
@@ -486,7 +489,7 @@ theorem closure_commutator_V2 (hS : Setting h L η t Q T) :
 theorem IN2G_le_normalizer_V2 (hS : Setting h L η t Q T) :
     miyamotoIN2G h L η ≤ normalizer ((miyamotoRG h L η t Q ⊓
       centralizer (miyamotoI2G h L η : Set G) : Subgroup G) : Set G) := fun _ hd =>
-  mem_normalizer_inf (hS.IG_le_normalizer_RG (mem_inf.1 hd).1)
+  mem_normalizer_inf_of_mem (hS.IG_le_normalizer_RG (mem_inf.1 hd).1)
     (hS.IG_le_normalizer_centralizer hS.tori_le_IG.2.2.2 (mem_inf.1 hd).1)
 
 theorem IN2G_regular_V2 (hS : Setting h L η t Q T) :
@@ -626,7 +629,7 @@ theorem isSylowOf_zpowers_H2 (hS : Setting h L η t Q T) :
     IsSylowOf 2 (zpowers t)
       (miyamotoH2G h L η t Q ⊓ centralizer (miyamotoN2G h L η : Set G)) := by
   have : CharP K 2 := h.charP
-  refine CFSG.ComponentClassification.AS81.Sec2Quot.isSylowOf_of_forall_mem_normalizer
+  refine CGT.PushingUpLit.A78G0.isSylowOf_of_mem_normalizer
     (zpowers_le.2 ⟨hS.t_mem_H2, hS.t_mem_centralizer_N2⟩)
     (IsPGroup.of_card (n := 1) (by rw [hS.card_zpowers_t, pow_one]))
     fun c hc hcN ⟨k, hk⟩ => ?_
@@ -724,12 +727,12 @@ theorem exists_not_commute_of_isSylowOf_H2 (hS : Setting h L η t Q T) {S : Subg
   set t' := c * t * c⁻¹ with ht'def
   have hV' : ∀ v ∈ V, v * t' = t' * v := by
     intro v hv
-    have h2 := hcon _ (hconjS v (mem_sup_left hv))
+    have h2 := hcon _ (hconjS v (Subgroup.mem_sup_left hv))
     calc v * t' = c * ((c⁻¹ * v * c) * t) * c⁻¹ := by rw [ht'def]; group
       _ = c * (t * (c⁻¹ * v * c)) * c⁻¹ := by rw [h2]
       _ = t' * v := by rw [ht'def]; group
   have ht' : t' * t = t * t' := by
-    have h2 := hcon _ (hconjS t (mem_sup_right (mem_zpowers t)))
+    have h2 := hcon _ (hconjS t (Subgroup.mem_sup_right (mem_zpowers t)))
     calc t' * t = c * (t * (c⁻¹ * t * c)) * c⁻¹ := by rw [ht'def]; group
       _ = c * ((c⁻¹ * t * c) * t) * c⁻¹ := by rw [h2]
       _ = t * t' := by rw [ht'def]; group

@@ -24,7 +24,7 @@ theorem le_mc_of_le_centralizer_oTwoUpper {T Mc L : Subgroup G}
   set Z := quasithinOmegaOneCenter T with hZ
   set H := Subgroup.centralizer (Z : Set G) with hH
   have hZT : ∀ z ∈ Z, z ∈ T ∧ ∀ t ∈ T, t * z = z * t := fun z hz => by
-    have h := quasithinOmegaOneCenter_le_center T hz
+    have h := SzF53B2.B2Base.zb_le_S T hz
     exact ⟨h.1, fun t ht => (Subgroup.mem_centralizer_iff.mp h.2 t ht)⟩
   have hTH : T ≤ H := fun t ht => Subgroup.mem_centralizer_iff.mpr fun z hz =>
     ((hZT z hz).2 t ht).symm
@@ -36,7 +36,7 @@ theorem le_mc_of_le_centralizer_oTwoUpper {T Mc L : Subgroup G}
   have hpc : pCoreOf 2 H ≠ ⊥ := fun h =>
     hq.omegaOneCenter_ne_bot (le_bot_iff.mp (h ▸ hZO))
   have hF : CharTwo H := charTwo_of_inH' hq.qtke hq.sylow ⟨hTH, hpc⟩
-  have hHsyl : IsSylowTwoOf T H := isSylowTwoOf_of_le151 hq.sylow hTH
+  have hHsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo hq.sylow hTH
   have hYne : oTwoUpper H ≠ ⊥ := by
     intro hY
     apply centralizer_omegaOneCenter_ne hq
@@ -45,7 +45,7 @@ theorem le_mc_of_le_centralizer_oTwoUpper {T Mc L : Subgroup G}
     exact this
   have hYn : H ≤ Subgroup.normalizer (oTwoUpper H : Set G) := le_normalizer_oTwoUpper H
   have hPY : pCoreOf 2 (oTwoUpper H) ≠ ⊥ :=
-    C1Pack153.pCoreOf_ne_bot_of_normal hF (oTwoUpper_le H) hYn hYne (C1Pack153.oTwoUpper_idem' H)
+    C1Pack153.pCoreOf_ne_bot_of_normal hF (oTwoUpper_le H) hYn hYne (S15221.oTwoUpper_idem_eq H)
   set P := pCoreOf 2 (oTwoUpper H) with hP
   have hPle : P ≤ oTwoUpper H := pCoreOf_le 2 _
   have hHP : H ≤ Subgroup.normalizer (P : Set G) :=
@@ -73,6 +73,6 @@ theorem oTwoUpper_le_normalizer_component (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       (hSet.pCore_g1_ne_bot hq hMf) hLcomp).imp id And.left
   refine (Subgroup.closure_le _).mpr fun x hx => ?_
   exact odd_mem_normalizer_conjSubgroupsBy1516 hLH hc' (hX hx.1) hx.2
-    ⟨1, Subgroup.one_mem _, (conjByElt_one1516 L).symm⟩
+    ⟨1, Subgroup.one_mem _, (C2Eleven.conjByElt_one L).symm⟩
 
 end CFSG.Quasithin

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixGKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -112,7 +115,7 @@ theorem Tplus_mul (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 
 theorem card_Tplus (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) (hM2 : ∀ x ∈ 𝐌₀[i], x * x ∈ 𝐔[i]) :
     Nat.card 𝐓⁺[i] = 2 * Nat.card K ^ 10 := by
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (T₀_le_normalizer_Tbar h i hne hbot hM2)
   have h2 : Nat.card (𝐓̄[i] ⊓ 𝐓₀[i.swap] : Subgroup G) = 2 * Nat.card K ^ 8 :=
     (congrArg (fun S : Subgroup G => Nat.card S) (Tbar_inf_T₀ h i hne hbot)).trans
@@ -150,9 +153,9 @@ theorem exists_Tbar_normalizer_T₀ (h : FCHyp L K n φ t) (i : Axis)
       rw [htop]
       exact mem_top _
     exact mem_subgroupOf.mp h1
-  obtain ⟨x, hxN, hxH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨x, hxN, hxH⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hxNG : (x : G) ∈ normalizer (𝐓₀[i.swap] : Set G) :=
-    mem_normalizer_of_conj_le fun y hy => by
+    mem_normalizer_of_forall fun y hy => by
       have h1 := (mem_normalizer_iff.mp hxN ⟨y, hle hy⟩).mp (mem_subgroupOf.mpr hy)
       exact mem_subgroupOf.mp h1
   obtain ⟨τ, hτ, g₀, hg₀, hx⟩ := Set.mem_mul.mp ((Tplus_mul h i hne hbot hM2).ge x.2)
@@ -218,7 +221,7 @@ omit [Finite K] in
 theorem mem_normalizer_Astar (i : Axis) {g : G} (hgB : g ∈ normalizer (𝐁⋆[i] : Set G))
     (hgC : g ∈ normalizer (𝐂⋆[i] : Set G)) : g ∈ normalizer (𝐀⋆[i] : Set G) := by
   rw [Astar_eq_sup i]
-  exact mem_normalizer_of_conj_le fun _ hx => conj_mem_sup
+  exact mem_normalizer_of_forall fun _ hx => conj_mem_sup_of_forall
     (fun _ hy => (mem_normalizer_iff.mp hgB _).mp hy)
     (fun _ hy => (mem_normalizer_iff.mp hgC _).mp hy) hx
 

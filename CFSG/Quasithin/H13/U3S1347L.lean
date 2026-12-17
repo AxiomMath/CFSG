@@ -139,10 +139,6 @@ theorem noOffender_of [Finite M] (ρ : Γ →* AddMonoid.End M) (hM : Nat.card M
     calc Nat.card A * Nat.card (Fix ρ A) ≤ 2 * 16 := Nat.mul_le_mul hcardA hfix
       _ < 64 := by norm_num
 
-theorem card_core : Nat.card Core = 64 := by
-  rw [← core_card, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun f => mem_coreSub)
-
 theorem card_fix_core_one (g : Γ) : Nat.card (Fix ρCore {g}) =
     (Finset.univ.filter fun f : Fin 8 → ZMod 2 =>
       (f 0 = 0 ∧ ∑ i, f i = 0) ∧ actF g f = f).card := by
@@ -198,7 +194,7 @@ theorem noOffender_core {ρ : Γ →* AddMonoid.End M} (h : IsoMod ρ ρCore) {A
   have : Finite M := Finite.of_surjective f hf.2
   refine noOffender_of ρ ?_ (fun g hg hg2 hg1 => ?_) (fun a ha b hb ha2 ha1 hb2 hb1 hab hc => ?_)
     hAT hA hA2
-  · rw [← card_core]
+  · rw [← CFSG.Quasithin.H6.card_core]
     exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
   · rw [card_fix_of_iso f hf hfe, card_fix_core_one]
     exact core_fix_one g hg hg2 hg1
@@ -232,7 +228,7 @@ theorem noOffender_core_graph {ρ : Γ →* AddMonoid.End M}
   have hinj : ∀ a b : Γ, graph a = graph b → a = b := fun a b h => graph.injective h
   refine noOffender_of ρ ?_ (fun g hg hg2 hg1 => ?_) (fun a ha b hb ha2 ha1 hb2 hb1 hab hc => ?_)
     hAT hA hA2
-  · rw [← card_core]
+  · rw [← CFSG.Quasithin.H6.card_core]
     exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
   · rw [card_fix_of_iso f hf hfe', hfix1, card_fix_core_one]
     refine core_fix_one _ (graph_mem_borelList hg) (by rw [← map_mul, hg2, map_one]) ?_

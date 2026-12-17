@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzB3I
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzB3G
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,32 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t q tau lam rho u : G} {Z E X W R T : Subgroup G}
-
-omit [Finite G] in
-private lemma fzbs_3j_y_mem (hS : FzbsStr t q tau lam rho u Z E X W R T) {r₃ y : G}
-    (hy : y = 1 ∨ y = r₃ ∨ y = rho * r₃ * rho⁻¹ ∨ y = rho ^ 2 * r₃ * (rho ^ 2)⁻¹)
-    (hr₃ : r₃ ∈ ⁅R, zpowers rho⁆) : y ∈ ⁅R, zpowers rho⁆ := by
-  rcases hy with h | h | h | h
-  · rw [h]; exact one_mem _
-  · rw [h]; exact hr₃
-  · rw [h]; exact fzbs_P_rho hS hr₃
-  · rw [h]
-    have hh : rho ^ 2 * r₃ * (rho ^ 2)⁻¹ = rho * (rho * r₃ * rho⁻¹) * rho⁻¹ := by
-      simp only [pow_two, mul_inv_rev]; group
-    rw [hh]
-    exact fzbs_P_rho hS (fzbs_P_rho hS hr₃)
-
-omit [Finite G] in
-private lemma fzbs_3j_conj_of_comm {s r x : G} (hsr : s * r = r * s)
-    (hsx : s * x * s⁻¹ = x) : s * (r * x * r⁻¹) * s⁻¹ = r * x * r⁻¹ := by
-  have hsrinv : r⁻¹ * s⁻¹ = s⁻¹ * r⁻¹ := by
-    have h := congrArg Inv.inv hsr
-    simpa [mul_inv_rev] using h
-  calc s * (r * x * r⁻¹) * s⁻¹
-      = (s * r) * x * (r⁻¹ * s⁻¹) := by group
-    _ = (r * s) * x * (s⁻¹ * r⁻¹) := by rw [hsr, hsrinv]
-    _ = r * (s * x * s⁻¹) * r⁻¹ := by group
-    _ = r * x * r⁻¹ := by rw [hsx]
 
 omit [Finite G] in
 private lemma fzbs_3j_s_inv_X (hS : FzbsStr t q tau lam rho u Z E X W R T) {s m : G}
@@ -55,7 +30,7 @@ theorem fzbs_s_comm (hS : FzbsStr t q tau lam rho u Z E X W R T) {s r₃ : G}
     (hr₃t : r₃ * t * r₃⁻¹ = t * u ^ 2) (hr₃s : s * r₃ * s⁻¹ = r₃) {p : G}
     (hp : p ∈ ⁅R, zpowers rho⁆) : ⁅s, p⁆ ∈ Z := by
   obtain ⟨y, m, hy, hmX, _, hpm⟩ := fzbs_P_decomp hS hr₃ hr₃t hp
-  have hyP : y ∈ ⁅R, zpowers rho⁆ := fzbs_3j_y_mem hS hy hr₃
+  have hyP : y ∈ ⁅R, zpowers rho⁆ := fzbs_3h_y_mem hS hy hr₃
   have hyR : y ∈ R := fzbs_P_le_R hS hyP
   have hsr : s * rho = rho * s := by
     rcases hs with rfl | rfl
@@ -72,7 +47,7 @@ theorem fzbs_s_comm (hS : FzbsStr t q tau lam rho u Z E X W R T) {s r₃ : G}
     rcases hy with h | h | h | h
     · rw [h]; group
     · rw [h]; exact hr₃s
-    · rw [h]; exact fzbs_3j_conj_of_comm hsr hr₃s
+    · rw [h]; exact fz59u_fix_conj hsr hr₃s
     · rw [h]
       have hsr2 : s * rho ^ 2 = rho ^ 2 * s := by
         rw [pow_two]
@@ -81,7 +56,7 @@ theorem fzbs_s_comm (hS : FzbsStr t q tau lam rho u Z E X W R T) {s r₃ : G}
           _ = rho * (s * rho) := by group
           _ = rho * (rho * s) := by rw [hsr]
           _ = (rho * rho) * s := by group
-      exact fzbs_3j_conj_of_comm hsr2 hr₃s
+      exact fz59u_fix_conj hsr2 hr₃s
   have hm_inv : s * m * s⁻¹ = m⁻¹ := fzbs_3j_s_inv_X hS hs hmX
   have hm2Z : m ^ 2 ∈ Z := (hS.X_iff m (hS.XW hmX)).mp hmX
   have hcomm : ⁅s, p⁆ = y * (m ^ 2)⁻¹ * y⁻¹ := by

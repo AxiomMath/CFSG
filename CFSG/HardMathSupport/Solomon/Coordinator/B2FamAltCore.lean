@@ -19,7 +19,7 @@ variable {Ω : Type} [Fintype Ω] [DecidableEq Ω]
 
 theorem cycle_sq_eq_one {σ : Perm Ω} (hσ : σ ^ 2 = 1) {c : Perm Ω}
     (hc : c ∈ σ.cycleFactorsFinset) : c ^ 2 = 1 ∧ sign c = -1 := by
-  have hcard : c.support.card = 2 :=
+  have hcard : c.supportFinset.card = 2 :=
     I1420.IsSubnormalQuotient.card_support_cycle Nat.prime_two hσ ⟨c, hc⟩
   have hcyc : c.IsCycle := (mem_cycleFactorsFinset_iff.1 hc).1
   refine ⟨?_, ?_⟩
@@ -76,10 +76,10 @@ theorem eq_or_eq_of_mul_eq {σ : Perm Ω} {c d c' d' : Perm Ω} (hc : c ∈ σ.c
     (hd' : d' ∈ σ.cycleFactorsFinset) (hcd : c ≠ d) (hcd' : c' ≠ d') (h : c' * d' = c * d) :
     c' = c ∨ c' = d := by
   have hsupp : ∀ a ∈ σ.cycleFactorsFinset, ∀ b ∈ σ.cycleFactorsFinset, a ≠ b →
-      (a * b).support = a.support ∪ b.support :=
-    fun a ha b hb hab => (cycleFactorsFinset_pairwise_disjoint σ ha hb hab).support_mul
-  obtain ⟨y, hy⟩ := (mem_cycleFactorsFinset_iff.1 hc').1.nonempty_support
-  have hy' : y ∈ (c * d).support := by
+      (a * b).supportFinset = a.supportFinset ∪ b.supportFinset :=
+    fun a ha b hb hab => (cycleFactorsFinset_pairwise_disjoint σ ha hb hab).supportFinset_mul
+  obtain ⟨y, hy⟩ := (mem_cycleFactorsFinset_iff.1 hc').1.nonempty_supportFinset
+  have hy' : y ∈ (c * d).supportFinset := by
     rw [← h, hsupp c' hc' d' hd' hcd']
     exact Finset.mem_union_left _ hy
   rw [hsupp c hc d hd hcd, Finset.mem_union] at hy'
@@ -172,7 +172,7 @@ theorem fix_of_mem_primeCore {σ : Perm Ω} (hσ : σ ^ 2 = 1) {o : Perm Ω}
   subst hv1
   rw [← huv, kerParam_apply]
   have hx' : σ.cycleOf x ∈ σ.cycleFactorsFinset := by
-    rw [cycleOf_mem_cycleFactorsFinset_iff, Perm.mem_support]; exact hx
+    rw [cycleOf_mem_cycleFactorsFinset_iff, Perm.mem_supportFinset_iff]; exact hx
   simp only [hx', dite_true]
   rfl
 

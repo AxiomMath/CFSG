@@ -12,6 +12,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComponentLayerCentr
 import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.Goldschmidt.StatementsG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -45,7 +49,7 @@ theorem G83_of (h64 : S_G64) (h31 : S_G31) (h82 : S_G82) : S_G83 := by
     refine hcentr fun x hx => ?_
     have hR : IsPGroup 2 (A ⊔ qCoreOf H 2 : Subgroup G) :=
       IsPGroup.to_sup_of_normal_right' (S.isPGroup.to_le hset.le) (qCoreOf_isPGroup H 2)
-        (hAH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H 2)))
+        (hAH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H 2)))
     exact pGroup_le_centralizer hset h4 hR le_sup_left (Subgroup.mem_sup_right hx)
   set P := qCoreOf H p ⊓ Subgroup.centralizer (A : Set G) with hPdef
   by_cases hP : P = ⊥
@@ -61,9 +65,9 @@ theorem G83_of (h64 : S_G64) (h31 : S_G31) (h82 : S_G82) : S_G83 := by
       have hya : y ∈ Subgroup.centralizer ({a} : Set G) := hHa ▸ qCoreOf_le H p hy.1
       have hyA := mem_centralizer_of_mem_two hset h4 ha ha₁ ha1 ha₁1 (Ne.symm ha₁a) hya hy.2
       exact hP ▸ ⟨hy.1, hyA⟩
-    have h1 := inv_of_inf_eq_bot (mul_self_eq_one hset.elem ha₁)
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) (hAH ha₁)) hfix hx
-    have hai : a₁⁻¹ = a₁ := inv_eq_of_mul_eq_one_right (mul_self_eq_one hset.elem ha₁)
+    have h1 := inv_of_inf_eq_bot (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem ha₁)
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) (hAH ha₁)) hfix hx
+    have hai : a₁⁻¹ = a₁ := inv_eq_of_mul_eq_one_right (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem ha₁)
     rw [hai] at h1 ⊢
     exact h1
   refine hcentr ?_
@@ -84,10 +88,10 @@ theorem G83_of (h64 : S_G64) (h31 : S_G31) (h82 : S_G82) : S_G83 := by
   obtain ⟨n, hn, hnc⟩ := exists_not_mem_centralizer hset h4
   obtain ⟨hba, -⟩ := conj_conj_eq_mul hset h4 hn hnc ha ha1
   set b := n * a * n⁻¹ with hb
-  have hbA : b ∈ A := conj_mem hn ha
-  have hb1 : b ≠ 1 := conj_ne_one ha1
+  have hbA : b ∈ A := conj_mem_of_norm hn ha
+  have hb1 : b ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one ha1
   set Q := qCoreOf (Subgroup.centralizer ({b} : Set G)) p with hQ
-  have hQN := le_normalizer_of_isNormalIn (qCoreOf_normal_in (Subgroup.centralizer ({b} : Set G)) p)
+  have hQN := GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in (Subgroup.centralizer ({b} : Set G)) p)
   have haCb : a ∈ Subgroup.centralizer ({b} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (comm hset.elem ha hbA)
   have hPCb : P ≤ Subgroup.centralizer ({b} : Set G) :=
@@ -101,10 +105,10 @@ theorem G83_of (h64 : S_G64) (h31 : S_G31) (h82 : S_G82) : S_G83 := by
   have hfixQ : Q ⊓ Subgroup.centralizer (P : Set G) ≤
       Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
     intro y hy
-    refine mem_centralizer_zpowers ?_
+    refine mem_centralizer_zpowers_of ?_
     refine le_centralizer_of_isPGroup h64 h31 h82 hset h4 ha ha1 hH hp hp2 hP hM hPM
       (P₁ := Q ⊓ Subgroup.centralizer (P : Set G)) ?_ ((qCoreOf_isPGroup _ p).to_le inf_le_left)
-      (mem_normalizer_inf (hQN haCb) ?_) hy
+      (mem_normalizer_inf_of_mem (hQN haCb) ?_) hy
     · exact fun z hz => hPM (Subgroup.centralizer_le_normalizer _ hz.2)
     · exact Subgroup.le_normalizer (Subgroup.mem_centralizer_iff.mpr fun z hz =>
         Subgroup.mem_centralizer_singleton_iff.mp (hPa hz))
@@ -121,7 +125,7 @@ theorem G83_of (h64 : S_G64) (h31 : S_G31) (h82 : S_G82) : S_G83 := by
   have hxQ : n * x * n⁻¹ ∈ Q := by
     have h1 : qCoreOf (H.map (MulAut.conj n).toMonoidHom) p =
         (qCoreOf H p).map (MulAut.conj n).toMonoidHom := qCoreOf_conjugateSubgroup H n p
-    rw [hHa, Walter.map_conj_centralizer_singleton] at h1
+    rw [hHa, map_centralizer_conj] at h1
     rw [hQ, h1]
     exact ⟨x, hHa ▸ hx, rfl⟩
   have := hQA hxQ

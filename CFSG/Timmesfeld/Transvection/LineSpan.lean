@@ -49,15 +49,9 @@ theorem image_conjSub_commuting (hΔ : IsTransvectionClass Δ) (X : Subgroup G) 
   · rintro ⟨hC, hXC⟩
     refine ⟨conjSub C g⁻¹, ⟨hΔ.root.conjSub_mem hC g⁻¹, ?_⟩, ?_⟩
     · have := hXC.conjSub g⁻¹
-      rwa [Aux.conjSub_conjSub_inv] at this
+      rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
     · simp only
       rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
-
-theorem conjSub_injective (g : G) : Function.Injective fun C : Subgroup G => conjSub C g := by
-  intro C C' h
-  have := congrArg (fun H => conjSub H g⁻¹) h
-  simp only [Aux.conjSub_conjSub_inv] at this
-  exact this
 
 section Span
 
@@ -77,7 +71,7 @@ theorem eq_of_commuting_subset {A B : Subgroup G} (hA : A ∈ Δ) (hB : B ∈ Δ
   have hcard : ({C | C ∈ Δ ∧ Commuting (conjSub A₀ g₂) C} : Set (Subgroup G)).ncard =
       ({C | C ∈ Δ ∧ Commuting (conjSub A₀ g₁) C} : Set (Subgroup G)).ncard := by
     rw [hBA, ← image_conjSub_commuting hΔ _ g,
-      Set.ncard_image_of_injective _ (conjSub_injective g)]
+      Set.ncard_image_of_injective _ (CaseH.conjSub_injective g)]
   have heq := Set.eq_of_subset_of_ncard_le hsub hcard.le (Set.toFinite _)
   refine (hpts _ hA _ hB fun C hC => ?_).symm
   constructor
@@ -121,7 +115,7 @@ theorem commuting_of_mem_lineOf {A B B' : Subgroup G} (hA : A ∈ Δ) (hB : B �
         exact (hB'.2 C hC hAC.symm hCB).symm
     exact hB'A (eq_of_commuting_subset hΔ hpts hA hB'Δ hall)
   obtain ⟨g, hgA, hgB⟩ := exists_conjSub_eq_of_reflTransGen hΔ hpath
-  have hAg : conjSub A g = A := Aux.conjSub_eq_of_commute hgA
+  have hAg : conjSub A g = A := ARS.conjSub_of_forall_commute hgA
   set S := {C | C ∈ Δ ∧ Commuting B C ∧ Commuting A C} with hS
   set S' := {C | C ∈ Δ ∧ Commuting B' C ∧ Commuting A C} with hS'
   have hsub : S ⊆ S' := fun C hC => ⟨hC.1, (hB'.2 C hC.1 hC.2.2.symm hC.2.1.symm).symm, hC.2.2⟩
@@ -137,13 +131,13 @@ theorem commuting_of_mem_lineOf {A B B' : Subgroup G} (hA : A ∈ Δ) (hB : B �
     · rintro ⟨hC, hB'C, hAC⟩
       refine ⟨conjSub C g⁻¹, ⟨hΔ.root.conjSub_mem hC g⁻¹, ?_, ?_⟩, ?_⟩
       · have := hB'C.conjSub g⁻¹
-        rwa [← hgB, Aux.conjSub_conjSub_inv] at this
+        rwa [← hgB, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
       · have := hAC.conjSub g⁻¹
-        rwa [← hAg, Aux.conjSub_conjSub_inv] at this
+        rwa [← hAg, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
       · simp only
         rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
   have hcard : S'.ncard ≤ S.ncard := by
-    rw [← himage, Set.ncard_image_of_injective _ (conjSub_injective g)]
+    rw [← himage, Set.ncard_image_of_injective _ (CaseH.conjSub_injective g)]
   have heq := Set.eq_of_subset_of_ncard_le hsub hcard (Set.toFinite _)
   by_cases hXA' : X = A
   · rw [hXA']
@@ -202,5 +196,26 @@ theorem eq_of_commuting_of_not_commuting {A B P Q X : Subgroup G} (hA : A ∈ Δ
     (left_mem_lineOf hA) hX hXP hXQ)
 
 end Span
+
+end CFSG.Timmesfeld.Transvection
+
+end
+
+namespace CFSG.Timmesfeld.Transvection
+open CFSG.Timmesfeld.ARS
+variable {H : Type*} [Group H]
+
+public theorem conjSub_mem_lineOf {Δ : Set (Subgroup H)} (hΔ : IsRootClass Δ) {A B D : Subgroup H}
+    (hD : D ∈ lineOf Δ A B) (g : H) : conjSub D g ∈ lineOf Δ (conjSub A g) (conjSub B g) := by
+  refine ⟨hΔ.conjSub_mem hD.1 g, fun Y hY hYA hYB => ?_⟩
+  have hY' : conjSub (conjSub Y g⁻¹) g = Y := by rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
+  have h1 : Commuting (conjSub Y g⁻¹) A := by
+    have := hYA.conjSub g⁻¹
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
+  have h2 : Commuting (conjSub Y g⁻¹) B := by
+    have := hYB.conjSub g⁻¹
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
+  have h3 := (hD.2 _ (hΔ.conjSub_mem hY g⁻¹) h1 h2).conjSub g
+  rwa [hY'] at h3
 
 end CFSG.Timmesfeld.Transvection

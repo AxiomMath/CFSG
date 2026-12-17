@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD32A
 public import CFSG.Quasithin.Vol2.Ch10SecDTL
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -11,10 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem mem_autOn_iff {H W : Subgroup G} {g : MulAut ↥W} :
-    g ∈ autOn H W ↔ ∃ x : ↥(Subgroup.normalizer (W : Set G)), (x : G) ∈ H ∧ conjAct W x = g := by
-  simp only [autOn, Subgroup.mem_map, Subgroup.mem_subgroupOf]
 
 theorem pCoreOf_autOn_eq_bot {H W : Subgroup G} [(W.subgroupOf H).Normal] (hWH : W ≤ H)
     (hHN : H ≤ Subgroup.normalizer (W : Set G))
@@ -32,11 +31,11 @@ theorem pCoreOf_autOn_eq_bot {H W : Subgroup G} [(W.subgroupOf H).Normal] (hWH :
     constructor
     · intro h1 w hw
       have h2 : conjAct W (Subgroup.inclusion hHN h) = 1 := congrArg Subtype.val h1
-      have h3 := (conjAct_eq_one_iff _).mp h2
+      have h3 := (a6br_conjAct_eq_one_iff _).mp h2
       exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp h3) w (Subgroup.mem_subgroupOf.mp hw))
     · intro h1
       apply Subtype.ext
-      refine (conjAct_eq_one_iff (Subgroup.inclusion hHN h)).mpr ?_
+      refine (a6br_conjAct_eq_one_iff (Subgroup.inclusion hHN h)).mpr ?_
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
       exact congrArg Subtype.val (h1 ⟨w, hWH hw⟩ (Subgroup.mem_subgroupOf.mpr hw))
@@ -80,6 +79,6 @@ theorem eq_one_or_eq_of_mem_E (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native
     rw [h12, Subgroup.mem_bot] at hb'
     exact hb'
   rw [hb1, mul_one]
-  exact (mem_zpowers_iff_of_sq (hV.2 v₁ (V1_le_V hv1.1))).mp ha
+  exact (Subgroup.mem_zpowers_iff_of_sq_eq_one (hV.2 v₁ (V1_le_V hv1.1))).mp ha
 
 end CFSG.Quasithin.Vol2.Ch10.SecD

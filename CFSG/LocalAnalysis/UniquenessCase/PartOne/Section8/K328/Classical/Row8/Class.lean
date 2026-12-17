@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Classical.
 public import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalType
 public import CFSG.ClassicalInvolution.RouteD.TWYPlane
 public import CFSG.ClassicalInvolution.RouteD.TWYType
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.AlgHom
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -21,17 +26,6 @@ open Polynomial
 open CFSG.GroupTheory.WeirSylow
 
 namespace K328R8L2
-
-private theorem k328r8c_l2_perfect_hom_eq_one {G : Type*} [Group G] [Group.IsPerfect G]
-    {A : Type*} [CommGroup A] (f : G →* A) : f = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : IsMulCommutative f.range := isMulCommutative_iff.mpr fun a b =>
-    Subtype.ext (by simp only [Subgroup.coe_mul]; exact mul_comm _ _)
-  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-  ext x
-  exact congrArg Subtype.val
-    (Subsingleton.elim (⟨f x, MonoidHom.mem_range.mpr ⟨x, rfl⟩⟩ : f.range)
-      ⟨1, MonoidHom.mem_range.mpr ⟨1, f.map_one⟩⟩)
 
 private theorem k328r8c_l2_no_cube_root (F : Type) [Field F] [Fintype F]
     (hF : Fintype.card F = 8) (t : F) (h : t ^ 2 + t + 1 = 0) : False := by
@@ -318,43 +312,13 @@ private theorem k328r8c_l2_detHom_eq_one (F : Type) [Field F] [CharP F 2]
     (hXc : X ≤ Subgroup.centralizer ({z} : Set (GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F)))
     (hXperf : ⁅X, X⁆ = X) : k328r8c_l2_detHom F X z hXc = 1 := by
   have : Group.IsPerfect X := Subgroup.isPerfect_iff.mpr hXperf
-  exact k328r8c_l2_perfect_hom_eq_one (k328r8c_l2_detHom F X z hXc)
+  exact perfect_hom_to_commutative_eq_one (k328r8c_l2_detHom F X z hXc)
 
 private theorem k328r8c_l2_omega_sq_eq (F : Type) [Field F] :
     (QuadraticAlgebra.omega : QuadraticAlgebra F 1 1) ^ 2 =
       (1 : QuadraticAlgebra F 1 1) + QuadraticAlgebra.omega := by
   rw [pow_two, QuadraticAlgebra.omega_mul_omega_eq_add]
   simp
-
-private theorem k328r8c_l2_omega_cube (F : Type) [Field F] [CharP F 2] :
-    (QuadraticAlgebra.omega : QuadraticAlgebra F 1 1) ^ 3 = 1 := by
-  have h2 : (QuadraticAlgebra.omega : QuadraticAlgebra F 1 1) ^ 2 =
-      (1 : QuadraticAlgebra F 1 1) + QuadraticAlgebra.omega := k328r8c_l2_omega_sq_eq F
-  have h2c : (2 : QuadraticAlgebra F 1 1) = 0 := by
-    ext
-    · change (2 : F) = 0
-      exact CharP.cast_eq_zero F 2
-    · rfl
-  calc (QuadraticAlgebra.omega : QuadraticAlgebra F 1 1) ^ 3
-      = QuadraticAlgebra.omega * QuadraticAlgebra.omega ^ 2 := by rw [pow_succ']
-    _ = QuadraticAlgebra.omega * ((1 : QuadraticAlgebra F 1 1) + QuadraticAlgebra.omega) := by
-          rw [h2]
-    _ = QuadraticAlgebra.omega + QuadraticAlgebra.omega ^ 2 := by
-          rw [mul_add, mul_one, ← pow_two]
-    _ = QuadraticAlgebra.omega + ((1 : QuadraticAlgebra F 1 1) + QuadraticAlgebra.omega) := by
-          rw [h2]
-    _ = 1 := by
-        rw [add_comm (1 : QuadraticAlgebra F 1 1) QuadraticAlgebra.omega, ← add_assoc,
-          ← two_mul, h2c, zero_mul, zero_add]
-
-private theorem k328r8c_l2_omega_ne_one (F : Type) [Field F] :
-    (QuadraticAlgebra.omega : QuadraticAlgebra F 1 1) ≠ 1 := by
-  intro h
-  have this := congrArg QuadraticAlgebra.im h
-  have h1 : QuadraticAlgebra.im (QuadraticAlgebra.omega : QuadraticAlgebra F 1 1) = 1 := rfl
-  have h0 : QuadraticAlgebra.im (1 : QuadraticAlgebra F 1 1) = 0 := rfl
-  have hthis : (1 : F) = 0 := by rw [h1, h0] at this; exact this
-  exact one_ne_zero hthis
 
 private theorem k328r8c_l2_xWmap_self (F : Type) [Field F] [CharP F 2]
     (z : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) :
@@ -407,7 +371,7 @@ private theorem k328r8c_l2_three_dvd_finrank (F : Type) [Field F] [Fintype F] [C
     3 ∣ Module.finrank (QuadraticAlgebra F 1 1) (k328r8c_l2_W F z) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hord : orderOf (QuadraticAlgebra.omega : QuadraticAlgebra F 1 1) = 3 :=
-    orderOf_eq_prime (k328r8c_l2_omega_cube F) (k328r8c_l2_omega_ne_one F)
+    orderOf_eq_prime (k328r7p_omega_pow_three F) (k328r7p_omega_ne_one F)
   have h := orderOf_dvd_iff_pow_eq_one.mpr
     (k328r8c_l2_omega_pow_finrank_eq_one F hF X z hXc hXperf hzX)
   rwa [hord] at h
@@ -615,27 +579,6 @@ private theorem k328r8c_finrank_fix_eq_two
   rw [hW6] at hsum
   omega
 
-private theorem k328r8c_dickson {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] [CharP K 2] {Q : QuadraticForm K V}
-    (hQ : (polarBilin Q).Nondegenerate)
-    (hT : ∃ T : Submodule K V, finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
-    {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {a : V} (ha : Q a ≠ 0) :
-    g ∈ CFSG.RankThree.Classical2.orthDerived Q ∨
-      g * CFSG.ClassicalGroups.Orthogonal.reflect Q a ∈
-        CFSG.RankThree.Classical2.orthDerived Q := by
-  let _ : Invertible (Q a) := invertibleOfNonzero ha
-  have hr := TauCeti.QuadraticMap.reflection_mem_orthogonalGroup Q a
-  have hmul := CFSG.RankThree.OrthogonalInvolutions.natCast_finrank_commSpace_mul hQ hg hr
-  rw [CFSG.RankThree.OrthogonalInvolutions.finrank_commSpace_reflection hQ a, Nat.cast_one] at hmul
-  rw [CFSG.ClassicalGroups.Orthogonal.reflect_eq_reflection]
-  have hΩ := CFSG.RankThree.PartOne.FieldFix.omegaGroup_le_orthDerived hQ hT
-  by_cases hev : Even (finrank K (CFSG.RankThree.OrthogonalInvolutions.commSpace g))
-  · exact Or.inl (hΩ ⟨hg, hev⟩)
-  · refine Or.inr (hΩ ⟨mul_mem hg hr, ?_⟩)
-    rw [← ZMod.natCast_eq_zero_iff_even, hmul, ← Nat.cast_one, ← Nat.cast_add,
-      ZMod.natCast_eq_zero_iff_even, Nat.even_add_one]
-    exact hev
-
 private theorem k328r8c_l2_fW_sq {F : Type} [Field F] [CharP F 2]
     (z : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) (x : K328R8L2.k328r8c_l2_W F z) :
     K328R8L2.k328r8c_l2_fW F z (K328R8L2.k328r8c_l2_fW F z x) =
@@ -648,15 +591,6 @@ private theorem k328r8c_l2_fW_coe {F : Type} [Field F] [CharP F 2]
     ((K328R8L2.k328r8c_l2_fW F z w : K328R8L2.k328r8c_l2_W F z) :
       Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) = toLinEquiv _ _ z (w : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) := by
   rfl
-
-private theorem k328r8c_mem_orth {F : Type} [Field F] (b c : F)
-    {g : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F}
-    (hg : g ∈ StatedOmega (StatedQuadMinus 4 F b c)) :
-    toLinEquiv (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F g ∈ orthogonalGroup (quadMinus 4 F b c) := by
-  rw [statedOmega_eq_comap (coe_quadMinus 4 F b c), Subgroup.mem_comap] at hg
-  refine (Subgroup.commutator_le.2 fun x hx y hy => ?_) hg
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
 
 private theorem k328r8c_l2_polar_fW_fW {F : Type} [Field F] [CharP F 2] (b c : F)
     (z : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F)
@@ -843,7 +777,7 @@ private theorem k328r8c_frame_W {F : Type} [Field F] [Fintype F] [CharP F 2] (b 
     intro x
     change polar (quadMinus 4 F b c) (x : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F)
       (x : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) = 0
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   have hzB : ∀ x y : K328R8L2.k328r8c_l2_W F z,
       k328r8c_B b c z (K328R8L2.k328r8c_l2_fW F z x) (K328R8L2.k328r8c_l2_fW F z y) =
       k328r8c_B b c z x y := by
@@ -1491,7 +1425,7 @@ private theorem k328r8c5_conclude {F : Type} [Field F] [Fintype F] [CharP F 2] (
     exact hg
   have hgz : g₁ * z * g₁⁻¹ = z' := by
     rw [hzg, mul_assoc, mul_inv_cancel, mul_one]
-  rcases k328r8c_dickson hnd hT hg₁O ha0 with h | h
+  rcases k328r3c_dickson hnd hT hg₁O ha0 with h | h
   · exact ⟨g₁, hH g₁ h, hgz⟩
   · set r : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F :=
       (toLinEquiv (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F).symm (reflect (quadMinus 4 F b c) a) with hr
@@ -1554,7 +1488,7 @@ private theorem k328r8c_conj_GL {F : Type} [Field F] [Fintype F] [DecidableEq F]
         polar (quadMinus 4 F b c) (v i) ((K328R8L2.k328r8c_l2_fW F z) (v i)) := by
       rw [k328r8c_Q_eq_polar b c z hzO (K328R8L2.k328r8c_l2_fW F z (v i)),
         k328r8c_l2_fW_sq (z := z) (v i), Submodule.coe_add, polar_add_right,
-        polar_self_eq_two_mul, k328r8c5_two_mul_eq_zero, add_zero]
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, k328r8c5_two_mul_eq_zero, add_zero]
       exact polar_comm (quadMinus 4 F b c) _ _
     rw [h1, hvp i i, ite_eq_left rfl]
   have hQfv' : ∀ i, quadMinus 4 F b c ((K328R8L2.k328r8c_l2_fW F z') (v' i)) = 1 := by
@@ -1563,7 +1497,7 @@ private theorem k328r8c_conj_GL {F : Type} [Field F] [Fintype F] [DecidableEq F]
         polar (quadMinus 4 F b c) (v' i) ((K328R8L2.k328r8c_l2_fW F z') (v' i)) := by
       rw [k328r8c_Q_eq_polar b c z' hz'O (K328R8L2.k328r8c_l2_fW F z' (v' i)),
         k328r8c_l2_fW_sq (z := z') (v' i), Submodule.coe_add, polar_add_right,
-        polar_self_eq_two_mul, k328r8c5_two_mul_eq_zero, add_zero]
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, k328r8c5_two_mul_eq_zero, add_zero]
       exact polar_comm (quadMinus 4 F b c) _ _
     rw [h1, hvp' i i, ite_eq_left rfl]
   have hff : ∀ i j, polar (quadMinus 4 F b c)
@@ -1738,23 +1672,6 @@ private theorem k328r8cz_mulVec_id_eq_one {F : Type} [Field F] [Fintype F] [Deci
   rw [Matrix.mulVec_single_one] at hh
   simpa [Matrix.one_apply, Pi.single_apply] using hh
 
-private theorem k328r8cz_ofNat_mod2 (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F 2]
-    (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : F) = ((n % 2 : ℕ) : F) := by
-  rw [show (OfNat.ofNat n : F) = ((n : ℕ) : F) from rfl]
-  exact (CharP.natCast_eq_natCast (R := F) (p := 2) (a := n) (b := n % 2)).mpr
-    (Nat.mod_mod n 2).symm
-
-private theorem k328r8cz_hc (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F) [CharP F 2]
-    (hα : α ^ 2 + α = 1 + c / b ^ 2) (hb : b ≠ 0) :
-    c = b ^ 2 * (α ^ 2 + α + 1) := by
-  have h := hα
-  rw [div_eq_mul_inv] at h
-  have hm : b ^ 2 * (α ^ 2 + α) = b ^ 2 + c := by
-    rw [h]; field_simp [hb]
-  rw [mul_add, mul_one, hm]
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  linear_combination (-(b ^ 2)) * h2
-
 private theorem k328r8cz_zrow_triple (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F)
     [CharP F 2] (hα : α ^ 2 + α = 1 + c / b ^ 2) (hb : b ≠ 0)
     (x : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) :
@@ -1762,10 +1679,10 @@ private theorem k328r8cz_zrow_triple (F : Type) [Field F] [Fintype F] [Decidable
   funext r
   fin_cases r <;> simp [k328r8cz_zrow, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val]
   all_goals (
-    try rw [k328r8cz_hc F b c α hα hb]
+    try rw [k328r8f_hc F b c α hα hb]
     field_simp [hb]
     ring_nf
-    simp only [k328r8cz_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
+    simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
     ring_nf)
 
 private theorem k328r8cz_zmat_cube (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F)
@@ -1922,7 +1839,7 @@ private theorem k328r8cz_ker_eq_span (F : Type) [Field F] [Fintype F] [Decidable
       linear_combination -h7b + (v (Sum.inr (Sum.inr 0))) * h2
     have hmain : v (Sum.inr (Sum.inr 1)) * b ^ 2 = 0 := by
       have h := h6b
-      rw [hxu, k328r8cz_hc F b c α hα hb] at h
+      rw [hxu, k328r8f_hc F b c α hα hb] at h
       linear_combination h - ((α ^ 2 + α) * v (Sum.inr (Sum.inr 1)) * b ^ 2) * h2
     have hvv : v (Sum.inr (Sum.inr 1)) = 0 := by
       exact (mul_eq_zero.mp hmain).resolve_right (pow_ne_zero 2 hb)
@@ -2007,7 +1924,7 @@ theorem row8_class (F : Type) [Field F] [Fintype F] [DecidableEq F]
   unfold ClassLeaf
   intro z hzH hz3 X hXH hzX hXC hXperf
   have hzO : toLinEquiv (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F z ∈ orthogonalGroup (quadMinus 4 F b c) :=
-    k328r8c_mem_orth b c hzH
+    k328r3c_mem_orth b c hzH
   have hz3' : z ^ 3 = 1 := by simpa [hz3] using pow_orderOf_eq_one z
   have hFix := k328r8c_finrank_fix_eq_two hF b c hbc α hα hz3 hzX hXC hXperf
   have hz₀' : (z₀ : Matrix _ _ F) = ofColumns F

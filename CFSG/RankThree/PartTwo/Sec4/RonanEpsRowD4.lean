@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanEpsRowG2
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsRowAut
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,13 +25,6 @@ theorem false_of_perfect_le_solvable {G : Type*} [Group G] {H K : Subgroup G}
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKH)
       (Subgroup.inclusion_injective hKH)
   exact (Group.IsPerfect.not_isSolvable K) inferInstance
-
-theorem pCore_eq_bot_of_isSubnormal_bot {Y : Type} [Group Y] [Finite Y] {W : Subgroup Y}
-    (hW : W.IsSubnormal) (h : CFSG.pCore 2 Y = ⊥) : CFSG.pCore 2 W = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := Late.pCoreOf_le_pCore_of_isSubnormal 2 hW
-  rw [h] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ W.subtype_injective).mp (le_bot_iff.mp h1)
 
 
 section Main
@@ -88,7 +85,7 @@ theorem false_of_cfgSEps_conj_d4 {F : Type} [Field F] [Finite F] [CharP F 2] {f 
     have hSq := Sec11.KS11Lie4Proof.isQuasisimple_d4ShortSL2 hσ3 hK4
     have hSZ : Subgroup.center (Sec11.KS11Lie4Proof.d4ShortSL2 F σ.toRingHom) = ⊥ := by
       obtain ⟨ι⟩ := Sec11.KS11Lie4Proof.nonempty_mulEquiv_d4ShortSL2 hσ3
-      exact center_eq_bot_of_mulEquiv ι.symm Sec19.Item19Res2Proof.center_sl2_eq_bot
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv ι.symm center_SL2_eq_bot'
     have hcube := hc2.isTypeEpsCube_of_le hKS hSC hSq hSZ
     refine (not_isTypeEpsCube_of_card_sl2_even (n := 3 * f) (by omega) ?_) hcube
     rw [Sec11.KS11Lie4Proof.card_d4ShortSL2 hσ3, hF,
@@ -108,7 +105,7 @@ theorem noCfgSEps_trialityD4 {S : Type} [Group S] [Finite S]
   have hnaC : ∃ a b : graphFixedRootGroup TwistTag.D4 F σF.toRingHom, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hna
     exact ⟨φ a, φ b, fun h => hab (φ.injective (by rw [map_mul, map_mul, h]))⟩
-  have hZ := center_trivial_of_isSimpleGroup hsimp hnaC
+  have hZ := centerless_of_simple hsimp hnaC
   have hα3 : (MulAut.congr φ σ) ^ 3 = 1 := by rw [← map_pow, hc.pow_three, map_one]
   have hc1 := hc.map φ
   by_cases hin : IsInnerAut (MulAut.congr φ σ)
@@ -136,7 +133,7 @@ theorem noCfgSEps_trialityD4 {S : Type} [Group S] [Finite S]
           exact ⟨((autFixConjEquiv β _).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
         · rw [hβ]
           exact ⟨(((autFixConjEquiv β _).trans
-            (MulEquiv.subgroupCongr (autFix_inv _))).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
+            (MulEquiv.subgroupCongr (Sec8.Item8ModelProof.autFix_inv _))).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
       obtain ⟨eα⟩ := hfixG
       exact hc.false_of_autFix_g2 (card_fixSubfield_of_cube hf1 hF hσF) hf1 (hεσ.trans eα)
     ·

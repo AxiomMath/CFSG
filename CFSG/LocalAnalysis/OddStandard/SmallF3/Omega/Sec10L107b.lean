@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10BData
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L107bAux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Statements2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -42,7 +43,7 @@ theorem sec10_107b_core [Finite G] (h36 : Asc82Lemma36) {t : G} {L S : Subgroup 
       (∀ v, IsEvenVec v → m * φ v * m⁻¹ = φ (permVec σ' v)) → σ = σ' := by
     intro m σ σ' h1 h2
     refine permVec_injective_five fun v hv => ?_
-    exact hinj _ _ (isEvenVec_permVec σ hv) (isEvenVec_permVec σ' hv)
+    exact hinj _ _ (permVec_even σ hv) (permVec_even σ' hv)
       ((h1 v hv).symm.trans (h2 v hv))
   let σOf : ↥(secCMt t S L) → Equiv.Perm (Fin 5) := fun m => Classical.choose (hσm m m.2)
   have σOf_spec : ∀ m : ↥(secCMt t S L), ∀ v, IsEvenVec v →
@@ -61,8 +62,8 @@ theorem sec10_107b_core [Finite G] (h36 : Asc82Lemma36) {t : G} {L S : Subgroup 
               simp only [Subgroup.coe_mul]; group
           _ = (m : G) * φ (permVec (σOf n) v) * (m : G)⁻¹ := by rw [σOf_spec n v hv]
           _ = φ (permVec (σOf m) (permVec (σOf n) v)) :=
-              σOf_spec m _ (isEvenVec_permVec _ hv)
-          _ = φ (permVec (σOf m * σOf n) v) := by rw [permVec_mul] }
+              σOf_spec m _ (permVec_even _ hv)
+          _ = φ (permVec (σOf m * σOf n) v) := by rw [sec4F_permVec_mul] }
   have hρ : ∀ m : ↥(secCMt t S L), ρ m = σOf m := fun m => rfl
   have hle : secCMt t S L ≤ normalizer (secA t S L : Set G) := fun m hm => hm.1
   let ψ : ↥(secCMt t S L) →* MulAut ↥(secA t S L) :=
@@ -121,7 +122,7 @@ theorem sec10_107b_core [Finite G] (h36 : Asc82Lemma36) {t : G} {L S : Subgroup 
   have e1 : ψ.range ≃* ρ.range :=
     (QuotientGroup.quotientKerEquivRange ψ).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq hker).trans (QuotientGroup.quotientKerEquivRange ρ))
-  rcases eq_alt_or_top_five hA5 with h | h
+  rcases range_eq_or_top hA5 with h | h
   · exact Or.inl ⟨(MulEquiv.subgroupCongr hautIn).trans (e1.trans (MulEquiv.subgroupCongr h))⟩
   · exact Or.inr ⟨(MulEquiv.subgroupCongr hautIn).trans
       (e1.trans ((MulEquiv.subgroupCongr h).trans Subgroup.topEquiv))⟩

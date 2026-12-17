@@ -93,7 +93,7 @@ theorem k32UMat_commute_scalar [CharP K 2] {a b c d : K} (ha : a ≠ 0) (hd : d 
     obtain ⟨p, hp⟩ := k32UMat_cyclic (b := b) (c := c) ha hd w
     refine ⟨p, ?_⟩
     rw [aeval_algHom_apply]
-    simpa [hφ, Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply] using hp
+    simpa [hφ, Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hp
   have hA : φ M ^ 3 = algebraMap K (Module.End K (Fin 4 → K)) c' := by
     rw [← map_pow, hM, map_smul, map_one, Algebra.algebraMap_eq_smul_one]
   obtain ⟨x, hx⟩ := k32_scalar_of_commute_cyclic hNM' hnil hcyc hc hA

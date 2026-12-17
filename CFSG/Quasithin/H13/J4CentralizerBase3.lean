@@ -3,9 +3,7 @@ module
 
 public import CFSG.Quasithin.H13.J4CentralizerBase1
 
-public import CFSG.Quasithin.H13.J4FixCheck
 public import CFSG.Quasithin.H13.J4ClassesBase1
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbits
@@ -20,6 +18,7 @@ public import CFSG.Sporadic.J4.Local
 public import CFSG.Quasithin.H13.J4ClassCheckInputs
 public import Certificates.Data.CFSGNative.H13.J4Class
 public import CFSG.Sporadic.Schreier.J4SKCent
+import Certificates.Kernel.J4Count.Fuse
 
 @[expose] public noncomputable section
 
@@ -29,7 +28,7 @@ open CFSG.Sporadic.J4
 
 theorem card_fix_Om :
     Nat.card {x : Om // tJ • x = x} = 52349 := by
-  rw [← card_fix_orbit]
+  rw [← CertificateChecks.KernelJ4Count.Fuse.card_fix_tJ']
   refine Nat.card_congr
     { toFun := fun x => ⟨x.1.1, x.1.2, by
         have := congrArg Subtype.val x.2

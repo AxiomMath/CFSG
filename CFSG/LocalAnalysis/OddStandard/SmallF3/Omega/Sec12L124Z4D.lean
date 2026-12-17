@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Sigma
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Prod
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Comb
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -11,16 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-private lemma sec124_isEvenVec_add {v w : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp only [Pi.add_apply]
-  rw [Finset.sum_add_distrib, hv, hw, add_zero]
-
-private lemma sec124_isEvenVec_zero : IsEvenVec (0 : Fin 5 → ZMod 2) := by
-  unfold IsEvenVec
-  simp
 
 private lemma sec124_conj_sq (u x : G) :
     (u * x * u⁻¹) * (u * x * u⁻¹) = u * (x * x) * u⁻¹ := by
@@ -36,22 +29,6 @@ private lemma sec124_mul_inv_sq_of_comm {x a : G} (h : x * a = a * x) :
     _ = x * (x * a⁻¹) * a⁻¹ := by rw [h']
     _ = (x * x) * (a⁻¹ * a⁻¹) := by group
     _ = (x * x) * (a * a)⁻¹ := by rw [mul_inv_rev]
-
-private lemma sec124_mem_zpowers_pair {c : G} (hc : c * c = 1) :
-    ∀ x : G, x ∈ zpowers c ↔ x = 1 ∨ x = c := by
-  intro x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_zpowers_iff] at hx
-    obtain ⟨k, rfl⟩ := hx
-    rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-    · left
-      rw [zpow_mul, zpow_two, hc, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, zpow_two, hc, one_zpow, one_mul, zpow_one]
-  · rintro (h | h)
-    · rw [h]; exact Subgroup.one_mem _
-    · rw [h]; exact Subgroup.mem_zpowers c
 
 private lemma sec124_sq_mem_zpowers {w c x : G} (hw : w * w = c) (hx : x ∈ zpowers w) :
     x * x ∈ zpowers c := by
@@ -79,21 +56,6 @@ private lemma sec124_mem_zpowers_of_sq_eq_one {w c x : G} (hw : w * w = c)
   obtain ⟨m, hm⟩ := hdvd
   exact ⟨m, by rw [hm, zpow_mul, zpow_two, hw]⟩
 
-private lemma sec124_orderOf_eq_four {w c : G} (hw : w * w = c) (hc : c * c = 1)
-    (hc1 : c ≠ 1) : orderOf w = 4 := by
-  have hnot : ¬ w ^ (2 : ℕ) ^ 1 = 1 := by
-    rw [show (2 : ℕ) ^ 1 = 2 by norm_num, pow_two, hw]
-    exact hc1
-  have hfin : w ^ (2 : ℕ) ^ (1 + 1) = 1 := by
-    rw [show (2 : ℕ) ^ (1 + 1) = 4 by norm_num]
-    calc w ^ 4 = w ^ (2 + 2) := by rw [show (4 : ℕ) = 2 + 2 by norm_num]
-      _ = w ^ 2 * w ^ 2 := by rw [pow_add]
-      _ = (w * w) * (w * w) := by rw [pow_two]
-      _ = c * c := by rw [hw]
-      _ = 1 := hc
-  have h := orderOf_eq_prime_pow (x := w) (p := 2) (n := 1) hnot hfin
-  rwa [show (2 : ℕ) ^ (1 + 1) = 4 by norm_num] at h
-
 private lemma sec124_inf_zpowers_bot {w₁ w₂ c₁ c₂ : G}
     (hw₁ : w₁ * w₁ = c₁) (hw₂ : w₂ * w₂ = c₂)
     (hc₁ : c₁ * c₁ = 1) (hc₂ : c₂ * c₂ = 1)
@@ -104,8 +66,8 @@ private lemma sec124_inf_zpowers_bot {w₁ w₂ c₁ c₂ : G}
     intro x hx
     rw [Subgroup.mem_inf] at hx
     obtain ⟨hx₁, hx₂⟩ := hx
-    rw [sec124_mem_zpowers_pair hc₁] at hx₁
-    rw [sec124_mem_zpowers_pair hc₂] at hx₂
+    rw [mem_zpowers_iff_two hc₁] at hx₁
+    rw [mem_zpowers_iff_two hc₂] at hx₂
     rcases hx₁ with rfl | rfl
     · rfl
     · rcases hx₂ with h | h
@@ -150,14 +112,14 @@ theorem sec124_Dsub {V B : Subgroup G} {t u : G} {φ : (Fin 5 → ZMod 2) → G}
       (∀ d ∈ D, (t * u) * d * (t * u)⁻¹ = d) ∧ ∃ w ∈ D, w * w ≠ 1 := by
   have hφ0 : φ 0 = 1 := by
     have h : φ 0 = φ 0 * φ 0 := by
-      simpa using hφmul 0 0 sec124_isEvenVec_zero sec124_isEvenVec_zero
+      simpa using hφmul 0 0 kl_even_zero kl_even_zero
     have h1 : φ 0 * 1 = φ 0 * φ 0 := by rw [mul_one]; exact h
     exact (mul_left_cancel h1).symm
   obtain ⟨n₁, n₂, hn₁, hn₂, hm₁0, hm₂0, hm₁₂, _⟩ := sec124_vectors
   have hm₁e : IsEvenVec (n₁ + permVec sec124Sigma n₁) :=
-    sec124_isEvenVec_add hn₁ (isEvenVec_permVec sec124Sigma hn₁)
+    kl_even_add hn₁ (permVec_even sec124Sigma hn₁)
   have hm₂e : IsEvenVec (n₂ + permVec sec124Sigma n₂) :=
-    sec124_isEvenVec_add hn₂ (isEvenVec_permVec sec124Sigma hn₂)
+    kl_even_add hn₂ (permVec_even sec124Sigma hn₂)
   obtain ⟨x₁, hx₁V, hx₁sq⟩ := hroot (φ n₁) (hφB n₁ hn₁)
   obtain ⟨x₂, hx₂V, hx₂sq⟩ := hroot (φ n₂) (hφB n₂ hn₂)
   set a₁ : G := u * x₁ * u⁻¹ with ha₁
@@ -175,32 +137,32 @@ theorem sec124_Dsub {V B : Subgroup G} {t u : G} {φ : (Fin 5 → ZMod 2) → G}
   have ha₂φ : a₂ * a₂ = φ (permVec sec124Sigma n₂) := by
     rw [ha₂sq, hx₂sq, huφ n₂ hn₂]
   have hperm₁ : (φ (permVec sec124Sigma n₁))⁻¹ = φ (permVec sec124Sigma n₁) :=
-    inv_eq_of_mul_eq_one_right (hB2 _ (hφB _ (isEvenVec_permVec sec124Sigma hn₁)))
+    inv_eq_of_mul_eq_one_right (hB2 _ (hφB _ (permVec_even sec124Sigma hn₁)))
   have hperm₂ : (φ (permVec sec124Sigma n₂))⁻¹ = φ (permVec sec124Sigma n₂) :=
-    inv_eq_of_mul_eq_one_right (hB2 _ (hφB _ (isEvenVec_permVec sec124Sigma hn₂)))
+    inv_eq_of_mul_eq_one_right (hB2 _ (hφB _ (permVec_even sec124Sigma hn₂)))
   have hw₁sq : w₁ * w₁ = φ (n₁ + permVec sec124Sigma n₁) := by
     rw [hw₁, sec124_mul_inv_sq_of_comm (hVab x₁ hx₁V a₁ ha₁V), hx₁sq, ha₁φ, hperm₁,
-      hφmul n₁ (permVec sec124Sigma n₁) hn₁ (isEvenVec_permVec sec124Sigma hn₁)]
+      hφmul n₁ (permVec sec124Sigma n₁) hn₁ (permVec_even sec124Sigma hn₁)]
   have hw₂sq : w₂ * w₂ = φ (n₂ + permVec sec124Sigma n₂) := by
     rw [hw₂, sec124_mul_inv_sq_of_comm (hVab x₂ hx₂V a₂ ha₂V), hx₂sq, ha₂φ, hperm₂,
-      hφmul n₂ (permVec sec124Sigma n₂) hn₂ (isEvenVec_permVec sec124Sigma hn₂)]
+      hφmul n₂ (permVec sec124Sigma n₂) hn₂ (permVec_even sec124Sigma hn₂)]
   have hc₁ : φ (n₁ + permVec sec124Sigma n₁) * φ (n₁ + permVec sec124Sigma n₁) = 1 :=
     hB2 _ (hφB _ hm₁e)
   have hc₂ : φ (n₂ + permVec sec124Sigma n₂) * φ (n₂ + permVec sec124Sigma n₂) = 1 :=
     hB2 _ (hφB _ hm₂e)
   have hc₁1 : φ (n₁ + permVec sec124Sigma n₁) ≠ 1 := by
     intro h
-    exact hm₁0 (hφinj _ _ hm₁e sec124_isEvenVec_zero (by rw [h, hφ0]))
+    exact hm₁0 (hφinj _ _ hm₁e kl_even_zero (by rw [h, hφ0]))
   have hc₂1 : φ (n₂ + permVec sec124Sigma n₂) ≠ 1 := by
     intro h
-    exact hm₂0 (hφinj _ _ hm₂e sec124_isEvenVec_zero (by rw [h, hφ0]))
+    exact hm₂0 (hφinj _ _ hm₂e kl_even_zero (by rw [h, hφ0]))
   have hc₁₂ : φ (n₁ + permVec sec124Sigma n₁) ≠ φ (n₂ + permVec sec124Sigma n₂) := by
     intro h
     exact hm₁₂ (hφinj _ _ hm₁e hm₂e h)
   have hinf : zpowers w₁ ⊓ zpowers w₂ = ⊥ :=
     sec124_inf_zpowers_bot hw₁sq hw₂sq hc₁ hc₂ hc₁1 hc₂1 hc₁₂
-  have hord₁ : orderOf w₁ = 4 := sec124_orderOf_eq_four hw₁sq hc₁ hc₁1
-  have hord₂ : orderOf w₂ = 4 := sec124_orderOf_eq_four hw₂sq hc₂ hc₂1
+  have hord₁ : orderOf w₁ = 4 := l515S_orderOf_eq_four hw₁sq hc₁ hc₁1
+  have hord₂ : orderOf w₂ = 4 := l515S_orderOf_eq_four hw₂sq hc₂ hc₂1
   have hcard₁ : Nat.card (zpowers w₁) = 4 := by rw [Nat.card_zpowers, hord₁]
   have hcard₂ : Nat.card (zpowers w₂) = 4 := by rw [Nat.card_zpowers, hord₂]
   have hcommw : w₁ * w₂ = w₂ * w₁ := hVab w₁ hw₁V w₂ hw₂V
@@ -212,7 +174,7 @@ theorem sec124_Dsub {V B : Subgroup G} {t u : G} {φ : (Fin 5 → ZMod 2) → G}
     obtain ⟨n, rfl⟩ := hb
     exact (hcommc.zpow_zpow m n).eq
   have hcardD : Nat.card ↥(zpowers w₁ ⊔ zpowers w₂) = 16 := by
-    rw [sec124_card_sup hcommsub hinf, hcard₁, hcard₂]
+    rw [card_sup_eq_mul hcommsub hinf, hcard₁, hcard₂]
   have huw₁ : u * w₁ * u⁻¹ = w₁⁻¹ := by
     rw [hw₁]; exact sec124_conj_mul_inv_self_inv hu2
   have huw₂ : u * w₂ * u⁻¹ = w₂⁻¹ := by

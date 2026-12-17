@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4L
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4F3
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem caseL (hK : ringChar F ≠ 2) {H : Subgroup (GL (Fin 4) F)}
   obtain ⟨lam, hlam⟩ := hlam
   have hlamM : (A₁ : Matrix (Fin 4) (Fin 4) F) * A₂ =
       (lam : F) • ((A₂ : Matrix (Fin 4) (Fin 4) F) * A₁) := by
-    rw [← Units.val_mul, hlam, coe_scalar_mul, Units.val_mul]
+    rw [← Units.val_mul, hlam, coe_scalar_mul_four, Units.val_mul]
   have h₁ := sq_one_of_eig hT₁ (heig.imp (fun ⟨v, hv0, ν₁, _, h1, _⟩ => ⟨v, hv0, ν₁, h1⟩)
     (fun ⟨v, hv0, ν₁, _, h1, _⟩ => ⟨v, hv0, ν₁, h1⟩))
   have h₂ := sq_one_of_eig hT₂ (heig.imp (fun ⟨v, hv0, _, ν₂, _, h2⟩ => ⟨v, hv0, ν₂, h2⟩)
@@ -72,7 +73,7 @@ theorem caseL (hK : ringChar F ≠ 2) {H : Subgroup (GL (Fin 4) F)}
       exact ⟨μ, e00⟩
   have htr₃ := trace_eq_zero_of_finrank hK h₃.1 h₃.2
   have htr12 : ((A₁ * A₂ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).trace = 0 := by
-    rw [hB₃, coe_scalar_mul, trace_smul, smul_eq_mul] at htr₃
+    rw [hB₃, coe_scalar_mul_four, trace_smul, smul_eq_mul] at htr₃
     exact (mul_eq_zero.mp htr₃).resolve_left μ.ne_zero
   have htr2 := trace_eq_zero_of_finrank hK h₂.1 h₂.2
   obtain ⟨P, hP⟩ := exists_conj_diag4 hK h₁.1 h₁.2

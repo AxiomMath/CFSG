@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalAltInner
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.OddCentre
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.BlockRank
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIVMain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -38,7 +39,7 @@ theorem not_isSylowTwoOf_barM (hA : Asc81bHyp M S) (hL : IsWeakSBlock M S L)
 
 theorem odd_card_center_barM_of_isWeakSBlock (hL : IsWeakSBlock M S L) :
     Odd (Nat.card (Subgroup.center ↥(barM M L))) := by
-  rw [← CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.card_inf_centralizer_eq_card_center]
+  rw [← card_inf_centralizer_eq_card_center]
   exact CFSG.AGLEmbeddingD2.McLaughlin.odd_card_center_barM hL.toIsTwoPrimeComponent
 
 theorem compParab_of_nineThreeTwo (hA : Asc81bHyp M S) (hL : IsWeakSBlock M S L)

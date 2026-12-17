@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOrdNatural.Ma
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ShapeDisjointSL3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsSL3Torus
 public import CFSG.LocalAnalysis.UniquenessCase.UCKFixedPointFree
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -30,7 +32,7 @@ theorem n_eq_pRank_and_three_le {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D 
   rcases h52 h1930 c.toCtx23L with hn | ⟨-, hO, hn2⟩
   · exact ⟨hn, hn ▸ h3n⟩
   · have hm : 1 ≤ CFSG.Open.pRank 2 D.Z := by omega
-    exact absurd (isL2_two_mul_of_isOmegaMinus_four hm hO)
+    exact absurd (KOB.isL2_of_isOmegaMinus_four hm hO)
       (not_isL2_of_isSLn_three c.hSL3)
 
 theorem isPGroup_E_and_le_M {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
@@ -46,7 +48,7 @@ theorem isPGroup_E_and_le_M {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
 theorem CME_le_CMETilde {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch) :
     c.CME ≤ c.CMETilde := by
   have hZE : D.Z ≤ c.E :=
-    (uc22p22v_le_conjClosure c.N D.Z).trans (uc22p22v_le_conjClosure D.M c.V)
+    (InS3.Campbell340.le_conjClosure_self c.N D.Z).trans (InS3.Campbell340.le_conjClosure_self D.M c.V)
   intro x hx
   rw [Ctx2311.CME, Subgroup.mem_inf] at hx
   obtain ⟨hxM, hxcent⟩ := hx
@@ -127,7 +129,7 @@ theorem one_lt_pRank_barPreimage_of_not_isCyclic {M : Subgroup G} {q : ℕ} (hq 
   let P : Subgroup G := barPreimage M (CFSG.pCore q (Bar2 M))
   obtain ⟨Q0, hQ0syl⟩ := CFSG.ABGLocalTools.exists_isSylowOf q P
   have hQ0p : IsPGroup q ↥Q0 := hQ0syl.isPGroup
-  have hQ0M : Q0 ≤ M := hQ0syl.le.trans (uc22p21c_barPreimage_le M _)
+  have hQ0M : Q0 ≤ M := hQ0syl.le.trans (PartTwo.s13_barPreimage_le M _)
   obtain ⟨hbar, hO2⟩ := uc22p22u_sylow_barPreimage hq hq2
     (CFSG.pCore_isPGroup (p := q)) hQ0syl
   have hQ0nc : ¬ IsCyclic ↥Q0 :=
@@ -170,7 +172,7 @@ theorem commute_bar_pCore_of_semiregular {D : Data G} {Ch : Choice2011 G} (c : C
   have : Fact q.Prime := ⟨hq⟩
   have : Fact r.Prime := ⟨hr⟩
   let P : Subgroup G := barPreimage D.M (CFSG.pCore q (Bar2 D.M))
-  have hPM : P ≤ D.M := uc22p21c_barPreimage_le D.M _
+  have hPM : P ≤ D.M := PartTwo.s13_barPreimage_le D.M _
   have hPnorm : D.M ≤ Subgroup.normalizer (P : Set G) :=
     uc22p22u_barPreimage_normalizes (M := D.M) (D := CFSG.pCore q (Bar2 D.M))
   have hcop : Nat.Coprime r (Nat.card ↥P) :=
@@ -286,7 +288,7 @@ theorem pCore_bar_eq_bot_of_mem_sig {D : Data G} {Ch : Choice2011 G} (c : Ctx231
   obtain ⟨hq, hq2⟩ := D.sig_prime q hqsig
   have : Fact q.Prime := ⟨hq⟩
   have hbM : b ∈ D.M := c.hBM hb
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have haM : a ∈ D.M := hKM haK
   obtain ⟨hE2, hEM, hME⟩ := c.isPGroup_E_and_le_M h1930 h4 h12 hVK
   let c₀ : Ctx23L D Ch := c.toCtx23L.withB0
@@ -382,7 +384,7 @@ theorem isCyclic_pCore_bar {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
     obtain ⟨b, hb, d, a, r, hr, hr2, hr3, hbr, hbZ, hbd, haK, hdM, hdord, hdE⟩ :=
       c.exists_semiregular_factor_of_isL2 hE h207 h52 h53 h4 h1930 h3 hL2K h17
     have hbM : b ∈ D.M := c.hBM hb
-    have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+    have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
     have haM : a ∈ D.M := hKM haK
     obtain ⟨hE2, hEM, hME⟩ := c.isPGroup_E_and_le_M h1930 h4 h12 hVK
     let c₀ : Ctx23L D Ch := c.toCtx23L.withB0

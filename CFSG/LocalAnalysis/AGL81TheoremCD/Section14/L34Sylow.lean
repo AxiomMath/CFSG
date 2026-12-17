@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerSubgroupCyclic
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -135,12 +136,12 @@ theorem not_le_of_isSylowOf_two {K M A S : Subgroup G}
     exact CFSG.RankThree.PartTwo.KFacts.L34.card_projSL
   have hf3 : (20160 : ℕ).factorization 3 = 2 := by
     rw [show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hf2 : (20160 : ℕ).factorization 2 = 6 := by
     rw [show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   obtain ⟨Q3, hQ3⟩ := hA.exists_sylow_eq_subgroupOf

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -110,7 +111,7 @@ theorem commute_of_comGen_le_center (hq : CFSG.IsQuasisimple ↥K) (ht2 : t * t 
 
 theorem le_comGen (hq : CFSG.IsQuasisimple ↥K) (ht2 : t * t = 1)
     (hnorm : ∀ k ∈ K, t * k * t⁻¹ ∈ K) (hnc : ∃ k ∈ K, k * t ≠ t * k) : K ≤ comGen K t := by
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
+  rcases LocalCores.quasisimple_normal_subgroups hq
       (normal_comGen (K := K) (t := t)) with htop | hcen
   · intro k hk
     have : (⟨k, hk⟩ : ↥K) ∈ (comGen K t).subgroupOf K := by rw [htop]; exact mem_top _

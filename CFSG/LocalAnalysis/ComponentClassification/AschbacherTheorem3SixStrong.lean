@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixSubT
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixLocal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -75,7 +76,7 @@ theorem normal_of_simple (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤)
     rwa [hLx] at h1
   have hLB' : L ≤ Subgroup.normalizer (B' : Set X) := by
     intro y hy
-    rw [hB'def, ← rightConjugate_normalizer]
+    rw [hB'def, ← AS81.rightConjugate_normalizer]
     have h1 := rightConjugate_le_rightConjugate hLB x
     rw [hLx] at h1
     exact h1 hy
@@ -164,7 +165,7 @@ theorem sub_normal (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.od
     have hZD := le_of_rightConjugate_le (hDN y) hZyD
     have hD2 : IsPGroup 2 D := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L
     have hDL : D ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
-    have hDS : D ≤ S := le_of_isSylowOf_of_le_normalizer c.sylowFrame.sylow hD2
+    have hDS : D ≤ S := FourEight.le_of_isSylowOf_of_normal c.sylowFrame.sylow hD2
       ((hDL.trans hLG).trans le_sup_left) (fun x _ => hDN x)
     exact hnn D (hZ1Z.trans hZD) (le_inf hDS (hDL.trans hLG)) (fun x _ => hDN x)
   ·
@@ -176,7 +177,7 @@ theorem sub_normal (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.od
     obtain ⟨m, -, -, -, -, -, hBen, -⟩ := id hB
     have hBs : IsSimpleGroup (⁅T, L⁆ : Subgroup X) := hBen.isSimpleGroup
     have hBn : (⁅T, L⁆).Normal := c.normal_of_simple htop IH hnn hLn
-      (commutator_le_of_le_normalizer hTN) (le_sup_left.trans hBN) hBs (hZ1Z.trans hZB')
+      (commutator_le_right_of_le_normalizer hTN) (le_sup_left.trans hBN) hBs (hZ1Z.trans hZB')
     refine ⟨y, hyL, S₁, hB, hW₁, hZB', hBn, ?_⟩
     exact Subgroup.normalClosure_le_normal (SetLike.coe_subset_coe.mpr (hZ1Z.trans hZB'))
 

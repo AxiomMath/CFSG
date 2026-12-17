@@ -4,6 +4,7 @@ public import CFSG.Monster.B.TwoA.Census.CosetEnum
 public import CFSG.Monster.Existence.TwoB
 public import CFSG.Monster.Existence.Census.TrialityWitnesses
 public import Certificates.Certificate3176
+import Certificates.Kernel.MonsterB.OctFix
 
 public section
 
@@ -16,16 +17,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monste
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated CFSG.Monster.B.TwoA.Census
   CFSG.Monster.B.Rep4371 CFSG.Monster.B.Short
 open scoped IsMulCommutative
-
-theorem octFix_count : octFixCount (tT 1) (tD 1) = 2 ^ 24 :=
-  Certificates.certificate3176.1
-
-theorem octFixTest_true {n : ℕ} (hn : n < 2 ^ 24) :
-    octFixTest (tT 1) (tD 1) n = true := by
-  have h : ((Finset.range (2 ^ 24)).filter fun n => octFixTest (tT 1) (tD 1) n = true).card =
-      2 ^ 24 :=
-    (zero_add _).symm.trans ((countBelow_eq _ _ _).symm.trans octFix_count)
-  exact Finset.card_filter_eq_iff.1 (h.trans (Finset.card_range _).symm) n (Finset.mem_range.2 hn)
 
 theorem pauliQ_false_split (A D : ℕ) :
     pauliQ (false, A, D) = pauliQ (false, A, 0) * pauliQ (false, 0, D) :=
@@ -77,7 +68,7 @@ theorem conjQ_one_eq_of_coordOf
       ((AxisCount.toD_mod_4096 _).trans (congrArg Prod.snd h3))
   have hn1 : (A + 2 ^ 12 * D) % 2 ^ 12 = A := by omega
   have hn2 : (A + 2 ^ 12 * D) / 2 ^ 12 % 2 ^ 12 = D := by omega
-  have ht := octFixTest_true (n := A + 2 ^ 12 * D) (by omega)
+  have ht := CertificateChecks.OctFix.octFixTest_true (n := A + 2 ^ 12 * D) (by omega)
   simp only [octFixTest, hn1, hn2, native_Pauli_mul, ha, hd, beq_self_eq_true, Bool.and_self,
     Bool.not_true, Bool.false_or, Bool.not_eq_true'] at ht
   have hpe : pauliQ (Model.Pauli.mul (tT 1)[A]! (tD 1)[D]!) = pauliQ (false, A, D) :=
@@ -149,17 +140,6 @@ theorem mem_ker_octA_iff
     exact (congrArg (repVis (cosetRep 1) : Additive VisMod →ₗ[ZMod 2] Additive VisMod) hv).trans
       ((repVis_apply _ _).trans ((congrArg (fun y : rhoQvis =>
         Additive.ofMul (QuotientGroup.mk y : VisMod)) h1).trans hv.symm))
-
-theorem classRep_zero_eq_cosetRep_one
-    : classRep 0 = cosetRep 1 := by
-  have hq : qOfEnc 0 = 1 := pauliQ_false_zero
-  rw [classRep, classEnc_zero, cosetElt, hq, rhoGvis_one, mul_one]
-
-theorem ncard_qmatClass_cosetRep_one :
-    (qmatClass (cosetRep 1)).ncard = 256 := by
-  have h := ncard_qmatClass_classRep (k := 0) (by norm_num)
-  rw [classRep_zero_eq_cosetRep_one, classSize_eq 0 (by norm_num)] at h
-  exact h
 
 theorem natCard_octU :
     Nat.card (rhoQvis ⊓ Subgroup.centralizer {cosetRep 1} : Subgroup Gvis) = 2 ^ 17 := by
@@ -271,8 +251,6 @@ theorem isShortCoord_qP_three_sixty :
     Certificates.certificate3176.2
   rw [e] at h
   exact h
-
-theorem tStar_mem_shortInv' : tStar ∈ shortInv := ⟨rStar, isShortCoord_rStar, rfl⟩
 
 theorem exists_conj_cosetRep_one_tStar :
     ∃ g ∈ Gmat, g * (cosetRep 1 : SpaceB ≃ₗ[ℚ] SpaceB) * g⁻¹ = tStar := by

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront11
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFour
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -28,7 +29,7 @@ private theorem s15_Thirteen_fix_of_stab {U : Type} [CommGroup U] [Finite U]
     {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hord : orderOf φ = p) :
     W ≤ fixV (Subgroup.zpowers φ) := by
   intro w hw
-  rw [mem_fixV_zpowers]
+  rw [ASVolI.ChH.mem_fixV_zpowers]
   by_contra hne
   have hHle : Subgroup.zpowers φ ≤ stabSub W := Subgroup.zpowers_le.mpr hφW
   have hHcard : Nat.card (Subgroup.zpowers φ) = p := by rw [Nat.card_zpowers, hord]
@@ -137,7 +138,7 @@ private noncomputable def psiStar13 (D : Data G) {V₀ V L : Subgroup G} (h : Hy
     (hV : IsElemAbelian 2 V) : ↥D.M →* MulAut (vStar D.M V₀ V hV L) :=
   (actTil (v1Sub D.M V₀ V hV L) V hV).comp
     (Subgroup.inclusion (le_stabTil h.hyp151.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub h.hyp151.hyp125 hV)))
+      (s15_LP_le_normalizer_v1Sub h.hyp151.hyp125 hV)))
 
 private theorem psiStar13_range (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V₀ V L)
     (hV : IsElemAbelian 2 V) :
@@ -162,7 +163,7 @@ private theorem psiStar13_ker (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D
   constructor
   · intro hm
     refine ⟨m.2, le_stabTil h.hyp151.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub h.hyp151.hyp125 hV) m.2, ?_⟩
+      (s15_LP_le_normalizer_v1Sub h.hyp151.hyp125 hV) m.2, ?_⟩
     change psiStar13 D h hV m = 1
     exact hm
   · rintro ⟨-, hstab, hact⟩
@@ -205,26 +206,6 @@ private noncomputable def phi13 (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154
       rw [← fifteen_two_cent D h1217 h.hyp151 hV]
       exact psiBarStar13_ker D h hV)
 
-private theorem openPRank_map_mulEquiv13 {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (e : X ≃* Y) (p : ℕ) (H : Subgroup X) :
-    CFSG.Open.pRank p (H.map e.toMonoidHom) = CFSG.Open.pRank p H := by
-  have h1 := CFSG.pRank_congr_of_mulEquiv
-    (Subgroup.equivMapOfInjective H e.toMonoidHom e.injective) p
-  simp only [CFSG.SectionRank.pRank_coe_eq_openPRank] at h1
-  exact h1.symm
-
-theorem s15_Thirteen_k_cases (D : Data G) : D.k = 1 ∨ D.k = 2 := by
-  unfold Data.k RankThreeUC.kParam
-  split_ifs
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-theorem s15_Thirteen_k_eq_one_of_three_mem (D : Data G) (hSg : UC6S846.SigmaStd D)
-    (h1219 : D.sig = D.sig1) (h3 : 3 ∈ D.sig) : D.k = 1 := by
-  have hsp := hSg.sig1_sp 3 (h1219 ▸ h3)
-  unfold Data.k RankThreeUC.kParam
-  rw [ite_eq_left hsp]
-
 theorem s15_Thirteen_mbar_primes (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     (h : Hyp154 D V₀ V L) (hV : IsElemAbelian 2 V) (hL : barSub V₀ V hV L ≠ ⊥)
     [((F11.CTilde D.M V₀ V).subgroupOf D.M).Normal]
@@ -256,7 +237,7 @@ theorem s15_Thirteen_mbar_primes (D : Data G) (h1217 : R1217 D) {V₀ V L : Subg
           (⊤ : Subgroup ↥(Mbar D.M (v1Sub D.M V₀ V hV L) V hV)) =
         CFSG.Open.pRank p (⊤ : Subgroup (F11.MBar11 D.M V₀ V)) := by
       rw [← hmap]
-      exact openPRank_map_mulEquiv13 (phi13 D h hV h1217) p
+      exact openPRank_map_mulEquiv (phi13 D h hV h1217) p
         (⊤ : Subgroup (F11.MBar11 D.M V₀ V))
     have hpM' : 1 ≤ CFSG.Open.pRank p (⊤ : Subgroup (F11.MBar11 D.M V₀ V)) := by
       rw [← CFSG.SectionRank.pRank_coe_eq_openPRank p
@@ -288,7 +269,7 @@ theorem s15_Thirteen_mbar_primes (D : Data G) (h1217 : R1217 D) {V₀ V L : Subg
     obtain ⟨-, hsup⟩ := fifteen_two_directSum D h1217 h.hyp151 hV hL
     have hsq : ∀ a : vStar D.M V₀ V hV L, a * a = 1 := fun a => by
       rw [← pow_two]
-      exact s15_Infra_vtil_sq_eq_one _ V hV a
+      exact s15_LP_vtil_sq_eq_one _ V hV a
     have hpg : ∀ Z : Subgroup (vStar D.M V₀ V hV L), IsPGroup 2 Z := fun Z =>
       isPGroup_two_of_sq_eq_one fun a => Subtype.ext (by simpa [pow_two] using hsq a.1)
     have hcard : ∀ Z ∈ wStarConj D.M V₀ V hV L, Nat.card Z = 4 := fun Z hZ => by
@@ -317,7 +298,7 @@ theorem s15_Thirteen_gamma_two (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : 
   by_cases h7 : 7 ≤ s15 D.M V₀ V hV L
   · exact Or.inl (s15_Thirteen_k_of_large_s D hSg h1219 h1217 h1110 h127 h hV hL hγ h7)
   · by_cases h3 : 3 ∈ D.sig
-    · exact Or.inl (s15_Thirteen_k_eq_one_of_three_mem D hSg h1219 h3)
+    · exact Or.inl (s16c13beta_main_k_eq_one D hSg h1219 h3)
     · right
       obtain ⟨p, hp⟩ := hSg.nonempty
       have hpp := D.sig_prime p hp

@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.List.GetD
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalSimpleDefs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalSimple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -118,7 +119,7 @@ theorem sound [DecidableEq G] (c : PSimple) (g1 g2 z : G) (h : c.check g1 g2 z =
     rw [← hkz]
     exact hall c.kz
   have hord : orderOf ((c.elems g1 g2).getD c.k3 1) = 3 := orderOf_eq_prime hk3p hk3n
-  exact ⟨hA, hB, hz, three_dvd_card_of_orderOf_three (hall c.k3) hord⟩
+  exact ⟨hA, hB, hz, three_dvd_card_of_orderOf (hall c.k3) hord⟩
 
 end PSimple
 

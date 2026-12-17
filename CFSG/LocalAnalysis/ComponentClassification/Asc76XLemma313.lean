@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem1
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +34,7 @@ theorem adj_conj {Ω : Set (Subgroup G)} (hΩinv : ∀ K ∈ Ω, ∀ g : G, righ
   · have := congrArg (rightConjugate · g⁻¹) h'
     simpa only [rightConjugate_mul, mul_inv_cancel, rightConjugate_one] using this
   · rw [mem_rightConjugate_iff] at hx
-    exact mem_normalizer_rightConjugate_iff.mpr (hle hx)
+    exact Sec5.mem_normalizer_rightConjugate.mpr (hle hx)
 
 theorem reach_conj {Ω : Set (Subgroup G)} (hΩinv : ∀ K ∈ Ω, ∀ g : G, rightConjugate K g ∈ Ω)
     {K J : Subgroup G} (h : reach Ω K J) (g : G) :
@@ -137,13 +144,13 @@ theorem reach_of_fourGroup (hΩ : Sec3Setting Ω) (h22 : Lemma22Four) {K J₁ E 
   have hYM : Y ≤ M := sSup_le fun J hJ => hΩ.le_compStab h22 hJ₁ hJ
   have hMY := hΩ.compStab_le_normalizer h22 hJ₁
   have hE2 : IsPGroup 2 E := IsPGroup.of_card (n := 2) (by rw [hE4]; norm_num)
-  obtain ⟨P, hP, hEP⟩ := exists_isSylowOf_le hstab hE2
+  obtain ⟨P, hP, hEP⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hstab hE2
   have hP2 : IsPGroup 2 P := IsPGroup.of_card (isSylowOf_iff_card.mp hP).2
   have hPY : IsSylowOf 2 (P ⊓ Y) Y := isSylowOf_inf hYM hMY hP
   obtain ⟨T₀, hT₀⟩ := Sec3Setting.exists_sylow J₁
   have hT₀' := isSylowOf_iff_card.mp hT₀
   have hT₀Y : T₀ ≤ Y := hT₀'.1.trans (le_sSup (Relation.ReflTransGen.refl : reach Ω J₁ J₁))
-  obtain ⟨S₀, hS₀, hT₀S₀⟩ := exists_isSylowOf_le hT₀Y (IsPGroup.of_card hT₀'.2)
+  obtain ⟨S₀, hS₀, hT₀S₀⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hT₀Y (IsPGroup.of_card hT₀'.2)
   obtain ⟨y, hyY, hS₀y⟩ := exists_conj_of_isSylowOf hPY hS₀
   set T₁ := rightConjugate T₀ y⁻¹ with hT₁def
   have hT₁P : T₁ ≤ P := by
@@ -158,12 +165,12 @@ theorem reach_of_fourGroup (hΩ : Sec3Setting Ω) (h22 : Lemma22Four) {K J₁ E 
   have hJ₁'Ω : J₁' ∈ Ω := hΩ.conj_mem J₁ hJ₁ y⁻¹
   have hreach : reach Ω J₁ J₁' :=
     hΩ.reach_of_mem_compStab h22 hJ₁ Relation.ReflTransGen.refl (hYM (inv_mem hyY))
-  have hT₁ : IsSylowOf 2 T₁ J₁' := isSylowOf_rightConjugate hT₀ y⁻¹
+  have hT₁ : IsSylowOf 2 T₁ J₁' := RankTwoSporadic.J2End.isSylowOf_conj hT₀ y⁻¹
   have hT₁2 : IsPGroup 2 T₁ := IsPGroup.of_card (isSylowOf_iff_card.mp hT₁).2
   have hcomm : ∀ g ∈ P, rightConjugate T₁ g ≠ T₁ → ⁅T₁, rightConjugate T₁ g⁆ = ⊥ := by
     intro g hg hne
     refine hΩ.commute_of_sylow hP2 hJ₁'Ω (hΩ.conj_mem _ hJ₁'Ω g) hT₁
-      (isSylowOf_rightConjugate hT₁ g) hT₁P (fun x hx => ?_) (Ne.symm hne)
+      (RankTwoSporadic.J2End.isSylowOf_conj hT₁ g) hT₁P (fun x hx => ?_) (Ne.symm hne)
     rw [mem_rightConjugate_iff] at hx
     have h1 := hT₁P hx
     have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
@@ -234,13 +241,6 @@ theorem reach_of_sylow_le (hM : MinCounter Ω) (h22 : Lemma22Four) {K R S J T : 
     exact orderOf_dvd_natCard _ (mem_inf.mpr ⟨(isSylowOf_iff_card.mp hT).1 hx, hTN hx⟩)
   exact Relation.ReflTransGen.single (hΩ.adj_of_even h22 hK hJ hJK heven)
 
-omit [Finite G] in
-theorem orderOf_conj' (g x : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  have hsc : SemiconjBy g (g⁻¹ * x * g) x := by
-    simp only [SemiconjBy]
-    group
-  exact SemiconjBy.orderOf_eq g hsc
-
 theorem strongClosed_gammaSet (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : BenderFacts)
     {K R S : Subgroup G} (hK : K ∈ Ω) (hR : IsSylowOf 2 R K) (hS : IsSylowOf 2 S ⊤)
     (hRS : R ≤ S) (hSgood : IsSylowOf 2 (S ⊓ sSup (perp Ω K)) (sSup (perp Ω K)))
@@ -256,7 +256,7 @@ theorem strongClosed_gammaSet (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : Ben
     intro s hs
     show reach Ω K (rightConjugate K s)
     refine hM.reach_of_sylow_le h22 hK hR hS2 hRS (hΩ.conj_mem K hK s)
-      (isSylowOf_rightConjugate hR s) (fun x hx => ?_)
+      (RankTwoSporadic.J2End.isSylowOf_conj hR s) (fun x hx => ?_)
     rw [mem_rightConjugate_iff] at hx
     have h1 := hRS hx
     have : x = s⁻¹ * (s * x * s⁻¹) * s := by group
@@ -289,7 +289,7 @@ theorem strongClosed_gammaSet (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : Ben
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
   set t := g⁻¹ * y ^ (2 ^ n) * g with htdef
   have hto : orderOf t = 2 := by
-    rw [htdef, orderOf_conj', orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero)
+    rw [htdef, orderOf_kconj, orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero)
       (hm ▸ pow_dvd_pow 2 (Nat.le_succ n)), hm, pow_succ, Nat.mul_div_cancel_left _
       (pow_pos two_pos n)]
   have ht1 : t ≠ 1 := fun h => by rw [h, orderOf_one] at hto; exact absurd hto (by decide)
@@ -338,9 +338,9 @@ theorem strongClosed_gammaSet (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : Ben
     obtain ⟨i, hi⟩ := hR2 ⟨r, hr⟩
     have hi' : r ^ (2 ^ i) = 1 := by simpa using congrArg Subtype.val hi
     have htK : t ∈ normalizer (K : Set G) :=
-      hΩ.normalizer_le_normalizer hK (isPGroup_zpowers_of_two_element hi')
-        (zpowers_ne_bot_of_ne_one' hr1) ((zpowers_le).mpr (hR'.1 hr))
-        (mem_normalizer_zpowers_of_commute hrt.symm)
+      hΩ.normalizer_le_normalizer hK (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hi')
+        (zpowers_ne_bot_of_ne_one hr1) ((zpowers_le).mpr (hR'.1 hr))
+        (normalizer_zpowers_of_commute hrt.symm)
     have hJperp : J ∈ perp Ω K :=
       ⟨hJΩ, even_card_of_two_element (mem_inf.mpr ⟨htJ, htK⟩) ht1 htsq⟩
     exact key (hM.isSylowOf_inf_of_mem_perp h22 hB hK hSgood hJperp hSJ1)
@@ -365,13 +365,13 @@ theorem strongClosed_gammaSet (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : Ben
         rw [e, htt, one_mul, inv_one, mul_one] at h2
         exact h2
     have hP2 : IsPGroup 2 ↥(zpowers t ⊔ (R ⊓ Rt)) :=
-      (isPGroup_zpowers_of_two_element htsq).to_sup_of_normal_right' (hR2.to_le inf_le_left)
+      (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two htsq).to_sup_of_normal_right' (hR2.to_le inf_le_left)
         ((zpowers_le).mpr htD)
-    have hc := inf_center_ne_bot' hP2 le_sup_right
+    have hc := inf_center_ne_bot hP2 le_sup_right
       (sup_le ((zpowers_le).mpr htD) le_normalizer) hD
     obtain ⟨⟨d, hd⟩, hd1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hc
     obtain ⟨hdD, hdP⟩ := mem_inf.mp hd
-    have hdt := mem_centralizer_iff.mp (mem_inf.mp hdP).2 t (mem_sup_left (mem_zpowers t))
+    have hdt := mem_centralizer_iff.mp (mem_inf.mp hdP).2 t (Subgroup.mem_sup_left (mem_zpowers t))
     exact hd1 (Subtype.ext (hCRt d (mem_inf.mp hdD).1 hdt.symm))
   have hRtS : Rt ≤ S := fun x hx => by
     rw [hRtdef, mem_rightConjugate_iff] at hx
@@ -383,7 +383,7 @@ theorem strongClosed_gammaSet (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : Ben
     have : R ⊓ Rt = R := by rw [← h, inf_idem]
     rw [← this, hRRt])
   have hcomm := hΩ.commute_of_sylow hS2 hK (hΩ.conj_mem K hK t) hR
-    (isSylowOf_rightConjugate hR t) hRS hRtS hRne
+    (RankTwoSporadic.J2End.isSylowOf_conj hR t) hRS hRtS hRne
   have hreachJ : reach Ω (rightConjugate K g) J := reach_conj hΩ.conj_mem hJ₁reach g
   have hinvH : ∀ r ∈ R, r ^ 2 = 1 → g * r * g⁻¹ ∈ H := by
     intro r hr hr2
@@ -428,7 +428,7 @@ theorem strongClosed_gammaSet (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : Ben
     show reach Ω K (rightConjugate K (g * r * g⁻¹))
     convert h2 using 2
     group
-  obtain ⟨E, hER, hE, hE4⟩ := exists_fourGroup_le (hΩ.rank K hK R hR).1
+  obtain ⟨E, hER, hE, hE4⟩ := AS76b.exists_elemAbelian_four (hΩ.rank K hK R hR).1
   have hEstab : E ≤ hΩ.compStab h22 (hΩ.conj_mem K hK g) := by
     intro e he
     show reach Ω (rightConjugate K g) (rightConjugate (rightConjugate K g) e)
@@ -457,8 +457,8 @@ theorem fusionGen_le_compStab (hM : MinCounter Ω) (h22 : Lemma22Four) {K R S : 
     rw [this, h]
     group)
   have hJ₂J₁ : J₂ = rightConjugate J₁ g :=
-    hΩ.eq_of_pGroup_le hJ₂ (hΩ.conj_mem J₁ hJ₁ g) (isPGroup_zpowers_of_two_element hk')
-      (zpowers_ne_bot_of_ne_one' hy1) ((zpowers_le).mpr (hT₂'.1 hxT₂)) ((zpowers_le).mpr (by
+    hΩ.eq_of_pGroup_le hJ₂ (hΩ.conj_mem J₁ hJ₁ g) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk')
+      (zpowers_ne_bot_of_ne_one hy1) ((zpowers_le).mpr (hT₂'.1 hxT₂)) ((zpowers_le).mpr (by
         rw [mem_rightConjugate_iff]
         simpa [mul_assoc] using hT₁'.1 hxT₁))
   have h₁ := hM.reach_of_sylow_le h22 hK hR hS2 hRS hJ₁ hT₁ hT₁S
@@ -479,8 +479,8 @@ theorem conc4_of_isSzOrU3 (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : BenderF
     rw [← hΩ.perfect K hK]
     refine (closure_le _).mpr fun x hx => ?_
     obtain ⟨hxK, i, hxi⟩ := hx
-    obtain ⟨S', hS', hxS'⟩ := exists_isSylowOf_le ((zpowers_le).mpr hxK)
-      (isPGroup_zpowers_of_two_element hxi)
+    obtain ⟨S', hS', hxS'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge ((zpowers_le).mpr hxK)
+      (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hxi)
     obtain ⟨k, -, hk⟩ := exists_conj_of_isSylowOf hR hS'
     have hx' : x ∈ rightConjugate R k := hk ▸ hxS' (mem_zpowers x)
     rw [mem_rightConjugate_iff] at hx'
@@ -497,7 +497,7 @@ theorem conc4_of_isSzOrU3 (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : BenderF
     simpa [mul_assoc] using h1
   rw [hN] at hsz hRsyl
   have hO : CFSG.Assembly.oddCore ↥(⊤ : Subgroup G) = ⊥ := by
-    have h1 := oddCore_map_mulEquiv' (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G)
+    have h1 := ABGTheoremB.Setting.oddCore_map_mulEquiv_aux (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G)
     have h2 : CFSG.oddCore G = ⊥ := hΩ.oddCore
     rw [h2, map_eq_bot_iff_of_injective _ Subgroup.topEquiv.injective] at h1
     exact h1
@@ -562,7 +562,7 @@ theorem lemma313 (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : BenderFacts)
     exact IsPGroup.of_card (isSylowOf_iff_card.mp hT).2
   have hΔinv : ∀ T ∈ sylowSet Ω, ∀ g : G, rightConjugate T g ∈ sylowSet Ω := by
     rintro T ⟨L, hL, hT⟩ g
-    exact ⟨rightConjugate L g, hΩ.conj_mem L hL g, isSylowOf_rightConjugate hT g⟩
+    exact ⟨rightConjugate L g, hΩ.conj_mem L hL g, RankTwoSporadic.J2End.isSylowOf_conj hT g⟩
   have hΔcomm : ∀ T₁ ∈ sylowSet Ω, ∀ T₂ ∈ sylowSet Ω, T₁ ≤ S → T₂ ≤ S → T₁ ≠ T₂ →
       ⁅T₁, T₂⁆ = ⊥ := by
     rintro T₁ ⟨L₁, hL₁, hT₁⟩ T₂ ⟨L₂, hL₂, hT₂⟩ h₁ h₂ hne

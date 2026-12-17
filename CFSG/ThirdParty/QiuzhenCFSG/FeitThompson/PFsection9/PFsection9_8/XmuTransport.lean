@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8.Conjugation
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Fintype.Card
 
 namespace CFSG
 end CFSG
@@ -918,7 +920,7 @@ public theorem
     exact theorem_9_H0C_le_ambientDerived_of_source_sec9
       M MF U W1 W2 H0 C q h92 hH0MF hCcent
   have hDleM : ambientDerivedSubgroup M ≤ M :=
-    section12_ambientDerivedSubgroup_le (E := M)
+    section15_ambientDerived_le (M := M)
   have hH0CleM : H0C ≤ M := hH0CleD.trans hDleM
   let w0M : M := ⟨(w0 : G), hW1M w0.property⟩
   have hconjH0C : ∀ h : H0C, (w0 : G) * (h : G) * (w0 : G)⁻¹ ∈ H0C := by
@@ -1285,7 +1287,7 @@ public theorem H0CLinearCandidateXmu_ordered_generator_source_conjugation_core_s
     dsimp [HC]
     exact (theorem_9_8_HC_le_ambientDerived_of_case_a_sec9
       M MF U W1 W2 H0 C p q a hcase).trans
-      (section12_ambientDerivedSubgroup_le (E := M))
+      (section15_ambientDerived_le (M := M))
   have hHCnormal : HCm.Normal := by
     dsimp [HCm, HC]
     exact theorem_9_8_HC_normal_M_of_case_a_sec9
@@ -1989,108 +1991,6 @@ public theorem H0CLinearCandidateXmu_transported_orbit_W1_data_source_core_sec9
         hψformula hcase hBarU
   exact ⟨hfinalInjective, hW1Inertia⟩
 
-public theorem H0CLinearCandidateXmu_transported_raw_data_source_core_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C : Subgroup G)
-    (p q a aρ ubar : ℕ)
-    (ψHC : H0CLinearCandidateXthetaRawIndex_sec9.{u} p q →
-      Section1.ClassFunction ((MF ⊔ C : Subgroup G)))
-    [hnormalH0 : (H0.subgroupOf MF).Normal]
-    [hcomm : IsMulCommutative (MF ⧸ H0.subgroupOf MF)]
-    (H : Fin q → Subgroup (MF ⧸ H0.subgroupOf MF))
-    (hHcard : ∀ i, Nat.card (H i) = p)
-    (hHnorm : ∀ i, quotientSubgroupNormalizedBy MF H0 U (H i))
-    (hHindep : iSupIndep H)
-    (hHsup : iSup H = ⊤)
-    [hnormalC : (C.subgroupOf U).Normal]
-    (ρ : ∀ i, (U ⧸ C.subgroupOf U) →* MulAut (H i))
-    (hρcyc : ∀ i, IsCyclic (ρ i).range)
-    (hρcard : ∀ i, Nat.card (ρ i).range = aρ)
-    (hρaction :
-      ∀ i, ∀ x : U ⧸ C.subgroupOf U,
-        ∀ u : U, QuotientGroup.mk' (C.subgroupOf U) u = x →
-          ∃ hconjMF : ∀ h : MF, (u : G)⁻¹ * (h : G) * (u : G) ∈ MF,
-            ∀ h : MF, ∀ hhQ : QuotientGroup.mk' (H0.subgroupOf MF) h ∈ H i,
-              (ρ i x ⟨QuotientGroup.mk' (H0.subgroupOf MF) h, hhQ⟩ :
-                  MF ⧸ H0.subgroupOf MF) =
-                QuotientGroup.mk' (H0.subgroupOf MF)
-                  ⟨(u : G)⁻¹ * (h : G) * (u : G), hconjMF h⟩)
-    (hρker :
-      ∀ i, ∀ x : U ⧸ C.subgroupOf U,
-        ρ i x = 1 ↔
-          ∀ u : U, QuotientGroup.mk' (C.subgroupOf U) u = x →
-            quotientSubgroupCentralizedByElement MF H0 (H i) (u : G))
-    (hconj : ∃ hqpos : 0 < q,
-      ∀ i : Fin q,
-        ∃ w : W1,
-          quotientSubgroupConjugateByElement MF H0 (H ⟨0, hqpos⟩) (H i) (w : G))
-    (horderedXmu : H0COrderedXmuCoordinateData_sec9 MF U W1 H0 C q aρ H ρ)
-    [hnormalH0C : ((H0 ⊔ C).subgroupOf (MF ⊔ C)).Normal]
-    (hH0CinfMF : (H0 ⊔ C) ⊓ MF = H0)
-    (hsup : ((H0 ⊔ C).subgroupOf (MF ⊔ C)) ⊔
-      MF.subgroupOf (MF ⊔ C) = ⊤) :
-    (ψHC =
-        (let κ : Type u := H0CLinearCandidateXthetaRawIndex_sec9.{u} p q
-         let HC : Subgroup G := MF ⊔ C
-         let H0C : Subgroup G := H0 ⊔ C
-         let hMFHC : MF ≤ HC := le_sup_left
-         let e : (MF ⧸ H0.subgroupOf MF) ≃*
-             (HC ⧸ H0C.subgroupOf HC) :=
-           quotientInfSupEquiv_sec9 MF H0 HC H0C hMFHC hH0CinfMF hsup
-         let θH : κ → (MF ⧸ H0.subgroupOf MF) →* ℂˣ :=
-           fun f =>
-             componentProductLinearCharacter_sec9 p q H hHcard hHindep hHsup
-               f.down
-         let θHC : κ → (HC ⧸ H0C.subgroupOf HC) →* ℂˣ :=
-           fun f => (θH f).comp e.symm.toMonoidHom
-         fun f => Section1.quotientCharacterInflation H0C HC (θHC f))) →
-    case_9_7_a_data M MF U W1 W2 H0 C p q a →
-      quotientBarUCardinality U C ubar →
-        let κ : Type u := H0CLinearCandidateXthetaRawIndex_sec9.{u} p q
-        let Dm : Subgroup M := (ambientDerivedSubgroup M).subgroupOf M
-        let HCm : Subgroup M := (MF ⊔ C).subgroupOf M
-        let HCD : Subgroup Dm := HCm.subgroupOf Dm
-        let instAction : MulAction (U ⧸ C.subgroupOf U) κ :=
-          rawCoordinateMulAction_sec9 p q H hHcard ρ
-        letI : MulAction (U ⧸ C.subgroupOf U) κ := instAction
-        let ι : Type u := Quotient (MulAction.orbitRel (U ⧸ C.subgroupOf U) κ)
-        let instFintypeι : Fintype ι := Fintype.ofFinite ι
-        let instDecidableEqι : DecidableEq ι := Classical.decEq ι
-        letI : Fintype ι := instFintypeι
-        letI : DecidableEq ι := instDecidableEqι
-        let orbit : κ → ι := fun k => Quotient.mk'' k
-        let ψ : ι → Section1.ClassFunction HCm :=
-          fun i => Section1.subgroupOfClassFunction (ψHC (Quotient.out i))
-        let θ : ι → Section1.ClassFunction Dm :=
-          fun i =>
-            Section1.inducedCF HCD
-              (Section1.subgroupOfClassFunction (ψ i))
-        H0CLinearCandidateXmuTransportedRawData_sec9 M W1 p κ ι orbit θ := by
-  classical
-  intro hψformula hcase hBarU
-  let κ : Type u := H0CLinearCandidateXthetaRawIndex_sec9.{u} p q
-  let Dm : Subgroup M := (ambientDerivedSubgroup M).subgroupOf M
-  let HCm : Subgroup M := (MF ⊔ C).subgroupOf M
-  let HCD : Subgroup Dm := HCm.subgroupOf Dm
-  let instAction : MulAction (U ⧸ C.subgroupOf U) κ :=
-    rawCoordinateMulAction_sec9 p q H hHcard ρ
-  let : MulAction (U ⧸ C.subgroupOf U) κ := instAction
-  let ι : Type u := Quotient (MulAction.orbitRel (U ⧸ C.subgroupOf U) κ)
-  let instFintypeι : Fintype ι := Fintype.ofFinite ι
-  let instDecidableEqι : DecidableEq ι := Classical.decEq ι
-  let : Fintype ι := instFintypeι
-  let : DecidableEq ι := instDecidableEqι
-  let orbit : κ → ι := fun k => Quotient.mk'' k
-  let ψ : ι → Section1.ClassFunction HCm :=
-    fun i => Section1.subgroupOfClassFunction (ψHC (Quotient.out i))
-  let θ : ι → Section1.ClassFunction Dm :=
-    fun i => Section1.inducedCF HCD (Section1.subgroupOfClassFunction (ψ i))
-  simpa [κ, Dm, HCm, HCD, instAction, orbit, ψ, θ] using
-    H0CLinearCandidateXmu_transported_orbit_W1_data_source_core_sec9
-      M MF U W1 W2 H0 C p q a aρ ubar ψHC H hHcard hHnorm hHindep hHsup
-      ρ hρcyc hρcard hρaction hρker hconj horderedXmu hH0CinfMF hsup
-      hψformula hcase hBarU
-
 public theorem H0CLinearCandidateXmu_transported_final_image_source_core_sec9
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     (M MF U W1 W2 H0 C : Subgroup G)
@@ -2190,7 +2090,7 @@ public theorem H0CLinearCandidateXmu_transported_final_image_source_core_sec9
   let orbit : κ → ι := fun k => Quotient.mk'' k
   have htransport :
       H0CLinearCandidateXmuTransportedRawData_sec9 M W1 p κ ι orbit θ :=
-    H0CLinearCandidateXmu_transported_raw_data_source_core_sec9
+    H0CLinearCandidateXmu_transported_orbit_W1_data_source_core_sec9
       M MF U W1 W2 H0 C p q a aρ ubar ψHC H hHcard hHnorm hHindep hHsup
       ρ hρcyc hρcard hρaction hρker hconj horderedXmu hH0CinfMF hsup
       hψformula hcase hBarU
@@ -2452,7 +2352,7 @@ public theorem H0CLinearCandidateXmu_transported_residual_data_source_core_sec9
   let orbit : κ → ι := fun k => Quotient.mk'' k
   have htransport :
       H0CLinearCandidateXmuTransportedRawData_sec9 M W1 p κ ι orbit θ :=
-    H0CLinearCandidateXmu_transported_raw_data_source_core_sec9
+    H0CLinearCandidateXmu_transported_orbit_W1_data_source_core_sec9
       M MF U W1 W2 H0 C p q a aρ ubar ψHC H hHcard hHnorm hHindep hHsup
       ρ hρcyc hρcard hρaction hρker hconj horderedXmu hH0CinfMF hsup
       hψformula hcase hBarU
@@ -3011,7 +2911,7 @@ public theorem theorem_9_8_H0C_linear_candidate_Xmu_Dmu_source_core_sec9
     have hcount_eq : ((p - 1) ^ q) / u = p - 1 := by
       have hdiv_eq : Fintype.card ι = ((p - 1) ^ q) / u :=
         card_eq_div_of_left_mul_card_eq_sec9
-        (quotientBarUCardinality_pos_sec9 U C u hBarU) hθcard
+        (quotientBarUCardinality_card_pos_sec9 U C u hBarU) hθcard
       exact hdiv_eq.symm.trans hcard_univ
     exact theorem_9_8_H0C_linear_candidate_count_ne_core_sec9
       M MF U W1 W2 H0 C p q a u hcase hBarU hcount_eq

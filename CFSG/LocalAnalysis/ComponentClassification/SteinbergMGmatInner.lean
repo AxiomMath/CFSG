@@ -32,9 +32,6 @@ theorem gmat_mem_zpowers_xGmat_iff {g : Gmat} :
   · rintro ⟨k, hk⟩
     exact ⟨k, Subtype.ext hk⟩
 
-theorem gmat_orderOf_xGmat : orderOf xGmat = 2 :=
-  (Subgroup.orderOf_coe xGmat).symm.trans orderOf_xmat
-
 theorem gmat_Qmat_le_Gmat : Qmat ≤ Gmat :=
   Qmat_le_Hmat.trans Hmat_le_Gmat
 
@@ -54,7 +51,7 @@ theorem gmat_Qmat_normal : ((Qmat.subgroupOf Gmat).subgroupOf (cent xGmat)).Norm
   exact Subgroup.mem_subgroupOf.1 h
 
 theorem gmat_isExtraspecial_Qmat : IsExtraspecialPGroup 2 (Qmat.subgroupOf Gmat) :=
-  IsExtraspecialPGroup.of_mulEquiv
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
     ((Subgroup.subgroupOfEquivOfLe Qmat_le_Hmat).trans
       (Subgroup.subgroupOfEquivOfLe gmat_Qmat_le_Gmat).symm)
     isExtraspecialPGroup_rhoQvis
@@ -135,7 +132,7 @@ theorem gmatOddCocode_relation :
 theorem gmat_automorphisms_inner
     (hautH : ∀ β : MulAut Hmat, ∃ h : Hmat, β = MulAut.conj h) :
     ∀ α : MulAut Gmat, ∃ g : Gmat, α = MulAut.conj g :=
-  global_inner_of_centralizer gmat_orderOf_xGmat gmat_Qmat_le_cent gmat_Qmat_normal
+  global_inner_of_centralizer Existence.orderOf_xGmat gmat_Qmat_le_cent gmat_Qmat_normal
     gmat_isExtraspecial_Qmat gmat_center_Qmat gmat_cent_inf_centralizer_Qmat gmat_action_kernel
     (inner_of_equiv centGmatEquiv hautH) gmat_conj_xGmat_mem gmat_conj_xGmat_not_mem
     gmat_closure_cent_tau gmatOddCocode_mem_cent gmatOddCocode_relation

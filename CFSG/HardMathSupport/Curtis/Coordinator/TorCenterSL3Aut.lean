@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Center
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Diag
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -49,21 +51,9 @@ theorem eq_one_of_apply_eq_inv {G : Type*} [Group G] {β : MulAut G} {k : ℕ} (
   calc h = h ^ 3 * (h ^ 2)⁻¹ := by group
     _ = 1 := by rw [h3, h2]; simp
 
-theorem pow_three_of_mem_scalars {z : SpecialLinearGroup (Fin 3) K} (hz : z ∈ scalars 3 K) :
-    z ^ 3 = 1 := by
-  obtain ⟨c, hc, hzc⟩ := mem_scalars.mp hz
-  have hc3 : ((c : K)) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-  have key : (z : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
-    rw [hzc, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, smul_pow, one_pow, hc3,
-      one_smul]
-  refine Subtype.ext ?_
-  show (z : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1
-  exact key
-
 theorem mem_scalars_cases [Finite K] {z w : SpecialLinearGroup (Fin 3) K} (hz : z ∈ scalars 3 K)
     (hw : w ∈ scalars 3 K) (hz1 : z ≠ 1) : w = 1 ∨ w = z ∨ w = z⁻¹ := by
-  have hz3 := pow_three_of_mem_scalars hz
+  have hz3 := GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hz
   have hord : orderOf z = 3 := orderOf_eq_prime hz3 hz1
   have hle : Subgroup.zpowers z ≤ scalars 3 K := by
     rw [Subgroup.zpowers_le]; exact hz
@@ -97,7 +87,7 @@ theorem aut_fixes_scalars [Finite K] {β : MulAut (SpecialLinearGroup (Fin 3) K)
   rcases mem_scalars_cases hz hβz hz1 with h | h | h
   · exact absurd (β.injective (by rw [h, map_one])) hz1
   · exact h
-  · exact absurd (eq_one_of_apply_eq_inv hβ (pow_three_of_mem_scalars hz) h) hz1
+  · exact absurd (eq_one_of_apply_eq_inv hβ (GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hz) h) hz1
 
 theorem aut_apply_eq_scalar_smul [Finite K] {ω : K} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
     {s : SpecialLinearGroup (Fin 3) K} {b : Fin 3 → Fin 3 → K} (hb : LinearIndependent K b)
@@ -192,7 +182,7 @@ theorem aut_apply_eq_scalar_smul [Finite K] {ω : K} (hω1 : ω ≠ 1) (hω3 : �
     have hsinv : ∀ (i : Fin 3) (d : K), d ≠ 0 → (s : Matrix (Fin 3) (Fin 3) K) *ᵥ b i = d • b i →
         ((s⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ b i = d⁻¹ • b i := by
       intro i d hd h
-      have h' := inv_mulVec_mulVec s (b i)
+      have h' := RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec s (b i)
       rw [h, Matrix.mulVec_smul] at h'
       have h'' := congrArg (fun v => d⁻¹ • v) h'
       simp only [smul_smul, inv_mul_cancel₀ hd, one_smul] at h''

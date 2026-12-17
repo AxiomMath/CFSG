@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.A2ModSL
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,17 +15,9 @@ open Matrix Module
 
 variable {n : ℕ}
 
-theorem zmodTwo_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  fin_cases x
-  · exact .inl rfl
-  · exact .inr rfl
-
-theorem zmodTwo_eq_one_of_ne_zero {x : ZMod 2} (h : x ≠ 0) : x = 1 :=
-  (zmodTwo_eq_zero_or_one x).resolve_left h
-
 theorem exists_apply_eq_one_of_ne_zero {v : Fin n → ZMod 2} (hv : v ≠ 0) : ∃ i, v i = 1 := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hv
-  exact ⟨i, zmodTwo_eq_one_of_ne_zero hi⟩
+  exact ⟨i, zmod_two_eq_one hi⟩
 
 theorem tv_mul_self (v φ : Fin n → ZMod 2) : tv v φ * tv v φ = 1 := by
   by_cases h : φ ⬝ᵥ v = 0
@@ -87,8 +81,8 @@ theorem tv_eq_tv_iff {v φ w ψ : Fin n → ZMod 2} (hv : v ≠ 0) (hφ : φ ≠
   have hij := congrFun (congrFun h2 i) j
   simp only [vecMulVec_apply, hi, hj, one_mul] at hij
   have hprod : w i * ψ j ≠ 0 := hij ▸ one_ne_zero
-  have hwi : w i = 1 := zmodTwo_eq_one_of_ne_zero (left_ne_zero_of_mul hprod)
-  have hψj : ψ j = 1 := zmodTwo_eq_one_of_ne_zero (right_ne_zero_of_mul hprod)
+  have hwi : w i = 1 := zmod_two_eq_one (left_ne_zero_of_mul hprod)
+  have hψj : ψ j = 1 := zmod_two_eq_one (right_ne_zero_of_mul hprod)
   refine ⟨funext fun k => ?_, funext fun k => ?_⟩
   · have := congrFun (congrFun h2 k) j
     simpa [vecMulVec_apply, hj, hψj] using this
@@ -110,7 +104,8 @@ theorem card_annihilator {k : ℕ} (u : Fin k → Fin n → ZMod 2) :
   rw [Nat.card_congr e, Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
   have h := LinearMap.finrank_range_add_finrank_ker f
   rw [Module.finrank_fin_fun] at h
-  have hr : (Matrix.of u).rank = finrank (ZMod 2) (LinearMap.range f) := rfl
+  have hr : (Matrix.of u).rank = finrank (ZMod 2) (LinearMap.range f) :=
+    (Matrix.finrank_range_mulVecLin _).symm
   rw [hr]
   congr 1
   omega
@@ -127,7 +122,7 @@ theorem card_annihilator_single {v : Fin n → ZMod 2} (hv : v ≠ 0) :
   have e : {ψ : Fin n → ZMod 2 // ψ ⬝ᵥ v = 0} ≃
       {ψ : Fin n → ZMod 2 // ∀ i : Fin 1, ψ ⬝ᵥ ![v] i = 0} :=
     Equiv.subtypeEquivRight fun ψ => by simp
-  rw [Nat.card_congr e, card_annihilator, Matrix.rank_eq_finrank_span_row]
+  rw [Nat.card_congr e, card_annihilator, ← Matrix.finrank_span_range_row]
   have hr : Set.range (Matrix.of ![v]).row = {v} := by
     rw [Matrix.row_def, Set.range_unique]
     rfl

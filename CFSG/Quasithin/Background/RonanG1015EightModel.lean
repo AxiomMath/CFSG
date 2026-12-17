@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.ChevTwo.OrthogonalAutEight
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusSwap
 import CFSG.ClassicalInvolution.ModelFacts.OrthAutSim
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFour
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,12 +41,6 @@ local notation "P8" => StatedProj (StatedOmega (StatedQuadPlus 4 (ZMod 2)))
 
 theorem projEquiv8_apply (x : Ω8) : projEquiv8 x = QuotientGroup.mk' _ x := rfl
 
-theorem zmodTwo_ringEquiv_apply' (σ : ZMod 2 ≃+* ZMod 2) (x : ZMod 2) : σ x = x := by
-  have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  rcases h x with rfl | rfl
-  · exact map_zero σ
-  · exact map_one σ
-
 theorem inducedByIso_of_smul_eq' (α : MulAut Ω8)
     (hα : MulAut.congr projEquiv8 α • statedPointFamily (coe_quadPlus 4 (ZMod 2)) =
       statedPointFamily (coe_quadPlus 4 (ZMod 2))) :
@@ -57,7 +53,7 @@ theorem inducedByIso_of_smul_eq' (α : MulAut Ω8)
   rw [coordinate_plus_family_eq_matrixImage h (ZMod 2) hK (MulEquiv.refl _)] at hmem
   obtain ⟨A, σ, μ, hQ, hx⟩ := exists_similarity_of_mem_image (plusIndexEquiv 4)
     (quadPlus 4 (ZMod 2)) (coe_quadPlus 4 (ZMod 2)) _ hmem
-  have hσ : ∀ x, σ x = x := zmodTwo_ringEquiv_apply' σ
+  have hσ : ∀ x, σ x = x := zmodTwo_ringEquiv_apply σ
   have hμ : μ = 1 := Subsingleton.elim _ _
   have hgl : ∀ g : GL (Fin 4 ⊕ Fin 4) (ZMod 2),
       CFSG.ComponentClassification.CatalogueBHigherLinearField.glFieldEquiv _ σ g = g := by
@@ -76,8 +72,6 @@ theorem inducedByIso_of_smul_eq' (α : MulAut Ω8)
     have h1 : α x = y := projEquiv8.injective (h0.symm.trans hxy)
     rw [h1, hy, hgl]
 
-theorem g12_eq_zero_or_one' : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 theorem points_ext_iff {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} (a b : CFSG.ComponentClassification.CatalogueBOrthogonalPointAction.Points Q) : a = b ↔ a.val = b.val :=
   ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
@@ -89,7 +83,7 @@ theorem mem_pointStabilizer_iff {w : Fin 4 ⊕ Fin 4 → ZMod 2} (hw : w ≠ 0)
         w = w := by
   rw [mem_statedPointStabilizer_iff, projEquiv8_apply, points_ext_iff,
     CFSG.ComponentClassification.CatalogueBOrthogonalPointAction.statedPointAction_mk_submodule, CFSG.ComponentClassification.CatalogueBOrthogonalPointAction.pointMk_submodule, Submodule.map_span, Set.image_singleton]
-  simp only [LinearEquiv.coe_coe, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply]
+  simp only [LinearEquiv.coe_toLinearMap, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply]
   constructor
   · intro h
     have hmem : ((x : GL (Fin 4 ⊕ Fin 4) (ZMod 2)) : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4)
@@ -97,7 +91,7 @@ theorem mem_pointStabilizer_iff {w : Fin 4 ⊕ Fin 4 → ZMod 2} (hw : w ≠ 0)
       rw [← h]
       exact Submodule.mem_span_singleton_self _
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-    rcases g12_eq_zero_or_one' c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exfalso
       rw [zero_smul] at hc
       apply hw

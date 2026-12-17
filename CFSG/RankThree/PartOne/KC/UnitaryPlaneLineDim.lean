@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneDecomposition
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -108,19 +109,6 @@ theorem fixedTop_inf_lineSpace (hP : IsPlane p P) (hpK : (p : K) ≠ 0)
     rw [← (LinearMap.isSymm_def.mp hB) (y : V) v, h1, map_zero])
   exact (Submodule.mem_bot K).mpr (congrArg Subtype.val h)
 
-omit [Fintype P] [FiniteDimensional K V] in
-theorem exists_ne_one_mem (hp : p.Prime) {L : Subgroup P} (hL : Nat.card L = p) :
-    ∃ x ∈ L, x ≠ 1 := by
-  by_contra hall
-  have hall' : ∀ x ∈ L, x = 1 := fun x hx => by
-    by_contra hx1
-    exact hall ⟨x, hx, hx1⟩
-  have h1 : Nat.card L = 1 := by
-    rw [Nat.card_eq_one_iff_unique]
-    exact ⟨⟨fun a b => Subtype.ext ((hall' a a.2).trans (hall' b b.2).symm)⟩, ⟨1⟩⟩
-  rw [hL] at h1
-  exact hp.one_lt.ne' h1
-
 theorem dvd_finrank_lineSpace (hP : IsPlane p P) (hpK : (p : K) ≠ 0)
     (hρ : ∀ x : P, ρ x ∈ sesqUnitaryGroup B) (hB : B.IsSymm) (hBl : B.SeparatingLeft) {e : ℕ}
     (hcop : Nat.Coprime e p)
@@ -136,7 +124,7 @@ theorem dvd_finrank_lineSpace (hP : IsPlane p P) (hpK : (p : K) ≠ 0)
       (fun _ _ => Nat.zero_le _) hM
   have hline : ∀ M ∈ lines p P, e ∣ S - Module.finrank K (lineSpace ρ B M) := by
     intro M hM
-    obtain ⟨x, hxM, hx1⟩ := exists_ne_one_mem hP.prime (mem_lines.mp hM)
+    obtain ⟨x, hxM, hx1⟩ := HardMathSupport.Curtis.Coordinator.Plane.exists_ne_one_of_card_prime hP.prime (mem_lines.mp hM)
     have h1 := hdim x hx1
     rw [ker_act_sub_one_eq ρ hP hpK hρ hB hBl (mem_lines.mp hM) hxM hx1] at h1
     have h2 := Submodule.finrank_sup_add_finrank_inf_eq (fixedSpace ρ ⊤) (lineSpace ρ B M)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryCentralizerBasic
 public import CFSG.GH74.Uniqueness.Bender.UnitaryAut
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryStartNormalizer
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,9 +15,6 @@ open scoped commutatorElement
 section Bender
 
 variable {K : Type} [Group K] [Finite K]
-
-theorem rankOne_odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) :=
-  (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
 
 theorem exists_dihedral_autCentralizer_unitary {n e : ℕ}
     (h : BenderType K n 3 e) (Q : Sylow 2 K) :
@@ -48,7 +46,7 @@ theorem exists_odd_centralizer_rootCenter_unitary
   refine ⟨d₀, ?_, fun hd₀Q => hd₀1 ?_, Nat.card (cartan (Q : Subgroup K) t₀),
     hc.odd_card_cartan, ?_⟩
   · rw [hc.centralizer_rootCenter_eq]
-    exact mem_sup_right hd₀
+    exact Subgroup.mem_sup_right hd₀
   · have h1 : d₀ ∈ (Q : Subgroup K) ⊓ cartan (Q : Subgroup K) t₀ := mem_inf.mpr ⟨hd₀Q, hd₀C⟩
     rw [hc.inf_eq, mem_bot] at h1
     exact h1
@@ -120,7 +118,7 @@ theorem le_map_conj_of_isPGroup_unitary {n e : ℕ}
     exact mul_mem hγ h1
   obtain ⟨c, hc⟩ := h2pow _ hcomm (⁅γ', κ⁆ : autCentralizer (rootCenter (Q : Subgroup K))).2
   rw [Subtype.coe_eta, map_commutatorElement] at hc
-  rcases dihedral_eq_one_or_eq_one_of_commutator (rankOne_odd_two_pow_add_one hn) ha hκb hb hc with
+  rcases dihedral_eq_one_or_eq_one_of_commutator (odd_two_pow_add_one_of_pos hn) ha hκb hb hc with
     h1 | h1
   · exact (hχ γ').mp h1
   · exact absurd h1 hκ1

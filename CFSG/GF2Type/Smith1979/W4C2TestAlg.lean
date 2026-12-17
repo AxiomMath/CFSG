@@ -131,7 +131,7 @@ theorem Hyp.conj {b : Vm} {L : Subgroup (Vm ≃ₗ[ZMod 2] Vm)} {D : Submodule (
       exact hv
     have hD := H.LD _ a1 _ hu
     refine ⟨(h⁻¹ * x * h) (h⁻¹ v) - h⁻¹ v, hD, ?_⟩
-    simp only [LinearEquiv.coe_coe, map_sub]
+    simp only [LinearEquiv.coe_toLinearMap, map_sub]
     rw [mul_apply_conj, apply_inv_apply']
   · rw [LinearEquiv.finrank_map_eq, card_conjSub]
     exact H.card

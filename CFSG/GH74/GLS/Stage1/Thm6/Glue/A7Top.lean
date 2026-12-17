@@ -7,7 +7,6 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.K1Basic
 public import CFSG.CharacterTheory.Blocks.Defs
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.Asc03
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.Struct
 public import CFSG.GH74.GLS.Stage12.Interface

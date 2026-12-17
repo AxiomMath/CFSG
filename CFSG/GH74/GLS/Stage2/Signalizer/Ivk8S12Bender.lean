@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Ord
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87TwoCov
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Bender
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -35,14 +36,14 @@ theorem AFrame.false_of_L216 (hfr : AFrame A zb Sb Vb)
   have hB : BenderType (↥J ⧸ center ↥J) 4 1 1 := .linear 4 (by norm_num) e
   have hOut : Nat.card (OuterAutomorphisms.Outer (↥J ⧸ center ↥J)) = 4 := hB.outer_linear.2
   have hY : Nat.card (MulAut (↥J ⧸ center ↥J)) ≤ 4 * 4080 := by
-    have := card_mulAut_le_of_outer (G := ↥J ⧸ center ↥J) hOut.le
+    have := EvenSporadicStandard.HSStd.Zassenhaus.ONan.card_mulAut_le_of_card_outer_le (G := ↥J ⧸ center ↥J) hOut.le
     rwa [hN] at this
   exact not_dvd_card_mulAut hZ hN hY (fun m h1 h2 => by
     interval_cases m <;> decide)
 
 theorem AFrame.false_of_Sz8 (hfr : AFrame A zb Sb Vb)
     (hJ : IsComponent J) (h : LieModel (↥J ⧸ center ↥J) .twistedB2 0 2 3) : False := by
-  have hN : Nat.card (↥J ⧸ center ↥J) = 29120 := card_sz8 h
+  have hN : Nat.card (↥J ⧸ center ↥J) = 29120 := FooteLit.KG.card_of_lieModel_sz8 h
   refine hfr.false_of_order hJ hN (by decide) ?_
   obtain ⟨hs, hns⟩ := Gen.quasisimple_quot hJ.1
   have hZ : center (↥J ⧸ center ↥J) = ⊥ := center_eq_bot_of_not_solvable hns
@@ -57,7 +58,7 @@ theorem AFrame.false_of_Sz8 (hfr : AFrame A zb Sb Vb)
   have hOut : Nat.card (OuterAutomorphisms.Outer (↥J ⧸ center ↥J)) ≤ 3 :=
     Nat.le_of_dvd (by norm_num) hB.outer_suzuki.2.1
   have hY : Nat.card (MulAut (↥J ⧸ center ↥J)) ≤ 3 * 29120 := by
-    have := card_mulAut_le_of_outer (G := ↥J ⧸ center ↥J) hOut
+    have := EvenSporadicStandard.HSStd.Zassenhaus.ONan.card_mulAut_le_of_card_outer_le (G := ↥J ⧸ center ↥J) hOut
     rwa [hN] at this
   exact not_dvd_card_mulAut hZ hN hY (fun m h1 h2 => by
     interval_cases m <;> decide)

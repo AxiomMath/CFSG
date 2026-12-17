@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR10
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR6
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -14,68 +16,13 @@ open scoped commutatorElement MatrixGroups
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isPGroup_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    IsPGroup 2 (Subgroup.closure {a, b}) := by
-  set C : Subgroup G := Subgroup.closure {a, b} with hC
-  have h1 : ∀ x ∈ C, x * a = a * x ∧ x * b = b * x := by
-    intro x hx
-    have hle : C ≤ Subgroup.centralizer ({a, b} : Set G) := by
-      rw [hC, Subgroup.closure_le]
-      intro y hy
-      show y ∈ Subgroup.centralizer ({a, b} : Set G)
-      rw [Subgroup.mem_centralizer_iff]
-      intro w hw
-      rcases hy with rfl | rfl <;> rcases hw with rfl | rfl
-      · rfl
-      · exact hab.symm
-      · exact hab
-      · rfl
-    have := Subgroup.mem_centralizer_iff.mp (hle hx)
-    exact ⟨(this a (by simp)).symm, (this b (by simp)).symm⟩
-  have h2 : ∀ x ∈ C, ∀ y ∈ C, x * y = y * x := by
-    intro x hx y hy
-    have hle : C ≤ Subgroup.centralizer ({x} : Set G) := by
-      rw [hC, Subgroup.closure_le]
-      intro w hw
-      show w ∈ Subgroup.centralizer ({x} : Set G)
-      rw [Subgroup.mem_centralizer_iff]
-      intro v hv
-      rw [Set.mem_singleton_iff] at hv
-      subst hv
-      rcases hw with rfl | rfl
-      · exact (h1 v hx).1
-      · exact (h1 v hx).2
-    exact (Subgroup.mem_centralizer_iff.mp (hle hy) x (by simp))
-  have h3 : ∀ x ∈ C, x * x = 1 := by
-    intro x hx
-    rw [hC] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl
-      · exact ha
-      · exact hb
-    | one => simp
-    | mul x y hxC hyC hx hy =>
-      have hxy : x * y = y * x := h2 x (hC ▸ hxC) y (hC ▸ hyC)
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [← hxy]
-        _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [hx, hy]; simp
-    | inv x hxC hx =>
-      calc x⁻¹ * x⁻¹ = (x * x)⁻¹ := by group
-        _ = 1 := by rw [hx]; simp
-  intro g
-  refine ⟨1, ?_⟩
-  simpa [pow_two] using Subtype.ext (h3 g.1 g.2)
-
 
 theorem exists_sylow_normalized {J E : Subgroup G} (hE2 : IsPGroup 2 E)
     (hEN : E ≤ Subgroup.normalizer (J : Set G)) :
     ∃ R : Subgroup G, IsPGroup 2 R ∧ E ≤ R ∧ IsSylow2In (R ⊓ J) J := by
   have hXN : J ⊔ E ≤ Subgroup.normalizer (J : Set G) := sup_le Subgroup.le_normalizer hEN
   obtain ⟨R, hRX, hER⟩ := IsSylow2In.exists_ge hE2 (le_sup_right : E ≤ J ⊔ E)
-  exact ⟨R, hRX.2.1, hER, isSylow2In_inf_of_le_normalizer hRX le_sup_left hXN⟩
+  exact ⟨R, hRX.2.1, hER, Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRX le_sup_left hXN⟩
 
 theorem exists_inverted_involution_member (hp2 : p ≠ 2) {J : Subgroup G} {t : G}
     (hJ : IsClassicalMember p f J t) (hq : 5 ≤ p ^ f) {R : Subgroup G} (hR2 : IsPGroup 2 R)
@@ -179,21 +126,6 @@ theorem exists_inverted_involution_member (hp2 : p ≠ 2) {J : Subgroup G} {t : 
 
 
 omit [Finite G] in
-theorem orderOf_eq_four_of_sq_eq {a z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) (ha : a * a = z) :
-    orderOf a = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : a ^ 2 ^ (1 + 1) = 1 := by
-    calc a ^ 2 ^ (1 + 1) = (a * a) * (a * a) := by simp [pow_succ, mul_assoc]
-      _ = 1 := by rw [ha, hz2]
-  have h2 : ¬ a ^ 2 ^ 1 = 1 := by
-    intro h
-    apply hz1
-    rw [← ha, ← pow_two]
-    simpa using h
-  have := orderOf_eq_prime_pow h2 h1
-  simpa using this
-
-omit [Finite G] in
 theorem isPGroup_zpowers_of_sq_eq {a z : G} (hz2 : z * z = 1) (ha : a * a = z) :
     IsPGroup 2 (Subgroup.zpowers a) :=
   isPGroup_zpowers_of_sq_sq (by rw [ha, hz2])
@@ -245,12 +177,12 @@ theorem exists_conj_of_twin_pairs (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Sub
   have hK'M : K' ≤ M := le_sup_right
   set N : Subgroup G := oddCoreOf M with hN
   have hMN : ∀ m ∈ M, m ∈ Subgroup.normalizer (N : Set G) := fun m hm =>
-    mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hm)
+    mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hm)
   have hOK : oddCoreOf K ≤ N := by
-    refine le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self K).trans hKM) ?_ (oddCoreOf_odd_natCard K)
+    refine Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self K).trans hKM) ?_ (oddCoreOf_odd_natCard K)
     refine sup_le ?_ ?_
-    · exact fun m hm => mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hm)
-    · exact fun m hm => mem_normalizer_oddCoreOf_of_mem_normalizer' (hK'N hm)
+    · exact fun m hm => mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hm)
+    · exact fun m hm => mem_normalizer_oddCore_of_mem_normalizer (hK'N hm)
   have hcN : ∀ u ∈ K, ∀ w ∈ K', ⁅u, w⁆ ∈ N := fun u hu w hw =>
     hOK (hcomm (Subgroup.commutator_mem_commutator hu hw)).1
   have hcN' : ∀ w ∈ K', ∀ u ∈ K, ⁅w, u⁆ ∈ N := fun w hw u hu => by

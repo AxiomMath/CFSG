@@ -494,7 +494,7 @@ theorem kgNotC_rationalComponent_of_d4_twE6_of_layer
       Q.equivMapOfInjective _ (MulAut.conj nv).injective
     exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hlayer.1,
       KGNotCLieType.map_conj (MulAut.conj nv) hlayer.2⟩
-  rw [rationalComponent_eq_of_layer S i hρ hqs.1, ringChar.eq L ℓ]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqs.1, ringChar.eq L ℓ]
   exact hqs.2
 
 end CFSG.StandardType.KG

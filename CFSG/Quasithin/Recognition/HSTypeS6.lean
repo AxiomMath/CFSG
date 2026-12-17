@@ -251,3 +251,15 @@ theorem exists_actS6_of_isometry (T : SpV → SpV) (hadd : ∀ v w, T (v + w) = 
     actS6_smul, actS6_smul, actS6_smul, actS6_smul, h0, h1, h2, h3]
 
 end CFSG.Quasithin.HSType
+
+end
+
+namespace CFSG.GH74.QTGen4.Ku.A6
+open CFSG.Quasithin.HSType
+
+public theorem add_self_sp (u : SpV) : u + u = 0 := by
+  have key : ∀ a : ZMod 2, a + a = 0 := by decide
+  funext i
+  exact key (u i)
+
+end CFSG.GH74.QTGen4.Ku.A6

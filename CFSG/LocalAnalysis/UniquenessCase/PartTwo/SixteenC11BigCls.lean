@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsWitness
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -25,11 +26,6 @@ private lemma s16c11_big_cls_toAdd_allOnes_zpow (n : ℕ) (k : ℤ) (i : Fin n) 
     Multiplicative.toAdd (G6.allOnes n ^ k) i = k • (1 : ZMod 2) := by
   rw [toAdd_zpow, Pi.smul_apply, G6.allOnes, toAdd_ofAdd]
 
-private lemma s16c11_big_cls_toAdd_mul_inv (n : ℕ) (x y : Fin n → ZMod 2) (i : Fin n) :
-    Multiplicative.toAdd ((Multiplicative.ofAdd x)⁻¹ * Multiplicative.ofAdd y) i =
-      - x i + y i := by
-  rw [toAdd_mul, Pi.add_apply, toAdd_inv, toAdd_ofAdd, toAdd_ofAdd, Pi.neg_apply]
-
 theorem s16c11BigCls_eq_iff {n : ℕ} {x y : Fin n → ZMod 2} {hx : ∑ i, x i = 0}
     {hy : ∑ i, y i = 0} :
     s16c11BigCls n x hx = s16c11BigCls n y hy ↔ (y = x ∨ y = fun i => x i + 1) := by
@@ -44,7 +40,7 @@ theorem s16c11BigCls_eq_iff {n : ℕ} {x y : Fin n → ZMod 2} {hx : ∑ i, x i 
     have hk' : ∀ i : Fin n, k • (1 : ZMod 2) = - x i + y i := by
       intro i
       rw [← s16c11_big_cls_toAdd_allOnes_zpow n k i,
-        ← s16c11_big_cls_toAdd_mul_inv n x y i]
+        ← s16c11_altvec_toAdd_mul_inv n x y i]
       exact congrFun (congrArg Multiplicative.toAdd hk) i
     have hyx : ∀ i : Fin n, y i = x i + k • (1 : ZMod 2) := by
       intro i
@@ -75,7 +71,7 @@ theorem s16c11BigCls_eq_iff {n : ℕ} {x y : Fin n → ZMod 2} {hx : ∑ i, x i 
               ⟨Multiplicative.ofAdd y, hyA⟩) : G6.PermMod n) =
               (Multiplicative.ofAdd x)⁻¹ * Multiplicative.ofAdd y from rfl]
           rw [s16c11_big_cls_toAdd_allOnes_zpow n 1 i,
-            s16c11_big_cls_toAdd_mul_inv n x y i, h]
+            s16c11_altvec_toAdd_mul_inv n x y i, h]
           simp only [one_zsmul]
           abel
         · exact ((⟨Multiplicative.ofAdd x, hxA⟩ : ↥(G6.coreMod n))⁻¹ *

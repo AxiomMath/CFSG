@@ -10,6 +10,8 @@ import CFSG.FeitThompson.Local.NondefiningOddPrimesBelowDefining
 import CFSG.FeitThompson.Local.ExponentPrimeRankTwoOrderCube
 import CFSG.FeitThompson.Foundations.HomPreservesGeneratedCommutators
 import CFSG.FeitThompson.Foundations.FiniteHomImageOrder
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -114,7 +116,7 @@ theorem prime_le_of_dvd_card_of_pComplCore_eq_bot [Group.IsSolvable X] (hp : p.P
   set g := MulAut.conjNormal (G := X) (H := pCore p X) with hg
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_ker_conjNormal_pCore hp hcore)
   have hqA : q ∣ Nat.card g.range := by
-    rw [← natCard_range_mul_natCard_ker g, hk] at hqX
+    rw [← HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux g, hk] at hqX
     rcases (Nat.Prime.dvd_mul hq).1 hqX with h | h
     · exact h
     · exact absurd ((Nat.prime_dvd_prime_iff_eq hq hp).1 (hq.dvd_of_dvd_pow h)) hqp

@@ -3,7 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SKFCompA
 public import CFSG.Quasithin.Vol2.Ch11SKFIto
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZH
-public import CFSG.Quasithin.Vol2.Ch11SecS12ZM
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -48,7 +50,7 @@ theorem false_of_four_components (he : CFSG.Assembly.evenRank G ≤ 2) {H J : Su
   have : Nontrivial ↥J := hnt
   have : Group.IsPerfect ↥J := Group.isPerfect_def.mpr hcomm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 (two_dvd_card_of_gwQuasisimple hJ.2.2)
+  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 (GorensteinWalter.quasisimple_even_card hJ.2.2)
   obtain ⟨p, hp, hp2, hpJ⟩ := exists_odd_prime_dvd_card (Q := ↥J)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨x, hxp, hxZ⟩ := exists_pow_eq_one_not_mem_center hp2 hpJ
@@ -70,12 +72,12 @@ theorem false_of_four_components (he : CFSG.Assembly.evenRank G ≤ 2) {H J : Su
   have hE₁K : E₁ ≤ K₂ := Subgroup.zpowers_le.mpr hx₂
   have hE₂C : E₂ ≤ Subgroup.centralizer (K₄ : Set G) :=
     sup_le (hE₁K.trans (hle hK₂ hK₄ h24)) ((Subgroup.zpowers_le.mpr hx₃).trans (hle hK₃ hK₄ h34))
-  have hE₁el := C11AmS.S12.isElemAbelian_zpowers hp₂
+  have hE₁el := isElemAbelian_zpowers_of_pow_eq_one hp₂
   have hE₂el : CFSG.Open.IsElemAbelian p E₂ :=
-    C11AmS.S12.isElemAbelian_sup hE₁el (C11AmS.S12.isElemAbelian_zpowers hp₃) fun a ha b hb =>
+    Open.IsElemAbelian.sup_of_commute hE₁el (isElemAbelian_zpowers_of_pow_eq_one hp₃) fun a ha b hb =>
       mul_comm_of_ne hK₂ hK₃ h23 (hE₁K ha) ((Subgroup.zpowers_le.mpr hx₃) hb)
   have hE₃el : CFSG.Open.IsElemAbelian p E₃ :=
-    C11AmS.S12.isElemAbelian_sup hE₂el (C11AmS.S12.isElemAbelian_zpowers hp₄) fun a ha b hb =>
+    Open.IsElemAbelian.sup_of_commute hE₂el (isElemAbelian_zpowers_of_pow_eq_one hp₄) fun a ha b hb =>
       (Subgroup.mem_centralizer_iff.mp (hE₂C ha) b ((Subgroup.zpowers_le.mpr hx₄) hb)).symm
   have hpg : ∀ {E : Subgroup G}, CFSG.Open.IsElemAbelian p E → IsPGroup p E := fun hE g =>
     ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩

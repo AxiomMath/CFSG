@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NSplitCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Perm
 public import Mathlib.Algebra.CharP.Pi
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.OmegaEight.C3850Gam
 
 public section
 
@@ -41,9 +43,6 @@ theorem vOf_add (x y : V7) : vOf (x + y) = vOf x + vOf y := rfl
 theorem mk7_zero : mk7 0 0 = 0 := by
   ext j
   by_cases h : (j : ℕ) < 6 <;> simp [mk7, h]
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c; decide
 
 @[expose] def actV7 (σ : Equiv.Perm V6) (x : V7) : V7 := mk7 (σ (vOf x) + (x 6 + 1) • σ 0) (x 6)
 
@@ -116,7 +115,7 @@ theorem gamFacts (ε : Eps) :
       ∀ g < mOf ε, (gamArr ε).getD g 0 < 64 ∧ qfB ε ((gamArr ε).getD g 0) = false ∧
         gamIdx ε ((gamArr ε).getD g 0) = g ∧ ∀ i < 7, permIdx ε i g < mOf ε ∧
           (gamArr ε).getD (permIdx ε i g) 0 = genCode ε i ((gamArr ε).getD g 0) := by
-  have h : nsGamCheck ε = true := by cases ε; exact nsGamCheck_plus; exact nsGamCheck_minus
+  have h : nsGamCheck ε = true := by cases ε; exact CertificateChecks.KernelO8.C3850.gam_plus; exact CertificateChecks.KernelO8.C3850.gam_minus
   simp only [nsGamCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     decide_eq_true_eq, Bool.not_eq_true', Bool.or_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1422Setting
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,23 +10,6 @@ open scoped MatrixGroups
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.F7
-
-private theorem s1422_nat_aux' (q : ℕ) (hq : 2 ≤ q) :
-    (q ^ 2 - 1) * (q ^ 2 - q) / (q - 1) = q * (q ^ 2 - 1) := by
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h2 : q ≤ q ^ 2 := by nlinarith
-  have h3 : (q ^ 2 - 1) * (q ^ 2 - q) = q * (q ^ 2 - 1) * (q - 1) := by
-    zify [h1, h2, (by omega : 1 ≤ q)]
-    ring
-  exact Nat.div_eq_of_eq_mul_left (by omega) h3
-
-theorem card_sl_two_of_fintype (F : Type) [Field F] [Fintype F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Fintype.card F * (Fintype.card F ^ 2 - 1) := by
-  classical
-  have hq : 2 ≤ Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field 2]
-  simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  exact s1422_nat_aux' _ hq
 
 theorem isLin2Type_card_quot {G : Type*} [Group G] {L : Subgroup G} {n : ℕ}
     (h : IsLin2Type L n) : Nat.card (OTwoQuot L) = 2 ^ n * (4 ^ n - 1) := by

@@ -36,15 +36,6 @@ section Plane
 
 namespace TriInn
 
-theorem forall_pow_eq_one_of_rootDiagUnit {τ : Tag} {L : Type} [Field L] {p : ℕ}
-    {b : Fin τ.rank → Lˣ} (h : rootDiagUnit τ b ^ p = 1) : ∀ i, b i ^ p = 1 := by
-  have h1 : rootDiagUnit τ (b ^ p) = rootDiagUnit τ 1 := by
-    have : rootDiagUnit τ (b ^ p) = rootDiagUnit τ b ^ p :=
-      (rootDiagUnitHom τ L).map_pow b p
-    rw [this, h, CFSG.LieType.Chevalley.rootDiagUnit_one]
-  have h2 : b ^ p = 1 := CFSG.LieType.Chevalley.rootDiagUnit_injective h1
-  exact fun i => congrFun h2 i
-
 theorem perfectCentralizerPlanes_trialityModel
     {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hp : p.Prime) (hp5 : 5 ≤ p) (hpℓ : p ≠ ℓ) (hf : 1 ≤ f)
     (K : Type) [Field K] [Finite K]
@@ -82,7 +73,7 @@ theorem perfectCentralizerPlanes_trialityModel
   have haT : rootDiagUnit TwistTag.D4.tag a ∈ S.D.torus := (S.E_le haE).1
   have hbT : rootDiagUnit TwistTag.D4.tag b ∈ S.D.torus := (S.E_le hbE).1
   have hTp : rootDiagUnit TwistTag.D4.tag a ^ p = 1 := S.E_exp _ haE
-  have hbp : ∀ j, b j ^ p = 1 := forall_pow_eq_one_of_rootDiagUnit (S.E_exp _ hbE)
+  have hbp : ∀ j, b j ^ p = 1 := StandardType.LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (S.E_exp _ hbE)
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ
   have hmem : γ ∈ kernelRoots (rootCharHom a) := ⟨hγr, hγa⟩

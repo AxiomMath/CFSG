@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32ASk3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -83,7 +84,7 @@ theorem ctx753_of (h30 : Lemma14_7_30) (h48 : Lemma14_7_48) (h52 : Thm14_7_52)
   rw [hH'] at hF
   have hV1 : Nat.card (fsuV1 T V) = 2 := hF.toHypF98.toHypF91.card_V₁
   have hHz : H = hz T V := by
-    rw [hG1, A6.g1, normalizer_eq_centralizer_of_card_two hV1]
+    rw [hG1, A6.g1, CFSG.normalizer_eq_centralizer_of_card_two hV1]
   subst hHz
   exact ⟨rfl, ⟨S.hyp, S, hC, hKT, hU, hU ▸ hUK, hU3, hF⟩⟩
 

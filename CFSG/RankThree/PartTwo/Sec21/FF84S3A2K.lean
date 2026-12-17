@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3Model
 public import CFSG.Permutation.FinPackWalk
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq
 
 public section
 
@@ -74,8 +75,6 @@ theorem pin_S9 : ([1, m₁, m₁ ^ 2, m₂, m₂⁻¹, m₁ * m₂, (m₁ * m₂
 theorem pin_Z18 : (L18.map enc == Z18) = true := by decide +kernel
 
 theorem check : walkK 8 cenQ 8 0 0 0 = true := by decide +kernel
-
-theorem hn8 : (8 : ℕ) ≤ 16 := by norm_num
 
 theorem mul_code (σ τ ρ : P8) :
     Nat.beq (mulK 8 (enc σ) (enc τ)) (mulK 8 (enc ρ) (enc σ)) = true ↔ σ * τ = ρ * σ := by

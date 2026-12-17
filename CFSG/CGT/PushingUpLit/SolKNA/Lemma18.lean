@@ -56,7 +56,7 @@ theorem lemma17Psl [N.Normal] {F : Type} [Field F] [Finite F] [CharP F 2]
   norm := fun x hx => by
     have hL : R ⊓ N = L := S.inf_N
     rw [hL] at hx
-    have hxL : conjSubgroup x L = L := conjSubgroup_eq_self_iff.mpr hx
+    have hxL : conjSubgroup x L = L := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hx
     have hne : R ⊓ conjSubgroup x R ≠ ⊥ := by
       intro hbot
       apply S.ne_bot
@@ -64,7 +64,7 @@ theorem lemma17Psl [N.Normal] {F : Type} [Field F] [Finite F] [CharP F 2]
       refine le_inf S.L_le ?_
       calc L = conjSubgroup x L := hxL.symm
         _ ≤ conjSubgroup x R := Subgroup.map_mono S.L_le
-    exact conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI S.ti hne)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI S.ti hne)
   dec := ⟨s, hs, hsN, hW⟩
 
 theorem abelian_of_index_two (hAL : L.relIndex R = 2) : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a := by

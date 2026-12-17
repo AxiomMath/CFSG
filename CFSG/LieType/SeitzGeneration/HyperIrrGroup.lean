@@ -2,17 +2,15 @@ module
 
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.LieType.SeitzGeneration
 
 variable {G : Type*} [Group G] {p : ℕ}
-
-theorem mul_rearrange {A B C A' B' C' : G} (hCA : Commute C A') (hBA : Commute B A')
-    (hCB : Commute C B') : A * B * C * (A' * B' * C') = A * A' * (B * B') * (C * C') := by
-  simp only [mul_assoc]
-  rw [hCA.left_comm, hBA.left_comm, hCB.left_comm]
 
 theorem closure_triple_form (hp : 0 < p) {a b c : G} (hab : Commute a b) (hac : Commute a c)
     (hbc : Commute b c) (ha : a ^ p = 1) (hb : b ^ p = 1) (hc : c ^ p = 1) {x : G}
@@ -47,18 +45,6 @@ theorem closure_triple_form (hp : 0 < p) {a b c : G} (hab : Commute a b) (hac : 
       rw [h2, h3, h4, pow_mul, pow_mul, pow_mul, ha, hb, hc]
       simp
     exact inv_eq_of_mul_eq_one_right h1
-
-theorem closure_pair_le {E : Subgroup G} {a b : G} (ha : a ∈ E) (hb : b ∈ E) :
-    Subgroup.closure ({a, b} : Set G) ≤ E :=
-  (Subgroup.closure_le E).2 (by
-    rintro y (rfl | rfl)
-    exacts [ha, hb])
-
-theorem mem_closure_pair_left (a b : G) : a ∈ Subgroup.closure ({a, b} : Set G) :=
-  Subgroup.subset_closure (by simp)
-
-theorem mem_closure_pair_right (a b : G) : b ∈ Subgroup.closure ({a, b} : Set G) :=
-  Subgroup.subset_closure (by simp)
 
 theorem card_closure_pair_le (hp : 0 < p) {a b : G} (hab : Commute a b) (ha : a ^ p = 1)
     (hb : b ^ p = 1) : Nat.card (Subgroup.closure ({a, b} : Set G)) ≤ p ^ 2 := by

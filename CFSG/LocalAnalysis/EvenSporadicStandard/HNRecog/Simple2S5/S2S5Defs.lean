@@ -43,38 +43,23 @@ end Cert
 
 set_option maxRecDepth 10000
 
-private theorem h1408BlockOK_parts' :
-    (∀ i : Fin 6, (∀ k : ℕ, k < 704 → ap (h1408X i) k < 704) ∧
-        (∀ k : ℕ, k < 704 → 704 ≤ ap (h1408X i) (704 + k))) ∧
-      (∀ k : ℕ, k < 704 → ap h1408V k = 704 + k ∧ ap h1408V (704 + k) = k) := by
-  have h := Certificates.certificate26760.2.2.2.2
-  simp only [h1408BlockOK, Bool.and_eq_true, List.all_eq_true, List.mem_finRange,
-    List.mem_range, decide_eq_true_eq, beq_iff_eq, forall_const] at h
-  exact h
-
-private theorem rep_perm_apply_val {n : ℕ} {T : Table} {g : Equiv.Perm (Fin n)} (h : Rep n T g)
-    (p : Fin n) : ap T p.val = (g p).val := by
-  have hr := h p.val p.isLt
-  rw [idx_of_lt g p.isLt, Equiv.Perm.smul_def] at hr
-  exact hr
-
 private theorem h1408VPerm_val_of_lt {p : Fin 1408}
     (hp : p.val < 704) : (h1408VPerm p).val = 704 + p.val := by
-  have hb := h1408BlockOK_parts'.2 p.val hp
-  rw [← rep_perm_apply_val rep_h1408V p, hb.1]
+  have hb := h1408BlockOK_parts.2 p.val hp
+  rw [← GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep rep_h1408V p, hb.1]
 
 private theorem h1408VPerm_val_of_ge {p : Fin 1408}
     (hp : 704 ≤ p.val) : (h1408VPerm p).val = p.val - 704 := by
   have hk : p.val - 704 < 704 := by omega
-  have hb := h1408BlockOK_parts'.2 (p.val - 704) hk
-  rw [← rep_perm_apply_val rep_h1408V p, show p.val = 704 + (p.val - 704) by omega, hb.2]
+  have hb := h1408BlockOK_parts.2 (p.val - 704) hk
+  rw [← GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep rep_h1408V p, show p.val = 704 + (p.val - 704) by omega, hb.2]
   omega
 
 private theorem h1408XPerm_mem_blocks (i : Fin 6) :
     h1408XPerm i ∈ blocks1408 := by
   intro v
-  have hp : ap (h1408X i) v.val = (h1408XPerm i v).val := rep_perm_apply_val (rep_h1408X i).1 v
-  have hblock := h1408BlockOK_parts'.1 i
+  have hp : ap (h1408X i) v.val = (h1408XPerm i v).val := GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep (rep_h1408X i).1 v
+  have hblock := h1408BlockOK_parts.1 i
   constructor
   · intro h
     by_contra hlt

@@ -5,14 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowNFrame
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate8033
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowNE6Frame
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowNTwE6Frame
@@ -25,6 +19,8 @@ import CFSG.LocalAnalysis.StandardType.GGTableBNbrInner937TwE6Center
 import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMoreSix
 import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHyperbolic
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
+public import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
 
 public section
 
@@ -55,7 +51,7 @@ theorem largeEvenLabelAll_frame_twE6Dvd
     LargeEvenLabelAll lab fun R _ I _ => ∃ r, GGTorusLift p r R ∧
       ∀ (L' : Type) [Group L'] [Finite L'] (ψ : L' →* R) (A : Subgroup (MulAut L')),
         GGTorusTBGroup p r R I L' ψ A → GGTorusFrame p A := by
-  refine TwE6Delta.labelAll h.1 fun K _ _ hK => ⟨4, ggTorusLift_twE6Dvd hlab.1 hK hp hp2 h.2, ?_⟩
+  refine TwE6Delta.labelAll h.1 fun K _ _ hK => ⟨4, ggTorusLift_twE6Dvd_holds hlab.1 hK hp hp2 h.2, ?_⟩
   have hZ := TwE6Delta.center_recipeR_eq_bot hlab.1 hK
   have h4 : p ≠ 4 := by
     rintro rfl

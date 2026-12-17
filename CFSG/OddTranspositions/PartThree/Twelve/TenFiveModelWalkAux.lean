@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartThree.Eleven.Five.FiveFormAux
 public import CFSG.OddTranspositions.PartFour.Fourteen.TableE1Five
 public import CFSG.RankThree.GF2n.Tim79aSec2
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -29,8 +30,6 @@ theorem five_inv_two : (2 : ZMod 5)⁻¹ = 3 := by
   have h23 : (2 : ZMod 5) * 3 = 1 := by decide
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [inv_eq_of_mul_eq_one_right h23]
-
-theorem five_eq_zero : (5 : ZMod 5) = 0 := by decide
 
 theorem five_num_16 : (16 : ZMod 5) = 1 := by decide
 
@@ -116,7 +115,7 @@ theorem fiveNorm_sub (k : ℕ) (ε : Bool) (x y : Fin (k + 1) → ZMod 5) :
 theorem fiveNorm_add (k : ℕ) (ε : Bool) (x y : Fin (k + 1) → ZMod 5) :
     fiveForm k ε (x + y) (x + y) =
       fiveForm k ε x x + 2 * fiveForm k ε x y + fiveForm k ε y y := by
-  rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right,
+  rw [fiveForm_add_left', fiveForm_add_right, fiveForm_add_right,
     fiveForm_comm k ε y x]
   ring
 
@@ -124,7 +123,7 @@ theorem fiveNorm_add_smul (k : ℕ) (ε : Bool) (w₁ w₂ : Fin (k + 1) → ZMo
     fiveForm k ε (α • w₁ + β • w₂) (α • w₁ + β • w₂) =
       α ^ 2 * fiveForm k ε w₁ w₁ + β ^ 2 * fiveForm k ε w₂ w₂ +
         2 * α * β * fiveForm k ε w₁ w₂ := by
-  simp only [fiveForm_add_left, fiveForm_add_right, fiveForm_smul_left, fiveForm_smul_right]
+  simp only [fiveForm_add_left', fiveForm_add_right, fiveForm_smul_left, fiveForm_smul_right]
   rw [fiveForm_comm k ε w₂ w₁]
   ring
 
@@ -248,13 +247,13 @@ theorem exists_two_aniso_perp_orth {k : ℕ} (hk : 4 ≤ k) (ε : Bool)
       have hqQ : fiveForm k ε (b' - d') (b' - d') = -2 := by
         rw [fiveNorm_sub, hb'Q, hbd, hdQ]; ring_nf
       have hpq : fiveForm k ε (b' + d') (b' - d') = 0 := by
-        rw [fiveForm_add_left, fiveForm_sub_right, fiveForm_sub_right, hb'Q, hbd,
+        rw [fiveForm_add_left', fiveForm_sub_right, fiveForm_sub_right, hb'Q, hbd,
           fiveForm_comm k ε d' b', hbd, hdQ]
         ring
       have hqp : fiveForm k ε (b' - d') (b' + d') = 0 := by
         rw [fiveForm_comm k ε (b' - d') (b' + d'), hpq]
       have hpa : fiveForm k ε (b' + d') a = 0 := by
-        rw [fiveForm_add_left, hb'a, hda, add_zero]
+        rw [fiveForm_add_left', hb'a, hda, add_zero]
       have hqa : fiveForm k ε (b' - d') a = 0 := by
         rw [fiveForm_sub_left, hb'a, hda]
         ring

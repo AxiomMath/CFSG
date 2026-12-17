@@ -230,10 +230,10 @@ theorem schK_of_t4K {n w kS BP i E D : Nat} {S SI LR TR TRI U : Nat → Nat}
   · obtain ⟨j', hj', rfl⟩ : ∃ j', j' < q ∧ j = q + j' := ⟨j - q, by omega, by omega⟩
     obtain ⟨hL, hLj⟩ := hq j' hj'
     have hsf : letterK S SI kS (stAt T j') = S (stAt T j') := by
-      simp only [letterK, nIf_eq, Nat.blt_eq]
+      simp only [letterK, KC.SlpM.chk_nIf, Nat.blt_eq]
       rw [ite_eq_left hL]
     have hsj : letterK S SI kS (stAt T (q + j')) = SI (stAt T j') := by
-      simp only [letterK, nIf_eq, Nat.blt_eq]
+      simp only [letterK, KC.SlpM.chk_nIf, Nat.blt_eq]
       rw [hLj, ite_eq_right (by omega), Nat.sub_eq, Nat.add_sub_cancel_left]
     have hpL := hpS _ hL
     have hpt := hR.pt _ hc

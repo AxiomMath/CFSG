@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -18,23 +20,13 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem center_thetaQuot_eq_bot {K : Type*} [Group K] [Finite K] (h3 : ¬ 3 ∣ Nat.card K) :
-    Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ := by
-  have hmax := (solvable_prime_complement_core_characterization
-    (H := K ⧸ aschbacherSolvableCore 3 K) Nat.prime_three).2.2.2.1
-  have hle := hmax (Subgroup.center _) inferInstance
-    (Group.isSolvable_of_comm fun x y => Subtype.ext (Subgroup.mem_center_iff.mp y.2 x))
-    (fun h => h3 ((h.trans (Subgroup.card_subgroup_dvd_card _)).trans
-      (Subgroup.card_quotient_dvd_card _)))
-  rwa [theta_quotient_core_and_ranks.1, le_bot_iff] at hle
-
 theorem suzukiModel_thetaQuot (hSz : KFacts.KPSz) {M X K : Subgroup G} (hM : SectionFourHyp M)
     (hXM : X ≤ M) (hX3 : ¬ 3 ∣ Nat.card X) (hK : K ∈ thetaComponentsIn X) :
     ∃ f : ℕ, CFSG.Blueprint.SuzukiModel (K ⧸ aschbacherSolvableCore 3 K) 2 f := by
   have hKX : K ≤ X := le_of_mem_thetaComponentsIn hK
   have hK3 : ¬ 3 ∣ Nat.card K := fun h => hX3 (h.trans (Subgroup.card_dvd_of_le hKX))
-  have hKq := isQuasisimple_of_mem_thetaComponentsIn1423 hK
-  have hZ := center_thetaQuot_eq_bot hK3
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
+  have hZ := BThreeCensus.center_quotient_theta_eq_bot hK3
   set Kb := K ⧸ aschbacherSolvableCore 3 K
   have hsimple : IsSimpleGroup Kb := by
     have := hKq.2.1
@@ -87,7 +79,7 @@ theorem le_thetaQuotCentralizer_of_item142 (h45 : Sec4.Item4_5)
     have h2 : (K.map (MulAut.conj e⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom =
         K.map (MulAut.conj e⁻¹).toMonoidHom :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA45 _ hK' ha)
-    have h3 := map_conj_map_conj_inv K e
+    have h3 := map_conj_cancel K e
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hcomp : (MulAut.conj ⁅e, a⁆).toMonoidHom = ((MulAut.conj e).toMonoidHom.comp
         ((MulAut.conj a).toMonoidHom.comp (MulAut.conj e⁻¹).toMonoidHom)).comp
@@ -158,7 +150,7 @@ theorem le_thetaQuotCentralizer_of_item142 (h45 : Sec4.Item4_5)
     have hθN : K ≤ Subgroup.normalizer (θK : Set G) := le_normalizer_theta K
     set D := inSubgroup perfectResidual (K ⊓ Subgroup.centralizer ({c} : Set G)) with hDdef
     have hKD : K ≤ D ⊔ θK := le_perfectResidual_sup hKp (inf_le_left.trans hθN) hKle
-    have hDp : Group.IsPerfect D := isPerfect_inSubgroup_perfectResidual _
+    have hDp : Group.IsPerfect D := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     have hDK : D ≤ K ⊓ Subgroup.centralizer ({c} : Set G) := Subgroup.map_subtype_le _
     have hD3 : ¬ 3 ∣ Nat.card D := fun h3 =>
       hX3 (h3.trans (Subgroup.card_dvd_of_le ((hDK.trans inf_le_left).trans
@@ -182,10 +174,10 @@ theorem le_thetaQuotCentralizer_of_item142 (h45 : Sec4.Item4_5)
         _ = θK ⊔ ⁅D, E⁆ := sup_comm _ _
     have hDEK : ⁅D, E⁆ ≤ K :=
       (Subgroup.commutator_mono (hDK.trans inf_le_left) le_rfl).trans hKEK
-    have := (theta_solvable_and_not_dvd L).1
+    have := (Item422Proof.inSubgroup_theta_solvable_coprime L).1
     have hsol : Group.IsSolvable (θK ⊔ ⁅D, E⁆ : Subgroup G) :=
-      CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer (hDEK.trans hθN)
-        (theta_solvable_and_not_dvd K).1
+      Sec6.isSolvable_sup_of_le_normalizer (hDEK.trans hθN)
+        (Item422Proof.inSubgroup_theta_solvable_coprime K).1
         (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hDE)
           (Subgroup.inclusion_injective hDE))
     have hKEs : Group.IsSolvable (⁅K, E⁆ : Subgroup G) :=
@@ -194,7 +186,7 @@ theorem le_thetaQuotCentralizer_of_item142 (h45 : Sec4.Item4_5)
     have hKE3 : ¬ 3 ∣ Nat.card (⁅K, E⁆ : Subgroup G) := fun h3 =>
       hX3 (h3.trans (Subgroup.card_dvd_of_le (hKEK.trans (le_of_mem_thetaComponentsIn hK))))
     have hKEθ : ⁅K, E⁆ ≤ θK :=
-      le_theta_of_normal hKEK (le_normalizer_commutator_left K E) hKEs hKE3
+      le_theta_of_normal hKEK (Subgroup.normalizer_commutator_ge_left K E) hKEs hKE3
     exact (commutator_le_theta_iff hEK).mp hKEθ
 
 end CFSG.RankThree.PartTwo.Sec15.Proof1423

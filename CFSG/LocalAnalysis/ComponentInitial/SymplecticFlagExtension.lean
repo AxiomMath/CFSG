@@ -144,7 +144,9 @@ theorem exists_basis_J_of_flag : ∀ (r : ℕ) {V : Type*} [AddCommGroup V] [Mod
       rw [hf, map_smul, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hy]
     set Z := B.orthogonal (span K {a, f}) with hZdef
     have hZ : finrank K Z = 2 * r := by
-      have : finrank K Z + 2 = finrank K V := hB.finrank_orthogonal_span_pair_add_two hfe
+      have : finrank K Z + 2 = finrank K V :=
+        hB.finrank_orthogonal_span_pair_add_two
+          (LinearMap.BilinForm.IsAlt.isUnit_apply_of_apply_eq_one hB hfe).ne_zero
       omega
     have hWa : ∀ i, 1 ≤ i → i ≤ k → a ∈ W i := fun i hi hik => flag_le hmono hi hik ha
     have hiso' : ∀ i ≤ k, ∀ x ∈ W i, B a x = 0 := fun i hik x hx =>
@@ -274,7 +276,7 @@ theorem exists_statedSp_mulVec_basis {b b' : Basis (Fin r ⊕ Fin r) K (Fin r �
   set φ : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K) := e.toLinearEquiv
   have hφ : φ ∈ CFSG.ComponentClassification.CatalogueBAlternatingIsometry.isometryGroup
       (pairedSympForm K r) :=
-    LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => e.map_app y x
+    LinearMap.mem_isometryGroup_iff.mpr fun x y => e.map_app y x
   set M := CFSG.ComponentClassification.CatalogueBAlternatingIsometry.basisMatrixEquiv
     (Pi.basisFun K (Fin r ⊕ Fin r)) φ
   have hM : M ∈ StatedSp r K := by

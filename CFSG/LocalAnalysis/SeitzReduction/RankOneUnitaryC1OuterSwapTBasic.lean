@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterNormSwap
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterSwapTAbel
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -76,11 +79,11 @@ theorem not_mem_U₁_of_mem_T {z : G} (hzT : z ∈ T) (hz : z ∉ szT₁ L T) : 
 
 theorem tw_not_mem_T₁ : t * w ∉ szT₁ L T := fun h' => hW.w_not_mem (by
   rw [show w = t⁻¹ * (t * w) by group]
-  exact mul_mem (inv_mem (mem_sup_right (mem_zpowers t))) (mem_sup_left h'))
+  exact mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers t))) (Subgroup.mem_sup_left h'))
 
 theorem t_mul_w_inv_not_mem_T₁ : t * w⁻¹ ∉ szT₁ L T := fun h' => hW.w_not_mem (by
   rw [show w = (t * w⁻¹)⁻¹ * t by group]
-  exact mul_mem (inv_mem (mem_sup_left h')) (mem_sup_right (mem_zpowers t)))
+  exact mul_mem (inv_mem (Subgroup.mem_sup_left h')) (Subgroup.mem_sup_right (mem_zpowers t)))
 
 theorem mem_U₁_cases {h : G} (hh : h ∈ U ⊔ T) :
     h ∈ U₁ ∨ h * t⁻¹ ∈ U₁ ∨ h * w⁻¹ ∈ U₁ ∨ h * (t * w)⁻¹ ∈ U₁ := by
@@ -89,13 +92,13 @@ theorem mem_U₁_cases {h : G} (hh : h ∈ U ⊔ T) :
   have hTU₁ : ∀ x ∈ T, ∀ u ∈ U₁, x * u * x⁻¹ ∈ U₁ := fun x hx u hu =>
     (mem_normalizer_iff.mp (hL.T_le hx) u).mp hu
   rw [hL.muOne_sup_eq hS] at hh
-  obtain ⟨x, hx, u, hu, rfl⟩ := ncyc_exists_mul_of_mem_sup hL.T_le hh
+  obtain ⟨x, hx, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup hL.T_le hh
   have key : ∀ z : G, z ∈ T → x * z⁻¹ ∈ szT₁ L T ⊔ zpowers t →
       (x * u * z⁻¹ ∈ U₁ ∨ x * u * (t * z)⁻¹ ∈ U₁) := by
     intro z hz hxz
     obtain ⟨y, hy, e, he, hye⟩ := exists_mul_eq_of_mem_sup_zpowers
       hS.start.mem_centralizer_szT₁ hxz
-    rcases mem_zpowers_involution_eq_one_or_eq hS.start.sq_eq_one he with he1 | he1
+    rcases mem_zpowers_of_sq hS.start.sq_eq_one he with he1 | he1
     · left
       rw [he1, mul_one] at hye
       rw [show x * u * z⁻¹ = (x * z⁻¹) * (z * u * z⁻¹) by group, ← hye]
@@ -118,8 +121,8 @@ theorem conj_of_not_mem {g : G} (hg : g ∈ swapS₂ P U T) (hgS : g ∉ U ⊔ T
     g * t * g⁻¹ * w⁻¹ ∈ U₁ ∧ g * w * g⁻¹ * t⁻¹ ∈ U₁ := by
   have hσ : g * s⁻¹ ∈ U ⊔ T := (hW.mem_or hg).resolve_left hgS
   have hcomm := hW.level.muOne_comm_mem_U₁ hW.step
-  have hwS : w ∈ U ⊔ T := mem_sup_right hW.w_mem
-  have htS : t ∈ U ⊔ T := mem_sup_right hW.t_mem
+  have hwS : w ∈ U ⊔ T := Subgroup.mem_sup_right hW.w_mem
+  have htS : t ∈ U ⊔ T := Subgroup.mem_sup_right hW.t_mem
   constructor
   · have e : g * t * g⁻¹ * w⁻¹ = (g * s⁻¹) * w * (g * s⁻¹)⁻¹ * w⁻¹ := by
       rw [← hW.conj_t]; group
@@ -144,7 +147,7 @@ theorem U₁_inf_T : U₁ ⊓ T = szT₁ L T :=
 
 theorem card_SU : Nat.card (U ⊔ T : Subgroup G) = 4 * (2 ^ f) ^ 5 := by
   obtain ⟨hT₁card, -, -, -, -, -, -⟩ := hW.step.start.facts_of_card_sylow hW.step.card_sylow
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := U₁) (B := T) hW.level.T_le
   have hSU : U ⊔ T = U₁ ⊔ T := by rw [hW.level.muOne_sup_eq hW.step, sup_comm]
   rw [hW.U₁_inf_T, hT₁card, hW.level.muOne_card_U₁ hW.step, hW.card_T, ← hSU] at hprod
@@ -169,7 +172,7 @@ theorem relIndex_SU_S₂ : (U ⊔ T).relIndex (swapS₂ P U T) = 2 := by
   · refine Or.inl ⟨?_, hbS⟩
     have h1 := (hW.mem_or hb).resolve_left hbS
     rw [show b * s = (b * s⁻¹) * s ^ 2 by rw [sq]; group]
-    exact mul_mem h1 (mem_sup_right hs2)
+    exact mul_mem h1 (Subgroup.mem_sup_right hs2)
 
 theorem relIndex_U₁_S₂ : U₁.relIndex (swapS₂ P U T) = 8 := by
   rw [← Subgroup.relIndex_mul_relIndex U₁ (U ⊔ T) (swapS₂ P U T)

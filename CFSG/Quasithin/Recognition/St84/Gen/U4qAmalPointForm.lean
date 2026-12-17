@@ -14,21 +14,9 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G} {f : ℕ}
 
 omit [Finite G] in
-private theorem centerOf_eq_map_center_subtype (Q : Subgroup G) :
-    centerOf Q = (Subgroup.center ↥Q).map Q.subtype := by
-  ext z
-  constructor
-  · intro hz
-    exact ⟨⟨z, hz.1⟩, Subgroup.mem_center_iff.mpr fun g =>
-      Subtype.ext (Subgroup.mem_centralizer_iff.mp hz.2 g g.2), rfl⟩
-  · rintro ⟨z', hz', rfl⟩
-    exact ⟨z'.2, Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp hz' ⟨y, hy⟩)⟩
-
-omit [Finite G] in
 private theorem U4qLocalData.card_centerOf_pCoreOf_left (hD : U4qLocalData L1 L2 S f) :
     Nat.card (centerOf (pCoreOf 2 L1)) = 2 ^ f := by
-  rw [centerOf_eq_map_center_subtype,
+  rw [SBd9.centerOf_eq_map,
     Subgroup.card_map_of_injective (pCoreOf 2 L1).subtype_injective]
   exact hD.special_left.2.2
 

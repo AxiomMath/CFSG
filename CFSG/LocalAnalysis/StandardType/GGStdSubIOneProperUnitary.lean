@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperElt
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeInner
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSURepairPair
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -66,18 +69,18 @@ theorem exists_node_of_pair (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) (hpd : �
     refine eq_of_agree (hW1 _ a.2) (hW1 _ b.2) (hWst _ a.2) (hWst _ b.2) hst hsc fun i hi => ?_
     exact congrArg Subtype.val (congrFun hab ⟨i, hi⟩)
   have hcardF : Nat.card (F → rootsOfUnity p K) = p ^ (d - 2) := by
-    rw [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpK, Nat.card_eq_finsetCard,
+    rw [Nat.card_fun, card_rootsOfUnity_prime hp hpK, Nat.card_eq_finsetCard,
       card_freeSet hct]
   have hbij := hf.bijective_of_nat_card_le (hcardF ▸ hcard)
   have hnt : Nontrivial (rootsOfUnity p K) := by
-    rw [← Finite.one_lt_card_iff_nontrivial, TypeA.card_rootsOfUnity_of_dvd hp hpK]
+    rw [← Finite.one_lt_card_iff_nontrivial, card_rootsOfUnity_prime hp hpK]
     exact hp.one_lt
   obtain ⟨lam, hlam⟩ := exists_ne (1 : rootsOfUnity p K)
   have hgen : ∀ μ : rootsOfUnity p K, μ ∈ Subgroup.zpowers lam := by
     intro μ
     have hle : Subgroup.zpowers lam = ⊤ := by
       refine Subgroup.eq_top_of_card_eq _ ?_
-      rw [Nat.card_zpowers, TypeA.card_rootsOfUnity_of_dvd hp hpK]
+      rw [Nat.card_zpowers, card_rootsOfUnity_prime hp hpK]
       refine orderOf_eq_prime ?_ hlam
       have := lam.2
       rw [mem_rootsOfUnity] at this
@@ -290,7 +293,7 @@ theorem exists_rootEndNode_diag (hK : Nat.card K = (2 ^ n) ^ 2) (hp : p.Prime)
   have htS : t ∈ S := (hmemS t).mpr hct.symm
   have hwS : swapSU h s t ∈ blockSU S := isBlockOn_permGL_swap hsS htS
   refine ⟨π x, hend, (Subgroup.zpowers (swapSU h s t)).map π, ?_, ?_,
-    (isPGroup_two_zpowers (swapSU_sq h s t)).map π, ?_⟩
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (swapSU_sq h s t)).map π, ?_⟩
   · rw [hlayer]
     exact Subgroup.map_mono (Subgroup.zpowers_le.mpr hwS)
   · intro hbot
@@ -389,7 +392,7 @@ theorem exists_rootEndNode_unitary (hK : Nat.card K = (2 ^ n) ^ 2) (hp : p.Prime
   rw [hAbeq] at hend'
   have hC : Subgroup.centralizer ({cR.symm t₀} : Set (LargeEvenProj (unitarySU 2 n K d))) =
       (Subgroup.centralizer ({t₀} : Set _)).map cR.symm.toMonoidHom :=
-    (TableBSymp.map_centralizer_singleton cR.symm t₀).symm
+    (map_centralizer_singleton_eq cR.symm t₀).symm
   have hL : LargeEvenLayer
       (Subgroup.centralizer ({cR.symm t₀} : Set (LargeEvenProj (unitarySU 2 n K d)))) =
       (LargeEvenLayer (Subgroup.centralizer ({t₀} : Set _))).map cR.symm.toMonoidHom := by

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item15Res7ProofTools
 import CFSG.RankThree.PartTwo.Sec18.Item182
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SImg2
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -53,7 +54,7 @@ theorem imageSub_normalizer {K V : Subgroup G}
     obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp ht
     have hkN : (k : G) ∈ Subgroup.normalizer (V : Set G) :=
       (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hk)).2
-    apply mem_normalizer_of_conj_mem
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     rintro y hy
     obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hy
     have hvV : (v : G) ∈ V := Subgroup.mem_subgroupOf.mp hv
@@ -96,7 +97,7 @@ theorem mem_Xsub_of_mk_mem {p : ℕ} [Fact p.Prime] {K V : Subgroup G}
   have hxH : x ∈ K ⊓ Subgroup.normalizer (V : Set G) := Subgroup.mem_inf.mpr ⟨hxK, hxN⟩
   have hXn : ((Xsub K V).subgroupOf (K ⊓ Subgroup.normalizer (V : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXH).mpr
-      (CFSG.RankThree.PartTwo.Sec18.le_normalizer_inSubgroup_perfectResidual _)
+      (Sec6.le_normalizer_residual _)
   obtain ⟨y, hy, hyπ⟩ := Subgroup.mem_map.mp hmem
   have hyX : (y : G) ∈ Xsub K V := Subgroup.mem_subgroupOf.mp hy
   have hyH : (y : G) ∈ K ⊓ Subgroup.normalizer (V : Set G) := hXH hyX
@@ -162,7 +163,7 @@ theorem Xsub_le_closure {K V : Subgroup G} {a : G} (haK : a ∈ K)
   have hXK : Xsub K V ≤ K := Xsub_le_K K V
   have hXperf : Group.IsPerfect (Xsub K V) := Xsub_perfect K V
   have hθs : Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) K) :=
-    (Sec6.theta_solvable_and_not_dvd K).1
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).1
   set X : Subgroup G := Xsub K V with hX
   set Z : Subgroup G := Subgroup.closure {z : G | ∃ x ∈ X, z = x * a * x⁻¹} with hZ
   have hZX : Z ≤ X := by

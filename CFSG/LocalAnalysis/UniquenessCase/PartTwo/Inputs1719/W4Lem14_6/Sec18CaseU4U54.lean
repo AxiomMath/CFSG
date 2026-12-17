@@ -22,60 +22,6 @@ open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise
 
 
-private theorem realizesVia_of_secIsoOn {W : Type} [CommGroup W]
-    {X : Subgroup (MulAut W)} {D : FFModel} {π : D.Gam →* ↥X} {I J : Subgroup W}
-    (h : D.RealizesVia X I ⊥ π) (hsec : SecIsoOn X I ⊥ J ⊥) :
-    D.RealizesVia X J ⊥ π := by
-  obtain ⟨-, -, hXI, -, hXJ, -, β, hβJ, hβk, hβs, hβe⟩ := hsec
-  let βJ : ↥I →* ↥J := β.codRestrict J hβJ
-  have hinj : Function.Injective βJ := by
-    intro a b hab
-    have h1 : βJ (a * b⁻¹) = 1 := by rw [map_mul, map_inv, hab, mul_inv_cancel]
-    have h2 : β (a * b⁻¹) = 1 := congrArg Subtype.val h1
-    have h3 : ((a * b⁻¹ : ↥I) : W) ∈ (⊥ : Subgroup W) := by
-      have hb : β (a * b⁻¹) ∈ (⊥ : Subgroup W) := by
-        rw [h2]
-        exact Subgroup.mem_bot.mpr rfl
-      exact (hβk (a * b⁻¹)).mp hb
-    have h4 : (a * b⁻¹ : ↥I) = 1 := Subtype.ext (Subgroup.mem_bot.mp h3)
-    exact mul_inv_eq_one.mp h4
-  have hsurj : Function.Surjective βJ := by
-    intro b
-    obtain ⟨a, ha⟩ := hβs (b : W) b.2
-    exact ⟨a, Subtype.ext (mul_inv_eq_one.mp (Subgroup.mem_bot.mp ha))⟩
-  let e : ↥I ≃* ↥J := MulEquiv.ofBijective βJ ⟨hinj, hsurj⟩
-  let f : ↥J ≃* ↥I := e.symm
-  have hβe' : ∀ (x : ↥X) (a : ↥I),
-      β (⟨(x : MulAut W) (a : W), hXI x x.2 (a : W) a.2⟩ : ↥I) =
-        (x : MulAut W) (β a) := by
-    intro x a
-    have hzero := hβe x x.2 a ⟨(x : MulAut W) (a : W), hXI x x.2 (a : W) a.2⟩ rfl
-    exact mul_inv_eq_one.mp (Subgroup.mem_bot.mp hzero)
-  have hf : ∀ (x : ↥X) (u : ↥J),
-      ((f ⟨(x : MulAut W) (u : W), hXJ x x.2 (u : W) u.2⟩ : ↥I) : W) =
-        (x : MulAut W) ((f u : ↥I) : W) := by
-    intro x u
-    have hβfu : β (f u) = (u : W) := by
-      have h1 : βJ (f u) = u := by
-        rw [show f u = e.symm u from rfl]
-        exact e.apply_symm_apply u
-      exact congrArg Subtype.val h1
-    have hval : f ⟨(x : MulAut W) (u : W), hXJ x x.2 (u : W) u.2⟩ =
-        ⟨(x : MulAut W) ((f u : ↥I) : W), hXI x x.2 ((f u : ↥I) : W) (f u).2⟩ := by
-      apply e.injective
-      rw [e.apply_symm_apply]
-      apply Subtype.ext
-      symm
-      calc ((βJ ⟨(x : MulAut W) ((f u : ↥I) : W),
-              hXI x x.2 ((f u : ↥I) : W) (f u).2⟩ : ↥J) : W)
-          = β ⟨(x : MulAut W) ((f u : ↥I) : W),
-              hXI x x.2 ((f u : ↥I) : W) (f u).2⟩ := rfl
-        _ = (x : MulAut W) (β (f u)) := hβe' x (f u)
-        _ = (x : MulAut W) ((u : ↥J) : W) := by rw [hβfu]
-    rw [hval]
-  exact Thm14_5.realizesVia_transfer h (MonoidHom.id ↥X) Function.surjective_id
-    (fun x u hu => hXJ x x.2 u hu) f hf
-
 private theorem realizesVia_conj {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     {D : FFModel} {I : Subgroup W} {π : D.Gam →* ↥L} (h : D.RealizesVia L I ⊥ π)
     {g : MulAut W} (hgL : L.map (MulAut.conj g).toMonoidHom = L) :
@@ -180,14 +126,14 @@ private theorem natSUn_of_secIsoOn {W : Type} [CommGroup W] {L : Subgroup (MulAu
     {I J : Subgroup W} {n : ℕ} (h : NatSUn L I ⊥ 4 n) (hsec : SecIsoOn L I ⊥ J ⊥) :
     NatSUn L J ⊥ 4 n := by
   obtain ⟨K, hKf, hKfin, hcard, π, hπ⟩ := h
-  exact ⟨K, hKf, hKfin, hcard, π, realizesVia_of_secIsoOn hπ hsec⟩
+  exact ⟨K, hKf, hKfin, hcard, π, realizesVia_of_isoMod_of_secIsoOn hπ hsec⟩
 
 private theorem natOmegaMinus_of_secIsoOn {W : Type} [CommGroup W]
     {L : Subgroup (MulAut W)} {I J : Subgroup W} {n : ℕ}
     (h : NatOmegaMinus L I ⊥ 6 n) (hsec : SecIsoOn L I ⊥ J ⊥) :
     NatOmegaMinus L J ⊥ 6 n := by
   obtain ⟨h6, K, hKf, hKfin, b, c, hcard, hq, π, hπ⟩ := h
-  exact ⟨h6, K, hKf, hKfin, b, c, hcard, hq, π, realizesVia_of_secIsoOn hπ hsec⟩
+  exact ⟨h6, K, hKf, hKfin, b, c, hcard, hq, π, realizesVia_of_isoMod_of_secIsoOn hπ hsec⟩
 
 private theorem natSUn_conj {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     {I : Subgroup W} {n : ℕ} (h : NatSUn L I ⊥ 4 n) {g : MulAut W}
@@ -216,7 +162,7 @@ private theorem natSUn_of_mem_irrSet {W : Type} [CommGroup W] [Finite W]
   have hinf : commV L ⊓ fixV L = ⊥ := commV_inf_fixV_eq_bot_of_isDirSumOver hL hfixH hsum0
   have hJfix : J ⊓ fixV L = ⊥ := by
     rw [eq_bot_iff, ← hinf]
-    exact inf_le_inf_right _ (le_commV_of_mem_irrSet hJ)
+    exact inf_le_inf_right _ (Thm14_5.le_commV_of_mem_irrSet hJ)
   obtain ⟨g, hg, hsecg⟩ :=
     exists_secIsoOn_of_mem_irrSet_of_basic hW hO2 hB hL hfixH hsum hI hJ
   have hgL : L.map (MulAut.conj g).toMonoidHom = L :=
@@ -234,7 +180,7 @@ private theorem natOmegaMinus_of_mem_irrSet {W : Type} [CommGroup W] [Finite W]
   have hinf : commV L ⊓ fixV L = ⊥ := commV_inf_fixV_eq_bot_of_isDirSumOver hL hfixH hsum0
   have hJfix : J ⊓ fixV L = ⊥ := by
     rw [eq_bot_iff, ← hinf]
-    exact inf_le_inf_right _ (le_commV_of_mem_irrSet hJ)
+    exact inf_le_inf_right _ (Thm14_5.le_commV_of_mem_irrSet hJ)
   obtain ⟨g, hg, hsecg⟩ :=
     exists_secIsoOn_of_mem_irrSet_of_basic hW hO2 hB hL hfixH hsum hI hJ
   have hgL : L.map (MulAut.conj g).toMonoidHom = L :=
@@ -396,13 +342,13 @@ theorem concl146_of_caseI_U4
   obtain ⟨hSN, hnorm, hirr, hrk, hmul, hmN⟩ := setup_of_case2 hW hL hX hfix hsum0 hI hIm
   have hLI : L ≤ stabSub I := Thm14_5.le_stabSub_of_mem_irrSet hI
   have hfixH : fixV (⨆ X' ∈ conjSet L Y, X') = ⊥ := by
-    rw [WeakClosure81.iSup_conjSet_eq_biSup_conj, ← hX]
+    rw [Thm14_5.iSup_conjSet_eq, ← hX]
     exact hfix
   have hfixI : I ⊓ fixV L = ⊥ := by
     have hsum := Thm14_5.isDirSumOver_commV_of_autQuot_bot hsum0
     have hinf : commV L ⊓ fixV L = ⊥ := commV_inf_fixV_eq_bot_of_isDirSumOver hL hfixH hsum0
     rw [eq_bot_iff, ← hinf]
-    exact inf_le_inf_right _ (le_commV_of_mem_irrSet hI)
+    exact inf_le_inf_right _ (Thm14_5.le_commV_of_mem_irrSet hI)
   have hLI_faith : L ⊓ centSub I = ⊥ :=
     inf_centSub_eq_bot_of_isSimpleGroup hLsimple hLI
       (Thm14_5.not_le_centSub_of_mem_irrSet hI hfixI)
@@ -551,7 +497,7 @@ theorem concl146_of_caseI_U4
         hIso W hW L n I J hU4 hn (Or.inl ⟨hNatSUnI, hNatSUnJ⟩)
       obtain ⟨K, hKf, hKfin, hcard, π, hπ⟩ := hNatSUnI
       have hπJ : (FFModel.nat (StatedSU 4 (2 ^ n) K)).RealizesVia L J ⊥ π :=
-        realizesVia_of_secIsoOn hπ hsecIJ
+        realizesVia_of_isoMod_of_secIsoOn hπ hsecIJ
       have hsumNat : SumOfNatVia (FFModel.nat (StatedSU 4 (2 ^ n) K)) L ⊤ ⊥ 2 π :=
         sumOfNatVia_of_secIsoOn hπ ![I, J] (fun i => by
           fin_cases i
@@ -560,7 +506,7 @@ theorem concl146_of_caseI_U4
           (CFSG.Quasithin.SteinbergCG.iSupIndep_fin_two (f := ![I, J])
             (by simpa [Matrix.cons_val_zero, Matrix.cons_val_one] using
               disjoint_iff.mpr hIJinf))
-          (by rw [iSup_fin_two_eq]; exact hIJtop)
+          (by rw [iSup_fin_two]; exact hIJtop)
       have h8d : n = 2 ∧ IsSUn ↥L 4 n ∧
           ∃ (K : Type) (_ : Field K) (_ : Finite K)
             (π : ↥(StatedSU 4 (2 ^ n) K) →* ↥L),
@@ -588,7 +534,7 @@ theorem concl146_of_caseI_U4
       have hLJ : L ≤ stabSub J := Thm14_5.le_stabSub_of_mem_irrSet hJ
       have hJfix : J ⊓ fixV L = ⊥ := by
         rw [eq_bot_iff, ← hinf]
-        exact inf_le_inf_right _ (le_commV_of_mem_irrSet hJ)
+        exact inf_le_inf_right _ (Thm14_5.le_commV_of_mem_irrSet hJ)
       have hfaithJ : L ⊓ centSub J = ⊥ :=
         inf_centSub_eq_bot_of_isSimpleGroup hLsimple hLJ
           (Thm14_5.not_le_centSub_of_mem_irrSet hJ hJfix)
@@ -662,7 +608,7 @@ theorem concl146_of_caseI_U4
             (CFSG.Quasithin.SteinbergCG.iSupIndep_fin_two (f := ![I, J])
             (by simpa [Matrix.cons_val_zero, Matrix.cons_val_one] using
               disjoint_iff.mpr hIJinf))
-          (by rw [iSup_fin_two_eq]; exact hIJtop)
+          (by rw [iSup_fin_two]; exact hIJtop)
         have h8b : IsOmegaMinus ↥L 6 n ∧
             ∃ (K : Type) (_ : Field K) (_ : Finite K) (b c : K)
               (π : ↥(StatedOmega (StatedQuadMinus 3 K b c)) →* ↥L),

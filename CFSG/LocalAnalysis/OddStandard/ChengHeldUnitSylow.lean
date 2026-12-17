@@ -1,17 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.OddStandard.ChengHeld
 
 open Subgroup CFSG.ABGLocalTools
-
-theorem card_eq_card_map_mul_card_ker_inf {N Γ : Type*} [Group N] [Group Γ] (ρ : N →* Γ)
-    (X : Subgroup N) :
-    Nat.card X = Nat.card (X.map ρ) * Nat.card (ρ.ker ⊓ X : Subgroup N) := by
-  rw [← Subgroup.relIndex_ker, Subgroup.relIndex_mul_card]
 
 theorem exists_card_zpowers_eq_two_pow {G : Type*} [Group G] {g : G} (h : g * g = 1) :
     ∃ a : ℕ, Nat.card (Subgroup.zpowers g) = 2 ^ a := by
@@ -96,25 +93,6 @@ section Centralizer
 
 variable {G : Type} [Group G]
 
-theorem normalizer_le_normalizer_centralizer (W : Subgroup G) :
-    normalizer (W : Set G) ≤ normalizer (centralizer (W : Set G) : Set G) := by
-  have key : ∀ m ∈ normalizer (W : Set G), ∀ c ∈ centralizer (W : Set G),
-      m * c * m⁻¹ ∈ centralizer (W : Set G) := by
-    intro m hm c hc
-    rw [mem_centralizer_iff]
-    intro w hw
-    have hw' : m⁻¹ * w * m ∈ W := (mem_normalizer_iff''.1 hm w).1 hw
-    have h1 := mem_centralizer_iff.1 hc _ hw'
-    calc w * (m * c * m⁻¹) = m * ((m⁻¹ * w * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * w * m)) * m⁻¹ := by rw [h1]
-      _ = m * c * m⁻¹ * w := by group
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key n hn c, fun hc => ?_⟩
-  have := key n⁻¹ (inv_mem hn) _ hc
-  simpa [mul_assoc] using this
-
 theorem exists_conj_mem_of_centralizer [Finite G] {X W : Subgroup G}
     (hX : IsSylowOf 2 X (⊤ : Subgroup G)) (hXW : X ≤ normalizer (W : Set G)) {u : G}
     (hu : u ∈ centralizer (W : Set G)) (hu2 : IsPGroup 2 (zpowers u)) :
@@ -122,8 +100,8 @@ theorem exists_conj_mem_of_centralizer [Finite G] {X W : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hXN : IsSylowOf 2 X (normalizer (W : Set G)) := hX.of_le hXW le_top
   have hXC : IsSylowOf 2 (X ⊓ centralizer (W : Set G)) (centralizer (W : Set G)) :=
-    hXN.inf_of_le_normalizer (centralizer_le_normalizer _) (normalizer_le_normalizer_centralizer W)
-  obtain ⟨P', hP', hle⟩ := exists_isSylowOf_of_le hu2 (zpowers_le.2 hu)
+    hXN.inf_of_le_normalizer (centralizer_le_normalizer _) (normalizer_le_normalizer_CE W)
+  obtain ⟨P', hP', hle⟩ := ONanRec.exists_isSylowOf_of_le' hu2 (zpowers_le.2 hu)
   obtain ⟨k, hk, hconj⟩ := hXC.exists_mem_conj hP'
   exact ⟨k, hk, ((hconj u).1 (hle (mem_zpowers u))).1⟩
 

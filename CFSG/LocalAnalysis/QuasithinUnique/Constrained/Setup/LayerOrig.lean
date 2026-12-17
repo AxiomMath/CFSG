@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerCP1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNonsolv3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSQTK
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.Reduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -70,15 +72,6 @@ section Transport2
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem map_map_symm (e : A ≃* B) (X : Subgroup B) :
-    (X.map e.symm.toMonoidHom).map e.toMonoidHom = X := by
-  ext y
-  constructor
-  · rintro ⟨x, ⟨z, hz, rfl⟩, rfl⟩
-    simpa using hz
-  · intro hy
-    exact ⟨e.symm y, ⟨y, hy, rfl⟩, by simp⟩
-
 end Transport2
 
 section Reduced
@@ -105,7 +98,7 @@ theorem IsBinModel.card_image {hP : P ≤ Subgroup.normalizer (V : Set G)}
     (h : IsBinModel hP θ ρ) {A : Subgroup G} (hAP : A ≤ P) :
     Nat.card ↥((A.subgroupOf P).map ρ) = (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A := by
   rw [h.image_eq hAP, Subgroup.card_map_of_injective (binPsi θ).injective,
-    card_autOn_eq_relIndex (hAP.trans hP)]
+    AutOn.card_autOn_eq_relIndex (hAP.trans hP)]
 
 theorem IsBinModel.card_fix {hP : P ≤ Subgroup.normalizer (V : Set G)}
     (h : IsBinModel hP θ ρ) {A : Subgroup G} (hAP : A ≤ P) :
@@ -185,7 +178,7 @@ theorem OriginalReduced.of_reducedAction (hR : ReducedAction G S P V)
   ·
     intro N hN hNn hNp
     rw [hΛ] at hN hNn
-    have hNN₀ : (N.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = N := map_map_symm ψ N
+    have hNN₀ : (N.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = N := map_symm_map' ψ N
     have hN₀le : N.map ψ.symm.toMonoidHom ≤ autOn P V := by
       rw [← Subgroup.map_le_map_iff_of_injective ψ.injective (f := ψ.toMonoidHom), hNN₀]
       exact hN
@@ -213,7 +206,7 @@ theorem OriginalReduced.of_reducedAction (hR : ReducedAction G S P V)
     refine ⟨Subgroup.map_mono hSI', ?_, ?_⟩
     · exact (Subgroup.map_lt_map_iff_of_injective ψ.injective).2 hIΛ
     · intro X' hSX' hX'Λ
-      have hXX' : (X'.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = X' := map_map_symm ψ X'
+      have hXX' : (X'.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = X' := map_symm_map' ψ X'
       have h1 : autOn S V ≤ X'.map ψ.symm.toMonoidHom := by
         rw [← Subgroup.map_le_map_iff_of_injective ψ.injective (f := ψ.toMonoidHom), hXX']
         exact hSX'
@@ -231,7 +224,7 @@ theorem OriginalReduced.of_reducedAction (hR : ReducedAction G S P V)
     refine ⟨A, hA.1, ?_, ?_⟩
     · rw [h.image_eq hAP]
       intro hbot
-      exact autOn_ne_bot_of_not_le_centralizer hAn hA.2.1
+      exact AutOn.autOn_ne_bot_of_not_le_centralizer hAn hA.2.1
         ((Subgroup.map_eq_bot_iff_of_injective _ ψ.injective).1 hbot)
     · have hw : weight (MonoidHom.id (W ≃ₗ[ZMod 2] W)) ((A.subgroupOf P).map ρ) =
           Nat.card ↥((A.subgroupOf P).map ρ) * Nat.card ↥(fixGL ((A.subgroupOf P).map ρ)) := rfl
@@ -263,24 +256,6 @@ theorem layer_subgroupOf_eq_top {H : Type*} [Group H] {K : Subgroup H} (hK : K =
   have : y = x := Subtype.ext hyx
   rwa [this] at hy
 
-theorem exists_pow_mem_of_sup_eq_top {Q : Type*} [Group Q] {K T : Subgroup Q} [hK : K.Normal]
-    (hT : IsPGroup 2 ↥T) (hKT : K ⊔ T = ⊤) (x : Q) : ∃ n : ℕ, x ^ 2 ^ n ∈ K := by
-  have hx : x ∈ K ⊔ T := by
-    rw [hKT]
-    trivial
-  have hTn : T ≤ Subgroup.normalizer (K : Set Q) := by
-    have : Subgroup.normalizer (K : Set Q) = ⊤ := Subgroup.normalizer_eq_top_iff.2 hK
-    rw [this]
-    exact le_top
-  obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_mem_sup hTn hx
-  obtain ⟨n, hn⟩ := hT ⟨t, ht⟩
-  refine ⟨n, ?_⟩
-  have h1 : (t : Q) ^ 2 ^ n = 1 := congrArg Subtype.val hn
-  have h2 : ((QuotientGroup.mk (k * t) : Q ⧸ K)) = QuotientGroup.mk t := by
-    rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff k).2 hk, one_mul]
-  refine (QuotientGroup.eq_one_iff _).1 ?_
-  rw [QuotientGroup.mk_pow, h2, ← QuotientGroup.mk_pow, h1, QuotientGroup.mk_one]
-
 theorem map_oddOrderSubgroup {A B : Type*} [Group A] [Group B] (e : A ≃* B) (Y : Subgroup A) :
     (oddOrderSubgroup Y).map e.toMonoidHom = oddOrderSubgroup (Y.map e.toMonoidHom) := by
   unfold oddOrderSubgroup
@@ -298,19 +273,6 @@ theorem map_oddOrderSubgroup {A B : Type*} [Group A] [Group B] (e : A ≃* B) (Y
     have := orderOf_injective e.toMonoidHom e.injective x
     rw [← this]
     exact hyo
-
-theorem isElementaryAbelian_subgroupOf {A P : Subgroup G} (hA : IsElemAbelian 2 A) :
-    CFSG.IsElementaryAbelian 2 ↥(A.subgroupOf P) := by
-  refine { is_comm := ⟨fun a b => ?_⟩, exponent_dvd_p := ?_ }
-  · apply Subtype.ext
-    apply Subtype.ext
-    have := congrArg Subtype.val
-      (hA.1.is_comm.comm ⟨((a : ↥P) : G), a.2⟩ ⟨((b : ↥P) : G), b.2⟩)
-    exact this
-  · refine Monoid.exponent_dvd_of_forall_pow_eq_one fun g => ?_
-    apply Subtype.ext
-    apply Subtype.ext
-    exact hA.2 _ g.2
 
 end Layer
 

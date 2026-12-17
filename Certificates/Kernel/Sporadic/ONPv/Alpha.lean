@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Bridge.ONSurj
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.AlphaCheck
 public import CFSG.Sporadic.Schreier.ONOuterDefs
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.Bounds.ONBridge
 
 public section
 
@@ -97,9 +98,9 @@ theorem coe_toPv_wordG : ∀ {w : List Int}, Lm 7 w →
     congr 1
     unfold presLetter lv toPv
     by_cases hp : 0 < z
-    · rw [ite_eq_left hp, ite_eq_left hp, presHom_presGen _ _ _ (by rw [generatorCount_eq]; omega),
+    · rw [ite_eq_left hp, ite_eq_left hp, presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.onanPresentation_generatorCount]; omega),
         coe_vP _ (by omega), show (z - 1).toNat = z.toNat - 1 by omega]
-    · rw [ite_eq_right hp, ite_eq_right hp, map_inv, presHom_presGen _ _ _ (by rw [generatorCount_eq]; omega),
+    · rw [ite_eq_right hp, ite_eq_right hp, map_inv, presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.onanPresentation_generatorCount]; omega),
         InvMemClass.coe_inv, coe_vP _ (by omega), show (-z - 1).toNat = (-z).toNat - 1 by omega]
 
 theorem gI79_eq : gI sgen OPV.D 79 = evalS alphaWordA := by
@@ -136,7 +137,7 @@ private theorem presentation_ONan_eq :
     SporadicName.ONan.presentation = TauCeti.Sporadic.onanPresentation := rfl
 
 theorem toJ_bijective : Function.Bijective toJ := by
-  obtain ⟨hfin, hcard⟩ := CFSG.Sporadic.Presentation.ONan.finite_card_le
+  obtain ⟨hfin, hcard⟩ := KernelBounds.onan
   revert hfin hcard
   show Finite SporadicName.ONan.presentation.Group →
     Nat.card SporadicName.ONan.presentation.Group ≤ 460815505920 → _
@@ -195,21 +196,13 @@ theorem gammaPv_injective : Function.Injective gammaPv :=
 noncomputable def alphaPv : Pv ≃* Pv :=
   MulEquiv.ofBijective gammaPv (Finite.injective_iff_bijective.1 gammaPv_injective)
 
-theorem jEquivPv_symm_a0 : jEquivPv.symm ⟨a0, a0_mem⟩ = ga := by
-  rw [MulEquiv.symm_apply_eq]
-  exact (Subtype.ext phiV_ga).symm
-
-theorem jEquivPv_symm_a1 : jEquivPv.symm ⟨a1, a1_mem⟩ = gb := by
-  rw [MulEquiv.symm_apply_eq]
-  exact (Subtype.ext phiV_gb).symm
-
 theorem alphaPv_facts : alphaPv ⟨a0, a0_mem⟩ = ⟨evalS alphaWordA, evalS_mem _⟩ ∧
     alphaPv ⟨a1, a1_mem⟩ = ⟨a1, a1_mem⟩ := by
   refine ⟨?_, ?_⟩
   · change betaJ (jEquivPv.symm ⟨a0, a0_mem⟩) = _
-    rw [jEquivPv_symm_a0, betaJ_ga]
+    rw [CFSG.ComponentClassification.SolMax.ONOut.jEquivPv_symm_a0, betaJ_ga]
   · change betaJ (jEquivPv.symm ⟨a1, a1_mem⟩) = _
-    rw [jEquivPv_symm_a1, betaJ_gb]
+    rw [CFSG.ComponentClassification.SolMax.ONOut.jEquivPv_symm_a1, betaJ_gb]
 
 end Alpha
 

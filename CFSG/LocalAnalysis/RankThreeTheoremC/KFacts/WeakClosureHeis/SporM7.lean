@@ -25,45 +25,6 @@ section ClassTwo
 
 variable {G : Type*} [Group G]
 
-theorem class_two_pow_aux (x y : G) (_hx : Commute ⁅y, x⁆ x) (hy : Commute ⁅y, x⁆ y) (n : ℕ) :
-    y ^ n * x = ⁅y, x⁆ ^ n * (x * y ^ n) := by
-  have hc : y * x = ⁅y, x⁆ * (x * y) := by
-    rw [commutatorElement_def]; group
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h1 : y * ⁅y, x⁆ ^ n = ⁅y, x⁆ ^ n * y := (hy.symm.pow_right n).eq
-    calc y ^ (n + 1) * x = y * (y ^ n * x) := by rw [pow_succ', mul_assoc]
-      _ = y * (⁅y, x⁆ ^ n * (x * y ^ n)) := by rw [ih]
-      _ = ⁅y, x⁆ ^ n * (y * x) * y ^ n := by rw [← mul_assoc, h1]; group
-      _ = ⁅y, x⁆ ^ n * (⁅y, x⁆ * (x * y)) * y ^ n := by rw [hc]
-      _ = ⁅y, x⁆ ^ (n + 1) * (x * y ^ (n + 1)) := by rw [pow_succ, pow_succ']; group
-
-theorem class_two_pow (x y : G) (hx : Commute ⁅y, x⁆ x) (hy : Commute ⁅y, x⁆ y) (n : ℕ) :
-    (x * y) ^ n = ⁅y, x⁆ ^ n.choose 2 * (x ^ n * y ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h1 : x ^ n * ⁅y, x⁆ ^ n = ⁅y, x⁆ ^ n * x ^ n := ((hx.pow_pow n n).symm).eq
-    have h2 : (x * y) ^ (n + 1) = (x * y) ^ n * (x * y) := pow_succ _ _
-    have h3 : (n + 1).choose 2 = n + n.choose 2 := by
-      rw [Nat.choose_succ_succ', Nat.choose_one_right]
-    calc (x * y) ^ (n + 1) = (x * y) ^ n * (x * y) := h2
-      _ = ⁅y, x⁆ ^ n.choose 2 * (x ^ n * (y ^ n * x) * y) := by rw [ih]; group
-      _ = ⁅y, x⁆ ^ n.choose 2 * (x ^ n * (⁅y, x⁆ ^ n * (x * y ^ n)) * y) := by
-        rw [class_two_pow_aux x y hx hy n]
-      _ = ⁅y, x⁆ ^ n.choose 2 * (⁅y, x⁆ ^ n * (x ^ n * (x * y ^ n)) * y) := by
-        rw [← mul_assoc (x ^ n), h1]; group
-      _ = ⁅y, x⁆ ^ (n + 1).choose 2 * (x ^ (n + 1) * y ^ (n + 1)) := by
-        rw [h3]; group
-
-theorem class_two_pow_prime {p : ℕ} (hp : p.Prime) (hp3 : 2 < p) (x y : G)
-    (hx : Commute ⁅y, x⁆ x) (hy : Commute ⁅y, x⁆ y) (hc : ⁅y, x⁆ ^ p = 1) :
-    (x * y) ^ p = x ^ p * y ^ p := by
-  rw [class_two_pow x y hx hy p]
-  obtain ⟨k, hk⟩ := hp.dvd_choose_self (by norm_num : 2 ≠ 0) hp3
-  rw [hk, pow_mul, hc, one_pow, one_mul]
-
 theorem pow_eq_one_closure {p : ℕ} (hp : p.Prime) (hp3 : 2 < p) (S : Set G) (z : G)
     (hz : z ^ p = 1) (hS : ∀ s ∈ S, s ^ p = 1) (hzS : ∀ s ∈ S, z * s = s * z)
     (hcomm : ∀ s ∈ S, ∀ t ∈ S, ∃ m : ℤ, s * t * s⁻¹ * t⁻¹ = z ^ m) :
@@ -127,7 +88,7 @@ theorem pow_eq_one_closure {p : ℕ} (hp : p.Prime) (hp3 : 2 < p) (S : Set G) (z
     have hcy : Commute ⁅y, x⁆ y := by rw [hc]; exact hzc' m y hy
     have hcp : ⁅y, x⁆ ^ p = 1 := by
       rw [hc, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz, one_zpow]
-    rw [class_two_pow_prime hp hp3 x y hcx hcy hcp, ihx, ihy, one_mul]
+    rw [G2Radical.class_two_pow_prime hp hp3 x y hcx hcy hcp, ihx, ihy, one_mul]
   | inv x _ ihx => rw [inv_pow, ihx, inv_one]
 
 end ClassTwo

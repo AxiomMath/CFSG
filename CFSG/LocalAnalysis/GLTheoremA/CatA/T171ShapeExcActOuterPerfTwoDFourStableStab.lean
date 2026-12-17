@@ -77,7 +77,7 @@ theorem eight_le_rank_of_image_ne {τ : Tag} {L : Type} [Field L] [IsAlgClosed L
     rw [← hj]
     exact ⟨γ, hγ, rfl⟩
   have horth : ∀ γ ∈ Ψ, ∀ δ ∈ Ψ, iform γ (S.ρ δ) = 0 := fun γ hγ δ hδ =>
-    iform_eq_zero_of_mem_componentRoots (Ne.symm hij) hγ (hρΨ δ hδ)
+    LieType.Chevalley.iform_eq_zero_of_ne_class (Ne.symm hij) hγ (hρΨ δ hδ)
   have hcard := (linearIndependent_toReal_simpleRoots_rhoImage S hΨ horth).fintype_card_le_finrank
   rw [Fintype.card_sum, Fintype.card_coe, Module.finrank_fin_fun] at hcard
   have hc := compRank_eq_card hΨ

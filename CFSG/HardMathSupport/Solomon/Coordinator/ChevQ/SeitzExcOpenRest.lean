@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenCubes
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.Adapters.TauCetiLieModels
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -78,7 +79,7 @@ theorem plusModel_cubes_of_cat {K : Type} [Field K] [Finite K] {r : ℕ} {q : Pr
       by rw [hK, PrimePower.card_def], ⟨MulEquiv.refl _⟩⟩
   have hY : StatedClassicalModel (Cat ⟨.D r q, hv⟩) .POmegaPlus r q.p q.exponent :=
     ⟨⟨q.prime_p, q.exponent_pos, hr⟩, _, inferInstance,
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _,
+      ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _,
       CFSG.Models.card_fixedField_of (LieTypeIndex.characteristic_D r q)
         (LieTypeIndex.fieldExponent_D r q),
       ⟨CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv⟩⟩
@@ -100,7 +101,7 @@ theorem oddModel_cubes_of_cat {K : Type} [Field K] [Finite K] {r : ℕ} {q : Pri
       by rw [hK, PrimePower.card_def], ⟨MulEquiv.refl _⟩⟩
   have hY : StatedClassicalModel (Cat ⟨.B r q, hv⟩) .POmegaOdd r q.p q.exponent :=
     ⟨⟨q.prime_p, q.exponent_pos, hr3, hq2⟩, _, inferInstance,
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _,
+      ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _,
       CFSG.Models.card_fixedField_of (LieTypeIndex.characteristic_B r q)
         (LieTypeIndex.fieldExponent_B r q),
       ⟨CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq2
@@ -162,12 +163,6 @@ theorem oddModel_cubes_of_orthTwo (hO2 : SeitzGoodInnerOrthTwo) {K : Type} [Fiel
 section Assembly
 
 set_option linter.unusedSectionVars false
-
-theorem seven_le_of_ne_five' {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h5 : p ≠ 5) : 7 ≤ p := by
-  have h6 : p ≠ 6 := fun h => by
-    rw [h] at hp
-    norm_num at hp
-  omega
 
 theorem seitzGoodInnerExcOpen_of_rest (hO2 : SeitzGoodInnerOrthTwo)
     (hrest : SeitzGoodInnerExcOpenRest) : SeitzGoodInnerExcOpen := by
@@ -234,7 +229,7 @@ theorem seitzGoodInnerExcOpen_of_rest (hO2 : SeitzGoodInnerOrthTwo)
     · exact hyperGen_E8_three hv hp hp5 hpq h3 hE₀ hcard
     ·
       have hp7 : 7 ≤ p := by
-        refine seven_le_of_ne_five' hp hp5 fun h5 => ?_
+        refine seven_le_of_ne_five hp hp5 fun h5 => ?_
         exact hr (Or.inr ⟨q, Or.inr ⟨rfl, Or.inr (Or.inl ⟨h4, h5⟩)⟩⟩)
       exact hyperGen_E8_four hv hp hp7 h4 hE₀ hcard
     · exact hyperGen_E8_six hv hp hpq h6 hE₀ hcard

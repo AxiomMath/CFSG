@@ -46,7 +46,7 @@ theorem w115_fourConj_aut
         simp only [MulAut.conj_apply, MulAut.one_apply] at hx
         calc x * (j * j) = ((j * j) * x * (j * j)⁻¹) * (j * j) := by rw [hx]
           _ = (j * j) * x := by group
-      rw [CFSG.Sporadic.Schreier.m22_center_eq_bot', Subgroup.mem_bot] at hker
+      rw [Quasithin.H13.J4.center_M22, Subgroup.mem_bot] at hker
       exact hker
     have hj1 : j ≠ 1 := by
       intro h

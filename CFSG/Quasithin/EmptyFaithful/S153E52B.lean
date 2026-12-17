@@ -28,7 +28,7 @@ theorem Vstar_comm_mem (cx : Ctx15350 T Mc M V₁ V₂ t)
       (tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)))
     (w : ↥(tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc))) :
     a w * w⁻¹ ∈ tildeZS T M V₁ Mc := by
-  obtain ⟨s, hsV, rfl⟩ := mem_autOn_iff.1 ha
+  obtain ⟨s, hsV, rfl⟩ := AutOn.mem_autOn_iff.1 ha
   obtain ⟨x, hxV, hx⟩ := mem_secImg.1 hsV
   obtain ⟨u, huU, hu⟩ := mem_secImg.1 w.2
   rw [Subgroup.mem_subgroupOf]
@@ -39,7 +39,7 @@ theorem Vstar_comm_mem (cx : Ctx15350 T Mc M V₁ V₂ t)
   have key : (conjAct (tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)) s w * w⁻¹).val =
       secMk (Subgroup.normalizer (quasithinOmegaOneCenter T : Set G)) (quasithinOmegaOneCenter T)
         (x * u * x⁻¹ * u⁻¹) := by
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, conjAct_apply_coe']
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, AutOn.coe_conjAct_apply]
     simp only [map_mul, map_inv, hx, hu]
   rw [key]
   exact secMk_mem_secImg (x := x * u * x⁻¹ * u⁻¹) hxu

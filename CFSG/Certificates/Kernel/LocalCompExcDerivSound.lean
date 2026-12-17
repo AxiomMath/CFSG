@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcS
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcO8Defs
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Child3Reps
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
 
 public section
 
@@ -16,21 +17,9 @@ open CFSG.Monster.B.Mathieu CFSG.Sporadic.Schreier CFSG.Certificates
 
 variable {n w : Nat}
 
-theorem imgInj {g h : Equiv.Perm (Fin n)} (e : imageList g = imageList h) : g = h := by
-  unfold imageList at e
-  rw [List.ofFn_inj] at e
-  exact Equiv.ext fun i => Fin.ext (congrFun e i)
-
 theorem eq_of_img {g h : Equiv.Perm (Fin n)} {P : Nat} (hg : imageList g = (unpack n w P).toList)
     (hh : imageList h = (unpack n w P).toList) : g = h :=
   imgInj (hg.trans hh.symm)
-
-theorem val_of_img {g : Equiv.Perm (Fin n)} {P : Nat} (hg : imageList g = (unpack n w P).toList)
-    (i : Fin n) : (g i : Nat) = pg w (mask w) P i := by
-  have hl : i.val < (imageList g).length := by simp [imageList]
-  have e := List.getElem_of_eq hg hl
-  simp only [imageList, List.getElem_ofFn, Array.getElem_toList, Fin.eta] at e
-  rw [e, ← CFSG.KC.Child3.unpack_get' i.isLt, getElem!_pos _ i.val (by simp [unpack])]
 
 theorem ne_of_neCK {g h : Equiv.Perm (Fin n)} {P Q : Nat}
     (hg : imageList g = (unpack n w P).toList) (hh : imageList h = (unpack n w Q).toList)
@@ -44,7 +33,7 @@ theorem ne_of_neCK {g h : Equiv.Perm (Fin n)} {P Q : Nat}
   subst e
   have hPQ : P = Q := by
     refine CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hp0 hq0 fun i hi => ?_
-    rw [← val_of_img hg ⟨i, hi⟩, ← val_of_img hh ⟨i, hi⟩]
+    rw [← Child3.pg_of_img hg ⟨i, hi⟩, ← Child3.pg_of_img hh ⟨i, hi⟩]
   rw [hPQ, Nat.beq_refl] at hb
   exact Bool.false_ne_true hb
 
@@ -73,7 +62,7 @@ theorem countFix_eq {g : Equiv.Perm (Fin n)} {P : Nat} (hg : imageList g = (unpa
   rw [fixCntK_eq, ← List.map_coe_finRange_eq_range, List.countP_map]
   apply List.countP_congr
   intro i _
-  simp only [Function.comp_apply, Fin.ext_iff, val_of_img hg i, decide_eq_true_eq]
+  simp only [Function.comp_apply, Fin.ext_iff, Child3.pg_of_img hg i, decide_eq_true_eq]
   constructor
   · intro h
     rw [h, Nat.beq_refl]
@@ -169,7 +158,7 @@ theorem maskProd_img (hsz : szOK n w = true)
     rw [CFSG.KS.PF.strictN_eqP, hr, hl]
     by_cases hm : m % 2 = 1
     · rw [ite_eq_left hm, hm, Nat.beq_refl]
-      exact mulK_rep hsz hg (ih (m / 2))
+      exact SporSch.MOC.mulK_rep' hsz hg (ih (m / 2))
     · have hb : Nat.beq (m % 2) 1 = false := by
         cases e : Nat.beq (m % 2) 1
         · rfl
@@ -237,14 +226,14 @@ theorem badK_sound_sp6 (hsz : szOK 276 9 = true)
       obtain ⟨h', hh, eh⟩ := hc.mem hH
       refine ⟨g, hg, h', hh, ?_⟩
       rw [Bool.not_eq_true']
-      exact schreierPermEq_of_neCK (mulK_rep hsz eg eh) (mulK_rep hsz eh eg) hf'
+      exact schreierPermEq_of_neCK (SporSch.MOC.mulK_rep' hsz eg eh) (SporSch.MOC.mulK_rep' hsz eh eg) hf'
   · left
     left
     obtain ⟨G, hG, hf⟩ := anyL_spec e1
     obtain ⟨g, hg, eg⟩ := hc.mem hG
     refine ⟨g, hg, ?_⟩
     rw [Bool.not_eq_true']
-    exact schreierPermEq_of_neCK (mulK_rep hsz eg eg) hid hf
+    exact schreierPermEq_of_neCK (SporSch.MOC.mulK_rep' hsz eg eg) hid hf
 
 theorem derivK_sound_sp6 {A AI : Nat → Nat} (hsz : szOK 276 9 = true)
     (hid : imageList (1 : Equiv.Perm (Fin 276)) = (unpack 276 9 (pidn 276 9)).toList)
@@ -279,17 +268,17 @@ theorem derivK_sound_sp6 {A AI : Nat → Nat} (hsz : szOK 276 9 = true)
       obtain ⟨h1, h3, h4, h5, h6, h7⟩ := h
       have hp := maskProd_sp6 hsz hid hc mm
       have hc' := evalCodes_img hsz hA hAp hid (hlen ▸ h3)
-      have hci := invK_rep hc' h4
+      have hci := SporSch.MOC.invK_rep' hc' h4
       have hcl : CUR.length = cur.length := (List.Forall₂.length_eq hc).symm
       have hi : i < cur.length := by
         have := Nat.blt_eq.mp h6
         rwa [lenK_eq, hcl] at this
-      have hnew := mulK_rep hsz (mulK_rep hsz hc' (hc.getD i hi)) hci
+      have hnew := SporSch.MOC.mulK_rep' hsz (SporSch.MOC.mulK_rep' hsz hc' (hc.getD i hi)) hci
       simp only [tab_eq, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq]
       refine ⟨⟨⟨schreierPermEq_of_neCK hp hid h1, ?_⟩, hi⟩, ih (hc.snoc hnew) h7⟩
-      have e2 := mulK_rep hsz hp hc'
+      have e2 := SporSch.MOC.mulK_rep' hsz hp hc'
       rw [← Nat.eq_of_beq_eq_true h5] at e2
-      exact schreierPermEq_of_img (mulK_rep hsz hc' hp) e2
+      exact schreierPermEq_of_img (SporSch.MOC.mulK_rep' hsz hc' hp) e2
     · left
       exact badK_sound_sp6 hsz hid hZ hc hb
 
@@ -347,14 +336,14 @@ theorem badK_sound_o8 (hsz : szOK n w = true)
       obtain ⟨h', hh, eh⟩ := hc.mem hH
       refine ⟨g, hg, h', hh, ?_⟩
       rw [Bool.not_eq_true']
-      exact schreierPermEq_of_neCK (mulK_rep hsz eg eh) (mulK_rep hsz eh eg) hf'
+      exact schreierPermEq_of_neCK (SporSch.MOC.mulK_rep' hsz eg eh) (SporSch.MOC.mulK_rep' hsz eh eg) hf'
   · left
     left
     obtain ⟨G, hG, hf⟩ := anyL_spec e1
     obtain ⟨g, hg, eg⟩ := hc.mem hG
     refine ⟨g, hg, ?_⟩
     rw [Bool.not_eq_true']
-    exact schreierPermEq_of_neCK (mulK_rep hsz eg eg) hid hf
+    exact schreierPermEq_of_neCK (SporSch.MOC.mulK_rep' hsz eg eg) hid hf
 
 theorem derivK_sound_o8 {A AI : Nat → Nat} {kA : Nat} (hsz : szOK n w = true)
     (hid : imageList (1 : Equiv.Perm (Fin n)) = (unpack n w (pidn n w)).toList)
@@ -388,17 +377,17 @@ theorem derivK_sound_o8 {A AI : Nat → Nat} {kA : Nat} (hsz : szOK n w = true)
       have hp := maskProd_img hsz hid (mp := maskProd) (fun _ => rfl) (fun _ _ _ => rfl) hc mm
       have h3' : lettersK al.length wd = true := by rw [hlen]; exact h3
       have hc' := evalCodes_img hsz hA hAp hid h3'
-      have hci := invK_rep hc' h4
+      have hci := SporSch.MOC.invK_rep' hc' h4
       have hcl : CUR.length = cur.length := (List.Forall₂.length_eq hc).symm
       have hi : i < cur.length := by
         have := Nat.blt_eq.mp h6
         rwa [lenK_eq, hcl] at this
-      have hnew := mulK_rep hsz (mulK_rep hsz hc' (hc.getD i hi)) hci
+      have hnew := SporSch.MOC.mulK_rep' hsz (SporSch.MOC.mulK_rep' hsz hc' (hc.getD i hi)) hci
       simp only [tab_eq, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq]
       refine ⟨⟨⟨⟨schreierPermEq_of_neCK hp hid h1, h2⟩, ?_⟩, hi⟩, ih (hc.snoc hnew) h7⟩
-      have e2 := mulK_rep hsz hp hc'
+      have e2 := SporSch.MOC.mulK_rep' hsz hp hc'
       rw [← Nat.eq_of_beq_eq_true h5] at e2
-      exact schreierPermEq_of_img (mulK_rep hsz hc' hp) e2
+      exact schreierPermEq_of_img (SporSch.MOC.mulK_rep' hsz hc' hp) e2
     · left
       exact badK_sound_o8 hsz hid hZ hc hb
 

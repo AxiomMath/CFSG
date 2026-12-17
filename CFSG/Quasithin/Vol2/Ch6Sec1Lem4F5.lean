@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2Subgroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem ringEquiv_apply_eq_pow614 (hF : Nat.card F = p ^ 2) {τ : F ≃+* F} (h�
   have hFc : Fintype.card F = p ^ 2 := by rw [← Nat.card_eq_fintype_card, hF]
   let : CharP F p := charP_of_card_eq_prime_pow hFc
   let : Algebra (ZMod p) F := ZMod.algebra F p
-  let τ' : F ≃ₐ[ZMod p] F := AlgEquiv.ofRingEquiv (f := τ) (fun a => by
+  let τ' : F ≃ₐ[ZMod p] F := AlgEquiv.ofCommutes (e := τ) (fun a => by
       have h : (τ.toRingHom.comp (algebraMap (ZMod p) F)) = algebraMap (ZMod p) F :=
         RingHom.ext_zmod _ _
       exact DFunLike.congr_fun h a)
@@ -260,13 +261,6 @@ theorem exists_det_ne_zero614 (hF : Nat.card F = p ^ 2) {τ : F ≃+* F} (hτ : 
   · rcases mul_eq_zero.mp h with h' | h'
     · exact hv0 h'
     · exact hv1.2 (sub_eq_zero.mp h')
-
-omit [Finite F] hp in
-theorem pgl2FieldAut_mk614 (τ : F ≃+* F) (A : GL (Fin 2) F) :
-    pgl2FieldAut F τ (Matrix.ProjGenLinGroup.mk A) =
-      Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map τ.toRingHom A) := by
-  rw [pgl2FieldAut_apply]
-  exact pgl2RingEquiv_mk τ A
 
 end
 
@@ -535,18 +529,6 @@ theorem glMap_mul_scalar_apply614 (A : GL (Fin 2) F) (f : F →+* F) (u : Fˣ) (
   rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
     Matrix.mul_diagonal, Matrix.GeneralLinearGroup.map_apply]
 
-omit [Finite F] hp in
-theorem exists_entry_ne_zero614 {K : Type*} [Field K] (A : GL (Fin 2) K) :
-    ∃ i j, (A : Matrix (Fin 2) (Fin 2) K) i j ≠ 0 := by
-  by_contra h
-  push Not at h
-  have hdet : (A : Matrix (Fin 2) (Fin 2) K).det ≠ 0 := by
-    rw [← Matrix.GeneralLinearGroup.val_det_apply]
-    exact Units.ne_zero _
-  apply hdet
-  rw [Matrix.det_fin_two, h 0 0, h 0 1]
-  ring
-
 theorem exists_iotaR614_eq_of_fixed (hF : Nat.card F = p ^ 2) {τ : F ≃+* F} (hτ : τ ≠ 1)
     {h : PGL2 F} (hh : pgl2FieldAut F τ h = h) :
     ∃ x : PGL2 (fixedField614 τ), iotaR614 (fixedField614 τ) x = h := by
@@ -573,7 +555,7 @@ theorem exists_iotaR614_eq_of_fixed (hF : Nat.card F = p ^ 2) {τ : F ≃+* F} (
           τ ((A : Matrix (Fin 2) (Fin 2) F) i j) * u * (u : F)⁻¹ := by field_simp
       _ = (A : Matrix (Fin 2) (Fin 2) F) i j * (u : F)⁻¹ := by rw [hent]
       _ = κ * (A : Matrix (Fin 2) (Fin 2) F) i j := mul_comm _ _
-  obtain ⟨i₀, j₀, hij⟩ := exists_entry_ne_zero614 A
+  obtain ⟨i₀, j₀, hij⟩ := gl_exists_nonzero_entry A
   have hκκ : κ * τ κ = 1 := by
     have h1 := hκent i₀ j₀
     have h2 : (A : Matrix (Fin 2) (Fin 2) F) i₀ j₀ =

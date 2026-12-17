@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMain
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotUniqueFieldStep3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -32,8 +35,8 @@ theorem perfectCore_neighbourCore_high_inf_centralizer {t : G} {f : ℕ} (hw : E
     (hf : 2 ≤ f) (e : L ≃* adjointGroup .E8 K) :
     perfectCore (neighbourCore e .high ⊓ centralizer ({t} : Set G)) =
       modelToG e ((E8Neighbour.high.levi K).map (adjointGroup .E8 K).subtype) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num

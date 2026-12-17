@@ -42,7 +42,7 @@ theorem orbit_card_proved {H X : Type*} [Group H] [Finite H] [MulAction H X] {en
             P.letB (Nat.shiftRight r 24) fun l => CFSG.KC.Ord.andB (Nat.blt p (k + 1))
               (CFSG.KC.Ord.andB (Nat.blt l gens.length) (Nat.beq (E (k + 1)) (M (E p) (G l))))) =
             true := ht (k + 1) hk
-        rw [P.letB_eq, P.letB_eq, P.letB_eq] at h
+        rw [E6Std.letB_eq', E6Std.letB_eq', E6Std.letB_eq'] at h
         obtain ⟨hp, h⟩ := P.andB_iff.1 h
         obtain ⟨hl, h⟩ := P.andB_iff.1 h
         have hp' := Nat.blt_eq.mp hp
@@ -51,7 +51,7 @@ theorem orbit_card_proved {H X : Type*} [Group H] [Finite H] [MulAction H X] {en
         refine ⟨gens.getD _ 1 * g, C.mul_mem (hgen _ hl') hg, ?_⟩
         rw [mul_smul, hM _ hl', hge]
         exact (Nat.eq_of_beq_eq_true h).symm
-  have hdist := sort_distinct_proved hs
+  have hdist := CFSG.KC.Misc.Clos.sort_distinct hs
   let S : Set X := {y | ∃ k < N, enc y = E k}
   let T : Set H := {g | ∀ y ∈ S, g • y ∈ S}
   have hTmul : ∀ a ∈ T, ∀ b ∈ T, a * b ∈ T := fun a ha b hb y hy => by
@@ -65,7 +65,7 @@ theorem orbit_card_proved {H X : Type*} [Group H] [Finite H] [MulAction H X] {en
     intro g hg y ⟨k, hk, hyk⟩
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hg
     have h := (P.allN_iff _ _).1 (hc k hk) j hj
-    rw [P.letB_eq] at h
+    rw [E6Std.letB_eq'] at h
     obtain ⟨htN, hte⟩ := P.andB_iff.1 h
     refine ⟨_, Nat.blt_eq.mp htN, ?_⟩
     rw [← hgetD j hj, hM j hj, hyk, Nat.eq_of_beq_eq_true hte]

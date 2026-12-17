@@ -10,21 +10,6 @@ namespace G6
 
 variable {V : Type*} [CommGroup V]
 
-theorem mem_commV_of_mem {X : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ X) (v : V) :
-    x v * v⁻¹ ∈ commV X :=
-  Subgroup.subset_closure ⟨x, hx, v, rfl⟩
-
-theorem commV_le_iff {X : Subgroup (MulAut V)} {U : Subgroup V} :
-    commV X ≤ U ↔ ∀ x ∈ X, ∀ v : V, x v * v⁻¹ ∈ U :=
-  CFSG.Quasithin.FixVLat.commV_le_iff
-
-theorem commV_mono {X Y : Subgroup (MulAut V)} (h : X ≤ Y) : commV X ≤ commV Y :=
-  commV_le_iff.2 fun _ hx v => mem_commV_of_mem (h hx) v
-
-theorem apply_mem_commV {X : Subgroup (MulAut V)} {k : MulAut V}
-    (hk : ∀ x ∈ X, k * x * k⁻¹ ∈ X) {w : V} (hw : w ∈ commV X) : k w ∈ commV X :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hk hw
-
 private theorem exists_character_of_isCoatom (hV : ∀ v : V, v ^ 2 = 1) {H : Subgroup V}
     (hH : IsCoatom H) : ∃ f : V →* ℤˣ, f ≠ 1 ∧ ∀ w ∈ H, f w = 1 := by
   classical
@@ -119,14 +104,14 @@ theorem commV_ne_top_of_two_power [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
   classical
   set W := commV N with hWdef
   have hWinv : ∀ k ∈ K, ∀ w ∈ W, k w ∈ W := fun k hk w hw =>
-    apply_mem_commV (X := N) (fun x hx => hNn k hk x hx) hw
+    commV_apply_mem_of_normalizes (Y := N) (fun x hx => hNn k hk x hx) hw
   let ρ := charAct W K hWinv
   have hρN : ∀ (n : K), (n : MulAut V) ∈ N → ρ n = 1 := by
     intro n hn
     refine Equiv.ext fun f => Subtype.ext (MonoidHom.ext fun v => ?_)
     rw [show (ρ n f).1 v = f.1 ((n : MulAut V)⁻¹ v) from rfl]
     have h1 : f.1 (((n : MulAut V)⁻¹ v) * v⁻¹) = 1 :=
-      f.2 _ (mem_commV_of_mem (N.inv_mem hn) v)
+      f.2 _ (AGLEmbeddingD2.GN.mem_commV_gen' (N.inv_mem hn) v)
     rw [map_mul, map_inv, mul_inv_eq_one] at h1
     exact h1
   let Q : Subgroup (Equiv.Perm (chars W)) := ρ.range
@@ -177,7 +162,7 @@ theorem commV_ne_top_of_two_power [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     have h2 := congrArg (fun g : chars W => g.1 v) h1
     simpa [ρ, charAct_apply] using h2
   have hker : commV K ≤ f.1.ker := by
-    rw [commV_le_iff]
+    rw [FixVLat.commV_le_iff]
     intro k hk' v
     rw [MonoidHom.mem_ker, map_mul, hk k hk' v, map_inv, mul_inv_cancel]
   have hv : v ∈ commV K := by

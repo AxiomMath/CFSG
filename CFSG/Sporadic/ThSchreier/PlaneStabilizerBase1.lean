@@ -3,7 +3,6 @@ module
 
 public import CFSG.Sporadic.ThSchreier.PlaneStabilizerBase
 
-public import CFSG.Sporadic.ThSchreier.OrbitCheck819Base
 public import CFSG.Sporadic.ThSchreier.PlaneFactsBase1
 public meta import CFSG.Sporadic.ThSchreier.TransporterBase
 public meta import CFSG.Sporadic.ThSchreier.UASpaceBase1

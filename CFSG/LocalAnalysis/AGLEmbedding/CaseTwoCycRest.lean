@@ -21,6 +21,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalAltDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeKFacts
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -99,7 +100,7 @@ theorem D1CaseTwoDataAt.false_of_twoA_three (hAut : KFactCycAut) (hS : KFactSeit
     (fun g hg => (hwc g hg).symm) hΩ
   have hzN : ∀ L' : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L' →
       zb ∈ Subgroup.normalizer (barM M L' : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun L' hL' =>
-    mem_normalizer_barM hzM (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hzpg hz3
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hzpg hz3
       hCz hL')
   obtain ⟨V, hVp, hVB, hzV, hVN⟩ :=
     D1CaseTwoDataAt.exists_perfect_blocks hd h hL₂ hL₂X z.2 hzM hzo hzL₂ hzN
@@ -109,7 +110,7 @@ theorem D1CaseTwoDataAt.false_of_twoA_three (hAut : KFactCycAut) (hS : KFactSeit
   have hVS : V ≤ Subgroup.normalizer (barM M (pCoreOf 2 H) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     intro v hv
     obtain ⟨⟨g, hgM⟩, hg, rfl⟩ := hVB hv
-    exact mem_normalizer_barM hgM
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hgM
       (localGroup_le_normalizer_pCoreOf 2 H (Subgroup.mem_subgroupOf.mp hg).1)
   have hVSL : ∀ L' : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L' →
       V ≤ Subgroup.normalizer (barM M (pCoreOf 2 H ⊓ L') : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by

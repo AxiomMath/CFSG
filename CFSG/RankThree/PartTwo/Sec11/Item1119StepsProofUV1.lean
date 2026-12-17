@@ -28,7 +28,7 @@ theorem g_mem_normalizer_V_of_le (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : I
   set V0 := Subgroup.closure ({s, a, x ^ 3} : Set G) with hV0def
   set V := Subgroup.closure ({s, x, a} : Set G) with hVdef
   obtain ⟨-, hxR, hsR⟩ := Item1116Proof.mem_R h
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   have hRP : R ≤ P := Item1119Proof.R_le_P R g
   have hgP : g ∈ P := Item1119Proof.g_mem_P R g
   have hsV0 : s ∈ V0 := Subgroup.subset_closure (by simp)

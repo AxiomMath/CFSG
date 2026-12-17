@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec3.Item321
 public import CFSG.RankThree.PartTwo.Sec3.ThompsonFamilyG
 import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -11,14 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec3.Sims321
 open CFSG CFSG.RankThree.PartTwo
 
 variable {G : Type*} [Group G] [Finite G] {X L T : Subgroup G}
-
-omit [Finite G] in
-private theorem mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hB h]
 
 omit [Finite G] in
 private theorem omegaZOf_eq (Q : Subgroup G) : omegaZOf Q = omegaG Q := by
@@ -46,45 +40,6 @@ private theorem normalizer_le_normalizer_omegaZOf (Q : Subgroup G) :
       _ = x * (g * z * g⁻¹) := by group
   · calc g * z * g⁻¹ * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
       _ = 1 := by rw [hz2, mul_one, mul_inv_cancel]
-
-omit [Finite G] in
-private theorem mem_pCore_iff_mem_pCoreOf {N : Subgroup G} (z : N) :
-    z ∈ CFSG.pCore 2 N ↔ (z : G) ∈ CFSG.Open.pCoreOf 2 N := by
-  constructor
-  · intro hz
-    exact ⟨z, hz, rfl⟩
-  · rintro ⟨w, hw, hwz⟩
-    rwa [← Subtype.ext hwz]
-
-omit [Finite G] in
-private theorem exists_pow_eq_mul {K : Subgroup G} {d : G}
-    (hd : d ∈ Subgroup.normalizer (K : Set G)) {k : G} (hk : k ∈ K) (m : ℕ) :
-    ∃ k' ∈ K, (d * k) ^ m = d ^ m * k' := by
-  induction m with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨k', hk', he⟩ := ih
-    refine ⟨d⁻¹ * k' * d * k, K.mul_mem ?_ hk, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (inv_mem hd) k').mp hk'
-      simpa using this
-    · rw [pow_succ, he, pow_succ]
-      group
-
-omit [Finite G] in
-private theorem exists_pow_mem_of_sup {K T : Subgroup G} (hT2 : IsPGroup 2 T)
-    (hTK : T ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ K ⊔ T) :
-    ∃ a : ℕ, x ^ 2 ^ a ∈ K := by
-  have hx' : x ∈ ((T ⊔ K : Subgroup G) : Set G) := by rw [sup_comm]; exact hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right T K hTK] at hx'
-  obtain ⟨t, ht, k, hk, rfl⟩ := hx'
-  obtain ⟨a, ha⟩ := hT2 ⟨t, ht⟩
-  have ha' : t ^ 2 ^ a = 1 := by
-    have := congrArg Subtype.val ha
-    simpa using this
-  obtain ⟨k', hk', he⟩ := exists_pow_eq_mul (hTK ht) hk (2 ^ a)
-  refine ⟨a, ?_⟩
-  rw [he, ha', one_mul]
-  exact hk'
 
 omit [Finite G] in
 private def commCore (X L P : Subgroup G) (hXL : X ≤ Subgroup.normalizer (L : Set G))
@@ -130,7 +85,7 @@ theorem pCoreOf_inf_eq (hL : L ∈ oTwoComponentsIn X)
   apply le_antisymm
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left (fun k hk => ?_)
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
-    exact mem_normalizer_inf (Subgroup.le_normalizer hk)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hk)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X (hLX hk))
   · refine le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L) ?_
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -157,14 +112,14 @@ theorem mem_pCoreOf_of_centralizes_quotient (hL : L ∈ oTwoComponentsIn X)
       intro q
       obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
-        mem_pCore_iff_mem_pCoreOf]
+        Quasithin.A38c8.mem_pCore_iff_coe']
       have hp := hyC.2 (g : G)⁻¹ (L.inv_mem g.2)
       have hyP : y⁻¹ ∈ Subgroup.normalizer (P : Set G) := hXP (hLX (L.inv_mem hyL))
       have := (Subgroup.mem_normalizer_iff.mp hyP _).mp (P.inv_mem hp)
       convert this using 1
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       group
-    rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at hmk
+    rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, Quasithin.A38c8.mem_pCore_iff_coe'] at hmk
     exact hmk
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := hT.le.trans hLN
   have hpow : ∀ y : C, ∃ k : ℕ, y ^ 2 ^ k = 1 := by
@@ -236,7 +191,7 @@ theorem mem_pCoreOf_of_centralizes_omegaZOf (hL : L ∈ oTwoComponentsIn X)
       have h1 : (⟨y, hyL⟩ : L) ∈ D.subgroupOf L := ⟨hyC, hyL⟩
       have h2 : π ⟨y, hyL⟩ ∈ (D.subgroupOf L).map π := ⟨_, h1, rfl⟩
       rw [h, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-        mem_pCore_iff_mem_pCoreOf] at h2
+        Quasithin.A38c8.mem_pCore_iff_coe'] at h2
       exact h2
     · exfalso
       apply hV
@@ -246,7 +201,7 @@ theorem mem_pCoreOf_of_centralizes_omegaZOf (hL : L ∈ oTwoComponentsIn X)
       have h2 : π ⟨l, hl⟩ ∈ (D.subgroupOf L).map π := by rw [h]; exact Subgroup.mem_top _
       obtain ⟨e, he, hel⟩ := h2
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-        mem_pCore_iff_mem_pCoreOf] at hel
+        Quasithin.A38c8.mem_pCore_iff_coe'] at hel
       have hlC' : l ∈ C' := by
         have h3 := C'.mul_mem (he.1 : (e : G) ∈ C') (hPC' _ hel)
         simpa using h3
@@ -296,7 +251,7 @@ theorem relIndex_le_of_famG {V A : Subgroup G} (hVT : V ≤ T)
   have hle : A ⊓ V ≤ V ⊓ Subgroup.centralizer (A : Set G) := by
     intro z hz
     refine ⟨hz.2, fun a ha => hAe.1 a ha z hz.1⟩
-  have hprod := card_sup_mul_card_inf_of_commute hDV
+  have hprod := card_sup_mul_card_inf_of_forall_commute hDV
   rw [hDVinf] at hprod
   have h1 := Subgroup.relIndex_mul_card (V ⊓ Subgroup.centralizer (A : Set G)) V
   rw [inf_eq_left.mpr (inf_le_left : V ⊓ Subgroup.centralizer (A : Set G) ≤ V)] at h1

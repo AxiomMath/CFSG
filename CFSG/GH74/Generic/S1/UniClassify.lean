@@ -38,7 +38,7 @@ theorem classify_uni {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.card F 
   rcases hσ with rfl | hσb
   · obtain ⟨c, hc0, hAA⟩ := hid rfl
     have := classify_diag h hp2 hq α hout hAu
-      (fun k => by rw [hαA k, glAut_refl_apply]) hc0 hAA
+      (fun k => by rw [hαA k, ComponentClassification.CatFactsL4U4.DiagU.glAut_refl]) hc0 hAA
     rcases this with h1 | h1
     · exact Or.inl h1
     · exact Or.inr (Or.inl h1)

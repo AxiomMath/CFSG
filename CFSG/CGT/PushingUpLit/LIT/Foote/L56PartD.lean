@@ -34,18 +34,18 @@ theorem exists_not_weakly_closed {T S : Subgroup G}
   have hTN : T ≤ Subgroup.normalizer (J : Set G) := hS.le_normalizer
   have hH : J ⊔ T ≤ Subgroup.normalizer (oTwoIn J : Set G) :=
     sup_le (SixThree.le_normalizer_oTwoIn J)
-      (hTN.trans (SixThree.normalizer_le_normalizer_oTwoIn J))
+      (hTN.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn J))
   have : ((oTwoIn J).subgroupOf (J ⊔ T)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer ((oTwoIn_le J).trans le_sup_left)).2 hH
+    (Subgroup.normal_subgroupOf_iff_le_normalizer ((SixThree.oTwoIn_le J).trans le_sup_left)).2 hH
   have hOS : oTwoIn J ≤ S :=
-    QBlock.le_of_isPGroup_normal' hS.sylow ((oTwoIn_le J).trans le_sup_left) hH
+    QBlock.le_of_isPGroup_normal' hS.sylow ((SixThree.oTwoIn_le J).trans le_sup_left) hH
       (SixThree.isPGroup_oTwoIn J)
   have hWTO : S ⊓ Subgroup.normalizer (T : Set G) ≤ T ⊔ oTwoIn J := by
     intro x hx
     obtain ⟨t, ht, q, hq, rfl⟩ := X_decomp hS hx
     exact Subgroup.mul_mem_sup ht (blockU_le_oTwoIn J (hQV hq))
   have hO2 : ⁅J, T⁆ ≤ oTwoIn J :=
-    commutator_le_of_weakly_closed_sub le_sup_left le_sup_right hS.sylow.le (oTwoIn_le J) hOS hH
+    commutator_le_of_weakly_closed_sub le_sup_left le_sup_right hS.sylow.le (SixThree.oTwoIn_le J) hOS hH
       hTN hS.inf_eq_bot hS.isPGroup rfl hS.sylow hS.le (le_inf hS.le Subgroup.le_normalizer)
       inf_le_left hWTO hcon (isQuasisimple_image hJ le_sup_left)
   exact c.commutes_of_commutator_le hS.isPGroup hTN (c.commutator_le_blockU_of_le_oTwoIn hTN hO2)

@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14610P0b
 public import CFSG.Quasithin.Background.A1bReduced
 public import CFSG.Quasithin.EmptyFaithful.S14610P0
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -121,18 +127,6 @@ private theorem not_pow_two_pow_eq_one_of_fixes {V : Subgroup G} (hV : Nat.card 
       (Nat.Coprime.pow_right k (by norm_num))
   exact hxC (Subgroup.zpowers_le_of_mem hx3C (A4.mem_zpowers_pow_of_coprime hcop))
 
-private theorem exists_pow_two_pow_eq_one_of_odd {X : Subgroup G} {c : G} (hc : c ∈ X)
-    (hX : ∀ y ∈ X, Odd (orderOf y) → y = 1) : ∃ k : ℕ, c ^ 2 ^ k = 1 := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-  refine ⟨k, hX _ (X.pow_mem hc _) ?_⟩
-  have h1 : orderOf (c ^ 2 ^ k) = orderOf c / Nat.gcd (orderOf c) (2 ^ k) :=
-    orderOf_pow' c (pow_ne_zero _ two_ne_zero)
-  have h2 : Nat.gcd (orderOf c) (2 ^ k) = 2 ^ k := by
-    rw [hkm]
-    exact Nat.gcd_eq_right (Dvd.intro _ rfl)
-  rw [h1, h2, hkm, Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm
-
 theorem Setting146.facts14610_c3 (h9 : Stage1469W) (h3 : Stage1463Three) {H : Subgroup G} {u : G}
     {I I₂ : Subgroup G} (c : Hyp14610 T M H u I I₂) (hsyl : IsSylowTwoOf (T ⊓ I) I)
     (hLT : yOfL22 T M ⊔ T = i1Of1469 T M I ⊔ pCoreOf 2 (yOfL22 T M ⊔ T))
@@ -158,7 +152,7 @@ theorem Setting146.facts14610_c3 (h9 : Stage1469W) (h3 : Stage1463Three) {H : Su
     simpa [sq] using hVred.2.2.1.2 w hw
   have step1 : P ≤ mcOf T → P ≤ M ⊓ Subgroup.centralizer (VZ T M : Set G) := by
     intro hPG
-    obtain ⟨g, hg, hgG⟩ := IsConcreteLE.not_le_iff_exists.mp (S.not_lI_le_mcOf hLT)
+    obtain ⟨g, hg, hgG⟩ := not_le_iff_exists_mem_notMem.mp (S.not_lI_le_mcOf hLT)
     obtain ⟨z, hzZ, hzg⟩ : ∃ z ∈ quasithinOmegaOneCenter T, ¬ (z * g = g * z) := by
       by_contra hno
       push Not at hno
@@ -242,7 +236,7 @@ theorem Setting146.facts14610_c3 (h9 : Stage1469W) (h3 : Stage1463Three) {H : Su
     have hn₂ : p * a * p⁻¹ ∉ Subgroup.centralizer (VZ T M : Set G) := by
       intro h
       apply haV
-      have := A1b.conj_mem_centralizer_of_mem_normalizer
+      have := conj_mem_centralizer_of_mem_normalizer
         ((Subgroup.normalizer (VZ T M : Set G)).inv_mem hpN) h
       have e : p⁻¹ * (p * a * p⁻¹) * p⁻¹⁻¹ = a := by group
       rwa [e] at this
@@ -260,9 +254,9 @@ theorem Setting146.facts14610_c3 (h9 : Stage1469W) (h3 : Stage1463Three) {H : Su
     have hQL : pCoreOf 2 (mcOf T) ≤ Subgroup.normalizer (yOfL22 T M : Set G) := fun q hq =>
       S.hyp1281.normal (hTM (hQ1T hq))
     have hodd : ∀ y ∈ P ⊓ (yOfL22 T M ⊔ pCoreOf 2 (mcOf T)), Odd (orderOf y) → y = 1 :=
-      fun y hy hyodd => step0 y ⟨mem_of_odd_orderOf_of_sup_pGroup (pCoreOf_isPGroup 2 (mcOf T))
+      fun y hy hyodd => step0 y ⟨odd_mem_of_sup (pCoreOf_isPGroup 2 (mcOf T))
         hQL hy.2 hyodd, hy.1⟩ hyodd
-    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_odd (X := P ⊓ (yOfL22 T M ⊔ pCoreOf 2 (mcOf T)))
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_odd (D := P ⊓ (yOfL22 T M ⊔ pCoreOf 2 (mcOf T)))
       ⟨hxP, hxL⟩ hodd
     exact not_pow_two_pow_eq_one_of_fixes hV4 hsq hzV hv₂ hz1 hv₂1 hv₁₂
       ((Subgroup.normalizer (VZ T M : Set G)).inv_mem haN)
@@ -276,7 +270,7 @@ theorem Setting146.facts14610_c3 (h9 : Stage1469W) (h3 : Stage1463Three) {H : Su
   have hT2 : IsPGroup 2 (T ⊓ I : Subgroup G) := hsyl.2.1
   have hQJ : pCoreOf 2 I ≤ pCoreOf 2 (P ⊔ (T ⊓ I)) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((pCoreOf_two_le_of_isSylowTwoOf hsyl).trans hTIJ)
+      ((F53Push.pCoreOf_le_of_sylow hsyl).trans hTIJ)
       (hJI.trans (le_normalizer_pCoreOf 2 I)) (pCoreOf_isPGroup 2 I)
   have hTu : tU T u ≤ T ⊓ I := le_inf inf_le_left c.hI.1.1.1
   have hJ : IsI T M u (P ⊔ (T ⊓ I)) :=
@@ -287,7 +281,7 @@ theorem Setting146.facts14610_c3 (h9 : Stage1469W) (h3 : Stage1463Three) {H : Su
   have hlJ : lI T M (P ⊔ (T ⊓ I)) = ⊥ := by
     refine eq_bot_iff.mpr ((Subgroup.closure_le _).mpr fun x hx => ?_)
     obtain ⟨⟨hxL, hxJ⟩, hxodd⟩ := hx
-    have hxP : x ∈ P := mem_of_odd_orderOf_of_sup_pGroup hT2 hTIinv hxJ hxodd
+    have hxP : x ∈ P := odd_mem_of_sup hT2 hTIinv hxJ hxodd
     rw [step0 x ⟨hxL, hxP⟩ hxodd]
     exact Subgroup.one_mem _
   rw [hlJ, bot_sup_eq] at hconc
@@ -300,8 +294,8 @@ theorem Setting146.facts14610_c3 (h9 : Stage1469W) (h3 : Stage1463Three) {H : Su
     obtain ⟨hxL, hxodd⟩ := hx
     have hxLT : x ∈ yOfL22 T M ⊔ T := Subgroup.mem_sup_left hxL
     rw [hconc, sup_comm] at hxLT
-    rw [eq_one_of_mem_isPGroup_of_odd_orderOf (pCoreOf_isPGroup 2 _)
-      (mem_of_odd_orderOf_of_sup_pGroup hW2 hWN hxLT hxodd) hxodd]
+    rw [F53Push.eq_one_of_odd_of_mem (pCoreOf_isPGroup 2 _)
+      (odd_mem_of_sup hW2 hWN hxLT hxodd) hxodd]
     exact Subgroup.one_mem _
   exact S.not_yOfL22_le_mcOf (hLbot ▸ bot_le)
 

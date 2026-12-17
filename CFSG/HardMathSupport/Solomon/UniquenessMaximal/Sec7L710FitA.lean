@@ -11,16 +11,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open scoped Pointwise
 
-private theorem centralizer_normal_of_normal {Q : Type} [Group Q] (N : Subgroup Q) [N.Normal] :
-    (Subgroup.centralizer (N : Set Q)).Normal := by
-  refine ⟨fun c hc g n hn => ?_⟩
-  have hn' : g⁻¹ * n * g ∈ N := by
-    simpa [mul_assoc] using (inferInstance : N.Normal).conj_mem n hn g⁻¹
-  have := Subgroup.mem_centralizer_iff.1 hc _ hn'
-  calc n * (g * c * g⁻¹) = g * ((g⁻¹ * n * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * n * g)) * g⁻¹ := by rw [this]
-    _ = g * c * g⁻¹ * n := by group
-
 private theorem normal_le_of_isPGroup {Q : Type*} [Group Q] [Finite Q] {p : ℕ} [Fact p.Prime]
     {R B : Subgroup Q} [R.Normal] (hR : IsPGroup p R) (hB : IsPGroup p B) (hBi : ¬ p ∣ B.index) :
     R ≤ B :=
@@ -74,7 +64,7 @@ theorem commutes_of_centralizes_normal {Q : Type} [Group Q] [Finite Q] (N T B : 
   have hCtop : Subgroup.normalizer (C : Set Q) = ⊤ := Subgroup.normalizer_eq_top_iff.2 hCn
   have hC3 : GLAPPrimeCore 3 ↥C = ⊥ := by
     have h1 : (⊤ : Subgroup Q) ≤ Subgroup.normalizer (C : Set Q) := hCtop ▸ le_rfl
-    have h2 := le_normalizer_glaPPrimeCoreOf_of_le' (p := 3) h1
+    have h2 := le_normalizer_glaPPrimeCoreOf_of_le_normalizer (p := 3) h1
     have hEn : (GLAPPrimeCoreOf 3 C).Normal :=
       Subgroup.normalizer_eq_top_iff.1 (top_le_iff.1 h2)
     have hEc : Nat.Coprime 3 (Nat.card (GLAPPrimeCoreOf 3 C)) :=

@@ -15,8 +15,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2NineteenDefs
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
@@ -37,14 +35,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16c167_isElemAbelian_comm {X : Type} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : IsMulCommutative X := by
-  obtain ⟨e⟩ := h
-  refine IsMulCommutative.of_comm fun a b => ?_
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact mul_comm _ _
 
 private theorem s16c167_not_comm_of_case2 (D : Data G) {V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hC : Counterex16 D ⊥ V L hV) (h2 : Case168_2 D ⊥ V hV L) :
@@ -101,7 +91,7 @@ theorem s16c167_twenty_two_small (D : Data G) {V L : Subgroup G} {hV : IsElemAbe
   ·
     exfalso
     obtain ⟨p, -, h4⟩ := h
-    exact hnc (s16c167_isElemAbelian_comm h4.1)
+    exact hnc (s16h_isMulCommutative_of_isElemAbelianOfRank h4.1)
   ·
     exfalso
     obtain ⟨hpo, -, -⟩ := h
@@ -127,7 +117,7 @@ theorem s16c167_twenty_two_small (D : Data G) {V L : Subgroup G} {hV : IsElemAbe
       (s16c167_cfg10_fstar_facts (Mbar D.M ⊥ V hV)).2.2
     have hFcomm : ∀ f ∈ fstarBar D.M ⊥ V hV, ∀ g ∈ fstarBar D.M ⊥ V hV,
         f * g = g * f := fun f hf g hg => congrArg Subtype.val
-      ((s16c167_isElemAbelian_comm hFel).is_comm.comm ⟨f, hf⟩ ⟨g, hg⟩)
+      ((s16h_isMulCommutative_of_isElemAbelianOfRank hFel).is_comm.comm ⟨f, hf⟩ ⟨g, hg⟩)
     have hLbot : lBar ⊥ V hV L ≠ ⊥ := by
       have := (s16c167_cfg2_simple D h2).toNontrivial
       exact (Subgroup.nontrivial_iff_ne_bot _).1 inferInstance

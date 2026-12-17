@@ -15,14 +15,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem uc59_pCoreOf_le (q : ℕ) (H : Subgroup G) : CFSG.Open.pCoreOf q H ≤ H := by
-  intro x hx
-  unfold CFSG.Open.pCoreOf at hx
-  obtain ⟨a, _, ha⟩ := Subgroup.mem_map.mp hx
-  rw [← ha]
-  exact a.2
-
-omit [Finite G] in
 private theorem uc59_mem_centerP_iff (P : Subgroup G) (x : G) :
     x ∈ centerP P ↔ x ∈ P ∧ ∀ y ∈ P, x * y = y * x := by
   constructor

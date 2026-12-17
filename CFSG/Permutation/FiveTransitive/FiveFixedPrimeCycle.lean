@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.FewFixedPrimeCycle
 public import CFSG.Permutation.FiveTransitive.FourFixedPrimeCycle
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -32,7 +33,7 @@ private theorem card_fixedBy_five_of_mem_conjugacy_orbit
       exact hp) (by
         rw [hcard, hgorder]
         omega)
-  have hgsupport : g.support.card = p := by
+  have hgsupport : g.supportFinset.card = p := by
     rw [← hgcycle.orderOf, hgorder]
   obtain ⟨q, hq⟩ :=
     isConj_iff.mp
@@ -44,14 +45,14 @@ private theorem card_fixedBy_five_of_mem_conjugacy_orbit
           g :=
     congrArg Subtype.val hq
   have hasupport :
-      ((a.1 : P) : Equiv.Perm X).support.card = p := by
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card = p := by
     calc
-      ((a.1 : P) : Equiv.Perm X).support.card =
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card =
           (((q : P) : Equiv.Perm X) *
             ((a.1 : P) : Equiv.Perm X) *
-            ((q : P) : Equiv.Perm X)⁻¹).support.card :=
-        Equiv.Perm.card_support_conj.symm
-      _ = g.support.card := by rw [hconjPerm]
+            ((q : P) : Equiv.Perm X)⁻¹).supportFinset.card :=
+        Equiv.Perm.card_supportFinset_conj.symm
+      _ = g.supportFinset.card := by rw [hconjPerm]
       _ = p := hgsupport
   have hfixedX :
       Fintype.card

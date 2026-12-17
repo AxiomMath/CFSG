@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem jMat_inv_transpose (μ : Kˣ) (A : GL (Fin 2) K) :
   have hA : (A : Matrix (Fin 2) (Fin 2) K) = !![(A : Matrix (Fin 2) (Fin 2) K) 0 0,
       (A : Matrix (Fin 2) (Fin 2) K) 0 1; (A : Matrix (Fin 2) (Fin 2) K) 1 0,
       (A : Matrix (Fin 2) (Fin 2) K) 1 1] := Matrix.eta_fin_two _
-  have hdet : (A : Matrix (Fin 2) (Fin 2) K).det ≠ 0 := Lemma41aL3.det_ne_zero_gl A
+  have hdet : (A : Matrix (Fin 2) (Fin 2) K).det ≠ 0 := det_ne_zero_gl A
   rw [hA] at hdet ⊢
   set a := (A : Matrix (Fin 2) (Fin 2) K) 0 0
   set b := (A : Matrix (Fin 2) (Fin 2) K) 0 1
@@ -44,11 +45,6 @@ theorem jMat_inv_transpose (μ : Kˣ) (A : GL (Fin 2) K) :
     simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply, Matrix.smul_apply,
       Matrix.one_apply] <;>
     simp [jMat] <;> field_simp
-
-theorem blkMat_transpose (X : Matrix (Fin 2) (Fin 2) K) (d : K) :
-    (Lemma41aL3.blkMat X d)ᵀ = Lemma41aL3.blkMat Xᵀ d := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Lemma41aL3.blkMat]
 
 theorem trace_eq_of_conj {n : ℕ} {g : GL (Fin n) K} {x y : Matrix (Fin n) (Fin n) K} {ω : K}
     (h : (g : Matrix (Fin n) (Fin n) K) * x * ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =

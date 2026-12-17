@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
 import CFSG.RankThree.PartOne.KC.OrthogonalFixedRestrict
 import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoBlocks
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -16,19 +17,6 @@ open Polynomial Module QuadraticMap CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.KCOrthogonal
 
 variable {K : Type} [Field K]
-
-theorem reciprocalPolynomial_X_sq_add_X_add_one :
-    reciprocalPolynomial (X ^ 2 + X + 1 : K[X]) = X ^ 2 + X + 1 := by
-  have hd : (X ^ 2 + X + 1 : K[X]).natDegree = 2 := by compute_degree!
-  have hX : reflect 2 (X : K[X]) = X := by
-    rw [← pow_one (X : K[X]), reflect_monomial]
-    rfl
-  have h0 : (X ^ 2 + X + 1 : K[X]).coeff 0 = 1 := by simp
-  have hrev : (X ^ 2 + X + 1 : K[X]).reverse = X ^ 2 + X + 1 := by
-    rw [Polynomial.reverse, hd]
-    simp [reflect_add, reflect_monomial, hX]
-    ring
-  rw [reciprocalPolynomial, h0, hrev, inv_one, map_one, one_mul]
 
 theorem eq_X_sq_add_X_add_one_of_dvd (hK : Nat.card K = 2) {h : K[X]} (hirr : Irreducible h)
     (hmon : h.Monic) (hdvd : h ∣ X ^ 3 - C 1) (hX : h ≠ X - 1) : h = X ^ 2 + X + 1 := by
@@ -75,7 +63,7 @@ theorem exists_perfect_of_selfDual_orth [Finite K] (hK : Nat.card K = 2)
     (hq : h = X ^ 2 + X + 1) {g : V ≃ₗ[K] V} (hg : g ∈ supportedBlock Q x h) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (hgp : g ^ p = 1) (hg1 : g ≠ 1) :
     ∃ P : Subgroup (V ≃ₗ[K] V), P ≤ isometryCentralizer Q x ∧ ⁅P, P⁆ = P ∧ P ≠ ⊥ := by
-  have hself : h = reciprocalPolynomial h := by rw [hq, reciprocalPolynomial_X_sq_add_X_add_one]
+  have hself : h = reciprocalPolynomial h := by rw [hq, HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three]
   obtain ⟨d, H, hdeg, -, htr, haddl, haddr, hsmull, hsmulr, hsymm⟩ :=
     hx.exists_selfDual_hermitian (by decide) hh hX hself
   have h2 : h.natDegree = 2 := by rw [hq]; compute_degree!

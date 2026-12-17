@@ -55,7 +55,7 @@ theorem z0E_central :
     refine TwistedE6Cover.commute_pinnedX_of_iform hγ.1 hβ.1 ?_ ?_ c d
     · change γ ≠ (-β : Fin Tag.E6.rank → ℤ)
       intro hneg
-      have hlev : iform γ lamE = -iform β lamE := by rw [hneg, iform_neg_left]
+      have hlev : iform γ lamE = -iform β lamE := by rw [hneg, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst]
       rw [hγ.2] at hlev
       have h2 : iform β lamE = -2 := by linarith
       have hpos : 0 < iform β lamE := hβ.2

@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveComponents
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.CaseThreeA15Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -19,12 +21,6 @@ section A15
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 5 G} {M H R : Subgroup G} {c : Fin 3 → G}
   {σ τ : G}
-
-theorem D1A15Data.pRank_three_le (h : D1A15Data P M H R c σ τ) :
-    Open.pRank 3 (H ⊓ M) ≤ 3 := by
-  by_contra h4
-  exact h.surv.ph3.false_of_four_le_pRank' h.ind Nat.prime_three (by decide) (by norm_num)
-    (by omega)
 
 theorem D1A15Data.pRank_five_le (h : D1A15Data P M H R c σ τ) :
     Open.pRank 5 (H ⊓ M) ≤ 3 := by
@@ -73,7 +69,7 @@ theorem D1A15Data.le_normalizer_component (h : D1A15Data P M H R c σ τ)
     obtain ⟨g, hg, hinj⟩ := exists_injective_conj_relIndex (barM M W) (barM M L)
     have hidx := le_pRank_of_injective_conj stmtComponentRank stmtBarPRankLift inf_le_right hq
       hq2 hLb (barM_mono hLK) hyL hyq hlL hyl g (fun j => barM_mono hWK (hg j)) hinj
-    exact le_of_relIndex_le_four_of_perfect (commutator_barM_eq_self (hWK.trans inf_le_right) hW)
+    exact le_of_relIndex_le_four_of_perfect (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect (hWK.trans inf_le_right) hW)
       (hidx.trans (hqK.trans (by norm_num)))
 
 theorem D1A15Data.isSolvable_outer_component (h : D1A15Data P M H R c σ τ)
@@ -108,7 +104,7 @@ theorem D1A15Data.le_sup_centralizer_component (h : D1A15Data P M H R c σ τ)
     · calc J i = ⁅J i, J i⁆ := (hJ i).2.1.symm
         _ ≤ ⁅⨆ i, J i, ⨆ i, J i⁆ := Subgroup.commutator_mono (le_iSup J i) (le_iSup J i)
   exact (barM_mono hRJ).trans (perfect_le_sup_centralizer_of_outer
-    (h.isSolvable_outer_component hS hLb) (commutator_barM_eq_self (hWK.trans inf_le_right) hW)
+    (h.isSolvable_outer_component hS hLb) (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect (hWK.trans inf_le_right) hW)
     (h.le_normalizer_component hB3 hα hWK hW hLb))
 
 end A15

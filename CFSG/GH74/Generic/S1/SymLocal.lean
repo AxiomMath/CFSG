@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S1.SymCore
 public import CFSG.GH74.Generic.S1.Props
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,18 +20,6 @@ theorem barOf_mul {x u v : G} (hu : u ∈ centralizer ({x} : Set G))
     barOf hu * barOf hv = barOf (mul_mem hu hv) := rfl
 
 theorem barOf_self (x : G) (hx : x ∈ centralizer ({x} : Set G)) : barOf hx = xbar x := rfl
-
-theorem eq_one_or_eq_of_mem_zpowers {C : Type*} [Group C] {a z : C} (ha : a * a = 1)
-    (hz : z ∈ Subgroup.zpowers a) : z = 1 ∨ z = a := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  have ha2 : a ^ 2 = 1 := by rw [pow_two]; exact ha
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    rw [_root_.zpow_mul]
-    simp [ha2]
-  · right
-    rw [_root_.zpow_add, _root_.zpow_mul]
-    simp [ha2]
 
 variable [Finite G]
 
@@ -138,7 +128,7 @@ theorem sym_local {y : G} {K : Subgroup (CentralizerBar y)} [K.Normal] (hset : S
         _ = w k * (w k * w j) * w j := by rw [hwc j k]
         _ = (w k * w k) * (w j * w j) := by group
         _ = 1 := by rw [hw2 k, hw2 j, one_mul]
-    rcases eq_one_or_eq_of_mem_zpowers (xbar_mul_self hy2) hz with h1 | h1
+    rcases mem_zpowers_involution (xbar_mul_self hy2) hz with h1 | h1
     · rw [barOf_mul] at h1
       exact hind2 k j (Ne.symm hjk) (eq_one_of_barOf_eq_one _ hsq h1)
     · rw [barOf_mul] at h1

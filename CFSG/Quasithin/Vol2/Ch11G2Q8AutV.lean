@@ -94,7 +94,7 @@ theorem exists_coord_flagG2 {G : Type} [Group G] [Finite G] {L V X T V₁ V₂ V
         hfl.kind).elim
     · exact hG2
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   have hTL : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     B6.isSylowTwoOf_inf_normal hfl.sylow le_sup_left (sup_le Subgroup.le_normalizer hfl.T_le_L)

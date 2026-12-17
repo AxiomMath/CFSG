@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.LeafL77
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Core
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,30 +20,6 @@ section Layer
 
 variable {G : Type} [Group G]
 
-theorem comm_mul_left_central {u x y : G} (hux : u * x = x * u) (huy : u * y = y * u) :
-    ⁅u * x, y⁆ = ⁅x, y⁆ := by
-  have hw : u * (x * y * x⁻¹) = (x * y * x⁻¹) * u := by
-    have h1 : u * x⁻¹ = x⁻¹ * u := by
-      calc u * x⁻¹ = x⁻¹ * (x * u) * x⁻¹ := by group
-        _ = x⁻¹ * (u * x) * x⁻¹ := by rw [hux]
-        _ = x⁻¹ * u := by group
-    calc u * (x * y * x⁻¹) = (u * x) * y * x⁻¹ := by group
-      _ = (x * u) * y * x⁻¹ := by rw [hux]
-      _ = x * (u * y) * x⁻¹ := by group
-      _ = x * (y * u) * x⁻¹ := by rw [huy]
-      _ = x * y * (u * x⁻¹) := by group
-      _ = x * y * (x⁻¹ * u) := by rw [h1]
-      _ = (x * y * x⁻¹) * u := by group
-  simp only [commutatorElement_def]
-  calc u * x * y * (u * x)⁻¹ * y⁻¹ = (u * (x * y * x⁻¹) * u⁻¹) * y⁻¹ := by group
-    _ = (x * y * x⁻¹) * y⁻¹ := by rw [hw, mul_inv_cancel_right]
-    _ = x * y * x⁻¹ * y⁻¹ := rfl
-
-theorem comm_mul_right_central {v x y : G} (hvx : v * x = x * v) (hvy : v * y = y * v) :
-    ⁅x, v * y⁆ = ⁅x, y⁆ := by
-  have h1 : ⁅v * y, x⁆ = ⁅y, x⁆ := comm_mul_left_central hvy hvx
-  rw [← commutatorElement_inv, h1, commutatorElement_inv]
-
 end Layer
 
 section Main
@@ -51,10 +29,10 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G}
 omit [Finite G] in
 theorem comm_le_Oz {L : Subgroup G} (hLM : L ≤ zpowers z ⊔ Oz z) : ⁅L, L⁆ ≤ Oz z := by
   have hzC : zpowers z ≤ Cz z := zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 rfl)
-  have hOC : Oz z ≤ Cz z := TwoThin.pPrimeCoreOf_le _
+  have hOC : Oz z ≤ Cz z := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
   have hnorm : zpowers z ≤ normalizer (Oz z : Set G) := le_normalizer_Oz hzC
   have hsplit : ∀ a ∈ L, ∃ u ∈ zpowers z, ∃ n ∈ Oz z, a = u * n := fun a ha =>
-    CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_le_normalizer hnorm (hLM ha)
+    mem_sup_of_normalizer hnorm (hLM ha)
   have hcen : ∀ u ∈ zpowers z, ∀ x ∈ Cz z, u * x = x * u := by
     intro u hu x hx
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu
@@ -69,7 +47,7 @@ theorem comm_le_Oz {L : Subgroup G} (hLM : L ≤ zpowers z ⊔ Oz z) : ⁅L, L�
   have hmC : m ∈ Cz z := hOC hm
   have hvmC : v * m ∈ Cz z := mul_mem (hzC hv) hmC
   rw [comm_mul_left_central (hcen u hu n hnC) (hcen u hu _ hvmC),
-    comm_mul_right_central (hcen v hv n hnC).symm.symm (hcen v hv m hmC)]
+    b15_S4C_commutator_mul_right (hcen v hv n hnC).symm.symm (hcen v hv m hmC)]
   have : ⁅n, m⁆ = n * (m * n⁻¹ * m⁻¹) := by simp only [commutatorElement_def]; group
   rw [this]
   exact mul_mem hn (Oz_conj hmC (inv_mem hn))
@@ -110,11 +88,6 @@ theorem pLayerOf_Cz_le (hII : II4_4_4_center) (hF : FStar_C) (h : Std4 G z S K�
   have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.2 hperf
   exact Group.IsPerfect.not_isSolvable ↥L hsolv
 
-omit [Finite G] in
-theorem conjugate_inj {K K' : Subgroup G} {g : G} (h : conjugate K g = conjugate K' g) : K = K' := by
-  have e : ∀ H : Subgroup G, cmap g (conjugate H g) = H := fun H => cmap_cancel g H
-  rw [← e K, ← e K', h]
-
 theorem ig_diag_balance (hII : II4_4_4_center) (h327 : IG_3_27) (h41 : Prop4_1)
     (hF : FStar_C) : IG_diag_balance := by
   intro G _ _ z S K₁ K₂ h q hq hq5 hK₁ hK₂ t₁ ht₁C ht₁o hconj hswap g hg
@@ -128,7 +101,7 @@ theorem ig_diag_balance (hII : II4_4_4_center) (h327 : IG_3_27) (h41 : Prop4_1)
     intro hzn
     have h1 : conjugate (conjugate K₁ g) z = conjugate K₁ g := by
       rw [← cj_eq_conjugate]; exact M.cj_eq_iff_normalizer.2 hzn
-    exact h.ne (conjugate_inj (h1.symm.trans hz_int.1))
+    exact h.ne (ASVolI.burnsideI25b_conjugate_inj (h1.symm.trans hz_int.1))
   have hcomm : Commute t₁ z := Subgroup.mem_centralizer_singleton_iff.1 ht₁C
   obtain ⟨hI, -⟩ := h327 G h.simple t₁ z ht₁o h.orderOf_z hcomm (conjugate K₁ g) hint hzn
   exact (le_pLayerOf_of_isPCompIn_inf ht₁o ht₁C hI).trans (pLayerOf_Cz_le hII hF h hQ)

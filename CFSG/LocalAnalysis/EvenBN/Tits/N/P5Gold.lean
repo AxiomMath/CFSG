@@ -43,7 +43,7 @@ theorem R_le_Abar (hTop : TopStatement) (S : Sylow 2 X) {A : Subgroup X} (hAS : 
 
 theorem map_oddCore_le (A : Subgroup X) :
     (goldschmidtOddCore ↥(nc A)).map (nc A).subtype ≤ goldschmidtOddCore X := by
-  rw [goldschmidtOddCore_eq_pPrimeCore, goldschmidtOddCore_eq_pPrimeCore]
+  rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local, EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
   exact CFSG.Walter.map_pPrimeCore_le_of_isSubnormal (Subgroup.Normal.isSubnormal
     (Subgroup.normalClosure_normal))
 

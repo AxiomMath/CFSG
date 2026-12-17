@@ -12,11 +12,11 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.AltTen
 open Equiv Equiv.Perm
 
 private theorem mem_altOn_of_isCycle_support_three {B : Finset (Fin 10)} {c : Perm (Fin 10)}
-    (hc : c.IsCycle) (hcard : c.support.card = 3) (hsub : c.support ⊆ B) :
+    (hc : c.IsCycle) (hcard : c.supportFinset.card = 3) (hsub : c.supportFinset ⊆ B) :
     c ∈ CFSG.GH74.GLS.IVK.GHInv.altOn B := by
   refine CFSG.GH74.GLS.IVK.GHInv.mem_altOn.2 ⟨?_, ?_⟩
   · intro x hx
-    exact Equiv.Perm.notMem_support.mp fun h => hx (hsub h)
+    exact Equiv.Perm.notMem_supportFinset_iff.mp fun h => hx (hsub h)
   · rw [hc.sign, hcard]
     decide
 
@@ -31,14 +31,14 @@ private theorem not_swaps_of_coprime_three {B : Finset (Fin 10)} (hB : B.card = 
   obtain ⟨S, hSB, hScard⟩ := Finset.exists_subset_card_eq (s := B) (n := 3) (by omega)
   obtain ⟨c, hccycle, hcsupp⟩ :=
     CFSG.AGLEmbedding.exists_isCycle_support_eq (s := S) (by omega)
-  have hcsuppB : c.support ⊆ B := hcsupp ▸ hSB
+  have hcsuppB : c.supportFinset ⊆ B := hcsupp ▸ hSB
   have hcA : c ∈ alternatingGroup (Fin 10) := by
     rw [Equiv.Perm.mem_alternatingGroup, hccycle.sign, hcsupp, hScard]
     decide
   let ca : alternatingGroup (Fin 10) := ⟨c, hcA⟩
   have hcfix : ∀ i ∉ B, (ca : Perm (Fin 10)) i = i := by
     intro i hi
-    exact Equiv.Perm.notMem_support.mp fun h => hi (hcsuppB h)
+    exact Equiv.Perm.notMem_supportFinset_iff.mp fun h => hi (hcsuppB h)
   have hcQ : ca * σ * ca⁻¹ ∈ Q := hnorm ca (Or.inl hcfix) σ hσ
   let x : alternatingGroup (Fin 10) := ca * σ * ca⁻¹ * σ⁻¹
   have hxQ : x ∈ Q := Subgroup.mul_mem Q hcQ (Subgroup.inv_mem Q hσ)
@@ -51,8 +51,8 @@ private theorem not_swaps_of_coprime_three {B : Finset (Fin 10)} (hB : B.card = 
       intro hmem
       exact (hswap _ hmem) (by simpa using hi)
     have hfix : c⁻¹ ((σ : Perm (Fin 10))⁻¹ i) = (σ : Perm (Fin 10))⁻¹ i :=
-      Equiv.Perm.notMem_support.mp (by
-        rw [Equiv.Perm.support_inv]
+      Equiv.Perm.notMem_supportFinset_iff.mp (by
+        rw [Equiv.Perm.supportFinset_inv]
         exact fun h => hne (hcsuppB h))
     calc ((σ : Perm (Fin 10)) * c⁻¹ * (σ : Perm (Fin 10))⁻¹) i
         = (σ : Perm (Fin 10)) (c⁻¹ ((σ : Perm (Fin 10))⁻¹ i)) := rfl
@@ -68,7 +68,7 @@ private theorem not_swaps_of_coprime_three {B : Finset (Fin 10)} (hB : B.card = 
     intro i
     by_cases hi : i ∈ B
     · exact Or.inr (hd_fixB i hi)
-    · exact Or.inl (Equiv.Perm.notMem_support.mp fun h => hi (hcsuppB h))
+    · exact Or.inl (Equiv.Perm.notMem_supportFinset_iff.mp fun h => hi (hcsuppB h))
   obtain ⟨s, hsS⟩ := Finset.card_pos.1 (by rw [hScard]; norm_num)
   have hx3 : (x : Perm (Fin 10)) ^ 3 = 1 := by
     rw [hxval, hdisj.commute.mul_pow, hc3, hd3, mul_one]
@@ -76,7 +76,7 @@ private theorem not_swaps_of_coprime_three {B : Finset (Fin 10)} (hB : B.card = 
     intro h1
     have h2 := congrArg (fun f : Perm (Fin 10) => f s) h1
     rw [hxval, Perm.mul_apply, hd_fixB s (hSB hsS), Perm.one_apply] at h2
-    exact (Equiv.Perm.mem_support.mp (by rw [hcsupp]; exact hsS)) h2
+    exact (Equiv.Perm.mem_supportFinset_iff.mp (by rw [hcsupp]; exact hsS)) h2
   have hxord : orderOf (x : Perm (Fin 10)) = 3 := orderOf_eq_prime hx3 hxne
   have hxordQ : orderOf (⟨x, hxQ⟩ : ↥Q) = 3 := by
     rw [← Subgroup.orderOf_coe (⟨x, hxQ⟩ : ↥Q), ← Subgroup.orderOf_coe x]
@@ -138,7 +138,7 @@ private theorem dvd_three_card_of_altOn_le {B : Finset (Fin 10)} (hB : B.card = 
   obtain ⟨S, hSB, hScard⟩ := Finset.exists_subset_card_eq (s := B) (n := 3) (by omega)
   obtain ⟨c, hccycle, hcsupp⟩ :=
     CFSG.AGLEmbedding.exists_isCycle_support_eq (s := S) (by omega)
-  have hcsuppB : c.support ⊆ B := hcsupp ▸ hSB
+  have hcsuppB : c.supportFinset ⊆ B := hcsupp ▸ hSB
   have hcAB : c ∈ CFSG.GH74.GLS.IVK.GHInv.altOn B :=
     mem_altOn_of_isCycle_support_three hccycle (by rw [hcsupp, hScard]) hcsuppB
   have hcU : c ∈ Q.map (alternatingGroup (Fin 10)).subtype := hle hcAB

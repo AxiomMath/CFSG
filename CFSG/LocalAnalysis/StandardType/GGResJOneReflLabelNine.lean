@@ -6,7 +6,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankLin3
 import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicNine
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
 import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
@@ -25,6 +24,9 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 

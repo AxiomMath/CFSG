@@ -15,10 +15,6 @@ theorem fzc_sy3_P_le_R (hq : FzCQFacts t S x₁ x₂ lam rho) :
     fzP t x₁ x₂ rho ≤ fzR t x₁ x₂ :=
   le_of_le_of_eq le_sup_left hq.R_eq_PK.symm
 
-theorem fzc_sy3_rho3 (h : Ctx0 t L S x₁ x₂ lam rho) : rho ^ 3 = 1 := by
-  rw [← h.ord_rho]
-  exact pow_orderOf_eq_one rho
-
 theorem fzc_sy3_rho_comm_t (h : Ctx0 t L S x₁ x₂ lam rho) : rho * t = t * rho := by
   calc rho * t = rho * t * rho⁻¹ * rho := by group
     _ = t * rho := by rw [fzc_sy2_rho_t h]
@@ -28,7 +24,7 @@ theorem fzc_sy3_rho_inv_conj (h : Ctx0 t L S x₁ x₂ lam rho) (u : G) :
   have hri : rho⁻¹ = rho * rho := by
     rw [inv_eq_iff_mul_eq_one]
     calc rho * (rho * rho) = rho ^ 3 := by rw [pow_succ, pow_two, mul_assoc]
-      _ = 1 := fzc_sy3_rho3 h
+      _ = 1 := S4A.n4_rho_cube h
   calc rho⁻¹ * u * rho = rho⁻¹ * u * rho⁻¹⁻¹ := by rw [inv_inv]
     _ = rho * rho * u * (rho * rho)⁻¹ := by rw [hri]
     _ = rho * (rho * u * rho⁻¹) * rho⁻¹ := by group
@@ -120,7 +116,7 @@ theorem fzc_sy3_sq_coset (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S 
   intro s hs w hw
   have htt : t * t = 1 := by rw [← pow_two]; exact fzc_sy2_t_sq h
   have hEc : ∀ a ∈ baseGrp x₁ x₂, ∀ b ∈ baseGrp x₁ x₂, a * b = b * a := fun a ha b hb =>
-    fzc_sy2_W_comm h a (mem_sup_right ha) b (mem_sup_right hb)
+    S4A.p2_commW h a (Subgroup.mem_sup_right ha) b (Subgroup.mem_sup_right hb)
   have hE : ∀ e ∈ baseGrp x₁ x₂, e * (s * e * s⁻¹) ∈ fourGrp x₁ x₂ := by
     intro e he
     have hζ := fzc_sy3_R_E h hq hK hq4 hqt s hs e he

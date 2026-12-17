@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3E6TAdapt
 public import CFSG.ClassicalInvolution.Q3.Q3E6TFrames
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptClass
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem eq_of_mem_of_orderOf_eq_two3 [Group G] {L : Subgroup G}
       rwa [hy2] at this
     have h1 : (⟨y, hy⟩ : ↥L) * ⟨y, hy⟩ = 1 := Subtype.ext hyy
     have h3 : e ⟨y, hy⟩ * e ⟨y, hy⟩ = 1 := by rw [← map_mul, h1, map_one]
-    rcases sl2_sq_eq_one h2 h3 with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2 h3 with h | h
     · exfalso
       have : (⟨y, hy⟩ : ↥L) = 1 := e.injective (by rw [h, map_one])
       have h4 : y = 1 := congrArg Subtype.val this
@@ -232,7 +233,7 @@ theorem te6AdaptedFrames3_of_isolated
   intro N hN hNK hNj Θ hΘ v hv α hα
   have hK : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 := card_gf9
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hvz : v * z * v⁻¹ = z := partner_involution_commutes3 c.hz hv hNK
+  have hvz : v * z * v⁻¹ = z := Q3W.fix_of_stdpair3 c.hz hv hNK
   have hv2 : v * v = 1 := by
     rw [← pow_two]
     have := pow_orderOf_eq_one v

@@ -31,7 +31,7 @@ theorem omegaNbr_of_twin (hΩ : HypOmegaGen Ω) {K L J : Subgroup Y} (hL : L ∈
   obtain ⟨J', -, hRJ'⟩ := exists_isSylow2In_of_mem_RSet hR
   exact Sec6Gen.le_normalizer_of_le_centralizer hΩ hL hJΩ (Ne.symm hJL) hzL hRJ hRJ'.2.1
     (by have := Sec6Gen.eight_le_of_mem_RSet hΩ hR; omega)
-    (Sec6Gen.le_centralizer_of_le_normalizer' hzK hRN)
+    (T3.le_centralizer_of_le_normalizer' hzK hRN)
 
 end Edge
 

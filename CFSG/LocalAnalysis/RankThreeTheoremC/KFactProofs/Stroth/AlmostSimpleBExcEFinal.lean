@@ -38,7 +38,7 @@ theorem chevTwoPClosureOddE6_of_four (h4 : ChevTwoPClosureOddE6Four) : ChevTwoPC
       subst hp3
       exact not_rankLE2_cat_E6_three q hv (by omega)
         (RankLE2.of_mulEquiv e (RankLE2.of_pRank hp hrk.le))
-    · have hp5 := five_le_of_prime_ne hp hp2 hp3
+    · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       obtain ⟨K, _, _, hK, hchK, ⟨eK⟩⟩ :=
         exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e6 q hv
       have : CharP K 2 := hq2 ▸ hchK
@@ -78,7 +78,7 @@ theorem chevTwoPClosureOddE7_of_four (h4 : ChevTwoPClosureOddE7Four) : ChevTwoPC
       subst hp3
       exact not_rankLE2_cat_E7_three q hv (by omega)
         (RankLE2.of_mulEquiv e (RankLE2.of_pRank hp hrk.le))
-    · have hp5 := five_le_of_prime_ne hp hp2 hp3
+    · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       obtain ⟨K, _, _, hK, hchK, ⟨eK⟩⟩ :=
         exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e7 q hv
       have : CharP K 2 := hq2 ▸ hchK
@@ -128,7 +128,7 @@ theorem chevTwoPClosureOddE8_holds : ChevTwoPClosureOddE8 := by
       subst hp3
       exact not_rankLE2_cat_E8_three q hv (by omega)
         (RankLE2.of_mulEquiv e (RankLE2.of_pRank hp hrk.le))
-    · have hp5 := five_le_of_prime_ne hp hp2 hp3
+    · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       obtain ⟨K, _, _, hK, hchK, ⟨eK⟩⟩ :=
         exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e8 q hv
       have : CharP K 2 := hq2 ▸ hchK

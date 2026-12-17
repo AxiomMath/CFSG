@@ -19,23 +19,10 @@ section Congr
 
 variable {τ : Tag} {K₁ K₂ : Type} [Field K₁] [Field K₂]
 
-theorem baseChangeGL_mem_adjointGroup_of_mem (f : K₁ →+* K₂) {g : ModGL τ K₁}
-    (hg : g ∈ adjointGroup τ K₁) : baseChangeGL f g ∈ adjointGroup τ K₂ := by
-  induction hg using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨i, c, h | h⟩ := hy
-    · rw [show y = xUnit τ K₁ i c from Units.ext h, baseChangeGL_xUnit]
-      exact xUnit_mem_adjointGroup _ _
-    · rw [show y = yUnit τ K₁ i c from Units.ext h, baseChangeGL_yUnit]
-      exact yUnit_mem_adjointGroup _ _
-  | one => simp
-  | mul x y _ _ hx hy => simpa using mul_mem hx hy
-  | inv x _ hx => simpa using inv_mem hx
-
 @[expose] def adjointGroupCongr (e : K₁ ≃+* K₂) : adjointGroup τ K₁ ≃* adjointGroup τ K₂ :=
   MulEquiv.ofBijective
     (((baseChangeGL (τ := τ) e.toRingHom).comp (adjointGroup τ K₁).subtype).codRestrict _
-      fun g => baseChangeGL_mem_adjointGroup_of_mem e.toRingHom g.2)
+      fun g => Quasithin.R3c18.baseChangeGL_mem_adj e.toRingHom g.2)
     ⟨fun g g' h => Subtype.ext (baseChangeGL_injective e.toRingHom (congrArg Subtype.val h)),
       fun y => by
         have hle : adjointGroup τ K₂ ≤ (adjointGroup τ K₁).map (baseChangeGL (τ := τ) e.toRingHom) := by
@@ -56,11 +43,6 @@ section Gamma
 
 variable {K : Type} [Field K]
 
-theorem e6_perm_perm (i : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.perm (TwistTag.E6.perm i) = i := by
-  revert i
-  decide
-
 theorem twistHom_id_twistHom_id {g : ModGL TwistTag.E6.tag K} (hg : g ∈ adjointGroup TwistTag.E6.tag K) :
     twistHom TwistTag.E6 K (RingHom.id K) (twistHom TwistTag.E6 K (RingHom.id K) g) = g := by
   have hle : adjointGroup TwistTag.E6.tag K ≤
@@ -71,12 +53,12 @@ theorem twistHom_id_twistHom_id {g : ModGL TwistTag.E6.tag K} (hg : g ∈ adjoin
     · rw [show g = xUnit _ K i c from Units.ext h]
       change twistHom TwistTag.E6 K (RingHom.id K)
         (twistHom TwistTag.E6 K (RingHom.id K) (xUnit _ K i c)) = xUnit _ K i c
-      rw [twistHom_xUnit, twistHom_xUnit, e6_perm_perm]
+      rw [twistHom_xUnit, twistHom_xUnit, SeitzReduction.twistedE6_perm_perm]
       rfl
     · rw [show g = yUnit _ K i c from Units.ext h]
       change twistHom TwistTag.E6 K (RingHom.id K)
         (twistHom TwistTag.E6 K (RingHom.id K) (yUnit _ K i c)) = yUnit _ K i c
-      rw [twistHom_yUnit, twistHom_yUnit, e6_perm_perm]
+      rw [twistHom_yUnit, twistHom_yUnit, SeitzReduction.twistedE6_perm_perm]
       rfl
   exact hle hg
 

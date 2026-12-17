@@ -270,3 +270,22 @@ end Indexed
 end DisjointCoherentFamilies
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson.ZeroCrossedMass
+open DisjointCoherentFamilies
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G] [Fintype G] {I : Type*} {Lsub : I → Subgroup G} [∀ i, Fintype ↥(Lsub i)] {A : I → Set G} {J : I → G → Subgroup G} {H : ∀ i, Subgroup ↥(Lsub i)} [∀ i, (H i).Normal] {ι : I → Type*} [∀ i, Finite (ι i)] {ξ : ∀ i, ι i → (↥(Lsub i) → ℂ)} {τ : ∀ i, charSpanZero (Set.range (ξ i)) →+ virtualChars G} {ν : ∀ i, Submodule.span ℤ (Set.range (ξ i)) →+ virtualChars G} (hodd : Odd (Nat.card G)) (hDade : ∀ i, IsDadeData (Lsub i) (A i) (J i)) (hA : ∀ i, A i = (fun x : ↥(Lsub i) => (x : G)) '' (((H i) : Set ↥(Lsub i)) \ {1})) (hS : ∀ i, Set.range (ξ i) = indFam (H i) (Irr ↥(H i) \ {1})) (hIrr : ∀ i, Set.range (ξ i) ⊆ Irr ↥(Lsub i)) (hν : ∀ i, IsCoherentWith (Set.range (ξ i)) (τ i) (ν i)) (hτ : ∀ (i : I) (f : charSpanZero (Set.range (ξ i))) (F : dadeDomain (Lsub i) (A i)),
+    (f : ↥(Lsub i) → ℂ) = (F : ↥(Lsub i) → ℂ) →
+      (τ i f : G → ℂ) = ((dadeMap (hDade i) F : classFun G) : G → ℂ))
+
+omit [∀ i, Finite (ι i)] in
+include hodd hDade hA hS hIrr hν hτ in
+public theorem isFullCoherentFamily_apply (i : I) :
+    IsFullCoherentFamily (ξ i) (τ i) (ν i) (totalDadeSupport (A i) (J i)) :=
+  isFullCoherentFamily_of_isDadeData hodd (hDade i) (hA i) (hS i) (hIrr i)
+    (fun f hf => hτ i f ⟨_, hf⟩ rfl) (hν i)
+
+end CFSG.FeitThompson.ZeroCrossedMass

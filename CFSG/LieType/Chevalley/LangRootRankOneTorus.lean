@@ -161,3 +161,154 @@ theorem exceptional_Lang_root_rank_one_torus_transport
   · exact corootPair_mul hβ v
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.LieType.Steinberg.Adjoint
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem torus_conj_pinnedX {β α : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hα : IsRoot τ α)
+    (c : Kˣ) (z : K) :
+    rootTorusSL2 τ K β c * pinnedX τ K α z * (rootTorusSL2 τ K β c)⁻¹ =
+      pinnedX τ K α (((c ^ (2 * iform β α / iform β β) : Kˣ) : K) * z) := by
+  obtain ⟨-, hdH, -, -, hv, hH, -, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ K hβ
+  obtain ⟨a, ha, -⟩ := hH _ (hdH c)
+  have h1 := (hv c).2 α hα
+  rw [ha] at h1
+  change rootDiag a (rootVec τ K α) = _ at h1
+  rw [rootDiag_rootVec a hα] at h1
+  have hne : rootVec τ K α ≠ 0 := by
+    rw [Chevalley.rootVec_eq_basisVec_of_isRoot hα]
+    exact Finsupp.single_ne_zero.2 one_ne_zero
+  have h2 := smul_left_injective K hne h1
+  rw [ha, rootDiagUnit_conj_pinnedX a hα]
+  congr 2
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped commutatorElement Matrix MatrixGroups
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
+
+public theorem rootTorusSL2_conj_pinnedX_two {β α : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
+    (hα : IsRoot τ α) (c : Lˣ) (z : L) :
+    rootTorusSL2 τ L β c * pinnedX τ L α z * (rootTorusSL2 τ L β c)⁻¹ =
+      pinnedX τ L α (((c ^ (2 * iform β α / iform β β) : Lˣ) : L) * z) := by
+  obtain ⟨-, hdH, -, -, hv, hH, -, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ L hβ
+  obtain ⟨a, ha, -⟩ := hH _ (hdH c)
+  have h1 := (hv c).2 α hα
+  rw [ha] at h1
+  change rootDiag a (rootVec τ L α) = _ at h1
+  rw [rootDiag_rootVec a hα] at h1
+  have hne : rootVec τ L α ≠ 0 := by
+    rw [Chevalley.rootVec_eq_basisVec_of_isRoot hα]
+    exact Finsupp.single_ne_zero.2 one_ne_zero
+  have h2 := smul_left_injective L hne h1
+  rw [ha, rootDiagUnit_conj_pinnedX a hα]
+  congr 2
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {τ : Tag} {L : Type} [Field L]
+
+public theorem rootTorusSL2_eq_rootDiagUnit_corootPair {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (c : Lˣ) :
+    rootTorusSL2 τ L β c =
+      rootDiagUnit τ (fun i => c ^ (2 * iform β (Pi.single i 1) / iform β β)) := by
+  obtain ⟨-, hdH, -, -, hact, -, -, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ L hβ
+  obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (hdH c)
+  rw [ha]
+  congr 1
+  funext i
+  have h1 := (hact c).2 (Pi.single i 1) (isRoot_single τ i)
+  rw [ha] at h1
+  have h2 : (((rootDiagUnit τ a : ModGL τ L) : Module.End L (RootModule τ L))
+      (rootVec τ L (Pi.single i 1))) = ((a i : Lˣ) : L) • rootVec τ L (Pi.single i 1) := by
+    change rootDiag a (rootVec τ L (Pi.single i 1)) = _
+    have hs : rootChar a (Pi.single i 1 : Fin τ.rank → ℤ) = a i := by
+      have := rootChar_nsmul_single a i 1
+      rwa [one_smul, pow_one] at this
+    rw [rootDiag_rootVec _ (isRoot_single τ i), hs]
+  rw [h2] at h1
+  have hne : rootVec τ L (Pi.single i 1) ≠ 0 := by
+    rw [Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ i)]
+    exact Finsupp.single_ne_zero.2 one_ne_zero
+  exact Units.ext (smul_left_injective L hne h1)
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.ComponentClassification.ExcSelector
+open CFSG
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem range_rootSL2_eq {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
+    (rootSL2 τ K β).range = rootSubgroup τ K β ⊔ rootSubgroup τ K (-β) :=
+  (exceptional_Lang_root_rank_one_torus_transport τ K hβ).1
+
+end CFSG.ComponentClassification.ExcSelector
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.LieType.Steinberg.Adjoint
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {L : Type} [Field L]
+
+public theorem rootRankOneGroup_eq_rootSpan_pair {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
+    rootRankOneGroup τ L β = rootSpan τ L {β, -β} := by
+  rw [(exceptional_Lang_root_rank_one_torus_transport τ L hβ).1]
+  apply le_antisymm
+  · exact sup_le (le_iSup₂_of_le (f := fun γ (_ : γ ∈ ({β, -β} : Set (Fin τ.rank → ℤ))) =>
+      rootSubgroup τ L γ) β (Set.mem_insert _ _) le_rfl)
+      (le_iSup₂_of_le (f := fun γ (_ : γ ∈ ({β, -β} : Set (Fin τ.rank → ℤ))) =>
+      rootSubgroup τ L γ) (-β) (Set.mem_insert_of_mem _ rfl) le_rfl)
+  · refine iSup₂_le fun γ hγ => ?_
+    rcases hγ with rfl | hγ
+    · exact le_sup_left
+    · rw [Set.mem_singleton_iff.1 hγ]
+      exact le_sup_right
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+namespace CFSG.StandardType.LangRat
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped commutatorElement
+
+public theorem j4e_rootSL2_HSL_eq_rootDiagUnit {τ : Tag} {L : Type} [Field L]
+    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (t : Lˣ) :
+    rootSL2 τ L γ (HSL t) =
+      rootDiagUnit τ (fun j => t ^ corootPair γ (Pi.single j 1)) := by
+  change rootTorusSL2 τ L γ t = _
+  rw [CFSG.LieType.SeitzGeneration.ExcHighThree.rootTorusSL2_eq_rootDiagUnit_corootPair hγ t]
+  rfl
+
+end CFSG.StandardType.LangRat

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GH72.Sec5DBasic
 public import CFSG.LocalAnalysis.GH72.Sec2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -13,14 +15,6 @@ namespace Sec4Setting
 
 variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G) {A : Subgroup G}
   (hAS : A ≤ 𝔖.S) (hA : IsE16 A) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-
-include hp hp2 in
-private theorem odd_card_of_isPGroup' {P : Subgroup G} (hPp : IsPGroup p P) :
-    Odd (Nat.card P) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := hPp.exists_card_eq
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
 
 omit [Finite G] in
 private theorem le_C_of_le_centralizer {P : Subgroup G} (hc : A ≤ centralizer (P : Set G))
@@ -69,7 +63,7 @@ theorem prop_5_20_of
     (P : Subgroup G) (hPp : IsPGroup p P) (hAP : A ≤ normalizer (P : Set G))
     (hPgen : XYGenerated (𝔖.X A) (𝔖.Y A) P) (Q : Subgroup G) (hQP : Q ≤ P)
     (hAQ : A ≤ normalizer (Q : Set G)) : XYGenerated (𝔖.X A) (𝔖.Y A) Q := by
-  have hQodd : Odd (Nat.card Q) := odd_card_of_isPGroup' hp hp2 (hPp.to_le hQP)
+  have hQodd : Odd (Nat.card Q) := odd_card_of_pgroup_ne_two hp hp2 (hPp.to_le hQP)
   by_cases hc : A ≤ centralizer (P : Set G)
   ·
     refine le_antisymm ?_ (xySupOf_le (X₀ := 𝔖.X A) (Y₀ := 𝔖.Y A) fun _ _ _ _ _ _ =>
@@ -90,7 +84,7 @@ theorem prop_5_20_of
       exact bot_le
   ·
     obtain ⟨H, ⟨hHloc, hAH, R, hR, hRH⟩, hHM, hHN⟩ := h54 ⟨P, hPp, hAP, hc, hPgen⟩
-    obtain ⟨R', hR', hPR'⟩ := exists_isMaxInvIn_ge le_top hPp hAP
+    obtain ⟨R', hR', hPR'⟩ := exists_isMaxInvIn_le le_top hPp hAP
     obtain ⟨g, hg, hgR⟩ := h46 R R' hR hR'
     set f : G →* G := (MulAut.conj g).toMonoidHom with hf
     have hH'top : H.map f ≠ ⊤ := by
@@ -105,15 +99,15 @@ theorem prop_5_20_of
       exact map_mono hAH
     have hH'M : Covers (H.map f) (𝔖.M₀ A) (O (𝔖.M A)) := by
       have h := covers_map_conj hHM g
-      rwa [G4b.mem_normalizer_iff_map_conj_eq'.mp (G4b.normalizer_le_normalizer_M₀ 𝔖 hAS hA hg),
-        G4b.mem_normalizer_iff_map_conj_eq'.mp (normalizer_le_normalizer_O_M 𝔖 hAS hA hg)] at h
+      rwa [mem_normalizer_iff_map.mp (G4b.normalizer_le_normalizer_M₀ 𝔖 hAS hA hg),
+        mem_normalizer_iff_map.mp (normalizer_le_normalizer_O_M 𝔖 hAS hA hg)] at h
     have hH'N : Covers (H.map f) (𝔖.N₀ A) (O (𝔖.N A)) := by
       have h := covers_map_conj hHN g
-      rwa [G4b.mem_normalizer_iff_map_conj_eq'.mp (G4b.normalizer_le_normalizer_N₀ 𝔖 hAS hA hg),
-        G4b.mem_normalizer_iff_map_conj_eq'.mp (normalizer_le_normalizer_O_N 𝔖 hAS hA hg)] at h
+      rwa [mem_normalizer_iff_map.mp (G4b.normalizer_le_normalizer_N₀ 𝔖 hAS hA hg),
+        mem_normalizer_iff_map.mp (normalizer_le_normalizer_O_N 𝔖 hAS hA hg)] at h
     have hPH' : P ≤ H.map f := hPR'.trans (hgR ▸ map_mono hRH)
     have hPO : P ≤ O (H.map f) := (h414 _ hH'top hAH' hH'M hH'N P hPH'
-      (odd_card_of_isPGroup' hp hp2 hPp) hAP).mp hPgen
+      (odd_card_of_pgroup_ne_two hp hp2 hPp) hAP).mp hPgen
     exact (h414 _ hH'top hAH' hH'M hH'N Q (hQP.trans hPH') hQodd hAQ).mpr (hQP.trans hPO)
 
 end Sec4Setting

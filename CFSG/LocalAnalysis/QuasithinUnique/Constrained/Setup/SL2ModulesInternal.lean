@@ -434,7 +434,7 @@ theorem factorization_card_sl2 {n : ℕ} (hn : 1 ≤ n) {F : Type*} [Field F] [F
     have h3 : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
     omega
   have hne : (2 ^ n) ^ 2 - 1 ≠ 0 := fun h => hodd (by rw [h]; exact dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hne, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hodd]
   simp
 

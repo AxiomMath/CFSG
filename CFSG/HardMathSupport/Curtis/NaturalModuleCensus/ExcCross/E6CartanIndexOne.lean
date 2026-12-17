@@ -10,12 +10,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.PartOne.KE Polynomial
 
-theorem natCard_fixSubfield_eq {K L : Type} [Field K] [Finite K] [Field L] [Algebra K L]
-    (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card K) (E : Subfield L) [Finite E]
-    (hKE : Set.range (algebraMap K L) ⊆ E) (σE : E ≃+* E) (hσ : ∀ e : E, (σE e : L) = Fr e) :
-    Nat.card (fixSubfield σE) = Nat.card K := by
-  exact CFSG.RankThree.PartOne.KE.natCard_fixSubfield_eq_of_frobenius Fr hFr E hKE σE hσ
-
 section Certs
 
 
@@ -66,7 +60,7 @@ theorem relIndex_dvd_E6_of_not_three_dvd (K : Type) [Field K] [Finite K]
     fixedFieldImage_normal
   have hidx : ((fixedFieldImage .E6 σE).subgroupOf (entrywiseFixedGroup .E6 σE)).index ∣ 1 := by
     have h := fixedFieldImage_index_dvd_gcd_E6 σE
-    rw [natCard_fixSubfield_eq Fr hFr E hKE σE hσE] at h
+    rw [RankThree.PartOne.KE.natCard_fixSubfield_eq_of_frobenius Fr hFr E hKE σE hσE] at h
     have hg : (Nat.card K - 1).gcd 3 = 1 :=
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3).symm
     rwa [hg] at h

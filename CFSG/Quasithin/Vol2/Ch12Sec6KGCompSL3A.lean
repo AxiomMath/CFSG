@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGenera
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
 import CFSG.LieType.SeitzGeneration.SpFourMix
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -13,10 +14,6 @@ namespace CFSG.Quasithin.H13.S126C
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {F : Type} [Field F]
-
-theorem vecMulVec_mul_self {v w : Fin 3 → F} (h : w ⬝ᵥ v = 0) :
-    vecMulVec v w * vecMulVec v w = 0 := by
-  rw [vecMulVec_mul_vecMulVec, h, zero_smul, vecMulVec_zero]
 
 @[expose] noncomputable def rankOneSL (v w : Fin 3 → F) (h : w ⬝ᵥ v = 0) :
     SpecialLinearGroup (Fin 3) F :=
@@ -163,7 +160,7 @@ theorem exists_sl3_inv_of_involution {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
   interval_cases ε
   · rw [pow_zero, mul_one] at hν2 hν1 ⊢
     rw [← map_pow] at hν2
-    obtain ⟨c, hc⟩ := (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff
+    obtain ⟨c, hc⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le
       (by norm_num) _).mp hν2
     set d : Fˣ := Matrix.GeneralLinearGroup.det A with hd
     have hdc : d ^ 2 = c ^ 3 := by
@@ -213,7 +210,7 @@ theorem exists_sl3_inv_of_involution {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
     have hmap : Matrix.GeneralLinearGroup.map ((1 : F ≃+* F) : F →+* F) =
         MonoidHom.id (GL (Fin 3) F) := Matrix.GeneralLinearGroup.map_id
     rw [hmap, MonoidHom.id_apply] at hsq
-    obtain ⟨c, hc⟩ := (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff
+    obtain ⟨c, hc⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le
       (by norm_num) _).mp hsq.symm
     have hAt : (A : Matrix (Fin 3) (Fin 3) F) = (c : F) • (A : Matrix (Fin 3) (Fin 3) F)ᵀ := by
       have h1 := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F)) hc

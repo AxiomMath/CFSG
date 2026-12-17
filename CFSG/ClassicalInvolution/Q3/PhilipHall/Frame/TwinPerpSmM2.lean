@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmBase
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallBlock
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -69,14 +71,14 @@ theorem twin_false_of_model (h : PerpHypS n Y R S t) {P : Type} [Group P]
     (hK₁ : CFSG.Open.IsComponentOf H₁ (Subgroup.centralizer ({u} : Set P)))
     (hK₂ : CFSG.Open.IsComponentOf H₂ (Subgroup.centralizer ({u} : Set P)))
     (hA : NoQ8Fix P (H₁ ⊔ H₂)) : False := by
-  have hq₁ : CFSG.IsQuasisimple ↥H₁ := isQuasisimple_of_open hK₁.2.2
-  have hq₂ : CFSG.IsQuasisimple ↥H₂ := isQuasisimple_of_open hK₂.2.2
+  have hq₁ : CFSG.IsQuasisimple ↥H₁ := Quasithin.B1Red.isQuasisimple_of_open hK₁.2.2
+  have hq₂ : CFSG.IsQuasisimple ↥H₂ := Quasithin.B1Red.isQuasisimple_of_open hK₂.2.2
   have hs₁ := hK₁.2.1
   have hs₂ := hK₂.2.1
   have hsimple := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    centralizer_genFittingFStar_eq_bot h.core.nonab
   have hK₀solv : Group.IsSolvable ↥(tightCore R) := isSolvable_core h
   have hsubK : CFSG.Open.IsSubnormal (tightCore R) (Subgroup.centralizer ({t} : Set Y)) :=
     isSubnormal_core h
@@ -91,8 +93,8 @@ theorem twin_false_of_model (h : PerpHypS n Y R S t) {P : Type} [Group P]
         (Subgroup.equivMapOfInjective _ (genFittingFStar Y).subtype
           (genFittingFStar Y).subtype_injective)) hq, ?_⟩
     have h1 := (hs.map e.symm.toMonoidHom).map (genFittingFStar Y).subtype
-    rw [← hu, map_centralizer_mulEquiv e ⟨t, htT⟩,
-      TwinSmall.map_centralizer_subtype (genFittingFStar Y) ⟨t, htT⟩] at h1
+    rw [← hu, f4lm_map_centralizer e ⟨t, htT⟩,
+      map_centralizer_subtype' (genFittingFStar Y) ⟨t, htT⟩] at h1
     exact h1.trans (isSubnormal_inf_normal _ (genFittingFStar Y))
   obtain ⟨hq₁', hs₁'⟩ := hcomp H₁ hq₁ hs₁
   obtain ⟨hq₂', hs₂'⟩ := hcomp H₂ hq₂ hs₂
@@ -158,7 +160,7 @@ theorem twin_false_of_simple (h : PerpHypS n Y R S t) {P : Type} [Group P]
     (hmax : ∀ M : Subgroup P, M ≤ Subgroup.centralizer ({u} : Set P) → ⁅M, M⁆ = M → M ≤ H)
     (hfix : NoQ8Fix P H) : False := by
   have hK : IsComponentOf H (Subgroup.centralizer ({u} : Set P)) :=
-    isComponentOf_of_normal hHt (FL4.normal_of_perfect_max hHt
+    isComponentOf_of_normal hHt (normal_of_perfect_max hHt
       (Subgroup.isPerfect_iff.mp inferInstance) hmax) FL4.isQuasisimple_of_simple
   exact twin_false_of_model h e htT hu H H hK hK (by rw [sup_idem]; exact hfix)
 
@@ -172,7 +174,7 @@ theorem twin_false_of_block (h : PerpHypS n Y R S t) {P : Type} [Group P]
       M ≤ β.range)
     (hfix : NoQ8Fix P β.range) : False := by
   set C := Subgroup.centralizer ({u} : Set P) with hC
-  have hnH := FL4.normal_of_perfect_max hHt hHp hmax
+  have hnH := normal_of_perfect_max hHt hHp hmax
   have hle1 : (β.comp (MonoidHom.inl _ _)).range ≤ β.range := by
     rintro _ ⟨a, rfl⟩
     exact ⟨_, rfl⟩

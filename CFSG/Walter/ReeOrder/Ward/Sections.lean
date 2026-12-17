@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.ReeOrder.Ward.Setup
 public import CFSG.CharacterTheory.PSL2Table.DirectProduct
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,7 +45,7 @@ theorem one_ne_Jz : (1 : Subgroup.zpowers S.J) ≠ S.Jz := by
 theorem Z_cases (z : Subgroup.zpowers S.J) : z = 1 ∨ z = S.Jz := by
   by_cases hz : z = 1
   · exact Or.inl hz
-  · exact Or.inr (eq_of_ne_one_of_card_two S.card_Z hz (Ne.symm S.one_ne_Jz))
+  · exact Or.inr (cxw_eq_of_ne_one S.card_Z hz (Ne.symm S.one_ne_Jz))
 
 theorem sum_Z {M : Type*} [AddCommMonoid M] (f : Subgroup.zpowers S.J → M) :
     ∑ z, f z = f 1 + f S.Jz := by
@@ -128,17 +132,13 @@ theorem pow_J_mul' {y : L} (hy : Odd (orderOf y)) :
     (S.J * S.κ y) ^ (orderOf y + 1) = S.κ y := by
   rw [pow_succ, S.pow_J_mul hy, ← mul_assoc, S.J_mul, one_mul]
 
-omit [Fintype G] in
-theorem orderOf_conj (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 theorem isConj_J_mul_iff {y z : L} (hy : Odd (orderOf y)) (hz : Odd (orderOf z)) :
     IsConj (S.J * S.κ y) (S.J * S.κ z) ↔ IsConj y z := by
   constructor
   · intro h
     obtain ⟨g, hg⟩ := isConj_iff.mp h
     have hord : orderOf y = orderOf z := by
-      have := orderOf_conj g (S.J * S.κ y)
+      have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g (S.J * S.κ y)
       rw [hg, S.orderOf_J_mul hy, S.orderOf_J_mul hz] at this
       omega
     have hgJ : g * S.J * g⁻¹ = S.J := by
@@ -295,7 +295,7 @@ theorem gram {Φ Ψ : L → ℂ} (hΦ : ∀ y : L, Even (orderOf y) → Φ y = 0
   have hcz : ∀ z : L, (Nat.card (ConjClasses.mk z).carrier : ℂ) * c z = Nat.card L := by
     intro z
     simp only [hc]
-    exact_mod_cast card_conjClass_mul_card_centralizer z
+    exact_mod_cast card_conjClass_carrier_mul_card_centralizer z
   calc ∑ χ ∈ (irreducibles_finite G).toFinset,
         BlocksInnerProduct (S.σ χ) Φ * starRingEnd ℂ (BlocksInnerProduct (S.σ χ) Ψ)
       = ∑ χ ∈ (irreducibles_finite G).toFinset, (Nat.card L : ℂ)⁻¹ * (Nat.card L : ℂ)⁻¹ *
@@ -349,7 +349,7 @@ theorem degree_orth (Φ : L → ℂ) {x : G} (hx : Odd (orderOf x)) :
     rw [sum_irr_mul_conj, ite_eq_right_iff]
     intro hc
     obtain ⟨g, hg⟩ := isConj_iff.mp hc
-    have h1 := orderOf_conj g (S.J * S.κ y)
+    have h1 := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g (S.J * S.κ y)
     rw [hg] at h1
     have hJpow : Even (orderOf (S.J * S.κ y)) := by
       by_contra hodd

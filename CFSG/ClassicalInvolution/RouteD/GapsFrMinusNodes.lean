@@ -79,7 +79,7 @@ theorem stdPair_dNode_minus (hm : 5 ≤ m) (hp2 : p ≠ 2)
     obtain ⟨W₁, hW₁⟩ := linearBlockStandardPair_minusDatum hirr h2 (by omega : 4 ≤ m) (i := a)
       (j := b) h1 h2'
     rw [rankOne_minusDatum_of_lt hirr ha, rankOne_minusDatum_of_lt hirr h2'] at hW₁
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ x⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW₁ x⟩
   ·
     have ha : a.val + 1 < m - 1 := by omega
     have hb : ¬ b.val + 1 < m - 1 := by omega
@@ -90,7 +90,7 @@ theorem stdPair_dNode_minus (hm : 5 ≤ m) (hp2 : p ≠ 2)
     let k : Fin (m - 1) := ⟨m - 2, by omega⟩
     rw [rankOne_minusDatum_of_lt hirr (by show m - 4 + 1 < m - 1; omega),
       rankOne_minusDatum_of_lt hirr (by show m - 3 + 1 < m - 1; omega)] at hW₁
-    have hW₂ := CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁
+    have hW₂ := StandardType.ggLinearBlockPair_map_conj hW₁
       (shortWeyl m hirr k)
     rw [map_conj_shortWeyl_rootSL2 hirr k, map_conj_shortWeyl_rootSL2 hirr k] at hW₂
     rw [shortWeylBool_of_ne (by simp [k, Fin.ext_iff]; omega),
@@ -105,7 +105,7 @@ theorem stdPair_dNode_minus (hm : 5 ≤ m) (hp2 : p ≠ 2)
       a.isLt ha (by omega) (by omega : m - 4 < m - 1) (by omega : m - 4 + 1 < m - 1) (by omega)
       (by omega : a.val = m - 4) (by omega : a.val + 1 = m - 4 + 1) true false
     rw [e1]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₂ x⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW₂ x⟩
 
 end Std
 
@@ -147,7 +147,7 @@ theorem exists_dnodes_of_pair_minus {m : ℕ} (hm : 6 ≤ m) (c : TCtx p f .POme
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   have hKL := IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := IsLayerMember.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : ModelAdj (Subgroup.center (modelUniv .POmegaMinus m p f Fact.out).K) RK Rβ :=

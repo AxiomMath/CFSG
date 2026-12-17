@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Remark31Fstar
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S7A
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,24 +18,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem zpowers_isElemAbelian {u : G} (hu2 : u * u = 1) :
-    IsElemAbelian 2 (Subgroup.zpowers u) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨i, hi⟩ := x.2
-    obtain ⟨j, hj⟩ := y.2
-    apply Subtype.ext
-    show (x : G) * y = y * x
-    rw [← hi, ← hj]
-    exact (Commute.zpow_zpow_self u i j).eq
-  · rcases (mem_zpowers_two hu2 x).mp hx with h | h
-    · rw [h]
-      simp
-    · rw [h, pow_two, hu2]
-
-theorem isElemAbelian_sup_of_commute {A B : Subgroup G} (hA : IsElemAbelian 2 A)
-    (hB : IsElemAbelian 2 B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian 2 (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hAB
-
 variable [Finite G]
 
 theorem exists_E32 {L₁ U₁ L₂ U₂ : Subgroup G} (h₁ : IsA4Block L₁ U₁) (h₂ : IsA4Block L₂ U₂)
@@ -42,7 +27,7 @@ theorem exists_E32 {L₁ U₁ L₂ U₂ : Subgroup G} (h₁ : IsA4Block L₁ U�
       Nat.card E = 32 := by
   have hU₁₂ : ∀ a ∈ U₁, ∀ b ∈ U₂, a * b = b * a := fun a ha b hb =>
     hcomm a (h₁.le ha) b (h₂.le hb)
-  have hU₁N : U₁ ≤ Subgroup.normalizer (U₂ : Set G) := C5.le_normalizer_of_commute hU₁₂
+  have hU₁N : U₁ ≤ Subgroup.normalizer (U₂ : Set G) := shift_le_normalizer_of_comm hU₁₂
   obtain ⟨c₁, hc₁L, -, -, hc₁fp, -⟩ := h₁.exists_c
   obtain ⟨c₂, hc₂L, -, -, hc₂fp, -⟩ := h₂.exists_c
   have hbot : U₁ ⊓ U₂ = ⊥ := by
@@ -69,7 +54,7 @@ theorem exists_E32 {L₁ U₁ L₂ U₂ : Subgroup G} (h₁ : IsA4Block L₁ U�
       subst hg
       exact (huL₂ b (h₂.le hb)).symm
   have hzN : Subgroup.zpowers u ≤ Subgroup.normalizer ((U₁ ⊔ U₂ : Subgroup G) : Set G) := by
-    refine C5.le_normalizer_of_commute fun y hy w hw => ?_
+    refine shift_le_normalizer_of_comm fun y hy w hw => ?_
     have hy' : y ∈ Subgroup.zpowers u := hy
     rcases (mem_zpowers_two hu2 y).mp hy' with h | h
     · rw [h]
@@ -131,8 +116,8 @@ theorem exists_E32 {L₁ U₁ L₂ U₂ : Subgroup G} (h₁ : IsA4Block L₁ U�
       apply hu1
       rw [← hab', ha1, hb1, one_mul]
   refine ⟨Subgroup.zpowers u ⊔ (U₁ ⊔ U₂), le_rfl,
-    isElemAbelian_sup_of_commute (zpowers_isElemAbelian hu2)
-      (isElemAbelian_sup_of_commute h₁.isElemAbelian_U h₂.isElemAbelian_U hU₁₂) hyw, ?_⟩
+    S151S8.isElemAbelian_sup_of_comm (zpowers_isElemAbelian hu2)
+      (S151S8.isElemAbelian_sup_of_comm h₁.isElemAbelian_U h₂.isElemAbelian_U hU₁₂) hyw, ?_⟩
   have hcard := C5.card_sup_mul_card_inf_of_le_normalizer hzN
   rw [hzW, Subgroup.card_bot, Nat.card_zpowers, orderOf_eq_prime ((pow_two u).trans hu2) hu1,
     hW] at hcard

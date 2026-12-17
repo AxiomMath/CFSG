@@ -69,7 +69,7 @@ theorem ggKSL_orbit
   obtain ⟨o, ho, hΛo, hhas⟩ := ha _ hJ'
   refine ⟨D, hV, o, ho, ?_⟩
   rcases ggLabelIso_typeA_cases ggLabelRigidInput_holds (by norm_num : 2 ≤ 3) hΛo
-      (largeEvenInLambda2_typeA hJf) (ggHasLabel_of_mulEquiv eJ hhas) (ggHasLabel_typeA hJf)
+      (largeEvenInLambda2_typeA hJf) (ggTP_hasLabel_of_mulEquiv eJ hhas) (ggHasLabel_typeA hJf)
     with h | ⟨-, h⟩
   · exact Or.inl h
   · exact Or.inr h

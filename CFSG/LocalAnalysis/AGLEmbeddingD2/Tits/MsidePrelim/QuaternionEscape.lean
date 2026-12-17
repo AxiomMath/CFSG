@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.QuaternionAutomizer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.EscapeCover
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_mul_mem_normalizer_of_sup {B U : Subgroup G} (hU : IsPGroup 2 U)
     (ht : t ∈ Subgroup.normalizer ((B ⊔ U : Subgroup G) : Set G)) :
     ∃ u ∈ U, u * t ∈ Subgroup.normalizer (B : Set G) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hBU
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBU
   obtain ⟨k, hk⟩ := hU.exists_card_eq
   have hUB : U ⊓ B = ⊥ :=
     (Subgroup.disjoint_of_coprime_natCard (by
@@ -40,7 +41,7 @@ theorem exists_mul_mem_normalizer_of_sup {B U : Subgroup G} (hU : IsPGroup 2 U)
   refine ⟨u, hu, ?_⟩
   have hgt : b * u * t ∈ Subgroup.normalizer (B : Set G) := by
     apply mem_normalizer_of_map_conj_eq_self
-    rw [map_conj_mul', hgB]
+    rw [swap_map_conj_mul, hgB]
   have e : u * t = b⁻¹ * (b * u * t) := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.le_normalizer (B.inv_mem hb)) hgt
@@ -176,13 +177,13 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.exists_quater
         ⟨u, huH⟩ * (⟨t, htH⟩ * ⟨b, hBH b.2⟩ * (⟨t, htH⟩ : H)⁻¹) * (⟨u, huH⟩ : H)⁻¹ := by
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv,
-        CFSG.RankThree.PartTwo.Sec4.normalizerMonoidHom_apply_coe]
+        StandardType.GGRootNorm.coe_normalizerMonoidHom]
       group
     rw [e, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv]
   rw [hL1, hcomm u hu.2 _ hy1, mul_inv_cancel_right]
   show _ = ((Abar.normalizerMonoidHom ⟨π ⟨t, htH⟩ * a, hkN⟩ (φ b) : Abar) :
     H ⧸ primeComplementCore (G := H) 3)
-  rw [CFSG.RankThree.PartTwo.Sec4.normalizerMonoidHom_apply_coe, hφ]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hφ]
   have hbA : π ⟨b, hBH b.2⟩ ∈ Abar := (φ b).2
   rw [mul_inv_rev, show π ⟨t, htH⟩ * a * π ⟨b, hBH b.2⟩ * (a⁻¹ * (π ⟨t, htH⟩)⁻¹) =
     π ⟨t, htH⟩ * (a * π ⟨b, hBH b.2⟩ * a⁻¹) * (π ⟨t, htH⟩)⁻¹ by group,

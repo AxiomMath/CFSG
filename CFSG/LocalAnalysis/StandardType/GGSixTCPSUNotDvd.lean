@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCBlockField
 public import CFSG.LocalAnalysis.StandardType.GGSixTCPSUBlock
 public import CFSG.LocalAnalysis.StandardType.GGSixTCPSUDvd
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -109,17 +111,6 @@ theorem pow_succ_eq_one_of_pow_scalar (hn : 1 ≤ n) {s : GL (Fin n) (PSUF g)}
   rw [PSUσ_apply] at hij
   rw [pow_succ]
   exact hij
-
-theorem exists_pow_eq_of_pow_eq_one_of_not_dvd {M : Type*} [Monoid M] {p N : ℕ} (hp : p.Prime)
-    (hpN : ¬ p ∣ N)
-    (hN : 1 < N) {c : M} (hc : c ^ N = 1) : ∃ b : M, b ^ p = c ∧ b ^ N = 1 := by
-  obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime
-    ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpN) hN
-  have hdm := Nat.div_add_mod (p * m) N
-  rw [hm] at hdm
-  refine ⟨c ^ m, ?_, ?_⟩
-  · rw [← pow_mul, mul_comm m p, ← hdm, pow_succ, pow_mul, hc, one_pow, one_mul]
-  · rw [← pow_mul, mul_comm m N, pow_mul, hc, one_pow]
 
 theorem PSULiftHyp.exists_pow_scalar_of_not_dvd (hH : PSULiftHyp n g ψ p B)
     (hpq : ¬ p ∣ 2 ^ (g + 1) + 1) {s : GL (Fin n) (PSUF g)} (hs : s ∈ psuE ψ B) :
@@ -626,7 +617,7 @@ theorem PSUBlock.avg_spec [Finite X] (hH : PSULiftHyp n g ψ p B) (hpq : ¬ p �
   have hTs : T * (s : Matrix (Fin n) (Fin n) (PSUF g)) = T := avgPow_mul hsp
   have hTe : T * e = e := avgPow_mul_eq_self hodd hye
   have heT : e * T = e := by
-    have hcomm := (adjoin_commute (hb.S_comm hH) T hTA e hb.e_prim.1).eq
+    have hcomm := (adjoin_comm (hb.S_comm hH) T hTA e hb.e_prim.1).eq
     rw [← hcomm, hTe]
   refine ⟨hTA, hTidem, hTadj, hsT, hTs, heT, ?_, ?_⟩
   · rcases hb.cases with h | ⟨_, _, hε⟩
@@ -652,7 +643,7 @@ theorem PSU_center_scalar (hadm : StatedLieAdmissible .PSU n 2 (g + 1))
   have hcen := (Unitary.isQuasisimple_statedSU_of_card (F := PSUF g) (p := 2) (f := g + 1) hF
     hadm.2.2.1 hadm.2.2.2).2
   have h1 : e z ∈ Subgroup.center ↥(StatedSU n (2 ^ (g + 1)) (PSUF g)) := by
-    have := Unitary.map_center_mulEquiv e
+    have := ComponentClassification.OuterAutomorphisms.center_map_equiv e
     rw [← this]
     exact ⟨z, hz, rfl⟩
   rw [hcen, Subgroup.mem_subgroupOf] at h1

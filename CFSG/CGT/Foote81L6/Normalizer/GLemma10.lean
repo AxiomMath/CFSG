@@ -6,6 +6,10 @@ public import CFSG.CGT.Foote81L6.Normalizer.GAzero
 public import CFSG.CGT.Foote81L6.Lemma6Key
 public import CFSG.CGT.Foote81L6.Normalizer.GTvHyp
 public import CFSG.CGT.Foote81L6.Normalizer.OddCentralizerCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -33,15 +37,6 @@ variable {G : Type*} [Group G] {T : Subgroup G} {m n : ℕ}
 
 end Inputs
 
-private theorem mem_of_pow_mem_of_coprime {G : Type*} [Group G] {S : Subgroup G} {y : G} {m k : ℕ}
-    (hm : y ^ m ∈ S) (hk : y ^ k ∈ S) (hcop : Nat.Coprime m k) : y ∈ S := by
-  have h := Nat.gcd_eq_gcd_ab m k
-  rw [hcop.gcd_eq_one, Nat.cast_one] at h
-  have e : y = (y ^ m) ^ (Nat.gcdA m k) * (y ^ k) ^ (Nat.gcdB m k) := by
-    rw [← zpow_natCast y m, ← zpow_natCast y k, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e]
-  exact mul_mem (zpow_mem hm _) (zpow_mem hk _)
-
 variable {G : Type} [Group G] [Finite G] {T : Sylow 2 G} {n : ℕ}
   (D : FooteCore G (T : Subgroup G) 2 n)
 
@@ -53,7 +48,7 @@ theorem normalizes_commZ (hHig : HigmanHyp) (hSylN : SylNInput (T : Subgroup G))
     {F : Subgroup G} (hF : IsE64 (T : Subgroup G) F) {g : G} (hg : g ∈ normalizer (F : Set G)) :
     ∀ z ∈ commZ D p, g * z * g⁻¹ ∈ commZ D p := by
   have : IsMulCommutative ↥F :=
-    ⟨⟨fun u v => Subtype.ext (TStruct.comm_of_mul_self hF.mul_self u.2 v.2)⟩⟩
+    ⟨⟨fun u v => Subtype.ext (comm_of_sq hF.mul_self u.2 v.2)⟩⟩
   have := hF.finite
   obtain ⟨Q, hQ⟩ := hSylN F hF
   obtain ⟨d₀, hd₀R, -, hd₀F, -, -⟩ := D.exists_d₀ hF
@@ -73,9 +68,9 @@ theorem normalizes_commZ (hHig : HigmanHyp) (hSylN : SylNInput (T : Subgroup G))
   have hP3 : Nat.card (zpowers (NBar.π F pN)) = 3 := by
     rw [Nat.card_zpowers, orderOf_pbar D hF hcomm hcube hmove]
   have hc₀ := pbar_comm D hF hcomm ⟨d₀, D.mem_normalizer_of_mem_R₀ hF hd₀R⟩
-    (D.B₀B₁_le_T₁ (mem_sup_left (mem_inf.1 hd₀R).1))
+    (D.B₀B₁_le_T₁ (Subgroup.mem_sup_left (mem_inf.1 hd₀R).1))
   have hc₁ := pbar_comm D hF hcomm ⟨d₁, D.mem_normalizer_of_mem_R₁ hF hd₁R⟩
-    (D.B₀B₁_le_T₁ (mem_sup_right (mem_inf.1 hd₁R).1))
+    (D.B₀B₁_le_T₁ (Subgroup.mem_sup_right (mem_inf.1 hd₁R).1))
   have hP₀ : ∀ q ∈ zpowers (NBar.π F pN), q * NBar.π F ⟨d₀, D.mem_normalizer_of_mem_R₀ hF hd₀R⟩ =
       NBar.π F ⟨d₀, D.mem_normalizer_of_mem_R₀ hF hd₀R⟩ * q := by
     intro q hq
@@ -107,7 +102,7 @@ theorem le_normalizer_commZ (hHig : HigmanHyp) (hSylN : SylNInput (T : Subgroup 
     (T : Subgroup G) ≤ normalizer ((commZ D p : Subgroup G) : Set G) := by
   have hnorm : ∀ {F : Subgroup G}, IsE64 (T : Subgroup G) F → ∀ g ∈ normalizer (F : Set G),
       g ∈ normalizer ((commZ D p : Subgroup G) : Set G) := fun hF g hg =>
-    TStruct.mem_normalizer_of_forall_conj_mem
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
       (normalizes_commZ D hHig hSylN hTv hquot hswap hcube hcomm hmove hF hg)
   obtain ⟨-, -, hW, -⟩ := D.E64_decomp hE
   obtain ⟨Es, hEs, hsN⟩ := exists_E64_s D hW
@@ -115,7 +110,7 @@ theorem le_normalizer_commZ (hHig : HigmanHyp) (hSylN : SylNInput (T : Subgroup 
   have hs := hnorm hEs D.s hsN
   have ht := hnorm hEt D.t htN
   have hT₁ : D.T₁ ≤ normalizer ((commZ D p : Subgroup G) : Set G) := fun y hy =>
-    TStruct.mem_normalizer_of_forall_conj_mem fun z hz => by
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun z hz => by
       rw [comm_of_mem_T₁_of_mem_Z D hy (commZ_le_Z D hcomm hz), mul_inv_cancel_right]
       exact hz
   intro x hx
@@ -169,7 +164,7 @@ theorem exists_p (hsylZ : SylZInput D) {F : Subgroup G} (hF : IsE64 (T : Subgrou
   have hk₀K : ∀ c ∈ K, (k₀ : G) * c * (k₀ : G)⁻¹ ∈ K := by
     intro c hc
     have hk₀N : (k₀ : G)⁻¹ ∈ normalizer (Z : Set G) :=
-      inv_mem (TStruct.mem_normalizer_of_forall_conj_mem hk₀Z)
+      inv_mem (StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hk₀Z)
     refine mem_centralizer_iff.2 fun z hz => ?_
     have hz' : (k₀ : G)⁻¹ * z * (k₀ : G)⁻¹⁻¹ ∈ Z := (mem_normalizer_iff.1 hk₀N z).1 hz
     rw [inv_inv] at hz'
@@ -184,7 +179,7 @@ theorem exists_p (hsylZ : SylZInput D) {F : Subgroup G} (hF : IsE64 (T : Subgrou
     exact hk₀K y (hT₁K hy)
   have hT₁2 : IsPGroup 2 D.T₁ := T.isPGroup.to_le D.T₁_le_T
   have hP2 : IsPGroup 2 (T₁'.subgroupOf K) := (hT₁2.map _).comap_subtype
-  obtain ⟨c, hc⟩ := exists_conj_mem_of_isPGroup P hP2
+  obtain ⟨c, hc⟩ := exists_conj_le P hP2
   set y : G := (c : G) * k₀ with hy
   have hyT₁ : ∀ x ∈ D.T₁, y * x * y⁻¹ ∈ D.T₁ := by
     intro x hx
@@ -197,7 +192,7 @@ theorem exists_p (hsylZ : SylZInput D) {F : Subgroup G} (hF : IsE64 (T : Subgrou
     convert h1' using 1
     simp only [hy, Subgroup.coe_mul, Subgroup.coe_inv]
     group
-  have hyN : y ∈ normalizer (D.T₁ : Set G) := TStruct.mem_normalizer_of_forall_conj_mem hyT₁
+  have hyN : y ∈ normalizer (D.T₁ : Set G) := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hyT₁
   have hyZ : ∀ z ∈ Z, y * z * y⁻¹ = (k₀ : G) * z * (k₀ : G)⁻¹ := by
     intro z hz
     have hcz := (mem_centralizer_iff.1 c.2) _ (hk₀Z z hz)
@@ -229,7 +224,7 @@ theorem exists_p (hsylZ : SylZInput D) {F : Subgroup G} (hF : IsE64 (T : Subgrou
     exact hN'odd
   refine ⟨p, pow_mem hyN _, hpodd, fun hpv => hkv ?_⟩
   have hcop : Nat.Coprime (2 ^ a) o := Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hk)
-  have hyC : y ∈ centralizer ({(v : G)} : Set G) := mem_of_pow_mem_of_coprime
+  have hyC : y ∈ centralizer ({(v : G)} : Set G) := mem_of_coprime_pow_pow
     (mem_centralizer_singleton_iff.2 (by
       calc y ^ 2 ^ a * (v : G) = (y ^ 2 ^ a * v * (y ^ 2 ^ a)⁻¹) * y ^ 2 ^ a := by group
         _ = v * y ^ 2 ^ a := by rw [← hp, hpv]))
@@ -329,7 +324,7 @@ theorem lemma10 (hnA : ¬ StronglyInvolutionClosed D.A (T : Subgroup G))
   have hF2 : IsPGroup 2 F' := IsPGroup.of_card hF'card
   obtain ⟨n', hn'N, h, hhT, -, hn'eq⟩ := exists_normalizer_conj (T.subtype hTC)
     (Sylow.coe_subtype T hTC) le_rfl hF2
-    (fun u hu w hw => TStruct.comm_of_mul_self hF'.mul_self hu hw) hxF' (hL5 F' hF')
+    (fun u hu w hw => comm_of_sq hF'.mul_self hu hw) hxF' (hL5 F' hF')
   have hha : h⁻¹ * D.a * h = D.a := by
     rw [mul_assoc, ← D.a_comm_T hhT, ← mul_assoc, inv_mul_cancel, one_mul]
   rw [hha] at hn'eq

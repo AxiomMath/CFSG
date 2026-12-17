@@ -65,7 +65,7 @@ theorem BigEndHyp.M_le_normalizer_inf_wOf [Finite G] (h : BigEndHyp M V Q P H)
   have hA : ⁅P, P⁆ = V ⊓ wOf V H :=
     (bigPCommutatorStatement_holds bigNaturalStatement_holds G M V Q P H h hZ hIW).1
   intro m hm
-  rw [← conjSubgroup_eq_self_iff, ← hA]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← hA]
   change (⁅P, P⁆).map (MulAut.conj m).toMonoidHom = ⁅P, P⁆
   rw [Subgroup.map_commutator,
     show P.map (MulAut.conj m).toMonoidHom = P from

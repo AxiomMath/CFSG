@@ -51,7 +51,7 @@ theorem grp4_check : grp4.check = true := by
   exact ⟨⟨⟨⟨⟨⟨chkX_of_keys grp4 g4XKeys, g4S⟩, g4Inv⟩, g4Close⟩, g4Cls⟩,
     chkWit_of grp4 g4WitN⟩, g4Words⟩
 
-theorem checkAll_0 : checkAll = true := by
+public theorem checkAll_0 : checkAll = true := by
   simp only [checkAll, Bool.and_eq_true]
   exact ⟨⟨⟨⟨⟨coset, grp0_check⟩, grp1_check⟩, grp2_check⟩, grp3_check⟩, grp4_check⟩
 
@@ -62,7 +62,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate7095 : CFSG.Quasithin.H13.A6EOne.checkAll = true := CertificateChecks.Batch7095.checkAll_0
 
 end Certificates

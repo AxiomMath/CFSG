@@ -4,6 +4,9 @@ public import CFSG.CGT.Foote81L6.NBar
 public import CFSG.CGT.Foote81L6.E64Fix
 public import CFSG.CGT.Foote81L6.Normalizer.Lemma6Core
 public import CFSG.CGT.Foote81L6.DescentCore
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -32,7 +35,7 @@ theorem exists_normalizer_conj {G : Type*} [Group G] [Finite G] {T S F : Subgrou
       _ = x⁻¹ * ((x * e * x⁻¹) * v) * x := by rw [h]
       _ = e * (x⁻¹ * v * x) := by group
   have hP2 : IsPGroup 2 (P.subgroupOf (centralizer ({e} : Set G))) := (hF2.map _).comap_subtype
-  obtain ⟨c, hc⟩ := exists_conj_mem_of_isPGroup SK hP2
+  obtain ⟨c, hc⟩ := exists_conj_le SK hP2
   have hce : (c : G) * e = e * c := mem_centralizer_singleton_iff.1 c.2
   set g : G := (c : G) * x⁻¹
   have hgT : F.map (MulAut.conj g).toMonoidHom ≤ T := by
@@ -92,21 +95,6 @@ private theorem π_eq_of_mul_inv_mem {F : Subgroup G} (hFc : ∀ u ∈ F, ∀ v 
   calc (y : G) * v * (y : G)⁻¹ = ((y : G) * β⁻¹) * (β * v * β⁻¹) * ((y : G) * β⁻¹)⁻¹ := by group
     _ = β * v * β⁻¹ := by rw [hFc _ hyβ _ hβv]; group
 
-omit [Finite G] in
-private theorem mem_normalizer_inf {F X : Subgroup G} {β : G} (hβX : β ∈ X)
-    (hβN : β ∈ normalizer (F : Set G)) : β ∈ normalizer ((F ⊓ X : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  rw [mem_inf, mem_inf, ← (mem_normalizer_iff.1 hβN h)]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨h1, mul_mem (mul_mem hβX h2) (inv_mem hβX)⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨h1, ?_⟩
-    have : h = β⁻¹ * (β * h * β⁻¹) * β := by group
-    rw [this]
-    exact mul_mem (mul_mem (inv_mem hβX) h2) hβX
-
 theorem lemma6Key_core (P : Subgroup G → Prop)
     (hL3 : ∀ y ∈ D.Zab, IsConj D.a y → y = D.a)
     (hSylN : ∀ E : Subgroup G, IsE64 (T : Subgroup G) E → ∃ Q : Sylow 2 ↥(normalizer (E : Set G)),
@@ -130,7 +118,7 @@ theorem lemma6Key_core (P : Subgroup G → Prop)
   have hm : 3 ≤ k + 3 := by omega
   have hF2 := hF.mul_self
   have hFc : ∀ u ∈ F, ∀ v ∈ F, u * v = v * u := fun u hu v hv =>
-    TStruct.comm_of_mul_self hF2 hu hv
+    comm_of_sq hF2 hu hv
   have : IsMulCommutative ↥F := ⟨⟨fun u v => Subtype.ext (hFc _ u.2 _ v.2)⟩⟩
   have : Finite ↥F := hF.finite
   have hV : ∀ v : ↥F, v * v = 1 := fun v => Subtype.ext (hF2 v v.2)
@@ -206,7 +194,7 @@ theorem lemma6Key_core (P : Subgroup G → Prop)
         intro h
         apply hy1
         rw [hπβ, NBar.π_eq_one_of_mem F hFc _ h, map_one]
-      have hc := hcomm (mem_inf.2 ⟨hβX, mem_normalizer_inf hβX hβN⟩) hβF
+      have hc := hcomm (mem_inf.2 ⟨hβX, ggQ2tbc_mem_normalizer_inf hβX hβN⟩) hβF
       have htvβ : IsTransvectionWith (NBar.ρ F (NBar.π F ⟨β, hβN⟩)) ⟨bX, hbX⟩ :=
         NBar.isTransvectionWith_of_commutator F ⟨β, hβN⟩ hbX hbX1 hbX2 hc.le
       rw [← hπβ] at htvβ
@@ -228,7 +216,7 @@ theorem lemma6Key_core (P : Subgroup G → Prop)
         apply hy1
         rw [hπα, NBar.π_eq_one_of_mem F hFc _ h, map_one]
       have hαR : α ∈ D.A ⊓ normalizer ((F ⊓ D.A : Subgroup G) : Set G) :=
-        mem_inf.2 ⟨hα, mem_normalizer_inf hα hαN⟩
+        mem_inf.2 ⟨hα, ggQ2tbc_mem_normalizer_inf hα hαN⟩
       have hFAR : F ⊓ D.A ≤ D.A ⊓ normalizer ((F ⊓ D.A : Subgroup G) : Set G) :=
         le_inf inf_le_right le_normalizer
       have hαd := inv_mul_mem_of_card_eq_two_mul hFAR
@@ -490,7 +478,7 @@ theorem lemma6Key_core (P : Subgroup G → Prop)
   have huinv : (u : G) * u = 1 := hF2 _ u.2
   have huJoin : (u : G) ∈ D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁) := by
     rw [hu_eq]
-    refine mul_mem (mem_sup_left hαA) (mem_sup_right (mul_mem (mem_sup_left ?_) (mem_sup_right ?_)))
+    refine mul_mem (Subgroup.mem_sup_left hαA) (Subgroup.mem_sup_right (mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ?_)))
     · rcases hr₀' with h | h
       · rw [h]; exact one_mem _
       · rw [h]; exact mem_zpowers _
@@ -627,7 +615,7 @@ theorem lemma6Key_of (P : Subgroup G → Prop)
     have hF2 : IsPGroup 2 F := IsPGroup.of_card hF.2.2
     obtain ⟨n', hn'N, h, hhT, -, hn'eq⟩ := exists_normalizer_conj (T.subtype hTC)
       (Sylow.coe_subtype T hTC) le_rfl hF2
-      (fun u hu v hv => TStruct.comm_of_mul_self hF.mul_self hu hv) hxF (hL5 F hF)
+      (fun u hu v hv => comm_of_sq hF.mul_self hu hv) hxF (hL5 F hF)
     have hha : h⁻¹ * D.a * h = D.a := by
       rw [mul_assoc, ← D.a_comm_T hhT, ← mul_assoc, inv_mul_cancel, one_mul]
     rw [hha] at hn'eq

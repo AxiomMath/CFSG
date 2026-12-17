@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A5W1623d
 public import CFSG.Quasithin.H13.A5W1620Tc
 public import CFSG.CGT.Timmesfeld75.Sec5NineMathieu
+import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -55,7 +57,7 @@ theorem eq_oPrime_of_center_three (hF : A318Facts) (h36 : A36ForSQTK)
   have h3X' : 3 ∣ Nat.card (↥(L.subgroupOf I) ⧸ CFSG.pCore 2 ↥(L.subgroupOf I)) := by
     rw [Nat.card_congr e₀.toEquiv, hcardLb]
     exact dvd_mul_right 3 _
-  obtain ⟨eS⟩ := nonempty_starImage_equiv (L := L.subgroupOf I) hQ' hZ3' h3X'
+  obtain ⟨eS⟩ := lred_starImage_equiv (L := L.subgroupOf I) hQ' hZ3' h3X'
   let eLX : ↥(starImage 3 (L.subgroupOf I)) ≃* Lb := eS.trans e₀
   rcases hconc with h1 | ⟨-, h2⟩ | ⟨-, h3, -⟩
   · rw [← map_oPrimeResidualOf_top, ← h1, Subgroup.map_subgroupOf_eq_of_le hLH]
@@ -76,12 +78,6 @@ theorem eq_oPrime_of_center_three (hF : A318Facts) (h36 : A36ForSQTK)
       · obtain ⟨K, _, _, hK, ⟨eK⟩⟩ := hSL
         exact ⟨K, inferInstance, inferInstance, hK, ⟨eLX.symm.trans eK⟩⟩
     · exact hhat _ hY (Nat.card_congr eLX.toEquiv)
-
-theorem card_eq_three_mul_of_isHat {Y X : Type} [Group Y] [Group X] (h : IsHat Y X) :
-    Nat.card Y = 3 * Nat.card X := by
-  obtain ⟨-, hZ, ⟨e⟩⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y),
-    Nat.card_congr e.toEquiv, hZ, mul_comm]
 
 theorem card_hat_ne_60480 {Y : Type} [Group Y] (hY : IsHat Y (alternatingGroup (Fin 6)) ∨
     IsHat Y (alternatingGroup (Fin 7)) ∨ IsHat Y (CFSG.Blueprint.NativeSporadic.Carrier .M22)) :
@@ -112,7 +108,7 @@ theorem eq_oPrime_of_sl4 (h1222 : Stmt12_2_2)
     (hYz : S.InYz K) (hT : S.Tv ≤ Subgroup.normalizer (K : Set G))
     (e4 : ↥(S.plus K) ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2))) :
     K = oPrimeResidualOf 3 (Subgroup.centralizer ({S.v12} : Set G)) := by
-  have hl := SBc5.isPSL_two_of_statedSL (n := 4) (by norm_num) e4
+  have hl := R3c2.isPSL_two_of_statedSL (n := 4) (by norm_num) e4
   have hX := hKF.l42 _ hl
   have hcard : Nat.card ↥(S.plus K) = 20160 := by
     rw [Nat.card_congr e4.toEquiv, ← Nat.card_congr
@@ -158,7 +154,7 @@ theorem eq_oPrime_of_sl4 (h1222 : Stmt12_2_2)
         rcases Nat.lt_or_ge q 2 with hlt | hge
         · interval_cases q <;> simp at h1
         · exact hge
-      have h2 := card_statedSU_three_of hK'
+      have h2 := SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK'
       rw [← Nat.card_congr eK.toEquiv, hcK'] at h2
       exact (sl3_su3_card_big hq2).1 h2.symm
     ·

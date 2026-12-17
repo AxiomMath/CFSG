@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentNbr
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandStructPSL
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsSU
 public import CFSG.LocalAnalysis.StandardType.GGPRankBoundsSUOuter
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

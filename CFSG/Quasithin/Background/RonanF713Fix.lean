@@ -62,7 +62,7 @@ theorem exists_nbr_fixed_of_le_normalizer_loc (hyp : AmalgamHypV G₀ G₁ G₂ 
     rw [smul_eq_of_mem_stab (g := ⟨n, hn0⟩) hn.1] at this
     exact this
   · rw [Vv_smul hyp.normalizes]
-    exact F7.conjSub_eq_of_mem_normalizer hn.2
+    exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hn.2
   · rw [stab_smul]
     exact hXn.trans (conjSub_mono n (hSle.trans inf_le_right))
 

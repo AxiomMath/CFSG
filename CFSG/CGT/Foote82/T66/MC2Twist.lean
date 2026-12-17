@@ -4,6 +4,8 @@ public import CFSG.CGT.Foote82.T66.MC2Alt
 public import CFSG.CGT.Foote82.T66.MC2Perm
 import CFSG.Quasithin.Background.G11Basic
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTypes
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -213,7 +215,7 @@ theorem twist_false {G L : Subgroup (GLV V)} {m : ℕ} (hm : 9 ≤ m)
       refine le_trans (Nat.card_le_card_of_injective (fun g : ↥G => ((g : GLV V) : V →ₗ[ZMod 2] V))
         fun g₁ g₂ h => Subtype.ext (LinearEquiv.toLinearMap_injective h)) (card_end_le hdimV)
     rw [Nat.card_congr ψ.toEquiv,
-      CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.card_alternatingGroup_fin (by omega)] at hcardG
+      card_altGroup (by omega)] at hcardG
     have h9 : Nat.factorial 9 ≤ m.factorial := Nat.factorial_le hm
     have : Nat.factorial 9 = 362880 := by decide
     omega

@@ -56,7 +56,7 @@ theorem c13_exists_om (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
     ∃ om : G, om ∈ ctxCO t tau x₁ x₂ rho ∧ om * om = 1 ∧ om ∉ closure {t, tau} ∧
       om * t * om⁻¹ = t * tau := by
   obtain ⟨g, hgCO, hgR, hgt, -, hg2, -⟩ := p0_CO_outer (ctx8e_of_ctx11 hc)
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have hτ2 : tau * tau = 1 := by simpa [pow_two] using hc.l44.1
   have hTleR := c13_T_le_R hc
   rcases hg2 with hg2 | hg2
@@ -85,7 +85,7 @@ theorem c13_exists_om (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
 theorem c13_CO_eq (hc : Ctx11 t L S x₁ x₂ lam rho tau) {om : G}
     (hmem : om ∈ ctxCO t tau x₁ x₂ rho) (hsq : om * om = 1) (hnot : om ∉ closure {t, tau})
     (hto : om * t * om⁻¹ = t * tau) : ctxCO t tau x₁ x₂ rho = closure {t, om} := by
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have htCO := c13_t_mem_CO hc
   have hE_CO : closure {t, om} ≤ ctxCO t tau x₁ x₂ rho := by
     rw [Subgroup.closure_le]

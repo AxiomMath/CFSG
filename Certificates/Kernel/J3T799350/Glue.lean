@@ -4,6 +4,7 @@ public import Certificates.Kernel.J3T799350.InitChecks
 public import Certificates.Kernel.SporSch.J3K426.Sift
 public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 public import CFSG.RankThree.PartTwo.Sec8.Hering611S4Init
+import CFSG.Shared.Certificates.Kernel.SporSch.PairJ3.Tab
 
 public section
 
@@ -16,9 +17,9 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.MulH CertificateCheck
 
 theorem tab_eq {r : Nat} (hr : r < 19) : tabT (unpack 6156 13 (RT r)) = initTblOf r := by
   interval_cases r
-  · rw [Nat.eq_of_beq_eq_true rt0, ← PJ3Check.arr_eq 0 (by norm_num)]
+  · rw [Nat.eq_of_beq_eq_true rt0, ← PJ3Cert.arr_eq 0 (by norm_num)]
     simp [initTblOf, j3PGTbls, tabT]
-  · rw [Nat.eq_of_beq_eq_true rt1, ← PJ3Check.arr_eq 1 (by norm_num)]
+  · rw [Nat.eq_of_beq_eq_true rt1, ← PJ3Cert.arr_eq 1 (by norm_num)]
     simp [initTblOf, j3PGTbls, tabT]
   · rw [Nat.eq_of_beq_eq_true rt2, ← OddCore.j3CentTbl_eq (k := 0) (by norm_num), tabT_natArr]
     simp [initTblOf, j3OuterTbl]

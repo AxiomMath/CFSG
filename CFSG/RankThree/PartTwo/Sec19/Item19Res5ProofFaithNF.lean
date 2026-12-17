@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LieType.SeitzGeneration.OutdiagPlane
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -10,12 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec19.Item19Res5Proof
 open Matrix CFSG.LieType.SeitzGeneration
 
 variable {F : Type} [Field F]
-
-theorem isPrimitiveRoot_of_pow_three {w : F} (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1) :
-    IsPrimitiveRoot w 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [← orderOf_eq_prime hw3 hw1]
-  exact IsPrimitiveRoot.orderOf w
 
 theorem heis_of_normalized (H : Subgroup (GL (Fin 3) F))
     (hH : ∀ c : Fˣ, Matrix.GeneralLinearGroup.scalar (Fin 3) c ∈ H)
@@ -34,13 +30,13 @@ theorem heis_of_normalized (H : Subgroup (GL (Fin 3) F))
           (Matrix.GeneralLinearGroup.scalar (Fin 3) w * (x * g)) := by rw [hrel]
       _ = Matrix.GeneralLinearGroup.scalar (Fin 3) w *
           (Matrix.GeneralLinearGroup.scalar (Fin 3) s⁻¹ * (x * g)) := by
-        rw [← mul_assoc, (commute_scalarGL s⁻¹
+        rw [← mul_assoc, (scalar_commute_n s⁻¹
           (Matrix.GeneralLinearGroup.scalar (Fin 3) w)).eq, mul_assoc]
       _ = _ := by
         congr 1
-        rw [← mul_assoc, ← mul_assoc, (commute_scalarGL s⁻¹ x).eq]
+        rw [← mul_assoc, ← mul_assoc, (scalar_commute_n s⁻¹ x).eq]
   have hy3 : y' ^ 3 = 1 := by
-    rw [hy', Commute.mul_pow (commute_scalarGL s⁻¹ g) 3, ← map_pow, hg3, ← map_mul, ← mul_pow,
+    rw [hy', Commute.mul_pow (scalar_commute_n s⁻¹ g) 3, ← map_pow, hg3, ← map_mul, ← mul_pow,
       inv_mul_cancel, one_pow, map_one]
   have hyxM : (y' : Matrix (Fin 3) (Fin 3) F) * x = (w : F) • ((x : Matrix (Fin 3) (Fin 3) F) *
       (y' : Matrix (Fin 3) (Fin 3) F)) := by
@@ -140,8 +136,8 @@ theorem toral_or_heis (hF3 : 3 ∣ Nat.card F - 1) (hζ : ∃ ζ : F, IsPrimitiv
         ← mul_pow, inv_mul_cancel₀ hμy0, one_pow, one_smul, Units.val_one]
     have hxyn : Commute xn yn := by
       rw [hxn, hyn]
-      exact Commute.mul_left (Commute.mul_right (commute_scalarGL ux _) (commute_scalarGL ux _))
-        (Commute.mul_right (commute_scalarGL uy x).symm hc)
+      exact Commute.mul_left (Commute.mul_right (scalar_commute_n ux _) (scalar_commute_n ux _))
+        (Commute.mul_right (scalar_commute_n uy x).symm hc)
     have hpair : ({xn, yn} : Set (GL (Fin 3) F)).Pairwise Commute := by
       rw [Set.pairwise_pair]; exact fun _ => ⟨hxyn, hxyn.symm⟩
     have hcomE : IsMulCommutative (Subgroup.closure ({xn, yn} : Set (GL (Fin 3) F))) :=
@@ -175,7 +171,7 @@ theorem toral_or_heis (hF3 : 3 ∣ Nat.card F - 1) (hζ : ∃ ζ : F, IsPrimitiv
     have hscal : ∀ (u : Fˣ) (g : GL (Fin 3) F), P * (Matrix.GeneralLinearGroup.scalar (Fin 3) u * g)
         * P⁻¹ = Matrix.GeneralLinearGroup.scalar (Fin 3) u * (P * g * P⁻¹) := by
       intro u g
-      rw [← mul_assoc, ← (commute_scalarGL u P).eq, mul_assoc, mul_assoc, mul_assoc]
+      rw [← mul_assoc, ← (scalar_commute_n u P).eq, mul_assoc, mul_assoc, mul_assoc]
     refine ⟨P, fun i j hij => ⟨?_, ?_⟩⟩
     · rw [hxux, hscal, Units.val_mul, coe_scalarGL, Matrix.smul_mul, Matrix.one_mul,
         Matrix.smul_apply, hP xn hxnE i j hij, smul_zero]
@@ -184,7 +180,7 @@ theorem toral_or_heis (hF3 : 3 ∣ Nat.card F - 1) (hζ : ∃ ζ : F, IsPrimitiv
   ·
     right
     have hw : ∀ g, Commute (Matrix.GeneralLinearGroup.scalar (Fin 3) ω) g :=
-      fun g => commute_scalarGL ω g
+      fun g => scalar_commute_n ω g
     have hw3 : (Matrix.GeneralLinearGroup.scalar (Fin 3) ω : GL (Fin 3) F) ^ 3 = 1 := by
       rw [← map_pow, hω3, map_one]
     obtain ⟨a, b, s, hs0, hab, hs3⟩ := exists_cube_line hF3 hw hw3 hyx α.ne_zero β.ne_zero hx3M
@@ -193,7 +189,7 @@ theorem toral_or_heis (hF3 : 3 ∣ Nat.card F - 1) (hζ : ∃ ζ : F, IsPrimitiv
     have hg3 : (x ^ a * y ^ b) ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 3) (su ^ 3) := by
       apply Units.ext
       rw [hs3, coe_scalarGL, Units.val_pow_eq_pow_val, hsu]
-    have hxc := fun (c : Fˣ) => (commute_scalarGL (F := F) (n := 3) c x).eq
+    have hxc := fun (c : Fˣ) => (scalar_commute_n (F := F) (n := 3) c x).eq
     rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · simp only [pow_one, pow_zero, mul_one] at hg3
       refine heis_of_normalized H hH hy hx (w := ω⁻¹) (α := β) (s := su) ?_ ?_ ?_ hy3 hg3

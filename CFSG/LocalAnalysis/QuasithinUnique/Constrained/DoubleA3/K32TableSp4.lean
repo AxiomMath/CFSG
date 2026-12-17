@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableSp4Outer
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 

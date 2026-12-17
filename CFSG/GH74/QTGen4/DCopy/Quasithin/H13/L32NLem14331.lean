@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems14331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14331e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NThm144Big
 public import CFSG.Quasithin.H13.L32NKGConj
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -21,7 +22,7 @@ theorem lemma14331One_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_
   by_contra hne
   obtain ⟨e, he, he1, he2⟩ := C.exists_e_F4 h14325 h1222 h12213 h12810 h12813 hne
   obtain ⟨D⟩ := C.setting.exists_hatModelU_F4 h1222 h12213
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have h1283 := lemma12_8_3_F4 h12213
   have h1284 := lemma12_8_4_F4 h1222 h37 h38 h39

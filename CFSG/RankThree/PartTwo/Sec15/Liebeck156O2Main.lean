@@ -51,7 +51,7 @@ theorem step156CQA5DO2_of (h134 : Item134) (h48 : Sec4.Item4_8) (h45 : Sec4.Item
     D.le_x hYX hdS.2 hYd
   have h3Y : 3 ∣ Nat.card Y := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥Y)]
-    exact Dvd.dvd.mul_right (Liebeck155.three_dvd_card_quot_pCore_two hY4) _
+    exact Dvd.dvd.mul_right (Proof1515.three_dvd_card_of_mem_scriptY4 hY4) _
   obtain ⟨𝒳, h𝒳, -, hYX', htypes⟩ :=
     exists_le_sSup_of_item143Q h134 h48 h45 h h143 hY4 h3Y D hΩ hYC
   have hc₀d : c₀ * d = d * c₀ :=
@@ -72,8 +72,8 @@ theorem step156CQA5DO2_of (h134 : Item134) (h48 : Sec4.Item4_8) (h45 : Sec4.Item
   have hPT : CFSG.Open.pCoreOf 2 Y ≤ T :=
     (pCoreOf_le_theta_of_typeK156 hK htypes hYX' hYp hY5 hc₀X (hAY hc₀A) hc₀3 hc₀c
       hfix).trans (theta_sSup_le h𝒳)
-  have hCtop : C ≠ ⊤ := centralizer_singleton_ne_top h₀.isSimpleGroup h₀.nonabelian D.ne_d
-  have hTC : T ≤ C := Sec17.Proof171Steps.theta_le C
+  have hCtop : C ≠ ⊤ := AGLEmbedding.centralizer_singleton_ne_top h₀.isSimpleGroup h₀.nonabelian D.ne_d
+  have hTC : T ≤ C := RonanStep131b.s1gen_theta_le C
   have hCT : C ≤ Subgroup.normalizer (T : Set G) := Sec17.Proof171Steps.le_normalizer_theta C
   have hS : ∀ H : Subgroup G, H ≤ T ⊔ Y → SectionFourHyp ↥H := fun H hH =>
     h.toTheoremFourHyp.sectionFourHyp fun htop =>
@@ -81,7 +81,7 @@ theorem step156CQA5DO2_of (h134 : Item134) (h48 : Sec4.Item4_8) (h45 : Sec4.Item
   have hT3 : ¬ 3 ∣ Nat.card T := by
     rw [hT, inSubgroup, Subgroup.card_map_of_injective C.subtype_injective]
     exact (solvable_prime_complement_core_characterization (H := ↥C) Nat.prime_three).2.2.1
-  have hT2 := pCoreOf_ne_bot_of_item44 h44 hS (Sec17.Proof171Steps.isSolvable_theta C) hT3
+  have hT2 := pCoreOf_ne_bot_of_item44 h44 hS (Sec11.isSolvable_inSubgroup_theta C) hT3
     (hYC.trans hCT) hYp hY5 hPT hP1 (hAY hc₀A) (hCT hc₀C) hc₀3 hfix
   have hle : CFSG.Open.pCoreOf 2 T ≤ CFSG.Open.pCoreOf 2 C :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8AFZ01
 public import CFSG.ClassicalInvolution.Uniform.U7Cent
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -50,7 +51,7 @@ theorem zLink3_g2_false {Z : Type} [Group Z] [Finite Z] {Ψ : Set (Subgroup Z)} 
           rw [range_castHom hc] at hy
           obtain ⟨y', rfl⟩ := hy
           exact D.commute l i hli x' y' }
-  have hex : ExactMembers Ψ := zLink3_exact hΩ D.card_eq
+  have hex : ExactMembers Ψ := Sect.exactMembers_of_card_eq hΩ D.card_eq
   have hK : M₁ ∈ C.members := ⟨hM₁, R₁', hR₁', by rw [h1]; exact e₁.symm⟩
   have hM : M₂ ∈ C.members := ⟨hM₂.1, R₂', hR₂', by rw [h2]; exact e₂.symm⟩
   have htw := twin_of_mem_omegaNbr_g2 g2CentralizerInvolution3_proved hΩ hex C hK hM hM₂
@@ -131,10 +132,10 @@ theorem zLink3_m11_false {X : Type} [Group X] [Finite X] (ψ : Q3.CompData.m11.G
   obtain ⟨Q, hQJ, hQ8, hQN⟩ := hQex
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (Q3.center_m11_eq_bot Q3.m11Facts).le
+    exact hker.trans (Q3.center_m11_eq_bot MilestoneAssembly.m11Facts).le
   have hrange : Nat.card ψ.range = 7920 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
-    exact Q3.card_m11_kernel
+    exact CFSG.Sporadic.Mathieu.card_M11
   have hKr : R₁.map ψ ≤ ψ.range := Subgroup.map_le_range ψ R₁
   have hJr : R₂.map ψ ≤ ψ.range := Subgroup.map_le_range ψ R₂
   have hle : Q ⊔ R₁.map ψ ≤ ψ.range := sup_le (hQJ.trans hJr) hKr

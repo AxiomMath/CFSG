@@ -7,6 +7,8 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1TightFinInputs
 
 public section
 
@@ -41,17 +43,6 @@ theorem kap_two_pow (v : Fin 5 → V) (k : Fin 5) : kap v (2 ^ k.val) = v k := b
     have : ¬ (k.val = j.val) := fun h => hj (Fin.ext h.symm)
     simp [this]
   · simp
-
-theorem xor_lt32 {m n : ℕ} (hm : m < 32) (hn : n < 32) : m ^^^ n < 32 := by
-  have := Nat.xor_lt_two_pow (n := 5) (x := m) (y := n) (by simpa using hm) (by simpa using hn)
-  simpa using this
-
-theorem app5_lt32 {f : ℕ → ℕ} (hf : ∀ k < 5, f k < 32) (n : ℕ) : app5 f n < 32 := by
-  have h : ∀ (b : Bool) (k : ℕ), k < 5 → (if b then f k else 0) < 32 := fun b k hk => by
-    cases b <;> simp [hf k hk]
-  unfold app5
-  exact xor_lt32 (xor_lt32 (xor_lt32 (xor_lt32 (h _ 0 (by norm_num)) (h _ 1 (by norm_num)))
-    (h _ 2 (by norm_num))) (h _ 3 (by norm_num))) (h _ 4 (by norm_num))
 
 theorem kap_app5 {v : Fin 5 → V} (hv : ∀ k, v k * v k = 1) (f : ℕ → ℕ) (n : ℕ) :
     kap v (app5 f n) = ∏ k : Fin 5, if n.testBit k.val then kap v (f k.val) else 1 := by
@@ -126,7 +117,7 @@ theorem card_range_eq [Finite V] {v : Fin 5 → V} (hv : ∀ k, v k * v k = 1)
     simp only [Finset.coe_image, Finset.coe_range, Set.mem_image, Set.mem_Iio] at hm hn
     obtain ⟨m', -, rfl⟩ := hm
     obtain ⟨n', -, rfl⟩ := hn
-    exact kap_inj hv hgen hcard (app5_lt32 hlt m') (app5_lt32 hlt n') h
+    exact kap_inj hv hgen hcard (KC.LQT.T.app5_lt hlt m') (KC.LQT.T.app5_lt hlt n') h
   calc Nat.card φ.range = (φ.range : Set V).ncard := (Nat.card_coe_set_eq _)
     _ = ((((Finset.range 32).image (app5 f) : Finset ℕ) : Set ℕ)).ncard := by
         rw [hrange]; exact hinj.ncard_image
@@ -138,7 +129,7 @@ theorem rotn_lt32 (m n : ℕ) : rotn m n < 32 ∨ 32 ≤ n := by
   | succ m ih =>
     rcases ih with h | h
     · left
-      exact app5_lt32 (fun k hk => by
+      exact KC.LQT.T.app5_lt (fun k hk => by
         simp only [shiftC]
         calc 2 ^ ((k + 1) % 5) < 2 ^ 5 := Nat.pow_lt_pow_right (by norm_num) (Nat.mod_lt _ (by norm_num))
           _ = 32 := by norm_num) _
@@ -239,7 +230,7 @@ theorem iterate_app5_lt32 {f : ℕ → ℕ} (hf : ∀ k < 5, f k < 32) (m n : �
   | zero => exact hn
   | succ m ih =>
     rw [Function.iterate_succ_apply]
-    exact ih _ (app5_lt32 hf n)
+    exact ih _ (KC.LQT.T.app5_lt hf n)
 
 theorem exists_coords
     (hV : ∀ x : V, x * x = 1) (hcard : Nat.card V = 32) (γ δ : MulAut V)
@@ -311,7 +302,7 @@ section Final
 variable {V : Type} [CommGroup V]
 
 theorem th0C_lt32 {x y : ℕ} (hx : x < 32) (hy : y < 32) (k : ℕ) : th0C x y k < 32 := by
-  have hD : ∀ n, n < 32 → app5 dbC n < 32 := fun n _ => app5_lt32 (fun k _ => dbC_lt32 k) n
+  have hD : ∀ n, n < 32 → app5 dbC n < 32 := fun n _ => KC.LQT.T.app5_lt (fun k _ => dbC_lt32 k) n
   unfold th0C
   split_ifs
   · exact hx
@@ -381,7 +372,7 @@ theorem afc2
     have h := hΘδ (C.v k)
     rw [C.hδ] at h
     rw [← hgk, ← hgk, C.map_kap hV] at h
-    exact C.inj hV hcard (hg _) (app5_lt32 (fun k _ => dbC_lt32 k) _) h
+    exact C.inj hV hcard (hg _) (KC.LQT.T.app5_lt (fun k _ => dbC_lt32 k) _) h
   have hg0 : g 0 = 0 ∨ g 0 = 1 ∨ g 0 = 30 ∨ g 0 = 31 := by
     have := hrel 0
     simp only [mul_zero] at this

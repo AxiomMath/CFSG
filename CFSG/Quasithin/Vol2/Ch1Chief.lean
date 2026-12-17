@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.A3Structure312Quotient
 public import CFSG.Quasithin.Background.A3Structure36ABasic
 public import CFSG.Quasithin.Vol2.Ch1ModO2
 public import CFSG.Quasithin.Vol2.Ch1Prop121
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -167,7 +168,7 @@ theorem noncentralTwoChiefFactorsInO2_of_a3 {H L : Subgroup G}
   have hFodd : ∀ x ∈ CFSG.fittingSubgroup ↥(modO2Image H L), Odd (orderOf x) := by
     intro x hx
     have hx' : x ∈ CFSG.oddCore ↥(modO2Image H L) := hFO ▸ hx
-    exact Odd.of_dvd_nat (A312.odd_card_oddCore _) (Subgroup.orderOf_dvd_natCard _ hx')
+    exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _) (Subgroup.orderOf_dvd_natCard _ hx')
   have hidx : (CFSG.fittingSubgroup ↥(modO2Image H L)).relIndex
       (CFSG.solvableRadical ↥(modO2Image H L)) ≤ 2 := by
     rcases hrad with ⟨-, hr⟩ | ⟨-, hFR, -⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.OutU43Order
 import CFSG.ClassicalGroups.Unitary.Simple
 import CFSG.LieType.Multipliers.U43Bridge
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.RuStd.S2.Defs
 
 public section
 
@@ -11,13 +12,8 @@ namespace CFSG.EvenSporadicStandard.RuStd.S2
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.LieType.Multipliers.U43 (F9 card_X₀)
 
-private theorem isSimpleGroup_u43 : IsSimpleGroup U43 := by
-  have h := CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU F9 3 1
-    (by rw [Nat.card_eq_fintype_card, F9.card_eq]; norm_num) 4 (by norm_num) (by simp)
-  rwa [pow_one] at h
-
 theorem center_u43_eq_bot : Subgroup.center U43 = ⊥ := by
-  have hs := isSimpleGroup_u43
+  have hs := Close.u43_simple
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center U43) with h | h
   · exact h
   · have hc : IsMulCommutative U43 := Subgroup.center_eq_top_iff.1 h

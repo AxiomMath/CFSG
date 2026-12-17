@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.Core
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2D4
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -82,7 +86,7 @@ theorem d4two_plane_eq_one_of_mem_image (hK : Nat.card K = 2)
         (by rw [hback]; exact hgE)
     exact ⟨σ, F, hF, μ, hμ, hQF, hind⟩
   obtain ⟨G, hGO, hGg⟩ := exists_isometry_of_inducedBySemilinear hK hsemi
-  have h1 := orth2_eq_one_of_isometry_two hK hQ hT h8 (isElemAbelian_map_three _ hD)
+  have h1 := orth2_eq_one_of_isometry_two hK hQ hT h8 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD)
     (by rw [Subgroup.card_map_of_injective (MulAut.congr φ).injective]; exact hcard)
     (map_congr_le_innerAut φ hDinn) (innerAut_le_map_congr φ hH) hg' hGO
     (fun y => by obtain ⟨_, h⟩ := hGg y; exact h)
@@ -91,7 +95,7 @@ theorem d4two_plane_eq_one_of_mem_image (hK : Nat.card K = 2)
 theorem d4two_innerPlaneBalance (hK : Nat.card K = 2) :
     InnerPlaneBalance 3 (matrixProjectiveDerived (coordinateQuadPlus 4 K)) := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have hp : Nat.Prime 3 := Nat.prime_three
   intro D hDinn hD hcard H hH
   refine eq_bot_iff.2 fun g hg => ?_
@@ -127,7 +131,7 @@ theorem d4two_innerPlaneBalance (hK : Nat.card K = 2) :
       exact hδO.trans hPO.symm
     exact d4two_plane_eq_one_of_mem_image hK hD hcard hDinn hH hg (hall g)
   have hO3 : O = {P, X, X'} :=
-    Set.eq_of_subset_of_ncard_le hsub (by rw [h3]; exact ncard_triple_le P X X')
+    Set.eq_of_subset_of_ncard_le hsub (by rw [h3]; exact ncard_le_three P X X')
   have hPX : P ≠ X := fun h => by
     have h4 := h3
     rw [hO3, ← h, Set.insert_eq_of_mem (Set.mem_insert P _)] at h4
@@ -167,15 +171,15 @@ theorem d4two_innerPlaneBalance (hK : Nat.card K = 2) :
     obtain ⟨t, rfl⟩ := hDinn hd
     refine ⟨β⁻¹ t, ?_⟩
     change MulAut.conj (β⁻¹ t) = β⁻¹ * MulAut.conj t * β⁻¹⁻¹
-    rw [CFSG.SeitzReduction.OmegaPilot.mul_conj_mul_inv]
+    rw [Fischer.mul_conj_mul_inv]
   have hH' : innerAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)) ≤
       H.map (MulAut.conj β⁻¹).toMonoidHom := by
     rintro _ ⟨t, rfl⟩
     refine ⟨MulAut.conj (β t), hH ⟨_, rfl⟩, ?_⟩
     change β⁻¹ * MulAut.conj (β t) * β⁻¹⁻¹ = MulAut.conj t
-    rw [CFSG.SeitzReduction.OmegaPilot.mul_conj_mul_inv, MulAut.inv_apply,
+    rw [Fischer.mul_conj_mul_inv, MulAut.inv_apply,
       MulEquiv.symm_apply_apply]
-  have h1 := d4two_plane_eq_one_of_mem_image hK (isElemAbelian_map_three _ hD)
+  have h1 := d4two_plane_eq_one_of_mem_image hK (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD)
     (by rw [Subgroup.card_map_of_injective (MulAut.conj β⁻¹).injective]; exact hcard)
     hD' hH' hg' hg'E
   have h2 : g = β⁻¹⁻¹ * (β⁻¹ * g * β⁻¹⁻¹) * β⁻¹ := by group

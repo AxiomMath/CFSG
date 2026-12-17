@@ -16,11 +16,6 @@ open CFSG.Open CFSG.RankThree.PartOne.Census3 TauCeti
       ∀ P : Sylow 3 X, 2 ≤ CFSG.Open.pRank 3 (P : Subgroup X) →
         gammaCore 3 1 ⊤ (P : Subgroup X) < ⊤ → Gls3ConclusionPlus X K (P : Subgroup X)
 
-theorem isCatalogGroup_transport {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (hB : CFSG.Open.IsCatalogGroup B) : CFSG.Open.IsCatalogGroup A := by
-  obtain ⟨i, ⟨f⟩⟩ := hB
-  exact ⟨i, ⟨e.trans f⟩⟩
-
 theorem gls3PlusCase_cyclic (p : ℕ) (hp : p.Prime) : Gls3PlusCase (.cyclic p hp) := by
   unfold Gls3PlusCase
   intro X _ _ _ K _ _ hnc hiso _ _ _ _

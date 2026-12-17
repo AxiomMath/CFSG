@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5S1327zc
 public import CFSG.Quasithin.H13.A5S1328Sym3
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -247,7 +248,7 @@ theorem eq_L_of_isBlock2 {B : Subgroup G} (hB : IsBlock2 (L ⊔ T) B) : B = L :=
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨e⟩ := (quasithinO2QuotientIso_iff L _).1 S.a5
   exact eq_of_isBlock2 le_sup_left (sup_le Subgroup.le_normalizer S.T_le_NL)
-    (fun _ hx => C1.exists_pow_mem_of_mem_sup S.isPGroup_T S.T_le_NL hx) S.h13.faithful.2.1
+    (fun _ hx => exists_pow_mem S.isPGroup_T S.T_le_NL hx) S.h13.faithful.2.1
     e.isSimpleGroup hB
 
 theorem isA5Block_of_isChi0Block {B : Subgroup G} (hB : IsChi0Block (L ⊔ T) B) :

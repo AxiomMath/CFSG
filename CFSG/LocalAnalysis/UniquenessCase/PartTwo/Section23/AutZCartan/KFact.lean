@@ -70,7 +70,7 @@ private lemma lineTransitive_of_binaryNaturalSL {W : Type} [CommGroup W] [Finite
   obtain ⟨K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : NeZero d := ⟨by omega⟩
   exact exists_zpowers_transitive_of_lineTorus (K := K) hR
     (KTabD.sylowFixedLine_statedSL (K := K) hd) (lineTorus_statedSL (K := K) hd) S
@@ -86,7 +86,7 @@ private lemma lineTransitive_of_natSpn {W : Type} [CommGroup W] [Finite W]
   obtain ⟨-, K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : NeZero (N / 2) := ⟨by omega⟩
   exact exists_zpowers_transitive_of_lineTorus (K := K) hR
     (KTabD.sylowFixedLine_statedSp (K := K) (N / 2))
@@ -103,7 +103,7 @@ private lemma lineTransitive_of_natOmegaMinus {W : Type} [CommGroup W] [Finite W
   obtain ⟨-, K, hField, hFinite, b, c, hK, hirr, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact exists_zpowers_transitive_of_lineTorus (K := K) hR
     (KTabD.sylowFixedLine_omegaMinus (K := K) (m := N / 2) hm hirr)
     (lineTorus_omegaMinus (K := K) (m := N / 2) hm b c) S
@@ -119,7 +119,7 @@ private lemma lineTransitive_of_natOmegaPlusFour {W : Type} [CommGroup W] [Finit
   obtain ⟨-, K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
@@ -139,7 +139,7 @@ private lemma lineTransitive_of_natOmegaPlusSix {W : Type} [CommGroup W] [Finite
   obtain ⟨-, K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [show 6 / 2 = 3 by norm_num] at hR
   exact exists_zpowers_transitive_of_lineTorus (K := K) hR
     (KGenO6pProof.sylowFixedLine_omegaPlusSix K) (lineTorus_omegaPlus (K := K) 3) S
@@ -154,7 +154,7 @@ private lemma lineTransitive_of_natSUn {W : Type} [CommGroup W] [Finite W]
   obtain ⟨K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (hK.trans (pow_mul 2 a 2).symm)
   exact exists_zpowers_transitive_of_lineTorus (K := K) hR
     (KGenProof.sylowFixedLine_statedSU_four (K := K) hK)

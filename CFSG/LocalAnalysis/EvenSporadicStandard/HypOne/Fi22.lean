@@ -3,11 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fi22Classes
 public import CFSG.Sporadic.FischerOddCore.Fi22AllInv
 public import Certificates.Certificate25641
-public import Certificates.Certificate25642
-public import Certificates.Certificate25643
 public import Certificates.Certificate25644
-public import Certificates.Certificate25645
-public import Certificates.Certificate25646
+import Certificates.Kernel.Sporadic.Fi22.HypCBGlue
+import Certificates.Kernel.Sporadic.Fi22.HypR1Glue
 
 public section
 
@@ -42,11 +40,11 @@ theorem fourClassesLarge_rows :
     (∀ v ∈ fi22P, orderOf v = 2 → FourClassesLarge ↥(centralizerIn fi22P v)) ∧
       ∀ v ∈ fi22R, orderOf v = 2 → FourClassesLarge ↥(centralizerIn fi22R v) := by
   have hP0 := Certificates.certificate25641
-  have hP1 := Certificates.certificate25642
-  have hP2 := Certificates.certificate25643
+  have hP1 := CertificateChecks.KernelSpor.Fi22CB.fourClassesLarge_CP1
+  have hP2 := CertificateChecks.KernelSpor.Fi22CB.fourClassesLarge_CP2
   have hR0 := Certificates.certificate25644
-  have hR1 := Certificates.certificate25645
-  have hR2 := Certificates.certificate25646
+  have hR1 := CertificateChecks.KernelSpor.Fi22R1.fourClassesLarge_CR1
+  have hR2 := CertificateChecks.KernelSpor.Fi22CB.fourClassesLarge_CR2
   obtain ⟨-, -, hR3, hR4, hR5⟩ := Certificates.certificate25640
   have fP : ∀ k < 3, FourClassesLarge ↥(centralizerIn fi22P (fi22ExtRep k)) := by
     intro k hk

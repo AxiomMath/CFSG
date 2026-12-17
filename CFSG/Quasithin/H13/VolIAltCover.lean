@@ -63,10 +63,6 @@ theorem comm_mem_evenOn_234 : ∀ m : PermMod 5,
     permAct 5 (cyc234 : Perm (Fin 5)) m * m⁻¹ ∈ evenOn 2 3 4 := by
   decide
 
-theorem allOnes_not_mem : allOnes 5 ∉ coreMod 5 := by
-  rw [mem_coreMod]
-  decide
-
 theorem card_coreMod_five : Nat.card (coreMod 5) = 16 := by
   have h : (coreMod 5 : Set (PermMod 5)) =
       ↑(Finset.univ.filter fun x : PermMod 5 => ∑ i, Multiplicative.toAdd x i = 0) := by
@@ -117,8 +113,8 @@ theorem comm_mem_sup_of_isWord6 {t₁ t₂ x : MulAut V} (hx : IsWord6 t₁ t₂
   have h1 : ∀ v, (1 : MulAut V) v * v⁻¹ ∈ M := fun v => by
     rw [MulAut.one_apply, mul_inv_cancel]
     exact one_mem _
-  have ht₁ : ∀ v, t₁ v * v⁻¹ ∈ M := fun v => mem_sup_left ⟨v, rfl⟩
-  have ht₂ : ∀ v, t₂ v * v⁻¹ ∈ M := fun v => mem_sup_right ⟨v, rfl⟩
+  have ht₁ : ∀ v, t₁ v * v⁻¹ ∈ M := fun v => Subgroup.mem_sup_left ⟨v, rfl⟩
+  have ht₂ : ∀ v, t₂ v * v⁻¹ ∈ M := fun v => Subgroup.mem_sup_right ⟨v, rfl⟩
   have hL : ∀ t : MulAut V, (∀ v, t v * v⁻¹ ∈ M) → ∀ a ∈ [1, t, t * t], ∀ v, a v * v⁻¹ ∈ M := by
     intro t ht a ha
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
@@ -208,7 +204,7 @@ theorem altNaturalCoverFive_holds :
     have hN : (commMap t₁).range ≤ normalizer ((commMap t₂).range : Set V) := by
       rw [normalizer_eq_top]
       exact le_top
-    have h64 := card_sup_mul_card_inf hN
+    have h64 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
     have hpos : 0 < Nat.card ↥((commMap t₁).range ⊓ (commMap t₂).range) := Nat.card_pos
     have hsup : Nat.card ↥((commMap t₁).range ⊔ (commMap t₂).range) ≤
         Nat.card (commMap t₁).range * Nat.card (commMap t₂).range := by

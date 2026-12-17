@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU9Cfg
 public import CFSG.GH74.GLS.C3.Layer3.Basic
 public import CFSG.GH74.Uniqueness.SU.SU7Claim
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -80,7 +82,7 @@ theorem lemma196_a (h191 : Lemma191Stmt) (hc : Ctx19 S U M V x z A B R)
     (∀ g : G, orderOf g = 2 → IsConj z g ∨ IsConj a g) ∧ ¬ IsConj z a := by
   refine ⟨fun g hg => ?_, not_isConj_z hc hTM' ha haU⟩
   obtain ⟨c, hcS⟩ := GLS.Layer3.exists_conj_mem_sylow_two S hg
-  have hs2 : orderOf (c * g * c⁻¹) = 2 := by rw [Cfg.orderOf_conj', hg]
+  have hs2 : orderOf (c * g * c⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hg]
   have hconj : IsConj g (c * g * c⁻¹) := isConj_iff.2 ⟨c, rfl⟩
   rcases isConj_cases h191 hc h194M ha haU hcS hs2 with h | h
   · exact Or.inl (h.trans hconj.symm)
@@ -96,7 +98,7 @@ theorem lemma196_b (h191 : Lemma191Stmt) (hc : Ctx19 S U M V x z A B R)
   · intro hag
     have hgo : orderOf g = 2 := by
       obtain ⟨c, hcg⟩ := isConj_iff.1 hag
-      rw [← hcg, Cfg.orderOf_conj']
+      rw [← hcg, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       have ha1 : a ≠ 1 := fun h => haU (h ▸ U.one_mem)
       exact orderOf_eq_prime (by rw [pow_two]; exact Cfg.A_sq hc a ha) ha1
     have hg1 : g ≠ 1 := fun h => by rw [h, orderOf_one] at hgo; omega

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.HeldB.OuterCentRestrict
 public import CFSG.Sporadic.HeldB.ClassCount
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.SporSch.HeT.C2117
+import Certificates.Kernel.SporSch.HeT.Q2117
 
 public noncomputable section
 
@@ -17,25 +20,25 @@ theorem heDq_eq : heDq = Subgroup.closure {heTauP 0, heTauP 1, heTauP 2} := heQD
 @[expose] def heZP : Equiv.Perm (Fin 98) := permOrId 98 heZ
 
 theorem rep_heZ :
-    Rep 98 heZ heZP := (permChk_spec heOuterCent_small.2.2.2.2.2.2.2.2.1).1
+    Rep 98 heZ heZP := (permChk_spec CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.1).1
 
 theorem heZP_mem : heZP ∈ heDq :=
-  (heQD.sift_eq_true_iff_mem_original heQD_valid heZP).1 heOuterCent_small.2.2.2.2.2.2.2.2.2.1
+  (heQD.sift_eq_true_iff_mem_original heQD_valid heZP).1 CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.2.1
 
 theorem heZP_comm
     {j : ℕ} (hj : j < 3) : heZP * heTauP j = heTauP j * heZP :=
   eq_of_eqA (rep_compA rep_heZ (rep_heTau hj)) (rep_compA (rep_heTau hj) rep_heZ)
-    (heOuterCent_small.2.2.2.2.2.2.2.2.2.2.1 j hj)
+    (CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.2.2.1 j hj)
 
 theorem heZP_ne_one : heZP ≠ 1 := by
   intro h
   have h' := (eqA_iff rep_heZ rep_idA).2 h
-  rw [heOuterCent_small.2.2.2.2.2.2.2.2.2.2.2.1] at h'
+  rw [CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.2.2.2.1] at h'
   exact absurd h' (by decide)
 
 theorem heZP_pow_three : heZP ^ 3 = 1 := by
   have h := eq_of_eqA (rep_compA rep_heZ (rep_compA rep_heZ rep_heZ)) rep_idA
-    heOuterCent_small.2.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.2.2.2.2.1
   rw [pow_succ, pow_two, mul_assoc]
   exact h
 
@@ -90,7 +93,7 @@ theorem mem_center_heDq_iff (x : heDq) :
 
 theorem card_center_heDq : Nat.card (Subgroup.center heDq) = 3 := by
   have hn : (98 : ℕ) < 2 ^ 32 := by norm_num
-  have hcount := heOuterCent_small.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have hcount := CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hreps : ∀ g ∈ heTauGens, CFSG.Sporadic.Th.Rep 98 (toTable g) g := fun g _ =>
     rep_toTable hn g
   have h1 : (allTables heQD).countP (commAll 98 (heTauGens.map toTable)) =
@@ -99,8 +102,8 @@ theorem card_center_heDq : Nat.card (Subgroup.center heDq) = 3 := by
     countP_eq_of_forall₂ (forall₂_allTables hn heQD) fun T y hT _ => by
       rw [decide_eq_true_iff]
       simp only [commAll, List.all_map, List.all_eq_true, Function.comp_apply]
-      exact ⟨fun h g hg => (commT_iff hT (hreps g hg)).1 (h g hg),
-        fun h g hg => (commT_iff hT (hreps g hg)).2 (h g hg)⟩
+      exact ⟨fun h g hg => (OddStandard.commT_iff hT (hreps g hg)).1 (h g hg),
+        fun h g hg => (OddStandard.commT_iff hT (hreps g hg)).2 (h g hg)⟩
   rw [h1, List.countP_reverse, ← card_subtype_eq_countP heDq (enumeration heQD)
     (enumeration_nodup heQD heQD_valid) (mem_enumeration_iff heQD heQD_valid)] at hcount
   rw [← hcount]
@@ -119,7 +122,7 @@ theorem center_heDq_eq :
   · rw [card_center_heDq, Nat.card_zpowers, orderOf_heZq]
 
 theorem heFixZ_list : fixListOK 98 35 heZ heFixZ = true :=
-  heOuterCent_small.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem heFixZ_injective :
     Function.Injective (listPt 98 heFixZ (m := 35)) :=
@@ -129,12 +132,12 @@ theorem heFixZ_injective :
 
 theorem rep_heUps
     {j : ℕ} (hj : j < 3) : Rep 35 (heUpsilon.getD j #[]) (heUpsP j) :=
-  (permChk_spec (heOuterCent_small.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj).1).1
+  (permChk_spec (CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj).1).1
 
 theorem heTau_agreeZ {j : ℕ} (hj : j < 3) (k : Fin 35) :
     heTauP j (listPt 98 heFixZ k) = listPt 98 heFixZ (heUpsP j k) :=
   agreeOK_spec heFixZ_list (rep_heTau hj) (rep_heUps hj)
-    (heOuterCent_small.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj).2 k
+    (CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj).2 k
 
 theorem heDq_le_stabilizer :
     heDq ≤ MulAction.stabilizer (Equiv.Perm (Fin 98)) (Set.range (listPt 98 heFixZ (m := 35))) := by
@@ -148,11 +151,11 @@ theorem heDq_le_stabilizer :
   restrictHom heFixZ_injective heDq heDq_le_stabilizer
 
 theorem heQY_valid :
-    ValidSchreier heQY := heOuterCent_small.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    ValidSchreier heQY := CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem card_heQY : Nat.card heQY.originalSubgroup = 2520 := by
   rw [← heQY.orderCertificate_eq_card heQY_valid,
-    heOuterCent_small.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2]
+    CertificateChecks.KernelSporSch.HeQ17.small.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2]
 
 theorem heUpsGens_eq : heUpsGens = [heUpsP 0, heUpsP 1, heUpsP 2] := by
   rw [heUpsGens, heUpsilon]
@@ -244,17 +247,17 @@ theorem heYGens_rep : ∀ l < heYGens.size,
   have hl' : l < 3 := hl
   rw [heYGens_eq, heYGensInv_eq, heQY_eq]
   interval_cases l
-  · rw [arr3_get0, arr3_get0, list3_getD0]
+  · rw [getElem!_triple_zero, getElem!_triple_zero, list3_getD0]
     exact ⟨rep_toTable hn _, rep_toTable hn _, Subgroup.subset_closure (by simp)⟩
-  · rw [arr3_get1, arr3_get1, list3_getD1]
+  · rw [getElem!_triple_one, getElem!_triple_one, list3_getD1]
     exact ⟨rep_toTable hn _, rep_toTable hn _, Subgroup.subset_closure (by simp)⟩
-  · rw [arr3_get2, arr3_get2, list3_getD2]
+  · rw [getElem!_triple_two, getElem!_triple_two, list3_getD2]
     exact ⟨rep_toTable hn _, rep_toTable hn _, Subgroup.subset_closure (by simp)⟩
 
 theorem heY_classes :
     ∃ e : Fin heYSizes.length ≃ ConjClasses heQY.originalSubgroup,
     ∀ i, (e i).carrier.ncard = heYSizes[i] := by
-  obtain ⟨hok, hsz, hct⟩ := heOuterCent_classes
+  obtain ⟨hok, hsz, hct⟩ := CertificateChecks.KernelSporSch.HeQ17.classes_ok
   exact conjClasses_equiv_of_classOK (by norm_num) heQY heQY_valid heYGens_rep 3000 hok
     (sizes := heYSizes) hsz (cents := heYCents) hct fun i hi hj => by
       rw [card_heQY]

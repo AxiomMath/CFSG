@@ -9,6 +9,7 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.SporadicJ1
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7LocGen
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -52,7 +53,7 @@ theorem pow_three_eq_one_of_mem_closure_cubic {G : Type*} [Group G] {x y : G}
     ((hzx.pow_left _).pow_right _).mul_right ((hzy.pow_left _).pow_right _)
   have hp : ∀ (u : G) (n : ℕ), u ^ 3 = 1 → (u ^ n) ^ 3 = 1 := fun u n hu => by
     rw [← pow_mul, mul_comm, pow_mul, hu, one_pow]
-  rw [hcab.symm.mul_pow, CFSG.RankThree.PartTwo.Sec11.r116b_cube_aux (hyx j) hwa.eq hwb.eq,
+  rw [hcab.symm.mul_pow, mul_pow_three_of_comm (hyx j) hwa.eq hwb.eq,
     hp x i hx, hp y j hy, hp z _ hz, hp z k hz]
   simp
 theorem exists_permutes_of_overgroup {Y : Type} [Group Y] [Finite Y] {K S H : Subgroup Y}
@@ -182,7 +183,7 @@ theorem exists_overgroup_of_card {Y : Type} [Group Y] [Finite Y] {S H₀ : Subgr
   obtain ⟨T₀⟩ : Nonempty (Sylow 2 ↥H₀) := inferInstance
   have hT₀ : Nat.card T₀ = 2 ^ f := by
     rw [Sylow.card_eq_multiplicity, hH₀, Nat.factorization_mul hm0 (by positivity),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hmodd,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hmodd,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp [hf]
   set T : Subgroup Y := (T₀ : Subgroup ↥H₀).map H₀.subtype with hTdef
@@ -213,7 +214,7 @@ theorem exists_overgroup_of_invariant {Y : Type} [Group Y] [Finite Y] {K S : Sub
   obtain ⟨e', he'⟩ := exists_equiv_sylow e hSK hU
   have hα : ∀ t ∈ S, U.map (autK e' t).toMonoidHom = U := fun t ht => by
     rw [← he']
-    exact map_autK_of_mem_normalizer' e' inf_le_right (SporB.le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e' inf_le_right (WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   set H₀ : Subgroup Y := (P.map e'.symm.toMonoidHom).map K.subtype with hH₀
   have hSH₀ : S ⊓ K ≤ H₀ := (le_pull_iff e' inf_le_right).mpr (he' ▸ hUP)
   have hnorm : S ≤ Subgroup.normalizer (H₀ : Set Y) := fun t ht =>
@@ -282,7 +283,7 @@ theorem exists_equiv_pull_normalized {Y : Type} [Group Y] [Finite Y] {K S : Subg
   refine ⟨e', fun P hUP => (le_pull_iff e' inf_le_right).mpr (he' ▸ hUP), fun P hinv t ht => ?_⟩
   have hα : U.map (autK e' t).toMonoidHom = U := by
     rw [← he']
-    exact map_autK_of_mem_normalizer' e' inf_le_right (SporB.le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e' inf_le_right (WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   exact mem_normalizer_pull e' (hinv _ hα)
 
 open CFSG.Quasithin.E2P in
@@ -417,7 +418,7 @@ theorem exists_sThree_pair_of_model {Y : Type} [Group Y] [Finite Y] {K S : Subgr
   refine exists_sThree_pair_of_equiv hKidx e' hS he' hU₀ hU₁ hc₀ hc₁ hn₀ hn₁ hgen fun t ht => ?_
   refine hinv _ ?_
   rw [← he']
-  exact map_autK_of_mem_normalizer' e' inf_le_right (SporB.le_normalizer_inf hK ht)
+  exact map_autK_of_mem_normalizer' e' inf_le_right (WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
 
 theorem eq_top_of_sup_eq_top_of_central {Y : Type*} [Group Y] {K J Z : Subgroup Y} [Z.Normal]
     (hZK : Z ≤ K) (hZc : ∀ z ∈ Z, ∀ k ∈ K, z * k = k * z) (hperf : K ≤ ⁅K, K⁆)
@@ -457,7 +458,7 @@ theorem exists_overgroup_of_eq_top' {Y : Type} [Group Y] [Finite Y] {K S : Subgr
   have hΓ : Nat.card Γ = m * 2 ^ k * P.index := by rw [← hP, Subgroup.card_mul_index]
   have hfac : (Nat.card Γ).factorization 2 = k := by
     rw [hΓ, Nat.factorization_mul (mul_ne_zero hm0 h2k) hi0, Nat.factorization_mul hm0 h2k,
-      Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hm,
+      add_apply, add_apply, Nat.factorization_eq_zero_of_not_dvd hm,
       Nat.factorization_eq_zero_of_not_dvd hPi, Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hidx : ¬ 2 ∣ S.index := by

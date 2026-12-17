@@ -19,7 +19,7 @@ theorem exists_isSylowOf_inf {p : ℕ} [Fact p.Prime] {M X : Subgroup G} (hXM : 
     ∃ P : Subgroup G, IsSylowOf p P M ∧ IsSylowOf p (P ⊓ X) X := by
   obtain ⟨Y, hY⟩ := exists_isSylowOf p X
   obtain ⟨P, hP, hYP⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge (hY.le.trans hXM) hY.isPGroup
+    RankThreeTheoremC.zje_exists_isSylowOf_ge (hY.le.trans hXM) hY.isPGroup
   refine ⟨P, hP, ?_⟩
   have h : P ⊓ X = Y := hY.eq_of_le (le_inf hYP hY.le) inf_le_right hP.isPGroup.to_inf_left
   rw [h]
@@ -57,7 +57,7 @@ theorem eq_sup_inf_of_mul_eq {p : ℕ} [Fact p.Prime] {M X C P : Subgroup G} (hX
     rw [coe_mul_of_left_le_normalizer_right X C hXn]
     exact hXC
   have hprod1 : Nat.card M * Nat.card (X ⊓ C : Subgroup G) = Nat.card X * Nat.card C := by
-    have := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hXn
+    have := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hXn
     rwa [hMeq] at this
   have hYn : (P ⊓ X) ≤ normalizer ((P ⊓ C : Subgroup G) : Set G) := by
     intro y hy
@@ -71,7 +71,7 @@ theorem eq_sup_inf_of_mul_eq {p : ℕ} [Fact p.Prime] {M X C P : Subgroup G} (hX
       refine ⟨?_, (mem_normalizer_iff.1 (hPn hy.1) z).2 hz2⟩
       have := P.mul_mem (P.mul_mem (P.inv_mem hy.1) hz1) hy.1
       simpa [mul_assoc] using this
-  have hprod2 := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hYn
+  have hprod2 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hYn
   have hPcard : Nat.card P = p ^ (Nat.card M).factorization p := hP.card_eq
   have hYcard : Nat.card (P ⊓ X : Subgroup G) = p ^ (Nat.card X).factorization p := hPX.card_eq
   have hQcard : Nat.card (P ⊓ C : Subgroup G) = p ^ (Nat.card C).factorization p := hQ.card_eq
@@ -82,8 +82,8 @@ theorem eq_sup_inf_of_mul_eq {p : ℕ} [Fact p.Prime] {M X C P : Subgroup G} (hX
     have h : (Nat.card M * Nat.card (X ⊓ C : Subgroup G)).factorization p =
         (Nat.card X * Nat.card C).factorization p := by rw [hprod1]
     rwa [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-      Finsupp.add_apply] at h
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+      add_apply] at h
   have hsupcard : Nat.card ((P ⊓ X) ⊔ (P ⊓ C) : Subgroup G) = Nat.card P := by
     apply Nat.eq_of_mul_eq_mul_right
       (show 0 < p ^ (Nat.card (X ⊓ C : Subgroup G)).factorization p from
@@ -136,7 +136,7 @@ theorem inf_ctilde_inf_centralizer_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     have := congrArg Subtype.val hk
     simpa using this
   have hodd : Odd (p ^ k) := (hp.odd_of_ne_two hp2).pow
-  obtain ⟨-, -, hv⟩ := uc22p22q_mem_ctilde.1 heC
+  obtain ⟨-, -, hv⟩ := c23ne_mem_cTilde_iff.1 heC
   have he0 : ∀ d ∈ V₀, e * d * e⁻¹ = d := by
     intro d hd
     have h1 : d * e = e * d := Subgroup.mem_centralizer_iff.1 heV₀ d hd
@@ -147,13 +147,6 @@ theorem inf_ctilde_inf_centralizer_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
   have h2 := conj_eq_of_pow_eq_one_of_odd hodd hV₀exp hek he0 (hv v hv')
   calc v * e = (e * v * e⁻¹) * e := by rw [h2]
     _ = e * v := by group
-
-omit [Finite G] in
-theorem normal_inf_centralizer_subgroupOf {X V₀ : Subgroup G}
-    (hX : X ≤ normalizer (V₀ : Set G)) :
-    ((X ⊓ centralizer (V₀ : Set G)).subgroupOf X).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2
-    (uc22p22nc_le_normalizer_inf_centralizer hX)
 
 omit [Finite G] in
 theorem uniqueMax_of_le {M Y X : Subgroup G} (hM : rankThreeIsMaxTwoLocal M)
@@ -170,5 +163,20 @@ theorem uniqueMax_of_le {M Y X : Subgroup G} (hM : rankThreeIsMaxTwoLocal M)
     exact ⟨hM, hXM⟩
 
 end ElevenFourteen
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem c23_uniqueMax_of_noncyclic (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : p ∈ D.sig)
+    {E X : Subgroup G} (hE : IsPGroup p E) (hEc : ¬ IsCyclic E) (hEX : E ≤ X) (hXM : X ≤ D.M) :
+    UniqueMax D.M X :=
+  ElevenFourteen.uniqueMax_of_le D.maxLocal (h61 p hp E (hEX.trans hXM) hE hEc) hEX hXM
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

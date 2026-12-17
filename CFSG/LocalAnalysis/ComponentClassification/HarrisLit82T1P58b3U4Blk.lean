@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUElem
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -62,12 +63,6 @@ theorem blk_mul_idem (hPP : P * P = P) {A : R} (hA : P * A = A * P) :
 
 end Ring
 
-theorem eq_one_of_pow_three_eq_one {K : Type} [Field K] [CharP K 3] {x : K} (hx : x ^ 3 = 1) :
-    x = 1 := by
-  have h3 : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-  have h : (x - 1) ^ 3 = 0 := by linear_combination hx + (x - x ^ 2) * h3
-  exact sub_eq_zero.mp ((pow_eq_zero_iff (by norm_num)).mp h)
-
 variable {K : Type} [Field K] {n p f : ℕ} (hu : UnitaryFieldData p f K)
 
 theorem map_transpose_compInd (J : Finset (Fin n)) :
@@ -126,7 +121,7 @@ theorem exists_uBlock_mul_of_pow_three [CharP K 3] {J : Finset (Fin n)}
   have hdet : M₁.det = 1 := by
     have h := congrArg Matrix.det hM₁3
     rw [det_mul, det_mul, det_one] at h
-    exact eq_one_of_pow_three_eq_one (by rw [pow_succ, pow_two]; exact h)
+    exact eq_one_of_pow_three_eq_one_of_charP (by rw [pow_succ, pow_two]; exact h)
   have hstar : (M₁.map hu.bar)ᵀ = (((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).map hu.bar)ᵀ *
       (1 - compInd K J) + compInd K J := by
     rw [hM₁, Matrix.map_add _ (map_add hu.bar), Matrix.map_mul, transpose_add, transpose_mul,

@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -12,31 +14,6 @@ namespace CFSG.ComponentClassification.SolMax
 
 open CFSG Subgroup
 open scoped commutatorElement
-
-theorem eq_top_of_sup_center_of_perfect {H : Type*} [Group H] (hperf : commutator H = ⊤)
-    {U : Subgroup H} (hU : U ⊔ center H = ⊤) : U = ⊤ := by
-  have hcl : ∀ x y z : H, z ∈ center H → ⁅x * z, y⁆ = ⁅x, y⁆ := by
-    intro x y z hz
-    rw [commutatorElement_def, commutatorElement_def, mul_assoc x z y,
-      ← mem_center_iff.mp hz y, ← mul_assoc]
-    group
-  have hcr : ∀ x y z : H, z ∈ center H → ⁅x, y * z⁆ = ⁅x, y⁆ := by
-    intro x y z hz
-    rw [← commutatorElement_inv, hcl _ _ _ hz, commutatorElement_inv]
-  have hprod : ∀ g : H, ∃ m ∈ U, ∃ z ∈ center H, g = m * z := by
-    intro g
-    have hg : g ∈ (↑(U ⊔ center H) : Set H) := by
-      rw [hU]
-      exact mem_top g
-    rw [mul_normal] at hg
-    obtain ⟨m, hm, z, hz, rfl⟩ := Set.mem_mul.mp hg
-    exact ⟨m, hm, z, hz, rfl⟩
-  rw [eq_top_iff, ← hperf, _root_.commutator_def, commutator_le]
-  intro x _ y _
-  obtain ⟨m, hm, z, hz, rfl⟩ := hprod x
-  obtain ⟨m', hm', z', hz', rfl⟩ := hprod y
-  rw [hcl _ _ _ hz, hcr _ _ _ hz', commutatorElement_def]
-  exact U.mul_mem (U.mul_mem (U.mul_mem hm hm') (U.inv_mem hm)) (U.inv_mem hm')
 
 theorem center_coreQuot_eq_bot_of_le {G : Type*} [Group G] [Finite G] (hG : commutator G = ⊤)
     {T : Subgroup G} {k : ℕ} (hk : 5 ≤ k)
@@ -65,7 +42,7 @@ theorem center_coreQuot_eq_bot_of_le {G : Type*} [Group G] [Finite G] (hG : comm
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   have hsimple : IsSimpleGroup (alternatingGroup (Fin k)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; omega)
-  have hperfA : Group.IsPerfect (alternatingGroup (Fin k)) := Sol78.alt_isPerfect hk
+  have hperfA : Group.IsPerfect (alternatingGroup (Fin k)) := alternating_isPerfect hk
   have hTO : O.comap T.subtype ≤ OT := by
     refine le_sSup ⟨Normal.comap inferInstance T.subtype, ?_⟩
     have h1 : Nat.card ↥(O.comap T.subtype) ∣ Nat.card ↥O := by
@@ -130,8 +107,8 @@ theorem center_coreQuot_eq_bot_of_le {G : Type*} [Group G] [Finite G] (hG : comm
       rw [hx, inv_mul_cancel]
     have h1 : g = q (T.subtype x) * ((q (T.subtype x))⁻¹ * g) := by group
     rw [h1]
-    exact mul_mem (mem_sup_left ⟨_, x.2, rfl⟩) (mem_sup_right hz)
-  have hTb : T.map q = ⊤ := eq_top_of_sup_center_of_perfect hGb hsup
+    exact mul_mem (Subgroup.mem_sup_left ⟨_, x.2, rfl⟩) (Subgroup.mem_sup_right hz)
+  have hTb : T.map q = ⊤ := eq_top_of_sup_center hGb hsup
   have hZle : center (G ⧸ O) ≤ (OT.map T.subtype).map q := by
     intro z hz
     have hzT : z ∈ T.map q := hTb ▸ mem_top z

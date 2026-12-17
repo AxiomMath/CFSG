@@ -3,7 +3,6 @@ module
 public import Certificates.Data.CFSGNative.LySchreier.Data
 public meta import Certificates.Data.CFSGNative.LySchreier.Data
 public import CFSG.Sporadic.Schreier.LyPermCheckInputs
-public import Certificates.Certificate2186
 
 public section
 
@@ -58,12 +57,5 @@ theorem sWord_lt : ∀ x : Fin 11, ∀ k ∈ sWord x, k < 5 := by decide +kernel
 theorem qCand_eq (a b c d : Fin 11) (x : Fin 11) :
     qCand a b c d x = (qWordL x).foldr (fun k y => arrFun (qImgArr[k]!) y)
       (if x.val < 8 then a else if x.val = 8 then b else if x.val = 9 then c else d) := rfl
-
-theorem qCand_check : ∀ a b c d : Fin 11,
-    (∀ j : Fin 4, ∀ x, qCand a b c d (arrFun (qImgArr[j.val]!) x) =
-      arrFun (qImgArr[j.val]!) (qCand a b c d x)) →
-    (∀ x y, qCand a b c d x = qCand a b c d y → x = y) →
-    ∃ m : Fin 12, ∀ x, qCand a b c d x = arrFun (qNaturalCentralizer[m.val]!) x :=
-  Certificates.certificate2186
 
 end CFSG.Sporadic.LySchreier

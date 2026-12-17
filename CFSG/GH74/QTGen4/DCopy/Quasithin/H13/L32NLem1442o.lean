@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32NLem1442o
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1442e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem144Bb
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -34,7 +37,7 @@ theorem exists_coords7_F4 (h12213 : Stmt12_2_13_F4)
   set Γ := D.img (l32nH T V) with hΓ
   obtain ⟨⟨hd8, ⟨φ⟩, hXF⟩, hnat⟩ := h7
   set N : Subgroup ↥Γ := genFittingFStar ↥Γ with hN
-  have hNn : N.Normal := A7Mod.genFittingFStar_normal' ↥Γ
+  have hNn : N.Normal := G11.SzG11S.B5b.fstar_normal ↥Γ
   set Fs : Subgroup (D.V ≃ₗ[ZMod 2] D.V) := N.map Γ.subtype with hFs
   have hFsΓ : Fs ≤ Γ := Subgroup.map_subtype_le N
   obtain ⟨Θ₀, hfwd₀, hbwd₀⟩ := exists_theta hnat
@@ -129,7 +132,7 @@ theorem exists_coords7_F4 (h12213 : Stmt12_2_13_F4)
         exact ⟨φ ⟨y, hy⟩, by simp [ψ]⟩
     have hSL := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card
       (GaloisField 2 2) four_le_card_gf
-    have hP := G11.P3Ortho.Om4.isPerfect_prod hSL hSL
+    have hP := s16c167_frame_isPerfect_prod hSL hSL
     have hR := Group.IsPerfect.range ψ
     rw [hrange] at hR
     exact Subgroup.isPerfect_iff.1 hR
@@ -145,7 +148,7 @@ theorem exists_coords7_F4 (h12213 : Stmt12_2_13_F4)
   have hO2 : D.img (oTwoUpper (l32nH T V)) = Fs := by
     rw [img_oTwoUpper D (L14332.l32nH_le_normalizer_fsuU T V)]
     refine (eq_oTwoUpper_of_pow_mem hFsΓ (fun x hx => ⟨2, ?_⟩)
-      (oTwoUpper_eq_self_of_perfect hperf).symm).symm
+      (oTwoUpper_eq_of_perfect_F9 hperf).symm).symm
     have hNF : (Fs.subgroupOf Γ).Normal := ⟨fun n hn γ => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       exact (hFn γ γ.2 n).mp hn⟩
@@ -353,12 +356,12 @@ theorem case3_of_concl7_F4
       constructor
       · rintro ⟨v, rfl⟩
         refine ⟨e₁ v, Finset.mem_univ _, ?_⟩
-        rw [matOf_mulVec, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub]
+        rw [matOf_mulVec, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_sub]
         funext i
         exact zmod2_add_eq_sub _ _
       · rintro ⟨w, -, hw⟩
         refine ⟨e₁.symm w, e₁.injective ?_⟩
-        rw [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub, ← hw,
+        rw [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_sub, ← hw,
           ← matOf_mulVec, LinearEquiv.apply_symm_apply]
         funext i
         exact (zmod2_add_eq_sub _ _).symm

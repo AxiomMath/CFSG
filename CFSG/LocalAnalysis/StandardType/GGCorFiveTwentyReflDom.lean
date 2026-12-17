@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrHalfSplitArith
 public import CFSG.LocalAnalysis.StandardType.GGNbrPrimeFieldExcl
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitMarking
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -24,10 +26,6 @@ private theorem four_pow_sub_one_eq (n : ℕ) : 4 ^ n - 1 = (2 ^ n - 1) * (2 ^ n
   rw [h4, hk]
   simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel]
   exact Nat.sub_eq_of_eq_add (by ring)
-
-private theorem two_pow_sq_eq (n : ℕ) : (2 ^ n) ^ 2 = 4 ^ n := by
-  rw [← pow_mul, mul_comm, pow_mul]
-  norm_num
 
 theorem ggLabPhiOneTwo_of_largeEvenSplit {p : ℕ} {lab : LargeEvenLabel}
     (h : LargeEvenSplit p lab) : GGLabPhiOneTwo p lab := by
@@ -289,7 +287,7 @@ theorem ggInnerDiagOnLabel_phiOneTwo_nbr (hRig : GGLabelRigidInput) (hraw : GGRa
   refine largeEvenMarking_mono (fun lab' _ _ _ _ _ hP' => ⟨?_, hP'.2⟩) hmark
   rw [hP'.1]
   unfold GGLabPhiOneTwo
-  rwa [← two_pow_sq_eq]
+  rwa [← two_pow_sq]
 
 end Labels
 

@@ -62,7 +62,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotBLift
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -75,7 +74,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -103,9 +101,11 @@ public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -154,33 +154,6 @@ private lemma fePSp_G_transpose {n : ℕ} {F : Type} [Field F] [CharP F 2] :
   · rw [Matrix.transpose_one]
     exact hneg.symm
 
-private lemma fePSp_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ {a b : Matrix ι ι F}, a ∈ Algebra.adjoin F (Units.val '' S) →
-      b ∈ Algebra.adjoin F (Units.val '' S) → a * b = b * a := by
-  have hcommS : (Units.val '' S : Set (Matrix ι ι F)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    show (s : Matrix ι ι F) * (s' : Matrix ι ι F) = (s' : Matrix ι ι F) * (s : Matrix ι ι F)
-    rw [← Units.val_mul, ← Units.val_mul]
-    exact congrArg Units.val (hS s hs s' hs').eq
-  have : IsMulCommutative (Algebra.adjoin F (Units.val '' S)) :=
-    Algebra.isMulCommutative_adjoin F hcommS
-  intro a b ha hb
-  have h := mul_comm' (⟨a, ha⟩ : Algebra.adjoin F (Units.val '' S))
-    (⟨b, hb⟩ : Algebra.adjoin F (Units.val '' S))
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
-
-private lemma fePSp_one_le_f {F : Type} [Field F] [Finite F] {f : ℕ} (hc : Nat.card F = 2 ^ f) :
-    1 ≤ f := by
-  by_contra hf
-  have hf0 : f = 0 := by omega
-  rw [hf0, pow_zero] at hc
-  let : Fintype F := Fintype.ofFinite F
-  have h2 : 2 ≤ Nat.card F := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  omega
-
 private lemma fePSp_dualPair_eps_eq {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] {S : Set (GL
     (Fin n ⊕ Fin n) F)}
     (hSU : ∀ s ∈ S, s ∈ CFSG.Open.StatedSp n F)
@@ -205,7 +178,7 @@ private lemma fePSp_dualPair_eps_eq {n : ℕ} {F : Type} [Field F] [Finite F] [C
     rw [show (⇑(RingHom.id F) : F → F) = id from rfl, Matrix.map_id]
     simpa [G, fePSp_G] using h
   have hAcomm : ∀ {a b : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F},
-      a ∈ A → b ∈ A → a * b = b * a := fePSp_adjoin_comm hS
+      a ∈ A → b ∈ A → a * b = b * a := o5b_adjoin_comm hS
   have hstarA : ∀ {a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F}, a ∈ A →
       formAdj (RingHom.id F) G a ∈ A :=
     fun {a} ha => Geo.formAdj_mem_adjoin (RingHom.id F) hG hSU' ha
@@ -223,7 +196,7 @@ private lemma fePSp_dualPair_eps_eq {n : ℕ} {F : Type} [Field F] [Finite F] [C
     show formAdj (RingHom.id F) G e * formAdj (RingHom.id F) G e = formAdj (RingHom.id F) G e
     rw [← Geo.formAdj_mul (RingHom.id F) hG e e, heidem.eq]
   obtain ⟨hxzero, hxe⟩ :=
-    Geo.mul_formAdj_eq_zero_of_dualPair (RingHom.id F) (fun _ => rfl) hG hGh hSU' hS he hpair
+    Geo.gDP_mul_formAdj_eq_zero (RingHom.id F) (fun _ => rfl) hG hGh hSU' hS he hpair
   have hεe : ε * e = e := by rw [hAcomm hεA heA, heε]
   have hstar_e_ε : formAdj (RingHom.id F) G e * ε = formAdj (RingHom.id F) G e := by
     have h1 : formAdj (RingHom.id F) G (ε * e) = formAdj (RingHom.id F) G e := by rw [hεe]
@@ -293,7 +266,7 @@ private lemma fePSp_dualPair_commutatorIso {n f : ℕ} {F : Type} [Field F] [Fin
   let : Field K := hKfield
   let : Algebra F K := hKalgebra
   let : Finite K := hKfinite
-  have hf : 1 ≤ f := fePSp_one_le_f hc
+  have hf : 1 ≤ f := one_le_of_card_field hc
   have hK4 : 4 ≤ Nat.card K := by
     rw [hcard]
     have h2 : 2 ≤ blockDegree (Algebra.adjoin F (Units.val '' S)) e * f := by nlinarith [hd, hf]
@@ -369,7 +342,7 @@ private lemma fePSp_dualPair_lieModel_sl2 {n f : ℕ} {F : Type} [Field F]
           2 K).symm.trans
         (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K))⟩
 
-private lemma fePSp_dualPair_lieModel {n f : ℕ} {F : Type} [Field F] [Finite F]
+public lemma fePSp_dualPair_lieModel {n f : ℕ} {F : Type} [Field F] [Finite F]
     (hc : Nat.card F = 2 ^ f) {X : Type} [Group X]
     (ψ : ↥(CFSG.Open.StatedSp n F) →* X)
     {S : Set (GL (Fin n ⊕ Fin n) F)}
@@ -387,7 +360,7 @@ private lemma fePSp_dualPair_lieModel {n f : ℕ} {F : Type} [Field F] [Finite F
   obtain ⟨K, hKfield, hKfinite, m', hm', hcard, ⟨φ⟩⟩ := hJ
   let : Field K := hKfield
   let : Finite K := hKfinite
-  have hf : 1 ≤ f := fePSp_one_le_f hc
+  have hf : 1 ≤ f := one_le_of_card_field hc
   have hf' : f < blockDegree (Algebra.adjoin F (Units.val '' S)) e * f := by
     calc f = f * 1 := (Nat.mul_one f).symm
       _ < f * blockDegree (Algebra.adjoin F (Units.val '' S)) e :=
@@ -426,7 +399,7 @@ private lemma fePSp_selfDual_lieModel {n f : ℕ} {F : Type} [Field F] [Finite F
   · obtain ⟨K, hKfield, hKfinite, l, hd2l, hcard, ⟨eγ⟩⟩ := hJ
     let : Field K := hKfield
     let : Finite K := hKfinite
-    have hf : 1 ≤ f := fePSp_one_le_f hc
+    have hf : 1 ≤ f := one_le_of_card_field hc
     have hl : 2 ≤ l := by omega
     have hlf : f < l * f := by
       calc f = f * 1 := (Nat.mul_one f).symm
@@ -455,7 +428,7 @@ private lemma fePSp_selfDual_lieModel {n f : ℕ} {F : Type} [Field F] [Finite F
   obtain ⟨K, hKfield, hKfinite, l, m', hm', hd2l, hcard, ⟨eγ⟩⟩ := hJ
   let : Field K := hKfield
   let : Finite K := hKfinite
-  have hf : 1 ≤ f := fePSp_one_le_f hc
+  have hf : 1 ≤ f := one_le_of_card_field hc
   have hl : 2 ≤ l := by omega
   have hlf : f < l * f := by
     calc f = f * 1 := (Nat.mul_one f).symm
@@ -493,11 +466,11 @@ private lemma fePSp_dualPair_blockSpace {n : ℕ} {F : Type} [Field F] [Finite F
   have hmem : ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ w ∈ W, a *ᵥ w ∈ W := by
     intro a ha w hw
     obtain ⟨v, hv⟩ := hw
-    have hwv : w = e *ᵥ v := by rw [← hv, Matrix.toLin'_apply]
+    have hwv : w = e *ᵥ v := by rw [← hv, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     refine ⟨(a * e) *ᵥ v, ?_⟩
-    rw [Matrix.toLin'_apply, hwv, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hwv, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
     congr 1
-    rw [← Matrix.mul_assoc, fePSp_adjoin_comm hS he.1 ha, Matrix.mul_assoc, he.2.1.eq]
+    rw [← Matrix.mul_assoc, o5b_adjoin_comm hS he.1 ha, Matrix.mul_assoc, he.2.1.eq]
   let Φ : Algebra.adjoin F (Units.val '' S) →ₐ[F] Module.End F W :=
     { toFun := fun a =>
         { toFun := fun w => ⟨a *ᵥ (w : (Fin n ⊕ Fin n) → F), hmem a a.2 w w.2⟩
@@ -514,14 +487,14 @@ private lemma fePSp_dualPair_blockSpace {n : ℕ} {F : Type} [Field F] [Finite F
       commutes' := by
         intro c; apply LinearMap.ext; intro w; apply Subtype.ext
         simp [Algebra.algebraMap_eq_smul_one, Matrix.smul_mulVec] }
-  let I : Ideal (Algebra.adjoin F (Units.val '' S)) := RingHom.ker π
-  have hI : I ≤ RingHom.ker Φ := by
+  let I : Ideal (Algebra.adjoin F (Units.val '' S)) := RingHom.ker π.toRingHom
+  have hI : I ≤ RingHom.ker Φ.toRingHom := by
     intro a ha
     rw [RingHom.mem_ker] at ha ⊢
     apply LinearMap.ext; intro w; apply Subtype.ext
     have hae : (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * e = 0 := (hker a).mp ha
     obtain ⟨v, hv⟩ := w.2
-    have hwv : (w : (Fin n ⊕ Fin n) → F) = e *ᵥ v := by rw [← hv, Matrix.toLin'_apply]
+    have hwv : (w : (Fin n ⊕ Fin n) → F) = e *ᵥ v := by rw [← hv, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     change (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ (w : (Fin n ⊕ Fin n) → F) = 0
     rw [hwv, Matrix.mulVec_mulVec, hae, Matrix.zero_mulVec]
   let Φbar := Ideal.Quotient.liftₐ I Φ hI
@@ -669,9 +642,9 @@ private lemma fePSp_dualPair_blockActionMap_mem {n : ℕ} {F : Type} [Field F]
     (((g : ↥(CFSG.Open.StatedSp n F)) : GL (Fin n ⊕ Fin n) F) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
   obtain ⟨x, hx⟩ := v.2
-  have hv : (v : (Fin n ⊕ Fin n) → F) = e *ᵥ x := by rw [← hx, Matrix.toLin'_apply]
+  have hv : (v : (Fin n ⊕ Fin n) → F) = e *ᵥ x := by rw [← hx, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   refine ⟨um *ᵥ x, ?_⟩
-  calc (Matrix.toLin' e) (um *ᵥ x) = e *ᵥ (um *ᵥ x) := Matrix.toLin'_apply e _
+  calc (Matrix.toLin' e) (um *ᵥ x) = e *ᵥ (um *ᵥ x) := Matrix.mulVecLin_apply e _
     _ = (e * um) *ᵥ x := Matrix.mulVec_mulVec x e um
     _ = (um * e) *ᵥ x := by rw [fePSp_dualPair_blockActionCompat g e he.1]
     _ = um *ᵥ (e *ᵥ x) := (Matrix.mulVec_mulVec x um e).symm
@@ -911,17 +884,17 @@ private lemma fePSp_dualPair_blockRestrict_fix_block {n : ℕ} {F : Type} [Field
     (u : ↥(fePSp_Geps S e)) (hu : f u = 1) :
     (((u : ↥(CFSG.Open.StatedSp n F)) : GL (Fin n ⊕ Fin n) F) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * e = e := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro x
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
-  have hv : e *ᵥ x ∈ LinearMap.range (Matrix.toLin' e) := ⟨x, by rw [Matrix.toLin'_apply]⟩
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
+  have hv : e *ᵥ x ∈ LinearMap.range (Matrix.toLin' e) := ⟨x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
   have h := hf u (eW.symm ⟨e *ᵥ x, hv⟩)
   rw [hu] at h
   have h' : (e *ᵥ x : (Fin n ⊕ Fin n) → F) =
       (((u : ↥(CFSG.Open.StatedSp n F)) : GL (Fin n ⊕ Fin n) F) :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ (e *ᵥ x) := by
-    simpa using h
+    simpa [-Matrix.toLin'_apply'] using h
   rw [Matrix.mulVec_mulVec x _ e] at h'
   exact h'.symm
 
@@ -1103,7 +1076,7 @@ private lemma fePSp_dualPair_blockRestrict_wittInc_comp_wittPr {n : ℕ} {F : Ty
     (fePSp_dualPair_blockRestrict_wittInc eW) ((fePSp_dualPair_blockRestrict_wittPr eW) v) =
       Matrix.toLin' e v := by
   simp only [fePSp_dualPair_blockRestrict_wittInc, fePSp_dualPair_blockRestrict_wittPr,
-    LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
+    LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply]
   exact fePSp_dualPair_blockRestrict_mulE_coe v
 
@@ -1116,9 +1089,10 @@ private lemma fePSp_dualPair_blockRestrict_wittPr_comp_wittInc {n : ℕ} {F : Ty
     apply Subtype.ext
     rw [fePSp_dualPair_blockRestrict_mulE_coe]
     obtain ⟨y, hy⟩ := LinearMap.mem_range.mp (eW w).2
-    rw [← hy, ← Matrix.toLin'_mul_apply, he.eq]
+    rw [← hy, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
+      he.eq]
   simp only [fePSp_dualPair_blockRestrict_wittPr, fePSp_dualPair_blockRestrict_wittInc,
-    LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe]
+    LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap]
   rw [hmem, LinearEquiv.symm_apply_apply]
 
 private lemma fePSp_dualPair_blockRestrict_wittA_comp_wittAinv {n : ℕ} {F : Type} [Field F] {S : Set
@@ -1143,7 +1117,7 @@ private lemma fePSp_dualPair_blockRestrict_wittA_comp_wittAinv {n : ℕ} {F : Ty
             (fePSp_dualPair_blockRestrict_wittPr eW)) from rfl]
   simp only [LinearMap.comp_apply]
   rw [fePSp_dualPair_blockRestrict_wittPr_comp_wittInc he.2.1]
-  simp only [LinearMap.restrictScalars_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.restrictScalars_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply]
   exact fePSp_dualPair_blockRestrict_wittInc_comp_wittPr eW v
 
@@ -1220,7 +1194,7 @@ private lemma fePSp_dualPair_blockRestrict_wittA_eq_block {n : ℕ} {F : Type} [
         = LinearMap.toMatrix' (Matrix.toLin' e) * LinearMap.toMatrix'
             (fePSp_dualPair_blockRestrict_wittA K W eW σ) *
             LinearMap.toMatrix' (Matrix.toLin' e) := by
-          rw [LinearMap.toMatrix'_toLin']
+          rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
       _ = LinearMap.toMatrix' (((Matrix.toLin' e).comp (fePSp_dualPair_blockRestrict_wittA K W eW
           σ)).comp (Matrix.toLin' e)) := by
           rw [← LinearMap.toMatrix'_comp, ← LinearMap.toMatrix'_comp]
@@ -1298,7 +1272,7 @@ private lemma fePSp_dualPair_blockRestrict_wittAinv_eq_block {n : ℕ} {F : Type
             (fePSp_dualPair_blockRestrict_wittAinv K W
                 eW σ) *
             LinearMap.toMatrix' (Matrix.toLin' e) := by
-          rw [LinearMap.toMatrix'_toLin']
+          rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
       _ = LinearMap.toMatrix' (((Matrix.toLin' e).comp (fePSp_dualPair_blockRestrict_wittAinv K W eW
           σ)).comp (Matrix.toLin' e)) := by
           rw [← LinearMap.toMatrix'_comp, ← LinearMap.toMatrix'_comp]
@@ -1341,7 +1315,7 @@ private lemma fePSp_dualPair_blockRestrict_wittMatrix_orthogonal {n : ℕ} {F : 
     rw [show (⇑(RingHom.id F) : F → F) = id from rfl, Matrix.map_id]
     simpa [fePSp_G] using h
   obtain ⟨heQ, hQe⟩ :=
-    Geo.mul_formAdj_eq_zero_of_dualPair (RingHom.id F) (fun _ => rfl) hG hGh hSU' hS he hpair
+    Geo.gDP_mul_formAdj_eq_zero (RingHom.id F) (fun _ => rfl) hG hGh hSU' hS he hpair
   have hee : e * e = e := he.2.1.eq
   have hQQ : formAdj (RingHom.id F) (fePSp_G n F) e *
       formAdj (RingHom.id F) (fePSp_G n F) e = formAdj (RingHom.id F) (fePSp_G n F) e := by
@@ -1395,7 +1369,7 @@ private lemma fePSp_dualPair_blockRestrict_wittMatrix_mul_inv {n : ℕ} {F : Typ
   have hAAinv : A * Ainv = e := by
     rw [hA, hAinv, ← LinearMap.toMatrix'_comp,
       fePSp_dualPair_blockRestrict_wittA_comp_wittAinv he K W eW σ,
-      LinearMap.toMatrix'_toLin']
+      Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
   have hAblock : A = e * A * e := by
     rw [hA]
     exact fePSp_dualPair_blockRestrict_wittA_eq_block he K W eW σ
@@ -1483,7 +1457,7 @@ private lemma fePSp_dualPair_blockRestrict_wittAinv_comp_wittA {n : ℕ} {F : Ty
             (fePSp_dualPair_blockRestrict_wittPr eW)) from rfl]
   simp only [LinearMap.comp_apply]
   rw [fePSp_dualPair_blockRestrict_wittPr_comp_wittInc he.2.1]
-  simp only [LinearMap.restrictScalars_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.restrictScalars_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply]
   exact fePSp_dualPair_blockRestrict_wittInc_comp_wittPr eW v
 
@@ -1516,11 +1490,11 @@ private lemma fePSp_dualPair_blockRestrict_wittMatrixInv_mul {n : ℕ} {F : Type
   have hAAinv : A * Ainv = e := by
     rw [hA, hAinv, ← LinearMap.toMatrix'_comp,
       fePSp_dualPair_blockRestrict_wittA_comp_wittAinv he K W eW σ,
-      LinearMap.toMatrix'_toLin']
+      Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
   have hAinvA : Ainv * A = e := by
     rw [hAinv, hA, ← LinearMap.toMatrix'_comp,
       fePSp_dualPair_blockRestrict_wittAinv_comp_wittA he K W eW σ,
-      LinearMap.toMatrix'_toLin']
+      Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
   have hAblock : A = e * A * e := by
     rw [hA]
     exact fePSp_dualPair_blockRestrict_wittA_eq_block he K W eW σ
@@ -1632,7 +1606,7 @@ private lemma fePSp_dualPair_blockRestrict_wittInc_smul {n : ℕ} {F : Type} [Fi
   intro w
   change (Matrix.toLin' (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F))
       ((eW w : (Fin n ⊕ Fin n) → F)) = (eW ((π a) • w) : (Fin n ⊕ Fin n) → F)
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact (hact a w).symm
 
 private lemma fePSp_dualPair_blockRestrict_wittPr_smul {n : ℕ} {F : Type} [Field F] {S : Set (GL
@@ -1654,23 +1628,23 @@ private lemma fePSp_dualPair_blockRestrict_wittPr_smul {n : ℕ} {F : Type} [Fie
   intro v
   have hcomm : e * (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
       (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * e :=
-    fePSp_adjoin_comm hS he.1 a.2
+    o5b_adjoin_comm hS he.1 a.2
   have h1 : (fePSp_dualPair_blockRestrict_mulE (n := n) (F := F) (e := e))
       ((a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ v) =
       eW ((π a) • (eW.symm ((fePSp_dualPair_blockRestrict_mulE (n := n) (F := F) (e := e)) v))) :=
           by
     apply Subtype.ext
-    rw [fePSp_dualPair_blockRestrict_mulE_coe, Matrix.toLin'_apply]
+    change e *ᵥ ((a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ v) = _
     rw [Matrix.mulVec_mulVec, hcomm, ← Matrix.mulVec_mulVec]
-    simpa only [LinearEquiv.apply_symm_apply, fePSp_dualPair_blockRestrict_mulE_coe,
-      Matrix.toLin'_apply]
-      using (hact a (eW.symm ((fePSp_dualPair_blockRestrict_mulE (n := n) (F := F) (e := e))
-          v))).symm
+    have h := (hact a (eW.symm ((fePSp_dualPair_blockRestrict_mulE (n := n) (F := F) (e := e))
+      v))).symm
+    rw [LinearEquiv.apply_symm_apply, fePSp_dualPair_blockRestrict_mulE_coe] at h
+    exact h
   simp only [LinearMap.comp_apply]
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   simp only [fePSp_dualPair_blockRestrict_wittPr, LinearMap.comp_apply, LinearMap.smul_apply]
   rw [h1]
-  simp
+  simp [-Matrix.toLin'_apply']
 
 private lemma fePSp_dualPair_blockRestrict_sigma_smul {n : ℕ} {F : Type} [Field F] {S : Set (GL (Fin
     n ⊕ Fin n) F)}
@@ -1702,9 +1676,8 @@ private lemma fePSp_dualPair_blockRestrict_wittA_commute {n : ℕ} {F : Type} [F
       Commute (LinearMap.toMatrix' (fePSp_dualPair_blockRestrict_wittA K
           W eW σ)) (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) := by
   intro a
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
-  simp only [Matrix.toLin'_toMatrix']
+  apply Matrix.mulVecLin_injective
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', ← Matrix.toLin'_apply']
   apply LinearMap.ext
   intro v
   have hpr : (fePSp_dualPair_blockRestrict_wittPr eW) ((Matrix.toLin' (a : Matrix (Fin n ⊕ Fin n)
@@ -1751,9 +1724,8 @@ private lemma fePSp_dualPair_blockRestrict_wittAinv_commute {n : ℕ} {F : Type}
       Commute (LinearMap.toMatrix' (fePSp_dualPair_blockRestrict_wittAinv K W eW σ)) (a : Matrix
           (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) := by
   intro a
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
-  simp only [Matrix.toLin'_toMatrix']
+  apply Matrix.mulVecLin_injective
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', ← Matrix.toLin'_apply']
   apply LinearMap.ext
   intro v
   have hpr : (fePSp_dualPair_blockRestrict_wittPr eW) ((Matrix.toLin' (a : Matrix (Fin n ⊕ Fin n)
@@ -1894,7 +1866,7 @@ private lemma fePSp_dualPair_blockRestrict_wittMatrix_complement_commute {n : �
   have hr : 1 - (e + formAdj (RingHom.id F) (fePSp_G n F) e) ∈
       Algebra.adjoin F (Units.val '' S) :=
     Subalgebra.sub_mem _ (Subalgebra.one_mem _) (Subalgebra.add_mem _ he.1 hQ)
-  exact fePSp_adjoin_comm hS hr a.2
+  exact o5b_adjoin_comm hS hr a.2
 
 private lemma fePSp_dualPair_blockRestrict_wittMatrix_centralizes {n : ℕ} {F : Type} [Field F]
     [Finite F] [CharP F 2] {S : Set (GL (Fin n ⊕ Fin n) F)}
@@ -1998,13 +1970,13 @@ private lemma fePSp_dualPair_blockRestrict_wittMatrix_apply {n : ℕ} {F : Type}
       apply Subtype.ext
       rw [fePSp_dualPair_blockRestrict_mulE_coe]
       obtain ⟨y, hy⟩ := LinearMap.mem_range.mp (eW w).2
-      rw [← hy, ← Matrix.toLin'_mul_apply, he.2.1]
-    simpa only [fePSp_dualPair_blockRestrict_mulE_coe, Matrix.toLin'_apply]
-      using congrArg Subtype.val hmem
+      rw [← hy, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+        Matrix.mulVec_mulVec, he.2.1]
+    exact congrArg Subtype.val hmem
   have hprw : (fePSp_dualPair_blockRestrict_wittPr eW) (eW w : (Fin n ⊕ Fin n) → F) = w :=
     fePSp_dualPair_blockRestrict_wittPr_comp_wittInc he.2.1 eW w
   have hAapply : A *ᵥ (eW w : (Fin n ⊕ Fin n) → F) = (eW (σ w) : (Fin n ⊕ Fin n) → F) := by
-    rw [← Matrix.toLin'_apply, hA, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, hA, LinearMap.mulVecLin_toMatrix']
     rw [show fePSp_dualPair_blockRestrict_wittA K W eW σ =
           (fePSp_dualPair_blockRestrict_wittInc eW).comp
             (((σ : W →ₗ[K] W).restrictScalars F).comp
@@ -2043,12 +2015,12 @@ private noncomputable def fePSp_dualPair_blockRestrict_wittEquivOfMatrix {n : �
     left_inv := by
       intro v
       change ((Matrix.toLin' Minv).comp (Matrix.toLin' M)) v = v
-      rw [← Matrix.toLin'_mul, hMinvM, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply' Minv, Matrix.toLin'_apply' M, ← Matrix.mulVecLin_mul, hMinvM, Matrix.mulVecLin_one]
       rfl
     right_inv := by
       intro v
       change ((Matrix.toLin' M).comp (Matrix.toLin' Minv)) v = v
-      rw [← Matrix.toLin'_mul, hMMinv, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply' M, Matrix.toLin'_apply' Minv, ← Matrix.mulVecLin_mul, hMMinv, Matrix.mulVecLin_one]
       rfl }
 
 private noncomputable def fePSp_dualPair_blockRestrict_wittEquiv {n : ℕ} {F : Type} [Field F]
@@ -2458,14 +2430,14 @@ private lemma fePSp_dualPair_blockRestrict_extension_prop {n : ℕ} {F : Type} [
       fePSp_dualPair_blockRestrict_extension_isometry hS hSU he hpair K π W eW hact σ⟩,
       fePSp_dualPair_blockRestrict_extension_mem hS hSU he hpair K π W
           eW hact σ⟩ w]
-  rw [← Matrix.toLin'_apply]
-  have h1 : Matrix.toLin' (((fePSp_dualPair_blockRestrict_extensionGL hS hSU he hpair K π W eW hact
-      σ : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕
+  rw [← Matrix.mulVecLin_apply]
+  have h1 : Matrix.mulVecLin (((fePSp_dualPair_blockRestrict_extensionGL hS hSU he hpair K π W eW
+      hact σ : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕
           Fin n) F)) =
       (Matrix.GeneralLinearGroup.toLin (fePSp_dualPair_blockRestrict_extensionGL hS hSU he
           hpair K π W eW hact σ) : ((Fin n ⊕ Fin n) → F) →ₗ[F] ((Fin n ⊕
               Fin n) → F)) := by
-    rw [Matrix.GeneralLinearGroup.coe_toLin, Matrix.toLin'_apply']
+    rw [Matrix.GeneralLinearGroup.coe_toLin]
   rw [h1]
   rw [fePSp_dualPair_blockRestrict_extensionGL]
   rw [MulEquiv.apply_symm_apply]
@@ -2620,14 +2592,6 @@ private lemma fePSp_dualPair_commutatorModel {n f : ℕ} {F : Type} [Field F] [F
   obtain ⟨-, hpair⟩ := fePSp_dualPair_eps_eq hSU hS hε he heε hne
   exact fePSp_dualPair_commutatorIso hc hd hgl
 
-private lemma fePSp_dualPair_statedSp_center_eq_bot {n : ℕ} {F : Type} [Field F]
-    [CharP F 2] :
-    Subgroup.center ↥(CFSG.Open.StatedSp n F) = ⊥ := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · refine (Subgroup.eq_bot_iff_forall _).mpr fun x _ => ?_
-    exact Subsingleton.elim x 1
-  · exact CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two hn
-
 private lemma fePSp_dualPair_componentModel_rank_two_le {n f : ℕ} {F : Type} [Field F] {S : Set (GL
     (Fin n ⊕ Fin n) F)}
     {e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F}
@@ -2642,23 +2606,10 @@ private lemma fePSp_dualPair_componentModel_rank_two_le {n f : ℕ} {F : Type} [
   obtain ⟨K, hKf, hKa, hKfin, m', hm', hcard, hiso⟩ := hcomm
   exact ⟨K, hKf, hKa, hKfin, m', hm', hcard, hiso⟩
 
-private lemma fePSp_dualPair_componentModel_rank {n f : ℕ} {F : Type} [Field F] {S : Set (GL (Fin n
-    ⊕ Fin n) F)}
-    {e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F}
-    (hcomm : ∃ (K : Type) (_ : Field K) (_ : Algebra F K) (_ : Finite K) (m' : ℕ),
-      2 ≤ m' ∧
-      Nat.card K = 2 ^ (blockDegree (Algebra.adjoin F (Units.val '' S)) e * f) ∧
-      Nonempty (CFSG.Open.StatedSL m' K ≃* ↥(⁅fePSp_Geps S e, fePSp_Geps S e⁆))) :
-    ∃ (K : Type) (_ : Field K) (_ : Algebra F K) (_ : Finite K) (m' : ℕ),
-      2 ≤ m' ∧
-      Nat.card K = 2 ^ (blockDegree (Algebra.adjoin F (Units.val '' S)) e * f) ∧
-      Nonempty (CFSG.Open.StatedSL m' K ≃* ↥(⁅fePSp_Geps S e, fePSp_Geps S e⁆)) :=
-  fePSp_dualPair_componentModel_rank_two_le hcomm
-
 private lemma fePSp_dualPair_component_eq_of_quasisimple {G : Type} [Group G]
     {L K : Subgroup G} (hL : IsComponentOf L K)
     (hK : IsQuasisimple ↥K) : L = K := by
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hK hL.2.1.subgroupOf
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hK hL.2.1.subgroupOf
       with h | h
   · refine le_antisymm hL.1 ?_
     intro x hx
@@ -2727,28 +2678,11 @@ private lemma fePSp_dualPair_componentModel {n f : ℕ} {F : Type} [Field F] [Ch
       Nat.card K = 2 ^ (blockDegree (Algebra.adjoin F (Units.val '' S)) e * f) ∧
       Nonempty (↥(J'.map ψ) ≃* Matrix.SpecialLinearGroup (Fin m') K) := by
   obtain ⟨K, hKf, hKa, hKfin, m', hm', hcard, hiso⟩ :=
-    fePSp_dualPair_componentModel_rank hcomm
+    fePSp_dualPair_componentModel_rank_two_le hcomm
   let : Field K := hKf
   let : Finite K := hKfin
   exact ⟨K, hKf, hKfin, m', hm', hcard,
     fePSp_dualPair_componentModel_iso ψ hψ hJε hm' hcard hf2 hiso⟩
-
-private lemma fePSp_dualPair_lieModelData {n f : ℕ} {F : Type} [Field F] [Finite F]
-    (hc : Nat.card F = 2 ^ f) {X : Type} [Group X]
-    (ψ : ↥(CFSG.Open.StatedSp n F) →* X)
-    {S : Set (GL (Fin n ⊕ Fin n) F)}
-    {e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F}
-    (hd : 2 ≤ blockDegree (Algebra.adjoin F (Units.val '' S)) e)
-    {J' : Subgroup ↥(CFSG.Open.StatedSp n F)}
-    (hJ : ∃ (K : Type) (_ : Field K) (_ : Finite K) (m' : ℕ),
-      2 ≤ m' ∧
-      Nat.card K = 2 ^ (blockDegree (Algebra.adjoin F (Units.val '' S)) e * f) ∧
-      Nonempty (↥(J'.map ψ) ≃* Matrix.SpecialLinearGroup (Fin m') K)) :
-    ∃ m' : ℕ,
-      f < blockDegree (Algebra.adjoin F (Units.val '' S)) e * f ∧
-      LieModel (↥(J'.map ψ) ⧸ Subgroup.center ↥(J'.map ψ)) .PSL m' 2
-        (blockDegree (Algebra.adjoin F (Units.val '' S)) e * f) := by
-  exact fePSp_dualPair_lieModel hc ψ hd hJ
 
 private lemma fePSp_dualPair_case (n f : ℕ) (F : Type) [Field F]
     (hc : Nat.card F = 2 ^ f) [Finite F] [CharP F 2] (hf : 1 ≤ f) {X : Type} [Group X]
@@ -2782,7 +2716,7 @@ private lemma fePSp_dualPair_case (n f : ℕ) (F : Type) [Field F]
   have hcomm := fePSp_dualPair_commutatorModel hc hSU hS hε he heε hne hd hgl
   have hJ := fePSp_dualPair_componentModel ψ hψ hJε' hcomm (by simpa using Nat.mul_le_mul hd hf)
   obtain ⟨m', hlt, hLM⟩ :=
-    fePSp_dualPair_lieModelData hc ψ hd hJ
+    fePSp_dualPair_lieModel hc ψ hd hJ
   refine ⟨.PSL, m', blockDegree (Algebra.adjoin F (Units.val '' S)) e * f, hlt, hLM, ?_⟩
   rintro ⟨-, -, h | h⟩ <;> exact absurd h (by decide)
 
@@ -2901,7 +2835,7 @@ private lemma fePSp_selfDual_formAdj_map_mul {n : ℕ} {F : Type} [Field F] [Fin
     formAdj (RingHom.id F) (fePSp_G n F) (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
       formAdj (RingHom.id F) (fePSp_G n F) (b : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
   rw [Geo.formAdj_mul (RingHom.id F) fePSp_G_isUnit_det]
-  exact fePSp_adjoin_comm hS
+  exact o5b_adjoin_comm hS
     (fePSp_selfDual_formAdj_mem hSU b.2)
     (fePSp_selfDual_formAdj_mem hSU a.2)
 
@@ -2981,7 +2915,7 @@ private lemma fePSp_selfDual_formAdj_ker {n : ℕ} {F : Type} [Field F] [CharP F
         (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
         (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
         (e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) :=
-    fePSp_adjoin_comm hS he.1 a.2
+    o5b_adjoin_comm hS he.1 a.2
   rw [show formAdj (RingHom.id F) (fePSp_G n F) (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * e =
       formAdj (RingHom.id F) (fePSp_G n F) (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
         formAdj (RingHom.id F) (fePSp_G n F) e from by rw [hadj],
@@ -3237,9 +3171,9 @@ private lemma fePSp_selfDual_blockActionMap_mem {n : ℕ} {F : Type} [Field F]
     (((g : ↥(CFSG.Open.StatedSp n F)) : GL (Fin n ⊕ Fin n) F) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
   obtain ⟨x, hx⟩ := v.2
-  have hv : (v : (Fin n ⊕ Fin n) → F) = e *ᵥ x := by rw [← hx, Matrix.toLin'_apply]
+  have hv : (v : (Fin n ⊕ Fin n) → F) = e *ᵥ x := by rw [← hx, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   refine ⟨um *ᵥ x, ?_⟩
-  calc (Matrix.toLin' e) (um *ᵥ x) = e *ᵥ (um *ᵥ x) := Matrix.toLin'_apply e _
+  calc (Matrix.toLin' e) (um *ᵥ x) = e *ᵥ (um *ᵥ x) := Matrix.mulVecLin_apply e _
     _ = (e * um) *ᵥ x := Matrix.mulVec_mulVec x e um
     _ = (um * e) *ᵥ x := by rw [fePSp_selfDual_blockActionCompat g e he.1]
     _ = um *ᵥ (e *ᵥ x) := (Matrix.mulVec_mulVec x um e).symm
@@ -3469,17 +3403,17 @@ private lemma fePSp_selfDual_blockRestrict_fix_block {n : ℕ} {F : Type} [Field
     (u : ↥(glBlockCentralizer (CFSG.Open.StatedSp n F).subtype S e)) (hu : f u = 1) :
     (((u : ↥(CFSG.Open.StatedSp n F)) : GL (Fin n ⊕ Fin n) F) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * e = e := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro x
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
-  have hv : e *ᵥ x ∈ LinearMap.range (Matrix.toLin' e) := ⟨x, by rw [Matrix.toLin'_apply]⟩
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
+  have hv : e *ᵥ x ∈ LinearMap.range (Matrix.toLin' e) := ⟨x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
   have h := hf u (eW.symm ⟨e *ᵥ x, hv⟩)
   rw [hu] at h
   have h' : (e *ᵥ x : (Fin n ⊕ Fin n) → F) =
       (((u : ↥(CFSG.Open.StatedSp n F)) : GL (Fin n ⊕ Fin n) F) :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ (e *ᵥ x) := by
-    simpa using h
+    simpa [-Matrix.toLin'_apply'] using h
   rw [Matrix.mulVec_mulVec x _ e] at h'
   exact h'.symm
 
@@ -3625,12 +3559,12 @@ private lemma fePSp_selfDual_unitaryBlockFormNondegenerate {n : ℕ} {F : Type} 
     rw [hu]; exact (eW w1).2
   obtain ⟨z0, hz0⟩ := humem
   have heu : e *ᵥ u = u := by
-    rw [← hz0, Matrix.toLin'_apply, Matrix.mulVec_mulVec, he.2.1]
+    rw [← hz0, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, he.2.1]
   have hBe : ∀ z : Fin n ⊕ Fin n → F, u ⬝ᵥ (fePSp_G n F *ᵥ (e *ᵥ z)) = 0 := by
     intro z
-    have hy : (e *ᵥ z) ∈ LinearMap.range (Matrix.toLin' e) := ⟨z, by rw [Matrix.toLin'_apply]⟩
+    have hy : (e *ᵥ z) ∈ LinearMap.range (Matrix.toLin' e) := ⟨z, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
     have h := hB (eW.symm ⟨e *ᵥ z, hy⟩)
-    simpa using h
+    simpa [-Matrix.toLin'_apply'] using h
   have hBe' : ∀ z : Fin n ⊕ Fin n → F, (e *ᵥ u) ⬝ᵥ (fePSp_G n F *ᵥ z) = 0 := by
     intro z
     calc (e *ᵥ u) ⬝ᵥ (fePSp_G n F *ᵥ z)
@@ -4011,8 +3945,8 @@ private lemma fePSp_selfDual_unitaryBlockExtension_mulE_subtype {n : ℕ} {F : T
   have h2 : fePSp_dualPair_blockRestrict_mulE (n := n) (F := F) (e := e)
       ((LinearMap.range (Matrix.toLin' e)).subtype (eW (eW.symm x))) = eW (eW.symm x) := by
     have hh := congrArg eW h
-    simpa [fePSp_dualPair_blockRestrict_wittPr, fePSp_dualPair_blockRestrict_wittInc,
-      LinearMap.comp_apply] using hh
+    simpa [-Matrix.toLin'_apply', fePSp_dualPair_blockRestrict_wittPr,
+      fePSp_dualPair_blockRestrict_wittInc, LinearMap.comp_apply] using hh
   rwa [LinearEquiv.apply_symm_apply] at h2
 
 private lemma fePSp_selfDual_unitaryBlockExtension_blockMap_comp_blockMapInv_comp {n : ℕ}
@@ -4089,7 +4023,7 @@ private lemma fePSp_selfDual_unitaryBlockExtension_blockMap_comp_compl {n : ℕ}
     fePSp_selfDual_unitaryBlockExtension_mulE_subtype he eW
         (fePSp_dualPair_blockRestrict_mulE (n := n) (F := F) (e := e) v)]
   rw [sub_self]
-  simp
+  simp [-Matrix.toLin'_apply']
 
 private lemma fePSp_selfDual_unitaryBlockExtension_compl_comp_blockMapInv {n : ℕ} {F : Type}
     [Field F]
@@ -4139,7 +4073,7 @@ private lemma fePSp_selfDual_unitaryBlockExtension_compl_comp_compl {n : ℕ} {F
   have hEE : ∀ w, Matrix.toLin' e (Matrix.toLin' e w) = Matrix.toLin' e w := by
     intro w
     rw [show Matrix.toLin' e (Matrix.toLin' e w) = Matrix.toLin' (e * e) w from by
-      rw [Matrix.toLin'_mul]; rfl]
+      rw [Matrix.toLin'_apply' (e * e), Matrix.mulVecLin_mul]; rfl]
     rw [he.eq]
   intro v
   simp only [fePSp_selfDual_unitaryBlockExtensionCompl, LinearMap.sub_apply, LinearMap.id_apply]
@@ -4165,17 +4099,20 @@ private lemma fePSp_selfDual_unitaryBlockExtension_mul_inv {n : ℕ} {F : Type} 
   have htoP : Matrix.toLin' (fePSp_selfDual_unitaryBlockExtensionMatrix eW g) =
       fePSp_selfDual_unitaryBlockExtensionBlockMap eW g +
         fePSp_selfDual_unitaryBlockExtensionCompl e := by
-    rw [fePSp_selfDual_unitaryBlockExtensionMatrix, map_add, Matrix.toLin'_toMatrix', map_sub,
-      Matrix.toLin'_one]
+    rw [fePSp_selfDual_unitaryBlockExtensionMatrix, map_add, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', map_sub,
+      Matrix.toLin'_apply' (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F),
+      Matrix.mulVecLin_one]
     rfl
   have htoP' : Matrix.toLin' (fePSp_selfDual_unitaryBlockExtensionMatrixInv eW g) =
       fePSp_selfDual_unitaryBlockExtensionBlockMapInv eW g +
         fePSp_selfDual_unitaryBlockExtensionCompl e := by
-    rw [fePSp_selfDual_unitaryBlockExtensionMatrixInv, map_add, Matrix.toLin'_toMatrix', map_sub,
-      Matrix.toLin'_one]
+    rw [fePSp_selfDual_unitaryBlockExtensionMatrixInv, map_add, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', map_sub,
+      Matrix.toLin'_apply' (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F),
+      Matrix.mulVecLin_one]
     rfl
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_one, htoP, htoP']
+  apply Matrix.mulVecLin_injective
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_one, ← Matrix.toLin'_apply', ← Matrix.toLin'_apply', htoP,
+    htoP']
   apply LinearMap.ext
   intro v
   rw [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.add_apply, map_add, map_add,
@@ -4250,7 +4187,7 @@ private lemma fePSp_selfDual_unitaryBlockExtension_blockMapInv_comp_compl {n : �
     fePSp_selfDual_unitaryBlockExtension_mulE_subtype he eW
         (fePSp_dualPair_blockRestrict_mulE (n := n) (F := F) (e := e) v)]
   rw [sub_self]
-  simp
+  simp [-Matrix.toLin'_apply']
 
 private lemma fePSp_selfDual_unitaryBlockExtension_compl_comp_blockMap {n : ℕ} {F : Type}
     [Field F]
@@ -4301,17 +4238,20 @@ private lemma fePSp_selfDual_unitaryBlockExtension_inv_mul {n : ℕ} {F : Type} 
   have htoP : Matrix.toLin' (fePSp_selfDual_unitaryBlockExtensionMatrix eW g) =
       fePSp_selfDual_unitaryBlockExtensionBlockMap eW g +
         fePSp_selfDual_unitaryBlockExtensionCompl e := by
-    rw [fePSp_selfDual_unitaryBlockExtensionMatrix, map_add, Matrix.toLin'_toMatrix', map_sub,
-      Matrix.toLin'_one]
+    rw [fePSp_selfDual_unitaryBlockExtensionMatrix, map_add, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', map_sub,
+      Matrix.toLin'_apply' (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F),
+      Matrix.mulVecLin_one]
     rfl
   have htoP' : Matrix.toLin' (fePSp_selfDual_unitaryBlockExtensionMatrixInv eW g) =
       fePSp_selfDual_unitaryBlockExtensionBlockMapInv eW g +
         fePSp_selfDual_unitaryBlockExtensionCompl e := by
-    rw [fePSp_selfDual_unitaryBlockExtensionMatrixInv, map_add, Matrix.toLin'_toMatrix', map_sub,
-      Matrix.toLin'_one]
+    rw [fePSp_selfDual_unitaryBlockExtensionMatrixInv, map_add, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', map_sub,
+      Matrix.toLin'_apply' (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F),
+      Matrix.mulVecLin_one]
     rfl
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_one, htoP', htoP]
+  apply Matrix.mulVecLin_injective
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_one, ← Matrix.toLin'_apply', ← Matrix.toLin'_apply', htoP',
+    htoP]
   apply LinearMap.ext
   intro v
   rw [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.add_apply, map_add, map_add,
@@ -4470,12 +4410,12 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_block_compl {n : ℕ} {F 
   intro x y
   have hcompl : fePSp_selfDual_unitaryBlockExtensionCompl e y = (1 - e) *ᵥ y := by
     rw [fePSp_selfDual_unitaryBlockExtensionCompl, LinearMap.sub_apply, LinearMap.id_apply,
-      Matrix.toLin'_apply e y, Matrix.sub_mulVec, Matrix.one_mulVec]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply e y, Matrix.sub_mulVec, Matrix.one_mulVec]
   have hblock : fePSp_selfDual_unitaryBlockExtensionBlockMap eW g x =
       e *ᵥ fePSp_selfDual_unitaryBlockExtensionBlockMap eW g x := by
     simp only [fePSp_selfDual_unitaryBlockExtensionBlockMap, LinearMap.comp_apply,
       LinearMap.coe_restrictScalars]
-    rw [← Matrix.toLin'_apply, ← fePSp_dualPair_blockRestrict_mulE_coe,
+    rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', ← fePSp_dualPair_blockRestrict_mulE_coe,
       fePSp_selfDual_unitaryBlockExtension_mulE_subtype he.2.1 eW
         ((eW : W →ₗ[F] LinearMap.range (Matrix.toLin' e))
           ((g : W →ₗ[K] W) ((eW.symm : LinearMap.range (Matrix.toLin' e) →ₗ[F] W)
@@ -4500,12 +4440,12 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_compl_block {n : ℕ} {F 
   intro x y
   have hcompl : fePSp_selfDual_unitaryBlockExtensionCompl e x = (1 - e) *ᵥ x := by
     rw [fePSp_selfDual_unitaryBlockExtensionCompl, LinearMap.sub_apply, LinearMap.id_apply,
-      Matrix.toLin'_apply e x, Matrix.sub_mulVec, Matrix.one_mulVec]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply e x, Matrix.sub_mulVec, Matrix.one_mulVec]
   have hblock : fePSp_selfDual_unitaryBlockExtensionBlockMap eW g y =
       e *ᵥ fePSp_selfDual_unitaryBlockExtensionBlockMap eW g y := by
     simp only [fePSp_selfDual_unitaryBlockExtensionBlockMap, LinearMap.comp_apply,
       LinearMap.coe_restrictScalars]
-    rw [← Matrix.toLin'_apply, ← fePSp_dualPair_blockRestrict_mulE_coe,
+    rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', ← fePSp_dualPair_blockRestrict_mulE_coe,
       fePSp_selfDual_unitaryBlockExtension_mulE_subtype he.2.1 eW
         ((eW : W →ₗ[F] LinearMap.range (Matrix.toLin' e))
           ((g : W →ₗ[K] W) ((eW.symm : LinearMap.range (Matrix.toLin' e) →ₗ[F] W)
@@ -4569,14 +4509,14 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_compl_compl {n : ℕ} {F 
       fePSp_selfDual_unitaryBlockExtensionCompl e z = (1 - e) *ᵥ z := by
     intro z
     rw [fePSp_selfDual_unitaryBlockExtensionCompl, LinearMap.sub_apply, LinearMap.id_apply,
-      Matrix.toLin'_apply e z, Matrix.sub_mulVec, Matrix.one_mulVec]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply e z, Matrix.sub_mulVec, Matrix.one_mulVec]
   have hS : ∀ z : (Fin n ⊕ Fin n) → F,
       (LinearMap.range (Matrix.toLin' e)).subtype
         (fePSp_dualPair_blockRestrict_mulE (n := n) (F := F) (e := e) z) = e *ᵥ z := by
     intro z
     change (fePSp_dualPair_blockRestrict_mulE (n := n) (F := F) (e := e) z :
       (Fin n ⊕ Fin n) → F) = e *ᵥ z
-    rw [fePSp_dualPair_blockRestrict_mulE_coe, Matrix.toLin'_apply e z]
+    rw [fePSp_dualPair_blockRestrict_mulE_coe, Matrix.toLin'_apply', Matrix.mulVecLin_apply e z]
   have h1 : (e *ᵥ x) ⬝ᵥ (fePSp_G n F *ᵥ y) =
       x ⬝ᵥ (fePSp_G n F *ᵥ (e *ᵥ y)) :=
     fePSp_selfDual_unitaryBlockExtensionUnit_e_adjoint hadj x y
@@ -4624,8 +4564,9 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_preservesB {n : ℕ} {F :
     change Matrix.toLin' (fePSp_selfDual_unitaryBlockExtensionMatrix eW g) =
       fePSp_selfDual_unitaryBlockExtensionBlockMap eW g +
         fePSp_selfDual_unitaryBlockExtensionCompl e
-    rw [fePSp_selfDual_unitaryBlockExtensionMatrix, map_add, Matrix.toLin'_toMatrix', map_sub,
-      Matrix.toLin'_one]
+    rw [fePSp_selfDual_unitaryBlockExtensionMatrix, map_add, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', map_sub,
+      Matrix.toLin'_apply' (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F),
+      Matrix.mulVecLin_one]
     rfl
   intro x y
   rw [hto]
@@ -4644,11 +4585,6 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_apply_eq_dot {n : ℕ} {F
     (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (i j : Fin n ⊕ Fin n) :
     A i j = (Pi.single i 1) ⬝ᵥ (A *ᵥ Pi.single j 1) := by
   simp [single_dotProduct]
-
-private lemma fePSp_selfDual_unitaryBlockExtensionUnit_dot_transpose {n : ℕ} {F : Type} [Field F]
-    (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (x y : (Fin n ⊕ Fin n) → F) :
-    (A *ᵥ x) ⬝ᵥ y = x ⬝ᵥ (Matrix.transpose A *ᵥ y) := by
-  rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_comm]
 
 private lemma fePSp_selfDual_unitaryBlockExtensionUnit_memStatedSp {n : ℕ} {F : Type} [Field F]
     [CharP F 2] {S : Set (GL (Fin n ⊕ Fin n) F)}
@@ -4672,12 +4608,12 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_memStatedSp {n : ℕ} {F 
   intro i j
   have hpres := fePSp_selfDual_unitaryBlockExtensionUnit_preservesB he hadj W eW β hSpec g hg
     (Pi.single i 1) (Pi.single j 1)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at hpres
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at hpres
   change (Matrix.transpose M * fePSp_G n F * M) i j = fePSp_G n F i j
   rw [fePSp_selfDual_unitaryBlockExtensionUnit_apply_eq_dot (Matrix.transpose M * fePSp_G n F * M) i
       j]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-  rw [← fePSp_selfDual_unitaryBlockExtensionUnit_dot_transpose]
+  rw [← sDot_mulVec_left]
   rw [fePSp_selfDual_unitaryBlockExtensionUnit_apply_eq_dot (fePSp_G n F) i j]
   exact hpres
 
@@ -4693,7 +4629,7 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_e_comm_s {n : ℕ} {F : T
     (s : GL (Fin n ⊕ Fin n) F) (hs : s ∈ S) :
     e * (s : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
       (s : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * e :=
-  fePSp_adjoin_comm hS he.1 (fePSp_selfDual_unitaryBlockExtensionUnit_adjoin_mem hs)
+  o5b_adjoin_comm hS he.1 (fePSp_selfDual_unitaryBlockExtensionUnit_adjoin_mem hs)
 
 private lemma fePSp_selfDual_unitaryBlockExtensionUnit_mulE_comm {n : ℕ} {F : Type}
     [Field F]
@@ -4708,7 +4644,7 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_mulE_comm {n : ℕ} {F : 
           (F := F) (e := e) x : (Fin n ⊕ Fin n) → F) := by
   intro x
   rw [fePSp_dualPair_blockRestrict_mulE_coe, fePSp_dualPair_blockRestrict_mulE_coe,
-    Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   rw [fePSp_selfDual_unitaryBlockExtensionUnit_e_comm_s hS he s hs]
 
 private lemma fePSp_selfDual_unitaryBlockExtensionUnit_eW_symm_apply {n : ℕ} {F : Type} [Field F]
@@ -4864,7 +4800,7 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_compl_comm {n : ℕ} {F :
           fePSp_selfDual_unitaryBlockExtensionCompl e x := by
   intro x
   simp only [fePSp_selfDual_unitaryBlockExtensionCompl, LinearMap.sub_apply, LinearMap.id_apply]
-  rw [Matrix.toLin'_apply e (s *ᵥ x), Matrix.toLin'_apply e x, Matrix.mulVec_sub,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply e (s *ᵥ x), Matrix.mulVecLin_apply e x, Matrix.mulVec_sub,
     Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
     fePSp_selfDual_unitaryBlockExtensionUnit_e_comm_s hS he s hs]
 
@@ -4886,23 +4822,24 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_comm {n : ℕ} {F : Type}
       s * (fePSp_selfDual_unitaryBlockExtensionUnit he.2.1 eW g : GL (Fin n ⊕ Fin n) F) := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul]
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+  apply Matrix.mulVecLin_injective
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
   apply LinearMap.ext
   intro x
   rw [LinearMap.comp_apply, LinearMap.comp_apply]
-  have hto : Matrix.toLin' ((fePSp_selfDual_unitaryBlockExtensionUnit he.2.1 eW g :
+  have hto : Matrix.mulVecLin ((fePSp_selfDual_unitaryBlockExtensionUnit he.2.1 eW g :
         GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
       fePSp_selfDual_unitaryBlockExtensionBlockMap eW g +
         fePSp_selfDual_unitaryBlockExtensionCompl e := by
     change Matrix.toLin' (fePSp_selfDual_unitaryBlockExtensionMatrix eW g) =
       fePSp_selfDual_unitaryBlockExtensionBlockMap eW g +
         fePSp_selfDual_unitaryBlockExtensionCompl e
-    rw [fePSp_selfDual_unitaryBlockExtensionMatrix, map_add, Matrix.toLin'_toMatrix', map_sub,
-      Matrix.toLin'_one]
+    rw [fePSp_selfDual_unitaryBlockExtensionMatrix, map_add, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', map_sub,
+      Matrix.toLin'_apply' (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F),
+      Matrix.mulVecLin_one]
     rfl
   rw [hto]
-  simp only [Matrix.toLin'_apply, LinearMap.add_apply]
+  simp only [Matrix.mulVecLin_apply, LinearMap.add_apply]
   rw [Matrix.mulVec_add,
     fePSp_selfDual_unitaryBlockExtensionUnit_blockMap_comm hS he W eW π hact g s hs x,
     fePSp_selfDual_unitaryBlockExtensionUnit_compl_comm hS he s hs x]
@@ -4932,7 +4869,7 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_mulE_comp_one_sub {n : �
   intro x
   apply Subtype.ext
   show e *ᵥ (x - Matrix.toLin' e x) = 0
-  rw [Matrix.toLin'_apply, Matrix.mulVec_sub, Matrix.mulVec_mulVec, show e * e = e from he,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_sub, Matrix.mulVec_mulVec, show e * e = e from he,
     sub_self]
 
 private lemma fePSp_selfDual_unitaryBlockExtensionUnit_blockMap_comp_one_sub {n : ℕ} {F : Type}
@@ -4945,13 +4882,13 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_blockMap_comp_one_sub {n 
   intro x
   simp only [fePSp_selfDual_unitaryBlockExtensionBlockMap, LinearMap.comp_apply,
     fePSp_selfDual_unitaryBlockExtensionUnit_mulE_comp_one_sub he x]
-  simp
+  simp [-Matrix.toLin'_apply']
 
 private lemma fePSp_selfDual_unitaryBlockExtensionUnit_toLin_one_sub_e {n : ℕ} {F : Type}
     [Field F] {e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F} :
     Matrix.toLin' (1 - e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
       LinearMap.id - Matrix.toLin' e := by
-  rw [map_sub, Matrix.toLin'_one]
+  rw [map_sub, Matrix.toLin'_apply', Matrix.mulVecLin_one]
 
 private lemma fePSp_selfDual_unitaryBlockExtensionUnit_toMatrix_block_zero {n : ℕ} {F : Type}
     [Field F] {e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F}
@@ -4965,7 +4902,7 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_toMatrix_block_zero {n : 
       (1 - e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)) =
       (fePSp_selfDual_unitaryBlockExtensionBlockMap eW g).comp (LinearMap.id - Matrix.toLin' e) :=
           by
-    rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix',
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', ← Matrix.toLin'_apply',
       fePSp_selfDual_unitaryBlockExtensionUnit_toLin_one_sub_e]
   have hR : Matrix.toLin' (0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) = 0 := map_zero _
   rw [hL, hR]
@@ -5036,8 +4973,9 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_toLin_unit {n : ℕ} {F :
   change Matrix.toLin' (fePSp_selfDual_unitaryBlockExtensionMatrix eW g) =
     fePSp_selfDual_unitaryBlockExtensionBlockMap eW g +
       fePSp_selfDual_unitaryBlockExtensionCompl e
-  rw [fePSp_selfDual_unitaryBlockExtensionMatrix, map_add, Matrix.toLin'_toMatrix', map_sub,
-    Matrix.toLin'_one]
+  rw [fePSp_selfDual_unitaryBlockExtensionMatrix, map_add, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', map_sub,
+    Matrix.toLin'_apply' (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F),
+    Matrix.mulVecLin_one]
   rfl
 
 private lemma fePSp_selfDual_unitaryBlockExtensionUnit_compl_eW {n : ℕ} {F : Type} [Field F]
@@ -5047,8 +4985,9 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_compl_eW {n : ℕ} {F : T
     ∀ w : W, (fePSp_selfDual_unitaryBlockExtensionCompl e
       ((eW w)) : (Fin n ⊕ Fin n) → F) = 0 := by
   intro w
-  rw [fePSp_selfDual_unitaryBlockExtensionCompl, LinearMap.sub_apply, LinearMap.id_apply,
-    Matrix.toLin'_apply e (eW w), sub_eq_zero]
+  rw [fePSp_selfDual_unitaryBlockExtensionCompl, LinearMap.sub_apply, LinearMap.id_apply]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+  rw [sub_eq_zero]
   exact (congrArg Subtype.val (fePSp_selfDual_unitaryBlockExtension_mulE_subtype he eW
     (eW w))).symm
 
@@ -5098,7 +5037,7 @@ private lemma fePSp_selfDual_unitaryBlockExtensionUnit_unit_val_eW {n : ℕ} {F 
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ (eW w : (Fin n ⊕ Fin n) → F) =
       (eW (g w) : (Fin n ⊕ Fin n) → F) := by
   intro w
-  rw [← Matrix.toLin'_apply,
+  rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply',
     fePSp_selfDual_unitaryBlockExtensionUnit_toLin_unit (K := K) he.2.1 eW g, LinearMap.add_apply,
     fePSp_selfDual_unitaryBlockExtensionUnit_compl_eW he.2.1 eW w,
     fePSp_selfDual_unitaryBlockExtensionUnit_blockMap_eW he W eW g w, add_zero]
@@ -5290,11 +5229,6 @@ private lemma fePSp_selfDual_unitaryBlockIsometryHeldGU_orthonormalBasis {n : �
       ∀ i j : Fin m', β (b i) (b j) = if i = j then (1 : K) else 0 :=
   fePSp_selfDual_unitaryBlockIsometryOrthonormalBasis hW σ hσ2 hσne β hsym
     ⟨hβ.2.1, hβ.2.2.1, hβ.2.2.2.1, hβ.2.2.2.2.1, hβ.2.2.2.2.2⟩
-
-private theorem fePSp_selfDual_unitaryBlockIsometryHeldGU_tau {K : Type} [Field K] (σ : K ≃+* K)
-    (hσ2 : σ ^ 2 = 1) : ∀ x : K, σ (σ x) = x := fun x => by
-  have h := congrArg (fun e : K ≃+* K => e x) hσ2
-  simpa [pow_two] using h
 
 private lemma fePSp_selfDual_unitaryBlockIsometryHeldGU_mulVec_repr_self {K : Type} [Field K]
     {W : Type} [AddCommGroup W] [Module K W] {m' : ℕ}
@@ -5499,7 +5433,7 @@ private lemma fePSp_selfDual_unitaryBlockIsometryHeldGU_range_le {n : ℕ} {F : 
     (hb : ∀ i j : Fin m', β (b i) (b j) = if i = j then (1 : K) else 0) :
     ∀ A ∈ f.range.map (fePSp_selfDual_unitaryBlockMatrixEquiv b).toMonoidHom,
       A ∈ CFSG.LieType.SemisimpleCentralizers.Held.heldGU m' K σ
-          (fePSp_selfDual_unitaryBlockIsometryHeldGU_tau σ hσ2) := by
+          (ringEquiv_apply_apply_of_sq_eq_one σ hσ2) := by
   intro A hA
   obtain ⟨φ, hφ, rfl⟩ := Submonoid.mem_map.mp hA
   obtain ⟨g, rfl⟩ := hφ
@@ -5568,7 +5502,7 @@ private lemma fePSp_selfDual_unitaryBlockIsometryHeldGU_le_range_isometry {n : �
     (b : Module.Basis (Fin m') K W)
     (hb : ∀ i j : Fin m', β (b i) (b j) = if i = j then (1 : K) else 0) :
     ∀ A ∈ CFSG.LieType.SemisimpleCentralizers.Held.heldGU m' K σ
-        (fePSp_selfDual_unitaryBlockIsometryHeldGU_tau σ hσ2),
+        (ringEquiv_apply_apply_of_sq_eq_one σ hσ2),
       ∀ w1 w2 : W, β (((fePSp_selfDual_unitaryBlockMatrixEquiv b).symm A) w1)
           (((fePSp_selfDual_unitaryBlockMatrixEquiv b).symm A) w2) = β w1 w2 := by
   intro A hA w1 w2
@@ -5644,7 +5578,7 @@ private lemma fePSp_selfDual_unitaryBlockIsometryHeldGU_le_range_mem {n : ℕ} {
     (hb : ∀ i j : Fin m', β (b i) (b j) = if i = j then (1 : K) else 0)
     (hext : ∀ g : W ≃ₗ[K] W, (∀ w1 w2 : W, β (g w1) (g w2) = β w1 w2) → g ∈ f.range) :
     ∀ A ∈ CFSG.LieType.SemisimpleCentralizers.Held.heldGU m' K σ
-        (fePSp_selfDual_unitaryBlockIsometryHeldGU_tau σ hσ2),
+        (ringEquiv_apply_apply_of_sq_eq_one σ hσ2),
       ((fePSp_selfDual_unitaryBlockMatrixEquiv b).symm A) ∈ f.range := by
   intro A hA
   exact hext _
@@ -5670,7 +5604,7 @@ private lemma fePSp_selfDual_unitaryBlockIsometryHeldGU_le_range {n : ℕ} {F : 
     (hb : ∀ i j : Fin m', β (b i) (b j) = if i = j then (1 : K) else 0)
     (hext : ∀ g : W ≃ₗ[K] W, (∀ w1 w2 : W, β (g w1) (g w2) = β w1 w2) → g ∈ f.range) :
     ∀ A ∈ CFSG.LieType.SemisimpleCentralizers.Held.heldGU m' K σ
-        (fePSp_selfDual_unitaryBlockIsometryHeldGU_tau σ hσ2),
+        (ringEquiv_apply_apply_of_sq_eq_one σ hσ2),
       A ∈ f.range.map (fePSp_selfDual_unitaryBlockMatrixEquiv b).toMonoidHom := by
   intro A hA
   rw [← MulEquiv.apply_symm_apply (fePSp_selfDual_unitaryBlockMatrixEquiv b) A]
@@ -5708,7 +5642,7 @@ private lemma fePSp_selfDual_unitaryBlockIsometryHeldGU {n : ℕ} {F : Type} [Fi
   refine ⟨b, ?_⟩
   have hEq : f.range.map (fePSp_selfDual_unitaryBlockMatrixEquiv b).toMonoidHom =
       CFSG.LieType.SemisimpleCentralizers.Held.heldGU m' K σ
-        (fePSp_selfDual_unitaryBlockIsometryHeldGU_tau σ hσ2) := by
+        (ringEquiv_apply_apply_of_sq_eq_one σ hσ2) := by
     apply le_antisymm
     · intro A hA
       exact fePSp_selfDual_unitaryBlockIsometryHeldGU_range_le σ hσ2 m' W f β hβ b hb A hA
@@ -5739,7 +5673,7 @@ private lemma fePSp_selfDual_unitaryBlockIsometryRankBound {n : ℕ} {F : Type} 
     intro h
     apply hv
     have hv' := congrArg (fun w => (eW w : (Fin n ⊕ Fin n) → F)) h
-    simpa [w] using hv'
+    simpa [w, -Matrix.toLin'_apply'] using hv'
   have hpos : 0 < Module.finrank K W := Module.finrank_pos_iff_exists_ne_zero.mpr ⟨w, hw⟩
   omega
 
@@ -5852,7 +5786,7 @@ private lemma fePSp_selfDual_unitaryBlockHeldGUModel {n : ℕ} {F : Type} [Field
 section
 open CFSG.LieType.SemisimpleCentralizers.Held (heldGU heldSU)
 
-private lemma fePSp_selfDual_unitaryBlockHeldGUCommutator {f : ℕ} {K : Type} [Field K] [Finite K] {l
+public lemma fePSp_selfDual_unitaryBlockHeldGUCommutator {f : ℕ} {K : Type} [Field K] [Finite K] {l
     : ℕ}
     (hK : Nat.card K = (2 ^ (l * f)) ^ 2)
     (σ : K ≃+* K) (hσ2 : σ ^ 2 = 1) (hσne : σ ≠ 1)
@@ -5885,8 +5819,8 @@ private lemma fePSp_selfDual_unitaryBlockHeldGUCommutator {f : ℕ} {K : Type} [
       · rw [CFSG.LieType.SemisimpleCentralizers.Held.hct_heldSU_eq_statedSU (a := 1)
           (Q := 2 ^ (l * f)) (M := K) (τ := σ) (hτ := hτ) hτQ]
         have : Subsingleton ↥(CFSG.Open.StatedSL 1 K) :=
-          CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one
-            (K := K) (d := 1) (by norm_num)
+          LocalAnalysis.UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one
+            (K := K) (n := 1) (by norm_num)
         refine Group.isPerfect_def.mpr (le_antisymm le_top ?_)
         intro x _
         have hx : x = 1 := by
@@ -5909,7 +5843,7 @@ private lemma fePSp_selfDual_unitaryBlockHeldGUCommutator {f : ℕ} {K : Type} [
           omega)
   have hcomm : ⁅(heldGU m' K σ hτ : Subgroup (GL (Fin m') K)), heldGU m' K σ hτ⁆ =
       heldSU m' K σ hτ :=
-    CFSG.StandardType.GGNbrLSideKit.commutator_heldGU_eq_heldSU_of_isPerfect (r := m') (E := K)
+    LocalAnalysis.GLTheoremA.K1419.commutator_heldGU_eq_of_perfect (r := m') (E := K)
       (τ := σ) (hτ := hτ) hperf
   have hSUeq : heldSU m' K σ hτ = CFSG.Open.StatedSU m' (2 ^ (l * f)) K :=
     CFSG.LieType.SemisimpleCentralizers.Held.hct_heldSU_eq_statedSU (a := m') (Q := 2 ^ (l * f))
@@ -5940,18 +5874,6 @@ private lemma fePSp_selfDual_unitaryBlockHeldGUCommutator {f : ℕ} {K : Type} [
   exact ⟨(MulEquiv.subgroupCongr hSUeq).symm.trans (tG.symm.trans (e1.symm.trans cA))⟩
 
 end
-
-private lemma fePSp_selfDual_unitaryBlockCommutator {f : ℕ}
-    {K : Type} [Field K] [Finite K] {l : ℕ}
-    (hK : Nat.card K = (2 ^ (l * f)) ^ 2)
-    (σ : K ≃+* K) (hσ2 : σ ^ 2 = 1) (hσne : σ ≠ 1)
-    (m' : ℕ) (H : Subgroup (GL (Fin m') K)) (hm' : 1 ≤ m') (hq : 4 ≤ 2 ^ (l * f))
-    (hGU : Nonempty (↥H ≃* ↥(CFSG.LieType.SemisimpleCentralizers.Held.heldGU m' K σ
-      (fun x => by
-        have h := congrArg (fun e : K ≃+* K => e x) hσ2
-        simpa [pow_two] using h)))) :
-    Nonempty (CFSG.Open.StatedSU m' (2 ^ (l * f)) K ≃* ↥(⁅H, H⁆)) := by
-  exact fePSp_selfDual_unitaryBlockHeldGUCommutator (K := K) hK σ hσ2 hσne m' H hm' hq hGU
 
 private lemma fePSp_selfDual_unitaryBlockGroupSU {n f : ℕ} {F : Type} [Field F] [Finite F]
     [CharP F 2] {S : Set (GL (Fin n ⊕ Fin n) F)}
@@ -5994,7 +5916,7 @@ private lemma fePSp_selfDual_unitaryBlockGroupSU {n f : ℕ} {F : Type} [Field F
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (l * f) := Nat.pow_le_pow_right (by norm_num) hlf
   exact ⟨m', H, hm', hG,
-    fePSp_selfDual_unitaryBlockCommutator (K := K) hK σ hσ2 hσne m' H hm' hq hGU⟩
+    fePSp_selfDual_unitaryBlockHeldGUCommutator (K := K) hK σ hσ2 hσne m' H hm' hq hGU⟩
 
 private lemma fePSp_selfDual_commutatorIso_hU {n f : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
     (hc : Nat.card F = 2 ^ f) {S : Set (GL (Fin n ⊕ Fin n) F)}
@@ -6080,8 +6002,8 @@ private lemma fePSp_statedSU_isQuasisimple {q m : ℕ} {K : Type} [Field K] [Fin
     obtain ⟨e⟩ := CFSG.RankThree.SubgroupLists.nonempty_sl2_mulEquiv_statedSU_two
       (K := K) (r := p) (f := k) hK'
     rw [hqk]
-    refine CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm ?_
-    refine CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    refine Open.IsQuasisimple.of_mulEquiv e.symm ?_
+    refine Open.IsQuasisimple.of_mulEquiv
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2
         (CFSG.LieType.Steinberg.fixedSubfield K p k)) ?_
     exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isQuasisimple_statedSL
@@ -6189,7 +6111,7 @@ private lemma fePSp_selfDual_unitaryComponentModel {n f : ℕ} {F : Type} [Field
   let M : Subgroup ↥(CFSG.Open.StatedSp n F) := ⁅G, G⁆
   have hMq : CFSG.Open.IsQuasisimple ↥M := by
     obtain ⟨eU⟩ := hU
-    exact CFSG.ComponentClassification.Components.quasisimple_of_equiv eU.symm
+    exact Open.IsQuasisimple.of_mulEquiv eU.symm
       (fePSp_statedSU_isQuasisimple (K := K) (q := 2 ^ (l * f)) (m := m') hm' hq hK)
   have hJeq : J' = M :=
     fePSp_eq_of_isComponentOf (show CFSG.Assembly.IsComponentOf J' M from hJε) hMq
@@ -6219,13 +6141,13 @@ private lemma fePSp_selfDual_unitaryComponentModel {n f : ℕ} {F : Type} [Field
     QuotientGroup.quotientMulEquivOfEq
       (fePSp_statedSU_center_eq_scalars (K := K) (f := l * f) (m := m') hm' hq hK)
   obtain ⟨e2⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv eU.symm
+    psimple_equiv eU.symm
   exact ⟨e1.symm.trans (e2.trans e3)⟩
 
 private lemma fePSp_statedSU_subsingleton_of_le_one {q : ℕ} {K : Type} [Field K] {m' : ℕ}
     (hm : m' ≤ 1) : Subsingleton (CFSG.Open.StatedSU m' q K) := by
   have : Subsingleton ↥(CFSG.Open.StatedSL m' K) :=
-    CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one (K := K) hm
+    LocalAnalysis.UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one (K := K) hm
   refine ⟨fun a b => Subtype.ext ?_⟩
   have h1 : (⟨a.1, CFSG.Open.StatedAPI.statedSU_le_statedSL m' q K a.2⟩ :
       ↥(CFSG.Open.StatedSL m' K)) =
@@ -6404,7 +6326,7 @@ theorem ggSixLSevenFieldExtCase_PSp (n f : ℕ) (F : Type) [Field F]
     exact hc
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hchar : CharP F 2 := charP_of_card_eq_prime_pow (p := 2) (f := f) hcard
-  have hf : 1 ≤ f := fePSp_one_le_f hc
+  have hf : 1 ≤ f := one_le_of_card_field hc
   rcases hdeg with ⟨heq, hd⟩ | ⟨hne, hd⟩
   · exact fePSp_selfDual_case n f F hc ψ hψ S hSU hS hodd hε hJε he heq hd
   · exact fePSp_dualPair_case n f F hc hf ψ hψ S hSU hS hodd hε hJε he heε hne hd

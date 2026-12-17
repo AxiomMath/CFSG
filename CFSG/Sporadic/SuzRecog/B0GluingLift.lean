@@ -35,7 +35,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -48,7 +47,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -57,7 +55,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -69,11 +66,11 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.Sporadic.SuzRecog.C1ModelCent
 public import CFSG.Sporadic.SuzRecog.ChartGluing
-public import Certificates.Certificate15088Base
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Sporadic.SuzOddCore.InvCentralizers
 
 public section
 
@@ -156,18 +153,6 @@ section Identities
 
 variable {P : Type*} [Group P]
 
-theorem conj_mem_centralizer {S : Subgroup P} {c g : P} (hc : c ∈ normalizer (S : Set P))
-    (hg : g ∈ centralizer (S : Set P)) : c * g * c⁻¹ ∈ centralizer (S : Set P) := by
-  rw [mem_centralizer_iff]
-  intro s hs
-  have hs' : c⁻¹ * s * c ∈ S := by
-    have := (mem_normalizer_iff.1 (inv_mem hc) s).1 hs
-    rwa [inv_inv] at this
-  have e := mem_centralizer_iff.1 hg _ hs'
-  calc s * (c * g * c⁻¹) = c * ((c⁻¹ * s * c) * g) * c⁻¹ := by group
-    _ = c * (g * (c⁻¹ * s * c)) * c⁻¹ := by rw [e]
-    _ = c * g * c⁻¹ * s := by group
-
 theorem conj_commute_of_inverts {t x r : P} (ht : t * r * t⁻¹ = r⁻¹) (hx : Commute x r) :
     Commute (t * x * t⁻¹) r := by
   have ht' : t * r⁻¹ * t⁻¹ = r := by
@@ -179,13 +164,6 @@ theorem conj_commute_of_inverts {t x r : P} (ht : t * r * t⁻¹ = r⁻¹) (hx :
     _ = t * (r⁻¹ * x) * t⁻¹ := by rw [hxi.eq]
     _ = t * r⁻¹ * t⁻¹ * (t * x * t⁻¹) := by group
     _ = r * (t * x * t⁻¹) := by rw [ht']
-
-theorem conj_mul_conj (t a b : P) : t * (a * b) * t⁻¹ = (t * a * t⁻¹) * (t * b * t⁻¹) := by
-  group
-
-theorem conj_conj_of_mul_self {t h : P} (ht : t * t = 1) : t * (t * h * t⁻¹) * t⁻¹ = h := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  rw [hti, ← mul_assoc, ← mul_assoc, ht, one_mul, mul_assoc, ht, mul_one]
 
 theorem mul_mul_conj_of_mul_self {t a b : P} (ht : t * t = 1) :
     a * t * (t * b * t) = a * b * t := by
@@ -209,7 +187,7 @@ local notation "τ₀" => C1Model.tau0
 
 theorem tau0_conj_mem_J0 {x : Equiv.Perm (Fin 1782)} (hx : x ∈ C1Model.J0) :
     τ₀ * x * τ₀⁻¹ ∈ C1Model.J0 := by
-  have hC := conj_mem_centralizer (mem_inf.1 C1Model.tau0_mem_B0).2
+  have hC := conj_mem_centralizer_of_mem_normalizer (mem_inf.1 C1Model.tau0_mem_B0).2
     (C1Model.J0_le_centralizer_R0 hx)
   have hρ : Commute (τ₀ * x * τ₀⁻¹) Model.rho1 :=
     conj_commute_of_inverts C1Model.tau0_conj_rho1 (C1Model.mem_J0_iff.1 hx).2.2.1
@@ -225,11 +203,11 @@ theorem tau0_mem_normalizer_J0 :
   intro h
   refine ⟨fun hh => tau0_conj_mem_J0 hh, fun hh => ?_⟩
   have := tau0_conj_mem_J0 hh
-  rwa [conj_conj_of_mul_self C1Model.tau0_mul_self] at this
+  rwa [gconj_cancel C1Model.tau0_mul_self] at this
 
 theorem tau0_conj_mem_A40 {x : Equiv.Perm (Fin 1782)} (hx : x ∈ C1Model.A40) :
     τ₀ * x * τ₀⁻¹ ∈ C1Model.A40 :=
-  mem_inf.2 ⟨conj_mem_centralizer tau0_mem_normalizer_J0 (mem_inf.1 hx).1,
+  mem_inf.2 ⟨conj_mem_centralizer_of_mem_normalizer tau0_mem_normalizer_J0 (mem_inf.1 hx).1,
     mul_mem (mul_mem ModelGroups.tau0_mem_suzM (mem_inf.1 hx).2)
       (inv_mem ModelGroups.tau0_mem_suzM)⟩
 
@@ -275,7 +253,7 @@ theorem tauN_conj_mulMap (p : ↥C1Model.J0 × ↥C1Model.A40) :
   apply Subtype.ext
   show τ₀ * ((p.1 : Equiv.Perm (Fin 1782)) * p.2) * τ₀⁻¹ =
     (τ₀ * p.1 * τ₀⁻¹) * (τ₀ * p.2 * τ₀⁻¹)
-  exact conj_mul_conj _ _ _
+  exact aux_conj_mul _ _ _
 
 theorem tauN_conj_mem_range {k : ↥Model.NR0} (hk : k ∈ mulMap.range) :
     tauN * k * tauN⁻¹ ∈ mulMap.range := by

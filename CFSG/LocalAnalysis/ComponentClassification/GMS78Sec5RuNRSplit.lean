@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNRAct
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -55,12 +57,10 @@ theorem kTil_le_normalizer (hM : Sec3.SzR.MaskCoords L T R μ ν)
   rintro _ ⟨n, -, rfl⟩
   exact n.2
 
-theorem A_le_R (hM : Sec3.SzR.MaskCoords L T R μ ν) : gmsA L T ≤ R := hM.le
-
 theorem A_le_kTil (hM : Sec3.SzR.MaskCoords L T R μ ν) (hS : Sec3.SzR.SModel L T R μ ν false Φ)
     (c : MulAut RuR) : gmsA L T ≤ kTil hM hS c := by
   intro a ha
-  have haN : a ∈ normalizer (R : Set G) := le_normalizer (A_le_R hM ha)
+  have haN : a ∈ normalizer (R : Set G) := le_normalizer (Sec3.SzR.MaskCoords.le hM ha)
   refine (mem_kTil_iff hM hS c a).mpr ⟨haN, ?_⟩
   rw [actN_eq_one_of_mem_A hM hS ⟨a, haN⟩ ha]
   exact one_mem _
@@ -94,7 +94,7 @@ theorem eq_one_of_mem_kConj (hM : Sec3.SzR.MaskCoords L T R μ ν)
 theorem kTil_inf_R (hM : Sec3.SzR.MaskCoords L T R μ ν) (hS : Sec3.SzR.SModel L T R μ ν false Φ)
     (hNC : normalizer (R : Set G) ⊓ centralizer (gmsA L T : Set G) = R) {c : MulAut RuR}
     (hc : ConjData hM hS c) : kTil hM hS c ⊓ R = gmsA L T := by
-  refine le_antisymm (fun g hg => ?_) (le_inf (A_le_kTil hM hS c) (A_le_R hM))
+  refine le_antisymm (fun g hg => ?_) (le_inf (A_le_kTil hM hS c) (Sec3.SzR.MaskCoords.le hM))
   obtain ⟨⟨hgN, hgK⟩, hgR⟩ := And.intro ((mem_kTil_iff hM hS c g).mp hg.1) hg.2
   have hfix : ∀ t, actN hM hS ⟨g, hgN⟩ ⟨0, t⟩ = ⟨0, t⟩ := by
     intro t
@@ -145,9 +145,9 @@ theorem map_thetaR_A1R (hM : Sec3.SzR.MaskCoords L T R μ ν)
     exact (thetaR_A1 hS y.t).1
   · obtain ⟨y, hy⟩ : a ∈ (thetaR hS).range := by
       rw [range_thetaR hM hS]
-      exact A_le_R hM ha
+      exact Sec3.SzR.MaskCoords.le hM ha
     refine ⟨y, ?_, hy⟩
-    have h := (hM.ker a (A_le_R hM ha)).mpr ha
+    have h := (hM.ker a (Sec3.SzR.MaskCoords.le hM ha)).mpr ha
     rw [← hy, μ_thetaR hS y] at h
     exact Fin.ext h
 
@@ -165,7 +165,7 @@ theorem card_kTil (hM : Sec3.SzR.MaskCoords L T R μ ν) (hS : Sec3.SzR.SModel L
     (hNC : normalizer (R : Set G) ⊓ centralizer (gmsA L T : Set G) = R)
     (hidx : R.relIndex (normalizer (R : Set G)) = 168) (hcardR : Nat.card R = 2048)
     {c : MulAut RuR} (hc : ConjData hM hS c) : Nat.card (kTil hM hS c) = 1344 := by
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := R) (B := kTil hM hS c) (kTil_le_normalizer hM hS c)
   rw [sup_comm, kTil_sup_R hM hS hNC hc, inf_comm, kTil_inf_R hM hS hNC hc,
     card_normalizer hidx hcardR, card_A hM hS, hcardR] at h
@@ -186,15 +186,15 @@ theorem exists_compl [Finite G] (hM : Sec3.SzR.MaskCoords L T R μ ν)
     rw [mem_subgroupOf] at ha ⊢
     exact hM.normA g (kTil_le_normalizer hM hS c g.2) a ha⟩
   have hVAc : IsMulCommutative VA := ⟨⟨fun a b => Subtype.ext (Subtype.ext
-    (hM.central _ (A_le_R hM (mem_subgroupOf.mp a.2)) _ (mem_subgroupOf.mp b.2)))⟩⟩
+    (hM.central _ (Sec3.SzR.MaskCoords.le hM (mem_subgroupOf.mp a.2)) _ (mem_subgroupOf.mp b.2)))⟩⟩
   have hcardVA : Nat.card VA = 8 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hAK).toEquiv, card_A hM hS]
   have hVAp : IsPGroup 2 VA := IsPGroup.of_card (n := 3) (by rw [hcardVA]; norm_num)
   have hinfAD : gmsA L T ⊓ dSub hS = ⊥ := eq_bot_iff.mpr fun g hg => by
-    have h : g ∈ dSub hS ⊓ R := ⟨hg.2, A_le_R hM hg.1⟩
+    have h : g ∈ dSub hS ⊓ R := ⟨hg.2, Sec3.SzR.MaskCoords.le hM hg.1⟩
     rwa [dSub_inf_R hM hS] at h
   have hcardDA : Nat.card (gmsA L T ⊔ dSub hS : Subgroup G) = 64 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := gmsA L T) (B := dSub hS) ((dSub_le_normalizer hS).trans (normalizer_R_le hM))
     rw [hinfAD, Subgroup.card_bot, card_A hM hS, card_dSub hS] at h
     omega
@@ -235,7 +235,7 @@ theorem exists_compl [Finite G] (hM : Sec3.SzR.MaskCoords L T R μ ν)
     rw [mem_bot, h]
     rfl
   · rw [Subgroup.card_map_of_injective Kt.subtype_injective]
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_normal K₂ VA
+    have h := card_sup_mul_card_inf_of_normal' K₂ VA
     rw [sup_comm, hK₂s, inf_comm, hK₂i, Subgroup.card_bot, Subgroup.card_top, hcardKt,
       hcardVA] at h
     omega

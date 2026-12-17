@@ -52,7 +52,7 @@ theorem s16e_exists_noncyclic_three_of_isOmegaPlus_four {X : Type} [Group X]
   let := hKf
   let := hKfin
   have h4 : 4 ≤ Nat.card K := by rw [hKcard]; norm_num
-  have : CharP K 2 := uc22p22d_charP_two (n := 2) (by norm_num) hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (n := 2) (by norm_num) hKcard
   obtain ⟨eΩ⟩ := uc22p22d_omegaPlus4_equiv (F := K) h4
   let SL := Matrix.SpecialLinearGroup (Fin 2) K
   let ψ : X ≃* SL × SL := (e.trans (s16e_quadPlusTwoProjEquiv K)).trans eΩ.symm

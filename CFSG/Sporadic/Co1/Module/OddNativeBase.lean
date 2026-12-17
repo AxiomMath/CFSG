@@ -6,6 +6,8 @@ public import Certificates.Data.CFSGNative.Co1.Odd
 public meta import CFSG.Sporadic.Co1.Module.OrbitsBase
 public meta import Certificates.Data.CFSGNative.Co1.Data
 public meta import Certificates.Data.CFSGNative.Co1.Odd
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_7
 
 @[expose] public section
 
@@ -225,23 +227,6 @@ theorem forestOK_sound {P Q roots : Array (Array ℕ)} {F : Forest}
     simp [getElem!_pos F.pts j hj]
   exact (List.Nodup.getElem_inj_iff hnd).1 (hgi.trans ((congrArg rowsKey hpe).trans hgj.symm))
 
-theorem vecMulN_lt (R : Array ℕ) (hR : ∀ j : ℕ, R[j]?.getD 0 < 2 ^ 24) (v : ℕ) :
-    vecMulN 24 R v < 2 ^ 24 := by
-  have key : ∀ (m acc : ℕ), acc < 2 ^ 24 →
-      (List.range m).foldl (fun acc j => if v.testBit j then acc ^^^ (R[j]?.getD 0) else acc)
-        acc < 2 ^ 24 := by
-    intro m
-    induction m with
-    | zero => intro acc h; simpa using h
-    | succ m ih =>
-      intro acc h
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      have := ih acc h
-      split_ifs
-      · exact Nat.xor_lt_two_pow this (hR m)
-      · exact this
-  exact key 24 0 (by norm_num)
-
 theorem validRows_getD {x : Array ℕ} (h : validRows x = true) (j : ℕ) :
     x[j]?.getD 0 < 2 ^ 24 := by
   by_cases hj : j < x.size
@@ -256,7 +241,7 @@ theorem validRows_mulRows {X Y : Array ℕ} (hX : validRows X = true) (hY : vali
   simp only [validRows, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq]
   refine ⟨by simp [mulRows, hXs], fun i hi => ?_⟩
   simp only [mulRows, Array.getElem_map]
-  exact vecMulN_lt Y (validRows_getD hY) _
+  exact KC.Co1Orb.vecMulN_lt24 Y (validRows_getD hY) _
 
 theorem validRows_idRows : validRows (idRows 24) = true := by
   simp only [validRows, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq]
@@ -323,13 +308,6 @@ theorem countBelow_eq (p : ℕ → Bool) (n acc : ℕ) :
       omega
     · simp [hp]
 
-theorem transposeRows_lt (M : Array ℕ) (j : ℕ) : (transposeRows 24 M)[j]?.getD 0 < 2 ^ 24 := by
-  unfold transposeRows
-  by_cases hj : j < 24
-  · simp only [Array.getElem?_ofFn, hj, ↓reduceDIte, Option.getD_some]
-    exact ofBits_lt _ _
-  · simp [hj]
-
 theorem isFixedN_iff (M : Array ℕ) {x : ℕ} (hx : x < 2 ^ 24) :
     isFixedN (transposeRows 24 M) x = true ↔ rowsMatrix 24 M *ᵥ toVecD 24 x = toVecD 24 x := by
   rw [isFixedN, beq_iff_eq, rowsMatrix_mulVec]
@@ -337,21 +315,7 @@ theorem isFixedN_iff (M : Array ℕ) {x : ℕ} (hx : x < 2 ^ 24) :
   · intro h
     rw [h]
   · intro h
-    exact toVecD_injective (vecMulN_lt _ (transposeRows_lt _) _) hx h
-
-theorem toVecD_image_Iio : toVecD 24 '' Set.Iio (2 ^ 24) = Set.univ := by
-  have hinj : Set.InjOn (toVecD 24) (Set.Iio (2 ^ 24)) :=
-    fun x hx y hy h => toVecD_injective hx hy h
-  refine Set.eq_of_subset_of_ncard_le (Set.subset_univ _) ?_ Set.finite_univ
-  rw [Set.ncard_univ, Set.InjOn.ncard_image hinj, Set.ncard_Iio_nat]
-  simp [Nat.card_eq_fintype_card, ZMod.card]
-
-theorem exists_toVecD (v : Vec24) : ∃ x < 2 ^ 24, toVecD 24 x = v := by
-  have : v ∈ toVecD 24 '' Set.Iio (2 ^ 24) := by
-    rw [toVecD_image_Iio]
-    trivial
-  obtain ⟨x, hx, rfl⟩ := this
-  exact ⟨x, hx, rfl⟩
+    exact toVecD_injective (KC.Co1Orb.vecMulN_lt24 _ (transposeRows_lt _) _) hx h
 
 theorem ncard_eq_countBelow {P : Vec24 → Prop} {p : ℕ → Bool}
     (h : ∀ x < 2 ^ 24, (p x = true ↔ P (toVecD 24 x))) :
@@ -360,7 +324,7 @@ theorem ncard_eq_countBelow {P : Vec24 → Prop} {p : ℕ → Bool}
     ext v
     constructor
     · intro hv
-      obtain ⟨x, hx, rfl⟩ := exists_toVecD v
+      obtain ⟨x, hx, rfl⟩ := KC.Co1Orb.toVecD_surj24 v
       exact ⟨x, ⟨hx, (h x hx).2 hv⟩, rfl⟩
     · rintro ⟨x, ⟨hx, hp⟩, rfl⟩
       exact (h x hx).1 hp
@@ -428,20 +392,6 @@ theorem mem_fixList (Ms : List (Array ℕ)) (x : ℕ) :
     obtain ⟨M, hM, rfl⟩ := List.mem_map.1 hMt
     exact (isFixedN_iff M hx).2 (h M hM)
 
-theorem foldl_dot_zmod (x y : ℕ) (m : ℕ) (init : Bool) :
-    (if (List.range m).foldl (fun acc j => acc ^^ (x.testBit j && y.testBit j)) init = true
-        then (1 : ZMod 2) else 0) =
-      (if init = true then 1 else 0) +
-        ∑ j ∈ Finset.range m,
-          (if (x.testBit j && y.testBit j) = true then (1 : ZMod 2) else 0) := by
-  induction m with
-  | zero => cases init <;> simp
-  | succ m ih =>
-    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-      Finset.sum_range_succ, ← add_assoc, ← ih]
-    generalize (List.range m).foldl (fun acc j => acc ^^ (x.testBit j && y.testBit j)) init = b
-    cases b <;> cases x.testBit m <;> cases y.testBit m <;> decide
-
 theorem toVecD_dotProduct (x y : ℕ) :
     toVecD 24 x ⬝ᵥ toVecD 24 y = if dotN x y = true then 1 else 0 := by
   unfold dotN
@@ -469,7 +419,7 @@ theorem nondeg_of_gramOK {Ms : List (Array ℕ)}
     ∀ u ∈ {v : Vec24 | ∀ M ∈ Ms, rowsMatrix 24 M *ᵥ v = v},
       (∀ v ∈ {v : Vec24 | ∀ M ∈ Ms, rowsMatrix 24 M *ᵥ v = v}, bil₀ u v = 0) → u = 0 := by
   intro u hu hperp
-  obtain ⟨x, hx, rfl⟩ := exists_toVecD u
+  obtain ⟨x, hx, rfl⟩ := KC.Co1Orb.toVecD_surj24 u
   by_cases hx0 : x = 0
   · rw [hx0, toVecD_zero]
   · exfalso

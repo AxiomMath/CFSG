@@ -9,7 +9,6 @@ public import CFSG.CGT.Timmesfeld75.Derivations
 public import CFSG.CGT.Timmesfeld75.Form2
 public import CFSG.CGT.Timmesfeld75.Main
 public import CFSG.GF2Type.Aschbacher1976
-public import CFSG.GH74.GLS.Defs
 public import CFSG.LargeExtraspecial.S9TIXC
 public import CFSG.LocalAnalysis.RankThreeUC.Asc1930
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsGrp
@@ -18,7 +17,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.TenFive
 public import CFSG.LocalAnalysis.WeakClosure81.Twelve
 public import CFSG.Quasithin.Background.A3Structure38Facts
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -82,27 +81,18 @@ theorem isTISubgroup_of_isTI {V : Subgroup G} (hTI : IsTI V) :
       (Subgroup.eq_of_le_of_card_ge hle (le_of_eq (card_conjSubgroup' g V))).symm
     exact Quasithin.conjSubgroup_eq_iff_mem_normalizer.mp hnormal
 
-private theorem seven_seven_rank_card_eq_two_pow {G : Type} [Group G] [Finite G]
-    {W : Subgroup G} (hW : IsElemAbelian 2 W) :
-    Nat.card W = 2 ^ CFSG.pRank 2 ↥W := by
-  have : CFSG.IsElementaryAbelian 2 W :=
-    CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hW
-  obtain ⟨m, hm⟩ := (CFSG.IsElementaryAbelian.isPGroup 2 W).exists_card_eq
-  rw [CFSG.pRank_eq_of_card_eq_pow one_lt_two hm]
-  exact hm
-
 theorem pRank_image_eq_pRank_of_sup_conj (h : Hyp711 V H E) {k : G} (hk : k ∈ kSub V H E)
     (hne : ⁅V, conjSubgroup V k⁆ ≠ ⊥) {Q : Type} [Group Q]
     (ψ : ↥(V ⊔ conjSubgroup V k) →* Q) (hψ : Function.Surjective ψ)
     (hker : ∀ a : ↥(V ⊔ conjSubgroup V k),
       ψ a = 1 ↔ (a : G) ∈ pCoreOf 2 (V ⊔ conjSubgroup V k)) :
     CFSG.pRank 2 ↥((V.subgroupOf (V ⊔ conjSubgroup V k)).map ψ) = CFSG.pRank 2 Q := by
-  have hA : IsElemAbelian 2 (conjSubgroup V k) := isElemAbelian_conjSubgroup' h.elemAbelian k
+  have hA : IsElemAbelian 2 (conjSubgroup V k) := Quasithin.conjSubgroup_isElemAbelian h.elemAbelian k
   have hTIV : CFSG.ASVolI.ChIJK.IsTISubgroup V := isTISubgroup_of_isTI h.ti
   have hTIA : CFSG.ASVolI.ChIJK.IsTISubgroup (conjSubgroup V k) :=
     isTISubgroup_of_isTI (isTI_conj h.ti k)
-  have hcardV := seven_seven_rank_card_eq_two_pow h.elemAbelian
-  have hcardA := seven_seven_rank_card_eq_two_pow hA
+  have hcardV := ASVolI.burnsideI62_card_eq_two_pow h.elemAbelian
+  have hcardA := ASVolI.burnsideI62_card_eq_two_pow hA
   have hcard : Nat.card V = Nat.card (conjSubgroup V k) := (card_conjSubgroup' k V).symm
   have hrank : CFSG.pRank 2 ↥V = CFSG.pRank 2 ↥(conjSubgroup V k) := by
     apply Nat.pow_right_injective (by norm_num : 1 < 2)

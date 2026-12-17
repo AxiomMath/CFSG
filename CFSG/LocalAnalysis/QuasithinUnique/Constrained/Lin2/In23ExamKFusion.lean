@@ -91,8 +91,8 @@ theorem StrongCard.toEx {X : Type} [Group X] [Finite X] {k : ℕ} (h : StrongCar
     StrongCardEx X k := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S⟩ := Sylow.nonempty (p := 2) (G := X)
-  exact ⟨S, isSylowTwoOf_top_of_sylow S, fun R₀ hR hne hn hs =>
-    h S R₀ (isSylowTwoOf_top_of_sylow S) hR hne hn hs⟩
+  exact ⟨S, Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S, fun R₀ hR hne hn hs =>
+    h S R₀ (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S) hR hne hn hs⟩
 
 theorem StrongCardEx.of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y] {k : ℕ}
     (e : X ≃* Y) (h : StrongCardEx Y k) : StrongCardEx X k := by
@@ -170,16 +170,13 @@ section Semantics
 
 variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
 
-theorem tab_one : tab n (1 : Γ) = List.range n := by
-  simp [tab, one_smul]
-
 @[expose] def wordElt (a b : Γ) (w : List ℕ) : Γ :=
   (w.map fun x => if x = 0 then a else b).prod
 
 theorem wordTab_spec (a b : Γ) (w : List ℕ) :
     (wordTab n (tab n a).toArray (tab n b).toArray w).toList = tab n (wordElt a b w) := by
   induction w with
-  | nil => simp [wordTab, wordElt, tab_one]
+  | nil => simp [wordTab, wordElt, Quasithin.A312M24.tab_one_L]
   | cons x w ih =>
     have h1 : wordTab n (tab n a).toArray (tab n b).toArray (x :: w) =
         compArr (if x = 0 then (tab n a).toArray else (tab n b).toArray)
@@ -198,12 +195,12 @@ theorem idxTab_spec {gens : List Γ} {N : ℕ} {par cl : Array ℕ} {ι : ℕ �
   | zero =>
     intro i hif hi
     obtain rfl : i = 0 := by omega
-    simp [idxTab, h.zero, tab_one]
+    simp [idxTab, h.zero, Quasithin.A312M24.tab_one_L]
   | succ f ih =>
     intro i hif hi
     by_cases hi0 : i = 0
     · subst hi0
-      simp [idxTab, h.zero, tab_one]
+      simp [idxTab, h.zero, Quasithin.A312M24.tab_one_L]
     · have hpos : 0 < i := Nat.pos_of_ne_zero hi0
       obtain ⟨hgi, hιi, -⟩ := h.genIdx_spec hi hpos
       obtain ⟨hlt, -⟩ := h.parent i hi hpos
@@ -407,7 +404,7 @@ theorem strongCard_of_fusionCheck {B : List ℕ} (hB : ∀ b ∈ B, b < n)
     rw [← hxj, ← hιj, ← hev, hspec.2]
     exact hprod
   intro U R₀ hU hRU hne hnorm hstrong
-  obtain ⟨g₀, hg₀⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hU hQsyl
+  obtain ⟨g₀, hg₀⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq hU hQsyl
   set R₁ : Subgroup Γ := R₀.map (MulAut.conj g₀).toMonoidHom with hR₁
   have hR1Q : R₁ ≤ Q := by
     rw [← hg₀]

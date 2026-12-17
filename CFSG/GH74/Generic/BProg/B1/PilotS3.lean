@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B1.PilotS5
 public import CFSG.GH74.Generic.BProg.B1.PilotS3Models
 public import CFSG.GH74.Generic.JMaxShapes
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -17,7 +19,7 @@ section Shape
 
 theorem isSimpleGroup_of_qShape3 {Kt : Type} [Group Kt] (h : QShape3 Kt) : IsSimpleGroup Kt := by
   obtain ⟨p, f, -, -, -, hmod⟩ := h
-  exact isSimpleGroup_of_lieModel_L3' hmod
+  exact ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 hmod
 
 theorem not_qShape1_of_center_trivial {Kt : Type} [Group Kt] (h1 : QShape1 Kt)
     (hZ : ∀ z : Kt, (∀ g : Kt, g * z = z * g) → z = 1) : False := by

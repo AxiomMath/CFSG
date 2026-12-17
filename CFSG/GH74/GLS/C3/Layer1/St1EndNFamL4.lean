@@ -16,6 +16,8 @@ public import CFSG.GH74.Generic.S3.V1InnerEps
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.Sporadic.Th.Max3.Packet
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -56,7 +58,7 @@ theorem l4_rowS {k : Type} [Field k] [Finite k] {ℓ e : ℕ} (hℓ : ℓ.Prime)
     exact hle (Subgroup.commutator_mono le_top le_top h1)
   obtain ⟨p', f', hp', hp2', hf', -, hmodel⟩ := h.exists_hsrc
   have hsrc : CFSG.Assembly.LowTwoRank.StatedClassicalModel (↥K ⧸ center ↥K) .PSL 2 p' f' :=
-    Generic.S45.LQ.stated_of_lieModel_PSL hmodel
+    Generic.BProg.B2.T4.T4OutCore.stated_PSL hmodel
   rcases IVK.l4_type hℓ hℓ2 he hk hp2' (Or.inl hsrc) h.odd_card_center hinj h.hx hL₁ with
     ⟨B, μ, hρB, hμ, hsq⟩ | ⟨B, hρB, -⟩
   · have htwo : (2 : k) ≠ 0 := by
@@ -118,7 +120,7 @@ theorem lem711_l4_of_three (h43 : Lem711Empty (fun X _ => LieModel X .PSL 4 3 1)
     exact ⟨a', b', fun hc => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hc])⟩
   have hO : pPrimeCore 2 ↥K = ⊥ := by
     rw [h.pPrimeCore_eq_center]
-    exact LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnab
+    exact HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hKc : Nat.card ↥K = 360 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥K)
     have h2 : Nat.card ↥(pPrimeCore 2 ↥K) = 1 := by rw [hO]; exact Subgroup.card_bot
@@ -157,7 +159,7 @@ theorem lem711_l4_of_three (h43 : Lem711Empty (fun X _ => LieModel X .PSL 4 3 1)
     rw [hEq] at hn
     have : (p ^ f) ^ 2 = 3 ^ 2 := by rw [hn]; norm_num
     exact Nat.pow_left_injective (by norm_num : 2 ≠ 0) this
-  rcases L3Aut.odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
   · exact h43 X L K x y h hL
   · omega
 

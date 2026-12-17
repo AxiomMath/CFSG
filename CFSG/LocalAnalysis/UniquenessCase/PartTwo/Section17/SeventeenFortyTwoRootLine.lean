@@ -75,7 +75,7 @@ private theorem dvd_card_inf_centralizer_of_rootLine
   have : Fact r.Prime := ⟨hr⟩
   have hXM : X ≤ D.M := by
     rw [hX]
-    exact CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le r D.M
+    exact s13_Thirteen2_pElementSubgroup_le r D.M
   have hMN : D.M ≤ Subgroup.normalizer (X : Set G) := by
     rw [hX]
     exact CFSG.LocalAnalysis.RankThreeUC.le_normalizer_pElementSubgroup r D.M
@@ -90,7 +90,7 @@ private theorem dvd_card_inf_centralizer_of_rootLine
       CFSG.LocalAnalysis.UniquenessCase.PartTwo.exists_isPGroup_le_centralizer_centOverO2
         hXM hMN hZ hOut hp' hp2 hOp hrankBar hr hr2 hEX hEel.isPGroup
     have hSD : S ≤ D.M := fun x hx =>
-      (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp (hSle hx)).1
+      (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp (hSle hx)).1
     have hSinf : S ≤ D.M ⊓ Subgroup.centralizer (E : Set G) := le_inf hSD hSc
     have hSdvd : p ∣ Nat.card ↥S := by
       rcases hSp.card_eq_or_dvd with h1 | h1
@@ -127,7 +127,7 @@ private theorem one_lt_pRank_centralizer_of_pRank_eq_two
   have hYtC : Yt ≤ Subgroup.centralizer (B : Set G) := hYt.trans inf_le_right
   have hXM : X ≤ D.M := by
     rw [hX]
-    exact CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le r D.M
+    exact s13_Thirteen2_pElementSubgroup_le r D.M
   have hMN : D.M ≤ Subgroup.normalizer (X : Set G) := by
     rw [hX]
     exact CFSG.LocalAnalysis.RankThreeUC.le_normalizer_pElementSubgroup r D.M
@@ -139,7 +139,7 @@ private theorem one_lt_pRank_centralizer_of_pRank_eq_two
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.exists_isPGroup_le_centralizer_centOverO2
       hXM hMN hZ hOut hp' hp2 hOp hrankBar hr hr2 hEX hEel.isPGroup
   have hSD : S ≤ D.M := fun x hx =>
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp (hSle hx)).1
+    (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp (hSle hx)).1
   have hScB : S ≤ Subgroup.centralizer (B : Set G) :=
     hSc.trans (Subgroup.centralizer_le (fun x hx => hBE hx))
   have hSdvd : p ∣ Nat.card ↥S := by
@@ -173,7 +173,7 @@ private theorem one_lt_pRank_centralizer_of_pRank_eq_two
       (s : ↥K) * (t : ↥K) * (s : ↥K)⁻¹ * (t : ↥K)⁻¹ ∈ U.subgroupOf K := by
     intro s hs t ht
     have hst : (s : G) * (t : G) * (s : G)⁻¹ * (t : G)⁻¹ ∈ pCoreOf 2 X :=
-      (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp (hSle hs)).2 (t : G)
+      (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp (hSle hs)).2 (t : G)
         (hYtX ht)
     have hstK : (s : G) * (t : G) * (s : G)⁻¹ * (t : G)⁻¹ ∈ K :=
       K.mul_mem (K.mul_mem (K.mul_mem s.2 t.2) (K.inv_mem s.2)) (K.inv_mem t.2)
@@ -312,7 +312,7 @@ private theorem one_lt_pRank_centralizer_of_pRank_eq_two
       obtain ⟨zq, rfl⟩ := QuotientGroup.mk_surjective q
       have hmem : zq * (⟨((y₀ : ↥S) : G), hyX⟩ : ↥X) *
           ((⟨((y₀ : ↥S) : G), hyX⟩ : ↥X) * zq)⁻¹ ∈ CFSG.pCore 2 ↥X := by
-        have h1 := (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hyCent).2
+        have h1 := (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyCent).2
           (zq : G) zq.2
         obtain ⟨w, hw, hwG⟩ := Subgroup.mem_map.mp h1
         have hweq : zq * (⟨((y₀ : ↥S) : G), hyX⟩ : ↥X) *
@@ -393,9 +393,9 @@ theorem exists_mem_uniqueSet_rootLine
   have : Fact r.Prime := ⟨hr⟩
   have hXM : X ≤ D.M := by
     rw [hX]
-    exact CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le r D.M
+    exact s13_Thirteen2_pElementSubgroup_le r D.M
   have hpn' : p ∣ 2 ^ (2 * n) - 1 := by
-    rw [CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one]
+    rw [two_pow_double_sub_one]
     exact dvd_mul_of_dvd_right hpn _
   have hS1 : ∀ E' : Subgroup G, E' ≤ D.M → IsElemAbelian r E' → Nat.card E' = r ^ 2 →
       p ∣ Nat.card ↥(D.M ⊓ Subgroup.centralizer (E' : Set G)) :=
@@ -483,7 +483,7 @@ theorem mem_uniqueSet_of_rootLine
   classical
   have hXM : X ≤ D.M := by
     rw [hX]
-    exact CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le r D.M
+    exact s13_Thirteen2_pElementSubgroup_le r D.M
   obtain ⟨B, hBE, -, -, hBuniq⟩ :=
     exists_mem_uniqueSet_rootLine h72 hK35 hp hsp h3 hOp hn hpn hZ hOut hr hr2 hX hcase hroot
       hEX hEel hEcard
@@ -505,7 +505,7 @@ private theorem dvd_card_inf_centralizer_of_pRank_eq_two
   have : Fact r.Prime := ⟨hr⟩
   have hXM : X ≤ D.M := by
     rw [hX]
-    exact CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le r D.M
+    exact s13_Thirteen2_pElementSubgroup_le r D.M
   have hMN : D.M ≤ Subgroup.normalizer (X : Set G) := by
     rw [hX]
     exact CFSG.LocalAnalysis.RankThreeUC.le_normalizer_pElementSubgroup r D.M
@@ -518,7 +518,7 @@ private theorem dvd_card_inf_centralizer_of_pRank_eq_two
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.exists_isPGroup_le_centralizer_centOverO2
       hXM hMN hZ hOut hp' hp2 hOp hrankBar hr hr2 hEX hEel.isPGroup
   have hSD : S ≤ D.M := fun x hx =>
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp (hSle hx)).1
+    (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp (hSle hx)).1
   have hSinf : S ≤ D.M ⊓ Subgroup.centralizer (E : Set G) := le_inf hSD hSc
   have hSdvd : p ∣ Nat.card ↥S := by
     rcases hSp.card_eq_or_dvd with h1 | h1
@@ -548,7 +548,7 @@ theorem centralizer_le_and_mem_uniqueSet_of_rootLine_of_dvd
     CFSG.GroupTheory.isElemAbelian_of_card_prime (r := r) hBcard
   have hXM : X ≤ D.M := by
     rw [hX]
-    exact CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le r D.M
+    exact s13_Thirteen2_pElementSubgroup_le r D.M
   have hYtX : Yt ≤ X := hYt.trans inf_le_left
   have hYtC : Yt ≤ Subgroup.centralizer (B : Set G) := hYt.trans inf_le_right
   have hS1 : ∀ E' : Subgroup G, E' ≤ D.M → IsElemAbelian r E' →
@@ -618,7 +618,7 @@ theorem centralizer_le_and_mem_uniqueSet_of_rootLine
       B ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet D.M :=
   centralizer_le_and_mem_uniqueSet_of_rootLine_of_dvd h72 hK35 hp hsp h3 hOp hn
     (by
-      rw [CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one]
+      rw [two_pow_double_sub_one]
       exact dvd_mul_of_dvd_right hpn _)
     hZ hOut hr hr2 hX hcaseA hN₀ hL2 hBX hBcard hYt hrankE
 

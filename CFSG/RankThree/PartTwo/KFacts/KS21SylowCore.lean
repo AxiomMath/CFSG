@@ -147,13 +147,6 @@ theorem SylowModel.nonempty_mulEquiv {X W : Type} [Group X] [Finite X] [Group W]
   obtain ⟨Φ, hΦ, hW⟩ := h
   exact nonempty_sylow_mulEquiv Φ hΦ hW P
 
-theorem factorization_three_eq {N m k : ℕ} (hN : N = 3 ^ m * k) (hk : ¬ 3 ∣ k) :
-    N.factorization 3 = m := by
-  have hk0 : k ≠ 0 := by rintro rfl; exact hk (dvd_zero 3)
-  rw [hN, Nat.factorization_mul (by positivity) hk0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd hk,
-    add_zero, Finsupp.single_eq_same]
-
 theorem card_V3_three : Nat.card {a : Fin 3 → ZMod 3 // 3 • a = 0} = 3 ^ 3 := by
   have h : ∀ a : Fin 3 → ZMod 3, 3 • a = 0 := fun a => by
     funext i
@@ -336,7 +329,7 @@ theorem exists_sylow_torusExt [Finite X] [Finite V] (hτ : Function.Injective τ
   have hk0 : k ≠ 0 := by rintro rfl; exact hk (dvd_zero 3)
   have hcard : Nat.card (torusExt σ τ w hw3 hwτ) = 3 ^ (Nat.card X).factorization 3 := by
     rw [card_torusExt hτ hw3 hwτ hσ, hV, hX, Nat.factorization_mul (by positivity) hk0,
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd hk, add_zero, Finsupp.single_eq_same, pow_succ,
       mul_comm]
   exact ⟨Sylow.ofCard _ hcard, rfl⟩
@@ -373,7 +366,7 @@ theorem maxEA_of_torus [Finite X] [Finite V] (hτ : Function.Injective τ) (hw3 
     rw [hconj, hA₀, hn] at h1 h2
     exact ⟨h, h1, h2⟩
   refine ⟨fun B hB => ?_, fun Q B B' hBQ hB'Q hB hB' hc hc' => ?_⟩
-  · obtain ⟨Q, hQ⟩ := (isPGroup_of_isElemAbelian hB).exists_le_sylow
+  · obtain ⟨Q, hQ⟩ := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hB).exists_le_sylow
     obtain ⟨h, h1, -⟩ := hbound Q B hQ hB
     exact h1
   · obtain ⟨h, hh⟩ := MulAction.exists_smul_eq X P₀ Q

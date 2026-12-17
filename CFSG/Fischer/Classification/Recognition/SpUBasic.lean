@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Classification.Recognition.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,19 +12,12 @@ open scoped commutatorElement
 
 variable {X : Type*} [Group X]
 
-theorem le_of_isSubnormal {A B : Subgroup X} (h : IsSubnormal A B) : A ≤ B :=
-  h.le
-
-theorem isSubnormal_subgroupOf {A B : Subgroup X} (h : IsSubnormal A B) :
-    (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
-
 theorem commute_of_isComponentOf [Finite X] {K C N : Subgroup X} (hK : IsComponentOf K C)
     (hNC : N ≤ C) (hNn : ∀ c ∈ C, ∀ x ∈ N, c * x * c⁻¹ ∈ N) (hN : Group.IsSolvable N) :
     ∀ k ∈ K, ∀ x ∈ N, k * x = x * k := by
   have hK' : CFSG.IsComponent (K.subgroupOf C) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hK.1).symm
-      (localCores_isQuasisimple hK.2.2), isSubnormal_subgroupOf hK.2.1⟩
+      (localCores_isQuasisimple hK.2.2), IsSubnormal.subgroupOf hK.2.1⟩
   have hN'n : (N.subgroupOf C).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hNC]
     exact fun x c hx hc => hNn c hc x hx
@@ -37,9 +31,6 @@ theorem commute_of_isComponentOf [Finite X] {K C N : Subgroup X} (hK : IsCompone
     Subgroup.commutator_mem_commutator hk hx
   rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
   exact congrArg Subtype.val hc
-
-theorem isPGroup_of_pow_four {H : Subgroup X} (h : ∀ x ∈ H, x ^ 4 = 1) : IsPGroup 2 H :=
-  fun x => ⟨2, Subtype.ext (by simpa using h x x.2)⟩
 
 theorem not_isComponentOf [Finite X] {K C N : Subgroup X} (hK : IsComponentOf K C)
     (hNC : N ≤ C) (hNn : ∀ c ∈ C, ∀ x ∈ N, c * x * c⁻¹ ∈ N) (hN : ∀ x ∈ N, x ^ 4 = 1)

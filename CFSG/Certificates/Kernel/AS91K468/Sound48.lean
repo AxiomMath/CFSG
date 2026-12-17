@@ -2,6 +2,14 @@ module
 
 public import Certificates.Data.Kernel.AS91K468.K48
 public import CFSG.Certificates.Kernel.AS91K468.Sound46
+import CFSG.Init.Prelude
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.HJ12KSound
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -33,7 +41,7 @@ theorem un7_inj {a b : ℕ} (ha : a < 2 ^ 49) (hb : b < 2 ^ 49) (h : un7 a = un7
 
 theorem beq7 {a b : ℕ} (ha : a < 2 ^ 49) (hb : b < 2 ^ 49) :
     (unpack7 a == unpack7 b) = Nat.beq a b := by
-  rw [← nat_beq]
+  rw [← CFSG.KC.NatBuckets.beqN]
   by_cases h : a = b
   · subst h
     simp
@@ -88,14 +96,8 @@ theorem mul7Q_lt (X Y : ℕ) : mul7Q X Y < 2 ^ 49 :=
   pk7_lt (app7Q_lt _ _) (app7Q_lt _ _) (app7Q_lt _ _) (app7Q_lt _ _) (app7Q_lt _ _)
     (app7Q_lt _ _) (app7Q_lt _ _)
 
-theorem getD_lt64 {A : List ℕ} (hA : ∀ x ∈ A, x < 64) (i : ℕ) : A.getD i 0 < 64 := by
-  rw [List.getD_eq_getElem?_getD]
-  rcases h : A[i]? with _ | a
-  · simp
-  · exact hA a (List.mem_of_getElem? h)
-
 theorem mk7S (l : ℕ) {A : List ℕ} (hA : ∀ x ∈ A, x < 64) : mk7 l A = unpack7 (mk7Q l A) := by
-  have g := getD_lt64 hA
+  have g := CFSG.getD_lt64 hA
   have g0 := g 0
   have g1 := g 1
   have g2 := g 2
@@ -109,7 +111,7 @@ theorem mk7S (l : ℕ) {A : List ℕ} (hA : ∀ x ∈ A, x < 64) : mk7 l A = unp
   norm_num
 
 theorem mk7Q_lt (l : ℕ) {A : List ℕ} (hA : ∀ x ∈ A, x < 64) : mk7Q l A < 2 ^ 49 := by
-  have g := getD_lt64 hA
+  have g := CFSG.getD_lt64 hA
   have g0 := g 0
   have g1 := g 1
   have g2 := g 2
@@ -137,13 +139,7 @@ theorem dedup7 {X : List ℕ} (hX : ∀ q ∈ X, q < 2 ^ 49) (h : nodupP X = tru
 
 theorem dedup7S {X : List ℕ} (hX : ∀ q ∈ X, q < 2 ^ 49) (n : ℕ) (h1 : nodupP X = true)
     (h2 : Nat.beq X.length n = true) : ((X.map unpack7).dedup.length == n) = true := by
-  rw [dedup7 hX h1, List.length_map, nat_beq, h2]
-
-theorem filter_mapG {α β : Type} {L : List α} {f : α → β} {p : β → Bool} {q : α → Bool}
-    (h : ∀ x ∈ L, p (f x) = q x) : (L.map f).filter p = (L.filter q).map f := by
-  rw [List.filter_map]
-  congr 1
-  exact List.filter_congr fun x hx => h x hx
+  rw [dedup7 hX h1, List.length_map, CFSG.KC.NatBuckets.beqN, h2]
 
 theorem id7_eq : id7 = unpack7 one7 := by decide +kernel
 
@@ -163,7 +159,7 @@ theorem enum7S (gs : List ℕ) :
     exact mul7Q_lt _ _
   have hk : ∀ a b : ℕ, a < 2 ^ 49 → b < 2 ^ 49 →
       ((fun x : Array ℕ => x) (unpack7 a) == (fun x : Array ℕ => x) (unpack7 b)) = (a == b) :=
-    fun a b ha hb => by rw [nat_beq]; exact beq7 ha hb
+    fun a b ha hb => by rw [CFSG.KC.NatBuckets.beqN]; exact beq7 ha hb
   have hs : SRel unpack7 (fun x : Array ℕ => x) (· < 2 ^ 49)
       ((∅ : Std.HashSet (Array ℕ)).insert (unpack7 one7)) (insP (.tip []) one7) := by
     intro q hq
@@ -177,7 +173,7 @@ theorem enum7S (gs : List ℕ) :
 theorem closed7S (gs X : List ℕ) (hX : ∀ q ∈ X, q < 2 ^ 49) :
     closed7 (gs.map unpack7) (X.map unpack7) = closed7Q gs X := by
   simp only [closed7, closed7Q]
-  refine all_mapL fun x _ => all_mapL fun g _ => ?_
+  refine CFSG.all_mapL fun x _ => CFSG.all_mapL fun g _ => ?_
   rw [Std.HashSet.contains_ofList, mul7S, contains7 hX (mul7Q_lt _ _), memP_ofListP]
 
 theorem st48_lt : ∀ w ∈ stabWords48, ∀ i ∈ w, i < g13Q.length := by decide +kernel
@@ -213,9 +209,9 @@ theorem c3Of_lt (SA : List (List ℕ)) (hA : ∀ A ∈ SA, ∀ x ∈ A, x < 64) 
 theorem b7Of_eq (C : List ℕ) :
     ((C.map unpack7).filter fun X => i7List.all fun v => app7 X v == v) = (b7Of C).map unpack7 := by
   rw [b7Of]
-  refine filter_mapG (q := fun X => i7List.all fun v => Nat.beq (app7Q X v) v) fun x _ => ?_
-  refine allc fun v _ => ?_
-  rw [app7S, nat_beq]
+  refine CFSG.filter_mapG (q := fun X => i7List.all fun v => Nat.beq (app7Q X v) v) fun x _ => ?_
+  refine CFSG.all_eq_of fun v _ => ?_
+  rw [app7S, CFSG.KC.NatBuckets.beqN]
 
 theorem s48_eq (hg : CFSG.Quasithin.H13.AS91.Two.g13Gens () = g13Q.map unpackA) :
     s48 () = s48Of (enumQ st48Q) := by
@@ -231,10 +227,6 @@ theorem t7Q_lt : t7Q < 2 ^ 49 := mk7Q_lt 10 idA_lt
 
 theorem s0Mask_eq : s0Mask () = s0M := rfl
 
-theorem testBit_or_one_shiftLeft (a k y : ℕ) :
-    (a ||| 1 <<< k).testBit y = (a.testBit y || decide (k = y)) := by
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-
 theorem foldl_img_testBit (m y : ℕ) (f : ℕ → ℕ) : ∀ (L : List ℕ) (a : ℕ),
     (L.foldl (fun acc x => if m.testBit x then acc ||| 1 <<< f x else acc) a).testBit y = true ↔
       a.testBit y = true ∨ ∃ x ∈ L, m.testBit x = true ∧ f x = y
@@ -242,7 +234,7 @@ theorem foldl_img_testBit (m y : ℕ) (f : ℕ → ℕ) : ∀ (L : List ℕ) (a 
   | x :: L, a => by
     rw [List.foldl_cons, foldl_img_testBit m y f L]
     by_cases hx : m.testBit x = true
-    · rw [ite_eq_left hx, testBit_or_one_shiftLeft, Bool.or_eq_true, decide_eq_true_iff]
+    · rw [ite_eq_left hx, CFSG.testBit_or_one_shiftLeft, Bool.or_eq_true, decide_eq_true_iff]
       constructor
       · rintro ((h | h) | ⟨z, hz, h⟩)
         · exact Or.inl h
@@ -297,7 +289,7 @@ theorem imgS_testBit (A : List ℕ) (y : ℕ) : ∀ (d m b acc : ℕ), m < 2 ^ 2
       simp
     · have h1 : m = 1 := by simp at hm; omega
       subst h1
-      rw [ite_eq_right h, testBit_or_one_shiftLeft, Bool.or_eq_true, decide_eq_true_iff]
+      rw [ite_eq_right h, CFSG.testBit_or_one_shiftLeft, Bool.or_eq_true, decide_eq_true_iff]
       constructor
       · rintro (h | h)
         · exact Or.inl h
@@ -411,11 +403,11 @@ theorem stab_sound (S : List ℕ) (ES : enumGrp (st48Q.map unpackA) = S.map unpa
   rw [stabGens48_eq hg, ES, tOrbit_eq hg]
   generalize tOrbQ = O at h7 ⊢
   refine ⟨⟨⟨⟨⟨gensS _ h1, ?_⟩, ?_⟩, ?_⟩, dedupS BS 768 h5 h6⟩, h7⟩
-  · refine (all_mapL fun g _ => ?_).trans h2
+  · refine (CFSG.all_mapL fun g _ => ?_).trans h2
     rw [appNS, w1_contains]
-  · rw [idRS, containsS BS oneQ_lt]
+  · rw [idRS, Certificates.Kernel.HJ12K.contains_map BS oneQ_lt]
     exact h3
-  · rw [closedS _ _ BS]
+  · rw [AS91K45.closedCheck_A _ _ BS]
     exact h4
 
 theorem s48L_shape : ∀ A ∈ s48L, ∀ x ∈ A, x < 64 := by decide +kernel
@@ -474,15 +466,15 @@ theorem c3_sound (hg : CFSG.Quasithin.H13.AS91.Two.g13Gens () = g13Q.map unpackA
   refine ⟨h1, dedup7S BC 3072 h2 h3, dedup7S b7L_lt 16 h4 h5, ?_, ?_, ?_, ?_⟩
   · rw [contains7 b7L_lt t7Q_lt]
     exact h6
-  · refine (all_mapL fun x _ => ?_).trans h7
-    refine all_mapL fun y _ => ?_
+  · refine (CFSG.all_mapL fun x _ => ?_).trans h7
+    refine CFSG.all_mapL fun y _ => ?_
     rw [mul7S, mul7S, beq7 (mul7Q_lt _ _) (mul7Q_lt _ _)]
-  · refine (all_mapL fun x _ => ?_).trans h8
+  · refine (CFSG.all_mapL fun x _ => ?_).trans h8
     rw [mul7S, beq7 (mul7Q_lt _ _) one7_lt]
-  · refine (all_mapL fun X hX => ?_).trans h9
+  · refine (CFSG.all_mapL fun X hX => ?_).trans h9
     have e : ((b7L.map unpack7).all fun b => mul7 (unpack7 X) b == mul7 b (unpack7 X)) =
         b7L.all fun b => Nat.beq (mul7Q X b) (mul7Q b X) := by
-      refine all_mapL fun b _ => ?_
+      refine CFSG.all_mapL fun b _ => ?_
       rw [mul7S, mul7S, beq7 (mul7Q_lt _ _) (mul7Q_lt _ _)]
     rw [e, Std.HashSet.contains_ofList, contains7 b7L_lt (BC X hX), memP_ofListP]
 
@@ -504,24 +496,24 @@ theorem i_sound (hg : CFSG.Quasithin.H13.AS91.Two.g13Gens () = g13Q.map unpackA)
   generalize c3Of s48L = C at BC h7 h8 h9 h10 ⊢
   generalize itOf (enumQ ebQ) = It at h1 h2 h3 h4 h5 h6 ⊢
   refine ⟨h1, h2, h3, h4, h5, h6, ?_, ?_, ?_, ?_, ?_, h12, h13⟩
-  · refine (all_mapL fun X _ => ?_).trans h7
-    refine allc fun c _ => ?_
+  · refine (CFSG.all_mapL fun X _ => ?_).trans h7
+    refine CFSG.all_eq_of fun c _ => ?_
     rw [app7S]
-  · refine (allc fun c _ => ?_).trans h8
-    refine any_mapL fun X _ => ?_
-    rw [app7S, nat_beq]
+  · refine (CFSG.all_eq_of fun c _ => ?_).trans h8
+    refine CFSG.any_mapL fun X _ => ?_
+    rw [app7S, CFSG.KC.NatBuckets.beqN]
   · rw [contains7 BC wit1_lt]
     exact h9
   · rw [contains7 BC wit2_lt]
     exact h10
-  · simp only [app7S, bne, nat_beq]
+  · simp only [app7S, bne, CFSG.KC.NatBuckets.beqN]
     exact h11
 
 theorem contains_mapN (L : List ℕ) (f : ℕ → ℕ) (y : ℕ) :
     (L.map f).contains y = L.any fun x => Nat.beq y (f x) := by
   induction L with
   | nil => rfl
-  | cons a L ih => rw [List.map_cons, List.contains_cons, ih, List.any_cons, nat_beq]
+  | cons a L ih => rw [List.map_cons, List.contains_cons, ih, List.any_cons, CFSG.KC.NatBuckets.beqN]
 
 theorem pbarL_length : pbarL.length = 16 := rfl
 
@@ -583,12 +575,12 @@ theorem t_sound (hpn : pNodup46Q = true) (hpb : pbarOK = true)
       (L.all fun x => memP (ofListP T) x) = true →
       ((L.map unpack7).all fun x => (Std.HashSet.ofList (T.map unpack7)).contains x) = true := by
     intro L hL hh
-    refine (all_mapL fun x hx => ?_).trans hh
+    refine (CFSG.all_mapL fun x hx => ?_).trans hh
     rw [Std.HashSet.contains_ofList, contains7 BT (hL x hx), memP_ofListP]
   have e17 : tNormAt r64L T = T.all fun X => r7Q.all fun y =>
       r64L.any fun y' => Nat.beq (mul7Q X y) (mul7Q y' X) := by
     simp only [tNormAt]
-    refine allc fun X _ => allc fun y _ => ?_
+    refine CFSG.all_eq_of fun X _ => CFSG.all_eq_of fun y _ => ?_
     rw [memP_ofListP, contains_mapN]
   have hG : ∀ g ∈ tGens, g ∈ T := by
     intro g hg'
@@ -604,39 +596,39 @@ theorem t_sound (hpn : pNodup46Q = true) (hpb : pbarOK = true)
     exact a5
   · rw [closed7S _ _ BD]
     exact a6
-  · refine (all_mapL fun x hx => ?_).trans a10
+  · refine (CFSG.all_mapL fun x hx => ?_).trans a10
     rw [contains7 b7L_lt (BD x hx), beq7 (BD x hx) one7_lt]
   · rw [contains7 r64L_lt one7_lt]
     exact a11
   · rw [closed7S _ _ r64L_lt]
     exact a12
-  · refine (all_mapL fun x _ => ?_).trans a16
-    refine all_mapL fun y _ => ?_
+  · refine (CFSG.all_mapL fun x _ => ?_).trans a16
+    refine CFSG.all_mapL fun y _ => ?_
     rw [mul7S, mul7S, beq7 (mul7Q_lt _ _) (mul7Q_lt _ _)]
-  · refine (all_mapL fun x _ => ?_).trans a17
+  · refine (CFSG.all_mapL fun x _ => ?_).trans a17
     rw [mul7S, beq7 (mul7Q_lt _ _) one7_lt]
-  · refine (all_mapL fun X _ => ?_).trans (e17.symm.trans hn)
-    refine all_mapL fun y _ => ?_
-    refine any_mapL fun y' _ => ?_
+  · refine (CFSG.all_mapL fun X _ => ?_).trans (e17.symm.trans hn)
+    refine CFSG.all_mapL fun y _ => ?_
+    refine CFSG.any_mapL fun y' _ => ?_
     rw [mul7S, mul7S, beq7 (mul7Q_lt _ _) (mul7Q_lt _ _)]
-  · exact (any_mapL fun x _ => rfl).trans a18
-  · refine (all_mapL fun X hX => ?_).trans h3'
+  · exact (CFSG.any_mapL fun x _ => rfl).trans a18
+  · refine (CFSG.all_mapL fun X hX => ?_).trans h3'
     have e : ((T.map unpack7).all fun Y => mul7 (unpack7 X) Y == mul7 Y (unpack7 X)) =
         T.all fun Y => Nat.beq (mul7Q X Y) (mul7Q Y X) := by
-      refine all_mapL fun Y _ => ?_
+      refine CFSG.all_mapL fun Y _ => ?_
       rw [mul7S, mul7S, beq7 (mul7Q_lt _ _) (mul7Q_lt _ _)]
     rw [e, beq7 (BT X hX) one7_lt, beq7 (BT X hX) t7Q_lt]
 
 theorem aPartS (X : ℕ) : aPart (unpack7 X) = aPartQ X := rfl
 
 theorem fixEbS (r : ℕ) : fixEb (unpackA r) = fixEbQ (enumQ ebQ) r := by
-  rw [fixEb, ebRows_eq, enumS, fixEbQ, filter_mapG (q := fun e => Nat.beq (mulQ r e) (mulQ e r)),
+  rw [fixEb, ebRows_eq, enumS, fixEbQ, CFSG.filter_mapG (q := fun e => Nat.beq (mulQ r e) (mulQ e r)),
     List.length_map]
   intro e _
-  rw [mulRS, mulRS, beqS (mulQ_lt' _ _) (mulQ_lt' _ _)]
+  rw [mulRS, mulRS, beqS (CFSG.KC.Mat12P.mulQ_lt _ _) (CFSG.KC.Mat12P.mulQ_lt _ _)]
 
 theorem fix7S (X : ℕ) : fix7 (unpack7 X) = fix7Q X := by
-  simp only [fix7, fix7Q, app7S, nat_beq]
+  simp only [fix7, fix7Q, app7S, CFSG.KC.NatBuckets.beqN]
 
 theorem fus_sound (hg : CFSG.Quasithin.H13.AS91.Two.g13Gens () = g13Q.map unpackA)
     (hr : r64OK = true) (h : fus48Q = true) : fusOK48 () = true := by
@@ -647,29 +639,24 @@ theorem fus_sound (hg : CFSG.Quasithin.H13.AS91.Two.g13Gens () = g13Q.map unpack
   have hfe : ∀ r, fixEb (unpackA r) = fixEbQ (enumQ ebQ) r := fixEbS
   generalize enumQ ebQ = Eb at hfe hle ⊢
   generalize enumQ st48Q = S at hle ⊢
-  rw [filter_mapG (q := fusP (S.map fun r => (r, res6Q r)) Eb)]
+  rw [CFSG.filter_mapG (q := fusP (S.map fun r => (r, res6Q r)) Eb)]
   · have hnd' := ((nodupP_iff _).1 hnd).filter (fusP (S.map fun r => (r, res6Q r)) Eb)
     rw [List.dedup_eq_self.2 (hnd'.map_on fun x hx y hy e =>
       unpack7_inj (r64L_lt x (List.mem_filter.1 hx).1) (r64L_lt y (List.mem_filter.1 hy).1) e),
-      List.length_map, nat_ble]
+      List.length_map, CFSG.decLeN]
     exact hle
   · intro X hX
     rw [fusP, bne, id7_eq, beq7 (r64L_lt X hX) one7_lt, List.any_map, List.any_map]
-    refine congrArg₂ (fun a b => !a && b) rfl (anyc fun r _ => ?_)
+    refine congrArg₂ (fun a b => !a && b) rfl (CFSG.KTabPack.any_congr_mem fun r _ => ?_)
     simp only [Function.comp_apply]
-    rw [res6S, aPartS, fix7S, hfe, nat_ble]
+    rw [res6S, aPartS, fix7S, hfe, CFSG.decLeN]
 
 theorem wordQS_lt (gs w : List ℕ) : wordQS gs w < 2 ^ 144 := by
   rw [wordQS]
   generalize w.map _ = L
   cases L with
   | nil => exact oneQ_lt
-  | cons a L => exact mulQ_lt' _ _
-
-theorem okRowsV (X : ℕ) : Viol.okRows (unpackA X) = true := by
-  rw [Viol.okRows, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true]
-  refine ⟨rfl, fun i hi => decide_eq_true ?_⟩
-  exact unpackQ_lt4096 X _ (List.getElem_mem (by simpa [unpackA] using hi))
+  | cons a L => exact CFSG.KC.Mat12P.mulQ_lt _ _
 
 theorem spanRows48_eq : CFSG.Quasithin.H13.AS91.Two.spanRows48 = unpackA spQ := by decide +kernel
 
@@ -691,15 +678,15 @@ theorem orb_sound (hg : CFSG.Quasithin.H13.AS91.Two.g13Gens () = g13Q.map unpack
   generalize ncOrbQ = O at o7 ⊢
   refine ⟨?_, okRowsV _, okRowsV _, ?_, by decide +kernel, by decide +kernel, ?_, ?_,
     by decide +kernel, gensS _ o5, ?_, ?_, o7⟩
-  · refine (allc fun p hp => ?_).trans o1
+  · refine (CFSG.all_eq_of fun p hp => ?_).trans o1
     rw [wordRowsS g13Q p.2 (orbW_lt p hp), appNS, w1_contains]
-  · rw [mulRS, idRS, beqS (mulQ_lt' _ _) oneQ_lt]
+  · rw [mulRS, idRS, beqS (CFSG.KC.Mat12P.mulQ_lt _ _) oneQ_lt]
     exact o2
   · rw [contains7 b7L_lt (mk7Q_lt _ idA_lt)]
     exact o3
   · rw [bne, beq7 (mk7Q_lt _ idA_lt) t7Q_lt]
     decide +kernel
-  · refine (allc fun p hp => ?_).trans o6
+  · refine (CFSG.all_eq_of fun p hp => ?_).trans o6
     have h1 := (List.of_mem_zip hp).1
     have h2 := (List.of_mem_zip hp).2
     rw [wordRowsS ncQ p.2 (ncW_lt p.2 h2), wordRowsS g13Q p.1 (st48_lt p.1 h1),

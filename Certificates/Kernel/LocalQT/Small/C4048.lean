@@ -1,6 +1,5 @@
 module
 
-public import CFSG.Certificates.Kernel.LocalQTR9Sound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.EachUnfold
 public import CFSG.CGT.Timmesfeld75.L2Pair
@@ -8,7 +7,6 @@ public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.Exceptional.LinearFourTwo
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
@@ -26,6 +24,14 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
 public import CFSG.Permutation.AlternatingAutomorphism.Conjugation
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+public import CFSG.Certificates.Kernel.LocalQTR9K4041Sound
+public import CFSG.Certificates.Kernel.LocalQTR9K4048Sound
+public import CFSG.Certificates.Kernel.LocalQTR9K4056Sound
+public import CFSG.Certificates.Kernel.LocalQTR9K4145Sound
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Model
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 set_option maxRecDepth 100000
 

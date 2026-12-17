@@ -173,7 +173,7 @@ theorem mem_zpowers_sup_of_not_mem {p : ℕ} [hp : Fact p.Prime] {K : Subgroup G
     exact (hker _ _).mp h1
   have e : b = a ^ t * ((a ^ t)⁻¹ * b) := by group
   rw [e]
-  exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers a) t)) (mem_sup_right hmem)
+  exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers a) t)) (Subgroup.mem_sup_right hmem)
 
 theorem mem_centralizer_of_coprime {p : ℕ} [hp : Fact p.Prime] {U₁ B₁ : Subgroup G}
     (hab : IsMulCommutative U₁) (hU₁p : ∀ u ∈ U₁, ∃ k : ℕ, u ^ p ^ k = 1)

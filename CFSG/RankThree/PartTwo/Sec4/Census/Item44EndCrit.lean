@@ -12,17 +12,11 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census
 open Subgroup
 open scoped commutatorElement
 
-theorem exists_orderOf_eq_two_pow {A : Type*} [Group A] (hA : IsPGroup 2 A) (x : A) :
-    ∃ j : ℕ, orderOf x = 2 ^ j := by
-  obtain ⟨k, hk⟩ := hA x
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  exact ⟨j, hj⟩
-
 theorem isCyclic_of_unique_involution {A : Type*} [Group A] [Finite A] [hc : IsMulCommutative A]
     (hA : IsPGroup 2 A) (h : ∀ s t : A, s * s = 1 → t * t = 1 → s ≠ 1 → t ≠ 1 → s = t) :
     IsCyclic A := by
   obtain ⟨a, ha⟩ := Finite.exists_max (orderOf : A → ℕ)
-  obtain ⟨i, hi⟩ := exists_orderOf_eq_two_pow hA a
+  obtain ⟨i, hi⟩ := ComponentClassification.AschbacherToolkit.CyclicCentralizer.exists_orderOf_eq_two_pow hA a
   have key : ∀ n, ∀ b : A, orderOf b = n → b ∈ zpowers a := by
     intro n
     induction n using Nat.strong_induction_on with
@@ -31,7 +25,7 @@ theorem isCyclic_of_unique_involution {A : Type*} [Group A] [Finite A] [hc : IsM
     by_cases hb1 : b = 1
     · rw [hb1]
       exact one_mem _
-    obtain ⟨j, hj⟩ := exists_orderOf_eq_two_pow hA b
+    obtain ⟨j, hj⟩ := ComponentClassification.AschbacherToolkit.CyclicCentralizer.exists_orderOf_eq_two_pow hA b
     have hj0 : j ≠ 0 := by
       rintro rfl
       rw [pow_zero, orderOf_eq_one_iff] at hj

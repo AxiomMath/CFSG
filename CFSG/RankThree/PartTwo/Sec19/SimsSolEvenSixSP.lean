@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSNorm
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -49,14 +50,14 @@ theorem sup_eq_cases :
     intro N hN hNM
     have hNH : N ≤ P ⊔ Q := hN ▸ inf_le_left
     by_contra hne
-    obtain ⟨h, hhH, hhN', hhN⟩ := exists_mem_normalizer_of_lt hH2 hNH (Ne.symm hne)
+    obtain ⟨h, hhH, hhN', hhN⟩ := sec11_exists_normalizing_of_lt hH2 hNH (Ne.symm hne)
     apply hhN'
     rw [← hN]
     exact ⟨hhH, hNM hhN⟩
   rcases D.normal_cases hR hsurj hx hij hπ hQU hUT hUn with h | h | h | h
   · exfalso
     have hQH : Q ≠ P ⊔ Q := fun h' => hPQ (by rw [h']; exact le_sup_left)
-    obtain ⟨t, htH, htQ, htN⟩ := exists_mem_normalizer_of_lt hH2 le_sup_right hQH
+    obtain ⟨t, htH, htQ, htN⟩ := sec11_exists_normalizing_of_lt hH2 le_sup_right hQH
     have htM : t ∈ M := by rw [← C.S.normalizer_Q_eq]; exact htN
     apply htQ
     rw [hQ, ← h]

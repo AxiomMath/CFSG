@@ -144,7 +144,7 @@ theorem ETCtx3.sign_config {N : Subgroup G} {x : G} (cx : ETCtx3 tY nY Ω N x)
   have haL : cx.IsLayerMember a := ETCtx3.IsLayerMember.of_not_commutes cx ha hb hab hnab
   have hbL : cx.IsLayerMember b := ETCtx3.IsLayerMember.of_not_commutes cx hb hd hbd hnbd
   have hdL : cx.IsLayerMember d := ETCtx3.IsLayerMember.of_not_commutes cx hd hb hbd.symm
-    (fun h => hnbd (Gaps.commutes_symm h))
+    (fun h => hnbd (Commutes.symm h))
   obtain ⟨Ra, hRa, haR⟩ := haL.exists_fund
   obtain ⟨Rb, hRb, hbR⟩ := hbL.exists_fund
   obtain ⟨Rd, hRd, hdR⟩ := hdL.exists_fund
@@ -152,7 +152,7 @@ theorem ETCtx3.sign_config {N : Subgroup G} {x : G} (cx : ETCtx3 tY nY Ω N x)
     cx.modelAdj_of_adj ha hb hRa hRb haR hbR hwa hwb hab hnab hcab hna
   have hadjdb : Gaps.ModelAdj (Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K) Rd Rb :=
     cx.modelAdj_of_adj hd hb hRd hRb hdR hbR hwd hwb hbd.symm
-      (fun h => hnbd (Gaps.commutes_symm h)) hcdb hnd
+      (fun h => hnbd (Commutes.symm h)) hcdb hnd
   have hcom : Commutes Ra Rd := (cx.commutes_iff_fund ha hd hRa haR hdR).mp had
   obtain ⟨W', hW'⟩ := Gaps.linearBlockStandardPair_locImg_of_members cx.hP1 ha hb hW
   rw [haR, hbR] at hW'
@@ -211,7 +211,7 @@ theorem ETCtx3.exists_moved_layer_member (c : ETCtx3 tY nY Ω K z)
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   have hKL := ETCtx3.IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := ETCtx3.IsLayerMember.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (Gaps.commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hzt : Commute z t :=
@@ -229,7 +229,7 @@ theorem ETCtx3.exists_moved_layer_member (c : ETCtx3 tY nY Ω K z)
   have hKN₁ : Commutes K N₁ := (cx.commutes_iff_fund hKx hN₁ hRK hKR hN₁R).mpr hc₁
   have hβN₁ : ¬ Commutes β N₁ := fun h =>
     hn₁ ((cx.commutes_iff_fund hβx hN₁ hRβ hβR hN₁R).mp h)
-  refine ⟨N₁, mem_centralizingMembers_of_commutes hN₁.1 c.hz.mem (Gaps.commutes_symm hKN₁),
+  refine ⟨N₁, mem_centralizingMembers_of_commutes hN₁.1 c.hz.mem (Commutes.symm hKN₁),
     fun h => ?_, hKN₁, hβN₁⟩
   rw [h] at hKN₁
   exact not_commutes_self3 c.hz hKN₁

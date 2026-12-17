@@ -148,8 +148,8 @@ theorem stdT_mem_perfectCore (hk : 2 ≤ k) (h4 : 4 ≤ Nat.card K) :
     rw [mem_centralizer_singleton_iff]
     exact trSL_commute (idxW_ne_idxV hk) (idxU_ne_idxV hk) (idxU_ne_idxV hk).symm
       (idxW_ne_idxV hk).symm 1 1
-  have hs₁ := commutatorElement_mem_perfectCore hc₁ hl₁
-  have hs₂ := commutatorElement_mem_perfectCore' hc₂ hl₂
+  have hs₁ := Quasithin.F146Field.Case2b.comm_mem_perfectCore_right hc₁ hl₁
+  have hs₂ := Quasithin.F146Field.Case2b.comm_mem_perfectCore_left hc₂ hl₂
   rw [trSL_comm _ _ (idxW'_ne_idxU hk).symm, mul_one] at hs₁
   rw [trSL_comm _ _ (idxW'_ne_idxV hk), mul_one] at hs₂
   have h := trSL_comm (idxW'_ne_idxU hk).symm (idxW'_ne_idxV hk) (idxU_ne_idxV hk) (1 : K) 1
@@ -161,10 +161,6 @@ theorem stdT_mem_perfectCore (hk : 2 ≤ k) (h4 : 4 ≤ Nat.card K) :
     exact mul_mem (mul_mem (mul_mem hs₁ hs₂) (inv_mem hs₁)) (inv_mem hs₂)
   rw [h] at hmem
   exact hmem
-
-theorem mem_statedSL_iff' {n : ℕ} {g : GL (Fin n) K} :
-    g ∈ StatedSL n K ↔ (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
 
 theorem mem_perfectCore_of_transvection [CharP K 2] (hk : 2 ≤ k) (h4 : 4 ≤ Nat.card K)
     {M : GL (Fin (2 + k)) K} (hM2 : orderOf M = 2) (hr : commRank M = 1) :
@@ -196,7 +192,7 @@ theorem mem_perfectCore_of_transvection [CharP K 2] (hk : 2 ≤ k) (h4 : 4 ≤ N
       rintro _ ⟨g, hg, rfl⟩
       obtain ⟨hgS, hgc⟩ := mem_inf.1 hg
       refine mem_inf.2 ⟨?_, ?_⟩
-      · rw [mem_statedSL_iff'] at hgS ⊢
+      · rw [AGLEmbedding.KFactProofs.AlphaFive.mem_statedSL_iff] at hgS ⊢
         rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, Units.val_mul, Units.val_mul, det_mul,
           det_mul, hgS, mul_one, ← det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, det_one]
       · rw [mem_centralizer_singleton_iff] at hgc ⊢

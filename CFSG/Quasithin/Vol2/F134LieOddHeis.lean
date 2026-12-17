@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.F134LieOddModel
 public import CFSG.Quasithin.Vol2.F134LieOddBasic
 public import CFSG.Quasithin.Vol2.F134LieOddMatrix
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -11,11 +14,6 @@ namespace CFSG.Quasithin.F134.LieOdd
 open Matrix CFSG.SectionRank.OddCover CFSG.Assembly.LowTwoRank
 
 variable {K : Type} [Field K]
-
-theorem injective_of_ne {α : Type*} {δ : Fin 3 → α} (h01 : δ 0 ≠ δ 1) (h02 : δ 0 ≠ δ 2)
-    (h12 : δ 1 ≠ δ 2) : Function.Injective δ := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
 
 theorem exists_diagHom_of_isDiag3 {g : GL (Fin 3) K}
     (hd : IsDiag3 (g : Matrix (Fin 3) (Fin 3) K)) : ∃ e : Fin 3 → Kˣ, g = diagHom 3 e := by
@@ -37,13 +35,6 @@ theorem exists_diagHom_of_isDiag3 {g : GL (Fin 3) K}
     simp
   · rw [diagonal_apply_ne _ hij]
     exact hd i j hij
-
-theorem sq_add_add_one_eq_zero {ω : Kˣ} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
-    (ω : K) ^ 2 + ω + 1 = 0 := by
-  have h3 : (ω : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]
-  have h1 : (ω : K) - 1 ≠ 0 := fun h => hω1 (Units.ext (sub_eq_zero.1 h))
-  have : ((ω : K) - 1) * ((ω : K) ^ 2 + ω + 1) = 0 := by linear_combination h3
-  exact (mul_eq_zero.1 this).resolve_left h1
 
 variable {H : Subgroup (GL (Fin 3) K)} {M : Subgroup Kˣ}
 
@@ -155,7 +146,7 @@ theorem diag_cases {s : H} (hs : proj H s ∈ P) (hsT : (s : GL (Fin 3) K) ∈ t
       apply hμ
       have := congrArg (μ⁻¹ * ·) h'
       simpa using this.symm
-    refine ⟨fun i => (d i : K), injective_of_ne ?_ ?_ ?_, by rw [hsd, coe_diagHom]⟩
+    refine ⟨fun i => (d i : K), injective_fin_three ?_ ?_ ?_, by rw [hsd, coe_diagHom]⟩
     · intro e
       apply hμ
       have e' : d 0 = d 1 := Units.ext e

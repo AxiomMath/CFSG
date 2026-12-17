@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsCaseLAut
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsSetup
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Tools
 import CFSG.LocalAnalysis.GL83PartI.I_22_5.Basic
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -229,7 +230,7 @@ theorem le_glaTwoLocalRank_of_torus [Finite Ω] [S.Normal] {p : ℕ} (hp : p.Pri
     rw [Subgroup.mem_bot, hx1, map_one]
   have hPel : IsElemAbelian p (B₂ ⊔ Xb) := IsElemAbelian.sup_of_commute hB₂ hXbel hcomm
   have hPc : Nat.card ↥(B₂ ⊔ Xb) = p ^ (r + s) := by
-    rw [GL83.CompFam.card_sup_of_commute_of_inf_eq_bot hcomm hinf, hB₂c, hXbc, ← pow_add,
+    rw [Quasithin.H13.S126L26.card_sup_of_comm hcomm hinf, hB₂c, hXbc, ← pow_add,
       add_comm]
   set u := φ ⟨t, htH⟩ with hu
   have hu1 : u ≠ 1 := fun h => htZ (hker _ h)
@@ -283,33 +284,6 @@ end Torus
 section Diagonal
 
 open CFSG.SectionRank.OddCover
-
-theorem ringEquiv_apply_eq_self_of_pow_eq_one {L : Type*} [Field L] {p : ℕ} (hp : p.Prime)
-    {σ : L ≃+* L} (hσ : σ ^ p = 1) {ζ : L} (hζ : ζ ^ p = 1) : σ ζ = ζ := by
-  have : Fact p.Prime := ⟨hp⟩
-  by_cases h1 : ζ = 1
-  · rw [h1, map_one]
-  have hord : orderOf ζ = p := orderOf_eq_prime hζ h1
-  have hprim : IsPrimitiveRoot ζ p := IsPrimitiveRoot.iff_orderOf.2 hord
-  obtain ⟨k, hkp, hk⟩ := hprim.eq_pow_of_pow_eq_one
-    (show (σ ζ) ^ p = 1 by rw [← map_pow, hζ, map_one])
-  have hit : ∀ j : ℕ, (σ ^ j) ζ = ζ ^ (k ^ j) := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [pow_succ', RingAut.mul_apply, ih, map_pow, ← hk, ← pow_mul, pow_succ']
-  have h2 : ζ ^ (k ^ p % p) = ζ ^ 1 := by
-    rw [← hord, pow_mod_orderOf, hord, ← hit p, hσ, pow_one]
-    rfl
-  have h3 : k ^ p % p = 1 :=
-    hprim.pow_inj (Nat.mod_lt _ hp.pos) hp.one_lt h2
-  have h4 : ((k : ℕ) : ZMod p) = 1 := by
-    rw [← ZMod.pow_card ((k : ℕ) : ZMod p), ← Nat.cast_pow, ← ZMod.natCast_mod, h3, Nat.cast_one]
-  have h5 : k = 1 := by
-    have := (ZMod.natCast_eq_natCast_iff' k 1 p).1 (by rw [h4, Nat.cast_one])
-    rwa [Nat.mod_eq_of_lt hkp, Nat.mod_eq_of_lt hp.one_lt] at this
-  rw [← hk, h5, pow_one]
 
 variable {L : Type} [Field L]
 
@@ -384,7 +358,7 @@ theorem diagTorus_map_eq {m p : ℕ} (hp : p.Prime) {σ : L ≃+* L} (hσ : σ ^
   rw [MonoidHom.comp_apply, coe_diagHom, Matrix.diagonal_map (map_zero σ)]
   congr 1
   funext i
-  exact ringEquiv_apply_eq_self_of_pow_eq_one hp hσ
+  exact ringAut_fix_of_pow_eq_one hp hσ
     (by rw [← Units.val_pow_eq_pow_val, torusVec_pow, Units.val_one])
 
 theorem diagInvol_map_eq (m : ℕ) (σ : L ≃+* L) :

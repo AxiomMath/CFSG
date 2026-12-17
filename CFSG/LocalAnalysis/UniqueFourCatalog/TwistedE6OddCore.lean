@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniqueFourCatalog.TwistedE6OddDatum
 public import CFSG.LieType.Chevalley.CLSOddDiagramFourGroup
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Layer
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -191,7 +192,7 @@ theorem hasInvolutionComponent_of_perfect_centralizer_E6
   obtain ⟨J', hJ'⟩ := exists_isQuasisimple_orbitGroupC_of_isPerfect D hP'X hP'perf hP'1
   have hsn := isSubnormal_orbitGroupC_totalFixedGroup D J'
   have hTr : (D.withOrbit J').orbitGroupC ≤ ψ.range :=
-    hPr _ (le_of_isSubnormal_open hsn) (commutator_eq_of_isQuasisimple hJ')
+    hPr _ (Open.IsSubnormal.le hsn) (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hJ')
   exact ⟨s, _, hs1, hs2, isComponentOf_commutator_comap ψ hker s hXs hH hsn hTr hJ'⟩
 
 end Core

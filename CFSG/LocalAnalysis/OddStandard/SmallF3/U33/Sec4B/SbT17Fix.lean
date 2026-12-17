@@ -49,7 +49,7 @@ private lemma cosetConj_involutive {E N : Subgroup G} {t : G} (ht2 : t * t = 1)
     (htN : ∀ n ∈ N, t * n * t⁻¹ ∈ N) (htE : ∀ e ∈ E, t * e * t⁻¹ ∈ E) :
     Function.Involutive (cosetConj htN htE) := by
   intro q
-  induction q using Quotient.inductionOn' with
+  induction q using Quotient.inductionOn with
   | h n =>
     simp only [cosetConj, Quotient.map'_mk'']
     rw [conjN_involutive ht2 htN n]

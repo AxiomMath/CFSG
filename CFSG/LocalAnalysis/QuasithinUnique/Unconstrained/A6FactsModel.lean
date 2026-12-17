@@ -459,3 +459,25 @@ theorem card_psl29_centralizer_of_not_mem {α : P10} (hα : α ∈ A6Models.autA
   rw [card_psl29_centralizer, h1]
 
 end CFSG.QuasithinUnique.A6Facts
+
+end
+
+namespace CFSG.Quasithin.RuType.AutA6
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A6Facts
+
+public theorem _root_.CFSG.ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code {c : List ℕ} (hc : c ∈ Core.autL) :
+    ∃ x ∈ A6Models.autA6, code x = c := by
+  unfold Core.autL at hc
+  rw [List.mem_flatMap] at hc
+  obtain ⟨y, hy, hc⟩ := hc
+  rw [List.mem_map] at hc
+  obtain ⟨r, hr, rfl⟩ := hc
+  obtain ⟨y', hy', rfl⟩ := exists_psl29_of_code hy
+  rw [← autRepsP_code, List.mem_map] at hr
+  obtain ⟨r', hr', rfl⟩ := hr
+  refine ⟨y' * r', mul_mem (psl29_le_autA6 hy') ?_, code_mul _ _⟩
+  rw [autA6_eq]
+  exact autReps_mem_closure r' hr'
+
+end CFSG.Quasithin.RuType.AutA6

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage4.Q9.PermCharInputs
 import CFSG.GH74.GLS.Stage4.Q9.ModelBaseInputs
 import CFSG.GH74.GLS.Stage4.Q9.ModelBase
 import Mathlib.Tactic.FinCases
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -40,7 +42,7 @@ theorem forall_Lg {P : Lg → Prop}
       ⟨!![M 0 0, M 0 1; M 1 0, M 1 1], (Matrix.det_fin_two_of _ _ _ _).trans h⟩ :=
     Subtype.ext (Matrix.eta_fin_two M)
   rw [hx]
-  rcases PermChar.right_cases ε with rfl | rfl
+  rcases CFSG.zmodTwo_cases ε with rfl | rfl
   · exact h1 _ _ _ _ h
   · exact h2 _ _ _ _ h
 

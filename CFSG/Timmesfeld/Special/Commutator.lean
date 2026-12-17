@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Special.Basic
 public import CFSG.Timmesfeld.RootSubgroupClosure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,14 +11,6 @@ open scoped commutatorElement
 namespace CFSG.Timmesfeld
 
 variable {G : Type*} [Group G] {D : Set G}
-
-theorem mul_sq_eq_mul_sq_comm {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (h4 : orderOf (x * y) = 4) : (x * y) ^ 2 = (y * x) ^ 2 := by
-  have hinv : (x * y)⁻¹ = y * x := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy]
-  have hx4 : (x * y) ^ 4 = 1 := h4 ▸ pow_orderOf_eq_one (x * y)
-  rw [← hinv, inv_pow, eq_inv_iff_mul_eq_one, ← pow_add]
-  exact hx4
 
 section Hom
 

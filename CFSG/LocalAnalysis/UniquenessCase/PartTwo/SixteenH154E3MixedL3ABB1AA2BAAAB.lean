@@ -39,7 +39,7 @@ theorem s16h_e3_l3_two_conj_fix_rank_le_four
     have hswap : commSub (⊤ : Subgroup W) (L.map (MulAut.conj h).toMonoidHom) ≤ fixV L :=
       commSub_le_fixV_of_commutator_eq_bot hhconc.1 (commSub_eq_bot_iff.mp hhconc.2)
     have hmap : commSub (⊤ : Subgroup W) (L.map (MulAut.conj h).toMonoidHom) =
-        (commSub (⊤ : Subgroup W) L).map h.toMonoidHom := Asc81c.commSub_map_conj L h
+        (commSub (⊤ : Subgroup W) L).map h.toMonoidHom := s15_Infra_commSub_top_map_conj L h
     have hWhle : (commSub (⊤ : Subgroup W) L).map h.toMonoidHom ≤ fixV L := by
       rw [← hmap]; exact hswap
     set U : Subgroup W := (commSub ⊤ L).map g.toMonoidHom with hUdef

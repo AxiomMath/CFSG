@@ -120,7 +120,7 @@ theorem levi_image_of_fixed {K K₀ : Type} [Field K] [Field K₀] (σ : K ≃+*
     exact ⟨Units.mk0 c₀ hc0, Units.ext hc₀⟩
   choose a ha using hb₀
   have hda : baseChangeGL ι₀ (rootDiagUnit .E7 a) = t * h := by
-    rw [baseChangeGL_rootDiagUnit, hb]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hb]
     congr 2
     funext i
     exact ha i

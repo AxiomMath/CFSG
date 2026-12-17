@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CentralOdd
 public import CFSG.Monster.Existence.MilestoneInputs
 public import CFSG.RankThree.OddKernel.SporadicKernelRestrictionB
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -24,7 +25,7 @@ theorem odd_card_gLAPPrimeCoreOf_B_of_three_central {s : B}
     (h13 : 3 ^ 13 ∣ Nat.card (Subgroup.centralizer ({s} : Set B))) :
     Odd (Nat.card (GLAPPrimeCoreOf 3 (Subgroup.centralizer ({s} : Set B)))) := by
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := Subgroup.centralizer ({s} : Set B) with hC
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥C) 3 h13
@@ -48,7 +49,7 @@ theorem odd_card_gLAPPrimeCoreOf_B_of_three_central {s : B}
           Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) hj9)
       _ = 3 ^ 13 := by norm_num
   · intro m hm hmod
-    rw [CFSG.RankThree.OddKernel.card_B_eq] at hm
+    rw [ComponentClassification.CatLeaf.card_nativeB'] at hm
     have hm41 : m ≤ 41 := by
       by_contra hlt
       have : 2 ^ 42 ∣ 4154781481226426191177580544000000 :=

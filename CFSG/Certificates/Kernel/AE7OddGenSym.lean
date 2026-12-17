@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.AE7OddGen
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Brg
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -167,10 +168,6 @@ theorem wsum_cj (τ : Equiv.Perm (Fin 7)) (x : Wr 7) : wsum (cj τ x) = wsum x :
   unfold wsum
   simp only [cj_vec]
   exact Equiv.sum_comp τ.symm x.vec
-
-theorem sign_conj (τ σ : Equiv.Perm (Fin 7)) :
-    Equiv.Perm.sign (τ * σ * τ⁻¹) = Equiv.Perm.sign σ := by
-  rw [map_mul, map_mul, map_inv, mul_right_comm, mul_inv_cancel, one_mul]
 
 theorem flagP_map (τ : Equiv.Perm (Fin 7)) {L : List (Wr 7)} {g z : Wr 7} (h : FlagP L g z) :
     FlagP (L.map (cj τ)) (cj τ g) (cj τ z) := by

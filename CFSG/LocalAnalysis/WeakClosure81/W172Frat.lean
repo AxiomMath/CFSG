@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W172Defs
 public import CFSG.LocalAnalysis.WeakClosure81.W18Center
+import CFSG.CGT.PushingUpLit.BHS6.SixFour
 
 public section
 
@@ -48,7 +49,7 @@ theorem w172_exists_gamma_not_le_kerMV (h : Hyp183 D V₀ V H i) :
     exact isSylowOf_two_iff_isSylowIn.mp (hT.inf_of_le_normalizer hKH hHnormK)
   have hHM : H ≤ D.M := by
     intro x hx
-    obtain ⟨k, hkK, n, hn, rfl⟩ := frattini_argument hKH hKn hS hx
+    obtain ⟨k, hkK, n, hn, rfl⟩ := nineMinimal_frattini_argument hKH hKn hS hx
     have hkM : k ∈ D.M := by
       rw [← h.setting.normalizer_eq]
       exact kerMV_le_normalizer V H hkK
@@ -143,7 +144,7 @@ theorem inf_kerMV_le_pCoreOf (c : MinCex172 D V₀ V H) : D.T ⊓ kerMV V H ≤ 
     have hle : H ⊓ normalizer (S : Set G) ≤ D.M := c.le_M_of_lt (le_inf hTH hTS) hlt
     apply c.hyp.notLe
     intro x hx
-    obtain ⟨k, hk, n, hn, rfl⟩ := frattini_argument hKH hKn hSyl hx
+    obtain ⟨k, hk, n, hn, rfl⟩ := nineMinimal_frattini_argument hKH hKn hSyl hx
     refine D.M.mul_mem ?_ (hle hn)
     rw [← c.hyp.setting.normalizer_eq]
     exact kerMV_le_normalizer V H hk
@@ -152,7 +153,7 @@ theorem inf_kerMV_le_pCoreOf (c : MinCex172 D V₀ V H) : D.T ⊓ kerMV V H ≤ 
 
 theorem inf_kerMV_eq (c : MinCex172 D V₀ V H) : D.T ⊓ kerMV V H = pCoreOf 2 H := by
   refine le_antisymm c.inf_kerMV_le_pCoreOf (le_inf c.hyp.pCoreOf_le_T ?_)
-  exact (le_inf (Hyp183.pCoreOf_le_self H) c.hyp.pCoreOf_le_centralizer_eOmegaZ).trans
+  exact (le_inf (UniquenessCase.UC22.uc22p20b_pCoreOf_le H) c.hyp.pCoreOf_le_centralizer_eOmegaZ).trans
     c.hyp.inf_centralizer_eOmegaZ_le_kerMV
 
 theorem inf_centralizer_eOmegaZ_eq (c : MinCex172 D V₀ V H) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7JHyp51u
 public import CFSG.ClassicalInvolution.Asc77.AscT7BSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -93,8 +94,8 @@ theorem closure_rotate (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
   apply le_antisymm
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl)
-    · exact T7B.mem_closure_thd
-    · exact T7B.mem_closure_snd
+    · exact mem_closure_thd
+    · exact mem_closure_snd
     · rw [← T7J.comm₁₃ h]
       exact h.mem_B_13
   · rw [Subgroup.closure_le]
@@ -124,8 +125,8 @@ theorem closure_swap (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl)
     · rw [← h.comm₁₂]
-      exact T7B.mem_closure_fst
-    · exact T7B.mem_closure_snd
+      exact mem_closure_fst
+    · exact mem_closure_snd
     · exact h.mem_B_13
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl)

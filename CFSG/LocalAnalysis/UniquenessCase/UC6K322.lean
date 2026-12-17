@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6C623d
 public import CFSG.RankThree.SubgroupLists.IrreducibleGL3
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBISp6EvenSymplecticCore
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -49,14 +51,6 @@ theorem three_dvd_card_of_monomial {p : ℕ} [Fact p.Prime] {G : Subgroup (GL (F
     by rw [Matrix.transvection_mul_transvection_same (1 : Fin 3) (0 : Fin 3) (by decide),
       neg_add_cancel, Matrix.transvection_zero]⟩
 
-theorem gl32_not_comm : ∃ a b : GL (Fin 3) (ZMod 2), a * b ≠ b * a := by
-  refine ⟨K322Rows.transvGL, transvGL', fun h => ?_⟩
-  have := congrArg (fun g : GL (Fin 3) (ZMod 2) => (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0) h
-  simp only [Units.val_mul, K322Rows.transvGL, K322Rows.tv, transvGL', Matrix.transvection,
-    Matrix.mul_apply, Fin.sum_univ_three] at this
-  revert this
-  decide
-
 section K322
 
 
@@ -80,7 +74,7 @@ theorem k322_holds : K322 := by
   have hK : LinearMap.ker (Matrix.toLin' (((x ^ 2 : GL (Fin 3) (ZMod p)) :
       Matrix (Fin 3) (Fin 3) (ZMod p)) - 1)) = Z := by
     ext v
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
     exact Set.ext_iff.1 hfix v
   have hfixK : Module.finrank (ZMod p) (LinearMap.ker (Matrix.toLin'
       (((x ^ 2 : GL (Fin 3) (ZMod p)) : Matrix (Fin 3) (Fin 3) (ZMod p)) - 1))) = 1 := by
@@ -100,7 +94,7 @@ theorem k322_holds : K322 := by
   ·
     exact absurd (by rw [hSL]; exact K322Rows.p_dvd_card_statedSL) hHp
   ·
-    exact absurd (by rw [hΩ]; exact K322Rows.p_dvd_card_omegaGL hp5 hMt hMdet) hHp
+    exact absurd (by rw [hΩ]; exact RankThree.PartTwo.Sec20.p_dvd_card_omegaGL hp5 hMt hMdet) hHp
   ·
     exfalso
     have hc := K322Rows.central_sq_of_alt5 hHG e hprod hint hxG hx4
@@ -120,12 +114,12 @@ theorem k322_holds : K322 := by
     exact hgoal
   ·
     have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-      CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+      ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     have : IsSimpleGroup ↥H := e.isSimpleGroup
     have hnab : ∃ a b : ↥H, a * b ≠ b * a := by
-      obtain ⟨a, b, hab⟩ := gl32_not_comm
+      obtain ⟨a, b, hab⟩ := exists_mul_ne_mul_GL_three_two
       exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-    have hq := K322Rows.isQuasisimple_of_simple_k322 hnab
+    have hq := HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
     have hlayer := K322Rows.genFittingLayer_eq hHG hnorm hq hHirr
     refine ⟨Or.inl ⟨?_, ?_⟩, ?_, h3p⟩
     · rw [Nat.pow_mod]
@@ -142,8 +136,8 @@ theorem k322_holds : K322 := by
     have hlayer := K322Rows.genFittingLayer_eq hHG hnorm hq hHirr
     let eE : ↥(genFittingLayer ↥G) ≃* ↥H :=
       (MulEquiv.subgroupCongr hlayer).trans (Subgroup.subgroupOfEquivOfLe hHG)
-    have hcen := K322Rows.map_center_k322 eE
-    refine ⟨Or.inr (Or.inl ⟨h30, K322Rows.isQuasisimple_of_mulEquiv_k322 eE hq, ?_, ?_⟩), ?_, h3p⟩
+    have hcen := center_map_mulEquiv eE
+    refine ⟨Or.inr (Or.inl ⟨h30, Open.IsQuasisimple.of_mulEquiv eE hq, ?_, ?_⟩), ?_, h3p⟩
     · calc Nat.card ↥(Subgroup.center ↥(genFittingLayer ↥G))
           = Nat.card ↥((Subgroup.center ↥(genFittingLayer ↥G)).map eE.toMonoidHom) :=
             (Subgroup.card_map_of_injective eE.injective).symm

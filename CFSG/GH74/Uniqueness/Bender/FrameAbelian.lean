@@ -4,6 +4,11 @@ public import CFSG.GH74.Uniqueness.Bender.FrameDefs
 import CFSG.LinearAlgebra.LinearGroups.UnitaryTransitivity
 import CFSG.LinearAlgebra.OddSolvableUnitary.HomologyMonomial
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,18 +66,9 @@ theorem not_totallyIsotropic_two (hU : UnitaryFieldData p f E) {U : Submodule E 
   rw [Module.finrank_fin_fun] at h
   omega
 
-theorem inv_mulVec_mulVec (g : GL (Fin 3) E) (v : Fin 3 → E) :
-    ((g⁻¹ : GL (Fin 3) E) : Matrix (Fin 3) (Fin 3) E) *ᵥ ((g : Matrix (Fin 3) (Fin 3) E) *ᵥ v) =
-      v := by
-  rw [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mulVec]
-
 theorem mulVec_injective (g : GL (Fin 3) E) {v w : Fin 3 → E}
     (h : (g : Matrix (Fin 3) (Fin 3) E) *ᵥ v = (g : Matrix (Fin 3) (Fin 3) E) *ᵥ w) : v = w := by
-  rw [← inv_mulVec_mulVec g v, h, inv_mulVec_mulVec]
-
-theorem mulVec_ne_zero (g : GL (Fin 3) E) {v : Fin 3 → E} (hv : v ≠ 0) :
-    (g : Matrix (Fin 3) (Fin 3) E) *ᵥ v ≠ 0 := fun h =>
-  hv (mulVec_injective g (by rw [h, mulVec_zero]))
+  rw [← inv_mul_mulVec g v, h, inv_mul_mulVec]
 
 theorem mulVec_conj (g b : GL (Fin 3) E) (v : Fin 3 → E) :
     (b : Matrix (Fin 3) (Fin 3) E) *ᵥ ((g : Matrix (Fin 3) (Fin 3) E) *ᵥ v) =
@@ -82,22 +78,13 @@ theorem mulVec_conj (g b : GL (Fin 3) E) (v : Fin 3 → E) :
 
 theorem isScalarMat_of_forall {g : GL (Fin 3) E} {μ : E}
     (h : ∀ v : Fin 3 → E, (g : Matrix (Fin 3) (Fin 3) E) *ᵥ v = μ • v) : IsScalarMat g :=
-  ⟨μ, Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h, smul_mulVec, one_mulVec])⟩
+  ⟨μ, Matrix.mulVecLin_injective (LinearMap.ext fun v => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h, smul_mulVec, one_mulVec])⟩
 
 theorem eigen_unique {M : Matrix (Fin 3) (Fin 3) E} {v : Fin 3 → E} (hv : v ≠ 0) {μ ν : E}
     (h1 : M *ᵥ v = μ • v) (h2 : M *ᵥ v = ν • v) : μ = ν := by
   have : (μ - ν) • v = 0 := by rw [sub_smul, ← h1, ← h2, sub_self]
   exact sub_eq_zero.1 ((smul_eq_zero.1 this).resolve_right hv)
-
-theorem pow_mulVec_of_eigen {M : Matrix (Fin 3) (Fin 3) E} {v : Fin 3 → E} {μ : E}
-    (h : M *ᵥ v = μ • v) (n : ℕ) : M ^ n *ᵥ v = μ ^ n • v := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ', ← mulVec_mulVec, ih, mulVec_smul, h, smul_smul, pow_succ]
-
-theorem add_self_vec [CharP E 2] (x : Fin 3 → E) : x + x = 0 := by
-  rw [← two_smul E x, CharTwo.two_eq_zero, zero_smul]
 
 theorem linearIndependent_pair_of_not_smul {y z : Fin 3 → E} (hy : y ≠ 0)
     (hz : ∀ μ : E, z ≠ μ • y) : LinearIndependent E ![y, z] := by
@@ -216,13 +203,6 @@ theorem eq_sq_pow_of_odd {G : Type*} [Monoid G] {x : G} {m : ℕ} (hm : Odd m) (
   refine ⟨k, ?_⟩
   rw [← sq, ← pow_mul, show 2 * (k + 1) = 2 * k + 1 + 1 by ring, pow_succ, hx, one_mul]
 
-theorem odd_orderOf_of_mem {G : Type*} [Group G] {C : Subgroup G} (hodd : Odd (Nat.card C))
-    {c : G} (hc : c ∈ C) : Odd (orderOf c) := by
-  have : Finite C := Nat.finite_of_card_ne_zero hodd.pos.ne'
-  have h := orderOf_dvd_natCard (⟨c, hc⟩ : C)
-  rw [Subgroup.orderOf_mk] at h
-  exact Odd.of_dvd_nat hodd h
-
 theorem val_pow_eq_one {g : GL (Fin 3) E} {m : ℕ} (h : g ^ m = 1) :
     (g : Matrix (Fin 3) (Fin 3) E) ^ m = 1 := by
   rw [← Units.val_pow_eq_pow_val, h, Units.val_one]
@@ -233,7 +213,7 @@ theorem eq_zero_of_odd_pow [CharP E 2] {M : Matrix (Fin 3) (Fin 3) E} {m : ℕ} 
   obtain ⟨k, hk⟩ := eq_sq_pow_of_odd hm hM
   have h2v : (M * M) *ᵥ v = (c * c) • v := by
     rw [← mulVec_mulVec, hv, mulVec_add, mulVec_smul, hv, hw, smul_add, smul_smul, add_assoc,
-      add_self_vec, add_zero]
+      kpgl_add_self, add_zero]
   have h2w : (M * M) *ᵥ w = (c * c) • w := by
     rw [← mulVec_mulVec, hw, mulVec_smul, hw, smul_smul]
   have hMv : M *ᵥ v = (c * c) ^ (k + 1) • v := by
@@ -273,14 +253,14 @@ theorem exists_rank_one (ht2 : t * t = 1) (ht1 : t ≠ 1) :
     push Not at h
     apply ht1
     have hN : N = 0 := Matrix.toLin'.injective (LinearMap.ext fun y => by
-      rw [Matrix.toLin'_apply, h y, map_zero, LinearMap.zero_apply])
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, h y, map_zero, LinearMap.zero_apply])
     apply Units.ext
     rw [Units.val_one, ← sub_eq_zero, ← hNdef, hN]
   have hrange : finrank E (LinearMap.range (Matrix.toLin' N)) ≤ 1 := by
     have h1 := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' N)
     have h2 : LinearMap.range (Matrix.toLin' N) ≤ LinearMap.ker (Matrix.toLin' N) := by
       rintro _ ⟨y, rfl⟩
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, hNN,
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_mulVec, hNN,
         zero_mulVec]
     have h3 := Submodule.finrank_mono h2
     rw [Module.finrank_fin_fun] at h1
@@ -289,7 +269,7 @@ theorem exists_rank_one (ht2 : t * t = 1) (ht1 : t ≠ 1) :
   obtain ⟨y₀, hy₀⟩ := hN0
   have hall : ∀ y, ∃ κ : E, N *ᵥ y = κ • (u' : Fin 3 → E) := by
     intro y
-    obtain ⟨κ, hκ⟩ := hu' ⟨N *ᵥ y, ⟨y, Matrix.toLin'_apply N y⟩⟩
+    obtain ⟨κ, hκ⟩ := hu' ⟨N *ᵥ y, ⟨y, Matrix.mulVecLin_apply N y⟩⟩
     exact ⟨κ, (congrArg Subtype.val hκ).symm⟩
   refine ⟨u', ?_, hall, y₀, hy₀⟩
   intro hu0
@@ -793,7 +773,7 @@ theorem frame_of_triple (hU : UnitaryFieldData 2 f E) {C B : Subgroup (GL (Fin 3
       · have hc2 : ((c * c : GL (Fin 3) E) : Matrix (Fin 3) (Fin 3) E) *ᵥ x m₂ =
             (κ₁ * κ₂) • x m₂ := by
           rw [Units.val_mul, ← mulVec_mulVec, h₁, mulVec_smul, h₂, smul_smul]
-        obtain ⟨n, hn⟩ := eq_sq_pow_of_odd (odd_orderOf_of_mem hodd hc) (pow_orderOf_eq_one c)
+        obtain ⟨n, hn⟩ := eq_sq_pow_of_odd (ABGTheoremB.odd_orderOf_of_mem hodd hc) (pow_orderOf_eq_one c)
         have hcx : (c : Matrix (Fin 3) (Fin 3) E) *ᵥ x m₂ = (κ₁ * κ₂) ^ (n + 1) • x m₂ := by
           conv_lhs => rw [hn]
           rw [Units.val_pow_eq_pow_val]
@@ -874,11 +854,11 @@ theorem dichotomy (hU : UnitaryFieldData 2 f E) {A : Subgroup (GL (Fin 3) E)}
   obtain ⟨R, hRdef⟩ : ∃ R, R = LinearMap.range (Matrix.toLin' T) := ⟨_, rfl⟩
   have hmemK : ∀ v, v ∈ K ↔ (a : Matrix (Fin 3) (Fin 3) E) *ᵥ v = c₀ • v := by
     intro v
-    rw [hKdef, LinearMap.mem_ker, Matrix.toLin'_apply, hTv, sub_eq_zero]
+    rw [hKdef, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hTv, sub_eq_zero]
   have hmemR : ∀ v, v ∈ R ↔ ∃ w, T *ᵥ w = v := by
     intro v
     rw [hRdef, LinearMap.mem_range]
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hKR : ∀ v ∈ K, v ∈ R → v = 0 := by
     intro v hvK hvR
     obtain ⟨w', rfl⟩ := (hmemR _).1 hvR
@@ -1192,7 +1172,7 @@ theorem triple_of_scalar_plane (hU : UnitaryFieldData 2 f E) {C A : Subgroup (GL
     · exfalso
       have hker : LinearMap.ker (Matrix.toLin' (c : Matrix (Fin 3) (Fin 3) E)) = ⊥ :=
         LinearMap.ker_eq_bot.2 fun v v' hvv' => mulVec_injective c (by
-          simpa only [Matrix.toLin'_apply] using hvv')
+          simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hvv')
       have hli' := hli.map' _ hker
       refine false_of_three_mem_span_pair (y₁ := y₁) (y₂ := y₂) hli' fun i => ?_
       rw [← hPdef]
@@ -1233,7 +1213,7 @@ theorem triple_of_scalar_plane (hU : UnitaryFieldData 2 f E) {C A : Subgroup (GL
   have hsolv : Group.IsSolvable C := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   let ρ : C →* Module.End E P :=
     { toFun := fun c => (Matrix.toLin' ((c : GL (Fin 3) E) : Matrix (Fin 3) (Fin 3) E)).restrict
-        (fun v hv => by rw [Matrix.toLin'_apply]; exact hCP c c.2 v hv)
+        (fun v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hCP c c.2 v hv)
       map_one' := LinearMap.ext fun v => Subtype.ext (by simp)
       map_mul' := fun c d => LinearMap.ext fun v => Subtype.ext (by
         simp [Matrix.mulVec_mulVec]) }
@@ -1244,7 +1224,7 @@ theorem triple_of_scalar_plane (hU : UnitaryFieldData 2 f E) {C A : Subgroup (GL
     have h := CFSG.OddSolvableUnitary.commute_of_odd_of_finrank_two hodd hsolv hP2 ρ ⟨c, hc⟩
       ⟨d, hd⟩
     have h' := congrArg (fun φ : Module.End E P => ((φ ⟨v, hv⟩ : P) : Fin 3 → E)) h
-    simpa [ρ, Matrix.toLin'_apply] using h'
+    simpa [ρ, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h'
   obtain ⟨c, hcC, hcns⟩ : ∃ c ∈ C, ∀ μ : E, ∃ v ∈ P,
       (c : Matrix (Fin 3) (Fin 3) E) *ᵥ v ≠ μ • v := by
     by_contra hcon
@@ -1264,7 +1244,7 @@ theorem triple_of_scalar_plane (hU : UnitaryFieldData 2 f E) {C A : Subgroup (GL
   obtain ⟨y₀, hy₀P, hy₀0, μ, hcy₀⟩ := exists_eigen_of_plane hU hP2 (hCU c hcC) (hCP c hcC)
   obtain ⟨u₁, hu₁P, hu₁⟩ := hcns μ
   obtain ⟨z, hzP, β, hβμ, hcz, hli2, hinv⟩ := exists_second_eigen hP2
-    (odd_orderOf_of_mem hodd hcC) (val_pow_eq_one (pow_orderOf_eq_one c)) (hCP c hcC) hy₀P hy₀0
+    (ABGTheoremB.odd_orderOf_of_mem hodd hcC) (val_pow_eq_one (pow_orderOf_eq_one c)) (hCP c hcC) hy₀P hy₀0
     hcy₀ hu₁P hu₁
   have hy₀eig : CommonEigen C y₀ := fun c' hc' =>
     (hinv _ (hCP c' hc') fun u hu => hcommP c' hc' c hcC u hu).1
@@ -1292,7 +1272,7 @@ theorem frame_of_abelian_normal (hU : UnitaryFieldData 2 f E) (hf : 2 ≤ f)
   have : CharP E 2 := hU.charP
   have htinv : t⁻¹ = t := (eq_inv_of_mul_eq_one_left ht2).symm
   have hCodd : ∀ c ∈ C, ∃ m, Odd m ∧ c ^ m = 1 := fun c hc =>
-    ⟨orderOf c, odd_orderOf_of_mem hodd hc, pow_orderOf_eq_one c⟩
+    ⟨orderOf c, ABGTheoremB.odd_orderOf_of_mem hodd hc, pow_orderOf_eq_one c⟩
   have hAC'' : ∀ c ∈ C, ∀ a ∈ A, c⁻¹ * a * c ∈ A := fun c hc a ha => by
     simpa using hAC' c⁻¹ (C.inv_mem hc) a ha
   have hAt' : ∀ a ∈ A, t⁻¹ * a * t ∈ A := fun a ha => by

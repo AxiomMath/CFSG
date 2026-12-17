@@ -40,11 +40,11 @@ open TableBExc.E6Three (zetaVec zetaVec_apply)
 
 section Lang
 
-private lemma modMat_mul {τ : Tag} {p : ℕ} (A B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) :
+public lemma modMat_mul {τ : Tag} {p : ℕ} (A B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) :
     modMat p (A * B) = modMat p A * modMat p B := by
   simp only [modMat, Matrix.map_mul]
 
-private lemma modMat_one {τ : Tag} {p : ℕ} :
+public lemma modMat_one {τ : Tag} {p : ℕ} :
     modMat p (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) = 1 := by
   unfold modMat
   exact Matrix.map_one _ (Int.cast_zero) (Int.cast_one)
@@ -176,7 +176,7 @@ theorem langFrameData_of_langTorus
       have h' : ((2 : ℕ) : ZMod p) = 0 := by simpa using h
       have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).1 h'
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hdvd)
-    · rw [det_symmetrizedCartan_E8]
+    · rw [TableCRes.famD4Index_det_std_E8]
       norm_num
   have hframe_mem : ∀ s : Fin τ.rank → ZMod p,
       frameDiag (τ := τ) ζ hζ s ∈

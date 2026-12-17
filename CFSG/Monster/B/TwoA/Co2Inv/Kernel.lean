@@ -4,6 +4,8 @@ module
 public import CFSG.Monster.B.TwoA.Co2Inv.KernelBase
 
 public import CFSG.Monster.B.TwoA.Co2Inv.KerFix
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public noncomputable section
 
@@ -28,7 +30,7 @@ theorem qElt_comm_iff
       (xor_lt_sixteen hl hl') (xor_lt_sixteen ht ht') (xor_lt_two (xor_lt_two he' he) (par4_lt _))
       (xor_lt_sixteen hl' hl) (xor_lt_sixteen ht' ht) h
     rw [Nat.xor_comm e' e] at h1
-    exact xor_left_cancel' h1
+    exact c8_xor_cancel h1
   · intro h
     rw [h, Nat.xor_comm e e', Nat.xor_comm l l', Nat.xor_comm t t']
 
@@ -90,12 +92,12 @@ theorem rQ_mem_center :
   intro g
   obtain ⟨e, he, l, hl, t, ht, rfl⟩ := exists_qQ g
   refine (qQ_comm_iff he hl ht (by norm_num) (by norm_num) (by norm_num)).2 ?_
-  rw [par4_zero_left t ht, par4_zero_right l hl]
+  rw [CertificateChecks.Batch16000.par4_zero_left_20 t ht, CertificateChecks.Batch16000.par4_zero_right_21 l hl]
 
 theorem qQ_mem_center
     {e : ℕ} (he : e < 2) {hl : 0 < 16} {ht : 0 < 16} :
     qQ he hl ht ∈ Subgroup.center Qgrp := by
-  rcases eq_zero_or_one he with rfl | rfl
+  rcases lt_two he with rfl | rfl
   · rw [qQ_zero]
     exact Subgroup.one_mem _
   · exact rQ_mem_center
@@ -106,17 +108,17 @@ theorem mem_center_Qgrp_iff
   · intro h
     rw [Subgroup.mem_center_iff] at h
     obtain ⟨e, he, l, hl, t, ht, rfl⟩ := exists_qQ x
-    have ht0 : t = 0 := par4_sep_right t ht fun l' hl' => by
+    have ht0 : t = 0 := CertificateChecks.Batch16000.par4_sep_right_22 t ht fun l' hl' => by
       have := (qQ_comm_iff (by norm_num : 0 < 2) hl' (by norm_num : 0 < 16) he hl ht).1 (h _)
-      rw [par4_zero_right l hl] at this
+      rw [CertificateChecks.Batch16000.par4_zero_right_21 l hl] at this
       exact this.symm
-    have hl0 : l = 0 := par4_sep_left l hl fun t' ht' => by
+    have hl0 : l = 0 := CertificateChecks.Batch16000.par4_sep_left_23 l hl fun t' ht' => by
       have := (qQ_comm_iff (by norm_num : 0 < 2) (by norm_num : 0 < 16) ht' he hl ht).1 (h _)
-      rw [par4_zero_left t ht] at this
+      rw [CertificateChecks.Batch16000.par4_zero_left_20 t ht] at this
       exact this
     subst ht0
     subst hl0
-    rcases eq_zero_or_one he with rfl | rfl
+    rcases lt_two he with rfl | rfl
     · exact Or.inl qQ_zero
     · exact Or.inr rfl
   · rintro (rfl | rfl)
@@ -256,7 +258,7 @@ theorem ker_phiQ :
     have ht0 := bvec4_eq_zero t ht h'.2
     subst hl0
     subst ht0
-    rcases eq_zero_or_one he with rfl | rfl
+    rcases lt_two he with rfl | rfl
     · exact Or.inl qQ_zero
     · exact Or.inr rfl
   · rintro (h | h)
@@ -270,7 +272,7 @@ theorem phiQ_surjective :
     Function.Surjective phiQ := by
   have h1 : Nat.card (Subgroup.center Qgrp) * Nat.card phiQ.range = 512 :=
     (congrArg (· * Nat.card phiQ.range) (congrArg (fun H : Subgroup Qgrp => Nat.card H)
-      ker_phiQ.symm)).trans ((natCard_ker_mul_range phiQ).trans natCard_Qgrp)
+      ker_phiQ.symm)).trans ((Subgroup.card_ker_mul_card_range phiQ).trans natCard_Qgrp)
   have h2 : Nat.card phiQ.range = 256 := by
     have h3 : 2 * Nat.card phiQ.range = 2 * 256 :=
       ((congrArg (· * Nat.card phiQ.range) natCard_center_Qgrp.symm).trans h1).trans
@@ -281,7 +283,7 @@ theorem phiQ_surjective :
 theorem qQ_eq_rQ_pow
     {c : ℕ} (hc : c < 2) {hl : 0 < 16} {ht : 0 < 16} :
     qQ hc hl ht = rQ ^ c := by
-  rcases eq_zero_or_one hc with rfl | rfl
+  rcases lt_two hc with rfl | rfl
   · rw [pow_zero]
     exact qQ_zero
   · rw [pow_one]
@@ -315,7 +317,7 @@ theorem isElementaryAbelian_AQ :
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ha, hb]
     refine (qQ_comm_iff he hl (by norm_num) he' hl' (by norm_num)).2 ?_
-    rw [par4_zero_right l' hl', par4_zero_right l hl]
+    rw [CertificateChecks.Batch16000.par4_zero_right_21 l' hl', CertificateChecks.Batch16000.par4_zero_right_21 l hl]
   · refine Monoid.exponent_dvd_of_forall_pow_eq_one fun a => ?_
     obtain ⟨e, he, l, hl, ha⟩ := (mem_AQ_iff a).1 a.2
     apply Subtype.ext
@@ -323,7 +325,7 @@ theorem isElementaryAbelian_AQ :
     apply Subtype.ext
     rw [SubmonoidClass.coe_pow, pow_two]
     change qElt e l 0 * qElt e l 0 = 1
-    rw [qElt_sq he hl (by norm_num), par4_zero_right l hl, qElt_zero]
+    rw [qElt_sq he hl (by norm_num), CertificateChecks.Batch16000.par4_zero_right_21 l hl, qElt_zero]
 
 theorem natCard_AQ :
     Nat.card AQ = 32 := by
@@ -334,12 +336,12 @@ theorem AQ_maximal
     (B : Subgroup Qgrp) (hAB : AQ ≤ B) (hB : IsElementaryAbelian 2 B) : B = AQ := by
   refine le_antisymm (fun x hx => ?_) hAB
   obtain ⟨e, he, l, hl, t, ht, rfl⟩ := exists_qQ x
-  have ht0 : t = 0 := par4_sep_right t ht fun l' hl' => by
+  have ht0 : t = 0 := CertificateChecks.Batch16000.par4_sep_right_22 t ht fun l' hl' => by
     have hmem : qQ (by norm_num : 0 < 2) hl' (by norm_num : 0 < 16) ∈ B :=
       hAB ((mem_AQ_iff _).2 ⟨0, by norm_num, l', hl', rfl⟩)
     have hc := congrArg Subtype.val (hB.toIsMulCommutative.is_comm.comm ⟨_, hmem⟩ ⟨_, hx⟩)
     have := (qQ_comm_iff (by norm_num : 0 < 2) hl' (by norm_num : 0 < 16) he hl ht).1 hc
-    rw [par4_zero_right l hl] at this
+    rw [CertificateChecks.Batch16000.par4_zero_right_21 l hl] at this
     exact this.symm
   subst ht0
   exact (mem_AQ_iff _).2 ⟨e, he, l, hl, rfl⟩
@@ -367,10 +369,10 @@ theorem qElt_conj_T
     simp only [Nat.zero_xor, Nat.xor_zero]
   have h2 : (qElt 0 0 t)⁻¹ = qElt 0 0 t := by
     rw [qElt_inv (by norm_num : (0 : ℕ) < 2) (by norm_num : (0 : ℕ) < 16) ht,
-      par4_zero_left t ht, Nat.xor_zero]
+      CertificateChecks.Batch16000.par4_zero_left_20 t ht, Nat.xor_zero]
   have h3 : qElt (e ^^^ par4 (l &&& t)) l t * qElt 0 0 t = qElt (e ^^^ par4 (l &&& t)) l 0 := by
     rw [qElt_mul (xor_lt_two he (par4_lt _)) hl ht (by norm_num : (0 : ℕ) < 2)
-      (by norm_num : (0 : ℕ) < 16) ht, par4_zero_left t ht]
+      (by norm_num : (0 : ℕ) < 16) ht, CertificateChecks.Batch16000.par4_zero_left_20 t ht]
     simp only [Nat.xor_zero, Nat.xor_self]
   rw [h1, h2, h3]
 

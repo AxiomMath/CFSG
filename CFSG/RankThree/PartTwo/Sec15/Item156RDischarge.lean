@@ -22,16 +22,10 @@ public import CFSG.RankThree.PartTwo.Sec15.Liebeck156A5
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck156Closed
 public import CFSG.RankThree.PartTwo.Sec15.Item155wProofCorr
 public import CFSG.RankThree.PartTwo.Sec15.Ronan155RRoute
-public import Certificates.Certificate12643
-public import Certificates.Certificate1
-public import Certificates.Certificate724810
-public import Certificates.Certificate724101
 public import Certificates.Certificate428004
-public import Certificates.Certificate428003
 public import Certificates.Certificate428002
 public import Certificates.Certificate428001
 public import Certificates.Certificate320004
-public import Certificates.Certificate320002
 public import Certificates.Certificate320001
 public import Certificates.Certificate291442
 public import Certificates.Certificate291441
@@ -40,7 +34,6 @@ public import Certificates.Certificate291420
 public import Certificates.Certificate291403
 public import Certificates.Certificate291402
 public import Certificates.Certificate291401
-public import Certificates.Certificate291400
 public import Certificates.Certificate291390
 public import Certificates.Certificate291381
 public import Certificates.Certificate142200
@@ -63,10 +56,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item134Arg128FailAssembly
 public import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarProof
 public import CFSG.RankThree.PartTwo.Sec13.Item134Sylow
 public import CFSG.RankThree.PartTwo.Sec13.Item134
-public import Certificates.Certificate10019
 public import Certificates.Certificate8168
 public import Certificates.Certificate8169
-public import Certificates.Certificate3139
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res3ProofPGL
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProof
 public import CFSG.RankThree.PartTwo.Sec14.Concl142NHJRoute

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieOrd
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -22,22 +23,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 
 theorem mem_lie2Tags (t : StatedLieTag) : t ∈ lie2Tags := by
   cases t <;> simp [lie2Tags]
-
-theorem fact2_two_pow_mul {a m : ℕ} (hm : Odd m) : (2 ^ a * m).factorization 2 = a := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact absurd hm (by decide)
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd]
-  · simp
-  · intro h2
-    exact (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h2)
-
-private theorem tri_ge {n : ℕ} (hn : 2 ≤ n) : n - 1 ≤ n * (n - 1) / 2 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [Nat.add_sub_cancel, Nat.le_div_iff_mul_le (by norm_num)]
-  nlinarith
 
 theorem lie_reduce {a : ℕ} (ha : 1 ≤ a) (t : StatedLieTag) (n f : ℕ)
     (h : lieSylowExponent t n * f = a) :
@@ -61,7 +46,7 @@ theorem lie_reduce {a : ℕ} (ha : 1 ≤ a) (t : StatedLieTag) (n f : ℕ)
     | (exfalso
        simp only [lieSylowExponent] at hle
        first
-         | (have := tri_ge (n := n) (by omega); omega)
+         | (have := tri_ge' (n := n) (by omega); omega)
          | (have := Nat.le_self_pow (show (2 : ℕ) ≠ 0 by norm_num) n; omega)
 )
 

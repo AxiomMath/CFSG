@@ -17,22 +17,22 @@ open CFSG.EvenSmallLie.UnitarySix.YamadaN2
 
 set_option maxRecDepth 100000
 
-private theorem y0Check2_eq_true_0 : y0Check2 = true := by
+public theorem y0Check2_eq_true_0 : y0Check2 = true := by
   decide +kernel
 
-private theorem aIndepCheck_eq_true_2 : aIndepCheck = true := by
+public theorem aIndepCheck_eq_true_2 : aIndepCheck = true := by
   decide +kernel
 
-private theorem aConjCheck2_eq_true_3 : aConjCheck2 = true := by
+public theorem aConjCheck2_eq_true_3 : aConjCheck2 = true := by
   decide +kernel
 
-private theorem shapeCheck_eq_true_5 : shapeCheck = true := by
+public theorem shapeCheck_eq_true_5 : shapeCheck = true := by
   decide +kernel
 
-private theorem witCheck_eq_true_6 : witCheck = true := by
+public theorem witCheck_eq_true_6 : witCheck = true := by
   decide +kernel
 
-private theorem tnCheck_eq_true_7 : tnCheck = true := by
+public theorem tnCheck_eq_true_7 : tnCheck = true := by
   decide +kernel
 
 end CertificateChecks.Batch3701

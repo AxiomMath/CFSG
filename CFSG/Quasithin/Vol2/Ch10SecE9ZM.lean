@@ -39,14 +39,6 @@ theorem exists_mul_ne_of_centerless {L : Subgroup (MulAut V)} (hz : LRed5.Center
   rw [hbot, Subgroup.card_bot] at hc
   omega
 
-omit [Finite V] in
-theorem mem_normalizer_sup {L₁ L₂ : Subgroup (MulAut V)} {s : MulAut V}
-    (h₁ : s ∈ Subgroup.normalizer (L₁ : Set (MulAut V)))
-    (h₂ : s ∈ Subgroup.normalizer (L₂ : Set (MulAut V))) :
-    s ∈ Subgroup.normalizer ((L₁ ⊔ L₂ : Subgroup (MulAut V)) : Set (MulAut V)) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h₁ h₂ ⊢
-  rw [Subgroup.map_sup, h₁, h₂]
-
 theorem pair_fixSec (h56 : AsB56) (hB48 : AsB4_8Three) (hV2 : ∀ v : V, v ^ 2 = 1)
     {Γ L₁ L₂ : Subgroup (MulAut V)} {t : MulAut V} (P : LRed5.PairData Γ L₁ L₂ t)
     {S X : Subgroup (MulAut V)} (hS2 : IsPGroup 2 ↥S)
@@ -71,7 +63,7 @@ theorem pair_fixSec (h56 : AsB56) (hB48 : AsB4_8Three) (hV2 : ∀ v : V, v ^ 2 =
   have hs₁ := isSimpleGroup_of_centerless P.q₁ P.z₁
   have hs₂ := isSimpleGroup_of_centerless P.q₂ P.z₂
   have hSC : ∀ s ∈ S, ∀ c ∈ C, s c ∈ C := fun s hs c hc =>
-    LRed5.fixV_invariant_of_normalizer (mem_normalizer_sup (hSn₁ s hs) (hSn₂ s hs)) hc
+    RonanF918.apply_mem_fixV_of_mem_normalizer (SecA.Six.mem_normalizer_sup (hSn₁ s hs) (hSn₂ s hs)) hc
   have hSUC : ∀ {U : Subgroup V}, (∀ s ∈ S, ∀ u ∈ U, s u ∈ U) → ∀ s ∈ S, ∀ u ∈ U ⊔ C,
       s u ∈ U ⊔ C := fun hU s hs u hu => by
     obtain ⟨a, ha, c, hc, rfl⟩ := Subgroup.mem_sup.mp hu

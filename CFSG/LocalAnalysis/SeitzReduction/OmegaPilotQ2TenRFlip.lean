@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2TenRNorm
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFiveCover
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,7 +75,7 @@ theorem exists_normalized_anisoTorus_five_of_flip (hset : SeitzSetting G L) {K :
           incl k₀ (E7Pilot.isExtension_coordinateQuadPlus (5 - 1) k₀)
             (anisoPerpFieldEquivN (by norm_num) hirr e φ d) := by
   set D := modelToG e (anisoPerp (K := K) (by norm_num : 1 ≤ 5) b c) with hDdef
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨-, -, -, -, -, -, -, hZ⟩ :=
     neighbour_data_anisoTorus (X := X) (D := D) (by norm_num) hirr e htC hX rfl
@@ -118,7 +119,7 @@ theorem exists_normalized_anisoTorus_five_of_flip (hset : SeitzSetting G L) {K :
         (fixedSubgroup (Kc.normalizerMonoidHom ⟨_, hsN⟩)).subtype = Db.subgroupOf Kc := by
     rw [subgroupOf_map_subtype, inf_eq_left.mpr hDfix]
   have hεr := hqrange.trans hD'map.symm
-  have hD'm := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hD'm := LieModel.of_mulEquiv
     ((MonoidHom.ofInjective hqinj).trans ((MulEquiv.subgroupCongr hεr).trans
       ((((Db.subgroupOf Kc).subgroupOf
           (fixedSubgroup (Kc.normalizerMonoidHom ⟨_, hsN⟩)))).equivMapOfInjective _

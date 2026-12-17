@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeTrialityDefs
 import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeOrthModel
 import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeOrthFlagLink
 import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeOrthZ
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -21,7 +22,7 @@ theorem trialityFlagInput : TrialityFlagInput := by
   have hchar : CharP K 2 :=
     charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card]; simpa using hcard)
   have hn3 : 3 ≤ 4 := by norm_num
-  have hK2 := eq_zero_or_one_of_card_two' hK
+  have hK2 := eq_zero_or_eq_one_of_card hK
   obtain ⟨xP, hxP⟩ := exists_conj_borel_le hn3 e T J hNJ
   let Q : QuadraticForm K (Fin 4 ⊕ Fin 4 → K) := quadPlus 4 K
   let Θ := projEquivElementary K hK hn3

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.K37HRB
 import CFSG.Monster.SteinbergMBXGeneratedPerfectCover
 public import CFSG.Monster.SteinbergMY443NativeSurjective
 public import CFSG.Sporadic.Bridge.MonsterModels
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -19,7 +20,7 @@ theorem k37R_coverRankFour_Gmat
   have hperf : commutator Cbar = ⊤ := by
     obtain ⟨-, -, hs, -⟩ := short_centralizer_generated_quotient_simple
     have : IsSimpleGroup Cbar := hs
-    exact k37R_commutator_eq_top_of_simple GeneratedPerfectCover.Cbar_exists_ne_comm
+    exact CFSG.commutator_eq_top_of_simple ComponentClassification.BMCase.exists_mul_ne_mul_Cbar
   let κ : ↥(Cgen.subgroupOf Gmat) ≃* ↥Cgen := Subgroup.subgroupOfEquivOfLe Cgen_le_Gmat
   let φ₀ : ↥(Cgen.subgroupOf Gmat) →* Cbar := (QuotientGroup.mk' Zstar).comp κ.toMonoidHom
   have hφ₀ : Function.Surjective φ₀ := (QuotientGroup.mk'_surjective Zstar).comp κ.surjective

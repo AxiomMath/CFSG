@@ -42,7 +42,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF in
-theorem certificate136202 : CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.rootsOK () = true := CertificateChecks.Batch136202.check_certificate
-
 end Certificates

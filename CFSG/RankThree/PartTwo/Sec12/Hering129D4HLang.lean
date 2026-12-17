@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HNR
 public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HTup
 public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HHess
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,8 +66,8 @@ theorem exists_hessF_frame (P : D4Par n X σ) {L : Type} [Field L] [Algebra X L]
     (Subgroup.mem_inf.1 hcT).1
   have hbG : rootDiagUnit TwistTag.D4.tag (tup ζ gT2) ∈ torusGroup TwistTag.D4.tag L :=
     (Subgroup.mem_inf.1 hbT).1
-  obtain ⟨x₁, hx₁⟩ := hex _ (torusGroup_le_adjointGroup_D4 hcG) (Subgroup.mem_inf.1 hcT).2
-  obtain ⟨x₂, hx₂⟩ := hex _ (torusGroup_le_adjointGroup_D4 hbG) (Subgroup.mem_inf.1 hbT).2
+  obtain ⟨x₁, hx₁⟩ := hex _ (Chevalley.torusGroup_le_adjointGroup_triality hcG) (Subgroup.mem_inf.1 hcT).2
+  obtain ⟨x₂, hx₂⟩ := hex _ (Chevalley.torusGroup_le_adjointGroup_triality hbG) (Subgroup.mem_inf.1 hbT).2
   have hfix : ∀ ω : List (Fin TwistTag.D4.tag.rank),
       (coxeterSystem TwistTag.D4.tag).wordProd (deltaW^[threeSixExp ε] ω) =
         (coxeterSystem TwistTag.D4.tag).wordProd ω →
@@ -90,9 +91,9 @@ theorem exists_hessF_frame (P : D4Par n X σ) {L : Type} [Field L] [Algebra X L]
     rw [map_mul, map_mul, hx₁, hx₂]
     exact CFSG.RankThree.PartTwo.Sec11.KS11Lie6Proof.torusGroup_mul_comm hcG hbG)
   have h1 : x₁ ^ 3 = 1 := hinj (by
-    rw [map_pow, hx₁, map_one, hcE, ← rootDiagUnit_pow', tup_pow_three hζ3, rootDiagUnit_one])
+    rw [map_pow, hx₁, map_one, hcE, ← StandardType.SmallExcC12.rootDiagUnit_pow_eq, tup_pow_three hζ3, rootDiagUnit_one])
   have h2 : x₂ ^ 3 = 1 := hinj (by
-    rw [map_pow, hx₂, map_one, hbE, ← rootDiagUnit_pow', tup_pow_three hζ3, rootDiagUnit_one])
+    rw [map_pow, hx₂, map_one, hbE, ← StandardType.SmallExcC12.rootDiagUnit_pow_eq, tup_pow_three hζ3, rootDiagUnit_one])
   have hF1 : n₁ * x₁ * n₁⁻¹ = x₂⁻¹ := hinj (by
     rw [map_mul, map_mul, map_inv, map_inv, hn₁, hx₁, hx₂, hcE, hbE,
       nw_conj_rootDiagUnit hζ3, wordExp_wS_gT]

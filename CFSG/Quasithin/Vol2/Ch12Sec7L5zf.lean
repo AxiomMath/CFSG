@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5ze
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zb
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zc
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +24,7 @@ abbrev D0 (T L V : Subgroup G) (z : G) : Subgroup G :=
 
 omit [Finite G] in
 theorem D0_le_N : D0 T L V z ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-  fun _ hd => centralizer_le_normalizer_zpowers z hd.1.2
+  fun _ hd => ggCentralizer_le_normalizer_zpowers z hd.1.2
 
 omit [Finite G] in
 theorem tmk_mem_normalizer_Ut {d : G} (hdN : d ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G))
@@ -118,7 +119,7 @@ theorem C_le_D0 : Subgroup.centralizer (V1 T L V : Set G) ≤ D0 T L V z := by
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr s.mem)
   have hCV1 : Subgroup.centralizer (V1 T L V : Set G) ≤ Subgroup.normalizer (V1 T L V : Set G) :=
     Subgroup.centralizer_le_normalizer _
-  exact fun c hc => ⟨⟨le_normalizer_conjClosure_of hCV1 (hCz.trans Gz_le_normalizer_K) hc,
+  exact fun c hc => ⟨⟨le_normalizer_conjClosure_of_le15129 hCV1 (hCz.trans Gz_le_normalizer_K) hc,
     hCz hc⟩, hCV1 hc⟩
 
 theorem rhoD_eq_rho

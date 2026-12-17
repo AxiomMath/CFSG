@@ -39,7 +39,7 @@ private theorem fixedSolvable_of_inner_isomorphism
     have hx1 : e.symm x = 1 := Subgroup.mem_bot.mp (hZ ▸ hxS)
     simpa using congrArg e hx1
   have hconj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZR
+    conj_injective_of_center_bot hZR
   have hErange : E ≤ (MulAut.conj : R →* MulAut R).range := fun a ha => hEI ha
   let A0 : Subgroup R := E.comap (MulAut.conj : R →* MulAut R)
   have hA0 : IsElemAbelian p A0 := hE.comap hconj

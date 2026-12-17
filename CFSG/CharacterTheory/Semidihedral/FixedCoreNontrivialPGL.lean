@@ -26,6 +26,9 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -254,23 +257,6 @@ theorem outer_torus (hK : IsOddPrimePower (Nat.card K)) (hq : 3 < Nat.card K) :
     push_cast [show 1 ≤ Nat.card K by omega]
     ring
 
-omit [Field K] [Finite K] in
-theorem centralizer_conj {X : Type*} [Group X] (g x : X) :
-    Subgroup.centralizer ({g * x * g⁻¹} : Set X) =
-      (Subgroup.centralizer ({x} : Set X)).map (MulAut.conj g).toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [h]
-      _ = x * (g⁻¹ * y * g) := by group
-  · intro h
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * y := by group
-
 theorem card_centralizer_of_involution_mem (hK : IsOddPrimePower (Nat.card K))
     (hq : 3 < Nat.card K) {x : PGL2 K} (hx2 : x * x = 1) (hx1 : x ≠ 1)
     (hxR : x ∈ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := K)).range) :
@@ -280,9 +266,9 @@ theorem card_centralizer_of_involution_mem (hK : IsOddPrimePower (Nat.card K))
     Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
   obtain ⟨U, y, w, hUc, hUcard, hyU, hy2, hy1, hwU, hw2, hinv, hC, hyR⟩ := inner_torus K hK hq
   have hJR := pgl2_commutator_eq_psl2_range_of_card_gt_three K hK hq
-  obtain ⟨g, -, hg⟩ := pgl2_inner_involutions_conjugate hK hq (x := y) (y := x)
+  obtain ⟨g, -, hg⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hK hq (x := y) (y := x)
     (hJR ▸ hyR) ⟨hy1, by rw [pow_two]; exact hy2⟩ (hJR ▸ hxR) ⟨hx1, by rw [pow_two]; exact hx2⟩
-  rw [← hg, centralizer_conj, Subgroup.card_map_of_injective (MulAut.conj g).injective, hC,
+  rw [← hg, Assembly.Dichotomy.centralizer_conj_eq, Subgroup.card_map_of_injective (MulAut.conj g).injective, hC,
     card_sup_zpowers_of_inv hwU hw2 hinv]
   push_cast
   rw [hUcard]
@@ -321,35 +307,7 @@ theorem centralizer_of_involution_not_mem (hK : IsOddPrimePower (Nat.card K))
     change g * w * g⁻¹ * (g * u * g⁻¹) * (g * w * g⁻¹)⁻¹ = (g * u * g⁻¹)⁻¹
     calc g * w * g⁻¹ * (g * u * g⁻¹) * (g * w * g⁻¹)⁻¹ = g * (w * u * w⁻¹) * g⁻¹ := by group
       _ = (g * u * g⁻¹)⁻¹ := by rw [hinv u hu]; group
-  · rw [← hg, centralizer_conj, hC, Subgroup.map_sup, MonoidHom.map_zpowers]
+  · rw [← hg, Assembly.Dichotomy.centralizer_conj_eq, hC, Subgroup.map_sup, MonoidHom.map_zpowers]
     rfl
-
-theorem card_mod_eight_of_not_dvd {q : ℕ} (hq : Odd q) (h16 : ¬ 16 ∣ q * (q ^ 2 - 1)) :
-    q % 8 = 3 ∨ q % 8 = 5 := by
-  obtain ⟨k, rfl⟩ := hq
-  rcases Nat.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩
-  ·
-    rcases Nat.even_or_odd j with ⟨i, rfl⟩ | ⟨i, rfl⟩
-    · exfalso
-      apply h16
-      refine ⟨(8 * i + 1) * (4 * i * i + i), ?_⟩
-      have h : (2 * (i + i + (i + i)) + 1) ^ 2 - 1 = 16 * (4 * i * i + i) := by
-        rw [Nat.sub_eq_iff_eq_add (Nat.one_le_pow _ _ (by omega))]
-        ring
-      rw [h]
-      ring
-    · right
-      omega
-  · rcases Nat.even_or_odd j with ⟨i, rfl⟩ | ⟨i, rfl⟩
-    · left
-      omega
-    · exfalso
-      apply h16
-      refine ⟨(8 * i + 7) * (4 * i * i + 7 * i + 3), ?_⟩
-      have h : (2 * (2 * (2 * i + 1) + 1) + 1) ^ 2 - 1 = 16 * (4 * i * i + 7 * i + 3) := by
-        rw [Nat.sub_eq_iff_eq_add (Nat.one_le_pow _ _ (by omega))]
-        ring
-      rw [h]
-      ring
 
 end CFSG.Semidihedral.FixedCoreNontrivial

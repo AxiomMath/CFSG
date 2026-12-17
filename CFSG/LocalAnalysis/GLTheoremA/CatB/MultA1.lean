@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem u6_card_center (K : Subgroup G) :
     ∃ k : ℕ, Nat.card (Subgroup.center (PQuot 3 K)) = 3 ^ k := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact IsPGroup.iff_card.mp (I2611.isPGroup_center_pQuot' Nat.prime_three K)
+  exact IsPGroup.iff_card.mp (l227_isPGroup_center_pQuot Nat.prime_three K)
 
 theorem lieIndex_isG2n {S : Type} [Group S] {n : ℕ} (h : catalogIs S (S10.isG2n n)) :
     ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.G2 q).Valid), q.p = 2 ∧ q.exponent = n ∧
@@ -97,7 +97,7 @@ theorem center_pQuot_eq_bot_G2 (hGA : CFSG.Open.GriessAllModelsStatement) {X L :
   have hQ : CFSG.Open.IsQuasisimple (PQuot 3 L) :=
     isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hL
   obtain ⟨hd2, -⟩ := card_center_dvd_G2 hGA hQ hp hf e
-  exact center_eq_bot_of_dvd_two (I2611.isPGroup_center_pQuot' Nat.prime_three L) hd2
+  exact center_eq_bot_of_dvd_two (l227_isPGroup_center_pQuot Nat.prime_three L) hd2
 
 end CFSG.LocalAnalysis.GLTheoremA.CatB.MultA1
 

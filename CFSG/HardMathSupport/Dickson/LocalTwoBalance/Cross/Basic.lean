@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeLayer
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeCore
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThree
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,14 +46,6 @@ theorem localDeltaIn_eq_bot_of_layers_faithful (hp : p.Prime)
 
 end Layers
 
-theorem localDeltaIn_eq_bot_of_core_bot {M : Type*} [Group M] {p : ℕ} {H D : Subgroup M} {d : M}
-    (hd : d ∈ D) (hd1 : d ≠ 1)
-    (h : GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({d} : Set M)) = ⊥) :
-    localDeltaIn p H D = ⊥ := by
-  refine eq_bot_iff.2 fun g hg => ?_
-  have := le_core_of_mem_localDeltaIn hg hd hd1
-  rwa [h] at this
-
 section Core
 
 variable {K : Type*} [Group K] [Finite K] {p : ℕ}
@@ -68,7 +62,7 @@ omit [Finite K] in
 theorem map_mem_centralizerOf {e h : MulAut K} (hhe : h * e = e * h) {x : K}
     (hx : x ∈ centralizerOf e) : h x ∈ centralizerOf e := by
   rw [mem_centralizerOf] at hx ⊢
-  rw [← mul_conj_mul_inv]
+  rw [← Fischer.mul_conj_mul_inv]
   have hc : Commute (MulAut.conj x) e := hx
   have hh : Commute h e := hhe
   exact ((hh.mul_left hc).mul_left hh.inv_left).eq

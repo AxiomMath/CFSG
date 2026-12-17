@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -97,9 +102,9 @@ theorem centralizer_le_gmsTrans : centralizer (gmsV L T : Set G) ≤ gmsTrans L 
   intro c hc
   have hcV : ∀ v ∈ gmsV L T, c * v = v * c := fun v hv => (mem_centralizer_iff.mp hc v hv).symm
   refine mem_inf.mpr ⟨mem_gmsN₁.mpr ⟨Subgroup.centralizer_le_normalizer _ hc, ?_, fun v hv => ?_⟩,
-    mem_centralizer_iff.mpr fun a ha => (hcV a (mem_sup_left ha)).symm⟩
+    mem_centralizer_iff.mpr fun a ha => (hcV a (Subgroup.mem_sup_left ha)).symm⟩
   · exact Subgroup.centralizer_le_normalizer _
-      (mem_centralizer_iff.mpr fun a ha => (hcV a (mem_sup_left ha)).symm)
+      (mem_centralizer_iff.mpr fun a ha => (hcV a (Subgroup.mem_sup_left ha)).symm)
   · have : c * v * c⁻¹ * v⁻¹ = 1 := by rw [hcV v hv]; group
     rw [this]
     exact one_mem _
@@ -112,7 +117,7 @@ theorem normalizer_le_normalizer_centralizer_gmsV :
 omit [Finite G] in
 theorem mem_centralizer_T₀ {c : G} (hc : c ∈ centralizer (gmsV L T : Set G)) :
     c ∈ centralizer ((T ⊓ centralizer (L : Set G) : Subgroup G) : Set G) :=
-  mem_centralizer_iff.mpr fun t ht => mem_centralizer_iff.mp hc t (mem_sup_right ht)
+  mem_centralizer_iff.mpr fun t ht => mem_centralizer_iff.mp hc t (Subgroup.mem_sup_right ht)
 
 theorem sq_mem_centralizer (hX : Facts L T q) (h : Sec3 G L T) {u : G}
     (hu : u ∈ gmsTrans L T) : u ^ 2 ∈ centralizer (gmsV L T : Set G) := by
@@ -182,12 +187,12 @@ theorem mem_gmsA_of_commute
 theorem le_normalizer_gmsA (h : Sec3 G L T) : T ≤ normalizer (gmsA L T : Set G) := by
   intro t ht
   have h1 : t ∈ normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-    mem_normalizer_inf (Subgroup.le_normalizer ht) (h.sylow.le ht)
-  exact mem_normalizer_inf h1 (AS76b.Lemma22.normalizer_le_normalizer_centralizer _ h1)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht) (h.sylow.le ht)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h1 (AS76b.Lemma22.normalizer_le_normalizer_centralizer _ h1)
 
 theorem le_normalizer_gmsV (h : Sec3 G L T) : T ≤ normalizer (gmsV L T : Set G) := fun _ ht =>
-  mem_normalizer_sup (h.le_normalizer_gmsA ht)
-    (le_normalizer_of_conj_mem (fun _ ht _ hp => h.conj_mem_T₀ ht hp) ht)
+  mem_normalizer_sup_of_mem (h.le_normalizer_gmsA ht)
+    (le_normalizer_of_conj (fun _ ht _ hp => h.conj_mem_T₀ ht hp) ht)
 
 omit [Finite G] in
 theorem gmsW_le : gmsW L T ≤ T := sup_le inf_le_left inf_le_left
@@ -203,14 +208,14 @@ theorem exists_isR
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, -, hVW, -⟩ := hX.vFacts h hF
   have hWC : gmsW L T ≤ centralizer (gmsV L T : Set G) := le_centralizer_iff.mp hVW
-  have hTN : T ≤ normalizer (gmsTrans L T : Set G) := le_normalizer_of_conj_mem fun t ht u hu =>
+  have hTN : T ≤ normalizer (gmsTrans L T : Set G) := le_normalizer_of_conj fun t ht u hu =>
     conj_mem_gmsTrans h313 (h.le_normalizer_gmsV ht) hu
   have hHN : gmsTrans L T ⊔ T ≤ normalizer (gmsTrans L T : Set G) :=
     sup_le Subgroup.le_normalizer hTN
-  obtain ⟨S, hS, hTS⟩ := AS76b.exists_isSylowOf_le (le_sup_right : T ≤ gmsTrans L T ⊔ T)
+  obtain ⟨S, hS, hTS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_sup_right : T ≤ gmsTrans L T ⊔ T)
     h.sylow.isPGroup
   exact ⟨S ⊓ gmsTrans L T, hS.inf_of_le_normalizer le_sup_left hHN,
-    fun t ht => mem_normalizer_inf (Subgroup.le_normalizer (hTS ht)) (hTN ht),
+    fun t ht => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hTS ht)) (hTN ht),
     le_inf (gmsW_le.trans hTS) (hWC.trans centralizer_le_gmsTrans)⟩
 
 namespace IsR
@@ -259,7 +264,7 @@ theorem le_normalizer_gmsW
     (hR : IsR L T R) (h : Sec3 G L T) (hW : T ⊓ centralizer (gmsV L T : Set G) = gmsW L T) :
     R ≤ normalizer (gmsW L T : Set G) := by
   rw [← hR.inf_centralizer_eq h hW]
-  exact fun r hr => mem_normalizer_inf (Subgroup.le_normalizer hr)
+  exact fun r hr => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hr)
     (normalizer_le_normalizer_centralizer_gmsV (hR.le_normalizer_gmsV hr))
 
 theorem exists_conj_eq (hR : IsR L T R) (hX : Facts L T q) (h : Sec3 G L T)
@@ -275,7 +280,7 @@ theorem exists_conj_eq (hR : IsR L T R) (hX : Facts L T q) (h : Sec3 G L T)
       (fun x hx => ⟨1, by simpa using sq_mem_centralizer hX h hx⟩)
   have hu' : u ∈ R ⊔ centralizer (gmsV L T : Set G) := hsup ▸ hu
   obtain ⟨r, hr, c, hc, rfl⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer (hR.le_gmsTrans.trans hNC) hu'
+    gmh_exists_mul_of_mem_sup (hR.le_gmsTrans.trans hNC) hu'
   refine ⟨r, hr, ?_⟩
   rw [mul_inv_rev, ← rightConjugate_mul, (rightConjugate_eq_self_iff _ c⁻¹).mpr
     (inv_mem (Subgroup.centralizer_le_normalizer _ (mem_centralizer_T₀ hc)))]

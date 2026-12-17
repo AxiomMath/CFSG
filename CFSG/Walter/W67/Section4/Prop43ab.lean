@@ -5,6 +5,13 @@ import CFSG.Walter.W67.Section4.Basic
 import CFSG.Walter.W67.W2Cor32A
 import CFSG.Walter.W67.W1Prop24A
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,53 +20,6 @@ namespace CFSG.Walter.W67
 open scoped MatrixGroups Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hmap : ∀ X : Subgroup G, g ∈ Subgroup.normalizer (X : Set G) →
-      X.map (MulAut.conj g).toMonoidHom = X := by
-    intro X hX
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hX y).mp hy
-    · intro hx
-      refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff.mp hX _).mpr ?_, ?_⟩
-      · simpa [mul_assoc] using hx
-      · simp [MulAut.conj_apply, mul_assoc]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := hmap (A ⊔ B) ?_
-  · constructor
-    · intro hx
-      rw [← h1]
-      exact ⟨x, hx, rfl⟩
-    · intro hx
-      rw [← h1] at hx
-      obtain ⟨y, hy, hyx⟩ := hx
-      have : y = x := by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-        exact mul_left_cancel (mul_right_cancel hyx)
-      rw [← this]
-      exact hy
-  · rw [Subgroup.mem_normalizer_iff]
-    intro x
-    have hAB := Subgroup.map_sup A B (MulAut.conj g).toMonoidHom
-    rw [hmap A hA, hmap B hB] at hAB
-    constructor
-    · intro hx
-      rw [← hAB]
-      exact ⟨x, hx, rfl⟩
-    · intro hx
-      rw [← hAB] at hx
-      obtain ⟨y, hy, hyx⟩ := hx
-      have : y = x := by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-        exact mul_left_cancel (mul_right_cancel hyx)
-      rw [← this]
-      exact hy
 
 theorem Frame.exists_decomp_H
     {h : Hyp G} (fr : Frame h) {x : G} (hx : x ∈ h.H) :
@@ -78,12 +38,12 @@ theorem Frame.exists_decomp_H
 
 theorem prop_4_3_ab : S_prop_4_3_ab := by
   intro G _ _ h fr hp hidx T₂ hT₂ h2
-  have hT₂1 := ne_one_of_orderOf_eq_two h2
+  have hT₂1 := OddStandard.Solomon75.sca_ne_one h2
   obtain ⟨z, hzK, hz3, hzN, hzE, hzC⟩ := fr.exists_three_E
   obtain ⟨n, hn, hnT⟩ := fr.exists_conj_T_V hidx hT₂ h2
   set u := n * z * n⁻¹ with hu
   set U := Subgroup.zpowers u
-  have hu3 : orderOf u = 3 := by rw [hu, orderOf_conj_mul]; exact hz3
+  have hu3 : orderOf u = 3 := by rw [hu, Monster.GMS.orderOf_conj_aux]; exact hz3
   have hUcard : Nat.card U = 3 := by rw [Nat.card_zpowers, hu3]
   have hVK := fr.isKleinFour_V hT₂ h2
   have hnV : ∀ v ∈ fr.V T₂, n⁻¹ * v * n ∈ fr.T := by
@@ -101,7 +61,7 @@ theorem prop_4_3_ab : S_prop_4_3_ab := by
     rw [show n⁻¹ * (n * t * n⁻¹) * n = t by group]
     exact ht
   have huN : u ∈ Subgroup.normalizer (fr.V T₂ : Set G) :=
-    JT.mem_normalizer_of_conj_mem fun v hv => by
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun v hv => by
       have h1 := hnV v hv
       have h3 : z * (n⁻¹ * v * n) * z⁻¹ ∈ fr.T := (Subgroup.mem_normalizer_iff.mp hzN _).mp h1
       have h4 := hnT _ h3
@@ -141,7 +101,7 @@ theorem prop_4_3_ab : S_prop_4_3_ab := by
         (Subgroup.mem_normalizer_iff.mp hyN T₂).mp fr.T₂_mem_V
       have h3 : u ^ i * x * T₂ * (u ^ i * x)⁻¹ ∈ h.K :=
         h.conj_mem_K (h.mem_H_iff.mpr hyJ) hT₂.2
-      rcases eq_one_or_eq_of_mem_zpowers h2 (fr.V_inf_K hT₂ h1 h3) with h4 | h4
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements h2 (fr.V_inf_K hT₂ h1 h3) with h4 | h4
       · exfalso
         apply hT₂1
         have := congrArg (fun y => (u ^ i * x)⁻¹ * y * (u ^ i * x)) h4
@@ -163,7 +123,7 @@ theorem prop_4_3_ab : S_prop_4_3_ab := by
     have := hnV τ hτV
     rw [hτ, show n⁻¹ * (n * h.J * n⁻¹) * n = h.J by group] at this
     exact fr.J_not_mem_T this
-  have hτ2 : orderOf τ = 2 := by rw [hτ, orderOf_conj_mul, h.orderOf_J]
+  have hτ2 : orderOf τ = 2 := by rw [hτ, Monster.GMS.orderOf_conj_aux, h.orderOf_J]
   have hfixz : ∀ t ∈ fr.T, z * t = t * z → t = 1 := fun t ht hzt =>
     JT.eq_one_of_conj_eq_of_orderOf_eq_three fr.isKleinFour_T hz3 hzN hzC ht
       (by rw [hzt, mul_inv_cancel_right])
@@ -211,7 +171,7 @@ theorem prop_4_3_ab : S_prop_4_3_ab := by
   have hVτ : fr.V T₂ ⊓ Subgroup.zpowers τ = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxV, hxτ⟩
-    rcases eq_one_or_eq_of_mem_zpowers hτ2 hxτ with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hτ2 hxτ with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hxV) hτV
   have hVS := fr.V_le_S hT₂
@@ -227,13 +187,13 @@ theorem prop_4_3_ab : S_prop_4_3_ab := by
   have hτE : ∀ e ∈ fr.E, τ * e = e * τ := fun e he =>
     (Subgroup.mem_centralizer_iff.mp (fr.E_le_CS he) τ hτS)
   have hEN : fr.E ≤ Subgroup.normalizer (fr.A T₂ : Set G) := fun e he =>
-    JT.mem_normalizer_of_conj_mem fun x hx => fr.E_conj_mem_A he hx hT₂
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => fr.E_conj_mem_A he hx hT₂
   have hAEodd : Odd (Nat.card (fr.A T₂ ⊔ fr.E : Subgroup G)) := by
-    have hc := card_sup_mul_card_inf_of_le_normalizer hEN
+    have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes hEN
     exact Odd.of_dvd_nat ((fr.odd_card_A T₂).mul fr.odd_card_E) (Dvd.intro _ hc)
   have hτN : τ ∈ Subgroup.normalizer ((fr.A T₂ ⊔ fr.E : Subgroup G) : Set G) :=
-    mem_normalizer_sup (JT.mem_normalizer_of_conj_mem fun x hx => fr.S_conj_mem_A hτS hx hT₂)
-      (JT.mem_normalizer_of_conj_mem fun e he => by
+    mem_normalizer_sup_of_mem (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => fr.S_conj_mem_A hτS hx hT₂)
+      (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun e he => by
         rw [hτE e he, mul_inv_cancel_right]
         exact he)
   have hτN' : Subgroup.zpowers τ ≤ Subgroup.normalizer ((fr.A T₂ ⊔ fr.E : Subgroup G) :
@@ -307,7 +267,7 @@ theorem prop_4_3_ab : S_prop_4_3_ab := by
       have : w = w * t' * t'⁻¹ := by group
       rw [this]
       exact (fr.S : Subgroup G).mul_mem (hVS hxV) ((fr.S : Subgroup G).inv_mem (hτS' ht'))
-    have hw1 : w = 1 := eq_one_of_odd_of_isPGroup fr.S.isPGroup hwS
+    have hw1 : w = 1 := eq_one_of_odd_of_mem fr.S.isPGroup hwS
       (Odd.of_dvd_nat hAEodd (Subgroup.orderOf_dvd_natCard _ hw))
     rw [hw1, one_mul] at hxV ⊢
     have : t' ∈ fr.V T₂ ⊓ Subgroup.zpowers τ := ⟨hxV, ht'⟩
@@ -317,7 +277,7 @@ theorem prop_4_3_ab : S_prop_4_3_ab := by
     · rw [Subgroup.commutator_le]
       intro g₁ hg₁ g₂ hg₂
       obtain ⟨a, ha, e, he, rfl⟩ := (mem_sup_iff_of_le_normalizer hEN).mp hg₂
-      rcases eq_one_or_eq_of_mem_zpowers hτ2 hg₁ with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hτ2 hg₁ with rfl | rfl
       · rw [commutatorElement_def]
         simp only [one_mul, inv_one, mul_one, mul_inv_cancel]
         exact Subgroup.one_mem _

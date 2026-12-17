@@ -47,7 +47,7 @@ theorem s16h_sl28_sa2_pRank_three_le_three (D : Data G) (S : s16h_Std D) {V L : 
     s16h_barSub_le_normalizer_of_s15_le_two D h.hyp151 (le_of_eq hs2)
       (by norm_num : Odd 3) hEM hEab
   have hc : s16h_H5Cfg (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
   have hBB : s16h_BlockBound (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L) 3 2 :=
     s16h_H5_row_SL2_eight hc hrow 3 Nat.prime_three (by norm_num)
   have hcard := s16h_card_le_pow_mul_card_inf_preBarSub D h.hyp151 hBB hEM hEab hEn

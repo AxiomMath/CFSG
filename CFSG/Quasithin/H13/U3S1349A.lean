@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.U3S134Co
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Basic
 public import CFSG.Quasithin.EmptyFaithful.T1531In68b
 public import CFSG.Quasithin.H13.Sp62C3Verify
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -52,18 +55,6 @@ theorem dvd_three_of_odd_dvd {n : ℕ} (h : n ∣ 24) (hn : ¬ 2 ∣ n) : n ∣ 
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hn).symm).dvd_of_dvd_mul_left h
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-theorem eq_alt_or_top {Y : Subgroup (Perm (Fin 6))} (hY : alternatingGroup (Fin 6) ≤ Y) :
-    Y = alternatingGroup (Fin 6) ∨ Y = ⊤ := by
-  have h := relIndex_mul_index hY
-  rw [alternatingGroup.index_eq_two] at h
-  rcases (Nat.dvd_prime Nat.prime_two).1 (Dvd.intro_left _ h) with h1 | h1
-  · right
-    exact index_eq_one.1 h1
-  · left
-    rw [h1] at h
-    have h2 : (alternatingGroup (Fin 6)).relIndex Y = 1 := by omega
-    exact le_antisymm (relIndex_eq_one.1 h2) hY
 
 theorem s134_isPGroup_inf_centralizer (S : A6.Setting134 G T L V)
     (hA6 : quasithinO2QuotientIso L ↥(alternatingGroup (Fin 6))) :
@@ -165,8 +156,8 @@ theorem s134_normalizer_le_sup (h1222 : Stmt12_2_2) (S : A6.Setting134 G T L V) 
   have hlM : l ∈ normalizer (L : Set G) := le_normalizer hlL
   have : m = l * (l⁻¹ * m) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hlL)
-    (mem_sup_right (mem_inf.2 ⟨mul_mem (inv_mem hlM) hm, hc⟩))
+  exact mul_mem (Subgroup.mem_sup_left hlL)
+    (Subgroup.mem_sup_right (mem_inf.2 ⟨mul_mem (inv_mem hlM) hm, hc⟩))
 
 theorem s134_isPGroup_CMV (S : A6.Setting134 G T L V)
     (hA6 : quasithinO2QuotientIso L ↥(alternatingGroup (Fin 6)))
@@ -193,7 +184,7 @@ theorem s134_CMV_le_T (S : A6.Setting134 G T L V)
       (normalizer (L : Set G))).Normal := by
     refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun m hm => ?_
     have hmV : m ∈ normalizer (V : Set G) := A6.Setting134.normalizer_L_le S h1222 hm
-    refine mem_normalizer_inf (le_normalizer hm) ?_
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hm) ?_
     rw [mem_normalizer_iff]
     intro c
     have key : ∀ g ∈ normalizer (V : Set G), ∀ c ∈ centralizer (V : Set G),
@@ -211,18 +202,18 @@ theorem s134_CMV_le_T (S : A6.Setting134 G T L V)
     refine ⟨fun hc => key m hmV c hc, fun hc => ?_⟩
     have := key m⁻¹ (inv_mem hmV) _ hc
     simpa [mul_assoc] using this
-  exact (CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
-    inf_le_left hn hp).trans (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+  exact (RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
+    inf_le_left hn hp).trans (F53Push.pCoreOf_le_of_sylow hTsyl)
 
 theorem s134_pCoreOf_M_le (S : A6.Setting134 G T L V) :
     pCoreOf 2 (normalizer (L : Set G)) ≤ centralizer (V : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTsyl : IsSylowTwoOf T (normalizer (L : Set G)) :=
     A5.isSylowTwoOf_of_le S.h13.sylow S.T_le_NL
-  have hOT : pCoreOf 2 (normalizer (L : Set G)) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hOT : pCoreOf 2 (normalizer (L : Set G)) ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hLTM : L ⊔ T ≤ normalizer (L : Set G) := sup_le le_normalizer S.T_le_NL
   have h1 : pCoreOf 2 (normalizer (L : Set G)) ≤ pCoreOf 2 (L ⊔ T) :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+    RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
       (hOT.trans le_sup_right) ((normal_subgroupOf_iff_le_normalizer (hOT.trans le_sup_right)).2
         (hLTM.trans (LieType.BorelTits.le_normalizer_pCoreOf 2 _)))
       (LieType.BorelTits.pCoreOf_isPGroup 2 _)
@@ -254,12 +245,12 @@ theorem s134_quot_M (h1222 : Stmt12_2_2) (S : A6.Setting134 G T L V)
     rw [h1]
     constructor
     · intro hx
-      refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2
+      refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2
         (normalizer (L : Set G) ⊓ centralizer (V : Set G)) _ inf_le_left ?_ hp
         (mem_inf.2 ⟨x.2, hx⟩)
       refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun m hm => ?_
       have hmV : m ∈ normalizer (V : Set G) := hMV hm
-      refine mem_normalizer_inf (le_normalizer hm) ?_
+      refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hm) ?_
       rw [mem_normalizer_iff]
       intro c
       have key : ∀ g ∈ normalizer (V : Set G), ∀ c ∈ centralizer (V : Set G),
@@ -305,25 +296,6 @@ theorem s134_quot_M (h1222 : Stmt12_2_2) (S : A6.Setting134 G T L V)
     refine ⟨ρ', fun σ => ?_, hker⟩
     have : σ ∈ ρ'.range := by rw [h]; exact mem_top σ
     exact this
-
-theorem relIndex_sup_eq {K T : Subgroup G} (hTK : T ≤ normalizer (K : Set G)) :
-    T.relIndex (K ⊔ T) = (K ⊓ T).relIndex K := by
-  have h1 := CFSG.QuasithinUnique.Lin2.card_sup_mul_card_inf hTK
-  have h2 := relIndex_mul_card T (K ⊔ T)
-  rw [inf_eq_left.2 le_sup_right] at h2
-  have h3 := relIndex_mul_card (K ⊓ T) K
-  rw [inf_eq_left.2 inf_le_left] at h3
-  rw [sup_comm] at h1
-  have hT : 0 < Nat.card ↥T := Nat.card_pos
-  have hKT : 0 < Nat.card ↥(K ⊓ T) := Nat.card_pos
-  rw [inf_comm] at h1
-  have : T.relIndex (K ⊔ T) * Nat.card ↥T * Nat.card ↥(K ⊓ T) =
-      (K ⊓ T).relIndex K * Nat.card ↥(K ⊓ T) * Nat.card ↥T := by
-    rw [h2, h3, h1, mul_comm]
-  have h4 : T.relIndex (K ⊔ T) * Nat.card ↥(K ⊓ T) * Nat.card ↥T =
-      (K ⊓ T).relIndex K * Nat.card ↥(K ⊓ T) * Nat.card ↥T := by
-    rw [← this]; ring
-  exact Nat.eq_of_mul_eq_mul_right hKT (Nat.eq_of_mul_eq_mul_right hT h4)
 
 theorem quot_S3_of_index_three {X P : Subgroup G} (hsyl : IsSylowTwoOf P X)
     (h3 : P.relIndex X = 3) (hN : ¬ X ≤ normalizer (P : Set G)) :
@@ -390,7 +362,7 @@ theorem s134_L2T_quot (S : A6.Setting134 G T L V)
     s134_relIndex_three S A6.card_P2A6 (s134_L2_le_L S) hKP hCK hTK hcL2
       (by rw [show (⟨c, S.frame.L_le (s134_L2_le_L S hcL2)⟩ : ↥(normalizer (V : Set G))) =
         ⟨c, hcN⟩ from rfl, hcρ]; exact gens_not_mem.2.2.2)
-  refine quot_S3_of_index_three hTsyl (by rw [relIndex_sup_eq hTK, h3]) fun hN => ?_
+  refine quot_S3_of_index_three hTsyl (by rw [burnsideF429_relIndex_sup hTK, h3]) fun hN => ?_
   have hcT := hN (le_sup_left (b := T) hcL2)
   obtain ⟨hD, hA, hnot⟩ := c2_conj_not_mem
   obtain ⟨t, htT, htσ⟩ := S.frame.DA_T _ hD hA

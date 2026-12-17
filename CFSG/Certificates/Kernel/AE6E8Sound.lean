@@ -38,13 +38,11 @@ theorem sumOK_sound (hG : GRep G g) {S W : Nat → Nat} {VL : List Nat}
 
 theorem wSel_lt (T : Nat → Nat) {j : Nat} (hj : j < 7) : wSel T j = T j := by
   unfold wSel
-  rw [Orb.nIf_eq, ite_eq_left (by rw [Nat.blt_eq]; exact hj)]
+  rw [SlpM.chk_nIf, ite_eq_left (by rw [Nat.blt_eq]; exact hj)]
 
 theorem wSel_ge (T : Nat → Nat) {j : Nat} (hj : 7 ≤ j) : wSel T j = piP := by
   unfold wSel
-  rw [Orb.nIf_eq, ite_eq_right (by rw [Nat.blt_eq]; omega)]
-
-theorem notB_eq' (b : Bool) : notB b = !b := by cases b <;> rfl
+  rw [SlpM.chk_nIf, ite_eq_right (by rw [Nat.blt_eq]; omega)]
 
 theorem q8OK_sound (hG : GRep G g) {w₁ w₂ : List Nat} (h : q8OK G w₁ w₂ = true) :
     wv g w₁ * wv g w₁ ≠ 1 ∧ wv g w₁ * wv g w₁ * (wv g w₁ * wv g w₁) = 1 ∧
@@ -53,7 +51,7 @@ theorem q8OK_sound (hG : GRep G g) {w₁ w₂ : List Nat} (h : q8OK G w₁ w₂ 
       wv g w₂ ≠ wv g w₁ * wv g w₁ * wv g w₁ := by
   unfold q8OK at h
   rw [Orb.strictB_eq, Orb.strictB_eq, Orb.strictB_eq] at h
-  simp only [Orb.bAnd_eq, Bool.and_eq_true, notB_eq', Bool.not_eq_true'] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true, CFSG.KC.AE6Tri.notB_eq, Bool.not_eq_true'] at h
   rw [Orb.strictB_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   have hx := prep_wv hG w₁

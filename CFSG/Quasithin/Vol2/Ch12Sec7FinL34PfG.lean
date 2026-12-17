@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7FinL34PfC
 public import CFSG.Quasithin.Vol2.Ch12Sec7FinL34PfF
 public import CFSG.Quasithin.Background.GoldschmidtS146RArith2
 public import CFSG.Quasithin.Vol2.Ch12Sec7FinJ
+import CFSG.Shared.Quasithin.Background.F1Models
 
 public section
 
@@ -49,23 +50,6 @@ theorem isPSL_oTwoUpper_of_equiv {Q₁ Q₂ : Type} [Group Q₁] [Group Q₂] [F
   exact isPSL_of_mulEquiv h ((Subgroup.equivMapOfInjective _ _ e.injective).trans
     (MulEquiv.subgroupCongr hmap)).symm
 
-theorem open_pCore_quot_eq_bot (X : Type) [Group X] [Finite X] :
-    CFSG.Open.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set f := QuotientGroup.mk' (CFSG.pCore 2 X)
-  have hker : IsPGroup 2 f.ker := by
-    rw [QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup
-  have h := comap_pCore_eq' (QuotientGroup.mk'_surjective (CFSG.pCore 2 X)) hker
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-  have hx : x ∈ (CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X)).comap f :=
-    (CFSG.pCore_eq_open _ 2).ge hy
-  rw [h] at hx
-  rw [Subgroup.mem_bot]
-  exact (QuotientGroup.eq_one_iff x).2 hx
-
 end L34Br
 
 open L34Br S127 in
@@ -104,7 +88,7 @@ theorem final1271L34Data_of (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight) :
     exact hOT hx
   set K := oTwoUpper (⊤ : Subgroup (↥H ⧸ O)) with hKdef
   have hKn : K.Normal := oTwoUpper_top_normal'
-  have hOY := open_pCore_quot_eq_bot ↥H
+  have hOY := RankThree.GF2n.Tim77.Tim77Lemma21.pCore_quot_bot ↥H
   have hKs : IsSimpleGroup ↥K := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 2 hK).2
   have h20160 : Nat.card ↥K = 20160 := by
     rw [GoldS146R.card_of_isPSL hK]
@@ -172,7 +156,7 @@ theorem final1271L34Data_of (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight) :
       H.subtype with hX
     have hXH : X ≤ H := Subgroup.map_subtype_le _
     have hTX : T ≤ X := fun t ht => ⟨⟨t, hTH ht⟩,
-      le_normalizer_inf_normal (K := K) ⟨⟨t, hTH ht⟩, ht, rfl⟩, rfl⟩
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal (L := K) ⟨⟨t, hTH ht⟩, ht, rfl⟩, rfl⟩
     have hXinH : InH T X := by
       refine ⟨hTX, fun hbot => hHs.1.2 ?_⟩
       have hle := le_pCoreOf_of_le_normalizer 2 (hOT.trans hTX)

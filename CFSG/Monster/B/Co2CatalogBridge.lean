@@ -1,8 +1,8 @@
 module
 
-public import CFSG.Monster.B.Co2CatalogCheck
 public import CFSG.Monster.B.Co2.MatrixW
 public import CFSG.Sporadic.Co2Cert.FaithfulBase
+public import Certificates.Kernel.MonsterB.Bridge3114
 
 public section
 
@@ -47,7 +47,7 @@ theorem mon_catalog_co2_bridge_data :
       Blueprint.NativeSporadic.decode 2 22 1 Blueprint.NativeSporadic.Co2Seed1 ∧
     CFSG.Sporadic.Co2Cert.co2A2 =
       Blueprint.NativeSporadic.decode 2 22 1 Blueprint.NativeSporadic.Co2Seed2 := by
-  obtain ⟨hA, hB, hBl, hN, hT, hC, hCl, -⟩ := bridge_check
+  obtain ⟨hA, hB, hBl, hN, hT, hC, hCl, -⟩ := CertificateChecks.Bridge3114.facts
   refine ⟨hA, ?_, hB, hBl, rfl,
     bridgeU1_mem, bridgeU2_mem, hC, hCl, rfl, hN, hT, fun _ => rfl, fun _ => rfl, rfl, rfl⟩
   simp [bridgeU1, hA, alphaWord, alphaN]

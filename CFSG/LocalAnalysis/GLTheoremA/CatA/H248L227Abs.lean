@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H248L227Rank
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H248L227Chief
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H248L227Lin
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H248L227Kl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -166,7 +168,7 @@ theorem eq_bot_of_four_le_pRank_map {X S : Type} [Group X] [Finite X] [Group S] 
   have : Fact q.Prime := ⟨hq⟩
   have hWn : W.Normal := by rw [hW]; infer_instance
   set V : Subgroup X := (CFSG.pCore q ↥W).map W.subtype with hV
-  have hVn : V.Normal := i227rk_normal_map W (CFSG.pCore q ↥W)
+  have hVn : V.Normal := normal_map_subtype_of_characteristic W (CFSG.pCore q ↥W)
   have hVp : IsPGroup q V :=
     (CFSG.pCore_isPGroup (p := q) (G := W)).of_equiv
       ((CFSG.pCore q ↥W).equivMapOfInjective W.subtype W.subtype_injective)

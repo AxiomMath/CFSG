@@ -4,6 +4,8 @@ public import Certificates.Kernel.SmithD6Nc.Checks
 public import Certificates.Kernel.SmithD6Stab.Glue
 import all Certificates.Data.SmithD6Model
 import all Certificates.Data.SmithD6Stab
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -130,16 +132,16 @@ theorem chkStabNc_of_pinned : chkStabNc = true := by
   have hs : (stabKeys.map posK).toArray.size = stabKeys.length := by
     simp only [List.size_toArray, List.length_map]
   have g0 : stabGens[0]! = posK (stabKeys.getD 0 0) := by
-    rw [stabGens_eq hK hL, getElem!_pos _ 0 (by omega), getD_eq h0]
+    rw [stabGens_eq hK hL, getElem!_pos _ 0 (by omega), CFSG.KC.U6Three.getD_lt h0]
     simp only [List.getElem_toArray, List.getElem_map]
   have g1 : stabGens[1]! = posK (stabKeys.getD 1 0) := by
-    rw [stabGens_eq hK hL, getElem!_pos _ 1 (by omega), getD_eq h1]
+    rw [stabGens_eq hK hL, getElem!_pos _ 1 (by omega), CFSG.KC.U6Three.getD_lt h1]
     simp only [List.getElem_toArray, List.getElem_map]
   have m0 : lineTree.memB (stabKeys.getD 0 0) = true := by
-    rw [getD_eq h0]
+    rw [CFSG.KC.U6Three.getD_lt h0]
     exact hmem _ (List.getElem_mem h0)
   have m1 : lineTree.memB (stabKeys.getD 1 0) = true := by
-    rw [getD_eq h1]
+    rw [CFSG.KC.U6Three.getD_lt h1]
     exact hmem _ (List.getElem_mem h1)
   obtain ⟨himg, himgm⟩ := tvImg_eq hK hL m0 m1 hi
   unfold chkStabNc

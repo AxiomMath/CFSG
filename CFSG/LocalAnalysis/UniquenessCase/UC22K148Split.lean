@@ -6,6 +6,8 @@ import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.CommLemmas
 import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.RGroupExclusionGL
 import CFSG.RankThree.FFModules.FixSubConj
 import CFSG.Quasithin.Background.G119Group2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -49,7 +51,7 @@ theorem inf_sup_zpowers_eq_bot (hN : N.Normal) (ha2 : a * a = 1)
     N ⊓ (cenOn ρ ⊤ (commOn ρ N ⊤) ⊔ Subgroup.zpowers a) = ⊥ := by
   have hK := cenOn_commOn_normal (ρ := ρ) hN
   refine (Subgroup.eq_bot_iff_forall _).2 fun g hg => ?_
-  rcases CFSG.Quasithin.G11.g119_mem_or_mul_mem_of_sup_zpowers ha2
+  rcases g119_mem_or_mul_mem_of_sup_zpowers ha2
     (fun k hk => hK.conj_mem k hk a) hg.2 with h | h
   · exact hfa g hg.1 h.2
   · refine absurd ?_ (notMem_sup_cenOn_commOn hN hout)
@@ -115,7 +117,7 @@ theorem split_or_pCore_eq_bot (hO : CFSG.pCore 2 G = ⊥) (hN : N.Normal) (ha2 :
     have h : x ∈ R ⊓ K := ⟨hxR, hxK⟩
     rwa [hRK, Subgroup.mem_bot] at h
   have hrK₀ : r ∈ K ⊔ Subgroup.zpowers a := Subgroup.map_subtype_le _ hrR
-  have hraK : r * a ∈ K := (CFSG.Quasithin.G11.g119_mem_or_mul_mem_of_sup_zpowers ha2
+  have hraK : r * a ∈ K := (g119_mem_or_mul_mem_of_sup_zpowers ha2
     (fun k hk => hK.conj_mem k hk a) hrK₀).resolve_left fun h => hr1 (hmemRK r hrR h)
   have hr2 : r * r = 1 := hmemRK _ (R.mul_mem hrR hrR) (by
     have e : r * r = r * a * (a * (r * a) * a⁻¹) := by
@@ -137,7 +139,7 @@ theorem split_or_pCore_eq_bot (hO : CFSG.pCore 2 G = ⊥) (hN : N.Normal) (ha2 :
     exact (N ⊔ K).mul_mem ((N ⊔ K).inv_mem h) (Subgroup.mem_sup_right hraK))
   have hMK : (N ⊔ Subgroup.zpowers r) ⊓ K = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).2 fun g hg => ?_
-    rcases CFSG.Quasithin.G11.g119_mem_or_mul_mem_of_sup_zpowers hr2
+    rcases g119_mem_or_mul_mem_of_sup_zpowers hr2
       (fun n hn => hN.conj_mem n hn r) hg.1 with h | h
     · have h' : g ∈ N ⊓ K := ⟨h, hg.2⟩
       rwa [hNK, Subgroup.mem_bot] at h'

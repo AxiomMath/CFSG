@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FDyn
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcompIdx
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.Models.Blueprint
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -64,23 +65,6 @@ theorem chevAut_eq_one_iff_of_quasisimple {G : Type} [Group G] {p : ℕ} {K : Su
   rw [← map_one (centerQuotientHom (PQuot p K))]
   exact (centerQuotientHom_injective (PQuot p K)).eq_iff
 
-theorem centerQuot_equiv_pSimple {S : Type} [Group S] [Finite S] {p : ℕ}
-    (hp : p.Prime) {X J : Subgroup S} (hJ : GLAPComponent p X J)
-    (hq : CFSG.Open.IsQuasisimple ↥J) :
-    Nonempty (↥J ⧸ Subgroup.center ↥J ≃* PSimple p J) := by
-  have hQ := isQuasisimple_pQuot_of_glaPComponent hp hJ
-  have hne : GLAPPrimeCore p ↥J ≠ ⊤ := by
-    intro htop
-    have : Nontrivial (PQuot p J) := isQuasisimple_nontrivial hQ
-    have : Subsingleton (↥J ⧸ GLAPPrimeCore p ↥J) := by
-      rw [htop]
-      exact QuotientGroup.subsingleton_quotient_top
-    exact not_subsingleton (PQuot p J) ‹_›
-  have hle : GLAPPrimeCore p ↥J ≤ Subgroup.center ↥J :=
-    le_center_of_normal_of_isQuasisimple hq inferInstance hne
-  exact quotEquiv_of_perfect_central (QuotientGroup.mk' (GLAPPrimeCore p ↥J))
-    (QuotientGroup.mk'_surjective _) ⟨hq.1⟩ (by rw [QuotientGroup.ker_mk']; exact hle)
-
 section Bridge
 
 
@@ -97,7 +81,7 @@ theorem exists_sLevel_of_i141 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       Nonempty (PSimple p K ≃* ↥J ⧸ Subgroup.center ↥J) := by
   have hyN : y ∈ Subgroup.normalizer (L : Set Γ) := hInn.1 hyA
   have hyp : y ^ p = 1 := hAel.2 y hyA
-  have hap : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hap : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hInnZ : S10.InnDiagOn p (Subgroup.zpowers y) L := by
     refine ⟨fun z hz => hInn.1 (Subgroup.zpowers_le.mpr hyA hz), ?_⟩
     exact CFSG.StandardType.Canonical.largeEvenMarking_mono
@@ -151,7 +135,7 @@ theorem card_eq_6048_of_isG2der {X : Type} [Group X] (h : catalogIs X isG2der) :
       · subst hr
         simp only [isG2der, onLie] at hi
         obtain ⟨hp3, hexp⟩ :=
-          CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 3) (s := 1)
+          primePower_eq_of_card_pow (r := 3) (s := 1)
             Nat.prime_three (by norm_num) (by simpa using hi)
         have hM : CFSG.Models.LieModel X .PSU (2 + 1)
             (TauCeti.ValidLieTypeIndex.characteristic ⟨.twistedA 2 q, hv⟩)
@@ -185,7 +169,7 @@ theorem catalogIs_isG2Quot_of_hasLabel_G2 {X : Type} [Group X] {lab : GLALabel}
   have hM := markedModel_of_hasLabel h
   have hLM : CFSG.Blueprint.LieModel (X ⧸ Subgroup.center X) .G2 0 2 n := hM
   have hce : CFSG.Blueprint.ChevalleyExceptionalModel (X ⧸ Subgroup.center X) .G2 2 n :=
-    CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   obtain ⟨hadm, hm⟩ := hce
   obtain ⟨K, hKfield, hKfin, hKcard, ⟨eK⟩⟩ := hm
   have hn0 : 0 < n := Nat.lt_of_lt_of_le (by norm_num) hn2

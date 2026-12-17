@@ -79,14 +79,6 @@ theorem lemma_15_3_64 (c : Ctx153 G T Mc M V₁ V₂ t) (r47 : Res15347 T M V₁
     (r62 : Res15362 T Mc M) : Res15364 T Mc M V₁ :=
   fun _ _ hF => (hypF98_of_results c r47 r62 hF).F916_3.1
 
-theorem exists_isHStar_of_inH {K : Subgroup G} (hK : InH T K) (hKM : ¬ K ≤ M) :
-    ∃ H : Subgroup G, IsHStar T M H := by
-  obtain ⟨H, ⟨hH1, hH2⟩, hmin⟩ := WellFounded.has_min wellFounded_lt
-    {H : Subgroup G | InH T H ∧ ¬ H ≤ M} ⟨K, hK, hKM⟩
-  refine ⟨H, hH1, hH2, fun Y hY hYH hYM => ?_⟩
-  by_contra hne
-  exact hmin Y ⟨hY, hYM⟩ (lt_of_le_of_ne hYH hne)
-
 theorem isHTM153_mc (c : Ctx153 G T Mc M V₁ V₂ t) : IsHTM153 T M Mc := by
   refine ⟨inH_of_inM c.hyp.qtfe.inM_mc, fun hle => c.hyp.ne_mc ?_⟩
   exact c.hyp.qtfe.mc_max.2 M c.hyp.inM.1.1 hle

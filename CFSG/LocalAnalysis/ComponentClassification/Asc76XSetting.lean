@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Defs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -11,39 +12,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 open CFSG.ComponentClassification.AS76b CFSG.ComponentClassification.Asc76
 
 variable {G : Type*} [Group G]
-
-theorem exists_fourGroup_le [Finite G] {R : Subgroup G} (h : 1 < Open.pRank 2 R) :
-    ∃ E : Subgroup G, E ≤ R ∧ IsElemAbelian 2 E ∧ Nat.card E = 4 := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set s : Set ℕ := {k | ∃ E : Subgroup G, E ≤ R ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ k}
-    with hs
-  have hne : s.Nonempty := ⟨0, ⊥, bot_le,
-    ⟨⟨⟨fun a b => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [(mem_bot).mp hx, one_pow]⟩,
-    by simp⟩
-  have hbdd : BddAbove s := by
-    refine ⟨Nat.card G, fun k hk => ?_⟩
-    obtain ⟨E, -, -, hE⟩ := hk
-    have h1 : k < 2 ^ k := Nat.lt_two_pow_self
-    have h2 : Nat.card E ≤ Nat.card G := Subgroup.card_le_card_group E
-    omega
-  obtain ⟨E, hER, hE, hEcard⟩ := Nat.sSup_mem hne hbdd
-  have hk : 2 ≤ sSup s := h
-  have hdvd : 2 ^ 2 ∣ Nat.card E := by
-    rw [hEcard]
-    exact pow_dvd_pow 2 hk
-  obtain ⟨F, hF⟩ := Sylow.exists_subgroup_card_pow_prime 2 hdvd
-  refine ⟨F.map E.subtype, (map_subtype_le F).trans hER, ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩, ?_⟩
-  · obtain ⟨a, -, hae⟩ := a.2
-    obtain ⟨b, -, hbe⟩ := b.2
-    apply Subtype.ext
-    simp only [coe_mul]
-    rw [← hae, ← hbe]
-    exact congrArg Subtype.val (hE.1.is_comm.comm a b)
-  · rintro x ⟨y, -, rfl⟩
-    exact hE.2 _ y.2
-  · rw [card_map_of_injective E.subtype_injective, hF]
-    norm_num
 
 theorem one_lt_pRank_of_fourGroup {H : Type*} [Group H] [Finite H] {A E : Subgroup H}
     (hEA : E ≤ A) (hE : IsElemAbelian 2 E) (hE4 : Nat.card E = 4) : 1 < Open.pRank 2 A := by
@@ -178,7 +146,7 @@ theorem exists_sylow (K : Subgroup G) : ∃ R : Subgroup G, IsSylowOf 2 R K := b
 theorem exists_fourGroup (hΩ : Sec3Setting Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     ∃ E : Subgroup G, E ≤ K ∧ IsElemAbelian 2 E ∧ Nat.card E = 4 := by
   obtain ⟨R, hR⟩ := exists_sylow K
-  obtain ⟨E, hER, hE, hE4⟩ := exists_fourGroup_le (hΩ.rank K hK R hR).1
+  obtain ⟨E, hER, hE, hE4⟩ := AS76b.exists_elemAbelian_four (hΩ.rank K hK R hR).1
   obtain ⟨Q, rfl⟩ := hR
   exact ⟨E, hER.trans (map_subtype_le _), hE, hE4⟩
 

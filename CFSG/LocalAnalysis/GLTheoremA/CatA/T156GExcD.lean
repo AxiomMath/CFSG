@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GKnown
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFixGapGlue
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownOmegaPlus
 public import CFSG.LieType.Universal.SpinOmega.Center
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -47,10 +50,10 @@ theorem exists_fixGeom_omegaPlus (hm : 4 ≤ m) {n p : ℕ} (hn : 1 ≤ n) (hp :
       CFSG.LieType.Universal.Spin.isPerfect_statedOmega_quadPlus hm3
     have : Group.IsPerfect (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus k m))) :=
       Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-    exact Y10GField.exists_mul_ne_of_isPerfect _
+    exact exists_mul_ne_mul_of_perfect_nontrivial _
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K m))) = ⊥ := by
     obtain ⟨x, y, hxy⟩ := hna
-    exact TableBOrth.center_eq_bot_of_simple hxy
+    exact center_eq_bot_of_ne hxy
   have hrange : (FieldFixOmegaPlus.subfieldInj k hm1).range = ggFixSub f := by
     ext r
     rw [FieldFixOmegaPlus.mem_range_subfieldInj_iff k hp hp2 hσ hσk hm3 hσf r, mem_ggFixSub]

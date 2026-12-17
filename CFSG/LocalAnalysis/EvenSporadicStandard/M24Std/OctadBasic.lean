@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.EgawaDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -48,29 +50,14 @@ theorem mem_sup_zpowers_iff {K : Subgroup G} {z : G} (hz : z * z = 1)
       exact ⟨1, K.one_mem, Or.inr (one_mul z).symm⟩
     exact hle hx
   · rintro ⟨k, hk, rfl | rfl⟩
-    · exact mem_sup_left hk
-    · exact mul_mem (mem_sup_left hk) (mem_sup_right (mem_zpowers z))
+    · exact Subgroup.mem_sup_left hk
+    · exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right (mem_zpowers z))
 
 end Sup
-
-theorem z_mem_egV {B : Subgroup G} {z : G} : z ∈ egV B z := mem_sup_right (mem_zpowers z)
-
-theorem B_le_egV {B : Subgroup G} {z : G} : B ≤ egV B z := le_sup_left
 
 theorem mem_egLam {B : Subgroup G} {z t : G} :
     t ∈ egLam B z ↔ t ∈ egM B z ∧ ∀ b ∈ B, b * t = t * b := by
   simp only [egLam, mem_inf, mem_centralizer_iff, SetLike.mem_coe]
-
-theorem mem_normalizer_of_comm {B : Subgroup G} {g : G} (hg : ∀ b ∈ B, g * b = b * g) :
-    g ∈ normalizer (B : Set G) := by
-  refine mem_normalizer_iff.2 fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · have hx' : g * x * g⁻¹ = x := by rw [hg x hx, mul_inv_cancel_right]
-    rw [hx']
-    exact hx
-  · have h1 : g * (g * x * g⁻¹) = g * x := (hg _ hx).trans (by group)
-    have h2 : g * x * g⁻¹ = x := mul_left_cancel h1
-    rw [← h2]
-    exact hx
 
 @[expose] def phiB (z w : G) : G := z * (w⁻¹ * z * w)
 
@@ -89,10 +76,6 @@ section Local
 
 variable (hs : LocalSetting G L z)
 include hs
-
-theorem z_mul_self : z * z = 1 := by
-  have h := pow_orderOf_eq_one z
-  rwa [hs.order_z, pow_two] at h
 
 theorem z_inv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (z_mul_self hs)
 
@@ -152,14 +135,14 @@ private theorem conj_mem_egV_of {g : G} (hgz : g * z = z * g)
     (hgB : ∀ b ∈ B, g * b * g⁻¹ ∈ B) {x : G} (hx : x ∈ egV B z) : g * x * g⁻¹ ∈ egV B z := by
   obtain ⟨b, hb, hx' | hx'⟩ := (mem_egV_iff hs hBL).1 hx
   · rw [hx']
-    exact B_le_egV (hgB b hb)
+    exact Quad.le_egV (hgB b hb)
   · rw [hx']
     have hgz' : g * z * g⁻¹ = z := by rw [hgz, mul_inv_cancel_right]
     have e : g * (b * z) * g⁻¹ = g * b * g⁻¹ * z := by
       calc g * (b * z) * g⁻¹ = g * b * g⁻¹ * (g * z * g⁻¹) := by group
         _ = g * b * g⁻¹ * z := by rw [hgz']
     rw [e]
-    exact mul_mem (B_le_egV (hgB b hb)) z_mem_egV
+    exact mul_mem (Quad.le_egV (hgB b hb)) Trans.z_mem_V
 
 theorem mem_egM_of {g : G} (hgz : g * z = z * g) (hgB : g ∈ normalizer (B : Set G)) :
     g ∈ egM B z := by
@@ -177,13 +160,13 @@ theorem mem_egM_of {g : G} (hgz : g * z = z * g) (hgB : g ∈ normalizer (B : Se
   simpa [mul_assoc] using this
 
 theorem z_mem_egM : z ∈ egM B z :=
-  mem_egM_of hs hBL rfl (mem_normalizer_of_comm fun _ hb => z_comm hs (hBL hb))
+  mem_egM_of hs hBL rfl (normalizer_of_commute fun _ hb => z_comm hs (hBL hb))
 
 theorem egNL_le_egM : egNL L B ≤ egM B z := fun _ hh =>
   mem_egM_of hs hBL (z_comm hs (mem_inf.1 hh).2).symm (mem_inf.1 hh).1
 
 theorem conj_z_eq {n : G} (hn : n ∈ egM B z) : ∃ b ∈ B, n * z * n⁻¹ = z * b := by
-  have h : n * z * n⁻¹ ∈ egV B z := (mem_normalizer_iff.1 hn z).1 z_mem_egV
+  have h : n * z * n⁻¹ ∈ egV B z := (mem_normalizer_iff.1 hn z).1 Trans.z_mem_V
   obtain ⟨b, hb, h | h⟩ := (mem_egV_iff hs hBL).1 h
   · exact (hs.conj_not_mem n (by rw [h]; exact hBL hb)).elim
   · exact ⟨b, hb, by rw [h, z_comm hs (hBL hb)]⟩
@@ -224,7 +207,7 @@ theorem mem_egV_of_comm (hb : OctadBasics L B) {w : G} (hw : w ∈ egLam B z)
   have hwc := (mem_egLam.1 hw).2
   obtain ⟨l, hl, hw' | hw'⟩ := exists_of_comm hs hwz
   · rw [hw'] at hwc ⊢
-    exact B_le_egV (hb.cent l hl fun b hbB => (hwc b hbB).symm)
+    exact Quad.le_egV (hb.cent l hl fun b hbB => (hwc b hbB).symm)
   · rw [hw'] at hwc ⊢
     have hlB : l ∈ B := by
       refine hb.cent l hl fun b hbB => ?_
@@ -236,7 +219,7 @@ theorem mem_egV_of_comm (hb : OctadBasics L B) {w : G} (hw : w ∈ egLam B z)
           _ = l * (z * b) := by group
           _ = l * b * z := by rw [hzb]; group
       exact (mul_right_cancel e).symm
-    exact mul_mem (B_le_egV hlB) z_mem_egV
+    exact mul_mem (Quad.le_egV hlB) Trans.z_mem_V
 
 theorem phiB_eq_one_of_mem {u : G} (hu : u ∈ B) : phiB z u = 1 :=
   (phiB_eq_one_iff hs).2 (z_comm hs (hBL hu)).symm
@@ -266,7 +249,7 @@ theorem exists_conj_eq {b : G} (hbB : b ∈ B) : ∃ n ∈ egM B z, n * z * n⁻
     _ = z * b := by rw [hhb]
 
 theorem conj_mem_B {n : G} (hn : n ∈ egM B z) {b : G} (hbB : b ∈ B) : n * b * n⁻¹ ∈ B := by
-  have h : n * b * n⁻¹ ∈ egV B z := (mem_normalizer_iff.1 hn b).1 (B_le_egV hbB)
+  have h : n * b * n⁻¹ ∈ egV B z := (mem_normalizer_iff.1 hn b).1 (Quad.le_egV hbB)
   obtain ⟨b', hb', h | h⟩ := (mem_egV_iff hs hBL).1 h
   · rw [h]; exact hb'
   · exfalso

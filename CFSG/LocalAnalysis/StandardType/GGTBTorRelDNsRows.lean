@@ -15,6 +15,8 @@ public import CFSG.LocalAnalysis.StandardType.GGOmegaMinusCentrallyClosed
 public import CFSG.LocalAnalysis.StandardType.GGOmegaPlusCentrallyClosed
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRel
 public import CFSG.LocalAnalysis.StandardType.Marking
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -106,7 +108,7 @@ theorem torData_of_relFrame {F V : Type} [Field F] [Finite F] [CharP F 2] [AddCo
     let := Fintype.ofFinite F
     have h2 : 2 ∣ Nat.card F := by
       rw [Nat.card_eq_fintype_card]
-      exact (CharP.cast_eq_zero_iff F 2 _).mp (FiniteField.cast_card_eq_zero (K := F))
+      exact (CharP.cast_eq_zero_iff F 2 _).mp (Nat.cast_card_eq_zero (R := F))
     exact (even_iff_two_dvd.mpr h2).add_one
   let l : normOne t ≃* Multiplicative (ZMod (Nat.card F + 1)) :=
     (zmodCyclicMulEquiv (isCyclic_normOne (F := F) (t := t))).symm.trans
@@ -186,7 +188,7 @@ theorem ggTorusTorW_relDNs_plus {K : Type} [Field K] [Finite K] [CharP K 2] {f �
       (CoxeterMatrix.B (ℓ - 1)) (OrthRest.RPlus K ℓ) (LargeEvenInnSet (OrthRest.RPlus K ℓ)) := by
   refine ggTorusTorW_of_orthDerived (OrthTorus.rPlusEquiv K (by omega)) ?_
     (OrthNs.center_data_omegaPlus hp hp2 (by omega)).1 (TableBOrth.nondegenerate_qPlusForm ℓ)
-    hp hp2 hpq (finrank_qPlusForm ℓ) (by omega) (charSum_qPlusForm_ne hodd) ?_
+    hp hp2 hpq (GroupTheory.WeirSylow.finrank_quadPlus_space ℓ) (by omega) (charSum_qPlusForm_ne hodd) ?_
   · intro L _ _ ψ hψ hker hperf
     rcases (show f = 1 ∨ 2 ≤ f by omega) with h | h
     · subst h
@@ -215,16 +217,6 @@ theorem ggTorusTorW_relDNs_minus {K : Type} [Field K] [Finite K] [CharP K 2] {f 
 
 end RelDNs
 
-theorem not_dvd_two_pow_sub_one_of_dvd_add_one {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpn : p ∣ 2 ^ n + 1) : ¬ p ∣ 2 ^ n - 1 := by
-  intro h
-  have h2 : 2 ^ n + 1 - (2 ^ n - 1) = 2 := by
-    have := Nat.one_le_two_pow (n := n)
-    omega
-  have hd := Nat.dvd_sub hpn h
-  rw [h2] at hd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hd)
-
 
 theorem largeEvenLabelAll_relD_D_ns {p n ℓ : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn1 : 1 ≤ n)
     (hℓ : 5 ≤ ℓ) (hodd : Odd ℓ) (hpn : p ∣ 2 ^ n + 1) :
@@ -238,7 +230,7 @@ theorem largeEvenLabelAll_relD_D_ns {p n ℓ : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   obtain ⟨K, i1, i2, hK, hQ'⟩ := hQ
   have : CharP K 2 := charP_two_of_card (m := n) hK
   have hM : ggTorMpm p ⟨.D, ℓ, n⟩ = Nat.card K + 1 := by
-    rw [ggTorMpm, ite_eq_right (not_dvd_two_pow_sub_one_of_dvd_add_one hp hp2 hpn), hK]
+    rw [ggTorMpm, ite_eq_right (ggNbrK_not_dvd_sub_one hp hp2 hpn), hK]
   refine ⟨K, i1, i2, hK, hQ', ?_⟩
   rw [hM]
   exact RelDNs.ggTorusTorW_relDNs_plus hK hn1 hp hp2 (by rw [hK]; exact hpn) hℓ hodd
@@ -256,7 +248,7 @@ theorem largeEvenLabelAll_relD_twD_ns {p n ℓ : ℕ} (hp : p.Prime) (hp2 : p �
   obtain ⟨K, i1, i2, hK, b, c, hirr, hQ'⟩ := hQ
   have : CharP K 2 := charP_two_of_card (m := n) hK
   have hM : ggTorMpm p ⟨.twD, ℓ, n⟩ = Nat.card K + 1 := by
-    rw [ggTorMpm, ite_eq_right (not_dvd_two_pow_sub_one_of_dvd_add_one hp hp2 hpn), hK]
+    rw [ggTorMpm, ite_eq_right (ggNbrK_not_dvd_sub_one hp hp2 hpn), hK]
   refine ⟨K, i1, i2, hK, b, c, hirr, hQ', ?_⟩
   rw [hM]
   exact RelDNs.ggTorusTorW_relDNs_minus hK hn1 hp hp2 (by rw [hK]; exact hpn) (by omega)

@@ -29,6 +29,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Y
 public import CFSG.ClassicalInvolution.Q3.TL3T37
 public import CFSG.ClassicalInvolution.Solomon73
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_conj_le_isPGroup {N : Subgroup H} [N.Normal] {A₁ A₂ : Subgrou
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective N) T
   rw [hTmap] at hmap
   have hPT : T = P.map (QuotientGroup.mk' N) := hmap.2.2 T le_rfl hT hmap.1
-  obtain ⟨c, hcT, hA₂c⟩ := exists_conj_of_isSylow2In hP hA₂ hA₂T
+  obtain ⟨c, hcT, hA₂c⟩ := Sec7.exists_conj_le_of_isSylow2In hP hA₂ hA₂T
   have hc : QuotientGroup.mk' N c ∈ P.map (QuotientGroup.mk' N) := by
     rw [← hPT]
     exact hcT
@@ -102,10 +103,10 @@ theorem eq_secImage_of_map_eq {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {X 
     secImage X R₁ = secImage X R₂ := by
   have hcf : classicalInvolutionOddCore (SecQuot X) = ⊥ :=
     CFSG.ComponentClassification.OddCore.quotient_corefree ↥X
-  have hK2 : IsPGroup 2 φ.ker := (TL4.Vtx.isPGroup_center_of_oddFree hcf).to_le hker
-  have hR₁2 : IsPGroup 2 R₁ := F7C.isPGroup_of_mem_RSet hR₁
+  have hK2 : IsPGroup 2 φ.ker := (Generic.isPGroup_center_of_corefree hcf).to_le hker
+  have hR₁2 : IsPGroup 2 R₁ := Thm3Step.S5.isPGroup_two_of_mem_RSet hR₁
   have hA₁ : IsPGroup 2 (R₁.subgroupOf X) := hR₁2.comap_subtype
-  have hA₂ : IsPGroup 2 (R₂.subgroupOf X) := (F7C.isPGroup_of_mem_RSet hR₂).comap_subtype
+  have hA₂ : IsPGroup 2 (R₂.subgroupOf X) := (Thm3Step.S5.isPGroup_two_of_mem_RSet hR₂).comap_subtype
   have hL₁2 : IsPGroup 2 (secImage X R₁) := hA₁.map _
   have hL₂T : secImage X R₂ ≤ secImage X R₁ ⊔ φ.ker := by
     intro y hy
@@ -293,18 +294,6 @@ theorem zBar_congr {α β : Finset (Fin 7)} (hαβ : α = β) {hα : α.card = 4
 theorem bool_eq_not_of_ne {a b : Bool} (h : a ≠ b) : b = !a := by
   cases a <;> cases b <;> simp_all
 
-theorem comm_of_mem_closure_pair {M : Type} [Group M] {a b : M} (hab : a * b = b * a) {u v : M}
-    (hu : u ∈ Subgroup.closure {a, b}) (hv : v ∈ Subgroup.closure {a, b}) : u * v = v * u := by
-  have hs : ({a, b} : Set M).Pairwise Commute := by
-    intro x hx y hy _
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact Commute.refl _
-    · exact hab
-    · exact hab.symm
-    · exact Commute.refl _
-  have h := Subgroup.closure_le_centralizer_centralizer ({a, b} : Set M)
-  exact Set.centralizer_centralizer_comm_of_comm hs _ (h hu) _ (h hv)
-
 theorem sq_eq_zBar {α : Finset (Fin 7)} {h : α.card = 4} {b : Bool} {y : AE.AEQ 7}
     (hy : y ∈ AE.memBar α h b) (h4 : y ^ 4 = 1) (h2 : y ^ 2 ≠ 1) : y ^ 2 = AE.zBar α h := by
   have hsq : y ^ 2 * y ^ 2 = 1 := by
@@ -366,7 +355,7 @@ theorem twin_idx {ℓ : ℕ} (h₁ : 2 * ℓ < 14) (h₂ : 2 * ℓ + 1 < 14) :
 
 theorem conjRow_bounds {g k c k' : ℕ} {w : List ℕ} (hd : (g, k, c, k', w) ∈ E64P.conjRows) :
     g < 28 ∧ k < 14 ∧ c < 2 ∧ k' < 14 ∧ ∀ l ∈ w, l < 2 := by
-  have h := E64P.rowsCheck_holds
+  have h := CertificateChecks.Batch550872.rowsCheck_holds
   simp only [E64P.rowsCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range] at h
   obtain ⟨i, hi, hid⟩ := List.getElem_of_mem hd
@@ -441,7 +430,7 @@ theorem conjSub_modelGen_pair {g k k₀ k₁ : ℕ} {w₀ w₁ : List ℕ}
     obtain ⟨a, ha, a', ha', hne'⟩ := AE.exists_not_comm_memBar (by norm_num)
       (E64P.memSet ⟨k, hk⟩) (E64P.memSet_card _) (E64P.memB ⟨k, hk⟩)
     rw [← E64P.closure_modelGen_pair ⟨k, hk⟩] at ha ha'
-    exact hne' (comm_of_mem_closure_pair hab ha ha')
+    exact hne' (closure_pair_mul_comm hab ha ha')
   have hkk : k₀ = k₁ := congrArg Fin.val (memIdx_inj _ _ hset hb)
   subst hkk
   refine ⟨rfl, ?_⟩
@@ -630,7 +619,7 @@ theorem p23SecFamV_card (hc : P23Cfg n Y R S t K' W u e g) {V : Subgroup Y}
   have hC := CoreData.of_S hc.std.perp.core
   obtain ⟨R₁, hR₁, hR₁V, rfl⟩ := hL
   obtain ⟨J, hJ, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR₁
-  rw [F7S.card_secImage (F7C.le_rLayerSub hR₁ hR₁V) (F7C.isPGroup_of_mem_RSet hR₁)]
+  rw [F7S.card_secImage (F7C.le_rLayerSub hR₁ hR₁V) (Thm3Step.S5.isPGroup_two_of_mem_RSet hR₁)]
   exact (CFSG.ClassicalInvolution.Q8P.ascStand_of_twinCore hC).card8 J hJ R₁ hRJ
 
 theorem p23SecFamV_eq_of_map_eq (hc : P23Cfg n Y R S t K' W u e g) {V : Subgroup Y}
@@ -751,7 +740,7 @@ theorem p23_phi_injective (hc : P23Cfg n Y R S t K' W u e g) {Z : Subgroup Y}
     intro h1
     rw [htb, ← map_one (F7I.piC (rLayerSub (Om R) V))] at h1
     exact hz.ne_one (congrArg Subtype.val
-      (F7I.piC_inj (F7C.isPGroup_of_mem_RSet hR₁R) htR₁ R₁.one_mem h1))
+      (F7I.piC_inj (Thm3Step.S5.isPGroup_two_of_mem_RSet hR₁R) htR₁ R₁.one_mem h1))
   have htbb : tb * tb = 1 := by
     rw [htb, ← map_mul, ← map_one (F7I.piC (rLayerSub (Om R) V))]
     congr 1

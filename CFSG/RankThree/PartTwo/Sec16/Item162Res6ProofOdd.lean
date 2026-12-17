@@ -69,7 +69,7 @@ theorem false_of_le_normalizer {Y₁ Y₂ S₁ S₂ : Subgroup G}
       Subgroup.normalizer (I : Set G)) : False := by
   obtain ⟨hY₁, hY₂, hS₁, hS₂, -, hnc⟩ := hmax.1
   have hAU : A ≤ Subgroup.normalizer ((S₁ ⊓ S₂ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hS₁.prop.1.1.1.2.2 hS₂.prop.1.1.1.2.2
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS₁.prop.1.1.1.2.2 hS₂.prop.1.1.1.2.2
   obtain ⟨hlt₁, hT₁⟩ := Proof162.card_lt_and_mem_of_lt hS₁.prop hAU inf_le_left fun h => h12 (by
     rw [← h]
     exact inf_le_right)
@@ -107,7 +107,7 @@ theorem step162UJOdd_of_proper (h155 : Item155R) (hP : Step162UJOddProper) : Ste
     have hS₁ := hmax.1.s₁
     have hS₂ := hmax.1.s₂
     have hAU : A ≤ Subgroup.normalizer ((S₁ ⊓ S₂ : Subgroup G) : Set G) :=
-      Late.le_normalizer_inf hS₁.prop.1.1.1.2.2 hS₂.prop.1.1.1.2.2
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS₁.prop.1.1.1.2.2 hS₂.prop.1.1.1.2.2
     have hU2 : IsPGroup 2 (S₁ ⊓ S₂ : Subgroup G) :=
       (isPGroup_of_mem_scriptQPi Nat.prime_two hS₁.prop).to_le inf_le_left
     exact Res162Six.false_of_le_normalizer hmax h12 h21 hI

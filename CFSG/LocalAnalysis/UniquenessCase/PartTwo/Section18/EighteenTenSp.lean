@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenTen
 public import CFSG.Quasithin.MS93.ASIrr
 public import CFSG.GF2Type.Smith1980Orth.IdentArith
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -117,7 +118,7 @@ theorem k_18_10_Sp_holds : K_18_10_Sp := by
         _ = (q ^ 4 - 1) * (q ^ 4 * (q ^ 2 - 1)) := by ac_rfl
     exact Nat.eq_of_mul_eq_mul_left (n := q ^ 4 - 1) hq41 heq
   have hodd2f : Odd (2 ^ f + 1) :=
-    CFSG.GF2Type.Smith1980Orth.odd_two_pow_add_one_of_pos hf1
+    odd_two_pow_add_one_of_pos hf1
   have hpdvdInt : (p : ℤ) ∣ (2 : ℤ) ^ f + 1 := by
     have h := hmod.dvd
     have h' : (p : ℤ) ∣ -((-1 : ℤ) - (2 : ℤ) ^ f) := dvd_neg.mpr h
@@ -139,7 +140,7 @@ theorem k_18_10_Sp_holds : K_18_10_Sp := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨g, hgord⟩ := exists_prime_orderOf_dvd_card' p hpdvdSt
   have hπinj : Function.Injective π :=
-    CFSG.Quasithin.G64.RealizesVia.injective_of_faithful'
+    FFModel.RealizesVia.injective_of_faithful_on
       (FFModel.nat_faithful (StatedSp 2 K)) hπ
   let h : ↥H := π (g : StatedSp 2 K)
   have hg'ord : orderOf (g : StatedSp 2 K) = p := (Subgroup.orderOf_coe g).trans hgord

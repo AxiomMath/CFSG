@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaTorForm
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2PerfectEight
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaBModel
+import CFSG.ClassicalInvolution.Models.SymplecticPairs.Witt
 
 public section
 
@@ -82,11 +83,6 @@ theorem mul_colMat_eq_colMat_mul {ι : Type} [Fintype ι]
   rw [mul_colMat, colMat_mul]
   exact congrArg colMat (funext h)
 
-theorem mat_inv_mulVec_of_mulVec_eq {s : StatedSp N K} {y : Fin N ⊕ Fin N → K}
-    (h : mat N K s *ᵥ y = y) : mat N K s⁻¹ *ᵥ y = y := by
-  conv_lhs => rw [← h]
-  rw [mulVec_mulVec, ← map_mul, inv_mul_cancel, map_one, one_mulVec]
-
 theorem mat_mulVec_spANil {s : StatedSp N K}
     (hsN : mat N K s * spANil K N j = spANil K N j * mat N K s) (x : Fin N ⊕ Fin N → K) :
     mat N K s *ᵥ (spANil K N j *ᵥ x) = spANil K N j *ᵥ (mat N K s *ᵥ x) := by
@@ -156,7 +152,7 @@ theorem exists_perfect_of_fixedPair [Finite K] (hK : Nat.card K = 2) {s : Stated
     exact congrArg colMat (funext hsu)
   have hsA' : mat N K s⁻¹ * A = A * (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) := by
     rw [Matrix.mul_one, hA, mul_colMat]
-    exact congrArg colMat (funext fun c => mat_inv_mulVec_of_mulVec_eq (hsu c))
+    exact congrArg colMat (funext fun c => ClassicalInvolution.Models.SymplecticPairs.mulVec_inv_eq_self (hsu c))
   have hsB := frameInv_mul_mat hG hGG hsA hsA'
   have hau : ∀ c, mat N K (spARep N j) *ᵥ u c =
       ∑ c', (aTwoMat : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) c' c • u c' := by

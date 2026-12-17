@@ -170,12 +170,24 @@ theorem exists_entry_polynomial
       C (yCoeff τ R i k (Finsupp.single b 1) a) * X ^ k,
     natDegree_sum_C_mul_X_pow_le _ _, natDegree_sum_C_mul_X_pow_le _ _, fun c => ⟨?_, ?_⟩⟩
   · rw [eval_sum_C_mul_X_pow, xOp_eq_sum_xCoeff_entryDegreeBound, LinearMap.sum_apply,
-      Finsupp.finsetSum_apply]
+      sum_apply]
     exact Finset.sum_congr rfl fun k _ => by
-      rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul]
+      rw [LinearMap.smul_apply, smul_apply, smul_eq_mul]
   · rw [eval_sum_C_mul_X_pow, yOp_eq_sum_yCoeff_entryDegreeBound, LinearMap.sum_apply,
-      Finsupp.finsetSum_apply]
+      sum_apply]
     exact Finset.sum_congr rfl fun k _ => by
-      rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul]
+      rw [LinearMap.smul_apply, smul_apply, smul_eq_mul]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.PartOne.RF4
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem det_transpose_cartan_F4 : Tag.F4.cartan.transpose.det = 1 := by
+  rw [Matrix.det_transpose, det_cartan_F4]
+
+end CFSG.RankThree.PartOne.RF4

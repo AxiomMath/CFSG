@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIO1Step1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -398,7 +399,7 @@ theorem card_Q1 : Nat.card (Q1 L1 L2 S) = 4 * Nat.card (Q1 L1 L2 S ⊓ Q2 L1 L2 
     ext p; rw [MonoidHom.mem_ker, hφk]; rfl
   have hinf : Q₁₀ ⊓ φ.ker = (Q1 L1 L2 S ⊓ Q2 L1 L2 S).subgroupOf (P2 L1 L2 S) := by
     ext p; rw [hkerQ]; simp [hQ₁₀, Subgroup.mem_subgroupOf]
-  rw [hmap, hT4, hinf, natCard_subgroupOf' (inf_le_left.trans hQP), natCard_subgroupOf' hQP] at h1
+  rw [hmap, hT4, hinf, natCard_subgroupOf (inf_le_left.trans hQP), natCard_subgroupOf hQP] at h1
   omega
 
 end Step2

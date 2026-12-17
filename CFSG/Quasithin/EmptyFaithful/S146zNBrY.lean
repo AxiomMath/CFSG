@@ -15,15 +15,10 @@ section Bridge
 variable {Y : Type} [Group Y] [Finite Y]
 
 omit [Finite Y] in
-private theorem a6br_conjAct_eq_one_iff {V : Subgroup Y} (g : Subgroup.normalizer (V : Set Y)) :
-    conjAct V g = 1 ↔ (g : Y) ∈ Subgroup.centralizer (V : Set Y) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
-
-omit [Finite Y] in
 private theorem a6br_zpowers_conjAct {V : Subgroup Y} (g : Subgroup.normalizer (V : Set Y)) :
     Subgroup.zpowers (conjAct V g) = autOn (Subgroup.zpowers (g : Y)) V := by
   ext a
-  rw [Subgroup.mem_zpowers_iff, mem_autOn_iff]
+  rw [Subgroup.mem_zpowers_iff, AutOn.mem_autOn_iff]
   constructor
   · rintro ⟨n, rfl⟩
     exact ⟨g ^ n, ⟨n, by simp⟩, by simp⟩
@@ -36,7 +31,7 @@ omit [Finite Y] in
 private theorem a6br_rk_autOn {V X : Subgroup Y} (hXn : X ≤ Subgroup.normalizer (V : Set Y)) :
     rk (autOn X V) = mIdx X (X ⊓ Subgroup.centralizer (V : Set Y)) := by
   unfold rk mIdx
-  rw [card_autOn_eq_relIndex hXn]
+  rw [AutOn.card_autOn_eq_relIndex hXn]
 
 private theorem a6br_rkIdx_fixV_autOn {V X : Subgroup Y} (hV : IsElemAbelian 2 V)
     (hXn : X ≤ Subgroup.normalizer (V : Set Y)) :
@@ -79,9 +74,9 @@ theorem a6amt_bridge (hA6 : A6Amt) {V₀ H K X W₁ W₂ : Subgroup Y} {s : Y}
   have hsq : ∀ v : ↥V₀, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hV.2 v v.2)
   have hnormL : ∀ γ ∈ autOn H V₀, ∀ l ∈ autOn K V₀, γ * l * γ⁻¹ ∈ autOn K V₀ := by
     intro γ hγ l hl
-    obtain ⟨g, hgH, rfl⟩ := mem_autOn_iff.mp hγ
-    obtain ⟨k, hkK, rfl⟩ := mem_autOn_iff.mp hl
-    refine mem_autOn_iff.mpr ⟨g * k * g⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
+    obtain ⟨g, hgH, rfl⟩ := AutOn.mem_autOn_iff.mp hγ
+    obtain ⟨k, hkK, rfl⟩ := AutOn.mem_autOn_iff.mp hl
+    refine AutOn.mem_autOn_iff.mpr ⟨g * k * g⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
     have hk' : (g : Y) * (k : Y) * (g : Y)⁻¹ ∈ K :=
       (Subgroup.mem_normalizer_iff.mp (hHK hgH) k).mp hkK
     simpa using hk'
@@ -89,20 +84,20 @@ theorem a6amt_bridge (hA6 : A6Amt) {V₀ H K X W₁ W₂ : Subgroup Y} {s : Y}
     rw [← Subgroup.subgroupOf_sup hW₁ hW₂, hsup, Subgroup.subgroupOf_self]
   have hLW₁ : ∀ l ∈ autOn K V₀, ∀ w ∈ W₁.subgroupOf V₀, l w ∈ W₁.subgroupOf V₀ := by
     intro l hl w hw
-    obtain ⟨k, hkK, rfl⟩ := mem_autOn_iff.mp hl
+    obtain ⟨k, hkK, rfl⟩ := AutOn.mem_autOn_iff.mp hl
     rw [Subgroup.mem_subgroupOf] at hw ⊢
-    rw [conjAct_apply_coe']
+    rw [AutOn.coe_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.mp (hKW₁ hkK) w).mp hw
   have hLW₂ : ∀ l ∈ autOn K V₀, ∀ w ∈ W₂.subgroupOf V₀, l w ∈ W₂.subgroupOf V₀ := by
     intro l hl w hw
-    obtain ⟨k, hkK, rfl⟩ := mem_autOn_iff.mp hl
+    obtain ⟨k, hkK, rfl⟩ := AutOn.mem_autOn_iff.mp hl
     rw [Subgroup.mem_subgroupOf] at hw ⊢
-    rw [conjAct_apply_coe']
+    rw [AutOn.coe_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.mp (hKW₂ hkK) w).mp hw
   have hsW : ∀ w : ↥V₀, w ∈ W₂.subgroupOf V₀ ↔
       (conjAct V₀ ⟨s, hsn⟩)⁻¹ w ∈ W₁.subgroupOf V₀ := by
     intro w
-    rw [← map_inv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, conjAct_apply_coe', hW₂s,
+    rw [← map_inv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, AutOn.coe_conjAct_apply, hW₂s,
       mem_conjSub]
     simp
   have hrk : rk (W₁.subgroupOf V₀) = 4 := by
@@ -125,13 +120,13 @@ theorem a6amt_bridge (hA6 : A6Amt) {V₀ H K X W₁ W₂ : Subgroup Y} {s : Y}
       constructor
       · rintro ⟨v, hv, rfl⟩
         refine ⟨conjAct V₀ ⟨k, hkN⟩ v,
-          hSinv _ (mem_autOn_iff.mpr ⟨⟨k, hkN⟩, hk, rfl⟩) v hv, ?_⟩
-        simp [conjAct_apply_coe']
+          hSinv _ (AutOn.mem_autOn_iff.mpr ⟨⟨k, hkN⟩, hk, rfl⟩) v hv, ?_⟩
+        simp [AutOn.coe_conjAct_apply]
       · rintro ⟨v, hv, hvy⟩
         have hvy' : (v : Y) = k * y * k⁻¹ := hvy
         refine ⟨conjAct V₀ ⟨k⁻¹, hkN'⟩ v,
-          hSinv _ (mem_autOn_iff.mpr ⟨⟨k⁻¹, hkN'⟩, inv_mem hk, rfl⟩) v hv, ?_⟩
-        simp only [Subgroup.subtype_apply, conjAct_apply_coe', inv_inv]
+          hSinv _ (AutOn.mem_autOn_iff.mpr ⟨⟨k⁻¹, hkN'⟩, inv_mem hk, rfl⟩) v hv, ?_⟩
+        simp only [Subgroup.subtype_apply, AutOn.coe_conjAct_apply, inv_inv]
         rw [hvy']
         group
     rcases hirr _ hSle hSn with h | h
@@ -143,13 +138,13 @@ theorem a6amt_bridge (hA6 : A6Amt) {V₀ H K X W₁ W₂ : Subgroup Y} {s : Y}
       l * x * l⁻¹ ≠ conjAct V₀ ⟨s, hsn⟩ * x * (conjAct V₀ ⟨s, hsn⟩)⁻¹ := by
     obtain ⟨x, hxK, hx3, hx1, hxk⟩ := hfuse
     have hxn : x ∈ Subgroup.normalizer (V₀ : Set Y) := hHV (hKH hxK)
-    refine ⟨conjAct V₀ ⟨x, hxn⟩, mem_autOn_iff.mpr ⟨⟨x, hxn⟩, hxK, rfl⟩, ?_, ?_, ?_⟩
+    refine ⟨conjAct V₀ ⟨x, hxn⟩, AutOn.mem_autOn_iff.mpr ⟨⟨x, hxn⟩, hxK, rfl⟩, ?_, ?_, ?_⟩
     · rw [← map_pow, a6br_conjAct_eq_one_iff]
       simpa using hx3
     · rw [Ne, a6br_conjAct_eq_one_iff]
       exact hx1
     · intro l hl heq
-      obtain ⟨k, hkK, rfl⟩ := mem_autOn_iff.mp hl
+      obtain ⟨k, hkK, rfl⟩ := AutOn.mem_autOn_iff.mp hl
       refine hxk (k : Y) hkK ?_
       have h1 := (a6br_conjAct_eq_one_iff
         ((k * ⟨x, hxn⟩ * k⁻¹)⁻¹ * (⟨s, hsn⟩ * ⟨x, hxn⟩ * ⟨s, hsn⟩⁻¹))).mp (by
@@ -157,7 +152,7 @@ theorem a6amt_bridge (hA6 : A6Amt) {V₀ H K X W₁ W₂ : Subgroup Y} {s : Y}
           rw [heq, inv_mul_cancel])
       simpa using h1
   have hA2 : IsA2 (autOn H V₀) (autOn X V₀) :=
-    ⟨autOn_le_autOn V₀ hXH, autOn_ne_bot_of_not_le_centralizer hXn hXnt,
+    ⟨autOn_le_autOn V₀ hXH, AutOn.autOn_ne_bot_of_not_le_centralizer hXn hXnt,
       isElemAbelian2_autOn hV hX hXn⟩
   have hcs : commSeries (autOn X V₀) 2 = ⊥ :=
     (isQuadratic_iff_commSeries_two _).mp (isQuadratic_autOn_of_forall hV hquad)
@@ -166,11 +161,11 @@ theorem a6amt_bridge (hA6 : A6Amt) {V₀ H K X W₁ W₂ : Subgroup Y} {s : Y}
     exact hr
   obtain ⟨hA1, a, haA, ha⟩ := hA6 ↥V₀ hsq (autOn H V₀) (autOn K V₀) (W₁.subgroupOf V₀)
     (W₂.subgroupOf V₀) (conjAct V₀ ⟨s, hsn⟩) (autOn_le_autOn V₀ hKH) hnormL
-    (mem_autOn_iff.mpr ⟨⟨s, hsn⟩, hsH, rfl⟩) hsup' hLW₁ hLW₂ hsW hrk hirr' hL hfuse'
+    (AutOn.mem_autOn_iff.mpr ⟨⟨s, hsn⟩, hsH, rfl⟩) hsup' hLW₁ hLW₂ hsW hrk hirr' hL hfuse'
     (autOn X V₀) hA2 hcs hr'
   rw [a6br_rkIdx_fixV_autOn hV hXn, a6br_rk_autOn hXn] at hA1
   refine ⟨hA1, ?_⟩
-  obtain ⟨g, hgX, rfl⟩ := mem_autOn_iff.mp haA
+  obtain ⟨g, hgX, rfl⟩ := AutOn.mem_autOn_iff.mp haA
   refine ⟨(g : Y), hgX, ?_⟩
   rw [a6br_rk_autOn hXn] at ha
   unfold A6Rank at ha

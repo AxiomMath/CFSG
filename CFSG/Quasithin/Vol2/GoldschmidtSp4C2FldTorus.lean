@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinSp4
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BD
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BE
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_dSp_of_coset {k : Type} [Field k] [CharP k 2] [Finite k]
     ∃ d : antiSp k, IsUpper d ∧ W ≤ (szCentre F₀ a).map (MulAut.conj d).toMonoidHom := by
   have hsq : ∀ y : k, ∃ x : k, x ^ 2 = y := by
     have hinj : Function.Injective (fun x : k => x ^ 2) := fun x y h =>
-      P6B.eq_of_pow_two_pow_eq (r := 1) (by simpa using h)
+      eq_of_pow_two_pow_eq (r := 1) (by simpa using h)
     exact fun y => Finite.injective_iff_surjective.mp hinj y
   obtain ⟨s, hs⟩ := hsq (κ * β₀ ^ 2 ^ (a + 1))
   have hs0 : s ≠ 0 := by

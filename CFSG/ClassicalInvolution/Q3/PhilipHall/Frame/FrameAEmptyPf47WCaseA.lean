@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf47WCfg
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf45M12Fac
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Lemma22PartOne
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,89 +24,6 @@ section Aux
 
 variable {T : Type} [Group T] [Finite T]
 
-private theorem w_isSylowOf {V P : Subgroup T} (h : IsSylow2In V P) :
-    CFSG.ABGLocalTools.IsSylowOf 2 V P :=
-  ⟨AscQuot.sylowOfIsSylow2In' h, by
-    show (V.subgroupOf P).map P.subtype = V
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr h.1]⟩
-
-private theorem w_conj_eq_inv {G : Type*} [Group G]
-    (hnc : ∀ k d : G, orderOf k = 4 → orderOf d = 3 → k * d ≠ d * k) {d w : G}
-    (hd : orderOf d = 3) (hw : orderOf w = 4) (hwd : w * d * w⁻¹ ∈ Subgroup.zpowers d) :
-    w * d * w⁻¹ = d⁻¹ := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hwd
-  rw [← zpow_mod_orderOf, hd] at hk
-  have hd3 : d ^ 3 = 1 := by rw [← hd]; exact pow_orderOf_eq_one d
-  have hk3 : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hk3 with h | h | h <;> rw [h] at hk
-  · exfalso
-    rw [zpow_zero] at hk
-    have hd1 : d = 1 := by
-      calc d = w⁻¹ * (w * d * w⁻¹) * w := by group
-        _ = 1 := by rw [← hk]; group
-    rw [hd1, orderOf_one] at hd
-    norm_num at hd
-  · exfalso
-    rw [zpow_one] at hk
-    refine hnc w d hw hd ?_
-    calc w * d = (w * d * w⁻¹) * w := by group
-      _ = d * w := by rw [← hk]
-  · rw [← hk, zpow_two, eq_inv_iff_mul_eq_one, ← pow_three', hd3]
-
-private theorem w_eq_bot {G : Type*} [Group G]
-    (hnc : ∀ k d : G, orderOf k = 4 → orderOf d = 3 → k * d ≠ d * k) {D : Subgroup G}
-    (hD : Nat.card D ∣ 3) {α β : G} (hα : orderOf α = 4) (hβ : orderOf β = 4)
-    (hαβ : orderOf (α * β) = 4) (hDα : ∀ d ∈ D, α * d * α⁻¹ ∈ D)
-    (hDβ : ∀ d ∈ D, β * d * β⁻¹ ∈ D) : D = ⊥ := by
-  rcases (Nat.dvd_prime Nat.prime_three).mp hD with h1 | h3
-  · exact Subgroup.card_eq_one.mp h1
-  · exfalso
-    have : Finite D := Nat.finite_of_card_ne_zero (by omega)
-    obtain ⟨⟨d, hdD⟩, hd1⟩ := (Subgroup.ne_bot_iff_exists_ne_one (H := D)).mp (by
-      intro hbot
-      rw [hbot, Subgroup.card_bot] at h3
-      omega)
-    have hd1' : d ≠ 1 := fun h => hd1 (Subtype.ext h)
-    have hd3 : orderOf d = 3 := by
-      have hdvd : orderOf d ∣ 3 := h3 ▸ Subgroup.orderOf_dvd_natCard D hdD
-      rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-      · exact absurd (orderOf_eq_one_iff.mp h) hd1'
-      · exact h
-    have hDz : Subgroup.zpowers d = D :=
-      Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hdD)
-        (by rw [Nat.card_zpowers, hd3, h3])
-    have hαd : α * d * α⁻¹ = d⁻¹ :=
-      w_conj_eq_inv hnc hd3 hα (by rw [hDz]; exact hDα d hdD)
-    have hβd : β * d * β⁻¹ = d⁻¹ :=
-      w_conj_eq_inv hnc hd3 hβ (by rw [hDz]; exact hDβ d hdD)
-    apply hnc (α * β) d hαβ hd3
-    calc α * β * d = α * (β * d * β⁻¹) * α⁻¹ * (α * β) := by group
-      _ = (α * d * α⁻¹)⁻¹ * (α * β) := by rw [hβd]; group
-      _ = d * (α * β) := by rw [hαd, inv_inv]
-
-private theorem w_exists_four {K : Subgroup T} {z : T} (hd : FrameTightDatum K z) {g : T}
-    {L : Subgroup T} (hg : conjSub g K = L) :
-    ∃ a b : T, a ∈ L ∧ b ∈ L ∧ orderOf a = 4 ∧ orderOf b = 4 ∧ orderOf (a * b) = 4 := by
-  obtain ⟨R₀, hR₀, -⟩ := IsSylow2In.exists_ge (IsPGroup.of_bot : IsPGroup 2 (⊥ : Subgroup T))
-    (bot_le : (⊥ : Subgroup T) ≤ K)
-  obtain ⟨e⟩ := hd.quat R₀ hR₀
-  have hmem : ∀ c : ↥R₀, g * (c : T) * g⁻¹ ∈ L := fun c => hg ▸ conj_mem_conjSub (hR₀.1 c.2)
-  have hord : ∀ c : ↥R₀, orderOf (g * (c : T) * g⁻¹) = orderOf c := by
-    intro c
-    have e1 : g * (c : T) * g⁻¹ = MulAut.conj g (c : T) := by rw [MulAut.conj_apply]
-    rw [e1, MulEquiv.orderOf_eq, Subgroup.orderOf_coe]
-  refine ⟨g * (e.symm (QuaternionGroup.a 1) : T) * g⁻¹,
-    g * (e.symm (QuaternionGroup.xa 0) : T) * g⁻¹, hmem _, hmem _, ?_, ?_, ?_⟩
-  · rw [hord, MulEquiv.orderOf_eq, QuaternionGroup.orderOf_a_one]
-  · rw [hord, MulEquiv.orderOf_eq, QuaternionGroup.orderOf_xa]
-  · have e2 : g * (e.symm (QuaternionGroup.a 1) : T) * g⁻¹ *
-        (g * (e.symm (QuaternionGroup.xa 0) : T) * g⁻¹) =
-        g * ((e.symm (QuaternionGroup.a 1) * e.symm (QuaternionGroup.xa 0) : ↥R₀) : T) * g⁻¹ := by
-      rw [Subgroup.coe_mul]
-      group
-    rw [e2, hord, ← map_mul, MulEquiv.orderOf_eq, QuaternionGroup.a_mul_xa,
-      QuaternionGroup.orderOf_xa]
-
 end Aux
 
 namespace WCfg
@@ -119,7 +37,7 @@ theorem oddCoreOf_le_of_mem_aStar (cfg : WCfg K z J zJ H S) {L : Subgroup T}
   have hLHt : L ≤ firstFactor K := (le_omegaGen hL).trans le_sup_left
   obtain ⟨g, hg⟩ := (mem_aStar_symm hKΩ hL).1
   have hg' : conjSub g K = L := hg
-  obtain ⟨a, b, haL, hbL, ha4, hb4, hab4⟩ := w_exists_four cfg.datum hg'
+  obtain ⟨a, b, haL, hbL, ha4, hb4, hab4⟩ := m12fac_exists_four cfg.datum hg'
   have hOHt : oddCoreOf L ≤ firstFactor K := (oddCoreOf_le_self L).trans hLHt
   have haHt : a ∈ firstFactor K := hLHt haL
   have hbHt : b ∈ firstFactor K := hLHt hbL
@@ -158,7 +76,7 @@ theorem oddCoreOf_le_of_mem_aStar (cfg : WCfg K z J zJ H S) {L : Subgroup T}
   have h3 : Nat.card ψ.range ∣ 3 :=
     ((Odd.coprime_two_right hodd).pow_right 6).dvd_of_dvd_mul_left h192
   have hbot : ψ.range = ⊥ :=
-    w_eq_bot (fun k d hk hd => W192.w192_not_commute_four_three k d hk hd) h3 hα4 hβ4 hαβ4
+    m12fac_eq_bot (fun k d hk hd => W192.w192_not_commute_four_three k d hk hd) h3 hα4 hβ4 hαβ4
       (hnorm a haL) (hnorm b hbL)
   intro x hx
   have h1 : ψ ⟨x, hx⟩ = 1 := by
@@ -201,7 +119,7 @@ theorem factor_le_normalizer_Q (cfg : WCfg K z J zJ H S) {g : T} (hg : g ∈ sig
     rintro q ⟨hq, k, hk⟩
     have hqHt : q ∈ conjSub 1 (firstFactor K) := by
       rw [conjSub_one]
-      exact oUpperTwo_le _ hq
+      exact AGLEmbedding.oUpperTwo_le_self _ hq
     have hc : e * q * e⁻¹ * q⁻¹ ∈ oddCoreOf (sigmaGen K) := cfg.factor_comm hg' (one_mem _) hne he' hqHt
     have hO2 : e * q * e⁻¹ ∈ oUpperTwo (firstFactor K) := by
       have := (oUpperTwo (firstFactor K)).mul_mem (hOle hc) hq
@@ -238,7 +156,7 @@ theorem card_T_ge_four (cfg : WCfg K z J zJ H S) {x : T} (hx : x ∉ sigmaNorm K
   have hR : CFSG.ABGLocalTools.IsSylowOf 2 R (wQ K) := ⟨syl, rfl⟩
   have hcard : Nat.card (R ⊓ Subgroup.normalizer (T₀ : Set T) : Subgroup T) = Nat.card T₀ :=
     CFSG.ComponentClassification.Asc76.Lemma22.card_inf_normalizer htight
-      (rightConjugate_tightlyEmbedded (wQ K) htight x) hodd hfac (w_isSylowOf hT) hT1 hR hsyl
+      (rightConjugate_tightlyEmbedded (wQ K) htight x) hodd hfac (AscQuot.isSylowOf_of_isSylow2In' hT) hT1 hR hsyl
   obtain ⟨eR⟩ := cfg.sylow_Q hR
   by_contra hlt
   push Not at hlt

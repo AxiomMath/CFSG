@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15418Inspection
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,43 +14,14 @@ namespace L15420
 
 variable {G : Type*} [Group G]
 
-theorem relIndex_sup_eq {D T : Subgroup G} (hT : T ≤ Subgroup.normalizer (D : Set G)) :
-    D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
-
-theorem relIndex_inf_eq [Finite G] {T N : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (N : Set G)) : (T ⊓ N).relIndex N = T.relIndex (T ⊔ N) := by
-  have h1 := relIndex_sup_eq hT
-  have e1 := Subgroup.relIndex_mul_card N (T ⊔ N)
-  have e2 := Subgroup.relIndex_mul_card T (T ⊔ N)
-  have e3 := Subgroup.relIndex_mul_card (T ⊓ N) T
-  have e4 := Subgroup.relIndex_mul_card (T ⊓ N) N
-  rw [inf_eq_left.mpr (le_sup_right : N ≤ T ⊔ N), h1] at e1
-  rw [inf_eq_left.mpr (le_sup_left : T ≤ T ⊔ N)] at e2
-  rw [inf_eq_left.mpr (inf_le_left : T ⊓ N ≤ T), Subgroup.inf_relIndex_left] at e3
-  rw [inf_eq_left.mpr (inf_le_right : T ⊓ N ≤ N)] at e4
-  have ha : 0 < N.relIndex T := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have ht : 0 < Nat.card ↥(T ⊓ N) := Nat.card_pos
-  have key : (T ⊓ N).relIndex N * (N.relIndex T * Nat.card ↥(T ⊓ N)) =
-      T.relIndex (T ⊔ N) * (N.relIndex T * Nat.card ↥(T ⊓ N)) := by
-    calc (T ⊓ N).relIndex N * (N.relIndex T * Nat.card ↥(T ⊓ N))
-        = N.relIndex T * ((T ⊓ N).relIndex N * Nat.card ↥(T ⊓ N)) := by ring
-      _ = N.relIndex T * Nat.card N := by rw [e4]
-      _ = Nat.card ↥(T ⊔ N) := e1
-      _ = T.relIndex (T ⊔ N) * Nat.card T := e2.symm
-      _ = T.relIndex (T ⊔ N) * (N.relIndex T * Nat.card ↥(T ⊓ N)) := by rw [e3]
-  exact Nat.eq_of_mul_eq_mul_right (Nat.mul_pos ha ht) key
-
 theorem isPGroup_of_le_sup [Finite G] {K R P : Subgroup G} (hR : IsPGroup 2 R)
     (hRK : R ≤ Subgroup.normalizer (K : Set G)) (hP : P ≤ K ⊔ R) (hPK : IsPGroup 2 ↥(K ⊓ P)) :
     IsPGroup 2 P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKRN : K ⊔ R ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hRK
   have hPN : P ≤ Subgroup.normalizer (K : Set G) := hP.trans hKRN
-  have h1 : K.relIndex (P ⊔ K) = K.relIndex P := relIndex_sup_eq hPN
-  have h2 : K.relIndex (R ⊔ K) = K.relIndex R := relIndex_sup_eq hRK
+  have h1 : K.relIndex (P ⊔ K) = K.relIndex P := relIndex_sup_of_le_normalizer_ctl hPN
+  have h2 : K.relIndex (R ⊔ K) = K.relIndex R := relIndex_sup_of_le_normalizer_ctl hRK
   have hle : P ⊔ K ≤ R ⊔ K := sup_le (hP.trans (sup_comm K R).le) le_sup_right
   have h3 := Subgroup.relIndex_mul_relIndex K (P ⊔ K) (R ⊔ K) le_sup_right hle
   obtain ⟨r, hr⟩ := hR.exists_card_eq

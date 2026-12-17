@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6B13
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6Eight4
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Arithmetic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6A7
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -42,7 +43,7 @@ theorem twE6_caseB_data (hn : 3 ≤ n) (hod : Odd n) (hF : Nat.card F = (2 ^ n) 
   let Fr : Ω →+* Ω := iterateFrobenius Ω 2 n
   have hFr : ∀ c, Fr c = c ^ (2 ^ n) := fun c => iterateFrobenius_def 2 n c
   have hf : 2 ≤ n := by omega
-  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_pow_add_one hod
+  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hod
   obtain ⟨i⟩ := TwE6B.exists_kernelComponent_omega1 (Ω := Ω) hω3 hω1
   obtain ⟨S, hSR, hS2, hBS, hBSinf⟩ :=
     exists_twE6_eight_twoGroup (Ω := Ω) (q := 3) Fr (n := n) (by omega) hFr h3 ω hω3

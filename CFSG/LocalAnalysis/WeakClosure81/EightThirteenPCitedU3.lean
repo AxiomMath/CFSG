@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarU3Outer
 import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,15 +25,6 @@ private theorem wccu_benderType_of_isU3 {M : Type} [Group M] [Finite M] (h : IsU
   have h_eq : (2 ^ 2 + 1) / Nat.gcd 3 (2 ^ 2 + 1) = 5 := by norm_num
   simpa [h_eq] using BenderType.unitary 2 le_rfl e
 
-private theorem wccu_sq_one_commute {C : Type*} [Group C] (h : ∀ x : C, x * x = 1)
-    (a b : C) : a * b = b * a := by
-  have ha : a⁻¹ = a := inv_eq_of_mul_eq_one_right (h a)
-  have hb : b⁻¹ = b := inv_eq_of_mul_eq_one_right (h b)
-  have hab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (h (a * b))
-  calc a * b = (a * b)⁻¹ := hab.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [ha, hb]
-
 private theorem wccu_fixed_exponent_two_implies_abelian {M : Type} [Group M] {β : MulAut M}
     (h : ∀ x : M, β x = x → x * x = 1) :
     ∀ a b : autFixed β, a * b = b * a := by
@@ -37,20 +32,7 @@ private theorem wccu_fixed_exponent_two_implies_abelian {M : Type} [Group M] {β
     intro g
     apply Subtype.ext
     simpa using h (g : M) ((mem_autFixed_iff).mp g.2)
-  exact wccu_sq_one_commute hsq
-
-private theorem wccu_simple_no_normal_two {C : Type*} [Group C] [Finite C] [IsSimpleGroup C]
-    (hnab : ∃ a b : C, a * b ≠ b * a) {E : Subgroup C} [E.Normal] (hEp : IsPGroup 2 E) :
-    E = ⊥ := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top E with h | h
-  · exact h
-  · exfalso
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hEp' : IsPGroup 2 (⊤ : Subgroup C) := h ▸ hEp
-    have hCp : IsPGroup 2 C := hEp'.of_equiv Subgroup.topEquiv
-    have : Group.IsNilpotent C := hCp.isNilpotent
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (mul_comm a b)
+  exact Quasithin.SzN31.comm_of_sq_eq_one hsq
 
 private theorem wccu_fixed_unitary_isSimple {M : Type} [Group M] [Finite M] (h : IsU3 M 2)
     (β : MulAut M) (hβ : β * β = 1) (hout : ¬ ∃ g : M, ∀ x : M, β x = g * x * g⁻¹) :
@@ -95,7 +77,7 @@ theorem outerFixedNoNormalTwo_isU3 {M : Type} [Group M] [Finite M] (h : IsU3 M 2
     exact hnorm y ((mem_autFixed_iff).mp hy) x hx
   have hEp' : IsPGroup 2 (E.subgroupOf (autFixed β)) :=
     hEp.of_equiv (Subgroup.subgroupOfEquivOfLe hE_le).symm
-  have hbot : E.subgroupOf (autFixed β) = ⊥ := wccu_simple_no_normal_two hnabC hEp'
+  have hbot : E.subgroupOf (autFixed β) = ⊥ := eq_bot_of_normal_isPGroup_of_isSimpleGroup hnabC hEp'
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
   have hmem : (⟨x, hE_le hx⟩ : autFixed β) ∈ E.subgroupOf (autFixed β) :=

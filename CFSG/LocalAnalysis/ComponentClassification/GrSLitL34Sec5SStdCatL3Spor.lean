@@ -27,7 +27,7 @@ theorem false_of_properFixedComponent_sporadic_psl_three
       (S ≃* NativeSporadic.Carrier s') → ∃ L : Subgroup (fixedSubgroup σ), IsComponent L ∧
         LieModel (L ⧸ center L) .PSL 3 2 n := fun hs e' => by
     obtain ⟨hL', ⟨eZ⟩⟩ := component_of_properFixedComponent_sporadic hs hna e' h
-    exact ⟨_, hL', LieType.CurtisTits.lieModel_of_mulEquiv eZ hL⟩
+    exact ⟨_, hL', LieModel.of_mulEquiv eZ hL⟩
   by_cases hM : s = .M
   · subst hM
     obtain ⟨L, hL', hLm⟩ := hrow CatalogueU.sporadicOddCoreFree_M e

@@ -652,8 +652,8 @@ theorem conjHom_mem (I : MInputs) (hS : IsTensorSetup hc n M₀ ρ b) (hs : Sec7
       QuotientGroup.mk (y * x * y⁻¹) := by
     simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
   rw [delta_congr hS t hyx _ (mem_bar_H0_of_CN (mk_mem_bar (y * x * y⁻¹)
-    (conj_mem_CN hc hs.toSec5.mem hy hx)))]
-  exact delta_mem_phiSub I hS hs hr (mk_mem_bar _ (conj_mem_CN hc hs.toSec5.mem hy hx))
+    (Ctx.CN_conj_mem hc hs.toSec5.mem hy hx)))]
+  exact delta_mem_phiSub I hS hs hr (mk_mem_bar _ (Ctx.CN_conj_mem hc hs.toSec5.mem hy hx))
 
 variable (I : MInputs) (hS : IsTensorSetup hc n M₀ ρ b) (hs : Sec7Hyp hc n t) (hr : Sec7A hc t r)
 
@@ -704,7 +704,7 @@ theorem conj_mem_bar_CN (hs : Sec7Hyp hc n t) {h x : Mbar M Q}
       QuotientGroup.mk (y * x' * y⁻¹) := by
     simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
   rw [e]
-  exact mk_mem_bar _ (conj_mem_CN hc hs.toSec5.mem hy hx')
+  exact mk_mem_bar _ (Ctx.CN_conj_mem hc hs.toSec5.mem hy hx')
 
 theorem psiPhi_apply_coe (h : ↥(bar M Q (Rt M (LB M Q B) t))) (e : ↥(phiSub I hS hs hr)) :
     ((psiPhi I hS hs hr h e : ↥(phiSub I hS hs hr)) : ↥(wsub hS t) →ₗ[K] M₀.E) =

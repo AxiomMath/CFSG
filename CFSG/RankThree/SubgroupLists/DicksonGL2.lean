@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonTwoTransvections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -13,45 +15,11 @@ section TwoByTwo
 
 variable {K : Type*} [Field K]
 
-theorem mul_self_fin_two (M : Matrix (Fin 2) (Fin 2) K) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
-theorem mul_self_eq_zero_of_pow_eq_zero {M : Matrix (Fin 2) (Fin 2) K} {k : ℕ}
-    (hk : M ^ k = 0) : M * M = 0 := by
-  rcases k with _ | k
-  · rw [pow_zero] at hk
-    have h := congrFun (congrFun hk 0) 0
-    simp at h
-  have hdet : M.det = 0 := by
-    have h := congrArg Matrix.det hk
-    rw [Matrix.det_pow, Matrix.det_zero] at h
-    exact pow_eq_zero_iff (Nat.succ_ne_zero k) |>.mp h
-  have hsq : M * M = M.trace • M := by
-    rw [mul_self_fin_two, hdet, zero_smul, sub_zero]
-  have hpow : ∀ j : ℕ, M ^ (j + 1) = M.trace ^ j • M := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih => rw [pow_succ, ih, smul_mul_assoc, hsq, smul_smul, ← pow_succ]
-  rw [hpow k] at hk
-  rcases smul_eq_zero.mp hk with h | h
-  · rcases k with _ | k
-    · simp at h
-    · rw [hsq, (pow_eq_zero_iff (Nat.succ_ne_zero k)).mp h, zero_smul]
-  · rw [h, zero_mul]
-
 end TwoByTwo
 
 section GLTwo
 
 variable {p : ℕ} [Fact p.Prime]
-
-theorem mem_statedSL_iff {n : ℕ} {L : Type} [Field L] (A : GL (Fin n) L) :
-    A ∈ StatedSL n L ↔ (A : Matrix (Fin n) (Fin n) L).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
 
 instance statedSL_normal (n : ℕ) (L : Type) [Field L] : (StatedSL n L).Normal := by
   constructor
@@ -63,7 +31,7 @@ instance statedSL_normal (n : ℕ) (L : Type) [Field L] : (StatedSL n L).Normal 
 theorem sub_one_mul_self_eq_zero (u : GL (Fin 2) (ZMod p)) (hu : u ^ p = 1) :
     ((u : Matrix (Fin 2) (Fin 2) (ZMod p)) - 1) * ((u : Matrix (Fin 2) (Fin 2) (ZMod p)) - 1) =
       0 := by
-  apply mul_self_eq_zero_of_pow_eq_zero (k := p)
+  apply sq_eq_zero_of_pow_eq_zero (n := p)
   rw [sub_pow_char_of_commute p (Commute.one_right _), one_pow, ← Units.val_pow_eq_pow_val, hu,
     Units.val_one, sub_self]
 
@@ -213,16 +181,6 @@ theorem closure_upperGL_lowerGL (r : ZMod p) (hr : r ≠ 0) :
   have hY : (lowerGL : GL (Fin 2) (ZMod p)) = SpecialLinearGroup.toGL Y := rfl
   rw [hX, hY, ← Set.image_pair, ← MonoidHom.map_closure, h, ← MonoidHom.range_eq_map,
     statedSL_eq_range_toGL]
-
-theorem map_conj_of_normal {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal) (g : G) :
-    N.map (MulAut.conj g).toMonoidHom = N := by
-  apply le_antisymm
-  · rintro _ ⟨n, hn, rfl⟩
-    exact hN.conj_mem n hn g
-  · intro n hn
-    refine ⟨g⁻¹ * n * g, ?_, ?_⟩
-    · simpa using hN.conj_mem n hn g⁻¹
-    · simp [mul_assoc]
 
 theorem closure_pair_eq_statedSL (u w : GL (Fin 2) (ZMod p)) (hu : u ^ p = 1) (hu1 : u ≠ 1)
     (hw : w ^ p = 1) (huw : w ∉ zpowers u) :

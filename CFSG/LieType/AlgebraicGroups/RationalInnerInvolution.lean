@@ -109,16 +109,6 @@ theorem signCharTuple_signMaskChar (m : ℕ) :
   congr 1
   exact Units.ext (by simp [intUnitsMap])
 
-theorem entrywiseFrobGL_rootDiagUnit_of_sign (p : ℕ) [Fact p.Prime] [CharP k p] (e : ℕ)
-    {b : Fin τ.rank → kˣ} (hb : ∀ i, b i = 1 ∨ b i = -1) :
-    entrywiseFrobGL τ k p e (rootDiagUnit τ b) = rootDiagUnit τ b := by
-  rw [entrywiseFrobGL_rootDiagUnit_eq_map]
-  congr 1
-  funext i
-  rcases hb i with h | h <;> rw [h]
-  · exact map_one _
-  · exact Units.ext (by simp)
-
 variable (p : ℕ) [Fact p.Prime] [IsAlgClosed k] [CharP k p]
 
 variable (k) in
@@ -148,7 +138,7 @@ theorem rational_inner_involution_diagram_stable_toral_representative
       frobTwistGL t.tag k p e (diagramMap t k) (rootDiagUnit t.tag b) =
         rootDiagUnit t.tag fun i => b (t.perm.symm i) := by
     intro t b hb
-    rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign p e hb]
+    rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit p e hb]
     have h := congrArg (fun f : ModGL t.tag k →* ModGL t.tag k => f (rootDiagUnit t.tag b))
       (conj_diagramMap_eq_twistHom t k)
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
@@ -164,7 +154,7 @@ theorem rational_inner_involution_diagram_stable_toral_representative
       (fun g hg => conj_mem_adjointGroup_of_map_eq (map_conj_one_adjointGroup _ k) _
         (entrywiseFrobGL_mem p e hg))
       (fun b hb => by
-        rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign p e hb, one_mul, inv_one,
+        rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit p e hb, one_mul, inv_one,
           mul_one]
         rfl)
       e7SignDiagramReps h7.permChar_eq h7.exists_rep hx hFx hx2

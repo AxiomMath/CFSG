@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneSmallImage
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalancePumpup
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +36,7 @@ theorem GGSixCtxV2.commutator_inf_centralizer_eq_bot (hPU : GGPumpupInput)
   have hHV : Subgroup.normalizer (T : Set G) ⊓ Subgroup.centralizer {d} ≤
       Subgroup.normalizer ((pCoreOf 2 (Subgroup.normalizer (T : Set G)) ⊓
         Subgroup.centralizer {d} : Subgroup G) : Set G) := fun g hg =>
-    ggMem_normalizer_inf_of (mem_normalizer_pCoreOf (Subgroup.mem_inf.mp hg).1)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (ggMem_normalizer_pCoreOf (Subgroup.mem_inf.mp hg).1)
       (Subgroup.le_normalizer (Subgroup.mem_inf.mp hg).2)
   have hVH : pCoreOf 2 (Subgroup.normalizer (T : Set G)) ⊓ Subgroup.centralizer {d} ≤
       Subgroup.normalizer (T : Set G) ⊓ Subgroup.centralizer {d} := inf_le_inf_right _ hQN
@@ -46,7 +48,7 @@ theorem GGSixCtxV2.commutator_inf_centralizer_eq_bot (hPU : GGPumpupInput)
     intro K hK hKN hJK
     have hKH : K ≤ Subgroup.normalizer (T : Set G) ⊓ Subgroup.centralizer {d} := le_inf hKN hK.1
     have hc := ggCommutator_eq_bot_of_isComponentOf
-      (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hK hKH inf_le_right) hVH
+      (IsComponentOf.of_le_of_le hK hKH inf_le_right) hVH
       (hKH.trans hHV) hV2
     exact le_bot_iff.mp (hc ▸ Subgroup.commutator_mono hJK le_rfl)
   have hS := h.sstar
@@ -96,7 +98,7 @@ theorem ggSixCentralizerOddInput_of_pumpup (hPU : GGPumpupInput) (hP : GGStdSubP
     even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd)
   have hDX : D ≤ Subgroup.normalizer
       (Subgroup.centralizer (ggG0 p B x L D J : Set G) : Set G) :=
-    fun d hd => mem_normalizer_centralizer (h.bstar_le_normalizer (h.d_le_bstar hd))
+    fun d hd => mem_normalizer_centralizer_of_mem (h.bstar_le_normalizer (h.d_le_bstar hd))
   obtain ⟨T, hTX, hT1, hT2, hDT⟩ := ggExists_invariant_two_subgroup h.d_elem hDX hpX h2X
   have hchar := h.charTwo (Subgroup.normalizer (T : Set G)) ⟨T, hT1, hT2, rfl⟩
   have hG₀T : ggG0 p B x L D J ≤ Subgroup.normalizer (T : Set G) := by
@@ -115,7 +117,7 @@ theorem ggSixCentralizerOddInput_of_pumpup (hPU : GGPumpupInput) (hP : GGStdSubP
     intro hdvd
     exact h.ne_two ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd))
   have hDQ : D ≤ Subgroup.normalizer (pCoreOf 2 (Subgroup.normalizer (T : Set G)) : Set G) :=
-    fun d hd => mem_normalizer_pCoreOf (hDT hd)
+    fun d hd => ggMem_normalizer_pCoreOf (hDT hd)
   have hJQ : J ≤ Subgroup.centralizer (pCoreOf 2 (Subgroup.normalizer (T : Set G)) : Set G) :=
     ggLe_centralizer_of_generation h.d_elem h.card_d hQp hDQ fun d hd hd1 =>
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp

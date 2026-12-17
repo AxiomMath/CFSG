@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SEITZ11.G2SevenConsumer
 public import CFSG.RankThree.PartOne.CTP.SeitzFineG2
 public import CFSG.RankThree.PartOne.K128.G2Syl
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -32,7 +33,7 @@ theorem pRank_le_one_adjointG2_odd (K : Type) [Field K] [Finite K] (hK : Odd (Na
     · exact absurd h hnd
   have hfac : Nat.card K ^ 6 - 1 =
       (Nat.card K ^ 2 - 1) * ((Nat.card K ^ 2) ^ 2 + Nat.card K ^ 2 + 1) := by
-    have := CFSG.RankThree.PartOne.K128.pow3_sub_one (Nat.card K ^ 2) hy
+    have := cube_sub_one (Nat.card K ^ 2) hy
     rwa [← pow_mul] at this
   rw [hfac] at h6
   have hΦ : p ∣ (Nat.card K ^ 2) ^ 2 + Nat.card K ^ 2 + 1 :=
@@ -79,7 +80,7 @@ theorem extSeitzAtInnerFor_G2_oddQPlus {q : TauCeti.PrimePower} (hq : q.p ≠ 2)
   · exfalso
     have hq1 : 1 ≤ Nat.card X := Nat.card_pos
     have hnd : ¬ p ∣ Nat.card X ^ 2 - 1 := by
-      rw [CFSG.RankThree.PartOne.K128.sq_sub_one_eq _ hq1]
+      rw [sq_sub_one _ hq1]
       intro h
       rcases (Nat.Prime.dvd_mul hp).1 h with h | h
       · exact hP (by rwa [← hXq])
@@ -96,7 +97,7 @@ theorem extSeitzAtInnerFor_G2_oddQPlus {q : TauCeti.PrimePower} (hq : q.p ≠ 2)
       rw [hcard₁] at h1
       exact (dvd_pow_self p two_ne_zero).trans h1
     have h1 := pRank_le_one_adjointG2_odd X hXodd hp hp5 hpQ hdvd hnd
-    have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt E₁ hE₁ hcard₁
+    have h2 := RankThree.PartOne.le_pRank_of_elementaryAbelian hp.one_lt E₁ hE₁ hcard₁
     omega
 
 end Inner

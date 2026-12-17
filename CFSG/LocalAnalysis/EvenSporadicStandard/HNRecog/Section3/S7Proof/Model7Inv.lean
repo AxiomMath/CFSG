@@ -1,35 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Shapes
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private lemma s7_inv_conj_cancel {G : Type*} [Group G] (g : G) {x y : G}
-    (h : g * x * g⁻¹ = g * y * g⁻¹) : x = y :=
-  mul_left_cancel (mul_right_cancel h)
-
-private lemma s7_inv_conj_mul {G : Type*} [Group G] (g x y : G) :
-    g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by
-  group
-
-theorem s7_sym7_cycleType_two :
-    (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3).cycleType = {2, 2} :=
-  Equiv.Perm.cycleType_swap_mul_swap_of_nodup (by decide)
-
-theorem s7_sym7_cycleType_three :
-    (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3 * Equiv.swap 4 5).cycleType = {2, 2, 2} := by
-  have hd : Equiv.Perm.Disjoint (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3)
-      (Equiv.swap 4 5) :=
-    (Equiv.Perm.disjoint_swap_swap (by decide : [(0 : Fin 7), 1, 4, 5].Nodup)).mul_left
-      (Equiv.Perm.disjoint_swap_swap (by decide : [(2 : Fin 7), 3, 4, 5].Nodup))
-  rw [Equiv.Perm.Disjoint.cycleType_mul hd, s7_sym7_cycleType_two,
-    Equiv.Perm.isSwap_iff_cycleType.mp
-      (Equiv.Perm.swap_isSwap_iff.mpr (by decide : (4 : Fin 7) ≠ 5))]
-  decide
 
 theorem s7_sym7_involution (σ : Sym 7) (h2 : σ ^ 2 = 1) (h1 : σ ≠ 1) :
     σ.cycleType = {2} ∨
@@ -70,10 +50,10 @@ theorem s7_sym7_involution (σ : Sym 7) (h2 : σ ^ 2 = 1) (h1 : σ ≠ 1) :
       ?_, ?_, ?_⟩
     · intro heq
       rw [hτ1, hτ2] at heq
-      exact hbase_ne (s7_inv_conj_cancel g heq)
-    · rw [hτ1, hτ2, ← s7_inv_conj_mul, ← s7_inv_conj_mul, hbase_comm]
+      exact hbase_ne (GH74.GLS.Stage1.Thm6.Sec12b.conj_inj g heq)
+    · rw [hτ1, hτ2, ← aux_conj_mul, ← aux_conj_mul, hbase_comm]
     · rw [hτ1, hτ2]
-      exact hg.symm.trans (s7_inv_conj_mul g (Equiv.swap (0 : Fin 7) 1) (Equiv.swap 2 3))
+      exact hg.symm.trans (aux_conj_mul g (Equiv.swap (0 : Fin 7) 1) (Equiv.swap 2 3))
   · right; right
     have hσc : σ.cycleType = {2, 2, 2} := by rw [hct, hk]; decide
     refine ⟨hσc, ?_⟩
@@ -103,22 +83,22 @@ theorem s7_sym7_involution (σ : Sym 7) (h2 : σ ^ 2 = 1) (h1 : σ ≠ 1) :
       ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro heq
       rw [hτ1, hτ2] at heq
-      exact hb12 (s7_inv_conj_cancel g heq)
+      exact hb12 (GH74.GLS.Stage1.Thm6.Sec12b.conj_inj g heq)
     · intro heq
       rw [hτ3, hτ1] at heq
-      exact hb31 (s7_inv_conj_cancel g heq)
+      exact hb31 (GH74.GLS.Stage1.Thm6.Sec12b.conj_inj g heq)
     · intro heq
       rw [hτ3, hτ2] at heq
-      exact hb32 (s7_inv_conj_cancel g heq)
+      exact hb32 (GH74.GLS.Stage1.Thm6.Sec12b.conj_inj g heq)
     · intro heq
-      rw [hτ3, hτ1, hτ2, ← s7_inv_conj_mul] at heq
-      exact hb312 (s7_inv_conj_cancel g heq)
-    · rw [hτ1, hτ2, ← s7_inv_conj_mul, ← s7_inv_conj_mul, hc12]
-    · rw [hτ1, hτ3, ← s7_inv_conj_mul, ← s7_inv_conj_mul, hc13]
-    · rw [hτ2, hτ3, ← s7_inv_conj_mul, ← s7_inv_conj_mul, hc23]
-    · rw [hτ1, hτ2, hτ3, ← s7_inv_conj_mul]
+      rw [hτ3, hτ1, hτ2, ← aux_conj_mul] at heq
+      exact hb312 (GH74.GLS.Stage1.Thm6.Sec12b.conj_inj g heq)
+    · rw [hτ1, hτ2, ← aux_conj_mul, ← aux_conj_mul, hc12]
+    · rw [hτ1, hτ3, ← aux_conj_mul, ← aux_conj_mul, hc13]
+    · rw [hτ2, hτ3, ← aux_conj_mul, ← aux_conj_mul, hc23]
+    · rw [hτ1, hτ2, hτ3, ← aux_conj_mul]
       exact hg.symm.trans
-        (s7_inv_conj_mul g (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3) (Equiv.swap 4 5))
+        (aux_conj_mul g (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3) (Equiv.swap 4 5))
 
 theorem s7_sym7_swaps : ∃ τ₁ τ₂ τ₃ : Sym 7, τ₁.IsSwap ∧ τ₂.IsSwap ∧ τ₃.IsSwap ∧ τ₁ ≠ τ₂ ∧
     τ₃ ≠ τ₁ ∧ τ₃ ≠ τ₂ ∧ τ₃ ≠ τ₁ * τ₂ ∧ τ₁ * τ₂ = τ₂ * τ₁ ∧ τ₁ * τ₃ = τ₃ * τ₁ ∧

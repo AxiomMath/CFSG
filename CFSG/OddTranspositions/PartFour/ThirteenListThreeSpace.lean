@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.PartIII.Beta.Forms
 public import CFSG.Fischer.Classification.Orthogonal3.Local
 public import CFSG.Fischer.Classification.PartIII.Beta.Transport
 import CFSG.Fischer.Classification.PartIII.U.SixForms
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -107,7 +108,7 @@ theorem exists_isometry_restrict_diagF3_norm {n : ℕ} (hn : 1 ≤ n) {δ c : ZM
     intro h
     rw [h, zero_pow (by decide), zero_mul] at hdet
     exact (mul_ne_zero hc hδ'0) hdet
-  rw [sq_eq_one_of_ne_zero hP, one_mul] at hdet
+  rw [StandardType.GGQ2Frame.PlaneRaw.pcg_sq_pow hP, one_mul] at hdet
   have hδ'eq : δ' = δ / c := (eq_div_iff hc).mpr (by simpa [mul_comm] using hdet)
   exact ⟨e', fun x y => by rw [he', hδ'eq]⟩
 

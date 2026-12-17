@@ -52,9 +52,9 @@ theorem mem_sup_of_mem_thetaQuotCentralizer {A I : Subgroup G}
   obtain ⟨m, j, i, rfl⟩ :=
     Item2119EndProof.exists_basis_repr hcomm h3 h27 hdA huA hvA h9 hd x hxA
   have huC : u ∈ Sec4.thetaQuotCentralizer I :=
-    Item211Res3Proof.mem_thetaQuotCentralizer_of_le_centralizer huI
+    Sec10.Item1015Proof.mem_thetaQuotCentralizer_of_le_centralizer huI
   have hvC : v ∈ Sec4.thetaQuotCentralizer I :=
-    Item211Res3Proof.mem_thetaQuotCentralizer_of_le_centralizer hvI
+    Sec10.Item1015Proof.mem_thetaQuotCentralizer_of_le_centralizer hvI
   have hwC : u ^ j * v ^ i ∈ Sec4.thetaQuotCentralizer I :=
     Subgroup.mul_mem _ (Subgroup.pow_mem _ huC j) (Subgroup.pow_mem _ hvC i)
   have hdm : d ^ m ∈ Sec4.thetaQuotCentralizer I := by
@@ -78,9 +78,9 @@ theorem inf_eq_zpowers_of_center_eq_bot {A I : Subgroup G}
     obtain ⟨m, j, i, rfl⟩ :=
       Item2119EndProof.exists_basis_repr hcomm h3 h27 hdA huA hvA h9 hd x hxA
     have huC : u ∈ Sec4.thetaQuotCentralizer I :=
-      Item211Res3Proof.mem_thetaQuotCentralizer_of_le_centralizer huI
+      Sec10.Item1015Proof.mem_thetaQuotCentralizer_of_le_centralizer huI
     have hvC : v ∈ Sec4.thetaQuotCentralizer I :=
-      Item211Res3Proof.mem_thetaQuotCentralizer_of_le_centralizer hvI
+      Sec10.Item1015Proof.mem_thetaQuotCentralizer_of_le_centralizer hvI
     have hwC : u ^ j * v ^ i ∈ Sec4.thetaQuotCentralizer I :=
       Subgroup.mul_mem _ (Subgroup.pow_mem _ huC j) (Subgroup.pow_mem _ hvC i)
     have hwI : u ^ j * v ^ i ∈ I := by
@@ -110,11 +110,11 @@ theorem mem_zpowers_of_mem_sup_of_mem_sup {u v e : G} (hue : u * e = e * u) (hve
     have h2 : Commute (e ^ j) e := Commute.pow_left (Commute.refl e) j
     exact (h1.mul_left h2).eq
   have h9x : Nat.card (Subgroup.zpowers e ⊔ Subgroup.zpowers x : Subgroup G) = 9 :=
-    Item21LateProof.card_zpowers_sup_zpowers hxe'.symm he3 hx3 he1 hxe
+    HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers hxe'.symm he3 hx3 he1 hxe
   have h9u : Nat.card (Subgroup.zpowers e ⊔ Subgroup.zpowers u : Subgroup G) = 9 :=
-    Item21LateProof.card_zpowers_sup_zpowers hue.symm he3 hu3 he1 hu
+    HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers hue.symm he3 hu3 he1 hu
   have h9v : Nat.card (Subgroup.zpowers e ⊔ Subgroup.zpowers v : Subgroup G) = 9 :=
-    Item21LateProof.card_zpowers_sup_zpowers hve.symm he3 hv3 he1 hv
+    HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers hve.symm he3 hv3 he1 hv
   have hle1 : Subgroup.zpowers e ⊔ Subgroup.zpowers x ≤ Subgroup.zpowers e ⊔ Subgroup.zpowers u :=
     sup_le le_sup_left (by rw [Subgroup.zpowers_le, sup_comm]; exact hx1)
   have hle2 : Subgroup.zpowers e ⊔ Subgroup.zpowers x ≤ Subgroup.zpowers e ⊔ Subgroup.zpowers v :=
@@ -187,7 +187,7 @@ theorem mem_thetaComponentsIn_sec11K' {L Y : Subgroup G} {c e : G}
   set eT : T ≃* K := (Subgroup.subgroupOfEquivOfLe hKZ).trans (Subgroup.subgroupOfEquivOfLe hKC)
     with heT
   refine mem_thetaComponentsIn_iff.mpr ⟨hKZ, ?_, ?_, ?_⟩
-  · have hKp : Group.IsPerfect K := Sec6.isPerfect_inSubgroup_perfectResidual _
+  · have hKp : Group.IsPerfect K := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     exact Group.IsPerfect.ofSurjective (f := eT.symm.toMonoidHom) eT.symm.surjective
   · set ι : Z →* Subgroup.centralizer ({c} : Set G) :=
       (C.subtype.comp Z.subtype).codRestrict _ (fun z => by

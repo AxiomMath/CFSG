@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma45
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,8 +17,8 @@ theorem isFooteM_conjugate (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L
   obtain ⟨z, A, E, hAmax, hAF, hE2, hE8, hEA, rfl⟩ := hM
   refine ⟨g⁻¹ * z * g, conjugate A g, conjugate E g, hAmax.conjugate g,
     conjugate_mem_footeFamilyOf hAF g, sq_eq_one_of_mem_conjugate hE2 g,
-    by rw [card_conjugate_eq_card, hE8], fun x hx => ?_, (footeME_conjugate h.huniq E g).symm⟩
-  rw [mem_conjugate_iff] at hx
+    by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hE8], fun x hx => ?_, (footeME_conjugate h.huniq E g).symm⟩
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   exact mem_coreActionKernel_conjugate (hEA hx)
 
 theorem IsFooteM.exists_card_eight (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L M) :
@@ -114,7 +115,7 @@ theorem IsFooteM.le_or_le (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L 
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hyx
     have h3 : x = y * (y⁻¹ * x) := by group
     rw [h3]
-    refine mul_mem (mem_sup_left hyN) (mem_sup_right ⟨_, hyx, ?_⟩)
+    refine mul_mem (Subgroup.mem_sup_left hyN) (Subgroup.mem_sup_right ⟨_, hyx, ?_⟩)
     simp
 
 theorem IsFooteM.inf_coreActionKernel_le (h : FooteSec4 G L) {M : Subgroup G}

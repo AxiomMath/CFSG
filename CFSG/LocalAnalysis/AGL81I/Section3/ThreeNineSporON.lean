@@ -10,6 +10,9 @@ public import CFSG.Sporadic.ON
 public import CFSG.GroupTheory.SylowNormalIndex
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOrder
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -48,9 +51,9 @@ theorem conclusion_of_onan
   have hsK : IsSimpleGroup ↥K :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.ON.isSimpleGroup_ON e
   have hcK : Nat.card ↥K = 460815505920 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.ON.card_ON
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.ON.card_ON_eq
   have hZ : Subgroup.center ↥K = ⊥ :=
-    SporCent.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
   obtain ⟨θ⟩ : Nonempty (↥K ≃* ↥Pv) := ⟨e.trans onEquivPv⟩
   have hO : Nat.card (Outer ↥K) ∣ 2 := by
     rw [Nat.card_congr (equivalence θ).toEquiv]
@@ -79,7 +82,7 @@ theorem conclusion_of_onan
         (S : Subgroup ↥K).map φ.toMonoidHom := by
       rw [Subgroup.map_map]
       rfl
-    rw [← h1, hg', map_map_equiv]
+    rw [← h1, hg', map_map_mulEquiv]
     convert Subgroup.map_id (on7F 0)
     ext x
     simp
@@ -113,7 +116,7 @@ theorem conclusion_of_onan
     rcases hdp.dvd_mul.1 h' with h3 | h'
     · have h3' := (Nat.prime_dvd_prime_iff_eq hdp Nat.prime_three).1 (hdp.dvd_of_dvd_pow h3)
       subst h3'
-      rw [hcK, SporCent.factorization_eq_of_pow_dvd (e := 4) Nat.prime_three (by norm_num)
+      rw [hcK, factorization_eq_of_dvd (k := 4) Nat.prime_three (by norm_num)
         (by norm_num) (by norm_num)] at hd2
       exact absurd (hd2.trans hYdvd) (by norm_num)
     rcases hdp.dvd_mul.1 h' with h7 | h19

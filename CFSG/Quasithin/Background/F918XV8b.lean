@@ -25,7 +25,7 @@ theorem noOddCoverHatA6_holds : NoOddCoverHatA6 := by
     change e (QuotientGroup.mk (f x)) = 1 ↔ _
     rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
   have hcent : π.ker ≤ Subgroup.center E := by
-    rcases le_center_or_eq_top_of_isQuasisimple hE π.ker with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hE π.ker with h | h
     · exact h
     · exfalso
       obtain ⟨a, ha⟩ := exists_ne (1 : ↥(alternatingGroup (Fin 6)))

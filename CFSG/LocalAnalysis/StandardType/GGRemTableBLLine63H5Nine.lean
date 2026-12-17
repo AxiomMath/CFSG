@@ -282,7 +282,7 @@ theorem exists_twoLocal_five_of_nine [Finite K] {G : Type} [Group G] [Finite G]
       have h2 : (y ^ 2) ^ 2 = y := by rw [← pow_mul]; exact h4
       exact absurd (h2 ▸ E₁.pow_mem hx' 2) hyE₁
   refine ⟨U, E₁ ⊔ Subgroup.zpowers y, hUne, hU2, ?_,
-    CFSG.StandardType.TableB.isElemAbelian_sup hE₁ab hX hcomm, ?_⟩
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hE₁ab hX hcomm, ?_⟩
   · refine sup_le (fun e he => hnorm e (hE₁w e he)) fun e he => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
     exact hnorm _ (Commute.zpow_left (show Commute y (φ w) from hyw) k).eq

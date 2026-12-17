@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeParamsBasic
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeReduce
 import CFSG.GroupTheory.OrderBelowSixtySolvable
+import CFSG.Shared.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -32,7 +34,7 @@ theorem quasisimple_or_solvable_sl (k : ℕ) :
         interval_cases (Nat.card F) <;> norm_num
       · left
         obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-        exact ModelFacts.open_isQuasisimple
+        exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native
           (CFSG.LieType.Universal.SpecialLinear.isQuasisimple m F (by omega))
     · left
       exact ModelFacts.open_isQuasisimple_sl hk hF
@@ -93,7 +95,7 @@ theorem card_eq_of_isClassicalMember_sl {F : Type} [Field F] [Finite F]
   have hD' : (-D) * (-D) = 1 := by rw [Matrix.neg_mul, Matrix.mul_neg, neg_neg, hD]
   have hz1 : z ≠ 1 := h.ne_one
   have hLC : ∀ x ∈ L, (x : Matrix (Fin n) (Fin n) F) * D = D * x := fun x hx => by
-    have h1 := Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hx)
+    have h1 := Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hx)
     have h2' := congrArg Subtype.val h1
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at h2'
     exact h2'
@@ -137,11 +139,11 @@ theorem card_eq_of_isClassicalMember_sl {F : Type} [Field F] [Finite F]
     exact hx.1
   have hApqs : CFSG.Open.IsQuasisimple ↥Ap ∨ Group.IsSolvable ↥Ap := by
     rcases quasisimple_or_solvable_sl (F := F) b with hqs | hs
-    · exact Or.inl (Components.quasisimple_of_equiv eAp.symm hqs)
+    · exact Or.inl (Open.IsQuasisimple.of_mulEquiv eAp.symm hqs)
     · exact Or.inr (Group.isSolvable_of_surjective (f := eAp.toMonoidHom) eAp.surjective)
   have hAmqs : CFSG.Open.IsQuasisimple ↥Am ∨ Group.IsSolvable ↥Am := by
     rcases quasisimple_or_solvable_sl (F := F) a with hqs | hs
-    · exact Or.inl (Components.quasisimple_of_equiv eAm.symm hqs)
+    · exact Or.inl (Open.IsQuasisimple.of_mulEquiv eAm.symm hqs)
     · exact Or.inr (Group.isSolvable_of_surjective (f := eAm.toMonoidHom) eAm.surjective)
   have hq4 : 4 ≤ p ^ f := by omega
   by_cases ha3 : 3 ≤ a

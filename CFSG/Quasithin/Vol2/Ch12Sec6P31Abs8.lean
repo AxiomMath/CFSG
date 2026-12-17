@@ -3,24 +3,13 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.Background.F8G2
 public import CFSG.Quasithin.Vol2.Ch12Sec6Frame
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.Quasithin.H13.S126P31
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits S126 Equiv
-
-private theorem eq_bot_of_perfect_solvable_S126P31 {Q : Type*} [Group Q] [Group.IsSolvable Q]
-    {X : Subgroup Q} (h : ⁅X, X⁆ = X) : X = ⊥ := by
-  have key : ∀ n, X ≤ Subgroup.derivedSeries Q n := by
-    intro n
-    induction n with
-    | zero => exact le_top
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ Q n, ← h]
-      exact Subgroup.commutator_mono ih ih
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := Q)
-  exact le_bot_iff.1 (hn ▸ key n)
 
 theorem normal_oTwoRes_top {Y : Type*} [Group Y] : (oTwoRes (⊤ : Subgroup Y)).Normal := by
   have h := le_normalizer_oTwoRes (⊤ : Subgroup Y)
@@ -46,7 +35,7 @@ theorem le_oTwoRes_top_of_perfect {Y : Type*} [Group Y] [Finite Y] (X : Subgroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hp.isNilpotent
   have hbot : X.map (QuotientGroup.mk' (oTwoRes (⊤ : Subgroup Y))) = ⊥ := by
-    apply eq_bot_of_perfect_solvable_S126P31
+    apply eq_bot_of_commutator_eq
     rw [← Subgroup.map_commutator, hX]
   intro x hx
   have hmem : QuotientGroup.mk' (oTwoRes (⊤ : Subgroup Y)) x ∈

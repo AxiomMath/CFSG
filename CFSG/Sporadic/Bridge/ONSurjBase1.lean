@@ -4,17 +4,14 @@ module
 public import CFSG.Sporadic.Bridge.ONSurjBase
 import all CFSG.Sporadic.Bridge.ONSurjBase
 
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Sporadic.Bridge.Common
-public import CFSG.Sporadic.Presentation.ONan
 public import Certificates.Data.CFSGNative.Bridge.ONGPL
 public meta import Certificates.Data.CFSGNative.Bridge.ONGPL
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Sporadic.Presentation.ONanInputs
-public import Certificates.Certificate9217
 public import Certificates.Data.CFSGNative.ON.Certificate
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
-public import Certificates.Certificate9217Base
+import Certificates.Kernel.Sporadic.ON2.Final
 
 @[expose] public section
 
@@ -23,13 +20,10 @@ namespace CFSG.Sporadic.Bridge.ON
 open CFSG.Sporadic.ON CFSG.Sporadic.ON.Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 open CFSG.Perm.Native CFSG.Sporadic.Bridge.ONGPL.Native TauCeti
 
-theorem bridge_check : bridgeCheck () = true := by
-  exact Certificates.certificate9217
-
 theorem image_checks :
     imageChecks orb.alpha orb.beta imgT imgTv = true := by
   have h : seedChecks orb.alpha orb.beta (invT nPts orb.alpha) (invT nPts orb.beta) = true :=
-    bridge_check
+    CertificateChecks.KernelSpor.ON2.bridge_ok'
   have e : seedChecks orb.alpha orb.beta (invT nPts orb.alpha) (invT nPts orb.beta) =
       (invOK nPts orb.alpha (invT nPts orb.alpha) && invOK nPts orb.beta (invT nPts orb.beta) &&
         imageChecks orb.alpha orb.beta

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec10.HWNormalizes
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -88,7 +89,7 @@ theorem normalizer_inf_le_of_mem {A : Subgroup G} {c : G} {L : Subgroup G}
   have hL'c : L' ∈ thetaComponentsAt 3 c := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj g) hL
     rw [thetaComponentsAt_eq_thetaComponentsIn,
-      Sec10.centralizer_singleton_eq_of_zpowers_eq hzc] at h1
+      centralizer_singleton_eq_of_zpowers_eq hzc] at h1
     exact h1
   set d' := g * d * g⁻¹ with hd'
   have hd'A : d' ∈ A := (Subgroup.mem_normalizer_iff.mp hgW d).mp hdA
@@ -114,3 +115,18 @@ theorem normalizer_inf_le_of_mem {A : Subgroup G} {c : G} {L : Subgroup G}
 end Normalizes
 
 end CFSG.RankThree.PartTwo.Sec13
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof1513
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec13
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isElemAbelian_inf {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L) :
+    CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) :=
+  ⟨⟨⟨fun x y => Subtype.ext (hD.commute x.2.1 y.2.1)⟩⟩, fun x hx => hD.isElemAbelian.2 x hx.1⟩
+
+end CFSG.RankThree.PartTwo.Sec15.Proof1513

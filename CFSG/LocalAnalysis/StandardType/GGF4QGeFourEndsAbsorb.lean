@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.GGF4ReflLin
 import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBIrred
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBNbrCompare
 import CFSG.LocalAnalysis.StandardType.GGSecFiveMaxJoin
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -50,9 +51,9 @@ theorem ggF4QGeFourEnds_conj_L_or_opp
     e.trans (MulEquiv.subgroupCongr hJ.symm)
   have hP : GGCoxeterPres p (ggAutomizerJoin L Bs {K}) CoxeterMatrix.F₄ e' :=
     ⟨Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _,
-      (ggCoxeterMatrix_reindex_refl _).symm⟩)))), fun i => he i⟩
+      (ggBCDE_reindex_refl _).symm⟩)))), fun i => he i⟩
   have hF4 : GGIsWeylMatrixF4 CoxeterMatrix.F₄ :=
-    ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩
+    ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩
   have hAind : ∀ φ ∈ ggAutomizerJoin L Bs {K}, φ ∈ ggInduced ⊤ Bs := fun φ hφ =>
     ggAutomizerJoin_le_ggInduced_top L {K} hφ
   have hAH : ggAutomizerJoin L Bs {K} ≤ ggAutomizer (L ⊔ K) Bs := by
@@ -68,7 +69,7 @@ theorem ggF4QGeFourEnds_conj_L_or_opp
   have hfixA : ∀ b : ↥Bs, (∀ a ∈ ggAutomizerJoin L Bs {K}, a b = b) → b = 1 :=
     ggF4_join_fix_one hRC (fun b hb => (hLfix.fix_iff b).1 hb) hF1 (Finset.singleton_nonempty K)
   have hx1 : x ≠ 1 := hR.1.1.2.2.2.2.2.2.1.2.2.1
-  have hy1 : y ≠ 1 := fun h => GGConfig.not_mem_zpowers_of_ggNbr hR.1 hNb (h ▸ Subgroup.one_mem _)
+  have hy1 : y ≠ 1 := fun h => ggQ2tnBig_nbr_not_mem_zpowers hR.1 hNb (h ▸ Subgroup.one_mem _)
   have hLA : ggAutomizer L Bs ≤ ggAutomizerJoin L Bs {K} := hJ ▸ le_sup_left
   have hKA : ggAutomizer K Bs ≤ ggAutomizerJoin L Bs {K} := hJ ▸ le_sup_right
   obtain ⟨hAfix, hz1, hBA, hAW, hWA, horb⟩ := hA

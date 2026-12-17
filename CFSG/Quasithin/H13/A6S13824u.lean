@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.A6S13816f
 public import CFSG.Quasithin.H13.A6S1372L19b
 public import CFSG.Quasithin.H13.A6S13824j
 public import CFSG.Quasithin.H13.A6S13824q
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -46,12 +48,12 @@ theorem exists_quadY
     F7.isElemAbelian_conjSub (hF.isElemAbelian_Vγ (g := g))⟩
   · have h1 := congrArg (conjSub c) (S.comm_comm_UH_Vγ hF s)
     rwa [← conjSub_commutator, ← conjSub_commutator,
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 H hcH), conjSub_bot] at h1
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 H hcH), conjSub_bot] at h1
   · have hY2 : IsPGroup 2 (conjSub c (F8.Uγ V H (g : G))) :=
       (pCoreOf_isPGroup 2 _).to_le hcR
     rw [HypF98.relIndex_eq_two_pow_mIdx hY2]
     have hQ : conjSub c (pCoreOf 2 H) = pCoreOf 2 H :=
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hcH)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hcH)
     rw [← hQ, ← conjSub_inf, F9.mIdx_conjSub]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ mIdx (F8.Uγ V H (g : G)) (F8.Uγ V H (g : G) ⊓ pCoreOf 2 H) :=
@@ -123,7 +125,7 @@ theorem false_of_S43 (h13 : Lem13813) (h1334 : Stmt13_3_4)
     refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
     simpa using congrArg Subtype.val hn
   have hYsol : Group.IsSolvable Y := by
-    have h1 := L2Case.isSolvable_comap ρ (F1.isSolvable_of_isPGroup_two hker2)
+    have h1 := isSolvable_comap ρ (S126T2.isSolvable_of_isPGroup hker2)
       S7C.isSolvable_S43
     exact Group.isSolvable_of_surjective
       (f := ((S7C.S43.comap ρ).equivMapOfInjective _ H.subtype_injective).toMonoidHom)
@@ -166,7 +168,7 @@ theorem hat_data (hhat : IsHatA6 L) {ρ : ↥H →* Perm (Fin 7)}
   have hO : pCoreOf 2 (l0 L) ≤ T := pCoreOf_l0_le.trans S.pCoreOf_L_le_T
   have h23 : ∀ y : G, y ^ 3 = 1 → y ∈ pCoreOf 2 (l0 L) → y = 1 := fun y hy3 hy => by
     obtain ⟨n, hn⟩ := pCoreOf_isPGroup 2 (l0 L) ⟨y, hy⟩
-    exact A7F.eq_one_of_pow_three hy3 (by simpa using congrArg Subtype.val hn)
+    exact eq_one_of_pow_three_of_pow_two_pow627 hy3 (by simpa using congrArg Subtype.val hn)
   refine ⟨⟨c0, hL1H hc0L1⟩, hc0L1, S.o2Z_le_centralizer (oTwoRes_le _ hc0l0), ?_, ?_, ?_, ?_,
     ?_, ?_⟩
   · rw [← map_pow]
@@ -174,7 +176,7 @@ theorem hat_data (hhat : IsHatA6 L) {ρ : ↥H →* Perm (Fin 7)}
     rw [this, map_one]
   · intro h1
     obtain ⟨n, hn⟩ := pCoreOf_isPGroup 2 H ⟨c0, (hρk _).1 h1⟩
-    have h1' : c0 = 1 := A7F.eq_one_of_pow_three hc03 (by simpa using congrArg Subtype.val hn)
+    have h1' : c0 = 1 := eq_one_of_pow_three_of_pow_two_pow627 hc03 (by simpa using congrArg Subtype.val hn)
     exact hc0O (h1' ▸ Subgroup.one_mem _)
   · intro t ht
     obtain ⟨s, hsT, hst, hinvt⟩ := hgens t ht

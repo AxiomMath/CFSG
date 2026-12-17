@@ -21,7 +21,7 @@ theorem inv_stab_parts :
   have h := inv_parts.1
   unfold stabChecks at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
-    Array.all_eq_true', Array.any_eq_true', allIn_eq_true, decide_eq_true_eq, Array.mem_map,
+    Array.all_eq_true', Array.any_eq_true', KS.PK.mth_allIn_iff, decide_eq_true_eq, Array.mem_map,
     forall_exists_index, and_imp, forall_apply_eq_imp_iff₂, exists_exists_and_eq_and] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   refine ⟨fun q hq => ⟨h1 q hq, h3 q hq⟩, fun q hq => ⟨h2 q hq, h4 q hq⟩, h5, h6, ?_, ?_⟩

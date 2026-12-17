@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalQPlusOneD4
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem coordinateQuadPlus_stdV : coordinateQuadPlus 4 F (stdV F) = 1 := by
 theorem polar_stdU_stdV : polar (coordinateQuadPlus 4 F) (stdU F) (stdV F) = 0 := by
   have hr : ∀ y, coordinateQuadPlus 4 F (reindexVectorEquiv (plusIndexEquiv 4) y) =
       quadPlus 4 F y := reindexQuadraticForm_map (plusIndexEquiv 4) (quadPlus 4 F)
-  rw [stdU, stdV, CFSG.RankThree.EvenD4Centralizer.polar_map_isometry
+  rw [stdU, stdV, polar_iso
     (reindexVectorEquiv (K := F) (plusIndexEquiv 4)) hr, polar_single_add_single]
   simp
 
@@ -68,13 +69,6 @@ section Compat
 variable {K : Type} [Field K] (k : Subfield K) {d : ℕ}
   {Q₀ : QuadraticForm k (Fin d → k)} {Q : QuadraticForm K (Fin d → K)}
 
-theorem polar_vecIncl (hext : IsExtension k Q₀ Q) (v w : Fin d → k) :
-    polar Q (vecIncl k v) (vecIncl k w) = ((polar Q₀ v w : k) : K) := by
-  unfold QuadraticMap.polar
-  rw [← vecIncl_add, hext, hext, hext]
-  push_cast
-  rfl
-
 theorem reflect_vecIncl (hext : IsExtension k Q₀ Q) {u : Fin d → k} (hu : Q₀ u ≠ 0)
     (w : Fin d → k) :
     reflect Q (vecIncl k u) (vecIncl k w) = vecIncl k (reflect Q₀ u w) := by
@@ -88,15 +82,6 @@ theorem reflect_vecIncl (hext : IsExtension k Q₀ Q) {u : Fin d → k} (hu : Q�
   rw [polar_vecIncl k hext, hext]
   push_cast
   rfl
-
-theorem linearEquiv_ext_vecIncl {f g : (Fin d → K) ≃ₗ[K] (Fin d → K)}
-    (h : ∀ w : Fin d → k, f (vecIncl k w) = g (vecIncl k w)) : f = g := by
-  apply LinearEquiv.toLinearMap_injective
-  apply (Pi.basisFun K (Fin d)).ext
-  intro i
-  have := h (Pi.single i 1)
-  rw [vecIncl_single] at this
-  simpa using this
 
 end Compat
 
@@ -154,14 +139,14 @@ theorem mem_matrixProjectiveImage_plus_four {ℓ f : ℕ} (hK : Nat.card K = ℓ
     exact one_ne_zero
   have hgl : matrixLinearEquiv (inclHom k hext ĝ₀).val =
       reflect (coordinateQuadPlus 4 K) (stdU K) * reflect (coordinateQuadPlus 4 K) (stdV K) := by
-    apply linearEquiv_ext_vecIncl k
+    apply SignalizerFunctorTheorem.NonLocal.Orth.linearEquiv_ext_vecIncl' k
     intro w
     rw [inclHom_val, matrixLinearEquiv_apply, mulVec_vecIncl, mul_apply_eq_comp,
       ← vecIncl_stdU k, ← vecIncl_stdV k, reflect_vecIncl k hext hv₀ w,
       reflect_vecIncl k hext hu₀]
     congr 1
     have := congrArg (fun F => F w) hĝ₀
-    simpa [KCOrthogonalAut.matrixLinearIso_apply, mul_apply_eq_comp] using this.symm
+    simpa [CFSG.RankThree.PartOne.AUTSL.matrixLinearIso_apply, mul_apply_eq_comp] using this.symm
   have hfix : β (matrixProjectiveProjection (coordinateQuadPlus 4 K) (inclHom k hext ĝ₀)) =
       matrixProjectiveProjection (coordinateQuadPlus 4 K) (inclHom k hext ĝ₀) :=
     hβ _ ⟨matrixProjectiveProjection (coordinateQuadPlus 4 k) ĝ₀, rfl⟩

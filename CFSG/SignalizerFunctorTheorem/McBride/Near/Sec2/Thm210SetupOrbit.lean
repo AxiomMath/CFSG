@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux2
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Setup
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,11 +19,11 @@ omit [Finite Γ] in
 theorem Thm210.orbitClosure_map_conj (J : Subgroup Γ) {a : Γ} (ha : a ∈ A) :
     orbitClosure (J.map (MulAut.conj a).toMonoidHom) A = orbitClosure J A := by
   refine le_antisymm (orbitClosure_le fun c hc => ?_) (orbitClosure_le fun c hc => ?_)
-  · rw [map_conj_map_conj]
+  · rw [Subgroup.map_conj_map_conj]
     exact map_conj_le_orbitClosure J (mul_mem hc ha)
   · have : J.map (MulAut.conj c).toMonoidHom =
         (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj (c * a⁻¹)).toMonoidHom := by
-      rw [map_conj_map_conj, inv_mul_cancel_right]
+      rw [Subgroup.map_conj_map_conj, inv_mul_cancel_right]
     rw [this]
     exact map_conj_le_orbitClosure _ (mul_mem hc (inv_mem ha))
 
@@ -55,12 +57,12 @@ theorem SemisimpleAction.commute_orbitClosure (h : SemisimpleAction p A G) {J₁
 omit [Finite Γ] in
 theorem Thm210.admits_orbitClosure (J : Subgroup Γ) :
     A ≤ Subgroup.normalizer (orbitClosure J A : Set Γ) := by
-  refine le_normalizer_of_conj_mem fun a ha x hx => ?_
+  refine le_normalizer_of_forall_conj fun a ha x hx => ?_
   have hle : orbitClosure J A ≤ (orbitClosure J A).comap (MulAut.conj a).toMonoidHom := by
     refine orbitClosure_le fun b hb y hy => ?_
     have : (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom ≤
         orbitClosure J A := by
-      rw [map_conj_map_conj]
+      rw [Subgroup.map_conj_map_conj]
       exact map_conj_le_orbitClosure J (mul_mem ha hb)
     exact this ⟨y, hy, rfl⟩
   exact hle hx
@@ -223,7 +225,7 @@ theorem SemisimpleAction.orbit (h : SemisimpleAction p A G) (hJ : J ∈ lcal G) 
   · refine isSemisimple_of_isDirectProduct (isDirectProduct_orbit h.admits hJ) ?_
     rintro _ ⟨a, ha, rfl⟩
     obtain ⟨-, -, hs, hnc'⟩ := mem_lcal_iff.mp (h.permutes_lcal a ha J hJ)
-    obtain ⟨u, v, huv⟩ := exists_mul_ne_of_not_isMulCommutative hnc'
+    obtain ⟨u, v, huv⟩ := exists_mul_ne_mul hnc'
     exact ⟨hs, u, u.2, v, v.2, fun he => huv (Subtype.ext he)⟩
   · intro hbot
     apply hnc

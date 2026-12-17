@@ -28,22 +28,9 @@ theorem isPGroup_of_map {f : A →* C} (hker : IsPGroup 2 f.ker) {N : Subgroup A
   rw [pow_add, pow_mul]
   simpa using hm'
 
-theorem comap_pCore_eq_of_surjective {f : A →* C} (hf : Function.Surjective f)
-    (hker : IsPGroup 2 f.ker) : (CFSG.pCore 2 C).comap f = CFSG.pCore 2 A := by
-  have hPC : IsPGroup 2 (CFSG.pCore 2 C) := CFSG.pCore_isPGroup
-  have hPA : IsPGroup 2 (CFSG.pCore 2 A) := CFSG.pCore_isPGroup
-  refine le_antisymm ?_ ?_
-  · have hn : ((CFSG.pCore 2 C).comap f).Normal := CFSG.pCore_normal.comap f
-    have h2 : IsPGroup 2 ((CFSG.pCore 2 C).comap f) :=
-      isPGroup_of_map hker (hPC.to_le (Subgroup.map_comap_le _ _))
-    exact le_sSup ⟨hn, h2⟩
-  · rw [← Subgroup.map_le_iff_le_comap]
-    have hn : ((CFSG.pCore 2 A).map f).Normal := CFSG.pCore_normal.map f hf
-    exact le_sSup ⟨hn, hPA.map f⟩
-
 theorem map_pCore_eq_of_surjective {f : A →* C} (hf : Function.Surjective f)
     (hker : IsPGroup 2 f.ker) : (CFSG.pCore 2 A).map f = CFSG.pCore 2 C := by
-  rw [← comap_pCore_eq_of_surjective hf hker, Subgroup.map_comap_eq_self_of_surjective hf]
+  rw [← H13.Ch4.T4213.comap_pCore_eq_of_surjective hf hker, Subgroup.map_comap_eq_self_of_surjective hf]
 
 noncomputable def modO2EquivOfSurjective {f : A →* C} (hf : Function.Surjective f)
     (hker : IsPGroup 2 f.ker) : A ⧸ CFSG.pCore 2 A ≃* C ⧸ CFSG.pCore 2 C :=
@@ -51,7 +38,7 @@ noncomputable def modO2EquivOfSurjective {f : A →* C} (hf : Function.Surjectiv
     (QuotientGroup.mk'_surjective _).comp hf
   have hk : ((QuotientGroup.mk' (CFSG.pCore 2 C)).comp f).ker = CFSG.pCore 2 A := by
     rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-    exact comap_pCore_eq_of_surjective hf hker
+    exact H13.Ch4.T4213.comap_pCore_eq_of_surjective hf hker
   (QuotientGroup.quotientMulEquivOfEq hk.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ hs)
 

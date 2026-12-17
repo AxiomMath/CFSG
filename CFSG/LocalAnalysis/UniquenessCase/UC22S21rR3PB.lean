@@ -13,6 +13,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22InE229NSE
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1c
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4XE
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -61,7 +64,7 @@ theorem exists_le_or_le (u : R3Pair D L K n p) {H₁ H₂ : Subgroup G} (hH₁ :
         fun s hs => Subgroup.mem_comap.2 ?_
       have h1 : uc22p21cPi D.M t * s * (uc22p21cPi D.M t)⁻¹ ∈ barImage D.M D.T :=
         mul_mem (mul_mem hτ hs.1) (inv_mem hτ)
-      exact mem_sup_right ⟨h1, hXn.conj_mem _ hs.2 _⟩
+      exact Subgroup.mem_sup_right ⟨h1, hXn.conj_mem _ hs.2 _⟩
     exact hle hv
   have hWd := u4x_card_sup_dvd (S := S) (T := barImage D.M D.T) inf_le_left hyS hTV hyr
   have hOT := uc22p22c_pCoreOf_le_T D
@@ -70,7 +73,7 @@ theorem exists_le_or_le (u : R3Pair D L K n p) {H₁ H₂ : Subgroup G} (hH₁ :
   have hcT : Nat.card D.T = Nat.card ↥(pCoreOf 2 D.M) * Nat.card ↥(barImage D.M D.T) := by
     rw [← uc22p22u_card_barPreimage, hTT]
   have hTX : D.T ≤ barPreimage D.M W := hTT.symm.le.trans (barPreimage_mono le_sup_left)
-  have hXM : barPreimage D.M W ≤ D.M := uc22p21c_barPreimage_le D.M W
+  have hXM : barPreimage D.M W ≤ D.M := PartTwo.s13_barPreimage_le D.M W
   have hXd : Nat.card ↥(barPreimage D.M W) ∣ r * Nat.card D.T := by
     rw [uc22p22u_card_barPreimage, hcT, mul_left_comm]
     exact Nat.mul_dvd_mul_left _ hWd
@@ -78,19 +81,19 @@ theorem exists_le_or_le (u : R3Pair D L K n p) {H₁ H₂ : Subgroup G} (hH₁ :
     have h' : x₀ = x₁ := mul_inv_eq_one.1 h
     have hmem : x₀ ∈ barImage D.M L ⊓ barImage D.M K := ⟨hx₀, h' ▸ hx₁⟩
     rwa [hinf, Subgroup.mem_bot] at hmem
-  have hyW : y ∈ W := mem_sup_right (mem_sup_left (mem_zpowers y))
+  have hyW : y ∈ W := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers y))
   obtain ⟨m, hm⟩ := uc22p21c_pi_surjective D.M y
   have hmX : (m : G) ∈ barPreimage D.M W :=
     uc22p21c_mem_barPreimage.2 ⟨m.2, show uc22p21cPi D.M m ∈ W from hm ▸ hyW⟩
   have hmT : (m : G) ∉ D.T := fun hmT =>
     hy1 (u4x_eq_one_of_isPGroup hT.isPGroup (hm ▸ uc22p21c_mem_barImage.2 ⟨m, hmT, rfl⟩)
       hr hr2 hyr)
-  have hlt : D.T < barPreimage D.M W := IsConcreteLE.lt_iff_le_and_exists.2 ⟨hTX, (m : G), hmX, hmT⟩
+  have hlt : D.T < barPreimage D.M W := lt_iff_le_and_exists_mem_notMem.2 ⟨hTX, (m : G), hmX, hmT⟩
   obtain ⟨a, ha⟩ := D.sylowM.isPGroup.exists_card_eq
   have hsol : Group.IsSolvable ↥(barPreimage D.M W) :=
     TauCeti.isSolvable_of_card_dvd_prime_pow_mul_prime_pow (a := a) (b := 1) Nat.prime_two
       hr (by rw [pow_one, mul_comm, ← ha]; exact hXd)
-  have hle := uc22s21ru3a_le_or_le (uc22p22ta_isSylowIn D hTX) (u4x_covBy hlt hr hXd)
+  have hle := uc22s21ru3a_le_or_le (PartTwo.TwelveShort.isSylowIn_of_le D hTX) (u4x_covBy hlt hr hXd)
     hsol hH₁ hH₂ (hfX _ hXM hTX)
   have hcy : Commute (x₀ * x₁) y := by
     have e : x₁ * x₀ = x₀ * x₁ := (hcomm x₀ hx₀ x₁ hx₁).symm
@@ -110,9 +113,9 @@ theorem exists_le_or_le (u : R3Pair D L K n p) {H₁ H₂ : Subgroup G} (hH₁ :
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hβ, u4x_top_le_normalizer hXn (mem_top _)⟩
   have hbW : uc22p21cPi D.M b ∈ normalizer (W : Set (Bar2 D.M)) := by
     rw [hbx]
-    exact u4x_mem_normalizer_sup hβ (u4x_mem_normalizer_sup hβy hβS)
+    exact mem_normalizer_sup_of_mem hβ (mem_normalizer_sup_of_mem hβy hβS)
   exact ⟨_, hXM, hTX, hle, hXd, uc22ine229_mem_normalizer_barPreimage hbW,
-    by rw [barImage_barPreimage]; exact hyW⟩
+    by rw [PartTwo.s13_barImage_barPreimage]; exact hyW⟩
 
 theorem false_of_eq_one (u : R3Pair D L K n p) {Ch : Choice2011 G} (h211 : S21_1 D Ch)
     (h1930 : H1930 D) (c : Ctx21 D Ch) {H₁ H₂ : Subgroup G} (hH₁ : H₁ ∈ hSet D.T D.M)
@@ -153,7 +156,7 @@ theorem false_of_eq_one (u : R3Pair D L K n p) {Ch : Choice2011 G} (h211 : S21_1
         _ = x₀ * x₁⁻¹ * (x₀ * x₁) := by group
     rw [map_mul, hl, e, ← hbx]
     exact mul_mem (barImage_mono le_sup_right hyX)
-      (uc22p21c_mem_barImage.2 ⟨⟨b, c.hBM hb⟩, mem_sup_left (mem_zpowers b), rfl⟩)
+      (uc22p21c_mem_barImage.2 ⟨⟨b, c.hBM hb⟩, Subgroup.mem_sup_left (mem_zpowers b), rfl⟩)
   have hx₀o : orderOf x₀ = r := orderOf_eq_prime hx₀q hx₀1
   have hw1 : x₀ * x₀ ≠ 1 := fun h => hr2 <| by
     have h2 : orderOf x₀ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h)
@@ -207,7 +210,7 @@ theorem false_of_ne_one (u : R3Pair D L K n p) {Ch : Choice2011 G} (h211 : S21_1
       Subtype.ext (by simpa using hbq), map_one]
   have hcq := u4x_pow_eq_one hcomm hx₀ hx₁ hc₀ hc₁ hβq hx₀q hx₁q
   have hxX : x₀ * x₁ ∈ barImage D.M L ⊔ barImage D.M K :=
-    mul_mem (mem_sup_left hx₀) (mem_sup_right hx₁)
+    mul_mem (Subgroup.mem_sup_left hx₀) (Subgroup.mem_sup_right hx₁)
   have := hXn
   have hcN : uc22p21cPi D.M ⟨b, c.hBM hb⟩ * (x₀ * x₁)⁻¹ ∈
       normalizer (barImage D.M D.T : Set (Bar2 D.M)) := by

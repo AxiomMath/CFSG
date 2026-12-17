@@ -71,7 +71,7 @@ theorem altTen_alternative_embed {X : Type} [Group X] [Finite X] {K N : Subgroup
     rw [hScoe, ← Subgroup.map_equiv_normalizer_eq (T : Subgroup ↥K) e]
     exact Subgroup.map_mono hle
   obtain ⟨B, hBcard, -, -, hBover⟩ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.kFactAltTenOvergroup_holds S
+    RankThreeTheoremC.RankOneCent.AltTen.holds S
   let f : ↥Y →* Perm (Fin 10) :=
     (alternatingGroup (Fin 10)).subtype.comp
       (e.toMonoidHom.comp ((Y.subgroupOf K).subtype.comp

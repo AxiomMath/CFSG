@@ -159,7 +159,7 @@ public theorem psl2FieldAut_toPGL
     Matrix.ProjectiveSpecialLinearGroup.toPGL ((psl2FieldAut K) e x) =
       (pgl2FieldAut K) e
         (Matrix.ProjectiveSpecialLinearGroup.toPGL x) := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro y
   change Matrix.ProjectiveSpecialLinearGroup.toPGL
       (psl2RingEquiv e (QuotientGroup.mk' (Subgroup.center _) y)) =
@@ -179,3 +179,46 @@ public theorem psl2FieldAut_toPGL
   rfl
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.ComponentClassification.AutL2Facts
+open CFSG
+open GorensteinWalter
+universe u
+variable {F : Type u} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem _root_.CFSG.Quasithin.H13.pgl2FieldAut_mk614 (σ : F ≃+* F) (A : GL (Fin 2) F) :
+    pgl2FieldAut F σ (Matrix.ProjGenLinGroup.mk A) =
+      Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map σ.toRingHom A) :=
+  pgl2RingEquiv_mk σ A
+
+end CFSG.ComponentClassification.AutL2Facts
+
+namespace CFSG.ComponentClassification.CatalogueBLinearTwoFixed
+universe u
+open Matrix
+open CFSG.GorensteinWalter
+
+public theorem pglFieldAut_mk (K : Type u) [Field K] (sigma : K ≃+* K)
+    (A : GL (Fin 2) K) :
+    pgl2FieldAut K sigma (Matrix.ProjGenLinGroup.mk A) =
+      Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map sigma.toRingHom A) := by
+  exact pgl2RingEquiv_mk sigma A
+
+end CFSG.ComponentClassification.CatalogueBLinearTwoFixed
+
+namespace CFSG.RankThree.PartTwo.Sec20
+open Matrix
+open CFSG.GorensteinWalter
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.OddTranspositions.PartFour.HermInvol.psl2FieldAut_mk' (σ : K ≃+* K) (X : SL(2, K)) :
+    psl2FieldAut K σ (QuotientGroup.mk X : PSL2 K) =
+      QuotientGroup.mk (Matrix.SpecialLinearGroup.map σ.toRingHom X) := by
+  rw [psl2FieldAut_apply]
+  exact psl2RingEquiv_mk σ X
+
+end CFSG.RankThree.PartTwo.Sec20

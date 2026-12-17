@@ -88,9 +88,9 @@ theorem mem_normalizer_l0_of_mem_centralizerSection {L X : Subgroup G} (hL0X : l
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
           group
         rw [e]
-        exact W.mul_mem (W.inv_mem (mem_sup_right h1)) (mem_sup_left ha)
+        exact W.mul_mem (W.inv_mem (Subgroup.mem_sup_right h1)) (Subgroup.mem_sup_left ha)
       · rintro _ ⟨b, hb, rfl⟩
-        exact mem_sup_right ((mem_normalizer_iff.mp
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp
           (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X hnX) b).mp hb)
     have := hmap (Subgroup.mem_map_of_mem _ hw)
     simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
@@ -99,7 +99,7 @@ theorem mem_normalizer_l0_of_mem_centralizerSection {L X : Subgroup G} (hL0X : l
   have hWeq : oTwoRes W = l0 L := by
     refine le_antisymm (oTwoRes_le_of_le_sup le_rfl
       (LieType.BorelTits.pCoreOf_isPGroup 2 X) hO2L) ?_
-    exact (oTwoRes_le_oTwoRes (o2Z L)).trans (A6.oTwoRes_mono le_sup_left)
+    exact (oTwoRes_le_oTwoRes (o2Z L)).trans (ASVolI.burnsideF4j_oTwoRes_mono le_sup_left)
   have h1 : Subgroup.zpowers n ≤ normalizer (oTwoRes W : Set G) :=
     A5.le_normalizer_oTwoRes_of_le_normalizer (zpowers_le.mpr hnW)
   rw [hWeq] at h1
@@ -127,7 +127,7 @@ theorem stmt13_2_2_9L1_of_setting134 {T L V : Subgroup G}
     rw [oTwoRes_eq_oTwoUpper] at h1
     exact le_antisymm h1 (oTwoUpper_le _)
   have hsub : IsSubnormal L₁ N :=
-    A4.subnormal_of_normal Subgroup.le_normalizer (normal_subgroupOf_of_le_normalizer le_rfl)
+    A3.subnormal_of_normal Subgroup.le_normalizer (normal_subgroupOf_of_le_normalizer le_rfl)
   have hTsyl : IsSylowTwoOf T (N ⊓ normalizer (L₁ : Set G)) := by
     rw [inf_idem]
     exact A5.isSylowTwoOf_of_le S.h13.sylow hTN

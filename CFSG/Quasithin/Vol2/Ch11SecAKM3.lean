@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch11SecAKM2
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -45,7 +51,7 @@ theorem rho_eq_one_of_mem_nilpotent {K₀ W : Type*} [Group K₀] [Finite K₀] 
         exact congrArg Subtype.val h0
       exact (QuotientGroup.eq_one_iff _).mp h2
     have h3 : z ^ Nat.card F = 1 :=
-      eq_one_of_isPGroup_of_odd CFSG.pCore_isPGroup h1
+      eq_one_of_odd_of_mem CFSG.pCore_isPGroup h1
         (Odd.of_dvd_nat hzodd (orderOf_pow_dvd _))
     exact (hρz ▸ orderOf_map_dvd ρ z).trans (orderOf_dvd_of_pow_eq_one h3)
   have hpW := hFq p hp hpF
@@ -61,7 +67,7 @@ theorem rho_eq_one_of_mem_nilpotent {K₀ W : Type*} [Group K₀] [Finite K₀] 
     have hmap : (ρ.ker ⊔ O).map ρ = O.map ρ := by
       rw [Subgroup.map_sup, (Subgroup.map_eq_bot_iff ρ.ker).mpr le_rfl, bot_sup_eq]
     have hz2 : ρ z ∈ O.map ρ := hmap ▸ Subgroup.mem_map_of_mem ρ hzM
-    have h2 := eq_one_of_isPGroup_of_odd ((CFSG.pCore_isPGroup (p := 2) (G := K₀)).map ρ) hz2
+    have h2 := eq_one_of_odd_of_mem ((CFSG.pCore_isPGroup (p := 2) (G := K₀)).map ρ) hz2
       (by rw [hρz]; exact hpodd)
     rw [h2, orderOf_one] at hρz
     exact hp.one_lt.ne' hρz.symm
@@ -123,40 +129,11 @@ theorem rho_eq_one_of_mem_nilpotent {K₀ W : Type*} [Group K₀] [Finite K₀] 
   rw [← (Subgroup.center (K₀ ⧸ (ρ.ker ⊔ O))).card_mul_index, sq]
   exact Nat.mul_dvd_mul h3 h2
 
-theorem card_GL6 : Nat.card (Matrix.GeneralLinearGroup (Fin 6) (ZMod 2)) = 20158709760 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.SectionRank.Ccomm.card_GL_zmod, Fin.prod_univ_six]
-  norm_num
-
-theorem prime_dvd_GL6 {q : ℕ} (hq : q.Prime) (h : q ∣ 20158709760) :
-    q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 31 := by
-  have hmem : q ∈ Nat.primeFactorsList 20158709760 :=
-    (Nat.mem_primeFactorsList (by norm_num)).mpr ⟨hq, h⟩
-  simp only [Nat.primeFactorsList_ofNat, List.mem_cons, List.not_mem_nil, or_false] at hmem
-  omega
-
 theorem not_sq_dvd_GL6 {q : ℕ} (hq : q.Prime) (h5 : q % 5 = 1 ∨ q % 5 = 4 ∨ q = 5) :
     ¬ q ^ 2 ∣ 20158709760 := by
   intro h
-  rcases prime_dvd_GL6 hq ((dvd_pow_self q two_ne_zero).trans h) with rfl | rfl | rfl | rfl | rfl
+  rcases prime_dvd_card_GL_six hq ((dvd_pow_self q two_ne_zero).trans h) with rfl | rfl | rfl | rfl | rfl
     <;> revert h h5 <;> decide
-
-theorem not_isQuasisimple_of_gF {X : Type*} [Group X] [Finite X]
-    (hgF : CFSG.generalizedFitting X = CFSG.fittingSubgroup X)
-    (hne : CFSG.fittingSubgroup X ≠ ⊤) : ¬ CFSG.IsQuasisimple X := by
-  intro hq
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hq CFSG.fittingSubgroup_normal with h | h
-  · exact hne h
-  · apply hne
-    have hc : Subgroup.centralizer (CFSG.generalizedFitting X : Set X) = ⊤ := by
-      rw [hgF, eq_top_iff]
-      intro g _
-      rw [Subgroup.mem_centralizer_iff]
-      intro x hx
-      exact (Subgroup.mem_center_iff.mp (h hx) g).symm
-    have := CFSG.centralizer_generalizedFitting_le X
-    rw [hc, hgF] at this
-    exact eq_top_iff.mpr this
 
 theorem concl_c {K₀ W : Type} [Group K₀] [Finite K₀] [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W ≤ 2 ^ 6)
@@ -171,7 +148,7 @@ theorem concl_c {K₀ W : Type} [Group K₀] [Finite K₀] [CommGroup W] [Finite
       ∀ y : K₀, (QuotientGroup.mk y : K₀ ⧸ CFSG.pCore 2 K₀) ∈
         CFSG.fittingSubgroup (K₀ ⧸ CFSG.pCore 2 K₀) → Odd (orderOf y) → ρ y = 1 := by
   have hGL := card_mulAut_dvd hW hcard
-  rw [card_GL6] at hGL
+  rw [card_GL_six] at hGL
   obtain ⟨hgF, hne, hq5⟩ : CFSG.generalizedFitting (K₀ ⧸ CFSG.pCore 2 K₀) =
       CFSG.fittingSubgroup (K₀ ⧸ CFSG.pCore 2 K₀) ∧
       CFSG.fittingSubgroup (K₀ ⧸ CFSG.pCore 2 K₀) ≠ ⊤ ∧

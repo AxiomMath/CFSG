@@ -35,7 +35,7 @@ theorem formB_nondegenerate : formB.Nondegenerate := by
     have := congrArg Matrix.det gramM_mul_self
     rw [Matrix.det_mul, h, zero_mul, Matrix.det_one] at this
     exact zero_ne_one this
-  exact (Matrix.nondegenerate_toBilin'_iff.2 (Matrix.nondegenerate_of_det_ne_zero hdet))
+  exact (Matrix.nondegenerate_toBilin'_iff.2 (Matrix.Nondegenerate.of_det_ne_zero hdet))
 
 theorem formB_eq_polar (x y : Idx → ZMod 3) : formB x y = qf (x + y) - qf x - qf y := by
   rw [formB_apply, qf_eq_gram, qf_eq_gram, qf_eq_gram]

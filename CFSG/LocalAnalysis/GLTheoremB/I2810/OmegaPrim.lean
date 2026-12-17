@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Iwasawa
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,16 +13,13 @@ open scoped commutatorElement
 
 variable {K V : Type*} [Field K] [IsF2 K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem reflect_apply_f2 {v : V} (hv : Q v = 1) (x : V) :
-    reflect Q v x = x + polar Q x v • v := reflect_apply_of_map_eq_one' hv x
-
 theorem reflect_eq_imp (hQ : (polarBilin Q).Nondegenerate) {a b : V} (ha : Q a = 1) (hb : Q b = 1)
     (h : reflect Q a = reflect Q b) : a = b := by
   have ha0 : a ≠ 0 := fun h0 => by rw [h0, QuadraticMap.map_zero] at ha; exact zero_ne_one ha
   obtain ⟨y, hy⟩ := exists_polar_ne_zero hQ ha0
   have hy1 : polar Q a y = 1 := IsF2.eq_one_of_ne_zero hy
   have h1 := congrArg (fun g : V ≃ₗ[K] V => g y) h
-  simp only [reflect_apply_f2 ha, reflect_apply_f2 hb] at h1
+  simp only [HardMathSupport.Timmesfeld.OrthogonalGeneration.reflect_apply_of_map_eq_one' ha, HardMathSupport.Timmesfeld.OrthogonalGeneration.reflect_apply_of_map_eq_one' hb] at h1
   have h2 : polar Q y a • a = polar Q y b • b := add_left_cancel h1
   rw [polar_comm, hy1, one_smul] at h2
   rcases IsF2.eq_zero_or_one (polar Q y b) with h3 | h3
@@ -125,7 +123,7 @@ theorem primitive {w : V} (hw : Q w = 1) {H : Subgroup (V ≃ₗ[K] V)}
   have hpair : ∀ u v, Q u = 1 → Q v = 1 → reflect Q u * reflect Q v ∈ elementaryGroup Q :=
     fun u v hu hv => reflect_mul_reflect_mem_elementaryGroup hQ (by omega) hu hv
   have hrefl_fix : ∀ v x, Q v = 1 → polar Q x v = 0 → reflect Q v x = x := fun v x hv hxv => by
-    rw [reflect_apply_f2 hv, hxv, zero_smul, add_zero]
+    rw [HardMathSupport.Timmesfeld.OrthogonalGeneration.reflect_apply_of_map_eq_one' hv, hxv, zero_smul, add_zero]
   set P : V → Prop := fun c => ∀ u v : V, Q u = 1 → Q v = 1 → polar Q u c = 0 → polar Q v c = 0 →
     reflect Q u * reflect Q v ∈ H with hP
   have hPw : P w := by
@@ -167,7 +165,7 @@ theorem primitive {w : V} (hw : Q w = 1) {H : Subgroup (V ≃ₗ[K] V)}
     have hk : reflect Q (w₁ + b) * reflect Q u ∈ H :=
       hPX c hc (w₁ + b) u hQd hQu hdc (by rw [polar_comm]; exact hu1)
     have hcomp : (reflect Q (w₁ + b) * reflect Q u) w₁ = b := by
-      rw [mul_apply_eq_comp, hrefl_fix u w₁ hQu hu2, reflect_apply_f2 hQd]
+      rw [mul_apply_eq_comp, hrefl_fix u w₁ hQu hu2, HardMathSupport.Timmesfeld.OrthogonalGeneration.reflect_apply_of_map_eq_one' hQd]
       have : polar Q w₁ (w₁ + b) = 1 := by rw [polar_add_right, polar_self_f2, zero_add, hw1b]
       rw [this, one_smul, ← add_assoc, add_self_eq_zero_f2 K, zero_add]
     obtain ⟨h₁, hh₁, rfl⟩ := hw₁
@@ -230,7 +228,7 @@ theorem primitive {w : V} (hw : Q w = 1) {H : Subgroup (V ≃ₗ[K] V)}
     have hxv : polar Q v x = 0 := by rw [polar_comm]; exact hv1
     have hwx' : polar Q w x = 0 := hwx
     refine ⟨w + v, ⟨reflect Q x * reflect Q v, hk, ?_⟩, ?_⟩
-    · rw [mul_apply_eq_comp, reflect_apply_f2 hvQ, hv2, one_smul, reflect_apply_f2 hxQ,
+    · rw [mul_apply_eq_comp, HardMathSupport.Timmesfeld.OrthogonalGeneration.reflect_apply_of_map_eq_one' hvQ, hv2, one_smul, HardMathSupport.Timmesfeld.OrthogonalGeneration.reflect_apply_of_map_eq_one' hxQ,
         polar_add_left, hwx', hxv, add_zero, zero_smul, add_zero]
     · rw [polar_add_right, polar_self_f2, zero_add, hv2]
   have hT : ∀ b : V, Q b = 1 → b ∈ X := by
@@ -268,11 +266,11 @@ theorem exists_order_three {v : V} (hv : Q v = 1) :
   have hv'v : polar Q v' v = 1 := by rw [polar_comm]; exact hv'1
   have e1 : reflect Q v * reflect Q v' * reflect Q v = reflect Q (v + v') := by
     have := reflect_conj hvO v'
-    rw [reflect_inv, reflect_apply_f2 hv, hv'v, one_smul, add_comm] at this
+    rw [reflect_inv, HardMathSupport.Timmesfeld.OrthogonalGeneration.reflect_apply_of_map_eq_one' hv, hv'v, one_smul, add_comm] at this
     exact this
   have e2 : reflect Q v' * reflect Q v * reflect Q v' = reflect Q (v + v') := by
     have := reflect_conj hv'O v
-    rw [reflect_inv, reflect_apply_f2 hv'Q, hy1', one_smul] at this
+    rw [reflect_inv, HardMathSupport.Timmesfeld.OrthogonalGeneration.reflect_apply_of_map_eq_one' hv'Q, hy1', one_smul] at this
     exact this
   refine ⟨v', hv'Q, hy1', ?_, ?_, ?_⟩
   · calc (reflect Q v * reflect Q v') ^ 3
@@ -330,7 +328,7 @@ theorem transvection_eq_reflect (hQ : (polarBilin Q).Nondegenerate) {t : V ≃�
       · rw [hA y hy, hQv0']
     exact hv (eq_zero_of_polar_eq_zero hQ fun y => by rw [polar_comm]; exact hall y)
   refine ⟨hQv, LinearEquiv.ext fun x => ?_⟩
-  rw [htx x, reflect_apply_f2 hQv]
+  rw [htx x, HardMathSupport.Timmesfeld.OrthogonalGeneration.reflect_apply_of_map_eq_one' hQv]
   congr 2
   rcases IsF2.eq_zero_or_one (f x) with hx | hx
   · have h1 : f (x + x₀) = 1 := by rw [map_add, hx, hx₀1, zero_add]

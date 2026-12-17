@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeTools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKExcAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.L34FixHolds
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompLie2FourL34
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

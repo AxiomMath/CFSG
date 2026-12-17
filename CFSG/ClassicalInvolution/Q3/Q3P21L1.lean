@@ -5,7 +5,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3TY13
 public import CFSG.ClassicalInvolution.Q3.Q3TCBridge
 public import CFSG.ClassicalInvolution.ModelFacts.TG3OrthTags
 public import CFSG.ClassicalInvolution.ModelFacts.TG3SmallSL
-public import CFSG.ClassicalInvolution.Q3.Q3TIVSm
 
 public section
 
@@ -84,7 +83,7 @@ theorem sqTrichotomy3_minus4 :
     (minusCoeffs 3 1).2), Twisted.minusDatum 4 (minusCoeffs_irr 3 1)⟩
   intro X _ θ hθs hθk R R' R₂ hR hR' hR₂ hne x x' x₂ hx hx2 hx1 hx' hx'2 hx'1 hxx' hx₂ hx₂2 hx₂1
     α hα4 hαR hαR' hαR₂
-  exact spin_sq_trichotomy3 odd_gf3 card_gf3
+  exact spin_sq_trichotomy3 Quasithin.Ch3E213M.OLB.odd_card_gf3 card_gf3
     (nondegenerate_polarBilin_quadMinus_of_finite 4 _ (minusCoeffs_irr 3 1))
     (range_spinAction_quadMinus hn4 (minusCoeffs_irr 3 1))
     (centerScalar_quadMinus hn4 (minusCoeffs_irr 3 1)) hZ3 (by omega)

@@ -66,7 +66,7 @@ theorem lin_sec311NotTrans (hl : d.LinCtx) (k : d.Know10) : d.Sec311NotTrans := 
     intro t
     obtain ⟨s, rfl⟩ := QuotientGroup.mk'_surjective (d.E.subgroupOf S) t
     have hs : (s : G) ∈ d.E ⊔ d.D := by rw [← ha.S_eq]; exact s.2
-    obtain ⟨e, he, x, hx, hex⟩ := exists_mul_of_mem_sup_of_le_normalizer
+    obtain ⟨e, he, x, hx, hex⟩ := ABGTheoremB.exists_mul_of_mem_sup
       (fun g hg => hSN g (hDS hg)) hs
     refine ⟨x, hx, hmk_eq _ _ _ _ ?_⟩
     have h1 : x⁻¹ * (s : G) = x⁻¹ * e * x := by rw [hex]; group
@@ -94,7 +94,7 @@ theorem lin_sec311NotTrans (hl : d.LinCtx) (k : d.Know10) : d.Sec311NotTrans := 
   have hQF : ∀ (z : G) (hz : z ∈ S), z ∈ (d.E ⊓ d.D) ⊔ d.F →
       QuotientGroup.mk' (d.E.subgroupOf S) ⟨z, hz⟩ ∈ Q₁ ⊓ Q₂ := by
     intro z hz hzQ
-    obtain ⟨e, he, f', hf', hef⟩ := exists_mul_of_mem_sup_of_le_normalizer hFN hzQ
+    obtain ⟨e, he, f', hf', hef⟩ := ABGTheoremB.exists_mul_of_mem_sup hFN hzQ
     have hf'S : f' ∈ S := hDS (hFD hf')
     have heq : QuotientGroup.mk' (d.E.subgroupOf S) ⟨z, hz⟩ =
         QuotientGroup.mk' (d.E.subgroupOf S) ⟨f', hf'S⟩ := by

@@ -76,7 +76,7 @@ theorem LvS_le_sup_F4
     rintro _ ⟨k, hk, rfl⟩
     have hk' : k ∈ Gv := le_of_mem_cComp hK hk
     exact S.Gv_le_normalizer_Uv (Gv.mul_mem (Gv.mul_mem hg hk') (Gv.inv_mem hg))
-  rw [← autOn_sup hKU hK'U]
+  rw [← S127.Mod.autOn_sup hKU hK'U]
   exact A4.autOn_mono hLvK
 
 end Setting

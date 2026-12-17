@@ -61,7 +61,7 @@ theorem center_pquot_ne_bot_of_su {G : Type} [Group G] {J : Subgroup G} (ε : PQ
     Subgroup.center (PQuot 3 J) ≠ ⊥ := by
   intro h
   apply center_su_three_eight_ne_bot
-  rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv ε, h, Subgroup.map_bot]
+  rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv ε, h, Subgroup.map_bot]
 
 end CFSG.LocalAnalysis.GLTheoremA.CatB.U48
 

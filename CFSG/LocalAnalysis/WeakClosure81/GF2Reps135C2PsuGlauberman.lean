@@ -37,7 +37,7 @@ theorem w135c2_exists_involution_pow_mul_conj_of_perfect {G : Type} [Group G] [F
     obtain ⟨x₀, hx₀, hne⟩ := htc
     have hzle : zpowers t ≤ normalizer (L : Set G) := (zpowers_le).mpr htN
     have hcoe := coe_mul_of_right_le_normalizer_left L (zpowers t) hzle
-    have htH : t ∈ L ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    have htH : t ∈ L ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     have : Fintype ↥(L ⊔ zpowers t) := Fintype.ofFinite _
     let τ : ↥(L ⊔ zpowers t) := ⟨t, htH⟩
     have hτ1 : τ ≠ 1 := by
@@ -93,7 +93,7 @@ theorem w135c2_exists_involution_pow_mul_conj_of_perfect {G : Type} [Group G] [F
       refine ⟨fun x hx g => ?_⟩
       rw [hNL, mem_subgroupOf] at hx ⊢
       obtain ⟨n, hn, hnx⟩ := hx
-      have hgH : (g : G) ∈ L ⊔ zpowers t := mem_sup_left g.2
+      have hgH : (g : G) ∈ L ⊔ zpowers t := Subgroup.mem_sup_left g.2
       refine ⟨⟨g, hgH⟩ * n * ⟨g, hgH⟩⁻¹, hNn.conj_mem n hn _, ?_⟩
       simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hnx ⊢
       rw [hnx]
@@ -119,7 +119,7 @@ theorem w135c2_exists_involution_pow_mul_conj_of_perfect {G : Type} [Group G] [F
       intro x
       refine hbot ?_
       rw [hNL, mem_subgroupOf]
-      have hxH : (x : G) ∈ L ⊔ zpowers t := mem_sup_left x.2
+      have hxH : (x : G) ∈ L ⊔ zpowers t := Subgroup.mem_sup_left x.2
       exact ⟨_, hN ⟨(x : G), hxH⟩, rfl⟩
     let c : ↥L →* center ↥L :=
       MonoidHom.mk' (fun x => ⟨⟨(x : G) * t * (x : G)⁻¹ * t⁻¹, hmem x⟩, hcent x⟩)

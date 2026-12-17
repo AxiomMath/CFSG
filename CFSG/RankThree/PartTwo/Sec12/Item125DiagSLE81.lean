@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 import CFSG.RankThree.GroupTheory.SteinbergBYAutCentralizerTheta
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -14,77 +18,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.GroupTheory.SteinbergBY (map_inSubgroup_aschbacherSolvableCore_mulEquiv)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_le_inSubgroup_theta {X M : Subgroup G} (hMX : M ≤ X) :
-    inSubgroup (aschbacherSolvableCore 3) X ⊓ M ≤ inSubgroup (aschbacherSolvableCore 3) M := by
-  rintro x ⟨hxX, hxM⟩
-  set T := inSubgroup (aschbacherSolvableCore 3) X with hT
-  set N : Subgroup M := T.subgroupOf M with hNdef
-  have hN : N.Normal := ⟨fun n hn m => by
-    rw [hNdef, Subgroup.mem_subgroupOf] at hn ⊢
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    exact Sec13.conj_mem_inSubgroup_theta (hMX m.2) hn⟩
-  set f : N →* T :=
-    { toFun := fun n => ⟨(n : M), Subgroup.mem_subgroupOf.mp n.2⟩
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl } with hf
-  have hfinj : Function.Injective f := fun a b h => by
-    apply Subtype.ext
-    apply Subtype.ext
-    exact congrArg (fun x : T => (x : G)) h
-  have hTsolv : Group.IsSolvable T := by
-    have := (solvable_prime_complement_core_characterization (H := X) Nat.prime_three).1
-    exact Group.isSolvable_of_surjective (f := (Subgroup.equivMapOfInjective
-      (aschbacherSolvableCore 3 X) X.subtype X.subtype_injective).toMonoidHom)
-      (MulEquiv.surjective _)
-  have hNsolv : Group.IsSolvable N := by
-    have := hTsolv
-    exact Group.isSolvable_of_isSolvable_injective hfinj
-  have hN3 : ¬ 3 ∣ Nat.card N := by
-    intro h3
-    apply (solvable_prime_complement_core_characterization (H := X) Nat.prime_three).2.2.1
-    have h1 := Subgroup.card_dvd_of_injective f hfinj
-    rw [hT, show Nat.card (inSubgroup (aschbacherSolvableCore 3) X) =
-      Nat.card (aschbacherSolvableCore 3 X) from
-        Subgroup.card_map_of_injective X.subtype_injective] at h1
-    exact h3.trans h1
-  have hle := (solvable_prime_complement_core_characterization (H := M) Nat.prime_three).2.2.2.1
-    N hN hNsolv hN3
-  exact ⟨⟨x, hxM⟩, hle (Subgroup.mem_subgroupOf.mpr hxX), rfl⟩
-
-omit [Finite G] in
-theorem map_conj_centralizer_singleton (g c : G) :
-    (Subgroup.centralizer ({c} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * c * g⁻¹} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y * c = c * y := (Subgroup.mem_centralizer_singleton_iff.mp hy)
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * y * g⁻¹ * (g * c * g⁻¹) = g * (y * c) * g⁻¹ := by group
-      _ = g * (c * y) * g⁻¹ := by rw [hy']
-      _ = g * c * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hx
-    have hx' : x * (g * c * g⁻¹) = (g * c * g⁻¹) * x :=
-      (Subgroup.mem_centralizer_singleton_iff.mp hx)
-    refine ⟨g⁻¹ * x * g, Subgroup.mem_centralizer_singleton_iff.mpr ?_, ?_⟩
-    · calc g⁻¹ * x * g * c = g⁻¹ * (x * (g * c * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * c * g⁻¹) * x) * g := by rw [hx']
-        _ = c * (g⁻¹ * x * g) := by group
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
-theorem mem_normalizer_zpowers_of_conj_mem {c g : G}
-    (h : g * c * g⁻¹ ∈ Subgroup.zpowers c) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  have hle : Subgroup.zpowers (g * c * g⁻¹) ≤ Subgroup.zpowers c := Subgroup.zpowers_le.mpr h
-  have hcard : Nat.card (Subgroup.zpowers (g * c * g⁻¹)) = Nat.card (Subgroup.zpowers c) := by
-    rw [Nat.card_zpowers, Nat.card_zpowers, ← MulAut.conj_apply, MulEquiv.orderOf_eq]
-  have heq : Subgroup.zpowers (g * c * g⁻¹) = Subgroup.zpowers c :=
-    Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  exact heq
 
 omit [Finite G] in
 theorem mk_mem_center_of_mem {W : Subgroup G} {w : G} (hw : w ∈ W)
@@ -120,7 +53,7 @@ theorem conj_eq_of_mk_eq {M E : Subgroup G} (hEM : E ≤ M) (hE3 : IsPGroup 3 E)
     rw [e1]
     exact Subgroup.mul_mem _ hnθ h1
   have hw : n * e * n⁻¹ * e⁻¹ = 1 := by
-    have h := inf_inSubgroup_theta_eq_bot hE3 (L := M)
+    have h := Sec6.Res611E81.inf_theta_eq_bot hE3 (L := M)
     have hmem : n * e * n⁻¹ * e⁻¹ ∈ E ⊓ inSubgroup (aschbacherSolvableCore 3) M := ⟨hw1, hw2⟩
     rw [h] at hmem
     exact Subgroup.mem_bot.mp hmem
@@ -131,15 +64,6 @@ theorem conj_eq_of_mk_eq {M E : Subgroup G} (hEM : E ≤ M) (hE3 : IsPGroup 3 E)
   rw [hb]
   calc (a : G) * e * (a : G)⁻¹ = a * (n * e * n⁻¹) * (a : G)⁻¹ := by rw [hne]
     _ = a * n * e * (a * n)⁻¹ := by group
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_three' {x : G} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 namespace DiagHyp
 
@@ -235,11 +159,11 @@ theorem exists_E81 (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) (hD : DiagHyp c 
       g ∈ inSubgroup (aschbacherSolvableCore 3) M := by
     intro g hg hgM
     rw [Sec6.theta_eq_inf_of_mem_thetaComponentsAt hL] at hg
-    exact inf_le_inSubgroup_theta hMc ⟨hg.2, hgM⟩
+    exact Sec21.Item2130Res4Proof.inf_theta_le_theta hMc ⟨hg.2, hgM⟩
   have h45L : ∀ w : G, w ^ 3 = 1 → w * c = c * w → w ∈ Subgroup.normalizer (L : Set G) := by
     intro w hw3 hwc
     exact le_normalizer_of_mem_thetaComponentsAt h45 hG hc3 hL
-      (isPGroup_zpowers_of_pow_three' hw3)
+      (isPGroup_three_zpowers hw3)
       (Subgroup.zpowers_le.mpr (Sec13.centralizer_le_normalizer_zpowers c
         (Subgroup.mem_centralizer_singleton_iff.mpr hwc))) (Subgroup.mem_zpowers w)
   obtain ⟨y, hy3, hyN, hye₀, hyact⟩ := hD.exists_y he₀ he₀c
@@ -333,7 +257,7 @@ theorem exists_E81 (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) (hD : DiagHyp c 
       exact hk.2
     have hkg : g * (y' * y₁ * y'⁻¹ * (y₁ : G)⁻¹ * c ^ (-k)) * g⁻¹ ∈
         inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({e₀} : Set G)) := by
-      rw [← map_conj_centralizer_singleton, ← map_inSubgroup_aschbacherSolvableCore_mulEquiv
+      rw [← map_centralizer_conj, ← map_inSubgroup_aschbacherSolvableCore_mulEquiv
         Nat.prime_three]
       exact ⟨_, hkC, rfl⟩
     have e2 : g * (y' * y₁ * y'⁻¹ * (y₁ : G)⁻¹ * c ^ (-k)) * g⁻¹ =
@@ -344,7 +268,7 @@ theorem exists_E81 (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) (hD : DiagHyp c 
     have hmem : (y : G) * x * (y : G)⁻¹ * x⁻¹ * e₀ ^ (-k) ∈ M :=
       M.mul_mem (M.mul_mem (M.mul_mem (M.mul_mem hyM hxM) (M.inv_mem hyM)) (M.inv_mem hxM))
         (M.zpow_mem he₀M _)
-    obtain ⟨n, hn, hne⟩ := inf_le_inSubgroup_theta hMe₀ ⟨hkg, hmem⟩
+    obtain ⟨n, hn, hne⟩ := Sec21.Item2130Res4Proof.inf_theta_le_theta hMe₀ ⟨hkg, hmem⟩
     have hn' : n = ⟨_, hmem⟩ := Subtype.ext hne
     have h2 : πM ⟨_, hmem⟩ = 1 := by
       rw [← hn', hπM, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -360,7 +284,7 @@ theorem exists_E81 (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) (hD : DiagHyp c 
   have hπE : ∀ (e : G) (he : e ∈ E), πM ⟨e, hEM he⟩ = 1 → e = 1 := by
     intro e he h1
     rw [hπM, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have h := inf_inSubgroup_theta_eq_bot hD.isPGroup (L := M)
+    have h := Sec6.Res611E81.inf_theta_eq_bot hD.isPGroup (L := M)
     have hmem : e ∈ E ⊓ inSubgroup (aschbacherSolvableCore 3) M := ⟨he, ⟨_, h1, rfl⟩⟩
     rw [h] at hmem
     exact Subgroup.mem_bot.mp hmem
@@ -430,26 +354,26 @@ theorem exists_E81 (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) (hD : DiagHyp c 
   have hScmem : ∀ g ∈ Sc, ∀ e ∈ E, g * e * g⁻¹ * e⁻¹ ∈ Subgroup.zpowers c := by
     rintro _ ⟨g, hg, rfl⟩ e he
     have h1 := (Subgroup.mem_comap.mp hg).2 ⟨e, he⟩
-    rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, Sec4.normalizerMonoidHom_apply_coe,
+    rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom,
       Subgroup.coe_inv] at h1
     exact h1
   have hTE : ∀ g ∈ E, g ∈ Sc := by
     intro g hg
     refine ⟨⟨g, Subgroup.le_normalizer hg⟩, Subgroup.mem_comap.mpr ?_, rfl⟩
     refine ⟨Subtype.ext ?_, fun a => ?_⟩
-    · rw [Sec4.normalizerMonoidHom_apply_coe]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       change g * c * g⁻¹ = c
       rw [hD.comm hg hD.mem_E, mul_inv_cancel_right]
-    · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, Sec4.normalizerMonoidHom_apply_coe,
+    · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom,
         Subgroup.coe_inv, hD.comm hg a.2, mul_inv_cancel_right, mul_inv_cancel]
       exact Subgroup.one_mem _
   have hySc : (y : G) ∈ Sc := by
     refine ⟨⟨y, hyN⟩, Subgroup.mem_comap.mpr ?_, rfl⟩
     refine ⟨Subtype.ext ?_, fun a => ?_⟩
-    · rw [Sec4.normalizerMonoidHom_apply_coe]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       change (y : G) * c * (y : G)⁻¹ = c
       rw [hyc, mul_inv_cancel_right]
-    · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, Sec4.normalizerMonoidHom_apply_coe,
+    · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom,
         Subgroup.coe_inv]
       exact hD.commutator_mem_zpowers y.2 hyN a.2
   set D := W ⊔ Subgroup.zpowers (y : G) with hDdef
@@ -557,7 +481,7 @@ theorem exists_E81 (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) (hD : DiagHyp c 
     · exact hmemF y hyM ((le_sup_left : B₂ ≤ Ft)
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers Y)))
   have hD3 : IsPGroup 3 D :=
-    IsPGroup.to_sup_of_normal_left' (hD.isPGroup.to_le hWE) (isPGroup_zpowers_of_pow_three' hy3)
+    IsPGroup.to_sup_of_normal_left' (hD.isPGroup.to_le hWE) (isPGroup_three_zpowers hy3)
       (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ hyM))
   obtain ⟨Q, hQ⟩ := (hD3.comap_subtype (K := Fhat)).exists_le_sylow
   set F := (Q : Subgroup Fhat).map Fhat.subtype with hF
@@ -567,7 +491,7 @@ theorem exists_E81 (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) (hD : DiagHyp c 
     rw [hFS.card_eq, hFhatcard]
     have h3 : ¬ 3 ∣ Nat.card θM := three_not_dvd_card_aschbacherSolvableCore
     have hθ0 : Nat.card θM ≠ 0 := Nat.card_pos.ne'
-    rw [Nat.factorization_mul hθ0 (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul hθ0 (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd h3, zero_add, show (81 : ℕ) = 3 ^ 4 by norm_num,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same]
   have hFM : F ≤ M := (Subgroup.map_subtype_le _).trans hFhatM
@@ -613,7 +537,7 @@ theorem exists_E81 (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) (hD : DiagHyp c 
     apply he₀c
     apply hD.mem_zpowers_of_thetaBarAct he₀
     rw [hyact]
-    exact conj_eq_one_of_mem_center h
+    exact LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center h
   refine ⟨F, hFe, hF81, hFN, hcF, y, hyF, hy3, hyZ, (y : G)⁻¹ * e₀,
     F.mul_mem (F.inv_mem hyF) he₀F, ?_, ?_⟩
   · have hN : (y : G)⁻¹ * e₀ ∈ Subgroup.normalizer (L : Set G) :=

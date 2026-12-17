@@ -33,7 +33,7 @@ theorem exists_conj_rootDiagUnit_normal
     rw [← rootDiagUnit_pow, ← ha]
     exact hconj
   have hap_eq : a ^ p = 1 :=
-    rootDiagUnit_injective (τ := τ) (K := L) (by rw [hdap, rootDiagUnit_one])
+    C14W1.rootDiagUnit_injective' (τ := τ) (K := L) (by rw [hdap, rootDiagUnit_one])
   have hap : ∀ i, a i ^ p = 1 := fun i => by simpa using congrFun hap_eq i
   have hζprim : IsPrimitiveRoot (ζ : L) p :=
     IsPrimitiveRoot.iff_orderOf.2 (by rw [orderOf_units]; exact hζ)

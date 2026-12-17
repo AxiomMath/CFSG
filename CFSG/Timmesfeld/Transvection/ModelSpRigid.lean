@@ -27,7 +27,7 @@ theorem map_eq_self_of_fix {G : Type*} [Group G] {H : Subgroup G} (α : MulAut G
 theorem map_conjSub_of_map_eq {G : Type*} [Group G] {H : Subgroup G} (α : MulAut G)
     (h : H.map α.toMonoidHom = H) (g : G) :
     (conjSub H g).map α.toMonoidHom = conjSub H (α g) := by
-  rw [← conjSub_map, h]
+  rw [← CaseH.conjSub_map, h]
   rfl
 
 theorem spMapTransStmt_holds (n : ℕ) (F : Type) [Field F] : SpMapTransStmt n F := by
@@ -45,16 +45,13 @@ section CharTwo
 
 variable {n : ℕ} {F : Type} [Field F] [CharP F 2]
 
-theorem spForm_comm_charTwo (u v : Fin n ⊕ Fin n → F) : spForm v u = spForm u v := by
-  rw [spForm_comm, CharTwo.neg_eq]
-
 theorem mulVec_spTrans_conj (p l : Fin n ⊕ Fin n → F) (c e : F) :
     spTrans p e *ᵥ (spTrans l c *ᵥ (spTrans p e *ᵥ p)) =
       (1 + e * (c * spForm p l * spForm p l)) • p + (c * spForm p l) • l := by
   have h1 : spTrans p e *ᵥ p = p := by
     rw [spTrans_mulVec, spForm_self, mul_zero, zero_smul, add_zero]
   have h2 : spTrans l c *ᵥ p = p + (c * spForm p l) • l := by
-    rw [spTrans_mulVec, spForm_comm_charTwo p l]
+    rw [spTrans_mulVec, RankThree.GF2n.Tim79a.tor_spForm_swap p l]
   rw [h1, h2, spTrans_mulVec, spForm_add_right, spForm_smul_right', spForm_self]
   module
 
@@ -181,7 +178,7 @@ theorem apply_eq_of_isTransGroup (had : spForm a d = 1) (hTd : IsTransGroup d Td
   ·
     obtain ⟨z, haz, hvz⟩ := exists_spForm_ne_zero_both (ne_zero_of_spForm_eq_one had) hv0
     obtain ⟨Z, hZ⟩ := exists_isTransGroup z
-    exact fixes_of_stabilizes_opposite (by rw [← spForm_comm_charTwo z v]; exact hvz) hZ hX β
+    exact fixes_of_stabilizes_opposite (by rw [← RankThree.GF2n.Tim79a.tor_spForm_swap z v]; exact hvz) hZ hX β
       (hne haz hZ) (map_eq_of_spForm_eq_zero had hTd β hβ hβd hv0 hav hX) x hx
   · exact hne hav hX x hx
 

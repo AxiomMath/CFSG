@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34Proj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,32 +41,6 @@ theorem exists_central_involution [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q
     simpa using this
   · have hc := (Subgroup.mem_center_iff.1 z.2) ⟨q, hq⟩
     exact congrArg Subtype.val hc
-
-theorem exists_mul_of_mem_sup_of_commute {P Q : Subgroup G}
-    (hcomm : ∀ p ∈ P, ∀ q ∈ Q, p * q = q * p) {v : G} (hv : v ∈ P ⊔ Q) :
-    ∃ p ∈ P, ∃ q ∈ Q, v = p * q := by
-  have hQN : Q ≤ normalizer (P : Set G) := P34.W_le_normalizer_of (fun w hw a ha => by
-    have e : w * a * w⁻¹ = a := by rw [← hcomm a ha w hw]; group
-    rw [e]; exact ha)
-  have hv' : v ∈ ((P ⊔ Q : Subgroup G) : Set G) := hv
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left P Q hQN] at hv'
-  obtain ⟨p, hp, q, hq, hpq⟩ := hv'
-  exact ⟨p, hp, q, hq, hpq.symm⟩
-
-theorem eq_of_mul_eq_of_inf_bot {P Q : Subgroup G} (hPQ : P ⊓ Q = ⊥) {p p' q q' : G} (hp : p ∈ P)
-    (hp' : p' ∈ P) (hq : q ∈ Q) (hq' : q' ∈ Q) (h : p * q = p' * q') : p = p' ∧ q = q' := by
-  have h1 : p'⁻¹ * p = q' * q⁻¹ := by
-    calc p'⁻¹ * p = p'⁻¹ * (p * q) * q⁻¹ := by group
-      _ = p'⁻¹ * (p' * q') * q⁻¹ := by rw [h]
-      _ = q' * q⁻¹ := by group
-  have hm : p'⁻¹ * p ∈ P ⊓ Q := ⟨P.mul_mem (P.inv_mem hp') hp, h1 ▸ Q.mul_mem hq' (Q.inv_mem hq)⟩
-  rw [hPQ, Subgroup.mem_bot] at hm
-  have hpp : p = p' := by
-    calc p = p' * (p'⁻¹ * p) := by group
-      _ = p' := by rw [hm, mul_one]
-  refine ⟨hpp, ?_⟩
-  rw [hpp] at h
-  exact mul_left_cancel h
 
 @[expose] def projQ (P Q V₁ : Subgroup G) (hcomm : ∀ p ∈ P, ∀ q ∈ Q, p * q = q * p) : Subgroup G where
   carrier := {q | q ∈ Q ∧ ∃ v ∈ V₁, ∃ p ∈ P, v = p * q}
@@ -113,7 +91,7 @@ theorem q_le_of_projections {P Q V₁ Mg : Subgroup G}
         _ = p' * (p * b) * a := by rw [← hcomm p hp b hbQ]
         _ = (p' * p) * (b * a) := by group
     rw [e1, e2] at hvw
-    exact (eq_of_mul_eq_of_inf_bot hPQ (P.mul_mem hp hp') (P.mul_mem hp' hp) (Q.mul_mem haQ hbQ)
+    exact (eq_of_mul_eq_of_inf_eq_bot hPQ (P.mul_mem hp hp') (P.mul_mem hp' hp) (Q.mul_mem haQ hbQ)
       (Q.mul_mem hbQ haQ) hvw).2
   have hV₀2 : ∀ a ∈ V₀, a * a = 1 := by
     rintro a ⟨haQ, v, hv, p, hp, hva⟩
@@ -124,11 +102,11 @@ theorem q_le_of_projections {P Q V₁ Mg : Subgroup G}
         _ = p * (p * a) * a := by rw [← hcomm p hp a haQ]
         _ = (p * p) * (a * a) := by group
     rw [e] at h1
-    exact (eq_of_mul_eq_of_inf_bot hPQ (P.mul_mem hp hp) P.one_mem (Q.mul_mem haQ haQ) Q.one_mem
+    exact (eq_of_mul_eq_of_inf_eq_bot hPQ (P.mul_mem hp hp) P.one_mem (Q.mul_mem haQ haQ) Q.one_mem
       (by rw [h1, one_mul])).2
   have hV₀V₁ : ∀ a ∈ V₀, ∀ v ∈ V₁, a * v = v * a := by
     rintro a haV v hv
-    obtain ⟨p, hp, q, hq, hvpq⟩ := exists_mul_of_mem_sup_of_commute hcomm (hV₁R hv)
+    obtain ⟨p, hp, q, hq, hvpq⟩ := exists_mul_of_mem_sup_of_comm hcomm (hV₁R hv)
     have hqV₀ : q ∈ V₀ := ⟨hq, v, hv, p, hp, hvpq⟩
     rw [hvpq]
     calc a * (p * q) = (a * p) * q := by group
@@ -139,7 +117,7 @@ theorem q_le_of_projections {P Q V₁ Mg : Subgroup G}
   have hcardV : Nat.card ↥V₁ ≤ Nat.card ↥V₀ := by
     have hdec : ∀ v : ↥V₁, ∃ q : ↥V₀, ∃ p ∈ P, (v : G) = p * q := by
       intro v
-      obtain ⟨p, hp, q, hq, hvpq⟩ := exists_mul_of_mem_sup_of_commute hcomm (hV₁R v.2)
+      obtain ⟨p, hp, q, hq, hvpq⟩ := exists_mul_of_mem_sup_of_comm hcomm (hV₁R v.2)
       exact ⟨⟨q, hq, v, v.2, p, hp, hvpq⟩, p, hp, hvpq⟩
     choose f hf using hdec
     refine Nat.card_le_card_of_injective f ?_
@@ -176,14 +154,14 @@ theorem q_le_of_projections {P Q V₁ Mg : Subgroup G}
       exact (hcu.zpow_right k).eq
     have huV : ∀ v ∈ V₁, u * v = v * u := by
       intro v hv
-      obtain ⟨p, hp, q, hq, hvpq⟩ := exists_mul_of_mem_sup_of_commute hcomm (hV₁R hv)
+      obtain ⟨p, hp, q, hq, hvpq⟩ := exists_mul_of_mem_sup_of_comm hcomm (hV₁R hv)
       rw [hvpq]
       calc u * (p * q) = (u * p) * q := by group
         _ = (p * u) * q := by rw [(hcomm p hp u huQ).symm]
         _ = p * (u * q) := by group
         _ = p * (q * u) := by rw [(huc q hq).symm]
         _ = p * q * u := by group
-    have hzN : zpowers u ≤ normalizer (V₀ : Set G) := P34.W_le_normalizer_of (fun w hw a ha => by
+    have hzN : zpowers u ≤ normalizer (V₀ : Set G) := W_le_normalizer_of (fun w hw a ha => by
       have e : w * a * w⁻¹ = a := by rw [← hzc a ha w hw]; group
       rw [e]; exact ha)
     have hUcoe : ((V₀ ⊔ zpowers u : Subgroup G) : Set G) = (V₀ : Set G) * (zpowers u : Set G) :=
@@ -262,7 +240,7 @@ theorem q_le_of_projections {P Q V₁ Mg : Subgroup G}
   have hv₁1 : v₁ ≠ 1 := by
     intro h
     rw [h] at hv₁
-    have := (eq_of_mul_eq_of_inf_bot hPQ hp₁ P.one_mem huQ Q.one_mem (by rw [← hv₁, mul_one])).2
+    have := (eq_of_mul_eq_of_inf_eq_bot hPQ hp₁ P.one_mem huQ Q.one_mem (by rw [← hv₁, mul_one])).2
     exact hu1 this
   intro q hq
   refine hcent v₁ hv₁V hv₁1 q ?_

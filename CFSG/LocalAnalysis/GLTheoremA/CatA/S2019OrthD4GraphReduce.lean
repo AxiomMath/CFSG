@@ -134,11 +134,6 @@ private theorem normalAut_one_sq {K : Type} [Field K] (a : Fin Tag.D4.rank → K
   rw [hsq]
   group
 
-private theorem conj_mul_eq_mul_conj {P : Type*} [Group P] (β : MulAut P) (y : P) :
-    MulAut.conj y * β = β * MulAut.conj (β⁻¹ y) :=
-  MulEquiv.ext fun x => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem exists_graph_normalForm_of_not_mem_matrixProjectiveImage (K : Type) [Field K] [Finite K]
     (q f : ℕ) (hq : q.Prime) (hK : Nat.card K = q ^ f)
     (t : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K))) (ht3 : t ^ 3 = 1)
@@ -202,7 +197,7 @@ theorem exists_graph_normalForm_of_not_mem_matrixProjectiveImage (K : Type) [Fie
       ∀ γ : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)),
         MulAut.conj y • (γ • F) = γ • F := by
     intro y γ
-    rw [← mul_smul, conj_mul_eq_mul_conj, mul_smul,
+    rw [← mul_smul, Walter.W67.JROut.conj_mul_eq, mul_smul,
       hE _ (CFSG.HardMathSupport.Timmesfeld.DefChar.Orth.inner_mem_matrixProjectiveImage _ _)]
   have hcongr_conj : ∀ x : adjointGroup Tag.D4 K, MulAut.congr Φ (MulAut.conj x) =
       MulAut.conj (Φ x) := fun x =>

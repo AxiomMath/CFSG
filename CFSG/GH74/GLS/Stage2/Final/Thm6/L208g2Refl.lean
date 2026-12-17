@@ -91,20 +91,11 @@ section PGL
 
 variable {X : Type} [Group X] {F : Type} [Field F] [Finite F]
 
-theorem isOddPrimePower_of_odd (h : Odd (Nat.card F)) : IsOddPrimePower (Nat.card F) := by
-  let : Fintype F := Fintype.ofFinite F
-  obtain ⟨p, _, n, hp, hcard⟩ := FiniteField.card' F
-  have hpodd : Odd p := h.of_dvd_nat (by
-    rw [Nat.card_eq_fintype_card, hcard]
-    exact dvd_pow_self p (by have := n.pos; omega))
-  exact ⟨p, n, hp, hpodd, by have := n.pos; omega, by
-    simpa only [Nat.card_eq_fintype_card] using hcard⟩
-
 theorem pgl2_reflection (ψ : X ≃* PGL2 F) (hodd : Odd (Nat.card F)) (hq : 3 < Nat.card F)
     {u ε : X} (hu2 : u * u = 1) (hu1 : u ≠ 1) (he2 : ε * ε = 1) (he1 : ε ≠ 1) (hne : ε ≠ u)
     (hcomm : ε * u = u * ε) {k : X} (hku : k * u = u * k) (hk : Odd (orderOf k)) :
     ε * k * ε⁻¹ = k⁻¹ := by
-  have hF := isOddPrimePower_of_odd hodd
+  have hF := RankThree.PartTwo.Sec18.isOddPrimePower189 hodd
   obtain ⟨ε₀, hε₁, hε⟩ : ∃ ε₀ : ℤ, (ε₀ = 1 ∨ ε₀ = -1) ∧ (Nat.card F : ℤ) ≡ ε₀ [ZMOD 4] := by
     obtain ⟨t, ht⟩ := hodd
     rcases Nat.even_or_odd t with ⟨s, hs⟩ | ⟨s, hs⟩

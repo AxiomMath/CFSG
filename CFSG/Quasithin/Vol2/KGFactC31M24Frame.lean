@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31M24Cases
 public import CFSG.Quasithin.Vol2.KGFactC31FrameSound
+import Certificates.Kernel.KGC31M24.Facts7216
 
 public section
 
@@ -87,9 +88,9 @@ theorem frame_cases
     rw [List.mem_reverse, mem_enumeration_iff _ c_q_check, qChain, certificate_originalSubgroup,
       qGen, ← map_genOf]
     exact ⟨q, hq, rfl⟩
-  obtain ⟨Tq, hTq, hTqq⟩ := exists_tab_of_mem (forall₂_allTables hn24 qChain) hqP
+  obtain ⟨Tq, hTq, hTqq⟩ := exists_tab_of_mem (forall₂_allTables GH74.GLS.C3.Layer1.Bk.M12.hn24 qChain) hqP
   have hcT : Rep 24 (candT k) ((c : G₀) : Equiv.Perm (Fin 24)) := rep_elt _
-  have hcinv := List.all_eq_true.mp a_candInv k (List.mem_range.mpr hk)
+  have hcinv := List.all_eq_true.mp CertificateChecks.KernelKGC31M24.candInv k (List.mem_range.mpr hk)
   have hcTi := Rep.inv_of_invOK hcT hcinv
   have hTv : Rep 24 (conjTab 24 (candT k) (invT 24 (candT k)) Tq)
       ((((MulAut.conj c).toMonoidHom q : G₀)) : Equiv.Perm (Fin 24)) :=
@@ -127,7 +128,7 @@ theorem frame_cases
     have := congrArg Subtype.val (hW w hw w' hw')
     simpa using this
   have hx7 : Rep 24 x7T ((x7 : G₀) : Equiv.Perm (Fin 24)) := rep_elt w7
-  obtain ⟨cg, hcg, hcl⟩ := closure_eq_of_frameCheck hn24 (by norm_num : 0 < 7) hchk
+  obtain ⟨cg, hcg, hcl⟩ := closure_eq_of_frameCheck GH74.GLS.C3.Layer1.Bk.M12.hn24 (by norm_num : 0 < 7) hchk
     (forall₂_frameCands hinv) hub hx7 (coe_pow_order orderOf_x7) hTmem hTv hvU' hsq hcomm
   rw [← map_sup_orbSub hUmap] at hcl
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hcg
@@ -141,7 +142,7 @@ theorem frameConj_inv :
     ∀ p ∈ fr0W ++ fr1W ++ fr2W,
       invOK 24 (wordT 24 gensT p.2) (invT 24 (wordT 24 gensT p.2)) = true := by
   intro p hp
-  exact List.all_eq_true.mp a_frameInv _ (List.mem_map.mpr ⟨p, hp, rfl⟩)
+  exact List.all_eq_true.mp CertificateChecks.KernelKGC31M24.frameInv _ (List.mem_map.mpr ⟨p, hp, rfl⟩)
 
 theorem frame_cases12
     {v : G₀}

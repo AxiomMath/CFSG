@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34Six
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,7 +51,7 @@ theorem sq_sup {Y Y' : Subgroup G} (hY : Y ∈ 𝒳) (hY' : Y' ∈ 𝒳) {u : G}
     exact ha.sq u hu
   · have hc : ∀ p ∈ pCoreOf 2 Y, ∀ q ∈ pCoreOf 2 Y', p * q = q * p := fun p hp q hq =>
       F.comm Y hY Y' hY' hne p ((pCoreOf_le_self Y) hp) q ((pCoreOf_le_self Y') hq)
-    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_of_commute hc).1 hu
+    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_mul_of_commute hc).1 hu
     have c1 := hc p hp q hq
     calc p * q * (p * q) = p * (q * p) * q := by group
       _ = p * (p * q) * q := by rw [← c1]
@@ -114,7 +116,7 @@ theorem exists_klein [Finite G] (hr : 3 ≤ Nat.card ↥𝒳) {v : G} (hvM : v �
       · have hcard : Nat.card φ.range = 4 := by
           rw [← ha₀.card]
           exact (Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv).symm
-        refine isKleinFour_of_card_four hcard ?_
+        refine isKleinFour_of_card_exp hcard ?_
         rintro _ ⟨w, rfl⟩
         have h1 := hcomm w w.2 w w.2
         show ((w : G) * (v * (w : G) * v⁻¹)) * ((w : G) * (v * (w : G) * v⁻¹)) = 1
@@ -183,7 +185,7 @@ theorem exists_klein [Finite G] (hr : 3 ≤ Nat.card ↥𝒳) {v : G} (hvM : v �
       have hle : Subgroup.zpowers c₀ ⊔ Subgroup.zpowers c₁ ≤ pCoreOf 2 Y₀ ⊔ pCoreOf 2 Y₁ :=
         sup_le_sup hz₀ hz₁
       refine ⟨Y₀, hY₀, Y₁, hY₁, hne, Subgroup.zpowers c₀ ⊔ Subgroup.zpowers c₁,
-        isKleinFour_of_card_four hcard (fun x hx => F.sq_sup hY₀ hY₁ (hle hx)), hle, ?_⟩
+        isKleinFour_of_card_exp hcard (fun x hx => F.sq_sup hY₀ hY₁ (hle hx)), hle, ?_⟩
       have hcv : ∀ c : G, v * c * v⁻¹ = c → c ∈ Subgroup.centralizer ({v} : Set G) := fun c h => by
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact (mul_inv_eq_iff_eq_mul.1 h).symm

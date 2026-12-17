@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTChainWSound
+import CFSG.Init.Core
 
 public section
 
@@ -28,10 +29,10 @@ private theorem chainW_of (hn0 : 0 < n) : ∀ (C : List Lvl) (prev : List ℕ),
     refine ⟨lvW_of hn0 h1, fun j hj e => ?_, chainW_of hn0 C _ h3⟩
     rw [P.allN_iff] at h1
     have := h1 j hj
-    rw [P.impB_iff, P.notB_iff, P.beq_iff, P.letB_eq, P.andB_iff, P.andB_iff, P.andB_iff,
-      P.allL_iff, P.beq_iff] at this
+    rw [P.impB_iff, P.notB_iff, beq_eq_true, Misc.E6Std.letB_eq', P.andB_iff, P.andB_iff, P.andB_iff,
+      P.allL_iff, beq_eq_true] at this
     obtain ⟨-, hb, hj', -⟩ := this e
-    exact ⟨fun b hb' => P.beq_iff.1 (hb b hb'), hj'⟩
+    exact ⟨fun b hb' => beq_eq_true.1 (hb b hb'), hj'⟩
 
 theorem chainW_of_ok (hn0 : 0 < n) {C : List Lvl} (hok : chainOK n C = true) : ChainW n [] C :=
   chainW_of hn0 C [] (by rw [← chainOK_eq]; exact hok)
@@ -99,7 +100,7 @@ theorem chainFrom_complete_w (hn : n ≤ 32) (f : ℕ → Bool) : ∀ {prev : Li
       (P.letB (P.mul n (P.code π) (getK lv.2.1 j)) (chainFrom n C f))) = true
     rw [P.allN_iff]
     intro j hj
-    rw [P.impB_iff, P.notB_iff, P.beq_iff, P.letB_eq]
+    rw [P.impB_iff, P.notB_iff, beq_eq_true, Misc.E6Std.letB_eq']
     intro hne
     obtain ⟨τ, hτ⟩ := (hC.1.2 j hj hne).1
     rw [← hτ, P.code_mul hn]

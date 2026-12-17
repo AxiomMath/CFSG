@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Solvable
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,22 +36,9 @@ structure Setup (M L N W Q T : Subgroup G) : Prop where
 
 variable {M L N W Q T : Subgroup G}
 
-theorem isPGroup_zpowers_of_orderOf_eq_two {a : G} (ha : orderOf a = 2) : IsPGroup 2 (zpowers a) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha, pow_one])
-
-theorem mul_self_eq_one_of_orderOf_eq_two {a : G} (ha : orderOf a = 2) : a * a = 1 := by
-  rw [← sq]
-  exact ha ▸ pow_orderOf_eq_one a
-
-theorem inv_eq_self_of_orderOf_eq_two {a : G} (ha : orderOf a = 2) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_orderOf_eq_two ha)
-
 theorem orderOf_conj_eq {a : G} (g : G) : orderOf (g⁻¹ * a * g) = orderOf a := by
   simpa [MulAut.conj_apply, mul_assoc] using
     orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective a
-
-theorem orderOf_conj_eq' {a : G} (g : G) : orderOf (g * a * g⁻¹) = orderOf a := by
-  simpa using orderOf_conj_eq (a := a) g⁻¹
 
 theorem exists_mem_conj_le [Finite G] {P K X : Subgroup G} (hP : IsSylowOf 2 P K) (hXK : X ≤ K)
     (hX : IsPGroup 2 ↥X) : ∃ k ∈ K, ∀ y ∈ X, k⁻¹ * y * k ∈ P := by
@@ -65,7 +54,7 @@ theorem exists_mem_conj_le [Finite G] {P K X : Subgroup G} (hP : IsSylowOf 2 P K
 theorem exists_conj_involution_mem [Finite G] {P K : Subgroup G} (hP : IsSylowOf 2 P K) {y : G} (hyK : y ∈ K)
     (hy : orderOf y = 2) : ∃ k ∈ K, k⁻¹ * y * k ∈ P := by
   obtain ⟨k, hk, h⟩ := exists_mem_conj_le hP (X := zpowers y) ((zpowers_le).mpr hyK)
-    (isPGroup_zpowers_of_orderOf_eq_two hy)
+    (isPGroup_zpowers_of_two hy)
   exact ⟨k, hk, h y (mem_zpowers y)⟩
 
 namespace Setup

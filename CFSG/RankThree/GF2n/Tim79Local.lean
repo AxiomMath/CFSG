@@ -143,25 +143,10 @@ theorem exists_natData [Finite G] {M V Q : Subgroup G}
   exact ⟨n, hn2, hVn, ⟨⟨φ, ψ, hφs, hφker, hcompat, hφP, hφPg, hL2, hVψ,
     H_le_normalizer_W H hgV hgQ⟩⟩⟩
 
-private theorem diagElt_pow {K : Type*} [Field K] (c : Kˣ) (m : ℕ) :
-    ARS.NaturalModule.diagElt c ^ m = ARS.NaturalModule.diagElt (c ^ m) := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, ARS.NaturalModule.diagElt_one]
-  | succ m ih => rw [pow_succ, pow_succ, ih, ARS.NaturalModule.diagElt_mul_diagElt]
-
-private theorem diagElt_injective {K : Type*} [Field K] :
-    Function.Injective (ARS.NaturalModule.diagElt : Kˣ → Matrix.SpecialLinearGroup (Fin 2) K) := by
-  intro a b hab
-  have h00 := congrArg (fun m : Matrix.SpecialLinearGroup (Fin 2) K =>
-    (m : Matrix (Fin 2) (Fin 2) K) 0 0) hab
-  simp only [ARS.NaturalModule.coe_diagElt, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.empty_val', Matrix.cons_val_fin_one] at h00
-  exact Units.ext h00
-
 private theorem orderOf_diagElt {K : Type*} [Field K] (c : Kˣ) :
     orderOf (ARS.NaturalModule.diagElt c) = orderOf c :=
   orderOf_eq_orderOf_iff.mpr fun m => by
-    rw [diagElt_pow, ← ARS.NaturalModule.diagElt_one (K := K), diagElt_injective.eq_iff]
+    rw [Stroth80.LBFrame.pow_diagElt, ← ARS.NaturalModule.diagElt_one (K := K), CGT.PushingUpLit.BHS.NatSL2.diagElt_injective.eq_iff]
 
 namespace NatData
 
@@ -223,7 +208,7 @@ private theorem gam_surj (s : GaloisField 2 n) : ∃ a ∈ V, N.gam a = s := by
   rw [hw]
   rfl
 
-private theorem coord_zero_of_mem_U
+public theorem coord_zero_of_mem_U
     (hUc : ∀ q ∈ conjSubgroup g Q, ∀ u ∈ conjSubgroup g V, q * u = u * q)
     (w : ↥(V ⊔ conjSubgroup g V)) (hw : (w : G) ∈ conjSubgroup g V) :
     Multiplicative.toAdd (N.ψ w) 0 = 0 := by
@@ -266,7 +251,7 @@ private theorem mem_U_iff [Finite G] (hVn : Nat.card V = 2 ^ n) (hn : n ≠ 0)
     exact congrArg (fun x : ↥(V ⊔ conjSubgroup g V) => (x : G)) (hext ⟨a, hUW a.2⟩ ⟨b, hUW b.2⟩
       (N.coord_zero_of_mem_U hUc _ a.2) (N.coord_zero_of_mem_U hUc _ b.2) hab)
   have hcard : Nat.card (conjSubgroup g V) = Nat.card (GaloisField 2 n) := by
-    rw [card_conjSubgroup, hVn, GaloisField.card 2 n hn]
+    rw [Stroth80.natCard_conjSubgroup, hVn, GaloisField.card 2 n hn]
   have hf_bij : Function.Bijective f := hf_inj.bijective_of_nat_card_le hcard.ge
   obtain ⟨u, hu⟩ := hf_bij.2 (Multiplicative.toAdd (N.ψ w) 1)
   have h1 : (⟨u, hUW u.2⟩ : ↥(V ⊔ conjSubgroup g V)) = w :=
@@ -468,7 +453,7 @@ private theorem exists_torus [Finite G] {M : Subgroup G}
       Nat.mul_div_cancel _ (by positivity)]
   set a : (GaloisField 2 n)ˣ := c ^ 2 ^ b with ha
   have hτ'φ : N.φ τ' = ARS.NaturalModule.diagElt a := by
-    rw [hτ', map_pow, hz, ha, diagElt_pow]
+    rw [hτ', map_pow, hz, ha, Stroth80.LBFrame.pow_diagElt]
   have hcop : Nat.Coprime (2 ^ b) (2 ^ n - 1) :=
     Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hodd)
   have haord : orderOf (a : GaloisField 2 n) = 2 ^ n - 1 := by

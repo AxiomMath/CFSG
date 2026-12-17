@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.Tri.ASegFactsLocal
 public import CFSG.Monster.GMS.Coxeter
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,8 +21,8 @@ theorem s4_identities {x u v : G} (hx : x * x = 1) (hu : u * u = 1) (hv : v * v 
     (x * (u * v)) ^ 2 * (u * v) = x * (u * v) * x ∧
     (x * (u * v)) ^ 2 = (x * u * x) * (u * v) * (x * u * x) ∧
     (x * u * x) * (x * u * x) = 1 := by
-  have bu := braid_of_cube hx hu hxu
-  have bv := braid_of_cube hx hv hxv
+  have bu := braid_of_pow_three hx hu hxu
+  have bv := braid_of_pow_three hx hv hxv
   have hvu : v * u = u * v := huv.symm
   have huvu : u * v * u = v := by rw [huv, mul_assoc, hu, mul_one]
   have e0 : x * (u * v) * x * (u * v) = x * u * (v * x * v) * u := by
@@ -78,14 +80,14 @@ theorem exists_adj_of_s4 (ha : orderOf a = 2) {x u v m : ConjVert a}
     (hxu : ((x : G) * u) ^ 3 = 1) (hxv : ((x : G) * v) ^ 3 = 1) (huv : (u : G) * v = v * u)
     (hm : (m : G) = (u : G) * v) :
     ∃ c : ConjVert a, (twoAGraph a).Adj x c ∧ (twoAGraph a).Adj c m := by
-  have hxx := S36Lines.sq_eq_one_of_isConj ha x.2
-  have huu := S36Lines.sq_eq_one_of_isConj ha u.2
-  have hvv := S36Lines.sq_eq_one_of_isConj ha v.2
+  have hxx := S365.sq_of_isConj_a ha x.2
+  have huu := S365.sq_of_isConj_a ha u.2
+  have hvv := S365.sq_of_isConj_a ha v.2
   obtain ⟨hww, h2, h3, h4, hpp⟩ := s4_identities hxx huu hvv hxu hxv huv
   have hwa : IsConj a ((u : G) * v) := by rw [← hm]; exact m.2
-  have hxi := inv_eq_self_of_mul_self' hxx
-  have hwi := inv_eq_self_of_mul_self' hww
-  have hpi := inv_eq_self_of_mul_self' hpp
+  have hxi := inv_eq_of_sq hxx
+  have hwi := inv_eq_of_sq hww
+  have hpi := inv_eq_of_sq hpp
   have hca : IsConj a (((x : G) * ((u : G) * v)) ^ 2) := by
     rw [h4]
     have := isConj_conj hwa ((x : G) * u * x)
@@ -97,14 +99,14 @@ theorem exists_adj_of_s4 (ha : orderOf a = 2) {x u v m : ConjVert a}
       rwa [hwi] at this
     refine adj_of_conj (p := x) (q := ⟨_, hca⟩) (fun e => ?_) hxc
     have e' : (x : G) = ((x : G) * ((u : G) * v)) ^ 2 := e
-    exact S36Lines.ne_one_of_isConj ha hxc (by rw [← e']; exact hxx)
+    exact S365.ne_one_of_isConj_a ha hxc (by rw [← e']; exact hxx)
   · have hcm : IsConj a (((x : G) * ((u : G) * v)) ^ 2 * (m : G)) := by
       rw [hm, h3]
       have := isConj_conj hwa x
       rwa [hxi] at this
     refine adj_of_conj (p := ⟨_, hca⟩) (q := m) (fun e => ?_) hcm
     have e' : ((x : G) * ((u : G) * v)) ^ 2 = (m : G) := e
-    refine S36Lines.ne_one_of_isConj ha hcm ?_
+    refine S365.ne_one_of_isConj_a ha hcm ?_
     rw [e', hm]
     exact hww
 

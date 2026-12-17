@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S143UC
 public import CFSG.Quasithin.EmptyFaithful.S143UA
 public import CFSG.Quasithin.EmptyFaithful.S143TA
 public import CFSG.Quasithin.EmptyFaithful.S143UB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,9 +21,6 @@ namespace S143
 @[expose] def IsZ4StarSL23 (P : Type*) [Group P] : Prop :=
   Nat.card P = 48 ∧ ∃ A B : Subgroup P, IsCommutingGeneration A B ∧ Nat.card A = 4 ∧ IsCyclic A ∧
     Nonempty (B ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 3))
-
-theorem sl3_central_sq : ∀ M : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3),
-    (∀ N : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3), M * N = N * M) → M * M = 1 := by decide
 
 section Generic
 
@@ -178,7 +177,7 @@ theorem isZ4StarSL23_centralizer_oTwoUpper (hΓ : Subgroup.centralizer (A : Set 
   have hncP : (⟨u₀, hu₀U⟩ : ↥(uOfL22 T M)) ∉ Subgroup.center ↥(uOfL22 T M) := fun h =>
     hu₀nc (mem_centerOf_iff_mem_center.mpr ⟨hu₀U, h⟩)
   have hord4 : orderOf u₀ = 4 := by
-    refine orderOf_eq_four_of_sq (by rw [hu₀z]; exact hz1) ?_
+    refine orderOf_eq_four_of_mul_self (by rw [hu₀z]; exact hz1) ?_
     rw [hu₀z]
     exact (dd_facts hd4).1
   have key : ∀ d' : Q8SqData ↥(uOfL22 T M), (⟨u₀, hu₀U⟩ : ↥(uOfL22 T M)) ∈ d'.A →

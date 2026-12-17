@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLGrSp
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLGrPerm
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthThree
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -133,13 +134,13 @@ theorem eq_one_orth_three (h3 : Nat.card K = 3) (hn3 : 3 ≤ n) (hn4 : n ≤ 4)
     (fun x hx => by
       have := hnorm had x hx
       rwa [hcomm₂] at this)
-    (fun x hx h => eq_one_of_commute_sign_three h3 hn3 hn4 hw.1 (odd_orderOf_of_mem hRodd hx)
+    (fun x hx h => eq_one_of_commute_sign_three h3 hn3 hn4 hw.1 (SectionRank.OddCover.odd_orderOf_of_mem hRodd hx)
       (hRi x hx) had h)
-    (fun x hx h => eq_one_of_commute_sign_three h3 hn3 hn4 hw.1 (odd_orderOf_of_mem hRodd hx)
+    (fun x hx h => eq_one_of_commute_sign_three h3 hn3 hn4 hw.1 (SectionRank.OddCover.odd_orderOf_of_mem hRodd hx)
       (hRi x hx) hbd h)
     (fun x hx h => by
       rw [h12] at h
-      exact eq_one_of_commute_sign_three h3 hn3 hn4 hw.1 (odd_orderOf_of_mem hRodd hx)
+      exact eq_one_of_commute_sign_three h3 hn3 hn4 hw.1 (SectionRank.OddCover.odd_orderOf_of_mem hRodd hx)
         (hRi x hx) hab h)
   intro r hr
   rw [hRb] at hr

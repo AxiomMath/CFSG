@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.BinaryRank
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneFlagLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -11,12 +13,6 @@ open CFSG.Open
 open CFSG.PreuniquenessRankFour.Helpers (faithful_binary_elementary_linear_action_dimension_bound)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-private theorem add_self_two (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-private theorem neg_eq_self_two (v : V) : -v = v :=
-  neg_eq_iff_add_eq_zero.2 (add_self_two v)
 
 section Form
 
@@ -93,7 +89,7 @@ theorem false_of_isotropic_invariant [Finite V] {E : Type*} [CommGroup E] [Finit
       have h1 := hfix _ (hstep x hfix v)
       rw [map_sub] at h1
       have h2 : ρ x (ρ x v) = (ρ x v - v) + ρ x v := by rw [← h1]; abel
-      rw [h2, sub_add_eq_add_sub, add_self_two, zero_sub, neg_eq_self_two]
+      rw [h2, sub_add_eq_add_sub, f2_add_self, zero_sub, neg_eq_self']
     have h3 : ∀ v, ρ x (ρ x (ρ x v)) = v := fun v => by
       have : ρ x ^ 3 = 1 := by rw [← map_pow, hpow, map_one]
       have h := congrArg (fun φ : V ≃ₗ[ZMod 2] V => φ v) this

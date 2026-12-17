@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415JX
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415KA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -10,15 +12,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 open CFSG Subgroup CFSG.ABGLocalTools HarrisEnd
 
 namespace L415
-
-theorem mem_sup_of_commute {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  obtain ⟨-, hset⟩ := GroupTheory.card_sup_mul_card_inf_of_commute A B hc
-  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [hset] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
 
 theorem exists_B₀_of {X : Type} [Group X] [Finite X] {β t z₁ z : X}
     {Kb₁ Kb₂ : Subgroup (MBar β)} (htM : t ∈ centralizer ({β} : Set X)) (ht2 : t * t = 1)
@@ -238,7 +231,7 @@ theorem exists_B₀_of {X : Type} [Group X] [Finite X] {β t z₁ z : X}
     have hgen : ∀ y ∈ W, y * v₁ * y⁻¹ ∈ B₀ ∧ y * v₂ * y⁻¹ ∈ B₀ := by
       intro y hyW
       by_cases hyz : y * z₁ = z₁ * y
-      · exact ⟨mem_sup_left (hW₀v₁ y hyW hyz), mem_sup_right (hW₀v₂ y hyW hyz)⟩
+      · exact ⟨Subgroup.mem_sup_left (hW₀v₁ y hyW hyz), Subgroup.mem_sup_right (hW₀v₂ y hyW hyz)⟩
       · have hyt := hmul y hyW hyz
         have hytW : y * t ∈ W := mul_mem hyW htW
         have h1 : y * v₁ * y⁻¹ = (y * t) * v₂ * (y * t)⁻¹ := by
@@ -248,7 +241,7 @@ theorem exists_B₀_of {X : Type} [Group X] [Finite X] {β t z₁ z : X}
         have h2 : y * v₂ * y⁻¹ = (y * t) * v₁ * (y * t)⁻¹ := by
           rw [hv₂def, mul_inv_rev, hti]
           group
-        exact ⟨h1 ▸ mem_sup_right (hW₀v₂ _ hytW hyt), h2 ▸ mem_sup_left (hW₀v₁ _ hytW hyt)⟩
+        exact ⟨h1 ▸ Subgroup.mem_sup_right (hW₀v₂ _ hytW hyt), h2 ▸ Subgroup.mem_sup_left (hW₀v₁ _ hytW hyt)⟩
     intro y hyW x hx
     obtain ⟨a, b, rfl⟩ := hmemB₀ x hx
     have h1 : y * (v₁ ^ a * v₂ ^ b) * y⁻¹ = (y * v₁ * y⁻¹) ^ a * (y * v₂ * y⁻¹) ^ b := by
@@ -284,20 +277,20 @@ theorem exists_B₀_of {X : Type} [Group X] [Finite X] {β t z₁ z : X}
       simp only [zpow_ofNat] at this
       rw [← hv₂2, ← hv₁2]
       exact this
-    rcases mem_zpowers_two hz₁2' ha with rfl | rfl <;>
-      rcases mem_zpowers_two hz₂2' hb with rfl | rfl <;> simp [hz₁₂]
+    rcases mem_zpowers_involution hz₁2' ha with rfl | rfl <;>
+      rcases mem_zpowers_involution hz₂2' hb with rfl | rfl <;> simp [hz₁₂]
   have hmemZ : ∀ x ∈ Z, x = 1 ∨ x = z₁ ∨ x = t * z₁ * t⁻¹ ∨ x = z := by
     intro x hx
     obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcZ hx
-    rcases mem_zpowers_two hz₁2' ha with rfl | rfl <;>
-      rcases mem_zpowers_two hz₂2' hb with rfl | rfl <;> simp [hzz]
+    rcases mem_zpowers_involution hz₁2' ha with rfl | rfl <;>
+      rcases mem_zpowers_involution hz₂2' hb with rfl | rfl <;> simp [hzz]
   have hZB₀ : Z ≤ B₀ := sup_le
-    (zpowers_le.mpr (hv₁2 ▸ pow_mem (mem_sup_left (mem_zpowers v₁)) 2))
-    (zpowers_le.mpr (hv₂2 ▸ pow_mem (mem_sup_right (mem_zpowers v₂)) 2))
+    (zpowers_le.mpr (hv₁2 ▸ pow_mem (Subgroup.mem_sup_left (mem_zpowers v₁)) 2))
+    (zpowers_le.mpr (hv₂2 ▸ pow_mem (Subgroup.mem_sup_right (mem_zpowers v₂)) 2))
   have hZ4 : Nat.card Z = 4 := by
     obtain ⟨hB₁c, hB₁2⟩ := elem_zpowers hz₁2'
     have hz₂B₁ : t * z₁ * t⁻¹ ∉ zpowers z₁ := fun h1 => by
-      rcases mem_zpowers_two hz₁2' h1 with h2 | h2
+      rcases mem_zpowers_involution hz₁2' h1 with h2 | h2
       · have h3 : z₁ = 1 := by
           calc z₁ = t⁻¹ * (t * z₁ * t⁻¹) * t := by group
             _ = 1 := by rw [h2]; group
@@ -333,15 +326,15 @@ theorem exists_B₀_of {X : Type} [Group X] [Finite X] {β t z₁ z : X}
       (pow_mem (zpow_mem (mem_zpowers v₂) b) 2) h1
     have h5 := hsq _ (zpow_mem (mem_zpowers v₁) a) h3
     have h6 := hsq₂ _ (zpow_mem (mem_zpowers v₂) b) h4
-    exact mul_mem (h5.elim (fun h => h ▸ one_mem _) (fun h => h ▸ mem_sup_left (mem_zpowers _)))
-      (h6.elim (fun h => h ▸ one_mem _) (fun h => h ▸ mem_sup_right (mem_zpowers _)))
+    exact mul_mem (h5.elim (fun h => h ▸ one_mem _) (fun h => h ▸ Subgroup.mem_sup_left (mem_zpowers _)))
+      (h6.elim (fun h => h ▸ one_mem _) (fun h => h ▸ Subgroup.mem_sup_right (mem_zpowers _)))
   have hZsq : ∀ x ∈ Z, ∃ y ∈ B₀, y ^ 2 = x := by
     intro x hx
     rcases hmemZ x hx with h | h | h | h <;> rw [h]
     · exact ⟨1, one_mem _, one_pow 2⟩
-    · exact ⟨v₁, mem_sup_left (mem_zpowers _), hv₁2⟩
-    · exact ⟨v₂, mem_sup_right (mem_zpowers _), hv₂2⟩
-    · refine ⟨v₁ * v₂, mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _)), ?_⟩
+    · exact ⟨v₁, Subgroup.mem_sup_left (mem_zpowers _), hv₁2⟩
+    · exact ⟨v₂, Subgroup.mem_sup_right (mem_zpowers _), hv₂2⟩
+    · refine ⟨v₁ * v₂, mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _)), ?_⟩
       have h1 := hcomm₁₂ 1 1
       simp only [zpow_one] at h1
       calc (v₁ * v₂) ^ 2 = v₁ * (v₂ * v₁) * v₂ := by rw [sq]; group

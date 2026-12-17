@@ -1,18 +1,12 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.GroupTheory
-
-theorem isPGroup_zpowers_of_pow_three {C : Type*} [Group C] {p : C} (h : p ^ 3 = 1) :
-    IsPGroup 3 ↥(Subgroup.zpowers p) := by
-  rintro ⟨_, m, rfl⟩
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
 
 theorem card_le_of_sylow_conj {C : Type*} [Group C] [Finite C] {p₁ p₂ : C} (h1 : p₁ ^ 3 = 1)
     (h2 : p₂ ^ 3 = 1) (hc : p₁ * p₂ = p₂ * p₁) (P : Sylow 3 C) (A : Subgroup C)
@@ -24,8 +18,8 @@ theorem card_le_of_sylow_conj {C : Type*} [Group C] [Finite C] {p₁ p₂ : C} (
     Nat.card ↥A ≤ n + 1 := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hz1 := isPGroup_zpowers_of_pow_three h1
-  have hz2 := isPGroup_zpowers_of_pow_three h2
+  have hz1 := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three h1
+  have hz2 := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three h2
   have hnorm : Subgroup.zpowers p₁ ≤ Subgroup.normalizer (Subgroup.zpowers p₂ : Set C) := by
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
     rw [Subgroup.zpowers_le]

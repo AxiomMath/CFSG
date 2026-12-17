@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx37
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic8
 public import CFSG.LieType.Multipliers.KernelStructure
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx29
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -243,9 +245,9 @@ theorem conjHom_ker_iff (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_re
       have := hSg.2.2.1
       exact this ▸ Subgroup.mem_sup_right x.2
     have hxA := hs.cent_N_A hII hq hrec hk hxN hc
-    obtain ⟨c, hc', a', ha', hca⟩ := Basic.mem_sup_of_le_normalizer' (A := zpowers (h ^ 3))
+    obtain ⟨c, hc', a', ha', hca⟩ := mem_sup_of_normalizer (A := zpowers (h ^ 3))
       (B := Aof S K₁ W₂ h)
-      (Basic.le_normalizer_of_commute' (fun a ha b hb => by
+      (le_normalizer_of_elementwise_commute (fun a ha b hb => by
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact (hcen a ha j).symm))
       (sup_comm (Aof S K₁ W₂ h) (zpowers (h ^ 3)) ▸ hxA)

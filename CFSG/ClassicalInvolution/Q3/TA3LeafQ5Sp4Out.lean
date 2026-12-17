@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalTwE6Comm
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,17 +16,6 @@ namespace CFSG.ClassicalInvolution.Q3.TA3.Q5Sp4
 open CFSG CFSG.ClassicalInvolution CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher QuaternionGroup
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem eq_of_ne_one_of_card_dvd_two {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card Q ∣ 2)
-    {x y : Q} (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  by_contra hxy
-  have hinj : Function.Injective (![1, x, y] : Fin 3 → Q) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-  have h3 := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin] at h3
-  have := Nat.le_of_dvd (by norm_num) hQ
-  omega
 
 variable {K : Type} [Field K] [Finite K]
 
@@ -56,7 +46,7 @@ theorem conj_mul_inv_mem_inner (h2 : (2 : K) ≠ 0) (x : MulAut (StatedProj (Sta
   have hcard2 : Nat.card (D ⧸ I.subgroupOf D) ∣ 2 := by
     rw [← Subgroup.index_eq_card]
     exact hdvd.trans (Nat.gcd_dvd_left 2 _)
-  have key := eq_of_ne_one_of_card_dvd_two hcard2
+  have key := eq_of_card_dvd_two hcard2
     (x := QuotientGroup.mk (⟨x * d * x⁻¹, hxD⟩ : D)) (y := QuotientGroup.mk (⟨d, hd⟩ : D))
     (fun h => hxdI (Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h)))
     (fun h => hdI (Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h)))

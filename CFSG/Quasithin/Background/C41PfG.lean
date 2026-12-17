@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.C41PfF
 import CFSG.Quasithin.EmptyFaithful.SzC4S8Nat
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -50,11 +53,11 @@ theorem isSolvable_of_isParabolic2_168 {Y : Type} [Group Y] [Finite Y] {L P : Su
   rw [hdiv] at hc21
   simp only [Finset.mem_insert, Finset.mem_singleton] at hc21
   rcases hc21 with rfl | rfl | rfl | rfl
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 3) (b := 0) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 0) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hc]; norm_num)
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 3) (b := 1) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 1) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hc]; norm_num)
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 3) (b := 1) Nat.prime_two (by norm_num : (7 :
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 1) Nat.prime_two (by norm_num : (7 :
       ℕ).Prime) (by norm_num) (by rw [hc]; norm_num)
   · exact absurd rfl hlt
 
@@ -67,7 +70,7 @@ theorem isSolvable_of_isParabolic2_360 {Y : Type} [Group Y] [Finite Y] {L P : Su
     by_contra hlt
     push Not at hlt
     have htop : P.subgroupOf L = ⊤ := by
-      apply SmithC27.eq_top_of_not_dvd_factorial_index
+      apply eq_top_of_not_dvd_factorial_index
       rw [hL]
       interval_cases h : (P.subgroupOf L).index <;> decide
     apply hne
@@ -87,11 +90,11 @@ theorem isSolvable_of_isParabolic2_360 {Y : Type} [Group Y] [Finite Y] {L P : Su
   rw [hdiv] at hc45
   simp only [Finset.mem_insert, Finset.mem_singleton] at hc45
   rcases hc45 with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 3) (b := 0) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 0) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hc]; norm_num)
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 3) (b := 1) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 1) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hc]; norm_num)
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 3) (b := 1) Nat.prime_two (by norm_num : (5 :
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 1) Nat.prime_two (by norm_num : (5 :
       ℕ).Prime) (by norm_num) (by rw [hc]; norm_num)
   all_goals exfalso; omega
 
@@ -154,11 +157,6 @@ theorem map_oTwoZIn_eq_one {K : Subgroup G} {X : Type*} [Group X] (α : ↥K →
   exact Subgroup.mem_bot.mp hc
 
 omit [Finite G] in
-theorem conjAct_eq_one_iff' {V : Subgroup G} (g : ↥(Subgroup.normalizer (V : Set G))) :
-    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
-  A4.conjAct_eq_one_iff
-
-omit [Finite G] in
 theorem nonempty_autOn_equiv {K V : Subgroup G} (hKN : K ≤ Subgroup.normalizer (V : Set G))
     {X : Type*} [Group X] (α : ↥K →* X) (hα : Function.Surjective α)
     (hker : ∀ k : ↥K, α k = 1 ↔ (k : G) ∈ Subgroup.centralizer (V : Set G)) :
@@ -175,24 +173,13 @@ theorem nonempty_autOn_equiv {K V : Subgroup G} (hKN : K ≤ Subgroup.normalizer
     constructor
     · intro h
       have h' : conjAct V (Subgroup.inclusion hKN k) = 1 := congrArg Subtype.val h
-      exact (conjAct_eq_one_iff' _).mp h'
+      exact (a6br_conjAct_eq_one_iff _).mp h'
     · intro h
       apply Subtype.ext
-      exact (conjAct_eq_one_iff' (Subgroup.inclusion hKN k)).mpr h
+      exact (a6br_conjAct_eq_one_iff (Subgroup.inclusion hKN k)).mpr h
   exact ⟨(QuotientGroup.quotientKerEquivOfSurjective φ hφ).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq hk).trans
       (QuotientGroup.quotientKerEquivOfSurjective α hα))⟩
-
-theorem pCoreOf_le_centralizer {R K : Subgroup G} (hRN : R ≤ Subgroup.normalizer (K : Set G)) :
-    pCoreOf 2 K ≤ Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) : Set G) := by
-  have hle : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ R) := by
-    refine le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K).trans le_sup_left) ?_
-      (pCoreOf_isPGroup 2 K)
-    exact sup_le (le_normalizer_pCoreOf 2 K) (hRN.trans (normalizer_le_normalizer_pCoreOf 2 K))
-  intro q hq
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  exact (mem_centralizer_of_mem_omegaOneCenterOf hv (hle hq)).symm
 
 theorem map_eq_one_iff_mem_centralizer {R K : Subgroup G}
     (hRN : R ≤ Subgroup.normalizer (K : Set G))
@@ -209,12 +196,6 @@ theorem map_eq_one_iff_mem_centralizer {R K : Subgroup G}
     exact pCoreOf_le_centralizer hRN hkO
   · intro hk
     exact map_oTwoZIn_eq_one α hα hker hZ (inf_centralizer_le_oTwoZIn h1 ⟨k.2, hk⟩)
-
-omit [Finite G] in
-theorem le_normalizer_omegaOneCenter (K R : Subgroup G) :
-    K ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) : Set G) :=
-  le_sup_left.trans ((le_normalizer_pCoreOf 2 (K ⊔ R)).trans
-    (normalizer_le_normalizer_omegaOneCenterOf _))
 
 end Core
 
@@ -237,7 +218,7 @@ theorem eq_bot_of_alt_transposition {R M K P : Subgroup G}
     (hPK : P ≤ K) (hPM : P ≤ M) (hPp : ⁅P, P⁆ = P) : P = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set V := omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) with hV
-  have hKN : K ≤ Subgroup.normalizer (V : Set G) := le_normalizer_omegaOneCenter K R
+  have hKN : K ≤ Subgroup.normalizer (V : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup K R
   have hPN : P ≤ Subgroup.normalizer (V : Set G) := hPK.trans hKN
   have hZ : Subgroup.center (alternatingGroup (Fin n)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp; omega)
@@ -257,7 +238,7 @@ theorem eq_bot_of_alt_transposition {R M K P : Subgroup G}
           (⟨t, htV⟩ : ↥(Subgroup.normalizer (V : Set G))) * ⟨p, hPN hp⟩ *
             (⟨t, htV⟩ : ↥(Subgroup.normalizer (V : Set G)))⁻¹ *
             (⟨p, hPN hp⟩ : ↥(Subgroup.normalizer (V : Set G)))⁻¹ := rfl
-      refine (conjAct_eq_one_iff' ⟨t * p * t⁻¹ * p⁻¹, hxN⟩).mp ?_
+      refine (a6br_conjAct_eq_one_iff ⟨t * p * t⁻¹ * p⁻¹, hxN⟩).mp ?_
       rw [e, map_mul, map_mul, map_mul, map_inv, map_inv, hc1]
       group
     have h1' : α ⟨t * p * t⁻¹ * p⁻¹, hxK⟩ = 1 :=
@@ -292,17 +273,17 @@ theorem eq_bot_of_alt_transposition {R M K P : Subgroup G}
       rw [Fintype.card_subtype_compl, Fintype.card_coe, Finset.card_pair hab, Fintype.card_fin]
     rw [ht, hf] at hcard
     interval_cases n
-    · exact isSolvable_of_card_eq_pow_mul_pow (a := 2) (b := 1) Nat.prime_two Nat.prime_three
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 2) (b := 1) Nat.prime_two Nat.prime_three
         (by norm_num) (by rw [hcard]; decide)
-    · exact isSolvable_of_card_eq_pow_mul_pow (a := 4) (b := 1) Nat.prime_two Nat.prime_three
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 4) (b := 1) Nat.prime_two Nat.prime_three
         (by norm_num) (by rw [hcard]; decide)
   have hYs : Group.IsSolvable ↥Y :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hYle)
       (Subgroup.inclusion_injective hYle)
   have hYp : ⁅Y, Y⁆ = Y := by
     rw [hY, ← Subgroup.map_commutator, ← Subgroup.map_commutator,
-      commutator_subgroupOf hPK hPK, hPp]
-  have hY1 := eq_bot_of_perfect_of_isSolvable hYp hYs
+      c23ne_subgroupOf_commutator hPK hPK, hPp]
+  have hY1 := AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hYp hYs
   have hPO : P ≤ pCoreOf 2 K := by
     intro p hp
     have hmem : ((α ⟨p, hPK hp⟩ : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)) ∈ Y :=
@@ -315,7 +296,7 @@ theorem eq_bot_of_alt_transposition {R M K P : Subgroup G}
   have hPs : Group.IsSolvable ↥P := by
     have := ((pCoreOf_isPGroup 2 K).to_le hPO).isNilpotent
     infer_instance
-  exact eq_bot_of_perfect_of_isSolvable hPp hPs
+  exact AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hPp hPs
 
 theorem isSolvable_of_c27A6 {R M K : Subgroup G} (hRN : R ≤ Subgroup.normalizer (K : Set G))
     (h1 : SmithC27.C27One R K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))))
@@ -326,7 +307,7 @@ theorem isSolvable_of_c27A6 {R M K : Subgroup G} (hRN : R ≤ Subgroup.normalize
   obtain ⟨-, α, hα, hker, -⟩ := hK
   have hZ : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp)
-  obtain ⟨e⟩ := nonempty_autOn_equiv (le_normalizer_omegaOneCenter K R) α hα
+  obtain ⟨e⟩ := nonempty_autOn_equiv (H13.Sec77.le_normalizer_omegaOneCenterOf_sup K R) α hα
     (map_eq_one_iff_mem_centralizer hRN h1 α hα hker hZ)
   have hcard : Nat.card ↥(autOn K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)))) = 360 := by
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
@@ -336,17 +317,13 @@ theorem isSolvable_of_c27A6 {R M K : Subgroup G} (hRN : R ≤ Subgroup.normalize
   have : IsSimpleGroup ↥(autOn K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)))) := e.isSimpleGroup
   exact isSolvable_of_isParabolic2_360 hmax.1 hmax.2.1 hcard
 
-theorem card_statedSL_three_of_card_two {F : Type} [Field F] [Fintype F]
-    (hF : Fintype.card F = 2) : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) = 168 :=
-  CFSG.Quasithin.SzC4S8.card_statedSL_three_eq_168 hF
-
 theorem isSolvable_of_c27SL3_two {K V M : Subgroup G} {F : Type} [Field F] [Fintype F]
     (hF : Fintype.card F = 2)
     (e : ↥(autOn K V) ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F))
     (hmax : IsMaxParabolic2 (autOn K V) (autOn (M ⊓ K) V)) :
     Group.IsSolvable ↥(autOn (M ⊓ K) V) := by
   have hcard : Nat.card ↥(autOn K V) = 168 := by
-    rw [Nat.card_congr e.toEquiv, card_statedSL_three_of_card_two hF]
+    rw [Nat.card_congr e.toEquiv, SzC4S8.card_statedSL_three_eq_168 hF]
   exact isSolvable_of_isParabolic2_168 hmax.1 hmax.2.1 hcard
 
 end Cases

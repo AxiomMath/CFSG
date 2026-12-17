@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C41PfA
 public import CFSG.Quasithin.Background.C24PfF
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -79,7 +80,7 @@ theorem asc24Two_of_hypC28 (h82 : Asc82Thm2)
     H.mul_mem (H.mul_mem (hRH hr) (hKH hk)) (H.inv_mem (hRH hr))) hRH
   have hYN : conjClosure L M ≤ Subgroup.normalizer (Y : Set G) := by
     intro m hm
-    refine C22Pf.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     have hle : Y ≤ Y.comap (MulAut.conj m).toMonoidHom := by
       refine sup_le (conjClosure_le fun r hr k hk => ?_) fun r hr => ?_
       · show m * (r * k * r⁻¹) * m⁻¹ ∈ Y

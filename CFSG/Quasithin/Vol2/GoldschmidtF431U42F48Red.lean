@@ -74,6 +74,6 @@ theorem plain_half'
   let e2 : ↥u42Setting.N ≃* u42Setting.ι.G0 :=
     (MulEquiv.subgroupCongr N_eq_top).trans Subgroup.topEquiv
   let e3 : G ≃* Y := (e.trans (MulEquiv.ofBijective ν hbij).symm).trans (e2.trans eG.symm)
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e3.symm lieModel_Y
+  exact LieModel.of_mulEquiv e3.symm lieModel_Y
 
 end CFSG.Quasithin.H13.F431.U42

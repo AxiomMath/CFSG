@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeReturnSpecs
 import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplit
 import CFSG.LocalAnalysis.StandardType.GGSixRCKC1Helpers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,25 +23,6 @@ theorem rootGroup_isPGroup_of_standardReturnAt
   · have h := CFSG.StandardType.RCKC1.rckGH_ggU_ggRootSub_isPGroup t n g ht hadm.2.1 γ hγ 1
     exact h.to_le fun x hx => ⟨x, ⟨x, hx, by simp⟩, rfl⟩
   · exact CFSG.StandardType.RCKC1.rckGH_triD4_rootGroup_isPGroup F σ g htri hγ
-
-private lemma d4_eq_one_of_odd_order_of_pow_two
-    {H : Type*} [Group H] {c : H} {k : ℕ}
-    (hodd : Odd (orderOf c)) (hpow : c ^ 2 ^ k = 1) : c = 1 := by
-  have hdvd : orderOf c ∣ 2 ^ k := orderOf_dvd_iff_pow_eq_one.mpr hpow
-  have hcop : Nat.Coprime (orderOf c) (2 ^ k) := hodd.coprime_two_right.pow_right k
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop hdvd)
-
-private lemma d4_eq_of_mul_inv_mem_center_of_pow_two
-    {H : Type*} [Group H] {y₁ y₂ : H} {k : ℕ}
-    (hc : y₁ * y₂⁻¹ ∈ Subgroup.center H) (hodd : Odd (orderOf (y₁ * y₂⁻¹)))
-    (h₁ : y₁ ^ 2 ^ k = 1) (h₂ : y₂ ^ 2 ^ k = 1) : y₁ = y₂ := by
-  have hcent : Commute (y₁ * y₂⁻¹) y₂ := (Subgroup.mem_center_iff.mp hc y₂).symm
-  have hceq : (y₁ * y₂⁻¹) * y₂ = y₁ := by group
-  have hpow : (y₁ * y₂⁻¹) ^ 2 ^ k = 1 := by
-    have h : ((y₁ * y₂⁻¹) * y₂) ^ 2 ^ k = 1 := by rw [hceq, h₁]
-    rw [hcent.mul_pow (2 ^ k), h₂, mul_one] at h
-    exact h
-  exact mul_inv_eq_one.mp (d4_eq_one_of_odd_order_of_pow_two hodd hpow)
 
 theorem rckPinnedOfFrameCover_holds :
     RCKPinnedOfFrameCover := by
@@ -183,7 +165,7 @@ theorem rckPinnedOfFrameCover_holds :
         exact orderOf_injective (MulAut.conj hh).toMonoidHom (MulAut.conj hh).injective z
       _ = 2 ^ k := hzord
   have hfinal : y₁ = y₂ :=
-    d4_eq_of_mul_inv_mem_center_of_pow_two hcZ hcodd hy₁pow hy₂pow
+    rckRet_eq_of_central_odd hcZ hcodd hy₁pow hy₂pow
   calc (b * ((α u : ↥K) : X))⁻¹ * ((α z : ↥K) : X) * (b * ((α u : ↥K) : X))
       = (y₁ : X) := hy₁X.symm
     _ = (y₂ : X) := by rw [hfinal]

@@ -22,7 +22,7 @@ theorem gl5_facts : a5 ^ 3 = 1 ∧ b5 ^ 3 = 1 ∧ a5 * b5 = b5 * a5 ∧ a5 ≠ 1
 
 theorem gl5_e9 : CFSG.Assembly.IsElemAbelian 3 E9 ∧ Nat.card E9 = 9 := by
   obtain ⟨ha3, hb3, hab, ha1, hb1, hba, hbai⟩ := gl5_facts
-  exact e9_of_commute ha3 ha1 hb3 hab (not_mem_zpowers_of_ne ha3 hb1 hba hbai)
+  exact e9_of_commute ha3 ha1 hb3 hab (Sporadic.Recognition.LyonsSims.notMem_zpowers ha3 hb1 hba hbai)
 
 theorem mem_E9_gl5 {x : GL (Fin 5) (ZMod 2)} (hx : x ∈ E9) :
     ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ x = a5 ^ i * b5 ^ j := by
@@ -56,7 +56,7 @@ theorem gl5_move (s : GL (Fin 5) (ZMod 2)) (hs : s ∈ E9) (hs1 : s ≠ 1) :
       r5 * t * r5⁻¹ ≠ 1 → r5 * t * r5⁻¹ ≠ t → r5 * t * r5⁻¹ ≠ t⁻¹ →
       r5 ∉ Subgroup.normalizer
         ((Subgroup.zpowers t : Subgroup (GL (Fin 5) (ZMod 2))) : Set (GL (Fin 5) (ZMod 2))) :=
-    fun t ht h1 h2 h3 => not_mem_normalizer_of_conj (not_mem_zpowers_of_ne ht h1 h2 h3)
+    fun t ht h1 h2 h3 => not_mem_normalizer_of_conj (Sporadic.Recognition.LyonsSims.notMem_zpowers ht h1 h2 h3)
   refine ⟨r5, rN5.2, ?_⟩
   interval_cases i <;> interval_cases j
   · exact absurd (by decide +kernel) hs1
@@ -82,10 +82,6 @@ theorem rankTwo_gl5 : RankTwoData (GL (Fin 5) (ZMod 2)) := by
   calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) this
     _ = 9 := by norm_num
 
-theorem card_gl5 : Nat.card (GL (Fin 5) (ZMod 2)) = 9999360 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
-
 theorem l52_orderChecks :
     (∀ q, 2 ≤ q → q ^ 3 ∣ 9999360 →
       9999360 * Nat.gcd 3 (q - 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1))) ∧
@@ -102,7 +98,7 @@ theorem rowOf427_l52
     : RowOf427 (projSL 5 (GaloisField 2 1)) := by
   have : Finite (projSL 5 (GaloisField 2 1)) := Finite.of_equiv _ gl5EquivProjSL.toEquiv
   have hcard : Nat.card (projSL 5 (GaloisField 2 1)) = 9999360 := by
-    rw [← Nat.card_congr gl5EquivProjSL.toEquiv, card_gl5]
+    rw [← Nat.card_congr gl5EquivProjSL.toEquiv, natCard_GL_five]
   refine rowOf427_of_e9Move ?_ (RankTwoData.of_mulEquiv gl5EquivProjSL.symm rankTwo_gl5)
     (fun S _ _ ⟨e⟩ => e9Move_gl5.of_mulEquiv (e.trans gl5EquivProjSL.symm))
     (by rw [hcard]; norm_num)

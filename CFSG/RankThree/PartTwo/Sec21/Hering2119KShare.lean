@@ -5,6 +5,11 @@ import all CFSG.RankThree.PartTwo.Sec21.Hering2119SShareK
 import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End9ProofShare
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -52,7 +57,7 @@ theorem hP'NQ : Q ⊔ D ≤ NQ Q d := by
         _ = d * q := by rw [this]
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact h.hT.hDc u hu d h.hT.hdD
-  apply mem_normalizer_zpowers_of_mem
+  apply mem_normalizer_zpowers
   have := Subgroup.mem_centralizer_singleton_iff.mp hc
   have e1 : p * d * p⁻¹ = d := by rw [this]; group
   rw [e1]; exact Subgroup.mem_zpowers d
@@ -97,7 +102,7 @@ theorem Mg_pow {n : ℕ} : Mg d a₀ a₁ f₀ f₁ (x ^ n) = (Mg d a₀ a₁ f�
 theorem P_eq {P : Subgroup G} (hP : IsSylowOf 3 P Y) (hQP : Q ≤ P)
     (hD : D = CFSG.Open.thompsonSubgroup P) : P = Q ⊔ D := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hle : Q ⊔ D ≤ P := sup_le hQP (hD ▸ Item2119End8Proof.thompsonSubgroup_le P)
+  have hle : Q ⊔ D ≤ P := sup_le hQP (hD ▸ AGLEmbedding.thompsonSubgroup_le_self P)
   exact h.hT.sylow_P'.eq_of_le hle hP.le hP.isPGroup
 
 end LineSetup
@@ -211,7 +216,7 @@ def Tsub {A Q : Subgroup G} {d a₀ a₁ f₀ f₁ : G} (hS : SympBasis A Q d a�
         _ = (Mg d a₀ a₁ f₀ f₁ n⁻¹ * Mg d a₀ a₁ f₀ f₁ n).mulVec (Phi d a₀ a₁ f₀ f₁ b) := by
             rw [Matrix.mulVec_mulVec]
         _ = Phi d a₀ a₁ f₀ f₁ b := by rw [e1, Matrix.one_mulVec]
-    · have hq' : n⁻¹ * q * n⁻¹⁻¹ ∈ Q := CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hn'.1 hq
+    · have hq' : n⁻¹ * q * n⁻¹⁻¹ ∈ Q := conj_mem_of_mem_normalizer' hn'.1 hq
       obtain ⟨b, hbW, hb⟩ := hn2 _ hq'
       rw [← hS.Mg_apply hn.1 (NQ_conj_d hn) hq'] at hb
       have e : n * (n⁻¹ * q * n⁻¹⁻¹) * n⁻¹ = q := by group
@@ -258,7 +263,7 @@ theorem Tsub_conj {n : G} (hn : n ∈ Tsub hS W hWQ) (hdW : d ∈ W) {q : G} (hq
   obtain ⟨b, hbW, hb⟩ := hn.2.2 q hq
   have hbQ := hWQ hbW
   have hz : (q * b)⁻¹ * (n * q * n⁻¹) ∈ Subgroup.zpowers d := by
-    refine hS.Phi_eq (Q.mul_mem hq hbQ) (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hn.1.1 hq) ?_
+    refine hS.Phi_eq (Q.mul_mem hq hbQ) (conj_mem_of_mem_normalizer' hn.1.1 hq) ?_
     rw [hS.Phi_mul hq hbQ, ← hb, hS.Mg_apply hn.1.1 (NQ_conj_d hn.1) hq]
   have hcm := hS.hC.hcm b hbQ q hq
   have hzd : Subgroup.zpowers d ≤ W := Subgroup.zpowers_le.mpr hdW
@@ -278,7 +283,7 @@ theorem Tsub_conj {n : G} (hn : n ∈ Tsub hS W hWQ) (hdW : d ∈ W) {q : G} (hq
 theorem Tsub_fixW {n : G} (hn : n ∈ Tsub hS W hWQ) {m : G} (hm : m ∈ W) :
     m⁻¹ * (n * m * n⁻¹) ∈ Subgroup.zpowers d := by
   rw [mem_Tsub] at hn
-  refine hS.Phi_eq (hWQ hm) (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hn.1.1 (hWQ hm)) ?_
+  refine hS.Phi_eq (hWQ hm) (conj_mem_of_mem_normalizer' hn.1.1 (hWQ hm)) ?_
   rw [hS.Mg_apply hn.1.1 (NQ_conj_d hn.1) (hWQ hm)]
   exact (hn.2.1 m hm).symm
 
@@ -306,7 +311,7 @@ theorem D_le_Tsub {W : Subgroup G} (hW : D ⊓ Q = W) (hWQ : W ≤ Q) : D ≤ Ts
       have : n * q * n⁻¹ * q⁻¹ = n * (q * n⁻¹ * q⁻¹) := by group
       rw [this]; exact D.mul_mem hn hqn
     have hbQ : n * q * n⁻¹ * q⁻¹ ∈ Q :=
-      Q.mul_mem (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hnNQ.1 hq) (Q.inv_mem hq)
+      Q.mul_mem (conj_mem_of_mem_normalizer' hnNQ.1 hq) (Q.inv_mem hq)
     have hbW : n * q * n⁻¹ * q⁻¹ ∈ W := by rw [← hW]; exact ⟨hbD, hbQ⟩
     refine ⟨_, hbW, ?_⟩
     have e1 : n * q * n⁻¹ = (n * q * n⁻¹ * q⁻¹) * q := by group
@@ -347,10 +352,10 @@ theorem construct_y {A Q D D' M M' Y Y' : Subgroup G} {d a₀ a₁ f₀ f₁ e t
   have hHT : (Q ⊔ D) ⊔ Subgroup.zpowers x' ≤ Tsub hS W hWQ :=
     sup_le (sup_le hQT hDT) (Subgroup.zpowers_le.mpr (hD'T h'.hxD))
   have hZ3 : IsPGroup 3 (Subgroup.zpowers x') :=
-    isPGroup_zpowers_of_pow (n := 1) (by simpa using h'.hx3)
-  obtain ⟨R, hR, hPR⟩ := exists_sylowOf_ge hP3
+    a6vi_isPGroup_zpowers (e := 1) (by simpa using h'.hx3)
+  obtain ⟨R, hR, hPR⟩ := Sec13.F135Last.exists_sylowOf_ge hP3
     (le_sup_left : Q ⊔ D ≤ (Q ⊔ D) ⊔ Subgroup.zpowers x')
-  obtain ⟨R₂, hR₂, hZR₂⟩ := exists_sylowOf_ge hZ3
+  obtain ⟨R₂, hR₂, hZR₂⟩ := Sec13.F135Last.exists_sylowOf_ge hZ3
     (le_sup_right : Subgroup.zpowers x' ≤ (Q ⊔ D) ⊔ Subgroup.zpowers x')
   obtain ⟨g, hgH, hg⟩ := hR.exists_mem_conj hR₂
   have hgT : g ∈ Tsub hS W hWQ := hHT hgH
@@ -418,12 +423,12 @@ theorem construct_y {A Q D D' M M' Y Y' : Subgroup G} {d a₀ a₁ f₀ f₁ e t
     have hcQ : ∀ q ∈ Q, c * q * c⁻¹ = q := by
       intro q hq
       set q₁ := (y * z)⁻¹ * q * (y * z)⁻¹⁻¹ with hq₁
-      have hq₁Q : q₁ ∈ Q := CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hyzN hq
+      have hq₁Q : q₁ ∈ Q := conj_mem_of_mem_normalizer' hyzN hq
       have e : c * q * c⁻¹ = z * y * q₁ * (z * y)⁻¹ := by rw [hq₁, hc]; group
       rw [e, hcommQ q₁ hq₁Q, hq₁]; group
     have hcN : c ∈ Subgroup.normalizer (Q : Set G) :=
       Subgroup.mem_normalizer_fintype fun q hq => by rw [hcQ q hq]; exact hq
-    have hcNQ : c ∈ NQ Q d := ⟨hcN, mem_normalizer_zpowers_of_mem (by
+    have hcNQ : c ∈ NQ Q d := ⟨hcN, mem_normalizer_zpowers (by
       rw [hcQ d hS.hdQ]; exact Subgroup.mem_zpowers d)⟩
     have hMc : Mg d a₀ a₁ f₀ f₁ c = 1 := by
       apply matrix_eq_of_mulVec
@@ -564,10 +569,10 @@ theorem item2119EndShare_of_k (hK : Item2119EndShareK) : Item2119EndShare := by
     have ha₀3 : Nat.card (Subgroup.zpowers a₀) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime (hAe.2 a₀ ha₀) ha₀1]
     have hnorm : Subgroup.zpowers d ≤ Subgroup.normalizer (Subgroup.zpowers a₀ : Set G) :=
-      Subgroup.zpowers_le.mpr (mem_normalizer_zpowers_of_mem (g := d) (d := a₀) (by
+      Subgroup.zpowers_le.mpr (mem_normalizer_zpowers (g := d) (d := a₀) (by
         have : d * a₀ * d⁻¹ = a₀ := by rw [hAc d hdA a₀ ha₀]; group
         rw [this]; exact Subgroup.mem_zpowers a₀))
-    have hm := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hnorm
+    have hm := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [ha₀3, hd3] at hm
     have hpos : 1 ≤ Nat.card (Subgroup.zpowers a₀ ⊓ Subgroup.zpowers d : Subgroup G) :=
       Nat.card_pos
@@ -616,7 +621,7 @@ theorem item2119EndShare_of_k (hK : Item2119EndShareK) : Item2119EndShare := by
         ∀ κ ∈ NQ Q d, Mg d a₀ a₁ f₀ f₁ κ = 1 → ∀ y ∈ y2128Of (Lf (e i)) (F (e i)) Q,
           κ * y * κ⁻¹ ∈ y2128Of (Lf (e i)) (F (e i)) Q := by
     intro i
-    obtain ⟨P, hP, hQP⟩ := exists_sylowOf_ge hQ.1.isPGroup
+    obtain ⟨P, hP, hQP⟩ := Sec13.F135Last.exists_sylowOf_ge hQ.1.isPGroup
       (le_sup_right : Q ≤ y2128Of (Lf (e i)) (F (e i)) Q)
     obtain ⟨t₀, t, x, hLS, hKY⟩ := stage_line hE h23 h24 hLf h26 hF h27 hQ hQX h28 hL hS (hei i)
       (hed i) hP

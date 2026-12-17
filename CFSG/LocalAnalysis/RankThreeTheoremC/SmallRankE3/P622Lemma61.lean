@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P5IiiPx
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,21 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma p622_relIndex_inf_map_conj {P C : Subgroup G} {g : G} (hg : g ∈ P) :
-    (P ⊓ C.map (MulAut.conj g).toMonoidHom).relIndex (C.map (MulAut.conj g).toMonoidHom) =
-      (P ⊓ C).relIndex C := by
-  have hP : P.map (MulAut.conj g).toMonoidHom = P :=
-    mem_normalizer_iff_map_conj_eq.mp (le_normalizer hg)
-  calc (P ⊓ C.map (MulAut.conj g).toMonoidHom).relIndex (C.map (MulAut.conj g).toMonoidHom)
-      = (P.map (MulAut.conj g).toMonoidHom ⊓ C.map (MulAut.conj g).toMonoidHom).relIndex
-          (C.map (MulAut.conj g).toMonoidHom) := by rw [hP]
-    _ = ((P ⊓ C).map (MulAut.conj g).toMonoidHom).relIndex (C.map (MulAut.conj g).toMonoidHom) := by
-        rw [map_inf_eq P C (MulAut.conj g).toMonoidHom (MulAut.conj g).injective]
-    _ = (P ⊓ C).relIndex C :=
-        relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom) _ _
-          (MulAut.conj g).injective
 
 theorem p622_smallRankPoint_of_mem_plane (hS : Setting G) {p : ℕ} {P : Sylow p G}
     {M : Subgroup G} (hsit : SmallRankSituation G p P M) {x z : G} (hx : SmallRankPoint P M x)
@@ -67,7 +53,7 @@ theorem p622_smallRankPoint_of_mem_plane (hS : Setting G) {p : ℕ} {P : Sylow p
     show ¬ p ∣ ((P : Subgroup G) ⊓ (centralizer ({x} : Set G)).map
       (MulAut.conj g).toMonoidHom).relIndex ((centralizer ({x} : Set G)).map
         (MulAut.conj g).toMonoidHom)
-    rw [p622_relIndex_inf_map_conj hgP]
+    rw [relIndex_inf_map_conj hgP]
     exact hrel
 
 theorem p622_conj_mem_zpowers (hS : Setting G) {p : ℕ} {P : Sylow p G} {M : Subgroup G}

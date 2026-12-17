@@ -25,8 +25,8 @@ theorem u81_eq_of_mul_mul_eq {Q : Type*} [Group Q] {X Y Z : Subgroup Q} (hXY : X
         _ = (x' * y')⁻¹ * (x * y * z) * z⁻¹ := by rw [h]
         _ = (x' * y')⁻¹ * (x * y) := by group
     rw [e]
-    exact (X ⊔ Y).mul_mem ((X ⊔ Y).inv_mem ((X ⊔ Y).mul_mem (mem_sup_left hx') (mem_sup_right hy')))
-      ((X ⊔ Y).mul_mem (mem_sup_left hx) (mem_sup_right hy))
+    exact (X ⊔ Y).mul_mem ((X ⊔ Y).inv_mem ((X ⊔ Y).mul_mem (Subgroup.mem_sup_left hx') (Subgroup.mem_sup_right hy')))
+      ((X ⊔ Y).mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy))
   rw [hXYZ, Subgroup.mem_bot, mul_inv_eq_one] at hz1
   subst hz1
   have h2 : x * y = x' * y' := mul_right_cancel h
@@ -180,7 +180,7 @@ theorem u81_exists_basis (u : U4X D L K n)
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hBp
   have hcard : Nat.card ↥B ≤ Nat.card (Fin 3 → ZMod (2 ^ n - 1)) := by
     rw [hk, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
-    exact Nat.pow_le_pow_right hr.pos ((UC6S846.le_pRank' hr hBM hBel hk).trans hr3)
+    exact Nat.pow_le_pow_right hr.pos ((GLTheoremA.S11.y10xE_le_pRank hr hBM hBel hk).trans hr3)
   have hφ : Function.Injective fun a : Fin 3 → ZMod (2 ^ n - 1) => (⟨u81Coord b a, hcm a⟩ : ↥B) :=
     fun a a' h => hinj a a' (congrArg Subtype.val h)
   have hbij := hφ.bijective_of_nat_card_le hcard

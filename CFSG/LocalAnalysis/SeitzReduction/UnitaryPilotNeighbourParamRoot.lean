@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotBLiftSetting
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalCore
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8Field
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -21,12 +23,6 @@ section FieldRow
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {n : ℕ}
-
-theorem mulAut_congr_trans {A B C : Type*} [Group A] [Group B] [Group C] (e₁ : A ≃* B)
-    (e₂ : B ≃* C) (τ : MulAut A) :
-    MulAut.congr (e₁.trans e₂) τ = MulAut.congr e₂ (MulAut.congr e₁ τ) := by
-  ext x
-  rfl
 
 theorem nonempty_graphFieldNeighbourParam_of_fieldRow (e : L ≃* unitaryPSU h n) (hn : 6 ≤ n)
     (hnf : (n, f) ≠ (6, 1)) {t : G} (htL : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2)
@@ -89,7 +85,7 @@ theorem nonempty_graphFieldNeighbourParam_of_fieldRow (e : L ≃* unitaryPSU h n
   set r : K' ≃+* K := FiniteField.ringEquivOfCardEq hcardKK with hr
   set ψ₀ : Kc ≃* LinearFlag.projectiveSL (n - 2) K := eK.trans (projectiveSLCongr r) with hψ₀def
   have hψ₀ : MulAut.congr ψ₀ (Kc.normalizerMonoidHom ⟨s, hsN⟩) = graphFieldAut h (n - 2) := by
-    rw [hψ₀def, mulAut_congr_trans, heK, congr_projectiveSLCongr_eq_graphFieldAut h r hφ]
+    rw [hψ₀def, congr_trans_apply, heK, congr_projectiveSLCongr_eq_graphFieldAut h r hφ]
   have hne : Db ≠ ⊥ := ne_bot_of_isQuasisimple hcomp.2.2
   obtain ⟨ε, hεinj, hεrange, hεapp⟩ := exists_unitaryPSU_embedding e hab eN (by omega) hne hZ hDK
   have hDs : Db ≤ centralizer ({s} : Set _) := hcomp.1

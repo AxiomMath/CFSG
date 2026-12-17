@@ -93,7 +93,7 @@ theorem step155W315P_of
     have hRW : R ≤ Subgroup.normalizer (W : Set G) := hRP.trans hf.p_le_normalizer_w
     have hAR : A ≤ Subgroup.normalizer (R : Set G) := by
       rw [hRdef, hE.eq_rq]
-      exact (Sec14.le_normalizer_sup (mem_scriptQ_iff.mp hf.mem_p).2.1 hf.mem_x4.1.2).trans
+      exact (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (mem_scriptQ_iff.mp hf.mem_p).2.1 hf.mem_x4.1.2).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
     have hAF : A ∈ partTwoF G := h.toSec13Data.mem_partTwoF
     have hW2 : CFSG.Open.pCoreOf 2 W ≠ ⊥ := hW0.2.2

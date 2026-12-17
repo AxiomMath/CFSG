@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeField
 public import CFSG.RankThree.PartTwo.Sec8.Item83ProofDistinct
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofOuterPair
 public import CFSG.LieType.Chevalley.ExactG2FiniteOrder
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -15,12 +17,6 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 
 namespace Item8KFacts2Proof
 
-theorem padicValNat_two_pow_mul_odd' {a r : ℕ} (hr : Odd r) : padicValNat 2 (2 ^ a * r) = a := by
-  rw [Nat.padicValNat_def, Nat.multiplicity_mul (p := 2) (pow_ne_zero _ (by norm_num)) hr.pos.ne',
-    Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hr)
-      (even_iff_two_dvd.mpr h2)), add_zero]
-
 
 theorem padicValNat_card_reeGamma {k : ℕ} {Kf : Type} [Field Kf] [Finite Kf]
     [CharP Kf ReeTag.F4.prime] (hKf : Nat.card Kf = 2 ^ (2 * k + 1)) :
@@ -29,7 +25,7 @@ theorem padicValNat_card_reeGamma {k : ℕ} {Kf : Type} [Field Kf] [Finite Kf]
   obtain ⟨r, hr, hr'⟩ := KFacts.exists_two_part_ree (q := 2 ^ (2 * k + 1)) (f := 2 * k + 1) rfl
     (by omega)
   rw [hr']
-  exact padicValNat_two_pow_mul_odd' hr
+  exact CFSG.padicValNat_two_pow_mul_odd hr
 
 theorem not_isList_of_ree
     {X : Type} [Group X] {k n : ℕ}
@@ -54,7 +50,7 @@ theorem not_isList_of_ree
     have hcard' : Nat.card X = 2 ^ (3 * n * 6) * r := by rw [hcard, hr, mul_assoc, ← pow_mul]
     have h2 : padicValNat 2 (Nat.card X) = 3 * n * 6 := by
       rw [hcard']
-      exact padicValNat_two_pow_mul_odd' (hr ▸ hodd)
+      exact CFSG.padicValNat_two_pow_mul_odd (hr ▸ hodd)
     omega
   · obtain ⟨K, _, _, hK, ⟨f⟩⟩ := h
     have h2 := Item82Proof.padicValNat_card_statedSU_three (m := 3 * n) (by omega) hK
@@ -69,7 +65,7 @@ theorem not_isList_of_ree
         (Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num))
     have h2 : padicValNat 2 (Nat.card X) = 3 * n * 4 := by
       rw [hcard]
-      exact padicValNat_two_pow_mul_odd' hodd
+      exact CFSG.padicValNat_two_pow_mul_odd hodd
     omega
 
 end Item8KFacts2Proof
@@ -101,7 +97,7 @@ theorem kF84FieldReeStd_holds :
     rcases h.inducesStdKind with hk' | hk'
     · exact KFacts.InducesStdKind.inducesOuterTheta L hk' (by decide)
     · exact KFacts.InducesStdKind.inducesOuterTheta L hk' (by decide)
-  exact inducesStdKind_field_of_ree ((Item87Proof.residual_le _).trans inf_le_left)
+  exact inducesStdKind_field_of_ree ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left)
     h.a_mem_normalizer (Item86ResProof.mem_normalizer_residual_of_data83 h hd) ha3 hout hk hKf'
     e hKbar
 
@@ -148,7 +144,7 @@ theorem kF84FieldRee_holds :
         (Subgroup.mem_normalizer_iff.mp haC y)]
     exact CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
       _ haLb
-  exact inducesStdKind_field_of_ree ((Item87Proof.residual_le _).trans inf_le_left)
+  exact inducesStdKind_field_of_ree ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left)
     h.a_mem_normalizer haK ha3 hout hk₁ hKf e hKbar
 
 end CFSG.RankThree.PartTwo.Sec8

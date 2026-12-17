@@ -212,7 +212,7 @@ theorem sigma0_ok : validA 513 sigma0 = true ∧
   simp only [bAnd_iff] at hf
   rw [hs, hg, b0, b1, eqPow (by norm_num) (by norm_num), eqPow (by norm_num) (by norm_num),
     eqPow (by norm_num) (by norm_num), eqPow (by norm_num) (by norm_num),
-    CFSG.KC.Misc.PairCount.unpack_get (by norm_num), CFSG.KC.Misc.PairCount.unpack_get (by norm_num)]
+    SporSch.unpack_getT (by norm_num), SporSch.unpack_getT (by norm_num)]
   exact ⟨validA_of (pPF (by norm_num) (by norm_num)), sift2_of s2.1, pw'.2.2.1, pw'.2.2.2.1,
     Nat.eq_of_beq_eq_true hf.1, Nat.eq_of_beq_eq_true hf.2.1, by norm_num, cent2, pw'.2.2.2.2.1,
     pw'.2.2.2.2.2.1⟩
@@ -225,7 +225,7 @@ theorem y9_ok : validA 513 y9 = true ∧ siftA 513 (rawLevels 513 strong1 base1)
   have hf := fixes
   simp only [bAnd_iff] at hf
   rw [hy, b0, eqPow (by norm_num) (by norm_num), eqPow (by norm_num) (by norm_num),
-    CFSG.KC.Misc.PairCount.unpack_get (by norm_num)]
+    SporSch.unpack_getT (by norm_num)]
   exact ⟨validA_of (pPF (by norm_num) (by norm_num)), sift1_of s1.2.1, pw'.2.2.2.2.2.2.1,
     pw'.2.2.2.2.2.2.2.1, Nat.eq_of_beq_eq_true hf.2.2⟩
 
@@ -238,11 +238,10 @@ theorem x7_ok : validA 513 x7 = true ∧ siftA 513 (rawLevels 513 strong1 base1)
     pw'.2.2.2.2.2.2.2.2.2, ?_⟩
   rw [← fix7]
   exact congrArg List.length (List.filter_congr fun p hp => by
-    rw [CFSG.KC.Misc.PairCount.unpack_get (List.mem_range.1 hp)])
+    rw [SporSch.unpack_getT (List.mem_range.1 hp)])
 
 open CFSG.RankThree.PartTwo.Sec4.Item434U38 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
   CFSG.RankThree.Native CFSG.RankThree.PartOne CFSG.Monster.B.Mathieu in
-open Certificates in
 theorem facts :
     (rawChainOK 513 (strong1.extract 0 9) strong1 base1 words1 1 = true ∧
       rawOrbitSizes 513 strong1 base1 = [513, 512, 378]) ∧

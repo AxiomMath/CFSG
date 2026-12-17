@@ -30,11 +30,6 @@ theorem Theta_permAct (e : V₁.carrier ≃+ V4)
   apply e.injective
   rw [e.apply_symm_apply, he, e.apply_symm_apply]
 
-theorem Theta_permAct' (e : V₁.carrier ≃+ V4)
-    (he : ∀ (g : ↥(alternatingGroup (Fin 6))) m, e (V₁.ρ g m) = ρk k g (e m)) :
-    ∀ (g : ↥(alternatingGroup (Fin 6))) (u : V₁.carrier → ZMod 2),
-      permAct (Mk k) g (Theta e u) = Theta e (permAct V₁ g u) := Theta_permAct e he
-
 theorem Theta_permCore (e : V₁.carrier ≃+ V4)
     (_he : ∀ (g : ↥(alternatingGroup (Fin 6))) m, e (V₁.ρ g m) = ρk k g (e m)) :
     (Theta e).mapAddSubgroup (permCore V₁) = permCore (Mk k) := by
@@ -83,7 +78,7 @@ include he
 theorem Theta_jradPow (n : ℕ) :
     (Theta e).mapAddSubgroup (jradPow (permAct V₁) n (permCore V₁)) =
       jradPow (permAct (Mk k)) n (permCore (Mk k)) := by
-  have h := jradPow_map (Theta e) (Theta_permAct' e he) n (N := permCore V₁)
+  have h := jradPow_map (Theta e) (CFSG.Quasithin.ShultG53.Theta_permAct e he) n (N := permCore V₁)
   rw [Theta_permCore e he] at h
   exact h.symm
 
@@ -103,7 +98,7 @@ theorem part2_of_iso : Part2 V₁ := by
       ((hpow 5 le_rfl).trans ((Nk_five k).trans (OrderIso.map_bot _).symm))
   · have h := (chain_isTop k n hn).isMaxInvSub
     rw [← hpow n hn.le, ← hpow (n + 1) hn] at h
-    exact (isMaxInvSub_map_iff (Theta e) (Theta_permAct' e he)).mp h
+    exact (isMaxInvSub_map_iff (Theta e) (CFSG.Quasithin.ShultG53.Theta_permAct e he)).mp h
 
 variable (B : LinearMap.BilinForm (ZMod 2) V₁.carrier)
   (hB : ∀ x y : V4, B (e.symm x) (e.symm y) = B0 x y)

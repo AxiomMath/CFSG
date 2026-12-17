@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 import CFSG.LocalAnalysis.UniquenessCase.UCR638
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -61,7 +62,7 @@ theorem uc22ine229_l34_three_comm {M Y N B : Subgroup G} (hYM : Y ≤ M)
     (Subgroup.mem_normalizer_iff.1 (hnorm hgM) y).1 hy
   have hc : (g : G)⁻¹ * ((g : G) * ρ * (g : G)⁻¹ * ((g : G) * y * (g : G)⁻¹) *
       ((g : G) * ρ * (g : G)⁻¹)⁻¹ * ((g : G) * y * (g : G)⁻¹)⁻¹) * (g : G)⁻¹⁻¹ ∈ pCoreOf 2 M :=
-    (Subgroup.mem_normalizer_iff.1 (UC6S846.normalizer_le_normalizer_pCoreOf M
+    (Subgroup.mem_normalizer_iff.1 (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf M
       (Subgroup.le_normalizer (M.inv_mem hgM))) _).1 (hBY _ hb _ hy')
   have heq : ρ * y * ρ⁻¹ * y⁻¹ = (g : G)⁻¹ * ((g : G) * ρ * (g : G)⁻¹ * ((g : G) * y * (g : G)⁻¹) *
       ((g : G) * ρ * (g : G)⁻¹)⁻¹ * ((g : G) * y * (g : G)⁻¹)⁻¹) * (g : G)⁻¹⁻¹ := by group

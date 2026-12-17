@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviSUOdd
 import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviBorel
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwoSU
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_lastNode_decomposition_su (hn4 : 4 ≤ n) {k : Fin (n / 2)}
       have := Subgroup.orderOf_dvd_natCard ((rankOne (rootDatum hF n).rootGroup i).map π')
         ⟨a * b, habL, rfl⟩
       rwa [hord] at this
-    have hp := commutator_eq_self_of_isPerfect (su_short_isPerfect hF hshort)
+    have hp := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hF hshort)
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1
       (hperf _ (Subgroup.map_le_iff_le_comap.2 hLi) (by rw [← Subgroup.map_commutator, hp])) hdvd
   have hAne : J.comap π' ≠ borel (rootDatum hF n) (levelTorus (unitaryInvolution F 2 1)) := by

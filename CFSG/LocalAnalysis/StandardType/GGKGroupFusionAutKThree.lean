@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionAutKAssembly
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerAction
 import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicThreeFamilies
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Models.Blueprint
 
 public section
 
@@ -13,17 +16,13 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.RankThree.PartOne.OutStructure
   CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial
 open scoped Pointwise
 
-theorem ggOutPNice_PSL_two_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Type} [Group X]
-    {ℓ f : ℕ} (hℓ2 : ℓ ≠ 2) (h : StatedClassicalModel X .PSL 2 ℓ f) : OutPNice p X :=
-  CFSG.LocalAnalysis.RankThreeTheoremC.outPNice_PSL_two_odd_of_ne_two hp hp2 hℓ2 h
-
 theorem ggLieOutRankTwoAt_A_one (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.A 1 q).Valid) : GGLieOutRankTwoAt ⟨.A 1 q, hv⟩ := by
   refine ggLieOutRankTwoAt_of_char (TauCeti.LieTypeIndex.characteristic_A 1 q) fun hp2 => ?_
-  have hm := ggStatedClassicalModel_of_lieModel (Or.inl rfl)
+  have hm := HardMathSupport.Timmesfeld.FieldBonus.statedClassicalModel_of_lieModel (Or.inl rfl)
     (CFSG.Models.lieModel_A (G := (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group) 1 q hv
       (MulEquiv.refl _))
-  exact (ggOutPNice_PSL_two_odd q.prime_p hp2 hp2 hm).toChain
+  exact (LocalAnalysis.RankThreeTheoremC.outPNice_PSL_two_odd_of_ne_two q.prime_p hp2 hp2 hm).toChain
 
 theorem ggMem_of_mem_sup_of_coprime {Γ : Type*} [Group Γ] {I Δ : Subgroup Γ} [I.Normal]
     {n m : ℕ} (hnm : Nat.Coprime n m) (hn : ∀ a : ↥(I ⊔ Δ) ⧸ I.subgroupOf (I ⊔ Δ), a ^ n = 1)
@@ -69,7 +68,7 @@ theorem ggOutPNice_E6_three {f : ℕ} {X : Type} [Group X]
       rw [hkerΦ]
       exact Subgroup.card_range_dvd _
     rw [Nat.card_fun, Nat.card_units, hK] at h1
-    exact ggNot_prime_dvd_pow_sub_one Nat.prime_three hf1
+    exact burnsideA315y_not_dvd_pow_sub_one Nat.prime_three hf1
       (Nat.prime_three.dvd_of_dvd_pow (h3.trans h1))
   have hfin : Finite Φ.ker := Nat.finite_of_card_ne_zero fun h0 => by
     rw [h0, hdet] at hdvd
@@ -114,7 +113,7 @@ theorem ggOutPNice_twistedE6_three {f : ℕ} {X : Type} [Group X]
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm'
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .E6 Nat.prime_three hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -, hcube, -⟩, -, -, -, ⟨E⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form Nat.prime_three hf1 K hcard σ'
@@ -138,7 +137,7 @@ theorem ggOutPNice_twistedE6_three {f : ℕ} {X : Type} [Group X]
   have hcop : Nat.Coprime 3 (Nat.card Kˣ) := by
     refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr ?_
     rw [Nat.card_units, hK2]
-    exact ggNot_prime_dvd_pow_sub_one Nat.prime_three (by omega)
+    exact burnsideA315y_not_dvd_pow_sub_one Nat.prime_three (by omega)
   have hker' : Θ.ker = twistedE6Inn K σ' := by
     rw [hker]
     exact le_antisymm (fun δ hδ => ggMem_of_mem_sup_of_coprime hcop hcube hΔ hδ) le_sup_left

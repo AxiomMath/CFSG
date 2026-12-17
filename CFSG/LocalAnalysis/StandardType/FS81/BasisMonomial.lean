@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.LocalGen
 import CFSG.LocalAnalysis.StandardType.FS81.OmMonomial
 import CFSG.LocalAnalysis.StandardType.FS81.AutMat
+import CFSG.Mathlib.GroupTheory.Perm.Fin
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -61,18 +63,6 @@ private theorem coord_zero_of_vec_mem (hdisj : Disjoint (Subgroup.zpowers b₀) 
   have hlt : (e 0).val < 3 := ZMod.val_lt (e 0)
   have h0 : (e 0).val = 0 := by omega
   exact (ZMod.val_eq_zero (e 0)).mp h0
-
-private theorem decomposeFin_symm_zero_succ (σ : Equiv.Perm (Fin n)) (x : Fin n) :
-    Equiv.Perm.decomposeFin.symm (0, σ) x.succ = (σ x).succ := by
-  rw [Equiv.Perm.decomposeFin_symm_apply_succ, Equiv.swap_self, Equiv.refl_apply]
-
-private theorem exists_perm_succ {σ : Equiv.Perm (Fin (n + 1))} (h0 : σ 0 = 0) :
-    ∃ σ' : Equiv.Perm (Fin n), ∀ x : Fin n, σ x.succ = (σ' x).succ := by
-  obtain ⟨⟨p, σ'⟩, hq⟩ : ∃ q, Equiv.Perm.decomposeFin.symm q = σ :=
-    ⟨_, Equiv.Perm.decomposeFin.symm_apply_apply σ⟩
-  have hp : p = 0 := by rw [← h0, ← hq, Equiv.Perm.decomposeFin_symm_apply_zero]
-  subst hp
-  exact ⟨σ', fun x => by rw [← hq, decomposeFin_symm_zero_succ]⟩
 
 private theorem spMat_succ_succ {σ : Equiv.Perm (Fin (n + 1))} {σ' : Equiv.Perm (Fin n)}
     (hσ : ∀ x : Fin n, σ x.succ = (σ' x).succ) (s : Fin (n + 1) → ZMod 3) (i j : Fin n) :
@@ -139,7 +129,7 @@ theorem exists_eq_or_eq_inv_of_realized_evenFix0 [Finite G] (hn : 5 ≤ n)
       exact B'.mem_normalizer_of_acts hg'
     obtain ⟨M, hM⟩ := B.exists_acts hgN
     obtain ⟨σ₈', s₈', hs₈', ⟨h0, -, hprod'⟩, rfl⟩ := hR ⟨g, hgK, hM⟩
-    obtain ⟨σ', hσ'⟩ := exists_perm_succ h0
+    obtain ⟨σ', hσ'⟩ := perm_tail h0
     refine ⟨σ', fun x => s₈' x.succ, fun x => hs₈' x.succ, hprod', ?_⟩
     have hvec : ∀ e, spMat σ₈ s₈ *ᵥ (P8 *ᵥ e) = P8 *ᵥ (spMat σ₈' s₈' *ᵥ e) := fun e =>
       B'.vec_injective (by

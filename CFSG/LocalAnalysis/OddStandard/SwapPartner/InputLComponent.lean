@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.InputLAbar
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.GroupTheory.LocalCores.Layer.CentralExtension
 
 public section
 
@@ -12,24 +14,6 @@ open Subgroup
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {X : Type*} [Group X] {t : X} {Sg V K : Subgroup X}
-
-private theorem alternatingGroup_fin_eight_nonabelian :
-    ∃ a b : alternatingGroup (Fin 8), a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative (alternatingGroup (Fin 8)) := ⟨⟨fun a b => hcon a b⟩⟩
-  have h8 := (alternatingGroup.isMulCommutative_iff_card_le_three (α := Fin 8)).mp this
-  simp at h8
-
-theorem isQuasisimple_center_eq_bot_of_alt8 {G : Type*} [Group G]
-    (e : G ≃* alternatingGroup (Fin 8)) : CFSG.IsQuasisimple G ∧ center G = ⊥ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 8)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  have : IsSimpleGroup G := e.isSimpleGroup
-  obtain ⟨a, b, hab⟩ := alternatingGroup_fin_eight_nonabelian
-  refine CFSG.LocalCores.isQuasisimple_of_isSimpleGroup ⟨e.symm a, e.symm b, ?_⟩
-  intro h
-  exact hab (by simpa using congrArg e h)
 
 theorem nonempty_quotient_center_equiv_alt8 {G : Type*} [Group G]
     (e : G ≃* alternatingGroup (Fin 8)) :

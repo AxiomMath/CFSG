@@ -39,7 +39,7 @@ theorem isInnDiagPSL3_iff_exists_marking (α : MulAut Y) :
     exact ⟨K, hK, hf, θ, g, hg⟩
   · rintro ⟨K, hK, hf, θ, g, hg⟩
     exact ⟨K, hK, hf, θ, MulAut.congr θ (centerDescend Y α),
-      ⟨g, mem_normalizer_statedSL g, hg⟩,
+      ⟨g, LocalAnalysis.GLTheoremA.S267.ModelGen.normalizer_statedSL g, hg⟩,
       (forall_mk_eq_iff_congr_centerDescend θ α _).2 rfl⟩
 
 theorem isInnDiagPSL3_iff_mem_innAutDerived (α : MulAut Y) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S2OrthOne
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,15 +34,6 @@ structure Half8 (ρ : omegaGroup q hq →* (M ≃ₗ[ZMod 2] M)) (p p₁ : V) : 
 namespace Half8
 
 variable {ρ : omegaGroup q hq →* (M ≃ₗ[ZMod 2] M)} {p p₁ : V}
-
-omit [FiniteDimensional (ZMod 2) M] in
-theorem add_self (v : M) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem mem_perp_bot (x : V) : x ∈ S2.perp q (⊥ : Submodule (ZMod 2) V) := by
-  rw [S2.perp_bot]
-  exact Submodule.mem_top
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem mem_fixGroup_bot (g : V ≃ₗ[ZMod 2] V) : g ∈ S2.fixGroup (⊥ : Submodule (ZMod 2) V) := by
@@ -122,7 +114,7 @@ theorem omegaInvariant_inf {N N' : Submodule (ZMod 2) M} (hN : S2.OmegaInvariant
 theorem dvd_finrank (h : Half8 ρ p p₁) {N : Submodule (ZMod 2) M}
     (hN : S2.OmegaInvariant ρ ⊥ N) (hc : CompClosed ρ p p₁ N) : 8 ∣ finrank (ZMod 2) N := by
   have := S2.timmesfeld_2_1_b_dvd ρ 4 (bot_inf_eq _) (by norm_num)
-    (by rw [S2.perp_bot, finrank_top]; exact h.dimV) hN (mem_perp_bot p) (mem_perp_bot p₁)
+    (by rw [S2.perp_bot, finrank_top]; exact h.dimV) hN (GF2Type.Smith1979.W4Insp.OmegaA.mem_perp_bot p) (GF2Type.Smith1979.W4Insp.OmegaA.mem_perp_bot p₁)
     h.ne_zero h.sing h.sing₁ h.polar_eq (h.radDecomp hc)
   simpa using this
 
@@ -138,7 +130,7 @@ theorem apply_eq_of_mem_range {A : M →ₗ[ZMod 2] M} (hA2 : ∀ v, A (A v) = v
   obtain ⟨w, rfl⟩ := hu
   simp only [LinearMap.sub_apply, LinearMap.id_apply, map_sub, hA2]
   rw [← sub_eq_zero, show w - A w - (A w - w) = (w - A w) + (w - A w) by abel]
-  exact add_self _
+  exact f2_add_self _
 
 theorem finrank_range (h : Half8 ρ p p₁) {A : M →ₗ[ZMod 2] M}
     (hA : ∀ g v, A (ρ g v) = ρ g (A v)) (hA2 : ∀ v, A (A v) = v) (hA1 : ∃ v, A v ≠ v) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -91,19 +92,6 @@ theorem le_center_or_eq_top_of_normal {K : Type*} [Group K] (hK : CFSG.IsQuasisi
         commutatorElement_eq_one_iff_mul_comm, ← map_mul, ← map_mul,
         (mem_center_iff.mp hz z').symm]
     exact (QuotientGroup.eq_one_iff _).mp h1
-
-theorem commutatorElement_mul_mul_eq {a b z w : Y} (hzb : z * b = b * z) (hzw : z * w = w * z)
-    (hwa : w * a = a * w) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hwa' : w * a⁻¹ = a⁻¹ * w := (Commute.inv_right (show Commute w a from hwa)).eq
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzb]
-    _ = a * b * (z * w) * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (w * z) * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzw]
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [hwa']
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem conj_eq_of_inv_mul_conj_mem {K K' : Subgroup Y} (hKp : ⁅K, K⁆ = K)
     (hKK' : ∀ k ∈ K, ∀ k' ∈ K', k * k' = k' * k) {y : Y} (hyK : y ∈ normalizer (K : Set Y))

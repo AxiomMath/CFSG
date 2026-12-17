@@ -23,13 +23,6 @@ private theorem perm_eq_rhoV (v : Fin TwistTag.E6.tag.rank → ℤ) :
     permLattice TwistTag.E6.perm v = rhoV v :=
   (rhoV_eq v).symm
 
-theorem rho_rho (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm v) = v :=
-  E6SignedGraph.rho_rho v
-
-theorem rho_neg (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (-v) = -permLattice TwistTag.E6.perm v := rfl
-
 theorem moved_facts {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : α ∈ movedPos) :
     (IsRoot TwistTag.E6.tag α ∧ 0 < height α) ∧
     (IsRoot TwistTag.E6.tag (permLattice TwistTag.E6.perm α) ∧
@@ -83,9 +76,9 @@ theorem weylWord_conj_pinnedX' (ω : List (Fin TwistTag.E6.tag.rank))
       pinnedX TwistTag.E6.tag L (wt ω • δ) c := by
   have hw : weylWord (τ := TwistTag.E6.tag) L ω =
       canonicalRep (coxeterSystem TwistTag.E6.tag) L ((coxeterSystem TwistTag.E6.tag).wordProd ω) :=
-    (CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_wordProd_of_charTwo ω).symm
+    (RankThree.PartOne.KE.qplus_canonicalRep_wordProd ω).symm
   rw [hw]
-  exact CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.canonicalRep_conj_pinnedX_two _
+  exact QuasithinUnique.K1.canonicalRep_conj_charTwo _
     hδ c
 
 private theorem exists_z0_of_inverting_neg (Fr : L →+* L) (ω : List (Fin TwistTag.E6.tag.rank))
@@ -121,7 +114,7 @@ private theorem exists_z0_of_inverting_neg (Fr : L →+* L) (ω : List (Fin Twis
   · rw [map_mul, map_mul, hFx, hFx, cm, cm, hnx hαr.1, hnx (IsRoot.neg hαr.1), hw, hw,
       neg_neg]
     exact (nRoot_eq' (L := L) hαr.1).symm
-  · rw [cm, cm, hPx hαr.1, hPx (IsRoot.neg hαr.1), rho_neg]
+  · rw [cm, cm, hPx hαr.1, hPx (IsRoot.neg hαr.1), LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.permLattice_neg_aux]
     intro h
     exact nRoot_ne (L := L) hαr hβr.1 hne hne' hp hm h.symm
 
@@ -155,14 +148,14 @@ private theorem exists_z0_of_inverting_neg_rho (Fr : L →+* L)
     pinnedX_mem_adjointGroup δ 1
   have cm : ∀ (u y y' : ModGL TwistTag.E6.tag L),
       u * (y * y') * u⁻¹ = (u * y * u⁻¹) * (u * y' * u⁻¹) := fun u y y' => by group
-  have hc : Commute (x α) (x (-β)) := commute_pinnedX (L := L) hαr.1 (IsRoot.neg hβr.1) hne'
+  have hc : Commute (x α) (x (-β)) := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (E := L) hαr.1 (IsRoot.neg hβr.1) hne'
     (fun h => hne (h.trans (neg_neg _))) hm 1 1
   refine ⟨x α * x (-β), mul_mem (hadj _) (hadj _), ?_, ?_, ?_⟩
   · exact ((hdx hαr.1 hka).mul_right (hdx (IsRoot.neg hβr.1) hkρ')).symm
-  · rw [map_mul, hFx, hFx, cm, hnx hαr.1, hnx (IsRoot.neg hβr.1), hw, hw, rho_neg, neg_neg,
-      ← hβ, rho_rho]
+  · rw [map_mul, hFx, hFx, cm, hnx hαr.1, hnx (IsRoot.neg hβr.1), hw, hw, LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.permLattice_neg_aux, neg_neg,
+      ← hβ, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
     exact hc.eq.symm
-  · rw [cm, hPx hαr.1, hPx (IsRoot.neg hβr.1), rho_neg, ← hβ, rho_rho]
+  · rw [cm, hPx hαr.1, hPx (IsRoot.neg hβr.1), LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.permLattice_neg_aux, ← hβ, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
     intro h
     exact pinnedX_mul_ne (L := L) hαr hβr hne h.symm
 

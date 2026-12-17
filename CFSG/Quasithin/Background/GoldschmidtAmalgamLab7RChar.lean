@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab7RM
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -71,7 +74,7 @@ theorem eq_one_of_odd_centralizer {x : D} (hxB : x ∈ B)
     have : x * q * x⁻¹ * q⁻¹ = 1 := hr1
     exact (mul_inv_eq_one.mp this)
   have hxQ : x ∈ pCoreOf 2 B := h.vertex_right.charTwo ⟨hxB, Subgroup.mem_centralizer_iff.mpr
-    fun q hq => (mul_eq_of_conj_eq (hcent q hq)).symm⟩
+    fun q hq => (CFSG.commute_of_conj_eq (hcent q hq)).symm⟩
   obtain ⟨j, hj⟩ := (pCoreOf_isPGroup 2 B : IsPGroup 2 (pCoreOf 2 B)) ⟨x, hxQ⟩
   exact eq_one_of_pow_two_of_odd hodd (congrArg Subtype.val hj) ho
 
@@ -90,7 +93,7 @@ theorem inf_centralizer_le_pCoreOf_right :
     have := eq_one_of_odd_centralizer h hne hN hg'.1 hg'.2 hb hb1
     simpa using this
   have hKn : B ≤ Subgroup.normalizer (K : Set D) := by
-    refine le_normalizer_of_forall fun b hb x hx => ⟨B.mul_mem (B.mul_mem hb hx.1) (B.inv_mem hb),
+    refine le_normalizer_of_forall_conj fun b hb x hx => ⟨B.mul_mem (B.mul_mem hb hx.1) (B.inv_mem hb),
       Subgroup.mem_centralizer_iff.mpr fun r hr => ?_⟩
     have hr' : b⁻¹ * r * b ∈ R := by
       have := (Subgroup.mem_normalizer_iff.mp (hN (B.inv_mem hb)) r).mp hr
@@ -99,7 +102,7 @@ theorem inf_centralizer_le_pCoreOf_right :
     calc r * (b * x * b⁻¹) = b * ((b⁻¹ * r * b) * x) * b⁻¹ := by group
       _ = b * (x * (b⁻¹ * r * b)) * b⁻¹ := by rw [hc]
       _ = (b * x * b⁻¹) * r := by group
-  exact le_pCoreOf_of_normalizes inf_le_left hKn hK2
+  exact GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left hKn hK2
 
 end CB
 
@@ -120,7 +123,7 @@ theorem pCoreOf_rH :
   have hR2 : IsPGroup 2 R := (pCoreOf_isPGroup 2 A : IsPGroup 2 (pCoreOf 2 A)).to_le inf_le_left
   have hRH : R ≤ H := le_sup_left.trans le_sup_left
   have hHN : H ≤ Subgroup.normalizer (R : Set D) := (sup_zpowers_sup_le h hy).trans hN
-  have hRP : R ≤ pCoreOf 2 H := le_pCoreOf_of_normalizes hRH hHN hR2
+  have hRP : R ≤ pCoreOf 2 H := GroupTheory.le_pCoreOf_of_le_normalizer' hRH hHN hR2
   have hidx : ((pCoreOf 2 A).subgroupOf H).index = 3 := relIndex_pCoreOf_sup h hne hN hy hy3
   have hsyl : IsSylowTwoOf (pCoreOf 2 A) H :=
     ⟨le_sup_right, pCoreOf_isPGroup 2 A, by rw [hidx]; norm_num⟩
@@ -150,10 +153,10 @@ theorem charTwo_rH :
   have hK2 : IsPGroup 2 (H ⊓ pCoreOf 2 B : Subgroup D) :=
     (pCoreOf_isPGroup 2 B : IsPGroup 2 (pCoreOf 2 B)).to_le inf_le_right
   have hKn : H ≤ Subgroup.normalizer ((H ⊓ pCoreOf 2 B : Subgroup D) : Set D) := by
-    refine le_normalizer_of_forall fun t ht m hm => ⟨H.mul_mem (H.mul_mem ht hm.1)
+    refine le_normalizer_of_forall_conj fun t ht m hm => ⟨H.mul_mem (H.mul_mem ht hm.1)
       (H.inv_mem ht), ?_⟩
     exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 B (hHB ht)) m).mp hm.2
-  have hle : H ⊓ pCoreOf 2 B ≤ pCoreOf 2 H := le_pCoreOf_of_normalizes inf_le_left hKn hK2
+  have hle : H ⊓ pCoreOf 2 B ≤ pCoreOf 2 H := GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left hKn hK2
   intro x hx
   have hxC : x ∈ Subgroup.centralizer (R : Set D) := by
     have := hx.2
@@ -167,7 +170,7 @@ theorem noCharNormal_rH (C : Subgroup D) (hCS : C ≤ pCoreOf 2 A) (hC0 : C ≠ 
       Subgroup.normalizer (C : Set D) := by
   intro hHC
   have hAC : A ≤ Subgroup.normalizer (C : Set D) := fun a ha =>
-    normalizer_le_normalizer_of_characteristic hCS hchar (le_normalizer_pCoreOf 2 A ha)
+    CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCS hchar (le_normalizer_pCoreOf 2 A ha)
   have hyC : y ∈ Subgroup.normalizer (C : Set D) :=
     hHC (Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers y)))
   have hBC : B ≤ Subgroup.normalizer (C : Set D) := by

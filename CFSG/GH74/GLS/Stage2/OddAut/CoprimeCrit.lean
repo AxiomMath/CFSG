@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.GH74.GLS.Stage2.OddAut
 open Matrix
 
 variable {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
-
-theorem exists_mulVec_ne_zero {M : Matrix ι ι K} (hM : M ≠ 0) : ∃ v, M *ᵥ v ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hM
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa using this
 
 theorem exists_mem_ker_range_of_nilpotent {N : Matrix ι ι K} {n : ℕ} (hN : N ^ n = 0)
     (hne : N ≠ 0) :
@@ -40,7 +33,7 @@ theorem exists_mem_ker_range_of_nilpotent {N : Matrix ι ι K} {n : ℕ} (hN : N
     rw [this, pow_one] at hk0
     exact hne hk0
   have hmin : N ^ (k - 1) ≠ 0 := Nat.find_min hex (by omega)
-  obtain ⟨v, hv⟩ := exists_mulVec_ne_zero hmin
+  obtain ⟨v, hv⟩ := ggA6cs_exists_mulVec_ne_zero hmin
   refine ⟨N ^ (k - 1) *ᵥ v, hv, ?_, N ^ (k - 2) *ᵥ v, ?_⟩
   · rw [Matrix.mulVec_mulVec, ← pow_succ', show k - 1 + 1 = k by omega, hk0, Matrix.zero_mulVec]
   · rw [Matrix.mulVec_mulVec, ← pow_succ', show k - 2 + 1 = k - 1 by omega]
@@ -51,7 +44,7 @@ theorem eq_one_of_commute_nilpotent_ker {A' N : Matrix ι ι K} {n m : ℕ} (hAN
   classical
   by_contra hne
   have hT : A' - 1 ≠ 0 := sub_ne_zero.mpr hne
-  obtain ⟨v, hv⟩ := exists_mulVec_ne_zero hT
+  obtain ⟨v, hv⟩ := ggA6cs_exists_mulVec_ne_zero hT
   have hcomm : ∀ j : ℕ, (A' - 1) * N ^ j = N ^ j * (A' - 1) := by
     intro j
     have : Commute (A' - 1) N := by

@@ -12,6 +12,9 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -19,13 +22,10 @@ namespace CFSG.KS.EAut
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PK CFSG.EvenSporadicStandard.Fin76b.AutETable
 
-theorem beq_t {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
 theorem eBEq_iff {a b : Bool} : eBEq a b = true ↔ a = b := by
   cases a <;> cases b <;> decide
 
-theorem eCm_iff {ET : ℕ → ℕ} {x y : ℕ} : eCm ET x y = true ↔ eMul ET x y = eMul ET y x := beq_t
+theorem eCm_iff {ET : ℕ → ℕ} {x y : ℕ} : eCm ET x y = true ↔ eMul ET x y = eMul ET y x := beq_eq_true
 
 theorem eZ_spec {x : ℕ} (h : eZ x = true) : x = 0 ∨ x = 21 := by
   unfold eZ at h
@@ -39,13 +39,9 @@ theorem eG_eq (p i : ℕ) : eG p i = p / 2 ^ (6 * i) % 64 := by
   rw [show (2 : ℕ) ^ 6 = 64 by norm_num] at h
   exact h
 
-theorem lor_shl_eq {X x n : ℕ} (hX : X < 2 ^ n) : Nat.lor X (Nat.shiftLeft x n) = X + x * 2 ^ n := by
-  change X ||| x <<< n = _
-  rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt hX, Nat.shiftLeft_eq, Nat.add_comm]
-
 theorem eG_pack {X x d i : ℕ} (hX : X < 2 ^ (6 * d)) (hx : x < 64) (hi : i ≤ d) :
     eG (Nat.lor X (Nat.shiftLeft x (Nat.mul 6 d))) i = if i < d then eG X i else x := by
-  rw [show Nat.mul 6 d = 6 * d from rfl, lor_shl_eq hX, eG_eq, eG_eq]
+  rw [show Nat.mul 6 d = 6 * d from rfl, lor_shl hX, eG_eq, eG_eq]
   split_ifs with h
   · obtain ⟨e, rfl⟩ : ∃ e, d = i + 1 + e := ⟨d - i - 1, by omega⟩
     have h2 : x * 2 ^ (6 * (i + 1 + e)) = x * 2 ^ (6 * e) * 64 * 2 ^ (6 * i) := by
@@ -60,7 +56,7 @@ theorem eG_pack {X x d i : ℕ} (hX : X < 2 ^ (6 * d)) (hx : x < 64) (hi : i ≤
 
 theorem pack_lt {X x d : ℕ} (hX : X < 2 ^ (6 * d)) (hx : x < 64) :
     Nat.lor X (Nat.shiftLeft x (Nat.mul 6 d)) < 2 ^ (6 * (d + 1)) := by
-  rw [show Nat.mul 6 d = 6 * d from rfl, lor_shl_eq hX, show 6 * (d + 1) = 6 * d + 6 by ring,
+  rw [show Nat.mul 6 d = 6 * d from rfl, lor_shl hX, show 6 * (d + 1) = 6 * d + 6 by ring,
     pow_add]
   have h1 : x * 2 ^ (6 * d) ≤ 63 * 2 ^ (6 * d) := Nat.mul_le_mul_right _ (by omega)
   norm_num
@@ -89,12 +85,6 @@ theorem foldl_count (c : ℕ → Bool) (v : ℕ → ℕ) : ∀ (l : List ℕ) (s
     intro s
     rw [List.foldl_cons, ih, List.map_cons, List.sum_cons]
     cases c i <;> simp; omega
-
-theorem list_sum_range (f : ℕ → ℕ) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]; simp
 
 def TupAdm (ET : ℕ → ℕ) (GN : ℕ) : ℕ → ℕ → List ℕ → Prop
   | _, _, [] => True
@@ -235,9 +225,9 @@ theorem adm_tup (hc : eCtrK ET = true) {GN k : ℕ}
       · rw [← sg_tmul R hM φ hgd hgd]
         rcases eZ_spec hzd with h0 | h21
         · rw [h0, sg_zero]
-          exact beq_t.2 rfl
+          exact beq_eq_true.2 rfl
         · rw [h21, sg_21 R hM hc]
-          exact beq_t.2 rfl
+          exact beq_eq_true.2 rfl
       · rw [hXi i hi, sg_cm R hM φ (hg i (by omega)).1 hgd]
     · rw [eG_pack hX (by omega) (by omega)]
       split_ifs with h
@@ -283,7 +273,7 @@ theorem sg_eq_of_gen {S k f : ℕ} (hS : ∀ j < k, eG S j < 32) (hgen : eGenK E
       change Good (strictN (eGenReach ET S k f) (fun X => eGenStep ET S k X))
       rw [strictN_eq]
       exact hstep _ ih
-  have hfull : eGenReach ET S k f = 2 ^ 32 - 1 := beq_t.1 hgen
+  have hfull : eGenReach ET S k f = 2 ^ 32 - 1 := beq_eq_true.1 hgen
   intro a ha
   refine (hreach f a ?_).2
   rw [hfull, Nat.testBit_two_pow_sub_one]
@@ -308,7 +298,7 @@ theorem card_aut_le {GN k f c : ℕ} (h : eTupK ET GN k f c = true) : Nat.card (
       simpa using this
   have : Fintype (MulAut H) := Fintype.ofFinite _
   let F : MulAut H → List ℕ := fun φ => (List.range' 0 k).map fun i => sg R φ (eG GN i)
-  rw [Nat.card_eq_fintype_card, ← Finset.card_univ, ← beq_t.1 hcnt]
+  rw [Nat.card_eq_fintype_card, ← Finset.card_univ, ← beq_eq_true.1 hcnt]
   refine card_le_eTupRec ET GN k F 0 0 Finset.univ (fun φ _ => ⟨by simp [F], ?_⟩)
     (fun φ _ ψ _ hφψ => ?_)
   · exact adm_tup R hM hc hg' φ k 0 0 (by omega) (by norm_num) fun i hi => absurd hi (by omega)
@@ -324,7 +314,7 @@ theorem eTabK_spec {ET : ℕ → ℕ} {mul : ℕ → ℕ → ℕ} (h : eTabK ET 
     ∀ a < 32, ∀ b < 32, eMul ET a b = mul a b := by
   intro a ha b hb
   simp only [eTabK, bAnd_eq, Bool.and_eq_true, allN_iff] at h
-  exact beq_t.1 ((h a ha).2 b hb)
+  exact beq_eq_true.1 ((h a ha).2 b hb)
 
 end CFSG.KS.EAut
 

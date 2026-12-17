@@ -144,8 +144,4 @@ theorem prod_ofFn_eq_single : ∀ {n : ℕ} (g : Fin n → G) (i : Fin n),
 
 end Prod
 
-theorem commute_of_conj_eq {G : Type*} [Group G] {x y : G} (hxy : x * y * x⁻¹ = y) :
-    Commute x y :=
-  mul_inv_eq_iff_eq_mul.mp hxy
-
 end CFSG.RankThree.CentralLiftU

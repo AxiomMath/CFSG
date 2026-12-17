@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32A709a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A74
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk5
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk6
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -59,7 +60,7 @@ theorem false_of_Y0_F4 (h78 : Lemma14_7_8_F4) (S : Setting147 G T L V H) (h1222 
     intro q hq
     rw [MonoidHom.mem_ker]
     simp only [φ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    rw [← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf]
+    rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
     exact hO (Subgroup.mem_subgroupOf.mp hq)
   let φ' := QuotientGroup.lift ((pCoreOf 2 Y₀).subgroupOf Y₀) φ hker
 
@@ -71,7 +72,7 @@ theorem false_of_Y0_F4 (h78 : Lemma14_7_8_F4) (S : Setting147 G T L V H) (h1222 
     have h2 : (oTwoUpper (⊤ : Subgroup ↥(Y₀ ⊔ T))).map (Y₀ ⊔ T).subtype =
         oTwoUpper (Y₀ ⊔ T) := by
       rw [← oTwoUpper_map, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    have h3 : oTwoUpper (Y₀ ⊔ T) ≤ Y₀ := oTwoUpper_sup_le_two' S.hyp.fsu.sylow.1 hTY₀
+    have h3 : oTwoUpper (Y₀ ⊔ T) ≤ Y₀ := oTwoUpper_sup_le_of_two S.hyp.fsu.sylow.1 hTY₀
     rw [h1]
     rintro _ ⟨h, hh, rfl⟩
     have hh' : (h : G) ∈ oTwoUpper (Y₀ ⊔ T) := by
@@ -105,11 +106,11 @@ theorem lemma14_7_9_of_F4 (h520 : Lemma14_5_20_F4) (h78 : Lemma14_7_8_F4) (h1222
   · refine Or.inl (le_antisymm ?_ hl1Y)
     calc Y = oTwoUpper Y := hYO.symm
       _ = oTwoUpper (l1 T L V ⊔ pCoreOf 2 Y) := by rw [hsup]
-      _ ≤ l1 T L V := oTwoUpper_sup_le_two' (pCoreOf_isPGroup 2 Y)
+      _ ≤ l1 T L V := oTwoUpper_sup_le_of_two (pCoreOf_isPGroup 2 Y)
           (((pCoreOf_le 2 Y).trans hYH).trans hHl1)
   · refine Or.inr ⟨hP, ?_, h1, hW, h2⟩
     rw [h1]
-    exact oTwoUpper_sup_pCoreOf_eq (pCoreOf_le_o2z Y) fun k hk => hYp k (o2z_le Y hk)
+    exact oTwoUpper_sup_pCoreOf_eq (pCoreOf_le_o2z Y) fun k hk => hYp k (R727.o2z_le Y hk)
   · exact (Setting147.false_of_Y0_F4 h78 S h1222 h1332 h1334 hY₀H hl1Y₀ hTY₀ e hY₀M).elim
 
 end CFSG.Quasithin.H13.L32A

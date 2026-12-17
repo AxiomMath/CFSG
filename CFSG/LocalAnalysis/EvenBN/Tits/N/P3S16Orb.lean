@@ -256,7 +256,7 @@ theorem trans_of_oddCore (h49 : d.Thm49Statement) (hd : d.Hyp) (h10 : Node10 d z
       calc s * d.t = (d.t * s * d.t⁻¹) * d.t := by rw [h2]
         _ = d.t * s := by group
     have hsE : s ∈ d.E := by
-      rw [E_eq_V_inf_Ct h49 hd]
+      rw [P4.E_eq_V_inf_centralizer h49 hd]
       exact ⟨hsV, mem_centralizer_singleton_iff.2 hts⟩
     have hmem : x ∈ {x | ∃ v ∈ d.s56V, v * d.t * v⁻¹ = x} := by
       rw [h12.1.2]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Lin
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -50,7 +51,7 @@ theorem exists_conj_quaternion_mem_sylow (hodd : Odd (Nat.card F)) {a b : F}
 
 theorem neg_one_mem_sylow (hodd : Odd (Nat.card F)) (P : Sylow 2 (SL2 F)) :
     (-1 : SL2 F) ∈ (P : Subgroup (SL2 F)) := by
-  obtain ⟨a, b, h⟩ := exists_sq_add_sq_eq_neg_one hodd
+  obtain ⟨a, b, h⟩ := exists_sq_add_sq_neg_one' hodd
   obtain ⟨ρ, hI, -⟩ := exists_conj_quaternion_mem_sylow hodd h P
   have hc : ∀ x : SL2 F, x * (-1) = (-1) * x := fun x =>
     Subgroup.mem_center_iff.mp (CFSG.Semidihedral.OddFieldSL2.minusIdentity_mem_center F) x
@@ -64,7 +65,7 @@ theorem neg_one_mem_sylow (hodd : Odd (Nat.card F)) (P : Sylow 2 (SL2 F)) :
 theorem glConjSL_eq_of_fix_sylow (hodd : Odd (Nat.card F)) (P : Sylow 2 (SL2 F))
     {D : GL (Fin 2) F} (hD : ∀ x ∈ (P : Subgroup (SL2 F)), glConjSL D x = x) :
     ∀ A, glConjSL D A = A := by
-  obtain ⟨a, b, h⟩ := exists_sq_add_sq_eq_neg_one hodd
+  obtain ⟨a, b, h⟩ := exists_sq_add_sq_neg_one' hodd
   have h2 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd
   obtain ⟨ρ, hρI, hρJ⟩ := exists_conj_quaternion_mem_sylow hodd h P
   exact glConjSL_eq_of_fix_quaternion h h2 ρ (hD _ hρI) (hD _ hρJ)

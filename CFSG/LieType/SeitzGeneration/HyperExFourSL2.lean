@@ -21,11 +21,6 @@ variable {K : Type*} [Field K]
       simp [coe_uSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
     ring
 
-theorem uSL_one_ne_one' : (uSL 1 : SL2 K) ≠ 1 := by
-  intro h
-  have h' := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K) 0 1) h
-  simp [coe_uSL] at h'
-
 theorem eq_one_of_commute_uSL_vSL {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : SL2 K}
     (hxp : x ^ p = 1) (hu : Commute x (uSL 1)) (hv : Commute x (vSL 1)) : x = 1 := by
   have hu' := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K)) hu.eq
@@ -136,7 +131,7 @@ theorem normalizesRSub_of_commute_sl2 {d : TauCeti.ValidLieTypeIndex} {K : Type}
   · intro h
     have h1 : ρ (uSL 1) ∈ (ρ.comp (uSLHom K)).range := ⟨Multiplicative.ofAdd 1, rfl⟩
     rw [h, Subgroup.mem_bot] at h1
-    exact uSL_one_ne_one' (hρ (h1.trans (map_one ρ).symm))
+    exact ASVolI.burnsideAut_uSL_one_ne_one (hρ (h1.trans (map_one ρ).symm))
   · have hK : IsPGroup d.1.characteristic (Multiplicative K) := fun c => ⟨1, by
       rw [pow_one, ← ofAdd_toAdd c, ← ofAdd_nsmul, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
       rfl⟩

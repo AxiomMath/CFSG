@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ThreeWeakClosu
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeAEqVRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KRankOneBorel.Holds
 public import CFSG.GroupTheory.DedekindNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,17 +17,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G} {Ch : Choice2011 G}
-
-omit [Finite G] in
-theorem inf_sup_eq_sup_inf_of_le_normalizer {L T X : Subgroup G}
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hTX : T ≤ X) :
-    (L ⊔ T) ⊓ X = (L ⊓ X) ⊔ T := by
-  have h := CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer
-    (S := T) (T := L) (U := X) hTX hTL
-  calc (L ⊔ T) ⊓ X = X ⊓ (L ⊔ T) := inf_comm _ _
-    _ = X ⊓ (T ⊔ L) := by rw [sup_comm L T]
-    _ = T ⊔ (X ⊓ L) := h
-    _ = (L ⊓ X) ⊔ T := by rw [inf_comm X L, sup_comm T (L ⊓ X)]
 
 theorem eq_bot_of_isPerfect_of_isSylowIn_normal {L S : Subgroup G}
     (hperf : Group.IsPerfect ↥L) (hSL : S ≤ L)

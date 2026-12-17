@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Elem
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -101,10 +103,10 @@ theorem card_conj_family_le {B K : Subgroup X} (hB : IsElemAbelian p B) (hK : Is
     isElemAbelian_iSup Es hEel' fun i j hij x hx y hy => hKK i j hij x (hSK i hx) y (hSK j hy)
   have hVjoin : IsElemAbelian 2 (⨆ i, Vs i) :=
     isElemAbelian_iSup Vs hVel' fun i j hij x hx y hy => hKK i j hij x (hVKs i hx) y (hVKs j hy)
-  have hCel : IsElemAbelian p (cen B K) := elem_mono hB inf_le_left
+  have hCel : IsElemAbelian p (cen B K) := IsElemAbelian.mono hB inf_le_left
   have hEtot : IsElemAbelian p (cen B K ⊔ ⨆ i ∈ (Finset.univ : Finset ι), Es i) := by
     rw [hiSup]
-    refine isElemAbelian_sup hCel hEjoin fun c hc y hy => ?_
+    refine IsElemAbelian.sup_of_commute hCel hEjoin fun c hc y hy => ?_
     have : (⨆ i, Es i) ≤ Subgroup.centralizer ((cen B K : Subgroup X) : Set X) :=
       iSup_le fun i y hy => Subgroup.mem_centralizer_iff.2 fun c hc => hC i c hc y (hSK i hy)
     exact Subgroup.mem_centralizer_iff.1 (this hy) c hc
@@ -117,7 +119,7 @@ theorem card_conj_family_le {B K : Subgroup X} (hB : IsElemAbelian p B) (hK : Is
       (MulAut.conj (b (QuotientGroup.mk 1))).injective).1 hle)
   have hU2 : IsPGroup 2 (⨆ i ∈ (Finset.univ : Finset ι), Vs i : Subgroup X) := by
     rw [hiSup]
-    exact isPGroup_of_elem hVjoin
+    exact IsElemAbelian.isPGroup hVjoin
   have hnorm := sup_iSup_le_normalizer Ks (cen B K) Vs Es hVKs hSK
     (fun i => (Subgroup.map_mono hEV).trans
       (Subgroup.le_normalizer_map (H := V) (MulAut.conj (b i)).toMonoidHom)) hKK hC Finset.univ

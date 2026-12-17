@@ -1,31 +1,14 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 
 open Subgroup
-
-private lemma m4_card_centralizer_conj {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
-    Nat.card (Subgroup.centralizer ({x} : Set G)) =
-      Nat.card (Subgroup.centralizer ({y} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj c).toEquiv fun g => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply]
-  constructor
-  · intro hg
-    rw [commute_iff_eq] at hg ⊢
-    rw [show c * g * c⁻¹ * (c * x * c⁻¹) = c * (g * x) * c⁻¹ by group, hg]
-    group
-  · intro hg
-    rw [commute_iff_eq] at hg ⊢
-    have : c * (g * x) * c⁻¹ = c * (x * g) * c⁻¹ := by
-      rw [show c * (g * x) * c⁻¹ = c * g * c⁻¹ * (c * x * c⁻¹) by group, hg]
-      group
-    simpa using this
 
 theorem exists_commute_isConj_of_not_isConj {G : Type*} [Group G] [Finite G] {c x : G}
     (hcx : ∀ t : G, orderOf t = 2 → IsConj c t ∨ IsConj x t) (hc2 : orderOf c = 2)
@@ -77,7 +60,7 @@ theorem exists_commute_isConj_of_not_isConj {G : Type*} [Group G] [Finite G] {c 
       Sylow.card_eq_multiplicity T
     have hccard : Nat.card (Subgroup.centralizer ({w} : Set G)) =
         Nat.card (Subgroup.centralizer ({c} : Set G)) :=
-      (m4_card_centralizer_conj hconj).symm
+      (natCard_centralizer_eq_of_isConj hconj).symm
     have hdvd' : 2 ^ (Nat.card G).factorization 2 ∣
         Nat.card (Subgroup.centralizer ({c} : Set G)) := by
       rw [← hTcard, ← hccard]

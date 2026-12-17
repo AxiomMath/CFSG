@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,8 +44,6 @@ theorem perm_mul_apply_comm (P : Subgroup (Perm (Fin n))) (hcomm : ∀ g h : P, 
     have := congrArg (fun x : P => (x : Perm (Fin n))) (hcomm g h)
     simpa using this
   rw [← Equiv.Perm.mul_apply, hgh, Equiv.Perm.mul_apply]
-
-theorem perm_inv_apply_apply' (σ : Perm (Fin n)) (x : Fin n) : σ⁻¹ (σ x) = x := by simp
 
 theorem pow_ge_mul_add {p : ℕ} (hp : 3 ≤ p) : ∀ j : ℕ, 2 ≤ j → p * j + p ≤ p ^ j := by
   intro j hj
@@ -93,13 +92,13 @@ theorem rep_unique (P : Subgroup (Perm (Fin n))) (_hcomm : ∀ g h : P, g * h = 
   set x : P := g'⁻¹ * g with hx
   have hxr : (x : Perm (Fin n)) r = r' := by
     rw [hx, Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.mul_apply, hg, ← hg',
-      perm_inv_apply_apply']
+      bk_inv_apply]
   have h1 : r ≤ r' := by
     have := hr x
     rwa [hxr] at this
   have h2 : r' ≤ r := by
     have hinv : ((x⁻¹ : P) : Perm (Fin n)) r' = r := by
-      rw [← hxr, Subgroup.coe_inv, perm_inv_apply_apply']
+      rw [← hxr, Subgroup.coe_inv, bk_inv_apply]
     have := hr' x⁻¹
     rwa [hinv] at this
   exact le_antisymm h1 h2

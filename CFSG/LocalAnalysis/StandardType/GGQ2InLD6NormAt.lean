@@ -13,15 +13,6 @@ open CFSG CFSG.Assembly
 
 namespace QTwoD6
 
-private lemma qd6n_lin_coroot {G : Type} [Group G] [Finite G] {Bs K : Subgroup G} {y : G}
-    {N : GGQ2NbrDatum 3 Bs K} {b : N.Λ} {hy : y ∈ Bs} (Fr : GGQ2D6Frame N b hy)
-    (φ : MulAut ↥Bs) (i : Fin 6) :
-    ggLin (p := 3) N.model φ (N.coroot (Fr.e i)) = Fr.F.symm (ggCoord N Fr.F φ (hvec i)) := by
-  rw [ggQ2_d6_coord_apply, Fr.F.symm_apply_apply]
-  congr 1
-  apply Fr.F.injective
-  rw [Fr.F_coroot, LinearEquiv.apply_symm_apply]
-
 private lemma qd6n_cartanD6_swap (a b : Fin 6) :
     cartanD6 (swapD6 a) (swapD6 b) = cartanD6 a b := by
   fin_cases a <;> fin_cases b <;> decide +kernel

@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartFour.LineCount
 import CFSG.OddTranspositions.PartFour.OrbitPower
 import CFSG.CGT.Stroth77.WeakTransport
 import CFSG.LocalAnalysis.ComponentClassification.HSFLitConjOrbit
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -79,7 +80,7 @@ theorem ncard_blockLine_ne_three_of_orderOf_mul (h89 : PartThree.Lemma8_9)
       _ = g ^ (2 * k) := by rw [hpow, inv_inv, two_mul, pow_add]
   rw [h2k] at hcommQ
   have hg2k : g ^ (2 * k) = 1 := by
-    obtain ⟨j, hj⟩ := exists_orderOf_eq_two_pow hQ hcommQ
+    obtain ⟨j, hj⟩ := orderOf_eq_two_pow_of_isPGroup hQ hcommQ
     have hdvd : 2 ^ j ∣ orderOf g := hj ▸ orderOf_pow_dvd (2 * k)
     have hj0 : j = 0 := by
       by_contra hj0

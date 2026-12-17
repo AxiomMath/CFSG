@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviSUOddK
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.PSURank3
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -112,7 +113,7 @@ theorem exists_su_odd_triple (hn5 : 5 ≤ n) (hn : ¬Even n) {k : Fin (n / 2)}
       x ≠ 1 ∧ (∀ m : ℕ, x ^ m ≠ y) ∧ ∀ a b : ℕ, x ^ a * y ^ b ≠ z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hσ := unitaryInvolution_involutive hF
-  obtain ⟨ω, hω0, hω1, hω3⟩ := exists_primitive_cube_root_of_card_four hF
+  obtain ⟨ω, hω0, hω1, hω3⟩ := exists_omega_eightU hF
   have hσω : unitaryInvolution F 2 1 ω = ω ^ 2 := by rw [unitaryInvolution_apply, pow_one]
   have hωinv : ω⁻¹ = ω ^ 2 := by
     rw [inv_eq_of_mul_eq_one_right]

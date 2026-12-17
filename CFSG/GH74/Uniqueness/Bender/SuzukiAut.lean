@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Bender.Aut
 public import CFSG.GH74.Uniqueness.Bender.CentralizesCenter
 public import CFSG.GH74.Uniqueness.Bender.Suzuki
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutSuzuki
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,7 +26,7 @@ theorem CentralizingInner.map_mulEquiv {G' : Type*} [Group G'] {S : Subgroup G}
   intro α' hn hz
   set α := (MulAut.congr e).symm α' with hαdef
   have hα' : α' = MulAut.congr e α := by rw [hαdef, MulEquiv.apply_symm_apply]
-  have happ : ∀ g, α g = e.symm (α' (e g)) := fun g => congr_symm_apply' e α' g
+  have happ : ∀ g, α g = e.symm (α' (e g)) := fun g => automorphismTransport_symm_apply e α' g
   have hn' : ∀ s ∈ S, α s ∈ S := by
     intro s hs
     rw [happ, ← mem_map_iff' e]
@@ -34,7 +35,7 @@ theorem CentralizingInner.map_mulEquiv {G' : Type*} [Group G'] {S : Subgroup G}
     intro z hz₀
     rw [happ, hz _ ((mem_sylowCenter_map e).mpr hz₀), MulEquiv.symm_apply_apply]
   obtain ⟨s, hs, hαs⟩ := h α hn' hz'
-  exact ⟨e s, (mem_map_iff e).mpr hs, by rw [hα', hαs, congr_conj]⟩
+  exact ⟨e s, (mem_map_iff e).mpr hs, by rw [hα', hαs, congr_mulAutConj]⟩
 
 theorem CentralizingInner.of_one_sylow [Finite G] (R : Sylow 2 G)
     (h : CentralizingInner (R : Subgroup G)) (T : Sylow 2 G) :

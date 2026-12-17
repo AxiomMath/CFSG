@@ -96,7 +96,7 @@ theorem conj_centralizes_layer (hY : pPrimeCore 2 Y = ⊥) {x : Y} {L : Subgroup
       exact hTE g g.2 n hn⟩
   have hcomm : ⁅E, T⁆ = ⊥ :=
     ComponentClassification.Layer.commutes_with_solvable_subnormal T
-      (ComponentClassification.Components.chain_of_mathlib_subnormal hTsub)
+      (Open.IsSubnormal.of_mathlib hTsub)
   have hT1 : ∀ t ∈ T, t = 1 := by
     intro t ht
     have hcen : (⟨t, ht.2⟩ : ↥E) ∈ Subgroup.center ↥E := by

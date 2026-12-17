@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137U33S2NoOff
 public import CFSG.Quasithin.H13.GoldschmidtC137U33S2Cls
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -54,7 +55,7 @@ theorem noOff_Gam {W : Type} [CommGroup W] (ρ : Gam →* MulAut W) (bound : ℕ
   have hcardB : Nat.card B₁ = Nat.card B := by
     rw [hB₁def, Subgroup.card_map_of_injective hcinj]
   have hfix : Nat.card (fixV (B₁.map ρ)) = Nat.card (fixV (B.map ρ)) := by
-    rw [hmap, fixV_map_congr,
+    rw [hmap, H11P.fixV_map_congr,
       Subgroup.card_map_of_injective (f := (ρ g).toMonoidHom) (ρ g).injective]
   exact hS B₁ hB₁S hB₁D hB₁ne hB₁c hB₁2
     (by rw [← card_eq_idx hB₁S, hcardB, hfix]; exact hff)

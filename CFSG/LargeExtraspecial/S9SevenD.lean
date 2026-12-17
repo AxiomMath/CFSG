@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S8Rad
 public import CFSG.LargeExtraspecial.S9SevenA
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -78,7 +80,7 @@ theorem apply_sub_mem_span {ℓ : S.O} (hℓL : ℓ ∈ S.Lbar g)
     (hu : u ∈ Ut S g (S.Lbar g ⊔ S.Lbar ((k : G) * g))) :
     (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) u - u ∈ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := by
   have hℓℓ : ℓ * ℓ = 1 := mul_self_of_mem_Lbar S X.hyp4.conj_mem hℓL
-  refine X.mem_span_of_fix hℓ (sub_mem (apply_mem_Ut (mem_sup_left hℓL) hu) hu) ?_
+  refine X.mem_span_of_fix hℓ (sub_mem (apply_mem_Ut (Subgroup.mem_sup_left hℓL) hu) hu) ?_
   have h2 : (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) u) = u := by
     rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, hℓℓ]
     rfl
@@ -103,7 +105,7 @@ theorem finrank_Ut_eq_two (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈
       finrank (ZMod 2) ↥(Ut S g (S.Lbar g ⊔ S.Lbar ((k : G) * g))) = 2 := by
   set U := Ut S g (S.Lbar g ⊔ S.Lbar ((k : G) * g)) with hU
   have H := X.hyp4
-  have ha0 := cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  have ha0 := Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   have haU : S.cl (g * S.z * g⁻¹) ∈ U := cl_mem_Ut _
   have hU0 : U ≠ ⊥ := fun h0 => ha0 ((Submodule.mem_bot _).mp (h0 ▸ haU))
   have hbU : S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹) ∈ U :=
@@ -130,9 +132,9 @@ theorem finrank_Ut_eq_two (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈
     have hli : LinearIndependent (ZMod 2) ![S.cl (g * S.z * g⁻¹),
         S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹)] := by
       refine (LinearIndependent.pair_iff' ha0).mpr fun c hc => ?_
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul] at hc
-        exact cl_conj_z_ne_zero S (H.mul k).conj_mem (H.mul k).conj_ne hc.symm
+        exact Setting.cl_conj_z_ne_zero S (H.mul k).conj_mem (H.mul k).conj_ne hc.symm
       · rw [one_smul] at hc
         exact hab hc
     have hle : Submodule.span (ZMod 2) {S.cl (g * S.z * g⁻¹),

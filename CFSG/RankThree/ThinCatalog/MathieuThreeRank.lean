@@ -4,6 +4,7 @@ public import CFSG.Monster.B.Mathieu.M11Sylow
 public import CFSG.Monster.B.Mathieu.M22Sylow
 public import CFSG.Monster.B.Mathieu.M23Sylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134EvenClassical
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -73,7 +74,7 @@ theorem two_le_pRank_of_sylowFacts {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
     have h1' : x = 1 := congrArg Subtype.val h1
     rw [h1', orderOf_one] at hxo
     exact hp.one_lt.ne hxo
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens hx' hy' hxy' hx1
+  refine SectionRank.two_le_pRank_top_of_commute hx' hy' hxy' hx1
     fun m hm => ?_
   exact hyx m (by
     have := congrArg Subtype.val hm

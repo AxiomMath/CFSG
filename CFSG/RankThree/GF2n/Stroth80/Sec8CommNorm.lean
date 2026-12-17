@@ -43,7 +43,7 @@ theorem sec8_comm_mem_CN (hc : Ctx M Q Z B) {t x : G} (ht : t ∈ LB M Q B) (hxM
     exact (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hy) (a * b⁻¹)).mp hab
   refine Ctx.mem_CN.mpr ⟨?_, fun v hv => ?_⟩
   · have hxρ : x * ρ⁻¹ * x⁻¹ ∈ Rt M (LB M Q B) t :=
-      (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hxR) ρ⁻¹).mp
+      (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxR) ρ⁻¹).mp
         ((Rt M (LB M Q B) t).inv_mem hρ)
     have e : ρ * x * ρ⁻¹ * x⁻¹ = ρ * (x * ρ⁻¹ * x⁻¹) := by group
     rw [e]

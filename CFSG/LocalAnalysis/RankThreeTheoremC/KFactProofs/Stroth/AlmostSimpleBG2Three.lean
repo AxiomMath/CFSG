@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenLocalCoreCommutator
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,7 +64,7 @@ theorem factorization_three_lt_sl3 {q : ℕ} (hq : 4 ≤ q) (h3 : 3 ∣ q - 1) :
     have hqk : q = 3 * k + 1 := by omega
     subst hqk
     exact ⟨3 * k ^ 2 + 3 * k + 1, by ring⟩
-  rw [hid, Nat.factorization_mul hA hC, Finsupp.add_apply]
+  rw [hid, Nat.factorization_mul hA hC, add_apply]
   have := Nat.Prime.factorization_pos_of_dvd Nat.prime_three hC hdvd
   omega
 
@@ -71,20 +72,6 @@ end Numbers
 
 section Diag
 
-
-private theorem cube_root_of_orderOf_eq_three'' {L : Type} [Field L] {ζ : Lˣ}
-    (hζ : orderOf ζ = 3) : (ζ : L) ^ 2 + (ζ : L) + 1 = 0 ∧ (ζ : L) ≠ 1 := by
-  have hζ1 : (ζ : L) ≠ 1 := fun h => by
-    have : ζ = 1 := Units.ext h
-    rw [this, orderOf_one] at hζ
-    omega
-  refine ⟨?_, hζ1⟩
-  have h3 : (ζ : L) ^ 3 = 1 := by
-    have := pow_orderOf_eq_one ζ
-    rw [hζ] at this
-    exact congrArg Units.val this |>.trans (by simp)
-  have h0 : ((ζ : L) - 1) * ((ζ : L) ^ 2 + (ζ : L) + 1) = 0 := by linear_combination h3
-  exact (mul_eq_zero.1 h0).resolve_left (sub_ne_zero.2 hζ1)
 
 theorem exists_conj_to_diag_three (K : Type) [Field K] [Finite K] (h3 : 3 ∣ Nat.card K - 1)
     {x : adjointGroup .G2 K} (hx : orderOf x = 3) :
@@ -99,8 +86,8 @@ theorem exists_conj_to_diag_three (K : Type) [Field K] [Finite K] (h3 : 3 ∣ Na
   obtain ⟨y, hy⟩ := exists_conj_le_range_of_three_dvd_sub_one h3 ι hι (Subgroup.zpowers x) hE
   have hyx : y * x * y⁻¹ ∈ ι.range := hy ⟨x, Subgroup.mem_zpowers x, rfl⟩
   obtain ⟨s, hs⟩ := hyx
-  obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one (k := K) Nat.prime_three h3
-  obtain ⟨hω, hω1⟩ := cube_root_of_orderOf_eq_three'' hζ
+  obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one (K := K) Nat.prime_three h3
+  obtain ⟨hω, hω1⟩ := cube_root_of_orderOf_eq_three hζ
   have hs3 : s ^ 3 = 1 := by
     apply hι
     rw [map_pow, hs, map_one]
@@ -159,7 +146,7 @@ theorem mem_center_of_rootChar_g2a_eq_one (K : Type) [Field K] [Finite K] [CharP
     have hr : rootChar a g2r ^ (3 : ℤ) = 1 := by
       have := rootChar_pow_of_pow_eq_one hap g2r
       simpa [zpow_ofNat] using this
-    rw [hr3, rootChar_add, rootChar_zsmul, ha0, hr, one_mul]
+    rw [hr3, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, ha0, hr, one_mul]
   have hc01 : ∀ c : K, ι s * ι (Matrix.SpecialLinearGroup.transvection
       (show (0 : Fin 3) ≠ 1 by decide) c) = ι (Matrix.SpecialLinearGroup.transvection
         (show (0 : Fin 3) ≠ 1 by decide) c) * ι s := by

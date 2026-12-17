@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineTwoA
 public import CFSG.LocalAnalysis.WeakClosure81.NineSeven
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,15 +14,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V K S X : Subgroup G} {p : ℕ}
-
-private theorem nineTwoB_inv_mul_mem_of_not_mem {Q : Type*} [Group Q] {K L : Subgroup Q}
-    (hrel : L.relIndex K = 2) {a b : Q} (ha : a ∈ K) (hb : b ∈ K) (haL : a ∉ L)
-    (hbL : b ∉ L) : a⁻¹ * b ∈ L := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := L.subgroupOf K) hrel
-    (a := (⟨a, ha⟩ : K)⁻¹) (b := ⟨b, hb⟩)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false haL hbL)
-  exact Subgroup.mem_subgroupOf.1 key
 
 theorem mul_mul_inv_eq_inv_of_forall_eq_one {Q : Type*} [Group Q] {N : Subgroup Q} [Finite N]
     (hN : N.Normal) {a : Q} (ha : a * a = 1) (hfix : ∀ n ∈ N, a * n * a⁻¹ = n → n = 1) :
@@ -117,7 +110,7 @@ theorem nine_two_relIndex (hV : Hyp7 V) (_hm : 2 < rk ↥V) (h : Nine2Hyp V K S 
     have hsup : a ∈ pCoreOf 2 K ⊔ X :=
       TwoPTwo.mem_sup_of_commutator_mem hbase haK (fun x hx =>
         hc x (Subgroup.mem_sup_right hx))
-    have ha2 : a ^ 2 = 1 := (isElemAbelian_of_mem_omegaSet hV.1 hA.1).2 a ha
+    have ha2 : a ^ 2 = 1 := (nineTwoA_isElemAbelian_of_mem_omegaSet hV.1 hA.1).2 a ha
     exact TwoPTwo.mem_pCoreOf_of_mem_sup hbase hsup (n := 1) (by simpa using ha2)
   have hJnorm : ((pCoreOf 2 K).subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (CFSG.LieType.BorelTits.pCoreOf_le 2 K)).mpr
@@ -207,7 +200,7 @@ theorem nine_two_inv (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V K S X p)
   let aq : Q := ⟨a, haK⟩
   let xq : Q := ⟨x, hxK⟩
   have ha2 : a * a = 1 := by
-    simpa [pow_two] using (isElemAbelian_of_mem_omegaSet hV.1 hA.1).2 a ha
+    simpa [pow_two] using (nineTwoA_isElemAbelian_of_mem_omegaSet hV.1 hA.1).2 a ha
   have ha2q : π aq * π aq = 1 := by
     have h : aq * aq = 1 := by
       apply Subtype.ext
@@ -243,7 +236,7 @@ theorem nine_two_inv (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V K S X p)
       have hcoe : ((aq * yq * aq⁻¹ * yq⁻¹ : Q) : G)
           = a * (yq : G) * a⁻¹ * (yq : G)⁻¹ := rfl
       rw [← hcoe]
-      exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) (aq * yq * aq⁻¹ * yq⁻¹)).mpr
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) (aq * yq * aq⁻¹ * yq⁻¹)).mpr
         hmemRq
     have hrelA : (pCoreOf 2 K).relIndex A = 2 := nine_two_relIndex hV hm h hA
     have hc : ∀ a' ∈ A, ⁅(yq : G), a'⁆ ∈ pCoreOf 2 K := by
@@ -255,7 +248,7 @@ theorem nine_two_inv (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V K S X p)
         rw [commutatorElement_def]
         exact (pCoreOf 2 K).mul_mem hxa' (Subgroup.inv_mem _ ha'R)
       · have hr : a⁻¹ * a' ∈ pCoreOf 2 K :=
-          nineTwoB_inv_mul_mem_of_not_mem hrelA ha ha' haR ha'R
+          inv_mul_mem_of_not_mem hrelA ha ha' haR ha'R
         have ha'_eq : a' = a * (a⁻¹ * a') := by group
         rw [ha'_eq]
         have hcomm : ⁅(yq : G), a * (a⁻¹ * a')⁆ =
@@ -293,7 +286,7 @@ theorem nine_two_inv (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V K S X p)
   have hmemG : a * x * a⁻¹ * x ∈ pCoreOf 2 K := by
     have hcoe : ((aq * xq * aq⁻¹ * xq : Q) : G) = a * x * a⁻¹ * x := rfl
     rw [← hcoe]
-    exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) (aq * xq * aq⁻¹ * xq)).mpr hmem
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) (aq * xq * aq⁻¹ * xq)).mpr hmem
   exact hmemG
 
 end CFSG.LocalAnalysis.WeakClosure81

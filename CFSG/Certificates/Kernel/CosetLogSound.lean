@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.CosetLog
 public import CFSG.Certificates.PresentationLetters
 import CFSG.Certificates.Kernel.Common.Harness
 public import Mathlib
+import CFSG.Init.Prelude
 
 namespace CFSG.KC.CLog
 
@@ -12,16 +13,6 @@ open CFSG.Certificates.CosetEnumeration CFSG.KC.Enum CFSG.KS.PEnum CFSG.KS.Row
 theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
 theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAndE (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIfE (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem nIfE (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
 
 theorem aOf_lt (e : Nat) : aOf e < 16384 := by
   change (e >>> 2) &&& 16383 < 16384
@@ -118,7 +109,7 @@ theorem wordK_go {G : Type} [Group G] (gen : ℕ → G) {m P n : ℕ} : ∀ (w :
     simp only [Nat.beq_eq] at h
     exact ⟨by simpa using h, fun i hi => absurd hi (by simp), rfl⟩
   | c :: w, j, h => by
-    simp only [sB, bAndE, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+    simp only [sB, C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
     obtain ⟨hc, hp, hr⟩ := h
     obtain ⟨h1, h2, h3⟩ := wordK_go gen w (Nat.succ j) hr
     refine ⟨by simp only [List.length_cons]; omega, fun i hi => ?_, ?_⟩
@@ -141,7 +132,7 @@ theorem relsK_go {m nR : ℕ} {RL RN : ℕ → ℕ} : ∀ (rels : List (List ℕ
     simp only [Nat.beq_eq] at h
     omega
   | w :: rels, i, h, r, h1, h2 => by
-    simp only [sB, bAndE, Bool.and_eq_true, Nat.blt_eq] at h
+    simp only [sB, C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h
     obtain ⟨ha, hb, hc, hd⟩ := h
     rcases Nat.lt_or_ge i r with hir | hir
     · obtain ⟨w', hw', h'⟩ := relsK_go rels (Nat.succ i) hd r hir h2
@@ -167,7 +158,7 @@ theorem mask_mem : ∀ (subs : List ℕ) (x : ℕ),
 theorem subsK_mem {m SM x : ℕ} {subs : List ℕ} (h : subsK m subs SM = true)
     (hx : fl SM x 1 = 1) : x ∈ subs := by
   unfold subsK at h
-  simp only [bAndE, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨_, h⟩ := h
   apply mask_mem subs x
   rw [← h, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq]
@@ -182,7 +173,7 @@ theorem letK_lo {RL RN : ℕ → ℕ} {W x off p : ℕ} (ho : Nat.land W 3 < 2) 
     else Nat.xor (pg 4 15 (RL (fl W 8 255))
       (RN (fl W 8 255) - 1 - (fl W 2 63 + (p + off)) % RN (fl W 8 255))) 1 := by
   unfold letK
-  simp only [sN, nIfE, Nat.blt_eq, Nat.beq_eq]
+  simp only [sN, nIf_eq, Nat.blt_eq, Nat.beq_eq]
   rw [ite_eq_left ho]
   rfl
 
@@ -190,7 +181,7 @@ theorem letK_hi {RL RN : ℕ → ℕ} {W x off p : ℕ} (ho : ¬ Nat.land W 3 < 
     letK RL RN W x off p =
       if Nat.land W 3 = 2 then (if p = 0 then Nat.xor x 1 else x) else x := by
   unfold letK
-  simp only [sN, nIfE, Nat.blt_eq, Nat.beq_eq]
+  simp only [sN, nIf_eq, Nat.blt_eq, Nat.beq_eq]
   rw [ite_eq_right ho]
 
 theorem factK_spec {m nR NC SM : ℕ} {RL RN FD FS FW SD DT : ℕ → ℕ} {t : ℕ}
@@ -199,8 +190,8 @@ theorem factK_spec {m nR NC SM : ℕ} {RL RN FD FS FW SD DT : ℕ → ℕ} {t : 
     xOf (fdK FD t) < 2 * m ∧ (Nat.land (r32 FW t) 3 < 2 → fl (r32 FW t) 8 255 < nR) ∧
     ruleK SM RL RN FD FS SD DT t (fdK FD t) (r32 FW t) = true := by
   unfold factK rangeK at h
-  simp only [sB, bAndE] at h
-  simp only [bIfE, Bool.and_eq_true, Nat.blt_eq] at h
+  simp only [sB, C690.gcBA] at h
+  simp only [KS.ON.bIfE, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨⟨h1, h2, h3, h4, h5, h6⟩, h7⟩ := h
   refine ⟨h1, h2, h3, h4, h5, fun ho => ?_, h7⟩
   rw [ite_eq_left ho, Nat.blt_eq] at h6
@@ -210,8 +201,8 @@ theorem rule0 {SM : ℕ} {RL RN FD FS SD DT : ℕ → ℕ} {t e W : ℕ}
     (h : ruleK SM RL RN FD FS SD DT t e W = true) (hk : kindOf e = 0) :
     2 ≤ bOf e ∧ r32 DT (bOf e) = t ∧ (aOf e = 1 ∨ r32 DT (aOf e) < t) := by
   unfold ruleK at h
-  simp only [sB, bAndE] at h
-  simp only [bIfE, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [sB, C690.gcBA] at h
+  simp only [KS.ON.bIfE, Nat.blt_eq, Nat.beq_eq] at h
   rw [ite_eq_left hk] at h
   simp only [Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq] at h
   obtain ⟨h1, h2, h3, _⟩ := h
@@ -225,8 +216,8 @@ theorem rule1 {SM : ℕ} {RL RN FD FS SD DT : ℕ → ℕ} {t e W : ℕ}
     (h : ruleK SM RL RN FD FS SD DT t e W = true) (hk : kindOf e = 1) :
     aOf e = 1 ∧ bOf e = 1 ∧ fl SM (xOf e) 1 = 1 := by
   unfold ruleK at h
-  simp only [sB, bAndE] at h
-  simp only [bIfE, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [sB, C690.gcBA] at h
+  simp only [KS.ON.bIfE, Nat.blt_eq, Nat.beq_eq] at h
   rw [ite_eq_right (by omega), ite_eq_left hk] at h
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
   exact ⟨h.1, h.2.1, h.2.2.1⟩
@@ -237,8 +228,8 @@ theorem rule2 {SM : ℕ} {RL RN FD FS SD DT : ℕ → ℕ} {t e W : ℕ}
       walkOK FD FS SD (letK RL RN W (xOf e) 1) t (bOf e) (aOf e) (RN (fl W 8 255) - 1) = true) ∨
     (Nat.land W 3 = 3 ∧ walkOK FD FS SD (letK RL RN W (xOf e) 0) t (aOf e) (bOf e) 1 = true) := by
   unfold ruleK at h
-  simp only [sB, bAndE] at h
-  simp only [bIfE, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [sB, C690.gcBA] at h
+  simp only [KS.ON.bIfE, Nat.blt_eq, Nat.beq_eq] at h
   rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hk] at h
   by_cases ho : Nat.land W 3 < 2
   · rw [ite_eq_left ho] at h
@@ -253,16 +244,16 @@ theorem rule3 {SM : ℕ} {RL RN FD FS SD DT : ℕ → ℕ} {t e W : ℕ}
     walkOK FD FS SD (letK RL RN W (xOf e) 0) t (aOf e) (bOf e)
       (if Nat.land W 3 < 2 then RN (fl W 8 255) else if Nat.land W 3 = 2 then 2 else 0) = true := by
   unfold ruleK at h
-  simp only [sB, bAndE] at h
-  simp only [bIfE, nIfE, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [sB, C690.gcBA] at h
+  simp only [KS.ON.bIfE, nIf_eq, Nat.blt_eq, Nat.beq_eq] at h
   rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)] at h
   exact h
 
 theorem defK_spec {NF : ℕ} {FD DT : ℕ → ℕ} {b : ℕ} (h : defK NF FD DT b = true) (hb : 2 ≤ b) :
     r32 DT b < NF ∧ kindOf (fdK FD (r32 DT b)) = 0 ∧ bOf (fdK FD (r32 DT b)) = b := by
   unfold defK at h
-  simp only [sB, bAndE] at h
-  simp only [bIfE, Nat.blt_eq] at h
+  simp only [sB, C690.gcBA] at h
+  simp only [KS.ON.bIfE, Nat.blt_eq] at h
   rw [ite_eq_right (by omega)] at h
   simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   exact h
@@ -319,10 +310,10 @@ theorem step_inv {t : ℕ} (hH : ∀ f < t, HoldsF gen H rep FD f)
   rcases hS with rfl | ⟨q, p, rfl, hp, hm⟩
   · left
     unfold stepK
-    simp only [nIfE, Nat.beq_eq, ↓reduceIte]
+    simp only [nIf_eq, Nat.beq_eq, ↓reduceIte]
   · unfold stepK
     simp only [sN, stK_q hp, stK_p hp]
-    simp only [bAndE, nIfE, Nat.beq_eq, Nat.blt_eq, Bool.and_eq_true]
+    simp only [C690.gcBA, nIf_eq, Nat.beq_eq, Nat.blt_eq, Bool.and_eq_true]
     split_ifs with h0 h1 h2 h3 h4 h5 h6 h7 h8 <;> try (left; rfl)
     all_goals right
     ·
@@ -374,7 +365,7 @@ theorem walkOK_spec {FS : ℕ → ℕ} {t u v n : ℕ} {L : ℕ → ℕ}
     (h : walkOK FD FS SD L t u v n = true) (hn : n < 256) (hv : v < 16384) :
     rep u * prodR (fun i => gen (L i)) n * (rep v)⁻¹ ∈ H := by
   unfold walkOK at h
-  simp only [sB, bAndE, Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq] at h
+  simp only [sB, C690.gcBA, Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq] at h
   obtain ⟨_, h2⟩ := h
   have hw : WInv gen H rep u L (walkK FD SD L t (r32 FS t) (Nat.sub (r32 FS (Nat.succ t))
       (r32 FS t)) (stK u (nat_lit 0))) :=
@@ -426,7 +417,7 @@ theorem clogK_sound {m nR NC NF FIN SM z : Nat} {rels : List (List Nat)} {subs :
     (hrels : ∀ r ∈ rels, evalWord gen r = 1) :
     gen z ∈ Subgroup.closure (gen '' {c | c ∈ subs}) := by
   unfold hdK at hh
-  simp only [sB, bAndE, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq] at hh
+  simp only [sB, C690.gcBA, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq] at hh
   obtain ⟨hm8, hR, hS, hz, hFIN, hk, ha, hb, hx⟩ := hh
   set H := Subgroup.closure (gen '' {c | c ∈ subs}) with hHdef
   have hinv' : ∀ c < 2 * m, gen (Nat.xor c 1) = (gen c)⁻¹ := fun c hc => by

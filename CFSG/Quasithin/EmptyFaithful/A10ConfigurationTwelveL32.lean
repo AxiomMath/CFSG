@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationTwelveCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

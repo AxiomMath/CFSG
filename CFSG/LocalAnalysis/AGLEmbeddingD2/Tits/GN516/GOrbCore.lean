@@ -196,7 +196,7 @@ theorem core_alternative (h : BorelQuotient D n H π M) (hnode : ∀ j, NodeLevi
           with e | e
         · exfalso
           have ha' : a ∈ pElementSubgroup 2 (⊤ : Subgroup S) :=
-            le_pElementSubgroup_of_isPGroup le_top hQ ha
+            Indep.le_pElementSubgroup_two_of_isPGroup le_top hQ ha
           rw [e, Subgroup.mem_bot] at ha'
           exact hab (by rw [ha']; simp)
         · exact e

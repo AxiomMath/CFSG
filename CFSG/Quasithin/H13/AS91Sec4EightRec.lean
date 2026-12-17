@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.AS91Sec4EightB
 public import CFSG.LargeExtraspecial.DW3Main
 public import CFSG.Quasithin.Vol2.Asc94.L52Hstruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -183,7 +184,7 @@ theorem D0_le_normalizer : D.D0 ≤ normalizer (D.Bb : Set ↥D.Mb) := fun _φ h
   mem_normalizer_fintype fun _ hb => D.conj_mem_Bb (D.D0_le_C3 hOut hTw hHat hφ).2 hb
 
 theorem card_D0_sup_Bb : Nat.card (D.D0 ⊔ D.Bb : Subgroup ↥D.Mb) = 1024 := by
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (D.D0_le_normalizer hOut hTw hHat)
+  have h1 := nfCard_sup_mul_card_inf (D.D0_le_normalizer hOut hTw hHat)
   rw [D.D0_inf_Bb hOut hTw hHat, Subgroup.card_bot, mul_one, D.card_D0 hOut hTw hHat,
     D.card_Bb hOut hTw hHat] at h1
   rw [h1]
@@ -283,7 +284,7 @@ theorem nonempty_cb_mulEquiv : Nonempty (↥D.Cb ≃* CFSG.Quasithin.A94.L52.Hc)
     change (k : ↥D.Mb) * D.tb * (k : ↥D.Mb)⁻¹ = D.tb
     rw [mem_centralizer_singleton_iff.mp k.2, mul_inv_cancel_right]
   have hKcard : Nat.card K = 1344 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer (H := K) (N := V)
+    have h1 := nfCard_sup_mul_card_inf (A := K) (B := V)
       (fun x _ => mem_normalizer_fintype fun _ hv => (inferInstance : V.Normal).conj_mem _ hv x)
     rw [inf_comm, hVK, Subgroup.card_bot, mul_one, sup_comm, hVK', Subgroup.card_top,
       D.card_Cb hOut hTw hHat, hVdef, D.card_BC hOut hTw hHat] at h1

@@ -1,11 +1,10 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi22Cent
-public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheck
 public meta import CFSG.Sporadic.FischerOddCore.Fi22Cent
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheck
 public meta import CFSG.Sporadic.FischerOddCore.Fi22Ext
 public import CFSG.Sporadic.FischerOddCore.Fi22Ext
+public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
 
 public section
 

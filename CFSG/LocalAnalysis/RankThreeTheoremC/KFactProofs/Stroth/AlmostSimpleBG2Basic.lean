@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11c.Sec66G2Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_sylow_normalized_of_isPGroup {C : Type*} [Group C] [Finite C] {p 
       exact this.symm
     have := Subgroup.smul_mem_pointwise_smul s (MulAut.conjNormal (H := N) g) (S : Subgroup N) hs
     rwa [← h1] at this
-  refine g2Sub_mem_normalizer fun r hr => ?_
+  refine mem_normalizer_of_forall fun r hr => ?_
   obtain ⟨s, hs, rfl⟩ := hr
   refine ⟨MulAut.conjNormal (H := N) g s, hSub s hs, ?_⟩
   simp
@@ -51,12 +52,12 @@ theorem card_dvd_of_le_normalizer_two {K : Type} [Field K] [Finite K] [CharP K 2
     ∃ n : ℕ, Nat.card M ∣
       Nat.card (torusGroup Tag.G2 K) * Nat.card K ^ n * (1 + Nat.card K) := by
   have hfin : Finite (ModGL Tag.G2 K) := finite_modGL
-  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := g2Sub_borel_le_adjointGroup
+  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀
   have hUC : posUnipotent Tag.G2 K ≤ adjointGroup Tag.G2 K := le_sup_right.trans hBC
   obtain ⟨S, P, hPtop, hNR, -, -, hNS⟩ := holds_adjointGroup_tag Tag.G2 K 2 R hR hR2
   obtain ⟨hUp, hUi⟩ := isPGroup_and_not_dvd_index 2 hUC card_posUnipotent
   have hUc := IsPGroup.toSylow_coe hUp hUi
-  obtain ⟨g, hg⟩ := g2Sub_exists_conj_le (hUp.toSylow hUi) S
+  obtain ⟨g, hg⟩ := RankThree.PartOne.KFU.exists_conj_le_of_normalizes (hUp.toSylow hUi) S
     ((borelGroup Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K)) P
     (by rw [hUc]; exact g2Sub_borel_le_normalizer) hNS
   have hP₁top : P.comap (MulAut.conj g).toMonoidHom ≠ ⊤ := by

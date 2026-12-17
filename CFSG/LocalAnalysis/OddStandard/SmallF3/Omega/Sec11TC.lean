@@ -1,9 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11Idx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L116
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TK0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10JW
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -130,7 +130,7 @@ theorem sec11_T_normalizes_Q [Finite G] (hK0 : Asc82Lemma10K0) (h36 : Asc82Lemma
     {T : Subgroup G} (hST : S ≤ T) (hidx : S.relIndex T = 2)
     (hTK0 : T ≤ normalizer (secK0 t z : Set G)) : T ≤ normalizer (secQ K1 K2 : Set G) := by
   intro σ hσ
-  have hSN : σ ∈ normalizer (S : Set G) := sec11_le_normalizer_of_relIndex_two hST hidx hσ
+  have hSN : σ ∈ normalizer (S : Set G) := k32_le_normalizer_of_index_two hST hidx hσ
   have hK0N : σ ∈ normalizer (secK0 t z : Set G) := hTK0 hσ
   rw [sec11_Q_eq_inf hK0 h36 hP5 hC5 hb hctx]
   rw [Subgroup.mem_normalizer_iff] at hSN hK0N ⊢

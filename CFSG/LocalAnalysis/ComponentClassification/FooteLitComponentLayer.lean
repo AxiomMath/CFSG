@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma21Rel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,42 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isSubnormal_subgroupOf_trans_of_le {B L K : Subgroup G} (hBL : B ≤ L) (hLK : L ≤ K)
-    (hB : (B.subgroupOf L).IsSubnormal) (hL : (L.subgroupOf K).IsSubnormal) :
-    (B.subgroupOf K).IsSubnormal := by
-  have key : ((B.subgroupOf K).subgroupOf (L.subgroupOf K)).IsSubnormal := by
-    let e : L.subgroupOf K ≃* L := Subgroup.subgroupOfEquivOfLe hLK
-    have h' := hB.comap e.toMonoidHom
-    convert h' using 1
-    ext z
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom]
-    rfl
-  exact Subgroup.IsSubnormal.trans (fun _ hz => hBL hz) key hL
-
-omit [Finite G] in
-theorem commutator_sup_zpowers_le {N : Subgroup G} {t : G} (htN : t ∈ normalizer (N : Set G)) :
-    ⁅N ⊔ zpowers t, N ⊔ zpowers t⁆ ≤ N := by
-  have hle : zpowers t ≤ normalizer (N : Set G) := (zpowers_le).mpr htN
-  have hconj : ∀ (k : ℤ) (n : G), n ∈ N → t ^ k * n * (t ^ k)⁻¹ ∈ N := fun k n hn =>
-    (mem_normalizer_iff.mp (zpow_mem htN k) n).mp hn
-  rw [commutator_le]
-  intro x hx y hy
-  rw [sup_comm, ← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right (zpowers t) N hle]
-    at hx hy
-  obtain ⟨u, hu, n, hn, rfl⟩ := hx
-  obtain ⟨v, hv, m, hm, rfl⟩ := hy
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
-  have e : ⁅t ^ i * n, t ^ j * m⁆ = (t ^ i * n * (t ^ i)⁻¹) *
-      (t ^ (i + j) * m * (t ^ (i + j))⁻¹) * (t ^ (i + j) * n⁻¹ * (t ^ (i + j))⁻¹) *
-      (t ^ j * m⁻¹ * (t ^ j)⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact mul_mem (mul_mem (mul_mem (hconj i n hn) (hconj (i + j) m hm))
-    (hconj (i + j) n⁻¹ (inv_mem hn))) (hconj j m⁻¹ (inv_mem hm))
 
 omit [Finite G] in
 theorem le_of_le_sup_zpowers_of_perfect {N K : Subgroup G} {t : G}
@@ -67,7 +34,7 @@ theorem isSubnormal_inf_centralizer_of_isComponent {G₀ : Subgroup G} (hG₀ : 
       exact le_normalizer
     · have h' : ⁅conjugate G₀ g, G₀⁆ = ⊥ := by rw [commutator_comm]; exact h
       exact (commutator_eq_bot_iff_le_centralizer.mp h').trans (centralizer_le_normalizer _)
-  have hG₀E : G₀ ≤ E := le_iSup₂_of_le 1 (one_mem C) (by rw [conjugate_one])
+  have hG₀E : G₀ ≤ E := le_iSup₂_of_le 1 (one_mem C) (by rw [LiteratureLocal.conjugate_one'])
   have hCE : C ≤ normalizer (E : Set G) := fun c hc => by
     rw [hE]
     exact mem_normalizer_iSup_conjugate_of_mem hc
@@ -75,12 +42,12 @@ theorem isSubnormal_inf_centralizer_of_isComponent {G₀ : Subgroup G} (hG₀ : 
     mem_subgroupOf.mpr (inf_le_inf_right C hG₀E (mem_subgroupOf.mp hy))
   have hEn : ((E ⊓ C).subgroupOf C).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer inf_le_right]
-    exact fun c hc => mem_normalizer_inf' (hCE hc) (le_normalizer hc)
+    exact fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hCE hc) (le_normalizer hc)
   refine Subgroup.IsSubnormal.step _ _ hle hEn.isSubnormal ?_
   rw [normal_subgroupOf_iff_le_normalizer hle]
   intro y hy
   have hy' : (y : G) ∈ E ⊓ C := mem_subgroupOf.mp hy
-  have hN := mem_normalizer_inf' (hEN (mem_inf.mp hy').1) (le_normalizer (mem_inf.mp hy').2)
+  have hN := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hEN (mem_inf.mp hy').1) (le_normalizer (mem_inf.mp hy').2)
   rw [mem_normalizer_iff]
   intro z
   rw [mem_subgroupOf, mem_subgroupOf]
@@ -99,12 +66,12 @@ theorem isPComponent_centralizer_of_sup_zpowers {G₀ : Subgroup G} (hG₀ : IsC
   refine ⟨hKG₀, ?_⟩
   have hKGC : K ≤ G₀ ⊓ C := le_inf hKG₀ (hKC.trans inf_le_left)
   have hK' : IsPComponent 2 (K.subgroupOf (G₀ ⊓ C)) :=
-    isPComponent_subgroupOf_of_le hKGC (le_inf inf_le_right (inf_le_left.trans le_sup_left)) hK
+    GSThmB.B5a.isPComponent_subgroupOf_of_le hKGC (le_inf inf_le_right (inf_le_left.trans le_sup_left)) hK
   obtain ⟨hsub, hres, hq⟩ :=
     (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K (G₀ ⊓ C) hKGC).mp hK'
   refine (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K C (hKC.trans inf_le_left)).mpr
     ⟨?_, hres, hq⟩
-  exact isSubnormal_subgroupOf_trans_of_le hKGC inf_le_right hsub
+  exact isSubnormal_subgroupOf_trans' hKGC inf_le_right hsub
     (isSubnormal_inf_centralizer_of_isComponent hG₀ x)
 
 theorem conjClosure_eq_sup_conjugate_subgroup {X : Subgroup G} {a : G} (haX : a ∈ X)

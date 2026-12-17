@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.NA
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -119,7 +121,7 @@ private theorem card_inf_centralizer (h : WHyp G L A T z t W W₁ W₂) {u : G}
     rw [disjoint_iff]
     refine le_bot_iff.1 ?_
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers hu2 hx.2 with rfl | rfl
+    rcases zpowers_cases hu2 hx.2 with rfl | rfl
     · exact one_mem _
     · exact absurd hx.1.1 huW
   have hzcard : Nat.card ↥(zpowers u) = 2 := by
@@ -315,7 +317,7 @@ theorem WHyp.exists_conj_of_isConj (h : WHyp G L A T z t W W₁ W₂) {u : G}
     rw [disjoint_iff]
     refine le_bot_iff.1 ?_
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers hu2 hx.2 with rfl | rfl
+    rcases zpowers_cases hu2 hx.2 with rfl | rfl
     · exact one_mem _
     · exact absurd hx.1 huCg
   have hcardsup : Nat.card ↥(Cg ⊔ zpowers u) = 2 ^ 11 := by
@@ -331,12 +333,12 @@ theorem WHyp.exists_conj_of_isConj (h : WHyp G L A T z t W W₁ W₂) {u : G}
     by_contra hxCg
     have hxY : x ∈ Y := by
       rw [show Y = C ⊔ zpowers u from rfl]
-      exact mem_sup_left hx
+      exact Subgroup.mem_sup_left hx
     have hxmul : x ∈ (Cg : Set G) * (zpowers u : Set G) := by
       rw [← Subgroup.coe_mul_of_right_le_normalizer_left Cg (zpowers u) hzu_norm, ← hYeq]
       exact hxY
     obtain ⟨c, hc, t, ht, hct⟩ := hxmul
-    rcases eq_one_or_eq_of_mem_zpowers hu2 ht with ht1 | htu
+    rcases zpowers_cases hu2 ht with ht1 | htu
     · exact hxCg (by simpa [← hct, ht1] using hc)
     · rw [htu] at hct
       obtain ⟨a, ha, rfl⟩ := hc
@@ -367,7 +369,7 @@ theorem WHyp.exists_conj_of_isConj (h : WHyp G L A T z t W W₁ W₂) {u : G}
     rw [disjoint_iff]
     refine le_bot_iff.1 ?_
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers hu2 hx.2 with rfl | rfl
+    rcases zpowers_cases hu2 hx.2 with rfl | rfl
     · exact one_mem _
     · exact absurd hx.1 huW
   have hWsupcard : Nat.card ↥(W ⊔ zpowers u) = 2 ^ 21 := by
@@ -441,7 +443,7 @@ theorem WHyp.exists_conj_of_isConj (h : WHyp G L A T z t W W₁ W₂) {u : G}
   have hku_R₀ : (c * g⁻¹) * u * (c * g⁻¹)⁻¹ ∈ R₀ A z := by
     have h1 : (c * g⁻¹) * u * (c * g⁻¹)⁻¹ ∈
         (W ⊔ zpowers u).map (MulAut.conj (c * g⁻¹)).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ (mem_sup_right (mem_zpowers u))
+      Subgroup.mem_map_of_mem _ (Subgroup.mem_sup_right (mem_zpowers u))
     rwa [hk_sup] at h1
   have hku_W : (c * g⁻¹) * u * (c * g⁻¹)⁻¹ ∉ W := by
     intro hmem

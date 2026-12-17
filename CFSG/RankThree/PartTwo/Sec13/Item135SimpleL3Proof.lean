@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartTwo
 import CFSG.RankThree.PartTwo.NotationBlocks
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -41,7 +43,7 @@ theorem exists_rank_three_centralizer {X : Type} [Group X] [Finite X] [Group.IsP
   obtain ⟨X₁, X₂, N₁, N₂, h12, h13, h23, h9, hF1, hF2, hN1, hN2, hC⟩ :=
     exists_heis_data_of_isoLThreePi he hL
   set B : Subgroup (X ⧸ θ) := Subgroup.zpowers X₁ ⊔ Subgroup.zpowers X₂ with hB
-  have hBel : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_zpowers_sup h13 h23 h12
+  have hBel : CFSG.Assembly.IsElemAbelian 3 B := Sec12.Hering129C.isElemAbelian_zpowers_sup_three h13 h23 h12
   have hX₁1 : X₁ ≠ 1 := by
     intro h
     have hle : B ≤ Subgroup.zpowers X₂ := by
@@ -61,7 +63,7 @@ theorem exists_rank_three_centralizer {X : Type} [Group X] [Finite X] [Group.IsP
     rw [hSB]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers X₂)
   obtain ⟨y₁, hy₁S, hy₁⟩ := hX₁S
   obtain ⟨y₂, hy₂S, hy₂⟩ := hX₂S
-  have hy12 : y₁ * y₂ = y₂ * y₁ := mul_comm_of_mem hSel.1 hy₁S hy₂S
+  have hy12 : y₁ * y₂ = y₂ * y₁ := v_comm hSel.1 hy₁S hy₂S
   have hy13 : y₁ ^ 3 = 1 := hSel.2 y₁ hy₁S
   have hy23 : y₂ ^ 3 = 1 := hSel.2 y₂ hy₂S
   set E : Subgroup X := Subgroup.zpowers y₁ ⊔ Subgroup.zpowers y₂ with hE
@@ -147,7 +149,7 @@ theorem exists_rank_three_centralizer {X : Type} [Group X] [Finite X] [Group.IsP
       rw [← Subgroup.orderOf_mk _ hw]
       exact orderOf_dvd_natCard _
     have hcop : Nat.Coprime (2 ^ m) (Nat.card (CFSG.oddCore X)) :=
-      Nat.Coprime.pow_left m (Nat.coprime_two_left.mpr (CFSG.ABGDGroups.odd_card_oddCore X))
+      Nat.Coprime.pow_left m (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X))
     have h1 := orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hd1 hd2)
     rw [inv_mul_eq_one] at h1
     exact h1
@@ -230,7 +232,7 @@ theorem item135SimpleL3 : Item135SimpleL3 := by
   have hloc := Sec4.Census.pRank_le_localRank_of_centralizes hr (by omega)
     (H := P.map L.subtype) (t := (t : G)) (by rw [Subgroup.orderOf_coe]; exact ht) hcomm
   have hrank : CFSG.pRank r (P.map L.subtype) = CFSG.pRank r P :=
-    pRank_congr_mulEquiv hr.one_lt (P.equivMapOfInjective _ L.subtype_injective).symm
+    ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hr.one_lt (P.equivMapOfInjective _ L.subtype_injective).symm
   have hlt := hD.localRank_lt r hr hr3
   omega
 

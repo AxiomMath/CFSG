@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S412Partner
 public import CFSG.RankThree.GF2n.Tim78S412RankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -63,25 +66,25 @@ section Root
 omit [Finite G] H hmut in
 theorem pair_L_conj_eq :
     conjSubgroup g B ⊔ conjSubgroup g⁻¹ (conjSubgroup g B) = B ⊔ conjSubgroup g B := by
-  rw [conjSubgroup_inv_conjSubgroup, sup_comm]
+  rw [EndHelp.conj_inv_conj, sup_comm]
 
 theorem pair_B_cen {b : G} (hb : b ∈ B) :
     b ∈ Subgroup.centralizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G) :=
   Subgroup.mem_centralizer_iff.mpr fun _l hl =>
-    comm_of_isElemAbelian (H.outer_L_elemAb hmut.outer) hl (Subgroup.mem_sup_left hb)
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (H.outer_L_elemAb hmut.outer) hl (Subgroup.mem_sup_left hb)
 
 theorem pair_A_cen {a : G} (ha : a ∈ conjSubgroup g B) :
     a ∈ Subgroup.centralizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G) :=
   Subgroup.mem_centralizer_iff.mpr fun _l hl =>
-    comm_of_isElemAbelian (H.outer_L_elemAb hmut.outer) hl (Subgroup.mem_sup_right ha)
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (H.outer_L_elemAb hmut.outer) hl (Subgroup.mem_sup_right ha)
 
 theorem pair_centP_cen {c : G} (hc : c ∈ centP B P g) :
     c ∈ Subgroup.centralizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G) := by
   obtain ⟨hcP, hca⟩ := mem_centP.mp hc
   refine Subgroup.mem_centralizer_iff.mpr fun l hl => ?_
   have hAB : conjSubgroup g B ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hmut.outer b hb a ha).symm
-  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_mem_sup hAB hl
+    shift_le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hmut.outer b hb a ha).symm
+  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_sup hAB hl
   calc b * a * c = b * (a * c) := by group
     _ = b * (c * a) := by rw [(hca a ha).symm]
     _ = (b * c) * a := by group
@@ -106,12 +109,12 @@ theorem pair_classIn_cases_Pg (hCen : BenderCenterInput) (hU : UnitaryTwoGenerat
     rw [CFSG.RankThree.GF2n.Tim78.Hyp4.pair_L_conj_eq]
     exact (mem_classIn_conj_iff g).mpr hUc
   have h2 := (H.conj g).outer_classIn_cases (H.outer_conj_of_mutual hmut) hCen hU h1
-  rwa [conjSubgroup_inv_conjSubgroup] at h2
+  rwa [EndHelp.conj_inv_conj] at h2
 
 theorem pair_conj_mem_classIn_Pg {u : G} (hu : u ∈ conjSubgroup g P) :
     conjSubgroup u B ∈ classIn B (B ⊔ conjSubgroup g B) := by
   have h := CFSG.RankThree.GF2n.Tim78.Hyp4.outer_conj_mem_classIn (H.outer_conj_of_mutual hmut) hu
-  rw [conjSubgroup_inv_conjSubgroup, sup_comm] at h
+  rw [EndHelp.conj_inv_conj, sup_comm] at h
   exact (mem_classIn_conj_iff g).mp h
 
 theorem pair_cen_of_normalizes_B {u : G} (hu : u ∈ conjSubgroup g P)
@@ -119,8 +122,8 @@ theorem pair_cen_of_normalizes_B {u : G} (hu : u ∈ conjSubgroup g P)
     u ∈ Subgroup.centralizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G) := by
   refine Subgroup.mem_centralizer_iff.mpr fun l hl => ?_
   have hAB : conjSubgroup g B ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hmut.outer b hb a ha).symm
-  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_mem_sup hAB hl
+    shift_le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hmut.outer b hb a ha).symm
+  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_sup hAB hl
   have hbu : b * u = u * b := by
     have h1 : ⁅b, u⁆ ∈ conjSubgroup g B := hmut.partner b hb u hu
     have h2 : ⁅b, u⁆ ∈ B := by
@@ -171,7 +174,7 @@ theorem pair_rankOne (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     refine ⟨u, hu, fun huC => ?_, ?_⟩
     · apply H.outer_conj_ne_B hg hp
       rw [hUu]
-      exact conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_mem_centralizer huC le_sup_left)
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_mem_centralizer huC le_sup_left)
     · have := H.conj_P_eq_of_conj_B_eq (x := u) (y := p * g)
         (by rw [← hUu, conjSubgroup_mul])
       rw [this, conjSubgroup_mul]
@@ -182,17 +185,17 @@ theorem pair_rankOne (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     intro u hu huC
     have hUc := H.pair_conj_mem_classIn_Pg hmut hu
     have hUB : conjSubgroup u B ≠ B := fun h' =>
-      huC (H.pair_cen_of_normalizes_B hmut hu (conjSubgroup_eq_self_iff.mp h'))
+      huC (H.pair_cen_of_normalizes_B hmut hu (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h'))
     obtain ⟨p, hp, hUp⟩ := (H.outer_classIn_cases hg hCen hU hUc).resolve_left hUB
     refine ⟨p, hp, fun hpC => ?_, ?_⟩
     · have h1 : conjSubgroup p (conjSubgroup g B) = conjSubgroup g B :=
-        conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_mem_centralizer hpC le_sup_right)
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_mem_centralizer hpC le_sup_right)
       have hunA := H.pair_Pg_normalizes_A hu
       apply H.outer_ne_B hg
       calc conjSubgroup g B = conjSubgroup u⁻¹ (conjSubgroup g B) :=
-            (conjSubgroup_eq_self_iff.mpr (Subgroup.inv_mem _ hunA)).symm
+            (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.inv_mem _ hunA)).symm
         _ = conjSubgroup u⁻¹ (conjSubgroup u B) := by rw [hUp, h1]
-        _ = B := conjSubgroup_inv_conjSubgroup u B
+        _ = B := EndHelp.conj_inv_conj u B
     · have := H.conj_P_eq_of_conj_B_eq (x := p * g) (y := u)
         (by rw [conjSubgroup_mul, hUp])
       rw [← conjSubgroup_mul]
@@ -202,9 +205,9 @@ theorem pair_rankOne (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
       p⁻¹ * u ∉ Subgroup.centralizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G) := by
     intro p hp u hu hpC hk
     have hkA : conjSubgroup (p⁻¹ * u) (conjSubgroup g B) = conjSubgroup g B :=
-      conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_mem_centralizer hk le_sup_right)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_mem_centralizer hk le_sup_right)
     have huA : conjSubgroup u (conjSubgroup g B) = conjSubgroup g B :=
-      conjSubgroup_eq_self_iff.mpr (H.pair_Pg_normalizes_A hu)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.pair_Pg_normalizes_A hu)
     have hpA : conjSubgroup p (conjSubgroup g B) = conjSubgroup g B := by
       calc conjSubgroup p (conjSubgroup g B)
           = conjSubgroup p (conjSubgroup (p⁻¹ * u) (conjSubgroup g B)) := by rw [hkA]
@@ -212,7 +215,7 @@ theorem pair_rankOne (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
         _ = conjSubgroup u (conjSubgroup g B) := by rw [mul_inv_cancel_left]
         _ = conjSubgroup g B := huA
     exact hpC (H.pair_centP_cen hmut (mem_centP.mpr ⟨hp,
-      H.outer_comm_of_mem_normalizer hg hCen hU hp (conjSubgroup_eq_self_iff.mp hpA)⟩))
+      H.outer_comm_of_mem_normalizer hg hCen hU hp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hpA)⟩))
   obtain ⟨n, hn2, hn, φ, hs, hker, hPφ, hPgφ⟩ := exists_rankOne_pair
     (P₁ := P) (P₂ := conjSubgroup g P) (L := B ⊔ conjSubgroup g B)
     (H := P ⊔ conjSubgroup g P) (E := conjSubgroup h B) rfl hP₁L hP₂L
@@ -231,8 +234,8 @@ theorem pair_rankOne (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     (fun p hp => by
       obtain ⟨e, he, c, hc, hpec⟩ := hfac p hp
       exact ⟨e, he, c, H.pair_centP_cen hmut hc, (mem_centP.mp hc).1, hpec⟩)
-    (by rw [card_conjSubgroup]; exact H.q4)
-  exact ⟨n, hn2, by rwa [card_conjSubgroup] at hn, φ, hs, hker, hPφ, hPgφ⟩
+    (by rw [Stroth80.natCard_conjSubgroup]; exact H.q4)
+  exact ⟨n, hn2, by rwa [Stroth80.natCard_conjSubgroup] at hn, φ, hs, hker, hPφ, hPgφ⟩
 
 end Root
 

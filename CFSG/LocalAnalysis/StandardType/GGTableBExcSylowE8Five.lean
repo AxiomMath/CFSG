@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylowCyclic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 

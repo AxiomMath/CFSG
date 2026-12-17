@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -117,19 +118,6 @@ theorem extInv_map (φ : G ≃* G) :
       have hyx' : φ y = x * φ c := hyx
       rw [map_mul, hyx', mul_assoc, ← map_mul, hc, map_one, mul_one]
 
-theorem eq_one_or_of_mem_zpowers {a x : G} (ha : a * a = 1) (hx : x ∈ zpowers a) :
-    x = 1 ∨ x = a := by
-  have ha2 : a ^ 2 = 1 := by rw [pow_two, ha]
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [zpow_eq_zpow_emod' n ha2]
-  push_cast
-  rcases Int.emod_two_eq_zero_or_one n with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero a)
-  · exact Or.inr (zpow_one a)
-
-theorem isElemAbelian_zpowers {a : G} (ha : a * a = 1) : IsElemAbelian 2 (zpowers a) :=
-  CFSG.Open.isElemAbelian_zpowers (by rw [pow_two]; exact ha)
-
 theorem comm_of_mem_zpowers {a b x : G} (hab : a * b = b * a) (hx : x ∈ zpowers a) :
     x * b = b * x := by
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
@@ -154,14 +142,14 @@ theorem klein_le {H : Subgroup G} (ha : a ∈ H) (hb' : b ∈ H) : klein a b hb 
 theorem card_klein (ha : a * a = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : b ≠ a) :
     Nat.card (klein a b hb hab) = 4 := by
   have hbK : b ∉ zpowers a := fun h => by
-    rcases eq_one_or_of_mem_zpowers ha h with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha h with h | h
     · exact hb1 h
     · exact hne h
   rw [klein, card_extInv hbK, Nat.card_zpowers,
     orderOf_eq_prime (by rw [pow_two, ha]) ha1]
 
 theorem isElemAbelian_klein (ha : a * a = 1) : IsElemAbelian 2 (klein a b hb hab) :=
-  isElemAbelian_extInv (isElemAbelian_zpowers ha)
+  isElemAbelian_extInv (QuasithinUnique.A5.zpowers_isElemAbelian ha)
 
 theorem klein_congr {a' b' : G} {hb' : b' * b' = 1} {hab' : a' * b' = b' * a'} (ha : a = a')
     (hbb : b = b') : klein a b hb hab = klein a' b' hb' hab' := by

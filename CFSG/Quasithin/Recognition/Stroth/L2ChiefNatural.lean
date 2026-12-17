@@ -68,19 +68,6 @@ theorem isNaturalChiefStep_of_eq {H U L N A : Subgroup G} {m : ℕ} (hm2 : 2 ≤
   rw [← hρeq]
   exact ⟨φ, hnatiso⟩
 
-omit [Finite G] in
-private theorem chiefIota_eq_of_mul_inv_mem {L N : Subgroup G}
-    (hNL : N ≤ Subgroup.normalizer (L : Set G)) {u v : ↥N}
-    (h : (u : G) * (v : G)⁻¹ ∈ L) : Ch3z.chiefIota hNL u = Ch3z.chiefIota hNL v := by
-  have hmem : ((u * v⁻¹ : ↥N) : G) ∈ L := by simpa using h
-  have h1 : Ch3z.chiefIota hNL (u * v⁻¹) = 1 :=
-    (Ch3z.chiefIota_eq_one_iff hNL (u * v⁻¹)).mpr hmem
-  have hstep : u = (u * v⁻¹) * v := by group
-  calc Ch3z.chiefIota hNL u = Ch3z.chiefIota hNL ((u * v⁻¹) * v) :=
-        congrArg (Ch3z.chiefIota hNL) hstep
-    _ = Ch3z.chiefIota hNL (u * v⁻¹) * Ch3z.chiefIota hNL v := map_mul _ _ _
-    _ = Ch3z.chiefIota hNL v := by rw [h1, one_mul]
-
 theorem mem_of_conj_mem_of_isNaturalChiefStep {H U L N : Subgroup G} {m : ℕ}
     {hstep : IsChiefStep H U L N} {hUH : U ≤ H} {hE : IsElemAbelian 2 (Ch3z.chiefMod L N)}
     (hnat : IsNaturalChiefStep H U L N hstep hUH hE m)

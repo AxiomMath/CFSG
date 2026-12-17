@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitSpMove
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -47,7 +48,7 @@ theorem pow_lcm_le_card (hBalt : ∀ v, B v v = 0) (hA : GenMax B Γ p A)
   have hδ : 0 < Nat.lcm 2 (OrdPNS.ordQ K p) :=
     Nat.lcm_pos two_pos (OrdPNS.ordQ_pos hA.prime hpK)
   obtain ⟨y₀, hy₀⟩ : S.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     obtain ⟨c, hc, hc1⟩ := hne
     exact hc1 (hterm c hc fun v hv => by
@@ -75,23 +76,6 @@ theorem pow_lcm_le_card (hBalt : ∀ v, B v v = 0) (hA : GenMax B Γ p A)
     rw [Nat.succ_mul]
     omega
   exact Nat.lt_succ_iff.mp ((Nat.div_lt_iff_lt_mul hδ).mpr hlt)
-
-omit [Finite K] [CharP K 2] in
-theorem closure_comm_pow {G : Type*} [Group G] {S : Set G}
-    (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hp : ∀ x ∈ S, x ^ p = 1) :
-    (∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a) ∧
-      ∀ a ∈ Subgroup.closure S, a ^ p = 1 := by
-  have hcomm : IsMulCommutative (Subgroup.closure S) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => hc x hx y hy
-  have hc' : ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (hcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  refine ⟨hc', fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hp x hx
-  | one => exact one_pow p
-  | mul x y hx hy ihx ihy =>
-    rw [(show Commute x y from hc' x hx y hy).mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
 
 omit [Finite K] [CharP K 2] in
 variable (B) in

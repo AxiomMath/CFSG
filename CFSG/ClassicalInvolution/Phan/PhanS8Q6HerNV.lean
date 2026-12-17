@@ -62,12 +62,12 @@ theorem exists_her_ne {x : Fin 4 → Vec K} (hx : GramInj M x) {i j : Fin 4}
   have e1 : α 3 * her M (x i) (x i) + α 4 * her M (x j) (x i) = 0 := by
     have := congrArg (fun w => her M w (x i)) hrel
     simp only [her_add_left, her_smul_left, hs_her] at this
-    have h0 : her M 0 (x i) = 0 := by simp [her, bf_zero_left]
+    have h0 : her M 0 (x i) = 0 := by simp [her, D.bf_zero_left]
     simpa [h0] using this
   have e2 : α 3 * her M (x i) (x j) + α 4 * her M (x j) (x j) = 0 := by
     have := congrArg (fun w => her M w (x j)) hrel
     simp only [her_add_left, her_smul_left, hs_her] at this
-    have h0 : her M 0 (x j) = 0 := by simp [her, bf_zero_left]
+    have h0 : her M 0 (x j) = 0 := by simp [her, D.bf_zero_left]
     simpa [h0] using this
   have hα3 : α 3 = 0 := by
     have h1 : α 3 * gram M (x i) (x j) = 0 := by

@@ -8,6 +8,7 @@ import CFSG.Dihedral.DihedralFusionAutomorphisms
 import CFSG.Dihedral.PerfectDihedralFourgroupAction
 import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalPSLTwoSections
 import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -115,7 +116,7 @@ theorem no_action_of_dihedral {X : Type} [Group X] [Finite X]
     have hne : orderOf (φ x) ≠ p := by
       intro hop
       by_cases hk : IsKleinFour S
-      · have h6 : Nat.card (MulAut S) = 6 := GorensteinWalter.kleinFourAut_card S
+      · have h6 : Nat.card (MulAut S) = 6 := kleinFourAut_card S
         have hdv : orderOf (φ x) ∣ 6 := h6 ▸ orderOf_dvd_natCard (φ x)
         rw [hop] at hdv
         have h23 : p ∣ 2 * 3 := by simpa using hdv

@@ -169,7 +169,7 @@ theorem conjSub_ne_right (P : PairFrame Δ A E D E') (hΔ : IsTransvectionClass 
   have hDx : conjSub D x = D := conjSub_of_forall_commute fun d hd =>
     commute_of_mem_lineGroup hΔ P.memE P.memD P.commuting_ED hx.1.1
       (le_lineGroup (right_mem_lineOf P.memD) hd)
-  exact P.ne_AD (conjSub_injective x (hAx.trans hDx.symm))
+  exact P.ne_AD (CaseH.conjSub_injective x (hAx.trans hDx.symm))
 
 theorem exists_mem_inf_conjSub_eq [Finite G] (P : PairFrame Δ A E D E')
     (hΔ : IsTransvectionClass Δ) (hiso : NoIsolated Δ) (hpts : PointsDetermined Δ)

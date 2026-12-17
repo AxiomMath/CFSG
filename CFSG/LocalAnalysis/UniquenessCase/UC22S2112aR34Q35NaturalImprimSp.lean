@@ -197,21 +197,12 @@ private theorem sl2_form (X : SpecialLinearGroup (Fin 2) K) :
     (X : Matrix (Fin 2) (Fin 2) K)ᵀ * quatTwo * (X : Matrix (Fin 2) (Fin 2) K) = quatTwo := by
   rw [transpose_mul_quatTwo, Matrix.SpecialLinearGroup.det_coe, one_smul]
 
-private theorem sl2_blocks_form (X Y : SpecialLinearGroup (Fin 2) K) :
-    (fromBlocks (X : Matrix (Fin 2) (Fin 2) K) 0 0 (Y : Matrix (Fin 2) (Fin 2) K))ᵀ *
-      spPlaneGram * fromBlocks (X : Matrix (Fin 2) (Fin 2) K) 0 0 (Y : Matrix (Fin 2) (Fin 2) K) =
-      spPlaneGram := by
-  rw [spPlaneGram_eq, Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply,
-    Matrix.fromBlocks_multiply]
-  simp only [Matrix.transpose_zero, zero_mul, mul_zero, add_zero, zero_add]
-  rw [sl2_form X, sl2_form Y]
-
 private noncomputable def spPlaneStabDiagHom (K : Type) [Field K] :
     SpecialLinearGroup (Fin 2) K × SpecialLinearGroup (Fin 2) K →* spPlaneStab K where
   toFun x :=
     ⟨⟨(spPlaneOrder.reindexGL K) (planeDiag x),
         (reindexGL_spPlaneOrder_mem_statedSp_iff (planeDiag x)).mpr
-          (sl2_blocks_form x.1 x.2)⟩,
+          (sl2_blocks_mem x.1 x.2)⟩,
       (mem_spPlaneStab (K := K)).mpr (by
         show (spPlaneOrder.reindexGL K).symm ((spPlaneOrder.reindexGL K) (planeDiag x)) ∈
           planeMonomial K
@@ -356,17 +347,6 @@ private theorem isPGroup_quotient_spPlaneStabDiagHom (K : Type) [Field K]
   rw [pow_one, ← QuotientGroup.mk_pow]
   exact h1
 
-private theorem charP_of_card_eq_prime {K : Type} [Field K] {q : ℕ} (hq : Nat.Prime q)
-    (hK : Nat.card K = q) : CharP K q := by
-  have hfin : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact hq.ne_zero)
-  let hF : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have hcard : Fintype.card K = q := by rw [← Nat.card_eq_fintype_card, hK]
-  have hdvd : ringChar K ∣ q := by
-    rw [← hcard, hn]
-    exact dvd_pow_self _ n.ne_zero
-  exact ringChar.of_eq ((Nat.prime_dvd_prime_iff_eq hp hq).1 hdvd)
-
 private theorem two_ne_zero_of_card {K : Type} [Field K] (hK : Nat.card K = 3 ∨ Nat.card K = 5) :
     (2 : K) ≠ 0 := by
   rcases hK with h3 | h5
@@ -381,7 +361,7 @@ private theorem finite_of_card_eq {K : Type} [Field K] (hK : Nat.card K = 3 ∨ 
     Finite K :=
   Nat.finite_of_card_ne_zero (by rcases hK with h | h <;> rw [h] <;> norm_num)
 
-private theorem ringChar_ne_two_of_card {K : Type} [Field K]
+public theorem ringChar_ne_two_of_card {K : Type} [Field K]
     (hK : Nat.card K = 3 ∨ Nat.card K = 5) : ringChar K ≠ 2 := by
   intro h
   have : CharP K 2 := ringChar.eq_iff.mp h

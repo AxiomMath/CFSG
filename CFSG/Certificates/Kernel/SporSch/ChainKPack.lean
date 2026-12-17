@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.ChainKCount
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Init.Prelude
 
 public section
 
@@ -17,13 +18,6 @@ theorem imageList_of_prep {P : Nat} {g : Equiv.Perm (Fin n)} (h : PRep n w P g) 
     imageList g = (unpack n w P).toList := by
   rw [imageList, unpack, Array.toList_ofFn]
   exact congrArg List.ofFn (funext fun i => (h i).symm)
-
-theorem prep_inv_of_permOK {P Pi : Nat} {g : Equiv.Perm (Fin n)} (hg : PRep n w P g)
-    (h : permOK n w (mask w) (n * w) P Pi = true) : PRep n w Pi g⁻¹ := by
-  intro x
-  have e := ((permOK_facts h).2.2 (g⁻¹ x) (g⁻¹ x).2).2
-  rw [hg (g⁻¹ x)] at e
-  simpa using e
 
 theorem szOK_lt {n w : Nat} (h : szOK n w = true) : n < 2 ^ 32 := by
   have := (szOK_facts h).1
@@ -46,8 +40,8 @@ theorem abWordK_cons (n w m idn A Ai B Bi : Nat) (z : Int) (wd : List Int) :
   have e : abWordK n w m idn A Ai B Bi (z :: wd) = strictN (abWordK n w m idn A Ai B Bi wd)
       (fun T => strictN (icode z) (fun c => pcomp n w m (nIf(Nat.beq c (nat_lit 2), A,
         nIf(Nat.beq c (nat_lit 3), Ai, nIf(Nat.beq c (nat_lit 4), B, Bi)))) T)) := rfl
-  rw [e, Orb.strictN_eq, Orb.strictN_eq]
-  simp only [Orb.nIf_eq, beq_dec, decide_eq_true_eq]
+  rw [e, QMdlK.strictN_q, QMdlK.strictN_q]
+  simp only [KC.SlpM.chk_nIf, beq_dec, decide_eq_true_eq]
 
 theorem abOK_cons (z : Int) (wd : List Int) :
     abOK (z :: wd) = (decide (2 ≤ icode z) && decide (icode z ≤ 5) && abOK wd) := by
@@ -105,7 +99,7 @@ theorem beq_prep {P Q : Nat} {g h : Equiv.Perm (Fin n)} (hw : 0 < w)
     cases hb : Nat.beq P Q
     · rfl
     · rw [Nat.eq_of_beq_eq_true hb] at hP
-      exact absurd (prep_unique hP hQ) e
+      exact absurd (Suz27216.suzPrep_eq hP hQ) e
 
 theorem ordR_succ (n w m idn g k p : Nat) :
     ordR n w m idn g (k + 1) p = (!Nat.beq p idn && ordR n w m idn g k (pcomp n w m g p)) := by
@@ -276,13 +270,13 @@ theorem commT_of_commK' {g h : Equiv.Perm (Fin n)} {P Q : Nat}
   rw [commT_eq (rep_toTable hn g) (rep_toTable hn h), decide_eq_true_eq]
   have h1 := prep_pcomp hn (prep_of_imageList hg) (prep_of_imageList hh)
   rw [Nat.eq_of_beq_eq_true he] at h1
-  exact prep_unique h1 (prep_pcomp hn (prep_of_imageList hh) (prep_of_imageList hg))
+  exact Suz27216.suzPrep_eq h1 (prep_pcomp hn (prep_of_imageList hh) (prep_of_imageList hg))
 
 theorem powK_succ (n w m idn p e : Nat) :
     powK n w m idn p (e + 1) = pcomp n w m p (powK n w m idn p e) := by
   have h : powK n w m idn p (e + 1) = strictN (powK n w m idn p e) (fun q => pcomp n w m p q) :=
     rfl
-  rw [h, Orb.strictN_eq]
+  rw [h, QMdlK.strictN_q]
 
 theorem prep_powK {P : Nat} {g : Equiv.Perm (Fin n)} (hsz : szOK n w = true) (hP : PRep n w P g) :
     ∀ e, PRep n w (powK n w (mask w) (pidn n w) P e) (g ^ e) ∧
@@ -304,8 +298,8 @@ theorem xyWordK_cons (n w m idn x y xi yi l : Nat) (wd : List Nat) :
   have e : xyWordK n w m idn x y xi yi (l :: wd) = strictN (xyWordK n w m idn x y xi yi wd)
       (fun T => pcomp n w m (nIf(Nat.beq l (nat_lit 0), x, nIf(Nat.beq l (nat_lit 1), y,
         nIf(Nat.beq l (nat_lit 2), xi, yi)))) T) := rfl
-  rw [e, Orb.strictN_eq]
-  simp only [Orb.nIf_eq, beq_dec, decide_eq_true_eq]
+  rw [e, QMdlK.strictN_q]
+  simp only [KC.SlpM.chk_nIf, beq_dec, decide_eq_true_eq]
 
 theorem prep_xyWordK {gA gB : Equiv.Perm (Fin n)} {A B : Nat} (hsz : szOK n w = true)
     (pA : PRep n w A gA) (pB : PRep n w B gB) (mx my : Nat) :
@@ -342,7 +336,7 @@ theorem prep_xyWordK {gA gB : Equiv.Perm (Fin n)} {A B : Nat} (hsz : szOK n w = 
 
 theorem ordW_zero (n : Nat) (ts : List Table) : ordW n ts 0 = true := by
   have h1 : powFixW n ts 0 = true := by
-    rw [powFixW, allIn_eq_true]
+    rw [powFixW, PK.mth_allIn_iff]
     intro i _ _
     simp [apPowW]
   have h2 : divParts 0 = [] := by decide

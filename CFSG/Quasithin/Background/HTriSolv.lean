@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HTriSp4
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -41,7 +42,7 @@ theorem isSolvable_sup_of_permute [Finite G] {B U : Subgroup G}
     (CommGroup.isNilpotent) hU'p.isNilpotent (by rw [hB'card, hU'card]; exact hcop) ?_
   intro g
   have hg : (g : G) ∈ ((B ⊔ U : Subgroup G) : Set G) := g.2
-  rw [coe_sup_eq_mul hBU] at hg
+  rw [coe_sup_eq_mul_of_mul_comm hBU] at hg
   obtain ⟨b, hb, u, hu, hbu⟩ := hg
   exact ⟨⟨b, hBQ hb⟩, hb, ⟨u, hUQ hu⟩, hu, Subtype.ext hbu.symm⟩
 
@@ -201,16 +202,6 @@ theorem le_uniGL_of_isPGroup [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n)
     exact hx
   rw [heq, hS] at hu
   exact ⟨u, hu, Units.ext rfl⟩
-
-theorem le_normalizer_pCore_map {G : Type*} [Group G] (R : Subgroup G) :
-    R ≤ Subgroup.normalizer (((CFSG.pCore 2 ↥R).map R.subtype : Subgroup G) : Set G) := by
-  have hOR : (CFSG.pCore 2 ↥R).map R.subtype ≤ R := Subgroup.map_subtype_le _
-  have hOsub : ((CFSG.pCore 2 ↥R).map R.subtype).subgroupOf R = CFSG.pCore 2 ↥R :=
-    Subgroup.comap_map_eq_self_of_injective R.subtype_injective _
-  have hnorm : (((CFSG.pCore 2 ↥R).map R.subtype).subgroupOf R).Normal := by
-    rw [hOsub]
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hOR).mp hnorm
 
 theorem le_borGL_two_of_solvable [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
     {R : Subgroup (GL (Fin 2) K)} (hR : Group.IsSolvable ↥R) (hUR : uni2 K ≤ R) :

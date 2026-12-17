@@ -37,6 +37,8 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -143,7 +145,7 @@ theorem FTS_kappa_free_auxiliary_overlap_excludes_tau_two
         (by rw [hQcard, h1])).ge inf_le_right) hQnc
   have hqdvd : q ∣ (E ⊓ centralizer (A : Set G)).relIndex E := by
     have hCnormal : ((centralizer (A : Set G)).subgroupOf E).Normal :=
-      Subgroup.normal_subgroupOf_of_le_normalizer (hEnormA.trans (normalizer_le_normalizer_centralizer A))
+      Subgroup.normal_subgroupOf_of_le_normalizer (hEnormA.trans (normalizer_le_centralizer_normalizer A))
     have hdisj : Disjoint ((centralizer (A : Set G)).subgroupOf E) (Q.subgroupOf E) := by
       rw [Subgroup.disjoint_def]
       intro y hy1 hy2

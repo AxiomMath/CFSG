@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Sporadic.SmallOddCore.HSAut
-public import Certificates.Certificate25370
+import Certificates.Kernel.HS3850.FoursFacts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.FoursInputs
 
 public section
 
@@ -54,7 +55,7 @@ theorem foursGroupCondition_native :
     CFSG.EvenSmallLie.FoursGroupCondition NativeSporadic.HS := by
   obtain ⟨e, he, -, -, -⟩ := hs_full_automorphism_model
   obtain ⟨h0, h1, hR2, hP2, hR3, hP3, hcover⟩ := class_data_hs
-  have h4 := Certificates.certificate25370
+  have h4 := KD.HS3850.foursData_true
   simp only [foursData, Bool.and_eq_true] at h4
   obtain ⟨h2, h3⟩ := h4
   obtain ⟨l2, hl2P, hl2⟩ := foursWit_spec hs_groupData h2

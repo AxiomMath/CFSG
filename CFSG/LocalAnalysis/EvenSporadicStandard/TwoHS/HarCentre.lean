@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarSylowE
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.TwoHS.HarSylGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,22 +14,6 @@ namespace CFSG.EvenSporadicStandard.TwoHS
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
 open scoped commutatorElement
-
-theorem card_map_mul_card_inf_ker {G N : Type*} [Group G] [Group N] [Finite G] (f : G →* N)
-    (K : Subgroup G) :
-    Nat.card (K.map f) * Nat.card ↥(K ⊓ f.ker) = Nat.card K := by
-  have h := Subgroup.card_ker_mul_card_range (f.comp K.subtype)
-  have hr : (f.comp K.subtype).range = K.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hk : Nat.card (f.comp K.subtype).ker = Nat.card ↥(K ⊓ f.ker) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨x.1.1, Subgroup.mem_inf.2 ⟨x.1.2, x.2⟩⟩
-        invFun := fun y => ⟨⟨y.1, (Subgroup.mem_inf.1 y.2).1⟩, (Subgroup.mem_inf.1 y.2).2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [hr, hk] at h
-  rw [mul_comm]
-  exact h
 
 section Elements
 
@@ -66,7 +53,7 @@ variable
 
 theorem CoverMaps.uE_length (M : CoverMaps E) : M.uE.length = 3 := by
   have h := congrArg List.length M.uE_rho
-  simpa [harU_length] using h
+  simpa [CFSG.KD.TwoHS.syU_len] using h
 
 theorem CoverMaps.wordVal_uE_mem (M : CoverMaps E) {w : List ℕ} (hw : ∀ l ∈ w, 1 ≤ l ∧ l ≤ 3) :
     wordVal M.uE w ∈ M.T0 := by
@@ -82,7 +69,7 @@ theorem CoverMaps.wordVal_uE_mem (M : CoverMaps E) {w : List ℕ} (hw : ∀ l �
 theorem CoverMaps.cgens_comm (M : CoverMaps E) {x : E} (hx : x ∈ M.cgens) :
     ∃ a ∈ M.T0, ∃ b ∈ M.T0, x = ⁅a, b⁆ := by
   obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hx
-  have hl := harCPairs_letters p hp
+  have hl := KD.TwoHS.syPairs_letters p hp
   exact ⟨_, M.wordVal_uE_mem hl.1, _, M.wordVal_uE_mem hl.2, rfl⟩
 
 theorem CoverMaps.T0'_le_commutator (M : CoverMaps E) : M.T0' ≤ ⁅M.T0, M.T0⁆ := by
@@ -228,17 +215,11 @@ theorem CoverModel.centre_T0 {x : E} (hx : x ∈ M.T0) (hc : ∀ y ∈ M.T0, x *
     Set.mem_singleton_iff] at hxZ
   tauto
 
-theorem factorization_two_card_E : (88704000 : ℕ).factorization 2 = 10 := by
-  have h : (88704000 : ℕ) = 2 ^ 10 * 86625 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem CoverModel.eq_of_le_isPGroup [Finite E] (hcard : Nat.card E = 88704000) {Q : Subgroup E}
     (hQ : IsPGroup 2 Q) (hle : M.T0 ≤ Q) : Q = M.T0 :=
   le_antisymm
     ((Sylow.ofCard (p := 2) M.T0
-      (by rw [M.card_T0, hcard, factorization_two_card_E]; norm_num)).maximal_isPGroup.right hQ
+      (by rw [M.card_T0, hcard, fac_range]; norm_num)).maximal_isPGroup.right hQ
       hle)
     hle
 
@@ -260,7 +241,7 @@ theorem CoverMaps.card_ker_pi (M : CoverMaps E) (hZ : Nat.card (center E) = 2) :
 
 theorem CoverMaps.card_map_pi [Finite E] (M : CoverMaps E) (hZ : Nat.card (center E) = 2)
     {K : Subgroup E} (ht : M.tE ∈ K) : Nat.card (K.map M.π) * 2 = Nat.card K := by
-  have h := card_map_mul_card_inf_ker M.π K
+  have h := l2cr_su5t_card_map_mul_card_inf_ker M.π K
   rw [inf_eq_right.2 (M.ker_le_of_tE_mem hZ ht), M.card_ker_pi hZ] at h
   exact h
 

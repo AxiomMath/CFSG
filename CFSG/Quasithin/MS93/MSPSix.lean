@@ -123,3 +123,17 @@ theorem transv_not_mem_commutator_of_card_two (hK : Nat.card K = 2) {v : V4 K} (
   · exact transv_not_mem_commutator c hv
 
 end CFSG.Quasithin.MS93.MSP
+
+end
+
+namespace CFSG.Quasithin.MS93.S5
+open Matrix
+open MSP
+variable {F : Type} [Field F] [CharP F 2]
+
+omit [CharP F 2] in
+public theorem transv_one_not_mem (hq2 : Nat.card F = 2) {v : V4 F} (hv : v ≠ 0) :
+    transv v 1 ∉ commutator (Sp4 F) :=
+  transv_not_mem_commutator_of_card_two hq2 hv 1 one_ne_zero
+
+end CFSG.Quasithin.MS93.S5

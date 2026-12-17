@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenRes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -124,13 +125,13 @@ theorem le_centralizer_of_small16_aux (hB : NoCaseB) (n : ℕ) :
         _ = (y * z * y⁻¹) * a := by group
     · rw [conj_pow, hz.2.2]; group
   have hYE : Y ≤ Subgroup.normalizer (omegaZ P p : Set (MulAut V)) := fun y hy =>
-    normalizer_mem_of_conj (hconjE y hy) (fun z hz => by
+    mem_normalizer_of_conj' (hconjE y hy) (fun z hz => by
       simpa using hconjE y⁻¹ (inv_mem hy) z hz)
   have hPE : P ≤ Subgroup.normalizer (omegaZ P p : Set (MulAut V)) := by
     intro g hg
     have key : ∀ z ∈ omegaZ P p, g * z * g⁻¹ = z := fun z hz => by
       rw [hEc z hz g hg, mul_inv_cancel_right]
-    exact normalizer_mem_of_conj (fun z hz => by rw [key z hz]; exact hz) (fun z hz => by
+    exact mem_normalizer_of_conj' (fun z hz => by rw [key z hz]; exact hz) (fun z hz => by
       have : g⁻¹ * z * g = z := by
         calc g⁻¹ * z * g = g⁻¹ * (g * z * g⁻¹) * g := by rw [key z hz]
           _ = z := by group
@@ -173,13 +174,13 @@ theorem le_centralizer_of_small16_aux (hB : NoCaseB) (n : ℕ) :
     rw [hk.2 _ hw']
     simp
   have hPK : P ≤ Subgroup.normalizer (K : Set (MulAut V)) := fun g hg =>
-    normalizer_mem_of_conj
+    mem_normalizer_of_conj'
       (hKconj g (hPW hg) (fun k hk => mul_mem (mul_mem hg hk) (inv_mem hg)))
       (fun k hk => by
         simpa using hKconj g⁻¹ (inv_mem (hPW hg))
           (fun k hk => mul_mem (mul_mem (inv_mem hg) hk) (inv_mem (inv_mem hg))) k hk)
   have hYK : Y ≤ Subgroup.normalizer (K : Set (MulAut V)) := fun g hg =>
-    normalizer_mem_of_conj
+    mem_normalizer_of_conj'
       (hKconj g (hYW hg) (fun k hk => (Subgroup.mem_normalizer_iff.mp (hYP hg) k).mp hk))
       (fun k hk => by
         simpa using hKconj g⁻¹ (inv_mem (hYW hg))

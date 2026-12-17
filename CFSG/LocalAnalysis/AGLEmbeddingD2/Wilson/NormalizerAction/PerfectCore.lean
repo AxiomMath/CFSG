@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -45,25 +47,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 
 open Subgroup
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central_left {X : Type*} [Group X] {z : X} (hz : z ∈ center X)
-    (p q : X) : ⁅p * z, q⁆ = ⁅p, q⁆ := by
-  have h1 : ∀ g : X, g * z = z * g := fun g => Subgroup.mem_center_iff.1 hz g
-  have h2 : q * z⁻¹ = z⁻¹ * q := by
-    have := h1 q
-    calc q * z⁻¹ = z⁻¹ * (z * q) * z⁻¹ := by group
-      _ = z⁻¹ * (q * z) * z⁻¹ := by rw [this]
-      _ = z⁻¹ * q := by group
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc p * z * q * (z⁻¹ * p⁻¹) * q⁻¹ = p * (z * q) * (z⁻¹ * p⁻¹) * q⁻¹ := by group
-    _ = p * (q * z) * (z⁻¹ * p⁻¹) * q⁻¹ := by rw [h1 q]
-    _ = p * q * (z * z⁻¹) * p⁻¹ * q⁻¹ := by group
-    _ = p * q * p⁻¹ * q⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {X : Type*} [Group X] {z : X} (hz : z ∈ center X)
-    (p q : X) : ⁅p, q * z⁆ = ⁅p, q⁆ := by
-  rw [← commutatorElement_inv (q * z) p, commutatorElement_mul_central_left hz q p,
-    commutatorElement_inv]
 
 theorem commutator_le_of_central_cosets {X : Type*} [Group X] (P Q : Subgroup X)
     (hQ : ∀ q ∈ Q, ∃ p ∈ P, p⁻¹ * q ∈ center X) : ⁅Q, Q⁆ ≤ ⁅P, P⁆ := by
@@ -73,24 +56,8 @@ theorem commutator_le_of_central_cosets {X : Type*} [Group X] (P Q : Subgroup X)
   obtain ⟨p₂, hp₂, hz₂⟩ := hQ q₂ h₂
   have e1 : q₁ = p₁ * (p₁⁻¹ * q₁) := by group
   have e2 : q₂ = p₂ * (p₂⁻¹ * q₂) := by group
-  rw [e1, e2, commutatorElement_mul_central_left hz₁, commutatorElement_mul_central_right hz₂]
+  rw [e1, e2, commutatorElement_mul_center_left hz₁, commutator_mul_central_right hz₂]
   exact Subgroup.commutator_mem_commutator hp₁ hp₂
-
-theorem isPerfect_iff_commutator_eq {X : Type*} [Group X] (P : Subgroup X) :
-    Group.IsPerfect ↥P ↔ ⁅P, P⁆ = P := by
-  constructor
-  · intro h
-    rw [← Subgroup.map_subtype_commutator, h.commutator_eq_top, Subgroup.map_top,
-      Subgroup.range_subtype]
-  · intro h
-    refine ⟨?_⟩
-    apply Subgroup.map_injective P.subtype_injective
-    rw [Subgroup.map_subtype_commutator, h, Subgroup.map_top, Subgroup.range_subtype]
-
-theorem commutator_le_self' {X : Type*} [Group X] (P : Subgroup X) : ⁅P, P⁆ ≤ P := by
-  rw [Subgroup.commutator_le]
-  intro g hg h hh
-  exact P.mul_mem (P.mul_mem (P.mul_mem hg hh) (P.inv_mem hg)) (P.inv_mem hh)
 
 theorem commutator_comap_le_centralizer {X Y : Type*} [Group X] [Group Y] (ρ : X →* Y)
     (hker : ρ.ker ≤ center X) (a : X) :
@@ -166,10 +133,10 @@ theorem perfect_core_of_cover {X Y : Type*} [Group X] [Group Y] (ρ : X →* Y)
     refine ⟨p, hp, hker ?_⟩
     rw [MonoidHom.mem_ker, map_mul, map_inv, hpx, inv_mul_cancel]
   have hperfP : ⁅P, P⁆ = P := by
-    refine le_antisymm (commutator_le_self' P) ?_
+    refine le_antisymm (Subgroup.commutator_le_self P) ?_
     exact commutator_le_of_central_cosets P Q
       (fun q hq => hcos (S := Q) (fun x hx => hQmap ▸ Subgroup.mem_map_of_mem ρ hx) q hq)
-  have hPC : P ≤ centralizer ({a} : Set X) := (commutator_le_self' Q).trans hQC
+  have hPC : P ≤ centralizer ({a} : Set X) := (Subgroup.commutator_le_self Q).trans hQC
   have hPK := hK P hPC hperfP
   refine ⟨P, hPC, hperfP, hPmap, ?_, ?_⟩
   · have hinj : Function.Injective (ρ.subgroupMap P) := by
@@ -200,6 +167,6 @@ theorem perfect_core_of_cover {X Y : Type*} [Group X] [Group Y] (ρ : X →* Y)
       exact h1 (Subgroup.mem_map_of_mem ρ hx)
     calc P' = ⁅P', P'⁆ := hP'perf.symm
       _ ≤ ⁅P, P⁆ := commutator_le_of_central_cosets P P' (hcos hP'D)
-      _ ≤ P := commutator_le_self' P
+      _ ≤ P := Subgroup.commutator_le_self P
 
 end CFSG.AGLEmbeddingD2.Wilson.NormalizerAction

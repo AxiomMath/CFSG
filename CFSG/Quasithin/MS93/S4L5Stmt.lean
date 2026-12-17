@@ -53,8 +53,8 @@ theorem sup_le_coordGroup_sp (h : PUHyp M T L) {F : Type} [Field F]
     L ⊔ pCoreOf 2 M ≤
       coordGroup β (StatedSp 2 F) M (le_normalizer_Uq h.le_normalizer) := by
   refine sup_le (fun l hl => ⟨h.L_le hl, a ⟨l, hl⟩, S33.isCoordAct_of_natSp hβα ⟨l, hl⟩⟩)
-    (fun t ht => ⟨pCoreOf_le' M ht, 1, ?_⟩)
-  exact (isCoordAct_id_of_mem_centralizer (S34F.pCoreOf_le_centralizer_Uq h ht)).congr
+    (fun t ht => ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M ht, 1, ?_⟩)
+  exact (isCoordAct_id_of_mem_centralizer (S38H.pCoreOf_le_centralizer_Uq h ht)).congr
     fun x => by simp
 
 theorem not_le_flat_of_nonfull (h : PUHyp M T L) (hU : IsSp4U M T L) (hF : ¬ IsSp4Full M T L) :

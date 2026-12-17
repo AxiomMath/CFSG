@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearTwoDescentField
 public import CFSG.ClassicalGroups.Unitary.Form
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -20,16 +21,10 @@ theorem involutive (hsigma : sigma ^ 2 = 1) :
   change (sigma ^ 2) x = x
   exact hx
 
-theorem exists_not_fixed (hne : sigma ≠ 1) : ∃ x : K, sigma x ≠ x := by
-  by_contra! h
-  apply hne
-  ext x
-  exact h x
-
 theorem exists_trace_ne_zero (hne : sigma ≠ 1) :
     ∃ x : K, x + sigma x ≠ 0 := by
   by_contra! h
-  obtain ⟨c, hc⟩ := exists_not_fixed sigma hne
+  obtain ⟨c, hc⟩ := spUFix_exists_apply_ne_of_ne_one sigma hne
   have h1 := h 1
   have h2 := h c
   rw [map_one] at h1
@@ -55,7 +50,7 @@ theorem exists_norm [Finite K] (hsigma : sigma ^ 2 = 1) (hne : sigma ≠ 1)
 theorem isUnitaryInvolution [Finite K] (hsigma : sigma ^ 2 = 1) (hne : sigma ≠ 1) :
     CFSG.ClassicalGroups.Unitary.IsUnitaryInvolution sigma where
   invol := involutive sigma hsigma
-  exists_ne := exists_not_fixed sigma hne
+  exists_ne := spUFix_exists_apply_ne_of_ne_one sigma hne
   trace_surj := exists_trace sigma hsigma hne
   norm_surj := exists_norm sigma hsigma hne
 
@@ -66,7 +61,7 @@ theorem exists_norm_one_ratio (hsigma : sigma ^ 2 = 1) (hne : sigma ≠ 1)
     by_contra! hz
     have h1 := hz 1
     rw [map_one, mul_one] at h1
-    obtain ⟨c, hc⟩ := exists_not_fixed sigma hne
+    obtain ⟨c, hc⟩ := spUFix_exists_apply_ne_of_ne_one sigma hne
     have h2 := hz c
     apply hc
     linear_combination sigma c * h1 - h2

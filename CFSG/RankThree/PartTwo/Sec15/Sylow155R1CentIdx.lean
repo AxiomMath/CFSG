@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.IsPerfect
 import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltInv
 import CFSG.Walter.W67.Section5.P56AbAut
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,7 +19,7 @@ theorem res1Cent_eq_top_of_index_lt_five {X : Type*} [Group X] [Finite X] {N : S
     rw [← Subgroup.index_eq_card]
     omega
   have h1 : ∀ x : X, MulAction.toPermHom X (X ⧸ H) x = 1 := fun x => by
-    have := CFSG.GH74.GLS.IVK.GHInv.perfect_hom_perm_eq_one hcard
+    have := perfect_hom_perm_eq_one hcard
       (QuotientGroup.lift N (MulAction.toPermHom X (X ⧸ H)) hker) (QuotientGroup.mk x)
     simpa using this
   rw [eq_top_iff]
@@ -32,7 +33,7 @@ theorem res1Cent_le_centralizer_of_card_le_four {G : Type*} [Group G] [Finite G]
     (hU : Nat.card U ≤ 4) : L ≤ Subgroup.centralizer (U : Set G) := by
   intro l hl
   have h1 : (MulAut.toPerm U).comp (CFSG.Walter.W67.P56Ab.conjAut L U hLU) ⟨l, hl⟩ = 1 :=
-    CFSG.GH74.GLS.IVK.GHInv.perfect_hom_perm_eq_one hU _ _
+    perfect_hom_perm_eq_one hU _ _
   have h2 : CFSG.Walter.W67.P56Ab.conjAut L U hLU ⟨l, hl⟩ = 1 := by
     refine MulEquiv.ext fun u => ?_
     exact congrArg (fun σ : Equiv.Perm U => σ u) h1

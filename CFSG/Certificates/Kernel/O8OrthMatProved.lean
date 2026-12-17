@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Certificates.Kernel.O8OrthProved
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Bool
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -10,16 +14,8 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.F4M CFSG.KC.O8
   CFSG.EvenSmallLie.UnitarySix.YamadaPar CFSG.EvenSmallLie.OmegaEight
   CFSG.EvenSmallLie.OmegaEight.Stage1 CFSG.EvenSmallLie.OmegaEight.Chain
 
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
 theorem decR_getD (P : ℕ) {i : ℕ} (hi : i < 6) : (decR P).getD i 0 = frow P i := by
   interval_cases i <;> rfl
-
-theorem xorFold_congr {k : ℕ} {f g : ℕ → Bool} (h : ∀ l < k, f l = g l) :
-    xorFold k f = xorFold k g := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [xorFold_succ, xorFold_succ, ih (fun l hl => h l (by omega)), h k (by omega)]
 
 theorem popc_mod (n y : ℕ) : popc n y % 2 = (xorFold n fun j => y.testBit j).toNat := by
   induction n with
@@ -28,7 +24,7 @@ theorem popc_mod (n y : ℕ) : popc n y % 2 = (xorFold n fun j => y.testBit j).t
     change (Nat.land (Nat.shiftRight y n) 1 + popc n y) % 2 = _
     rw [xorFold_succ, Nat.add_mod, ih]
     change ((bitN y n) % 2 + _) % 2 = _
-    rw [bitN_eq]
+    rw [AS81.bitN_toNat]
     cases y.testBit n <;> cases xorFold n (fun j => y.testBit j) <;> rfl
 
 theorem par6_eq (x : ℕ) : par6 x = (xorFold 6 fun j => x.testBit j).toNat := by
@@ -120,7 +116,7 @@ theorem bIsId_of_bmulK {A B : ℕ} (h : bmulK A B = ID6) : bIsId 6 (bmul 6 6 (de
     rintro rfl
     have : bmulK A 0 = 0 := by
       change strictN A (fun A => nIf(Nat.beq A (nat_lit 0), nat_lit 0, nat_lit 0)) = 0
-      rw [strictN_eq, nIf_eq]
+      rw [KS.Ord.strictN_eqO, CFSG.nIf_eq]
       split <;> rfl
     rw [this] at h
     exact absurd h (by decide)
@@ -130,35 +126,32 @@ theorem bIsId_of_bmulK {A B : ℕ} (h : bmulK A B = ID6) : bIsId 6 (bmul 6 6 (de
       nIf(Nat.beq B (nat_lit 0), nat_lit 0, orN (nat_lit 6) fun i => Nat.shiftLeft
         (xorN (nat_lit 6) fun l => nIf(Nat.beq (bitN (frow A i) l) (nat_lit 1), frow B l, nat_lit 0))
         (Nat.mul (nat_lit 6) i)))) = _
-    rw [strictN_eq]
-    rw [nIf_eq, ite_eq_right (fun h' => hA (Nat.eq_of_beq_eq_true h')), strictN_eq]
-    rw [nIf_eq, ite_eq_right (fun h' => hB (Nat.eq_of_beq_eq_true h'))]
+    rw [KS.Ord.strictN_eqO]
+    rw [CFSG.nIf_eq, ite_eq_right (fun h' => hA (Nat.eq_of_beq_eq_true h')), KS.Ord.strictN_eqO]
+    rw [CFSG.nIf_eq, ite_eq_right (fun h' => hB (Nat.eq_of_beq_eq_true h'))]
     rfl
   have hrow : ∀ i < 6, ∀ j < 6,
       (xorFold 6 fun l => (frow A i).testBit l && (frow B l).testBit j) = decide (i = j) := by
     intro i hi j hj
     rw [← ID6_bits i hi j hj, ← h, hb, testBit_orN_rows (fun i _ => xorN_lt 6 _ (fun l _ => by
-      rw [nIf_eq]
+      rw [CFSG.nIf_eq]
       split
       · exact fget_lt _ _ _
       · omega)) hi hj, testBit_xorN]
-    apply xorFold_congr
+    apply xorFold_congr'
     intro l _
-    rw [nIf_eq, beq_bitN]
+    rw [CFSG.nIf_eq, beq_bitN]
     cases (frow A i).testBit l <;> simp
   simp only [bIsId, List.all_eq_true, List.mem_range, beq_iff_eq]
   intro i hi j hj
   rw [bmul_getD hi, testBit_rowMul, decR_getD A hi, ← hrow i hi j hj]
-  apply xorFold_congr
+  apply xorFold_congr'
   intro l hl
   rw [decR_getD B hl]
 
 theorem bvecK_lt (A v : ℕ) : bvecK A v < 64 := by
   rw [bvecK_eq]
   exact bmulVec_lt _ _
-
-theorem nbeq_toNat (a b : Bool) : Nat.beq a.toNat b.toNat = (a == b) := by
-  cases a <;> cases b <;> rfl
 
 theorem qK_bind {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) {x : ℕ} (hx : x < 64) :
     qK Q x = (q x).toNat := by
@@ -175,13 +168,13 @@ theorem gen_sound_proved {q : ℕ → Bool} {G GI : ℕ → Array ℕ} {Q GP GIP
   intro i hi
   have hi6 := List.mem_range.1 hi
   have hh := h i hi
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, allN_eq, List.all_eq_true] at hh
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, allN_eq, List.all_eq_true] at hh
   obtain ⟨h1, h2, h3⟩ := hh
   rw [hG i hi6, hGI i hi6, bIsId_of_bmulK (Nat.eq_of_beq_eq_true h1),
     bIsId_of_bmulK (Nat.eq_of_beq_eq_true h2), Bool.true_and, Bool.true_and, List.all_eq_true]
   intro x hx
   have h4 := h3 x hx
-  rw [qK_bind hq (bvecK_lt _ _), qK_bind hq (List.mem_range.1 hx), nbeq_toNat, bvecK_eq] at h4
+  rw [qK_bind hq (bvecK_lt _ _), qK_bind hq (List.mem_range.1 hx), nbeq_bool, bvecK_eq] at h4
   exact h4
 
 theorem wordActK_eq {GP : ℕ} {G : ℕ → Array ℕ} (hG : ∀ s < 6, G s = decR (mat GP s)) :
@@ -198,13 +191,6 @@ theorem wordAt_eq : ∀ (OW : List (List ℕ)) (x : ℕ), wordAt OW x = OW.getD 
     change wordAt OW x = _
     rw [wordAt_eq OW x, List.getD_cons_succ]
 
-theorem getD_letters {OWl : List (List ℕ)} (hl : ∀ w ∈ OWl, ∀ s ∈ w, s < 6) (x : ℕ) :
-    ∀ s ∈ OWl.getD x [], s < 6 := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : OWl[x]? with
-  | none => simp
-  | some w => simpa using hl w (List.mem_of_getElem? h)
-
 theorem orbit_sound_proved {q : ℕ → Bool} {G : ℕ → Array ℕ} {OW : Array (List ℕ)} {Q GP n : Nat}
     {OWl : List (List ℕ)} (hq : QBind q Q) (hG : ∀ s < 6, G s = decR (mat GP s))
     (hOW : OW = OWl.toArray) (hl : ∀ w ∈ OWl, ∀ s ∈ w, s < 6) (h : orbitOK Q GP n OWl = true) :
@@ -216,8 +202,8 @@ theorem orbit_sound_proved {q : ℕ → Bool} {G : ℕ → Array ℕ} {OW : Arra
   intro x hx
   have hx64 := List.mem_range.1 hx
   have h' := h x hx
-  rw [orB_eq, nIf_eq, qK_eq, beq_toNat_one, ← hq x hx64, wordAt_eq,
-    wordActK_eq hG _ (getD_letters hl x)] at h'
+  rw [HeAutK.oB_eq, CFSG.nIf_eq, qK_eq, beq_toNat_one, ← hq x hx64, wordAt_eq,
+    wordActK_eq hG _ (letters_getD hl x)] at h'
   have e : OW.getD x [] = OWl.getD x [] := by
     rw [hOW]
     simp [List.getD_eq_getElem?_getD]
@@ -258,13 +244,13 @@ theorem cone_sound_proved {q : ℕ → Bool} {X Xi Y Yi : Array ℕ × ℕ} {C :
       (decR (Nat.land YiP (maskN 36)), Nat.shiftRight YiP 36)
       ((List.range 6).map fun j => colAt CC j) = coneOK Q XP XiP YP YiP CC := by
     unfold coneOK coneCheckG
-    simp only [andB_eq, allN_eq, affK_eq]
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, allN_eq, affK_eq]
     simp only [Bool.and_assoc]
     congr 1
     · apply all_congr_mem
       intro v hv
       have hv64 := List.mem_range.1 hv
-      rw [qK_bind hq (hXb v), qK_bind hq (hYb v), qK_bind hq hv64, nbeq_toNat, nbeq_toNat]
+      rw [qK_bind hq (hXb v), qK_bind hq (hYb v), qK_bind hq hv64, nbeq_bool, nbeq_bool]
       rfl
     · have hdk : Nat.beq (dickK CC) 1 = dickC ((List.range 6).map fun j => colAt CC j) := by
         rw [hd]

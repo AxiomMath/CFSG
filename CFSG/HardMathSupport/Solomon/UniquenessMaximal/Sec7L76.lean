@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L76B
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L76C
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Triple
 public import CFSG.HardMathSupport.Solomon.Proving.CoprimeSylow
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,13 +17,6 @@ namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem not_three_dvd_card_of_isPGroup_two {T : Subgroup G} (hT : IsPGroup 2 T) :
-    ¬ 3 ∣ Nat.card T := by
-  obtain ⟨k, hk⟩ := hT.exists_card_eq
-  rw [hk]
-  intro h3
-  exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 
 
 open scoped commutatorElement
@@ -35,7 +32,7 @@ theorem lemma76_of_lemma75 (i116 : Input11_6) (hS : GLStanding G 4 3) {B : Subgr
   have hBN : B ≤ N := hBM2.trans hM2N
   obtain ⟨⟨x, hxB, hx1, hxK⟩, -, -⟩ := id hK
   have hKK : GLAPComponent 3 K K := glaPComponent_of_le Nat.prime_three hxK le_rfl hxK.1
-  have hlayer : GLAPLayer 3 K = K := le_antisymm (glaPLayer_le 3 K) (le_sSup hKK)
+  have hlayer : GLAPLayer 3 K = K := le_antisymm (Proving.lbUp_layer_le_self 3 K) (le_sSup hKK)
   have hcomp : IsComponentOf (barX 3 N K) ⊤ := by
     have := h75 K hK N hNtop hBN (le_sup_of_le_left (le_inf hKN le_rfl))
     rwa [inf_eq_left.2 hKN, hlayer] at this
@@ -58,7 +55,7 @@ theorem lemma76_of_lemma75 (i116 : Input11_6) (hS : GLStanding G 4 3) {B : Subgr
   have hCT : B ⊓ Subgroup.centralizer (T : Set G) = ⊥ :=
     inf_centralizer_eq_bot_of_isMaxBInvariantTwo hS.charTwo hB3 hTmax hT1
   have hT2 : IsPGroup 2 T := hTmax.1
-  have hT3 : ¬ 3 ∣ Nat.card T := not_three_dvd_card_of_isPGroup_two hT2
+  have hT3 : ¬ 3 ∣ Nat.card T := RankThree.PartTwo.Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hT2
   have hTM2 : T ≤ gammaOneThree B := le_gammaOneThree_of_normalized hS hB hTmax.2.1 hT3
   have hTN : T ≤ N := hTM2.trans hM2N
   have hTI : T ≤ Subgroup.normalizer (I : Set G) :=
@@ -72,10 +69,10 @@ theorem lemma76_of_lemma75 (i116 : Input11_6) (hS : GLStanding G 4 3) {B : Subgr
     omega
   have hFN : B ⊓ K ≤ N := inf_le_left.trans hBN
   have hFel : IsElemAbelian 3 (barX 3 N (B ⊓ K)) :=
-    elemAbelian_barX Nat.prime_three hFN (isElemAbelian_mono hB3 inf_le_left)
+    elemAbelian_barX Nat.prime_three hFN (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB3 inf_le_left)
   have hFcard : Nat.card (barX 3 N (B ⊓ K)) = 9 := by
     rw [card_barX_of_isPGroup Nat.prime_three hFN
-      (isPGroup_of_isElemAbelian' (isElemAbelian_mono hB3 inf_le_left))]
+      (isPGroup_of_isElemAbelian' (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB3 inf_le_left))]
     have := hf.fK.2.2
     norm_num at this
     exact this
@@ -94,7 +91,7 @@ theorem lemma76_of_lemma75 (i116 : Input11_6) (hS : GLStanding G 4 3) {B : Subgr
   have hbot : ⁅barX 3 N (B ⊓ K), barX 3 N T⁆ = ⊥ :=
     eq_bot_of_two_group_normalized_by_nine_ambient hL34 hFbK (hcomm1.trans inf_le_left) hFel hFcard
       (hTb.to_le (hcomm1.trans inf_le_right))
-      (le_normalizer_commutator Subgroup.le_normalizer hFbT)
+      (Quasithin.C134Res.le_normalizer_commutator_of Subgroup.le_normalizer hFbT)
   have hFT : ∀ f ∈ barX 3 N (B ⊓ K), ∀ t ∈ barX 3 N T, f * t = t * f := by
     intro f hfm t ht
     have h1 := Subgroup.commutator_eq_bot_iff_le_centralizer.1 hbot hfm
@@ -109,14 +106,14 @@ theorem lemma76_of_lemma75 (i116 : Input11_6) (hS : GLStanding G 4 3) {B : Subgr
     exact hy1 (Subgroup.mem_bot.1 this)
   have hS2 : IsPGroup 2 S := hT2.to_le inf_le_left
   have hBS : B ≤ Subgroup.normalizer (S : Set G) := fun b hb =>
-    Sec7.inf_normalizer_le_normalizer_inf T (preCentralizer N K)
+    normalizer_inf_le_inf T (preCentralizer N K)
       ⟨hTmax.2.1 hb, le_normalizer_preCentralizer hBN hf.normalizes hb⟩
   have hSI : S ≤ Subgroup.normalizer (I : Set G) := inf_le_left.trans hTI
   set O := GLAPPrimeCoreOf 3 N with hOdef
   set W := I ⊓ O with hWdef
   have hNO : N ≤ Subgroup.normalizer (O : Set G) := le_normalizer_glaPPrimeCoreOf 3 N
   have hSW : S ≤ Subgroup.normalizer (W : Set G) := fun s hs =>
-    Sec7.inf_normalizer_le_normalizer_inf I O
+    normalizer_inf_le_inf I O
       ⟨hSI hs, hNO ((inf_le_left.trans hTN) hs)⟩
   have hWI : W ≤ I := inf_le_left
   have hWO : W ≤ O := inf_le_right
@@ -125,12 +122,12 @@ theorem lemma76_of_lemma75 (i116 : Input11_6) (hS : GLStanding G 4 3) {B : Subgr
   have hBH1 : B ≤ Subgroup.normalizer ((S ⊔ W : Subgroup G) : Set G) := by
     intro b hb
     have hbW : b ∈ Subgroup.normalizer (W : Set G) :=
-      Sec7.inf_normalizer_le_normalizer_inf I O ⟨hBI hb, hNO (hBN hb)⟩
+      normalizer_inf_le_inf I O ⟨hBI hb, hNO (hBN hb)⟩
     exact Subgroup.inf_normalizer_le_normalizer_sup S W ⟨hBS hb, hbW⟩
   have hW3 : ¬ 3 ∣ Nat.card W := fun h =>
     not_dvd_card_glaPPrimeCoreOf Nat.prime_three N (h.trans (Subgroup.card_dvd_of_le hWO))
   have hH1_3 : ¬ 3 ∣ Nat.card (S ⊔ W : Subgroup G) :=
-    not_dvd_card_sup_of_coprime hSW (not_three_dvd_card_of_isPGroup_two hS2) hW3
+    not_dvd_card_sup_of_coprime hSW (RankThree.PartTwo.Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS2) hW3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S', hS'2, hS'H1, hS'max, hBS'⟩ :=
@@ -181,7 +178,7 @@ theorem lemma76_of_lemma75 (i116 : Input11_6) (hS : GLStanding G 4 3) {B : Subgr
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   set R : Subgroup G := ⁅P2, I0⁆ with hRdef
   have hI0P : I0 ≤ Subgroup.normalizer (P2 : Set G) := hI0H.trans hHP
-  have hRP : R ≤ P2 := commutator_le_left hI0P
+  have hRP : R ≤ P2 := comm_le_of_le_normalizer hI0P
   have hR2 : IsPGroup 2 R := hP2.to_le hRP
   have hR1 : R ≠ ⊥ := by
     intro hR
@@ -193,20 +190,20 @@ theorem lemma76_of_lemma75 (i116 : Input11_6) (hS : GLStanding G 4 3) {B : Subgr
     rw [hbarI0] at this
     exact hnot2 this
   have hRR : ⁅R, I0⁆ = R :=
-    commutator_commutator_eq (not_three_dvd_card_of_isPGroup_two hP2) hI0P hgen
+    commutator_commutator_eq (RankThree.PartTwo.Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hP2) hI0P hgen
   have hBI0 : B ≤ Subgroup.normalizer (I0 : Set G) :=
     le_normalizer_closure_three (fun b hb =>
-      Sec7.inf_normalizer_le_normalizer_inf I (Subgroup.normalizer (S' : Set G))
+      normalizer_inf_le_inf I (Subgroup.normalizer (S' : Set G))
         ⟨hBI hb, Subgroup.le_normalizer (hBS' hb)⟩)
   have hP2M2 : P2 ≤ gammaOneThree B :=
-    le_gammaOneThree_of_normalized hS hB (hBH.trans hHP) (not_three_dvd_card_of_isPGroup_two hP2)
+    le_gammaOneThree_of_normalized hS hB (hBH.trans hHP) (RankThree.PartTwo.Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hP2)
   have hP2N : P2 ≤ N := hP2M2.trans hM2N
   have hRN : R ≤ N := hRP.trans hP2N
   have hBR : B ≤ Subgroup.normalizer (R : Set G) :=
-    le_normalizer_commutator (hBH.trans hHP) hBI0
+    Quasithin.C134Res.le_normalizer_commutator_of (hBH.trans hHP) hBI0
   have hRI : R ≤ Subgroup.normalizer (I : Set G) :=
     le_normalizer_component_of_input11_6 i116 hS hB hNtop hBN hRN hBR
-      (not_three_dvd_card_of_isPGroup_two hR2) hI
+      (RankThree.PartTwo.Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hR2) hI
   have hRIsub : R ≤ I := by
     calc R = ⁅R, I0⁆ := hRR.symm
       _ ≤ I := by
@@ -215,7 +212,7 @@ theorem lemma76_of_lemma75 (i116 : Input11_6) (hS : GLStanding G 4 3) {B : Subgr
         exact I.mul_mem h1 (I.inv_mem (hI0I hg))
   have hRbar : barX 3 N R = ⊥ := by
     have hI0R : I0 ≤ Subgroup.normalizer (R : Set G) :=
-      le_normalizer_commutator hI0P Subgroup.le_normalizer
+      Quasithin.C134Res.le_normalizer_commutator_of hI0P Subgroup.le_normalizer
     have hnorm : barX 3 N I0 ≤
         Subgroup.normalizer (barX 3 N R : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) :=
       barX_le_normalizer hI0R

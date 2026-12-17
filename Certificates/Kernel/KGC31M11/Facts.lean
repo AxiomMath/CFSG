@@ -15,11 +15,9 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporad
 open CFSG.Quasithin.KGC31.Native CFSG.Quasithin.KGC31.M11
 open CertificateChecks.KernelSporSch
 
-theorem hsz : szOK 11 4 = true := M11OC.szOK'
+theorem ppA : PP 11 4 (M11Q.S 0) := CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelSporSch.M11OC.szOK' M11OC.pA
 
-theorem ppA : PP 11 4 (M11Q.S 0) := CFSG.KC.HeGlueK.PP_of_permOK2 hsz M11OC.pA
-
-theorem ppB : PP 11 4 (M11Q.S 1) := CFSG.KC.HeGlueK.PP_of_permOK2 hsz M11OC.pB
+theorem ppB : PP 11 4 (M11Q.S 1) := CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelSporSch.M11OC.szOK' M11OC.pB
 
 theorem ppG (l : Int) : PP 11 4 (G l) := by
   unfold G
@@ -34,23 +32,23 @@ theorem gensT_eq (l : Int) : gensT l = tabP 11 4 (G l) := by
   · exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img M11OC.imgB
 
 theorem wT (wd : List Int) : wordT 11 gensT wd = tabP 11 4 (pw wd) :=
-  wordT_tabP hsz gensT_eq ppG wd
+  wordT_tabP CertificateChecks.KernelSporSch.M11OC.szOK' gensT_eq ppG wd
 
-theorem ppw' (wd : List Int) : PP 11 4 (pw wd) := PP_pword hsz ppG wd
+theorem ppw' (wd : List Int) : PP 11 4 (pw wd) := PP_pword CertificateChecks.KernelSporSch.M11OC.szOK' ppG wd
 
 theorem ppTL : ∀ L ∈ TL, ∀ t ∈ L, PP 11 4 t := fun L hL t ht =>
-  PP_of_permOK hsz (List.all_eq_true.1 (List.all_eq_true.1 kTR L hL) t ht)
+  PP_of_permOK CertificateChecks.KernelSporSch.M11OC.szOK' (List.all_eq_true.1 (List.all_eq_true.1 kTR L hL) t ht)
 
 theorem ppI : ∀ t ∈ I, PP 11 4 t :=
-  PP_pfilterProducts hsz _ ppTL _ [] (PP.id hsz) (fun _ h => absurd h List.not_mem_nil)
+  PP_pfilterProducts CertificateChecks.KernelSporSch.M11OC.szOK' _ ppTL _ [] (PP.id CertificateChecks.KernelSporSch.M11OC.szOK') (fun _ h => absurd h List.not_mem_nil)
 
 theorem invs_eq : orderTables m11Certificate 2 = I.map (tabP 11 4) := by
   have hL : levelTables m11Certificate = TL.map (List.map (tabP 11 4)) :=
     levelTables_eq M11OC.chainQ (by decide) (by decide)
   have h := filterProducts_tabP (f := ordTest 11 2) (fk := pord 11 4 2)
-    (fun X hX => ordTest_tabP hX 2) TL ppTL (pidn 11 4) [] (PP.id hsz)
+    (fun X hX => ordTest_tabP hX 2) TL ppTL (pidn 11 4) [] (PP.id CertificateChecks.KernelSporSch.M11OC.szOK')
   rw [List.map_nil] at h
-  rw [orderTables, hL, idT_tabP hsz]
+  rw [orderTables, hL, idT_tabP CertificateChecks.KernelSporSch.M11OC.szOK']
   exact h
 
 theorem act_eq {m X : Nat} (hX : PP 11 4 X) (hk : actAll m X = true) :

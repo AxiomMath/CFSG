@@ -10,10 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecA
 open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Assembly.LowTwoRank
 open scoped Matrix
 
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    (hg : g ∈ StatedSL n K) : (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
 theorem card_statedSL_two (K : Type) [Field K] [Fintype K] :
     Nat.card (StatedSL 2 K) = Fintype.card K * (Fintype.card K ^ 2 - 1) := by
   rw [← Nat.card_congr (specialLinearGroupEquivStatedSL 2 K).toEquiv, Matrix.card_SL_field,
@@ -68,7 +64,7 @@ theorem scalar_statedSL_two {K : Type} [Field K] [CharP K 2] :
     ∀ g ∈ StatedSL 2 K, ∀ c : K, (g : Matrix (Fin 2) (Fin 2) K) = Matrix.scalar (Fin 2) c →
       c = 1 := by
   intro g hg c hc
-  have hdet := det_eq_one_of_mem_statedSL hg
+  have hdet := Open.StatedAPI.det_of_mem_statedSL hg
   rw [hc, Matrix.scalar_apply, Matrix.det_diagonal, Fin.prod_univ_two] at hdet
   have h2 : (c - 1) * (c - 1) = 0 := by
     have : (2 : K) = 0 := CharP.cast_eq_zero K 2
@@ -79,7 +75,7 @@ theorem scalar_statedSL_three_two :
     ∀ g ∈ StatedSL 3 (ZMod 2), ∀ c : ZMod 2,
       (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) = Matrix.scalar (Fin 3) c → c = 1 := by
   intro g hg c hc
-  have hdet := det_eq_one_of_mem_statedSL hg
+  have hdet := Open.StatedAPI.det_of_mem_statedSL hg
   rw [hc, Matrix.scalar_apply, Matrix.det_diagonal, Fin.prod_univ_three] at hdet
   rcases (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) c with rfl | rfl
   · simp at hdet
@@ -109,7 +105,7 @@ theorem twistTensor_faithful {F : Type} [Field F] [CharP F 2] (a : ℕ) :
   have hX4 := key (Matrix.single 0 1 1 + Matrix.single 1 0 1) (by
     ext k l
     fin_cases k <;> fin_cases l <;> simp [frobPow])
-  have hdet := det_eq_one_of_mem_statedSL hg
+  have hdet := Open.StatedAPI.det_of_mem_statedSL hg
   set m := (g : Matrix (Fin 2) (Fin 2) F) with hm
   have e00 := congrFun (congrFun (hE 0) 1) 1
   have e11 := congrFun (congrFun (hE 1) 0) 0
@@ -178,3 +174,18 @@ theorem card_eq_of_realizesVia_tensorPair {V : Type*} [CommGroup V] {ι : Type} 
     Nat.card_eq_fintype_card (α := ι)]
 
 end CFSG.Quasithin.Vol2.Ch10.SecA
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {I : Subgroup G}
+
+omit [Finite G] in
+public theorem card_fsuV_wreath [IsMulCommutative ↥(fsuV T I)] (h : Row711L3Wreath T L I) :
+    Nat.card ↥(fsuV T I) = 2 ^ 9 := by
+  obtain ⟨-, π, hπ⟩ := h
+  rw [Vol2.Ch10.SecA.card_eq_of_realizesVia_tensorPair hπ, Nat.card_zmod, Fintype.card_fin]
+
+end CFSG.Quasithin.H13

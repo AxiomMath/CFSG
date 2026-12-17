@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourPrinted
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourA6Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem A6Setting.isQuasisimple (S : A6Setting θ J Y₀) : CFSG.IsQuasisimple Q
   exact hcomm hg
 
 theorem A6Setting.false_of_isSubnormal (S : A6Setting θ J Y₀) (hsub : Y₀.IsSubnormal) : False := by
-  rcases isSubnormal_le_center_or_eq_top_of_quasisimple S.isQuasisimple hsub with hle | htop
+  rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' S.isQuasisimple hsub with hle | htop
   · exact S.not_le_center hle
   · obtain ⟨e⟩ := S.alt6
     have hcard : Nat.card Q = 60 := by
@@ -58,7 +60,7 @@ theorem A6Setting.false_of_isSubnormal (S : A6Setting θ J Y₀) (hsub : Y₀.Is
       exact Subgroup.card_top.symm
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Q)
     have h2 : Nat.card (Q ⧸ Subgroup.center Q) = 360 := by
-      rw [Nat.card_congr e.toEquiv, card_alt6]
+      rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     rw [hcard, h2] at h1
     have : 0 < Nat.card (Subgroup.center Q) := Nat.card_pos
     omega

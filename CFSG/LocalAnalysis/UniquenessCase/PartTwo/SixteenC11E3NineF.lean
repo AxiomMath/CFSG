@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10PerfL3
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private theorem s1611e3_card_prod {M N : Type*} [Group M] [Group N]
-    (H : Subgroup M) (K : Subgroup N) : Nat.card ↥(H.prod K) = Nat.card H * Nat.card K := by
-  rw [Nat.card_congr (Subgroup.prodEquiv H K).toEquiv, Nat.card_prod]
 
 private theorem s1611e3_center_inf_commutator_prod {M Q : Type*} [Group M] [Group Q]
     [IsMulCommutative M] (hQc : Subgroup.center Q = ⊥) (hQp : _root_.commutator Q = ⊤) :
@@ -41,7 +38,7 @@ theorem s1611e3_nine_center_card {F : Type} [Group F] [Finite F] {Q : Type} [Gro
   have hQc : Subgroup.center Q = ⊥ := center_eq_bot_of_isL3 hQ
   rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
   rw [Subgroup.center_prod, Subgroup.center_prod, Subgroup.center_eq_top, hQc,
-    Subgroup.bot_prod_bot, s1611e3_card_prod, Subgroup.card_bot, mul_one, Subgroup.card_top]
+    Subgroup.bot_prod_bot, card_subgroup_prod, Subgroup.card_bot, mul_one, Subgroup.card_top]
   rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
 
 theorem s1611e3_nine_abstract_faith {A : Type} [Group A] [Finite A]
@@ -94,7 +91,7 @@ theorem s1611e3_nine_abstract_faith {A : Type} [Group A] [Finite A]
     rw [hZcdef, Subgroup.card_map_of_injective (f := F.subtype) F.subtype_injective,
       Nat.card_congr (Subgroup.centerCongr e).toEquiv]
     rw [Subgroup.center_prod, Subgroup.center_prod, Subgroup.center_eq_top, hQc,
-      Subgroup.bot_prod_bot, s1611e3_card_prod, Subgroup.card_bot, mul_one,
+      Subgroup.bot_prod_bot, card_subgroup_prod, Subgroup.card_bot, mul_one,
       Subgroup.card_top]
     rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
   have hFcard : Nat.card ↥F = 7 * (168 * 168) := by

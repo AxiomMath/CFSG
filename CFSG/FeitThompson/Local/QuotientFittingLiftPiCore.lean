@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.Solvable
 import CFSG.FeitThompson.Local.PiCoreQuotientPiCore
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
 import CFSG.FeitThompson.Foundations.HallImageQuotient
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 namespace CFSG.FeitThompson
 
@@ -77,7 +79,7 @@ theorem exists_inf_piCore_eq_bot_map_mk'_eq_fittingRaw (π : Set ℕ) (X : Type*
     isPiSubgroup_iff_isPiNumber.1 (isPiSubgroup_piCore π X)
   have hFpi : IsPiNumber πᶜ (Nat.card F) :=
     isPiSubgroup_iff_isPiNumber.1 (isPiSubgroup_compl_fittingRaw_quotient_piCore π X)
-  have hTcard : Nat.card T = Nat.card A * Nat.card F := natCard_comap_mk' A F
+  have hTcard : Nat.card T = Nat.card A * Nat.card F := card_comap_mk_eq_mul A F
   obtain ⟨J', hJ'⟩ := exists_isHallSubgroup (X := (T : Type _)) πᶜ
   have hJ'index : IsPiNumber π J'.index := by
     have := hJ'.index; rwa [compl_compl] at this

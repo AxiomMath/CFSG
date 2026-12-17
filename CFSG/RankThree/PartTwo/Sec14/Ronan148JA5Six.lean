@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148JHJExcl
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JHJSix
 import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofImgLe
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_j2_factor_and_a5_elem {Γ : Type} [Group Γ]
     have hx : (⟨g, hg⟩ : ↥Z) ^ 7 = 1 := Subtype.ext (by simpa using h7)
     have hψ : ψ ⟨g, hg⟩ ^ 7 = 1 := by rw [← map_pow, hx, map_one]
     exact (hVmem g hg).mpr (fst_eq_one_of_pow_seven_eq_one
-      CFSG.RankThree.PartTwo.Sec14.Item148HJ.card_alternatingGroup_five hψ)
+      card_alternatingGroup_fin_five hψ)
   have e := eV.trans eK
   have hs : IsSimpleGroup ↥V := isSimpleGroup_of_mulEquiv_j2 e
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩

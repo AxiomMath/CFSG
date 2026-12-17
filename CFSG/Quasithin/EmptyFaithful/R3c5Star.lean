@@ -34,7 +34,7 @@ theorem mem_center_of_mem_pPrimeCore {L : Subgroup H} [L.Normal] (hQ : CFSG.IsQu
     have hcop := coprime_orderOf_of_mem_pPrimeCore hyK
     rw [Subgroup.orderOf_coe, hy] at hcop
     exact absurd hcop (by norm_num)
-  exact CFSG.Quasithin.Vol2.Ch11.SecA.le_center_of_normal_ne_top hQ hNt hx
+  exact RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hNt hx
 
 
 theorem commute_of_mem_pPrimeCore {L : Subgroup H} [L.Normal] (hQ : CFSG.IsQuasisimple ↥L)
@@ -160,7 +160,7 @@ theorem isPGroup_two_center_starImage {L : Subgroup H} [L.Normal] (hQ : CFSG.IsQ
     rw [Subgroup.orderOf_coe, hy] at hcop
     exact absurd hcop (by norm_num)
   have hN₁c : N₁ ≤ Subgroup.center ↥L :=
-    CFSG.Quasithin.Vol2.Ch11.SecA.le_center_of_normal_ne_top hQ hN₁t
+    RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hN₁t
   rintro ⟨z, hz⟩
   obtain ⟨l, rfl⟩ := hπs z
   have hlc : l ∈ Subgroup.center ↥L := hN₁c hz
@@ -344,33 +344,21 @@ end Decomp
 
 section Data
 
-theorem psl3_data {X : Type} [Group X] {r e : ℕ} (h : IsPSL 3 r e X) :
-    Finite X ∧ IsSimpleGroup X ∧ r.Prime ∧ 1 ≤ e ∧
-      Nat.card X * Nat.gcd 3 (r ^ e - 1) =
-        (r ^ e) ^ 3 * (((r ^ e) ^ 2 - 1) * ((r ^ e) ^ 3 - 1)) :=
-  CFSG.Quasithin.R3c6.psl3Data h
-
-theorem psu3_data {X : Type} [Group X] {r e : ℕ} (h : IsPSU 3 r e X) :
-    Finite X ∧ IsSimpleGroup X ∧ r.Prime ∧ 1 ≤ e ∧
-      Nat.card X * Nat.gcd 3 (r ^ e + 1) =
-        (r ^ e) ^ 3 * (((r ^ e) ^ 2 - 1) * ((r ^ e) ^ 3 + 1)) :=
-  CFSG.Quasithin.R3c6.psu3Data h
-
 theorem isPSLEps3_finite_simple {s : Bool} {p e : ℕ} {X : Type} [Group X] (h : IsPSLEps3 s p e X) :
     Finite X ∧ IsSimpleGroup X := by
   cases s
-  · exact ⟨(psu3_data h).1, (psu3_data h).2.1⟩
-  · exact ⟨(psl3_data h).1, (psl3_data h).2.1⟩
+  · exact ⟨(R3c6.psu3Data h).1, (R3c6.psu3Data h).2.1⟩
+  · exact ⟨(R3c6.psl3Data h).1, (R3c6.psl3Data h).2.1⟩
 
 theorem card_eq_of_isPSLEps3 {s : Bool} {p e : ℕ} {X Y : Type} [Group X] [Group Y]
     (hX : IsPSLEps3 s p e X) (hY : IsPSLEps3 s p e Y) : Nat.card X = Nat.card Y := by
   cases s
-  · obtain ⟨-, -, -, -, hX'⟩ := psu3_data hX
-    obtain ⟨-, -, -, -, hY'⟩ := psu3_data hY
+  · obtain ⟨-, -, -, -, hX'⟩ := R3c6.psu3Data hX
+    obtain ⟨-, -, -, -, hY'⟩ := R3c6.psu3Data hY
     have hpos : 0 < Nat.gcd 3 (p ^ e + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
     exact Nat.eq_of_mul_eq_mul_right hpos (hX'.trans hY'.symm)
-  · obtain ⟨-, -, -, -, hX'⟩ := psl3_data hX
-    obtain ⟨-, -, -, -, hY'⟩ := psl3_data hY
+  · obtain ⟨-, -, -, -, hX'⟩ := R3c6.psl3Data hX
+    obtain ⟨-, -, -, -, hY'⟩ := R3c6.psl3Data hY
     have hpos : 0 < Nat.gcd 3 (p ^ e - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
     exact Nat.eq_of_mul_eq_mul_right hpos (hX'.trans hY'.symm)
 
@@ -548,7 +536,7 @@ theorem pCore_two_eq_center {L : Type} [Group L] [Finite L] (hQ : CFSG.IsQuasisi
       rw [hy] at h2
       have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2
       omega
-    exact CFSG.Quasithin.Vol2.Ch11.SecA.le_center_of_normal_ne_top hQ hT
+    exact RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hT
   · exact le_sSup ⟨inferInstance, hZ⟩
 
 theorem isQuasisimple_quot_pCore_two {L : Type} [Group L] [Finite L] (hQ : CFSG.IsQuasisimple L)

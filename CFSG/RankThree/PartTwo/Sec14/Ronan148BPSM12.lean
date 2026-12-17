@@ -7,6 +7,7 @@ public import Certificates.Certificate148011
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12E9
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KF148Sig.Cores
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofSporM12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -25,7 +26,7 @@ theorem gen_spec :
     (∀ k ∈ List.range 9, (VT (k / 3)).contains (vGensT.getD k tid) = true) ∧
       wprod wordA = tA ∧ wprod wordB = tB ∧
       (∀ i ∈ List.range 3, ∀ u ∈ VT i, ∃ v ∈ VT i, ∃ f ∈ AT, u = tcm v f) := by
-  have h := Certificates.certificate148011
+  have h := CertificateChecks.Batch148011.genCheck_0
   simp only [genCheck, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
@@ -67,13 +68,13 @@ theorem exists_mem_sup_of_word (w : List ℕ) (hw : ∀ k ∈ w, k < 9) :
       rcases h3 with h3 | h3 | h3
       · have : (⟨k / 3, hk3⟩ : Fin 3) = 0 := Fin.ext h3
         rw [this] at hV
-        exact mem_sup_left (mem_sup_left hV)
+        exact Subgroup.mem_sup_left (Subgroup.mem_sup_left hV)
       · have : (⟨k / 3, hk3⟩ : Fin 3) = 1 := Fin.ext h3
         rw [this] at hV
-        exact mem_sup_left (mem_sup_right hV)
+        exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hV)
       · have : (⟨k / 3, hk3⟩ : Fin 3) = 2 := Fin.ext h3
         rw [this] at hV
-        exact mem_sup_right hV
+        exact Subgroup.mem_sup_right hV
     refine ⟨h * g, mul_mem hhV hg, ?_⟩
     rw [tblG_mul, hh, hgt]
     rfl
@@ -87,7 +88,7 @@ theorem sup_V_eq_top : V 0 ⊔ V 1 ⊔ V 2 = ⊤ := by
   have hb : gb = CFSG.Sporadic.Mathieu.m12b := by
     rw [eq_iff_tbl, htb, gen_spec.2.2.1]
     exact tbl_m12gB.symm
-  rw [eq_top_iff, ← CFSG.Sporadic.Mathieu.closure_pair_eq_top CFSG.Sporadic.Mathieu.m12_eq _ _,
+  rw [eq_top_iff, ← closure_pair_top CFSG.Sporadic.Mathieu.m12_eq _ _,
     closure_le]
   rintro _ (rfl | rfl)
   · exact ha ▸ hga

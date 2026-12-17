@@ -255,7 +255,7 @@ theorem Jgl_map (h : UnitaryFieldData p f F) :
 
 theorem risom_Jgl (h : UnitaryFieldData p f F) : RIsom h ((Jgl F : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
   unfold RIsom
-  rw [Jgl_map, Jgl_val, rblk4_transpose, J2mat_transpose, blk4_mul]
+  rw [Jgl_map, Jgl_val, ClassicalInvolution.Q3.TA3.TwinFr.blk4_transpose, J2mat_transpose, blk4_mul]
   have h1 : (-(J2mat : Matrix (Fin 2) (Fin 2) F)) * J2mat = 1 := by
     rw [neg_mul, J2mat_mul_self, neg_neg]
   rw [h1]

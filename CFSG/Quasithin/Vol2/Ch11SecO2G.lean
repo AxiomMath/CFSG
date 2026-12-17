@@ -23,13 +23,6 @@ namespace O2
 
 variable {K : Type} [Field K]
 
-theorem torusHom_eq_lam (t : Fin 2 → Kˣ) :
-    (torusHom t : StatedSp 2 K) = lam 0 (sl2Diag (t 0)) * lam 1 (sl2Diag (t 1)) := by
-  rw [lam_sl2Diag, lam_sl2Diag, ← map_mul]
-  congr 1
-  funext i
-  fin_cases i <;> simp
-
 theorem weyl_conj_torusHom (t : Fin 2 → Kˣ) :
     lam (0 : Fin 2) sl2W * (torusHom t : StatedSp 2 K) * (lam (0 : Fin 2) sl2W)⁻¹ =
       (torusHom ![(t 0)⁻¹, t 1] : StatedSp 2 K) := by
@@ -38,7 +31,7 @@ theorem weyl_conj_torusHom (t : Fin 2 → Kˣ) :
     rw [← map_mul, ← map_mul, sl2W_mul_sl2Diag]
   have h2 : Commute (lam (0 : Fin 2) sl2W : StatedSp 2 K) (lam 1 (sl2Diag (t 1))) :=
     commute_lam_lam (by decide) sl2W (sl2Diag (t 1))
-  rw [torusHom_eq_lam, torusHom_eq_lam, ← mul_assoc, h1,
+  rw [SecS.SWeyl.torusHom_eq_lam, SecS.SWeyl.torusHom_eq_lam, ← mul_assoc, h1,
     mul_assoc _ (lam (0 : Fin 2) sl2W : StatedSp 2 K) _, h2.eq, ← mul_assoc, mul_inv_cancel_right]
   simp
 
@@ -166,7 +159,7 @@ theorem factSp4Opp_holds : FactSp4Opp := by
     rw [e2, (mulVec_of_mem_Usp (inv_mem hx₀) 0).2, (mulVec_of_mem_Usp hx₀ _).1, hw0]
   refine ⟨o * y₀, hyL, hyN, eq_bot_iff.mpr ?_⟩
   rintro x ⟨hx1, hx3⟩
-  have hxV := conj_le (SecA.IsVi.le_fsuV hV₁) hyV hx1
+  have hxV := SecO1b.conjSubgroup_le (SecA.IsVi.le_fsuV hV₁) hyV hx1
   obtain ⟨c, hc⟩ := (mem_conj_v1_iff (hV₁g V₁ hV₁) hyV hyact ⟨x, hxV⟩).mp hx1
   have h3 := (mem_iff_of_eq (hV₃g V₃ hV₃) ⟨x, hxV⟩).mp hx3
   rw [mem_spHyp, hc, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, hu1, mul_neg, mul_one,

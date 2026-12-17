@@ -66,7 +66,7 @@ theorem spinOdd_twin_no_sq (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     isPerfect_spinGroup_quadOdd h2 hn3
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaOdd) (n := 3) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaOdd) (n := 3) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaOdd) (n := 3) trivial hadm
     (by simp)
   exact spin_family_twin_no_sq hodd (nondegenerate_polarBilin_quadOdd 3 _ h2)
     (range_spinAction_quadOdd h2 hn3) (centerScalar_quadOdd h2 hn3) (by omega)
@@ -88,7 +88,7 @@ theorem spinMinus_twin_no_sq (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
       (minusCoeffs p e).2)) := isPerfect_spinGroup_quadMinus hn4 (minusCoeffs_irr p e)
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaMinus) (n := 4) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaMinus) (n := 4) trivial
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaMinus) (n := 4) trivial
     hadm (by simp)
   exact spin_family_twin_no_sq hodd
     (nondegenerate_polarBilin_quadMinus_of_finite 4 _ (minusCoeffs_irr p e))
@@ -110,7 +110,7 @@ theorem spinPlus_twin_no_sq (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     isPerfect_spinGroup_quadPlus hn3
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaPlus) (n := 4) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaPlus) (n := 4) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaPlus) (n := 4) trivial hadm
     (by simp)
   have key : ∀ M : LieUniversal, M = ⟨spinGroup (quadPlus 4 (GaloisField p e)),
       plusDatum 4 (GaloisField p e) hn3⟩ →

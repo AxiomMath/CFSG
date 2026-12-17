@@ -1041,7 +1041,7 @@ theorem actual_covering_subgroup_sylow_presentation {G : Type} [Group G] [Finite
   have hodd := actual_covering_subgroup_odd_index n hn S fS hG t s ht hs hsC hts
     hnonab hcentral hnc p f hp hpodd hf hmodel H hVH hcover
   let SH : Sylow 2 H := Classical.choice inferInstance
-  obtain ⟨SG, hSG⟩ := SameParameterSections.subgroup_sylow_of_odd_index H hodd SH
+  obtain ⟨SG, hSG⟩ := GH74.GLS.Stage2.Final.ModelBlock.sylow_of_odd_index H hodd SH
   let fG := fS.trans (Sylow.equiv S SG)
   let eSH := ((SH : Subgroup H).equivMapOfInjective H.subtype H.subtype_injective).trans
     (MulEquiv.subgroupCongr hSG.symm)
@@ -1118,7 +1118,7 @@ theorem original_centered_sylow_of_odd_index_centralizing_subgroup
       KleinFourOddKernel.fourSubgroup_card tK sK hcentral htKorder hsKorder hne]
     norm_num)
   obtain ⟨SK, hVSK⟩ := hVK.exists_le_sylow
-  obtain ⟨SG, hSG⟩ := SameParameterSections.subgroup_sylow_of_odd_index K hKodd SK
+  obtain ⟨SG, hSG⟩ := GH74.GLS.Stage2.Final.ModelBlock.sylow_of_odd_index K hKodd SK
   have hSGK : (SG : Subgroup G) ≤ K := by
     rw [hSG]
     exact Subgroup.map_subtype_le _
@@ -1261,8 +1261,8 @@ theorem actual_covering_centralizer_every_sylow_presentation
   have hC := original_involution_centralizer_odd_index n hn S fS hG t ht
   refine ⟨hB, hH, ?_⟩
   intro SB
-  obtain ⟨SC, hSC⟩ := SameParameterSections.subgroup_sylow_of_odd_index B hB SB
-  obtain ⟨SG, hSG⟩ := SameParameterSections.subgroup_sylow_of_odd_index (C t) hC SC
+  obtain ⟨SC, hSC⟩ := GH74.GLS.Stage2.Final.ModelBlock.sylow_of_odd_index B hB SB
+  obtain ⟨SG, hSG⟩ := GH74.GLS.Stage2.Final.ModelBlock.sylow_of_odd_index (C t) hC SC
   have hSGBC : (SG : Subgroup G) =
       ((SB : Subgroup B).map B.subtype).map (C t).subtype := by rw [hSG, hSC]
   have hSGHC : (SG : Subgroup G) ≤ H ⊓ C t := by

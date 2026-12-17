@@ -113,10 +113,10 @@ theorem kFactZJFactorization_of_ffChev
   have : Nontrivial X := zj_nontrivial_of_pComponent hK
   have hCh : CharTwo (⊤ : Subgroup X) := by
     unfold CharTwo
-    rw [pCoreOf_top]
+    rw [F6.GoldAmL.pCoreOf_top_eq]
     exact inf_le_right.trans hcent
   have hQS : pCoreOf 2 (⊤ : Subgroup X) ≤ S := by
-    rw [pCoreOf_top]
+    rw [F6.GoldAmL.pCoreOf_top_eq]
     exact hcore
   have : (gnC S).Normal := gnC_normal S
   have hKC : ¬ K ≤ gnC S := zj_not_le_centralizer hS2 hcore hcent hchar

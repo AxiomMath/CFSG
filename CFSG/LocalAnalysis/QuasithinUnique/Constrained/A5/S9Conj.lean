@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.TwoThree
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,9 +16,6 @@ variable {G : Type} [Group G] {K : Subgroup G}
 theorem conj_mem_of_normalizer {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) (k : ↥K) :
     g⁻¹ * (k : G) * g ∈ K :=
   (Subgroup.mem_set_normalizer_iff''.1 hg k).1 k.2
-
-theorem inv_mem_normalizer' {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    g⁻¹ ∈ Subgroup.normalizer (K : Set G) := (Subgroup.normalizer (K : Set G)).inv_mem hg
 
 @[expose] def conjSq {i : G} (hii : i * i = 1) (hi : i ∈ Subgroup.normalizer (K : Set G)) :
     MulAut ↥K where

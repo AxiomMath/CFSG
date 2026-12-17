@@ -91,7 +91,7 @@ theorem relators_even : ∀ w ∈ yRels 4 3 3, w.length % 2 = 0 := by decide +ke
 noncomputable def sgn : U433 →* Multiplicative (ZMod 2) :=
   yModelHom (fun _ => Multiplicative.ofAdd (1 : ZMod 2)) (by
     intro w hw
-    rw [evalWord_const_ofAdd]
+    rw [Y442Tw.evalWord_parity]
     have h0 : ((w.length : ℕ) : ZMod 2) = 0 := by
       rw [ZMod.natCast_eq_zero_iff]
       exact Nat.dvd_of_mod_eq_zero (relators_even w hw)

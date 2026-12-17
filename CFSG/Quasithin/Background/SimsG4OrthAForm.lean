@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SimsG4Core
 import CFSG.Quasithin.Background.SimsG48
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -49,17 +50,12 @@ theorem exists_centre [Finite F] [CharP F 2] (B : BilinForm F V) (halt : ∀ x, 
     ring
   exact ⟨s • u, ⟨by rw [QuadraticMap.map_smul, smul_eq_mul, ← hs, hcQ], d, hd, hform⟩, hform⟩
 
-theorem polar_apply_apply {Q : QuadraticForm F V} {g : V ≃ₗ[F] V} (hg : ∀ x, Q (g x) = Q x)
-    (x y : V) : QuadraticMap.polar Q (g x) (g y) = QuadraticMap.polar Q x y := by
-  show Q (g x + g y) - Q (g x) - Q (g y) = Q (x + y) - Q x - Q y
-  rw [← map_add, hg, hg, hg]
-
 theorem apply_mem_centreSet {Q : QuadraticForm F V} {G₀ : Subgroup (V ≃ₗ[F] V)}
     (hQ : ∀ g ∈ G₀, ∀ x, Q (g x) = Q x) {g : V ≃ₗ[F] V} (hg : g ∈ G₀) {r : V}
     (hr : r ∈ centreSet Q G₀) : g r ∈ centreSet Q G₀ := by
   obtain ⟨hQr, d, hd, hdr⟩ := hr
   refine ⟨by rw [hQ g hg, hQr], g * d * g⁻¹, conj_mem_transvSet hg hd, fun x => ?_⟩
-  have e := polar_apply_apply (hQ g hg) (g⁻¹ x) r
+  have e := polar_map (hQ g hg) (g⁻¹ x) r
   rw [mul_inv_apply] at e
   rw [mul_apply_eq_comp, mul_apply_eq_comp, hdr, map_add, map_smul, mul_inv_apply, e]
 
@@ -245,7 +241,7 @@ theorem mem_subfieldSpOf_iff (hval : ∀ x ∈ I, ∀ y ∈ I, B x y ∈ F₀)
     rw [mem_iff_repr_mem hval b hb hbI] at hx ⊢
     intro i
     have e := congrFun (LinearMap.toMatrix_mulVec_repr b b (g : V →ₗ[F] V) x) i
-    simp only [LinearEquiv.coe_coe] at e
+    simp only [LinearEquiv.coe_toLinearMap] at e
     rw [← e]
     simp only [Matrix.mulVec, dotProduct]
     exact sum_mem fun j _ => mul_mem (hg i j) (hx j)

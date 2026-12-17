@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8KSeven
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8KE64
 import CFSG.Quasithin.H13.NQCatSubnormalCore
 import CFSG.LocalAnalysis.SteinbergBKTwoGroupAutomorphismKernels
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -52,7 +53,7 @@ theorem c8k_ker_two_part {Γ : Type} [Group Γ] [Finite Γ] {B S C₀ : Subgroup
   have hMN : (I.subgroupOf B).map φ ≤ N := c8_e64_le_of_no_three hL3 hMn h3
   have hNsq : ∀ n ∈ N, n ^ 2 = 1 := c8k_sq_eq_one_of_elemAbelian hN64
   have hP2 : IsPGroup 2 ↥(Y ⊓ ρ.ker) := by
-    apply CFSG.LocalAnalysis.SteinbergBK.isPGroup_two_of_odd_eq_one
+    apply isPGroup_two_of_forall_odd
     intro y hy hodd
     obtain ⟨hyY, hyK⟩ := Subgroup.mem_inf.mp hy
     have hyI : y ∈ I := hkerI hyK
@@ -143,7 +144,7 @@ theorem c8k_ker_le_o_of_two_part {Γ : Type} [Group Γ] [Finite Γ] {d : Γ}
     apply le_sSup
     exact ⟨hTn, hT2.comap_subtype⟩
   have hmap : (CFSG.pCore 2 ↥ρ.ker).map ρ.ker.subtype ≤ CFSG.pCore 2 Γ :=
-    CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal'
+    LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal
       (X := ρ.ker) (MonoidHom.normal_ker ρ).isSubnormal
   have hTle : P ⊔ CFSG.pCore 2 Γ ≤ CFSG.pCore 2 Γ := by
     calc P ⊔ CFSG.pCore 2 Γ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreCaseOne
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -11,15 +12,6 @@ open CFSG.ComponentClassification.HarrisLit (SectionalRankLeFour)
 open CFSG.ComponentClassification.HSFLit (HaradaInput ElemAbelianTwo)
 
 variable {X : Type} [Group X] [Finite X] {A : Type} [Group A]
-
-omit [Finite X] in
-theorem mem_map_conj_iff {H : Subgroup X} {x u : X} :
-    u ∈ H.map (MulAut.conj x).toMonoidHom ↔ x⁻¹ * u * x ∈ H := by
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hd
-  · intro h
-    exact ⟨x⁻¹ * u * x, h, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 namespace LocalDatum
 
@@ -67,7 +59,7 @@ theorem mem_Qz_of_centralizes (h8 : 8 ≤ Nat.card Δ.D) {c : X} (hc : c ∈ Δ.
     ∃ q ∈ Δ.Q, c = q ∨ c = q * Δ.dz := by
   obtain ⟨q, hq, d, hd, rfl⟩ := Δ.exists_QD hc hcDbar
   have hdc : ∀ d' ∈ Δ.D, d * d' = d' * d := fun d' hd' =>
-    commute_of_mul_commute (Δ.commute_of_mem_Q_D hq hd') (hcD d' hd')
+    comm_of_mul_comm (Δ.commute_of_mem_Q_D hq hd') (hcD d' hd')
   rcases Δ.eq_dz_of_central h8 hd hdc with rfl | rfl
   · exact ⟨q, hq, Or.inl (mul_one q)⟩
   · exact ⟨q, hq, Or.inr rfl⟩

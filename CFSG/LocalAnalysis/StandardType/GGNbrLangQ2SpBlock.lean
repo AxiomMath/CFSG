@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GCenterQuot
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniLabelPSU
 import CFSG.ClassicalInvolution.Q3.TA3LeafQ5U3Frame
 import CFSG.ClassicalGroups.Symplectic.DiagonalTorusRank
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -46,99 +47,6 @@ private theorem l02qq2spb_statedSLCenterQuotEquivProjective_mk {m : ℕ} {E : Ty
   simp only [MulEquiv.trans_apply, QuotientGroup.quotientMulEquivOfEq_mk]
   rfl
 
-private theorem l02qq2spb_specialLinearGroupEquivStatedSL_symm_slConjugation {m : ℕ} {E : Type}
-    [Field E] {A : GL (Fin m) E} {l l' : StatedSL m E}
-    (h : (l' : GL (Fin m) E) = A * (l : GL (Fin m) E) * A⁻¹) :
-    (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E).symm l' =
-      CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation m E A
-        ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E).symm l) := by
-  let e := CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E
-  apply e.injective
-  rw [MulEquiv.apply_symm_apply]
-  apply Subtype.ext
-  apply Units.ext
-  have hl : (l : GL (Fin m) E) =
-      ((e.symm l : Matrix.SpecialLinearGroup (Fin m) E) : GL (Fin m) E) := by
-    conv_lhs => rw [← MulEquiv.apply_symm_apply e l]
-    exact Units.ext (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe m E (e.symm l))
-  have h' := congrArg (fun u : GL (Fin m) E => (u : Matrix (Fin m) (Fin m) E)) h
-  rw [hl] at h'
-  rw [show ((e (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation m E A
-        (e.symm l)) : StatedSL m E) : GL (Fin m) E) =
-      Matrix.SpecialLinearGroup.toGL
-        (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation m E A
-          (e.symm l)) from
-    Units.ext (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe m E _)]
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation]
-  exact h'
-
-private theorem l02qq2spb_projMk_eq_iff {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] (H : Subgroup (GL ι K)) (x y : ↥H) :
-    LargeEvenProjMk H x = LargeEvenProjMk H y ↔
-      ∃ c : Kˣ, Matrix.GeneralLinearGroup.scalar ι c = (x : GL ι K)⁻¹ * (y : GL ι K) := by
-  rw [LargeEvenProjMk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  exact MonoidHom.mem_range
-
-private theorem l02qq2spb_ker_projMk_le_center {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] (H : Subgroup (GL ι K)) : (LargeEvenProjMk H).ker ≤ Subgroup.center ↥H := by
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hx' : LargeEvenProjMk H x = LargeEvenProjMk H 1 := by rw [hx, map_one]
-  obtain ⟨c, hc⟩ := (l02qq2spb_projMk_eq_iff H x 1).mp hx'
-  have hxG : (x : GL ι K) = Matrix.GeneralLinearGroup.scalar ι c⁻¹ := by
-    have : (x : GL ι K)⁻¹ = Matrix.GeneralLinearGroup.scalar ι c := by simpa using hc.symm
-    rw [map_inv, ← this, inv_inv]
-  have hxZ : (x : GL ι K) ∈ Subgroup.center (GL ι K) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨c⁻¹, hxG.symm⟩
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  simp only [Subgroup.coe_mul]
-  exact Subgroup.mem_center_iff.1 hxZ (y : GL ι K)
-
-private theorem l02qq2spb_slKerEquiv_conjNormal {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (z : ↥(LargeEvenSLGroup (Fin d) K)) :
-    CFSG.StandardType.TypeA.slKerEquiv d K
-        (MulAut.conjNormal (H := LargeEvenSLGroup (Fin d) K) A z) =
-      CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d K A
-        (CFSG.StandardType.TypeA.slKerEquiv d K z) := by
-  apply Subtype.ext
-  rw [CFSG.StandardType.TypeA.coe_slKerEquiv,
-    CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation_matrix,
-    CFSG.StandardType.TypeA.coe_slKerEquiv]
-  rw [MulAut.conjNormal_apply]
-  rfl
-
-private theorem l02qq2spb_recipeEquiv_linConjAut {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (z : LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
-    CFSG.StandardType.TypeA.recipeEquiv d K (TableB.linConjAut (Fin d) K A z) =
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d K A
-        (CFSG.StandardType.TypeA.recipeEquiv d K z) := by
-  induction z using QuotientGroup.induction_on with
-  | H h =>
-    rw [TableB.linConjAut_mk]
-    change CFSG.StandardType.TypeA.recipeEquiv d K
-        (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)
-          (MulAut.conjNormal (H := LargeEvenSLGroup (Fin d) K) A h)) =
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d K A
-        (CFSG.StandardType.TypeA.recipeEquiv d K
-          (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K) h))
-    rw [CFSG.StandardType.TypeA.recipeEquiv_mk, CFSG.StandardType.TypeA.recipeEquiv_mk,
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut_proj,
-      l02qq2spb_slKerEquiv_conjNormal]
-
-private theorem l02qq2spb_recipeEquiv_symm_linConjAut {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (z : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL d K) :
-    TableB.linConjAut (Fin d) K A ((CFSG.StandardType.TypeA.recipeEquiv d K).symm z) =
-      (CFSG.StandardType.TypeA.recipeEquiv d K).symm
-        (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d K A z) := by
-  apply (CFSG.StandardType.TypeA.recipeEquiv d K).injective
-  have h := l02qq2spb_recipeEquiv_linConjAut (d := d) (K := K) A
-    ((CFSG.StandardType.TypeA.recipeEquiv d K).symm z)
-  rw [h, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]
-
 private theorem l02qq2spb_not_iso_twA_A {r n d k : ℕ} :
     ¬ GGLabelIso (⟨.twA, r, n⟩ : LargeEvenLabel) ⟨.A, d, k⟩ := by
   rintro (h | h | h | h | h | h | h | h)
@@ -150,18 +58,6 @@ private theorem l02qq2spb_not_iso_twA_A {r n d k : ℕ} :
   · exact (by cases h.2)
   · exact (by cases h.1)
   · exact (by cases h.2)
-
-private theorem l02qq2spb_not_iso_B_A {r n d k : ℕ} :
-    ¬ GGLabelIso (⟨.B, r, n⟩ : LargeEvenLabel) ⟨.A, d, k⟩ := by
-  rintro (h | h | h | h | h | h | h | h)
-  · exact (by cases h)
-  · rcases h.2.1 with h' | h' <;> exact (by cases h')
-  · exact (by cases h.1)
-  · exact (by cases h.1)
-  · exact (by cases h.1)
-  · exact (by cases h.1)
-  · exact (by cases h.1)
-  · exact (by cases h.1)
 
 private theorem l02qq2spb_not_iso_A1_Ad {f d k : ℕ} (hd : 3 ≤ d) :
     ¬ GGLabelIso (⟨.A, 1, f⟩ : LargeEvenLabel) ⟨.A, d - 1, k⟩ := by
@@ -221,7 +117,7 @@ theorem l02qq2spb_symp_excl {G : Type} [Group G] {d n₁ : ℕ} (hd : 3 ≤ d)
       (⊤ : Subgroup ↥(StatedSp n₁ K)) := by
     have htop : (⊤ : Subgroup ↥Blk).map eS.toMonoidHom = ⊤ := by
       rw [Subgroup.map_top, MonoidHom.range_eq_top]; exact eS.surjective
-    have h := isComponentOf_map_mulEquiv eS ((CFSG.Assembly.isComponentOf_iff_open).1 hCb)
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map eS ((CFSG.Assembly.isComponentOf_iff_open).1 hCb)
     rw [htop] at h
     exact (CFSG.Assembly.isComponentOf_iff_open).2 h
   have hcompGL : CFSG.Assembly.IsComponentOf
@@ -237,7 +133,7 @@ theorem l02qq2spb_symp_excl {G : Type} [Group G] {d n₁ : ℕ} (hd : 3 ≤ d)
   · obtain ⟨h42n, h42K⟩ := h42
     subst h42n
     have hspbot : Subgroup.center ↥(StatedSp 2 K) = ⊥ :=
-      CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (F := K) (by norm_num)
+      Timmesfeld.Transvection.center_statedSp_eq_bot (K := K) (by norm_num)
     let A6 : Subgroup (GL (Fin 2 ⊕ Fin 2) K) :=
       ⁅(LargeEvenSpGroup K 2 : Subgroup (GL (Fin 2 ⊕ Fin 2) K)),
         (LargeEvenSpGroup K 2 : Subgroup (GL (Fin 2 ⊕ Fin 2) K))⁆
@@ -373,7 +269,7 @@ theorem l02qq2spb_symp_excl {G : Type} [Group G] {d n₁ : ℕ} (hd : 3 ≤ d)
           exact h42 ⟨h, hKf⟩)
       have hIso := ggLabelRigidInput_holds (⟨.B, n₁, f⟩) (⟨.A, d - 1, k'⟩)
         (↥C ⧸ Subgroup.center ↥C) hB_lambda hA_lambda hB hθC
-      exact l02qq2spb_not_iso_B_A hIso
+      exact q2cSpS_not_iso_B_A hIso
 theorem l02qq2spb_unitary_excl {G : Type} [Group G] {d : ℕ} (hd : 3 ≤ d)
     {K' : Type} [Field K'] [Finite K'] [CharP K' 2]
     {m Q : ℕ} {E : Type} [Field E] [Finite E] [CharP E 2]
@@ -405,7 +301,7 @@ theorem l02qq2spb_unitary_excl {G : Type} [Group G] {d : ℕ} (hd : 3 ≤ d)
       (⊤ : Subgroup ↥(GUFull m Q E)) := by
     have htop : (⊤ : Subgroup ↥Blk).map eU.toMonoidHom = ⊤ := by
       rw [Subgroup.map_top, MonoidHom.range_eq_top]; exact eU.surjective
-    have h := isComponentOf_map_mulEquiv eU ((CFSG.Assembly.isComponentOf_iff_open).1 hCb)
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map eU ((CFSG.Assembly.isComponentOf_iff_open).1 hCb)
     rw [htop] at h
     exact (CFSG.Assembly.isComponentOf_iff_open).2 h
   have hCbGL_component : CFSG.Assembly.IsComponentOf
@@ -429,10 +325,10 @@ theorem l02qq2spb_unitary_excl {G : Type} [Group G] {d : ℕ} (hd : 3 ≤ d)
   have hp2 : ringChar E = 2 := CharP.eq E hUF.charP ‹CharP E 2›
   have hQ2 : Q = 2 ^ fU := by rw [hQf, hp2]
   by_cases hm1 : m ≤ 1
-  · exact (ResU3Three.not_isSolvable_of_isQuasisimple hqSU (by
+  · exact (Line63.H5.isQuasisimple_not_isSolvable hqSU (by
       have : Subsingleton ↥(StatedSU m Q E) := by
-        have := CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one
-          (K := E) (d := m) hm1
+        have := LocalAnalysis.UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one
+          (K := E) (n := m) hm1
         refine ⟨fun x y => ?_⟩
         have h := Subsingleton.elim (α := ↥(CFSG.Open.StatedSL m E))
           ⟨x.1, CFSG.Open.StatedAPI.statedSU_le_statedSL m Q E x.2⟩
@@ -444,12 +340,12 @@ theorem l02qq2spb_unitary_excl {G : Type} [Group G] {d : ℕ} (hd : 3 ≤ d)
   · subst hm2
     by_cases hQsmall : Q = 2
     · subst hQsmall
-      exact (ResU3Three.not_isSolvable_of_isQuasisimple hqSU (by
+      exact (Line63.H5.isQuasisimple_not_isSolvable hqSU (by
         have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
         have hcard : Nat.card ↥(StatedSU 2 2 E) = 2 * (2 ^ 2 - 1) :=
           CFSG.RankThree.SubgroupLists.card_statedSU_two (K := E) (r := 2) (f := 1) (by
             rw [hEcard]; norm_num)
-        exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
+        exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard
           (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two Nat.prime_three (by norm_num)
           (by rw [hcard]; norm_num))).elim
     · have hfU2 : 2 ≤ fU := by
@@ -525,7 +421,7 @@ theorem l02qq2spb_unitary_excl {G : Type} [Group G] {d : ℕ} (hd : 3 ≤ d)
   · have hm3 : 3 ≤ m := by omega
     by_cases h32 : m = 3 ∧ Q = 2
     · obtain ⟨hm3', hQ2''⟩ := h32
-      exact (ResU3Three.not_isSolvable_of_isQuasisimple hqSU (by
+      exact (Line63.H5.isQuasisimple_not_isSolvable hqSU (by
         rw [hm3', hQ2'']
         exact CFSG.Quasithin.isSolvable_statedSU_one (F := E) (by rw [hEcard, hQ2'']; norm_num))).elim
     · have hfU1 : 1 ≤ fU := by
@@ -556,7 +452,7 @@ theorem l02qq2spb_unitary_excl {G : Type} [Group G] {d : ℕ} (hd : 3 ≤ d)
           rw [hQ2] at eX'
           exact eX'
       have htwA_lambda : LargeEvenInLambda2 (⟨.twA, m - 1, fU⟩ : LargeEvenLabel) :=
-        CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA hfU1 (by show 2 ≤ m - 1; omega) (fun h => by
+        ggTUClA_lambda2_twA hfU1 (by show 2 ≤ m - 1; omega) (fun h => by
           change m - 1 = 2 at h
           have hm3' : m = 3 := by omega
           subst hm3'
@@ -587,19 +483,19 @@ theorem q2Sp_block {d : ℕ} (hd : 3 ≤ d) {K : Type} [Field K] [Finite K] [Cha
   classical
   have : Fintype K := Fintype.ofFinite K
   have hcenter : Subgroup.center ↥(LargeEvenSpGroup K d) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (F := K) (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (K := K) (by omega)
   have hπmk_inj : Function.Injective (LargeEvenProjMk (LargeEvenSpGroup K d)) := by
     rw [injective_iff_map_eq_one]
     intro x hx
     have hxker : x ∈ (LargeEvenProjMk (LargeEvenSpGroup K d)).ker := hx
-    have hle := l02qq2spb_ker_projMk_le_center (LargeEvenSpGroup K d) hxker
+    have hle := LayerCC.ker_largeEvenProjMk_le_center (LargeEvenSpGroup K d) hxker
     rw [hcenter] at hle
     exact Subgroup.mem_bot.mp hle
   let e : ↥(LargeEvenSpGroup K d) ≃* LargeEvenProj (LargeEvenSpGroup K d) :=
     MulEquiv.ofBijective (LargeEvenProjMk (LargeEvenSpGroup K d))
       ⟨hπmk_inj, QuotientGroup.mk'_surjective _⟩
   have hJ₀cent : CFSG.Open.IsComponentOf J₀ (Subgroup.centralizer {e b}) := by
-    rwa [ggAutFixedSubgroup_mulAut_conj] at hJ₀
+    rwa [D4Inner.four_ggAutFixed_conj] at hJ₀
   have hJ₀a : CFSG.Assembly.IsComponentOf J₀ (Subgroup.centralizer {e b}) :=
     (CFSG.Assembly.isComponentOf_iff_open).2 hJ₀cent
   let C : Subgroup ↥(LargeEvenSpGroup K d) := J₀.map e.symm.toMonoidHom
@@ -703,7 +599,7 @@ theorem q2Sp_block {d : ℕ} (hd : 3 ≤ d) {K : Type} [Field K] [Finite K] [Cha
     have hCbmap : Cb.map eL.toMonoidHom = StatedSL m E := by
       have htop : (⊤ : Subgroup ↥Blk).map eL.toMonoidHom = ⊤ := by
         rw [Subgroup.map_top, MonoidHom.range_eq_top]; exact eL.surjective
-      have h := isComponentOf_map_mulEquiv eL ((CFSG.Assembly.isComponentOf_iff_open).1 hCb)
+      have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map eL ((CFSG.Assembly.isComponentOf_iff_open).1 hCb)
       rw [htop] at h
       exact eq_statedSL_of_isComponentOf_top ((CFSG.Assembly.isComponentOf_iff_open).2 h)
     let esub : ↥Cb ≃* ↥(StatedSL m E) :=
@@ -876,7 +772,7 @@ theorem q2Sp_block {d : ℕ} (hd : 3 ≤ d) {K : Type} [Field K] [Finite K] [Cha
         (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E).symm y' =
         CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation m E A
           ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E).symm x) :=
-      l02qq2spb_specialLinearGroupEquivStatedSL_symm_slConjugation (A := A) (l := x) (l' := y') rfl
+      specialLinearGroupEquivStatedSL_symm_slConjugation (A := A) (l := x) (l' := y') rfl
     have hprojSL : ∀ z : ↥(StatedSL m E),
         projSL (QuotientGroup.mk z) =
           (CFSG.StandardType.TypeA.recipeEquiv m E).symm
@@ -887,7 +783,7 @@ theorem q2Sp_block {d : ℕ} (hd : 3 ≤ d) {K : Type} [Field K] [Finite K] [Cha
           (l02qq2spb_statedSLCenterQuotEquivProjective (QuotientGroup.mk z)) = _
       rw [l02qq2spb_statedSLCenterQuotEquivProjective_mk]
     rw [hprojSL x, hprojSL y']
-    rw [l02qq2spb_recipeEquiv_symm_linConjAut A
+    rw [l02qq2lb_recipeEquiv_symm_linConjAut A
       (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.proj m E
         ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E).symm x))]
     rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut_proj]

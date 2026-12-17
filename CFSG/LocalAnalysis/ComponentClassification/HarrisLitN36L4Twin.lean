@@ -18,7 +18,7 @@ theorem isComponentOf_map_of_ker_le_center {G H : Type*} [Group G] [Group H] (f 
   obtain ⟨hKL, hs, hq⟩ := hK
   refine ⟨Subgroup.map_mono hKL, ?_, ?_⟩
   · exact (AssemblyBPredicates.isSubnormal_iff_open _ _).2
-      (Components.chain_map f ((AssemblyBPredicates.isSubnormal_iff_open K L).1 hs))
+      (LocalAnalysis.GLTheoremA.I142N.isSubnormal_map f ((AssemblyBPredicates.isSubnormal_iff_open K L).1 hs))
   · rw [AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
     have : Group.IsPerfect K := hq.1
     exact (CatalogueBCentralQuotient.quasisimple_map_iff_of_perfect f hf K).1 hq
@@ -37,14 +37,6 @@ theorem ne_of_commute_of_isQuasisimple {G : Type*} [Group G] {M N : Subgroup G}
     (hq : CFSG.IsQuasisimple ↥M) (hc : ∀ x ∈ M, ∀ y ∈ N, x * y = y * x) : M ≠ N := by
   rintro rfl
   exact not_commute_of_isQuasisimple ((AssemblyBPredicates.isQuasisimple_iff_native M).mpr hq) hc
-
-theorem even_mul_sq_sub_div_two {s : ℕ} (hs : Odd s) : Even (s * (s ^ 2 - 1) / 2) := by
-  obtain ⟨t, rfl⟩ := hs
-  have h1 : (2 * t + 1) ^ 2 - 1 = 4 * (t * (t + 1)) := Nat.sub_eq_of_eq_add (by ring)
-  have h2 : (2 * t + 1) * (4 * (t * (t + 1))) = 2 * (2 * ((2 * t + 1) * (t * (t + 1)))) := by
-    ring
-  rw [h1, h2, Nat.mul_div_cancel_left _ (by norm_num)]
-  exact even_two_mul _
 
 variable {k : Type} [Field k] [Finite k]
 
@@ -73,7 +65,7 @@ theorem isComponentOf_map_conjAut_of_isometry (B : GL (Fin 4) k) {J : Subgroup (
   set Ct := Hc.comap c with hCt
   have hOC : O ≤ (centralizer {c B * dualAut 4 k}).comap c := isometryGroup_le_comap_centralizer B
   have hJ₁ : Assembly.IsComponentOf J (I ⊓ O) :=
-    isComponentOf_of_le hJ (le_inf hJI hJ.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hJ (le_inf hJI hJ.1) inf_le_right
   have hIOC : I ⊓ O ≤ Ct := fun g hg => ⟨hg.1, hOC hg.2⟩
   have hcomm : ⁅Ct, Ct⁆ ≤ I ⊓ O := by
     refine le_inf ?_ (graph_commutator_le_isometry (by norm_num) B (comap_mono inf_le_right))
@@ -90,7 +82,7 @@ theorem isComponentOf_map_conjAut_of_isometry (B : GL (Fin 4) k) {J : Subgroup (
     rw [h1]
     exact (I ⊓ O).mul_mem (hcomm (commutator_mem_commutator hy (hIOC hx))) hx
   have hJCt : Assembly.IsComponentOf J Ct :=
-    ⟨hJ₁.1.trans hIOC, assembly_isSubnormal_trans hJ₁.2.1
+    ⟨hJ₁.1.trans hIOC, Assembly.IsSubnormal.trans hJ₁.2.1
       (Assembly.IsSubnormal.step hIOC hn (Assembly.IsSubnormal.refl _)), hJ₁.2.2⟩
   have hmap := isComponentOf_map_of_ker_le_center c (ker_conjAut_le_center (by norm_num)) hJCt
   rwa [hCt, map_comap_eq_self (inf_le_left.trans inner_le_range_conjAut)] at hmap
@@ -137,7 +129,7 @@ theorem exists_twin_component {A : Type} [Group A] {a : A} {L : Subgroup A} {ℓ
     obtain ⟨hexc, -⟩ := hcov
     obtain ⟨hprime, -⟩ := hexc (Or.inr ⟨⟨hdim, hsplit⟩, Or.inr hq3⟩)
     have : Group.IsSolvable (TauCeti.QuadraticMap.orthogonalGroup Q) :=
-      isSolvable_of_prime_dvd_card_eq_or_eq hprime
+      Quasithin.SzG11G94.isSolvable_of_prime_divisors hprime
     have : Group.IsSolvable O :=
       Group.isSolvable_of_isSolvable_injective (f := eO.symm.toMonoidHom) eO.symm.injective
     have : Group.IsSolvable Xh :=
@@ -194,7 +186,7 @@ theorem exists_twin_component {A : Type} [Group A] {a : A} {L : Subgroup A} {ℓ
         (Assembly.IsSubnormal.step le_top ?_ (Assembly.IsSubnormal.refl _)),
         (AssemblyBPredicates.isQuasisimple_iff_native M).2 hMq⟩
       exact Subgroup.Normal.subgroupOf inferInstance _
-    have := SymmetricLocal.isComponentOf_map_of_injective f hfi hM
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective f hfi hM
     rwa [hfr] at this
   have hc₁ := hcomp _ hq₁ (hsup ▸ le_sup_left) hn₁
   have hc₂ := hcomp _ hq₂ (hsup ▸ le_sup_right) hn₂

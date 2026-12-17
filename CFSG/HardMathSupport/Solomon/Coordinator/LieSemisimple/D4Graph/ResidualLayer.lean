@@ -13,7 +13,7 @@ theorem perfectInLayer_of_perfectResidual (β : MulAut S) [Finite ↥(fixSubgrou
     (h : CFSG.perfectResidual ↥(fixSubgroup β) = ⊥ ∨
       CFSG.IsQuasisimple ↥(CFSG.perfectResidual ↥(fixSubgroup β))) : PerfectInLayer β := by
   rcases h with h | h
-  · exact perfectInLayer_of_isSolvable_fixSubgroup β
+  · exact Dickson.SuzukiReeB.perfectInLayer_of_isSolvable β
       ((CFSG.perfect_residual_characterization (G := ↥(fixSubgroup β))).2.2.2.2.2.mp h)
   · set C := fixSubgroup β with hC
     set R : Subgroup ↥C := CFSG.perfectResidual ↥C with hR

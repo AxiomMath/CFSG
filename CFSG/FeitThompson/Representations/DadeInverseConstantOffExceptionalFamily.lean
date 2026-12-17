@@ -9,6 +9,8 @@ import CFSG.FeitThompson.Representations.CoherentInducedFamilyOrthogonalPrincipa
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 import CFSG.FeitThompson.Representations.PowerOperationsPreserveVirtualChars
 import CFSG.FeitThompson.Representations.NonprincipalInducedOrthPrincipalInduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
 
 public section
 
@@ -30,7 +32,7 @@ theorem indFam_subset_virtualChars (H : Subgroup ↥L) :
     indFam H (Irr ↥H) ⊆ (virtualChars ↥L : Set (↥L → ℂ)) := by
   intro f hf
   obtain ⟨W, hW⟩ := exists_fdRep_character_eq_of_mem_indFam H hf
-  exact mem_virtualChars_of_mem_span_Irr (hW ▸ FDRep.character_mem_span_Irr W)
+  exact mem_virtualChars_of_mem_span_Irr (hW ▸ InducedCharacterConstruction.fdRepCharacter_mem_span_Irr W)
 
 omit [Fintype G] in
 theorem charSpanZero_le_dadeZDomain [H.Normal]
@@ -80,10 +82,6 @@ theorem coe_nonprincipalBaselineHom [H.Normal] (hD : IsDadeData L A R)
       = ((dadeMap hD F : classFun G) : G → ℂ) :=
   coe_dadeBaselineHom hD hA _ f F hF
 
-private theorem cfInner_zsmul_right' {α : Type*} [Fintype α] (d : ℤ) (f g : α → ℂ) :
-    cfInner f (d • g) = (d : ℂ) * cfInner f g := by
-  rw [← Int.cast_smul_eq_zsmul ℂ d g, cfInner_smul_right]; simp
-
 omit [Fintype ↥L] in
 theorem cfInner_eq_zero_of_mem_span_of_forall {ν : Submodule.span ℤ S →+ virtualChars G}
     (h : ∀ f, ∀ hf : f ∈ S, cfInner χ (ν ⟨f, Submodule.subset_span hf⟩ : G → ℂ) = 0)
@@ -108,7 +106,7 @@ theorem cfInner_eq_zero_of_mem_span_of_forall {ν : Submodule.span ℤ S →+ vi
       have hsm : (⟨d • u, Submodule.smul_mem _ d hu⟩ : Submodule.span ℤ S) = d • ⟨u, hu⟩ := rfl
       rw [hsm, map_zsmul]
       have hc : ((d • ν ⟨u, hu⟩ : virtualChars G) : G → ℂ) = d • (ν ⟨u, hu⟩ : G → ℂ) := by simp
-      rw [hc, cfInner_zsmul_right', ihu, mul_zero]
+      rw [hc, cfInner_zsmul_right, ihu, mul_zero]
   simpa using key (g : ↥L → ℂ) g.2
 
 omit [Fintype G] in
@@ -144,18 +142,6 @@ theorem cfInner_dadeMap_puncturedDiff_eq_zero [H.Normal] (hD : IsDadeData L A R)
     ⟨puncturedDiff ζ ξ, puncturedDiff_mem_charSpanZero hζS hξ hζ1⟩ with hf
   rw [← coe_nonprincipalBaselineHom hD hA f F hF, ← hν.eq_on_zero f, ← conj_cfInner,
     cfInner_eq_zero_of_mem_span_of_forall hperp, map_zero]
-
-omit [Fintype G] in
-omit [Fintype ↥L] in
-theorem eq_sdiff_map_of_eq_image
-    (hA : A = (fun x : ↥L => (x : G)) '' ((H : Set ↥L) \ {1})) :
-    A = ((H.map L.subtype : Subgroup G) : Set G) \ {1} := by
-  subst hA
-  ext x
-  simp only [Set.mem_image, Set.mem_sdiff, Set.mem_singleton_iff, SetLike.mem_coe,
-    Subgroup.mem_map, Subgroup.coe_subtype]
-  exact ⟨fun ⟨y, ⟨hyH, hy1⟩, hyx⟩ => hyx ▸ ⟨⟨y, hyH, rfl⟩, fun h => hy1 (by exact_mod_cast h)⟩,
-    fun ⟨⟨y, hyH, hyx⟩, hx1⟩ => ⟨y, ⟨hyH, fun h => hx1 (by rw [← hyx, h]; rfl)⟩, hyx⟩⟩
 
 omit [Fintype G] [Fintype ↥L] in
 theorem indClassFun_one_apply_of_mem {M : Type*} [Group M] [Fintype M] (K : Subgroup M)

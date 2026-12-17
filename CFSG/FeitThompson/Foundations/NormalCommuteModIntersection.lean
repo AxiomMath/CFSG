@@ -3,7 +3,6 @@ module
 public import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.GroupTheory.Index
 public import Mathlib.SetTheory.Cardinal.Finite
-public import CFSG.FeitThompson.Foundations.CommutatorMonotone
 
 namespace CFSG.FeitThompson
 

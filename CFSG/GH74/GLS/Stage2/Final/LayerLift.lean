@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,10 +12,6 @@ namespace CFSG.GH74.GLS.Stage2.Final.LayerLift
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Local
 open scoped commutatorElement
-
-theorem mulAut_comm_of_cyclic (N : Type*) [Group N] [IsCyclic N] (a b : MulAut N) : a * b = b * a := by
-  apply (IsCyclic.mulAutMulEquiv N).injective
-  rw [map_mul, map_mul, mul_comm]
 
 section Cent
 
@@ -26,19 +24,13 @@ theorem commutatorElement_mem_centralizer_of_cyclic (N : Subgroup X) [N.Normal] 
   have h : (MulAut.conjNormal ⁅a, b⁆ : MulAut ↥N) = 1 := by
     rw [map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr
-      (mulAut_comm_of_cyclic ↥N (MulAut.conjNormal a) (MulAut.conjNormal b))
+      (commute_mulAut_of_isCyclic ↥N (MulAut.conjNormal a) (MulAut.conjNormal b))
   have h1 := congrArg Subtype.val (DFunLike.congr_fun h ⟨n, hn⟩)
   simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
   have h2 : ⁅a, b⁆ * n = n * ⁅a, b⁆ := by
     calc ⁅a, b⁆ * n = (⁅a, b⁆ * n * ⁅a, b⁆⁻¹) * ⁅a, b⁆ := by group
       _ = n * ⁅a, b⁆ := by rw [h1]
   exact h2.symm
-
-theorem le_centralizer_self_of_cyclic (N : Subgroup X) [IsCyclic ↥N] : N ≤ centralizer (N : Set X) := by
-  intro n hn m hm
-  let _ : CommGroup ↥N := IsCyclic.commGroup
-  have h := mul_comm (⟨m, hm⟩ : ↥N) ⟨n, hn⟩
-  exact congrArg Subtype.val h
 
 theorem centralizes_of_perfect_quotient (N : Subgroup X) [N.Normal] [IsCyclic ↥N] (K : Subgroup X)
     (hperf : ⁅K.map (QuotientGroup.mk' N), K.map (QuotientGroup.mk' N)⁆ =

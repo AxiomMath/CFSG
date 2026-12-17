@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR7iiiLevi
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandardSetting
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionGenericSetting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,7 +50,7 @@ theorem not_normal_neighbour_levTorus (hset : SeitzSetting G L) {f : ℕ} {K : T
     rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
     omega
   obtain ⟨g, y, hy1, hyD, hg⟩ :=
-    exists_conj_eq_mul_mem_blockSL e (le_centralizer_of_mem_centralizer htC) hI hR5
+    exists_conj_eq_mul_mem_blockSL e (le_centralizer_singleton_of_mem htC) hI hR5
   have hXt : X ≤ centralizer ({t} : Set G) := fun x hx =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htX x hx)
   subst hDe

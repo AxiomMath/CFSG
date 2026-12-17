@@ -96,3 +96,9 @@ open CFSG.KS (pinvS)
 end CFSG.KC.BalanceSC
 
 end
+
+namespace CFSG.KC.BalanceSC.SylowEq
+
+public theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
+
+end CFSG.KC.BalanceSC.SylowEq

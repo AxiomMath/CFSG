@@ -83,7 +83,7 @@ theorem vanishing_natK {K : Type} [Field K] [Finite K] {a : ℕ} (hK : Nat.card 
   obtain ⟨π, hπ⟩ := hS
   obtain ⟨θ, hθs, hθk, hθ⟩ := natK_theta h.hLW₂ hπ
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hF : Fintype.card K = 2 ^ a := by rw [← Nat.card_eq_fintype_card]; exact hK
   exact h.hvan_of_theta (π.comp (specialLinearGroupEquivStatedSL 3 K).toMonoidHom)
     (hπ.1.comp (specialLinearGroupEquivStatedSL 3 K).surjective) mu3 θ hθs hθk hθ
@@ -100,7 +100,7 @@ theorem vanishing_natK2 {K : Type} [Field K] [Finite K] {a : ℕ} (hK : Nat.card
       ((Additive.toMul (z g - (muW h.hLW₂ g m - m)) : ↥(fixV G₁)) : V) ∈ fixV G := by
   obtain ⟨θ, hθs, hθk, hθ⟩ := natK2_theta h.hLW₂ hS
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hF : Fintype.card K = 2 ^ a := by rw [← Nat.card_eq_fintype_card]; exact hK
   exact h.hvan_of_theta (π.comp (specialLinearGroupEquivStatedSL 3 K).toMonoidHom)
     (hπs.comp (specialLinearGroupEquivStatedSL 3 K).surjective) (muProd K) θ hθs hθk hθ

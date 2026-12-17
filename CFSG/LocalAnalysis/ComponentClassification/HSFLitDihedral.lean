@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitSetup
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.GroupTheory.NonabelianSimpleOrderSixty
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FinalTheorem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -247,38 +248,6 @@ section Dihedral
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem mul_inv_mem_of_index_two {P U : Subgroup G} (hU : U.relIndex P = 2) {a b : G}
-    (haP : a ∈ P) (hbP : b ∈ P) (haU : a ∉ U) (hbU : b ∉ U) : a * b⁻¹ ∈ U := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := U.subgroupOf P) hU
-    (a := (⟨a, haP⟩ : P)) (b := (⟨b, hbP⟩ : P)⁻¹)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false haU hbU)
-  exact Subgroup.mem_subgroupOf.1 key
-
-omit [Finite G] in
-private theorem eq_or_eq_inv_of_orderOf_four {x u : G} (hx4 : orderOf x = 4)
-    (hu : u ∈ zpowers x) (hu4 : orderOf u = 4) : u = x ∨ u = x⁻¹ := by
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
-  rw [← zpow_mod_orderOf, hx4] at hu4 ⊢
-  have h0 : 0 ≤ i % ((4 : ℕ) : ℤ) := Int.emod_nonneg _ (by norm_num)
-  have h4 : i % ((4 : ℕ) : ℤ) < 4 := Int.emod_lt_of_pos _ (by norm_num)
-  obtain ⟨r, hr⟩ : ∃ r : ℕ, i % ((4 : ℕ) : ℤ) = r := ⟨(i % ((4 : ℕ) : ℤ)).toNat, by omega⟩
-  rw [hr] at hu4 ⊢
-  have hr4 : r < 4 := by omega
-  rw [zpow_natCast] at hu4 ⊢
-  have hx4' : x ^ 4 = 1 := by rw [← hx4, pow_orderOf_eq_one]
-  interval_cases r
-  · rw [pow_zero, orderOf_one] at hu4; norm_num at hu4
-  · exact Or.inl (pow_one x)
-  · exfalso
-    have h2 : (x ^ 2) ^ 2 = 1 := by rw [← pow_mul]; exact hx4'
-    have := orderOf_dvd_of_pow_eq_one h2
-    rw [hu4] at this
-    norm_num at this
-  · right
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, hx4']
-
 theorem sylow_mulEquiv_dihedral_of_simple [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (hrank : pRank 2 G = 2) (P : Sylow 2 G)
     (hP8 : Nat.card (P : Subgroup G) = 8) :
@@ -416,7 +385,7 @@ theorem sylow_mulEquiv_dihedral_of_simple [IsSimpleGroup G]
       rintro ⟨u, hu⟩ -
       rcases hcoset u hu with h1 | h1
       · obtain ⟨i, hi⟩ := mem_zpowers_iff.mp h1
-        apply mem_sup_left
+        apply Subgroup.mem_sup_left
         refine mem_zpowers_iff.mpr ⟨i, Subtype.ext ?_⟩
         simp [hρ, hi]
       · obtain ⟨i, hi⟩ := mem_zpowers_iff.mp h1
@@ -425,7 +394,7 @@ theorem sylow_mulEquiv_dihedral_of_simple [IsSimpleGroup G]
           simp only [hρ, hσ, coe_mul, coe_zpow]
           rw [hi]; group
         rw [hu']
-        exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers ρ) i)) (mem_sup_right (mem_zpowers σ))
+        exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers ρ) i)) (Subgroup.mem_sup_right (mem_zpowers σ))
     have hσ2 : σ ^ 2 = 1 := by
       apply Subtype.ext
       simp only [hσ, coe_pow, coe_one]

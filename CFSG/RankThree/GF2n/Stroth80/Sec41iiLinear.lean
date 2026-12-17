@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Group.Subgroup.Order
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,11 +56,6 @@ private lemma sumMap_injective (A B : AddSubgroup V) (h : Disjoint A B) :
   subst h1 h2
   rfl
 
-private lemma card_sup_le_mul [Finite V] (A B : AddSubgroup V) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  have h := Nat.card_le_card_of_surjective (sumMap A B) (sumMap_surjective A B)
-  rwa [Nat.card_prod] at h
-
 private lemma card_sup_of_disjoint [Finite V] {A B : AddSubgroup V} (h : Disjoint A B) :
     Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
   have hbij : Function.Bijective (sumMap A B) := ⟨sumMap_injective A B h, sumMap_surjective A B⟩
@@ -74,7 +70,7 @@ private lemma card_biSup_le_prod [Finite V] {ι : Type*} (W : ι → AddSubgroup
   | empty => simp
   | @insert j s hj ih =>
     rw [Finset.iSup_insert, Finset.prod_insert hj]
-    exact (card_sup_le_mul _ _).trans (Nat.mul_le_mul le_rfl ih)
+    exact (a2_card_sup_le _ _).trans (Nat.mul_le_mul le_rfl ih)
 
 private lemma card_biSup_of_iSupIndep [Finite V] {ι : Type*} {W : ι → AddSubgroup V}
     (hW : iSupIndep W) (s : Finset ι) :

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmFrame
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmFix
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalAveraging
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmBlock
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -110,7 +111,7 @@ theorem Frame.exists_rot_pair (F : Frame Q 3 A r)
   have hli : LinearIndependent (ZMod 2) ![x, y] := by
     rw [LinearIndependent.pair_iff]
     intro c d hcd
-    rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases d with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · simp only [zero_smul, zero_add, one_smul] at hcd
       exact absurd hcd hy0
@@ -119,7 +120,7 @@ theorem Frame.exists_rot_pair (F : Frame Q 3 A r)
     · simp only [one_smul] at hcd
       have h1 : x = y := by
         have h2 : x = -y := add_eq_zero_iff_eq_neg.mp hcd
-        rwa [vec_neg] at h2
+        rwa [neg_V] at h2
       exact absurd h1 hxy
   have hrange : Set.range ![x, y] = ({x, y} : Set V) := by
     ext v
@@ -142,7 +143,7 @@ theorem Frame.exists_rot_pair (F : Frame Q 3 A r)
     exact hzU
   obtain ⟨c, d, hcd⟩ := Submodule.mem_span_pair.mp hzU'
   have hzy : z = x + y := by
-    rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases d with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
     · exact absurd (by rw [← hcd]; simp) hz0
     · have hzy' : z = y := by rw [← hcd]; simp
       exact absurd (by rw [← hτz, hzy', hτy, hzy']) hxy
@@ -162,7 +163,7 @@ theorem Frame.exists_rot_pair (F : Frame Q 3 A r)
     by_contra hne
     have hq0 : Q x = 0 := by
       rw [← hB]
-      rcases zmod_two_cases (polar Q x y) with h | h
+      rcases zmod2_cases (polar Q x y) with h | h
       · exact h
       · exact absurd h hne
     refine hx0 (F.nondeg j x hx (fun v hv => ?_))

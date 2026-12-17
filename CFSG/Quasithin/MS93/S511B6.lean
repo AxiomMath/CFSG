@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S510N1
 public import CFSG.Quasithin.MS93.S510XZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -138,7 +139,7 @@ theorem le_relIndex_zm (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     2 ^ k ≤ (Qv _ α').relIndex (ZM _ (baseA (puAmalgam h.le))) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hα' : IsMVtx _ α' := hc.isMVtx_right _ hyp
   have hcr' := ms22_iii _ hyp hb0 h.centHyp hc
   have hd' : (puAmalgam h.le).treeGraph.dist α' (baseA _) = critDist (puAmalgam h.le) := hcr'.2.1

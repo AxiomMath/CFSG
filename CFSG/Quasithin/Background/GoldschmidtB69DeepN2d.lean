@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.Sp4InfA6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42TypeListAux
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepQ
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepSecData
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem asB69NoRankTwoTripleA6_proved :
       ↥(alternatingGroup (Fin 6)) :=
     (QuotientGroup.congr _ _ eπ hcenter).symm.trans hhat.2.2.some
   obtain ⟨ρ, hρr, hρx⟩ := Hyp.exists_hyperoval hS2 hcard hperf hZ e
-    (CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hIrr)
+    (B42Ln.irr_of_isIrrSec hIrr)
   have hmem : ∀ l : ↥L, ρ (ℓ l) ∈ alternatingGroup (Fin 6) := fun l => by
     rw [← hρr]
     exact ⟨ℓ l, rfl⟩
@@ -55,7 +57,7 @@ theorem asB69NoRankTwoTripleA6_proved :
   have hcenter6 : Subgroup.center ↥(alternatingGroup (Fin 6)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp)
   have hev : Even (Nat.card ↥(alternatingGroup (Fin 6))) := by
-    rw [Sp4Inf.card_alt_six']
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact ⟨180, by norm_num⟩
   obtain ⟨t, ht, ht', thb, hthb, hnot⟩ :=
     exists_twist_element hmp hL Sp4Inf.swapGeo_alt6 hev hcenter6 π₀ hπ₀
@@ -70,7 +72,7 @@ theorem asB69NoRankTwoTripleA6_proved :
       rw [← h1, ← heq]
     have hfixt : ∀ w ∈ fixV L, t w ∈ fixV L := fun w hw => mem_fixV_of_conj ht' hw
     have hfixt' : ∀ w ∈ fixV L, t⁻¹ w ∈ fixV L := fun w hw =>
-      mem_fixV_of_conj (t := t⁻¹) (fun x hx => by rw [inv_inv]; exact ht x hx) hw
+      mem_fixV_of_conj (g := t⁻¹) (fun x hx => by rw [inv_inv]; exact ht x hx) hw
     have hUt : ∀ w, w ∈ W ⊓ fixV L ↔ t w ∈ W ⊓ fixV L := fun w => by
       rw [Subgroup.mem_inf, Subgroup.mem_inf, hWt w]
       refine and_congr_right fun _ => ⟨hfixt w, fun h => ?_⟩

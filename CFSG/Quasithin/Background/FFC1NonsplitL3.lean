@@ -15,13 +15,6 @@ section Generic
 
 variable {V : Type*} [CommGroup V]
 
-theorem mem_stabSub_of_inv_aux {W : Subgroup V} {g : MulAut V} (h1 : ∀ w ∈ W, g w ∈ W)
-    (h2 : ∀ w ∈ W, g⁻¹ w ∈ W) : g ∈ stabSub W := by
-  intro u
-  refine ⟨fun hu => ?_, h1 u⟩
-  have := h2 _ hu
-  simpa using this
-
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent in
 theorem le_of_l3Data {L M : Subgroup (MulAut V)} {U C : Subgroup V} (D : L3Data L U C)
@@ -63,7 +56,7 @@ theorem le_of_l3Data {L M : Subgroup (MulAut V)} {U C : Subgroup V} (D : L3Data 
   let fl : L3.Vec →ₗ[ZMod 2] L3.Vec := f.toZModLinearMap 2
   let Mx : Matrix (Fin 3) (Fin 3) (ZMod 2) := LinearMap.toMatrix' fl
   have hMx : ∀ v, Mx.mulVec v = f v := fun v => by
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     rfl
   have hunit : IsUnit Mx := by
     rw [← Matrix.mulVec_injective_iff_isUnit]
@@ -88,7 +81,7 @@ theorem le_of_l3Data {L M : Subgroup (MulAut V)} {U C : Subgroup V} (D : L3Data 
   have hsM : D.rho γ ∈ M := hLM hsL
   have ht'M : (D.rho γ)⁻¹ * t ∈ M := M.mul_mem (M.inv_mem hsM) ht
   have ht'stab : (D.rho γ)⁻¹ * t ∈ stabSub U :=
-    mem_stabSub_of_inv_aux (hMU _ ht'M) (hMU _ (M.inv_mem ht'M))
+    mem_stabSub_of_invariant (hMU _ ht'M) (hMU _ (M.inv_mem ht'M))
   have hcent : (D.rho γ)⁻¹ * t ∈ centSec U C := by
     refine ⟨ht'stab, fun w hw => ?_⟩
     have hmem : D.rho γ⁻¹ (t w) ∈ U := D.inv_U _ (D.rho_mem _) _ (htU w hw)

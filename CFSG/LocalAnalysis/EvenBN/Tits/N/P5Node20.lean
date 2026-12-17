@@ -64,7 +64,7 @@ theorem step20_holds : Step20 := by
   ·
     intro y₁ hy
     have hk' := kset_of_nodes h49 hd hz h17s h17 h18 h19 hy
-    have hX := img_Xg h49 hd
+    have hX := P4.img_Xg h49 hd
     refine ⟨?_, ?_, ?_, ?_⟩
     · show imgIn (Ws d) (img d (Ig d ⊓ centralizer ({d.t} : Set G))) = _
       rw [img_Ig_inf h49 hd hk']

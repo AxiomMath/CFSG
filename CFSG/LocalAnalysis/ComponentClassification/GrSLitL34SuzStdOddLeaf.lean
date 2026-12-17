@@ -12,17 +12,12 @@ public import CFSG.Sporadic.SuzOddCore.SmallModel
 public import CFSG.LocalAnalysis.ComponentClassification.GS79bSec5.SuzukiTwoACentralizerAutomorphismExtension
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Export
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
 public import CFSG.ClassicalInvolution.Q3.ModelCenter
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
 public import CFSG.LieType.Ree.SmallReeInvolutionComponents
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18He
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafHeMain
@@ -70,12 +65,9 @@ public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
@@ -91,7 +83,15 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Th.Max3.CentA
-public import CFSG.Sporadic.ThSchreier.NodeSchreierCase
+public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -152,7 +152,7 @@ private theorem eq_one_or_eq_suzInv_one_of_forall_mul_comm
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (AS81.SuzB0.mem_center_invE_one_iff.mp hzc)
   change suzInv 1 ^ k = z at hk
   rw [← hk]
-  exact CFSG.GroupTheory.zpow_eq_one_or_self_of_mul_self_eq_one (suzInv_sq (by norm_num)) k
+  exact HarrisLit.Hin.zpow_eq_one_or_eq (suzInv_sq (by norm_num)) k
 
 theorem suzTwoACentralizerFacts_holds :
     SuzTwoACentralizerFacts := by

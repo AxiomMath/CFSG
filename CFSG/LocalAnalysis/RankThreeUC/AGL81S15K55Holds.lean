@@ -6,11 +6,11 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K55Gen
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K541Even
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A6Clause
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FiveThreeBridge
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Gen2
 public import CFSG.LieType.SteinbergBRTwoRankBound
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraComponents
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -82,11 +82,6 @@ end Equiv
 
 section Natural
 
-theorem isElemAbelian_of_le' {Y : Type*} [Group Y] {A B : Subgroup Y} (h : A ≤ B)
-    (hB : IsElemAbelian 2 B) : IsElemAbelian 2 A :=
-  ⟨⟨⟨fun a b => Subtype.ext (congrArg (Subtype.val : ↥B → Y)
-    (hB.1.is_comm.comm ⟨a, h a.2⟩ ⟨b, h b.2⟩))⟩⟩, fun x hx => hB.2 x (h hx)⟩
-
 variable {X : Type} [Group X] {T : Subgroup X} (hV : IsElemAbelian 2 (gnV T))
   [Module (ZMod 2) (Additive (IntMod (gnV T) hV))]
 
@@ -116,7 +111,7 @@ theorem isNaturalLThreeTwo_of_modEmb {Ls : Subgroup (X ⧸ gnC T)} (eL : ↥Ls �
     refine (hmemN _).2 ⟨τ (eL ⟨QuotientGroup.mk g, hg⟩) v, ?_⟩
     rw [← hact g hg v, elt_gnRep]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact isElemAbelian_of_le' (subOf_le_gnV hV _) hV
+  · exact MS93.S512G.isElemAbelian_two_of_le (subOf_le_gnV hV _) hV
   · rw [card_subOf]
     have h1 : Nat.card ↥(LinearMap.range ι) = Nat.card Vec3 :=
       (Nat.card_congr (LinearEquiv.ofInjective ι hι.1).toEquiv).symm
@@ -179,7 +174,7 @@ theorem isNaturalLThreeTwo_of_modEmb {Ls : Subgroup (X ⧸ gnC T)} (eL : ↥Ls �
       exact q.2
     show ((Subgroup.centralizer (N : Set X)).subgroupOf L').index = 168
     rw [hker, Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top,
-      Nat.card_congr eL.toEquiv, card_GL32]
+      Nat.card_congr eL.toEquiv, RankThreeTheoremC.L32Insp.card_GL]
 
 end Natural
 
@@ -304,7 +299,7 @@ theorem K55_holds : K55 := by
   intro X _ _ T hX Ls hL hJ h3
   have hC : CharTwo (⊤ : Subgroup X) := hX.charTwo
   have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T :=
-    CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow
+    Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow
   have hV : IsElemAbelian 2 (gnV T) := isElemAbelian_gnV_of_le hC hQT
   let : Module (ZMod 2) (Additive (IntMod (gnV T) hV)) :=
     binModule (fun v : IntMod (gnV T) hV => IntMod.sq_eq_one v)
@@ -318,7 +313,7 @@ theorem K55_holds : K55 := by
   have hb : IsBestOffenderOn ρ (A.map (QuotientGroup.mk' (gnC T))) ⊤ :=
     (isBestOffender_iff_on ρ _ hfaith).mp ⟨hA2, isBestOffender_gnRep_of_le hV hVT hA⟩
   obtain ⟨eL⟩ := K55Proof.nonempty_equiv_gl32 h3
-  have hLcard : Nat.card ↥Ls = 168 := by rw [Nat.card_congr eL.toEquiv, K55Proof.card_GL32]
+  have hLcard : Nat.card ↥Ls = 168 := by rw [Nat.card_congr eL.toEquiv, RankThreeTheoremC.L32Insp.card_GL]
   obtain ⟨F, hFL, hF21⟩ := K55Proof.exists_subgroup_card_21_of_equiv eL
   have hFodd : Odd (Nat.card F) := by rw [hF21]; exact ⟨10, rfl⟩
   obtain ⟨S₀, hS₀, hgen⟩ := K55Proof.exists_sylow_generation hV hX.sylow hL.2.1

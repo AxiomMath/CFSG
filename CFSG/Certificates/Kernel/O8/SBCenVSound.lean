@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.O8.SBCenV
 public import CFSG.Certificates.Kernel.O8.SBCenUSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -25,8 +30,8 @@ theorem ln_bitmul {X i b e : ℕ} (hi : i < 7) (hb : b < 128) (he : e < 128) :
     apply Nat.eq_of_testBit_eq
     intro j
     rw [Nat.testBit_and, Nat.testBit_shiftRight, RU, lanesK_eq, tb_lanes (fun _ _ => by norm_num),
-      tb_lanes (fun _ _ => Nat.lt_of_le_of_lt (bit_le _ _) (by norm_num)), tb1, Nat.testBit_and,
-      Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftRight, tb127, tb1]
+      tb_lanes (fun _ _ => Nat.lt_of_le_of_lt (bit_le _ _) (by norm_num)), testBit_1, Nat.testBit_and,
+      Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftRight, testBit_127, testBit_1]
     by_cases h0 : j % 7 = 0
     · have e1 : 7 * (j / 7) + (i + j % 7) = i + j := by omega
       rw [e1, h0, decide_eq_true (by omega : i + 0 < 7), decide_eq_true (by omega : (0 : ℕ) < 1)]
@@ -50,12 +55,6 @@ theorem ln_linL (R X : ℕ) {e : ℕ} (he : e < 128) :
     (linL R X >>> (7 * e)) &&& 127 = linC R ((X >>> (7 * e)) &&& 127) 7 :=
   ln_linLn R X he 7 le_rfl
 
-theorem xor_xor4 (a b c d : ℕ) : (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> cases d.testBit i <;> rfl
-
 theorem bit_xor (x y i : ℕ) : ((x ^^^ y) >>> i) &&& 1 = ((x >>> i) &&& 1) ^^^ ((y >>> i) &&& 1) := by
   apply Nat.eq_of_testBit_eq
   intro j
@@ -72,7 +71,7 @@ theorem linC_xor (R x y : ℕ) : ∀ n, linC R (x ^^^ y) n = linC R x n ^^^ linC
     generalize (x >>> n) &&& 1 = a at ha ⊢
     generalize (y >>> n) &&& 1 = b at hb ⊢
     generalize (R >>> (7 * (1 <<< n))) &&& 127 = B
-    rw [xor_xor4]
+    rw [xor_xor_xor]
     congr 1
     rcases (by omega : a = 0 ∨ a = 1) with rfl | rfl <;>
       rcases (by omega : b = 0 ∨ b = 1) with rfl | rfl <;> simp
@@ -85,14 +84,11 @@ theorem act_lin {R : ℕ} (h : linOK R = true) {x : ℕ} (hx : x < 128) :
 
 theorem act_xor {R : ℕ} (h : linOK R = true) {x y : ℕ} (hx : x < 128) (hy : y < 128) :
     (R >>> (7 * (x ^^^ y))) &&& 127 = ((R >>> (7 * x)) &&& 127) ^^^ ((R >>> (7 * y)) &&& 127) := by
-  rw [act_lin h (xor_lt hx hy), act_lin h hx, act_lin h hy, linC_xor]
+  rw [act_lin h (xor_lt128 hx hy), act_lin h hx, act_lin h hy, linC_xor]
 
 theorem ln_linL_act {R X : ℕ} (h : linOK R = true) {e : ℕ} (he : e < 128) :
     (linL R X >>> (7 * e)) &&& 127 = (R >>> (7 * ((X >>> (7 * e)) &&& 127))) &&& 127 := by
   rw [ln_linL R X he, act_lin h (ln_lt _ _)]
-
-theorem beq_dec (a b : ℕ) : (a == b) = decide (a = b) := by
-  by_cases h : a = b <;> simp [h]
 
 theorem flg_or (p q : ℕ → Bool) : flg p ||| flg q = flg fun e => p e || q e := by
   apply Nat.eq_of_testBit_eq
@@ -107,18 +103,18 @@ theorem fibOf_mask (F : ℕ → ℕ) (w : ℕ) :
   rw [lanesK_eq]
   unfold flg
   refine congrArg (fun f => lanes 7 f 128) (funext fun e => ?_)
-  rw [cen_nIf, cen_beq]
+  rw [nIf_eq, cen_beq]
   rfl
 
 theorem fibOf_lo (F : ℕ → ℕ) {w : ℕ} (hw : w < 512) : Nat.land (fibOf F w) 511 = w := by
   unfold fibOf
-  rw [nl_and, Nat.add_eq, cen_shl, Nat.and_two_pow_sub_one_eq_mod _ 9]
+  rw [CFSG.KC.Benes.nland, Nat.add_eq, k7_shl, Nat.and_two_pow_sub_one_eq_mod _ 9]
   omega
 
 theorem fibOf_hi (F : ℕ → ℕ) {w : ℕ} (hw : w < 512) :
     Nat.shiftRight (fibOf F w) 9 = flg fun e => decide (F e >>> 7 = w) := by
   unfold fibOf
-  rw [nl_shr, Nat.add_eq, cen_shl, Nat.shiftRight_eq_div_pow, fibOf_mask]
+  rw [CFSG.KC.Benes.nshr, Nat.add_eq, k7_shl, Nat.shiftRight_eq_div_pow, fibOf_mask]
   omega
 
 theorem recMap (F : ℕ → ℕ) : ∀ Om : List ℕ,
@@ -140,7 +136,7 @@ theorem memN_sound {x : ℕ} : ∀ {L : List ℕ}, memN x L = true → x ∈ L
 
 theorem covK_sound {F : ℕ → ℕ} {Om : List ℕ} (h : covK F Om = true) : ∀ e < 128, F e >>> 7 ∈ Om := by
   intro e he
-  exact memN_sound (recAnd (P := fun e => memN (Nat.shiftRight (F e) 7) Om) h e he)
+  exact memN_sound (allRec (P := fun e => memN (Nat.shiftRight (F e) 7) Om) h e he)
 
 section Grp
 
@@ -158,8 +154,8 @@ theorem sq_eq {e g f0 w c0 c1 z0 z1 : ℕ} (he : e < 128) (hg : g < 512) (hf0 : 
         ^^^ ((AR ((MR g >>> (9 * ((MR w >>> (9 * c1)) &&& 511))) &&& 511) >>> (7 * z0)) &&& 127))) +
       128 * ((MR ((MR g >>> (9 * ((MR w >>> (9 * c1)) &&& 511))) &&& 511) >>> (9 * z1)) &&& 511) := by
   rw [hFm, mul_code AR MR hmul hf0 hw hc0 hc1,
-    mul_code AR MR hmul he hg (xor_lt hf0 (ln_lt _ _)) (mt_lt _ _ _), hzz,
-    mul_code AR MR hmul (xor_lt he (ln_lt _ _)) (mt_lt _ _ _) hz0 hz1, act_xor (hlin g hg) hf0 (ln_lt _ _)];
+    mul_code AR MR hmul he hg (xor_lt128 hf0 (ln_lt _ _)) (mt_lt _ _ _), hzz,
+    mul_code AR MR hmul (xor_lt128 he (ln_lt _ _)) (mt_lt _ _ _) hz0 hz1, act_xor (hlin g hg) hf0 (ln_lt _ _)];
     simp only [Nat.xor_assoc]
 
 variable {Om : List ℕ} (hOm : ∀ w ∈ Om, w < 512) (hcov : ∀ e < 128, F e >>> 7 ∈ Om)
@@ -195,16 +191,16 @@ theorem fibI_eq {g w : ℕ} (hg : g < 512) (hw : w < 512) :
         (fibOf F w) =
       flg fun e => decide (F e >>> 7 = w) && decide (usq F z (mul := mul) e g = 0) := by
   unfold fibI
-  simp only [cen_strictN]
+  simp only [KS.QMdlK.strictN_q]
   rw [fibOf_lo F hw, fibOf_hi F hw]
-  simp only [cen_nIf, cen_beq, decide_eq_true_eq, nl_and, nl_shr, nl_xor, Nat.mul_eq]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, CFSG.KC.Benes.nxor, Nat.mul_eq]
   split_ifs with hp
   · rw [zl_eq, flg_and]
     apply flg_congr
     intro e he
     by_cases hwe : F e >>> 7 = w
     · rw [usq_fib AR MR F z hmul hF hz hlin hFm he hg, hwe, hp, ln_xor, ln_xor, ln_IDX he,
-        ln_RU (xor_lt (ln_lt _ _) (ln_lt _ _)) he]
+        ln_RU (xor_lt128 (ln_lt _ _) (ln_lt _ _)) he]
       simp only [decide_true, Bool.true_and, Nat.mul_zero, Nat.add_zero, beq_dec]
       rfl
     · simp [hwe]
@@ -224,9 +220,9 @@ theorem fibO_eq {g w : ℕ} (hg : g < 512) (hw : w < 512) :
       flg fun e => decide (F e >>> 7 = w) && decide (usq F z (mul := mul) e g ≠ 0 ∧
         mul (usq F z (mul := mul) e g) (usq F z (mul := mul) e g) = 0) := by
   unfold fibO
-  simp only [cen_strictN]
+  simp only [KS.QMdlK.strictN_q]
   rw [fibOf_lo F hw, fibOf_hi F hw]
-  simp only [cen_nIf, cen_beq, decide_eq_true_eq, nl_and, nl_shr, nl_xor, Nat.mul_eq]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, CFSG.KC.Benes.nxor, Nat.mul_eq]
   have hp5 := mt_lt MR ((MR g >>> (9 * ((MR w >>> (9 * (F (128 * g) >>> 7))) &&& 511))) &&& 511) (z >>> 7)
   generalize hpd : (MR ((MR g >>> (9 * ((MR w >>> (9 * (F (128 * g) >>> 7))) &&& 511))) &&& 511) >>>
     (9 * (z >>> 7))) &&& 511 = p at hp5
@@ -237,7 +233,7 @@ theorem fibO_eq {g w : ℕ} (hg : g < 512) (hw : w < 512) :
             (7 * (z &&& 127))) &&& 127) * RU) >>> (7 * e)) &&& 127) + 128 * p := by
     intro e he hwe
     rw [usq_fib AR MR F z hmul hF hz hlin hFm he hg, hwe, hpd, ln_xor, ln_xor, ln_IDX he,
-      ln_RU (xor_lt (ln_lt _ _) (ln_lt _ _)) he]
+      ln_RU (xor_lt128 (ln_lt _ _) (ln_lt _ _)) he]
   generalize ((IDX ^^^ linL (AR g) (lanesK (fun e => Nat.land (F e) 127) 128)) ^^^
         ((AR g >>> (7 * ((AR w >>> (7 * (F (128 * g) &&& 127))) &&& 127))) &&& 127 ^^^
           (AR ((MR g >>> (9 * ((MR w >>> (9 * (F (128 * g) >>> 7))) &&& 511))) &&& 511) >>>
@@ -299,7 +295,7 @@ theorem unI_eq {g : ℕ} (hg : g < 512) :
       intro hL
       change Nat.lor _ (unI AR MR _ _ _ _ z (L.map (fibOf F))) = _
       rw [ih fun v hv => hL v (List.mem_cons_of_mem _ hv),
-        fibI_eq AR MR F z hmul hF hz hlin hFm hg (hL w List.mem_cons_self), nl_or, flg_or]
+        fibI_eq AR MR F z hmul hF hz hlin hFm hg (hL w List.mem_cons_self), CFSG.KC.Benes.nlor, flg_or]
       apply flg_congr
       intro e _
       simp only [List.mem_cons]
@@ -334,7 +330,7 @@ theorem unO_eq {g : ℕ} (hg : g < 512) :
       intro hL
       change Nat.lor _ (unO AR MR _ _ _ _ z (L.map (fibOf F))) = _
       rw [ih fun v hv => hL v (List.mem_cons_of_mem _ hv),
-        fibO_eq AR MR F z hmul hF hz hlin hFm hg (hL w List.mem_cons_self), nl_or, flg_or]
+        fibO_eq AR MR F z hmul hF hz hlin hFm hg (hL w List.mem_cons_self), CFSG.KC.Benes.nlor, flg_or]
       apply flg_congr
       intro e _
       simp only [List.mem_cons]
@@ -362,7 +358,7 @@ theorem grpW_eq {g : ℕ} (hg : g < 512) (Q U : List ℕ) (nQ : ℕ) :
   unfold grpU
   rw [zIU_eq F z g hg, zOU_eq AR MR F z hmul hF hz g hg]
   unfold grpW
-  simp only [cen_strictN]
+  simp only [KS.QMdlK.strictN_q]
   rw [unI_eq AR MR F z hmul hF hz hlin hOm hcov hFm hg, unO_eq AR MR F z hmul hF hz hlin hOm hcov hFm hg]
 
 end Grp
@@ -375,10 +371,10 @@ theorem blkW_eq {AR MR : ℕ → ℕ} {mul : ℕ → ℕ → ℕ} {F : ℕ → �
     (Q U : List ℕ) (nQ : ℕ) {t : ℕ} (ht : t < 8) :
     blkW mul AR MR F z Om Q U nQ t = blkU mul AR MR F z Q U nQ t := by
   unfold blkW
-  simp only [cen_strictN]
-  rw [recMap, natRec_sum]
+  simp only [KS.QMdlK.strictN_q]
+  rw [recMap, rec_add]
   unfold blkU
-  rw [natRec_sum]
+  rw [rec_add]
   refine congrArg List.sum (List.map_congr_left fun j hj => ?_)
   have hj := List.mem_range.1 hj
   exact grpW_eq AR MR F z hmul hF hz hlin hOm hcov hFm (by simp only [Nat.add_eq, Nat.mul_eq]; omega) Q U nQ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S46I461
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -40,12 +41,6 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)
   {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(StatedSL 3 F)} (hφ : IsSL3FullVia M T L φ)
 include h hφ
 
-omit hφ in
-theorem stab_le_normalizer_bloc (δ : Vtx (puAmalgam h.le)) :
-    stab _ δ ≤ Subgroup.normalizer (Bloc h.le L δ : Set _) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
-  rw [← bloc_smul h g δ, (mem_stab _).mp hg]
-
 theorem commutator_vv_le_uloc_of_offender (h14 : MS14AS) (hSQ : SQTKQuot)
     (hsq : SQTKGroup (SL3 F)) (h39 : S39) (h461 : I461) (hmin : PUMin M T L)
     (hb4 : critDist (puAmalgam h.le) = 4) {x : Vtx (puAmalgam h.le)} (hx : IsMVtx _ x)
@@ -57,7 +52,7 @@ theorem commutator_vv_le_uloc_of_offender (h14 : MS14AS) (hSQ : SQTKQuot)
   have hb0 : 0 < critDist (puAmalgam h.le) := by omega
   obtain ⟨n, hF⟩ := hφ.1
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_Uloc h hφ hx
-  have hfinS : Finite ↥(stab (puAmalgam h.le) x) := finite_stab h hx
+  have hfinS : Finite ↥(stab (puAmalgam h.le) x) := S310.finite_stab_of_isMVtx h hx
   have hVs : Vv (puAmalgam h.le) x ≤ stab _ x := (vv_le_qv h hb hx).trans (qv_le_stab _ x)
   have hfinV : Finite ↥(Vv (puAmalgam h.le) x) :=
     Finite.of_injective _ (Subgroup.inclusion_injective hVs)
@@ -66,18 +61,18 @@ theorem commutator_vv_le_uloc_of_offender (h14 : MS14AS) (hSQ : SQTKQuot)
   by_contra hnot
   have h39x : ⁅V, V⁆ ≤ centerOf V := h39 G M T L h hb4 hfull x hx
   have hUZ : U ≤ ZM (puAmalgam h.le) x := uloc_le_zm h hfull hx
-  have hZN : ZM (puAmalgam h.le) x ≤ centerOf V := zm_le_centerOf_vv h hb hx
+  have hZN : ZM (puAmalgam h.le) x ≤ centerOf V := S34F.zm_le_centerOf h hb hx
   set K' := ⁅V, V⁆ ⊔ U with hK'def
   have hK'N : K' ≤ centerOf V := sup_le h39x (hUZ.trans hZN)
   have hK'V : K' ≤ V := hK'N.trans inf_le_left
   have hK's : K' ≤ stab (puAmalgam h.le) x := hK'V.trans hVs
   have hVn := stab_le_normalizer_vv h x
   have hUn : stab (puAmalgam h.le) x ≤ Subgroup.normalizer (U : Set _) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) x
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) x
   have hK'n : stab (puAmalgam h.le) x ≤ Subgroup.normalizer (K' : Set _) := by
     have hcn : stab (puAmalgam h.le) x ≤ Subgroup.normalizer ((⁅V, V⁆ : Subgroup _) : Set _) := by
-      refine le_normalizer_of_map_conj_le fun g hg => ?_
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hVn hg)]
+      refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
+      rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn hg)]
     exact (le_inf hcn hUn).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hfinKQ : Finite ↥(K' ⊔ Qv (puAmalgam h.le) x) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (sup_le hK's (qv_le_stab _ x)))
@@ -135,7 +130,7 @@ theorem commutator_vv_le_uloc_of_offender (h14 : MS14AS) (hSQ : SQTKQuot)
   obtain ⟨⟨ρ, hxρ, hAρ⟩, hAQ, hA2, hAc, C₀, hBC₀, hC₀V, hC₀A, hC₀i⟩ := hA
   have hAs : As ≤ stab (puAmalgam h.le) x := hAρ.trans (qv_le_stab_of_adj _ hxρ.symm)
   have hker := toSL3_eq_one_iff_mem_qv h hφ hx hψ
-  have hBn := stab_le_normalizer_bloc h x
+  have hBn := stab_le_normalizer_bloc₀ h x
   have hVL := sd_group h14 hSQ hsq hF (X := stab (puAmalgam h.le) x) (V := V) (K' := K')
     (K'' := K'') (Ut := Ut) (Bh := Bloc h.le L x) (A := As) (Lg := Ltil h.le L x)
     (C₀ := C₀ ⊔ Ut)

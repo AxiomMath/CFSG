@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E58C
 public import CFSG.Quasithin.Background.B5Part3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -139,7 +141,7 @@ theorem eq_id_of_commute (hT : TransvIn K W₁ e) (hKW : ∀ k ∈ K, ∀ u ∈ 
     apply ha1
     have : c a = c 1 := by rw [this, map_one]
     exact c.injective this
-  · have h1' : φ ⬝ᵥ Multiplicative.toAdd (e b') = 1 := zmod_two_eq _ h'
+  · have h1' : φ ⬝ᵥ Multiplicative.toAdd (e b') = 1 := zmod2_eq_one _ h'
     have h1 := hk b' (hKW k hkK b' b'.2)
     rw [h1'] at h1
     have h2 : e ⟨(k : MulAut W) (b' : W), hKW k hkK b' b'.2⟩ = e (b' * ⟨a, ha⟩) := by

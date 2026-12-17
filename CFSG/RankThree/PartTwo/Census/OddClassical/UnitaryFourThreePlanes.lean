@@ -137,7 +137,7 @@ theorem exists_planes (h : UnitaryFieldData 3 1 F) {A : Matrix (Fin 4) (Fin 4) F
         (∀ v ∈ Vp, X *ᵥ v ∈ Vm) ∧ (∀ v ∈ Vm, X *ᵥ v ∈ Vp)) := by
   have := h.finite
   have : CharP F 3 := h.charP
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd h (by norm_num)
+  have h2 : (2 : F) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h (by norm_num)
   set B := stdHermForm h 4
   have hc4 : c ^ 4 = 1 := by
     have := congrArg Matrix.det hc
@@ -200,9 +200,9 @@ theorem exists_planes (h : UnitaryFieldData 3 1 F) {A : Matrix (Fin 4) (Fin 4) F
       have := hcompl.sup_eq_top
       rwa [h0, sup_bot_eq] at this
     apply hns l
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, map_smul, Matrix.toLin'_one, LinearMap.smul_apply, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact (memp v).mp (htop ▸ Submodule.mem_top)
   have hVp : Vp ≠ ⊥ := by
     intro h0
@@ -210,10 +210,9 @@ theorem exists_planes (h : UnitaryFieldData 3 1 F) {A : Matrix (Fin 4) (Fin 4) F
       have := hcompl.sup_eq_top
       rwa [h0, bot_sup_eq] at this
     apply hns (-l)
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, map_smul, Matrix.toLin'_one, LinearMap.smul_apply, LinearMap.id_apply,
-      neg_smul]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec, neg_smul]
     exact (memm v).mp (htop ▸ Submodule.mem_top)
   have hsum : finrank F Vp + finrank F Vm = 4 := by
     rw [Submodule.finrank_add_eq_of_isCompl hcompl, Module.finrank_fin_fun]
@@ -223,9 +222,9 @@ theorem exists_planes (h : UnitaryFieldData 3 1 F) {A : Matrix (Fin 4) (Fin 4) F
     Nat.one_le_iff_ne_zero.mpr fun h0 => hVm (Submodule.finrank_eq_zero.mp h0)
   have hdetL : l ^ finrank F Vp * (-l) ^ finrank F Vm = 1 := by
     rw [← det_eq_pow_mul_pow_of_isCompl hcompl (f := L) (fun v hv => by
-        rw [hL, Matrix.toLin'_apply]; exact (memp v).mp hv) (fun v hv => by
-        rw [hL, Matrix.toLin'_apply, neg_smul]; exact (memm v).mp hv), hL,
-      LinearMap.det_toLin', hdet]
+        rw [hL, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact (memp v).mp hv) (fun v hv => by
+        rw [hL, Matrix.toLin'_apply', Matrix.mulVecLin_apply, neg_smul]; exact (memm v).mp hv), hL,
+      Matrix.toLin'_apply', Matrix.det_mulVecLin, hdet]
   have hdecomp : ∀ x : Fin 4 → F, ∃ y ∈ Vp, ∃ z ∈ Vm, y + z = x := fun x => by
     obtain ⟨y, z, hy, hz, hyz⟩ := Submodule.codisjoint_iff_exists_add_eq.mp hcompl.codisjoint x
     exact ⟨y, hy, z, hz, hyz⟩
@@ -414,10 +413,10 @@ theorem card_unitary_plane (h : UnitaryFieldData 3 1 F) {W : Submodule F (Fin 4 
 theorem eq_of_mulVec_eq {Vp Vm : Submodule F (Fin 4 → F)} (hc : IsCompl Vp Vm)
     {X Y : Matrix (Fin 4) (Fin 4) F} (hp : ∀ v ∈ Vp, X *ᵥ v = Y *ᵥ v)
     (hm : ∀ v ∈ Vm, X *ᵥ v = Y *ᵥ v) : X = Y := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
   obtain ⟨y, z, hy, hz, rfl⟩ := Submodule.codisjoint_iff_exists_add_eq.mp hc.codisjoint v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_add, Matrix.mulVec_add, hp y hy,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_add, Matrix.mulVec_add, hp y hy,
     hm z hz]
 
 theorem card_dvd_of_planes (h : UnitaryFieldData 3 1 F) (C : Subgroup (GL (Fin 4) F))

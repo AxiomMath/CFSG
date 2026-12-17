@@ -52,7 +52,7 @@ theorem a7_offender (hU2 : ∀ u : U, u ^ 2 = 1) (hUcard : Nat.card U = 2 ^ 4)
   have hcommV_inv : XMod.IsInv ↥H (commV H) := by
     intro h w hw
     show (h : MulAut U) w ∈ commV H
-    exact G6.apply_mem_commV (X := H)
+    exact Quasithin.commV_apply_mem_of_normalizes (Y := H)
       (fun x hx => H.mul_mem (H.mul_mem h.2 hx) (H.inv_mem h.2)) hw
   have hcommV_top : commV H = ⊤ := by
     rcases hirr.2 (commV H) hcommV_inv bot_le le_top with h | h

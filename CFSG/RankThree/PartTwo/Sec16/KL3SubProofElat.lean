@@ -5,6 +5,8 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -18,17 +20,6 @@ variable {K : Type} [Field K]
 
 @[expose] def IsElat (g : GL (Fin 3) K) (a φ : Fin 3 → K) : Prop :=
   a ≠ 0 ∧ φ ≠ 0 ∧ φ ⬝ᵥ a = 0 ∧ (g : Matrix (Fin 3) (Fin 3) K) = 1 + vecMulVec a φ
-
-theorem vecMulVec_mul_self {a φ : Fin 3 → K} (h : φ ⬝ᵥ a = 0) :
-    vecMulVec a φ * vecMulVec a φ = 0 := by
-  rw [vecMulVec_mul_vecMulVec, h, zero_smul, vecMulVec_zero]
-
-theorem det_one_add_vecMulVec (a φ : Fin 3 → K) :
-    (1 + vecMulVec a φ : Matrix (Fin 3) (Fin 3) K).det = 1 + φ ⬝ᵥ a := by
-  simp only [Matrix.det_fin_three, Matrix.add_apply, Matrix.one_apply, vecMulVec_apply,
-    dotProduct, Fin.sum_univ_three]
-  simp
-  ring
 
 theorem IsElat.det_eq_one {g : GL (Fin 3) K} {a φ : Fin 3 → K} (h : IsElat g a φ) :
     (g : Matrix (Fin 3) (Fin 3) K).det = 1 := by
@@ -55,7 +46,7 @@ theorem exists_eq_vecMulVec_of_mul_self {N : Matrix (Fin 3) (Fin 3) K} (hN : N *
   set L := Matrix.toLin' N with hL
   have hLL : LinearMap.range L ≤ LinearMap.ker L := by
     rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, hL, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
+    rw [LinearMap.mem_ker, hL, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
       hN, Matrix.zero_mulVec]
   have hrn := LinearMap.finrank_range_add_finrank_ker L
   rw [Module.finrank_fin_fun] at hrn
@@ -64,7 +55,7 @@ theorem exists_eq_vecMulVec_of_mul_self {N : Matrix (Fin 3) (Fin 3) K} (hN : N *
     intro hb
     apply h0
     have hL0 : L = 0 := LinearMap.range_eq_bot.mp hb
-    have : N = LinearMap.toMatrix' L := by rw [hL, LinearMap.toMatrix'_toLin']
+    have : N = LinearMap.toMatrix' L := by rw [hL, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
     rw [this, hL0, map_zero]
   have hpos : Module.finrank K (LinearMap.range L) ≠ 0 := fun h =>
     hne (Submodule.finrank_eq_zero.mp h)

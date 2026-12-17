@@ -4,6 +4,8 @@ public import CFSG.CGT.Timmesfeld75.PaperSteps
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.GH74.Bender.Suzuki
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryCentralCover
+import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -35,7 +37,7 @@ theorem statedClassicalModel_psu3_of_mulEquiv {K : Type} [Group K] {n : ℕ} (hn
       CFSG.Assembly.LowTwoRank.StatedProj
         (CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ n) (GaloisField 2 (2 * n))) :=
     MulEquiv.refl _
-  exact ⟨CFSG.ShultStronglyClosedTI.unitaryCover_psu_admissible n hn, GaloisField 2 (2 * n),
+  exact ⟨RankTwoShapes.statedLieAdmissible_PSU_three_two n hn, GaloisField 2 (2 * n),
     inferInstance, inferInstance, hc,
     ⟨((e.trans (MulEquiv.subgroupCongr (show PSU3Model n = CFSG.Open.PSU3 2 n from rfl))).trans
       (CFSG.ShultStronglyClosedTI.glaSUCanonicalEquivNative n).symm).trans eC⟩⟩
@@ -43,7 +45,7 @@ theorem statedClassicalModel_psu3_of_mulEquiv {K : Type} [Group K] {n : ℕ} (hn
 theorem lieModel_twistedB2_of_mulEquiv_szModel {K : Type} [Group K] {a : ℕ} (ha : 1 ≤ a)
     (e : K ≃* SzModel a) : CFSG.Blueprint.LieModel K .twistedB2 0 2 (2 * a + 1) :=
   Or.inr (Or.inr (Or.inr ⟨rfl, rfl, CFSG.GH74.Bender.suzukiModel_of_mulEquiv_sz ha
-    (e.trans (MulEquiv.subgroupCongr (CFSG.GH74.Bender.szModel_eq_sz a)))⟩))
+    (e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz a)))⟩))
 
 theorem benderListInput_of_repo : BenderListInput := by
   intro K _ hK

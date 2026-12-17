@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -25,10 +27,6 @@ theorem elementary_subgroupOf (_hE : E₂ ≤ Bs) (h : CFSG.IsElementaryAbelian 
       (Subgroup.mem_subgroupOf.mp ha)
     rw [Subgroup.coe_mul, Subgroup.coe_one, ← pow_two]
     exact h2
-
-theorem card_subgroupOf_of_le (hE : E₂ ≤ Bs) :
-    Nat.card ↥(E₂.subgroupOf Bs) = Nat.card ↥E₂ := by
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE).toEquiv
 
 theorem mem_normalizer_subgroupOf (ht : t ∈ Bs) (h : t ∈ normalizer (E₂ : Set G)) :
     (⟨t, ht⟩ : ↥Bs) ∈ normalizer ((E₂.subgroupOf Bs : Subgroup ↥Bs) : Set ↥Bs) := by
@@ -57,7 +55,7 @@ theorem card_inf_subgroupOf (ht : t ∈ Bs) (hE : E₂ ≤ Bs)
     simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
     exact ⟨fun ⟨h1, h2⟩ => ⟨h1, congrArg Subtype.val h2⟩,
       fun ⟨h1, h2⟩ => ⟨h1, Subtype.ext h2⟩⟩
-  rw [key, card_subgroupOf_of_le hle, h]
+  rw [key, toAConfig_aux_card hle, h]
 
 theorem inf_le_subgroupOf (ht : t ∈ Bs)
     (h : E₂ ⊓ centralizer ({t} : Set G) ≤ J₀) :

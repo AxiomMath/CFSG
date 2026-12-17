@@ -10,17 +10,6 @@ namespace CFSG.Walter
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem_map_of_characteristic {X : Subgroup G} {D : Subgroup X} [hD : D.Characteristic]
-    {g : G} (hg : g ∈ Subgroup.normalizer (X : Set G)) {x : G} (hx : x ∈ D.map X.subtype) :
-    g * x * g⁻¹ ∈ D.map X.subtype := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  let φ := Subgroup.normalizerMonoidHom X ⟨g, hg⟩
-  have hfix : D.map φ.toMonoidHom = D := (Subgroup.characteristic_iff_map_eq.mp hD) φ
-  refine ⟨φ y, ?_, ?_⟩
-  · rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hy
-  · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-
 variable [Finite G]
 
 theorem map_pPrimeCore_le_of_isSubnormal {X : Subgroup G} (hX : X.IsSubnormal) :
@@ -33,7 +22,7 @@ theorem map_pPrimeCore_le_of_isSubnormal {X : Subgroup G} (hX : X.IsSubnormal) :
       apply le_sSup
       refine ⟨⟨fun l hl z => ?_⟩, ?_⟩
       · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using conj_mem_map_of_characteristic (hZN z.2) hl
+        simpa using conj_mem_map_of_characteristic' (hZN z.2) hl
       · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLZ).toEquiv,
           Subgroup.card_map_of_injective X.subtype_injective]
         exact pPrimeCore_coprime_card
@@ -44,7 +33,7 @@ theorem map_pPrimeCore_le_of_isSubnormal {X : Subgroup G} (hX : X.IsSubnormal) :
   induction hX with
   | top =>
     apply le_sSup
-    refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic ?_ hl⟩, ?_⟩
+    refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic' ?_ hl⟩, ?_⟩
     · rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
       exact Subgroup.mem_top g
     · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
@@ -99,3 +88,46 @@ theorem sylow_inf_ne_bot_of_isSubnormal {p : ℕ} [Fact p.Prime] (S : Sylow p G)
   exact P.ne_bot_of_dvd_card hp h
 
 end CFSG.Walter
+
+end
+
+namespace CFSG.GH74.Generic.S1.Exo
+
+public theorem nb_le_pPrimeCore_of_odd {G : Type} [Group G] [Finite G] {S : Subgroup G} (hS : S.IsSubnormal)
+    (hodd : Odd (Nat.card S)) : S ≤ pPrimeCore 2 G := by
+  have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal hS
+  have htop : CFSG.pPrimeCore 2 S = ⊤ := by
+    apply le_antisymm le_top
+    apply le_sSup
+    exact ⟨Subgroup.normal_top, by
+      rw [Subgroup.card_top]
+      exact Nat.coprime_two_left.mpr hodd⟩
+  rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
+  exact h1
+
+end CFSG.GH74.Generic.S1.Exo
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L34Aux
+open Subgroup
+open scoped Pointwise
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L34Aux
+
+namespace CFSG.ComponentClassification.SolMax.FiveFHe
+open CFSG
+open Subgroup
+open scoped commutatorElement
+
+public theorem le_pPrimeCore_of_isSubnormal_odd {Y : Type*} [Group Y] [Finite Y] {N : Subgroup Y}
+    (hN : N.IsSubnormal) (hodd : Odd (Nat.card N)) : N ≤ pPrimeCore 2 Y := by
+  have h1 := Walter.map_pPrimeCore_le_of_isSubnormal hN
+  have htop : pPrimeCore 2 N = ⊤ := by
+    apply le_antisymm le_top
+    apply le_sSup
+    exact ⟨normal_top, by
+      rw [card_top]
+      exact Nat.coprime_two_left.mpr hodd⟩
+  rw [htop, ← MonoidHom.range_eq_map, range_subtype] at h1
+  exact h1
+
+end CFSG.ComponentClassification.SolMax.FiveFHe

@@ -29,6 +29,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.StatementsSixI
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InS3
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Main50
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Standing22Inst
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -50,7 +54,7 @@ theorem s21_6Inf_13_14_12a_of_k105_steps86
     (h : Steps86 (UC6.dataOfSetup4 hS hU S) (fun _ _ => True)) (Ch : Choice2011 G) :
     S21_6Inf (UC6.dataOfSetup4 hS hU S) Ch ∧ S21_13 (UC6.dataOfSetup4 hS hU S) Ch ∧
       S21_14 (UC6.dataOfSetup4 hS hU S) Ch ∧ S21_12a (UC6.dataOfSetup4 hS hU S) Ch := by
-  have hgr := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hgr := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hrank : ∀ (X : Type) [Group X] [Finite X] [Nontrivial X] (s : TauCeti.SporadicName),
       s ≠ .J1 → IsSpor X s → 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
     intro X _ _ _ s hs ⟨e⟩
@@ -88,12 +92,12 @@ theorem s21_6Inf_13_14_12a_of_k105_steps86
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 5) (by norm_num) e,
       Nat.card_congr e.toEquiv]
     rcases hs with rfl | rfl
-    · obtain ⟨x, y, -, hx, hy, hxy, hc, -⟩ := CFSG.SectionRank.J2_sylow5_square_witness
+    · obtain ⟨x, y, -, hx, hy, hxy, hc, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow5
       refine ⟨CFSG.SectionRank.QTK.two_le_pRank_of_square Nat.prime_five hx hy hxy hc, ?_⟩
       rw [show Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .J2) = 604800 from
         CFSG.Sporadic.J2.card_J2]
       decide
-    · obtain ⟨x, y, -, hx, hy, hxy, hc, -⟩ := CFSG.SectionRank.He_sylow5_square_witness
+    · obtain ⟨x, y, -, hx, hy, hxy, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow5
       refine ⟨CFSG.SectionRank.QTK.two_le_pRank_of_square Nat.prime_five hx hy hxy hc, ?_⟩
       rw [show Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .He) = 4030387200 from
         CFSG.Sporadic.He.card_He]
@@ -104,12 +108,12 @@ theorem s21_6Inf_13_14_12a_of_k105_steps86
   have hB3 : BadNoStrongThree := PartOne.Section7.badNoStrongThree_holds
   have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hK3 : StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSQ : StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   have hGy : Global22yNo := global22yNo_holds
   have hGi : Global22i :=

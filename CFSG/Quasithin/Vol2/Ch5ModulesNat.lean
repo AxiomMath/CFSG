@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Statements
 public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,27 +15,6 @@ open scoped IsMulCommutative commutatorElement
 section General
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_commutator_of {A B X : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  have hmap : (⁅A, B⁆).map (MulAut.conj g).toMonoidHom = ⁅A, B⁆ := by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hA hg),
-      map_conj_eq_of_mem_normalizer (hB hg)]
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [← hmap]
-    exact ⟨h, hh, rfl⟩
-  · intro hh
-    rw [← hmap] at hh
-    obtain ⟨k, hk, hkh⟩ := hh
-    have hkh' : g * k * g⁻¹ = g * h * g⁻¹ := hkh
-    have hkeq : k = h := by simpa using hkh'
-    rw [← hkeq]
-    exact hk
 
 theorem exists_autOn_restrict {L V W : Subgroup G} (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (hLW : L ≤ Subgroup.normalizer (W : Set G)) (hWV : W ≤ V) :
@@ -126,7 +106,7 @@ theorem IsNatQuotCh5.commutator {L V : Subgroup G} {n : ℕ} (h : IsNatQuotCh5 L
   obtain ⟨hLV, hc, K, hKf, hKfin, hK, π, hπs, -, hks, -, -, hsec, hker, β, hβs, hβk, hβe⟩ := h
   have hWV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hLW : L ≤ Subgroup.normalizer ((⁅V, L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hcW : IsMulCommutative ↥⁅V, L⁆ :=
     ⟨⟨fun a b => Subtype.ext (setLike_mul_comm (s := V) (hWV a.2) (hWV b.2))⟩⟩
   obtain ⟨r, hrs, hr⟩ := exists_autOn_restrict hLV hLW hWV

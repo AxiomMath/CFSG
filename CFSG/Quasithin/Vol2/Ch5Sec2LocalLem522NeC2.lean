@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,7 +48,7 @@ theorem false_of_isSimpleGroup_O2Q_of_lt {K L₂ : Subgroup G} (hlt : L₂ < K)
       exact hx'
     have h2 : IsPGroup 2 ↥(L₂.subgroupOf K) := (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).to_le hle
     have h2' : IsPGroup 2 ↥L₂ := h2.of_equiv (Subgroup.subgroupOfEquivOfLe hlt.le)
-    exact hL₂ (Vol2Native.eq_bot_of_perfect_of_isPGroup L₂ h2' hL₂perf)
+    exact hL₂ (eq_bot_of_commutator_eq_self_of_isPGroup L₂ h2' hL₂perf)
   · have hle := Vol2.Ch11.SecS.le_sup_of_modO2Image_eq_top hlt.le h0
     have hOK : pCoreOf 2 K ≤ Subgroup.normalizer (L₂ : Set G) := (pCoreOf_le 2 K).trans hKN
     exact hlt.ne (le_antisymm hlt.le
@@ -61,7 +63,7 @@ theorem le_normalizer_of_cComp_eq_or {K X Y P : Subgroup G} (hX : X ∈ cComp K)
     lt_of_le_of_ne inf_le_left fun heq => hne (by rw [← heq]; exact inf_le_right)
   have h2 := relIndex_eq_two_of_orbit hlt (Y := Y) fun s hs => by
     have := quasithinIsCComponent_map (MulAut.conj s) hX
-    rw [map_conj_eq_of_mem_normalizer_ch6 (hP hs)] at this
+    rw [map_conj_eq_self (hP hs)] at this
     exact hc _ this
   apply hodd
   have h3 := Subgroup.relIndex_mul_card (P ⊓ Subgroup.normalizer (X : Set G)) P
@@ -106,7 +108,7 @@ theorem stmt5_2_2_ne_conj_c2_of (h510 : Stmt5_1_10) (h331 : Stmt3_3_1)
   have hzM : z ∈ M := hN T₀ inf_le_left hsylL hzT₀
   set H₀ := H.map (MulAut.conj z).toMonoidHom with hH₀def
   have hyp₁ : Hyp5_1_8 G T₁ M L H₀ n := hzT ▸ hyp.toHyp5_1_8.conj_of_mem hzM
-  have hL₂z : L₂.map (MulAut.conj z).toMonoidHom = L₂ := map_conj_eq_of_mem_normalizer_ch6 hzL₂
+  have hL₂z : L₂.map (MulAut.conj z).toMonoidHom = L₂ := map_conj_eq_self hzL₂
   have hKz : (oTwoUpper H).map (MulAut.conj z).toMonoidHom = conjClosure L₂ T₁ := by
     rw [hKeq, map_conjClosure_eq, hL₂z, hzT]
   have hKH₀ : oTwoUpper H₀ = conjClosure L₂ T₁ := by rw [hH₀def, oTwoUpper_map, hKz]
@@ -116,7 +118,7 @@ theorem stmt5_2_2_ne_conj_c2_of (h510 : Stmt5_1_10) (h331 : Stmt3_3_1)
     have hcard : Nat.card ↥(T₁ ⊓ L) = Nat.card ↥(T ⊓ L) := by
       have e : (T ⊓ L).map (MulAut.conj z).toMonoidHom = T₁ ⊓ L := by
         rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj z).injective, hzT,
-          map_conj_eq_of_mem_normalizer_ch6 hzL]
+          map_conj_eq_self hzL]
       rw [← e, Subgroup.card_map_of_injective (MulAut.conj z).injective]
     exact (Subgroup.eq_of_le_of_card_ge hle hcard.le).symm
   have hD₁ : Lin2.IsHallTwoPrimeOf D (borelL T₁ L) := by

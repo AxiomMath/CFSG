@@ -59,13 +59,9 @@ theorem ncw2 : nthN C26683.NCW 2 = 3 := by rw [ncw_eq]; rfl
 theorem ncw3 : nthN C26683.NCW 3 = 2 := by rw [ncw_eq]; rfl
 
 
-theorem xBar_mem : xBar ∈ twoBD := Subgroup.subset_closure (Set.mem_insert _ _)
-
-theorem yBar_mem : yBar ∈ twoBD := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-
 abbrev gS (j : Nat) : Equiv.Perm (Fin 1365) := wP xBar yBar (nthW C26683.WS j)
 
-theorem gS_mem (j : Nat) : gS j ∈ twoBD := wP_mem xBar_mem yBar_mem _
+theorem gS_mem (j : Nat) : gS j ∈ twoBD := wP_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem _
 
 theorem G_prep {j : Nat} (hj : j < 4) : PRep 1365 11 (G j) (gS j) := by
   intro q
@@ -300,8 +296,8 @@ theorem sN_16 (hζ : PRep 1365 11 C26683Z.PZ ζ) (hζD : ζ ∈ twoBD) :
     sN 16 = cW 1 * ζ * (cW 1)⁻¹ := by
   obtain ⟨-, h⟩ := nc_node (k := 2) (by norm_num)
   refine eqD (sN_D (by norm_num))
-    (Subgroup.mul_mem _ (Subgroup.mul_mem _ (wP_mem xBar_mem yBar_mem _) hζD)
-      (Subgroup.inv_mem _ (wP_mem xBar_mem yBar_mem _))) fun b hb => ?_
+    (Subgroup.mul_mem _ (Subgroup.mul_mem _ (wP_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem _) hζD)
+      (Subgroup.inv_mem _ (wP_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem _))) fun b hb => ?_
   rw [sN_base (by norm_num) hb]
   have e := h b hb
   rw [nc2, ncw2] at e
@@ -312,8 +308,8 @@ theorem sN_107 (hζ : PRep 1365 11 C26683Z.PZ ζ) (hζD : ζ ∈ twoBD) :
     sN 107 = cW 0 * ζ * (cW 0)⁻¹ := by
   obtain ⟨-, h⟩ := nc_node (k := 3) (by norm_num)
   refine eqD (sN_D (by norm_num))
-    (Subgroup.mul_mem _ (Subgroup.mul_mem _ (wP_mem xBar_mem yBar_mem _) hζD)
-      (Subgroup.inv_mem _ (wP_mem xBar_mem yBar_mem _))) fun b hb => ?_
+    (Subgroup.mul_mem _ (Subgroup.mul_mem _ (wP_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem _) hζD)
+      (Subgroup.inv_mem _ (wP_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem _))) fun b hb => ?_
   rw [sN_base (by norm_num) hb]
   have e := h b hb
   rw [nc3, ncw3] at e
@@ -342,17 +338,17 @@ theorem co1_d_K (hζ : PRep 1365 11 C26683Z.PZ ζ) (hζD : ζ ∈ twoBD) :
     rcases hmem with rfl | rfl | rfl | rfl
     · exact absurd sN_zero hx1
     · exact ⟨1, Subgroup.one_mem _, by rw [sN_12 hζ hζD]; group⟩
-    · exact ⟨cW 1, wP_mem xBar_mem yBar_mem _, (sN_16 hζ hζD).symm⟩
-    · exact ⟨cW 0, wP_mem xBar_mem yBar_mem _, (sN_107 hζ hζD).symm⟩
+    · exact ⟨cW 1, wP_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem _, (sN_16 hζ hζD).symm⟩
+    · exact ⟨cW 0, wP_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem _, (sN_107 hζ hζD).symm⟩
 
 theorem zeta_mem : triHom (liftC zM zM_mem) ∈ twoBD := by
   set K : Subgroup C₁ := twoBD.comap triHom with hK
-  have hy : yM ∈ K.map ιC := ⟨d₂C twoBXY.2, yBar_mem, rfl⟩
+  have hy : yM ∈ K.map ιC := ⟨d₂C twoBXY.2, CFSG.Sporadic.Co1Block.yBar_mem, rfl⟩
   have hb : bM ∈ K.map ιC := by
     refine ⟨d₂C twoBXY.1 * d₂C twoBXY.2 * d₂C twoBXY.1, ?_, rfl⟩
     change triHom (d₂C twoBXY.1 * d₂C twoBXY.2 * d₂C twoBXY.1) ∈ twoBD
     rw [map_mul, map_mul]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ xBar_mem yBar_mem) xBar_mem
+    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem) CFSG.Sporadic.Co1Block.xBar_mem
   have hle : Subgroup.closure {yM, bM} ≤ K.map ιC := by
     rw [Subgroup.closure_le]
     rintro _ (rfl | rfl)

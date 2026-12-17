@@ -2,34 +2,13 @@ module
 
 public import CFSG.Open.StatedDefs
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_3
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.Proving
 
 open Matrix CFSG.Open
-
-theorem charP_two_of_card_four (K : Type) [Field K] [Finite K] (hK : Nat.card K = 4) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  obtain ⟨p, hchar, n, hp, hcard⟩ := FiniteField.card' K
-  have hK' : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card, hK]
-  have hdvd : p ∣ 2 * 2 := by
-    rw [show 2 * 2 = Fintype.card K by rw [hK'], hcard]
-    exact dvd_pow_self p n.pos.ne'
-  have hp2 : p = 2 := by
-    rcases (Nat.Prime.dvd_mul hp).1 hdvd with h | h
-    · exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h
-    · exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h
-  rw [hp2] at hchar
-  exact hchar
-
-theorem pow_four_eq_self (K : Type) [Field K] [Finite K] (hK : Nat.card K = 4) (x : K) :
-    x ^ 4 = x := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card x
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  exact h
 
 @[expose] def sqHom (K : Type) [Field K] [CharP K 2] : K →+* K where
   toFun x := x ^ 2
@@ -104,7 +83,7 @@ theorem mem_StatedSU_three_two_iff (K : Type) [Field K] [Finite K] (hK : Nat.car
     (A : GL (Fin 3) K) :
     A ∈ StatedSU 3 2 K ↔ (A : Matrix (Fin 3) (Fin 3) K).det = 1 ∧
       ((A : Matrix (Fin 3) (Fin 3) K).map (· ^ 2))ᵀ * (A : Matrix (Fin 3) (Fin 3) K) = 1 := by
-  have := charP_two_of_card_four K hK
+  have := charTwo_of_card_four K hK
   rw [statedSU_three_two_eq K (pow_four_eq_self K hK)]
   exact Iff.rfl
 

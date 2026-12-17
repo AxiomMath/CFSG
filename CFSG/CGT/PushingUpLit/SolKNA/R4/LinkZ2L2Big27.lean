@@ -51,7 +51,7 @@ theorem z2BigModelL1_holds (r : ℕ) :
     obtain ⟨γ, hγ⟩ := MonoidHom.mem_range.mp hgl
     obtain ⟨n, _, hn⟩ := E.onto γ
     refine ⟨n, ?_⟩
-    rw [TL4.MF163.eq_inl_of_right_eq_one hg, ← hγ]
+    rw [ComponentClassification.HSDihedral.Model.eq_inl_of_right hg, ← hγ]
     change E.ρ (MulAut.conj n) = SemidirectProduct.inl
       (Matrix.ProjectiveSpecialLinearGroup.toPGL γ)
     exact hn

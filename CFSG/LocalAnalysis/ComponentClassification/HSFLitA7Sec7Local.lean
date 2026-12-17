@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -110,11 +112,11 @@ theorem conjTo_t_mul_two (h : IsRefl F yi) (hk : IsK (S := S) ki) (hact : D.act 
     intro f hf
     rcases mem_or_of_mem_sup hzel hk.sq (fun a ha => commute_of_mem_B hk.mem
         (zpowers_le.mpr z_mem_B ha)) hf with hf' | hf'
-    · rcases eq_one_or_eq_of_mem_zpowers z_sq hf' with hf'' | hf''
+    · rcases mem_zpowers_of_sq z_sq hf' with hf'' | hf''
       · exact Or.inl hf''
       · exact Or.inr (Or.inl hf'')
     · have hfe : f = f * ki * ki := by rw [mul_assoc, hkk, mul_one]
-      rcases eq_one_or_eq_of_mem_zpowers z_sq hf' with hf'' | hf'' <;> rw [hf''] at hfe
+      rcases mem_zpowers_of_sq z_sq hf' with hf'' | hf'' <;> rw [hf''] at hfe
       · exact Or.inr (Or.inr (Or.inl (by rw [hfe, one_mul])))
       · exact Or.inr (Or.inr (Or.inr hfe))
   have he' := he
@@ -178,7 +180,7 @@ theorem v_act (D : S.Sec6 T₁ yi ki ui) :
 
 theorem v_mem_S₁ (D : S.Sec6 T₁ yi ki ui) : D.v ∈ D.S₁ := by
   rw [D.S₁_eq]
-  exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _))))
+  exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))))
 
 theorem t_mem_C (D : S.Sec6 T₁ yi ki ui) : S.t ∈ D.Q₁ ⊓ centralizer (D.D₁₁ : Set X) := by
   rw [D.C_eq]; exact subset_closure (by simp)
@@ -197,7 +199,7 @@ theorem v_sq_mem_E0 (h : IsRefl F yi) (hk : IsK (S := S) ki) (hkF : F.kF ∈ S.E
       hvE e he, hvE e he]
   have hv2t : D.v ^ 2 * S.t * (D.v ^ 2)⁻¹ = S.t := by
     rw [pow_two, show D.v * D.v * S.t * (D.v * D.v)⁻¹ = D.v * (D.v * S.t * D.v⁻¹) * D.v⁻¹ by
-      group, hvt, Sec7.conj_mul_eq', hvt, hvE ki hkiE, mul_assoc,
+      group, hvt, conj_mul_eq_mul_conj, hvt, hvE ki hkiE, mul_assoc,
       ← pow_two, hk.sq, mul_one]
   have hmem : D.v ^ 2 ∈ S.E yi := by
     refine mem_E_of_centralizes h D.isPGroup_S₁ (pow_mem (v_mem_S₁ D) 2) fun e he => ?_
@@ -225,7 +227,7 @@ theorem v_sq_eq (h : IsRefl F yi) (hk : IsK (S := S) ki) (hkF : F.kF ∈ S.E0 yi
   have htel : ElemAbelianTwo (zpowers S.t) :=
     ⟨fun a ha b hb => commute_of_mem_B (zpowers_le.mpr t_mem_B ha) (zpowers_le.mpr t_mem_B hb),
       fun a ha => S.sq_of_mem_B (zpowers_le.mpr t_mem_B ha)⟩
-  have hki_t : ki ∉ zpowers S.t := fun hh => hk.not_mem (mem_sup_right hh)
+  have hki_t : ki ∉ zpowers S.t := fun hh => hk.not_mem (Subgroup.mem_sup_right hh)
   have hcardV : Nat.card V = 4 := by
     rw [hV, card_sup_of_not_mem htel hk.sq hki_t (fun a ha => commute_of_mem_B hkiB
       (zpowers_le.mpr t_mem_B ha)), Nat.card_zpowers, orderOf_eq_prime S.t_sq S.t_ne_one]
@@ -233,10 +235,10 @@ theorem v_sq_eq (h : IsRefl F yi) (hk : IsK (S := S) ki) (hkF : F.kF ∈ S.E0 yi
     intro hmem
     rcases mem_or_of_mem_sup htel hk.sq (fun a ha => commute_of_mem_B hkiB
       (zpowers_le.mpr t_mem_B ha)) hmem with h1 | h1
-    · rcases eq_one_or_eq_of_mem_zpowers S.t_sq h1 with h2 | h2
+    · rcases mem_zpowers_of_sq S.t_sq h1 with h2 | h2
       · exact hne.1 h2
       · exact h.t_not_mem_E0 hk (h2 ▸ hv2)
-    · rcases eq_one_or_eq_of_mem_zpowers S.t_sq h1 with h2 | h2
+    · rcases mem_zpowers_of_sq S.t_sq h1 with h2 | h2
       · exact hne.2 (by
           have := congrArg (· * ki) h2
           simpa [mul_assoc, ← pow_two, hk.sq] using this)
@@ -255,15 +257,15 @@ theorem v_sq_eq (h : IsRefl F yi) (hk : IsK (S := S) ki) (hkF : F.kF ∈ S.E0 yi
   have hCeq : D.Q₁ ⊓ centralizer (D.D₁₁ : Set X) = V ⊔ zpowers D.v := by
     rw [D.C_eq, Sec7.closure_triple_eq]
   have hWle : W ≤ V ⊔ zpowers D.v :=
-    sup_le le_sup_left (zpowers_le.mpr (pow_mem (mem_sup_right (mem_zpowers _)) 2))
+    sup_le le_sup_left (zpowers_le.mpr (pow_mem (Subgroup.mem_sup_right (mem_zpowers _)) 2))
   have hvW : D.v ∉ W := by
     intro hvW
-    have := hWel.comm _ hvW S.t (le_sup_left (a := V) (mem_sup_left (mem_zpowers _)))
+    have := hWel.comm _ hvW S.t (le_sup_left (a := V) (Subgroup.mem_sup_left (mem_zpowers _)))
     have h1 : D.v * S.t * D.v⁻¹ = S.t := by rw [this, mul_inv_cancel_right]
     rw [hvt] at h1
     exact hk.ne_one (mul_left_cancel (h1.trans (mul_one _).symm))
   have hlt : W < V ⊔ zpowers D.v := lt_of_le_of_ne hWle fun heq =>
-    hvW (heq ▸ mem_sup_right (mem_zpowers _))
+    hvW (heq ▸ Subgroup.mem_sup_right (mem_zpowers _))
   have hdvd : Nat.card W ∣ Nat.card (V ⊔ zpowers D.v : Subgroup X) :=
     Subgroup.card_dvd_of_le hWle
   have hlt' : Nat.card W < Nat.card (V ⊔ zpowers D.v : Subgroup X) :=

@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150LieL2
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150Alt
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.AssemblyAll
 import CFSG.RankThree.PartTwo.Sec4.Ronan148LUSa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 
@@ -77,7 +79,7 @@ theorem k150Rows_of_families {J : Type} [Group J] (hF : K150Facts J) (hb : LieOr
 
 theorem k150_hJord_a7 :
     ∀ m : ℕ, m ≠ 0 → 2 * Nat.card (alternatingGroup (Fin 7)) ≠ 3 ^ m * ((3 ^ m) ^ 2 - 1) := by
-  rw [k150_card_alternating_seven]
+  rw [card_alt7]
   refine k150_not_psl2_card 4 (by norm_num) fun m hm hm0 => ?_
   have : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr hm0
   interval_cases m <;> norm_num
@@ -98,8 +100,8 @@ theorem k150Rows_a7
   have hb : LieOrderBridge := HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
   have hLSC : LieSemisimpleCent :=
     HardMathSupport.Solomon.Coordinator.LieSemisimple.lieSemisimpleCent
-  have hLC : LieComp.LieCompAll := Sec4.Ronan148L.lieComp_holds
-  have hc := k150_card_alternating_seven
+  have hLC : LieComp.LieCompAll := LocalAnalysis.GLTheoremA.lieComp_holds
+  have hc := card_alt7
   have hF := k150Facts_a7 hb
   exact k150Rows_of_families hF hb hLSC hLC (by rw [hc]; norm_num) (by rw [hc]; norm_num)
     (fun e he => k150_rowAll_projSL_two_three hF.exists_noncomm (by rw [hc]; norm_num)
@@ -118,7 +120,7 @@ theorem k150Rows_m22
   have hb : LieOrderBridge := HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
   have hLSC : LieSemisimpleCent :=
     HardMathSupport.Solomon.Coordinator.LieSemisimple.lieSemisimpleCent
-  have hLC : LieComp.LieCompAll := Sec4.Ronan148L.lieComp_holds
+  have hLC : LieComp.LieCompAll := LocalAnalysis.GLTheoremA.lieComp_holds
   have hc : Nat.card Blueprint.NativeSporadic.M22 = 443520 := Sporadic.Mathieu.card_M22
   have hF := k150Facts_m22 hb
   have hgt : 362880 < Nat.card Blueprint.NativeSporadic.M22 := by rw [hc]; norm_num

@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Proving.L34Cover
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BFieldCases
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BFieldGlue
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BFieldPSU
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,7 +22,7 @@ open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs
 
 theorem kfix_center_bot_psl {Y : Type*} [Group Y] {F : Type} [Field F]
     (e : Y ≃* StatedProj (StatedSL 3 F)) : Subgroup.center Y = ⊥ := by
-  have := CFSG.HardMathSupport.Solomon.Proving.isPerfect_statedSL_three F
+  have := Quasithin.B513N.perfect_statedSL3 F
   have h0 := Group.IsPerfect.center_quotient_center_eq_bot ↥(StatedSL 3 F)
   have hc : Subgroup.center ↥(StatedSL 3 F) =
       (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F) := by
@@ -29,8 +31,8 @@ theorem kfix_center_bot_psl {Y : Type*} [Group Y] {F : Type} [Field F]
       (CFSG.Assembly.LowTwoRank.map_center_eq_statedScalars 3 F)
   let E : (↥(StatedSL 3 F) ⧸ Subgroup.center ↥(StatedSL 3 F)) ≃* StatedProj (StatedSL 3 F) :=
     QuotientGroup.quotientMulEquivOfEq hc
-  exact center_eq_bot_of_mulEquiv_of_center_eq_bot e
-    (center_eq_bot_of_mulEquiv_of_center_eq_bot E.symm h0)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e
+    (GorensteinWalter.center_eq_bot_of_mulEquiv E.symm h0)
 
 theorem kfix_exists_unitaryFieldData {K : Type} [Field K] [Finite K] {q : ℕ}
     (hK : Nat.card K = q ^ 2) (hq1 : q ≠ 1) :
@@ -69,8 +71,8 @@ theorem kfix_center_bot_psu {Y : Type*} [Group Y] (hY : CFSG.Open.IsQuasisimple 
   have h0 := Group.IsPerfect.center_quotient_center_eq_bot ↥(StatedSU 3 (p ^ f) K)
   let E : (↥(StatedSU 3 (p ^ f) K) ⧸ Subgroup.center ↥(StatedSU 3 (p ^ f) K)) ≃*
       StatedProj (StatedSU 3 (p ^ f) K) := QuotientGroup.quotientMulEquivOfEq hc
-  exact center_eq_bot_of_mulEquiv_of_center_eq_bot e
-    (center_eq_bot_of_mulEquiv_of_center_eq_bot E.symm h0)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e
+    (GorensteinWalter.center_eq_bot_of_mulEquiv E.symm h0)
 
 theorem kfix_center_bot {Y : Type*} [Group Y] (hY : CFSG.Open.IsQuasisimple Y) {r : ℕ}
     (hr : IsL3Raw r Y) : Subgroup.center Y = ⊥ := by
@@ -100,7 +102,7 @@ theorem kfix_barOf_equiv_of_simple {Y : Type} [Group Y] [Finite Y] {P : Type*} [
     · obtain ⟨a, b, hab⟩ := hna
       exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a) hab
   have e := kfixEquivOfMap π hπ hL
-  have hLZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_mulEquiv_of_center_eq_bot e hTZ
+  have hLZ : Subgroup.center ↥L = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hTZ
   have h3L : 3 ∣ Nat.card ↥L := by rwa [Nat.card_congr e.toEquiv]
   have hO : GLAPPrimeCore 3 ↥L = ⊥ :=
     glaPPrimeCore_eq_bot_of_quasisimple hq (fun z hz => by
@@ -123,7 +125,7 @@ theorem kfix_fixSub_eq {Y : Type*} [Group Y] (α : MulAut Y) :
 
 theorem kfix_no_comp_of_layer_bot {Y : Type*} [Group Y] [Finite Y] {X : Subgroup Y}
     (h : GLAPLayer 3 X = ⊥) : ∀ J : Subgroup Y, ¬ GLAPComponent 3 X J := fun _ hJ =>
-  Lemma510Ns.glaPComponent_ne_bot hJ (le_bot_iff.1 (h ▸ le_sSup hJ))
+  LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hJ (le_bot_iff.1 (h ▸ le_sSup hJ))
 
 open CFSG.GH74.GLS.IVK CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem kfix_yfix_psl {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimple Y)

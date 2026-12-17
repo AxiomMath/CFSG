@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.Components
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.DegLemma42
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -169,7 +171,7 @@ theorem deg_add_of_oStar (hK : oStar H = ⊤) (N : Subgroup H) [N.Normal] :
     have hNbSS : IsSS ↥Nb := hQ.subgroup_of_normal Nb
     have : Group.IsSolvable (CFSG.solvableRadical ↥Nb) := isSolvable_solvableRadical
     refine deg_eq_permDeg_of_surjective (π.subgroupMap N) (π.subgroupMap_surjective N) ?_ ?_
-    · rw [ker_subgroupMap, hkerπ]
+    · rw [subgroupMap_kernel_eq, hkerπ]
       exact isSolvable_subgroupOf R N
     · exact hNbSS.eq_bot_of_normal_solvable _
   have hdegQ : deg (H ⧸ N) = permDeg ↥(Subgroup.centralizer (Nb : Set (H ⧸ R))) := by

@@ -185,3 +185,84 @@ variable (K a) in
 end Levi
 
 end CFSG.RankThree.PartOne.SEITZRF
+
+end
+
+namespace CFSG.RankThree.PartOne.SEITZRF.SzTwo
+open CFSG.Blueprint
+open CFSG.LieType.Ree
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem sylowB_mem_Rf_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) (b c : K) :
+    sylowB a K b c ∈ Rf K a β ↔ β b = b ∧ β c = c := by
+  have e : sylowB a K b c = sylowVec a K ![0, b, c, 0, 0, 0, 0, 0, 0, 0, 0, 0] := by
+    simp [sylowVec, sylowV, sylowA_zero, sylowD_zero_zero, sylowF_zero_zero, sylowJ_zero,
+      sylowK_zero, sylowH, sylowL, sylowX, largeReeSigma_zero, pinnedX_zero]
+  rw [e, sylowVec_mem_Rf_iff hK]
+  constructor
+  · intro h
+    exact ⟨by simpa using h 1, by simpa using h 2⟩
+  · rintro ⟨hb, hc⟩ i
+    fin_cases i <;> simp [hb, hc]
+
+end CFSG.RankThree.PartOne.SEITZRF.SzTwo
+
+namespace CFSG.RankThree.PartOne.SEITZRF.LeviRat
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeCover (pairedTorusHom pairedTorusHom_apply f4i torusPair torusWeight torusWeight_apply torusExp1 torusPair_conj_pinnedX nTwo kTwo)
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+omit [Finite K] [CharP K F4.prime] in
+public theorem pairedTorusHom_mem_fixGL (β : K ≃+* K) {u : Kˣ} (hu : β u = u) (j l : Fin F4.tag.rank) :
+    pairedTorusHom a j l u ∈ fixGL K β := by
+  rw [mem_fixGL, pairedTorusHom_apply, map_mul, entrywise_torusElt, entrywise_torusElt]
+  have h1 : Units.map β.toRingHom.toMonoidHom u = u := Units.ext hu
+  have h2 : Units.map β.toRingHom.toMonoidHom (u ^ 2 ^ a) = u ^ 2 ^ a := by rw [map_pow, h1]
+  rw [h1, h2]
+
+end CFSG.RankThree.PartOne.SEITZRF.LeviRat
+
+namespace CFSG.RankThree.PartOne.SEITZRF
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem sylowA_mem_Rf_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) (c : K) :
+    sylowA a K c ∈ Rf K a β ↔ β c = c := by
+  have e : sylowA a K c = sylowVec a K ![c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] := by
+    rw [← sylowV_eq_sylowA]
+    rfl
+  rw [e, sylowVec_mem_Rf_iff hK]
+  constructor
+  · intro h
+    simpa using h 0
+  · intro h i
+    fin_cases i <;> simp [h]
+
+end CFSG.RankThree.PartOne.SEITZRF
+
+namespace CFSG.RankThree.PartOne.SEITZRF.LeviRat
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.LieType.Ree.LargeReeCover (pairedTorusHom pairedTorusHom_apply f4i torusPair torusWeight torusWeight_apply torusExp1 torusPair_conj_pinnedX nTwo kTwo)
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem torusOne_mem_Rf (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) {u : Kˣ}
+    (hu : β u = u) : pairedTorusHom a (f4i 0) (f4i 3) u ∈ Rf K a β :=
+  ⟨reeFixedTorus_le_reeGamma' (QuasithinUnique.Setup.X6.rankOneTorusOne_le_reeFixedTorus hK ⟨u, rfl⟩), pairedTorusHom_mem_fixGL β hu _ _⟩
+
+end CFSG.RankThree.PartOne.SEITZRF.LeviRat

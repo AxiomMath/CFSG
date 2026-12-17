@@ -41,3 +41,23 @@ universe u
 
 
 end CFSG.Section2
+
+end
+
+namespace CFSG.Section2
+universe u
+
+public theorem hypothesis2_of_subset {G : Type u} [Group G] [Finite G]
+    {A A1 : Set G} {L : Subgroup G} {H : G → Subgroup G}
+    (h : Hypothesis2 A L H) (hsub : A1 ⊆ A)
+    (hnorm : L ≤ setNormalizer A1) :
+    Hypothesis2 A1 L H where
+  subset_punctured a ha := h.subset_punctured a (hsub ha)
+  subset_L a ha := h.subset_L a (hsub ha)
+  L_le_normalizer := hnorm
+  G_conjugate_imp_L_conjugate ha hb hconj :=
+    h.G_conjugate_imp_L_conjugate (hsub ha) (hsub hb) hconj
+  centralizer_eq_product ha := h.centralizer_eq_product (hsub ha)
+  coprime_orders ha hb := h.coprime_orders (hsub ha) (hsub hb)
+
+end CFSG.Section2

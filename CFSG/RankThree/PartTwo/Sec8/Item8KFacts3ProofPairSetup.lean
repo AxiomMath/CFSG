@@ -327,7 +327,7 @@ theorem hyp81_of_partner' (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hF : KF84F
     a_ne_one := h.a_ne_one
     inducesStdKind := (kinds_of_partner h418 hF h hb hrel).1
     exists_invariant_two := fun _ => ⟨Subgroup.closure ({c, a, d} : Set G),
-      ⟨isElemAbelian_of_le h.mem_partTwoF.1 (closure_le_of_sec8Std h),
+      ⟨LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.mem_partTwoF.1 (closure_le_of_sec8Std h),
         card_closure_of_sec8Std hInd h, T, hT1,
         (isPiSubgroup_piOf_iff Nat.prime_two T).mp hT.2.1, hT.2.2⟩,
       closure_le_of_sec8Std h, T, ⟨hTK.trans hKX, hT.2⟩, hT1⟩
@@ -354,9 +354,9 @@ theorem residual_eq_of_isQuasisimple {A : Subgroup G} {c : G} {L : Subgroup G} {
   obtain ⟨hKmem, -, hK1⟩ := Item87Proof.residual_of_isGammaIndex h.mem_thetaComponentsAt hbΓ
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hKdef
   set M := inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) with hMdef
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKX : K ≤ X := hrel.2.2.2.1
-  have hMX : M ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hMX : M ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKM : K ≤ M := KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
     (le_inf hKX (hKL.trans hLc))
   have hMq := Item87Proof.isQuasisimple_quot_of_imageModTheta hMX hq

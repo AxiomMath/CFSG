@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltC5
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -211,7 +212,7 @@ theorem altPair_of_sec3 (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theorem4)
   have h1₂ : np₂.HasRestrictO hc.swap hn := np.swap.hasRestrictO_conjB hc.swap hn h4n hβ'F hβ'
   have hβ'inv : ∀ j, β'⁻¹ (fourEmb h4n j) = fourEmb h4n j := fun j => by
     rw [Perm.inv_eq_iff_eq, hβ'F]
-  have hKt := tightlyEmbedded_centralizer_of_standard hc.hyp.standard
+  have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard
   have hgK : g ∉ normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
     rw [normalizer_centralizer_eq hc.hyp.standard]
     exact hc.not_mem

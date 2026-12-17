@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.CenterFour.CaseAClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,21 +14,10 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G} {n : ℕ}
 
 omit [Finite G] in
-private theorem oneClass_mem_conj_iff {H : Subgroup G} {g y : G} :
-    y ∈ CFSG.conjugate H g ↔ g * y * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hx
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
-
-omit [Finite G] in
 private theorem oneClass_mem_centerAt_conj (z g t : G) :
     t ∈ centerAt (g⁻¹ * z * g) ↔ g * t * g⁻¹ ∈ centerAt z := by
   rw [centerAt_conj z g]
-  exact oneClass_mem_conj_iff
+  exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate
 
 private theorem oneClass_pow_four {a t : G} {n : ℕ} (hCa : Config a n) (ht : t ∈ centerAt a) :
     t ^ 4 = 1 := by
@@ -121,20 +112,6 @@ private def oneClassT (z : G) : Set G :=
   {t | ∃ a : G, (Fused z a ∧ a ∈ coreAt z ∧ a ≠ z) ∧ t ∈ centerAt a}
 
 omit [Finite G] in
-private theorem oneClass_closure_comm {T : Set G} (hT : ∀ t ∈ T, ∀ t' ∈ T, t * t' = t' * t) :
-    ∀ y ∈ Subgroup.closure T, ∀ y' ∈ Subgroup.closure T, y * y' = y' * y := by
-  have h1 : Subgroup.closure T ≤ Subgroup.centralizer T :=
-    (Subgroup.closure_le _).mpr fun t ht =>
-      Subgroup.mem_centralizer_iff.mpr fun t' ht' => hT t' ht' t ht
-  have h2 : T ⊆ (Subgroup.centralizer (Subgroup.closure T : Set G) : Set G) := fun t ht =>
-    Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      (Subgroup.mem_centralizer_iff.mp (h1 hy) t ht).symm
-  have h3 : Subgroup.closure T ≤ Subgroup.centralizer (Subgroup.closure T : Set G) :=
-    (Subgroup.closure_le _).mpr h2
-  intro y hy y' hy'
-  exact Subgroup.mem_centralizer_iff.mp (h3 hy') y hy
-
-omit [Finite G] in
 private theorem oneClass_closure_pow_four {T : Set G}
     (hT : ∀ t ∈ T, ∀ t' ∈ T, t * t' = t' * t) (h4 : ∀ t ∈ T, t ^ 4 = 1) :
     ∀ y ∈ Subgroup.closure T, y ^ 4 = 1 := by
@@ -143,7 +120,7 @@ private theorem oneClass_closure_pow_four {T : Set G}
   | mem x hx => exact h4 x hx
   | one => exact one_pow 4
   | mul a b ha hb iha ihb =>
-    rw [Commute.mul_pow (oneClass_closure_comm hT a ha b hb), iha, ihb, one_mul]
+    rw [Commute.mul_pow (GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hT a ha b hb), iha, ihb, one_mul]
   | inv a ha iha => rw [inv_pow, iha, inv_one]
 
 omit [Finite G] in

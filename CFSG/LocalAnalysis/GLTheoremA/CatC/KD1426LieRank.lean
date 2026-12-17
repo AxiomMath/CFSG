@@ -54,7 +54,7 @@ theorem card_inf_centralizer_le_nine {K B : Subgroup Y}
   have hbot := hH E hEB hEel hEcard
   rw [hfix, glaPLayer_eq_self hq hcore] at hbot
   have hKne : K ≠ ⊥ :=
-    (Subgroup.nontrivial_iff_ne_bot (H := K)).mp (isQuasisimple_nontrivial hq)
+    (Subgroup.nontrivial_iff_ne_bot (H := K)).mp (ComponentClassification.Quasisimple.nontrivial hq)
   exact hKne hbot
 
 open CFSG.Quasithin.A318P

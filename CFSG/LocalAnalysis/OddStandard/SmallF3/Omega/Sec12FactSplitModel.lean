@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L122Split
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelB0
-public import Certificates.Certificate442009
+import Certificates.Kernel.A45Cls.GlueSplit
+public import Certificates.Data.OmegaSplitFacts
 
 public section
 
@@ -23,7 +24,7 @@ end MoSplit
 
 theorem asc82FactSplitModel_of_cert :
     Asc82FactSplitModel := by
-  obtain ⟨X, hle, hmeet, hcov⟩ := Certificates.certificate442009
+  obtain ⟨X, hle, hmeet, hcov⟩ := CertificateChecks.KernelA45.factsSplit
   have hS : Certificates.OmegaSplit.bSet = (B0 : Set P45) :=
     Set.ext fun _ => MoSplit.mem_b0Elems
   rw [hS] at hle hmeet hcov

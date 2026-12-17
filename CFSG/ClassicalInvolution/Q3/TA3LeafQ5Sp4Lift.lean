@@ -8,6 +8,8 @@ public import CFSG.GH74.Generic.Front.SpAut
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4CentralProd
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -19,10 +21,6 @@ open CFSG CFSG.ClassicalInvolution CFSG.Assembly.LowTwoRank CFSG.ComponentClassi
 open scoped MatrixGroups
 
 variable {K : Type} [Field K]
-
-theorem proj_lift (A : gsp 2 K) (σ : K ≃+* K) (x : ↥(StatedSp 2 K)) :
-    (SymplecticHigher.conjAut 2 K A * fieldAut 2 K σ) (proj 2 K x) =
-      proj 2 K ((conjSp 2 K A * fieldSp 2 K σ) x) := rfl
 
 theorem lift_fix_of_perfect (τ : MulAut ↥(StatedSp 2 K)) (β : MulAut (StatedProj (StatedSp 2 K)))
     (hτ : ∀ x, β (proj 2 K x) = proj 2 K (τ x)) (M : Subgroup ↥(StatedSp 2 K)) [Group.IsPerfect M]
@@ -48,7 +46,7 @@ theorem lift_fix_of_perfect (τ : MulAut ↥(StatedSp 2 K)) (β : MulAut (Stated
             rw [hz (m' : ↥(StatedSp 2 K))⁻¹]; group }
   have : Group.IsSolvable (Subgroup.center ↥(StatedSp 2 K)) :=
     Group.isSolvable_of_comm fun a b => Subtype.ext (Subgroup.mem_center_iff.mp b.2 a)
-  have hχ := eq_one_of_isPerfect_of_isSolvable χ
+  have hχ := hom_eq_one χ
   intro m hm
   have h1 := congrArg Subtype.val (DFunLike.congr_fun hχ ⟨m, hm⟩)
   have h2 : m⁻¹ * τ m = 1 := h1

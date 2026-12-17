@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -15,13 +19,6 @@ open Matrix
 section Eigen
 
 variable {K : Type} [Field K]
-
-theorem pow_mulVec_of_eigen {y : Matrix (Fin 3) (Fin 3) K} {v : Fin 3 → K} {d : K}
-    (h : y *ᵥ v = d • v) (n : ℕ) : (y ^ n) *ᵥ v = d ^ n • v := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, ← Matrix.mulVec_mulVec, h, Matrix.mulVec_smul, ih, smul_smul,
-      pow_succ, mul_comm]
 
 theorem commute_of_eigen {b : Fin 3 → (Fin 3 → K)} (hb : LinearIndependent K b)
     {y y' : Matrix (Fin 3) (Fin 3) K} {d d' : Fin 3 → K} (hy : ∀ i, y *ᵥ b i = d i • b i)
@@ -71,13 +68,13 @@ theorem sum_eq_zero_of_injective_of_cube {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ 
   have h12 := hne 1 2 (by decide)
   rw [div_self hd0] at h01 h02
   have hsum : 1 + d 1 / d 0 + d 2 / d 0 = 0 := by
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 (hr 1) with h1 | h1 | h1
+    rcases cube_root_cases hτ hτ1 (hr 1) with h1 | h1 | h1
     · exact absurd h1.symm h01
-    · rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 (hr 2) with h2 | h2 | h2
+    · rcases cube_root_cases hτ hτ1 (hr 2) with h2 | h2 | h2
       · exact absurd h2.symm h02
       · exact absurd (h1.trans h2.symm) h12
       · rw [h1, h2]; exact hs
-    · rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 (hr 2) with h2 | h2 | h2
+    · rcases cube_root_cases hτ hτ1 (hr 2) with h2 | h2 | h2
       · exact absurd h2.symm h02
       · rw [h1, h2]; linear_combination hs
       · exact absurd (h1.trans h2.symm) h12
@@ -102,13 +99,13 @@ theorem prod_eq_of_injective_of_cube {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 
   have h12 := hne 1 2 (by decide)
   rw [div_self hd0] at h01 h02
   have hprod : d 1 / d 0 * (d 2 / d 0) = 1 := by
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 (hr 1) with h1 | h1 | h1
+    rcases cube_root_cases hτ hτ1 (hr 1) with h1 | h1 | h1
     · exact absurd h1.symm h01
-    · rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 (hr 2) with h2 | h2 | h2
+    · rcases cube_root_cases hτ hτ1 (hr 2) with h2 | h2 | h2
       · exact absurd h2.symm h02
       · exact absurd (h1.trans h2.symm) h12
       · rw [h1, h2, ← pow_succ', hτ]
-    · rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 (hr 2) with h2 | h2 | h2
+    · rcases cube_root_cases hτ hτ1 (hr 2) with h2 | h2 | h2
       · exact absurd h2.symm h02
       · rw [h1, h2, ← pow_succ, hτ]
       · exact absurd (h1.trans h2.symm) h12
@@ -511,17 +508,6 @@ theorem alt411_one_of_pgl (hK : PiField π p f K) (hq : ModThree π (p ^ f))
       have := hya.2 (e z)
       rw [slAct_apply, MulEquiv.symm_apply_apply] at this
       exact this
-
-omit [Finite G] in
-theorem isPGLAt_pow {e : L ≃* slPi π 3 (p ^ f) K} {g : G} {y : GL (Fin 3) K}
-    (hy : IsPGLAt e g y) (n : ℕ) : IsPGLAt e (g ^ n) (y ^ n) := by
-  induction n with
-  | zero =>
-    rw [pow_zero, pow_zero]
-    exact isPGLAt_of_mem_centralizer e (Subgroup.one_mem _)
-  | succ n ih =>
-    rw [pow_succ, pow_succ]
-    exact isPGLAt_mul e ih hy
 
 omit [Finite G] in
 theorem mem_zPi_of_isPGLAt (hK : PiField π p f K) (hq : ModThree π (p ^ f))

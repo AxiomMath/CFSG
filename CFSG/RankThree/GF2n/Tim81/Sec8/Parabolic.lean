@@ -480,16 +480,10 @@ private theorem R_isPGroup {d : ℕ} (hd : d ≤ 2) : IsPGroup 2 (R (K := K) d) 
   exact ⟨1, Subtype.ext (by simpa [pow_two] using hE.2 x x.2)⟩
 
 omit [CharP K 2] in
-private theorem mem_flag_one :
-    (Pi.single (Sum.inl (0 : Fin 2)) (1 : K) : Fin 2 ⊕ Fin 2 → K) ∈ flag 2 K 1 := by
-  rw [mem_flag_of_le (by norm_num)]
-  simpa using SymplecticFlag.single_mem_isoFlag (K := K) (r := 2) (0 : Fin 2)
-
-omit [CharP K 2] in
 private theorem R_ne_bot {d : ℕ} (hd1 : 1 ≤ d) : R (K := K) d ≠ ⊥ := by
   intro hbot
   have hmem : tv (Pi.single (Sum.inl (0 : Fin 2)) (1 : K) : Fin 2 ⊕ Fin 2 → K) ∈ R d :=
-    mem_R (K := K) (flag_mono hd1 mem_flag_one)
+    mem_R (K := K) (flag_mono hd1 Quasithin.H13.NQTerm.single_inl_zero_mem_flag_one)
   rw [hbot] at hmem
   exact tv_ne_one (K := K) (SymplecticHigher.single_ne_zero (Sum.inl 0))
     (Subgroup.mem_bot.mp hmem)

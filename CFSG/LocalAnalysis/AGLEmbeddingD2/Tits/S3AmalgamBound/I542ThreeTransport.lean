@@ -40,6 +40,6 @@ theorem autInOK_of_surj_equiv {Y W : Type} [Group Y] [Group W] (N : Subgroup Y) 
     exact ⟨eB.trans e⟩
   · intro hS
     rw [← hrel]
-    exact h.2.2 (statedPSL_of_equiv φ.symm hS)
+    exact h.2.2 (Quasithin.Vol2.Ch11.OE3.statedPSL_of_mulEquiv φ.symm hS)
 
 end CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound

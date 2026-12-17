@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelB0
+import Certificates.Data.Kernel.PermCent.B0Walk
 
 public section
 
@@ -14,7 +15,7 @@ theorem phiB_class4
     ∃ c ∈ QP45.originalSubgroup, c * Certificates.P43Twin.tA () * c⁻¹ = phiB v := by
   have hs := b0Check_parts.2.2.2.2.2.2
   simp only [Certificates.OmegaB0.classChk, Bool.and_eq_true, List.all_eq_true] at hs
-  have hs4 := (hs v (mem_allVecs v)).1
+  have hs4 := (hs v (Certificates.Kernel.PkCV.B0T.mem_allVecsB v)).1
   have e1 : decide (∑ i, v i = 0) = true := decide_eq_true hv
   have e2 : decide ((Finset.univ.filter fun i : Fin 5 => v i ≠ 0).card = 4) = true :=
     decide_eq_true h4
@@ -28,7 +29,7 @@ theorem phiB_class2
     ∃ c ∈ QP45.originalSubgroup, c * Certificates.P43Twin.tB () * c⁻¹ = phiB v := by
   have hs := b0Check_parts.2.2.2.2.2.2
   simp only [Certificates.OmegaB0.classChk, Bool.and_eq_true, List.all_eq_true] at hs
-  have hs2 := (hs v (mem_allVecs v)).2
+  have hs2 := (hs v (Certificates.Kernel.PkCV.B0T.mem_allVecsB v)).2
   have e1 : decide (∑ i, v i = 0) = true := decide_eq_true hv
   have e2 : decide ((Finset.univ.filter fun i : Fin 5 => v i ≠ 0).card = 2) = true :=
     decide_eq_true h2

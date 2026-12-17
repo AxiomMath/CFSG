@@ -116,14 +116,9 @@ theorem toStatedSU_injective : Function.Injective toStatedSU := by
   simp only [Matrix.mul_assoc, CmInv_mul_Cm, Matrix.mul_one] at h2
   exact Subtype.ext (Subtype.ext h2)
 
-theorem card_F4 : Nat.card F4 = 4 := by
-  rw [Nat.card_eq_fintype_card]; rfl
-
 theorem det_eq_one_of_mem_statedSU {A : GL (Fin 4) F4} (hA : A ∈ StatedSU 4 (2 ^ 1) F4) :
     (A : Matrix (Fin 4) (Fin 4) F4).det = 1 :=
   CFSG.Open.StatedAPI.det_of_mem_statedSU hA
-
-theorem f4_pow_four (c : F4) : c ^ 4 = c := f4_ext (by revert c; decide)
 
 theorem scalars_statedSU_eq_bot :
     (StatedScalars (Fin 4) F4).subgroupOf (StatedSU 4 (2 ^ 1) F4) = ⊥ := by
@@ -134,7 +129,7 @@ theorem scalars_statedSU_eq_bot :
   have hc' : Matrix.GeneralLinearGroup.scalar (Fin 4) c = A := hc
   have hdet := det_eq_one_of_mem_statedSU hA
   rw [← hc', Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-    Finset.prod_const, Finset.card_univ, Fintype.card_fin, f4_pow_four] at hdet
+    Finset.prod_const, Finset.card_univ, Fintype.card_fin, LocalAnalysis.GLTheoremA.KU6Cent.F4_pow_four] at hdet
   have hc1 : c = 1 := Units.ext hdet
   rw [Subgroup.mem_bot]
   apply Subtype.ext
@@ -143,7 +138,7 @@ theorem scalars_statedSU_eq_bot :
 
 theorem card_statedProj_SU42 : Nat.card (StatedProj (StatedSU 4 (2 ^ 1) F4)) = 25920 := by
   rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU Nat.prime_two le_rfl
-    (by rw [card_F4]; norm_num) (by norm_num)]
+    (by rw [LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four]; norm_num) (by norm_num)]
   decide
 
 @[expose] noncomputable def statedSUEquivProj :
@@ -255,7 +250,7 @@ noncomputable def SU42bEquivStated : SU42b ≃* StatedProj (StatedSU 4 (2 ^ 1) F
 
 theorem lieModel_SU42b : CFSG.Blueprint.LieModel SU42b .PSU 4 2 1 :=
   Or.inl ⟨by decide, ⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩, F4, inferInstance,
-    inferInstance, by rw [card_F4]; norm_num, ⟨SU42bEquivStated⟩⟩
+    inferInstance, by rw [LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four]; norm_num, ⟨SU42bEquivStated⟩⟩
 
 end Lie
 

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransp
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
 public import CFSG.RankThree.Chevalley.SteinbergBTNoninnerLocalCore
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public noncomputable section
 
@@ -400,11 +402,6 @@ theorem coe_unitaryPermGL (π : Equiv.Perm (Fin n)) :
     ((unitaryPermGL π : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) = π.permMatrix L :=
   rfl
 
-theorem permMatrix_apply' (π : Equiv.Perm (Fin n)) (a b : Fin n) :
-    (π.permMatrix L) a b = if π a = b then 1 else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-  simp only [Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq]
-
 variable {e : ℕ} (h₀ : UnitaryFieldData ℓ e L)
 
 theorem unitaryDiagGL_mem_gramSU {d : Fin n → Lˣ} (hd : ∀ i, h₀.norm (d i : L) = 1)
@@ -422,7 +419,7 @@ theorem unitaryDiagGL_mem_gramSU {d : Fin n → Lˣ} (hd : ∀ i, h₀.norm (d i
 theorem unitaryPermGL_mem_gramSU {π : Equiv.Perm (Fin n)} (hπ : Equiv.Perm.sign π = 1) :
     unitaryPermGL π ∈ gramSU h₀ ((1 : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) := by
   have hmap : (π.permMatrix L).map h₀.bar = π.permMatrix L := Matrix.ext fun a b => by
-    rw [Matrix.map_apply, permMatrix_apply']
+    rw [Matrix.map_apply, permMatrix_apply]
     split_ifs <;> simp
   refine mem_gramSU.2 ⟨?_, ?_⟩
   · rw [Units.val_one, Matrix.mul_one, coe_unitaryPermGL, hmap, Matrix.transpose_permMatrix,
@@ -450,15 +447,6 @@ theorem pairDiag_norm_prod {v : Lˣ} (hv : h₀.norm (v : L) = 1) (b c : Fin n) 
     simp only [Pi.mul_apply]
     rw [Finset.prod_mul_distrib, Fintype.prod_pi_mulSingle', Fintype.prod_pi_mulSingle',
       mul_inv_cancel, Units.val_one]
-
-theorem exists_fin_ne_ne (hn : 3 ≤ n) (a b : Fin n) : ∃ c : Fin n, c ≠ a ∧ c ≠ b := by
-  by_contra hc
-  push Not at hc
-  have h0 := hc ⟨0, by omega⟩
-  have h1 := hc ⟨1, by omega⟩
-  have h2 := hc ⟨2, by omega⟩
-  simp only [ne_eq, Fin.ext_iff] at h0 h1 h2
-  omega
 
 end Elements
 
@@ -608,7 +596,7 @@ theorem eq_primeFormFieldHom_of_fix [Finite K] (hn : 3 ≤ n) (hq : ¬(n = 3 ∧
   have hv₁ne : v₁ ≠ 1 := fun h1 => hv₁1 (Subtype.ext h1)
   have hoff : ∀ a b, a ≠ b → ((M : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) a b = 0 := by
     intro a b hab
-    obtain ⟨c, hca, hcb⟩ := exists_fin_ne_ne hn a b
+    obtain ⟨c, hca, hcb⟩ := exists_ne_ne hn a b
     obtain ⟨hd, hdet⟩ := pairDiag_norm_prod h₀ hv₁N b c
     have h1 := hdiag _ hd hdet a b
     have hdb : (Pi.mulSingle b v₁ * Pi.mulSingle c v₁⁻¹ : Fin n → (fixSubfield σ)ˣ) b = v₁ := by
@@ -688,7 +676,7 @@ theorem eq_primeFormFieldHom_of_fix [Finite K] (hn : 3 ≤ n) (hq : ¬(n = 3 ∧
     intro a b
     by_cases hab : a = b
     · rw [hab]
-    obtain ⟨c, hca, hcb⟩ := exists_fin_ne_ne hn a b
+    obtain ⟨c, hca, hcb⟩ := exists_ne_ne hn a b
     set π : Equiv.Perm (Fin n) := Equiv.swap b c * Equiv.swap c a with hπ
     have hπa : π a = b := by
       rw [hπ, Equiv.Perm.mul_apply, Equiv.swap_apply_right, Equiv.swap_apply_right]
@@ -706,7 +694,7 @@ theorem eq_primeFormFieldHom_of_fix [Finite K] (hn : 3 ≤ n) (hq : ¬(n = 3 ∧
     have h2 := congrArg (fun x : GL (Fin n) K => (x : Matrix (Fin n) (Fin n) K) a b) h1
     simp only [Units.val_mul] at h2
     rw [hMd, Matrix.diagonal_mul, Matrix.mul_diagonal, coe_subfieldGL, coe_unitaryPermGL,
-      Matrix.map_apply, permMatrix_apply', ite_eq_left hπa] at h2
+      Matrix.map_apply, permMatrix_apply, ite_eq_left hπa] at h2
     simpa using h2
   have hm0 := hM0 a₀
   have hMs : (M : GL (Fin n) K) = GeneralLinearGroup.scalar (Fin n)
@@ -970,3 +958,61 @@ theorem prime_subfield_fixed_group_package (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ
 end Prime
 
 end CFSG.RankThree.Classical
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3NF
+open scoped MatrixGroups
+open CFSG.LocalAnalysis.ComponentInitial
+variable {ℓ : ℕ} {f : ℕ} {F : Type} [Field F]
+
+public theorem three_dvd_of_orderOf (h : UnitaryFieldData ℓ f F) {σ : F ≃+* F} (hσ : orderOf σ = 3) :
+    3 ∣ f :=
+  (CFSG.RankThree.Classical.dvd_and_card_fixSubfield_unitary h Nat.prime_three (by norm_num) hσ).1
+
+end CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3NF
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265BU8
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.RankThree.Classical
+open CFSG.LieType.Chevalley (fixSubfield mem_fixSubfield)
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.PartOne.CTP.glAut_subfieldGL_fix {σ : K ≃+* K} {n : ℕ} (g₀ : GL (Fin n) (fixSubfield σ)) :
+    glAut σ (subfieldGL (fixSubfield σ) n g₀) = subfieldGL (fixSubfield σ) n g₀ := by
+  apply Units.ext
+  rw [coe_glAut, coe_subfieldGL]
+  ext i j
+  exact (mem_fixSubfield σ).1 ((g₀ : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j).2
+
+end CFSG.LocalAnalysis.GLTheoremA.S265BU8
+
+namespace CFSG.LieType.SeitzGeneration.QuasiHigh4
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.RankThree.Classical
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.HDescUniRes.glAut_subfieldGL' {K : Type} [Field K] (σ : K ≃+* K) (n : ℕ)
+    (g : GL (Fin n) (fixSubfield σ)) :
+    glAut σ (subfieldGL (fixSubfield σ) n g) = subfieldGL (fixSubfield σ) n g := by
+  refine Units.ext (Matrix.ext fun i j => ?_)
+  exact (((g : GL (Fin n) (fixSubfield σ)) : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j).2
+
+end CFSG.LieType.SeitzGeneration.QuasiHigh4
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265BU8
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.Classical
+open CFSG.LieType.Chevalley (fixSubfield mem_fixSubfield)
+variable {K : Type} [Field K]
+
+public theorem card_fixSubfield (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K}
+    (hσ : orderOf σ = 3) : Nat.card (fixSubfield σ) = 4 :=
+  (dvd_and_card_fixSubfield_unitary h Nat.prime_three (by norm_num) hσ).2.trans (by norm_num)
+
+end CFSG.LocalAnalysis.GLTheoremA.S265BU8

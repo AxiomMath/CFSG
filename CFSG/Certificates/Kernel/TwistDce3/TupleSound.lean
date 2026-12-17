@@ -9,7 +9,6 @@ namespace CFSG.Certificates.TwDce3
 
 open CFSG.KC.TwDce3 CFSG.KC.YModel
 open CFSG.KC.TwDce (fld)
-open CFSG.Certificates.TwDce2.Words (kandB_iff)
 
 theorem tupleOK_sound {PO PB : ℕ} {FO F TU : ℕ → ℕ} {BS NB NL NP NQ : ℕ}
     (h : tupleOK PO FO PB F TU BS NB NL NP NQ = true) :
@@ -17,10 +16,10 @@ theorem tupleOK_sound {PO PB : ℕ} {FO F TU : ℕ → ℕ} {BS NB NL NP NQ : �
       ∀ c < NL, ∀ i < NB, fld (TU (fieldAt PO (FO c) p)) (16 * i) 65535 =
         fieldAt PB (F c) (fld (TU p) (16 * i) 65535) := by
   unfold tupleOK at h
-  rw [kandB_iff] at h
+  rw [KC.KDenseP.rpAnd] at h
   refine ⟨Nat.eq_of_beq_eq_true h.1, fun p hp => ?_⟩
   have hp' := allRange_sound h.2 p hp
-  rw [Nat.zero_add, kandB_iff] at hp'
+  rw [Nat.zero_add, KC.KDenseP.rpAnd] at hp'
   refine ⟨fun i hi => ?_, fun c hc i hi => ?_⟩
   · have := allRange_sound hp'.1 i hi
     rw [Nat.zero_add] at this

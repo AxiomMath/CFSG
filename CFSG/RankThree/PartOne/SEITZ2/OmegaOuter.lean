@@ -118,11 +118,6 @@ theorem fixedSubgroup_fieldAutT_eq (h : OmegaSetup K k σ p f₀ b c) {σ₁ σ�
     (matrixProjectiveConjugationHom (omegaQuad K (b : K) (c : K)))
     (le_antisymm ((Subgroup.zpowers_le).2 (hmem h₂ h₁)) ((Subgroup.zpowers_le).2 (hmem h₁ h₂)))
 
-omit [Finite K] in
-theorem center_eq_bot_of_solvableRadical {N : Type} [Group N] (h : solvableRadical N = ⊥) :
-    Subgroup.center N = ⊥ :=
-  le_bot_iff.1 (h ▸ le_sSup ⟨inferInstance, inferInstance⟩)
-
 theorem eq_one_of_central_fixed_omega (h : OmegaSetup K k σ p f₀ b c) {σ' : K ≃+* K}
     (hσ' : orderOf σ' = p) {x : matrixProjectiveDerived (omegaQuad K (b : K) (c : K))}
     (hx : x ∈ fixedSubgroup (fieldAutT (omegaQuad K (b : K) (c : K)) σ'

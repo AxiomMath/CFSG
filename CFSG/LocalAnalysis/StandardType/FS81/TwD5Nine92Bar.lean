@@ -273,7 +273,7 @@ theorem inf_primeCore_centralizer_le_primeCore {G : Type} [Group G] [Finite G] {
     change Nat.Coprime 3 (Nat.card ↥((pPrimeCore 3 ↥(centralizerBTwo b₂)).map
       (centralizerBTwo b₂).subtype))
     rw [Subgroup.card_map_of_injective (centralizerBTwo b₂).subtype_injective]
-    exact coprime_card_pPrimeCore 3 ↥(centralizerBTwo b₂)
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 ↥(centralizerBTwo b₂)
   have hcop : Nat.Coprime 3
       (Nat.card ↥((L ⊓ primeCoreCentralizerBTwo b₂).subgroupOf L)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv]

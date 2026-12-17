@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofEightE1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -18,16 +19,6 @@ section ModelU
 open CFSG.RankThree.PartOne.U5K.Hyp
 
 variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
-
-theorem sec38v_bar_entry {z : hypSU h 2 1} (hz : z ∈ ZPsub h) :
-    h.bar (mat z ιe₁ ιf₁) = mat z ιe₁ ιf₁ := by
-  have := h.charP
-  obtain ⟨hzU, a2, -, a4, -, -, -, a8, -, -⟩ := mem_ZPsub.1 hz
-  have e := (U_rel hzU).2.2.2.2.2
-  rw [a2, a4, a8] at e
-  simp only [map_zero, mul_zero, add_zero] at e
-  have h2 := CharTwo.add_self_eq_zero (mat z ιe₁ ιf₁)
-  linear_combination e - h2
 
 theorem sec38v_act_mem_ZPsub (hZ : center (hypPSU h 2 1) = ⊥)
     {T : Subgroup (MulAut (hypPSU h 2 1))} (hTU : T ⊓ Pi h = Uh h) {x : Gam h}
@@ -49,7 +40,7 @@ theorem sec38v_entry_rel {x : Gam h} (hbar : ∀ c, x.1.right c = h.bar c) {z : 
   obtain ⟨hz'U, l2, -, l4, -, -, -, l8, -, -⟩ := mem_ZPsub.1 hz'
   obtain ⟨⟨-, -, -, u44, -⟩, -⟩ := U_entries hzU
   obtain ⟨⟨v11, -, -, -, -⟩, -⟩ := U_entries hz'U
-  have hb := sec38v_bar_entry hz
+  have hb := bar_mat_ZPsub hz
   simp only [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Fin.sum_univ_one,
     Matrix.map_apply] at e1
   simp only [hbar, k2, k4, k8, u44, v11, l2, l4, l8, map_zero, map_one, mul_zero, zero_mul,
@@ -131,7 +122,7 @@ theorem sec38v_centralizes_Zh (hZ : center (hypPSU h 2 1) = ⊥)
     have e3 : z'' = z₁SU h := innM_injOn hZ (ZPsub_le_U hz'') (ZPsub_le_U hz1) e1
     rw [e3, mat_z₁SU_e₁f₁, mul_one] at e2
     have hνbar : h.bar ν = ν := by
-      have := sec38v_bar_entry hz1'
+      have := bar_mat_ZPsub hz1'
       rwa [hν] at this
     rw [h.bar_apply] at hνbar
     have hfpos : 1 ≤ f := h.one_le
@@ -236,7 +227,7 @@ theorem mem_sec38vOm {x : G} (hx : x ∈ d.E ⊔ d.T) (hx2 : x * x = 1) : x ∈ 
 
 theorem sec38v_exists_mul (hp : d.CaseHyp) {x : G} (hx : x ∈ d.E ⊔ d.T) :
     ∃ e ∈ d.E, ∃ s ∈ d.T, x = e * s :=
-  exists_mul_of_mem_sup_of_le_normalizer (hp.hyp.T_le_normalizer_E hp.gms) hx
+  ABGTheoremB.exists_mul_of_mem_sup (hp.hyp.T_le_normalizer_E hp.gms) hx
 
 theorem Hyp.sec38v_T_le_normalizer_V (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     (hd : d.Hyp) : d.T ≤ normalizer (d.V : Set G) := fun _ hs =>
@@ -246,13 +237,13 @@ theorem Hyp.sec38v_T_le_normalizer_V (hGMS : GMSK.GMSUnitarySharpKRankOneStateme
 theorem Hyp.sec38v_E_le_Om (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     d.E ≤ d.sec38vOm := by
   refine d.E_le fun n hn w hw => ?_
-  refine mem_sec38vOm (mem_sup_left (d.conj_mem_E hn hw)) ?_
+  refine mem_sec38vOm (Subgroup.mem_sup_left (d.conj_mem_E hn hw)) ?_
   have hw2 := hd.mul_self_eq_one_of_mem_F hGMS (hd.W_le_F hGMS hw)
   calc n * w * n⁻¹ * (n * w * n⁻¹) = n * (w * w) * n⁻¹ := by group
     _ = 1 := by rw [hw2]; group
 
 theorem Hyp.sec38v_t_mem_Om (hd : d.Hyp) : d.t ∈ d.sec38vOm :=
-  mem_sec38vOm (mem_sup_right hd.t_mem_T) hd.t_mul_t
+  mem_sec38vOm (Subgroup.mem_sup_right hd.t_mem_T) hd.t_mul_t
 
 omit [Finite G] in
 theorem sec38v_conj_mem_Om {y : G} (hy : y ∈ normalizer ((d.E ⊔ d.T : Subgroup G) : Set G))
@@ -271,22 +262,6 @@ theorem sec38v_conj_mem_Om {y : G} (hy : y ∈ normalizer ((d.E ⊔ d.T : Subgro
     have : y * a⁻¹ * y⁻¹ = (y * a * y⁻¹)⁻¹ := by group
     rw [this]
     exact inv_mem ha
-
-omit [Finite G] in
-theorem sec38v_mem_normalizer_of_centralizes {S : Subgroup G} {s : G}
-    (hs : ∀ z ∈ S, s * z * s⁻¹ = z) : s ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    rwa [hs z hz]
-  · intro hz
-    have e := hs _ hz
-    have e2 : s * z * s⁻¹ = z := by
-      calc s * z * s⁻¹ = s⁻¹ * (s * (s * z * s⁻¹) * s⁻¹) * s := by group
-        _ = s⁻¹ * (s * z * s⁻¹) * s := by rw [e]
-        _ = z := by group
-    rwa [e2] at hz
 
 theorem sec38v_comm_V_T (hp : d.CaseHyp) {s : G} (hs : s ∈ d.T)
     (hsZ : ∀ z ∈ d.Zp, s * z * s⁻¹ = z) {v : G} (hv : v ∈ d.V) : ⁅v, s⁆ ∈ d.Zp := by

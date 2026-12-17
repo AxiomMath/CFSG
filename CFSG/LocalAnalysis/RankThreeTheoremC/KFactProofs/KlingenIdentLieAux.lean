@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenIdentCore
 public import CFSG.LocalAnalysis.AGLEmbedding.ChevTwoKill
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -113,7 +114,7 @@ theorem index_dvd_of_card_mulAut_dvd (K : Subgroup Y) [K.Normal]
     (hC : Subgroup.centralizer (K : Set Y) = ⊥) {m : ℕ}
     (hm : Nat.card (MulAut K) ∣ m * Nat.card K) : K.index ∣ m := by
   have hinj : Function.Injective (MulAut.conjNormal (H := K) : Y →* MulAut K) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer, hC]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal, hC]
   have h1 : Nat.card Y ∣ Nat.card (MulAut K) := Subgroup.card_dvd_of_injective _ hinj
   rw [← Subgroup.index_mul_card K] at h1
   exact Nat.dvd_of_mul_dvd_mul_right Nat.card_pos (h1.trans hm)

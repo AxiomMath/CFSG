@@ -14,21 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem glaPComponent_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) : L ≠ ⊥ := by
-  intro hL
-  have h3 := h.2.2.1
-  subst hL
-  have hbot : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊥ := by
-    rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
-    Quotient.instSubsingletonQuotient _
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
-
 theorem lemma52_of_input (h : Input19_2_4) : Lemma52 := by
   intro G _ _ m hS hC B hB0
   have _ := hS.simple
@@ -42,7 +27,7 @@ theorem lemma52_of_input (h : Input19_2_4) : Lemma52 := by
     intro b hb hb1 L hL hU
     have hle : L ≤ upsilonOf B b := le_sSup hU
     rw [hno' b hb hb1] at hle
-    exact glaPComponent_ne_bot hL (le_bot_iff.1 hle)
+    exact MovingAround.glaPComponent_ne_bot' hL (le_bot_iff.1 hle)
   have hΛ : ∀ b ∈ B, b ≠ 1 → lambdaOf 3 B b ≤ psiStarGroup 3 B := by
     intro b hb hb1
     refine sSup_le fun L hL => ?_

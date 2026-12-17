@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.IsolatedVertex
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -38,14 +40,6 @@ theorem finrank_le_mul_finrank_ker_of_pow_eq_zero {K V : Type*} [Field K] [AddCo
       exact (finrank_comap_le_finrank_add_finrank_ker N _).trans (by omega)
   have := key k
   rwa [hN, LinearMap.ker_zero, finrank_top] at this
-
-omit [Finite G] in
-private theorem isPGroup_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-omit [Finite G] in
-private theorem isElemAbelian_of_le {E F : Subgroup G} (hF : IsElemAbelian p F) (hEF : E ≤ F) :
-    IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hF hEF
 
 open scoped IsMulCommutative in
 theorem card_le_card_inf_centralizer_pow (hp : p.Prime) {A : Subgroup G} (hA : IsElemAbelian p A)
@@ -120,8 +114,8 @@ theorem three_le_pRank_centralizer_of_normal_elemAbelian (hp : p.Prime) {R A : S
   have h2 := hp.two_le
   set C : Subgroup G := A ⊓ Subgroup.centralizer ({v} : Set G) with hC
   have hCA : C ≤ A := inf_le_left
-  have hCE : IsElemAbelian p C := isElemAbelian_of_le hA hCA
-  obtain ⟨d, hd⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hCE)
+  have hCE : IsElemAbelian p C := RankThree.PartTwo.Sec5.isElemAbelian_of_le hA hCA
+  obtain ⟨d, hd⟩ := IsPGroup.iff_card.mp (IsElemAbelian.isPGroup hCE)
   have hle := card_le_card_inf_centralizer_pow hp hA (hAn hvR) hvp
   rw [hAcard, ← hC, hd, ← pow_mul] at hle
   have hnd : n ≤ d * p := (Nat.pow_le_pow_iff_right hp.one_lt).mp hle
@@ -145,7 +139,7 @@ theorem three_le_pRank_centralizer_of_normal_elemAbelian (hp : p.Prime) {R A : S
         ⟨hvR, Subgroup.mem_centralizer_iff.mpr fun _ h => by rw [Set.mem_singleton_iff.mp h]⟩)
     have hlt : C < C ⊔ Subgroup.zpowers v := lt_of_le_of_ne le_sup_left fun h =>
       hvA (hCA (h ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers v)))
-    obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE)
+    obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (IsElemAbelian.isPGroup hE)
     have hcard := Subgroup.card_lt_of_lt hlt
     rw [hd, hm, pow_lt_pow_iff_right₀ hp.one_lt] at hcard
     exact (show 3 ≤ m by omega).trans (le_csSup (pRank_bddAbove p hp _) ⟨_, hEle, hE, hm⟩)
@@ -156,7 +150,7 @@ theorem card_le_of_normal_elemAbelian_of_pRank_centralizer_le_two (hp : p.Prime)
     (hv : Open.pRank p (R ⊓ Subgroup.centralizer ({v} : Set G)) ≤ 2) :
     Nat.card A ≤ p ^ p := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hA)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (IsElemAbelian.isPGroup hA)
   rw [hn]
   refine Nat.pow_le_pow_right hp.pos (not_lt.mp fun hlt => ?_)
   have := three_le_pRank_centralizer_of_normal_elemAbelian hp hAR hAn hA hn hlt hvR hvp
@@ -167,10 +161,10 @@ theorem pRank_le_pRank_inf_ker_add_pRank_map (hp : p.Prime) {H : Type*} [Group H
     Open.pRank p R ≤ Open.pRank p (R ⊓ f.ker) + Open.pRank p (R.map f) := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨E, hER, hE, hEcard⟩ := pRank_attained p hp R
-  have hK : IsElemAbelian p (f.ker ⊓ E) := isElemAbelian_of_le hE inf_le_right
+  have hK : IsElemAbelian p (f.ker ⊓ E) := RankThree.PartTwo.Sec5.isElemAbelian_of_le hE inf_le_right
   have hM : IsElemAbelian p (E.map f) := elementary_abelian_map p hE f
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hK)
-  obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hM)
+  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (IsElemAbelian.isPGroup hK)
+  obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp (IsElemAbelian.isPGroup hM)
   have hprod := Subgroup.relIndex_mul_card f.ker E
   rw [Subgroup.relIndex_ker, ha, hb, hEcard, ← pow_add] at hprod
   have hsum := Nat.pow_right_injective hp.two_le hprod
@@ -186,26 +180,39 @@ theorem pRank_le_pRank_inf_add_pRank_map (hp : p.Prime) (N : Subgroup G) [N.Norm
   have h := pRank_le_pRank_inf_ker_add_pRank_map hp (QuotientGroup.mk' N) R
   rwa [QuotientGroup.ker_mk'] at h
 
-omit [Finite G] in
-theorem ker_conjNormal_eq_centralizer (K : Subgroup G) [K.Normal] :
-    (MulAut.conjNormal (H := K)).ker = Subgroup.centralizer (K : Set G) := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx k hk
-    have h := congrArg Subtype.val (DFunLike.congr_fun hx ⟨k, hk⟩)
-    rw [MulAut.conjNormal_apply, MulAut.one_apply] at h
-    exact (mul_inv_eq_iff_eq_mul.mp h).symm
-  · intro hx
-    refine MulEquiv.ext fun k => Subtype.ext ?_
-    rw [MulAut.conjNormal_apply, MulAut.one_apply]
-    exact mul_inv_eq_iff_eq_mul.mpr (hx k k.2).symm
-
 theorem pRank_le_pRank_inf_centralizer_add_pRank_map_conjNormal (hp : p.Prime) (K : Subgroup G)
     [K.Normal] (R : Subgroup G) :
     Open.pRank p R ≤ Open.pRank p (R ⊓ Subgroup.centralizer (K : Set G)) +
       Open.pRank p (R.map (MulAut.conjNormal (H := K))) := by
   have h := pRank_le_pRank_inf_ker_add_pRank_map hp (MulAut.conjNormal (H := K)) R
-  rwa [ker_conjNormal_eq_centralizer] at h
+  rwa [ker_conjNormal] at h
+
+end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.AGLEmbedding
+variable {X : Type*} [Group X] [Finite X]
+
+public theorem commute_of_mem_normalizer_zpowers {p : ℕ} (hp : p.Prime) {t v : X}
+    (ht : orderOf t = p) (hv : v ∈ Subgroup.normalizer (Subgroup.zpowers t : Set X))
+    (hvp : v ^ p = 1) : Commute v t := by
+  have hle := card_le_card_inf_centralizer_pow hp
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (ht ▸ pow_orderOf_eq_one t)) hv hvp
+  rw [Nat.card_zpowers, ht] at hle
+  have hdvd : Nat.card (Subgroup.zpowers t ⊓ Subgroup.centralizer ({v} : Set X) :
+      Subgroup X) ∣ p := by
+    have := Subgroup.card_dvd_of_le (inf_le_left : Subgroup.zpowers t ⊓
+      Subgroup.centralizer ({v} : Set X) ≤ Subgroup.zpowers t)
+    rwa [Nat.card_zpowers, ht] at this
+  rcases (Nat.dvd_prime hp).mp hdvd with h1 | hpc
+  · rw [h1, one_pow] at hle
+    exact absurd hle (by have := hp.one_lt; omega)
+  · have heq : Subgroup.zpowers t ⊓ Subgroup.centralizer ({v} : Set X) = Subgroup.zpowers t :=
+      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hpc, Nat.card_zpowers, ht])
+    have htC : t ∈ Subgroup.zpowers t ⊓ Subgroup.centralizer ({v} : Set X) := by
+      rw [heq]
+      exact Subgroup.mem_zpowers t
+    exact (Subgroup.mem_centralizer_singleton_iff.mp htC.2).symm
 
 end CFSG.AGLEmbedding

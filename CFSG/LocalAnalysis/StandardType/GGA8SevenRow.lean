@@ -296,7 +296,7 @@ theorem ggTorusRootGenAvoidKG_ggSL9 :
     exact seven_dvd_card_ggSL9J htRefl.ne t.2.2
   have hComp : IsComponentOf ((ggSL9J t.1 t.2.1 t.2.2).map Φ.toMonoidHom)
       (ggHypCent A (nOf t htRefl)) := by
-    have h1 := isComponentOf_map_mulEquiv Φ (isComponentOf_ggSL9J htRefl.ne t.2.2)
+    have h1 := SporadicShape.gk1_isComponentOf_map_mulEquiv Φ (isComponentOf_ggSL9J htRefl.ne t.2.2)
     rwa [← hhyp t htRefl] at h1
   have hle : ((ggSL9J t.1 t.2.1 t.2.2).map Φ.toMonoidHom) ≤
       (⨆ (n : L') (hn : MulAut.conj n ∈ Subgroup.normalizer (A : Set (MulAut L')))
@@ -317,7 +317,7 @@ private theorem recipeLinear_a8seven {Q : LargeEvenRawCont} (h : LargeEvenRecipe
       GGTorusRootGenAvoidKG 7 r R I := by
   obtain ⟨K, _, _, hK, hQ⟩ := h
   refine ⟨K, inferInstance, inferInstance, hK, hQ, 3,
-    TypeA.ggTorusLift_of_mulEquiv (ggSL9RecipeEquiv hK) ggTorusLift_ggSL9,
+    TableBF4.ggTorusLift_of_mulEquiv (ggSL9RecipeEquiv hK) ggTorusLift_ggSL9,
     ggTorusRootGenAvoidKG_of_mulEquiv (ggSL9RecipeEquiv hK)
       (fun _ hφ => congr_ggSL9RecipeEquiv_mem hK hφ) ggTorusRootGenAvoidKG_ggSL9⟩
 

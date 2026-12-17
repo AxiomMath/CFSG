@@ -17,6 +17,8 @@ public import CFSG.Quasithin.H13.E22CHolds
 public import CFSG.Quasithin.Vol2.GoldschmidtClaim8310NAut
 public import CFSG.Quasithin.Background.E6ThreeOpenHeX
 public import CFSG.Quasithin.Background.E6TwentyThreePG
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -29,7 +31,7 @@ theorem stmt8_3_10_of_frontier
     Stmt8_3_10 :=
   have h63 : ASInputs.AS_E_6_3 := E6.as_E_6_3_of_thm104_insp h104 E6.e623A6Insp_holds
   have h37 := Vol2Native.a37ForSQTKCat_proved
-  have h38 := Vol2.Ch10.SecA.a38ForSQTKCat_proved
+  have h38 := A7.a38ForSQTKCat_holds
   have h39 := Vol2Native.a39ForSQTKCat_proved
   have h3228 := stmt3_2_2_eight_proved
   have hmod := stmtFSUModule_of_eight h3228
@@ -54,7 +56,7 @@ theorem stmt8_3_1_of_frontier
     (h734 : Stmt7_3_4) : Stmt8_3_1 :=
   have h63 : ASInputs.AS_E_6_3 := E6.as_E_6_3_of_thm104_insp h104 E6.e623A6Insp_holds
   have h37 := Vol2Native.a37ForSQTKCat_proved
-  have h38 := Vol2.Ch10.SecA.a38ForSQTKCat_proved
+  have h38 := A7.a38ForSQTKCat_holds
   have h39 := Vol2Native.a39ForSQTKCat_proved
   have h3228 := stmt3_2_2_eight_proved
   have hmod := stmtFSUModule_of_eight h3228

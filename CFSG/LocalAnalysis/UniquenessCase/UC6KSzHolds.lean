@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K591Defs
 public import CFSG.RankThree.PartTwo.KFacts.KS14Sz
 public import CFSG.RankThree.PartOne.KE.SuzukiFinal
 public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusSz
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,15 +20,6 @@ theorem card_fix_congr_uc6 {S T : Type} [Group S] [Group T] (e : S ≃* T) (α :
   refine e.toEquiv.subtypeEquiv fun s => ?_
   show α s = s ↔ e (α (e.symm (e s))) = e s
   rw [MulEquiv.symm_apply_apply, e.injective.eq_iff]
-
-theorem card_fix_conj_uc6 {T : Type} [Group T] (c β : MulAut T) :
-    Nat.card {t : T // (c * β * c⁻¹) t = t} = Nat.card {t : T // β t = t} := by
-  symm
-  apply Nat.card_congr
-  refine c.toEquiv.subtypeEquiv fun t => ?_
-  show β t = t ↔ (c * β * c⁻¹) (c t) = c t
-  simp only [MulAut.mul_apply, MulAut.inv_apply, MulEquiv.symm_apply_apply]
-  exact c.injective.eq_iff.symm
 
 theorem card_eqLocus_uc6 {T : Type} [Group T] (f : MulAut T) :
     Nat.card ↥(f.toMonoidHom.eqLocus (MonoidHom.id T)) = Nat.card {t : T // f t = t} :=

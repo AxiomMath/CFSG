@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer2.L5C2b
 public import CFSG.Certificates.Kernel.L5.Tables
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -35,7 +36,7 @@ theorem buildTab_getD (elems : List M) (code : M → Nat) {a b : Nat} (ha : a < 
     (hb : b < elems.length) :
     (buildTab elems code).getD (a * elems.length + b) 0 =
       (elems.map code).idxOf (code (elems.getD a 1 * elems.getD b 1)) := by
-  rw [buildTab_eq, KT.getD_toArray]
+  rw [buildTab_eq, toArray_getD]
   exact KT.getD_flatMap_range _ _ (fun a b => (elems.map code).idxOf
     (code (elems.getD a 1 * elems.getD b 1))) 0 ha hb
 
@@ -58,7 +59,7 @@ theorem tabCheck_build [DecidableEq M] {elems : List M} {code : M → Nat} (hc :
     exact idxOf_code_spec hn (hc _)
   · have e : (buildInv elems code).getD a 0 = (elems.map code).idxOf (code (elems.getD a 1)⁻¹) := by
       unfold buildInv
-      rw [KT.getD_toArray, List.getD_eq_getElem _ _ (by simpa using ha), List.getElem_map,
+      rw [toArray_getD, List.getD_eq_getElem _ _ (by simpa using ha), List.getElem_map,
         List.getD_eq_getElem _ _ ha]
     rw [e]
     exact idxOf_code_spec hn (hc _)

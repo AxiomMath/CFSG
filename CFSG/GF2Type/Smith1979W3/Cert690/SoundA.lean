@@ -1,7 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.SqReps
-public import Certificates.Certificate690003
+public import Certificates.Kernel.Cert690.SqA8Glue5
 
 public section
 
@@ -414,7 +414,7 @@ theorem a8Square_sound_of (hE : EnumCert a8Gens (a8Data ()).elems.toList)
 
 theorem a8Square_sound_of_cert
     (hE : EnumCert a8Gens (a8Data ()).elems.toList) : A8SquareProp :=
-  a8Square_sound_of hE Certificates.certificate690003
+  a8Square_sound_of hE CertificateChecks.KernelC690.SqPass.a8SquareP
 
 end CFSG.GF2Type.Smith1979W3.Cert690
 

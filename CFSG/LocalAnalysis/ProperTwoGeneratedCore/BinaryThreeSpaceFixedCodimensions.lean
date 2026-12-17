@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceTraceZeroIrreducible
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFlagKernel
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -105,10 +106,6 @@ theorem core_cards : ∀ P : ZMod 2 × ZMod 2 × ZMod 2 → Bool,
         ∀ s, P s = true → w ᵥ* unitri s.1 s.2.1 s.2.2 = w).card = 4))) := by
   decide +kernel
 
-theorem finrank_eq_of_natCard_eq {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
-    {n : ℕ} (h : Nat.card W = 2 ^ n) : finrank (ZMod 2) W = n :=
-  Nat.pow_right_injective le_rfl ((FiniteField.pow_finrank_eq_natCard 2 W).trans h)
-
 theorem core_sylowT {K : Subgroup (GL (Fin 3) (ZMod 2))} (hKT : K ≤ sylowT)
     (hsq : ∀ k ∈ K, k * k = 1) (hK : K ≠ ⊥) :
     (Nat.card K = 2 ∧ finrank (ZMod 2) (fixCol K) = 2 ∧ finrank (ZMod 2) (fixRow K) = 2) ∨
@@ -157,12 +154,12 @@ theorem core_sylowT {K : Subgroup (GL (Fin 3) (ZMod 2))} (hKT : K ≤ sylowT)
     rw [Nat.card_eq_fintype_card, ← Fintype.card_subtype]
     exact Fintype.card_congr (Equiv.subtypeEquivRight hrow)
   rcases core_cards P h0 hmul hsq' hne with ⟨h1, h2, h3⟩ | ⟨h1, ⟨h2, h3⟩ | ⟨h2, h3⟩⟩
-  · exact Or.inl ⟨hcardK.trans h1, finrank_eq_of_natCard_eq (n := 2) (hcardV.trans h2),
-      finrank_eq_of_natCard_eq (n := 2) (hcardD.trans h3)⟩
-  · exact Or.inr ⟨hcardK.trans h1, Or.inl ⟨finrank_eq_of_natCard_eq (n := 2) (hcardV.trans h2),
-      finrank_eq_of_natCard_eq (n := 1) (hcardD.trans h3)⟩⟩
-  · exact Or.inr ⟨hcardK.trans h1, Or.inr ⟨finrank_eq_of_natCard_eq (n := 1) (hcardV.trans h2),
-      finrank_eq_of_natCard_eq (n := 2) (hcardD.trans h3)⟩⟩
+  · exact Or.inl ⟨hcardK.trans h1, QuasithinUnique.Setup.Family.finrank_eq_of_natCard_eq (n := 2) (hcardV.trans h2),
+      QuasithinUnique.Setup.Family.finrank_eq_of_natCard_eq (n := 2) (hcardD.trans h3)⟩
+  · exact Or.inr ⟨hcardK.trans h1, Or.inl ⟨QuasithinUnique.Setup.Family.finrank_eq_of_natCard_eq (n := 2) (hcardV.trans h2),
+      QuasithinUnique.Setup.Family.finrank_eq_of_natCard_eq (n := 1) (hcardD.trans h3)⟩⟩
+  · exact Or.inr ⟨hcardK.trans h1, Or.inr ⟨QuasithinUnique.Setup.Family.finrank_eq_of_natCard_eq (n := 1) (hcardV.trans h2),
+      QuasithinUnique.Setup.Family.finrank_eq_of_natCard_eq (n := 2) (hcardD.trans h3)⟩⟩
 
 noncomputable abbrev regPhi : (sylowT → ZMod 2) →ₗ[ZMod 2] traceZero :=
   Fintype.linearCombination (ZMod 2) conjFamily
@@ -244,15 +241,11 @@ theorem finrank_fixTr_mul_card {K : Subgroup (GL (Fin 3) (ZMod 2))} (hKT : K ≤
   rw [h1, h2, h3, ← h4, H.index_mul_card, card_sylowT]
   norm_num
 
-theorem card_GL3 : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field (𝔽 := ZMod 2) 3, ZMod.card, Fin.prod_univ_three]
-  norm_num
-
 theorem exists_conj_le_sylowT {K : Subgroup (GL (Fin 3) (ZMod 2))} (hK : IsPGroup 2 K) :
     ∃ g : GL (Fin 3) (ZMod 2), ∀ k ∈ K, g⁻¹ * k * g ∈ sylowT := by
   have hindex : sylowT.index = 21 := by
     have h := sylowT.index_mul_card
-    rw [card_sylowT, card_GL3] at h
+    rw [card_sylowT, card_GL_three_two] at h
     omega
   have hodd : ¬ 2 ∣ Nat.card (GL (Fin 3) (ZMod 2) ⧸ sylowT) := by
     rw [← Subgroup.index, hindex]
@@ -289,11 +282,6 @@ theorem finrank_eq_of_mem_iff {W₁ W₂ : Type*} [AddCommGroup W₁] [Module (Z
     exact (h w').1 hw'
   rw [← hmap]
   exact (e.submoduleMap S₁).finrank_eq
-
-theorem conj_mulVec (g k : GL (Fin 3) (ZMod 2)) (v : Fin 3 → ZMod 2) :
-    ((g * k * g⁻¹ : GL (Fin 3) (ZMod 2)) : Mat3) *ᵥ ((g : Mat3) *ᵥ v) =
-      (g : Mat3) *ᵥ ((k : Mat3) *ᵥ v) := by
-  rw [mulVec_mulVec, mulVec_mulVec, ← Units.val_mul, ← Units.val_mul, inv_mul_cancel_right]
 
 theorem conj_vecMul (g k : GL (Fin 3) (ZMod 2)) (w : Fin 3 → ZMod 2) :
     (w ᵥ* ((g⁻¹ : GL (Fin 3) (ZMod 2)) : Mat3)) ᵥ* ((g * k * g⁻¹ : GL (Fin 3) (ZMod 2)) : Mat3) =
@@ -350,10 +338,10 @@ theorem finrank_fixCol_conj (g : GL (Fin 3) (ZMod 2)) (K : Subgroup (GL (Fin 3) 
     (mulVecEquiv g) fun v => ⟨fun hv k hk => ?_, fun hv k hk => ?_⟩).symm
   · obtain ⟨k', hk', rfl⟩ := exists_of_mem_conjSubgroup hk
     change _ *ᵥ ((g : Mat3) *ᵥ v) = (g : Mat3) *ᵥ v
-    rw [conj_mulVec, hv k' hk']
+    rw [mulVec_conj, hv k' hk']
   · have h := hv _ (conj_mem_conjSubgroup g hk)
     change _ *ᵥ ((g : Mat3) *ᵥ v) = (g : Mat3) *ᵥ v at h
-    rw [conj_mulVec] at h
+    rw [mulVec_conj] at h
     exact (mulVecEquiv g).injective h
 
 theorem finrank_fixRow_conj (g : GL (Fin 3) (ZMod 2)) (K : Subgroup (GL (Fin 3) (ZMod 2))) :
@@ -536,3 +524,22 @@ theorem GL3_elementary_abelian_fixed_codimensions {V : Type*} [AddCommGroup V]
       rw [h2, h3]
 
 end CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
+
+end
+
+namespace CFSG.OddStandard.AltStdSmall4.ModIso
+open Subgroup
+open Matrix
+open CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
+
+public theorem card_le_eight {K : Subgroup (GL (Fin 3) (ZMod 2))} (hK : IsPGroup 2 K) :
+    Nat.card K ≤ 8 := by
+  obtain ⟨g, hg⟩ := FixedCodim.exists_conj_le_sylowT hK
+  have hle : K.map (MulAut.conj g⁻¹).toMonoidHom ≤ sylowT := by
+    rintro _ ⟨k, hk, rfl⟩
+    have h := hg k hk
+    rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
+  have h := Subgroup.card_le_of_le hle
+  rwa [card_map_of_injective (MulAut.conj g⁻¹).injective, card_sylowT] at h
+
+end CFSG.OddStandard.AltStdSmall4.ModIso

@@ -74,63 +74,6 @@ private lemma ltqL5_aut_eq_one_of_fix {L' R : Type} [Group L'] [Group R]
     rfl
   exact (inv_mul_eq_one.mp hl).symm
 
-private lemma ltqL5_fixSub_conj_eq_centralizer {R : Type} [Group R] (r : R) :
-    ggFixSub (MulAut.conj r) = Subgroup.centralizer ({r} : Set R) := by
-  ext l
-  rw [mem_ggFixSub, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    have h' : r * l = l * r := by
-      calc r * l = r * l * r⁻¹ * r := by group
-        _ = l * r := by rw [h]
-    exact h'.symm
-  · intro h
-    calc r * l * r⁻¹ = (l * r) * r⁻¹ := by rw [← h]
-      _ = l := by group
-
-private lemma ltqL5_centralizer_map {R G : Type} [Group R] [Group G] (e : R ≃* G) (r : R) :
-    (Subgroup.centralizer ({r} : Set R)).map e.toMonoidHom =
-      Subgroup.centralizer ({e r} : Set G) := by
-  ext z
-  constructor
-  · intro hz
-    rw [Subgroup.mem_map] at hz
-    obtain ⟨y, hy, rfl⟩ := hz
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    change e.toMonoidHom y * e.toMonoidHom r = e.toMonoidHom r * e.toMonoidHom y
-    rw [← map_mul, ← map_mul, hy]
-  · intro hz
-    rw [Subgroup.mem_map]
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz
-    refine ⟨e.symm z, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hz
-
-private lemma ltqL5_isComponentOf_map {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    {K X : Subgroup G} (h : IsComponentOf K X) :
-    IsComponentOf (K.map e.toMonoidHom) (X.map e.toMonoidHom) := by
-  obtain ⟨hKX, hsub, hperf, hsimple⟩ := h
-  refine ⟨Subgroup.map_mono hKX, hsub.map e.toMonoidHom, ?_, ?_⟩
-  · exact TCJ.tcjDescent_commutator_map_eq_top hperf e.toMonoidHom
-  · let iso : ↥K ≃* ↥(K.map e.toMonoidHom) :=
-      Subgroup.equivMapOfInjective K e.toMonoidHom e.injective
-    let qiso : (↥K ⧸ Subgroup.center ↥K) ≃*
-        (↥(K.map e.toMonoidHom) ⧸ Subgroup.center ↥(K.map e.toMonoidHom)) :=
-      QuotientGroup.congr (Subgroup.center ↥K) (Subgroup.center ↥(K.map e.toMonoidHom))
-        iso (by
-          ext b
-          constructor
-          · rintro ⟨a, ha, rfl⟩
-            exact (mem_center_iff_of_mulEquiv iso a).2 ha
-          · intro hb
-            exact ⟨iso.symm b,
-              (mem_center_iff_of_mulEquiv iso (iso.symm b)).1
-                (by rw [iso.apply_symm_apply]; exact hb),
-              iso.apply_symm_apply b⟩)
-    exact MulEquiv.isSimpleGroup qiso.symm
-
 theorem ggE6TwoSevenComp_holds :
     GGE6TwoSevenComp := by
   classical
@@ -146,13 +89,13 @@ theorem ggE6TwoSevenComp_holds :
   have hQinv : ∀ (X Y : Type) [Group X] [Group Y], X ≃* Y → Qprop X → Qprop Y := by
     intro X Y _ _ eXY hX
     obtain ⟨labJ, hmem, hlab⟩ := hX
-    exact ⟨labJ, hmem, ggHasLabel_of_mulEquiv eXY hlab⟩
+    exact ⟨labJ, hmem, ggTP_hasLabel_of_mulEquiv eXY hlab⟩
   refine TCJ.ggTCJ_cover_prop ψ hψ hker e he7 φ hφe Qprop hQinv ?_ J hJ
   intro hφ7 K' hK'
   have hKsub : Subsingleton Kˣ := by
     have h1 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hKcard]
     exact (Nat.card_eq_one_iff_unique.mp h1).1
-  obtain ⟨r, hr⟩ := (chevIDImage_subset_inn_of_subsingleton
+  obtain ⟨r, hr⟩ := (GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two
     (A := LargeEvenCartanE 6) (H := LargeEvenChevH (LargeEvenCartanE 6) K false)) hφI
   let eR : LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 6) K false) ≃*
       ↥(adjointGroup .E6 K) := TableBExc.recipeEquiv .E6 K
@@ -193,12 +136,12 @@ theorem ggE6TwoSevenComp_holds :
     exact orderOf_eq_prime hx7 hx1
   have hK'' : IsComponentOf K' (Subgroup.centralizer ({r} : Set
       (LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 6) K false)))) := by
-    rw [← hr, ltqL5_fixSub_conj_eq_centralizer] at hK'
+    rw [← hr, ggK1Dn_fixSub_conj] at hK'
     exact hK'
   have hX : IsComponentOf (K'.map eR.toMonoidHom)
       (Subgroup.centralizer ({x} : Set (↥(adjointGroup .E6 K)))) := by
-    have h := ltqL5_isComponentOf_map eR hK''
-    rwa [ltqL5_centralizer_map eR r] at h
+    have h := ClassicalPosition.bmstm_isComponentOf_map eR hK''
+    rwa [lmap_centralizer eR r] at h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hKcard)
   have : CharP (AlgebraicClosure K) 2 :=

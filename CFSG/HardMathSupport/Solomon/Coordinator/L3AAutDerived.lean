@@ -27,7 +27,7 @@ theorem conjAut_mem_commutator [Finite F] (A : GL (Fin 3) F) :
   have hSL : ∀ s : Matrix.SpecialLinearGroup (Fin 3) F,
       Matrix.SpecialLinearGroup.toGL s ∈ N := by
     have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) F) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     set T : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F) :=
       N.comap Matrix.SpecialLinearGroup.toGL with hT
     have h1 : commutator (Matrix.SpecialLinearGroup (Fin 3) F) ≤ T := by
@@ -82,7 +82,7 @@ theorem conjAut_mem_commutator [Finite F] (A : GL (Fin 3) F) :
       rw [map_mul, map_inv, hB, map_mul, map_inv, map_mul, hdetX, hdet3, ← hd]
       group
     have hsl : (A * B⁻¹ : GL (Fin 3) F) ∈ StatedSL 3 F := by
-      rw [mem_statedSL_iff]
+      rw [Open.StatedAPI.mem_statedSL_iff]
       have := congrArg Units.val hdetAB
       simpa using this
     rw [statedSL_eq_range_toGL] at hsl
@@ -102,23 +102,6 @@ variable {p f : ℕ} {K : Type} [Field K] (hF : UnitaryFieldData p f K)
 theorem scalar_mem_unitaryIsom3 {c : Kˣ} (hc : (c : K) * hF.bar (c : K) = 1) :
     (Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) ∈ unitaryIsom3 hF :=
   CFSG.RankThree.PartTwo.KFacts.scalar_mem_unitaryIsom3_of_norm hc
-
-theorem det_pow_succ_eq_one {A : GL (Fin 3) K} (hA : A ∈ unitaryIsom3 hF) :
-    Matrix.GeneralLinearGroup.det A ^ (p ^ f + 1) = 1 := by
-  have h1 := congrArg Matrix.det (mem_unitaryIsom3.1 hA)
-  rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_one] at h1
-  have h2 : hF.bar (A : Matrix (Fin 3) (Fin 3) K).det =
-      ((A : Matrix (Fin 3) (Fin 3) K).map hF.bar).det := (RingHom.map_det hF.bar _)
-  rw [← h2, UnitaryFieldData.bar_apply] at h1
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, pow_succ]
-  simpa using h1
-
-theorem det_glAut (σ : K ≃+* K) (g : GL (Fin 3) K) :
-    Matrix.GeneralLinearGroup.det (glAut σ g) = Units.map (σ : K →* K) (Matrix.GeneralLinearGroup.det g) := by
-  apply Units.ext
-  simp only [Matrix.GeneralLinearGroup.val_det_apply, coe_glAut, Units.coe_map]
-  exact (RingEquiv.map_det σ _).symm
 
 theorem psuConj_mem_commutator (hq : 2 < p ^ f) (A : unitaryIsom3 hF) :
     psuConj hF A ∈ commutator (MulAut (unitaryPSU hF 3)) := by
@@ -173,7 +156,7 @@ theorem psuConj_mem_commutator (hq : 2 < p ^ f) (A : unitaryIsom3 hF) :
   set dG : unitaryIsom3 hF →* Kˣ :=
     Matrix.GeneralLinearGroup.det.comp (unitaryIsom3 hF).subtype with hdG
   set u : Kˣ := dG A with hu
-  have hu1 : u ^ (p ^ f + 1) = 1 := det_pow_succ_eq_one hF A.2
+  have hu1 : u ^ (p ^ f + 1) = 1 := RankThree.PartTwo.KFacts.det_pow_succ_eq_one_of_mem_unitaryIsom3 hF A.2
   have hnorm : (u : K) * hF.bar (u : K) = 1 := by
     rw [UnitaryFieldData.bar_apply]
     have := congrArg Units.val hu1
@@ -187,7 +170,7 @@ theorem psuConj_mem_commutator (hq : 2 < p ^ f) (A : unitaryIsom3 hF) :
     rw [map_mul]
     congr 1
     change Matrix.GeneralLinearGroup.det (glAut σ ((B⁻¹ : unitaryIsom3 hF) : GL (Fin 3) K)) = _
-    rw [det_glAut, Subgroup.coe_inv, map_inv, hmapp]
+    rw [RankThree.PartTwo.Sec14.Item148Rank.det_glAut148, Subgroup.coe_inv, map_inv, hmapp]
     rfl
   have hdS : ∀ (c : Kˣ) (hc : (c : K) * hF.bar (c : K) = 1),
       dG ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) c, scalar_mem_unitaryIsom3 hF hc⟩ = c ^ 3 :=

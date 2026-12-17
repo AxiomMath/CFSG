@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16LSixBQ
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveNineU3Hyp
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -156,7 +157,7 @@ theorem IsMinFam16.hatX_free (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
     rw [← hkx]
     change CFSG.Quasithin.conjSubgroup
       (SevenK.barSub (hatK D V) mk (D.img V)) (mk k) = _
-    rw [← barSub_conjSubgroup mk (D.img V) k]
+    rw [← DichCfg.w16q_barSub_conjSubgroup mk (D.img V) k]
     congr 1
     rw [← hjk]
     have h := D.img_conj hVH (⟨j⁻¹, H.inv_mem hjH⟩ : ↥H)

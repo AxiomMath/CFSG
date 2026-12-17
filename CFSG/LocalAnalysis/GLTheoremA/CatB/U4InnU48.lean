@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnRed
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU4E6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -106,7 +107,7 @@ theorem u4InnModel_SU4 : U4InnModel SU4 := by
     have hτ : (MulAut.conj h : SU4 ≃* SU4) s = h * s * h⁻¹ := MulAut.conj_apply h s
     have hq' : HasU4Quot (Subgroup.centralizer ({h * s * h⁻¹} : Set SU4)) := by
       have := hq.map_equiv (MulAut.conj h : SU4 ≃* SU4)
-      rwa [centralizer_map_equiv, hτ] at this
+      rwa [map_centralizer_singleton_eq, hτ] at this
     refine pPrimeCore_centralizer_of_equiv (MulAut.conj h) s ?_
     rw [hτ]
     rcases hcases with h1 | h2 | h3 | h4 | h5

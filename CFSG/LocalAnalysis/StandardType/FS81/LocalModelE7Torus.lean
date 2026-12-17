@@ -91,7 +91,7 @@ private theorem conj_cor (w : GGTorusTorWit 3 7 L' A)
         (w.cor k (w.α k (MulAut.conj (w.cor j ζ))))⁻¹) := by
     rw [← map_inv, ← map_mul]
   rw [hL, hR] at h
-  have h2 := mulAut_conj_injective hZ h
+  have h2 := conj_injective_of_center_bot hZ h
   rwa [hpair k j ζ] at h2
 
 noncomputable def matVecHom (M : Matrix (Fin 7) (Fin 7) (ZMod 3)) :

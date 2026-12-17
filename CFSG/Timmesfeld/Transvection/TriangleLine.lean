@@ -72,10 +72,10 @@ theorem conjSub_corrN_mem_lineOf [Finite G] (hq : 4 ≤ Nat.card A) (hpts : Poin
   have hnB : conjSub B m ≠ B := by
     intro h
     apply hmA
-    apply conjSub_injective (partnerElt A E B e₀)
+    apply CaseH.conjSub_injective (partnerElt A E B e₀)
     show conjSub (conjSub A m) (partnerElt A E B e₀) = conjSub A (partnerElt A E B e₀)
     rw [← conjSub_mul, ← hms.eq, conjSub_mul, hsB, h]
-  have hnm : conjSub B m ≠ conjSub A m := fun h => S.tri.ne (conjSub_injective m h).symm
+  have hnm : conjSub B m ≠ conjSub A m := fun h => S.tri.ne (CaseH.conjSub_injective m h).symm
   have hAL : A ≤ corrL A E t := le_corrL
   have hBL : B ≤ corrL A E t := S.le_corrL_right
   have hmL := S.conjSub_le_corrL htY hq hm

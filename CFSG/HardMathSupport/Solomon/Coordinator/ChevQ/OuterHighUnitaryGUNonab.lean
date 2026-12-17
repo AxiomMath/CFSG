@@ -241,7 +241,7 @@ theorem eq_smul_of_eigen_le_gu {X B r : primeFormUnitary h (idGram K n)} {ζ : K
     ((r : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = lam • 1 := by
   have hmemE : ∀ (M : Matrix (Fin n) (Fin n) K) (a : K) (v : Fin n → K),
       v ∈ Module.End.eigenspace (Matrix.toLin' M) a ↔ M *ᵥ v = a • v := fun M a v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hBT : (Matrix.toLin' ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) ^ p =
       algebraMap K (Module.End K (Fin n → K)) (μ ^ p) := by
     have h2 := congrArg Matrix.toLinAlgEquiv' hBp
@@ -310,8 +310,9 @@ theorem exists_two_eigen_gu {X B r : primeFormUnitary h (idGram K n)} {ζ : K}
         Matrix.toLin' ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
     apply LinearMap.ext
     intro v
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrB]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrB]
   have hdecU := eigenspace_le_iSup_inf hp hpK hζ hBr_lin hρ hrT (μ * ζ ^ (l : ℕ))
   by_contra hcon
   push Not at hcon
@@ -347,7 +348,7 @@ theorem finrank_eigen_le_gu {X B : primeFormUnitary h (idGram K n)} {ζ : K}
         (Matrix.toLin' ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) (μ * ζ ^ (b : ℕ))) := by
   have hmemE : ∀ (M : Matrix (Fin n) (Fin n) K) (c : K) (v : Fin n → K),
       v ∈ Module.End.eigenspace (Matrix.toLin' M) c ↔ M *ᵥ v = c • v := fun M c v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   set k := (b : ℕ) + p - a with hk
   have hmaps : ∀ v ∈ Module.End.eigenspace
       (Matrix.toLin' ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) (μ * ζ ^ (a : ℕ)),
@@ -357,7 +358,7 @@ theorem finrank_eigen_le_gu {X B : primeFormUnitary h (idGram K n)} {ζ : K}
           (μ * ζ ^ (b : ℕ)) := by
     intro v hv
     rw [hmemE] at hv ⊢
-    rw [Matrix.toLin'_apply, ← smul_def_gu]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← smul_def_gu]
     have h1 := mulVec_pow_smul_of_qcomm_gu h hBX k a v hv
     have hak : (a : ℕ) + k = b + p := by have := a.2; omega
     rwa [hak, pow_add, hζ.pow_eq_one, mul_one] at h1
@@ -367,7 +368,8 @@ theorem finrank_eigen_le_gu {X B : primeFormUnitary h (idGram K n)} {ζ : K}
   intro v w hvw
   apply Subtype.ext
   have := congrArg Subtype.val hvw
-  simp only [_root_.LinearMap.coe_restrict_apply, Matrix.toLin'_apply] at this
+  simp only [_root_.LinearMap.coe_restrict_apply] at this
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
   rw [← smul_def_gu, ← smul_def_gu] at this
   exact smul_left_cancel _ this
 
@@ -464,7 +466,7 @@ theorem allCenters_eigen_nonab_gu (hp : p.Prime) (hp2 : p ≠ 2)
     exact h2
   have hmemE : ∀ (M : Matrix (Fin n) (Fin n) K) (a : K) (v : Fin n → K),
       v ∈ Module.End.eigenspace (Matrix.toLin' M) a ↔ M *ᵥ v = a • v := fun M a v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hlamN : ∀ (c : K), h.bar c * c = 1 → ∀ k : ℕ, h.bar (c * ζ ^ k) * (c * ζ ^ k) = 1 := by
     intro c hc k
     rw [map_mul, map_pow]
@@ -592,8 +594,9 @@ theorem allCenters_eigen_nonab_gu (hp : p.Prime) (hp2 : p ≠ 2)
   have hBr_lin : Matrix.toLin' Bm * Matrix.toLin' rm = Matrix.toLin' rm * Matrix.toLin' Bm := by
     apply LinearMap.ext
     intro v
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrB]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrB]
   obtain ⟨c₁, c₂, hc12, hJ₁, hJ₂⟩ := exists_two_eigen_gu h hζ hpK hp hrX hrB hBX hμ hBp hρ hrp
     (fun c hc => hr1 (hker' r ⟨c, hc⟩)) l hU0
   set J : Fin p × Fin p → Submodule K (Fin n → K) := fun ij =>
@@ -684,7 +687,7 @@ theorem hyperGen_of_nonab_pth_gu (hp : p.Prime) (hp2 : p ≠ 2)
   set rm : Matrix (Fin n) (Fin n) K := ((r : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hrm
   have hmemE : ∀ (M : Matrix (Fin n) (Fin n) K) (a : K) (v : Fin n → K),
       v ∈ Module.End.eigenspace (Matrix.toLin' M) a ↔ M *ᵥ v = a • v := fun M a v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hpowT : ∀ (M : Matrix (Fin n) (Fin n) K) (c : K), M ^ p = c • 1 →
       (Matrix.toLin' M) ^ p = algebraMap K (Module.End K (Fin n → K)) c := by
     intro M c hM
@@ -799,8 +802,9 @@ theorem hyperGen_of_nonab_pth_gu (hp : p.Prime) (hp2 : p ≠ 2)
   have hYr_lin : Matrix.toLin' Ym * Matrix.toLin' rm = Matrix.toLin' rm * Matrix.toLin' Ym := by
     apply LinearMap.ext
     intro v
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrY]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrY]
   set J : Fin p × Fin p → Submodule K (Fin n → K) := fun ij =>
     W ij.1 ⊓ Module.End.eigenspace (Matrix.toLin' rm) (ρ * ζ ^ (ij.2 : ℕ)) with hJ
   have hJtop : ⨆ ij, J ij = ⊤ :=

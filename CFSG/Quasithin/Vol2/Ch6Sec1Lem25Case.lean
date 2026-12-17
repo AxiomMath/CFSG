@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Borel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,9 +42,9 @@ theorem exists_mem_normalizer_map_eq_sylow {X Y : Type} [Group X] [Group Y] [Fin
   have hS2 : IsSylowTwoOf P' (P ⊔ f.ker) := A4.isSylowTwoOf_mono hP'syl hP'P le_top
   obtain ⟨c, hc, hcP⟩ := B6.isSylowTwoOf_exists_conj hS2 hS1
   refine ⟨c * b₀, ?_, f c, ?_, by rw [map_mul]⟩
-  · apply mem_normalizer_of_map_conj_eq_ch625
+  · apply mem_normalizer_of_map_conj_eq_self
     have e : P = (P'.map (MulAut.conj c).toMonoidHom) := hcP
-    rw [map_conj_mul_ch625]
+    rw [conj_map_mul]
     exact e.symm
   · have : f c ∈ (P ⊔ f.ker).map f := ⟨c, hc, rfl⟩
     rwa [Subgroup.map_sup, (Subgroup.map_eq_bot_iff _).mpr le_rfl, sup_bot_eq] at this
@@ -62,26 +67,6 @@ theorem exists_two_pow_eq_one_of_mem_L_inf (h : Hyp611Nat G T M L V n) {x : G} (
   exact h.eq_one_of_odd_of_commute (L.pow_mem hxL _) (hord ▸ hb) hvZ.1 hv1' hc
 
 end Hyp611Nat
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem_normalizer_subgroupOf_ch625 {K P : Subgroup G} (hPK : P ≤ K) {b : ↥K}
-    (hb : b ∈ Subgroup.normalizer ((P.subgroupOf K : Subgroup ↥K) : Set ↥K)) :
-    (b : G) ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  by_cases hz : z ∈ K
-  · have h1 := Subgroup.mem_normalizer_iff.mp hb ⟨z, hz⟩
-    simp only [Subgroup.mem_subgroupOf] at h1
-    exact h1
-  · constructor
-    · intro hzP
-      exact absurd (hPK hzP) hz
-    · intro hzP
-      exfalso
-      apply hz
-      have h2 : (b : G)⁻¹ * ((b : G) * z * (b : G)⁻¹) * (b : G) ∈ K :=
-        K.mul_mem (K.mul_mem (K.inv_mem b.2) (hPK hzP)) b.2
-      simpa [mul_assoc] using h2
 
 namespace Dat625
 
@@ -107,7 +92,7 @@ theorem phi_DL_mul_inv_mem_SBar (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFa
   have hdN : ∀ z ∈ Subgroup.normalizer ((SBar T L V K : Subgroup (KBar K)) : Set (KBar K)),
       dd z ∈ Subgroup.normalizer ((SBar T L V K : Subgroup (KBar K)) : Set (KBar K)) := by
     intro z hz
-    apply mem_normalizer_of_map_conj_eq_ch625
+    apply mem_normalizer_of_map_conj_eq_self
     have e : (SBar T L V K).map (MulAut.conj (dd z)).toMonoidHom =
         (((SBar T L V K).map dd⁻¹.toMonoidHom).map (MulAut.conj z).toMonoidHom).map
           dd.toMonoidHom := by
@@ -122,12 +107,12 @@ theorem phi_DL_mul_inv_mem_SBar (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFa
         ext w
         simp
       rw [this, Subgroup.map_id]
-    rw [e, hdS', map_conj_eq_of_mem_normalizer_ch6 hz, hdS]
-  have hP := isSylowTwoOf_subgroupOf_top (d.isSylowTwoOf_SK hI.h432)
+    rw [e, hdS', map_conj_eq_self hz, hdS]
+  have hP := AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf (d.isSylowTwoOf_SK hI.h432)
   obtain ⟨b, hbN, s, hs, hbs⟩ :=
     exists_mem_normalizer_map_eq_sylow (piK K) (piK_surjective K) hP hy
   have hbB : (b : G) ∈ K ⊓ Subgroup.normalizer ((ch6S T L V ⊓ K : Subgroup G) : Set G) :=
-    ⟨b.2, mem_normalizer_of_mem_normalizer_subgroupOf_ch625 inf_le_right hbN⟩
+    ⟨b.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf inf_le_right hbN⟩
   have hbM : (b : G) ∈ M := d.borel_le_M hI kf1 h23 hbB
   have hxL : x ∈ L := Hyp6116.DL_le_L d.hall hx
   have hxK := d.DL_le_NK hI hx
@@ -165,12 +150,6 @@ theorem phi_DL_mul_inv_mem_SBar (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFa
   rw [show (dd s)⁻¹ * dd (piK K b) * (s⁻¹ * piK K b)⁻¹ =
     (dd s)⁻¹ * (dd (piK K b) * (piK K b)⁻¹) * s by group]
   exact (SBar T L V K).mul_mem ((SBar T L V K).mul_mem ((SBar T L V K).inv_mem hds) hpcS) hs
-
-omit d in
-theorem mulAut_conj_conj {Q : Type*} [Group Q] (α : MulAut Q) (t : Q) :
-    α * MulAut.conj t * α⁻¹ = MulAut.conj (α t) := by
-  ext w
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 include hI in
 theorem exists_SBar_moved (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact) {x : G}
@@ -221,7 +200,7 @@ theorem exists_SBar_moved (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact) {x
         simp [commutatorElement_def]
       obtain ⟨sr, hsr, hφr⟩ := d.exists_phi_R_eq_conj hI kf1 h23 hr
       have hcomm : dd ^ j * MulAut.conj sr = MulAut.conj sr * dd ^ j := by
-        have h3 := mulAut_conj_conj (dd ^ j) sr
+        have h3 := Fischer.mul_conj_mul_inv (dd ^ j) sr
         rw [hfixj j sr hsr] at h3
         calc dd ^ j * MulAut.conj sr = (dd ^ j * MulAut.conj sr * (dd ^ j)⁻¹) * dd ^ j := by
               group

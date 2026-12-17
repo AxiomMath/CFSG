@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Geom.S
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Amalgam
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Transfer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.PlaneAction
+import Certificates.Kernel.RouteP.S1.Glue
 
 public section
 
@@ -34,7 +35,7 @@ theorem Γ0_triangle_in_plane {u v w : Ω} (hu : Δ.Adj x0 u) (hv : Δ.Adj x0 v)
   have hw2 : Δ.Adj x2 (k⁻¹ • w) := by
     have := (Δ_adj_smul k⁻¹ v w).2 hvw
     rwa [← hk2, inv_smul_smul] at this
-  obtain ⟨h, hh, hfix, hpl⟩ := stage1_stab_transitive hw0 hw1 hw2
+  obtain ⟨h, hh, hfix, hpl⟩ := CertificateChecks.KernelRouteP.s1_stab hw0 hw1 hw2
   have hhL := A1gen_le_L0 hh
   have hhZ : h ∈ Zp := (mem_L0_iff.1 hhL).1
   have hh1 : h • x1 = x1 := (mem_L0_iff.1 hhL).2

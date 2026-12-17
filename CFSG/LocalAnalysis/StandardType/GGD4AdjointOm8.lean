@@ -19,3 +19,20 @@ theorem d4_adjoint_equiv_om8
 end CFSG.StandardType.TriBridge
 
 end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.D4
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LieType.Universal.Spin
+
+public theorem nonempty_adjointGroup_equiv {K : Type} [Field K]
+    [Finite K] [CharP K 2] :
+    Nonempty (adjointGroup .D4 K ≃* orthElementaryGroup (quadPlus 4 K)) := by
+  obtain ⟨Φ, -⟩ := CFSG.StandardType.TriBridge.d4_adjoint_equiv_om8 (K := K)
+  exact ⟨Φ.trans ((CFSG.ComponentClassification.CatalogueBOrthogonalPointReindexCovariance.statedDerivedReindexEquiv
+    (CFSG.ComponentClassification.CatalogueBOrthogonalPointData.plusIndexEquiv 4) (quadPlus 4 K)
+    (coe_quadPlus 4 K)).symm.trans
+    (CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusBorel.plusDerivedEquiv 4 K
+      (by norm_num)))⟩
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.D4

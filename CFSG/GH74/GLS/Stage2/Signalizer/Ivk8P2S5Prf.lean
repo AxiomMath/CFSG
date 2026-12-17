@@ -5,6 +5,7 @@ public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Defs
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -18,10 +19,6 @@ open scoped commutatorElement
 section Prf
 
 variable {G : Type} [Group G]
-
-theorem isQuasisimple_of_isCompIn {H J : Subgroup G} (hJ : IsCompIn H J) :
-    CFSG.IsQuasisimple ↥J :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJ.1) hJ.2.1
 
 theorem comm_mul_of_commute {a b c d : G} (hbc : b * c = c * b) (hbd : b * d = d * b)
     (hda : d * a = a * d) : ⁅a * b, c * d⁆ = ⁅a, c⁆ := by
@@ -44,29 +41,11 @@ theorem perfect_le_of_sup {A B J : Subgroup G} (hJ : ⁅J, J⁆ = J) (hle : J �
   rw [← hJ]
   refine Subgroup.commutator_le.2 fun x hx y hy => ?_
   obtain ⟨a, ha, b, hb, rfl⟩ :=
-    CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hAB (hle hx)
+    mem_sup_of_comm hAB (hle hx)
   obtain ⟨a', ha', b', hb', rfl⟩ :=
-    CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hAB (hle hy)
+    mem_sup_of_comm hAB (hle hy)
   rw [comm_mul_of_commute (hAB a' ha' b hb).symm (hB b hb b' hb') (hAB a ha b' hb').symm]
   exact A.mul_mem (A.mul_mem (A.mul_mem ha ha') (A.inv_mem ha)) (A.inv_mem ha')
-
-theorem mem_centralizer_of_comm_central {J : Subgroup G} [Group.IsPerfect ↥J] {g : G}
-    (hg : g ∈ normalizer (J : Set G))
-    (h : ∀ j ∈ J, ∀ k ∈ J, k * (g * j * g⁻¹ * j⁻¹) = (g * j * g⁻¹ * j⁻¹) * k) :
-    g ∈ centralizer (J : Set G) := by
-  have h1 : YCfg.yAct J ⟨g, hg⟩ = 1 := by
-    ext x
-    obtain ⟨j, rfl⟩ := QuotientGroup.mk'_surjective (center ↥J) x
-    show (YCfg.yAct J ⟨g, hg⟩) (QuotientGroup.mk j) = QuotientGroup.mk j
-    rw [YCfg.yAct_apply_mk]
-    show QuotientGroup.mk _ = QuotientGroup.mk j
-    rw [QuotientGroup.eq_iff_div_mem, Subgroup.mem_center_iff]
-    intro k
-    apply Subtype.ext
-    have := h (j : G) j.2 (k : G) k.2
-    simp only [div_eq_mul_inv, Subgroup.coe_mul, Subgroup.coe_inv]
-    exact this
-  exact (YCfg.yAct_eq_one_iff J ⟨g, hg⟩).mp h1
 
 @[expose] def CenK (K : Subgroup G) (c : G) : Prop := c ∈ K ∧ ∀ k ∈ K, k * c = c * k
 

@@ -66,7 +66,7 @@ theorem eq_one_or_eq_conj45 {β : MulAut (alternatingGroup (Fin 6))} (h1 : β a6
 
 @[expose] def GoodY (y : Perm (Fin 6)) : Prop :=
   ((a6c012 : Perm (Fin 6)) * y) ^ 2 = 1 ∧ y ≠ a6c012 ∧ y ≠ (a6c012 : Perm (Fin 6))⁻¹ ∧
-    y.support.card = 3
+    y.supportFinset.card = 3
 
 instance (y : Perm (Fin 6)) : Decidable (GoodY y) := by unfold GoodY; infer_instance
 
@@ -78,7 +78,7 @@ instance (y : Perm (Fin 6)) : Decidable (SolY y) := by unfold SolY; infer_instan
 theorem exists_conj_fix_c013 : ∀ y : Perm (Fin 6), GoodY y → SolY y := by decide +kernel
 
 theorem isThreeCycle_a6c012 : (a6c012 : Perm (Fin 6)).IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide)
+  card_supportFinset_eq_three_iff.mp (by decide)
 
 theorem exists_perm_of_isThreeCycle (θ : MulAut (alternatingGroup (Fin 6)))
     (hθ : ((θ a6c012 : alternatingGroup (Fin 6)) : Perm (Fin 6)).IsThreeCycle) :
@@ -96,11 +96,11 @@ theorem exists_perm_of_isThreeCycle (θ : MulAut (alternatingGroup (Fin 6)))
   have hh : ∃ h : alternatingGroup (Fin 6), a6c013 = h * a6c012 * h⁻¹ :=
     ⟨⟨swap 2 3 * swap 4 5, mem_alternatingGroup.mpr (by decide)⟩, by decide⟩
   obtain ⟨h, hh⟩ := hh
-  have hy3 : y.support.card = 3 := by
+  have hy3 : y.supportFinset.card = 3 := by
     have : y = (θ₁ h : Perm (Fin 6)) * a6c012 * (θ₁ h : Perm (Fin 6))⁻¹ := by
       rw [hy, hh, map_mul, map_mul, map_inv, h1]
       rfl
-    rw [this, card_support_conj]
+    rw [this, card_supportFinset_conj]
     decide
   have hsq : ((a6c012 : Perm (Fin 6)) * y) ^ 2 = 1 := by
     have h0 : (a6c012 * a6c013) ^ 2 = 1 := by decide

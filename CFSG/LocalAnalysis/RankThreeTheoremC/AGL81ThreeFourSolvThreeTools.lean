@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIConfigO2
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64FreeCenter
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -106,7 +107,7 @@ theorem normalizer_sylow_le_threeFourCore {Y : Type} [Group Y] [Finite Y] {p : �
       congrArg Subtype.val (mem_center_iff.mp x.2 ⟨g, hg⟩)
     have hzF : z ∈ F := (hmemF z).mpr ⟨hcen z hzR hzp hzc, hzR, hzc⟩
     have hrank : 1 ≤ CFSG.Open.pRank p F :=
-      CFSG.SectionRank.le_pRank hp.one_lt (zpowers_le.mpr hzF) (CFSG.Open.isElemAbelian_zpowers hzp)
+      CFSG.SectionRank.le_pRank hp.one_lt (zpowers_le.mpr hzF) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp)
         (by rw [Nat.card_zpowers, hzo, pow_one])
     exact hNF.trans (le_sSup ⟨F, inf_le_left, hrank, rfl⟩)
 

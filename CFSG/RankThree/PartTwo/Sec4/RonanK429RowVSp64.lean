@@ -12,7 +12,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -20,6 +19,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import Certificates.Certificate8166
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -61,10 +61,10 @@ theorem centQuasi_Sp6 {E : Subgroup Sp6} (hE : CFSG.Assembly.IsElemAbelian 3 E)
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := wreathW (fun i => lam i (sl2Diag ω)) (leviSp KFacts.KS21.DFT.permGL3))
     (by rw [card_wreathW_Sp6 hω3 hord, factorization_card_Sp6]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hle := Item434AltPerm.map_conj_inv_le hg
   have hEq := eq_baseA_of_le_wreathW hwz (card_wreathW_Sp6 hω3 hord) hle
-    (Res423Two.isElemAbelian_map' _ hE)
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE)
     (by rw [Subgroup.card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom)
         (MulAut.conj g⁻¹).injective, hE27])
   have hs' : MulAut.conj g⁻¹ s ∈ baseA (fun i => lam i (sl2Diag ω)) := hEq ▸ ⟨s, hs, rfl⟩
@@ -170,7 +170,7 @@ theorem noCfgS429_projSp_three_four {S : Type} [Group S] [Finite S] (hs : IsSimp
     (hna : ∃ a b : S, a * b ≠ b * a) (φ : S ≃* projSp 3 (GaloisField 2 2)) : NoCfgS429 S := by
   set ψ : S ≃* Sp6 := φ.trans KFacts.KS21.Sp64.equivSp with hψ
   refine noCfgS429_of_inner_quasi (N₁ := 586579968000) (N₂ := 60480) (B := 35)
-    (center_eq_bot_of_simple hs hna) ?_ ?_ (by norm_num) (by norm_num) (by decide +kernel)
+    (sd_center_eq_bot_of_simple hs hna) ?_ ?_ (by norm_num) (by norm_num) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   · intro τ h3
@@ -179,7 +179,7 @@ theorem noCfgS429_projSp_three_four {S : Type} [Group S] [Finite S] (hs : IsSimp
       (cubeInner_of_not_three_dvd_card_outer RonanK432.not_three_dvd_card_outer_projSp6 _ h3')
   · intro E hE hE27 s hsE hs1
     apply CentQuasi.of_mulEquiv ψ
-    refine centQuasi_Sp6 (E := E.map ψ.toMonoidHom) (Res423Two.isElemAbelian_map' _ hE)
+    refine centQuasi_Sp6 (E := E.map ψ.toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE)
       (by rw [Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, hE27]) ⟨s, hsE, rfl⟩ ?_
     intro h
     exact hs1 (ψ.injective (by rw [h, map_one]))

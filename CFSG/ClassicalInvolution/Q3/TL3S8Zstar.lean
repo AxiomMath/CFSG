@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3S8Std
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.ClassicalInvolution.Q3
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem classicalInvolutionOddCore_eq_bot_of_fstar [IsSimpleGroup (genFittingFStar G)]
-    (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) : classicalInvolutionOddCore G = ⊥ := by
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
-  have hFc : IsComponentOf (genFittingFStar G) ⊤ :=
-    isComponentOf_top_of_normal_simple _ hnab
-  have hC : Subgroup.centralizer (genFittingFStar G : Set G) = ⊥ :=
-    CFSG.ClassicalInvolution.centralizer_genFittingFStar_eq_bot hnab
-  have : Group.IsSolvable (classicalInvolutionOddCore G) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ComponentClassification.OddCore.odd_card G)
-  have hsub : IsSubnormal (classicalInvolutionOddCore G) ⊤ :=
-    isSubnormal_of_normal_subgroupOf le_top inferInstance
-  have hcomm := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal
-    (genFittingFStar G) (classicalInvolutionOddCore G) hFc hsub
-  rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer, hC] at hcomm
-  exact le_bot_iff.mp hcomm
 
 theorem not_mem_center_of_fstar [IsSimpleGroup (genFittingFStar G)]
     (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) {z : G} (hz : z ≠ 1) :
@@ -42,7 +27,7 @@ theorem not_mem_center_of_fstar [IsSimpleGroup (genFittingFStar G)]
 theorem genFittingFStar_le_of_normal [IsSimpleGroup (genFittingFStar G)]
     (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) {N : Subgroup G} (hN : N.Normal) {x : G}
     (hxN : x ∈ N) (hx1 : x ≠ 1) : genFittingFStar G ≤ N := by
-  have hFn : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have hFn : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have hC : Subgroup.centralizer (genFittingFStar G : Set G) = ⊥ :=
     CFSG.ClassicalInvolution.centralizer_genFittingFStar_eq_bot hnab
   have hNF : ((N ⊓ genFittingFStar G).subgroupOf (genFittingFStar G)).Normal := by
@@ -103,3 +88,25 @@ theorem exists_conj_mem_sylow_ne [IsSimpleGroup (genFittingFStar G)]
 end TightSylowStd
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Gold
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem genFittingFStar_le_commutator [IsSimpleGroup (genFittingFStar G)]
+    (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) :
+    genFittingFStar G ≤ ⁅genFittingFStar G, genFittingFStar G⁆ := by
+  have hFn : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
+  obtain ⟨a, b, hab⟩ := hnab
+  refine genFittingFStar_le_of_normal ⟨a, b, hab⟩ (by infer_instance)
+    (Subgroup.commutator_mem_commutator a.2 b.2) fun h1 => hab ?_
+  rw [commutatorElement_eq_one_iff_mul_comm] at h1
+  exact Subtype.ext h1
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Gold

@@ -44,7 +44,7 @@ theorem exists_solvable_sylow_three (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hSY : Sgp153 T V₁ ⊓ L ≤ Subgroup.normalizer (Yp : Set G) :=
     inf_le_left.trans (S153D.Sgp153_le_normalizer_Yp hh)
   have hSn : Sgp153 T V₁ ⊓ L ≤ Subgroup.normalizer (YL153 Yp L : Set G) :=
-    (F7.le_normalizer_inf hSY (inf_le_right.trans Subgroup.le_normalizer)).trans
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hSY (inf_le_right.trans Subgroup.le_normalizer)).trans
       (normalizer_le_normalizer_oTwoUpper _)
   have hYLle : YL153 Yp L ≤ Yp ⊓ L := oTwoUpper_le _
   have hYsolv : Group.IsSolvable ↥Yp := S153D.isSolvable_Yp hF
@@ -52,10 +52,10 @@ theorem exists_solvable_sylow_three (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.inclusion (hYLle.trans inf_le_left)) (Subgroup.inclusion_injective _)
   have hSL : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-    S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hLc) hF.sylow
-  have hSLsolv : Group.IsSolvable ↥(Sgp153 T V₁ ⊓ L) := F1.isSolvable_of_isPGroup_two hSL.2.1
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLc) hF.sylow
+  have hSLsolv : Group.IsSolvable ↥(Sgp153 T V₁ ⊓ L) := H13.S126T2.isSolvable_of_isPGroup hSL.2.1
   refine ⟨YL153 Yp L ⊔ (Sgp153 T V₁ ⊓ L), sup_le (hYLle.trans inf_le_right) inf_le_right,
-    F1.isSolvable_sup_of_le_normalizer hYLsolv hSLsolv hSn, ⟨_, hSL, le_sup_right⟩, ?_⟩
+    AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hYLsolv hSLsolv hSn, ⟨_, hSL, le_sup_right⟩, ?_⟩
   have hYL : YL153 Yp L ≠ ⊥ :=
     S153D.YL153_ne_bot h37 h38 hh c.inH c.rank hLc c.c34.rank
   obtain ⟨x, hxY, hxo, hx1⟩ : ∃ x ∈ Yp ⊓ L, Odd (orderOf x) ∧ x ≠ 1 := by

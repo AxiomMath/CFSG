@@ -1,39 +1,11 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.CentralQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.RankThree.PartOne.KFU
-
-theorem closure_comm_exp {G : Type*} [Group G] {p : ℕ} (S : Set G)
-    (hcomm : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (hexp : ∀ a ∈ S, a ^ p = 1) :
-    (∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a) ∧
-      ∀ a ∈ Subgroup.closure S, a ^ p = 1 := by
-  have h1 : ∀ a ∈ Subgroup.closure S, ∀ b ∈ S, a * b = b * a := by
-    intro a ha b hb
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer {b} :=
-      (Subgroup.closure_le _).mpr fun x hx y hy => by
-        rw [Set.mem_singleton_iff] at hy
-        subst hy
-        exact hcomm y hb x hx
-    exact (Subgroup.mem_centralizer_iff.mp (hle ha) b rfl).symm
-  have h2 : ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a := by
-    intro a ha b hb
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer {a} :=
-      (Subgroup.closure_le _).mpr fun x hx y hy => by
-        rw [Set.mem_singleton_iff] at hy
-        subst hy
-        exact h1 y ha x hx
-    exact (Subgroup.mem_centralizer_iff.mp (hle hb) a rfl)
-  refine ⟨h2, fun a ha => ?_⟩
-  induction ha using Subgroup.closure_induction with
-  | mem x hx => exact hexp x hx
-  | one => exact one_pow p
-  | mul x y hx hy ihx ihy =>
-    have hc : Commute x y := h2 x hx y hy
-    rw [hc.mul_pow, ihx, ihy, mul_one]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
 
 theorem exists_toral_quot {G M P : Type} [Group G] [Group M] [Group P] {p : ℕ}
     {L F : Subgroup G} {T : Subgroup M}

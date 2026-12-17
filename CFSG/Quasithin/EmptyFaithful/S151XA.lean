@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515cE
 public import CFSG.Quasithin.Background.C4Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -98,27 +101,9 @@ theorem s_le_normalizer_v2_15129 {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
     simpa using (s1516 T Z₁).mul_mem h ((s1516 T Z₁).inv_mem hs))
   have h1 := hS.swap_small hsmall h7 t htT htS
   have h2 := hS.swap_small hsmall h7 (t * s) htsT htsS
-  rw [conjByElt_mul1516] at h2
+  rw [GoldMLA.conjByElt_mul'] at h2
   have h3 : conjByElt s V₂ = V₂ := conjByElt_injective1516 t (h2.trans h1.symm)
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h3
-
-omit [Finite G] in
-private theorem commutator_le_of_index_two15129 {V₂ Z₂ Y : Subgroup G}
-    (hidx : (Z₂.subgroupOf V₂).index = 2) (hYV : Y ≤ Subgroup.normalizer (V₂ : Set G))
-    (hYZ : Y ≤ Subgroup.normalizer (Z₂ : Set G)) : ⁅V₂, Y⁆ ≤ Z₂ := by
-  rw [Subgroup.commutator_def, Subgroup.closure_le]
-  rintro _ ⟨v, hv, y, hy, rfl⟩
-  have hw : y * v * y⁻¹ ∈ V₂ := (Subgroup.mem_normalizer_iff.mp (hYV hy) v).mp hv
-  have hiff : v ∈ Z₂ ↔ y * v * y⁻¹ ∈ Z₂ := Subgroup.mem_normalizer_iff.mp (hYZ hy) v
-  have hab : (⟨v, hv⟩ : ↥V₂) * (⟨y * v * y⁻¹, hw⟩ : ↥V₂)⁻¹ ∈ Z₂.subgroupOf V₂ := by
-    rw [Subgroup.mul_mem_iff_of_index_two hidx, inv_mem_iff]
-    exact hiff
-  have hab' : v * (y * v * y⁻¹)⁻¹ ∈ Z₂ := hab
-  have hc : ⁅v, y⁆ = v * (y * v * y⁻¹)⁻¹ := by
-    rw [commutatorElement_def]; group
-  show ⁅v, y⁆ ∈ Z₂
-  rw [hc]
-  exact hab'
 
 private theorem conjClosure_eq_of_commutator15129 {Y V₂ Z₂ : Subgroup G} (hZV : Z₂ ≤ V₂)
     (hV2c : Nat.card V₂ = 4) (hZ2c : Nat.card Z₂ = 2)
@@ -175,7 +160,7 @@ theorem v2UL15129 :
   obtain ⟨-, hV2c, -, hZ2c⟩ := hS.ranks_four hfour
   have hZV : Z₂ ≤ V₂ := hS.z2_le_v2 h7
   have hYL : oPrimeResidualOf 3 (M ⊓ g1_1516 Z₁) ≤ L :=
-    (oPrimeResidualOf_mono1516 3 (inf_le_right : M ⊓ g1_1516 Z₁ ≤ g1_1516 Z₁)).trans
+    (S152U.oPrimeResidualOf_mono_aux 3 (inf_le_right : M ⊓ g1_1516 Z₁ ≤ g1_1516 Z₁)).trans
       hc.base.h25.one.symm.le
   have hX := conjClosure_eq_of_commutator15129 hZV hV2c hZ2c hYN hYcomm
   have hV2U : V₂ ≤ uOf1527 Z₂ L := by
@@ -192,41 +177,6 @@ theorem v2UL15129 :
     ∃ (n : ℕ) (W : ℕ → Subgroup G), (n = 4 ∨ n = 5) ∧ IsSFlag S UL n W ∧
       ∀ k : ℕ, 1 ≤ k → k < n → ∀ X : Subgroup G, X ≤ UL → S ≤ Subgroup.normalizer (X : Set G) →
         Nat.card ↥X = 2 ^ k → X = W k
-
-omit [Finite G] in
-private theorem le_normalizer_conjClosure_of_le15129 {Z H X : Subgroup G}
-    (hZ : X ≤ Subgroup.normalizer (Z : Set G)) (hH : X ≤ Subgroup.normalizer (H : Set G)) :
-    X ≤ Subgroup.normalizer (conjClosure Z H : Set G) := by
-  have key : ∀ x ∈ X, ∀ y ∈ conjClosure Z H, x * y * x⁻¹ ∈ conjClosure Z H := by
-    intro x hx y hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy =>
-      obtain ⟨h, hh, z, hz, rfl⟩ := hy
-      have h1 : x * h * x⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hH hx) h).mp hh
-      have h2 : x * z * x⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp (hZ hx) z).mp hz
-      have := mem_conjClosure h1 h2
-      simpa [mul_assoc] using this
-    | one => simp
-    | mul y y' _ _ ihy ihy' => simpa [mul_assoc] using (conjClosure Z H).mul_mem ihy ihy'
-    | inv y _ ih => simpa [mul_assoc] using (conjClosure Z H).inv_mem ih
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact key x hx y
-  · intro hy
-    have := key x⁻¹ (X.inv_mem hx) _ hy
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-private theorem le_normalizer_commutator_of_le15129 {A B X : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hA' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hx)
-  have hB' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hx)
-  rw [Subgroup.map_commutator, hA', hB']
 
 theorem flag15129_of (nFL : Input15129FlagLocal) : Input15129Flag := by
   intro G _ _ T Mc M Z₁ Z₂ V₁ V₂ L hc hfour
@@ -251,12 +201,12 @@ theorem flag15129_of (nFL : Input15129FlagLocal) : Input15129Flag := by
   have hSU : s1516 T Z₁ ≤ Subgroup.normalizer (uOf1527 Z₂ L : Set G) :=
     le_normalizer_conjClosure_of_le15129 hSZ2 hSN
   have hSCL : s1516 T Z₁ ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-    hSN.trans (normalizer_le_normalizer_centralizer L)
+    hSN.trans (normalizer_le_centralizer_normalizer L)
   have hSUC : s1516 T Z₁ ≤
       Subgroup.normalizer ((uOf1527 Z₂ L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
     fun x hx => Subgroup.inf_normalizer_le_normalizer_inf ⟨hSU hx, hSCL hx⟩
   have hSUL : s1516 T Z₁ ≤ Subgroup.normalizer (uLOf1527 Z₂ L : Set G) :=
-    le_normalizer_commutator_of_le15129 hSU hSN
+    H13.A5.le_normalizer_commutator hSU hSN
   have hSZU : s1516 T Z₁ ≤ Subgroup.normalizer (zUOf1528 Z₂ L : Set G) := by
     unfold zUOf1528
     exact fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
@@ -281,11 +231,6 @@ theorem flag15129_of (nFL : Input15129FlagLocal) : Input15129Flag := by
   ∀ (G : Type) [Group G] [Finite G] (T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G),
     Ctx15129 T Mc M Z₁ Z₂ V₁ V₂ L → Ce15Four T Mc M →
     s1516 T Z₁ ⊓ Subgroup.centralizer (V₂ : Set G) = T ⊓ Subgroup.centralizer (V154 T Mc M : Set G)
-
-omit [Finite G] in
-private theorem conjAct_coe15129 (W : Subgroup G) (g : Subgroup.normalizer (W : Set G)) (w : W) :
-    ((conjAct W g w : W) : G) = g * w * g⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe W (Subgroup.inclusion le_rfl g) w
 
 theorem cs15129 : Input15129CS := by
   intro G _ _ T Mc M Z₁ Z₂ V₁ V₂ L hc hfour

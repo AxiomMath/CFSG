@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSpinMinu
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -131,7 +132,7 @@ theorem hasRealOrderThree_su_last (hk : ¬k.val + 1 < n / 2) :
       simp only [Subgroup.coe_mul, Units.val_mul, hxmat, hymat]
       exact hbraid))
   refine ⟨x, hxm, y, hym, by rw [sq]; exact hx2', by rw [sq]; exact hy2',
-    cube_eq_one_of_braid hx2' hy2' hbraid', x, fun h => ?_⟩
+    pow_three_of_braid hx2' hy2' hbraid', x, fun h => ?_⟩
   have h' := congrArg (fun g : SU σ n => ((g : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) h
   simp only [Subgroup.coe_mul, Units.val_mul, hxmat, hymat] at h'
   rw [hxyx, ← mul_assoc, hx2, one_mul] at h'

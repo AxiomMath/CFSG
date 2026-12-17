@@ -10,12 +10,12 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.J4CountSound
 public import CFSG.Quasithin.H13.J4CentralizerBase
 public import CFSG.Sporadic.J4.QT2AGen
-public import CFSG.Sporadic.J4.QT2LocScanCheckBase
-public import CFSG.Sporadic.J4.QT2LocX0KCheckBase
 public import CFSG.Sporadic.J4.QT2LocX0NMainBase
 public import CFSG.Sporadic.J4.Struct.FixCount
 public import CFSG.Sporadic.Schreier.J4SNoCompCoverBase
 public import Certificates.Kernel.J4Count.HOrderBase
+public meta import CFSG.Sporadic.J4.QT2LocX0KNative
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -93,10 +93,6 @@ theorem q1_toVec : CFSG.Sporadic.J4.QT2.x0Q1.toVec = toVecD 112 Q1N := by
   funext j
   rw [toVecD_apply, Native.V2.toVec_apply, ← Native.V2.testBit_toNat _ (by omega), x0Q1_toNat]
 
-theorem zmod_ite_inj {b b' : Bool} (h : (if b then 1 else 0 : ZMod 2) = if b' then 1 else 0) :
-    b = b' := by
-  cases b <;> cases b' <;> first | rfl | exact absurd h (by decide)
-
 theorem toVecD_eq_iff (x y : ℕ) : toVecD 112 x = toVecD 112 y ↔ x % 2 ^ 112 = y % 2 ^ 112 := by
   constructor
   · intro h
@@ -106,7 +102,7 @@ theorem toVecD_eq_iff (x y : ℕ) : toVecD 112 x = toVecD 112 y ↔ x % 2 ^ 112 
     by_cases hj : j < 112
     · have e := congrFun h ⟨j, hj⟩
       rw [toVecD_apply, toVecD_apply] at e
-      rw [zmod_ite_inj e]
+      rw [CFSG.GF2Type.Smith1979.GammaU.StepA.ite_inj e]
     · simp [hj]
   · intro h
     funext j

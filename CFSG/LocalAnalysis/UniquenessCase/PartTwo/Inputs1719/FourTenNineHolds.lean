@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsA6Mod
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourTenBasic
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourTenNineModels
 public import CFSG.Adapters.StatedPSLTwoNine
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -56,12 +57,12 @@ theorem fourTenNine_holds : FourTenNine := by
     · have hQ : Nat.card Q = 360 := by
         rw [Nat.card_congr hQB.toEquiv, hB9, card_psl29]
       have hL : L = ⊤ := Subgroup.eq_top_of_card_eq L (by
-        rw [Nat.card_congr e₀.toEquiv, card_alt6, hQ])
+        rw [Nat.card_congr e₀.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hQ])
       exact h.not_small (Or.inr (Or.inl
         (CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv
           ((MulEquiv.subgroupCongr hL).trans Subgroup.topEquiv) h.isL2)))
     · exact h.not_small (Or.inr (Or.inr ⟨hQB.trans eB⟩))
-  · obtain ⟨σ, hσB, hσs⟩ := IsConcreteLE.not_le_iff_exists.mp hs
+  · obtain ⟨σ, hσB, hσs⟩ := not_le_iff_exists_mem_notMem.mp hs
     have hrange : (A6Models.autA6.subtype.comp ι).range = B :=
       MonoidHom.range_comp A6Models.autA6.subtype ι
     have hinj : Function.Injective (A6Models.autA6.subtype.comp ι) :=

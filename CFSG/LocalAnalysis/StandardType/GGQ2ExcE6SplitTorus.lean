@@ -169,10 +169,10 @@ private theorem corootPair_permLattice (β v : Fin Tag.E6.rank → ℤ) :
   unfold corootPair
   have h1 : iform (permLattice (τ := .E6) TwistTag.E6.perm β)
       (permLattice (τ := .E6) TwistTag.E6.perm v) = iform β v := by
-    convert iform_permLattice_e6Rho' β v using 2 <;> rfl
+    convert RankThree.Lattice.iform_permLattice_e6Rho β v using 2 <;> rfl
   have h2 : iform (permLattice (τ := .E6) TwistTag.E6.perm β)
       (permLattice (τ := .E6) TwistTag.E6.perm β) = iform β β := by
-    convert iform_permLattice_e6Rho' β β using 2 <;> rfl
+    convert RankThree.Lattice.iform_permLattice_e6Rho β β using 2 <;> rfl
   rw [h1, h2]
 
 private theorem corootPair_sub_smul {β v w : Fin Tag.E6.rank → ℤ} (hβ : IsRoot .E6 β) (c : ℤ) :
@@ -191,7 +191,7 @@ omit
 private theorem rootChar_sub_smul {b : Fin Tag.E6.rank → Lˣ} {v w : Fin Tag.E6.rank → ℤ}
     (c : ℤ) :
     rootChar b (v - c • w) = rootChar b v * (rootChar b w) ^ (-c) := by
-  rw [rootChar_sub, rootChar_zsmul, zpow_neg]
+  rw [rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg]
 
 omit
   [IsAlgClosed L] in

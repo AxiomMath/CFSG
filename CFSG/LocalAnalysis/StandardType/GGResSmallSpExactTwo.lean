@@ -48,15 +48,8 @@ public import CFSG.Adapters.ClassicalCatalogReverse
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalUnitSC
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
 public import Certificates.Certificate3088
-public import Certificates.Certificate2151
 public import Certificates.Certificate2152
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2158
-public import Certificates.Certificate2161
-public import Certificates.Certificate2162
 public import Certificates.Certificate3008
-public import Certificates.Certificate10010
 public import Certificates.Certificate10011
 public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.LargeExtraspecial.S8CBFCrit
@@ -86,6 +79,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Thm
 public import CFSG.RankThree.PartTwo.Sec21.Item21Late2ProofList
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res12ProofPSL2
 public import CFSG.RankThree.PartTwo.Sec8.Item86ResProofTwo
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.RankThree.PartTwo.KFacts.AutPSp
 
 public section
 
@@ -122,7 +117,7 @@ theorem ggHasLabel_sp62 : GGHasLabel (⟨.C, 3, 1⟩ : LargeEvenLabel)
     refine ⟨by norm_num [StatedLieAdmissible], ZMod 2, inferInstance, inferInstance, by simp, ?_⟩
     exact ⟨(CFSG.Monster.Existence.Compat.statedProjEquivOfBot
       (StatedSp 3 (ZMod 2)) hbot).symm⟩
-  exact ggHasLabel_C_of_statedClassicalModel hmodel
+  exact GGK0LQ.lqRecC_hasLabel_of_model hmodel
 
 theorem ggHasLabel_psp43 : GGHasLabel (⟨.twA, 3, 1⟩ : LargeEvenLabel)
     CFSG.GH74.Exceptional.PSp43 := by
@@ -157,10 +152,10 @@ theorem sp8_order_three_component_labels {s : StatedSp 4 (ZMod 2)}
   rcases hi with hU4 | hSp6 | hA6cat
   · obtain ⟨eBridge⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.bridge_u4two
       (S := S) ⟨i, hU4, ⟨eJ⟩⟩
-    exact Or.inr (Or.inl (ggHasLabel_of_mulEquiv eBridge.symm ggHasLabel_psp43))
+    exact Or.inr (Or.inl (ggTP_hasLabel_of_mulEquiv eBridge.symm ggHasLabel_psp43))
   · obtain ⟨eBridge⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.bridge_sp6two
       (S := S) ⟨i, hSp6, ⟨eJ⟩⟩
-    exact Or.inl (ggHasLabel_of_mulEquiv eBridge.symm ggHasLabel_sp62)
+    exact Or.inl (ggTP_hasLabel_of_mulEquiv eBridge.symm ggHasLabel_sp62)
   · obtain ⟨eJ6⟩ := hA6 ⟨i, hA6cat, ⟨eJ⟩⟩
     have hZ6 : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ := by
       rw [alternatingGroup.center_eq_bot (by norm_num : 4 ≤ Nat.card (Fin 6))]
@@ -446,7 +441,7 @@ theorem rank4_transport_component
         Subgroup.centralizer ({s} : Set ↥L) := by
       apply Subgroup.map_injective L.subtype_injective
       rw [Subgroup.map_subgroupOf_eq_of_le inf_le_left,
-        CFSG.LocalAnalysis.ComponentInitial.map_subtype_centralizer_singleton]
+        map_subtype_centralizer]
     rw [h2] at h1
     exact (CFSG.Assembly.isComponentOf_iff_open).1 h1
   have hperf : commutator ↥L = ⊤ := hH.2.2.1.1.1
@@ -482,7 +477,7 @@ theorem rank4_transport_component
         ((CFSG.Assembly.isComponentOf_iff_open).2 hJcompL) eL.toMonoidHom eL.injective
     have hmap : (Subgroup.centralizer ({s} : Set ↥L)).map eL.toMonoidHom =
         Subgroup.centralizer ({s'} : Set (StatedSp 4 (GaloisField 2 1))) := by
-      rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv]
+      rw [Walter.map_centralizer_singleton_mulEquiv]
     rw [hmap] at hJ''
     exact (CFSG.Assembly.isComponentOf_iff_open).1 hJ''
   have hs'3 : s' ^ 3 = 1 := by
@@ -543,7 +538,7 @@ theorem ggResSmallSpFour_component_labels
       ((CFSG.Assembly.isComponentOf_iff_open).2 hJ₀) eSp.toMonoidHom eSp.injective
     have hmap : (Subgroup.centralizer ({s₀} : Set (StatedSp 4 (GaloisField 2 1)))).map
         eSp.toMonoidHom = Subgroup.centralizer ({s} : Set (StatedSp 4 (ZMod 2))) := by
-      rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv]
+      rw [Walter.map_centralizer_singleton_mulEquiv]
     rw [hmap] at h
     exact (CFSG.Assembly.isComponentOf_iff_open).1 h
   have hlabJ' := sp8_order_three_component_labels hs3 hs1 hJ'
@@ -553,16 +548,16 @@ theorem ggResSmallSpFour_component_labels
     QuotientGroup.congr _ _ eJJ' (Subgroup.map_center_eq eJJ')
   refine ⟨s, J', hs3, hs1, hJ', ⟨eJJ'⟩, ?_⟩
   rcases hlabJ' with h | h | h
-  · exact Or.inl (ggHasLabel_of_mulEquiv eQ.symm h)
-  · exact Or.inr (Or.inl (ggHasLabel_of_mulEquiv eQ.symm h))
-  · exact Or.inr (Or.inr (ggHasLabel_of_mulEquiv eQ.symm h))
+  · exact Or.inl (ggTP_hasLabel_of_mulEquiv eQ.symm h)
+  · exact Or.inr (Or.inl (ggTP_hasLabel_of_mulEquiv eQ.symm h))
+  · exact Or.inr (Or.inr (ggTP_hasLabel_of_mulEquiv eQ.symm h))
 
 
 
 theorem ggWeylTypeData_B4 :
     GGWeylTypeData 4 384 2 := by
   have hM : CFSG.StandardType.GGIsWeylMatrix (CoxeterMatrix.B 4) :=
-    CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_B 4 (by norm_num)
+    TypeBDatum.tbT_isWeyl_B 4 (by norm_num)
   have hdata := CFSG.StandardType.ggWeylTypeData_of_isWeylMatrix hM
   simpa [Nat.card_eq_fintype_card, ggCoxeterB_card 4 (by norm_num),
     ggCoxeterB_center 4 (by norm_num), Nat.factorial] using hdata
@@ -1142,7 +1137,7 @@ theorem nonempty_alt6_of_B2der_transport
       (Subgroup.map_center_eq eJ)
   have hB2' : GGHasLabel (⟨.B2der, 0, 1⟩ : LargeEvenLabel)
       (↥J' ⧸ Subgroup.center ↥J') :=
-    ggHasLabel_of_mulEquiv eQ hB2
+    ggTP_hasLabel_of_mulEquiv eQ hB2
   obtain ⟨eQ6⟩ := ggB2der_label_iso_A6 hB2'
   obtain ⟨-, hA6cat⟩ := CFSG.LocalAnalysis.GLTheoremA.HSubT.sp8_comp
     CFSG.LocalAnalysis.GLTheoremA.HSubT.guBlockFacts_holds hs3 hs1 hcomp
@@ -1376,8 +1371,8 @@ theorem ggResSmallSpFour_J_innerOn
   have hRlabel : GGHasLabel (⟨.C, 3, 1⟩ : LargeEvenLabel) R ∨
       GGHasLabel (⟨.twA, 3, 1⟩ : LargeEvenLabel) R := by
     rcases hLabel with h | h
-    · exact Or.inl (ggHasLabel_of_mulEquiv θ h)
-    · exact Or.inr (ggHasLabel_of_mulEquiv θ h)
+    · exact Or.inl (ggTP_hasLabel_of_mulEquiv θ h)
+    · exact Or.inr (ggTP_hasLabel_of_mulEquiv θ h)
   have hInner : ∀ φ ∈ I, φ ^ 3 = 1 → ∃ r : R, φ = MulAut.conj r :=
     fun φ _ hφ3 => ggResSmallSpFour_J_innerAut_of_hasLabel hRlabel hφ3
   refine ggResSmallSpFour_J_innerOn_of_marking hP.1 ?_ hH.1.2.1.2.1.2 hP.2 hInner

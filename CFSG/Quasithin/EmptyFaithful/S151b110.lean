@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151bW3Five
 public import CFSG.Quasithin.EmptyFaithful.S151b13Six
 public import CFSG.Quasithin.EmptyFaithful.S151Dual
 public import CFSG.Quasithin.EmptyFaithful.S15113
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -99,7 +100,7 @@ theorem normal_two_subgroup_eq_bot151b {W : Type*} [CommGroup W] [Finite W]
     {X : Subgroup (MulAut W)} (hO2 : pCoreOf 2 X = ⊥) :
     ∀ N : Subgroup ↥X, N.Normal → IsPGroup 2 N → N = ⊥ := by
   intro N hN hNp
-  have hle : N ≤ CFSG.Open.pCore 2 ↥X := le_pCore_open151b hN hNp
+  have hle : N ≤ CFSG.Open.pCore 2 ↥X := SteinbergCC.le_pCore_of_normal_of_isPGroup hN hNp
   have hbot : CFSG.Open.pCore 2 ↥X = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).mp hO2
   exact le_bot_iff.mp (hbot ▸ hle)

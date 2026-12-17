@@ -17,23 +17,6 @@ section Generic
 
 variable {G H : Type} [Group G] [Group H]
 
-theorem burnsideF429_oTwoRes_map_eq (φ : G →* H) (hφ : Function.Injective φ) (P : Subgroup G) :
-    oTwoRes (P.map φ) = (oTwoRes P).map φ := by
-  refine le_antisymm ?_ (burnsideF429_oTwoRes_map_le φ P)
-  unfold oTwoRes
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨x, hx, rfl⟩, m, hm, hxm⟩
-  refine ⟨x, Subgroup.subset_closure ⟨hx, m, hm, ?_⟩, rfl⟩
-  apply hφ
-  rw [map_pow, hxm, map_one]
-
-theorem burnsideF429_pCoreOf_eq_self {p : ℕ} {Y : Subgroup G} (hY : IsPGroup p Y) :
-    pCoreOf p Y = Y := by
-  refine le_antisymm (CFSG.LieType.BorelTits.pCoreOf_le p Y) fun y hy => ?_
-  have htop : (⊤ : Subgroup Y) ≤ CFSG.Open.pCore p Y :=
-    CFSG.LieType.BorelTits.le_pCore p Subgroup.normal_top (hY.of_equiv Subgroup.topEquiv.symm)
-  exact ⟨⟨y, hy⟩, htop (Subgroup.mem_top _), rfl⟩
-
 end Generic
 
 section SpTwo
@@ -332,14 +315,14 @@ theorem burnsideF429_s_model :
     ((Q2 F 0 ⊓ Q2 F 1) ⊓ oTwoRes (Q2 F 0)) ⊔ ((Q2 F 0 ⊓ Q2 F 1) ⊓ oTwoRes (Q2 F 1)) with hX
   have xu1 : u1 ∈ X := Subgroup.mem_sup_left ⟨mu1, by
     rw [fu1]
-    exact Subgroup.mul_mem _ (burnsideF429_mem_oTwoRes my1 hodd py1)
-      (burnsideF429_mem_oTwoRes mz1 hodd pz1)⟩
+    exact Subgroup.mul_mem _ (H13.A6.mem_oTwoRes_of_odd my1 hodd py1)
+      (H13.A6.mem_oTwoRes_of_odd mz1 hodd pz1)⟩
   have xu2 : u2 ∈ X := Subgroup.mem_sup_right ⟨mu2, by
     rw [fu2]
-    exact Subgroup.mul_mem _ (burnsideF429_mem_oTwoRes my2 hodd py2)
-      (burnsideF429_mem_oTwoRes mz2 hodd pz2)⟩
-  have hXO : X ≤ oTwoRes ⊤ := sup_le (inf_le_right.trans (burnsideF429_oTwoRes_mono le_top))
-    (inf_le_right.trans (burnsideF429_oTwoRes_mono le_top))
+    exact Subgroup.mul_mem _ (H13.A6.mem_oTwoRes_of_odd my2 hodd py2)
+      (H13.A6.mem_oTwoRes_of_odd mz2 hodd pz2)⟩
+  have hXO : X ≤ oTwoRes ⊤ := sup_le (inf_le_right.trans (burnsideF4j_oTwoRes_mono le_top))
+    (inf_le_right.trans (burnsideF4j_oTwoRes_mono le_top))
   have htO : t ∉ oTwoRes (⊤ : Subgroup (StatedSp 2 F)) := fun h => by
     have := burnsideF429_s_oTwoRes_le_ker hF h
     rw [MonoidHom.mem_ker, ht, burnsideF429_s_χ_t] at this
@@ -449,7 +432,7 @@ theorem burnsideF429_Sp4two_sbar (hyp : HypF_4_4 .Sp4 2 1 Gp M₁ M₂) :
   have hG : Gp = (⊤ : Subgroup (StatedSp 2 K)).map θ := by
     rw [← hrange, MonoidHom.range_eq_map]
   have hO : oTwoRes Gp = (oTwoRes ⊤).map θ := by
-    rw [hG, burnsideF429_oTwoRes_map_eq θ hθ]
+    rw [hG, burnsideF4j_oTwoRes_map θ hθ]
   have hSO : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) ⊓ oTwoRes Gp =
       ((Q2 K 0 ⊓ Q2 K 1) ⊓ oTwoRes ⊤).map θ := by
     rw [hS, hO, ← Subgroup.map_inf_eq _ _ _ hθ]

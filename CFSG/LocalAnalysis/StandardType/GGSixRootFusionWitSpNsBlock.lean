@@ -18,9 +18,6 @@ namespace WitSpNs
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem plane_par (a : Fin n ⊕ Fin n) : plane (par a) = plane a := by
-  rcases a with j | j <;> rfl
-
 @[expose] def blockCoords (n d b : ℕ) : Set (Fin n ⊕ Fin n) :=
   {a | b * d ≤ (plane a : ℕ) ∧ (plane a : ℕ) < (b + 1) * d}
 
@@ -171,7 +168,7 @@ theorem spBlockFixOrSwap_one [Finite K] [CharP K 2] {m : ℕ} (v : StatedSp (m +
   obtain ⟨g, ⟨hc₁, hc₂⟩ | ⟨hc₁, hc₂, hc₃, hc₄⟩⟩ := WitClSp.exists_conj_fix_or_swap v hv
   · exact ⟨g, Or.inl (by rw [h0]; exact WitClSp.mem_suppGroup_compl_of_fix hc₁ hc₂)⟩
   refine ⟨g, Or.inr ?_⟩
-  rw [h0, h1, permSp_blockSwap_inv, mem_suppGroup_iff (WitClSp.parClosed_coords_union 0 1).compl]
+  rw [h0, h1, permSp_blockSwap_inv, mem_suppGroup_iff (ClassicalInvolution.Models.SymplecticPairs.parClosed_union_coords 0 1).compl]
   have hcol : ∀ x, mat _ K (permSp K (blockSwap (m + 1 + 1 + 1) 1)) *ᵥ Pi.single x 1 =
       Pi.single (Sum.map (blockSwap _ 1) (blockSwap _ 1) x) 1 :=
     WitClSp.mat_permSp_mulVec_single _

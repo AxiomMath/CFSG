@@ -150,11 +150,6 @@ theorem centerExp_model_PSU {n k : ℕ} (hf : 1 ≤ f) (hn : 3 ≤ n) (hnq : (n,
   · simp only [modelUniv, lieUniversal, hf, ↓reduceDIte]
   · exact centerExp_unitary hF hn hnq hk
 
-private theorem two_ne_zero_of_ne_two (hp2 : p ≠ 2) : (2 : GaloisField p f) ≠ 0 := by
-  intro h0
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (GaloisField p f) p 2).1 (by exact_mod_cast h0)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 hdvd)
-
 theorem centerExp_model_POmegaOdd {n k : ℕ} (hn : 3 ≤ n) (hp2 : p ≠ 2)
     (hk : Nat.card (GaloisField p f) = 2 ^ k + 1) :
     CenterExp (modelUniv .POmegaOdd n p f hpf.out).K (k + 1) :=

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34DCWitnessA
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieV2
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -21,29 +24,6 @@ theorem wb_key {F : Type} [Field F] (a0 a1 b00 b01 b10 b11 : F) (hB : b00 * b11 
       + (a0 ^ 2 * b00 * b01 + a1 ^ 2 * b10 * b11) * (a0 * a1) * (b00 * b11 + b01 * b10)
       + (a0 * a1) ^ 2 * (b00 * b11 + b01 * b10 + 1) * (b01 * b10)) * two
 
-theorem wb_frob4 {F : Type} [Field F] (hq : Nat.card F = 4) (x : F) : x ^ 4 = x := by
-  by_cases hx : x = 0
-  · simp [hx]
-  · have h3 := CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour.pow_three_eq_one hq hx
-    calc x ^ 4 = x * x ^ 3 := by ring
-      _ = x := by rw [h3, mul_one]
-
-theorem wb_mul_00 {F : Type} [Field F] (A B : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (A * B).1 0 0 = A.1 0 0 * B.1 0 0 + A.1 0 1 * B.1 1 0 := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem wb_mul_01 {F : Type} [Field F] (A B : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (A * B).1 0 1 = A.1 0 0 * B.1 0 1 + A.1 0 1 * B.1 1 1 := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem wb_mul_10 {F : Type} [Field F] (A B : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (A * B).1 1 0 = A.1 1 0 * B.1 0 0 + A.1 1 1 * B.1 1 0 := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem wb_mul_11 {F : Type} [Field F] (A B : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (A * B).1 1 1 = A.1 1 0 * B.1 0 1 + A.1 1 1 * B.1 1 1 := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
 @[expose] def wbAct {F : Type} [Field F] (A : Matrix.SpecialLinearGroup (Fin 2) F) (v : F × F) :
     F × F :=
   (A.1 0 0 * v.1 + A.1 0 1 * v.2, A.1 1 0 * v.1 + A.1 1 1 * v.2)
@@ -61,9 +41,9 @@ theorem wbD_mul {F : Type} [Field F] [CharP F 2] (hq : Nat.card F = 4) (κ : F)
     exact h
   have two : (2 : F) = 0 := CharTwo.two_eq_zero
   have k0 := wb_key (A.1 0 0) (A.1 0 1) (B.1 0 0) (B.1 0 1) (B.1 1 0) (B.1 1 1) hB
-    (wb_frob4 hq _) (wb_frob4 hq _) two
+    (pow_four_eq_self_of_card_four hq _) (pow_four_eq_self_of_card_four hq _) two
   have k1 := wb_key (A.1 1 0) (A.1 1 1) (B.1 0 0) (B.1 0 1) (B.1 1 0) (B.1 1 1) hB
-    (wb_frob4 hq _) (wb_frob4 hq _) two
+    (pow_four_eq_self_of_card_four hq _) (pow_four_eq_self_of_card_four hq _) two
   unfold wbD wbAct
   rw [wb_mul_00, wb_mul_01, wb_mul_10, wb_mul_11]
   refine Prod.ext ?_ ?_

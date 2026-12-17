@@ -2,24 +2,21 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Comp
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.List93IdNot2
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.HDesc
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
-open CFSG.LocalAnalysis.GLTheoremA.List93 (lie2Tags mem_lie2Tags fact2_two_pow_mul)
+open CFSG.LocalAnalysis.GLTheoremA.List93 (lie2Tags mem_lie2Tags)
 open CFSG.SeitzReduction.CrossChar (ordProj_two_eq_of_two)
 open scoped Nat
 
 instance decAdm (t : StatedLieTag) (n p f : ℕ) : Decidable (StatedLieAdmissible t n p f) := by
   unfold StatedLieAdmissible
   cases t <;> infer_instance
-
-theorem tri_ge' {n : ℕ} (hn : 2 ≤ n) : n - 1 ≤ n * (n - 1) / 2 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [Nat.add_sub_cancel, Nat.le_div_iff_mul_le (by norm_num)]
-  nlinarith
 
 theorem bounds_of_adm {t : StatedLieTag} {n f a : ℕ} (hadm : StatedLieAdmissible t n 2 f)
     (h : lieSylowExponent t n * f = a) : n ≤ a + 1 ∧ f ≤ a := by
@@ -209,7 +206,7 @@ theorem ordProj_of_mul_odd {a m Mj : ℕ} (hm : Odd m) (h : Mj = 2 ^ a * m) :
     ordProj[2] Mj = 2 ^ a := by
   subst h
   show 2 ^ (2 ^ a * m).factorization 2 = 2 ^ a
-  rw [fact2_two_pow_mul hm]
+  rw [factorization_two_pow_mul_odd hm]
 
 theorem cls_of_card {a Mj : ℕ} (hMa : ordProj[2] Mj = 2 ^ a) {P : StatedLieTag → ℕ → ℕ → Prop}
     (hb : ∀ t ∈ lie2Tags, ∀ n ≤ a + 1, ∀ f ≤ a, 1 ≤ f → lieSylowExponent t n * f = a →

@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der613
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.IG109
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -14,28 +20,6 @@ open scoped commutatorElement
 section Aux615
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_centralizer [Finite G] {Q : Subgroup G} {g : G} (hg : g ∈ normalizer (Q : Set G)) :
-    g ∈ normalizer ((centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_forall fun c hc => ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro q hq
-  have hq' : g⁻¹ * q * g ∈ Q := by
-    have := (mem_normalizer_iff.mp (inv_mem hg) q).mp hq
-    simpa using this
-  have hcq := Subgroup.mem_centralizer_iff.mp hc _ hq'
-  calc q * (g * c * g⁻¹) = g * ((g⁻¹ * q * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * q * g)) * g⁻¹ := by rw [hcq]
-    _ = g * c * g⁻¹ * q := by group
-
-theorem comm_of_isCyclic {H : Subgroup G} (hH : IsCyclic ↥H) {a b : G} (ha : a ∈ H) (hb : b ∈ H) :
-    a * b = b * a := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥H)
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨a, ha⟩)
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨b, hb⟩)
-  have h : (⟨a, ha⟩ : ↥H) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := by
-    rw [← hm, ← hn, ← zpow_add, ← zpow_add, add_comm]
-  exact congrArg Subtype.val h
 
 end Aux615
 
@@ -50,7 +34,7 @@ theorem lemma6_15_of (h61 : Prop6_1) (h610 : Lemma6_10) (h612 : Lemma6_12) (h613
   have hp2 := hC.p_ne_two
   have hPp : IsPGroup p ↥(Op p M) := isPGroup_Op p hp M
   have hQP : Q ≤ Op p M := hmin.Q_mem.1
-  have hQn : M ≤ normalizer (Q : Set G) := le_normalizer_QP (le_normalizer_Op p M) hmin.Q_mem
+  have hQn : M ≤ normalizer (Q : Set G) := le_normalizer_QP (Thm2.le_normalizer_Op' p M) hmin.Q_mem
   have hzQ : z ∈ normalizer (Q : Set G) := hQn hC.z_mem
   have hexp : ∀ x ∈ Q, x ^ p = 1 := hmin.Q_mem.2.2.1
   have hXQ : X ≤ Q := hmin.X_le
@@ -65,8 +49,8 @@ theorem lemma6_15_of (h61 : Prop6_1) (h610 : Lemma6_10) (h612 : Lemma6_12) (h613
     rw [hZ, Subgroup.card_bot] at this
     exact hp.one_lt.ne this
   have hQP' : ⁅Q, Op p M⁆ ≤ zOf Q := hmin.Q_mem.2.2.2.2.1
-  have hPn : Op p M ≤ normalizer (Q : Set G) := (Op_le p M).trans hQn
-  have hzP : z ∈ normalizer ((Op p M : Subgroup G) : Set G) := le_normalizer_Op p M hC.z_mem
+  have hPn : Op p M ≤ normalizer (Q : Set G) := (Thm2.Op_le' p M).trans hQn
+  have hzP : z ∈ normalizer ((Op p M : Subgroup G) : Set G) := Thm2.le_normalizer_Op' p M hC.z_mem
   have hPQP : Op p M = Q ⊔ (Op p M ⊓ centralizer (Q : Set G)) := by
     apply le_antisymm
     · intro g hg
@@ -78,7 +62,7 @@ theorem lemma6_15_of (h61 : Prop6_1) (h610 : Lemma6_10) (h612 : Lemma6_12) (h613
       exact Subgroup.mul_mem_sup huQ hmem
     · exact sup_le hQP inf_le_left
   have hzP₀ : z ∈ normalizer ((Op p M ⊓ centralizer (Q : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf hzP (mem_normalizer_centralizer hzQ)
+    mem_normalizer_inf_of hzP (mem_normalizer_centralizer_of hzQ)
   have hP₀X : Op p M ⊓ centralizer (Q : Set G) ≤ normalizer (X : Set G) :=
     inf_le_right.trans ((Subgroup.centralizer_le (fun x hx => hXQ hx)).trans
       (Subgroup.centralizer_le_normalizer _))
@@ -98,7 +82,7 @@ theorem lemma6_15_of (h61 : Prop6_1) (h610 : Lemma6_10) (h612 : Lemma6_12) (h613
     have hY0 : ⁅Op p M ⊓ centralizer (Q : Set G), zpowers z⁆ ≠ ⊥ := fun h =>
       hnot (commutator_zpowers_eq_bot_iff.mp h)
     have hYle : ⁅Op p M ⊓ centralizer (Q : Set G), zpowers z⁆ ≤ Op p M ⊓ centralizer (Q : Set G) :=
-      commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzP₀)
+      commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzP₀)
     have hYz : z ∈ normalizer ((⁅Op p M ⊓ centralizer (Q : Set G), zpowers z⁆ : Subgroup G) : Set G) :=
       le_normalizer_commutator_zpowers hzP₀ (mem_Cen_self z)
     have hYc : ⁅⁅Op p M ⊓ centralizer (Q : Set G), zpowers z⁆, zpowers z⁆ =
@@ -123,7 +107,7 @@ theorem lemma6_15_of (h61 : Prop6_1) (h610 : Lemma6_10) (h612 : Lemma6_12) (h613
       rw [h] at this
       exact Subgroup.mem_bot.mp this
     have hvz : z * v = v * z := (Subgroup.mem_centralizer_singleton_iff.mp (hB (hVP₀ hvV))).symm
-    exact hA (zpowers v) (Subgroup.zpowers_le.mpr (hVP₀ hvV)) hv0 (mem_normalizer_zpowers_of_comm hvz)
+    exact hA (zpowers v) (Subgroup.zpowers_le.mpr (hVP₀ hvV)) hv0 (mem_normalizer_zpowers_of_central hvz)
   have hZP : zOf (Op p M) = Op p M ⊓ centralizer (Q : Set G) := by
     apply le_antisymm
     · intro w hw
@@ -137,7 +121,7 @@ theorem lemma6_15_of (h61 : Prop6_1) (h610 : Lemma6_10) (h612 : Lemma6_12) (h613
       have hle : Q ⊔ (Op p M ⊓ centralizer (Q : Set G)) ≤ centralizer ({u} : Set G) := by
         refine sup_le (fun q hq => ?_) (fun a ha => ?_)
         · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hu.2 q hq)
-        · exact Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_isCyclic hcyc ha hu)
+        · exact Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_isCyclic hcyc ha hu)
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle hh')
   rw [hZP]
   exact ⟨hPQP, hcyc, hB⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitTvRat
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,11 +11,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.StandardType.LineU CFSG.StandardType.UnitTB TableB
 
 variable {K : Type} [Field K] {n d : ℕ} {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'}
-
-theorem conj_apply_eq (α : MulAut L') (x : L') :
-    MulAut.conj (α x) = α * MulAut.conj x * α⁻¹ := by
-  refine MulEquiv.ext fun l => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem exists_perm_conj_comm [Finite K] (hM : Model φ) (hK : Nat.card K = (2 ^ n) ^ 2) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ n + 1) (hd : 5 ≤ d) {A : Subgroup (MulAut L')}
@@ -38,7 +34,7 @@ theorem exists_perm_conj_comm [Finite K] (hM : Model φ) (hK : Nat.card K = (2 ^
     exact hb
   have hw : ∀ a ∈ A, MulAut.conj (φ s) * a * (MulAut.conj (φ s))⁻¹ ∈ A := by
     intro a ha
-    rw [hs, conj_apply_eq]
+    rw [hs, conj_apply_mulAut]
     have h2 := conj_perm_mem hM hd3 hAp hsc hdiag σ (hαinv a ha)
     have h3 := (hα _).mp h2
     have e : α * MulAut.conj (φ (permSU hM.field σ)) * α⁻¹ * a *
@@ -57,7 +53,7 @@ theorem exists_perm_conj_comm [Finite K] (hM : Model φ) (hK : Nat.card K = (2 ^
   have e1 : α * (MulAut.conj (φ (permSU hM.field σ)) * a *
       (MulAut.conj (φ (permSU hM.field σ)))⁻¹) * α⁻¹ =
       MulAut.conj (φ s) * (α * a * α⁻¹) * (MulAut.conj (φ s))⁻¹ := by
-    rw [hs, conj_apply_eq]
+    rw [hs, conj_apply_mulAut]
     group
   rw [e1]
   exact heq

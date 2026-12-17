@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T6SylM
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -92,7 +95,7 @@ theorem X₁_faithful (h : T6Ctx N u p) (hR : RCard N p) {x : G} (hx : x ∈ N.X
   rcases hQ with hle | hle
   ·
     have hxK : x ∈ Kker := ⟨X₁_le_K₁ h hx, hxc⟩
-    rcases t2C_zpowers_cases h.ctx.zz (hle hxK) with h1 | h1
+    rcases zpowers_cases h.ctx.zz (hle hxK) with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hx) (z_not_mem_pGroup h hX₁p)
   ·
@@ -209,7 +212,7 @@ theorem Pst_max_U (h : T6Ctx N u p) (hR : RCard N p) {m n : ℕ} (hm : N.q₁ = 
     exact (h.prime.odd_of_ne_two h.p_ne_two).pow
   have hQ'U : ∀ g ∈ t2U N.z u, ∀ k ∈ Q ⊔ (R₂ N p ⊔ N.X₁ ⊔ P₀),
       g * k * g⁻¹ ∈ Q ⊔ (R₂ N p ⊔ N.X₁ ⊔ P₀) := fun g hg =>
-    t6_norm_sup (hQU g hg) (Pst_normU h hP₀F hg)
+    keyRR_fwd (hQU g hg) (Pst_normU h hP₀F hg)
   have hPU : ∀ g ∈ t2U N.z u, ∀ k ∈ R₂ N p ⊔ N.X₁ ⊔ P₀, g * k * g⁻¹ ∈ R₂ N p ⊔ N.X₁ ⊔ P₀ :=
     fun g hg => Pst_normU h hP₀F hg
   have hle : R₂ N p ⊔ N.X₁ ⊔ P₀ ≤ Q ⊔ (R₂ N p ⊔ N.X₁ ⊔ P₀) := le_sup_right

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S7a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,24 +25,13 @@ namespace S3320
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem dih_pow_three_mul : ∀ a b : DihedralGroup 6, a ^ 3 = 1 → b ^ 3 = 1 → (a * b) ^ 3 = 1 := by
-  decide
-
 def dihThree : Subgroup (DihedralGroup 6) where
   carrier := {g | g ^ 3 = 1}
-  mul_mem' := fun {a b} ha hb => dih_pow_three_mul a b ha hb
+  mul_mem' := fun {a b} ha hb => EmptyFaithfulMultiple.L15422.dihedral_six_cube a b ha hb
   one_mem' := one_pow 3
   inv_mem' := fun {a} ha => by
     show a⁻¹ ^ 3 = 1
     rw [inv_pow, show a ^ 3 = 1 from ha, inv_one]
-
-theorem dih_pow_three_of_odd {g : DihedralGroup 6} (h : Odd (orderOf g)) : g ^ 3 = 1 := by
-  have h12 : orderOf g ∣ 3 * 4 := by
-    have := orderOf_dvd_natCard g
-    rwa [DihedralGroup.nat_card] at this
-  have hc : Nat.Coprime (orderOf g) 4 :=
-    Nat.Coprime.pow_right 2 (Nat.coprime_two_right.mpr h)
-  exact orderOf_dvd_iff_pow_eq_one.mp (hc.dvd_of_dvd_mul_right h12)
 
 theorem dih_eq_one {g : DihedralGroup 6} {k : ℕ} (h3 : g ^ 3 = 1) (hk : g ^ 2 ^ k = 1) :
     g = 1 := by
@@ -48,19 +43,6 @@ theorem dih_eq_one {g : DihedralGroup 6} {k : ℕ} (h3 : g ^ 3 = 1) (hk : g ^ 2 
 theorem dvd_three_of_dvd_twelve {n : ℕ} (h : n ∣ 12) (ho : Odd n) : n ∣ 3 := by
   have hc : Nat.Coprime n 4 := Nat.Coprime.pow_right 2 (Nat.coprime_two_right.mpr ho)
   exact hc.dvd_of_dvd_mul_right (show n ∣ 3 * 4 from h)
-
-omit [Finite G] in
-theorem mem_of_odd_of_mem_sup {N S : Subgroup G} (hSN : S ≤ Subgroup.normalizer (N : Set G))
-    (hS2 : IsPGroup 2 S) {y : G} (hy : y ∈ N ⊔ S) (hyo : Odd (orderOf y)) : y ∈ N := by
-  obtain ⟨c, hc, r, hr, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hSN).mp hy
-  obtain ⟨k, hk⟩ := hS2 ⟨r, hr⟩
-  have hk' : r ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨c', hc', ec⟩ := pow_mul_mem hc (hSN hr) (2 ^ k)
-  refine Lem3328.mem_of_pow_odd hyo (by rw [pow_orderOf_eq_one]; exact N.one_mem) (e := k) ?_
-  rw [ec, hk', mul_one]
-  exact hc'
 
 namespace Hyp3320
 
@@ -257,7 +239,7 @@ theorem pCoreOf_X_le (hle : conjClosure X D ⊓ B₀ ≤ pCoreOf 2 (X ⊔ T ⊔ 
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (N := conjClosure X D ⊓ pCoreOf 2 (X ⊔ T ⊔ D)) inf_le_left ?_ ?_ ⟨hqY, hqO⟩
   · intro y hy
-    exact ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hy)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Y_le_B hy))
   · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right
 
@@ -275,7 +257,7 @@ theorem relIndex_normalizer_X (hL2n : FactL2pSylowNorm) (hB : IsB₀ X T D B₀)
     exact inf_le_left
   have hDB : D ≤ X ⊔ T ⊔ D := le_sup_right
   have hDB₀ : D ⊓ B₀ ≤ D ⊓ Subgroup.normalizer (X : Set G) := by
-    refine le_inf inf_le_left (Main3324.le_normalizer_of_conj fun d hd x hx => ?_)
+    refine le_inf inf_le_left (CFSG.le_normalizer_of_conj fun d hd x hx => ?_)
     have key : ∀ y ∈ oTwoUpper X, d * y * d⁻¹ ∈ X := by
       intro y hy
       induction hy using Subgroup.closure_induction with
@@ -298,7 +280,7 @@ theorem relIndex_normalizer_X (hL2n : FactL2pSylowNorm) (hB : IsB₀ X T D B₀)
           have e : d * z * d⁻¹ = (d * z * d⁻¹ * z⁻¹) * z := by group
           rw [e, sup_comm]
           exact Subgroup.mul_mem_sup hc hzX
-        refine mem_of_odd_of_mem_sup (hOT.trans H.hTX)
+        refine Vol2.Ch10.SecD.mem_of_odd_of_mem_sup (hOT.trans H.hTX)
           (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hy ?_
         have := orderOf_injective (MulAut.conj d).toMonoidHom (MulAut.conj d).injective z
         rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
@@ -319,7 +301,7 @@ theorem relIndex_normalizer_X (hL2n : FactL2pSylowNorm) (hB : IsB₀ X T D B₀)
     apply H.hD
     intro d hd
     exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf (r := 2) (X ⊔ T)
-      (ChiefCount.mem_normalizer_sup (hDX hd) (H.h.DN hd))
+      (mem_normalizer_sup' (hDX hd) (H.h.DN hd))
   have hD3 : B₀.relIndex D ∣ 3 := by
     rw [← card_star hDB]
     have hodd : Odd (Nat.card ↥(star (X ⊔ T ⊔ D) B₀ D)) := by

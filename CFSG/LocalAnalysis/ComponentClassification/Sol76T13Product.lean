@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -41,7 +43,7 @@ theorem mem_kStarComponents_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Lemma
   have hOb := h315c G hG N hN K hK b hbK hb2
   have hJCb : J ∈ kStarComponents Cb := ⟨hJ, hJs⟩
   have hJq : IsQuasisimple ↥J := isQuasisimple_of_mem_kStarComponents_of_le hOb hJCb
-  have hJperf : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJ.1 hJ.2
+  have hJperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJ.1 hJ.2
   have hJinv : ∃ x ∈ J, orderOf x = 2 := exists_orderOf_eq_two_of_mem_solomonKStar hJs
   have hJmax : IsSolomonMaximal J := hJs.1
   have hJcomm : ∀ L ∈ kStarComponents N, L ≠ K → ⁅J, L⁆ = ⊥ := by
@@ -92,7 +94,7 @@ theorem mem_kStarComponents_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Lemma
       have hequiv := solomonEquiv_of_not_le_coreActionKernel hv2 hJ hJmax hJv hJLv hKv hJM
       obtain ⟨e⟩ := nonempty_fusionZStar_equiv_of_reflTransGen hequiv.2
       have hKq : IsQuasisimple ↥K := isQuasisimple_of_mem_kStarComponents h315a hG hN hK
-      have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2
+      have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2
       have hKD : K ≤ D := le_iSup₂_of_le K hK le_rfl
       have hOK : oddCoreIn K ≤ centralizer (K : Set G) :=
         ((oddCoreIn_le_of_isTwoComponentIn
@@ -183,7 +185,7 @@ theorem mem_kStarComponents_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Lemma
       ⟨le_inf hJHle hJ.1, CatalogueBPrimeJoin.pComponent_subgroupOf_of_le (le_inf hJHle hJ.1)
         inf_le_right hJ.2⟩
     have hMbM : Mb ≤ M := hMb2.1.trans inf_le_left
-    have hOMb : oddCoreIn Mb ≤ oddCoreIn M := oddCoreIn_le_of_sup_eq hMbM hMbsup
+    have hOMb : oddCoreIn Mb ≤ oddCoreIn M := FooteLit.oddCoreIn_le_of_sup hMbM hMbsup
     have hJMb : ¬ J ≤ coreActionKernel Mb := by
       intro hJMb'
       apply hJM
@@ -197,7 +199,7 @@ theorem mem_kStarComponents_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Lemma
       have hMbN : Mb ≤ normalizer (oddCoreIn M : Set G) :=
         hMbM.trans (le_normalizer_oddCoreIn M)
       have hm' : m ∈ oddCoreIn M ⊔ Mb := by rw [sup_comm, hMbsup]; exact hm
-      obtain ⟨o, ho, m₁, hm₁, rfl⟩ := exists_mul_of_mem_sup_normalizer hMbN hm'
+      obtain ⟨o, ho, m₁, hm₁, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hMbN hm'
       have h1 : m₁⁻¹ * j⁻¹ * m₁ * j ∈ oddCoreIn M :=
         hOMb ((mem_coreActionKernel.mp (hJMb' hj)).2 m₁ hm₁)
       have h2 : j⁻¹ * o * j ∈ oddCoreIn M := by
@@ -233,7 +235,7 @@ theorem mem_kStarComponents_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Lemma
       exact oddCoreIn_inf_le hMbY.1 (mem_inf.mpr ⟨h1, h2⟩)
     have hMbCb : IsTwoComponentIn Mb Cb := hJeq ▸ hJ
     have hMbs : Mb ∈ solomonKStar G := hJeq ▸ hJs
-    have hMperf : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hM.1 hM.2
+    have hMperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hM.1 hM.2
     have hbne : zpowers b ≠ ⊥ := by
       intro h
       rw [zpowers_eq_bot] at h
@@ -248,7 +250,7 @@ theorem mem_kStarComponents_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Lemma
     have hlt : SolomonLt M Mb := by
       refine ⟨hMmem, hMbmem, zpowers b, hU2, hbQ, ?_⟩
       rw [hCzb, hMbL]
-      have hMbperf : ⁅Mb, Mb⁆ = Mb := UnbalancedCorr.commutator_eq_of_isPComponent hMbCb.1 hMbCb.2
+      have hMbperf : ⁅Mb, Mb⁆ = Mb := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMbCb.1 hMbCb.2
       exact isTwoComponentIn_conjClosure_of_not_le hMbCb (le_twoLayerIn_of_isTwoComponentIn hMbCb)
         (not_le_coreActionKernel_of_le le_rfl hMbperf
           (exists_orderOf_eq_two_of_mem_solomonKStar hMbs))

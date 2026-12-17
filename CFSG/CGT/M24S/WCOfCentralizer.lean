@@ -10,14 +10,6 @@ open CFSG.Open CFSG.CGT.Timmesfeld75
 
 variable {G : Type} [Group G]
 
-theorem conjSubgroup_eq_of_mem_normalizer {U : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (U : Set G)) : conjSubgroup g U = U := by
-  ext x
-  rw [mem_conjSubgroup]
-  have hg' : g⁻¹ ∈ Subgroup.normalizer (U : Set G) := inv_mem hg
-  have := (Subgroup.mem_normalizer_iff.1 hg' x)
-  simpa [inv_inv] using this.symm
-
 theorem mem_conjSubgroup_of_le_centralizer {U : Subgroup G}
     (hC : Subgroup.centralizer (U : Set G) ≤ U) {g t : G}
     (hg : conjSubgroup g U ≤ Subgroup.centralizer ({t} : Set G)) :
@@ -70,7 +62,7 @@ theorem isWC_of_centralizer_le {U : Subgroup G} (hU : IsElemAbelian 2 U)
     have hgN : g ∈ Subgroup.normalizer (U : Set G) := by
       have := mul_mem (hN t ht ht1 hc) hn
       simpa using this
-    exact conjSubgroup_eq_of_mem_normalizer hgN
+    exact RankThree.GF2n.Stroth80.sec8_conjSubgroup_eq_of_mem_normalizer hgN
 
 theorem isWC_of_naturalSL {U M : Subgroup G} (hUM : U ≤ M) (hnat : NaturalSL U M 4 1)
     (hU : IsElemAbelian 2 U) (hC : Subgroup.centralizer (U : Set G) ≤ U)

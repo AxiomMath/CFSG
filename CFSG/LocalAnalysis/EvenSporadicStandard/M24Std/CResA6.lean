@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResWeakA6
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH4Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSA6Aut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.ResidueDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,7 +27,7 @@ theorem residue_cA6_of_table
   obtain ⟨φ, hφ, -⟩ := CSide.exists_hom_centralizer h (Sym6.tetE hA) hσs hσA hσk
   obtain ⟨-, -, hP, -⟩ := CSide.exists_sigma_centralizer h (Sym6.tetE hA) hσs hσA hσk
   have hφk : Nat.card φ.ker = 3 := by
-    have c := natCard_eq_of_surjective φ hφ
+    have c := card_eq_mul_card_ker φ hφ
     rw [hP, Nat.card_prod] at c
     have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
       rw [Nat.card_eq_fintype_card]

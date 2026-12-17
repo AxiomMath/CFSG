@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Alternating.PointRadicalFixedCard
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -33,26 +35,12 @@ theorem mem_span_of_forall_orthogonal [FiniteDimensional K V] (hBn : B.Nondegene
   rw [this]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
-theorem Ssp_mul_Ssp (hB : B.IsAlt) {v w w' : V} (hw : B v w = 0) (hw' : B v w' = 0) (c c' : K) :
-    Ssp hB v w c * Ssp hB v w' c' = Ssp hB v (w + w') (c + c' + B w' w) :=
-  Subtype.ext (siegel_mul hB hw hw' c c')
-
-theorem Ssp_conj (hB : B.IsAlt) (g : Gsp B) (v w : V) (c : K) :
-    g * Ssp hB v w c * g⁻¹ = Ssp hB (g.app v) (g.app w) c :=
-  Subtype.ext (siegel_conj hB g.2 v w c)
-
 theorem Ssp_zero (hB : B.IsAlt) (v : V) (c : K) : Ssp hB v 0 c = Tsp hB v c :=
   Subtype.ext (siegel_zero_eq hB v c)
 
 theorem Ssp_smul_left (hB : B.IsAlt) {v w : V} (hw : B v w = 0) (s c : K) :
     Ssp hB (s • v) w c = Ssp hB v (s • w) (s ^ 2 * c) :=
   Subtype.ext (siegel_smul_left hB hw s c)
-
-theorem Tsp_zero (hB : B.IsAlt) (v : V) : Tsp hB v 0 = 1 :=
-  Subtype.ext (symplecticTransvection_zero hB v)
-
-private theorem two_smul_eq_zero [CharP K 2] (x : V) : x + x = 0 := by
-  rw [← two_smul K x, CharTwo.two_eq_zero, zero_smul]
 
 theorem eq_Lsp_of_normalized [FiniteDimensional K V] [Finite K] [CharP K 2] (hB : B.IsAlt)
     (hBn : B.Nondegenerate) (hK : 2 < Nat.card K) {u : V} (hu : u ≠ 0)
@@ -96,7 +84,7 @@ theorem eq_Lsp_of_normalized [FiniteDimensional K V] [Finite K] [CharP K 2] (hB 
     have h3 := S.mul_mem h1 hs₀S
     rw [hs₀eq, Ssp_mul_Ssp hB hwz hw₀] at h3
     have e1 : w₀ + z + w₀ = z := by
-      rw [add_comm w₀ z, add_assoc, two_smul_eq_zero (K := K) w₀, add_zero]
+      rw [add_comm w₀ z, add_assoc, LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := K) w₀, add_zero]
     have e2 : c₀ + c₀ + B w₀ (w₀ + z) = β := by
       rw [CharTwo.add_self_eq_zero, zero_add, map_add, hBflip, zero_add]
     rw [e1, e2] at h3
@@ -109,7 +97,7 @@ theorem eq_Lsp_of_normalized [FiniteDimensional K V] [Finite K] [CharP K 2] (hB 
       have h3 := S.mul_mem (hE (w + z₁) hwz hβ') (hE z₁ hz₁u hz₁)
       rw [Ssp_mul_Ssp hB hwz hz₁u] at h3
       have e1 : w + z₁ + z₁ = w := by
-        rw [add_assoc, two_smul_eq_zero (K := K) z₁, add_zero]
+        rw [add_assoc, LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := K) z₁, add_zero]
       rw [e1] at h3
       exact ⟨_, h3⟩
     · exact ⟨_, hE w hw hβw⟩
@@ -167,7 +155,7 @@ theorem eq_Lsp_of_normalized [FiniteDimensional K V] [Finite K] [CharP K 2] (hB 
   have hprod := S.mul_mem (S.mul_mem e₁ e₂) e₃
   rw [Ssp_mul_Ssp hB hz₁'u hz₂u,
     Ssp_mul_Ssp hB (by rw [map_add, hz₁'u, hz₂u, add_zero]) hz₃u] at hprod
-  have e4 : z₁' + z₂ + (z₁' + z₂) = 0 := two_smul_eq_zero (K := K) _
+  have e4 : z₁' + z₂ + (z₁' + z₂) = 0 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := K) _
   have e5 : 1 + a + B z₂ z₁' + (1 + a) + B (z₁' + z₂) (z₁' + z₂) = B z₂ z₁' := by
     rw [hBflip]
     have : (1 + a + B z₂ z₁' + (1 + a) + 0 : K) = B z₂ z₁' + ((1 + a) + (1 + a)) := by ring
@@ -176,7 +164,7 @@ theorem eq_Lsp_of_normalized [FiniteDimensional K V] [Finite K] [CharP K 2] (hB 
   have hTall : ∀ c, Tsp hB u c ∈ S := by
     intro c
     by_cases hc : c = 0
-    · rw [hc, Tsp_zero]; exact S.one_mem
+    · rw [hc, Symplectic.a2_Tsp_zero]; exact S.one_mem
     · obtain ⟨l, hl⟩ : ∃ l : K, l ^ 2 = c / B z₂ z₁' := by
         obtain ⟨l, hl⟩ : IsSquare (c / B z₂ z₁') :=
           FiniteField.isSquare_of_char_two (ringChar.eq K 2) _

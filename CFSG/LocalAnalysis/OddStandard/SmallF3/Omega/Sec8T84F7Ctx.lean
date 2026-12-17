@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F5Sq
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F5L4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F1Wr
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,50 +15,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma sec8t84_f7_zpowers_eq_one_or {u x : G} (hu : u * u = 1)
-    (hx : x ∈ zpowers u) : x = 1 ∨ x = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hu, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hu, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-private lemma sec8t84_f7_mem_sup_of_le_normalizer {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ a ∈ H, ∃ b ∈ K, a * b = x := by
-  have hconj : ∀ a ∈ H, ∀ b ∈ K, a * b * a⁻¹ ∈ K :=
-    Subgroup.le_normalizer_iff.mp hHK
-  constructor
-  · intro hx
-    let P : Subgroup G :=
-      { carrier := {x | ∃ a ∈ H, ∃ b ∈ K, a * b = x}
-        one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-        mul_mem' := by
-          rintro x y ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-          exact ⟨a * c, H.mul_mem ha hc, (c⁻¹ * b * c) * d,
-            K.mul_mem (by simpa using hconj c⁻¹ (H.inv_mem hc) b hb) hd, by group⟩
-        inv_mem' := by
-          rintro x ⟨a, ha, b, hb, rfl⟩
-          exact ⟨a⁻¹, H.inv_mem ha, a * b⁻¹ * a⁻¹, hconj a ha b⁻¹ (K.inv_mem hb),
-            by group⟩ }
-    have hHP : H ≤ P := fun a ha => ⟨a, ha, 1, K.one_mem, by simp⟩
-    have hKP : K ≤ P := fun b hb => ⟨1, H.one_mem, b, hb, by simp⟩
-    exact _root_.IsConcreteLE.le_iff.mp (sup_le hHP hKP) hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-omit [Finite G] in
-private lemma sec8t84_f7_mem_normalizer_inf {A B : Subgroup G} {x : G}
-    (hA : x ∈ normalizer (A : Set G)) (hB : x ∈ normalizer (B : Set G)) :
-    x ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  simp only [Subgroup.mem_inf]
-  rw [hA y, hB y]
 
 omit [Finite G] in
 private lemma sec8t84_f7_isElemAb2_map_conj {E : Subgroup G} (u : G)
@@ -95,8 +54,8 @@ theorem sec8t84_inv_L_le_T0 (F : Sec8T84Base) {t : G} {L S : Subgroup G} {z g : 
       rwa [h2] at h
   have hzpN : zpowers t ≤ Subgroup.normalizer ((T1 ⊔ T2 : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr htN
-  obtain ⟨a, ha, b, hb, hab⟩ := (sec8t84_f7_mem_sup_of_le_normalizer hzpN).mp hxT
-  rcases sec8t84_f7_zpowers_eq_one_or D.t_sq ha with ha1 | hat
+  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_mul_of_le_normalizer hzpN).mp hxT
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self D.t_sq ha with ha1 | hat
   · rw [← hab, ha1, one_mul]; exact hb
   · have hsb : t * x = b := by
       rw [← hab, hat, ← mul_assoc, D.t_sq, one_mul]
@@ -137,7 +96,7 @@ theorem sec8t84_B_swap (F : Sec8T84Base) (hI : Asc82Step84IK) (hSw : Sec8T84Oute
     sec4_mem_normalizer F.h36 hctx.toSec3SettingLB γ hγcent
   have hγNS : γ ∈ normalizer (S : Set G) := Subgroup.le_normalizer hγS
   have hγN : γ ∈ normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    sec8t84_f7_mem_normalizer_inf hγNS hγNL
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hγNS hγNL
   have hBmap : B.map (MulAut.conj γ).toMonoidHom ≤ S ⊓ L := by
     intro y hy
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hy

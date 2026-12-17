@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Four
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516Tools
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -60,7 +61,7 @@ theorem oddBarConj_mem_range_conj_of_footeFixed {a b : G} {K : Subgroup G}
   obtain ⟨φ, hφ⟩ := exists_congr_oddBarConj_eq hK hb hbK hKb
   obtain ⟨k, hk⟩ := hin
   refine ⟨φ k, ?_⟩
-  rw [← hφ d hdN hdNb hdb, ← hk, FooteLit.MulAut.congr_conj]
+  rw [← hφ d hdN hdNb hdb, ← hk, congr_conj_eq]
 
 @[expose] noncomputable def oddCoreRestriction {D K : Subgroup G} (hDK : D ≤ K) :
     D →* K ⧸ pPrimeCore 2 K :=

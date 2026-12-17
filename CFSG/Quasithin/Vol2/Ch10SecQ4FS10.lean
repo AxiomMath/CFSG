@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch10SecB3A5
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,42 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecF.C10P4F
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_of_mem_sup_of_odd {N O : Subgroup G}
-    (hO : O ≤ Subgroup.normalizer (N : Set G)) (hO2 : IsPGroup 2 O) {x : G} (hx : x ∈ N ⊔ O)
-    (hodd : Odd (orderOf x)) : x ∈ N := by
-  have hx' : x ∈ ((N ⊔ O : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left N O hO] at hx'
-  obtain ⟨n, hn, o, ho, rfl⟩ := Set.mem_mul.mp hx'
-  have key : ∀ k : ℕ, ∃ n' ∈ N, (n * o) ^ k = n' * o ^ k := by
-    intro k
-    induction k with
-    | zero => exact ⟨1, N.one_mem, by simp⟩
-    | succ k ih =>
-      obtain ⟨n', hn', e⟩ := ih
-      have hc : o ^ k * n * (o ^ k)⁻¹ ∈ N :=
-        (Subgroup.mem_normalizer_iff.mp (hO (O.pow_mem ho k)) n).mp hn
-      refine ⟨n' * (o ^ k * n * (o ^ k)⁻¹), N.mul_mem hn' hc, ?_⟩
-      rw [pow_succ, e, pow_succ]
-      group
-  obtain ⟨m, hm⟩ := hO2 ⟨o, ho⟩
-  have hom : o ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-  obtain ⟨n', hn', e⟩ := key (2 ^ m)
-  rw [hom, mul_one] at e
-  have hxN : (n * o) ^ 2 ^ m ∈ N := e ▸ hn'
-  rcases Nat.lt_or_ge 1 (orderOf (n * o)) with h1 | h1
-  · have hcop : Nat.Coprime (2 ^ m) (orderOf (n * o)) :=
-      Nat.Coprime.pow_left _ ((Nat.coprime_two_left).mpr hodd)
-    obtain ⟨u, -, hu⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop h1
-    have e2 : n * o = ((n * o) ^ 2 ^ m) ^ u := by
-      rw [← pow_mul, ← pow_mod_orderOf, hu, pow_one]
-    rw [e2]
-    exact N.pow_mem hxN u
-  · have h1' : orderOf (n * o) = 1 := by
-      have := orderOf_pos (n * o)
-      omega
-    rw [orderOf_eq_one_iff.mp h1']
-    exact N.one_mem
 
 theorem le_of_normal_of_not_le {L N : Subgroup G} (hLp : ⁅L, L⁆ = L)
     {α : ↥L →* alternatingGroup (Fin 5)} (hαs : Function.Surjective α)
@@ -81,7 +47,7 @@ theorem le_of_normal_of_not_le {L N : Subgroup G} (hLp : ⁅L, L⁆ = L)
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hnN) (Subgroup.mem_sup_right hk')
   rw [eq_oTwoUpper_of_perfect hLp]
   refine (Subgroup.closure_le _).mpr fun y hy => ?_
-  exact mem_of_mem_sup_of_odd hON hO2 (hLsup hy.1) hy.2
+  exact CFSG.mem_of_mem_sup_of_odd hON hO2 (hLsup hy.1) hy.2
 
 theorem nine_dvd_card_sup {a b : G} (ha : orderOf a = 3) (hb : orderOf b = 3)
     (hab : a * b = b * a) (hba : b ∉ Subgroup.zpowers a) :
@@ -115,7 +81,7 @@ theorem not_nine_dvd_card {L : Subgroup G} {α : ↥L →* alternatingGroup (Fin
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro h
   have hq : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60 := by
-    rw [← SecB.card_alt5, ← hαk]
+    rw [← card_alternatingGroup_fin_five, ← hαk]
     exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hαs).toEquiv
   have hc := (CFSG.pCore 2 ↥L).card_mul_index
   rw [Subgroup.index, hq] at hc

@@ -195,26 +195,6 @@ theorem ker_coordSum (n : ℕ) : (coordSum n).ker = G6.coreMod n := by
   rw [MonoidHom.mem_ker, G6.mem_coreMod]
   exact ofAdd_eq_one
 
-theorem card_coreMod {n : ℕ} (hn : 1 ≤ n) : Nat.card (G6.coreMod n) = 2 ^ (n - 1) := by
-  have hsurj : Function.Surjective (coordSum n) := by
-    intro c
-    refine ⟨Multiplicative.ofAdd (Pi.single ⟨0, hn⟩ (Multiplicative.toAdd c)), ?_⟩
-    change Multiplicative.ofAdd (∑ i, (Pi.single ⟨0, hn⟩ (Multiplicative.toAdd c) :
-      Fin n → ZMod 2) i) = c
-    rw [Finset.sum_pi_single']
-    simp only [Finset.mem_univ, ↓reduceIte, ofAdd_toAdd]
-  have h := Subgroup.card_ker_mul_card_range (coordSum n)
-  rw [MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, ker_coordSum] at h
-  have h1 : Nat.card (G6.PermMod n) = 2 ^ n := by
-    change Nat.card (Fin n → ZMod 2) = 2 ^ n
-    rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := Nat.card_zmod 2
-  rw [h1, h2] at h
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [pow_succ] at h
-  simp only [add_tsub_cancel_right]
-  omega
-
 theorem allOnes_mem_coreMod_iff (n : ℕ) : G6.allOnes n ∈ G6.coreMod n ↔ Even n := by
   rw [G6.mem_coreMod]
   change ∑ _i : Fin n, (1 : ZMod 2) = 0 ↔ Even n
@@ -261,7 +241,7 @@ theorem card_dn_sec {n : ℕ} (hn : 1 ≤ n) (ε : AltSym) :
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
       ((Subgroup.zpowers (G6.allOnes n) ⊓ G6.coreMod n).subgroupOf (G6.coreMod n))
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv, card_dnZ hn,
-      card_coreMod hn] at h
+      CGT.PushingUpLit.CGT6.nrec_card_coreMod hn] at h
     split_ifs at h ⊢ with he
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := by
         obtain ⟨r, hr⟩ := he
@@ -674,3 +654,133 @@ end Bridge
 end Explicit
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.G11.P3G2
+open CFSG.Open
+open CFSG.Quasithin.Explicit
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem cayleyMul_eq (x y : quasithinZorn K) : cayleyMul x y = quasithinZornMul x y := by
+  simp only [cayleyMul, quasithinZornMul]
+  refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ rfl))
+  · funext i
+    simp [CharTwo.sub_eq_add]
+  · funext i
+    simp
+
+end CFSG.Quasithin.G11.P3G2
+
+namespace CFSG.Quasithin.ASInputs.C10KH
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+open CFSG.Open (quasithinG2 quasithinZorn)
+variable {K : Type} [Field K]
+
+public theorem cayleyPolar_comm (x y : quasithinZorn K) : cayleyPolar x y = cayleyPolar y x := by
+  simp only [cayleyPolar_eq, Fin.sum_univ_three]
+  ring
+
+end CFSG.Quasithin.ASInputs.C10KH
+
+namespace CFSG.Quasithin.ASInputs.C10KH
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+open CFSG.Open (quasithinG2 quasithinZorn)
+variable {K : Type} [Field K]
+
+public theorem cayleyPolar_add_left (x y z : quasithinZorn K) :
+    cayleyPolar (x + y) z = cayleyPolar x z + cayleyPolar y z := by
+  simp only [cayleyPolar_eq, Fin.sum_univ_three, Prod.fst_add, Prod.snd_add, Pi.add_apply]
+  ring
+
+end CFSG.Quasithin.ASInputs.C10KH
+
+namespace CFSG.Quasithin.ASInputs.C10KH
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+open CFSG.Open (quasithinG2 quasithinZorn)
+variable {K : Type} [Field K]
+
+public theorem cayleyPolar_add_right (x y z : quasithinZorn K) :
+    cayleyPolar x (y + z) = cayleyPolar x y + cayleyPolar x z := by
+  simp only [cayleyPolar_eq, Fin.sum_univ_three, Prod.fst_add, Prod.snd_add, Pi.add_apply]
+  ring
+
+end CFSG.Quasithin.ASInputs.C10KH
+
+namespace CFSG.Quasithin.G64
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+variable {F : Type} [Field F]
+
+public theorem cayleyPolar_smul_left (c : F) (x y : quasithinZorn F) :
+    cayleyPolar (c • x) y = c * cayleyPolar x y := by
+  simp only [cayleyPolar_eq, Fin.sum_univ_three, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply,
+    smul_eq_mul]
+  ring
+
+end CFSG.Quasithin.G64
+
+namespace CFSG.Quasithin.JonesParshall
+open Matrix
+open CFSG.Quasithin.Explicit
+variable {F : Type} [Field F]
+
+public theorem spJ_mul_spJ : spJ F * spJ F = 1 := by
+  rw [spJ, fromBlocks_multiply]
+  simp [fromBlocks_one]
+
+end CFSG.Quasithin.JonesParshall
+
+namespace CFSG.Quasithin.B42L2
+
+public theorem symDn_five_ker : (FFModel.symDn 5).ker = ⊥ := by
+  have h := Explicit.card_dnZ (n := 5) (by norm_num)
+  simp only [show ¬ Even 5 from by decide, ↓reduceIte] at h
+  exact Subgroup.eq_bot_of_card_eq _ h
+
+end CFSG.Quasithin.B42L2
+
+namespace CFSG.Quasithin.B5.G2D
+open CFSG.Quasithin
+open CFSG.Open
+open CFSG.Quasithin.Explicit
+variable {V : Type} [CommGroup V] [Finite V]
+
+omit [Finite V] in
+public theorem cayleyTr_add {K : Type} [Field K] (x y : quasithinZorn K) :
+    cayleyTr (x + y) = cayleyTr x + cayleyTr y := by
+  simp only [cayleyTr, Prod.fst_add, Prod.snd_add]
+  ring
+
+end CFSG.Quasithin.B5.G2D
+
+namespace CFSG.Quasithin.B5.G2D
+open CFSG.Quasithin
+open CFSG.Open
+open CFSG.Quasithin.Explicit
+variable {V : Type} [CommGroup V] [Finite V]
+
+omit [Finite V] in
+public theorem cayleyTr_sub {K : Type} [Field K] (x y : quasithinZorn K) :
+    cayleyTr (x - y) = cayleyTr x - cayleyTr y := by
+  simp only [cayleyTr, Prod.fst_sub, Prod.snd_sub]
+  ring
+
+end CFSG.Quasithin.B5.G2D
+
+namespace CFSG.Quasithin.ASInputs.C10KH
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+open CFSG.Open (quasithinG2 quasithinZorn)
+variable {K : Type} [Field K]
+
+public theorem mem_zornO0 {x : Multiplicative (quasithinZorn K)} :
+    x ∈ zornO0 K ↔ cayleyTr (Multiplicative.toAdd x) = 0 :=
+  Iff.rfl
+
+end CFSG.Quasithin.ASInputs.C10KH

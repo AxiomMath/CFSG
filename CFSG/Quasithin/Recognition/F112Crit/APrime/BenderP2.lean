@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.F112Crit.BenderQuot
 public import CFSG.Quasithin.Recognition.GoldschmidtF112TitsBorel
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112SliceSolv
 public import CFSG.Quasithin.SteinbergCDOddResidualTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -151,7 +152,7 @@ theorem benderVertex_P₂ (hR : Hyp111R L1 L2 S) (hS3 : VS3 L1)
       rw [← Subgroup.subgroupOf_sup hL2P hSP, ← hP, Subgroup.subgroupOf_self]
     have hSpg : IsPGroup 2 (S.subgroupOf (P₂ L1 L2 S)) := hR.hyp.h2.pgroup.comap_subtype
     obtain ⟨k, hk⟩ :=
-      CFSG.Quasithin.SteinbergCD.exists_two_pow_mem_of_sup_eq_top hSpg hsup ⟨h, hh⟩
+      exists_pow_mem_of_sup_eq_top hSpg hsup ⟨h, hh⟩
     exact ⟨k, by simpa using Subgroup.mem_subgroupOf.mp hk⟩
 
 theorem conjClosure_P₂ (hR : Hyp111R L1 L2 S) {W : Subgroup G} (hW : W ≤ omegaOneCenterOf S) :
@@ -181,7 +182,7 @@ theorem not_le_centralizer_conjClosure (hR : Hyp111R L1 L2 S) (hS3 : VS3 L1) (hS
     hL2.trans (Subgroup.centralizer_le (le_conjClosure W (P₂ L1 L2 S)))
   have hSW : S ≤ Subgroup.centralizer (W : Set G) := by
     rw [Subgroup.le_centralizer_iff]
-    exact hW.trans ((A4.omegaOneCenterOf_le_centerOf S).trans inf_le_right)
+    exact hW.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S).trans inf_le_right)
   have hSP : S ≤ P₂ L1 L2 S := by
     rw [hP]
     exact le_sup_right
@@ -189,7 +190,7 @@ theorem not_le_centralizer_conjClosure (hR : Hyp111R L1 L2 S) (hS3 : VS3 L1) (hS
     rw [hP]
     exact sup_le hL2W hSW
   have hWP : W ≤ P₂ L1 L2 S :=
-    (hW.trans (A4.omegaOneCenterOf_le_centerOf S)).trans (inf_le_left.trans hSP)
+    (hW.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S)).trans (inf_le_left.trans hSP)
   have hWc : W ≤ centerOf (P₂ L1 L2 S) :=
     le_inf hWP (Subgroup.le_centralizer_iff.mpr hPW)
   rw [hc] at hWc

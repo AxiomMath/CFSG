@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.LayerGNBridge
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.CoreSylow
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeComponentCyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem not_isPSolvable_derivedSeries {p : ℕ} [Fact p.Prime] {N : Type} [Group
     (hN : ¬ CFSG.HallHigman.IsPSolvable p N) (n : ℕ) :
     ¬ CFSG.HallHigman.IsPSolvable p ↥(Subgroup.derivedSeries N n) := fun h =>
   hN (OrdinaryProofs.PSolvableClosure.isPSolvable_of_normal (Subgroup.derivedSeries N n) h
-    (isPSolvable_of_isSolvable' Fact.out (isSolvable_quotient_derivedSeries N n)))
+    (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Fact.out (isSolvable_quotient_derivedSeries N n)))
 
 theorem isPSolvable_of_isPSolvable_map {B : Type} [Group B] [Finite B] (O : Subgroup B)
     [O.Normal] (hO : ¬ 3 ∣ Nat.card O) (Q : Subgroup B)
@@ -66,7 +67,7 @@ theorem isPSolvable_of_isPSolvable_map {B : Type} [Group B] [Finite B] (O : Subg
     rw [Subgroup.card_map_of_injective Q.subtype_injective] at this
     exact h3.trans this
   refine OrdinaryProofs.PSolvableClosure.isPSolvable_of_normal ρ.ker
-    (MsideParabolicEscape.isPSolvable_three_of_coprime
+    (LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.isPSolvable_of_coprime_three
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hker3)) ?_
   exact OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
     (QuotientGroup.quotientKerEquivOfSurjective ρ hρs).symm h
@@ -96,7 +97,7 @@ theorem exists_mem_normalizer_of_isSylowTwoOf {G : Type} [Group G] [Finite G] {X
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPN : P ≤ N := hP.1
   have hPx : P.map (MulAut.conj x).toMonoidHom ≤ N := by
-    rw [← map_conj_eq_of_mem_normalizer' (hXN hx)]
+    rw [← map_conj_eq_self (hXN hx)]
     exact Subgroup.map_mono hPN
   have hcard : Nat.card P = 2 ^ (Nat.card N).factorization 2 := by
     rw [hP.card_eq]

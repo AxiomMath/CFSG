@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
 import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 import CFSG.RankThree.PartOne.K133.KillBasic
 import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,8 +59,8 @@ private theorem simpleCentreless_sz32
   have h25 : 5 ^ 2 ∣ Nat.card A := by
     rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hF]
     norm_num
-  obtain ⟨x, y, hxy⟩ := CFSG.AGLEmbedding.nonabelian_of_simple_of_sq_dvd Nat.prime_five h25
-  have hZ := CFSG.AGLEmbedding.center_bot_of_simple_nonab ⟨x, y, hxy⟩
+  obtain ⟨x, y, hxy⟩ := nonabelian_of_simple_of_sq_dvd Nat.prime_five h25
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨x, y, hxy⟩
   refine ⟨fun N _ => IsSimpleGroup.eq_bot_or_eq_top_of_normal N, fun z hz => ?_, ⟨x, ?_⟩⟩
   · have hz' : z ∈ Subgroup.center A := Subgroup.mem_center_iff.mpr fun g => (hz g).symm
     rwa [hZ, Subgroup.mem_bot] at hz'

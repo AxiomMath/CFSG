@@ -73,9 +73,9 @@ theorem th_e81_9521 :
   have hfin : Finite ↥J :=
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
   obtain ⟨hA, hB, -, -⟩ := KernelThCent.fwd_mats
-  obtain ⟨h1, hJ⟩ := Dce.andB_iff.1 ch17305J
-  obtain ⟨h2, hJ⟩ := Dce.andB_iff.1 hJ
-  obtain ⟨hz, -⟩ := Dce.andB_iff.1 hJ
+  obtain ⟨h1, hJ⟩ := Spec.stAndB.1 ch17305J
+  obtain ⟨h2, hJ⟩ := Spec.stAndB.1 hJ
+  obtain ⟨hz, -⟩ := Spec.stAndB.1 hJ
   have ha : matHom13650 a = pkMat (RB 1) := by
     rw [Nat.eq_of_beq_eq_true h1]
     exact hA

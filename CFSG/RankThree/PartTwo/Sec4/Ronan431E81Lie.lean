@@ -387,7 +387,7 @@ theorem exists_e81_projSp {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} 
     (CFSG.Open.StatedAPI.mapMkEquivStatedProj (StatedSp n K)).symm
   obtain ⟨E, hE, h81⟩ := exists_e81_of_four_le_pRank
     (CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.PLElem.psp_four_le_pRank_three (K := K) hn)
-  exact ⟨E.map e.toMonoidHom, isElemAbelian_map_mulEquiv e hE,
+  exact ⟨E.map e.toMonoidHom, LocalAnalysis.GLTheoremA.KD264Lie.isElemAbelian_three_map e hE,
     by rw [Subgroup.card_map_of_injective e.injective, h81]⟩
 
 end CFSG.RankThree.PartTwo.Sec4.Ronan431E81

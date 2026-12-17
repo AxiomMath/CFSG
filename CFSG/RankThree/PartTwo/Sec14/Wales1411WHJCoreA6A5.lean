@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJCore
 import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJInner
 import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJCoreA5J2
 import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJFactor
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,14 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec14
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo Equiv
 
 namespace Wales1411W.HJProd
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
 
 theorem map_eq_of_a6Cover_a5 {X : Type*} [Group X] [Finite X] {U V : Subgroup X} [hUn : U.Normal]
     [hVn : V.Normal] (hUV : U ⊓ V = ⊥) (hUVt : U ⊔ V = ⊤)
@@ -33,9 +28,9 @@ theorem map_eq_of_a6Cover_a5 {X : Type*} [Group X] [Finite X] {U V : Subgroup X}
   have hNn : N.Normal := hVn.map _ β.surjective
   have hcardN : Nat.card N = 60 := by
     rw [hN, Subgroup.card_map_of_injective β.injective, Nat.card_congr ψ.toEquiv,
-      card_alternatingGroup_five]
+      card_alternatingGroup_fin_five]
   have hcardV : Nat.card V = 60 := by
-    rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_five]
+    rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_fin_five]
   have : IsSimpleGroup ↥N :=
     haveI : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     ((V.equivMapOfInjective β.toMonoidHom β.injective).symm.trans ψ).isSimpleGroup
@@ -99,7 +94,7 @@ theorem map_eq_of_a6Cover_a5 {X : Type*} [Group X] [Finite X] {U V : Subgroup X}
       rw [hcardN', hZ] at this
       norm_num at this
     · have hdvd := Subgroup.card_map_dvd N' q
-      rw [h', Subgroup.card_top, Nat.card_congr χ.toEquiv, card_alternatingGroup_six,
+      rw [h', Subgroup.card_top, Nat.card_congr χ.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six,
         hcardN'] at hdvd
       norm_num at hdvd
   · have hNV : N ≤ V := fun n hn => by

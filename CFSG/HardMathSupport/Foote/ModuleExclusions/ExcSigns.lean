@@ -20,7 +20,7 @@ theorem pinnedX_commute_of_iform_nonneg
     pinnedX τ K α c * pinnedX τ K β d = pinnedX τ K β d * pinnedX τ K α c := by
   have hne' : α ≠ -β := by
     rintro rfl
-    rw [iform_neg_left] at h0
+    rw [Timmesfeld.CrossChar.iform_neg_fst] at h0
     have := iform_self_pos_of_isRoot hβ
     omega
   obtain ⟨-, hmem, -, -, hF⟩ := root_commutator_formula τ hα hβ hne hne'

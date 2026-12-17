@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146Inputs
 public import CFSG.Quasithin.EmptyFaithful.S1421Facts
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -95,30 +98,6 @@ theorem conjClosure_sup_eq_of_normalizes {V A B : Subgroup G}
   have e : b * a * v * (b * a)⁻¹ = b * (a * v * a⁻¹) * b⁻¹ := by group
   rw [e]
   exact h2
-
-omit [Finite G] in
-theorem sign_eq_one_of_odd_orderOf {g : Equiv.Perm (Fin 3)} (h : Odd (orderOf g)) :
-    Equiv.Perm.sign g = 1 := by
-  have h1 : (Equiv.Perm.sign g) ^ orderOf g = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign g) with h2 | h2
-  · exact h2
-  · rw [h2, Odd.neg_one_pow h] at h1; exact absurd h1 (by decide)
-
-theorem perm3_alt_pow : ∀ g h : Equiv.Perm (Fin 3), Equiv.Perm.sign g = 1 →
-    Equiv.Perm.sign h = 1 → h ≠ 1 → ∃ k : Fin 3, h ^ (k : ℕ) = g := by decide
-
-theorem perm3_three_cycle_not_two_group :
-    ∃ c : Equiv.Perm (Fin 3), ∀ k : ℕ, c ^ 2 ^ k ≠ 1 := by
-  refine ⟨Equiv.swap 0 1 * Equiv.swap 1 2, fun k hk => ?_⟩
-  have h3 : (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2) ^ 3 = 1 := by decide
-  have hne : (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2) ≠ 1 := by decide
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord := orderOf_eq_prime h3 hne
-  have hdvd : orderOf (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one hk
-  rw [hord] at hdvd
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
-  omega
 
 open CFSG.LieType.BorelTits in
 theorem le_sup_pCoreOf_of_S3 {X L A Tb : Subgroup G} (hLX : L ≤ X)
@@ -288,7 +267,7 @@ theorem stepB (h9 : Stage1469) (h66 : Stage1466Six) (h661 : Stage1466One)
   have hL_eq : yOfL22 T M = lI T M I ⊔ pCoreOf 2 (yOfL22 T M) := by
     refine le_antisymm ?_ (sup_le hlIL (LieType.BorelTits.pCoreOf_le 2 _))
     refine le_sup_pCoreOf_of_S3 (X := yOfL22 T M ⊔ T) le_sup_left ?_ S.hyp1281.residual
-      (oTwoUpper_oTwoUpper _) hlIL S.facts.sThree (S.hyp.sylow.1.to_le inf_le_left)
+      (S15221.oTwoUpper_idem_eq _) hlIL S.facts.sThree (S.hyp.sylow.1.to_le inf_le_left)
       (inf_le_left.trans le_sup_right) hLT
     exact sup_le Subgroup.le_normalizer (S.hyp.m_max.1.2.trans S.hyp1281.normal)
   have h29 : 2 ^ 9 < Nat.card T :=
@@ -308,7 +287,7 @@ theorem stepB (h9 : Stage1469) (h66 : Stage1466Six) (h661 : Stage1466One)
   have hI₂H : oTwoUpper H₂ ⊔ (T ⊓ I) ≤ H :=
     sup_le ((oTwoUpper_le H₂).trans hH₂H) (inf_le_left.trans hTH)
   have hI₀eq := eq_sup_lI_sup (T := T) (M := M) (A := lI T M I) (B := T ⊓ I)
-    (C := oTwoUpper H₂) (oTwoUpper_oTwoUpper _) hlIL rfl hTI₀
+    (C := oTwoUpper H₂) (S15221.oTwoUpper_idem_eq _) hlIL rfl hTI₀
   have hcent : T ⊓ ((lI T M I ⊔ (T ⊓ I)) ⊔ (oTwoUpper H₂ ⊔ (T ⊓ I))) = tU T u →
       (lI T M I ⊔ (T ⊓ I)) ⊔ (oTwoUpper H₂ ⊔ (T ⊓ I)) ≤ Subgroup.centralizer ({u} : Set G) := by
     intro h

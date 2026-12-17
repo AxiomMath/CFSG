@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -68,7 +70,7 @@ theorem alt_F_ne_A (h23 : Input23_5) (h : Cex127 G m p B M E A N D) (hs : Setup2
       Subgroup.normalizer (barX p N K : Set (↥N ⧸ GLAPPrimeCore p ↥N)) :=
     barX_le_normalizer (inf_le_right.trans hAK)
   have hHp : IsPGroup p ↥(barX p N (E ⊓ A)) :=
-    Lemma129.isPGroup_barX ((A_el h).mono inf_le_right).isPGroup hA0N
+    GLTheoremA.S10.lemma105more_r4_isPGroup_map ((A_el h).mono inf_le_right).isPGroup hA0N
   obtain ⟨κ₀, hκ₀⟩ := exists_implementer (by omega) (by omega) D'.ψ hp hp2 hH hHp
   obtain ⟨i, hi⟩ := alt_orbit_big h23 h hs D' hAK (Or.inl (by rw [hFA'])) κ₀ hκ₀
   have h1 : orbitLen D'.ψ κ₀.range i ≤ Nat.card κ₀.range := orbitLen_le_card D'.ψ κ₀.range i
@@ -76,9 +78,9 @@ theorem alt_F_ne_A (h23 : Input23_5) (h : Cex127 G m p B M E A N D) (hs : Setup2
     Nat.card_le_card_of_surjective _ κ₀.rangeRestrict_surjective
   have h3 : Nat.card (barX p N (E ⊓ A)) = Nat.card (E ⊓ A : Subgroup G) :=
     card_barX_of_isPGroup hp hA0N ((A_el h).mono inf_le_right).isPGroup
-  have hlt : Nat.card (E ⊓ A : Subgroup G) < Nat.card A := card_lt_of_lt' (A0_lt_A h)
+  have hlt : Nat.card (E ⊓ A : Subgroup G) < Nat.card A := SignalizerFunctor.Helpers.subgroup_card_strict_mono (A0_lt_A h)
   have hAcard : Nat.card A = p ^ CFSG.Open.pRank p F := by
-    rw [card_eq_pow_pRank hp (A_el h), hFA']
+    rw [Claims1116.card_eq_pow_pRank' hp (A_el h), hFA']
   omega
 
 theorem alt_Ystruct (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K)
@@ -118,7 +120,7 @@ theorem layer_eq_of_comp (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F
     have hgA' : g ∈ A := (Subgroup.mem_subgroupOf).1 hgA
     have hL'' : L = GLBConj g K := by
       refine glaPComponent_unique hL' (hconjcomp g hgA') ?_
-      rw [barX_gLBConj_eq p hgN K]
+      rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hgN K]
       exact hLg
     rw [hL'']
     exact le_iSup₂_of_le g hgA' le_rfl

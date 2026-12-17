@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KE6.Phi6A2A2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.FieldTheory.KummerExtension
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -382,7 +385,7 @@ theorem phi6_A2A2_case {K : Type} [Field K] [Finite K] [Algebra K Ω] [IsAlgClos
   have : Fact p.Prime := ⟨hp⟩
   have hq0 : ((ℓ ^ f : ℕ) : Ω) = 0 := by
     rw [Nat.cast_pow, CharP.cast_eq_zero, zero_pow (by omega)]
-  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq
+  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq
   have hxp' : x ^ p = 1 := hxp ▸ pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := fun h => by
     rw [h, orderOf_one] at hxp
@@ -422,13 +425,13 @@ theorem phi6_A2A2_case {K : Type} [Field K] [Finite K] [Algebra K Ω] [IsAlgClos
   let E : ↥ψ.range ≃* ↥⁅Y, Y⁆ := (Subgroup.equivMapOfInjective ψ.range F hF).trans
     (MulEquiv.subgroupCongr (by rw [← MonoidHom.range_comp]; exact hrange))
   have hqsP : CFSG.IsQuasisimple ↥⁅Y, Y⁆ :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv E hqs9
+    LocalCores.isQuasisimple_of_mulEquiv E hqs9
   have hidx : ⁅Y, Y⁆.relIndex Y = (ψ.range.subgroupOf (fixSubgroup θ)).index := by
     rw [← hrange, ← hYf, MonoidHom.range_comp, Subgroup.relIndex_map_map_of_injective _ _ hF]
     rfl
   have hHN : torusGroup Tag.E6 Ω ≤
       Subgroup.normalizer (rootSpan Tag.E6 Ω (torusRootKernel x) : Set (ModGL Tag.E6 Ω)) :=
-    CFSG.RankThree.Classical2.torusGroup_le_normalizer_rootSpan fun α hα => hα.1
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.torusGroup_le_normalizer_rootSpan_e6 fun α hα => hα.1
   have hkeyP : ∀ {h z : ModGL Tag.E6 Ω}, h ∈ torusGroup Tag.E6 Ω →
       z ∈ rootSpan Tag.E6 Ω (torusRootKernel x) →
       (∀ u ∈ ⁅Y, Y⁆, h * z * u = u * (h * z)) →
@@ -498,7 +501,7 @@ theorem phi6_A2A2_case {K : Type} [Field K] [Finite K] [Algebra K Ω] [IsAlgClos
         _ = g * (h * z) := by group
   have hfinψ : Finite ↥ψ.range :=
     Finite.of_injective (Subgroup.inclusion hψfix) (Subgroup.inclusion_injective hψfix)
-  refine ⟨Finite.of_equiv _ E.toEquiv, hqsP, (natCard_center_eq_of_mulEquiv E.symm).trans
+  refine ⟨Finite.of_equiv _ E.toEquiv, hqsP, (card_center_congr E.symm).trans
     hcardcenter9, fun a ha b hb => ?_, ?_, ?_, ?_⟩
   · have h := Subgroup.commutator_mem_commutator ha hb
     rwa [commutatorElement_def] at h

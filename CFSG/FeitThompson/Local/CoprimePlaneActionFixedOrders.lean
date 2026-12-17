@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Local.SubgroupIndicatorElementaryPlane
 import CFSG.FeitThompson.Foundations.AbelianSolvable
 import CFSG.FeitThompson.Local.WielandtFixedPointOrderSolvable
 import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -23,13 +24,6 @@ theorem fixedPoints_comp_subtype_bot (ρ : A →* MulAut K) :
   subst hb
   simp
 
-theorem fixedPoints_comp_subtype_top (ρ : A →* MulAut K) :
-    FixedPoints.subgroup (ρ.comp (⊤ : Subgroup A).subtype).range K
-      = FixedPoints.subgroup ρ.range K := by
-  ext v
-  rw [mem_fixedPoints_comp_subtype_iff, mem_fixedPoints_range_iff ρ]
-  exact ⟨fun h a => h a (Subgroup.mem_top a), fun h b _ => h b⟩
-
 theorem natCard_mul_natCard_fixedPoints_pow_eq_finprod (hp : p.Prime) (hcard : Nat.card A = p ^ 2)
     (hexp : ∀ a : A, a ^ p = 1) [Finite K] [Group.IsSolvable K] (ρ : A →* MulAut K)
     (hpK : ¬ p ∣ Nat.card K) :
@@ -41,7 +35,7 @@ theorem natCard_mul_natCard_fixedPoints_pow_eq_finprod (hp : p.Prime) (hcard : N
   have hAft : Fintype (Subgroup A) := Fintype.ofFinite _
   have hfact : Fact p.Prime := ⟨hp⟩
   have hcomm : IsMulCommutative A := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := p) hcard
-  have hsolvA : Group.IsSolvable A := isSolvable_of_isMulCommutative
+  have hsolvA : Group.IsSolvable A := Group.instIsSolvableOfIsMulCommutative
   have hcop : (Nat.card A).Coprime (Nat.card K) := by
     rw [hcard]
     exact Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).2 hpK)
@@ -49,7 +43,7 @@ theorem natCard_mul_natCard_fixedPoints_pow_eq_finprod (hp : p.Prime) (hcard : N
   set C : Subgroup A → ℕ :=
     fun B => Nat.card (FixedPoints.subgroup (ρ.comp B.subtype).range K) with hC
   have hCtop : C ⊤ = Nat.card (FixedPoints.subgroup ρ.range K) := by
-    rw [hC]; simp only [fixedPoints_comp_subtype_top]
+    rw [hC]; simp only [fixedPoints_comp_top_subtype]
   have hCbot : C ⊥ = Nat.card K := by
     rw [hC]; simp only [fixedPoints_comp_subtype_bot, Subgroup.card_top]
   set m : Subgroup A → ℕ :=

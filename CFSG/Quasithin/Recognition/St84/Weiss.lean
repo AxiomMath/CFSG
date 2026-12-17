@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1Arc
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec3SixLoc
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -1511,9 +1512,6 @@ theorem G1_pair_isPGroup (h : Hyp30 Γ G) (_hn : ∀ v, nOf Γ v = 2)
     IsPGroup 2 ↥((G1 (Γ := Γ) (G := G) x) ⊓ (G1 (Γ := Γ) (G := G) y)) :=
   G1_pair_isPGroup_gen h hs hev hs6 T hK hxy
 
-private theorem pCoreOf_isPGroup_ambient (H : Subgroup G) : IsPGroup 2 (pCoreOf 2 H) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := H)).map H.subtype
-
 theorem le_pCoreOf_of_two_normal {X A B : Subgroup G} [Finite A]
     (hX2 : IsPGroup 2 X) (hXA : X ≤ A) (hAn : A ≤ Subgroup.normalizer (X : Set G))
     (hAB : A ≤ B) (hBn : B ≤ Subgroup.normalizer (A : Set G)) :
@@ -1525,7 +1523,7 @@ theorem le_pCoreOf_of_two_normal {X A B : Subgroup G} [Finite A]
     hBn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 A)
   have hO2 : pCoreOf 2 A ≤ pCoreOf 2 B :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hA2B hBnorm
-      (pCoreOf_isPGroup_ambient A)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup A)
   exact hXA'.trans hO2
 
 theorem G1Set_arc_eq_bot_gen (h : Hyp30 Γ G)

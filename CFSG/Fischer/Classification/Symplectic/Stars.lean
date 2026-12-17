@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Fischer.Classification.Symplectic.Config
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -74,7 +78,7 @@ theorem b_eq_one_of_mem_star (hTN : C.TN) (hd : d ∈ C.D) (he : e ∈ C.D) (hde
   · rw [hg]; exact hfd
   · rw [hg]; exact hfe
   · by_contra h0
-    have h0' : C.b f g = 0 := zmod_two_eq_zero_of_ne_one h0
+    have h0' : C.b f g = 0 := eq_zero_of_ne_one h0
     refine hTN f hfD g hgD (d + e) (C.add_mem d hd e he hde) hfg h0' ?_ ?_ (Ne.symm hfde)
       (Ne.symm hgde) ?_
     · rw [C.b_add_left, C.comm d f, hfd, C.comm e f, hfe, zmod_two_one_add_one]
@@ -195,7 +199,7 @@ theorem exists_eq_add_of_notMem (hTN : C.TN) (hd : d ∈ C.D) (he : e ∈ C.D) (
   obtain ⟨a, ha, hfa⟩ : ∃ a ∈ C.star d e, C.b f a = 1 := by
     by_contra h
     push Not at h
-    have h0 : ∀ a ∈ C.star d e, C.b f a = 0 := fun a ha => zmod_two_eq_zero_of_ne_one (h a ha)
+    have h0 : ∀ a ∈ C.star d e, C.b f a = 0 := fun a ha => eq_zero_of_ne_one (h a ha)
     have hfd : d ≠ f := fun h' => hf (h' ▸ mem_star_left hd)
     obtain ⟨u, hu, hud, huf⟩ := C.exists_common hd hfD hfd
       (by rw [C.comm]; exact h0 d (mem_star_left hd))
@@ -500,7 +504,7 @@ theorem card_ne_four [Fintype C.Stars] (hTN : C.TN) : Fintype.card C.Stars ≠ 4
     · rw [hfy, C.b_add_right, C.self_eq_zero, add_zero, C.comm, hxy]
     obtain ⟨h1, h2⟩ := hshare f hf hfx hfy
     rw [C.b_add_right, h1, h2, zmod_two_one_add_one]
-  have hxy' : x = y := zmod_two_eq_of_add_eq_zero hzero
+  have hxy' : x = y := eq_of_add_eq_zero_V hzero
   rcases hxS 2 (hxy' ▸ hy₂) with h | h <;> exact absurd h (by decide)
 
 end Card
@@ -572,19 +576,6 @@ theorem starPerm_eq_swap (hTN : C.TN) (τ : G →* V ≃ₗ[ZMod 2] V)
     hdT with h | h
   · exact hTS (Subtype.ext h)
   · exact hTS' (Subtype.ext h)
-
-theorem isSwap_permCongr_iff {α β : Type*} [DecidableEq α] [DecidableEq β] (e : α ≃ β)
-    (σ : Equiv.Perm α) : (e.permCongr σ).IsSwap ↔ σ.IsSwap := by
-  constructor
-  · rintro ⟨x, y, hxy, h⟩
-    refine ⟨e.symm x, e.symm y, fun h' => hxy (e.symm.injective h'), ?_⟩
-    have : σ = e.symm.permCongr (e.permCongr σ) := by
-      ext a
-      simp [Equiv.permCongr_apply]
-    rw [this, h, Equiv.permCongr_def, Equiv.symm_trans_swap_trans]
-  · rintro ⟨x, y, hxy, rfl⟩
-    exact ⟨e x, e y, fun h' => hxy (e.injective h'), by
-      rw [Equiv.permCongr_def, Equiv.symm_trans_swap_trans]⟩
 
 theorem exists_mulEquiv_perm [Finite V] (hTN : C.TN) (τ : G →* V ≃ₗ[ZMod 2] V)
     (hinj : Function.Injective τ) (hiso : ∀ g u v, C.b (τ g u) (τ g v) = C.b u v)

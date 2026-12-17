@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ29e
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Aut
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -244,7 +246,7 @@ theorem Ls_eq_closure (s : G) :
         rintro _ ⟨y, ⟨hyC, hyo⟩, rfl⟩
         refine Subgroup.subset_closure ⟨?_, ?_⟩
         · exact mul_mem (mul_mem g.2 hyC) (inv_mem g.2)
-        · simpa [MulAut.conj_apply, orderOf_conj_eq] using hyo
+        · simpa [MulAut.conj_apply, Monster.GMS.orderOf_conj_aux] using hyo
       have := hmap ⟨x, hx', rfl⟩
       simpa [MulAut.conj_apply] using this
     refine CFSG.GorensteinWalter.pResidualOf_le_of_quotient_isPGroup (Cen s) N 2 Nat.prime_two
@@ -294,7 +296,7 @@ theorem bel_conj_Ls
           (M.bel : G) * (y * s') * (M.bel : G)⁻¹ := by rw [hs']; group
         _ = (M.bel : G) * (s' * y) * (M.bel : G)⁻¹ := by rw [hyC]
         _ = s * ((M.bel : G) * y * (M.bel : G)⁻¹) := by rw [hs']; group
-    · simpa [MulAut.conj_apply, orderOf_conj_eq] using hyo
+    · simpa [MulAut.conj_apply, Monster.GMS.orderOf_conj_aux] using hyo
   have := hmap ⟨x, hx, rfl⟩
   simpa [MulAut.conj_apply] using this
 
@@ -313,7 +315,7 @@ theorem bel_outer
   have hVLs : ∀ v ∈ ruV M.L, v ∈ Ls s := fun v hv => M.S1_le_Ls hs hs1 (M.V_le_S1 hv)
   have hcL : c ∈ M.L := by
     rw [M.one.eq_normalizer]
-    refine mem_normalizer_of_conj_mem fun v hv => ?_
+    refine A4.mem_normalizer_of_conj_mem fun v hv => ?_
     rw [hcx v (hVLs v hv), mul_inv_cancel_right]
     exact hv
   have hcS : c ∈ ruS M.L :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,28 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G]
-
-theorem m42_closure_pair_zpow {e f : G} (hc : Commute e f) {x : G}
-    (hx : x ∈ Subgroup.closure ({e, f} : Set G)) : ∃ i j : ℤ, x = e ^ i * f ^ j := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨i, j, rfl⟩ := hx
-    obtain ⟨k, l, rfl⟩ := hy
-    refine ⟨i + k, j + l, ?_⟩
-    have h := (hc.zpow_zpow k j).symm.eq
-    calc e ^ i * f ^ j * (e ^ k * f ^ l) = e ^ i * (f ^ j * e ^ k) * f ^ l := by group
-      _ = e ^ i * (e ^ k * f ^ j) * f ^ l := by rw [← h]
-      _ = e ^ (i + k) * f ^ (j + l) := by rw [zpow_add, zpow_add]; group
-  | inv x _ hx =>
-    obtain ⟨i, j, rfl⟩ := hx
-    refine ⟨-i, -j, ?_⟩
-    rw [mul_inv_rev, zpow_neg, zpow_neg]
-    exact ((hc.zpow_zpow i j).inv_inv).eq.symm
 
 variable [Finite G]
 
@@ -123,7 +102,7 @@ theorem m42_cen_eq_of_mem_zpowers {x y : G} (hx : orderOf x = 3) (hy : orderOf y
   have key : ∀ {a b : G}, a ∈ Subgroup.zpowers b → Cen b ≤ Cen a := by
     intro a b hab z hz
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hab
-    exact m42_mem_cen (((show Commute b z from m42_cen_comm hz).zpow_left i).eq)
+    exact m42_mem_cen (((show Commute b z from cen_comm hz).zpow_left i).eq)
   exact le_antisymm (key hyx) (key hxy)
 
 omit [Finite G] in
@@ -134,7 +113,7 @@ theorem m42_map_HCen {H : Subgroup G} {g : G} (hg : g ∈ H) (e : G) :
   constructor
   · rintro ⟨m, ⟨hmH, hme⟩, rfl⟩
     refine ⟨H.mul_mem (H.mul_mem hg hmH) (H.inv_mem hg), ?_⟩
-    have hc : Commute e m := m42_cen_comm hme
+    have hc : Commute e m := cen_comm hme
     refine m42_mem_cen ?_
     have : Commute (g * e * g⁻¹) (g * m * g⁻¹) := by
       have := hc.map (MulAut.conj g)
@@ -142,7 +121,7 @@ theorem m42_map_HCen {H : Subgroup G} {g : G} (hg : g ∈ H) (e : G) :
     exact this.eq
   · rintro ⟨hyH, hye⟩
     refine ⟨g⁻¹ * y * g, ⟨H.mul_mem (H.mul_mem (H.inv_mem hg) hyH) hg, ?_⟩, by simp [mul_assoc]⟩
-    have hc : Commute (g * e * g⁻¹) y := m42_cen_comm hye
+    have hc : Commute (g * e * g⁻¹) y := cen_comm hye
     refine m42_mem_cen ?_
     have := hc.map (MulAut.conj g⁻¹)
     simpa [mul_assoc] using this.eq

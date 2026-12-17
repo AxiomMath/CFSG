@@ -2,51 +2,13 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Props
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
 
 open Subgroup Equiv Equiv.Perm Nat
-
-theorem cycleType_eq_replicate_two {n : ℕ} (π : Perm (Fin n)) (h : π * π = 1) (h1 : π ≠ 1) :
-    ∃ a : ℕ, 1 ≤ a ∧ 2 * a ≤ n ∧ π.cycleType = Multiset.replicate a 2 := by
-  have ho : orderOf π = 2 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact orderOf_eq_prime (by rw [pow_two]; exact h) h1
-  have hmem : ∀ b ∈ π.cycleType, b = 2 := fun b hb =>
-    Nat.le_antisymm (Nat.le_of_dvd (by norm_num) (ho ▸ Equiv.Perm.dvd_of_mem_cycleType hb))
-      (Equiv.Perm.two_le_of_mem_cycleType hb)
-  have hrep := Multiset.eq_replicate_of_mem hmem
-  have hs := Equiv.Perm.sum_cycleType_le π
-  generalize Multiset.card π.cycleType = a at hrep
-  rw [hrep, Multiset.sum_replicate, Fintype.card_fin] at hs
-  refine ⟨a, ?_, by simpa [mul_comm] using hs, hrep⟩
-  rw [Nat.one_le_iff_ne_zero]
-  rintro rfl
-  exact h1 (Equiv.Perm.cycleType_eq_zero.1 hrep)
-
-theorem nat_card_centralizer_perm_two {n a : ℕ} (π : Perm (Fin n)) (ha : 1 ≤ a)
-    (hc : π.cycleType = Multiset.replicate a 2) :
-    Nat.card (centralizer ({π} : Set (Perm (Fin n)))) = (n - 2 * a)! * 2 ^ a * a ! := by
-  rw [Equiv.Perm.nat_card_centralizer, hc, Fintype.card_fin, Multiset.sum_replicate,
-    Multiset.prod_replicate, Multiset.toFinset_replicate]
-  have ha0 : a ≠ 0 := by omega
-  simp [ha0, mul_comm]
-
-theorem exists_odd_mem_centralizer_perm {n : ℕ} (π : Perm (Fin n)) (h : π * π = 1)
-    (h1 : π ≠ 1) :
-    ∃ t ∈ centralizer ({π} : Set (Perm (Fin n))), sign t = -1 := by
-  obtain ⟨x, hx⟩ : ∃ x, π x ≠ x := by
-    by_contra hcon
-    push Not at hcon
-    exact h1 (Equiv.ext hcon)
-  refine ⟨swap x (π x), ?_, Equiv.Perm.sign_swap hx.symm⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_swap_eq_swap_mul]
-  have hpp : π (π x) = x := by
-    have := congrArg (fun f : Perm (Fin n) => f x) h
-    simpa using this
-  rw [hpp, swap_comm]
 
 theorem card_autCentralizer_alt {K : Type} [Group K] (n : ℕ) (hn : 5 ≤ n) (hn6 : n ≠ 6)
     (e : K ≃* alternatingGroup (Fin n)) (τ : MulAut K) (h2 : τ * τ = 1) (h1 : τ ≠ 1) :
@@ -125,9 +87,9 @@ theorem card_autCentralizer_alt {K : Type} [Group K] (n : ℕ) (hn : 5 ≤ n) (h
     exact Fintype.card_units_int
   have hker : Nat.card (centralizer ({π} : Set (Perm (Fin n)))) = Nat.card sg.ker * 2 := by
     rw [← Subgroup.card_mul_index sg.ker, Subgroup.index_ker, hrange, Subgroup.card_top, hunits]
-  obtain ⟨a, ha1, ha2, hc⟩ := cycleType_eq_replicate_two π hsq hne
+  obtain ⟨a, ha1, ha2, hc⟩ := M24Std.KForm.Mod.cycleType_eq_replicate_two' π hsq hne
   refine ⟨a, ha1, ha2, ?_⟩
-  rw [← nat_card_centralizer_perm_two π ha1 hc, hker, hbij]
+  rw [← M24Std.KForm.Mod.nat_card_centralizer_perm_two' π ha1 hc, hker, hbij]
   ring
 
 theorem alt_numeric {m a c : ℕ} (ha : 1 ≤ a) (han : 2 * a ≤ 2 * m)

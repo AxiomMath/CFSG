@@ -124,3 +124,22 @@ theorem exactP1D_of_frameExistsAllD (h52 : Lemma52) (h : FrameExistsAllD p f) :
 end Frames
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.G2D4Models.Twin
+open CFSG.ClassicalInvolution.Asc77
+variable {H : Type} [Group H]
+
+public theorem alphaOf_closure_congr {L L' : Subgroup H} (hL : L = L') {a b b' : H}
+    (ha : a ∈ Subgroup.normalizer (L : Set H)) (hb : b ∈ Subgroup.normalizer (L : Set H))
+    (ha' : a ∈ Subgroup.normalizer (L' : Set H)) (hb' : b' ∈ Subgroup.normalizer (L' : Set H))
+    (hbb : b = b') :
+    alphaOf (Subgroup.closure ({toInducedAutOn L ⟨a, ha⟩, toInducedAutOn L ⟨b, hb⟩} :
+      Set ↥(inducedAutOn L))) = ⊥ ↔
+    alphaOf (Subgroup.closure ({toInducedAutOn L' ⟨a, ha'⟩, toInducedAutOn L' ⟨b', hb'⟩} :
+      Set ↥(inducedAutOn L'))) = ⊥ := by
+  subst hL hbb
+  exact Iff.rfl
+
+end CFSG.ClassicalInvolution.G2D4Models.Twin

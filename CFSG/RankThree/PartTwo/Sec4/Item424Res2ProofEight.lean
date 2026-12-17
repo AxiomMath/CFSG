@@ -32,7 +32,7 @@ theorem census424_of_l39 {X : Type} [Group X] [Finite X]
   set e' := θ.trans (MulAut.conj g⁻¹) with he'
   refine false_of_le_card_eighty_one h.maximal h.card_eq
     (E := (lineSub a₀ b₀).map e'.symm.toMonoidHom)
-    (isElemAbelian_map' _ (isElemAbelian_lineSub a₀ b₀)) ?_ ?_
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_lineSub a₀ b₀)) ?_ ?_
   · intro x hx
     exact ⟨e' x, hle ⟨x, hx, rfl⟩, e'.symm_apply_apply x⟩
   · rw [Subgroup.card_map_of_injective e'.symm.injective, card_lineSub hab, hK9]
@@ -49,7 +49,7 @@ theorem census424_of_u39 {X : Type} [Group X] [Finite X] (e : X ≃* projSU 3 3 
   set e' := θ.trans (MulAut.conj g⁻¹) with he'
   refine false_of_le_card_eighty_one h.maximal h.card_eq
     (E := (lineU (unitaryInvolution_involutive hF) a₀).map e'.symm.toMonoidHom)
-    (isElemAbelian_map' _ (isElemAbelian_lineU a₀)) ?_ ?_
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_lineU a₀)) ?_ ?_
   · intro x hx
     exact ⟨e' x, hle ⟨x, hx, rfl⟩, e'.symm_apply_apply x⟩
   · rw [Subgroup.card_map_of_injective e'.symm.injective]

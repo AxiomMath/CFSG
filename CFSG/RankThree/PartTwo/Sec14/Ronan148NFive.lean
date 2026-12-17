@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKType
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.GroupTheory.SteinbergCEThetaSubnormalDichotomy
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -105,13 +106,6 @@ theorem inf_pPrimeCoreOf_le_theta148 {Y J : Subgroup G} (hJY : J ≤ Y)
     rw [hN, Subgroup.mem_subgroupOf]
     exact hxR
 
-theorem isSolvable_inSubgroup_theta148 (J : Subgroup G) :
-    Group.IsSolvable ↥(inSubgroup (aschbacherSolvableCore 3) J) := by
-  have hs := (solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three).1
-  exact Group.isSolvable_of_surjective
-    (f := ((aschbacherSolvableCore 3 ↥J).equivMapOfInjective J.subtype
-      J.subtype_injective).toMonoidHom) (MulEquiv.surjective _)
-
 section Five
 
 
@@ -158,7 +152,7 @@ theorem step148RankFiveSol_holds : Ronan148M.Step148RankFiveSol := by
     obtain ⟨j, hj, hjz⟩ := hcovX z (Subgroup.mem_inf.mp z.2).1
     exact mem_of_pow_three_pow_eq_one148 hRJ hRc hj hjz (by simpa using congrArg Subtype.val hk)
   have hMJ : inSubgroup perfectResidual (oPrimeResidualOf 3 C) ≤ J :=
-    (Ronan148M.inSubgroup_perfectResidual_le _).trans hOJ
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans hOJ
   have hJq : IsQuasisimple (↥J ⧸ aschbacherSolvableCore 3 ↥J) := by
     set ε := Subgroup.subgroupOfEquivOfLe hJY
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
@@ -167,7 +161,7 @@ theorem step148RankFiveSol_holds : Ronan148M.Step148RankFiveSol := by
   have hle : inSubgroup perfectResidual (oPrimeResidualOf 3 C) ⊓ R ≤
       inSubgroup (aschbacherSolvableCore 3) J :=
     (inf_le_inf_right R hMJ).trans (inf_pPrimeCoreOf_le_theta148 hJY hJq hJ3)
-  have hθs := isSolvable_inSubgroup_theta148 J
+  have hθs := Sec11.isSolvable_inSubgroup_theta J
   exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
 
 theorem step148RankFive_holds :

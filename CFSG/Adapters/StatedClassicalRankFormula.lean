@@ -19,14 +19,7 @@ import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 import CFSG.Fischer.Uniq.CompTau
 import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPOmegaEven
 import CFSG.LieType.Ree.SuzukiSimple
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
 import CFSG.LocalAnalysis.ComponentClassification.BlockFourFactorSupport
@@ -61,7 +54,6 @@ import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -73,12 +65,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -89,12 +78,16 @@ import Certificates.Certificate7
 import Certificates.Certificate8
 import Certificates.Certificate9
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.Open.StatedClassicalModel
 
-open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.OFRC (not_dvd_pow_of_ne)
 
 variable {X : Type} [Group X] [Finite X] {n p f r : ℕ}
 
@@ -105,7 +98,7 @@ theorem pRank_psu_eq (h : StatedClassicalModel X .PSU n p f) (hr : r.Prime) (hr2
   obtain ⟨⟨hp, -, hn, -⟩, K, hfield, hfinite, hK, ⟨e⟩⟩ := h
   let : Field K := hfield
   let : Finite K := hfinite
-  have hpK : ¬ r ∣ p ^ f := not_dvd_pow_of_ne hr hp hrp.symm
+  have hpK : ¬ r ∣ p ^ f := not_dvd_pow hr hp hrp.symm
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hr.one_lt e,
     CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.pRank_statedProj_SU_formula
       (p := r) (ℓ := p) (n := n) (q := p ^ f) hr hr2 hp ⟨f, rfl⟩ (by omega) hK hpK hdiv]
@@ -118,7 +111,7 @@ theorem pRank_psp_eq (h : StatedClassicalModel X .PSp n p f) (hr : r.Prime) (hr2
   obtain ⟨⟨hp, -, hn, -⟩, K, hfield, hfinite, hK, ⟨e⟩⟩ := h
   let : Field K := hfield
   let : Finite K := hfinite
-  have hpK : ¬ r ∣ Nat.card K := hK ▸ not_dvd_pow_of_ne hr hp hrp.symm
+  have hpK : ¬ r ∣ Nat.card K := hK ▸ not_dvd_pow hr hp hrp.symm
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hr.one_lt e,
     CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.pRank_statedProj_Sp_formula
       (p := r) (n := n) hr hr2 hpK,
@@ -132,13 +125,13 @@ theorem pRank_pomegaOdd_eq (h : StatedClassicalModel X .POmegaOdd n p f) (hr : r
   obtain ⟨⟨hp, -, hn, hp2⟩, K, hfield, hfinite, hK, ⟨e⟩⟩ := h
   let : Field K := hfield
   let : Finite K := hfinite
-  have hpK : ¬ r ∣ Nat.card K := hK ▸ not_dvd_pow_of_ne hr hp hrp.symm
+  have hpK : ¬ r ∣ Nat.card K := hK ▸ not_dvd_pow hr hp hrp.symm
   have hodd : Odd (Nat.card K) := by
     rw [hK]
     exact (hp.odd_of_ne_two hp2).pow
   have : Fintype K := Fintype.ofFinite K
   have hF2 : (2 : K) ≠ 0 :=
-    CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.two_ne_zero_of_odd_card_fintype
+    two_ne_zero_of_card_odd
       (by rw [← Nat.card_eq_fintype_card]; exact hodd)
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hr.one_lt e,
     CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.pRank_statedProj_OmegaOdd_formula
@@ -156,7 +149,7 @@ theorem pRank_pomegaPlus_eq (h : StatedClassicalModel X .POmegaPlus n p f) (hr :
   obtain ⟨⟨hp, -, hn⟩, K, hfield, hfinite, hK, ⟨e⟩⟩ := h
   let : Field K := hfield
   let : Finite K := hfinite
-  have hpK : ¬ r ∣ Nat.card K := hK ▸ not_dvd_pow_of_ne hr hp hrp.symm
+  have hpK : ¬ r ∣ Nat.card K := hK ▸ not_dvd_pow hr hp hrp.symm
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hr.one_lt e,
     CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.pRank_statedProj_OmegaPlus_formula
       (p := r) (n := n) hr hr2 hn hpK,
@@ -173,7 +166,7 @@ theorem pRank_pomegaMinus_eq (h : StatedClassicalModel X .POmegaMinus n p f) (hr
   obtain ⟨⟨hp, -, hn⟩, K, hfield, hfinite, hK, b, c, hirr, ⟨e⟩⟩ := h
   let : Field K := hfield
   let : Finite K := hfinite
-  have hpK : ¬ r ∣ Nat.card K := hK ▸ not_dvd_pow_of_ne hr hp hrp.symm
+  have hpK : ¬ r ∣ Nat.card K := hK ▸ not_dvd_pow hr hp hrp.symm
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hr.one_lt e,
     CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.pRank_statedProj_OmegaMinus_formula
       (p := r) (n := n) hr hr2 hn hirr hpK,

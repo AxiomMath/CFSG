@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Model
 import CFSG.LocalAnalysis.StandardType.GGExcFrameNormIso
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OExcThreeE8Trick
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,7 +30,7 @@ theorem frameCoordHom_frameE8_injective :
       TableBExcTwo.frameE8 (x - y) (Pi.single i 1)
     rw [hzero] at h
     simpa using h.symm
-  have hzi : (x - y) i = 0 := TableBExcTwoTB.zmod3_two_mul_eq_zero _ h2
+  have hzi : (x - y) i = 0 := quat_two_mul_eq_zero _ h2
   exact sub_eq_zero.mp hzi
 
 theorem exists_mem_normalizer_frameTorusE8_torusAct (hK : Nat.card K = 2) (w : WeylGroup .E8) :

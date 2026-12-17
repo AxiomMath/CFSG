@@ -4,6 +4,10 @@ public import CFSG.Sporadic.HeldB.InnerClass
 public import CFSG.Sporadic.SmallOddCore.HeLocalCheck
 public import CFSG.Sporadic.SmallOddCore.HeLocalCheck2
 public import CFSG.Sporadic.SmallOddCore.LocalTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Sporadic.OddCore.HLF
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.HLF
 
 public noncomputable section
 
@@ -13,24 +17,6 @@ open Subgroup CFSG CFSG.LocalCores CFSG.Blueprint CFSG.Sporadic.HeldB CFSG.Spora
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four CFSG.Monster.B.Co2
 open CFSG.Monster.B.Co2.Native CFSG.LocalAnalysis.ComponentInitial
 open scoped Pointwise
-
-theorem center_map_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (center G).map e.toMonoidHom = center H := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_center_iff]
-    intro g
-    have := congrArg e (mem_center_iff.1 hx (e.symm g))
-    simpa using this
-  · intro hy
-    refine ⟨e.symm y, mem_center_iff.2 fun g => ?_, by simp⟩
-    have := congrArg e.symm (mem_center_iff.1 hy (e g))
-    simpa using this
-
-theorem card_quotient_center_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (G ⧸ center G) = Nat.card (H ⧸ center H) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (center_map_mulEquiv e)).toEquiv
 
 theorem heInnerGrp0_eq :
     heInnerGrp0 = centralizerIn heP (heGenPerm 0) :=
@@ -136,19 +122,6 @@ theorem heDPerm_mem
         exact absurd hi (List.not_mem_nil)
     exact absurd (hq j i hi) hi9
 
-theorem heD_cert :
-    ClassCert 105 heDGens heDInvs heDEnum 10 heDClassWords heDClassSizes
-    heDOrbits where
-  enum := he_local_D.1
-  words_lt := he_local_classes.2.2.2.2.1
-  rep0 := he_local_classes.2.2.2.2.2
-  orbit := he_local_classes.2.2.1
-  notIn := he_local_classes.2.2.2.1
-  cover := by
-    intro k hk
-    obtain ⟨l, hl, hf⟩ := cover_of_coverAllOK he_local_cover k hk
-    exact ⟨l, by rw [he_local_classes.1] at hl; exact hl, hf⟩
-
 theorem heD_facts :
     (IsSimpleGroup (genGroup 105 heDGens heDPerm) ∧
       ∃ a b : genGroup 105 heDGens heDPerm, a * b ≠ b * a) ∧
@@ -161,8 +134,8 @@ theorem heD_facts :
     rw [heRho0_range, genGroup, closure_le]
     rintro _ ⟨j, -, rfl⟩
     exact heDPerm_mem j
-  refine ⟨isSimpleGroup_of_classCert tabRep_heDGens heD_cert (by norm_num)
-    (by rw [he_local_D.2.1]; norm_num) (by rw [he_local_D.2.1]; exact he_local_sums)
+  refine ⟨isSimpleGroup_of_classCert tabRep_heDGens CertificateChecks.KernelLQT.He4148.d_cert (by norm_num)
+    (by rw [he_local_D.2.1]; norm_num) (by rw [he_local_D.2.1]; exact CertificateChecks.KernelSpor.HeL.sizes_sums)
     ⟨1, by decide⟩, hcard, hle, ?_⟩
   have h := ((genGroup 105 heDGens heDPerm).subgroupOf heRho0.range).card_mul_index
   rw [Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv, hcard, card_heRho0_range] at h
@@ -174,7 +147,7 @@ theorem cti_he_first_involution_local_component_simple_quotient_order
   let e : centralizerIn heP (heGenPerm 0) ≃* heInnerGrp0 :=
     MulEquiv.subgroupCongr heInnerGrp0_eq.symm
   have hB' : IsComponent (B.map e.toMonoidHom) := isComponent_map_mulEquiv e hB
-  rw [card_quotient_center_mulEquiv (B.equivMapOfInjective e.toMonoidHom e.injective)]
+  rw [card_quotient_center_congr (B.equivMapOfInjective e.toMonoidHom e.injective)]
   obtain ⟨⟨hDs, hDnab⟩, hDcard, hDle, hDi⟩ := heD_facts
   have hker : Group.IsSolvable heRho0.rangeRestrict.ker := by
     rw [MonoidHom.ker_rangeRestrict]
@@ -193,12 +166,6 @@ theorem cti_he_first_involution_local_component_simple_quotient_order
     simpa using this
   rw [CFSG.Sporadic.SuzOddCore.card_quotient_center_of_component heRho0.rangeRestrict
     heRho0.rangeRestrict_surjective hker _ hDi hs hnc hB', Nat.card_congr eD.toEquiv, hDcard]
-
-theorem heInnerGrp1_eq :
-    heInnerGrp1 = centralizerIn heP heT1P :=
-  (oddCore_eq_bot_of_restrict heInnerGrp1_le heT1P_mem_grp1 heT1P_ne_one heDelta1_injective
-    heInnerGrp1_stab heT1P_fix heInnerRes1_range (v := 9) (by rw [card_heX1]; norm_num)
-    oddWitness_heX1 (by rw [card_heP_cent1, card_heX1])).1
 
 @[expose] def heRho1 :
     heInnerGrp1 →* Equiv.Perm (Fin 42) :=
@@ -220,15 +187,11 @@ theorem heX_enumerates :
     Enumerates (genGroup 42 heXTabs heInnerSigmaP1) heXEnum.tabs.toList :=
   enumerates_closure (genGroup_hA tabRep_heXTabs) (genGroup_hgens tabRep_heXTabs) he2_X.1
 
-theorem card_heInnerGrp1 :
-    Nat.card heInnerGrp1 = 21504 := by
-  rw [heInnerGrp1_eq, card_heP_cent1]
-
 theorem card_heRho1_ker :
     Nat.card heRho1.ker = 2 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup heRho1.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange heRho1).toEquiv, heRho1_range,
-    heX_enumerates.card, Array.length_toList, he2_X.2.1, card_heInnerGrp1] at h
+    heX_enumerates.card, Array.length_toList, he2_X.2.1, QuasithinUnique.Id2519.HeInner.card_heInnerGrp1] at h
   omega
 
 @[expose] def heRPerm (j : ℕ) : Equiv.Perm (Fin 42) :=
@@ -320,8 +283,8 @@ theorem cti_he_second_involution_centralizers_have_no_components
   · obtain ⟨c, hc, rfl⟩ := h1
     have hmap : (centralizerIn heP (c * heT1P * c⁻¹)).map (MulAut.conj c⁻¹).toMonoidHom =
         heInnerGrp1 := by
-      rw [heInnerGrp1_eq, centralizerIn, centralizerIn, Subgroup.map_inf _ _ _
-        (MulAut.conj c⁻¹).injective, map_conj_self (heP.inv_mem hc), map_conj_centralizer,
+      rw [QuasithinUnique.Id2519.HeInner.heInnerGrp1_eq, centralizerIn, centralizerIn, Subgroup.map_inf _ _ _
+        (MulAut.conj c⁻¹).injective, map_conj_self_of_mem (heP.inv_mem hc), map_conj_centralizer,
         Set.image_singleton, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
         show c⁻¹ * (c * heT1P * c⁻¹) * c⁻¹⁻¹ = heT1P by group]
     let e : centralizerIn heP (c * heT1P * c⁻¹) ≃* heInnerGrp1 :=
@@ -346,13 +309,13 @@ theorem cti_he_involution_local_components_simple_quotient_order
   have hB1 : CFSG.Assembly.IsComponentOf (B.map ι) (centralizerIn heP (ι a)) := by
     have := (isComponentOf_map_iff hι).2 hB
     rwa [map_centralizer_eq_inf hι, hrange, Set.image_singleton] at this
-  rw [card_quotient_center_mulEquiv (B.equivMapOfInjective ι hι)]
+  rw [card_quotient_center_congr (B.equivMapOfInjective ι hι)]
   rcases involution_conj_cases hτP hτ with h0 | h1
   · obtain ⟨c, hc, hca⟩ := h0
     have hmap : (centralizerIn heP (ι a)).map (MulAut.conj c⁻¹).toMonoidHom =
         centralizerIn heP (heGenPerm 0) := by
       rw [hca, centralizerIn, centralizerIn, Subgroup.map_inf _ _ _ (MulAut.conj c⁻¹).injective,
-        map_conj_self (heP.inv_mem hc), map_conj_centralizer, Set.image_singleton,
+        map_conj_self_of_mem (heP.inv_mem hc), map_conj_centralizer, Set.image_singleton,
         MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
         show c⁻¹ * (c * heGenPerm 0 * c⁻¹) * c⁻¹⁻¹ = heGenPerm 0 by group]
     have hfinj : Function.Injective (MulAut.conj c⁻¹).toMonoidHom := (MulAut.conj c⁻¹).injective
@@ -360,11 +323,11 @@ theorem cti_he_involution_local_components_simple_quotient_order
         (centralizerIn heP (heGenPerm 0)) := by
       rw [← hmap]
       exact (isComponentOf_map_iff hfinj).2 hB1
-    rw [card_quotient_center_mulEquiv ((B.map ι).equivMapOfInjective _ hfinj)]
+    rw [card_quotient_center_congr ((B.map ι).equivMapOfInjective _ hfinj)]
     have hB3 := (isComponentOf_iff_isComponent_subgroupOf hB2.1).1 hB2
     have h := cti_he_first_involution_local_component_simple_quotient_order _ hB3
     rw [← h]
-    exact card_quotient_center_mulEquiv (subgroupOfEquivOfLe hB2.1).symm
+    exact card_quotient_center_congr (subgroupOfEquivOfLe hB2.1).symm
   · exfalso
     have hB3 := (isComponentOf_iff_isComponent_subgroupOf hB1.1).1 hB1
     refine cti_he_second_involution_centralizers_have_no_components hτP hτ ?_ _ hB3

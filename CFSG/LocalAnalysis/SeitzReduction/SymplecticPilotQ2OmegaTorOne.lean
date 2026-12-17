@@ -18,25 +18,6 @@ open CFSG.LieType.Steinberg.Sp (blockMat)
 
 variable {K : Type} [Field K]
 
-theorem closure_odd_eq_top_of_isSimpleGroup {M : Type*} [Group M] [IsSimpleGroup M] {y₀ : M}
-    (hy₀ : y₀ ≠ 1) (hodd : Odd (orderOf y₀)) :
-    closure {y : M | Odd (orderOf y)} = ⊤ := by
-  have hconj : Group.conjugatesOfSet {y : M | Odd (orderOf y)} ⊆ {y : M | Odd (orderOf y)} := by
-    intro x hx
-    obtain ⟨a, ha, c, hc⟩ := Group.mem_conjugatesOfSet_iff.1 hx
-    simp only [Set.mem_ofPred_eq] at ha ⊢
-    rwa [← hc.orderOf_eq]
-  have hN : normalClosure {y : M | Odd (orderOf y)} = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (normalClosure {y : M | Odd (orderOf y)})
-      with h | h
-    · exfalso
-      have h0 := subset_normalClosure (show y₀ ∈ {y : M | Odd (orderOf y)} from hodd)
-      rw [h] at h0
-      exact hy₀ ((Subgroup.mem_bot).1 h0)
-    · exact h
-  rw [eq_top_iff, ← hN]
-  exact closure_mono hconj
-
 section Transport
 
 theorem spARep_one_eq_twoCentralElt {N : ℕ} (hN : 2 ≤ N) :

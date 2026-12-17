@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.Orthogonal3.Forms
 public import CFSG.Open.FischerThreeTranspositionMilestoneDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -135,7 +136,7 @@ theorem refl_inv (v : Fin m → ZMod 3) : (refl f v)⁻¹ = refl f v :=
   inv_eq_of_mul_eq_one_right (refl_mul_self v)
 
 theorem refl_smul {c : ZMod 3} (hc : c ≠ 0) (v : Fin m → ZMod 3) : refl f (c • v) = refl f v := by
-  have hcc := mul_self_of_ne_zero hc
+  have hcc := sign_sq hc
   have hn : f (c • v) (c • v) = f v v := by rw [norm_smul, hcc, one_mul]
   by_cases hv : f v v = 1
   · refine gl_ext fun x => ?_
@@ -257,7 +258,7 @@ theorem refl_braid (hf : IsF3Form f) {v w : Fin m → ZMod 3} (hv : f v v = 1) (
   have e2 : refl f w * refl f v * refl f w = refl f (v + f v w • w) := by
     rw [← act_refl hw, ← conj_refl (isIsom_refl hf w), refl_inv]
   rw [e1, e2, ← refl_smul (f := f) hvw (w + f w v • v), smul_add, smul_smul, hf.symm w v,
-    mul_self_of_ne_zero hvw, one_smul, add_comm]
+    sign_sq hvw, one_smul, add_comm]
 
 theorem refl_mul_refl_pow_three (hf : IsF3Form f) {v w : Fin m → ZMod 3} (hv : f v v = 1)
     (hw : f w w = 1) (hvw : f v w ≠ 0) : (refl f v * refl f w) ^ 3 = 1 := by
@@ -336,7 +337,7 @@ theorem conj_refl_add (hf : IsF3Form f) {v w : Fin m → ZMod 3} (hv : f v v = 1
   rw [conj_refl (isIsom_refl hf _), act_refl (norm_add_pair hf hv hw)]
   have : v + f v (v + f v w • w) • (v + f v w • w) = (-f v w) • w := by
     rw [LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right, hv,
-      mul_self_of_ne_zero hvw]
+      sign_sq hvw]
     linear_combination (norm := module) three_eq_zero • (v + f v w • w)
   rw [this, refl_smul (neg_ne_zero.2 hvw)]
 

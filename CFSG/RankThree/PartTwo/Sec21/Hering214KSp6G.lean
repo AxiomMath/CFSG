@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214KSyl27
 public import CFSG.RankThree.PartTwo.Sec12.Item123
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -64,7 +65,7 @@ theorem eInvFour_of_bad_inner (hZ : Subgroup.center Y = ⊥) {Ē Ū : Subgroup (
     (hBad : ∀ u : Y, u * u = 1 → u ≠ 1 → ¬ (u * x = x * u ∧ u * y = y * u)) :
     EInvFour Y Ē := by
   have hconjinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    Item211LieProof.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   set U : Subgroup Y := Ū.comap (MulAut.conj : Y →* MulAut Y) with hU
   have hUcard : Nat.card U = Nat.card Ū := Item211LieProof.card_comap_conj hZ hUrange
   have hmemU : ∀ w : Y, w ∈ U ↔ MulAut.conj w ∈ Ū := fun w => Iff.rfl
@@ -151,7 +152,7 @@ theorem eInvFour_of_bad_inner (hZ : Subgroup.center Y = ⊥) {Ē Ū : Subgroup (
       have h8 : 2 ^ (m + 3) = 8 * 2 ^ m := by ring
       have := Nat.one_le_two_pow (n := m)
       omega
-  exact ⟨U, isElemAbelian_of_comm_exp hUcomm (fun x hx => by rw [pow_two]; exact hUsq x hx),
+  exact ⟨U, LocalAnalysis.GLTheoremA.elemAbelian_of_comm_exp hUcomm (fun x hx => by rw [pow_two]; exact hUsq x hx),
     hU4, hUinv, σ, hσ, w, hwU, hmv⟩
 
 theorem eInvFourFact_of_sylow_dichotomy (hZ : Subgroup.center Y = ⊥)
@@ -317,7 +318,7 @@ theorem eInvFourFact_of_sylow_dichotomy_aut (hZ : Subgroup.center Y = ⊥)
     rw [hKB] at hWinv he
     exact eInvFour_of_conj_four hrange hBiff hWab hW4 hWinv ⟨e, he, w, hw, hne⟩
   · have hconjinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-      Item211LieProof.conj_injective_of_center_eq_bot hZ
+      conj_injective_of_center_bot hZ
     have hmoved : ∀ τ ∈ Ū, τ ≠ 1 → ∃ ε ∈ Ē, ε * τ * ε⁻¹ ≠ τ := by
       intro τ hτ hτ1
       set cg : MulAut Y := MulAut.conj g with hcg

@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34InputsFin
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34V2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Z1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Thm5114
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -154,7 +155,7 @@ theorem hypF81_F4
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (hTV₂ ht) (hD₃V₂ hg)) (Subgroup.inv_mem _ (hTV₂ ht))
   have hLTV₂ : L₂ ⊔ T ≤ Subgroup.normalizer (V₂ : Set G) := sup_le hL₂V₂ hTV₂
   have hV₂L₂ := s.V₂_le_L₂_F4 h5114 hF
-  have hV₂p : IsPGroup 2 V₂ := isPGroup_of_isElemAbelian s.isElemAbelian_V₂
+  have hV₂p : IsPGroup 2 V₂ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' s.isElemAbelian_V₂
   have hV₂O : V₂ ≤ pCoreOf 2 L₂ := le_pCoreOf_of_le_normalizer 2 hV₂L₂ hL₂V₂ hV₂p
   have hV₂O' : V₂ ≤ pCoreOf 2 (L₂ ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 (hV₂L₂.trans le_sup_left) hLTV₂ hV₂p

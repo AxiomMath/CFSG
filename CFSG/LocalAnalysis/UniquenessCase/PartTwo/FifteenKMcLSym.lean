@@ -14,22 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.ComponentClassification.OutcomeLocal
 
-private theorem s15k_mclsym_permAct_allOnes (m : ℕ) (σ : Equiv.Perm (Fin m)) :
-    G6.permAct m σ (G6.allOnes m) = G6.allOnes m := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [G6.permAct_apply]
-  rfl
-
-private theorem s15k_mclsym_allOnes_not_mem_coreMod {m : ℕ} (hm : Odd m) :
-    G6.allOnes m ∉ G6.coreMod m := by
-  intro hmem
-  rw [G6.mem_coreMod] at hmem
-  have h1 : ∑ i : Fin m, Multiplicative.toAdd (G6.allOnes m) i = (m : ZMod 2) := by
-    simp [G6.allOnes]
-  rw [h1, ZMod.natCast_eq_zero_iff_even] at hmem
-  exact (Nat.not_even_iff_odd.2 hm) hmem
-
 private noncomputable def s15k_mclsym_coordEquiv (m : ℕ) :
     ↥(FFModel.symDn m).sec ≃* Multiplicative (sumZero m) where
   toFun x :=
@@ -50,17 +34,6 @@ private theorem s15k_mclsym_coordEquiv_apply (m : ℕ) (x : ↥(FFModel.symDn m)
     s15k_mclsym_coordEquiv m x =
       Multiplicative.ofAdd ⟨Multiplicative.toAdd (x.1 : G6.PermMod m), mem_sumZero.mpr x.2⟩ :=
   rfl
-
-private theorem s15k_mclsym_permAct_mem_ker (m : ℕ) (γ : Equiv.Perm (Fin m))
-    {x : G6.PermMod m}
-    (hx : x ∈ Subgroup.zpowers (G6.allOnes m) ⊓ G6.coreMod m) :
-    G6.permAct m γ x ∈ Subgroup.zpowers (G6.allOnes m) ⊓ G6.coreMod m := by
-  rw [Subgroup.mem_inf] at hx ⊢
-  refine ⟨?_, G6.permAct_mem_coreMod γ hx.2⟩
-  rw [B5FinPerm.mem_zpowers_allOnes_iff] at hx ⊢
-  rcases hx.1 with h1 | h1
-  · exact Or.inl (by rw [h1, map_one])
-  · exact Or.inr (by rw [h1, s15k_mclsym_permAct_allOnes])
 
 theorem s15k_mcl_perm_hom {W : Type} [CommGroup W] {J : Subgroup (MulAut W)} {R : Subgroup W}
     (D : McRep J R) {M : Type} [AddCommGroup M] [Module (ZMod 2) M] (β : D.V ≃ₗ[ZMod 2] M)
@@ -114,7 +87,7 @@ private theorem s15k_mclsym_realizes {W : Type} [CommGroup W] {J : Subgroup (Mul
     rw [Subgroup.mem_bot] at hz ⊢
     rw [hz, map_one]
   · intro γ x hx
-    exact s15k_mclsym_permAct_mem_ker m γ hx
+    exact Quasithin.permAct_mem_ker m γ hx
   · have hker : (FFModel.symDn m).ker.subgroupOf (FFModel.symDn m).sec = q.ker := by
       apply Subgroup.ext
       intro x
@@ -210,11 +183,11 @@ theorem s15k_mcl_sym_odd {W : Type} [CommGroup W] {J : Subgroup (MulAut W)} {R :
       exact Subgroup.mem_inf.mpr ⟨Subgroup.one_mem _, Subgroup.one_mem _⟩
     · intro hx
       obtain ⟨hz, hc⟩ := Subgroup.mem_inf.mp hx
-      have hz' : x.1 = 1 ∨ x.1 = G6.allOnes m := B5FinPerm.mem_zpowers_allOnes_iff.mp hz
+      have hz' : x.1 = 1 ∨ x.1 = G6.allOnes m := H13.A6.L13825.mem_zpowers_allOnes.mp hz
       rcases hz' with hz' | hz'
       · exact Subtype.ext hz'
       · exact absurd (show G6.allOnes m ∈ G6.coreMod m from hz' ▸ hc)
-          (s15k_mclsym_allOnes_not_mem_coreMod hodd)
+          (Ch3z.allOnes_not_mem_core hodd)
   · intro σ x
     let v : G6.PermMod m := x.1
     have hv : v ∈ G6.coreMod m := x.2
@@ -277,13 +250,13 @@ theorem s15k_mcl_sym_even {W : Type} [CommGroup W] {J : Subgroup (MulAut W)} {R 
       have hc' : Multiplicative.toAdd x.1 = fun _ => c := hc
       refine Subgroup.mem_inf.mpr ⟨?_, x.2⟩
       rcases hc2 c with hc0 | hc1
-      · exact B5FinPerm.mem_zpowers_allOnes_iff.mpr (Or.inl (by
+      · exact H13.A6.L13825.mem_zpowers_allOnes.mpr (Or.inl (by
           rw [← ofAdd_toAdd x.1, hc', hc0]; rfl))
-      · exact B5FinPerm.mem_zpowers_allOnes_iff.mpr (Or.inr (by
+      · exact H13.A6.L13825.mem_zpowers_allOnes.mpr (Or.inr (by
           rw [← ofAdd_toAdd x.1, hc', hc1]; rfl))
     · intro hx
       obtain ⟨hz, hc⟩ := Subgroup.mem_inf.mp hx
-      have hz' : x.1 = 1 ∨ x.1 = G6.allOnes m := B5FinPerm.mem_zpowers_allOnes_iff.mp hz
+      have hz' : x.1 = 1 ∨ x.1 = G6.allOnes m := H13.A6.L13825.mem_zpowers_allOnes.mp hz
       have hconst : ∃ c : ZMod 2, Multiplicative.toAdd x.1 = fun _ => c := by
         rcases hz' with hz | hz
         · refine ⟨0, ?_⟩

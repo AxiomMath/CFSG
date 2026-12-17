@@ -46,7 +46,7 @@ theorem embed_layer_eq {M T : Subgroup H} {Lp Li Ut : Subgroup ↥Y} {s : ↥Y} 
     intro Z hZ
     have hZM : Z ≤ M.subgroupOf Y := hperfY Z (Subgroup.isPerfect_iff.1 hZ.isQuasisimple.1)
     have := isCompIn_map_subtype Y hMY hM hTU hZM hZ
-    exact Subgroup.map_le_iff_le_comap.1 (le_layerIn_of_isCompIn this)
+    exact Subgroup.map_le_iff_le_comap.1 (ThmU.IsCompIn.le_layerIn this)
   refine le_antisymm ?_ ?_
   · rw [heq]
     exact map_subtype_conjClosure_le Y hlay
@@ -91,7 +91,7 @@ theorem embed_layer_eq {M T : Subgroup H} {Lp Li Ut : Subgroup ↥Y} {s : ↥Y} 
         have hZc : IsCompIn Z (CH ⊓ Y) := isCompIn_of_le hZ hZD inf_le_left
         have hZt := isCompIn_comap_subtype Y hZY (Ut := Ut) hZc
         have hZn : Z.subgroupOf Y ≤ normalizer (Q : Set ↥Y) :=
-          (le_layerIn_of_isCompIn hZt).trans hQnorm
+          (ThmU.IsCompIn.le_layerIn hZt).trans hQnorm
         intro z hz
         have : (⟨z, hZY hz⟩ : ↥Y) ∈ normalizer (Q : Set ↥Y) := hZn hz
         have := Subgroup.le_normalizer_map (Y.subtype) ⟨⟨z, hZY hz⟩, this, rfl⟩

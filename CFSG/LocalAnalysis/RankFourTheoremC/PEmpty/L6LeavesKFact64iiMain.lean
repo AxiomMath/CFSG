@@ -8,7 +8,6 @@ import CFSG.RankThree.PartOne.S9.Planes.Basic
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalGroups.Symplectic.Simple
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.Chevalley.LangRootArithmetic
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
@@ -65,6 +64,10 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -83,20 +86,20 @@ theorem normalizer_le_of_rank_two {A : Type} [Group A] [Finite A] {p : ℕ} (hp 
     (hT : 2 ≤ Open.pRank p T) : normalizer (T : Set A) ⊓ H ≤ M₀ := by
   obtain ⟨E, hET, hE, hEc⟩ := SU1.exists_isElemAbelian_of_le_pRank hp hT
   have hEB : E ≤ zpowers x ⊔ zpowers z := fun e he =>
-    hΩ e (hTQ (hET he)) ((SU1.isElemAbelian_iff.mp hE).2 e he)
+    hΩ e (hTQ (hET he)) ((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 e he)
   have hEeq : E = zpowers x ⊔ zpowers z :=
     Subgroup.eq_of_le_of_card_ge hEB (by rw [hEc, hBc])
   have hBT : zpowers x ⊔ zpowers z ≤ T := hEeq ▸ hET
   intro g hg
-  have hzB : z ∈ zpowers x ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+  have hzB : z ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
   have hgz : g * z * g⁻¹ ∈ zpowers x ⊔ zpowers z := by
     refine hΩ _ (hTQ ((mem_normalizer_iff.mp hg.1 z).mp (hBT hzB))) ?_
     rw [conj_pow]
-    have : z ^ p = 1 := (SU1.isElemAbelian_iff.mp (hEeq ▸ hE)).2 z hzB
+    have : z ^ p = 1 := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (hEeq ▸ hE)).2 z hzB
     rw [this]
     simp
   have hgN : g ∈ normalizer ((zpowers z : Subgroup A) : Set A) := by
-    refine L6LeavesNS.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_conj_le ?_
     rw [MonoidHom.map_zpowers]
     exact zpowers_le.mpr (hwc g hg.2 hgz)
   exact hNz ⟨hgN, hg.2⟩
@@ -128,10 +131,6 @@ theorem not_hasNormalPComplement_of_simple {K : Type} [Group K] [Finite K] {p : 
       exact (Subgroup.mem_center_iff.mp this b).symm
   · rw [htop, Subgroup.card_top] at hcop
     exact hp.one_lt.ne (Nat.eq_one_of_dvd_coprimes hcop (dvd_refl p) hdvd).symm
-
-theorem centralizer_singleton_eq_zpowers {G : Type*} [Group G] (w : G) :
-    centralizer ({w} : Set G) = centralizer ((zpowers w : Subgroup G) : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
 
 end L6LeavesKF64ii
 
@@ -182,8 +181,8 @@ theorem kFact64ii_coreNorm (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121
   have hBc : Nat.card B = p ^ 2 := by
     rw [hB, CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp (zpowers x) hzp hznx
       (fun e he => hcommxz e he z (mem_zpowers z)), Nat.card_zpowers, hxo, pow_two]
-  have hxB : x ∈ B := mem_sup_left (mem_zpowers x)
-  have hzB : z ∈ B := mem_sup_right (mem_zpowers z)
+  have hxB : x ∈ B := Subgroup.mem_sup_left (mem_zpowers x)
+  have hzB : z ∈ B := Subgroup.mem_sup_right (mem_zpowers z)
   have hxQ : x ∈ Q := hBQ hxB
   have hzQ : z ∈ Q := hBQ hzB
   have hxH : x ∈ H := hQH hxQ
@@ -245,7 +244,7 @@ theorem kFact64ii_coreNorm (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121
       (by rw [hEc, Nat.card_zpowers, hz'o, pow_one])
     have hSeq : S = zpowers z' := le_antisymm hSR (hEeq ▸ hES)
     rw [hSeq]
-    refine normalizer_subgroupOf_le (zpowers z') ?_
+    refine am_normalizer_le (zpowers z') ?_
     rw [hmapz]
     exact fun g hg => hMY (hNz hg)
   have hB'p : IsPGroup p ↥(zpowers x' ⊔ zpowers z') :=
@@ -254,7 +253,7 @@ theorem kFact64ii_coreNorm (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121
     rw [← hBc, ← hB'map]
     exact (Subgroup.card_map_of_injective H.subtype_injective).symm
   have hBel : IsElemAbelian p B :=
-    SU1.IsElemAbelian.sup (SU1.isElemAbelian_zpowers hxp) (SU1.isElemAbelian_zpowers hzp)
+    IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp)
       hcommxz
   have hπxz : π x' * π z' = π z' * π x' := by
     rw [← map_mul, ← map_mul]
@@ -265,7 +264,7 @@ theorem kFact64ii_coreNorm (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
     exact (Commute.zpow_zpow (show Commute (π x') (π z') from hπxz) i j).eq
   have hbarel : IsElemAbelian p (zpowers (π x') ⊔ zpowers (π z')) :=
-    SU1.IsElemAbelian.sup (SU1.isElemAbelian_zpowers hπxp) (SU1.isElemAbelian_zpowers hπzp)
+    IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hπxp) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hπzp)
       hbarcomm
   have hbarcard : Nat.card ↥(zpowers (π x') ⊔ zpowers (π z')) = p ^ 2 := by
     rw [← hmap, CFSG.AGLEmbedding.card_map_mk_of_isPGroup hp _ hOc hB'p, hB'c]
@@ -289,11 +288,11 @@ theorem kFact64ii_coreNorm (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121
       have hSeq : S = zpowers x' ⊔ zpowers z' := le_antisymm hSR (hEeq ▸ hES)
       rw [hSeq]
       intro g hg
-      refine L6LeavesNS.mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_conj_le ?_
       rw [MonoidHom.map_zpowers]
       refine zpowers_le.mpr ?_
       have hgz : g * z' * g⁻¹ ∈ zpowers x' ⊔ zpowers z' :=
-        (mem_normalizer_iff.mp hg z').mp (mem_sup_right (mem_zpowers z'))
+        (mem_normalizer_iff.mp hg z').mp (Subgroup.mem_sup_right (mem_zpowers z'))
       have hA : (g : A) * z * (g : A)⁻¹ ∈ B := by
         rw [← hB'map]
         exact ⟨_, hgz, rfl⟩
@@ -367,7 +366,7 @@ theorem kFact64ii_coreNorm (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121
       have hsec' := L6LeavesNS.s622IsSimpleSection_map H.subtype H.subtype_injective hsec
       have hker : π.ker = O := QuotientGroup.ker_mk' O
       rw [hker] at hsec'
-      rw [CFSG.LocalAnalysis.RankThreeTheoremC.rankThreePrimeCore_eq_map_primeComplementCore]
+      rw [RankThreeTheoremC.stepA_primeCore_eq_map]
       exact hsec'
     · rw [pRank_map_subtype hp.one_lt]
       exact L6LeavesNS.pRank_comap_le_one hp O hOc hKr
@@ -384,20 +383,20 @@ theorem kFact64ii_coreNorm (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121
     · intro m hm
       have hm' : (⟨m, hM₀H hm⟩ : ↥H) ∈ Y.subgroupOf H := hMY hm
       have h1 : π ⟨m, hM₀H hm⟩ ∈ Mb := ⟨_, hm', rfl⟩
-      have h2 := L6LeavesNS.mem_normalizer_comap π (hMK h1)
+      have h2 := mem_normalizer_comap π (hMK h1)
       have h3 : (⟨m, hM₀H hm⟩ : ↥H) ∈
           normalizer (((K'.map H.subtype).subgroupOf H : Subgroup ↥H) : Set ↥H) := by
         rw [hL]
         exact h2
-      exact P64Free.mem_normalizer_of_mem_normalizer_subgroupOf (Subgroup.map_subtype_le K') h3
+      exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf (Subgroup.map_subtype_le K') h3
     ·
       intro m hm
-      have h2 := L6LeavesNS.mem_normalizer_comap π (hKtop (mem_top (π ⟨m, hm⟩)))
+      have h2 := mem_normalizer_comap π (hKtop (mem_top (π ⟨m, hm⟩)))
       have h3 : (⟨m, hm⟩ : ↥H) ∈
           normalizer (((K'.map H.subtype).subgroupOf H : Subgroup ↥H) : Set ↥H) := by
         rw [hL]
         exact h2
-      exact P64Free.mem_normalizer_of_mem_normalizer_subgroupOf (Subgroup.map_subtype_le K') h3
+      exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf (Subgroup.map_subtype_le K') h3
   ·
     have hb' : b ∈ (zpowers x' ⊔ zpowers z').map π := by
       rw [hmap]
@@ -449,8 +448,8 @@ theorem kFact64ii_coreNorm (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121
           (centralizer ((zpowers b' : Subgroup ↥H) : Set ↥H)).map π :=
         CFSG.centralizer_map_quotient_eq_map_centralizer p (zpowers b') O inferInstance hOc
       have hcz : centralizer ({π b'} : Set (XBar p H)) = C'.map π := by
-        rw [L6LeavesKF64ii.centralizer_singleton_eq_zpowers, ← MonoidHom.map_zpowers π b',
-          hcent, hC', L6LeavesKF64ii.centralizer_singleton_eq_zpowers]
+        rw [centralizer_singleton_eq_centralizer_zpowers, ← MonoidHom.map_zpowers π b',
+          hcent, hC', centralizer_singleton_eq_centralizer_zpowers]
       have hKC : K ⊓ centralizer ({π b'} : Set (XBar p H)) ≤ C'.map π :=
         inf_le_right.trans hcz.le
       have hKnpc : CFSG.HasNormalPComplement p ↥(K ⊓ centralizer ({π b'} : Set (XBar p H))) :=

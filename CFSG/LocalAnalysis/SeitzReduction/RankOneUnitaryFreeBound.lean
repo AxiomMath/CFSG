@@ -66,7 +66,7 @@ theorem card_lt_of_sq_eq_one_of_card_sylow (h : U3Start G L f t T)
     Nat.card B < 2 * (2 ^ f) ^ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hBp : IsPGroup 2 B := fun g => ⟨1, Subtype.ext (by simpa using hB2 g g.2)⟩
-  obtain ⟨a, -, ha⟩ := exists_conj_mem_of_isSylowOf h.isSylowOf_centralizer hBt hBp
+  obtain ⟨a, -, ha⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup h.isSylowOf_centralizer hBt hBp
   have hB'T : B.map (MulAut.conj a⁻¹).toMonoidHom ≤ T := by
     rintro _ ⟨x, hx, rfl⟩
     simpa [MulAut.conj_apply] using ha x hx
@@ -84,7 +84,7 @@ theorem card_lt_of_isPGroup_of_card_sylow (h : U3Start G L f t T)
     (hT6 : Nat.card T < (2 ^ f) ^ 6) {P : Subgroup G} (hP : IsPGroup 2 P)
     (hPt : P ≤ centralizer ({t} : Set G)) : Nat.card P < (2 ^ f) ^ 6 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, -, ha⟩ := exists_conj_mem_of_isSylowOf h.isSylowOf_centralizer hPt hP
+  obtain ⟨a, -, ha⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup h.isSylowOf_centralizer hPt hP
   have hP'T : P.map (MulAut.conj a⁻¹).toMonoidHom ≤ T := by
     rintro _ ⟨x, hx, rfl⟩
     simpa [MulAut.conj_apply] using ha x hx

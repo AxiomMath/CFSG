@@ -18,7 +18,7 @@ theorem conjugacyClassSum_one {ring group : Type*} [CommRing ring] [Group group]
   rw [MonoidAlgebra.coeff_single, Finsupp.single_apply]
   have hequal : ConjClasses.mk element = ConjClasses.mk (1 : group) ↔ element = 1 :=
     ConjClasses.mk_eq_mk_iff_isConj.trans isConj_one_left
-  simp [hequal, eq_comm]
+  simp [hequal]
 
 theorem centralConjugacyClassSum_one {group : Type*} [Group group] [Fintype group]
     (ring : Subring ℂ) : centralConjugacyClassSum ring (ConjClasses.mk (1 : group)) = 1 :=

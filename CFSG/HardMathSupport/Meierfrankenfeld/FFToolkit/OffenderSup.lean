@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderBasic
 public import CFSG.Quasithin.Background.SmithB42Disp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,23 +13,18 @@ open CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V] [Finite V]
 
-theorem card_mul_card_le_card_sup_mul_card_inf {G : Type*} [Group G] [Finite G]
-    (Λ B : Subgroup G) :
-    Nat.card Λ * Nat.card B ≤ Nat.card (Λ ⊔ B : Subgroup G) * Nat.card (Λ ⊓ B : Subgroup G) :=
-  CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.card_mul_card_le_sup_inf Λ B
-
 theorem weight_le_weight_sup {G B Λ : Subgroup (MulAut V)} (hB : IsFFStarOffender G B) :
     Nat.card Λ * Nat.card (fixV Λ) ≤
       Nat.card (Λ ⊔ B : Subgroup (MulAut V)) * Nat.card (fixV (Λ ⊔ B)) := by
-  have : Finite (MulAut V) := B42Disp.finite_mulAut
-  have h1 := card_mul_card_le_card_sup_mul_card_inf Λ B
+  have : Finite (MulAut V) := finite_mulAut_z
+  have h1 := card_mul_card_le_sup Λ B
   obtain ⟨h2, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (fixV Λ) (fixV B)
     (fun x _ y _ => mul_comm x y)
   have hle : fixV Λ ⊔ fixV B ≤ fixV (Λ ⊓ B) :=
     sup_le (B1.fixV_le_fixV inf_le_left) (B1.fixV_le_fixV inf_le_right)
   have h3 := Subgroup.card_le_of_le hle
   have h4 := hB.2.2.2 (Λ ⊓ B) inf_le_right
-  rw [B42Disp.fixV_sup]
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
   have hpos1 : 0 < Nat.card (Λ ⊓ B : Subgroup (MulAut V)) := Nat.card_pos
   have hpos2 : 0 < Nat.card (fixV Λ ⊔ fixV B : Subgroup V) := Nat.card_pos
   have hbd : Nat.card (Λ ⊓ B : Subgroup (MulAut V)) * Nat.card (fixV Λ ⊔ fixV B : Subgroup V) ≤

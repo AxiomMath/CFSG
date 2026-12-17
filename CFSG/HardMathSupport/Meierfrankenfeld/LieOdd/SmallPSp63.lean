@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.SpOuter63
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.RouteBGlue
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.RouteA
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -22,7 +24,7 @@ theorem noIrrFFOffender_psp63 (hK : Nat.card K = 3) :
   have := Fintype.ofFinite K
   have hcard : Fintype.card K = 3 := by rw [← Nat.card_eq_fintype_card]; exact hK
   have hchar : CharP K 3 := charP_of_card_eq_prime_pow (f := 1) (by simpa using hcard)
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_char_three
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charThree
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hneg : ¬ IsSquare (-1 : K) := by
     rintro ⟨y, hy⟩
@@ -54,7 +56,7 @@ end Group
 
 theorem noIrrFFOffender_smallPSp63 {q : PrimePower} (hv : (LieTypeIndex.C 3 q).Valid)
     (h3 : q.card = 3) : NoIrrFFOffender (CFSGIndex.lie ⟨.C 3 q, hv⟩).Group := by
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.C 3 q, hv⟩ : ValidLieTypeIndex)
   have hK : Nat.card ↥(ValidLieTypeIndex.fixedField (⟨.C 3 q, hv⟩ : ValidLieTypeIndex)) = 3 := by
     rw [ValidLieTypeIndex.card_fixedField]

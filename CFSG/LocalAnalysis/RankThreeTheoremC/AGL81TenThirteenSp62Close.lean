@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.Sp48DataDefs
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockTargets
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRGN
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenResidueDefs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -93,7 +94,7 @@ theorem sp62_sylow_eq (hKA : KFactOmegaEightMinusAut) (hS : Setting G) {M : Subg
     (hSM : S ≤ M) : S = R₀ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set ρ := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hρ
-  have hOcop2 := sp62Close_coprime_pCore_two M
+  have hOcop2 := AGLEmbedding.coprime_three_card_pCore_two M
   by_contra hne
   have hlt : R₀ < S := lt_of_le_of_ne hRS (Ne.symm hne)
   obtain ⟨x, hxS, hxR, hxN⟩ := exists_mem_normalizer_not_mem_of_lt_three hSp hlt
@@ -134,7 +135,7 @@ theorem sp62_sylow_eq (hKA : KFactOmegaEightMinusAut) (hS : Setting G) {M : Subg
     rw [h, Subgroup.card_bot] at hRbc
     norm_num at hRbc
   have hxb : ρ ⟨x, hxM⟩ ∈ normalizer (Rb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM hxM hxN
+    TenThreeThree.mem_normalizer_barM hxM hxN
   have hxL : ρ ⟨x, hxM⟩ ∈ normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
     sp62_mem_normalizer_of_component hLc hZ hRbL hRbp hRb1 hxb
   have hDN : Db ≤ normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
@@ -178,7 +179,7 @@ theorem sp62_sylow_eq (hKA : KFactOmegaEightMinusAut) (hS : Setting G) {M : Subg
   have hEbL : Eb ≤ Lb := Subgroup.map_mono (Subgroup.comap_mono (hJR.trans hR₀L))
   have hEbe : IsElemAbelian 3 Eb :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 3
-      (CFSG.AGLEmbedding.isElemAbelian_subgroupOf hJe M) _
+      (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hJe M) _
   have hJM : J₀ ≤ M := hJR.trans hR₀M
   have hEbc : Nat.card Eb = 3 ^ 3 := by
     have h1 : Nat.card (barM M J₀) = Nat.card (J₀.subgroupOf M) :=
@@ -257,7 +258,7 @@ theorem sp62_frame (hK1 : KFactSp62Frame) {M H : Subgroup G}
       hrbar ▸ Subgroup.map_mono (Subgroup.comap_mono hJ'R)
     have hJ'bel : IsElemAbelian 3 ((J'.subgroupOf H).map π) :=
       CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 3
-        (isElemAbelian_subgroupOf hJ'el H) π
+        (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hJ'el H) π
     have hJ'bcard : Nat.card ((J'.subgroupOf H).map π) = 3 ^ 3 := by
       have h1 : Nat.card ((J'.subgroupOf H).map π) = Nat.card (J'.subgroupOf H) :=
         card_map_mk_of_isPGroup Nat.prime_three O hOcop (hR3.to_le hJ'R).comap_subtype
@@ -326,14 +327,14 @@ theorem sp62_normBound_section (hK2 : KFactOmega8Frame) {M L J : Subgroup G} {b 
           3 ∣ Nat.card Wb) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set ρ := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hρ
-  have hOcop2 := sp62Close_coprime_pCore_two M
+  have hOcop2 := AGLEmbedding.coprime_three_card_pCore_two M
   have hJ3 : IsPGroup 3 J := IsPGroup.of_card hJc
   set Lb := barM M L with hLb
   set Jb := barM M J with hJb
   have hJbL : Jb ≤ Lb := Subgroup.map_mono (Subgroup.comap_mono hJL)
   have hJbe : IsElemAbelian 3 Jb :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 3
-      (isElemAbelian_subgroupOf hJe M) _
+      (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hJe M) _
   have hJbc : Nat.card Jb = 3 ^ 3 := by
     have h1 : Nat.card (barM M J) = Nat.card (J.subgroupOf M) :=
       card_map_mk_of_isPGroup Nat.prime_three _ hOcop2 hJ3.comap_subtype
@@ -355,7 +356,7 @@ theorem sp62_normBound_section (hK2 : KFactOmega8Frame) {M L J : Subgroup G} {b 
     exact ⟨(Subgroup.subgroupOfEquivOfLe hLNL).trans e⟩
   set J' := Jb.subgroupOf NL with hJ'
   have hJ'L : J' ≤ L' := Subgroup.comap_mono hJbL
-  have hJ'e : IsElemAbelian 3 J' := isElemAbelian_subgroupOf hJbe NL
+  have hJ'e : IsElemAbelian 3 J' := RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hJbe NL
   have hJ'c : Nat.card J' = 3 ^ 3 := by
     rw [hJ', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJNL).toEquiv, hJbc]
   obtain ⟨h48', hsec'⟩ := hK2 ↥NL L' d4 hd4 hL'n eL' J' hJ'L hJ'e hJ'c

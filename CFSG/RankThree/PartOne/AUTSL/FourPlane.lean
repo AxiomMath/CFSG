@@ -24,10 +24,10 @@ abbrev PV (K : Type) [Field K] : Type := (Fin 3 → (Fin 2 → K)) × (Fin 2 →
   LinearEquiv.ofLinearMap (Matrix.toLin' (g : Matrix (Fin 2) (Fin 2) K))
     (Matrix.toLin' ((g⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K))
     (LinearMap.ext fun v => by
-      simp only [LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
+      simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
         ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec, LinearMap.id_apply])
     (LinearMap.ext fun v => by
-      simp only [LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
+      simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
         ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec, LinearMap.id_apply])
 
 @[expose] noncomputable def diagEquiv (t : Fin 3 → GL (Fin 2) K) : PV K ≃ₗ[K] PV K :=

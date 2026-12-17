@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.TransportFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.TransportAbs2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.Facts2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,13 +23,13 @@ theorem HaradaFacts2.of_mulEquiv (e : H ≃* K) {E : Subgroup H} {E' : Subgroup 
       (T'.map e.toMonoidHom) (W0.map e.toMonoidHom) (e.toMonoidHom.comp ι) zv
       (R0.map e.toMonoidHom) (F.map e.toMonoidHom) := by
   have hcen : (centralizer ({z} : Set H)).map e.toMonoidHom = centralizer ({e z} : Set K) :=
-    map_centralizer_singleton e z
+    lmap_centralizer e z
   exact
     { toHaradaFacts := HaradaFacts.of_mulEquiv e hE h.toHaradaFacts
       ι_zv := by rw [MonoidHom.comp_apply, h.ι_zv]; rfl
       lam_zv := h.lam_zv
       qm_zv := h.qm_zv
-      card_R0 := (card_map_mulEquiv e R0).trans h.card_R0
+      card_R0 := (LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv e R0).trans h.card_R0
       R0_le_centralizer := map_le_centralizer_singleton e h.R0_le_centralizer
       R0_le_normalizer := map_le_normalizer_range e ι h.R0_le_normalizer
       R0_normal := by
@@ -39,7 +42,7 @@ theorem HaradaFacts2.of_mulEquiv (e : H ≃* K) {E : Subgroup H} {E' : Subgroup 
       R0_comm := comm_map e h.R0_comm
       R0_inter := fun v => by
         rw [MonoidHom.comp_apply]
-        exact (mem_map_iff e R0 _).trans (h.R0_inter v)
+        exact (mem_map_equiv_iff e R0 _).trans (h.R0_inter v)
       R0_eichler := eichler_map e ι h.R0_eichler
       R0_surj := surj_map e ι h.R0_surj
       R0_faith := by

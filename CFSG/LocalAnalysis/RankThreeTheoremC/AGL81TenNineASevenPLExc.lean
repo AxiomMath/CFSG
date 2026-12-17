@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Goldschmidt75.Closure
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeLS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_offender_alt7 (hA : Asc81bHyp M S) (hL : IsWeakSBlock M S L)
   have hAcent : ¬ A ≤ Subgroup.centralizer (V : Set G) :=
     Coordinator.not_le_centralizer_blockV_of_not_le hA hL hSL hAmax.1 hAQ
   have hFF : IsFFModule Sstar :=
-    isFFModule_autOn (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _)
+    isFFModule_autOn (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _)
       (Coordinator.blockV_le hA hL hSL)
       (le_sup_right.trans (Coordinator.sup_le_normalizer_blockV S L)) hAmax.1 hAmax hAcent
   obtain ⟨B, hBle, hBne, hB2, hBoff⟩ := hFF
@@ -128,7 +129,7 @@ theorem mem_barM_normalizer_inf_of_mem_normalizer_alt7
       ((autOn S (blockV S L)).subgroupOf (autOn L (blockV S L))))).mp (hmapN ▸ he)
   have hzN : (ε.symm e : MulAut ↥(blockV S L)) ∈
       Subgroup.normalizer (autOn S (blockV S L)) :=
-    CFSG.Goldschmidt75.mem_normalizer_of_mem_normalizer_subgroupOf hSs heN
+    GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hSs heN
   obtain ⟨l, hl⟩ := Proving.barMHomSub_surjective hL.le ((ε.symm.trans θ.symm) e)
   have hlV : (l : G) ∈ Subgroup.normalizer (blockV S L : Set G) :=
     le_sup_left.trans (Coordinator.sup_le_normalizer_blockV S L) l.2
@@ -163,7 +164,7 @@ theorem exists_elemAbelian_three_of_a7Exceptional
   let V := blockV S L
   let := Coordinator.blockVCommGroup S L
   have hV2 : ∀ v : ↥V, v ^ 2 = 1 := fun v =>
-    Subtype.ext ((CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf
+    Subtype.ext ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian
       (pCoreOf 2 (L ⊔ S))).2 (v : G) v.2)
   have hZ := center_barM_sup_eq_bot hA hL hSL e
   obtain ⟨θ, hθ⟩ := exists_barMEquiv_autOn hA hL hSL hZ

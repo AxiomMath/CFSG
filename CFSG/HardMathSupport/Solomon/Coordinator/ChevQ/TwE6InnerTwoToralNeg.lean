@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoKill
 import CFSG.LieType.SeitzGeneration.ExcHighThree.TwConjExp
 import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6O2Regular
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Shared.Certificates.Kernel.E6O2Glue
 
 public section
 
@@ -114,7 +115,7 @@ private theorem toralNeg_class_dvd {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K 
     rw [map_zpow, hFrζ, ← zpow_natCast, ← zpow_mul]
     congr 1
     simp only [Pi.smul_apply, smul_eq_mul, permLattice, Function.comp_apply,
-      CFSG.RankThree.E6.e6Rho_symm, hρ]
+      RankThree.Classical2.e6Rho_symm, hρ]
   have key2 : ωv.foldr e6StarS
       (fun l => ζ ^ ((((p ^ f : ℕ) : ℤ) • permLattice CFSG.RankThree.E6.e6Rho m) l)) =
       fun l => ζ ^ m l :=
@@ -122,7 +123,7 @@ private theorem toralNeg_class_dvd {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K 
   have key3 : (fun l => ζ ^ (((coxeterSystem Tag.E6).wordProd ωv •
       (((p ^ f : ℕ) : ℤ) • permLattice CFSG.RankThree.E6.e6Rho m)) l)) =
       fun l => ζ ^ m l := by
-    rw [wordProd_smul_eq_foldr]
+    rw [LieType.SeitzGeneration.ExcWideThree.rf_wordProd_smul_eq_foldr]
     exact (foldr_e6StarS_zpow ζ ωv _).symm.trans key2
   rw [← hvw, smul_comm v (((p ^ f : ℕ) : ℤ))] at key3
   have h1 : ζ ^ ((((p ^ f : ℕ) : ℤ) • (v • permLattice CFSG.RankThree.E6.e6Rho m)) l) =
@@ -243,7 +244,7 @@ private theorem toralNeg_core {q : ℕ} (hq : q % 3 = 2) (v : WeylGroup Tag.E6) 
         -((q : ℤ) * (v • permLattice CFSG.RankThree.E6.e6Rho (m x)) l - m x l) := by ring
     rw [e]
     exact (dvd_neg).2 h1
-  obtain ⟨a, ha, hka⟩ := e6O2Regular_holds w hw1 _ _ hV hVc
+  obtain ⟨a, ha, hka⟩ := KD.E6O2.e6O2Regular w hw1 _ _ hV hVc
   obtain ⟨x, hx⟩ := hreg a ha
   apply hx
   have h0 := hka (b x) (Finset.mem_image_of_mem _ (Finset.mem_univ _))
@@ -300,7 +301,7 @@ theorem twE6RegularLangNeg_of_cert : TwE6RegularLangNeg := by
     by_contra hall
     push Not at hall
     refine hreg a ha fun x hx => ⟨_, hk ⟨x, hx⟩, ?_⟩
-    refine (tw_rootChar_pow_exp (ζ ^ 3) (k ⟨x, hx⟩) a).trans ?_
+    refine (Assembly.rootChar_zeta (ζ ^ 3) (k ⟨x, hx⟩) a).trans ?_
     obtain ⟨c, hc⟩ := hall ⟨x, hx⟩
     have h3 : (ζ ^ 3) ^ (3 : ℤ) = 1 := by
       rw [zpow_ofNat]

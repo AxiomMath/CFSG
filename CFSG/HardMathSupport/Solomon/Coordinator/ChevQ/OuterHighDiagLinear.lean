@@ -4,6 +4,11 @@ public import CFSG.LieType.SeitzGeneration.OutdiagParabolic
 public import CFSG.LieType.SeitzGeneration.HyperIrrBridge
 public import CFSG.LieType.Seitz.Defs
 public import CFSG.LieType.SeitzGeneration.HyperAveraging
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -16,25 +21,17 @@ section Lifts
 
 variable {n : ℕ} {F : Type} [Field F]
 
-theorem scalarGL_injective (hn : 0 < n) :
-    Function.Injective (GeneralLinearGroup.scalar (Fin n) : Fˣ →* GL (Fin n) F) := by
-  intro a b h
-  have h1 := congrArg (fun g : GL (Fin n) F => (g : Matrix (Fin n) (Fin n) F) ⟨0, hn⟩ ⟨0, hn⟩) h
-  simp only [scalarGL_coe_eq_smul, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul,
-    mul_one] at h1
-  exact Units.ext h1
-
 theorem coe_eq_smul_of_eq_scalar_mul {A B : GL (Fin n) F} {u : Fˣ}
     (h : B * A = GeneralLinearGroup.scalar (Fin n) u * (A * B)) :
     (B : Matrix (Fin n) (Fin n) F) * A = (u : F) • ((A : Matrix (Fin n) (Fin n) F) * B) := by
   have h1 := congrArg (fun g : GL (Fin n) F => (g : Matrix (Fin n) (Fin n) F)) h
   simp only [Units.val_mul] at h1
-  rw [h1, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul]
+  rw [h1, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
 
 theorem coe_pow_eq_smul {A : GL (Fin n) F} {p : ℕ} {c : Fˣ}
     (h : A ^ p = GeneralLinearGroup.scalar (Fin n) c) :
     (A : Matrix (Fin n) (Fin n) F) ^ p = (c : F) • 1 := by
-  rw [← Units.val_pow_eq_pow_val, h, scalarGL_coe_eq_smul]
+  rw [← Units.val_pow_eq_pow_val, h, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one]
 
 def commGL (M : Matrix (Fin n) (Fin n) F) : Subgroup (GL (Fin n) F) where
   carrier := {A | (A : Matrix (Fin n) (Fin n) F) * M = M * A}
@@ -68,7 +65,7 @@ theorem mem_commGL {M : Matrix (Fin n) (Fin n) F} {A : GL (Fin n) F} :
 
 theorem scalar_mem_commGL (M : Matrix (Fin n) (Fin n) F) (c : Fˣ) :
     GeneralLinearGroup.scalar (Fin n) c ∈ commGL M := by
-  rw [mem_commGL, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul,
+  rw [mem_commGL, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul,
     Matrix.mul_one]
 
 def stabGL (W : Submodule F (Fin n → F)) : Subgroup (GL (Fin n) F) where
@@ -89,9 +86,9 @@ def stabGL (W : Submodule F (Fin n → F)) : Subgroup (GL (Fin n) F) where
 theorem scalar_mem_stabGL (W : Submodule F (Fin n → F)) (c : Fˣ) :
     GeneralLinearGroup.scalar (Fin n) c ∈ stabGL W := by
   refine ⟨fun w hw => ?_, fun w hw => ?_⟩
-  · rw [scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+  · rw [LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact W.smul_mem _ hw
-  · rw [← map_inv, scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+  · rw [← map_inv, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact W.smul_mem _ hw
 
 theorem mem_stabGL_of_pow {W : Submodule F (Fin n → F)} {A : GL (Fin n) F} {p : ℕ} (hp : 0 < p)
@@ -298,7 +295,7 @@ theorem closure_hyperLiftFix_of_reducible (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime
     (hW0 : W ≠ ⊥) (hWt : W ≠ ⊤) (hWE : LiftStable E W) :
     Subgroup.closure (hyperLiftFix p E) = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨W', hcompl, hW'H⟩ := exists_invariant_compl_gl (H := E.comap (conjAut n F))
+  obtain ⟨W', hcompl, hW'H⟩ := exists_invariant_compl_gl (G := E.comap (conjAut n F))
     (card_comap_conjAut_ne_zero hn hp hpF hE) (W := W)
     (fun x hx w hw => hWE x (Subgroup.mem_comap.1 hx) w hw)
   have hW'E : LiftStable E W' := fun A hA w hw => hW'H A (Subgroup.mem_comap.2 hA) w hw
@@ -356,7 +353,7 @@ theorem eq_smul_one_of_commute_lifts {p : ℕ} (hζ : ∃ ζ : F, IsPrimitiveRoo
   let W : Submodule F (Fin n → F) :=
     LinearMap.ker (Matrix.toLin' (M - ξ • (1 : Matrix (Fin n) (Fin n) F)))
   have hW : ∀ w, w ∈ W ↔ M *ᵥ w = ξ • w := fun w => by
-    simp [W, LinearMap.mem_ker, Matrix.toLin'_apply, sub_eq_zero]
+    simp [W, LinearMap.mem_ker, Matrix.toLin'_apply', sub_eq_zero]
   have hWs : LiftStable E W := by
     intro A hA w hw
     rw [hW] at hw ⊢
@@ -389,7 +386,7 @@ theorem exists_noncomm_lifts (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : p �
     exact pow_mul_pow_ne_one_of_indep hp (hE.2 _ he₁) (hE.2 _ he₂) he₂1 he₁₂ hij
   have hz₀pM : (z₀ : Matrix (Fin n) (Fin n) F) ^ p = 1 := by
     rw [← Units.val_pow_eq_pow_val, hz₀p, Units.val_one]
-  obtain ⟨ξ, hξ⟩ := eq_smul_one_of_commute_lifts (exists_primitiveRoot_of_dvd_card_sub_one hp hpq)
+  obtain ⟨ξ, hξ⟩ := eq_smul_one_of_commute_lifts (RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hp hpq)
     hp.pos (by omega) hirr hz₀pM (fun A hA => hab A z₀ hA hz₀E)
   obtain ⟨u, hu⟩ := exists_scalarGL_of_gl_coe_eq_smul (by omega) hξ
   exact hē₀ (by rw [← hu, conjAut_scalar])
@@ -412,7 +409,7 @@ theorem exists_radical_triple_gl (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime)
   have hn0 : 0 < n := by omega
   have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hinj := scalarGL_injective (F := F) hn0
+  have hinj := scalar_injective_fin (F := F) hn0
   obtain ⟨u, hu⟩ := exists_scalarGL_comm hn hE hx hy
   obtain ⟨cx, hcx⟩ := exists_scalarGL_pow hn hE hx
   obtain ⟨cy, hcy⟩ := exists_scalarGL_pow hn hE hy
@@ -436,7 +433,7 @@ theorem exists_radical_triple_gl (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime)
     intro h
     obtain ⟨c, hc⟩ := (CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff hn x).mp h
     apply hxy
-    rw [← hc, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul,
+    rw [← hc, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul,
       Matrix.mul_one]
   have hy1 : conjAut n F y ∉ Subgroup.zpowers (conjAut n F x) := by
     intro h
@@ -772,7 +769,7 @@ theorem closure_hyperLiftFix_of_irreducible (hn : 3 ≤ n) {p : ℕ} (hp : p.Pri
   intro g _
   have h1 : conjUnit P⁻¹ g ∈ K'' := htop ▸ Subgroup.mem_top _
   have h2 : conjUnit P (conjUnit P⁻¹ g) ∈ Subgroup.closure (hyperLiftFix p E) := h1
-  rwa [conjUnit_conjUnit_inv_self] at h2
+  rwa [LieType.SeitzGeneration.conjUnit_conjUnit_inv] at h2
 
 end Irreducible
 

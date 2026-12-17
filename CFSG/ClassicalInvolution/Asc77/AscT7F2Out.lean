@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2OutH
 public import CFSG.ClassicalInvolution.Asc77.WP2Thm7c
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -73,11 +75,6 @@ theorem nt_lemma (n : ℕ) (hn : 2 ≤ n) (i : ℤ) (hodd : Odd i)
     have : u = 2 ^ (n' + 1) * w - 1 := by linarith
     rw [this, ht]; ring
 
-
-omit s in
-theorem conj_zpow_a {m : G} {E : ℤ} (ha : m * a * m⁻¹ = a ^ E) (i : ℤ) :
-    m * a ^ i * m⁻¹ = a ^ (E * i) := by
-  rw [← conj_zpow, ha, ← zpow_mul]
 
 omit s in
 theorem isFAut_of_action {n' : ℕ} (s : Setting R N a b (n' + 2)) (hN2 : IsPGroup 2 N) {m : G}
@@ -170,31 +167,6 @@ theorem isFAut_of_action {n' : ℕ} (s : Setting R N a b (n' + 2)) (hN2 : IsPGro
   ring
 
 
-omit s in
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup G}
-    (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) {v : G} (hv : v ∈ A ⊔ B) :
-    ∃ x ∈ A, ∃ y ∈ B, v = x * y := by
-  let P : Subgroup G :=
-    { carrier := {v | ∃ x ∈ A, ∃ y ∈ B, v = x * y}
-      mul_mem' := by
-        rintro _ _ ⟨x₁, hx₁, y₁, hy₁, rfl⟩ ⟨x₂, hx₂, y₂, hy₂, rfl⟩
-        refine ⟨x₁ * x₂, A.mul_mem hx₁ hx₂, y₁ * y₂, B.mul_mem hy₁ hy₂, ?_⟩
-        calc x₁ * y₁ * (x₂ * y₂) = x₁ * (y₁ * x₂) * y₂ := by group
-          _ = x₁ * (x₂ * y₁) * y₂ := by rw [← h x₂ hx₂ y₁ hy₁]
-          _ = x₁ * x₂ * (y₁ * y₂) := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨x, hx, y, hy, rfl⟩
-        refine ⟨x⁻¹, A.inv_mem hx, y⁻¹, B.inv_mem hy, ?_⟩
-        have h1 := h x hx y hy
-        have : x⁻¹ * y⁻¹ = y⁻¹ * x⁻¹ := by
-          rw [← mul_inv_rev, ← mul_inv_rev, h1]
-        rw [mul_inv_rev, this] }
-  have hle : A ⊔ B ≤ P :=
-    sup_le (fun x hx => ⟨x, hx, 1, B.one_mem, by simp⟩)
-      (fun y hy => ⟨1, A.one_mem, y, hy, by simp⟩)
-  exact hle hv
-
 theorem mem_sup_of_sq_mem (hF : ∀ y ∈ N, ¬ IsFAut R y) (hN2 : IsPGroup 2 N) {m : G}
     (hm : m ∈ Hsub s) (hsq : m * m ∈ R ⊔ (N ⊓ Subgroup.centralizer (R : Set G))) :
     m ∈ R ⊔ (N ⊓ Subgroup.centralizer (R : Set G)) := by
@@ -226,7 +198,7 @@ theorem mem_sup_of_sq_mem (hF : ∀ y ∈ N, ¬ IsFAut R y) (hN2 : IsPGroup 2 N)
     · exact hne2' ⟨t + 1, by rw [ht]; ring⟩
   have hcomm : ∀ x ∈ R, ∀ y ∈ N ⊓ Subgroup.centralizer (R : Set G), x * y = y * x :=
     fun x hx y hy => Subgroup.mem_centralizer_iff.mp hy.2 x hx
-  obtain ⟨r, hr, c', hc', hmm⟩ := exists_mul_of_mem_sup_of_commute hcomm hsq
+  obtain ⟨r, hr, c', hc', hmm⟩ := exists_mul_of_mem_sup_of_comm hcomm hsq
   have hc'a : c' * a = a * c' := (Subgroup.mem_centralizer_iff.mp hc'.2 a c.ha).symm
   have hsqa : (m * m) * a * (m * m)⁻¹ = a ^ (i * i) := coord_mul_a ha ha
   have hra : (a ^ (i * i) = a) ∨ (a ^ (i * i) = a⁻¹) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Lemma33b
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,57 +14,9 @@ section Prop35
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
 omit [Finite X] in
-theorem mem_sup_zpowers_of_involution {D : Subgroup X} {t : X} (ht : t * t = 1)
-    (hnorm : ∀ x ∈ D, t * x * t⁻¹ ∈ D) {u : X} (hu : u ∈ D ⊔ Subgroup.zpowers t) :
-    u ∈ D ∨ u * t ∈ D := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have k1 : ∀ w ∈ D, t⁻¹ * w * t ∈ D := fun w hw => by
-    have := hnorm w hw
-    rw [hti] at this ⊢
-    exact this
-  have k2 : ∀ w ∈ D, t⁻¹ * w * t⁻¹ ∈ D := fun w hw => by
-    have := hnorm w hw
-    rw [hti] at this ⊢
-    exact this
-  have k3 : ∀ w ∈ D, t * w * t ∈ D := fun w hw => by
-    have := hnorm w hw
-    rw [hti] at this
-    exact this
-  let S : Subgroup X :=
-    { carrier := {x | x ∈ D ∨ x * t ∈ D}
-      one_mem' := Or.inl D.one_mem
-      mul_mem' := by
-        rintro x y (hx | hx) (hy | hy)
-        · exact Or.inl (D.mul_mem hx hy)
-        · refine Or.inr ?_
-          have : x * y * t = x * (y * t) := by group
-          rw [this]
-          exact D.mul_mem hx hy
-        · refine Or.inr ?_
-          have : x * y * t = (x * t) * (t⁻¹ * y * t) := by group
-          rw [this]
-          exact D.mul_mem hx (k1 y hy)
-        · refine Or.inl ?_
-          have : x * y = (x * t) * (t⁻¹ * (y * t) * t⁻¹) := by group
-          rw [this]
-          exact D.mul_mem hx (k2 _ hy)
-      inv_mem' := by
-        rintro x (hx | hx)
-        · exact Or.inl (D.inv_mem hx)
-        · refine Or.inr ?_
-          have : x⁻¹ * t = t * (x * t)⁻¹ * t := by group
-          change x⁻¹ * t ∈ D
-          rw [this]
-          exact k3 _ (D.inv_mem hx) }
-  have hDS : D ≤ S := fun x hx => Or.inl hx
-  have htS : Subgroup.zpowers t ≤ S :=
-    (Subgroup.zpowers_le).mpr (Or.inr (by rw [ht]; exact D.one_mem))
-  exact sup_le hDS htS hu
-
-omit [Finite X] in
 theorem mul_mul_inv_mem_inf_conjugate {t : X} (ht : t * t = 1) {x : X}
     (hx : x ∈ M ⊓ conjugate M t) : t * x * t⁻¹ ∈ M ⊓ conjugate M t := by
-  rw [Subgroup.mem_inf, mem_conjugate_iff] at hx ⊢
+  rw [Subgroup.mem_inf, Bender.mem_conjugate_iff_mul_inv] at hx ⊢
   refine ⟨hx.2, ?_⟩
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have : t * (t * x * t⁻¹) * t⁻¹ = x := by
@@ -82,7 +35,7 @@ theorem IsProductDisconnected.isZStarIn_inf_conjugate_sup (hZ : IsInvariantInvol
   have htW : t ∈ W := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have hiso : ∀ u ∈ Z, u ∈ W → u * t = t * u → u = t := by
     intro u hu huW hcomm
-    rcases mem_sup_zpowers_of_involution ht2 hnorm huW with huD | hutD
+    rcases mem_sup_cases ht2 hnorm huW with huD | hutD
     · exfalso
       have huM : u ∈ M := (Subgroup.mem_inf.mp huD).1
       exact htM (h.centralizer_le_of_mem hu huM

@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TY12
 public import CFSG.ClassicalInvolution.RouteD.TWS7Grp
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleMinus
 public import CFSG.ClassicalInvolution.Q3.Q3TY17
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -40,7 +41,7 @@ theorem twinYPatternAtL3_td4 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3) :
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hadm : StatedLieAdmissible .POmegaMinus 4 3 1 := ⟨Nat.prime_three, le_rfl, le_rfl⟩
   obtain ⟨c⟩ := nonempty_tctx3 (yData3_minus le_rfl hadm) h3 hR hshape
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have cq := centralQuot3_minus hadm
   have hKJ : Commutes K J := hcfg.twin.comm_K J hcfg.mem_J hcfg.J_ne_K
   have hKJ' : Commutes K J' := hcfg.twin.comm_K J' hcfg.mem_J' hcfg.J'_ne_K
@@ -124,19 +125,19 @@ theorem twinYPatternAtL3_td4 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3) :
   obtain ⟨J₁, hJ₁, N, hN, hKJ₁, hβJ₁, hKN, hβN, hJ₁N⟩ := exists_chain_members_td4_3 hΩ hex
     hP1u' hO3u' hty' hKu hcfg.memβ hR.cls hcfg.clsβ hcfg.linear
   have hJ₁z : J₁ ∈ centralizingMembers (conjClass3 K) {z} :=
-    mem_centralizingMembers_of_commutes hJ₁.1 hR.cls.mem (commutes_symm hKJ₁)
+    mem_centralizingMembers_of_commutes hJ₁.1 hR.cls.mem (Commutes.symm hKJ₁)
   have hNz : N ∈ centralizingMembers (conjClass3 K) {z} :=
-    mem_centralizingMembers_of_commutes hN.1 hR.cls.mem (commutes_symm hKN)
+    mem_centralizingMembers_of_commutes hN.1 hR.cls.mem (Commutes.symm hKN)
   obtain ⟨W₂, hW₂⟩ := id hJ₁N
   have hJ₁Nne : J₁ ≠ N := ne_of_linearBlockStandardPair hW₂
   have hJ₁Nnc : ¬ Commutes J₁ N := not_commutes_of_linearBlockStandardPair hW₂
   obtain ⟨hJ₁K, hJ₁Q⟩ := c.ne_and_not_le_Q₁3 hJ₁z hNz hJ₁Nne hJ₁Nnc
   obtain ⟨hNK, hNQ⟩ := c.ne_and_not_le_Q₁3 hNz hJ₁z hJ₁Nne.symm
-    (fun h => hJ₁Nnc (commutes_symm h))
+    (fun h => hJ₁Nnc (Commutes.symm h))
   obtain ⟨RJ₁, hRJ₁, hJ₁R⟩ := c.exists_fund_of_ne hJ₁z hJ₁K hJ₁Q
   obtain ⟨RN, hRN, hNR⟩ := c.exists_fund_of_ne hNz hNK hNQ
   obtain ⟨W₁, hW₁⟩ := id hβJ₁
-  have hW₁' := linearBlockStandardPair_symm hW₁
+  have hW₁' := Generic.linearBlockStandardPair_symm hW₁
   have hJ₁t : conjSub s J₁ = J₁ :=
     conjSub_eq_of_standardPair h2 hW₁' hcfg.clsβ.mem hcfg.clsβ.orderOf_eq_two
   obtain ⟨x₁, hx₁J, hx₁1, hx₁p, hx₁inv⟩ :=
@@ -161,7 +162,7 @@ theorem twinYPatternAtL3_td4 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3) :
     rw [hx₀α, map_inv] at h1
     exact h1.symm
   have hnsq : ¬ IsSquare (-1 : GaloisField 3 1) :=
-    CFSG.ClassicalInvolution.Q3.not_isSquare_neg_one_of_card_eq_three card_gf3
+    not_isSquare_neg_one_of_card_three card_gf3
   obtain ⟨x', ε, hε, hRJ₁eq, hscal⟩ := class_spin_td4a_3 cq hg₀O hg₀2 hg'O hg'2 hRJ₁ hRN
     FM hFM (hcommg hRJ (hfixσ hcfg.mem_J hJR hcfg.comm_J))
     (hcommg hRN (hfixσ hNz hNR hβN)) hnormJ hx₀J hx₀1 hx₀p hx₀inv hg'le hg'dim

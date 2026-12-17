@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoRoots
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -37,10 +39,6 @@ theorem levTwoS3b_weylAction_rRefl_self {ι : Type} [Fintype ι] [DecidableEq ι
   rw [hw, hk2]
   module
 
-theorem levTwoS3b_testBit_one_shiftLeft (c i : ℕ) : (1 <<< c).testBit i = true ↔ i = c := by
-  rw [show (1 : ℕ) <<< c = 2 ^ c by simp [Nat.shiftLeft_eq], Nat.testBit_two_pow]
-  simp [eq_comm]
-
 @[expose] def levTwoS3b_foldStep (acc : ℕ × List ℕ) (c : ℕ) : ℕ × List ℕ :=
   if acc.1.testBit c then acc else (acc.1 ||| (1 <<< c), c :: acc.2)
 
@@ -61,7 +59,7 @@ theorem levTwoS3b_foldl_inv {P : ℕ → Prop} (l : List ℕ) (v : ℕ) (q : Lis
           rw [Nat.testBit_lor, Bool.or_eq_true] at hi
           rcases hi with hi | hi
           · exact hv i hi
-          · rw [levTwoS3b_testBit_one_shiftLeft] at hi
+          · rw [testBit_one_shift] at hi
             simpa [hi] using hP c List.mem_cons_self
         · intro i hi
           rcases List.mem_cons.mp hi with hi | hi

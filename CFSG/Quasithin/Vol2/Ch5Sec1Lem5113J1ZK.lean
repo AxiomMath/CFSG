@@ -4,6 +4,14 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113J1Seven
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Mod
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeEqCartan
 public import CFSG.Walter.J1Props.Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A4Defs
+import CFSG.Shared.Walter.J1Props.Aut
 
 public section
 
@@ -14,16 +22,6 @@ section J1
 open CFSG.Walter CFSG.Walter.J1Props CFSG.Open CFSG.Blueprint
 
 variable {Q : Type} [Group Q]
-
-theorem exists_eq_conj_of_j1
-    (e : Q ≃* NativeSporadic.Carrier .J1) (ξ : MulAut Q) : ∃ g : Q, ξ = MulAut.conj g := by
-  let ε : Q ≃* walterJ1 := e.trans walterJ1EquivNative.symm
-  obtain ⟨g, hg⟩ := J3_aut (ε.symm.trans (ξ.trans ε))
-  refine ⟨ε.symm g, MulEquiv.ext fun x => ε.injective ?_⟩
-  have h1 := congrArg (fun f : MulAut walterJ1 => f (ε x)) hg
-  simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulAut.conj_apply] at h1
-  rw [h1]
-  simp
 
 theorem eq_one_of_forall_commute_of_j1
     (e : Q ≃* NativeSporadic.Carrier .J1) {z : Q} (hz : ∀ k : Q, z * k = k * z) : z = 1 := by
@@ -50,29 +48,6 @@ theorem eq_one_of_commute_of_j1
 end J1
 
 section Odd
-
-theorem eq_one_of_mul_self_of_pow_odd {M : Type*} [Monoid M] {a : M} (h2 : a * a = 1) {r : ℕ}
-    (hr : Odd r) (har : a ^ r = 1) : a = 1 := by
-  obtain ⟨j, rfl⟩ := hr
-  rw [pow_succ, pow_mul, sq, h2, one_pow, one_mul] at har
-  exact har
-
-theorem eq_one_of_mem_of_pow_odd {G : Type*} [Group G] {P : Subgroup G} (hP : IsPGroup 2 P)
-    {d : G} (hd : d ∈ P) {r : ℕ} (hr : Odd r) (hdr : d ^ r = 1) : d = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨d, hd⟩
-  have h1 : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h2 : orderOf d ∣ Nat.gcd (2 ^ k) r :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one hdr)
-  have h3 : Nat.gcd (2 ^ k) r = 1 := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hr)
-  rw [h3, Nat.dvd_one, orderOf_eq_one_iff] at h2
-  exact h2
-
-theorem eq_one_of_mem_of_mem_odd {G : Type*} [Group G] [Finite G] {P D : Subgroup G}
-    (hP : IsPGroup 2 P) (hD : Odd (Nat.card D)) {d : G} (hdP : d ∈ P) (hdD : d ∈ D) : d = 1 := by
-  have h1 : (⟨d, hdD⟩ : ↥D) ^ Nat.card D = 1 := pow_card_eq_one'
-  have h2 := congrArg Subtype.val h1
-  rw [Subgroup.coe_pow, Subgroup.coe_one] at h2
-  exact eq_one_of_mem_of_pow_odd hP hdP hD h2
 
 theorem coprime_seven_two_pow_add_one (m : ℕ) : Nat.Coprime 7 (2 ^ m + 1) := by
   have key : ∀ m : ℕ, 2 ^ m % 7 = 1 ∨ 2 ^ m % 7 = 2 ∨ 2 ^ m % 7 = 4 := by
@@ -111,7 +86,7 @@ theorem IsNatModCh5.mem_centralizer_of_fix_odd {L W : Subgroup G} {n : ℕ}
     have h2 : (⟨w, hw⟩ : ↥W) = 1 := (map_eq_one_iff D.E D.E.injective).mp h1
     exact congrArg Subtype.val h2
   have hgw : conjAct W g ⟨w, hw⟩ = ⟨w, hw⟩ :=
-    Subtype.ext (by rw [conjAct_apply_coe]; exact hdw)
+    Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe]; exact hdw)
   have hAv : (A : Matrix (Fin 2) (Fin 2) D.K).mulVec (Multiplicative.toAdd (D.E ⟨w, hw⟩)) =
       Multiplicative.toAdd (D.E ⟨w, hw⟩) := by
     rw [← hA, ← D.toAdd_E_conj, hgw]
@@ -143,7 +118,7 @@ theorem Hyp5_0_1.conj_ne_of_isNatModCh5_odd {T M L : Subgroup G} {n : ℕ}
     rw [hb, Subgroup.mem_bot] at hw
     exact hw1 hw
   have hle := h.inf_centralizer_le hW.1 hWne
-  exact hd1 (eq_one_of_mem_of_pow_odd (pCoreOf_isPGroup 2 L) (hle ⟨hd, hc⟩) hr hdr)
+  exact hd1 (eq_one_of_pgroup_of_pow (pCoreOf_isPGroup 2 L) (hle ⟨hd, hc⟩) hr hdr)
 
 theorem QCoord.eq_one_of_fix_odd {L N S : Subgroup G} {F : Type} [Field F] [CharP F 2]
     {ψ : ↥(autOn L N) ≃* SL(2, F)} {Y : ↥N →* Multiplicative (Fin 2 → F)}
@@ -168,7 +143,7 @@ theorem QCoord.eq_one_of_fix_odd {L N S : Subgroup G} {F : Type} [Field F] [Char
   have hone : a = 1 :=
     ψ.injective (by rw [eq_one_of_mul_self_of_pow_odd hA2 hr hAr, map_one])
   have hdC := mem_centralizer_of_autHom_eq_one hc.le_normalizer hone
-  exact eq_one_of_mem_of_pow_odd (pCoreOf_isPGroup 2 L) (hCL ⟨hd, hdC⟩) hr hdr
+  exact eq_one_of_pgroup_of_pow (pCoreOf_isPGroup 2 L) (hCL ⟨hd, hdC⟩) hr hdr
 
 end Nat
 
@@ -195,7 +170,7 @@ theorem IsOrthCh5.eq_one_of_fix_coprime {L W S : Subgroup G} {m r : ℕ}
   set xd := autHom hLW ⟨d, hd.1⟩ with hxd
   have hxdN : (xd : MulAut ↥W) ∈
       Subgroup.normalizer ((autOn S W : Subgroup (MulAut ↥W)) : Set (MulAut ↥W)) :=
-    conjAct_mem_normalizer_autOn ⟨d, hLW hd.1⟩ hd.2
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨d, hLW hd.1⟩ hd.2
   have hxd10 := upper_of_mem_normalizer ψ hP xd hxdN
   set c := (ψ xd : Matrix (Fin 2) (Fin 2) F) 0 0 with hc
   have hpr : ψ xd ^ r = 1 := by
@@ -203,7 +178,7 @@ theorem IsOrthCh5.eq_one_of_fix_coprime {L W S : Subgroup G} {m r : ℕ}
     have h1 : (⟨d, hd.1⟩ : ↥L) ^ r = 1 := Subtype.ext (by simpa using hdr)
     rw [h1, map_one, map_one]
   have hcr : c ^ r = 1 := by
-    have h2 := (upper_pow hxd10 r).2
+    have h2 := (pow_entries_of_lower_eq_zero hxd10 r).2
     rw [hpr] at h2
     simpa using h2.symm
   have hc1 : c ≠ 1 := by
@@ -213,7 +188,7 @@ theorem IsOrthCh5.eq_one_of_fix_coprime {L W S : Subgroup G} {m r : ℕ}
     have h5 : xd = 1 :=
       ψ.injective (by rw [eq_one_of_mul_self_of_pow_odd h2 hr hpr, map_one])
     have hdC := mem_centralizer_of_autHom_eq_one hLW h5
-    exact hd1 (eq_one_of_mem_of_pow_odd hC2 ⟨hd.1, hdC⟩ hr hdr)
+    exact hd1 (eq_one_of_pgroup_of_pow hC2 ⟨hd.1, hdC⟩ hr hdr)
   have hcq : c * c ^ 2 ^ m ≠ 1 := by
     intro hcq
     apply hc1
@@ -276,12 +251,12 @@ theorem false_of_seven (h513 : Stmt5_1_3) (h : Hyp5_0_1 G T M L n) (hV : IsCh5Mo
     have hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a := fun a ha b hb =>
       hVel.1.is_comm.comm ⟨a, hsup ▸ Subgroup.mem_sup_left ha⟩
         ⟨b, hsup ▸ Subgroup.mem_sup_right hb⟩ |> congrArg Subtype.val
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm (hsup.symm ▸ hzV)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm (hsup.symm ▸ hzV)
     have hfix : y * (a * b) * y⁻¹ = a * b := by
       rw [← Subgroup.mem_centralizer_iff.mp hyZ (a * b) hzZ, mul_inv_cancel_right]
     have hya : y * a * y⁻¹ ∈ W₁ := (Subgroup.mem_normalizer_iff.mp (hL₁ hyL) a).mp ha
     have hyb : y * b * y⁻¹ ∈ W₂ := (Subgroup.mem_normalizer_iff.mp (hL₂ hyL) b).mp hb
-    have hab := eq_of_mul_eq hdisj hya ha hyb hb (by rw [← hfix]; group)
+    have hab := CFSG.eq_of_mul_eq_of_inf_eq_bot hdisj hya ha hyb hb (by rw [← hfix]; group)
     by_cases ha1 : a = 1
     · have hb1 : b ≠ 1 := fun hb1 => hz1 (by rw [ha1, hb1, mul_one])
       exact h.conj_ne_of_isNatModCh5_odd hW₂ hyL hr hy7 hy1 hb hb1 hab.2
@@ -291,7 +266,7 @@ theorem false_of_seven (h513 : Stmt5_1_3) (h : Hyp5_0_1 G T M L n) (hV : IsCh5Mo
     set N := ⁅V, L⁆ with hNdef
     have hNV : N ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
     have hTN : T ≤ Subgroup.normalizer (N : Set G) :=
-      le_normalizer_commutator_of hTV h.T_le_normalizer
+      A5.le_normalizer_commutator hTV h.T_le_normalizer
     obtain ⟨F, _, _, _, -, ψ, Y, hc⟩ := h3.exists_qcoord hS
     have hNL : ⁅N, L⁆ ≠ ⊥ := fun hb =>
       hc.not_le_centralizer (Subgroup.le_centralizer_iff.mp
@@ -311,7 +286,7 @@ theorem false_of_seven (h513 : Stmt5_1_3) (h : Hyp5_0_1 G T M L n) (hV : IsCh5Mo
     obtain ⟨z, hzV, hz1, hzZ⟩ := exists_mem_omegaOneCenter hT2 hVel le_rfl hVT hTV hVne
     have hzS : z ∈ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
       Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr inf_le_left)
-        (quasithinOmegaOneCenter_le_inf T hzZ).2
+        (SzF53B2.B2Base.zb_le_S T hzZ).2
     have hC2 : IsPGroup 2 ↥(L ⊓ Subgroup.centralizer (V : Set G)) :=
       (pCoreOf_isPGroup 2 L).to_le (h.inf_centralizer_le hLV hV.2.2)
     have hfix : y * z * y⁻¹ = z := by
@@ -422,7 +397,7 @@ theorem exists_seven (h37 : Vol2Native.A37ForSQTKCat)
       apply hb1'
       have h2 : bb = 1 := congrArg Subtype.val h1
       rw [hbbdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-      have h3 := eq_one_of_mem_of_pow_odd (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) h2
+      have h3 := eq_one_of_pgroup_of_pow (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) h2
         (by decide : Odd 3) hb3'
       exact congrArg Subtype.val h3
   have hyD : x * b * x⁻¹ * b⁻¹ ∈ D := by
@@ -481,12 +456,12 @@ theorem stmt5_1_13_type_j1_ZK_of (h37 : Vol2Native.A37ForSQTKCat)
   obtain ⟨y, hyD, hyK, hy1, hy7⟩ := m.exists_seven h37 h38 h510 hc5 hcl hJ h7 hn3
   have hTH : IsSylowTwoOf T H := h.isSylowTwoOf m.hyp.hStar.1.1
   have hKT : oTwoUpper H ⊔ T = H := by
-    rw [sup_comm, ← F6.twoResidual_eq_oTwoUpper]
+    rw [sup_comm, ← twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hTH
   have hKZ : oTwoUpper H ≤ Subgroup.centralizer (Z : Set G) :=
     (m.lt.le.trans hcl.le).trans hKhZ
   have hHZ : H ≤ Subgroup.centralizer (Z : Set G) :=
-    hKT ▸ sup_le hKZ (Main513.T_le_centralizer_omega T)
+    hKT ▸ sup_le hKZ (A5.T_le_centralizer_omegaOneCenter T)
   exact h.false_of_seven h513 m.module m.nota.2.1 (m.inf_centralizer_eq_bot h432 hHZ) hyD hy1
     hy7 (hKhZ hyK)
 

@@ -15,13 +15,6 @@ namespace CFSG.QuasithinUnique.A5
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.DoubleA3
   CFSG.QuasithinUnique.A5.S2
 
-theorem S2.isSylow_of_le_of_le {G : Type} [Group G] [Finite G] {P C A : Subgroup G}
-    (hP : IsSylowTwoOf P A) (hPC : P ≤ C) (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.2.1, fun hd => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  have h2 : 2 ∣ P.relIndex A := by rw [← h1]; exact Dvd.dvd.mul_right hd _
-  exact h2
-
 theorem lemma2_4_25_D (hK : Kc3Inspection) : Lemma2_4_25_D := by
   intro G _ _ T M H S L cfg x K hKC
   have hSIN : s2SI S L ≤ Subgroup.normalizer (s2Phi S L : Set G) :=

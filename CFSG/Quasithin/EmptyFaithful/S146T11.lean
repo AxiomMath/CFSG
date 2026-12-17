@@ -29,7 +29,7 @@ theorem Setting146.theorem_14_6_18 (S : Setting146 G T M)
   have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1
   have hlt : pCoreOf 2 H < H :=
     lt_of_le_of_ne (pCoreOf_le 2 H) fun heq =>
-      hnle (heq ▸ (pCoreOf_two_le_of_isSylowTwoOf hTsyl).trans hTM)
+      hnle (heq ▸ (F53Push.pCoreOf_le_of_sylow hTsyl).trans hTM)
   obtain ⟨P, hPH, hQP, hHP, hodd⟩ := exists_odd_normal_above_pCoreOf hsolv hlt
   exact hQP.not_ge (h1611 H hHM P hPH
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hPH).mpr hHP) hQP.le hodd)

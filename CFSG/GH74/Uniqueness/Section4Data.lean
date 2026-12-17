@@ -48,7 +48,7 @@ theorem bender_borel_iff_exists_hom (M : Subgroup Y) :
       (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective φ hφ)
     have he : ∀ x : ↥(commutator Y), e (QuotientGroup.mk' _ x) = φ x := fun x => rfl
-    refine ⟨isBenderGroup_of_mulEquiv e hK, Sylow.mapSurjective (f := e.symm.toMonoidHom)
+    refine ⟨CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hK, Sylow.mapSurjective (f := e.symm.toMonoidHom)
       e.symm.surjective S, ?_⟩
     have hcoe : ((Sylow.mapSurjective (f := e.symm.toMonoidHom) e.symm.surjective S : Sylow 2 _) :
         Subgroup (derivedBar Y)) = (S : Subgroup K).map e.symm.toMonoidHom :=

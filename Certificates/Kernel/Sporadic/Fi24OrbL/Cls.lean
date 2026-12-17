@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Sporadic.Fi24ThreeO.Group
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -28,16 +29,9 @@ theorem smul_val {G : Type*} [Group G] [MulAction G (Fin 306936)] (g : G) (y : F
 theorem b_inv : b⁻¹ = b * b := by
   rw [inv_eq_iff_mul_eq_one, ← pow_three, b_cube]
 
-theorem sN (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by cases y <;> rfl
-
 theorem nIf_true {t e : ℕ} : Bool.rec (motive := fun _ => ℕ) e t true = t := rfl
 
 theorem nIf_false {t e : ℕ} : Bool.rec (motive := fun _ => ℕ) e t false = e := rfl
-
-theorem beq_ne {k : ℕ} (hk : k ≠ 0) : Nat.beq k 0 = false := by
-  cases h : Nat.beq k 0
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true h) hk
 
 theorem dnF_zero (f q : ℕ) : dnF CFSG.KD.Fi24Orb.OL (f + 1) 0 q = q := rfl
 
@@ -49,7 +43,7 @@ theorem dnF_succ (f : ℕ) {k : ℕ} (hk : k ≠ 0) (q : ℕ) :
   change Bool.rec (motive := fun _ => ℕ) (CFSG.KC.Loop.strictN (CFSG.KD.Fi24Orb.OL k) fun e =>
     CFSG.KC.Loop.strictN (dnF CFSG.KD.Fi24Orb.OL f (oPar e) q)
       (gT CFSG.KD.Fi24Orb.OL (oLab e))) q (Nat.beq k 0) = _
-  simp only [beq_ne hk, sN]
+  simp only [CFSG.beq_ne hk, CFSG.KS.Ord.strictN_eqO]
 
 theorem upF_succ (f : ℕ) {k : ℕ} (hk : k ≠ 0) (q : ℕ) :
     upF CFSG.KD.Fi24Orb.OL (f + 1) k q = upF CFSG.KD.Fi24Orb.OL f (oPar (CFSG.KD.Fi24Orb.OL k))
@@ -57,7 +51,7 @@ theorem upF_succ (f : ℕ) {k : ℕ} (hk : k ≠ 0) (q : ℕ) :
   change Bool.rec (motive := fun _ => ℕ) (CFSG.KC.Loop.strictN (CFSG.KD.Fi24Orb.OL k) fun e =>
     CFSG.KC.Loop.strictN (gI CFSG.KD.Fi24Orb.OL (oLab e) q)
       (upF CFSG.KD.Fi24Orb.OL f (oPar e))) q (Nat.beq k 0) = _
-  simp only [beq_ne hk, sN]
+  simp only [CFSG.beq_ne hk, CFSG.KS.Ord.strictN_eqO]
 
 theorem tree_elt : ∀ k (hk : k < 306936), ∃ u : J, u • root = (⟨k, hk⟩ : Fin 306936) ∧
     (∀ f > k, ∀ q < 306936, dnF CFSG.KD.Fi24Orb.OL f k q = idx 306936 u q) ∧
@@ -94,7 +88,7 @@ theorem tree_elt : ∀ k (hk : k < 306936), ∃ u : J, u • root = (⟨k, hk⟩
             rfl
           · unfold gI
             rw [h2, b_inv, idx_mul, b_val q hq, b_val _ (by rw [← b_val q hq]; exact idx_lt _ hq)]
-            simp only [show Nat.beq 2 1 = false from rfl, sN]
+            simp only [show Nat.beq 2 1 = false from rfl, CFSG.KS.Ord.strictN_eqO]
           · rw [b_val p (by omega)]
             exact he
       obtain ⟨g, hgT, hgI, hgp⟩ := key
@@ -196,7 +190,7 @@ theorem bridge : CFSG.KD.Fi24ThreeO.Group.Bridge where
     have e : clsK CFSG.KD.Fi24Orb.OL NT k.val p.val = dnF CFSG.KD.Fi24Orb.OL (k.val + 1) k.val
         (pF NT (upF CFSG.KD.Fi24Orb.OL (k.val + 1) k.val p.val)) := by
       unfold clsK dnT upI
-      rw [sN, sN, CFSG.KS.Fi24NetPt.ptF_eq]
+      rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, CFSG.KS.Fi24NetPt.ptF_eq]
     have hlt : pF NT (idx 306936 u⁻¹ p.val) < 306936 := tP_facts.2.2.1 _ (idx_lt _ p.isLt)
     rw [e, hup _ (by omega) _ p.isLt, hd _ (by omega) _ hlt, cls_eq_conj_of_smul_root hk,
       mul_smul, mul_smul, ← map_inv, jR_smul, tR_smul, jR_smul, smul_val, tPerm_val, smul_val]

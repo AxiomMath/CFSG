@@ -14,6 +14,8 @@ import CFSG.FeitThompson.OddOrder.ControlledPrimeLineExcludesScalars
 import CFSG.FeitThompson.OddOrder.ControlledWitnessCentralTorsion
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -63,7 +65,7 @@ theorem isCyclic_and_natCard_dvd_sub_one_of_invariant_line (hp : p.Prime) [Finit
     refine (injective_iff_map_eq_one f).2 fun e he => hfree e ?_
     have h1 : c e = 1 := by simpa [f, Units.ext_iff] using he
     rw [← hc e, h1, one_smul]
-  have : IsCyclic (ZMod p)ˣ := isCyclic_units_of_finite_field (ZMod p)
+  have : IsCyclic (ZMod p)ˣ := isCyclic_units_of_finite (ZMod p)
   refine ⟨isCyclic_of_injective f hinj, ?_⟩
   have h1 : Nat.card X = Nat.card f.range := Nat.card_congr (Equiv.ofInjective _ hinj)
   have h2 : Nat.card ((ZMod p)ˣ) = p - 1 := by
@@ -94,8 +96,8 @@ theorem isCyclic_and_natCard_dvd_add_one_of_irreducible_plane [Fact p.Prime] [Fi
     have : IsMulCommutative σ.range :=
       isMulCommutative_of_odd_of_not_dvd_prime_field Fact.out (by rw [hcard']; exact hodd)
         (by rw [hcard']; exact hnd)
-    exact isMulCommutative_of_mulEquiv hXσ
-  have hAcomm : IsMulCommutative A := isMulCommutative_of_mulEquiv hXA.symm
+    exact Proofs.isMulComm_of_mulEquiv hXσ
+  have hAcomm : IsMulCommutative A := Proofs.isMulComm_of_mulEquiv hXA.symm
   have hAirr : (linearGroupRep A).IsIrreducible :=
     isIrreducible_linearGroupRep_iff.2 ⟨hnt, fun U hU => hirr U
       fun y w hw => hU (ρ y) ⟨y, rfl⟩ w hw⟩
@@ -178,7 +180,7 @@ theorem isCyclic_and_natCard_dvd_sub_one_or_add_one (hGodd : Odd (Nat.card G)) (
     rwa [Subgroup.orderOf_mk, hxord] at h
   have hpH : p ∣ Nat.card H := hpP.trans (Subgroup.card_dvd_of_le hPH)
   have hEidx : (H.subgroupOf L).index = Nat.card E := by
-    rw [hcompl.symm.index_eq_card, natCard_subgroupOf_of_le hEL]
+    rw [hcompl.symm.index_eq_card, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hEL]
   have hnd : ¬ p ∣ Nat.card E := by
     intro hpE
     rw [hEidx] at hHcop
@@ -320,7 +322,7 @@ theorem isCyclic_and_natCard_dvd_sub_one_or_add_one_of_isHallSubgroup {π : Set 
     IsCyclic E ∧ (Nat.card E ∣ p - 1 ∨ Nat.card E ∣ p + 1) := by
   have hcop : (Nat.card H).Coprime (H.subgroupOf L).index := by
     have h := hHall.coprime_natCard_index
-    rwa [natCard_subgroupOf_of_le hHL] at h
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hHL] at h
   exact isCyclic_and_natCard_dvd_sub_one_or_add_one hGodd hp hHnil hHL hHnorm hcop hEL hcompl
     hfixfree hML hPM hPcard hPH hrank hxP hxord hNx
 

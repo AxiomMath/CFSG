@@ -81,7 +81,7 @@ theorem le_normalizer_bigB_str86S' {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S)
     S ≤ Subgroup.normalizer (bigB L1 L2 (str86S' L1 L2 S) : Set G) := by
   have hSnS' : S ≤ Subgroup.normalizer (str86S' L1 L2 S : Set G) := by
     rw [str86S']
-    exact F1.le_normalizer_sup (F1.le_normalizer_inf_of_le hF.1.h1.normalizes)
+    exact A1a.le_normalizer_sup (F1.le_normalizer_inf_of_le hF.1.h1.normalizes)
       (F1.le_normalizer_inf_of_le hF.1.h2.normalizes)
   have hSnB1 : S ≤ Subgroup.normalizer (borelOf L1 (str86S' L1 L2 S) : Set G) := by
     rw [borelOf_str86S'_left]
@@ -92,13 +92,13 @@ theorem le_normalizer_bigB_str86S' {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S)
   show S ≤ Subgroup.normalizer
     (((borelOf L1 (str86S' L1 L2 S) ⊔ borelOf L2 (str86S' L1 L2 S)) ⊔
       str86S' L1 L2 S : Subgroup G) : Set G)
-  exact F1.le_normalizer_sup (F1.le_normalizer_sup hSnB1 hSnB2) hSnS'
+  exact A1a.le_normalizer_sup (A1a.le_normalizer_sup hSnB1 hSnB2) hSnS'
 
 theorem le_normalizer_P1_str86S' {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) :
     S ≤ Subgroup.normalizer (P1 L1 L2 (str86S' L1 L2 S) : Set G) := by
   show S ≤ Subgroup.normalizer
     ((L1 ⊔ bigB L1 L2 (str86S' L1 L2 S) : Subgroup G) : Set G)
-  exact F1.le_normalizer_sup hF.1.h1.normalizes (le_normalizer_bigB_str86S' hF)
+  exact A1a.le_normalizer_sup hF.1.h1.normalizes (le_normalizer_bigB_str86S' hF)
 
 theorem le_pCoreOf_of_vertex_cartan
     {L1 L2 S D : Subgroup G} (hF : F112Hyp L1 L2 S) (hAut : Str86AutFact L1)
@@ -232,7 +232,7 @@ theorem bigB_le_normalizer_of_eq_sup_pCoreOf
       (le_normalizer_pCoreOf_P1 L1 L2 S)
   have hSS' : S ≤ Subgroup.normalizer (str86S' L1 L2 S : Set G) := by
     rw [str86S']
-    exact F1.le_normalizer_sup (F1.le_normalizer_inf_of_le hF.1.h1.normalizes)
+    exact A1a.le_normalizer_sup (F1.le_normalizer_inf_of_le hF.1.h1.normalizes)
       (F1.le_normalizer_inf_of_le hF.1.h2.normalizes)
   have hSQ : S ≤ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
     (le_sup_right.trans le_sup_right).trans (le_normalizer_pCoreOf_P1 L1 L2 S)
@@ -242,8 +242,8 @@ theorem bigB_le_normalizer_of_eq_sup_pCoreOf
     sup_le (sup_le hB1Q hB2Q) hSQ
   have hbig : bigB L1 L2 S ≤
       Subgroup.normalizer ((str86S' L1 L2 S ⊔ Q1 L1 L2 S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (X := bigB L1 L2 S) (H := str86S' L1 L2 S)
-      (K := Q1 L1 L2 S) hbigS' hbigQ
+    A1a.le_normalizer_sup (K := bigB L1 L2 S) (S₁ := str86S' L1 L2 S)
+      (S₂ := Q1 L1 L2 S) hbigS' hbigQ
   rw [← hS] at hbig
   exact hbig
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5TenS
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5TenD
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ theorem Emb5Layer.central_eq_one_of_two (cfg : Emb5Cfg G T Y) (h : Emb5Layer G Y
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLG).mpr fun g hg =>
       normalizer_of_forall_conj h.normal hg
   have hcomp : CFSG.IsComponent (L.subgroupOf G) :=
-    ⟨isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLG).symm h.quasi,
+    ⟨LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLG).symm h.quasi,
       hnorm.isSubnormal⟩
   have hzG : z ∈ G := hLG hzL
   have h1 := eq_one_of_central_two (noNormalTwo_of_pCore cfg.o2) hcomp
@@ -171,7 +172,7 @@ theorem conjL_apply (hn : ∀ g ∈ G, ∀ x ∈ L, g * x * g⁻¹ ∈ L) {g : M
 @[expose] def conjQ (hn : ∀ g ∈ G, ∀ x ∈ L, g * x * g⁻¹ ∈ L) {g : MulAut V} (hg : g ∈ G) :
     LQ L ≃* LQ L :=
   QuotientGroup.congr (Subgroup.center ↥L) (Subgroup.center ↥L) (conjL hn hg)
-    (map_center_eq_of_mulEquiv _)
+    (center_map_mulEquiv _)
 
 theorem conjQ_lpi (hn : ∀ g ∈ G, ∀ x ∈ L, g * x * g⁻¹ ∈ L) {g : MulAut V} (hg : g ∈ G)
     (x : ↥L) : conjQ hn hg (lpi L x) = lpi L (conjL hn hg x) := rfl

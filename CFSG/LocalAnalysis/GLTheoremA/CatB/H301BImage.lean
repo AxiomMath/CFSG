@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017RedTwist
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Lift
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -106,7 +107,7 @@ theorem phiImg_le_normalizer {p : ℕ} {J H R : Subgroup G}
       Subgroup.normalizer (((R.subgroupOf (Subgroup.normalizer (J : Set G))).map
         (L62.phiC p J) : Subgroup (MulAut (PSimple p J))) : Set (MulAut (PSimple p J))) := by
   rintro _ ⟨h, hh, rfl⟩
-  apply H1420.map_mem_normalizer_of_mem
+  apply ka_map_mem_normalizer
   rw [← Subgroup.subgroupOf_normalizer_eq hRN]
   exact Subgroup.mem_subgroupOf.2 (hH (Subgroup.mem_subgroupOf.1 hh))
 

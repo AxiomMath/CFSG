@@ -97,7 +97,7 @@ theorem planeHyp_of_eigenBasis {S : Setting G} (hirr : ¬ S.IsReducible) {g : G}
   have hl2 : ∀ i, l i * l i = 1 := fun i =>
     S4.mul_self_of_mem_Lbar S H.conj_mem (E.l_mem i)
   have hlc : ∀ i j, Commute (l i) (l j) := fun i j =>
-    (commute_iff_eq _ _).mpr (S4.Lbar_comm S H.conj_mem (E.l_mem i) (E.l_mem j))
+    (commute_iff_eq _ _).mpr (Setting.Lbar_comm S H.conj_mem (E.l_mem i) (E.l_mem j))
   have hinv : ∀ i, l i * eb σ i * (l i)⁻¹ = (eb σ i)⁻¹ := by
     intro i
     have h := E.act i (Pi.single i 1)
@@ -192,7 +192,7 @@ theorem fpf_iff_of_eigenBasis {S : Setting G} (hirr : ¬ S.IsReducible) {g : G} 
           S.cl (g * S.z * g⁻¹) := by
         rw [← E.apply_eq_eprod c]
         exact h1
-      exact S4.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+      exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
         (hfpf _ (by simpa [rhoO_apply, ← E.apply_eq_eprod c] using h2))
     have hfpf' : ∀ w : S.Qt, rhoO S (eprod (eb σ) c) w = w → w = 0 := by
       intro w hw
@@ -255,7 +255,7 @@ theorem fix_cl_of_eigenBasis {S : Setting G} (hirr : ¬ S.IsReducible) {g : G} (
   obtain ⟨he3, hec, hl2, hlc, hinv, hfix, hfaith, hCY, hCL⟩ :=
     planeHyp_of_eigenBasis hirr H E
   have ha0 : S.cl (g * S.z * g⁻¹) ≠ 0 :=
-    S4.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+    Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   have haL : ∀ i, rhoO S (l i) (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹) := by
     intro i
     have hmem : S.cl (g * S.z * g⁻¹) ∈ fixSub S (S.Lbar g) := by

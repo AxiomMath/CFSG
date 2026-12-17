@@ -6,6 +6,9 @@ public import CFSG.CGT.PushingUpLit.STT.NatAlt
 public import CFSG.CGT.PushingUpLit.STT.SzU3
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 public import CFSG.CGT.PushingUpLit.SolK.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,14 +40,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem isPLocal_two_conj {H : Subgroup G} (hH : IsPLocal 2 H) (g : G) :
-    IsPLocal 2 (H.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨P, hP, hP2, hHP⟩ := hH
-  refine ⟨P.map (MulAut.conj g).toMonoidHom,
-    fun h => hP ((Subgroup.map_eq_bot_iff_of_injective P (MulAut.conj g).injective).mp h),
-    hP2.map _, ?_⟩
-  rw [hHP, Subgroup.map_equiv_normalizer_eq]
-
 theorem isMaximalTwoLocal_conj {M : Subgroup G} (hM : IsMaximalTwoLocal M) (g : G) :
     IsMaximalTwoLocal (M.map (MulAut.conj g).toMonoidHom) := by
   refine ⟨isPLocal_two_conj hM.1 g, fun H hlt hH => ?_⟩
@@ -67,17 +62,6 @@ section Basic
 
 variable {G : Type} [Group G]
 
-theorem eq_one_of_odd_card {H : Subgroup G} (hH : Odd (Nat.card ↥H)) {c : G} (hc : c ∈ H) {j : ℕ}
-    (hj : c ^ (2 ^ j) = 1) : c = 1 := by
-  have h1 : orderOf c ∣ Nat.card H := by
-    have := orderOf_dvd_natCard (⟨c, hc⟩ : ↥H)
-    rwa [Subgroup.orderOf_mk] at this
-  have h2 : orderOf c ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj
-  have hcop : Nat.Coprime (Nat.card H) (2 ^ j) := (Nat.coprime_two_right.2 hH).pow_right j
-  have h3 : orderOf c ∣ Nat.gcd (Nat.card H) (2 ^ j) := Nat.dvd_gcd h1 h2
-  rw [Nat.Coprime.gcd_eq_one hcop] at h3
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
-
 theorem comm_of_cyclic_or_elem {R : Subgroup G}
     (hab : (IsCyclic ↥R ∧ Nat.card ↥R = 4) ∨ IsElemAbelian 2 R) :
     ∀ a ∈ R, ∀ b ∈ R, a * b = b * a := by
@@ -90,7 +74,7 @@ theorem comm_of_cyclic_or_elem {R : Subgroup G}
 theorem two_element_mem_of_sylow {C : Subgroup G} (R : Sylow 2 ↥C)
     (hRO : (R : Subgroup ↥C).map C.subtype = pCoreOf 2 C) {c : G} (hc : c ∈ C) {j : ℕ}
     (hj : c ^ (2 ^ j) = 1) : c ∈ pCoreOf 2 C := by
-  have hRG2 : IsPGroup 2 (pCoreOf 2 C) := isPGroup_pCoreOf' C
+  have hRG2 : IsPGroup 2 (pCoreOf 2 C) := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C
   have hZ2 : IsPGroup 2 (Subgroup.zpowers c) := by
     have hord : orderOf c ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hord
@@ -171,7 +155,7 @@ theorem centralizer_X_le_M : Subgroup.centralizer (X : Set G) ≤ M := by
   have hW : S.D.W ≠ ⊥ := S.W_ne_bot
   have hY : pCoreOf 2 X ≠ ⊥ := fun h => hW (le_bot_iff.1 (h ▸ ModData.W_le_Y S.D))
   have hloc : IsPLocal 2 (Subgroup.normalizer (pCoreOf 2 X : Set G)) :=
-    ⟨pCoreOf 2 X, hY, isPGroup_pCoreOf' X, rfl⟩
+    ⟨pCoreOf 2 X, hY, LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X, rfl⟩
   have hXH : X ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) := by
     intro x hx
     rw [Subgroup.mem_normalizer_iff]
@@ -268,12 +252,12 @@ theorem rOf_eq_pCoreOf_C :
     (Subgroup.mem_normalizer_iff.1 (S.M_le_normalizer_C hm) c).1 hc
   refine le_antisymm ?_ ?_
   · refine le_pCoreOf_of_normalized (fun r hr => hr.2) (fun c hc r hr => ?_)
-      (isPGroup_of_le (isPGroup_pCoreOf' M) inf_le_left)
+      (S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) inf_le_left)
     exact Subgroup.mem_inf.2 ⟨pCoreOf_normalized M (hCM hc) hr.1, hCnorm c (hCM hc) r hr.2⟩
   · intro x hx
     have hQ : pCoreOf 2 C ≤ pCoreOf 2 M :=
       le_pCoreOf_of_normalized ((pCoreOf_le_self C).trans hCM)
-        (fun m hm y hy => pCoreOf_normalized_of_normal hCnorm hm hy) (isPGroup_pCoreOf' C)
+        (fun m hm y hy => pCoreOf_normalized_of_normal hCnorm hm hy) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C)
     exact ⟨hQ hx, pCoreOf_le_self C hx⟩
 
 theorem isPGroup_W : IsPGroup 2 ↥S.D.W := by
@@ -398,8 +382,8 @@ theorem tight_or_dihedral_plus (hE2 : SolomonTimmesfeldTight) (hE3a : WCBlockCen
         have hmem : x ∈ Subgroup.centralizer (X : Set G) ⊓
             rightConjugate (Subgroup.centralizer (X : Set G)) g⁻¹ :=
           ⟨hxR.2, (mem_rightConjugate_iff _ g⁻¹ x).2 (by simpa [inv_inv] using hxg.2)⟩
-        obtain ⟨j, hj⟩ := isPGroup_pCoreOf' M ⟨x, hxR.1⟩
-        exact eq_one_of_odd_card hodd hmem (j := j) (by simpa using congrArg Subtype.val hj)
+        obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M ⟨x, hxR.1⟩
+        exact eq_one_of_mem_odd_of_pow hodd hmem (n := j) (by simpa using congrArg Subtype.val hj)
       · rw [hrOf]
         rw [hN] at hg₀N
         exact hg₀N
@@ -462,8 +446,8 @@ theorem tight_or_dihedral_plus (hE2 : SolomonTimmesfeldTight) (hE3a : WCBlockCen
     right; right
     have hodd : Odd (Nat.card ↥(Subgroup.centralizer (X : Set G))) := Nat.not_even_iff_odd.1 hev
     have h1 : ∀ r ∈ rOf M X, r = 1 := fun r hr => by
-      obtain ⟨j, hj⟩ := isPGroup_pCoreOf' M ⟨r, hr.1⟩
-      exact eq_one_of_odd_card hodd hr.2 (j := j) (by simpa using congrArg Subtype.val hj)
+      obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M ⟨r, hr.1⟩
+      exact eq_one_of_mem_odd_of_pow hodd hr.2 (n := j) (by simpa using congrArg Subtype.val hj)
     have hRbot : rOf M X = ⊥ := (Subgroup.eq_bot_iff_forall _).2 h1
     have hTD : TightData S := by
       refine tightData_of_cor28 S ?_ ?_
@@ -471,7 +455,7 @@ theorem tight_or_dihedral_plus (hE2 : SolomonTimmesfeldTight) (hE3a : WCBlockCen
         rw [h1 r hr, h1 r' hr']
       · intro c hc hc2
         obtain ⟨j, hj⟩ := hc2
-        have := eq_one_of_odd_card hodd (Subgroup.mem_inf.1 hc).2 hj
+        have := eq_one_of_mem_odd_of_pow hodd (Subgroup.mem_inf.1 hc).2 hj
         rw [this]
         exact (rOf M X).one_mem
     exact ⟨hTD, fun g _ => by rw [hRbot]; exact bot_inf_eq _, fun h => absurd hRbot h⟩

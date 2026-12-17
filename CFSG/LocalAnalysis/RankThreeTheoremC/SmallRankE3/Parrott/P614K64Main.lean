@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K278Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K64Rep
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K64Fixed
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -62,10 +63,10 @@ theorem kFact64iii_of_l34 : KFact278L34 → KFact64iii := by
     rw [subgroupOf_self]
     infer_instance
   set V : Subgroup A := omegaOneCenterOf O with hVdef
-  have hV : IsElemAbelian 2 V := isElemAbelian_omegaOneCenterOf O
+  have hV : IsElemAbelian 2 V := CGT.PushingUpLit.BHS.isElemAbelian_omegaOneCenterOf' O
   have hVO : V ≤ O := CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le O
   have hXV : X ≤ normalizer (V : Set A) := le_normalizer_omegaOneCenterOf hXO
-  have hOV : O ≤ centralizer (V : Set A) := le_centralizer_omegaOneCenterOf O
+  have hOV : O ≤ centralizer (V : Set A) := AGLEmbedding.AscTenThree.le_centralizer_omegaOneCenterOf_self O
   have hKV : K ≤ normalizer (V : Set A) := hKX.trans hXV
   have hZSV : omegaOneCenterOf S ≤ V := omegaOneCenterOf_le_omegaOneCenterOf hOS hSX hcent
   have hZS1 : omegaOneCenterOf S ≠ ⊥ :=
@@ -86,7 +87,7 @@ theorem kFact64iii_of_l34 : KFact278L34 → KFact64iii := by
   obtain ⟨A₀, hA₀, hA₀O⟩ := exists_offender hOS hXO hKX fun hKJ =>
     hK' _ (thompsonJ_le_self S) (CFSG.QuasithinUnique.Setup.thompsonJ_ne_bot hS2 hS1)
       (CFSG.QuasithinUnique.Setup.characteristic_thompsonJ S) hKJ
-  obtain ⟨a, haA, haO⟩ := IsConcreteLE.not_le_iff_exists.mp hA₀O
+  obtain ⟨a, haA, haO⟩ := not_le_iff_exists_mem_notMem.mp hA₀O
   have haS : a ∈ S := hA₀.1 haA
   have haX : a ∈ X := hSX haS
   have haC : a ∉ centralizer (V : Set A) := fun h => haO (hSCV ▸ ⟨haS, h⟩)
@@ -155,7 +156,7 @@ theorem kFact64iii_of_l34 : KFact278L34 → KFact64iii := by
     exact (convI_eq_one_iff hV _).mp h1
   set c : A := (g : A) * a with hcdef
   set Uf : Subgroup A := V ⊓ centralizer ({c} : Set A) with hUfdef
-  have hUe : IsElemAbelian 2 Uf := B2F.isElemAbelian_mono inf_le_left hV
+  have hUe : IsElemAbelian 2 Uf := Fan86.Sigma3.elem_mono inf_le_left hV
   have hKU : K ≤ normalizer (Uf : Set A) := le_normalizer_fixed hKV hcK
   have hcU : c ∈ centralizer (Uf : Set A) :=
     mem_centralizer_iff.mpr fun u hu => mem_centralizer_singleton_iff.mp hu.2

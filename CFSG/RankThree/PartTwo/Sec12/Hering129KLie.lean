@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129KRes
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KImg
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KInner
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -103,7 +106,7 @@ theorem gap129KFLieP_of (hTL : KS129ThreeLocalFix) (h1134N : Sec11.Item1134E27N)
       rw [hbxb']
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.zpow_mem_zpowers x m)) h
     obtain ⟨i, k, hik⟩ := Sec4.exists_zpow_mul_of_mem_sup hxc hb
-    rw [Sec4.zpow_emod_three hx3 i] at hik
+    rw [zpow_emod_three hx3 i] at hik
     have hck : c ^ k ∈ Sec4.thetaQuotCentralizer L :=
       Subgroup.zpow_mem _ hcB k
     have hx2 : x ^ (2 : ℤ) = x⁻¹ := by
@@ -170,7 +173,7 @@ theorem gap129KFLieP_of (hTL : KS129ThreeLocalFix) (h1134N : Sec11.Item1134E27N)
     exact inf_of_le_left hXY
   set C₀ : Subgroup ↥Y := Subgroup.centralizer ({b₀} : Set ↥Y) with hC₀
   have hC₀map : C₀.map Y.subtype = Y ⊓ Subgroup.centralizer ({b'} : Set G) :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton Y b₀
+    map_subtype_centralizer Y b₀
   have hsubY : (XY.subgroupOf C₀).IsSubnormal := by
     apply Hering129KSub.isSubnormal_subgroupOf_of_map
     rw [hXYmap, hC₀map]
@@ -246,7 +249,7 @@ theorem gap129KFLieP_of (hTL : KS129ThreeLocalFix) (h1134N : Sec11.Item1134E27N)
     refine ⟨⟨?_, hcI', ⟨b', ⟨hb'A, hbI'⟩, hbU⟩, ?_⟩, ?_, ⟨eI⟩, hĉA⟩
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv eI.symm
         (Hering129KRes.isQuasisimple_of_isSLThreePiAt hĉA.2.2 (by omega))
-    · exact card_center_eq_three_of_isSLThreePi ⟨r.card, hsl⟩
+    · exact Sec13.card_center_of_isSLThreePi ⟨r.card, hsl⟩
     · intro hIY
       set Rc := inSubgroup perfectResidual (Subgroup.centralizer ({c₀} : Set ↥Y)) with hRc
       have hsup : Rc ⊔ N = ⊤ := by

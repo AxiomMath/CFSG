@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DW2AOutInput
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -27,19 +28,6 @@ section TwoByTwo
 
 variable {K : Type*} [Field K] [CharP K 2]
 
-theorem sq_eq_trace_smul_add_one {A : Matrix (Fin 2) (Fin 2) K} (hA : A.det = 1) :
-    A ^ 2 = A.trace • A + 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  rw [det_fin_two] at hA
-  rw [sq]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, trace_fin_two]
-  · linear_combination (-1 : K) * hA - h2
-  · ring
-  · ring
-  · linear_combination (-1 : K) * hA - h2
-
 theorem trace_smul_one (c : K) : (c • (1 : Matrix (Fin 2) (Fin 2) K)).trace = 0 := by
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   rw [trace_smul, trace_one, Fintype.card_fin]
@@ -49,7 +37,7 @@ theorem pow_ne_smul_one {A : Matrix (Fin 2) (Fin 2) K} (hA : A.det = 1) (h0 : A.
     (h1 : A.trace ≠ 1) {k : ℕ} (hk1 : 1 ≤ k) (hk4 : k ≤ 4) (c : K) :
     A ^ k ≠ c • (1 : Matrix (Fin 2) (Fin 2) K) := by
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hsq : A * A = A.trace • A + 1 := by rw [← sq]; exact sq_eq_trace_smul_add_one hA
+  have hsq : A * A = A.trace • A + 1 := by rw [← sq]; exact mat2_sq_eq_trace_smul_add_one hA
   set τ := A.trace with hτ
   obtain ⟨α, β, hα, hk⟩ : ∃ α β : K, α ≠ 0 ∧
       A ^ k = α • A + β • (1 : Matrix (Fin 2) (Fin 2) K) := by

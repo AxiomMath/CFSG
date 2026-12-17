@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUAut
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 

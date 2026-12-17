@@ -4,7 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3Assemble
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3WrMain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutResidue3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Basic
-public import CFSG.Permutation.AlternatingAutomorphism
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 

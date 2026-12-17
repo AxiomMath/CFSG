@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPWitness
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCriterion
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -180,20 +184,6 @@ section Main
 variable [Finite G] [Finite W]
 
 omit [Finite G] [Finite W] in
-theorem conj_mem_centralizer_of_mem_normalizer {A' : Subgroup G} {a k : G}
-    (ha : a ∈ normalizer (A' : Set G)) (hk : k ∈ centralizer (A' : Set G)) :
-    a * k * a⁻¹ ∈ centralizer (A' : Set G) := by
-  rw [mem_centralizer_iff]
-  intro x hx
-  have hx' : a⁻¹ * x * a ∈ A' := by
-    have := (mem_normalizer_iff.mp (inv_mem ha) x).mp hx
-    simpa using this
-  have hc := mem_centralizer_iff.mp hk _ hx'
-  calc x * (a * k * a⁻¹) = a * ((a⁻¹ * x * a) * k) * a⁻¹ := by group
-    _ = a * (k * (a⁻¹ * x * a)) * a⁻¹ := by rw [hc]
-    _ = a * k * a⁻¹ * x := by group
-
-omit [Finite G] [Finite W] in
 theorem mem_of_odd_mul {H : Subgroup G} {s z y : G} (hyH : y ∈ H) (hzy : Commute z y)
     (hz : Odd (orderOf z)) (hs : s = z * y) (hs2 : s ^ 2 = 1) : s ∈ H := by
   obtain ⟨j, hj⟩ := hz
@@ -287,7 +277,7 @@ theorem not_uWitness_map {A A' T : Subgroup G} {X : Subgroup W}
     (((normalizer (A : Set G)).subtype.comp P₁.subtype).codRestrict M hPM)
   let H : Subgroup G := centralizer (A' : Set G) ⊓ centralizer (T : Set G)
   have hHsolv : Group.IsSolvable ↥H :=
-    isSolvable_inf_centralizer_of_isSylowOf hTsyl fun x hx y hy => commute_of_sq_eq_one hTab hx hy
+    isSolvable_inf_centralizer_of_isSylowOf hTsyl fun x hx y hy => FooteLit.commute_of_sq_eq_one hTab hx hy
   have hHM : H ≤ M := inf_le_left.trans le_sup_right
   let χ : ↥H →* M ⧸ A'.subgroupOf M := (QuotientGroup.mk' (A'.subgroupOf M)).comp (inclusion hHM)
   have hφχ : φ.range ≤ χ.range := by

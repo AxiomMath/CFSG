@@ -85,3 +85,35 @@ structure Sit813 (V H T : Subgroup G) (i : ℕ) (A L K : Subgroup G) : Prop wher
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem Sit813.cGrp_normal {V H T A L K : Subgroup G} {i : ℕ}
+    (h : Sit813 V H T i A L K) : ((cGrp H T).subgroupOf K).Normal := by
+  have hc := h.concl813
+  have hCH : cGrp H T ≤ H := hc.comp.2.1.trans hc.comp.2.2.1
+  have hKH : K ≤ H := hc.sub_L.trans hc.comp.2.2.1
+  have hHnorm : H ≤ Subgroup.normalizer (cGrp H T : Set G) :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hCH).mp hc.comp.1
+  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hc.ge_C).mpr (hKH.trans hHnorm)
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem Sit813.exists_decomp_not_mem_oTwoMod {V H T A L K : Subgroup G} {i : ℕ}
+    (h : Sit813 V H T i A L K) :
+    ∃ x₀ ∈ A, ∃ k₀ ∈ K, ∃ t ∈ cenTMod (cGrp H T) L T,
+      (k₀ * t)⁻¹ * x₀ ∈ cGrp H T ∧ k₀ ∉ oTwoMod (cGrp H T) K := by
+  have hb := h.concl813.b_not_le
+  push Not at hb
+  obtain ⟨x₀, hx₀, hx₀'⟩ := hb
+  obtain ⟨k₀, hk₀, t, ht, hc⟩ := h.concl813.a_le x₀ hx₀
+  exact ⟨x₀, hx₀, k₀, hk₀, t, ht, hc, fun hk₀N => hx₀' k₀ hk₀N t ht hc⟩
+
+end CFSG.LocalAnalysis.WeakClosure81

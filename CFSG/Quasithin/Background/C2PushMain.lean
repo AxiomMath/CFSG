@@ -55,7 +55,7 @@ theorem le_of_le_normalizer_of_hypC23 {T Mc M H R L : Subgroup G} (h : quasithin
     by_contra hne
     exact h.faithful_empty L (isFaithfulLocal_iff_isXf.mpr ⟨hloc, hXc, hne⟩)
   have hsub : IsSubnormal L (L ⊔ R) :=
-    A4.subnormal_of_normal le_sup_left
+    A3.subnormal_of_normal le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hRN))
   have hcomm1 : ⁅omegaOneCenterOf (pCoreOf 2 (L ⊔ R)), L⁆ = ⊥ := by
@@ -72,7 +72,7 @@ theorem le_of_le_normalizer_of_hypC23 {T Mc M H R L : Subgroup G} (h : quasithin
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm2
   have hLM : L ≤ M := le_of_mem_cComp hL
   have hLcgs : L ≤ cgsIn M R := fun x hx =>
-    inf_normalizer_le_cgsIn_of_char (A4.omegaOneCenterOf_le R) hZRne
+    L246.C123.le_cgsIn_of_char (A4.omegaOneCenterOf_le R) hZRne
       (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf R)
       ⟨hLM hx, Subgroup.centralizer_le_normalizer _ (hLcent hx)⟩
   exact hLcgs.trans hyp.cgs

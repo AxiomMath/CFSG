@@ -16,7 +16,7 @@ theorem exists_seven
     (rho : L →* Equiv.Perm F) (hAlt : alternatingGroup F ≤ rho.range)
     (sigma : L →* Equiv.Perm E) (hfree : ¬ 7 ∣ Nat.card sigma.ker)
     (hsupport : ∀ (B : Subgroup (Equiv.Perm E)) (tau : B →* alternatingGroup F),
-      Function.Surjective tau → ∀ b : B, orderOf b = 7 → b.val.support.card ≤ 7) :
+      Function.Surjective tau → ∀ b : B, orderOf b = 7 → b.val.supportFinset.card ≤ 7) :
     ∃ n : AltPreimage rho, orderOf n = 7 ∧
       7 ≤ Nat.card (Function.fixedPoints (labelHom rho sigma n)) := by
   classical

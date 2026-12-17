@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -55,7 +56,7 @@ theorem s16h_e3_cyc_conjSubs_ncard
       simp
     exact hp.ne_one (hLp.2.symm.trans h1)
   rw [s16h_e3_CycThreeCentAAAE_conjSubs_eq_range D hV h]
-  rw [s15_Core_ncard_range_eq
+  rw [ncard_range_eq_of_iff
     (f := fun m : D.M => wTil V₀ V hV (conjSubgroup L (m : G)))
     (g := fun m : D.M => barSub V₀ V hV (conjSubgroup L (m : G)))
     (fun a b => s15_Core_wTil_conj_eq_iff h.hyp151 hL a.2 b.2)]

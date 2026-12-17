@@ -43,26 +43,19 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3044
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -70,7 +63,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -79,22 +71,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3122
 public import Certificates.Certificate3123
@@ -122,22 +105,18 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -154,12 +133,6 @@ open scoped Pointwise
 
 local notation "MatB" => Matrix (Fin 4370) (Fin 4370) (ZMod 2)
 local notation "βr" s => ((betaRow Dyadic.betaS s : MatBˣ) : MatB)
-
-theorem isPGroup_zpowers_of_pow_four {G : Type*} [Group G] {g : G} (h : g ^ 4 = 1) :
-    IsPGroup 2 (Subgroup.zpowers g) := by
-  have hd : orderOf g ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hi])
 
 theorem exists_conj_mem_of_not_dvd_index {G : Type*} [Group G] [Finite G] {p : ℕ}
     [hp : Fact p.Prime] (K : Subgroup G) (hK : ¬ p ∣ K.index) {P : Subgroup G}
@@ -186,10 +159,6 @@ theorem exists_conj_mem_of_not_dvd_index {G : Type*} [Group G] [Finite G] {p : �
   rw [← Sylow.coe_subgroup_smul, hg, IsPGroup.toSylow_coe] at hmem
   simpa [MulAut.conj_apply] using hmem
 
-theorem conj_mul_conj' {G : Type*} [Group G] (g a b : G) :
-    g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by
-  group
-
 theorem innerTyRank_eq_1860 {k : ℕ} (h : innerTyRank k = 1860) : k = 1 := by
   unfold innerTyRank at h
   rcases k with _ | _ | _ | _ | _ | _ | _ | k <;> simp_all
@@ -214,7 +183,7 @@ theorem innerTy_eq_one_of_mem
   obtain ⟨-, h1, h2⟩ := innerRank_spec hn
   have hsq := mul_self_of_mem_jClass h
   have hne : innerTyRank (innerTy innerTab n) ≠ 1 := fun e =>
-    xs_ne_one' ((h1 e).symm.trans hsq)
+    CFSG.Monster.B.CTIB.xs_ne_one ((h1 e).symm.trans hsq)
   have hr := (h2 hne).2
   rw [rank_of_mem_jClass h] at hr
   exact innerTyRank_eq_1860 hr.symm
@@ -306,13 +275,13 @@ theorem sq_not_mem_jClass_of_Jbar
     {s : Sbp} (hsJ : s.unop ∈ Jbar) : s * s ∉ jClass (qS 1) := by
   intro h
   by_cases hsQ : s ∈ Qs
-  · rcases sq_mem hsQ with e | e
+  · rcases CTIB.mul_self_mem hsQ with e | e
     · exact one_not_mem_jClass (e ▸ h)
     · exact xs_not_mem_jClass (e ▸ h)
   · obtain ⟨k, hk, g, hg, n, hn, e⟩ :=
       exists_conj_cosetElt hsJ hsQ (qS_mem_Qs_of_mem_jClass h)
     apply coset_sq_not_mem hk hn
-    rw [← e, conj_mul_conj']
+    rw [← e, conj_mul_conj_inv]
     exact conj_mem_jClass hg h
 
 theorem natCard_centralizer_qS_one :
@@ -364,14 +333,14 @@ theorem no_square_of_isConj_labelS
     {s t : Sbp} (ht : IsConj t labelS) : s * s ≠ t := by
   intro hst
   obtain ⟨a, ha⟩ := isConj_iff.1 (ht.trans isConj_qS_one_labelS.symm)
-  have hs₁ : a * s * a⁻¹ * (a * s * a⁻¹) = qS 1 := by rw [conj_mul_conj', hst, ha]
+  have hs₁ : a * s * a⁻¹ * (a * s * a⁻¹) = qS 1 := by rw [conj_mul_conj_inv, hst, ha]
   have hc : a * s * a⁻¹ * qS 1 = qS 1 * (a * s * a⁻¹) := by
     rw [← hs₁, ← mul_assoc]
   have h4 : (a * s * a⁻¹) ^ 4 = 1 := by
     rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq, hs₁, qS_one_mul_self]
   obtain ⟨h, hh, hJ⟩ := exists_conj_into_Jbar hc h4
   apply sq_not_mem_jClass_of_Jbar hJ
-  rw [conj_mul_conj', hs₁, show h * qS 1 * h⁻¹ = qS 1 by rw [hh]; group]
+  rw [conj_mul_conj_inv, hs₁, show h * qS 1 * h⁻¹ = qS 1 by rw [hh]; group]
   exact mem_jClass_self _
 
 theorem labelS_mul_self :
@@ -436,7 +405,7 @@ theorem frame_two_B
       ∃ g : Sbp, g * c * g⁻¹ = rs 6 ∧ g * w * g⁻¹ = xs := by
   obtain ⟨g₀, hg₀⟩ := isConj_iff.1 (isConj_xs_of_rank hw2 hwr)
   have hc₁x : g₀ * c * g₀⁻¹ * xs = xs * (g₀ * c * g₀⁻¹) := by
-    rw [← hg₀, conj_mul_conj', conj_mul_conj', hcw]
+    rw [← hg₀, conj_mul_conj_inv, conj_mul_conj_inv, hcw]
   have hc₁J := centralizer_xs_comm hc₁x
   have hc₁l : IsConj (g₀ * c * g₀⁻¹) labelS :=
     (isConj_iff.2 ⟨g₀⁻¹, by group⟩).trans hc
@@ -546,8 +515,8 @@ theorem exists_sqrt_xs_rs6 :
   · rw [hr3] at hr1
     exact absurd hr1 (by decide)
   · refine ⟨g * cosetElt 8 2 * g⁻¹, ?_, ?_⟩
-    · rw [← hgc, conj_mul_conj', conj_mul_conj', cosetElt8_comm h2]
-    · rw [conj_mul_conj', cosetElt_sq (by decide : IsRank 8), h4, hgw]
+    · rw [← hgc, conj_mul_conj_inv, conj_mul_conj_inv, cosetElt8_comm h2]
+    · rw [conj_mul_conj_inv, cosetElt_sq (by decide : IsRank 8), h4, hgw]
 
 theorem exists_sqrt_rs6xs_rs6 :
     ∃ s : Sbp, s * rs 6 = rs 6 * s ∧ s * s = rs 6 * xs := by
@@ -565,8 +534,8 @@ theorem exists_sqrt_rs6xs_rs6 :
   · rw [hy, hyr] at hr1
     exact absurd hr1 (by decide)
   · refine ⟨g * cosetElt 8 35 * g⁻¹, ?_, ?_⟩
-    · rw [← hgc, conj_mul_conj', conj_mul_conj', cosetElt8_comm h3]
-    · rw [conj_mul_conj', cosetElt_sq (by decide : IsRank 8), h5, ← hy, ← conj_mul_conj', hgc,
+    · rw [← hgc, conj_mul_conj_inv, conj_mul_conj_inv, cosetElt8_comm h3]
+    · rw [conj_mul_conj_inv, cosetElt_sq (by decide : IsRank 8), h5, ← hy, ← conj_mul_conj_inv, hgc,
         hgw]
 
 theorem exists_sqrt_xs_qS_one :
@@ -609,7 +578,7 @@ theorem square_of_rank_mul_2048
     exact absurd hr1 hr'
   · obtain ⟨s₀, hs₀c, hs₀⟩ := exists_sqrt_rs6xs_rs6
     have hgy : g * y * g⁻¹ = rs 6 * xs := by
-      rw [← hcy', ← hgc, ← hgw, conj_mul_conj']
+      rw [← hcy', ← hgc, ← hgw, conj_mul_conj_inv]
     exact ⟨_, sqrt_conj hgc hgy hs₀c hs₀⟩
 
 theorem map_conj_inf_centralizer (g a b : Sbp) :
@@ -623,8 +592,8 @@ theorem map_conj_inf_centralizer (g a b : Sbp) :
   · rintro ⟨u, ⟨h1, h2⟩, rfl⟩
     rw [commute_iff_eq] at h1 h2
     refine ⟨?_, ?_⟩
-    · rw [commute_iff_eq, conj_mul_conj', conj_mul_conj', h1]
-    · rw [commute_iff_eq, conj_mul_conj', conj_mul_conj', h2]
+    · rw [commute_iff_eq, conj_mul_conj_inv, conj_mul_conj_inv, h1]
+    · rw [commute_iff_eq, conj_mul_conj_inv, conj_mul_conj_inv, h2]
   · rintro ⟨h1, h2⟩
     refine ⟨g⁻¹ * z * g, ⟨?_, ?_⟩, by group⟩
     · calc g⁻¹ * z * g * a = g⁻¹ * (z * (g * a * g⁻¹)) * g := by group

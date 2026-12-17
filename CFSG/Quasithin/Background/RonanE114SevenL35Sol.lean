@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanE114SevenL35Norm
 public import CFSG.Quasithin.Background.RonanE114SevenL35Cent
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.Quasithin.RonanE114.Seven.L35
 
 open scoped MatrixGroups
 open CFSG.Wreathed CFSG.Wreathed.BrauerWong
-
-theorem isSolvable_sup_of_le_normalizer' {Γ : Type*} [Group Γ] {T D : Subgroup Γ}
-    (hD : D ≤ Subgroup.normalizer (T : Set Γ)) (hT : Group.IsSolvable T)
-    (hD' : Group.IsSolvable D) : Group.IsSolvable ↥(D ⊔ T) := by
-  have hnorm : (T.subgroupOf (D ⊔ T)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hD
-  have hnormD : (T.subgroupOf D).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hD
-  have hker : (QuotientGroup.mk' (T.subgroupOf (D ⊔ T))).ker ≤
-      (T.subgroupOf (D ⊔ T)).subtype.range := by
-    rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
-  let e₁ := Subgroup.subgroupOfEquivOfLe (le_sup_right : T ≤ D ⊔ T)
-  have h1 : Group.IsSolvable ↥(T.subgroupOf (D ⊔ T)) :=
-    Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective
-  let e₂ := QuotientGroup.quotientInfEquivProdNormalizerQuotient D T hD
-  have h2 : Group.IsSolvable (↥(D ⊔ T) ⧸ T.subgroupOf (D ⊔ T)) := by
-    have : Group.IsSolvable (↥D ⧸ T.subgroupOf D) :=
-      Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
-    exact Group.isSolvable_of_surjective (f := e₂.toMonoidHom) e₂.surjective
-  exact Group.isSolvable_of_ker_le_range _ _ hker
 
 theorem centralizer_modelV35_comm {g h : SL(3, ZMod 5)}
     (hg : g ∈ Subgroup.centralizer (modelV sylowS35 e35 : Set SL(3, ZMod 5)))

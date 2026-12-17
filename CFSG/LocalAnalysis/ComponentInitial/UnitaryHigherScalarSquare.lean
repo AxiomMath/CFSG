@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarSquareForms
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryBasis
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarSquareSplit
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -170,7 +171,7 @@ theorem odd_symplectic_scalar_square_centralizer_structure {ℓ f : ℕ} (hℓ :
         let _ : Field (scalarSquareField (A : Module.End K V)) := hF.toField
         have : Finite V := Module.finite_of_finite K
         have : Module.Finite (scalarSquareField (A : Module.End K V)) V := Module.Finite.of_finite
-        have h3 := CFSG.ComponentClassification.CatalogueBAlternatingIsometry.even_finrank BE
+        have h3 := even_finrank_of_alt_nondegenerate BE
           hBEalt hBEnd
         rwa [finrank_scalarSquareField hAns hAA hd hdim] at h3
       refine ⟨BE, fun v w => by rw [hBE]; rfl, hBEalt, hBEnd, hEven, fun g => ⟨fun hg =>

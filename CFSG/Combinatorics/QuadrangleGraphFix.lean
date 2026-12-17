@@ -1032,7 +1032,7 @@ private theorem exists_proj_fixed_full (h : IsQuadrangleOfOrder adj s t) (hst : 
   exact ⟨p, hpa, hpb, hzp, hfp,
     fixesLinesThrough_of_apply_eq h hst hf haq hfa hfq ha hxa hxa' hxq hfx hfp⟩
 
-private theorem apply_eq_self_aux (h : IsQuadrangleOfOrder adj s t) (hst : s < t)
+public theorem apply_eq_self_aux (h : IsQuadrangleOfOrder adj s t) (hst : s < t)
     (hf : ∀ x y, adj (f x) (f y) ↔ adj x y) {a q x : α} (haq : ¬ adj a q) (hfa : f a = a)
     (hfq : f q = q) (ha : FixesLinesThrough adj f a) (hxa : adj x a) (hxa' : x ≠ a)
     (hxq : ¬ adj x q) (hfx : f x = x) (z : α) : f z = z := by
@@ -1087,12 +1087,6 @@ private theorem apply_eq_self_aux (h : IsQuadrangleOfOrder adj s t) (hst : s < t
     exact IsQuadrangle.apply_eq_of_collinear_noncollinear h.toIsQuadrangle hf hz₁fix hz₁full
       hz₂fix hnon hzz₁ hzz₂
 
-theorem apply_eq_self_of_fixesLinesThrough (h : IsQuadrangleOfOrder adj s t) (hst : s < t)
-    (hf : ∀ x y, adj (f x) (f y) ↔ adj x y) {a q x : α} (haq : ¬ adj a q) (hfa : f a = a)
-    (hfq : f q = q) (ha : FixesLinesThrough adj f a) (hxa : adj x a) (hxa' : x ≠ a)
-    (hxq : ¬ adj x q) (hfx : f x = x) (z : α) : f z = z :=
-  apply_eq_self_aux h hst hf haq hfa hfq ha hxa hxa' hxq hfx z
-
 theorem mem_span2_of_apply_eq (h : IsQuadrangleOfOrder adj s t) (hst : s < t)
     (hf : ∀ x y, adj (f x) (f y) ↔ adj x y) {a q : α} (haq : ¬ adj a q) (hfa : f a = a)
     (hfq : f q = q) (ha : FixesLinesThrough adj f a) (hne : ∃ z, f z ≠ z) {z : α}
@@ -1121,7 +1115,7 @@ theorem mem_span2_of_apply_eq (h : IsQuadrangleOfOrder adj s t) (hst : s < t)
     rwa [hp_eq] at hzp
   · exfalso
     obtain ⟨z₀, hz₀⟩ := hne
-    exact hz₀ (apply_eq_self_of_fixesLinesThrough h hst hf haq hfa hfq ha hpa hp_ne_a hpq hfp z₀)
+    exact hz₀ (apply_eq_self_aux h hst hf haq hfa hfq ha hpa hp_ne_a hpq hfp z₀)
 
 private theorem exists_fixed_point_of_odd_iterate {β : Type*} [Fintype β] [DecidableEq β]
     {g : β → β} {e : ℕ} (hodd : ¬ 2 ∣ Fintype.card β) (hg : g^[2 ^ e] = id) :
@@ -1264,7 +1258,7 @@ theorem apply_eq_self_of_iterate_eq_id (h : IsQuadrangleOfOrder adj s t) (hst : 
       (mem_perp2.1 hbL).1 (mem_perp2.1 hbL).2 (h.toIsQuadrangle.symm hbq) hwa
       (h.toIsQuadrangle.refl w) (h.toIsQuadrangle.symm hwq)
     exact hb_ne_w hbw
-  exact apply_eq_self_of_fixesLinesThrough h hst hf haq hfa hfq ha hba hb_ne_a hbq hbval z
+  exact apply_eq_self_aux h hst hf haq hfa hfq ha hba hb_ne_a hbq hbval z
 
 end IsQuadrangleOfOrder
 

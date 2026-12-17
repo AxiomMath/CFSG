@@ -15,7 +15,7 @@ theorem item2125Cases
       (Sec4.Item41Narrow.item4_1LargePrime_of_griess hGA)
       (Sec4.Item41Narrow.item4_1ThreeCover_of_griess hGA) hGA
       (Sec4.Census.coverCenterThreeRest_of hGA))
-    Sec11.kFact1118Triality46 Sec11.item4_24M_holds Sec11.item1134E27N_of_standing_narrow
+    Sec11.kFact1118Triality46 Sec11.item4_24M_holds CFSG.RankThree.PartTwo.Sec11.Close.narrow_sec11Item1134E27N
     (item1134E27ST_of Sec11.Close.narrow_sec11Hyp91Never)
 
 end CFSG.RankThree.PartTwo.Sec21.Hering2125

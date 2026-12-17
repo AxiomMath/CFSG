@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotInvolutionCentralizerBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRoots
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -266,13 +268,6 @@ variable (K) in
     rw [Matrix.SpecialLinearGroup.coe_mul,
       P.submatrix_mul_free (P.mem_parabolic.1 B.2) (P.mem_parabolic.1 B'.2), det_mul]
 
-theorem map_commutatorElement_eq_one {G M : Type*} [Group G] [CommMonoid M] (f : G →* M)
-    (x y : G) : f ⁅x, y⁆ = 1 := by
-  have h1 : f.toHomUnits ⁅x, y⁆ = 1 := by
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm, mul_comm]
-  have h2 := congrArg Units.val h1
-  rwa [MonoidHom.coe_toHomUnits, Units.val_one] at h2
-
 variable (K) in
 @[expose] noncomputable def core : Subgroup (SpecialLinearGroup (Fin n) K) :=
   P.radical K ⊔ (P.leviOne K ⊔ blockSpecialLinear P.free)
@@ -379,9 +374,9 @@ theorem commutator_centralizer_le_core :
     exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
   refine P.mem_core_of_det hmem ?_ ?_
   · rw [← hc]
-    exact map_commutatorElement_eq_one (P.detU K) p₁ p₂
+    exact map_commutator_eq_one (P.detU K) p₁ p₂
   · rw [← hc]
-    exact map_commutatorElement_eq_one (P.detFree K) p₁ p₂
+    exact map_commutator_eq_one (P.detFree K) p₁ p₂
 
 theorem radical_le_core : P.radical K ≤ P.core K :=
   le_sup_left
@@ -437,15 +432,10 @@ theorem radical_le_commutator_core (hJ : 2 ≤ P.free.card) :
   P.radical_le_closure.trans ((Subgroup.closure_le _).2 fun g hg =>
     P.radicalRootSet_subset_commutator hJ g hg)
 
-theorem commutator_self_le' {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem commutator_core [Group.IsPerfect (SpecialLinearGroup (Fin k) K)]
     [Group.IsPerfect (SpecialLinearGroup P.free K)] (hJ : 2 ≤ P.free.card) :
     ⁅P.core K, P.core K⁆ = P.core K := by
-  refine le_antisymm (commutator_self_le' _) ?_
+  refine le_antisymm (Subgroup.commutator_le_self _) ?_
   refine sup_le (P.radical_le_commutator_core hJ) (sup_le ?_ ?_)
   · have : Group.IsPerfect (P.leviOne K) := Group.IsPerfect.range _
     calc P.leviOne K = ⁅P.leviOne K, P.leviOne K⁆ := Subgroup.commutator_eq_self.symm

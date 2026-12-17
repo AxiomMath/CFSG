@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFRepCentral
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeInner
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeUnique
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

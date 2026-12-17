@@ -141,7 +141,7 @@ theorem map_mem_I {b : MulAut ↥(fsuV T I)}
       Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
     have hkw : k * (w : G) * k⁻¹ ∈ fsuV T I := (Subgroup.mem_normalizer_iff.mp hkN w).mp w.2
     have e : conjAct (fsuV T I) ⟨k, hkN⟩ w = ⟨k * w * k⁻¹, hkw⟩ :=
-      Subtype.ext (Ch10.SecA.coe_conjAct_apply' _ w)
+      Subtype.ext (Ch4.G2Ru.conjAct_apply_coe _ w)
     rw [e, h.coe_apply_conj hb hk w hkw]
     exact h.comm_mem_of_mem_sup (hJ (Subgroup.mem_sup_left ⟨b w, ⟨w, hw, rfl⟩, rfl⟩)) hk
   rw [← hcs] at hv

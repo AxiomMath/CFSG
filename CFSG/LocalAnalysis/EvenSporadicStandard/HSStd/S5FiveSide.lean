@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveSection
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveTriple
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5OuterTv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5SecRed
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,9 +41,6 @@ theorem five_centralizer_of_outcome
   · obtain ⟨κ⟩ := mulAut_hs_equiv_R M
     exact five_centralizer_of_equiv_R (θ.trans κ) hx h3
 
-theorem orderOf_eq_two_of_sq {M : Type*} [Group M] {g : M} (h : g * g = 1) (h1 : g ≠ 1) :
-    orderOf g = 2 := orderOf_eq_prime (by rw [pow_two]; exact h) h1
-
 theorem mem_zpowers_subtype_iff {M : Type*} [Group M] {T : Subgroup M} (q z : ↥T) :
     q ∈ zpowers z ↔ (q : M) ∈ zpowers (z : M) := by
   constructor
@@ -52,7 +52,7 @@ theorem mem_zpowers_subtype_iff {M : Type*} [Group M] {T : Subgroup M} (q z : �
 theorem not_mem_zpowers_of_sq {M : Type*} [Group M] {g a : M} (hg : g * g = 1) (h1 : a ≠ 1)
     (h2 : a ≠ g) : a ∉ zpowers g := by
   rintro ⟨k, hk⟩
-  rcases zpow_eq_one_or_self hg k with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hg k with h | h
   · exact h1 (hk.symm.trans h)
   · exact h2 (hk.symm.trans h)
 
@@ -72,7 +72,7 @@ theorem centralizer_five_of_section
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hv2 : v * v = 1 := h.ctx.v_sq
   have hv1 : v ≠ 1 := h.v_ne_one
-  have hvo : orderOf v = 2 := orderOf_eq_two_of_sq hv2 hv1
+  have hvo : orderOf v = 2 := orderOf_eq_two' hv2 hv1
   have hzr : r ∈ centralizer ({v} : Set G) := mem_centralizer_singleton_iff.2 tr.r_comm
   have hwc : u₁ * u₂ ∈ centralizer ({v} : Set G) := by
     rw [mem_centralizer_singleton_iff]

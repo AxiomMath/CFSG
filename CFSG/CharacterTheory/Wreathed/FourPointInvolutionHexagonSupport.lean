@@ -7,6 +7,7 @@ public import CFSG.CharacterTheory.Wreathed.BaseNormalizer
 public import CFSG.CharacterTheory.Wreathed.OriginalStructure
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 

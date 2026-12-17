@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZFam
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZLang
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3FTriality
 public import CFSG.HardMathSupport.Dickson.Bal207.D4GraphBridgeField
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 set_option linter.unusedSectionVars false
 
@@ -79,7 +82,7 @@ theorem diagSet_conj_of {ξ : MulAut (adjointGroup Tag.D4 K)}
   obtain ⟨c, b, rfl⟩ := h
   obtain ⟨b', hb'⟩ := hξ b
   refine ⟨ξ c, b', ?_⟩
-  rw [← hb', ← mulAut_conj_conj]
+  rw [← hb', ← Fischer.mul_conj_mul_inv]
   group
 
 theorem diagSet_conj_normal (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K)
@@ -118,7 +121,7 @@ variable {K : Type} [Field K] [Finite K]
 
 theorem hEA_of_card {n : ℕ} (hK : Nat.card K = 3 ^ n) :
     projectivePointFamilyAut (coordinateQuadPlus 4 K) = D4Img K := by
-  have hf : 1 ≤ n := one_le_of_card_field hK
+  have hf : 1 ≤ n := one_le_of_card_eq_pow hK
   let e0 : D4Model K ≃* CFSG.Assembly.LowTwoRank.StatedProj
       (CFSG.Assembly.LowTwoRank.StatedOmega (CFSG.Assembly.LowTwoRank.StatedQuadPlus 4 K)) :=
     (CFSG.ComponentClassification.CatalogueBOrthogonalPointReindexCovariance.statedProjectiveReindexEquiv
@@ -184,7 +187,7 @@ theorem diagSet_mem_D4Img {n : ℕ} (hK : Nat.card K = 3 ^ n) (ψ : adjointGroup
     rintro _ ⟨δ₀, hδ₀, rfl⟩
     obtain ⟨y, hy⟩ := diagSet_sq hδ₀
     refine ⟨ψ y, ?_⟩
-    rw [← map_mul, hy, d3f_congr_conj]
+    rw [← map_mul, hy, congr_conj_eq]
   have hDm : ∀ γ ∈ D, ∀ γ' ∈ D, γ * γ' ∈ D := by
     rintro _ ⟨δ₀, hδ₀, rfl⟩ _ ⟨δ₁, hδ₁, rfl⟩
     exact ⟨δ₀ * δ₁, diagSet_mul hδ₀ hδ₁, (map_mul _ _ _).symm⟩
@@ -219,7 +222,7 @@ theorem eps_ne_zero {n : ℕ} (hK : Nat.card K = 3 ^ n) {t : MulAut (D4Model K)}
     rw [fixE_eq_entrywiseAdjointAut]
     exact congr_entrywiseAdjointAut_mem σ
   have h3 : MulAut.congr ψ (MulAut.conj g) ∈ D4Img K := by
-    rw [d3f_congr_conj]
+    rw [congr_conj_eq]
     exact CFSG.HardMathSupport.Timmesfeld.DefChar.Orth.inner_mem_matrixProjectiveImage _ _
   have hdec : α = MulAut.conj g * (diagAut a * fixE σ) := by
     rw [hαdef, d3z_d4Graph_zero, mul_one]

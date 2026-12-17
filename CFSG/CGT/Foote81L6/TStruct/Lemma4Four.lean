@@ -1,27 +1,18 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
 namespace CFSG.CGT.Foote81L6
 
 open Subgroup TStruct DihedralGroup
-
-private theorem exists_conj_le_sylow_of_le {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (T : Sylow p G) {H P : Subgroup G} (hTH : (T : Subgroup G) ≤ H) (hPH : P ≤ H)
-    (hP : IsPGroup p P) : ∃ k ∈ H, P.map (MulAut.conj k).toMonoidHom ≤ T := by
-  obtain ⟨S, hS⟩ := (hP.comap_subtype (K := H)).exists_le_sylow
-  obtain ⟨x, hx⟩ := MulAction.exists_smul_eq H S (T.subtype hTH)
-  refine ⟨x, x.2, ?_⟩
-  rintro _ ⟨z, hz, rfl⟩
-  have hzS : (⟨z, hPH hz⟩ : H) ∈ (S : Subgroup H) :=
-    hS (show (⟨z, hPH hz⟩ : H) ∈ P.comap H.subtype from hz)
-  have hmem : MulAut.conj x • (⟨z, hPH hz⟩ : H) ∈ ((x • S : Sylow p H) : Subgroup H) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact smul_mem_pointwise_smul _ _ _ hzS
-  rw [hx, Sylow.coe_subtype, mem_subgroupOf, MulAut.smul_def, MulAut.conj_apply] at hmem
-  simpa using hmem
 
 private theorem comm_r_sr {N : ℕ} (j : ZMod N) :
     (r j * sr 0 * (r j)⁻¹ * (sr 0)⁻¹ : DihedralGroup N) = r (j + j) := by
@@ -58,7 +49,7 @@ theorem mul_self_of_mem_A_two (hm : m = 2) {x : G} (hx : x ∈ D.A) : x * x = 1 
 
 theorem comm_T₀_of_mem_A (hm : m = 2) {α x : G} (hα : α ∈ D.A) (hx : x ∈ D.T₀) :
     x * α = α * x :=
-  comm_of_mem_sup (fun _y hy => comm_of_mul_self (fun _z hz => D.mul_self_of_mem_A_two hm hz) hy hα)
+  ineq_commute_sup (fun _y hy => comm_of_sq (fun _z hz => D.mul_self_of_mem_A_two hm hz) hy hα)
     (fun _y hy => (D.A_comm_B α hα _y hy).symm) hx
 
 theorem comm_mem_B₀B₁_of_mem_B {β β' : G} (hβ : β ∈ D.B) (hβ' : β' ∈ D.B) :
@@ -99,7 +90,7 @@ theorem comm_mem_B₀B₁ (hm : m = 2) {p q : G} (hp : p ∈ D.T₀) (hq : q ∈
 theorem Astar_le_A_sup : D.Astar ≤ D.A ⊔ zpowers D.b := by
   rw [Astar, closure_le]
   rintro _ ⟨x, hx, -, -, rfl⟩
-  exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers _))
+  exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem exists_comm_eq_b₀ : ∃ X R : D.B₀, X * R * X⁻¹ * R⁻¹ = ⟨D.b₀, D.b₀_mem⟩ ∧ R * R = 1 ∧
     X * R * (X * R) = 1 ∧ R ≠ 1 ∧ X * R ≠ 1 ∧ R ≠ ⟨D.b₀, D.b₀_mem⟩ ∧
@@ -110,7 +101,7 @@ theorem exists_comm_eq_b₀ : ∃ X R : D.B₀, X * R * X⁻¹ * R⁻¹ = ⟨D.b
     have h := symm_zc_eq e₀ hk D.b₀_mem D.b₀_ne_one fun y hy => D.b₀_comm y hy
     rw [show (⟨D.b₀, D.b₀_mem⟩ : D.B₀) = e₀.symm (zc (n - 1)) from Subtype.ext h.symm,
       MulEquiv.apply_symm_apply]
-  have hz : zc (n - 1) = r ((2 ^ (n - 1 - 1) : ℕ) : ZMod (2 ^ (n - 1))) := zc_eq_r (by omega)
+  have hz : zc (n - 1) = r ((2 ^ (n - 1 - 1) : ℕ) : ZMod (2 ^ (n - 1))) := Bridge.zc_eq (by omega)
   have hne : ∀ i i' : ZMod (2 ^ (n - 1)), (sr i : DihedralGroup (2 ^ (n - 1))) ≠ r i' := by
     intro i i' h
     cases h
@@ -161,19 +152,19 @@ theorem elem32_of_mem_CB₀B₁s (hm : m = 2) {w : G} (hw : w ∈ (D.B₀ ⊔ D.
   have hA4 : Nat.card D.A = 4 := by rw [D.card_A, hm]; norm_num
   have hs2 : ∀ x ∈ zpowers D.s, x * x = 1 := by
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers D.s_mul_s hx with rfl | rfl
+    rcases mem_zpowers_involution D.s_mul_s hx with rfl | rfl
     · exact mul_one 1
     · exact D.s_mul_s
   have hCs : ∀ x ∈ C, ∀ y ∈ zpowers D.s, x * y = y * x := by
     intro x hx y hy
-    rcases eq_one_or_eq_of_mem_zpowers D.s_mul_s hy with rfl | rfl
+    rcases mem_zpowers_involution D.s_mul_s hy with rfl | rfl
     · rw [mul_one, one_mul]
     · exact mem_centralizer_singleton_iff.1 (mem_inf.1 (hCC hx)).2
   have hiCs : C ⊓ zpowers D.s = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxC, hxs⟩ := mem_inf.1 hx
-    rcases eq_one_or_eq_of_mem_zpowers D.s_mul_s hxs with rfl | rfl
+    rcases mem_zpowers_involution D.s_mul_s hxs with rfl | rfl
     · exact one_mem _
     · exact absurd (mem_inf.1 (hCC hxC)).1 D.s_not_mem_B₀B₁
   have hCsB : C ⊔ zpowers D.s ≤ D.B :=
@@ -185,20 +176,20 @@ theorem elem32_of_mem_CB₀B₁s (hm : m = 2) {w : G} (hw : w ∈ (D.B₀ ⊔ D.
     fun x hx => mul_self_of_mem_sup hA2 (fun y hy => mul_self_of_mem_sup hC2 hs2 hCs hy) hcA hx,
     ?_, fun a₁ ha₁ => sup_le (fun x hx => ?_) (fun x hx => ?_)⟩
   · have h : Nat.card ↥(D.A ⊔ (C ⊔ zpowers D.s)) = 4 * (4 * 2) := by
-      rw [card_sup_of_le_normalizer (le_normalizer_of_comm hcA) hiA,
-        card_sup_of_le_normalizer (le_normalizer_of_comm hCs) hiCs, hA4, hC4, Nat.card_zpowers,
+      rw [inv_card_sup (le_normalizer_of_elementwise_commute hcA) hiA,
+        inv_card_sup (le_normalizer_of_elementwise_commute hCs) hiCs, hA4, hC4, Nat.card_zpowers,
         D.orderOf_s]
     exact h.trans (by norm_num)
   · rw [mem_centralizer_singleton_iff, commute_iff_eq]
-    have h1 : x * a₁ = a₁ * x := comm_of_mul_self hA2 hx ha₁
+    have h1 : x * a₁ = a₁ * x := comm_of_sq hA2 hx ha₁
     have h2 : x * D.s = D.s * x := D.A_comm_B x hx D.s D.s_mem_B
     rw [← mul_assoc, h1, mul_assoc, h2, mul_assoc]
   · rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have h1 : x * a₁ = a₁ * x := (D.A_comm_B a₁ ha₁ x (hCsB hx)).symm
     have h2 : x * D.s = D.s * x :=
-      comm_of_mem_sup (fun y hy => mem_centralizer_singleton_iff.1 (mem_inf.1 (hCC hy)).2)
+      ineq_commute_sup (fun y hy => mem_centralizer_singleton_iff.1 (mem_inf.1 (hCC hy)).2)
         (fun y hy => by
-          rcases eq_one_or_eq_of_mem_zpowers D.s_mul_s hy with rfl | rfl
+          rcases mem_zpowers_involution D.s_mul_s hy with rfl | rfl
           · rw [one_mul, mul_one]
           · rfl) hx
     rw [← mul_assoc, h1, mul_assoc, h2, mul_assoc]
@@ -254,7 +245,7 @@ theorem exists_conj_a_of_mem_T₀ (hm : m = 2) (hab : ¬ IsConj D.a (D.a * D.b))
       _ = g₁⁻¹ * v * g₁ * (g₁⁻¹ * z * g₁) := by group
   have hHp : IsPGroup 2 ↥((E₁ ⊔ E₂).map (MulAut.conj g₁⁻¹).toMonoidHom) :=
     (T.isPGroup.to_le (sup_le hE₁T hE₂T)).map _
-  obtain ⟨k, hk, hkT⟩ := exists_conj_le_sylow_of_le T hTC hHC hHp
+  obtain ⟨k, hk, hkT⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.RankTwoUniq.K1Red.exists_conj_le_sylow T hTC hHC hHp
   set κ := k * g₁⁻¹ with hκ
   have hψ : ∀ E : Subgroup G, E ≤ E₁ ⊔ E₂ → E.map (MulAut.conj κ).toMonoidHom ≤ T := by
     intro E hE
@@ -271,9 +262,9 @@ theorem exists_conj_a_of_mem_T₀ (hm : m = 2) (hab : ¬ IsConj D.a (D.a * D.b))
     rw [card_map_conj, hE5]
     norm_num
   have hd : κ * D.sDiag R * κ⁻¹ ∈ D.T₀ :=
-    hT₀ E₁ le_sup_left hE₁2 hE₁5 _ (mem_sup_right (mem_sup_left (mem_sup_left (mem_zpowers _))))
+    hT₀ E₁ le_sup_left hE₁2 hE₁5 _ (Subgroup.mem_sup_right (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))))
   have hcd' : κ * D.sDiag (X * R) * κ⁻¹ ∈ D.T₀ :=
-    hT₀ E₂ le_sup_right hE₂2 hE₂5 _ (mem_sup_right (mem_sup_left (mem_sup_left (mem_zpowers _))))
+    hT₀ E₂ le_sup_right hE₂2 hE₂5 _ (Subgroup.mem_sup_right (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))))
   have hc : κ * D.sDiag X * κ⁻¹ ∈ D.T₀ := by
     have e : κ * D.sDiag X * κ⁻¹ = κ * D.sDiag (X * R) * κ⁻¹ * (κ * D.sDiag R * κ⁻¹)⁻¹ := by
       rw [map_mul]; group
@@ -315,12 +306,12 @@ theorem exists_conj_a_of_mem_T₀ (hm : m = 2) (hab : ¬ IsConj D.a (D.a * D.b))
   · rw [hya]
     intro h
     have h' : κ * D.b * κ⁻¹ ∈ D.A ⊔ zpowers D.b := by
-      have := mul_mem (inv_mem (mem_sup_left D.a_mem : D.a ∈ D.A ⊔ zpowers D.b)) (D.Astar_le_A_sup h)
+      have := mul_mem (inv_mem (Subgroup.mem_sup_left D.a_mem : D.a ∈ D.A ⊔ zpowers D.b)) (D.Astar_le_A_sup h)
       rwa [inv_mul_cancel_left] at this
     have hcomm : ∀ x ∈ D.A, ∀ y ∈ zpowers D.b, x * y = y * x := fun x hx y hy =>
       D.A_comm_B x hx y (zpowers_le.2 D.b_mem_B hy)
     obtain ⟨α, hα, β, hβb, hαβ⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcomm)).1 h'
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcomm)).1 h'
     have hβB : β ∈ D.B₀ ⊔ D.B₁ := zpowers_le.2 D.b_mem_B₀B₁ hβb
     have hα1 : α = 1 := by
       have hαB : α ∈ D.B₀ ⊔ D.B₁ := by
@@ -328,7 +319,7 @@ theorem exists_conj_a_of_mem_T₀ (hm : m = 2) (hab : ¬ IsConj D.a (D.a * D.b))
         exact mul_mem hβ (inv_mem hβB)
       exact mem_bot.1 (D.A_inf_B₀B₁ ▸ mem_inf.2 ⟨hα, hαB⟩)
     rw [hα1, one_mul] at hαβ
-    rcases eq_one_or_eq_of_mem_zpowers D.b_mul_b hβb with h1 | h1
+    rcases mem_zpowers_involution D.b_mul_b hβb with h1 | h1
     · exact hβ1 (hαβ.trans h1)
     · apply hab
       refine isConj_iff.2 ⟨κ * D.b₀ * κ⁻¹, ?_⟩

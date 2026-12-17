@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A7Spec
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A7K2A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1FbSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -13,19 +16,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
   {hV : IsElemAbelian 2 V}
-
-omit [Finite G] in
-private theorem s16t3_exists_mul_of_mem_sup {M YL YK : Subgroup G}
-    (hYLM : (YL.subgroupOf M).Normal) (hYLM' : YL ≤ M) (hYKM' : YK ≤ M) {x : G}
-    (hx : x ∈ YL ⊔ YK) : ∃ y ∈ YL, ∃ k ∈ YK, y * k = x := by
-  have hxM : x ∈ M := (sup_le hYLM' hYKM') hx
-  have : (YL.subgroupOf M).Normal := hYLM
-  have hx' : (⟨x, hxM⟩ : ↥M) ∈ (YL.subgroupOf M) ⊔ (YK.subgroupOf M) := by
-    rw [← Subgroup.subgroupOf_sup hYLM' hYKM']
-    exact hx
-  obtain ⟨y, hy, k, hk, hyk⟩ := (Subgroup.mem_sup_of_normal_left (s := YL.subgroupOf M)
-    (t := YK.subgroupOf M)).1 hx'
-  exact ⟨y.1, hy, k.1, hk, by simpa using congrArg Subtype.val hyk⟩
 
 private theorem s16t3_prime_dvd_card_of_sup_of_normal {A : Type*} [Group A] [Finite A]
     {N P H : Subgroup A} [N.Normal] (hsup : N ⊔ P = ⊤)
@@ -171,13 +161,6 @@ private theorem s16t3_inf_Y_eq_pgroup (hset : Setting16 D V₀ V L)
       (le_trans inf_le_left (hYLle.trans hMstab))
   exact hYKC.to_le (le_inf inf_le_right hRleC)
 
-omit [Finite G] in
-theorem s16t3_barSub_sup {X Y : Subgroup G} (hX : X ≤ stabTil V₀ V)
-    (hY : Y ≤ stabTil V₀ V) :
-    barSub V₀ V hV (X ⊔ Y) = barSub V₀ V hV X ⊔ barSub V₀ V hV Y := by
-  unfold barSub
-  rw [Subgroup.subgroupOf_sup hX hY, Subgroup.map_sup]
-
 theorem s16t3_prime_dvd_card_of_sup_of_normal_amb {N P H : Subgroup G}
     (hN : (N.subgroupOf (N ⊔ P)).Normal) (hNH : H ≤ N ⊔ P)
     (hNp : ∀ q : ℕ, q.Prime → q ∣ Nat.card ↥(N ⊓ H) → q = 2 ∨ q = 3)
@@ -192,9 +175,9 @@ theorem s16t3_prime_dvd_card_of_sup_of_normal_amb {N P H : Subgroup G}
     have h : (N.subgroupOf (N ⊔ P)) ⊓ (H.subgroupOf (N ⊔ P)) =
         (N ⊓ H).subgroupOf (N ⊔ P) :=
       (Subgroup.comap_inf N H (N ⊔ P).subtype).symm
-    rwa [h, s16t3_card_subgroupOf (le_trans inf_le_left le_sup_left)] at hrdvd
+    rwa [h, natCard_subgroupOf (le_trans inf_le_left le_sup_left)] at hrdvd
   have hqH' : q ∣ Nat.card ↥(H.subgroupOf (N ⊔ P)) := by
-    rwa [s16t3_card_subgroupOf hNH]
+    rwa [natCard_subgroupOf hNH]
   exact s16t3_prime_dvd_card_of_sup_of_normal hsup hNp' hP.comap_subtype hq hqH'
 
 public theorem s16t3_barSub_sup_eq_Mbar (hset : Setting16 D V₀ V L)
@@ -295,10 +278,10 @@ public theorem s16t3_barSub_sup_eq_Mbar (hset : Setting16 D V₀ V L)
     have hTstab : D.T ≤ stabTil V₀ V := D.sylowM.le.trans hMstab
     have hbar2 : barSub V₀ V hV (YL ⊔ YK ⊔ D.T) =
         barSub V₀ V hV (YL ⊔ YK) ⊔ barSub V₀ V hV D.T :=
-      s16t3_barSub_sup (sup_le hYLstab hYKstab) hTstab
+      s16w_barSub_sup (sup_le hYLstab hYKstab) hTstab
     have hbar1 : barSub V₀ V hV (YL ⊔ YK) =
         barSub V₀ V hV YL ⊔ barSub V₀ V hV YK :=
-      s16t3_barSub_sup hYLstab hYKstab
+      s16w_barSub_sup hYLstab hYKstab
     rw [hbar2, hbar1, hYL.2.2.1, hYK.2.2.1]
     exact s16t3_le_sup_of_sup_eq hNKsup hNle
 
@@ -353,7 +336,7 @@ public theorem s16t3_prime_dvd_card_inf_cTilde (hset : Setting16 D V₀ V L)
         ((YL ⊓ F11.CTilde D.M V₀ V) ⊔ (YK ⊓ F11.CTilde D.M V₀ V)))
       (H := ⊤) hsup ?_ ?_ hq ?_
     · intro r hr hrdvd
-      rw [inf_top_eq, s16t3_card_subgroupOf hXle] at hrdvd
+      rw [inf_top_eq, natCard_subgroupOf hXle] at hrdvd
       exact hYL.2.2.2.2.2.2.1 r hr hrdvd
     · exact hYK.2.2.2.comap_subtype
     · simpa using hqdiv

@@ -8,7 +8,12 @@ public import CFSG.Certificates.Kernel.VecKSound
 public import CFSG.Certificates.Kernel.Co1M.C16954Glue
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.Co1.Module.TwoBCert
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import Certificates.Kernel.Co1B.Iota
+import Certificates.Kernel.SporSch.Co1.Full2135Base
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -25,48 +30,29 @@ open CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block CFSG.Sporadic.SmallF2 CFSG
 
 local notation "M24" => Matrix (Fin 24) (Fin 24) (ZMod 2)
 
-theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eq (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : CFSG.KLie.CT.notB a = !a := by cases a <;> rfl
-
 theorem eqBB_eq (a b : Bool) : eqBB a b = (a == b) := by cases a <;> cases b <;> rfl
-
-theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  ⟨allN_spec, fun h => by
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      change CFSG.KLie.CT.andB (f n) (allN n f) = true
-      rw [andB_eq, Bool.and_eq_true]
-      exact ⟨h n (by omega), ih fun i hi => h i (by omega)⟩⟩
 
 theorem allL_iff {α : Type} {f : α → Bool} : ∀ L : List α, allL f L = true ↔ ∀ a ∈ L, f a = true
   | [] => by simp [allL]
   | a :: L => by
     change CFSG.KLie.CT.andB (f a) (allL f L) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, allL_iff L, List.forall_mem_cons]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, allL_iff L, List.forall_mem_cons]
 
 theorem memL_iff (w : Nat) : ∀ L : List Nat, memL L w = true ↔ w ∈ L
   | [] => by simp [memL]
   | a :: L => by
     change CFSG.KLie.CT.orB (Nat.beq a w) (memL L w) = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, memL_iff w L, Nat.beq_eq, List.mem_cons, eq_comm]
+    rw [HeAutK.oB_eq, Bool.or_eq_true, memL_iff w L, Nat.beq_eq, List.mem_cons, eq_comm]
 
 theorem nodupK_nodup : ∀ L : List Nat, nodupK L = true → L.Nodup
   | [], _ => List.nodup_nil
   | a :: L, h => by
     change CFSG.KLie.CT.andB (allL (fun b => CFSG.KLie.CT.notB (Nat.beq a b)) L) (nodupK L) = true at h
-    rw [andB_eq, Bool.and_eq_true, allL_iff] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, allL_iff] at h
     refine List.nodup_cons.2 ⟨fun ha => ?_, nodupK_nodup L h.2⟩
     have h1 := h.1 a ha
-    rw [notB_eq, Nat.beq_refl] at h1
+    rw [O8.PA.ctNotB_eq, Nat.beq_refl] at h1
     exact absurd h1 (by decide)
-
-theorem lenL_eq : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lenL_eq L)
 
 theorem lenP_eq : ∀ L : List (Nat × Bool), lenP L = L.length
   | [] => rfl
@@ -77,16 +63,10 @@ theorem getL_eq : ∀ (L : List Nat) (i : Nat) (h : i < L.length), getL 0 L i = 
   | _ :: _, 0, _ => rfl
   | _ :: L, i + 1, h => getL_eq L i (by simpa using h)
 
-theorem getL_mem {L : List Nat} {i : Nat} (h : i < L.length) : getL 0 L i ∈ L := by
-  rw [getL_eq L i h]
-  exact List.getElem_mem h
-
 theorem getP_eq : ∀ (L : List (Nat × Bool)) (i : Nat) (h : i < L.length), getP L i = L[i].1
   | [], _, h => absurd h (Nat.not_lt_zero _)
   | _ :: _, 0, _ => rfl
   | _ :: L, i + 1, h => getP_eq L i (by simpa using h)
-
-theorem pw2_eq (b : Nat) : pw2 b = 2 ^ b := Nat.one_shiftLeft b
 
 theorem orbL_succ (T u n : Nat) : orbL T u (n + 1) = u :: orbL T (vmF 24 T u) n := rfl
 
@@ -162,27 +142,12 @@ theorem vmF_lt24 (T w : Nat) : vmF 24 T w < 2 ^ 24 := CFSG.KC.F2W.vmF_lt 24 _ _
 theorem xor_lt24 {a b : Nat} (ha : a < 2 ^ 24) (hb : b < 2 ^ 24) : Nat.xor a b < 2 ^ 24 :=
   Nat.xor_lt_two_pow ha hb
 
-theorem toVecD_two_pow (i : Fin 24) : toVecD 24 (2 ^ (i : ℕ)) = Pi.single i 1 := by
-  funext j
-  rw [toVecD_apply, Nat.testBit_two_pow, Pi.single_apply]
-  by_cases h : j = i
-  · subst h
-    simp
-  · have h' : (i : ℕ) ≠ j := fun e => h (Fin.ext e.symm)
-    simp [h, h']
-
 theorem comm_mul' {a b y : GL24} (ha : a * y = y * a) (hb : b * y = y * b) :
     a * b * y = y * (a * b) := by
   rw [mul_assoc, hb, ← mul_assoc, ha, mul_assoc]
 
 theorem comm_inv' {a y : GL24} (ha : a * y = y * a) : a⁻¹ * y = y * a⁻¹ := by
   rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ha, mul_assoc, mul_inv_cancel, mul_one]
-
-theorem comm_pow'' {a y : GL24} (ha : a * y = y * a) (t : ℕ) :
-    a * y ^ t = y ^ t * a := by
-  induction t with
-  | zero => rw [pow_zero, one_mul, mul_one]
-  | succ t ih => rw [pow_succ, ← mul_assoc, ih, mul_assoc, ha, mul_assoc]
 
 theorem comm_pow' {a y : GL24} (ha : a * y = y * a) (t : ℕ) :
     a ^ t * y = y * a ^ t := by
@@ -193,39 +158,14 @@ theorem comm_pow' {a y : GL24} (ha : a * y = y * a) (t : ℕ) :
 theorem eq_of_inv_mul {a b : GL24} (h : a⁻¹ * b = 1) : a = b := by
   rw [← mul_one a, ← h, ← mul_assoc, mul_inv_cancel, one_mul]
 
-theorem eq_of_mem_zpowers_three {K : Type*} [Group K] {z w : K} (hz : orderOf z = 3)
-    (hw : w ∈ Subgroup.zpowers z) : w = 1 ∨ w = z ∨ w = z * z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  rw [← zpow_mod_orderOf, hz]
-  have h0 : 0 ≤ k % ((3 : ℕ) : ℤ) := Int.emod_nonneg _ (by norm_num)
-  have h3 : k % ((3 : ℕ) : ℤ) < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  generalize k % ((3 : ℕ) : ℤ) = r at h0 h3 ⊢
-  interval_cases r
-  · exact Or.inl (zpow_zero z)
-  · exact Or.inr (Or.inl (zpow_one z))
-  · exact Or.inr (Or.inr (zpow_two z))
-
-theorem toVecD_surj (w : Vec24) : ∃ x < 2 ^ 24, toVecD 24 x = w := by
-  refine ⟨CFSG.Sporadic.SmallF2.Native.ofBits 24 fun j => if h : j < 24 then decide (w ⟨j, h⟩ = 1) else false,
-    ofBits_lt 24 _, ?_⟩
-  funext j
-  rw [toVecD_ofBits]
-  simp only [j.isLt, dite_true]
-  have hz : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-  rcases hz (w j) with h | h <;> simp [h]
-
 section Cent
 
-
-theorem mulVec_inv_mul (c : GL24) (v : Vec24) :
-    ((c⁻¹ : GL24) : M24) *ᵥ ((c : M24) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mulVec]
 
 theorem mem_certX_mulVec_iff {c : GL24} (hc : c ∈ GA) (v : Vec24) :
     (c : M24) *ᵥ v ∈ certX ↔ v ∈ certX := by
   refine ⟨fun h => ?_, mulVec_mem_certX hc⟩
   have := mulVec_mem_certX (GA.inv_mem hc) h
-  rwa [mulVec_inv_mul] at this
+  rwa [CertificateChecks.KernelSporSch.Co1Full2135.inv_left] at this
 
 variable {mem : Nat → Bool} (hmem : ∀ w < 2 ^ 24, mem w = true ↔ toVecD 24 w ∈ certX)
 include hmem
@@ -239,7 +179,7 @@ theorem mem_congr {c : GL24} (hc : c ∈ GA) {a a' : Nat} (ha : a < 2 ^ 24) (ha'
 omit hmem in
 theorem commute_pow {c Y : GL24} (hcY : c * Y = Y * c) (k : Nat) :
     (c : M24) * ((Y ^ k : GL24) : M24) = ((Y ^ k : GL24) : M24) * (c : M24) := by
-  have e := congrArg (fun z : GL24 => (z : M24)) (comm_pow'' hcY k)
+  have e := congrArg (fun z : GL24 => (z : M24)) (Co1F.commGL_pow hcY k)
   simpa only [Units.val_mul] using e
 
 omit hmem in
@@ -317,7 +257,7 @@ theorem elem_of_dag {M MI : Nat → Nat} {N : Nat} {ws : List (List Nat)}
 theorem pow_ne_of_ordK {X : Nat} {g : GL24} {n : Nat} (hX : MRep (unpackR 24 X) g)
     (ho : CFSG.KD.Co1Thirteen.ordK X n = true) : g ^ n = 1 ∧ g ≠ 1 := by
   unfold CFSG.KD.Co1Thirteen.ordK at ho
-  rw [andB_eq, Bool.and_eq_true, notB_eq, Bool.not_eq_true'] at ho
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, O8.PA.ctNotB_eq, Bool.not_eq_true'] at ho
   refine ⟨eq_of_eqK (rep_powWK hX n) rep_one ho.1, fun h1 => ?_⟩
   rw [h1] at hX
   rw [eqK_of_eq hX rep_one] at ho
@@ -336,8 +276,8 @@ theorem test_act {Yk : Nat} {Y : GL24} (hRY : MRep (unpackR 24 Yk) Y) {tk : List
     {ts : List (Nat × Bool)} (htk : Nat.beq (lenL tk) (lenP ts) = true)
     (hts : allN (lenL tk) (fun n => Nat.beq (getP ts n) (trK 24 (powWK Yk (getL 0 tk n)))) = true) :
     ∀ p ∈ ts, ∃ k, ∀ w, toVecD 24 (vmF 24 p.1 w) = ((Y ^ k : GL24) : M24) *ᵥ toVecD 24 w := by
-  rw [Nat.beq_eq, lenL_eq, lenP_eq] at htk
-  rw [lenL_eq, allN_iff] at hts
+  rw [Nat.beq_eq, Co1Sub.lenL_eq_length, lenP_eq] at htk
+  rw [Co1Sub.lenL_eq_length, FixBoundK.Pair.fbkP_allN] at hts
   intro p hp
   obtain ⟨n, hn, rfl⟩ := List.getElem_of_mem hp
   have e := Nat.eq_of_beq_eq_true (hts n (by omega))
@@ -421,12 +361,12 @@ theorem stab_trivial {T : Nat} (hT : ∀ w, toVecD 24 (vmF 24 T w) = (Y : M24) *
   unfold twoK at htwo
   rw [allL_iff] at htwo
   have h2 := htwo w hwQ
-  rw [orB_eq, Bool.or_eq_true, notB_eq, Bool.not_eq_true'] at h2
+  rw [HeAutK.oB_eq, Bool.or_eq_true, O8.PA.ctNotB_eq, Bool.not_eq_true'] at h2
   have hall : allN 13 (fun k => eqBB (mem (Nat.xor w (getL 0 (orbL T u₁ 13) k)))
       (mem (Nat.xor u₂ (getL 0 (orbL T u₁ 13) k)))) = true := by
-    rw [allN_iff]
+    rw [FixBoundK.Pair.fbkP_allN]
     intro k hk
-    have hk' := hP _ (getL_mem (by rw [orbL_length]; exact hk))
+    have hk' := hP _ (CertificateChecks.KernelCo1B.getL_mem0 (by rw [orbL_length]; exact hk))
     rw [eqBB_eq, beq_iff_eq]
     refine mem_congr hmem hc (xor_lt24 hu₂' hk'.1) (xor_lt24 hw hk'.1) ?_
     change toVecD 24 (w ^^^ _) = _ *ᵥ toVecD 24 (u₂ ^^^ _)
@@ -441,13 +381,13 @@ theorem stab_trivial {T : Nat} (hT : ∀ w, toVecD 24 (vmF 24 T w) = (Y : M24) *
       · exact fix_orbL hcY hT 12 u₁ hu₁' hfix v hv
       · exact fix_orbL hcY hT 12 u₂ hu₂' e.symm v hv
     unfold unitK at hunit
-    rw [allN_iff] at hunit
+    rw [FixBoundK.Pair.fbkP_allN] at hunit
     apply Units.ext
     rw [Units.val_one]
     refine Matrix.ext_of_mulVec_single fun b => ?_
     have hb := Nat.eq_of_beq_eq_true (hunit b b.2)
     have hm := (fix_xorMask _ hV (getL 0 UM b)).2
-    rw [hb, pw2_eq, toVecD_two_pow] at hm
+    rw [hb, KS.SporSch.PF2.pw2_eq, CFSG.Sporadic.Co1.Module.toVecD_two_pow] at hm
     rw [Matrix.one_mulVec]
     exact hm
   · exact absurd (h2.symm.trans hall) (by decide)
@@ -488,12 +428,12 @@ theorem card_cent_le {Y : GL24} (hY : Y ∈ GA) {Q : List Nat} (hQ : Nat.beq (le
     have h1 : ((c : GA) : GL24)⁻¹ * (d : GA) = 1 := by
       refine hstab _ (GA.mul_mem (GA.inv_mem (c : GA).2) (d : GA).2)
         (comm_mul' (comm_inv' (comm_of_mem_cent c.2)) (comm_of_mem_cent d.2)) ?_
-      rw [Units.val_mul, ← Matrix.mulVec_mulVec, ← e, mulVec_inv_mul]
+      rw [Units.val_mul, ← Matrix.mulVec_mulVec, ← e, CertificateChecks.KernelSporSch.Co1Full2135.inv_left]
     exact Subtype.ext (Subtype.ext (eq_of_inv_mul h1))
   have h1 := Nat.card_le_card_of_injective _ hinj
   rw [Nat.card_eq_finsetCard] at h1
   refine h1.trans ((List.toFinset_card_le _).trans ?_)
-  rw [List.length_map, ← lenL_eq]
+  rw [List.length_map, ← Co1Sub.lenL_eq_length]
   exact (Nat.eq_of_beq_eq_true hQ).le
 
 theorem rep_CT {Yk Ik Jk Ek : Nat} {Y I J E : GL24} (hRY : MRep (unpackR 24 Yk) Y)
@@ -501,7 +441,7 @@ theorem rep_CT {Yk Ik Jk Ek : Nat} {Y I J E : GL24} (hRY : MRep (unpackR 24 Yk) 
     {CT : List Nat} (hcent : centK Yk Ik Jk Ek CT = true) :
     CT.length = 156 ∧ ∀ t < 156, MRep (unpackR 24 (getL 0 CT t)) (cG Y I J E t) := by
   unfold centK at hcent
-  rw [andB_eq, Bool.and_eq_true, allN_iff, lenL_eq] at hcent
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, FixBoundK.Pair.fbkP_allN, Co1Sub.lenL_eq_length] at hcent
   obtain ⟨hCTl, hCT⟩ := hcent
   refine ⟨Nat.eq_of_beq_eq_true hCTl, fun t ht => ?_⟩
   have e := hCT t ht
@@ -559,7 +499,7 @@ theorem cent_eq {Y I J E : GL24} (hY : Y ∈ GA) (hI : I ∈ GA) (hJ : J ∈ GA)
     Nat.card (Subgroup.centralizer ({(⟨Y, hY⟩ : GA)} : Set GA)) = 156 ∧
       ∀ g ∈ Subgroup.centralizer ({(⟨Y, hY⟩ : GA)} : Set GA), ∃ t < 156,
         (g : GL24) = cG Y I J E t := by
-  have : Finite GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   let F : Fin 156 → Subgroup.centralizer ({(⟨Y, hY⟩ : GA)} : Set GA) := fun t =>
     ⟨⟨cG Y I J E t, cG_mem hY hI hJ hE t⟩, mem_cent_of_comm (cG_comm hIY hJY hEY t)⟩
   have hFinj : Function.Injective F := by
@@ -580,7 +520,7 @@ theorem cent_eq {Y I J E : GL24} (hY : Y ∈ GA) (hI : I ∈ GA) (hJ : J ∈ GA)
 theorem conj_three {g z : GA} (hz3 : orderOf z = 3) (hgz : g * z * g⁻¹ ∈ Subgroup.zpowers z) :
     g * z = z * g ∨ g * z = z * z * g := by
   have hconj : g * z = g * z * g⁻¹ * g := (inv_mul_cancel_right (g * z) g).symm
-  rcases eq_of_mem_zpowers_three hz3 hgz with e | e | e
+  rcases eq_of_mem_zpowers_of_orderOf_eq_three hz3 hgz with e | e | e
   · exfalso
     have hz1 : z = 1 := mul_left_cancel (a := g) (by rw [mul_one]; exact mul_inv_eq_one.1 e)
     rw [hz1, orderOf_one] at hz3
@@ -610,15 +550,15 @@ theorem norm_GA {Y : GL24} {hY : Y ∈ GA} {CT : List Nat} (hCTl : CT.length = 1
     rw [← Subgroup.coe_pow, e, Subgroup.coe_one]
   unfold CFSG.KD.Co1Thirteen.normK at hnorm
   rw [allL_iff] at hnorm
-  have h1 := hnorm _ (getL_mem (by rw [hCTl]; exact ht))
-  rw [orB_eq, Bool.or_eq_true, notB_eq, Bool.not_eq_true', andB_eq, Bool.and_eq_false_iff,
-    notB_eq, Bool.not_eq_false', allL_iff] at h1
+  have h1 := hnorm _ (CertificateChecks.KernelCo1B.getL_mem0 (by rw [hCTl]; exact ht))
+  rw [HeAutK.oB_eq, Bool.or_eq_true, O8.PA.ctNotB_eq, Bool.not_eq_true', CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_false_iff,
+    O8.PA.ctNotB_eq, Bool.not_eq_false', allL_iff] at h1
   rcases h1 with (h1 | h1) | h1
   · rw [eqK_of_eq (rep_powWK hRz 3) (by rw [hz3']; exact rep_one)] at h1
     exact absurd h1 (by decide)
   · exact absurd (eq_of_eqK hRz rep_one h1) hz1'
-  have h2 := h1 _ (getL_mem (by rw [hCTl]; exact hs))
-  rw [orB_eq, Bool.or_eq_true, notB_eq, Bool.not_eq_true', orB_eq, Bool.or_eq_false_iff] at h2
+  have h2 := h1 _ (CertificateChecks.KernelCo1B.getL_mem0 (by rw [hCTl]; exact hs))
+  rw [HeAutK.oB_eq, Bool.or_eq_true, O8.PA.ctNotB_eq, Bool.not_eq_true', HeAutK.oB_eq, Bool.or_eq_false_iff] at h2
   rcases h2 with ⟨ha, hb⟩ | h2
   · rcases conj_three hz3 hgz with e | e
     · have e' := congrArg (fun a : GA => (a : GL24)) e
@@ -649,13 +589,13 @@ theorem thirteen_GA {mem : Nat → Bool} {M MI : Nat → Nat} {N : Nat} {ws : Li
         ∀ z ∈ Subgroup.centralizer ({(⟨Y, hY⟩ : GA)} : Set GA),
           orderOf z = 3 → g * z * g⁻¹ ∈ Subgroup.zpowers z → g ^ 39 = 1 := by
   unfold thirteenOK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨hdag, hix4, hixN, hoY, hoE, hoI, hoJ, hcE, hcI, hcJ, htk, hts, hQ, hu₁l, hu₂l, -, -,
     htu₁, htu₂, htwo, hunit, hcent, hnd, hnorm⟩ := h
-  rw [Nat.beq_eq, lenL_eq] at hix4
+  rw [Nat.beq_eq, Co1Sub.lenL_eq_length] at hix4
   rw [allL_iff] at hixN
   have hixN' : ∀ k < 4, getL 0 ix k < N := fun k hk =>
-    Eq.mp Nat.blt_eq (hixN _ (getL_mem (by omega)))
+    Eq.mp Nat.blt_eq (hixN _ (CertificateChecks.KernelCo1B.getL_mem0 (by omega)))
   obtain ⟨Y, hY, hRY⟩ := elem_of_dag hdag hA hB (hixN' 0 (by norm_num))
   obtain ⟨E, hE, hRE⟩ := elem_of_dag hdag hA hB (hixN' 1 (by norm_num))
   obtain ⟨I, hI, hRI⟩ := elem_of_dag hdag hA hB (hixN' 2 (by norm_num))
@@ -665,8 +605,8 @@ theorem thirteen_GA {mem : Nat → Bool} {M MI : Nat → Nat} {N : Nat} {ws : Li
   have hIY := comm_of_commK hRI hRY hcI
   have hJY := comm_of_commK hRJ hRY hcJ
   have htest := test_act hRY htk hts
-  have hu₁' : u₁ < 2 ^ 24 := by rw [← pw2_eq]; exact Eq.mp Nat.blt_eq hu₁l
-  have hu₂' : u₂ < 2 ^ 24 := by rw [← pw2_eq]; exact Eq.mp Nat.blt_eq hu₂l
+  have hu₁' : u₁ < 2 ^ 24 := by rw [← KS.SporSch.PF2.pw2_eq]; exact Eq.mp Nat.blt_eq hu₁l
+  have hu₂' : u₂ < 2 ^ 24 := by rw [← KS.SporSch.PF2.pw2_eq]; exact Eq.mp Nat.blt_eq hu₂l
   have hT : ∀ w, toVecD 24 (vmF 24 (trK 24 (M (getL 0 ix 0))) w) = (Y : M24) *ᵥ toVecD 24 w :=
     act_rep hRY
   have hle := card_cent_le hY hQ (fun c hc hcY => mapQ hmem hscan htest hc hcY hu₁' hu₁ htu₁)
@@ -714,7 +654,7 @@ theorem facts_of_conj_pow13 {K K' : Type*} [Group K] [Group K'] [Finite K'] (φ 
     (hfac : (Nat.card K').factorization p = 1) (hN : NoEvenN y) {c : ℕ}
     (hc : Nat.card (Subgroup.centralizer ({y} : Set K)) = c) {x : K'} (hx : orderOf x = p) :
     Nat.card (Subgroup.centralizer ({x} : Set K')) = c ∧ NoEvenN x := by
-  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_factorization_eq_one hfac hy hx
+  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_card hfac hy hx
   have hk1 : (φ y) ^ k ≠ 1 := by
     intro h1
     rw [h1, mul_one, mul_inv_cancel] at hxk
@@ -722,7 +662,7 @@ theorem facts_of_conj_pow13 {K K' : Type*} [Group K] [Group K'] [Finite K'] (φ 
     exact (Fact.out : p.Prime).one_lt.ne hx
   have hpow := centralizer_pow_eq_of_prime hy hk1
   refine ⟨?_, ?_⟩
-  · rw [hxk, card_centralizer_conj_eq, hpow, card_centralizer_mulEquiv_apply, hc]
+  · rw [hxk, natCard_centralizer_conj, hpow, card_centralizer_equiv, hc]
   · have h1 : NoEvenN ((φ y) ^ k) := noEvenN_of_centralizer_eq hpow (noEvenN_map φ hN)
     have h2 := noEvenN_map (MulAut.conj g) h1
     rwa [MulAut.conj_apply, ← hxk] at h2
@@ -732,7 +672,7 @@ theorem factorization_Co1_thirteen :
     (Nat.card CFSG.Blueprint.NativeSporadic.Co1).factorization 13 = 1 := by
   rw [CFSG.Sporadic.Co1.card_Co1,
     show (4157776806543360000 : ℕ) = 13 * 319828985118720000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem co1_thirteen_of_GA {Y : GL24} (hY : Y ∈ GA) (hoY : orderOf Y = 13)

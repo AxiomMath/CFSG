@@ -98,7 +98,7 @@ theorem mem_oddCoreIn_of_mem_center {K : Subgroup G} (hK : IsSubnormal K H) {y :
     have h1 := A3.subnormal_comap H.subtype hK
     have h2 : Subgroup.comap H.subtype H = ⊤ := by simp
     rw [h2] at h1
-    exact A3.subnormal_top_iff.mp h1
+    exact IsSubnormal.top_iff.mp h1
   have hyH : y ∈ H := hKH hyK
   set yK : K.subgroupOf H := ⟨⟨y, hyH⟩, hyK⟩ with hyKdef
   have hcen : yK ∈ Subgroup.center (K.subgroupOf H) := by
@@ -254,24 +254,24 @@ theorem a38_of_not_le_normalizer
     set h' : ↥H := ⟨h, hh⟩ with hh'
     have hconj : (L.subgroupOf H).map (MulAut.conj h').toMonoidHom = L.subgroupOf H := by
       refine (cComp_quotient_bijOn (CFSG.pCore 2 ↥H) hsolv).injOn
-        (C2A3Orbits.conj_mem_cComp_top hL' h') hL' ?_
+        (C22Pf.map_conj_mem_cComp hL' h') hL' ?_
       show ((L.subgroupOf H).map (MulAut.conj h').toMonoidHom).map π = (L.subgroupOf H).map π
       rw [← C2A3Orbits.map_conj_map π (L.subgroupOf H) h']
-      refine A38.map_conj_eq_iff.mpr ?_
+      refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr ?_
       rw [Subgroup.mem_normalizer_iff]
       intro x
       refine ⟨fun hx => hnorm.conj_mem x hx _, fun hx => ?_⟩
       have := hnorm.conj_mem _ hx (π h')⁻¹
       rwa [show (π h')⁻¹ * (π h' * x * (π h')⁻¹) * (π h')⁻¹⁻¹ = x by group] at this
     have h1 := (C2A3Orbits.mem_normalizer_map_subtype H (L.subgroupOf H) h').mpr
-      (A38.map_conj_eq_iff.mp hconj)
+      (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hconj)
     rwa [Subgroup.map_subgroupOf_eq_of_le (le_of_mem_cComp hL)] at h1
   · refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
       (A38.isQuasisimple_of_commuting_conj hGb hLb (h36 _ hGb _ hLb) hcomm), ?_⟩
     rcases htypes with ⟨n, h⟩ | ⟨n, h⟩ | h | ⟨p, hp, hp3, h⟩
     · exact Or.inl ⟨n, IsPSL.of_mulEquiv e.symm h⟩
     · exact Or.inr (Or.inl ⟨n, IsSz.of_mulEquiv e.symm h⟩)
-    · exact Or.inr (Or.inr (Or.inl (IsSporadic.of_mulEquiv e.symm h)))
+    · exact Or.inr (Or.inr (Or.inl (isSporadic_congr e.symm h)))
     · exact Or.inr (Or.inr (Or.inr ⟨p, hp, hp3, IsPSL.of_mulEquiv e.symm h⟩))
 
 end CFSG.Quasithin.C48

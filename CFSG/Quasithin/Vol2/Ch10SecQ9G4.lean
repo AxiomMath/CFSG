@@ -46,8 +46,8 @@ theorem false_of_natural (hK : LocalSQTK G) (h331 : Stmt3_3_1)
     rwa [h2] at h1
   have hFn : Fb.Normal := by
     refine ⟨fun f hf g => ?_⟩
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := modO2Image H K) (CFSG.fittingSubgroup ↥(modO2Image H K)) (hKbN (Subgroup.mem_top g))
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := modO2Image H K) (CFSG.fittingSubgroup ↥(modO2Image H K)) (hKbN (Subgroup.mem_top g))
     exact (Subgroup.mem_normalizer_iff.mp h1 f).mp hf
   have hFnil : Group.IsNilpotent ↥Fb :=
     Group.nilpotent_of_mulEquiv
@@ -67,7 +67,7 @@ theorem false_of_natural (hK : LocalSQTK G) (h331 : Stmt3_3_1)
   have hsX : IsSimpleGroup (↥(modO2Image H X) ⧸ CFSG.pCore 2 ↥(modO2Image H X)) :=
     (fX.trans eX).isSimpleGroup
   obtain ⟨x, hx, hxinv⟩ :=
-    SecB.C10P34.exists_mem_conj_eq_inv (SecB.modO2Image_mono' hXK) hO hp2 hnat N hN h5
+    SecB.C10P34.exists_mem_conj_eq_inv (L32A.modO2Image_mono hXK) hO hp2 hnat N hN h5
   have hXO : modO2Image H X ⊓ O = ⊥ := SecB.C10P34.inf_eq_bot_of_sl2_five hOodd hsX N hN h5
   have hFnt : Nontrivial ↥F := by
     rw [← Finite.one_lt_card_iff_nontrivial, hcardF]

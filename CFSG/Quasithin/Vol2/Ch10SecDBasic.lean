@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecDPerfect
 public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Background.B4L3Syl
 public import CFSG.Quasithin.Vol2.Ch10StatementsA
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -16,17 +18,13 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem isSylowTwoOf_autOn [Finite G] {V P S : Subgroup G} (hSP : IsSylowTwoOf S P)
-    (hP : P ≤ Subgroup.normalizer (V : Set G)) : IsSylowTwoOf (autOn S V) (autOn P V) :=
-  CFSG.Quasithin.AutOn.isSylowTwoOf_autOn hSP hP
-
 variable {T L I : Subgroup G}
 
 theorem L_le_normalizer_V : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
   ((le_conjClosure L T).trans Subgroup.le_normalizer).trans (le_normalizer_conjClosure _ _)
 
 theorem L_le_normalizer_V1 : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-  le_normalizer_commutator L_le_normalizer_V
+  normalizer_commutator_of_normalizes L_le_normalizer_V
 
 theorem V1_le_V : fsuUL T L I ≤ fsuVM T L I :=
   commutator_le_left_of_le_normalizer L_le_normalizer_V
@@ -77,7 +75,7 @@ theorem card_inf_centralizer_of_isSylowTwoOf (h3 : Case10_1_1Three T L I)
   obtain ⟨_, ⟨D⟩⟩ := nonempty_l3Data h3 hc
   have hLN : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) := L_le_normalizer_V1
   have hSN : S ≤ Subgroup.normalizer (fsuUL T L I : Set G) := hS.1.trans hLN
-  have hP8 : Nat.card (autOn S (fsuUL T L I)) = 8 := D.card_sylow (isSylowTwoOf_autOn hS hLN)
+  have hP8 : Nat.card (autOn S (fsuUL T L I)) = 8 := D.card_sylow (EmptyFaithfulMultiple.L15420.isSylowTwoOf_autOn hS hLN)
   set P' := (autOn S (fsuUL T L I)).comap D.rho with hP'
   have hrange : autOn S (fsuUL T L I) ≤ D.rho.range := fun σ hσ => by
     obtain ⟨γ, hγ⟩ := D.exists_rho (A4.autOn_mono hS.1 hσ)

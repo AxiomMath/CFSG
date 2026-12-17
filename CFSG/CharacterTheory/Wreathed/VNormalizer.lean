@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.CentralProduct
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -60,7 +61,7 @@ theorem element_mem_v_normalizer_iff (l : ℕ) (a b : ZMod (4 * l)) (e : ZMod 2)
   · intro hg
     have hz : element (4 * l) 0 0 1 ∈ vSubgroup l := by simp
     have hp := (Subgroup.mem_normalizer_iff.mp hg (element (4 * l) 0 0 1)).mp hz
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · rw [conjugate_swap_by_base] at hp
       have hdiff : 0 + a - b - (0 + b - a) = 2 • (a - b) := by
         rw [two_nsmul]
@@ -92,8 +93,8 @@ theorem element_mem_v_normalizer_iff (l : ℕ) (a b : ZMod (4 * l)) (e : ZMod 2)
       · intro hu
         have hsub := half_difference_add l _ _ (half_difference_neg l _ hg) hu
         simpa only [neg_add_cancel_left] using hsub
-    rcases swap_exponent_cases e with rfl | rfl <;>
-      rcases swap_exponent_cases f with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl <;>
+      rcases zmod2_cases f with rfl | rfl
     · rw [conjugate_base_by_base, element_mem_v]
     · rw [conjugate_swap_by_base, element_mem_v, element_mem_v]
       have hdiff : c + a - b - (d + b - a) = 2 • (a - b) + (c - d) := by

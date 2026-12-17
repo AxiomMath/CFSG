@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSPrime
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchLevel1Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.OmegaEight.SB3872C
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_class
 theorem fix_or_map {k m : ℕ}
     (hk : k < 8) (hm : m < (sLeaves k).length) :
     sFixE (sFm k m) = true ∨ sMapF (sFm k m) = true := by
-  have h := t1Enum_check
+  have h := CertificateChecks.KernelO8.SB3872.enum_check
   unfold t1EnumCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true] at h
   exact h.1.1.2 k hk m hm
@@ -111,7 +113,7 @@ theorem maxN
       P = S ⊔ zpowers x := by
   intro P hPN hP hTP
   have hSP : S ≤ P := le_sup_left.trans hTP
-  have hxP : x ∈ P := hTP (mem_sup_right (mem_zpowers x))
+  have hxP : x ∈ P := hTP (Subgroup.mem_sup_right (mem_zpowers x))
   have hPE := hH.inf_normalizer_eq hP hSP
   have hmap : sMapF (sFm k₁ m₁) = true := (fix_or_map hk₁ hm₁).resolve_left (by rw [hmove]; simp)
   refine le_antisymm (fun p hp => ?_) hTP
@@ -131,10 +133,10 @@ theorem maxN
       have h2 := SModel.conj_mem_EM s₀ hw
       rw [← h1] at h2
       exact (he _).2.2 h2
-    have hpE : p ∈ normalizer (E₁ : Set G) := mem_normalizer_of_maps hmaps
+    have hpE : p ∈ normalizer (E₁ : Set G) := mem_normalizer_of_forall hmaps
     have : p ∈ P ⊓ normalizer (E₁ : Set G) := ⟨hp, hpE⟩
     rw [hPE] at this
-    exact mem_sup_left this
+    exact Subgroup.mem_sup_left this
   ·
     have hmaps : ∀ y ∈ E₁, (x⁻¹ * p) * y * (x⁻¹ * p)⁻¹ ∈ E₁ := by
       intro y hy
@@ -164,12 +166,12 @@ theorem maxN
           _ = (x⁻¹ * σ * x) * y' * (x⁻¹ * σ * x)⁻¹ := by group
       rw [e1]
       exact (mem_normalizer_iff.1 hτE y').1 hy'
-    have hqE : x⁻¹ * p ∈ normalizer (E₁ : Set G) := mem_normalizer_of_maps hmaps
+    have hqE : x⁻¹ * p ∈ normalizer (E₁ : Set G) := mem_normalizer_of_forall hmaps
     have : x⁻¹ * p ∈ P ⊓ normalizer (E₁ : Set G) := ⟨P.mul_mem (P.inv_mem hxP) hp, hqE⟩
     rw [hPE] at this
     have e2 : p = x * (x⁻¹ * p) := by group
     rw [e2]
-    exact mul_mem (mem_sup_right (mem_zpowers x)) (mem_sup_left this)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers x)) (Subgroup.mem_sup_left this)
 
 end Hyp
 

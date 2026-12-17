@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootGenAvoidCoverTorus
 public import CFSG.LocalAnalysis.StandardType.GGExcSplitRootGenModel
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE8FiveFrameCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

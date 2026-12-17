@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153Q4Aa
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

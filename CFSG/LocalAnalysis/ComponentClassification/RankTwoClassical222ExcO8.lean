@@ -1,9 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcO8WCert
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcO8ECert
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcO8W
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcO8E
+import Certificates.Kernel.LocalComp.ExcO8E.Facts
+import Certificates.Kernel.LocalComp.ExcO8W.Facts
 
 public section
 
@@ -97,9 +97,9 @@ theorem exc213_POmegaPlus_four_of
 
 theorem exc213_POmegaPlus_four :
     Exc213 .POmegaPlus 4 :=
-  exc213_POmegaPlus_four_of ⟨ExcO8W.census_arr_check, ExcO8W.census_chain_check,
-    ExcO8W.census_cover_check, ExcO8W.census_fusion_check, ExcO8W.census_deriv_check⟩
-    ⟨ExcO8E.census_arr_check, ExcO8E.census_chain_check, ExcO8E.census_cover_check,
-      ExcO8E.census_fusion_check, ExcO8E.census_deriv_check⟩
+  exc213_POmegaPlus_four_of ⟨CertificateChecks.KernelLC.ExcO8W.arr_check, CertificateChecks.KernelLC.ExcO8W.chain_check,
+    CertificateChecks.KernelLC.ExcO8W.cover_check, CertificateChecks.KernelLC.ExcO8W.fusion_check, CertificateChecks.KernelLC.ExcO8W.deriv_check⟩
+    ⟨CertificateChecks.KernelLC.ExcO8E.arr_check, CertificateChecks.KernelLC.ExcO8E.chain_check, CertificateChecks.KernelLC.ExcO8E.cover_check,
+      CertificateChecks.KernelLC.ExcO8E.fusion_check, CertificateChecks.KernelLC.ExcO8E.deriv_check⟩
 
 end CFSG.ComponentClassification.RankTwoClassical

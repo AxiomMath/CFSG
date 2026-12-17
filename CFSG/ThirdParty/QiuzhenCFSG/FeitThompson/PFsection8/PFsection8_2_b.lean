@@ -37,10 +37,10 @@ public theorem theorem_8_2_b
   constructor
   · intro hFrobU p P
     have hU_odd : Odd (Nat.card U) :=
-      odd_of_card_dvd hoddM (Subgroup.card_dvd_of_le hcomp.2.1)
+      Odd.of_dvd_nat hoddM (Subgroup.card_dvd_of_le hcomp.2.1)
     let S : Subgroup G := MF ⊔ U
     have hUsub_odd : Odd (Nat.card (U.subgroupOf S)) := by
-      simpa [S, natCard_subgroupOf_eq U S le_sup_right] using hU_odd
+      simpa [S, rankThree_card_subgroupOf_eq U S le_sup_right] using hU_odd
     have hZUsub : IsZGroup (U.subgroupOf S) :=
       isZGroup_of_frobenius_complement_of_odd
         (K := MF.subgroupOf S) (R := U.subgroupOf S) hFrobU hUsub_odd

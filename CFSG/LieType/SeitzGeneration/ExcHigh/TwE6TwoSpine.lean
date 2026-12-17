@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Generic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -43,7 +45,7 @@ theorem closure_centralizers_eq_top_of_two_covers {G H₁ H₂ : Type*} [Group G
   have htop : Subgroup.closure {k | ∃ x ∈ E₁, x ≠ 1 ∧ Commute k x} = ⊤ :=
     hclose _ (range_le_closure_centralizers_of_cover ψ₁ hk₁ h₁ E₁ (hg.trans hP₁) hE₁p hE₁c)
       (range_le_closure_centralizers_of_cover ψ₂ hk₂ h₂ E₁ (hg.trans hP₂) hE₁p hE₁c)
-  exact closure_centralizers_eq_top_of_map_conj_eq_top g E₀ htop
+  exact closure_centralizers_eq_top_of_map_conj g E₀ htop
 
 end TwoCovers
 
@@ -74,7 +76,7 @@ theorem closure_centralizers_prod_of_abelian_plane
       exact hx x hx' hne (MonoidHom.mem_ker.1 hx1)
     have hFB : IsElemAbelian p (F.map (MonoidHom.snd A B)) := hF.map _
     have hcardFB : Nat.card (F.map (MonoidHom.snd A B)) = p ^ 2 := by
-      rw [card_map_eq_of_disjoint_ker _ hdis, hc]
+      rw [card_map_of_disjoint_ker _ hdis, hc]
     have htop := hB _ hFB hcardFB
     have hB1 : ∀ b : B, ((1 : A), b) ∈ Subgroup.closure S := by
       intro b
@@ -117,7 +119,7 @@ theorem exists_conj_le_map_sylow {G H : Type*} [Group G] [Finite G] [Group H] [F
     (hord : (Nat.card G).factorization p ≤ (Nat.card H).factorization p) (E : Subgroup G)
     (hE : ∀ x ∈ E, x ^ p = 1) :
     ∃ g : G, E.map (MulAut.conj g).toMonoidHom ≤ (Q : Subgroup H).map ψ := by
-  have h1 : Nat.card ((Q : Subgroup H).map ψ) = Nat.card Q := card_map_eq_of_disjoint_ker ψ hdisj
+  have h1 : Nat.card ((Q : Subgroup H).map ψ) = Nat.card Q := card_map_of_disjoint_ker ψ hdisj
   have h2 : (Nat.card ((Q : Subgroup H).map ψ)).factorization p = (Nat.card H).factorization p := by
     rw [h1, Sylow.card_eq_multiplicity Q, Nat.Prime.factorization_pow hpF.out,
       Finsupp.single_eq_same]
@@ -214,8 +216,8 @@ theorem exists_conj_le_frame_torus {G : Type*} [Group G] [Finite G] {k : ℕ}
       rw [Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     have hSL0 : Nat.card SL(2, K) ≠ 0 := Nat.card_pos.ne'
     have hA0 : Nat.card A ≠ 0 := Nat.card_pos.ne'
-    rw [Nat.card_prod, hpi, Nat.factorization_mul (pow_ne_zero _ hSL0) hA0, Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+    rw [Nat.card_prod, hpi, Nat.factorization_mul (pow_ne_zero _ hSL0) hA0, add_apply,
+      Nat.factorization_pow, smul_apply, smul_eq_mul,
       factorization_card_SL2_of_dvd_add_one hpF.out hp5 hpq]
   obtain ⟨g, hg⟩ := exists_conj_le_map_sylow ψ Q hdisj (by rw [hcardH]; exact hord) E hE
   refine ⟨g, hg.trans ?_⟩

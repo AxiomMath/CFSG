@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.GH74.KGroups.L34
 public import Certificates.Certificate8034
+import Certificates.Kernel.PermCent.K8034
 
 public section
 
@@ -17,9 +18,6 @@ theorem l34Max_chain_check :
 
 theorem l34Max_conj_check : normCheck = true ∧ outCheck = true :=
   ⟨Certificates.certificate8034.2.2.1, Certificates.certificate8034.2.2.2.1⟩
-
-theorem l34Max_gen_check : genCheck = true :=
-  Certificates.certificate8034.2.2.2.2.1
 
 theorem l34Max_stab_check : stabCheck = true :=
   Certificates.certificate8034.2.2.2.2.2
@@ -168,7 +166,7 @@ theorem stab_spec
 theorem gen_spec {g : Equiv.Perm (Fin 21)} (hg : g ∈ reps) :
     P21 ≤ Subgroup.closure {n0a, n0b, g} := by
   obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hg
-  have h := List.all_eq_true.mp l34Max_gen_check d hd
+  have h := List.all_eq_true.mp Kernel.PkCV.L34MaxT.kGen d hd
   simp only [Bool.and_eq_true, schreierPermEq_eq_true_iff] at h
   have hS : ∀ x ∈ [n0a, n0b, ofPAB d.1], x ∈ Subgroup.closure {n0a, n0b, ofPAB d.1} := by
     intro x hx
@@ -288,7 +286,7 @@ theorem exists_mulEquiv_map_eq_E0'
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3 : 3 ^ (Nat.card P21).factorization 3 = 9 := by
     rw [card_P21, show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rfl

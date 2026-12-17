@@ -179,7 +179,7 @@ theorem centralizer_L_inf_AG (hF1 : F1Prop) (hF1M : F1MProp) (hF2 : F2Prop)
     have hcard := Subgroup.card_le_of_le hle
     rw [card_inf_M2G D hF5, card_L D hF1] at hcard
     norm_num at hcard
-  obtain ⟨x, hxL, hxZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnot_le
+  obtain ⟨x, hxL, hxZ⟩ := not_le_iff_exists_mem_notMem.mp hnot_le
   have hxsub : ({x} : Set G) ⊆ (D.L : Set G) := by
     intro y hy
     rw [Set.mem_singleton_iff] at hy

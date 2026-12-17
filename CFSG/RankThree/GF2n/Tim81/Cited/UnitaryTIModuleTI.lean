@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Tim81.Cited.UnitaryTIModuleSU
 public import CFSG.RankThree.GF2n.Tim81.Cited.UnitaryTIModulePpd
 import CFSG.Timmesfeld.Transvection.ModelSUTransitiveWitt
 public import CFSG.Timmesfeld.Transvection.ModelSUBlock
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -171,9 +172,9 @@ theorem transvComm_zero_ne_last (hm : 2 ≤ m) (hσ : ∃ x w, σ x w ≠ w) :
     rw [he₀def, uForm_single_left, Fin.rev_zero, he₁def, Pi.single_eq_of_ne hi₁L.symm]
   have he₁L : uForm (unitaryInvolution F 2 f) e₁ eL = 0 := by
     rw [he₁def, uForm_single_left, heLdef, Pi.single_eq_of_ne hri₁]
-  have he₀0 : e₀ ≠ 0 := single_one_ne_zero 0
-  have he₁0 : e₁ ≠ 0 := single_one_ne_zero i₁
-  have heL0 : eL ≠ 0 := single_one_ne_zero _
+  have he₀0 : e₀ ≠ 0 := LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 0
+  have he₁0 : e₁ ≠ 0 := LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero i₁
+  have heL0 : eL ≠ 0 := LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _
   have hT₀ := isUTransGroup_transvGroup hσF he₀
   have hTL := isUTransGroup_transvGroup hσF heL
   set E := transvComm σ e₀ with hEdef

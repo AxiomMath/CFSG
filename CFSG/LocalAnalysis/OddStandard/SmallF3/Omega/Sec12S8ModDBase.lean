@@ -41,10 +41,10 @@ def s8dPermE (σ : Equiv.Perm (Fin 5)) : EvW ≃+ EvW where
   invFun := permW σ⁻¹
   left_inv a := Subtype.ext (by
     show permVec σ⁻¹ (permVec σ a.1) = a.1
-    rw [← permVec_mul, inv_mul_cancel, permVec_one])
+    rw [← sec4F_permVec_mul, inv_mul_cancel, permVec_one])
   right_inv a := Subtype.ext (by
     show permVec σ (permVec σ⁻¹ a.1) = a.1
-    rw [← permVec_mul, mul_inv_cancel, permVec_one])
+    rw [← sec4F_permVec_mul, mul_inv_cancel, permVec_one])
   map_add' := (permW σ).map_add
 
 def s8dProd : Equiv.Perm (Fin 5) × Equiv.Perm (Fin 5) →* S8A where

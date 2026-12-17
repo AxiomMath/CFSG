@@ -50,7 +50,7 @@ theorem s16c11_v1_realizes_symCore_six (D : Data G) (hin : In10 D) (h1217 : R121
       (∀ k' ∈ kBar D.M ⊥ V hV L, k * k' = k' * k) → k = 1 := by
     intro k hk hkc
     have h1 : (⟨k, hk⟩ : ↥(kBar D.M ⊥ V hV L)) = 1 :=
-      s16c167_center_of_isSym_three hK ⟨k, hk⟩
+      s16c2m_center_of_isSym_three hK ⟨k, hk⟩
         (fun y => Subtype.ext (hkc (y : MulAut (Vtil ⊥ V hV)) y.2).symm)
     exact congrArg Subtype.val h1
   have hLM : lBar ⊥ V hV L ≤ Mbar D.M ⊥ V hV := s16e_two_lBar_le D hc.setting.hyp151 hV
@@ -67,7 +67,7 @@ theorem s16c11_v1_realizes_symCore_six (D : Data G) (hin : In10 D) (h1217 : R121
     exact (s16c11_comm_of_isInternalDirect hdir k hk l (hle hl)).symm
   have hJ : ∀ l ∈ L₀, ∀ j ∈ J₀, l j ∈ J₀ := by
     intro l hl j hj
-    exact s16c11_mem_of_model (s15_Infra_vtil_sq_eq_one ⊥ V hV) hM (hL₀Mbar hl) (hL₀K l hl) hj
+    exact s16c11_mem_of_model (s15_LP_vtil_sq_eq_one ⊥ V hV) hM (hL₀Mbar hl) (hL₀K l hl) hj
   have hJ' : ∀ l ∈ lBar ⊥ V hV L, ∀ j ∈ J₀, l j ∈ J₀ := fun l hl => hJ l (hle hl)
   have hinj₀ : Function.Injective (CFSG.Quasithin.H13.VolI.resHom L₀ J₀ hJ) :=
     s16c11_v1_resHom_injective hM hL₀Mbar hL₀K hJ
@@ -106,7 +106,7 @@ theorem s16c11_v1_realizes_symCore_six (D : Data G) (hin : In10 D) (h1217 : R121
     exact ⟨(MonoidHom.ofInjective hφinj).symm.trans e⟩
   have hJ2 : ∀ j : ↥J₀, j ^ 2 = 1 := fun j => Subtype.ext (by
     rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-    exact s15_Infra_vtil_sq_eq_one ⊥ V hV (j : Vtil ⊥ V hV))
+    exact s15_LP_vtil_sq_eq_one ⊥ V hV (j : Vtil ⊥ V hV))
   have : Finite ↥J₀ := inferInstance
   have hcover : (G64.symCoreModel 6).Realizes
       (CFSG.Quasithin.H13.VolI.resHom L₀ J₀ hJ).range ⊤ ⊥ :=
@@ -152,7 +152,7 @@ theorem s16c11_v1_hard_alt_six (D : Data G) (hin : In10 D) (h1217 : R1217 D) (h1
     s16e_two_fam_alt D hV (by omega) hA hsum'
   have hfpf := s16c11_v1_z_fpf D hin h1217 hc hs hF hK
   obtain ⟨J₀, hM⟩ :=
-    s16c11_v1_model_of_fpf (s15_Infra_vtil_sq_eq_one ⊥ V hV) inf_le_left hK hfpf
+    s16c11_v1_model_of_fpf (s15_LP_vtil_sq_eq_one ⊥ V hV) inf_le_left hK hfpf
   exact s16c11_v1_normalizer_le_of_model_rf3 D hin.h61 h1610 hin.h169 hc hsig hM hK hdir
     (s16c11_v1_rf3_alt_six D hin h1217 hc hs hsig hK hdir hL₀ hA hsum hV1 hM)
 

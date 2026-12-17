@@ -15,15 +15,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-theorem ggLabelIso_a5_right {m : ℕ} {lab : LargeEvenLabel} (h : GGLabelIso lab ⟨.A, 5, m⟩) :
-    lab = ⟨.A, 5, m⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  unfold GGLabelIso at h
-  rcases h with h | ⟨-, h, -⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩
-  · exact h
-  · rcases h with h | h <;> cases h
-  all_goals simp at h
-
 theorem ggOppPlus_psl6Four_of_config
     (hB3 : GGK0ExcB3) (hLB : GGLBalanceInput)
     {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}

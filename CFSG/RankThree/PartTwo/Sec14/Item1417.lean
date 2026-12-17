@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 public import CFSG.RankThree.PartTwo.Sec14.Item145Bot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,18 +22,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 section Quot
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-theorem eq_one_of_mem_of_pow_three_pow {H : Type*} [Group H] {N : Subgroup H} [Finite N]
-    (hN3 : ¬ 3 ∣ Nat.card N) {x : H} (hx : x ∈ N) {k : ℕ} (hk : x ^ 3 ^ k = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hx⟩ : N) ∣ Nat.card N := orderOf_dvd_natCard _
-  have h2 : orderOf (⟨x, hx⟩ : N) ∣ 3 ^ k :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hk))
-  have hcop : Nat.Coprime (3 ^ k) (Nat.card N) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hN3)
-  have h3 : orderOf (⟨x, hx⟩ : N) ∣ Nat.gcd (3 ^ k) (Nat.card N) := Nat.dvd_gcd h2 h1
-  rw [Nat.Coprime.gcd_eq_one hcop, Nat.dvd_one, orderOf_eq_one_iff] at h3
-  exact congrArg Subtype.val h3
 
 theorem center_sylow_eq_zpowers_of_quot_j2 (h415 : Sec4.Item4_15) {N : Subgroup ↥L} [N.Normal]
     (hN3 : ¬ 3 ∣ Nat.card N)
@@ -87,7 +78,7 @@ theorem center_sylow_eq_zpowers_of_quot_j2 (h415 : Sec4.Item4_15) {N : Subgroup 
     omega
   set SG := (S : Subgroup ↥L).map L.subtype
   have hmap : (Subgroup.center ↥SG).map SG.subtype = ZS.map L.subtype := by
-    rw [map_subtype_center_eq]
+    rw [map_center]
     ext x
     constructor
     · rintro ⟨⟨s, hs, rfl⟩, hxC⟩
@@ -120,7 +111,7 @@ theorem residual_inf_centralizer_quasisimple_of_quot (h415 : Sec4.Item4_15)
       J'.map L.subtype := by
     rw [hJ', CFSG.RankThree.GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective
       L.subtype L.subtype_injective, hCL,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton]
+      map_subtype_centralizer]
   obtain ⟨S, hdS, hSd⟩ := hc
   have hd3 : IsPGroup 3 (Subgroup.zpowers d') := S.isPGroup.to_le (Subgroup.zpowers_le.mpr hdS)
   have hCmap : CL.map π = Subgroup.centralizer ({π d'} : Set (↥L ⧸ N)) := by
@@ -223,7 +214,7 @@ theorem transOn_of_mem_scriptQ {A : Subgroup G} {LB : Subgroup G → Subgroup G}
     Nat.prime_two hA3 hY3 hAY hSs hTs hAS hAT
   have hCYA : Y ⊓ Subgroup.centralizer (A : Set G) ≤ xA A := by
     refine le_pPrimeCoreOf_centralizer hbot (mem_scriptQ_of_le hYQ inf_le_left ?_) inf_le_right
-    exact le_normalizer_inf hAY (hAC.trans Subgroup.le_normalizer)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAY (hAC.trans Subgroup.le_normalizer)
   exact ⟨x, ⟨hCYA hx, (Subgroup.mem_inf.mp hx).1⟩, hxT⟩
 
 theorem exists_hj_of_conj {A : Subgroup G} {b e w : G}
@@ -238,7 +229,7 @@ theorem exists_hj_of_conj {A : Subgroup G} {b e w : G}
     have h2 : Subgroup.zpowers (w * b * w⁻¹) = Subgroup.zpowers e := by
       rw [he, MonoidHom.map_zpowers]
       rfl
-    rwa [lA_eq_of_zpowers_eq h2] at h1
+    rwa [Sec13.lA_congr h2] at h1
   · obtain ⟨φ⟩ := hJ
     exact ⟨(quotThetaEquiv (Lb.equivMapOfInjective _ (MulAut.conj w).injective)).symm.trans φ⟩
 
@@ -263,7 +254,7 @@ theorem exists_hj_of_hj_point (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
@@ -274,7 +265,7 @@ theorem exists_hj_of_hj_point (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4
   rcases h134 G A b Lb hdata hJ d hdA hd1 ⟨_, hS⟩ K hK hJK with
     ⟨-, -, h1⟩ | ⟨-, -, -, -, -, -, h2⟩ | ⟨-, -, h3, -⟩
   · rw [h1, Set.mem_singleton_iff] at he
-    exact ⟨Lb, (lA_eq_of_zpowers_eq he) ▸ hLb, hJ⟩
+    exact ⟨Lb, (Sec13.lA_congr he) ▸ hLb, hJ⟩
   · rcases h2 with ⟨h2, -⟩ | ⟨I, -, -, -, a, -, -, h2, -, La, hLa, hJa⟩
     · rw [h2] at he
       obtain ⟨x, hx, hxe⟩ := he
@@ -320,7 +311,7 @@ theorem not_transOn_centralizer_of_meet (h : Sec14Std G A c L) (h146 : Item146 A
     have hmem : U ⊓ Subgroup.centralizer ({a} : Set G) ∈
         scriptQPi A (lB A) (Subgroup.centralizer ({a} : Set G)) (piOf 2) :=
       ⟨⟨mem_scriptQ_of_le hU.prop.1.1 inf_le_left
-          (le_normalizer_inf hU.prop.1.1.1.2.2 hCa), inf_le_right⟩,
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hU.prop.1.1.1.2.2 hCa), inf_le_right⟩,
         (isPiSubgroup_piOf_iff Nat.prime_two _).mpr
           ((isPGroup_of_mem_scriptQPi Nat.prime_two hU.prop).to_le inf_le_left)⟩
     obtain ⟨U₁, hUU₁, hU₁⟩ := Finite.exists_le_maximal

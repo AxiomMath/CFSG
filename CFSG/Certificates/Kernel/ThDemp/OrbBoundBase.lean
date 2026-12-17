@@ -41,9 +41,9 @@ theorem codesChk_facts (h : codesChk D O = true) :
     codeChk D O.x5 = true ∧ codeChk D O.x31 = true ∧ codeChk D O.yb = true ∧
       codeChk D O.dm = true := by
   unfold codesChk at h
-  obtain ⟨h1, h⟩ := Unfold.andB_split h
-  obtain ⟨h2, h⟩ := Unfold.andB_split h
-  obtain ⟨h3, h4⟩ := Unfold.andB_split h
+  obtain ⟨h1, h⟩ := Spec.andB_split h
+  obtain ⟨h2, h⟩ := Spec.andB_split h
+  obtain ⟨h3, h4⟩ := Spec.andB_split h
   exact ⟨h1, h2, h3, h4⟩
 
 theorem vecMul_ne_zero (g : J) {w : Fin 248 → ZMod 2} (hw : w ≠ 0) : Matrix.vecMul w (𝕄 g) ≠ 0 := by
@@ -51,7 +51,7 @@ theorem vecMul_ne_zero (g : J) {w : Fin 248 → ZMod 2} (hw : w ≠ 0) : Matrix.
   apply hw
   have := congrArg (fun u => Matrix.vecMul u (𝕄 g⁻¹)) h
   simp only [Matrix.vecMul_vecMul, Matrix.zero_vecMul] at this
-  rwa [mat_mul_inv, Matrix.vecMul_one] at this
+  rwa [CFSG.KC.Th.Spec.FwdRel.mat_mul_inv, Matrix.vecMul_one] at this
 
 theorem not_kill_map {A X Y : Matrix (Fin 248) (Fin 248) (ZMod 2)} (g : J) (hg : 𝕄 g = A)
     (hAX : A * X = Y * A) (q : ℕ) (hY : ¬ KillU D (Qm q Y)) :

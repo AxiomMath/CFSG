@@ -16,6 +16,8 @@ import CFSG.Adapters.LieModelSimple
 import CFSG.Quasithin.H13.VolIA38Orders
 import CFSG.RankThree.PartOne.S12K.OrdRigidL
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2251q
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -34,7 +36,7 @@ private theorem three_dvd_ordA_two (n : ℕ) : 3 ∣ CFSG.Open.ordA 2 (2 ^ n) :=
     have := Nat.sub_dvd_pow_sub_pow 4 1 n
     rw [one_pow] at this
     rwa [← pow_mul, mul_comm, pow_mul]
-  rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_two_eq]
+  rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
   by_cases h3 : 3 ∣ 2 ^ n - 1
   · rw [Nat.gcd_eq_left h3]
     exact Nat.dvd_div_of_mul_dvd
@@ -44,7 +46,7 @@ private theorem three_dvd_ordA_two (n : ℕ) : 3 ∣ CFSG.Open.ordA 2 (2 ^ n) :=
     exact (hq2.mul_right _).mul_left _
 
 private theorem ordA_two_ne_one {n : ℕ} (hn : n ≠ 0) : CFSG.Open.ordA 2 (2 ^ n) ≠ 1 := by
-  obtain ⟨r, hr, hm⟩ := CFSG.Quasithin.H13.VolI.two_part_ordA_two (e := n) (by omega)
+  obtain ⟨r, hr, hm⟩ := Quasithin.H13.L1295B.two_part_ordA_two (n := n) (by omega)
   rw [hm]
   have h1 : 1 < 2 ^ (n * 3) := Nat.one_lt_two_pow (by omega)
   have h2 : 2 ^ (n * 3) ≤ 2 ^ (n * 3) * r := Nat.le_mul_of_pos_right _ hr.pos
@@ -58,12 +60,12 @@ private theorem ordA_two_ne_ordA_one_odd {n r : ℕ} (hn : 2 < n) (hrP : r.Prime
       2 ^ (n * 3) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := by
     refine ⟨Nat.gcd 3 (2 ^ n - 1), Nat.gcd_pos_of_pos_left _ (by norm_num),
       Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left _ _), ?_⟩
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_two_eq, pow_mul]
+    rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula, pow_mul]
     exact Nat.div_mul_cancel ((Nat.gcd_dvd_right _ _).trans
       (((Nat.sub_one_dvd_pow_sub_one _ 2).mul_right _).mul_left _))
   have hEq : r * (r ^ 2 - 1) * d =
       2 * (2 ^ (n * 3) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1))) := by
-    rw [← CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hrodd, ← hA, ← hmul]
+    rw [← ComponentClassification.CatFactsL4U4.two_mul_ordA_one hrodd, ← hA, ← hmul]
     ring
   have hcop : Nat.Coprime (2 * 2 ^ (n * 3)) (r * d) :=
     Nat.Coprime.mul_left (Nat.coprime_two_left.2 (hrodd.mul hdodd))
@@ -119,7 +121,7 @@ private theorem ordA_two_ne_ordA_one_odd {n r : ℕ} (hn : 2 < n) (hrP : r.Prime
 private theorem card_eq_card_quotient_center {Q : Type} [Group Q] [IsSimpleGroup Q]
     (h : Nat.card (Q ⧸ center Q) ≠ 1) : Nat.card Q = Nat.card (Q ⧸ center Q) := by
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with hb | ht
-  · exact (CFSG.ComponentClassification.ExcSelector.card_centralQuotient_of_center_eq_bot hb).symm
+  · exact (card_quotient_center_of_eq_bot hb).symm
   · have h1 : (center Q).index = 1 := by rw [ht, Subgroup.index_top]
     exact absurd h1 h
 
@@ -142,7 +144,7 @@ theorem card_quotCenter_eq_ordA {Q : Type} [Group Q] {n : ℕ} (hn : n ≠ 0)
         (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 _).symm).toEquiv
   have hQ := Subgroup.card_eq_card_quotient_mul_card_subgroup (center Q)
   rw [P22fin3.card_eq_of_equiv_statedSL_three hn e, hZ, pow_mul] at hQ
-  rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_two_eq]
+  rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
   exact (Nat.div_eq_of_eq_mul_left (Nat.gcd_pos_of_pos_left _ (by norm_num)) hQ).symm
 
 theorem not_s21_16 {Q : Type} [Group Q] [Finite Q] {n : ℕ} (hn : 2 < n)
@@ -179,8 +181,8 @@ theorem not_s21_16 {Q : Type} [Group Q] [Finite Q] {n : ℕ} (hn : 2 < n)
   · obtain ⟨hJc, hJs, -⟩ := kJ1_holds Q hJ
     have := hJs
     rw [← card_eq_card_quotient_center hne1, hJc] at hQ
-    obtain ⟨r, hr, hm⟩ := CFSG.Quasithin.H13.VolI.two_part_ordA_two (e := n) (by omega)
-    have h3 := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (r := 21945) (a := 3) (by decide)
+    obtain ⟨r, hr, hm⟩ := Quasithin.H13.L1295B.two_part_ordA_two (n := n) (by omega)
+    have h3 := eq_of_pow_mul_odd (r := 21945) (a := 3) (by decide)
       hr (by rw [← hm, ← hQ]; norm_num)
     omega
 
@@ -290,7 +292,7 @@ theorem s22_5_1RStar_of_sn (D : Data G) (Ch : Choice2011 G) (hx : DataExt D)
     exact ((dvd_pow_self p hk0).trans hk.symm.dvd).trans (Subgroup.card_dvd_of_le hQH)
   obtain ⟨d, n, hd2, hd4, hn, -, -, -, ⟨e⟩⟩ := h2014 hH p hpP hp2 hsp _ hHs hpd
   set Y := Opp p (normalizer (C : Set G) ⊓ D.M) with hYdef
-  have hYM : Y ≤ D.M := (PartTwo.s13_Bar13_opp_le p _).trans inf_le_right
+  have hYM : Y ≤ D.M := (F09.opp_le_self p _).trans inf_le_right
   obtain ⟨eY⟩ := P2251s.bar2_opp_equiv hpP e
   have hqY : CFSG.IsQuasisimple (Bar2 Y) :=
     P2251s.isQuasisimple_of_equiv_statedSL (by omega) (by omega) eY

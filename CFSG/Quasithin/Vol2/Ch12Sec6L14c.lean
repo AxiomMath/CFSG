@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L14b
 public import CFSG.Quasithin.Vol2.KGFactM22Hex
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12a
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -16,18 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.G6 S126 S126L1a S126
 open scoped IsMulCommutative Pointwise commutatorElement
 
 namespace S126T2
-
-theorem eq_bot_of_normal_A6 {N : Subgroup ↥(alternatingGroup (Fin 6))} (hN : N.Normal)
-    (h2 : IsPGroup 2 ↥N) : N = ⊥ := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    obtain ⟨k, hk⟩ := h2 ⟨S126M22.a6a, h ▸ Subgroup.mem_top _⟩
-    have hk' : S126M22.a6a ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    have h3 := orderOf_dvd_of_pow_eq_one hk'
-    rw [orderOf_eq_prime S126M22.a6a_pow S126M22.a6a_ne] at h3
-    exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 

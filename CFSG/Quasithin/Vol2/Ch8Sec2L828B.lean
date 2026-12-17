@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828A
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210E
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210C
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -100,7 +102,7 @@ theorem mem_cComp_of_autOn_828 {X V Y : Subgroup G} (hX : ⁅X, X⁆ = X)
     (hC : Group.IsSolvable ↥(X ⊓ Subgroup.centralizer (V : Set G)))
     (hP : CFSG.IsQuasisimple (↥(autOn X V) ⧸ CFSG.pCore 2 ↥(autOn X V)))
     (hsub : IsSubnormal X Y) : X ∈ cComp Y := by
-  have := finite_mulAut_82 (W := ↥V)
+  have := finite_mulAut_82 (G := ↥V)
   obtain ⟨S, _, _, g, hg, hgk⟩ := exists_simple_quot_828 hP
   set φ := actHom82 hXN with hφdef
   have hφ := actHom82_surjective hXN

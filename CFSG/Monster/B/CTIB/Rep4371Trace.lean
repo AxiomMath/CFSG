@@ -292,15 +292,16 @@ theorem coe_basisV2300
 
 theorem basisV2300_repr (x : V2300) (t : Fin 2300) :
     basisV2300.repr x t = Rbasis.repr (x : Vst) (xIdx t) := by
-  have h : (Finsupp.lapply t).comp basisV2300.repr.toLinearMap =
-      (Finsupp.lapply (xIdx t)).comp (Rbasis.repr.toLinearMap.comp V2300.subtype) := by
+  have h : (FunLike.evalLinearMap ℚ (Fin 2300 →₀ ℚ) t).comp basisV2300.repr.toLinearMap =
+      (FunLike.evalLinearMap ℚ (Fin 4371 →₀ ℚ) (xIdx t)).comp
+        (Rbasis.repr.toLinearMap.comp V2300.subtype) := by
     refine basisV2300.ext fun s => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.repr_self,
-      Finsupp.lapply_apply, Submodule.subtype_apply, coe_basisV2300]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.repr_self,
+      FunLike.evalLinearMap_apply, Submodule.subtype_apply, coe_basisV2300]
     rw [repr_Rt, Finsupp.single_apply]
     by_cases hst : s = t
-    · rw [ite_eq_left hst, ite_eq_left (congrArg xIdx hst)]
-    · rw [ite_eq_right hst, ite_eq_right (fun h' => hst (xIdx_injective h'))]
+    · rw [ite_eq_left hst.symm, ite_eq_left (congrArg xIdx hst)]
+    · rw [ite_eq_right (Ne.symm hst), ite_eq_right (fun h' => hst (xIdx_injective h'))]
   exact LinearMap.congr_fun h x
 
 @[expose] noncomputable def resV2300

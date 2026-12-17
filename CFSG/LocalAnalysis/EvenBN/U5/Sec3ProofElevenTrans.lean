@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedPartsB
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBBasic
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Nine
 public import CFSG.LocalAnalysis.EvenBN.Common.NaturalModuleBridge
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -23,7 +24,7 @@ variable {G' : Type*} [Group G'] [Finite G'] {k₂ : Type} [Field k₂] [Finite 
 theorem s311a_torus {n : ℕ} (hk : Nat.card k₂ = 2 ^ n) (hn : 1 ≤ n) {X P' : Subgroup G'}
     (ψ : X ≃* SL(2, k₂)) (hP : IsSylowOf 2 P' X) :
     ∃ J : Subgroup G', J ≤ X ∧ J ≤ normalizer (P' : Set G') ∧ Nat.card J = 2 ^ n - 1 := by
-  obtain ⟨x, hx, hPx⟩ := Prelim.exists_conj_of_isSylowOf
+  obtain ⟨x, hx, hPx⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj
     (Prelim.isSylowOf_ofSL_upperUnipotent hk hn ψ) hP
   have hnorm : ∀ t ∈ Prelim.ofSL ψ (Common.torusSL k₂), ∀ r ∈ Prelim.ofSL ψ (upperUnipotent k₂),
       t * r * t⁻¹ ∈ Prelim.ofSL ψ (upperUnipotent k₂) := by
@@ -62,7 +63,7 @@ theorem s311a_abstract {n : ℕ} (hk : Nat.card k₂ = 2 ^ n) (hn : 2 ≤ n)
       ∀ x ∈ V, x ∉ Q' → ∀ y ∈ V, y ∉ Q' → ∃ j ∈ J, (j * x * j⁻¹) * y⁻¹ ∈ Q' := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP k₂ 2 := U4.charP_two_of_card hk
+  have : CharP k₂ 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hk
   have hPX : P' ≤ X := hP.le
   have hPcard : Nat.card P' = Nat.card k₂ := by
     rw [hk]; exact Prelim.card_of_isSylowOf hk (by omega) ψ hP
@@ -321,7 +322,7 @@ theorem s311a_card_Q : Nat.card ((d.E ⊓ d.D) ⊔ d.F : Subgroup G) = (2 ^ f) ^
   have hFS : d.F ≤ S := (s311a_F_le_D k hS hP).trans (s311a_D_le_S k hS hP)
   have hC₅N : S ⊓ centralizer (d.I₅ : Set G) ≤ normalizer (d.F : Set G) :=
     inf_le_left.trans (s311a_S_le_N_F k hS hP)
-  have h1 := Common.card_sup_mul_card_inf_eq hC₅N
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hC₅N
   have h2 : (d.F ⊓ (S ⊓ centralizer (d.I₅ : Set G))) = d.F ⊓ centralizer (d.I₅ : Set G) := by
     ext z
     simp only [Subgroup.mem_inf]
@@ -441,7 +442,7 @@ theorem s311a_not_X_le_centralizer : ¬ bar d.F d.M₁ ≤
   have hxD : x ∈ d.D ⊔ (S ⊓ d.M₁) := (s311a_S_eq k hS hP) ▸ hx
   have hRD : S ⊓ d.M₁ ≤ normalizer (d.D : Set G) :=
     inf_le_right.trans (s311a_M₁_le_N_D hp k)
-  obtain ⟨d', hd', r, hr, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hRD hxD
+  obtain ⟨d', hd', r, hr, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hRD hxD
   have hd'N : d' ∈ normalizer (d.F : Set G) := s311a_D_le_N_F k hS hP hd'
   have hrN : r ∈ normalizer (d.F : Set G) := s311a_M₁_le_N_F hp k hS hP (Subgroup.mem_inf.1 hr).2
   have hmem : (d' * r)⁻¹ * (dd * (d' * r) * dd⁻¹) ∈ normalizer (d.F : Set G) :=
@@ -462,14 +463,6 @@ theorem s311a_not_X_le_centralizer : ¬ bar d.F d.M₁ ≤
   exact s311a_comm_aux hac hbc
 
 end S311aBar
-
-theorem s311a_isSylowOf_map {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ}
-    [Fact p.Prime] {P K : Subgroup X} (h : IsSylowOf p P K) (f : X →* Y) :
-    IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 section S311aCore
 
@@ -500,7 +493,7 @@ theorem s311a_bar_R_sylow : IsSylowOf 2 (bar d.F (S ⊓ d.M₁)) (bar d.F d.M₁
     rw [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hRN,
       inf_eq_left.2 hM₁N]
     exact s311a_R_sylow k hS hP
-  exact s311a_isSylowOf_map h1 (proj d.F)
+  exact Quasithin.H13.NQBlock.isSylowOf_map' h1 (proj d.F)
 
 theorem s311a_exists_iso : Nonempty (↥d.M₁ ≃* ↥(bar d.F d.M₁)) := by
   let φ : ↥d.M₁ →* Bar d.F := (proj d.F).comp (Subgroup.inclusion (s311a_M₁_le_N_F hp k hS hP))
@@ -527,7 +520,7 @@ theorem s311a_core {k₂ : Type} [Field k₂] [Fintype k₂]
   obtain ⟨e⟩ := s311a_exists_iso hp k hS hP
   have hk : Nat.card k₂ = 2 ^ (4 * f) := by
     rw [Nat.card_eq_fintype_card, hk₂, ← pow_mul, ← pow_mul]; ring_nf
-  have : CharP k₂ 2 := U4.charP_two_of_card hk
+  have : CharP k₂ 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hk
   have hf2 : 2 ≤ f := hp.hyp.setting.two_le
   have hn : 2 ≤ 4 * f := by omega
   have hM₁N := s311a_M₁_le_N_F hp k hS hP
@@ -598,7 +591,7 @@ theorem s311a_core {k₂ : Type} [Field k₂] [Fintype k₂]
   have hJS : lift Jb ⊓ d.M₁ ≤ normalizer (S : Set G) := by
     intro j hj
     have h1 : j ∈ normalizer ((d.D ⊔ (S ⊓ d.M₁) : Subgroup G) : Set G) :=
-      Common.mem_normalizer_sup (hM₁ND (hJM hj)) (hJR hj)
+      BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hM₁ND (hJM hj)) (hJR hj)
     rwa [← s311a_S_eq k hS hP] at h1
   have hJE : ∀ j ∈ lift Jb ⊓ d.M₁, j ∈ normalizer (d.E : Set G) := fun j hj =>
     s311a_mem_N_E k hS hP (hJS hj)

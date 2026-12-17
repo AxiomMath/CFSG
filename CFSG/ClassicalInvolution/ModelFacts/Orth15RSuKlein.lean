@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSuFix
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Std
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSuSlayer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -80,7 +81,7 @@ theorem alphaOf_klein_psu (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5
     {m : Su K p f 4} (hmQ : m ∈ Q) (hmix : MixProp (suMat m)) (g : Su K p f 4) :
     alphaOf (Subgroup.closure ({innerHom ψ (g * u0 K p f * g⁻¹),
       innerHom ψ (g * x0 K p f * g⁻¹)} : Set ↥(inducedAutOn ψ.range))) = ⊥ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hperf : Group.IsPerfect (Su K p f 4) :=
     CFSG.ClassicalGroups.Unitary.isPerfect_SUid (isUnitaryInvolution_unitaryInvolution hK)
       (by norm_num) (fun h => absurd h (by norm_num))
@@ -120,16 +121,16 @@ theorem alphaOf_klein_psu (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5
   have hne₁ : innerHom ψ (τ (u0 K p f)) ≠ 1 := fun h => by
     have := hcen _ h
     rw [hτ] at this
-    exact u0_not_central hK (InnerL4.mem_center_of_conj_mem_center this)
+    exact u0_not_central hK (mem_center_of_conj this)
   have hne₂ : innerHom ψ (τ (x0 K p f)) ≠ 1 := fun h => by
     have := hcen _ h
     rw [hτ] at this
-    exact x0_not_central hK h2 (InnerL4.mem_center_of_conj_mem_center this)
+    exact x0_not_central hK h2 (mem_center_of_conj this)
   have hne₃ : innerHom ψ (τ (u0 K p f)) * innerHom ψ (τ (x0 K p f)) ≠ 1 := fun h => by
     rw [hb12] at h
     have := hcen _ h
     rw [hτ] at this
-    exact t0_not_central hK (InnerL4.mem_center_of_conj_mem_center this)
+    exact t0_not_central hK (mem_center_of_conj this)
   have hL₁ := (slayer_x0 hK h2 hq).map τ
   have hL₂ := hQu.map τ
   have hL₃ := (hQu.map (MulAut.conj g')).map τ

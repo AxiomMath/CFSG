@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OParA
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OOutB
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OOutR
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -176,7 +178,7 @@ theorem commute_iff_radBeta {g h : OutLin.GL6 F} (hg : RadHyp b c g) (hh : RadHy
     · have h0 : radShift (g * h) + radShift (h * g) = 0 := by
         rw [← key]
         exact hβ
-      exact OutLin.eq_of_add_eq_zero_char_two h0
+      exact eq_of_add_eq_zero_char_two h0
 
 omit [Finite F] in
 theorem finrank_le_two_of_isTotallyIsotropic (hb : b ≠ 0)
@@ -296,6 +298,6 @@ theorem card_le_of_le_radGrp_of_isMulCommutative_of_irreducible
     {E : Subgroup (GL (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F)}
     (hE : E ≤ RadGrp b c) (hcomm : ∀ g ∈ E, ∀ h ∈ E, g * h = h * g) :
     Nat.card E ≤ Nat.card F ^ 3 :=
-  card_le_of_le_radGrp_of_isMulCommutative (OutLin.b_ne_zero hirr) hE hcomm
+  card_le_of_le_radGrp_of_isMulCommutative (ne_zero_of_irr hirr) hE hcomm
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18

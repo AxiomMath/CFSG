@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaSmallCount
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFixedTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,9 +30,9 @@ theorem card_fixed_normalCentralQuotient_dvd {X : Type*} [Group X] [Finite X]
   have hker := fixedProjection_kernel (Z.subgroupOf N) (restrictAutomorphism N ψ hN) hZ'inv
   have h1 : Nat.card (N.subgroupOf (fixedSubgroup ψ)) = Nat.card P.range * Nat.card P.ker := by
     rw [← Nat.card_congr (fixedNormalEquiv N ψ hN).toEquiv]
-    exact card_eq_card_range_mul_card_ker P
+    exact card_le_card_mul_of_hom P
   have h2 : Nat.card P.ker ∣ Nat.card (Z.subgroupOf N) := by
-    rw [hP, hker, card_subgroupOf_eq_card_inf]
+    rw [hP, hker, Monster.B.TwoA.Fischer.natCard_subgroupOf]
     exact Subgroup.card_dvd_of_le inf_le_left
   have h3 : Nat.card P.range ∣
       Nat.card (fixedSubgroup (onNormalCentralQuotient N Z ψ hN hZ)) :=
@@ -73,19 +76,13 @@ section Orthogonal
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ}
 
-theorem finite_orthogonalGroup_fin_fun (Q : QuadraticForm K (Fin d → K)) :
-    Finite (TauCeti.QuadraticMap.orthogonalGroup Q) :=
-  Finite.of_injective (fun g : TauCeti.QuadraticMap.orthogonalGroup Q =>
-    ((g.val : (Fin d → K) ≃ₗ[K] (Fin d → K)) : (Fin d → K) → (Fin d → K)))
-    (fun _a _b h => Subtype.ext (LinearEquiv.coe_injective h))
-
 theorem omega_linear_fixed_card_dvd (hd : 0 < d) (Q : QuadraticForm K (Fin d → K))
     (hQ : Q.polarBilin.Nondegenerate) (g : similarityPairs Q) (hg : g.val.right = 1) :
     Nat.card (matrixProjectiveDerived Q) *
         Nat.card (orthogonalOperatorCentralizer Q (matrixLinearEquiv g.val.left).toLinearMap) ∣
       Nat.card (fixedSubgroup (matrixProjectiveConjugation Q g)) *
         Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) := by
-  have := finite_orthogonalGroup_fin_fun Q
+  have := omega_finite_orthogonalGroup Q
   have hex := exists_ne_zero_of_polarBilin_nondegenerate Q hQ hd
   set A := matrixLinearEquiv g.val.left with hA
   set μ := multiplier Q g with hμ

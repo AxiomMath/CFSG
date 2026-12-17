@@ -20,6 +20,7 @@ import Mathlib.Tactic.NormNum.Ordinal
 import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem d8K_spec {r s Dm : ℕ} (h : d8K P r s Dm = true) :
       Nat.rec (motive := fun _ => Nat) 0
         (fun k acc => Nat.lor acc (Nat.shiftLeft 1 (d8I P r s k))) 8 = Dm ∧ pop Dm = 8 := by
   unfold d8K at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨fun u hu v hv => ?_, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
   have := allBelow_spec h1 (by decide) (8 * u + v) (by omega)
@@ -88,12 +89,12 @@ theorem d8K_sound (hR : RealT elt P C V Q) {r s Dm : ℕ} (_hr : r < 128)
     · rintro ⟨a, rfl⟩
       refine ⟨d8I P r s (d8Code a), d8I_lt _ _ _, ?_, rfl⟩
       rw [hasB_eq]
-      refine (recLor_bit (fun k => Nat.shiftLeft 1 (d8I P r s k)) _ 8).2 ⟨d8Code a, d8Code_lt a, ?_⟩
+      refine (orRec_bit (fun k => Nat.shiftLeft 1 (d8I P r s k)) _ 8).2 ⟨d8Code a, d8Code_lt a, ?_⟩
       change (1 <<< d8I P r s (d8Code a)).testBit _ = true
       rw [Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq]
     · rintro ⟨k, -, hk, rfl⟩
       rw [hasB_eq] at hk
-      obtain ⟨t, ht, hb⟩ := (recLor_bit (fun k => Nat.shiftLeft 1 (d8I P r s k)) _ 8).1 hk
+      obtain ⟨t, ht, hb⟩ := (orRec_bit (fun k => Nat.shiftLeft 1 (d8I P r s k)) _ 8).1 hk
       change (1 <<< d8I P r s t).testBit k = true at hb
       rw [Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq] at hb
       obtain ⟨a, ha⟩ := d8Code_surj ⟨t, ht⟩

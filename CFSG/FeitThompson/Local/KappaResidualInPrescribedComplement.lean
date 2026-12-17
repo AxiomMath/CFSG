@@ -10,6 +10,8 @@ import CFSG.FeitThompson.Local.PrimeFreeFactorizationFixedSubgroupTransport
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 import CFSG.FeitThompson.Representations.ConjugationTransportsDadeSignalizers
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson
 
@@ -21,11 +23,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup Pointwise
 
 variable {G : Type*} [Group G] {π π' : Set ℕ} {H A B X Y N S E : Subgroup G}
-
-theorem eq_of_subgroupOf_eq (hX : X ≤ H) (hY : Y ≤ H)
-    (h : X.subgroupOf H = Y.subgroupOf H) : X = Y := by
-  have h' := congrArg (Subgroup.map H.subtype) h
-  rwa [Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY] at h'
 
 theorem isInternalSemidirectProduct_conj_smul
     (h : FreeCore.IsInternalSemidirectProduct X A B) (g : G) :

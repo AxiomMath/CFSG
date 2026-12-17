@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.LocalQTM24Snd.Tr
 public import CFSG.Certificates.Kernel.LocalQTM24Snd.TrHash
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Invo
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cert
+import CFSG.Init.Core
 
 public section
 
@@ -18,7 +19,7 @@ private theorem aux_isets_mem_invsK (l : List ℕ) (c : ℕ) :
     c ∈ invsK n l ↔
       c ∈ l ∧ CFSG.KC.LQT.P.mul n c c = CFSG.KC.LQT.P.one n ∧ ¬ c = CFSG.KC.LQT.P.one n := by
   simp only [invsK, List.mem_filter, CFSG.KC.LQT.P.andB_iff, CFSG.KC.LQT.P.notB_iff,
-    CFSG.KC.LQT.P.beq_iff]
+    beq_eq_true]
 
 private theorem aux_isets_eqL_iff : ∀ l m : List ℕ, CFSG.KC.LQT.Syl.eqL l m = true ↔ l = m
   | [], [] => by simp [CFSG.KC.LQT.Syl.eqL]
@@ -26,7 +27,7 @@ private theorem aux_isets_eqL_iff : ∀ l m : List ℕ, CFSG.KC.LQT.Syl.eqL l m 
   | _ :: _, [] => by simp [CFSG.KC.LQT.Syl.eqL]
   | x :: l, y :: m => by
     change CFSG.KC.Ord.andB (Nat.beq x y) (CFSG.KC.LQT.Syl.eqL l m) = true ↔ _
-    rw [CFSG.KC.LQT.P.andB_iff, CFSG.KC.LQT.P.beq_iff, aux_isets_eqL_iff l m, List.cons.injEq]
+    rw [CFSG.KC.LQT.P.andB_iff, beq_eq_true, aux_isets_eqL_iff l m, List.cons.injEq]
 
 private theorem aux_isets_code_sq (hn : n ≤ 32) (σ : Perm (Fin n)) :
     (CFSG.KC.LQT.P.mul n (CFSG.KC.LQT.P.code σ) (CFSG.KC.LQT.P.code σ) = CFSG.KC.LQT.P.one n ∧

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.W67.Section6.Core62G
 public import CFSG.Walter.W67.Section6.Core62F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -135,7 +138,7 @@ theorem caseC_P₀ : P₀ = Subgroup.zpowers x₀ := by
   have hyC := h.y₀_mem_centralizer c.hS c.hPS c.hJS c.hSP
   have haS : a ∈ S := c.hPS (Subgroup.mem_sup_left ha)
   have h1 := c.hw.conj_pow hyC haS r
-  rw [IsT.pow_eq_one_of_mem_zpowers h.y₀_pow (c.hw.2.2 a haS)] at h1
+  rw [zpowers_pow_eq_one h.y₀_pow (c.hw.2.2 a haS)] at h1
   have har : a ^ r ∈ (S ⊓ Subgroup.centralizer ({w} : Set G)) ⊓ P₀ := by
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨S.pow_mem haS r,
       Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩, P₀.pow_mem ha r⟩
@@ -148,7 +151,7 @@ theorem caseC_normal :
     S ≤ Subgroup.normalizer ((S ⊓ Subgroup.centralizer ({w} : Set G) : Subgroup G) : Set G) := by
   have hyC := h.y₀_mem_centralizer c.hS c.hPS c.hJS c.hSP
   intro s hs
-  apply JT.mem_normalizer_of_conj_mem
+  apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
   intro q hq
   obtain ⟨hqS, hqw⟩ := Subgroup.mem_inf.mp hq
   refine Subgroup.mem_inf.mpr ⟨S.mul_mem (S.mul_mem hs hqS) (S.inv_mem hs), ?_⟩
@@ -165,7 +168,7 @@ theorem caseC_normal :
 theorem caseC_J_inv :
     ∀ q ∈ S ⊓ Subgroup.centralizer ({w} : Set G), J * q * J⁻¹ = q⁻¹ := by
   apply inv_of_fixedPointFree h.J_mul_J
-  · apply JT.mem_normalizer_of_conj_mem
+  · apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     intro q hq
     obtain ⟨hqS, hqw⟩ := Subgroup.mem_inf.mp hq
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp c.hJS q).mp hqS, ?_⟩
@@ -220,7 +223,7 @@ theorem caseC_sup : S ≤ (S ⊓ Subgroup.centralizer ({w} : Set G)) ⊔ Subgrou
     apply h.caseC_x₀ c
     calc x₀ * w = c₀ * w * x₀ := by rw [hc₀]; group
       _ = w * x₀ := by rw [h1, one_mul]
-  have hc₀r : c₀ ^ r = 1 := IsT.pow_eq_one_of_mem_zpowers h.y₀_pow hc₀Y
+  have hc₀r : c₀ ^ r = 1 := zpowers_pow_eq_one h.y₀_pow hc₀Y
   have hc₀o : orderOf c₀ = r := orderOf_eq_prime hc₀r hc₀1
   have hz := zpowers_eq_of_cyclic h.P₁_cyc ((Subgroup.zpowers_le.mpr h.y₀_mem) hc₀Y) h.y₀_mem
     (by rw [hc₀o, h.orderOf_y₀])
@@ -262,7 +265,7 @@ theorem caseC_card : Nat.card S = Nat.card ↥(S ⊓ Subgroup.centralizer ({w} :
       = Nat.card ↥((S ⊓ Subgroup.centralizer ({w} : Set G)) ⊔ Subgroup.zpowers x₀) :=
         congrArg (fun H : Subgroup G => Nat.card H) heq
     _ = Nat.card ↥(S ⊓ Subgroup.centralizer ({w} : Set G)) * Nat.card (Subgroup.zpowers x₀) :=
-        card_sup_of_inf_eq_bot hXN hinf
+        ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hXN hinf
     _ = _ := by rw [Nat.card_zpowers, h.orderOf_x₀]
 
 theorem false_of_caseC_cyclic (hScard : Nat.card S = r ^ (Nat.card G).factorization r)
@@ -280,7 +283,7 @@ theorem caseC_weaklyClosedIn (hlt : r * Nat.card P₁ < Nat.card ↥(S ⊓ Subgr
   have hnle : ¬ rightConjugate Q g ≤ Q := fun hle =>
     hne (Subgroup.eq_of_le_of_card_ge hle hAc.ge)
   obtain ⟨a, haA, haQ⟩ := Set.not_subset.mp hnle
-  have hQab := comm_of_inv (h.caseC_J_inv c)
+  have hQab := abelian_of_inverts (h.caseC_J_inv c)
   have hAab : ∀ x ∈ rightConjugate Q g, ∀ y ∈ rightConjugate Q g, x * y = y * x :=
     comm_cj (g := g⁻¹) hQab
   have hx₀S : x₀ ∈ S := c.hPS h.x₀_mem_P

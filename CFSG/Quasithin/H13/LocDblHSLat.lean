@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.LocDblOdd
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,7 +19,7 @@ theorem card_dvd_of_sylow_overgroups [Finite Γ] {S : Subgroup Γ} (hS : IsSylow
     {L : List ℕ} (hL : ∀ Z : Subgroup Γ, S ≤ Z → Z ≠ ⊤ → ∃ N ∈ L, Nat.card Z ∣ N)
     {R Y : Subgroup Γ} (hR : IsSylowTwoOf R ⊤) (hRY : R ≤ Y) (hY : Y ≠ ⊤) :
     ∃ N ∈ L, Nat.card Y ∣ N := by
-  obtain ⟨g, hg⟩ := CFSG.QuasithinUnique.Vol2Native.A312L.exists_conj_of_isSylowTwoOf hS hR
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hS hR
   set e : Γ ≃* Γ := MulAut.conj g with he
   have hY' : Y.map e.symm.toMonoidHom ≠ ⊤ := by
     intro htop
@@ -26,19 +27,13 @@ theorem card_dvd_of_sylow_overgroups [Finite Γ] {S : Subgroup Γ} (hS : IsSylow
     have := congrArg (Subgroup.map e.toMonoidHom) htop
     rwa [map_map_symm_self, Subgroup.map_top_of_surjective _ e.surjective] at this
   have hSY : S ≤ Y.map e.symm.toMonoidHom := by
-    rw [← map_symm_map_self e S]
+    rw [← OddStandard.Solomon75.map_symm_map_mulEquiv e S]
     refine Subgroup.map_mono ?_
     rw [show S.map e.toMonoidHom = R from hg]
     exact hRY
   obtain ⟨N, hN, hd⟩ := hL _ hSY hY'
   refine ⟨N, hN, ?_⟩
   rwa [Subgroup.card_map_of_injective e.symm.injective] at hd
-
-theorem oddIndexBound_of_sylow_overgroups [Finite Γ] {S : Subgroup Γ} (hS : IsSylowTwoOf S ⊤)
-    {L : List ℕ} (hL : ∀ Z : Subgroup Γ, S ≤ Z → Z ≠ ⊤ → ∃ N ∈ L, Nat.card Z ∣ N) :
-    OddIndexBound Γ L := fun Y hY hne => by
-  obtain ⟨R, hR, hRY⟩ := exists_isSylowTwoOf_le_of_odd_index hY
-  exact card_dvd_of_sylow_overgroups hS hL hR hRY hne
 
 theorem sylowNoDouble_of_sylow_overgroups [Finite Γ] {S : Subgroup Γ} (hS : IsSylowTwoOf S ⊤)
     {L : List ℕ} (hL : ∀ Z : Subgroup Γ, S ≤ Z → Z ≠ ⊤ → ∃ N ∈ L, Nat.card Z ∣ N)
@@ -68,7 +63,7 @@ theorem hs_overgroups : ∀ Z : Subgroup (J hsData), (hsCtx hsLat_of_cert).S ≤
   · exact ⟨7680, by simp, by norm_num⟩
 
 theorem oddIndexBound_HS_lat : OddIndexBound ↥(J hsData) [7680, 10752] :=
-  oddIndexBound_of_sylow_overgroups (hs_S_sylow hsLat_of_cert) hs_overgroups
+  oddIndexBound_of_overgroups (hs_S_sylow hsLat_of_cert) hs_overgroups
 
 theorem sylowNoDouble_HS_lat : SylowNoDouble ↥(J hsData) :=
   sylowNoDouble_of_sylow_overgroups (hs_S_sylow hsLat_of_cert) hs_overgroups (by

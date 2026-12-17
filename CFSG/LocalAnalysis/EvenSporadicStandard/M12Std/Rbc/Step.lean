@@ -22,6 +22,15 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Chain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSetting
 public import CFSG.Walter.JRFacts
 public import Certificates.Certificate3120
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -60,7 +69,7 @@ theorem exists_eq_mul_foldHom_of_sq (hs : ∀ a ∈ L, s * s * a = a * (s * s))
     (hks : s * k = k * s) (hk : k ∈ L ⊔ L.map (MulAut.conj s).toMonoidHom) :
     ∃ ζ ∈ L, ζ ∈ L.map (MulAut.conj s).toMonoidHom ∧
       ∃ b : ↥L, k = ζ * Zassenhaus.foldHom s L hc b := by
-  obtain ⟨a, ha, b', hb', rfl⟩ := Zassenhaus.exists_mul_of_mem_sup_of_commute hc hk
+  obtain ⟨a, ha, b', hb', rfl⟩ := exists_mul_of_mem_sup_of_comm hc hk
   obtain ⟨b, hb, rfl⟩ := hb'
   have hbs : (MulAut.conj s).toMonoidHom b = s * b * s⁻¹ := by
     simp [MulAut.conj_apply]
@@ -176,41 +185,21 @@ theorem eq_of_le_of_isSubnormal_of_isQuasisimple {K R : Subgroup G} (hKR : K ≤
   have : (⟨x, hx⟩ : ↥R) ∈ K.subgroupOf R := htop ▸ mem_top _
   exact this
 
-theorem map_conj_eq_of_commute {M : Subgroup G} {g : G} (h : ∀ m ∈ M, g * m = m * g) :
-    M.map (MulAut.conj g).toMonoidHom = M := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    rw [h m hm, mul_assoc, mul_inv_cancel, mul_one]
-    exact hm
-  · intro hx
-    exact ⟨x, hx, by rw [h x hx, mul_assoc, mul_inv_cancel, mul_one]⟩
-
 end Step
 
 theorem conjClosure_zpowers_eq_of_sq (M : Subgroup G) {u : G}
     (h : ∀ m ∈ M, u ^ 2 * m = m * u ^ 2) :
     conjClosure M (zpowers u) = M ⊔ M.map (MulAut.conj u).toMonoidHom := by
   have hsq : (M.map (MulAut.conj u).toMonoidHom).map (MulAut.conj u).toMonoidHom = M := by
-    rw [Induction.map_conj_map_conj, ← pow_two u]
-    exact Step.map_conj_eq_of_commute h
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← pow_two u]
+    exact map_conj_eq_of_forall_commute h
   apply le_antisymm
   · refine Junction.conjClosure_le_of_le_normalizer le_sup_left ?_
-    rw [Subgroup.zpowers_le, Solomon78.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, hsq]
+    rw [Subgroup.zpowers_le, sz32b_mem_normalizer_iff_map, Subgroup.map_sup, hsq]
     exact sup_comm _ _
   · exact sup_le (Junction.le_conjClosure M _) (Junction.map_conj_le_conjClosure (mem_zpowers u))
 
 namespace Step
-
-theorem centralizer_sup_zpowers (T : Subgroup G) (u : G) :
-    centralizer ((T ⊔ zpowers u : Subgroup G) : Set G) =
-      centralizer (T : Set G) ⊓ centralizer ({u} : Set G) := by
-  ext x
-  rw [Junction.mem_centralizer_sup, Subgroup.mem_inf]
-  have h : centralizer ((zpowers u : Subgroup G) : Set G) = centralizer ({u} : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [h]
 
 end Step
 
@@ -222,7 +211,7 @@ theorem conjClosure_layerIn_eq_of_le {K M X : Subgroup G} (hM : IsCompIn M X) (h
     (hK : CFSG.IsQuasisimple ↥K) : conjClosure K (layerIn X) = M := by
   refine le_antisymm ?_ ?_
   ·
-    exact Junction.conjClosure_le_of_le_normalizer hKM (layerIn_le_normalizer hM)
+    exact Junction.conjClosure_le_of_le_normalizer hKM (ThmU.layerIn_le_normalizer hM)
   ·
     have hN0M : conjClosure K M ≤ M :=
       Junction.conjClosure_le_of_le_normalizer hKM Subgroup.le_normalizer
@@ -233,9 +222,9 @@ theorem conjClosure_layerIn_eq_of_le {K M X : Subgroup G} (hM : IsCompIn M X) (h
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hM.isQuasisimple hnormal with
       htop | hcent
     · exact (Subgroup.subgroupOf_eq_top.1 htop).trans
-        (Junction.conjClosure_mono le_rfl (Junction.le_layerIn_of_isCompIn hM))
+        (Junction.conjClosure_mono le_rfl (ThmU.IsCompIn.le_layerIn hM))
     · exfalso
-      refine not_forall_commute_of_isQuasisimple hK fun a ha b hb => ?_
+      refine GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hK fun a ha b hb => ?_
       have h1 : (⟨a, hKM ha⟩ : ↥M) ∈ (conjClosure K M).subgroupOf M :=
         Junction.le_conjClosure K M ha
       have h2 := Subgroup.mem_center_iff.1 (hcent h1) (⟨b, hKM hb⟩ : ↥M)
@@ -266,15 +255,15 @@ theorem diagonal_of_le_sup {T K M : Subgroup G} {u : G}
   have hKC : K ≤ centralizer ({u} : Set G) := by
     intro x hx
     have := hKc.1 hx
-    rw [Step.centralizer_sup_zpowers] at this
+    rw [centralizer_sup_zpowers] at this
     exact this.2
   have hKR : K ≤ φ.range := le_range_foldHom_of_sq hsq hc hKC hKq.1 hle
   have hRC : φ.range ≤ centralizer ((T ⊔ zpowers u : Subgroup G) : Set G) := by
-    rw [Step.centralizer_sup_zpowers]
+    rw [centralizer_sup_zpowers]
     exact le_inf ((range_foldHom_le_sup hc).trans (sup_le hM.1 hMu.1))
       (range_foldHom_le_centralizer_of_sq hsq hc)
   have hsub : (K.subgroupOf φ.range).IsSubnormal :=
-    Zassenhaus.isSubnormal_subgroupOf_of_le hRC hKc.2.2
+    isSubnormal_subgroupOf_mono hRC hKc.2.2
   have hKeq : K = φ.range :=
     Step.eq_of_le_of_isSubnormal_of_isQuasisimple hKR hKq hR hsub
   have hφK : ∀ m ∈ M, m * (u * m * u⁻¹) ∈ K := by
@@ -290,7 +279,7 @@ theorem diagonal_of_le_sup {T K M : Subgroup G} {u : G}
       have hay : Commute a (u * m * u⁻¹) := hc a ha _ hy
       have h1 : a * (m * (u * m * u⁻¹)) * a⁻¹ ∈
           conjClosure K (layerIn (centralizer (T : Set G))) :=
-        Junction.map_conj_le_conjClosure (Junction.le_layerIn_of_isCompIn hM ha)
+        Junction.map_conj_le_conjClosure (ThmU.IsCompIn.le_layerIn hM ha)
           ⟨_, hφK m hm, by simp [MulAut.conj_apply]⟩
       have h2 : m * (u * m * u⁻¹) ∈ conjClosure K (layerIn (centralizer (T : Set G))) :=
         Junction.le_conjClosure _ _ (hφK m hm)
@@ -315,8 +304,8 @@ theorem diagonal_of_le_sup {T K M : Subgroup G} {u : G}
     subst hKeq
     exact ⟨e⟩
   · refine Junction.conjClosure_le_of_le_normalizer hle fun g hg => ?_
-    exact Junction.mem_normalizer_sup (layerIn_le_normalizer hM hg)
-      (layerIn_le_normalizer hMu hg)
+    exact mem_normalizer_sup_of_mem (ThmU.layerIn_le_normalizer hM hg)
+      (ThmU.layerIn_le_normalizer hMu hg)
 
 theorem link_of_le_sup {T K M : Subgroup G} {u : G}
     (hu : u ∈ normalizer (T : Set G)) (hu2 : u ^ 2 ∈ T)
@@ -397,7 +386,7 @@ theorem tLinks_of_ltF {K M : Subgroup G} (hlt : LtF K M) :
     rw [hCT]
     exact mem_centralizer_singleton_iff.2 hst
   have hs2 : s ^ 2 ∈ zpowers t := by
-    rw [pow_two, Zassenhaus.mul_self_eq_one_of_orderOf_eq_two hs]
+    rw [pow_two, mul_self_eq_one_of_orderOf_eq_two hs]
     exact one_mem _
   have hMT : IsCompIn M (centralizer ((zpowers t : Subgroup G) : Set G)) := by rwa [hCT]
   have hMs : IsCompIn (M.map (MulAut.conj s).toMonoidHom) (centralizer ({t} : Set G)) :=
@@ -405,10 +394,10 @@ theorem tLinks_of_ltF {K M : Subgroup G} (hlt : LtF K M) :
   have hKt : K ≤ centralizer ({t} : Set G) := hKM.trans (sup_le hM.1 hMs.1)
   have hKc : IsCompIn K (centralizer ((zpowers t ⊔ zpowers s : Subgroup G) : Set G)) := by
     have hle : K ≤ centralizer ((zpowers t ⊔ zpowers s : Subgroup G) : Set G) := by
-      rw [Step.centralizer_sup_zpowers, hCT]
+      rw [centralizer_sup_zpowers, hCT]
       exact le_inf hKt hK.1
     refine isCompIn_of_le hK hle ?_
-    rw [Step.centralizer_sup_zpowers]
+    rw [centralizer_sup_zpowers]
     exact inf_le_right
   obtain ⟨hlink, hcl⟩ := link_of_le_sup hsN hs2 hKc hMT hKM
   have ht1 : zpowers t ≠ ⊥ := by

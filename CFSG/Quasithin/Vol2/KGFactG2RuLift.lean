@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactG2RuBlk
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -134,7 +138,7 @@ theorem blockU_inf_zK_le (hBK : B ≤ K) : blockU B ⊓ zK K ≤ blockZ B := fun
 
 theorem inf_zK_le_blockQ (hBK : B ≤ K) (hB : IsShort2 B) : B ⊓ zK K ≤ blockQ B := fun _ hz =>
   hB.2.1 ⟨hz.1, Subgroup.mem_centralizer_iff.2 fun _ hq =>
-    (zK_comm hz.2 (hBK (blockQ_le B hq))).symm⟩
+    (zK_comm hz.2 (hBK (Setup.Campbell.blockQ_le_self B hq))).symm⟩
 
 theorem card_img_blockU [Finite G] (hker : ψ.ker = Subgroup.center ↥K) (hBK : B ≤ K)
     (hB : IsG2Block B) : 64 ≤ Nat.card (img ψ (blockU B)) := by
@@ -160,7 +164,7 @@ theorem card_img_block [Finite G] (hker : ψ.ker = Subgroup.center ↥K) (hBK : 
   set D := B ⊓ zK K with hD
   have hDN : D ≤ Subgroup.normalizer (blockU B : Set G) := fun z hz =>
     le_normalizer_blockU B hz.1
-  have hsup := card_sup_mul_card_inf_le_normalizer hDN
+  have hsup := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hDN
   have hle : blockU B ⊔ D ≤ blockQ B := sup_le (blockU_le_blockQ hB.1) (inf_zK_le_blockQ hBK hB.1)
   have hinf : Nat.card ↥(blockU B ⊓ D) ≤ Nat.card (blockZ B) := Subgroup.card_le_of_le
     (le_trans (inf_le_inf_left _ inf_le_right) (blockU_inf_zK_le hBK))
@@ -228,7 +232,7 @@ theorem lift_normalizer_block [Finite G] (hker : ψ.ker = Subgroup.center ↥K) 
     rw [hB']
     exact (Nat.card_congr (B.equivMapOfInjective (MulAut.conj (k : G)).toMonoidHom
       (by exact (MulAut.conj (k : G)).injective)).toEquiv).le
-  exact mem_normalizer_of_map (Subgroup.eq_of_le_of_card_ge hle hcard)
+  exact mem_normalizer_of_map_conj_eq' (Subgroup.eq_of_le_of_card_ge hle hcard)
 
 theorem lift_normalizer_W [Finite G] (hker : ψ.ker = Subgroup.center ↥K) (hBK : B ≤ K)
     {W : Subgroup G} (hWU : W ≤ blockU B) (hBW : B ≤ Subgroup.normalizer (W : Set G))
@@ -251,7 +255,7 @@ theorem lift_normalizer_W [Finite G] (hker : ψ.ker = Subgroup.center ↥K) (hBK
     · group
   set W' := W.map (MulAut.conj (k : G)).toMonoidHom with hW'
   have hW'B : ⁅W', B⁆ = W' := by
-    rw [hW', ← map_conj_eq hkB, ← map_conj_commutator, hWB]
+    rw [hW', ← map_conj_eq_of_mem_normalizer' hkB, ← map_conj_commutator, hWB]
   have hle : W' ≤ W := by
     rw [← hW'B, Subgroup.commutator_le]
     rintro _ ⟨w, hw, rfl⟩ b hb
@@ -265,11 +269,11 @@ theorem lift_normalizer_W [Finite G] (hker : ψ.ker = Subgroup.center ↥K) (hBK
         _ = w₁ * (b * z) * z⁻¹ * w₁⁻¹ * b⁻¹ := by rw [hzb]
         _ = w₁ * b * w₁⁻¹ * b⁻¹ := by group
     rw [h1]
-    exact commutator_le_left hBW (Subgroup.commutator_mem_commutator hw₁ hb)
+    exact burnsideC121_commutator_le hBW (Subgroup.commutator_mem_commutator hw₁ hb)
   have hcard : Nat.card W ≤ Nat.card W' := by
     rw [hW']
     exact (Nat.card_congr (W.equivMapOfInjective (MulAut.conj (k : G)).toMonoidHom
       (by exact (MulAut.conj (k : G)).injective)).toEquiv).le
-  exact mem_normalizer_of_map (Subgroup.eq_of_le_of_card_ge hle hcard)
+  exact mem_normalizer_of_map_conj_eq' (Subgroup.eq_of_le_of_card_ge hle hcard)
 
 end CFSG.Quasithin.H13.Ch4.G2Ru

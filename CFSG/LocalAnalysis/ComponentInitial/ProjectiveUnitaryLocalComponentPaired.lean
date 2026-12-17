@@ -159,7 +159,7 @@ theorem paired_case (hp : p ≠ 2) [FiniteDimensional E V] (hB : B.IsSymm)
     intro x i j
     rw [hF]
     exact LinearMap.toMatrixAlgEquiv_apply b _ i j
-  have hL' : CFSG.IsComponent (L.map F.toMonoidHom) := isComponent_map_of_isComponent F hL
+  have hL' : CFSG.IsComponent (L.map F.toMonoidHom) := LocalCores.isComponent_map_mulEquiv F hL
   have : Group.IsPerfect (L.map F.toMonoidHom) := hL'.1.1
   have : Nontrivial (L.map F.toMonoidHom) := CFSG.LocalCores.isQuasisimple_nontrivial hL'.1
   obtain ⟨hm2, hSL⟩ : 2 ≤ m ∧
@@ -185,8 +185,8 @@ theorem paired_case (hp : p ≠ 2) [FiniteDimensional E V] (hB : B.IsSymm)
   have hbb : ∀ i j, B (b i : V) (b j : V) = 0 := fun i j => hisoP _ (b i).2 _ (b j).2
   have hdd : ∀ i j, B (d i) (d j) = 0 := fun i j => hisoM _ (hdM i) _ (hdM j)
   have hdb : ∀ i j, B (d i) (b j : V) = if i = j then 1 else 0 := fun i j => by
-    rw [hdB i (b j), Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
-    exact if_congr eq_comm rfl rfl
+    rewrite [hdB i (b j), Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+    exact rfl
   have hbd : ∀ i j, B (b i : V) (d j) = if i = j then 1 else 0 := fun i j => by
     rw [← hB.eq, hdb j i]
     by_cases hij : i = j

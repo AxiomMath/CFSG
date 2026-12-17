@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec15.NoModNineTools
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -14,31 +15,10 @@ open CFSG.Assembly.RankThreeEven (projImage)
 
 variable {K : Type} [Field K]
 
-theorem card_pgl_three_of_card_four [Finite K] (h4 : Nat.card K = 4) :
-    Nat.card (ProjGenLinGroup (Fin 3) K) = 60480 := by
-  classical
-  let _ := Fintype.ofFinite K
-  have hq : Fintype.card K = 4 := by rw [Fintype.card_eq_nat_card, h4]
-  have hGL : Nat.card (GL (Fin 3) K) = 181440 := by
-    rw [Matrix.card_GL_field, hq, Fin.prod_univ_three]
-    norm_num
-  have hinj : Function.Injective (GeneralLinearGroup.scalar (Fin 3) : Kˣ →* GL (Fin 3) K) := by
-    intro u v huv
-    have := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) huv
-    simp at this
-    exact Units.ext this
-  have hZ : Nat.card (Subgroup.center (GL (Fin 3) K)) = 3 := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, MonoidHom.range_eq_map,
-      Subgroup.card_map_of_injective hinj, Subgroup.card_top, Nat.card_units, h4]
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center (GL (Fin 3) K))
-  rw [hGL, hZ] at h
-  change Nat.card (GL (Fin 3) K ⧸ Subgroup.center (GL (Fin 3) K)) = 60480
-  omega
-
 theorem factorization_card_pgl_three_of_card_four [Finite K] (h4 : Nat.card K = 4) :
     (Nat.card (ProjGenLinGroup (Fin 3) K)).factorization 3 = 3 := by
   rw [card_pgl_three_of_card_four h4, show (60480 : ℕ) = 3 ^ 3 * 2240 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -75,7 +55,7 @@ theorem isElemAbelian_stdTorus : CFSG.Assembly.IsElemAbelian 3 (stdTorus K) := b
     rw [this, map_one, map_one]
 
 theorem cycBar_pow_three : cycBar K ^ 3 = 1 := by
-  rw [cycBar, ← map_pow, cycThree_pow_three, map_one]
+  rw [cycBar, ← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
 
 theorem cycBar_mem_normalizer [Finite K] :
     cycBar K ∈ Subgroup.normalizer (stdTorus K : Set _) := by
@@ -107,7 +87,7 @@ theorem card_stdSylow {π : Bool} {p f : ℕ} (hK : PiField π p f K) (hq : ModT
     Finite.of_surjective (ProjGenLinGroup.mk : GL (Fin 3) K →* _) ProjGenLinGroup.mk_surjective
   have hN : Subgroup.zpowers (cycBar K) ≤ Subgroup.normalizer (stdTorus K : Set _) :=
     Subgroup.zpowers_le.mpr cycBar_mem_normalizer
-  have hcard := Sec6.card_sup_mul_card_inf hN
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
   have hc1 : cycBar K ≠ 1 := fun h1 => cycBar_not_mem (h1 ▸ (stdTorus K).one_mem)
   have hord : orderOf (cycBar K) = 3 := orderOf_eq_prime cycBar_pow_three hc1
   have hinf : Subgroup.zpowers (cycBar K) ⊓ stdTorus K = ⊥ := by
@@ -170,41 +150,5 @@ theorem stdTorus_not_le [Finite K] (h4 : Nat.card K = 4) {τ : K} (hτ : τ ^ 3 
   apply hτ1
   have := congrArg Units.val hdet
   simpa [ht] using this.symm
-
-theorem isTypeC_map_conj {π : Bool} {q : ℕ} {D : Subgroup (GL (Fin 3) K)}
-    (hD : IsTypeC π q K D) {g : GL (Fin 3) K} (hg : g ∈ glPi π 3 q K) :
-    IsTypeC π q K (D.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨hDH, hD3, hD9, b, hb, hbD⟩ := hD
-  have hconj : ∀ d : GL (Fin 3) K, (MulAut.conj g).toMonoidHom d = g * d * g⁻¹ := fun d => rfl
-  refine ⟨?_, ?_, ?_, fun i => (g : Matrix (Fin 3) (Fin 3) K) *ᵥ b i, ?_, ?_⟩
-  · rintro _ ⟨d, hd, rfl⟩
-    rw [hconj]
-    exact mul_mem (mul_mem hg (hDH hd)) (inv_mem hg)
-  · rintro _ ⟨d, hd, rfl⟩
-    rw [hconj, conj_pow]
-    have h3 := hD3 d hd
-    rw [commute_of_mem_statedScalars h3 g, mul_inv_cancel_right]
-    exact h3
-  · have hmap : (D.map (MulAut.conj g).toMonoidHom).map
-        (QuotientGroup.mk' (StatedScalars (Fin 3) K)) =
-        (D.map (QuotientGroup.mk' (StatedScalars (Fin 3) K))).map
-          (MulAut.conj (QuotientGroup.mk' (StatedScalars (Fin 3) K) g)).toMonoidHom := by
-      rw [Subgroup.map_map, Subgroup.map_map]
-      congr 1
-    rw [hmap, Subgroup.card_map_of_injective (MulAut.conj _).injective, hD9]
-  · have hinj : LinearMap.ker (Matrix.mulVecLin (g : Matrix (Fin 3) (Fin 3) K)) = ⊥ := by
-      rw [LinearMap.ker_eq_bot]
-      intro v w hvw
-      have h1 := congrArg (fun u => ((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ u) hvw
-      simpa [Matrix.mulVec_mulVec] using h1
-    have h : LinearIndependent K ((Matrix.mulVecLin (g : Matrix (Fin 3) (Fin 3) K)) ∘ b) :=
-      hb.map' _ hinj
-    exact h
-  · rintro _ ⟨d, hd, rfl⟩ i
-    obtain ⟨c, hc⟩ := hbD d hd i
-    refine ⟨c, ?_⟩
-    rw [hconj, Units.val_mul, Units.val_mul, Matrix.mulVec_mulVec, Matrix.mul_assoc,
-      Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.mul_one,
-      ← Matrix.mulVec_mulVec, hc, Matrix.mulVec_smul]
 
 end CFSG.RankThree.PartTwo.Sec19.Step1914MoreSProof

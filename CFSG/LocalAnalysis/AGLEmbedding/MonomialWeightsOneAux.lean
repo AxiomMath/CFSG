@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -113,12 +114,6 @@ theorem not_dvd_two_mul_add_one {s : ℕ} (hs : s.Prime) (hs5 : s ≠ 5) {l : �
     exact dvd_sub (dvd_mul_of_dvd_left h _) (dvd_mul_of_dvd_right hl _)
   have h5' : s ∣ 5 := by exact_mod_cast h5
   exact hs5 ((Nat.prime_dvd_prime_iff_eq hs (by norm_num)).mp h5')
-
-theorem dvd_of_zpow_eq_one {G : Type*} [Group G] {s : ℕ} (hs : s.Prime) {v : G}
-    (hv : v ^ s = 1) (hv1 : v ≠ 1) {k : ℤ} (hk : v ^ k = 1) : (s : ℤ) ∣ k := by
-  have : Fact s.Prime := ⟨hs⟩
-  rw [← orderOf_eq_prime hv hv1]
-  exact orderOf_dvd_iff_zpow_eq_one.mpr hk
 
 theorem exists_isotropic_of_fpf {s : ℕ} (hs : s.Prime) (hs5 : s ≠ 5) (hV : ∀ v : V, v ^ s = 1)
     (hx : x ^ 5 = 1) (hW : ∀ v ∈ W, x • v ∈ W) (hfpf : ∀ v ∈ W, x • v = v → v = 1)

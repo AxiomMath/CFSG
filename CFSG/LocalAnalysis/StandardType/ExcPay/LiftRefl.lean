@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGOTwoPrimeMap
 import CFSG.LocalAnalysis.StandardType.GGHyperplaneMem
 import CFSG.LocalAnalysis.StandardType.GGKGPosSUTableB
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -41,11 +42,6 @@ private lemma excPayL_center_inf_eq_bot {G : Type} [Group G] {X Bs : Subgroup G}
   simpa using congrArg X.subtype (excPayL_center_eq_one_of_pow_eq_one hZ hz0 hzp)
 
 
-private lemma excPayL_comm_of_mem_elemAbelian {G : Type} [Group G] {Bs : Subgroup G}
-    {p : ℕ} (hBs : IsElemAbelian p Bs) {a b : G} (ha : a ∈ Bs) (hb : b ∈ Bs) :
-    a * b = b * a :=
-  congrArg Subtype.val (hBs.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 private lemma excPayL_eq_of_map_eq_of_mem_inf {G H : Type} [Group G] [Group H]
     {X Bs : Subgroup G} {p : ℕ} (hBs : IsElemAbelian p Bs) {η : ↥X →* H}
     (hker : η.ker = Subgroup.center ↥X)
@@ -59,7 +55,7 @@ private lemma excPayL_eq_of_map_eq_of_mem_inf {G H : Type} [Group G] [Group H]
     change ((a : G)⁻¹ * (a' : G)) ^ p = 1
     have hap : (a : G) ^ p = 1 := hBs.2 _ ha
     have ha'p : (a' : G) ^ p = 1 := hBs.2 _ ha'
-    have hcomm : Commute (a : G) (a' : G) := excPayL_comm_of_mem_elemAbelian hBs ha ha'
+    have hcomm : Commute (a : G) (a' : G) := RankThree.PartTwo.Late.kmTwo_commute hBs ha ha'
     calc ((a : G)⁻¹ * (a' : G)) ^ p = ((a : G)⁻¹) ^ p * (a' : G) ^ p :=
           (hcomm.inv_left).mul_pow p
       _ = ((a : G) ^ p)⁻¹ * 1 := by rw [inv_pow, hap, ha'p]
@@ -502,21 +498,6 @@ private lemma excPayL_centralizer_map {G H : Type} [Group G] [Group H] [Finite G
   le_antisymm (excPayL_centralizer_map_le hBs hsplit hη hker hZ hB hy hx hxN)
     (excPayL_centralizer_map_ge hBs hsplit hη hker hZ hB hy hx hxN)
 
-private lemma excPayL_decomp_unique {G : Type} [Group G] {A C : Subgroup G}
-    (hAC : A ⊓ C = ⊥) {a a' c c' : G} (ha : a ∈ A) (ha' : a' ∈ A)
-    (hc : c ∈ C) (hc' : c' ∈ C) (h : a * c = a' * c') : a = a' ∧ c = c' := by
-  have hquot : a⁻¹ * a' = c * c'⁻¹ := by
-    calc a⁻¹ * a' = a⁻¹ * (a' * c') * c'⁻¹ := by group
-      _ = a⁻¹ * (a * c) * c'⁻¹ := by rw [← h]
-      _ = c * c'⁻¹ := by group
-  have hmem : a⁻¹ * a' ∈ A ⊓ C :=
-    ⟨A.mul_mem (A.inv_mem ha) ha', hquot ▸ C.mul_mem hc (C.inv_mem hc')⟩
-  rw [hAC, Subgroup.mem_bot] at hmem
-  have haeq : a = a' := inv_mul_eq_one.mp hmem
-  refine ⟨haeq, ?_⟩
-  rw [haeq] at h
-  exact mul_left_cancel h
-
 private lemma excPayL_inf_centralizer_eq_bot {G : Type} [Group G] {X Bs : Subgroup G}
     {p : ℕ} (hBs : IsElemAbelian p Bs)
     (hZ : Nat.Coprime (Nat.card ↥(Subgroup.center ↥X)) p) :
@@ -553,7 +534,7 @@ private lemma excPayL_isComplement {G : Type} [Group G] {X Bs : Subgroup G} {p :
   let c : C' := ⟨⟨(v : G) * u⁻¹, hcB⟩, Subgroup.mem_subgroupOf.mpr ⟨hc, hcB⟩⟩
   have hprod : ((a : ↥Bs) : G) * ((c : ↥Bs) : G) = (v : G) := by
     change u * ((v : G) * u⁻¹) = (v : G)
-    rw [← mul_assoc, excPayL_comm_of_mem_elemAbelian hBs hu.2 v.2]
+    rw [← mul_assoc, RankThree.PartTwo.Late.kmTwo_commute hBs hu.2 v.2]
     group
   refine ⟨(a, c), Subtype.ext hprod, ?_⟩
   rintro ⟨a₁, c₁⟩ hprod₁
@@ -562,7 +543,7 @@ private lemma excPayL_isComplement {G : Type} [Group G] {X Bs : Subgroup G} {p :
     have h1 : ((a₁ : ↥Bs) : G) * ((c₁ : ↥Bs) : G) = (v : G) :=
       congrArg Subtype.val hprod₁
     rw [h1, hprod]
-  have huniq := excPayL_decomp_unique (by simpa [A, C] using hAC)
+  have huniq := eq_of_mul_eq_of_inf_eq_bot (by simpa [A, C] using hAC)
     (Subgroup.mem_subgroupOf.mp a₁.2) (Subgroup.mem_subgroupOf.mp a.2)
     (Subgroup.mem_subgroupOf.mp c₁.2) (Subgroup.mem_subgroupOf.mp c.2) hprodG
   exact Prod.ext (Subtype.ext (Subtype.ext huniq.1))

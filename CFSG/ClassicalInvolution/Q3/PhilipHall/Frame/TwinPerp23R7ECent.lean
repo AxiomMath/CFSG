@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7N7
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,13 +57,13 @@ theorem exists_sylow_comm {J V : Subgroup Y} (hV2 : IsPGroup 2 V)
     (hX : ∀ x ∈ X, CentMod J x) : ∃ R' : Subgroup Y, IsSylow2In R' J ∧ ∀ x ∈ X, ∀ r ∈ R', r * x = x * r := by
   obtain ⟨T, hT, hVT⟩ := Asc77.IsSylow2In.exists_ge hV2 (le_sup_right : V ≤ J ⊔ V)
   have hTJ : IsSylow2In (T ⊓ J) J :=
-    Asc77.isSylow2In_inf_of_le_normalizer hT le_sup_left (sup_le Subgroup.le_normalizer hVN)
+    Sec7.isSylow2In_inf_of_normal hT le_sup_left (sup_le Subgroup.le_normalizer hVN)
   refine ⟨T ⊓ J, hTJ, fun x hx r hr => ?_⟩
   have hxT : x ∈ T := hVT (hXV hx)
   have hrT : r ∈ T := hr.1
   have hcT : x * r * x⁻¹ * r⁻¹ ∈ T :=
     T.mul_mem (T.mul_mem (T.mul_mem hxT hrT) (T.inv_mem hxT)) (T.inv_mem hrT)
-  have h1 := Sec13.L94T.eq_one_of_isPGroup_of_odd hT.2.1 (odd_natCard_oddCoreOf J) hcT (hX x hx r hr.2)
+  have h1 := eq_one_of_two_odd hT.2.1 (Asc77.oddCoreOf_odd_natCard J) hcT (hX x hx r hr.2)
   have := congrArg (· * (r * x)) h1
   simp only [one_mul] at this
   rw [← this]
@@ -137,7 +139,7 @@ theorem p23ECent_of_gen (hgen : P23EGen n) : P23ECent n := by
   have hae' : a * e = e * a := Subgroup.mem_centralizer_singleton_iff.mp hae
   set V := Subgroup.closure ({a, e} : Set Y) with hVdef
   have hV2 : IsPGroup 2 V := by
-    have hsq := F7I.closure_sq_of_comm (X := ({a, e} : Set Y))
+    have hsq := sq_closure (X := ({a, e} : Set Y))
       (by rintro x (rfl | rfl); exacts [ha2, he2])
       (by rintro x (rfl | rfl) y (rfl | rfl); exacts [rfl, hae', hae'.symm, rfl])
     intro x

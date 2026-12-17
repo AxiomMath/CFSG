@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.WP3FrameBootChain
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameBootCtx
 import CFSG.ClassicalInvolution.Asc77.AscT3Conj
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -32,18 +33,6 @@ end AEmpty
 section Twins
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {z : G}
-
-theorem eq_cases_of_card_two {n : ℕ} (hn : n = 2) {a b : Fin n} (hab : a ≠ b) (j : Fin n) :
-    j = a ∨ j = b := by
-  have hj := j.2
-  have h0 := a.2
-  have h1 := b.2
-  have n01 : a.val ≠ b.val := fun e => hab (Fin.ext e)
-  by_contra hcon
-  push Not at hcon
-  have a1 : j.val ≠ a.val := fun e => hcon.1 (Fin.ext e)
-  have a2 : j.val ≠ b.val := fun e => hcon.2 (Fin.ext e)
-  omega
 
 theorem XCtx.eq_of_twin (X : XCtx p f Ω z) {i₀ : Fin X.D.card}
     (hA : ∀ j : Fin X.D.card, (X.D.tag j = .PSL ∧ X.D.rank j = 2) → j = i₀)

@@ -29,7 +29,7 @@ theorem fh_exists_rho {a : V₈ ≃ₗ[𝔽₃] V₈} (hsim : ∀ v, Q₄ (a v) 
       ∀ z : SL(2, GaussField 𝔽₃),
         (z : Matrix (Fin 2) (Fin 2) (GaussField 𝔽₃)) * z = -1 → ∀ v, ρ z (ρ z v) = -v := by
   have hK : Nat.card 𝔽₃ = 3 :=
-    CFSG.ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three
+    Q3Z.natCard_galoisField_three
   have : Fact (Nat.card 𝔽₃ = 3) := ⟨hK⟩
   let _ : Module (GaussField 𝔽₃) V₈ := Gauss.gaussModule a ha2
   have : IsScalarTower 𝔽₃ (GaussField 𝔽₃) V₈ := ⟨fun c z v => by
@@ -68,7 +68,7 @@ theorem fh_exists_rho {a : V₈ ≃ₗ[𝔽₃] V₈} (hsim : ∀ v, Q₄ (a v) 
 theorem fh_simFamO_neg_one_neg_one : FHSimFamO (-1) (-1) := by
   intro a hsim ha2 β hodd hβ
   have hK : Nat.card 𝔽₃ = 3 :=
-    CFSG.ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three
+    Q3Z.natCard_galoisField_three
   have : Fact (Nat.card 𝔽₃ = 3) := ⟨hK⟩
   have ha2' : ∀ v, a (a v) = -v := fun v => by rw [ha2, neg_one_smul]
   obtain ⟨ρ, hρO, hρa, hρ2⟩ := fh_exists_rho hsim ha2'

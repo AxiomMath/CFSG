@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFivePumpFix
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeABridge
 import CFSG.LocalAnalysis.StandardType.GGSecFivePumpRoute
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -79,10 +80,10 @@ theorem ggD_eq_pm_of_supp {k : ℕ} {Φ : Set (Fin k → ℤ)} (hΦ : GGDSubsys 
     · have hz : γ a = 0 ∨ δ a = 0 := by
         rw [hγe, hδe]
         by_cases hxa : a = a'
-        · exact Or.inr (hxa ▸ ggDPair_apply_of_ne hac had u u')
+        · exact Or.inr (hxa ▸ single_add_single_apply_of_ne hac had u u')
         by_cases hxb : a = b'
-        · exact Or.inr (hxb ▸ ggDPair_apply_of_ne hbc hbd u u')
-        exact Or.inl (ggDPair_apply_of_ne hxa hxb s s')
+        · exact Or.inr (hxb ▸ single_add_single_apply_of_ne hbc hbd u u')
+        exact Or.inl (single_add_single_apply_of_ne hxa hxb s s')
       rcases hz with h | h
       · exact ha h
       · exact ha' h
@@ -436,7 +437,7 @@ theorem ggDk_memberRoots_L_phan
   have hfix : ∀ (u : M.Group) (γ : Fin k → ℤ), GGDReflRoot k (φ u) γ → ggDDot ε γ = 0 →
       (((e u : ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut ↥Bs) xb = xb) := by
     intro u γ hu h0
-    obtain ⟨a, b, hab, rfl⟩ := eq_signedA_of_ggDDot_eq_zero hε (hu.mem hk1) h0
+    obtain ⟨a, b, hab, rfl⟩ := eq_signedA hε (hu.mem hk1) h0
     have hγΦ : Pi.single a (ε a) - Pi.single b (ε b) ∈ ggDMemberRoots e φ L := by
       rw [hset]
       exact ⟨a, b, hab, rfl⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HallPull
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,7 +16,7 @@ include hD hk
 
 theorem le_normalizer_zpowers_c (hcD : c ∈ D) :
     normalizer (D : Set G) ≤ normalizer (zpowers c : Set G) := fun t ht =>
-  mem_normalizer_zpowers (conj_c_mem hD hk ht hcD) (by
+  mem_normalizer_zpowers_of (conj_c_mem hD hk ht hcD) (by
     have h1 := conj_c_mem hD hk (inv_mem ht) hcD
     rwa [inv_inv] at h1)
 

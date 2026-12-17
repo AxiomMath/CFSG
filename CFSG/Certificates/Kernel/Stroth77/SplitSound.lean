@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Stroth77.SplitK
 public import CFSG.CGT.Stroth77.Section1SplitInputs
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,8 +29,6 @@ theorem pk_fields {v0 v1 v2 v3 v4 p0 p1 p2 p3 p4 p5 q0 q1 q2 q3 q4 q5 : ℕ}
   simp only [c, vb, im, iv, pk]
   norm_num
   refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩⟩ <;> omega
-
-theorem zval_lt (x : ZMod 2) : x.val < 2 := ZMod.val_lt x
 
 theorem fin6_lt (x : Fin 6) : x.val < 8 := by omega
 
@@ -76,8 +76,6 @@ theorem iv_enc (a : Msp) (k : Fin 6) : iv (enc a) k.val = (a.perm⁻¹ k).val :=
   · exact h3
   · exact h4
   · exact h5
-
-theorem zval_add (x y : ZMod 2) : (x + y).val = x.val ^^^ y.val := by revert x y; decide
 
 theorem enc_injective {a b : Msp} (h : enc a = enc b) : a = b := by
   refine Msp.ext (funext fun i => ZMod.val_injective 2 ?_) (Equiv.ext fun k => Fin.ext ?_)

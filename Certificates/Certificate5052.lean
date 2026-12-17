@@ -29,11 +29,11 @@ open Equiv Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.
 
 set_option maxRecDepth 100000
 
-private theorem el16_Qm_iff_chk_0 : (List.finRange 16).all
+public theorem el16_Qm_iff_chk_0 : (List.finRange 16).all
     (fun i => decide (el16 i ∈ Qml ↔ i ∈ QplG)) = true := by
   decide +kernel
 
-private theorem el16_Pm_iff_chk_1 : (List.finRange 16).all
+public theorem el16_Pm_iff_chk_1 : (List.finRange 16).all
     (fun i => decide (el16 i ∈ Pml ↔ i ∈ PplG)) = true := by
   decide +kernel
 

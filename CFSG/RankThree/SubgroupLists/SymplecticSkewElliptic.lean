@@ -6,6 +6,7 @@ public import Certificates.Certificate42
 public import Certificates.Certificate43
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -136,7 +137,7 @@ theorem exists_quadratic_jhat {x x' : GL V₄ K} (hx : IsSqZero x) (hx' : IsSqZe
       Matrix.one_mulVec, Matrix.mulVec_mulVec]
   set W : Submodule K (V₄ → K) := LinearMap.ker (Matrix.toLin' Q) with hW
   have hmemW : ∀ v, v ∈ W ↔ Q *ᵥ v = 0 := by
-    intro v; rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply]
+    intro v; rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hLW : unipAxis x ≤ W := by
     rw [← hspan, Submodule.span_le]
     intro v hv
@@ -230,29 +231,6 @@ theorem commute_aeval {J X' : Matrix V₄ V₄ K} (h : Commute X' J) (q : K[X]) 
   | monomial n c ih =>
     rw [show (C c * X ^ (n + 1) : K[X]) = (C c * X ^ n) * X by ring, map_mul, aeval_X]
     exact ih.mul_right h
-
-theorem exists_sl_mulVec_eq_of_ne_zero {F : Type} [Field F] {u : Fin 2 → F} (hu : u ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) F, (g : Matrix (Fin 2) (Fin 2) F) *ᵥ ![1, 0] = u := by
-  by_cases h0 : u 0 = 0
-  · have h1 : u 1 ≠ 0 := by
-      intro h1; apply hu; ext i; fin_cases i <;> simp [h0, h1]
-    refine ⟨⟨!![u 0, -(u 1)⁻¹; u 1, 0], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h1]
-    · ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![u 0, 0; u 1, (u 0)⁻¹], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h0]
-    · ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem exists_sl_mulVec_eq {F : Type} [Field F] {u v : Fin 2 → F} (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) F, (g : Matrix (Fin 2) (Fin 2) F) *ᵥ u = v := by
-  obtain ⟨a, ha⟩ := exists_sl_mulVec_eq_of_ne_zero hu
-  obtain ⟨b, hb⟩ := exists_sl_mulVec_eq_of_ne_zero hv
-  refine ⟨b * a⁻¹, ?_⟩
-  have h1 : ((a⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ u =
-      ![1, 0] := by
-    rw [← ha, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-      Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, h1, hb]
 
 theorem eq_zero_of_smul_add_smul {F : Type} [Field F] {w u : F × F} (hw : w ≠ 0)
     (hu : u ∉ F ∙ w) {a b : F} (h : a • w + b • u = 0) : a = 0 ∧ b = 0 := by
@@ -656,10 +634,10 @@ theorem false_of_elliptic_core (h2 : (2 : K) ≠ 0) {G : Subgroup (GL V₄ K)}
       rw [← hk, LinearEquiv.symm_apply_apply]
     obtain ⟨c, hc⟩ := exists_eq_smul_of_mem_span B hB
     refine ⟨c, ?_⟩
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     obtain ⟨w, rfl⟩ := Φe.surjective v
     have := hc w
     change Φe.symm (A *ᵥ Φe w) = c • w at this
@@ -860,11 +838,11 @@ theorem false_of_elliptic_pair {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
   have hv : coordFin w ≠ 0 := by
     intro h0
     exact hw (coordFin.injective (h0.trans (map_zero coordFin).symm))
-  obtain ⟨g, hg⟩ := exists_sl_mulVec_eq hu hv
+  obtain ⟨g, hg⟩ := exists_sl2_mulVec_eq hu hv
   obtain ⟨h, rfl⟩ := hsurj g
   have hrh : (rhoF h : (E × E) →ₗ[ZMod p] (E × E)) (1, 0) = w := by
     apply coordFin.injective
-    rw [haction, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    rw [haction, Matrix.SpecialLinearGroup.toLin'_apply]
     exact hg
   refine ⟨h, h.2, ?_⟩
   rw [hrhoF] at hrh

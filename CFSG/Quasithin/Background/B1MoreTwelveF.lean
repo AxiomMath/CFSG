@@ -88,7 +88,7 @@ theorem TwelveHyp.odd_mem_autSub (h : TwelveHyp T K) {y : MulAut ↥𝐔}
   obtain ⟨g, hgH, rfl⟩ := mem_autSub.1 hy
   have hg' : (g : MulAut V) ∈ conjClosure K T ⊔ T := sup_le_conjClosure_sup hgH
   obtain ⟨k, hk, t, ht, hgkt⟩ :=
-    (B19Aux.mem_sup_iff_of_le_normalizer (le_normalizer_conjClosure K T)).1 hg'
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_conjClosure K T)).1 hg'
   have hks : k ∈ stabSub 𝐔 := (conjClosure_le_sup.trans h.le_stabSub) hk
   have hts : t ∈ stabSub 𝐔 := (le_sup_left.trans h.le_stabSub) ht
   have hgeq : g = ⟨k, hks⟩ * ⟨t, hts⟩ := Subtype.ext hgkt
@@ -97,7 +97,7 @@ theorem TwelveHyp.odd_mem_autSub (h : TwelveHyp T K) {y : MulAut ↥𝐔}
       Subgroup.normalizer ((autSub (conjClosure K T) 𝐔 : Subgroup (MulAut ↥𝐔)) : Set (MulAut ↥𝐔)) := by
     have : autSub T 𝐔 ≤
         Subgroup.normalizer ((autSub (conjClosure K T) 𝐔 : Subgroup (MulAut ↥𝐔)) : Set (MulAut ↥𝐔)) :=
-      le_normalizer_of_conj fun φ hφ ψ hψ => autSub_conj_mem
+      LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun φ hφ ψ hψ => autSub_conj_mem
         (fun x hx y hy => B19Aux.conj_mem_of_le_normalizer (le_normalizer_conjClosure K T) hx hy)
         hφ hψ
     exact this (mem_autSub.2 ⟨⟨t, hts⟩, ht, rfl⟩)
@@ -109,7 +109,7 @@ theorem TwelveHyp.odd_mem_autSub (h : TwelveHyp T K) {y : MulAut ↥𝐔}
   have hprod : resHom 𝐔 g = resHom 𝐔 ⟨k, hks⟩ * resHom 𝐔 ⟨t, hts⟩ := by
     rw [hgeq, map_mul]
   rw [hprod] at ho ⊢
-  exact mul_mem_of_odd_orderOf hn hta htj ho
+  exact S146zU.UA.mul_mem_of_two_power hn hta htj ho
 
 
 theorem TwelveHyp.exists_blk_eq (h : TwelveHyp T K) {𝓗 : Finset (Subgroup (MulAut ↥𝐔))}
@@ -242,7 +242,7 @@ theorem TwelveHyp.isInnerDirectProduct (h : TwelveHyp T K) :
 omit [Finite V] in
 theorem TwelveHyp.ffJ_le_normalizer_conjClosure (h : TwelveHyp T K) :
     ffJ T ≤ Subgroup.normalizer (conjClosure K T : Set (MulAut V)) := by
-  refine le_normalizer_of_conj fun a ha x hx => ?_
+  refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha x hx => ?_
   have hle : conjClosure K T ≤ (conjClosure K T).comap (MulAut.conj a).toMonoidHom := by
     refine conjClosure_le fun t ht z hz => ?_
     have hK' : K.map (MulAut.conj t).toMonoidHom ∈ conjSetUnder T K := ⟨t, ht, rfl⟩

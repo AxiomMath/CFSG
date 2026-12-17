@@ -81,7 +81,7 @@ theorem HypF98.lemma_14_5_18_two (h : HypF98 T V L V₁ V H) (s : F8Setup T V L 
             Nat.card (F8.A₁ V₁ (g : G)) = 2 ∧ F8.A₁ V₁ (g : G) ⊓ V₁ = ⊥ ∧
             F8.Dγ V V₁ H (g : G) < F8.Uγ V H (g : G)) := by
   have hpos : 0 < mIdx (conjClosure V H) (F8.DH V V₁ H (g : G)) :=
-    mIdx_pos_of_lt_of_isPGroup (isPGroup_of_isElemAbelian h.F911_3) (h.lemma_14_5_17 s)
+    mIdx_pos_of_lt_of_isPGroup (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h.F911_3) (h.lemma_14_5_17 s)
   have hpos' : 0 < mIdx (F8.Uγ V H (g : G)) (F8.Dγ V V₁ H (g : G)) := lt_of_lt_of_le hpos hle
   exact ⟨hpos', h.F916_2 s hpos' hle⟩
 

@@ -28,11 +28,11 @@ theorem card_inf_eq_of_isSylowTwoIn
     constructor
     · rintro ⟨x, hx, rfl⟩
       exact mem_inf.mpr ⟨mul_mem (mul_mem haT (mem_inf.mp hx).1) (inv_mem haT),
-        mem_conjugate_iff.mp (mem_inf.mp hx).2⟩
+        SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp hx).2⟩
     · intro hy
       refine ⟨a⁻¹ * y * a, mem_inf.mpr ⟨mul_mem (mul_mem (inv_mem haT) (mem_inf.mp hy).1) haT,
         ?_⟩, by simp [MulAut.conj_apply, mul_assoc]⟩
-      rw [mem_conjugate_iff, show a * (a⁻¹ * y * a) * a⁻¹ = y by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show a * (a⁻¹ * y * a) * a⁻¹ = y by group]
       exact (mem_inf.mp hy).2
   have hcard : Nat.card ↥(T ⊓ conjugate K a) = Nat.card ↥(T ⊓ K) := by
     rw [← hmap, card_map_of_injective (MulAut.conj a).injective]
@@ -63,7 +63,7 @@ theorem card_inf_eq_of_isSylowTwoIn
           rw [card_map_of_injective (MulAut.conj c).injective, hQ'c]
       _ ≤ Nat.card ↥(T ⊓ H) := card_le_of_le h1
   have hcK : ∀ q ∈ Q', c * q * c⁻¹ ∈ conjugate K c⁻¹ := fun q hq => by
-    rw [mem_conjugate_iff, show c⁻¹ * (c * q * c⁻¹) * c⁻¹⁻¹ = q by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show c⁻¹ * (c * q * c⁻¹) * c⁻¹⁻¹ = q by group]
     exact hQ'K hq
   have hge' : 1024 ≤ Nat.card ↥(T ⊓ K) := by
     rcases honly _ (conjugate_le_of_mem hKM (inv_mem hcM))
@@ -88,7 +88,7 @@ theorem false_of_swap
   have hUidx : U.relIndex T = 2 := relIndex_inf_normalizer h.orderOf_eq h.le_M h.isPComponent
     h.conjugate_ne h.only h.T_le h.mem_T
   have haU : a ∉ U := fun ha => h.conjugate_ne
-    (conjugate_eq_of_mem_normalizer (mem_inf.mp ha).2)
+    (CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (mem_inf.mp ha).2)
   by_cases hc : ∀ g : X, g⁻¹ * a * g ∉ U
   ·
     have hTidx : ¬ 2 ∣ T.index := by

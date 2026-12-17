@@ -47,19 +47,6 @@ theorem orderOf_x2 (hn : 2 ≤ n) : orderOf (wreathModelHom S e (Original.x2 (2 
   rw [orderOf_injective _ (wreathModelHom_injective S e)]
   exact (wreath_center_involution_and_quaternion_coordinates n hn).involution_orders.2.1
 
-theorem sq_eq_one_of_orderOf {y : G} (hy : orderOf y = 2) : y * y = 1 := by
-  rw [← pow_two, ← hy]
-  exact pow_orderOf_eq_one y
-
-theorem ne_one_of_orderOf {y : G} (hy : orderOf y = 2) : y ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hy
-  omega
-
-theorem x_mem_modelCenter :
-    wreathModelHom S e (Original.x (2 ^ n)) ∈ modelCenter S e :=
-  ⟨_, (Original.Z _).pow_mem (Subgroup.mem_zpowers _) _, rfl⟩
-
 theorem sylow_le_centralizer_x (hn : 2 ≤ n) :
     (S : Subgroup G) ≤ Subgroup.centralizer {wreathModelHom S e (Original.x (2 ^ n))} :=
   sylow_le_involutionCentralizer n hn S e

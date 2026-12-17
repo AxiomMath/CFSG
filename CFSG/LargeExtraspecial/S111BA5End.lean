@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S111BA5Tv
 public import CFSG.LargeExtraspecial.S111BTI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -40,7 +42,7 @@ theorem conj_mem_normalizer_of_conj_mem_range
         (φ.comp (inclusion (le_sup_left : S.Lbar k ≤ S.Lbar k ⊔ S.Lbar k'))).range)
     {l : S.O} (hl : l ∈ S.Lbar k) :
     (y : S.O) * l * (y : S.O)⁻¹ ∈ normalizer (S.Lbar k : Set S.O) := by
-  have hlX : l ∈ S.Lbar k ⊔ S.Lbar k' := mem_sup_left hl
+  have hlX : l ∈ S.Lbar k ⊔ S.Lbar k' := Subgroup.mem_sup_left hl
   obtain ⟨l', hl'⟩ := hcT (φ ⟨l, hlX⟩) ⟨⟨l, hl⟩, rfl⟩
   have hker : (inclusion (le_sup_left : S.Lbar k ≤ S.Lbar k ⊔ S.Lbar k') l')⁻¹ *
       (y * ⟨l, hlX⟩ * y⁻¹) ∈ φ.ker := by
@@ -65,7 +67,7 @@ theorem mem_normalizer_Kbar {y : S.O} (hyX : y ∈ S.Lbar k ⊔ S.Lbar k')
     rcases (S.cl_eq_cl_iff P.memQ (S.conj_mem_QG m.2 P.memQ)).mp hfix.symm with e | e
     · rw [e]; exact P.mem
     · rw [e]; exact mul_mem P.mem P.cfg.inc.z_mem
-  exact mem_normalizer_inf hyN
+  exact mem_normalizer_inf_of_mem hyN
     (mem_normalizer_ptFix_clSub (P.cfg.map_eq_of_conj_mem m.2 P.mem P.ne hmα))
 
 theorem inv_mul_conj_mem_Ebar (hE : Ebar S k k' ≤ ptFix S (S.clSub A))
@@ -114,8 +116,8 @@ theorem false_of_finrank_two (hφs : Function.Surjective φ)
   obtain ⟨c, hcT, hcfix⟩ := exists_conj_fixfree_alternating hT
   obtain ⟨y, rfl⟩ := hφs c
   have hyN : (y : S.O) ∈ normalizer (S.Lbar k : Set S.O) :=
-    mem_normalizer_of_map_conj_eq (P.map_conj_eq_of_conj_mem y.2 fun l hl l₂ hl₂ =>
-      mem_sup_left ((mem_normalizer_iff.mp
+    mem_normalizer_of_map_conj_eq' (P.map_conj_eq_of_conj_mem y.2 fun l hl l₂ hl₂ =>
+      Subgroup.mem_sup_left ((mem_normalizer_iff.mp
         (P.conj_mem_normalizer_of_conj_mem_range hO hcT hl) l₂).mp hl₂))
   have hyK := P.mem_normalizer_Kbar y.2 hyN
   obtain ⟨k₀, hk₀K, hk₀E⟩ : ∃ x ∈ Kbar S A k, x ∉ Ebar S k k' := by
@@ -125,7 +127,7 @@ theorem false_of_finrank_two (hφs : Function.Surjective φ)
     omega
   have hprod := P.inv_mul_conj_mem_Ebar hE hK2 y.2 hyK hk₀K hk₀E
   rw [← P.inf_O2Sub_eq] at hprod hk₀E
-  have hk₀X : k₀ ∈ S.Lbar k ⊔ S.Lbar k' := mem_sup_left hk₀K.1
+  have hk₀X : k₀ ∈ S.Lbar k ⊔ S.Lbar k' := Subgroup.mem_sup_left hk₀K.1
   have hk1 : (⟨k₀, hk₀X⟩ : ↥(S.Lbar k ⊔ S.Lbar k'))⁻¹ * (y * ⟨k₀, hk₀X⟩ * y⁻¹) ∈ φ.ker := by
     rw [hO, mem_subgroupOf]
     exact hprod.2

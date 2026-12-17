@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectFixedCentralQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -21,26 +23,6 @@ theorem fittingSubgroup_eq_closure (G : Type*) [Group G] :
   · intro x hx
     obtain ⟨N, hN, hxN⟩ := Set.mem_iUnion₂.1 hx
     exact (le_sSup hN : N ≤ CFSG.fittingSubgroup G) hxN
-
-theorem map_center_layer_le_fittingSubgroup :
-    (center (CFSG.layer G)).map (CFSG.layer G).subtype ≤ CFSG.fittingSubgroup G := by
-  set E := CFSG.layer G
-  have : E.Characteristic := layer_characteristic
-  have hEn : E.Normal := inferInstance
-  set Z := (center E).map E.subtype with hZ
-  have hZn : Z.Normal := by
-    refine ⟨fun z hz g => ?_⟩
-    rw [hZ, mem_map_center_iff] at hz ⊢
-    refine ⟨hEn.conj_mem z hz.1 g, fun e he => ?_⟩
-    have he' : g⁻¹ * e * g ∈ E := by simpa using hEn.conj_mem e he g⁻¹
-    have h := hz.2 _ he'
-    calc e * (g * z * g⁻¹) = g * ((g⁻¹ * e * g) * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * e * g)) * g⁻¹ := by rw [h]
-      _ = g * z * g⁻¹ * e := by group
-  have : IsMulCommutative Z := ⟨⟨fun a b => Subtype.ext
-    (((mem_map_center_iff.1 a.2).2 b (mem_map_center_iff.1 b.2).1).symm)⟩⟩
-  have hZnil : Group.IsNilpotent Z := inferInstance
-  exact le_sSup ⟨hZn, hZnil⟩
 
 theorem exists_noncentral_fixed_mod_center [Finite G] {K : Subgroup G}
     (hK : CFSG.IsQuasisimple K) {t : G} (htt : t * t = 1) (htK : t ∈ normalizer (K : Set G)) :
@@ -126,7 +108,7 @@ theorem perfect_involution_fixed_layer_centralizer_normalizes_components {H : Ty
   have hAta : ∀ a ∈ A, a * t = t * a := fun a ha =>
     (mem_centralizer_iff.1 (hAt ha) t rfl).symm
   have hAZ : ⁅A, (center E).map E.subtype⁆ = ⊥ :=
-    le_bot_iff.1 (hAF ▸ commutator_mono le_rfl map_center_layer_le_fittingSubgroup)
+    le_bot_iff.1 (hAF ▸ commutator_mono le_rfl WholeGroup.center_layer_le_fittingSubgroup)
   have htE : t ∈ normalizer (E : Set H) := by rw [normalizer_eq_top]; exact mem_top t
   obtain ⟨P, hPdef, hAP⟩ := unique_perfect_fixed_central_quotient_centralization (E := E)
     (A := A) htE (fun a ha => mem_inf.2 ⟨by rw [normalizer_eq_top]; exact mem_top a,
@@ -144,11 +126,11 @@ theorem perfect_involution_fixed_layer_centralizer_normalizes_components {H : Ty
     · exact (mem_centralizer_iff.1 (commutator_eq_bot_iff_le_centralizer.1 h hx) y hy).symm
   have hcompconj : ∀ g : H, ∀ L : Subgroup H, CFSG.IsComponent L →
       CFSG.IsComponent (conjSub g L) := fun g L hL =>
-    isComponent_map_of_isComponent (MulAut.conj g) hL
+    LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hL
   by_cases htK : t ∈ normalizer (K : Set H)
   ·
     obtain ⟨k, hkK, hkZ, hkfix⟩ := exists_noncentral_fixed_mod_center hK.1 htt htK
-    have hkC : k ∉ centralizer (K : Set H) := fun h => hkZ (mem_map_center_iff.2
+    have hkC : k ∉ centralizer (K : Set H) := fun h => hkZ (Quasithin.SteinbergBQ.mem_map_center_subtype.2
       ⟨hkK, fun e he => (mem_centralizer_iff.1 h e he)⟩)
     intro a ha
     have hka := hcomm a ha k (component_le_layer hK hkK) (center_component_le_center_layer hK hkfix)

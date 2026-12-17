@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveNIdent
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCLift
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveESwap
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveGSchur
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -24,8 +29,8 @@ theorem relIndex_sup_zpowers_eq_two_of_not_mem {W : Subgroup G} {t : G} (htW : t
     (htN : t ∈ normalizer (W : Set G)) (htt : t * t = 1) :
     W.relIndex (W ⊔ zpowers t) = 2 := by
   rw [relIndex_eq_two_iff]
-  refine ⟨t, mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers htt htN hb with h | h
+  refine ⟨t, Subgroup.mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
+  rcases diag_mem_sup_zpowers htt htN hb with h | h
   · refine Or.inr ⟨h, fun h' => htW ?_⟩
     have h1 : b⁻¹ * (b * t) = t := by group
     rw [← h1]
@@ -51,7 +56,7 @@ theorem false_of_conj_of_preimage {W : Subgroup G} (hW2 : ∀ w ∈ W, w * w = 1
   have hWN : W ≤ normalizer (W : Set G) := le_normalizer
   have hPc : Nat.card P = 2 ^ 8 * Nat.card R := by
     rw [hPdef, card_map_of_injective (normalizer (W : Set G)).subtype_injective, hν,
-      card_comap_mk_eq_mul, Nat.card_congr (subgroupOfEquivOfLe hWN).toEquiv, hWc]
+      HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk, Nat.card_congr (subgroupOfEquivOfLe hWN).toEquiv, hWc]
   have hP : IsPGroup 2 P := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 hR
@@ -292,7 +297,7 @@ theorem false_of_fieldTypeAtNOne_of_inner
     (by rw [hW₁c, card_wOne_inf_centralizer e hK hW₁t]; norm_num)
   have hfus : ∀ g : G, g * t * g⁻¹ ∈ M → ∃ m ∈ M, g * t * g⁻¹ = m * t * m⁻¹ := by
     intro g hg
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htNNt hg with h | h
+    rcases diag_mem_sup_zpowers ht2 htNNt hg with h | h
     · exact absurd (by simpa using h) (hconj g⁻¹)
     · have hyN : g * t * g⁻¹ ∈ N := hMN hg
       have hy2 : g * t * g⁻¹ * (g * t * g⁻¹) = 1 := by
@@ -333,7 +338,7 @@ theorem false_of_fieldTypeAtNOne_of_inner
             (κ : G)⁻¹ * (g * t * g⁻¹ * (g * t * g⁻¹)) * κ := by group
           _ = 1 := by rw [hy2]; group
       obtain ⟨u, huW, hu⟩ := exists_conj_eq_of_mul_self_eq_one hW₁2 ht2 hsurj hw hwt
-      refine ⟨(κ : G) * u, mem_sup_left (mul_mem hκNt (hW₁Nt huW)), ?_⟩
+      refine ⟨(κ : G) * u, Subgroup.mem_sup_left (mul_mem hκNt (hW₁Nt huW)), ?_⟩
       have h1 : g * t * g⁻¹ = (κ : G) * ((κ : G)⁻¹ * (g * t * g⁻¹) * κ * t⁻¹ * t) * (κ : G)⁻¹ := by
         group
       rw [h1, hu]
@@ -348,11 +353,11 @@ theorem false_of_fieldTypeAtNOne_of_inner
     exact inf_le_inf_right _ hQ₀L
   set Q := Q₀ ⊔ zpowers t with hQdef
   have hQc : Nat.card Q = 2 ^ 11 := by
-    rw [hQdef, card_sup_eq_mul_of_le_centralizer_of_inf_eq_bot hzQ₀ hQ₀t, hQ₀c, Nat.card_zpowers,
+    rw [hQdef, card_sup_of_commute hzQ₀ hQ₀t, hQ₀c, Nat.card_zpowers,
       ht]
     norm_num
   have hQ : IsPGroup 2 Q := IsPGroup.of_card hQc
-  have htQ : t ∈ Q := mem_sup_right (mem_zpowers t)
+  have htQ : t ∈ Q := Subgroup.mem_sup_right (mem_zpowers t)
   have hQt : Q ≤ centralizer ({t} : Set G) := sup_le (hQ₀L.trans hLt)
     ((zpowers_le).2 (mem_centralizer_singleton_iff.2 rfl))
   have hQM : Q ≤ M := sup_le (hQ₀Nt.trans le_sup_left) le_sup_right
@@ -362,7 +367,7 @@ theorem false_of_fieldTypeAtNOne_of_inner
     Subgroup.centralizer_le_normalizer _ (hzQ₀ (mem_zpowers t))
   have hQL : ∀ x ∈ Q, x ∈ L → x ∈ Q₀ := by
     intro x hxQ hxL
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htNQ₀ hxQ with h | h
+    rcases diag_mem_sup_zpowers ht2 htNQ₀ hxQ with h | h
     · exact h
     · exfalso
       apply htL
@@ -379,28 +384,28 @@ theorem false_of_fieldTypeAtNOne_of_inner
       intro q
       constructor
       · intro hq
-        exact hQL _ ((mem_normalizer_iff.1 hlN q).1 (mem_sup_left hq))
+        exact hQL _ ((mem_normalizer_iff.1 hlN q).1 (Subgroup.mem_sup_left hq))
           (mul_mem (mul_mem hl (hQ₀L hq)) (inv_mem hl))
       · intro hq
-        have hqQ : q ∈ Q := (mem_normalizer_iff.1 hlN q).2 (mem_sup_left hq)
+        have hqQ : q ∈ Q := (mem_normalizer_iff.1 hlN q).2 (Subgroup.mem_sup_left hq)
         have hqL : q ∈ L := by
           have h1 : l⁻¹ * (l * q * l⁻¹) * l = q := by group
           rw [← h1]
           exact mul_mem (mul_mem (inv_mem hl) (hQ₀L hq)) hl
         exact hQL q hqQ hqL
     have htNQ : t ∈ normalizer (Q : Set G) := le_normalizer htQ
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htNL (hle hyC) with h | h
-    · exact hQM (mem_sup_left (hlNQ y h hyN))
-    · have h1 := hQM (mem_sup_left (hlNQ _ h (mul_mem hyN htNQ)))
+    rcases diag_mem_sup_zpowers ht2 htNL (hle hyC) with h | h
+    · exact hQM (Subgroup.mem_sup_left (hlNQ y h hyN))
+    · have h1 := hQM (Subgroup.mem_sup_left (hlNQ _ h (mul_mem hyN htNQ)))
       have h2 : y = y * t * t⁻¹ := by group
       rw [h2]
-      exact mul_mem h1 (inv_mem (mem_sup_right (mem_zpowers t)))
+      exact mul_mem h1 (inv_mem (Subgroup.mem_sup_right (mem_zpowers t)))
   have hG2 : 2 < Nat.card G := by
     have h1 := Subgroup.card_le_card_group L
     rw [Nat.card_congr e.toEquiv, card_projectiveSL_five_of_card_two hK] at h1
     omega
   exact false_of_simple_of_fusion_control hG2
-    (relIndex_sup_zpowers_eq_two_of_not_mem htNt htNNt ht2) (mem_sup_right (mem_zpowers t)) htNt
+    (relIndex_sup_zpowers_eq_two_of_not_mem htNt htNNt ht2) (Subgroup.mem_sup_right (mem_zpowers t)) htNt
     ht hconj htQ hQ hQt hQM hQmax hfus hNQ
 
 end Inner

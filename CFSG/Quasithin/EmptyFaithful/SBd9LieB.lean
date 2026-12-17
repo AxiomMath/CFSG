@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd9LieA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,17 +14,6 @@ open scoped commutatorElement
 section Model
 
 variable {G : Type} [Group G] {K : Type} [Field K]
-
-theorem mem_centerOf_iff {L : Subgroup G} {x : ↥L} :
-    (x : G) ∈ centerOf L ↔ x ∈ Subgroup.center ↥L := by
-  constructor
-  · rintro ⟨-, hx⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx g g.2)
-  · intro hx
-    refine ⟨x.2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨h, hh⟩)
 
 structure IsBorelModel (L Q : Subgroup G) (ρ : ↥L →* projectiveSL 3 K) : Prop where
   surj : Function.Surjective ρ
@@ -51,12 +41,12 @@ theorem IsBorelModel.mem_normalizer_iff [Finite G] (h : IsBorelModel L Q ρ)
   · intro hx
     rw [← h.map_eq] at hx
     have h1 := SzN2.mem_normalizer_of_ker_le ρ hker hx
-    have h2 := (A312.mem_normalizer_map_subtype_iff L (Q.subgroupOf L) x).mp h1
+    have h2 := (mem_normalizer_subtype_iff L (Q.subgroupOf L) x).mp h1
     rwa [Subgroup.map_subgroupOf_eq_of_le hQ.1] at h2
   · intro hx
     rw [← h.map_eq]
     refine SzN2.map_mem_normalizer_map ρ h.surj hker ?_
-    rw [A312.mem_normalizer_map_subtype_iff L (Q.subgroupOf L) x,
+    rw [mem_normalizer_subtype_iff L (Q.subgroupOf L) x,
       Subgroup.map_subgroupOf_eq_of_le hQ.1]
     exact hx
 
@@ -73,7 +63,7 @@ theorem IsBorelModel.mem_centralizer (h : IsBorelModel L Q ρ) {x : G} (hxL : x 
 
 theorem IsBorelModel.eq_one_iff (h : IsBorelModel L Q ρ) (x : ↥L) :
     ρ x = 1 ↔ (x : G) ∈ centerOf L := by
-  rw [mem_centerOf_iff, ← h.ker_eq, MonoidHom.mem_ker]
+  rw [C35Pf.mem_centerOf_iff, ← h.ker_eq, MonoidHom.mem_ker]
 
 theorem IsBorelModel.center_le [Finite G] (h : IsBorelModel L Q ρ) (hQ : IsSylowTwoOf Q L) :
     centerOf L ≤ Q := by

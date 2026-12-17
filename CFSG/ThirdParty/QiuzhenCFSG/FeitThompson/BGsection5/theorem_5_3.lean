@@ -34,17 +34,6 @@ public theorem CFSG.groupRank_le_one_of_isCyclic
     rcases hn with ⟨q, hq, hnq⟩
     exact hnq.trans (hprimeRank_le_one q hq)
 
-public theorem CFSG.generatorRank_le_natCard
-    (G : Type*) [Group G] [Finite G] :
-    generatorRank G ≤ Nat.card G := by
-  let : Fintype G := Fintype.ofFinite G
-  obtain ⟨S, hS_card, _hS_top⟩ := Group.rank_spec G
-  calc
-    generatorRank G = Group.rank G := generatorRank_eq_group_rank G
-    _ = S.card := by rw [← hS_card]
-    _ ≤ Fintype.card G := by simpa using Finset.card_le_univ S
-    _ = Nat.card G := by simp [Nat.card_eq_fintype_card]
-
 public theorem CFSG.primeRank_le_natCard
     {p : ℕ} (G : Type*) [Group G] [Finite G] :
     primeRank p G ≤ Nat.card G := by
@@ -53,7 +42,7 @@ public theorem CFSG.primeRank_le_natCard
   · exact ⟨0, ⊥, IsPGroup.of_bot (p := p) (G := G), inferInstance, Nat.zero_le _⟩
   · intro n hn
     rcases hn with ⟨A, _hApA, _hAcomm, hnA⟩
-    exact hnA.trans <| (generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
+    exact hnA.trans <| (CFSG.generatorRank_le_natCard_local A).trans (Subgroup.card_le_card_group A)
 
 private theorem CFSG.primeRank_top_subgroup_eq
     (q : ℕ) (G : Type*) [Group G] [Finite G] :
@@ -84,7 +73,7 @@ private theorem CFSG.primeRank_top_subgroup_eq
       · refine ⟨Nat.card G, ?_⟩
         intro m hm
         rcases hm with ⟨B, _hBp, _hBcomm, hmB⟩
-        exact hmB.trans <| (generatorRank_le_natCard B).trans (Subgroup.card_le_card_group B)
+        exact hmB.trans <| (CFSG.generatorRank_le_natCard_local B).trans (Subgroup.card_le_card_group B)
       · exact ⟨Amap, hAmap_p, hAmap_comm, by simpa [hgen_eq] using hnA⟩
   · refine csSup_le ?_ ?_
     · exact ⟨0, ⊥, IsPGroup.of_bot (p := q) (G := G), inferInstance, Nat.zero_le _⟩
@@ -107,7 +96,7 @@ private theorem CFSG.primeRank_top_subgroup_eq
       · refine ⟨Nat.card (⊤ : Subgroup G), ?_⟩
         intro m hm
         rcases hm with ⟨B, _hBp, _hBcomm, hmB⟩
-        exact hmB.trans <| (generatorRank_le_natCard B).trans (Subgroup.card_le_card_group B)
+        exact hmB.trans <| (CFSG.generatorRank_le_natCard_local B).trans (Subgroup.card_le_card_group B)
       · exact ⟨Atop, hAtop_p, hAtop_comm, by simpa [hgen_eq] using hnA⟩
 
 public theorem CFSG.groupRank_top_subgroup_eq
@@ -128,14 +117,14 @@ public theorem CFSG.groupRank_at_least_three_of_elementaryAbelian_subgroup_card_
     {B : Subgroup G} [IsElementaryAbelian p B] (hBcard : Nat.card B = p ^ 3) :
     3 ≤ groupRank G := by
   have hBgrank : 3 ≤ generatorRank B :=
-    generatorRank_at_least_three_of_elementaryAbelian_card_p3 (p := p) (A := B) hBcard
+    CFSG.generatorRank_at_least_three_of_elementaryAbelian_card_p3_for_415 (p := p) (A := B) hBcard
   have hBprimeRank : 3 ≤ primeRank p G := by
     rw [primeRank]
     refine le_csSup ?_ ?_
     · refine ⟨Nat.card G, ?_⟩
       intro n hn
       rcases hn with ⟨A, _hApA, _hAcomm, hnA⟩
-      exact hnA.trans <| (generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
+      exact hnA.trans <| (CFSG.generatorRank_le_natCard_local A).trans (Subgroup.card_le_card_group A)
     · exact ⟨B, IsElementaryAbelian.isPGroup p B, inferInstance, hBgrank⟩
   rw [groupRank]
   refine le_csSup ?_ ?_
@@ -144,20 +133,6 @@ public theorem CFSG.groupRank_at_least_three_of_elementaryAbelian_subgroup_card_
     rcases hn with ⟨q, _hq, hnq⟩
     exact hnq.trans (primeRank_le_natCard (p := q) G)
   · exact ⟨p, Fact.out, hBprimeRank⟩
-
-public theorem CFSG.isElementaryAbelian_of_prime_card_isCyclic
-    {p : ℕ} [Fact p.Prime]
-    {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    (hcard : Nat.card G = p) :
-    IsElementaryAbelian p G := by
-  let : CommGroup G := IsCyclic.commGroup
-  refine
-    { toIsMulCommutative := { is_comm := ⟨mul_comm⟩ }
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  exact orderOf_dvd_iff_pow_eq_one.mp <| by
-    simpa [hcard] using (orderOf_dvd_natCard x)
 
 public theorem CFSG.isElementaryAbelian_top
     {p : ℕ} [Fact p.Prime]
@@ -290,7 +265,7 @@ public theorem CFSG.narrow_witness_centralizer_not_cyclic
     exact hZ_le_center.trans (Subgroup.center_le_centralizer (R₀ : Set R))
   let ZC : Subgroup C := Z.subgroupOf C
   have hZC_card : Nat.card ZC = p := by
-    rw [natCard_subgroupOf_eq Z C hZ_le_C, hZ_card]
+    rw [CFSG.rankThree_card_subgroupOf_eq Z C hZ_le_C, hZ_card]
   have hZC_pow : ∀ x : ZC, (x : C) ^ p = 1 := by
     intro x
     apply Subtype.ext
@@ -303,7 +278,7 @@ public theorem CFSG.narrow_witness_centralizer_not_cyclic
     simpa using hpowR
   let R₀C : Subgroup C := R₀.subgroupOf C
   have hR₀C_card : Nat.card R₀C = p := by
-    rw [natCard_subgroupOf_eq R₀ C hR₀_le_C, hR₀card]
+    rw [CFSG.rankThree_card_subgroupOf_eq R₀ C hR₀_le_C, hR₀card]
   have hR₀C_pow : ∀ x : R₀C, (x : C) ^ p = 1 := by
     intro x
     apply Subtype.ext
@@ -397,7 +372,7 @@ private theorem CFSG.narrow_forward_exists_rank_two_maximal
         isComplement'_of_disjoint_sup_eq_top_of_normal
           (R₀.subgroupOf C) (R₁.subgroupOf C) hdisjC hsupC
       have hcard_R₀sub : Nat.card (R₀.subgroupOf C) = p := by
-        rw [natCard_subgroupOf_eq R₀ C hR₀_le_C, hR₀card]
+        rw [CFSG.rankThree_card_subgroupOf_eq R₀ C hR₀_le_C, hR₀card]
       rw [← Subgroup.index_eq_card, hcomp.index_eq_card, hcard_R₀sub]
   let E : Subgroup R := omega₁ (G := C) (p := p) |>.map C.subtype
   have hEcard : Nat.card E = p ^ 2 := by
@@ -485,7 +460,7 @@ public theorem CFSG.omega1Z_isElementaryAbelian
   let Ωc : Subgroup (Subgroup.center R) := omega₁ (G := Subgroup.center R) (p := p)
   have hΩcelem : IsElementaryAbelian p Ωc := by
     let : IsMulCommutative (Subgroup.center R) := inferInstance
-    simpa [Ωc] using omega1_isElementaryAbelian_of_commutative (p := p) (Subgroup.center R)
+    simpa [Ωc] using IsElementaryAbelian.omega₁_of_isMulCommutative (p := p) (Subgroup.center R)
   let : IsElementaryAbelian p Ωc := hΩcelem
   refine
     { toIsMulCommutative := by
@@ -549,7 +524,7 @@ public theorem CFSG.omega1Z_le_of_rank_two_maximal
   have hEcentZ : E ≤ Subgroup.centralizer (Z : Set R) := by
     exact (Subgroup.le_centralizer_iff).mp hZcentE
   have hZEelem : IsElementaryAbelian p ↥(Z ⊔ E : Subgroup R) := by
-    exact isElementaryAbelian_sup_of_le_centralizer' (p := p) (E := Z) (C := E) hEcentZ
+    exact CFSG.isElementaryAbelian_sup_of_le_centralizer_local (p := p) (E := Z) (C := E) hEcentZ
   have hEZ_eq : E = Z ⊔ E := by
     exact hEmax' (Z ⊔ E : Subgroup R) le_sup_right hZEelem
   intro z hz
@@ -645,8 +620,8 @@ public theorem CFSG.exists_order_p_subgroup_of_rank_two_maximal_not_le
       simpa using hmul
   have hsup_card : Nat.card (Ω₁Z p R ⊔ S : Subgroup R) = p ^ 2 := by
     have hmul := hcomp.card_mul_card
-    rw [natCard_subgroupOf_eq (Ω₁Z p R) (Ω₁Z p R ⊔ S) le_sup_left,
-      natCard_subgroupOf_eq S (Ω₁Z p R ⊔ S) le_sup_right, hZcard, hScard] at hmul
+    rw [CFSG.rankThree_card_subgroupOf_eq (Ω₁Z p R) (Ω₁Z p R ⊔ S) le_sup_left,
+      CFSG.rankThree_card_subgroupOf_eq S (Ω₁Z p R ⊔ S) le_sup_right, hZcard, hScard] at hmul
     simpa [pow_two] using hmul.symm
   have hsup_card_ge : Nat.card E ≤ Nat.card (Ω₁Z p R ⊔ S : Subgroup R) := by
     rw [hEcard, hsup_card]
@@ -688,7 +663,7 @@ public theorem CFSG.groupRank_centralizer_le_two_of_rank_two_maximal
     simpa [C] using hC_rank'
   let Esub : Subgroup C := E.subgroupOf C
   have hEsub_card : Nat.card Esub = p ^ 2 := by
-    rw [natCard_subgroupOf_eq E C hE_le_C, hEcard]
+    rw [CFSG.rankThree_card_subgroupOf_eq E C hE_le_C, hEcard]
   have hEsub_elem : IsElementaryAbelian p Esub :=
     IsElementaryAbelian.subgroupOf (p := p) hE_le_C
   let : IsElementaryAbelian p Esub := hEsub_elem
@@ -838,7 +813,7 @@ private theorem CFSG.rank_two_maximal_implies_narrow
     have hDelem : IsElementaryAbelian p D := by
       let : IsElementaryAbelian p S := hSelem
       let : IsElementaryAbelian p Umap := hUmap_elem
-      exact isElementaryAbelian_sup_of_le_centralizer' (p := p) (E := S) (C := Umap) hUmap_le_C
+      exact CFSG.isElementaryAbelian_sup_of_le_centralizer_local (p := p) (E := S) (C := Umap) hUmap_le_C
     have hD_le_C : D ≤ C := sup_le hS_le_C hUmap_le_C
     have hDcard : Nat.card D = p ^ 3 := by
       let : IsElementaryAbelian p D := hDelem
@@ -857,12 +832,12 @@ private theorem CFSG.rank_two_maximal_implies_narrow
         isComplement'_of_disjoint_sup_eq_top_of_normal (S.subgroupOf D) (Umap.subgroupOf D)
           hdisj_sub hsup_sub
       have hmul := hcompDU.card_mul_card
-      rw [natCard_subgroupOf_eq S D le_sup_left,
-        natCard_subgroupOf_eq Umap D le_sup_right, hScard, hUmap_card] at hmul
+      rw [CFSG.rankThree_card_subgroupOf_eq S D le_sup_left,
+        CFSG.rankThree_card_subgroupOf_eq Umap D le_sup_right, hScard, hUmap_card] at hmul
       simpa [pow_succ', Nat.mul_assoc] using hmul.symm
     let Dsub : Subgroup C := D.subgroupOf C
     have hDsub_card : Nat.card Dsub = p ^ 3 := by
-      rw [natCard_subgroupOf_eq D C hD_le_C, hDcard]
+      rw [CFSG.rankThree_card_subgroupOf_eq D C hD_le_C, hDcard]
     have hDsub_elem : IsElementaryAbelian p Dsub :=
       IsElementaryAbelian.subgroupOf (p := p) hD_le_C
     let : IsElementaryAbelian p Dsub := hDsub_elem

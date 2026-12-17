@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GL83PartI.I_33
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.HardMathSupport.Solomon.Coordinator.Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_hyperplane_commutator_ne {B S : Subgroup G} (hB : IsElemAbelian 3
     have hAB : A ≤ B := hA.1
     have hcard : Nat.card A = 3 ^ 3 :=
       CFSG.LocalAnalysis.GLTheoremB.card_eq_of_index_eq hp3 hAB hA.2 hBcard
-    have h0 := hcon A ⟨hAB, isElemAbelian_mono hB hAB, hcard⟩
+    have h0 := hcon A ⟨hAB, LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB hAB, hcard⟩
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h0
     exact h0
   apply hne
@@ -47,7 +48,7 @@ theorem commutator_double_of_two_three {B C : Subgroup G} (hB : IsElemAbelian 3 
     (hC2 : IsPGroup 2 C) (hBC : B ≤ Subgroup.normalizer (C : Set G)) :
     ⁅⁅C, B⁆, B⁆ = ⁅C, B⁆ := by
   obtain ⟨n, hn⟩ := hC2.exists_card_eq
-  obtain ⟨m, hm⟩ := (GL83.isPGroup_of_isElemAbelian hB).exists_card_eq
+  obtain ⟨m, hm⟩ := (IsElemAbelian.isPGroup hB).exists_card_eq
   have hcop : Nat.Coprime (Nat.card B) (Nat.card C) := by
     rw [hn, hm]
     exact Nat.Coprime.pow _ _ (by norm_num)

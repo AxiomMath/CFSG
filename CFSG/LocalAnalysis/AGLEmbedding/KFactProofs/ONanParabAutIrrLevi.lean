@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeAbstract
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrFrattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -74,7 +75,7 @@ theorem borelLike_facts {J S T : Subgroup G} (hS2 : IsPGroup 2 S) (hSJ : S ≤ J
   set P := perfectJoin J with hP
   have hJP : J ≤ Subgroup.normalizer (P : Set G) := le_normalizer_perfectJoin J
   have hT' : T ≤ Subgroup.normalizer ((P ⊔ S : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_sup (hJP (hTJ ht)) (hTS ht)
+    i183_mem_normalizer_sup (hJP (hTJ ht)) (hTS ht)
   have hS' : S ≤ Subgroup.normalizer ((P ⊔ S : Subgroup G) : Set G) := fun s hs =>
     Subgroup.le_normalizer (Subgroup.mem_sup_right hs)
   have hP' : P ≤ Subgroup.normalizer ((P ⊔ S : Subgroup G) : Set G) := fun w hw =>

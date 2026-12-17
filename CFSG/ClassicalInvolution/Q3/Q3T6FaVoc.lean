@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.UMember
 public import CFSG.ClassicalInvolution.Q3.Q3T6LinEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,14 +42,14 @@ theorem ne_one (h : IsSectionMemberU t Y K z) : z ≠ 1 := by
   exact absurd h2 (by norm_num)
 
 theorem central (h : IsSectionMemberU t Y K z) {k : G} (hk : k ∈ K) : k * z = z * k :=
-  Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hk).1
+  Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hk).1
 
 theorem restrict (h : IsSectionMemberU t Y K z) {H : Subgroup G} (hHY : H ≤ Y) (hKH : K ≤ H) :
     IsSectionMemberU t H K z :=
   { h with
     le := hKH
     subnormal := by
-      have h1 := isSubnormal_inf h.subnormal H
+      have h1 := IsSubnormal.inf h.subnormal H
       rwa [inf_eq_left.mpr hKH, inf_assoc, inf_eq_right.mpr hHY] at h1 }
 
 theorem conj (h : IsSectionMemberU t Y K z) {n : G} (hn : n ∈ Y) :
@@ -55,14 +58,14 @@ theorem conj (h : IsSectionMemberU t Y K z) {n : G} (hn : n ∈ Y) :
   le := by
     have := conjSub_mono (n := n) h.le
     rwa [conjSub_eq_self_of_mem hn] at this
-  orderOf_eq_two := by rw [orderOf_conj_eq]; exact h.orderOf_eq_two
+  orderOf_eq_two := by rw [Monster.GMS.orderOf_conj_aux]; exact h.orderOf_eq_two
   mem := conj_mem_conjSub h.mem
   subnormal := by
     have h1 := isSubnormal_map_conj h.subnormal n
     have h2 : (Subgroup.centralizer ({z} : Set G) ⊓ Y).map (MulAut.conj n).toMonoidHom =
         Subgroup.centralizer ({n * z * n⁻¹} : Set G) ⊓ Y := by
       rw [Subgroup.map_inf_eq _ _ (MulAut.conj n).toMonoidHom (MulAut.conj n).injective,
-        map_conj_centralizer_singleton]
+        map_conj_cen]
       show _ ⊓ conjSub n Y = _
       rw [conjSub_eq_self_of_mem hn]
     exact h2 ▸ h1
@@ -92,7 +95,7 @@ theorem toIn (h : IsSectionMemberU t Y K z) : ∃ hz : z ∈ Y, IsClassicalMembe
             Set.mem_singleton_iff, forall_eq]
           exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
         rw [← h2]
-        exact isSubnormal_subgroupOf h.subnormal Y
+        exact ComponentClassification.LBalance.subnormal_subgroupOf h.subnormal Y
       witness := MemberType.Witness.of_mulEquiv e.symm h.witness
       perfect := fun hns => by
         have := h.perfect hns
@@ -115,7 +118,7 @@ theorem isSectionMemberU_of_isClassicalMemberU {t : MemberType} {K : Subgroup G}
   orderOf_eq_two := h.orderOf_eq_two
   mem := h.mem
   subnormal := by
-    have := isSubnormal_inf h.subnormal Y
+    have := IsSubnormal.inf h.subnormal Y
     rwa [inf_eq_left.mpr hKY] at this
   witness := h.witness
   perfect := h.perfect
@@ -124,7 +127,7 @@ theorem isSectionMemberU_self {t : MemberType} {J : Subgroup G} {v : G}
     (h : IsClassicalMemberU t J v) :
     IsSectionMemberU t (Subgroup.centralizer ({v} : Set G)) J v where
   admissible := h.admissible
-  le := isSubnormal_le h.subnormal
+  le := IsSubnormal.le h.subnormal
   orderOf_eq_two := h.orderOf_eq_two
   mem := h.mem
   subnormal := by rw [inf_idem]; exact h.subnormal
@@ -135,14 +138,6 @@ end SectionMember
 
 section Noncomm
 
-theorem Fa.sl2_not_comm (F : Type) [Field F] : ¬ ∀ a b : SL(2, F), a * b = b * a := by
-  intro h
-  let a : SL(2, F) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
-  let b : SL(2, F) := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
-  have h1 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 0) (h a b)
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at h1
-  simp [a, b, Matrix.mul_apply, Fin.sum_univ_two] at h1
-
 variable {p f : ℕ} {Y : Type} [Group Y] {L : Subgroup Y} {z : Y}
 
 theorem exists_noncomm_of_sl2 (h : IsClassicalMemberU (.sl2 p f) L z) :
@@ -151,7 +146,7 @@ theorem exists_noncomm_of_sl2 (h : IsClassicalMemberU (.sl2 p f) L z) :
   push Not at hcon
   obtain ⟨hp, ⟨e⟩⟩ := h.witness
   have := hp
-  refine Fa.sl2_not_comm (GaloisField p f) fun a b => ?_
+  refine sl2_not_comm (GaloisField p f) fun a b => ?_
   obtain ⟨a', ha'⟩ := QuotientGroup.mk'_surjective (classicalInvolutionOddCore L) (e.symm a)
   obtain ⟨b', hb'⟩ := QuotientGroup.mk'_surjective (classicalInvolutionOddCore L) (e.symm b)
   apply e.symm.injective
@@ -168,16 +163,6 @@ end Noncomm
 
 section Transport
 
-theorem Fa.map_centralizer_singleton {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (z : Y) :
-    (Subgroup.centralizer ({z} : Set Y)).map e.toMonoidHom =
-      Subgroup.centralizer ({e z} : Set Y') := by
-  ext x'
-  obtain ⟨x, rfl⟩ := e.surjective x'
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  simp only [Set.mem_singleton_iff, forall_eq]
-  rw [← map_mul, ← map_mul, e.injective.eq_iff]
-
 theorem isClassicalMemberU_map_mulEquiv {t : MemberType} {Y Y' : Type} [Group Y] [Group Y']
     (e : Y ≃* Y') {L : Subgroup Y} {z : Y} (h : IsClassicalMemberU t L z) :
     IsClassicalMemberU t (L.map e.toMonoidHom) (e z) where
@@ -185,7 +170,7 @@ theorem isClassicalMemberU_map_mulEquiv {t : MemberType} {Y Y' : Type} [Group Y]
   orderOf_eq_two := by rw [MulEquiv.orderOf_eq]; exact h.orderOf_eq_two
   mem := Subgroup.mem_map_of_mem _ h.mem
   subnormal := by
-    rw [← Fa.map_centralizer_singleton e z]
+    rw [← lmap_centralizer e z]
     exact isSubnormal_map_mulEquiv e h.subnormal
   witness := by
     let eL : L ≃* L.map e.toMonoidHom := L.equivMapOfInjective e.toMonoidHom e.injective
@@ -216,7 +201,7 @@ theorem not_isPerfect_of_isClassicalMemberU_three (h : IsClassicalMemberU (.sl2 
   obtain ⟨hp, ⟨e⟩⟩ := h.witness
   have := hp
   exact Fa.false_of_perfect_quotient
-    (by rw [natCard_galoisField_eq (p := p) (f := f) h.admissible.2.2]; exact h3)
+    (by rw [ComponentClassification.TBLit.L34P.card_galoisField (p := p) (n := f) h.admissible.2.2]; exact h3)
     (classicalInvolutionOddCore L) e
 
 theorem Fa.false_of_isClassicalMember [Fact p.Prime] (h3 : p ^ f = 3)
@@ -225,7 +210,7 @@ theorem Fa.false_of_isClassicalMember [Fact p.Prime] (h3 : p ^ f = 3)
   have := h.perfect
   obtain ⟨e⟩ := h.nonempty_equiv
   exact Fa.false_of_perfect_quotient
-    (by rw [natCard_galoisField_eq (p := p) (f := f) hf]; exact h3)
+    (by rw [ComponentClassification.TBLit.L34P.card_galoisField (p := p) (n := f) hf]; exact h3)
     (classicalInvolutionOddCore L) e
 
 theorem Fa.eq_empty_of_forall_isClassicalMember [Fact p.Prime] (h3 : p ^ f = 3)

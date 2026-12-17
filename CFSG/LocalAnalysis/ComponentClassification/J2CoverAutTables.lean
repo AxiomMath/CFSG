@@ -68,7 +68,9 @@ theorem levelTables_eq {Q : RawSchreierDatum n} {O S : Array (Array ℕ)} {base 
         (List.range (lev n S base i).pts.size).map (levPts Q S base i) := by
       rw [SchreierOrbitState.keys, hA.orbitSearch_eq hF i.2]
       simp [List.map_map, Function.comp_def]
-    rw [levelTransversals, hkeys, List.map_map, List.map_map]
+    rw [levelTransversals]
+    dsimp only
+    rw [hkeys, List.map_map, List.map_map]
     refine List.map_congr_left fun k hk => ?_
     have hk' : k < (lev n S base i).pts.size := List.mem_range.1 hk
     simp only [Function.comp_apply]

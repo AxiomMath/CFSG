@@ -55,7 +55,7 @@ theorem u81_inner_mem {S F : Subgroup Q} {r : ℕ} [Fact r.Prime]
     (sup_le hP.le (zpowers_le.2 hxF)) (hP.isPGroup.to_sup_of_normal_left' hxp hxN)
   refine ⟨x, ?_, hconj⟩
   rw [← heq]
-  exact mem_sup_right (mem_zpowers x)
+  exact Subgroup.mem_sup_right (mem_zpowers x)
 
 theorem u81_card_eq_of_isSylowOf {P F : Subgroup Q} {r : ℕ} [Fact r.Prime]
     (hP : CFSG.ABGLocalTools.IsSylowOf r P F) (h1 : r ∣ Nat.card F) (h2 : ¬ r ^ 2 ∣ Nat.card F) :
@@ -207,12 +207,12 @@ theorem u81_comm (u : U4X D L K n)
     have a01 : Commute x₀ y₁ := hcomm x₀ hx₀.2 y₁ hy₁.2
     have a10 : Commute x₁ y₀ := (hcomm y₀ hy₀.2 x₁ hx₁.2).symm
     have a11 : Commute x₁ y₁ := h₁.comm hx₁ hy₁
-    have a20 : Commute c y₀ := (hC (mem_sup_left hy₀.2) hc.2).symm
-    have a21 : Commute c y₁ := (hC (mem_sup_right hy₁.2) hc.2).symm
+    have a20 : Commute c y₀ := (hC (Subgroup.mem_sup_left hy₀.2) hc.2).symm
+    have a21 : Commute c y₁ := (hC (Subgroup.mem_sup_right hy₁.2) hc.2).symm
     have a22 : Commute c d :=
       congrArg Subtype.val (mul_comm' (⟨c, hc⟩ : ↥(barImage D.M R ⊓ centralizer _)) ⟨d, hd⟩)
-    exact (((a00.mul_right a01).mul_right (hC (mem_sup_left hx₀.2) hd.2)).mul_left
-      ((a10.mul_right a11).mul_right (hC (mem_sup_right hx₁.2) hd.2))).mul_left
+    exact (((a00.mul_right a01).mul_right (hC (Subgroup.mem_sup_left hx₀.2) hd.2)).mul_left
+      ((a10.mul_right a11).mul_right (hC (Subgroup.mem_sup_right hx₁.2) hd.2))).mul_left
       ((a20.mul_right a21).mul_right a22)
   intro x hx y hy
   have hxM := hR.le hx

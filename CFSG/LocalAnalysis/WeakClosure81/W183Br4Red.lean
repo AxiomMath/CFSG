@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br4NS
 public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftSectionRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -47,8 +48,8 @@ theorem br4_exists_cover {X S : Type} [Group X] [Finite X] [Group S] {A₁ A₂ 
       intro s _
       obtain ⟨z, rfl⟩ := hθY s
       have hz : z ∈ K ⊔ M := by rw [sup_comm, hsup]; trivial
-      obtain ⟨k, hk, m, hm, rfl⟩ := CFSG.QuasithinUnique.Setup.Layer.mem_sup_mul (A := M)
-        (L := K) (by rw [Subgroup.normalizer_eq_top_iff.2 hKn]; exact le_top) hz
+      obtain ⟨k, hk, m, hm, rfl⟩ := CFSG.exists_mul_of_sup (H := M)
+        (N := K) (by rw [Subgroup.normalizer_eq_top_iff.2 hKn]; exact le_top) hz
       refine ⟨m, hm, ?_⟩
       rw [map_mul, show θY k = 1 from hk, one_mul]
     have hM' : (M.map Y.subtype).map θ = ⊤ := by

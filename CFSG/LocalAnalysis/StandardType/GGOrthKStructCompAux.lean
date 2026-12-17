@@ -119,7 +119,7 @@ theorem okComp_minpoly_dvd (N : ℕ) (A : GL (Fin N) F2)
   have hgl : ((glA A : LinearMap.GeneralLinearGroup F2 (Fin N → F2)) :
       Module.End F2 (Fin N → F2)) = Matrix.toLin' (A : Matrix (Fin N) (Fin N) F2) := rfl
   have hzero : aeval (glA A : Module.End F2 (Fin N → F2)) (X ^ 3 - C (1 : F2)) = 0 := by
-    rw [map_sub, map_pow, aeval_X, aeval_C, hgl, ← Matrix.toLin'_pow,
+    rw [map_sub, map_pow, aeval_X, aeval_C, hgl, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow,
       ← Units.val_pow_eq_pow_val, hA]
     ext v i
     by_cases hi : i = v <;> simp [Matrix.GeneralLinearGroup.scalar, hi]
@@ -302,12 +302,13 @@ theorem okComp_main (hRig : GGLabelRigidInput) {n : ℕ}
   have htoLin : Matrix.toLin' ((t : Matrix (Fin N) (Fin N) F2) ^ 2 +
       (t : Matrix (Fin N) (Fin N) F2) + 1) =
       (aeval (glA A : Module.End F2 (Fin N → F2)) (X ^ 2 + X + 1 : F2[X])) := by
-    rw [map_add, map_add, Matrix.toLin'_pow, Matrix.toLin'_one]
+    rw [map_add, map_add, Matrix.toLin'_apply' ((t : Matrix (Fin N) (Fin N) F2) ^ 2), Matrix.mulVecLin_pow,
+      Matrix.toLin'_apply' (1 : Matrix (Fin N) (Fin N) F2), Matrix.mulVecLin_one]
     have hcoe : Matrix.toLin' (t : Matrix (Fin N) (Fin N) F2) =
         (glA A : Module.End F2 (Fin N → F2)) := by
       rw [show A = Matrix.SpecialLinearGroup.toGL t from rfl]
       rfl
-    rw [hcoe]
+    rw [← Matrix.toLin'_apply', hcoe]
     simp only [map_add, map_pow, aeval_X, map_one]
     rw [show LinearMap.id = (1 : Module.End F2 (Fin N → F2)) from rfl]
   change Module.finrank F2 (LinearMap.ker (Matrix.toLin'

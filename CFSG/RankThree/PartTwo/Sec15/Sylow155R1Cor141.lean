@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Gagen155Y1Defs
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155Swap
 public import CFSG.RankThree.PartTwo.Sec4.Census.Open46
 public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -21,79 +22,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.LocalRank CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem conjNormal_eq_one_iff {Q : Type*} [Group Q] {N : Subgroup Q} [N.Normal] (x : Q) :
-    (MulAut.conjNormal x : MulAut ↥N) = 1 ↔ ∀ y ∈ N, x * y = y * x := by
-  constructor
-  · intro h y hy
-    have h1 : (MulAut.conjNormal x : MulAut ↥N) ⟨y, hy⟩ = ⟨y, hy⟩ := by rw [h]; rfl
-    have h2 := congrArg Subtype.val h1
-    simp only [MulAut.conjNormal_apply] at h2
-    exact mul_inv_eq_iff_eq_mul.mp h2
-  · intro h
-    refine MulEquiv.ext fun y => Subtype.ext ?_
-    rw [MulAut.conjNormal_apply, MulAut.one_apply, h y y.2, mul_inv_cancel_right]
-
-private theorem center_eq_bot_of_isComponent {Q : Type*} [Group Q] {Yc : Subgroup Q}
-    (hYc : CFSG.IsComponent Yc) (hs : IsSimpleGroup ↥Yc) : Subgroup.center ↥Yc = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥Yc) with h | h
-  · exact h
-  · exfalso
-    have : Nontrivial (↥Yc ⧸ Subgroup.center ↥Yc) := hYc.1.2.1.toNontrivial
-    obtain ⟨q, hq⟩ := exists_ne (1 : ↥Yc ⧸ Subgroup.center ↥Yc)
-    induction q using QuotientGroup.induction_on with
-    | H x => exact hq ((QuotientGroup.eq_one_iff x).mpr (h ▸ Subgroup.mem_top x))
-
-private theorem odd_orderOf_of_mem_pPrimeCoreOf_two {K : Subgroup G} {g : G}
-    (hg : g ∈ pPrimeCoreOf 2 K) : Odd (orderOf g) := by
-  obtain ⟨g₀, hg₀N, rfl⟩ := hg
-  have h1 : orderOf (K.subtype g₀) =
-      orderOf (⟨g₀, hg₀N⟩ : ↥(CFSG.pPrimeCore 2 ↥K)) := by
-    rw [Subgroup.orderOf_mk]
-    exact Subgroup.orderOf_coe g₀
-  rw [h1]
-  have hc : Nat.Coprime 2 (orderOf (⟨g₀, hg₀N⟩ : ↥(CFSG.pPrimeCore 2 ↥K))) :=
-    Nat.Coprime.coprime_dvd_right (orderOf_dvd_natCard _) CFSG.pPrimeCore_coprime_card
-  exact Nat.odd_iff.mpr (by
-    have := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp hc
-    omega)
-
-omit [Finite G] in
-private theorem centralizer_le_res1C (A L : Subgroup G) :
-    Subgroup.centralizer (A : Set G) ≤ Res1C A L := fun _x hx =>
-  Subgroup.mem_centralizer_iff.mpr fun b hb =>
-    Subgroup.mem_centralizer_iff.mp hx b (Subgroup.mem_inf.mp hb).1
-
-omit [Finite G] in
-private theorem conj_mem_pCoreOf {M : Subgroup G} {m v : G} (hm : m ∈ M)
-    (hv : v ∈ CFSG.Open.pCoreOf 2 M) : m * v * m⁻¹ ∈ CFSG.Open.pCoreOf 2 M :=
-  (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M hm) v).mp hv
-
-private theorem orderOf_res1_point {A : Subgroup G} {c : G} {L : Subgroup G}
-    {Yc : Subgroup (Res1Q A L)} (hS : Sec14Std G A c L) {c' : ↥(Res1C A L)}
-    (hc'Y : QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' ∈ Yc) (hc' : (c' : G) = c) :
-    orderOf (⟨_, hc'Y⟩ : ↥Yc) = 3 := by
-  have hN : ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 ↥(Res1C A L)) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
-  have hcmem := zpowers_mem_omegaA_iff.mp hS.zpowers_mem_omegaA
-  have hc3 : orderOf c = 3 := by
-    rw [← Nat.card_zpowers]
-    exact hcmem.2.1
-  have hcc : c ^ 3 = 1 := hc3 ▸ pow_orderOf_eq_one c
-  have hc'3 : c' ^ 3 = 1 := Subtype.ext (by simpa [hc'] using hcc)
-  have hy3 : (⟨_, hc'Y⟩ : ↥Yc) ^ 3 = 1 := by
-    apply Subtype.ext
-    show QuotientGroup.mk' _ c' ^ 3 = 1
-    rw [← map_pow, hc'3, map_one]
-  refine orderOf_eq_prime hy3 fun h => ?_
-  have h1 : QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' = 1 := congrArg Subtype.val h
-  have hcN : c' ∈ CFSG.pPrimeCore 3 ↥(Res1C A L) := (QuotientGroup.eq_one_iff c').mp h1
-  have hc'1 : c' = 1 :=
-    Sec4.eq_one_of_pow_prime_pow_eq_one Nat.prime_three hN hcN (a := 1) (by simpa using hc'3)
-  have hc1 : c = 1 := by rw [← hc', hc'1]; rfl
-  rw [hc1, orderOf_one] at hc3
-  omega
 
 theorem res1_eq_one_of_mem_of_centralizes (h1 : Sec4.Item4_1LargePrime)
     (h2 : Sec4.Item4_1ThreeCover) (h43 : Sec4.Item4_3) (hin : Sec4.Census.CoverInputs46)
@@ -118,21 +46,6 @@ theorem res1_eq_one_of_mem_of_centralizes (h1 : Sec4.Item4_1LargePrime)
     res1_eq_one_of_mem_pPrimeCoreOf h1 h2 h43 hin h143 hR hW h142 hC hhyp hcL hu huZ
       (by rwa [Subgroup.orderOf_coe]) ⟨u, huΘ, rfl⟩
   exact Subtype.ext hval
-
-omit [Finite G] in
-private theorem res1_comm_point {A L : Subgroup G} {c : G} (hcA : c ∈ A)
-    {c' x : ↥(Res1C A L)} (hc' : (c' : G) = c)
-    (hx : (x : G) ∈ Subgroup.centralizer (A : Set G)) :
-    QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) x *
-        QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' =
-      QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) c' *
-        QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(Res1C A L)) x := by
-  rw [← map_mul, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  show (x : G) * (c' : G) = (c' : G) * (x : G)
-  rw [hc']
-  exact (Subgroup.mem_centralizer_iff.mp hx c hcA).symm
 
 private theorem res1_eq_one_of_mem_layerOddPreimage (h1 : Sec4.Item4_1LargePrime)
     (h2 : Sec4.Item4_1ThreeCover) (h43 : Sec4.Item4_3) (hin : Sec4.Census.CoverInputs46)
@@ -196,7 +109,7 @@ theorem res1_eq_one_of_mem_pPrimeCoreOf_two (h1 : Sec4.Item4_1LargePrime)
     u = 1 :=
   res1_eq_one_of_mem_layerOddPreimage h1 h2 h43 hin h143 hR hW h142 hC hE h146 hRP hIX hY hsimple
     hEA (pPrimeCoreOf_two_le_layerOddPreimage _ hu)
-    (by rw [← Subgroup.orderOf_coe]; exact odd_orderOf_of_mem_pPrimeCoreOf_two hu) huY
+    (by rw [← Subgroup.orderOf_coe]; exact LU.Local.odd_orderOf_pPrimeCoreOf hu) huY
 
 theorem res1_layerOddPreimage_eq_of_autSolv (h1 : Sec4.Item4_1LargePrime)
     (h2 : Sec4.Item4_1ThreeCover) (h43 : Sec4.Item4_3) (hin : Sec4.Census.CoverInputs46)
@@ -244,7 +157,7 @@ theorem res1_layerOddPreimage_eq_of_autSolv (h1 : Sec4.Item4_1LargePrime)
     have h1 := res1_eq_one_of_mem_layerOddPreimage h1 h2 h43 hin h143 hR hW h142 hC hE h146 hRP
       hIX hY hsimple hEA (u := Subgroup.inclusion hEC x) x.2
       (by rw [orderOf_injective _ (Subgroup.inclusion_injective hEC)]; exact hodd)
-      ((conjNormal_eq_one_iff (π (Subgroup.inclusion hEC x))).mp hρ)
+      ((res1U3_conjNormal_eq_one_iff (π (Subgroup.inclusion hEC x))).mp hρ)
     exact Subgroup.inclusion_injective hEC (by rw [h1, map_one])
   exact layerOddPreimage_eq_of_isSolvable (isSolvable_of_ker_odd_eq_one φ hφrange hφker)
 
@@ -286,7 +199,7 @@ theorem res1_comm_of_autFix {A L : Subgroup G} {c : G} (hS : Sec14Std G A c L)
   have hWconj : ∀ m : ↥C, (m : G) ∈ M → ∀ q ∈ W, m * q * m⁻¹ ∈ W := by
     intro m hm q hq
     rw [hWdef, Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hq ⊢
-    exact ⟨by simpa using conj_mem_pCoreOf hm hq.1, (m * q * m⁻¹).2⟩
+    exact ⟨by simpa using Quasithin.H13.kzPCoreOfConj_kz3 hm hq.1, (m * q * m⁻¹).2⟩
   set Vh : Subgroup (MulAut ↥Yc) := (W.map π).map ρ with hVhdef
   set R₀ : Subgroup ↥Yc := Vh.comap MulAut.conj with hR₀def
   have hcy : MulAut.conj y = ρ (π c') := (MulAut.conjNormal_val (H := Yc) (h := y)).symm
@@ -310,7 +223,7 @@ theorem res1_comm_of_autFix {A L : Subgroup G} {c : G} (hS : Sec14Std G A c L)
       exact hy₀w z z.2
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hy₀1 (congrArg Subtype.val hmem)
-  have hcenter : Subgroup.center ↥Yc = ⊥ := center_eq_bot_of_isComponent hYcomp hsimple
+  have hcenter : Subgroup.center ↥Yc = ⊥ := LocalAnalysis.RankFourTheoremC.PEmpty.RankP.center_eq_bot_of_simple hYcomp hsimple
   have hW2 : IsPGroup 2 W :=
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_left).comap_subtype
   have hR₀2 : IsPGroup 2 R₀ := by
@@ -346,7 +259,7 @@ theorem res1_comm_of_autFix {A L : Subgroup G} {c : G} (hS : Sec14Std G A c L)
   intro x hx
   have hmem : ρ (π x) ∈ Xh := ⟨π x, ⟨x, Subgroup.mem_subgroupOf.mpr hx, rfl⟩, rfl⟩
   rw [hXbot, Subgroup.mem_bot] at hmem
-  exact (conjNormal_eq_one_iff (π x)).mp hmem
+  exact (res1U3_conjNormal_eq_one_iff (π x)).mp hmem
 
 theorem res1_pPrimeCoreOf_le_of_comm (h1 : Sec4.Item4_1LargePrime)
     (h2 : Sec4.Item4_1ThreeCover) (h43 : Sec4.Item4_3) (hin : Sec4.Census.CoverInputs46)
@@ -401,11 +314,11 @@ theorem res1_pPrimeCoreOf_le_of_comm (h1 : Sec4.Item4_1LargePrime)
       have e : o * x * o⁻¹ * x⁻¹ = o * (x * o⁻¹ * x⁻¹) := by group
       rw [e]
       exact O.mul_mem ho h1
-    have hρx : ρ (π x') = 1 := (conjNormal_eq_one_iff (π x')).mpr (hcomm x' hx)
+    have hρx : ρ (π x') = 1 := (res1U3_conjNormal_eq_one_iff (π x')).mpr (hcomm x' hx)
     have hρk : ρ (π (o' * x' * o'⁻¹ * x'⁻¹)) = 1 := by
       simp only [map_mul, map_inv, hρx, mul_one, inv_one, mul_inv_cancel]
     have hk1 := res1_eq_one_of_mem_pPrimeCoreOf_two h1 h2 h43 hin h143 hR hW h142 hC hE h146 hRP
-      hIX hY hsimple hEA hk ((conjNormal_eq_one_iff (π (o' * x' * o'⁻¹ * x'⁻¹))).mp hρk)
+      hIX hY hsimple hEA hk ((res1U3_conjNormal_eq_one_iff (π (o' * x' * o'⁻¹ * x'⁻¹))).mp hρk)
     have hk1' : o * x * o⁻¹ * x⁻¹ = 1 := congrArg Subtype.val hk1
     calc o * x = o * x * o⁻¹ * x⁻¹ * (x * o) := by group
       _ = x * o := by rw [hk1', one_mul]

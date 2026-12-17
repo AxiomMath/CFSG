@@ -5,6 +5,7 @@ public import CFSG.Monster.B.E6.StdF4FiberProd
 public import CFSG.Monster.B.TwoA.Amalgam.ExactOrderCore
 public import CFSG.Monster.B.TwoA.Amalgam.OrderThree
 public import CFSG.Monster.B.TwoA.Amalgam.OrderThreeTTCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -93,7 +94,7 @@ theorem ker_comp_cnStab
       (Subgroup.zpowers (clabelS u)).subgroupOf (cnGroup v w ⊓ vStab u) := by
   ext y
   simp only [MonoidHom.mem_ker, MonoidHom.comp_apply, hker, Subgroup.coe_inclusion,
-    Subgroup.mem_subgroupOf, mem_zpowers_subtype_iff, coe_clabelS]
+    Subgroup.mem_subgroupOf, mem_zpowers_sub, coe_clabelS]
 
 theorem natCard_cnStab_eq_range
     (hu : u ∈ cgraph.commonNeighbors v w) (ρ : vStab u →* GStar)

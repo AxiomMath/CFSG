@@ -29,11 +29,11 @@ theorem fourData_eq : fourData = true := by
   have hri := reps_img szOK' imgG kP imgOne kW
   obtain ⟨h1, h2⟩ := repsOK_of_img (cap := 400) (X := cosetOrderTables m11CentQ1 1 4)
     (by decide : centGens1.length = 4) imgG (fun j hj => allN_spec kP j hj)
-    (fun j hj => and_of_bAnd (allN_spec kC j hj))
+    (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC j hj))
     (by decide : (fourWords1.map (evalCodes centGens1)).length = M11H1R.CS.length)
     (fun i hi => hri i (lt_of_lt_of_eq hi (by decide))) kOff kPos cnt
     (fun j hj => allN_spec kR j hj)
-  have h3 := ord_all szOK' (reps := fourWords1.map (evalCodes centGens1)) (e := 4) (by decide)
+  have h3 := KernelLC.ExcGlue.ord_all szOK' (reps := fourWords1.map (evalCodes centGens1)) (e := 4) (by decide)
     (fun i hi => hri i hi) kO (by norm_num)
   unfold fourData fourCheck listTables
   rw [h1, h2, h3]

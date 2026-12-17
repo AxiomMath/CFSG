@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO10T
 public import CFSG.Quasithin.Vol2.Ch11SecO10R
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -33,7 +35,7 @@ theorem lt_card_autOn_L (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) :
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   rcases SecA.kind_cases h1102 h with ⟨K, _, _, hK, ⟨e⟩⟩ | ⟨K, _, _, hK, ⟨e⟩⟩ |
       ⟨K, _, _, hK, ⟨e⟩⟩
-  · rw [Nat.card_congr e.toEquiv, CFSG.BrauerLinearThree.card_SL_three, hK, mul_assoc]
+  · rw [Nat.card_congr e.toEquiv, card_SL_three_field, hK, mul_assoc]
     exact lt_mul_of_four_le hq (b := 2) (c := 3) le_rfl le_rfl
   · rw [Nat.card_congr e.toEquiv, LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp]
     have hI : Finset.Icc 1 2 = {1, 2} := by decide
@@ -144,6 +146,6 @@ theorem autOn_le_of_isMaxElemAbelian (hB42 : AsB42) (h1102 : Stmt11_0_2)
     exact Subgroup.one_mem _
   · obtain ⟨S, -, hTS, hsec, hB4⟩ := exists_b4Hyp h1102 h8 h hcV
     have hoff := isFFStarOffender_autOn h hTS hA hAV
-    exact (B6.le_ffJ hoff).trans (ffJ_eq_autOn hB42 h1102 h hTS hsec hB4 hA hAV).le
+    exact (B19.le_ffJ hoff).trans (ffJ_eq_autOn hB42 h1102 h hTS hsec hB4 hA hAV).le
 
 end CFSG.Quasithin.Vol2.Ch11.O10

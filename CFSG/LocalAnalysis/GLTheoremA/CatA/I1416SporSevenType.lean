@@ -6,6 +6,12 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrderDvd2520
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAutSylow
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporRows
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Recognition.CertF8
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -18,12 +24,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.GH74.KGroups CFSG.GH74.KGroups.L28 CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Quasithin
   CFSG.Blueprint
 
-
-theorem card_centralizer_conj' {Y : Type} [Group Y] [Finite Y] (g x : Y) :
-    Nat.card (Subgroup.centralizer ({g * x * g⁻¹} : Set Y)) =
-      Nat.card (Subgroup.centralizer ({x} : Set Y)) := by
-  rw [CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.centralizer_conj g x,
-    Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem card_mulAut_of_equiv_L28 {K : Type} [Group K]
     (e : K ≃* ↥CFSG.GH74.KGroups.L28.QP.originalSubgroup) : Nat.card (MulAut K) = 1512 := by
@@ -85,7 +85,7 @@ theorem chev_card_dvd_2520_cases (hb : CFSG.HardMathSupport.Solomon.Coordinator.
     · omega
     · omega
     · exact Or.inl (hn.trans h)
-    · exact (hns (CFSG.LocalAnalysis.GLTheoremA.KDSpor.isSolvable_of_card_eq Nat.prime_two
+    · exact (hns (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two
         Nat.prime_three (by norm_num) (a := 3) (b := 2) (by rw [hn, h]; norm_num))).elim
     · exact Or.inr (Or.inl (hn.trans h))
     · exact (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.lieOrderFormula_ne_360 d.2 h).elim
@@ -103,7 +103,7 @@ theorem chev_card_dvd_2520_cases (hb : CFSG.HardMathSupport.Solomon.Coordinator.
     | alternating n hn5 =>
       have hcn : Nat.card T = n.factorial / 2 :=
         (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+          (Vol2.Ch10.SecA.card_alt n (by omega))
       simp only [ambiguousChev] at hi
       rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
       · exact Or.inl (by rw [hcn]; decide)
@@ -120,7 +120,7 @@ theorem not_sq_seven_dvd_card_mulAut_of_chev
     {r : ℕ} (hC : IsChevSimple r T) (hd : Nat.card T ∣ 2520) :
     ¬ 7 ^ 2 ∣ Nat.card (MulAut T) := by
   rcases chev_card_dvd_2520_cases hb hnab hC hd with h | h | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩
-  · obtain ⟨fA⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h
+  · obtain ⟨fA⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h
     obtain ⟨e'⟩ := CFSG.GH74.KGroups.A5.equiv_of_alt fA
     rw [CFSG.GH74.KGroups.A5.card_mulAut e']
     norm_num

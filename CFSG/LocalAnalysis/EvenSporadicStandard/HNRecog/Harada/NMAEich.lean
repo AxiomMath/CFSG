@@ -14,12 +14,6 @@ variable {G : Type} [Group G] {ι : Elem2 6 →* G} {w u u' : V6} {x y : G}
 @[expose] def EichActs (ι : Elem2 6 →* G) (w : V6) (x : G) (u : V6) : Prop :=
   bil u w = 0 ∧ ∀ v : V6, x * coordElt ι v * x⁻¹ = coordElt ι (eichF w u v)
 
-private lemma coordElt_injective (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
-
 theorem EichActs.one (w : V6) : EichActs ι w (1 : G) 0 := by
   refine ⟨bil_zero_left w, fun v => ?_⟩
   rw [eichF_zero]

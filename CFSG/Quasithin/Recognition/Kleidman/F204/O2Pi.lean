@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.O2Frat
 public import CFSG.Quasithin.Recognition.Kleidman.F204.O2Form
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -99,7 +100,7 @@ theorem isElemAb_CC : IsElementaryAbelian 2 (CC L1 L2 S Z x0) := by
     have hsq : psiT (Z := Z) F hx0 (g1 * g1) = 1 := by
       rw [map_mul]
       apply Multiplicative.toAdd.injective
-      simp [toAdd_mul, O2Alg.add_self_eq_zero]
+      simp [toAdd_mul, f2_add_self]
     have hg1 : ⁅g1 * g1, g2⁆ = ⁅g1, g2⁆ * ⁅g1, g2⁆ := comm_mul_mul_left hz
     rw [← hg1, commutatorElement_def]
     have := psiT_ker_central hZ ha haQ hx0 hx05 hx01 F (g1 * g1) hsq g2

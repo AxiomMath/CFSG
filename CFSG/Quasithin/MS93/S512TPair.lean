@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S512TBase
 public import CFSG.Quasithin.MS93.S5B57
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 

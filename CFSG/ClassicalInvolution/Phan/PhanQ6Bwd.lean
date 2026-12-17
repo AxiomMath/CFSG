@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanQ5Split
 import CFSG.ClassicalInvolution.Phan.PhanP19Perp
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpin
 public import CFSG.ClassicalInvolution.Phan.PhanQ3Fwd
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -203,7 +204,7 @@ theorem exists_normal_pair (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
       ∃ N : Matrix (Fin 2) (Fin 2) (GaloisField p e), N.det = 1 ∧
         (g • w).x = (frame0 (F := GaloisField p e)).incl N ∧
         (g • w).y = (frame0 (F := GaloisField p e)).incl (N * Jm M.ε) := by
-  have h2 := two_ne_zero_gf hp2 e
+  have h2 := two_ne_zero_galoisField_td4 hp2 e
   have hodd := (CFSG.ClassicalInvolution.ModelFacts.card_galoisField_facts hp2 hq).1
   obtain ⟨ρ, hρ, hρB⟩ := exists_rho_perp M.spec h2 hodd
   have hmem : spinAction (quadPlus 4 (GaloisField p e)) ρ ∈
@@ -229,7 +230,7 @@ theorem exists_factor_of_colStd (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p
     {k : spinGroup (quadPlus 4 (GaloisField p e))} (hk : ColStd M.ε k) :
     ∃ y ∈ parab M.S {1, 2, 3}, ∃ ρ ∈ parab M.S {0}, ∃ z ∈ parab M.S {1, 2, 3},
       k = y * ρ * z := by
-  have h2 := two_ne_zero_gf hp2 e
+  have h2 := two_ne_zero_galoisField_td4 hp2 e
   have hodd := (CFSG.ClassicalInvolution.ModelFacts.card_galoisField_facts hp2 hq).1
   obtain ⟨ρ, hρ, hρB⟩ := exists_rho_perp M.spec h2 hodd
   have hmem : spinAction (quadPlus 4 (GaloisField p e)) ρ ∈

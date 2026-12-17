@@ -2,6 +2,8 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 
@@ -114,20 +116,6 @@ theorem ofSL_mem_commutator (h2 : (2 : F) ≠ 0) (A : Matrix.SpecialLinearGroup 
     exact ofSL_transvection_mem h2 hij c
   exact hle hA
 
-theorem two_ne_zero_of_odd_natCard [Finite F] (hodd : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  intro h2
-  have : CharP F 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
-  have := Fintype.ofFinite F
-  have h := FiniteField.even_card_of_char_two (ringChar.eq F 2)
-  rw [Nat.card_eq_fintype_card] at hodd
-  obtain ⟨m, hm⟩ := hodd
-  omega
-
-theorem exists_sq_add_sq_eq_neg_one [Finite F] : ∃ a b : F, a ^ 2 + b ^ 2 = -1 := by
-  have : NeZero (ringChar F) := ⟨CharP.char_ne_zero_of_finite F (ringChar F)⟩
-  obtain ⟨a, b, hab⟩ := CharP.sq_add_sq F (ringChar F) (-1)
-  exact ⟨a, b, by exact_mod_cast hab⟩
-
 end D2
 
 theorem exists_sigma_D2 (F : Type) [Field F] (h2 : (2 : F) ≠ 0) :
@@ -158,8 +146,8 @@ theorem negOne_mem_derived_D2 (F : Type) [Field F] [Finite F] (hodd : Odd (Nat.c
     (⟨-1, negOne_mem_D2 F⟩ : ↥(D2 F)) ∈
       ⁅⁅(⊤ : Subgroup ↥(D2 F)), (⊤ : Subgroup ↥(D2 F))⁆,
         ⁅(⊤ : Subgroup ↥(D2 F)), (⊤ : Subgroup ↥(D2 F))⁆⁆ := by
-  have h2 : (2 : F) ≠ 0 := D2.two_ne_zero_of_odd_natCard hodd
-  obtain ⟨a, b, hab⟩ := D2.exists_sq_add_sq_eq_neg_one (F := F)
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
+  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_neg_one (F := F)
   let xS : Matrix.SpecialLinearGroup (Fin 2) F :=
     ⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two_of]⟩
   let yS : Matrix.SpecialLinearGroup (Fin 2) F :=

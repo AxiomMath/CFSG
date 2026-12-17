@@ -124,7 +124,7 @@ theorem false_of_unitaryEven
   have hm : m ≤ f + 1 := by
     obtain ⟨hAN, hAel, hAcard, hirr⟩ := exists_mulaut_data
       (fun γ hγ l hl => h.H_normal γ hγ l hl) h.A_le h.A_elem h.A_card h.H_irr
-    have hW : ∀ w : Multiplicative V, w * w = 1 := mul_self_eq_one_multiplicative
+    have hW : ∀ w : Multiplicative V, w * w = 1 := H13.NQBlock.multiplicative_mul_self
     have hq := isQuasisimple_toMulSub h.L_comp.2.2
     have : Nontrivial (Multiplicative V) := hirr.1
     have : Group.IsPerfect ↥(toMulSub L) := hq.1

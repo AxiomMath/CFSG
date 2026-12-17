@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Stmt
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Transport
 import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,29 +17,18 @@ section Conj
 
 variable {G : Type} [Group G]
 
-private theorem mem_map_conj_iff {Y : Subgroup G} (c x : G) :
-    x ∈ Y.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ Y := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem centralizer_map_conj_eq (V : Subgroup G) (c : G) :
-    centralizer ((V.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (V : Set G)).map (MulAut.conj c).toMonoidHom :=
-  Transport.centralizer_map_of_le_range (MulAut.conj c).injective (by
-    intro y _
-    exact ⟨c⁻¹ * y * c, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩)
-
 theorem hasNormal2Compl_map_conj {X : Subgroup G} (c : G) (h : HasNormal2Compl X) :
     HasNormal2Compl (X.map (MulAut.conj c).toMonoidHom) := by
   obtain ⟨N, hNX, hNn, hNodd, a, ha⟩ := h
   refine ⟨N.map (MulAut.conj c).toMonoidHom, Subgroup.map_mono hNX, ?_, ?_, a, ?_⟩
   · refine ⟨fun n hn y => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have hn' : c⁻¹ * (n : G) * c ∈ N := (mem_map_conj_iff c _).1 hn
-    have hy' : c⁻¹ * (y : G) * c ∈ X := (mem_map_conj_iff c _).1 y.2
+    have hn' : c⁻¹ * (n : G) * c ∈ N := (exists_sylow_le_normalizer_aux_mem c _).1 hn
+    have hy' : c⁻¹ * (y : G) * c ∈ X := (exists_sylow_le_normalizer_aux_mem c _).1 y.2
     have := hNn.conj_mem (⟨c⁻¹ * (n : G) * c, hNX hn'⟩ : ↥X) (Subgroup.mem_subgroupOf.2 hn')
       ⟨_, hy'⟩
     have h2 := Subgroup.mem_subgroupOf.1 this
-    rw [mem_map_conj_iff]
+    rw [exists_sylow_le_normalizer_aux_mem]
     have e : c⁻¹ * ((y : G) * (n : G) * (y : G)⁻¹) * c =
         (c⁻¹ * (y : G) * c) * (c⁻¹ * (n : G) * c) * (c⁻¹ * (y : G) * c)⁻¹ := by group
     rw [show ((y * n * y⁻¹ : ↥(X.map (MulAut.conj c).toMonoidHom)) : G) =

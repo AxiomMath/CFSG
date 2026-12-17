@@ -116,7 +116,7 @@ theorem baseChangeGL_conj_rootDiag (a : Fin t.rank → Fˣ) (g : ModGL t F) :
       rootDiagUnit t (fun i => Units.map σ.toRingHom.toMonoidHom (a i)) *
         baseChangeGL σ.toRingHom g *
         (rootDiagUnit t (fun i => Units.map σ.toRingHom.toMonoidHom (a i)))⁻¹ := by
-  rw [map_mul, map_mul, map_inv, baseChangeGL_rootDiagUnit]
+  rw [map_mul, map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
 
 end BaseChange
 
@@ -128,17 +128,6 @@ variable {t : Tag} {K : Type}
 theorem conj_rootDiag_mem (a : Fin t.rank → Kˣ) {g : ModGL t K} (hg : g ∈ adjointGroup t K) :
     rootDiagUnit t a * g * (rootDiagUnit t a)⁻¹ ∈ adjointGroup t K :=
   ((Subgroup.mem_normalizer_iff.mp (root_diagonal_conjugation t K a).2.2) g).mp hg
-
-theorem rootDiagUnit_inv (a : Fin t.rank → Kˣ) :
-    (rootDiagUnit t a)⁻¹ = rootDiagUnit t a⁻¹ :=
-  rfl
-
-theorem rootDiagUnit_mul (a b : Fin t.rank → Kˣ) :
-    rootDiagUnit t a * rootDiagUnit t b = rootDiagUnit t (a * b) :=
-  Units.ext (rootDiag_mul_rootDiag a b)
-
-theorem rootDiagUnit_one : rootDiagUnit t (1 : Fin t.rank → Kˣ) = 1 :=
-  Units.ext rootDiag_one
 
 theorem rootDiagUnit_mem_normalizer (a : Fin t.rank → Kˣ) :
     rootDiagUnit t a ∈ Subgroup.normalizer (adjointGroup t K : Set (ModGL t K)) :=
@@ -155,13 +144,13 @@ variable (t K) in
       mul_mem hg (conj_rootDiag_mem a hg'), a * b, ?_⟩
     rw [Subgroup.coe_mul, hx, hy, ← rootDiagUnit_mul]
     group
-  one_mem' := ⟨1, one_mem _, 1, by rw [rootDiagUnit_one, mul_one]; rfl⟩
+  one_mem' := ⟨1, one_mem _, 1, by rw [LieType.Chevalley.rootDiagUnit_one, mul_one]; rfl⟩
   inv_mem' := by
     rintro x ⟨g, hg, a, hx⟩
     refine ⟨(rootDiagUnit t a)⁻¹ * g⁻¹ * rootDiagUnit t a, ?_, a⁻¹, ?_⟩
     · have h := conj_rootDiag_mem a⁻¹ (inv_mem hg)
-      rwa [← rootDiagUnit_inv, inv_inv] at h
-    · rw [Subgroup.coe_inv, hx, ← rootDiagUnit_inv]
+      rwa [← LieType.Chevalley.rootDiagUnit_inv, inv_inv] at h
+    · rw [Subgroup.coe_inv, hx, ← LieType.Chevalley.rootDiagUnit_inv]
       group
 
 end Diag

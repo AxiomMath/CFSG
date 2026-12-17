@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusTwoInv
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusAlt
 public import CFSG.RankThree.PartTwo.Sec12.KS128NotHJTools
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HPackK
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,16 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148H
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank CFSG.GH74.GLS
 open Equiv
-
-theorem conj_comm_iff {G : Type*} [Group G] (g h c : G) :
-    (g⁻¹ * h * g) * c = c * (g⁻¹ * h * g) ↔ h * (g * c * g⁻¹) = (g * c * g⁻¹) * h := by
-  constructor <;> intro H
-  · calc h * (g * c * g⁻¹) = g * ((g⁻¹ * h * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * h * g)) * g⁻¹ := by rw [H]
-      _ = (g * c * g⁻¹) * h := by group
-  · calc (g⁻¹ * h * g) * c = g⁻¹ * (h * (g * c * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * c * g⁻¹) * h) * g := by rw [H]
-      _ = c * (g⁻¹ * h * g) := by group
 
 theorem conj_sq_iff {G : Type*} [Group G] (g h : G) : (g⁻¹ * h * g) ^ 2 = 1 ↔ h ^ 2 = 1 := by
   rw [show g⁻¹ * h * g = g⁻¹ * h * g⁻¹⁻¹ by group, conj_pow, conj_eq_one_iff]
@@ -41,8 +34,8 @@ theorem noComm_alt_six : ∀ s t : alternatingGroup (Fin 6), s ^ 3 = 1 → s ≠
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB₀A).toEquiv, card_finsetSubgroup,
       b0Six_card]
   have h9 : (Nat.card (alternatingGroup (Fin 6))).factorization 3 = 2 := by
-    rw [card_alt_six, show (360 : ℕ) = 3 ^ 2 * 40 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, show (360 : ℕ) = 3 ^ 2 * 40 by norm_num,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let T₀ : Sylow 3 (alternatingGroup (Fin 6)) := Sylow.ofCard B₀ (by rw [hB₀card, h9]; norm_num)
@@ -152,8 +145,8 @@ theorem twoInvCent_alt_seven : TwoInvCent (alternatingGroup (Fin 7)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB₀A).toEquiv, card_finsetSubgroup,
       b0Seven_card]
   have h9 : (Nat.card (alternatingGroup (Fin 7))).factorization 3 = 2 := by
-    rw [card_alt_seven, show (2520 : ℕ) = 3 ^ 2 * 280 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [card_alt7, show (2520 : ℕ) = 3 ^ 2 * 280 by norm_num,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let T₀ : Sylow 3 (alternatingGroup (Fin 7)) := Sylow.ofCard B₀ (by rw [hB₀card, h9]; norm_num)
@@ -191,7 +184,7 @@ theorem twoInvCent_alt_seven : TwoInvCent (alternatingGroup (Fin 7)) := by
     rw [Subgroup.mem_map_equiv, hV]
     have : (MulAut.conj g).symm h = g⁻¹ * h * g := by
       rw [MulAut.conj_symm_apply]
-    rw [this, conj_comm_iff, conj_sq_iff]
+    rw [this, fi24in_conj_comm_iff, conj_sq_iff]
   have hmemT : ∀ c ∈ B₀, g * c * g⁻¹ ∈ (T : Subgroup (alternatingGroup (Fin 7))) := fun c hc => by
     rw [hT]
     exact ⟨c, hc, rfl⟩

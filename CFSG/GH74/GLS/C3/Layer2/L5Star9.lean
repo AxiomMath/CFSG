@@ -18,6 +18,8 @@ public meta import CFSG.GH74.GLS.C3.Layer2.L5Star9Inputs
 public import Certificates.Certificate5072
 public import Certificates.Certificate5074
 public import Certificates.Certificate5092
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,84 +29,41 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
   CFSG.GH74.GLS.C3.Layer2.Model CFSG.GH74.GLS.Layer3
 open scoped Pointwise
 
-theorem D9list_mul_chk :
-    D9list.all (fun a => D9list.all fun b => decide (a * b ∈ D9list)) = true :=
-  Certificates.certificate5074.1
-
 theorem D9list_mul : ∀ a ∈ D9list, ∀ b ∈ D9list, a * b ∈ D9list := by
-  have h := D9list_mul_chk
+  have h := CertificateChecks.Batch5074.D9list_mul_chk_0
   simpa only [List.all_eq_true, decide_eq_true_eq] using h
-
-theorem D9list_inv_chk :
-    D9list.all (fun a => decide (a⁻¹ ∈ D9list)) = true :=
-  Certificates.certificate5074.2.1
 
 theorem D9list_inv : ∀ a ∈ D9list, a⁻¹ ∈ D9list := by
-  have h := D9list_inv_chk
+  have h := CertificateChecks.Batch5074.D9list_inv_chk_1
   simpa only [List.all_eq_true, decide_eq_true_eq] using h
-
-theorem D9list_nodup : D9list.Nodup :=
-  Certificates.certificate5074.2.2.1
-
-theorem D9list_length : D9list.length = 24 :=
-  Certificates.certificate5074.2.2.2.1
-
-theorem D9_comm_yS_chk :
-    D9list.all (fun d => decide (d * yS = yS * d)) = true :=
-  Certificates.certificate5074.2.2.2.2.1
 
 theorem D9_comm_yS : ∀ d ∈ D9list, d * yS = yS * d := by
-  have h := D9_comm_yS_chk
+  have h := CertificateChecks.Batch5074.D9_comm_yS_chk_4
   simpa only [List.all_eq_true, decide_eq_true_eq] using h
-
-theorem D9_even_chk :
-    D9list.all (fun d => decide (sign d = 1)) = true :=
-  Certificates.certificate5074.2.2.2.2.2.1
 
 theorem D9_even : ∀ d ∈ D9list, sign d = 1 := by
-  have h := D9_even_chk
+  have h := CertificateChecks.Batch5074.D9_even_chk_5
   simpa only [List.all_eq_true, decide_eq_true_eq] using h
-
-theorem D9_inter_E9_chk :
-    D9list.all (fun d => imp (decide (d ∈ E9l)) (decide (d = 1))) = true :=
-  Certificates.certificate5074.2.2.2.2.2.2.1
 
 theorem D9_inter_E9 : ∀ d ∈ D9list, d ∈ E9l → d = 1 := by
-  have h := D9_inter_E9_chk
+  have h := CertificateChecks.Batch5074.D9_inter_E9_chk_6
   simpa only [List.all_eq_true, imp_eq_true, decide_eq_true_eq] using h
 
-theorem D9_norm_E9_chk :
-    D9list.all (fun d => E9l.all fun e => decide (d * e * d⁻¹ ∈ E9l)) = true :=
-  Certificates.certificate5074.2.2.2.2.2.2.2.1
-
 theorem D9_norm_E9 : ∀ d ∈ D9list, ∀ e ∈ E9l, d * e * d⁻¹ ∈ E9l := by
-  have h := D9_norm_E9_chk
+  have h := CertificateChecks.Batch5074.D9_norm_E9_chk_7
   simpa only [List.all_eq_true, decide_eq_true_eq] using h
-
-theorem D9_faithful_chk :
-    D9list.all (fun d => imp (E9l.all fun e => decide (d * e = e * d))
-    (decide (d = 1))) = true :=
-  Certificates.certificate5074.2.2.2.2.2.2.2.2.1
 
 theorem D9_faithful :
     ∀ d ∈ D9list, (∀ e ∈ E9l, d * e = e * d) → d = 1 := by
-  have h := D9_faithful_chk
+  have h := CertificateChecks.Batch5074.D9_faithful_chk_8
   simpa only [List.all_eq_true, imp_eq_true, decide_eq_true_eq] using h
 
-theorem E9_comm_yS_chk :
-    E9l.all (fun e => decide (e * yS = yS * e)) = true :=
-  Certificates.certificate5074.2.2.2.2.2.2.2.2.2.1
-
 theorem E9_comm_yS : ∀ e ∈ E9l, e * yS = yS * e := by
-  have h := E9_comm_yS_chk
+  have h := CertificateChecks.Batch5074.E9_comm_yS_chk_9
   simpa only [List.all_eq_true, decide_eq_true_eq] using h
 
-theorem E9_even_chk :
-    E9l.all (fun e => decide (sign e = 1)) = true :=
-  Certificates.certificate5074.2.2.2.2.2.2.2.2.2.2.1
-
 theorem E9_even : ∀ e ∈ E9l, sign e = 1 := by
-  have h := E9_even_chk
+  have h := CertificateChecks.Batch5074.E9_even_chk_10
   simpa only [List.all_eq_true, decide_eq_true_eq] using h
 
 @[expose] def D9 : Subgroup (Perm (Fin 9)) where
@@ -118,7 +77,7 @@ theorem E9_even : ∀ e ∈ E9l, sign e = 1 := by
 theorem mem_D9 {p : Perm (Fin 9)} : p ∈ D9 ↔ p ∈ D9list := Iff.rfl
 
 theorem card_D9 : Nat.card D9 = 24 := by
-  rw [natCard_eq_length D9 D9list D9list_nodup (fun p => Iff.rfl), D9list_length]
+  rw [natCard_eq_length D9 D9list CertificateChecks.Batch5074.D9list_nodup_2 (fun p => Iff.rfl), CertificateChecks.Batch5074.D9list_length_3]
 
 theorem D9_le_alt : D9 ≤ alternatingGroup (Fin 9) := fun p hp =>
   mem_alternatingGroup.2 (D9_even p (mem_D9.1 hp))
@@ -158,16 +117,16 @@ theorem card_C2 :
     Nat.card C2 = 192 := by
   have h8 : 8 ≤ 9 := by norm_num
   have hvo : orderOf vA = 2 :=
-    orderOf_eq_prime (by rw [sq]; exact Subtype.ext yS_sq)
-      (fun h => yS_ne_one (congrArg Subtype.val h))
+    orderOf_eq_prime (by rw [sq]; exact Subtype.ext CertificateChecks.Batch5072.yS_sq_17)
+      (fun h => CertificateChecks.Batch5072.yS_ne_one_18 (congrArg Subtype.val h))
   have hnm : numMoved ((vA : alternatingGroup (Fin 9)) : Perm (Fin 9)) =
       numMoved ((altY h8 : alternatingGroup (Fin 9)) : Perm (Fin 9)) := by
     show numMoved yS = numMoved (yPerm h8)
-    rw [numMoved_yS, numMoved_yPerm9]
+    rw [CertificateChecks.Batch5072.numMoved_yS_19, numMoved_yPerm9]
   have hconj : IsConj vA (altY h8) :=
     isConj_alternating_of_numMoved_eq 9 _ _ hvo (orderOf_altY h8) hnm
   have h1 := card_centralizer_altY h8
-  have h2 := card_centralizer_eq_of_isConj hconj
+  have h2 := natCard_centralizer_eq_of_isConj hconj
   have h3 : Nat.card C2 * 2 = 384 := by
     show Nat.card (Subgroup.centralizer ({vA} : Set (alternatingGroup (Fin 9)))) * 2 = 384
     rw [h2, h1]

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90Sz5SzFacts
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90Sz5Basic
 import CFSG.GroupTheory.SteinbergCBFTCritical
 import CFSG.CharacterTheory.TwoRankLowerBound.AbelianRankOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -522,11 +523,6 @@ theorem sz5e1_heisenberg {Q : Type} {F : Type} [Field F] {V : Type} [Group Q] [F
   rw [hindex]
   simpa [sq, pow_two] using hcardnat
 
-private theorem sz5e1_a13_orderOf_two_zmod_13 : orderOf (2 : ZMod 13) = 12 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 private theorem sz5e1_a13_eq_one_of_pow_thirteen_eq_one {W : Type*} [AddCommGroup W]
     [Module (ZMod 2) W] [FiniteDimensional (ZMod 2) W] (g : W ≃ₗ[ZMod 2] W)
     (hg : g ^ 13 = 1) (hfin : Module.finrank (ZMod 2) W ≤ 7) : g = 1 := by
@@ -535,7 +531,7 @@ private theorem sz5e1_a13_eq_one_of_pow_thirteen_eq_one {W : Type*} [AddCommGrou
   have hle :=
     CFSG.LinearAlgebra.CoprimeActions.PrimeOrderBinaryLinearDimensionBound.order_le_finrank
       13 (by norm_num) g hg hne
-  rw [sz5e1_a13_orderOf_two_zmod_13] at hle
+  rw [orderOf_two_zmod_thirteen] at hle
   omega
 
 private noncomputable def sz5e1_a13_addEquivLinear {A B : Type*} [AddCommGroup A] [AddCommGroup B]

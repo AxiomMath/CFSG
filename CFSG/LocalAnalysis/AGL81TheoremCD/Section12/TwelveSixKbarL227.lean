@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.IVK.L2.BorelPGL
 public import CFSG.RankThree.PartTwo.KFacts.KS10L27
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 
 public section
 
@@ -37,7 +39,7 @@ theorem pgl2FieldAut_unip (σ : F ≃+* F) (t : F) :
     QuotientGroup.mk' _ (unip (σ t))
   rw [CFSG.GorensteinWalter.psl2RingEquiv_mk]
   congr 1
-  apply CFSG.PSL2Table.SL_ext <;> simp
+  apply SL_ext_entries <;> simp
 
 theorem exists_forall_conj_unip {c : PGL2 F} {s s' : F} (hs : s ≠ 0)
     (h : c * toPGL (mk (unip s)) * c⁻¹ = toPGL (mk (unip s'))) :
@@ -86,15 +88,6 @@ theorem twisted_unip (h2 : (2 : F) ≠ 0) {g h : PGL2 F} {σ : F ≃+* F} {s s' 
       _ = toPGL (mk (unip t')) := by rw [ht]; group
   obtain ⟨l, hl⟩ := exists_forall_conj_unip ((map_ne_zero σ).2 hs) (key s s' h1)
   exact ⟨l, fun t t' ht => (toPGL_mk_unip_inj h2 ((hl (σ t)).symm.trans (key t t' ht))).symm⟩
-
-theorem exists_eq_pglAction_mul [Finite F] (a : MulAut (PSL2 F)) :
-    ∃ (g : PGL2 F) (σ : F ≃+* F), a = pglAction F g * psl2FieldAut F σ := by
-  obtain ⟨x, rfl⟩ :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.semilinearAction_surjective F a
-  refine ⟨x.left, x.right, ?_⟩
-  conv_lhs => rw [← SemidirectProduct.inl_left_mul_inr_right x]
-  rw [map_mul, CFSG.ComponentClassification.CatalogueSchreierLinearTwo.semilinearAction_inl,
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.semilinearAction_inr]
 
 theorem conj_pglAction (g p : PGL2 F) (σ : F ≃+* F) :
     pglAction F g * psl2FieldAut F σ * pglAction F p * (pglAction F g * psl2FieldAut F σ)⁻¹ =

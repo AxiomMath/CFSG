@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem4Z1W
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem4X
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -36,7 +37,7 @@ theorem not_le_normalizer_XW (hFF : LemH9FF4) (hA21 : AsA21SQTKSection) (h51 : A
   have hC2 : IsPGroup 2 ↥C :=
     c.T₁_two.to_le (inf_le_left.trans (A4.omegaOneCenterOf_le T₁))
   have hLT : L ⊔ T ≤ Subgroup.normalizer (C : Set G) := by
-    refine sup_le (fun l hl => Sec121Swap.mem_normalizer_of_conj_mem fun w hw => ?_)
+    refine sup_le (fun l hl => mem_normalizer_of_forall_conj_mem fun w hw => ?_)
       (fun t ht => Subgroup.inf_normalizer_le_normalizer_inf
         ⟨A4.normalizer_le_normalizer_omegaOneCenterOf T₁ (c.T_le_normalizer_T₁ ht),
           B6.le_normalizer_centralizer c.S.ctx.hTL ht⟩)

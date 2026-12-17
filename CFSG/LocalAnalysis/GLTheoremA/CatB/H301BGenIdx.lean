@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -151,7 +153,7 @@ theorem eq_of_index_four_chain (hR : timmesfeldIsExtraspecial ↥R)
     rcases hbetween T hR₀T hTR hAT with rfl | rfl
     · exact (isExtraspecial_or_card_two_iff_radical hR hZ hZR₀ hR₀R).1 hR₀ s hs hcomm
     · rw [hZ]
-      exact mem_center_map_iff.2 ⟨hs, fun r hr => (hcomm r hr).symm⟩
+      exact Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hs, fun r hr => (hcomm r hr).symm⟩
   obtain ⟨hR₁R, -⟩ := isExtraspecial_of_nondeg_chain hR hZ hZR₀ hR₀R hAR₀ hU hM hR₁ hAR₁ h01
   rcases hbetween R₁ h01.le hR₁R hAR₁ with h | h
   · exact absurd h (ne_of_gt h01)

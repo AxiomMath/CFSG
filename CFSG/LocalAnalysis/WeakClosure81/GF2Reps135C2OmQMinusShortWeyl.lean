@@ -24,7 +24,7 @@ private theorem c2slomqi6_conj_shortWeyl_long {n : ℕ} {K : Type} [Field K] {b 
           ((minusFrame n b c).longWeyl hij true false)⁻¹ =
       twShortRoot n hirr i t (.ofAdd planeOne) := by
     intro t
-    rw [longWeyl_conj_twShortRoot, longWeylBool_true_false, Equiv.swap_apply_right, hsign,
+    rw [longWeyl_conj_twShortRoot, OddCT.longWeylBool_true_false, Equiv.swap_apply_right, hsign,
       one_smul]
   rw [shortWeyl_eq, shortWeyl_eq]
   calc

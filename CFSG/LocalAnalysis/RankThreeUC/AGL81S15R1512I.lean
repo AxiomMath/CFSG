@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankGe3
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankEq2
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512C
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512H
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -58,7 +59,7 @@ theorem row1513_gen (hT : LieOddRankTable) (hKSMOdd : KSMOdd) (hKSMU4 : KSMU4) (
         refine hsub p hp hp5 Ls L hLs hL (by omega) d hdr hd
           (fun Q' h => by rcases hQ with hQ | hQ <;> (rw [hQ] at h; cases h)) e ?_
         rcases hQ with hQ | hQ <;> (rw [hQ]; exact hsubQ)
-      · have hadd := dvd_add_one_of_dvd_sq_sub_one hpP (rank_ge_three_of_in1512_auxCard Q) hdv hsubQ
+      · have hadd := dvd_add_one_of_dvd_sq_sub_one hpP (one_le_primePower_card_excFive Q) hdv hsubQ
         rcases hQ with hQ | hQ
         · exact Or.inl (isLieIdxOver_of_quotCenter hKSMOdd hKSMU4 hLs.1.2.2 hodd hd
             (fun Q' h => by rw [hQ] at h; cases h) (fun Q' h => by rw [hQ] at h; cases h) e hQp hQ
@@ -133,7 +134,7 @@ theorem row1514_gen (hKSMOdd : KSMOdd) (hKSMU4 : KSMU4)
         rcases hQ with hQ | hQ
         · exact hbad (Q := Q) (Or.inr (Or.inr (Or.inl hQ))) (by rw [hQ]; exact hsubQ)
         · exact hbad (Q := Q) (Or.inr (Or.inr (Or.inr hQ))) (by rw [hQ]; exact hsubQ)
-      · have hadd := dvd_add_one_of_dvd_sq_sub_one hpP (rank_ge_three_of_in1512_auxCard Q) hdv hsubQ
+      · have hadd := dvd_add_one_of_dvd_sq_sub_one hpP (one_le_primePower_card_excFive Q) hdv hsubQ
         rcases hQ with hQ | hQ
         · exact Or.inl (Or.inl (Or.inl (isLieIdxOver_of_quotCenter hKSMOdd hKSMU4 hLs.1.2.2 hodd hd
             (fun Q' h => by rw [hQ] at h; cases h) (fun Q' h => by rw [hQ] at h; cases h) e hQp hQ

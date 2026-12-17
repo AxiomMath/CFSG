@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2Core
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreQuot
 public import CFSG.ClassicalInvolution.Q3.TL3LeafEdge
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,31 +13,7 @@ namespace CFSG.ClassicalInvolution.Q3.TA3
 open CFSG CFSG.Open CFSG.ClassicalInvolution
 open scoped commutatorElement MatrixGroups
 
-theorem conj_mul_comm {Y : Type} [Group Y] {g a q : Y} (hg : g * q = q * g)
-    (ha : a * q = q * a) : g * a * g⁻¹ * q = q * (g * a * g⁻¹) := by
-  have hg' : g⁻¹ * q = q * g⁻¹ := (Commute.inv_left (hg : Commute g q)).eq
-  calc g * a * g⁻¹ * q = g * a * (g⁻¹ * q) := by group
-    _ = g * (a * q) * g⁻¹ := by rw [hg']; group
-    _ = g * q * a * g⁻¹ := by rw [ha]; group
-    _ = q * (g * a * g⁻¹) := by rw [hg]; group
-
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
-
-omit [Finite Y] in
-theorem TightDatum.mem_oddCoreImg_of_odd_order (hD : TightDatum R S t) {w : Y} (hw : w ∈ R)
-    (hodd : Odd (orderOf w)) : w ∈ oddCoreImg R := by
-  set π : R →* R ⧸ classicalInvolutionOddCore R := QuotientGroup.mk' _
-  have h1 : orderOf (π ⟨w, hw⟩) ∣ orderOf w := by
-    have := orderOf_map_dvd π ⟨w, hw⟩
-    rwa [Subgroup.orderOf_mk] at this
-  obtain ⟨m, hm⟩ := hD.twoGroup (π ⟨w, hw⟩)
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hm)
-  have hj0 : j = 0 := by
-    by_contra hj0
-    have h3 : Odd (2 ^ j) := hj ▸ hodd.of_dvd_nat h1
-    exact (Nat.not_even_iff_odd.mpr h3) ((Nat.even_pow' hj0).mpr even_two)
-  rw [hj0, pow_zero] at hj
-  exact ⟨⟨w, hw⟩, (QuotientGroup.eq_one_iff _).mp (orderOf_eq_one_iff.mp hj), rfl⟩
 
 theorem TightDatum.pow_four_of_mem_B (hD : TightDatum R S t) {C : Subgroup Y} {F₁ F₂ : Type}
     [Field F₁] [Field F₂] [Finite F₂] (hF₂ : Nat.card F₂ = 3) {h3 : (3 : F₂) = 0}
@@ -44,7 +21,7 @@ theorem TightDatum.pow_four_of_mem_B (hD : TightDatum R S t) {C : Subgroup Y} {F
     (hm : m ∈ R) (hmB : m ∈ P.B) : m ^ 4 = 1 := by
   by_contra h4
   have hh3 := P.B_pow_four hF₂ hmB h4
-  have hhO : m ^ 4 ∈ oddCoreImg R := TightDatum.mem_oddCoreImg_of_odd_order hD (pow_mem hm 4)
+  have hhO : m ^ 4 ∈ oddCoreImg R := TightDatum.mem_oddCoreImg_of_odd hD (pow_mem hm 4)
     (by rw [orderOf_eq_prime hh3 h4]; decide)
   obtain ⟨g, hgB, hg4, hg1⟩ := P.B_exists_commutator hF₂ (pow_mem hmB 4) hh3 h4
   refine hg1 (eq_one_of_mem_oddCoreImg (R := R) ?_

@@ -1,12 +1,15 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporHat
-public import Certificates.Certificate36901
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Model
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporRed
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sporadic
 public import CFSG.Sporadic.HeldB.CertPBridge
 public import Certificates.Certificate13515
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.SporSch.HeThree.C0WordsFacts
+public import Certificates.Data.B3Spor3.HeWords
+public meta import Certificates.Data.B3Spor3.HeWords
 
 public section
 
@@ -141,41 +144,6 @@ theorem permsA_three {n : ℕ} {gs : Array (Array ℕ)} (h : gs.size = 3) :
     · exact ⟨1, by norm_num, rfl⟩
     · exact ⟨2, by norm_num, rfl⟩
 
-theorem map_conj_inv_centralizer_inf {G : Type*} [Group G] {P : Subgroup G} {k y : G} (hk : k ∈ P) :
-    (Subgroup.centralizer ({k * y * k⁻¹} : Set G) ⊓ P).map (MulAut.conj k⁻¹).toMonoidHom =
-      Subgroup.centralizer ({y} : Set G) ⊓ P := by
-  ext z
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-  constructor
-  · rintro ⟨w, ⟨hwc, hwP⟩, rfl⟩
-    refine ⟨?_, P.mul_mem (P.mul_mem (P.inv_mem hk) hwP) hk⟩
-    calc k⁻¹ * w * k * y = k⁻¹ * (w * (k * y * k⁻¹)) * k := by group
-      _ = k⁻¹ * ((k * y * k⁻¹) * w) * k := by rw [hwc]
-      _ = y * (k⁻¹ * w * k) := by group
-  · rintro ⟨hzc, hzP⟩
-    refine ⟨k * z * k⁻¹, ⟨?_, P.mul_mem (P.mul_mem hk hzP) (P.inv_mem hk)⟩, by group⟩
-    calc k * z * k⁻¹ * (k * y * k⁻¹) = k * (z * y) * k⁻¹ := by group
-      _ = k * (y * z) * k⁻¹ := by rw [hzc]
-      _ = k * y * k⁻¹ * (k * z * k⁻¹) := by group
-
-theorem centralizer_pow_eq_of_pow_three {G : Type*} [Group G] {X : G} (hX : X ^ 3 = 1) {e : ℕ}
-    (he : e = 1 ∨ e = 2) :
-    Subgroup.centralizer ({X ^ e} : Set G) = Subgroup.centralizer ({X} : Set G) := by
-  rcases he with rfl | rfl
-  · rw [pow_one]
-  · apply le_antisymm
-    · intro z hz
-      have hz' : z * X ^ 2 = X ^ 2 * z := Subgroup.mem_centralizer_singleton_iff.1 hz
-      have hy4 : X = (X ^ 2) ^ 2 := by
-        rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hX, one_mul, pow_one]
-      rw [Subgroup.mem_centralizer_singleton_iff, hy4]
-      exact Commute.pow_right hz' 2
-    · intro z hz
-      have hz' : z * X = X * z := Subgroup.mem_centralizer_singleton_iff.1 hz
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (Commute.pow_right (show Commute z X from hz') 2).eq
-
 theorem he_pumpup_model
     {t : Equiv.Perm (Fin 8330)} (ht : t ∈ heP)
     (ht3 : orderOf t = 3) {I : Subgroup (Equiv.Perm (Fin 8330))}
@@ -204,7 +172,7 @@ theorem he_pumpup_model
     rw [hcard] at hle
     have hcl := hP.2.2.2.2.1
     obtain ⟨hsz, hg1, hg2, hg3⟩ :=
-      heC0Words_sound (g := heS3C0Gens) Certificates.certificate36901
+      heC0Words_sound (g := heS3C0Gens) CertificateChecks.KernelSporSch.HeThree.c0Words
     rw [permsA_three hsz] at hcl
     refine ⟨?_, ?_, ?_⟩
     · have h1 := GLAPPrimeCoreOf_le_of_isSubnormal_sub Nat.prime_three hI''
@@ -234,7 +202,7 @@ theorem sporNoPumpup_He
     (heP.subtype_injective.comp φ.injective).comp hproj
   have hmapC : (Subgroup.centralizer ({s} : Set _)).map (heP.subtype.comp φ.toMonoidHom) =
       Subgroup.centralizer ({(φ s : Equiv.Perm (Fin 8330))} : Set _) ⊓ heP := by
-    rw [← Subgroup.map_map, map_centralizer_mulEquiv, map_centralizer_subtype]
+    rw [← Subgroup.map_map, map_centralizer_singleton_eq, map_centralizer_subtype]
   have hsub' : CFSG.Open.IsSubnormal (J₁.map ρ)
       (Subgroup.centralizer ({(φ s : Equiv.Perm (Fin 8330))} : Set _) ⊓ heP) := by
     have := hsub.map (heP.subtype.comp φ.toMonoidHom)

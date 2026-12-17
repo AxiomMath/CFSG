@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Shared.ClassicalInvolution.Phan.PhanS4Std
 
 public section
 
@@ -16,12 +17,9 @@ open CFSG.ClassicalInvolution.PhanB3.S.Std
 
 variable {K : Type} [Field K] (M : Model K)
 
-theorem bf_add_right (x y z : Vec K) : bf M x (y + z) = bf M x y + bf M x z := by
-  rw [bf_comm, bf_add_left, bf_comm M y, bf_comm M z]
-
 @[expose] def bfL : LinearMap.BilinForm K (Vec K) :=
   LinearMap.mk₂ K (bf M) (bf_add_left M) (fun c x y => by simpa using bf_smul_left M c x y)
-    (bf_add_right M) (fun c x y => by simpa using bf_smul_right M c x y)
+    (D.bf_add_right M) (fun c x y => by simpa using bf_smul_right M c x y)
 
 theorem bfL_apply (x y : Vec K) : bfL M x y = bf M x y := by
   simp [bfL]
@@ -39,27 +37,12 @@ theorem bf_ev_inr (x : Vec K) (i : Fin 3) : bf M x (ev (.inr (.inl i))) = x (.in
 theorem bf_ev_c (x : Vec K) : bf M x (ev (.inr (.inr ()))) = M.κ * x (.inr (.inr ())) := by
   simp [bf, ev]
 
-theorem eq_zero_of_bf_eq_zero {x : Vec K} (h : ∀ y, bf M x y = 0) : x = 0 := by
-  funext s
-  rcases s with i | i | u
-  · have := h (ev (.inr (.inl i)))
-    rwa [bf_ev_inr] at this
-  · have := h (ev (.inl i))
-    rwa [bf_ev_inl] at this
-  · have := h (ev (.inr (.inr ())))
-    rw [bf_ev_c] at this
-    exact (mul_eq_zero.mp this).resolve_left M.κ_ne
-
 theorem bfL_nondegenerate : (bfL M).Nondegenerate := by
   have h1 : (bfL M).SeparatingLeft := fun x hx =>
-    eq_zero_of_bf_eq_zero M fun y => by simpa [bfL_apply] using hx y
-  refine ⟨h1, fun y hy => eq_zero_of_bf_eq_zero M fun x => ?_⟩
+    T.eq_zero_of_bf_eq_zero M fun y => by simpa [bfL_apply] using hx y
+  refine ⟨h1, fun y hy => T.eq_zero_of_bf_eq_zero M fun x => ?_⟩
   rw [bf_comm]
   simpa [bfL_apply] using hy x
-
-theorem finrank_vec : Module.finrank K (Vec K) = 7 := by
-  rw [Module.finrank_fintype_fun_eq_card]
-  simp
 
 @[expose] def orthSpan (s : Set (Vec K)) : Submodule K (Vec K) :=
   (bfL M).orthogonal (Submodule.span K s)
@@ -104,9 +87,6 @@ theorem bf_sum_left {ι : Type*} [Fintype ι] (l : ι → K) (x : ι → Vec K) 
       simp [map_sum, LinearMap.sum_apply, map_smul, LinearMap.smul_apply]
     _ = ∑ i, l i * bf M (x i) y := by simp [bfL_apply]
 
-theorem bf_zero_left (y : Vec K) : bf M 0 y = 0 := by
-  simp [bf]
-
 section Four
 
 variable {M}
@@ -119,7 +99,7 @@ theorem GramInj.linearIndependent {x : Fin 4 → Vec K} (h : GramInj M x) :
   rw [Fintype.linearIndependent_iff]
   intro l hl i
   have h0 : l = 0 := h l fun j => by
-    rw [← bf_sum_left, hl, bf_zero_left]
+    rw [← bf_sum_left, hl, D.bf_zero_left]
   exact congrFun h0 i
 
 theorem GramInj.finrank_span {x : Fin 4 → Vec K} (h : GramInj M x) :
@@ -132,7 +112,7 @@ theorem GramInj.finrank_orth {x : Fin 4 → Vec K} (h : GramInj M x) :
   have h1 := LinearMap.BilinForm.finrank_orthogonal (bfL_nondegenerate M)
     (Submodule.span K (Set.range x))
   unfold orthSpan
-  rw [h1, finrank_vec, h.finrank_span]
+  rw [h1, D.finrank_vec, h.finrank_span]
 
 theorem mem_span_range_four {x : Fin 4 → Vec K} {s : Vec K}
     (hs : s ∈ Submodule.span K (Set.range x)) : ∃ l : Fin 4 → K, s = ∑ i, l i • x i := by

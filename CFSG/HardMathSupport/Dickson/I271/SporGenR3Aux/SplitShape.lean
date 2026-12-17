@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.CoverA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -32,7 +33,7 @@ theorem splitShape_alt6_of_normal {t : Q}
     exact ⟨⟨g, hg⟩ * e * ⟨g, hg⟩⁻¹, ‹E.Normal›.conj_mem e he ⟨g, hg⟩, rfl⟩
   have hpL : 3 ∣ Nat.card ↥L := by
     rw [Nat.card_congr eL.toEquiv]
-    exact three_dvd_card_alt6
+    exact three_dvd_card_alternatingGroup_six
   have hcent : IsPGroup 3
       ↥(Subgroup.centralizer ({t} : Set Q) ⊓ Subgroup.centralizer (L : Set Q)) := by
     let ι : ↥(Subgroup.centralizer ({t} : Set Q) ⊓ Subgroup.centralizer (L : Set Q)) →*
@@ -55,7 +56,7 @@ theorem splitShape_alt6_of_normal {t : Q}
           have h2 : eL.symm b * ζ = ζ * eL.symm b := Subtype.ext h1
           have h3 := congrArg eL h2
           simpa using h3
-        rw [alt6_center_eq_bot] at hcen
+        rw [center_alternatingGroup_six] at hcen
         exact hcen
       have hζ1 : ζ = 1 := eL.injective (by rw [hζ, map_one])
       have h4 : (z : Q) = 1 := congrArg (fun x : ↥L => (x : Q)) hζ1

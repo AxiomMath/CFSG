@@ -143,7 +143,7 @@ theorem exists_perfect_lift'
   have hpzero : ∀ K ∈ s, CFSG.Open.pRank 3 (U K) = 0 := by
     intro K hK
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (H := U K)]
-    exact CFSG.pRank_eq_zero_of_not_dvd_card (G := ↥(U K)) (p := 3) Nat.prime_three
+    exact GLTheoremA.rk2_pRank_eq_zero_of_not_dvd (G := ↥(U K)) (p := 3) Nat.prime_three
       (hU3 K ((hs_mem K).mp hK))
   have hsum : CFSG.Open.pRank 3 (⨆ K ∈ s, U K) = 0 := by
     rw [hpRank]
@@ -296,7 +296,7 @@ theorem exists_perfect_lift'
       have hzq : Commute (q (l : H)) (q zH) := by
         have h := hfix K hK ⟨l, hl⟩
         have h3 : q zH * q (l : H) * (q zH)⁻¹ = q (l : H) := by
-          simpa [normalizerMonoidHom_apply_coe, map_mul, map_inv] using h
+          simpa [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom, map_mul, map_inv] using h
         have h4 : q zH * q (l : H) = q (l : H) * q zH := by
           have := congrArg (fun t => t * q zH) h3
           simpa [mul_assoc] using this

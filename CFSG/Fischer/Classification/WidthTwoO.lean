@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Transvection.QTwoThin
 public import CFSG.OddTranspositions.Width
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_plane_vector_pair (Q : QuadraticForm (ZMod 2) V) {e f : V}
   by_cases h0 : Q e = 1
   · exact ⟨e, f, Submodule.subset_span (by simp), Submodule.subset_span (by simp), h0, hef⟩
   · have h0' : Q e = 0 := by
-      rcases zmod_two_eq_zero_or_one (Q e) with h | h
+      rcases zmod2_cases (Q e) with h | h
       · exact h
       · exact absurd h h0
     by_cases h1 : Q f = 1
@@ -32,7 +33,7 @@ theorem exists_plane_vector_pair (Q : QuadraticForm (ZMod 2) V) {e f : V}
       rw [QuadraticMap.polar_comm Q f e]
       exact hef
     · have h1' : Q f = 0 := by
-        rcases zmod_two_eq_zero_or_one (Q f) with h | h
+        rcases zmod2_cases (Q f) with h | h
         · exact h
         · exact absurd h h1
       refine ⟨e + f, e, ?_, Submodule.subset_span (by simp), ?_, ?_⟩
@@ -191,7 +192,7 @@ theorem exists_three_commuting_orthogonal_transvections {m : ℕ} (hm : 3 ≤ m)
     h01, h02, h12⟩ := exists_three_pairwise_orthogonal_vectors hm Q hnd
   refine ⟨orthTransvectionGL Q v0, orthTransvectionGL Q v1, orthTransvectionGL Q v2,
     tv_mem_group hv0, tv_mem_group hv1, tv_mem_group hv2,
-    tv_mem hv0, tv_mem hv1, tv_mem hv2, ?_, ?_, ?_,
+    orthTransvectionGL_mem_fischerTransvections_aux hv0, orthTransvectionGL_mem_fischerTransvections_aux hv1, orthTransvectionGL_mem_fischerTransvections_aux hv2, ?_, ?_, ?_,
     (tv_commute_iff hnd hv0 hv1).mpr h01,
     (tv_commute_iff hnd hv0 hv2).mpr h02,
     (tv_commute_iff hnd hv1 hv2).mpr h12⟩

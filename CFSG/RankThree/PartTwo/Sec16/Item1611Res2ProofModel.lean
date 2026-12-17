@@ -13,15 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec16.Proof1611Res2
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.PartTwo.Sec14 CFSG.GH74.GLS
 
-theorem not_three_dvd_card_of_isPGroup_two {X : Type*} [Group X] [Finite X] {Y : Subgroup X}
-    (hY : IsPGroup 2 Y) : ¬ 3 ∣ Nat.card Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hY.exists_card_eq
-  rw [hk]
-  intro h3
-  have h32 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  omega
-
 variable {G : Type} [Group G] [Finite G] {A L : Subgroup G} {c : G}
 
 theorem le_k142_of_item142 (h : Sec14Std G A c L) {hAab : IsMulCommutative A} {hcA : c ∈ A}

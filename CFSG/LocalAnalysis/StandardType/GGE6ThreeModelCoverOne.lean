@@ -110,14 +110,14 @@ theorem card_dvd_two_pow_mul_three {G : Type} [Group G] [Finite G] (Z : Subgroup
   have h2fac : (2 ^ Nat.card Z * 3).factorization 2 = Nat.card Z := by
     have h := congrArg (fun f : ℕ →₀ ℕ => f 2)
       (Nat.factorization_mul (a := 2 ^ Nat.card Z) (b := 3) h2nz (by norm_num))
-    simp only [Finsupp.add_apply] at h
+    simp only [add_apply] at h
     rw [Nat.factorization_pow_self (show Nat.Prime 2 by decide),
       Nat.factorization_eq_zero_of_not_dvd (show ¬ (2 : ℕ) ∣ 3 by norm_num)] at h
     simpa using h
   have h3fac : (2 ^ Nat.card Z * 3).factorization 3 = 1 := by
     have h := congrArg (fun f : ℕ →₀ ℕ => f 3)
       (Nat.factorization_mul (a := 2 ^ Nat.card Z) (b := 3) h2nz (by norm_num))
-    simp only [Finsupp.add_apply] at h
+    simp only [add_apply] at h
     have h3n2 : ¬ (3 : ℕ) ∣ 2 ^ Nat.card Z := by
       intro hd
       have h32 : (3 : ℕ) ∣ 2 := (show Nat.Prime 3 by decide).dvd_of_dvd_pow hd

@@ -211,7 +211,7 @@ theorem card_SU_unitaryInvolution_two (hF : Nat.card F = (2 ^ 1) ^ 2) {k : ℕ} 
       ∏ i ∈ Finset.Icc 2 k, (((2 ^ 1 : ℕ) : ℤ) ^ i - (-1) ^ i) := by
   rw [Nat.card_congr (CFSG.LieType.Universal.Unitary.equivStatedSU hF k).toEquiv]
   exact CFSG.RankThree.PartOne.KFU.card_statedSU_eq
-    (CFSG.RankThree.PartOne.KFU.unitaryFieldData_two hF le_rfl) hk
+    (SymplecticPilot.ctua_unitaryFieldData hF le_rfl) hk
 
 theorem card_SU_four_two (hF : Nat.card F = (2 ^ 1) ^ 2) :
     Nat.card (SU (unitaryInvolution F 2 1) (2 * 2 + 0)) = 25920 := by

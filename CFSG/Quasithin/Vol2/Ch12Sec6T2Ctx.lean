@@ -59,3 +59,19 @@ structure Ctx1262 [Finite G] (F : Frame126 T L V) (v : G) (Kv S : Subgroup G) : 
 end S126T2
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.S126T2
+open CFSG.Quasithin
+open S126T2
+open scoped IsMulCommutative Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {V : Subgroup G} [IsMulCommutative ↥V]
+
+omit [IsMulCommutative ↥V] in
+public theorem Tv_le_normalizer_Lv (hH : Hyp126 G T L V) (v : G) :
+    Tv T v ≤ Subgroup.normalizer (Lv L v : Set G) := fun _t ht =>
+  normalizer_le_normalizer_perfectCore _ (Subgroup.inf_normalizer_le_normalizer_inf
+    ⟨hH.hyp.normalizes ht.1, Subgroup.le_normalizer ht.2⟩)
+
+end CFSG.Quasithin.H13.S126T2

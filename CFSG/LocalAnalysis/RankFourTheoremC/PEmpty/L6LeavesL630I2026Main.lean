@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Defs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630I2026Cent
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630I2026Key
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630I2026Sp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -58,7 +59,7 @@ theorem kFactI2026_holds : KFactI2026 := by
     exact (hcent g (fun s hs => I2026.commute_core_pcore X g hg s (hST hs))).2
   ·
     intro hN
-    have hTX : pCoreOf 2 X ≤ X := pCoreOf_le_self 2 X
+    have hTX : pCoreOf 2 X ≤ X := RankThreeUC.Section5.uc59_pCoreOf_le 2 X
     have hPS : ∀ p ∈ P, ∀ s ∈ S, p * s * p⁻¹ ∈ S := by
       intro p hp s hs
       have h1 : ⁅p, s⁆ ∈ ⁅P, S⁆ := Subgroup.commutator_mem_commutator hp hs
@@ -69,7 +70,7 @@ theorem kFactI2026_holds : KFactI2026 := by
       rw [h2]
       exact S.mul_mem h1 hs
     have hPT : ∀ p ∈ P, ∀ t ∈ pCoreOf 2 X, p * t * p⁻¹ ∈ pCoreOf 2 X := fun p hp t ht =>
-      I2026.conj_mem_of_normal_subgroupOf hTX (pCoreOf_subgroupOf_normal 2 X) p (hPX hp) t ht
+      sixFF_ff7_aux_conj_of_normalIn hTX (StandardType.pCoreOf_normal_subgroupOf' 2 X) p (hPX hp) t ht
     have hnc : ¬ ∀ p ∈ P, ∀ s ∈ S, p * s = s * p := by
       intro h
       have hbot : ⁅S, P⁆ ≤ ⊥ := by

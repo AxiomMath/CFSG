@@ -58,7 +58,7 @@ theorem false_of_case1 (hcl : Claim12_6_32) (h1262 : Theorem12_6_2) (F : Frame12
     h.conjClosure_Vp_le_pCoreOf.trans ((pCoreOf_le 2 H).trans (le_N1 h))
   have hVN : F.V5 ≤ N1 F.V1 := (le_conjClosure F.V5 H).trans hUN
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := by
-    refine le_normalizer_of_conj fun x hx k hk => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx k hk => ?_
     rw [← h1.1]
     exact mem_conjClosure hx hk
   have hX : autOn (tildeOf F.V1 K) (UT F.V1 F.V5 H) = (S126.star H K).map (psiH h) := by
@@ -98,7 +98,7 @@ theorem false_of_case1 (hcl : Claim12_6_32) (h1262 : Theorem12_6_2) (F : Frame12
     rw [h1.2.2, hO2]
   have hTN : S126.star H T ≤ Subgroup.normalizer
       ((S126.star H T ⊓ S126.star H K : Subgroup (S126.HStar H)) : Set (S126.HStar H)) :=
-    le_normalizer_of_conj fun y hy z hz => ⟨(S126.star H T).mul_mem ((S126.star H T).mul_mem hy
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun y hy z hz => ⟨(S126.star H T).mul_mem ((S126.star H T).mul_mem hy
       hz.1) ((S126.star H T).inv_mem hy), hKn.conj_mem z hz.2 y⟩
   have hMN : S126.star H (Subgroup.normalizer (L : Set G) ⊓ H) ≤
       Subgroup.normalizer
@@ -107,7 +107,7 @@ theorem false_of_case1 (hcl : Claim12_6_32) (h1262 : Theorem12_6_2) (F : Frame12
     exact sup_le hTN inf_le_right
   have hTB : S126.star H T ≤ Subgroup.normalizer
       ((borel (S126.star H K) (S126.star H T) : Subgroup (S126.HStar H)) : Set (S126.HStar H)) :=
-    le_normalizer_of_conj fun y hy b hb => ⟨hKn.conj_mem b hb.1 y,
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun y hy b hb => ⟨hKn.conj_mem b hb.1 y,
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (hTN hy) hb.2) (Subgroup.inv_mem _ (hTN hy))⟩
   have hSX : (S126.star H T ⊓ S126.star H K).map (psiH h) ≤
       autOn (tildeOf F.V1 K) (UT F.V1 F.V5 H) := by
@@ -144,7 +144,7 @@ theorem false_of_case1 (hcl : Claim12_6_32) (h1262 : Theorem12_6_2) (F : Frame12
     rw [thetaH_apply, ← hjw, thetaH_apply_secMk]
     exact secMk_mem_secImg ((Subgroup.mem_normalizer_iff.1 (hKJ hxK) j).1 hjJ)
   have hKJ : K ≤ Subgroup.normalizer ((conjSub t I : Subgroup G) : Set G) := by
-    refine le_normalizer_of_conj fun k hk x hx => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun k hk x hx => ?_
     rw [mem_conjSub] at hx ⊢
     have hk' : t⁻¹ * k * t⁻¹⁻¹ ∈ K :=
       (Subgroup.mem_normalizer_iff.1 (hTK (T.inv_mem ht)) k).1 hk

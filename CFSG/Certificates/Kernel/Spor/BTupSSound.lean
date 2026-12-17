@@ -31,7 +31,7 @@ theorem btCjSum_eq (w m d cnt : Nat) (G R PRE : Nat → Nat) (c j : Nat) :
   | succ cnt ih =>
     change strictN (btCjSum w m d cnt G R PRE c j)
       (fun a => Nat.add a (btCjKy w m d G R PRE c j cnt)) = _
-    rw [CFSG.KS.Raw.Orb.strictN_eq, Finset.sum_range_succ, ← ih]
+    rw [QMdlK.strictN_q, Finset.sum_range_succ, ← ih]
     rfl
 
 theorem btInc_spec {cnt : Nat} {SV : Nat → Nat} (h : btIncK cnt SV = true) {i j : Nat}

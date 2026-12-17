@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4L4Quot
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyAction
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4L4Transport
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -22,7 +23,7 @@ theorem innerOnModO2_of_le_Hj
     ∀ x ∈ P0, A38c8.InnerOnModO2 B x := by
   have hF : J4Facts := j4Facts
   have hM := hF.mat
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have hmem : ∀ g : ↥Hj, starHom g ∈ NativeSporadic.M24 := fun g => by
     rw [← range_starHom_eq]
     exact ⟨g, rfl⟩

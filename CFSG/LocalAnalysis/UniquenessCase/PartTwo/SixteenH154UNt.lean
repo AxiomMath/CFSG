@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Cover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Good
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineEngine
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineBasic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -58,7 +59,7 @@ theorem s16h_uniqueMax_cent_of_calC (D : Data G) (h869 : F08.R869 D) {V₀ V K :
   have hKM : K ≤ D.M := hK.1.le
   have hcelt := s16h_le_celt_of_mem_preTil_fixV hV hMs hKM hw
   have hKV₀ : K ≤ centralizer (V₀ : Set G) :=
-    ElevenNine.le_centralizer_of_perfect_of_card_le_four hK.2.1 (fun k hk => (hcelt hk).2.1) h4
+    le_centralizer_of_perfect hK.2.1 (fun k hk => (hcelt hk).2.1) h4
   have hcomm : ∀ a ∈ V₀, ∀ b ∈ V₀, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hV.1.is_comm.comm ⟨a, hV₀ ha⟩ ⟨b, hV₀ hb⟩)
   obtain ⟨x, hxw, -⟩ := (mem_preTil V₀ V hV _).1 hw
@@ -142,7 +143,7 @@ theorem s16h_condU_of_cover_not_thin (D : Data G) (h869 : F08.R869 D) {V₀ V L 
       have h1 := hthin q hq hq2
       rwa [conjSubgroup, s16h_pRank_map_aut q K₀ (MulAut.conj x⁻¹)] at h1
   exact s16h_uniqueMax_cent_of_calC D h869 hV h125.pairFacts.le hMs
-    (s16c34_card_v0_le_four D h.hyp16) hKx hntx
+    (c23_card_v0_le_four D h.hyp16) hKx hntx
     (s16h_mem_preTil_fixV_of_le hV (s16h_barSub_conjSubgroup_le hV hbar (hMs hx)) hw)
 
 theorem s16h_condU_of_not_thin (D : Data G) (h127 : R127 D) (h119 : F11.R119 D)

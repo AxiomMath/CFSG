@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25SD
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPf5Main
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25L7
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25SB
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

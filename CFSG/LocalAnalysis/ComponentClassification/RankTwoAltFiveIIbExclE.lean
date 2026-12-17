@@ -24,11 +24,11 @@ theorem exists_conj_mem_R_of_isRootInv {d : G} (hd : IsRootInv A d) (hd1 : d ≠
   obtain ⟨c, hc⟩ := hd
   rw [mem_rightConjugate_iff] at hc
   have hp : IsPGroup 2 (zpowers (c * d * c⁻¹)) := by
-    apply isPGroup_zpowers_of_pow_eq_one (n := 1)
+    apply HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1)
     rw [pow_one, sq]
     calc c * d * c⁻¹ * (c * d * c⁻¹) = c * (d * d) * c⁻¹ := by group
       _ = 1 := by rw [hd2]; group
-  obtain ⟨Q, hQ, hdQ⟩ := exists_isSylowOf_le (zpowers_le.mpr hc) hp
+  obtain ⟨Q, hQ, hdQ⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (zpowers_le.mpr hc) hp
   obtain ⟨k, -, hQk⟩ := Lemma22.exists_conj_eq_of_isSylowOf h.sylowR hQ
   have h1 : c * d * c⁻¹ ∈ Lemma34.conj R k := hQk ▸ hdQ (mem_zpowers _)
   rw [Lemma34.mem_conj_iff] at h1
@@ -49,15 +49,15 @@ theorem isSylowOf_top_of_eps_one (hε : EpsOne (R ⊔ T) P)
     IsSylowOf 2 P ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hε' : IsSylowOf 2 P (normalizer ((R ⊔ T : Subgroup G) : Set G)) := hε
-  obtain ⟨S, hS, hPS⟩ := exists_isSylowOf_le le_top hP.isPGroup
+  obtain ⟨S, hS, hPS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge le_top hP.isPGroup
   by_contra hne
   have hlt : P < S := lt_of_le_of_ne hPS fun he => hne (he ▸ hS)
-  obtain ⟨n, hn, hnP⟩ := IsConcreteLE.exists_of_lt (lt_inf_normalizer hS.isPGroup hlt)
+  obtain ⟨n, hn, hnP⟩ := exists_mem_notMem_of_lt (CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux hS.isPGroup hlt)
   obtain ⟨hnS, hnN⟩ := mem_inf.mp hn
   have hT2 : IsPGroup 2 (P ⊔ zpowers n : Subgroup G) :=
     hS.isPGroup.to_le (sup_le hPS (zpowers_le.mpr hnS))
   have heq := hε'.eq_of_le le_sup_left (sup_le hε'.le (zpowers_le.mpr (hNP n hnN))) hT2
-  exact hnP (heq ▸ mem_sup_right (mem_zpowers n))
+  exact hnP (heq ▸ Subgroup.mem_sup_right (mem_zpowers n))
 
 theorem false_of_V_closed (hGold : Asc76X.GoldschmidtTheoremA)
     (hP64 : Nat.card P = 64) (hS : IsSylowOf 2 P ⊤)
@@ -97,15 +97,15 @@ include hIIb hNA in
 theorem isSylowOf_centralizer_of_eps_one {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) :
     IsSylowOf 2 (R ⊔ T) (centralizer ({r} : Set G)) := by
   have hrK : r ∈ centralizer (A : Set G) := h.sylowR.le hr
-  have hr2 : r * r = 1 := h.mul_self (mem_sup_left hr)
+  have hr2 : r * r = 1 := h.mul_self (Subgroup.mem_sup_left hr)
   have hCN : centralizer ({r} : Set G) ≤ normalizer (A : Set G) := by
     have := centralizer_le_normalizer_conj h.hyp.standard 1
       (by rw [rightConjugate_one]; exact hrK) hr1 hr2
     rwa [rightConjugate_one] at this
   have hVC : R ⊔ T ≤ centralizer ({r} : Set G) := fun v hv =>
-    mem_centralizer_singleton_iff.mpr (h.comm hv (mem_sup_left hr))
+    mem_centralizer_singleton_iff.mpr (h.comm hv (Subgroup.mem_sup_left hr))
   have hV2 : IsPGroup 2 (R ⊔ T : Subgroup G) := IsPGroup.of_card (n := 4) (by rw [h.loc.card]; rfl)
-  obtain ⟨S, hS, hVS⟩ := exists_isSylowOf_le hVC hV2
+  obtain ⟨S, hS, hVS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hVC hV2
   have heq : S = R ⊔ T := by
     rw [← h.inf_sup_eq_of_le_centralizer hIIb hr hr1 hS.isPGroup hS.le hVS]
     exact (inf_eq_left.mpr (hS.le.trans (hCN.trans hNA))).symm
@@ -127,7 +127,7 @@ theorem mul_self_eq_one_of_isRootInv {d : G} (hd : IsRootInv A d) (hd1 : d ≠ 1
       _ = y * (d * u) * y⁻¹ := by rw [hu]
       _ = y * d * y⁻¹ * (y * u * y⁻¹) := by group
   have hu'2 : IsPGroup 2 (zpowers (y * u * y⁻¹)) := by
-    apply isPGroup_zpowers_of_pow_eq_one (n := n)
+    apply HSFLit.Sec8.isPGroup_zpowers_of_pow (a := n)
     rw [conj_pow, hn']
     group
   have h1 := mul_self_eq_one_of_isSylowOf (h.isSylowOf_centralizer_of_eps_one hIIb hNA hyR hy1)
@@ -143,7 +143,7 @@ theorem mem_centralizer_V₀_of_isPGroup (hS : IsSylowOf 2 P ⊤) {u : G}
   have hPC₀ : P ≤ centralizer (V₀ : Set G) := fun p hp => (mem_transvGroup.mp (hP.le hp)).2.1
   have hPN : IsSylowOf 2 P (normalizer (V₀ : Set G)) :=
     hS.of_le (hPC₀.trans (centralizer_le_normalizer _)) le_top
-  obtain ⟨Q, hQ, huQ⟩ := exists_isSylowOf_le (zpowers_le.mpr huN) hu2
+  obtain ⟨Q, hQ, huQ⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (zpowers_le.mpr huN) hu2
   obtain ⟨c, hc, hQc⟩ := Lemma22.exists_conj_eq_of_isSylowOf hPN hQ
   have h1 : u ∈ Lemma34.conj P c := hQc ▸ huQ (mem_zpowers u)
   rw [Lemma34.mem_conj_iff] at h1
@@ -175,14 +175,14 @@ theorem exists_mem_centralizer_sq_ne_one (hm : MType (R ⊔ T) P) {c : G} (hc : 
   have hw1 : ⁅c, c₂⁆ ≠ 1 := fun he =>
     hm c hc c₂ hc₂P hcV hc₂V hc2 hc₂2 hcc₂ (commutatorElement_eq_one_iff_mul_comm.mp he)
   obtain ⟨r, hr, hcr⟩ := h.exists_commP_eq hP hPC hc hcV hw
-  have hrP : r ∈ P := hVP (mem_sup_left hr)
+  have hrP : r ∈ P := hVP (Subgroup.mem_sup_left hr)
   have hw2 : ⁅c, c₂⁆ * ⁅c, c₂⁆ = 1 := h.commP_mul_self hP hPC hc hc₂P
   have hyP : c₂ * r ∈ P := mul_mem hc₂P hrP
   have hyV : c₂ * r ∉ R ⊔ T := fun he => hc₂V (by
-    have := mul_mem he (inv_mem (mem_sup_left hr))
+    have := mul_mem he (inv_mem (Subgroup.mem_sup_left hr))
     rwa [mul_inv_cancel_right] at this)
   have hcy : c⁻¹ * (c₂ * r) ∉ R ⊔ T := fun he => hcc₂ (by
-    have := mul_mem he (inv_mem (mem_sup_left hr))
+    have := mul_mem he (inv_mem (Subgroup.mem_sup_left hr))
     rwa [← mul_assoc, mul_inv_cancel_right] at this)
   have hcomm : ⁅c, c₂ * r⁆ = 1 := by
     rw [h.commP_mul_right hP hPC hc hc₂P hrP, hcr, hw2]
@@ -224,7 +224,7 @@ theorem not_isConj_of_mType (hm : MType (R ⊔ T) P) (hS : IsSylowOf 2 P ⊤) {w
   have hQ2 : IsPGroup 2 Q := by
     rw [hQdef]
     exact (hP.isPGroup.to_le inf_le_left).map _
-  obtain ⟨Q', hQ', hQQ'⟩ := exists_isSylowOf_le hQz hQ2
+  obtain ⟨Q', hQ', hQQ'⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hQz hQ2
   obtain ⟨k, hk, hQ'k⟩ := Lemma22.exists_conj_eq_of_isSylowOf hPz hQ'
   obtain ⟨m, hmdef⟩ : ∃ m : G, m = g₀ * k := ⟨_, rfl⟩
   have hkw : k * w₀ * k⁻¹ = w₀ := by
@@ -251,8 +251,8 @@ theorem not_isConj_of_mType (hm : MType (R ⊔ T) P) (hS : IsSylowOf 2 P ⊤) {w
     have := h.P_mul_self_mem_V₀ hP hPC hmy
     rwa [show m⁻¹ * y * m * (m⁻¹ * y * m) = m⁻¹ * (y * y) * m by group] at this
   obtain ⟨r, hr, hcr⟩ := h.exists_commP_eq hP hPC hc hcV hwV₀
-  have hrP : r ∈ P := hVP (mem_sup_left hr)
-  have hr2 : r * r = 1 := h.mul_self (mem_sup_left hr)
+  have hrP : r ∈ P := hVP (Subgroup.mem_sup_left hr)
+  have hr2 : r * r = 1 := h.mul_self (Subgroup.mem_sup_left hr)
   have hrc : r * c * r⁻¹ = c * (y * y) := by
     rw [commutatorElement_def] at hcr
     have hci : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc2
@@ -313,7 +313,7 @@ theorem not_isConj_of_mType (hm : MType (R ⊔ T) P) (hS : IsSylowOf 2 P ⊤) {w
         _ = v := by rw [hu1]; group
     rwa [e] at this
   have hu2 : IsPGroup 2 (zpowers (m⁻¹ * r * m)) := by
-    apply isPGroup_zpowers_of_pow_eq_one (n := 1)
+    apply HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1)
     rw [pow_one, sq]
     calc m⁻¹ * r * m * (m⁻¹ * r * m) = m⁻¹ * (r * r) * m := by group
       _ = 1 := by rw [hr2]; group
@@ -377,7 +377,7 @@ theorem not_isRootInv_of_mem_Vprime (hP64 : Nat.card P = 64) {V' : Subgroup G}
       _ = y * c * y⁻¹ * x := by group
   have hQ16 : Nat.card Q = 16 := by rw [hQdef, rightConjugate_card, hV'.card]
   have hQ2 : IsPGroup 2 Q := IsPGroup.of_card (n := 4) (by rw [hQ16]; rfl)
-  obtain ⟨Q', hQ', hQQ'⟩ := exists_isSylowOf_le hQC hQ2
+  obtain ⟨Q', hQ', hQQ'⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hQC hQ2
   have hQ'16 : Nat.card Q' = 16 := by rw [hQ'.card_eq, ← hSyl.card_eq, h.loc.card]
   have hQeq : Q = Q' := eq_of_le_of_card_ge hQQ' (by rw [hQ16, hQ'16])
   obtain ⟨k, -, hk⟩ := Lemma22.exists_conj_eq_of_isSylowOf hSyl hQ'

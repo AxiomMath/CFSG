@@ -84,7 +84,7 @@ theorem inf_centralizer_le_of_gomiChevRadical (hRad : GomiChevRadical) {G : Type
     inf_le_right.trans (Subgroup.centralizer_le_normalizer (U : Set G))
   have hCUpg : IsPGroup 2 (B ⊓ centralizer (U : Set G) ⊔ U : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hCpg hU.2.1 hCnorm
-  exact le_sup_left.trans (PermSylowTwo.le_of_isSylowTwoOf_of_isPGroup hU le_sup_right
+  exact le_sup_left.trans (H13.NQCore.le_of_sylowTwo hU le_sup_right
     (sup_le inf_le_left hU.1) hCUpg)
 
 private theorem normalizer_inf_ne_top {G : Type} [Group G] [Finite G] {L H : Subgroup G}
@@ -121,7 +121,7 @@ private theorem inf_centralizer_le_normalClosure {G : Type} [Group G] [Finite G]
       (MulAut.conj g).injective)
   have hBZ : L.map (MulAut.conj g).toMonoidHom ⊓
       centralizer ((L.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) = ⊥ :=
-    map_conj_inf_centralizer_eq_bot hZ g
+    RankThree.PartTwo.Sec14.Item148Res6.map_conj_inf_centralizer_eq_bot hZ g
   have hBmem : L.map (MulAut.conj g).toMonoidHom ∈
       Set.range fun k : G => L.map (MulAut.conj k).toMonoidHom := ⟨g, rfl⟩
   have hU' : IsSylowTwoOf (L.map (MulAut.conj g).toMonoidHom ⊓
@@ -157,7 +157,7 @@ theorem exists_of_isSylowTwoOf_inf_normalClosure (hRad : GomiChevRadical) {G : T
   have hCN : M ⊓ N ⊓ centralizer (pCoreOf 2 (M ⊓ N) : Set G) ≤ J :=
     (le_inf (inf_le_left.trans inf_le_right)
       (inf_le_right.trans (Subgroup.centralizer_le hJpCore))).trans hNJ
-  exact ⟨M, hMne, hMindex, hNH, twoResidual_eq_bot_of_isPGroup (hJ'.2.1.to_le hCN)⟩
+  exact ⟨M, hMne, hMindex, hNH, E217R4.twoResidual_eq_bot (hJ'.2.1.to_le hCN)⟩
 
 end CFSG.GroupTheory
 

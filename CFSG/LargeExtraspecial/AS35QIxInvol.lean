@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QIxLin
 public import CFSG.LargeExtraspecial.OrthoF2PairsCases
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -31,12 +33,6 @@ theorem polar_commSpace_eq_zero (hq : q.polarBilin.Nondegenerate) {σ : V ≃ₗ
   polar_eq_zero_of_mem_fixSpace hq hσO hu (mem_fixSpace.mp (commSpace_le_fixSpace hσσ hu'))
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem zeta_mem_commSpace {σ : V ≃ₗ[ZMod 2] V} (hσζ : ∀ v, σ (ζ v) = ζ (σ v)) {u : V}
-    (hu : u ∈ commSpace σ) : ζ u ∈ commSpace σ := by
-  obtain ⟨v, rfl⟩ := mem_commSpace.mp hu
-  exact mem_commSpace.mpr ⟨ζ v, by rw [map_sub, hσζ]⟩
-
-omit [FiniteDimensional (ZMod 2) V] in
 theorem exists_ne_zero_mem_commSpace {σ : V ≃ₗ[ZMod 2] V} (hσ1 : σ ≠ 1) :
     ∃ a ∈ commSpace σ, a ≠ 0 := by
   by_contra h
@@ -46,12 +42,6 @@ theorem exists_ne_zero_mem_commSpace {σ : V ≃ₗ[ZMod 2] V} (hσ1 : σ ≠ 1)
   have := h (σ v - v) (sub_mem_commSpace σ v)
   rw [sub_eq_zero] at this
   simpa using this
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem apply_apply_of_mul_self {τ : V ≃ₗ[ZMod 2] V} (hττ : τ * τ = 1) (v : V) :
-    τ (τ v) = v := by
-  rw [← mul_apply_eq_comp, hττ]
-  rfl
 
 section Comm
 
@@ -93,8 +83,8 @@ theorem apply_eq_of_mem_commSpace {σ τ : V ≃ₗ[ZMod 2] V} (hσO : σ ∈ or
     rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hστ]
   rw [hA] at hτu
   obtain ⟨c, d, hcd⟩ := mem_span_pair_zeta.mp hτu
-  have hτ2 := apply_apply_of_mul_self hττ u
-  rcases AS35QTh.zmod2_cases c with rfl | rfl <;> rcases AS35QTh.zmod2_cases d with rfl | rfl
+  have hτ2 := mul_self_apply hττ u
+  rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
   · rw [zero_smul, zero_smul, add_zero] at hcd
     exact absurd (τ.injective (by rw [← hcd, map_zero])) hu0
   · exfalso
@@ -124,8 +114,8 @@ theorem eq_of_commute_of_comm {σ τ : V ≃ₗ[ZMod 2] V} (hσO : σ ∈ orthog
       (fun u hu => by
         obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup.mp hu
         rw [map_add]
-        exact add_mem (mem_sup_left (zeta_mem_commSpace hσζ hx))
-          (mem_sup_right (zeta_mem_commSpace hτζ hy)))
+        exact add_mem (Submodule.mem_sup_left (zeta_mem_commSpace hσζ hx))
+          (Submodule.mem_sup_right (zeta_mem_commSpace hτζ hy)))
       (fun u hu u' hu' => by
         obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup.mp hu
         obtain ⟨x', hx', y', hy', rfl⟩ := mem_sup.mp hu'
@@ -133,7 +123,7 @@ theorem eq_of_commute_of_comm {σ τ : V ≃ₗ[ZMod 2] V} (hσO : σ ∈ orthog
           polar_commSpace_eq_zero hq hσO hσσ hx hx', h1 x hx y' hy', polar_comm q y x',
           h1 x' hx' y hy, polar_commSpace_eq_zero hq hτO hττ hy hy']
         simp)
-      (mem_sup_left ha) ha0
+      (Submodule.mem_sup_left ha) ha0
     rw [hA]
     exact le_trans le_sup_right hU
   have heq : commSpace σ = commSpace τ := by
@@ -232,7 +222,7 @@ theorem exists_singular_fix_not_fix (hq : q.polarBilin.Nondegenerate)
   have hsmul : ∀ (r : ZMod 2) (u : F), q ((r • u : F) : V) = r • q u := by
     intro r u
     rw [Submodule.coe_smul, QuadraticMap.map_smul, smul_eq_mul, smul_eq_mul]
-    rcases AS35QTh.zmod2_cases r with rfl | rfl <;> simp
+    rcases zmod2_cases r with rfl | rfl <;> simp
   let φ : F →ₗ[ZMod 2] ZMod 2 :=
     { toFun := fun u => q u
       map_add' := hadd

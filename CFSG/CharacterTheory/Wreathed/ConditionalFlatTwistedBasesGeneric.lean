@@ -54,7 +54,7 @@ theorem exists_generic_representative [Finite G] [IsSimpleGroup G]
     intro t ht
     exact modelBase_commute S e t _ (hTU ht) hmemU
   have hT := cfg.involution_mem _ hcent hord
-  obtain ⟨j, hj⟩ := cfg.eta_cycle _ hT (CompatibleFamilies.ne_one_of_orderOf hord)
+  obtain ⟨j, hj⟩ := cfg.eta_cycle _ hT (GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two hord)
   have haut : h.aut ^ j ∈ Subgroup.closure {swapAut S e, h.aut} :=
     Subgroup.pow_mem _ (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))) j
   refine ⟨(h.aut ^ j) u, not_mem_exc_of_mem_closure h haut hu, ?_, ?_⟩

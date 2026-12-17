@@ -73,7 +73,7 @@ theorem step1519CentAut_of (hE : Step1519HessE9) : Step1519CentAut := by
   have hR'p : IsPGroup p ↥(R.subgroupOf N) :=
     hRp.of_equiv (Subgroup.subgroupOfEquivOfLe hRN).symm
   have hE'el : CFSG.Open.IsElemAbelian 3 (E.subgroupOf N) :=
-    let h' := Proof1520.isElemAbelian_subgroupOf N hEel
+    let h' := LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf N hEel
     ⟨h'.1, h'.2⟩
   have hE'9 : 3 ^ (1 + 1) ≤ Nat.card ↥(E.subgroupOf N) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hEA.trans hAN)).toEquiv, hE9]

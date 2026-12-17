@@ -720,8 +720,8 @@ theorem le_radOne_or_le_radTwo (E : Subgroup (unipAll F)) (hsq : ∀ g ∈ E, g 
   by_contra hcon
   push Not at hcon
   obtain ⟨h1, h2⟩ := hcon
-  obtain ⟨g₁, hg₁E, hg₁⟩ := IsConcreteLE.not_le_iff_exists.1 h1
-  obtain ⟨g₂, hg₂E, hg₂⟩ := IsConcreteLE.not_le_iff_exists.1 h2
+  obtain ⟨g₁, hg₁E, hg₁⟩ := not_le_iff_exists_mem_notMem.1 h1
+  obtain ⟨g₂, hg₂E, hg₂⟩ := not_le_iff_exists_mem_notMem.1 h2
   have hab : ∀ g ∈ E, coordA g * coordB g = 0 := by
     intro g hg
     rcases (sq_eq_one_iff g).1 (hsq g hg) with h | h
@@ -1175,7 +1175,7 @@ theorem ringAut_mul_comm (σ τ : RingAut F) : σ * τ = τ * σ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : Algebra (ZMod 2) F := ZMod.algebra F 2
   let toGal : RingAut F → (F ≃ₐ[ZMod 2] F) := fun f =>
-    AlgEquiv.ofRingEquiv (f := f) fun r =>
+    AlgEquiv.ofCommutes (e := f) fun r =>
       RingHom.congr_fun (RingHom.ext_zmod ((f : F →+* F).comp (algebraMap (ZMod 2) F))
         (algebraMap (ZMod 2) F)) r
   have hcomm : toGal σ * toGal τ = toGal τ * toGal σ :=

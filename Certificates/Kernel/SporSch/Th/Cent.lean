@@ -3,10 +3,11 @@ module
 
 public import Certificates.Kernel.SporSch.Th.GenStr
 public import Certificates.Kernel.Sporadic.RawGen
-public import CFSG.Certificates.Kernel.SporSch.ThTextSound
 public import CFSG.Sporadic.ThSchreier.CentralizerDataInputs
 public import CFSG.Sporadic.ThSchreier.LocalDataInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.SporSch.ThTextProved
+public import Certificates.Data.Kernel.SporSch.ThText
 
 public section
 
@@ -40,7 +41,7 @@ theorem scan_of {hex : Bool} {B v N f : Nat} {cs : List Char}
     L.length = N ∧ (∀ n ∈ L, n < B) ∧ (v ∈ L ↔ f = 1) := by
   have e := Nat.eq_of_beq_eq_true h
   have h0 : thScanK hex B v cs % 2 = 0 := by omega
-  obtain ⟨h1, h2, h3⟩ := thScan_sound h0
+  obtain ⟨h1, h2, h3⟩ := CFSG.KS.SporSch.thScan_sound_proved h0
   refine ⟨by rw [h1]; omega, h2, ?_⟩
   rw [h3, e]
   constructor

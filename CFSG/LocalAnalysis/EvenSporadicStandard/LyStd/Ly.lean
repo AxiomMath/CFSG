@@ -16,7 +16,7 @@ theorem card_eq_of_isSporadic_ly {T : Type} [Group T]
     (hT : IsSporadic T .Ly) : Nat.card T = 51765179004000000 := by
   obtain ⟨e⟩ := hT
   rw [Nat.card_congr e.toEquiv]
-  exact CFSG.Sporadic.Ly.card_Ly
+  exact CFSG.Sporadic.Ly.card_Ly'
 
 theorem exists_involution_of_isSporadic_ly {T : Type} [Group T]
     [Finite T] (hT : IsSporadic T .Ly) : ∃ t : T, orderOf t = 2 := by
@@ -58,7 +58,7 @@ theorem ly_not_standard
     omega
   · have hGcard : Nat.card G = 51765179004000000 := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Sporadic.Ly.card_Ly
+      exact CFSG.Sporadic.Ly.card_Ly'
     exact h.ne_top ((Subgroup.card_eq_iff_eq_top L).1 (hLcard.trans hGcard.symm))
 
 end CFSG.EvenSporadicStandard.LyStd

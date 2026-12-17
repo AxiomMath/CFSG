@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.TiFusion
 public import CFSG.RankThree.GF2n.Tim81.FStarSimple
 public import CFSG.RankThree.GF2n.Smith81.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -18,26 +20,6 @@ section FStar
 
 variable [Finite G] {M Q Z : Subgroup G}
 
-private theorem inf_center_ne_bot_of_normalized {T U : Subgroup G} (hT : IsPGroup 2 T)
-    (hUT : U ≤ T) (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 theorem exists_component_eq_generalizedFitting (H : StrothHyp M Q Z) :
     ∃ K : Subgroup G, IsComponent K ∧ generalizedFitting G = K ∧ Z ≤ K := by
   have hT := H.toTim81Hyp
@@ -45,7 +27,7 @@ theorem exists_component_eq_generalizedFitting (H : StrothHyp M Q Z) :
   obtain ⟨K, hK⟩ := hT.exists_isComponent H.q4
   have hF : fittingSubgroup G = ⊥ := hT.fittingSubgroup_eq_bot H.q4
   have hlayer : generalizedFitting G = K := by
-    rw [Tim81.generalizedFitting_eq_layer_of_fittingSubgroup_eq_bot hF]
+    rw [GH74.GLS.Stage2.Local.P34.generalizedFitting_eq_layer hF]
     exact le_antisymm (sSup_le fun L hL => (hT.unique_component H.q4 hK hL).le)
       (CFSG.LocalCores.component_le_layer hK)
   have hKn : K.Normal := by
@@ -71,7 +53,7 @@ theorem exists_component_eq_generalizedFitting (H : StrothHyp M Q Z) :
       · have := hKn.conj_mem _ hxK t⁻¹
         simpa [mul_assoc] using this
   obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (inf_center_ne_bot_of_normalized T.isPGroup inf_le_left hTn hne)
+    (inf_center_ne_bot' T.isPGroup inf_le_left hTn hne)
   obtain ⟨⟨hyT, hyK⟩, hyTT, hyC⟩ := (by simpa [Subgroup.mem_inf] using hy :
     (y ∈ (T : Subgroup G) ∧ y ∈ K) ∧ y ∈ (T : Subgroup G) ∧
       y ∈ Subgroup.centralizer ((T : Subgroup G) : Set G))

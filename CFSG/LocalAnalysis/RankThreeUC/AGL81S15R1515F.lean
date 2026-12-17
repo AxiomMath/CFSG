@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -65,24 +67,13 @@ theorem center_quotient_center_eq_bot_of_isPerfect_quotient {D : Type*} [Group D
     rw [mul_assoc, ← Subgroup.mem_center_iff.1 hw x, ← mul_assoc, hcx, mul_assoc]
   exact (QuotientGroup.eq_one_iff x).2 hxc
 
-theorem center_eq_bot_of_mulEquiv {S T : Type*} [Group S] [Group T] (e : S ≃* T)
-    (h : Subgroup.center T = ⊥) : Subgroup.center S = ⊥ := by
-  refine eq_bot_iff.2 fun z hz => ?_
-  have hc : e z ∈ Subgroup.center T := by
-    rw [Subgroup.mem_center_iff]
-    intro t
-    obtain ⟨s, rfl⟩ := e.surjective t
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz s]
-  rw [h, Subgroup.mem_bot] at hc
-  exact Subgroup.mem_bot.2 (e.injective (by rw [hc, map_one]))
-
 theorem center_eq_bot_of_equiv_derivedCentralQuotient {S G : Type*} [Group S] [Group G]
     (hS : commutator S = ⊤) (e : S ≃* TauCeti.DerivedCentralQuotient G) :
     Subgroup.center S = ⊥ := by
   have : Group.IsPerfect S := ⟨hS⟩
   have : Group.IsPerfect (TauCeti.DerivedCentralQuotient G) :=
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  exact center_eq_bot_of_mulEquiv e
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e
     (center_quotient_center_eq_bot_of_isPerfect_quotient (D := ↥(commutator G)) inferInstance)
 
 end R1515F

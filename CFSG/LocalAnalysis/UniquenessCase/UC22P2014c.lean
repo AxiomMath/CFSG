@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20d
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2014a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20e
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -65,7 +66,7 @@ theorem uc22p2014c_two_le_pRank {p : ℕ} (hp : p.Prime) {H : Subgroup G} {a c :
     | mul x y hx hy ihx ihy =>
       rw [(show Commute x y from setLike_mul_comm hx hy).mul_pow, ihx, ihy, one_mul]
     | inv x hx ihx => rw [inv_pow, ihx, inv_one]
-  · rw [hE, uc22p20d_card_sup _ _ hcomm hdisj, uc22p20d_card_zpowers p hp a hap ha1,
+  · rw [hE, commutingProduct_card _ _ hcomm hdisj, uc22p20d_card_zpowers p hp a hap ha1,
       uc22p20d_card_zpowers p hp c hcp hc1, sq]
 
 theorem uc22p2014c_eq_of_dvd_card (D : Data G) (hB : ListBNonabelian) (h1930 : H1930 D)

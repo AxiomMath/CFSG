@@ -20,27 +20,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Minu
   CFSG.LieType.AlgebraicGroups
 
 
-theorem kgLangS1EFixedLift_mem_torus_of_baseChange {τ : Tag} {K L : Type} [Field K] [Field L]
-    (ι : K →+* L) {x : ModGL τ K} (hx : x ∈ adjointGroup τ K)
-    (hxL : baseChangeGL ι x ∈ torusGroup τ L) : x ∈ torusGroup τ K := by
-  have hker : ∀ F : Type, [Field F] → rootSpan τ F
-      (kernelRoots (MonoidHom.id (Multiplicative (Fin τ.rank → ℤ)))) = ⊥ := by
-    intro F _
-    have hempty : kernelRoots (MonoidHom.id (Multiplicative (Fin τ.rank → ℤ))) =
-        (∅ : Set _) := by
-      ext α
-      simp only [kernelRoots, Set.mem_ofPred_eq, MonoidHom.id_apply, Set.mem_empty_iff_false,
-        iff_false, not_and]
-      intro hα h1
-      exact hα.ne_zero (by simpa using h1)
-    rw [hempty]
-    simp [rootSpan]
-  have h := mem_torus_sup_rootSpan_of_baseChangeGL_mem ι
-    (MonoidHom.id (Multiplicative (Fin τ.rank → ℤ))) hx (by
-      rw [hker L, sup_bot_eq]
-      exact hxL)
-  rwa [hker K, sup_bot_eq] at h
-
 theorem kgLangS1EFixedLift_commute_of_isogeny_mem_torus {K : Type} [Field K] [Finite K]
     {w₁ w₂ : ↥(e6Data_valid.minGroup K)}
     (h₁ : ((e6Isogeny K w₁ : ↥(adjointGroup Tag.E6 K)) : ModGL Tag.E6 K) ∈ torusGroup Tag.E6 K)

@@ -20,14 +20,6 @@ theorem conj_mem_map_subtype {M : Subgroup G} (K : Subgroup ↥M) [K.Normal] {m 
   obtain ⟨y', hy', rfl⟩ := hy
   exact ⟨⟨m, hm⟩ * y' * ⟨m, hm⟩⁻¹, ‹K.Normal›.conj_mem y' hy' ⟨m, hm⟩, rfl⟩
 
-theorem Fm_conj_mem (M : Subgroup G) {m : G} (hm : m ∈ M) {y : G} (hy : y ∈ Fm M) :
-    m * y * m⁻¹ ∈ Fm M :=
-  conj_mem_map_subtype (fittingSubgroup ↥M) hm hy
-
-theorem Op_conj_mem (r : ℕ) (M : Subgroup G) {m : G} (hm : m ∈ M) {y : G} (hy : y ∈ Op r M) :
-    m * y * m⁻¹ ∈ Op r M :=
-  conj_mem_map_subtype (pCore r ↥M) hm hy
-
 end Norm
 
 section Cores
@@ -46,33 +38,6 @@ theorem odd_card_of_isPGroup {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {N : 
   obtain ⟨n, hn⟩ := hN.exists_card_eq
   rw [hn]
   exact (hp.out.odd_of_ne_two hp2).pow
-
-omit [Finite G] in
-theorem le_pPrimeCoreOf_of_odd {N X : Subgroup G} (hNX : N ≤ X)
-    (hnorm : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hodd : Odd (Nat.card ↥N)) :
-    N ≤ pPrimeCoreOf 2 X := by
-  have hnormal : (N.subgroupOf X).Normal := ⟨fun a ha h => by
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simpa using hnorm (h : G) h.2 (a : G) ha⟩
-  have hcop' : Nat.Coprime 2 (Nat.card ↥(N.subgroupOf X)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-    exact Nat.coprime_two_left.2 hodd
-  have hle : N.subgroupOf X ≤ pPrimeCore 2 ↥X := le_sSup ⟨hnormal, hcop'⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNX]
-  exact Subgroup.map_mono hle
-
-omit [Finite G] in
-theorem op_commute_of_ne {q p : ℕ} (hq : q.Prime) (hp : p.Prime) (hqp : q ≠ p) (M : Subgroup G)
-    {y e : G} (hy : y ∈ Op q M) (he : e ∈ Op p M) : y * e = e * y := by
-  obtain ⟨y', hy', rfl⟩ := hy
-  obtain ⟨e', he', rfl⟩ := he
-  have hcomm := (CFSG.LocalCores.distinct_prime_cores_commute (G := ↥M) hq hp hqp).2
-  have hmem : ⁅y', e'⁆ ∈ ⁅pCore q ↥M, pCore p ↥M⁆ := Subgroup.commutator_mem_commutator hy' he'
-  rw [hcomm, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-  exact congrArg Subtype.val hmem
-
-theorem Fm_isNilpotent (M : Subgroup G) : Group.IsNilpotent ↥(Fm M) :=
-  Group.nilpotent_of_mulEquiv (Subgroup.equivMapOfInjective _ M.subtype M.subtype_injective)
 
 theorem fm_centralized_of_op {M X : Subgroup G}
     (h : ∀ r : ℕ, r.Prime → ∀ x ∈ X, ∀ y ∈ Op r M, x * y * x⁻¹ = y) :
@@ -107,8 +72,8 @@ theorem fm_inf_central [Finite G] {M X : Subgroup G} (hXM : X ≤ M) (hXE : Em X
   let N : Subgroup ↥X := (Fm M).subgroupOf X
   have hN : N.Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using Fm_conj_mem M (hXM g.2) (Subgroup.mem_subgroupOf.1 hn)⟩
-  have : Group.IsNilpotent ↥(Fm M) := Fm_isNilpotent M
+    simpa using Final.Thm6.L20.Fm_conj_mem M (hXM g.2) (Subgroup.mem_subgroupOf.1 hn)⟩
+  have : Group.IsNilpotent ↥(Fm M) := Bender.Thm1.Fm_nilpotent M
   let φ : ↥N →* ↥(Fm M) :=
     { toFun := fun n => ⟨(n.1 : G), Subgroup.mem_subgroupOf.1 n.2⟩
       map_one' := rfl

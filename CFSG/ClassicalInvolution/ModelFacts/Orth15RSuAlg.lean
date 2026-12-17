@@ -12,9 +12,7 @@ open Matrix CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Models
   CFSG.ClassicalInvolution.ModelFacts.UnitaryAut CFSG.LieType.Universal.Unitary
   CFSG.LieType.BorelTits CFSG.ClassicalInvolution.ModelFacts.Orth15.ChainU
   CFSG.ClassicalGroups.Unitary CFSG.LieType.Steinberg
-open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (r0 exists_conj_r0 sl2_sq_cases sl2_sq_one
-  isQuasisimple_sl2)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (isQuasisimple_of_equiv)
+open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (r0 exists_conj_r0 sl2_sq_cases sl2_sq_one)
 open scoped MatrixGroups
 
 section SU2
@@ -78,7 +76,7 @@ theorem isQuasisimple_su2 (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :
   have h4 : 4 ≤ Nat.card (fixedSubfield K p f) := by
     rw [card_fixedSubfield hK]
     omega
-  exact isQuasisimple_of_equiv e (isQuasisimple_sl2 h4)
+  exact LocalCores.isQuasisimple_of_mulEquiv e (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
 
 end SU2
 

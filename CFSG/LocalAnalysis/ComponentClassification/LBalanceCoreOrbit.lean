@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceCoreFixedPoints
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddFixedNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,20 +22,20 @@ theorem conjugate_le_orbitJoin (K : Subgroup H) (x : H) (i : ℤ) :
 
 theorem le_orbitJoin (K : Subgroup H) (x : H) : K ≤ orbitJoin K x := by
   have h := conjugate_le_orbitJoin K x 0
-  rwa [zpow_zero, UnbalancedLayer.conjugate_one] at h
+  rwa [zpow_zero, LiteratureLocal.conjugate_one'] at h
 
 theorem conjugate_orbitJoin_eq_iSup (K : Subgroup H) (x g : H) :
     conjugate (orbitJoin K x) g = ⨆ i : ℤ, conjugate K (x ^ i * g) := by
   unfold orbitJoin
   rw [show conjugate (⨆ i : ℤ, conjugate K (x ^ i)) g =
     ⨆ i : ℤ, conjugate (conjugate K (x ^ i)) g from map_iSup _ _]
-  simp_rw [UnbalancedLayer.conjugate_conjugate]
+  simp_rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
 
 theorem conjugate_orbitJoin (K : Subgroup H) {x g : H} (hg : Commute g x) :
     conjugate (orbitJoin K x) g = orbitJoin (conjugate K g) x := by
   rw [conjugate_orbitJoin_eq_iSup]
   unfold orbitJoin
-  simp_rw [UnbalancedLayer.conjugate_conjugate, (hg.zpow_right _).eq]
+  simp_rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, (hg.zpow_right _).eq]
 
 theorem conjugate_orbitJoin_self (K : Subgroup H) (x : H) :
     conjugate (orbitJoin K x) x = orbitJoin K x := by
@@ -56,7 +57,7 @@ theorem orbitJoin_le_centralizer {K K' : Subgroup H} (hK : IsComponent K) (hK' :
       (UnbalancedLayer.isComponent_conjugate hK (x ^ i)) with h | h
   · refine absurd ?_ (hKK' (i - j))
     rw [← UnbalancedLayer.conjugate_conjugate_inv K' (x ^ j), h,
-      UnbalancedLayer.conjugate_conjugate, ← zpow_neg, ← zpow_add, sub_eq_add_neg]
+      Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← zpow_neg, ← zpow_add, sub_eq_add_neg]
   · exact commutator_eq_bot_iff_le_centralizer.mp h
 
 theorem center_le_center_orbitJoin {K : Subgroup H} (hK : IsComponent K) (x : H) :
@@ -168,14 +169,14 @@ theorem conjugate_mem_orbit {p : ℕ} {K : Subgroup H} (hK : IsComponent K) {x :
   have hc := orbitJoin_le_centralizer hK (UnbalancedLayer.isComponent_conjugate hK l⁻¹) hcon
   have hlu : l * u * l⁻¹ ∈ orbitJoin (conjugate K l⁻¹) x := by
     rw [← conjugate_orbitJoin K hlx]
-    have h := UnbalancedLayer.conj_mem_conjugate hu l⁻¹
+    have h := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hu l⁻¹
     rwa [inv_inv] at h
   have hcomm : Commute u (l * u * l⁻¹) := (mem_centralizer_iff.mp (hc hu) _ hlu).symm
   have hδ : (l * u * l⁻¹ * u⁻¹) ^ p ^ a = 1 := by
     rw [hcomm.symm.inv_right.mul_pow, conj_pow, inv_pow, hua]
     simp
   have hlu' : l * u * l⁻¹ = u :=
-    mul_inv_eq_one.mp (eq_one_of_mem_of_pow_prime_pow hO (hdisp l hl) hδ)
+    mul_inv_eq_one.mp (eq_one_of_pow_of_coprime hO (hdisp l hl) hδ)
   apply hk₀u
   have hk₀c := mem_centralizer_iff.mp (hc hk₀) _ hlu
   rwa [hlu'] at hk₀c
@@ -191,11 +192,11 @@ theorem le_normalizer_of_perfect {L : Subgroup H} (hL : Group.IsPerfect L) {x : 
       conjugate K b = conjugate K (x ^ j) → conjugate K (a * b) = conjugate K (x ^ (j + i)) := by
     intro a ha b hb i j hi hj
     calc conjugate K (a * b) = conjugate (conjugate K a) b :=
-          (UnbalancedLayer.conjugate_conjugate K a b).symm
-      _ = conjugate K (x ^ i * b) := by rw [hi, UnbalancedLayer.conjugate_conjugate]
+          (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul K a b).symm
+      _ = conjugate K (x ^ i * b) := by rw [hi, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       _ = conjugate (conjugate K b) (x ^ i) := by
-          rw [hx b hb i, UnbalancedLayer.conjugate_conjugate]
-      _ = conjugate K (x ^ (j + i)) := by rw [hj, UnbalancedLayer.conjugate_conjugate, zpow_add]
+          rw [hx b hb i, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
+      _ = conjugate K (x ^ (j + i)) := by rw [hj, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, zpow_add]
   have hswap : ∀ a ∈ L, ∀ b ∈ L, conjugate K (a * b) = conjugate K (b * a) := by
     intro a ha b hb
     obtain ⟨i, hi⟩ := horb a ha
@@ -206,11 +207,11 @@ theorem le_normalizer_of_perfect {L : Subgroup H} (hL : Group.IsPerfect L) {x : 
     intro a ha b hb
     have hK : conjugate K ⁅a, b⁆ = K := by
       rw [commutatorElement_def, show a * b * a⁻¹ * b⁻¹ = a * b * (b * a)⁻¹ by group,
-        ← UnbalancedLayer.conjugate_conjugate, hswap a ha b hb,
+        ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hswap a ha b hb,
         UnbalancedLayer.conjugate_conjugate_inv]
     rw [mem_normalizer_iff]
     intro h
-    rw [← UnbalancedLayer.mem_conjugate_iff, hK]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hK]
   have : Group.IsPerfect L := hL
   exact (commutator_eq_self (H := L)).symm.le.trans hcomm
 

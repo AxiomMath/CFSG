@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614I
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem centralizer_zpowers_eq (z : G) :
-    centralizer ((zpowers z : Subgroup G) : Set G) = centralizer ({z} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-theorem card_modEq_three_of_iterate {α : Type*} [Finite α] (f : α → α)
-    (hf : ∀ a, f (f (f a)) = a) : Nat.card α ≡ Nat.card {a // f a = a} [MOD 3] := by
-  classical
-  have := Fintype.ofFinite α
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have key := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) (by
-    funext a
-    exact hf a)
-  rw [Nat.card_eq_fintype_card]
-  have h : Nat.card {a // f a = a} = Fintype.card (Function.fixedPoints f) :=
-    Nat.card_eq_fintype_card (α := Function.fixedPoints f)
-  rw [h]
-  exact key
 
 variable [Finite G]
 
@@ -40,7 +23,7 @@ theorem relIndex_centralizer_modEq_one {Q : Subgroup G} {z : G} (hz3 : z ^ 3 = 1
     show z * (z * (z * q * z⁻¹) * z⁻¹) * z⁻¹ = q
     calc _ = (z * z * z) * q * (z * z * z)⁻¹ := by group
       _ = q := by rw [hz3']; group
-  have hmod := card_modEq_three_of_iterate f hf
+  have hmod := fixed_modEq f hf
   have hfix : Nat.card {q // f q = q} = Nat.card ↥(centralizer ({z} : Set G) ⊓ Q) := by
     refine Nat.card_congr
       { toFun := fun q => ⟨q.1, mem_inf.2 ⟨mem_centralizer_singleton_iff.2 ?_, q.1.2⟩⟩

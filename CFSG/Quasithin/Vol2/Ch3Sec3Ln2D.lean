@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338
 public import CFSG.Quasithin.Background.F918F3
 public import CFSG.Quasithin.EmptyFaithful.LRed4Alt
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -32,12 +35,12 @@ theorem b51Hyp_of
   have hO2 : pCoreOf 2 (autOn (L ⊔ T) V) = ⊥ :=
     CFSG.QuasithinUnique.Setup.pCoreOf_autOn_eq_bot hred.2.2
   have hMH : Mp ≤ L ⊔ T := by
-    rw [hMpdef, ← conjClosure_sup_eq]
+    rw [hMpdef, ← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
     exact le_sup_left
   have hHM : L ⊔ T ≤ Subgroup.normalizer (Mp : Set G) := sup_le_normalizer_conjClosure L T
   have hMV : Mp ≤ Subgroup.normalizer (V : Set G) := hMH.trans hHV
   have hV2 : ∀ v : ↥V, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hred.2.1.2 v v.2)
-  have hMpT : Mp ⊔ T = L ⊔ T := conjClosure_sup_eq L T
+  have hMpT : Mp ⊔ T = L ⊔ T := Vol2.Ch10.CW.conjClosure_sup_eq_sup L T
   obtain ⟨hKX, hXK, h2X, -⟩ := h.autOn_data
   set K := autOn Mp V with hKdef
   set X := autOn (L ⊔ T) V with hXdef
@@ -70,9 +73,9 @@ theorem card_specialLinear (n : ℕ) (hn : n = 4 ∨ n = 5) :
     Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = if n = 4 then 20160 else 9999360 := by
   have h2 : Nat.card (ZMod 2) = 2 := Nat.card_zmod 2
   rcases hn with rfl | rfl
-  · rw [← Nat.card_congr (statedSLEquivZModTwo (n := 4) h2).toEquiv, card_statedSL_four_zmod1527d]
+  · rw [← Nat.card_congr (statedSLEquivZModTwo (n := 4) h2).toEquiv, Open.StatedAPI.card_statedSL_four_zmod_two]
     rfl
-  · rw [← Nat.card_congr (statedSLEquivZModTwo (n := 5) h2).toEquiv, card_statedSL_five_zmod1527d]
+  · rw [← Nat.card_congr (statedSLEquivZModTwo (n := 5) h2).toEquiv, Open.StatedAPI.card_statedSL_five_zmod_two]
     rfl
 
 theorem false_of_surjective {m n : ℕ} (hm : m = 4 ∨ m = 5) (hn : n = 4 ∨ n = 5) (hmn : m ≠ n)
@@ -83,7 +86,7 @@ theorem false_of_surjective {m n : ℕ} (hm : m = 4 ∨ m = 5) (hn : n = 4 ∨ n
   rcases hm with rfl | rfl <;> rcases hn with rfl | rfl
   · exact hmn rfl
   · have h1 := Nat.card_le_card_of_surjective π hπ
-    rw [card_statedSL_four_zmod1527d, hK] at h1
+    rw [Open.StatedAPI.card_statedSL_four_zmod_two, hK] at h1
     norm_num at h1
   · exact LRed4.no_epi_sl5 hK π hπ
   · exact hmn rfl
@@ -93,7 +96,7 @@ theorem commV_autOn_eq (h : Hyp331 G T M L D) [IsMulCommutative ↥(vPlus L T)] 
   have hLV : L ≤ Subgroup.normalizer (vPlus L T : Set G) :=
     le_sup_left.trans (Hyp331.vPlus_reduced h.toSetup331).2.2.2.1
   apply Subgroup.map_injective (vPlus L T).subtype_injective
-  rw [map_commV_autOn hLV, Subgroup.map_subgroupOf_eq_of_le
+  rw [NQRigid.commV_autOn_map hLV, Subgroup.map_subgroupOf_eq_of_le
     (commutator_le_left_of_le_normalizer hLV)]
 
 theorem module_cases
@@ -114,7 +117,7 @@ theorem module_cases
   have h2 : Nat.card (ZMod 2) = 2 := Nat.card_zmod 2
   have hn3 : 3 ≤ n := by omega
   have hK : IsPSL n 2 1 ↥K :=
-    LRed4.isPSL_two_of_statedSL' hn3 (e.trans (statedSLEquivZModTwo (n := n) h2).symm)
+    R3c2.isPSL_two_of_statedSL hn3 (e.trans (statedSLEquivZModTwo (n := n) h2).symm)
   have hcard : Nat.card ↥K = Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :=
     Nat.card_congr e.toEquiv
   have hred := Hyp331.vPlus_reduced h.toSetup331

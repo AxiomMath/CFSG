@@ -32,13 +32,10 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.Visible
   CFSG.Monster.VisQuot CFSG.Monster.VisCert CFSG.Monster.ScalarKernel CFSG.Monster.SpinLattice
   CFSG.Monster.B.Short CFSG.Monster.B.Co2 CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Census
 
-theorem shortVec_zero : Native.vectors[0]! = 6144 :=
-  Certificates.certificate3061.1
-
 theorem sigmaW_eq_wvec :
     sigmaW = wvec 0 := by
   rw [sigmaW_eq_decW, wvec, shortVec]
-  exact congrArg decW shortVec_zero.symm
+  exact congrArg decW CertificateChecks.Batch3061.shortVec_zero.symm
 
 @[expose] def kvEquivP :
     Kstab v0 ≃* Pgrp :=
@@ -156,17 +153,13 @@ theorem n6vec_mem_sigmaPerp
   change bW sigmaW (n6vec j) = 0
   rw [← e, ← (mem_Usig.1 hu : wAct v0 u sigmaW = sigmaW), bW_wAct, bW_sigmaW_wFr]
 
-theorem spanIdxN_ok : ∀ i < 21, spanIdxN.getD i 0 < 891 ∧
-    n6VecArr[spanIdxN.getD i 0]! = n6SpanArr[i]! :=
-  Certificates.certificate3061.2
-
 @[expose] def spanVec (i : Fin 21) : Wv v0 :=
-  n6vec ⟨spanIdxN.getD i 0, (spanIdxN_ok i i.2).1⟩
+  n6vec ⟨spanIdxN.getD i 0, (CertificateChecks.Batch3061.spanIdxN_ok i i.2).1⟩
 
 theorem spanVec_eq (i : Fin 21) : spanVec i = decW
     n6SpanArr[(i : ℕ)]! := by
   rw [spanVec, n6vec]
-  exact congrArg decW (spanIdxN_ok i i.2).2
+  exact congrArg decW (CertificateChecks.Batch3061.spanIdxN_ok i i.2).2
 
 theorem linearIndependent_spanVec : LinearIndependent (ZMod 2)
     spanVec := by

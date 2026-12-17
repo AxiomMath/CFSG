@@ -28,29 +28,15 @@ theorem conjSub_iSup₂ {ι : Type*} (g : G) (A : ι → Subgroup G) (s : Set ι
   funext i
   rw [Subgroup.map_iSup]
 
-theorem conjSub_top_eq_top (g : G) : conjSub g (⊤ : Subgroup G) = ⊤ := by
-  ext x
-  rw [mem_conjSub_iff]
-  simp
-
 section Eta
 
 variable {Ω : Set (Subgroup G)} {p f : ℕ} [Fact p.Prime]
-
-theorem conjSub_image_mem_etaSet (hΩ : ConjInvariant Ω) {S : Subgroup G} {η : Set (Subgroup G)}
-    (h : η ∈ etaSet Ω S) (g : G) : conjSub g '' η ∈ etaSet Ω (conjSub g S) := by
-  have hinj : Function.Injective (conjSub g : Subgroup G → Subgroup G) := conjSub_injective g
-  refine ⟨?_, inDistinctMembers_image_conj hΩ h.2.1 g, fun η' hη' hd => ?_⟩
-  · rintro _ ⟨U, hU, rfl⟩
-    exact ⟨USet.conj hΩ (h.1 hU).1 g, conjSub_mono (h.1 hU).2⟩
-  · rw [Set.ncard_image_of_injective _ hinj]
-    exact ncard_le_of_mem_etaSet_conj hΩ rfl h hη' hd
 
 theorem WSet.conj (hΩ : ConjInvariant Ω) {W : Subgroup G} (hW : W ∈ WSet Ω) (g : G) :
     conjSub g W ∈ WSet Ω := by
   obtain ⟨η, ⟨S₁, hS₁, hinv⟩, rfl⟩ := hW
   refine ⟨conjSub g '' η, ⟨conjSylow g S₁, ?_, ?_⟩, ?_⟩
-  · have := conjSub_image_mem_etaSet hΩ hS₁ g
+  · have := Disconnected.AschTight.Sec7.etaSet_conj hΩ hS₁ g
     rwa [← coe_conjSylow] at this
   · intro s hs U hU
     rw [coe_conjSylow, mem_conjSub_iff] at hs
@@ -83,7 +69,7 @@ theorem CentralizersTwinPerp.conj (hΩ : ConjInvariant Ω) {K H : Subgroup G}
   have hJ' : conjSub g⁻¹ J ∈ KPerp Ω (conjSub g⁻¹ L) := KPerp_conj hΩ hJ g⁻¹
   have haJ' : g⁻¹ * a * g ∈ conjSub g⁻¹ L ⊔ conjSub g⁻¹ J := by
     have := conj_mem_conjSub (n := g⁻¹) haJ
-    rwa [conjSub_sup, inv_inv] at this
+    rwa [Disconnected.AschTight.Sec7.conjSub_sup_eq, inv_inv] at this
   have ha1' : g⁻¹ * a * g ≠ 1 := by
     intro h1
     apply ha1
@@ -120,7 +106,7 @@ theorem CentralizersSylowPairs.conj (hΩ : ConjInvariant Ω) {K H : Subgroup G}
     · exact Or.inr (by rw [h1])
   have haR' : g⁻¹ * a * g ∈ conjSub g⁻¹ R₁ ⊔ conjSub g⁻¹ R₂ := by
     have := conj_mem_conjSub (n := g⁻¹) haR
-    rwa [conjSub_sup, inv_inv] at this
+    rwa [Disconnected.AschTight.Sec7.conjSub_sup_eq, inv_inv] at this
   have ha1' : g⁻¹ * a * g ≠ 1 := by
     intro h1
     apply ha1
@@ -201,7 +187,7 @@ theorem conjSub_ne_top {H : Subgroup G} (hH : H ≠ ⊤) (g : G) : conjSub g H �
   intro h
   apply hH
   have := congrArg (conjSub g⁻¹) h
-  rwa [conjSub_inv_conjSub, conjSub_top_eq_top] at this
+  rwa [conjSub_inv_conjSub, T3CII.conjSub_top] at this
 
 
 theorem center_eq_bot_of_centralizer_eq_bot {F : Subgroup G}

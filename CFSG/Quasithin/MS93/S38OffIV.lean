@@ -102,17 +102,12 @@ section Ker
 
 variable [Finite G] {M T L : Subgroup G} {α : ↥M →* ↥(StatedSL 3 (ZMod 2))}
 
-omit [Finite G] in
-theorem commute_of_mem_pCoreOf {q x : G} (hq : q ∈ pCoreOf 2 M) (hx : x ∈ Xq M) :
-    q * x = x * q :=
-  Subgroup.mem_centralizer_iff.mp ((PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) hx).2) q hq
-
 theorem rhoG_eq_one_of_mem_pCoreOf (h : PUHyp M T L)
     (hnat : IsSumOfNaturalModulesVia M (Uq M T L) (Uq M T L ⊓ Zq M L) α false 1) {q : G}
     (hq : q ∈ pCoreOf 2 M) : rhoG α q = 1 := by
-  rw [rhoG_of_mem (pCoreOf_le' M hq), rhoHom, MonoidHom.comp_apply,
+  rw [rhoG_of_mem (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq), rhoHom, MonoidHom.comp_apply,
     eq_one_of_isSumOfNaturalModulesVia hnat fun v hv => by
-      rw [commute_of_mem_pCoreOf hq (h.Uq_le_Xq hv), mul_inv_cancel_right]]
+      rw [S33.pCoreOf_comm_xq hq (h.Uq_le_Xq hv), mul_inv_cancel_right]]
   rfl
 
 theorem mem_pCoreOf_of_rhoG_eq_one (h : PUHyp M T L)

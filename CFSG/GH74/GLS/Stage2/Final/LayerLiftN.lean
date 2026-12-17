@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.LayerLift
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,16 +17,12 @@ section General
 
 variable {X : Type*} [Group X]
 
-omit [Group X] in
-theorem map_subtype_top' {X : Type*} [Group X] (L : Subgroup X) : (⊤ : Subgroup ↥L).map L.subtype = L := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem commutator_isSubnormal {L : Subgroup X} (hL : L.IsSubnormal) : ⁅L, L⁆.IsSubnormal := by
   have hle : ⁅L, L⁆ ≤ L := commutator_le_self L
   refine Subgroup.IsSubnormal.trans hle ?_ hL
   have h : ⁅L, L⁆.subgroupOf L = commutator ↥L := by
     have h1 : (commutator ↥L).map L.subtype = ⁅L, L⁆ := by
-      rw [commutator_def, Subgroup.map_commutator, map_subtype_top']
+      rw [commutator_def, Subgroup.map_commutator, map_top_subtype_eq]
     rw [← h1]
     show Subgroup.comap L.subtype _ = _
     exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
@@ -51,20 +50,6 @@ end Perfect
 
 
 section Comm
-
-theorem commutatorElement_mul_right_of_commute {G : Type*} [Group G] {x y n : G} (hn : Commute n y) :
-    ⁅x * n, y⁆ = ⁅x, y⁆ := by
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * n * y * (n⁻¹ * x⁻¹) * y⁻¹ = x * (n * y) * n⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * n) * n⁻¹ * x⁻¹ * y⁻¹ := by rw [hn.eq]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_left_of_commute {G : Type*} [Group G] {x y n : G} (hn : Commute n x) :
-    ⁅x, y * n⁆ = ⁅x, y⁆ := by
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * (y * n) * x⁻¹ * (n⁻¹ * y⁻¹) = x * y * (n * x⁻¹) * n⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * n) * n⁻¹ * y⁻¹ := by rw [hn.inv_right.eq]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 end Comm
 
@@ -150,7 +135,7 @@ theorem component_le_of_map_eq {J L : Subgroup X} (hJ : IsComponent J) (hL : IsP
     obtain ⟨l₁, hl₁, n₁, hn₁, rfl⟩ := hdecomp a ha
     obtain ⟨l₂, hl₂, n₂, hn₂, rfl⟩ := hdecomp b hb
     have c1 : Commute n₁ (l₂ * n₂) := (hcomm l₂ hl₂ n₁ hn₁).mul_right (hcommN n₁ hn₁ n₂ hn₂)
-    rw [commutatorElement_mul_right_of_commute c1, commutatorElement_mul_left_of_commute (hcomm l₁ hl₁ n₂ hn₂)]
+    rw [Quasithin.F112R.St84.commutatorElement_mul_left_of_commute c1, Walter.commutatorElement_mul_right_of_commute (hcomm l₁ hl₁ n₂ hn₂)]
     exact commutator_le_self L (Subgroup.commutator_mem_commutator hl₁ hl₂)
   rw [hJperf] at hle
   exact hle

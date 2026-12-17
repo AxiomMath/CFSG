@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLDiagB
 public import CFSG.GH74.GLS.SP.Local.SPLDiagC
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -14,14 +15,14 @@ theorem diagonalImpossible : DiagonalImpossible := by
   intro X _ _ z t A T₁ L ctx hL hLz hAB hAD
   have hz2 := ctx.z_sq
   have hMcard := diag_card_M ctx hL hAB hAD
-  have hzN := diag_z_mem_normalizer (L := L) hz2
+  have hzN := Stage1.Thm3.Sec6.L65.diag_mem_normalizer_sup (L := L) hz2
   have hM1 := diag_card_sup_zpowers hz2 hzN (diag_z_not_mem ctx hAB hLz)
   obtain ⟨k, hk⟩ := ctx.T₁_pgrp.exists_card_eq
   have hTA : Nat.card ↥T₁ ∣ Nat.card ↥A := Subgroup.card_dvd_of_le ctx.T₁_le
   rw [hk] at hTA
   have hQ : ∀ (Q : Subgroup X) (n : ℕ), 2 ^ n ∣ Nat.card ↥Q → 2 ^ n ≤ 2 * (2 ^ k) ^ 2 :=
     fun Q n hn => by
-      have := diag_pow_dvd_le ctx Q hn
+      have := XCtx.pow_dvd_le ctx Q hn
       rwa [hk] at this
   have hAne : Nat.card ↥A ≠ 0 := Nat.card_pos.ne'
   have hodd : Odd (Nat.card ↥(L ⊓ conjSub z⁻¹ L)) := by

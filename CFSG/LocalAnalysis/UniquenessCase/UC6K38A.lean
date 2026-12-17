@@ -53,7 +53,7 @@ theorem borelConfig_of_reduced (hId : CFSG.AGLEmbedding.KFactOneLieIdent)
       rw [pow_one]
       exact CFSG.AGLEmbedding.card_le_of_isElemAbelian_of_isCyclic_sylow T hcyc hE
     have hge1 : 1 ≤ CFSG.Open.pRank p K :=
-      (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.CyclicOuter.one_le_pRank_of_isPGroup
+      (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot
         hp.out P.isPGroup.to_inf_left hPK).trans
         (CFSG.SectionRank.pRank_mono hp.out.one_lt inf_le_right)
     have hnc : ¬ IsMulCommutative ↥K := fun h => by

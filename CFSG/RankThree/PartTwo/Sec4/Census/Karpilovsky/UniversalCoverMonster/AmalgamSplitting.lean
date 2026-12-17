@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.SectionRank.Framework.Semisimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ theorem ker_eq_bot_of_section [Group.IsPerfect E] (hC : π.ker ≤ Subgroup.cent
       rw [MonoidHom.mem_ker, map_mul, map_inv, hs, inv_mul_cancel])
     have hz₂ : (s (π e₂))⁻¹ * e₂ ∈ Subgroup.center E := hC (by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hs, inv_mul_cancel])
-    rw [h₁, h₂, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ hz₁ hz₂]
+    rw [h₁, h₂, comm_mul_central _ _ hz₁ hz₂]
     refine ⟨⁅π e₁, π e₂⁆, ?_⟩
     rw [map_commutatorElement]
   rw [eq_bot_iff]

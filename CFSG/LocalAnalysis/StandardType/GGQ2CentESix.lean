@@ -72,7 +72,7 @@ private theorem e6Cent_actionThree_recipe {K : Type} [Field K] [Finite K]
   have hZ : Subgroup.center (TableBExc.RecipeGroup .E6 K) = ⊥ :=
     TableBExc.center_recipeGroup_eq_bot .E6 K
   have hinj : Function.Injective (MulAut.conj : TableBExc.RecipeGroup .E6 K →* MulAut _) :=
-    CFSG.StandardType.mulAut_conj_injective hZ
+    conj_injective_of_center_bot hZ
   have hAinn : A ≤ (MulAut.conj : TableBExc.RecipeGroup .E6 K →* MulAut _).range :=
     TableBExc.E6Three.isElemAbelian_le_inn_of_card_two hK hA
   let E : Subgroup (TableBExc.RecipeGroup .E6 K) :=

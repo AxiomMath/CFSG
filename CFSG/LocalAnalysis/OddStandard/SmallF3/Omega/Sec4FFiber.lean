@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FFiberCore
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FCent
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FTwoPart
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,19 +37,6 @@ private lemma sec4F_conj_eq_inv_of_mul_eq_one {y y' c : G} (hy : y * y = 1)
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
   rw [hyinv, h2]
 
-omit [Finite G] in
-private lemma sec4F_conj_zpowers_eq_inv {y c v : G} (hyc : y * c * y⁻¹ = c⁻¹)
-    (hv : v ∈ Subgroup.zpowers c) : y * v * y⁻¹ = v⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  rw [← conj_zpow, hyc, inv_zpow]
-
-omit [Finite G] in
-private lemma sec4F_commute_mem_zpowers {c v w : G} (hv : v ∈ Subgroup.zpowers c)
-    (hw : w ∈ Subgroup.zpowers c) : v * w = w * v := by
-  obtain ⟨kv, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  obtain ⟨kw, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact (Commute.zpow_zpow_self c kv kw).eq
-
 theorem Sec4FSetup.fiber (h : Sec4FSetup t L S z A B φ) {y y' : G}
     (hy : ∃ g : G, y = g⁻¹ * t * g) (hy' : ∃ g : G, y' = g⁻¹ * t * g)
     (hyN : y ∈ normalizer (A : Set G)) (_hy'N : y' ∈ normalizer (A : Set G))
@@ -67,7 +54,7 @@ theorem Sec4FSetup.fiber (h : Sec4FSetup t L S z A B φ) {y y' : G}
     sec4F_inv_mul_mem_centralizer h hσ hσ'
   have hyc : y * (y⁻¹ * y') * y⁻¹ = (y⁻¹ * y')⁻¹ :=
     sec4F_conj_eq_inv_of_mul_eq_one hy2 hy'2 rfl
-  obtain ⟨x, o, hxz, hoz, hc, hx2, hodd⟩ := sec4F_two_part (y⁻¹ * y')
+  obtain ⟨x, o, hxz, hoz, hc, hx2, hodd⟩ := exists_two_part (y⁻¹ * y')
   have hxA : x ∈ A := h.cent_two_elt (Subgroup.zpowers_le.mpr hcC hxz) hx2
   have hxsq : x * x = 1 := h.A_sq hxA
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxsq

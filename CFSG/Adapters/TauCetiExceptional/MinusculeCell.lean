@@ -25,12 +25,12 @@ theorem natMat_diagUnit
     natMat R (diagUnit f : Module.End R (Fin d →₀ R)) =
       Matrix.diagonal fun a => ((f a : Rˣ) : R) := by
   ext r s
-  rw [natMat_apply, diagUnit_single, Matrix.diagonal_apply, Finsupp.smul_apply, smul_eq_mul,
+  rw [natMat_apply, diagUnit_single, Matrix.diagonal_apply, smul_apply, smul_eq_mul,
     Finsupp.single_apply]
   by_cases h : s = r
   · subst h
     simp
-  · simp [h, Ne.symm h]
+  · simp [Ne.symm h]
 
 end NatMat
 
@@ -48,7 +48,7 @@ theorem rootOp_single_apply_eq_cast
   split_ifs with h
   · simp only [MinData.E, toEnd_single, digVec]
     split_ifs with h'
-    · simp only [Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply]
+    · simp only [smul_apply, smul_eq_mul, Finsupp.single_apply]
       split_ifs <;> push_cast <;> ring
     · simp
   · simp
@@ -137,7 +137,7 @@ theorem rootMat_eq_zero_of_pos
     (hpos : 0 < ht γ) {r s : Fin D.d} (hsr : s ≤ r) : rootMat D γ r s = 0 := by
   rw [rootMat, natMat_apply]
   rcases hV.isSignedMap_rootOp (R := ℤ) hγ s with h0 | ⟨b, hb, hs⟩
-  · rw [h0, Finsupp.zero_apply]
+  · rw [h0, zero_apply]
   · have hdeg := hV.deg_eq_add hb
     have hsc : (0 : ℤ) < D.scale := by exact_mod_cast hV.scale_pos
     have hbr : b ≠ r := by
@@ -152,7 +152,7 @@ theorem rootMat_eq_zero_of_neg
     (hneg : ht γ < 0) {r s : Fin D.d} (hrs : r ≤ s) : rootMat D γ r s = 0 := by
   rw [rootMat, natMat_apply]
   rcases hV.isSignedMap_rootOp (R := ℤ) hγ s with h0 | ⟨b, hb, hs⟩
-  · rw [h0, Finsupp.zero_apply]
+  · rw [h0, zero_apply]
   · have hdeg := hV.deg_eq_add hb
     have hsc : (0 : ℤ) < D.scale := by exact_mod_cast hV.scale_pos
     have hbr : b ≠ r := by

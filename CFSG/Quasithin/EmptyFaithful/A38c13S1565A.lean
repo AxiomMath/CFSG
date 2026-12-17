@@ -94,7 +94,7 @@ theorem e22CasesW_two_data {H T M K : Subgroup Γ} (hE : E2.E22CasesW H T M K)
         have := mem_conjClosure (T.inv_mem htT) hx
         rw [hK0] at this
         simpa [mul_assoc] using this
-    exact A38.map_conj_eq_iff.mpr htN
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr htN
   · refine ⟨hker, ?_⟩
     rcases h with ⟨n, hB⟩ | ⟨n, -, -, -, hB, -⟩ | ⟨p, e, -, -, -, -, -, -, -, hnH⟩ |
       ⟨p, -, -, -, -, hnH⟩
@@ -126,7 +126,7 @@ theorem e22CasesW_two_shape_split {H T M K : Subgroup Γ} (hE : E2.E22CasesW H T
         have := mem_conjClosure (T.inv_mem htT) hx
         rw [hK0] at this
         simpa [mul_assoc] using this
-    exact A38.map_conj_eq_iff.mpr htN
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr htN
   · rcases h with ⟨n, hBn⟩ | ⟨n, h1n, hsh, hD, -, hn1⟩ | ⟨p, e, -, -, -, -, -, -, -, hnH⟩ |
       ⟨p, -, -, -, -, hnH⟩
     · refine ⟨n, hBn.1.1, ?_, Or.inl hBn.1.2⟩

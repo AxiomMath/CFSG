@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.BorelTits.OrthogonalOdd
 public import CFSG.LieType.BorelTits.Families
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem le_flagKernel_isoCompletion (hρ : IsIsometric F ρ) {X : ℕ → Submod
     rw [h2]
     intro w hw
     have h3 := hρ g (ρ g⁻¹ w) v
-    rw [rep_apply_inv_apply] at h3
+    rw [rep_apply_rep_inv] at h3
     rw [F.β_sub_right, h3, ← F.β_sub_left]
     exact hv _ (htriv _ (by omega) g⁻¹ (inv_mem hg) w hw)
   · have htop : isoCompletion F X m k = ⊤ := by
@@ -76,8 +77,8 @@ end Completion
 theorem le_or_le_of_forall_mem_or_mem {P A B : Submodule K V} (h : ∀ v ∈ P, v ∈ A ∨ v ∈ B) :
     P ≤ A ∨ P ≤ B := by
   by_contra! hcon
-  obtain ⟨x, hxP, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.1
-  obtain ⟨y, hyP, hyB⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.2
+  obtain ⟨x, hxP, hxA⟩ := not_le_iff_exists_mem_notMem.mp hcon.1
+  obtain ⟨y, hyP, hyB⟩ := not_le_iff_exists_mem_notMem.mp hcon.2
   have hxB := (h x hxP).resolve_left hxA
   have hyA := (h y hyP).resolve_right hyB
   rcases h (x + y) (add_mem hxP hyP) with hA | hB
@@ -367,7 +368,7 @@ theorem sub_mem_of_singular_fixed [FiniteDimensional K V] (hQ : ∀ h v, Φ.Q (�
     rw [← hA₁perp]
     intro z hz
     have h1 := hρ g (ρ g⁻¹ z) w
-    rw [rep_apply_inv_apply] at h1
+    rw [rep_apply_rep_inv] at h1
     rw [Φ.polar.β_sub_right, h1, ← Φ.polar.β_sub_left]
     exact hw _ (hA₁fix g⁻¹ (inv_mem hg) z hz)
   by_cases hvw : Φ.polar.β v w = 0
@@ -429,7 +430,7 @@ theorem apply_mem_of_noQuotientReflection [FiniteDimensional K V]
   have hLA : L ≤ Φ.polar.perp A := hLiso.trans (Φ.polar.perp_antitone hAL)
   have hgA : ∀ v ∈ Φ.polar.perp A, ρ h v ∈ Φ.polar.perp A := fun v hv =>
     hρ.apply_mem_perp_of_forall hhA' hv
-  obtain ⟨e, heL, heA⟩ : ∃ e ∈ L, e ∉ A := IsConcreteLE.exists_of_lt
+  obtain ⟨e, heL, heA⟩ : ∃ e ∈ L, e ∉ A := exists_mem_notMem_of_lt
     (lt_of_le_of_ne hAL fun h => by rw [h] at hrank; omega)
   have hLe : L = A ⊔ K ∙ e := (Submodule.eq_of_le_of_finrank_eq
     (sup_le hAL ((Submodule.span_singleton_le_iff_mem _ _).mpr heL))
@@ -584,7 +585,7 @@ theorem mem_of_forall_mem_flagKernel_sub_mem [FiniteDimensional K V]
     have := hXrank (k + 1) (by omega)
     rw [← h, hXrank k (by omega)] at this
     omega
-  obtain ⟨x, hx, hxk⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hx, hxk⟩ := exists_mem_notMem_of_lt hlt
   have hQx : Φ.Q x = 0 := hXs (k + 1) x hx
   have hXk1 : X (k + 1) = X k ⊔ K ∙ x := by
     refine (Submodule.eq_of_le_of_finrank_eq
@@ -615,7 +616,7 @@ theorem mem_of_forall_mem_flagKernel_sub_mem [FiniteDimensional K V]
       Submodule.smul_mem_iff _ (neg_ne_zero.mpr hyv)] at this
     exact hxk this
   ·
-    obtain ⟨y, hy, hyX⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨y, hy, hyX⟩ := exists_mem_notMem_of_lt
       (lt_of_le_of_ne (hXiso (k + 1)) (Ne.symm hne))
     obtain ⟨h, hhU, hh⟩ := hU y hy
     have hmem : Φ.polar.β x v • y ∈ X (k + 1) := by
@@ -722,3 +723,38 @@ theorem holds_of_quadForm_singular [Finite H] [Finite V] (p : ℕ) [Fact p.Prime
           (fun g hg w hw => (hSstab hg 0 w hw).1) g hg v hv
 
 end CFSG.LieType.BorelTits
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC
+open CFSG.LieType.BorelTits
+open CFSG.Open
+open Subgroup
+open Matrix
+
+public theorem exists_invariant_singular {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
+    [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] (Φ : QuadForm K (ι → K))
+    {R E : Subgroup (StatedOmega Φ.Q)} (hR : R ≠ ⊥) (hRp : IsPGroup p R)
+    (hE : E ≤ Subgroup.normalizer (R : Set (StatedOmega Φ.Q))) :
+    ∃ W : Submodule K (ι → K), W ≠ ⊥ ∧ (∀ w ∈ W, Φ.Q w = 0) ∧
+      ∀ e ∈ E, ∀ w ∈ W, ((e : GL ι K) : Matrix ι ι K) *ᵥ w ∈ W := by
+  have hQ : ∀ h v, Φ.Q (natRep (StatedOmega Φ.Q) h v) = Φ.Q v := fun h v => by
+    rw [natRep_apply]
+    exact orthGroup_preserves Φ.Q (statedOmega_le_orthGroup Φ.Q h.2) v
+  have hstar : NoQuotientReflection Φ (natRep (StatedOmega Φ.Q)) := fun h Z hZ a ha hQa => by
+    simp only [natRep_apply]
+    exact not_reflection_on_quotient_of_mem_statedOmega Φ h.2 hZ ha hQa
+  have hinj : Function.Injective (natRep (StatedOmega Φ.Q)) := natRep_injective _
+  refine ⟨singSeq Φ (natRep (StatedOmega Φ.Q)) R (Module.finrank K (ι → K)), ?_,
+    fun w hw => isTotallySingular_singSeq Φ _ R _ w hw, fun e he w hw => ?_⟩
+  · intro h0
+    refine hR ((Subgroup.eq_bot_iff_forall R).mpr fun g hg => hinj ?_)
+    refine LinearMap.ext fun v => ?_
+    have := (le_flagKernel_singFlag p hQ hstar R hRp hg).2 (Module.finrank K (ι → K)) v
+      (by rw [singFlag_finrank_succ, h0, Φ.polar.perp_bot]; trivial)
+    rw [singFlag_finrank, h0, Submodule.mem_bot, sub_eq_zero] at this
+    rw [this, map_one, one_apply_eq_self]
+  · have := apply_mem_singSeq hQ R (Module.finrank K (ι → K)) (hE he) hw
+    rwa [natRep_apply] at this
+
+end CFSG.LocalAnalysis.RankThreeUC

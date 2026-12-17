@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotKleinThreeMinus
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_normalizedCover_minus_four (hset : SeitzSetting G L)
     rw [hKt, sup_idem] at hDKK
     intro hbot
     apply ne_bot_of_isQuasisimple hcomp.2.2
-    rw [eq_bot_iff, ← SymplecticPilot.commutator_eq_self_of_isQuasisimple hcomp.2.2, ← hbot]
+    rw [eq_bot_iff, ← AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2, ← hbot]
     exact Subgroup.commutator_mono le_rfl hDKK
   obtain ⟨hsN, -, -, ⟨K', _, _, hK', eK, φ, hφ, hτ⟩, q, hqs, hqker, -, -, ⟨htE, hqt⟩, hDE, hqinj,
     -⟩ := neighbourCore_minusPairTorus_four (X := X) (D := D) hset hcat hKc hq hirr k e htC ht rfl

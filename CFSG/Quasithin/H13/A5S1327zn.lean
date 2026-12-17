@@ -14,6 +14,10 @@ public import CFSG.Quasithin.H13.A5S1327zf
 public import CFSG.Quasithin.H13.A5S1327zg
 public import CFSG.Quasithin.H13.A5S1327zk
 public import CFSG.Quasithin.H13.A5S1328Blk1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -24,28 +28,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.B
 section Vertex
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_twoResidual_of_isShort2 {X B : Subgroup G} (hBX : B ≤ X) (hB : IsShort2 B) :
-    B ≤ twoResidual X := by
-  set K := twoResidual X with hK
-  have hXN : X ≤ Subgroup.normalizer (K : Set G) := le_normalizer_twoResidual X
-  set N : Subgroup ↥B := K.subgroupOf B with hN
-  have hNn : N.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    show ((g : G) * n * (g : G)⁻¹) ∈ K
-    exact (Subgroup.mem_normalizer_iff.mp (hXN (hBX g.2)) n).mp hn
-  have hp : IsPGroup 2 (↥B ⧸ N) := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H b =>
-      obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient X b (hBX b.2)
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-      exact hk
-  have htop := hB.1 N hp
-  intro b hb
-  have : (⟨b, hb⟩ : ↥B) ∈ N := htop ▸ Subgroup.mem_top _
-  exact this
 
 omit [Finite G] in
 theorem orderOf_dvd_three_of_card {X : Subgroup G} {a : ℕ} (hX : Nat.card ↥X = 3 * 2 ^ a)
@@ -62,11 +44,11 @@ theorem twoResidual_le_of_subnormal {X B : Subgroup G} {a : ℕ} (hX : Nat.card 
     (hBX : B ≤ X) (hB : (B.subgroupOf X).IsSubnormal) (h3 : 3 ∣ Nat.card ↥B) :
     twoResidual X ≤ B := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hBs : IsSubnormal B X := (isSubnormal_iff_subgroupOf hBX).2 hB
+  have hBs : IsSubnormal B X := (IsSubnormal.iff_subgroupOf hBX).2 hB
   obtain ⟨P, hP, -⟩ := exists_isSylowIn_ge 3 (H := B) bot_le
     (IsPGroup.of_card (n := 0) (by simp))
   have hcardX : (Nat.card X).factorization 3 = 1 := by
-    rw [hX, Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+    rw [hX, Nat.factorization_mul (by norm_num) (by positivity), add_apply,
       Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow,
       Nat.Prime.factorization Nat.prime_two]
     simp
@@ -80,7 +62,7 @@ theorem twoResidual_le_of_subnormal {X B : Subgroup G} {a : ℕ} (hX : Nat.card 
   have hPX : IsSylowIn 3 P X := by
     refine isSylowIn_of_card_eq (hP.le.trans hBX) ?_
     rw [hP.card_eq, hcardB, hcardX]
-  rw [F6.twoResidual_eq_oTwoUpper]
+  rw [twoResidual_eq_oTwoUpper_bridge]
   refine (Subgroup.closure_le _).mpr fun x hx => ?_
   have hord := orderOf_dvd_three_of_card hX hx.1 hx.2
   have hzp : IsPGroup 3 (Subgroup.zpowers x) := by
@@ -150,10 +132,6 @@ theorem exists_eq_mul_conj_of_fpf {U : Subgroup G} {c : G} (hcU : ∀ u ∈ U, c
   obtain ⟨v, hv⟩ := (Finite.injective_iff_surjective.mp hinj) ⟨w, hw⟩
   exact ⟨v, v.2, (congrArg Subtype.val hv).symm⟩
 
-omit [Finite G] in
-theorem charTwo_of_pCoreOf_le {P Y : Subgroup G} (hP : CharTwo P) (hYP : Y ≤ P)
-    (hO : pCoreOf 2 P ≤ Y) : CharTwo Y := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hP hYP hO
-
 end Vertex
 
 namespace Setting
@@ -179,7 +157,7 @@ theorem false_of_s2a (h126 : TheoremC126) (h331 : Stmt3_3_1)
     conjClosure_isTwoReducedIn_of_charTwo hsyl (S.charTwo_of_inH hH.1) le_rfl
   have hCU : H ⊓ Subgroup.centralizer (S.UH H : Set G) ≤ pCoreOf 2 H :=
     S.centralizer_UH_le_pCoreOf_all h331 h1222 h5172 hH hHZ hsolv
-  have hRT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hRT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hUT : S.UH H ≤ T := fun u hu => hRT (hUO hu).1
   have hU2 : IsPGroup 2 ↥(S.UH H) := fun g => ⟨1, Subtype.ext (by simpa using hU.2 g g.2)⟩
   obtain ⟨htriple, hinf⟩ := S.goldschmidt_triple h331 h1222 h517 h5172 hH hHZ hsolv D
@@ -195,7 +173,7 @@ theorem false_of_s2a (h126 : TheoremC126) (h331 : Stmt3_3_1)
   have he1U : S.e1 ∈ blk hU K₁ := mem_blk.2 ⟨D.e1_mem, D.e1_U1⟩
   have hU₁G : blk hU K₁ ≤ S.G1e H := fun u hu =>
     ⟨hTH (hUT (blk_le K₁ hu)), Subgroup.mem_centralizer_singleton_iff.mpr
-      (B2F.isElemAbelian_comm hU (blk_le K₁ hu) D.e2_mem)⟩
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hU (blk_le K₁ hu) D.e2_mem)⟩
   have hcU₁ : ∀ u ∈ blk hU K₁, c₁ * u * c₁⁻¹ ∈ blk hU K₁ := fun u hu =>
     (Subgroup.mem_normalizer_iff.mp (hNU hc₁G) u).mp hu
   obtain ⟨e⟩ := S.quotient_G1 h331 h1222 h5172 hH hHZ hsolv D
@@ -222,7 +200,7 @@ theorem false_of_s2a (h126 : TheoremC126) (h331 : Stmt3_3_1)
   have hcardG1' : Nat.card ↥(S.G1e H) = 3 * 2 ^ (b + 1) := by
     rw [hcardG1, hb, pow_succ]
     ring
-  have hQ₁T0 : Q₁ ≤ S.T0e := pCoreOf_two_le_of_isSylowTwoOf hsylG1
+  have hQ₁T0 : Q₁ ≤ S.T0e := F53Push.pCoreOf_le_of_sylow hsylG1
   have hrel : Q₁.relIndex (S.G1e H) = 6 := by
     have := Subgroup.relIndex_mul_card (H := Q₁) (K := S.G1e H)
     rw [inf_eq_left.mpr (pCoreOf_le 2 _), hcardG1] at this
@@ -248,7 +226,7 @@ theorem false_of_s2a (h126 : TheoremC126) (h331 : Stmt3_3_1)
     Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_iff.mp (hUO D.e2_mem).2 r hr)⟩
   have hG1char : CharTwo (S.G1e H) :=
-    charTwo_of_pCoreOf_le (S.charTwo_of_inH hH.1) inf_le_left hRG1
+    S153D.charTwo_of_le (S.charTwo_of_inH hH.1) inf_le_left hRG1
   have hRQ₁ : pCoreOf 2 H ≤ Q₁ :=
     le_pCoreOf_of_le_normalizer 2 hRG1 (fun g hg => le_normalizer_pCoreOf 2 H hg.1)
       (pCoreOf_isPGroup 2 _)
@@ -284,7 +262,7 @@ theorem false_of_s2a (h126 : TheoremC126) (h331 : Stmt3_3_1)
       rw [hC.c1_eq _ S.isPGroup_T hT0] at this
       exact this.2
     refine ⟨⟨⟨S.V_le_T S.z_mem_V, Subgroup.mem_centralizer_singleton_iff.mpr
-      (B2F.isElemAbelian_comm S.elemAbelian_V S.z_mem_V S.e2_mem_V)⟩, ?_⟩, hzB⟩
+      (LocalAnalysis.RankThreeTheoremC.parity_comm S.elemAbelian_V S.z_mem_V S.e2_mem_V)⟩, ?_⟩, hzB⟩
     refine Subgroup.mem_centralizer_iff.mpr fun t ht => ?_
     exact (Subgroup.mem_centralizer_iff.mp
       (mem_quasithinOmegaOneCenter_iff.mp S.z_mem_omegaOneCenter).2.1) t ht.1
@@ -305,7 +283,7 @@ theorem false_of_s2a (h126 : TheoremC126) (h331 : Stmt3_3_1)
   have hC₂2 : IsPGroup 2 ↥(C₂ T) := S.isPGroup_T.to_le (h2B.trans (C1GN.baum_le T))
   have hNM : Subgroup.normalizer (C₂ T : Set G) ≤ Subgroup.normalizer (L : Set G) := by
     have hloc : IsTwoLocal (Subgroup.normalizer (C₂ T : Set G)) := ⟨C₂ T, h2ne, hC₂2, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hM'eq : M' = Subgroup.normalizer (L : Set G) := S.uniqueM.2 M' ⟨hM', hLTN.trans hle⟩
     rw [← hM'eq]
     exact hle
@@ -363,7 +341,7 @@ theorem false_of_s2a (h126 : TheoremC126) (h331 : Stmt3_3_1)
         obtain ⟨α, hα, -⟩ := h5
         have h60 : 60 ∣ Nat.card ↥Bk := by
           have h1 := Subgroup.card_ker_mul_card_of_surjective hα
-          have h2 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := card_alt_five
+          have h2 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := card_alternatingGroup_fin_five
           rw [h2] at h1
           exact ⟨_, by rw [← h1, mul_comm]⟩
         have h5 : 5 ∣ 3 * 2 ^ (b + 1) :=
@@ -379,7 +357,7 @@ theorem false_of_s2a (h126 : TheoremC126) (h331 : Stmt3_3_1)
       rw [h2] at h1
       exact ⟨_, by rw [← h1, mul_comm]⟩
     have hBeq : Bk = twoResidual (S.G1e H) :=
-      le_antisymm (le_twoResidual_of_isShort2 hBG hBsh)
+      le_antisymm (C126.le_twoResidual_of_short hBG hBsh)
         (twoResidual_le_of_subnormal hcardG1' hBG hblk.2.2 h3dvd)
     have hTN : S.T0e ≤ Subgroup.normalizer (Bk : Set G) := by
       rw [hBeq]
@@ -400,12 +378,12 @@ theorem false_of_s2a (h126 : TheoremC126) (h331 : Stmt3_3_1)
     have hcommU : ∀ x ∈ blockU Bk, ∀ y ∈ S.T0e ⊓ Subgroup.centralizer (Bk : Set G),
         x * y = y * x := by
       intro x hx y hy
-      have hxB : x ∈ Bk := (C1.blockU_le_blockQ hBsh).trans (C1.blockQ_le Bk) hx
+      have hxB : x ∈ Bk := (Ch4.G2Ru.blockU_le_blockQ hBsh).trans (Setup.Campbell.blockQ_le_self Bk) hx
       exact Subgroup.mem_centralizer_iff.mp hy.2 x hxB
     have hQc : ∀ r ∈ Q₁, r * c₁ * r⁻¹ * c₁⁻¹ ∈ blockU Bk := by
       intro r hr
       rw [hQ₁def, hO] at hr
-      obtain ⟨u, hu, d, hd, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hcommU hr
+      obtain ⟨u, hu, d, hd, rfl⟩ := mem_sup_of_comm hcommU hr
       have hdc : d * c₁ = c₁ * d := (Subgroup.mem_centralizer_iff.mp hd.2 c₁ hc₁B).symm
       have e : u * d * c₁ * (u * d)⁻¹ * c₁⁻¹ = u * (c₁ * u⁻¹ * c₁⁻¹) := by
         calc u * d * c₁ * (u * d)⁻¹ * c₁⁻¹ = u * (d * c₁) * d⁻¹ * u⁻¹ * c₁⁻¹ := by group

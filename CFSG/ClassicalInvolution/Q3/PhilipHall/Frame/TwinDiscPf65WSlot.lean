@@ -7,7 +7,6 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinDiscBase
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinDiscThmE
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEBase
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
 public import CFSG.ClassicalInvolution.Q3.TL4TwistTw
 
 public section

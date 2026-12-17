@@ -13,9 +13,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PK CFSG.Sporadic.Th.Native
 
 theorem fdN_eq (w x i : Nat) : fdN w x i = fd w x i := rfl
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem fd_pidn {n w : Nat} (hn : n ≤ 2 ^ 24) (hw : n ≤ 2 ^ w) {x : Nat} (hx : x < n) :
     fd w (pidn n w) x = x := by
   rw [pidn_eq hn hw]
@@ -68,7 +65,7 @@ theorem fd_wordK {n w idn : Nat} (hn : n < 2 ^ 32) (hid : ∀ x < n, fd w idn x 
   | z :: u, x, hx => by
     have e : wordK n w idn L (z :: u) = pcomp n w (mask w) (L z) (wordK n w idn L u) := by
       unfold wordK
-      exact strictN_eq' _ _
+      exact CFSG.KS.PK.strictN_eq _ _
     rw [e, fd_pcomp hn _ _ _ hx, fd_wordK hn hid L u hx, List.foldr_cons]
 
 theorem allLtK_spec {n w P : Nat} : ∀ {k : Nat}, allLtK n w P k = true → ∀ i < k, fd w P i < n

@@ -53,7 +53,7 @@ theorem exists_conj_model5 {X : Subgroup (alternatingGroup (Fin 5))} (hX : Nat.c
     intro Y hY
     have h60 : (60 : ℕ).factorization 2 = 2 := by
       have h : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       simp
     rw [hY, hA, h60]

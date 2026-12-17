@@ -4,6 +4,7 @@ module
 public import CFSG.Monster.B.TwoA.Par2.Pair
 public import CFSG.Monster.B.TwoA.Triality.TwoCore
 public import CFSG.Monster.B.TwoA.Sp8.QuadDataBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -18,8 +19,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.ScalarKernel CFSG.Monster.B.Co2 CFSG.Monster.B.TwoA.Sp8
 
 attribute [local instance] restAction
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 theorem psiW_of_mem_Vhat
     {v : Dfull} (hv : v ∈ Vhat) :
@@ -54,10 +53,6 @@ theorem dhat0_mul_self
 
 theorem dhat_mem_blk (j : Rest) : dhat 0 j ∈ blk j := ⟨1, Vhat.one_mem, mul_one _⟩
 
-theorem two_add_self
-    (x : Wv v0) : x + x = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 by decide, zero_smul]
-
 theorem mem_blk_iff
     (j : Rest) (d : Dfull) :
     d ∈ blk j ↔ ∃ h : d ∈ Ehat, psiW ⟨d, h⟩ = pW j 0 ∨ psiW ⟨d, h⟩ = pW j 1 := by
@@ -74,8 +69,8 @@ theorem mem_blk_iff
     refine ⟨dhat 0 j * d, mem_Vhat_of_psiW (dhatE 0 j * (⟨d, h⟩ : Ehat)) ?_, ?_⟩
     · rw [psiW_mul, psiW_dhat0]
       rcases hψ with h1 | h1
-      · exact .inl (by rw [h1, two_add_self])
-      · exact .inr (by rw [h1, pW_one, ← add_assoc, two_add_self, zero_add])
+      · exact .inl (by rw [h1, Unitary.add_self_W])
+      · exact .inr (by rw [h1, pW_one, ← add_assoc, Unitary.add_self_W, zero_add])
     · rw [← mul_assoc, dhat0_mul_self, one_mul]
 
 theorem eq_of_mem_blk
@@ -339,18 +334,16 @@ theorem exists_R2_xhat :
   rw [inv_inv]
   exact h
 
-theorem B6_mem_Ceq : B 6 ∈ Ceq := mem_Ceq.2 ⟨B_mem_C 6, by decide⟩
-
 theorem exists_R2_yhat :
 
     ∃ r ∈ R2, r * cQ * r⁻¹ = cQ * yhat ∨ r * cQ * r⁻¹ = cQ * yhat * xhat := by
-  set m : Mfr := MfrEquiv ⟨Multiplicative.ofAdd (Submodule.Quotient.mk ⟨B 6, B6_mem_Ceq⟩), 1⟩
+  set m : Mfr := MfrEquiv ⟨Multiplicative.ofAdd (Submodule.Quotient.mk ⟨B 6, CFSG.Monster.B.TwoA.Unitary.B6_mem_Ceq⟩), 1⟩
   obtain ⟨g, hg⟩ := piC_surjective m
   have hθ : thetaC g = 1 := by
     rw [thetaC, MonoidHom.comp_apply, hg, projP_MfrEquiv]
   have hR : (g : Dfull) ∈ R2 := (mem_R2_iff g.2).2 hθ
   have hk : (QuotientGroup.mk (gO ⟨B 6, B_mem_C 6⟩ * PO ((1 : Ppair) : AutPerm)⁻¹) : OLq) ∈
-      Kstab v0 := (mk_mem_Kstab_iff_monomial _ _).2 ⟨Ppair.inv_mem Ppair.one_mem, B6_mem_Ceq⟩
+      Kstab v0 := (mk_mem_Kstab_iff_monomial _ _).2 ⟨Ppair.inv_mem Ppair.one_mem, CFSG.Monster.B.TwoA.Unitary.B6_mem_Ceq⟩
   have he : jhatToKv0 ⟨g, Ctwo_le_Jhat g.2⟩ = ⟨_, hk⟩ := by
     apply Subtype.ext
     rw [coe_jhatToKv0, ← coe_piC, hg, coe_MfrEquiv, monoD_mk]
@@ -374,7 +367,7 @@ theorem exists_R2_yhat :
         ⟨cQ, cQ_mem_Ehat⟩ * ⟨v, Vhat_le_Ehat hv⟩ := Subtype.ext hve.symm
     rw [e1, psiW_mul] at hψ
     have := congrArg (fun x => psiW ⟨cQ, cQ_mem_Ehat⟩ + x) hψ
-    simp only [← add_assoc, two_add_self, zero_add] at this
+    simp only [← add_assoc, Unitary.add_self_W, zero_add] at this
     exact this
   refine ⟨(g : Dfull)⁻¹, R2.inv_mem hR, ?_⟩
   rw [inv_inv, ← hve, ← cQ_eq_dhat]
@@ -408,10 +401,6 @@ theorem blk_two_orbit
     · exact ⟨r₂, hr₂, by rw [h₂]⟩
     · refine ⟨r₂ * r₁, R2.mul_mem hr₂ hr₁, ?_⟩
       rw [h₁₂, h₂, mul_assoc, mul_assoc, hxx, mul_one]
-
-instance isPretransitive_rest' :
-    MulAction.IsPretransitive Ppair Rest :=
-  @MulAction.isPretransitive_of_is_two_pretransitive _ _ _ _ isMultiplyPretransitive_rest
 
 theorem exists_Ntwo_blk
     (j : Rest) : ∃ n : Ntwo, blockP n • rest2 = j := by

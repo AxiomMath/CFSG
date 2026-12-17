@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.PUAmalgam
 public import CFSG.Quasithin.MS93.PUTrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,43 +17,17 @@ variable {G : Type u} [Group G]
 
 namespace PU
 
-theorem map_subtype_subgroupOf {M : Subgroup G} (K : Subgroup ↥M) :
-    (K.map M.subtype).subgroupOf M = K :=
-  Subgroup.comap_map_eq_self_of_injective M.subtype_injective K
-
-theorem omegaOneCenterOf_le (L : Subgroup G) : omegaOneCenterOf L ≤ L := by
-  rw [omegaOneCenterOf, omegaOneOf, Subgroup.closure_le]
-  exact fun x hx => hx.1.1
-
-theorem omegaOneCenterOf_normal {H : Type*} [Group H] (L : Subgroup H) [hL : L.Normal] :
-    (omegaOneCenterOf L).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  have hLg : L.map (MulAut.conj g).toMonoidHom = L := by
-    ext y
-    rw [mem_map_conj]
-    constructor
-    · intro hy
-      convert hL.conj_mem _ hy g using 1
-      group
-    · intro hy
-      convert hL.conj_mem _ hy g⁻¹ using 1
-      group
-  have h : (MulAut.conj g).toMonoidHom x ∈
-      (omegaOneCenterOf L).map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-  rw [← omegaOneCenterOf_map (MulAut.conj g).injective, hLg] at h
-  exact h
-
 theorem omegaOneCenterOf_subgroupOf {M K : Subgroup G} (hK : K ≤ M) :
     (omegaOneCenterOf K).subgroupOf M = omegaOneCenterOf (K.subgroupOf M) := by
   conv_lhs => rw [← Subgroup.map_subgroupOf_eq_of_le hK]
-  rw [omegaOneCenterOf_map M.subtype_injective, map_subtype_subgroupOf]
+  rw [omegaOneCenterOf_map_of_injective M.subtype_injective, map_subtype_subgroupOf_eq]
 
 theorem inf_centralizer_subgroupOf {M : Subgroup G} (L : Subgroup ↥M) :
     (M ⊓ Subgroup.centralizer (L.map M.subtype : Set G)).subgroupOf M =
       Subgroup.centralizer (L : Set ↥M) := by
   have h := range_inf_centralizer_map M.subtype_injective L
   rw [Subgroup.range_subtype] at h
-  rw [h, map_subtype_subgroupOf]
+  rw [h, map_subtype_subgroupOf_eq]
 
 end PU
 
@@ -70,7 +46,7 @@ variable (M T K : Subgroup G)
 
 theorem normalCoreIn_subgroupOf :
     (normalCoreIn M T).subgroupOf M = (T.subgroupOf M).normalCore :=
-  PU.map_subtype_subgroupOf _
+  map_subtype_subgroupOf_eq _
 
 theorem normalCoreIn_normal : ((normalCoreIn M T).subgroupOf M).Normal := by
   rw [normalCoreIn_subgroupOf]
@@ -80,7 +56,7 @@ theorem normalClosureIn_le : normalClosureIn M K ≤ M := Subgroup.map_subtype_l
 
 theorem normalClosureIn_subgroupOf :
     (normalClosureIn M K).subgroupOf M = Subgroup.normalClosure (K.subgroupOf M : Set ↥M) :=
-  PU.map_subtype_subgroupOf _
+  map_subtype_subgroupOf_eq _
 
 theorem normalClosureIn_normal : ((normalClosureIn M K).subgroupOf M).Normal := by
   rw [normalClosureIn_subgroupOf]
@@ -101,7 +77,7 @@ theorem charClosureIn_le : charClosureIn T K ≤ T := Subgroup.map_subtype_le _
 
 theorem charClosureIn_subgroupOf :
     (charClosureIn T K).subgroupOf T = ⨆ φ : MulAut ↥T, (K.subgroupOf T).map φ.toMonoidHom :=
-  PU.map_subtype_subgroupOf _
+  map_subtype_subgroupOf_eq _
 
 variable {T K} in
 theorem le_charClosureIn (hK : K ≤ T) : K ≤ charClosureIn T K := by
@@ -120,8 +96,8 @@ theorem charClosureIn_characteristic : ((charClosureIn T K).subgroupOf T).Charac
 
 theorem omegaOneCenterOf_normalCoreIn_normal :
     ((omegaOneCenterOf (normalCoreIn M T)).subgroupOf M).Normal := by
-  rw [normalCoreIn, PU.omegaOneCenterOf_map M.subtype_injective, PU.map_subtype_subgroupOf]
-  exact PU.omegaOneCenterOf_normal _
+  rw [normalCoreIn, omegaOneCenterOf_map_of_injective M.subtype_injective, map_subtype_subgroupOf_eq]
+  exact RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_normal _
 
 end Closures
 
@@ -139,7 +115,7 @@ theorem puAmalgam.ofA_inclusion (t : ↥T) :
 
 theorem imM_map_subtype (K : Subgroup ↥M) :
     imM hTM (K.map M.subtype) = K.map (puAmalgam hTM).ofA := by
-  rw [imM, PU.map_subtype_subgroupOf]
+  rw [imM, map_subtype_subgroupOf_eq]
 
 theorem imM_mono {K K' : Subgroup G} (h : K ≤ K') : imM hTM K ≤ imM hTM K' :=
   Subgroup.map_mono fun _ hx => h hx
@@ -238,7 +214,7 @@ theorem qv_baseA : Qv (puAmalgam hTM) (baseA _) = imM hTM (normalCoreIn M T) := 
 
 theorem zh_baseB : ZH (puAmalgam hTM) (baseB _) = imM hTM (omegaOneCenterOf T) := by
   rw [ZH, qv_baseB, imM, imM, PU.omegaOneCenterOf_subgroupOf hTM,
-    PU.omegaOneCenterOf_map (puAmalgam hTM).ofA_injective]
+    omegaOneCenterOf_map_of_injective (puAmalgam hTM).ofA_injective]
 
 theorem zm_baseA :
     ZM (puAmalgam hTM) (baseA _) = imM hTM (normalClosureIn M (omegaOneCenterOf T)) := by
@@ -276,8 +252,8 @@ theorem zm_baseA :
 
 theorem xm_baseA :
     XM (puAmalgam hTM) (baseA _) = imM hTM (omegaOneCenterOf (normalCoreIn M T)) := by
-  rw [XM, qv_baseA, normalCoreIn, imM_map_subtype, PU.omegaOneCenterOf_map M.subtype_injective,
-    imM_map_subtype, PU.omegaOneCenterOf_map (puAmalgam hTM).ofA_injective]
+  rw [XM, qv_baseA, normalCoreIn, imM_map_subtype, omegaOneCenterOf_map_of_injective M.subtype_injective,
+    imM_map_subtype, omegaOneCenterOf_map_of_injective (puAmalgam hTM).ofA_injective]
 
 theorem adj_baseB_iff_mulAut (w : Vtx (puAmalgam hTM)) :
     (puAmalgam hTM).treeGraph.Adj (baseB _) w ↔
@@ -398,3 +374,137 @@ theorem xm_eq_puTrans {α : Vtx (puAmalgam hTM)} (hα : IsMVtx _ α) :
     puTrans_smul_baseA (omegaOneCenterOf_normalCoreIn_normal M T)]
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S33
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G}
+
+public theorem finite_imM_of_finite (hTM : T ≤ M) (K : Subgroup G) : Finite ↥(imM hTM K) :=
+  Finite.of_surjective (fun x : ↥(K.subgroupOf M) =>
+    (⟨_, Subgroup.mem_map_of_mem (puAmalgam hTM).ofA x.2⟩ : ↥(imM hTM K)))
+    (by rintro ⟨_, ⟨m, hm, rfl⟩⟩; exact ⟨⟨m, hm⟩, rfl⟩)
+
+end CFSG.Quasithin.MS93.S33
+
+namespace CFSG.Quasithin.MS93
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} (hTM : T ≤ M)
+
+omit [Finite G] in
+public theorem imM_relIndex' (K : Subgroup G) {K' : Subgroup G} (hK' : K' ≤ M) :
+    (imM hTM K).relIndex (imM hTM K') = K.relIndex K' := by
+  unfold imM
+  rw [Subgroup.relIndex_map_map_of_injective _ _ (puAmalgam hTM).ofA_injective,
+    Subgroup.relIndex_subgroupOf hK']
+
+end CFSG.Quasithin.MS93
+
+namespace CFSG.Quasithin.MS93.S512N
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G}
+
+omit [Finite G] in
+public theorem ofA_mem_imM_iff (hTM : T ≤ M) {K : Subgroup G} (m : ↥M) :
+    (puAmalgam hTM).ofA m ∈ imM hTM K ↔ (m : G) ∈ K := by
+  constructor
+  · rintro ⟨m', hm', he⟩
+    rw [(puAmalgam hTM).ofA_injective he] at hm'
+    exact Subgroup.mem_subgroupOf.1 hm'
+  · intro hm
+    exact ⟨m, Subgroup.mem_subgroupOf.2 hm, rfl⟩
+
+end CFSG.Quasithin.MS93.S512N
+
+namespace CFSG.Quasithin.MS93.S38E
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Quasithin.MS93
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G}
+
+omit [Finite G] in
+public theorem ofA_mem_stab_baseA (hTM : T ≤ M) (m : ↥M) :
+    (puAmalgam hTM).ofA m ∈ stab (puAmalgam hTM) (baseA _) := by
+  rw [puAmalgam.stab_baseA hTM]
+  exact ⟨m, Subgroup.mem_subgroupOf.mpr m.2, rfl⟩
+
+end CFSG.Quasithin.MS93.S38E
+
+namespace CFSG.Quasithin.MS93.S5
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] {M : Subgroup G} {T : Subgroup G} (hTM : T ≤ M)
+
+public theorem imM_le_iff {K : Subgroup G} (hK : K ≤ M) {J : Subgroup (puAmalgam hTM).Universal} :
+    imM hTM K ≤ J ↔ K ≤ (J.comap (puAmalgam hTM).ofA).map M.subtype := by
+  constructor
+  · intro hJ x hx
+    exact ⟨⟨x, hK hx⟩, hJ ⟨⟨x, hK hx⟩, hx, rfl⟩, rfl⟩
+  · rintro hJ _ ⟨m, hm, rfl⟩
+    obtain ⟨m', hm', he⟩ := hJ hm
+    have : m' = m := Subtype.ext he
+    subst this
+    exact hm'
+
+end CFSG.Quasithin.MS93.S5
+
+namespace CFSG.Quasithin.MS93.S33
+open CFSG.Quasithin
+variable {G : Type} [Group G] {M : Subgroup G} {T : Subgroup G} (hTM : T ≤ M)
+
+public theorem relIndex_imM {H K : Subgroup G} (hK : K ≤ M) :
+    (imM hTM H).relIndex (imM hTM K) = H.relIndex K := by
+  rw [imM, imM, Subgroup.relIndex_map_map_of_injective _ _ (puAmalgam hTM).ofA_injective,
+    Subgroup.relIndex_subgroupOf hK]
+
+end CFSG.Quasithin.MS93.S33
+
+namespace CFSG.Quasithin.MS93.S33
+open CFSG.Quasithin
+variable {G : Type} [Group G] {M : Subgroup G} {T : Subgroup G} (hTM : T ≤ M)
+
+public theorem card_imM {K : Subgroup G} (hK : K ≤ M) : Nat.card ↥(imM hTM K) = Nat.card ↥K := by
+  rw [imM, Subgroup.card_map_of_injective (puAmalgam hTM).ofA_injective]
+  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv
+
+end CFSG.Quasithin.MS93.S33
+
+namespace CFSG.Quasithin.MS93.S5
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] {M : Subgroup G} {T : Subgroup G} (hTM : T ≤ M)
+
+public theorem exists_eq_imM {K : Subgroup G} {E : Subgroup (puAmalgam hTM).Universal}
+    (hE : E ≤ imM hTM K) : ∃ E₀ : Subgroup G, E₀ ≤ K ∧ E₀ ≤ M ∧ E = imM hTM E₀ := by
+  refine ⟨(E.comap (puAmalgam hTM).ofA).map M.subtype, ?_, Subgroup.map_subtype_le _, ?_⟩
+  · rintro _ ⟨m, hm, rfl⟩
+    obtain ⟨m', hm', he⟩ := hE hm
+    have : m' = m := (puAmalgam hTM).ofA_injective he
+    subst this
+    exact hm'
+  · apply le_antisymm
+    · intro x hx
+      obtain ⟨m, -, rfl⟩ := hE hx
+      exact ⟨m, ⟨m, hx, rfl⟩, rfl⟩
+    · rw [imM_le_iff hTM (Subgroup.map_subtype_le _)]
+
+end CFSG.Quasithin.MS93.S5
+
+namespace CFSG.Quasithin.MS93.S33
+open CFSG.Quasithin
+variable {G : Type} [Group G] {M : Subgroup G} {T : Subgroup G} (hTM : T ≤ M)
+
+public theorem imM_sup {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤ M) :
+    imM hTM (K ⊔ K') = imM hTM K ⊔ imM hTM K' := by
+  rw [imM, imM, imM, ← Subgroup.map_sup, Subgroup.subgroupOf_sup hK hK']
+
+end CFSG.Quasithin.MS93.S33

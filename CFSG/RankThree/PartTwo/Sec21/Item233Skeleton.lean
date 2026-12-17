@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item233Pieces
 public import CFSG.RankThree.PartTwo.Sec21.Item233
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.Assembly (IsElemAbelian)
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
 variable {G : Type} [Group G]
-
-theorem normalizer_le_normalizer_centralizer (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) :=
-  Subgroup.le_normalizer_of_normal_subgroupOf (Subgroup.centralizer_le_normalizer _)
 
 theorem centralizer_inf_le_centralizer_sup (Y X : Subgroup G) :
     Subgroup.centralizer (Y : Set G) ⊓ Subgroup.centralizer (X : Set G) ≤
@@ -73,7 +69,7 @@ theorem conj_mem_of_inner {A B Y : Subgroup G} (hYC : Y ≤ Subgroup.centralizer
   rw [hK] at hk ⊢
   have hhZ : h ∈ Subgroup.normalizer (Z : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨normalizer_le_normalizer_centralizer Y (hCY hh), Subgroup.le_normalizer hh⟩
+      ⟨normalizer_le_normalizer_CE Y (hCY hh), Subgroup.le_normalizer hh⟩
   have hhK : h ∈ Subgroup.normalizer ((Y ⊔ Z : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_sup Y Z ⟨hCY hh, hhZ⟩
   exact (Subgroup.mem_normalizer_iff.mp hhK k).mp hk
@@ -149,7 +145,7 @@ theorem item233Centralizers_of (h231 : Item231) (h232 : Item232) (ha : TerminalO
         Subgroup.centralizer (X : Set G) ≤ nGroup A := by
     intro X hXA hX3 hCN
     have hYC := layerCent_le_centralizer (iGroup A) X
-    have hAC := le_centralizer_of_isElemAbelian hAe hXA
+    have hAC := LocalAnalysis.GLTheoremB.MovingAround.le_centralizer_of_comm' hAe hXA
     have hCY := hb G A E U c L hpair X hXA hX3
     refine centralizer_le_of_frattini hAe huniq hAN
       ((layerCent_le_left (iGroup A) X).trans (iGroup_le_nGroup A)) hW ?_ hCN

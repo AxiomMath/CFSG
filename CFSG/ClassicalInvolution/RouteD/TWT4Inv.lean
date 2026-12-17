@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TWT4Model
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -87,7 +90,7 @@ theorem twinMF_inv_central (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e) (hmod : 
       omega⟩
   have : NeZero (2 * e) := ⟨by omega⟩
   have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 :=
-    CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq
+    card_K hq
   obtain ⟨φ, hφ⟩ := CFSG.ClassicalInvolution.RouteD.psu_model_equiv hp2 hadm
   have hdat := su4_twin_sq_trace hK hp2
     ((hφ R).mp hd.mem) ((hφ R').mp hd.mem')
@@ -105,15 +108,15 @@ theorem twinMF_inv_central (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e) (hmod : 
     (fun h => hd.nx' (φ.injective (h.trans (map_one φ).symm)))
     (by
       rw [← map_inv, ← map_mul]
-      exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hd.same)
+      exact mem_center_map φ hd.same)
     (a := φ a) (a' := φ a') ⟨a, ha, rfl⟩ ⟨a', ha', rfl⟩
     (by
       rw [← map_inv, ← map_mul, ← map_mul]
-      exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hsq)
+      exact mem_center_map φ hsq)
     (by
       rw [← map_inv, ← map_mul, ← map_mul]
-      exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hsq')
-  obtain ⟨ι, hι2, hσι⟩ := exists_iota hK hmod
+      exact mem_center_map φ hsq')
+  obtain ⟨ι, hι2, hσι⟩ := SU4Pattern.exists_sqrt_neg_one_three hK hmod
   have hc' : ∀ y ∈ S.map φ.toMonoidHom, y * (φ a * φ a') = (φ a * φ a') * y := by
     rintro _ ⟨s, hs, rfl⟩
     show φ s * (φ a * φ a') = (φ a * φ a') * φ s
@@ -122,7 +125,7 @@ theorem twinMF_inv_central (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e) (hmod : 
       Subgroup.center (Su (GaloisField p (2 * e)) p e 4) := by
     intro s hs
     have hs' : φ.symm s ∈ ψ.ker := hs
-    have := CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ (hker hs')
+    have := mem_center_map φ (hker hs')
     simpa using this
   obtain ⟨r', hr'L, hr'2, hr'1, hr'c⟩ := exists_inv_of_fund_centralizing hK hp2 hq hdat.1 hdat.2
     hι2 hσι ((hφ S).mp hS) hc' hker'
@@ -136,7 +139,7 @@ theorem twinMF_inv_central (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e) (hmod : 
     show ψ (φ.symm (φ r)) = 1
     rw [MulEquiv.symm_apply_apply]
     exact h
-  · have := CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ.symm hr'c
+  · have := mem_center_map φ.symm hr'c
     simpa [map_mul] using this
 
 end Model

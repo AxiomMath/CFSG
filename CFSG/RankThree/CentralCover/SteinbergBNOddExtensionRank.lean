@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.CentralCover.SteinbergBNOddExtensionCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -271,14 +273,14 @@ theorem exists_isotropic_plane_of_card_sq {T : Subgroup P} (hT : ∀ x y : P, �
   rw [Subgroup.mem_bot] at hc1
   set C := Subgroup.zpowers c
   have hC : C.Normal := ⟨fun n hn g => by
-    rw [← mul_comm_of_mem_le_center hA (hTA (Subgroup.zpowers_le.2 hcT hn)) g,
+    rw [← comm_of_mem_center hA (hTA (Subgroup.zpowers_le.2 hcT hn)) g,
       mul_inv_cancel_right]
     exact hn⟩
   have hCc : Nat.card C = p := by
     rw [Nat.card_zpowers, orderOf_eq_prime (hTp c hcT) hc1]
   have hCT : C ≤ T := Subgroup.zpowers_le.2 hcT
   have hTC : Nat.card (T.map (QuotientGroup.mk' C)) = p := by
-    have h := card_inf_ker_mul_card_map (QuotientGroup.mk' C) T
+    have h := sec12J_card_inf_ker_mul (QuotientGroup.mk' C) T
     rw [QuotientGroup.ker_mk', inf_eq_right.2 hCT, hCc, hTc, pow_two] at h
     exact Nat.eq_of_mul_eq_mul_left hp.pos h
   obtain ⟨r, hrV, hr1, hVr⟩ := exists_radical_of_card_eq_pow_three hA hcomm hp hpow C hT hTC hV
@@ -286,7 +288,7 @@ theorem exists_isotropic_plane_of_card_sq {T : Subgroup P} (hT : ∀ x y : P, �
   have hxC : ∀ y : P, (y : P ⧸ A) ∈ V → ⁅x, y⁆ ∈ C := fun y hy =>
     (mk_mem_orthMod_zpowers hA hcomm C).1 (hVr hy)
   have hCbot : Nat.card (C.map (QuotientGroup.mk' (⊥ : Subgroup P))) = p := by
-    have h := card_inf_ker_mul_card_map (QuotientGroup.mk' (⊥ : Subgroup P)) C
+    have h := sec12J_card_inf_ker_mul (QuotientGroup.mk' (⊥ : Subgroup P)) C
     rw [QuotientGroup.ker_mk', inf_bot_eq, Subgroup.card_bot, one_mul, hCc] at h
     exact h
   exact exists_isotropic_plane_of_mem hA hcomm hp hpow ⊥ hrV hr1 hxC hCbot hV.ge
@@ -332,7 +334,7 @@ theorem card_quotient_le_card_powKer_mul [Finite P] :
   set π := centralPowHom hA hcomm hpow hp hp2
   set K := powKerSubgroup hA hcomm hpow hp hp2
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup A
-  have h2 := card_inf_ker_mul_card_map (QuotientGroup.mk' A) K
+  have h2 := sec12J_card_inf_ker_mul (QuotientGroup.mk' A) K
   rw [QuotientGroup.ker_mk', inf_eq_right.2 (le_powKerSubgroup hA hcomm hpow hp hp2)] at h2
   have h3 := Subgroup.card_ker_mul_card_range π
   have hker : π.ker ≤ K := fun x hx => (mem_powKerSubgroup hA hcomm hpow hp hp2).2
@@ -340,7 +342,7 @@ theorem card_quotient_le_card_powKer_mul [Finite P] :
       one_pow]⟩
   have hmapK : K.map π = A.map π := le_antisymm (Subgroup.map_le_iff_le_comap.2 le_rfl)
     (Subgroup.map_mono (le_powKerSubgroup hA hcomm hpow hp hp2))
-  have h4 := card_inf_ker_mul_card_map π K
+  have h4 := sec12J_card_inf_ker_mul π K
   rw [inf_eq_right.2 hker, hmapK] at h4
   have h5 : Nat.card A = Nat.card (A.map π) * Nat.card {a : P // a ∈ A ∧ a ^ p = 1} := by
     have hset : ((A.map π : Subgroup P) : Set P) = Set.range fun a : A => (a : P) ^ p := by
@@ -458,7 +460,7 @@ theorem central_odd_prime_extension_exact_elementary_rank {P : Type*} [Group P] 
     exact Nat.card_congr (Equiv.subtypeEquivRight hΩmem)
   have hTΩ : ∀ x y : P, ⁅x, y⁆ ∈ Ω := fun x y => (hΩmem _).2 ⟨hcomm x y, hcp x y⟩
   have hΩbot : Nat.card (Ω.map (QuotientGroup.mk' (⊥ : Subgroup P))) = p ^ d := by
-    have h := card_inf_ker_mul_card_map (QuotientGroup.mk' (⊥ : Subgroup P)) Ω
+    have h := sec12J_card_inf_ker_mul (QuotientGroup.mk' (⊥ : Subgroup P)) Ω
     rw [QuotientGroup.ker_mk', inf_bot_eq, Subgroup.card_bot, one_mul, hΩcard] at h
     exact h
   have hmemKb : ∀ x : P, (x : P ⧸ A) ∈ Kb ↔ ∃ a ∈ A, x ^ p = a ^ p := fun x =>

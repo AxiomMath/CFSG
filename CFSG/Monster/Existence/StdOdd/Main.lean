@@ -2,6 +2,9 @@ module
 
 public import CFSG.Monster.Existence.StdOdd.CaseB
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -24,7 +27,7 @@ theorem card_centralizer_subtype_dvd (M : Subgroup R) (x : M) :
     subst hh
     exact congrArg Subtype.val (hy' x rfl)
   have h1 := Subgroup.card_dvd_of_le hle
-  rwa [card_map_subtype_eq] at h1
+  rwa [Subgroup.card_subtype] at h1
 
 theorem CentralizerFacts.restrict (hC : CentralizerFacts R) (M : Subgroup R) :
     CentralizerFacts M where
@@ -52,27 +55,6 @@ theorem CentralizerFacts.restrict (hC : CentralizerFacts R) (M : Subgroup R) :
   c19 x hx := (card_centralizer_subtype_dvd M x).trans
     (hC.c19 (x : R) (by rw [Subgroup.orderOf_coe]; exact hx))
 
-theorem mem_normalizer_map_subtype {M : Subgroup R} {T : Subgroup M} {g : M}
-    (hg : g ∈ normalizer (T : Set M)) :
-    (g : R) ∈ normalizer ((T.map M.subtype : Subgroup R) : Set R) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨g * t * g⁻¹, (hg t).1 ht, rfl⟩
-  · rintro ⟨t', ht', hx⟩
-    have hxM : x = M.subtype (g⁻¹ * t' * g) := by
-      have h1 : (g : R) * x * (g : R)⁻¹ = t' := hx.symm
-      have h2 : x = (g : R)⁻¹ * (t' : R) * (g : R) := by
-        rw [← h1]
-        group
-      simpa using h2
-    refine ⟨g⁻¹ * t' * g, ?_, hxM.symm⟩
-    refine (hg (g⁻¹ * t' * g)).2 ?_
-    have h3 : g * (g⁻¹ * t' * g) * g⁻¹ = t' := by group
-    rw [h3]
-    exact ht'
-
 theorem ThreeLocalFacts.restrict (hT : ThreeLocalFacts R) (M : Subgroup R) :
     ThreeLocalFacts M where
   rank3 A h3 hcomm := by
@@ -84,18 +66,18 @@ theorem ThreeLocalFacts.restrict (hT : ThreeLocalFacts R) (M : Subgroup R) :
       (by
         rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         exact congrArg Subtype.val (hcomm a ha b hb))
-    rwa [card_map_subtype_eq] at h
+    rwa [Subgroup.card_subtype] at h
   syl5 T hT9 g hg := by
-    have := hT.syl5 (T.map M.subtype) (by rw [card_map_subtype_eq, hT9])
-      (g : R) (mem_normalizer_map_subtype hg)
+    have := hT.syl5 (T.map M.subtype) (by rw [Subgroup.card_subtype, hT9])
+      (g : R) (coe_mem_normalizer_map hg)
     rwa [Subgroup.orderOf_coe] at this
   syl13 T hT9 g hg := by
-    have := hT.syl13 (T.map M.subtype) (by rw [card_map_subtype_eq, hT9])
-      (g : R) (mem_normalizer_map_subtype hg)
+    have := hT.syl13 (T.map M.subtype) (by rw [Subgroup.card_subtype, hT9])
+      (g : R) (coe_mem_normalizer_map hg)
     rwa [Subgroup.orderOf_coe] at this
   sub7 T hT8 g hg := by
-    have := hT.sub7 (T.map M.subtype) (by rw [card_map_subtype_eq, hT8])
-      (g : R) (mem_normalizer_map_subtype hg)
+    have := hT.sub7 (T.map M.subtype) (by rw [Subgroup.card_subtype, hT8])
+      (g : R) (coe_mem_normalizer_map hg)
     rwa [Subgroup.orderOf_coe] at this
   elem11 X h3 hcomm hX g hg := by
     have := hT.elem11 (X.map M.subtype)
@@ -106,7 +88,7 @@ theorem ThreeLocalFacts.restrict (hT : ThreeLocalFacts R) (M : Subgroup R) :
       (by
         rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         exact congrArg Subtype.val (hcomm a ha b hb))
-      (by rw [card_map_subtype_eq, hX]) (g : R) (mem_normalizer_map_subtype hg)
+      (by rw [Subgroup.card_subtype, hX]) (g : R) (coe_mem_normalizer_map hg)
     rwa [Subgroup.orderOf_coe] at this
 
 end Restrict

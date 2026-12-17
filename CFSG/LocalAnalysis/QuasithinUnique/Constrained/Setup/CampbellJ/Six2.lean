@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.JBasic
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.ThmB
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Six1
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellDihedral
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -14,21 +15,6 @@ open CFSG.QuasithinUnique.Setup.Campbell
 
 variable {G : Type*} [Group G] [Finite G] {k : Type*} [Field k] [Finite k] {S : Sylow 2 G}
   {ρ : G →* Matrix.SpecialLinearGroup (Fin 2) k} {ψ : Ecore G →* Multiplicative (Fin 2 → k)}
-
-private theorem inf_centralizer_Hone_le_center_Six2 (h : IsSeed S ρ (Ecore G) ψ) :
-    Vmod G ⊓ Subgroup.centralizer (Hone S : Set G) ≤ Subgroup.center G := by
-  intro z hz
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hg : g ∈ Hone S ⊔ CFSG.pCore 2 G := by rw [h.Hone_sup_core]; trivial
-  obtain ⟨j, hj, q, hq, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hg
-  have h1 : j * z = z * j := Subgroup.mem_centralizer_iff.mp hz.2 j hj
-  have h2 : q * z = z * q := Ecore_commute_core hq (Vmod_le_Ecore hz.1)
-  calc j * q * z = j * (q * z) := by group
-    _ = j * (z * q) := by rw [h2]
-    _ = (j * z) * q := by group
-    _ = (z * j) * q := by rw [h1]
-    _ = z * (j * q) := by group
 
 omit [Finite G] [Finite k] in
 private theorem aimg_Fcore_le_WJ_Six2 (_h : IsSeed S ρ (Ecore G) ψ)
@@ -87,7 +73,7 @@ private theorem dihedral_vsq_Six2 {u v : G}
   have hel : CFSG.Open.IsElemAbelian 2
       (cj (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Vmod G)) u) :=
     isElemAbelian_cj (isElemAbelian_aimg α isElemAbelian_Vmod) u
-  have hy₁2 : (y₁ : G) ^ 2 = 1 := (isElemAbelian_iff.mp hel).2 y₁ hy₁
+  have hy₁2 : (y₁ : G) ^ 2 = 1 := (Quasithin.B6.isElemAbelian_iff.mp hel).2 y₁ hy₁
   rw [← hv₁]
   have h1 : y₁ * y₁ = 1 := Subtype.ext (by simpa [pow_two] using hy₁2)
   have h' : α.symm y₁ * α.symm y₁ = 1 := by rw [← map_mul, h1, map_one]

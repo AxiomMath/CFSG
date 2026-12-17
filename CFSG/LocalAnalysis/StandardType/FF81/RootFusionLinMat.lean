@@ -5,6 +5,9 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.Swap
 import Mathlib.LinearAlgebra.Matrix.Transvection
 import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -42,9 +45,6 @@ private theorem mat_add_cancel_left (d : ℕ) (a b : Matrix (Fin d) (Fin d) (ZMo
 
 private theorem mat_add_cancel_right (d : ℕ) (a b : Matrix (Fin d) (Fin d) (ZMod 2)) :
     a + b + b = a := by rw [add_assoc, mat_add_self, add_zero]
-
-private theorem mat_neg_eq {d : ℕ} (X : Matrix (Fin d) (Fin d) (ZMod 2)) : -X = X := by
-  ext i j; exact CharTwo.neg_eq (X i j)
 
 private def deltaM (d : ℕ) (E : Matrix (Fin d) (Fin d) (ZMod 2))
     (A : Matrix (Fin d) (Fin d) (ZMod 2)) : Matrix (Fin d) (Fin d) (ZMod 2) :=
@@ -183,19 +183,6 @@ private theorem deltaM_single_of_diagonal (d : ℕ) (i j : Fin d) (hij : i ≠ j
   rw [← Matrix.single_add]
   simp only [add_comm]
 
-private theorem zmod_two_eq_zero_or_one (s : ZMod 2) : s = 0 ∨ s = 1 := by
-  have hv : s.val = 0 ∨ s.val = 1 := by
-    have := ZMod.val_lt s
-    omega
-  rcases hv with h | h
-  · left; rw [← ZMod.natCast_zmod_val s, h]; rfl
-  · right; rw [← ZMod.natCast_zmod_val s, h]; rfl
-
-private theorem zmod_two_eq_one_of_ne_zero {c : ZMod 2} (hc : c ≠ 0) : c = 1 := by
-  rcases zmod_two_eq_zero_or_one c with h | h
-  · exact absurd h hc
-  · exact h
-
 private theorem swap_mul_single_unit (d : ℕ) (a b : Fin d) :
     Matrix.swap (ZMod 2) a b * single a b (1 : ZMod 2) = single b b 1 := by
   by_cases hab : a = b
@@ -274,7 +261,7 @@ theorem trace_eq_zero_mem_of_invariant (d : ℕ) (hd : 3 ≤ d)
         obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
         exact ⟨k, fun h => hk (by simp [h]), fun h => hk (by simp [h])⟩
       obtain ⟨k, hkp, hkq⟩ := hk
-      have hpq1 : A p q = 1 := zmod_two_eq_one_of_ne_zero hpq0
+      have hpq1 : A p q = 1 := zmod_two_eq_one hpq0
       have hZ : single q k 1 + single q p (A k q) ∈ W := by
         have h1 : deltaM d (single q k 1) A ∈ W := deltaM_mem d W hW (Ne.symm hkq) hA
         have h2 : deltaM d (single q p 1) (deltaM d (single q k 1) A) ∈ W :=
@@ -319,7 +306,7 @@ theorem trace_eq_zero_mem_of_invariant (d : ℕ) (hd : 3 ≤ d)
         have h' : A i i = -A j j := eq_neg_of_add_eq_zero_left h
         rwa [CharTwo.neg_eq] at h'
       have hone : single i j (A i i + A j j) = single i j (1 : ZMod 2) := by
-        rw [zmod_two_eq_one_of_ne_zero hsum]
+        rw [zmod_two_eq_one hsum]
       exact ⟨i, j, hij, by rwa [hval, hone] at hdelta⟩
   obtain ⟨a, b, hab, hEab⟩ := hunit
   have hEba : single b a 1 ∈ W := by
@@ -369,7 +356,7 @@ theorem trace_eq_zero_mem_of_invariant (d : ℕ) (hd : 3 ≤ d)
   intro B hB
   have hsmul : ∀ (c : ZMod 2) (X : Matrix (Fin d) (Fin d) (ZMod 2)), X ∈ W → c • X ∈ W := by
     intro c X hX
-    rcases zmod_two_eq_zero_or_one c with h | h
+    rcases zmod2_cases c with h | h
     · rw [h, zero_smul]; exact W.zero_mem
     · rw [h, one_smul]; exact hX
   have hoff : (∑ i, ∑ j, if i = j then 0 else single i j (B i j)) ∈ W := by
@@ -516,7 +503,7 @@ theorem card_le_two_of_normal_of_le_zSub (D : Subgroup (GL (BlkIdx 4 0) (ZMod 2)
     intro A hA
     obtain ⟨s, hs⟩ := hno A hA
     rw [hs]
-    rcases zmod_two_eq_zero_or_one s with h | h
+    rcases zmod2_cases s with h | h
     · rw [h, zero_smul]; exact (AddSubgroup.closure _).zero_mem
     · rw [h, one_smul]; exact AddSubgroup.subset_closure (by simp)
   have hclosure :

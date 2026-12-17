@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcKernelHighBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcKernel
 public import CFSG.GH74.KGroups.BalanceLift
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs
 
 public section
 
@@ -44,15 +46,6 @@ theorem rationalComponent_le_model {τ : Tag} {L : Type} [Field L] [IsAlgClosed 
   have h2 : x ∈ S.Γ := (Subgroup.mem_inf.1 h1).2
   exact Subgroup.commutator_le_self _ h2
 
-theorem finite_rationalComponent {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
-    {p : ℕ} (S : LangSetup τ L p) {a : Fin τ.rank → Lˣ}
-    (i : KernelComponent (rootCharHom a)) :
-    Finite ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
-  have := S.finite
-  exact Finite.of_injective
-    (fun x => (⟨(x : ModGL τ L), rationalComponent_le_model S i x.2⟩ : ↥S.D.model))
-    (fun x y h => Subtype.ext (congrArg (fun z : ↥S.D.model => (z : ModGL τ L)) h))
-
 theorem commutator_mem_of_twist_mem_centralizer_exp
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
     {p : ℕ} (_S : LangSetup τ L p) {a : Fin τ.rank → Lˣ}
@@ -89,7 +82,7 @@ theorem commutator_mem_of_twist_mem_centralizer_exp
     have hFg₁' : F g₁' = z₁' * g₁' := by
       rw [show z₁' = F g₁' * g₁'⁻¹ from rfl]; group
     rw [map_commutatorElement, hFg₁, hFg₁']
-    rw [CFSG.GH74.KGroups.Bal.commutator_mul_mul_of_commute hc₂ hc₃ hc₄ hc₅,
+    rw [commutatorElement_mul_mul_eq_mul hc₂ hc₃ hc₄ hc₅,
       show ⁅z₁, z₁'⁆ = 1 from commutatorElement_eq_one_iff_mul_comm.mpr hc₁, one_mul]
   exact hCfull _ hmem hfix
 
@@ -119,7 +112,7 @@ theorem frobGL_stab_of_stab {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [Cha
       (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   classical
   let R := rationalComponent S.ρ S.Γ (rootCharHom a) i
-  have hRfin : Finite ↥R := finite_rationalComponent S i
+  have hRfin : Finite ↥R := HardMathSupport.Dickson.Sec6.ssTw_finite_rationalComponent S i
   have hinj : Function.Injective (frobGL (τ := τ) (frobeniusEquiv L 2 : L ≃+* L)) :=
     frobGL_injective (τ := τ) _
   have hmapR : R.map (frobGL (τ := τ) (frobeniusEquiv L 2)) = R := by

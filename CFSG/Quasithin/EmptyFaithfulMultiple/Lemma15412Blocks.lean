@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Group
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Background.E2SolvTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,16 +48,6 @@ theorem zpowers_eq_of_card_six [Finite K] (hL : Nat.card L = 6) {f f' : K} (hf :
   refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hmem) ?_
   rw [Nat.card_zpowers, Nat.card_zpowers, h3, h3']
 
-theorem mem_zpowers_three {f x : K} (hf3 : orderOf f = 3) (hx : x ∈ Subgroup.zpowers f) :
-    x = 1 ∨ x = f ∨ x = f ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hf3]
-  have hr : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hr with h | h | h <;> rw [h]
-  · exact Or.inl (zpow_zero f)
-  · exact Or.inr (Or.inl (zpow_one f))
-  · exact Or.inr (Or.inr (zpow_ofNat f 2))
-
 theorem conj_eq_inv (hL : Nat.card L = 6) {f t : K} (hf : f ∈ L) (ht : t ∈ L)
     (h3 : orderOf f = 3) (hnc : t * f ≠ f * t) : t * f * t⁻¹ = f⁻¹ := by
   have hf3 : f ^ 3 = 1 := by rw [← h3]; exact pow_orderOf_eq_one f
@@ -61,7 +57,7 @@ theorem conj_eq_inv (hL : Nat.card L = 6) {f t : K} (hf : f ∈ L) (ht : t ∈ L
     rw [Subgroup.mem_subgroupOf] at this
     simpa using this
   have hf1 : f ≠ 1 := fun h => by rw [h, orderOf_one] at h3; norm_num at h3
-  rcases mem_zpowers_three h3 hmem with h | h | h
+  rcases mem_zpowers_of_orderOf_three h3 hmem with h | h | h
   · exfalso
     apply hf1
     have : f = t⁻¹ * (t * f * t⁻¹) * t := by group
@@ -72,13 +68,6 @@ theorem conj_eq_inv (hL : Nat.card L = 6) {f t : K} (hf : f ∈ L) (ht : t ∈ L
     calc t * f = t * f * t⁻¹ * t := by group
       _ = f * t := by rw [h]
   · rw [h, eq_inv_iff_mul_eq_one, ← pow_succ, hf3]
-
-theorem conj_eq_inv_of_mem_zpowers {f t : K} (htf : t * f * t⁻¹ = f⁻¹) {a : K}
-    (ha : a ∈ Subgroup.zpowers f) : t * a * t⁻¹ = a⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have h : (MulAut.conj t) (f ^ k) = ((MulAut.conj t) f) ^ k := map_zpow _ f k
-  simp only [MulAut.conj_apply] at h
-  rw [h, htf, inv_zpow]
 
 theorem mem_zpowers_of_odd (hL : Nat.card L = 6) {f : K} (hf : f ∈ L) (h3 : orderOf f = 3)
     {x : K} (hx : x ∈ L) (hodd : Odd (orderOf x)) : x ∈ Subgroup.zpowers f := by
@@ -104,13 +93,6 @@ section ElemThree
 
 variable {K : Type*} [Group K]
 
-theorem isElemAbelian_sup {p : ℕ} {A B : Subgroup K} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian p (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB h
-
-theorem isElemAbelian_zpowers {p : ℕ} {f : K} (hf : f ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers f) := CFSG.Open.isElemAbelian_zpowers hf
-
 end ElemThree
 
 section BlockSystem
@@ -118,19 +100,9 @@ section BlockSystem
 variable {W : Type*} [CommGroup W] {J : Subgroup (MulAut W)}
   {𝓗 : Finset (Subgroup (MulAut W))}
 
-theorem conjAut_mul (a b : MulAut W) (L : Subgroup (MulAut W)) :
-    B1.conjAut (a * b) L = B1.conjAut a (B1.conjAut b L) := by
-  rw [conjAut_eq_map, conjAut_eq_map, conjAut_eq_map, Subgroup.map_map]
-  congr 1
-
-theorem conjAut_injective (g : MulAut W) : Function.Injective (B1.conjAut g) := by
-  intro A B h
-  rw [conjAut_eq_map, conjAut_eq_map] at h
-  exact Subgroup.map_injective (MulAut.conj g).injective h
-
 theorem mem_normalizer_iff_conjAut {g : MulAut W} {L : Subgroup (MulAut W)} :
     g ∈ Subgroup.normalizer (L : Set (MulAut W)) ↔ B1.conjAut g L = L := by
-  rw [conjAut_eq_map]
+  rw [B3.conjAut_eq_map_conj]
   exact Subgroup.mem_normalizer_iff_map_conj_eq
 
 theorem inf_eq_bot_of_ne (hb : IsTransvectionBlocks J 𝓗) {L₁ L₂ : Subgroup (MulAut W)}
@@ -149,14 +121,14 @@ theorem commSub_inf_eq_bot_of_ne [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
 theorem le_normalizer_of_ne (hb : IsTransvectionBlocks J 𝓗) {L₁ L₂ : Subgroup (MulAut W)}
     (h₁ : L₁ ∈ 𝓗) (h₂ : L₂ ∈ 𝓗) (hne : L₁ ≠ L₂) :
     L₂ ≤ Subgroup.normalizer (L₁ : Set (MulAut W)) :=
-  E2.le_normalizer_of_commute fun b hb' a ha => (hb.comm L₁ h₁ L₂ h₂ hne a ha b hb').symm
+  shift_le_normalizer_of_comm fun b hb' a ha => (hb.comm L₁ h₁ L₂ h₂ hne a ha b hb').symm
 
 theorem mem_sup_zpowers_of_odd (hb : IsTransvectionBlocks J 𝓗) {L₁ L₂ : Subgroup (MulAut W)}
     (h₁ : L₁ ∈ 𝓗) (h₂ : L₂ ∈ 𝓗) (hne : L₁ ≠ L₂) {f₁ f₂ : MulAut W} (hf₁ : f₁ ∈ L₁)
     (hf₂ : f₂ ∈ L₂) (h3₁ : orderOf f₁ = 3) (h3₂ : orderOf f₂ = 3) {x : MulAut W}
     (hx : x ∈ L₁ ⊔ L₂) (hodd : Odd (orderOf x)) :
     x ∈ Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂ := by
-  obtain ⟨a, ha, b, hb', rfl⟩ := (mem_sup_iff_exists_mul (le_normalizer_of_ne hb h₁ h₂ hne)).mp hx
+  obtain ⟨a, ha, b, hb', rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_ne hb h₁ h₂ hne)).mp hx
   have hab : a * b = b * a := hb.comm L₁ h₁ L₂ h₂ hne a ha b hb'
   set m := orderOf (a * b)
   have hm : (a * b) ^ m = 1 := pow_orderOf_eq_one _
@@ -183,19 +155,19 @@ theorem mem_of_mul_mem (hb : IsTransvectionBlocks J 𝓗) {L₁ L₂ : Subgroup 
   have haL : a ∈ L₁ := Subgroup.zpowers_le.mpr hf₁ ha
   have hbL : b ∈ L₂ := Subgroup.zpowers_le.mpr hf₂ hb'
   have ha3 : a ^ 3 = 1 :=
-    (isElemAbelian_zpowers (by rw [← h3₁]; exact pow_orderOf_eq_one f₁)).2 a ha
+    (isElemAbelian_zpowers_of_pow_eq_one (by rw [← h3₁]; exact pow_orderOf_eq_one f₁)).2 a ha
   have hb3 : b ^ 3 = 1 :=
-    (isElemAbelian_zpowers (by rw [← h3₂]; exact pow_orderOf_eq_one f₂)).2 b hb'
+    (isElemAbelian_zpowers_of_pow_eq_one (by rw [← h3₂]; exact pow_orderOf_eq_one f₂)).2 b hb'
   have hc₁ : t₁ * b * t₁⁻¹ = b := by
     rw [hb.comm L₁ h₁ L₂ h₂ hne t₁ ht₁ b hbL, mul_inv_cancel_right]
   have hc₂ : t₂ * a * t₂⁻¹ = a := by
     rw [← hb.comm L₁ h₁ L₂ h₂ hne a haL t₂ ht₂, mul_inv_cancel_right]
   have e₁ : t₁ * (a * b) * t₁⁻¹ = a⁻¹ * b := by
     calc t₁ * (a * b) * t₁⁻¹ = (t₁ * a * t₁⁻¹) * (t₁ * b * t₁⁻¹) := by group
-      _ = a⁻¹ * b := by rw [conj_eq_inv_of_mem_zpowers hi₁ ha, hc₁]
+      _ = a⁻¹ * b := by rw [zpow_conj_of_conj_inv hi₁ ha, hc₁]
   have e₂ : t₂ * (a * b) * t₂⁻¹ = a * b⁻¹ := by
     calc t₂ * (a * b) * t₂⁻¹ = (t₂ * a * t₂⁻¹) * (t₂ * b * t₂⁻¹) := by group
-      _ = a * b⁻¹ := by rw [conj_eq_inv_of_mem_zpowers hi₂ hb', hc₂]
+      _ = a * b⁻¹ := by rw [zpow_conj_of_conj_inv hi₂ hb', hc₂]
   have hD₁ : a⁻¹ * b ∈ D := e₁ ▸ (Subgroup.mem_normalizer_iff.mp ht₁D _).mp hab
   have hD₂ : a * b⁻¹ ∈ D := e₂ ▸ (Subgroup.mem_normalizer_iff.mp ht₂D _).mp hab
   have haa : a * a ∈ D := by
@@ -231,12 +203,12 @@ theorem eq_of_le_sup_zpowers [Finite W] (hb : IsTransvectionBlocks J 𝓗)
       D = Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂ := by
   have hN : Subgroup.zpowers f₂ ≤ Subgroup.normalizer ((Subgroup.zpowers f₁ : Subgroup _) :
       Set (MulAut W)) :=
-    E2.le_normalizer_of_commute fun b hb' a ha =>
+    shift_le_normalizer_of_comm fun b hb' a ha =>
       (hb.comm L₁ h₁ L₂ h₂ hne a (Subgroup.zpowers_le.mpr hf₁ ha) b
         (Subgroup.zpowers_le.mpr hf₂ hb')).symm
   have hsplit : D = (D ⊓ Subgroup.zpowers f₁) ⊔ (D ⊓ Subgroup.zpowers f₂) := by
     refine le_antisymm (fun d hd => ?_) (sup_le inf_le_left inf_le_left)
-    obtain ⟨a, ha, b, hb', rfl⟩ := (mem_sup_iff_exists_mul hN).mp (hD hd)
+    obtain ⟨a, ha, b, hb', rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).mp (hD hd)
     obtain ⟨haD, hbD⟩ := mem_of_mul_mem hb h₁ h₂ hne hf₁ hf₂ h3₁ h3₂ ht₁ ht₂ hi₁ hi₂ ht₁D ht₂D
       ha hb' hd
     exact Subgroup.mul_mem_sup ⟨haD, ha⟩ ⟨hbD, hb'⟩
@@ -257,9 +229,9 @@ theorem conjAut_zpowers_eq [Finite W] (hb : IsTransvectionBlocks J 𝓗) {g : Mu
     {L L' : Subgroup (MulAut W)} (hL' : L' ∈ 𝓗) (hgL : B1.conjAut g L = L') {f f' : MulAut W}
     (hf : f ∈ L) (hf' : f' ∈ L') (h3 : orderOf f = 3) (h3' : orderOf f' = 3) :
     B1.conjAut g (Subgroup.zpowers f) = Subgroup.zpowers f' := by
-  rw [conjAut_eq_map, MonoidHom.map_zpowers]
+  rw [B3.conjAut_eq_map_conj, MonoidHom.map_zpowers]
   have hmem : (MulAut.conj g).toMonoidHom f ∈ L' := by
-    rw [← hgL, conjAut_eq_map]
+    rw [← hgL, B3.conjAut_eq_map_conj]
     exact ⟨f, hf, rfl⟩
   have hord : orderOf ((MulAut.conj g).toMonoidHom f) = 3 := by
     rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, h3]
@@ -287,7 +259,7 @@ theorem conjAut_eq_of_isSylowTwoOf {A P : Subgroup (MulAut W)} (hsyl : IsSylowTw
     refine ⟨⟨g₀, hg₀⟩, fun b => ?_⟩
     rw [hmemK, hmemK]
     simp only [Subgroup.coe_mul]
-    rw [conjAut_mul, hg₀L₂]
+    rw [H13.A6.A6Tv.conjAut_mul', hg₀L₂]
     by_cases hb : B1.conjAut (b : MulAut W) L₁ = L₁
     · refine Or.inr ⟨hb, fun h => hne ?_⟩
       exact conjAut_injective (b : MulAut W) (hb.trans h.symm)

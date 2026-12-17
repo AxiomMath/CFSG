@@ -10,6 +10,8 @@ import CFSG.RankThree.GF2n.Stroth80.Sec34CaseB
 import CFSG.RankThree.GF2n.Stroth80.Sec7CardBeta
 import CFSG.RankThree.GF2n.Stroth80.HeringSec95DLin
 import CFSG.CGT.Timmesfeld75.Sec3Conj
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -171,11 +173,11 @@ theorem le_QB_and_conj_le_Wt (h34 : Stroth34Statement) :
   have ht : t ∈ LB M Q B := H.t_mem
   have hzi : z⁻¹ ∈ M := M.inv_mem H.z_mem
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hcD : Ctx M Q Z (conjSubgroup z⁻¹ B) := H.hcD
   obtain ⟨K, fK, finK, hch, hnrm, ⟨C⟩⟩ := HS9.exists_coord95 h34 H.hs H.hr
   have hKq : ∃ c : K, c ≠ 0 ∧ c ≠ 1 :=
-    exists_ne_zero_ne_one_of_nat_card_ge_four (by rw [C.hK]; exact hc.hyp.q4)
+    LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one (by rw [C.hK]; exact hc.hyp.q4)
   obtain ⟨nn, γ, M₀, h, θ, hθ⟩ := hc.exists_globalRingEquiv ht C.hK
     (addCommutantScalar_statedOmegaPlus_two hKq) C.φ C.hφ C.ψ C.hψ
   obtain ⟨φ₀, hφπ, hφQ, hφiso⟩ := exists_actionHom_H0 hc.hyp h
@@ -186,7 +188,7 @@ theorem le_QB_and_conj_le_Wt (h34 : Stroth34Statement) :
     rw [hc.LB_conj hzi]
     exact sec7ctr_NoA2_conj hc hzi hs5.noA2
   have hLD : Nat.card (LB M Q (conjSubgroup z⁻¹ B)) = Nat.card Q * Nat.card Z ^ (n - 1) := by
-    rw [hc.LB_conj hzi, card_conjSubgroup]
+    rw [hc.LB_conj hzi, natCard_conjSubgroup]
     exact (stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen).2.2.1
   obtain ⟨U, hUmem, hUdim, hUperp, hUsing⟩ := hcD.lagr hs5.width hs5.n_gt hnoD h
   obtain ⟨d, hd0, hds, hdX, hdcent, -⟩ := hcD.dictB h

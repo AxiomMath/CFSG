@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcFrame
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylowCyclic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,11 +12,6 @@ namespace ExcNons
 
 open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.RankThree.PartOne.KE
-
-private theorem ggKGNo_pow_sub_one_ne_zero {q d : ℕ} (hq : 1 < q) (hd : d ≠ 0) :
-    q ^ d - 1 ≠ 0 := by
-  have h : 1 < q ^ d := one_lt_pow₀ hq hd
-  omega
 
 private theorem ggKGNo_prod_map_ne_zero {l : List ℕ} {f : ℕ → ℕ}
     (h : ∀ d ∈ l, f d ≠ 0) : (l.map f).prod ≠ 0 := by
@@ -222,7 +218,7 @@ theorem padicValNat_card_adjointGroup_E7_nons
   have hq2 : 1 < Nat.card K := Finite.one_lt_card
   have hodd : Nat.gcd 2 (Nat.card K - 1) = 1 := by
     have : Fintype K := Fintype.ofFinite K
-    have h0 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
+    have h0 : ((Fintype.card K : ℕ) : K) = 0 := Nat.cast_card_eq_zero K
     have h2 : 2 ∣ Nat.card K := by
       rw [Nat.card_eq_fintype_card]
       exact (CharP.cast_eq_zero_iff K 2 _).1 h0

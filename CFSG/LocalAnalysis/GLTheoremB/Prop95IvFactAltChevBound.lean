@@ -6,15 +6,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersRee
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95Parts
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95IvFact
 
 open CFSG.Open CFSG.EvenSmallLie.CatalogOrders CFSG.LocalAnalysis.GLTheoremB.Prop95Parts
-
-theorem two_mul_tri (r : ℕ) : 2 * (r * (r + 1) / 2) = r * (r + 1) :=
-  Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self r)
 
 theorem sum_Icc_two_mul (r : ℕ) : 2 * ∑ i ∈ Finset.Icc 2 (r + 1), i = r * (r + 3) := by
   induction r with
@@ -28,13 +27,6 @@ theorem sum_Icc_eq (r : ℕ) : ∑ i ∈ Finset.Icc 2 (r + 1), i = r * (r + 1) /
   have h2 := two_mul_tri r
   have h3 : r * (r + 3) = r * (r + 1) + 2 * r := by ring
   omega
-
-theorem sub_one_le_pow (q k : ℕ) : q ^ k - 1 ≤ q ^ k := Nat.sub_le _ _
-
-theorem add_one_le_pow_succ {q : ℕ} (hq : 2 ≤ q) (k : ℕ) : q ^ k + 1 ≤ q ^ (k + 1) := by
-  rw [pow_succ]
-  have := Nat.one_le_pow k q (by omega)
-  nlinarith
 
 theorem card_Icc_two_succ (r : ℕ) : (Finset.Icc 2 (r + 1)).card = r := by
   rw [Nat.card_Icc]
@@ -182,7 +174,7 @@ theorem ordTwistedD_le {n q : ℕ} (hn : 4 ≤ n) (hq : 2 ≤ q) :
         rw [Finset.mem_Icc] at hi
         exact (sub_one_le_pow q (2 * i)).trans (Nat.pow_le_pow_right (by omega) (by omega)))
     rwa [card_Icc_one] at h
-  have hA : q ^ (m + 1) + 1 ≤ q ^ (m + 1 + 1) := add_one_le_pow_succ hq (m + 1)
+  have hA : q ^ (m + 1) + 1 ≤ q ^ (m + 1 + 1) := pow_add_one_le hq (m + 1)
   have hexp : (m + 1) * m + (m + 1 + 1) + 2 * m * m ≤ 3 * ((m + 1) * m) := by nlinarith
   calc q ^ ((m + 1) * m) * (q ^ (m + 1) + 1) * ∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1)
       ≤ q ^ ((m + 1) * m) * q ^ (m + 1 + 1) * (q ^ (2 * m)) ^ m :=
@@ -191,58 +183,14 @@ theorem ordTwistedD_le {n q : ℕ} (hn : 4 ≤ n) (hq : 2 ≤ q) :
         rw [← pow_mul, ← pow_add, ← pow_add]
     _ ≤ q ^ (3 * ((m + 1) * m)) := Nat.pow_le_pow_right (by omega) hexp
 
-theorem ordE6_le {q : ℕ} (hq : 1 ≤ q) : ordE6 q ≤ q ^ (3 * 36) := by
-  unfold ordE6
-  refine (Nat.div_le_self _ _).trans ?_
-  calc q ^ 36 * (q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 - 1) * (q ^ 2 - 1)
-      ≤ q ^ 36 * q ^ 12 * q ^ 9 * q ^ 8 * q ^ 6 * q ^ 5 * q ^ 2 := by
-        gcongr <;> exact sub_one_le_pow _ _
-    _ = q ^ 78 := by ring
-    _ ≤ q ^ (3 * 36) := Nat.pow_le_pow_right hq (by norm_num)
-
 theorem ordTwistedE6_le {q : ℕ} (hq : 2 ≤ q) : ordTwistedE6 q ≤ q ^ (3 * 36) := by
   unfold ordTwistedE6
   refine (Nat.div_le_self _ _).trans ?_
   calc q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1)
       ≤ q ^ 36 * q ^ 12 * q ^ (9 + 1) * q ^ 8 * q ^ 6 * q ^ (5 + 1) * q ^ 2 := by
-        gcongr <;> first | exact Nat.sub_le _ _ | exact add_one_le_pow_succ hq _
+        gcongr <;> first | exact Nat.sub_le _ _ | exact pow_add_one_le hq _
     _ = q ^ 80 := by ring
     _ ≤ q ^ (3 * 36) := Nat.pow_le_pow_right (by omega) (by norm_num)
-
-theorem ordE7_le {q : ℕ} (hq : 1 ≤ q) : ordE7 q ≤ q ^ (3 * 63) := by
-  unfold ordE7
-  refine (Nat.div_le_self _ _).trans ?_
-  calc q ^ 63 * (q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) * (q ^ 10 - 1) * (q ^ 8 - 1) *
-        (q ^ 6 - 1) * (q ^ 2 - 1)
-      ≤ q ^ 63 * q ^ 18 * q ^ 14 * q ^ 12 * q ^ 10 * q ^ 8 * q ^ 6 * q ^ 2 := by
-        gcongr <;> exact sub_one_le_pow _ _
-    _ = q ^ 133 := by ring
-    _ ≤ q ^ (3 * 63) := Nat.pow_le_pow_right hq (by norm_num)
-
-set_option exponentiation.threshold 360 in
-theorem ordE8_le {q : ℕ} (hq : 1 ≤ q) : ordE8 q ≤ q ^ (3 * 120) := by
-  unfold ordE8
-  calc q ^ 120 * (q ^ 30 - 1) * (q ^ 24 - 1) * (q ^ 20 - 1) * (q ^ 18 - 1) * (q ^ 14 - 1) *
-        (q ^ 12 - 1) * (q ^ 8 - 1) * (q ^ 2 - 1)
-      ≤ q ^ 120 * q ^ 30 * q ^ 24 * q ^ 20 * q ^ 18 * q ^ 14 * q ^ 12 * q ^ 8 * q ^ 2 := by
-        gcongr <;> exact sub_one_le_pow _ _
-    _ = q ^ 248 := by ring
-    _ ≤ q ^ (3 * 120) := Nat.pow_le_pow_right hq (by norm_num)
-
-theorem ordF4_le {q : ℕ} (hq : 1 ≤ q) : ordF4 q ≤ q ^ (3 * 24) := by
-  unfold ordF4
-  calc q ^ 24 * (q ^ 12 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)
-      ≤ q ^ 24 * q ^ 12 * q ^ 8 * q ^ 6 * q ^ 2 := by
-        gcongr <;> exact sub_one_le_pow _ _
-    _ = q ^ 52 := by ring
-    _ ≤ q ^ (3 * 24) := Nat.pow_le_pow_right hq (by norm_num)
-
-theorem ordG2_le {q : ℕ} (hq : 1 ≤ q) : ordG2 q ≤ q ^ (3 * 6) := by
-  unfold ordG2
-  calc q ^ 6 * (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 6 * q ^ 6 * q ^ 2 := by
-        gcongr <;> exact sub_one_le_pow _ _
-    _ = q ^ 14 := by ring
-    _ ≤ q ^ (3 * 6) := Nat.pow_le_pow_right hq (by norm_num)
 
 theorem ordTrialityD4_le {q : ℕ} (hq : 2 ≤ q) : ordTrialityD4 q ≤ q ^ (3 * 12) := by
   unfold ordTrialityD4
@@ -263,21 +211,10 @@ theorem ordTrialityD4_le {q : ℕ} (hq : 2 ≤ q) : ordTrialityD4 q ≤ q ^ (3 *
     _ = q ^ 29 := by ring
     _ ≤ q ^ (3 * 12) := Nat.pow_le_pow_right (by omega) (by norm_num)
 
-theorem ordSuzuki_le {q : ℕ} (hq : 2 ≤ q) : ordSuzuki q ≤ q ^ (3 * 2) := by
-  unfold ordSuzuki
-  have h3 : q ^ 2 + 1 ≤ q ^ 3 := by
-    have : q ^ 3 = q * q ^ 2 := by ring
-    rw [this]
-    nlinarith
-  calc q ^ 2 * (q ^ 2 + 1) * (q - 1) ≤ q ^ 2 * q ^ 3 * q := by
-        gcongr; exact Nat.sub_le _ _
-    _ = q ^ 6 := by ring
-    _ ≤ q ^ (3 * 2) := le_rfl
-
 theorem ordTwistedF4_le {q : ℕ} (hq : 2 ≤ q) : ordTwistedF4 q ≤ q ^ (3 * 12) := by
   unfold ordTwistedF4
-  have h7 : q ^ 6 + 1 ≤ q ^ 7 := add_one_le_pow_succ hq 6
-  have h4 : q ^ 3 + 1 ≤ q ^ 4 := add_one_le_pow_succ hq 3
+  have h7 : q ^ 6 + 1 ≤ q ^ 7 := pow_add_one_le hq 6
+  have h4 : q ^ 3 + 1 ≤ q ^ 4 := pow_add_one_le hq 3
   calc q ^ 12 * (q ^ 6 + 1) * (q ^ 4 - 1) * (q ^ 3 + 1) * (q - 1)
       ≤ q ^ 12 * q ^ 7 * q ^ 4 * q ^ 4 * q := by
         gcongr <;> exact Nat.sub_le _ _

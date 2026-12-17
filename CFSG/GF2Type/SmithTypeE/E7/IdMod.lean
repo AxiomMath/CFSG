@@ -50,9 +50,6 @@ theorem rhoMod_psi_apply (hΦ : ∀ m : S.M, Phi S φ m = rhoMod (ψ (rhoM S m))
   rw [← hΦ, Phi_apply, LinearEquiv.symm_apply_apply]
   rfl
 
-theorem applyCols_tvCols_lt32 (k _c : ℕ) : applyCols (tvCols k) _c < 2 ^ 32 :=
-  applyCols_lt (size_tvCols k) (fun _c hc => tvCols_lt k hc) _c
-
 theorem acts_iff {x : G} (hx : x ∈ S.M) {k : ℕ} (hk : k < 365211) :
     (∀ y ∈ S.QG, code32 (φ (S.cl (x * y * x⁻¹))) =
       applyCols (tvCols k) (code32 (φ (S.cl y)))) ↔ Phi S φ ⟨x, hx⟩ = tvEquiv k := by
@@ -68,7 +65,7 @@ theorem acts_iff {x : G} (hx : x ∈ S.M) {k : ℕ} (hk : k < 365211) :
       f (φ (S.cl y))) h
     simp only [Phi_cl ⟨x, hx⟩ hy] at e
     rw [e, ← decode32_code32 (φ (S.cl y)), tvEquiv_decode hk,
-      code32_decode32 (applyCols_tvCols_lt32 _ _), decode32_code32]
+      code32_decode32 (KD.SmithD6.applyCols_tvCols_lt _ _), decode32_code32]
 
 theorem clause5 (hΦ : ∀ m : S.M, Phi S φ m = rhoMod (ψ (rhoM S m))) :
     ∀ k < 365211, ∃ m ∈ S.M, ∀ y ∈ S.QG,
@@ -177,12 +174,12 @@ theorem isometry [IsSimpleGroup G] (hΦ : ∀ m : S.M, Phi S φ m = rhoMod (ψ (
     obtain ⟨m, hm⟩ := exists_rhoM_eq (ψ.symm g)
     have hg : rhoMod g = Phi S φ m := by rw [hΦ, hm, MulEquiv.apply_symm_apply]
     rw [hg, Phi_apply, Phi_apply]
-    simp only [B', LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [B', LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       polarBilin_apply_apply]
     exact TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (S.ρ m).2 _ _
   have hBu : ∀ u v : S.Qt, B' (φ u) (φ v) = polar S.q u v := by
     intro u v
-    simp only [B', LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [B', LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       polarBilin_apply_apply]
   rcases eq_fModel_or_zero B' hB with h | h
   · have h1 : B' (φ u) (φ v) = fModel (φ u) (φ v) := by rw [h]

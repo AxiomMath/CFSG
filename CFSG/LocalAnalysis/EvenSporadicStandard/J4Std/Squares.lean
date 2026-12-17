@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Layer0J4
-public import Certificates.Certificate25120
+import Certificates.Kernel.J4F2.J4Std
+public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.SquaresNative
 
 public section
 
@@ -21,7 +22,7 @@ theorem wordProd_sq_eq_eta (hM : MatFacts) {w : List ℤ} {c : ℕ}
 theorem chkSqRoot_parts :
     chkSqRoot (locMats ()) (locInvs ()) sqWordB 1 = true ∧
       chkSqRoot (locMats ()) (locInvs ()) sqWordA 3 = true :=
-  Bool.and_eq_true_iff.1 Certificates.certificate25120
+  Bool.and_eq_true_iff.1 CertificateChecks.KernelJ4F2.c25120
 
 theorem exists_sq_eta_one (hM : MatFacts) :
     ∃ g : J, g * g = eta uJ 11 1 :=

@@ -12,6 +12,8 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.RingTheory.TotallySplit
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -66,12 +68,6 @@ section Field
 
 variable {F : Type} [Field F]
 
-theorem card_submodule [Fintype F] (W : Submodule F (Fin 3 → F)) :
-    Nat.card W = Fintype.card F ^ Module.finrank F W := by
-  classical
-  have : Fintype W := Fintype.ofFinite W
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F) (V := W)]
-
 theorem finrank_le_three (W : Submodule F (Fin 3 → F)) : Module.finrank F W ≤ 3 := by
   have := Submodule.finrank_le W
   rwa [Module.finrank_fin_fun F] at this
@@ -80,7 +76,7 @@ theorem finrank_le_three (W : Submodule F (Fin 3 → F)) : Module.finrank F W �
   LinearMap.ker (Matrix.toLin' (y - 1))
 
 theorem mem_fixSub {y : Matrix (Fin 3) (Fin 3) F} {v : Fin 3 → F} : v ∈ fixSub y ↔ y *ᵥ v = v := by
-  rw [fixSub, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+  rw [fixSub, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
     sub_eq_zero]
 
 theorem iterate_mulVec (y : Matrix (Fin 3) (Fin 3) F) (n : ℕ) (v : Fin 3 → F) :
@@ -249,10 +245,6 @@ section Conj
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem add_self_matrix (A : Matrix (Fin 3) (Fin 3) F) : A + A = 0 := by
-  ext i j
-  simp [← two_mul, CharTwo.two_eq_zero]
-
 theorem sub_one_mul_self {X : Matrix (Fin 3) (Fin 3) F} (hX : X * X = 1) :
     (X - 1) * (X - 1) = 0 := by
   have h : (X - 1) * (X - 1) = X * X - X - X + 1 := by noncomm_ring
@@ -280,19 +272,19 @@ theorem exists_conj_transvection {X : Matrix (Fin 3) (Fin 3) F} (hX : X * X = 1)
   set w := N *ᵥ x with hw
   have hNw : N *ᵥ w = 0 := by rw [hw, Matrix.mulVec_mulVec, hNN, Matrix.zero_mulVec]
   set Ker := LinearMap.ker (Matrix.toLin' N) with hKer
-  have hwK : w ∈ Ker := by rw [hKer, LinearMap.mem_ker, Matrix.toLin'_apply]; exact hNw
+  have hwK : w ∈ Ker := by rw [hKer, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hNw
   have hrk : Module.finrank F (LinearMap.range (Matrix.toLin' N)) + Module.finrank F Ker = 3 := by
     have := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' N)
     rwa [Module.finrank_fin_fun] at this
   have hRK : LinearMap.range (Matrix.toLin' N) ≤ Ker := by
     rintro _ ⟨v, rfl⟩
-    rw [hKer, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
+    rw [hKer, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
       hNN, Matrix.zero_mulVec]
   have h1 := Submodule.finrank_mono hRK
   have hR1 : 1 ≤ Module.finrank F (LinearMap.range (Matrix.toLin' N)) := by
     rw [Nat.one_le_iff_ne_zero, Ne, Submodule.finrank_eq_zero]
     intro h
-    have : w ∈ LinearMap.range (Matrix.toLin' N) := ⟨x, by rw [Matrix.toLin'_apply]⟩
+    have : w ∈ LinearMap.range (Matrix.toLin' N) := ⟨x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
     rw [h, Submodule.mem_bot] at this
     exact hx this
   have hK2 : 1 < Module.finrank F Ker := by omega
@@ -301,8 +293,8 @@ theorem exists_conj_transvection {X : Matrix (Fin 3) (Fin 3) F} (hX : X * X = 1)
     refine Submodule.lt_of_le_of_finrank_lt_finrank ?_ ?_
     · rw [Submodule.span_le, Set.singleton_subset_iff]; exact hwK
     · rw [finrank_span_singleton hwne]; exact hK2
-  obtain ⟨u, huK, huw⟩ := IsConcreteLE.exists_of_lt hlt
-  have hNu : N *ᵥ u = 0 := by rwa [hKer, LinearMap.mem_ker, Matrix.toLin'_apply] at huK
+  obtain ⟨u, huK, huw⟩ := exists_mem_notMem_of_lt hlt
+  have hNu : N *ᵥ u = 0 := by rwa [hKer, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at huK
   have hli : LinearIndependent F ![w, u, x] := by
     rw [Fintype.linearIndependent_iff]
     intro g hg

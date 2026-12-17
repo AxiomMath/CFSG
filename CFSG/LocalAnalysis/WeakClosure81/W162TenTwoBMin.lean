@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W15TenCore
 import CFSG.LocalAnalysis.WeakClosure81.W162TenTwoBGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,32 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace Hyp1510
 
 variable {M V₀ V U S H P Q₀ : Subgroup G}
-
-omit [Finite G] in
-private theorem w162_min_mem_of_odd_index {X N : Subgroup G}
-    (hN : (N.subgroupOf X).Normal) (hodd : Odd (N.subgroupOf X).index) {g : G} (hg : g ∈ X)
-    (hk : ∃ k : ℕ, orderOf g = 2 ^ k) : g ∈ N := by
-  have := hN
-  obtain ⟨k, hk⟩ := hk
-  set gX : ↥X := ⟨g, hg⟩ with hgX
-  have hgo : orderOf gX = 2 ^ k := by
-    rw [hgX, Subgroup.orderOf_mk]
-    exact hk
-  have h1 : orderOf (gX : ↥X ⧸ N.subgroupOf X) ∣ 2 ^ k :=
-    hgo ▸ orderOf_map_dvd (QuotientGroup.mk' (N.subgroupOf X)) gX
-  have h2 : orderOf (gX : ↥X ⧸ N.subgroupOf X) ∣ (N.subgroupOf X).index := by
-    rw [Subgroup.index_eq_card]
-    exact _root_.orderOf_dvd_natCard _
-  have h3 : Odd (orderOf (gX : ↥X ⧸ N.subgroupOf X)) := Odd.of_dvd_nat hodd h2
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  have hj0 : j = 0 := by
-    by_contra hj0
-    rw [hj] at h3
-    exact (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, hj0⟩)) h3
-  rw [hj0, pow_zero] at hj
-  have h4 : (gX : ↥X ⧸ N.subgroupOf X) = 1 := orderOf_eq_one_iff.mp hj
-  have h5 : gX ∈ N.subgroupOf X := (QuotientGroup.eq_one_iff gX).mp h4
-  exact h5
 
 theorem w162_comm_mem_iHull15 (h : Cex15 M V₀ V U S) (hP : Hyp1510 V₀ V U S H P)
     (hQ : OddCore15 V₀ U H Q₀) {Y : Subgroup G} (hIY : iHull15 V₀ U H ≤ Y) (hYQ : Y ≤ Q₀)
@@ -77,7 +52,7 @@ theorem w162_comm_mem_iHull15 (h : Cex15 M V₀ V U S) (hP : Hyp1510 V₀ V U S 
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (Y ⊔ P)).exists_orderOf_eq_pow
           (⟨⁅y, v⁆, hzM⟩ : ↥(pCoreOf 2 (Y ⊔ P)))
       exact ⟨k, (Subgroup.orderOf_coe _).trans hk⟩
-    exact w162_min_mem_of_odd_index (X := Q₀) (N := iHull15 V₀ U H)
+    exact mem_of_two_power_of_odd_index (X := Q₀) (N := iHull15 V₀ U H)
       (hQ.normal_subgroupOf hP) hQ.odd (hYQ hzY) hzpow
   ·
     have hfam : Fam15 V₀ V U S (Y ⊔ P) :=
@@ -101,7 +76,7 @@ theorem w162_comm_mem_iHull15 (h : Cex15 M V₀ V U S) (hP : Hyp1510 V₀ V U S 
       obtain ⟨k, hk⟩ := (hP.sylow.isPGroup).exists_orderOf_eq_pow (⟨u, huP⟩ : ↥P)
       exact ⟨k, (Subgroup.orderOf_coe _).trans hk⟩
     have huI : u ∈ iHull15 V₀ U H :=
-      w162_min_mem_of_odd_index (X := Q₀) (N := iHull15 V₀ U H)
+      mem_of_two_power_of_odd_index (X := Q₀) (N := iHull15 V₀ U H)
         (hQ.normal_subgroupOf hP) hQ.odd huQ hupow
     rw [← huw]
     exact Y.mul_mem (hIY huI) hwY

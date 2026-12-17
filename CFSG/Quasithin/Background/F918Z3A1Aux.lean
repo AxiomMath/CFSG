@@ -12,20 +12,16 @@ namespace Z3A1
 
 variable {V : Type} [CommGroup V] {D X : Subgroup (MulAut V)}
 
-theorem isInv_iff {I : Subgroup V} :
-    XMod.IsInv ↥D I ↔ ∀ y ∈ D, ∀ v ∈ I, y v ∈ I :=
-  ⟨fun h y hy v hv => h ⟨y, hy⟩ v hv, fun h a v hv => h a a.2 v hv⟩
-
 theorem isIrr_iff {I : Subgroup V} :
     XMod.IsIrr ↥D I ↔ I ≠ ⊥ ∧ (∀ y ∈ D, ∀ v ∈ I, y v ∈ I) ∧
       ∀ U ≤ I, (∀ y ∈ D, ∀ v ∈ U, y v ∈ U) → U = ⊥ ∨ U = I := by
   constructor
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨bot_lt_iff_ne_bot.mp h2, isInv_iff.mp h1,
-      fun U hU hUD => h3 U (isInv_iff.mpr hUD) bot_le hU⟩
+    exact ⟨bot_lt_iff_ne_bot.mp h2, SzTorus.isInv_iff.mp h1,
+      fun U hU hUD => h3 U (SzTorus.isInv_iff.mpr hUD) bot_le hU⟩
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨isInv_iff.mpr h2, bot_lt_iff_ne_bot.mpr h1,
-      fun U hU _ hUI => h3 U hUI (isInv_iff.mp hU)⟩
+    exact ⟨SzTorus.isInv_iff.mpr h2, bot_lt_iff_ne_bot.mpr h1,
+      fun U hU _ hUI => h3 U hUI (SzTorus.isInv_iff.mp hU)⟩
 
 theorem normalizes_of_comm (h : ∀ g ∈ D, ∀ x ∈ X, g * x = x * g) :
     XMod.Normalizes ↥D ↥X V := by

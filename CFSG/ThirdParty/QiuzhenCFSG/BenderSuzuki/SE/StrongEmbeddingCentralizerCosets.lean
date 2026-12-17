@@ -248,3 +248,49 @@ public theorem centralizer_sup_inf_rightConjugate_eq
 
 end IsStronglyEmbedded
 end CFSG.BenderSuzuki
+
+end
+
+namespace CFSG.BenderSuzuki.IsStronglyEmbedded
+universe u
+open CFSG
+open PFAppendixIII
+open PFchapter1section1
+open scoped Pointwise commutatorElement
+
+public theorem _root_.CFSG.BenderSuzuki.IsStronglyEmbedded.involutions_conjugate_by_inf_rightConjugate
+    {X : Type u} [Group X] [Finite X] {M : Subgroup X}
+    (hM : IsStronglyEmbedded M) {t a b : X}
+    (ht : IsInvolution t) (htM : t ∉ M)
+    (haM : a ∈ M) (ha : IsInvolution a)
+    (hbM : b ∈ M) (hb : IsInvolution b) :
+    ∃ d : X, d ∈ M ⊓ rightConjugate M t ∧
+      rightConjugateElem a d = b := by
+  obtain ⟨m, hmM, ham⟩ := hM.involutions_conjugate_in haM ha hbM hb
+  have hprod :=
+    hM.centralizer_mul_inf_rightConjugate_eq haM ha ht htM
+  have hmProd :
+      m ∈ (Subgroup.centralizer ({a} : Set X) : Set X) *
+        ((M ⊓ rightConjugate M t : Subgroup X) : Set X) := by
+    rw [hprod]
+    exact hmM
+  rcases hmProd with ⟨c, hc, d, hd, hcd⟩
+  have hac : rightConjugateElem a c = a := by
+    have hcomm : c * a = a * c :=
+      Subgroup.mem_centralizer_singleton_iff.mp hc
+    dsimp [rightConjugateElem]
+    calc
+      c⁻¹ * a * c = c⁻¹ * (a * c) := by rw [mul_assoc]
+      _ = c⁻¹ * (c * a) := by rw [hcomm]
+      _ = a := by simp
+  refine ⟨d, hd, ?_⟩
+  calc
+    rightConjugateElem a d =
+        rightConjugateElem (rightConjugateElem a c) d := by rw [hac]
+    _ = rightConjugateElem a (c * d) := by
+      rw [rightConjugateElem_comp]
+    _ = rightConjugateElem a m :=
+      congrArg (rightConjugateElem a) hcd
+    _ = b := ham
+
+end CFSG.BenderSuzuki.IsStronglyEmbedded

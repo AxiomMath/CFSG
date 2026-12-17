@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KLAY.SL2
 public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -20,17 +21,9 @@ variable {τ : Tag} {k K : Type} [Field k] [Field K]
 theorem rootSL2Map_apply (θ : Fin τ.rank → ℤ) (ι : k →+* K) (A : SL2 k) :
     rootSL2Map τ θ ι A = rootSL2 τ K θ (Matrix.SpecialLinearGroup.map ι A) := rfl
 
-theorem map_injective_SL2 (ι : k →+* K) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) ι) := by
-  intro A B h
-  apply Subtype.ext
-  ext i j
-  have := congrArg (fun X : SL2 K => (X : Matrix (Fin 2) (Fin 2) K) i j) h
-  exact ι.injective (by simpa using this)
-
 theorem rootSL2Map_injective (θ : Fin τ.rank → ℤ) (ι : k →+* K) :
     Function.Injective (rootSL2Map τ θ ι) :=
-  (rootSL2_injective_of_field θ).comp (map_injective_SL2 ι)
+  (rootSL2_injective_of_field θ).comp (sl2_map_injective ι)
 
 theorem rootSL2Map_mem_adjointGroup (θ : Fin τ.rank → ℤ) (ι : k →+* K) (A : SL2 k) :
     rootSL2Map τ θ ι A ∈ adjointGroup τ K :=
@@ -59,22 +52,6 @@ theorem rootDiagUnit_conj_rootSL2Map {θ : Fin τ.rank → ℤ} (hθ : IsRoot τ
   rw [rootSL2Map_apply, rootSL2Map_apply, rootDiagUnit_conj_rootSL2 a hθ, hχ,
     map_conjSL_diagUnitOne]
 
-theorem rootChar_single (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar a (Pi.single i 1) = a i := by
-  classical
-  unfold rootChar
-  rw [Finset.prod_eq_single i]
-  · simp
-  · intro j _ hji
-    simp [Pi.single_eq_of_ne hji]
-  · simp
-
-theorem rootSL2_single (i : Fin τ.rank) :
-    rootSL2 τ K (Pi.single i 1) = simpleRootSL2 τ K i := by
-  ext A : 1
-  rw [rootSL2_apply, pinnedData_single]
-  simp [pinnedWeyl, pinnedData_single]
-
 theorem map_HSL (ι : k →+* K) (s : kˣ) :
     Matrix.SpecialLinearGroup.map ι (HSL s) = HSL (Units.map (ι : k →* K) s) := by
   apply Subtype.ext
@@ -84,7 +61,7 @@ theorem map_HSL (ι : k →+* K) (s : kˣ) :
 theorem rootSL2Map_single_HSL (i : Fin τ.rank) (ι : k →+* K) (s : kˣ) :
     rootSL2Map τ (Pi.single i 1) ι (HSL s) =
       rootDiagUnit τ (fun j => (Units.map (ι : k →* K) s) ^ τ.cartan i j) := by
-  rw [rootSL2Map_apply, rootSL2_single, map_HSL, simpleRootSL2_HSL, torusElt_eq_rootDiagUnit]
+  rw [rootSL2Map_apply, HardMathSupport.Timmesfeld.CrossChar.rootSL2_single, map_HSL, simpleRootSL2_HSL, torusElt_eq_rootDiagUnit]
 
 theorem SL2Torus.of_rootDiag {p : ℕ} {M₀ : Subgroup (ModGL τ K)} {θ : Fin τ.rank → ℤ}
     (hθ : IsRoot τ θ) (ι : k →+* K) (φ : SL2 k →* ↥M₀)

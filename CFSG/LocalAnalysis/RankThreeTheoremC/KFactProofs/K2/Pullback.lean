@@ -14,10 +14,6 @@ section Pullback
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem pa_ker : (barMk G).ker = primeComplementCore (G := G) 3 :=
-  QuotientGroup.ker_mk' _
-
 theorem inf_ker_bar_eq_bot {D : Subgroup G} (hD : IsPGroup 3 D) : D ⊓ (barMk G).ker = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
   rintro x ⟨hxD, hxK⟩

@@ -12,6 +12,11 @@ import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec14.Item1417
 public import CFSG.RankThree.PartTwo.Sec13.Statements
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148DInvTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,7 +43,7 @@ theorem mem_zpowers_of_trivial {A L B Lb Q : Subgroup G} {c b d : G}
   have hLbC : Lb ≤ Subgroup.centralizer ({b} : Set G) :=
     le_centralizer_of_mem_thetaComponentsAt hLb.1
   have hZ : Subgroup.center (↥Lb ⧸ aschbacherSolvableCore 3 ↥Lb) = ⊥ :=
-    KFacts.KS14.center_eq_bot_of_mulEquiv φJ
+    GorensteinWalter.center_eq_bot_of_mulEquiv φJ
       (KFacts.KS14.center_nativeJ2_eq_bot Sec4.Sporadic.rank3II_4_15)
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥Lb) Nat.prime_three
@@ -132,7 +137,7 @@ theorem lb_conj_facts {A L B Lb : Subgroup G} {c b d : G} (h : Sec14Std G A c L)
       _ = b * (y⁻¹ * g * y) := by group
   have hN := centralizer_le_normalizer_lb h hB hc
     (Subgroup.mem_centralizer_singleton_iff.mpr hgb)
-  refine mem_normalizer_of_conj_mem fun s hs => ?_
+  refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
   obtain ⟨l, hl, rfl⟩ := hs
   have h1 := (Subgroup.mem_normalizer_iff.mp hN l).mp hl
   refine ⟨(y⁻¹ * g * y) * l * (y⁻¹ * g * y)⁻¹, h1, ?_⟩
@@ -187,7 +192,7 @@ theorem exists_isSylowOf_le_centralizer_b {A L : Subgroup G} {c a : G} (h : Sec1
   have hbA : b ∈ A := hD.1 hbD
   have hb3 := hA3 b hbA
   have hDab : D = Subgroup.zpowers b ⊔ Subgroup.zpowers a := by
-    rw [hc.1, closure_pair_eq_sup, had]
+    rw [hc.1, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, had]
   have hD9 : Nat.card D = 9 := by have := hD.2; rw [hA.2] at this; omega
   set Ca := Subgroup.centralizer ({a} : Set G) with hCa
   set Cb := Subgroup.centralizer ({b} : Set G) with hCb
@@ -206,7 +211,7 @@ theorem exists_isSylowOf_le_centralizer_b {A L : Subgroup G} {c a : G} (h : Sec1
   have hym : y ^ 3 ^ m = 1 := by
     have := congrArg Subtype.val hm
     simpa using this
-  have hyNQ : y ∈ Subgroup.normalizer (Q : Set G) := mem_normalizer_of_conj_mem hyN
+  have hyNQ : y ∈ Subgroup.normalizer (Q : Set G) := mem_normalizer_of_forall_conj_mem hyN
   have hyQ' : ∀ q ∈ Q, y⁻¹ * q * y ∈ Q := fun q hq => by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hyNQ) q).mp hq
     simpa using this
@@ -269,7 +274,7 @@ theorem exists_isSylowOf_le_centralizer_b {A L : Subgroup G} {c a : G} (h : Sec1
           (mem_zpowers_of_trivial_conj h hc hQsyl.isPGroup hAQ hQb hyQ')
     · have hZA' : Z₁ = A := Subgroup.eq_of_le_of_card_ge hZA (by rw [h27, hA.2])
       have hyA : y ∈ Subgroup.normalizer (A : Set G) := by
-        refine mem_normalizer_of_conj_mem fun z hz => ?_
+        refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
         have h1 := hZ z (hZA' ▸ hz)
         rwa [hZA'] at h1
       have h1 : (Subgroup.zpowers b).map (MulAut.conj y).toMonoidHom ∈ omegaA A :=
@@ -316,7 +321,7 @@ theorem false_of_le_commute {A L : Subgroup G} {c a : G} (h : Sec14Std G A c L)
   have hA := h.isE27'
   have hAp : IsPGroup 3 A := fun x => ⟨1, Subtype.ext (by simpa using hA.1.2 x x.2)⟩
   have hK' : K.map (MulAut.conj g).toMonoidHom ∈ thetaComponentsAt 3 a :=
-    Sec6.map_conj_mem_thetaComponentsAt hg hK
+    Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg hK
   obtain ⟨T, hT, hTA⟩ := exists_isSylowOf_commute_of_le hAp hAS hSC
     (le_centralizer_of_mem_thetaComponentsAt hK') hSK
   obtain ⟨E, hEK, hE3, hEc⟩ := exists_nonabelian_le_map h hD hc hDK g
@@ -336,18 +341,18 @@ theorem false_of_isSylowOf_le_centralizer_b {A L : Subgroup G} {c a : G} (h : Se
   have hCT : C ≤ Subgroup.normalizer (T : Set G) := Sec6.le_normalizer_theta C
   have hTC : T ≤ C := Subgroup.map_subtype_le _
   set K' := K.map (MulAut.conj g).toMonoidHom with hK'def
-  have hK' : K' ∈ thetaComponentsAt 3 a := Sec6.map_conj_mem_thetaComponentsAt hg hK
+  have hK' : K' ∈ thetaComponentsAt 3 a := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg hK
   have hK'C : K' ≤ C := le_centralizer_of_mem_thetaComponentsAt hK'
   set 𝒪 := orbitIn C K with h𝒪
   have h𝒪mem : ∀ K'' ∈ 𝒪, K'' ∈ thetaComponentsAt 3 a := by
     rintro _ ⟨h', hh', rfl⟩
-    exact Sec6.map_conj_mem_thetaComponentsAt hh' hK
+    exact Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hh' hK
   set N₀ := sSup 𝒪 ⊔ T with hN₀
   have hN₀C : N₀ ≤ C := sup_le (sSup_le fun K'' hK'' =>
     le_centralizer_of_mem_thetaComponentsAt (h𝒪mem K'' hK'')) hTC
   have hCN₀ : C ≤ Subgroup.normalizer (N₀ : Set G) := by
     intro x hx
-    refine mem_normalizer_of_conj_mem fun n hn => ?_
+    refine mem_normalizer_of_forall_conj_mem fun n hn => ?_
     have hle : N₀ ≤ N₀.comap (MulAut.conj x).toMonoidHom := by
       refine sup_le (sSup_le fun K'' hK'' => ?_) ?_
       · obtain ⟨h', hh', rfl⟩ := hK''

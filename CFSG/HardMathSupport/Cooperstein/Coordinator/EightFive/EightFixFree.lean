@@ -35,9 +35,9 @@ theorem fixV_zpowers_eq_bot_of_card_eq_sixteen (h16 : Nat.card V = 16) {L : Subg
   have hP5 : IsPGroup 5 (Subgroup.zpowers s) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime hs5 hs1, pow_one])
   have hsC : Subgroup.zpowers s ≤ stabSub (fixV (Subgroup.zpowers x)) := by
-    refine B1.le_stabSub_of_invariant fun g hg c hc => ?_
+    refine Quasithin.le_stabSub_of_forall fun g hg c hc => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    rw [mem_fixV_zpowers_iff] at hc ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hc ⊢
     have h1 : (s ^ k * x) c = (x * s ^ k) c := by rw [(Commute.zpow_left hsx k).eq]
     rw [MulAut.mul_apply, MulAut.mul_apply, hc] at h1
     exact h1.symm

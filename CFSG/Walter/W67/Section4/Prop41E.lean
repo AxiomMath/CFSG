@@ -13,6 +13,10 @@ import CFSG.Walter.W67.Section4.Basic
 import CFSG.Walter.W67.W2Cor32A
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -26,11 +30,6 @@ theorem not_dvd_24 {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hℓ3 : �
   rcases (Nat.Prime.dvd_mul hℓ).mp h' with h1 | h1
   · exact hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).mp (hℓ.dvd_of_dvd_pow h1))
   · exact hℓ3 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).mp h1)
-
-theorem not_dvd_four {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) : ¬ ℓ ∣ 4 := by
-  intro h
-  have h' : ℓ ∣ 2 ^ 2 := h
-  exact hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).mp (hℓ.dvd_of_dvd_pow h'))
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -63,13 +62,13 @@ theorem card_A
     refine le_oddPart (Subgroup.zpowers_le.mpr (hUC huU)) huodd ?_
     rw [hC]
     refine sup_le (fun y hy => ?_) (Subgroup.zpowers_le.mpr ?_)
-    · refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+    · refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have hab : ∀ a ∈ U₀, ∀ b ∈ U₀, a * b = b * a := fun a ha b hb =>
         congrArg Subtype.val ((IsCyclic.isMulCommutative (α := U₀)).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
       have hxU : x ∈ U₀ := (Subgroup.zpowers_le.mpr huU) hx
       rw [hab y hy x hxU, mul_inv_cancel_right]
       exact hx
-    · refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+    · refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have hxU : x ∈ U₀ := (Subgroup.zpowers_le.mpr huU) hx
       rw [hU.inv x hxU]
       exact Subgroup.inv_mem _ hx
@@ -116,15 +115,15 @@ theorem factorization_card_A_eq
     exact hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).mp h')
   have e1 := congrArg (fun n => n.factorization ℓ) hK2
   have e2 := congrArg (fun n => n.factorization ℓ) h4A
-  rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h => hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ
       Nat.prime_two).mp h)), zero_add,
-    Nat.factorization_mul (by omega) (Nat.mul_ne_zero (by omega) (by omega)), Finsupp.add_apply,
-    Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    Nat.factorization_mul (by omega) (Nat.mul_ne_zero (by omega) (by omega)), add_apply,
+    Nat.factorization_mul (by omega) (by omega), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hℓq', Nat.factorization_eq_zero_of_not_dvd hℓq1,
     zero_add, zero_add] at e1
-  rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd (not_dvd_four hℓ hℓ2), zero_add] at e2
+  rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
+    Nat.factorization_eq_zero_of_not_dvd (SectionRank.QTK.not_dvd_four_of_odd_prime hℓ hℓ2), zero_add] at e2
   rw [e1, e2]
 
 theorem false_of_even_torus
@@ -149,7 +148,7 @@ theorem false_of_even_torus
   rw [s.factorization_card_A_eq hp hT₂ h2 hℓ2 hℓ3 hℓq] at hAℓcard
   have hP₀N : P₀ ≤ Subgroup.normalizer (Aℓ : Set G) := fun e he =>
     mem_normalizer_of_le_cyclic hA hAℓA (s.E_le_normalizer_A hT₂ (hP₀E he))
-  have hc := card_sup_mul_card_inf_of_le_normalizer hP₀N
+  have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes hP₀N
   have hinf : Aℓ ⊓ P₀ = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
@@ -165,7 +164,7 @@ theorem false_of_even_torus
     have h4A := s.card_A hp hT₂ h2
     rw [← h4A] at hℓq
     rcases (Nat.Prime.dvd_mul hℓ).mp hℓq with h | h
-    · exact absurd h (not_dvd_four hℓ hℓ2)
+    · exact absurd h (SectionRank.QTK.not_dvd_four_of_odd_prime hℓ hℓ2)
     · exact h
   have hℓK : ℓ ∣ Nat.card s.K := hℓA.trans (Subgroup.card_dvd_of_le hAK)
   have hnc := s.not_isMulCommutative hℓ2 hℓp hℓK hP₀E hP₀ℓ hP₀ne hPH hPℓ hc hP₀P
@@ -190,15 +189,15 @@ theorem false_of_even_torus
       Subgroup.normalizer (s.fr.V (t : G) : Set G) := by
     rw [← s.normalizer_eq_of lemma_4_2 hp hT₂ h2 (hcomm.trans hAℓA) hcne]
     intro g hg
-    exact mem_normalizer_commutator' hg hg
+    exact CFSG.mem_normalizer_commutator hg hg
   have hfac : (Nat.card (Subgroup.normalizer ((Aℓ ⊔ P₀ : Subgroup G) : Set G))).factorization ℓ ≤
       (Nat.card (Aℓ ⊔ P₀ : Subgroup G)).factorization ℓ := by
     have h1 := (Subgroup.card_dvd_of_le hNV).trans (s.card_normalizer_V_dvd hp hT₂ h2)
     have h3 := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' (Nat.mul_ne_zero (by norm_num)
       (Nat.mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne'))).mpr h1 ℓ
     rw [Nat.factorization_mul (by norm_num) (Nat.mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne'),
-      Finsupp.add_apply, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (not_dvd_24 hℓ hℓ2 hℓ3),
+      add_apply, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (not_dvd_24 hℓ hℓ2 hℓ3),
       zero_add, s.factorization_card_A_eq hp hT₂ h2 hℓ2 hℓ3 hℓq] at h3
     rw [hc, Nat.factorization_pow_self hℓ, s.factorization_card_H hℓ hℓ2]
     exact h3

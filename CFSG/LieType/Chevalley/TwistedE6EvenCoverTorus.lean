@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.TwistedE6EvenCoverArith
 public import CFSG.LieType.Chevalley.ExceptionalLargeEvenCoverHeight
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -10,13 +11,6 @@ namespace CFSG.LieType.Chevalley.TwistedE6Cover
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LieType.Chevalley.ExceptionalCover
-
-theorem prod_zpow_eq_zpow_sum {G ι : Type*} [CommGroup G] (a : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, a ^ f i = a ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, ih, zpow_add]
 
 theorem list_prod_mulSingle_apply {ι M : Type*} [DecidableEq ι] [CommMonoid M] {l : List ι}
     (hl : l.Nodup) (x : M) (i : ι) :
@@ -166,7 +160,7 @@ theorem rootChar_torusLift (β : Fin TwistTag.E6.tag.rank → ℤ)
   have hfib : Finset.univ.filter (fun i => TwistTag.E6.orbitIndex i = a) = TwistTag.E6.orbit a := by
     ext i
     simp [TwistTag.E6.mem_orbit_iff]
-  rw [foldCoord, ← prod_zpow_eq_zpow_sum, ← hfib]
+  rw [foldCoord, ← prodZpowSum, ← hfib]
   refine Finset.prod_congr rfl fun i hi => ?_
   rw [(Finset.mem_filter.1 hi).2]
 
@@ -202,7 +196,7 @@ theorem canonicalRep_conj_orbitX_charTwo
   rw [coe_orbitX, ← MulAut.conj_apply, map_list_prod, List.map_map]
   refine congrArg List.prod (List.map_congr_left fun k _ => ?_)
   rw [Function.comp_apply, MulAut.conj_apply, ← pinnedX_single,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ _)]
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ _)]
 
 theorem fixedTorus_conj_orbitConj
     (h2 : (2 : K) = 0) {w : WeylGroup TwistTag.E6.tag}

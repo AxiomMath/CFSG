@@ -31,20 +31,20 @@ theorem mem_CBl {x : P45} : x ∈ CBl ↔ x ∈ CBs := by
 
 theorem card_Cs :
     Nat.card Cs = 576 :=
-  facts.cardC
+  Certificates.certificate442010.cardC
 
 theorem card_CBs :
     Nat.card CBs = 96 :=
-  facts.cardCB
+  Certificates.certificate442010.cardCB
 
-theorem orderOf_tA : orderOf tA = 2 := facts.ordA
+theorem orderOf_tA : orderOf tA = 2 := Certificates.certificate442010.ordA
 
 theorem tA_mem : tA ∈ P0 := by
   obtain ⟨-, -, h3, -, A, hA⟩ := rho_props
   exact hA ▸ h3 A
 
 theorem gz_mem : gz ∈ Cs :=
-  facts.memG
+  Certificates.certificate442010.memG
 
 theorem exists_cover_pk {p : P45}
     (hp : p ∈ P0) (h2 : orderOf p = 2) :
@@ -55,11 +55,11 @@ theorem exists_cover_pk {p : P45}
   have hp1 : p ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at h2
     omega
-  exact facts.cover p hp hp2 hp1
+  exact Certificates.certificate442010.cover p hp hp2 hp1
 
 theorem noOdd_Cs :
     ∀ N : Subgroup ↥Cs, N.Normal → Odd (Nat.card N) → N = ⊥ := by
-  obtain ⟨h1, h2⟩ := facts.noOddA
+  obtain ⟨h1, h2⟩ := Certificates.certificate442010.noOddA
   refine noOdd_of_tests (k := 6) (m := 9) (fun x => mem_Cl) (by norm_num)
     (by rw [card_Cs]; norm_num) (fun o ho ho1 ho3 => ?_) fun x hx => h2 x (mem_Cl.1 hx)
   obtain ⟨c, hc, hc3⟩ := h1 o (mem_Cl.1 ho) ho1 ho3
@@ -67,7 +67,7 @@ theorem noOdd_Cs :
 
 theorem noOdd_CBs :
     ∀ N : Subgroup ↥CBs, N.Normal → Odd (Nat.card N) → N = ⊥ := by
-  obtain ⟨h1, h2⟩ := facts.noOddB
+  obtain ⟨h1, h2⟩ := Certificates.certificate442010.noOddB
   refine noOdd_of_tests (k := 5) (m := 3) (fun x => mem_CBl) (by norm_num)
     (by rw [card_CBs]; norm_num) (fun o ho ho1 ho3 => ?_) fun x hx => h2 x (mem_CBl.1 hx)
   obtain ⟨c, hc, hc3⟩ := h1 o (mem_CBl.1 ho) ho1 ho3

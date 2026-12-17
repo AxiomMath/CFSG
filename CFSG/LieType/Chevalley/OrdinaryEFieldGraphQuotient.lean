@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.ExactNormalFormE
 public import CFSG.LieType.Chevalley.TwistedE6NormalForm
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -135,12 +137,6 @@ theorem params_eq_of_conj_mul_exactNormalAut_eq
   have := exactNormalAut_injective hτ e2
   exact ⟨congrArg (fun x => x.2.1) this, congrArg (fun x => x.2.2) this⟩
 
-theorem ringAut_pow_apply_of_frobenius {p : ℕ} {φ : K ≃+* K} (hφ : ∀ c, φ c = c ^ p) (n : ℕ)
-    (c : K) : (φ ^ n) c = c ^ (p ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, RingAut.one_apply, pow_zero, pow_one]
-  | succ n ih => rw [pow_succ', RingAut.mul_apply, ih, hφ, ← pow_mul, ← pow_succ]
-
 theorem ringEquiv_sq_eq_one_facts [Finite K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = p ^ f) {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1) :
     Even f ∧ (∀ c, σ c = c ^ (p ^ (f / 2))) ∧ Nat.card {c : K // σ c = c} = p ^ (f / 2) := by
@@ -187,7 +183,7 @@ theorem ringEquiv_sq_eq_one_facts [Finite K] {p f : ℕ} (hp : p.Prime) (hf : 1 
   rcases eq_one_or_eq_of_sq_eq_one hp hK' hφh1 hφh2 hσ2 with h1 | h1
   · exact absurd h1 hσ1
   · refine ⟨⟨h, hh⟩, fun c => ?_, hcard⟩
-    rw [h1, ringAut_pow_apply_of_frobenius hφ, hf2]
+    rw [h1, pow_apply_eq_pow_of_frobenius hφ, hf2]
 
 theorem eq_conj_mul_exactNormalAut_of_apply
     {α : MulAut (adjointGroup τ K)}
@@ -248,7 +244,7 @@ theorem ordinary_E_field_graph_quotient_and_involutions
         _ = MulAut.conj (gF α) * (MulAut.conj (exactNormalAut τ K (aF α) (σF α) (εF α) (gF β)) *
             exactNormalAut τ K (aF α) (σF α) (εF α)) *
               exactNormalAut τ K (aF β) (σF β) (εF β) := by
-            rw [mulAut_mul_conj]
+            rw [aut_mul_conj]
         _ = MulAut.conj (gF α * exactNormalAut τ K (aF α) (σF α) (εF α) (gF β)) *
             (exactNormalAut τ K (aF α) (σF α) (εF α) *
               exactNormalAut τ K (aF β) (σF β) (εF β)) := by
@@ -311,3 +307,70 @@ theorem ordinary_E_field_graph_quotient_and_involutions
     exact congrArg Prod.fst hsq
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem coe_conj_mul_exactNormalAut_one (g : adjointGroup Tag.D4 K)
+    (a : Fin Tag.D4.rank → Kˣ) (h : adjointGroup Tag.D4 K) :
+    ((MulAut.conj g * exactNormalAut Tag.D4 K a 1 0) h : ModGL Tag.D4 K) =
+      ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) * (h : ModGL Tag.D4 K) *
+        ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a)⁻¹ := by
+  have h1 : Units.map (entrywiseHom (1 : K ≃+* K).toRingHom) (h : ModGL Tag.D4 K) = h := by
+    have e1 : (1 : K ≃+* K).toRingHom = RingHom.id K := RingHom.ext fun _ => rfl
+    rw [e1]
+    exact Units.ext (entrywise_id (R := K) _)
+  rw [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
+    coe_exactNormalAut, exactQ_zero, h1]
+  group
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.LieType.Chevalley
+
+public theorem kgLangS1ENormalFormTwE6Aux_sigma_pow
+    {K : Type} [Field K] [Finite K] {e : ℕ} (he : 1 ≤ e)
+    (hK : Nat.card K = (2 ^ e) ^ 2) (σ : K ≃+* K) (hσ : orderOf σ = 2) :
+    ∀ c, σ c = c ^ 2 ^ e := by
+  have hK2 : Nat.card K = 2 ^ (2 * e) := by
+    rw [hK, ← pow_mul]
+    congr 1
+    ring
+  have hσ2 : σ ^ 2 = 1 := by rw [← pow_orderOf_eq_one σ, hσ]
+  have hσ1 : σ ≠ 1 := by
+    intro h
+    rw [h, orderOf_one] at hσ
+    exact absurd hσ (by decide)
+  obtain ⟨-, hpow, -⟩ :=
+    ringEquiv_sq_eq_one_facts Nat.prime_two (f := 2 * e) (by omega) hK2 hσ2 hσ1
+  intro c
+  rw [hpow c, show 2 * e / 2 = e by omega]
+
+end CFSG.StandardType
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem simplePermHom_conj {h : adjointGroup Tag.D4 K}
+    (hA : MulAut.conj h ∈ unipotentPairAut Tag.D4 K) :
+    simplePermHom Tag.D4 K ⟨MulAut.conj h, hA⟩ = 1 := by
+  obtain ⟨b, hb⟩ := exists_conj_eq_exactNormalAut_diag hA
+  refine perm_map_simple_unique (α := MulAut.conj h)
+    (fun i => (simplePerm_spec (τ := Tag.D4) (K := K) ⟨MulAut.conj h, hA⟩ i).1)
+    (fun i => ?_)
+  rw [hb, map_simplePosSubgroup_exactNormalAut b 1 0 i]
+  rfl
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross

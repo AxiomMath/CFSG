@@ -44,7 +44,7 @@ theorem card_zmod_two : Nat.card (ZMod 2) = 2 := by
 
 theorem center_eq_bot (n : ℕ) : Subgroup.center (SLn n) = ⊥ := by
   rw [← scalars_eq_center]
-  exact CFSG.QuasithinUnique.Setup.Family.scalars_zmod_two n
+  exact G11.P4GL.scalars_trivial n
 
 theorem conj_injective (n : ℕ) : Function.Injective (MulAut.conj : SLn n →* MulAut (SLn n)) := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -55,10 +55,6 @@ theorem conj_injective (n : ℕ) : Function.Injective (MulAut.conj : SLn n →* 
   simp only [MulAut.conj_apply, MulAut.one_apply] at this
   calc x * g = g * x * g⁻¹ * g := by rw [this]
     _ = g * x := by group
-
-theorem upper_eq_uni (n : ℕ) : upperTriangular n (ZMod 2) = unitriangular n (ZMod 2) :=
-  le_antisymm (CFSG.QuasithinUnique.Vol2Native.A312L.upperTriangular_le_unitriangular
-    card_zmod_two) (unitriangular_le_upperTriangular n _)
 
 theorem uni_sylow {n : ℕ} (hn : 1 ≤ n) :
     IsPGroup 2 ↥(unitriangular n (ZMod 2)) ∧ ¬ 2 ∣ (unitriangular n (ZMod 2)).index := by

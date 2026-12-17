@@ -52,3 +52,21 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   ∀ (X : Type) [Group X] [Finite X], IsMJRType X → CFSG.HardMathSupport.Timmesfeld.Coordinator.IsLocallyBalancedAbs 3 2 X
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+
+public theorem gfr1_isHatSix_of_equiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
+    (h : IsHatSix X) : IsHatSix X' := by
+  obtain ⟨hc, hz, ⟨f⟩⟩ := h
+  have hcen : (Subgroup.center X).map e.toMonoidHom = Subgroup.center X' := Subgroup.map_center_eq e
+  refine ⟨?_, ?_, ⟨?_⟩⟩
+  · have h1 := Subgroup.map_commutator (f := e.toMonoidHom) (⊤ : Subgroup X) ⊤
+    have e1 : (⁅(⊤ : Subgroup X), ⊤⁆ : Subgroup X) = ⊤ := hc
+    rw [e1, Subgroup.map_top_of_surjective _ e.surjective] at h1
+    exact h1.symm
+  · rw [← hcen, Subgroup.card_map_of_injective e.injective, hz]
+  · exact (QuotientGroup.congr _ _ e hcen).symm.trans f
+
+end CFSG.HardMathSupport.Solomon.Coordinator

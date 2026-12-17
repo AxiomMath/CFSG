@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.H13.L32AVmod
 public import CFSG.Quasithin.H13.L32ARuTwo
 public import CFSG.Quasithin.H13.L32ASetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -40,43 +46,12 @@ theorem card_stabSL' : ∀ p : Fin 3 → ZMod 2, p ≠ 0 →
 
 theorem index_stabSL {p : Fin 3 → ZMod 2} (hp : p ≠ 0) : (stabSL p).index = 7 := by
   have h1 := (stabSL p).card_mul_index
-  rw [Nat.card_eq_fintype_card, card_stabSL' p hp, card_SL_three_two'] at h1
+  rw [Nat.card_eq_fintype_card, card_stabSL' p hp, E9P2.FinL3.card_sl3] at h1
   omega
 
 variable {G : Type} [Group G]
 
-theorem conjSub_eq_self_iff {g : G} {N : Subgroup G} :
-    conjSub g N = N ↔ g ∈ Subgroup.normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    constructor
-    · intro hx
-      rw [← h]
-      exact mul_mem_conjSub hx
-    · intro hx
-      rw [← h, mem_conjSub] at hx
-      have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-      rwa [e] at hx
-  · intro h
-    ext x
-    rw [mem_conjSub]
-    have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-    have := h (g⁻¹ * x * g)
-    rw [e] at this
-    exact this
-
 variable {T L V : Subgroup G}
-
-theorem exists_gen_of_card_two {A : Subgroup G} (hA : Nat.card A = 2) :
-    ∃ z ∈ A, z ≠ 1 ∧ ∀ x ∈ A, x = 1 ∨ x = z := by
-  obtain ⟨y, hy1, hy⟩ := (Nat.card_eq_two_iff' (1 : ↥A)).mp hA
-  refine ⟨y, y.2, fun h => hy1 (Subtype.ext h), fun x hx => ?_⟩
-  by_cases hx1 : x = 1
-  · exact Or.inl hx1
-  · right
-    have := hy ⟨x, hx⟩ (fun h => hx1 (congrArg Subtype.val h))
-    exact congrArg Subtype.val this
 
 theorem mem_normalizer_iff_of_gen {A : Subgroup G} {z : G} (hz : z ∈ A) (hz1 : z ≠ 1)
     (hgen : ∀ x ∈ A, x = 1 ∨ x = z) {g : G} :
@@ -119,7 +94,7 @@ theorem index_inf_normalizer_V1 [Finite G] (h : Hyp1281One G T L V 3)
   obtain ⟨hcard, hsq, hcomm⟩ := h.card_sq
   have : IsMulCommutative ↥V := ⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩
   obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-    Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+    nonempty_mulEquiv_vec
       (fun x => Subtype.ext (by simpa using hsq x x.2)) hcard
   have hp0 : Multiplicative.toAdd (e ⟨z, hAV hz⟩) ≠ 0 := by
     intro h0
@@ -164,7 +139,7 @@ theorem inf_normalizer_fsuU [Finite G] (S : Setting147 G T L V (L32A.hz T V))
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hLTV
   obtain ⟨z, hz, hz1, hgen⟩ := exists_gen_of_card_two hV1
   have hidx := index_inf_normalizer_V1 (S.hyp.hyp1281One h13322 hMod) hLV inf_le_left hz hz1 hgen
-  have hNC := normalizer_eq_centralizer_of_card_two hV1
+  have hNC := CFSG.normalizer_eq_centralizer_of_card_two hV1
   have hle : (L ⊓ Subgroup.normalizer (fsuV1 T V : Set G)).subgroupOf L ≤
       (L ⊓ Subgroup.normalizer (fsuU T V : Set G)).subgroupOf L := by
     intro x hx
@@ -221,7 +196,7 @@ theorem conjSub_fsuU_eq_iff
       rw [conjSub_mul, h, ← conjSub_mul, inv_mul_cancel, conjSub_one]
     · intro h
       rw [show l = l' * (l'⁻¹ * l) by group, conjSub_mul, h]
-  rw [key, conjSub_eq_self_iff]
+  rw [key, ASVolI.burnsideF437_conjSub_eq_iff]
   have hmem : l'⁻¹ * l ∈ L := mul_mem (inv_mem hl') hl
   constructor
   · intro h

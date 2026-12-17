@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.QuadBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -118,7 +119,7 @@ theorem z_ne {u a : G} (ha : a ∈ A) :
       _ = z * z * (p * z) * p * p := by group
       _ = z * z * (z * p) * p * p := by rw [hpz]
       _ = z * (z * z) * (p * p * p) := by group
-  rw [e, z_mul_self H.hs, h3, mul_one, mul_one] at hcube
+  rw [e, Octad.z_mul_self H.hs, h3, mul_one, mul_one] at hcube
   exact z_ne_one H.hs hcube
 
 theorem exists_subgroup : ∃ C : Subgroup G,
@@ -284,7 +285,7 @@ theorem exists_C : ∃ C : Subgroup G, A ≤ C ∧ C ≤ egLam A z ∧
         have h1 : z * (c⁻¹ * d) * z⁻¹ * (c⁻¹ * d)⁻¹ = 1 := by
           rw [tau_mul hs hAL hT ((egLam A z).inv_mem (hCΛ hc)) (hCΛ hd), H.tau_inv (hCΛ hc), h,
             inv_mul_cancel]
-        rcases ker_tau hs hAL hF hcd (comm_of_tau_eq_one h1) with h2 | h2
+        rcases ker_tau hs hAL hF hcd (OddStandard.Harada75.caseIa_comm_of_eq_one h1) with h2 | h2
         · exact h2
         · exfalso
           apply hzC
@@ -301,7 +302,7 @@ theorem exists_C : ∃ C : Subgroup G, A ≤ C ∧ C ≤ egLam A z ∧
     have h1 : z * (c⁻¹ * t) * z⁻¹ * (c⁻¹ * t)⁻¹ = 1 := by
       rw [tau_mul hs hAL hT ((egLam A z).inv_mem (hCΛ hc)) ht, H.tau_inv (hCΛ hc), hct,
         inv_mul_cancel]
-    rcases ker_tau hs hAL hF hcd (comm_of_tau_eq_one h1) with h2 | h2
+    rcases ker_tau hs hAL hF hcd (OddStandard.Harada75.caseIa_comm_of_eq_one h1) with h2 | h2
     · left
       have : t = c * (c⁻¹ * t) := by group
       rw [this]

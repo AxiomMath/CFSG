@@ -1,7 +1,11 @@
 module
 
 public import Certificates.Data.SolMaxSixGen
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 
 public section
 
@@ -24,7 +28,7 @@ open CFSG.PSL3Four.Native
   (List.finRange 9).all (fun q => decide (evW gs (T.getD q.val []) 0 = q)) &&
     (List.finRange 9).all (fun q => q == 0 ||
       (decide (evW gs (S.getD q.val []) 0 = 0) && decide (evW gs (S.getD q.val []) 1 = q))) &&
-    decide ((evW gs C).support.card = 3)
+    decide ((evW gs C).supportFinset.card = 3)
 
 @[expose] def entryWitK (e : Swaps × List Swaps) (T S : List (List ℕ)) (C : List ℕ) : Bool :=
   entryCommK e && e.2.all evenSwapsK && reachK (e.2.map permOf) T S C

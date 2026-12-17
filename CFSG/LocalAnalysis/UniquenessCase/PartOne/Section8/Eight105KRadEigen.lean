@@ -66,12 +66,6 @@ private theorem omega_ne_inv (hS : RadSetup ε b ω) : ω ≠ ω⁻¹ := by
     simpa [pow_two, mul_inv_cancel₀ (omega_ne_zero hS)] using h'
   exact omega_sq_ne_one hS h2
 
-omit [Finite K] in
-private theorem three_eq_one : (3 : K) = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h3 : (3 : K) = 2 + 1 := by norm_num
-  rw [h3, h2, zero_add]
-
 omit [Finite K] [CharP K 2] in
 theorem RadSetup.isotropic (hS : RadSetup ε b ω) (h : UnitaryFieldData 2 f K) :
     ∀ v ∈ eigSU b ω, ∀ w ∈ eigSU b ω, stdHermForm h (2 * 2 + ε) v w = 0 := by
@@ -264,7 +258,7 @@ private theorem decomp_matrix_sum (hS : RadSetup ε b ω) :
       (1 + ω • B + ω ^ 2 • B ^ 2) =
       (3 : K) • (1 : Matrix (Fin (2 * 2 + ε)) (Fin (2 * 2 + ε)) K) +
         (1 + ω + ω ^ 2) • B + (1 + ω + ω ^ 2) • B ^ 2 by module]
-  rw [one_add_omega_add_sq hS, three_eq_one]
+  rw [one_add_omega_add_sq hS, three_eq_one_of_charTwo]
   simp
 
 omit [Finite K] in

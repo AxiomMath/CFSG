@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecS12T
 public import CFSG.Quasithin.Vol2.Ch11SecSXCard
 public import CFSG.Quasithin.Vol2.Ch11SecSCartan
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,39 +20,6 @@ open Matrix
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_map_of_injOn {H R : Type} [Group H] [Group R] (f : H →* R) (A : Subgroup H)
-    (hA : ∀ x ∈ A, f x = 1 → x = 1) : Nat.card ↥(A.map f) = Nat.card ↥A := by
-  have hinj : Function.Injective (f.domRestrict A) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hA x x.2 hx)
-  rw [← MonoidHom.domRestrict_range, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm]
-
-theorem eq_zpowers_of_card_three {A : Subgroup G} (hA : Nat.card ↥A = 3) {x : G} (hx : x ∈ A)
-    (hx1 : x ≠ 1) : A = Subgroup.zpowers x ∧ orderOf x = 3 := by
-  have h3 : orderOf x = 3 := by
-    have hd : orderOf x ∣ 3 := by
-      have := orderOf_dvd_natCard (⟨x, hx⟩ : ↥A)
-      rwa [hA, Subgroup.orderOf_mk] at this
-    rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hx1
-    · exact h
-  refine ⟨(Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hx) ?_).symm, h3⟩
-  rw [Nat.card_zpowers, h3, hA]
-
-omit [Finite G] in
-theorem eq_one_of_odd {A P : Subgroup G} (hA : Odd (Nat.card ↥A)) (hP : IsPGroup 2 ↥P) {x : G}
-    (hx : x ∈ A) (hxP : x ∈ P) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf x ∣ Nat.card ↥A := by
-    have := orderOf_dvd_natCard (⟨x, hx⟩ : ↥A)
-    rwa [Subgroup.orderOf_mk] at this
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime (Nat.card ↥A) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hA)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 variable {T L I V₁ V₂ X K : Subgroup G}
 
@@ -121,7 +90,7 @@ theorem exists_weyl_aux (hC : SecS.CartanFacts) (hN : SecA.NatFacts)
     rw [← map_pow, show (⟨y, hyΓ⟩ : ↥Γ) ^ 3 = 1 from Subtype.ext (by
       simp [← hy3]), map_one]
   have ha1 : α' ⟨x₁, hx₁Γ⟩ ≠ 1 := fun h1 =>
-    hx₁1 (eq_one_of_odd hXodd h2Γ hx₁.1 ((hα'1 _).mp h1))
+    hx₁1 (CFSG.eq_one_of_mem_of_odd_of_isPGroup hXodd h2Γ hx₁.1 ((hα'1 _).mp h1))
   have hab : α' ⟨y, hyΓ⟩ * α' ⟨x₁, hx₁Γ⟩ = α' ⟨x₁, hx₁Γ⟩ * α' ⟨y, hyΓ⟩ := by
     rw [← map_mul, ← map_mul]
     congr 1
@@ -145,8 +114,8 @@ theorem exists_weyl_aux (hC : SecS.CartanFacts) (hN : SecA.NatFacts)
     · exact sup_le (Subgroup.zpowers_le.mpr ⟨_, Subgroup.mem_subgroupOf.mpr hx₁.1, rfl⟩)
         (Subgroup.zpowers_le.mpr ⟨_, Subgroup.mem_subgroupOf.mpr hyK.1, rfl⟩)
   have hcardAX : Nat.card ↥((X.subgroupOf Γ).map α') = 9 := by
-    rw [card_map_of_injOn α' _ fun z hz h1 => Subtype.ext
-      (eq_one_of_odd hXodd h2Γ (Subgroup.mem_subgroupOf.mp hz) ((hα'1 z).mp h1)),
+    rw [card_map_injOn α' _ fun z hz h1 => Subtype.ext
+      (CFSG.eq_one_of_mem_of_odd_of_isPGroup hXodd h2Γ (Subgroup.mem_subgroupOf.mp hz) ((hα'1 z).mp h1)),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXΓ).toEquiv, hX9]
   have h9 : 9 ≤ Nat.card ↥(Subgroup.zpowers (α' ⟨x₁, hx₁Γ⟩) ⊔ Subgroup.zpowers (α' ⟨y, hyΓ⟩)) :=
     by rw [← hAX, hcardAX]

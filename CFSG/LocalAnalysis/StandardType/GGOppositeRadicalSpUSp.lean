@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUBasis
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUGen
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalTransfer
 public import CFSG.GroupTheory.OppositeRadicals
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -82,15 +83,15 @@ theorem hasGoodOppositePRadicals_sp {r : ℕ} [Fact r.Prime] [CharP K r]
       (spP n K ℓ).map (MulAut.conj g).toMonoidHom := by
     rw [spP, ← flagStab_flagMap, ← hF, ← hQN, top_inf_eq]
   have hQ0 : spU n K ℓ = Q.map (MulAut.conj g⁻¹).toMonoidHom := by
-    rw [hQU, ← GGTwoSig.map_conj_mul, inv_mul_cancel, GGTwoSig.map_conj_one]
+    rw [hQU, ← map_conj_mul_eq, inv_mul_cancel, map_conj_one']
   have hrad0 : CFSG.GroupTheory.IsRadicalPGroup r ⊤ (spU n K ℓ) := by
     rw [hQ0]
     exact hQ.map_mulAut (MulAut.conj g⁻¹)
       (Subgroup.map_top_of_surjective _ (MulAut.conj g⁻¹).surjective)
   have hN0 : (⊤ : Subgroup (StatedSp n K)) ⊓
       Subgroup.normalizer (spU n K ℓ : Set (StatedSp n K)) = spP n K ℓ := by
-    rw [hQ0, top_inf_eq, ← GGTwoSig.map_conj_normalizer, hQP, ← GGTwoSig.map_conj_mul,
-      inv_mul_cancel, GGTwoSig.map_conj_one]
+    rw [hQ0, top_inf_eq, ← GGTwoSig.map_conj_normalizer, hQP, ← map_conj_mul_eq,
+      inv_mul_cancel, map_conj_one']
   have hne0 : spU n K ℓ ≠ ⊥ := fun h => hQne (by rw [hQU, h, Subgroup.map_bot])
   rw [hQU]
   exact (hasGoodOppositePRadicals_spU hℓ hrad0 hN0 hne0).map_mulAut (MulAut.conj g)

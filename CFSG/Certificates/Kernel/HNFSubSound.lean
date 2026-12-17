@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.HNFSubK
 public import CFSG.Certificates.Kernel.HNFFibSound
 public import CFSG.Certificates.Kernel.F3152.SortSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 set_option exponentiation.threshold 8192
 set_option maxRecDepth 100000
@@ -218,7 +220,7 @@ theorem card_le_keys (cols : List (List Nat)) (Q : Set (Submodule (ZMod 5) V)) (
 theorem msortH_perm (ks : List Nat) : (msortH ks).Perm ks := by
   unfold msortH
   have h := CFSG.KS.F3152.passK_perm 131072 17 (ks.map fun k => [k])
-  rw [CFSG.KS.F3152.flatten_singletons] at h
+  rw [CFSG.flatten_singletons] at h
   exact h
 
 theorem distOK_sound {N : Nat} {segs : List (List (List Nat))} (h : distOK N segs = true) :
@@ -250,11 +252,6 @@ theorem mem_allKeys : ∀ (segs : List (List (List Nat))) (k : Nat), k ∈ allKe
     · obtain ⟨i, hi, hk⟩ := mem_allKeys cs k h
       exact ⟨i + 1, by simp only [List.length_cons]; omega, hk⟩
 
-theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
-theorem shl_eq (a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
 theorem lane_add_mul {w a : Nat} (b : Nat) (ha : a < 2 ^ w) :
     lane w (a + 2 ^ w * b) 0 = a ∧ ∀ k, lane w (a + 2 ^ w * b) (k + 1) = lane w b k := by
   refine ⟨?_, fun k => ?_⟩
@@ -277,7 +274,7 @@ theorem mat4_eq (c0 c1 c2 c3 : Nat) :
     mat4 c0 c1 c2 c3 = c0 + 2 ^ 1729 * (c1 + 2 ^ 1729 * (c2 + 2 ^ 1729 * c3)) := by
   unfold mat4
   change c0 + (Nat.shiftLeft c1 1729 + (Nat.shiftLeft c2 3458 + Nat.shiftLeft c3 5187)) = _
-  rw [shl_eq, shl_eq, shl_eq]
+  rw [k7_shl, k7_shl, k7_shl]
   have e2 : (2 : Nat) ^ 3458 = 2 ^ 1729 * 2 ^ 1729 := by rw [← Nat.pow_add]
   have e3 : (2 : Nat) ^ 5187 = 2 ^ 1729 * (2 ^ 1729 * 2 ^ 1729) := by
     rw [← Nat.pow_add, ← Nat.pow_add]
@@ -337,9 +334,6 @@ theorem lane_mat4' {c : Fin 4 → Nat} (hc : ∀ i, VCanon 5 133 13 (c i)) (k : 
 theorem lane_zero (w j : Nat) : lane w 0 j = 0 := by
   unfold lane
   simp
-
-theorem two_pow_mono {m n : Nat} (h : m ≤ n) : 2 ^ m ≤ 2 ^ n :=
-  Nat.pow_le_pow_right (Nat.succ_pos 1) h
 
 theorem canon_mat4 {c : Fin 4 → Nat} (hc : ∀ i, VCanon 5 133 13 (c i)) :
     Canon 5 133 13 (mat4 (c 0) (c 1) (c 2) (c 3)) := by
@@ -449,9 +443,9 @@ theorem atS_sound {v : Nat} (hv : VCanon 5 133 13 v) {S : List Nat} {e0 e1 e2 e3
       coord (toVec 5 133 13 v) (getN 0 S 2) = (e2 : ZMod 5) ∧
       coord (toVec 5 133 13 v) (getN 0 S 3) = (e3 : ZMod 5) := by
   unfold atS at h
-  obtain ⟨h0, h⟩ := andB_true h
-  obtain ⟨h1, h⟩ := andB_true h
-  obtain ⟨h2, h3⟩ := andB_true h
+  obtain ⟨h0, h⟩ := Mat3.andB_true3 h
+  obtain ⟨h1, h⟩ := Mat3.andB_true3 h
+  obtain ⟨h2, h3⟩ := Mat3.andB_true3 h
   simp only [coord_toVec hv, ← ln_eq]
   exact ⟨by rw [Nat.eq_of_beq_eq_true h0], by rw [Nat.eq_of_beq_eq_true h1],
     by rw [Nat.eq_of_beq_eq_true h2], by rw [Nat.eq_of_beq_eq_true h3]⟩
@@ -501,11 +495,11 @@ theorem stabOK_sound {c : Fin 4 → Nat} (hcc : ∀ i, VCanon 5 133 13 (c i)) :
   | q :: Lr, t :: ts, hL, h, p, hp => by
     change img4 _ _ q.1 _ = true at h
     obtain ⟨d, hd, ed, h⟩ := img4_mat4 hc hcc (hL q List.mem_cons_self) h
-    obtain ⟨v0, h⟩ := andB_true h
-    obtain ⟨v1, h⟩ := andB_true h
-    obtain ⟨v2, h⟩ := andB_true h
-    obtain ⟨v3, h⟩ := andB_true h
-    obtain ⟨hm, h⟩ := andB_true h
+    obtain ⟨v0, h⟩ := Mat3.andB_true3 h
+    obtain ⟨v1, h⟩ := Mat3.andB_true3 h
+    obtain ⟨v2, h⟩ := Mat3.andB_true3 h
+    obtain ⟨v3, h⟩ := Mat3.andB_true3 h
+    obtain ⟨hm, h⟩ := Mat3.andB_true3 h
     rcases List.mem_cons.1 hp with rfl | hp
     · have cd := canon_mat4 hd
       have ht : ∀ i : Fin 4, VCanon 5 133 13 (getN 0 t i) := by
@@ -580,9 +574,9 @@ theorem witOK_sound {c : Fin 4 → Nat} (hcc : ∀ i, VCanon 5 133 13 (c i))
           witOK (vecR 5 13 1729 133 9 LV HV RM) (validM 5 1729 LV HV)
             (mat4 (c 0) (c 1) (c 2) (c 3)) cols xs l' k))) = true at h
     simp only [CFSG.KS.HNF26720.strictB_eq] at h
-    obtain ⟨hx, h⟩ := andB_true h
-    obtain ⟨hy0, h⟩ := andB_true h
-    obtain ⟨hat, h⟩ := andB_true h
+    obtain ⟨hx, h⟩ := Mat3.andB_true3 h
+    obtain ⟨hy0, h⟩ := Mat3.andB_true3 h
+    obtain ⟨hat, h⟩ := Mat3.andB_true3 h
     have cx := CFSG.KS.J4Hub.validV_canon hc hx
     have cC := canon_mat4 hcc
     obtain ⟨cy, ey⟩ := vecR_sound hc cx cC
@@ -598,7 +592,7 @@ theorem witOK_sound {c : Fin 4 → Nat} (hcc : ∀ i, VCanon 5 133 13 (c i))
           rw [lane_zero]
           norm_num⟩
         have := vec_inj (by norm_num) cy hz (by rw [h0]; funext i; simp [toVec, lane_zero])
-        exact CFSG.KC.LQT.SecS.ne_of_notB hy0 this
+        exact HNLocal.ksZC_ne hy0 this
       · obtain ⟨a0, a1, a2, a3⟩ := atS_sound cy hat
         rw [← ey]
         intro m
@@ -619,17 +613,17 @@ theorem node_sound {Q : Set (Submodule (ZMod 5) V)} {G0 G1 : Nat} (cG0 : Canon 5
   unfold node at h
   obtain ⟨C, ⟨c, hcc, hCc, hcQ⟩, h⟩ := child_sound hc cG0 cG1 hQ hP h
   rw [hCc] at h
-  obtain ⟨v1, h⟩ := andB_true h
-  obtain ⟨v2, h⟩ := andB_true h
-  obtain ⟨v3, h⟩ := andB_true h
-  obtain ⟨v4, h⟩ := andB_true h
+  obtain ⟨v1, h⟩ := Mat3.andB_true3 h
+  obtain ⟨v2, h⟩ := Mat3.andB_true3 h
+  obtain ⟨v3, h⟩ := Mat3.andB_true3 h
+  obtain ⟨v4, h⟩ := Mat3.andB_true3 h
   simp only [CFSG.KS.HNF26720.strictB_eq] at h
   obtain ⟨j, hj, h⟩ := witOK_sound hc hcc cols _ 0 _ h
-  obtain ⟨u0, h⟩ := andB_true h
-  obtain ⟨u1, h⟩ := andB_true h
-  obtain ⟨u2, h⟩ := andB_true h
-  obtain ⟨u3, h⟩ := andB_true h
-  obtain ⟨hkey, h⟩ := andB_true h
+  obtain ⟨u0, h⟩ := Mat3.andB_true3 h
+  obtain ⟨u1, h⟩ := Mat3.andB_true3 h
+  obtain ⟨u2, h⟩ := Mat3.andB_true3 h
+  obtain ⟨u3, h⟩ := Mat3.andB_true3 h
+  obtain ⟨hkey, h⟩ := Mat3.andB_true3 h
   have cC := canon_mat4 hcc
   let t : Fin 4 → Nat := fun i => getN 0 r (i + 1)
   have ht : ∀ i, VCanon 5 133 13 (t i) := by
@@ -721,13 +715,6 @@ private theorem hs_OM_pk {g : Nat → Nat} (hg : ∀ t < 133 * 133, g t < 2 ^ 13
     OM (pk 13 (133 * 133) g) i j = ((g (133 * i.val + j.val) : Nat) : ZMod 5) :=
   ordMat_pk hg i j
 
-omit hc in
-private theorem hs_OM_lane (X : Nat) (i j : Fin 133) :
-    OM X i j = ((lane 13 X (133 * i.val + j.val) : Nat) : ZMod 5) := by
-  change ((X / 2 ^ (1729 * i.val + 13 * j.val) % 2 ^ 13 : Nat) : ZMod 5) = _
-  unfold lane
-  rw [show 13 * (133 * i.val + j.val) = 1729 * i.val + 13 * j.val by ring]
-
 private theorem hs_redP_add {X : Nat} (hX : Canon 5 133 13 X) {f : Nat → Nat}
     (hf : ∀ t < 133 * 133, f t < 20) :
     Canon 5 133 13 (redP 13 L H 5 9 (X + pk 13 (133 * 133) f)) ∧
@@ -766,7 +753,7 @@ private theorem hs_add {X Y : Nat} (hX : Canon 5 133 13 X) (hY : Canon 5 133 13 
   obtain ⟨h1, h2⟩ := hs_redP_add hc hX (f := lane 13 Y) fun t ht => by have := hb t ht; omega
   rw [← hYe] at h1 h2
   refine ⟨h1, Matrix.ext fun i j => ?_⟩
-  rw [h2, Matrix.add_apply, hs_OM_lane Y]
+  rw [h2, Matrix.add_apply, MatPf.OM_lane Y]
 
 private noncomputable def hs_eL (r0 S0 : List Nat) (k t : Nat) : Nat :=
   if t / 133 = getN 0 S0 k then lane 13 (getN 0 r0 k) (t % 133) else 0
@@ -775,7 +762,7 @@ omit hc in
 private theorem hs_shl_row {v : Nat} (hv : VCanon 5 133 13 v) {s : Nat} (hs : s < 133) :
     Nat.shiftLeft v (1729 * s) =
       pk 13 (133 * 133) (fun t => if t / 133 = s then lane 13 v (t % 133) else 0) := by
-  rw [shl_eq, pk_rows 13 133 _ 133, Finset.sum_eq_single s]
+  rw [k7_shl, pk_rows 13 133 _ 133, Finset.sum_eq_single s]
   · have e : v = pk 13 133 (lane 13 v) := pk_lane (by norm_num) hv.1
     conv_lhs => rw [e]
     unfold pk
@@ -848,29 +835,29 @@ theorem base_sound {A B Bi : Nat} (cA : Canon 5 133 13 A) (cB : Canon 5 133 13 B
     (∀ i : Fin 4, VCanon 5 133 13 (getN 0 r0 i)) ∧
       spanR r0 = Uof (OM A) (MW A B Bi (w ++ 1 :: invW w)) := by
   unfold baseOK at h
-  obtain ⟨v0, h⟩ := andB_true h
-  obtain ⟨v1, h⟩ := andB_true h
-  obtain ⟨v2, h⟩ := andB_true h
-  obtain ⟨v3, h⟩ := andB_true h
-  obtain ⟨vX, h⟩ := andB_true h
-  obtain ⟨vY, h⟩ := andB_true h
-  obtain ⟨s01, h⟩ := andB_true h
-  obtain ⟨s12, h⟩ := andB_true h
-  obtain ⟨s23, h⟩ := andB_true h
-  obtain ⟨s3, h⟩ := andB_true h
-  obtain ⟨-, h⟩ := andB_true h
-  obtain ⟨-, h⟩ := andB_true h
-  obtain ⟨-, h⟩ := andB_true h
-  obtain ⟨-, h⟩ := andB_true h
+  obtain ⟨v0, h⟩ := Mat3.andB_true3 h
+  obtain ⟨v1, h⟩ := Mat3.andB_true3 h
+  obtain ⟨v2, h⟩ := Mat3.andB_true3 h
+  obtain ⟨v3, h⟩ := Mat3.andB_true3 h
+  obtain ⟨vX, h⟩ := Mat3.andB_true3 h
+  obtain ⟨vY, h⟩ := Mat3.andB_true3 h
+  obtain ⟨s01, h⟩ := Mat3.andB_true3 h
+  obtain ⟨s12, h⟩ := Mat3.andB_true3 h
+  obtain ⟨s23, h⟩ := Mat3.andB_true3 h
+  obtain ⟨s3, h⟩ := Mat3.andB_true3 h
+  obtain ⟨-, h⟩ := Mat3.andB_true3 h
+  obtain ⟨-, h⟩ := Mat3.andB_true3 h
+  obtain ⟨-, h⟩ := Mat3.andB_true3 h
+  obtain ⟨-, h⟩ := Mat3.andB_true3 h
   simp only [CFSG.KS.HNF26720.strictB_eq] at h
-  obtain ⟨a0, h⟩ := andB_true h
-  obtain ⟨a1, h⟩ := andB_true h
-  obtain ⟨a2, h⟩ := andB_true h
-  obtain ⟨a3, h⟩ := andB_true h
-  obtain ⟨b0, h⟩ := andB_true h
-  obtain ⟨b1, h⟩ := andB_true h
-  obtain ⟨b2, h⟩ := andB_true h
-  obtain ⟨b3, hE⟩ := andB_true h
+  obtain ⟨a0, h⟩ := Mat3.andB_true3 h
+  obtain ⟨a1, h⟩ := Mat3.andB_true3 h
+  obtain ⟨a2, h⟩ := Mat3.andB_true3 h
+  obtain ⟨a3, h⟩ := Mat3.andB_true3 h
+  obtain ⟨b0, h⟩ := Mat3.andB_true3 h
+  obtain ⟨b1, h⟩ := Mat3.andB_true3 h
+  obtain ⟨b2, h⟩ := Mat3.andB_true3 h
+  obtain ⟨b3, hE⟩ := Mat3.andB_true3 h
   have hr : ∀ i : Fin 4, VCanon 5 133 13 (getN 0 r0 i) := by
     intro i
     fin_cases i
@@ -997,7 +984,7 @@ theorem fibU_sound {A B Bi : Nat} (cA : Canon 5 133 13 A) (cB : Canon 5 133 13 B
           ρ k⁻¹ = MS A B Bi w1 w2 (invW (decW s))) →
         N ≤ (conjS K β).ncard := by
   unfold fibU at h
-  obtain ⟨hus, h⟩ := andB_true h
+  obtain ⟨hus, h⟩ := Mat3.andB_true3 h
   have vus : ∀ s ∈ us, ∀ l ∈ decW s, Valid3 l := fun s hs => okW_sound s (okWs_sound us hus s hs)
   simp only [CFSG.KS.HNF26720.strictB_eq] at h
   obtain ⟨c1, e1⟩ := wprod_sound hc cA cB cBi w1
@@ -1034,12 +1021,12 @@ theorem fibU_sound {A B Bi : Nat} (cA : Canon 5 133 13 A) (cB : Canon 5 133 13 B
     intro X Y Z V cX cY cZ cV hb
     rw [← (mul_sound hc cX cY).2, ← (mul_sound hc cZ cV).2]
     exact congrArg OM (Nat.eq_of_beq_eq_true hb)
-  obtain ⟨hA1, h⟩ := andB_true h
-  obtain ⟨hA2, h⟩ := andB_true h
+  obtain ⟨hA1, h⟩ := Mat3.andB_true3 h
+  obtain ⟨hA2, h⟩ := Mat3.andB_true3 h
   simp only [regs_eq] at h
-  obtain ⟨hst, h⟩ := andB_true h
-  obtain ⟨hu, h⟩ := andB_true h
-  obtain ⟨hN, h⟩ := andB_true h
+  obtain ⟨hst, h⟩ := Mat3.andB_true3 h
+  obtain ⟨hu, h⟩ := Mat3.andB_true3 h
+  obtain ⟨hN, h⟩ := Mat3.andB_true3 h
   refine ⟨?_, ?_, vus, ?_, ?_⟩
   · have := meq A g1 g1 A cA c1 c1 cA hA1
     rwa [e1] at this

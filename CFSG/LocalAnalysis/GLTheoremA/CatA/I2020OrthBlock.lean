@@ -17,11 +17,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.Balance.PassTwoConj
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Q3.ClassicalFundamentalModels
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParams
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
@@ -52,11 +47,9 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.RankThree.PartOne.KC.OrthogonalBinaryDickson
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -72,6 +65,12 @@ public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
 
 public section
 
@@ -740,7 +739,7 @@ private theorem blockDiagonalData_of_repeated
           simp [CFSG.RankThree.CentralCover.piAut_apply, hsignAut_apply,
             hsUnit_apply, hsignPair_i k j hjk.symm]
         rw [hdval] at hcoord
-        exact CFSG.Quasithin.H13.L1293S.eq_zero_of_eq_neg h2 (by simpa using hcoord.symm)
+        exact eq_zero_of_eq_neg h2 (by simpa using hcoord.symm)
       rw [show v = ψ.symm (r, 0) by
         rw [← ψ.symm_apply_apply v]
         congr 1
@@ -771,7 +770,7 @@ private theorem blockDiagonalData_of_repeated
           simp
         have hneg : (ψ (-v)).1 = -r := by simp [r]
         rw [hdval, hneg] at hcoord
-        exact CFSG.Quasithin.H13.L1293S.eq_zero_of_eq_neg h2 (by simpa using hcoord)
+        exact eq_zero_of_eq_neg h2 (by simpa using hcoord)
       have hwzero : ∀ l : Fin m, l ≠ i → w l = 0 := by
         intro l hli
         obtain ⟨j', hj'i, hj'l⟩ := Fin.exists_ne_and_ne_of_two_lt (i := i) (j := l)
@@ -785,7 +784,7 @@ private theorem blockDiagonalData_of_repeated
             hsUnit_apply, hsignPair_other i j' l hli hj'l.symm]
         have hneg : (ψ (-v)).2 l = -w l := by simp [w]
         rw [hdval, hneg] at hcoord
-        exact CFSG.Quasithin.H13.L1293S.eq_zero_of_eq_neg h2 (by simpa using hcoord)
+        exact eq_zero_of_eq_neg h2 (by simpa using hcoord)
       have hw' : Pi.single i (w i) = w := by
         funext l
         by_cases hli : l = i

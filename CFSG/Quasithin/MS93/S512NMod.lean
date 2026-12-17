@@ -18,13 +18,8 @@ section Embed
 
 variable {G : Type} [Group G] {M T : Subgroup G} (hTM : T ≤ M)
 
-theorem ofA_mem_stab_baseA (m : ↥M) :
-    (puAmalgam hTM).ofA m ∈ stab (puAmalgam hTM) (baseA _) := by
-  rw [puAmalgam.stab_baseA]
-  exact ⟨m, Subgroup.mem_subgroupOf.2 m.2, rfl⟩
-
 @[expose] noncomputable def eM : ↥M →* ↥(stab (puAmalgam hTM) (baseA _)) :=
-  (puAmalgam hTM).ofA.codRestrict _ (ofA_mem_stab_baseA hTM)
+  (puAmalgam hTM).ofA.codRestrict _ (S38E.ofA_mem_stab_baseA hTM)
 
 theorem coe_eM (m : ↥M) : (eM hTM m : (puAmalgam hTM).Universal) = (puAmalgam hTM).ofA m := rfl
 
@@ -97,7 +92,7 @@ theorem isIrrRep_comp {S₀ : Subgroup S} (hS₀ : IsInv ρ S₀) (hne : S₀ �
   sq v := Subtype.ext (by simpa using hsq (v : S))
   pCore m hm := by
     have hmQ : (eM h.le m : (puAmalgam h.le).Universal) ∈ Qv _ (baseA (puAmalgam h.le)) := by
-      rw [S5B.qv_baseA_eq h, coe_eM]
+      rw [S5.qv_baseA_eq h, coe_eM]
       exact (ofA_mem_imM_iff h.le m).2 hm
     rw [MonoidHom.comp_apply]
     exact hQ (eM h.le m) hmQ
@@ -132,7 +127,7 @@ theorem isIrrRep_comp {S₀ : Subgroup S} (hS₀ : IsInv ρ S₀) (hne : S₀ �
     intro s hs
     rw [Subgroup.mem_bot]
     refine hL s fun l hl => ?_
-    rw [S5B.puTrans_L_baseA h] at hl
+    rw [S5.puTrans_L_baseA h] at hl
     obtain ⟨m, hm, hml⟩ := hl
     have h1 := hcon m (Subgroup.mem_subgroupOf.1 hm)
     have h2 := congrArg (fun φ : MulAut ↥S₀ => ((φ ⟨s, hs⟩ : ↥S₀) : S)) h1

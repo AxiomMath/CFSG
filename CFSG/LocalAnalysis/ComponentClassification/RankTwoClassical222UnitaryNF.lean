@@ -228,7 +228,7 @@ theorem exists_unitary_adapted (hU : UnitaryFieldData 2 m K) {N : Matrix (Fin n)
   let Φ : (Fin n → K) →ₗ[K] (Fin ℓ ⊕ Fin ℓ → K) :=
     Matrix.toLin' (Matrix.of fun (p : Fin ℓ ⊕ Fin ℓ) i => σ (Sum.elim x w p i))
   have hΦ : ∀ v p, Φ v p = hform σ (Sum.elim x w p) v := fun v p => by
-    simp only [Φ, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Matrix.of_apply, hform,
+    simp only [Φ, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Matrix.of_apply, hform,
       Function.comp]
   set Y := LinearMap.ker Φ with hYdef
   have hmemY : ∀ y, y ∈ Y ↔ (∀ i, hform σ (x i) y = 0) ∧ ∀ i, hform σ (w i) y = 0 := by
@@ -358,7 +358,7 @@ theorem exists_unitary_adapted (hU : UnitaryFieldData 2 m K) {N : Matrix (Fin n)
         rw [hbas, hbas]
         rfl
       rw [h1, bas.repr_self, Finsupp.single_apply]
-      simp [eq_comm]
+      simp
     · have h1 : N *ᵥ bas (Sum.inr (Sum.inl c)) = 0 := by
         rw [hbas]
         show N *ᵥ (N *ᵥ x c) = 0

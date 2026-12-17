@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Sp4
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 
 public section
 
@@ -56,10 +57,6 @@ variable {G : Type} [Group G] [Finite G] {B : Subgroup G}
     ((Multiplicative.toAdd (β v) : evenWeight 5) : Fin 5 → ZMod 2) i =
       ((Multiplicative.toAdd (β u) : evenWeight 5) : Fin 5 → ZMod 2)
         ((α ℓ : Equiv.Perm (Fin 5))⁻¹ i)
-
-theorem conj_mem_blockU (ℓ : ↥B) (u : ↥(blockU B)) :
-    (ℓ : G) * u * (ℓ : G)⁻¹ ∈ blockU B :=
-  (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU B ℓ.2) u).mp u.2
 
 theorem conj_eq_of_fixed {α : ↥B →* alternatingGroup (Fin 5)}
     {β : ↥(blockU B) →* Multiplicative (evenWeight 5)} (hβinj : Function.Injective β)

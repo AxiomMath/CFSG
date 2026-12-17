@@ -25,8 +25,6 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22rp
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rr
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.GoldschmidtS146RBend1
@@ -55,6 +53,7 @@ import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 import CFSG.RankThree.PartOne.S11d.LieFieldTransfer
 import CFSG.RankThree.PartOne.S11d.ThreeCompEasy
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 
@@ -95,7 +94,7 @@ theorem card_le_pRank_of_finset {X : Subgroup G} {S : Finset (Subgroup G)} {q : 
         at h')
     (fun L => by rw [(hC L).2.2.2]; exact hZ L L.2)
     (fun L _ hx => zpowers_le.2 (hgL L) hx)
-    (fun L => (CFSG.Open.isElemAbelian_zpowers
+    (fun L => (Quasithin.isElemAbelian_zpowers_of_pow_eq_one
       (by rw [← hgq L]; exact pow_orderOf_eq_one _)).subgroupOf X)
     (fun L => by
       show Nat.card ((zpowers (g L)).subgroupOf X) = q ^ 1
@@ -104,7 +103,7 @@ theorem card_le_pRank_of_finset {X : Subgroup G} {S : Finset (Subgroup G)} {q : 
     Finset.univ
   have hsum : (∑ L ∈ (Finset.univ : Finset S), (fun _ : S => 1) L) = S.card := by simp
   rw [hsum] at hWcard
-  exact UC6S846.le_pRank' hq (Subgroup.map_subtype_le W) (hWel.map X.subtype)
+  exact GLTheoremA.S11.y10xE_le_pRank hq (Subgroup.map_subtype_le W) (hWel.map X.subtype)
     (by rw [Subgroup.card_map_of_injective X.subtype_injective, hWcard])
 
 theorem hyp81_of_three_isL2 {M L₁ L₂ L₃ : Subgroup G} (h₁ : L₁ ∈ calC M) (h₂ : L₂ ∈ calC M)
@@ -156,7 +155,7 @@ theorem exists_isL2_bar2 (D : Data G) {Ch : Choice2011 G} (h17 : S21_17 D Ch)
     (Subgroup.le_centralizer_iff.1 ((uc22p22c_U_facts D).1.trans inf_le_right)).trans
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 c.hVU))
   obtain ⟨ψ, hψs, hψk, -⟩ := uc22p2213t_onto c.hVM hKM
-    (fun x hx => hOV (uc22p22r_pCoreOf_le_of_isSubnormal hK.1 ⟨x, hx, rfl⟩)) hK.2.2 hKV
+    (fun x hx => hOV (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hK.1 ⟨x, hx, rfl⟩)) hK.2.2 hKV
   rcases h17 h1930 c.toCtx21 K hK with hcl | ⟨-, a, -, ha | ha⟩ | ⟨-, hJ, -⟩
   · have h := PartTwo.TwelveTwentyThree.le_normalizer_conjClosure D.M K
     rw [← hcl] at h
@@ -178,10 +177,10 @@ theorem isStronglyPEmbedded_three_of_sup (D : Data G) {Ch : Choice2011 G} (h82 :
     CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M := by
   have hKM : K ≤ D.M := hK.1.le
   have hMt : D.M.map (MulAut.conj t).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer htM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer htM)
   have hKt : K.map (MulAut.conj t).toMonoidHom ∈ calC D.M := UC6S846.calC_map D.M _ hMt hK
   have hne : K ≠ K.map (MulAut.conj t).toMonoidHom :=
-    fun h => htN (UC6S846.mem_normalizer_iff_map_conj.2 h.symm)
+    fun h => htN (sz32b_mem_normalizer_iff_map.2 h.symm)
   obtain ⟨a, ha⟩ := exists_isL2_bar2 D h17 h1930 c hK (fun h => htN (h htM)) hL2
   have hat : IsL2 (Bar2 (K.map (MulAut.conj t).toMonoidHom)) a := by
     unfold IsL2 at ha ⊢

@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.GammaUNormSound
 public import CFSG.Certificates.Kernel.GammaUSigmaSound
 public import CFSG.GF2Type.Smith1979.GammaU.StepA2
 public import CFSG.Certificates.Kernel.GammaUOrbSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -52,14 +54,6 @@ theorem outL_of_eq {LT B m : Nat} (hrd : rd (look LT m) = m) (hB : B = look LT m
   subst hB
   unfold outL
   simp [hrd, Nat.beq_refl]
-
-theorem bltT {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem bltF {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  rw [Bool.eq_false_iff, ne_eq, Nat.blt_eq]
-  exact h
 
 theorem eq_of_frT {E : Nat → Nat} {Lc : List (Array ℕ)} (hF : FrT E Lc) {U : GL} {a b : Nat}
     (hU : IsP U (mulP a b)) (hr : RowsSet Lc U) : ∃ m < 32, mulP a b = E m := by
@@ -303,9 +297,9 @@ theorem repAt_spec {TH NA NN2 : Nat} {HM : List Nat} {TB CG LT PT : Nat} {CM : L
       refine Or.inr fun F hF => d2uR_spec hok.2 hTH (fun e he => ?_) hLi hHM hH
       unfold letU
       by_cases hlt : e < NN2
-      · rw [bltT hlt, _root_.Bool.cond_true]
+      · rw [blt_t hlt, _root_.Bool.cond_true]
         exact hNle F e hlt
-      · rw [bltF hlt, Bool.cond_false, hc']
+      · rw [blt_false hlt, Bool.cond_false, hc']
         obtain ⟨V, hV, hVr⟩ := hCG c hc (e - NN2) (by omega)
         exact ⟨_, Subgroup.mem_sup_right (conj_mem hF hVr), hW.mul (hV.mul hWi')⟩
     · rw [h1, _root_.Bool.cond_true] at hok
@@ -318,9 +312,9 @@ theorem repAt_spec {TH NA NN2 : Nat} {HM : List Nat} {TB CG LT PT : Nat} {CM : L
       exact hok.1.1.1
     unfold letD
     by_cases hlt : e < NN2
-    · rw [bltT hlt, _root_.Bool.cond_true]
+    · rw [blt_t hlt, _root_.Bool.cond_true]
       exact hNle F e hlt
-    · rw [bltF hlt, Bool.cond_false]
+    · rw [blt_false hlt, Bool.cond_false]
       have hpe := pcOK_spec hpc he64 hc (Nat.eq_of_beq_eq_true hcv)
       obtain ⟨V, hV, hVr⟩ := row_of_frT (hLc c hc)
         (Nat.mod_lt (nthD 0 (nthD [] rc 0) 1) (by norm_num : 0 < 32))
@@ -416,7 +410,7 @@ theorem f0_span_left {S : Set V12} {g : GL} (hg : g ∈ gammaU) {z : V12}
     (h : ∀ s ∈ S, f0 (g s) z = 0) : ∀ y ∈ Submodule.span (ZMod 2) S, f0 (g y) z = 0 := by
   intro y hy
   have e : ∀ x, f0 (g x) z = f0 x (g⁻¹ z) := fun x => by
-    rw [← CFSG.KC.GUO.f0_map hg x (g⁻¹ z), apply_inv_apply]
+    rw [← StepA.f0_gammaU hg x (g⁻¹ z), apply_inv_apply]
   rw [e]
   exact CFSG.KC.GUO.perp_span_of (fun s hs => by rw [← e]; exact h s hs) y hy
 
@@ -457,7 +451,7 @@ theorem cvAt_spec {NA : Nat} {w : List Nat} {x R G T : Nat} (h : cvAt NA w x R G
   rw [← CFSG.KC.GUO.perp_eq hD0.1 hD0.2]
   refine CFSG.KC.GUO.mem_perp.2 (CFSG.KC.GUO.perp_span_of ?_)
   rintro _ ⟨d', hd', rfl⟩
-  rw [← CFSG.KC.GUO.f0_map hAg, apply_inv_apply, FLCheck.f0_comm]
+  rw [← StepA.f0_gammaU hAg, apply_inv_apply, FLCheck.f0_comm]
   exact hy' d' hd'
 
 theorem ptMask_spec : ∀ {PG : List Nat} {n : Nat}, (ptMask PG).testBit n = true →
@@ -496,7 +490,7 @@ theorem treeN_spec {NA NN SM : Nat} {N : Subgroup GL} (hN : ∀ l < NN, ∃ U �
     rcases hn with hn | rfl
     · exact hm n hn
     · obtain ⟨U, hU, hUP⟩ := hN _ hl
-      have := hS U hU _ (hm _ (CFSG.KC.GUO.testBit_of_land hp))
+      have := hS U hU _ (hm _ (bit_of_fld1 hp))
       rw [hUP.apply_code, hap] at this
       exact this
 

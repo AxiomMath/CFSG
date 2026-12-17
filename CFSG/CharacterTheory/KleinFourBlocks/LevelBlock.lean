@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.KleinFourBlocks.OrbitTrace
 public import CFSG.CharacterTheory.Semidihedral.Principal.KleinFourSylowBrauerFiber
 public import CFSG.CharacterTheory.Wreathed.FullDefectCanonicalBridge
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -73,8 +75,8 @@ theorem stabilizer_shared_of_basis (ideal : Ideal ComplexAlgebraicIntegers) [ide
         (Subgroup.centralizer (P : Set H)) (localBasis.representation β₀).character →
       q ∈ Subgroup.centralizer (P : Set H) := by
   intro q ψ hψ hψq
-  obtain ⟨ℓ, hℓ⟩ := exists_label_of_mem_irr localBasis hψ.1
-  obtain ⟨ℓ', hℓ'⟩ := exists_label_of_mem_irr localBasis hψq.1
+  obtain ⟨ℓ, hℓ⟩ := Walter.WardLocal.mem_range_basis localBasis hψ.1
+  obtain ⟨ℓ', hℓ'⟩ := Walter.WardLocal.mem_range_basis localBasis hψq.1
   have hsame_ℓ : sameCoefficientBlock localBasis (localizedComplexIntegerRing ideal) β₀ ℓ :=
     (sameCoefficientBlock_iff localBasis ideal β₀ ℓ).mpr (by rw [hℓ]; exact hψ)
   have hsame_ℓ' : sameCoefficientBlock localBasis (localizedComplexIntegerRing ideal) β₀ ℓ' :=
@@ -89,14 +91,6 @@ theorem stabilizer_shared_of_basis (ideal : Ideal ComplexAlgebraicIntegers) [ide
     rw [sameCoefficientBlock_iff_centralCharacterResidueHom_eq] at hsame_ℓ h1 ⊢
     exact hsame_ℓ.trans h1.symm
   exact hstab q θ' hθ' h2
-
-omit [Fintype H] in
-theorem labelTransport_symm' {X Y : Type*} [Group X] [Fintype X] [Group Y] [Fintype Y]
-    {bX : FiniteIrreducibleCharacterBasis X} {bY : FiniteIrreducibleCharacterBasis Y}
-    {f : X ≃* Y} {n : bX.index} {n' : bY.index} (h : LabelTransport bX bY f n n') :
-    LabelTransport bY bX f.symm n' n := by
-  intro y
-  rw [← h (f.symm y), MulEquiv.apply_symm_apply]
 
 theorem no_defect_group_outside_centralizer
     (basis : FiniteIrreducibleCharacterBasis H) (ideal : Ideal ComplexAlgebraicIntegers)
@@ -125,9 +119,9 @@ theorem no_defect_group_outside_centralizer
     (Subgroup.centralizer (P : Set H)) le_rfl (Subgroup.centralizer_le_normalizer _) localBasis
     β₀ A hA
   exact no_brauer_preimage_of_not_le_centralizer ideal
-    ⟨_, basis_character_mem_irr localBasis β₀, rfl⟩ ⟨_, basis_character_mem_irr basis A, rfl⟩
+    ⟨_, GL2Columns.label_mem_blocksIrr localBasis β₀, rfl⟩ ⟨_, GL2Columns.label_mem_blocksIrr basis A, rfl⟩
     hcorrP (stabilizer_shared_of_basis ideal P localBasis β₀ hstab) hXp hXD
-    ⟨_, basis_character_mem_irr lb γ, rfl⟩ hcorrX
+    ⟨_, GL2Columns.label_mem_blocksIrr lb γ, rfl⟩ hcorrX
 
 theorem defect_group_eq_of_le_centralizer
     (basis : FiniteIrreducibleCharacterBasis H) (ideal : Ideal ComplexAlgebraicIntegers)
@@ -158,7 +152,7 @@ theorem defect_group_eq_of_le_centralizer
     (G := ↥(Subgroup.centralizer ((X.subgroupOf (Subgroup.centralizer (P : Set H)) :
       Subgroup (Subgroup.centralizer (P : Set H))) : Set (Subgroup.centralizer (P : Set H)))))
   obtain ⟨γ, hγ⟩ := labelTransport_exists lb wb (centralizerSubgroupOfEquiv hXD hCX).symm γG
-  have hγ' := labelTransport_symm' hγ
+  have hγ' := FreeSix.labelTransport_symm hγ
   have hXDp : IsPGroup 2 (X.subgroupOf (Subgroup.centralizer (P : Set H))) := hXp.comap_subtype
   obtain ⟨c, hc⟩ := brauerNormalizer_block_image_exists localBasis ideal 2
     (X.subgroupOf (Subgroup.centralizer (P : Set H))) hXDp

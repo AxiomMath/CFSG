@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812PermSyl
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812PermFix
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812PermReg
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -17,14 +18,10 @@ theorem unique_of_sylData {T : Subgroup (Perm (Fin 11))} (hT : SylData T)
   · exact eq_zpowers_c3_of_fix8 hAlt hV1 (fun x hx v hv => (h x).2 hx v hv)
   · exact (not_fix_two hT (fixDichotomy_of_sylData hT) hV hV1 hn h).elim
 
-theorem card_alternatingGroup_eleven : Nat.card (alternatingGroup (Fin 11)) = 19958400 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
 theorem factorization_card_alternatingGroup_eleven :
     (Nat.card (alternatingGroup (Fin 11))).factorization 2 = 7 := by
   rw [card_alternatingGroup_eleven, show (19958400 : ℕ) = 2 ^ 7 * 155925 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitInInputs
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage0Child
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -30,7 +31,7 @@ theorem endgameC7_of (h6 : Sp6Kill .plus) (h64 : Kill64 .plus) : EndgameC7 := by
   intro G _ _ L t b hH hK hC
   obtain ⟨m, hm, hC', U, Q, P, a, ψ, p, u, hI⟩ := exists_inputs_c_plus hK hH.2.1 hH.2.2 hC
   have hsh : SplitShape t L (L ⊔ zpowers b) (b * m) :=
-    Or.inl ⟨hC', (sup_zpowers_mul_eq hm).symm⟩
+    Or.inl ⟨hC', (kl_sup_zpowers_mul hm).symm⟩
   rcases hI.Zset_cases_plus hH.1.simple hH.1.nonab with h | h
   · exact h6 G t L _ U Q P a ψ p u _ hH hK hsh hI h
   · exact h64 G t L _ U Q P a ψ p u _ hH hK hsh hI h
@@ -39,7 +40,7 @@ theorem endgameD7_of (h6 : Sp6Kill .plus) (h64 : Kill64 .plus) : EndgameD7 := by
   intro G _ _ L t b r hH hK hD
   obtain ⟨m, hm, hD', U, Q, P, a, ψ, p, u, hI⟩ := exists_inputs_d_plus hK hH.2.1 hH.2.2 hD
   have hsh : SplitShape t L (L ⊔ zpowers r ⊔ zpowers b) (b * m) :=
-    Or.inr ⟨r, hD', (sup_zpowers_mul_eq (mem_sup_left hm : m ∈ L ⊔ zpowers r)).symm⟩
+    Or.inr ⟨r, hD', (kl_sup_zpowers_mul (Subgroup.mem_sup_left hm : m ∈ L ⊔ zpowers r)).symm⟩
   rcases hI.Zset_cases_plus hH.1.simple hH.1.nonab with h | h
   · exact h6 G t L _ U Q P a ψ p u _ hH hK hsh hI h
   · exact h64 G t L _ U Q P a ψ p u _ hH hK hsh hI h
@@ -48,7 +49,7 @@ theorem endgameC9_of (h6 : Sp6Kill .minus) (h64 : Kill64 .minus) : EndgameC9 := 
   intro G _ _ L t b hH hK hC
   obtain ⟨m, hm, hC', U, Q, P, a, ψ, p, u, hI⟩ := exists_inputs_c_minus hK hH.2.2 hC
   have hsh : SplitShape t L (L ⊔ zpowers b) (b * m) :=
-    Or.inl ⟨hC', (sup_zpowers_mul_eq hm).symm⟩
+    Or.inl ⟨hC', (kl_sup_zpowers_mul hm).symm⟩
   rcases hI.Zset_cases_minus hH.1.simple hH.1.nonab with h | h
   · exact h6 G t L _ U Q P a ψ p u _ hH hK hsh hI h
   · exact h64 G t L _ U Q P a ψ p u _ hH hK hsh hI h

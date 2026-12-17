@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.RankThree.PartTwo.Sec18.Item181
 import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PartTwo.Sec18.Tools
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -35,12 +36,6 @@ theorem inSubgroup_pCore_eq_pCoreOf (p : ℕ) (K : Subgroup G) :
     inSubgroup (CFSG.pCore p) K = CFSG.Open.pCoreOf p K := by
   rw [inSubgroup]
   rfl
-
-omit [Finite G] in
-theorem le_normalizer_inSubgroup_perfectResidual (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (inSubgroup perfectResidual H : Set G) :=
-  Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
 
 omit [Finite G] in
 theorem subgroupOf_mem_scriptH₀ {A M X H : Subgroup G} (hAX : A ≤ X) (hHX : H ≤ X)
@@ -111,7 +106,7 @@ theorem mem_scriptH_of_eq_sup {A M H X K : Subgroup G} (h : Sec18Std G A M)
   have hTM : T ≤ M := (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_right
   have hT2 : IsPGroup 2 T := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K
-  have hHL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_inSubgroup_perfectResidual H
+  have hHL : H ≤ Subgroup.normalizer (L : Set G) := Sec6.le_normalizer_residual H
   have hLK : L ≤ K := by rw [hKL]; exact le_sup_left
   have hKX : K ≤ X := le_of_mem_oTwoComponentsIn hK
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := fun x hx =>

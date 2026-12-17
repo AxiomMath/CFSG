@@ -12,6 +12,9 @@ public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.PCore.PCoreOfMulEquiv
 public import CFSG.GroupTheory.QuasiDihedralFusion.InvolutionCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
 
 public section
 
@@ -128,7 +131,7 @@ theorem eq_bot_of_odd_of_normalized_centralizer_onan
       hFs hFON).2 a ha
   have hWle : W.subgroupOf (Subgroup.centralizer ({a} : Set Y)) ≤
       CFSG.oddCore ↥(Subgroup.centralizer ({a} : Set Y)) := by
-    refine CFSG.ABGLocalTools.le_oddCore_of_normal ?_ ?_
+    refine UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal ?_ ?_
     · constructor
       intro w hw c
       have hwW : (w : Y) ∈ W := Subgroup.mem_subgroupOf.mp hw
@@ -192,7 +195,7 @@ theorem map_commutator_centralizer_eq_onL
         Subgroup Y)).map e.toMonoidHom =
       CFSG.ONSchreier.onL.subgroupOf CFSG.ONSchreier.Pv := by
   rw [Subgroup.map_commutator,
-    CFSG.Sporadic.ONOddCore.centralizer_map_equiv e a, he,
+    map_centralizer_singleton_eq e a, he,
     CFSG.Sporadic.ONOddCore.centralizer_zP, commutator_centralizer_zP_eq_onL]
 
 theorem mem_range_conj_of_forall_mem_onL
@@ -276,7 +279,7 @@ theorem card_centralizer_commutator_centralizer_onan
         Set CFSG.ONSchreier.Pv) : Subgroup CFSG.ONSchreier.Pv) =
       (Subgroup.centralizer (CFSG.ONSchreier.onL : Set (Equiv.Perm (Fin CFSG.ONSchreier.N)))).subgroupOf
         CFSG.ONSchreier.Pv :=
-    CFSG.QuasiDihedralFusion.centralizer_subgroupOf CFSG.ONSchreier.onL_le
+    subgroupOf_centralizer_eq CFSG.ONSchreier.onL_le
   have hPeq : (CFSG.ONSchreier.Pv ⊓
       Subgroup.centralizer (CFSG.ONSchreier.onL : Set (Equiv.Perm (Fin CFSG.ONSchreier.N))) :
         Subgroup (Equiv.Perm (Fin CFSG.ONSchreier.N))) = CFSG.ONSchreier.onQ := by
@@ -293,7 +296,7 @@ theorem card_centralizer_commutator_centralizer_onan
   have hzP : Nat.card (Subgroup.centralizer
       ((CFSG.ONSchreier.onL.subgroupOf CFSG.ONSchreier.Pv : Subgroup CFSG.ONSchreier.Pv) :
         Set CFSG.ONSchreier.Pv)) = 4 := by
-    rw [hcent, CFSG.ONSchreier.card_subgroupOf, hPeq, CFSG.ONSchreier.card_onQ]
+    rw [hcent, card_subgroupOf_eq_inf, hPeq, CFSG.ONSchreier.card_onQ]
   calc
     Nat.card (centralizer
         ((⁅centralizer ({a} : Set Y), centralizer ({a} : Set Y)⁆ : Subgroup Y) : Set Y)) =
@@ -355,42 +358,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ONSchreier CFSG.Sporadic.ONOddCore
 open scoped Pointwise
 
-private theorem onan_onT_le_onM :
-    onT ≤ onM := by
-  rw [onM_eq_centralizer_z]
-  intro t ht
-  refine ⟨onT_le ht, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  have hz : onz ∈ CFSG.centerIn onT := by
-    rw [onT_centerIn]
-    exact Subgroup.mem_zpowers _
-  exact (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hz).2 t ht)
-
-private theorem onan_onQ_le_onT :
-    onQ ≤ onT := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcardT : Nat.card (onT.subgroupOf onM) = 512 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe onan_onT_le_onM).toEquiv, card_onT]
-  have hTP : IsPGroup 2 (onT.subgroupOf onM) :=
-    IsPGroup.of_card (n := 9) (by rw [hcardT]; norm_num)
-  have hidx : ¬ 2 ∣ (onT.subgroupOf onM).index := by
-    have h := (onT.subgroupOf onM).card_mul_index
-    rw [hcardT, card_onM] at h
-    have hi : (onT.subgroupOf onM).index = 315 := by omega
-    rw [hi]
-    decide
-  let T' : Sylow 2 onM := hTP.toSylow hidx
-  have hQn : (onQ.subgroupOf onM).Normal := by
-    rw [← rhoM_ker]
-    exact rhoM.normal_ker
-  have hQp : IsPGroup 2 (onQ.subgroupOf onM) :=
-    IsPGroup.of_card (n := 2) (by rw [card_onQ_subgroupOf_M]; norm_num)
-  have hle := hQp.le_sylow_of_normal T'
-  intro x hx
-  have hmem : (⟨x, onQ_le_M hx⟩ : onM) ∈ onQ.subgroupOf onM := hx
-  have h := hle hmem
-  rw [show (T' : Subgroup onM) = onT.subgroupOf onM from IsPGroup.toSylow_coe _ _] at h
-  exact h
-
 private theorem onan_sup_onT_onL :
     onT ⊔ onL = onM := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -402,7 +369,7 @@ private theorem onan_sup_onT_onL :
     rw [← Subgroup.relIndex]
     exact onL_relIndex
   have hcardT : Nat.card (onT.subgroupOf onM) = 512 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe onan_onT_le_onM).toEquiv, card_onT]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ONPar.onT_le_M).toEquiv, card_onT]
   have hTP : IsPGroup 2 (onT.subgroupOf onM) :=
     IsPGroup.of_card (n := 9) (by rw [hcardT]; norm_num)
   have hidx : ¬ 2 ∣ (onT.subgroupOf onM).index := by
@@ -418,7 +385,7 @@ private theorem onan_sup_onT_onL :
   rw [Subgroup.map_sup, Subgroup.map_top, Subgroup.range_subtype,
     Subgroup.map_subgroupOf_eq_of_le onL_le_M,
     show (T' : Subgroup onM) = onT.subgroupOf onM from IsPGroup.toSylow_coe _ _,
-    Subgroup.map_subgroupOf_eq_of_le onan_onT_le_onM, sup_comm] at hm
+    Subgroup.map_subgroupOf_eq_of_le LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ONPar.onT_le_M, sup_comm] at hm
   exact hm
 
 private theorem onan_card_inf_onT_onL :
@@ -430,7 +397,7 @@ private theorem onan_card_inf_onT_onL :
   have hMn : onM ≤ Subgroup.normalizer (onL : Set (Equiv.Perm (Fin N))) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer onL_le_M).1 hLn
   have hTN : onT ≤ Subgroup.normalizer (onL : Set (Equiv.Perm (Fin N))) :=
-    onan_onT_le_onM.trans hMn
+    LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ONPar.onT_le_M.trans hMn
   have hprod :=
     CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin.card_sup_mul_card_inf
       (H := onT) (K := onL) hTN

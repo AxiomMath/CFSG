@@ -201,11 +201,11 @@ theorem center_S0A
 
 theorem amodel_nine : AModel (5 + 4) := by
   refine amodel_of_model (m := 9) (by norm_num) S0A isSylowOf_S0A yA yA_sq ?_
-    ⟨a0perm 5, mem_alternatingGroup.2 sign_a0⟩ a0_mem_S0 ?_ 0 ?_ ?_
+    ⟨a0perm 5, mem_alternatingGroup.2 CertificateChecks.Batch5092.sign_a0_1⟩ a0_mem_S0 ?_ 0 ?_ ?_
     card_Epw_yA trans_Epw
   · intro s hs hsc _ hs1
     exact center_S0A hs hsc hs1
-  · exact Subtype.ext a0_sq
+  · exact Subtype.ext CertificateChecks.Batch5092.a0_sq_0
   · show a0perm 5 0 ≠ 0
     decide +kernel
   · show a0perm 5 0 ≠ Y9 0

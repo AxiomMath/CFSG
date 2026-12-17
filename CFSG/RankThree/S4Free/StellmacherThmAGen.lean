@@ -7,6 +7,9 @@ import CFSG.RankThree.S4Free.StellmacherThmAGenSz
 import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
 import CFSG.Quasithin.Background.B1MoreNineA
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -15,20 +18,6 @@ open scoped IsMulCommutative
 namespace CFSG.RankThree.S4Free.Stell
 
 open CFSG.Quasithin
-
-theorem card_sup_of_commute_of_inf_eq_bot {G : Type*} [Group G] {U W : Subgroup G}
-    (hUW : ∀ u ∈ U, ∀ w ∈ W, Commute u w) (hinf : U ⊓ W = ⊥) :
-    Nat.card ↥(U ⊔ W) = Nat.card U * Nat.card W := by
-  let f := MonoidHom.noncommCoprod U.subtype W.subtype (fun u w => hUW u u.2 w w.2)
-  have hinj : Function.Injective f := (MonoidHom.noncommCoprod_injective _ _ _).mpr
-    ⟨U.subtype_injective, W.subtype_injective, by
-      rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-      exact hinf⟩
-  have hrange : f.range = U ⊔ W := by
-    rw [show f.range = U.subtype.range ⊔ W.subtype.range from
-      MonoidHom.noncommCoprod_range _ _ _, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← SetLike.coe_sort_coe, MonoidHom.coe_range, Nat.card_range_of_injective hinj,
-    Nat.card_prod]
 
 @[expose] def SzComponents (G : Type*) [Group G] : Prop :=
   ∀ L : Subgroup G, CFSG.Open.IsComponentOf L ⊤ → ∃ a : ℕ, 1 ≤ a ∧
@@ -167,12 +156,6 @@ theorem map_conj_mul_mulAut (M : Subgroup (MulAut V)) (x y : MulAut V) :
       (M.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
   rw [Subgroup.map_map]
   congr 1
-
-omit [Finite V] in
-theorem map_conj_one_mulAut (M : Subgroup (MulAut V)) :
-    M.map (MulAut.conj (1 : MulAut V)).toMonoidHom = M := by
-  ext g
-  simp
 
 theorem exists_diag_of_isCompOf {H M R : Subgroup (MulAut V)} (hM : IsCompOf H M)
     (hMZ : M ⊓ Subgroup.centralizer (M : Set (MulAut V)) = ⊥) (hRH : R ≤ H)
@@ -501,7 +484,7 @@ theorem two_mul_rk_le_rkIdx_of_centralizes (hV : ∀ v : V, v ^ 2 = 1)
     simpa [mul_assoc] using this
   have hxA : ¬ X ≤ Subgroup.centralizer (A : Set (MulAut V)) := by
     intro hle
-    obtain ⟨m, hm, hmA⟩ := IsConcreteLE.not_le_iff_exists.mp hMA
+    obtain ⟨m, hm, hmA⟩ := not_le_iff_exists_mem_notMem.mp hMA
     obtain ⟨b, hb, hbm⟩ : ∃ b ∈ A, b * m ≠ m * b := by
       by_contra hall
       push Not at hall
@@ -667,7 +650,7 @@ theorem two_mul_rk_le_rkIdx_of_inner (hV : ∀ v : V, v ^ 2 = 1)
   have hprime := two_mul_le_mRel_of_orderOf_two hV hℓ hℓ2 hord hyo hay ha₀W hyW hnt
   have hmono : mRel (fixV (Subgroup.zpowers a₀)) (fixV C) ≤ mRel (fixV A) (fixV C) := by
     unfold mRel
-    exact padicValNat_two_le_of_dvd (relIndex_ne_zero_of_finite _ _)
+    exact padicValNat_two_le_of_dvd (relIndex_ne_zero_of_finite' _ _)
       (Subgroup.relIndex_dvd_of_le_left (fixV C)
         (B1.fixV_le_fixV (Subgroup.zpowers_le.mpr ha₀A)))
   have hsplit := codimOn_eq_add hCA (⊤ : Subgroup V)
@@ -703,7 +686,7 @@ theorem two_mul_rk_le_rkIdx_of_szComponents
       obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' ℓ hdvd
       exact two_mul_rk_le_rkIdx_of_centralizes hV hS3 hAH hA hM hMZ hNC hMA x.2 hℓ hℓ2
         (by rw [Subgroup.orderOf_coe, hx]) hIH
-    · obtain ⟨a₀, ⟨ha₀A, ha₀N⟩, ha₀C⟩ := IsConcreteLE.not_le_iff_exists.mp hNC
+    · obtain ⟨a₀, ⟨ha₀A, ha₀N⟩, ha₀C⟩ := not_le_iff_exists_mem_notMem.mp hNC
       exact two_mul_rk_le_rkIdx_of_inner hV hAH hA hM hMZ ha hK e ha₀A ha₀N ha₀C hIH
   · have hAF : A ≤ Subgroup.normalizer (fittingOf H : Set (MulAut V)) := by
       intro a ha

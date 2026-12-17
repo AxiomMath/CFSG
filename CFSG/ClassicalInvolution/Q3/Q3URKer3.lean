@@ -63,7 +63,7 @@ theorem ShapeUDict.kerInvolutionFree_three3 (hΩ : InClass3 Ω) (hex : ExactMemb
     have e : g⁻¹ * w' * g⁻¹⁻¹ = z := by rw [inv_inv, ← hww, hwg]; group
     exact e ▸ hw'.conj g⁻¹
   have hNz : conjSub g⁻¹ L' ∈ centralizingMembers Ω {z} :=
-    ⟨hNΩ, isSubnormal_le hNcl.subnormal⟩
+    ⟨hNΩ, Open.IsSubnormal.le hNcl.subnormal⟩
   have hNK : conjSub g⁻¹ L' = K :=
     eq_of_locImg_le_Q₀U3 (by omega) hΩ hex hK hz hP1 hO3 d hNz
       (locImg_self_le_Q₀U3 (by omega) hNΩ hNcl d)
@@ -72,7 +72,7 @@ theorem ShapeUDict.kerInvolutionFree_three3 (hΩ : InClass3 Ω) (hex : ExactMemb
   have hc : Commutes L L' := by
     refine commutes_of_commutes_locImg3 hΩ hex hP1 hO3 hL hL' ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes d.ψ
+    exact RouteD.commutes_map_hom d.ψ
       (commutes_LcU_of_disjoint h2 (nodePair_disjoint (by omega) (by omega) (by omega)))
   rw [hL'L] at hc
   exact not_commutes_self3 hw hc

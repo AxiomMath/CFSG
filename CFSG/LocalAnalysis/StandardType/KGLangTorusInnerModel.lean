@@ -7,58 +7,13 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGForms
 import CFSG.LocalAnalysis.StandardType.KGLangTorusModel
 import CFSG.LocalAnalysis.StandardType.KGLangTorusDatumOfModels
 import CFSG.LocalAnalysis.StandardType.KGLangLT5ExcGlue
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.RankThree.PerfectCover CFSG.HardMathSupport.C14Exc
-
-private theorem kgLangInnerAux_isElemAbelian_of_le {p : ℕ} {G : Type*} [Group G]
-    {A B : Subgroup G} (hB : IsElemAbelian p B) (hAB : A ≤ B) : IsElemAbelian p A := by
-  refine ⟨?_, ?_⟩
-  · refine isMulCommutative_iff.mpr fun a b => Subtype.ext ?_
-    show (a : G) * b = (b : G) * a
-    let : IsMulCommutative B := hB.1
-    exact congrArg Subtype.val (mul_comm' (⟨a, hAB a.2⟩ : B) (⟨b, hAB b.2⟩ : B))
-  · intro x hx
-    exact hB.2 x (hAB hx)
-
-private theorem kgLangInnerAux_isElemAbelian_map {p : ℕ} {G N : Type*} [Group G] [Group N]
-    (f : G →* N) {A : Subgroup G} (hA : IsElemAbelian p A) :
-    IsElemAbelian p (Subgroup.map f A) := by
-  refine ⟨?_, ?_⟩
-  · refine isMulCommutative_iff.mpr fun a b => Subtype.ext ?_
-    obtain ⟨a', ha', haeq⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨b', hb', hbeq⟩ := Subgroup.mem_map.mp b.2
-    change (a : N) * (b : N) = (b : N) * (a : N)
-    rw [← haeq, ← hbeq, ← map_mul, ← map_mul]
-    let : IsMulCommutative A := hA.1
-    exact congrArg f (congrArg Subtype.val (mul_comm' (⟨a', ha'⟩ : A) (⟨b', hb'⟩ : A)))
-  · intro x hx
-    obtain ⟨x', hx', hxeq⟩ := Subgroup.mem_map.mp hx
-    rw [← hxeq, ← map_pow, hA.2 x' hx', map_one]
-
-private theorem kgLangInnerAux_conj_mul_apply {R : Type*} [Group R] (u : MulAut R) (r : R) :
-    MulAut.conj (u r) = u * MulAut.conj r * u⁻¹ := by
-  ext x
-  simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-private theorem kgLangInnerAux_conj_injective {R : Type*} [Group R]
-    (hcenter : Subgroup.center R = ⊥) : Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  rw [eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hxcenter : x ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun f : MulAut R => f g) hx
-    rw [MulAut.conj_apply, MulAut.one_apply] at h
-    calc g * x = (x * g * x⁻¹) * x := by rw [h]
-      _ = x * g := by group
-  exact Subgroup.mem_bot.mp (hcenter ▸ hxcenter)
 
 private theorem kgLangInnerAux_eq_of_conj {R G : Type*} [Group R] [Group G]
     (ι : R →* G) (hG5 : ∀ g : G, (∀ r, g * ι r = ι r * g) → g = 1)
@@ -103,7 +58,7 @@ theorem kgLangTorusMPart_of_inner {p : ℕ} (hp : p.Prime) {R : Type} [Group R] 
     · exact h
     · exact absurd (Subgroup.center_eq_top_iff.mp h) hcommR
   have hconj_inj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    kgLangInnerAux_conj_injective hcenterR
+    conj_injective_of_center_bot hcenterR
   let ι : R →* ↥J :=
     { toFun := fun r => ⟨MulAut.conj r, (hJmem _).mpr (hinn r)⟩
       map_one' := Subtype.ext (map_one MulAut.conj)
@@ -148,12 +103,12 @@ theorem kgLangTorusMPart_of_inner {p : ℕ} (hp : p.Prime) {R : Type} [Group R] 
     rw [hβ]
     change MulAut.conj (ᾱ₀ r) = MulAut.conj ᾱ₀ (ι r)
     rw [MulAut.conj_apply]
-    exact kgLangInnerAux_conj_mul_apply ᾱ₀ r
+    exact conj_apply_eq ᾱ₀ r
   let A₀ : Subgroup (MulAut (HopfCover R)) :=
     A ⊓ Subgroup.comap (kgInducedAut _θ) J
   have hA₀elem : IsElemAbelian p A₀ := kgLangInnerAux_isElemAbelian_of_le hA inf_le_left
   let Ā : Subgroup (MulAut R) := Subgroup.map (kgInducedAut _θ) A₀
-  have hĀelem : IsElemAbelian p Ā := kgLangInnerAux_isElemAbelian_map (kgInducedAut _θ) hA₀elem
+  have hĀelem : IsElemAbelian p Ā := ggIE_isElemAbelian_map (kgInducedAut _θ) hA₀elem
   have hĀJ : Ā ≤ J := by
     rintro a ⟨α, hα, rfl⟩
     exact hα.2
@@ -194,7 +149,7 @@ theorem kgLangTorusMPart_of_inner {p : ℕ} (hp : p.Prime) {R : Type} [Group R] 
         intro y
         rw [kgLangInnerAux_endPow_succ, ih y, hF₁_conj, ← kgLangInnerAux_endPow_succ]
   let E' : Subgroup (MulAut R) := Subgroup.map G₁inv Ā
-  have hE'elem : IsElemAbelian p E' := kgLangInnerAux_isElemAbelian_map G₁inv hĀelem
+  have hE'elem : IsElemAbelian p E' := ggIE_isElemAbelian_map G₁inv hĀelem
   have hE'J : E' ≤ J := by
     rintro x ⟨a, ha, rfl⟩
     change MulAut.conj u'⁻¹ a ∈ J
@@ -256,7 +211,7 @@ theorem kgLangTorusMPart_of_inner {p : ℕ} (hp : p.Prime) {R : Type} [Group R] 
     refine ⟨⟨u, hu⟩, fun r => ?_⟩
     apply Subtype.ext
     show MulAut.conj (u r) = u * (ι r : MulAut R) * u⁻¹
-    exact kgLangInnerAux_conj_mul_apply u r
+    exact conj_apply_eq u r
   have hG5 : ∀ g : ↥J, (∀ r, g * ι r = ι r * g) → g = 1 := by
     intro g hg
     have hfix : ∀ r, (g : MulAut R) r = r := by
@@ -265,7 +220,7 @@ theorem kgLangTorusMPart_of_inner {p : ℕ} (hp : p.Prime) {R : Type} [Group R] 
         have := congrArg Subtype.val (hg r)
         simpa [ι] using this
       have h1 : MulAut.conj ((g : MulAut R) r) = MulAut.conj r := by
-        rw [kgLangInnerAux_conj_mul_apply]
+        rw [conj_apply_eq]
         rw [hcommg, mul_assoc, mul_inv_cancel, mul_one]
       exact hconj_inj h1
     apply Subtype.ext
@@ -279,7 +234,7 @@ theorem kgLangTorusMPart_of_inner {p : ℕ} (hp : p.Prime) {R : Type} [Group R] 
       apply Subtype.ext
       show MulAut.conj (kgInducedAut _θ α r) =
         kgInducedAut _θ α * (ι r : MulAut R) * (kgInducedAut _θ α)⁻¹
-      exact kgLangInnerAux_conj_mul_apply (kgInducedAut _θ α) r)
+      exact conj_apply_eq (kgInducedAut _θ α) r)
   let N : Subgroup ↥J := N₀.subgroupOf J
   have hNab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := by
     intro a ha b hb

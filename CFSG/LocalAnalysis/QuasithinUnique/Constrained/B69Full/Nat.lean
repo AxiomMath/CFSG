@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3zBlocks
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -132,7 +133,7 @@ theorem nonempty_mulEquiv_sl2_of_binaryNatural {H : Subgroup (MulAut V)} {U Z : 
     intro γ hγ
     obtain ⟨A, rfl⟩ := (specialLinearGroupEquivStatedSL 2 K).surjective γ
     have hA : A = 1 := by
-      refine CFSG.Quasithin.Ch3z.sl2_eq_one_of_mulVec A (fun w => ?_)
+      refine sl2_eq_one_of_mulVec A (fun w => ?_)
       have hw := key _ hγ w
       rw [specialLinearGroupEquivStatedSL_coe] at hw
       exact hw

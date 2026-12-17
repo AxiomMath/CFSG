@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFivePha
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrLin
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossOutBase
 import CFSG.RankThree.PartTwo.KFacts.K72L3Group
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_abelian_of_congr_conjNormal_mem {X : Type} [Group X] [Finite X]
       (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K))
   have hinj : Function.Injective Ψ :=
     (MulAut.congr e).injective.comp
-      (CFSG.LocalAnalysis.RankFourTheoremC.conjNormal_injective L hcen)
+      (conjNormal_injective_of_centralizer_eq_bot L hcen)
   have hΨy : ∀ y : ↥L, Ψ ((y : ↥L) : X) = MulAut.conj (e y) := by
     intro y
     rw [hΨ, MonoidHom.comp_apply, MulAut.conjNormal_val, MulEquiv.coe_toMonoidHom]
@@ -184,7 +185,7 @@ theorem exists_abelian_of_projectiveSL {X : Type} [Group X] [Finite X]
     exact hmem a ha
   have hinjΨ₁ : Function.Injective Ψ₁ := by
     intro x y hxy
-    exact CFSG.LocalAnalysis.RankFourTheoremC.conjNormal_injective L hcen
+    exact conjNormal_injective_of_centralizer_eq_bot L hcen
       ((MulAut.congr e₁).injective hxy)
   have hEo : Odd (Nat.card (A.map Ψ₁)) := by
     rw [Subgroup.card_map_of_injective hinjΨ₁]

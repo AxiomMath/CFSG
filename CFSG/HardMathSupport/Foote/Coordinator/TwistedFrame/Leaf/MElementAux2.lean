@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.MElementAux1
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.CoordProd
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -47,18 +48,18 @@ theorem exists_M_of_Uneg_conj {X₁ X₂ H : Subgroup (ModGL τ K)} (hb : TwBasi
     rw [hv, conjSub_mul]
   have hB'H : conjSub v (Heis.Uneg τ K) ≤ H := by
     rw [hB'eq]
-    exact conjSub_le_of_mem_of_le (inv_mem (hXH hsX)) hBH
+    exact EqTopAux.conjSub_le_of_mem_of_le' (inv_mem (hXH hsX)) hBH
   have hm0 : m ≠ 0 := by
     intro h0
     apply hBX
     have hvU : v ∈ Uθ τ K := (hs.eq_zero_iff v hvQ).1 (by rw [hvc, h0])
     have hB'X : conjSub v (Heis.Uneg τ K) ≤ X₁ ⊔ X₂ :=
-      conjSub_le_of_mem_of_le (hUθX hvU) hUnegX
+      EqTopAux.conjSub_le_of_mem_of_le' (hUθX hvU) hUnegX
     have e : conjSub q (Heis.Uneg τ K) = conjSub s (conjSub v (Heis.Uneg τ K)) := by
       rw [hB'eq]
       exact (conjSub_conjSub_inv s _).symm
     rw [e]
-    exact conjSub_le_of_mem_of_le hsX hB'X
+    exact EqTopAux.conjSub_le_of_mem_of_le' hsX hB'X
   obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one_of_three_le h3
   obtain ⟨h, hhS, -, hh⟩ := exists_scalarTorus τ K hc0
   have hhX₁ : h ∈ X₁ := sup_le hb.Uθ_le hb.Uneg_le hhS
@@ -188,7 +189,7 @@ theorem exists_M_of_special {X₁ X₂ H : Subgroup (ModGL τ K)} (hb : TwBasic 
       have hxX : x ∈ X₁ ⊔ X₂ := Subgroup.mem_sup_left hxX₁
       have hxH : x⁻¹ ∈ H := inv_mem (hXH hxX)
       refine exists_M_of_le_Qθ (B := conjSub x⁻¹ (conjSub p (rootSubgroup τ K β))) hco
-        (conjSub_le_of_mem_of_le hxH hBH) ?_ ?_
+        (EqTopAux.conjSub_le_of_mem_of_le' hxH hBH) ?_ ?_
       · rw [hB''eq]
         exact conjSub_le_Qθ hyn (rootSubgroup_le_Qθ_of_mem_Deg1 hD1)
       · intro hle
@@ -197,7 +198,7 @@ theorem exists_M_of_special {X₁ X₂ H : Subgroup (ModGL τ K)} (hb : TwBasic 
             conjSub x (conjSub x⁻¹ (conjSub p (rootSubgroup τ K β))) :=
           (conjSub_conjSub_inv x _).symm
         rw [e]
-        exact conjSub_le_of_mem_of_le hxX hle
+        exact EqTopAux.conjSub_le_of_mem_of_le' hxX hle
 
 theorem core_commute {X₁ X₂ H : Subgroup (ModGL τ K)} (hb : TwBasic X₁ X₂)
     (hco : TwCoords X₁ X₂) (hp : TwPure X₁ X₂) (h3 : 3 ≤ Nat.card K)
@@ -211,7 +212,7 @@ theorem core_commute {X₁ X₂ H : Subgroup (ModGL τ K)} (hb : TwBasic X₁ X�
   obtain ⟨p, hpP, β, hβ, hw, hnf⟩ := exists_normalForm τ K (hHG hgH)
   have hBH : conjSub p (rootSubgroup τ K β) ≤ H := by
     rw [← hnf]
-    exact conjSub_le_of_mem_of_le hgH hUθH
+    exact EqTopAux.conjSub_le_of_mem_of_le' hgH hUθH
   rw [hnf] at hgX ⊢
   have noM : ¬ ∃ m ∈ H, m ∈ Qθ τ K ∧ heisCoord τ K m ∉ VS (X₁ ⊔ X₂) := by
     rintro ⟨m, hm, hmQ, hmS⟩

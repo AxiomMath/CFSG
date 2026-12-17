@@ -46,22 +46,22 @@ theorem memTab_iff {L : List Table} {T : Table} {g : Equiv.Perm (Fin n)}
   constructor
   · rintro ⟨S, hS, he⟩
     obtain ⟨s, hs⟩ := hL S hS
-    exact ⟨S, hS, s, hs, (tblEq_iff_eq hs hT).1 he⟩
+    exact ⟨S, hS, s, hs, (KS.Tbl.tblEq_iff_eq hs hT).1 he⟩
   · rintro ⟨S, hS, s, hs, rfl⟩
-    exact ⟨S, hS, (tblEq_iff_eq hs hT).2 rfl⟩
+    exact ⟨S, hS, (KS.Tbl.tblEq_iff_eq hs hT).2 rfl⟩
 
 theorem commIn_iff (hn : n < 2 ^ 32) {cT a b : Table} {c x y : Equiv.Perm (Fin n)}
     (hc : Rep n cT c) (ha : Rep n a x) (hb : Rep n b y) :
     commIn n cT a b = true ↔ ⁅x, y⁆ = 1 ∨ ⁅x, y⁆ = c := by
   have h := rep_commutatorT hn ha hb
   unfold commIn
-  rw [Bool.or_eq_true, tblEq_iff_eq h (Rep.idT hn), tblEq_iff_eq h hc]
+  rw [Bool.or_eq_true, KS.Tbl.tblEq_iff_eq h (Rep.idT hn), KS.Tbl.tblEq_iff_eq h hc]
 
 theorem sqIn_iff (hn : n < 2 ^ 32) {cT a : Table} {c x : Equiv.Perm (Fin n)}
     (hc : Rep n cT c) (ha : Rep n a x) : sqIn n cT a = true ↔ x * x = 1 ∨ x * x = c := by
   have h := ha.compT ha
   unfold sqIn
-  rw [Bool.or_eq_true, tblEq_iff_eq h (Rep.idT hn), tblEq_iff_eq h hc]
+  rw [Bool.or_eq_true, KS.Tbl.tblEq_iff_eq h (Rep.idT hn), KS.Tbl.tblEq_iff_eq h hc]
 
 end Rep
 
@@ -80,10 +80,10 @@ theorem mem_iff (h : EnumSpec n gens L) {T : Table} {g : Equiv.Perm (Fin n)} (hT
   constructor
   · intro hg
     obtain ⟨T', hT', hrep⟩ := h.cover_mem hg
-    exact ⟨T', hT', (tblEq_iff_eq hrep hT).2 rfl⟩
+    exact ⟨T', hT', (KS.Tbl.tblEq_iff_eq hrep hT).2 rfl⟩
   · rintro ⟨T', hT', he⟩
     obtain ⟨hrep, hmem⟩ := h.rep_mem hT'
-    have := (tblEq_iff_eq hrep hT).1 he
+    have := (KS.Tbl.tblEq_iff_eq hrep hT).1 he
     rw [← this]
     exact hmem
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
 import CFSG.RankThree.PartTwo.Census.Criteria
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -30,7 +32,7 @@ theorem pRank_three_specialLinearGroup (hk : Nat.card k = 4) :
   have : Finite (Matrix.SpecialLinearGroup (Fin 3) k) :=
     Nat.finite_of_card_ne_zero (by rw [card_specialLinearGroup hk]; norm_num)
   obtain ⟨u, hu⟩ := exists_units_ne_one hk
-  have h3 := LinearThreeFourOuter.units_pow_three hk u
+  have h3 := units_pow_three_of_card_four hk u
   have hx3 : hSL u ^ 3 = 1 := by
     rw [hSL, ← map_pow]
     have : ((u, 1) : kˣ × kˣ) ^ 3 = 1 := Prod.ext h3 (one_pow 3)
@@ -128,7 +130,7 @@ theorem localRank_three_specialLinearGroup {k : Type} [Field k] [Finite k]
       exact Prod.ext (Units.ext e0) (Units.ext e1)
     have hEc : Nat.card E = 3 ^ 2 := by
       rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod,
-        LinearThreeFourOuter.card_units_eq_three hk]
+        nat_card_units_of_card_four hk]
       norm_num
     have hE : CFSG.Assembly.IsElemAbelian 3 E := by
       refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
@@ -138,8 +140,8 @@ theorem localRank_three_specialLinearGroup {k : Type} [Field k] [Finite k]
         rw [← hp, ← hq, ← map_mul, ← map_mul, mul_comm]
       · rintro _ ⟨p, rfl⟩
         rw [← map_pow]
-        have : p ^ 3 = 1 := Prod.ext (LinearThreeFourOuter.units_pow_three hk _)
-          (LinearThreeFourOuter.units_pow_three hk _)
+        have : p ^ 3 = 1 := Prod.ext (units_pow_three_of_card_four hk _)
+          (units_pow_three_of_card_four hk _)
         rw [this, map_one]
     have hconjW : ∀ p : kˣ × kˣ, ∀ w ∈ W, dHom p * w * (dHom p)⁻¹ ∈ W := by
       rintro p _ ⟨c, rfl⟩

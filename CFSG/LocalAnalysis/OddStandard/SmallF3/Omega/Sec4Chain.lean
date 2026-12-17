@@ -11,15 +11,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
 
-private theorem commutatorElement_mul_center {x x' z z' : G}
-    (hz : z ∈ Subgroup.center G) (hz' : z' ∈ Subgroup.center G) :
-    ⁅x * z, x' * z'⁆ = ⁅x, x'⁆ := by
-  have hz_comm : ∀ g : G, Commute z g := fun g => (Subgroup.mem_center_iff.mp hz g).symm
-  have hz'_comm : ∀ g : G, Commute z' g := fun g => (Subgroup.mem_center_iff.mp hz' g).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, (hz_comm (x' * z')).commutator_eq,
-    commutatorElement_mul_right_eq_mul_conj, (hz'_comm x).symm.commutator_eq]
-  group
-
 private theorem nonempty_equiv_ctrQ_map {G' : Type} [Group G'] (K : Subgroup G) (f : G →* G')
     (hf : Function.Injective f) :
     Nonempty (K ⧸ Subgroup.center ↥K ≃* (K.map f) ⧸ Subgroup.center ↥(K.map f)) := by
@@ -144,7 +135,7 @@ theorem eq_of_le_of_ctrQ_eq [Finite G] {X Y : Subgroup G} (hY : IsQuasisimple Y)
       exact hb
     obtain ⟨a₁, ha₁, z₁, hz₁, rfl⟩ := Set.mem_mul.mp ha'
     obtain ⟨a₂, ha₂, z₂, hz₂, rfl⟩ := Set.mem_mul.mp hb'
-    rw [commutatorElement_mul_center hz₁ hz₂]
+    rw [sd_commutator_mul_central hz₁ hz₂]
     exact (X.subgroupOf Y).mul_mem
       ((X.subgroupOf Y).mul_mem
         ((X.subgroupOf Y).mul_mem ha₁ ha₂) ((X.subgroupOf Y).inv_mem ha₁))

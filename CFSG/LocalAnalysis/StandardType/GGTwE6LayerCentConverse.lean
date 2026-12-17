@@ -17,7 +17,7 @@ theorem layerCentre_of_isSubCoreFamily {S : Type*} [Group S] {H : Subgroup S} {�
     refine le_antisymm (sSup_le fun K hK => ?_) (iSup_le fun c => le_sSup ?_)
     · have hq : CFSG.IsQuasisimple K :=
         (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).1 hK.2.2
-      have hp := LayerFacts.ggCommutator_eq_of_isQuasisimple hq
+      have hp := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
       exact (LayerFacts.ggDer_of_perfect hp k).symm.le.trans
         ((LayerFacts.ggDer_mono hK.1 k).trans hk)
     · exact ⟨hle c, CFSG.Assembly.isSubnormal_iff_open.1 (hsub c),

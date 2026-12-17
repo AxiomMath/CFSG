@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc5BlockAux
 public import CFSG.Quasithin.EmptyFaithful.SBd3Transport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_sylow_of_borel_image {L B : Subgroup X} (hBL : B ≤ L) (ψ : ↥
     rw [e] at this
     exact this.symm
   refine ⟨P''.map L.subtype, ?_, ?_⟩
-  · have h1 := (SBd3T.isSylowTwoOf_map_iff L.subtype L.subtype_injective P'' ⊤).2 hP''S
+  · have h1 := (A38c5.isSylowTwoOf_map_iff L.subtype L.subtype_injective P'' ⊤).2 hP''S
     rwa [Subgroup.map_top, Subgroup.range_subtype] at h1
   · ext x
     rw [Subgroup.mem_inf]

@@ -22,6 +22,7 @@ public import CFSG.GH74.GLS.C3.Layer2.L5C0Inputs
 public import CFSG.GH74.GLS.C3.Layer2.L5C5a
 public import CFSG.GH74.GLS.C3.Layer2.L5C0Base
 public import CFSG.GH74.GLS.C3.Layer2.L5C5bInputs
+import CFSG.Mathlib.Data.List.Basic
 
 @[expose] public section
 
@@ -33,7 +34,7 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
 theorem getD_lt_of_all {l : List Nat} (h : l.all (fun n => decide (n < 128)) = true) (k : Nat) :
     l.getD k 0 < 128 := by
   by_cases hk : k < l.length
-  · rw [getD_of_lt hk]
+  · rw [pcy_getD_eq_getElem hk]
     exact of_decide_eq_true ((List.all_eq_true.1 h) _ (List.getElem_mem hk))
   · rw [getD_of_ge (Nat.le_of_not_lt hk)]
     norm_num

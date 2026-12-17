@@ -4,32 +4,14 @@ public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique B6
-
-theorem isElementaryAbelian_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.IsElementaryAbelian p A) : CFSG.IsElementaryAbelian p B :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e h
-
-theorem isPOnePlusTwo_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : IsPOnePlusTwo p A) : IsPOnePlusTwo p B := by
-  obtain ⟨hex, hcard, hpow⟩ := h
-  have hc : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B :=
-    Subgroup.map_center_eq e
-  let f : A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B :=
-    QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e hc
-  refine ⟨⟨?_, ?_, ?_⟩, by rw [← Nat.card_congr e.toEquiv]; exact hcard, fun b => ?_⟩
-  · rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
-    exact hex.center_order_p
-  · exact isElementaryAbelian_of_mulEquiv f hex.quotient_elementary_abelian
-  · have := hex.quotient_nontrivial
-    exact f.toEquiv.nontrivial_congr.mp this
-  · obtain ⟨a, rfl⟩ := e.surjective b
-    rw [← map_pow, hpow, map_one]
 
 namespace E2
 
@@ -151,7 +133,7 @@ theorem E2_1 {X : Type*} [Group X] [Finite X] {T M : Subgroup X}
     rcases hR with hM | hex
     · obtain ⟨t, htM, htQ⟩ := Set.not_subset.mp hM
       have hTM : IsSylowTwoOf T M := isSylowTwoOf_mono h.isSylow h.le le_top
-      refine ⟨t, pCoreOf_two_le_of_isSylowTwoOf hTM htM, fun j hj => ?_, htQ⟩
+      refine ⟨t, pCoreOf_le_of_isSylowTwoOf hTM htM, fun j hj => ?_, htQ⟩
       have hjM : j ∈ M := kerIn_le hj
       have hJn : J.Normal := inferInstance
       have hle : pCoreOf 2 M ⊓ J ≤ pCoreOf 2 J := by

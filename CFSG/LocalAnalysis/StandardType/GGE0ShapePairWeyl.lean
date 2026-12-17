@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE0ShapeDefs
 public import CFSG.LocalAnalysis.StandardType.GGE0ShapeCheckSound
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeSc
 public import CFSG.RankThree.Chevalley.SteinbergBID4A2CharStab
+import CFSG.Mathlib.Data.Set.Operations
 
 public section
 
@@ -18,11 +19,6 @@ private noncomputable def rootDiagUnitHom (τ : Tag) (K : Type) [Field K] :
   toFun := rootDiagUnit τ
   map_one' := rootDiagUnit_one
   map_mul' a b := rootDiagUnit_mul a b
-
-private theorem rootChar_single {τ : Tag} {K : Type} [Field K]
-    (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) : rootChar a (Pi.single i 1) = a i := by
-  have h := rootChar_nsmul_single a i 1
-  rwa [one_smul, pow_one] at h
 
 private theorem rootChar_zsmul_single {τ : Tag} {K : Type} [Field K]
     (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) (k : ℤ) :
@@ -59,9 +55,9 @@ private theorem rootChar_eq_pow_of_ker_eq {τ : Tag} {K : Type} [Field K]
     ∃ c : ℤ, ∀ i, b i = (a i) ^ c := by
   by_cases hall : ∀ i, a i = 1
   · refine ⟨0, fun i => ?_⟩
-    have h1 : rootChar a (Pi.single i 1) = 1 := by rw [rootChar_single, hall i]
+    have h1 : rootChar a (Pi.single i 1) = 1 := by rw [RankThree.PartOne.KE.CTTorus.rootChar_single, hall i]
     have h2 : rootChar b (Pi.single i 1) = 1 := (hker _).1 h1
-    rw [rootChar_single] at h2
+    rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h2
     rw [hall i, h2, zpow_zero]
   · push Not at hall
     obtain ⟨i0, hi0⟩ := hall
@@ -78,10 +74,10 @@ private theorem rootChar_eq_pow_of_ker_eq {τ : Tag} {K : Type} [Field K]
       · exact ⟨1, by rw [h, zpow_one]⟩
       · exact ⟨2, by rw [h, zpow_ofNat]⟩
     have hv : rootChar a (Pi.single i 1 - m • (Pi.single i0 1 : Fin τ.rank → ℤ)) = 1 := by
-      rw [rootChar_sub, rootChar_single, rootChar_zsmul_single, hm, mul_inv_cancel]
+      rw [rootChar_sub, RankThree.PartOne.KE.CTTorus.rootChar_single, rootChar_zsmul_single, hm, mul_inv_cancel]
     have hv' : rootChar b (Pi.single i 1 - m • (Pi.single i0 1 : Fin τ.rank → ℤ)) = 1 :=
       (hker _).1 hv
-    rw [rootChar_sub, rootChar_single, rootChar_zsmul_single, hc] at hv'
+    rw [rootChar_sub, RankThree.PartOne.KE.CTTorus.rootChar_single, rootChar_zsmul_single, hc] at hv'
     have hbi : b i = ((a i0) ^ c) ^ m := by rwa [mul_inv_eq_one] at hv'
     rw [hbi, hm, ← zpow_mul, ← zpow_mul, mul_comm c m]
 
@@ -124,7 +120,7 @@ private theorem eq_one_of_triChar_zero {τ : Tag} {K : Type} [Field K]
     have h'' := (hb (Multiplicative.ofAdd (Pi.single j 1))).2 h'
     change rootChar a (Pi.single j 1) = 1 at h''
     exact h''
-  rw [← rootChar_single a j]
+  rw [← RankThree.PartOne.KE.CTTorus.rootChar_single a j]
   simpa using h
 
 private theorem familyKernel_eq_pair {L : Type} [Field L]
@@ -139,34 +135,15 @@ private theorem familyKernel_eq_pair {L : Type} [Field L]
   · exact triPairing_eq_zero_of_rootCharHom3 (hb 0) γ
   · exact triPairing_eq_zero_of_rootCharHom3 (hb 1) γ
 
-private theorem familyKernel_unit_eq_rootCharKernel {L : Type} [Field L]
-    (a : Fin Tag.E6.rank → Lˣ) :
-    familyKernel (fun _ : Unit => a) = rootCharKernel a := by
-  ext γ
-  simp only [familyKernel, rootCharKernel, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨hroot, hf⟩; exact ⟨hroot, hf ()⟩
-  · rintro ⟨hroot, hf⟩; exact ⟨hroot, fun _ => hf⟩
-
 private theorem closure_rootReflection_familyKernel_unit {L : Type} [Field L]
     (a : Fin Tag.E6.rank → Lˣ) :
     Subgroup.closure {s | ∃ α ∈ familyKernel (fun _ : Unit => a), s = rootReflection α} =
       Subgroup.closure ((fun α => rootReflection α) '' rootCharKernel a) := by
-  rw [familyKernel_unit_eq_rootCharKernel a]
+  rw [LieType.SeitzGeneration.ExcWideThree.HeisA.familyKernel_unit a]
   congr 1
   ext s
   simp only [Set.mem_ofPred_eq, Set.mem_image]
   exact ⟨fun ⟨α, hα, hs⟩ => ⟨α, hα, hs.symm⟩, fun ⟨α, hα, hs⟩ => ⟨α, hα, hs.symm⟩⟩
-
-private theorem range_fin_two' {α : Type} (f : Fin 2 → α) : Set.range f = {f 0, f 1} := by
-  ext z
-  simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i <;> simp
-  · rintro (rfl | rfl)
-    · exact ⟨0, rfl⟩
-    · exact ⟨1, rfl⟩
 
 private theorem not_card_nine_of_le_zpowers {G : Type} [Group G] {f : Fin 2 → G} {x : G}
     (hx : x ∈ Subgroup.closure (Set.range f))
@@ -220,7 +197,7 @@ theorem pairWeylGood_of_large_kernel
         change rootDiagUnit .E6 (a 1) = 1
         rw [ha1, rootDiagUnit_one]
       have hle : Subgroup.closure (Set.range f) ≤ Subgroup.zpowers (f 0) := by
-        rw [range_fin_two']
+        rw [set_range_fin_two]
         refine (Subgroup.closure_le _).2 ?_
         rintro z (rfl | rfl)
         · exact Subgroup.mem_zpowers (f 0)
@@ -240,7 +217,7 @@ theorem pairWeylGood_of_large_kernel
           change rootDiagUnit .E6 (a 0) = 1
           rw [ha0, rootDiagUnit_one]
         have hle : Subgroup.closure (Set.range f) ≤ Subgroup.zpowers (f 1) := by
-          rw [range_fin_two']
+          rw [set_range_fin_two]
           refine (Subgroup.closure_le _).2 ?_
           rintro z (rfl | rfl)
           · rw [hf0]; exact Subgroup.mem_zpowers_iff.2 ⟨0, by simp⟩
@@ -275,7 +252,7 @@ theorem pairWeylGood_of_large_kernel
           change rootDiagUnitHom .E6 L (a 1) = (rootDiagUnitHom .E6 L (a 0)) ^ c
           rw [ha1, ← map_zpow (rootDiagUnitHom .E6 L)]
         have hle : Subgroup.closure (Set.range f) ≤ Subgroup.zpowers (f 0) := by
-          rw [range_fin_two']
+          rw [set_range_fin_two]
           refine (Subgroup.closure_le _).2 ?_
           rintro z (rfl | rfl)
           · exact Subgroup.mem_zpowers (f 0)

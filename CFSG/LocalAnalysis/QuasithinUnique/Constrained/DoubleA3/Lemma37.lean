@@ -7,11 +7,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Claim1Asse
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma35
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CharTwoTools
 import Mathlib.Tactic.Group
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.GammaLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -140,7 +139,7 @@ theorem A3A3K.mixed_not_mem_conjClass
   have hinf : blockU L ⊓ blockU2 L s = ⊥ := hK.isA4.inf_eq_bot hK.isA4s hK.comm_elem
   rcases ha with haU | haUx
   ·
-    have hz : z₁ * z₂ ∈ blockU L ⊔ blockU2 L s := mul_mem (mem_sup_left hz₁U) (mem_sup_right hz₂U)
+    have hz : z₁ * z₂ ∈ blockU L ⊔ blockU2 L s := mul_mem (Subgroup.mem_sup_left hz₁U) (Subgroup.mem_sup_right hz₂U)
     have hzU : z₁ * z₂ ∉ blockU L := by
       intro h
       have h2 : z₂ ∈ blockU L := by
@@ -231,7 +230,7 @@ theorem lemma2_4_37_used_of_36
     rw [this, ← hg, h]
     group
   obtain ⟨a, ha, b, hb, hyab⟩ :=
-    exists_mul_of_mem_sup_of_commute hcomm (by rw [← hRsup]; exact hyR)
+    exists_mul_of_mem_sup_of_comm hcomm (by rw [← hRsup]; exact hyR)
   by_cases ha1 : a = 1
   · right
     rw [hyab, ha1, one_mul]

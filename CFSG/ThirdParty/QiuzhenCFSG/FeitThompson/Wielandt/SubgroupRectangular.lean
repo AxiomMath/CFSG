@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Dimension.Free
 public import Mathlib.LinearAlgebra.StdBasis
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.FixedPointProduct
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.HomocyclicLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 namespace CFSG
 end CFSG
@@ -215,47 +216,6 @@ public theorem finite_free_zmod_prime_pow_mul_p_ker_natCard
     _ = p ^ Module.finrank R M := by
       simp
 
-/-- The subgroup of `d`-th powers in a commutative group is characteristic. -/
-public theorem powMonoidHom_range_characteristic
-    {H : Type*} [CommGroup H] (d : Nat) :
-    ((powMonoidHom d : H →* H).range).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq]
-  intro e
-  ext x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    rcases MonoidHom.mem_range.mp hy with ⟨z, rfl⟩
-    exact MonoidHom.mem_range.mpr ⟨e z, by simp [powMonoidHom_apply]⟩
-  · intro hx
-    rcases MonoidHom.mem_range.mp hx with ⟨y, rfl⟩
-    refine Subgroup.mem_map.mpr ⟨(e.symm y) ^ d, ?_, ?_⟩
-    · exact MonoidHom.mem_range.mpr ⟨e.symm y, rfl⟩
-    · simp [powMonoidHom_apply]
-
-/-- The kernel of the `d`-th power map in a commutative group is
-characteristic. -/
-public theorem powMonoidHom_ker_characteristic
-    {H : Type*} [CommGroup H] (d : Nat) :
-    ((powMonoidHom d : H →* H).ker).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq]
-  intro e
-  ext x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    have hy' : y ^ d = 1 := by
-      simpa [powMonoidHom_apply] using hy
-    have hmap := congrArg e.toMonoidHom hy'
-    simpa [powMonoidHom_apply] using hmap
-  · intro hx
-    refine Subgroup.mem_map.mpr ⟨e.symm x, ?_, ?_⟩
-    · have hx' : x ^ d = 1 := by
-        simpa [powMonoidHom_apply] using hx
-      have hmap := congrArg e.symm.toMonoidHom hx'
-      simpa [powMonoidHom_apply] using hmap
-    · simp
-
 /-- Fixed-point subgroups transport through equivariant multiplicative
 equivalences. -/
 public noncomputable def fixedPointSubgroupMulEquiv
@@ -294,11 +254,11 @@ public noncomputable def fixedPointSubgroupPowQuotientKerEquivRange
     (p : ℕ) :
     let hker : IsInvariant A M ((powMonoidHom p : M →* M).ker) := by
       have : ((powMonoidHom p : M →* M).ker).Characteristic :=
-        powMonoidHom_ker_characteristic (H := M) p
+        power_kernel_characteristic (H := M) p
       exact isInvariant_of_characteristic ((powMonoidHom p : M →* M).ker)
     let hrange : IsInvariant A M ((powMonoidHom p : M →* M).range) := by
       have : ((powMonoidHom p : M →* M).range).Characteristic :=
-        powMonoidHom_range_characteristic (H := M) p
+        characteristic_range_powMonoidHom (H := M) p
       exact isInvariant_of_characteristic ((powMonoidHom p : M →* M).range)
     letI : IsInvariant A M ((powMonoidHom p : M →* M).ker) := hker
     letI : IsInvariant A M ((powMonoidHom p : M →* M).range) := hrange
@@ -312,9 +272,9 @@ public noncomputable def fixedPointSubgroupPowQuotientKerEquivRange
   classical
   let φ : M →* M := powMonoidHom p
   haveI : φ.ker.Characteristic := by
-    simpa [φ] using powMonoidHom_ker_characteristic (H := M) p
+    simpa [φ] using power_kernel_characteristic (H := M) p
   haveI : φ.range.Characteristic := by
-    simpa [φ] using powMonoidHom_range_characteristic (H := M) p
+    simpa [φ] using characteristic_range_powMonoidHom (H := M) p
   let hker : IsInvariant A M φ.ker :=
     isInvariant_of_characteristic φ.ker
   let hrange : IsInvariant A M φ.range :=
@@ -1376,8 +1336,8 @@ public noncomputable def
               (LinearMap.toMatrix' M.bottomRowMap)) x =
           Matrix.toLin' (1 : Matrix (C.leftIndex ⊕ C.rightIndex)
             (C.leftIndex ⊕ C.rightIndex) (ZMod (p ^ e))) x
-      rw [Matrix.toLin'_mul_apply]
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one, Matrix.mulVecLin_apply,
+        ← Matrix.mulVec_mulVec]
       rw [matrixOfBlockRows_toMatrix_mulVec, matrixOfBlockColumns_toMatrix_mulVec]
       simpa using M.inverse_blocks x
     bottom_right_identity := by
@@ -1391,9 +1351,9 @@ public noncomputable def
                 (L.toCommonMatrixLift.matrixLift (a : G)) *
             LinearMap.toMatrix' M.rightColumnMap) x =
           Matrix.toLin' (1 : Matrix C.rightIndex C.rightIndex (ZMod (p ^ e))) x
-      rw [Matrix.toLin'_mul_apply, Matrix.toLin'_mul_apply]
-      rw [Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix']
-      rw [M.bottom_right_identity a x]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
+        ← Matrix.mulVec_mulVec, LinearMap.toMatrix'_mulVec, LinearMap.toMatrix'_mulVec]
+      rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', M.bottom_right_identity a x]
       simp
     top_left_sum_zero := by
       rw [Matrix.ext_iff_mulVec]
@@ -1432,8 +1392,9 @@ public noncomputable def
                   (Matrix.reindex C.indexEquiv C.indexEquiv
                     (L.toCommonMatrixLift.matrixLift (a : G)))
                   (M.leftColumnMap x))
-          rw [Matrix.toLin'_mul_apply, Matrix.toLin'_mul_apply]
-          rw [Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix']
+          rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
+            ← Matrix.mulVec_mulVec, LinearMap.toMatrix'_mulVec, LinearMap.toMatrix'_mulVec]
+          rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply']
         _ = Matrix.mulVec 0 x := by
           rw [M.top_left_sum_zero x]
           simp }
@@ -1738,8 +1699,8 @@ public def
       Matrix.toLin'
           (Matrix.reindex P.coordinateSplit.indexEquiv P.coordinateSplit.indexEquiv
             (L.toCommonMatrixLift.matrixLift (a : G))) y = y
-    rw [Matrix.toLin'_reindex]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_reindex]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     simp only [HomocyclicFrattiniCoverLinearLift.toCommonMatrixLift,
       HomocyclicFrattiniCoverLinearLift.toHomocyclicCoverLinearLift,
       HomocyclicCoverLinearLift.toHomocyclicQuotientLinearLift,
@@ -1750,7 +1711,7 @@ public def
           (Module.End R (L.matrixIndex → R))ˣ) :
         Module.End R (L.matrixIndex → R)))
     have htoLin :
-        Matrix.toLin' (LinearMap.toMatrix' f) = f := Matrix.toLin'_toMatrix' f
+        Matrix.toLin' (LinearMap.toMatrix' f) = f := LinearMap.mulVecLin_toMatrix' f
     change
       (LinearEquiv.funCongrLeft R R P.coordinateSplit.indexEquiv.symm)
           ((Matrix.toLin' (LinearMap.toMatrix' f))
@@ -3252,8 +3213,8 @@ public def homocyclicFrattiniCoverSubgroupProductCoordinateCommutatorOrbitSumZer
                     (Module.End R (L.matrixIndex → R))ˣ) :
                   Module.End R (L.matrixIndex → R))
                   ((LinearEquiv.funCongrLeft R R P.coordinateSplit.indexEquiv) y))
-              rw [Matrix.toLin'_reindex]
-              simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+              rw [Matrix.toLin'_apply', Matrix.mulVecLin_reindex]
+              simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
               simp only [HomocyclicFrattiniCoverLinearLift.toCommonMatrixLift,
                 HomocyclicFrattiniCoverLinearLift.toHomocyclicCoverLinearLift,
                 HomocyclicCoverLinearLift.toHomocyclicQuotientLinearLift,
@@ -3264,7 +3225,7 @@ public def homocyclicFrattiniCoverSubgroupProductCoordinateCommutatorOrbitSumZer
                     (Module.End R (L.matrixIndex → R))ˣ) :
                   Module.End R (L.matrixIndex → R)))
               have htoLin : Matrix.toLin' (LinearMap.toMatrix' f) = f :=
-                Matrix.toLin'_toMatrix' f
+                LinearMap.mulVecLin_toMatrix' f
               change
                 (LinearEquiv.funCongrLeft R R P.coordinateSplit.indexEquiv)
                   ((LinearEquiv.funCongrLeft R R P.coordinateSplit.indexEquiv.symm)
@@ -3682,7 +3643,8 @@ public noncomputable def
                 (L.toCommonMatrixLift.matrixLift (a : G)) *
             identityBlockRightColumn (R := R) (l := C.leftIndex) (r := C.rightIndex)) x =
           Matrix.toLin' (1 : Matrix C.rightIndex C.rightIndex R) x at hx
-      rw [Matrix.toLin'_mul_apply, Matrix.toLin'_mul_apply, Matrix.toLin'_one] at hx
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one, Matrix.mulVecLin_apply,
+        ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec] at hx
       simpa [rightColumnMap, bottomRowMap] using hx
     top_left_sum_zero := by
       intro x
@@ -3703,7 +3665,7 @@ public noncomputable def
                       (L.toCommonMatrixLift.matrixLift (a : G)) *
                   identityBlockLeftColumn (R := R) (l := C.leftIndex) (r := C.rightIndex))
               x := by
-              conv_rhs => rw [Matrix.toLin'_apply, Matrix.sum_mulVec]
+              conv_rhs => rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sum_mulVec]
               apply Finset.sum_congr rfl
               intro a _ha
               change
@@ -3738,13 +3700,13 @@ public noncomputable def
                         (identityBlockLeftColumn (R := R) (l := C.leftIndex)
                           (r := C.rightIndex)) x) := by
                     exact
-                      (Matrix.toLin'_mul_apply
+                      Matrix.mulVec_mulVec
+                        (Matrix.toLin'
+                          (identityBlockLeftColumn (R := R) (l := C.leftIndex)
+                            (r := C.rightIndex)) x)
                         (identityBlockTopRow (R := R) (l := C.leftIndex) (r := C.rightIndex))
                         (Matrix.reindex C.indexEquiv C.indexEquiv
                           (L.toCommonMatrixLift.matrixLift (a : G)))
-                        (Matrix.toLin'
-                          (identityBlockLeftColumn (R := R) (l := C.leftIndex)
-                            (r := C.rightIndex)) x)).symm
                 _ =
                     Matrix.toLin'
                       ((identityBlockTopRow (R := R) (l := C.leftIndex) (r := C.rightIndex) *
@@ -3753,14 +3715,14 @@ public noncomputable def
                         identityBlockLeftColumn (R := R) (l := C.leftIndex)
                           (r := C.rightIndex)) x := by
                     exact
-                      (Matrix.toLin'_mul_apply
+                      Matrix.mulVec_mulVec x
                         (identityBlockTopRow (R := R) (l := C.leftIndex) (r := C.rightIndex) *
                           Matrix.reindex C.indexEquiv C.indexEquiv
                             (L.toCommonMatrixLift.matrixLift (a : G)))
                         (identityBlockLeftColumn (R := R) (l := C.leftIndex)
-                          (r := C.rightIndex)) x).symm
+                          (r := C.rightIndex))
         _ = 0 := by
-              rw [Matrix.toLin'_apply]
+              rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
               simpa using hx }
 
 

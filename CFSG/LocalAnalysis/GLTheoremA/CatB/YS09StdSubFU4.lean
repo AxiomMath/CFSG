@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.YS09StdSubF
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -250,9 +251,9 @@ theorem card_center_dvd_two_u4two (hGA : CFSG.Open.GriessAllModelsStatement) {G 
     (h : catalogIs (↥K ⧸ Subgroup.center ↥K) S9.isU4two) :
     Nat.card (Subgroup.center ↥K) ∣ 2 := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isU4two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
-  have hm := lieModel_twistedA' 3 q hv e
+  have hm := lieModel_twistedA_pp 3 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table hGA hK hm (a := 1) (b := 1) (c := 2) (d := 1)
     (by decide) (by decide) (by norm_num)

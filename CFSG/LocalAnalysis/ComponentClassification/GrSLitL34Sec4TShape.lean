@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4TShapeB
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSylowPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -47,7 +48,7 @@ theorem l34EndTShapeStep_of_local
   have hPJ : S ⊓ J ≤ J := inf_le_right
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   have hSP : ∀ s ∈ S, s ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) := fun s hs =>
-    inf_mem_normalizer (le_normalizer hs) (hSN hs)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hs) (hSN hs)
   have haa : a * a = 1 := by rw [← pow_two, ← ha2, pow_orderOf_eq_one]
   have ha1 : a ≠ 1 := by
     intro h
@@ -114,8 +115,8 @@ theorem l34EndTShapeStep_of_local
         (mem_inf.mp (hBSJ hb)).1 (mem_inf.mp (hBSJ hb)).2).symm)
   have hKZ : S ⊓ coreActionKernel J ≤ S ⊓ zStarIn J :=
     le_of_forall_pow_four_ne hQc (hS2.to_le inf_le_left)
-      (inf_le_inf_left _ (zStarIn_le_coreActionKernel J)) hZ4
-      (inf_le_inf_left _ (zStarIn_le_coreActionKernel J) haZ) haa ha1 fun t ht h4 =>
+      (inf_le_inf_left _ (GrS5.zStarIn_le_coreActionKernel J)) hZ4
+      (inf_le_inf_left _ (GrS5.zStarIn_le_coreActionKernel J) haZ) haa ha1 fun t ht h4 =>
         hT4 t (hKT t ht) 1 (by rw [pow_one]; exact h4)
   have hT1 : ∀ t ∈ T, t ∈ withKernel J → t ∈ S ⊓ J ⊓ centralizer (B : Set G) := by
     intro t ht htW
@@ -204,7 +205,7 @@ theorem l34EndTShapeStep_of_local
   have hcW : ∀ x₀ ∈ S ⊓ J ⊓ centralizer (B : Set G), x₀ * c₀ ∉ withKernel J := by
     intro x₀ hx₀ h
     apply hc₀W
-    have hx₀W : x₀ ∈ withKernel J := mem_sup_left (mem_inf.mp (mem_inf.mp hx₀).1).2
+    have hx₀W : x₀ ∈ withKernel J := Subgroup.mem_sup_left (mem_inf.mp (mem_inf.mp hx₀).1).2
     have := mul_mem (inv_mem hx₀W) h
     rwa [inv_mul_cancel_left] at this
   have hZ2 : ∀ u ∈ S ⊓ zStarIn J, u ≠ 1 → u = a ∨ u * u = a := by
@@ -231,11 +232,11 @@ theorem l34EndTShapeStep_of_local
       eq_one_of_jq_eq_one hPJ hP2 (hsqP x₀ hx₀P) ((hsqx x₀ hx₀P _).trans hv1)
     refine ⟨x₀ * c₀, hTS (hcT x₀ hx₀), hcc, hcW x₀ hx₀, le_antisymm (fun t ht => ?_) ?_⟩
     · by_cases htW : t ∈ withKernel J
-      · exact mem_sup_left (hT1 t ht htW)
+      · exact Subgroup.mem_sup_left (hT1 t ht htW)
       · have h1 := hT1 _ (mul_mem ht (inv_mem (hcT x₀ hx₀)))
           (hidx t ht _ (hcT x₀ hx₀) htW (hcW x₀ hx₀))
         rw [show t = t * (x₀ * c₀)⁻¹ * (x₀ * c₀) by group]
-        exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers _))
+        exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers _))
     · refine sup_le (fun t ht => hmemT t (mem_inf.mp (mem_inf.mp ht).1).1 (mem_inf.mp ht).2) ?_
       rw [zpowers_le]
       exact hcT x₀ hx₀
@@ -303,7 +304,7 @@ theorem l34EndTShapeStep_of_local
     obtain ⟨b', hb'B, hb'a⟩ := exists_mem_not_mem_zpowers hB8.2 haa ha1
     have hb'1 : b' ≠ 1 := fun h => hb'a (h ▸ one_mem _)
     obtain ⟨ν, hν, hνa⟩ := exists_mem_normalizer_conj_eq hB8.1 hTs hAut haB hb'B ha1 hb'1
-    exact false_of_sq_eq hc₀T (fun h => hc₀W (mem_sup_left (mem_inf.mp (mem_inf.mp h).1).2)) hν
+    exact false_of_sq_eq hc₀T (fun h => hc₀W (Subgroup.mem_sup_left (mem_inf.mp (mem_inf.mp h).1).2)) hν
       hνa (fun h => hb'a (h ▸ mem_zpowers a)) hsq
 
 theorem l34EndTShapeStep_of_facts

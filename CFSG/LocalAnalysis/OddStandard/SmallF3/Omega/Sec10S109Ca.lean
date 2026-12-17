@@ -94,20 +94,20 @@ theorem sec10C_isNormalE32In_conjugate {S X : Subgroup G} {g : G}
   have hgN : ∀ y, y ∈ S ↔ g * y * g⁻¹ ∈ S := Subgroup.mem_normalizer_iff.mp hg
   have hXn' := (Subgroup.normal_subgroupOf_iff hXS).mp hXn
   refine ⟨fun x hx => ?_, ?_, ?_⟩
-  · have h1 : g * x * g⁻¹ ∈ X := mem_conjugate_iff'.mp hx
+  · have h1 : g * x * g⁻¹ ∈ X := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
     exact (hgN x).mpr (hXS h1)
   · unfold CFSG.conjugate
     refine ⟨CFSG.Open.IsElemAbelian.map hXe.1 (MulAut.conj g⁻¹).toMonoidHom, ?_⟩
     rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective]
     exact hXe.2
   · have hle : CFSG.conjugate X g ≤ S := fun x hx => by
-      have h1 : g * x * g⁻¹ ∈ X := mem_conjugate_iff'.mp hx
+      have h1 : g * x * g⁻¹ ∈ X := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
       exact (hgN x).mpr (hXS h1)
     refine (Subgroup.normal_subgroupOf_iff hle).mpr fun h k hh hk => ?_
-    have h1 : g * h * g⁻¹ ∈ X := mem_conjugate_iff'.mp hh
+    have h1 : g * h * g⁻¹ ∈ X := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hh
     have h2 : g * k * g⁻¹ ∈ S := (hgN k).mp hk
     have h3 := hXn' _ _ h1 h2
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : g * (k * h * k⁻¹) * g⁻¹ = (g * k * g⁻¹) * (g * h * g⁻¹) * (g * k * g⁻¹)⁻¹ := by group
     rw [e]
     exact h3
@@ -136,9 +136,9 @@ theorem sec10C_exists_A2 [Finite G] (h107c : Asc82Lemma107c) {t : G} {L S : Subg
       constructor
       · intro hy
         have : y ∈ CFSG.conjugate (secA t S L) g := by rw [h]; exact hy
-        exact mem_conjugate_iff'.mp this
+        exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp this
       · intro hy
-        have : y ∈ CFSG.conjugate (secA t S L) g := mem_conjugate_iff'.mpr hy
+        have : y ∈ CFSG.conjugate (secA t S L) g := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr hy
         rwa [h] at this
     · exact h
 

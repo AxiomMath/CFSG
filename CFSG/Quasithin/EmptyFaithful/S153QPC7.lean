@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153QPC5
 public import CFSG.Quasithin.EmptyFaithful.S153QPC6
 public import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.Quasithin.EmptyFaithful.SBc17Inn4
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -18,7 +19,7 @@ variable {G : Type} [Group G]
 @[expose] noncomputable def actHom {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set G)) :
     ↥J →* ↥(autOn J V) :=
   ((conjAct V).comp (Subgroup.inclusion hJV)).codRestrict (autOn J V)
-    (fun j => mem_autOn_iff.mpr ⟨j, hJV j.2, j.2, rfl⟩)
+    (fun j => FLc.mem_autOn_iff.mpr ⟨j, hJV j.2, j.2, rfl⟩)
 
 theorem actHom_apply {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set G)) (j : ↥J) :
     ((actHom hJV j : ↥(autOn J V)) : MulAut ↥V) = conjAct V ⟨(j : G), hJV j.2⟩ := rfl
@@ -26,7 +27,7 @@ theorem actHom_apply {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Se
 theorem actHom_surjective {J V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set G)) :
     Function.Surjective (actHom hJV) := by
   rintro ⟨s, hs⟩
-  obtain ⟨x, hx, hxJ, rfl⟩ := mem_autOn_iff.mp hs
+  obtain ⟨x, hx, hxJ, rfl⟩ := FLc.mem_autOn_iff.mp hs
   exact ⟨⟨x, hxJ⟩, rfl⟩
 
 theorem forall_isCyclic_of_pRank_le_one [Finite G] {J : Subgroup G} (h5 : pRank 5 J ≤ 1) :
@@ -61,11 +62,11 @@ theorem actHom_ne_one_of_orderOf_five [Finite G] {J V : Subgroup G}
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     have := congrArg (fun m : MulAut ↥V => ((m ⟨v, hv⟩ : ↥V) : G)) hca
-    simp only [conjAct_coe, MulAut.one_apply] at this
+    simp only [SimsF5.tr_conjAct_apply, MulAut.one_apply] at this
     calc v * a = (a * v * a⁻¹) * a := by rw [this]
       _ = a * v := by group
   have haZ : a ∈ oTwoZIn J := hD ⟨haJ, haC⟩
-  obtain ⟨hxJ, hcen⟩ := mem_oTwoZIn_iff.1 haZ
+  obtain ⟨hxJ, hcen⟩ := H13.Sec1211Nq.mem_oTwoZIn.1 haZ
   have : Group.IsPerfect (↥J ⧸ CFSG.pCore 2 ↥J) := hq.1
   have hcyc : ∀ E : Subgroup (↥J ⧸ CFSG.pCore 2 ↥J), IsPGroup 5 E → IsCyclic E :=
     forall_isCyclic_of_surjective (QuotientGroup.mk' (CFSG.pCore 2 ↥J))
@@ -134,11 +135,11 @@ theorem false_of_c27SL3_inner [Finite G] {J V Mx K₁ : Subgroup G} {F : Type} [
     refine ⟨π k, ?_, rfl⟩
     show ((π k : ↥(autOn J V)) : MulAut ↥V) ∈ autOn (Mx ⊓ J) V
     rw [hπdef, actHom_apply]
-    exact mem_autOn_iff.2 ⟨k, hJV k.2, hK₁M hk, rfl⟩
+    exact FLc.mem_autOn_iff.2 ⟨k, hJV k.2, hK₁M hk, rfl⟩
   have hnorm : ∀ p ∈ P, ∀ y ∈ N, p * y * p⁻¹ ∈ N := by
     rintro _ ⟨s, hs, rfl⟩ _ ⟨k, hk, rfl⟩
     have hs' : (s : MulAut ↥V) ∈ autOn (Mx ⊓ J) V := hs
-    obtain ⟨b, hbV, hb, hbs⟩ := mem_autOn_iff.mp hs'
+    obtain ⟨b, hbV, hb, hbs⟩ := FLc.mem_autOn_iff.mp hs'
     have hbJ : b ∈ J := hb.2
     have hsπ : s = π ⟨b, hbJ⟩ := Subtype.ext (by rw [hπdef, actHom_apply]; exact hbs.symm)
     refine ⟨⟨b, hbJ⟩ * k * ⟨b, hbJ⟩⁻¹, ?_, ?_⟩

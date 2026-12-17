@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FF81.CentAModelDefs
 import CFSG.LinearAlgebra.SqrtDiag
 import CFSG.LocalAnalysis.ComponentInitial.FourGroupEvenCanonical
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupEvenCanonical
 open CFSG.LinearAlgebra
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-private theorem caSymp_zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
-private theorem caSymp_zmod2_sq (x : ZMod 2) : x ^ 2 = x := by
-  revert x
-  decide
 
 private theorem caSymp_antiDiag_mul_self (m : ℕ) :
     (antiDiag m : GL (BlkIdx 1 m) (ZMod 2)) * antiDiag m = 1 := by
@@ -56,7 +49,7 @@ omit [DecidableEq ι] [Fintype ι] in
 private theorem caSymp_sqrtDiag_apply (S : Matrix ι ι (ZMod 2)) (i : ι) :
     sqrtDiag S i = S i i := by
   have h := sqrtDiag_apply_sq S i
-  rwa [caSymp_zmod2_sq] at h
+  rwa [sq_eq_self_of_charTwo_zmod] at h
 
 private theorem caSymp_matrix_iso_iff (A M : Matrix ι ι (ZMod 2)) (hA2 : A * A = 1)
     (hM : IsUnit M.det) :
@@ -321,7 +314,7 @@ private theorem caSymp_core (A : Matrix ι ι (ZMod 2)) (hAt : Aᵀ = A) (hA2 : 
     by_cases h1 : w0 ⬝ᵥ (A *ᵥ v) = 1
     · exact hstep v hv h1
     · have h0 : w0 ⬝ᵥ (A *ᵥ v) = 0 := by
-        rcases caSymp_zmod2_eq_zero_or_one (w0 ⬝ᵥ (A *ᵥ v)) with h | h
+        rcases zmod2_cases (w0 ⬝ᵥ (A *ᵥ v)) with h | h
         · exact h
         · exact absurd h h1
       obtain ⟨v0, hv0W, hv0ne⟩ : ∃ v0 ∈ W, w0 ⬝ᵥ (A *ᵥ v0) ≠ 0 := by
@@ -329,7 +322,7 @@ private theorem caSymp_core (A : Matrix ι ι (ZMod 2)) (hAt : Aᵀ = A) (hA2 : 
         push Not at hcon
         exact hw0ne (hWnd w0 hw0W fun v hv => hcon v hv)
       have hv0 : w0 ⬝ᵥ (A *ᵥ v0) = 1 := by
-        rcases caSymp_zmod2_eq_zero_or_one (w0 ⬝ᵥ (A *ᵥ v0)) with h | h
+        rcases zmod2_cases (w0 ⬝ᵥ (A *ᵥ v0)) with h | h
         · exact absurd h hv0ne
         · exact h
       have hsum1 : w0 ⬝ᵥ (A *ᵥ (v + v0)) = 1 := by

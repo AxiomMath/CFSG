@@ -5,6 +5,8 @@ import CFSG.RankThree.PartOne.S11b.Sec109Witness
 import CFSG.RankThree.PartOne.S10.SectionTenFiveNormalPCoreWitness
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -120,7 +122,7 @@ theorem exists_hyperplane_witness {p : ℕ} {A : Subgroup G}
   have hAe : IsElementaryAbelian p A := hS.2.2.2.2.2.2.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨-, -, -, Q, hQ2, hAQ, -, -, hQne, -⟩ :=
-    section_ten_five_normal_p_core_two_group_witness_frontier G p A hS c hcA hc1
+    CFSG.RankThree.PartOne.section_ten_five_normal_p_core_two_group_witness_frontier_of G p A hS c hcA hc1
   have hQp : ¬ p ∣ Nat.card Q := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ2
     rw [hk]
@@ -173,7 +175,7 @@ theorem exists_hyperplane_witness {p : ℕ} {A : Subgroup G}
     obtain ⟨y', hy', rfl⟩ := mem_map.mp hx
     exact hqH y' hy'⟩
   refine ⟨H, hHidx, ⁅Q1, zpowers c⁆, ?_, hQ2.to_le (hSle.trans hQ1Q),
-    Sec109.le_normalizer_commutator_of_le_normalizers hAQ1 hAz, ?_, ?_⟩
+    le_normalizer_commutator_of hAQ1 hAz, ?_, ?_⟩
   · intro hbot
     have h1 : ⁅q, c⁆ ∈ ⁅Q1, zpowers c⁆ := commutator_mem_commutator hqQ1 (mem_zpowers c)
     rw [hbot, mem_bot, commutatorElement_def] at h1
@@ -190,21 +192,6 @@ theorem exists_hyperplane_witness {p : ℕ} {A : Subgroup G}
     have hh' : (h : G) ∈ H' := mem_map.mpr ⟨h, hh, rfl⟩
     rw [mem_centralizer_singleton_iff]
     exact (hcentH' (h : G) hh' s (hSle hs)).symm
-
-omit [Finite G] in
-theorem mem_map_conj_iff {S : Subgroup G} (z x : G) :
-    x ∈ S.map (MulAut.conj z).toMonoidHom ↔ z⁻¹ * x * z ∈ S := by
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    have : z⁻¹ * ((MulAut.conj z).toMonoidHom s) * z = s := by
-      change z⁻¹ * (z * s * z⁻¹) * z = s
-      group
-    rw [this]
-    exact hs
-  · intro hx
-    refine ⟨z⁻¹ * x * z, hx, ?_⟩
-    change z * (z⁻¹ * x * z) * z⁻¹ = x
-    group
 
 theorem witnessAt_of_conj_elem {p : ℕ} [Fact p.Prime] {A : Subgroup G} {c a x z : G}
     (hap : a ^ p = 1) {i : ℤ} (hi : ¬ (p : ℤ) ∣ i)
@@ -248,7 +235,7 @@ theorem witnessAt_of_conj_elem {p : ℕ} [Fact p.Prime] {A : Subgroup G} {c a x 
   · intro e he
     rw [mem_normalizer_iff]
     intro x'
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [exists_sylow_le_normalizer_aux_mem, exists_sylow_le_normalizer_aux_mem]
     have e1 : z⁻¹ * (e * x' * e⁻¹) * z =
         (z⁻¹ * e * z) * (z⁻¹ * x' * z) * (z⁻¹ * e * z)⁻¹ := by group
     rw [e1]

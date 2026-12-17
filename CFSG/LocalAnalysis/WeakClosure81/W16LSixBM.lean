@@ -20,12 +20,6 @@ variable {G : Type} [Group G] [Finite G] {M V₀ V U S H : Subgroup G}
     Subgroup (LGL 2 D.W) :=
   ⨆ B ∈ {B : Subgroup (LGL 2 D.W) | B ∈ hatGamma D V ∧ B ≤ D.img S}, B
 
-private theorem w16l_mem_normalizer_subgroupOf {X : Type*} [Group X] {L A : Subgroup X}
-    (hA : A ≤ L) {g : L} :
-    g ∈ Subgroup.normalizer ((A.subgroupOf L : Subgroup L) : Set L) ↔
-      (g : X) ∈ Subgroup.normalizer (A : Set X) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hA, Subgroup.mem_subgroupOf]
-
 private theorem w16l_cj_hatW0_le_of_forall (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
     (h : Cex16 M V₀ V U S) (hH : IsMinFam16 M U S H) (hV : ¬ V ≤ pCoreOf 2 H)
     (D : ModDataE H (iSub16 V H)) {g : LGL 2 D.W} (hgH : g ∈ D.img H)
@@ -81,7 +75,7 @@ theorem IsMinFam16.hat_normalizer_W0_le (h1 : W16One G) (h5 : W16Five G) (hS : S
     rw [eq_bot_iff]
     intro x hx
     have hx' : (x : LGL 2 D.W) ∈ D.img V ⊓ pCoreOf 2 (D.img H) :=
-      ⟨Subgroup.mem_subgroupOf.mp hx.1, (CFSG.mem_openPCoreOf_iff x).mpr hx.2⟩
+      ⟨Subgroup.mem_subgroupOf.mp hx.1, (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx.2⟩
     rw [hass.inf_pCore (D.img V) hV_mem_Gamma] at hx'
     exact Subgroup.mem_bot.2 (Subtype.ext (Subgroup.mem_bot.1 hx'))
   have hW : IsPGroup 2 W := by
@@ -144,7 +138,7 @@ theorem IsMinFam16.hatX_normalizer_le (h1 : W16One G) (h5 : W16Five G) (hS : Std
     intro x hx
     rw [Subgroup.mem_subgroupOf]
     have hxK : (x : LGL 2 D.W) ∈ pCoreOf 2 (hatK D V) :=
-      (CFSG.mem_openPCoreOf_iff x).mpr hx
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx
     have hle1 : pCoreOf 2 (hatK D V) ≤ pCoreOf 2 (D.img H) :=
       CFSG.GroupTheory.pCoreOf_le_pCoreOf_of_le_normalizer 2 (D.img_mono hK_le_H)
         (D.img_le_normalizer le_rfl hK_le_H (CFSG.Quasithin.le_normalizer_conjClosure V H))

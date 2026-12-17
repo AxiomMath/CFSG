@@ -168,31 +168,4 @@ theorem coe_reindexSL (σ : Equiv.Perm ι) (g : SpecialLinearGroup ι K) :
 theorem coe_reindexGL (σ : Equiv.Perm ι) (g : GL ι K) :
     ((reindexGL σ g : GL ι K) : Matrix ι ι K) = (g : Matrix ι ι K).submatrix σ σ := rfl
 
-theorem isQuasisimple_of_isSimpleGroup {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ x y : X, x * y ≠ y * x) : CFSG.IsQuasisimple X := by
-  have := hs
-  have hZ : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      apply hxy
-      have hx : x ∈ Subgroup.center X := h ▸ Subgroup.mem_top x
-      exact (Subgroup.mem_center_iff.mp hx y).symm
-  have hperf : Group.IsPerfect X := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      apply hxy
-      have : ⁅x, y⁆ ∈ commutator X := Subgroup.commutator_mem_commutator (Subgroup.mem_top x)
-        (Subgroup.mem_top y)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    · exact ⟨h⟩
-  let e : X ⧸ Subgroup.center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, e.isSimpleGroup, ?_⟩
-  obtain ⟨x, y, hxy⟩ := hnc
-  exact ⟨e.symm x, e.symm y, fun h => hxy (by simpa using congrArg e h)⟩
-
 end CFSG.RankThree.PartTwo.Sec21.Tables

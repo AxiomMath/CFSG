@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -24,32 +27,12 @@ theorem card_eq_index_mul_card_inf {K : Type*} [Group K] [Finite K] (P R : Subgr
   rw [h1, ← h2, ← h3]
   ring
 
-theorem relIndex_isPow {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {Q : Subgroup G}
-    (hQ : IsPGroup p Q) (N : Subgroup G) : ∃ k : ℕ, N.relIndex Q = p ^ k := by
-  have := Fact.mk hp
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hQ
-  have h1 := Subgroup.index_mul_card (N.subgroupOf Q)
-  have hdvd : (N.subgroupOf Q).index ∣ p ^ n := ⟨_, by rw [← hn, ← h1]⟩
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow hp).1 hdvd
-  exact ⟨m, hm⟩
-
 theorem eq_one_of_dvd_pow_of_not_dvd {p d n : ℕ} (hp : p.Prime) (h1 : d ∣ p ^ n) (h2 : ¬ p ∣ d) :
     d = 1 := by
   obtain ⟨m, -, rfl⟩ := (Nat.dvd_prime_pow hp).1 h1
   cases m with
   | zero => rfl
   | succ m => exact absurd (dvd_pow_self p (Nat.succ_ne_zero m)) h2
-
-theorem isPGroup_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {E : Subgroup G}
-    (hE : ∀ x ∈ E, x ^ p = 1) : IsPGroup p E := by
-  have := Fact.mk hp
-  rw [IsPGroup.iff_orderOf]
-  intro g
-  have hg : (g : G) ^ p = 1 := hE _ g.2
-  have hd : orderOf (g : G) ∣ p := orderOf_dvd_of_pow_eq_one hg
-  rcases (Nat.dvd_prime hp).1 hd with h | h
-  · exact ⟨0, by rw [pow_zero, ← Subgroup.orderOf_coe, h]⟩
-  · exact ⟨1, by rw [pow_one, ← Subgroup.orderOf_coe, h]⟩
 
 theorem exp_eq_of_mul_eq {p a o i j : ℕ} [hp : Fact p.Prime] (ha : ¬ p ∣ a) (ho : ¬ p ∣ o)
     (h : a * p ^ i = o * p ^ j) : i = j := by
@@ -72,7 +55,7 @@ theorem exists_sylow_sup_eq_top {K : Type*} [Group K] [Finite K] {p : ℕ} (hp :
   have hRp : ∃ k, R.index = p ^ k := by
     have h1 := Subgroup.relIndex_sup_right Q R
     rw [h, Subgroup.relIndex_top_right] at h1
-    obtain ⟨k, hk⟩ := relIndex_isPow hp hQ R
+    obtain ⟨k, hk⟩ := relIndex_pow hp hQ R
     exact ⟨k, h1.trans hk⟩
   obtain ⟨k, hk⟩ := hRp
   have hXS : ((S : Subgroup K) ⊔ R).index ∣ (S : Subgroup K).index :=
@@ -105,19 +88,6 @@ theorem exists_qr_subgroup {M : Type*} [Group M] (Q R : Subgroup M)
     fun r hr => ⟨1, Q.one_mem, r, hr, one_mul r⟩, ?_⟩
   rintro x ⟨q, hq, r, hr, rfl⟩
   exact ⟨q, hq, r, hr, rfl⟩
-
-theorem card_comap_mk_eq_mul {M : Type*} [Group M] [Finite M] (O : Subgroup M) [O.Normal]
-    (Ebar : Subgroup (M ⧸ O)) :
-    Nat.card ↥(Ebar.comap (QuotientGroup.mk' O)) = Nat.card O * Nat.card Ebar := by
-  have h1 := Subgroup.card_mul_index (Ebar.comap (QuotientGroup.mk' O))
-  have h4 : (Ebar.comap (QuotientGroup.mk' O)).index = Ebar.index :=
-    Subgroup.index_comap_of_surjective (H := Ebar) (f := QuotientGroup.mk' O) (QuotientGroup.mk'_surjective O)
-  rw [h4] at h1
-  have h2 := Subgroup.card_mul_index Ebar
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup O
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := Ebar)))
-  rw [h1, h3, ← h2]
-  ring
 
 theorem exists_elemAbelian_centralizer_lift {M : Type*} [Group M] [Finite M] {p : ℕ} (hp : p.Prime)
     (O : Subgroup M) [O.Normal] (hO : Nat.Coprime p (Nat.card O))
@@ -175,7 +145,7 @@ theorem exists_elemAbelian_centralizer_lift {M : Type*} [Group M] [Finite M] {p 
   have hdvdT : Nat.card ↥(P ⊓ R.subgroupOf H) ∣ p ^ n := by
     rw [← hn]; exact Subgroup.card_dvd_of_le inf_le_left
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hp).1 hdvdT
-  obtain ⟨j, hj⟩ := IsPGroup.iff_card.1 (isPGroup_of_pow_eq_one hp (fun x hx => hE.2 x hx))
+  obtain ⟨j, hj⟩ := IsPGroup.iff_card.1 (isPGroup_of_exp hp (fun x hx => hE.2 x hx))
   have harith : P.index * p ^ i = Nat.card O * p ^ j := by
     rw [← hi, ← hj, ← hsplit, hcardR', hcardR]
   have hij : i = j := exp_eq_of_mul_eq hPnd ((Nat.Prime.coprime_iff_not_dvd hp).1 hO) harith

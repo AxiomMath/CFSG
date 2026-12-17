@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofConfig
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,12 +17,6 @@ namespace Item22Res4Proof
 theorem signedMat_pow_twelve : ∀ π : Fin 3 → Fin 3, Function.Bijective π →
     ∀ s : Fin 3 → ZMod 3, (∀ j, s j ≠ 0) → (KFacts.KP14.signedMat π s) ^ 12 = 1 := by
   decide +kernel
-
-theorem monomial_pow_twelve {g : GL (Fin 3) (ZMod 3)} (hg : g ∈ KFacts.KP14.monomial) :
-    g ^ 12 = 1 :=
-  Units.ext (by
-    rw [Units.val_pow_eq_pow_val, Units.val_one]
-    exact KFacts.KP14.forall_mem_monomial (P := fun M => M ^ 12 = 1) signedMat_pow_twelve hg)
 
 theorem exists_conj_of_card_eq {G : Type*} [Group G] [Finite G] {H D D' : Subgroup G}
     (hD : D ≤ H) (hD' : D' ≤ H) (hD3 : IsPGroup 3 D) (hcard : Nat.card D' = Nat.card D)
@@ -68,17 +63,6 @@ section Decomp
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isPGroup_of_elemAbelian {A : Subgroup G} (hA : IsElemAbelian 3 A) : IsPGroup 3 A :=
-  CFSG.Open.IsElemAbelian.isPGroup hA
-
-theorem conj_injective_of_center_eq_bot {Y : Type*} [Group Y] (hZ : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro z hz
-  have : z ∈ Subgroup.center Y := by rw [← Sec4.ker_conj_eq_center]; exact hz
-  rwa [hZ, Subgroup.mem_bot] at this
-
 theorem exists_mem_conj_eq_thetaAct {X A : Subgroup G}
     (hAmax : Maximal (fun B : Subgroup G => IsElemAbelian 3 B) A)
     (hAN : A ≤ Subgroup.normalizer (X : Set G)) (hin : ∀ x ∈ A, ¬ Sec4.InducesOuterTheta x X)
@@ -88,7 +72,7 @@ theorem exists_mem_conj_eq_thetaAct {X A : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hAe : IsElemAbelian 3 A := hAmax.prop
   have hEinn := Sec4.range_thetaAct_le_inner hAN hin
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨yb, hyb⟩ := hEinn ⟨a, rfl⟩
   have hyb3 : yb ^ 3 = 1 := by
     apply hinj
@@ -103,7 +87,7 @@ theorem exists_mem_conj_eq_thetaAct {X A : Subgroup G}
     have h1 := hinj hc
     rw [← hzb, MulAut.conj_apply, h1, mul_inv_cancel_right]
   obtain ⟨y, hy, hyC⟩ := Item223KFactsProof.exists_lift_of_fixed hAN
-    (isPGroup_of_elemAbelian hAe) yb hfix
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAe) yb hfix
   set N := Nat.card (aschbacherSolvableCore 3 X) with hN
   have hN3 : ¬ 3 ∣ N := three_not_dvd_card_aschbacherSolvableCore
   have hN1 : N ^ 2 % 3 = 1 := by
@@ -211,8 +195,8 @@ theorem exists_normalizer_lift {X A : Subgroup G}
   set T : Subgroup G := inSubgroup (aschbacherSolvableCore 3) X with hT
   have hTX : T ≤ X := Subgroup.map_subtype_le _
   have hC₀N : C₀ ≤ Subgroup.normalizer (X : Set G) := inf_le_left.trans hAN
-  have hC₀3 : IsPGroup 3 C₀ := (isPGroup_of_elemAbelian hAe).to_le inf_le_left
-  have hD3 : IsPGroup 3 D := (isPGroup_of_elemAbelian hAe).to_le inf_le_left
+  have hC₀3 : IsPGroup 3 C₀ := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAe).to_le inf_le_left
+  have hD3 : IsPGroup 3 D := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAe).to_le inf_le_left
   have hfix : ∀ c : C₀, Item223KFactsProof.barAct hC₀N c g = g := by
     intro c
     have h1 : Item223KFactsProof.barAct hC₀N c = 1 :=
@@ -406,7 +390,7 @@ theorem card_imgInf {X A : Subgroup G}
     (hin : ∀ x ∈ A, ¬ Sec4.InducesOuterTheta x X)
     (hZ : Subgroup.center (X ⧸ aschbacherSolvableCore 3 X) = ⊥) :
     Nat.card (imgInf X A) = 9 := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hmap : (imgInf X A).map (MulAut.conj : X ⧸ aschbacherSolvableCore 3 X →* _) =
       (Sec4.thetaAct hAN).range := by
     apply le_antisymm
@@ -441,12 +425,12 @@ theorem false_of_order_eight {X A : Subgroup G}
   have h12 : A.normalizerMonoidHom (n ^ 12) = 1 := by
     rw [map_pow]
     apply coordGL_injective f
-    rw [map_pow, monomial_pow_twelve hM, map_one]
+    rw [map_pow, CFSG.RankThree.PartTwo.KFacts.KP14.pow_twelve_eq_one hM, map_one]
   have hx12 : ∀ a ∈ A, (x : G) ^ 12 * a * ((x : G) ^ 12)⁻¹ = a := by
     intro a ha
     have h1 := congrArg (fun φ : MulAut A => ((φ ⟨a, ha⟩ : A) : G)) h12
     simp only [MulAut.one_apply] at h1
-    rw [Sec4.normalizerMonoidHom_apply_coe] at h1
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     simpa [hn] using h1
   have hg12 : ∀ e ∈ imgInf X A, g ^ 12 * e = e * g ^ 12 := by
     rintro _ ⟨⟨d, hdX⟩, hd, rfl⟩
@@ -713,7 +697,7 @@ theorem false_of_order_three {X A : Subgroup G}
     have h2 := thetaAct_eq_conj hAN (d := ⟨d₀, hdX0⟩) d₀.2
     rw [show (⟨((⟨d₀, hdX0⟩ : X) : G), d₀.2⟩ : A) = d₀ from rfl, h1] at h2
     have h3 : ((⟨d₀, hdX0⟩ : X) : X ⧸ aschbacherSolvableCore 3 X) = 1 :=
-      conj_injective_of_center_eq_bot hZ (by rw [← h2, map_one])
+      conj_injective_of_center_bot hZ (by rw [← h2, map_one])
     have h4 := (QuotientGroup.eq_one_iff _).mp h3
     exact Subtype.ext (eq_one_of_mem_theta hAe d₀.2 ⟨_, h4, rfl⟩)
   have hlt : C₀ < fixedSubgroupOf ρ :=

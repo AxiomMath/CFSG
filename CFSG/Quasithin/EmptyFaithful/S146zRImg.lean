@@ -76,14 +76,6 @@ theorem q_image_mem_cComp {G₁ K : Subgroup G} (hK : K ∈ cComp G₁) :
     imageOTwoQuot G₁ K ∈ cComp (⊤ : Subgroup (OTwoQuot G₁)) :=
   map_mem_cComp_top (qPi G₁) (qPi_surjective G₁) (qPi_ker_solvable G₁) (subgroupOf_mem_cComp hK)
 
-theorem q_image_injOn {G₁ K L : Subgroup G} (hK : K ∈ cComp G₁) (hL : L ∈ cComp G₁)
-    (h : imageOTwoQuot G₁ K = imageOTwoQuot G₁ L) : K = L := by
-  have := map_injOn_cComp_top (qPi G₁) (qPi_ker_solvable G₁) (subgroupOf_mem_cComp hK)
-    (subgroupOf_mem_cComp hL) h
-  rw [← Subgroup.map_subgroupOf_eq_of_le (le_of_mem_cComp hK),
-    ← Subgroup.map_subgroupOf_eq_of_le (le_of_mem_cComp hL)]
-  exact congrArg (Subgroup.map G₁.subtype) this
-
 theorem q_exists_cComp_of_cComp_top {G₁ : Subgroup G} {J : Subgroup (OTwoQuot G₁)}
     (hJ : J ∈ cComp (⊤ : Subgroup (OTwoQuot G₁))) :
     ∃ K ∈ cComp G₁, imageOTwoQuot G₁ K = J := by
@@ -93,13 +85,6 @@ theorem q_exists_cComp_of_cComp_top {G₁ : Subgroup G} {J : Subgroup (OTwoQuot 
   unfold imageOTwoQuot
   rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective G₁.subtype_injective]
   exact hKJ
-
-theorem q_exists_mulEquiv_sz {Q : Type} [Group Q] {f : ℕ}
-    (h : CFSG.Blueprint.SuzukiModel Q 2 f) : ∃ a : ℕ, 1 ≤ a ∧ Nonempty (Q ≃* Sz a) := by
-  obtain ⟨-, a, ha, K, _, _, rfl, hcard, ⟨e⟩⟩ := h
-  exact ⟨a, ha, ⟨e.trans ((MulEquiv.subgroupCongr
-    (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a K)).trans
-      (CFSG.ShultStronglyClosedTI.glaSzEquivNative a ha hcard))⟩⟩
 
 theorem q_no_suzuki_component {G₁ : Subgroup G}
     (hno : ∀ J ∈ cComp G₁, ∀ n : ℕ, 1 ≤ n → ¬ Nonempty (OTwoQuot J ≃* ↥(Sz n)))

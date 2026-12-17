@@ -4,6 +4,7 @@ public import CFSG.Foundations.Basic
 public import CFSG.GroupTheory.FixedCosetCommutator
 import CFSG.Foundations.MaxCardThompson
 import CFSG.LargeExtraspecial.RepresentationSupport.ExtraspecialTwoCentralAutomorphismInner
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

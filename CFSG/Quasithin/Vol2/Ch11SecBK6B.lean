@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecKHK3B
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Real
 public import CFSG.Quasithin.Vol2.Ch11SecAVi
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts24
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,11 +40,11 @@ theorem exists_real_sl3 [Finite G] {X T V₁ V₂ : Subgroup G} {n : ℕ}
     exact (SecA.kind_not_SL3_Sp4 (by omega) hk ⟨K, inferInstance, inferInstance, hK,
       ⟨(MulEquiv.ofBijective π hbij).symm⟩⟩).elim
   · have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-    obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+    obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
     obtain ⟨f, hf⟩ := exists_isCoord (G2Q8.lmG K) hπ
     have hbij : Function.Bijective π := by
       refine ⟨fun a b hab => ?_, hf.onto⟩
-      set e := MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm with he
+      set e := MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm with he
       obtain ⟨a', rfl⟩ := e.surjective a
       obtain ⟨b', rfl⟩ := e.surjective b
       exact congrArg e ((G2Q8.rhoG_bijective hf hc0 hc1).1
@@ -68,11 +69,11 @@ theorem exists_real_sp4 [Finite G] {X T V₁ V₂ : Subgroup G} {n : ℕ}
         (specialLinearGroupEquivStatedSL 3 K).symm⟩⟩ hk).elim
   · exact ⟨K, inferInstance, inferInstance, KGNat.charP_two_of_card (by omega) hK, hK, π, hπ⟩
   · have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-    obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+    obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
     obtain ⟨f, hf⟩ := exists_isCoord (G2Q8.lmG K) hπ
     have hbij : Function.Bijective π := by
       refine ⟨fun a b hab => ?_, hf.onto⟩
-      set e := MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm with he
+      set e := MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm with he
       obtain ⟨a', rfl⟩ := e.surjective a
       obtain ⟨b', rfl⟩ := e.surjective b
       exact congrArg e ((G2Q8.rhoG_bijective hf hc0 hc1).1

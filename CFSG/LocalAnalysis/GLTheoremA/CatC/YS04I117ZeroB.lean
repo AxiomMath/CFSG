@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.DFour.CodimTwo
 public import CFSG.HardMathSupport.Malle.E27Lie.Cross.OrthOddPairs
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -171,18 +172,18 @@ theorem exists_invariant_maximal_of_noRoot :
       M.map (g : (Fin 4 ⊕ Fin 4 → K) →ₗ[K] (Fin 4 ⊕ Fin 4 → K)) = M := by
   classical
   obtain ⟨v₁, -, hv₁0, hv₁⟩ := exists_singular_of_three_le_odd h2 (quadPlus 4 K)
-    (S := (⊤ : Submodule K (Fin 4 ⊕ Fin 4 → K))) (by rw [finrank_top, finrank_V8]; norm_num)
+    (S := (⊤ : Submodule K (Fin 4 ⊕ Fin 4 → K))) (by rw [finrank_top, ClassicalInvolution.Q3.TL4.finrank_d4]; norm_num)
   have hP₁s := planeSp_singular h2 hg hsum hg3 hv₁
   have hP₁i : ∀ x ∈ planeSp g v₁, g x ∈ planeSp g v₁ := fun x hx => planeSp_invariant hsum hx
   have hP₁r : finrank K (planeSp g v₁) = 2 := finrank_planeSp hsum hroot hv₁0
   set P₁ := planeSp g v₁ with hP₁
   set U := LinearMap.BilinForm.orthogonal (polarBilin (quadPlus 4 K)) P₁ with hU
   have hP₁U : P₁ ≤ U := fun x hx =>
-    mem_orth_iff.2 fun n hn => CFSG.HardMathSupport.Timmesfeld.DFour.polar_eq_zero_of_singular hP₁s hn hx
+    mem_orth_iff.2 fun n hn => polar_eq_zero_of_singular hP₁s hn hx
   have hUi : ∀ w ∈ U, g w ∈ U := fun w hw => orth_invariant hg hg3 hP₁i hw
   have hUr : finrank K U = 6 := by
     have h := LinearMap.BilinForm.finrank_orthogonal (nondegenerate_polarBilin_quadPlus 4 K) P₁
-    rw [finrank_V8, hP₁r] at h
+    rw [ClassicalInvolution.Q3.TL4.finrank_d4, hP₁r] at h
     exact h
   obtain ⟨C', hC'⟩ := Submodule.exists_isCompl (P₁.comap U.subtype)
   set C : Submodule K (Fin 4 ⊕ Fin 4 → K) := C'.map U.subtype with hC

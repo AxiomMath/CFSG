@@ -117,8 +117,8 @@ theorem oddCore_le_centralizer_sup (h : PerpHypR r n Y R S t) (h2 : TwinPerp.Two
   have hpair : twinSet Ω K = {K, K'} := TwinPerp.twinSet_eq_pair h2 hK' hne
   have hz : IsUniqueInvolution K t := Inner.isUniqueInvolution_core h.core.datum
   have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hK'
-  have hKC : K ≤ C := CFSG.ClassicalInvolution.Asc77.isUniqueInvolution_le_centralizer hz
-  have hK'C : K' ≤ C := CFSG.ClassicalInvolution.Asc77.isUniqueInvolution_le_centralizer hz'
+  have hKC : K ≤ C := PhilipHall.Frame.le_centralizer_of_unique hz
+  have hK'C : K' ≤ C := PhilipHall.Frame.le_centralizer_of_unique hz'
   have hK'O : oddCoreIn K' = ⊥ := by
     obtain ⟨c, -, hc⟩ := h.exists_centralizer_conj hK'
     rw [← hc]
@@ -169,7 +169,7 @@ theorem alphaOf_odd_of_oddCore_bot (_hr : 4 ≤ r) (h : PerpHypR r n Y R S t) (h
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
   have cx : Q3CL.Thompson.Ctx (CoreAssembly.conjClass (tightCore R)) W :=
     Q3CL.T8.ctxOf h.partIHypG hW
-  have hwc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := WTool.comm_of_mem_wSet hΩ hW
+  have hwc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hz : IsUniqueInvolution (tightCore R) t := D.hzK
   have hz2 : t * t = 1 := hz.sq
   have hz1 : t ≠ 1 := hz.ne_one

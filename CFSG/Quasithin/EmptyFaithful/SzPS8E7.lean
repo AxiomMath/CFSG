@@ -18,6 +18,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
 public import CFSG.Quasithin.EmptyFaithful.SzPS8E7Lift
 public import CFSG.Quasithin.EmptyFaithful.SzPS8Model
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4E9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -41,7 +44,7 @@ theorem inH_sup_T (hyp : Hyp1421 G T M) (h : Hyp1281Two G T M (yOfL22 T M)) {Y :
   refine ⟨le_sup_right, ?_⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : pCoreOf 2 (mcOf T) ≤ pCoreOf 2 (Y ⊔ T) :=
-    le_pCoreOf_of_le_normalizer 2 ((pCoreOf_two_le_of_isSylowTwoOf hsylH).trans le_sup_right)
+    le_pCoreOf_of_le_normalizer 2 ((F53Push.pCoreOf_le_of_sylow hsylH).trans le_sup_right)
       ((sup_le hYH hTH).trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
   intro h0
   exact hH (le_bot_iff.mp (h0 ▸ h1))
@@ -55,7 +58,7 @@ theorem isSylowTwoOf_inf_T (hyp : Hyp1421 G T M) {K₀ : Subgroup G}
     IsSubnormal.step le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hTN)) (IsSubnormal.refl _)
-  exact A312.isSylowTwoOf_inf_of_subnormal hsub hsylLT
+  exact L246C127.isSylowTwoOf_inf_of_isSubnormal' hsub hsylLT
 
 theorem range_rhoRes (h : Hyp1281Two G T M (yOfL22 T M)) (D : HatModel T M) {K₀ : Subgroup G}
     (hK₀H : K₀ ≤ mcOf T) :
@@ -88,7 +91,7 @@ theorem relIndex_sImg_odd (hyp : Hyp1421 G T M) (h : Hyp1281Two G T M (yOfL22 T 
     (hker : ∀ x : ↥(mcOf T), (x : G) ∈ K₀ → S143V.rhoH h D x = 1 → (x : G) ∈ T) :
     ¬ 2 ∣ (sImg h D hK₀H).relIndex (rhoRes h D hK₀H).range := by
   have hS := isSylowTwoOf_inf_T hyp hTN
-  have h1 := relIndex_eq_relIndex_map (rhoRes h D hK₀H) (T₀ := (T ⊓ K₀).subgroupOf K₀)
+  have h1 := relIndex_eq_map (rhoRes h D hK₀H) (T₀ := (T ⊓ K₀).subgroupOf K₀)
     (K := ⊤) le_top (fun k _ hk => Subgroup.mem_subgroupOf.mpr
       ⟨hker (Subgroup.inclusion hK₀H k) k.2 hk, k.2⟩)
   rw [Subgroup.relIndex_top_right, Subgroup.map_top] at h1
@@ -118,15 +121,6 @@ theorem conj_mem_sImg (h : Hyp1281Two G T M (yOfL22 T M)) (D : HatModel T M) {K�
 end Helpers
 
 section NormalizerHelpers
-
-theorem mem_normalizer_of_conj {Ω : Type*} [Group Ω] {N : Subgroup Ω} {g : Ω}
-    (h1 : ∀ x ∈ N, g * x * g⁻¹ ∈ N) (h2 : ∀ x ∈ N, g⁻¹ * x * g ∈ N) :
-    g ∈ Subgroup.normalizer (N : Set Ω) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
 
 end NormalizerHelpers
 
@@ -337,7 +331,7 @@ theorem false_of_swap
       ((conjClosure L₁ T ⊔ T).mul_mem h1 h2) ((conjClosure L₁ T ⊔ T).inv_mem h1))
       ((conjClosure L₁ T ⊔ T).inv_mem h2)
   have hnorm : (y₀ : G) ∉ Subgroup.normalizer (L₁ : Set G) := fun htn =>
-    hne (A38.map_conj_eq_iff.mpr htn).symm
+    hne (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr htn).symm
   have hpair : IsPairIn T L₁ := ⟨(y₀ : G), ht₀T, hnorm, hK₀, hcomm⟩
   have hL₁Hc : L₁ ∈ cComp (mcOf T) := cComp_mem_of_subnormal (xSub_isSubnormal hFn) hL₁
   have hKc : L₁ ∈ cComp (conjClosure L₁ T ⊔ T) :=
@@ -377,7 +371,7 @@ theorem false_of_swap
           hFn.conj_mem f hf _, ?_⟩
         simp only [map_mul, map_inv]
         rfl
-      refine mem_normalizer_of_conj (key t ht) (fun x hx => ?_)
+      refine mem_normalizer_of_both (key t ht) (fun x hx => ?_)
       have := key t⁻¹ ((mcOf T).inv_mem ht) x hx
       rw [show (⟨t⁻¹, (mcOf T).inv_mem ht⟩ : ↥(mcOf T)) = (⟨t, ht⟩ : ↥(mcOf T))⁻¹ from rfl,
         map_inv, inv_inv] at this
@@ -385,7 +379,7 @@ theorem false_of_swap
     have hSg : ∀ (t : G) (ht : t ∈ T), S143V.rhoH h1281 D ⟨t, hTH ht⟩ ∈
         Subgroup.normalizer ((sImg h1281 D hK₀H : Subgroup _) : Set _) := by
       intro t ht
-      refine mem_normalizer_of_conj (fun x hx => conj_mem_sImg h1281 D hK₀H hTN ht hx)
+      refine mem_normalizer_of_both (fun x hx => conj_mem_sImg h1281 D hK₀H hTN ht hx)
         (fun x hx => ?_)
       have := conj_mem_sImg h1281 D hK₀H hTN (T.inv_mem ht) hx
       rw [show (⟨t⁻¹, hTH (T.inv_mem ht)⟩ : ↥(mcOf T)) = (⟨t, hTH ht⟩ : ↥(mcOf T))⁻¹ from rfl,
@@ -408,7 +402,7 @@ theorem excl7S
   obtain ⟨⟨hd, ⟨θ⟩, hX⟩, hnat⟩ := hc7
   have h1281 : Hyp1281Two G T M (yOfL22 T M) := hyp.hyp1281Two_of_inputs h11 h113
   have : Finite ↥(D.img (mcOf T)) := Finite.of_surjective _ (rhoΓ_surjective h1281 D)
-  have hFn := CFSG.ClassicalInvolution.genFittingFStar_normal ↥(D.img (mcOf T))
+  have hFn := SzG11S.B5b.fstar_normal ↥(D.img (mcOf T))
   have hCF : ∀ x : ↥(D.img (mcOf T)), (∀ f ∈ genFittingFStar ↥(D.img (mcOf T)),
       x * f = f * x) → x ∈ genFittingFStar ↥(D.img (mcOf T)) := fun x hx =>
     CFSG.Adapters.generalized_fitting_self_centralizing _

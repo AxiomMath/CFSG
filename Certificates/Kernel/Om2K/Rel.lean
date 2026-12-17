@@ -18,12 +18,6 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2Check
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1Check (reflTab eA)
 open CertificateChecks.KernelLC.E8 (FT NEG)
 
-theorem allLt_true {n : Nat} {p : Nat → Bool} :
-    CFSG.Monster.B.Co2.Native.allLt n p = true ↔ ∀ i < n, p i = true := by
-  unfold CFSG.Monster.B.Co2.Native.allLt
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  exact ⟨fun h i hi => h ⟨i, hi⟩ (List.mem_finRange _), fun h i _ => h i i.2⟩
-
 abbrev LY : Array (Array Nat) := lettersY (reflTab ())
 
 theorem el_ok {k : Nat} (hk : k < 7) : okK (EL.G k) = true := allN_spec kOkE k hk
@@ -68,7 +62,6 @@ theorem mem_getD {ws : List (List Nat)} {w : List Nat} (hw : w ∈ ws) :
 
 theorem wT_len : wT.length = 8 := by decide
 theorem wSub_len : wSub.length = 12 := by decide
-theorem wFuse0_len : wFuse0.length = 3 := by decide
 theorem wCc_len : wCc.length = 5 := by decide
 theorem wCR_len : wCR.length = 2 := by decide
 
@@ -97,14 +90,14 @@ theorem eA_eq {m : Nat} (hm : m < 256) : eA m = unpack 240 8 (FT m) := by
 theorem fst_eq {X Y : Nat} (h : allN 240 (fun i => Nat.beq (pg 9 511 X i) (pg 8 255 Y i)) = true) :
     eqA 240 (fstA (unpack 480 9 X)) (unpack 240 8 Y) = true := by
   unfold eqA
-  rw [allLt_true]
+  rw [CFSG.Monster.B.Co2.allLt_iff]
   intro i hi
   have e := Nat.eq_of_beq_eq_true (allN_spec h i hi)
   have h1 : (fstA (unpack 480 9 X))[i]! = pg 9 (mask 9) X i := by
     unfold fstA
     rw [getElem!_pos _ i (by simp [unpack]; omega)]
     simp [unpack]
-  rw [h1, CFSG.KC.SetOrb.unpack_get hi]
+  rw [h1, SporSch.unpack_getT hi]
   exact beq_iff_eq.2 e
 
 theorem cA_ok {k : Nat} (hk : k < 3) : okK (cAK k) = true := allN_spec kCA k hk
@@ -225,7 +218,7 @@ theorem rel_k : relCheckY (reflTab ()) = true := by
   · rw [lb_eq, eA_eq (by norm_num)]
     exact fst_eq kR10b
   · simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-    have hk := fun k (hk : k < 2) => band (allN_spec kR11 k hk)
+    have hk := fun k (hk : k < 2) => SporSch.Pf.band_t (allN_spec kR11 k hk)
     have h0 := hk 0 (by norm_num)
     have h1 := hk 1 (by norm_num)
     rw [la_eq, lb_eq, cA_eq (by norm_num), compA_pc c5 c5, compA_pc c6 c6, compA_pc c5 ca1,
@@ -239,7 +232,7 @@ theorem rel_k : relCheckY (reflTab ()) = true := by
     obtain ⟨k, hk, rfl⟩ := mem_getD hw
     rw [wCR_len] at hk
     have ok := allN_spec kOkR k hk
-    have h := band (allN_spec kR12 k hk)
+    have h := SporSch.Pf.band_t (allN_spec kR12 k hk)
     simp only [Bool.and_eq_true]
     rw [cr_eq hk, i0_eq, j0_eq, commY_eq (okK_iff ok).1 c1, commY_eq (okK_iff ok).1 c2]
     exact ⟨h.1, h.2⟩

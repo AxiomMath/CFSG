@@ -33,7 +33,7 @@ theorem exists_witness_outer [Fintype F] (ha : 1 ≤ a) (hF : Fintype.card F = 2
     have hAle : Nat.card A ≤ 2 ^ a := by
       rw [hA2]
       calc (2 : ℕ) = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ a := pow_le_pow_right' (by norm_num) ha
+        _ ≤ 2 ^ a := pow_le_pow_right (by norm_num) ha
     exact ⟨⊥, bot_le, mQuot_bot_le_of_card_le A hAle, fixV_bot_ne_of_ne_bot hA1⟩
   · have hk : Nat.card A ≤ 2 ^ (a + 1) := by
       rw [hcard, pow_succ]
@@ -44,7 +44,7 @@ theorem exists_witness_outer [Fintype F] (ha : 1 ≤ a) (hF : Fintype.card F = 2
     have hft : Nat.card (fixV (Subgroup.zpowers f)) = (2 ^ a) ^ 3 :=
       H11M.card_fix_formS hσ ha hF hθ₀ hM
     have hCle : Nat.card (fixV A) ≤ Nat.card (fixV (A ⊓ LH hσ)) :=
-      Subgroup.card_le_of_le (H11M.fixV_anti inf_le_left)
+      Subgroup.card_le_of_le (PartTwo.s16t_blk_fixV_anti inf_le_left)
     have hbound : Nat.card ↥(A ⊓ LH hσ) * Nat.card (fixV (A ⊓ LH hσ)) * 2 ^ a ≤
         (2 ^ a) ^ 4 := (H11M.card_fix_le_of_uuH hσ ha hF hstd h0).1
     have h2c : 2 ≤ Nat.card ↥(A ⊓ LH hσ) :=

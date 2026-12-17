@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.L46EDefs
 public import CFSG.GH74.GLS.Stage2.Signalizer.L46EAutCQuo
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Char
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -50,22 +52,6 @@ section CenterLemmas
 
 variable {G : Type*} [Group G]
 
-theorem mulAut_mem_center (e : MulAut G) {z : G} (hz : z ∈ Subgroup.center G) :
-    e z ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨g', rfl⟩ := e.surjective g
-  rw [← map_mul, ← map_mul, hz g']
-
-theorem map_center_eq_of_mulAut (e : MulAut G) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center G := by
-  ext x
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact mulAut_mem_center e hz
-  · intro hx
-    refine ⟨e.symm x, mulAut_mem_center e.symm hx, by simp⟩
-
 end CenterLemmas
 
 end AutC
@@ -79,7 +65,7 @@ theorem autFactCOdd_thm : AutFactCOdd := by
   have hXK : X ≤ ncl X := (le_sup_left : X ≤ X ⊔ zpowers z).trans hXz
   have hKn : (ncl X).Normal := Subgroup.normalClosure_normal
   obtain ⟨F, iF, fF, hFcard, ⟨ι⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   have hpF : p ∣ Nat.card F := by
     rw [hFcard]
     exact dvd_pow_self p (by omega)
@@ -116,7 +102,7 @@ theorem autFactCOdd_thm : AutFactCOdd := by
       (Subgroup.subgroupOfEquivOfLe hXK).injective
   have hPnorm : P ≤ normalizer (X : Set Y) := by
     rw [hOp]
-    exact le_normalizer_Op p P
+    exact Bender.Thm2.le_normalizer_Op' p P
   have hXP : P.subgroupOf K ≤ normalizer (X₀ : Set ↥K) := by
     intro k hk
     have hkP : (k : Y) ∈ P := hk
@@ -132,7 +118,7 @@ theorem autFactCOdd_thm : AutFactCOdd := by
     exact hfixy x hx
   have hθker : φ.ker.map θ.toMonoidHom = φ.ker := by
     rw [hkerφ]
-    exact map_center_eq_of_mulAut θ
+    exact map_center_mulAut θ
   have hXne : X₀.map φ ≠ ⊥ := by
     intro hbot
     have hXc : X₀ ≤ Subgroup.center ↥K := by
@@ -205,7 +191,7 @@ theorem autFactCOdd_thm : AutFactCOdd := by
       apply Subtype.ext
       show ((z' : Y) ^ m) ^ p ^ a = 1
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz'pow, one_zpow]
-    have hle := le_Op_of_normal' hzpP hnorm hpg
+    have hle := Bender.Thm2.le_Op_of_normal hzpP hnorm hpg
     rw [← hOp] at hle
     have hzX : (z' : Y) ∈ X := hle (Subgroup.mem_zpowers _)
     apply Subtype.ext

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFRank
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFResidue
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -32,15 +33,6 @@ theorem no_rankOne_component (hsq : CFSG.Open.SQTKTauCeti.StronglyQuasithin H)
     have h4 : CFSG.Open.pRank 3 (C ⊔ B) ≤ CFSG.Open.pRank 3 (⊤ : Subgroup H) :=
       CFSG.SectionRank.pRank_mono (by norm_num) le_top
     omega
-
-theorem sqtkGroup_subgroup {X : Type} [Group X] [Finite X] (hX : SQTKGroup X) (Y : Subgroup X) :
-    SQTKGroup ↥Y := by
-  refine ⟨fun p hp hp2 => ?_, CFSG.SectionRank.IsKGroupCat.subgroup hX.2 Y⟩
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : CFSG.Open.pRank p (⊤ : Subgroup ↥Y) = CFSG.Open.pRank p Y := pRank_top_subtype Y
-  have h2 : CFSG.Open.pRank p Y ≤ CFSG.Open.pRank p (⊤ : Subgroup X) :=
-    CFSG.SectionRank.pRank_mono hp.one_lt le_top
-  exact (h1.le.trans h2).trans (hX.1 p hp hp2)
 
 theorem card_le_three_of_le_center (hZ : Input15338CenterRank)
     {C : Subgroup H} (hC : IsQuasisimple ↥C) (hCs : SQTKGroup ↥C)
@@ -89,7 +81,7 @@ theorem False_of_two_rankTwo (hsqtk : SQTKGroup H) (hZ : Input15338CenterRank)
   obtain ⟨hel, hcard⟩ := CFSG.RankThree.PartTwo.Sec5.isElemAbelian_sup_zpowers hEel hxE hx3
     (fun e he => (hcomm x hxC' e (hEC he)).symm)
   have h3 : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup H) :=
-    CFSG.RankThree.PartTwo.Sec5.le_pRank_of_elemAbelian Nat.prime_three
+    HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_three
       (le_top : E ⊔ Subgroup.zpowers x ≤ ⊤) hel (k := 3) (by rw [hcard, hEcard]; norm_num)
   omega
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchLike
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Sylow
 public import CFSG.Monster.B.Recog.GenericTransferExtremal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,7 +46,7 @@ theorem max_of_N5 [Finite G] {t : G} {TH T : Subgroup G} (hTHT : TH ≤ T)
   intro P hP hTP
   by_contra hne
   have hlt : T < P := lt_of_le_of_ne hTP (Ne.symm hne)
-  obtain ⟨n, hnP, hnN, hnT⟩ := Stage1.exists_mem_normalizer_not_mem hP hlt
+  obtain ⟨n, hnP, hnN, hnT⟩ := exists_mem_normalizer_ssub_twoGroup hP hlt
   have hlike : Like T t (n * t * n⁻¹) := (like_conj hnN).2
     ⟨ht, ht2, rfl, rfl, rfl⟩
   obtain ⟨h, hhT, hht⟩ := hN5 _ hlike
@@ -205,7 +207,7 @@ theorem exists_like_of_transfer [Finite G] {t : G} (hG : ∀ K : Subgroup G, K.i
       _ = u := by rw [hku']; group
   refine ⟨hMT hgM, by
     rw [hu, show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, ht2]; group, ?_, ?_, ?_⟩
-  · rw [← hmap, card_map]
+  · rw [← hmap, QuasithinUnique.card_map_equiv]
   · rw [← hmap, nInv_map]
   · rw [← hmap, nOrd4_map]
 
@@ -230,7 +232,7 @@ theorem exists_step [Finite G] {T : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   push Not at hT
   obtain ⟨P, hP, hTP, hne⟩ := hT
-  obtain ⟨n, hnP, hnN, hnT⟩ := Stage1.exists_mem_normalizer_not_mem hP (lt_of_le_of_ne hTP hne.symm)
+  obtain ⟨n, hnP, hnN, hnT⟩ := exists_mem_normalizer_ssub_twoGroup hP (lt_of_le_of_ne hTP hne.symm)
   obtain ⟨k, hk⟩ := hP ⟨n, hnP⟩
   have hk' : n ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have hex : ∃ m, n ^ 2 ^ m ∈ T := ⟨k, by rw [hk']; exact one_mem T⟩

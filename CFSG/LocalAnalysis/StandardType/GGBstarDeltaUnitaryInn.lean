@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryInnTorus
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDesc
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_diag_of_commute (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n) (h
   set h := TableBU.unitaryFieldData_of_card hK hn with hh
   have := Fact.mk hp
   have : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
-  have hcinj := mulAut_conj_injective (TableBUE.center_proj_eq_bot hK hd hdq)
+  have hcinj := conj_injective_of_center_bot (TableBUE.center_proj_eq_bot hK hd hdq)
   obtain ⟨B, hB, hsl⟩ := exists_isSemilin h hd hq f
   set φ := fieldFactorU h hd hq f with hφ
   have hφp : φ ^ p = 1 := by rw [hφ, ← map_pow, hfp, map_one]

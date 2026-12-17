@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.QuasithinDefs
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,44 +12,6 @@ open CFSG.Open
 open scoped MatrixGroups Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem fpf_inverts [Finite G] {N : Subgroup G} {t : G} (ht : t * t = 1)
-    (hN : ∀ n ∈ N, t * n * t⁻¹ ∈ N) (hfix : ∀ n ∈ N, t * n * t⁻¹ = n → n = 1) :
-    ∀ n ∈ N, t * n * t⁻¹ = n⁻¹ := by
-  have h2 : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hB : ∀ y : G, t * (t * y * t⁻¹) * t⁻¹ = y := by
-    intro y
-    rw [h2]
-    calc t * (t * y * t) * t = (t * t) * y * (t * t) := by group
-      _ = y := by rw [ht, one_mul, mul_one]
-  let f : N → N := fun n => ⟨(n : G)⁻¹ * (t * (n : G) * t⁻¹), N.mul_mem (N.inv_mem n.2) (hN (n : G) n.2)⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    have hab' : (a : G)⁻¹ * (t * (a : G) * t⁻¹) = (b : G)⁻¹ * (t * (b : G) * t⁻¹) :=
-      congrArg Subtype.val hab
-    have hBa : t * (a : G) * t⁻¹ = (a : G) * (b : G)⁻¹ * (t * (b : G) * t⁻¹) := by
-      calc t * (a : G) * t⁻¹ = (a : G) * ((a : G)⁻¹ * (t * (a : G) * t⁻¹)) := by group
-        _ = (a : G) * ((b : G)⁻¹ * (t * (b : G) * t⁻¹)) := by rw [hab']
-        _ = (a : G) * (b : G)⁻¹ * (t * (b : G) * t⁻¹) := by group
-    have hconj : t * ((b : G) * (a : G)⁻¹) * t⁻¹ = (b : G) * (a : G)⁻¹ := by
-      calc t * ((b : G) * (a : G)⁻¹) * t⁻¹
-          = (t * (b : G) * t⁻¹) * (t * (a : G)⁻¹ * t⁻¹) := by group
-        _ = (t * (b : G) * t⁻¹) * (t * (a : G) * t⁻¹)⁻¹ := by group
-        _ = (t * (b : G) * t⁻¹) * ((a : G) * (b : G)⁻¹ * (t * (b : G) * t⁻¹))⁻¹ := by
-          rw [hBa]
-        _ = (b : G) * (a : G)⁻¹ := by group
-    have hd : (b : G) * (a : G)⁻¹ = 1 :=
-      hfix _ (N.mul_mem b.2 (N.inv_mem a.2)) hconj
-    exact Subtype.ext (mul_inv_eq_one.mp hd).symm
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hf
-  intro n hn
-  obtain ⟨x, hx⟩ := hsurj ⟨n, hn⟩
-  have hx' : (x : G)⁻¹ * (t * (x : G) * t⁻¹) = n := congrArg Subtype.val hx
-  calc t * n * t⁻¹ = t * ((x : G)⁻¹ * (t * (x : G) * t⁻¹)) * t⁻¹ := by rw [hx']
-    _ = (t * (x : G)⁻¹ * t⁻¹) * (t * (t * (x : G) * t⁻¹) * t⁻¹) := by group
-    _ = (t * (x : G) * t⁻¹)⁻¹ * (x : G) := by rw [hB (x : G)]; group
-    _ = ((x : G)⁻¹ * (t * (x : G) * t⁻¹))⁻¹ := by group
-    _ = n⁻¹ := by rw [hx']
 
 theorem exists_mem_center_of_normalizes [Finite G] {T P : Subgroup G} (hT : IsPGroup 2 T)
     (hP : P ≠ ⊥) (hPT : P ≤ T) (hn : ∀ t ∈ T, ∀ p ∈ P, t * p * t⁻¹ ∈ P) :
@@ -119,9 +82,6 @@ theorem exists_conj_mem_sylow [Finite G] {T : Subgroup G} (hT : quasithinIsSylow
   rw [← Sylow.coe_subgroup_smul, hg] at h1
   exact h1
 
-theorem finite_sylow_two [Finite G] : Finite (Sylow 2 G) :=
-  Finite.of_injective (fun P : Sylow 2 G => (P : Set G)) SetLike.coe_injective
-
 theorem sylow_subgroupOf {H T : Subgroup G} (hTH : T ≤ H) (hT : quasithinIsSylowTwo T) :
     quasithinIsSylowTwo (T.subgroupOf H) := by
   unfold quasithinIsSylowTwo at hT ⊢
@@ -148,7 +108,7 @@ theorem exists_conj_eq_of_card [Finite G] {S T : Subgroup G} (hT : quasithinIsSy
     (hS : IsPGroup 2 S) (hcard : Nat.card S = Nat.card T) :
     ∃ g : G, ∀ x : G, x ∈ T ↔ g⁻¹ * x * g ∈ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (Sylow 2 G) := finite_sylow_two
+  have : Finite (Sylow 2 G) := sylow_finite
   have hS' : IsPGroup 2 S ∧ ¬ 2 ∣ S.index := sylow_of_card_eq hT hS hcard
   have hT' : IsPGroup 2 T ∧ ¬ 2 ∣ T.index := hT
   obtain ⟨PS, hPS⟩ : ∃ P : Sylow 2 G, (P : Subgroup G) = S := ⟨hS.toSylow hS'.2, rfl⟩
@@ -190,7 +150,7 @@ theorem sylow_of_normalizer_le [Finite G] {H T : Subgroup G} (hTH : T ≤ H)
     have hnc : NormalizerCondition (P : Subgroup G) := by
       have := P.isPGroup.isNilpotent
       exact Group.normalizerCondition_of_isNilpotent
-    obtain ⟨x, hxN, hxT⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ hlt)
+    obtain ⟨x, hxN, hxT⟩ := _root_.exists_mem_notMem_of_lt (hnc _ hlt)
     have hxP : (x : G) ∈ (P : Subgroup G) := x.2
     have hxT' : (x : G) ∉ T := fun h => hxT (Subgroup.mem_subgroupOf.mpr h)
     have hxiff := Subgroup.mem_normalizer_iff.mp hxN
@@ -230,7 +190,7 @@ theorem frattini_sylow [Finite G] {N T : Subgroup G} (hN : N.Normal) (hT : quasi
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hT' : IsPGroup 2 T ∧ ¬ 2 ∣ T.index := hT
   obtain ⟨P, hPT⟩ : ∃ P : Sylow 2 G, (P : Subgroup G) = T := ⟨hT'.1.toSylow hT'.2, rfl⟩
-  have : Finite (Sylow 2 N) := finite_sylow_two
+  have : Finite (Sylow 2 N) := sylow_finite
   have hPN : (P : Subgroup G) ≤ N := by
     rw [hPT]
     exact hTN
@@ -275,23 +235,5 @@ theorem le_of_surj_simple {M V N : Subgroup G} {S : Type*} [Group S] [IsSimpleGr
     have hnN : (n' : G) ∈ N := Subgroup.mem_subgroupOf.mp hn'
     have hprod := N.mul_mem hnN (hVN hV')
     simpa using hprod
-
-theorem isSimpleGroup_sl3 : IsSimpleGroup SL(3, ZMod 2) := by
-  have hPSL : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-      (Or.inl le_rfl)).2.1
-  have hcen : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [eq_bot_iff]
-    intro A hA
-    obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    rw [Fintype.card_fin] at hr
-    have key : ∀ r : ZMod 2, r ^ 3 = 1 → r = 1 := by decide
-    have hr1 : r = 1 := key r hr
-    rw [Subgroup.mem_bot]
-    apply Subtype.ext
-    rw [← hrA, hr1, map_one]
-    rfl
-  exact (MulEquiv.isSimpleGroup_congr
-    ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot)).mp hPSL
 
 end CFSG.Quasithin.G23Type.Ctx

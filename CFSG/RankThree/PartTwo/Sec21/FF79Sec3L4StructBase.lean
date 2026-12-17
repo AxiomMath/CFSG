@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -61,33 +63,6 @@ theorem isElementaryAbelian_of_le {A T : Subgroup H} (hA : IsElementaryAbelian 3
     Subtype.ext (elemPow_eq_one_of_isElementaryAbelian (p := 3) (A := A) x (hTA x.2))
 
 omit [Finite H] in
-theorem card_sup_of_commute {P Q : Subgroup H} (hc : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x)
-    (hd : P ⊓ Q = ⊥) : Nat.card ↥(P ⊔ Q) = Nat.card P * Nat.card Q := by
-  let f : P × Q →* H := MonoidHom.noncommCoprod P.subtype Q.subtype fun x y => hc x x.2 y y.2
-  have hrange : f.range = P ⊔ Q := by
-    refine le_antisymm ?_ (sup_le ?_ ?_)
-    · rintro _ ⟨⟨x, y⟩, rfl⟩
-      exact (P ⊔ Q).mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right y.2)
-    · intro x hx
-      exact ⟨(⟨x, hx⟩, 1), by show x * 1 = x; simp⟩
-    · intro x hx
-      exact ⟨(1, ⟨x, hx⟩), by show 1 * x = x; simp⟩
-  have hinj : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨x, y⟩ hxy
-    have hxy' : (x : H) * y = 1 := hxy
-    have h1 : (x : H) = (y : H)⁻¹ := eq_inv_of_mul_eq_one_left hxy'
-    have h2 : (x : H) ∈ P ⊓ Q := ⟨x.2, by rw [h1]; exact Q.inv_mem y.2⟩
-    rw [hd, Subgroup.mem_bot] at h2
-    have hx1 : x = 1 := Subtype.ext h2
-    have hy1 : (y : H) = 1 := by rw [h1] at h2; simpa using h2
-    rw [Subgroup.mem_bot]
-    exact Prod.ext hx1 (Subtype.ext hy1)
-  have h1 := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
-  rw [hrange] at h1
-  rw [← h1, Nat.card_prod]
-
-omit [Finite H] in
 theorem exists_elemAb_compl {A Z : Subgroup H} (hA : IsElemAb 3 4 A) (hZA : Z ≤ A)
     (hZ : Nat.card Z = 9) : ∃ T : Subgroup H, T ≤ A ∧ IsElemAb 3 2 T ∧ T ⊓ Z = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -116,7 +91,7 @@ theorem exists_elemAb_compl {A Z : Subgroup H} (hA : IsElemAb 3 4 A) (hZA : Z �
       Subgroup.range_subtype] at h2
     exact h2
   have hcard : Nat.card A = Nat.card Z * Nat.card T := by
-    rw [← hsup]; exact card_sup_of_commute hcomm (by rw [inf_comm]; exact hTZ)
+    rw [← hsup]; exact card_sup_eq_mul hcomm (by rw [inf_comm]; exact hTZ)
   have h81 : Nat.card A = 3 ^ 4 := hA.2
   refine ⟨T, hTA, ⟨isElementaryAbelian_of_le hA.1 hTA, ?_⟩, hTZ⟩
   rw [hZ, h81] at hcard
@@ -125,13 +100,6 @@ theorem exists_elemAb_compl {A Z : Subgroup H} (hA : IsElemAb 3 4 A) (hZA : Z �
 end Basic
 
 section Simple
-
-theorem eq_one_of_central_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hn : ∃ a b : X, a * b ≠ b * a) {x : X} (hx : ∀ w : X, w * x = x * w) : x = 1 := by
-  have := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hn).2
-  have hmem : x ∈ center X := Subgroup.mem_center_iff.2 fun g => (hx g)
-  rw [this] at hmem
-  exact hmem
 
 end Simple
 

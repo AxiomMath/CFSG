@@ -17,6 +17,9 @@ public import CFSG.RankThree.PartOne.TCB.Schreier
 import CFSG.RankThree.PartOne.N143.QEqual
 import CFSG.RankThree.PartOne.S10.PlaneContract
 import CFSG.RankThree.PartOne.S10.ThetaNodesUnconditional
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -82,7 +85,7 @@ theorem autFixedInG_mem_admissible (h15 : Sec15Hyp G p A c L E) (hcardE : Nat.ca
   have hord : orderOf (s : G) = 2 := orderOf_eq_prime hs2' hs1'
   have hEel : IsElementaryAbelian p ↥E := h15.h12.E_elem
   have hle : autFixedInG E t ≤ E := Subgroup.map_subtype_le _
-  refine ⟨hle, Sec1514Five.isElementaryAbelian_of_le_aux hEel hle,
+  refine ⟨hle, AlphaTheory.isElementaryAbelian_of_le_alpha hEel hle,
     S15K.card_autFixedInG_five h15.h12 hcardE ht, Subgroup.zpowers (s : G), ?_, ?_, ?_⟩
   · intro h
     have : (s : G) ∈ (⊥ : Subgroup G) := h ▸ Subgroup.mem_zpowers _
@@ -263,8 +266,8 @@ theorem perfect_le_sup_of_commute' {I C Y₀ : Subgroup G} {e : G}
         rw [Subgroup.commutator_def]
         refine (Subgroup.closure_le _).2 ?_
         rintro _ ⟨y₁, hy₁, y₂, hy₂, rfl⟩
-        obtain ⟨i₁, hi₁, d₁, hd₁, h₁⟩ := PlaneCommuting.exists_mul_of_mem_sup hIC (hYIC hy₁)
-        obtain ⟨i₂, hi₂, d₂, hd₂, h₂⟩ := PlaneCommuting.exists_mul_of_mem_sup hIC (hYIC hy₂)
+        obtain ⟨i₁, hi₁, d₁, hd₁, h₁⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hIC (hYIC hy₁)
+        obtain ⟨i₂, hi₂, d₂, hd₂, h₂⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hIC (hYIC hy₂)
         have hi₁S : i₁ ∈ SY := ⟨hi₁, d₁, hd₁, h₁ ▸ hy₁⟩
         have hi₂S : i₂ ∈ SY := ⟨hi₂, d₂, hd₂, h₂ ▸ hy₂⟩
         rw [h₁, h₂, PlaneCommuting.commutatorElement_mul_mul hIC ⟨i₁, hi₁⟩ ⟨i₂, hi₂⟩
@@ -280,8 +283,8 @@ theorem perfect_le_sup_of_commute' {I C Y₀ : Subgroup G} {e : G}
     · refine Subgroup.commutator_le.2 fun i₁ hi₁ i₂ hi₂ => ?_
       obtain ⟨d₁, hd₁, hy₁⟩ := hi₁.2
       obtain ⟨d₂, hd₂, hy₂⟩ := hi₂.2
-      obtain ⟨π₁, hπ₁, c₁, hc₁, e₁⟩ := PlaneCommuting.exists_mul_of_mem_sup hPC (hYPC hy₁)
-      obtain ⟨π₂, hπ₂, c₂, hc₂, e₂⟩ := PlaneCommuting.exists_mul_of_mem_sup hPC (hYPC hy₂)
+      obtain ⟨π₁, hπ₁, c₁, hc₁, e₁⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hPC (hYPC hy₁)
+      obtain ⟨π₂, hπ₂, c₂, hc₂, e₂⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hPC (hYPC hy₂)
       have hn₁ : i₁ = π₁ * (c₁ * d₁⁻¹) := by
         calc i₁ = (i₁ * d₁) * d₁⁻¹ := by group
           _ = (π₁ * c₁) * d₁⁻¹ := by rw [e₁]
@@ -411,7 +414,7 @@ theorem kf1510E_of_gen (hS : SchreierFor InCatalog) (h82 : LocalThetaComponentEm
           exact heIm (Sec153.E_le_of_ne_five hMod hAt G p A c L E h15 hF hout hne he)
         have hZ := center_lieGenerated_eq_bot_five hGA hEin h15 hF hout hp5
         have hcard : Nat.card ↥(I ⊓ Subgroup.centralizer (I : Set G)) = 1 := by
-          rw [← card_center_eq_card_inf, hZ, Subgroup.card_bot]
+          rw [← card_center_eq_inf, hZ, Subgroup.card_bot]
         exact heI_of_inf_eq_bot (hEN he) (Subgroup.eq_bot_of_card_eq _ hcard)
     have hIC : ∀ a ∈ I, ∀ b ∈ C, a * b = b * a := fun a ha b hb =>
       Subgroup.mem_centralizer_iff.1 hb a ha

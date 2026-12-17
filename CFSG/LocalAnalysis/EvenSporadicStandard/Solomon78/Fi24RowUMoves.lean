@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi24Block
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

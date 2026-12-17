@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.OfCartan
 public import CFSG.LieType.Steinberg.Extras
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -143,18 +144,6 @@ variable {K : Type u} [Group K]
 
 @[simp] theorem toRootGroupData_n (D : UniversalRootDatum K) (n : Fin D.rank → K) :
     (toRootGroupData D n).n = n := rfl
-
-private theorem exists_nodup_sorted {α : Type*} {s : Set α} (hs : s.Finite) (f : α → ℤ) :
-    ∃ L : List α, L.Nodup ∧ (∀ a, a ∈ L ↔ a ∈ s) ∧ L.Pairwise (fun a b => f a ≤ f b) := by
-  refine ⟨hs.toFinset.toList.mergeSort (fun a b => decide (f a ≤ f b)), ?_, fun a => ?_, ?_⟩
-  · exact (List.mergeSort_perm _ _).nodup_iff.mpr (Finset.nodup_toList _)
-  · rw [(List.mergeSort_perm _ _).mem_iff, Finset.mem_toList, hs.mem_toFinset]
-  · refine (List.pairwise_mergeSort (fun a b c hab hbc => ?_) (fun a b => ?_) _).imp ?_
-    · simp only [decide_eq_true_eq] at hab hbc ⊢
-      exact hab.trans hbc
-    · simpa using le_total (f a) (f b)
-    · intro a b h
-      simpa using h
 
 variable {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
 
@@ -329,3 +318,16 @@ theorem steinbergPresentation_of (hgen : ⨆ γ ∈ D.roots, D.rootGroup γ = �
   simp [hx, symbolMap]
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.AGLEmbeddingD2.Tits.GN516.CardPar
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+variable {K : Type*} [Group K] [Finite K] {D : UniversalRootDatum K}
+
+omit [Finite K] in
+public theorem cpSingleMem (i : Fin D.rank) : (Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
+  (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i
+
+end CFSG.AGLEmbeddingD2.Tits.GN516.CardPar

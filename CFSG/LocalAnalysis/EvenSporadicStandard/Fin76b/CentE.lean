@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma63
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Suzuki
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralCentralOddComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -54,7 +56,7 @@ theorem EConfig.le_zpowers_t (h : InnerConfig G A z t T₀) (hE : EConfig A T₀
   have hE'le : E.map f ≤ T₀ := by
     rintro _ ⟨e, he, rfl⟩
     rw [hf_apply]
-    exact hconj e (mem_sup_right he)
+    exact hconj e (Subgroup.mem_sup_right he)
   have hE'E : E.map f = E := hE.unique _ hE'le ⟨E.equivMapOfInjective f hfinj⟩
   have hsurjE : ∀ e ∈ E, ∃ e' ∈ E, (g : G)⁻¹ * e' * (g : G) = e := by
     intro e he
@@ -66,7 +68,7 @@ theorem EConfig.le_zpowers_t (h : InnerConfig G A z t T₀) (hE : EConfig A T₀
     rw [hE'E, hf_apply] at this
     exact this
   intro r hr
-  have hsT : (g : G)⁻¹ * r * (g : G) ∈ T₀ := hconj r (mem_sup_left hr)
+  have hsT : (g : G)⁻¹ * r * (g : G) ∈ T₀ := hconj r (Subgroup.mem_sup_left hr)
   have hcomm : ∀ e' ∈ E, ((g : G)⁻¹ * r * (g : G)) * e' = e' * ((g : G)⁻¹ * r * (g : G)) := by
     intro e' he'
     obtain ⟨e, he, rfl⟩ := hsurjE e' he'
@@ -142,7 +144,7 @@ theorem EConfig.sylow_centralizer_shape (h : InnerConfig G A z t T₀) (hE : ECo
       hS2.to_sup_of_normal_right' ht2 (hSt.trans (centralizer_le_normalizer _))
     have := hSmax _ hS2' (sup_le hSC (zpowers_le.2 hC)) le_sup_left
     rw [← this]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   set U : Subgroup G := zpowers z ⊔ zpowers t with hUdef
   have hUS : U ≤ S := sup_le (zpowers_le.2 hzS) (zpowers_le.2 htS)
   have hzt : zpowers t ≤ centralizer (zpowers z : Set G) := by
@@ -154,9 +156,9 @@ theorem EConfig.sylow_centralizer_shape (h : InnerConfig G A z t T₀) (hE : ECo
   have hdisj : Disjoint (zpowers z) (zpowers t) := by
     rw [Subgroup.disjoint_def]
     intro x hxz hxt
-    rcases mem_zpowers_sq_eq_one h.z_sq hxz with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hxz with h1 | h1
     · exact h1
-    · rcases mem_zpowers_sq_eq_one h.t_sq hxt with h2 | h2
+    · rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.t_sq hxt with h2 | h2
       · exact h2
       · exact absurd (h1.symm.trans h2) h.z_ne_t
   have hU4 : Nat.card U = 4 := by
@@ -168,11 +170,11 @@ theorem EConfig.sylow_centralizer_shape (h : InnerConfig G A z t T₀) (hE : ECo
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hzt hu
     have hab : a * b = b * a := mem_centralizer_iff.1 (hzt hb) a ha
     have ha2 : a * a = 1 := by
-      rcases mem_zpowers_sq_eq_one h.z_sq ha with h1 | h1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq ha with h1 | h1
       · rw [h1, one_mul]
       · rw [h1]; exact h.z_sq
     have hb2 : b * b = 1 := by
-      rcases mem_zpowers_sq_eq_one h.t_sq hb with h1 | h1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.t_sq hb with h1 | h1
       · rw [h1, one_mul]
       · rw [h1]; exact h.t_sq
     calc (a * b) ^ 2 = a * b * (a * b) := pow_two _
@@ -182,7 +184,7 @@ theorem EConfig.sylow_centralizer_shape (h : InnerConfig G A z t T₀) (hE : ECo
       _ = 1 := by rw [ha2, hb2, one_mul]
   have hCU : S ⊓ centralizer (U : Set G) ≤ U := by
     rintro s ⟨hsS, hsU⟩
-    have hzU : z ∈ U := mem_sup_left (mem_zpowers z)
+    have hzU : z ∈ U := Subgroup.mem_sup_left (mem_zpowers z)
     have hsz : s ∈ centralizer ({z} : Set G) := by
       rw [mem_centralizer_singleton_iff]
       exact (mem_centralizer_iff.1 hsU z hzU).symm
@@ -197,7 +199,7 @@ theorem EConfig.sylow_centralizer_shape (h : InnerConfig G A z t T₀) (hE : ECo
       EConfig.le_zpowers_t h hE (hS2.to_le (zpowers_le.2 haS)) (zpowers_le.2 ha)
         (zpowers_le.2 (hSC haS)) (mem_zpowers a)
     rw [hsac]
-    exact mul_mem (mem_sup_right hat) (mem_sup_left hc)
+    exact mul_mem (Subgroup.mem_sup_right hat) (Subgroup.mem_sup_left hc)
   by_cases hUeq : U = S
   · exact Or.inl hUeq.symm
   · exact Or.inr (CFSG.QuasithinUnique.suzuki_selfCentralizing_four hS2 hUS hU4 hUexp hCU hUeq)
@@ -244,7 +246,7 @@ theorem EConfig.t_central_Q (h : InnerConfig G A z t T₀) (hE : EConfig A T₀ 
     {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hTQ : T₀ ⊔ zpowers z ≤ Q) {x : G} (hxQ : x ∈ Q)
     (hxz : x * z * x⁻¹ = z * t) (hxt : x * t * x⁻¹ = t) : ∀ q ∈ Q, q * t = t * q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hzQ : z ∈ Q := hTQ (mem_sup_right (mem_zpowers z))
+  have hzQ : z ∈ Q := hTQ (Subgroup.mem_sup_right (mem_zpowers z))
   have hEQ : E ≤ Q := (hE.le.trans le_sup_left).trans hTQ
   have hzE : zpowers z ≤ centralizer (E : Set G) := zpowers_le.2 (hE.z_mem_centralizer h)
   have hcen : ∀ q ∈ Q, (∀ y ∈ Q, y * q = q * y) → q = 1 ∨ q = t := by
@@ -273,8 +275,8 @@ theorem EConfig.t_central_Q (h : InnerConfig G A z t T₀) (hE : EConfig A T₀ 
       have := hc x hxQ
       calc x * q * x⁻¹ = q * x * x⁻¹ := by rw [this]
         _ = q := by group
-    rcases mem_zpowers_sq_eq_one h.t_sq hat with ha1 | ha1 <;>
-      rcases mem_zpowers_sq_eq_one h.z_sq hcz with hc1 | hc1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.t_sq hat with ha1 | ha1 <;>
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hcz with hc1 | hc1
     · left; rw [hqac, ha1, hc1, one_mul]
     · exfalso
       rw [hqac, ha1, hc1, one_mul] at hxq

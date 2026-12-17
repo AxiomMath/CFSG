@@ -96,7 +96,7 @@ theorem pgl_fixed_l2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set g := (autEquiv e α).left with hg
   have hxg : autEquiv e α = SemidirectProduct.inl g :=
-    eq_inl_of_right_eq_one ((mem_linL2 e α).mp hα)
+    HSDihedral.Model.eq_inl_of_right ((mem_linL2 e α).mp hα)
   have hgJ : g ∉ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range := by
     rintro ⟨z, hz⟩
     apply hαI

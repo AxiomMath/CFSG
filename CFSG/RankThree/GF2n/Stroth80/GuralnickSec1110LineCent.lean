@@ -87,7 +87,7 @@ private theorem Ctx.exists_mem_normalizer_of_fix (hc : Ctx M Q Z B) {l : G}
       _ = p⁻¹ * (k * z) := by rw [← hkz]
       _ = p⁻¹ * k * z := by group
   have hk'B : p⁻¹ * k ∈ Subgroup.normalizer (B : Set G) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     show conjSubgroup (p⁻¹ * k) B = B
     rw [conjSubgroup_mul, ← hpB, ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
   exact ⟨p⁻¹ * k, p, hpQ, by group, ⟨M.mul_mem (M.inv_mem hpM) hkM, hk'Z⟩, hk'B⟩

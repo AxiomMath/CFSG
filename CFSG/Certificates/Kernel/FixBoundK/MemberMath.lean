@@ -5,6 +5,11 @@ public import CFSG.Certificates.Kernel.FixBoundK.MemberSound
 public import CFSG.Monster.VisQuot.MonoFlag
 public import CFSG.Certificates.Kernel.FixBoundK.FamSound
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public noncomputable section
 
@@ -20,12 +25,12 @@ theorem spanChk_iff (B : List Nat) : ∀ (F : List Nat) (j₀ : Nat), spanChk B 
     j₀ + F.length = 2 ^ B.length ∧ ∀ j < F.length, F.getD j 0 = actS B (j₀ + j)
   | [], j₀ => by
     change Nat.beq j₀ (2 ^ lenS B) = true ↔ _
-    rw [beqT, TrivSound.lenS_eq]
+    rw [nat_beq_iff, TrivSound.lenS_eq]
     simp
   | f :: F, j₀ => by
     change Bool.rec (motive := fun _ => Bool) false (spanChk B F (Nat.succ j₀))
       (Nat.beq f (actS B j₀)) = true ↔ _
-    rw [TrivSound.bAnd_eq, Bool.and_eq_true, beqT, spanChk_iff B F]
+    rw [KS.PK.bAnd_eq, Bool.and_eq_true, nat_beq_iff, spanChk_iff B F]
     constructor
     · rintro ⟨h0, h1, h2⟩
       refine ⟨by simp only [List.length_cons]; omega, fun j hj => ?_⟩
@@ -53,7 +58,7 @@ theorem popS_eq : ∀ (l : List Nat) (A : Nat),
     rw [List.length_cons, Finset.sum_range_succ']
     cases hA : Nat.beq A 0
     · change Nat.land A 1 + popS l (Nat.shiftRight A 1) = _
-      rw [popS_eq l, shiftRight_one, add_comm]
+      rw [popS_eq l, SlpM.chk_shr, add_comm]
       congr 1
       · refine Finset.sum_congr rfl fun j _ => ?_
         rw [Nat.testBit_succ]
@@ -75,7 +80,7 @@ theorem zS_testBit (k : Nat) : ∀ (bs : List Nat) (A acc : Nat), (zS bs A acc).
     cases hA : Nat.beq A 0
     · change (zS bs (Nat.shiftRight A 1) (Bool.rec (motive := fun _ => Nat) acc (Nat.land acc b)
         (Nat.beq (Nat.land A 1) 1))).testBit k = true ↔ _
-      rw [zS_testBit k bs, TrivSound.nIf_beq, shiftRight_one]
+      rw [zS_testBit k bs, nIf_beq, SlpM.chk_shr]
       have h1 : Nat.land A 1 = A % 2 := Nat.and_one_is_mod A
       rw [h1]
       constructor
@@ -130,7 +135,7 @@ theorem mem_selS {x : Nat} : ∀ {l : List Nat} {s : Nat}, x ∈ selS l s →
           s.testBit j = true ∧ x = (y :: l).getD j 0 := fun hx => by
         obtain ⟨j, hj, hsj, rfl⟩ := mem_selS hx
         refine ⟨j + 1, by simpa using hj, ?_, by rw [List.getD_cons_succ]⟩
-        rw [Nat.testBit_succ, ← shiftRight_one]
+        rw [Nat.testBit_succ, ← SlpM.chk_shr]
         exact hsj
       cases hb : Nat.beq (Nat.land s 1) 1
       · rw [hb] at h
@@ -193,9 +198,6 @@ theorem compat_pair (P : Subgroup AutPerm) {X : Submodule (ZMod 2) C} (hXF : X �
     refine Submodule.mem_inf.2 ⟨mem_compatC.2 fun a ha => ?_, (Submodule.mem_inf.1 hz).2⟩
     have haz := mem_compatC.1 (Submodule.mem_inf.1 ha).1 z hz
     rwa [mul_comm] at haz
-
-theorem natCard_sub (V : Submodule (ZMod 2) C) : Nat.card V = 2 ^ Module.finrank (ZMod 2) V := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V), Nat.card_zmod]
 
 theorem fixBoundAt_of_members {gens : List (List Nat)} {B gs ys : List Nat}
     {yfT : List (List Nat)} {r : Nat} {F bs Mws : List Nat} {L : List Nat}
@@ -388,13 +390,13 @@ theorem fixBoundAt_of_members {gens : List (List Nat)} {B gs ys : List Nat}
           exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul le_rfl hr) le_rfl) le_rfl
       _ ≤ 16384 * 2 ^ lenS (appS Mws (selS F sF)) := hineq
       _ ≤ 2 ^ 14 * Nat.card V := by
-          rw [natCard_sub]
+          rw [natCard_sub']
           exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num) hrank)
   set W : Submodule (ZMod 2) C := commΩ P ⊔ Z with hW
   have hVW : V = W ⊔ A' := sup_right_comm (commΩ P) A' Z
   have hmono := finrank_add_finrank_sup_le (X := X) (Y := A') hXA W
   have hcardmono : Nat.card X * Nat.card ↥(W ⊔ A') ≤ Nat.card A' * Nat.card ↥(W ⊔ X) := by
-    rw [natCard_sub X, natCard_sub (W ⊔ A'), natCard_sub A', natCard_sub (W ⊔ X), ← pow_add,
+    rw [natCard_sub' X, natCard_sub' (W ⊔ A'), natCard_sub' A', natCard_sub' (W ⊔ X), ← pow_add,
       ← pow_add]
     exact Nat.pow_le_pow_right (by norm_num) hmono
   have hmain : Nat.card A' * (Nat.card X * Nat.card P * 2 ^ 11 * Nat.card Z) ≤

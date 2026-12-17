@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -73,7 +75,7 @@ theorem exists_lifts_closure {X S : Type*} [Group X] [Group S] [Finite X]
       rw [MonoidHom.mem_ker, map_mul, map_inv, hyx, inv_mul_cancel]
     obtain ⟨ya, hya, za, hza, ha⟩ := hdecomp a (hPH' a.2)
     obtain ⟨yb, hyb, zb, hzb, hb⟩ := hdecomp b (hPH' b.2)
-    rw [ha, hb, commutatorElement_mul_center_left hza, commutatorElement_mul_center_right hzb,
+    rw [ha, hb, StandardType.TwoLocalAt.commutatorElement_mul_center_left hza, StandardType.TwoLocalAt.commutatorElement_mul_center_right hzb,
       commutatorElement_def]
     exact Ĥ.mul_mem (Ĥ.mul_mem (Ĥ.mul_mem hya hyb) (Ĥ.inv_mem hya)) (Ĥ.inv_mem hyb)
   have hsurj : Function.Surjective (π.subgroupMap Ĥ) := π.subgroupMap_surjective Ĥ

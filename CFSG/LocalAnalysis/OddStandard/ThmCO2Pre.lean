@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.PCore.PrimeCoreImages
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -83,34 +84,6 @@ theorem sylow_inf_normal_relIndex_odd (S : Sylow 2 G) (N : Subgroup G) [N.Normal
     Subgroup.relIndex_dvd_index_of_le le_sup_left
   exact S.not_dvd_index (hdvd.trans h6)
 
-omit [Finite G] in
-theorem mem_normalizer_iff_map (E : Subgroup G) (h : G) :
-    h ∈ normalizer (E : Set G) ↔ E.map (MulAut.conj h).toMonoidHom = E := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h1
-    ext y
-    rw [Subgroup.mem_map]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact (h1 x).1 hx
-    · intro hy
-      refine ⟨h⁻¹ * y * h, ?_, by simp [MulAut.conj_apply]; group⟩
-      have := (h1 (h⁻¹ * y * h)).2
-      exact this (by simpa [mul_assoc] using hy)
-  · intro h1 x
-    constructor
-    · intro hx
-      rw [← h1]
-      exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    · intro hx
-      rw [← h1] at hx
-      obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 hx
-      have : y = x := by
-        have : h * y * h⁻¹ = h * x * h⁻¹ := by simpa [MulAut.conj_apply] using hyx
-        simpa using this
-      rwa [← this]
-
 theorem normalizer_of_odd_two (H S E E' : Subgroup G) (hSH : S ≤ H) (hodd : ¬ 2 ∣ S.relIndex H)
     (hSE : S ≤ normalizer (E : Set G))
     (hconj : ∀ h ∈ H, E.map (MulAut.conj h).toMonoidHom = E ∨
@@ -129,15 +102,15 @@ theorem normalizer_of_odd_two (H S E E' : Subgroup G) (hSH : S ≤ H) (hodd : ¬
       obtain ⟨x, hxH, hxN⟩ := hall
       have hx' : E.map (MulAut.conj x).toMonoidHom = E' := by
         rcases hconj x hxH with h1 | h1
-        · exact absurd ((mem_normalizer_iff_map E x).2 h1) hxN
+        · exact absurd ((mem_normalizer_iff_conj_eq E x).2 h1) hxN
         · exact h1
       have key : ∀ h ∈ H, h ∈ K ∨ x⁻¹ * h ∈ K := by
         intro h hh
         rcases hconj h hh with h1 | h1
-        · exact Or.inl ⟨hh, (mem_normalizer_iff_map E h).2 h1⟩
+        · exact Or.inl ⟨hh, (mem_normalizer_iff_conj_eq E h).2 h1⟩
         · right
           refine ⟨H.mul_mem (H.inv_mem hxH) hh, ?_⟩
-          refine (mem_normalizer_iff_map E (x⁻¹ * h)).2 ?_
+          refine (mem_normalizer_iff_conj_eq E (x⁻¹ * h)).2 ?_
           have : E.map (MulAut.conj (x⁻¹ * h)).toMonoidHom =
               (E.map (MulAut.conj h).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom := by
             rw [Subgroup.map_map]

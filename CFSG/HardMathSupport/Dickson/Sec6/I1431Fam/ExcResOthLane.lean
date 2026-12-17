@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResOthStd
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsTwAux.ExcE6Lane
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwoDFourLayer
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -17,8 +18,8 @@ open CFSG CFSG.Open CFSG.Open.StatedAPI CFSG.Blueprint CFSG.Blueprint.Chevalley
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.RankThree.PartOne.KE (twistedFixedPoints mem_twistedFixedPoints D4TrialityLayer d4Nodes)
 
-open CFSG.HardMathSupport.Dickson.Sec6 (ssTw_rationalComponent_eq_layer ssTw_exists_f
-  ssTw_layer_untw_adj ssTw_layer_tw_adj ssTw_cartan_e6Idx ssTw_formPerm_three)
+open CFSG.HardMathSupport.Dickson.Sec6 (ssTw_exists_f ssTw_layer_untw_adj ssTw_layer_tw_adj
+  ssTw_cartan_e6Idx)
 
 
 set_option linter.unusedSectionVars false
@@ -257,7 +258,7 @@ theorem ssOth_noL2_of_layer (S : LangSetup τ L p) {a : Fin τ.rank → Lˣ}
     (hρ : ∀ γ ∈ componentRoots (rootCharHom a) i, S.ρ γ ∈ componentRoots (rootCharHom a) i)
     (hP : ExcOthQ (rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ S.D.model)) :
     ExcOthNoL2 (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
-  rw [ssTw_rationalComponent_eq_layer S i hρ hP.1]
+  rw [Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hP.1]
   exact hP.2
 
 end Lanes

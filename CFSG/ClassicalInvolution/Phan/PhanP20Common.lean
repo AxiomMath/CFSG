@@ -114,7 +114,7 @@ theorem exists_spin_map_A [Finite F] (h2 : (2 : F) ≠ 0) (hodd : Odd (Nat.card 
   rw [hy ⟨a, ha⟩]
   change ((LinearMap.coprod (LinearMap.toSpanSingleton F _ u) (LinearMap.toSpanSingleton F _ v)) ∘ₗ
     (planeAIsometry h2 ε hε h4).toLinearEquiv.symm.toLinearMap) ⟨a, ha⟩ ∈ S
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.coprod_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.coprod_apply,
     LinearMap.toSpanSingleton_apply]
   exact S.add_mem (S.smul_mem _ huS) (S.smul_mem _ hvS)
 

@@ -93,18 +93,18 @@ theorem exists_odd_of_not_le {X : Subgroup G} (hLN : L ≤ Subgroup.normalizer (
     (hA : ∀ σ ∈ alternatingGroup (Fin 5), ∃ l ∈ L, ρ l = σ)
     (hnot : ¬ autOn X V ≤ autOn L V) :
     ∃ a ∈ X, Equiv.Perm.sign (ρ a) = -1 := by
-  obtain ⟨φ, hφX, hφL⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
-  obtain ⟨a, haX, rfl⟩ := CFSG.Quasithin.H13.mem_autOn_iff.mp hφX
+  obtain ⟨φ, hφX, hφL⟩ := not_le_iff_exists_mem_notMem.mp hnot
+  obtain ⟨a, haX, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφX
   refine ⟨a, haX, ?_⟩
   rcases Int.units_eq_one_or (Equiv.Perm.sign (ρ a)) with h1 | h1
   · exfalso
     obtain ⟨l, hl, hρ⟩ := hA (ρ a) (Equiv.Perm.mem_alternatingGroup.mpr h1)
     apply hφL
-    refine CFSG.Quasithin.H13.mem_autOn_iff.mpr ⟨⟨l, hLN hl⟩, hl, ?_⟩
+    refine Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨l, hLN hl⟩, hl, ?_⟩
     have hq : l⁻¹ * (a : G) ∈ Subgroup.centralizer (V : Set G) :=
       (eq_iff (hLN hl) a.2).mp hρ
     ext v
-    rw [CFSG.Quasithin.H13.conjAct_apply_coe, CFSG.Quasithin.H13.conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe, Ch4.G2Ru.conjAct_apply_coe]
     have hc := Subgroup.mem_centralizer_iff.mp hq (v : G) v.2
     calc l * (v : G) * l⁻¹ = l * ((v : G) * (l⁻¹ * (a : G)) * (l⁻¹ * (a : G))⁻¹) * l⁻¹ := by
           group

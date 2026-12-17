@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Vol2.Ch10SecBL32K
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,10 +36,6 @@ theorem isKb_of_odd {x : Γ} (hx : IsPb x) (ho : Odd (orderOf x)) : IsKb x := by
   rw [orderOf_eq_one_iff] at h1
   exact hK (h1 ▸ isKb_one)
 
-theorem odd_of_cube {G : Type*} [Group G] {x : G} (h : x * x * x = 1) : Odd (orderOf x) :=
-  Odd.of_dvd_nat (by decide : Odd 3)
-    (orderOf_dvd_of_pow_eq_one (by simpa [pow_succ, mul_assoc] using h))
-
 theorem oTwoUpper_prod_of {P K : Subgroup Γ} (hKP : K ≤ P)
     (hodd : ∀ x ∈ P, Odd (orderOf x) → x ∈ K)
     (hgen : ∀ k ∈ K, ∃ a ∈ K, a * a * a = 1 ∧ a⁻¹ * k * (a⁻¹ * k) * (a⁻¹ * k) = 1) :
@@ -62,14 +59,14 @@ theorem oTwoUpper_prod_of {P K : Subgroup Γ} (hKP : K ≤ P)
           mul_one]]
         refine (oTwoUpper (P.prod P)).mul_mem (mem_oTwoUpper_of_odd ⟨haP, P.one_mem⟩ ?_)
           (mem_oTwoUpper_of_odd ⟨hbP, P.one_mem⟩ ?_)
-        · exact odd_of_cube (by simp [ha3])
-        · exact odd_of_cube (by simp [hb3])
+        · exact odd_orderOf_of_cube (by simp [ha3])
+        · exact odd_orderOf_of_cube (by simp [hb3])
       · rw [show (((1 : Γ), k) : Γ × Γ) = (1, a) * (1, a⁻¹ * k) by rw [Prod.mk_mul_mk, ← hk',
           mul_one]]
         refine (oTwoUpper (P.prod P)).mul_mem (mem_oTwoUpper_of_odd ⟨P.one_mem, haP⟩ ?_)
           (mem_oTwoUpper_of_odd ⟨P.one_mem, hbP⟩ ?_)
-        · exact odd_of_cube (by simp [ha3])
-        · exact odd_of_cube (by simp [hb3])
+        · exact odd_orderOf_of_cube (by simp [ha3])
+        · exact odd_orderOf_of_cube (by simp [hb3])
     rintro ⟨x, y⟩ ⟨hx, hy⟩
     have := (oTwoUpper (P.prod P)).mul_mem (h1 x hx).1 (h1 y hy).2
     simpa using this

@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Rank
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeRank
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcThreeSplit
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.ExcPlaneG2Three
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,7 +20,7 @@ theorem up34C2Inn_of_rank {F : TauCeti.LieTypeIndex → Prop}
     Up34Chev2Inn F := by
   intro S _ _ hs hnab d hd hc he x hx
   have := hs
-  obtain ⟨E, hE, hlt⟩ := hx.exists_elemAbelian_gt_nine (up34_center_eq_bot_of_simple hnab)
+  obtain ⟨E, hE, hlt⟩ := hx.exists_elemAbelian_gt_nine (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)
   have := hrank S d hd hc he E hE
   omega
 

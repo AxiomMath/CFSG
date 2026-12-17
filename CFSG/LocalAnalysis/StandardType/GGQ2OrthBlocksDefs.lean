@@ -59,3 +59,19 @@ abbrev omegaQ : Subgroup (GL (Fin (t + δ.val) ⊕ Fin (t + δ.val)) K) :=
 end
 
 end CFSG.StandardType.GGQ2Frame.OrthBlocks
+
+end
+
+namespace CFSG.StandardType.GGQ2Frame.OrthPlacement
+open CFSG
+open CFSG.StandardType
+open CFSG.StandardType.GGQ2Frame.OrthBlocks
+
+public theorem oef_liftV_injective (t : ℕ) (δ : Fin 2) :
+    Function.Injective (liftV t δ) := by
+  intro u v h
+  funext i
+  have h' := congrFun h (Fin.castAdd δ.val i)
+  simpa [liftV, Fin.append] using h'
+
+end CFSG.StandardType.GGQ2Frame.OrthPlacement

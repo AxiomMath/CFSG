@@ -43,10 +43,6 @@ theorem allRootWeylSign_cast_eq_one {α : Fin τ.rank → ℤ} (hα : IsRoot τ 
       _ = 0 := by rw [this, h22]; simp [one_add_one_eq_two, h22]
   exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h4)
 
-theorem nC_conj_pinnedX (i : Fin τ.rank) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (c : K) :
-    weylElt τ K i 1 * pinnedX τ K β c * (weylElt τ K i 1)⁻¹ = pinnedX τ K (reflect τ i β) c := by
-  rw [weylElt_one_mul_pinnedX_mul_inv K i hβ c, allRootWeylSign_cast_eq_one hβ i, one_mul]
-
 variable [Finite K]
 
 theorem nWC_conj_pinnedX (hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α)
@@ -90,7 +86,7 @@ theorem nWC_conj_pinnedX (hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank →
             ModGL τ K) * pinnedX τ K β c *
           ((nWC τ K ((coxeterSystem τ).wordProd ω) : adjointGroup τ K) : ModGL τ K)⁻¹) *
             (weylElt τ K s 1)⁻¹ := by group
-      _ = _ := by rw [hconj]; exact nC_conj_pinnedX s hroot c
+      _ = _ := by rw [hconj]; exact SeitzReduction.classListE8_weylElt_conj_pinnedX s hroot c
 
 theorem nWC_commute_rankOne (hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α)
     (w : WeylGroup τ) (s : Fin τ.rank)

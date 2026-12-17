@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLOrderThreeHermitian
 public import CFSG.LinearAlgebra.BinaryReflectionNormalizer
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLFourUnitaryScalarQuotient
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public noncomputable section
 
@@ -21,12 +24,6 @@ section Projection
 
 variable {c : Module.End (ZMod 2) V}
 
-theorem neg_eq_self_binary (v : V) : -v = v :=
-  neg_eq_of_add_eq_zero_right (zmod2_vec_add_self v)
-
-theorem sub_eq_add_binary (u v : V) : u - v = u + v := by
-  rw [sub_eq_add_neg, neg_eq_self_binary]
-
 theorem cube_apply (hc : c ^ 3 = 1) (v : V) : c (c (c v)) = v := by
   rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_two, ← pow_succ, hc,
     one_apply_eq_self]
@@ -41,13 +38,13 @@ theorem mem_fixedSpace_iff {v : V} : v ∈ fixedSpace c ↔ c v = v := by
   rw [fixedSpace, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem apply_add_mem_movedSpace (v : V) : c v + v ∈ movedSpace c :=
-  ⟨v, by rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_binary]⟩
+  ⟨v, by rw [LinearMap.sub_apply, one_apply_eq_self, e_sub]⟩
 
 theorem sq_apply_of_mem_moved (hc : c ^ 3 = 1) {w : V} (hw : w ∈ movedSpace c) :
     c (c w) = c w + w := by
   have h := sq_add_self_add_one_on_moved hc hw
   rw [add_assoc] at h
-  rw [eq_neg_of_add_eq_zero_left h, neg_eq_self_binary]
+  rw [eq_neg_of_add_eq_zero_left h, neg_eq_self']
 
 theorem traceEnd_mem_fixedSpace (hc : c ^ 3 = 1) (v : V) : traceEnd c v ∈ fixedSpace c := by
   rw [mem_fixedSpace_iff, traceEnd_apply, map_add, map_add, cube_apply hc]
@@ -55,7 +52,7 @@ theorem traceEnd_mem_fixedSpace (hc : c ^ 3 = 1) (v : V) : traceEnd c v ∈ fixe
 
 theorem traceEnd_apply_of_mem_fixed {v : V} (hv : v ∈ fixedSpace c) : traceEnd c v = v := by
   rw [mem_fixedSpace_iff] at hv
-  rw [traceEnd_apply, hv, hv, zmod2_vec_add_self, zero_add]
+  rw [traceEnd_apply, hv, hv, f2_add_self, zero_add]
 
 theorem traceEnd_apply_of_mem_moved (hc : c ^ 3 = 1) {w : V} (hw : w ∈ movedSpace c) :
     traceEnd c w = 0 := by
@@ -64,7 +61,7 @@ theorem traceEnd_apply_of_mem_moved (hc : c ^ 3 = 1) {w : V} (hw : w ∈ movedSp
 
 theorem mem_movedSpace_of_traceEnd {v : V} (hv : traceEnd c v = 0) : v ∈ movedSpace c := by
   rw [traceEnd_apply, add_assoc] at hv
-  rw [eq_neg_of_add_eq_zero_left hv, neg_eq_self_binary, add_comm]
+  rw [eq_neg_of_add_eq_zero_left hv, neg_eq_self', add_comm]
   exact apply_add_mem_movedSpace (c v)
 
 theorem sub_traceEnd_mem_moved (hc : c ^ 3 = 1) (v : V) : v - traceEnd c v ∈ movedSpace c := by

@@ -14,34 +14,6 @@ variable {G : Type} [Group G] [Finite G]
 
 section Generic
 
-private theorem s15_Three_commSub_conj {V : Type} [CommGroup V] (K : Subgroup (MulAut V))
-    (ν : MulAut V) :
-    commSub ⊤ (K.map (MulAut.conj ν).toMonoidHom) = (commSub ⊤ K).map ν.toMonoidHom := by
-  have key : ∀ (x : MulAut V) (w : V),
-      (MulAut.conj ν) x w * w⁻¹ = ν (x (ν⁻¹ w) * (ν⁻¹ w)⁻¹) := by
-    intro x w
-    rw [MulAut.conj_apply]
-    simp only [MulAut.mul_apply, map_mul, map_inv]
-    simp
-  have key' : ∀ (x : MulAut V) (w : V),
-      ν (x w * w⁻¹) = (MulAut.conj ν) x (ν w) * (ν w)⁻¹ := by
-    intro x w
-    rw [MulAut.conj_apply]
-    simp only [MulAut.mul_apply, map_mul, map_inv]
-    simp
-  apply le_antisymm
-  · rw [commSub, Subgroup.closure_le]
-    rintro _ ⟨x, hx, w, -, rfl⟩
-    obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.1 hx
-    exact Subgroup.mem_map.2 ⟨k (ν⁻¹ w) * (ν⁻¹ w)⁻¹,
-      Subgroup.subset_closure ⟨k, hk, ν⁻¹ w, trivial, rfl⟩, (key k w).symm⟩
-  · rw [Subgroup.map_le_iff_le_comap, commSub, Subgroup.closure_le]
-    rintro _ ⟨k, hk, w, -, rfl⟩
-    change ν (k w * w⁻¹) ∈ commSub ⊤ (K.map (MulAut.conj ν).toMonoidHom)
-    rw [key' k w]
-    exact Subgroup.subset_closure
-      ⟨(MulAut.conj ν) k, Subgroup.mem_map.2 ⟨k, hk, rfl⟩, ν w, trivial, rfl⟩
-
 private theorem s15_Three_stab_conj {V : Type} [CommGroup V] [Finite V] {E : Subgroup (MulAut V)}
     (ν : MulAut V) {z : V} (h : ∀ e ∈ E, e z = z) :
     ∀ e ∈ E.map (MulAut.conj ν).toMonoidHom, e (ν z) = ν z := by
@@ -104,7 +76,7 @@ private theorem s15_Three_trivial_on_conj (hAbs : RAbsIrr153) {V : Type} [CommGr
       rw [h1]
       group
   have hZmap : (commSub ⊤ K).map (ν⁻¹ * a * ν).toMonoidHom = commSub ⊤ K := by
-    rw [← s15_Three_commSub_conj K (ν⁻¹ * a * ν), hKmap]
+    rw [← WeakClosure81.GF2Reps136.w1369_commSub_top_map_conj K (ν⁻¹ * a * ν), hKmap]
   have hstab : (ν⁻¹ * a * ν) ∈ stabSub (commSub ⊤ K) := by
     rw [mem_stabSub]
     intro u
@@ -233,51 +205,6 @@ section Components
 
 variable {D : Data G} {V₀ V L K₀ : Subgroup G}
 
-omit [Finite G] in
-private theorem s15_Three_conjSubgroup_le {K M : Subgroup G} (hK : K ≤ M) {m : G} (hm : m ∈ M) :
-    conjSubgroup K m ≤ M := by
-  intro x hx
-  rw [mem_conjSubgroup_iff] at hx
-  have h1 := M.mul_mem (M.mul_mem (M.inv_mem hm) (hK hx)) hm
-  rwa [show m⁻¹ * (m * x * m⁻¹) * m = x by group] at h1
-
-private theorem s15_ThreeC_barSub_conj_eq {W₀ : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hMs : D.M ≤ stabTil W₀ V) (hK : K₀ ≤ D.M) {m : G} (hm : m ∈ D.M) :
-    barSub W₀ V hV (conjSubgroup K₀ m) =
-      (barSub W₀ V hV K₀).map
-        (MulAut.conj (actTil W₀ V hV ⟨m⁻¹, hMs (D.M.inv_mem hm)⟩)).toMonoidHom :=
-  TwelveTwentyThree.barSub_map_conj (V₀ := W₀) (V := V) hV (hK.trans hMs) (hMs (D.M.inv_mem hm))
-
-private theorem s15_Three_commute_star (D : Data G) (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
-    (hV : IsElemAbelian 2 V) {a b : G} (ha : a ∈ D.M) (hb : b ∈ D.M)
-    (ha0 : a ∈ stabTil V₀ V) (hb0 : b ∈ stabTil V₀ V)
-    (ha1 : a ∈ stabTil (v1Sub D.M V₀ V hV L) V) (hb1 : b ∈ stabTil (v1Sub D.M V₀ V hV L) V)
-    (hab : actTil V₀ V hV ⟨a, ha0⟩ * actTil V₀ V hV ⟨b, hb0⟩ =
-      actTil V₀ V hV ⟨b, hb0⟩ * actTil V₀ V hV ⟨a, ha0⟩) :
-    actTil (v1Sub D.M V₀ V hV L) V hV ⟨a, ha1⟩ * actTil (v1Sub D.M V₀ V hV L) V hV ⟨b, hb1⟩ =
-      actTil (v1Sub D.M V₀ V hV L) V hV ⟨b, hb1⟩ *
-        actTil (v1Sub D.M V₀ V hV L) V hV ⟨a, ha1⟩ := by
-  have hM := h.hyp125.pairFacts.le_normalizer
-  have hc := fifteen_two_cent D h1217 h hV
-  have hs0 : a * b * a⁻¹ * b⁻¹ ∈ stabTil V₀ V :=
-    (stabTil V₀ V).mul_mem ((stabTil V₀ V).mul_mem ((stabTil V₀ V).mul_mem ha0 hb0)
-      ((stabTil V₀ V).inv_mem ha0)) ((stabTil V₀ V).inv_mem hb0)
-  have hmem : a * b * a⁻¹ * b⁻¹ ∈ F11.CTilde D.M V₀ V := by
-    rw [mem_cTilde_iff hV hM]
-    refine ⟨D.M.mul_mem (D.M.mul_mem (D.M.mul_mem ha hb) (D.M.inv_mem ha)) (D.M.inv_mem hb),
-      hs0, ?_⟩
-    have : (⟨a * b * a⁻¹ * b⁻¹, hs0⟩ : stabTil V₀ V) =
-        ⁅(⟨a, ha0⟩ : stabTil V₀ V), ⟨b, hb0⟩⁆ := rfl
-    rw [this, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.2 hab
-  rw [← hc, mem_cTilde_iff hV hM] at hmem
-  obtain ⟨-, hs1, h1⟩ := hmem
-  have : (⟨a * b * a⁻¹ * b⁻¹, hs1⟩ : stabTil (v1Sub D.M V₀ V hV L) V) =
-      ⁅(⟨a, ha1⟩ : stabTil (v1Sub D.M V₀ V hV L) V),
-        ⟨b, hb1⟩⁆ := rfl
-  rw [this, map_commutatorElement] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.1 h1
-
 private theorem s15_Three_star_comm_or_eq (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
     (hV : IsElemAbelian 2 V) (hshape : s15Shape D V₀ V hV L K₀) {m₁ m₂ : G}
     (hm₁ : m₁ ∈ D.M) (hm₂ : m₂ ∈ D.M) :
@@ -286,8 +213,8 @@ private theorem s15_Three_star_comm_or_eq (h1217 : R1217 D) (h : Hyp151 D V₀ V
       ∀ x ∈ barSub (v1Sub D.M V₀ V hV L) V hV (conjSubgroup K₀ m₁),
         ∀ y ∈ barSub (v1Sub D.M V₀ V hV L) V hV (conjSubgroup K₀ m₂), x * y = y * x := by
   have hK0M : K₀ ≤ D.M := hshape.1.trans h.le
-  have hc₁ : conjSubgroup K₀ m₁ ≤ D.M := s15_Three_conjSubgroup_le hK0M hm₁
-  have hc₂ : conjSubgroup K₀ m₂ ≤ D.M := s15_Three_conjSubgroup_le hK0M hm₂
+  have hc₁ : conjSubgroup K₀ m₁ ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le hK0M hm₁
+  have hc₂ : conjSubgroup K₀ m₂ ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le hK0M hm₂
   have hMs0 : D.M ≤ stabTil V₀ V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   rcases s15_Three_xbar_comm h hV hshape hm₁ hm₂ with heq | hcomm
@@ -319,7 +246,7 @@ theorem s15_Three_two_components (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   have hbar0 : ∀ m ∈ D.M, barSub V₀ V hV (conjSubgroup K₀ m) = barSub V₀ V hV K₀ := by
     intro m hm
-    rw [s15_Three_barSub_star_iff D h1217 h (s15_Three_conjSubgroup_le hK0M hm) hK0M]
+    rw [s15_Three_barSub_star_iff D h1217 h (WeakClosure81.nineTwoA_conjSubgroup_le_of_le hK0M hm) hK0M]
     rw [hcon m hm 1 (Subgroup.one_mem _), conjSubgroup_one]
   have hconjK : ∀ {m : G} (hm : m ∈ D.M),
       (barSub V₀ V hV K₀).map (MulAut.conj (actTil V₀ V hV ⟨m, hMs0 hm⟩)).toMonoidHom =
@@ -376,9 +303,9 @@ theorem s15_Three_stab_two (hT : RTable137) (hAbs : RAbsIrr153) (h1217 : R1217 D
       IsPGroup 3 E ∧ ¬ IsCyclic E ∧ ∀ e ∈ E, e z = z := by
   classical
   have hV2 : ∀ v : vStar D.M V₀ V hV L, v ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
+    s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h.hyp125 hV)
+    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h.hyp125 hV)
   let ν : (m : G) → m ∈ D.M → MulAut (vStar D.M V₀ V hV L) :=
     fun m hm => actTil (v1Sub D.M V₀ V hV L) V hV ⟨m⁻¹, hMs1 (D.M.inv_mem hm)⟩
   have hbar1 : ∀ {m : G} (hm : m ∈ D.M),
@@ -391,7 +318,7 @@ theorem s15_Three_stab_two (hT : RTable137) (hAbs : RAbsIrr153) (h1217 : R1217 D
       commSub ⊤ (barSub (v1Sub D.M V₀ V hV L) V hV (conjSubgroup K₀ m)) =
         (commSub ⊤ (barSub (v1Sub D.M V₀ V hV L) V hV K₀)).map (ν m hm).toMonoidHom := by
     intro m hm
-    rw [hbar1 hm, s15_Three_commSub_conj]
+    rw [hbar1 hm, WeakClosure81.GF2Reps136.w1369_commSub_top_map_conj]
   let Zof : G → Subgroup (vStar D.M V₀ V hV L) :=
     fun m => commSub ⊤ (barSub (v1Sub D.M V₀ V hV L) V hV (conjSubgroup K₀ m))
   have htriv : ∀ {i m : G} (hi : i ∈ D.M) (hm : m ∈ D.M),
@@ -517,7 +444,7 @@ private theorem s15_Three_star_equiv (D : Data G) (h1217 : R1217 D) (h : Hyp151 
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V h.isElemAbelian L) V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub h.hyp125 h.isElemAbelian)
+      (s15_LP_le_normalizer_v1Sub h.hyp125 h.isElemAbelian)
   let f₀ : ↥X →* MulAut (Vtil V₀ V h.isElemAbelian) :=
     (actTil V₀ V h.isElemAbelian).comp (Subgroup.inclusion (hX.trans hMs0))
   let f₁ : ↥X →* MulAut (Vtil (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian) :=
@@ -606,7 +533,7 @@ theorem s15_Three_stab_one (hT : RTable137) (hRk : RRank3List153)
       IsPGroup 3 E ∧ ¬ IsCyclic E ∧ ∀ e ∈ E, e z = z := by
   classical
   have hV2 : ∀ v : vStar D.M V₀ V hV L, v ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
+    s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
   have hperf' := s15_Three_perf_star h1217 h hV hshape hrs hperf
   have hs : s15 D.M V₀ V hV L = 1 := ((s15_Three_rs_eq_one_iff D V₀ V hV L K₀).1 hrs).2
   have hLK : lBar V₀ V hV L = barSub V₀ V hV K₀ := s15_Three_lBar_eq hshape hrs

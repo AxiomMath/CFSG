@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5KeySpanU0
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5KeySpanLagTools
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Trace
 
 public section
 

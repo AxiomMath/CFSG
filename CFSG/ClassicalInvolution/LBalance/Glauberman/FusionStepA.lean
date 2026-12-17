@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.SylowTools
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.ConjTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,29 +13,6 @@ open CFSG.ABGLocalTools
 section StepA
 
 variable {Ω : Type*} [Group Ω]
-
-theorem conj_mem_centralizer_of_mem_normalizer {Q : Subgroup Ω} {g x : Ω}
-    (hg : g ∈ Subgroup.normalizer (Q : Set Ω)) (hx : x ∈ Subgroup.centralizer (Q : Set Ω)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (Q : Set Ω) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro q hq
-  have hq' : g⁻¹ * q * g ∈ Q := by
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) q).1 hq
-    simpa using this
-  have := hx _ hq'
-  calc q * (g * x * g⁻¹) = g * ((g⁻¹ * q * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * q * g)) * g⁻¹ := by rw [this]
-    _ = g * x * g⁻¹ * q := by group
-
-theorem normalizer_le_normalizer_centralizer (Q : Subgroup Ω) :
-    Subgroup.normalizer (Q : Set Ω) ≤
-      Subgroup.normalizer (Subgroup.centralizer (Q : Set Ω) : Set Ω) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => conj_mem_centralizer_of_mem_normalizer hg hx, fun hx => ?_⟩
-  have := conj_mem_centralizer_of_mem_normalizer (inv_mem hg) hx
-  simpa [mul_assoc] using this
 
 theorem inf_normalizer_le_normalizer_inf_centralizer (T Q : Subgroup Ω) :
     T ⊓ Subgroup.normalizer (Q : Set Ω) ≤

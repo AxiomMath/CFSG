@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.F4FieldTwoCover
 public import CFSG.LieType.Chevalley.TwistedE6FieldTwoLeviCover
 public import CFSG.LieType.Chevalley.TwistedE6FieldTwoTailMaps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -18,42 +23,6 @@ open scoped commutatorElement
 section General
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_eq_of_mem_sup {H N : Subgroup G} (h : H ≤ normalizer (N : Set G)) {x : G}
-    (hx : x ∈ H ⊔ N) : ∃ a ∈ H, ∃ b ∈ N, a * b = x := by
-  let M : Subgroup G :=
-    { carrier := {g | ∃ a ∈ H, ∃ b ∈ N, a * b = g}
-      one_mem' := ⟨1, H.one_mem, 1, N.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, H.mul_mem ha₁ ha₂, a₂⁻¹ * b₁ * a₂ * b₂, N.mul_mem ?_ hb₂, by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (h (H.inv_mem ha₂)) b₁).1 hb₁
-        rwa [inv_inv] at this
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        exact ⟨a⁻¹, H.inv_mem ha, a * b⁻¹ * a⁻¹,
-          (Subgroup.mem_normalizer_iff.1 (h ha) b⁻¹).1 (N.inv_mem hb), by group⟩ }
-  exact (sup_le (fun a ha => ⟨a, ha, 1, N.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, H.one_mem, b, hb, one_mul b⟩) : H ⊔ N ≤ M) hx
-
-theorem le_normalizer_of_commute {H N : Subgroup G} (h : ∀ a ∈ H, ∀ b ∈ N, a * b = b * a) :
-    H ≤ normalizer (N : Set G) := fun a ha => Subgroup.mem_normalizer_iff.2 fun b => by
-  constructor
-  · intro hb
-    rw [h a ha b hb, mul_inv_cancel_right]
-    exact hb
-  · intro hb
-    have e : a * b * a⁻¹ = b :=
-      mul_left_cancel ((h a ha _ hb).trans (by group))
-    rwa [e] at hb
-
-theorem card_sup_le_of_le_normalizer [Finite G] {H N : Subgroup G}
-    (h : H ≤ normalizer (N : Set G)) : Nat.card ↥(H ⊔ N) ≤ Nat.card H * Nat.card N := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective
-    (fun p : H × N => (⟨p.1 * p.2, mul_mem_sup p.1.2 p.2.2⟩ : ↥(H ⊔ N))) fun x => ?_
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_eq_of_mem_sup h x.2
-  exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
 
 theorem card_iSup_le_prod {τ : Tag} [Finite G] (Y : (Fin τ.rank → ℤ) → Subgroup G)
     (L : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ) → Set (Fin τ.rank → ℤ))
@@ -110,7 +79,7 @@ theorem card_iSup_le_prod {τ : Tag} [Finite G] (Y : (Fin τ.rank → ℤ) → S
         have h1 := hconj y⁻¹ (inv_mem hy) _ hx
         rwa [show y⁻¹ * (y * x * y⁻¹) * y⁻¹⁻¹ = x by group] at h1⟩
     rw [Finset.iSup_insert, Finset.prod_insert has]
-    exact (card_sup_le_of_le_normalizer hnorm).trans (Nat.mul_le_mul_left _ ih')
+    exact (card_sup_le_mul_of_le_normalizer hnorm).trans (Nat.mul_le_mul_left _ ih')
 
 end General
 
@@ -292,7 +261,7 @@ theorem liftsCommute_shortAcute_rep
     exact Subtype.ext (hbv _ w₀.2 _ hv).symm
   have hcXW : z * ⁅Xl, Wl⁆ * z⁻¹ = ⁅Xl, Wl⁆ := by
     rw [conjugate_commutatorElement]
-    refine commutatorElement_lift_eq hC ?_ ?_
+    refine LocalAnalysis.ComponentInitial.NonsplitCatalog.comm_eq_of_map_eq hC ?_ ?_
     · rw [map_mul, map_mul, map_inv, hzX, mul_inv_cancel_right]
     · rw [map_mul, map_mul, map_inv, hzW, mul_inv_cancel_right]
   have hzD : Dl * z = z * Dl := liftsCommute_of_levi hη hC h2 hrd hrv
@@ -389,9 +358,9 @@ theorem liftsCommute_of_relSupport_eq_empty
         change 2 * f4Ip r s = -f4Len r
         rw [hip, hlr]
         norm_num⟩)
-      exact Set.singleton_ne_empty _ (h1.symm.trans h)
+      exact (Set.singleton_nonempty _).ne_empty (h1.symm.trans h)
     · exfalso
-      exact Set.singleton_ne_empty _ ((hcases.1 (Or.inr ⟨hlr, hls, hip⟩)).symm.trans h)
+      exact (Set.singleton_nonempty _).ne_empty ((hcases.1 (Or.inr ⟨hlr, hls, hip⟩)).symm.trans h)
     · exact liftsCommute_shortAcute hη hC h2 hr hs hlr hls hip hu hv
   · exact liftsCommute_of_levi hη hC h2 hr hs (Or.inr (Or.inl (by rw [hlr, hls]; norm_num)))
       hcomm hu hv
@@ -454,8 +423,8 @@ theorem exists_commutator_mixed
   have hc := commutator_relRootGroup_le hα hβ hp.2.2.1 hp.2.2.2
     (Subgroup.commutator_mem_commutator hg hh)
   rw [hsupp, relSpan_pair] at hc
-  obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := exists_mul_eq_of_mem_sup
-    (le_normalizer_of_commute (commute_of_relSupport_eq_empty hr1 hr2 hp3.2.2.1 hp3.2.2.2 he3)) hc
+  obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := gmh_exists_mul_of_mem_sup
+    (shift_le_normalizer_of_comm (commute_of_relSupport_eq_empty hr1 hr2 hp3.2.2.1 hp3.2.2.2 he3)) hc
   set K₁ : stdGroup := ⟨k₁, relRootGroup_le_stdGroup _ hk₁⟩ with hK₁
   set K₂ : stdGroup := ⟨k₂, relRootGroup_le_stdGroup _ hk₂⟩ with hK₂
   have hgh : ⁅g, h⁆ = K₁ * K₂ := Subtype.ext hk.symm
@@ -534,7 +503,7 @@ theorem exists_commutator_lift_mem
         (hmem (by rw [hsupp]; exact Or.inr (add_comm β (2 • α))) hk₂)
     refine ⟨w⁻¹, inv_mem hwmem, ?_⟩
     have hcen : ⁅y β h, y α g⁆ * w⁻¹ ∈ center E := kerSq_le_center hC hrel
-    have e2 := conj_eq_of_mem_center' (inv_mem hcen) w⁻¹
+    have e2 := conj_central (inv_mem hcen) w⁻¹
     have e : ⁅y α g, y β h⁆ * w⁻¹⁻¹ = (⁅y β h, y α g⁆ * w⁻¹)⁻¹ := by
       rw [← commutatorElement_inv]
       calc ⁅y β h, y α g⁆⁻¹ * w⁻¹⁻¹ = w⁻¹ * (⁅y β h, y α g⁆ * w⁻¹)⁻¹ * w⁻¹⁻¹ := by group

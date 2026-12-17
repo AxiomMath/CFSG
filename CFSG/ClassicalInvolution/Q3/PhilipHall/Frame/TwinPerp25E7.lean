@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25E4
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25E6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,14 +27,6 @@ open scoped commutatorElement
 section Gen
 
 variable {X X' : Type} [Group X] [Group X']
-
-theorem map_symm_map_eq (e : X ≃* X') (S : Subgroup X) :
-    (S.map e.toMonoidHom).map e.symm.toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id X := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
 
 end Gen
 
@@ -74,14 +67,14 @@ theorem fam_eq (C : Ctx Ω K K' W S R R' z t u₁ u₂ a) : C.fam = liftFam (fam
     intro J₀ hJ₀
     obtain ⟨J, hJ, rfl⟩ := exists_of_mem_secFam hJ₀
     refine ⟨J, hJ, ?_⟩
-    rw [← C.map_lbe_imgK hJ, map_symm_map_eq]
+    rw [← C.map_lbe_imgK hJ, map_symm_map_equiv]
   · intro M hM
     have h1 : M.map C.lbe.toMonoidHom ∈ liftFam (TwinDisc.secFam Ω a) := by
       refine liftFam_map' C.lbe ?_ hM
       rintro _ ⟨J, hJ, rfl⟩
       rw [C.map_lbe_imgK hJ]
       exact secImg_mem_secFam hJ
-    exact ⟨_, h1, map_symm_map_eq C.lbe M⟩
+    exact ⟨_, h1, map_symm_map_equiv C.lbe M⟩
 
 theorem map_fam_layerAut (C : Ctx Ω K K' W S R R' z t u₁ u₂ a) {b : G}
     (hbC : b ∈ Subgroup.centralizer ({a} : Set G)) (hb : conjSub b (layerX Ω a) = layerX Ω a)

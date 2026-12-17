@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -79,24 +81,6 @@ section CardTwo
 
 variable {K : Type*} [Field K]
 
-theorem card_two_charP (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hK]; simp)
-
-theorem card_two_cases (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  classical
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  by_contra hcon
-  push Not at hcon
-  have h3 : ({0, 1, c} : Finset K).card = 3 :=
-    Finset.card_eq_three.mpr ⟨0, 1, c, zero_ne_one, hcon.1.symm, hcon.2.symm, rfl⟩
-  have := Finset.card_le_univ ({0, 1, c} : Finset K)
-  omega
-
 end CardTwo
 
 section Transvection
@@ -108,7 +92,7 @@ theorem exists_reflection_of_finrank_commSpace_eq_one (hK : Nat.card K = 2)
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {G : V ≃ₗ[K] V}
     (hGO : G ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (h1 : finrank K (commSpace G) = 1) :
     ∃ c ∈ commSpace G, Q c ≠ 0 ∧ ∀ u, G u = u + polar Q c u • c := by
-  have hchar := card_two_charP hK
+  have hchar := EvenSmallLie.Child3.SelOmega.charP_two_of_card_eq_two hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   obtain ⟨⟨c, hcmem⟩, hc0, hspan⟩ := finrank_eq_one_iff'.1 h1
   have hc0' : c ≠ 0 := fun h => hc0 (Subtype.ext h)
@@ -146,9 +130,9 @@ theorem exists_reflection_of_finrank_commSpace_eq_one (hK : Nat.card K = 2)
     exact hc0' (hQ.1 c fun w => by rw [polarBilin_apply_apply, polar_comm]; exact hall w)
   refine ⟨c, hcmem, hQc, fun u => ?_⟩
   obtain ⟨s, hs⟩ := hmul u
-  have hQc1 : Q c = 1 := (card_two_cases hK (Q c)).resolve_left hQc
+  have hQc1 : Q c = 1 := (eq_zero_or_eq_one_of_card_eq_two hK (Q c)).resolve_left hQc
   have hs' : s = polar Q c u := by
-    rcases card_two_cases hK s with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card_eq_two hK s with rfl | rfl
     · rw [zero_smul, sub_eq_zero] at hs
       rw [polar_comm]
       exact (hfix u hs).symm

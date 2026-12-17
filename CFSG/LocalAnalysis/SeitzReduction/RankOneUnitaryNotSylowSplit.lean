@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryNotSylowNcyc
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -185,7 +186,7 @@ theorem exists_outer_involution_of_card_sylow
       _ = d * m ^ 2 := by rw [hc, one_mul]
   refine ⟨m, hmT, hcent _ hm2 hm2D, fun hmS => hsS ?_⟩
   rw [show s = n * m by rw [hm]; group]
-  exact mul_mem (mem_sup_left hn) hmS
+  exact mul_mem (Subgroup.mem_sup_left hn) hmS
 
 end U3Start
 
@@ -226,7 +227,7 @@ theorem u3SplitInput : U3SplitInput := by
       (QuotientGroup.mk ⟨z, hz⟩ : T ⧸ N₁) = 1 ∨
         (QuotientGroup.mk ⟨z, hz⟩ : T ⧸ N₁) = QuotientGroup.mk ⟨t, htT⟩ := by
     intro z hz hzT'
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
     · left
       rw [hone]
       simp only [hz1]

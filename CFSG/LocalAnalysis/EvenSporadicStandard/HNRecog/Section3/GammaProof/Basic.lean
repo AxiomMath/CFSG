@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.Hyps
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SixAProof.Elem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -11,49 +13,18 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
 
-theorem gamma_isConj_iff {a x : G} (hx : IsConj a x) (b : G) : IsConj x b ↔ IsConj a b :=
-  ⟨fun h => hx.trans h, fun h => hx.symm.trans h⟩
-
-theorem gamma_orb2A_eq {a x : G} (hx : IsConj a x) (y : G) : orb2A x y = orb2A a y := by
-  ext b
-  simp only [orb2A, Set.mem_ofPred_eq, gamma_isConj_iff hx]
-
 theorem gamma_orb2B_eq {a x : G} (hx : IsConj a x) (z y : G) : orb2B x z y = orb2B a z y := by
   ext b
   simp only [orb2B, Set.mem_ofPred_eq, gamma_isConj_iff hx]
-
-theorem gamma_orb3A_eq {a x : G} (hx : IsConj a x) (y : G) : orb3A x y = orb3A a y := by
-  ext c
-  simp only [orb3A, Set.mem_ofPred_eq, gamma_isConj_iff hx, gamma_orb2A_eq hx]
 
 theorem gamma_orb4A_eq {a x : G} (hx : IsConj a x) (z y : G) : orb4A x z y = orb4A a z y := by
   ext c
   simp only [orb4A, Set.mem_ofPred_eq, gamma_isConj_iff hx]
 
-theorem gamma_orb4B_eq {a x : G} (hx : IsConj a x) (y : G) : orb4B x y = orb4B a y := by
-  ext c
-  simp only [orb4B, Set.mem_ofPred_eq, gamma_isConj_iff hx]
-
-theorem gamma_orb6A_eq {a x : G} (hx : IsConj a x) (y : G) : orb6A x y = orb6A a y := by
-  ext c
-  simp only [orb6A, Set.mem_ofPred_eq, gamma_isConj_iff hx]
-
-theorem gamma_oddSet_eq {a x : G} (hx : IsConj a x) (y : G) : oddSet x y = oddSet a y := by
-  ext c
-  simp only [oddSet, Set.mem_ofPred_eq, gamma_isConj_iff hx]
-
-theorem gamma_orb5A_eq {a x : G} (hx : IsConj a x) (y : G) : orb5A x y = orb5A a y := by
-  ext c
-  simp only [orb5A, Set.mem_ofPred_eq, gamma_isConj_iff hx, gamma_oddSet_eq hx]
-
-theorem gamma_orb5E_eq {a x : G} (hx : IsConj a x) (y : G) : orb5E x y = orb5E a y := by
-  ext c
-  simp only [orb5E, Set.mem_ofPred_eq, gamma_isConj_iff hx, gamma_oddSet_eq hx]
-
 theorem gamma_gammaSet_eq {a x : G} (hx : IsConj a x) (z y : G) :
     gammaSet x z y = gammaSet a z y := by
-  simp only [gammaSet, gamma_orb2A_eq hx, gamma_orb2B_eq hx, gamma_orb3A_eq hx,
-    gamma_orb4A_eq hx, gamma_orb4B_eq hx, gamma_orb5A_eq hx, gamma_orb5E_eq hx,
+  simp only [gammaSet, AutGamma.orb2A_rep hx, gamma_orb2B_eq hx, AutGamma.orb3A_rep hx,
+    gamma_orb4A_eq hx, gamma_orb4B_eq hx, AutGamma.orb5A_rep hx, AutGamma.orb5E_rep hx,
     gamma_orb6A_eq hx]
 
 theorem gamma_mem_gammaSet_iff {a z x y : G} :
@@ -158,5 +129,37 @@ theorem gamma_orb2A_conj (g : G) {x y : G} (hy : y ∈ orb2A a x) :
   have e : g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
   rw [e]
   exact h2.trans (isConj_iff.mpr ⟨g, rfl⟩)
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3
+open CFSG.EvenSporadicStandard.HNRecog
+variable {G : Type} [Group G] [Finite G] {a : G} {z : G}
+
+omit [Finite G] in
+public theorem gamma_fourA_setup (H : GammaHyps a z) {y zz b : G}
+    (hy : y ∈ orb4A a z a) (hzz : zz = (a * y) ^ 2) (hb : b = zz * y) :
+    IsConj a b ∧ b * y = zz ∧ y * b = zz ∧ IsConj a (y * zz) ∧ y * zz = zz * y ∧
+      y * zz = b ∧ orderOf (a * y) = 4 := by
+  have hyA : IsConj a y := hy.1
+  have ha2 : a ^ 2 = 1 := H.sq_a (IsConj.refl a)
+  have hy2 : y ^ 2 = 1 := H.sq_a hyA
+  have hy2' : y * y = 1 := H.mul_self_a hyA
+  have hord : orderOf (a * y) = 4 := tableV_orderOf_orb4A H.h hy
+  obtain ⟨-, hyy, -, hcc⟩ :=
+    tableV_dihedral ha2 hy2 hyA (m := 2) (by rw [hord])
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hord⟩
+  · rw [hb, hzz, ← hyy]
+    exact hcc
+  · rw [hb, hzz, mul_assoc, hy2', mul_one]
+  · rw [hb, hzz, ← mul_assoc, hyy, mul_assoc, hy2', mul_one]
+  · rw [hzz]
+    exact hcc
+  · rw [hzz]
+    exact hyy
+  · rw [hb, hzz]
+    exact hyy
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

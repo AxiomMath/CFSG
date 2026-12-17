@@ -56,7 +56,7 @@ theorem frameC205_of_hyp51 (hCent : Frame20ACentX') (hCov : FrameXCover) {G : Ty
       (K ⊔ K' ⊔ sec20O2 (sec20X (CoreAssembly.conjClass K) z K K')) = Subgroup.zpowers z
   refine le_antisymm ?_ (Subgroup.zpowers_le.mpr d.z_mem_cmo_L)
   by_contra hnot
-  obtain ⟨u, hu, hu'⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨u, hu, hu'⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have huM : u ∈ centralizerModOdd (S : Subgroup G) (K ⊔ K') := d.cmo_L_le_cmo_M hu
   have hu1 : u ∈ centralizerModOdd (centralizerModOdd (S : Subgroup G) (K ⊔ K')) J ⊔
       Subgroup.zpowers z := c4.1 ▸ huM
@@ -98,7 +98,7 @@ theorem frameC205_of_hyp51 (hCent : Frame20ACentX') (hCov : FrameXCover) {G : Ty
     exact hu' hmem
   have hp2 : IsPGroup 2 ↥(Subgroup.zpowers a') :=
     S.isPGroup.to_le (Subgroup.zpowers_le.mpr haS)
-  obtain ⟨m, hm2, hm1⟩ := late_exists_pow_invol hp2 ha1
+  obtain ⟨m, hm2, hm1⟩ := T3CII.late_exists_pow_involE hp2 ha1
   set a := a' ^ m with ha_def
   have ha₀A : a ∈ A' := Subgroup.pow_mem _ ha' m
   have ha₀cL : a ∈ centralizerModOdd (S : Subgroup G)

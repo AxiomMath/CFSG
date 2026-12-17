@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcRestProofCo
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesSplit
 public import CFSG.LieType.Chevalley.EvenE7E8AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,11 +22,6 @@ namespace NoOffE8Five
 local instance noOffE8FiveFactFiveAF : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 
 section AutFrame
-
-theorem mulAut_mul_conj_mul_inv {C : Type*} [Group C] (g : MulAut C) (a₀ : C) :
-    g * MulAut.conj a₀ * g⁻¹ = MulAut.conj (g a₀) := by
-  ext h
-  simp [MulAut.conj_apply]
 
 
 theorem exists_conj_eq_on_E8_five {K : Type} [Field K] [Finite K] [Algebra (ZMod 2) K]
@@ -82,7 +80,7 @@ theorem exists_autFrame_E8 {K : Type} [Field K] [Finite K] [Algebra (ZMod 2) K] 
   set γ : adjointGroup Tag.E8 K →* MulAut (adjointGroup Tag.E8 K) := MulAut.conj with hγ
   set A : Subgroup (adjointGroup Tag.E8 K) := S.comap γ with hA
   have hAel : IsElemAbelian 5 A := ExcFrames.isElemAbelian_comap_frame γ hγinj hSel
-  have hAcard : Nat.card A = Nat.card S := ExcFrames.card_comap_of_le_range γ hγinj hSI
+  have hAcard : Nat.card A = Nat.card S := ktw_card_comap γ hγinj hSI
   have hSA : A.map γ = S := Subgroup.map_comap_eq_self hSI
   obtain ⟨ι, hιinj, -, hιaut⟩ := exists_f2Model_E8 (K := K)
   have hXel : IsElemAbelian 5 ι.range := isElemAbelian_range_of_module (p := 5) ι
@@ -102,7 +100,7 @@ theorem exists_autFrame_E8 {K : Type} [Field K] [Finite K] [Algebra (ZMod 2) K] 
   have hgA : ∀ a₀ ∈ A, g a₀ ∈ A := by
     intro a₀ ha₀
     have h2 := (Subgroup.mem_normalizer_iff.mp hgN (γ a₀)).mp ha₀
-    rw [mulAut_mul_conj_mul_inv] at h2
+    rw [Fischer.mul_conj_mul_inv] at h2
     exact h2
   set a : adjointGroup Tag.E8 K := c⁻¹ * d * c with ha
   have hcomp : ∀ y ∈ ι.range, g (c * y * c⁻¹) = c * (a * y * a⁻¹) * c⁻¹ := by
@@ -132,7 +130,7 @@ theorem exists_autFrame_E8 {K : Type} [Field K] [Finite K] [Algebra (ZMod 2) K] 
   have hyX : ι (Multiplicative.ofAdd s) ∈ ι.range := ⟨_, rfl⟩
   change g * γ (c * ι (Multiplicative.ofAdd s) * c⁻¹) * g⁻¹ =
     γ (c * ι (Multiplicative.ofAdd (NoOffRest.eigPerm 5 3 u s)) * c⁻¹)
-  rw [hγ, mulAut_mul_conj_mul_inv, hcomp _ hyX, hu s]
+  rw [hγ, Fischer.mul_conj_mul_inv, hcomp _ hyX, hu s]
 
 end AutFrame
 

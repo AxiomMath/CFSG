@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Assembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,16 +49,6 @@ theorem mul_self_eq_one_of_normalizes {S : Subgroup G} {d r : G}
 theorem coe_conjOfNormalizes {C : Subgroup G} [Finite C] {g : G}
     (hg : ∀ x ∈ C, g * x * g⁻¹ ∈ C) (x : C) :
     ((conjOfNormalizes hg x : C) : G) = g * x * g⁻¹ := rfl
-
-theorem mem_normalizer_of_conj_mem {C : Subgroup G} [Finite C] {g : G}
-    (hg : ∀ x ∈ C, g * x * g⁻¹ ∈ C) : g ∈ normalizer (C : Set G) := by
-  refine mem_normalizer_iff.2 fun x => ⟨hg x, fun hx => ?_⟩
-  obtain ⟨y, hy⟩ := (conjOfNormalizes hg).surjective ⟨_, hx⟩
-  have h := congrArg Subtype.val hy
-  rw [coe_conjOfNormalizes] at h
-  have hxy : (y : G) = x := by simpa using h
-  rw [← hxy]
-  exact y.2
 
 theorem exists_mul_normalizes {p : ℕ} [Fact p.Prime] {C : Subgroup G} [Finite C] {g : G}
     (hg : ∀ x ∈ C, g * x * g⁻¹ ∈ C) (P : Sylow p C) :
@@ -146,17 +141,12 @@ theorem conjG_symm_of_mem
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.congr_apply,
     MulEquiv.trans_apply, h, map_mul, map_inv, MulEquiv.apply_symm_apply, MulAut.conj_apply]
 
-theorem centralizer_commutator_Eam_le :
-    centralizer ((commutator Eam : Subgroup Eam) : Set Eam) ≤ commutator Eam := by
-  rw [centralizer_commutator_Eam]
-  exact zpowers_le.2 cE'_mem_commutator
-
 theorem conjE_mem_range_iff
     (e : Eam) :
     conjE e ∈ (MulAut.conj : commutator Eam →* MulAut (commutator Eam)).range ↔
       e ∈ commutator Eam := by
   constructor
-  · exact mem_of_conjNormal_mem_range centralizer_commutator_Eam_le
+  · exact mem_of_conjNormal_mem_range Stroth21Aux.centralizer_commutator_le
   · intro he
     exact ⟨⟨e, he⟩, MulAut.conjNormal_val.symm⟩
 
@@ -374,7 +364,7 @@ theorem exists_involution_of_frattini {C : Subgroup G} {D Z g : G}
     exact C.mul_mem (C.mul_mem hc₁C (hgC c hc)) (C.inv_mem hc₁C)
   have hnP : n ∈ normalizer (P : Set G) := by
     have : Finite P := by rw [hPdef]; infer_instance
-    exact mem_normalizer_of_conj_mem hn
+    exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hn
   obtain ⟨M, hMdef⟩ : ∃ M : Subgroup G, M = C ⊓ normalizer (P : Set G) := ⟨_, rfl⟩
   have hnM : ∀ m ∈ M, n * m * n⁻¹ ∈ M := fun m hm => by
     rw [hMdef] at hm ⊢
@@ -531,7 +521,7 @@ theorem mul_self_eq_of_rootElevenTest
     have h := sameAction_pow ι he (2 ^ k)
     rw [hk] at h
     refine ⟨k + 1, ?_⟩
-    rcases CFSG.Monster.B.CTIB.eq_one_or_eq_of_mem_zpowers
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements
       short_F4_central_extension_nonsplit.2.2.2.2.2.1 (mem_zpowers_of_sameAction_one ι h)
       with h1 | h1
     · rw [pow_succ, pow_mul, h1, one_pow]
@@ -563,7 +553,7 @@ theorem exists_not_mem_of_rootElevenTest
     have h4 : x * z * x⁻¹ = z := congrArg Subtype.val h3
     calc x * z = x * z * x⁻¹ * x := by group
       _ = z * x := by rw [h4]
-  · refine mem_normalizer_of_conj_mem fun p hp => ?_
+  · refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun p hp => ?_
     have h1 := hx.2 ⟨p, hPL hp⟩
     obtain ⟨p', hp', hp'e⟩ := (mem_imageE ι P _).1
       (he₁Q _ ((mem_imageE ι P _).2 ⟨⟨p, hPL hp⟩, hp, rfl⟩))

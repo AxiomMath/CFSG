@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.TD42Cls
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.TD42Words
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I269Red
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -14,27 +18,9 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 namespace TD42
 
-theorem isSolvable_of_card_dvd {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G ∣ 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  apply CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
-  have hsub : (Nat.card G).primeFactors ⊆ ({2, 3} : Finset ℕ) := by
-    intro p hp
-    rw [Nat.mem_primeFactors] at hp
-    obtain ⟨hpp, hdvd, -⟩ := hp
-    have h2 : p ∣ 2 ^ a * 3 ^ b := hdvd.trans h
-    rcases (Nat.Prime.dvd_mul hpp).1 h2 with h3 | h3
-    · have := hpp.dvd_of_dvd_pow h3
-      rw [(Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 this]
-      simp
-    · have := hpp.dvd_of_dvd_pow h3
-      rw [(Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).1 this]
-      simp
-  calc (Nat.card G).primeFactors.card ≤ ({2, 3} : Finset ℕ).card := Finset.card_le_card hsub
-    _ = 2 := by decide
-
 theorem factorization_seven : (1512 : ℕ).factorization 7 = 1 := by
   rw [show (1512 : ℕ) = 7 ^ 1 * 216 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 section K3
@@ -45,7 +31,7 @@ theorem false_of_fixed_order_seven
     (hE : IsElemAbelian 3 E) (hcard : Nat.card E = 9) {y : lineGroup} (hy7 : orderOf y = 7)
     (h1 : frobF (trT y) ≠ trT y) (h2 : frobF (frobF (trT y)) ≠ trT y)
     (hfix : ∀ α ∈ E, α y = y) : False := by
-  have hinj := conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hinner : ∀ α ∈ E, α ∈ (MulAut.conj : lineGroup →* MulAut lineGroup).range := fun α hα => by
     obtain ⟨g, rfl⟩ := inner_of_fixed_trace hQ y h1 h2 (hfix α hα)
     exact ⟨g, rfl⟩
@@ -118,10 +104,10 @@ theorem trace_ne_of_commute_is3A
   have hDeq : Subgroup.centralizer ({g * s0 * g⁻¹} : Set lineGroup) = D := by
     rcases hg with h | h
     · rw [h]
-    · rw [h, centralizer_inv]
+    · rw [h, centralizer_inv_singleton]
   set y' : lineGroup := g * y0 * g⁻¹ with hy'
   have hy'D : y' ∈ D := by
-    rw [← hDeq, centralizer_conj]
+    rw [← hDeq, Assembly.Dichotomy.centralizer_conj_eq]
     refine ⟨y0, ?_, ?_⟩
     · exact Subgroup.mem_centralizer_singleton_iff.2 commute_y0_s0
     · simp [MulAut.conj_apply, hy']
@@ -200,12 +186,12 @@ theorem e9Solv_lineGroup
       exact false_of_fixed_order_seven hT hZ hQ hE hcard hy7 h1 h2 hyE
     have hcop : Nat.Coprime (Nat.card (i269Fix E)) 7 :=
       ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 h7).symm
-    exact isSolvable_of_card_dvd (a := 3) (b := 3) (by simpa using hcop.dvd_of_dvd_mul_right hCdvd)
+    exact SzG11G94.isSolvable_of_card_dvd_two_pow_mul_three_pow (a := 3) (b := 3) (by simpa using hcop.dvd_of_dvd_mul_right hCdvd)
   · have hCdvd : Nat.card (i269Fix E) ∣ 2 ^ 3 * 3 ^ 4 := by
       have := Subgroup.card_dvd_of_le hle
       rw [h648] at this
       simpa using this
-    exact isSolvable_of_card_dvd hCdvd
+    exact SzG11G94.isSolvable_of_card_dvd_two_pow_mul_three_pow hCdvd
 
 end Main
 

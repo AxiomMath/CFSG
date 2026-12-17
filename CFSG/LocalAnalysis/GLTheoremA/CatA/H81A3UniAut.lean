@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3UniComp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3LinAut
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -91,15 +92,6 @@ private theorem dOne_dTwo_sep {z : K} (h1 : z ≠ 1) (h1' : 1 ≠ z) (h2 : (z ^ 
     ∀ k l : Fin 4, k ≠ l → dOne z k ≠ dOne z l ∨ dTwo z k ≠ dTwo z l := by
   intro k l hkl
   fin_cases k <;> fin_cases l <;> simp_all [dOne, dTwo]
-
-private theorem entry_eq_zero_of_comm_diagonal {M : Matrix (Fin 4) (Fin 4) K} {d : Fin 4 → K}
-    (e : M * diagonal d = diagonal d * M) {k l : Fin 4} (hkl : d k ≠ d l) : M k l = 0 := by
-  have h1 := congrFun (congrFun e k) l
-  rw [mul_diagonal, diagonal_mul] at h1
-  have h2 : M k l * (d l - d k) = 0 := by linear_combination h1
-  rcases mul_eq_zero.1 h2 with h0 | h0
-  · exact h0
-  · exact absurd (sub_eq_zero.1 h0).symm hkl
 
 section Main
 
@@ -224,8 +216,8 @@ theorem aut_eq_conj_yU_zpow (α : MulAut (PS h)) (hα : α ^ p = 1)
     intro k l hkl
     rcases dOne_dTwo_sep hz1 (Ne.symm hz1) hz2 (Ne.symm hz2) hz3 (Ne.symm hz3) k l hkl with
       hne | hne
-    · exact entry_eq_zero_of_comm_diagonal hD₁ hne
-    · exact entry_eq_zero_of_comm_diagonal hD₂ hne
+    · exact eq_zero_of_mul_diagonal_eq hD₁ hne
+    · exact eq_zero_of_mul_diagonal_eq hD₂ hne
   have hsw : ∀ i j : Fin 4, (hij : i ≠ j) → i ≠ 0 → j ≠ 0 →
       (Ag : Matrix (Fin 4) (Fin 4) K) i i = (Ag : Matrix (Fin 4) (Fin 4) K) j j := by
     intro i j hij hi hj

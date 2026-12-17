@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveEpsS
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveEpsTau
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveEpsDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_5
 
 public section
 
@@ -16,32 +19,10 @@ namespace CFSG.ComponentClassification.RankTwoAltFive
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem two_mul_card_le_of_not_mem {H K : Subgroup G} (hHK : H ≤ K) {a : G} (haK : a ∈ K)
-    (haH : a ∉ H) : 2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨m, hm⟩ := card_dvd_of_le hHK
-  have hK0 : 0 < Nat.card K := Nat.card_pos
-  have hm2 : 2 ≤ m := by
-    rcases Nat.lt_or_ge m 2 with hm' | hm'
-    · interval_cases m
-      · omega
-      · exfalso
-        rw [mul_one] at hm
-        exact haH (by rw [eq_of_le_of_card_ge hHK hm.le]; exact haK)
-    · exact hm'
-  calc 2 * Nat.card H ≤ m * Nat.card H := Nat.mul_le_mul_right _ hm2
-    _ = Nat.card K := by rw [hm, mul_comm]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_eq_one {a : G} {n : ℕ} (ha : a ^ 2 ^ n = 1) :
-    IsPGroup 2 (zpowers a) := by
-  have h1 : orderOf a ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one ha
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 theorem mul_self_eq_one_of_isSylowOf {H E : Subgroup G} (hE : IsSylowOf 2 E H)
     (hE2 : ∀ e ∈ E, e * e = 1) {a : G} (ha : a ∈ H) (ha2 : IsPGroup 2 (zpowers a)) :
     a * a = 1 := by
-  obtain ⟨Q, hQ, haQ⟩ := exists_isSylowOf_le (zpowers_le.mpr ha) ha2
+  obtain ⟨Q, hQ, haQ⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (zpowers_le.mpr ha) ha2
   obtain ⟨c, -, hc⟩ := Lemma22.exists_conj_eq_of_isSylowOf hE hQ
   have h1 : a ∈ Lemma34.conj E c := hc ▸ haQ (mem_zpowers a)
   rw [Lemma34.mem_conj_iff] at h1
@@ -77,7 +58,7 @@ theorem exists_elemAbelian_of_le_normalizer {Q : Subgroup G} (hQ : IsPGroup 2 Q)
     obtain ⟨q', hq', rfl⟩ := mem_map.mp hq
     have hAK : (q' : G) ∈ A ⊔ centralizer (A : Set G) :=
       (mem_sup_iff_sign eA ⟨q', hQN q'.2⟩).mpr (MonoidHom.mem_ker.mp hq')
-    obtain ⟨a, ha, k, hk, hak⟩ := exists_mul_of_mem_sup hAK
+    obtain ⟨a, ha, k, hk, hak⟩ := exists_mul_eq_of_mem_sup_centralizer hAK
     obtain ⟨n, hn⟩ := hQ q'
     have hn' : (q' : G) ^ 2 ^ n = 1 := by
       have := congrArg Subtype.val hn
@@ -95,9 +76,9 @@ theorem exists_elemAbelian_of_le_normalizer {Q : Subgroup G} (hQ : IsPGroup 2 Q)
       rw [ha1, one_mul] at hpow
       exact hpow
     have ha2 : a * a = 1 := mul_self_eq_one_of_isSylowOf h.loc.sylowV₀
-      (fun e he => h.mul_self (h.V₀_le he)) ha (isPGroup_zpowers_of_pow_eq_one ha1)
+      (fun e he => h.mul_self (h.V₀_le he)) ha (HSFLit.Sec8.isPGroup_zpowers_of_pow ha1)
     have hk2 : k * k = 1 := mul_self_eq_one_of_isSylowOf h.sylowR
-      (fun e he => h.mul_self (mem_sup_left he)) hk (isPGroup_zpowers_of_pow_eq_one hk1)
+      (fun e he => h.mul_self (Subgroup.mem_sup_left he)) hk (HSFLit.Sec8.isPGroup_zpowers_of_pow hk1)
     show (q' : G) * q' = 1
     rw [← hak]
     calc a * k * (a * k) = a * (k * a) * k := by group
@@ -124,7 +105,7 @@ theorem exists_elemAbelian_of_le_normalizer {Q : Subgroup G} (hQ : IsPGroup 2 Q)
   obtain ⟨F, hF⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥E₀) 2 (n := 4)
     (by rw [hm]; exact pow_dvd_pow 2 hm4)
   refine ⟨F.map E₀.subtype, (map_subtype_le F).trans hE₀Q,
-    isElemAbelian_of_le hE₀e (map_subtype_le F), ?_⟩
+    OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hE₀e (map_subtype_le F), ?_⟩
   rw [card_map_of_injective E₀.subtype_injective, hF]
   norm_num
 
@@ -162,16 +143,16 @@ theorem outer_card_centralizer :
     omega
   obtain ⟨v, hvV', hvV₀, hxv⟩ := h.outer_exists_mem_V' hx hV'
   have hvV : v ∉ R ⊔ T := fun hv => hvV₀ (hV'.inf ▸ mem_inf.mpr ⟨hv, hvV'⟩)
-  have h8 := two_mul_card_le_of_not_mem (inf_le_inf_right (centralizer ({x} : Set G)) hVP)
+  have h8 := card_ge_two_mul_of_lt (inf_le_inf_right (centralizer ({x} : Set G)) hVP)
     (mem_inf.mpr ⟨hV'.le hvV', mem_centralizer_singleton_iff.mpr hxv.symm⟩)
     (fun h' => hvV (mem_inf.mp h').1)
-  have h16 := two_mul_card_le_of_not_mem
+  have h16 := card_ge_two_mul_of_lt
     (inf_le_inf_right (centralizer ({x} : Set G)) (le_sup_left : P ≤ P ⊔ zpowers x))
-    (mem_inf.mpr ⟨mem_sup_right (mem_zpowers x), hxx⟩) (fun h' => hx.not_mem (mem_inf.mp h').1)
+    (mem_inf.mpr ⟨Subgroup.mem_sup_right (mem_zpowers x), hxx⟩) (fun h' => hx.not_mem (mem_inf.mp h').1)
   obtain ⟨s₀, hs₀, hs₀S₁⟩ :=
-    IsConcreteLE.exists_of_lt (h.outer_lt_sylow hP hPC hx hV' hGold hGs hP64 S hS₁S)
+    exists_mem_notMem_of_lt (h.outer_lt_sylow hP hPC hx hV' hGold hGs hP64 S hS₁S)
   have hu : s₀⁻¹ * x * s₀ ∈ P ⊔ zpowers x := by
-    have := (mem_normalizer_iff.mp (hSN₁ (inv_mem hs₀)) x).mp (mem_sup_right (mem_zpowers x))
+    have := (mem_normalizer_iff.mp (hSN₁ (inv_mem hs₀)) x).mp (Subgroup.mem_sup_right (mem_zpowers x))
     rwa [inv_inv] at this
   have huP : s₀⁻¹ * x * s₀ ∉ P := by
     intro h'
@@ -192,14 +173,14 @@ theorem outer_card_centralizer :
       group
     calc q * s₀⁻¹ * x = q * s₀⁻¹ * (s₀ * (q⁻¹ * x * q) * s₀⁻¹) := by rw [← e]
       _ = x * (q * s₀⁻¹) := by group
-  have htS : q * s₀⁻¹ ∈ (S : Subgroup G) := mul_mem (hS₁S (mem_sup_left hqP)) (inv_mem hs₀)
+  have htS : q * s₀⁻¹ ∈ (S : Subgroup G) := mul_mem (hS₁S (Subgroup.mem_sup_left hqP)) (inv_mem hs₀)
   have htS₁ : q * s₀⁻¹ ∉ P ⊔ zpowers x := by
     intro h'
     apply hs₀S₁
-    have h1 := mul_mem (inv_mem h') (mem_sup_left hqP : q ∈ P ⊔ zpowers x)
+    have h1 := mul_mem (inv_mem h') (Subgroup.mem_sup_left hqP : q ∈ P ⊔ zpowers x)
     have e : (q * s₀⁻¹)⁻¹ * q = s₀ := by group
     rwa [e] at h1
-  have h32 := two_mul_card_le_of_not_mem
+  have h32 := card_ge_two_mul_of_lt
     (inf_le_inf_right (centralizer ({x} : Set G)) hS₁S) (mem_inf.mpr ⟨htS, htx⟩)
     (fun h' => htS₁ (mem_inf.mp h').1)
   omega
@@ -250,7 +231,7 @@ omit hGold hGs hP64 hS₁S in
 theorem outer_exists_sq_eq_z : ∃ c ∈ P, x * c = c * x ∧ c * c = z := by
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
   obtain ⟨v, hvV', hvV₀, hxv⟩ := h.outer_exists_mem_V' hx hV'
-  have hr₁P : r₁ ∈ P := hVP (mem_sup_left hx.r_mem)
+  have hr₁P : r₁ ∈ P := hVP (Subgroup.mem_sup_left hx.r_mem)
   have hvP : v ∈ P := hV'.le hvV'
   have hvV : v ∉ R ⊔ T := fun hv => hvV₀ (hV'.inf ▸ mem_inf.mpr ⟨hv, hvV'⟩)
   refine ⟨r₁ * v, mul_mem hr₁P hvP, ?_, ?_⟩
@@ -259,7 +240,7 @@ theorem outer_exists_sq_eq_z : ∃ c ∈ P, x * c = c * x ∧ c * c = z := by
       _ = r₁ * (x * v) := mul_assoc _ _ _
       _ = r₁ * (v * x) := by rw [hxv]
       _ = r₁ * v * x := (mul_assoc _ _ _).symm
-  · have hr₁2 : r₁ * r₁ = 1 := h.mul_self (mem_sup_left hx.r_mem)
+  · have hr₁2 : r₁ * r₁ = 1 := h.mul_self (Subgroup.mem_sup_left hx.r_mem)
     have hv2 : v * v = 1 := by
       rw [← sq]
       exact hV'.elem.2 v hvV'
@@ -283,7 +264,7 @@ theorem outer_exists_sq_eq_z : ∃ c ∈ P, x * c = c * x ∧ c * c = z := by
       have hcomm : v * r₁ * v⁻¹ = r₁ := by
         calc v * r₁ * v⁻¹ = (r₁ * v * r₁⁻¹ * v⁻¹)⁻¹ * r₁ := by group
           _ = r₁ := by rw [h1, inv_one, one_mul]
-      have hr₁V₀ := h.P_fixed hP hPC hvP hvV (mem_sup_left hx.r_mem) hcomm
+      have hr₁V₀ := h.P_fixed hP hPC hvP hvV (Subgroup.mem_sup_left hx.r_mem) hcomm
       have h2 : r₁ ∈ R ⊓ V₀ := mem_inf.mpr ⟨hx.r_mem, hr₁V₀⟩
       rw [h.inf_R_V₀] at h2
       exact hx.r_ne (mem_bot.mp h2)
@@ -293,7 +274,7 @@ theorem outer_false : False := by
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
   have hV₀V' : V₀ ≤ V' := hV'.inf ▸ inf_le_right
   obtain ⟨-, -, -, hswap, -⟩ := h.outer_sylow hP hPC hx hIIa hV' hGold hGs hP64 S hS₁S
-  have hxS : x ∈ (S : Subgroup G) := hS₁S (mem_sup_right (mem_zpowers x))
+  have hxS : x ∈ (S : Subgroup G) := hS₁S (Subgroup.mem_sup_right (mem_zpowers x))
   have hPS : P ≤ (S : Subgroup G) := le_sup_left.trans hS₁S
   have hxC := h.outer_not_mem_centralizer_V₀ hx
   have hxroot := h.outer_not_isRootInv hP hPC hx hIIa hV' hGold hGs hP64 S hS₁S
@@ -408,13 +389,13 @@ theorem outer_false : False := by
       _ = k⁻¹ * (z * c) * k := by rw [hcz]
       _ = k⁻¹ * z * k * (k⁻¹ * c * k) := by group
   have hr₁C : r₁ ∈ (S : Subgroup G) ⊓ centralizer ({x} : Set G) :=
-    mem_inf.mpr ⟨hPS (hVP (mem_sup_left hx.r_mem)),
+    mem_inf.mpr ⟨hPS (hVP (Subgroup.mem_sup_left hx.r_mem)),
       mem_centralizer_singleton_iff.mpr hx.r_comm.symm⟩
   obtain ⟨hdS, -⟩ := mem_inf.mp (hkC r₁ hr₁C)
   have hdC := hφU r₁ hr₁C
   have hd2 : k⁻¹ * r₁ * k * (k⁻¹ * r₁ * k) = 1 := by
     calc k⁻¹ * r₁ * k * (k⁻¹ * r₁ * k) = k⁻¹ * (r₁ * r₁) * k := by group
-      _ = 1 := by rw [h.mul_self (mem_sup_left hx.r_mem)]; group
+      _ = 1 := by rw [h.mul_self (Subgroup.mem_sup_left hx.r_mem)]; group
   have hd1 : k⁻¹ * r₁ * k ≠ 1 := by
     intro h1
     apply hx.r_ne

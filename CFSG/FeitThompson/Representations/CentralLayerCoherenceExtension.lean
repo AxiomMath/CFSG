@@ -5,6 +5,7 @@ import CFSG.FeitThompson.Foundations.SibleySqrtExtensionInequality
 import CFSG.FeitThompson.Representations.CentralNormalSectionDegreeBound
 import CFSG.FeitThompson.Representations.FeitOneCharacterExtension
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -219,7 +220,7 @@ theorem exists_degree_of_mem_kerLayerIndFam [B.Normal]
   refine ⟨n, hnm ▸ hm, ?_, ?_⟩
   · have h : (n : ℝ) ^ 2 ≤ ((A.subgroupOf H).index : ℝ) := by exact_mod_cast hn2
     rwa [Subgroup.relIndex]
-  · rw [NormalInducedFamily.indClassFun_one_eq_index_mul, hn1]
+  · rw [indClassFun_apply_one, hn1]
 
 end Layers
 

@@ -4,10 +4,10 @@ public import CFSG.Monster.GMS.S365CosetSpec
 public import CFSG.Monster.GMS.S365CentBasic
 public import CFSG.Monster.GMS.S365CentPathSpec
 public import CFSG.Monster.GMS.S365CenterOrbInputs
-public import Certificates.Certificate10041
 public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public meta import CFSG.Sporadic.Co1.Module.InvData
 public meta import CFSG.Monster.GMS.S365CosetSpec
+import Certificates.Kernel.Co1M.C10041
 
 public section
 
@@ -23,9 +23,6 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.Module
 theorem canon4_zero (v : ℕ) : canon4 0 0 v = v := by
   unfold canon4
   simp
-
-theorem orbitCheck3_ok : orbitCheck3 = true :=
-  Certificates.certificate10041
 
 theorem tree_orbit {L par lab : Array ℕ} (h : treeCheckK cosetRowsT 0 0 L par lab = true)
     {gl : ℕ → Co1}
@@ -51,7 +48,7 @@ theorem tree_orbit {L par lab : Array ℕ} (h : treeCheckK cosetRowsT 0 0 L par 
 theorem orbit3_ncard :
     397 ≤ (MulAction.orbit (↥(co1Stab (toVecD 24 2) ⊓ co1Stab (toVecD 24 4)))
       (toVecD 24 28)).ncard := by
-  have hc := orbitCheck3_ok
+  have hc := CertificateChecks.KernelCo1M.c10041_orbit
   unfold orbitCheck3 at hc
   generalize cosetBFS cosetRowsT 0 0 28 400 = T at hc
   unfold orbitCheck3Of at hc

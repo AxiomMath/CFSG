@@ -73,13 +73,6 @@ section Lemma320
 
 variable {G : Type u} [Group G] [Finite G] {V : Subgroup G}
 
-omit [Finite G] in
-theorem omegaOneCenter_le_inf_centralizer (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) := by
-  unfold quasithinOmegaOneCenter
-  rw [Subgroup.closure_le]
-  exact fun x hx => hx.1
-
 theorem e3_20 (hV : IsElemAbelian 2 V) {T : Sylow 2 G} {M H : Subgroup G}
     (hH : IsHStar (T : Subgroup G) M H)
     (hZ : ⁅quasithinOmegaOneCenter (T : Subgroup G), H⁆ ≠ ⊥)
@@ -104,7 +97,7 @@ theorem e3_20 (hV : IsElemAbelian 2 V) {T : Sylow 2 G} {M H : Subgroup G}
   refine sup_le ?_ ?_
   ·
     set Z := quasithinOmegaOneCenter (T : Subgroup G) with hZdef
-    have hZT := omegaOneCenter_le_inf_centralizer (T : Subgroup G)
+    have hZT := B2F.omegaOneCenter_le_inf_centralizer (T : Subgroup G)
     have hZC : Z ≤ cClos V (0 + j) (T : Subgroup G) :=
       le_inf (hZT.trans inf_le_left) (fun z hz => Subgroup.mem_centralizer_iff.2 fun x hx => by
         have hxT : x ∈ (T : Subgroup G) := wClos_le (V := V) (0 + j) _ hx

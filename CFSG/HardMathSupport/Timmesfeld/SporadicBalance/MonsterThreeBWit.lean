@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBWords
 public import CFSG.YGroups.Y443.Native.Align
 public import CFSG.Monster.Tri.GmatF1Type
 public import CFSG.Monster.AxisCount.BabySetup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -32,24 +35,7 @@ theorem gw_flatMap {α : Type*} (f : α → List Native.Gen) :
       List.prod_append]
     simp
 
-theorem isConj_of_mul_eq {G : Type*} [Group G] {T A c : G} (h : c * T = A * c) : IsConj T A := by
-  refine isConj_iff.2 ⟨c, ?_⟩
-  rw [h]; group
-
-theorem conj_inv_of_sq {G : Type*} [Group G] {A H : G} (hA : A * A = 1)
-    (hH : H * (A * (H * A)) = 1) : A * H * A⁻¹ = H⁻¹ := by
-  have hA' : A⁻¹ = A := (eq_inv_of_mul_eq_one_left hA).symm
-  rw [hA']
-  have : H * (A * H * A) = 1 := by rw [← hH]; group
-  exact eq_inv_of_mul_eq_one_right this
-
 theorem gw_tStarW : gw tStarW = tGmat := Subtype.ext (by exact wordLin_tWord)
-
-theorem natCard_centralizer_tStar :
-    Nat.card ↥(Subgroup.centralizer ({tGmat} : Set Gmat)) = 2 * monsterBabyOrder := by
-  rw [Nat.card_congr CFSG.Monster.Tri.centEquivCgen.toEquiv,
-    CFSG.Monster.AxisCount.Baby.natCard_Cgen, CFSG.Monster.AxisCount.natCard_Jstar]
-  norm_num [monsterBabyOrder]
 
 @[expose] def IsTwoA (t : Gmat) : Prop :=
   orderOf t = 2 ∧ Nat.card ↥(Subgroup.centralizer ({t} : Set Gmat)) = 2 * monsterBabyOrder
@@ -60,7 +46,7 @@ theorem IsTwoA.of_isConj {t a : Gmat} (ht : IsTwoA t) (h : IsConj t a) : IsTwoA 
   · have := MulEquiv.orderOf_eq (MulAut.conj c) t
     simp only [MulAut.conj_apply] at this
     rw [← hc, this, ht.1]
-  · rw [← hc, natCard_centralizer_conj', ht.2]
+  · rw [← hc, nat_card_centralizer_conj, ht.2]
 
 section Blocks
 
@@ -72,13 +58,13 @@ theorem invEqs_sound (ht : IsTwoA (gw tstdW)) {a h r : List Native.Gen}
   have e2 := hall (a ++ r ++ a ++ r, []) (by simp [invEqs])
   have e3 := hall (tstdW ++ h, h ++ a) (by simp [invEqs])
   simp only [gw_append, gw_nil] at e1 e2 e3
-  have hα := ht.of_isConj (isConj_of_mul_eq e3)
-  exact ⟨gw a, hα.1, hα.2, conj_inv_of_sq e1 (by simpa [mul_assoc] using e2)⟩
+  have hα := ht.of_isConj (isConj_of_eq e3)
+  exact ⟨gw a, hα.1, hα.2, inv_of_sq e1 (by simpa [mul_assoc] using e2)⟩
 
 theorem conjEqs_sound {c r : List Native.Gen} {z : ℕ} (H : agreeAll (conjEqs c r z) = true) :
     (gw c)⁻¹ * gw r * gw c = tbw ^ z := by
   have e := agreeAll_sound H (c ++ r, powL z tbW ++ c) (by simp [conjEqs])
-  simp only [gw_append, tb_gw_powL] at e
+  simp only [gw_append, AGLEmbedding.Norton.MON11_13.gw_powL] at e
   have hw : gw tbW = tbw := rfl
   rw [hw] at e
   rw [mul_assoc, e]
@@ -107,9 +93,9 @@ theorem kleinEqs_sound (ht : IsTwoA (gw tstdW)) {a b ha hb hab : List Native.Gen
   have e5 := hall (tstdW ++ hb, hb ++ b) (by simp [kleinEqs])
   have e6 := hall (tstdW ++ hab, hab ++ (b ++ a)) (by simp [kleinEqs])
   simp only [gw_append, gw_nil] at e1 e3 e4 e5 e6
-  have hA := ht.of_isConj (isConj_of_mul_eq e4)
-  have hB := ht.of_isConj (isConj_of_mul_eq e5)
-  have hAB := ht.of_isConj (isConj_of_mul_eq e6)
+  have hA := ht.of_isConj (isConj_of_eq e4)
+  have hB := ht.of_isConj (isConj_of_eq e5)
+  have hAB := ht.of_isConj (isConj_of_eq e6)
   have hne : gw b * gw a ≠ 1 := by
     have := gw_ne_one_of_moveCheck hm
     rwa [gw_append] at this
@@ -148,11 +134,11 @@ theorem gw_qW (v : List ℕ) : gw (qW v) = secN3 12 tbq (vecL v) := by
   congr 1
   refine List.map_congr_left fun i _ => ?_
   simp only [Function.comp_apply]
-  rw [tb_gw_powL, vecL, ZMod.val_natCast, pow_mod_three (tbq_pow_three i)]
+  rw [AGLEmbedding.Norton.MON11_13.gw_powL, vecL, ZMod.val_natCast, pow_mod3 (tbq_pow_three i)]
   rfl
 
 theorem gw_nfW (v : List ℕ) (z : ℕ) : gw (nfW v z) = tbSys.nf (vecL v, 0) * tbw ^ z := by
-  rw [nfW, gw_append, gw_qW, tb_gw_powL, Sys.nf]
+  rw [nfW, gw_append, gw_qW, AGLEmbedding.Norton.MON11_13.gw_powL, Sys.nf]
   simp only [ZMod.val_zero, pow_zero, mul_one]
   rfl
 
@@ -196,7 +182,7 @@ theorem gw_wtW (h1 : gw b1iW = tbb₁⁻¹) (h2 : gw b2iW = tbb₂⁻¹) :
     ∀ t : WT, gw (wtW t) = evalG letterG t
   | .gen i => by rw [wtW, evalG]; exact gw_letterW h1 h2 i
   | .mul a b => by rw [wtW, gw_append, gw_wtW h1 h2 a, gw_wtW h1 h2 b, evalG]
-  | .pow t k => by rw [wtW, tb_gw_powL, gw_wtW h1 h2 t, evalG]
+  | .pow t k => by rw [wtW, AGLEmbedding.Norton.MON11_13.gw_powL, gw_wtW h1 h2 t, evalG]
 
 end Words
 
@@ -231,11 +217,11 @@ theorem base_facts (hE : agreeAll m3bBaseEqs = true) :
   have hb2 : gw b2iW = tbb₂⁻¹ := eq_inv_of_mul_eq_one_left L2
   have hw := gw_wtW hb1 hb2
   have e1 : gw tkW1 = tG 1 := by
-    rw [agree_sound t1, tb_gw_powL, agree_sound u1, hw, tG_eq le_rfl (by norm_num)]
+    rw [agree_sound t1, AGLEmbedding.Norton.MON11_13.gw_powL, agree_sound u1, hw, tG_eq le_rfl (by norm_num)]
   have e2 : gw tkW2 = tG 2 := by
-    rw [agree_sound t2, tb_gw_powL, agree_sound u2, hw, tG_eq (by norm_num) (by norm_num)]
+    rw [agree_sound t2, AGLEmbedding.Norton.MON11_13.gw_powL, agree_sound u2, hw, tG_eq (by norm_num) (by norm_num)]
   have e3 : gw tkW3 = tG 3 := by
-    rw [agree_sound t3, tb_gw_powL, agree_sound u3, hw, tG_eq (by norm_num) le_rfl]
+    rw [agree_sound t3, AGLEmbedding.Norton.MON11_13.gw_powL, agree_sound u3, hw, tG_eq (by norm_num) le_rfl]
   refine ⟨hb1, hb2, fun k hk1 hk3 => ?_, fun k hk => ?_, ?_⟩
   · interval_cases k
     · rw [tkW_one, e1]
@@ -243,12 +229,12 @@ theorem base_facts (hE : agreeAll m3bBaseEqs = true) :
     · rw [tkW_three, e3]
   · interval_cases k
     · unfold tG; rw [ite_eq_left rfl, one_pow]
-    · rw [← e1, ← tb_gw_powL, agree_sound c1, gw_nil]
-    · rw [← e2, ← tb_gw_powL, agree_sound c2, gw_nil]
-    · rw [← e3, ← tb_gw_powL, agree_sound c3, gw_nil]
+    · rw [← e1, ← AGLEmbedding.Norton.MON11_13.gw_powL, agree_sound c1, gw_nil]
+    · rw [← e2, ← AGLEmbedding.Norton.MON11_13.gw_powL, agree_sound c2, gw_nil]
+    · rw [← e3, ← AGLEmbedding.Norton.MON11_13.gw_powL, agree_sound c3, gw_nil]
   · have e := agree_sound s
     simp only [gw_append, gw_tStarW] at e
-    exact (isConj_of_mul_eq e.symm).symm
+    exact (isConj_of_eq e.symm).symm
 
 theorem gw_repW {k : ℕ} (htk : gw (tkW k) = tG k) (v : List ℕ) (z : ℕ) :
     gw (repW k v z) = tG k * tbSys.nf (vecL v, 0) * tbw ^ z := by

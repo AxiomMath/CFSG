@@ -97,17 +97,6 @@ theorem pc_comm_tD {a : Dfull} (ha : a ∈ Lgrp) (τ : ℕ) : a * tD τ = tD τ 
   have h := Subgroup.mem_center_iff.1 (T9_le_center_Lgrp hmem) ⟨a, ha⟩
   exact congrArg Subtype.val h
 
-theorem pc_tD_zero : tD 0 = (1 : Dfull) := by
-  have h := tD_xor 0 0
-  rw [Nat.zero_xor] at h
-  exact mul_left_cancel (a := tD 0) (by rw [mul_one]; exact h.symm)
-
-theorem pc_lD_zero : lD 0 = (1 : Dfull) := by
-  rw [lD_eq_prod]
-  refine List.prod_eq_one fun x hx => ?_
-  obtain ⟨j, _, rfl⟩ := List.mem_map.1 hx
-  simp
-
 theorem pc_tD_comm (a b : ℕ) : tD a * tD b = tD b * tD a := by
   rw [← tD_xor, ← tD_xor, Nat.xor_comm]
 
@@ -182,7 +171,7 @@ theorem lp_mul_gen (s j : ℕ) (hj : j < 16) : ∀ n, j < n → n ≤ 16 →
       have hbit : (s ^^^ 2 ^ n).testBit n = !s.testBit n := by
         rw [Nat.testBit_xor, Nat.testBit_two_pow]
         simp
-      rw [lp_succ, lp_succ, hlow, hc0, pc_tD_zero, mul_one, hbit]
+      rw [lp_succ, lp_succ, hlow, hc0, WordRel.tD_zero, mul_one, hbit]
       by_cases hs : s.testBit n
       · rw [ite_eq_left hs, mul_assoc, lD_mul_self hn]
         simp [hs]
@@ -193,7 +182,7 @@ theorem lD_mul_lp (s s' : ℕ) : ∀ n ≤ 16,
   intro n hn
   induction n with
   | zero =>
-    simp [lp, gPre, pc_tD_zero, Nat.mod_one]
+    simp [lp, gPre, WordRel.tD_zero, Nat.mod_one]
   | succ n ih =>
     have hn16 : n < 16 := by omega
     have ih' := ih (by omega)
@@ -265,18 +254,10 @@ theorem pcL_lmul (x y : ℕ × ℕ) : pcL (lmul p0Data.beta x y) = pcL x * pcL y
     _ = lD x1 * (tD x2 * lD y1) * tD y2 := by rw [← hc]; group
     _ = _ := by group
 
-private theorem wordX_flatMap_range' (n : ℕ) (f : ℕ → List XLetter) :
-    wordX ((List.range n).flatMap f) = ((List.range n).map (fun j => wordX (f j))).prod := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.range_succ, List.flatMap_append, wordX_append, ih, List.map_append, List.prod_append,
-      List.flatMap_singleton, List.map_singleton, List.prod_singleton]
-
 theorem pc_tD_eq_prod (τ : ℕ) :
     tD τ = ((List.range 9).map fun j => if τ.testBit j then tD (2 ^ j) else 1).prod := by
   change wordX (tWord τ) = _
-  rw [tWord, wordX_flatMap_range']
+  rw [tWord, WordRel.wordX_flatMap_range]
   congr 1
   apply List.map_congr_left
   intro j hj
@@ -318,7 +299,7 @@ theorem pcL_conjk {k : ℕ} (hk : k < 10) (x : ℕ × ℕ) :
     pcL (conjk p0Data k x) = uD k * pcL x * (uD k)⁻¹ := by
   rw [conjk, pcL_foldl_lmul]
   have h0 : pcL (0, colsAct (p0Data.uConjT.getD k []) x.2) = uD k * tD x.2 * (uD k)⁻¹ := by
-    rw [pcL, pc_lD_zero, one_mul, pc_conj_tD hk]
+    rw [pcL, WordRel.lD_zero, one_mul, pc_conj_tD hk]
     rfl
   have hl : ((List.range 16).map fun j => if x.1.testBit j then
       pcL ((p0Data.uConjL.getD k []).getD j (0, 0)) else 1).prod = uD k * lD x.1 * (uD k)⁻¹ := by
@@ -353,25 +334,9 @@ private theorem pcL_foldr_conjk (κ : ℕ) (x : ℕ × ℕ) (l : List ℕ) (hl :
     · rw [ite_eq_right h, ite_eq_right h, ih']
       group
 
-private theorem wordX_flatMap_uWord' (κ : ℕ) (l : List ℕ) :
-    wordX (l.flatMap fun k => if κ.testBit k then uWord k else []) =
-      (l.map fun k => if κ.testBit k then uD k else 1).prod := by
-  induction l with
-  | nil => simp [wordX_nil]
-  | cons a l ih =>
-    rw [List.flatMap_cons, wordX_append, ih, List.map_cons, List.prod_cons]
-    by_cases h : κ.testBit a
-    · simp [h, uD]
-    · simp [h, wordX_nil]
-
-theorem pc_uE_eq_prod (κ : ℕ) :
-    uE κ = ((List.range 10).map fun k => if κ.testBit k then uD k else 1).prod := by
-  rw [uE, uProd]
-  exact wordX_flatMap_uWord' κ (List.range 10)
-
 theorem pcL_conjkap (κ : ℕ) (x : ℕ × ℕ) :
     pcL (conjkap p0Data κ x) = uE κ * pcL x * (uE κ)⁻¹ := by
-  rw [conjkap, pcL_foldr_conjk _ _ _ (fun k hk => List.mem_range.1 hk), ← pc_uE_eq_prod]
+  rw [conjkap, pcL_foldr_conjk _ _ _ (fun k hk => List.mem_range.1 hk), ← WordRel.uE_eq_prod]
 
 private theorem pcL_foldl_conjk (l : List ℕ) (hl : ∀ c ∈ l, c < 10) (X : ℕ × ℕ) :
     pcL (l.foldl (fun x c => conjk p0Data c x) X) =
@@ -388,7 +353,7 @@ theorem moveleftR_spec {k : ℕ} (hk : k < 10) (l : List ℕ) (hl : ∀ c ∈ l,
     (l.reverse.map uD).prod * uD k =
       pcL (moveleftR p0Data k l) * uD k * (l.reverse.map uD).prod := by
   induction l with
-  | nil => simp [moveleftR, pcL, pc_lD_zero, pc_tD_zero]
+  | nil => simp [moveleftR, pcL, WordRel.lD_zero, WordRel.tD_zero]
   | cons c rest ih =>
     have hrest : ∀ c ∈ rest, c < 10 := fun c hc => hl c (List.mem_cons_of_mem _ hc)
     have hc : c < 10 := hl c (List.mem_cons_self ..)
@@ -435,7 +400,7 @@ theorem uE_split {k : ℕ} (hk : k < 10) (κ : ℕ) :
           omega
         simp only [hkc, decide_true, Bool.true_and]
     simp [h1, h2]
-  rw [pc_uE_eq_prod, hQ, hr, List.map_append, List.prod_append, List.map_cons, List.prod_cons,
+  rw [WordRel.uE_eq_prod, hQ, hr, List.map_append, List.prod_append, List.map_cons, List.prod_cons,
     prod_map_ite_filter, prod_map_ite_filter, mul_assoc]
 
 theorem pcElt_rmulU (g : (ℕ × ℕ) × ℕ) {k : ℕ} (hk : k < 10) :
@@ -524,7 +489,7 @@ private theorem pcElt_foldl_rmulU (l : List ℕ) (hl : ∀ k ∈ l, k < 10) (g :
 
 theorem pcElt_pmul (g h : (ℕ × ℕ) × ℕ) : pcElt (MonsterB.P0Rank.pmul p0Data g h) = pcElt g * pcElt h := by
   rw [MonsterB.P0Rank.pmul, pcElt_foldl_rmulU _ (fun k hk => List.mem_range.1 (List.mem_filter.1 hk).1),
-    ← prod_map_ite_filter, ← pc_uE_eq_prod]
+    ← prod_map_ite_filter, ← WordRel.uE_eq_prod]
   simp only [pcElt]
   rw [pcL_lmul, pcL_conjkap]
   group

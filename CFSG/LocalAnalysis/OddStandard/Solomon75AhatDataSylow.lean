@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75CoreHyp
 public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Succ
 public import CFSG.LocalAnalysis.OddStandard.Solomon75AhatDataLift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -48,27 +50,6 @@ theorem exists_conj_of_sylow {K : Type*} [Group K] [Finite K] (P Q : Subgroup K)
     simp
   rw [← h1, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
   simp [MulAut.smul_def]
-
-theorem isElemAbelian_of_sq {K : Type*} [Group K] {E : Subgroup K} (h : ∀ e ∈ E, e * e = 1) :
-    CFSG.Open.IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => by rw [pow_two]; exact h x hx⟩
-  have hxy : (a : K) * b * ((a : K) * b) = 1 := h _ (E.mul_mem a.2 b.2)
-  have ha := h a a.2
-  have hb := h b b.2
-  have hai : (a : K)⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : (b : K)⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h' : (a : K) * b = ((a : K) * b)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-  rw [mul_inv_rev, hai, hbi] at h'
-  exact h'
-
-theorem sq_of_isElemAbelian {K : Type*} [Group K] {E : Subgroup K}
-    (h : CFSG.Open.IsElemAbelian 2 E) : ∀ e ∈ E, e * e = 1 := fun e he => by
-  rw [← pow_two]
-  exact h.2 e he
-
-theorem comm_of_isElemAbelian {K : Type*} [Group K] {E : Subgroup K}
-    (h : CFSG.Open.IsElemAbelian 2 E) {x y : K} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  CFSG.Open.IsElemAbelian.comm h hx hy
 
 @[expose] def kleinSub {G : Type*} [Group G] (a b : G) (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) : Subgroup G where
@@ -153,7 +134,7 @@ theorem exists_indep4 {n : ℕ} {E : Subgroup (Perm (Fin n))} (hE : ∀ e ∈ E,
   have hsq : ∀ e ∈ E, e * e = 1 := fun e he =>
     (hE e he).elim (fun h => by rw [h, one_mul]) (fun h => h.1)
   have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    comm_of_isElemAbelian (isElemAbelian_of_sq hsq) hx hy
+    LocalAnalysis.RankThreeTheoremC.parity_comm (LocalAnalysis.EvenBN.Tits.N.node10_isElemAbelian_of_sq hsq) hx hy
   have hinv : ∀ x ∈ E, ∀ y, x * y = 1 → y = x := fun x hx y h => by
     rw [eq_inv_of_mul_eq_one_right h]
     exact inv_eq_of_mul_eq_one_right (hsq x hx)
@@ -272,7 +253,7 @@ theorem isotropic_map {E : Subgroup K} (hE : ∀ e ∈ E, e * e = 1) :
 
 theorem isElemAbelian_comap {E : Subgroup (Perm (Fin n))} (hE : ∀ σ ∈ E, σ = 1 ∨ IsoI σ) :
     CFSG.Open.IsElemAbelian 2 (E.comap X.C.ρ) := by
-  refine isElemAbelian_of_sq fun e he => ?_
+  refine LocalAnalysis.EvenBN.Tits.N.node10_isElemAbelian_of_sq fun e he => ?_
   rcases hE _ he with h1 | h8
   · exact X.C.sq_of_mem_center (X.C.ρ_eq_one_iff.1 h1)
   · exact X.hI e h8
@@ -307,7 +288,7 @@ theorem rank [Finite K] : CFSG.Open.pRank 2 S = 4 := by
     · rw [X.card_comap (hE₀Q.trans X.hQA), hE₀card]
       norm_num
   · rintro k ⟨E, hES, hEab, hEcard⟩
-    have hiso := X.isotropic_map (sq_of_isElemAbelian hEab)
+    have hiso := X.isotropic_map (Quasithin.elemAbelian_sq hEab)
     have hmapQ := X.map_le hES
     have hle8 : Nat.card (E.map X.C.ρ) ≤ 8 := by
       by_contra H
@@ -327,7 +308,7 @@ include X in
 theorem four_in_E8 [Finite K] {U : Subgroup K} (hUS : U ≤ S)
     (hU : CFSG.Open.IsElemAbelian 2 U) (hU4 : Nat.card U = 4) :
     ∃ E : Subgroup K, E ≤ S ∧ CFSG.Open.IsElemAbelian 2 E ∧ 8 ≤ Nat.card E ∧ U ≤ E := by
-  have hiso := X.isotropic_map (sq_of_isElemAbelian hU)
+  have hiso := X.isotropic_map (Quasithin.elemAbelian_sq hU)
   have hUQ := X.map_le hUS
   have hle := X.card_le_two_mul_map U
   have hdvd : Nat.card (U.map X.C.ρ) ∣ 4 := hU4 ▸ Subgroup.card_map_dvd U X.C.ρ
@@ -408,7 +389,7 @@ include X in
 theorem reachW [Finite K] (U : FourSub S) :
     ∃ a, ∃ h : a ∈ X.Q ∧ IsoI a, Relation.ReflTransGen (FourAdj S) U (X.Wsub a h) := by
   obtain ⟨U, hUS, hU, hU4⟩ := U
-  have hiso := X.isotropic_map (sq_of_isElemAbelian hU)
+  have hiso := X.isotropic_map (Quasithin.elemAbelian_sq hU)
   have hUQ := X.map_le hUS
   obtain ⟨a, haU, ha1, h24⟩ := X.fourSub_image hU4
   have hia : IsoI a := (hiso a haU).resolve_left ha1
@@ -570,7 +551,7 @@ omit [NeZero n] in
 theorem card_K_eq [Finite K] (hn : 2 ≤ n) (hK : IsDoubleCoverOfAlt K n) :
     Nat.card K = n.factorial := by
   rw [CFSG.Sporadic.Recognition.LyonsSims.card_eq_two_mul_of_doubleCover hK,
-    natCard_alternatingGroup_fin hn]
+    card_altGroup hn]
   have : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) hn
   omega
 

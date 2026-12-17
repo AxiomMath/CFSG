@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem14331i
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14331g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14331h
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -119,7 +120,7 @@ theorem caseI_not_caseOne_F4 (X : CaseI_F4 T L V g D e) :
       _ = 1 := by rw [← h21, h]; group
   have key : ∀ A : Subgroup (dQ T L V l e), u₁ ∈ A → u₂ ∈ A → Nat.card A ≠ 2 := by
     intro A hA1 hA2 hA
-    rcases eq_one_or_eq_of_card_two hA hA1 hu₁1 hA2 with h | h
+    rcases eq_one_or_eq_of_mem_of_card_eq_two hA hA1 hu₁1 hA2 with h | h
     · exact hu₂1 h
     · exact hne (by rw [h, mul_inv_cancel])
   constructor

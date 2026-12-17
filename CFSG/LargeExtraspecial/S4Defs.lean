@@ -13,14 +13,8 @@ open Subgroup Module QuadraticMap
 
 variable {G : Type*} [Group G] (S : Setting G)
 
-theorem Qa_mul (h g : G) : S.Qa (h * g) = (S.Qa g).map (MulAut.conj h).toMonoidHom := by
-  rw [Setting.Qa_eq_map, Setting.Qa_eq_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 theorem mem_Qa_mul_iff {h g x : G} : x ∈ S.Qa (h * g) ↔ h⁻¹ * x * h ∈ S.Qa g := by
-  rw [Qa_mul]
+  rw [Setting.s12_Qa_mul]
   constructor
   · rintro ⟨y, hy, rfl⟩
     simpa [mul_assoc] using hy
@@ -70,33 +64,23 @@ theorem conj_ne_z' {h : G} (hh : h ∈ S.M) {g : G} (hne : g * S.z * g⁻¹ ≠ 
     _ = h⁻¹ * S.z * h := by rw [h1]
     _ = S.z := by rw [S.z_comm (S.M.inv_mem hh)]; group
 
-theorem conj_z_ne_one (k : G) : k * S.z * k⁻¹ ≠ 1 := (S.conjBy k).z_ne_one
-
 variable [Finite G]
 
-theorem mem_Lbar {g : G} {t : S.O} :
-    t ∈ S.Lbar g ↔ ∃ y : S.M, (y : G) ∈ S.L0 g ∧ S.ρ y = t := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y, mem_subgroupOf.mp hy, rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y, mem_subgroupOf.mpr hy, rfl⟩
-
 theorem ρ_mem_Lbar {g : G} {y : S.M} (hy : (y : G) ∈ S.L0 g) : S.ρ y ∈ S.Lbar g :=
-  (mem_Lbar S).mpr ⟨y, hy, rfl⟩
+  (Setting.mem_Lbar_iff S).mpr ⟨y, hy, rfl⟩
 
 theorem Lbar_mul (h : S.M) (g : G) :
     S.Lbar ((h : G) * g) = (S.Lbar g).map (MulAut.conj (S.ρ h)).toMonoidHom := by
   ext t
-  rw [mem_Lbar, mem_map]
+  rw [Setting.mem_Lbar_iff, mem_map]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    refine ⟨S.ρ (h⁻¹ * y * h), (mem_Lbar S).mpr ⟨h⁻¹ * y * h, ?_, rfl⟩, ?_⟩
+    refine ⟨S.ρ (h⁻¹ * y * h), (Setting.mem_Lbar_iff S).mpr ⟨h⁻¹ * y * h, ?_, rfl⟩, ?_⟩
     · have := (mem_L0_mul_iff S h.2).mp hy
       simpa using this
     · simp [map_mul, mul_assoc]
   · rintro ⟨s, hs, rfl⟩
-    obtain ⟨y, hy, rfl⟩ := (mem_Lbar S).mp hs
+    obtain ⟨y, hy, rfl⟩ := (Setting.mem_Lbar_iff S).mp hs
     refine ⟨h * y * h⁻¹, ?_, by simp [map_mul]⟩
     rw [mem_L0_mul_iff S h.2]
     simpa [mul_assoc] using hy
@@ -115,11 +99,6 @@ theorem conj_mem_Lbar_mul (h : S.M) {g : G} {t : S.O} (ht : t ∈ S.Lbar g) :
   rw [mem_Lbar_mul_iff]
   simpa [mul_assoc] using ht
 
-theorem Lbar_eq_of_conj_eq {g g' : G} (h : g * S.z * g⁻¹ = g' * S.z * g'⁻¹) :
-    S.Lbar g = S.Lbar g' := by
-  unfold Setting.Lbar Setting.L0
-  rw [S.Qa_eq_of_conj_eq h]
-
 theorem Lbar_mul_of_mem_QG {g q : G} (hq : q ∈ S.QG) : S.Lbar (q * g) = S.Lbar g := by
   have h1 := Lbar_mul S ⟨q, S.QG_le_M hq⟩ g
   rw [(S.ρ_eq_one_iff _).mpr hq] at h1
@@ -132,29 +111,18 @@ theorem ρ_cl_conj_z (h : S.M) {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) :
       S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
   rw [S.ρ_cl h haQ, mul_conj_z]
 
-omit [Finite G] in
-theorem cl_conj_z_ne_zero {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ ≠ S.z) :
-    S.cl (g * S.z * g⁻¹) ≠ 0 := by
-  intro h
-  rcases (S.cl_eq_zero_iff haQ).mp h with h1 | h1
-  · exact conj_z_ne_one S g h1
-  · exact hne h1
-
-theorem q_cl_conj_z {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) : S.q (S.cl (g * S.z * g⁻¹)) = 0 :=
-  (S.q_cl_eq_zero_iff haQ).mpr (S.conjBy g).z_sq
-
 theorem Lbar_eq_of_conj_eq_mul_z {g g' : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     (hne : g * S.z * g⁻¹ ≠ S.z) (h : g' * S.z * g'⁻¹ = g * S.z * g⁻¹ * S.z) :
     S.Lbar g' = S.Lbar g := by
-  obtain ⟨q, hq, hqa⟩ := S.exists_conj_eq_mul_z haQ (conj_z_ne_one S g) hne
-  rw [Lbar_eq_of_conj_eq S (h.trans (hqa.symm.trans (mul_conj_z S q g).symm)),
+  obtain ⟨q, hq, hqa⟩ := S.exists_conj_eq_mul_z haQ (Setting.s12_conj_z_ne_one S g) hne
+  rw [Setting.Lbar_eq_of_conj_eq S (h.trans (hqa.symm.trans (mul_conj_z S q g).symm)),
     Lbar_mul_of_mem_QG S hq]
 
 theorem Lbar_eq_of_cl_eq {g g' : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ ≠ S.z)
     (ha'Q : g' * S.z * g'⁻¹ ∈ S.QG)
     (h : S.cl (g' * S.z * g'⁻¹) = S.cl (g * S.z * g⁻¹)) : S.Lbar g' = S.Lbar g := by
   rcases (S.cl_eq_cl_iff haQ ha'Q).mp h.symm with h1 | h1
-  · exact Lbar_eq_of_conj_eq S h1
+  · exact Setting.Lbar_eq_of_conj_eq S h1
   · exact Lbar_eq_of_conj_eq_mul_z S haQ hne h1
 
 @[expose] def fixSub (X : Subgroup S.O) : Submodule (ZMod 2) S.Qt where
@@ -216,3 +184,21 @@ structure Cons311 (g : G) : Prop where
   S.QG ⊓ centralizer (V S g t : Set G)
 
 end CFSG.LargeExtraspecial.S4
+
+end
+
+namespace CFSG.LargeExtraspecial.S11
+open Subgroup
+open CFSG.LargeExtraspecial.S4
+universe u_G
+variable {G : Type u_G} [Group G] [Finite G] {S : Setting G} {g : G}
+
+public theorem Lbar_apply_cl (H : Hyp4 S g) {s : S.O} (hs : s ∈ S.Lbar g) :
+    (s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹) := by
+  have h : S.cl (g * S.z * g⁻¹) ∈ fixSub S (S.Lbar g) := by
+    rw [H.fixSub_eq]
+    exact Submodule.mem_span_singleton_self _
+  rw [mem_fixSub] at h
+  exact h s hs
+
+end CFSG.LargeExtraspecial.S11

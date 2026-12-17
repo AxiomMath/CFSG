@@ -11,7 +11,7 @@ namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSp
 open QuadraticAlgebra CFSG.ClassicalInvolution.Models.SymplecticPairs
   CFSG.LieType.Universal.Symplectic.SpExtras CFSG.Assembly.LowTwoRank CFSG.LieType.Steinberg.Sp
 open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0 coe_r0 exists_conj_r0 sl2_sq_cases
-  mem_sup_of_comm isQuasisimple_sl2 sup_le_normalizer_of_comm exists_sq_add_sq)
+  exists_sq_add_sq)
 open scoped Matrix MatrixGroups
 
 variable {F : Type} [Field F]
@@ -235,7 +235,7 @@ theorem t0_mem_range (h2 : (2 : F) ≠ 0) (hlam : star lam * lam = -1) :
 
 theorem slayer_u0 [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)
     (hlam : star lam * lam = -1) : SLayer (u0 F) (iota h2 hlam).range := by
-  have hq : CFSG.IsQuasisimple SL(2, F) := isQuasisimple_sl2 h4
+  have hq : CFSG.IsQuasisimple SL(2, F) := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4
   have hperf : Group.IsPerfect (iota h2 hlam).range := by
     have : Group.IsPerfect SL(2, F) := hq.1
     exact Group.IsPerfect.range (iota h2 hlam)
@@ -272,7 +272,7 @@ theorem slayer_u0 [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)
       rw [Set.mem_singleton_iff] at hH
       subst hH
       refine ⟨le_rfl,
-        isQuasisimple_of_equiv (MonoidHom.ofInjective (iota_injective h2 hlam)) hq, ?_⟩
+        LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (iota_injective h2 hlam)) hq, ?_⟩
       intro p hp h hh
       exact (iota h2 hlam).range.mul_mem ((iota h2 hlam).range.mul_mem hp hh)
         ((iota h2 hlam).range.inv_mem hp)

@@ -52,7 +52,6 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
@@ -81,8 +80,8 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -103,7 +102,7 @@ theorem kFactSpTwoPerfectThree_holds : KFactSpTwoPerfectThree := by
   obtain ⟨d, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, he⟩ := CFSG.HardMathSupport.Curtis.Coordinator.PLType.primePower_card_two hq
+  obtain ⟨hp, he⟩ := primePower_card_two hq
   have hk2 : 2 ≤ k :=
     ((LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1).1
   have hk3 : 3 ≤ k := by
@@ -121,7 +120,7 @@ theorem kFactSpTwoPerfectThree_holds : KFactSpTwoPerfectThree := by
     CFSG.LieType.SeitzGeneration.isSimpleGroup_statedProj_statedSp_of_two_le (by omega)
       (fun h => by omega)
   have : IsSimpleGroup X := e'.isSimpleGroup
-  rcases CZeroThreePerfect.eq_bot_or_eq_top_of_isSubnormal hsub with h | h
+  rcases eq_bot_or_eq_top_of_isSubnormal hsub with h | h
   · exact absurd h hD
   · rw [h, Subgroup.card_top]
     have hcard := CFSG.EvenSmallLie.CatalogOrders.card_eq_lieOrd_of_classical

@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.J2ModelsSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Kernel.J2Cover.M22Blocks
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -32,16 +34,6 @@ theorem pg_beyond {n w P i : Nat} (hP0 : Nat.beq (Nat.shiftRight P (n * w)) 0 = 
   rw [e]
   exact Nat.zero_and _
 
-theorem blt_false {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  rw [Bool.eq_false_iff]
-  intro h'
-  exact h (Nat.le_of_ble_eq_true h')
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := Nat.ble_eq_true_of_le h
-
-theorem beq_false {a : Nat} (h : a ≠ 0) : Nat.beq a 0 = false :=
-  Bool.eq_false_iff.2 fun h' => h (Nat.eq_of_beq_eq_true h')
-
 theorem fMT_all (a : Nat) (ha : a < 128) : fMT a = true :=
   CFSG.KC.Co3Bfs.cover_of_blocks (by norm_num) (by norm_num) MTB.all a ha
 
@@ -51,16 +43,16 @@ theorem mt_pt (a d : Nat) : (mulTab[a]!)[d]! = mtK a d := by
     unfold fMT at h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
     unfold mtK
-    rw [blt_true ha]
+    rw [CFSG.blt_t ha]
     unfold mulTab
-    rw [getElem!_ofFn' ha]
+    rw [ON.getElem!_ofFn' ha]
     by_cases hd : d < 128
-    · rw [getElem!_ofFn' hd]
+    · rw [ON.getElem!_ofFn' hd]
       exact Nat.eq_of_beq_eq_true (allN_spec h2 d hd)
     · rw [getElem!_neg _ d (by rw [Array.size_ofFn]; exact hd), pg_beyond h1 (by omega)]
       rfl
   · unfold mtK
-    rw [blt_false ha]
+    rw [CFSG.blt_false ha]
     unfold mulTab
     rw [getElem!_neg _ a (by rw [Array.size_ofFn]; exact ha)]
     rfl
@@ -84,7 +76,7 @@ theorem wit_pt (j i : Nat) : witT j i = witK j i := by
     rw [ite_eq_left rfl, cosetWit0_eq, getElem!_unpack_all kCW0]
     rfl
   · rw [ite_eq_right_of_eq_false _ _ (eq_false hj), cosetWit1_eq, getElem!_unpack_all kCW1,
-      beq_false hj]
+      CFSG.beq_ne hj]
 
 theorem act_pt (j i : Nat) : actT j i = actK j i := by
   unfold actT actK
@@ -93,7 +85,7 @@ theorem act_pt (j i : Nat) : actT j i = actK j i := by
     rw [ite_eq_left rfl, cosetAct0_eq, getElem!_unpack_all kCA0]
     rfl
   · rw [ite_eq_right_of_eq_false _ _ (eq_false hj), cosetAct1_eq, getElem!_unpack_all kCA1,
-      beq_false hj]
+      CFSG.beq_ne hj]
 
 theorem kFR : Nat.beq (Nat.shiftRight FRP (128 * 128)) 0 = true := by quickRfl
 
@@ -118,8 +110,8 @@ theorem hR_eq : (fun j x => (hRowsT j)[x]!) = hRK := by
   funext j x
   unfold hRK
   by_cases hj : j < 6
-  · rw [blt_true hj, hRows_eqP j hj, getElem!_unpack_all (allN_spec kHR j hj)]
-  · rw [blt_false hj]
+  · rw [CFSG.blt_t hj, hRows_eqP j hj, getElem!_unpack_all (allN_spec kHR j hj)]
+  · rw [CFSG.blt_false hj]
     unfold hRowsT hRowsAll
     rw [getElem!_neg _ j (by simp; omega)]
     rfl
@@ -145,3 +137,13 @@ theorem yDecomp_pt (k i : Nat) (hk : k < 3) (hi : i < 4725) : yDecomp k i = yDK 
 end CertificateChecks.KernelJ2Cover
 
 end
+
+namespace CertificateChecks.KernelJ2Cover
+open CFSG.ComponentClassification.J2Cover.Models
+
+public theorem mulIdx_eq {a d : Nat} (ha : a < 128) (hd : d < 128) : mulIdx a d = mtK a d := by
+  rw [← mt_pt]
+  unfold mulTab
+  rw [CFSG.KS.ON.getElem!_ofFn' ha, CFSG.KS.ON.getElem!_ofFn' hd]
+
+end CertificateChecks.KernelJ2Cover

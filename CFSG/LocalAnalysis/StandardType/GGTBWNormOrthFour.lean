@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBWNormOrth
 public import CFSG.LocalAnalysis.StandardType.GGDRootBaseFour
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -34,7 +35,7 @@ theorem eq_one_or_neg_one_of_linRefl_smul_isometry [Fact p.Prime] (hp2 : p ≠ 2
     (b : Module.Basis (Fin k) (ZMod p) V) {T U : V ≃ₗ[ZMod p] V} (hT : GGLinRefl T)
     (hU : ∀ x y, stdBilin b (U x) (U y) = stdBilin b x y) {c : ZMod p}
     (hc : ∀ v, T v = c • U v) : c = 1 ∨ c = -1 := by
-  have h2 : (2 : ZMod p) ≠ 0 := coord_two_ne_zero (Fact.out) hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod (Fact.out) hp2
   by_contra hne
   push Not at hne
   have hcc : c * c - 1 ≠ 0 := by
@@ -54,7 +55,7 @@ theorem eq_one_or_neg_one_of_linRefl_smul_isometry [Fact p.Prime] (hp2 : p ≠ 2
   have hfix : ∀ x ∈ F, T x = x := by
     intro x hx
     have := LinearMap.mem_ker.mp hx
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at this
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at this
     exact sub_eq_zero.mp this
   have hiso0 : ∀ x ∈ F, stdBilin b x x = 0 := by
     intro x hx
@@ -94,13 +95,13 @@ theorem stdBilin_signedPerm [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (
     intro z c
     conv_lhs => rw [← b.sum_repr z]
     simp only [map_sum, map_smul, hu, Module.Basis.repr_self, Finsupp.smul_single,
-      Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply, smul_eq_mul]
+      FunLike.coe_sum, Finset.sum_apply, Finsupp.single_apply, smul_eq_mul]
     rw [Finset.sum_eq_single (π.symm c)]
     · simp [mul_comm]
     · intro a _ ha
       rw [ite_eq_right]
       intro h1
-      exact ha (by rw [← h1, Equiv.symm_apply_apply])
+      exact ha (by rw [h1, Equiv.symm_apply_apply])
     · intro h1
       exact absurd (Finset.mem_univ _) h1
   rw [stdBilin_apply, stdBilin_apply, ← Equiv.sum_comp π]
@@ -115,8 +116,8 @@ theorem stdBilin_repr_functional [Fact p.Prime] {V : Type} [AddCommGroup V] [Mod
   rw [stdBilin_apply]
   conv_rhs => rw [← b.sum_repr w]
   simp only [map_sum, map_smul, Module.Basis.repr_self, Finsupp.smul_single,
-    Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply, smul_eq_mul,
-    mul_one, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    FunLike.coe_sum, Finset.sum_apply, Finsupp.single_apply, smul_eq_mul,
+    mul_one, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   exact Finset.sum_congr rfl fun a _ => mul_comm _ _
 
 theorem exists_diagram_of_dRoot_bases [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -212,7 +213,7 @@ theorem ggTorusWNormSC_of_evenSignedPermEltSC_four (hp : p.Prime) (hp2 : p ≠ 2
   intro L' _ _ ψ hψ hker hperf A hA hAI h3 hsc _ Λ _ _ M C V _ _ ι φ hh α
     hM hC hpair hlin hgen ψ' hψ'
   have : (MulAut.conj : L' →* MulAut L').range.Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   have hn := mem_normalizer_ggAutomizer_of_mem_ggInduced_of_normal
     (H := (MulAut.conj : L' →* MulAut L').range) (Bs := A) hψ'
   obtain ⟨k, Θ, hk3, hk4, -, hD, hP, -, hN⟩ :=
@@ -323,7 +324,7 @@ theorem ggTorusWNormSC_of_evenSignedPermEltSC_four (hp : p.Prime) (hp2 : p ≠ 2
   set T := ggLin (p := p) ι ψ' with hT
   have hpair' : ∀ i j, ((α i).comp T.symm.toLinearMap) (T (hh j)) = (C i j : ZMod p) := by
     intro i j
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply, hpair]
   have hrD' : ∀ i, ∃ (σ : Equiv.Perm (Fin 4)) (c : Fin 4 → ZMod p),
       (∀ a, c a = 1 ∨ c a = -1) ∧ ∏ a, c a = 1 ∧
@@ -341,7 +342,7 @@ theorem ggTorusWNormSC_of_evenSignedPermEltSC_four (hp : p.Prime) (hp2 : p ≠ 2
     have h1 : b a - ((α i).comp T.symm.toLinearMap) (b a) • T (hh i) =
         ggLin (p := p) ι (ψ' * φ i * ψ'⁻¹) (b a) := by
       rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp, ← hT]
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [hlin, map_sub, map_smul]
       change _ = T (T.symm (b a)) - (α i) (T.symm (b a)) • T (hh i)
       rw [LinearEquiv.apply_symm_apply]

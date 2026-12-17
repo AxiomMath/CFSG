@@ -6,6 +6,7 @@ public import CFSG.GH74.Uniqueness.SU.SU4Quot2
 public import CFSG.GH74.Uniqueness.SU.KI8B
 public import CFSG.GroupTheory.PCore.PrimeCoreImages
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,7 +71,7 @@ theorem oc_inf_centralizer (hKI8b : K.KI8b) {C : Subgroup G}
   have hzc2 : zc * zc = 1 := by
     apply Subtype.ext
     change z * z = 1
-    rw [← sq]; exact sq_eq_one_of_orderOf_eq_two hz
+    rw [← sq]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hzcord : orderOf zc = 2 := by
     rw [← Subgroup.orderOf_coe]; exact hz
   set zb : Mbar C := proj C zc with hzb
@@ -157,7 +158,7 @@ theorem oc_inf_centralizer (hKI8b : K.KI8b) {C : Subgroup G}
     (QuotientGroup.quotientMulEquivOfEq hψker.symm).trans (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
   obtain ⟨e2⟩ := hGL
   have hGL' : Nonempty (K.CBar (Mbar C) zb ≃* GL (Fin 2) (ZMod 3)) := ⟨e1.symm.trans e2⟩
-  have hO : pPrimeCore 2 (Mbar C) = ⊥ := GLS.pPrimeCore_quotient_eq_bot (↥C)
+  have hO : pPrimeCore 2 (Mbar C) = ⊥ := pPrimeCore_quotient_pPrimeCore (↥C)
   obtain ⟨-, hbot⟩ := hKI8b (Mbar C) hO hone T zb hzbT hzb2 hTc hGL'
   have hbot' : pPrimeCore 2 ↥M = Φ.ker := by
     rw [← hpre, hbot]; rfl

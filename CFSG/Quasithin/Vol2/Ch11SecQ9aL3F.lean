@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3E
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartD
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartE
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -20,10 +21,6 @@ instance instFinitePGL3 [Finite F] : Finite (PGL3 F) :=
     Finite.of_injective (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F))
       fun _ _ h => Units.ext h
   Finite.of_surjective _ ProjGenLinGroup.mk_surjective
-
-theorem three_eq_one [CharP F 2] : (3 : F) = 1 := by
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  linear_combination h2
 
 theorem uSL_mem_unitriangular (a b c : F) : uSL a b c ∈ unitriangular 3 F :=
   usl_eq_unitriangular (K := F) ▸ uSL_mem_Usl a b c
@@ -49,7 +46,7 @@ theorem conj_unitriangular [CharP F 2] {g : GL (Fin 3) F}
   simp only [Matrix.trace_fin_three, Matrix.scalar_apply, Matrix.mul_diagonal, hu.2, hu'.2]
     at htr
   have hc1 : (c : F) = 1 := by
-    have h3 := three_eq_one (F := F)
+    have h3 := three_eq_one_of_charTwo (K := F)
     linear_combination htr - (c : F) * h3 + h3
   have hc' : c = 1 := Units.ext hc1
   subst hc'

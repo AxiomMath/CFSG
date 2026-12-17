@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.LocalQT.Six
 public import CFSG.Certificates.Kernel.LocalQTSmallSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsSixInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Aut6Inputs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -14,7 +16,7 @@ open Equiv CFSG.KC.LQT.S CFSG.QuasithinUnique.Unc25K1.Six CFSG.KC.Ord
 theorem codeS (σ : Perm (Fin 6)) : S.code σ = P.code σ := rfl
 
 theorem keyK_code (σ : Perm (Fin 6)) : keyK (P.code σ) = CFSG.QuasithinUnique.A5.Aut6.key σ := by
-  rw [keyK, P.rec_sum (fun i => Nat.mul (P.img (P.code σ) i) (Nat.pow 6 i)) 6,
+  rw [keyK, rec_sum (fun i => Nat.mul (P.img (P.code σ) i) (Nat.pow 6 i)) 6,
     CFSG.QuasithinUnique.A5.Aut6.key, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [P.img_code (by norm_num)]
@@ -33,7 +35,7 @@ theorem lookW_eq (T : List (ℕ × List Bool)) (k : ℕ) : lookW T k = (List.loo
       simp
     · have h' : Nat.beq a k = false := by
         rw [Bool.eq_false_iff]
-        exact fun e => h (P.beq_iff.1 e)
+        exact fun e => h (beq_eq_true.1 e)
       rw [h', ih, beq_false_of_ne (Ne.symm h)]
 
 theorem evK_code (X Y : Perm (Fin 6)) (w : List Bool) :
@@ -104,7 +106,7 @@ theorem s4035k (T : List (ℕ × List Bool)) (R : List (List Bool)) {LA LY : Lis
   intro w
   subst ha hb
   simp only [codeS] at hk hp
-  simp only [c4035, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at hk
+  simp only [c4035, CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at hk
   obtain ⟨k1, k2, k3, k4, k5⟩ := hk
   rw [relK_iff] at k1
   rw [P.allP_iff] at k2 k4 k5
@@ -177,9 +179,9 @@ theorem s4035k (T : List (ℕ × List Bool)) (R : List (List Bool)) {LA LY : Lis
   rcases P.orB_iff.1 hr with hconj | hr2
   · exfalso
     apply hnc
-    rw [conjOK, P.letB_eq, P.anyN_iff] at hconj
+    rw [conjOK, Misc.E6Std.letB_eq', P.anyN_iff] at hconj
     obtain ⟨m, -, hm⟩ := hconj
-    rw [P.letB_eq, P.andB_iff, P.andB_iff] at hm
+    rw [Misc.E6Std.letB_eq', P.andB_iff, P.andB_iff] at hm
     obtain ⟨hperm, hca, hcb⟩ := hm
     obtain ⟨τ, hτ⟩ := P.exists_of_permK hperm
     rw [← hτ, P.conj_code hn6, P.beq_code hn6] at hca hcb

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.FrattiniAut
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.GroupTheory.FrattiniQuotient
 import CFSG.Quasithin.Background.BlueprintB2Thompson
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

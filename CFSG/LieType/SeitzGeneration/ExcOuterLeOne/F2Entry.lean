@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.EntryLemma
+import CFSG.Shared.LieType.SeitzGeneration.ExcOuterLeOne.RootTransport
 
 open CFSG.RankThree.PartOne.CTP
 open CFSG.Blueprint.Chevalley
@@ -26,18 +27,6 @@ private theorem spanF2_norm_long : rootNorm Tag.F4 (Pi.single spanF2Long 1) = 4 
 
 private theorem spanF2_norm_short : rootNorm Tag.F4 (Pi.single spanF2Short 1) = 2 := by
   decide +kernel
-
-private theorem spanF2_rootNorm_F4 {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ) :
-    rootNorm Tag.F4 γ = 2 ∨ rootNorm Tag.F4 γ = 4 := by
-  induction hγ with
-  | basis j => revert j; decide +kernel
-  | reflect i hv ih => rw [rootNorm_reflect]; exact ih
-
-private theorem spanF2_rootNorm_E (hE : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {γ : Fin τ.rank → ℤ}
-    (hγ : IsRoot τ γ) : rootNorm τ γ = 2 := by
-  induction hγ with
-  | basis j => rcases hE with rfl | rfl | rfl <;> revert j <;> decide +kernel
-  | reflect i hv ih => rw [rootNorm_reflect, ih]
 
 theorem span_orbit_eq_top_f2 (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .F4) {k : Subfield K}
     (_hk : Nat.card k = 2) {R : Subgroup ↥(adjointGroup τ K)}
@@ -112,7 +101,7 @@ theorem span_orbit_eq_top_f2 (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = 
         fun β hβ hn => transfer (isRoot_single Tag.F4 spanF2Short) hβ
           (by rw [spanF2_norm_short, hn]) hS2
       intro β hβ
-      rcases spanF2_rootNorm_F4 hβ with h | h
+      rcases rootNorm_F4_eq hβ with h | h
       · exact hshort β hβ h
       · exact hsame β hβ (by rw [h, hθ4])
     · have hE : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
@@ -122,7 +111,7 @@ theorem span_orbit_eq_top_f2 (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = 
         · exact Or.inr (Or.inr h)
         · exact absurd h hF
       intro β hβ
-      exact hsame β hβ (by rw [spanF2_rootNorm_E hE hβ, spanF2_rootNorm_E hE hθ.1])
+      exact hsame β hβ (by rw [rootNorm_E_two hE hβ, rootNorm_E_two hE hθ.1])
   have hcart : ∀ i : Fin τ.rank, hVec τ K i ∈ S := fun i =>
     hcart_of i (hroot _ (isRoot_neg_single τ i)) (hroot _ (isRoot_single τ i))
   rw [eq_top_iff, ← (Finsupp.basisSingleOne (R := K) (ι := Label τ)).span_eq]
@@ -132,7 +121,7 @@ theorem span_orbit_eq_top_f2 (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = 
   rcases b with i | ⟨β, hβ⟩
   · exact hcart i
   · have := hroot β hβ
-    rwa [rootVec_of_isRoot' hβ] at this
+    rwa [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ] at this
 
 private theorem f2E_rootCoord (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {k : Subfield K}
     {R : Subgroup ↥(adjointGroup τ K)}
@@ -152,43 +141,6 @@ private theorem f2E_rootCoord (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {k : Su
   rw [hcoord z] at h0
   rcases hε with rfl | rfl <;> simpa using h0
 
-private theorem f2E_cartan_eq {z : RootModule τ K}
-    (hz : ∀ (β : Fin τ.rank → ℤ) (hβ : IsRoot τ β), z (rootLabel hβ) = 0) :
-    z = ∑ j : Fin τ.rank, z (Sum.inl j) • hVec τ K j := by
-  classical
-  ext a
-  rcases a with j | ⟨β, hβ⟩
-  · simp [hVec, Finsupp.finsetSum_apply, Finsupp.single_apply]
-  · have h : z (Sum.inr ⟨β, hβ⟩) = 0 := hz β hβ
-    simp [hVec, Finsupp.finsetSum_apply, h]
-
-private theorem f2E_fix_of_coord (op : K → Module.End K (RootModule τ K)) (A : Fin τ.rank → K)
-    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {z : RootModule τ K}
-    (hdec : z = ∑ j : Fin τ.rank, z (Sum.inl j) • hVec τ K j)
-    (hop : ∀ (c : K) (j : Fin τ.rank), op c (hVec τ K j) = hVec τ K j + (A j * c) • rootVec τ K β)
-    (hw0 : (op 1 z - z) (rootLabel hβ) = 0) (c : K) : op c z = z := by
-  have hsum : ∀ (t : Fin τ.rank → K) (c : K), op c (∑ j, t j • hVec τ K j) =
-      (∑ j, t j • hVec τ K j) + (∑ j, t j * (A j * c)) • rootVec τ K β := by
-    intro t c
-    simp only [map_sum, map_smul, hop, smul_add, smul_smul, Finset.sum_add_distrib, Finset.sum_smul]
-  have hopz : ∀ c : K, op c z = z + (∑ j, z (Sum.inl j) * (A j * c)) • rootVec τ K β := by
-    intro c
-    have h : op c (∑ j, z (Sum.inl j) • hVec τ K j) = (∑ j, z (Sum.inl j) • hVec τ K j) +
-        (∑ j, z (Sum.inl j) * (A j * c)) • rootVec τ K β := hsum (fun j => z (Sum.inl j)) c
-    rw [← hdec] at h
-    exact h
-  have hT : ∀ c : K, (∑ j, z (Sum.inl j) * (A j * c)) = (∑ j, z (Sum.inl j) * (A j * 1)) * c := by
-    intro c
-    rw [Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ => by ring
-  have hT1 : (∑ j, z (Sum.inl j) * (A j * 1)) = 0 := by
-    have h1 : op 1 z - z = (∑ j, z (Sum.inl j) * (A j * 1)) • rootVec τ K β := by
-      rw [hopz 1]
-      abel
-    rw [h1, rootVec_of_isRoot' hβ] at hw0
-    simpa using hw0
-  rw [hopz c, hT c, hT1, zero_mul, zero_smul, add_zero]
-
 theorem vanishSub_le_top_f2_E (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {k : Subfield K}
     (_hk : Nat.card k = 2) {R : Subgroup ↥(adjointGroup τ K)}
     (hrat : ∀ γ : Fin τ.rank → ℤ, IsRoot τ γ → ∀ c ∈ k, xPar (rootOperatorFamily τ) γ c ∈ R)
@@ -196,7 +148,7 @@ theorem vanishSub_le_top_f2_E (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {k : Su
     vanishSub R (negLabel hθ.1) ≤ vanishSub (⊤ : Subgroup ↥(adjointGroup τ K)) (negLabel hθ.1) := by
   intro z hz
   have hroot : ∀ (β : Fin τ.rank → ℤ) (hβ : IsRoot τ β), z (rootLabel hβ) = 0 := fun β hβ =>
-    f2E_rootCoord hτ hrat hθ hz hβ ((spanF2_rootNorm_E hτ hβ).trans (spanF2_rootNorm_E hτ hθ.1).symm)
+    f2E_rootCoord hτ hrat hθ hz hβ ((rootNorm_E_two hτ hβ).trans (rootNorm_E_two hτ hθ.1).symm)
   have hdec : z = ∑ j : Fin τ.rank, z (Sum.inl j) • hVec τ K j := f2E_cartan_eq (z := z) hroot
   have hRinv : ∀ r' ∈ R, endHom K r' z ∈ vanishSub R (negLabel hθ.1) := by
     intro r' hr'
@@ -221,14 +173,14 @@ theorem vanishSub_le_top_f2_E (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {k : Su
     refine f2E_fix_of_coord (fun c => xOp τ K i c) (fun j => ((τ.cartan j i).natAbs : K))
       (isRoot_single τ i) hdec (fun c j => xOp_apply_hVec i j c) ?_ c
     exact f2E_rootCoord hτ hrat hθ hw (isRoot_single τ i)
-      ((spanF2_rootNorm_E hτ (isRoot_single τ i)).trans (spanF2_rootNorm_E hτ hθ.1).symm)
+      ((rootNorm_E_two hτ (isRoot_single τ i)).trans (rootNorm_E_two hτ hθ.1).symm)
   have hyfix : ∀ (i : Fin τ.rank) (c : K), yOp τ K i c z = z := by
     intro i c
     have hw : yOp τ K i 1 z - z ∈ vanishSub R (negLabel hθ.1) := Submodule.sub_mem _ (hyz i) hz
     refine f2E_fix_of_coord (fun c => yOp τ K i c) (fun j => ((τ.cartan j i).natAbs : K))
       (isRoot_neg_single τ i) hdec (fun c j => yOp_apply_hVec i j c) ?_ c
     exact f2E_rootCoord hτ hrat hθ hw (isRoot_neg_single τ i)
-      ((spanF2_rootNorm_E hτ (isRoot_neg_single τ i)).trans (spanF2_rootNorm_E hτ hθ.1).symm)
+      ((rootNorm_E_two hτ (isRoot_neg_single τ i)).trans (rootNorm_E_two hτ hθ.1).symm)
   have hall : ∀ g : ↥(adjointGroup τ K), endHom K g z = z := by
     let Stab : Subgroup ↥(adjointGroup τ K) :=
       { carrier := {g | endHom K g z = z}
@@ -309,23 +261,15 @@ private theorem rootVec_apply_rootLabel (γ : Fin τ.rank → ℤ) {δ : Fin τ.
     rootVec τ K γ (rootLabel hδ) = if γ = δ then 1 else 0 := by
   classical
   by_cases hγ : IsRoot τ γ
-  · rw [rootVec_of_isRoot' hγ, Finsupp.single_apply]
+  · rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hγ, Finsupp.single_apply]
     by_cases h : γ = δ
     · subst h
       simp
     · have hne : (Sum.inr ⟨γ, hγ⟩ : Label τ) ≠ rootLabel hδ := fun e => h (by simpa using e)
-      simp [hne, h]
-  · rw [rootVec_of_not_isRoot' hγ]
+      rw [ite_eq_right hne.symm, ite_eq_right h]
+  · rw [Blueprint.Chevalley.rootVec_of_not_isRoot hγ]
     have h : γ ≠ δ := fun e => hγ (e ▸ hδ)
     simp [h]
-
-private theorem rootVec_apply_inl (γ : Fin τ.rank → ℤ) (j : Fin τ.rank) :
-    rootVec τ K γ (Sum.inl j) = 0 := by
-  by_cases hγ : IsRoot τ γ
-  · rw [rootVec_of_isRoot' hγ]
-    simp
-  · rw [rootVec_of_not_isRoot' hγ]
-    rfl
 
 private def f4IdealSet : Set (Label Tag.F4) :=
   {a | Sum.elim (fun j : Fin Tag.F4.rank => 2 ≤ j.val) (fun β => rootNorm Tag.F4 β.1 = 2) a}
@@ -361,7 +305,7 @@ private theorem mem_f4Ideal_iff {z : RootModule Tag.F4 K} :
       · exact h0
       · exact h1
     · have hn : ¬ rootNorm Tag.F4 β = 2 := by simpa [f4IdealSet] using ha
-      rcases spanF2_rootNorm_F4 hβ with h | h
+      rcases rootNorm_F4_eq hβ with h | h
       · exact absurd h hn
       · exact hlong β hβ h
 
@@ -408,20 +352,20 @@ private theorem f4_xOp_coord_simple (i : Fin Tag.F4.rank) (c : K) (z : RootModul
   induction z using Finsupp.induction_linear with
   | zero => simp
   | add z₁ z₂ h1 h2 =>
-    simp only [map_add, Finsupp.add_apply, mul_add, Finset.sum_add_distrib, h1, h2]
+    simp only [map_add, add_apply, mul_add, Finset.sum_add_distrib, h1, h2]
     ring
   | single b a =>
     rcases b with j | ⟨α, hα⟩
     · have e : (Finsupp.single (Sum.inl j) a : RootModule Tag.F4 K) = a • hVec Tag.F4 K j := by
         simp [hVec]
       rw [e, map_smul, xOp_apply_hVec]
-      simp only [Finsupp.smul_apply, Finsupp.add_apply, smul_eq_mul, rootVec_apply_rootLabel]
+      simp only [smul_apply, add_apply, smul_eq_mul, rootVec_apply_rootLabel]
       simp [hVec, Finsupp.single_apply, mul_comm, mul_left_comm]
     · have e : (Finsupp.single (Sum.inr ⟨α, hα⟩) a : RootModule Tag.F4 K) = a • rootVec Tag.F4 K α := by
-        rw [rootVec_of_isRoot' hα]
+        rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
         simp
       rw [e, map_smul]
-      simp only [Finsupp.smul_apply, smul_eq_mul, rootVec_apply_rootLabel, rootVec_apply_inl,
+      simp only [smul_apply, smul_eq_mul, rootVec_apply_rootLabel, HardMathSupport.Cooperstein.Coordinator.Survivors.rootVec_inl,
         mul_zero, Finset.sum_const_zero, add_zero]
       have hne1 : (Pi.single i 1 : Fin Tag.F4.rank → ℤ) ≠ -Pi.single i 1 := single_ne_neg_single i
       have hne2 : (-Pi.single i 1 : Fin Tag.F4.rank → ℤ) ≠ Pi.single i 1 := hne1.symm
@@ -442,10 +386,10 @@ private theorem f4_xOp_coord_simple (i : Fin Tag.F4.rank) (c : K) (z : RootModul
             rcases (isRoot_smul_single_iff i (1 - (k : ℤ))).1 (hα' ▸ hα) with h | h
             · exact h1 (by rw [hα', h, one_smul])
             · exact h2 (by rw [hα', h, neg_one_smul])
-          rw [CFSG.Blueprint.Chevalley.xOp_apply_rootVec_of_ne i c hα h1 h2, Finsupp.finsetSum_apply, ite_eq_right h1, ite_eq_right h2]
+          rw [CFSG.Blueprint.Chevalley.xOp_apply_rootVec_of_ne i c hα h1 h2, sum_apply, ite_eq_right h1, ite_eq_right h2]
           rw [Finset.sum_eq_zero, mul_zero, mul_zero, add_zero]
           intro k _
-          rw [Finsupp.smul_apply, rootVec_apply_rootLabel, ite_eq_right (hk k), smul_eq_mul, mul_zero]
+          rw [smul_apply, rootVec_apply_rootLabel, ite_eq_right (hk k), smul_eq_mul, mul_zero]
 
 private theorem f4_vanishSub_cartan (h2 : (2 : K) = 0) {k : Subfield K}
     {R : Subgroup ↥(adjointGroup Tag.F4 K)}
@@ -616,9 +560,9 @@ private theorem f4_xOp_rootVec_long (h2 : (2 : K) = 0) (i : Fin Tag.F4.rank) (c 
     (h₁ : β ≠ Pi.single i 1) (h₂ : β ≠ -Pi.single i 1)
     {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ) (hγn : rootNorm Tag.F4 γ = 4) :
     (xOp Tag.F4 K i c (rootVec Tag.F4 K β)) (rootLabel hγ) = 0 := by
-  rw [xOp_apply_rootVec_of_ne i c hβ h₁ h₂, _root_.Finsupp.finsetSum_apply]
+  rw [xOp_apply_rootVec_of_ne i c hβ h₁ h₂, sum_apply]
   refine Finset.sum_eq_zero fun k hk => ?_
-  rw [Finsupp.smul_apply, rootVec_apply_rootLabel, smul_eq_mul]
+  rw [smul_apply, rootVec_apply_rootLabel, smul_eq_mul]
   split_ifs with heq
   · have hγ' : rootNorm Tag.F4 (β + (k : ℤ) • Pi.single i 1) = 4 := by
       rw [heq]
@@ -632,9 +576,9 @@ private theorem f4_yOp_rootVec_long (h2 : (2 : K) = 0) (i : Fin Tag.F4.rank) (c 
     (h₁ : β ≠ Pi.single i 1) (h₂ : β ≠ -Pi.single i 1)
     {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ) (hγn : rootNorm Tag.F4 γ = 4) :
     (yOp Tag.F4 K i c (rootVec Tag.F4 K β)) (rootLabel hγ) = 0 := by
-  rw [yOp_apply_rootVec_of_ne i c hβ h₁ h₂, Finsupp.finsetSum_apply]
+  rw [yOp_apply_rootVec_of_ne i c hβ h₁ h₂, sum_apply]
   refine Finset.sum_eq_zero fun k hk => ?_
-  rw [Finsupp.smul_apply, rootVec_apply_rootLabel, smul_eq_mul]
+  rw [smul_apply, rootVec_apply_rootLabel, smul_eq_mul]
   split_ifs with heq
   · have hγ' : rootNorm Tag.F4 (β - (k : ℤ) • Pi.single i 1) = 4 := by
       rw [heq]
@@ -675,9 +619,9 @@ private theorem f4_xOp_rootVec (h2 : (2 : K) = 0) (i : Fin Tag.F4.rank) (c : K)
   · have hcart : ∀ j : Fin Tag.F4.rank,
         (xOp Tag.F4 K i c (rootVec Tag.F4 K β)) (Sum.inl j) = 0 := by
       intro j
-      rw [CFSG.Blueprint.Chevalley.xOp_apply_rootVec_of_ne i c hβ h₁ h₂, Finsupp.finsetSum_apply]
+      rw [CFSG.Blueprint.Chevalley.xOp_apply_rootVec_of_ne i c hβ h₁ h₂, sum_apply]
       exact Finset.sum_eq_zero fun k _ => by
-        rw [Finsupp.smul_apply, rootVec_apply_inl, smul_zero]
+        rw [smul_apply, HardMathSupport.Cooperstein.Coordinator.Survivors.rootVec_inl, smul_zero]
     exact mem_f4Ideal_iff.2 ⟨⟨hcart _, hcart _⟩,
       fun γ hγ hγn => f4_xOp_rootVec_long h2 i c hβ hn h₁ h₂ hγ hγn⟩
 
@@ -702,9 +646,9 @@ private theorem f4_yOp_rootVec (h2 : (2 : K) = 0) (i : Fin Tag.F4.rank) (c : K)
   · have hcart : ∀ j : Fin Tag.F4.rank,
         (yOp Tag.F4 K i c (rootVec Tag.F4 K β)) (Sum.inl j) = 0 := by
       intro j
-      rw [CFSG.Blueprint.Chevalley.yOp_apply_rootVec_of_ne i c hβ h₁ h₂, Finsupp.finsetSum_apply]
+      rw [CFSG.Blueprint.Chevalley.yOp_apply_rootVec_of_ne i c hβ h₁ h₂, sum_apply]
       exact Finset.sum_eq_zero fun k _ => by
-        rw [Finsupp.smul_apply, rootVec_apply_inl, smul_zero]
+        rw [smul_apply, HardMathSupport.Cooperstein.Coordinator.Survivors.rootVec_inl, smul_zero]
     exact mem_f4Ideal_iff.2 ⟨⟨hcart _, hcart _⟩,
       fun γ hγ hγn => f4_yOp_rootVec_long h2 i c hβ hn h₁ h₂ hγ hγn⟩
 
@@ -826,11 +770,11 @@ theorem mem_subfieldGroup_of_entries_f2 (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E
   have hDmem : ∀ r' ∈ R, (endHom K g₂ - endHom K g) (endHom K r' (rootVec τ K θ)) ∈ Z := by
     intro r' hr'
     refine mem_vanishSub.2 fun r hr => ?_
-    have hv : rootVec τ K θ = Finsupp.single (rootLabel hθ.1) 1 := rootVec_of_isRoot' hθ.1
+    have hv : rootVec τ K θ = Finsupp.single (rootLabel hθ.1) 1 := Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hθ.1
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply]
+    simp only [LinearMap.sub_apply, map_sub, sub_apply]
     rw [sub_eq_zero]
     simpa only [map_mul, mul_apply_eq_comp] using h1
   have hspan := span_orbit_eq_top_f2 hτ hk hrat hθ

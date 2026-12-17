@@ -52,7 +52,7 @@ theorem s15_Glue_orbit_mem_of_fix {V V₁ E : Subgroup G} (hV : IsElemAbelian 2 
   have hc := hfix e⁻¹ (E.inv_mem he)
   rw [inv_inv] at hc
   have hcV : e⁻¹ * v * e * v⁻¹ ∈ V := hV₁ hc
-  have hcomm := B2F.isElemAbelian_comm hV hcV hv
+  have hcomm := RankThreeTheoremC.parity_comm hV hcV hv
   have key : v⁻¹ * (e⁻¹ * v * e) = e⁻¹ * v * e * v⁻¹ := by
     calc v⁻¹ * (e⁻¹ * v * e)
         = v⁻¹ * ((e⁻¹ * v * e * v⁻¹) * v) := by group
@@ -66,11 +66,11 @@ theorem s15_Glue_inf_V_eq_bot (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D
     conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g ⊓ V = ⊥ := by
   have h151 := h.hyp151
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h151.hyp125 hV)
   have hAV : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g ≤ conjSubgroup V g :=
     E3.conjSubgroup_mono_left g hWV
   have hVabel : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm hV hx hy
+    fun x hx y hy => RankThreeTheoremC.parity_comm hV hx hy
   have hA2 : IsPGroup 2 (conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g) :=
     (E3.isElemAbelian_conjSubgroup hV g).isPGroup.to_le hAV
   have hKMg : rankThreeIsMaxTwoLocal (conjSubgroup D.M g) :=
@@ -168,7 +168,7 @@ theorem fifteen_seven_G (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ 
   set W := wSub V₀ V hV L with hW
   set Ws := wStar D.M V₀ V hV L with hWs
   have hMs : D.M ≤ stabTil V₁ V :=
-    le_stabTil h125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h125 hV)
+    le_stabTil h125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h125 hV)
   have hBs : B ≤ stabTil V₁ V := hBM.trans hMs
   have hEs : E ≤ stabTil V₁ V := hEB.trans hBs
   have hAM : barSub V₁ V hV B ≤ Mbar D.M V₁ V hV := barSub_mono V₁ V hV hBM
@@ -211,7 +211,7 @@ theorem fifteen_seven_G (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ 
   have hinv : ∀ x ∈ barSub V₁ V hV B ⊓ stabSub Ws, ∀ u ∈ Ws, x u ∈ Ws :=
     fun x hx u hu => ((Subgroup.mem_inf.1 hx).2 u).2 hu
   obtain ⟨w, hw, hw1, hwB⟩ := s15_Lin_exists_ne_one_mem_fixV hP
-    (s15_Infra_vtil_sq_eq_one _ V hV) hW0 hinv
+    (s15_LP_vtil_sq_eq_one _ V hV) hW0 hinv
   have key := fifteen_seven_prime D h hV hAM rfl hBE hEA hw hw1 hwB
   set v' := ∏ᶠ u ∈ MulAction.orbit (barSub V₁ V hV E) w, u with hv'
   have hlift : ∀ x : IntMod V hV, mkTil V₁ V hV x = v' →

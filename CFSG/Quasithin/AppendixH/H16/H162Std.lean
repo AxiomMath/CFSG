@@ -20,17 +20,6 @@ private theorem rho_mem_octV5' (γ : ↥M24g) (hγ : (γ : S24) ∈ octStab octa
   isActsInv_octV5 (fun v => rhoC11 AutPerm le_rfl γ v)
     ⟨rhoC11 AutPerm le_rfl γ, rhoCd_mem_imgCd γ.2 hγ, rfl⟩ y hy
 
-private theorem conj_mem_fixO' {d k : S24} (hd : d ∈ octStab octad0) (hk : k ∈ fixO) :
-    d * k * d⁻¹ ∈ fixO := by
-  have hk' : k ∈ octStab octad0 := fixO_le_octStab_octad0 hk
-  have hmem : (⟨k, hk'⟩ : ↥(octStab octad0)) ∈ (octFix octad0).subgroupOf (octStab octad0) :=
-    Subgroup.mem_subgroupOf.2 (by rw [octFix_octad0]; exact hk)
-  have h1 := (normal_octFix octad0).conj_mem (⟨k, hk'⟩ : ↥(octStab octad0)) hmem
-    (⟨d, hd⟩ : ↥(octStab octad0))
-  have h2 := Subgroup.mem_subgroupOf.1 h1
-  rw [octFix_octad0] at h2
-  simpa [Subgroup.coe_mul, Subgroup.coe_inv] using h2
-
 theorem h162Z_koOne :
     H162Z (rhoC11 AutPerm le_rfl) octQ octV5 fixO (koPerm 1) := by
   have hfix : fixV (rImg (Γ := M24g) (rhoC11 AutPerm le_rfl) (Subgroup.zpowers (koPerm 1))) =
@@ -93,12 +82,12 @@ theorem h162Z_std
     apply le_antisymm
     · intro x hx
       rw [mem_conjSubg_iff] at hx
-      have hx' := conj_mem_fixO' hm hx
+      have hx' := conj_mem_fixO hm hx
       have hx'' : m * (m⁻¹ * x * m) * m⁻¹ = x := by group
       rwa [hx''] at hx'
     · intro x hx
       rw [mem_conjSubg_iff]
-      simpa using conj_mem_fixO' ((octStab octad0).inv_mem hm) hx
+      simpa using conj_mem_fixO ((octStab octad0).inv_mem hm) hx
   have hinv : conjSubg m⁻¹ fixO = fixO := by
     have h := conjSubg_inv_conjSubg m fixO
     rwa [hconj_fixO] at h

@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKR2.WeakDefs
 public import CFSG.CGT.PushingUpLit.SolKR2.Pair
 import CFSG.CGT.T75N.BenderCenter
 import CFSG.CGT.T75N.UnitaryTwoGen
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -112,7 +113,7 @@ end R2
 theorem r2Weak_of_star (hS : R2Star) : R2Weak := by
   intro G _ _ M B h g hg
   have hmem : g ∈ M := h.mem_of_comm (fun A hA a ha c hc => hS G M B h g hg A hA a ha c hc)
-  exact conjSubgroup_eq_self_iff.mpr (h.s3hyp.normal hmem)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.s3hyp.normal hmem)
 
 namespace R2
 
@@ -231,7 +232,7 @@ theorem starData_of_not_star {g : G}
       _ = (a * d * a⁻¹) * ((a * d * a⁻¹) * d) * d := by rw [hcomm]
       _ = ((a * d * a⁻¹) * (a * d * a⁻¹)) * (d * d) := by group
       _ = 1 := by rw [hxx, hdd, one_mul]
-  have hne2 : (a * d) * (a * d) ≠ 1 := fun e => hnc (comm_of_mul_mul_self haa hdd e)
+  have hne2 : (a * d) * (a * d) ≠ 1 := fun e => hnc (comm_of_mul_self_eq_one haa hdd e)
   have hord : orderOf (a * d) = 4 := by
     have hdvd : orderOf (a * d) ∣ 2 ^ 2 := by simpa using orderOf_dvd_of_pow_eq_one h4
     obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd

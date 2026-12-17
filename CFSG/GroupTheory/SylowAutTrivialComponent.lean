@@ -4,16 +4,13 @@ public import CFSG.GroupTheory.SylowAutTrivialPerfect
 import CFSG.ClassicalInvolution.Omega
 import CFSG.Foundations.QuasisimpleMulEquiv
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Shared.Open.Defs
 
 public section
 
 namespace CFSG.QuasithinUnique.Bridge
 
 open Subgroup CFSG.RankThree.PartOne
-
-private theorem open_isQuasisimple_of_isQuasisimple_strc {Q : Type*} [Group Q]
-    (h : CFSG.IsQuasisimple Q) : CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
 
 private theorem map_conj_eq_self_of_mem_strc {X : Type} [Group X] [Finite X] {K D : Subgroup X}
     (hKq : CFSG.IsQuasisimple ↥K) (hKs : K.IsSubnormal)
@@ -31,8 +28,8 @@ private theorem map_conj_eq_self_of_mem_strc {X : Type} [Group X] [Finite X] {K 
     CFSG.ClassicalInvolution.commute_of_isSubnormal_of_isQuasisimple
       (CFSG.Open.IsSubnormal.of_mathlib hKs)
       (CFSG.Open.IsSubnormal.of_mathlib hK's)
-      (open_isQuasisimple_of_isQuasisimple_strc hKq)
-      (open_isQuasisimple_of_isQuasisimple_strc hK'q) (Ne.symm hne)
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hKq)
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hK'q) (Ne.symm hne)
   have hP'le : (P : Subgroup ↥K).map K.subtype ≤ K' := by
     intro p hp
     obtain ⟨q, hqP, hq⟩ := Subgroup.mem_map.mp hp

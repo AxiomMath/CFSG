@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryOmegaRegular
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,18 +17,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 section General
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_mul_eq_of_commute {g₁ g₂ b₁ b₂ : G} (h12 : b₁ * g₂ = g₂ * b₁)
-    (h21 : b₂ * g₁ = g₁ * b₂) (hb : b₁ * b₂ = b₂ * b₁) :
-    ⁅g₁ * b₁, g₂ * b₂⁆ = ⁅g₁, g₂⁆ := by
-  have c2 : b₂ * g₁⁻¹ = g₁⁻¹ * b₂ := by
-    rw [eq_inv_mul_iff_mul_eq, ← mul_assoc, ← h21, mul_inv_cancel_right]
-  calc ⁅g₁ * b₁, g₂ * b₂⁆ = g₁ * (b₁ * g₂) * b₂ * b₁⁻¹ * g₁⁻¹ * b₂⁻¹ * g₂⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = g₁ * g₂ * (b₁ * b₂ * b₁⁻¹) * g₁⁻¹ * b₂⁻¹ * g₂⁻¹ := by rw [h12]; group
-    _ = g₁ * g₂ * (b₂ * g₁⁻¹) * b₂⁻¹ * g₂⁻¹ := by rw [hb, mul_inv_cancel_right]; group
-    _ = g₁ * g₂ * g₁⁻¹ * g₂⁻¹ := by rw [c2]; group
-    _ = ⁅g₁, g₂⁆ := (commutatorElement_def _ _).symm
 
 @[expose] noncomputable def u3U (L T R₂ : Subgroup G) (t : G)
     (E : Subgroup (Equiv.Perm (u3Omega L T R₂ t))) : Subgroup G :=
@@ -85,7 +75,7 @@ theorem exists_conj_mul_t_eq_of_mem_szR (h : U3Start G L f t T)
   obtain ⟨v, hv, z, hz, rfl⟩ := exists_mul_of_mem_szR hR hx
   obtain ⟨y, hy, r, hr, rfl⟩ := hR.mem_sup_iff.mp hv
   have hz' : z * (w * t) * z⁻¹ = w * t := by
-    rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+    rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
     · rw [hz1]; group
     · rw [hz1]
       calc t * (w * t) * t⁻¹ = t * w := by group
@@ -159,7 +149,7 @@ theorem mem_szR_of_forall_map_conj_eq_of_card_sylow (h : U3Start G L f t T)
   rw [map_conj_sup_zpowers hyR₂] at h0
   have hyt : y * t * y⁻¹ ∈ R₂ ⊔ zpowers t := by
     rw [← h0]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   have hyA : y ∈ normalizer (szA L T t : Set G) :=
     h.mem_normalizer_szA_of_conj_mem_of_card_sylow hS2 hR hc hy hyA₁ hyt
   have hzN : zpowers t ≤ normalizer (R₂ : Set G) := zpowers_le.mpr hR.t_mem_normalizer
@@ -167,11 +157,11 @@ theorem mem_szR_of_forall_map_conj_eq_of_card_sylow (h : U3Start G L f t T)
   rw [coe_mul_of_right_le_normalizer_left _ _ hzN] at hyt'
   obtain ⟨b, hb, z, hz, hbz⟩ := Set.mem_mul.mp hyt'
   have hbt : y * t * y⁻¹ = b * t := by
-    rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+    rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
     · exfalso
       rw [hz1, mul_one] at hbz
       have h1 : y⁻¹ * (y * t * y⁻¹) * y ∈ szT₁ L T ⊔ R₂ :=
-        (mem_normalizer_iff''.mp hyH _).mp (hbz ▸ mem_sup_right hb)
+        (mem_normalizer_iff''.mp hyH _).mp (hbz ▸ Subgroup.mem_sup_right hb)
       rw [show y⁻¹ * (y * t * y⁻¹) * y = t by group] at h1
       exact h.not_mem_szT₁_of_card_sylow hS2 (hTH ⟨htT, h1⟩)
     · rw [← hbz, hz1]
@@ -237,7 +227,7 @@ theorem mem_szR_of_forall_map_conj_eq_of_card_sylow (h : U3Start G L f t T)
             simp only [commutatorElement_def]; group
         _ = ⁅g₁ * (g₁⁻¹ * (m * g₁ * m⁻¹)), g₂ * (g₂⁻¹ * (m * g₂ * m⁻¹))⁆ := by
             rw [mul_inv_cancel_left, mul_inv_cancel_left]
-        _ = ⁅g₁, g₂⁆ := commutatorElement_mul_mul_eq_of_commute
+        _ = ⁅g₁, g₂⁆ := comm_mul_comm
             (mem_centralizer_iff.mp hb₁c g₂ hg₂).symm (mem_centralizer_iff.mp hb₂c g₁ hg₁).symm
             (mem_centralizer_iff.mp hb₁c _ (szA₁_le _ hb₂)).symm
     calc ⁅g₁, g₂⁆ * m = m * ⁅g₁, g₂⁆ * m⁻¹ * m := by rw [key]

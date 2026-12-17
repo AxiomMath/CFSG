@@ -10,23 +10,12 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly CFSG.Blueprint CFSG.Open
 
-private theorem lr2otd_conj_injective {S : Type} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro g hg
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have h := congrArg (fun α : MulAut S => α x) ((MonoidHom.mem_ker).mp hg)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc x * g = g * x * g⁻¹ * g := by rw [h]
-    _ = g * x := by group
-
 private theorem lr2otd_factorization_eq_of_normalForm {S Q : Type} [Group S] [Group Q]
     [Finite S] (hZ : Subgroup.center S = ⊥) (Θ : MulAut S →* Q)
     (hker : Θ.ker = (MulAut.conj : S →* MulAut S).range)
     (h7Q : ¬ 7 ∣ Nat.card Q) :
     (Nat.card (MulAut S)).factorization 7 = (Nat.card S).factorization 7 := by
-  have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := lr2otd_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := conj_inj_of_center_bot hZ
   have hker_card : Nat.card Θ.ker = Nat.card S := by
     rw [hker]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
@@ -48,25 +37,10 @@ private theorem lr2otd_factorization_eq_of_normalForm {S Q : Type} [Group S] [Gr
   calc (Nat.card (MulAut S)).factorization 7
       = (Nat.card Θ.ker * Nat.card Θ.range).factorization 7 := by rw [hcard]
     _ = (Nat.card Θ.ker).factorization 7 + (Nat.card Θ.range).factorization 7 := by
-          rw [Nat.factorization_mul hker_ne hrange_ne, Finsupp.add_apply]
+          rw [Nat.factorization_mul hker_ne hrange_ne, add_apply]
     _ = (Nat.card S).factorization 7 + 0 := by
           rw [hker_card, Nat.factorization_eq_zero_of_not_dvd h7range]
     _ = (Nat.card S).factorization 7 := by rw [add_zero]
-
-private theorem lr2optd_card_mulAut_dvd_of_normalForm {S Q : Type} [Group S] [Group Q]
-    (hZ : Subgroup.center S = ⊥) (Θ : MulAut S →* Q)
-    (hker : Θ.ker = (MulAut.conj : S →* MulAut S).range) :
-    Nat.card (MulAut S) ∣ Nat.card Q * Nat.card S := by
-  have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := lr2otd_conj_injective hZ
-  have hker_card : Nat.card Θ.ker = Nat.card S := by
-    rw [hker]
-    exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  have hrange_dvd : Nat.card Θ.range ∣ Nat.card Q := Subgroup.card_subgroup_dvd_card Θ.range
-  have hcard : Nat.card (MulAut S) = Nat.card Θ.ker * Nat.card Θ.range := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Θ.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivRange Θ).toEquiv, mul_comm]
-  rw [hcard, hker_card, mul_comm (Nat.card S) (Nat.card Θ.range)]
-  exact mul_dvd_mul_right hrange_dvd (Nat.card S)
 
 theorem ord7_card_mulAut_dvd_trialityD4
     {f : ℕ} {R : Type} [Group R] (hm : LieModel R .trialityD4 0 2 f) :

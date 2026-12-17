@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Griess.TrialityBasis.Classes
 public import CFSG.Monster.Griess.Space
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -31,8 +32,6 @@ theorem IsPairTriangle.cycle {p q r : LtPair} (h : IsPairTriangle p q r) :
   exact ⟨k, i, j, Ne.symm hik, Ne.symm hjk, hij, hq.trans Sym2.eq_swap, hr.trans Sym2.eq_swap, hp⟩
 
 namespace TwoCoordInvariance
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem ltEdge_not_isDiag (p : LtPair) : ¬ (ltEdge p).IsDiag := by
   rw [Sym2.mk_isDiag_iff]
@@ -257,8 +256,6 @@ theorem edgeVec_sum_mem_C_iff (p q r : LtPair) :
 
 theorem deltaPair_eq_mk (p : LtPair) :
     deltaPair p.1.1 p.1.2 = Submodule.Quotient.mk (edgeVec p) := rfl
-
-private theorem zmod2_sub_eq_add : ∀ a b : ZMod 2, a - b = a + b := by decide
 
 theorem deltaPair_eq_add_iff (p q r : LtPair) :
     deltaPair r.1.1 r.1.2 = deltaPair p.1.1 p.1.2 + deltaPair q.1.1 q.1.2 ↔

@@ -59,7 +59,7 @@ structure InnerComp5 (Q : Type) [Group Q] (w : Q) (K : Subgroup Q) : Prop where
 theorem isQuasisimple_sl25 :
     CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact CFSG.Quasithin.H13.NQCat.isQuasisimple_SL2_of_four ⟨{0, 1, 2, 3}, rfl⟩
+  exact RankThree.Classical.isQuasisimple_SL2 ⟨{0, 1, 2, 3}, rfl⟩
 
 section FooteK
 
@@ -95,7 +95,7 @@ theorem FooteK.innerComp5 (h : FooteK Q L Y z π) :
     exact not_mem_center_of_involution h.oddZ hz1 hzz hmem
   ·
     obtain ⟨e⟩ := h.nonempty_range_equiv
-    exact CFSG.Quasithin.H13.A5.KGF618.isQuasisimple_of_mulEquiv
+    exact LocalCores.isQuasisimple_of_mulEquiv
       (e.symm.trans (Subgroup.subgroupOfEquivOfLe hle).symm) isQuasisimple_sl25
   ·
     set C : Subgroup (MulAut V) := L ⊓ Subgroup.centralizer ({z} : Set (MulAut V)) with hC

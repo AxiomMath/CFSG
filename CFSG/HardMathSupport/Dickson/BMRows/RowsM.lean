@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.BMRows.Rows
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -23,7 +24,7 @@ theorem model_M :
   have : IsSimpleGroup (Carrier .M) :=
     CFSG.Sporadic.Bridge.Y443.commutatorMulEquiv.isSimpleGroup
   refine ⟨inferInstance, inferInstance, CFSG.Sporadic.Bridge.Y443.nonempty_mulEquiv,
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ?_⟩
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ?_⟩
   rw [hcard]
   norm_num [monsterOrder]
 

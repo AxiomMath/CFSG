@@ -3,7 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KBorelSolvable
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenThirteen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaPlusFourSquare
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,7 +57,7 @@ theorem BorelPositionTwo.of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X]
 private theorem card_sup_eq_mul_of_coe_mul_eq {G : Type} [Group G] [Finite G] {S A : Subgroup G}
     (hinf : S ⊓ A = ⊥) (h : (S : Set G) * (A : Set G) = ((S ⊔ A : Subgroup G) : Set G)) :
     Nat.card ↥(S ⊔ A) = Nat.card S * Nat.card A := by
-  refine le_antisymm ?_ (CFSG.Timmesfeld.ARS.card_mul_card_le_card_sup hinf)
+  refine le_antisymm ?_ (card_mul_card_le_card_sup hinf)
   have hcardprod : Nat.card ↥(S ⊔ A) = Nat.card ↥((S : Set G) * (A : Set G)) :=
     Nat.card_congr (Set.equivOfEq h.symm)
   have hle := Nat.card_le_card_of_surjective
@@ -89,7 +92,7 @@ theorem BorelPositionTwo.prod {X Y : Type} [Group X] [Group Y] [Finite X] [Finit
   have hodd₂ : Odd (Nat.card A₂) :=
     Odd.of_dvd_nat hodd (Subgroup.card_map_dvd A (MonoidHom.snd X Y))
   have hinf : (S : Subgroup (X × Y)) ⊓ A = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd S.isPGroup hodd
+    RankThree.OddKernel.inf_eq_bot_of_odd S.isPGroup hodd
   have hprod : (((S : Subgroup (X × Y)) : Set (X × Y)) * (A : Set (X × Y))) =
       ((((S : Subgroup (X × Y)) ⊔ A : Subgroup (X × Y))) : Set (X × Y)) :=
     CFSG.Quasithin.H.L3Wr.coe_mul_eq_sup_of_card hinf (le_of_eq hcard)
@@ -113,10 +116,10 @@ theorem BorelPositionTwo.prod {X Y : Type} [Group X] [Group Y] [Finite X] [Finit
     exact h
   have hcard₁ : Nat.card ↥((S₁ : Subgroup X) ⊔ A₁) = Nat.card S₁ * Nat.card A₁ :=
     card_sup_eq_mul_of_coe_mul_eq
-      (CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd S₁.isPGroup hodd₁) himg₁
+      (RankThree.OddKernel.inf_eq_bot_of_odd S₁.isPGroup hodd₁) himg₁
   have hcard₂ : Nat.card ↥((S₂ : Subgroup Y) ⊔ A₂) = Nat.card S₂ * Nat.card A₂ :=
     card_sup_eq_mul_of_coe_mul_eq
-      (CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd S₂.isPGroup hodd₂) himg₂
+      (RankThree.OddKernel.inf_eq_bot_of_odd S₂.isPGroup hodd₂) himg₂
   have hSprod : (S : Subgroup (X × Y)) = (S₁ : Subgroup X).prod (S₂ : Subgroup Y) := by
     refine S.maximal_isPGroup.eq_of_le ?_ ?_
     · have hpg : IsPGroup 2 (↥S₁ × ↥S₂) := IsPGroup.prod S₁.isPGroup S₂.isPGroup
@@ -168,7 +171,7 @@ theorem borelPositionTwo_of_isL2Square {X : Type} [Group X] [Finite X] {a : ℕ}
 
 theorem borelPositionTwo_of_isOmegaMinus_four {X : Type} [Group X] [Finite X] {n : ℕ}
     (hn : 1 ≤ n) (h : IsOmegaMinus X 4 n) : BorelPositionTwo X :=
-  borelPositionTwo_of_isL2 (S18.isL2_of_isOmegaMinus_four hn h)
+  borelPositionTwo_of_isL2 (KOB.isL2_of_isOmegaMinus_four hn h)
 
 theorem borelPositionTwo_of_isOmegaPlus_four {X : Type} [Group X] [Finite X] {n : ℕ}
     (hn : 2 ≤ n) (h : IsOmegaPlus X 4 n) : BorelPositionTwo X :=

@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148NCentTools
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +21,7 @@ private theorem exists_orderOf_three_centralizer {D P : Subgroup Γ} (hP : IsPGr
     (hPD : P ≤ Subgroup.normalizer (D : Set Γ)) (h3 : 3 ∣ Nat.card D) :
     ∃ w : Γ, w ∈ D ∧ w ∈ Subgroup.centralizer (P : Set Γ) ∧ orderOf w = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hmod := Sec6.card_inf_centralizer_modEq hP hPD
+  have hmod := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq hP hPD
   have h3C : 3 ∣ Nat.card ↥(D ⊓ Subgroup.centralizer (P : Set Γ)) :=
     Nat.modEq_zero_iff_dvd.mp (hmod.trans (Nat.modEq_zero_iff_dvd.mpr h3))
   obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' 3 h3C
@@ -59,7 +61,7 @@ theorem map_conj_eq_of_not_mem_centralizer {J A F : Subgroup Γ} {e : Γ} (hJ : 
   by_contra hne
   have hJx : J ≠ J.map (MulAut.conj x).toMonoidHom := fun h => hne h.symm
   have hJxC : J.map (MulAut.conj x).toMonoidHom ≤ Subgroup.centralizer (J : Set Γ) :=
-    fun y hy => Res2LBal.mem_centralizer_of_mem_of_ne hJ (Res2LBal.isComponent_conj hJ x) hJx hy
+    fun y hy => Res2LBal.mem_centralizer_of_mem_of_ne hJ (Sec4.dmr_conj_isComponent hJ x) hJx hy
   have hcardJx : Nat.card (J.map (MulAut.conj x).toMonoidHom) = Nat.card J :=
     Subgroup.card_map_of_injective (MulAut.conj x).injective
   have h3Jx : 3 ∣ Nat.card (J.map (MulAut.conj x).toMonoidHom) := by
@@ -68,9 +70,9 @@ theorem map_conj_eq_of_not_mem_centralizer {J A F : Subgroup Γ} {e : Γ} (hJ : 
   have h3C : 3 ∣ Nat.card ↥(Subgroup.centralizer (J : Set Γ)) :=
     h3Jx.trans (Subgroup.card_dvd_of_le hJxC)
   have hPC : Subgroup.zpowers e ≤ Subgroup.normalizer (Subgroup.centralizer (J : Set Γ) : Set Γ) :=
-    Subgroup.zpowers_le.mpr (Ronan148N.mem_normalizer_centralizer148 heN)
+    Subgroup.zpowers_le.mpr (mem_normalizer_centralizer_of_mem heN)
   obtain ⟨w, hwC, hweC, hw⟩ :=
-    exists_orderOf_three_centralizer (Res2LBal.isPGroup_zpowers he3) hPC h3C
+    exists_orderOf_three_centralizer (isPGroup_three_zpowers he3) hPC h3C
   have hwA : w ∈ Subgroup.centralizer (A : Set Γ) := by
     rw [hA, Subgroup.mem_centralizer_iff]
     intro a ha

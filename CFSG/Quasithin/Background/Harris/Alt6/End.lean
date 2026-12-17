@@ -18,8 +18,8 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem coordMatrix_mulVec (T : V ≃ₗ[ZMod 2] (Fin 4 → ZMod 2)) (f : Module.End (ZMod 2) V)
     (v : V) : coordMatrix T f *ᵥ T v = T (f v) := by
-  have := Matrix.toLin'_apply (coordMatrix T f) (T v)
-  rw [coordMatrix, Matrix.toLin'_toMatrix'] at this
+  have := Matrix.mulVecLin_apply (coordMatrix T f) (T v)
+  rw [coordMatrix, LinearMap.mulVecLin_toMatrix'] at this
   show LinearMap.toMatrix' _ *ᵥ T v = _
   rw [← this]
   simp
@@ -28,11 +28,11 @@ theorem toMatrix_commute {L : Subgroup (GLV V)} {f : Module.End (ZMod 2) V}
     (hf : f ∈ endCommutant L) (T : V ≃ₗ[ZMod 2] (Fin 4 → ZMod 2)) {l : ↥L}
     {M : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hM : ∀ v, T ((l : GLV V) v) = M *ᵥ T v) :
     coordMatrix T f * M = M * coordMatrix T f := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun w => ?_
   obtain ⟨v, rfl⟩ := T.surjective w
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul, LinearMap.comp_apply, LinearMap.comp_apply,
-    Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, ← hM v,
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.comp_apply, LinearMap.comp_apply,
+    Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← hM v,
     coordMatrix_mulVec, coordMatrix_mulVec, endCommutant_apply_comm hf l.2 v, hM (f v)]
 
 theorem natCard_endCommutant_two [Finite V] {L : Subgroup (GLV V)} (hL : IsIrr L ⊤)
@@ -65,7 +65,7 @@ theorem endIsField_one [Finite V] {L : Subgroup (GLV V)} (hL : IsIrr L ⊤)
       (∀ (l : ↥L) (v : V),
         T ((l : GLV V) v) = heartHom (totalPermHom (e l : Perm (Fin 6))) *ᵥ T v)) :
     EndIsField L 1 := by
-  refine CFSG.Quasithin.G11.Harris.L2.endIsField_of_natCard hL ?_
+  refine G2.endIsField_of_natCard hL ?_
   rcases hT with hT | hT
   · refine natCard_endCommutant_two hL T (l₁ := e.symm ⟨cyc5, cyc5_mem⟩)
       (l₂ := e.symm ⟨cyc3, cyc3_mem⟩) (M₁ := heartHom cyc5) (M₂ := heartHom cyc3)

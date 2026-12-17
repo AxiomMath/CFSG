@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Foote81L6.Rigid
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

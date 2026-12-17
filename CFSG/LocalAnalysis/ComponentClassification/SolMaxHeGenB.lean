@@ -5,6 +5,8 @@ public import CFSG.Sporadic.HeldB.InnerRestrict
 public import CFSG.Sporadic.HeldB.CertPBridge
 public import Certificates.Certificate23330
 public import CFSG.Sporadic.HeldB.OuterCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -63,11 +65,11 @@ theorem rep_heGenDList
   have hc := heGenOuter_parts.1
   rw [dArrs, heGenDList]
   interval_cases h
-  · rw [arr3_get0, arr3_map_get0, list3_getD0]
+  · rw [getElem!_triple_zero, arr3_map_get0, list3_getD0]
     exact ⟨rep_heD (by norm_num), rep_inv_of_permChk (rep_heD (by norm_num)) (hc 0 (by simp))⟩
-  · rw [arr3_get1, arr3_map_get1, list3_getD1]
+  · rw [getElem!_triple_one, arr3_map_get1, list3_getD1]
     exact ⟨rep_heD (by norm_num), rep_inv_of_permChk (rep_heD (by norm_num)) (hc 1 (by simp))⟩
-  · rw [arr3_get2, arr3_map_get2, list3_getD2]
+  · rw [getElem!_triple_two, arr3_map_get2, list3_getD2]
     exact ⟨rep_heD (by norm_num), rep_inv_of_permChk (rep_heD (by norm_num)) (hc 2 (by simp))⟩
 
 @[expose] noncomputable def heGenDP (w : List ℤ) : Equiv.Perm (Fin 8330) :=

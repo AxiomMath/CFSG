@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.Background.TwoReduced
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -43,9 +44,6 @@ theorem pow_act {e : K ≃* Sp8} {y : Y} (hact : ∀ k : Sp8, y * emb e k * y⁻
     rw [pow_succ', pow_succ', MulAut.mul_apply]
     calc y * y ^ j * emb e k * (y * y ^ j)⁻¹ = y * (y ^ j * emb e k * (y ^ j)⁻¹) * y⁻¹ := by group
       _ = emb e (fr ((fr ^ j) k)) := by rw [ih, hact]
-
-theorem y_pow_eq {y : Y} (hy : y ^ 3 = 1) (j : ℕ) : y ^ j = y ^ (j % 3) :=
-  pow_eq_pow_mod j hy
 
 theorem y_pow_mem_iff {y : Y} (hy : y ^ 3 = 1) (hyK : y ∉ K) (j : ℕ) : y ^ j ∈ K ↔ 3 ∣ j := by
   rw [y_pow_eq hy j]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.D6ModelTorusAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -273,16 +274,6 @@ private theorem wmu4_wmu5 :
     simp only [Units.val_mul, genMat_word_mul, coe_flipGL]
     decide +kernel)
 
-private theorem node_one : node 1 = rootL ({1, 2} : Finset (Fin 6)) ∅ := by
-  unfold node
-  rw [show plusNodeSet 6 1 = ({1, 2} : Finset (Fin 6)) from by decide,
-    show plusNodeFlip 6 1 = (∅ : Finset (Fin 6)) from by decide]
-
-private theorem node_three : node 3 = rootL ({3, 4} : Finset (Fin 6)) ∅ := by
-  unfold node
-  rw [show plusNodeSet 6 3 = ({3, 4} : Finset (Fin 6)) from by decide,
-    show plusNodeFlip 6 3 = (∅ : Finset (Fin 6)) from by decide]
-
 theorem witness_node1 : ∀ z ∈ node 1,
     (wmu0 * wphi0 * wm2 * wc0) * z * (wmu0 * wphi0 * wm2 * wc0)⁻¹ ∈ node 1 := by
   have hw : wmu0 * wphi0 * wm2 * wc0 =
@@ -299,7 +290,7 @@ theorem witness_node1 : ∀ z ∈ node 1,
     (∅ : Finset (Fin 6))] at hz
   rw [hw, node_one, rootL_eq_closure (a := 1) (b := 2) (by decide)
     (∅ : Finset (Fin 6))]
-  refine CFSG.Glauberman.conj_mem_closure
+  refine chapter2_claim15_conj_mem_closure
     (lin (flipGL (ZMod 2) ({0, 1, 2, 3} : Finset (Fin 6)))) z hz ?_
   intro w hwmem
   rcases hwmem with rfl | rfl
@@ -338,7 +329,7 @@ theorem witness_node3 : ∀ z ∈ node 3,
     (∅ : Finset (Fin 6))] at hz
   rw [hw, node_three, rootL_eq_closure (a := 3) (b := 4) (by decide)
     (∅ : Finset (Fin 6))]
-  refine CFSG.Glauberman.conj_mem_closure
+  refine chapter2_claim15_conj_mem_closure
     (lin (flipGL (ZMod 2) ({2, 3, 4, 5} : Finset (Fin 6)))) z hz ?_
   intro w hwmem
   rcases hwmem with rfl | rfl

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.Asc83Table.GL33
 public import CFSG.RankThree.Asc83Table.Reduction
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,16 +17,6 @@ open Subgroup
   Nat.card A = 72 ∧ ∃ (E : Subgroup A) (_ : E.Normal), IsElementaryAbelian 3 E ∧
     Nat.card E = 9 ∧ IsCyclic (A ⧸ E) ∧ Nat.card (A ⧸ E) = 8
 
-theorem comap_equiv_eq_map_symm'' {A A' : Type*} [Group A] [Group A'] (f : A ≃* A')
-    (E : Subgroup A') : E.comap f.toMonoidHom = E.map f.symm.toMonoidHom := by
-  ext a
-  constructor
-  · intro ha
-    exact ⟨f a, ha, f.symm_apply_apply a⟩
-  · rintro ⟨b, hb, rfl⟩
-    change f (f.symm b) ∈ E
-    rwa [f.apply_symm_apply]
-
 theorem IsE9Z8.of_mulEquiv {A A' : Type*} [Group A] [Group A'] (f : A ≃* A') (h : IsE9Z8 A') :
     IsE9Z8 A := by
   obtain ⟨hcard, E, hE, hEa, hE9, hcyc, hq⟩ := h
@@ -33,8 +26,8 @@ theorem IsE9Z8.of_mulEquiv {A A' : Type*} [Group A] [Group A'] (f : A ≃* A') (
   refine ⟨by rw [Nat.card_congr f.toEquiv, hcard], E.comap f.toMonoidHom, hE.comap _, ?_, ?_,
     isCyclic_of_surjective q.symm.toMonoidHom q.symm.surjective, ?_⟩
   · have := IsElementaryAbelian.map_hom f.symm.toMonoidHom hEa
-    rwa [← comap_equiv_eq_map_symm''] at this
-  · rw [comap_equiv_eq_map_symm'', card_map_of_injective f.symm.injective, hE9]
+    rwa [← comap_toMonoidHom_eq_map_symm] at this
+  · rw [comap_toMonoidHom_eq_map_symm, card_map_of_injective f.symm.injective, hE9]
   · rw [Nat.card_congr q.toEquiv, hq]
 
 section Basis
@@ -58,7 +51,7 @@ theorem isElementaryAbelian_closure : IsElementaryAbelian 3 (closure (Set.range 
     isMulCommutative_closure (by rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _; exact hc i j)
   have hab : ∀ a ∈ closure (Set.range x), ∀ b ∈ closure (Set.range x), a * b = b * a :=
     fun a ha b hb => congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : closure (Set.range x)) ⟨b, hb⟩)
-  rw [isElementaryAbelian_iff]
+  rw [PartOne.Sec9B.isElementaryAbelian_iff_forall]
   refine ⟨hab, fun a ha => ?_⟩
   induction ha using closure_induction with
   | mem _ h =>
@@ -187,7 +180,7 @@ theorem isE9Z8_range : IsE9Z8 (MonoidHom.range ρ) := by
     exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 9) (h.symm.trans (by norm_num))
   have hEa : IsElementaryAbelian 3 E := by
     have h := e9t.isElementaryAbelian
-    rw [isElementaryAbelian_iff] at h ⊢
+    rw [PartOne.Sec9B.isElementaryAbelian_iff_forall] at h ⊢
     refine ⟨fun a ha b hb => Subtype.ext (h.1 a ha b hb), fun a ha => Subtype.ext ?_⟩
     rw [Subgroup.coe_pow, Subgroup.coe_one]
     exact h.2 a ha
@@ -201,7 +194,7 @@ theorem isE9Z8_range : IsE9Z8 (MonoidHom.range ρ) := by
     rw [← QuotientGroup.mk_pow, show (2 : ℕ) ^ 2 = 4 by norm_num, QuotientGroup.eq_one_iff,
       mem_subgroupOf, Subgroup.coe_pow]
     intro hmem
-    have h3 : (t33C ^ 4) ^ 3 = 1 := (isElementaryAbelian_iff.1 e9t.isElementaryAbelian).2 _ hmem
+    have h3 : (t33C ^ 4) ^ 3 = 1 := (PartOne.Sec9B.isElementaryAbelian_iff_forall.1 e9t.isElementaryAbelian).2 _ hmem
     have h2 : (t33C ^ 4) ^ 2 = 1 := by rw [← pow_mul]; exact t33C_pow_eight
     apply t33C_pow_four
     calc t33C ^ 4 = (t33C ^ 4) ^ 3 * ((t33C ^ 4) ^ 2)⁻¹ := by group
@@ -279,7 +272,7 @@ theorem exists_conj_le_basis {A : Subgroup G} (hA : IsElementaryAbelian 3 A) :
   obtain ⟨g, hg⟩ := exists_map_conj_le (p := 3)
     (by rw [card_sylow_basis hx hc hinj hh hN, hG]; norm_num) (isPGroup_of_isElementaryAbelian hA)
   refine ⟨g, fun y hy => mem_of_pow_three hx hc hinj hh hN hΩ (hg hy) ?_⟩
-  exact (isElementaryAbelian_iff.1 (IsElementaryAbelian.map_hom (MulAut.conj g).toMonoidHom hA)).2
+  exact (PartOne.Sec9B.isElementaryAbelian_iff_forall.1 (IsElementaryAbelian.map_hom (MulAut.conj g).toMonoidHom hA)).2
     y hy
 
 theorem e27_pRank : CFSG.pRank 3 G = 3 := by
@@ -287,14 +280,14 @@ theorem e27_pRank : CFSG.pRank 3 G = 3 := by
     (by rw [card_basis hx hc hinj]; norm_num) fun A hA => ?_
   obtain ⟨g, hg⟩ := exists_conj_le_basis hx hc hinj hh hN hΩ hG hA
   have := card_le_of_le hg
-  rw [card_map_conj, card_basis hx hc hinj] at this
+  rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, card_basis hx hc hinj] at this
   exact this
 
 theorem e27_automizer {A : Subgroup G} (hA : IsElementaryAbelian 3 A) (h27 : Nat.card A = 27) :
     IsE9Z8 (Automizer A) := by
   obtain ⟨g, hg⟩ := exists_conj_le_basis hx hc hinj hh hN hΩ hG hA
   have heq : A.map (MulAut.conj g).toMonoidHom = B :=
-    eq_of_le_of_card_ge hg (by rw [card_map_conj, h27, card_basis hx hc hinj])
+    eq_of_le_of_card_ge hg (by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, h27, card_basis hx hc hinj])
   exact IsE9Z8.of_mulEquiv ((automizerCongr (MulAut.conj g) A).trans (automizerOfEq heq))
     (isE9Z8_automizer hx hc hinj hh hN)
 

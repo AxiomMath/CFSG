@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.SLB4B.RankFourUThree
 import CFSG.Adapters.LinearCatalog
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeCCarrier
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -31,13 +32,6 @@ theorem card_eq_three_or_five_le (q : PrimePower) (hq2 : q.p ≠ 2) : q.card = 3
     rw [PrimePower.card_def]
     exact Nat.odd_iff.mp (q.prime_p.eq_two_or_odd'.resolve_left hq2).pow
   omega
-
-theorem prime_pow_eq_three {p e : ℕ} (hp : p.Prime) (he : 0 < e) (h : p ^ e = 3) :
-    p = 3 ∧ e = 1 := by
-  have hdvd : p ∣ 3 := h ▸ dvd_pow_self p he.ne'
-  have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hdvd
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3) (by simpa using h)⟩
 
 theorem rankFourCover_typeA (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.A r q).Valid)
     (hr : 4 ≤ r) (hq2 : q.p ≠ 2) :
@@ -87,7 +81,7 @@ theorem rankFourCover_typeC (q : PrimePower) (hv : (LieTypeIndex.C 3 q).Valid) :
     rw [hc]; exact q.prime_p
   have : Fact (ValidLieTypeIndex.characteristic ⟨.C 3 q, hv⟩).Prime := ⟨hpr⟩
   have hp2 : ValidLieTypeIndex.characteristic ⟨.C 3 q, hv⟩ ≠ 2 := by rw [hc]; exact hrange.2
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.C 3 q, hv⟩
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.C 3 q, hv⟩
   have hK : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.C 3 q, hv⟩) =
       ValidLieTypeIndex.characteristic ⟨.C 3 q, hv⟩ ^ q.exponent := by
     rw [ValidLieTypeIndex.card_fixedField, hc]

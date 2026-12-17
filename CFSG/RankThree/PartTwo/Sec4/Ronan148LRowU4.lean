@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofSp4
 public import CFSG.RankThree.PartTwo.Sec4.Item419Res2ProofE27
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieU4
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieU4OddDiag
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -63,23 +67,6 @@ end NCP
 
 section SU4
 
-theorem isSimpleGroup_unitarySU_four' {k : ℕ} {F : Type} [Field F]
-    (h₀ : UnitaryFieldData 2 k F) : IsSimpleGroup (unitarySU 2 k F 4) := by
-  have := h₀.finite
-  have hbot : unitaryScalars h₀ 4 = ⊥ := by
-    rw [unitaryScalars_eq h₀ (by norm_num)]
-    have hodd : Odd (2 ^ k + 1) :=
-      (Nat.even_pow.mpr ⟨even_two, by have := h₀.one_le; omega⟩).add_one
-    have hcop : Nat.Coprime 4 (2 ^ k + 1) := by
-      rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-      exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hodd)
-    exact CFSG.RankThree.PartOne.KFU.scalars_subgroupOf_eq_bot
-      (by rw [h₀.card, ← pow_mul, mul_comm]) (by norm_num) hcop
-  have := CFSG.SeitzReduction.UnitaryPilot.isSimpleGroup_unitaryPSU_of_three_le h₀
-    (n := 4) (by norm_num) (by simp)
-  exact ((QuotientGroup.quotientMulEquivOfEq hbot).trans
-    QuotientGroup.quotientBot).symm.isSimpleGroup
-
 theorem padicValNat_ordSU4_two_pow {k : ℕ} (hk : 1 ≤ k) :
     padicValNat 2 ((2 ^ k) ^ 6 * (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 3 + 1) * ((2 ^ k) ^ 4 - 1))) =
       6 * k := by
@@ -100,7 +87,7 @@ theorem false_of_su4_cover {k : ℕ} {F : Type} [Field F] (h₀ : UnitaryFieldDa
   have hU := padicValNat_card_projSU (by omega : 1 ≤ m)
   have hU1 := one_lt_card_projSU (by omega : 1 ≤ m)
   have hdU : Nat.card (projSU 3 2 m) ∣ Nat.card Y := Subgroup.card_dvd_of_surjective hπ
-  have : IsSimpleGroup (unitarySU 2 k F 4) := isSimpleGroup_unitarySU_four' h₀
+  have : IsSimpleGroup (unitarySU 2 k F 4) := RonanK429Lie.isSimpleGroup_unitarySU_four h₀
   have hCs : IsSimpleGroup C := eC.isSimpleGroup
   have hcardC : Nat.card C =
       (2 ^ k) ^ 6 * (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 3 + 1) * ((2 ^ k) ^ 4 - 1)) := by
@@ -185,7 +172,7 @@ theorem false_of_u4OddInner {n : ℕ} (hn : Odd n) {S : Type} [Group S] [Finite 
   set Lf := GaloisField 2 (2 * n) with hLf
   have hU : UnitaryFieldData 2 n Lf := ⟨Nat.prime_two, hn1, GaloisField.card 2 (2 * n) (by omega)⟩
   have := hU.finite
-  have h3 : 3 ∣ 2 ^ n + 1 := Res417Six.three_dvd_two_pow_add_one hn
+  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hn
   obtain ⟨ψ, hψ⟩ := exists_diag_iso_le_of_iso hU Nat.prime_three h3
     ((Res417Six.unitarySUEquivProjSU hn1).trans eS.symm) F hFexp hFcomm
   have hFT : ∀ y ∈ F, ((ψ.symm y : unitarySU 2 n Lf 4) : GL (Fin 4) Lf) ∈ torusSU 3 4 Lf :=
@@ -198,9 +185,9 @@ theorem false_of_u4OddInner {n : ℕ} (hn : Odd n) {S : Type} [Group S] [Finite 
     rw [← ψ.apply_symm_apply x, h1, map_one]
   have hdvd : 3 ∣ Nat.card Lf - 1 := by
     rw [hU.card]
-    have h4 := Res419Two.three_dvd_two_pow_sq_sub_one n
+    have h4 := three_dvd_sq_sub_one n
     rwa [← pow_mul, mul_comm] at h4
-  obtain ⟨ζ, hζ⟩ := Res417Six.exists_primitiveRoot_three hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   obtain ⟨π, ω, hω3, hω1, hnf⟩ := Item419Res3.exists_perm_normal_form hζ hv3 hvp hv1
   have hω2 : ω ≠ ω⁻¹ := by
     intro hh
@@ -277,7 +264,7 @@ theorem rowU3_U4 {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hker : Nat.Coprime (Nat.card π.ker) 3) : False := by
   obtain ⟨E, hEY, hEc, hE3, hE9, hEZ⟩ := exists_e9_of_cover hmo hm1 π hπ hker
   have hfix : ∀ k ∈ Y, σ k = k := fun k hk => Sec4.mem_autFix.mp (hYC hk)
-  have hZ := center_trivial_of_isSimpleGroup hs hna
+  have hZ := centerless_of_simple hs hna
   set α := MulAut.congr eS σ with hα
   have hα3 : α ^ 3 = 1 := by rw [hα, ← map_pow, hσ3, map_one]
   by_cases hin : IsInnerAut σ

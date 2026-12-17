@@ -41,7 +41,7 @@ theorem exists_b0KConfig (h37 : Vol2Native.A37ForSQTKCat) (h39 : Vol2Native.A39F
   obtain ⟨-, h3, hO⟩ := h2 (Or.inl ⟨n, h1⟩)
   obtain ⟨hB0S, -⟩ := h3 ⟨n, h1⟩
   obtain ⟨M₁, hM₁⟩ := exists_inM_of_pCoreOf_ne_bot hO
-  have hTM₁ : T ≤ M₁ := (SecE.le_normalizer_baum T).trans (le_sup_left.trans hM₁.2)
+  have hTM₁ : T ≤ M₁ := (CGT.PushingUpLit.BHS7.le_normalizer_baum T).trans (le_sup_left.trans hM₁.2)
   have hTS : IsSylowTwoOf T M₁ :=
     ⟨hTM₁, hyp.fsu.sylow.1, SecA.not_two_dvd_index_of_le hyp.fsu.sylow hTM₁⟩
   have hHM₁ : H ≤ M₁ := le_sup_right.trans hM₁.2

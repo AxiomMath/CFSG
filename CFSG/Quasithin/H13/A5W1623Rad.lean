@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreeParabolics
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -44,37 +45,15 @@ theorem InFlagRadical.mul {i : ℕ} {g h : SpecialLinearGroup (Fin n) K} (hg : I
     rw [e, hg1 _ (hh2 v)]
     exact Submodule.add_mem _ (hh2 v) (hg2 v)
 
-theorem mulVec_inv_mulVec (g : SpecialLinearGroup (Fin n) K) (w : Fin n → K) :
-    ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
-      ((g : Matrix (Fin n) (Fin n) K) *ᵥ w) = w := by
-  rw [mulVec_mulVec]
-  have e : ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *
-      (g : Matrix (Fin n) (Fin n) K) = 1 := by
-    change ((g⁻¹ * g : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1
-    rw [inv_mul_cancel]
-    rfl
-  rw [e, one_mulVec]
-
-theorem mulVec_mulVec_inv (g : SpecialLinearGroup (Fin n) K) (w : Fin n → K) :
-    (g : Matrix (Fin n) (Fin n) K) *ᵥ
-      (((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ w) = w := by
-  rw [mulVec_mulVec]
-  have e : (g : Matrix (Fin n) (Fin n) K) *
-      ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-    change ((g * g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1
-    rw [mul_inv_cancel]
-    rfl
-  rw [e, one_mulVec]
-
 theorem InFlagRadical.inv {i : ℕ} {g : SpecialLinearGroup (Fin n) K} (hg : InFlagRadical i g) :
     InFlagRadical i g⁻¹ := by
   obtain ⟨hg1, hg2⟩ := hg
   refine ⟨fun v hv => ?_, fun v => ?_⟩
-  · have h1 := mulVec_inv_mulVec g v
+  · have h1 := inv_mulVec_mulVec' g v
     rwa [hg1 v hv] at h1
   · set w := ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v with hw
     have e : w - v = -((g : Matrix (Fin n) (Fin n) K) *ᵥ w - w) := by
-      rw [hw, mulVec_mulVec_inv]
+      rw [hw, mulVec_inv_mulVec']
       abel
     rw [e]
     exact Submodule.neg_mem _ (hg2 w)
@@ -103,14 +82,14 @@ theorem InFlagRadical.conj {i : ℕ} {q r : SpecialLinearGroup (Fin n) K}
         ((q⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) := rfl
   refine ⟨fun v hv => ?_, fun v => ?_⟩
   · rw [hc, ← mulVec_mulVec, ← mulVec_mulVec, hr1 _ (mulVec_mem_of_mem_stabilizer hqi hv),
-      mulVec_mulVec_inv]
+      mulVec_inv_mulVec']
   · rw [hc, ← mulVec_mulVec, ← mulVec_mulVec]
     have e : (q : Matrix (Fin n) (Fin n) K) *ᵥ ((r : Matrix (Fin n) (Fin n) K) *ᵥ
         (((q⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v)) - v =
         (q : Matrix (Fin n) (Fin n) K) *ᵥ ((r : Matrix (Fin n) (Fin n) K) *ᵥ
           (((q⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v) -
           ((q⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v) := by
-      rw [mulVec_sub, mulVec_mulVec_inv]
+      rw [mulVec_sub, mulVec_inv_mulVec']
     rw [e]
     exact mulVec_mem_of_mem_stabilizer hq (hr2 _)
 
@@ -277,12 +256,12 @@ theorem tau23_mem_unitriangular : tau23 ∈ unitriangular 4 (ZMod 2) := by
 
 theorem levi1_mem : levi1 ∈ flagStabilizer 4 (ZMod 2) {2} :=
   Subgroup.mul_mem _ (((subflag_stabilizer_generation (K := ZMod 2) (n := 4) {2}).2.2 1 le_rfl
-    (by norm_num)).mpr (by simp)) (unitriangular_le_flagStabilizer _ tau01_mem_unitriangular)
+    (by norm_num)).mpr (by simp)) (KG1297.unitriangular_le_flag _ tau01_mem_unitriangular)
 
 theorem levi3_mem : levi3 ∈ flagStabilizer 4 (ZMod 2) {2} :=
   Subgroup.mul_mem _ (((subflag_stabilizer_generation (K := ZMod 2) (n := 4) {2}).2.2 3
     (by norm_num) (by norm_num)).mpr (by simp))
-    (unitriangular_le_flagStabilizer _ tau23_mem_unitriangular)
+    (KG1297.unitriangular_le_flag _ tau23_mem_unitriangular)
 
 theorem coe_eq_of_mem_unitriangular {u : SpecialLinearGroup (Fin 4) (ZMod 2)}
     (hu : u ∈ unitriangular 4 (ZMod 2)) :

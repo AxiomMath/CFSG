@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaTransport
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
 
 public section
 
@@ -12,10 +14,6 @@ open Matrix
 section Abstract
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem polarBilin_isRefl' : (polarBilin Q).IsRefl := fun x y h => by
-  rw [polarBilin_apply_apply] at h ⊢
-  rwa [polar_comm]
 
 theorem exists_perp_pair_polar_ne_zero [FiniteDimensional K V] (hQ : (polarBilin Q).Nondegenerate)
     (h3 : 3 ≤ Module.finrank K V) {u : V} (hu0 : u ≠ 0) :
@@ -42,7 +40,7 @@ theorem exists_perp_pair_polar_ne_zero [FiniteDimensional K V] (hQ : (polarBilin
     show polar Q x m₁ = 0
     rw [polar_comm]
     exact hcon m₁ x ((hmem m₁).mp hm₁) ((hmem x).mp hx)
-  rw [LinearMap.BilinForm.orthogonal_orthogonal hQ polarBilin_isRefl' N] at hle
+  rw [LinearMap.BilinForm.orthogonal_orthogonal hQ polarBilin_isRefl N] at hle
   have h1 := Submodule.finrank_mono hle
   have h2 := LinearMap.BilinForm.finrank_orthogonal hQ N
   have h3' : Module.finrank K N = 1 := finrank_span_singleton hu0
@@ -121,5 +119,28 @@ theorem ElemMatrixIso.additive_eq_zero_of_range_polar {Y : Type*} [Group Y] {A :
   exact hg y hfix a
 
 end Matrix
+
+end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open scoped Matrix
+variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] {Q' : QuadraticForm K (ι → K)}
+
+omit [DecidableEq ι] in
+public theorem exists_perp_vector_map_ne_zero (hQ : (polarBilin Q').Nondegenerate)
+    (h3 : 3 ≤ Module.finrank K (ι → K)) {u : ι → K} (hu0 : u ≠ 0) :
+    ∃ w : ι → K, polar Q' u w = 0 ∧ Q' w ≠ 0 := by
+  obtain ⟨s, w₀, hs, hw₀, hsw⟩ := exists_perp_pair_polar_ne_zero hQ h3 hu0
+  by_cases hs0 : Q' s = 0
+  · by_cases hw0 : Q' w₀ = 0
+    · refine ⟨s + w₀, by rw [polar_add_right, hs, hw₀, add_zero], fun h => hsw ?_⟩
+      have h1 := QuadraticMap.map_add Q' s w₀
+      rw [h, hs0, hw0] at h1
+      simpa using h1.symm
+    · exact ⟨w₀, hw₀, hw0⟩
+  · exact ⟨s, hs, hs0⟩
 
 end CFSG.ClassicalGroups.Orthogonal

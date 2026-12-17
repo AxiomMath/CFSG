@@ -160,7 +160,7 @@ theorem card_le_sq_of_eichler_group (M₀ : Tim79.QuadModel QF V K γ)
       have e2 : T e = M₀.B e b • T f + T y := by
         conv_lhs => rw [e0]
         rw [map_add, map_smul]
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
       calc T e - e = (M₀.B e b • T f + T y) - (M₀.B e b • f + y) := by rw [← e2, ← e0]
         _ = M₀.B e b • (T f - f) + c • b := by rw [hc, smul_sub]; abel
     have hB1 : M₀.B (M₀.B e b • (T f - f)) (c • b) = 0 := by
@@ -317,7 +317,7 @@ theorem card_comm_zpowers_conj {Q Z : Subgroup G} {m : G} (hQ : conjSubgroup m Q
     have h1 : conjSubgroup m (⁅Q, Subgroup.zpowers t⁆ ⊔ Z) =
         conjSubgroup m ⁅Q, Subgroup.zpowers t⁆ ⊔ conjSubgroup m Z := Subgroup.map_sup _ _ _
     rw [h1, hZ, conjSubgroup_comm_zpowers hQ]
-  rw [← h, card_conjSubgroup]
+  rw [← h, natCard_conjSubgroup]
 
 theorem isElemAbelian_comm_zpowers_conj {Q : Subgroup G} {m : G}
     (hm : m ∈ Subgroup.normalizer (Q : Set G)) (t : G) :
@@ -327,7 +327,7 @@ theorem isElemAbelian_comm_zpowers_conj {Q : Subgroup G} {m : G}
       IsElemAbelian 2 ⁅Q, Subgroup.zpowers t⁆ →
         IsElemAbelian 2 ⁅Q, Subgroup.zpowers (m * t * m⁻¹)⁆ := by
     intro m hm t h
-    rw [← conjSubgroup_comm_zpowers (conjSubgroup_eq_self_iff.mpr hm) t]
+    rw [← conjSubgroup_comm_zpowers (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hm) t]
     exact CFSG.Open.IsElemAbelian.map h (MulAut.conj m).toMonoidHom
   refine ⟨fun h => ?_, fwd hm t⟩
   have := fwd (Subgroup.inv_mem _ hm) _ h

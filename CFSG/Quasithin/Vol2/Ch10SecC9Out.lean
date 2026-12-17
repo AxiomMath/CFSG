@@ -30,7 +30,7 @@ theorem conj_V_pair (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   have htm : t * m ∈ fsuM T L := (fsuM T L).mul_mem htM hm
   have key : ∀ s ∈ fsuM T L, ∀ y, y ∈ ⁅fsuVM T L I, CFSG.conjugate L s⁆ ↔
       s * y * s⁻¹ ∈ fsuUL T L I := fun s hs y => by
-    rw [← SecA.conjugate_commutator_fsuVM (I := I) hs, SecA.mem_conjugate_iff]
+    rw [← SecA.conjugate_commutator_fsuVM (I := I) hs, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have hA : ∀ x, x ∈ fsuUL T L I ↔ m⁻¹ * x * m ∈ ⁅fsuVM T L I, CFSG.conjugate L m⁆ := fun x => by
     rw [key m hm, show m * (m⁻¹ * x * m) * m⁻¹ = x by group]
   have hB : ∀ x, x ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ ↔
@@ -83,7 +83,7 @@ theorem exists_conj_in_V2 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
       exfalso
       apply huV1
       have hkey : u ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ ↔ t * u * t⁻¹ ∈ fsuUL T L I := by
-        rw [← SecA.conjugate_commutator_fsuVM (I := I) htM, SecA.mem_conjugate_iff]
+        rw [← SecA.conjugate_commutator_fsuVM (I := I) htM, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have := (k1 u).mpr (by simpa using hkey.mp hu)
       exact this
     · set m := t⁻¹ * m₀ with hmdef

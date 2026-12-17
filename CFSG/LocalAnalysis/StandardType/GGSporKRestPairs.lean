@@ -42,8 +42,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.J4Words
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
@@ -51,11 +49,7 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
@@ -68,6 +62,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate9124
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -194,7 +193,7 @@ theorem ggSporKRest_pairs_list (hOut : SporadicOuterLeTwo) (hP2 : SporadicP2Tabl
   have hfin : Finite (TauCeti.CFSGIndex.sporadic s).Group :=
     ggSporKRestPairs_finite_sporadic hP2 s
   have hcen : Subgroup.center (TauCeti.CFSGIndex.sporadic s).Group = ⊥ :=
-    center_eq_bot_of_isSimpleGroup hN
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hN
   have hO : Nat.card (Outer (TauCeti.CFSGIndex.sporadic s).Group) ≤ 2 :=
     hOut (TauCeti.CFSGIndex.sporadic s).Group hS hN s ⟨MulEquiv.refl _⟩
   have hsq : p ^ 2 ∣ Nat.card (TauCeti.CFSGIndex.sporadic s).Group :=

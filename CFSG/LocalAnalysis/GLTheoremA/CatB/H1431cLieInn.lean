@@ -91,18 +91,6 @@ theorem lieSInn_card_sp6 (hB : LieOrderBridge) {T : Type} [Group T] [Finite T]
     decide +kernel
   | _ => exact hi.elim
 
-theorem lieSInn_card_sp48 (hB : LieOrderBridge) {T : Type} [Group T] [Finite T]
-    (h : catalogIs T S8.L84.isSp48) : Nat.card T = 1056706560 := by
-  obtain ⟨i, hi, ⟨φ⟩⟩ := h
-  cases i with
-  | lie j =>
-    obtain ⟨q, hj, hq⟩ := lieSInn_of_isSp48 hi
-    rw [hB j T ⟨φ⟩, hj]
-    show orderBC 2 q.card = 1056706560
-    rw [hq]
-    decide +kernel
-  | _ => exact hi.elim
-
 theorem lieSInn_exp_of_compRel {d e : TauCeti.LieTypeIndex} (hd : d.characteristic = 2) {m : ℕ}
     (hm : fieldSize e = 2 ^ m) (hrel : compRel d e) :
     ∃ k : ℕ, 1 ≤ k ∧ k ∣ m ∧ fieldSize d = 2 ^ k := by

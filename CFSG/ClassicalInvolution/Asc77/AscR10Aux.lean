@@ -48,9 +48,9 @@ theorem fact2_sl2 {m : ℕ} (hm : Odd m) (hm1 : 1 < m) :
   have hs1 : m ^ 2 + 1 ≠ 0 := by omega
   have hm20 : m ^ 2 ≠ 0 := pow_ne_zero 2 hm0
   have hX : (m ^ 2) ^ 2 - 1 ≠ 0 := by rw [e1]; exact mul_ne_zero hs hs1
-  rw [Nat.factorization_mul hm20 hX, e1, Finsupp.add_apply, hf1, zero_add,
-    Nat.factorization_mul hs hs1, Finsupp.add_apply, hf2,
-    Nat.factorization_mul hm0 hs, Finsupp.add_apply, hf0, zero_add]
+  rw [Nat.factorization_mul hm20 hX, e1, add_apply, hf1, zero_add,
+    Nat.factorization_mul hs hs1, add_apply, hf2,
+    Nat.factorization_mul hm0 hs, add_apply, hf0, zero_add]
 
 section Std
 

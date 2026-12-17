@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
 public import CFSG.GroupTheory.SteinbergCBFTPSolvable
 public import CFSG.Quasithin.Background.C126NatSL2
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,20 +18,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.AGLEmbedding CFSG.Assemb
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot]
-  constructor
-  · intro h
-    have hx : x ∈ modNull ⊥ V hV := (QuotientGroup.eq_one_iff (N := modNull ⊥ V hV) x).1 h
-    rw [mem_modNull] at hx
-    exact IntMod.val_injective (by simpa using hx)
-  · rintro rfl
-    exact map_one _
 
 @[expose] def conjV {L V : Subgroup G} (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (l : ↥L) (v : ↥V) : ↥V :=
@@ -151,7 +138,7 @@ theorem exists_coordinates {L V : Subgroup G} (hV : IsElemAbelian 2 V)
     intro x
     exact ⟨⟨x.val, x.val_mem⟩, rfl⟩
   have hβ_bij : Function.Bijective β :=
-    ⟨E'.injective.comp ((mkTil_bot_injective hV).comp hmk_inj),
+    ⟨E'.injective.comp ((s16c167_mkTil_bot_injective hV).comp hmk_inj),
       E'.surjective.comp ((mkTil_surjective (⊥ : Subgroup G) V hV).comp hmk_surj)⟩
   have hβ_act : ∀ (l : ↥L) (v : ↥V),
       β (conjV hLV l v) =
@@ -257,7 +244,7 @@ theorem Coordinates.V_ne_bot {L V : Subgroup G} {hV : IsElemAbelian 2 V}
 theorem Coordinates.two_dvd_card {L V : Subgroup G} {hV : IsElemAbelian 2 V}
     {hLV : L ≤ Subgroup.normalizer (V : Set G)} {n : ℕ} (c : Coordinates L V hV hLV n) :
     2 ∣ Nat.card ↥V := by
-  have hVp : IsPGroup 2 ↥V := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥V := G92.isPGroup_two_of_elem hV
   obtain ⟨m, hm⟩ := hVp.exists_card_eq
   have hm0 : m ≠ 0 := by
     intro h
@@ -274,7 +261,7 @@ theorem Coordinates.blockQ_eq {L V : Subgroup G} {hV : IsElemAbelian 2 V}
   let Q : Subgroup ↥L := CFSG.pCore 2 ↥L
   let C : Subgroup G := L ⊓ Subgroup.centralizer (V : Set G)
   have hQN : L ≤ Subgroup.normalizer ((Q.map L.subtype : Subgroup G) : Set G) := by
-    rw [← CFSG.AGLEmbedding.NoXBlock.blockQ_eq_map L]
+    rw [← C56.blockQ_eq_map L]
     exact CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 L
   let : MulAction ↥Q ↥V :=
     { smul := fun q v => conjV hLV (q : ↥L) v
@@ -310,7 +297,7 @@ theorem Coordinates.blockQ_eq {L V : Subgroup G} {hV : IsElemAbelian 2 V}
     rw [hbot, Subgroup.mem_bot] at hvW
     exact hv1 (Subtype.ext hvW).symm
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := by
-    refine CFSG.Quasithin.B2F.le_normalizer_inf hLV ?_
+    refine SteinbergBV.ConstantRank.le_normalizer_inf hLV ?_
     exact hQN.trans (CFSG.Quasithin.B2F.normalizer_le_normalizer_centralizer _)
   have hW : W = ⊥ ∨ W = V := c.irreducible hWle hLW
   rcases hW with hbot | htop
@@ -318,7 +305,7 @@ theorem Coordinates.blockQ_eq {L V : Subgroup G} {hV : IsElemAbelian 2 V}
   · refine le_antisymm ?_ ?_
     · intro x hx
       have hxQ : x ∈ (Q.map L.subtype : Subgroup G) := by
-        rwa [CFSG.AGLEmbedding.NoXBlock.blockQ_eq_map L] at hx
+        rwa [C56.blockQ_eq_map L] at hx
       obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.1 hxQ
       refine ⟨q.2, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
       have hCV : V ≤ Subgroup.centralizer ((Q.map L.subtype : Subgroup G) : Set G) := by
@@ -327,8 +314,8 @@ theorem Coordinates.blockQ_eq {L V : Subgroup G} {hV : IsElemAbelian 2 V}
       exact ((Subgroup.mem_centralizer_iff.mp (hCV hw)) (q : G) ⟨q, hq, rfl⟩).symm
     · refine CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 C L inf_le_left ?_ hC
       exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2
-        (CFSG.Quasithin.B2F.le_normalizer_inf (Subgroup.le_normalizer)
-          (CFSG.Quasithin.B2F.le_normalizer_centralizer hLV))
+        (SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.le_normalizer)
+          (B6.le_normalizer_centralizer hLV))
 
 omit [Finite G] in
 theorem Coordinates.not_central {L V : Subgroup G} {hV : IsElemAbelian 2 V}
@@ -365,7 +352,7 @@ theorem Coordinates.commutator_eq {L V : Subgroup G} {hV : IsElemAbelian 2 V}
     rw [e]
     exact V.mul_mem hv h1
   have hN : L ≤ Subgroup.normalizer ((⁅V, L⁆ : Subgroup G) : Set G) :=
-    CFSG.GroupTheory.FT63ChII.le_normalizer_commutator hLV Subgroup.le_normalizer
+    le_normalizer_commutator_of_le_normalizer₂ hLV Subgroup.le_normalizer
   rcases c.irreducible hle hN with h' | h'
   · exfalso
     apply c.not_central
@@ -422,7 +409,7 @@ theorem Coordinates.blockZ_eq {L V : Subgroup G} {hV : IsElemAbelian 2 V} (hVL :
     hLCC.trans (Subgroup.centralizer_le_normalizer (Subgroup.centralizer (L : Set G) : Set G))
   have hLN : L ≤ Subgroup.normalizer (blockZ L : Set G) := by
     rw [blockZ, hUe]
-    exact CFSG.Quasithin.B2F.le_normalizer_inf hLV hLCL
+    exact SteinbergBV.ConstantRank.le_normalizer_inf hLV hLCL
   rcases c.irreducible hZle hLN with h | h
   · exact h
   · exfalso
@@ -449,7 +436,7 @@ theorem Coordinates.ker_α {L V : Subgroup G} {hV : IsElemAbelian 2 V}
       rwa [← Subtype.ext hxy]
     · intro hx
       exact ⟨x, hx, rfl⟩
-  rw [c.α_ker, ← hQ, CFSG.AGLEmbedding.NoXBlock.blockQ_eq_map L]
+  rw [c.α_ker, ← hQ, C56.blockQ_eq_map L]
   exact hsub
 
 theorem Coordinates.isShort2 {L V : Subgroup G} {hV : IsElemAbelian 2 V} (hVL : V ≤ L)

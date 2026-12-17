@@ -7,6 +7,9 @@ public import CFSG.Certificates.Kernel.A45Cls.PockSound
 public import Mathlib.Tactic.IntervalCases
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -59,7 +62,7 @@ theorem allR_iff {m : ℕ} {f : ℕ → Bool} : allR m f = true ↔ ∀ i < m, f
   induction m with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero _), fun _ => rfl⟩
   | succ m ih =>
-    have e : allR (m + 1) f = (f m && allR m f) := cy_bAndD _ _
+    have e : allR (m + 1) f = (f m && allR m f) := C690.gcBA _ _
     rw [e, Bool.and_eq_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
@@ -92,7 +95,7 @@ theorem prep_psiS (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {G : ℕ → ℕ}
       rw [psiG_zero]
       exact prep_pidn hn hw
     | succ m ih =>
-      rw [psiG_succ, psP_succ, cy_nIfD, bt_eq]
+      rw [psiG_succ, psP_succ, nIf_eq, bt_eq]
       cases hb : k.testBit m
       · simpa using ih (by omega)
       · simpa using prep_pcomp hn' (ih (by omega)) (hG m (by omega))
@@ -105,7 +108,7 @@ theorem prep_cenS (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {G : ℕ → ℕ}
       ((if v.testBit 1 = true then σ 1 else 1) * (if v.testBit 2 = true then σ 2 else 1)) := by
   have hn' : n < 2 ^ 32 := lt_trans hn (by norm_num)
   unfold cenS
-  rw [cy_nIfD, cy_nIfD, bt_eq, bt_eq]
+  rw [nIf_eq, nIf_eq, bt_eq, bt_eq]
   refine prep_pcomp hn' ?_ ?_
   · split
     · exact hG 0 (by norm_num)
@@ -121,11 +124,6 @@ theorem swap_eq {M : Type*} [Group M] {a b : M} (ha : a * a = 1) (hb : b * b = 1
     a * b = b * a * (a * b * (a * b)) := by
   simp only [← mul_assoc]
   rw [mul_assoc b a a, ha, mul_one, hb, one_mul]
-
-theorem comm_of_sq {M : Type*} [Group M] {a b : M} (ha : a * a = 1) (hb : b * b = 1)
-    (h : a * b * (a * b) = 1) : a * b = b * a := by
-  have e := swap_eq ha hb
-  rwa [h, mul_one] at e
 
 theorem psiG_fst {M N : Type*} [Group M] [Group N] (h : ℕ → M × N) (k : ℕ) :
     ∀ m, (psiG h k m).1 = psiG (fun i => (h i).1) k m
@@ -165,7 +163,7 @@ theorem gensK_sound (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {G : ℕ → ℕ}
     CyRel tab (cyGen σ) ∧ ∀ k, 0 < k → k < 2 ^ 7 → psiG (cyGen σ) k 7 ≠ 1 := by
   have hn' : n < 2 ^ 32 := lt_trans hn (by norm_num)
   unfold gensK at h
-  simp only [cy_bAndD, Bool.and_eq_true, allR_iff] at h
+  simp only [C690.gcBA, Bool.and_eq_true, allR_iff] at h
   obtain ⟨ht, hsq0, hcm0, hid0⟩ := h
   have hGi : ∀ i, 1 ≤ i → i < 7 → PRep n w (G i) (σ i) := by
     intro i h1 h7
@@ -188,7 +186,7 @@ theorem gensK_sound (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {G : ℕ → ℕ}
     intro i hi j hj hj0 hj3
     have e := hcm i hi j hj hj0
     rw [cg_zero ht hi hj hj3, Nat.zero_testBit] at e
-    exact comm_of_sq (hsq i (by omega) hi) (hsq j (by omega) (by omega)) (by simpa using e)
+    exact comm_of_sq_eq_one (hsq i (by omega) hi) (hsq j (by omega) (by omega)) (by simpa using e)
   have hfst : ∀ i k, i < 3 → k < 7 → (cyGen σ i).1 * (cyGen σ k).1 = (cyGen σ k).1 * (cyGen σ i).1 := by
     intro i k hi hk
     by_cases hi0 : i = 0
@@ -253,7 +251,7 @@ theorem caseK_parts {B BT : ℕ → ℕ} {z x tab : ℕ} (h : caseK n w B BT z x
     eqP n w z (genOf n w B BT x 1) = true ∧ eqP n w (BT (ixF x 4)) (genOf n w B BT x 1) = true ∧
       eqP n w (BT (ixF x 5)) (genOf n w B BT x 2) = true ∧ gensK n w (genOf n w B BT x) tab = true := by
   unfold caseK at h
-  simpa only [cy_bAndD, Bool.and_eq_true] using h
+  simpa only [C690.gcBA, Bool.and_eq_true] using h
 
 end CFSG.KC.OmegaCY
 

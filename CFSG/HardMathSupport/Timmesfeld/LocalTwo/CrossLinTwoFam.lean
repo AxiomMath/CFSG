@@ -23,7 +23,7 @@ theorem innerPlaneBalance_psl_two {p : ℕ} (hp : p.Prime) (hp5 : 5 < p)
   have hE₁ : (E.comap (MulAut.conj : PSL2 F →* MulAut (PSL2 F))).map
       (MulAut.conj : PSL2 F →* MulAut (PSL2 F)) = E :=
     Subgroup.map_comap_eq_self hEin
-  have hE₁el := isElemAbelian_comap _ hinj hE
+  have hE₁el := CrossChar.isElemAbelian_comap' _ hinj hE
   have hE₁c : Nat.card (E.comap (MulAut.conj : PSL2 F →* MulAut (PSL2 F))) = p ^ 2 := by
     rw [← Subgroup.card_map_of_injective hinj, hE₁, hEc]
   rw [← hE₁]

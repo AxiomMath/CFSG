@@ -22,7 +22,7 @@ theorem SevenL3Group.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : SevenL3Group X) : SevenL3Group Y := by
   obtain ⟨⟨D, hD, hDm⟩, h2⟩ := h
   refine ⟨⟨D.map e.toMonoidHom, LocalCores.isComponent_map_mulEquiv e hD,
-    RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+    lieModel_quotient_center_congr
       (D.equivMapOfInjective e.toMonoidHom e.injective) hDm⟩, fun Q hQ => ?_⟩
   have h1 := h2 (Q.map e.symm.toMonoidHom) (hQ.map _)
   rwa [Subgroup.card_map_of_injective e.symm.injective] at h1
@@ -108,11 +108,11 @@ theorem card_le_eight_of_sevenList {S : Type} [Group S] [Finite S]
   have hr : CFSG.Open.twoRank S ≤ 2 := by
     rcases h with h | h | h
     · exact GH74.SmallRanks.twoRank_le_two_of_statedClassicalModel_PSL_two_odd hp hp2
-        (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact GH74.Filter.t_PSL_three_odd S 7 1 hp2
-        (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact GH74.Filter.t_PSU_three_odd S 7 1 hp2
-        (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   exact (card_le_four_of_twoRank_le_two hr E hE).trans (by norm_num)
 
 @[expose] def LFiveSevenListFamilyInput (t : StatedLieTag) : Prop :=

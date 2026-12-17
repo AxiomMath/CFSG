@@ -8,6 +8,11 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcLangNF
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcLangNGenFix
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcLangNGenTorus
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcLangNTorus
+import CFSG.Mathlib.Algebra.Polynomial.Div
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Mathlib.RingTheory.AlgebraicIndependent.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -31,17 +36,6 @@ private lemma ggB2a_ordE8_eq_prod (q : ℕ) :
     ordE8 q = q ^ 120 * (ggB2a_E8list.map fun e => q ^ e - 1).prod := by
   simp only [ggB2a_E8list, ordE8, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
   ring
-
-private lemma ggB2a_ordProj_list_prod (p : ℕ) (L : List ℕ) (hL : ∀ x ∈ L, x ≠ 0) :
-    p ^ (L.prod).factorization p = (L.map fun x => p ^ x.factorization p).prod := by
-  induction L with
-  | nil => simp
-  | cons a t ih =>
-      have ha : a ≠ 0 := hL a (by simp)
-      have ht : ∀ x ∈ t, x ≠ 0 := fun x hx => hL x (by simp [hx])
-      have htprod : t.prod ≠ 0 := List.prod_ne_zero fun h0 => ht 0 h0 rfl
-      rw [List.prod_cons, List.map_cons, List.prod_cons,
-        Nat.ordProj_mul p ha htprod, ih ht]
 
 private lemma ggB2a_prod_ne_zero {q : ℕ} (hq2 : 2 ≤ q) :
     (ggB2a_E8list.map fun e => q ^ e - 1).prod ≠ 0 :=
@@ -112,9 +106,9 @@ private lemma ggB2a_factorization_eq {q : ℕ} (hq2 : 2 ≤ q)
       5 ^ (4 * (q ^ 4 - 1).factorization 5 + 1) := by
     rw [ggB2a_ordE8_eq_prod q]
     rw [Nat.ordProj_mul 5 (pow_ne_zero 120 (by omega)) (ggB2a_prod_ne_zero hq2)]
-    rw [ordProj_eq_one_of_not_dvd'
+    rw [ordProj_eq_one
         (fun h => hpq ((by norm_num : Nat.Prime 5).dvd_of_dvd_pow h)), one_mul]
-    rw [ggB2a_ordProj_list_prod 5 _ (fun x hx => by
+    rw [ordProj_list_prod 5 _ (fun x hx => by
       obtain ⟨e, he, rfl⟩ := List.mem_map.1 hx
       have he0 : e ≠ 0 := ggB2a_mem_E8list he
       have hlt : 1 < q ^ e := Nat.one_lt_pow he0 (by omega)
@@ -161,127 +155,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.SeitzGeneration CFSG.RankThree.E6 CFSG.RankThree.PartOne.KE
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.StandardType.ExcMaxToral Polynomial
 open scoped Matrix
-
-private lemma ggB2b_q_d_pos {d : ℕ} (hdeg : (cyclotomic d ℚ).natDegree = 2) : 0 < d := by
-  rw [natDegree_cyclotomic] at hdeg
-  exact Nat.pos_of_ne_zero fun hd => by subst hd; simp at hdeg
-
-private lemma ggB2b_q_aeval_mapMatrix {R S : Type*} [CommRing R] [CommRing S]
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (f : R →+* S)
-    (M : Matrix ι ι R) (p : R[X]) :
-    aeval (M.map f) (p.map f) = (aeval M p).map f := by
-  have key := Polynomial.map_aeval_eq_aeval_map
-    (R := R) (S := Matrix ι ι R) (T := S) (U := Matrix ι ι S)
-    (φ := f) (ψ := RingHom.mapMatrix f) ?_ p M
-  · simpa [RingHom.mapMatrix_apply] using key.symm
-  · ext r a b
-    by_cases hab : a = b
-    · simp [RingHom.mapMatrix_apply, Matrix.algebraMap_matrix_apply, hab]
-    · simp [RingHom.mapMatrix_apply, Matrix.algebraMap_matrix_apply, hab]
-
-private lemma ggB2b_q_minpoly_rat {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι] {d : ℕ}
-    (hd : 0 < d) (M : Matrix ι ι ℤ) (h : aeval M (cyclotomic d ℤ) = 0) :
-    minpoly ℚ (M.map (Int.castRingHom ℚ)) = cyclotomic d ℚ := by
-  have hq : aeval (M.map (Int.castRingHom ℚ)) (cyclotomic d ℚ) = 0 := by
-    have key := ggB2b_q_aeval_mapMatrix (Int.castRingHom ℚ) M (cyclotomic d ℤ)
-    rw [Polynomial.map_cyclotomic] at key
-    rw [key, h]
-    simp
-  exact (minpoly.eq_of_irreducible_of_monic (Polynomial.cyclotomic.irreducible_rat hd) hq
-    (Polynomial.cyclotomic.monic d ℚ)).symm
-
-private lemma ggB2b_q_charpoly_dvd_pow_rat {ι : Type*} [Fintype ι] [DecidableEq ι] {d m : ℕ}
-    (_hd : 0 < d) (hcard : Fintype.card ι = 2 * m)
-    (Mq : Matrix ι ι ℚ) (hmin : minpoly ℚ Mq = cyclotomic d ℚ) :
-    Mq.charpoly ∣ (cyclotomic d ℚ) ^ (2 * m) := by
-  let Mc : Matrix ι ι ℂ := Mq.map (algebraMap ℚ ℂ)
-  let gc : ℂ[X] := cyclotomic d ℂ
-  have hgc : gc = (cyclotomic d ℚ).map (algebraMap ℚ ℂ) :=
-    (Polynomial.map_cyclotomic d (algebraMap ℚ ℂ)).symm
-  have hq0 : aeval Mq (cyclotomic d ℚ) = 0 := by
-    rw [← hmin]
-    exact minpoly.aeval ℚ Mq
-  have hc0 : aeval Mc gc = 0 := by
-    have key := ggB2b_q_aeval_mapMatrix (algebraMap ℚ ℂ) Mq (cyclotomic d ℚ)
-    rw [hgc]
-    rw [key, hq0]
-    simp
-  have hminc : minpoly ℂ Mc ∣ gc := minpoly.dvd ℂ Mc hc0
-  have hroot : ∀ a, Mc.charpoly.IsRoot a → gc.IsRoot a := by
-    intro a ha
-    have hev : Module.End.HasEigenvalue (Matrix.toLin' Mc) a := by
-      rw [Module.End.hasEigenvalue_iff_isRoot_charpoly]
-      rwa [Matrix.charpoly_toLin']
-    have hminroot : (minpoly ℂ (Matrix.toLin' Mc)).IsRoot a :=
-      (Module.End.hasEigenvalue_iff_isRoot).mp hev
-    rw [Matrix.minpoly_toLin'] at hminroot
-    exact hminroot.dvd hminc
-  have hf0 : Mc.charpoly ≠ 0 := (Matrix.charpoly_monic Mc).ne_zero
-  have hg0 : gc ≠ 0 := (Polynomial.cyclotomic.monic d ℂ).ne_zero
-  have hgp0 : gc ^ (2 * m) ≠ 0 := pow_ne_zero _ hg0
-  have hle : Mc.charpoly.roots ≤ (gc ^ (2 * m)).roots := by
-    rw [Multiset.le_iff_count]
-    intro a
-    rw [Polynomial.roots_pow, Multiset.count_nsmul]
-    by_cases ha : a ∈ gc.roots
-    · have hpos : 0 < Multiset.count a gc.roots := Multiset.count_pos.mpr ha
-      have hcard_le : Multiset.count a Mc.charpoly.roots ≤ 2 * m := by
-        calc Multiset.count a Mc.charpoly.roots ≤ (Mc.charpoly.roots).card :=
-              Multiset.count_le_card a _
-          _ ≤ Mc.charpoly.natDegree := Polynomial.card_roots' _
-          _ = Fintype.card ι := Matrix.charpoly_natDegree_eq_dim Mc
-          _ = 2 * m := hcard
-      calc Multiset.count a Mc.charpoly.roots ≤ 2 * m := hcard_le
-        _ ≤ 2 * m * Multiset.count a gc.roots := Nat.le_mul_of_pos_right (2 * m) hpos
-    · have hnotmem : a ∉ Mc.charpoly.roots := by
-        intro hmem
-        exact ha ((mem_roots hg0).mpr (hroot a ((mem_roots hf0).mp hmem)))
-      rw [Multiset.count_eq_zero.mpr hnotmem, Multiset.count_eq_zero.mpr ha, Nat.mul_zero]
-  have hdvdc : Mc.charpoly ∣ gc ^ (2 * m) :=
-    (IsAlgClosed.dvd_iff_roots_le_roots hf0 hgp0).mpr hle
-  have hmapf : Mc.charpoly = Mq.charpoly.map (algebraMap ℚ ℂ) :=
-    Matrix.charpoly_map Mq (algebraMap ℚ ℂ)
-  have hmapg : gc ^ (2 * m) = ((cyclotomic d ℚ) ^ (2 * m)).map (algebraMap ℚ ℂ) := by
-    rw [hgc, Polynomial.map_pow]
-  rw [hmapf, hmapg] at hdvdc
-  exact (Polynomial.map_dvd_map' (algebraMap ℚ ℂ)).mp hdvdc
-
-private lemma ggB2b_q_charpoly_eq_rat {ι : Type*} [Fintype ι] [DecidableEq ι] {d m : ℕ}
-    (hdeg : (cyclotomic d ℚ).natDegree = 2) (hcard : Fintype.card ι = 2 * m)
-    (Mq : Matrix ι ι ℚ) (hmin : minpoly ℚ Mq = cyclotomic d ℚ) :
-    Mq.charpoly = (cyclotomic d ℚ) ^ m := by
-  have hd := ggB2b_q_d_pos hdeg
-  have hdiv := ggB2b_q_charpoly_dvd_pow_rat hd hcard Mq hmin
-  have hprime : Prime (cyclotomic d ℚ) :=
-    (Polynomial.cyclotomic.irreducible_rat hd).prime
-  obtain ⟨i, _hi, hassoc⟩ := (dvd_prime_pow hprime (2 * m)).mp hdiv
-  have heq : Mq.charpoly = (cyclotomic d ℚ) ^ i :=
-    Polynomial.eq_of_monic_of_associated (Matrix.charpoly_monic Mq)
-      ((Polynomial.cyclotomic.monic d ℚ).pow i) hassoc
-  have hdegf : Mq.charpoly.natDegree = 2 * m := by
-    rw [Matrix.charpoly_natDegree_eq_dim, hcard]
-  have hdegi : ((cyclotomic d ℚ) ^ i).natDegree = 2 * i := by
-    rw [Polynomial.natDegree_pow, hdeg, mul_comm]
-  have him : i = m := by
-    have h2 : 2 * m = 2 * i := by rw [← hdegf, heq, hdegi]
-    omega
-  rw [heq, him]
-
-private theorem ggB2b1_charpoly_eq_cyclotomic_pow {ι : Type} [Fintype ι] [DecidableEq ι]
-    {d m : ℕ} (hdeg : (cyclotomic d ℚ).natDegree = 2) (hcard : Fintype.card ι = 2 * m)
-    (M : Matrix ι ι ℤ) (h : aeval M (cyclotomic d ℤ) = 0) :
-    M.charpoly = (cyclotomic d ℤ) ^ m := by
-  rcases Nat.eq_zero_or_pos m with hm | hm
-  · subst hm
-    have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (by simpa using hcard)
-    simp [Matrix.charpoly_isEmpty]
-  · have : Nonempty ι := Fintype.card_pos_iff.mp (by rw [hcard]; omega)
-    have hd := ggB2b_q_d_pos hdeg
-    have hmin := ggB2b_q_minpoly_rat hd M h
-    have hrat := ggB2b_q_charpoly_eq_rat hdeg hcard (M.map (Int.castRingHom ℚ)) hmin
-    refine Polynomial.map_injective (Int.castRingHom ℚ) Int.cast_injective ?_
-    rw [← Matrix.charpoly_map M (Int.castRingHom ℚ), hrat, Polynomial.map_pow,
-      Polynomial.map_cyclotomic]
 
 private def ggB2b_S0 : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ :=
   !![-1, 0, 1, 0, 0, 0, 0, 0;
@@ -524,25 +397,14 @@ private lemma ggB2b_aeval_four : aeval (weylMatrix ggB2b_w4) (cyclotomic 4 ℤ) 
 
 private lemma ggB2b_charpoly_four :
     (weylMatrix ggB2b_w4).charpoly = (cyclotomic 4 ℤ) ^ 4 := by
-  refine ggB2b1_charpoly_eq_cyclotomic_pow (d := 4) (m := 4) (hdeg := ?_) (hcard := ?_)
+  refine ggA5r1_charpoly_eq_cyclotomic_pow (d := 4) (m := 4) (hdeg := ?_) (hcard := ?_)
     (M := weylMatrix ggB2b_w4) (h := ?_)
   · rw [Polynomial.natDegree_cyclotomic]; decide
   · decide
   · exact ggB2b_aeval_four
 
-private lemma ggB2b_orderOf_eq_of_matrix {w : WeylGroup .E8} {d : ℕ} (hd : 0 < d)
-    {M : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ} (hM : weylMatrix w = M)
-    (hdec : M ^ d = 1) (hne : ∀ m, 0 < m → m < d → M ^ m ≠ 1) :
-    orderOf w = d := by
-  rw [orderOf_eq_iff hd]
-  refine ⟨?_, ?_⟩
-  · apply weylMatrix_injective
-    rw [weylMatrix_pow, hM, hdec, weylMatrix_one]
-  · intro m hm hpos hwm
-    exact hne m hpos hm (by rw [← hM, ← weylMatrix_pow, hwm, weylMatrix_one])
-
 private lemma ggB2b_order_four : orderOf ggB2b_w4 = 4 := by
-  refine ggB2b_orderOf_eq_of_matrix (d := 4) (by norm_num) ggB2b_w4_matrix (by decide) ?_
+  refine ggA5r_orderOf_eq_of_matrix (d := 4) (by norm_num) ggB2b_w4_matrix (by decide) ?_
   intro m h1 h2
   have hm : m = 1 ∨ m = 2 ∨ m = 3 := by omega
   rcases hm with rfl | rfl | rfl <;> decide
@@ -616,9 +478,6 @@ private lemma ggB2b_eigen_of_quad {l : ZMod 5} (hl : l ^ 2 = -1) (u : Fin Tag.E8
           rw [smul_smul, ← pow_two, hl]
     _ = l • ((modMat 5 ggB2b_M4)ᵀ *ᵥ u + l • u) := (smul_add l _ _).symm
 
-private lemma ggB2b_roots_length : (Tag.rootCertificate .E8).roots.length = 240 := by
-  rfl
-
 private def ggB2b_pred (l : ZMod 5) (k : ℕ) : Bool :=
   decide (((modMat 5 ggB2b_M4 + l • 1) *ᵥ
     (fun i => (((Tag.rootCertificate .E8).root k) i : ZMod 5))) ≠ 0)
@@ -679,7 +538,7 @@ theorem exists_regular_weyl_E8_four_pairing_ne_zero :
   intro l hl α hα
   obtain ⟨k, hk, hkα⟩ :=
     RootCertificate.exists_root_eq (Tag.rootCertificate_check .E8) hα
-  have hk' : k < 240 := by rw [ggB2b_roots_length] at hk; exact hk
+  have hk' : k < 240 := by rw [ClassicalInvolution.ModelFacts.Levi.e8_roots_length] at hk; exact hk
   have hne := ggB2b_root_ne_eigen hl k hk'
   rw [hkα] at hne
   obtain ⟨j, hj⟩ := Function.ne_iff.mp hne
@@ -701,13 +560,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.StandardType.ExcMaxToral Polynomial
 open scoped Matrix
 
-private lemma ggB2c_cyclotomic_four_int :
-    (cyclotomic 4 ℤ : ℤ[X]) = (X : ℤ[X]) ^ 2 + 1 := by
-  rw [show (4 : ℕ) = 2 ^ (1 + 1) by norm_num,
-    Polynomial.cyclotomic_prime_pow_eq_geom_sum (R := ℤ) (p := 2) (n := 1) Nat.prime_two]
-  simp only [Finset.sum_range_succ, pow_zero, pow_one]
-  ring
-
 private lemma ggB2c_cyclotomic_five_rat :
     (cyclotomic 5 ℚ : ℚ[X]) = X ^ 4 + X ^ 3 + X ^ 2 + X + 1 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -715,16 +567,9 @@ private lemma ggB2c_cyclotomic_five_rat :
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero]
   ring
 
-private lemma ggB2c_cyclotomic_five_int :
-    (cyclotomic 5 ℤ : ℤ[X]) = X ^ 4 + X ^ 3 + X ^ 2 + X + 1 := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  rw [Polynomial.cyclotomic_prime ℤ 5]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero]
-  ring
-
 private lemma ggB2c_cyclotomic_four_rat :
     (cyclotomic 4 ℚ : ℚ[X]) = (X : ℚ[X]) ^ 2 + 1 := by
-  have h := congrArg (Polynomial.map (Int.castRingHom ℚ)) ggB2c_cyclotomic_four_int
+  have h := congrArg (Polynomial.map (Int.castRingHom ℚ)) tc_cyclotomic_four
   simpa [Polynomial.map_cyclotomic] using h
 
 private lemma ggB2c_cyclotomic_twenty_rat :
@@ -762,7 +607,7 @@ private lemma ggB2c_sq_eq_neg_one_of_charpoly_four {ι : Type*} [Fintype ι] [De
     simpa using hCH
   have hcyc : Polynomial.aeval M (cyclotomic 4 ℤ) =
       Polynomial.aeval M ((X : ℤ[X]) ^ 2 + 1) := by
-    rw [ggB2c_cyclotomic_four_int]
+    rw [tc_cyclotomic_four]
   have hA : Polynomial.aeval M ((X : ℤ[X]) ^ 2 + 1) = M ^ 2 + 1 := by
     simp [Polynomial.aeval_X, pow_two]
   have hA4' : (M ^ 2 + 1) ^ 4 = 0 := by
@@ -839,19 +684,6 @@ private lemma ggB2c_transpose_comm (w v : WeylGroup .E8) (hvw : v * w = w * v) :
     _ = (weylMatrix w * weylMatrix v)ᵀ := by rw [h]
     _ = (weylMatrix v)ᵀ * (weylMatrix w)ᵀ := by rw [Matrix.transpose_mul]
 
-private lemma ggB2c_aeval_mapMatrix {R S : Type*} [CommRing R] [CommRing S]
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (f : R →+* S)
-    (M : Matrix ι ι R) (p : R[X]) :
-    Polynomial.aeval (M.map f) (p.map f) = (Polynomial.aeval M p).map f := by
-  have key := Polynomial.map_aeval_eq_aeval_map
-    (R := R) (S := Matrix ι ι R) (T := S) (U := Matrix ι ι S)
-    (φ := f) (ψ := RingHom.mapMatrix f) ?_ p M
-  · simpa [RingHom.mapMatrix_apply] using key.symm
-  · ext r a b
-    by_cases hab : a = b
-    · simp [RingHom.mapMatrix_apply, Matrix.algebraMap_matrix_apply, hab]
-    · simp [RingHom.mapMatrix_apply, Matrix.algebraMap_matrix_apply, hab]
-
 private lemma ggB2c_Phi5_eq_zero_rat {V N : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℚ}
     (hcomm : N * V = V * N) (hN : N ^ 2 = -1) (hV5 : V ^ 5 = 1) (hVne : V ≠ 1) :
     Polynomial.aeval V (cyclotomic 5 ℚ) = 0 := by
@@ -886,7 +718,7 @@ private lemma ggB2c_Phi5_eq_zero_rat {V N : Matrix (Fin Tag.E8.rank) (Fin Tag.E8
     rw [hm_def]; exact minpoly.monic (IsIntegral.of_finite ℚ u)
   have hm_dvd_char : m ∣ u.charpoly := by
     have h := LinearMap.minpoly_dvd_charpoly (Matrix.toLin' u)
-    rw [Matrix.minpoly_toLin', Matrix.charpoly_toLin'] at h
+    rw [Matrix.toLin'_apply', Matrix.minpoly_mulVecLin, Matrix.charpoly_mulVecLin] at h
     rwa [hm_def]
   have hdegm : m.natDegree ≤ 8 := by
     have hchar : u.charpoly.natDegree = 8 := by
@@ -991,7 +823,7 @@ private lemma ggB2c_Phi5_eq_zero_int {V N : Matrix (Fin Tag.E8.rank) (Fin Tag.E8
   have hrat := ggB2c_Phi5_eq_zero_rat hcommq hNq hV5q hVneq
   have hmap : Polynomial.aeval (V.map (Int.castRingHom ℚ)) (cyclotomic 5 ℚ) =
       (Polynomial.aeval V (cyclotomic 5 ℤ)).map (Int.castRingHom ℚ) := by
-    have h := ggB2c_aeval_mapMatrix (Int.castRingHom ℚ) V (cyclotomic 5 ℤ)
+    have h := ggA5q_aeval_mapMatrix (Int.castRingHom ℚ) V (cyclotomic 5 ℤ)
     rwa [Polynomial.map_cyclotomic] at h
   rw [hmap] at hrat
   ext i j
@@ -1102,7 +934,7 @@ private lemma ggB2c_U4 (V : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ)
       X ^ 4 + 5 * (1 + 2 * X + 2 * X ^ 2 + X ^ 3) := by ring
   have h2 : V ^ 4 + V ^ 3 + V ^ 2 + V + 1 = 0 := by
     have h := hPhi5
-    rw [ggB2c_cyclotomic_five_int] at h
+    rw [cyclotomic_five_eq] at h
     simpa [Polynomial.aeval_X] using h
   rw [hVeq] at h2
   have hid : (U + 1) ^ 4 + (U + 1) ^ 3 + (U + 1) ^ 2 + (U + 1) + 1 =
@@ -1118,11 +950,12 @@ private lemma ggB2c_toLin'_pow {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι (ZMod 5)) (k : ℕ) :
     (Matrix.toLin' M) ^ k = Matrix.toLin' (M ^ k) := by
   induction k with
-  | zero => rw [pow_zero, pow_zero, Matrix.toLin'_one]; rfl
+  | zero => rw [pow_zero, pow_zero, Matrix.toLin'_apply', Matrix.mulVecLin_one]; rfl
   | succ k ih =>
     rw [pow_succ, ih]
     change Matrix.toLin' (M ^ k) ∘ₗ Matrix.toLin' M = Matrix.toLin' (M ^ (k + 1))
-    rw [← Matrix.toLin'_mul, ← pow_succ]
+    simp only [Matrix.toLin'_apply']
+    rw [← Matrix.mulVecLin_mul, ← pow_succ]
 
 private theorem ggB2c_finrank_ker_le_one
     {W : Type*} [AddCommGroup W] [Module (ZMod 5) W] [Module.Finite (ZMod 5) W]
@@ -1239,7 +1072,7 @@ private lemma ggB2c_Einv_spec_gen {n : ℕ} (U E : Matrix (Fin n) (Fin n) ℤ)
     simp only [map_mul, map_pow, Polynomial.aeval_X]
     rw [hu4, zero_mul]
   have hEmod : ggB2c_mod E = 1 + ν := by
-    have hmap := ggB2c_aeval_mapMatrix (Int.castRingHom (ZMod 5)) U
+    have hmap := ggA5q_aeval_mapMatrix (Int.castRingHom (ZMod 5)) U
       (1 + 2 * X + 2 * X ^ 2 + X ^ 3 : ℤ[X])
     have h1 : Polynomial.aeval U (1 + 2 * X + 2 * X ^ 2 + X ^ 3 : ℤ[X]) = E := by
       rw [hE]; simp [Polynomial.aeval_X, map_ofNat]
@@ -1427,12 +1260,12 @@ private lemma ggB2c_fl_ker_le_range_gen {n : ℕ}
     exact congrArg Subtype.val h
   have hUtx' : Umat *ᵥ ((x : ↥Vl) : Fin n → ZMod 5) = 0 := by
     have h := hUtx
-    rw [hUt, Matrix.toLin'_apply] at h
+    rw [hUt, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
     exact h
   obtain ⟨y, hy⟩ := ggB2c_ker_map_le_range_cube U E Einv hU4 hinv hcomm
     ((x : ↥Vl) : Fin n → ZMod 5) (by rw [← hUmat]; exact hUtx')
   have hy' : (Ut ^ 3) y = ((x : ↥Vl) : Fin n → ZMod 5) := by
-    rw [hUt, hUmat, ggB2c_toLin'_pow, Matrix.toLin'_apply]
+    rw [hUt, hUmat, ggB2c_toLin'_pow, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hy
   set Pmat : Matrix (Fin n) (Fin n) (ZMod 5) :=
     ((2 * l)⁻¹) • (Nmat + l • (1 : Matrix (Fin n) (Fin n) (ZMod 5))) with hPmat
@@ -1440,16 +1273,17 @@ private lemma ggB2c_fl_ker_le_range_gen {n : ℕ}
     rw [hPmat]; exact ggB2c_proj_comm_gen Nmat Umat hNtU
   have hπVl : ∀ z, Matrix.toLin' Pmat z ∈ Vl := by
     intro z
-    rw [hVl, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [hVl, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply]
     rw [Matrix.mulVec_mulVec, hPmat, hPmatVl, Matrix.zero_mulVec]
   have hπid : ∀ z ∈ Vl, Matrix.toLin' Pmat z = z := by
     intro z hz
-    rw [hVl, LinearMap.mem_ker, Matrix.toLin'_apply] at hz
-    rw [Matrix.toLin'_apply, hPmat]
+    rw [hVl, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hz
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hPmat]
     exact ggB2c_proj_id_gen Nmat hl z hz
   have hπUt : Matrix.toLin' Pmat * Ut = Ut * Matrix.toLin' Pmat := by
     rw [hUt, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-      ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hPcomm]
+      Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, hPcomm]
   have hπUt3 : Matrix.toLin' Pmat * Ut ^ 3 = Ut ^ 3 * Matrix.toLin' Pmat :=
     (Commute.pow_right (show Commute (Matrix.toLin' Pmat) Ut from hπUt) 3).eq
   have hrestr : ∀ (m : ℕ) (z : ↥Vl),
@@ -1508,8 +1342,8 @@ private lemma ggB2c_hUv_gen {n : ℕ} {l : ZMod 5}
     (hVl : Vl = LinearMap.ker (Matrix.toLin' (Nmat - l • 1))) :
     ∀ x ∈ Vl, Ut x ∈ Vl := by
   intro x hx
-  rw [hVl, LinearMap.mem_ker, Matrix.toLin'_apply] at hx ⊢
-  rw [hUt, Matrix.toLin'_apply]
+  rw [hVl, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hx ⊢
+  rw [hUt, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hsub : (Nmat - l • 1) * Umat = Umat * (Nmat - l • 1) := by
     rw [sub_mul, mul_sub, hNtU, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul,
       Matrix.mul_one]
@@ -1539,47 +1373,6 @@ private lemma ggB2c_ker_card_gen {W : Type*} [AddCommGroup W] [Module (ZMod 5) W
     exact (hP z).symm
   rw [hFix1, hFix2, hFix3]
 
-private theorem ggB2c_rootMultiplicity_pow {R : Type*} [CommRing R] [IsDomain R]
-    (P : R[X]) (hP : P ≠ 0) (a : R) (m : ℕ) :
-    (P ^ m).rootMultiplicity a = m * P.rootMultiplicity a := by
-  induction m with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, Polynomial.rootMultiplicity_mul (mul_ne_zero (pow_ne_zero n hP) hP), ih,
-        Nat.succ_mul]
-
-private theorem ggB2c_charpoly_modMat_transpose {τ : Tag} (p : ℕ)
-    (M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) :
-    ((modMat p M)ᵀ).charpoly = (M.charpoly).map (Int.castRingHom (ZMod p)) := by
-  rw [Matrix.charpoly_transpose]
-  simpa only [modMat] using Matrix.charpoly_map M (Int.castRingHom (ZMod p))
-
-private theorem ggB2c_cyclotomic_rootMultiplicity_le_one {p d q : ℕ} (hp : p.Prime)
-    (hq : orderOf (q : ZMod p) = d) :
-    (cyclotomic d (ZMod p)).rootMultiplicity (q : ZMod p) ≤ 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rcases eq_or_ne d 0 with rfl | hd
-  · rw [Polynomial.cyclotomic_zero, ← Polynomial.C_1, Polynomial.rootMultiplicity_C]
-    exact Nat.zero_le 1
-  · have hd0 : 0 < d := Nat.pos_of_ne_zero hd
-    have hpr : IsPrimitiveRoot (q : ZMod p) d := IsPrimitiveRoot.iff_orderOf.mpr hq
-    have hq0 : (q : ZMod p) ≠ 0 := hpr.ne_zero hd
-    have hdvd : d ∣ p - 1 := by
-      rw [← hq]
-      exact ZMod.orderOf_dvd_card_sub_one hq0
-    have hp1 : 0 < p - 1 := Nat.sub_pos_of_lt hp.one_lt
-    have hpd : ¬ p ∣ d := by
-      intro h
-      have := Nat.le_of_dvd hd0 h
-      have := Nat.le_of_dvd hp1 hdvd
-      omega
-    have hNe : NeZero (d : ZMod p) := ⟨fun h => hpd ((ZMod.natCast_eq_zero_iff d p).1 h)⟩
-    have : NeZero (d : ZMod p) := hNe
-    have hsep := Polynomial.separable_cyclotomic d (ZMod p)
-    have hroot : IsRoot (cyclotomic d (ZMod p)) (q : ZMod p) :=
-      Polynomial.isRoot_cyclotomic_iff.mpr hpr
-    exact Polynomial.rootMultiplicity_le_one_of_separable hsep (q : ZMod p)
-
 private lemma ggB2c_hdim_gen {K : Type*} [Field K] {n : ℕ}
     (Nmat : Matrix (Fin n) (Fin n) K) (l : K)
     (hroot : ((Nmat - l • 1).charpoly).rootMultiplicity 0 ≤ 4)
@@ -1591,7 +1384,7 @@ private lemma ggB2c_hdim_gen {K : Type*} [Field K] {n : ℕ}
     have h' := LinearMap.finrank_eigenspace_le (K := K) (M := Fin n → K)
       (φ := Matrix.toLin' (Nmat - l • 1)) (μ := 0)
     rw [Module.End.eigenspace_zero] at h'
-    rw [Matrix.charpoly_toLin'] at h'
+    rw [Matrix.toLin'_apply', Matrix.charpoly_mulVecLin] at h'
     exact h'
   rw [hVl]
   exact le_trans h hroot
@@ -1645,7 +1438,8 @@ private lemma ggB2c_fix_card_le_gen {n : ℕ}
   have hiff : ∀ z : Fin n → ZMod 5,
       (z ∈ Vl ∧ Ut z = 0) ↔ (Nmat *ᵥ z = l • z ∧ Umat *ᵥ z = 0) := by
     intro z
-    rw [hVl, LinearMap.mem_ker, Matrix.toLin'_apply, hUt, Matrix.toLin'_apply,
+    rw [hVl, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hUt, Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply,
       Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, sub_eq_zero]
   have heq := @ggB2c_ker_card_gen (Fin n → ZMod 5) _ modAmb Vl Ut hUv
     (fun z => Nmat *ᵥ z = l • z ∧ Umat *ᵥ z = 0) (fun z => (hiff z).symm)
@@ -1708,7 +1502,7 @@ theorem card_fixed_eigenspace_le_of_commute_order_five
       (modMat 5 U) * (modMat 5 (weylMatrix w))ᵀ := by
     rw [hmodU, mul_sub, sub_mul, Matrix.mul_one, Matrix.one_mul, hcommN]
   have hchar : ((modMat 5 (weylMatrix w))ᵀ).charpoly = (cyclotomic 4 (ZMod 5)) ^ 4 := by
-    rw [ggB2c_charpoly_modMat_transpose 5 (weylMatrix w), (ggB2c_shape_data w hw).2,
+    rw [ggA5a8_charpoly_modMat_transpose 5 (weylMatrix w), (ggB2c_shape_data w hw).2,
       Polynomial.map_pow, Polynomial.map_cyclotomic_int]
   have hcard := ggB2c_card_eigenspace_le w hw hl
   have hroot := ggB2c_hroot_of_charpoly hl ((modMat 5 (weylMatrix w))ᵀ) hchar
@@ -1739,15 +1533,6 @@ private abbrev ggB2d_weylQuotient (τ : Tag) (L : Type) [Field L] :
     Type :=
   monomialSubgroup τ L ⧸ (torusGroup τ L).subgroupOf (monomialSubgroup τ L)
 
-private lemma ggB2d_exists_unit_pow_eq {L : Type} [Field L] [IsAlgClosed L]
-    (u : Lˣ) {N : ℕ} (hN : 0 < N) : ∃ v : Lˣ, v ^ N = u := by
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (u : L) hN
-  have hz0 : z ≠ 0 := by
-    intro h0
-    apply u.ne_zero
-    rw [← hz, h0, zero_pow hN.ne']
-  exact ⟨Units.mk0 z hz0, Units.ext (by rw [Units.val_pow_eq_pow_val]; exact hz)⟩
-
 private lemma ggB2d_torusGroup_divisible {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
     {N : ℕ} (hN : 0 < N) {t : ModGL τ L} (ht : t ∈ torusGroup τ L) :
     ∃ s ∈ torusGroup τ L, s ^ N = t := by
@@ -1756,7 +1541,7 @@ private lemma ggB2d_torusGroup_divisible {τ : Tag} {L : Type} [Field L] [IsAlgC
     rintro _ ⟨⟨i, u⟩, rfl⟩
     exact ⟨_, (torusElt_eq_rootDiagUnit i u).symm⟩
   obtain ⟨a, ha⟩ := hrange ht
-  choose b hb using fun i => ggB2d_exists_unit_pow_eq (a i) hN
+  choose b hb using fun i => ClassicalInvolution.ModelFacts.Levi.exists_unit_pow_eq (a i) hN
   refine ⟨rootDiagUnitHom τ L b, rootDiagUnit_mem_torusGroup b, ?_⟩
   have hbN : b ^ N = a := funext fun i => by rw [Pi.pow_apply, hb i]
   rw [← map_pow, hbN, ha]
@@ -1989,22 +1774,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
 open scoped Matrix
 
-private theorem ggB2g_entrywiseHom_baseChangeGL_fixed
-    {K L : Type} [Field K] [Finite K]
-    [Field L] (ι : K →+* L) (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card K) {τ : Tag}
-    (y : ModGL τ K) :
-    Units.map (entrywiseHom Fr) (baseChangeGL ι y) = baseChangeGL ι y := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  have hpow : ∀ c : K, c ^ Nat.card K = c := fun c => by
-    rw [Nat.card_eq_fintype_card]
-    exact FiniteField.pow_card c
-  have hcomp : Fr.comp ι = ι := by
-    ext c
-    rw [RingHom.comp_apply, hFr, ← map_pow, hpow]
-  rw [units_map_entrywiseHom_eq_baseChangeGL Fr (baseChangeGL ι y),
-    baseChangeGL_baseChangeGL ι Fr y, hcomp]
-
 private theorem ggB2g_Phi_rho
     {K : Type} [Field K] [Finite K]
     (Fr : AlgebraicClosure K →+* AlgebraicClosure K) (hFr : ∀ c, Fr c = c ^ Nat.card K)
@@ -2018,7 +1787,7 @@ private theorem ggB2g_Phi_rho
     have hbc : D.Φ (baseChangeGL (algebraMap K (AlgebraicClosure K)) x) =
         baseChangeGL (algebraMap K (AlgebraicClosure K)) x := by
       rw [hΦ]
-      exact ggB2g_entrywiseHom_baseChangeGL_fixed (algebraMap K (AlgebraicClosure K)) Fr hFr x
+      exact ggA5b1_entrywiseHom_baseChangeGL_fixed (algebraMap K (AlgebraicClosure K)) Fr hFr x
     rw [map_mul, map_mul, map_inv, D.lang, hbc]
     group
   simpa only [hΦ] using key
@@ -2188,7 +1957,7 @@ theorem excFiveFour_le_of_toral_normal_subgroup
     obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_units (L := AlgebraicClosure K)
       Nat.prime_two hpprime hp2
     have h1 : ζ ^ (α i) = 1 := by
-      rw [← CFSG.StandardType.ExcSplitL.rootChar_mulSingle i ζ α]
+      rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv i ζ α]
       exact hαall (Pi.mulSingle i ζ) (Set.mem_univ _)
     have hdvd : (p : ℤ) ∣ α i := (hζ.zpow_eq_one_iff_dvd (α i)).mp h1
     have hdvd' : p ∣ (α i).natAbs := by
@@ -2433,27 +2202,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.StandardType.ExcMaxToral Polynomial
 open scoped Matrix
 
-private theorem ggB2f_weylMatrix_eq_of_mulVec {τ : Tag} {w : WeylGroup τ}
-    {M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ} (hM : ∀ u, w • u = M *ᵥ u) :
-    M = weylMatrix w := by
-  refine Matrix.ext_of_mulVec_single fun j => ?_
-  rw [← hM (Pi.single j 1), weylMatrix_mulVec]
-
-private theorem ggB2f_entrywiseHom_baseChangeGL_fixed
-    {K L : Type} [Field K] [Finite K] [Field L] (ι : K →+* L) (Fr : L →+* L)
-    (hFr : ∀ c, Fr c = c ^ Nat.card K) {τ : Tag} (y : ModGL τ K) :
-    Units.map (entrywiseHom Fr) (baseChangeGL ι y) = baseChangeGL ι y := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  have hpow : ∀ c : K, c ^ Nat.card K = c := fun c => by
-    rw [Nat.card_eq_fintype_card]
-    exact FiniteField.pow_card c
-  have hcomp : Fr.comp ι = ι := by
-    ext c
-    rw [RingHom.comp_apply, hFr, ← map_pow, hpow]
-  rw [units_map_entrywiseHom_eq_baseChangeGL Fr (baseChangeGL ι y),
-    baseChangeGL_baseChangeGL ι Fr y, hcomp]
-
 theorem excFiveFourToral
     (K : Type) [Field K] : ExcFiveFourToral K := by
   intro hfin hchar hq E hE hEcard
@@ -2463,7 +2211,7 @@ theorem excFiveFourToral
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨w, hshape, hN8⟩ := exists_regular_weyl_E8_four_pairing_ne_zero
   obtain ⟨hw4, M₀, hM₀, hchar₀⟩ := hshape.2.2 ⟨rfl, Or.inr (Or.inl rfl)⟩
-  have hMweyl : M₀ = weylMatrix w := ggB2f_weylMatrix_eq_of_mulVec hM₀
+  have hMweyl : M₀ = weylMatrix w := ggA5b1_weylMatrix_eq_of_mulVec hM₀
   have hchar : (weylMatrix w).charpoly = (cyclotomic 4 ℤ) ^ 4 := by
     rw [← hMweyl]; exact hchar₀
   have hM : ∀ u : Fin Tag.E8.rank → ℤ, w • u = weylMatrix w *ᵥ u :=
@@ -2504,7 +2252,7 @@ theorem excFiveFourToral
   have hbcC : bc c ∈ adjointGroup .E8 (AlgebraicClosure K) :=
     baseChangeGL_mem_adjointGroup (f := algebraMap K (AlgebraicClosure K)) c.2
   have hfix : Units.map (entrywiseHom Fr) (bc c) = bc c :=
-    ggB2f_entrywiseHom_baseChangeGL_fixed (algebraMap K (AlgebraicClosure K)) Fr hFr
+    ggA5b1_entrywiseHom_baseChangeGL_fixed (algebraMap K (AlgebraicClosure K)) Fr hFr
       (c : ModGL .E8 K)
   let D : LangDatum .E8 (AlgebraicClosure K) :=
     { Φ := Units.map (entrywiseHom Fr)

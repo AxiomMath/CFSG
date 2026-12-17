@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87AltOrb
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87AltPerm
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,7 +19,7 @@ theorem mem_Moved {y : Perm α} {c : α} : c ∈ Moved y ↔ y c ≠ c := by sim
 
 omit [Fintype α] [DecidableEq α] in
 theorem Moved_stable {y : Perm α} (hy : y * y = 1) {c : α} (hc : y c ≠ c) : y (y c) ≠ y c := by
-  rw [yy hy]; exact fun h => hc h.symm
+  rw [apply_apply_of_mul_self hy]; exact fun h => hc h.symm
 
 omit [Fintype α] in
 theorem exists_moved_in_support {y x : Perm α} (hy : y * y = 1) (hxy : x * y ≠ y * x) :
@@ -119,7 +120,7 @@ theorem core_small (hα : 7 ≤ Fintype.card α) (hp : p ≠ 2) (hX : IsPGroup p
     (hsmall : (Moved y).card ≤ 4) {a : α} (ha : y a ≠ a) {x : Perm α} (hxX : x ∈ X)
     (hxa : x a ≠ a) : False := by
   classical
-  have hyy : ∀ b, y (y b) = b := yy hy
+  have hyy : ∀ b, y (y b) = b := apply_apply_of_mul_self hy
   have hpodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp
   have hO3 : 3 ≤ (Orb X a).ncard := three_le_ncard_Orb hp hX hxX hxa
   obtain ⟨k, hk⟩ := ncard_Orb_pow hX a
@@ -255,7 +256,7 @@ theorem core_big (hp : p ≠ 2) (hX : IsPGroup p ↥X) (hy : y * y = 1)
     (hbig : 5 ≤ (Moved y).card) {a : α} (ha : y a ≠ a) {x : Perm α} (hxX : x ∈ X)
     (hxa : x a ≠ a) : False := by
   classical
-  have hyy : ∀ b, y (y b) = b := yy hy
+  have hyy : ∀ b, y (y b) = b := apply_apply_of_mul_self hy
   have hpodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp
   have hO3 : 3 ≤ (Orb X a).ncard := three_le_ncard_Orb hp hX hxX hxa
   obtain ⟨k, hk⟩ := ncard_Orb_pow hX a

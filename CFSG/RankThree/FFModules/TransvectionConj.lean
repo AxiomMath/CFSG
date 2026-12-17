@@ -14,21 +14,21 @@ variable {K : Type*} [Field K]
 theorem map_map_toLin'_inv (S : Submodule K (Fin 3 → K)) (h : SL(3, K)) :
     (S.map (Matrix.toLin' (h : Matrix (Fin 3) (Fin 3) K))).map
       (Matrix.toLin' ((h⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K)) = S := by
-  rw [← Submodule.map_comp, ← Matrix.toLin'_mul, ← Matrix.SpecialLinearGroup.coe_mul,
-    inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one, Submodule.map_id]
+  rw [← Submodule.map_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+    ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one, Matrix.mulVecLin_one, Submodule.map_id]
 
 theorem conj_mem_transvectionGroup {S : Submodule K (Fin 3 → K)} {g : SL(3, K)}
     (hg : g ∈ transvectionGroup S) (h : SL(3, K)) :
     h * g * h⁻¹ ∈ transvectionGroup (S.map (Matrix.toLin' (h : Matrix (Fin 3) (Fin 3) K))) := by
   refine ⟨fun w hw => ?_, fun w => ?_⟩
   · obtain ⟨s, hs, rfl⟩ := Submodule.mem_map.1 hw
-    rw [Matrix.toLin'_apply, Matrix.SpecialLinearGroup.coe_mul,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.SpecialLinearGroup.coe_mul,
       Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       mulVec_inv_mulVec, hg.1 s hs]
   · refine Submodule.mem_map.2 ⟨(g : Matrix (Fin 3) (Fin 3) K) *ᵥ
         (((h⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) *ᵥ w) -
         ((h⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) *ᵥ w, hg.2 _, ?_⟩
-    rw [Matrix.toLin'_apply, Matrix.mulVec_sub, mulVec_mulVec_inv,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_sub, mulVec_mulVec_inv,
       Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
 
@@ -43,7 +43,7 @@ theorem mem_normalizer_of_mulVec_eq {v : Fin 3 → K} {h : SL(3, K)}
     (hv : (h : Matrix (Fin 3) (Fin 3) K) *ᵥ v = v) :
     h ∈ Subgroup.normalizer (transvectionGroup (K ∙ v) : Set SL(3, K)) := by
   have hS : (K ∙ v).map (Matrix.toLin' (h : Matrix (Fin 3) (Fin 3) K)) = K ∙ v := by
-    rw [Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply, hv]
+    rw [Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hv]
   refine Subgroup.mem_normalizer_iff.2 fun y => ?_
   rw [mem_transvectionGroup_iff_conj (K ∙ v) h y, hS]
 
@@ -93,7 +93,7 @@ theorem exists_map_span_eq_single {v : Fin 3 → K} (hv : v ≠ 0) (i : Fin 3) :
     rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, ← hw, transvectionOf_mulVec,
       single_one_dotProduct, hu, smul_smul, mul_neg, mul_inv_cancel₀ hg₁, neg_one_smul]
     abel
-  rw [Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply, himg,
+  rw [Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply', Matrix.mulVecLin_apply, himg,
     Submodule.span_singleton_smul_eq (IsUnit.mk0 _ hg₁)]
 
 @[expose] def dualHom : SL(3, K) →* SL(3, K) where

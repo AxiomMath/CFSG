@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CertPrefix
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -735,28 +737,6 @@ namespace CFSG.StandardType.TestLin
 
 @[expose] def a8cS (k : Fin 8) : Vn 9 ≃ₗ[ZMod 3] Vn 9 := letLin (letAt a8cGens k)
 
-private theorem a8c_all_of_chunks {α : Type} (f : α → Bool) (n : ℕ) :
-    ∀ (K : ℕ) (l : List α), l.length ≤ n * K →
-      (∀ k < K, ((l.drop (n * k)).take n).all f = true) → l.all f = true
-  | 0, l, hl, _ => by
-      have : l = [] := List.eq_nil_of_length_eq_zero (by omega)
-      subst this
-      rfl
-  | K + 1, l, hl, h => by
-      rw [← List.take_append_drop n l, List.all_append, Bool.and_eq_true]
-      refine ⟨by simpa using h 0 (Nat.succ_pos K), ?_⟩
-      refine a8c_all_of_chunks f n K (l.drop n) (by
-        rw [List.length_drop]
-        rw [Nat.mul_add_one] at hl
-        omega) ?_
-      intro k hk
-      have h' := h (k + 1) (by omega)
-      rwa [show n * (k + 1) = n + n * k by rw [Nat.mul_add_one, Nat.add_comm],
-        ← List.drop_drop] at h'
-
-private theorem of_decide_inst {p : Prop} {i : Decidable p} (h : @decide p i = true) : p :=
-  @of_decide_eq_true p i h
-
 @[instance_reducible] private def decEqVn9Fast : DecidableEq (Vn 9) := fun u v =>
   decidable_of_iff (((List.finRange 9).all fun i => decide (u i = v i)) = true) (by
     simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq, true_implies]
@@ -802,7 +782,7 @@ theorem a8c_certOK :
     exact List.all_eq_true.mpr fun S hS => List.all_eq_true.mpr fun g hg =>
       List.all_eq_true.mpr fun v hv => decide_eq_true (of_decide_inst
         (List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp h S hS) g hg) v hv))
-  · refine a8c_all_of_chunks _ 90 6 _ (by decide +kernel) fun k hk => ?_
+  · refine all_of_slices _ 90 6 _ (by decide +kernel) fun k hk => ?_
     rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5) with
       rfl | rfl | rfl | rfl | rfl | rfl
     exacts [a8c_pats_0, a8c_pats_1, a8c_pats_2, a8c_pats_3, a8c_pats_4, a8c_pats_5]

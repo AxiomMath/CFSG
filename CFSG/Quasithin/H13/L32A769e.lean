@@ -254,7 +254,7 @@ theorem card_inf_F (hV1 : ¬ fsuV1 T V ≤ conjSub x (fsuU T V)) {X : Subgroup G
     have : v ∈ (fsuU T V ⊓ conjSub x (fsuU T V)) ⊓ fsuV1 T V := ⟨hv.1.1, hv.2⟩
     rw [C.inf_V1_eq_bot' hV1] at this
     exact this
-  have h1 := L32NSet14.card_sup_mul_card_inf hN
+  have h1 := TJ1.card_sup_mul_card_inf hN
   rw [hsup, hinf, Subgroup.card_bot, C.hF.card_V₁] at h1
   omega
 
@@ -262,7 +262,7 @@ theorem false_of_card_u0_eight (h68 : Lemma14_7_68) (hV1 : ¬ fsuV1 T V ≤ conj
     (hV1' : ¬ fsuV1 T V ≤ conjSub x' (fsuU T V)) (h8 : Nat.card ↥(u0 T V) = 8) : False := by
   have C := S.c
   have h := C.hyp
-  have h13322 := stmt13_3_2_two_of C.h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 C.h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 C.hMod C.h1222
   have : IsMulCommutative ↥V := (C.hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 C.h1222 C.h1332 C.h1334 hV2
@@ -374,9 +374,9 @@ theorem false_of_card_u0_four (h68 : Lemma14_7_68) (h674 : Lemma14_7_67_four)
         (by rw [fsuU_eq_conjClosure_hz C.hMod h]; exact hF.conjClosure_Vp_le_pCoreOf))
   have hyH : y ∈ hz T V := by
     rw [← hNH]
-    exact conjSub_eq_self_iff.mp h2
+    exact ASVolI.burnsideF437_conjSub_eq_iff.mp h2
   apply hV1
-  have h3 : conjSub y (fsuV1 T V) = fsuV1 T V := conjSub_eq_self_iff.mpr (hF.H_normalizes_V₁ hyH)
+  have h3 : conjSub y (fsuV1 T V) = fsuV1 T V := ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.H_normalizes_V₁ hyH)
   rw [S.hV1] at h3
   rw [← h3]
   exact Conf69.Z_le

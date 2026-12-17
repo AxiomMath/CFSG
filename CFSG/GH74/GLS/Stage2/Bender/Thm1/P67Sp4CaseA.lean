@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Sp4A
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Sp4Inn
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,7 +27,7 @@ theorem sp4_caseA [Finite K] {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Na
   have hVc : Nat.card ↥V = r ^ 2 := h2.2.2.2.1
   have := hVe
   obtain ⟨g, hg1, hgV⟩ := exists_inn_mem hodd hp hK hr hr2 hVc
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hgp : g ^ p = 1 := by
     have h1 : (MulAut.conj g) ^ r = 1 := elemPow_eq_one_of_isElementaryAbelian _ hgV
     rw [hrp, ← map_pow] at h1

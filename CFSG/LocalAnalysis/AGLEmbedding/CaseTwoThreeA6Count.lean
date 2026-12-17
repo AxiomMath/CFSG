@@ -4,6 +4,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoHexGroup
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoThreeA6Dec
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -50,7 +52,7 @@ theorem false_of_elemAbelian_of_dec {A S E : Subgroup X} (hS : IsPGroup 3 S)
   set FE := E ⊓ Cn with hFE
   have hcountE := card_mul_card_eq_of_sup (hES.trans hSN) (fun x hx => hSin x (hES hx))
   have hFED : FE ≤ D := inf_le_inf_right _ hES
-  have hFEe : IsElemAbelian 3 FE := d1_isElemAbelian_of_le hEe inf_le_left
+  have hFEe : IsElemAbelian 3 FE := IsElemAbelian.mono hEe inf_le_left
   have hCIE : 3 ≤ Nat.card (Cn ⊓ IE : Subgroup X) := by
     have h1 : Subgroup.zpowers w ≤ Cn ⊓ IE := by
       rw [Subgroup.zpowers_le]
@@ -58,7 +60,7 @@ theorem false_of_elemAbelian_of_dec {A S E : Subgroup X} (hS : IsPGroup 3 S)
     have := Subgroup.card_le_of_le h1
     rwa [Nat.card_zpowers, hwo] at this
   have hENC : E ≤ Subgroup.normalizer (Cn : Set X) := fun x hx =>
-    mem_normalizer_centralizer (hSN (hES hx))
+    mem_normalizer_centralizer_of_mem (hSN (hES hx))
   have hdecE : ∀ x ∈ E ⊔ Cn, ∃ e ∈ E, ∃ k ∈ Cn, x = e * k := by
     intro x hx
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hENC] at hx

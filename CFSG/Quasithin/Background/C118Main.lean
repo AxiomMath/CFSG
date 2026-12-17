@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.C118Block
 public import CFSG.Quasithin.Background.C1GNNotation
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 public import CFSG.Quasithin.Background.C118Class
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.FeitThompson.Definitions.LocalComplementaryPrimeConstraint
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -16,36 +20,9 @@ section Helpers
 
 variable {T G' : Type*} [Group T] [Group G']
 
-theorem omegaOneCenterOf_map_of_injective {f : T →* G'} (hf : Function.Injective f)
-    (X : Subgroup T) : omegaOneCenterOf (X.map f) = (omegaOneCenterOf X).map f := by
-  unfold omegaOneCenterOf omegaOneOf centerOf
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨⟨⟨y, hyX, rfl⟩, hyC⟩, hx2⟩
-    refine ⟨y, ⟨⟨hyX, ?_⟩, ?_⟩, rfl⟩
-    · refine Subgroup.mem_centralizer_iff.2 fun w hw => hf ?_
-      rw [map_mul, map_mul]
-      exact Subgroup.mem_centralizer_iff.1 hyC (f w) ⟨w, hw, rfl⟩
-    · apply hf
-      rw [map_pow, map_one]
-      exact hx2
-  · rintro ⟨y, ⟨⟨hyX, hyC⟩, hy2⟩, rfl⟩
-    refine ⟨⟨⟨y, hyX, rfl⟩, ?_⟩, by rw [← map_pow, hy2, map_one]⟩
-    refine Subgroup.mem_centralizer_iff.2 ?_
-    rintro _ ⟨w, hw, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.1 hyC w hw]
-
-theorem baum_map_of_injective {f : T →* G'} (hf : Function.Injective f) (X : Subgroup T) :
-    baum (X.map f) = (baum X).map f := by
-  unfold baum
-  rw [thompsonJ_map_of_injective' hf, omegaOneCenterOf_map_of_injective hf,
-    map_inf_centralizer hf]
-
 theorem baum_range_of_injective {f : T →* G'} (hf : Function.Injective f)
     (h : baum (⊤ : Subgroup T) = ⊤) : baum f.range = f.range := by
-  rw [MonoidHom.range_eq_map, baum_map_of_injective hf, h]
+  rw [MonoidHom.range_eq_map, MS93.S51.baum_map_inj hf, h]
 
 end Helpers
 
@@ -148,7 +125,7 @@ theorem cenT_le_omega : X.cenT ≤ omegaOneCenterOf (⊤ : Subgroup T) := by
         _ = β (z * β.symm g) := by rw [h1]
         _ = β z * g := by simp
     exact h2
-  · have h2 : z ^ 2 = 1 := (isElemAbelian_iff.mp hnat.V_elem).2 z (hnat.Z_le hz)
+  · have h2 : z ^ 2 = 1 := (B6.isElemAbelian_iff.mp hnat.V_elem).2 z (hnat.Z_le hz)
     show β z ^ 2 = 1
     rw [← map_pow, h2, map_one]
 
@@ -191,35 +168,12 @@ theorem seedDataOf_map {Ω : Type} [Group Ω] [Finite Ω] (ι : T →* Ω)
   congr 1
 
 omit [Group T] in
-theorem le_normalizer_map_subtype {Ω : Type} [Group Ω] (H : Subgroup Ω) (N : Subgroup ↥H)
-    [N.Normal] : H ≤ Subgroup.normalizer ((N.map H.subtype : Subgroup Ω) : Set Ω) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    exact ⟨⟨g, hg⟩ * n * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem n hn ⟨g, hg⟩, rfl⟩
-  · rintro ⟨n, hn, hnx⟩
-    have h1 : (⟨g, hg⟩ : ↥H)⁻¹ * n * (⟨g, hg⟩ : ↥H) ∈ N := by
-      simpa using Subgroup.Normal.conj_mem n hn (⟨g, hg⟩ : ↥H)⁻¹
-    refine ⟨_, h1, ?_⟩
-    show g⁻¹ * (n : Ω) * g = x
-    have : (n : Ω) = g * x * g⁻¹ := hnx
-    rw [this]
-    group
-
-omit [Group T] in
 theorem map_subtype_le_centerOf {Ω : Type} [Group Ω] (H : Subgroup Ω) (N : Subgroup ↥H)
     (hN : N ≤ Subgroup.center ↥H) : N.map H.subtype ≤ centerOf H := by
   rintro _ ⟨n, hn, rfl⟩
   refine ⟨n.2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
   have := Subgroup.mem_center_iff.mp (hN hn) ⟨g, hg⟩
   exact congrArg Subtype.val this
-
-omit [Group T] in
-theorem map_top_subtype {Ω : Type*} [Group Ω] (B : Subgroup Ω) :
-    (⊤ : Subgroup ↥B).map B.subtype = B := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem exists_isC118Pair_of_bridge (hb : ClassSeedBridge) {Ω₀ : Type} [Group Ω₀] [Finite Ω₀]
     (R : Subgroup Ω₀) (hR : IsPGroup 2 R) (hR0 : R ≠ ⊥) (hbb : baum R = R) :
@@ -241,7 +195,7 @@ theorem exists_isC118Pair_of_bridge (hb : ClassSeedBridge) {Ω₀ : Type} [Group
             Subgroup.map_mono X₁.cenT_le_omega
         _ = omegaOneCenterOf ((⊤ : Subgroup ↥(baum R)).map (baum R).subtype) :=
             (C1GN.omegaOneCenterOf_map_subtype (baum R) ⊤).symm
-        _ = omegaOneCenterOf (baum R) := by rw [map_top_subtype]
+        _ = omegaOneCenterOf (baum R) := by rw [FeitThompson.map_top_subtype]
         _ = omegaOneCenterOf R := by rw [hbb]
     · exact characteristic_subgroupOf_congr hbb (by rw [hsub1]; exact X₁.characteristic_cenT)
     · exact fun h => X₁.cstarT_ne_bot
@@ -260,7 +214,7 @@ theorem exists_isC118Pair_of_bridge (hb : ClassSeedBridge) {Ω₀ : Type} [Group
         exact Or.inr (Or.inr (isL2OrA3Block_of_supplement hcl.charTwo hseed hV'S hV'n hV'e hSV'
           hsup))
       · refine Or.inr (Or.inl ?_)
-        have := le_normalizer_map_subtype H (X₁.cstarT.map (seedDataOf ι hι H hH S hS ρ ψ hseed).f)
+        have := uc22s218_le_normalizer_map_subtype H (X₁.cstarT.map (seedDataOf ι hι H hH S hS ρ ψ hseed).f)
         rwa [seedDataOf_map] at this
       · refine Or.inl ?_
         have := map_subtype_le_centerOf H (X₁.cenT.map (seedDataOf ι hι H hH S hS ρ ψ hseed).f) hX

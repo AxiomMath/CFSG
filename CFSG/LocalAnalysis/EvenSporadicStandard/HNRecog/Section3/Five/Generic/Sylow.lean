@@ -41,7 +41,7 @@ theorem padicValNat_card_eq_of_normalizer_le {p : ℕ} [Fact p.Prime] {K L : Sub
     have : Group.IsNilpotent ↥S := IsPGroup.isNilpotent S.isPGroup
     have hnc : NormalizerCondition ↥S := Group.normalizerCondition_of_isNilpotent
     have hlt : P < Subgroup.normalizer P := hnc P hPtop
-    obtain ⟨n, hnN, hnP⟩ := IsConcreteLE.not_le_iff_exists.mp hlt.not_ge
+    obtain ⟨n, hnN, hnP⟩ := not_le_iff_exists_mem_notMem.mp hlt.not_ge
     have hnN' : (n : ↥K) ∈ Subgroup.normalizer T'' := by
       have h : n ∈ (Subgroup.normalizer T'').subgroupOf (S : Subgroup ↥K) := by
         rwa [Subgroup.subgroupOf_normalizer_eq hT''S]

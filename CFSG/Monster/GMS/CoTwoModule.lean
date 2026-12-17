@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.CoTwoRep
 import CFSG.Sporadic.Co1.Module.Pairs
 public import CFSG.Monster.GMS.Leech.Linear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,29 +17,22 @@ open CFSG.Sporadic.Co1.Module hiding co1Act
 
 namespace CoTwoModule
 
-theorem co1Act_mul_apply (c d : Co1) (x : Fin 24 → ZMod 2) :
-    co1Act (c * d) x = co1Act c (co1Act d x) := by
-  rw [map_mul, mul_apply_eq_comp]
-
-theorem co1Act_inv_apply (c : Co1) (x : Fin 24 → ZMod 2) : co1Act c⁻¹ (co1Act c x) = x := by
-  rw [← co1Act_mul_apply, inv_mul_cancel, map_one, one_apply_eq_self]
-
 theorem co1Act_apply_inv (c : Co1) (x : Fin 24 → ZMod 2) : co1Act c (co1Act c⁻¹ x) = x := by
-  rw [← co1Act_mul_apply, mul_inv_cancel, map_one, one_apply_eq_self]
+  rw [← EdgeSq.co1Act_mul_apply, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem co1Act_injective (c : Co1) : Function.Injective (co1Act c) := fun x y h => by
   have := congrArg (co1Act c⁻¹) h
-  rwa [co1Act_inv_apply, co1Act_inv_apply] at this
+  rwa [Tri.co1Act_inv_co1Act, Tri.co1Act_inv_co1Act] at this
 
 theorem mem_co1Stab {a : Fin 24 → ZMod 2} {A : Co1} : A ∈ co1Stab a ↔ co1Act A a = a := Iff.rfl
 
 theorem conj_mem_co1Stab {a : Fin 24 → ZMod 2} {A : Co1} (hA : A ∈ co1Stab a) (c : Co1) :
     c * A * c⁻¹ ∈ co1Stab (co1Act c a) := by
-  rw [mem_co1Stab, co1Act_mul_apply, co1Act_mul_apply, co1Act_inv_apply, mem_co1Stab.1 hA]
+  rw [mem_co1Stab, EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply, Tri.co1Act_inv_co1Act, mem_co1Stab.1 hA]
 
 theorem co1Act_conj_add (c A : Co1) (x : Fin 24 → ZMod 2) :
     co1Act (c * A * c⁻¹) (co1Act c x) + co1Act c x = co1Act c (co1Act A x + x) := by
-  rw [co1Act_mul_apply, co1Act_mul_apply, co1Act_inv_apply, map_add]
+  rw [EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply, Tri.co1Act_inv_co1Act, map_add]
 
 theorem bil₀_smul_left (a : ZMod 2) (x y : Fin 24 → ZMod 2) : bil₀ (a • x) y = a * bil₀ x y := by
   unfold bil₀
@@ -70,9 +64,6 @@ theorem bil₀_eq_one_of_pair
     Leech.q₀_eq_zero_of_mem_co1Orbit_zero hv] at h
   linear_combination -h
 
-theorem v₂_mem_co1Orbit : v₂ ∈ co1Orbit 0 :=
-  ⟨1, by simp only [map_one, one_apply_eq_self]; rfl⟩
-
 theorem exists_co1Act_eq_v₂ {u : Fin 24 → ZMod 2} (hu : u ∈ co1Orbit 0) :
     ∃ c : Co1, co1Act c v₂ = u := hu
 
@@ -81,7 +72,7 @@ variable {c₁ c₂ : Co1} {y₀ : Fin 24 → ZMod 2}
 theorem pair_of_conj (h : McLRepFacts c₁ c₂ y₀) (c : Co1) :
     co1Act c v₂ ∈ co1Orbit 0 ∧ co1Act c y₀ ∈ co1Orbit 0 ∧
       co1Act c v₂ + co1Act c y₀ ∈ co1Orbit 1 := by
-  refine ⟨Leech.co1Act_mem_co1Orbit v₂_mem_co1Orbit c, Leech.co1Act_mem_co1Orbit h.mem_y₀ c, ?_⟩
+  refine ⟨Leech.co1Act_mem_co1Orbit Sporadic.Co1.Module.CoTwoAut.v₂_mem_orbit0 c, Leech.co1Act_mem_co1Orbit h.mem_y₀ c, ?_⟩
   have := Leech.co1Act_mem_co1Orbit h.sum_mem c
   rwa [map_add] at this
 
@@ -89,7 +80,7 @@ theorem exists_conj_pair
     (h : McLRepFacts c₁ c₂ y₀) {u v : Fin 24 → ZMod 2}
     (hu : u ∈ co1Orbit 0) (hv : v ∈ co1Orbit 0) (huv : u + v ∈ co1Orbit 1) :
     ∃ c : Co1, co1Act c v₂ = u ∧ co1Act c y₀ = v :=
-  co1PairFacts.2.2.2.1 v₂ y₀ u v v₂_mem_co1Orbit h.mem_y₀ h.sum_mem hu hv huv
+  co1PairFacts.2.2.2.1 v₂ y₀ u v Sporadic.Co1.Module.CoTwoAut.v₂_mem_orbit0 h.mem_y₀ h.sum_mem hu hv huv
 
 theorem irred_conj
     (h : McLRepFacts c₁ c₂ y₀) (c : Co1)
@@ -104,7 +95,7 @@ theorem irred_conj
     have hA : c * c' * c⁻¹ ∈ co1Stab (co1Act c v₂) ⊓ co1Stab (co1Act c y₀) :=
       ⟨conj_mem_co1Stab h₁ c, conj_mem_co1Stab h₂ c⟩
     have := hinv _ hA _ (Submodule.mem_comap.1 hy)
-    rw [co1Act_mul_apply, co1Act_mul_apply, co1Act_inv_apply] at this
+    rw [EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply, Tri.co1Act_inv_co1Act] at this
     exact Submodule.mem_comap.2 this
   have hY₀ : ∀ y ∈ Y.comap (co1Act c), bil₀ y v₂ = 0 ∧ bil₀ y y₀ = 0 := by
     intro y hy
@@ -249,7 +240,7 @@ theorem exists_witness_one :
     ∃ A ∈ co1Stab v₂, ∃ x : Fin 24 → ZMod 2, bil₀ x v₂ = 0 ∧ co1Act A x + x = v₂ := by
   obtain ⟨y, hy, hvy, -⟩ := Pairs.pair_one v₂ (by
     rw [← Pairs.co1Orbit_zero]
-    exact v₂_mem_co1Orbit)
+    exact Sporadic.Co1.Module.CoTwoAut.v₂_mem_orbit0)
   have hy₀ : y ∈ co1Orbit 0 := by
     rw [Pairs.co1Orbit_zero]
     exact hy
@@ -267,7 +258,7 @@ theorem exists_witness_one :
   · have h := q₀_add y v₂
     rw [add_comm y v₂, Leech.q₀_eq_zero_of_mem_co1Orbit_zero hvy₀,
       Leech.q₀_eq_zero_of_mem_co1Orbit_zero hy₀,
-      Leech.q₀_eq_zero_of_mem_co1Orbit_zero v₂_mem_co1Orbit] at h
+      Leech.q₀_eq_zero_of_mem_co1Orbit_zero Sporadic.Co1.Module.CoTwoAut.v₂_mem_orbit0] at h
     linear_combination -h
   · rw [hg₂', add_assoc, vec_add_self, add_zero]
 
@@ -275,7 +266,7 @@ theorem exists_witness_two
     (h : McLRepFacts c₁ c₂ y₀) :
     ∃ A ∈ co1Stab v₂, ∃ x : Fin 24 → ZMod 2, bil₀ x v₂ = 0 ∧ co1Act A x + x ≠ 0 ∧
       co1Act A x + x ≠ v₂ := by
-  have h1 : bil₀ v₂ y₀ = 1 := bil₀_eq_one_of_pair v₂_mem_co1Orbit h.mem_y₀ h.sum_mem
+  have h1 : bil₀ v₂ y₀ = 1 := bil₀_eq_one_of_pair Sporadic.Co1.Module.CoTwoAut.v₂_mem_orbit0 h.mem_y₀ h.sum_mem
   obtain ⟨y, hy₁, -, hy⟩ := h.nontriv
   have key : ∀ c' : Co1, co1Act c' v₂ = v₂ → co1Act c' y₀ = y₀ → co1Act c' y ≠ y →
       ∃ A ∈ co1Stab v₂, ∃ x : Fin 24 → ZMod 2, bil₀ x v₂ = 0 ∧ co1Act A x + x ≠ 0 ∧

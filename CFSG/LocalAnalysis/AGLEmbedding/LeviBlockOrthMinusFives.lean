@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusVoid
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGenFive
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +29,7 @@ theorem orthLeviBlock_inl_of_sixty {f : ℕ} (hK : Nat.card K = 2 ^ f) (l : Fin 
     Subgroup.center ↥(Matrix.SpecialLinearGroup.toGL :
       Matrix.SpecialLinearGroup (Fin (d l.succ - d l.castSucc)) K →* _).range) = 60 at h60
   have h2 := two_le_of_isQuasisimple_specialLinear
-    (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) _).symm hq)
+    (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) _).symm hq)
   rw [card_range_toGL_quotient_center (by omega)] at h60
   obtain ⟨h1, h4⟩ := (ordA_eq_sixty_iff hK).1 h60
   exact ⟨by omega, h4⟩
@@ -50,7 +51,7 @@ theorem card_eq_four_and_six_le (hd : OrthCuts r d) (hirr : ∀ s : K, s ^ 2 + b
       Nat.card (↥(orthLeviBlock K r d b c j) ⧸ Subgroup.center ↥(orthLeviBlock K r d b c j)) =
         60}) : Nat.card K = 4 ∧ 6 ≤ r := by
   classical
-  obtain ⟨f, hK⟩ := orthMinus_card_eq_two_pow (K := K)
+  obtain ⟨f, hK⟩ := orthMinus_card_eq_two_pow (F := K)
   set p : Fin s ⊕ Unit → Prop := fun j => CFSG.Open.IsQuasisimple ↥(orthLeviBlock K r d b c j) ∧
     Nat.card (↥(orthLeviBlock K r d b c j) ⧸ Subgroup.center ↥(orthLeviBlock K r d b c j)) = 60
   have hcard : Nat.card (Subtype p) = (Finset.univ.filter p).card := by

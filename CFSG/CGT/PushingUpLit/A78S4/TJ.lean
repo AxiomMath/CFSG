@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78S4.Side
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -39,8 +40,8 @@ variable {h : S4Side G L V W Z T e} {D : NatCoordK G L V Z (GaloisField 2 e)} (f
 theorem act_n₀ {t : G} (ht : t ∈ T) :
     ∃ μ : GaloisField 2 e, D.act t (D.κ fr.n₀) = μ • D.κ fr.n₀ := by
   have htn : t * fr.n₀ * t⁻¹ ∈ V ⊓ W :=
-    ⟨conj_mem_of_mem_normalizer (h.T_le_V ht) fr.hn₀.1,
-      conj_mem_of_mem_normalizer (h.T_le_W ht) fr.hn₀.2⟩
+    ⟨conj_mem_of_mem_normalizer' (h.T_le_V ht) fr.hn₀.1,
+      conj_mem_of_mem_normalizer' (h.T_le_W ht) fr.hn₀.2⟩
   exact ⟨fr.c (t * fr.n₀ * t⁻¹), by
     rw [NatCoordK.act_κ (h.T_le_NVK ht) fr.hn₀.1]; exact fr.κ_eq_c htn⟩
 
@@ -73,7 +74,7 @@ theorem mem_J_of_linear {t : G} (ht : t ∈ T)
     rw [← NatCoordK.act_pow htK, htk, NatCoordK.act_one] at h1
     have h2 : (1 : GaloisField 2 e) • D.κ fr.n₀ = μ ^ 2 ^ k • D.κ fr.n₀ := by
       rw [one_smul]; exact h1
-    exact L3Side.eq_one_of_pow_two_pow (smul_left_injective _ hx₀ h2).symm
+    exact Quasithin.H.SL3Pair.eq_one_of_pow_two_pow (smul_left_injective _ hx₀ h2).symm
   let M : Matrix (Fin 2) (Fin 2) (GaloisField 2 e) :=
     Matrix.of fun i j => D.act t (Pi.single j 1) i
   have hM : ∀ w, D.act t w = M *ᵥ w := by
@@ -101,7 +102,7 @@ theorem mem_J_of_linear {t : G} (ht : t ∈ T)
     rw [Matrix.one_apply]
     simpa [Pi.single_apply, eq_comm] using this
   have hdet : M.det = 1 := by
-    apply L3Side.eq_one_of_pow_two_pow (k := k)
+    apply Quasithin.H.SL3Pair.eq_one_of_pow_two_pow (k := k)
     rw [← det_pow, hMk, det_one]
   obtain ⟨l, hl, hlM⟩ := D.ρ_surj ⟨M, hdet⟩
   have hlM' : (D.ρ l : Matrix (Fin 2) (Fin 2) (GaloisField 2 e)) = M := by rw [hlM]
@@ -215,7 +216,7 @@ theorem even_of_involution : Even e := by
   rw [h.card_F] at hn
   have h1 := congrArg (fun m => Nat.factorization m 2) hn
   simp only [Nat.Prime.factorization_self Nat.prime_two, Nat.factorization_pow,
-    Finsupp.smul_apply, smul_eq_mul, mul_one] at h1
+    smul_apply, smul_eq_mul, mul_one] at h1
   exact ⟨n.factorization 2, by omega⟩
 
 end Involution
@@ -255,7 +256,7 @@ theorem fixN {x : G} (hx : x ∈ T) (hxJ : x ∉ V ⊔ W) : ∃ v ∈ V, ⁅x, v
     obtain ⟨d, hd⟩ : ∃ d : GaloisField 2 e, D.κ ⁅x, u⁆ = d • D.κ fr.n₀ := ⟨_, fr.κ_eq_c h1⟩
     refine ⟨d, ?_⟩
     have e1 : ⁅x, u⁆ = (x * u * x⁻¹) * u⁻¹ := by simp [commutatorElement_def]
-    rw [e1, D.κ_mul _ (conj_mem_of_mem_normalizer hxK.1 hu) _ (inv_mem hu), D.κ_inv hu] at hd
+    rw [e1, D.κ_mul _ (conj_mem_of_mem_normalizer' hxK.1 hu) _ (inv_mem hu), D.κ_inv hu] at hd
     rw [NatCoordK.act_κ hxK hu, ← hd]
     abel
   obtain ⟨d₁, hd₁⟩ := hmod v hv
@@ -297,8 +298,8 @@ theorem c_conj {t : G} (ht : t ∈ T) {μ : GaloisField 2 e}
     (hμ : D.act t (D.κ fr.n₀) = μ • D.κ fr.n₀) {n : G} (hn : n ∈ V ⊓ W) :
     t * n * t⁻¹ ∈ V ⊓ W ∧ fr.c (t * n * t⁻¹) = μ * h.sig D ⟨t, ht⟩ (fr.c n) := by
   have htK := h.T_le_NVK ht
-  refine ⟨⟨conj_mem_of_mem_normalizer (h.T_le_V ht) hn.1,
-    conj_mem_of_mem_normalizer (h.T_le_W ht) hn.2⟩, ?_⟩
+  refine ⟨⟨conj_mem_of_mem_normalizer' (h.T_le_V ht) hn.1,
+    conj_mem_of_mem_normalizer' (h.T_le_W ht) hn.2⟩, ?_⟩
   rw [c, ← NatCoordK.act_κ htK hn.1, fr.κ_eq_c hn, h.act_smul D ht, hμ, smul_smul,
     det2_smul_left, fr.hdet, mul_one, mul_comm]
 

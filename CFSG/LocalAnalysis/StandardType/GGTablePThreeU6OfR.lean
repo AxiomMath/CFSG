@@ -14,31 +14,6 @@ namespace CFSG.StandardType.TablePThreeKG
 
 open Matrix Module CFSG CFSG.Assembly CFSG.AGLEmbedding
 
-private theorem charP_two_of_card_pow {F : Type} [Field F] [Finite F] {k : ℕ} (hk : 1 ≤ k)
-    (h : Nat.card F = 2 ^ k) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply ringChar.of_eq
-  rw [FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card, h]
-  apply Nat.mod_eq_zero_of_dvd
-  obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  exact ⟨2 ^ t, by rw [pow_succ]; ring⟩
-
-private theorem eq_of_ggLabelIso_twA5 {lab labH : LargeEvenLabel}
-    (hiso : GGLabelIso lab labH) (htag : labH.tag = .twA) (hrank : labH.rank = 5) :
-    lab = labH := by
-  simp only [GGLabelIso] at hiso
-  rcases hiso with heq | hbc | h | h | h | h | h | h
-  · exact heq
-  · rcases hbc.2.1 with hb | hc
-    · rw [htag] at hb; exact nomatch hb
-    · rw [htag] at hc; exact nomatch hc
-  · rw [h.2] at htag; exact nomatch htag
-  · rw [h.2] at htag; exact nomatch htag
-  · rw [h.2] at hrank; exact nomatch hrank
-  · rw [h.2] at htag; exact nomatch htag
-  · rw [h.2] at htag; exact nomatch htag
-  · rw [h.1] at htag; exact nomatch htag
-
 section U6OfRCerts
 
 theorem u6_of_R
@@ -69,7 +44,7 @@ theorem u6_of_R
   have hiso : CFSG.StandardType.GGLabelIso labM labH :=
     CFSG.StandardType.ggLabelRigidInput_holds labM labH (X ⧸ Subgroup.center X)
       hlabM_in hlabH_in hGGM hGGH
-  have hlabM_eq : labM = labH := eq_of_ggLabelIso_twA5 hiso htagH hrankH
+  have hlabM_eq : labM = labH := unitFive_eq_of_labelIso hiso htagH hrankH
   subst labM
   obtain ⟨tagH, rankH, nH⟩ := labH
   subst htagH
@@ -84,7 +59,7 @@ theorem u6_of_R
   have hnH : 1 ≤ nH := hlabH_in.1
   have hcardK2 : Nat.card K = 2 ^ (2 * nH) := by
     rw [hcardK, ← pow_mul, Nat.mul_comm]
-  have : CharP K 2 := charP_two_of_card_pow (by omega) hcardK2
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hcardK2
   have hleaf := leafR_holds X hcomm
     (LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ nH))) θM A δ J hKLocal huniq hA3
   obtain ⟨Ā, δ', J', hRdat, hcardĀ, hδ'eq, hAmap, hJ'eq, hcenter⟩ := hleaf

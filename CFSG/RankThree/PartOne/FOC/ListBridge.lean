@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.Census3.NativeForm
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
+import CFSG.Models.Blueprint
+import CFSG.Shared.Models.Transport
 
 public section
 
@@ -38,11 +41,11 @@ theorem classicalFam_of_stated {t : StatedLieTag} {n ℓ f : ℕ} (ht : t ∈ CF
 theorem classicalFam_A {r : ℕ} {q : PrimePower} (hd : IsoLie T (.A r q)) : ClassicalFam T := by
   obtain ⟨hv, ⟨e⟩⟩ := hd
   have hm : CFSG.Models.LieModel T .PSL (r + 1) q.p q.exponent :=
-    CFSG.RankThree.PartTwo.Sec4.Census.lieModel_of_mulEquiv e
-      (CFSG.RankThree.PartTwo.Sec4.Census.lieModel_typeA r q hv)
+    PartTwo.KFacts.KS21Mult.lieModel_of_mulEquiv e
+      (HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r q hv)
   have ht : (StatedLieTag.PSL) ∈ CFSG.Blueprint.classicalTags := by decide
   exact ⟨.PSL, r + 1, q.p, q.exponent, ht, hm.1,
-    CFSG.RankThree.PartTwo.Sec4.Census.blueprint_lieModel_of_classical ht hm⟩
+    Models.LieModel.toBlueprint ht hm⟩
 
 theorem classicalFam_twistedA {r : ℕ} {q : PrimePower} (hd : IsoLie T (.twistedA r q)) :
     ClassicalFam T := by

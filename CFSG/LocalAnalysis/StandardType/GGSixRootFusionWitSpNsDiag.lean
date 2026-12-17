@@ -160,3 +160,38 @@ theorem spBlockMat_of_planeMat (A₀ D : StatedSp n K) (π : Equiv.Perm (Fin n))
 end WitSpNs
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.SympMinus
+variable {m : ℕ}
+
+public theorem smu_coord_side_plane (s : Fin m ⊕ Fin m) :
+    WitSpNs.coord (WitSpNs.side s) (WitSpNs.plane s) = s :=
+  WitSpNs.eq_of_plane_side (by simp) (by simp)
+
+end CFSG.StandardType.SympMinus
+
+namespace CFSG.StandardType.GGQ2Frame.SpBlocks
+open CFSG
+open CFSG.StandardType
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem planeMat_smul {m : ℕ} (r : K) (M : Fin m → Matrix (Fin 2) (Fin 2) K) :
+    r • WitSpNs.planeMat M = WitSpNs.planeMat fun j => r • M j := by
+  ext a b
+  simp only [Matrix.smul_apply, WitSpNs.planeMat_apply]
+  split_ifs <;> simp
+
+end CFSG.StandardType.GGQ2Frame.SpBlocks
+
+namespace CFSG.StandardType.WitSpNs
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open scoped MatrixGroups Matrix
+variable {n : ℕ}
+
+public theorem plane_par (a : Fin n ⊕ Fin n) : plane (par a) = plane a := by
+  rcases a with j | j <;> rfl
+
+end CFSG.StandardType.WitSpNs

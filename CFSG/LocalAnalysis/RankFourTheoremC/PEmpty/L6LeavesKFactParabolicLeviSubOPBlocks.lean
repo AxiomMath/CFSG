@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubOPRank
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubOUCore
 import CFSG.Timmesfeld.Orders.ClassicalOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -190,7 +192,7 @@ theorem three_dvd_card_plusElementary {m : ℕ} (hm : 3 ≤ m) :
   have h3 : (3 : ℤ) ∣ (Nat.card K : ℤ) ^ (2 * 1) - 1 := by
     have h1 : 1 ≤ Nat.card K ^ 2 := Nat.one_le_pow _ _ Nat.card_pos
     have h2 : ((3 : ℕ) : ℤ) ∣ ((Nat.card K ^ 2 - 1 : ℕ) : ℤ) :=
-      Int.natCast_dvd_natCast.2 orthPlus_three_dvd_card_sq_sub_one
+      Int.natCast_dvd_natCast.2 three_dvd_card_sq_sub_one
     push_cast [Nat.cast_sub h1] at h2
     simpa using h2
   have hmem : (1 : ℕ) ∈ Finset.Icc 1 (m - 1) := Finset.mem_Icc.2 ⟨le_rfl, by omega⟩

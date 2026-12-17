@@ -21,7 +21,7 @@ theorem fix_three_core {ρ : Γ →* AddMonoid.End M} (h : IsoMod ρ ρCore) {g 
     (hg1 : g ≠ 1) : 16 * Nat.card (Fix ρ {g}) ≤ Nat.card M := by
   obtain ⟨f, hf, hfe⟩ := h
   rw [card_fix_of_iso f hf hfe, card_fix_core_one, ← Nat.card_congr (Equiv.ofBijective f hf),
-    card_core]
+    CFSG.Quasithin.H6.card_core]
   have := core_fix_three g hg3 hg1
   omega
 
@@ -40,7 +40,7 @@ theorem fix_three_core_graph {ρ : Γ →* AddMonoid.End M}
       simp only [Set.mem_singleton_iff, forall_eq]
       exact Iff.rfl)
   rw [card_fix_of_iso f hf hfe', hfix1, card_fix_core_one,
-    ← Nat.card_congr (Equiv.ofBijective f hf), card_core]
+    ← Nat.card_congr (Equiv.ofBijective f hf), CFSG.Quasithin.H6.card_core]
   have := core_fix_three (graph g) (by rw [← map_pow, hg3, map_one])
     (fun h1 => hg1 (graph.injective (by rw [h1, map_one])))
   omega
@@ -133,7 +133,7 @@ theorem s1347_L32_relIndex (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2)
     rw [← map_pow, this, map_one]
   have hg1 : ψ c' ≠ 1 := by
     intro h1
-    have := (map_eq_one_iff_of_ker hker _).1 h1
+    have := (SBc17.map_eq_one_iff_mem_pCoreOf hker _).1 h1
     rw [← hcent] at this
     exact hcC this.2
   have hfix : ∃ _ : IsMulCommutative ↥(v0Of T H₁ H₂),
@@ -222,7 +222,7 @@ theorem s1347_A6_relIndex (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2)
       rw [hs, ← hψ]
       congr 1
       apply Subtype.ext
-      rw [conjAct_val]
+      rw [SimsF5.tr_conjAct_apply]
       show c * (v : G) * c⁻¹ = v
       rw [← mem_centralizer_singleton_iff.1 (mem_inf.1 v.2).2, mul_inv_cancel_right]
     · intro v w hvw

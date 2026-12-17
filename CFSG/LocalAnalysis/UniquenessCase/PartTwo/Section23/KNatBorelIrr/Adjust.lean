@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23c.Transfer
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -55,11 +56,6 @@ private theorem inv_mul_conj_L03 {Γ : Subgroup (GL ι K)} (y : ↥Γ) (A : Matr
       A * (((y⁻¹ : ↥Γ) : GL ι K) : Matrix ι ι K) := by
   rw [← mul_assoc, ← mul_assoc, inv_mul_val_L03, one_mul]
 
-private theorem pointwise_smul_conj_L03 {G : Type*} [Group G] (g : G) (P : Subgroup G) :
-    MulAut.conj g • P = P.map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
-
 private theorem intertwine_L03 {Γ : Subgroup (GL ι K)} {H : Subgroup (MulAut W)}
     (π₀ : ↥Γ ≃* ↥H) (e₀ : W ≃* Multiplicative (ι → K))
     (he₀ : ∀ (γ : ↥Γ) (w : W),
@@ -108,7 +104,7 @@ theorem exists_adjusted_natEquiv [Finite W] [Finite K] {Γ : Subgroup (GL ι K)}
     rw [h1, IsSylowIn.coe_toSylow hS]
   have hmapy : (U : Subgroup ↥Γ).map (MulAut.conj y).toMonoidHom = U₁ := by
     have h := congrArg (fun R : Sylow 2 ↥Γ => (R : Subgroup ↥Γ)) hy
-    rw [Sylow.coe_subgroup_smul, pointwise_smul_conj_L03] at h
+    rw [Sylow.coe_subgroup_smul, conj_smul_eq_map] at h
     exact h
   calc (U : Subgroup ↥Γ).map π.toMonoidHom
       = ((U : Subgroup ↥Γ).map (MulAut.conj y).toMonoidHom).map π₀.toMonoidHom := by

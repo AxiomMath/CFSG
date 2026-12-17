@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOEvenOrth2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -42,28 +44,6 @@ theorem isoOrthGL_neg {E : Type} [Field E] {n : ℕ} (hE : ringChar E ≠ 2) (Rw
     simp [hg]
   rw [this, map_neg, LinearMap.toMatrix'_id]
 
-theorem specialRho_inl_injective {E : Type*} [Field E] :
-    Function.Injective ((specialRho (K := E)).comp (MonoidHom.inl _ _)) := by
-  rw [injective_iff_map_eq_one]
-  intro A hA
-  obtain ⟨c, -, h1, h2⟩ := (specialRho_eq_one_iff _).1 hA
-  change Matrix.SpecialLinearGroup.toGL A = _ at h1
-  change Matrix.SpecialLinearGroup.toGL (1 : SL(2, E)) = _ at h2
-  rw [map_one] at h2
-  rw [← h2] at h1
-  exact Matrix.SpecialLinearGroup.toGL_injective (h1.trans (map_one _).symm)
-
-theorem specialRho_inr_injective {E : Type*} [Field E] :
-    Function.Injective ((specialRho (K := E)).comp (MonoidHom.inr _ _)) := by
-  rw [injective_iff_map_eq_one]
-  intro A hA
-  obtain ⟨c, -, h1, h2⟩ := (specialRho_eq_one_iff _).1 hA
-  change Matrix.SpecialLinearGroup.toGL (1 : SL(2, E)) = _ at h1
-  change Matrix.SpecialLinearGroup.toGL A = _ at h2
-  rw [map_one] at h1
-  rw [← h1] at h2
-  exact Matrix.SpecialLinearGroup.toGL_injective (h2.trans (map_one _).symm)
-
 theorem specialRho_neg_apply {E : Type*} [Field E] (X : Matrix (Fin 2) (Fin 2) E) :
     ((specialRho (K := E)).comp (MonoidHom.inl _ _) (-1)).val X = -X ∧
       ((specialRho (K := E)).comp (MonoidHom.inr _ _) (-1)).val X = -X := by
@@ -88,8 +68,8 @@ theorem false_of_orth2_split (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare c
   have hc0 : c ≠ 0 := fun h => hc ⟨0, by rw [h, mul_zero]⟩
   obtain ⟨hEf, hE⟩ := finite_ringChar_EAlg hK hc0
   have h2E : (2 : EAlg c) ≠ 0 := Ring.two_ne_zero hE
-  have hoddE := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two (EAlg c) hE
-  have hoddK := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hoddE := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic (EAlg c) hE
+  have hoddK := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   have hcardE : Nat.card (EAlg c) = Nat.card K ^ 2 := card_EAlg hc0
   have hK3 : 3 ≤ Nat.card K := by
     obtain ⟨k, hk⟩ := hoddK
@@ -122,8 +102,8 @@ theorem false_of_orth2_split (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare c
         ((isoOrthGL hE Rw hRw).toMonoidHom.comp (e'.symm.toMonoidHom.comp ρ)))) := fun ρ hρ =>
     (resGL_injective (phiE_injective c) 4).comp (Subtype.val_injective.comp
       ((isoOrthGL hE Rw hRw).injective.comp (e'.symm.injective.comp hρ)))
-  have hι₁i : Function.Injective ι₁ := hinj _ specialRho_inl_injective
-  have hι₂i : Function.Injective ι₂ := hinj _ specialRho_inr_injective
+  have hι₁i : Function.Injective ι₁ := hinj _ LocalAnalysis.ComponentInitial.specialRho_inl_injective
+  have hι₂i : Function.Injective ι₂ := hinj _ LocalAnalysis.ComponentInitial.specialRho_inr_injective
   have hneg : ∀ (ρ : SL(2, EAlg c) →* CatalogueBOrthogonalFourSplit.DeterminantIsometries (EAlg c)),
       (∀ X, (ρ (-1)).val X = -X) → (resGL φ 4).comp (I.subtype.comp
         ((isoOrthGL hE Rw hRw).toMonoidHom.comp (e'.symm.toMonoidHom.comp ρ))) (-1) = -1 := by
@@ -197,10 +177,10 @@ theorem false_of_orth2_split (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare c
     exact hcomm' A B
   have hn₁ : (P₁.subgroupOf (P₁ ⊔ P₂)).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer le_sup_left]
-    exact sup_le le_normalizer (DX.Dr.le_normalizer_of_commute hcommP)
+    exact sup_le le_normalizer (le_normalizer_of_elementwise_commute hcommP)
   have hn₂ : (P₂.subgroupOf (P₁ ⊔ P₂)).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer le_sup_right]
-    exact sup_le (DX.Dr.le_normalizer_of_commute fun a ha b hb => (hcommP b hb a ha).symm)
+    exact sup_le (le_normalizer_of_elementwise_commute fun a ha b hb => (hcommP b hb a ha).symm)
       le_normalizer
   set Qb := (M.subgroupOf H).map (projH H) with hQb
   have hQP : Qb ≤ P₁ ⊔ P₂ := by

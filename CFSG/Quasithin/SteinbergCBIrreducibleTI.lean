@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -48,11 +50,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem mem_conj_inv_smul_iff {V : Subgroup G} {m x : G} :
-    x ∈ MulAut.conj m⁻¹ • V ↔ m * x * m⁻¹ ∈ V := by
-  rw [mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, inv_inv, MulAut.smul_def,
-    MulAut.conj_apply]
 
 theorem irreducible_local_module_is_TI_in_local_normalizer [Finite G] {L M V : Subgroup G}
     (hLM : L ≤ M) (hL : (L.subgroupOf M).Normal) (_hV1 : V ≠ ⊥)
@@ -72,7 +69,7 @@ theorem irreducible_local_module_is_TI_in_local_normalizer [Finite G] {L M V : S
       intro l hl w hw
       rw [mem_inf] at hw ⊢
       refine ⟨(mem_normalizer_iff.1 (hLV hl) w).1 hw.1, ?_⟩
-      rw [mem_conj_inv_smul_iff] at hw ⊢
+      rw [H13.A7.mem_conj_smul_iff] at hw ⊢
       have hl' := hconjL m hm l hl
       have h := (mem_normalizer_iff.1 (hLV hl') (m * w * m⁻¹)).1 hw.2
       have heq : m * (l * w * l⁻¹) * m⁻¹ = m * l * m⁻¹ * (m * w * m⁻¹) * (m * l * m⁻¹)⁻¹ := by
@@ -94,7 +91,7 @@ theorem irreducible_local_module_is_TI_in_local_normalizer [Finite G] {L M V : S
     obtain ⟨hmM, hmU⟩ := mem_inf.1 hm
     refine mem_inf.2 ⟨hmM, ?_⟩
     have hUle : U ≤ V ⊓ MulAut.conj m⁻¹ • V := fun u hu =>
-      mem_inf.2 ⟨hUV hu, mem_conj_inv_smul_iff.2 (hUV ((mem_normalizer_iff.1 hmU u).1 hu))⟩
+      mem_inf.2 ⟨hUV hu, H13.A7.mem_conj_smul_iff.2 (hUV ((mem_normalizer_iff.1 hmU u).1 hu))⟩
     rcases hTI m hmM with h | h
     · exact absurd (le_bot_iff.1 (h ▸ hUle)) hU1
     · rw [mem_normalizer_iff]
@@ -102,10 +99,10 @@ theorem irreducible_local_module_is_TI_in_local_normalizer [Finite G] {L M V : S
       constructor
       · intro hx
         rw [← h] at hx
-        exact mem_conj_inv_smul_iff.1 hx
+        exact H13.A7.mem_conj_smul_iff.1 hx
       · intro hx
         rw [← h]
-        exact mem_conj_inv_smul_iff.2 hx
+        exact H13.A7.mem_conj_smul_iff.2 hx
   refine ⟨hTI, hnorm, fun hNM U hU1 hUV H hHU => le_antisymm ?_ ?_⟩
   · intro h hh
     obtain ⟨hhH, hhM⟩ := mem_inf.1 hh

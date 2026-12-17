@@ -21,6 +21,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -51,11 +52,6 @@ instance : Inv F25t :=
   ⟨fun x =>
     ⟨x.a / (x.a ^ 2 - 3 * x.b ^ 2), -x.b / (x.a ^ 2 - 3 * x.b ^ 2)⟩⟩
 
-theorem hns25 : ¬ IsSquare (3 : ZMod 5) := by
-  rintro ⟨b, hb⟩
-  have h : ∀ b : ZMod 5, b ^ 2 ≠ 3 := by decide
-  exact h b (by simpa [pow_two] using hb.symm)
-
 theorem norm_ne_zero {x : F25t} (hx : x ≠ 0) : x.a ^ 2 - 3 * x.b ^ 2 ≠ 0 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   intro hn
@@ -68,7 +64,7 @@ theorem norm_ne_zero {x : F25t} (hx : x ≠ 0) : x.a ^ 2 - 3 * x.b ^ 2 ≠ 0 := 
     ext
     · rw [ha]; rfl
     · rw [hb]; rfl
-  · apply hns25
+  · apply KC.PlusRealizeK.nsq3
     refine ⟨x.a / x.b, ?_⟩
     field_simp [hb]
     exact hxab.symm

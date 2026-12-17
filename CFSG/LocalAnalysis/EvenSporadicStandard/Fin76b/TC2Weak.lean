@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.EData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCOuter
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -129,7 +131,7 @@ theorem mem_of_conj_t (hzt : ∃ x : G, x * z * x⁻¹ = z * t) {w : G} (hw : w 
   obtain ⟨a, ha, b, hb, hab⟩ :=
     exists_mul_of_mem_sup_of_le_centralizer h.zpowers_le_cent_E hw
   have haz : a * z = z * a := h.cfg.z_comm_of_mem_A (h.E_le_L ha)
-  rcases mem_zpowers_sq_eq_one h.cfg.z_sq hb with hb1 | hb1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq hb with hb1 | hb1
   · rw [hab, hb1, mul_one]; exact ha
   · rw [hb1] at hab
     subst hab

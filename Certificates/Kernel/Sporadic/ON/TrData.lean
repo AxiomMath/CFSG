@@ -7,6 +7,7 @@ import Certificates.Kernel.Sporadic.OrbRecGen
 public meta import Certificates.Kernel.Sporadic.ON.Data
 public meta import CFSG.Sporadic.Schreier.ONActionData
 public meta import Lean
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -117,9 +118,6 @@ theorem NE_eq : ∀ j, 2 ≤ j → j < 7 → ∀ x, NE j x = traceR (FL j) x := 
   obtain rfl | rfl | rfl | rfl | rfl : j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 := by omega
   all_goals kernelRfl
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 section
 
 variable (hx : ∀ x < 245520, trAtF x = true)
@@ -135,7 +133,7 @@ theorem agree_lt : ∀ h < 7, ∀ v < 245520, TB h v = TT h v ∧ UB h v = UU h 
   have h1 := allBlk_spec hp h hh
   have h2 := allBlk_spec ha h hh
   rw [Nat.add_eq, Nat.zero_add] at h1 h2
-  rw [strictB_eq] at h1
+  rw [PackFld.strictB_eqP] at h1
   obtain ⟨a1, h4⟩ := bAnd_iff.1 h1
   obtain ⟨a2, -⟩ := bAnd_iff.1 h4
   obtain ⟨b1, b2⟩ := bAnd_iff.1 h2

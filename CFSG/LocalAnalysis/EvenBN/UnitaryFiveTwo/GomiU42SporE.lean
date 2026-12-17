@@ -26,7 +26,7 @@ theorem fi24prime_u42Free :
         (CTI_Fi24prime_involution_local_components_simple_quotient_divisible_by_eleven
           e t ht B hB).1) (fun G _ _ _ hG β hβ2 hβ B hB => ?_)
   rcases CFSG.Sporadic.FischerOddCore.fi24primeOuterComponentsInput_holds G hG β
-      (mul_self_eq_one_of_orderOf_eq_two hβ2) hβ B hB with h | h <;> simp [h]
+      (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2) hβ B hB with h | h <;> simp [h]
 
 theorem hn_u42Free :
     SporadicU42Free .HN := by

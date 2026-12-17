@@ -213,10 +213,10 @@ theorem exists_nsFrame (hℓ : ℓ.Prime) (hK : ¬ ℓ ∣ Nat.card K - 1) (hℓ
   have hrel : ∀ x ∈ S, ∃ k : Fin (Fintype.card ι) → ℕ, x * Q = Q * SLNS.nsMat ε C k := by
     intro x hx
     obtain ⟨k, hk⟩ := hΦ (Matrix.toLinAlgEquiv' x) ⟨x, hx, rfl⟩
-    refine ⟨k ∘ eι.symm, Matrix.toLin'.injective ?_⟩
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, hQ, Matrix.toLin'_toMatrix']
+    refine ⟨k ∘ eι.symm, Matrix.mulVecLin_injective ?_⟩
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, hQ, LinearMap.mulVecLin_toMatrix']
     refine LinearMap.ext fun w => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     set uw := (coords β eι eκ).symm (w ∘ ε.symm) with huw
     have hw : w ∘ ε.symm = coords β eι eκ uw := (LinearEquiv.apply_symm_apply _ _).symm
     have h1 : (Ψ' : (Fin n → K) →ₗ[K] (Fin n → K)) w = Φ uw := rfl

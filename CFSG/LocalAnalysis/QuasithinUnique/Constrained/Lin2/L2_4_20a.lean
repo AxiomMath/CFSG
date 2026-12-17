@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Derived
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Easy
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamilies
 
 public section
 
@@ -68,7 +70,7 @@ theorem lin2_conjR_Z_eq (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D) {Z : 
     (hZS : S ≤ Subgroup.normalizer (Z : Set G)) {x x' : G} (hx : x ∈ T) (hx' : x' ∈ T)
     (hxS : x ∉ S) (hx'S : x' ∉ S) : conjR Z x' = conjR Z x := by
   obtain ⟨⟨hTS, hTnS, -⟩, -⟩ := h8 G T M H S L D n hcfg
-  have hs : x⁻¹ * x' ∈ S := inv_mul_mem_of_relIndex_two hTS hx hx' hxS hx'S
+  have hs : x⁻¹ * x' ∈ S := index_two_inv_mul_mem hTS hx hx' hxS hx'S
   have h1 : x * (x⁻¹ * x') * x⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 (hTnS hx) _).1 hs
   have hn : x⁻¹ * x' ∈ Subgroup.normalizer ((conjR Z x : Subgroup G) : Set G) := by
     rw [conjR_normalizer]; exact mem_conjR.2 (hZS h1)
@@ -81,7 +83,7 @@ theorem lin2_isSylowTwoOf_normalizer_Z (h16 : Lemma2_4_16) (hcfg : Lin2Cfg G T M
     IsSylowTwoOf S (Subgroup.normalizer (Z : Set G)) := by
   have hZe : Z = centerOf L := lin2_Z_eq_centerOf hc hZ
   refine hcfg.cs.isSylowTwoOf_normalizer (lin2Z_ne_bot h16 hcfg hZ)
-    ((lin2Z_le_centerOf h16 hcfg hZ).trans (inf_le_left.trans (thompsonJ_le_self S))) ?_
+    ((lin2Z_le_centerOf h16 hcfg hZ).trans (inf_le_left.trans (Setup.Campbell.thompsonJ_le_self' S))) ?_
   rw [hZe]
   exact hcfg.H_le_normalizer_centerOf
 
@@ -96,7 +98,7 @@ theorem lin2_20_not_two_central (h8 : Lemma2_4_8) (h16 : Lemma2_4_16) (h18 : Lem
   have hN := h.trans (centralizer_le_normalizer_of_TI hTI hz hz1)
   have h2 : IsPGroup 2 (conjR T g) := (isPGroup_conjR_iff 2).2 hcfg.sylowT.isPGroup
   have h3 := card_le_twoPart hN h2
-  rw [← hSyl.card_eq, card_conjR, card_eq_mul_of_relIndex hcfg.S_le_T, hTS] at h3
+  rw [← hSyl.card_eq, card_conjR, card_eq_mul_relIndex_le hcfg.S_le_T, hTS] at h3
   have := Nat.card_pos (α := S)
   omega
 
@@ -121,7 +123,7 @@ theorem lin2_20_two (h8 : Lemma2_4_8) (h16 : Lemma2_4_16) (h18 : Lemma2_4_18)
   obtain ⟨hZ1, -, -⟩ := h16 G T M H S L D n hcfg Z hZ
   have hset := hcfg.cs.setting
   have hST : S ≤ T := hcfg.S_le_T
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hRT : thompsonJ S ≤ T := hRS.trans hST
   have hZR : Z ≤ centerOf (thompsonJ S) := lin2Z_le_centerOf h16 hcfg hZ
   have hZne : Z ≠ ⊥ := lin2Z_ne_bot h16 hcfg hZ

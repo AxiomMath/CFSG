@@ -57,6 +57,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -303,9 +304,9 @@ theorem pattern_td5 (c : TCtx p f .POmegaMinus 5 Ω K z) {β : Subgroup G} {t : 
   have hKJ2 : Commutes K (nd.J b) := by
     rw [← h0]
     have hb4 := b.isLt
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by td5_idx)) (by td5_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by td5_idx)) (by td5_idx)
   have hn2z : nd.J b ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (commutes_symm hKJ2)
+    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (Commutes.symm hKJ2)
   have hr0 : rankOne (minusDatum 5 hirr).rootGroup (⟨0, by norm_num⟩ : Fin (5 - 1)) =
       rootSL2 (minusFrame 5 (minusCoeffs p f).1 (minusCoeffs p f).2).toHypFrame 0 1 (by omega)
         (by omega) (by omega) true false :=
@@ -320,7 +321,7 @@ theorem pattern_td5 (c : TCtx p f .POmegaMinus 5 Ω K z) {β : Subgroup G} {t : 
       rw [hyz] at this
       rw [this]
       exact ⟨j ⟨0, by norm_num⟩, mem_centralizingMembers_of_commutes (hjΩ _ (by simp)) c.hz.mem
-        (commutes_symm (hjK _)), rfl⟩
+        (Commutes.symm (hjK _)), rfl⟩
     have heq : conjSub (y' : G) (j ⟨0, by norm_num⟩) = nd.J b := by
       refine c.eq_of_locImg_eq hmemy hn2z ?_
       rw [locImg_conjSub_layer (j ⟨0, by norm_num⟩) y', hjimg ⟨0, by norm_num⟩, hn2, hlocmk, hr0]

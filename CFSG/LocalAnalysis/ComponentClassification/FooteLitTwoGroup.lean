@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma512
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitElemAb
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma41
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -119,8 +122,8 @@ theorem sq_mem_centralizer_of_isKleinFour {U : Subgroup G} (hU : IsKleinFour U) 
     · exact hne' h1
     ·
       have hcomm : u * u' = u' * u :=
-        commute_of_sq_eq_one (fun x hx => sq_eq_one_of_isKleinFour hU hx) hu hu'U
-      have h5 := sq_eq_one_of_isKleinFour hU hu'U
+        commute_of_sq_eq_one (fun x hx => kleinFour_sq hU hx) hu hu'U
+      have h5 := kleinFour_sq hU hu'U
       have h3 : y * u'' * y⁻¹ = u := by
         have e1 : y * u'' * y⁻¹ = u' * u'' := by
           calc y * u'' * y⁻¹ = y * (u * u') * y⁻¹ := by rw [h1]
@@ -173,7 +176,7 @@ theorem exists_sq_eq_of_unique_involution {X : Subgroup G} (hX : IsPGroup 2 X)
       exact pow_dvd_pow 2 hm1
     obtain ⟨W, hW, hWX⟩ := exists_isKleinFour_le hsq h4
     obtain ⟨a, ha, ha1, hat⟩ := exists_ne_of_isKleinFour hW t
-    exact hat (huniq a (hWX ha) (orderOf_eq_prime (sq_eq_one_of_isKleinFour hW ha) ha1))
+    exact hat (huniq a (hWX ha) (orderOf_eq_prime (kleinFour_sq hW ha) ha1))
   obtain ⟨n, hn⟩ := hX ⟨y, hyX⟩
   have hdvd : orderOf y ∣ 2 ^ n := by
     rw [← Subgroup.orderOf_mk y hyX]

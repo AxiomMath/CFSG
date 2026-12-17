@@ -38,20 +38,6 @@ theorem conj_sq_eq_one {g u : H} (hu : u * u = 1) : (g⁻¹ * u * g) ^ 2 = 1 := 
   calc g⁻¹ * u * g * (g⁻¹ * u * g) = g⁻¹ * (u * u) * g := by group
     _ = 1 := by rw [hu]; group
 
-theorem mul_mul_self_eq_one {a b : H} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    (a * b) * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hab]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb]; group
-
-theorem zpow_invol {z : H} (hz : z * z = 1) (n : ℤ) : z ^ n = 1 ∨ z ^ n = z := by
-  rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hz, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hz, one_zpow, one_mul, zpow_one]
-
 theorem Y_eq_conj {x : H} {Y : Fin 5 → H} (hY : ∀ j, x⁻¹ * Y j * x = Y (j + 1)) :
     Y 1 = x ^ (-1 : ℤ) * Y 0 * x ^ (1 : ℤ) ∧ Y 2 = x ^ (-2 : ℤ) * Y 0 * x ^ (2 : ℤ) ∧
       Y 3 = x ^ (-3 : ℤ) * Y 0 * x ^ (3 : ℤ) ∧ Y 4 = x ^ (-4 : ℤ) * Y 0 * x ^ (4 : ℤ) := by

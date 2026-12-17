@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenFourE3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaFourGen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyOne
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -42,7 +43,7 @@ theorem A5Config18.omegaFourSetting_of_case_three (c : A5Config18 D V₀ V L K)
     c.pair.mem_calC.1.le.trans (le_stabTil hpF.le_normalizer hpF.le_normalizer₀)
   have hsup : barSub ⊥ V hV (L ⊔ K) =
       barSub ⊥ V hV L ⊔ barSub ⊥ V hV K :=
-    s16c7_barSub_sup ⊥ V hV hLstab hKstab
+    s16h_uelem_barSub_sup ⊥ V hV hLstab hKstab
   have h3' : IsOmegaPlus ↥(barSub ⊥ V hV L ⊔ barSub ⊥ V hV K) 4 2 ∧
       NatOmegaPlus (barSub ⊥ V hV L ⊔ barSub ⊥ V hV K) ⊤ ⊥ 4 2 := h3
   obtain ⟨S, hSomega, hScard⟩ :=
@@ -137,22 +138,22 @@ theorem A5Config18.three_dvd_cent_of_case_three
   have hKbarAlt : IsAlt ↥(barSub ⊥ V hV K) 5 :=
     isAlt_barSub_of_isAlt_bar2 hp125 c.pair.mem_calC c.barSubK c.pair.alt_K
   have hcardLbar : Nat.card ↥(barSub ⊥ V hV L) = 60 :=
-    Om8Excl.card_isAlt_five hLbarAlt
+    s15_Three_card_alt_five hLbarAlt
   have hcardKbar : Nat.card ↥(barSub ⊥ V hV K) = 60 :=
-    Om8Excl.card_isAlt_five hKbarAlt
+    s15_Three_card_alt_five hKbarAlt
   have hcardBL : Nat.card ↥(barImage D.M L) = 60 := by
-    rw [S17.card_barImage_eq_card_bar c.pair.mem_calC_L, Om8Excl.card_isAlt_five c.pair.data.alt]
+    rw [S17.card_barImage_eq_card_bar c.pair.mem_calC_L, s15_Three_card_alt_five c.pair.data.alt]
   have hcardBK : Nat.card ↥(barImage D.M K) = 60 := by
-    rw [S17.card_barImage_eq_card_bar c.pair.mem_calC, Om8Excl.card_isAlt_five c.pair.alt_K]
+    rw [S17.card_barImage_eq_card_bar c.pair.mem_calC, s15_Three_card_alt_five c.pair.alt_K]
   have hcommB : ∀ a ∈ barImage D.M L, ∀ b ∈ barImage D.M K, a * b = b * a :=
     UC22.uc22p22l_barImage_commute c.pair.mem_calC_L c.pair.mem_calC c.pair.ne_L.symm
   have hAzBar2L : Subgroup.center (Bar2 L) = ⊥ := by
     have e5 : Bar2 L ≃* alternatingGroup (Fin 5) := c.pair.data.alt.some
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e5
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e5
       (alternatingGroup.center_eq_bot (by norm_num))
   have hAzBL : Subgroup.center ↥(barImage D.M L) = ⊥ := by
     obtain ⟨e⟩ := s13_bar_equiv c.pair.mem_calC_L
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e.symm hAzBar2L
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e.symm hAzBar2L
   have hBcent : barImage D.M K ≤ Subgroup.centralizer (barImage D.M L : Set (Bar2 D.M)) := by
     intro b hb
     rw [Subgroup.mem_centralizer_iff]
@@ -160,19 +161,19 @@ theorem A5Config18.three_dvd_cent_of_case_three
     exact hcommB a ha b hb
   have hdisjB : barImage D.M L ⊓ barImage D.M K = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_left _ hBcent).trans_eq
-      (CFSG.AGLEmbedding.inf_centralizer_eq_bot_of_center hAzBL))
+      (inf_centralizer_eq_bot_of_center_eq_bot hAzBL))
   have hcardXbar : Nat.card ↥(barImage D.M (L ⊔ K)) = 3600 := by
-    rw [s13_barImage_sup hLM hKM]
+    rw [UC22.u4x_barImage_sup hLM hKM]
     have hprod := CFSG.Quasithin.Vol2.Ch10.SecE.prodEquivSup
       (P₁ := barImage D.M L) (P₂ := barImage D.M K) hcommB hdisjB
     rw [← Nat.card_congr hprod.toEquiv, Nat.card_prod, hcardBL, hcardBK]
   have hAzBar2K : Subgroup.center (Bar2 K) = ⊥ := by
     have e5 : Bar2 K ≃* alternatingGroup (Fin 5) := c.pair.alt_K.some
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e5
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e5
       (alternatingGroup.center_eq_bot (by norm_num))
   have hAzBK : Subgroup.center ↥(barImage D.M K) = ⊥ := by
     obtain ⟨e⟩ := s13_bar_equiv c.pair.mem_calC
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e.symm hAzBar2K
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e.symm hAzBar2K
   have hcommBar : ∀ a ∈ barSub ⊥ V hV L, ∀ b ∈ barSub ⊥ V hV K, a * b = b * a := by
     intro a ha b hb
     obtain ⟨g, hgL, rfl⟩ := (mem_barSub ⊥ V hV L a).1 ha
@@ -213,7 +214,7 @@ theorem A5Config18.three_dvd_cent_of_case_three
         rw [hhφ, hgφ]
   have hAzBarL : Subgroup.center ↥(barSub ⊥ V hV L) = ⊥ := by
     have e5 : ↥(barSub ⊥ V hV L) ≃* alternatingGroup (Fin 5) := hLbarAlt.some
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e5
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e5
       (alternatingGroup.center_eq_bot (by norm_num))
   have hBcentBar : barSub ⊥ V hV K ≤
       Subgroup.centralizer (barSub ⊥ V hV L : Set (MulAut (Vtil ⊥ V hV))) := by
@@ -223,9 +224,9 @@ theorem A5Config18.three_dvd_cent_of_case_three
     exact hcommBar a ha b hb
   have hdisjBar : barSub ⊥ V hV L ⊓ barSub ⊥ V hV K = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_left _ hBcentBar).trans_eq
-      (CFSG.AGLEmbedding.inf_centralizer_eq_bot_of_center hAzBarL))
+      (inf_centralizer_eq_bot_of_center_eq_bot hAzBarL))
   have hcardXcod : Nat.card ↥(barSub ⊥ V hV (L ⊔ K)) = 3600 := by
-    rw [s16c7_barSub_sup ⊥ V hV hLstab hKstab]
+    rw [s16h_uelem_barSub_sup ⊥ V hV hLstab hKstab]
     have hprod := CFSG.Quasithin.Vol2.Ch10.SecE.prodEquivSup
       (P₁ := barSub ⊥ V hV L) (P₂ := barSub ⊥ V hV K) hcommBar hdisjBar
     rw [← Nat.card_congr hprod.toEquiv, Nat.card_prod, hcardLbar, hcardKbar]

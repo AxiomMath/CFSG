@@ -13,6 +13,8 @@ public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Background.DicksonA312
 public import CFSG.Quasithin.H13.A7Coordinates
 public import CFSG.Quasithin.Vol2.Ch1List
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A3StructureDefs
 
 public section
 
@@ -41,10 +43,6 @@ theorem exists_surj_autOn {K V : Subgroup G} (hKV : K ≤ normalizer (V : Set G)
     · intro h
       exact Subtype.ext h
 
-theorem isSimpleGroup_of_isPSL_two {X : Type} [Group X] {p e : ℕ} (hX : IsPSL 2 p e X) :
-    IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_PSL_simplicity _ _ _ _ hX).2
-
 theorem card_statedProj_statedSL_two_pow {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 1 ≤ n)
     (hF : Nat.card F = 2 ^ n) :
     Nat.card (Assembly.LowTwoRank.StatedProj (Assembly.LowTwoRank.StatedSL 2 F)) =
@@ -68,7 +66,7 @@ theorem mul_sq_sub_one_ne_168 {q : ℕ} (hq : 2 ∣ q) : q * (q ^ 2 - 1) ≠ 168
 theorem false_of_isPSL_two_two_of_surj {X S : Type} [Group X] [Group S] {n : ℕ}
     (hX : IsPSL 2 2 n X) (θ : X →* S) (hθ : Function.Surjective θ) (hS : Nat.card S = 168) :
     False := by
-  have := isSimpleGroup_of_isPSL_two hX
+  have := C48.isSimpleGroup_psl_two hX
   have hinj : Function.Injective θ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal θ.ker with h | h
     · exact (MonoidHom.ker_eq_bot_iff θ).1 h
@@ -103,7 +101,7 @@ theorem false_of_isSL2_five_of_surj' {Q K S : Type} [Group Q] [Group K] [Group S
     have hx' : x ∈ O ⊔ B := by
       rw [sup_comm]
       exact hx
-    obtain ⟨o, ho, b, hb, rfl⟩ := Setup.Family.mem_sup_of_le_normalizer hBO hx'
+    obtain ⟨o, ho, b, hb, rfl⟩ := exists_mul_of_sup hBO hx'
     obtain ⟨k, rfl⟩ := hπs b hb
     refine ⟨k, ?_⟩
     have hoN : (⟨o, (le_sup_right : O ≤ B ⊔ O) ho⟩ : ↥(B ⊔ O)) ∈ N := by
@@ -161,7 +159,7 @@ theorem false_of_isSL2_five_of_surj {H K₀ Ke : Subgroup G} (hKeK₀ : Ke ≤ K
     hSL ((QuotientGroup.mk' (CFSG.pCore 2 ↥H)).comp (Subgroup.inclusion hKeH))
     (fun k => ⟨Subgroup.inclusion hKeH k, Subgroup.mem_subgroupOf.2 k.2, rfl⟩) ?_ ρ hρ ?_
   · rw [Subgroup.card_map_of_injective (modO2Image H K₀).subtype_injective]
-    exact A312.odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   · rintro b ⟨y, hy, rfl⟩
     exact ⟨⟨y, Subgroup.mem_subgroupOf.1 hy⟩, rfl⟩
   · intro k hk

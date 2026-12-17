@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderChar
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderModule
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.FieldTheory.Fixed
 
 public section
 
@@ -63,17 +65,6 @@ theorem neg_eq_self_of_char_two (x : F) [CharP F 2] : -x = x := by
 theorem add_self_eq_zero_of_char_two (x : F) [CharP F 2] : x + x = 0 := by
   rw [← two_mul, show (2 : F) = 0 from CharP.cast_eq_zero F 2, zero_mul]
 
-theorem mem_fixedSubfield_zpowers_iff (σ : F ≃+* F) (x : F) :
-    x ∈ FixedPoints.subfield (Subgroup.zpowers σ) F ↔ σ x = x := by
-  constructor
-  · intro hx
-    exact hx ⟨σ, Subgroup.mem_zpowers σ⟩
-  · intro hx g
-    have hσmem : σ ∈ MulAction.stabilizer (F ≃+* F) x := by
-      rw [MulAction.mem_stabilizer_iff]; exact hx
-    have := Subgroup.zpowers_le.2 hσmem g.2
-    exact (MulAction.mem_stabilizer_iff.1 this)
-
 theorem card_eq_sq_of_involution [Finite F] (σ : F ≃+* F) (hσ1 : σ ≠ 1) (hσ2 : σ * σ = 1) :
     ∃ n : ℕ, Nat.card F = n ^ 2 ∧ 2 ≤ n ∧ Nat.card {c : F // σ c = c} = n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -81,7 +72,7 @@ theorem card_eq_sq_of_involution [Finite F] (σ : F ≃+* F) (hσ1 : σ ≠ 1) (
   have hcard := CFSG.GorensteinWalter.nat_card_eq_fixedSubfield_card_pow_orderOf F σ
   rw [hord] at hcard
   refine ⟨Nat.card (FixedPoints.subfield (Subgroup.zpowers σ) F), hcard, Finite.one_lt_card, ?_⟩
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun x => (mem_fixedSubfield_zpowers_iff σ x).symm)
+  exact Nat.card_congr (Equiv.subtypeEquivRight fun x => (mem_fixedSubfield_iff σ x).symm)
 
 theorem exists_trace_eq_one [Finite F] [CharP F 2] (σ : F ≃+* F) (hσ1 : σ ≠ 1)
     (hσ2 : σ * σ = 1) : ∃ x : F, σ x + x = 1 := by
@@ -94,7 +85,7 @@ theorem exists_trace_eq_one [Finite F] [CharP F 2] (σ : F ≃+* F) (hσ1 : σ �
   have hT : ∀ x, T x = σ x + x := fun x => rfl
   have hker : ∀ x, x ∈ T.ker ↔ x ∈ F0 := by
     intro x
-    rw [AddMonoidHom.mem_ker, hT, hF0, mem_fixedSubfield_zpowers_iff]
+    rw [AddMonoidHom.mem_ker, hT, hF0, mem_fixedSubfield_iff]
     constructor
     · intro h
       have := eq_neg_of_add_eq_zero_left h
@@ -103,7 +94,7 @@ theorem exists_trace_eq_one [Finite F] [CharP F 2] (σ : F ≃+* F) (hσ1 : σ �
       rw [h]; exact add_self_eq_zero_of_char_two x
   have hrange : ∀ y ∈ T.range, y ∈ F0 := by
     rintro _ ⟨x, rfl⟩
-    rw [hF0, mem_fixedSubfield_zpowers_iff, hT]
+    rw [hF0, mem_fixedSubfield_iff, hT]
     have : σ (σ x) = x := by
       have := congrArg (fun τ : F ≃+* F => τ x) hσ2
       simpa using this
@@ -202,7 +193,7 @@ theorem eq_one_of_fixes_image {a b : Equiv.Perm W} {σ : F ≃+* F} (hsem : IsSe
   have hbu : b u = u := hfixb u hau
   have key : (σ c + c) • v = u + c • w := by
     rw [hu, hw, smul_add, add_smul]
-    have h2 := char_two_add_self F (c • a v)
+    have h2 := add_self_eq_zero_mod F (c • a v)
     calc σ c • v + c • v = σ c • v + c • v + (c • a v + c • a v) := by rw [h2, add_zero]
       _ = σ c • v + c • a v + (c • v + c • a v) := by abel
   have hv : v = (σ c + c)⁻¹ • (u + c • w) := by
@@ -270,7 +261,7 @@ theorem involution_offender_card [Finite F] [Finite W] [Nontrivial W] {a₀ : Eq
     (hoff : Nat.card W ≤ 2 * Nat.card {w : W // a₀ w = w}) :
     Nat.card F = 4 ∧ Nat.card W = 4 ∧ Nat.card {w : W // a₀ w = w} = 2 := by
   have htr : ∃ x : F, σ₀ x + x = 1 := exists_trace_eq_one σ₀ hσ₀1 hσ₀2
-  have hneg : ∀ w : W, -w = w := fun w => neg_eq_self_of_char_two_module F w
+  have hneg : ∀ w : W, -w = w := fun w => neg_eq_self_mod F w
   have himg : ∀ w, a₀ w = w → ∃ x, a₀ x - x = w := fun w hw =>
     semilinear_involution_fixed_image hσ₀ htr w hw
   have hsq := card_eq_sq_fixed a₀ hadd ha₂ hneg himg

@@ -2,8 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.M4TypeGen
 public import CFSG.Milestones.ASVolI.C31.J4NP.TreeBFS
-public import Certificates.Certificate7951
-public import Certificates.Certificate7952
+import Certificates.Kernel.J4M2.C7951
+import Certificates.Kernel.J4M4.Checks
 
 public section
 
@@ -127,7 +127,7 @@ theorem burnsideJ4NP_m4_codeChecks_parts :
       hOK (cc h136) (y136.map cc) ((treeWv 136).map cc) = true ∧
       hOK (cc h266) (y266.map cc) ((treeWv 266).map cc) = true ∧
       yOK y136 (treeWv 136) yin136 o136 = true ∧ yOK y266 (treeWv 266) yin266 o266 = true := by
-  have h := Certificates.certificate7952
+  have h := CertificateChecks.KernelJ4M4.codeChecks_ok
   unfold codeChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, h14⟩,
@@ -416,7 +416,7 @@ section Pts
 
 theorem burnsideJ4NP_m4_pt77 : ∀ i, 0 < i → i < 77 → ∃ c ∈ sextMasks,
     (CFSG.Quasithin.J4M2.ptElt i)⁻¹ * eta uJ 11 c * CFSG.Quasithin.J4M2.ptElt i ∉ Eg uJ 11 :=
-  Certificates.certificate7951
+  CertificateChecks.KernelJ4M2.c7951
 
 theorem burnsideJ4NP_m4_eta_mem_W {c : ℕ} (hc : c ∈ sextMasks) :
     eta uJ 11 c ∈ burnsideJ4NP_Wv 539 := by

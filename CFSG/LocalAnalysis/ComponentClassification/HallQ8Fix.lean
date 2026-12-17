@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HallQ8Basic
 public import CFSG.LocalAnalysis.ComponentClassification.HallQ8Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -68,16 +71,6 @@ theorem Th_inv (h : Q8Cfg D c) {u : G} (hu : u ∈ D) (huK : u ∉ zpowers c) {x
     rw [show (g' * g)⁻¹ * cy c * (g' * g) = g⁻¹ * (g'⁻¹ * cy c * g') * g by group, hg']
     group⟩
 
-omit [Finite G] in
-theorem le_normalizer_of_forall {P V : Subgroup G} (hP : ∀ p ∈ P, ∀ v ∈ V, p * v * p⁻¹ ∈ V) :
-    P ≤ normalizer (V : Set G) := by
-  intro p hp
-  rw [mem_normalizer_iff]
-  intro v
-  refine ⟨hP p hp v, fun hv => ?_⟩
-  have := hP p⁻¹ (inv_mem hp) _ hv
-  rwa [show p⁻¹ * (p * v * p⁻¹) * p⁻¹⁻¹ = v by group] at this
-
 theorem conj_mem_zpowers_K (h : Q8Cfg D c) {w x : G} (hw : w ∈ normalizer (D : Set G))
     (hx : x ∈ zpowers c) :
     w * x * w⁻¹ ∈ zpowers x := by
@@ -89,28 +82,22 @@ theorem conj_mem_zpowers_K (h : Q8Cfg D c) {w x : G} (hw : w ∈ normalizer (D :
 theorem le_normalizer_zpowers_K (h : Q8Cfg D c) {P : Subgroup G}
     (hP : P ≤ normalizer (D : Set G)) {x : G}
     (hx : x ∈ zpowers c) : P ≤ normalizer (zpowers x : Set G) := by
-  refine le_normalizer_of_forall fun p hp v hv => ?_
+  refine le_normalizer_of_conj fun p hp v hv => ?_
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hv
   rw [← conj_zpow]
   exact zpow_mem (conj_mem_zpowers_K h (hP hp) hx) _
 
 omit [Finite G] in
-theorem isPGroup_zpowers_of_pow {x : G} {m : ℕ} (hx : x ^ (2 ^ m) = 1) :
-    IsPGroup 2 (zpowers x) := by
-  obtain ⟨e, -, he⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx)
-  exact IsPGroup.of_card (n := e) (by rw [Nat.card_zpowers, he])
-
-omit [Finite G] in
 theorem isPGroup_sup_zpowers {a b : G} (hab : Commute a b) {m n : ℕ} (ha : a ^ (2 ^ m) = 1)
     (hb : b ^ (2 ^ n) = 1) : IsPGroup 2 (zpowers a ⊔ zpowers b : Subgroup G) := by
   have hK : zpowers b ≤ normalizer (zpowers a : Set G) := by
-    refine le_normalizer_of_forall fun p hp v hv => ?_
+    refine le_normalizer_of_conj fun p hp v hv => ?_
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hp
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
     have : Commute (b ^ i) (a ^ j) := ((hab.symm).zpow_left i).zpow_right j
     rw [this.eq, mul_inv_cancel_right]
     exact zpow_mem (mem_zpowers a) j
-  exact IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow ha) (isPGroup_zpowers_of_pow hb)
+  exact IsPGroup.to_sup_of_normal_left' (HSFLit.Sec8.isPGroup_zpowers_of_pow ha) (HSFLit.Sec8.isPGroup_zpowers_of_pow hb)
     hK
 
 theorem lemmaW (h : Q8Cfg D c) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) (hDS : D ≤ S)
@@ -152,14 +139,14 @@ theorem c1 (h : Q8Cfg D c) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) (hDS : D �
       normalizer ((cjS V k : Subgroup G) : Set G) := by
     rw [hcj]
     refine sup_le ?_ Subgroup.le_normalizer
-    refine le_normalizer_of_forall fun p hp v hv => ?_
+    refine le_normalizer_of_conj fun p hp v hv => ?_
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hp
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
     have : Commute (w ^ i) (yk ^ j) := (hwc.zpow_left i).zpow_right j
     rw [this.eq, mul_inv_cancel_right]
     exact zpow_mem (mem_zpowers yk) j
   obtain ⟨t, htV, hRt⟩ := exists_conj_sylow hS hSV k hR2 hRN
-  have hwS : t * w * t⁻¹ ∈ S := mem_cjS.mp (hRt (mem_sup_left (mem_zpowers w)))
+  have hwS : t * w * t⁻¹ ∈ S := mem_cjS.mp (hRt (Subgroup.mem_sup_left (mem_zpowers w)))
   have hykV : t * yk * t⁻¹ ∈ V := by
     have : yk ∈ cjS V k := by
       rw [mem_cjS, hyk, show k * (k⁻¹ * cy c * k) * k⁻¹ = cy c by group]

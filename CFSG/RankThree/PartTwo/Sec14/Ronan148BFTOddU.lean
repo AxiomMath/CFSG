@@ -77,7 +77,7 @@ theorem kf148FieldTopTwistROddU_holds : Ronan148V.KF148FieldTopTwistROddU := by
     · exact hr2 (hpow _ (Nat.one_le_pow _ _ (by positivity)) h2)
     · exact hr4 (hpow _ (Nat.one_le_pow _ _ (by positivity)) h4)
   have hσJ : ∀ x : J, ((J.normalizerMonoidHom ⟨σ, hσN⟩ x : J) : X) = σ * x * σ⁻¹ := fun x =>
-    Sec4.normalizerMonoidHom_apply_coe hσN x
+    StandardType.GGRootNorm.coe_normalizerMonoidHom hσN x
   have hfixσ : ∀ x : J, (x : X) * σ = σ * x → psuField hU τ (χ x) = χ x := by
     intro x hx
     rw [← hχ]
@@ -130,7 +130,7 @@ theorem kf148FieldTopTwistROddU_holds : Ronan148V.KF148FieldTopTwistROddU := by
     have : zJ = 1 := χ.injective (h.trans (map_one χ).symm)
     exact congrArg Subtype.val this
   have hodd' : ¬ 2 ∣ Nat.card (Subgroup.centralizer ({χ zJ} : Set (unitaryPSU hU 3))) := by
-    rw [← CFSG.RankThree.PartTwo.map_centralizer_singleton χ zJ,
+    rw [← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv χ zJ,
       Subgroup.card_map_of_injective χ.injective]
     have hcard : Nat.card (Subgroup.centralizer ({zJ} : Set J)) =
         Nat.card ↥(J ⊓ Subgroup.centralizer ({z} : Set X)) := by

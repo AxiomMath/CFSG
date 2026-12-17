@@ -9,18 +9,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 open Subgroup
 open scoped commutatorElement
 
-private theorem isPGroup_three_of_pow_three {G : Type*} [Group G] {H : Subgroup G}
-    (hexp : ∀ x ∈ H, x ^ 3 = 1) : IsPGroup 3 ↥H := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [IsPGroup.iff_orderOf]
-  intro x
-  have hx : ((x : H) : G) ^ 3 = 1 := hexp (x : G) x.2
-  have hx' : x ^ 3 = 1 := Subtype.ext (by simpa using hx)
-  have hdvd : orderOf x ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hx'
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
-  · exact ⟨0, by rw [h1, pow_zero]⟩
-  · exact ⟨1, by rw [h3, pow_one]⟩
-
 private theorem isMulCommutative_sup_of_le_centralizer {G : Type*} [Group G] {A B : Subgroup G}
     (hAB : A ≤ Subgroup.centralizer (B : Set G)) (hA : IsMulCommutative ↥A)
     (hB : IsMulCommutative ↥B) : IsMulCommutative ↥(A ⊔ B) := by
@@ -62,13 +50,13 @@ theorem three_le_pRank_of_exponent_three {K : Type*} [Group K] [Finite K] {Q : S
       _ ≤ Nat.card Z * Z.relIndex Q :=
           Nat.mul_le_mul (Nat.one_le_iff_ne_zero.mpr (Nat.card_pos.ne')) hZrI
   have hZpow : ∃ j, Nat.card Z = 3 ^ j :=
-    (isPGroup_three_of_pow_three (fun z hz => hexp z (hZle hz))).exists_card_eq
+    (isPGroup_of_pow (fun z hz => hexp z (hZle hz))).exists_card_eq
   have : Nontrivial ↥Q :=
     (Subgroup.nontrivial_iff_ne_bot Q).mpr (fun hbot => by
       rw [hbot, Subgroup.card_bot] at hQ27
       omega)
   have : Nontrivial (Subgroup.center ↥Q) :=
-    (isPGroup_three_of_pow_three hexp).center_nontrivial
+    (isPGroup_of_pow hexp).center_nontrivial
   have hcenter_map : (Subgroup.center ↥Q).map Q.subtype = Z := by
     ext x
     constructor
@@ -111,7 +99,7 @@ theorem three_le_pRank_of_exponent_three {K : Type*} [Group K] [Finite K] {Q : S
   have conclude : ∀ E : Subgroup K, E ≤ Q → IsMulCommutative ↥E →
       (∀ x ∈ E, x ^ 3 = 1) → 27 ≤ Nat.card E → 3 ≤ CFSG.Open.pRank 3 Q := by
     intro E hEQ hEcomm hEexp hEcard
-    obtain ⟨k, hk⟩ := (isPGroup_three_of_pow_three hEexp).exists_card_eq
+    obtain ⟨k, hk⟩ := (isPGroup_of_pow hEexp).exists_card_eq
     have hk3 : 3 ≤ k := by
       have hpowle : 3 ^ 3 ≤ 3 ^ k := by
         rw [← hk]
@@ -138,7 +126,7 @@ theorem three_le_pRank_of_exponent_three {K : Type*} [Group K] [Finite K] {Q : S
   ·
     have hE1lt : Nat.card E₁ < 27 := lt_of_not_ge hbig
     obtain ⟨a, ha⟩ :=
-      (isPGroup_three_of_pow_three (fun y hy => hexp y (hE1le hy))).exists_card_eq
+      (isPGroup_of_pow (fun y hy => hexp y (hE1le hy))).exists_card_eq
     have ha2 : 2 ≤ a := by
       have hlt : 3 ^ 1 < 3 ^ a := by
         calc 3 ^ 1 = 3 := by norm_num
@@ -230,7 +218,7 @@ theorem three_le_pRank_of_exponent_three {K : Type*} [Group K] [Finite K] {Q : S
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
       exact hsup_le
     obtain ⟨b, hb⟩ :=
-      (isPGroup_three_of_pow_three (fun y hy => hexp y (hEle hy))).exists_card_eq
+      (isPGroup_of_pow (fun y hy => hexp y (hEle hy))).exists_card_eq
     have hE27 : 27 ≤ Nat.card E := by
       have hlt : 3 ^ 2 < 3 ^ b := by
         calc 3 ^ 2 = Nat.card E₁ := by rw [hE1eq9]; norm_num

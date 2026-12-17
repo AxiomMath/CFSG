@@ -1,36 +1,14 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.Helpers
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.OddStandard.AltStdSec.SwapPartner
 
 open Subgroup
-
-private theorem zpow_eq_one_or_self' {G : Type*} [Group G] {a : G} (ha : a ^ 2 = 1) (k : ℤ) :
-    a ^ k = 1 ∨ a ^ k = a := by
-  have hsq : a * a = 1 := by rw [← pow_two]; exact ha
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  have hpow : a ^ k = a ^ (k % 2) := by
-    conv_lhs => rw [hk]
-    rw [zpow_add, zpow_mul, zpow_two, hsq, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hpow, h, zpow_zero]
-  · right
-    rw [hpow, h, zpow_one]
-
-private theorem isMulCommutative_of_card_le_three {H : Type*} [Group H] [Finite H]
-    (hcard : Nat.card H ≤ 3) : IsMulCommutative H := by
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  interval_cases hc : Nat.card H
-  · have : Subsingleton H := Finite.card_le_one_iff_subsingleton.mp (by omega)
-    exact isMulCommutative_iff.mpr fun a b => Subsingleton.elim _ _
-  · have : IsCyclic H := isCyclic_of_prime_card (p := 2) hc
-    infer_instance
-  · have : IsCyclic H := isCyclic_of_prime_card (p := 3) hc
-    infer_instance
 
 theorem four_le_card_inf_centralizer_of_mem {G : Type*} [Group G] [Finite G] {L : Subgroup G}
     (hL : IsSimpleGroup ↥L) (hnab : ∃ x y : L, x * y ≠ y * x) {a : G} (haL : a ∈ L)
@@ -52,7 +30,7 @@ theorem four_le_card_inf_centralizer_of_mem {G : Type*} [Group G] [Finite G] {L 
         rw [ha1]
         exact Subgroup.mem_centralizer_singleton_iff.mpr (by simp)
     have hLcomm : IsMulCommutative ↥L := by
-      apply isMulCommutative_of_card_le_three
+      apply LocalAnalysis.GLTheoremB.MovingAround.Claims139b.isMulCommutative_of_card_le_three
       have h := hgoal
       rw [hCL] at h
       omega
@@ -129,7 +107,7 @@ theorem four_le_card_inf_centralizer_of_mem {G : Type*} [Group G] [Finite G] {L 
       exact hzg_memC
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hzg_zpow
     have hzga : zg = a := by
-      rcases zpow_eq_one_or_self' ha k with h | h
+      rcases zpow_sq_eq ha k with h | h
       · exact absurd (hk ▸ h) hzg_ne
       · exact hk ▸ h
     have hzP_eq : zP = (⟨a', ha'P⟩ : ↥(P : Subgroup ↥L)) := by

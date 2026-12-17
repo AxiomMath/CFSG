@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11c.Sec66PSU
 public import CFSG.RankThree.PartOne.CTP.StdCenter
 public import CFSG.RankThree.PartOne.S12.AmbientTransport
 public import CFSG.RankThree.PartOne.S12.Equivariance
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -45,16 +46,6 @@ theorem exists_descent {f : ℕ} {F : Type} [Field F] (hF : UnitaryFieldData 2 f
       Nat.prime_five (by norm_num) (by norm_num) a₀ hord σ rfl hσord
   exact ⟨σ, primeFormConjHom hF ((1 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) M, hσord,
     hMconj⟩
-
-theorem even_of_five_dvd {f : ℕ} (h : 5 ∣ 2 ^ f + 1) : Even f := by
-  have h4 : 2 ^ f % 5 = 4 := by omega
-  have hmod : 2 ^ f % 5 = 2 ^ (f % 4) % 5 := by
-    conv_lhs => rw [← Nat.div_add_mod f 4, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have h2 : f % 4 = 2 := by
-    have hlt : f % 4 < 4 := Nat.mod_lt _ (by norm_num)
-    interval_cases hr : f % 4 <;> simp_all
-  exact ⟨f / 2, by omega⟩
 
 section SU
 
@@ -114,7 +105,7 @@ theorem exists_preStd [Finite G]
   have hQe : Even (5 * f₀) := hfe.mul_left 5
   have hZ : Subgroup.center I = ⊥ := psuThree_center_trivial hGA hQe hperf hmodel
   have hIm : StatedClassicalModel I .PSU 3 2 (5 * f₀) :=
-    statedClassicalModel_of_equiv
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
   obtain ⟨F, _, _, hF, -, hq, ⟨eI⟩⟩ := psu_prime_form_model hIm
   have hgcd : Nat.gcd 3 (2 ^ (5 * f₀) + 1) = 1 := coprime_three_two_pow_add_one hQe

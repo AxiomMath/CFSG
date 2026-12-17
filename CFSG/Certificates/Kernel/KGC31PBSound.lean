@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.KGC31PB
 public import CFSG.Certificates.Kernel.KGC31PSound
 public import CFSG.Certificates.Kernel.SporSch.ChainKElem
 public import CFSG.Quasithin.Vol2.KGFactC31CosetCheck
+import CFSG.Init.Data.List.Basic
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -34,7 +38,7 @@ theorem ap_compT {P Q : Table} {i : Nat} (hi : i < n) : ap (compT n P Q) i = ap 
 theorem commAll_tabP {gs : List Nat} (hg : ∀ g ∈ gs, PP n w g) {e : Nat} (he : PP n w e) :
     commAll n (gs.map (tabP n w)) (tabP n w e) = pcommAll n w gs e := by
   rw [commAll, pcommAll]
-  exact all_map_congr fun g hgg => commT_tabP he (hg g hgg)
+  exact all_mapL fun g hgg => commT_tabP he (hg g hgg)
 
 theorem masksOK_tabP (hsz : szOK n w = true) {bs : List Nat} (hb : ∀ b ∈ bs, PP n w b) {g : Nat}
     (hg : PP n w g) (masks : List Nat) :
@@ -51,7 +55,7 @@ theorem masksOK_tabP (hsz : szOK n w = true) {bs : List Nat} (hb : ∀ b ∈ bs,
 theorem blocksOK_tabP {bl : List (List Nat)} (hbl : ∀ B ∈ bl, ∀ p ∈ B, p < n) {g : Nat}
     (hg : PP n w g) : blocksOK bl (tabP n w g) = pblocksOK w bl g := by
   rw [blocksOK, pblocksOK]
-  refine all_congr' fun B hB => any_congr' fun B' _ => all_congr' fun p hp => ?_
+  refine all_congr' fun B hB => KTabPack.any_congr_mem fun B' _ => all_congr' fun p hp => ?_
   rw [ap_tabP' hg (hbl B hB p hp)]
 
 theorem fixesBlocks_tabP {bl : List (List Nat)} (hbl : ∀ B ∈ bl, ∀ p ∈ B, p < n) {g : Nat}
@@ -61,7 +65,7 @@ theorem fixesBlocks_tabP {bl : List (List Nat)} (hbl : ∀ B ∈ bl, ∀ p ∈ B
   rw [ap_tabP' hg (hbl B hB p hp)]
 
 theorem compEq_eq (T b u : Table) : compEq n T b u = tblEq n (compT n T b) (compT n u T) := by
-  rw [compEq, tblEq, Bool.eq_iff_iff, allIn_eq_true, allIn_eq_true]
+  rw [compEq, tblEq, Bool.eq_iff_iff, PK.mth_allIn_iff, PK.mth_allIn_iff]
   refine forall_congr' fun i => forall_congr' fun _ => forall_congr' fun hi => ?_
   rw [ap_compT hi, ap_compT hi]
 
@@ -78,7 +82,7 @@ theorem normAll_tabP (hsz : szOK n w = true) {bs : List Nat} (hb : ∀ b ∈ bs,
   rw [normAll, pnormAll]
   simp only
   rw [spanTabs_tabP hsz hb]
-  refine all_map_congr fun b hbb => any_map_congr fun u hu => ?_
+  refine all_mapL fun b hbb => any_mapL fun u hu => ?_
   have hu' := PP_pspan hsz hb u hu
   rw [compEq_eq, compT_tabP' hT (hb b hbb), compT_tabP' hu' hT,
     tblEq_tabP (hT.pc (hb b hbb)) (hu'.pc hT), beq_comm_conj hT (hb b hbb) hu']
@@ -187,7 +191,7 @@ theorem levelTables_eq (hQ : ChainK n w gens words bv PS PSI LR TR TRI kS BP NS 
   refine List.map_congr_left fun a ha => ?_
   simp only [Function.comp_apply]
   exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img
-    (imageList_of_prep ((chainK_agree hQ hi).2 a (List.mem_range.1 ha)).1)
+    (SporSch.MOC.imageList_of_prep ((chainK_agree hQ hi).2 a (List.mem_range.1 ha)).1)
 
 end Chain
 

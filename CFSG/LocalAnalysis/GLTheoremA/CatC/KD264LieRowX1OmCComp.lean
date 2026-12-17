@@ -21,24 +21,6 @@ open scoped commutatorElement
 
 section Quasi
 
-theorem isQuasisimple_of_simple_nonabelian {G : Type*} [Group G] [IsSimpleGroup G]
-    (hna : ¬ ∀ x y : G, x * y = y * x) : CFSG.Open.IsQuasisimple G ∧ Subgroup.center G = ⊥ := by
-  have hZ : Subgroup.center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · exact h
-    · exact (hna fun x y => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)).elim
-  have hperf : commutator G = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · refine (hna fun x y => ?_).elim
-      have h1 : ⁅x, y⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-      rwa [commutatorElement_eq_one_iff_mul_comm] at h1
-    · exact h
-  have e : G ⧸ Subgroup.center G ≃* G :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact ⟨⟨hperf, e.isSimpleGroup⟩, hZ⟩
-
 end Quasi
 
 section Comp
@@ -81,7 +63,7 @@ theorem exists_component (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {lJ lI
     intro x y
     apply e.symm.injective
     rw [map_mul, map_mul, h]
-  obtain ⟨hqs, hZ⟩ := isQuasisimple_of_simple_nonabelian hna
+  obtain ⟨hqs, hZ⟩ := KD4.isQuasisimple_of_simple_nonabelian hna
   have hperp : ∀ q ∈ lI, ∀ p ∈ lJ, PairPerp Q p q :=
     fun q hq p hp => (List.pairwise_append.1 hl.perp).2.2 p hp q hq
   refine ⟨⁅fixW Q (Wspan lI), fixW Q (Wspan lI)⁆, ?_, ?_, hqs, ?_⟩

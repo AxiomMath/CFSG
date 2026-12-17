@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43EData
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.Quasithin.H13.U43
 open CFSG.Quasithin CFSG.Open CFSG.Quasithin.H13.A5.Orth CFSG.Quasithin.H13.A6
 
 variable {G : Type} [Group G]
-
-theorem comm_of_form {K : Type} [Group K] {x y : K} (h : x⁻¹ * y⁻¹ * x * y = 1) :
-    x * y = y * x := by
-  have h1 : y⁻¹ * x * y = x := by
-    have := congrArg (x * ·) h
-    simpa [mul_assoc] using this
-  calc x * y = y * (y⁻¹ * x * y) := by group
-    _ = y * x := by rw [h1]
 
 theorem zK_ne_one {z : G} (h : Hyp z) : zK z ≠ 1 := by
   intro e

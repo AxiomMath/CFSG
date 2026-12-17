@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.ASVolI.K43K
 public import CFSG.Certificates.Kernel.HMathieu.OrbSound
 public import CFSG.Certificates.Kernel.MathieuAut.ColsKSound
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.KS.ASVolI
 
 open CFSG.ASVolI.K43Data CFSG.KC.HMathieu CFSG.KS.MathieuAut CFSG.Quasithin.H.Mathieu
   CFSG.Monster.Code
-
-theorem k43_push_lt {α : Type} [Inhabited α] {a : Array α} {x : α} {i : ℕ} (h : i < a.size) :
-    (a.push x)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push x) i (by simp; omega), Array.getElem_push_lt h, getElem!_pos a i h]
-
-theorem k43_push_eq {α : Type} [Inhabited α] {a : Array α} {x : α} : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
 
 theorem k43_getD_map {α β : Type} [Inhabited α] (f : α → β) {l : List α} {g : ℕ} (d : β)
     (hg : g < l.length) : (l.map f).getD g d = f l[g]! := by
@@ -134,7 +129,7 @@ theorem kinv_inner {x0 y h : ℕ} :
           exact ⟨d1, d2, d3⟩
         · have e : i = s.1.size := by omega
           subst e
-          rw [k43_push_eq, k43_push_lt hh, hy]
+          rw [BfsReplay.push_eq, k43_push_lt hh, hy]
           exact ⟨hh, hg, rfl⟩
       · intro k
         rw [KT.mem_ins, Bool.or_eq_true, beq_iff_eq, I.mem, Array.toList_push, List.map_append,

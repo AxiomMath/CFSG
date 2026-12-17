@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi22CoverDefs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -11,16 +12,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type*} [Group G]
-
-theorem comm_mul_central_left {a b k : G} (hk : ∀ g, k * g = g * k) : ⁅a * k, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul,
-    (commutatorElement_eq_one_iff_mul_comm (g₁ := k) (g₂ := b)).2 (hk b)]
-  simp
-
-theorem comm_mul_central_right {a b k : G} (hk : ∀ g, k * g = g * k) : ⁅a, b * k⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj,
-    (commutatorElement_eq_one_iff_mul_comm (g₁ := a) (g₂ := k)).2 (hk a).symm]
-  simp
 
 theorem comm_pow_right_of_central {a b : G} (h : ∀ g, ⁅a, b⁆ * g = g * ⁅a, b⁆) (n : ℕ) :
     ⁅a, b ^ n⁆ = ⁅a, b⁆ ^ n :=
@@ -44,7 +35,7 @@ theorem comm_eq_one_of_sign {c b d e k₁ k₂ : G}
   have hcen : d * ⁅c, b⁆ * d⁻¹ = ⁅c, b⁆ := by rw [← hu d, mul_inv_cancel_right]
   rw [hcen] at key
   have h3 : ⁅c * k₂, b * (b * (e * k₁))⁆ = ⁅c, b * b⁆ := by
-    rw [comm_mul_central_left hk₂, ← mul_assoc b b, ← mul_assoc (b * b), comm_mul_central_right hk₁,
+    rw [Dickson.BMRows.M13Normal.commutator_mul_central_left hk₂, ← mul_assoc b b, ← mul_assoc (b * b), commutatorElement_mul_central_right hk₁,
       commutatorElement_mul_right_eq_mul_conj,
       (commutatorElement_eq_one_iff_mul_comm (g₁ := c) (g₂ := e)).2 hce]
     simp [mul_assoc]
@@ -86,7 +77,7 @@ theorem comm_eq_one_of_cross {a b d e e' k k' : G}
   have key := conjugate_commutatorElement a b d
   rw [h1, h2] at key
   have hcen : d * ⁅a, b⁆ * d⁻¹ = ⁅a, b⁆ := by rw [← hu d, mul_inv_cancel_right]
-  rw [hcen, comm_mul_central_left hk, comm_mul_central_right hk'] at key
+  rw [hcen, Dickson.BMRows.M13Normal.commutator_mul_central_left hk, commutatorElement_mul_central_right hk'] at key
   have h3 : ⁅a * a * e, b * e'⁆ = ⁅a * a, b⁆ := by
     have h4 : ⁅e, b * e'⁆ = 1 := (Commute.mul_right hbe.symm hee).commutator_eq
     have h5 : ⁅a * a, e'⁆ = 1 := (Commute.mul_left hae' hae').commutator_eq
@@ -133,10 +124,6 @@ theorem comm_two_letter {x y z : G} (hz : ⁅x, y⁆ = z) (hxz : Commute x z) (h
 
 theorem mul_swap_central {a d k : G} (hk : ∀ g, k * g = g * k) : a * d * k = a * k * d := by
   rw [mul_assoc, ← hk d, ← mul_assoc]
-
-theorem comm_mul_commute_right {a b e : G} (h : Commute a e) : ⁅a, b * e⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj, h.commutator_eq]
-  simp
 
 end Helpers
 
@@ -499,7 +486,7 @@ theorem fi22_cover_struct {L S : Type*} [Group L] [Group S] (π : L →* S)
     norm_num at this ⊢
     exact this
   have key1 := conjugate_commutatorElement P₀ Q₀ N
-  rw [← hc_def, hNc, e1, e2, comm_mul_central_left (hKc ka hkaK), comm_mul_commute_right hAE,
+  rw [← hc_def, hNc, e1, e2, Dickson.BMRows.M13Normal.commutator_mul_central_left (hKc ka hkaK), commutatorElement_mul_of_commute hAE,
     hcomm1, hfour hz13] at key1
   have hz1eq : ⁅P₁, Q₁⁆ = c * ω ^ r := key1.symm
   obtain ⟨kc, hkcK, hkc⟩ := liftrel (u := N * P₁) (v := Q₂ * N)
@@ -522,8 +509,8 @@ theorem fi22_cover_struct {L S : Type*} [Group L] [Group S] (π : L →* S)
   have hNz1 : N * ⁅P₁, Q₁⁆ * N⁻¹ = c * ω ^ r * ω ^ r := by
     rw [hz1eq, show N * (c * ω ^ r) * N⁻¹ = (N * c * N⁻¹) * (N * ω ^ r * N⁻¹) by group, hNc,
       ← hωr N, mul_inv_cancel_right]
-  rw [e3, e4, comm_mul_central_left (hKc kc hkcK) ,
-    comm_mul_central_right (hKc kd hkdK), hcomm2, hfour hz23, hNz1] at key2
+  rw [e3, e4, Dickson.BMRows.M13Normal.commutator_mul_central_left (hKc kc hkcK) ,
+    commutatorElement_mul_central_right (hKc kd hkdK), hcomm2, hfour hz23, hNz1] at key2
   have hz2eq : ⁅P₂, Q₂⁆ = c * ω ^ (2 * r) := by
     rw [← key2, mul_assoc, ← pow_add, two_mul]
   refine ⟨P₀, P₁, P₂, Q₀, Q₁, Q₂, c, ω, N, r, hωK, hω1, ?_⟩

@@ -9,6 +9,9 @@ import CFSG.HardMathSupport.Timmesfeld.Balance.Faithful
 import CFSG.HardMathSupport.Timmesfeld.Proving.MapGLAPPrimeCore
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_6_Normalizes
 import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.HardMathSupport.Timmesfeld.Balance.Basic
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -23,9 +26,6 @@ open scoped commutatorElement
     IsCatalogGroup (K ⧸ Subgroup.center K) → ∀ α : MulAut K, α ^ 3 = 1 →
       ⁅GLAPLayer 3 (MonoidHom.eqLocus α.toMonoidHom (MonoidHom.id K)),
         GLAPPrimeCoreOf 3 (MonoidHom.eqLocus α.toMonoidHom (MonoidHom.id K))⁆ = ⊥
-
-theorem h1Stmt_holds : CFSG.HardMathSupport.Timmesfeld.Balance.H1Stmt.{0} := fun φ hφ _ hp _ hQ =>
-  Proving.map_glaPPrimeCoreOf_centralizer_le φ hφ hp hQ
 
 theorem openIsKGroup_of_subgroup {Y : Type} [Group Y] (hK : CFSG.IsKGroup Y) (X : Subgroup Y) :
     CFSG.Open.IsKGroup ↥X :=
@@ -77,7 +77,7 @@ theorem caseA (hB : B3Quasi) {Y : Type} [Group Y] [Finite Y] (hK : CFSG.IsKGroup
   have hJC₁ : J ≤ C₁ := le_inf hJL hJC
   have hJ₁ : GLAPComponent 3 C₁ J := glaPComponent_of_le hp3 hJ hJC₁ inf_le_right
   have hOn : ∀ o ∈ GLAPPrimeCoreOf 3 C, conjSub o L = L := fun o ho =>
-    Balance.conjSub_eq_of_mem_gLAPPrimeCoreOf h1Stmt_holds hp3 hL hLp hx3 hxL ho
+    Balance.conjSub_eq_of_mem_gLAPPrimeCoreOf h1Stmt_zero hp3 hL hLp hx3 hxL ho
   let α : MulAut ↥L := Subgroup.normalizerMonoidHom L ⟨x, hxN⟩
   have hα : ∀ l : ↥L, ((α l : ↥L) : Y) = x * l * x⁻¹ := fun l => rfl
   have hα3 : α ^ 3 = 1 := by
@@ -169,7 +169,7 @@ theorem b3Cent_of_quasisimple_of_i183 (i183 : CFSG.HardMathSupport.Solomon.Uniqu
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx3, one_zpow]
     have hJ' : GLAPComponent 3 (⊤ ⊓ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup Y) : Set Y)) J := by
-      rw [top_inf_eq, Balance.centralizer_zpowers_eq_singleton]
+      rw [top_inf_eq, centralizer_zpowers_om]
       exact hJ
     obtain ⟨𝒞, h1, h2, h3, h4⟩ := i183 Y ⊤ (openIsKGroup_of_subgroup hK ⊤) 3 hp3
       (Subgroup.zpowers x) le_top hE J hJ'
@@ -225,3 +225,28 @@ theorem b3Cent_of_quasisimple_of_i183 (i183 : CFSG.HardMathSupport.Solomon.Uniqu
     (sSup_le fun J hJ g hg => Subgroup.mem_centralizer_iff.2 fun o ho => key J hJ g hg o ho)
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop126b.primeCore_sub_eq_bot {p : ℕ} (hp : p.Prime) {Y : Type} [Group Y]
+    [Finite Y] (hO : GLAPPrimeCore p Y = ⊥) {J : Subgroup Y} (hJ : IsSubnormal J ⊤) :
+    GLAPPrimeCore p ↥J = ⊥ := by
+  have htop : GLAPPrimeCore p ↥(⊤ : Subgroup Y) = ⊥ := by
+    have h := CFSG.HardMathSupport.Timmesfeld.Balance.map_gLAPPrimeCore_mulEquiv p
+      (Subgroup.topEquiv (G := Y))
+    rw [hO] at h
+    exact (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.topEquiv (G := Y)).injective).1 h
+  have hGtop : GLAPPrimeCoreOf p (⊤ : Subgroup Y) = ⊥ := by
+    unfold GLAPPrimeCoreOf
+    rw [htop, Subgroup.map_bot]
+  have hGJ : GLAPPrimeCoreOf p J = ⊥ := by
+    rw [← glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hJ, hGtop, inf_bot_eq]
+  unfold GLAPPrimeCoreOf at hGJ
+  exact (Subgroup.map_eq_bot_iff_of_injective _ J.subtype_injective).1 hGJ
+
+end CFSG.LocalAnalysis.GLTheoremA

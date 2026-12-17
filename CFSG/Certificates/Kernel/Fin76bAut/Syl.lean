@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Fin76bAut.Pos
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8E615Def
 import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -26,14 +27,14 @@ theorem ptK_pos {G T PL POS SRT SRI : ℕ → ℕ} {k cnt i : ℕ}
   have h1 := allN_iff.1 hp j hj
   rw [strictB_eq] at h1
   simp only [Bool.and_eq_true] at h1
-  exact ⟨_, Nat.le_of_ble_eq_true h1.1, beq_t.1 h1.2.1⟩
+  exact ⟨_, Nat.le_of_ble_eq_true h1.1, beq_eq_true.1 h1.2.1⟩
 
 theorem eSylHdK_spec {cnt kS cntS : ℕ} {T SP ST SPL : ℕ → ℕ}
     (h : eSylHdK cnt T SP kS cntS ST SPL = true) : (∀ j < kS, SP j < cnt) ∧ ST 0 = eId := by
   unfold eSylHdK penumHdK at h
   simp only [bAnd_eq, Bool.and_eq_true, allN_iff] at h
   obtain ⟨hsp, -, -, h0, -⟩ := h
-  exact ⟨fun j hj => Nat.le_of_ble_eq_true (hsp j hj), beq_t.1 h0⟩
+  exact ⟨fun j hj => Nat.le_of_ble_eq_true (hsp j hj), beq_eq_true.1 h0⟩
 
 section Syl
 

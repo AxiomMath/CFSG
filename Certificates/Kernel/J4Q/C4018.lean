@@ -10,6 +10,8 @@ public import CFSG.Sporadic.J4.QTOutActNative
 import Certificates.Kernel.J4Q.AllN
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.J4Q.QTBase
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.J4Q.RepQT2B
 
 public section
 
@@ -18,8 +20,6 @@ set_option maxRecDepth 400000
 namespace CertificateChecks.KernelJ4Q
 
 open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.Sporadic.J4.QT
-
-theorem orB_false (b : Bool) : orB false b = b := rfl
 
 @[expose] noncomputable def mkAll (l : List Nat) (f : Nat → Bool) : Bool :=
   List.rec (motive := fun _ => Bool) true (fun x _ ih => andB (f x) ih) l
@@ -161,7 +161,7 @@ theorem c4018 : (orbits.length = 2 ∧ (orbits.getD 0 (0, [], [])).1 = 1 ∧
   obtain ⟨m1, m3⟩ := andB_true h
   have c1 := close1_chk
   have c2 := close2_chk
-  rw [mkStrictB_eq] at c1 c2 dis
+  rw [KC.J4NPV.vj_strictB_eq] at c1 c2 dis
   obtain ⟨t23, tlen⟩ := of_decide_eq_true tp23_chk
   refine ⟨of_decide_eq_true orbits_chk, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     of_decide_eq_true hWord_chk, ?_⟩
@@ -204,11 +204,11 @@ theorem c4018 : (orbits.length = 2 ∧ (orbits.getD 0 (0, [], [])).1 = 1 ∧
     have h := mkAllI_spec kinvv_chk c (mkKINV_length ▸ hc')
     rw [Nat.zero_add, Bool.and_eq_true, beq_iff_eq] at h
     rw [kinv_getD hc', kcomb_eq, getN_zero_eq]
-    exact ⟨h.1, by simpa using mkLt h.2⟩
+    exact ⟨h.1, by simpa using CFSG.lt_of_blt h.2⟩
   · intro s hs hs0 w hw hsurv
     have h := SVC.all s hs
     unfold mkSV at h
-    rw [nbeq_false hs0, orB_false, mkStrictB_eq] at h
+    rw [KC.SlpM.chk_beq_false hs0, KernelJ4M2.orB_false, KC.J4NPV.vj_strictB_eq] at h
     rw [o1_eq] at hw
     have h2 := mkAll_spec h w hw
     rw [← surv_eq, hsurv] at h2

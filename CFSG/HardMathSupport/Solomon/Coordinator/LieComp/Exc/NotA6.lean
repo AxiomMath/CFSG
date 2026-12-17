@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ExcPlaneModel
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 public import CFSG.Yardstones.Md42047359a2a.Definitions
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,22 +13,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
 open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
   CFSG.ComponentClassification.CatLeafProof
-
-theorem not_pow_four_dvd_360 {p : ℕ} (hp : p.Prime) : ¬ p ^ 4 ∣ 360 := by
-  intro h
-  have hle : p ^ 4 ≤ 360 := Nat.le_of_dvd (by norm_num) h
-  have hp4 : p ≤ 4 := by
-    by_contra hlt
-    push Not at hlt
-    have : 5 ^ 4 ≤ p ^ 4 := Nat.pow_le_pow_left hlt 4
-    omega
-  have h2 := hp.two_le
-  interval_cases p
-  · revert h
-    decide
-  · revert h
-    decide
-  · exact absurd hp (by norm_num)
 
 
 theorem isEmpty_alt6_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {p f : ℕ}
@@ -57,7 +42,7 @@ theorem chevalleyModel_cat_twistedE6 {q : PrimePower} (hv : (LieTypeIndex.twiste
   rw [PrimePower.card_def] at hK
   obtain ⟨σ, hσ, -⟩ := finite_graph_field_parameter_fields TwistTag.E6 q.prime_p q.exponent_pos K hK
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
     rw [PrimePower.card_def]
     exact hσ'' x
@@ -149,5 +134,31 @@ theorem isEmpty_cat_alt6 (idx : ValidLieTypeIndex)
   | _ => simp [lieFamily] at hfam
 
 end Cat
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.Open
+open CFSG.Blueprint
+open CFSG.ComponentClassification.CatLeaf
+open CFSG.ComponentClassification.CatLeafProof
+set_option linter.unusedSectionVars false
+
+public theorem isEmpty_alt6_of_lieModel_n {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
+    (h : LieModel G t n p f) (hlarge : 4 ≤ lieSylowExponent t n * f) :
+    IsEmpty (G ≃* alternatingGroup (Fin 6)) := by
+  refine ⟨fun e => ?_⟩
+  obtain ⟨-, -, hfac⟩ := lieOrderFormulasInput G t n p f h.admissible h
+  have hp : p.Prime := h.admissible.1
+  have hcard : Nat.card G = 360 := by
+    rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
+      Fintype.card_fin]
+    decide
+  rw [hcard] at hfac
+  have hdvd : p ^ ((360 : ℕ).factorization p) ∣ 360 := Nat.ordProj_dvd 360 p
+  rw [hfac] at hdvd
+  exact not_pow_four_dvd_360 hp ((pow_dvd_pow p hlarge).trans hdvd)
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

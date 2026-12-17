@@ -25,20 +25,7 @@ theorem sxc_exists_isIrr {Λ : Subgroup (MulAut Q)} {T : Subgroup Q} (hT : Λ �
   · exact Or.inl hJb
   · right
     by_contra hJL'
-    exact hmin J ⟨le_stabSub_of_forall_mem ((isInv_iff Λ J).1 hJ), hJb⟩ (lt_of_le_of_ne hJL hJL')
-
-omit [Finite Q] in
-theorem sxc_smul_eq_iff {a : MulAut Q} {L : Subgroup Q} : a • L = L ↔ a ∈ stabSub L := by
-  constructor
-  · intro h u
-    have e : a u ∈ a • L ↔ u ∈ L := by
-      rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-      simp
-    rwa [h] at e
-  · intro h
-    ext x
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-    simpa using (h (a⁻¹ • x)).symm
+    exact hmin J ⟨RonanD34.leStab_of_inv ((isInv_iff Λ J).1 hJ), hJb⟩ (lt_of_le_of_ne hJL hJL')
 
 theorem sxc_cliff_mod (hQ : ∀ q : Q, q ^ 2 = 1) {Λ A : Subgroup (MulAut Q)}
     (hAel : IsElemAbelian2 A) (hAΛ : ∀ a ∈ A, ∀ l ∈ Λ, a * l * a⁻¹ ∈ Λ) {τ : MulAut Q}
@@ -60,7 +47,7 @@ theorem sxc_cliff_mod (hQ : ∀ q : Q, q ^ 2 = 1) {Λ A : Subgroup (MulAut Q)}
   obtain ⟨L, -, hL, -, hHC⟩ := XMod.exists_isHomComp_of_isIrr hQ hN hp hL₀
   have hind : sSupIndep (Set.range fun t : ↥A => (t : MulAut Q) • L) :=
     XMod.sSupIndep_smul_of_isHomComp hN hL hHC
-  have hΛL : Λ ≤ stabSub L := le_stabSub_of_forall_mem ((isInv_iff Λ L).1 hL.1)
+  have hΛL : Λ ≤ stabSub L := RonanD34.leStab_of_inv ((isInv_iff Λ L).1 hL.1)
   have hLtop : L ≠ ⊤ := by
     intro h
     rcases hL.2.2 T₀ ((isInv_iff Λ T₀).2 fun x hx w hw => (hT₀Λ hx w).2 hw) bot_le

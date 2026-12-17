@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -21,16 +22,6 @@ variable {G : Type*} [Group G]
     change (t : G) * (a * b) * (t : G)⁻¹ = (t * a * (t : G)⁻¹) * (t * b * (t : G)⁻¹)
     group)
   smul_one t := Subtype.ext (by change (t : G) * 1 * (t : G)⁻¹ = 1; group)
-
-theorem le_normalizer_of_forall_conj_mem {E S : Subgroup G}
-    (h : ∀ e ∈ E, ∀ s ∈ S, e * s * e⁻¹ ∈ S) : E ≤ Subgroup.normalizer (S : Set G) := by
-  intro e he
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨h e he s, fun hs => ?_⟩
-  have h1 := h e⁻¹ (E.inv_mem he) _ hs
-  have h2 : e⁻¹ * (e * s * e⁻¹) * e⁻¹⁻¹ = s := by group
-  rwa [h2] at h1
 
 theorem normal_subgroupOf_of_le_centralizer {Q M : Subgroup G}
     (hQ : Q ≤ Subgroup.centralizer (M : Set G)) : (Q.subgroupOf M).Normal := by
@@ -158,7 +149,7 @@ theorem exists_ne_one_fixing_coset {p : ℕ} [Fact p.Prime] {A Q E : Subgroup G}
   have htop : (⊤ : Subgroup (A ⧸ Q.subgroupOf A)) = ⊥ := by
     rw [← hgen]
     exact iSup₂_eq_bot.mpr hbot
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨a, haA, haQ⟩ := exists_mem_notMem_of_lt hlt
   have h1 := Subgroup.mem_top (QuotientGroup.mk (⟨a, haA⟩ : A) : A ⧸ Q.subgroupOf A)
   rw [htop, Subgroup.mem_bot, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
   exact haQ h1
@@ -235,7 +226,7 @@ theorem exists_involution_central_mod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     refine lt_of_le_of_ne hQZ fun hQZeq => ?_
     have hQMn := normal_subgroupOf_of_le_centralizer hQcent
     have hV2 : IsPGroup 2 (M ⧸ Q.subgroupOf M) := hM2.to_quotient _
-    obtain ⟨a, haM, haQ⟩ := IsConcreteLE.exists_of_lt hQlt
+    obtain ⟨a, haM, haQ⟩ := exists_mem_notMem_of_lt hQlt
     have : Nontrivial (M ⧸ Q.subgroupOf M) := ⟨⟨QuotientGroup.mk (⟨a, haM⟩ : M), 1, by
       rw [Ne, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
       exact haQ⟩⟩
@@ -261,7 +252,7 @@ theorem exists_involution_central_mod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using h1
   have hEZ : E ≤ Subgroup.normalizer (Z : Set G) := by
-    apply le_normalizer_of_forall_conj_mem
+    apply le_normalizer_of_forall_conj
     rintro e he a ⟨haM, ha⟩
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hEM he) a).mp haM, fun m hm => ?_⟩
     have hm' : e⁻¹ * m * e⁻¹⁻¹ ∈ M := (Subgroup.mem_normalizer_iff.mp (hEM (E.inv_mem he)) m).mp hm
@@ -293,7 +284,7 @@ theorem exists_involution_central_mod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     have h1 := (Subgroup.mem_normalizer_iff.mp (hEQ hyE) q).mp hq
     exact Q.mul_mem (Q.inv_mem hq) h1⟩
   have hEAy : E ≤ Subgroup.normalizer (Ay : Set G) := by
-    apply le_normalizer_of_forall_conj_mem
+    apply le_normalizer_of_forall_conj
     rintro e he b ⟨hbA, hb⟩
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hEA he) b).mp hbA, ?_⟩
     have hye : y = e * y * e⁻¹ := by rw [hEcomm e he y hyE, mul_inv_cancel_right]

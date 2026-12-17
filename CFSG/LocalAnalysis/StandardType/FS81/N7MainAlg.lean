@@ -20,17 +20,10 @@ open scoped Matrix
 @[expose] def nmSgn (A : Finset (Fin 8)) : Matrix (Fin 8) (Fin 8) (ZMod 3) :=
   Matrix.diagonal fun i => if i ∈ A then -1 else 1
 
-theorem IsSign.ne_zero {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) (i : Fin k) : s i ≠ 0 := by
-  rcases hs i with h | h <;> rw [h] <;> decide
-
 theorem IsSign.mul {k : ℕ} {s t : Fin k → ZMod 3} (hs : IsSign s) (ht : IsSign t) :
     IsSign fun j => s j * t j := by
   intro j
   rcases hs j with h | h <;> rcases ht j with h' | h' <;> simp only [h, h'] <;> decide
-
-theorem IsSign.mul_self {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) (i : Fin k) :
-    s i * s i = 1 := by
-  rcases hs i with h | h <;> rw [h] <;> decide
 
 private theorem nmh_diagonal_eq_spMat {k : ℕ} (d : Fin k → ZMod 3) :
     Matrix.diagonal d = spMat (1 : Equiv.Perm (Fin k)) d := by
@@ -43,19 +36,6 @@ private theorem nmh_diagonal_eq_spMat {k : ℕ} (d : Fin k → ZMod 3) :
 private theorem nmh_spMat_congr {k : ℕ} {σ τ : Equiv.Perm (Fin k)} {s t : Fin k → ZMod 3}
     (h1 : σ = τ) (h2 : s = t) : spMat σ s = spMat τ t := by
   rw [h1, h2]
-
-theorem nm_spMat_inj {k : ℕ} {σ τ : Equiv.Perm (Fin k)} {s t : Fin k → ZMod 3} (hs : IsSign s)
-    (_ht : IsSign t) (h : spMat σ s = spMat τ t) : σ = τ ∧ s = t := by
-  have hval : ∀ j, σ j = τ j ∧ t j = s j := by
-    intro j
-    have hentry := congrFun (congrFun h (σ j)) j
-    rw [spMat_apply, spMat_apply] at hentry
-    by_cases hστ : σ j = τ j
-    · simp [hστ] at hentry
-      exact ⟨hστ, hentry.symm⟩
-    · simp [hστ] at hentry
-      exact absurd hentry (IsSign.ne_zero hs j)
-  exact ⟨Equiv.ext fun j => (hval j).1, funext fun j => (hval j).2.symm⟩
 
 theorem nmFK_one : (1 : Matrix (Fin 8) (Fin 8) (ZMod 3)) ∈ nmFK :=
   ⟨1, fun _ => 1, fun _ => Or.inl rfl, by simp, spMat_one.symm⟩

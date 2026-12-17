@@ -49,7 +49,7 @@ theorem exists_index_two : ∃ X₀ : Subgroup ↥G, X₀.Normal ∧ X₀.index 
     have hN0 : Nat.card ↥N ≠ 0 := Nat.card_pos.ne'
     have hi0 : N.index ≠ 0 := Nat.card_pos.ne'
     have h3 := congrArg (fun n => n.factorization 2) h2
-    simp only [Nat.factorization_mul hN0 hi0, Finsupp.add_apply,
+    simp only [Nat.factorization_mul hN0 hi0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hidx, add_zero] at h3
     rw [h3]
   let SG : Sylow 2 ↥G := Sylow.ofCard S' hcardS'

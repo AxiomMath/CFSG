@@ -62,8 +62,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremTwoFixedDegree
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.HullNativeRecognition
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedField
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
-public import CFSG.Walter.J1
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+public import CFSG.Walter.J1.Local
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -81,11 +82,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem closure_pair_eq_zpowers_sup (u t : G) :
-    Subgroup.closure ({u, t} : Set G) = Subgroup.zpowers u ⊔ Subgroup.zpowers t := by
-  rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    ← Subgroup.zpowers_eq_closure]
-
 variable [Finite G]
 
 theorem distinguishedThreePointCentralization_of_minimalLocalFailure
@@ -97,7 +93,7 @@ theorem distinguishedThreePointCentralization_of_minimalLocalFailure
   intro X hXD hX3 htX x hx
   have hX :=
     RankOnePair.minimalLocalFailure_rank_one_pair_three_point_normalized_subgroup_centralization
-      h (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G) beta hbeta hrank t ht X
+      h (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G) beta hbeta hrank t ht X
       hXD htX hX3
   have hc : ⁅x, t⁆ ∈ ⁅X, Subgroup.zpowers t⁆ :=
     Subgroup.commutator_mem_commutator hx (Subgroup.mem_zpowers t)
@@ -118,7 +114,7 @@ theorem nonunitary_linear_degree_of_trivial_odd_core
       Nat.card (pointRightCosetSpace H) =
         Nat.card ({1} ∪ distinguishedRoots H z w : Set G) ^ 2 + 1 := by
   classical
-  have hcomm := properStrongEmbeddingCommutingImages_holds G
+  have hcomm := ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G
   have hR1 := smallerR1Full G
   have hrank : twoRank (pairPointStabilizer H beta) = 1 :=
     ((pairStabilizerRankOneTheorem_of_generation hgen.pairGenerationTheorem) H z h beta hbeta).1
@@ -187,7 +183,7 @@ theorem nonunitary_linear_degree_of_trivial_odd_core
   have hdvd := exact_two_power_point_index_dvd h hbeta hrank hwB hw hwz hesc
   rw [hdeg, Nat.add_sub_cancel] at hdvd
   have h3pt := distinguishedThreePointCentralization_of_minimalLocalFailure h hbeta hrank ht
-  have hV := closure_pair_eq_zpowers_sup w t
+  have hV := closure_pair_eq w t
   have : Nonempty (pointRightCosetSpace H) := ⟨rightCosetMk H 1⟩
   have hn1 : 1 ≤ Nat.card (pointRightCosetSpace H) := Nat.card_pos
   have hU' : Nat.card ↥(({1} : Set G) ∪ (involutionPointClass z ∩

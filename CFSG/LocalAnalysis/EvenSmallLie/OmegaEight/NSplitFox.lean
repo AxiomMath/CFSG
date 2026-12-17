@@ -57,7 +57,7 @@ theorem toVec_actEForm (ε : Eps) {i x : ℕ} (hi : i < 7) :
         genCode ε i 0 := Nat.mod_eq_of_lt hlt
     have e2 : (genCode ε i (x % 64) ^^^ genCode ε i 0).testBit 6 = false :=
       Nat.testBit_lt_two_pow hlt
-    rw [e1, e2, toVec_xor, ← hs 0 (by norm_num)]
+    rw [e1, e2, KC.O8.DickPf.dtoVec_xor, ← hs 0 (by norm_num)]
     simp [bz, show toVec 6 0 = 0 from toVec_zero 6]
 
 
@@ -87,13 +87,10 @@ theorem permIdx_eq (ε : Eps) {i g : ℕ} (hi : i < 7) (hg : g < mOf ε) :
     rw [vecBits_sFun ε hi, vecBits_toVec h1]
   rw [hv, ← heq, (gamFacts ε).2 _ hlt |>.2.2.1]
 
-theorem actMCode_eq (ε : Eps) (i y : ℕ) :
-    actMCode ε i y = foldOr (mOf ε) 7 fun g => actECode ε i (blkN 7 y (permIdx ε i g)) := rfl
-
 theorem unpack_actMCode (ε : Eps) {i : ℕ} (hi : i < 7) (y : ℕ) :
     unpackV (mOf ε) 7 (toVec (mOf ε * 7) (actMCode ε i y)) =
       indAct (rhoE ε) (alphaZ ε) (sGen ε ⟨i, hi⟩) (unpackV (mOf ε) 7 (toVec (mOf ε * 7) y)) := by
-  rw [actMCode_eq, toVec_foldOr (by norm_num) _ (fun g _ => actECode_lt ε hi (blkN_lt 7 _ _))]
+  rw [KC.O8Split.actM_eq, toVec_foldOr (by norm_num) _ (fun g _ => actECode_lt ε hi (blkN_lt 7 _ _))]
   ext g : 1
   show _ = rhoE ε (sGen ε ⟨i, hi⟩) (unpackV (mOf ε) 7 (toVec (mOf ε * 7) y)
     (alphaZ ε (sGen ε ⟨i, hi⟩)⁻¹ g))

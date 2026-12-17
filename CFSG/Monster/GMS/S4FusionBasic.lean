@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.GMS.S31Three
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -128,9 +130,9 @@ theorem fusion_cases (h : TwoClasses t z₀ b z u) {s : G}
       (Nat.card ↥(Subgroup.centralizer ({t} : Set G) ⊓ Subgroup.centralizer ({s} : Set G)) =
         tableVOrderZ ∧ ((IsConj z₀ s ∧ IsConj t (t * s)) ∨ (IsConj t s ∧ IsConj z₀ (t * s)))) := by
   obtain ⟨g, hg, hcase⟩ := h.tableV.cover s hs hs2 hst
-  have hcard := card_inf_centralizer_conj hg s
+  have hcard := ru_card_inf_centralizer_conj hg s
   have hconj : IsConj s (g * s * g⁻¹) := isConj_iff.mpr ⟨g, rfl⟩
-  have htt : t * t = 1 := mul_self_eq_one_of_orderOf h.orderOf_a
+  have htt : t * t = 1 := mul_self_of_orderOf_eq_two h.orderOf_a
   have hgts : g * (t * s) * g⁻¹ = t * (g * s * g⁻¹) := conj_mul_of_mem_centralizer hg s
   have hnot : IsConj z₀ s → ¬ IsConj t s := fun hz hts => h.not_isConj (hts.trans hz.symm)
   rcases hcase with e | e | e | e

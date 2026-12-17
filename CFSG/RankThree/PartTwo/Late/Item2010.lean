@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec18.Item181
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeInheritance
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -33,21 +34,6 @@ theorem eq_bot_of_normal_isPGroup_two [IsSimpleGroup G] (hnab : ∃ a b : G, a *
       have hb : b ∈ Subgroup.center G := h1 ▸ Subgroup.mem_top b
       exact (Subgroup.mem_center_iff.mp hb a)
 
-theorem ne_top_of_pCoreOf_ne_bot [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
-    {H : Subgroup G} (hH : CFSG.Open.pCoreOf 2 H ≠ ⊥) : H ≠ ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rintro rfl
-  apply hH
-  refine eq_bot_of_normal_isPGroup_two hnab ?_ (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 ⊤)
-  rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
-  exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 ⊤
-
-theorem normalizer_ne_top_of_isPGroup_two [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
-    {R : Subgroup G} (hR : IsPGroup 2 R) (hR1 : R ≠ ⊥) :
-    Subgroup.normalizer (R : Set G) ≠ ⊤ := by
-  intro htop
-  exact hR1 (eq_bot_of_normal_isPGroup_two hnab (Subgroup.normalizer_eq_top_iff.mp htop) hR)
-
 omit [Finite G] in
 theorem le_inSubgroup_pPrimeCore_of {p : ℕ} {Q X : Subgroup G}
     (hQ : Nat.Coprime p (Nat.card Q)) (hQX : Q ≤ X)
@@ -60,14 +46,6 @@ theorem le_inSubgroup_pPrimeCore_of {p : ℕ} {Q X : Subgroup G}
   have hle : Q.subgroupOf X ≤ CFSG.pPrimeCore p X := le_sSup ⟨hn, hc⟩
   intro x hx
   exact ⟨⟨x, hQX hx⟩, hle hx, rfl⟩
-
-omit [Finite G] in
-theorem le_normalizer_inSubgroup_pPrimeCore (p : ℕ) (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (inSubgroup (CFSG.pPrimeCore p) X : Set G) := by
-  have : (CFSG.pPrimeCore p X).Characteristic :=
-    Subgroup.characteristic_iff_map_eq.mpr fun φ => CFSG.pPrimeCore_map_iso p φ
-  exact Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
 
 theorem pCoreOf_inf_le_of_pPrimeCore_eq {X M : Subgroup G}
     (heq : inSubgroup (CFSG.pPrimeCore 3) X = inSubgroup (CFSG.pPrimeCore 3) (X ⊓ M)) :
@@ -115,7 +93,7 @@ theorem pCoreOf_ne_bot_of_mem_oTwoComponentsIn (hchar : CFSG.Assembly.IsCharTwoT
         have hx1 : e x = 1 := hx
         rw [show x = 1 from e.injective (by rw [hx1, map_one])]
         exact Subgroup.one_mem _)
-  have hcen := CFSG.RankThreeCoreUniqueness.Helpers.charTwo_twoLocal_internal_self_centralizing_core
+  have hcen := PreuniquenessRankFour.Helpers.charTwo_local_twoCore_selfcentralizing
     hchar X hX
   have hcharP : CFSG.IsCharacteristicP 2 X := by
     change Subgroup.centralizer (CFSG.pCore 2 X : Set X) ≤ CFSG.pCore 2 X
@@ -171,7 +149,7 @@ theorem rank3II_20_10_reduction (h181 : Item181_1) (hrem : Rem187)
   have hle := pCoreOf_le_pCoreOf_inf h18 hAH
   have hO : inSubgroup (CFSG.pPrimeCore 3) H ≠ inSubgroup (CFSG.pPrimeCore 3) (H ⊓ M) :=
     fun heq => hne (le_antisymm (pCoreOf_inf_le_of_pPrimeCore_eq heq) hle)
-  have hHtop := ne_top_of_pCoreOf_ne_bot hst.nonabelian hH2
+  have hHtop := QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hst.nonabelian hH2
   obtain ⟨L₀, hL₀, S₀, hS₀, hH₀⟩ := h181 G A M h18 H hAH hHtop hO
   have hH₀H : L₀ ⊔ A ⊔ S₀ ≤ H :=
     sup_le (sup_le (le_of_mem_oTwoComponentsIn hL₀) hAH)

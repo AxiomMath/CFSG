@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -19,14 +22,14 @@ theorem pPrimeCoreOf_le_thetaK_one {B : Subgroup G} {t : G} (htB : t ∈ B) (ht2
     rw [orderOf_one] at ht2
     omega
   have hD : IsE 1 B (zpowers t) :=
-    ⟨zpowers_le.2 htB, Th2.isElementaryAbelian_zpowers_of_orderOf_two ht2, by
+    ⟨zpowers_le.2 htB, isElementaryAbelian_zpowers_of_orderOf_two ht2, by
       rw [Th2.pRank_zpowers_of_orderOf_two ht2]⟩
   have hAG : AG (zpowers t) = pPrimeCoreOf 2 (centralizer ({t} : Set G)) := by
     unfold AG
     apply le_antisymm
     · exact iInf₂_le t ⟨mem_zpowers t, ht1⟩
     · refine le_iInf₂ fun b hb => ?_
-      rcases mem_zpowers_two ht2 hb.1 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two ht2 hb.1 with h0 | h0
       · exact absurd h0 hb.2
       · rw [h0]
   rw [← hAG]
@@ -58,7 +61,7 @@ private theorem isS_of_isE_rank_of_pRank_eq_four
       refine ⟨fun a ha z hz => ?_, eq_bot_iff.2 fun z hz => ?_⟩
       · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hz
         exact (Commute.zpow_right (hucomm a ha) m).eq
-      · rcases mem_zpowers_two hu2' hz.2 with h0 | h0
+      · rcases eq_one_or_eq_of_mem_zpowers_two hu2' hz.2 with h0 | h0
         · simp [h0]
         · exact absurd (h0 ▸ hz.1) huA
     have hrk := hcd.pRank_sup hAel hzel le_rfl le_rfl
@@ -123,12 +126,12 @@ theorem p72c_row4c
     rw [Subgroup.mem_bot] at this
     rw [this, orderOf_one] at ht2
     omega
-  obtain ⟨z, hzQ, hz2, hzc⟩ := Th2.exists_central_involution hQ hQne
+  obtain ⟨z, hzQ, hz2, hzc⟩ := exists_central_involution_of_isPGroup hQ hQne
   have hz1 : z ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hz2
     omega
-  have htel := Th2.isElementaryAbelian_zpowers_of_orderOf_two ht2
+  have htel := isElementaryAbelian_zpowers_of_orderOf_two ht2
   obtain ⟨E, htE, hE, hErk⟩ := Th2.exists_isS_two_le (zpowers_le.2 htQ) htel hE₀ hE₀rk hzQ hz1
     (mul_self_eq_one_of_orderOf_eq_two hz2) hzc
   have hBel : CFSG.IsElementaryAbelian 2 ↥(T ⊓ K ⊔ E) :=

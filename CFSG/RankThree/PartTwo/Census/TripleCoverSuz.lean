@@ -144,15 +144,13 @@ theorem coe_wordProd_gplX (w : List (ℕ × Bool)) :
     ((wordProd gplX w : suzX) : Equiv.Perm (Fin 1782)) = wordProd gpl w :=
   coe_wordProd gplX w
 
-private theorem presentation_eq : SporadicName.Suz.presentation = Sporadic.suzPresentation := rfl
-
 theorem relatorLetters_eq :
     Sporadic.suzPresentation.relatorLetters = CFSG.Sporadic.Bridge.SuzGPL.Native.rels := by
   rw [Sporadic.suzPresentation_relatorLetters]
   rfl
 
 theorem generatorCount_eq : SporadicName.Suz.presentation.generatorCount = 7 := by
-  rw [presentation_eq, Sporadic.suzPresentation_generatorCount]
+  rw [TauCeti.SporadicName.presentation_Suz, Sporadic.suzPresentation_generatorCount]
 
 theorem allRels_spec {vs : List (List (ℕ × Bool))} (h : allRels vs = true) :
     ∀ v ∈ vs, wordN v = pid := by
@@ -223,12 +221,9 @@ open Native
 
 attribute [local irreducible] gen0 gen1 gen2 gen3 gen4 gen5 gen6
 
-theorem suz_gen_check : genOK = true :=
-  Certificates.certificate8006.1
-
 theorem gen_valid (i : ℕ) :
     (∀ x : Fin 1782, ent (gen i) x < 1782) ∧ comp (gen i) (gen i) = pid := by
-  have h := suz_gen_check
+  have h := CertificateChecks.Batch8006.suz_gen_check_0
   have h7 : allBelow 7 (fun i => allBelow 1782 (fun k => Nat.ble (ent (gen i) k) 1781) &&
       Nat.beq (comp (gen i) (gen i)) pid) = true := by
     have h' : (allBelow 7 (fun i => allBelow 1782 (fun k => Nat.ble (ent (gen i) k) 1781) &&
@@ -262,7 +257,7 @@ theorem gpl_inv (i : ℕ) : (gpl i)⁻¹ = gpl i :=
 theorem gpl_zero_apply_ne : gpl 0 0 ≠ 0 := by
   have h' : (allBelow 7 (fun i => allBelow 1782 (fun k => Nat.ble (ent (gen i) k) 1781) &&
       Nat.beq (comp (gen i) (gen i)) pid) && !(Nat.beq (ent (gen 0) 0) 0)) = true :=
-    suz_gen_check
+    CertificateChecks.Batch8006.suz_gen_check_0
   rw [Bool.and_eq_true, Bool.not_eq_true'] at h'
   intro e
   have h0 : ent (gen 0) 0 = 0 := by
@@ -292,16 +287,13 @@ theorem repN_wordN (w : List (ℕ × Bool)) :
       rw [e]
       exact (repN_gen l.1).comp ih
 
-theorem suz_rels_check : relsOK = true :=
-  Certificates.certificate8006.2.1
-
 theorem relators_eval :
     ∀ v ∈ SporadicName.Suz.presentation.relatorLetters, wordProd gplX v = 1 := by
-  rw [presentation_eq, relatorLetters_eq]
+  rw [TauCeti.SporadicName.presentation_Suz, relatorLetters_eq]
   intro v hv
   apply Subtype.ext
   rw [coe_wordProd_gplX, OneMemClass.coe_one]
-  exact (repN_wordN v).eq repN_pid (allRels_spec suz_rels_check v hv)
+  exact (repN_wordN v).eq repN_pid (allRels_spec CertificateChecks.Batch8006.suz_rels_check_1 v hv)
 
 noncomputable def toX : SporadicName.Suz.Group →* suzX :=
   presHom SporadicName.Suz.presentation gplX relators_eval
@@ -351,9 +343,6 @@ theorem toX_injective : Function.Injective toX := by
 theorem nonempty_mulEquiv_suzX : Nonempty (SporadicName.Suz.Group ≃* suzX) :=
   ⟨MulEquiv.ofBijective toX ⟨toX_injective, toX_surjective⟩⟩
 
-theorem suz_config_check : configOK = true :=
-  Certificates.certificate8006.2.2
-
 theorem config_facts :
     comp nY1 (sqN nY1) = pid ∧ comp nY2 (sqN nY2) = pid ∧ comp nY3 (sqN nY3) = pid ∧
       comp nY1 nY2 = comp nY2 nY1 ∧ comp nY1 nY3 = comp nY3 nY1 ∧
@@ -363,7 +352,7 @@ theorem config_facts :
       comp nN3 nY3 = comp (sqN nY3) nN3 ∧
       comp nN2 nY1 = comp nY1 nN2 ∧ comp nN3 nY1 = comp nY1 nN3 ∧
       comp nN3 nY2 = comp nY2 nN3 ∧ orbitOK = true := by
-  have h := suz_config_check
+  have h := CertificateChecks.Batch8006.suz_config_check_2
   simp only [configOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,
     h14⟩, h15⟩, h16⟩ := h

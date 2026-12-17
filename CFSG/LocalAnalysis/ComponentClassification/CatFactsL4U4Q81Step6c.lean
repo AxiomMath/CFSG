@@ -26,10 +26,10 @@ theorem exists_conj_S (hs : Setting46e t L p f S w z V i j) {P : Subgroup X} (hP
   set H₀ := centralizer ({t} : Set X) ⊓ centralizer {z} with hH₀
   have hSH : S ≤ H₀ := hS₀.le
   obtain ⟨P', hP', hPP'⟩ := Q81.exists_isSylowOf_ge hP hPC
-  obtain ⟨g, hg, hgP'⟩ := L415.exists_map_conj hS₀ hP'
+  obtain ⟨g, hg, hgP'⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hS₀ hP'
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥H₀) with hπ
   have hSbar : (S.subgroupOf H₀).map π = ⊤ := by
-    have h1 := isSylowOf_map π (Q81.isSylowOf_subgroupOf hS₀ le_rfl)
+    have h1 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map π (Q81.isSylowOf_subgroupOf hS₀ le_rfl)
     rw [subgroupOf_self, ← MonoidHom.range_eq_map, QuotientGroup.range_mk'] at h1
     exact (h1.eq_of_le le_top le_top (hNq.to_subgroup ⊤)).symm
   have hgS : π ⟨g, hg⟩ ∈ (S.subgroupOf H₀).map π := by rw [hSbar]; exact mem_top _
@@ -96,7 +96,7 @@ theorem le_X_of_normal_R (hs : Setting46e t L p f S w z V i j) {R E : Subgroup X
   have hFn : ∀ d ∈ S ⊓ L, ∀ x ∈ Q81.conjSub E n⁻¹, d * x * d⁻¹ ∈ Q81.conjSub E n⁻¹ := by
     intro d hd x hx
     rw [Q81.mem_conjSub, inv_inv] at hx ⊢
-    have hdT : d ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := mem_sup_left (mem_sup_right hd)
+    have hdT : d ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := Subgroup.mem_sup_left (Subgroup.mem_sup_right hd)
     have hnd : n * d = d * n := (mem_centralizer_iff.mp hnT d hdT).symm
     have h1 := hEn d (hTR hdT) _ hx
     have h2 : n * (d * x * d⁻¹) * n⁻¹ = d * (n * x * n⁻¹) * d⁻¹ := by

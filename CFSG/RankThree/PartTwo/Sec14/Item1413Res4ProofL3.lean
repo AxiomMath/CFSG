@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item142ResProofSignal
 import CFSG.RankThree.PartOne.KE8F.HyperGen
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res2ProofTools
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3ProofTools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,29 +24,6 @@ namespace Proof1413Res4
 section Abstract
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem normalizer_le_normalizer_centralizer (R : Subgroup X) :
-    Subgroup.normalizer (R : Set X) ≤
-      Subgroup.normalizer (Subgroup.centralizer (R : Set X) : Set X) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have key : ∀ g ∈ Subgroup.normalizer (R : Set X), ∀ x ∈ Subgroup.centralizer (R : Set X),
-      g * x * g⁻¹ ∈ Subgroup.centralizer (R : Set X) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro r hr
-    have hr' : g⁻¹ * r * g ∈ R := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) r).mp hr
-      simpa using this
-    have h1 := hx _ hr'
-    calc r * (g * x * g⁻¹) = g * ((g⁻¹ * r * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * r * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * r := by group
-  refine ⟨fun hx => key g hg x hx, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 theorem card_inf_centralizer_eq_three_of_points {E : Subgroup X}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) (hE9 : Nat.card E = 9)
@@ -73,8 +52,8 @@ theorem card_inf_centralizer_eq_three_of_points {E : Subgroup X}
     exact Subtype.ext (Subtype.ext hzZ)
   have hZ2 : IsPGroup 2 Z := hR2.to_le inf_le_left
   have hEZ : E ≤ Subgroup.normalizer (Z : Set X) :=
-    Late.le_normalizer_inf hER (hER.trans (normalizer_le_normalizer_centralizer R))
-  have hZ3 : ¬ 3 ∣ Nat.card Z := Proof1413Res3.not_three_dvd_of_isPGroup_two hZ2
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hER (hER.trans (normalizer_le_normalizer_CE R))
+  have hZ3 : ¬ 3 ∣ Nat.card Z := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hZ2
   have : CFSG.IsElementaryAbelian 3 ↥E := Proof1413Res2.isElementaryAbelian_of_isElemAbelian hE
   have : Nontrivial ↥E := by
     rw [← Finite.one_lt_card_iff_nontrivial, hE9]

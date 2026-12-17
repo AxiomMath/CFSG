@@ -4,39 +4,13 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432OuterTools
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityFacts
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF2
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
 
 open CFSG.RankThree.PartTwo.Sec19
-
-theorem natCard_sup_dvd_of_commute_pair {G : Type} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) ∣ Nat.card ↥A * Nat.card ↥B := by
-  let f : (↥A × ↥B) →* G :=
-    { toFun := fun p => (p.1 : G) * (p.2 : G)
-      map_one' := by simp
-      map_mul' := fun p q => by
-        have h : (q.1 : G) * (p.2 : G) = (p.2 : G) * (q.1 : G) := hc _ q.1.2 _ p.2.2
-        show (p.1 : G) * (q.1 : G) * ((p.2 : G) * (q.2 : G)) =
-          (p.1 : G) * (p.2 : G) * ((q.1 : G) * (q.2 : G))
-        calc (p.1 : G) * (q.1 : G) * ((p.2 : G) * (q.2 : G))
-            = (p.1 : G) * ((q.1 : G) * (p.2 : G)) * (q.2 : G) := by simp only [mul_assoc]
-          _ = (p.1 : G) * ((p.2 : G) * (q.1 : G)) * (q.2 : G) := by rw [h]
-          _ = (p.1 : G) * (p.2 : G) * ((q.1 : G) * (q.2 : G)) := by simp only [mul_assoc] }
-  have hrange : f.range = A ⊔ B := by
-    refine le_antisymm ?_ ?_
-    · rintro _ ⟨p, rfl⟩
-      exact mul_mem ((le_sup_left : A ≤ A ⊔ B) p.1.2) ((le_sup_right : B ≤ A ⊔ B) p.2.2)
-    · refine sup_le ?_ ?_
-      · intro a ha
-        exact MonoidHom.mem_range.mpr ⟨(⟨a, ha⟩, 1), by simp [f]⟩
-      · intro b hb
-        exact MonoidHom.mem_range.mpr ⟨(1, ⟨b, hb⟩), by simp [f]⟩
-  have hdvd := Subgroup.card_range_dvd f
-  rw [hrange, Nat.card_prod] at hdvd
-  exact hdvd
 
 theorem ordTrialityD4_eq_mul (q : ℕ) (hq : 1 ≤ q) :
     CFSG.Open.ordTrialityD4 q =

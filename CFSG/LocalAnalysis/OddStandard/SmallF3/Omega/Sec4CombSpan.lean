@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,17 +10,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 open scoped CharTwo
-
-theorem zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  fin_cases x
-  · exact absurd rfl hx
-  · rfl
-
-theorem isEvenVec_add {n : ℕ} {v w : Fin n → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp only [Pi.add_apply]
-  rw [Finset.sum_add_distrib, hv, hw, add_zero]
 
 private def evec (i : Fin 7) : Fin 7 → ZMod 2 :=
   Pi.single i 1
@@ -127,7 +118,7 @@ private lemma evenVec_mem_of_evec_add {B : AddSubgroup (Fin 7 → ZMod 2)}
         exact B.zero_mem
       · obtain ⟨i, j, hij, hi, hj⟩ := exists_two_support hv hv0
         have hXeven : IsEvenVec (evec i + evec j) := isEvenVec_evec_add hij
-        have hu_even : IsEvenVec (v + (evec i + evec j)) := isEvenVec_add hv hXeven
+        have hu_even : IsEvenVec (v + (evec i + evec j)) := sec1011_isEvenVec_add hv hXeven
         have hlt : vecWeight (v + (evec i + evec j)) < vecWeight v := by
           have hsub : (Finset.univ.filter fun k => (v + (evec i + evec j)) k ≠ 0) ⊆
               (Finset.univ.filter fun k => v k ≠ 0).erase i := by
@@ -137,11 +128,11 @@ private lemma evenVec_mem_of_evec_add {B : AddSubgroup (Fin 7 → ZMod 2)}
             have hki : k ≠ i := by
               rintro rfl
               exact hk (by simp [Pi.add_apply, evec, Pi.single_eq_same,
-                zmod2_eq_one_of_ne_zero hi, Pi.single_eq_of_ne hij])
+                zmod_two_eq_one hi, Pi.single_eq_of_ne hij])
             have hkj : k ≠ j := by
               rintro rfl
               exact hk (by simp [Pi.add_apply, evec, Pi.single_eq_same,
-                zmod2_eq_one_of_ne_zero hj, Pi.single_eq_of_ne (Ne.symm hij)])
+                zmod_two_eq_one hj, Pi.single_eq_of_ne (Ne.symm hij)])
             exact ⟨hki, by simpa only [Pi.add_apply, evec, Pi.single_eq_of_ne hki,
               Pi.single_eq_of_ne hkj, add_zero] using hk⟩
           have hcard : vecWeight (v + (evec i + evec j)) ≤ vecWeight v - 1 := by

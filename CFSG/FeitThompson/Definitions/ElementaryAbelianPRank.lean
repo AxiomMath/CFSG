@@ -3,6 +3,8 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -14,15 +16,6 @@ set_option maxSynthPendingDepth 3
 open Module Subgroup
 
 variable {p d : ℕ} {X Y : Type*} [Group X] [Group Y]
-
-theorem card_pi_multiplicative_zmod (p d : ℕ) :
-    Nat.card (Fin d → Multiplicative (ZMod p)) = p ^ d := by
-  rw [Nat.card_fun, Nat.card_congr Multiplicative.ofAdd.symm, Nat.card_zmod,
-    Nat.card_eq_fintype_card, Fintype.card_fin]
-
-theorem pow_eq_one_multiplicative_zmod (p : ℕ) (a : Multiplicative (ZMod p)) : a ^ p = 1 := by
-  induction a using Multiplicative.ofAdd.surjective.forall.2 with
-  | _ x => rw [← ofAdd_nsmul]; simp
 
 theorem pow_eq_one_pi_multiplicative_zmod (p d : ℕ) (a : Fin d → Multiplicative (ZMod p)) :
     a ^ p = 1 := by
@@ -75,7 +68,7 @@ theorem mem_elementaryAbelianRanks_iff_exists_subgroup (hp : p.Prime) :
     · have h : (⟨x, hx⟩ : H) ^ p = 1 :=
         f.injective (by rw [map_pow, pow_eq_one_pi_multiplicative_zmod, map_one])
       exact congrArg (Subgroup.subtype H) h
-    · rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+    · rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
   · rintro ⟨H, hcomm, hexp, hcard⟩
     let _ : CommGroup H := IsMulCommutative.instCommGroup
     exact ⟨H, nonempty_mulEquiv_pi_of_exponent hp (fun x => Subtype.ext (hexp x.1 x.2)) hcard⟩
@@ -83,7 +76,7 @@ theorem mem_elementaryAbelianRanks_iff_exists_subgroup (hp : p.Prime) :
 theorem exists_subgroup_card_eq_of_mem_elementaryAbelianRanks
     (h : d ∈ elementaryAbelianRanks p X) : ∃ H : Subgroup X, Nat.card H = p ^ d := by
   obtain ⟨H, ⟨f⟩⟩ := h
-  exact ⟨H, by rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]⟩
+  exact ⟨H, by rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]⟩
 
 theorem zero_mem_elementaryAbelianRanks (p : ℕ) (X : Type*) [Group X] :
     0 ∈ elementaryAbelianRanks p X :=
@@ -152,7 +145,7 @@ theorem elementaryAbelianPRank_pi (hp : 1 < p) (d : ℕ) :
     (le_elementaryAbelianPRank hp ⟨⊤, ⟨Subgroup.topEquiv⟩⟩)
   obtain ⟨H, hH⟩ := exists_subgroup_card_eq_of_mem_elementaryAbelianRanks he
   refine (Nat.pow_le_pow_iff_right hp).1 ?_
-  rw [← hH, ← card_pi_multiplicative_zmod p d]
+  rw [← hH, ← StandardType.FrameBs.card_zmodFrame p d]
   exact H.card_le_card_group
 
 theorem elementaryAbelianPRank_le_of_injective [Finite Y] (hp : 1 < p) {f : X →* Y}

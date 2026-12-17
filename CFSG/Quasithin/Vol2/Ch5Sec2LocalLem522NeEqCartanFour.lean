@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeEqCartan
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModelL34
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113C2
 public import CFSG.Quasithin.H13.NQCatLieOverRank2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -64,7 +65,7 @@ theorem elemAbelian_nine_of_model {Y : Type} [Group Y] [Finite Y] {A : Type} [Co
     rw [show (U.subgroupOf ⊤).index = U.index from Subgroup.relIndex_top_right _] at h1
     rwa [show ((U.map e.toMonoidHom).subgroupOf ⊤).index = (U.map e.toMonoidHom).index from
       Subgroup.relIndex_top_right _, MulEquiv.toMonoidHom_eq_coe, Subgroup.index_map_equiv]
-  obtain ⟨g, hg⟩ := NQCat.exists_conj_map_eq hU₁ hU₀
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hU₁ hU₀
   set f : X ≃* Y := e.trans (MulAut.conj g) with hf
   have hUf : U.map f.toMonoidHom = U₀ := by
     rw [← hg, Subgroup.map_map]
@@ -86,22 +87,6 @@ section SL3
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-omit [Finite F] [CharP F 2] in
-theorem dHom_mem_upperTriangular (p : Fˣ × Fˣ) :
-    LinearThreeFourFixedNine.dHom p ∈ upperTriangular 3 F := by
-  intro i j hij
-  rw [LinearThreeFourFixedNine.coe_dHom, diagonal_apply_ne _ (ne_of_gt hij)]
-
-omit [Finite F] [CharP F 2] in
-theorem dHom_injective : Function.Injective (LinearThreeFourFixedNine.dHom (k := F)) := by
-  intro p q h
-  have h0 := congrArg
-    (fun A : SpecialLinearGroup (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F) 0 0) h
-  have h1 := congrArg
-    (fun A : SpecialLinearGroup (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F) 1 1) h
-  simp only [LinearThreeFourFixedNine.coe_dHom, diagonal_apply_eq] at h0 h1
-  exact Prod.ext (Units.ext (by simpa using h0)) (Units.ext (by simpa using h1))
-
 theorem elemAbelian_nine_sl3 (hF : Nat.card F = 4) {X : Type} [Group X] [Finite X]
     (e : X ≃* SpecialLinearGroup (Fin 3) F) {U C : Subgroup X} (hU : IsSylowTwoOf U ⊤)
     (hC : Lin2.IsHallTwoPrimeOf C (Subgroup.normalizer (U : Set X))) :
@@ -113,7 +98,7 @@ theorem elemAbelian_nine_sl3 (hF : Nat.card F = 4) {X : Type} [Group X] [Finite 
     exact pow_card_eq_one'
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := F) 2 (n := 3) (by norm_num)
   have hU₀ : IsSylowTwoOf (unitriangular 3 F) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   have hU2 : IsPGroup 2 ↥(unitriangular 3 F) := hU₀.2.1
   have hN : Subgroup.normalizer ((unitriangular 3 F : Subgroup (SpecialLinearGroup (Fin 3) F)) :
       Set (SpecialLinearGroup (Fin 3) F)) = upperTriangular 3 F := normalizer_unitriangular
@@ -128,11 +113,11 @@ theorem elemAbelian_nine_sl3 (hF : Nat.card F = 4) {X : Type} [Group X] [Finite 
     simpa using h1
   · rw [hN]
     have h1 : Nat.card ↥(LinearThreeFourFixedNine.dHom (k := F)).range = 9 := by
-      rw [← Nat.card_congr (MonoidHom.ofInjective dHom_injective).toEquiv, Nat.card_prod, hu]
+      rw [← Nat.card_congr (MonoidHom.ofInjective D42.dHom_injective).toEquiv, Nat.card_prod, hu]
     rw [← h1]
     exact Subgroup.card_dvd_of_le (by
       rintro _ ⟨p, rfl⟩
-      exact dHom_mem_upperTriangular p)
+      exact D42.dHom_mem_upperTriangular p)
 
 end SL3
 
@@ -156,7 +141,7 @@ theorem elemAbelian_nine_sp4 (hK : Nat.card K = 4) {X : Type} [Group X] [Finite 
       ⟨Vol2Native.A312L.proj_injective_charTwo, QuotientGroup.mk'_surjective _⟩
   obtain ⟨P, hP⟩ := SymplecticFlag.exists_sylow_unipotent (K := K) 2 2
   have hU₀ : IsSylowTwoOf (SymplecticFlag.unipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   have hU2 : IsPGroup 2 ↥(SymplecticFlag.unipotent 2 K) := hU₀.2.1
   have hN := SymplecticHigher.normalizer_unipotent (r := 2) (K := K)
   refine elemAbelian_nine_of_model (A := Fin 2 → Kˣ) ?_ (fun a => funext fun i => by
@@ -188,7 +173,7 @@ theorem factRank2CartanFour_holds :
       finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
     exact elemAbelian_nine_sl3 (by rw [hcard]; norm_num) e hU hC
   · obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hSp
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hSp
     have : CharP K 2 :=
       finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
     exact elemAbelian_nine_sp4 (by rw [hcard]; norm_num) e hU hC

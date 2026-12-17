@@ -47,7 +47,7 @@ theorem isTI_of_one_lt_pRank_centralizer {M T V : Subgroup G} (hc : Context G M 
       · have hne : S.Nonempty := by
           by_contra hne
           rw [Set.not_nonempty_iff_eq_empty] at hne
-          rw [hne, csSup_empty] at hrank
+          rw [hne, sSup_empty] at hrank
           exact absurd hrank (by norm_num)
         exact Nat.sSup_mem hne hb
       · rw [Nat.sSup_of_not_bddAbove hb] at hrank

@@ -99,7 +99,7 @@ theorem card_eq_64_of_le_sq
     exact hs.sec_sq v
   have hP := hs.b42TypeU33 hU
   have hfix := hs.fixV_eq_bot hirr
-  obtain ⟨r, m, hr, -, -, hmr, l, -, hle'⟩ := A6G2.short_generation (hs.autSec_le hs.hKH le_rfl)
+  obtain ⟨r, m, hr, -, -, hmr, l, -, hle'⟩ := L32A.M753.short_generation_of_le (hs.autSec_le hs.hKH le_rfl)
     hs.autSec_le_normalizer hs.inf_centralizer_le hP (hs.autSec_le hFH le_rfl)
     (hs.autSec_ne_bot hFH hF) (hs.isElemAbelian2_autSec hFH hFc hFs)
   have h1 := HatA6.card_le_pow_of_le_closure hfix l hle'

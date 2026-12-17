@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B69Alt
 public import CFSG.Quasithin.Background.GoldschmidtE23Nat
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -33,21 +34,6 @@ theorem sl2_sq_eq_one_of_fixed {K : Type} [Field K] (h2 : (2 : K) = 0)
   · linear_combination (γ : Matrix (Fin 2) (Fin 2) K) 1 0 * htr
   · linear_combination (γ : Matrix (Fin 2) (Fin 2) K) 1 1 * htr - hdet - h2
 
-
-theorem two_eq_zero_of_card {K : Type} [Field K] [Finite K] {e : ℕ} (hK : Nat.card K = 2 ^ e) :
-    (2 : K) = 0 := by
-  have hfin : Fintype K := Fintype.ofFinite K
-  have h1 := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h1
-  have he : e ≠ 0 := by
-    rintro rfl
-    have : Nat.card K = 1 := by simpa using hK
-    have h3 : Nat.card K ≠ 1 := by
-      rw [Nat.card_eq_fintype_card]
-      exact (Fintype.one_lt_card_iff_nontrivial.2 inferInstance).ne'
-    exact h3 this
-  push_cast at h1
-  exact pow_eq_zero_iff he |>.1 h1
 
 theorem not_nat_and_alt_aux {V : Type} [CommGroup V] {A L : Subgroup (MulAut V)} {W : Subgroup V}
     {e n : ℕ} (hn : Odd n) (hn5 : 5 ≤ n) {π : Equiv.Perm (Fin n) →* ↥(L ⊔ A)}
@@ -109,7 +95,7 @@ theorem not_nat_and_alt_aux {V : Type} [CommGroup V] {A L : Subgroup (MulAut V)}
     exact hσ (B69.uVec_injective (congrArg Subtype.val h3))
   obtain ⟨K, instK, instF, hK, π', β', hπs', hβs, hβz, hUinv', hβeq⟩ :=
     natData_of_binaryNatural hnat
-  have h2K : (2 : K) = 0 := two_eq_zero_of_card hK
+  have h2K : (2 : K) = 0 := two_eq_zero_of_natCard_pow hK
   have hxL : ((π c₁ : ↥(L ⊔ A)) : MulAut V) ∈ L := hmemL c₁ hc₁A
   obtain ⟨γ, hγ⟩ := hπs' ⟨_, hxL⟩
   set w₀ : ↥W := wpt d with hw₀

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Basic
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,7 +31,7 @@ theorem eq_one_of_mem_centralizer_pCore {H : Type*} [Group H] [Finite H]
     · exact (Subgroup.zpowers_le).mpr hc
   have hUF : U ≤ CFSG.fittingSubgroup H :=
     hUc.trans (CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hsolv)
-  have hUO := le_pCore_of_isPGroup_of_le_fitting hu hUF
+  have hUO := Quasithin.Ch1Sec3.le_pCore_of_le_fittingSubgroup hu hUF
   rw [hOp, le_bot_iff, Subgroup.zpowers_eq_bot] at hUO
   exact hUO
 
@@ -65,7 +66,7 @@ theorem eq_one_of_conj_eq_inv_of_centralizes {p r : ℕ} [Fact p.Prime] {K : Sub
   apply eq_one_of_mem_centralizer_pCoreIn hsolv hprimes hOp huK hu
   intro z hz
   have huZ : u ∈ Subgroup.normalizer (pCoreIn r K : Set Γ) :=
-    DataConstruction.le_normalizer_pCoreIn r K huK
+    Conjugacy.le_normalizer_pCoreIn r K huK
   have hw : u * z * u⁻¹ ∈ pCoreIn r K := (Subgroup.mem_normalizer_iff.mp huZ z).mp hz
   have h1 : s * (u * z * u⁻¹) * s⁻¹ = u⁻¹ * z * u := by
     have hsu' : s * u⁻¹ * s⁻¹ = u := by
@@ -91,9 +92,9 @@ theorem eq_one_of_conj_eq_inv_of_permutable {p r : ℕ} [Fact p.Prime] [Fact r.P
     (hsu : s * u * s⁻¹ = u⁻¹) : u = 1 := by
   set Z := pCoreIn r K with hZdef
   set I : Subgroup Γ := A ⊓ Z with hIdef
-  have hKZ : K ≤ Subgroup.normalizer (Z : Set Γ) := DataConstruction.le_normalizer_pCoreIn r K
+  have hKZ : K ≤ Subgroup.normalizer (Z : Set Γ) := Conjugacy.le_normalizer_pCoreIn r K
   have hZodd : Odd (Nat.card Z) := hKodd.of_dvd_nat (Subgroup.card_dvd_of_le (pCoreIn_le r K))
-  have hZr : IsPGroup r Z := DataConstruction.isPGroup_pCoreIn r K
+  have hZr : IsPGroup r Z := Conjugacy.isPGroup_pCoreIn r K
   have huK : u ∈ K := hR₁K huR₁
   have hodd : Odd (orderOf u) := hKodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard K huK)
   have hsu' : s * u⁻¹ * s⁻¹ = u := by

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.E2TwoProofN
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122ASimple
 public import CFSG.Quasithin.Background.E2TwoProofAut
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -109,7 +112,7 @@ theorem jbar_comm_kbar (D : SwapData H T K tb)
   have hs := D.kbar_simple
   have hcomp : CFSG.IsComponent (kbar H K) :=
     ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (kbar_exists_ne S)).1,
-      A3.subnormal_top_iff.mp (subnormal_of_mem_cComp S.kbar_mem_cComp)⟩
+      IsSubnormal.top_iff.mp (subnormal_of_mem_cComp S.kbar_mem_cComp)⟩
   have hc := CFSG.LocalCores.fitting_layer_commute (G := ↥H ⧸ CFSG.pCore 2 ↥H)
   rw [hF, Subgroup.commutator_eq_bot_iff_le_centralizer] at hc
   exact (Subgroup.mem_centralizer_iff.mp (hc hz) k
@@ -177,7 +180,7 @@ theorem jbar_eq_bot (D : SwapData H T K tb)
   have hq := isPGroup_quotient_of_sup S.tbar_isPGroup hDT
   have hJD : ∀ z ∈ jbar M H, z ∈ Db → z = 1 := by
     intro z hz hzD
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm
       (fun a ha b hb => comm_kbar_conj D ha hb) hzD
     have ha1 : a = 1 := by
       refine eq_one_of_comm D S ha fun k hk => ?_

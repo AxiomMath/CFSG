@@ -8,6 +8,7 @@ public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115SporadicMathieu
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,16 +16,9 @@ namespace CFSG.Quasithin.H13.NQCat.T513P
 
 open CFSG.Open CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem finite_mulAut (X : Type) [Group X] [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun f : MulAut X => (f : X → X)) fun _ _ h => MulEquiv.ext (congrFun h)
-
-theorem finite_outer (X : Type) [Group X] [Finite X] : Finite (Outer X) := by
-  have := finite_mulAut X
-  exact Finite.of_surjective _ (QuotientGroup.mk'_surjective (inner X))
-
 theorem oddAutThreeInner_of_card_outer_le_two {X : Type} [Group X] [Finite X]
     (h : Nat.card (Outer X) ≤ 2) : OddAutThreeInner X := by
-  have := finite_outer X
+  have := LocalAnalysis.UniquenessCase.UC22.uc22p22g_finite_outer X
   have hpos : 0 < Nat.card (Outer X) := Nat.card_pos
   refine oddAutThreeInner_of_card_outer_dvd (a := 1) (b := 0) ?_
   interval_cases (Nat.card (Outer X)) <;> norm_num
@@ -38,10 +32,10 @@ theorem oddAut_alt7 : OddAutThreeInner (alternatingGroup (Fin 7)) :=
 theorem oddAut_m22 :
     OddAutThreeInner (NativeSporadic.Carrier .M22) := by
   have : Finite (NativeSporadic.Carrier .M22) := (CFSG.Sporadic.Mathieu.fam_m22_simplicity).1
-  have hc : Subgroup.center ↥NativeSporadic.M22 = ⊥ := CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  have hc : Subgroup.center ↥NativeSporadic.M22 = ⊥ := J4.center_M22
   have hinner : Nat.card ↥(inner ↥NativeSporadic.M22) = Nat.card ↥NativeSporadic.M22 := by
     rw [Nat.card_congr ((innerEquivQuot _).trans (quotCenterEquivOfBot hc)).toEquiv]
-  have := finite_mulAut ↥NativeSporadic.M22
+  have := quotFiniteMulAut ↥NativeSporadic.M22
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (inner ↥NativeSporadic.M22)
   have h2 := CFSG.Sporadic.Schreier.m22_mulAut_card
   rw [h1, hinner] at h2
@@ -74,12 +68,6 @@ theorem oddAut_hs :
     (CFSG.Sporadic.Schreier.outer_card_le_of_equiv CFSG.Sporadic.SmallOddCore.hs_outer_card_le
       CFSG.Sporadic.Schreier.hsPermEquiv)
 
-theorem odd_card_outer_j4
-    {T : Type} [Group T] (e : T ≃* NativeSporadic.Carrier .J4) : Odd (Nat.card (Outer T)) := by
-  rw [@CFSG.Sporadic.J4Schreier.card_outer_congr T CFSG.Sporadic.J4.J _ (Subgroup.toGroup _)
-    (e.trans (CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat))]
-  exact CFSG.Sporadic.J4Schreier.CTU_J4_outer_automorphism_group_odd_order
-
 theorem oddAut_j4 :
     OddAutThreeInner (NativeSporadic.Carrier .J4) := by
   have : Finite (NativeSporadic.Carrier .J4) := (CFSG.Sporadic.J4.fam_j4_simplicity).1
@@ -88,7 +76,7 @@ theorem oddAut_j4 :
   have hJ4 : Nonempty (NativeSporadic.Carrier .J4 ≃* NativeSporadic.J4) := ⟨MulEquiv.refl _⟩
   have hprimes := (CFSG.Sporadic.J4Schreier.R3E_J4_outer_automorphism_group_no_large_primes
     (T := NativeSporadic.Carrier .J4) hJ4).1
-  have := finite_outer (NativeSporadic.Carrier .J4)
+  have := LocalAnalysis.UniquenessCase.UC22.uc22p22g_finite_outer (NativeSporadic.Carrier .J4)
   have hpos : Nat.card (Outer (NativeSporadic.Carrier .J4)) ≠ 0 := Nat.card_pos.ne'
   have h3 : Nat.card (Outer (NativeSporadic.Carrier .J4)) =
       3 ^ (Nat.card (Outer (NativeSporadic.Carrier .J4))).primeFactorsList.length := by

@@ -15,13 +15,6 @@ section Image
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem map_glbConj (f : X →* Y) (x : X) (S : Subgroup X) :
-    (GLBConj x S).map f = GLBConj (f x) (S.map f) := by
-  simp only [GLBConj, Subgroup.map_map]
-  congr 1
-  ext s
-  simp
-
 theorem map_inf_map_le_of_ker_le (f : X →* Y) {A B : Subgroup X} (hA : f.ker ≤ A) :
     A.map f ⊓ B.map f ≤ (A ⊓ B).map f := by
   rintro _ ⟨⟨a, ha, rfl⟩, ⟨b, hb, hab⟩⟩

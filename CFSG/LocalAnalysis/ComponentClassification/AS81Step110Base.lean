@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Defs
 public import CFSG.LargeExtraspecial.AS35IExtra
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,18 +18,6 @@ structure ExtraIn (X : Subgroup G) (z : G) : Prop where
   extraspecial : CFSG.IsExtraspecialPGroup 2 ↥X
   order : orderOf z = 2
   sylow : IsSylowOf 2 (zpowers z) (centralizer (X : Set G))
-
-omit [Finite G] in
-theorem centerIn_eq_map_subtype_center (X : Subgroup G) :
-    centerIn X = (center ↥X).map X.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hxA, hxC⟩
-    exact ⟨⟨x, hxA⟩, mem_center_iff.mpr fun y => Subtype.ext (mem_centralizer_iff.mp hxC y y.2),
-      rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, mem_centralizer_iff.mpr fun a ha =>
-      congrArg Subtype.val (mem_center_iff.mp hy ⟨a, ha⟩)⟩
 
 namespace ExtraIn
 
@@ -47,7 +36,7 @@ theorem centerIn_eq : centerIn X = zpowers z := by
     rw [← heq]
     exact le_sup_right
   refine eq_of_le_of_card_ge hle ?_
-  rw [Nat.card_zpowers, hX.order, centerIn_eq_map_subtype_center,
+  rw [Nat.card_zpowers, hX.order, Sec2.centerIn_eq_map,
     card_map_of_injective X.subtype_injective, hX.extraspecial.2.2.2]
 
 theorem mem : z ∈ X := ((hX.centerIn_eq ▸ mem_zpowers z : z ∈ centerIn X)).1
@@ -66,10 +55,10 @@ theorem zpowers_le' : zpowers z ≤ X := Subgroup.zpowers_le.mpr hX.mem
 
 theorem commutator_mem {x y : G} (hx : x ∈ X) (hy : y ∈ X) :
     x * y * x⁻¹ * y⁻¹ ∈ zpowers z := by
-  have h := CFSG.RankThree.Literature.FSmith.commutatorElement_mem_center hX.extraspecial
+  have h := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hX.extraspecial
     (⟨x, hx⟩ : ↥X) ⟨y, hy⟩
   have : ((⁅(⟨x, hx⟩ : ↥X), ⟨y, hy⟩⁆ : ↥X) : G) ∈ centerIn X := by
-    rw [centerIn_eq_map_subtype_center]
+    rw [Sec2.centerIn_eq_map]
     exact ⟨_, h, rfl⟩
   rw [hX.centerIn_eq, commutatorElement_def] at this
   simpa using this
@@ -77,28 +66,10 @@ theorem commutator_mem {x y : G} (hx : x ∈ X) (hy : y ∈ X) :
 theorem sq_mem {x : G} (hx : x ∈ X) : x ^ 2 ∈ zpowers z := by
   have h := CFSG.RankThree.Literature.FSmith.sq_mem_center hX.extraspecial (⟨x, hx⟩ : ↥X)
   have : ((⟨x, hx⟩ ^ 2 : ↥X) : G) ∈ centerIn X := by
-    rw [centerIn_eq_map_subtype_center]
+    rw [Sec2.centerIn_eq_map]
     exact ⟨_, h, rfl⟩
   rw [hX.centerIn_eq] at this
   simpa using this
-
-omit hX [Finite G] in
-theorem mem_zpowers_iff_of_order {z c : G} (hz : orderOf z = 2) :
-    c ∈ zpowers z ↔ c = 1 ∨ c = z := by
-  constructor
-  · intro hc
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-    have h := zpow_mod_orderOf z k
-    rw [hz] at h
-    push_cast at h
-    rcases Int.emod_two_eq_zero_or_one k with hk | hk
-    · left
-      rw [← h, hk, zpow_zero]
-    · right
-      rw [← h, hk, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
 
 theorem commute_of_mem_normalizer {d : G} (hd : d ∈ normalizer (X : Set G)) :
     d * z = z * d := by
@@ -129,7 +100,7 @@ theorem card_centralizer {U : Subgroup G} (hUX : U ≤ X) (hzU : z ∈ U) :
   have hA : center ↥X ≤ U.subgroupOf X := by
     intro w hw
     have : (w : G) ∈ centerIn X := by
-      rw [centerIn_eq_map_subtype_center]
+      rw [Sec2.centerIn_eq_map]
       exact ⟨w, hw, rfl⟩
     rw [hX.centerIn_eq] at this
     exact Subgroup.zpowers_le.mpr hzU this
@@ -280,8 +251,8 @@ theorem mem_of_commutator_mem {d : G} {n : ℕ} (hdn : d ^ 2 ^ n = 1)
           rw [show u * x * u⁻¹ = (u * x⁻¹ * u⁻¹)⁻¹ by group,
             show d * x * d⁻¹ = (d * x⁻¹ * d⁻¹)⁻¹ by group, h']
       _ = u⁻¹ * d * x := by group
-  obtain ⟨k, hk⟩ := hXd ⟨u⁻¹ * d, mul_mem (mem_sup_left (inv_mem huX))
-    (mem_sup_right (mem_zpowers d))⟩
+  obtain ⟨k, hk⟩ := hXd ⟨u⁻¹ * d, mul_mem (Subgroup.mem_sup_left (inv_mem huX))
+    (Subgroup.mem_sup_right (mem_zpowers d))⟩
   have hk' : (u⁻¹ * d) ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa using this

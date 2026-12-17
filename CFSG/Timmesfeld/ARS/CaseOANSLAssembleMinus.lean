@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseOANSLAssembleC
 public import CFSG.Timmesfeld.ARS.CaseOANSLFrameMinus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -90,20 +91,6 @@ theorem exists_weylAction_single_eqB {N : ℕ} (hN : 1 ≤ N) :
     rw [weylAction_mul_apply, weylAction_mul_apply, ← hw, weylAction_simple, weylAction_simple,
       r10, r0s]
 
-theorem map_tv_ringHom {F F' : Type} [Field F] [Field F'] (f : F →+* F') {N : ℕ} (i j : Fin N)
-    (x : F) : SpecialLinearGroup.map f (tv i j x) = tv i j (f x) := by
-  by_cases h : i = j
-  · subst h
-    simp [tv]
-  · rw [tv_of_ne h, tv_of_ne h]
-    apply Subtype.ext
-    rw [SpecialLinearGroup.map_apply_coe, SpecialLinearGroup.transvection_coe,
-      SpecialLinearGroup.transvection_coe]
-    ext a b
-    simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
-      Matrix.single_apply]
-    split_ifs <;> simp
-
 theorem comp_map_tv {F F' : Type} [Field F] [Field F'] {H : Type*} [Group H] {N : ℕ}
     (ψ : SpecialLinearGroup (Fin N) F →* H) (f : F' →+* F) (i j : Fin N) (x : F') :
     (ψ.comp (SpecialLinearGroup.map f)) (tv i j x) = ψ (tv i j (f x)) := by
@@ -173,7 +160,7 @@ theorem short_mem_centralizer (Θ : spinGroup (quadMinus n K b c) →* G) {D : S
         Subgroup.normalizer (D : Set G) :=
       hnorm _ hjS.mem_roots (hsing _ (by simp)) _ (minusXS_mem hirr hjS q)
     rw [e, map_mul, map_inv, map_commutatorElement, commutatorElement_def]
-    exact mul_mem (mul_mem (conj_mem_centralizer hy (hc1 1)) (inv_mem (hc1 1)))
+    exact mul_mem (mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hy (hc1 1)) (inv_mem (hc1 1)))
       (inv_mem (hc2 _))
   obtain ⟨h1, -⟩ := cartanB_end (N := n - 1) (i := i) (j := ⟨i.val + 1, by omega⟩) rfl
     (by simp only; omega)
@@ -188,13 +175,13 @@ theorem short_mem_centralizer (Θ : spinGroup (quadMinus n K b c) →* G) {D : S
     have e := minusWeyl_conj_minusXS hirr i habS q
     rw [ite_eq_right (show ¬ (i.val + 2 = n) by omega), rab] at e
     rw [← e, map_mul, map_mul, map_inv]
-    exact conj_mem_centralizer (hwN i hi) (hab q)
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hwN i hi) (hab q)
   refine ⟨hb p, ?_⟩
   have e := minusWeyl_conj_minusXS hirr ⟨i.val + 1, by omega⟩ hjS (planeRefl b c planeOne p)
   rw [ite_eq_left (show (⟨i.val + 1, by omega⟩ : Fin (n - 1)).val + 2 = n from hj2),
     reflection_single_self (cartanB_self _), planeRefl_planeRefl planeNorm_planeOne_ne_zero] at e
   rw [← e, map_mul, map_mul, map_inv]
-  exact conj_mem_centralizer (hwN _ (by simp)) (hb _)
+  exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hwN _ (by simp)) (hb _)
 
 end ShortRoot
 

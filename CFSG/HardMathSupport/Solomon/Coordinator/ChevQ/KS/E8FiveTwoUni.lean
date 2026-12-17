@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveTwoHeis
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -168,23 +170,6 @@ theorem exists_gl_of_entries (F : Subfield Ω) (g : GL (Fin n) Ω)
       inv_mul_cancel, Units.val_one])
   exact ⟨⟨M, N, hMN, hNM⟩, Units.ext hM⟩
 
-theorem map_map_eq_of_unitary (σ : Ω →+* Ω) {U : Matrix (Fin n) (Fin n) Ω}
-    (h : (U.map σ)ᵀ * U = 1) : (U.map σ).map σ = U := by
-  have hUV : U * (U.map σ)ᵀ = 1 := mul_eq_one_comm.1 h
-  have h1 : (U.map σ) * Uᵀ = 1 := by
-    have := congrArg Matrix.transpose hUV
-    rwa [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_one] at this
-  have h2 : ((U.map σ).map σ)ᵀ * (U.map σ) = 1 := by
-    have := congrArg (fun A : Matrix (Fin n) (Fin n) Ω => A.map σ) h
-    simp only [Matrix.map_mul, Matrix.map_one _ (map_zero σ) (map_one σ)] at this
-    rwa [Matrix.transpose_map] at this
-  have h3 : ((U.map σ).map σ)ᵀ = Uᵀ := by
-    have e1 := Matrix.inv_eq_left_inv h2
-    have e2 := Matrix.inv_eq_right_inv h1
-    rw [← e1, e2]
-  have := congrArg Matrix.transpose h3
-  rwa [Matrix.transpose_transpose, Matrix.transpose_transpose] at this
-
 end Descent
 
 section Unitarize
@@ -268,11 +253,6 @@ section Compat
 
 variable {Ω : Type} [Field Ω] {n : ℕ}
 
-theorem det_conj_eq_one (G X : GL (Fin n) Ω) (hX : (X : Matrix (Fin n) (Fin n) Ω).det = 1) :
-    ((G * X * G⁻¹ : GL (Fin n) Ω) : Matrix (Fin n) (Fin n) Ω).det = 1 := by
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, hX, mul_one, ← Matrix.det_mul,
-    Units.mul_inv, Matrix.det_one]
-
 theorem tauG_compat_conj (σ : Ω →+* Ω) (A H M : GL (Fin n) Ω)
     (_hdetH : (H : Matrix (Fin n) (Fin n) Ω).det = 1)
     (htw : ∀ X : GL (Fin n) Ω, (X : Matrix (Fin n) (Fin n) Ω).det = 1 →
@@ -283,13 +263,13 @@ theorem tauG_compat_conj (σ : Ω →+* Ω) (A H M : GL (Fin n) Ω)
     tauG σ ((H⁻¹ * M * H) * X * (H⁻¹ * M * H)⁻¹) =
       (H⁻¹ * M * H) * tauG σ X * (H⁻¹ * M * H)⁻¹ := by
   set Y : GL (Fin n) Ω := H * X * H⁻¹ with hY
-  have hYdet : (Y : Matrix (Fin n) (Fin n) Ω).det = 1 := det_conj_eq_one H X hX
+  have hYdet : (Y : Matrix (Fin n) (Fin n) Ω).det = 1 := StandardType.QTwo.p9uUCor_det_conj H X hX
   have e1 : A * tauG σ Y * A⁻¹ = H * tauG σ X * H⁻¹ := by
     have := htw X hX
     calc A * tauG σ Y * A⁻¹ = H * (H⁻¹ * (A * tauG σ Y * A⁻¹) * H) * H⁻¹ := by group
       _ = H * tauG σ X * H⁻¹ := by rw [this]
   set X' : GL (Fin n) Ω := (H⁻¹ * M * H) * X * (H⁻¹ * M * H)⁻¹ with hX'
-  have hX'det : (X' : Matrix (Fin n) (Fin n) Ω).det = 1 := det_conj_eq_one _ X hX
+  have hX'det : (X' : Matrix (Fin n) (Fin n) Ω).det = 1 := StandardType.QTwo.p9uUCor_det_conj _ X hX
   have e2 : H * X' * H⁻¹ = M * Y * M⁻¹ := by rw [hX', hY]; group
   have e3 := htw X' hX'det
   rw [e2, hM Y hYdet, e1] at e3

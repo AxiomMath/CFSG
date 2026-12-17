@@ -16,10 +16,10 @@ open CFSG CFSG.Sporadic CFSG.Sporadic.Co2Smith CFSG.Sporadic.Co2Cert CFSG.Sporad
   CFSG.Sporadic.SmallF2.Native Matrix CFSG.Assembly.LowTwoRank
 open scoped Matrix
 
-private theorem colsA_sp_0 : (colsMat Native.colsA)ᵀ * spJ * colsMat Native.colsA = spJ := by
+public theorem colsA_sp_0 : (colsMat Native.colsA)ᵀ * spJ * colsMat Native.colsA = spJ := by
   decide +kernel
 
-private theorem colsB_sp_1 : (colsMat Native.colsB)ᵀ * spJ * colsMat Native.colsB = spJ := by
+public theorem colsB_sp_1 : (colsMat Native.colsB)ᵀ * spJ * colsMat Native.colsB = spJ := by
   decide +kernel
 
 end CertificateChecks.Batch16032

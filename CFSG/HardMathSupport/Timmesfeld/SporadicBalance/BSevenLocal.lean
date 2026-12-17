@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocalCover
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenCensus
 public import CFSG.Monster.Existence.MilestoneInputs
 public import CFSG.Monster.Existence.BabyTableIVOf
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -67,7 +70,7 @@ theorem orbitWitness_cyclic (hT4 : BabyTableIV) {α x r s : NativeSporadic.B} {k
   · rw [zpowers_le]
     exact ⟨(mem_centralizer_singleton_iff (G := NativeSporadic.B)).2 hxr,
       (mem_centralizer_singleton_iff (G := NativeSporadic.B)).2 hxs⟩
-  · rw [Nat.card_zpowers, hx, hv _ (card_inf_mul_babyOrbitSize hT4 hr hs hk), pow_one]
+  · rw [Nat.card_zpowers, hx, hv _ (CFSG.Monster.GMS.BabyTableIV.card_inf_mul hT4 hr hs hk), pow_one]
   · intro e he he1
     left
     obtain ⟨i, hi, rfl⟩ := exists_pow_of_mem_zpowers hx he
@@ -104,7 +107,7 @@ theorem orbitWitness_pair (hT4 : BabyTableIV) {α x f r s : NativeSporadic.B} {k
         (mem_centralizer_singleton_iff (G := NativeSporadic.B)).2 hxs⟩
     · exact ⟨(mem_centralizer_singleton_iff (G := NativeSporadic.B)).2 hfr,
         (mem_centralizer_singleton_iff (G := NativeSporadic.B)).2 hfs⟩
-  · rw [hcard, hv _ (card_inf_mul_babyOrbitSize hT4 hr hs hk)]
+  · rw [hcard, hv _ (CFSG.Monster.GMS.BabyTableIV.card_inf_mul hT4 hr hs hk)]
   · intro e he he1
     obtain ⟨a, b, ha, hb, rfl⟩ := hmem e he
     have hab : a ≠ 0 ∨ b ≠ 0 := by
@@ -124,12 +127,6 @@ theorem orbitWitness_pair (hT4 : BabyTableIV) {α x f r s : NativeSporadic.B} {k
       rw [h, rk_mul_pow_eq hp (by norm_num) hr2 he7 her hm,
         rk_mul_pow_eq hp (by norm_num) hs2 he7 hes hm]
       exact hsepj j hj
-
-theorem factorization_eq_of_dvd {p n k : ℕ} (hp : p.Prime) (hn : n ≠ 0) (h1 : p ^ k ∣ n)
-    (h2 : ¬ p ^ (k + 1) ∣ n) : n.factorization p = k := by
-  have e1 := (hp.pow_dvd_iff_le_factorization hn).1 h1
-  have e2 := mt (hp.pow_dvd_iff_le_factorization hn).2 h2
-  omega
 
 theorem ne_one_of_rk {g : NativeSporadic.B} {r : ℕ} (hr : 0 < r) (h : rk g = r) : g ≠ 1 := by
   rintro rfl
@@ -309,7 +306,7 @@ theorem card_centralizer_seven_three (x : NativeSporadic.B) (hx : orderOf x = 7)
   have hα : BabyInv 0 alphaB :=
     babyInv_zero_of_rank_1860 (orderOf_eq_prime P.alpha_sq P.alpha_ne) P.alpha_rank
   have hxS : orderOf xSeven = 7 := orderOf_eq_prime P.x_pow P.x_ne
-  rw [CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj (bSeven_isConj hx hxS)]
+  rw [natCard_centralizer_eq_of_isConj (bSeven_isConj hx hxS)]
   obtain ⟨hQ, hQle, -⟩ := uQ_facts
   have h9 : 3 ^ 2 ∣ Nat.card (centralizer ({xSeven} : Set NativeSporadic.B)) :=
     hQ ▸ Subgroup.card_dvd_of_le hQle

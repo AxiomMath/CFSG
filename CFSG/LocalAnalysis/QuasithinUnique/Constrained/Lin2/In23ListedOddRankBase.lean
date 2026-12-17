@@ -16,13 +16,6 @@ section Block
 
 variable {L : Subgroup G} {n : ℕ}
 
-theorem blockU_le_L (h : IsShort2 L) : blockU L ≤ L :=
-  (C1.blockU_le_blockQ h).trans (C1.blockQ_le L)
-
-theorem isElemAbelian_blockU (h : IsShort2 L) : IsElemAbelian 2 (blockU L) :=
-  ⟨⟨⟨fun a b => Subtype.ext (C1.blockU_comm h _ a.2 _ (C1.blockU_le_blockQ h b.2))⟩⟩,
-    fun x hx => h.2.2.1.2 x hx⟩
-
 theorem card_blockU (hl : IsLin2Type L n) (hZ : blockZ L = ⊥) :
     Nat.card (blockU L) = 2 ^ (2 * n) := by
   have h := lin2_card_U hl

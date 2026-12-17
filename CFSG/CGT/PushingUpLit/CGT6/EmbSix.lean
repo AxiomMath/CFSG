@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbSpine
 public import CFSG.CGT.PushingUpLit.CGT6.EmbTransNat
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFrattini
 public import CFSG.CGT.PushingUpLit.CGT6.EmbThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.CGT.PushingUpLit.CGT6.EmbRes
 
 public section
 
@@ -17,28 +19,6 @@ section Basic
 
 variable {V : Type} [CommGroup V]
 
-theorem normalizer_trivQ {G : Subgroup (MulAut V)} {W : Subgroup V} (h : GInv G W) :
-    G ≤ Subgroup.normalizer (trivQ W : Set (MulAut V)) := by
-  have key : ∀ g ∈ G, ∀ x ∈ trivQ W, g * x * g⁻¹ ∈ trivQ W := by
-    intro g hg x hx v
-    rw [conj_mul_apply]
-    exact h g hg _ (hx _)
-  intro g hg
-  exact mem_normalizer_of_conj_mem (key g hg) (fun x hx => by
-    simpa using key g⁻¹ (G.inv_mem hg) x hx)
-
-theorem normalizer_fixW {G : Subgroup (MulAut V)} {W : Subgroup V} (h : GInv G W) :
-    G ≤ Subgroup.normalizer (fixW W : Set (MulAut V)) := by
-  have key : ∀ g ∈ G, ∀ x ∈ fixW W, g * x * g⁻¹ ∈ fixW W := by
-    intro g hg x hx w hw
-    have h1 : g⁻¹ w ∈ W := h g⁻¹ (G.inv_mem hg) w hw
-    show g (x (g⁻¹ w)) = w
-    rw [hx _ h1]
-    simp
-  intro g hg
-  exact mem_normalizer_of_conj_mem (key g hg) (fun x hx => by
-    simpa using key g⁻¹ (G.inv_mem hg) x hx)
-
 theorem inf_fixW_trivQ_le_oTwoIn (hV : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut V)}
     {W : Subgroup V} (h : GInv G W) [Finite V] : G ⊓ fixW W ⊓ trivQ W ≤ oTwoIn G := by
   have hnorm : G ≤ Subgroup.normalizer
@@ -46,8 +26,8 @@ theorem inf_fixW_trivQ_le_oTwoIn (hV : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulA
     have h1 : G ≤ Subgroup.normalizer ((G ⊓ fixW W : Subgroup (MulAut V)) : Set (MulAut V)) :=
       le_trans (le_inf Subgroup.le_normalizer (normalizer_fixW h))
         Subgroup.inf_normalizer_le_normalizer_inf
-    exact le_trans (le_inf h1 (normalizer_trivQ h)) Subgroup.inf_normalizer_le_normalizer_inf
-  exact le_oTwoIn_of_normal (inf_le_left.trans inf_le_left) hnorm
+    exact le_trans (le_inf h1 (normalizer_trivQ_of_ginv h)) Subgroup.inf_normalizer_le_normalizer_inf
+  exact C2L.le_oTwoIn_of_normal (inf_le_left.trans inf_le_left) hnorm
     (fun x => ⟨1, Subtype.ext (by
       simpa using sq_eq_one_of_mem_trivQ_fixW hV x.2.2 x.2.1.2)⟩)
 
@@ -67,7 +47,7 @@ theorem commutator_mem_inf {G Y : Subgroup (MulAut V)} {W : Subgroup V} (h : GIn
     rw [hw1, hw3]
     simp
   · have h1 : c * y⁻¹ * c⁻¹ ∈ trivQ W :=
-      (Subgroup.mem_normalizer_iff.mp (normalizer_trivQ h hc.1) y⁻¹).mp ((trivQ W).inv_mem hy')
+      (Subgroup.mem_normalizer_iff.mp (normalizer_trivQ_of_ginv h hc.1) y⁻¹).mp ((trivQ W).inv_mem hy')
     have h2 : ⁅y, c⁆ = y * (c * y⁻¹ * c⁻¹) := by
       simp only [commutatorElement_def]
       group
@@ -150,7 +130,7 @@ theorem barW_commutator {A B : Subgroup (MulAut V)} (hA : A ≤ G) (hB : B ≤ G
 
 theorem isKGroup_barW (hK : CFSG.IsKGroup ↥G) : CFSG.IsKGroup ↥(barW h G) := by
   rw [barW_self h]
-  exact isKGroup_of_surjective hK (resG G W h).rangeRestrict
+  exact IsKGroup.of_surjective hK (resG G W h).rangeRestrict
     (resG G W h).rangeRestrict_surjective
 
 theorem card_barW_lt [Finite V] {q : MulAut V} (hqG : q ∈ G) (hq1 : q ≠ 1) (hqW : q ∈ fixW W) :
@@ -224,7 +204,7 @@ theorem oResidualTwo_eq_top_of_perfect' {L : Type} [Group L] [Finite L] (h : Gro
   have hperf : Group.IsPerfect (L ⧸ N) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
   by_contra hne
-  obtain ⟨g, -, hg⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne)
+  obtain ⟨g, -, hg⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hne)
   have hnt : Nontrivial (L ⧸ N) :=
     ⟨⟨(g : L ⧸ N), 1, fun h1 => hg ((QuotientGroup.eq_one_iff g).mp h1)⟩⟩
   exact Group.IsPerfect.not_isSolvable (L ⧸ N) inferInstance
@@ -238,7 +218,7 @@ theorem noTwoQuotient_of_perfect {Γ : Type} [Group Γ] [Finite Γ] {Y : Subgrou
 theorem fixV_inv (G : Subgroup (MulAut V)) : GInv G (fixV (oTwoIn G)) := by
   intro g hg w hw q hq
   have hQn : G ≤ Subgroup.normalizer (oTwoIn G : Set (MulAut V)) :=
-    Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn G)
+    Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn G)
   have hq' : g⁻¹ * q * g⁻¹⁻¹ ∈ oTwoIn G :=
     (Subgroup.mem_normalizer_iff.mp (hQn (G.inv_mem hg)) q).mp hq
   have h1 := hw _ hq'
@@ -246,14 +226,6 @@ theorem fixV_inv (G : Subgroup (MulAut V)) : GInv G (fixV (oTwoIn G)) := by
     simp [MulAut.mul_apply]
   show q (g w) = g w
   rw [h2, h1]
-
-omit [CommGroup V] in
-theorem lift4_of_subnormal {Γ : Type} [CommGroup Γ] [Finite Γ] {G Y : Subgroup (MulAut Γ)}
-    (hYG : Y ≤ G) (hsub : (Y.subgroupOf G).IsSubnormal) (hY : ClassX4 Y) : Lift4 G Y Y := by
-  refine ⟨le_rfl, hYG, hsub, ?_⟩
-  rcases classX4_iff.mp hY with hc | ⟨n, hn, hΩ⟩
-  · exact Or.inl ⟨hc, Or.inl rfl⟩
-  · exact Or.inr ⟨n, hn, hΩ, Or.inl rfl⟩
 
 theorem emb4_caseB [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G T Y : Subgroup (MulAut V)}
     (hpre : Emb4Pre G T Y) {W : Subgroup V} (T' : Trans G Y W) (hTW : ¬ T ≤ fixW W)
@@ -304,11 +276,11 @@ theorem o2Step4_holds : O2Step4 := by
   have hTY : T ≤ Subgroup.centralizer (Y : Set (MulAut V)) := hpre.adm.le_centralizer
   have hQ2 : IsPGroup 2 ↥(oTwoIn G) := SixThree.isPGroup_oTwoIn G
   have hGN : G ≤ Subgroup.normalizer (oTwoIn G : Set (MulAut V)) :=
-    Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn G)
+    Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn G)
   have hno := noTwoQuotient_of_perfect hperf
   have hoy : ⁅oTwoIn Y, Y⁆ = ⊥ := commutator_oTwoIn_eq_bot hV hperf hcls
   have hQY : ⁅oTwoIn G, Y⁆ = ⊥ :=
-    commutator_eq_bot_of_centralizer hno (Or.inl hperf) hoy hpre.adm.hT2 hQ2 (oTwoIn_le G)
+    commutator_eq_bot_of_centralizer hno (Or.inl hperf) hoy hpre.adm.hT2 hQ2 (SixThree.oTwoIn_le G)
       (hTG.trans hGN) (hYG.trans hGN) hpre.adm.hYC hpre.adm.hsub
   have hGW : GInv G (fixV (oTwoIn G)) := fixV_inv G
   have hQYc : ∀ q ∈ oTwoIn G, ∀ y ∈ Y, q * y = y * q := fun q hq y hy =>
@@ -328,10 +300,10 @@ theorem o2Step4_holds : O2Step4 := by
     have hKY : conjClosure Y (preW T'.inv (barW T'.inv Y)) = Y :=
       le_antisymm (T'.conj_le_of_eq rfl) le_conjClosure
     have hsubY : (Y.subgroupOf G).IsSubnormal := hKY ▸ B.k_sub
-    exact hpre.nolift ⟨Y, lift4_of_subnormal hYG hsubY hcls⟩
+    exact hpre.nolift ⟨Y, lift4_self hYG hsubY hcls⟩
   · have hqne : q ≠ 1 := fun h1 => hq1 (Subtype.ext h1)
     exact emb4_caseB hV hpre T' hTW
-      (Or.inl (card_barW_lt T'.inv (oTwoIn_le G hqQ) hqne (fun w hw => hw q hqQ)))
+      (Or.inl (card_barW_lt T'.inv (SixThree.oTwoIn_le G hqQ) hqne (fun w hw => hw q hqQ)))
 
 omit [CommGroup V] in
 theorem eq_one_of_sq_of_card_three {Γ : Type} [Group Γ] {Y : Subgroup Γ} (h3 : Nat.card ↥Y = 3)
@@ -401,13 +373,13 @@ theorem o2Step5_holds : O2Step5 := by
   have hTY : T ≤ Subgroup.centralizer (Y : Set (MulAut V)) := hpre.adm.le_centralizer
   have hQ2 : IsPGroup 2 ↥(oTwoIn G) := SixThree.isPGroup_oTwoIn G
   have hGN : G ≤ Subgroup.normalizer (oTwoIn G : Set (MulAut V)) :=
-    Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn G)
+    Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn G)
   have hno := noTwoQuotient_of_card_three h3
   have hoy : ⁅oTwoIn Y, Y⁆ = ⊥ := by
     rw [oTwoIn_eq_bot_of_card_three h3]
     exact Subgroup.commutator_bot_left Y
   have hQY : ⁅oTwoIn G, Y⁆ = ⊥ :=
-    commutator_eq_bot_of_centralizer hno (Or.inr h3) hoy hpre.adm.hT2 hQ2 (oTwoIn_le G)
+    commutator_eq_bot_of_centralizer hno (Or.inr h3) hoy hpre.adm.hT2 hQ2 (SixThree.oTwoIn_le G)
       (hTG.trans hGN) (hYG.trans hGN) hpre.adm.hYC hpre.adm.hsub
   have hGW : GInv G (fixV (oTwoIn G)) := fixV_inv G
   have hQYc : ∀ q ∈ oTwoIn G, ∀ y ∈ Y, q * y = y * q := fun q hq y hy =>
@@ -430,7 +402,7 @@ theorem o2Step5_holds : O2Step5 := by
     exact hpre.nolift ⟨Y, Lift5.of_subnormal hV h3 h4 hYG hsubY⟩
   · have hqne : q ≠ 1 := fun h1 => hq1 (Subtype.ext h1)
     exact emb5_caseB hV hpre T' hTW
-      (Or.inl (card_barW_lt T'.inv (oTwoIn_le G hqQ) hqne (fun w hw => hw q hqQ)))
+      (Or.inl (card_barW_lt T'.inv (SixThree.oTwoIn_le G hqQ) hqne (fun w hw => hw q hqQ)))
 
 theorem ginv_commV (G : Subgroup (MulAut V)) : GInv G (commV G) :=
   fun _ hg _ hw => commV_invariant hg hw
@@ -478,7 +450,7 @@ theorem commStep4_holds : CommStep4 := by
   have hGW : GInv G (commV G) := fun g hg w hw => commV_invariant hg hw
   have hC := inf_fixW_commV_eq_bot hV ho2
   let T' : Trans G Y (commV G) :=
-    ⟨hGW, hYG, commV_mono hYG,
+    ⟨hGW, hYG, GroupTheory.commV_mono_g7m hYG,
       fun c hc => by
         rw [hC, Subgroup.mem_bot] at hc
         rw [hc]
@@ -510,7 +482,7 @@ theorem commStep5_holds : CommStep5 := by
     rw [oTwoIn_eq_bot_of_card_three h3]
     exact Subgroup.commutator_bot_left Y
   let T' : Trans G Y (commV G) :=
-    ⟨hGW, hYG, commV_mono hYG,
+    ⟨hGW, hYG, GroupTheory.commV_mono_g7m hYG,
       fun c hc => by
         rw [hC, Subgroup.mem_bot] at hc
         rw [hc]

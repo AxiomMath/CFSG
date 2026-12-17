@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.Support.CenterLift
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_6_PartIIExists
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,19 +16,6 @@ open scoped commutatorElement
 
 section Perfect
 
-theorem commutatorElement_mul_central {G : Type*} [Group G] {a b z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hc : ∀ g : G, z * g * z⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hz g]; group
-  have hc' : ∀ g : G, w * g * w⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hw g]; group
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * (b * w) * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hc]
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hc' a⁻¹]
-    _ = ⁅a, b⁆ := by simp only [commutatorElement_def]
-
 theorem eq_top_of_sup_center_eq_top {G : Type*} [Group G] {H : Subgroup G}
     (hperf : commutator G = ⊤) (h : H ⊔ Subgroup.center G = ⊤) : H = ⊤ := by
   rw [eq_top_iff, ← hperf]
@@ -38,7 +26,7 @@ theorem eq_top_of_sup_center_eq_top {G : Type*} [Group G] {H : Subgroup G}
   intro g₁ _ g₂ _
   obtain ⟨a₁, ha₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (hmem g₁)
   obtain ⟨a₂, ha₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (hmem g₂)
-  rw [commutatorElement_mul_central hz₁ hz₂, commutatorElement_def]
+  rw [commutatorElement_mul_center hz₁ hz₂, commutatorElement_def]
   exact H.mul_mem (H.mul_mem (H.mul_mem ha₁ ha₂) (H.inv_mem ha₁)) (H.inv_mem ha₂)
 
 end Perfect
@@ -93,18 +81,18 @@ theorem pRank_actPre {p : ℕ} (hp : p.Prime) {B K : Subgroup X} (hBel : IsElemA
       CFSG.Open.pRank p (B ⊓ Subgroup.centralizer (K : Set X)) + r := by
   have hCel : IsElemAbelian p (B ⊓ Subgroup.centralizer (K : Set X)) :=
     i271_isElemAbelian_of_le hBel inf_le_left
-  obtain ⟨c, hc⟩ := i271_exists_card_eq hp hCel
+  obtain ⟨c, hc⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hCel
   have hcard : Nat.card (actPre B K P) = p ^ (c + r) := by
     rw [card_actPre hperf hP, hc, hr, pow_add]
-  rw [i271_pRank_eq hp (isElemAbelian_actPre P hBel) hcard, i271_pRank_eq hp hCel hc]
+  rw [Solomon.LocalBalance.pRank_eq_of_card hp (isElemAbelian_actPre P hBel) hcard, Solomon.LocalBalance.pRank_eq_of_card hp hCel hc]
 
 theorem one_le_pRank_centralizer {p : ℕ} (hp : p.Prime) {B K : Subgroup X}
     (hBel : IsElemAbelian p B) (h : B ⊓ Subgroup.centralizer (K : Set X) ≠ ⊥) :
     1 ≤ CFSG.Open.pRank p (B ⊓ Subgroup.centralizer (K : Set X)) := by
   have hCel : IsElemAbelian p (B ⊓ Subgroup.centralizer (K : Set X)) :=
     i271_isElemAbelian_of_le hBel inf_le_left
-  obtain ⟨c, hc⟩ := i271_exists_card_eq hp hCel
-  rw [i271_pRank_eq hp hCel hc]
+  obtain ⟨c, hc⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hCel
+  rw [Solomon.LocalBalance.pRank_eq_of_card hp hCel hc]
   by_contra h0
   have : c = 0 := by omega
   rw [this, pow_zero] at hc

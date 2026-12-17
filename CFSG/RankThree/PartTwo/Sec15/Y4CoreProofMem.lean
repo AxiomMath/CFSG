@@ -42,7 +42,7 @@ theorem mem_thetaComponentsIn_mid {N K J : Subgroup G} (hJ : J ∈ thetaComponen
     (hJK : J ≤ K) (hKN : K ≤ N) : J ∈ thetaComponentsIn K :=
   Sec6.mem_thetaComponentsIn_of hJK (isPerfect_of_mem_thetaComponentsIn hJ)
     (CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hKN (mem_thetaComponentsIn_iff.mp hJ).2.2.1)
-    (isQuasisimple_theta_of_mem_thetaComponentsIn hJ)
+    (Sec18.quasisimple_of_mem_thetaComponentsIn hJ)
 
 theorem mem_thetaComponentsIn_of_item149 {A : Subgroup G} {LB : Subgroup G → Subgroup G}
     (h149 : Item149 A LB) {M J : Subgroup G} (hM : M ∈ scriptY A)
@@ -78,7 +78,7 @@ theorem eq_delta_of_not_isSolvable {A : Subgroup G} {LB : Subgroup G → Subgrou
     rw [← hbot, hn]
     exact (Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective).mp h0
   have hNeq := eq_of_le_of_subgroupOf_normal (isPerfect_of_mem_thetaComponentsIn hJM)
-    (isQuasisimple_theta_of_mem_thetaComponentsIn hJM) hNJ hNn (Subgroup.map_subtype_le _) hPp hP1
+    (Sec18.quasisimple_of_mem_thetaComponentsIn hJM) hNJ hNn (Subgroup.map_subtype_le _) hPp hP1
   exact le_antisymm (hNeq ▸ hNΔ) (delta_le J)
 
 end Y4Core
@@ -101,7 +101,7 @@ theorem y4CoreMemR_of_parts
   have hq : IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) := by
     have hS4 : SectionFourHyp ↥J := h.toTheoremFourHyp.sectionFourHyp hJtop
     have hJp : Group.IsPerfect ↥J := isPerfect_of_mem_thetaComponentsIn hJM
-    have hJq := isQuasisimple_theta_of_mem_thetaComponentsIn hJM
+    have hJq := Sec18.quasisimple_of_mem_thetaComponentsIn hJM
     have hθ := solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three
     set θ := aschbacherSolvableCore 3 ↥J
     set K := (Subgroup.center (↥J ⧸ θ)).comap (QuotientGroup.mk' θ)

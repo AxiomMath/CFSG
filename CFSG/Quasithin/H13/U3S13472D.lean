@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.U3S13472C
 public import CFSG.Quasithin.Vol2.Ch10SecV1SI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,10 +31,10 @@ theorem inf_centralizer (hS : SettingX D X) :
   apply le_antisymm
   · refine QuasithinUnique.le_pCoreOf_of_le_normalizer inf_le_left (fun k hk => ?_) ?_
     · exact mem_normalizer_inf_of (Subgroup.le_normalizer hk)
-        (mem_normalizer_centralizer_of_mem (hS.X_le_normalizer (hS.KX hk)))
+        (mem_normalizer_centralizer_of_mem_normalizer (hS.X_le_normalizer (hS.KX hk)))
     · exact S.h13.sylow.1.to_le ((inf_le_inf_right _ hS.KX).trans hS.inf_centralizer_le_T)
   · exact le_inf (pCoreOf_le 2 _)
-      ((pCoreOf_le_pCoreOf hS.KX hS.hNX).trans hS.pCoreOf_le_centralizer)
+      ((S1549D.pCoreOf_le_pCoreOf_of_normalizes hS.KX hS.hNX).trans hS.pCoreOf_le_centralizer)
 
 @[expose] noncomputable def conjOn (Y W : Subgroup G) (hY : Y ≤ normalizer (W : Set G)) :
     ↥Y →* MulAut ↥W :=
@@ -69,7 +71,7 @@ theorem nonempty_equiv (hS : SettingX D X) :
   have hKN : D.K₀ ≤ normalizer (W : Set G) := hS.KX.trans hS.X_le_normalizer
   have hker : (conjOn D.K₀ W hKN).ker = CFSG.Open.pCore 2 ↥D.K₀ := by
     ext k
-    rw [mem_ker_conjOn, ← pCoreOf_subgroupOf_eq_pCore, mem_subgroupOf,
+    rw [mem_ker_conjOn, ← subgroupOf_pCoreOf_eq, mem_subgroupOf,
       ← hS.inf_centralizer]
     exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
   obtain ⟨φ, hφ, hφker⟩ := D.hK
@@ -89,7 +91,7 @@ theorem Z_mem_commV (hS : SettingX D X) {z : G} (hz : z ∈ quasithinOmegaOneCen
     rw [commutator_le]
     intro k hk w hw
     refine ⟨conjAct W ⟨k, hKN hk⟩ ⟨w, hw⟩ * (⟨w, hw⟩ : ↥W)⁻¹,
-      Subgroup.subset_closure ⟨_, Setup.mem_autOn_iff.2 ⟨⟨k, hKN hk⟩, hk, rfl⟩, ⟨w, hw⟩, rfl⟩,
+      Subgroup.subset_closure ⟨_, CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hKN hk⟩, hk, rfl⟩, ⟨w, hw⟩, rfl⟩,
       ?_⟩
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
     rw [conjAct, MonoidHom.comp_apply, normalizerMonoidHom_apply_apply_coe]
@@ -106,7 +108,7 @@ theorem isPGroup_of_fix (hS : SettingX D X)
     (hfix : ∀ r ∈ R, ∀ (z : G) (hz : z ∈ quasithinOmegaOneCenter T),
       r ⟨z, le_conjClosure _ _ hz⟩ = ⟨z, le_conjClosure _ _ hz⟩) : IsPGroup 2 ↥R := by
   rintro ⟨r, hr⟩
-  obtain ⟨g, hgX, rfl⟩ := Setup.mem_autOn_iff.1 (hRX hr)
+  obtain ⟨g, hgX, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hRX hr)
   have hgZ : (g : G) ∈ X ⊓ centralizer (quasithinOmegaOneCenter T : Set G) := by
     refine ⟨hgX, mem_centralizer_iff.2 fun z hz => ?_⟩
     have h1 := congrArg Subtype.val (hfix _ hr z hz)
@@ -192,7 +194,7 @@ theorem false_of_threeRank2 (hS : SettingX D X)
       (fun z : ↥(autOn X (conjClosure (quasithinOmegaOneCenter T) X)) =>
         (z : MulAut ↥(conjClosure (quasithinOmegaOneCenter T) X))) h)
   have hcomm : ∀ r : ↥R, Commute (ι r) k' := fun r => Subtype.ext (hRC r r.2 k k.2)
-  have h3le := Vol2.Ch10.V1C.A319.three_le_pRank_of_gens (p := 3) (x := ι x) (z := ι y) (c := k')
+  have h3le := SectionRank.ClassicalEven.three_le_pRank_of_gens (p := 3) (x := ι x) (y := ι y) (z := k')
     (by rw [hιpow, hx3, hι1]) (by rw [hιpow, hy3, hι1])
     (Subtype.ext (by simpa using congrArg Subtype.val hk3))
     (by rw [Commute, SemiconjBy, ← hιmul, ← hιmul, hxy]) (hcomm x) (hcomm y)

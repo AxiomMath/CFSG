@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Recognition.RuRank3RuAut
 public import CFSG.Quasithin.Recognition.RuRank3E0Data
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.SporSch.Ru.Glue7045
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -73,7 +78,7 @@ theorem titsK0BlF_gen
     {i : ℕ} (hi : i < 3) {x : Fin 1755} (hx : x ∈ titsK0O) :
     titsK0BlF (titsK0Gen i x) = titsK0TauP i (titsK0BlF x) := by
   have hgx := titsK0O_apply (titsK0Gen_mem hi) hx
-  have hrep := titsK0Gens_rep i (by rw [titsK0Gens_size]; exact hi)
+  have hrep := titsK0Gens_rep i (by rw [CertificateChecks.KernelSporSch.Glue7045.gs]; exact hi)
   apply Fin.ext
   rw [titsK0BlF_val hgx, ← hrep x, ← rep_titsK0TauP hi (titsK0BlF x), titsK0BlF_val hx]
   exact (titsK0Bl_facts hi hx).2
@@ -98,8 +103,8 @@ theorem exists_titsK0_block
     refine ⟨τ⁻¹, fun x hx => ?_⟩
     have hy := titsK0O_apply (inv_mem (mem_titsK0_of_closure hg)) hx
     have e := hτ _ hy
-    rw [perm_apply_inv] at e
-    rw [e, perm_inv_apply]
+    rw [perm_apply_inv_self] at e
+    rw [e, pinv_apply_self]
 
 theorem titsK0BlF_surj
     (c : Fin 26) : ∃ x ∈ titsK0O, titsK0BlF x = c := by
@@ -185,10 +190,6 @@ theorem titsK0TauGroup_le_range
   rw [titsK0TauGroup, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩
   exact ⟨⟨titsK0Gen i, titsK0Gen_mem i.2⟩, titsK0BlockHom_gen i.2⟩
-
-theorem getElem!_map_of_lt {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α)
-    {i : ℕ} (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using hi), getElem!_pos a i hi, Array.getElem_map]
 
 theorem psl26Gens_facts {i : ℕ} (hi : i < 3) :
     isInvA 26 psl26GensA[i]! (invCand 26 psl26GensA[i]!) = true :=
@@ -423,7 +424,7 @@ theorem ruSd_normalizes
     (h : ∀ i < 3, inTitsK0 (conjArr c titsK0Gens[i]!) = true) :
     ∀ k, k ∈ titsK0 ↔ C * k * C⁻¹ ∈ titsK0 :=
   normalizes_titsK0_of_gens fun i hi => mem_titsK0_of_sift
-    (rep_conjArr hc hcinv (titsK0Gens_rep i (by rw [titsK0Gens_size]; exact hi))) (h i hi)
+    (rep_conjArr hc hcinv (titsK0Gens_rep i (by rw [CertificateChecks.KernelSporSch.Glue7045.gs]; exact hi))) (h i hi)
 
 theorem ruSdAP_normalizes
     : ∀ k, k ∈ titsK0 ↔ ruSdAP * k * ruSdAP⁻¹ ∈ titsK0 :=

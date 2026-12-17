@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec20.Item20Res11ProofSL2
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankBridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,20 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec20.Res11
 open CFSG
 open CFSG.Assembly.RankThreeEven (projSL)
 open scoped IsMulCommutative commutatorElement
-
-theorem eq_one_of_isPGroup_range {K H : Type*} [Group K] [Finite K] [Group.IsPerfect K]
-    [Group H] (f : K →* H) {p : ℕ} [Fact p.Prime] (hf : IsPGroup p f.range) : f = 1 := by
-  by_contra hne
-  obtain ⟨k, hk⟩ : ∃ k, f k ≠ 1 := by
-    by_contra h
-    push Not at h
-    exact hne (MonoidHom.ext h)
-  have : Finite f.range := Finite.of_surjective f.rangeRestrict f.rangeRestrict_surjective
-  have : Nontrivial f.range :=
-    ⟨⟨⟨f k, k, rfl⟩, 1, fun h => hk (congrArg Subtype.val h)⟩⟩
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Group.IsNilpotent f.range := hf.isNilpotent
-  exact Group.IsPerfect.not_isNilpotent f.range this
 
 theorem commutator_le_center_of_le_centralizer {P : Type*} [Group P] {D : Subgroup P}
     (h : ⁅D, (⊤ : Subgroup P)⁆ ≤ D ⊓ Subgroup.centralizer (D : Set P)) :

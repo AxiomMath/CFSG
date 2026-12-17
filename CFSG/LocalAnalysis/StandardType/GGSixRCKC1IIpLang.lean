@@ -194,7 +194,7 @@ theorem rckExc_lang_component_core
   have hTame : ∀ i : KernelComponent (rootCharHom a),
       CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) ∨
         Group.IsSolvable (rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
-    langSetup_hTame_of_prime S hp hpL hsmall hrootT hap hrd1
+    HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL hsmall hrootT hap hrd1
   obtain ⟨i, hi_eq, hi_qs⟩ :=
     exists_eq_rationalComponent_of_isComponentOf S hp hrootT hap hrd1 hTame
       (CFSG.Assembly.isComponentOf_iff_open.mp hKcompη)

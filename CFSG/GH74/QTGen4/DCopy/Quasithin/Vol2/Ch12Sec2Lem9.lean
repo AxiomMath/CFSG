@@ -14,13 +14,6 @@ section Main
 
 variable {G : Type} [Group G] [CFSG.GH74.QTGen4.Finite4 G] {T L V : Subgroup G}
 
-omit [CFSG.GH74.QTGen4.Finite4 G] in
-
-private theorem pCoreOf_subgroupOf_self (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-  rw [CFSG.pCore_eq_open (↥L) 2]
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-
 theorem stmt12_2_9_two_F4
     (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
     (hC58 : TheoremC58) (h317 : AS317Sylow) (hH : Hyp1223 G T L V)
@@ -72,7 +65,7 @@ theorem stmt12_2_9_two_F4
       exact Subgroup.le_normalizer_iff_commutator_le_right.mp hJL
     have hq' : CFSG.IsQuasisimple (↥L ⧸ (pCoreOf 2 L).subgroupOf L) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv
-        (QuotientGroup.quotientMulEquivOfEq (pCoreOf_subgroupOf_self L).symm) hH.quasisimple
+        (QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq L).symm) hH.quasisimple
     have hD := commutator_le_pCoreOf_of_solvable hq' hLJL
       (Subgroup.normalizer_commutator_ge_left L (thompsonJ T)) hsolv
     have hJQ : ⁅thompsonJ T, L⁆ ≤ pCoreOf 2 L :=

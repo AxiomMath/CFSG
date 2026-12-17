@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Defs
 public import CFSG.RankThree.Literature.FSmithOrthogonal
 public import CFSG.LargeExtraspecial.S12DWSetting
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
 
 public section
 
@@ -38,7 +41,7 @@ theorem exists_mem_add_polar_eq_one (hQ : (polarBilin Q).Nondegenerate)
   by_contra h
   push Not at h
   have h0 : ∀ u ∈ U, Q u = polar Q c u := fun u hu => by
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (Q u + polar Q c u) with h' | h'
+    rcases zmod2_cases (Q u + polar Q c u) with h' | h'
     · rw [eq_neg_of_add_eq_zero_left h', ZMod.neg_eq_self_mod_two]
     · exact absurd h' (h u hu)
   have hiso : ∀ u ∈ U, ∀ w ∈ U, polar Q u w = 0 := fun u hu w hw => by
@@ -78,23 +81,10 @@ theorem exists_map_eq_one_polar_eq_zero (hQ : (polarBilin Q).Nondegenerate)
   rw [polar_zero_left, add_zero] at hu1
   exact ⟨u, hu1, mem_ker_polarBilin.mp hu⟩
 
-omit [FiniteDimensional (ZMod 2) V] in
-theorem exists_polar_eq_one (hQ : (polarBilin Q).Nondegenerate) {w : V} (hw : w ≠ 0) :
-    ∃ v, polar Q w v = 1 := by
-  by_contra h
-  push Not at h
-  apply hw
-  apply hQ.1 w
-  intro v
-  rw [polarBilin_apply_apply]
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (polar Q w v) with h' | h'
-  · exact h'
-  · exact absurd h' (h v)
-
 theorem exists_map_eq_one_polar_eq_one (hQ : (polarBilin Q).Nondegenerate)
     (h3 : 3 ≤ finrank (ZMod 2) V) {w : V} (hw : w ≠ 0) : ∃ a, Q a = 1 ∧ polar Q w a = 1 := by
-  obtain ⟨v, hv⟩ := exists_polar_eq_one hQ hw
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (Q v) with hQv | hQv
+  obtain ⟨v, hv⟩ := GF2Type.Widths1112.exists_polar_eq_one hQ hw
+  rcases zmod2_cases (Q v) with hQv | hQv
   · have h := finrank_ker_polar_add_one (Q := Q) w
     obtain ⟨u, hu, hu1⟩ := exists_mem_add_polar_eq_one hQ
       (U := LinearMap.ker (polarBilin Q w)) (by omega) v
@@ -107,16 +97,16 @@ theorem exists_map_eq_one_polar_eq_one_polar_eq_one (hQ : (polarBilin Q).Nondege
     (h5 : 5 ≤ finrank (ZMod 2) V) {a a' : V} (ha : a ≠ 0) (ha' : a' ≠ 0) :
     ∃ c, Q c = 1 ∧ polar Q a c = 1 ∧ polar Q a' c = 1 := by
   obtain ⟨v, hv, hv'⟩ : ∃ v, polar Q a v = 1 ∧ polar Q a' v = 1 := by
-    obtain ⟨v₁, hv₁⟩ := exists_polar_eq_one hQ ha
-    obtain ⟨v₂, hv₂⟩ := exists_polar_eq_one hQ ha'
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (polar Q a' v₁) with h1 | h1
-    · rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (polar Q a v₂) with h2 | h2
+    obtain ⟨v₁, hv₁⟩ := GF2Type.Widths1112.exists_polar_eq_one hQ ha
+    obtain ⟨v₂, hv₂⟩ := GF2Type.Widths1112.exists_polar_eq_one hQ ha'
+    rcases zmod2_cases (polar Q a' v₁) with h1 | h1
+    · rcases zmod2_cases (polar Q a v₂) with h2 | h2
       · exact ⟨v₁ + v₂, by rw [polar_add_right, hv₁, h2, add_zero],
           by rw [polar_add_right, h1, hv₂, zero_add]⟩
       · exact ⟨v₂, h2, hv₂⟩
     · exact ⟨v₁, hv₁, h1⟩
   have h := finrank_ker_inf_ker_add_two (Q := Q) a a'
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (Q v) with hQv | hQv
+  rcases zmod2_cases (Q v) with hQv | hQv
   · obtain ⟨u, hu, hu1⟩ := exists_mem_add_polar_eq_one hQ
       (U := LinearMap.ker (polarBilin Q a) ⊓ LinearMap.ker (polarBilin Q a')) (by omega) v
     refine ⟨v + u, ?_, ?_, ?_⟩
@@ -140,8 +130,8 @@ theorem eq_bot_or_eq_top_of_reflect_mul_reflect (hQ : (polarBilin Q).Nondegenera
     intro x hx a ha hxa
     obtain ⟨b, hb, hxb⟩ := exists_map_eq_one_polar_eq_zero hQ (by omega) x
     have h := hW a b ha hb x hx
-    rw [mul_apply_eq_comp, reflect_apply_of_map_eq_one hb, hxb, zero_smul, add_zero,
-      reflect_apply_of_map_eq_one ha, hxa, one_smul] at h
+    rw [mul_apply_eq_comp, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hb, hxb, zero_smul, add_zero,
+      LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one ha, hxa, one_smul] at h
     have := W.sub_mem h hx
     rwa [add_sub_cancel_left] at this
   obtain ⟨a₀, ha₀, hwa₀⟩ := exists_map_eq_one_polar_eq_one hQ (by omega) hw0
@@ -153,7 +143,7 @@ theorem eq_bot_or_eq_top_of_reflect_mul_reflect (hQ : (polarBilin Q).Nondegenera
     have hcW := key a₀ ha₀W c hc hac
     exact key c hcW a ha (by rw [polar_comm]; exact hc')
   refine eq_top_iff.mpr fun v _ => ?_
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (Q v) with hv | hv
+  rcases zmod2_cases (Q v) with hv | hv
   · obtain ⟨b, hb, hvb⟩ := exists_map_eq_one_polar_eq_zero hQ (by omega) v
     have h1 : Q (v + b) = 1 := by rw [QuadraticMap.map_add Q v b, hv, hb, hvb, zero_add, add_zero]
     have := W.sub_mem (hns _ h1) (hns b hb)
@@ -231,8 +221,8 @@ theorem toMatrix'_reflect {a : Fin 6 → ZMod 2} (ha : qMinus a = 1) :
     LinearMap.toMatrix' (reflect qMinusForm a : (Fin 6 → ZMod 2) →ₗ[ZMod 2] (Fin 6 → ZMod 2)) =
       reflMat a := by
   ext i j
-  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_coe,
-    reflect_apply_of_map_eq_one (by rw [qMinusForm_apply]; exact ha), polar_qMinusForm]
+  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap,
+    LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one (by rw [qMinusForm_apply]; exact ha), polar_qMinusForm]
   simp [reflMat]
 
 theorem toMatrix'_mul (f g : (Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 → ZMod 2)) :

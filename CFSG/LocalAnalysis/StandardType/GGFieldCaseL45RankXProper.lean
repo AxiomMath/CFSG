@@ -85,7 +85,7 @@ theorem ggL45D4BstarProperInput_of_enlarge (hraw : GGRawInnFieldInput)
       show (a : MulAut R) * b = b * a
       rw [← hab, ← hbb, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (mul_comm_of_isElemAbelian hcfg.isElemAbelian b₁.2.1 b₂.2.1)
+      exact Subtype.ext (Open.IsElemAbelian.comm hcfg.isElemAbelian b₁.2.1 b₂.2.1)
     · obtain ⟨b, rfl⟩ := he
       rw [← map_pow]
       have h1 : b ^ 3 = 1 := Subtype.ext (hcfg.isElemAbelian.2 b b.2.1)
@@ -138,7 +138,7 @@ theorem ggL45D4BstarProperInput_of_enlarge (hraw : GGRawInnFieldInput)
       ggLAut K θ ⟨x, hxN⟩ * ggLAut K θ ⟨b, hB₁N b.2⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mul_comm_of_isElemAbelian hcfg.isElemAbelian b.2.1 hcfg.x_mem)
+    exact Subtype.ext (Open.IsElemAbelian.comm hcfg.isElemAbelian b.2.1 hcfg.x_mem)
   obtain ⟨r, hr3, hrE, hrφ, hrnot⟩ := hEnl hs hna φ hφ3 hφInn hφuf E hEab hEinn hE9 hEφ
   have hr3' : r ^ 3 ^ 1 = 1 := by
     rw [pow_one]

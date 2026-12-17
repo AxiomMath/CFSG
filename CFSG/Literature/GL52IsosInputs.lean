@@ -1,13 +1,14 @@
 module
 
 public import CFSG.Literature.GL52BFS
-public import CFSG.Literature.GL52Pass
 public import CFSG.Literature.GL52Elements
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public meta import CFSG.Literature.GL52BFS
-public meta import CFSG.Literature.GL52Pass
 public meta import CFSG.Literature.GL52Elements
 public meta import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+public import CFSG.Literature.GL52PassInputs
+public meta import CFSG.Literature.GL52PassInputs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -162,7 +163,7 @@ theorem mem_gl3Elems_of (h : (gl3Elems.map keyGL3).Nodup ∧ gl3Elems.length = 1
     rw [List.toFinset_card_of_nodup hnd, h.2]
   have h2 : gl3Elems.toFinset = Finset.univ := Finset.eq_univ_of_card _ (by
     rw [h1, ← Nat.card_eq_fintype_card,
-      CFSG.LocalAnalysis.ComponentInitial.card_GL_three_zmod_two])
+      card_gl32])
   have := Finset.mem_univ M
   rw [← h2] at this
   exact List.mem_toFinset.1 this

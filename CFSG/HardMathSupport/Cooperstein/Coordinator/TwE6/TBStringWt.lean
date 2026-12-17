@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.TBInterfaces
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.StrWts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -24,29 +26,11 @@ variable {F : Type*} [Field F]
 theorem map_id_SL2 (g : SL2 F) : Matrix.SpecialLinearGroup.map (RingHom.id F) g = g :=
   Subtype.ext (by ext i j; rfl)
 
-theorem HSL_conj_uSL (z : Fˣ) (c : F) : (HSL z : SL2 F) * uSL c * (HSL z)⁻¹ = uSL ((z : F) ^ 2 * c) := by
-  have := slAut_uSL (RingEquiv.refl F) z c
-  simpa [slAut, map_id_SL2] using this
-
-theorem HSL_conj_vSL (z : Fˣ) (c : F) :
-    (HSL z : SL2 F) * vSL c * (HSL z)⁻¹ = vSL (((z⁻¹ : Fˣ) : F) ^ 2 * c) := by
-  have := slAut_vSL (RingEquiv.refl F) z c
-  simpa [slAut, map_id_SL2] using this
-
 end SL2
 
 section Torus
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem conj_list_prod {M α : Type*} [Group M] (T : M) (l : List α) (g : α → M) :
-    T * (l.map g).prod * T⁻¹ = (l.map fun a => T * g a * T⁻¹).prod := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    simp only [List.map_cons, List.prod_cons]
-    rw [← ih]
-    group
 
 theorem list_prod_zpow_neg {ι : Type*} (l : List ι) (x : ι → K) (n : ι → ℤ) :
     (l.map fun k => (x k) ^ (-n k)).prod = ((l.map fun k => (x k) ^ (n k)).prod)⁻¹ := by
@@ -139,7 +123,7 @@ theorem rhat_conj_u (b s : TwN) (w : (orbitField TwistTag.E6 K σ b)ˣ)
         e6Data_valid.xm K (Pi.single ((TwistTag.E6.perm ^ l) (TwistTag.E6.orbitMin s)) 1)
           (Fv σ b (w : K) ((TwistTag.E6.perm ^ l) (TwistTag.E6.orbitMin s)) *
             (σ ^ l) (c : K))).prod := by
-  rw [minOrbitHom_uSL, conj_list_prod]
+  rw [minOrbitHom_uSL, conj_list_prod_map]
   exact congrArg List.prod (List.map_congr_left fun l _ => rhatH_conj_xm σ b w _ _)
 
 theorem rhat_conj_v (b s : TwN) (w : (orbitField TwistTag.E6 K σ b)ˣ)
@@ -149,7 +133,7 @@ theorem rhat_conj_v (b s : TwN) (w : (orbitField TwistTag.E6 K σ b)ˣ)
         e6Data_valid.xm K (-Pi.single ((TwistTag.E6.perm ^ l) (TwistTag.E6.orbitMin s)) 1)
           ((Fv σ b (w : K) ((TwistTag.E6.perm ^ l) (TwistTag.E6.orbitMin s)))⁻¹ *
             (σ ^ l) (c : K))).prod := by
-  rw [minOrbitHom_vSL, conj_list_prod]
+  rw [minOrbitHom_vSL, conj_list_prod_map]
   exact congrArg List.prod (List.map_congr_left fun l _ => rhatH_conj_ym σ b w _ _)
 
 end Torus
@@ -543,7 +527,7 @@ theorem conj_rhat_eq (hσσ : ∀ c : K, σ (σ c) = c) (hσ : ∀ c : K, σ c =
   · exact DFunLike.congr_fun this g
   · show minOrbitHom σ b (HSL w) * minOrbitHom σ s (uSL c) * (minOrbitHom σ b (HSL w))⁻¹ =
       minOrbitHom σ s (HSL z * uSL c * (HSL z)⁻¹)
-    rw [rhat_conj_u, HSL_conj_uSL, minOrbitHom_uSL]
+    rw [rhat_conj_u, StandardType.GGFinModel.G5.g5_HSL_conj_uSL, minOrbitHom_uSL]
     refine congrArg List.prod (List.map_congr_left fun l hl => ?_)
     rw [hF l (hmem l hl)]
     congr 1
@@ -551,7 +535,7 @@ theorem conj_rhat_eq (hσσ : ∀ c : K, σ (σ c) = c) (hσ : ∀ c : K, σ c =
     simp only [map_mul, map_pow]
   · show minOrbitHom σ b (HSL w) * minOrbitHom σ s (vSL c) * (minOrbitHom σ b (HSL w))⁻¹ =
       minOrbitHom σ s (HSL z * vSL c * (HSL z)⁻¹)
-    rw [rhat_conj_v, HSL_conj_vSL, minOrbitHom_vSL]
+    rw [rhat_conj_v, LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.LeviAux.HSL_mul_vSL_mul_inv, minOrbitHom_vSL]
     refine congrArg List.prod (List.map_congr_left fun l hl => ?_)
     rw [hF l (hmem l hl)]
     congr 1
@@ -574,7 +558,7 @@ theorem hatH_inv (a : TwN) (u : (orbitField TwistTag.E6 K σ a)ˣ) :
     (hatH hf hK σ hσ a u)⁻¹ = hatH hf hK σ hσ a u⁻¹ := by
   refine inv_eq_of_mul_eq_one_right (Subtype.ext ?_)
   show minOrbitHom σ a (HSL u) * minOrbitHom σ a (HSL u⁻¹) = 1
-  rw [← map_mul, ← HSL_mul, mul_inv_cancel, HSL_one, map_one]
+  rw [← map_mul, ← HSL_mul, mul_inv_cancel, RankThree.Automorphisms.HSL_one_eq_one, map_one]
 
 include hf hK hσ in
 theorem twWeightShift_holds : TwWeightShift hf K hK σ hσ := by

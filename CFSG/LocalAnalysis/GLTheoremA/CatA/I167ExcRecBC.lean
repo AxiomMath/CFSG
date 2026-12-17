@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgF4
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -37,8 +38,8 @@ theorem excRec_F4_B3C3 {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : 
   classical
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap ha1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hnonA : ¬ (1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)) := by
@@ -56,7 +57,7 @@ theorem excRec_F4_B3C3 {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : 
       have := hch
       refine ⟨Group.isPerfect_def.mp
         (CFSG.LieType.Universal.Symplectic.isQuasisimple_of_admissible 3 ↥K hadm hKf).1, ?_⟩
-      obtain ⟨Ψ, hΨk, hΨr⟩ := l154f4_cover_levi hJ hf hKf
+      obtain ⟨Ψ, hΨk, hΨr⟩ := StandardType.GGK0LQ.lqRecC_cover_levi hJ hf hKf
       obtain ⟨Ψ', hk', hr'⟩ := l154f4_spRange_smul v hΨk hΨr
       refine ⟨Ψ', hk', ?_⟩
       rw [hr']

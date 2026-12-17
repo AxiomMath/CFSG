@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.EData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -41,17 +43,17 @@ theorem comm_mem_T₀ {p q : G} (hp : p ∈ T₀ ⊔ zpowers z) (hq : q ∈ T₀
   rcases hp' with hp' | hp' <;> rcases hq' with hq' | hq' <;> rw [hp', hq']
   · exact hss
   · have : s * (s' * z) * s⁻¹ * (s' * z)⁻¹ = s * s' * (z * s⁻¹ * z⁻¹) * s'⁻¹ := by group
-    rw [this, hzc _ (mem_sup_left (inv_mem hs))]
+    rw [this, hzc _ (Subgroup.mem_sup_left (inv_mem hs))]
     exact hss
   · have : s * z * s' * (s * z)⁻¹ * s'⁻¹ = s * (z * s' * z⁻¹) * s⁻¹ * s'⁻¹ := by group
-    rw [this, hzc _ (mem_sup_left hs')]
+    rw [this, hzc _ (Subgroup.mem_sup_left hs')]
     exact hss
   · have h1 : s * z * (s' * z) * (s * z)⁻¹ * (s' * z)⁻¹ =
         s * (z * (s' * z) * z⁻¹) * s⁻¹ * (s' * z)⁻¹ := by group
-    have h2 : z * (s' * z) * z⁻¹ = s' * z := hzc _ (mul_mem (mem_sup_left hs') (z_mem_T T₀ z))
+    have h2 : z * (s' * z) * z⁻¹ = s' * z := hzc _ (mul_mem (Subgroup.mem_sup_left hs') (z_mem_T T₀ z))
     rw [h1, h2]
     have h3 : s * (s' * z) * s⁻¹ * (s' * z)⁻¹ = s * s' * (z * s⁻¹ * z⁻¹) * s'⁻¹ := by group
-    rw [h3, hzc _ (mem_sup_left (inv_mem hs))]
+    rw [h3, hzc _ (Subgroup.mem_sup_left (inv_mem hs))]
     exact hss
 
 end InnerConfig
@@ -119,7 +121,7 @@ theorem le_sup_of_equiv (h : InnerConfig G A z t T₀) (hE : EConfig A T₀ E t)
     have hx1 : (π x.1 : G) = 1 := congrArg Subtype.val hx
     rw [hx1, one_mul] at hxw
     have hxP : (x.1 : G) ∈ P := mem_subgroupOf.1 x.2
-    rcases mem_zpowers_sq_eq_one h.z_sq hw with hw1 | hw1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hw with hw1 | hw1
     · exact Subtype.ext (Subtype.ext (by rw [hxw, hw1]; rfl))
     · exact absurd (by rw [hxw, hw1] at hxP; exact hxP) hzP
   set πP : ↥(P.subgroupOf (T₀ ⊔ zpowers z)) →* ↥T₀ :=
@@ -151,7 +153,7 @@ theorem mem_of_conj_t (h : InnerConfig G A z t T₀) (hE : EConfig A T₀ E t)
     h.zpowers_le_centralizer.trans (centralizer_le hE.le)
   obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_le_centralizer hzE hw
   have haz : a * z = z * a := h.z_comm_of_mem_A (h.T₀_le (hE.le ha))
-  rcases mem_zpowers_sq_eq_one h.z_sq hb with hb1 | hb1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hb with hb1 | hb1
   · rw [hab, hb1, mul_one]; exact ha
   · rw [hb1] at hab
     subst hab
@@ -214,7 +216,7 @@ theorem mem_normalizer_of_mem_normalizer [Finite G] (h : InnerConfig G A z t T�
     y ∈ normalizer (E : Set G) := by
   have hEy : E.map (MulAut.conj y).toMonoidHom ≤ T₀ ⊔ zpowers z := by
     rintro _ ⟨e, he, rfl⟩
-    have heT : e ∈ T₀ ⊔ zpowers z := mem_sup_left (hE.le he)
+    have heT : e ∈ T₀ ⊔ zpowers z := Subgroup.mem_sup_left (hE.le he)
     exact (mem_normalizer_iff.1 hy e).1 heT
   have heq := map_conj_eq_of_le h hE hzt hEy
   rw [mem_normalizer_iff]

@@ -4,6 +4,7 @@ public import Certificates.Kernel.A45Cls.Glue218
 public import Certificates.Kernel.A45Cls.Checks3
 public import CFSG.Certificates.Kernel.A45Cls.PockSound
 public import Certificates.Data.OmegaTypesFacts
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -75,7 +76,7 @@ theorem invC_mul_tA {u : P45} {P : ℕ} {f : ℕ}
     (huA : u ∈ A) (hp : PRep 45 6 P u)
     (h : invFixK 45 6 f (pcomp 45 6 (mask 6) P (KA.T KA.r0)) = true) :
     InvC (tauFix f) (u * Certificates.P43Twin.tA ()) := by
-  obtain ⟨⟨h2, h1⟩, hf⟩ := (invFixK_iff (prep_pcomp hn45 hp prep_tA)).1 h
+  obtain ⟨⟨h2, h1⟩, hf⟩ := (invFixK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' hp prep_tA)).1 h
   have hA : u * Certificates.P43Twin.tA () ∈ A := mul_mem huA tA_facts.1
   exact ⟨hA, h2, h1, by rw [card_cent_eq hA h2 h1, hf]⟩
 
@@ -83,7 +84,7 @@ theorem pock_at {i : ℕ} (hi : i < CA.N) :
     pockD 45 6 24 kaN kbN (KA.T KA.r0) (CA.T i) = true ∧
       pockE 45 6 24 kaN kbN (KA.T KA.r0) (CA.T i) = true := by
   have h := allN_spec pockA i hi
-  rw [strictB_eq', Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h
   exact h
 
 theorem fact_d (u : P45) (hu : InvC 192 u)
@@ -98,7 +99,7 @@ theorem fact_d (u : P45) (hu : InvC 192 u)
   have hinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
   have h5 : invFixK 45 6 5 (CA.T i) = true :=
     (invFixK_iff hp).2 ⟨⟨hu2, hu1⟩, fix5_of_tauFix hf⟩
-  have hpt := prep_pcomp hn45 hp prep_tA
+  have hpt := prep_pcomp CFSG.KC.Pk442010.hn45' hp prep_tA
   have hD := (pock_at hi).1
   unfold pockD at hD
   rw [h5] at hD
@@ -143,14 +144,14 @@ theorem tA_pock : Certificates.P43Twin.tA () ∈ KAs ∧
     ∀ k ∈ KBs, k * k = 1 → k ≠ 1 → k = Certificates.P43Twin.tA () := by
   refine ⟨?_, fun k hk hk2 hk1 => ?_⟩
   · obtain ⟨j, hj, e⟩ := exN_spec pockT.1
-    exact mem_KAs.2 ⟨j, hj, prep_eq (Nat.eq_of_beq_eq_true e ▸ prep_kx j hj) prep_tA⟩
+    exact mem_KAs.2 ⟨j, hj, Suz27216.suzPrep_eq (Nat.eq_of_beq_eq_true e ▸ prep_kx j hj) prep_tA⟩
   · obtain ⟨m, hm, rfl⟩ := mem_KBs.1 hk
     have h := allN_spec pockT.2 m hm
     have hi : isInvK 45 6 (kbN m) = true := by
-      rw [isInvK_iff hn45 (prep_ky m hm), orderOf_eq_prime_iff, sq]
+      rw [isInvK_iff CFSG.KC.Pk442010.hn45' (prep_ky m hm), orderOf_eq_prime_iff, sq]
       exact ⟨hk2, hk1⟩
     rw [hi, Bool.not_true, Bool.false_or] at h
-    exact prep_eq (Nat.eq_of_beq_eq_true h ▸ prep_ky m hm) prep_tA
+    exact Suz27216.suzPrep_eq (Nat.eq_of_beq_eq_true h ▸ prep_ky m hm) prep_tA
 
 theorem fact_e (u : P45) (hu : InvC 96 u)
     (hAB : ∀ k ∈ KAs, u * k * u⁻¹ ∈ KBs) (_hBA : ∀ k ∈ KBs, u * k * u⁻¹ ∈ KAs) :

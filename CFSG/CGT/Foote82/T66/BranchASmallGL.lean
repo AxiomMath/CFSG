@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShapeAbstract
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTypes
 public import CFSG.CGT.Foote82.SetupLayer
 public import CFSG.CGT.Foote82.T66.BranchASmallBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -75,7 +77,7 @@ theorem commutatorSpace_toGL {t : GLV V} (ht : t * t = 1) :
   congr 1
   ext v
   simp only [LinearMap.add_apply, LinearMap.id_apply, LinearMap.sub_apply]
-  rw [toGL_apply, sub_eq_add_neg, zmod2_neg, add_comm]
+  rw [toGL_apply, sub_eq_add_neg, CFSG.neg_eq_self', add_comm]
   rfl
 
 omit [Finite V] in
@@ -141,15 +143,15 @@ theorem commSpace_le_fixedSpace_of_mul_self {t : GLV V} (ht : t * t = 1) :
   · have htt : ∀ w, t (t w) = w := fun w => by
       have := congrArg (fun f : GLV V => f w) ht
       simpa using this
-    simp only [zpow_one, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub,
+    simp only [zpow_one, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_sub,
       htt]
-    rw [← zmod2_neg (t v - v), neg_sub]
+    rw [← CFSG.neg_eq_self' (t v - v), neg_sub]
 
 omit [Finite V] in
 theorem fixedSpace_zpowers_eq_ker (t : GLV V) :
     fixedSpace (Subgroup.zpowers t) = LinearMap.ker ((t : V →ₗ[ZMod 2] V) - LinearMap.id) := by
   ext v
-  simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
     sub_eq_zero]
   constructor
   · intro h
@@ -190,7 +192,7 @@ theorem genByTransvections_mapGL
   · rintro _ ⟨_, ⟨g, hg, rfl⟩, rfl⟩
     have h1 : toGL (g * z * g⁻¹) = toGL g * toGL z * (toGL g)⁻¹ := by simp
     rw [h1]
-    exact CFSG.HardMathSupport.Cooperstein.StructureLie.isF2Transvection_conj
+    exact PushingUpLit.CGT6.isF2Transvection_conj
       (isF2Transvection_toGL hc.z_mul_z hc.z_ne_one hdim) _
   · conv_lhs => rw [hc.conf.gen]
     exact MonoidHom.map_closure _ _

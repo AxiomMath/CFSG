@@ -157,7 +157,7 @@ theorem exists_normalized_radical_pair (τ : Tag) (k : Type) [Field k] [Finite k
         (sup_comm _ _)))
     have hAxp : IsPGroup p (A.map (MulAut.conj g'⁻¹).toMonoidHom) :=
       IsPGroup.map hAp _
-    obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hAx hAxp hindex
+    obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hAx hAxp hindex
     set x : ModGL τ k := y * g'⁻¹
     have hmap : A.map (MulAut.conj x).toMonoidHom =
         (A.map (MulAut.conj g'⁻¹).toMonoidHom).map
@@ -253,7 +253,7 @@ theorem invPairAt_twE6_of_normalizesR {K : Type} [Field K] [Finite K] (σ : K �
       nlinarith [Nat.zero_le q]
     have h2 : 2 ≤ Nat.card K := Finite.one_lt_card
     omega
-  obtain ⟨hp, f, hf, rfl⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hKq hq2
+  obtain ⟨hp, f, hf, rfl⟩ := ExcHighThree.exists_pow_ringChar_of_card_sq K q hKq hq2
   have hσ : σ ^ TwistTag.E6.order = 1 := by
     have hsq : σ ^ 2 = 1 := by
       refine RingEquiv.ext fun c => ?_

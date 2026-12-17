@@ -101,38 +101,6 @@ theorem x_mem_HeL : x ∈ HeL e (HeB e x) := by
   intro b hb
   exact mem_centralizer_singleton_iff.1 hb.2
 
-omit [Finite G] in
-theorem mem_normalizer_centralizer {X : Subgroup G} {g : G} (hg : g ∈ normalizer (X : Set G)) :
-    g ∈ normalizer ((centralizer (X : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro c
-  have key : ∀ c, c ∈ centralizer (X : Set G) → g * c * g⁻¹ ∈ centralizer (X : Set G) := by
-    intro c hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro y hy
-    have hy' : g⁻¹ * y * g ∈ X := by
-      have := (mem_normalizer_iff.1 (inv_mem hg) y).1 hy
-      simpa using this
-    have := hc _ hy'
-    calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [this]
-      _ = g * c * g⁻¹ * y := by group
-  refine ⟨key c, fun hc => ?_⟩
-  have h := key _ hc
-  have hg' : g⁻¹ ∈ normalizer (X : Set G) := inv_mem hg
-  have := (show ∀ c, c ∈ centralizer (X : Set G) → g⁻¹ * c * g⁻¹⁻¹ ∈ centralizer (X : Set G) from
-    fun c hc => by
-      rw [mem_centralizer_iff] at hc ⊢
-      intro y hy
-      have hy' : g * y * g⁻¹ ∈ X := by
-        have := (mem_normalizer_iff.1 hg y).1 hy
-        exact this
-      have := hc _ hy'
-      calc y * (g⁻¹ * c * g⁻¹⁻¹) = g⁻¹ * ((g * y * g⁻¹) * c) * g⁻¹⁻¹ := by group
-        _ = g⁻¹ * (c * (g * y * g⁻¹)) * g⁻¹⁻¹ := by rw [this]
-        _ = g⁻¹ * c * g⁻¹⁻¹ * y := by group) _ hc
-  simpa [mul_assoc] using this
-
 include hF6 S h1 h2 ha ham hxN hxa hx3 in
 theorem card_HeB : Nat.card ↥(HeB e x) = 4 :=
   (HeJ.data40 e hF6 S h1 h2 ha ham).card_B hxN hxa hx3
@@ -309,11 +277,11 @@ theorem standard_HeL : standardComponentIsStandard (HeL e (HeB e x)) := by
   · rw [hcl]
     apply le_antisymm
     · intro g hg
-      have := mem_normalizer_centralizer (X := HeB e x) hg
+      have := mem_normalizer_centralizer_of_mem_normalizer (B := HeB e x) hg
       rw [← hC.1] at this
       exact this
     · intro g hg
-      have := mem_normalizer_centralizer (X := HeL e (HeB e x)) hg
+      have := mem_normalizer_centralizer_of_mem_normalizer (B := HeL e (HeB e x)) hg
       rw [hcl] at this
       exact this
   · intro g hbot
@@ -336,11 +304,11 @@ theorem normalizer_HeL :
   have hcl := centralizer_HeL e hF6 S h1 h2 ha ham hxN hC
   apply le_antisymm
   · intro g hg
-    have := mem_normalizer_centralizer (X := HeL e (HeB e x)) hg
+    have := mem_normalizer_centralizer_of_mem_normalizer (B := HeL e (HeB e x)) hg
     rw [hcl] at this
     exact this
   · intro g hg
-    have := mem_normalizer_centralizer (X := HeB e x) hg
+    have := mem_normalizer_centralizer_of_mem_normalizer (B := HeB e x) hg
     rw [← hC.1] at this
     exact this
 

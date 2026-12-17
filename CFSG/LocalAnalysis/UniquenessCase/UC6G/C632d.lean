@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C632Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C632a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C632d
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_sylow_centralized {p : ℕ} (hp : p ∈ Dat.sig)
   set C : Subgroup G := m.K ⊓ centralizer (Y : Set G) with hC
   have hCK : C ≤ m.K := inf_le_left
   have hbot : IsPGroup p (⊥ : Subgroup G) := IsPGroup.of_card (n := 0) (by simp)
-  obtain ⟨P₁, hP₁C, -⟩ := exists_isSylowOf_ge (K := C) bot_le hbot
+  obtain ⟨P₁, hP₁C, -⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (K := C) bot_le hbot
   have hP₁C' := (isSylowOf_iff.1 hP₁C)
   have hpU : ¬ p ∣ Nat.card m.U := by rw [m.card_U]; exact h628b p hp
   have hCdvd : C.relIndex m.K ∣ Nat.card m.U :=
@@ -69,7 +70,7 @@ theorem three_le_pRank_sylow_M {p : ℕ} (hp : p ∈ Dat.sig) {P₁ : Subgroup G
   have hpr : p.Prime := (Dat.sig_prime _ hp).1
   have : Fact p.Prime := ⟨hpr⟩
   obtain ⟨E, hEM, hEel, hEcard⟩ := CFSG.PreuniquenessRankFour.Helpers.pRank_attained p hpr m.M
-  obtain ⟨k, hkM, hk⟩ := exists_conj_le_of_isSylowOf hP₁ hEM hEel.isPGroup
+  obtain ⟨k, hkM, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP₁ hEM hEel.isPGroup
   have hE'le : E.map (MulAut.conj k⁻¹).toMonoidHom ≤ P₁ := by
     rintro _ ⟨x, hx, rfl⟩
     simpa [MulAut.conj_apply] using hk x hx
@@ -77,7 +78,7 @@ theorem three_le_pRank_sylow_M {p : ℕ} (hp : p ∈ Dat.sig) {P₁ : Subgroup G
     IsElemAbelian.map hEel _
   have hE'card : Nat.card (E.map (MulAut.conj k⁻¹).toMonoidHom) = p ^ CFSG.Open.pRank p m.M := by
     rw [Subgroup.card_map_of_injective (MulAut.conj k⁻¹).injective, hEcard]
-  exact (m.hk.three_le p hp).trans (le_pRank_of_elemAbelian hpr hE'le hE'el hE'card)
+  exact (m.hk.three_le p hp).trans (GLTheoremA.S11.y10xE_le_pRank hpr hE'le hE'el hE'card)
 
 theorem two_lt_pRank_normalizer {p : ℕ} (hp : p ∈ Dat.sig)
     (hcyc : ∀ S : Sylow m.r ↥m.K, IsCyclic ↥S) (h626 : m.C626) (h628b : m.C628b) (h631 : m.C631)

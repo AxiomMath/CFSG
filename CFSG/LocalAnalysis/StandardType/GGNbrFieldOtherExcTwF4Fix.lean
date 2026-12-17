@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFixGapTwF4
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevGeom
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +33,7 @@ theorem twF4Fix_fixStd
   dsimp only [LargeEvenRawDatum]
   rw [show ((2 * a + 1) / p - 1) / 2 = b by omega]
   exact ⟨k, inferInstance, inferInstance, hk, hs₀, hna₀,
-    ggFixGeom_of_inn hna₀ (center_eq_bot_of_simple_nonabelian hna)
+    ggFixGeom_of_inn hna₀ (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)
       (chevIDImage_subset_inn_twF4 ha K hK) (by rintro _ ⟨r, rfl⟩; exact conj_mem_chevIDImage _ r)
       ((eR.trans φ.symm).trans (MulEquiv.subgroupCongr (Y10GField.ggFixSub_eq_fixSub f).symm))⟩
 

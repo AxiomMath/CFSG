@@ -18,10 +18,6 @@ private theorem coe_smul_sylow_eq_gLBConj {p : ℕ} (Q : Sylow p G) (g : G) :
   rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def, GLBConj, inv_inv]
   rfl
 
-omit [Finite G] in
-private theorem card_gLBConj (g : G) (H : Subgroup G) : Nat.card (GLBConj g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 private theorem exists_gLBConj_of_card {K A B : Subgroup G} (hAK : A ≤ K) (hBK : B ≤ K)
     (hA : Nat.card A = 3 ^ (Nat.card K).factorization 3)
     (hB : Nat.card B = 3 ^ (Nat.card K).factorization 3) : ∃ k ∈ K, GLBConj k A = B := by
@@ -57,7 +53,7 @@ private theorem exists_mem_normalizer_not_mem {S H : Subgroup G} (hS : IsPGroup 
   have hnc : NormalizerCondition S := Group.normalizerCondition_of_isNilpotent (G := S)
   have hlt : H.subgroupOf S < ⊤ :=
     lt_top_iff_ne_top.2 fun h => hne (le_antisymm hHS (Subgroup.subgroupOf_eq_top.1 h))
-  obtain ⟨x, hxN, hxnot⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨x, hxN, hxnot⟩ := _root_.exists_mem_notMem_of_lt (hnc _ hlt)
   refine ⟨x, x.2, ?_, fun hxH => hxnot (Subgroup.mem_subgroupOf.2 hxH)⟩
   have hxsub : x ∈ (Subgroup.normalizer (H : Set G)).subgroupOf S := by
     rw [Subgroup.subgroupOf_normalizer_eq hHS]
@@ -160,7 +156,7 @@ theorem mem_of_weakCore_le_of_pRank_inf (hP : GLAWeakCore 3 (P : Subgroup G) ≤
     have := gLBConj_mono g⁻¹ hRMg
     rwa [gLBConj_inv_gLBConj] at this
   have hTcard : Nat.card (GLBConj g⁻¹ R) = 3 ^ (Nat.card M).factorization 3 :=
-    (card_gLBConj g⁻¹ R).trans hRcardM
+    (MovingAround.Lemma1112b.card_glbConj g⁻¹ R).trans hRcardM
   obtain ⟨a, haM, ha⟩ := exists_gLBConj_of_card hPM hRM hPcard hRcardM
   obtain ⟨b, hbM, hb⟩ := exists_gLBConj_of_card hPM hTM hPcard hTcard
   have hab : GLBConj b P = GLBConj (a * g⁻¹) P := by

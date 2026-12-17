@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8V12
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem sq_of_diag_sharp (h2 : (2 : F) ≠ 0) (hneg : ¬ IsSquare (-1 : F)) (A :
     (hM : (A : Matrix (Fin 4) (Fin 4) F) = !![a, 0, 0, 0; 0, a, 0, 0; 0, 0, b, 0; 0, 0, 0, b])
     (h4 : conjAut 4 F A * conjAut 4 F A * (conjAut 4 F A * conjAut 4 F A) = 1) :
     conjAut 4 F A * conjAut 4 F A = 1 := by
-  have h4' := four_ne_zero h2
+  have h4' := four_ne_zero_of h2
   have hD : conjAut 4 F A * conjAut 4 F A = conjAut 4 F (A * A) := (map_mul _ _ _).symm
   rw [hD] at h4 ⊢
   have hDD : conjAut 4 F (A * A * (A * A)) = 1 := by rw [map_mul]; exact h4

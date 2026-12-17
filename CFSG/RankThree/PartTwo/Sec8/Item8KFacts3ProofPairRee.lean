@@ -8,6 +8,12 @@ import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofTwist
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -137,7 +143,7 @@ theorem exists_moved_fixed_of_ree {A : Subgroup G} {c : G} {L : Subgroup G} {a d
   set φ : Sec4.autFix α ≃* CFSG.LieType.Ree.ReeTag.F4.reeGamma k' b :=
     (MulEquiv.subgroupCongr hfixeq.symm).trans φ₀ with hφ
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G)) with hKdef
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have haK : a ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_residual_of_data83 h.toHyp81 hd
   set S := imageModTheta L K with hS
   have hSinv : ∀ s ∈ S, α s ∈ S := by
@@ -240,15 +246,15 @@ theorem false_of_d4_short (hD4 : KF84D4OuterSU3) (h45 : Sec4.Item4_5) (h418 : It
   have heq := residual_eq_of_isQuasisimple h hb hrel hq
   rw [hLb] at heq
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G)) with hKdef
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKX : K ≤ X := by
     rw [heq]
-    exact (Item87Proof.residual_le _).trans inf_le_left
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hθ := theta_inf_le_theta_of_noThetaNormal hKL hKX (noThetaNormal_of_data83 hd)
   have haK : a ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_residual_of_data83 h.toHyp81 hd
   obtain ⟨⟨κ, hκK, hκ⟩, t, htK, hta, ⟨e₂, he₂⟩, ht2⟩ := exists_moved_fixed_of_ree h hRL hKSU
   have hZ := exceptional_fixed_center_trivial TwistTag.D4 Kf σ
-  have hinj := Item812Res7.conj_injective_of_center_trivial hZ
+  have hinj := conj_injective_of_center_bot hZ
   set τ := inducedAutHom X E ⟨a, haN⟩ with hτdef
   have hτ3 : τ ^ 3 = 1 := KFacts.inducedAutHom_pow_eq_one X E haN ha3
   have hτin : ¬ IsInnerAut τ := (KFacts.not_isInnerAut_inducedAutHom_iff X E haN).mpr haout
@@ -258,7 +264,7 @@ theorem false_of_d4_short (hD4 : KF84D4OuterSU3) (h45 : Sec4.Item4_5) (h418 : It
     have h1 := congrArg (inducedAutHom X E) hac'
     rw [map_mul, map_mul, ← hw] at h1
     exact h1
-  have hτw : τ w = w := Item812Res7.apply_eq_of_commute_conj hinj hττc
+  have hτw : τ w = w := apply_eq_of_commute hinj hττc
   have hmap := map_residual_eq_of_conj E hcN hc3 hw
   have hP : ∀ z : X, (z : G) ∈ K →
       E (QuotientGroup.mk' (aschbacherSolvableCore 3 X) z) ∈ inSubgroup perfectResidual
@@ -312,12 +318,12 @@ theorem gammaSet_nonempty_of_g2 (hE9 : KF84G2E9) (hC : Sec11.KS11Lie4Proof.G2Thr
     (hG : Sec4.IsoGTwo (X ⧸ aschbacherSolvableCore 3 X) q) : (gammaSet A X).Nonempty := by
   classical
   obtain ⟨Kf, _, _, hKc, ⟨E⟩⟩ := Item8KFactsProof.isoGTwoEven_of_isoGTwo hq2 hqe hG
-  have hK2 : ringChar Kf = 2 := ringChar_eq_two_of_card hKc
+  have hK2 : ringChar Kf = 2 := exc_ringChar_two hKc
   have hK3 : ringChar Kf ≠ 3 := by rw [hK2]; decide
   have hK4 : 4 ≤ Nat.card Kf := hKc ▸ four_le_two_pow (by omega)
   have : Finite (adjointGroup .G2 Kf) := Finite.of_equiv _ E.toEquiv
   have hZ : Subgroup.center (adjointGroup .G2 Kf) = ⊥ := center_adjointGroup_eq_bot
-  have hinj := Item812Res7.conj_injective_of_center_trivial hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hd := h.data83
   have hAe := h.mem_partTwoF.1
   have hcomm : ∀ u ∈ A, ∀ v ∈ A, u * v = v * u := fun u hu v hv =>
@@ -435,7 +441,7 @@ theorem gammaSet_nonempty_of_g2 (hE9 : KF84G2E9) (hC : Sec11.KS11Lie4Proof.G2Thr
   set E' := E.trans (MulAut.conj g) with hE'
   have heN : (eA : G) ∈ Subgroup.normalizer (X : Set G) := hAN eA.2
   have hcE' : inducedAutHom X E' ⟨eA, heN⟩ = MulAut.conj z' := by
-    rw [hE', inducedAutHom_trans_conj, ← hρapply eA, hρe, KFacts.mul_mulAutConj_mul_inv,
+    rw [hE', inducedAutHom_trans_conj, ← hρapply eA, hρe, Fischer.mul_conj_mul_inv,
       MulAut.conj_apply]
   have he3 : (eA : G) ^ 3 = 1 := h3 _ eA.2
   have hne_e : Sec4.thetaQuotMulAut X (Sec4.compAction X ⟨eA, heN⟩) ≠ 1 := by
@@ -528,7 +534,7 @@ theorem pair84GammaRee_of (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hL : Item8
       · have hbot := Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable
           (Item87Proof.isPerfect_residual _)
           (Group.isSolvable_of_isSolvable_injective
-            (f := Subgroup.inclusion (Item87Proof.residual_le
+            (f := Subgroup.inclusion (PartOne.FieldFix.inSubgroup_perfectResidual_le_self
               (Subgroup.centralizer ({w} : Set (graphFixedRootGroup TwistTag.D4 Kf
                 σ.toRingHom)))))
             (Subgroup.inclusion_injective _))

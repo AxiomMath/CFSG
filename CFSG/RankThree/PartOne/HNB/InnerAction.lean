@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.HNB.Tools
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,21 +21,6 @@ variable {V N : Type*} [Group V] [Group N]
 theorem mem_innerPart {Φ : N →* MulAut V} {R₀ : Subgroup N} {v : V} :
     v ∈ innerPart Φ R₀ ↔ MulAut.conj v ∈ R₀.map Φ := Iff.rfl
 
-theorem conj_injective_of_center_eq_bot (hV : Subgroup.center V = ⊥) :
-    Function.Injective (MulAut.conj : V →* MulAut V) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro v hv
-  rw [MonoidHom.mem_ker] at hv
-  have hc : v ∈ Subgroup.center V := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun σ : MulAut V => σ g) hv
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * v = (v * g * v⁻¹) * v := by rw [this]
-      _ = v * g := by group
-  rw [hV] at hc
-  exact hc
-
 theorem isPGroup_innerPart (hV : Subgroup.center V = ⊥) {p : ℕ} {Φ : N →* MulAut V}
     {R₀ : Subgroup N} (hR : IsPGroup p R₀) : IsPGroup p (innerPart Φ R₀) := by
   have h1 : IsPGroup p (R₀.map Φ) := hR.map Φ
@@ -41,7 +29,7 @@ theorem isPGroup_innerPart (hV : Subgroup.center V = ⊥) {p : ℕ} {Φ : N →*
       fun v => v.2
   have hf : Function.Injective f := fun x y hxy => by
     have := congrArg Subtype.val hxy
-    exact Subtype.ext (conj_injective_of_center_eq_bot hV this)
+    exact Subtype.ext (conj_injective_of_center_bot hV this)
   exact h1.of_injective f hf
 
 theorem Φ_mem_innerPart {Φ : N →* MulAut V} {R₀ : Subgroup N} {n : N}
@@ -49,7 +37,7 @@ theorem Φ_mem_innerPart {Φ : N →* MulAut V} {R₀ : Subgroup N} {n : N}
     Φ n u ∈ innerPart Φ R₀ := by
   rw [mem_innerPart] at hu ⊢
   obtain ⟨r, hr, hru⟩ := hu
-  rw [conj_automorphism_apply]
+  rw [conj_apply_eq]
   refine ⟨n * r * n⁻¹, (Subgroup.mem_normalizer_iff.mp hn r).mp hr, ?_⟩
   rw [map_mul, map_mul, map_inv, hru]
 
@@ -92,7 +80,7 @@ theorem closure_eq_innerPart (hV : Subgroup.center V = ⊥) {Φ : N →* MulAut 
       rw [hRsub, Subgroup.mem_comap]
       refine ⟨u * ((Φ c) ^ m) u⁻¹, ?_, ?_⟩
       · simpa using hmem
-      · rw [map_commutatorElement, map_pow, ← hur, map_mul, conj_automorphism_apply,
+      · rw [map_commutatorElement, map_pow, ← hur, map_mul, conj_apply_eq,
           commutatorElement_def]
         simp [mul_assoc]
     intro v hv
@@ -100,7 +88,7 @@ theorem closure_eq_innerPart (hV : Subgroup.center V = ⊥) {Φ : N →* MulAut 
     have h1 : Φ r ∈ W.map (MulAut.conj : V →* MulAut V) := hR hr
     rw [hrv] at h1
     obtain ⟨w, hw, hwv⟩ := h1
-    have : w = v := conj_injective_of_center_eq_bot hV hwv
+    have : w = v := conj_injective_of_center_bot hV hwv
     exact this ▸ hw
 
 end CFSG.RankThree.PartOne.HNB

@@ -7,8 +7,11 @@ import CFSG.RankThree.PartTwo.Sec11.Item1118StepsProofS
 import CFSG.RankThree.PartTwo.Sec11.Item1119StepsProofCenter
 import CFSG.RankThree.PartTwo.Sec11.Item1117ProofBasic
 import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
-import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -103,7 +106,7 @@ theorem conj_mul_inv_mem_zpowers_of_not_mem {A Y : Subgroup G} {c a d g : G}
     by_contra h3'
     exact hcad (ActOnA.mem_of_zpow_mem hc3 hk h3')
   have hci : c ^ i = c := by
-    rw [← sub_add_cancel i 1, zpow_add, ActOnA.zpow_eq_one_of_dvd hc3 hi, one_mul, zpow_one]
+    rw [← sub_add_cancel i 1, zpow_add, zpow_eq_one_of_three_dvd hc3 hi, one_mul, zpow_one]
   have hub : u = b₀ := by
     rw [hu, hgc, hci]
     calc c * b₀ * c⁻¹ = b₀ * c * c⁻¹ := by rw [hcomm c hcA b₀ (hBA hb₀)]
@@ -116,10 +119,10 @@ theorem conj_mul_inv_mem_zpowers_of_not_mem {A Y : Subgroup G} {c a d g : G}
     rw [e]
     exact Y.mul_mem hgY hc
   obtain ⟨α, β, huab⟩ :=
-    Sec12.exists_zpow_mul_zpow_of_mem_closure_pair (hcomm a haA d hdA) huB
+    exists_zpow_mul_zpow_of_mem_closure_pair (hcomm a haA d hdA) huB
   have hu1 : a ^ α = 1 := by
     by_contra hα
-    have h3α : ¬ (3 : ℤ) ∣ α := fun h => hα (ActOnA.zpow_eq_one_of_dvd ha3 h)
+    have h3α : ¬ (3 : ℤ) ∣ α := fun h => hα (zpow_eq_one_of_three_dvd ha3 h)
     apply haY
     refine ActOnA.mem_of_zpow_mem ha3 ?_ h3α
     have e : a ^ α = u * (d ^ β)⁻¹ := by rw [huab]; group
@@ -131,7 +134,7 @@ theorem conj_mul_inv_mem_zpowers_of_not_mem {A Y : Subgroup G} {c a d g : G}
 theorem mem_normalizer_closure_of_inverts [Finite G] {t c a d : G} (htc : t * c = c * t)
     (hta : t * a = a * t) (htd : t * d * t⁻¹ = d⁻¹) :
     t ∈ Subgroup.normalizer ((Subgroup.closure {c, a, d} : Subgroup G) : Set G) := by
-  refine Item1118StepsProof.mem_normalizer_closure_of_forall ?_
+  refine mem_normalizer_closure ?_
   rintro y (rfl | rfl | rfl)
   · rw [htc, mul_inv_cancel_right]
     exact Subgroup.subset_closure (by simp)
@@ -175,7 +178,7 @@ theorem inverts_on_A (h : Sec11Std G A c L a R Y) (hA : A = Subgroup.closure {c,
   have hta : t * a = a * t := Subgroup.mem_centralizer_singleton_iff.mp
     (Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt_Y (h.sec11K_le ht))
   have htu : t * (g' * c * g'⁻¹ * c⁻¹) * t⁻¹ = (g' * c * g'⁻¹ * c⁻¹)⁻¹ :=
-    Inverter1118Proof.inverts_of_mem_zpowers htd hgc
+    conj_eq_inv_of_mem_zpowers htd hgc
   have hgu : g' * (g' * c * g'⁻¹ * c⁻¹) = g' * c * g'⁻¹ * c⁻¹ * g' := by
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hgc
     rw [← hk]

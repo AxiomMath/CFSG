@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KR.PairStar
 public import CFSG.CGT.PushingUpLit.T2K.SixD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.T2K.Sit64.ti_form (hs : Sit64 G L M T n ⊥
     have hN : x⁻¹ ∈ Subgroup.normalizer ((QOf L M : Subgroup G) : Set G) := by
       rw [hs.sec6.N_Q]
       exact hx
-    have : conjSubgroup x⁻¹ (QOf L M) = QOf L M := map_conj_eq_of_mem_normalizer hN
+    have : conjSubgroup x⁻¹ (QOf L M) = QOf L M := map_conj_eq_self hN
     rw [this, inf_idem]
   · left
     exact hs.inf_conj_eq_bot hx
@@ -41,7 +42,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.T2K.Sit64.wc_form (hs : Sit64 G L M T n ⊥
   have hN : x⁻¹ ∈ Subgroup.normalizer ((QOf L M : Subgroup G) : Set G) := by
     rw [hs.sec6.N_Q]
     exact hxM
-  exact map_conj_eq_of_mem_normalizer hN
+  exact map_conj_eq_self hN
 
 theorem _root_.CFSG.CGT.PushingUpLit.T2K.T2Hyp.exists_noncomm (h : T2Hyp G L M n) :
     ∃ a b : G, a * b ≠ b * a := by

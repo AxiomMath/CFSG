@@ -13,19 +13,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
-theorem OrdPTri.isElemAbelian_comap {H H' : Type*} [Group H] [Group H'] {p : ℕ}
-    {E : Subgroup H'} (hE : IsElemAbelian p E) (φ : H →* H') (hφ : Function.Injective φ) :
-    IsElemAbelian p (E.comap φ) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hφ ?_)⟩⟩, fun a ha => hφ ?_⟩
-  · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact congrArg Subtype.val (hE.1.is_comm.comm ⟨φ a, a.2⟩ ⟨φ b, b.2⟩)
-  · rw [map_pow, map_one]
-    exact hE.2 _ ha
-
-theorem OrdPTri.isElemAbelian_map {H H' : Type*} [Group H] [Group H'] {p : ℕ} {E : Subgroup H}
-    (hE : IsElemAbelian p E) (φ : H →* H') : IsElemAbelian p (E.map φ) :=
-  CFSG.SectionRank.isElemAbelian_map hE φ
-
 section Main
 
 theorem ggOrdPTrialityInput_of_layers (hF : GGOrdPFieldConjAt .POmegaPlus)
@@ -63,7 +50,7 @@ theorem ggOrdPTrialityInput_of_layers (hF : GGOrdPFieldConjAt .POmegaPlus)
     have hEMcard : Nat.card (E.subgroupOf (Subgroup.normalizer (G₀ : Set G))) = Nat.card E :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEM).toEquiv
     have hEMel : IsElemAbelian 3 (E.subgroupOf (Subgroup.normalizer (G₀ : Set G))) :=
-      OrdPTri.isElemAbelian_comap hE _ (Subgroup.subtype_injective _)
+      LocalAnalysis.UniquenessCase.PartTwo.s16e_core_isElemAbelian_comap hE _ (Subgroup.subtype_injective _)
     have hEF : ∀ e ∈ (E.subgroupOf (Subgroup.normalizer (G₀ : Set G))).map
         (OrdPTri.autHom hinj hrange),
         e ∈ Inn (Om8 (GaloisField 2 f)) ⊔ (AutOm.fieldAutP 4).range →
@@ -110,7 +97,7 @@ theorem ggOrdPTrialityInput_of_layers (hF : GGOrdPFieldConjAt .POmegaPlus)
     have hEN' := (Subgroup.map_mono (f := OrdPTri.autHom hinj hrange) hEN).trans
       (Subgroup.le_normalizer_map (OrdPTri.autHom hinj hrange))
     exact OrdPTri.false_of_nonsplit hTL hOI (by rwa [hKc])
-      (OrdPTri.isElemAbelian_map hEMel (OrdPTri.autHom hinj hrange))
+      (CGT.Timmesfeld75.isElemAbelian_map_of_hom hEMel (OrdPTri.autHom hinj hrange))
       (by rw [Subgroup.card_map_of_injective hAinj, hEMcard]; exact h81) hEF hTM2 hTMne hEN'
   obtain ⟨γ, k, σ, hk, hβe⟩ :=
     L45RankX.exists_conj_theta_pow_fieldAutP_of_pow (e := 1) (by rw [pow_one]; exact hβ3) hβns

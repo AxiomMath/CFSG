@@ -117,7 +117,7 @@ theorem frameProd_nSL_eq_canonicalRep (F : OrthFrame τ d)
       rw [coe_adjointMap] at h4
       exact h4
   have hnc : n = nWord τ L ω₀ := mul_inv_eq_one.mp (Subtype.ext hc1)
-  rw [hnc, coe_nWord, CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_wordProd_of_charTwo]
+  rw [hnc, coe_nWord, RankThree.PartOne.KE.qplus_canonicalRep_wordProd]
 
 theorem langG_frob (F : OrthFrame τ d) {ω : (AlgebraicClosure K)ˣ}
     (hω : (ω : AlgebraicClosure K) ^ 2 + (ω : AlgebraicClosure K) + 1 = 0)

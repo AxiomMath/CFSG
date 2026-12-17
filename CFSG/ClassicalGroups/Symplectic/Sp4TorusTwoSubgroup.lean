@@ -349,7 +349,7 @@ theorem eq_bot_of_torus_le_normalizer_of_inv [Finite K] [CharP K 2] (hK : 4 ≤ 
     have := Fintype.ofFinite K
     rw [Nat.card_eq_fintype_card]
     exact (CharP.cast_eq_zero_iff K 2 (Fintype.card K)).mp
-      (FiniteField.cast_card_eq_zero K)
+      (Nat.cast_card_eq_zero K)
   have : Nontrivial Kˣ := by
     rw [← Finite.one_lt_card_iff_nontrivial, Nat.card_units]
     omega

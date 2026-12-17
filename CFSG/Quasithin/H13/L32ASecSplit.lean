@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A72d
 public import CFSG.Quasithin.H13.L32ASecMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -204,7 +205,7 @@ theorem exists_compl [Finite G] (D : SecMod L X Y θ) (h63 : VolI_H_6_3) {S : Su
     ⟨fun ⟨_, h⟩ => h, fun h => ⟨hx, h⟩⟩
   refine ⟨N, fun y hy => (hmemN (D.le hy)).mpr ?_, fun x hx => hx.1, ?_, ?_, ?_⟩
   · rw [(hmk_zero ⟨y, D.le hy⟩).mpr hy, map_zero]
-  · refine le_normalizer_of_conj_mem' fun l hl x hx => ?_
+  · refine le_normalizer_of_conj fun l hl x hx => ?_
     obtain ⟨hxX, hx'⟩ := hx
     have hlx : l * x * l⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (D.normX hl) x).mp hxX
     refine (hmemN hlx).mpr ?_

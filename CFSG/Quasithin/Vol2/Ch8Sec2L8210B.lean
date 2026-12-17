@@ -5,6 +5,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Vol2.Ch7Elim
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -19,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
 theorem fsuV_le_of_82 (hyp : Hyp7_0_2 G T L I) (hTL : T ≤ Subgroup.normalizer (L : Set G))
     (hVT : fsuV T I ≤ T) : fsuV T I ≤ L := by
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   obtain ⟨-, -, -, hIX, -⟩ := hyp.fsu.irrPlus
   have hcl : conjClosure L T = L := hL0
   rw [hcl] at hIX
@@ -93,7 +95,7 @@ theorem pCoreOf_le_centralizer_of_82 (hsimp : HSimple82) {V : Subgroup G}
     have h2 : conjAct V ⟨q, hqN⟩ = 1 := congrArg Subtype.val h1
     refine Subgroup.mem_centralizer_iff.mpr fun v hv => ?_
     have h3 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) h2
-    simp only [CFSG.QuasithinUnique.Setup.coe_conjAct_apply, MulAut.one_apply] at h3
+    simp only [F95gens_conjAct_apply, MulAut.one_apply] at h3
     calc v * q = (q * v * q⁻¹) * q := by rw [h3]
       _ = q * v := by group
   · exfalso
@@ -114,29 +116,6 @@ theorem pCoreOf_le_centralizer_of_82 (hsimp : HSimple82) {V : Subgroup G}
     · exact hab (Subgroup.mem_center_iff.mp (hc0 ▸ Subgroup.mem_top b) a)
 
 omit [Finite G] in
-theorem mem_sup_of_le_normalizer_82 {V A : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (V : Set G)) {z : G} (hz : z ∈ V ⊔ A) :
-    ∃ v ∈ V, ∃ a ∈ A, z = v * a := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ v ∈ V, ∃ a ∈ A, x = v * a}
-      one_mem' := ⟨1, V.one_mem, 1, A.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨v₁, hv₁, a₁, ha₁, rfl⟩ ⟨v₂, hv₂, a₂, ha₂, rfl⟩
-        have hn : a₁ * v₂ * a₁⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 (hA ha₁) v₂).1 hv₂
-        refine ⟨v₁ * (a₁ * v₂ * a₁⁻¹), V.mul_mem hv₁ hn, a₁ * a₂, A.mul_mem ha₁ ha₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨v, hv, a, ha, rfl⟩
-        have hn : a⁻¹ * v⁻¹ * a ∈ V := by
-          have := (Subgroup.mem_normalizer_iff.1 (hA (A.inv_mem ha)) v⁻¹).1 (V.inv_mem hv)
-          simpa using this
-        refine ⟨a⁻¹ * v⁻¹ * a, hn, a⁻¹, A.inv_mem ha, ?_⟩
-        group }
-  have hle : V ⊔ A ≤ S := sup_le (fun v hv => ⟨v, hv, 1, A.one_mem, (mul_one v).symm⟩)
-    (fun a ha => ⟨1, V.one_mem, a, ha, (one_mul a).symm⟩)
-  exact hle hz
-
-omit [Finite G] in
 theorem commutator_pCoreOf_le_of_82 {V A Q : Subgroup G} (hQT : Q ≤ T)
     (hQC : Q ≤ Subgroup.centralizer (V : Set G)) (hTQ : T ≤ Subgroup.normalizer (Q : Set G))
     (hAT : A ≤ T) (hTVA : T ≤ Subgroup.normalizer ((V ⊔ A : Subgroup G) : Set G))
@@ -155,7 +134,7 @@ theorem commutator_pCoreOf_le_of_82 {V A Q : Subgroup G} (hQT : Q ≤ T)
     have ha' : a ∈ V ⊔ A := le_sup_right (a := V) ha
     have h1 : q * a * q⁻¹ ∈ V ⊔ A := (Subgroup.mem_normalizer_iff.mp (hTVA (hQT hq)) a).mp ha'
     exact (V ⊔ A).mul_mem h1 ((V ⊔ A).inv_mem ha')
-  obtain ⟨v, hv, a', ha', he⟩ := mem_sup_of_le_normalizer_82 hAN hx2
+  obtain ⟨v, hv, a', ha', he⟩ := SBd8.mem_sup_of_le_normalizer hAN hx2
   have ha'C : a' ∈ Subgroup.centralizer (V : Set G) := by
     have h1 : v⁻¹ * ⁅q, a⁆ ∈ Subgroup.centralizer (V : Set G) :=
       (Subgroup.centralizer _).mul_mem ((Subgroup.centralizer _).inv_mem (hVC hv)) (hQC hx1)
@@ -201,22 +180,6 @@ theorem sup_pCoreOf_eq_or_commutator_le_of_82 (hq : CFSG.IsQuasisimple (↥L ⧸
       exact h1
     exact ⟨⁅(⟨n, hnL⟩ : ↥L), ⟨l, hl⟩⁆, h1', rfl⟩
 
-omit [Finite G] in
-theorem conjAct_eq_one_iff_82 {V : Subgroup G} (g : Subgroup.normalizer (V : Set G)) :
-    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) := by
-  constructor
-  · intro h
-    refine Subgroup.mem_centralizer_iff.mpr fun v hv => ?_
-    have h3 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) h
-    simp only [CFSG.QuasithinUnique.Setup.coe_conjAct_apply, MulAut.one_apply] at h3
-    calc v * (g : G) = ((g : G) * v * (g : G)⁻¹) * g := by rw [h3]
-      _ = g * v := by group
-  · intro h
-    ext v
-    simp only [CFSG.QuasithinUnique.Setup.coe_conjAct_apply, MulAut.one_apply]
-    rw [← Subgroup.mem_centralizer_iff.mp h v v.2]
-    group
-
 theorem commutator_L_eq_of_82 (hsimp : HSimple82) (hcent : HCent82) (hyp : Hyp7_0_2 G T L I)
     {V A : Subgroup G} [hc : IsMulCommutative ↥V] (hmod : IsModel82 (V := ↥V) (autOn L V))
     (hLN : L ≤ Subgroup.normalizer (V : Set G)) (hAN : A ≤ Subgroup.normalizer (V : Set G))
@@ -239,7 +202,7 @@ theorem commutator_L_eq_of_82 (hsimp : HSimple82) (hcent : HCent82) (hyp : Hyp7_
     refine hyp.fsu.faithful.2.1 _ hNL (Subgroup.normal_subgroupOf_of_le_normalizer hLN') ?_
     intro x hx
     rw [← h] at hx
-    obtain ⟨n, hn, q, hq, rfl⟩ := mem_sup_of_le_normalizer_82
+    obtain ⟨n, hn, q, hq, rfl⟩ := SBd8.mem_sup_of_le_normalizer
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLN') hx
     obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) ⟨q, hq⟩
     have hk' : q ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
@@ -276,7 +239,7 @@ theorem commutator_L_eq_of_82 (hsimp : HSimple82) (hcent : HCent82) (hyp : Hyp7_
         have hlL : (l : G) ∈ L := hl
         have h1 : ⁅y, (l : G)⁆ ∈ pCoreOf 2 L :=
           h (Subgroup.commutator_mem_commutator hy hlL)
-        have h2 := (conjAct_eq_one_iff_82 (V := V) (⟨y, hyN⟩ * l * ⟨y, hyN⟩⁻¹ * l⁻¹)).mpr
+        have h2 := (a6br_conjAct_eq_one_iff (U := V) (⟨y, hyN⟩ * l * ⟨y, hyN⟩⁻¹ * l⁻¹)).mpr
           (by simpa [commutatorElement_def] using hQC h1)
         simp only [map_mul, map_inv] at h2
         change conjAct V l * conjAct V ⟨y, hyN⟩ = conjAct V ⟨y, hyN⟩ * conjAct V l
@@ -285,7 +248,7 @@ theorem commutator_L_eq_of_82 (hsimp : HSimple82) (hcent : HCent82) (hyp : Hyp7_
         rw [← h3]
         group
       rw [hZ, Subgroup.mem_bot] at hcen
-      exact (conjAct_eq_one_iff_82 ⟨y, hyN⟩).mp (congrArg Subtype.val hcen)
+      exact (a6br_conjAct_eq_one_iff ⟨y, hyN⟩).mp (congrArg Subtype.val hcen)
     apply hAC
     intro a ha
     have haN : a ∈ Subgroup.normalizer (V : Set G) := hAN ha
@@ -294,7 +257,7 @@ theorem commutator_L_eq_of_82 (hsimp : HSimple82) (hcent : HCent82) (hyp : Hyp7_
       rintro _ ⟨l, hl, rfl⟩
       have hlL : (l : G) ∈ L := hl
       have h1 : ⁅(l : G), a⁆ ∈ ⁅L, A⁆ := Subgroup.commutator_mem_commutator hlL ha
-      have h2 := (conjAct_eq_one_iff_82 (V := V) (l * ⟨a, haN⟩ * l⁻¹ * ⟨a, haN⟩⁻¹)).mpr
+      have h2 := (a6br_conjAct_eq_one_iff (U := V) (l * ⟨a, haN⟩ * l⁻¹ * ⟨a, haN⟩⁻¹)).mpr
         (by simpa [commutatorElement_def] using hNC h1)
       simp only [map_mul, map_inv] at h2
       have h3 := congrArg (· * (conjAct V ⟨a, haN⟩ * conjAct V l)) h2
@@ -302,7 +265,7 @@ theorem commutator_L_eq_of_82 (hsimp : HSimple82) (hcent : HCent82) (hyp : Hyp7_
       rw [← h3]
       group
     rw [hcent ↥V (autOn L V) hmod, Subgroup.mem_bot] at hcentr
-    exact (conjAct_eq_one_iff_82 ⟨a, haN⟩).mp hcentr
+    exact (a6br_conjAct_eq_one_iff ⟨a, haN⟩).mp hcentr
 
 omit [Finite G] in
 theorem commutator_Q_L_le_of_82 {V A Q : Subgroup G}

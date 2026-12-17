@@ -65,7 +65,7 @@ theorem V_spec (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
     IsElemAbelian 2 V ∧ Nat.card V = 8 := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V D.S.hyp.hyp D.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 D.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 D.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 D.S.hyp h1222 h1332 h1334 hV2
   exact ⟨⟨inferInstance, fun v hv => S14.sq_V hv⟩, S14.card_V⟩
 
@@ -86,7 +86,7 @@ theorem pCoreOf_iI_ne_bot (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.
   exact D.W0_ne_bot h1222 h1332 h1334 (le_bot_iff.mp (hb ▸ hW))
 
 theorem isSylowTwoOf_T : IsSylowTwoOf T (iI T L V z z') :=
-  isSylowTwoOf_of_quasithinIsSylowTwo D.S.hyp.fsu.sylow T_le_iI
+  isSylowTwoOf_of_isSylowTwo D.S.hyp.fsu.sylow T_le_iI
 
 theorem charTwo_iI (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
     CharTwo (iI T L V z z') := by

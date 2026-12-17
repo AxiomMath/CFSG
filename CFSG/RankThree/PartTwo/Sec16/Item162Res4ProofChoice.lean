@@ -12,6 +12,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.CGT.PushingUp.TwoLocals
 public import CFSG.RankThree.PartTwo.Sec15.Item1514StepsRoute
 public import CFSG.RankThree.PartTwo.Sec16.Item163StepsPtProof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -61,13 +63,6 @@ namespace Res162d
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer' (L : Subgroup G) :
-    Subgroup.normalizer (L : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).mp
-    (Subgroup.normal_subgroupOf_centralizer_normalizer _)
-
-omit [Finite G] in
 theorem not_normalizer_le_of_trans {A : Subgroup G} {c : G}
     (hc : Subgroup.zpowers c ∈ omegaA A) (hT : TransOmegaThree A c) :
     ¬ Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
@@ -78,7 +73,7 @@ theorem not_normalizer_le_of_trans {A : Subgroup G} {c : G}
   constructor
   · intro hF
     obtain ⟨v, hv, rfl⟩ := hT.2 F hF
-    exact Late.map_conj_eq_of_mem_normalizer (hWH hv)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hWH hv)
   · rintro rfl
     exact hc
 
@@ -102,7 +97,7 @@ theorem choice162_of_le {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G 
   have hmem : S ⊓ Subgroup.centralizer ({c} : Set G) ∈
       scriptQPi A (lB A) (Subgroup.normalizer (Subgroup.zpowers c : Set G)) (piOf 2) :=
     ⟨⟨mem_scriptQ_of_le hS.1.1 inf_le_left hAC,
-      inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers c)⟩,
+      inf_le_right.trans (ggCentralizer_le_normalizer_zpowers c)⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr (hS2.to_le inf_le_left)⟩
   have hle : Sc ≤ S ⊓ Subgroup.centralizer ({c} : Set G) := le_inf hScS hScc
   have heq : S ⊓ Subgroup.centralizer ({c} : Set G) = Sc := le_antisymm (hSc.2 hmem hle) hle
@@ -123,7 +118,7 @@ theorem exists_le_normalizer_of_centralizer {A : Subgroup G} {c : G} {L : Subgro
   set Y' := L ⊔ Q with hY'def
   have hSc2 : IsPGroup 2 Sc := isPGroup_of_mem_scriptQPi Nat.prime_two hSc
   have hQ2 : IsPGroup 2 Q := hSc2.to_le inf_le_left
-  have hNC := normalizer_le_normalizer_centralizer' L
+  have hNC := normalizer_le_normalizer_CE L
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
     (le_inf hSc.1.1.1.2.2 (hD.le_normalizer.trans hNC)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
@@ -148,8 +143,8 @@ theorem exists_le_normalizer_of_centralizer {A : Subgroup G} {c : G} {L : Subgro
   have hY'c : Y' ≤ Subgroup.centralizer ({c} : Set G) :=
     sup_le hD.le_centralizer (inf_le_left.trans hScc)
   have hY'top : Y' ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hY'c))
-  have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) := le_normalizer_sup hD.le_normalizer hAQ
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hY'c))
+  have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hD.le_normalizer hAQ
   have hY'3 : Y' ∈ scriptY3 A (lB A) := ⟨⟨⟨hY'top, hAY'⟩, hO2⟩, hY'Δ⟩
   have hres : oPrimeResidualOf 3 Y' = L :=
     ((oPrimeResidualOf_eq_of_le le_sup_left fun x hx k hk =>
@@ -176,7 +171,7 @@ theorem exists_le_normalizer_of_centralizer {A : Subgroup G} {c : G} {L : Subgro
   have hMm : M ∈ CFSG.maximalTwoLocalsContaining ((A ⊔ Y' : Subgroup G) : Set G) :=
     ⟨hM, fun x hx => hle (hAY'O hx)⟩
   have hΔ := (h155 Y' hY'3 hX4 hY'eq).2 K hK (Or.inl hΩ) M hMm
-  have hScY' : Sc ≤ Subgroup.normalizer (Y' : Set G) := le_normalizer_sup hScL hScQ
+  have hScY' : Sc ≤ Subgroup.normalizer (Y' : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hScL hScQ
   have hScM : Sc ≤ M :=
     (hScY'.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y')).trans hle
   refine ⟨K, hK.1, ?_, (le_delta hSc.1.1 hScM).trans hΔ⟩
@@ -230,7 +225,7 @@ theorem false_of_other_ten (h1444 : Item1444S14) (h146 : Item146S14) (hbot : Ite
   have hLbY₁ : Lb ≤ Y₁ := by
     rw [← hLLb]
     have := Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) hLY₁
-    rwa [Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyY)] at this
+    rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyY)] at this
   obtain ⟨φLb⟩ := nonempty_a7_of_map_conj hLLb ⟨φL⟩
   have hbA : b ∈ A := (zpowers_mem_omegaA_iff.mp hb).1
   have hb3 : b ^ 3 = 1 := hD.isElemAbelian.2 b hbA

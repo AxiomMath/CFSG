@@ -26,7 +26,7 @@ theorem s16t3_parab_of_model (h : ThreeNat A L T) {ι : Type} [Fintype ι] [Deci
   let π : ↥Γ →* ↥L := π₀
   have hπ : (FFModel.nat Γ).RealizesVia L I (I ⊓ fixV L) π := hπ₀
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFModel.nat_faithful Γ) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful Γ) hπ
   have hsurj : Function.Surjective π := hπ.1
   have hTL : T ≤ Subgroup.normalizer (L : Set (MulAut W)) := h.sylow.le.trans h.normal
   have hTZ : StableUnder T (I ⊓ fixV L) := by

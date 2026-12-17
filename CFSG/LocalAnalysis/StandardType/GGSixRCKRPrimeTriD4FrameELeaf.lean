@@ -191,7 +191,7 @@ theorem rckTriD4Frame_E_untwisted {τ : Tag} [E6Sub τ]
         hεx hεy (nd 2) s hs
       have hUsQ : rootSubgroup τ GGL (s • Pi.single (d4Id (2 : Fin Tag.D4.rank)) 1) ≤ Q := by
         rw [hQeq]
-        refine rootSubgroup_le_rootSpan ?_
+        refine HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem ?_
         rcases hs with rfl | rfl
         · simpa using single_mem_parabolicRoots (d4Id_mem (2 : Fin Tag.D4.rank))
         · simpa using neg_mem_parabolicRoots

@@ -9,6 +9,7 @@ import CFSG.Timmesfeld.Orders.Exceptional
 public import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofList
 public import CFSG.RankThree.PartTwo.Sec21.Item218Res2ProofFinal
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 

@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CharacterTransport
 public import CFSG.CharacterTheory.KleinFourBlocks.ProductBlocks
 public import CFSG.CharacterTheory.Semidihedral.Principal.ControlledDefectCorrespondence
 public import CFSG.CharacterTheory.Wreathed.NormalCentralizerBlockOrbits
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -212,7 +214,7 @@ theorem defectZeroTwistChar_mem_blocksIrr (T : DefectZeroTwistHyp wb V R n₀) :
   let _ : Fintype ↥V := Fintype.ofFinite _
   let _ : Fintype ↥R := Fintype.ofFinite _
   have hχ : (wb.representation n₀).character ∘ T.equiv ∈ BlocksIrr (↥V × ↥R) :=
-    irr_comp_equiv T.equiv (CFSG.BlockBasics.basis_character_mem_irr wb n₀)
+    irr_comp_equiv T.equiv (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr wb n₀)
   obtain ⟨⟨ε, θ⟩, ⟨hε, hθ⟩, hεθ⟩ := outerProductCharacter_surjOn hχ
   have h1 : ε 1 = 1 := (T.toElemAbelianFactor.signed_of_mem_blocksIrr hε).1
   have hθeq : θ = defectZeroTwistChar wb R n₀ := by
@@ -256,7 +258,7 @@ theorem mem_coefficientBlock_iff_exists_prod (T : DefectZeroTwistHyp wb V R n₀
         (wb.representation ψ).character (T.equiv p) =
           ε' p.1 * defectZeroTwistChar wb R n₀ p.2 := by
   rw [mem_coefficientBlock_iff_char_mem_blockOf, ← mem_blockOf_comp_equiv_iff ideal inferInstance
-    T.equiv (CFSG.BlockBasics.basis_character_mem_irr wb n₀), defectZeroTwist_equiv_char T,
+    T.equiv (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr wb n₀), defectZeroTwist_equiv_char T,
     mem_blockOf_defectZeroTwist_iff T ideal]
   constructor
   · rintro ⟨ε', hε', hψ⟩
@@ -276,7 +278,7 @@ theorem exists_coefficientBlock_label_of_irr (T : DefectZeroTwistHyp wb V R n₀
       BlocksIrr X :=
     irr_comp_equiv T.equiv.symm
       (outerProductCharacter_mem_blocksIrr hε' (defectZeroTwistChar_mem_blocksIrr T))
-  obtain ⟨ψ, hψ⟩ := CFSG.BlockBasics.exists_label_of_mem_irr wb hirr
+  obtain ⟨ψ, hψ⟩ := Walter.WardLocal.mem_range_basis wb hirr
   have hform : ∀ p : ↥V × ↥R, (wb.representation ψ).character (T.equiv p) =
       ε' p.1 * defectZeroTwistChar wb R n₀ p.2 := by
     intro p
@@ -359,7 +361,7 @@ theorem mem_coefficientCharacterSpace_iff (T : DefectZeroTwistHyp wb V R n₀)
       rw [mul_comm' b a, mul_inv_cancel_right]
     have hrec := finiteIrreducibleCharacterBasis_reconstruction vb F hclass
     choose ψ hψblock hψ using fun l : vb.index =>
-      exists_coefficientBlock_label_of_irr T ideal (CFSG.BlockBasics.basis_character_mem_irr vb l)
+      exists_coefficientBlock_label_of_irr T ideal (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr vb l)
     set c : vb.index → ℂ := fun l => characterPairing F (vb.representation l).character with hc
     have hfeq : f = ∑ l, c l • (wb.representation (ψ l)).character := by
       funext x
@@ -380,8 +382,8 @@ theorem coefficientBlockDefect_of_defectZeroTwist (T : DefectZeroTwistHyp wb V R
   classical
   obtain ⟨vrb⟩ := finiteIrreducibleCharacterBasis_exists (G := ↥V × ↥R)
   have hirr : (wb.representation n₀).character ∘ T.equiv ∈ BlocksIrr (↥V × ↥R) :=
-    irr_comp_equiv T.equiv (CFSG.BlockBasics.basis_character_mem_irr wb n₀)
-  obtain ⟨ℓ, hℓ⟩ := CFSG.BlockBasics.exists_label_of_mem_irr vrb hirr
+    irr_comp_equiv T.equiv (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr wb n₀)
+  obtain ⟨ℓ, hℓ⟩ := Walter.WardLocal.mem_range_basis vrb hirr
   have hLT : CFSG.Wreathed.BlockOrbits.LabelTransport vrb wb T.equiv ℓ n₀ := fun x => by
     rw [hℓ]; rfl
   have hdef : coefficientBlockDefect vrb ideal 2 ℓ

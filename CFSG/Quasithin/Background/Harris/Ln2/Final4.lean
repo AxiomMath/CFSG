@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.Harris.Ln2.Full
 public import CFSG.Quasithin.Background.Harris.Ln2.NoForm
 public import CFSG.Quasithin.Background.Harris.Ln2.Wedge4
 public import CFSG.Quasithin.Background.SmithB42LnL4Models
+import CFSG.Adapters.StatedSLTwoField
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -32,7 +34,7 @@ theorem concl_of_case12 {Γ H : Subgroup (GLV V)} {m : ℕ} (h : G93Case12 H m) 
 
 theorem oneCompFor_famLn2_four : OneCompFor (FamLn2 4) := by
   rintro V _ _ _ Γ A L m hs ⟨-, hmod⟩
-  obtain ⟨e⟩ := nonempty_mulEquiv_sl_of_model hmod
+  obtain ⟨e⟩ := StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hmod
   have hm4 := m_le_four hs e
   have hd := hs.bound
   have hρ := isSimpleRep_repL e hs.L_irr

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalIndecTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 
 public section
@@ -11,10 +13,6 @@ open Matrix CFSG.Open CFSG.Quasithin CFSG.Quasithin.F1 CFSG.QuasithinUnique
 open CFSG.LieType.BorelTits CFSG.CGT.Timmesfeld75
 open scoped MatrixGroups commutatorElement
 
-private theorem conj_mem_of_mem_normalizer {G : Type*} [Group G] {K : Subgroup G} {g k : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) (hk : k ∈ K) : g * k * g⁻¹ ∈ K :=
-  (Subgroup.mem_normalizer_iff.mp hg k).mp hk
-
 variable {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G} {f : ℕ}
 
 attribute [local instance] G2qCoord.field G2qCoord.fintype
@@ -24,14 +22,6 @@ private abbrev IsEquivSec {L E : Subgroup G} {F : Type} [Field F] (α : ↥L →
   ∀ ℓ : ↥L, ∀ u v : ↥E, (v : G) = ℓ * u * ℓ⁻¹ →
     Multiplicative.toAdd (β v) =
       (α ℓ : Matrix (Fin 2) (Fin 2) F).mulVec (Multiplicative.toAdd (β u))
-
-private theorem le_left_of_g2q (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
-    (h1 : IsL2Quot f (oTwoQuot ↥L1)) (h2 : IsL2Quot f (oTwoQuot ↥L2)) : S ≤ L1 :=
-  (hD.borelOf_inf_borelOf hH h1 h2).symm.le.trans (inf_le_left.trans (borelOf_le L1 S))
-
-private theorem le_right_of_g2q (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
-    (h1 : IsL2Quot f (oTwoQuot ↥L1)) (h2 : IsL2Quot f (oTwoQuot ↥L2)) : S ≤ L2 :=
-  (hD.borelOf_inf_borelOf hH h1 h2).symm.le.trans (inf_le_right.trans (borelOf_le L2 S))
 
 private theorem conj_mul_inv_mem_centerOf_left (hH : Hyp111 L1 L2 S)
     (hD : G2qLocalData L1 L2 S f) (h1 : IsL2Quot f (oTwoQuot ↥L1))
@@ -56,7 +46,7 @@ private theorem conj_mul_inv_mem_centerOf_left (hH : Hyp111 L1 L2 S)
       have hk1 : h * a * h⁻¹ * a⁻¹ ∈ pCoreOf 2 L1 :=
         (mem_trivOTwoQuot.mp ht1).2 a (hSL1 (hH.pCoreOf_le_right ha))
       have hk2 : h * a * h⁻¹ * a⁻¹ ∈ pCoreOf 2 L2 :=
-        mul_mem (conj_mem_of_mem_normalizer hhQ2 ha) (inv_mem ha)
+        mul_mem (uq_conj_mem hhQ2 ha) (inv_mem ha)
       have e1 : h * ⁅w, a⁆ * h⁻¹ = ⁅⁅h, w⁆ * w, (h * a * h⁻¹ * a⁻¹) * a⁆ := by
         simp only [commutatorElement_def]
         group
@@ -85,7 +75,7 @@ omit [Finite G] in
 private theorem alpha_conj_eq (c : G2qCoordRight L2 S f) {h t h' x : G} (hdec : h = t * h')
     (ht : t ∈ L2) (hh' : h' ∈ trivOTwoQuot L2) (hx : x ∈ L2) (hc : h * x * h⁻¹ ∈ L2) :
     c.α ⟨h * x * h⁻¹, hc⟩ = c.α ⟨t, ht⟩ * c.α ⟨x, hx⟩ * (c.α ⟨t, ht⟩)⁻¹ := by
-  have hh'x : h' * x * h'⁻¹ ∈ L2 := conj_mem_of_mem_normalizer (mem_trivOTwoQuot.mp hh').1 hx
+  have hh'x : h' * x * h'⁻¹ ∈ L2 := uq_conj_mem (mem_trivOTwoQuot.mp hh').1 hx
   have h1 : c.α ⟨h' * x * h'⁻¹, hh'x⟩ = c.α ⟨x, hx⟩ := by
     refine c.alpha_eq_of_inv_mul_mem hh'x hx ?_
     have := (mem_trivOTwoQuot.mp hh').2 x⁻¹ (inv_mem hx)
@@ -108,12 +98,12 @@ private theorem mem_pCoreOf_right_of_conj (hH : Hyp111 L1 L2 S) (hD : G2qLocalDa
   have hhL2 : h ∈ Subgroup.normalizer (L2 : Set G) := by
     rw [hdec]
     exact mul_mem (Subgroup.le_normalizer ht) (mem_trivOTwoQuot.mp hh').1
-  have hc : h * x * h⁻¹ ∈ L2 := conj_mem_of_mem_normalizer hhL2 hxL2
+  have hc : h * x * h⁻¹ ∈ L2 := uq_conj_mem hhL2 hxL2
   have heq : c.α ⟨h * x * h⁻¹, hc⟩ = c.α ⟨x, hxL2⟩ := by
     refine c.alpha_eq_of_inv_mul_mem hc hxL2 ?_
-    have := conj_mem_of_mem_normalizer (le_normalizer_pCoreOf 2 L2 (inv_mem hxL2)) (inv_mem hxh)
+    have := uq_conj_mem (le_normalizer_pCoreOf 2 L2 (inv_mem hxL2)) (inv_mem hxh)
     rwa [show x⁻¹ * (h * x * h⁻¹ * x⁻¹)⁻¹ * x⁻¹⁻¹ = (h * x * h⁻¹)⁻¹ * x by group] at this
-  rw [alpha_conj_eq c hdec ht hh' hxL2 hc, hr, conj_utriElt_eq_of_mem_borel htB] at heq
+  rw [alpha_conj_eq c hdec ht hh' hxL2 hc, hr, Vol2.KGNat.borel_conj_utriElt htB] at heq
   have hrr := utriElt_injective heq
   have hr0 : r = 0 := by
     have hsub : ((c.α ⟨t, ht⟩ : SL(2, c.F)) 0 0 ^ 2 - 1) * r = 0 := by
@@ -137,8 +127,8 @@ private theorem natSecVec_conj_commutator_zero (hH : Hyp111 L1 L2 S)
   have hhL2 : h ∈ Subgroup.normalizer (L2 : Set G) := by
     rw [hdec]
     exact mul_mem (Subgroup.le_normalizer ht) (mem_trivOTwoQuot.mp hh').1
-  have hc : h * x * h⁻¹ ∈ L2 := conj_mem_of_mem_normalizer hhL2 hxL2
-  have ha' : h * a₀ * h⁻¹ ∈ pCoreOf 2 L2 := conj_mem_of_mem_normalizer hhQ2 ha₀
+  have hc : h * x * h⁻¹ ∈ L2 := uq_conj_mem hhL2 hxL2
+  have ha' : h * a₀ * h⁻¹ ∈ pCoreOf 2 L2 := uq_conj_mem hhQ2 ha₀
   have hk1 : h * a₀ * h⁻¹ * a₀⁻¹ ∈ pCoreOf 2 L1 :=
     (mem_trivOTwoQuot.mp ht1).2 a₀ (hSL1 (hH.pCoreOf_le_right ha₀))
   have hk2 : h * a₀ * h⁻¹ * a₀⁻¹ ∈ pCoreOf 2 L2 := mul_mem ha' (inv_mem ha₀)
@@ -151,8 +141,8 @@ private theorem natSecVec_conj_commutator_zero (hH : Hyp111 L1 L2 S)
     simp only [commutatorElement_def]
     group
   rw [hcomm, natSecVec_commutator hβeq ⟨h * x * h⁻¹, hc⟩ ha'
-    (conj_mem_of_mem_normalizer (le_normalizer_pCoreOf 2 L2 hc) ha'),
-    alpha_conj_eq c hdec ht hh' hxL2 hc, hxα, conj_utriElt_eq_of_mem_borel htB, Pi.sub_apply,
+    (uq_conj_mem (le_normalizer_pCoreOf 2 L2 hc) ha'),
+    alpha_conj_eq c hdec ht hh' hxL2 hc, hxα, Vol2.KGNat.borel_conj_utriElt htB, Pi.sub_apply,
     utriElt_mulVec_apply_zero, hva']
   ring
 
@@ -169,7 +159,7 @@ private theorem mem_W_of_conj (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f
   obtain ⟨x, hx, hxL2, hxα⟩ := c.exists_pCoreOf_left_alpha_eq hH hD h1 h2 (natSecVec β y 0)
   obtain ⟨a₀, ha₀, hva₀⟩ := exists_natSecVec_eq hβs ![0, 1]
   have hca : x * a₀ * x⁻¹ ∈ pCoreOf 2 L2 :=
-    conj_mem_of_mem_normalizer (le_normalizer_pCoreOf 2 L2 hxL2) ha₀
+    uq_conj_mem (le_normalizer_pCoreOf 2 L2 hxL2) ha₀
   have hy₀ : ⁅x, a₀⁆ ∈ pCoreOf 2 L2 := mul_mem hca (inv_mem ha₀)
   have hvy₀ : natSecVec β ⁅x, a₀⁆ = natSecVec β y := by
     rw [natSecVec_commutator hβeq ⟨x, hxL2⟩ ha₀ hca, hxα, hva₀]
@@ -178,9 +168,9 @@ private theorem mem_W_of_conj (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f
     · simp [utriElt_apply_00, utriElt_apply_01, utriElt_apply_10, utriElt_apply_11]
     · simp [utriElt_apply_10, utriElt_apply_11, hy0]
   have hw : ⁅x, a₀⁆⁻¹ * y ∈ c.W := (natSecVec_eq_iff hβker hy₀ hy2).mp hvy₀
-  have hhw : h * (⁅x, a₀⁆⁻¹ * y) * h⁻¹ ∈ c.W := conj_mem_of_mem_normalizer hhW hw
-  have hhy₀ : h * ⁅x, a₀⁆ * h⁻¹ ∈ pCoreOf 2 L2 := conj_mem_of_mem_normalizer hhQ2 hy₀
-  have hhy : h * y * h⁻¹ ∈ pCoreOf 2 L2 := conj_mem_of_mem_normalizer hhQ2 hy2
+  have hhw : h * (⁅x, a₀⁆⁻¹ * y) * h⁻¹ ∈ c.W := uq_conj_mem hhW hw
+  have hhy₀ : h * ⁅x, a₀⁆ * h⁻¹ ∈ pCoreOf 2 L2 := uq_conj_mem hhQ2 hy₀
+  have hhy : h * y * h⁻¹ ∈ pCoreOf 2 L2 := uq_conj_mem hhQ2 hy2
   have e1 : natSecVec β (h * y * h⁻¹) = natSecVec β (h * ⁅x, a₀⁆ * h⁻¹) := by
     rw [show h * y * h⁻¹ = (h * ⁅x, a₀⁆ * h⁻¹) * (h * (⁅x, a₀⁆⁻¹ * y) * h⁻¹) by group,
       natSecVec_mul β hhy₀ (c.le_pCoreOf hhw),
@@ -237,9 +227,9 @@ private theorem le_normalizer_W_of_torus (hH : Hyp111 L1 L2 S) (hD : G2qLocalDat
       c.center_le (hD.centerOf_pCoreOf_left_le_right hH h1 h2 hxZ)
     exact mem_W_of_conj hH hD h1 h2 c hdec ht htB hlam hh' ht1 hhQ2 hhW hx
       (mem_pCoreOf_right_of_conj hH hD h1 h2 c hdec ht htB hlam hh' hx (c.le_pCoreOf hxZ2)) hxZ2
-  refine le_normalizer_of_forall_conj_mem_of_mem fun l hl w hw => ?_
+  refine le_normalizer_of_forall_conj fun l hl w hw => ?_
   have hx' : l * w * l⁻¹ ∈ pCoreOf 2 L1 :=
-    conj_mem_of_mem_normalizer (le_normalizer_pCoreOf 2 L1 hl) (hWQ1 hw)
+    uq_conj_mem (le_normalizer_pCoreOf 2 L1 hl) (hWQ1 hw)
   refine hX _ hx' ?_
   obtain ⟨z₁, hz₁, z₂, hz₂, e⟩ := hD.exists_conj_commutator_eq_mul hl ht1 hhQ1 (hWQ1 hw)
   rw [show h * (l * w * l⁻¹) * h⁻¹ * (l * w * l⁻¹)⁻¹ =

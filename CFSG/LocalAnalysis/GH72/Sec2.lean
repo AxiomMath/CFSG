@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.GH72.Coprime
 import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.GroupTheory.OddInversion
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -109,11 +116,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_commutator' {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [map_commutator, hA, hB]
-
 theorem exists_fixed_mem_coset {O : Subgroup G} (hO : Odd (Nat.card O)) {t k : G}
     (ht : t * t = 1) (htO : t ∈ normalizer (O : Set G)) (hk : k⁻¹ * (t * k * t⁻¹) ∈ O) :
     ∃ o ∈ O, t * (k * o) * t⁻¹ = k * o := by
@@ -168,7 +170,7 @@ theorem le_sup_of_isSylowOf_of_relIndex {p : ℕ} [Fact p.Prime] {T L H : Subgro
 omit [Finite G] in
 theorem relIndex_dvd_of_le_normalizer' {H L J : Subgroup G} (hL : L ≤ normalizer (H : Set G))
     (hLJ : L ≤ J) (hHJ : H ≤ J) : H.relIndex L ∣ H.relIndex J := by
-  rw [← ABGTheoremB.relIndex_sup_right_of_le_normalizer hL]
+  rw [← QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hL]
   exact Dvd.intro _ (relIndex_mul_relIndex H (L ⊔ H) J le_sup_right (sup_le hLJ hHJ))
 
 end Generic
@@ -176,15 +178,6 @@ end Generic
 section KleinFour
 
 variable {A₀ : Type*} [Group A₀] {X : Subgroup A₀}
-
-theorem mul_self_eq_one_of_isKleinFour (hX : IsKleinFour X) {x : A₀} (hx : x ∈ X) :
-    x * x = 1 := by
-  have := hX
-  exact congrArg Subtype.val (IsKleinFour.mul_self (⟨x, hx⟩ : X))
-
-theorem orderOf_eq_two_of_isKleinFour (hX : IsKleinFour X) {x : A₀} (hx : x ∈ X)
-    (hx1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact mul_self_eq_one_of_isKleinFour hX hx) hx1
 
 theorem exists_mem_not_mem_zpowers_of_isKleinFour (hX : IsKleinFour X) {x : A₀} (hx : x ∈ X)
     (hx1 : x ≠ 1) : ∃ x' ∈ X, x' ∉ zpowers x := by
@@ -195,7 +188,7 @@ theorem exists_mem_not_mem_zpowers_of_isKleinFour (hX : IsKleinFour X) {x : A₀
   let := Fintype.ofFinite X
   have hsub : (Finset.univ : Finset X) ⊆ {1, ⟨x, hx⟩} := by
     intro z _
-    rcases eq_one_or_eq_of_mem_zpowers (orderOf_eq_two_of_isKleinFour hX hx hx1) (h z z.2) with
+    rcases eq_one_or_eq_of_mem_zpowers (orderOf_eq_two_of_kleinFour hX hx hx1) (h z z.2) with
       h1 | h1
     · simp [Subtype.ext_iff, h1]
     · simp [Subtype.ext_iff, h1]
@@ -253,10 +246,6 @@ theorem isPGroup_range (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) : IsPGroup 2 ι.rang
   rw [MonoidHom.range_eq_map]
   exact (hyp.isPGroup_two.of_equiv Subgroup.topEquiv.symm).map ι
 
-theorem le_normalizer_of_normal {H : Subgroup G} (hHK : H ≤ K) (hHn : (H.subgroupOf K).Normal) :
-    K ≤ normalizer (H : Set G) :=
-  (normal_subgroupOf_iff_le_normalizer hHK).mp hHn
-
 theorem le_normalizer_Kxy (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) {x y : A₀} (hx : x ∈ X₀) (hx1 : x ≠ 1)
     (hy : y ∈ Y₀) (hy1 : y ≠ 1) : K ⊓ C (ι x) ⊓ C (ι y) ≤ normalizer (Kxy x y : Set G) :=
   (normal_subgroupOf_iff_le_normalizer (hyp.le x hx hx1 y hy hy1)).mp (hyp.normal x hx hx1 y hy hy1)
@@ -303,8 +292,8 @@ theorem mul_self (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) (a : A₀) : a * a = 1 := 
       inv_mem' := fun {a} ha => by
         change a⁻¹ * a⁻¹ = 1
         rw [← mul_inv_rev, show a * a = 1 from ha, inv_one] }
-  have h : X₀ ⊔ Y₀ ≤ E := sup_le (fun x hx => mul_self_eq_one_of_isKleinFour hyp.kleinX hx)
-    (fun y hy => mul_self_eq_one_of_isKleinFour hyp.kleinY hy)
+  have h : X₀ ⊔ Y₀ ≤ E := sup_le (fun x hx => mul_self_of_isKleinFour hyp.kleinX hx)
+    (fun y hy => mul_self_of_isKleinFour hyp.kleinY hy)
   rw [hyp.sup_eq] at h
   exact h (mem_top a)
 
@@ -357,10 +346,6 @@ theorem exists_mem_coset_commute_list (ts : List G) {O : Subgroup G} (hO : Odd (
     rcases List.mem_cons.mp hs with rfl | hs
     · exact mem_centralizer_singleton_iff.mp (mul_mem hk₁t ho₂C)
     · exact hcomm s hs
-
-theorem commute_of_conj_eq {g u : G} (h : g * u * g⁻¹ = u) : u * g = g * u := by
-  calc u * g = g * u * g⁻¹ * g := by rw [h]
-    _ = g * u := by group
 
 theorem conj_eq_of_mem_C {t u : G} (h : u ∈ C t) : t * u * t⁻¹ = u := by
   rw [← mem_centralizer_singleton_iff.mp h, mul_inv_cancel_right]
@@ -506,7 +491,7 @@ private theorem le_sup_of_imgH_le {F W : Subgroup G} (hFJ : F ≤ normalizer (H 
   have h1 := mem_of_πH_eq hwf
   have e : f = w * ((w : G)⁻¹ * f) := by group
   rw [e]
-  exact mul_mem (mem_sup_left hw) (mem_sup_right h1)
+  exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right h1)
 
 private theorem imgH_inf_le_imgH_sup_inf {F T : Subgroup G} :
     imgH H F ⊓ imgH H T ≤ imgH H ((F ⊔ H) ⊓ T) := by
@@ -517,7 +502,7 @@ private theorem imgH_inf_le_imgH_sup_inf {F T : Subgroup G} :
   refine mem_imgH.mpr ⟨t, ⟨?_, ht⟩, htf⟩
   have e : (t : G) = f * ((f : G)⁻¹ * t) := by group
   rw [e]
-  exact mul_mem (mem_sup_left hf) (mem_sup_right h1)
+  exact mul_mem (Subgroup.mem_sup_left hf) (Subgroup.mem_sup_right h1)
 
 private theorem mem_preH {R : Subgroup (QH H)} {g : G} :
     g ∈ preH H R ↔ ∃ hg : g ∈ normalizer (H : Set G), πH H ⟨g, hg⟩ ∈ R := by
@@ -719,7 +704,7 @@ private theorem quot_b (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) (hHK : H ≤ K)
   obtain ⟨y', hy', hy'z⟩ := exists_mem_not_mem_zpowers_of_isKleinFour hyp.kleinY hy hy1
   have hu₃ : u * ιH H hHA (x' * y') = ιH H hHA (x' * y') * u := by
     rw [map_mul]
-    exact commute_of_conj_eq (conj_mul_eq_of_conj_eq_inv (hX x' hx' hx'z) (hY y' hy' hy'z))
+    exact RankThree.GF2n.Parrott.commute_of_conj_eq (conj_mul_eq_of_conj_eq_inv (hX x' hx' hx'z) (hY y' hy' hy'z))
   obtain ⟨g₀, hg₀K, rfl, hg₀c⟩ := lift_commute hyp hHK hHA [x, y, x' * y'] (S := K)
     (fun a _ => hyp.normalizes ⟨a, rfl⟩) huK (by
       intro a ha
@@ -826,14 +811,6 @@ private theorem quot_c (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) (hHK : H ≤ K)
     obtain ⟨g, hgS, rfl, hginv⟩ := quot_c_aux hyp hHK hHA (a := y) hyp.kleinX hx hx1 hu hinv
     exact πH_mem_imgH ((hyp.c x hx hx1 y hy hy1).2 g hgS hginv)
 
-private theorem isSylowOf_map' {G' H' : Type*} [Group G'] [Group H'] [Finite G'] {p : ℕ}
-    [Fact p.Prime] {P S : Subgroup G'} (h : IsSylowOf p P S) (f : G' →* H') :
-    IsSylowOf p (P.map f) (S.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective S), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 private theorem quot_d (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) (hHK : H ≤ K)
     (hHn : (H.subgroupOf K).Normal) (hHA : ι.range ≤ normalizer (H : Set G)) :
     ∀ (p : ℕ) (P : Subgroup (QH H)), p.Prime → IsPGroup p P → P ≤ imgH H K →
@@ -844,7 +821,7 @@ private theorem quot_d (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) (hHK : H ≤ K)
   intro p P hp hPp hPK hPA hPgen Q hQP hQA
   have : Fact p.Prime := ⟨hp⟩
   have : Finite (QH H) := finite_QH
-  have hKJ := le_normalizer_of_normal hHK hHn
+  have hKJ := section13_le_normalizer_of_subgroupOf_normal hHK hHn
   have hA := hyp.isPGroup_range
   set M : Subgroup G := K ⊓ preH H P with hMdef
   have hMK : M ≤ K := inf_le_left
@@ -865,7 +842,7 @@ private theorem quot_d (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) (hHK : H ≤ K)
       rw [← ABGLocalTools.isSylowOf_map_subtype_iff (normalizer (H : Set G)),
         map_subgroupOf_eq_of_le (hTS.le.trans hSJ), map_subgroupOf_eq_of_le hSJ]
       exact hTS
-    exact isSylowOf_map' h1 (πH H)
+    exact Quasithin.H13.NQBlock.isSylowOf_map' h1 (πH H)
   have hF3 : ∀ x ∈ X₀, x ≠ 1 → ∀ y ∈ Y₀, y ≠ 1 → IsSylowOf p (Ps ⊓ Kxy x y) (M ⊓ Kxy x y) := by
     intro x hx hx1 y hy hy1
     have hMKA : ι.range ≤ normalizer ((M ⊓ Kxy x y : Subgroup G) : Set G) := fun g hg =>
@@ -957,14 +934,14 @@ private theorem quot_hyp (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) (hHK : H ≤ K)
   comm := hyp.comm
   sup_eq := hyp.sup_eq
   inj := ιH_injective hyp hHK hHA
-  odd := hyp.odd.of_dvd_nat (card_imgH_dvd (le_normalizer_of_normal hHK hHn))
+  odd := hyp.odd.of_dvd_nat (card_imgH_dvd (section13_le_normalizer_of_subgroupOf_normal hHK hHn))
   normalizes := ιH_range_le_normalizer_imgH hHA hyp.normalizes
   le := fun _x hx hx1 _y hy hy1 => quot_le hyp hHA hx hx1 hy hy1
   normal := fun _x hx hx1 _y hy hy1 => quot_normal hyp hHK hHA hx hx1 hy hy1
   inv := fun _x hx hx1 _y hy hy1 => ιH_range_le_normalizer_imgH hHA (hyp.inv _x hx hx1 _y hy hy1)
   gen := (imgH_mono hyp.gen).trans (imgH_xySupOf_le fun _x hx hx1 _y hy hy1 =>
     (hyp.le _x hx hx1 _y hy hy1).trans (inf_le_left.trans (inf_le_left.trans
-      (le_normalizer_of_normal hHK hHn))))
+      (section13_le_normalizer_of_subgroupOf_normal hHK hHn))))
   a := fun _x hx hx1 _x' hx' hx'1 _y hy hy1 _y' hy' hy'1 =>
     quot_a hyp hHK hHA hx hx1 hx' hx'1 hy hy1 hy' hy'1
   b := quot_b hyp hHK hHA
@@ -987,7 +964,7 @@ theorem le_xySupOf_sup {G : Type u} [Group G] [Finite G] {ι : A₀ →* G} {K :
     (hFA : ι.range ≤ normalizer (F : Set G)) :
     F ≤ xySupOf X₀ Y₀ (fun x y => (F ⊔ H) ⊓ Kxy x y) ⊔ H := by
   have : Finite (QH H) := finite_QH
-  have hKJ := le_normalizer_of_normal hHK hHn
+  have hKJ := section13_le_normalizer_of_subgroupOf_normal hHK hHn
   have hconc := ih (QH H) (ιH H hHA) (imgH H K) _ (quot_hyp hyp hHK hHn hHA)
     (card_imgH_lt hH1 hHK hKJ)
   have hF : imgH H F ≤ xySupOf X₀ Y₀ (fun x y => imgH H F ⊓ imgH H (Kxy x y)) :=
@@ -1011,7 +988,7 @@ theorem isKxyGen_of_coprime (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) {H : Subgroup G
     IsKxyGen X₀ Y₀ Kxy F := by
   have : Fact p.Prime := ⟨hp⟩
   have : Fact r.Prime := ⟨hr⟩
-  have hKH := le_normalizer_of_normal hHK hHn
+  have hKH := section13_le_normalizer_of_subgroupOf_normal hHK hHn
   have hFH : F ≤ normalizer (H : Set G) := hFK.trans hKH
   have hA := hyp.isPGroup_range
   have hdisj : F ⊓ H = ⊥ := by
@@ -1044,7 +1021,7 @@ theorem isKxyGen_of_coprime (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) {H : Subgroup G
       have hdvd : H.relIndex ((F ⊔ H) ⊓ Kxy x y) ∣ Nat.card F := by
         have h1 := relIndex_dvd_of_le_normalizer' (H := H) (L := (F ⊔ H) ⊓ Kxy x y)
           (J := F ⊔ H) (inf_le_left.trans (hFHK.trans hKH)) inf_le_left le_sup_right
-        rw [ABGTheoremB.relIndex_sup_right_of_le_normalizer hFH] at h1
+        rw [QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hFH] at h1
         exact h1.trans (relIndex_dvd_card H F)
       obtain ⟨a, ha⟩ := hFp.exists_card_eq
       rw [ha] at hdvd
@@ -1079,7 +1056,7 @@ theorem isKxyGen_of_coprime (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) {H : Subgroup G
     have hhA : ∀ g ∈ ι.range, g * h = h * g := by
       intro g hg
       have hcg : g * (f * h) = f * h * g := (mem_centralizer_iff.mp hcA) g hg
-      have hfg : g * f = f * g := commute_of_conj_eq (hfA g hg) |>.symm
+      have hfg : g * f = f * g := RankThree.GF2n.Parrott.commute_of_conj_eq (hfA g hg) |>.symm
       have e : f * (g * h) = f * (h * g) := by
         calc f * (g * h) = (f * g) * h := by group
           _ = (g * f) * h := by rw [hfg]
@@ -1102,8 +1079,8 @@ theorem isKxyGen_of_coprime (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) {H : Subgroup G
       have hhqK : h * q * h⁻¹ ∈ Kxy x y := (mem_normalizer_iff.mp hhN q).mp (hP.le hq).2
       have e : q = h⁻¹ * (h * q * h⁻¹) * h := by group
       rw [e]
-      exact mul_mem (mul_mem (mem_sup_right (inv_mem hh)) (mem_sup_left ⟨hhq, hhqK⟩))
-        (mem_sup_right hh)
+      exact mul_mem (mul_mem (Subgroup.mem_sup_right (inv_mem hh)) (Subgroup.mem_sup_left ⟨hhq, hhqK⟩))
+        (Subgroup.mem_sup_right hh)
     exact hMPH.trans (sup_le hPle le_sup_right)
   set W : Subgroup G := xySupOf X₀ Y₀ fun x y => F ⊓ Kxy x y with hW
   have hFW : F ≤ W ⊔ H :=
@@ -1132,7 +1109,7 @@ theorem isKxyGen_of_isKxyGen (hyp : Prop22Hyp X₀ Y₀ ι K Kxy) {H : Subgroup 
     (hFp : IsPGroup p F) (hFK : F ≤ K) (hFA : ι.range ≤ normalizer (F : Set G))
     (hQ : F ≤ xySupOf X₀ Y₀ (fun x y => (F ⊔ H) ⊓ Kxy x y) ⊔ H) :
     IsKxyGen X₀ Y₀ Kxy F := by
-  have hFH : F ≤ normalizer (H : Set G) := hFK.trans (le_normalizer_of_normal hHK hHn)
+  have hFH : F ≤ normalizer (H : Set G) := hFK.trans (section13_le_normalizer_of_subgroupOf_normal hHK hHn)
   have hFHp : IsPGroup p (F ⊔ H : Subgroup G) := by
     rw [sup_comm]
     exact IsPGroup.to_sup_of_normal_left' hHp hFp hFH
@@ -1233,19 +1210,6 @@ section ScratchForm
 
 variable {G : Type u} [Group G]
 
-private theorem isKleinFour_subgroupOf {X J : Subgroup G} (hXJ : X ≤ J) (hX : IsKleinFour X) :
-    IsKleinFour (X.subgroupOf J) := by
-  let e : X.subgroupOf J ≃* X := subgroupOfEquivOfLe hXJ
-  exact ⟨by rw [Nat.card_congr e.toEquiv, hX.card_four],
-    by rw [Monoid.exponent_eq_of_mulEquiv e, hX.exponent_two]⟩
-
-private theorem mem_zpowers_coe_iff {J : Subgroup G} {a b : J} :
-    (b : G) ∈ zpowers (a : G) ↔ b ∈ zpowers a := by
-  have h := MonoidHom.map_zpowers J.subtype a
-  change J.subtype b ∈ zpowers (J.subtype a) ↔ _
-  rw [← h]
-  exact mem_map_iff_mem J.subtype_injective
-
 theorem prop22Hyp_of_subgroups {K X Y : Subgroup G} (hK : Odd (Nat.card K))
     (hX : IsKleinFour X) (hY : IsKleinFour Y) (hXY : X ⊓ Y = ⊥)
     (hYX : Y ≤ centralizer (X : Set G)) (hAK : X ⊔ Y ≤ normalizer (K : Set G))
@@ -1278,18 +1242,18 @@ theorem prop22Hyp_of_subgroups {K X Y : Subgroup G} (hK : Odd (Nat.card K))
       (∀ x' ∈ X.subgroupOf (X ⊔ Y), x' ∉ zpowers x → P x') → ∀ x' ∈ X, x' ∉ zpowers (x : G) →
         P x' := by
     intro x P h x' hx' hx'z
-    exact h ⟨x', hXJ hx'⟩ hx' (fun hz => hx'z (mem_zpowers_coe_iff.mpr hz))
+    exact h ⟨x', hXJ hx'⟩ hx' (fun hz => hx'z (coe_mem_zpowers_iff.mpr hz))
   have hYz : ∀ y : ↥(X ⊔ Y), ∀ (P : G → Prop),
       (∀ y' ∈ Y.subgroupOf (X ⊔ Y), y' ∉ zpowers y → P y') → ∀ y' ∈ Y, y' ∉ zpowers (y : G) →
         P y' := by
     intro y P h y' hy' hy'z
-    exact h ⟨y', hYJ hy'⟩ hy' (fun hz => hy'z (mem_zpowers_coe_iff.mpr hz))
+    exact h ⟨y', hYJ hy'⟩ hy' (fun hz => hy'z (coe_mem_zpowers_iff.mpr hz))
   have hgenK : ∀ P : Subgroup G,
       IsKxyGen (X.subgroupOf (X ⊔ Y)) (Y.subgroupOf (X ⊔ Y)) (fun a b => Kxy a b) P ↔
         P = xySup X Y fun x y => P ⊓ Kxy x y := fun P => isKxyGen_iff_eq_xySup Kxy P
   refine
-    { kleinX := isKleinFour_subgroupOf hXJ hX
-      kleinY := isKleinFour_subgroupOf hYJ hY
+    { kleinX := isKleinFour_subgroupOf_of_le hXJ hX
+      kleinY := isKleinFour_subgroupOf_of_le hYJ hY
       inf_eq := ?_
       comm := ?_
       sup_eq := by rw [← subgroupOf_sup hXJ hYJ, subgroupOf_self]

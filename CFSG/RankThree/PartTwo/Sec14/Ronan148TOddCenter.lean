@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148TOddModel
 import CFSG.RankThree.SubgroupLists.CentralThreeLift
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -11,61 +12,11 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4 Matr
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open CFSG.Assembly.LowTwoRank (StatedScalars)
 
-theorem exists_eq_smul_add_smul_of_commute {K : Type*} [Field K] {s z : Matrix (Fin 2) (Fin 2) K}
-    (hs : ∀ c : K, s ≠ c • (1 : Matrix (Fin 2) (Fin 2) K)) (hz : z * s = s * z) :
-    ∃ μ ν : K, z = μ • (1 : Matrix (Fin 2) (Fin 2) K) + ν • s := by
-  obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d : K, s = !![a, b; c, d] := ⟨_, _, _, _, s.eta_fin_two⟩
-  obtain ⟨z₁, z₂, z₃, z₄, rfl⟩ : ∃ z₁ z₂ z₃ z₄ : K, z = !![z₁, z₂; z₃, z₄] :=
-    ⟨_, _, _, _, z.eta_fin_two⟩
-  rw [Matrix.mul_fin_two, Matrix.mul_fin_two] at hz
-  have e00 := congrFun (congrFun hz 0) 0
-  have e01 := congrFun (congrFun hz 0) 1
-  have e10 := congrFun (congrFun hz 1) 0
-  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.empty_val', Matrix.cons_val_fin_one] at e00 e01 e10
-  have f1 : z₂ * c = b * z₃ := by linear_combination e00
-  have f2 : b * (z₁ - z₄) = (a - d) * z₂ := by linear_combination e01
-  have f3 : c * (z₁ - z₄) = (a - d) * z₃ := by linear_combination -e10
-  have hns : ¬ (b = 0 ∧ c = 0 ∧ a = d) := by
-    rintro ⟨rfl, rfl, rfl⟩
-    apply hs a
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  obtain ⟨ν, hν1, hν2, hν3⟩ : ∃ ν : K, z₁ - z₄ = ν * (a - d) ∧ z₂ = ν * b ∧ z₃ = ν * c := by
-    by_cases had : a - d = 0
-    · have had' : a = d := sub_eq_zero.mp had
-      by_cases hb : b = 0
-      · have hc : c ≠ 0 := fun hc => hns ⟨hb, hc, had'⟩
-        refine ⟨z₃ / c, ?_, ?_, by field_simp⟩
-        · rw [had, mul_zero]
-          have : c * (z₁ - z₄) = 0 := by rw [f3, had, zero_mul]
-          exact (mul_eq_zero.mp this).resolve_left hc
-        · rw [hb, mul_zero]
-          have : z₂ * c = 0 := by rw [f1, hb, zero_mul]
-          exact (mul_eq_zero.mp this).resolve_right hc
-      · refine ⟨z₂ / b, ?_, by field_simp, ?_⟩
-        · rw [had, mul_zero]
-          have : b * (z₁ - z₄) = 0 := by rw [f2, had, zero_mul]
-          exact (mul_eq_zero.mp this).resolve_left hb
-        · field_simp
-          linear_combination -f1
-    · refine ⟨(z₁ - z₄) / (a - d), by field_simp, ?_, ?_⟩
-      · field_simp
-        linear_combination -f2
-      · field_simp
-        linear_combination -f3
-  refine ⟨z₄ - ν * d, ν, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-  · linear_combination hν1
-  · linear_combination hν2
-  · linear_combination hν3
-
 theorem commute_of_commute_nonscalar {K : Type*} [Field K] {s x y : Matrix (Fin 2) (Fin 2) K}
     (hs : ∀ c : K, s ≠ c • (1 : Matrix (Fin 2) (Fin 2) K)) (hx : x * s = s * x)
     (hy : y * s = s * y) : x * y = y * x := by
-  obtain ⟨μ₁, ν₁, rfl⟩ := exists_eq_smul_add_smul_of_commute hs hx
-  obtain ⟨μ₂, ν₂, rfl⟩ := exists_eq_smul_add_smul_of_commute hs hy
+  obtain ⟨μ₁, ν₁, rfl⟩ := exists_eq_of_commute hs hx
+  obtain ⟨μ₂, ν₂, rfl⟩ := exists_eq_of_commute hs hy
   simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, Matrix.one_mul, Matrix.mul_one]
   module
 

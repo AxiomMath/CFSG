@@ -25,7 +25,6 @@ public import CFSG.Quasithin.EmptyFaithful.SmithD391Decomp
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Twist
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
 
 public section
@@ -169,7 +168,7 @@ theorem mem_of_mem_stabSub (hn : 0 < n) (hU : IsIntDirect U₁ U₂ ⊤)
     have := hh ⟨w, hw⟩
     rw [resHom_apply] at this
     exact this
-  have hπinj : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hR₁
+  have hπinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hR₁
   have hcomm₂ : ∀ g' : ↥(StatedSL n (ZMod 2)), ∀ u ∈ U₂,
       (((π h : ↥H) : MulAut X) * ((π g' : ↥H) : MulAut X)) u =
         (((π g' : ↥H) : MulAut X) * ((π h : ↥H) : MulAut X)) u := by
@@ -347,8 +346,8 @@ theorem mem_stabSub_map_of_split (htT : t ∈ Tb) (htn : t ∉ stabSub V)
         rwa [show t * t * (t⁻¹ * (t⁻¹ * f * t)) = f * t by group] at this
       have := (stabSub V).mul_mem ((stabSub V).inv_mem hfV) h3
       rwa [inv_mul_cancel_left] at this
-  rw [mem_stabSub_iff_map_eq, ← map_mul_aut', show f * t = t * (t⁻¹ * f * t) by group,
-    map_mul_aut', mem_stabSub_iff_map_eq.1 hconj]
+  rw [StabLat.mem_stabSub_iff_map, ← map_mul_aut', show f * t = t * (t⁻¹ * f * t) by group,
+    map_mul_aut', StabLat.mem_stabSub_iff_map.1 hconj]
 
 theorem two_mul_rk_lt_of_quadratic (hX : ∀ x : X, x ^ 2 = 1)
     (hTn : ∀ s ∈ Tb, ∀ l ∈ Lb, s * l * s⁻¹ ∈ Lb) (hV : XMod.IsIrr ↥Lb V) (htT : t ∈ Tb)
@@ -373,7 +372,7 @@ theorem two_mul_rk_lt_of_quadratic (hX : ∀ x : X, x ^ 2 = 1)
   have hV' : XMod.IsIrr ↥Lb (V.map t.toMonoidHom) := isIrr_smul hNt ⟨t, htT⟩ hV
   have htn : t ∉ stabSub V := by
     intro h
-    have h1 := mem_stabSub_iff_map_eq.1 h
+    have h1 := StabLat.mem_stabSub_iff_map.1 h
     rw [h1, inf_idem] at hinf
     exact hV.2.1.ne' hinf
   have hsum' := summands_eq hU.1 hU.2 hK₁ hK₂ hirr₁ hirr₂ hV hV' hinf hnot
@@ -402,7 +401,7 @@ theorem two_mul_rk_lt_of_quadratic (hX : ∀ x : X, x ^ 2 = 1)
       exact hFV hcon
     have ht₀ : t⁻¹ * f₀ ∈ stabSub V := (hsplit f₀ (hFT hf₀)).resolve_left hf₀n
     have hmap : V.map f₀.toMonoidHom = V.map t.toMonoidHom := by
-      rw [show f₀ = t * (t⁻¹ * f₀) by group, map_mul_aut', mem_stabSub_iff_map_eq.1 ht₀]
+      rw [show f₀ = t * (t⁻¹ * f₀) by group, map_mul_aut', StabLat.mem_stabSub_iff_map.1 ht₀]
     have hsplitF : ∀ x ∈ F, x ∈ F ⊓ stabSub V ∨ f₀⁻¹ * x ∈ F ⊓ stabSub V := by
       intro x hx
       rcases hsplit x (hFT hx) with h | h

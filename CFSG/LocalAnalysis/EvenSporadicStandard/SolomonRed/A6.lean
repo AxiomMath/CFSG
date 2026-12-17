@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.GenA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8A6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,6 +28,6 @@ theorem solomonZ2A6_of_cat (h : CatNoAlmostSimpleZ2 (alternatingGroup (Fin 6))) 
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hc : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp)
-  exact solomonGen_of_cat (exists_noncommute_of_center_eq_bot hc) outSq_alternatingGroup_six h
+  exact solomonGen_of_cat (exists_ne_comm_of_center_eq_bot hc) outSq_alternatingGroup_six h
 
 end CFSG.EvenSporadicStandard.SolomonRed

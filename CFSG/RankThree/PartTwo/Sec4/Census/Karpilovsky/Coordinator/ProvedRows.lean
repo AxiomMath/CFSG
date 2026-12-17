@@ -7,9 +7,10 @@ public import CFSG.Sporadic.Recognition.RuMultiplier
 public import CFSG.LocalAnalysis.SteinbergCCHSMultiplier
 public import CFSG.Quasithin.Background.SmithB45HM22Cover
 public import Certificates.Certificate15024
-public import Certificates.Certificate15025
-public import Certificates.Certificate15026
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import Certificates.Kernel.CosetJ.RhoRu
+import Certificates.Kernel.CosetJ.Ru
+import Certificates.Kernel.MatCC.M22.TabCheck
 
 public section
 
@@ -29,7 +30,7 @@ theorem nativeRow_McL :
 theorem nativeRow_He :
     Nat.card (hopfMultiplier (NativeSporadic.Carrier .He)) = sporadicMultiplierOrder .He :=
   (card_hopfMultiplier_eq_card_griessHopfMultiplier _).trans
-    CFSG.Sporadic.Recognition.HeMultiplier.card_griessHopfMultiplier_He_of_certificate
+    Certificates.certificate6103
 
 theorem nativeRow_M23 :
     Nat.card (hopfMultiplier (NativeSporadic.Carrier .M23)) = sporadicMultiplierOrder .M23 :=
@@ -40,8 +41,8 @@ theorem nativeRow_Ru :
     Nat.card (hopfMultiplier (NativeSporadic.Carrier .Ru)) = sporadicMultiplierOrder .Ru :=
   (card_hopfMultiplier_eq_card_griessHopfMultiplier _).trans
     (CFSG.Sporadic.Recognition.RuMultiplier.card_griessHopfMultiplier_Ru
-      Certificates.certificate15024 Certificates.certificate15025
-      Certificates.certificate15026)
+      Certificates.certificate15024 CertificateChecks.KernelCosetJ.RhoRu.check
+      CertificateChecks.KernelCosetJ.Ru.index_le)
 
 theorem nativeRow_HS :
     Nat.card (hopfMultiplier (NativeSporadic.Carrier .HS)) = sporadicMultiplierOrder .HS :=
@@ -53,7 +54,7 @@ theorem nativeRow_M22 :
     (fun i => CFSG.LieType.Multipliers.mk_commWords_mem_commutator
       (CFSG.Sporadic.Recognition.M22Multiplier.m22Comm i))
     (CFSG.Sporadic.Recognition.M22Multiplier.lift_m22CommWord
-      CFSG.Sporadic.Recognition.M22Multiplier.m22TabCheck_eq_true)
+      CertificateChecks.KernelM22Tab.m22TabCheck_true)
   exact (Nat.card_congr e.toEquiv).trans CFSG.Quasithin.HM22.m22Pi_ker.2
 
 end CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator

@@ -47,7 +47,7 @@ theorem exists_lift_of_ppd_of_map {M U Z : Subgroup G} (hUH : U ≤ H) (hUp : Is
   have hUN : U ⊓ GLBPrimeCore p H = ⊥ := inf_eq_bot_of_isPGroup hp hUp (glbPrimeCore_coprime p H)
   have hinj : ∀ {A B : Subgroup G}, A ≤ U → B ≤ U →
       (A.subgroupOf H).map π ≤ (B.subgroupOf H).map π → A ≤ B :=
-    fun hAU hBU hAB => le_of_map_mk_le_of_isPGroup hUH hUp hAU hBU hAB
+    fun hAU hBU hAB => le_of_map_le_of_isPGroup hUH hUp hAU hBU hAB
   have hcY : (c : H ⧸ primeComplementCore (G := H) p) ∈
       L ⊓ Subgroup.normalizer (T : Set (H ⧸ primeComplementCore (G := H) p)) :=
     coe_mem_normalizer_map hcN

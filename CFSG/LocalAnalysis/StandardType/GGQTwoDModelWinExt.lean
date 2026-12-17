@@ -123,11 +123,6 @@ private theorem pmw_winExt_apply_of_le (φ : Module.End F (Fin 3 → K))
       φ (fun t => v ⟨m - 2 + t.val, by omega⟩) ⟨i.val - (m - 2), by omega⟩ :=
   pmw_extFun_apply_of_le (F := F) m hm φ v i h
 
-private theorem pmw_winExt_apply_of_lt (φ : Module.End F (Fin 3 → K))
-    (v : Fin (m + 1) → K) (i : Fin (m + 1)) (hi : i.val < m - 2) :
-    winExt m hm φ v i = v i :=
-  pmw_extFun_apply_of_lt (F := F) m hm φ v i hi
-
 theorem winExt_apply_window (φ : Module.End F (Fin 3 → K)) (v : Fin (m + 1) → K) (t : Fin 3) :
     winExt m hm φ v ⟨m - 2 + t.val, by omega⟩ = φ (fun s => v ⟨m - 2 + s.val, by omega⟩) t :=
   pmw_extFun_apply_window (F := F) m hm φ v t
@@ -163,7 +158,7 @@ theorem winExt_suEndN (h : Su K 2 1 3) :
           (blockEmb K 2 1 (m + 1) 3 (m - 2) hblk h) from rfl,
       suEndNLinear_apply, smul_def, coe_coe_blockEmb, blockMat_mulVec_blockIdx]
     rfl
-  · rw [pmw_winExt_apply_of_lt (F := F) m hm _ v i (not_le.1 hle)]
+  · rw [winExt_apply_of_lt (F := F) m hm _ v i (not_le.1 hle)]
     unfold qtwoStdWin
     rw [MonoidHom.comp_apply,
       show (suEndN (F := F) (unitaryInvolution K 2 1) (m + 1)
@@ -193,7 +188,7 @@ theorem winExt_tauAt (E : QuadExt F K (unitaryInvolution K 2 1)) :
     by_cases hi : i = Fin.last m
     · rw [ite_eq_left (hcond.mpr hi), ite_eq_left hi]
     · rw [ite_eq_right (fun hc => hi (hcond.mp hc)), ite_eq_right hi]
-  · rw [pmw_winExt_apply_of_lt (F := F) m hm _ v i (not_le.1 hle)]
+  · rw [winExt_apply_of_lt (F := F) m hm _ v i (not_le.1 hle)]
     change v i = tauAt E (Fin.last m) v i
     rw [tauAt_apply, ite_eq_right (by
       intro hi

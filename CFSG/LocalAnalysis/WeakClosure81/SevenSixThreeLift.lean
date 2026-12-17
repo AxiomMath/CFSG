@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,15 +17,6 @@ private theorem s763L_index_ne_zero [Finite Q] (H : Subgroup Q) : H.index ≠ 0 
   have h := Subgroup.index_mul_card H
   rw [h0, zero_mul] at h
   exact Nat.card_pos.ne' h.symm
-
-private theorem s763L_commutator_le_center (hcl : ∀ x y z : Q, ⁅⁅x, y⁆, z⁆ = 1) :
-    commutator Q ≤ Subgroup.center Q := by
-  rw [commutator_def]
-  refine (Subgroup.commutator_le (H₁ := ⊤) (H₂ := ⊤) (H₃ := Subgroup.center Q)).mpr ?_
-  intro x _ y _
-  rw [Subgroup.mem_center_iff]
-  intro g
-  exact (commutatorElement_eq_one_iff_mul_comm.mp (hcl x y g)).symm
 
 theorem relIndex_sup_zpowers_eq_prime [Finite Q] {p : ℕ} (hp : p.Prime) {M : Subgroup Q}
     [M.Normal] {a : Q} (ha : a ^ p = 1) (haM : a ∉ M) :
@@ -63,7 +56,7 @@ theorem commutator_eq_bot_of_index_le [Finite Q] {p : ℕ} (hp : p.Prime)
     (hexp : ∀ x : Q, x ^ p = 1) (hcl : ∀ x y z : Q, ⁅⁅x, y⁆, z⁆ = 1)
     (h : (commutator Q).index ≤ p) : commutator Q = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
-  have hcent : commutator Q ≤ Subgroup.center Q := s763L_commutator_le_center hcl
+  have hcent : commutator Q ≤ Subgroup.center Q := commutator_le_center_of_class_two hcl
   have hdvd : (Subgroup.center Q).index ∣ (commutator Q).index :=
     Subgroup.index_dvd_of_le hcent
   have hne : (commutator Q).index ≠ 0 := s763L_index_ne_zero (commutator Q)
@@ -100,7 +93,7 @@ theorem exists_sup_zpowers_eq_top_of_index_le [Finite Q] {p : ℕ} (hp : p.Prime
     ∃ a b : Q, Subgroup.zpowers a ⊔ Subgroup.zpowers b ⊔ commutator Q = ⊤ := by
   by_cases hD : commutator Q = ⊤
   · exact ⟨1, 1, by rw [hD]; simp⟩
-  · obtain ⟨a, -, haD⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne le_top hD)
+  · obtain ⟨a, -, haD⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne le_top hD)
     let M₁ : Subgroup Q := Subgroup.zpowers a ⊔ commutator Q
     have hM₁D : commutator Q ≤ M₁ := le_sup_right
     have : M₁.Normal := Subgroup.Normal.of_commutator_le (G := Q) hM₁D
@@ -108,7 +101,7 @@ theorem exists_sup_zpowers_eq_top_of_index_le [Finite Q] {p : ℕ} (hp : p.Prime
       relIndex_sup_zpowers_eq_prime hp (hexp a) haD
     by_cases hM₁ : M₁ = ⊤
     · exact ⟨a, 1, by rw [Subgroup.zpowers_eq_bot.mpr rfl, sup_bot_eq]; exact hM₁⟩
-    · obtain ⟨b, -, hbM₁⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne le_top hM₁)
+    · obtain ⟨b, -, hbM₁⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne le_top hM₁)
       let M₂ : Subgroup Q := Subgroup.zpowers b ⊔ M₁
       have hM₁M₂ : M₁ ≤ M₂ := le_sup_right
       have hDM₂ : commutator Q ≤ M₂ := le_trans hM₁D hM₁M₂
@@ -136,16 +129,6 @@ theorem exists_sup_zpowers_eq_top_of_index_le [Finite Q] {p : ℕ} (hp : p.Prime
         Subgroup.zpowers b ⊔ (Subgroup.zpowers a ⊔ commutator Q)
       ac_rfl
 
-private theorem s763L_commutator_mul_left (hcl : ∀ x y z : Q, ⁅⁅x, y⁆, z⁆ = 1)
-    (x x' y : Q) : ⁅x * x', y⁆ = ⁅x, y⁆ * ⁅x', y⁆ := by
-  have hcomm : x * ⁅x', y⁆ = ⁅x', y⁆ * x :=
-    (commutatorElement_eq_one_iff_mul_comm.mp (hcl x' y x)).symm
-  calc ⁅x * x', y⁆ = x * ⁅x', y⁆ * x⁻¹ * ⁅x, y⁆ :=
-        commutatorElement_mul_left_eq_conj_mul x x' y
-    _ = ⁅x', y⁆ * x * x⁻¹ * ⁅x, y⁆ := by rw [hcomm]
-    _ = ⁅x', y⁆ * ⁅x, y⁆ := by group
-    _ = ⁅x, y⁆ * ⁅x', y⁆ := commutatorElement_eq_one_iff_mul_comm.mp (hcl x' y ⁅x, y⁆)
-
 private theorem s763L_commutator_mul_right (hcl : ∀ x y z : Q, ⁅⁅x, y⁆, z⁆ = 1)
     (x y y' : Q) : ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆ := by
   have hcomm : y * ⁅x, y'⁆ = ⁅x, y'⁆ * y :=
@@ -158,7 +141,7 @@ private theorem s763L_commutator_mul_right (hcl : ∀ x y z : Q, ⁅⁅x, y⁆, 
 
 private theorem s763L_commutator_inv_left (hcl : ∀ x y z : Q, ⁅⁅x, y⁆, z⁆ = 1)
     (x y : Q) : ⁅x⁻¹, y⁆ = ⁅x, y⁆⁻¹ := by
-  have h := s763L_commutator_mul_left hcl x x⁻¹ y
+  have h := commutator_mul_left_of_class_two hcl x x⁻¹ y
   rw [mul_inv_cancel, commutatorElement_one_left] at h
   exact eq_inv_of_mul_eq_one_right h.symm
 
@@ -189,7 +172,7 @@ private def s763L_fixedLeft (hcl : ∀ x y z : Q, ⁅⁅x, y⁆, z⁆ = 1) (E : 
   carrier := {x | ∀ y, ⁅x, y⁆ ∈ E}
   mul_mem' := fun {x x'} hx hx' => by
     intro y
-    rw [s763L_commutator_mul_left hcl x x' y]
+    rw [commutator_mul_left_of_class_two hcl x x' y]
     exact E.mul_mem (hx y) (hx' y)
   one_mem' := by
     intro y
@@ -226,7 +209,7 @@ theorem commutator_le_zpowers_of_sup_eq_top (hcl : ∀ x y z : Q, ⁅⁅x, y⁆,
     (h : Subgroup.zpowers a ⊔ Subgroup.zpowers b ⊔ commutator Q = ⊤) :
     commutator Q ≤ Subgroup.zpowers ⁅a, b⁆ := by
   let E : Subgroup Q := Subgroup.zpowers ⁅a, b⁆
-  have hcent : commutator Q ≤ Subgroup.center Q := s763L_commutator_le_center hcl
+  have hcent : commutator Q ≤ Subgroup.center Q := commutator_le_center_of_class_two hcl
   have hSa : (⊤ : Subgroup Q) ≤ s763L_fixedRight hcl a E := by
     rw [← h]
     refine sup_le ?_ ?_

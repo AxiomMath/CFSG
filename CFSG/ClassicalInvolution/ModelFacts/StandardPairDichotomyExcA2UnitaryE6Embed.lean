@@ -18,11 +18,6 @@ section E6
 
 @[expose] def idxE6 (n : ℕ) (h : n < 6 := by decide) : Fin (Tag.rank .E6) := ⟨n, h⟩
 
-theorem neighbour_E6_adj : ∀ i : Fin (Tag.rank .E6), ∃ l,
-    Tag.cartan .E6 i l = -1 ∧ Tag.cartan .E6 l i = -1 := by
-  intro i
-  fin_cases i <;> decide
-
 @[expose] def transportWordE6 : List (Fin (Tag.rank .E6)) :=
   [idxE6 3, idxE6 2, idxE6 1, idxE6 3, idxE6 4, idxE6 5, idxE6 0, idxE6 2, idxE6 3,
    idxE6 4, idxE6 1, idxE6 3, idxE6 0]
@@ -52,7 +47,7 @@ theorem exists_sl3_simple_E6 (F : Type) [Field F] [Finite F] :
   obtain ⟨O⟩ := Steinberg.nonempty_commOrder_ofCartan
     (adjDatum (rootOperatorFamily .E6) F).isFiniteType
     (Dv := (adjDatum (rootOperatorFamily .E6) F).divisible) rfl
-  have hE := adjDatum_chevalleyExtras _ F e6AdjData_valid noG2_E6 neighbour_E6_adj O
+  have hE := adjDatum_chevalleyExtras _ F e6AdjData_valid noG2_E6 ComponentClassification.CatLeafProof.e6_neighbour O
     (commC (rootOperatorFamily .E6) e6AdjData_valid)
     (commutatorFormula_commC e6AdjData_valid noG2_E6 _ (adjDatum_roots _ F) O)
   have hdiv : (adjDatum (rootOperatorFamily .E6) F).divisible = ∅ := rfl

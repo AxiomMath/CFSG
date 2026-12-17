@@ -15,13 +15,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L}
   {e : Setting3.Ext s}
 
-theorem y7b_B_sq_mem_V (hH : F33Hyp s e) : ∀ b ∈ s.fr.B, b ^ 2 ∈ cen s.fr.B :=
-  y5_B_sq hH
-
-theorem y7b_B_comm_mem_V (hH : F33Hyp s e) :
-    ∀ b ∈ s.fr.B, ∀ b' ∈ s.fr.B, ⁅b, b'⁆ ∈ cen s.fr.B :=
-  y5_B_comm hH
-
 theorem y7b_B_eq_JF (hH : F33Hyp s e) :
     ∀ b ∈ s.fr.B, ∃ j ∈ thompsonSubgroup s.fr.B, ∃ f ∈ s.fr.F, b = j * f := by
   have hαF : s.fr.a₁ * s.fr.a₂ ∈ s.fr.F := by
@@ -39,7 +32,7 @@ theorem y7b_J_inf_F (hH : F33Hyp s e) :
     obtain ⟨hxJ, hxF⟩ := Subgroup.mem_inf.mp hx
     exact y4_J_sq_one_mem_V hH x hxJ (by simpa [pow_two] using y54_F_sq hH x hxF)
   · intro v hv
-    exact Subgroup.mem_inf.mpr ⟨y5_V_le_J hH hv, y54_V_le_F hH hv⟩
+    exact Subgroup.mem_inf.mpr ⟨y5_V_le_J hH hv, y5_V_le_F hH hv⟩
 
 theorem y7b_V_eq_squares (hH : F33Hyp s e) :
     ∀ v ∈ cen s.fr.B, ∃ j ∈ thompsonSubgroup s.fr.B, j * j = v := by
@@ -70,7 +63,7 @@ theorem y7b_V_eq_squares (hH : F33Hyp s e) :
   have hker_card : Nat.card ↥ψ.ker = 4 := by
     rw [hker, ← Subgroup.card_subtype J ((cen s.fr.B).subgroupOf J),
       Subgroup.map_subgroupOf_eq_of_le (H := cen s.fr.B) (K := J) (y5_V_le_J hH)]
-    exact y7b_card_V hH
+    exact y4_card_V hH
   have hrange_card : Nat.card ↥ψ.range = 4 := by
     have hJ : Nat.card ↥J = 16 := y4_card_J hH
     have h := Subgroup.card_ker_mul_card_range ψ
@@ -83,7 +76,7 @@ theorem y7b_V_eq_squares (hH : F33Hyp s e) :
     exact y4_J_sq_mem_V hH (y : G) y.2
   have hRange : ψ.range = cen s.fr.B :=
     Subgroup.eq_of_le_of_card_ge hrange_le (by
-      have h1 := y7b_card_V hH
+      have h1 := y4_card_V hH
       have h2 := hrange_card
       omega)
   intro v hv
@@ -121,7 +114,7 @@ theorem y7b_k_trans_BF (hH : F33Hyp s e) {k : G} (hk : k ∈ normIn L s.fr.B) (h
   intro u huB huF v hvB hvF
   obtain ⟨ju, hjuJ, fu, hfuF, hu_eq⟩ := y7b_B_eq_JF hH u huB
   obtain ⟨jv, hjvJ, fv, hfvF, hv_eq⟩ := y7b_B_eq_JF hH v hvB
-  have hVleF : cen s.fr.B ≤ s.fr.F := y54_V_le_F hH
+  have hVleF : cen s.fr.B ≤ s.fr.F := y5_V_le_F hH
   have hjuV : ju ∉ cen s.fr.B := fun hm => huF (hu_eq ▸ Subgroup.mul_mem _ (hVleF hm) hfuF)
   have hjvV : jv ∉ cen s.fr.B := fun hm => hvF (hv_eq ▸ Subgroup.mul_mem _ (hVleF hm) hfvF)
   have h3b : normIn L s.fr.B ≤ normIn L s.fr.F := hH.hLF.fact18.2.1.2.1

@@ -9,15 +9,6 @@ namespace CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V] [Finite V]
 
-theorem kq_le_kq_of_le216 {X G : Subgroup (MulAut V)} (h : G ≤ X) (k : ℕ) : kq X k ≤ kq G k := by
-  by_cases htop : kq G k = ⊤
-  · rw [htop]
-    exact le_top
-  · obtain ⟨a, ha⟩ := WithTop.ne_top_iff_exists.mp htop
-    obtain ⟨A, hA, hAk, hAa⟩ := (kq_eq_coe_iff.mp ha.symm).1
-    rw [← ha]
-    exact kq_le_iff.mpr ⟨A, ⟨hA.1.trans h, hA.2⟩, hAk, hAa.le⟩
-
 omit [Finite V] in
 theorem kRle_eq_of_le216 {X G : Subgroup (MulAut V)} (h : G ≤ X) (k : ℕ) (r : ℚ) :
     kRle G k r = {A | A ∈ kRle X k r ∧ A ≤ G} := by
@@ -36,7 +27,7 @@ theorem qhatOf_eq_of_le216 {X G : Subgroup (MulAut V)} {r : ℚ} (hr : qhatOf X 
     have : (r' : WithTop ℚ) = r := hr'.symm.trans hr
     exact_mod_cast this
   subst hrr
-  refine le_antisymm ?_ (hr ▸ kq_le_kq_of_le216 hG 3)
+  refine le_antisymm ?_ (hr ▸ kq_le_of_leE hG 3)
   exact kq_le_iff.mpr ⟨A, ⟨hAG, hA2.2⟩, hAk, hAr.le⟩
 
 theorem QhatStar_of_le216 {X G : Subgroup (MulAut V)} {r : ℚ} (hr : qhatOf X = (r : WithTop ℚ))
@@ -82,10 +73,6 @@ theorem Jhat_eq_of_gen216 {X G : Subgroup (MulAut V)} {r : ℚ} (hr : qhatOf X =
     rw [hset]
     exact ⟨hQ hA, hAG⟩
   exact le_Jhat hmem |>.trans (by rw [← hG])
-
-theorem le_of_mem_QhatStar216 {X A : Subgroup (MulAut V)} (hA : A ∈ QhatStar X) : A ≤ X := by
-  obtain ⟨r', -, -, ⟨⟨hA2, -⟩, -⟩, -⟩ := QhatStar_spec hA
-  exact hA2.le
 
 theorem ne_bot_of_mem_QhatStar216 {X A : Subgroup (MulAut V)} (hA : A ∈ QhatStar X) : A ≠ ⊥ := by
   obtain ⟨r', -, -, ⟨⟨hA2, -⟩, -⟩, -⟩ := QhatStar_spec hA

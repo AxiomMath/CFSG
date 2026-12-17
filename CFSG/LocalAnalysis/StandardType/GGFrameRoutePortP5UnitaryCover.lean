@@ -104,7 +104,7 @@ theorem exists_centerQuotEquiv_of_cover {L : Type*} [Group L]
 
 private lemma diagGL_mem_normalizer_largeEvenSUGroup {e : Fin d → Kˣ}
     (he : ∀ i, e i ^ (q + 1) = 1) :
-    TauCeti.diagGL e ∈ Subgroup.normalizer
+    Matrix.GeneralLinearGroup.diagonal e ∈ Subgroup.normalizer
       (LargeEvenSUGroup (Fin d) K q : Set (GL (Fin d) K)) := by
   rw [Subgroup.mem_normalizer_iff]
   intro g
@@ -114,12 +114,12 @@ private lemma diagGL_mem_normalizer_largeEvenSUGroup {e : Fin d → Kˣ}
   · intro hg
     have he' : ∀ i, (e⁻¹ : Fin d → Kˣ) i ^ (q + 1) = 1 := fun i => by
       rw [Pi.inv_apply, inv_pow, he i, inv_one]
-    have hDinv : TauCeti.diagGL (e⁻¹ : Fin d → Kˣ) = (TauCeti.diagGL e)⁻¹ :=
-      map_inv (TauCeti.diagGL) e
+    have hDinv : Matrix.GeneralLinearGroup.diagonal (e⁻¹ : Fin d → Kˣ) = (Matrix.GeneralLinearGroup.diagonal e)⁻¹ :=
+      map_inv (Matrix.GeneralLinearGroup.diagonal) e
     have h := diagGL_mul_mul_inv_mem_largeEvenSUGroup he' hg
     rw [hDinv] at h
-    have hg' : (TauCeti.diagGL e)⁻¹ * (TauCeti.diagGL e * g * (TauCeti.diagGL e)⁻¹) *
-        ((TauCeti.diagGL e)⁻¹)⁻¹ = g := by group
+    have hg' : (Matrix.GeneralLinearGroup.diagonal e)⁻¹ * (Matrix.GeneralLinearGroup.diagonal e * g * (Matrix.GeneralLinearGroup.diagonal e)⁻¹) *
+        ((Matrix.GeneralLinearGroup.diagonal e)⁻¹)⁻¹ = g := by group
     rwa [hg'] at h
 
 theorem exists_mulAut_of_diagConj {G : Type} [Group G] {L : Subgroup G}
@@ -128,21 +128,21 @@ theorem exists_mulAut_of_diagConj {G : Type} [Group G] {L : Subgroup G}
     (hθ : ∀ s, θ (QuotientGroup.mk (φ s)) = LargeEvenProjMk _ s)
     {e : Fin d → Kˣ} (he : ∀ i, e i ^ (q + 1) = 1) {b : G}
     (hb : ∀ s s' : ↥(LargeEvenSUGroup (Fin d) K q),
-      (s' : GL (Fin d) K) = TauCeti.diagGL e * s * (TauCeti.diagGL e)⁻¹ →
+      (s' : GL (Fin d) K) = Matrix.GeneralLinearGroup.diagonal e * s * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ →
         ((φ s' : ↥L) : G) = b⁻¹ * φ s * b) :
     ∃ ψ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K q)),
       LargeEvenInduces θ (fun l l' => (l' : G) = b⁻¹ * l * b) ψ ∧
         LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K q))
           (fun h h' => (h' : GL (Fin d) K) =
-            TauCeti.diagGL e * (h : GL (Fin d) K) * (TauCeti.diagGL e)⁻¹) ψ := by
+            Matrix.GeneralLinearGroup.diagonal e * (h : GL (Fin d) K) * (Matrix.GeneralLinearGroup.diagonal e)⁻¹) ψ := by
   let SU := LargeEvenSUGroup (Fin d) K q
-  let D : GL (Fin d) K := TauCeti.diagGL e
+  let D : GL (Fin d) K := Matrix.GeneralLinearGroup.diagonal e
   have hD : D ∈ Subgroup.normalizer (SU : Set (GL (Fin d) K)) := by
     simpa only [D, SU] using diagGL_mem_normalizer_largeEvenSUGroup (q := q) he
   let ψ : MulAut (LargeEvenProj SU) := TableB.projConj SU ⟨D, hD⟩
   have hgraph : LargeEvenGraphAut (LargeEvenProjMk SU)
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL e * (h : GL (Fin d) K) * (TauCeti.diagGL e)⁻¹) ψ := by
+        Matrix.GeneralLinearGroup.diagonal e * (h : GL (Fin d) K) * (Matrix.GeneralLinearGroup.diagonal e)⁻¹) ψ := by
     intro h h' hrel
     have hψ : ψ (LargeEvenProjMk SU h) =
         ((SU.normalizerMonoidHom ⟨D, hD⟩ h : SU) : LargeEvenProj SU) :=
@@ -159,7 +159,7 @@ theorem exists_mulAut_of_diagConj {G : Type} [Group G] {L : Subgroup G}
   let s' : ↥SU := ⟨D * s * D⁻¹, by
     simpa only [D] using diagGL_mul_mul_inv_mem_largeEvenSUGroup he s.2⟩
   have hrel : (s' : GL (Fin d) K) =
-      TauCeti.diagGL e * (s : GL (Fin d) K) * (TauCeti.diagGL e)⁻¹ := rfl
+      Matrix.GeneralLinearGroup.diagonal e * (s : GL (Fin d) K) * (Matrix.GeneralLinearGroup.diagonal e)⁻¹ := rfl
   have hs' : ((φ s' : ↥L) : G) = b⁻¹ * φ s * b := hb s s' hrel
   have hl' : φ s' = l' := Subtype.ext (by rw [hs', hl])
   rw [← hl', hθ s, hθ s']

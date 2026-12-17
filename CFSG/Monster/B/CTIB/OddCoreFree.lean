@@ -44,31 +44,24 @@ public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate1020
 public import Certificates.Certificate1022
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
 public import Certificates.Certificate3022
 public import Certificates.Certificate3023
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -76,7 +69,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -85,22 +77,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3124
@@ -131,22 +114,18 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -261,7 +240,7 @@ theorem oddCore_Eam :
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv).trans hc2
   have hs : IsSimpleGroup
       (commutator Eam ⧸ (Subgroup.zpowers cE').subgroupOf (commutator Eam)) :=
-    @MulEquiv.isSimpleGroup _ _ _ _ stdGroup_simple θ
+    @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Monster.B.E6.stdGroup_isSimpleGroup θ
   have hcq := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((Subgroup.zpowers cE').subgroupOf (commutator Eam))
   rw [hZ, hcard] at hcq
@@ -298,7 +277,7 @@ theorem oddCore_distThree
       Subgroup.centralizer {clabelS v, clabelS w}⁆ : Subgroup Shat).subgroupOf
         (Subgroup.centralizer {clabelS v * clabelS w})).Normal := hFn
   refine oddCore_eq_bot_of_quotient (k := 3) (hq8.trans (by norm_num)) ?_
-  have hFC := (commutator_self_le (Subgroup.centralizer ({clabelS v, clabelS w} : Set Shat))).trans
+  have hFC := (Subgroup.commutator_le_self (Subgroup.centralizer ({clabelS v, clabelS w} : Set Shat))).trans
     hRC
   exact oddCore_eq_bot_of_equiv (Subgroup.subgroupOfEquivOfLe hFC).symm
     (oddCore_eq_bot_of_isSimpleGroup hFs (hFc ▸ (by decide)))
@@ -308,7 +287,7 @@ theorem oddCore_rank2158
     CFSG.oddCore (Subgroup.centralizer {t}) = ⊥ := by
   have hw := exists_witness_pair ambientRootOrbitsHyp
   obtain ⟨v, u, hvu, hd⟩ := hw
-  have hΨ := centralizer_equiv_of_isConj
+  have hΨ := nonempty_centralizer_mulEquiv_of_isConj
     ((isConj_rs5_of_rank ht hr).trans isConj_rs6_mul_e2158.symm)
   obtain ⟨Ψ₁⟩ := hΨ
   have Ψ₂ : Subgroup.centralizer {rs 6 * e2158} ≃*

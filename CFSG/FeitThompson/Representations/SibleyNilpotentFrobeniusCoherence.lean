@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Local.NilpotentFrobeniusAbelianizationPrimePower
 import CFSG.FeitThompson.Representations.InductionIntegerIsometryTISupport
 import CFSG.FeitThompson.Representations.SibleyCentralLinearJoining
 import CFSG.FeitThompson.Local.SupportingFrobeniusComplementShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -22,12 +24,6 @@ open Subgroup NormalInducedFamily
 open scoped Pointwise
 
 variable {G : Type*} [Group G] [Fintype G] {L H E : Subgroup G} [Fintype ↥L]
-
-omit [Fintype G] [Fintype ↥L] in
-theorem subgroupOf_ne_bot (hHL : H ≤ L) (hHbot : H ≠ ⊥) : H.subgroupOf L ≠ ⊥ := by
-  intro h
-  rw [Subgroup.subgroupOf_eq_bot, disjoint_iff, inf_eq_left.2 hHL] at h
-  exact hHbot h
 
 omit [Fintype G] [Fintype ↥L] in
 theorem isTIWithNormalizer_sdiff (hHbot : H ≠ ⊥)
@@ -46,8 +42,8 @@ theorem indFam_subgroupOf_subset_Irr (hHL : H ≤ L) (hEL : E ≤ L)
     (hCfree : ∀ u ∈ E, u ≠ 1 → H ⊓ centralizer ({u} : Set G) = ⊥) :
     indFam (H.subgroupOf L) (nonprincipalIrr ↥(H.subgroupOf L)) ⊆ Irr ↥L :=
   have _ : (H.subgroupOf L).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hHL).2 hnormH
-  indFam_nonprincipalIrr_subset_Irr (subgroupOf_ne_bot hHL hHbot)
-    (SibleyPGroupCoherence.isComplement'_subgroupOf hHL hEL hnormH hsup hinf)
+  indFam_nonprincipalIrr_subset_Irr (subgroupOf_ne_bot_of_ne_bot hHL hHbot)
+    (isComplement'_subgroupOf hHL hEL hnormH hsup hinf)
     (free_subgroupOf hHL hCfree)
 
 omit [Fintype G] in
@@ -76,10 +72,10 @@ theorem isCoherent_indFam_nonprincipalIrr [Group.IsNilpotent ↥H]
   classical
   have hnormOf : (H.subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hHL).2 hnormH
-  have hHOfbot : H.subgroupOf L ≠ ⊥ := subgroupOf_ne_bot hHL hHbot
+  have hHOfbot : H.subgroupOf L ≠ ⊥ := subgroupOf_ne_bot_of_ne_bot hHL hHbot
   have hnil : Group.IsNilpotent ↥(H.subgroupOf L) :=
     (Group.isNilpotent_congr (Subgroup.subgroupOfEquivOfLe hHL)).2 ‹_›
-  have hcompl := SibleyPGroupCoherence.isComplement'_subgroupOf hHL hEL hnormH hsup hinf
+  have hcompl := isComplement'_subgroupOf hHL hEL hnormH hsup hinf
   have hmul : ((H.subgroupOf L : Subgroup ↥L) : Set ↥L) *
       ((E.subgroupOf L : Subgroup ↥L) : Set ↥L) = Set.univ := hcompl.mul_eq
   have hinfOf : H.subgroupOf L ⊓ E.subgroupOf L = ⊥ := disjoint_iff.1 hcompl.disjoint

@@ -4,6 +4,11 @@ public import CFSG.Certificates.Kernel.Misc.Ree2Log
 public import CFSG.Certificates.Kernel.Misc.ReeSound
 public import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.Data.Nat.Bitwise
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -86,19 +91,6 @@ theorem toF_negMP {n x : ℕ} (hn : n ≤ 16) (hx : GdB n x) :
   · rw [he]; exact F3P.valid_neg hx.1
   · rw [← toF_p, he]; exact hx.2.2
   · rw [← toF_n, he]; exact hx.2.1
-
-theorem blt_bit (v j : ℕ) :
-    Nat.blt (nat_lit 0) (Nat.land v (Nat.shiftLeft (nat_lit 1) j)) = v.testBit j := by
-  change Nat.blt 0 (v &&& (1 <<< j)) = _
-  rw [nblt, Nat.one_shiftLeft, Nat.and_two_pow]
-  cases v.testBit j <;> simp
-
-theorem lt_of_testBit_false {x m : ℕ} (h : x < 2 ^ (m + 1)) (hb : x.testBit m = false) :
-    x < 2 ^ m := by
-  refine Nat.lt_pow_two_of_testBit x fun i hi => ?_
-  rcases Nat.eq_or_lt_of_le hi with rfl | hi
-  · exact hb
-  · exact Nat.testBit_lt_two_pow (h.trans_le (Nat.pow_le_pow_right (by norm_num) hi))
 
 theorem bits_of_cf {a : F3P} (hv : a.Valid) {i : ℕ} (h : a.cf i = 0) :
     a.p.testBit i = false ∧ a.n.testBit i = false := by
@@ -330,7 +322,7 @@ theorem field_env {m F g dg q1 hf ET ZT D Fl G M15 ML nb : ℕ}
     (hroot : CFSG.KC.Misc.Ree.rootK m G M15 ML nb = true) :
     ∃ γ : GaloisField 3 m, LogEnv q1 hf ZT γ ∧ (∀ j, 1 ≤ j → j ≤ D → γ ^ j ≠ 1) ∧ D ≤ hf := by
   unfold headOK at hhead
-  simp only [bA] at hhead
+  simp only [band_true] at hhead
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩ := hhead
   have hm2 : 2 ≤ m := Nat.le_of_ble_eq_true h1
   have hm16 : m < 16 := by rw [Nat.blt_eq] at h2; exact h2
@@ -387,7 +379,7 @@ theorem field_env {m F g dg q1 hf ET ZT D Fl G M15 ML nb : ℕ}
   have hZ : ∀ d < q1, zech ZT d ≤ q1 ∧ 1 + γ ^ d = phi q1 γ (zech ZT d) := by
     intro d hd
     have hz := hzech d (Nat.zero_le _) (by omega)
-    rw [sB, sB, bIf_eq] at hz
+    rw [sB, sB, KS.ON.bIfE] at hz
     obtain ⟨g1, g2⟩ := hET d hd
     obtain ⟨g3, -⟩ := toF_addMP (by omega) hone g1
     have hv : F3P.ev ι r (toF (addMP 1 (etAt ET d))) = 1 + γ ^ d := by
@@ -398,7 +390,7 @@ theorem field_env {m F g dg q1 hf ET ZT D Fl G M15 ML nb : ℕ}
       rw [e2, toF_zero, F3P.ev_zero] at hv
       rw [e1, phi_q1, ← hv]
       exact ⟨le_rfl, rfl⟩
-    · rw [bA] at hz
+    · rw [band_true] at hz
       have e1 : zech ZT d < q1 := by rw [Nat.blt_eq] at hz; exact hz.1
       have e2 : etAt ET (zech ZT d) = addMP 1 (etAt ET d) := Nat.eq_of_beq_eq_true hz.2
       refine ⟨e1.le, ?_⟩
@@ -408,7 +400,7 @@ theorem field_env {m F g dg q1 hf ET ZT D Fl G M15 ML nb : ℕ}
   refine ⟨γ, E, fun j hj1 hj2 => ?_, hD⟩
   rw [allFrom_iff] at h14
   have hj := h14 j hj1 (by omega)
-  rw [bNot] at hj
+  rw [bNot_true] at hj
   have hne : zech ZT ((j + hf) % q1) ≠ q1 := Nat.ne_of_beq_eq_false hj
   have hlt : (j + hf) % q1 < q1 := Nat.mod_lt _ hq0
   have h1 := E.zech_eq _ hlt

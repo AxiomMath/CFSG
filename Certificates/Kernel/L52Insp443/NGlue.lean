@@ -23,9 +23,9 @@ theorem gsB : mcode ((glB : G) : Mat) = D.gs.getD 1 0 := by decide +kernel
 
 theorem gis_code {i : ℕ} (hi : i < 2) {x : G} (hx : mcode (x : Mat) = D.gs.getD i 0) :
     mcode ((x⁻¹ : G) : Mat) = D.gis.getD i 0 := by
-  obtain ⟨g1, g2⟩ := and2 ch725109g0
-  obtain ⟨g2, g3⟩ := and2 g2
-  obtain ⟨g3, g4⟩ := and2 g3
+  obtain ⟨g1, g2⟩ := CFSG.KS.Mat3.andB_true3 ch725109g0
+  obtain ⟨g2, g3⟩ := CFSG.KS.Mat3.andB_true3 g2
+  obtain ⟨g3, g4⟩ := CFSG.KS.Mat3.andB_true3 g3
   have hl : D.gis.length = 2 := Nat.eq_of_beq_eq_true g2
   have hil : i < D.gis.length := by rw [hl]; exact hi
   have hu : unitK (D.gis.getD i 0) = true := by
@@ -33,12 +33,12 @@ theorem gis_code {i : ℕ} (hi : i < 2) {x : G} (hx : mcode (x : Mat) = D.gs.get
       (by rw [List.getD_eq_getElem _ _ hil]; exact List.getElem_mem hil)
     exact this
   have hx' := ch725109x0
-  obtain ⟨-, r⟩ := and2 hx'
-  obtain ⟨-, r⟩ := and2 r
-  obtain ⟨-, r⟩ := and2 r
-  obtain ⟨-, r⟩ := and2 r
-  obtain ⟨-, r⟩ := and2 r
-  obtain ⟨-, r⟩ := and2 r
+  obtain ⟨-, r⟩ := CFSG.KS.Mat3.andB_true3 hx'
+  obtain ⟨-, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨-, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨-, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨-, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨-, r⟩ := CFSG.KS.Mat3.andB_true3 r
   have hm := Nat.eq_of_beq_eq_true ((allK_iff _ _).mp r i (List.mem_range.mpr hi))
   have e : x * gD (D.gis.getD i 0) = 1 := by
     apply kG_inj
@@ -47,18 +47,18 @@ theorem gis_code {i : ℕ} (hi : i < 2) {x : G} (hx : mcode (x : Mat) = D.gs.get
   rw [← eq_inv_of_mul_eq_one_right e, mcode_gD hu]
 
 theorem zS_eq {z : ℕ} (hz : ch725109z z = true) : D.zS.getD z [] = spanK (D.zB.getD z []) :=
-  ((listBeq_iff _ _).mp (and2 hz).1).symm
+  ((listBeq_iff _ _).mp (CFSG.KS.Mat3.andB_true3 hz).1).symm
 
 theorem cl_facts {bs S : List ℕ} (h : clK bs S = true) :
     (∀ b ∈ bs, ∀ s ∈ S, mmulK b s ∈ S) ∧ ∀ b ∈ bs, mmulK b b = idK := by
   refine ⟨fun b hb s hs => ?_, fun b hb => ?_⟩
-  · obtain ⟨-, h2⟩ := and2 ((allK_iff _ _).mp h b hb)
+  · obtain ⟨-, h2⟩ := CFSG.KS.Mat3.andB_true3 ((allK_iff _ _).mp h b hb)
     exact (memK_iff _ _).mp ((allK_iff _ _).mp h2 s hs)
-  · exact Nat.eq_of_beq_eq_true (and2 ((allK_iff _ _).mp h b hb)).1
+  · exact Nat.eq_of_beq_eq_true (CFSG.KS.Mat3.andB_true3 ((allK_iff _ _).mp h b hb)).1
 
 theorem recU {L : List Rec} (h : recUnits L = true) :
     ∀ r ∈ L, unitK r.2.1 = true ∧ unitK r.2.2.1 = true := fun r hr =>
-  and2 ((allK_iff _ _).mp h r hr)
+  CFSG.KS.Mat3.andB_true3 ((allK_iff _ _).mp h r hr)
 
 theorem normZ_of {z : ℕ} (ho : ch725109o z = true)
     (he : ch725109e z = true) (hz : ch725109z z = true) (ht : ch725109t z = true)

@@ -18,7 +18,7 @@ theorem conc_of_not_linear {F : Subgroup (MulAut (CFSG.Open.StatedSL 3 K64))}
   set ψ : MulAut (CFSG.Open.StatedSL 3 K64) := (slConjSL K64 H)⁻¹ with hψ
   refine conc_of_conj ψ F ?_
   have hF1 : CFSG.Open.IsElemAbelian 3 (F.map (MulAut.conj ψ).toMonoidHom) :=
-    CFSG.RankThree.PartTwo.Sec4.isElemAbelian_map _ hF
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF
   have hf : slFieldSL K64 σ4 ∈ F.map (MulAut.conj ψ).toMonoidHom := by
     refine ⟨_, hH, ?_⟩
     simp [hψ, mul_assoc]
@@ -26,7 +26,7 @@ theorem conc_of_not_linear {F : Subgroup (MulAut (CFSG.Open.StatedSL 3 K64))}
   refine conc_of_fixedSub _ hF1 hf (fun F₀ hF₀ => ?_)
   refine conc_of_conc_map e.symm F₀ ?_
   exact ks1012AutHyp_sl34 (K := F4) card_F4_eq _
-    (CFSG.RankThree.PartTwo.Sec4.isElemAbelian_map _ hF₀)
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF₀)
 
 end CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp
 

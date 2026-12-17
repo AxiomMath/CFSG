@@ -84,7 +84,7 @@ theorem q14_cent_Qbar_t_F (h : L41GPh10 t L S x₁ x₂ lam rho) :
     have hcinv : ⁅q, t⁆⁻¹ = ⁅q, t⁆ := inv_eq_of_mul_eq_one_right hc2
     have huu : (q * t * q⁻¹) * (q * t * q⁻¹) = 1 := by
       calc (q * t * q⁻¹) * (q * t * q⁻¹) = q * (t * t) * q⁻¹ := by group
-        _ = 1 := by rw [t_mul_self h.hyp]; group
+        _ = 1 := by rw [S4B.p12a_hyp_t_sq h.hyp]; group
     have hctt : (⁅q, t⁆ * t) * (⁅q, t⁆ * t) = 1 := by
       rw [← hu]
       exact huu

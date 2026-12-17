@@ -16,7 +16,7 @@ open scoped MatrixGroups
 theorem center_projectiveSL_eq_bot' {m : ℕ} (hm : 2 ≤ m) (K : Type) [Field K] :
     Subgroup.center (LinearFlag.projectiveSL (m + 1) K) = ⊥ := by
   have : Group.IsPerfect (SL(m + 1, K)) := (SpecialLinear.isQuasisimple m K hm).1
-  have hc := ComponentClassification.Quasisimple.center_comap_of_central_kernel
+  have hc := comap_center_eq_center
     (LinearFlag.proj (m + 1) K) (LinearFlag.proj_surjective _ _)
     (by rw [LinearFlag.ker_proj, LinearFlag.scalars_eq_center])
   rw [eq_bot_iff]
@@ -105,7 +105,7 @@ theorem exists_pairSpan_projectiveSL_of_frame
       Matrix.add_mul, Matrix.mul_one, hYYi, Matrix.mul_smul, Matrix.smul_mul]
   have hxU : ∀ d, ΨM (r d) ∈ rootSubgroup τ K β₀ := by
     intro d
-    rw [← map_subtype_rootGroup _ hβ₀]
+    rw [← StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ hβ₀]
     refine ⟨Ψ (r d), hy ⟨_, ⟨Matrix.SpecialLinearGroup.transvection hij d, ?_, rfl⟩, rfl⟩, rfl⟩
     exact SpecialLinear.transvection_mem_rootSubgroup hij d
   have hsup : ∀ d, ∃ c, θ ⟨rootSL2 τ K β₀ (uSL c), rootSL2_uSL_mem_pairSpan hβS c⟩ =

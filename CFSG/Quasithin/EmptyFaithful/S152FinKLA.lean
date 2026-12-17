@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152FinKLB
 public import CFSG.Quasithin.EmptyFaithful.S152FinNat
 public import CFSG.Quasithin.EmptyFaithful.S152FinShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,15 +15,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 variable {G : Type} [Group G]
 
 namespace S152Fin
-
-theorem le_normalizer_of_conj {F K : Subgroup G} (h : ∀ f ∈ F, ∀ x ∈ K, f * x * f⁻¹ ∈ K) :
-    F ≤ Subgroup.normalizer (K : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have := h g⁻¹ (F.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 @[expose] def fixOne (x : G) (L N : Subgroup G) (hab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a)
     (hLN : L ≤ N) : Subgroup G where
@@ -63,15 +56,15 @@ theorem relIndex_cSecIn_le_two [Finite G] {X L X₁ : Subgroup G}
     (hXX₁ : ∀ x ∈ X, ∀ n ∈ X₁, x * n * x⁻¹ ∈ X₁) :
     (cSecIn X L X₁).relIndex X ≤ 2 := by
   have hab : ∀ a ∈ X₁, ∀ b ∈ X₁, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hX₁ ha hb
+    StandardType.a8nr_comm_of_mem hX₁ ha hb
   have hsq : ∀ n ∈ X₁, n * n = 1 := fun n hn => by
     have := F7.isElemAbelian_pow_eq_one hX₁ hn
     rwa [sq] at this
   have hXsq : ∀ x ∈ X, x * x = 1 := fun x hx => by
     have := F7.isElemAbelian_pow_eq_one hX hx
     rwa [sq] at this
-  have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy => F7.isElemAbelian_comm hX hx hy
-  have hXN : X ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_conj hXL
+  have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hX hx hy
+  have hXN : X ≤ Subgroup.normalizer (L : Set G) := CFSG.le_normalizer_of_conj hXL
   have hXinv : ∀ x ∈ X, ∀ l ∈ L, x⁻¹ * l * x ∈ L := fun x hx l hl => by
     simpa using hXL x⁻¹ (X.inv_mem hx) l hl
   have hmemA : ∀ x ∈ X, x ∈ cSecIn X L X₁ ↔ ∀ n ∈ X₁, x * n * x⁻¹ * n⁻¹ ∈ L := fun x hx =>
@@ -211,10 +204,10 @@ theorem exists_nontrivial_action [Finite G] {H U L N X Y Y' : Subgroup G} (hU : 
   have hNU : N ≤ U := hs.1.1
   have hLL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_isNormalIn hs.2.1
   have hYU : Y ≤ U := hYN.trans hNU
-  have hKL := relIndex_cSecIn_le_two hXab (F7.isElemAbelian_mono hU hYU) hLY h4
+  have hKL := relIndex_cSecIn_le_two hXab (RankThree.PartTwo.Sec5.isElemAbelian_of_le hU hYU) hLY h4
     (fun x hx l hl => (Subgroup.mem_normalizer_iff.mp (hLL (hXH hx)) l).mp hl) hXY
   have hab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hU (hNU ha) (hNU hb)
+    StandardType.a8nr_comm_of_mem hU (hNU ha) (hNU hb)
   have hLN : L ≤ N := hs.2.2.1.le
   have hY'N : Y' ≤ N := le_sup_right.trans hYY'.le
   have hAQ : cSecIn X L Y ≤ pCoreOf 2 H := by
@@ -274,10 +267,10 @@ theorem four_le_relIndex_of_two_lt
     exact X₂.mul_mem (hLX₂ h) hx
   have hBN₁ : B ≤ Subgroup.normalizer (X₁ : Set G) := by
     calc B = F₁ ⊔ F₂ := hFFB.symm
-      _ ≤ _ := sup_le (le_normalizer_of_conj hF₁X₁) (le_normalizer_of_conj hF₂X₁')
+      _ ≤ _ := sup_le (CFSG.le_normalizer_of_conj hF₁X₁) (CFSG.le_normalizer_of_conj hF₂X₁')
   have hBN₂ : B ≤ Subgroup.normalizer (X₂ : Set G) := by
     calc B = F₁ ⊔ F₂ := hFFB.symm
-      _ ≤ _ := sup_le (le_normalizer_of_conj hF₁X₂') (le_normalizer_of_conj hF₂X₂)
+      _ ≤ _ := sup_le (CFSG.le_normalizer_of_conj hF₁X₂') (CFSG.le_normalizer_of_conj hF₂X₂)
   have hBX₁ : ∀ b ∈ B, ∀ x ∈ X₁, b * x * b⁻¹ ∈ X₁ := fun b hb x hx =>
     (Subgroup.mem_normalizer_iff.mp (hBN₁ hb) x).mp hx
   have hBX₂ : ∀ b ∈ B, ∀ x ∈ X₂, b * x * b⁻¹ ∈ X₂ := fun b hb x hx =>
@@ -323,8 +316,8 @@ theorem four_le_relIndex_of_two_lt
     obtain ⟨x₂, hx₂, n₂, hn₂X, hc₂⟩ := exists_nontrivial_action hU hs hK hXH hXab hX hX₁N
       hX₁₂N hLX₁ h4₁ hXX₁
     have hab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := fun a ha b hb =>
-      F7.isElemAbelian_comm hU (hNU ha) (hNU hb)
-    have hN2 : IsPGroup 2 N := (F7.isPGroup_of_isElemAbelian hU).to_le hNU
+      StandardType.a8nr_comm_of_mem hU (hNU ha) (hNU hb)
+    have hN2 : IsPGroup 2 N := (G92.isPGroup_two_of_elem hU).to_le hNU
     have hFdef : fixU H U L N X hU hs = fixMod X L N hab hLN := rfl
     rw [hFdef]
     have h₃ : n₁ ∉ fixMod X L N hab hLN := fun h => hc₁ (h.2 x₁ hx₁)

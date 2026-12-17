@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNineF
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36W
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_four_in_fiveClosure (S : Sig36 X t J n e E D) {M : Subgroup X}
     (hsH : s ∈ normalizer (Sol78.signalizerCompletion E E : Set X))
     (hs2 : IsPGroup 2 (zpowers s)) (hzH : z ∈ normalizer (Sol78.signalizerCompletion E E : Set X))
     (hz2 : z * z = 1) (hzK : z ∈ UnbalancedLayer.coreActionKernel M) (hsz : s * z = z * s)
-    (h5 : 5 ≤ n - (ρ ⟨s, hHN hsH⟩).support.card) :
+    (h5 : 5 ≤ n - (ρ ⟨s, hHN hsH⟩).supportFinset.card) :
     ∃ e₁ e₂ : X, e₁ ∈ fiveClosure M s z ∧ e₂ ∈ fiveClosure M s z ∧ e₁ * e₁ = 1 ∧
       e₂ * e₂ = 1 ∧ e₁ * e₂ = e₂ * e₁ ∧ ∀ y : X, y ∈ centralizer ({e₁} : Set X) →
         y ∈ centralizer ({e₂} : Set X) →
@@ -34,7 +35,7 @@ theorem exists_four_in_fiveClosure (S : Sig36 X t J n e E D) {M : Subgroup X}
   have hn9 := S.nine_le
   set H := normalizer (Sol78.signalizerCompletion E E : Set X) with hHdef
   set σ := ρ ⟨s, hHN hsH⟩ with hσdef
-  have hfix : 4 ≤ σ.supportᶜ.card := by
+  have hfix : 4 ≤ σ.supportFinsetᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin]
     omega
   obtain ⟨D', hD'sub, hD'⟩ := Finset.exists_subset_card_eq hfix
@@ -48,7 +49,7 @@ theorem exists_four_in_fiveClosure (S : Sig36 X t J n e E D) {M : Subgroup X}
     have h1 := (alternatingGroup.mem_range_ofSubtype_iff D' (alternatingGroup.ofSubtype D' τ)).mp
       ⟨τ, rfl⟩
     by_contra hc
-    exact hω (h1 (Equiv.Perm.mem_support.mpr hc))
+    exact hω (h1 (Equiv.Perm.mem_supportFinset_iff.mpr hc))
   have hinj : Function.Injective
       ((alternatingGroup.ofSubtype D').comp ψ.symm.toMonoidHom) :=
     alternatingGroup.ofSubtype_injective.comp ψ.symm.injective
@@ -66,7 +67,7 @@ theorem exists_four_in_fiveClosure (S : Sig36 X t J n e E D) {M : Subgroup X}
     intro ω hω
     have h1 : ω ∈ D' := by
       by_contra h
-      exact (Equiv.Perm.mem_support.mp hω) (hVsupp v hv ω h)
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hω) (hVsupp v hv ω h)
     exact hD'sub h1
   set V' : Subgroup (Perm (Fin n)) := V.map (alternatingGroup (Fin n)).subtype with hV'def
   have hV'4 : Nat.card V' = 4 := by
@@ -190,7 +191,7 @@ theorem exists_four_in_fiveClosure (S : Sig36 X t J n e E D) {M : Subgroup X}
       exact mem_normalizer_iff.mp hg _
     have h2 := mul_mem (mul_mem (inv_mem (hMH hmM)) (hNE h1)) (hMH hmM)
     rwa [show m⁻¹ * (m * g * m⁻¹) * m = g by group] at h2
-  have hKl : IsKleinFour ↥E' := isKleinFour_of_card hE'4 (fun x => Subtype.ext (hE'sq x x.2))
+  have hKl : IsKleinFour ↥E' := isKleinFour_of_card_four' hE'4 (fun x => Subtype.ext (hE'sq x x.2))
   have : Nontrivial ↥E' := Finite.one_lt_card_iff_nontrivial.mp (by rw [hE'4]; norm_num)
   have := Fintype.ofFinite ↥E'
   obtain ⟨x₁, hx₁⟩ := exists_ne (1 : ↥E')

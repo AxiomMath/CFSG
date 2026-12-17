@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanQ2Act
 public import CFSG.ClassicalInvolution.Phan.PhanP15Dict
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -42,15 +43,15 @@ theorem exists_rot_of_mem_parab (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p
     {g : spinGroup (quadPlus 4 (GaloisField p e))} (hg : g ∈ parab M.S {1, 2, 3}) :
     ∃ (s t : GaloisField p e) (hst : s ^ 2 + t ^ 2 / M.ε = 1),
       g • z0 M.ε = (z0 M.ε).rot M.hε s t hst :=
-  exists_rot_of_stabJ (two_ne_zero_gf hp2 e)
-    (parab_le_stabJ (StdModel.card_K hq) M.good M.spec (two_ne_zero_gf hp2 e)
-      (two_ne_zero_gf hp2 (2 * e)) hg)
+  exists_rot_of_stabJ (two_ne_zero_galoisField_td4 hp2 e)
+    (parab_le_stabJ (card_K hq) M.good M.spec (two_ne_zero_galoisField_td4 hp2 e)
+      (two_ne_zero_galoisField_td4 hp2 (2 * e)) hg)
 
 theorem mem_parab_of_rot (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     {g : spinGroup (quadPlus 4 (GaloisField p e))} {s t : GaloisField p e}
     {hst : s ^ 2 + t ^ 2 / M.ε = 1} (h : g • z0 M.ε = (z0 M.ε).rot M.hε s t hst) :
     g ∈ parab M.S {1, 2, 3} :=
-  stabJ_le_parab M hp2 hq (mem_stabJ_of_rot (two_ne_zero_gf hp2 e) M.hε h)
+  stabJ_le_parab M hp2 hq (mem_stabJ_of_rot (two_ne_zero_galoisField_td4 hp2 e) M.hε h)
 
 end Parab
 

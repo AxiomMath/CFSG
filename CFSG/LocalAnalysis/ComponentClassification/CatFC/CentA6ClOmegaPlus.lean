@@ -81,10 +81,10 @@ theorem oddA6Shape_POmegaPlus
   apply oddA6Shape_of_concrete
   intro S _ _ n p f hp hp2 hadm hm
   have hC : StatedClassicalModel S .POmegaPlus n p f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaPlus
-    (Or.inr (Or.inl rfl)) (EvenOrthSelector.statedModel_of_lieModel (by decide) hm) K hK e
+    (Or.inr (Or.inl rfl)) (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm) K hK e
   let ψ := coordinatePlusWitnessEquiv K e
   refine ⟨matrixProjectiveDerived (coordinateQuadPlus n K), inferInstance,
     Finite.of_equiv S ψ.toEquiv, ψ, ?_⟩

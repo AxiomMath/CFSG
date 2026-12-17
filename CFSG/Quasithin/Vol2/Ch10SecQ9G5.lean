@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecB6Prep
 public import CFSG.Quasithin.Vol2.Ch10SecB6Lt
 public import CFSG.Quasithin.Vol2.Ch10SecB6Rank
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G3
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -102,9 +103,9 @@ theorem false_of_lt (hF2 : SecB.Fact10_2_6Rank)
     omega
   have hQ := Vol2Native.sqtkHypCat_quotient_of_pCoreOf_ne_bot hK hH2
   obtain ⟨L', hL'c, -, huniq, hcases⟩ := SecB.a312Refined_of_facts hList hSL2 h36 h37 h39 hQ _
-    (SecB.isSylowTwoOf_modO2Image c.sylow) _ (modO2Image_mem_lFamily c.sylow hXH hXfam)
+    (P134.sylow_bar c.sylow) _ (modO2Image_mem_lFamily c.sylow hXH hXfam)
   obtain rfl : modO2Image H K = L' :=
-    huniq _ (modO2Image_mem_cComp hKc) (SecB.modO2Image_mono' hXK.le)
+    huniq _ (modO2Image_mem_cComp hKc) (L32A.modO2Image_mono hXK.le)
   rcases hcases with heq | ⟨hq, hcase⟩ | ⟨hnq, hnonq⟩
   · exact SecB.modO2Image_ne c.sylow hXfam hKc hXK heq
   ·
@@ -141,7 +142,7 @@ theorem false_main (hF1 : SecB.Fact10_2_6Pair)
   have hyp := c.hyp
   have := hyp.fsu.simple
   have hK : LocalSQTK G := (qtkeCore_of_cat hyp.fsu.nonabelian hyp.fsu.qtke).1
-  obtain ⟨t, ht, htn⟩ := IsConcreteLE.not_le_iff_exists.mp hyp.not_normal
+  obtain ⟨t, ht, htn⟩ := not_le_iff_exists_mem_notMem.mp hyp.not_normal
   have hL0H := c.fsuL0_le
   obtain ⟨hc₁, hn₁, hle₁, -⟩ := SecB.li_data h37 h38 hyp ht (X := L) (Or.inl rfl)
   obtain ⟨hc₂, hn₂, hle₂, -⟩ :=

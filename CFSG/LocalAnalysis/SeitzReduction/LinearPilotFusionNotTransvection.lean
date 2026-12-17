@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionNotTransvectionCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,7 +21,7 @@ theorem conj_not_mem_perfect (hset : StandardSetting G L) (hOut : Group.IsSolvab
     {P : Subgroup G} (hP : ⁅P, P⁆ = P) (hPL : P ≤ L)
     (hPw : P ≤ centralizer ({g⁻¹ * t * g} : Set G)) : g⁻¹ * t * g ∉ P := by
   intro hwP
-  have hPt : P ≤ centralizer ({t} : Set G) := hPL.trans (le_centralizer_of_mem_centralizer htC)
+  have hPt : P ≤ centralizer ({t} : Set G) := hPL.trans (le_centralizer_singleton_of_mem htC)
   obtain ⟨l, hl, hlw⟩ := (std_perfect_le_inf_conjugate hset hOut htC ht g hP hPt hPw hwP).2
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at hlw
   have htl : t = l := by

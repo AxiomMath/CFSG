@@ -29,12 +29,15 @@ import CFSG.RankThree.PartOne.N143.SectionRankBound
 import CFSG.RankThree.PartOne.N143.SectionRankProof
 import CFSG.RankThree.PartOne.N143.SectionRankSplit
 import CFSG.RankThree.PartTwo.Sec19.Item194Used
-import Certificates.Certificate19800
 import Certificates.Certificate9591
 import Certificates.Certificate9594
 import Certificates.Certificate9595
 import Certificates.Certificate9597
 import Certificates.Certificate9602
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -346,22 +349,6 @@ private theorem glue5aAux_units_trichotomy (hK : Nat.card K = 4) {ζ : Kˣ}
   have hx : x ∈ ({1, ζ, ζ ^ 2} : Finset Kˣ) := by rw [hset]; exact Finset.mem_univ x
   simpa using hx
 
-private theorem glue5aAux_exists_third (i j : Fin 7) : ∃ m : Fin 7, m ≠ i ∧ m ≠ j := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset (Fin 7)) ⊆ ({i, j} : Finset (Fin 7)) := by
-    intro k _
-    by_cases hk : k = i
-    · rw [hk]; exact Finset.mem_insert_self i {j}
-    · have hkj : k = j := hcon k hk
-      rw [hkj]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self j)
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h2 : ({i, j} : Finset (Fin 7)).card ≤ 2 := by
-    have := Finset.card_insert_le i ({j} : Finset (Fin 7))
-    simpa using this
-  omega
-
 theorem eq_one_of_two_pow_fix_suSevenDiag (hK : Nat.card K = 4)
     (γ : MulAut (StatedProj (StatedSU 7 (2 ^ 1) K))) {k : ℕ} (hγ : γ ^ 2 ^ k = 1)
     (hfix : ∀ d ∈ suSevenDiag K, γ (QuotientGroup.mk d) = QuotientGroup.mk d) : γ = 1 := by
@@ -619,30 +606,6 @@ theorem eq_one_of_two_pow_fix_suSevenDiag (hK : Nat.card K = 4)
 
 end UnitarySevenTorus
 
-private theorem glue5aAux_le_normalizer {Γ : Type} [Group Γ] {P Q : Subgroup Γ}
-    (h : ∀ x ∈ P, ∀ y ∈ Q, x * y * x⁻¹ ∈ Q) : P ≤ Subgroup.normalizer (Q : Set Γ) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact h x hx y
-  · intro hy
-    have h1 := h x⁻¹ (P.inv_mem hx) (x * y * x⁻¹) hy
-    have h2 : x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y := by group
-    rwa [h2] at h1
-
-private theorem glue5aAux_mulAut_congr_conj {M N : Type} [Group M] [Group N] (e : M ≃* N)
-    (a : M) : MulAut.congr e (MulAut.conj a) = MulAut.conj (e a) := by
-  ext y
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.conj_apply]
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-private theorem glue5aAux_conj_apply_mul {M : Type} [Group M] (t : MulAut M) (d : M) :
-    MulAut.conj (t d) = t * MulAut.conj d * t⁻¹ := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.inv_apply, MulAut.conj_apply]
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem le_centralizer_of_unitarySeven {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
     {G : Type} [Group G] [Finite G] {L E T : Subgroup G}
     (φ : ↥L ≃* StatedProj (StatedSU 7 (2 ^ 1) K)) (hEL : E ≤ L) (hE : IsElemAbelian 3 E)
@@ -667,9 +630,9 @@ theorem le_centralizer_of_unitarySeven {K : Type} [Field K] [Finite K] (hK : Nat
   let ι : X →* U := πe.symm.toMonoidHom
   have hι : ∀ x : X, ι x = πe.symm x := fun x => rfl
   have hZX : Subgroup.center X = ⊥ :=
-    CFSG.Sporadic.HeldB.center_eq_bot_of_mulEquiv πe.symm (center_statedSU_seven_eq_bot hK)
+    GorensteinWalter.center_eq_bot_of_mulEquiv πe.symm (center_statedSU_seven_eq_bot hK)
   have hconjinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.Sporadic.HeldB.conj_injective_of_center hZX
+    CFSG.conj_injective_of_center_bot hZX
   let E_U : Subgroup U := ((E.subgroupOf L).map φ.toMonoidHom).map πe.symm.toMonoidHom
   have hEU : IsElemAbelian 3 E_U :=
     ((hE.subgroupOf L).map φ.toMonoidHom).map πe.symm.toMonoidHom
@@ -717,7 +680,7 @@ theorem le_centralizer_of_unitarySeven {K : Type} [Field K] [Finite K] (hK : Nat
         rfl
       have hxd' : φ' x = d := hxd
       rw [show ρ ⟨(x : G), hxN⟩ = MulAut.congr φ' (c ⟨(x : G), hxN⟩) from rfl, hc,
-        glue5aAux_mulAut_congr_conj, hxd']
+        congr_conj', hxd']
     obtain ⟨t₀, ht₀, rfl⟩ := Subgroup.mem_map.mp ht
     have hmem : ⟨(x : G), hxN⟩ * t₀ * ⟨(x : G), hxN⟩⁻¹ ∈ T.subgroupOf N := by
       rw [Subgroup.mem_subgroupOf]
@@ -747,7 +710,7 @@ theorem le_centralizer_of_unitarySeven {K : Type} [Field K] [Finite K] (hK : Nat
   have hS : IsPGroup 2 ↥(SX.map πe.symm.toMonoidHom) := hSX2.map πe.symm.toMonoidHom
   have hNs : suSevenDiag K ≤ Subgroup.normalizer
       (↑(SX.map πe.symm.toMonoidHom) : Set U) := by
-    refine glue5aAux_le_normalizer ?_
+    refine le_normalizer_of_conj ?_
     intro d hd y hy
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
     have hdD : πe d ∈ D := Subgroup.mem_map.mpr ⟨d, hd, rfl⟩
@@ -769,7 +732,7 @@ theorem le_centralizer_of_unitarySeven {K : Type} [Field K] [Finite K] (hK : Nat
       T'.mul_mem h1 (T'.inv_mem ht)
     have h3 : MulAut.conj d * t * (MulAut.conj d)⁻¹ * t⁻¹ =
         MulAut.conj (d * (t d)⁻¹) := by
-      rw [map_mul, map_inv, glue5aAux_conj_apply_mul]
+      rw [map_mul, map_inv, conj_apply_mulAut]
       group
     rw [h3] at h2
     have h4 : d * (t d)⁻¹ ∈ SX := h2

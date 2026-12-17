@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKGGE6Form
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviHom
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotEndFieldEvenAut
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -159,7 +160,7 @@ theorem e6_fix_theta {F : Type} [Field F] [Finite F] [CharP F 2]
     have h3 := hXinj _ _ h1
     rw [mul_one] at h3
     exact h3
-  have hμ1 : (μ : F) = 1 := eq_one_of_mul_self_eq_one_of_two_eq_zero h2 hμμ
+  have hμ1 : (μ : F) = 1 := eq_one_of_mul_self_eq_one_char_two h2 hμμ
   rw [hμ c, hμ1, one_mul]
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKGG

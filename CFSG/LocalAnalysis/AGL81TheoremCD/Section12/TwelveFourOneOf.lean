@@ -6,29 +6,16 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TenThreeThreeTwelveCtx
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineTwelveKerHolds
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.O812sixFi22
-public import Certificates.Certificate2124
-public import Certificates.Certificate2126
 public import Certificates.Certificate8126
 public import Certificates.Certificate17633
 public import Certificates.Certificate19830
-public import Certificates.Certificate19831
-public import Certificates.Certificate19840
-public import Certificates.Certificate19842
-public import Certificates.Certificate19843
 public import Certificates.Certificate19850
-public import Certificates.Certificate19851
-public import Certificates.Certificate19852
-public import Certificates.Certificate31072
-public import Certificates.Certificate465005
 public import Certificates.Certificate753501
 public import Certificates.Certificate753502
 public import Certificates.Certificate753503
 public import Certificates.Certificate753504
 public import Certificates.Certificate753505
-public import Certificates.Certificate753506
-public import Certificates.Certificate753521
 public import Certificates.Certificate753522
-public import Certificates.Certificate1322001
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourOneAssembly
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourBlockFactsOf
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourJLeXSpor
@@ -80,8 +67,11 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.Assembly
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankCases
 import CFSG.Quasithin.Background.C126Split2
 import CFSG.RankThree.PartOne.S11c.Sec66E6
-import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211
+public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Gen
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTitsData
+public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.LineTwo
+public import Certificates.Kernel.MaxD2.HSU35.Glue
 
 public section
 
@@ -113,7 +103,7 @@ theorem twelveFourOne_of_twelveCtx_of_threeNine (h39 : ThreeNine) (h : TwelveCtx
     (kFactOddAutParabolicFixPrime_of_general kFactOddAutParabolicFix_holds)
     CFSG.LocalAnalysis.RankThreeTheoremC.kFactOutCyclic_holds
     (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20x_lieOddRankChev
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement)
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement)
     h hsyl (fun L hL => twelveFourBlockFacts_of_twelveCtx h1 h2 h25 h93 hN1 h hL)
     (fun L hL hM3 b hb hbL hbo hbJ => tenThreeThree_of_twelveCtx h hM3 hL hb hbL hbo hbJ)
     (fun d hdat hs L hL => jOne_le_xSub_of_caseSpor h hdat hs hL)

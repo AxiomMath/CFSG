@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.FrameJMain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelFuseSyl
+import Certificates.Kernel.Fi22Flag.Sound
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_conj_frame :
   obtain ⟨S, hES⟩ := hE.exists_le_sylow
   have hSi : ∀ i : Fin 23, piC (fjQ i) ∈ (S : Subgroup CFSG.Sporadic.Fi22.J) := fun i =>
     hES ⟨eVec i, fjProj_eVec i⟩
-  obtain ⟨g, hg⟩ := exists_conj_into_slvl S
+  obtain ⟨g, hg⟩ := CertificateChecks.KernelFi22Flag.exists_conj_into_slvl S
   have hD : ∀ i : {i : Fin 23 // i ≠ 0}, piC (fjQ i.1) ∈ CFSG.Sporadic.Fi22.D := fun i => by
     rw [fjQ_eq_ofStar i.2]
     exact piC_ofStar_mem_D _

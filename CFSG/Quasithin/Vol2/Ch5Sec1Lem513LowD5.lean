@@ -1,32 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5ModulesFFA5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Quasithin Equiv
-
-theorem eq_alternatingGroup_of_card_sixty {P : Subgroup (Perm (Fin 5))} (hP : Nat.card P = 60) :
-    P = alternatingGroup (Fin 5) := by
-  have h120 : Nat.card (Perm (Fin 5)) = 120 := by rw [Nat.card_perm, Nat.card_fin]; decide
-  have hidx : P.index = 2 := by
-    have h1 := P.card_mul_index
-    rw [hP, h120] at h1
-    omega
-  have hle : alternatingGroup (Fin 5) ≤ P := by
-    rw [← Equiv.Perm.closure_three_cycles_eq_alternating, Subgroup.closure_le]
-    intro σ hσ
-    have h3 : σ ^ 3 = 1 := by
-      have := pow_orderOf_eq_one σ
-      rwa [hσ.orderOf] at this
-    have h4 : σ = (σ ^ 2) ^ 2 := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_succ, h3, one_mul]
-    rw [h4]
-    exact Subgroup.sq_mem_of_index_two hidx _
-  exact (Subgroup.eq_of_le_of_card_ge hle
-    (by rw [hP, SteinbergCB.nat_card_alternating_five])).symm
 
 variable {V : Type} [CommGroup V]
 
@@ -36,7 +17,7 @@ theorem alternatingNatural_of_symmetricNatural_five {X K : Subgroup (MulAut V)}
   obtain ⟨π, hπ⟩ := h
   let π₀ : Perm (Fin 5) →* ↥X := π
   have hπi : Function.Injective π₀ :=
-    G64.RealizesVia.injective_of_faithful' (G64.symDn_faithful le_rfl) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (G64.symDn_faithful le_rfl) hπ
   set P : Subgroup (Perm (Fin 5)) := (K.subgroupOf X).comap π₀ with hP
   have hPcard : Nat.card P = 60 := by
     have hmap : P.map π₀ = K.subgroupOf X := Subgroup.map_comap_eq_self_of_surjective hπ.1 _
@@ -74,7 +55,7 @@ theorem mem_iff_sign_eq_one_of_symmetricNatural {X K : Subgroup (MulAut V)} {U Z
     (hK60 : Nat.card K = 60) (σ : Perm (Fin 5)) :
     ((π σ : ↥X) : MulAut V) ∈ K ↔ Perm.sign σ = 1 := by
   have hπi : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (G64.symDn_faithful le_rfl) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (G64.symDn_faithful le_rfl) hπ
   set P : Subgroup (Perm (Fin 5)) := (K.subgroupOf X).comap π with hP
   have hPcard : Nat.card P = 60 := by
     have hmap : P.map π = K.subgroupOf X := Subgroup.map_comap_eq_self_of_surjective hπ.1 _
@@ -308,11 +289,6 @@ theorem d5_comm_odd : ∀ τ : Perm (Fin 5), τ * τ = 1 → Perm.sign τ ≠ 1 
       (fun i => m (τ⁻¹ i) + m i) = (fun i => if τ i = i then (0 : ZMod 2) else 1) := by
   decide +kernel
 
-theorem s5_elemAbelian_rank : ∀ γ : Perm (Fin 5), γ * γ = 1 → ∀ δ : Perm (Fin 5),
-    δ * δ = 1 → γ * δ = δ * γ → ∀ ε : Perm (Fin 5), ε * ε = 1 → γ * ε = ε * γ →
-    δ * ε = ε * δ → γ = 1 ∨ δ = 1 ∨ δ = γ ∨ ε = 1 ∨ ε = γ ∨ ε = δ ∨ ε = γ * δ := by
-  decide +kernel
-
 theorem card_of_symmetricNatural_five [Finite V] {X : Subgroup (MulAut V)}
     (h : SymmetricNatural X ⊤ ⊥ 5) : Nat.card V = 16 := by
   obtain ⟨π, -, -, -, -, -, -, -, β, hβs, hβk, -⟩ := h
@@ -323,7 +299,7 @@ theorem card_of_symmetricNatural_five [Finite V] {X : Subgroup (MulAut V)}
   have h1 : Nat.card (↥(FFModel.altDn 5).sec ⧸
       (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec) = 16 := by
     rw [Nat.card_congr d5Rep]
-    exact Explicit.card_coreMod (n := 5) (by norm_num)
+    exact CGT.PushingUpLit.CGT6.nrec_card_coreMod (k := 5) (by norm_num)
   rw [← Subgroup.card_top (G := V), Nat.card_congr (Equiv.ofBijective β ⟨hinj, hβs⟩)]
   exact h1
 

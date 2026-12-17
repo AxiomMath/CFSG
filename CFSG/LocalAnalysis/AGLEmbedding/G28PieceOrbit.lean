@@ -54,7 +54,7 @@ theorem D1PhaseThree.commutator_le_of_piece_and_conj {P : Sylow 3 G} {M H R : Su
       v ∈ Subgroup.normalizer (preM M C : Set G) := by
     intro v hv C hC
     have hvM : v ∈ M := (hVK hv).2
-    refine mem_normalizer_preM hvM (layer_le_normalizer_component hC (hLay ?_))
+    refine mem_normalizer_preM hvM (ClassicalInvolution.layer_le_normalizer_of_isComponentOf hC (hLay ?_))
     exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr (hVE hv))
   set W := K ⊓ preM M Lb with hW
   set W' := K ⊓ preM M Lb' with hW'

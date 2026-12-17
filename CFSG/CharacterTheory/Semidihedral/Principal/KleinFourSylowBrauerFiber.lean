@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.OrderEightFourGroupDefectParity
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralLinearBlockAssociates
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,16 +15,6 @@ open CFSG.TwoRankLowerBound.Helpers CFSG.Wreathed CFSG.Wreathed.BlockOrbits
 namespace KleinFourFiber
 
 variable {G : Type*} [Group G]
-
-theorem mem_centralizer_subgroupOf_iff {S C : Subgroup G} (hSC : S ≤ C) (x : C) :
-    x ∈ Subgroup.centralizer ((S.subgroupOf C : Subgroup C) : Set C) ↔
-      (x : G) ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h g hg
-    exact congrArg Subtype.val (h ⟨g, hSC hg⟩ (Subgroup.mem_subgroupOf.mpr hg))
-  · intro h y hy
-    exact Subtype.ext (h y (Subgroup.mem_subgroupOf.mp hy))
 
 @[expose] def centralizerSubgroupOfEquiv {S C : Subgroup G} (hSC : S ≤ C)
     (hWC : Subgroup.centralizer (S : Set G) ≤ C) :
@@ -158,15 +149,6 @@ theorem isKleinFour_subgroupOf {S K : Subgroup G} (hS : IsKleinFour S) (hSK : S 
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem centralizer_subgroupOf_normalizer_normal (S : Subgroup G) :
-    ((Subgroup.centralizer (S : Set G)).subgroupOf (Subgroup.normalizer (S : Set G))).Normal := by
-  constructor
-  intro w hw n
-  rw [Subgroup.mem_subgroupOf] at hw ⊢
-  change (n : G) * w * (n : G)⁻¹ ∈ Subgroup.centralizer (S : Set G)
-  exact (centralizer_conjugation_mem_iff S n w n.property).mpr hw
-
 theorem odd_index_centralizer (S : Sylow 2 G)
     (hSab : ∀ a ∈ (S : Subgroup G), ∀ b ∈ (S : Subgroup G), a * b = b * a) :
     Odd ((Subgroup.centralizer ((S : Subgroup G) : Set G)).subgroupOf
@@ -209,7 +191,7 @@ theorem mem_centralizer_of_fix (S : Sylow 2 G) (hS : IsKleinFour (S : Subgroup G
   have hc2 := sq_mem_centralizer hS htS ht1 hcN hct
   have : ((Subgroup.centralizer ((S : Subgroup G) : Set G)).subgroupOf
       (Subgroup.normalizer ((S : Subgroup G) : Set G))).Normal :=
-    centralizer_subgroupOf_normalizer_normal _
+    centralizer_normal_normalizer _
   have hk := Subgroup.pow_index_mem ((Subgroup.centralizer ((S : Subgroup G) : Set G)).subgroupOf
     (Subgroup.normalizer ((S : Subgroup G) : Set G))) ⟨c, hcN⟩
   rw [Subgroup.mem_subgroupOf] at hk
@@ -228,7 +210,7 @@ theorem normalizer_zpowers_le {t : G} (ht1 : t ≠ 1) (htt : t * t = 1) :
     Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) ≤
       Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
   intro g hg
-  apply DihedralAssociates.mem_centralizer_zpowers_of_commute
+  apply mem_centralizer_zpowers151b
   have hord : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two, htt]) ht1
   have hmem : g * t * g⁻¹ ∈ Subgroup.zpowers t :=
     (Subgroup.mem_normalizer_iff.mp hg t).mp (Subgroup.mem_zpowers t)
@@ -242,21 +224,6 @@ theorem normalizer_zpowers_le {t : G} (ht1 : t ≠ 1) (htt : t * t = 1) :
       exact hk.symm
   calc g * t = (g * t * g⁻¹) * g := by group
     _ = t * g := by rw [hconj]
-
-omit [Finite G] in
-theorem coefficientBlockDefect_of_normal_sylow [Fintype G]
-    (basis : FiniteIrreducibleCharacterBasis G) (ideal : Ideal ComplexAlgebraicIntegers)
-    [ideal.IsMaximal] (p : ℕ) [Fact p.Prime] [CharP (ComplexAlgebraicIntegers ⧸ ideal) p]
-    (P : Sylow p G) [(P : Subgroup G).Normal] (χ : basis.index) :
-    coefficientBlockDefect basis ideal p χ P := by
-  obtain ⟨D, hD⟩ := coefficientBlockDefect_exists basis ideal p χ
-  have hPD := normal_p_le_coefficientBlockDefect basis ideal p P P.isPGroup hD
-  have hDP := CompatibleFamily.pSubgroup_subconjugate_sylow P
-    (coefficientBlockDefect_isPGroup basis ideal hD)
-  have heq : (P : Subgroup G) = D :=
-    Subgroup.eq_of_le_of_card_ge hPD (subgroupSubconjugate_card_le hDP)
-  rw [heq]
-  exact hD
 
 variable [Fintype G]
 
@@ -308,20 +275,6 @@ theorem brauer_composite (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaxim
   rw [← hc, ← brauerProjection_composite _ P S C hPS hCP hCN hSC hWC z,
     centralCharacterResidueHom_labelTransport wb gb ideal _ hγ]
   rfl
-
-omit [Finite G] in
-theorem brauer_eq_of_same {K : Type*} [Group K] [Fintype K]
-    (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal] (p : ℕ) [Fact p.Prime]
-    [CharP (ComplexAlgebraicIntegers ⧸ ideal) p] (P : Subgroup K) (hP : IsPGroup p P)
-    (L : Subgroup K) (hCL : Subgroup.centralizer (P : Set K) ≤ L)
-    (hLN : L ≤ Subgroup.normalizer (P : Set K)) (lb : FiniteIrreducibleCharacterBasis L)
-    {γ₁ γ₂ : lb.index} (hsame : sameCoefficientBlock lb (localizedComplexIntegerRing ideal) γ₁ γ₂) :
-    brauerNormalizerCharacterResidueHom ideal p P hP L hCL hLN lb γ₁ =
-      brauerNormalizerCharacterResidueHom ideal p P hP L hCL hLN lb γ₂ := by
-  apply RingHom.ext
-  intro z
-  change centralCharacterResidueHom lb ideal γ₁ _ = centralCharacterResidueHom lb ideal γ₂ _
-  rw [(sameCoefficientBlock_iff_centralCharacterResidueHom_eq lb ideal γ₁ γ₂).mp hsame]
 
 omit [Finite G] in
 theorem brauer_centralizer_eq_iff (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal]
@@ -387,7 +340,7 @@ theorem brauer_centralizer_eq_iff (ideal : Ideal ComplexAlgebraicIntegers) [idea
 omit [Finite G] [Fintype G] in
 theorem le_centralizer_zpowers {S : Subgroup G} (hS : IsKleinFour S) {t : G} (htS : t ∈ S) :
     S ≤ Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G) := fun y hy =>
-  DihedralAssociates.mem_centralizer_zpowers_of_commute (kleinFour_comm hS y hy t htS)
+  mem_centralizer_zpowers151b (kleinFour_comm hS y hy t htS)
 
 omit [Finite G] in
 theorem labelTransport_fiberConj {S C : Subgroup G} (hSC : S ≤ C)

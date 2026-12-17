@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K36Frame
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -191,7 +192,7 @@ theorem false_of_seitz_odd (hS : AGLEmbeddingD2.KFactSeitzRankTwo) (h : Hyp36 G 
     (φ : ↥L ⧸ Subgroup.center ↥L ≃* (TauCeti.CFSGIndex.lie d).Group)
     (hodd : d.1.characteristic ≠ 2) (hp : p ≠ d.1.characteristic) : False :=
   h.false_of_seitz hS hL hne d φ hp fun hex =>
-    hodd (characteristic_eq_two_of_isD2SeitzException hex)
+    hodd (GLTheoremB.MovingAround.Inputs2311c.characteristic_eq_two_of_d2Exc hex)
 
 end Hyp36
 

@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Co2Schreier.OddCore
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.Sporadic.ThSchreier.NodeCentralCentralizer
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,7 +32,7 @@ theorem sporNoTwoFix_Ru :
   · rw [← he]
     refine not_isPGroup_inf_centralizer_conj hg ?_
     rw [hL]
-    exact not_isPGroup_of_prime_dvd Nat.prime_five (by norm_num) (by rw [card_ruL]; norm_num)
+    exact ggRCSS_not_isPGroup_two Nat.prime_five (by norm_num) (by rw [card_ruL]; norm_num)
 
 theorem sporNoTwoFix_Th :
     SporNoTwoFix .Th := by

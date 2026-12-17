@@ -95,11 +95,6 @@ theorem rk_fixV_of_direct (hD : U ⊔ W = ⊤) (hI : U ⊓ W = ⊥) (hAU : A ≤
   rw [hbot, rk_bot, add_zero, ← fixV_eq_sup_of_direct hD hI hAU hAW] at h
   exact h
 
-theorem rk_eq_of_direct (hD : U ⊔ W = ⊤) (hI : U ⊓ W = ⊥) : rk V = rk U + rk W := by
-  have h := rk_sup_add_rk_inf U W
-  rw [hD, hI, rk_bot, add_zero, rk_top] at h
-  exact h
-
 theorem rk_sec_bot' (W : Subgroup V) : rk (Sec W ⊥) = rk W := by
   have h := rk_sec_add (bot_le : (⊥ : Subgroup V) ≤ W)
   rw [rk_bot, add_zero] at h
@@ -198,9 +193,6 @@ theorem rk_le_of_card_dvd {A : Subgroup Ω} (hA : IsPGroup 2 A) {N n : ℕ}
   exact h (h2.trans hdvd)
 
 end Sym
-
-theorem card_perm_fin (n : ℕ) : Nat.card (Equiv.Perm (Fin n)) = n.factorial := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
 
 end B5
 

@@ -1,8 +1,10 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClQuad
-public import CFSG.RankThree.GF2n.Stroth80.Sec310ClCaseBase
 public import CFSG.RankThree.GF2n.Stroth80.Sec311SpTrans
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -75,7 +77,7 @@ private theorem quad_eq_one_of_normalizes {K V : Type} [Field K] [Finite K] [Cha
     rw [key v, hv1]
     ring
   have h1 : Q x + 1 = 0 := (mul_eq_zero.mp h0).resolve_left (pow_ne_zero 2 hv2)
-  linear_combination h1 - (two_eq_zero_K (K := K))
+  linear_combination h1 - (Smith81.seg_two (K := K))
 
 theorem opp_eq
     {K V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module K V]
@@ -119,7 +121,7 @@ theorem opp_eq
       quad_eq_one_of_normalizes hnd halt hd3 hef₁ hQ hD₁ hf₁ hA₁Q hxc
         (fun g hg => hSinv hH₀s x hx g hg)
     obtain ⟨ω, hω, hωc⟩ := exists_perp_not_mem_span (F := F) hd3 he₁
-    obtain ⟨l, hl0, hl1⟩ := exists_scalar_ne_zero_one h4
+    obtain ⟨l, hl0, hl1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
     have hQω : Q ω = 1 := hclaim ω hω hωc
     have hlω : F (l • ω) e₁ = 0 := by simp [hω]
     have hlc : ∀ c : K, l • ω ≠ c • e₁ := by
@@ -129,7 +131,7 @@ theorem opp_eq
     have hQlω : Q (l • ω) = 1 := hclaim (l • ω) hlω hlc
     rw [qf_smul, hQω, mul_one] at hQlω
     have hsq : (l - 1) ^ 2 = 0 := by
-      linear_combination hQlω - (l - 1) * (two_eq_zero_K (K := K))
+      linear_combination hQlω - (l - 1) * (Smith81.seg_two (K := K))
     exact hl1 (sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp hsq))
   ·
     exfalso
@@ -150,14 +152,14 @@ theorem opp_eq
       rw [symTransvection_apply, one_mul, qf_transvection_eq hQ₀] at h1
       have h2 : (F v x) ^ 2 * (Q₀ x + 1) = 0 := by linear_combination h1
       have h3 : Q₀ x + 1 = 0 := (mul_eq_zero.mp h2).resolve_left (pow_ne_zero 2 hv)
-      linear_combination h3 - (two_eq_zero_K (K := K))
-    obtain ⟨l, hl0, hl1⟩ := exists_scalar_ne_zero_one h4
+      linear_combination h3 - (Smith81.seg_two (K := K))
+    obtain ⟨l, hl0, hl1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
     have hl : l • e₁ ≠ 0 := smul_ne_zero hl0 he₁
     have h1 := hQ1 e₁ he₁
     have h2 := hQ1 (l • e₁) hl
     rw [qf_smul, h1, mul_one] at h2
     have hsq : (l - 1) ^ 2 = 0 := by
-      linear_combination h2 - (l - 1) * (two_eq_zero_K (K := K))
+      linear_combination h2 - (l - 1) * (Smith81.seg_two (K := K))
     exact hl1 (sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp hsq))
   ·
     have hQle : A₁ ⊔ A₂ ≤ orthSubgroup Q := by

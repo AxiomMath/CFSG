@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapBootTriple
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -95,10 +96,10 @@ theorem members_eq_or_commute {L L' : Subgroup G} {w : G} (hL : IsClassicalMembe
     (hqL' : CFSG.Open.IsQuasisimple L') : L = L' ∨ Commutes L L' := by
   have hc : CFSG.Assembly.IsComponentOf L (Subgroup.centralizer ({w} : Set G)) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isComponentOf_iff_open _ _).mpr
-      ⟨isSubnormal_le hL.subnormal, hL.subnormal, hqL⟩
+      ⟨IsSubnormal.le hL.subnormal, hL.subnormal, hqL⟩
   have hc' : CFSG.Assembly.IsComponentOf L' (Subgroup.centralizer ({w} : Set G)) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isComponentOf_iff_open _ _).mpr
-      ⟨isSubnormal_le hL'.subnormal, hL'.subnormal, hqL'⟩
+      ⟨IsSubnormal.le hL'.subnormal, hL'.subnormal, hqL'⟩
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hc hc' with h | h
   · exact Or.inl h
   · refine Or.inr fun x hx y hy => ?_
@@ -117,7 +118,7 @@ theorem isQuasisimple_of_mem_exactMembers (hq : 5 ≤ p ^ f) (hΩ : InClass p f 
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by
     rw [GaloisField.card p f hf]
     omega
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e
+  exact Open.IsQuasisimple.of_mulEquiv e
     (isQuasisimple_specialLinearGroup_two h4)
 
 omit [Finite G] in
@@ -226,10 +227,10 @@ theorem exists_member_centralizing_of_not_familyMeetsAt (hp2 : p ≠ 2) (hq : 5 
       (hgen x hx (hAC hx) _ (hi (oddQuotMk_mem_modOdd hk hkC)))
   obtain ⟨z, hz⟩ := hΩ.classical K hK.1
   have hzC : z ∈ Subgroup.centralizer ({a} : Set G) := hK.2 hz.mem
-  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (sq_eq_one hz)
+  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (RouteD.mul_self_of_isClassicalMember hz)
   obtain ⟨n, hnN, hfix⟩ := exists_conj_fixed_of_isPGroup (A := A)
     (N := oddCoreIn (Subgroup.centralizer ({a} : Set G))) hApg
-    (odd_card_oddCoreIn _) (fun x hx m hm => conj_mem_oddCoreIn (hAC hx) hm) (sq_eq_one hz)
+    (odd_card_oddCoreIn _) (fun x hx m hm => conj_mem_oddCoreIn (hAC hx) hm) (RouteD.mul_self_of_isClassicalMember hz)
     (fun m hm => conj_mem_oddCoreIn hzC hm) (by
       intro x hx
       have h1 := (oddCoreIn _).inv_mem (hcommN x hx z hz.mem)
@@ -335,8 +336,8 @@ theorem exists_member_centralizing_of_not_familyMeetsAt (hp2 : p ≠ 2) (hq : 5 
             _ = _ := by group
         rw [e]
         exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hc) hconj
-      exact hz'.ne_one (eq_one_of_mem_of_odd_of_sq (odd_card_oddCoreIn _)
-        (hle hz'.mem) (sq_eq_one hz'))
+      exact hz'.ne_one (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (odd_card_oddCoreIn _)
+        (hle hz'.mem) (RouteD.mul_self_of_isClassicalMember hz'))
   refine ⟨conjSub n K, hK'Ω, hKcent, n * z * n⁻¹, hz', fun hzA => ?_⟩
   refine hKL (conjSub n K) ⟨hK'Ω, hKcent, _, hzA, hz'⟩ ⟨Q, hQ, hi, ?_⟩
   rintro _ ⟨y', hy', rfl⟩

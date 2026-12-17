@@ -6,6 +6,7 @@ import CFSG.Adapters.LieModelL4U4Sp4Torus
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -26,16 +27,6 @@ private theorem not_three_pow_succ_dvd_two_mul_of_not_three_dvd {f g : ℕ} (hf 
   have h1 : 3 ^ (f.factorization 3 + 1) ∣ f * g := hcop2.dvd_of_dvd_mul_left hd
   have h2 : 3 ^ (f.factorization 3 + 1) ∣ f := hcopg.dvd_of_dvd_mul_right h1
   exact Nat.pow_succ_factorization_not_dvd hf Nat.prime_three h2
-
-private theorem not_three_dvd_gcd_four (q : ℕ) : ¬ 3 ∣ Nat.gcd 4 q := by
-  intro hd
-  have h3 : 3 ∣ 4 := hd.trans (Nat.gcd_dvd_left 4 q)
-  omega
-
-private theorem not_three_dvd_gcd_two (q : ℕ) : ¬ 3 ∣ Nat.gcd 2 q := by
-  intro hd
-  have h3 : 3 ∣ 2 := hd.trans (Nat.gcd_dvd_left 2 q)
-  omega
 
 private theorem not_three_dvd_gcd_five (q : ℕ) : ¬ 3 ∣ Nat.gcd 5 q := by
   intro hd

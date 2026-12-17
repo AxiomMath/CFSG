@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,35 +17,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 section MapEquiv
 
 variable {D E : Type*} [Group D] [Group E] (e : D ≃* E)
-
-theorem map_equiv_centralizer_eq (H : Subgroup D) :
-    (centralizer (H : Set D)).map e.toMonoidHom =
-      centralizer ((H.map e.toMonoidHom : Subgroup E) : Set E) := by
-  ext x
-  rw [mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hx y hy
-    obtain ⟨z, hz, rfl⟩ := mem_map.mp hy
-    have h1 := congrArg e (hx z hz)
-    simpa using h1
-  · intro hx z hz
-    apply e.injective
-    have h1 := hx (e z) (mem_map_of_mem e.toMonoidHom hz)
-    simpa using h1
-
-theorem map_equiv_inf (H K : Subgroup D) :
-    (H ⊓ K).map e.toMonoidHom = H.map e.toMonoidHom ⊓ K.map e.toMonoidHom :=
-  map_inf_eq H K e.toMonoidHom e.injective
-
-theorem card_map_equiv (H : Subgroup D) : Nat.card (H.map e.toMonoidHom) = Nat.card H :=
-  card_map_of_injective e.injective
-
-theorem normal_subgroupOf_map_equiv {H K : Subgroup D} (hHK : H ≤ K)
-    (h : (H.subgroupOf K).Normal) :
-    ((H.map e.toMonoidHom).subgroupOf (K.map e.toMonoidHom)).Normal := by
-  rw [normal_subgroupOf_iff_le_normalizer hHK] at h
-  rw [normal_subgroupOf_iff_le_normalizer (map_mono hHK), ← map_equiv_normalizer_eq]
-  exact map_mono h
 
 theorem exists_sylow_map_equiv [Finite D] {p : ℕ} [Fact p.Prime] {H K : Subgroup D}
     (hHK : H ≤ K) (h : ∃ T : Sylow p K, (T : Subgroup K) = H.subgroupOf K) :
@@ -114,7 +88,7 @@ theorem SmallRootStage.map_mulEquiv (e : D ≃* E) (h : SmallRootStage R X U P n
     ⟨hPN, hPsyl, hUP, hRP, hPU, hUR, hPC, hVn⟩⟩ := h.1
   obtain ⟨d, hdNX, hdord, hNXeq, hdtr, hdfix⟩ := h.exists_singer
   have hR' : Nat.card (R.map e.toMonoidHom) = 2 := by
-    rw [card_map_equiv, h.card_eq_two]
+    rw [card_map_mulEquiv, h.card_eq_two]
   have hUab : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hUel.toIsMulCommutative.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hdX : d ∈ X := (mem_inf.mp hdNX).1
@@ -151,7 +125,7 @@ theorem SmallRootStage.map_mulEquiv (e : D ≃* E) (h : SmallRootStage R X U P n
       rw [← map_pow, h1, map_one])
     (by
       have h8 : 1 < Nat.card (U.map e.toMonoidHom) := by
-        rw [card_map_equiv, hUcard]
+        rw [card_map_mulEquiv, hUcard]
         exact Nat.one_lt_two_pow (by omega)
       have : Nontrivial (U.map e.toMonoidHom) := Finite.one_lt_card_iff_nontrivial.mp h8
       obtain ⟨⟨x, hx⟩, hx1⟩ := exists_ne (1 : U.map e.toMonoidHom)
@@ -168,7 +142,7 @@ theorem SmallRootStage.map_mulEquiv (e : D ≃* E) (h : SmallRootStage R X U P n
     ⟨IsElementaryAbelian.map (A := R) e.toMonoidHom, le_rfl, ?_⟩,
     ⟨hXN', ?_, ?_⟩,
     ⟨IsElementaryAbelian.map (A := U) e.toMonoidHom, map_mono hUX,
-      exists_sylow_map_equiv e hUX hUsyl, by rw [card_map_equiv, hUcard]⟩,
+      exists_sylow_map_equiv e hUX hUsyl, by rw [card_map_mulEquiv, hUcard]⟩,
     ⟨hcyc, by rw [hcard, MulEquiv.orderOf_eq, hdord], hreg⟩,
     ⟨hPN', ?_, map_mono hUP, map_mono hRP, ?_, ?_, ?_, ?_⟩⟩, hR', ?_⟩
   ·
@@ -177,9 +151,9 @@ theorem SmallRootStage.map_mulEquiv (e : D ≃* E) (h : SmallRootStage R X U P n
     exact ⟨hp.toSylow (by rw [Subgroup.index_top]; norm_num),
       by rw [IsPGroup.toSylow_coe, Subgroup.subgroupOf_self]⟩
   ·
-    have h1 := normal_subgroupOf_map_equiv e hXN hXn
+    have h1 := normal_subgroupOf_map e hXN hXn
     rwa [map_equiv_normalizer_eq] at h1
-  · rw [← map_equiv_centralizer_eq]
+  · rw [← map_centralizer_of_equiv]
     exact map_mono hXC
   ·
     have h1 := exists_sylow_map_equiv e hPN hPsyl
@@ -187,10 +161,10 @@ theorem SmallRootStage.map_mulEquiv (e : D ≃* E) (h : SmallRootStage R X U P n
   · rw [← map_equiv_normalizer_eq]
     exact map_mono hPU
   · rw [← map_equiv_inf, hUR, Subgroup.map_bot]
-  · rw [← map_equiv_centralizer_eq, ← map_equiv_inf, hPC, Subgroup.map_sup]
+  · rw [← map_centralizer_of_equiv, ← map_equiv_inf, hPC, Subgroup.map_sup]
   · rw [← Subgroup.map_sup]
-    exact normal_subgroupOf_map_equiv e (sup_le hUP hRP) hVn
-  · rw [← map_equiv_normalizer_eq, ← map_equiv_centralizer_eq, ← map_equiv_inf,
+    exact normal_subgroupOf_map e (sup_le hUP hRP) hVn
+  · rw [← map_equiv_normalizer_eq, ← map_centralizer_of_equiv, ← map_equiv_inf,
       h.normalizer_inf_centralizer, Subgroup.map_sup]
 
 end Stage

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4
 public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
 public import CFSG.ClassicalInvolution.Q3.Q3T6LinEquiv
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,31 +18,9 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem card3_three_eq_zero [Finite F] (hF : Nat.card F = 3) : (3 : F) = 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h := FiniteField.cast_card_eq_zero F
-  rw [← Nat.card_eq_fintype_card, hF] at h
-  exact_mod_cast h
-
-theorem card3_two_ne_zero [Finite F] (hF : Nat.card F = 3) : (2 : F) ≠ 0 := fun h =>
-  one_ne_zero (α := F) (by linear_combination card3_three_eq_zero hF - h)
-
 theorem card3_mul_self (hF : Nat.card F = 3) {a : F} (ha : a ≠ 0) : a * a = 1 := by
   rw [← sq]
   exact Q3T6.sq_eq_one_of_card_three hF ha
-
-theorem card3_ringEquiv [Finite F] (hF : Nat.card F = 3) (σ : F ≃+* F) : σ = RingEquiv.refl F := by
-  refine RingEquiv.ext fun x => ?_
-  have h3 : x * (x - 1) * (x + 1) = 0 := by
-    have : Fintype F := Fintype.ofFinite F
-    have h := FiniteField.pow_card x
-    rw [← Nat.card_eq_fintype_card, hF] at h
-    linear_combination h
-  rcases mul_eq_zero.mp h3 with h4 | h4
-  · rcases mul_eq_zero.mp h4 with h5 | h5
-    · rw [h5, map_zero]; rfl
-    · rw [sub_eq_zero.mp h5, map_one]; rfl
-  · rw [eq_neg_of_add_eq_zero_left h4, map_neg, map_one]; rfl
 
 abbrev blk (a p q r s : F) : Matrix (Fin 4) (Fin 4) F :=
   !![a, 0, 0, 0; 0, a, 0, 0; 0, 0, p, q; 0, 0, r, s]
@@ -139,12 +119,12 @@ abbrev mJ' (F : Type) [Field F] : Matrix (Fin 4) (Fin 4) F :=
 
 theorem coe_block_qI :
     ((blockSL F 4 2 0 (by norm_num) (qI F) : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) = mI F := by
-  rw [WeakCT.coe_blockSL, blockMat_four_zero]
+  rw [WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero]
   simp [qI]
 
 theorem coe_block_qJ (h3 : (3 : F) = 0) :
     ((blockSL F 4 2 0 (by norm_num) (qJ h3) : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) = mJ F := by
-  rw [WeakCT.coe_blockSL, blockMat_four_zero]
+  rw [WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero]
   simp [qJ]
 
 theorem coe_block_inv_transpose (X : SL(2, F)) :
@@ -152,7 +132,7 @@ theorem coe_block_inv_transpose (X : SL(2, F)) :
       !![(X : Matrix (Fin 2) (Fin 2) F) 1 1, -(X : Matrix (Fin 2) (Fin 2) F) 1 0, 0, 0;
         -(X : Matrix (Fin 2) (Fin 2) F) 0 1, (X : Matrix (Fin 2) (Fin 2) F) 0 0, 0, 0;
         0, 0, 1, 0; 0, 0, 0, 1] := by
-  rw [← map_inv, Matrix.SpecialLinearGroup.coe_transpose, WeakCT.coe_blockSL, blockMat_four_zero,
+  rw [← map_inv, Matrix.SpecialLinearGroup.coe_transpose, WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero,
     Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
@@ -283,14 +263,6 @@ theorem rel_of_conjAut_dualAut_fix {n : ℕ} (A : GL (Fin n) F) {r : SL(n, F)}
         rw [hNA, Matrix.mul_one]
     _ = r * A := by rw [← Matrix.mul_assoc, ← hcm]
 
-theorem conjAut_proj_eq_of_comm {n : ℕ} (A : GL (Fin n) F) (g : SL(n, F))
-    (h : (A : Matrix (Fin n) (Fin n) F) * g = g * A) : conjAut n F A (proj n F g) = proj n F g := by
-  rw [conjAut_proj]
-  congr 1
-  apply Subtype.ext
-  rw [coe_slConjugation, h, Matrix.mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Matrix.mul_one]
-
 theorem conjAut_dualAut_proj_eq {n : ℕ} (A : GL (Fin n) F) (g : SL(n, F))
     (h : (A : Matrix (Fin n) (Fin n) F) = g * A * (g : Matrix (Fin n) (Fin n) F)ᵀ) :
     (conjAut n F A * dualAut n F) (proj n F g) = proj n F g := by
@@ -320,8 +292,8 @@ theorem exists_blk_of_comm [Finite F] (hF : Nat.card F = 3) {x : projectiveSL 4 
       (g : Matrix (Fin 4) (Fin 4) F) = blk ((g : Matrix (Fin 4) (Fin 4) F) 0 0)
         ((g : Matrix (Fin 4) (Fin 4) F) 2 2) ((g : Matrix (Fin 4) (Fin 4) F) 2 3)
         ((g : Matrix (Fin 4) (Fin 4) F) 3 2) ((g : Matrix (Fin 4) (Fin 4) F) 3 3) := by
-  have h2 := card3_two_ne_zero hF
-  have h3 := card3_three_eq_zero hF
+  have h2 := two_ne_zero_of_card_three hF
+  have h3 := three_eq_zero_of_card hF
   obtain ⟨g, rfl⟩ := proj_surjective 4 F x
   have key : ∀ c ∈ commutator SL(2, F),
       conjAut 4 F (Matrix.SpecialLinearGroup.toGL g)
@@ -390,7 +362,7 @@ theorem coe_dGL : ((dGL F : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = blk 1 1 
 theorem conjAut_d_ne_conj [Finite F] (hF : Nat.card F = 3) (x : projectiveSL 4 F) :
     conjAut 4 F (dGL F) ≠ MulAut.conj x := by
   intro h
-  have h2 := card3_two_ne_zero hF
+  have h2 := two_ne_zero_of_card_three hF
   obtain ⟨g, rfl⟩ := proj_surjective 4 F x
   rw [← LinearFlag.conjAut_toGL] at h
   have h1 : conjAut 4 F (dGL F * (Matrix.SpecialLinearGroup.toGL g)⁻¹) = 1 := by
@@ -407,28 +379,22 @@ theorem conjAut_d_ne_conj [Finite F] (hF : Nat.card F = 3) (x : projectiveSL 4 F
   apply h2
   linear_combination (exp := 1) hdet - (1 + (c : F) * c) * hc2
 
-theorem inv_mul_conj_mul {G : Type*} [Group G] (β : MulAut G) (x : G) :
-    β⁻¹ * MulAut.conj x * β = MulAut.conj (β⁻¹ x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.symm_apply_apply]
-
 theorem ne_conj_of_eq [Finite F] (hF : Nat.card F = 3) {α : MulAut (projectiveSL 4 F)}
     {B : GL (Fin 4) F} (h : α = conjAut 4 F B * conjAut 4 F (dGL F) * (conjAut 4 F B)⁻¹)
     (x : projectiveSL 4 F) : α ≠ MulAut.conj x := by
   intro hx
   apply conjAut_d_ne_conj hF ((conjAut 4 F B)⁻¹ x)
-  rw [← inv_mul_conj_mul, ← hx, h]
+  rw [← CFSG.inv_mul_conj_mul, ← hx, h]
   group
 
 theorem conjAut_blk_fix (u v w t : F) (hB : (blk 1 u v w t).det ≠ 0) :
     ∀ x ∈ blockQ0 F,
       conjAut 4 F (GeneralLinearGroup.mkOfDetNeZero (blk 1 u v w t) hB) x = x := by
   rintro _ ⟨c, -, rfl⟩
-  refine conjAut_proj_eq_of_comm _ _ ?_
+  refine HardMathSupport.Lang.UnitaryAutomorphisms.fixed_conjAut_of_commute _ _ ?_
   rw [coe_mk4]
   show _ * ((blockSL F 4 2 0 (by norm_num) c : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) = _
-  rw [WeakCT.coe_blockSL, blockMat_four_zero]
+  rw [WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
 
@@ -437,11 +403,11 @@ theorem sig_psl4 [Finite F] (hF : Nat.card F = 3) (α : MulAut (projectiveSL 4 F
     (hmov : ∃ x : projectiveSL 4 F, (∀ y ∈ blockQ0 F, x * y = y * x) ∧ α x ≠ x) :
     ∃ B : GL (Fin 4) F, (∀ x ∈ blockQ0 F, conjAut 4 F B x = x) ∧
       α = conjAut 4 F B * conjAut 4 F (dGL F) * (conjAut 4 F B)⁻¹ := by
-  have h2 := card3_two_ne_zero hF
-  have h3 := card3_three_eq_zero hF
+  have h2 := two_ne_zero_of_card_three hF
+  have h3 := three_eq_zero_of_card hF
   obtain ⟨-, hform⟩ := automorphism_generation (K := F) (n := 4) (by norm_num)
   obtain ⟨A, σ, ε, hε, hαeq⟩ := hform α
-  rw [card3_ringEquiv hF σ, show fieldAut 4 F (RingEquiv.refl F) = 1 from map_one _,
+  rw [ringEquiv_eq_refl_of_card_three hF σ, show fieldAut 4 F (RingEquiv.refl F) = 1 from map_one _,
     mul_one] at hαeq
   have hfI := hfix _ (mem_blockQ0 (qI_mem hF))
   have hfJ := hfix _ (mem_blockQ0 (qJ_mem hF h3))
@@ -475,7 +441,7 @@ theorem sig_psl4 [Finite F] (hF : Nat.card F = 3) (α : MulAut (projectiveSL 4 F
       ⟨_, _, _, _, _, eq_of_comm_IJ h2 hAI hAJ⟩
     have hdA : a * a * (p * s - q * r) ≠ 0 := by
       rw [← det_blk, ← hA]
-      exact det_ne_zero A
+      exact ComponentClassification.GSThmB.Catalog7L4.det_ne_zero_GL A
     have ha : a ≠ 0 := fun h0 => hdA (by rw [h0]; ring)
     have ha2 := card3_mul_self hF ha
     obtain ⟨c, hc⟩ := (RankThree.PartOne.KCLinComm.conjAut_eq_one_iff (by norm_num) (A * A)).mp
@@ -493,7 +459,7 @@ theorem sig_psl4 [Finite F] (hF : Nat.card F = 3) (α : MulAut (projectiveSL 4 F
       exfalso
       apply hxα
       obtain ⟨hq, hr, hps⟩ := hns
-      refine conjAut_proj_eq_of_comm A g ?_
+      refine HardMathSupport.Lang.UnitaryAutomorphisms.fixed_conjAut_of_commute A g ?_
       rw [hA, hg, blk_mul, blk_mul, hq, hr, hps]
       congr 1 <;> ring
     · have hns' : ¬ (a * q = 0 ∧ a * r = 0 ∧ a * p = a * s) := fun ⟨h1, h1', h1''⟩ =>
@@ -534,7 +500,7 @@ theorem sig_psl4 [Finite F] (hF : Nat.card F = 3) (α : MulAut (projectiveSL 4 F
       ⟨_, _, _, _, _, eq_of_rel_dual h2 hAI hAJ⟩
     have hdA : b * b * (p * s - q * r) ≠ 0 := by
       rw [← det_blkJ, ← hA]
-      exact det_ne_zero A
+      exact ComponentClassification.GSThmB.Catalog7L4.det_ne_zero_GL A
     have hb : b ≠ 0 := fun h0 => hdA (by rw [h0]; ring)
     have hsq : (conjAut 4 F A * dualAut 4 F) * (conjAut 4 F A * dualAut 4 F) =
         conjAut 4 F (A * Matrix.GeneralLinearGroup.inverseTranspose A) := by

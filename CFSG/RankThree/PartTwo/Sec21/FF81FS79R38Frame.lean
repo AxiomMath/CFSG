@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R38Fin
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R38E9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 @[expose] public section
 
@@ -108,12 +111,12 @@ theorem O1_le_Opp_Nor : O1 S A₁ ≤ Opp 2 (Nor (Asub S A₁)) :=
 theorem Nor_conj_O1 {g o : H} (hg : g ∈ Nor (Asub S A₁)) (ho : o ∈ O1 S A₁) :
     g * o * g⁻¹ ∈ O1 S A₁ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : g * o * g⁻¹ ∈ Opp 2 (Nor (Asub S A₁)) := L14.Opp_conj_mem hg (O1_le_Opp_Nor ho)
+  have h1 : g * o * g⁻¹ ∈ Opp 2 (Nor (Asub S A₁)) := FF79.m42_Opp_conj_mem hg (O1_le_Opp_Nor ho)
   have h2 : g * o * g⁻¹ ∈ C1 S A₁ := Nor_conj_C1 hg (L14.Opp_le 2 _ ho)
   have hle : Opp 2 (Nor (Asub S A₁)) ⊓ C1 S A₁ ≤ O1 S A₁ := by
     refine L14.le_Opp_of_normalized inf_le_right ?_ ?_
     · intro g' hg' x hx
-      exact ⟨L14.Opp_conj_mem (C1_le_Nor hg') hx.1,
+      exact ⟨FF79.m42_Opp_conj_mem (C1_le_Nor hg') hx.1,
         (C1 S A₁).mul_mem ((C1 S A₁).mul_mem hg' hx.2) ((C1 S A₁).inv_mem hg')⟩
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
         (L14.Opp_coprime 2 _)
@@ -196,7 +199,7 @@ theorem pgroup_eq_zpowers (Fr : Frame A₁ c₀ J₁) {P : Subgroup H} (hP : IsP
         exact ((show Commute κ j' from S.hyp.K_comm_J hκ hj').pow_left _).eq)
       simpa using h1
     have hκ1 : κ = 1 := by
-      refine eq_one_of_pow_three_pow (L14.Opp_coprime 3 _) hκ (m := m + 1) ?_
+      refine eq_one_of_pow_three_pow (L14.Opp_coprime 3 _) hκ (k := m + 1) ?_
       rw [hκN, hj1, inv_one]
     rw [hκ1, hj1, one_mul, mul_one]
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers b) i
@@ -261,10 +264,10 @@ theorem b_mem_O1_or_coprime (Fr : Frame A₁ c₀ J₁) :
     rw [h1, orderOf_one] at this
     omega
   have hxC : (x : H) ∈ C1 S A₁ := L14.Opp_le 2 _ x.2
-  obtain ⟨k, hkC, hk⟩ := L14.exists_conj_le_sylowOf (isSylowOf_b S Fr)
-    (Subgroup.zpowers_le.mpr hxC) (isPGroup_zpowers_of_pow_three hx3)
+  obtain ⟨k, hkC, hk⟩ := FF79.exists_conj_le_sylowOf (isSylowOf_b S Fr)
+    (Subgroup.zpowers_le.mpr hxC) (CFSG.isPGroup_three_zpowers hx3)
   have hkx : k * (x : H) * k⁻¹ ∈ Subgroup.zpowers b := hk x (Subgroup.mem_zpowers _)
-  have hkxO : k * (x : H) * k⁻¹ ∈ O1 S A₁ := L14.Opp_conj_mem hkC x.2
+  have hkxO : k * (x : H) * k⁻¹ ∈ O1 S A₁ := FF79.m42_Opp_conj_mem hkC x.2
   have hne : k * (x : H) * k⁻¹ ≠ 1 := by
     intro h1
     have : (x : H) = 1 := by
@@ -272,7 +275,7 @@ theorem b_mem_O1_or_coprime (Fr : Frame A₁ c₀ J₁) :
         _ = 1 := by rw [h1]; group
     rw [this, orderOf_one] at hxo
     omega
-  rcases eq_or_inv_of_mem_zpowers_of_pow_three hb3 hb1 hkx hne with h1 | h1
+  rcases zpowers_three_cases hb3 hb1 hkx hne with h1 | h1
   · have h2 := hkxO
     rw [h1] at h2
     exact h2
@@ -298,10 +301,10 @@ theorem r38_of_b_mem_O1 (Fr : Frame A₁ c₀ J₁) (hb : b ∈ O1 S A₁) :
   · intro g hg
     have hgb : g * b * g⁻¹ ∈ O1 S A₁ := Nor_conj_O1 hg hb
     have hp3 : IsPGroup 3 (Subgroup.zpowers (g * b * g⁻¹)) := by
-      refine isPGroup_zpowers_of_pow_three ?_
+      refine CFSG.isPGroup_three_zpowers ?_
       calc (g * b * g⁻¹) ^ 3 = g * b ^ 3 * g⁻¹ := by rw [conj_pow]
         _ = 1 := by rw [hb3]; group
-    obtain ⟨k, hkO, hk⟩ := L14.exists_conj_le_sylowOf hsylO
+    obtain ⟨k, hkO, hk⟩ := FF79.exists_conj_le_sylowOf hsylO
       (Subgroup.zpowers_le.mpr hgb) hp3
     have hkgb : k * (g * b * g⁻¹) * k⁻¹ ∈ Subgroup.zpowers b := hk _ (Subgroup.mem_zpowers _)
     have hkgN : k * g ∈ Nor (Subgroup.zpowers b) :=

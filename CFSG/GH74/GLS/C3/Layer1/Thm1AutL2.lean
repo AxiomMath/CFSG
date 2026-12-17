@@ -6,6 +6,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma12hc
 public import CFSG.GH74.GLS.IVK.L2.Lemma12k
 public import CFSG.GH74.GLS.IVK.L2.Lemma13
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,11 +32,6 @@ theorem sq_eq_one_of_isElementaryAbelian' {X : Type} [Group X] {E : Subgroup X}
   intro x hx
   have := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := E) x hx
   rwa [pow_two] at this
-
-theorem comm_of_isElementaryAbelian' {X : Type} [Group X] {E : Subgroup X}
-    (hE : IsElementaryAbelian 2 ↥E) : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
-  intro x hx y hy
-  exact congrArg Subtype.val (hE.toIsMulCommutative.is_comm.comm (⟨x, hx⟩ : E) ⟨y, hy⟩)
 
 theorem exists_notation_field_inv (hF : L2Field F) (e : K ≃* L2 F) (B : Subgroup (MulAut K))
     (hB : IsPGroup 2 ↥B) (hSyl : IsSylowOf 2 (B ⊓ innAut K) (innAut K))
@@ -96,17 +95,6 @@ theorem exists_notation_field_inv (hF : L2Field F) (e : K ≃* L2 F) (B : Subgro
     rw [hyp]
     group
 
-theorem mem_zpowers_of_mul_self {X : Type*} [Group X] {g w : X} (hg : g * g = 1)
-    (hw : w ∈ zpowers g) : w = 1 ∨ w = g := by
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
-  rcases Int.even_or_odd' j with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul]
-    simp [sq, hg]
-  · right
-    rw [zpow_add_one, zpow_mul]
-    simp [sq, hg]
-
 omit [Finite K] in
 theorem eq_one_of_mem_fieldAutSub_of_mem_innDiagSub (e : K ≃* L2 F) {x : MulAut K}
     (hx : x ∈ fieldAutSub e) (hd : x ∈ innDiagSub e) : x = 1 := by
@@ -142,8 +130,8 @@ theorem fus_L2
       intro q hq w hw
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
       exact (Commute.zpow_right (show Commute q σ from (hPσ q hq).symm) j).eq
-    obtain ⟨q, hq, w, hw, rfl⟩ := Back.exists_mul_of_mem_sup_of_commute hcomm hu
-    rcases mem_zpowers_of_mul_self hσσ hw with hw1 | hwσ
+    obtain ⟨q, hq, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hu
+    rcases mem_zpowers_involution hσσ hw with hw1 | hwσ
     · rw [hw1, mul_one] at hu2 ⊢
       obtain ⟨g, hg, hgq⟩ := (ivk_1_2g F hF K e' N).1 q hq z hzP hu2 hz2
       exact ⟨g, hg, Or.inl hgq⟩
@@ -183,7 +171,7 @@ theorem fus_L2
       ∃ ε ∈ E, ζ * ε = ε * ζ ∧ w = ζ * ε := by
     intro w hw
     rw [hcent] at hw
-    obtain ⟨ζ, hζ, ε, hε, rfl⟩ := Back.exists_mul_of_mem_sup_of_commute hZE hw
+    obtain ⟨ζ, hζ, ε, hε, rfl⟩ := exists_mul_of_mem_sup_of_comm hZE hw
     have hcomm := hZE ζ hζ ε hε
     obtain ⟨ζ', hζ', rfl⟩ := hζ
     refine ⟨ζ', ζ'.2, hzu ζ' ζ'.2 (fun q hq => ?_), ε, hε, hcomm, rfl⟩
@@ -304,31 +292,6 @@ theorem fa_L2 (hF : L2Field F) {e' : K ≃* L2 F} (N : L2Notation e') (B : Subgr
     rw [fieldAutHom_twist, hτ₀, h, ← hzσ]
     exact hzσ'.symm
 
-theorem isSolvable_dihedral (z : ℕ) [NeZero z] : Group.IsSolvable (DihedralGroup z) := by
-  classical
-  let R : Subgroup (DihedralGroup z) := Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup z)
-  have hRnormal : R.Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases g with i | i
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-      simp [DihedralGroup.r_mul_r]
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-      simp [DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr, DihedralGroup.inv_sr]
-  have : IsCyclic R := Subgroup.isCyclic_zpowers _
-  let : CommGroup R := IsCyclic.commGroup
-  have hRcard : Nat.card R = z := by rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one]
-  have hQcard : Nat.card (DihedralGroup z ⧸ R) = 2 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup R
-    rw [DihedralGroup.nat_card, hRcard] at h
-    have hz : 0 < z := Nat.pos_of_ne_zero (NeZero.ne z)
-    exact (Nat.eq_of_mul_eq_mul_right hz h).symm
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (DihedralGroup z ⧸ R) := isCyclic_of_prime_card hQcard
-  let : CommGroup (DihedralGroup z ⧸ R) := IsCyclic.commGroup
-  exact Group.isSolvable_of_ker_le_range R.subtype (QuotientGroup.mk' R)
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-
 theorem solv_L2 (hF : L2Field F) (e : K ≃* L2 F) (k₀ : K) (hk₀ : orderOf k₀ = 2) :
     Group.IsSolvable ↥(centralizer ({k₀} : Set K)) := by
   have hq3 : 3 < Nat.card F := hF.2
@@ -345,7 +308,7 @@ theorem solv_L2 (hF : L2Field F) (e : K ≃* L2 F) (k₀ : K) (hk₀ : orderOf k
   obtain ⟨-, hdih, -⟩ := ivk_1_3a F hF K e ε hε hcong d hd k₀ hk₀
   obtain ⟨k, hk, hk2, ⟨φ⟩⟩ := hdih
   have : NeZero k := ⟨by omega⟩
-  have := isSolvable_dihedral k
+  have := isSolvable_dihedralGroup k
   exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
 
 @[expose] def GoodC (Kb : Type) [Group Kb] (σ : MulAut Kb) : Prop :=

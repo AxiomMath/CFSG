@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59C1
 
 import Mathlib.Algebra.Group.Commute.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,47 +14,11 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem fzl59c_sup_comm {P Q : Subgroup G} (hP : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x)
-    (hQ : ∀ x ∈ Q, ∀ y ∈ Q, x * y = y * x) (hPQ : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) :
-    ∀ x ∈ P ⊔ Q, ∀ y ∈ P ⊔ Q, x * y = y * x := by
-  have h1 : ∀ y ∈ P, ∀ x ∈ P ⊔ Q, x * y = y * x := by
-    intro y hy x hx
-    have h : P ⊔ Q ≤ centralizer ({y} : Set G) := by
-      refine sup_le (fun u hu => ?_) (fun u hu => ?_)
-      · rw [mem_centralizer_singleton_iff]
-        exact hP u hu y hy
-      · rw [mem_centralizer_singleton_iff]
-        exact (hPQ y hy u hu).symm
-    exact mem_centralizer_singleton_iff.mp (h hx)
-  have h2 : ∀ y ∈ Q, ∀ x ∈ P ⊔ Q, x * y = y * x := by
-    intro y hy x hx
-    have h : P ⊔ Q ≤ centralizer ({y} : Set G) := by
-      refine sup_le (fun u hu => ?_) (fun u hu => ?_)
-      · rw [mem_centralizer_singleton_iff]
-        exact hPQ u hu y hy
-      · rw [mem_centralizer_singleton_iff]
-        exact hQ u hu y hy
-    exact mem_centralizer_singleton_iff.mp (h hx)
-  intro x hx y hy
-  have h : P ⊔ Q ≤ centralizer ({x} : Set G) := by
-    refine sup_le (fun u hu => ?_) (fun u hu => ?_)
-    · rw [mem_centralizer_singleton_iff]
-      exact (h1 u hu x hx).symm
-    · rw [mem_centralizer_singleton_iff]
-      exact (h2 u hu x hx).symm
-  exact (mem_centralizer_singleton_iff.mp (h hy)).symm
-
 theorem fzl59c_zpowers_comm {P : Subgroup G} {a : G} (hc : ∀ x ∈ P, x * a = a * x) :
     ∀ x ∈ P, ∀ y ∈ zpowers a, x * y = y * x := by
   intro x hx y hy
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
   exact (Commute.zpow_right (hc x hx) n).eq
-
-theorem fzl59c_zpowers_self_comm (a : G) : ∀ x ∈ zpowers a, ∀ y ∈ zpowers a, x * y = y * x := by
-  intro x hx y hy
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hx
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
-  exact (Commute.zpow_zpow_self a m n).eq
 
 structure fzl59c_Abs (Z : Subgroup G) (s t : G) : Prop where
   Z_comm : ∀ z ∈ Z, ∀ z' ∈ Z, z * z' = z' * z
@@ -90,12 +56,12 @@ theorem fzl59c_B_comm_t {x : G} (hx : x ∈ Z ⊔ zpowers s) : x * t = t * x := 
   exact mem_centralizer_singleton_iff.mp (h hx)
 
 theorem fzl59c_B_comm : ∀ x ∈ Z ⊔ zpowers s, ∀ y ∈ Z ⊔ zpowers s, x * y = y * x :=
-  fzl59c_sup_comm hA.Z_comm (fzl59c_zpowers_self_comm s)
+  comm_sup_of hA.Z_comm (szh1c_syl_zpowers_comm s)
     (fzl59c_zpowers_comm fun x hx => (hA.s_comm x hx).symm)
 
 theorem fzl59c_F_comm : ∀ x ∈ (Z ⊔ zpowers s) ⊔ zpowers t, ∀ y ∈ (Z ⊔ zpowers s) ⊔ zpowers t,
     x * y = y * x :=
-  fzl59c_sup_comm (fzl59c_B_comm hA) (fzl59c_zpowers_self_comm t)
+  comm_sup_of (fzl59c_B_comm hA) (szh1c_syl_zpowers_comm t)
     (fzl59c_zpowers_comm fun _ hx => fzl59c_B_comm_t hA hx)
 
 theorem fzl59c_B_sq {x : G} (hx : x ∈ Z ⊔ zpowers s) : x ^ 2 = 1 := by

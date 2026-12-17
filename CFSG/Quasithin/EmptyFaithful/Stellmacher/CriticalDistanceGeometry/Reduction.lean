@@ -30,7 +30,7 @@ theorem exists_quotHom (hA : F53Amalgam H M S) (δ : Geo H M) :
       exact ⟨x, rfl⟩
     · have hx : ((e : OTwoQuot (stab δ) →* Perm (Fin n)).comp
           (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥(stab δ)))) x = e (QuotientGroup.mk x) := rfl
-      rw [hx, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, F1.mem_pCore_iff_coe]
+      rw [hx, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, A38c8.mem_pCore_iff_coe']
       rfl
   cases hv : vtype δ with
   | false =>

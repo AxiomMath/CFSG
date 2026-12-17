@@ -10,6 +10,12 @@ import CFSG.Certificates.Kernel.LocalQTPairsHSnd.SortN
 import CFSG.Certificates.Kernel.LocalQTPairsHSnd.Orbit
 import CFSG.Certificates.Kernel.LocalQTPairsHSnd.Bfs
 import CFSG.Certificates.Kernel.LocalQTPermWSnd.Gen
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Certificates.Kernel.LocalQTSmallSound
+import CFSG.Shared.Mathlib.Data.Finset.Card_3
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -62,8 +68,6 @@ theorem genX_code {cA cB : ℕ} (hA : cX m24a = cA) (hB : cX m24b = cB) (w : Lis
 
 theorem cX_injective : Function.Injective cX := fun _ _ h => Subtype.ext (codeP_injective h)
 
-private theorem tabX_eq (x : X24) : tabX x = x := Subtype.ext (CFSG.Sporadic.Schreier.tab_eq x.1)
-
 private theorem lift_codes (p : X24 → Prop) : ∀ {L : List ℕ}, (∀ c ∈ L, ∃ y, p y ∧ cX y = c) →
     ∃ Tr : List X24, Tr.map cX = L ∧ ∀ y ∈ Tr, p y
   | [], _ => ⟨[], rfl, fun _ h => absurd h List.not_mem_nil⟩
@@ -99,14 +103,11 @@ theorem hkey_code (x : X24) : hkey x = hkK (cX x) := by
   rw [hkey, enc_code]
   rfl
 
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.LQT.Syl.letN y k = k y := by
-  cases y <;> rfl
-
 theorem sqK_zero (n y : ℕ) : CFSG.KC.LQT.Syl.sqK n y 0 = y := rfl
 
 theorem sqK_succ (n y e : ℕ) :
     CFSG.KC.LQT.Syl.sqK n y (e + 1) = CFSG.KC.LQT.Syl.sqK n (CFSG.KC.LQT.P.mul n y y) e :=
-  letN_eq _ _
+  CM.letN_eq' _ _
 
 theorem powK_zero (n s : ℕ) : CFSG.KC.LQT.P.pow n s 0 = CFSG.KC.LQT.P.one n := rfl
 
@@ -131,33 +132,6 @@ theorem beq_enc (u v : X24) : (enc u == enc v) = Nat.beq (cX u) (cX v) := by
 theorem beq_code (u v : X24) : Nat.beq (cX u) (cX v) = decide (u = v) := by
   rw [Bool.eq_iff_iff, Nat.beq_eq, cX_injective.eq_iff, decide_eq_true_eq]
 
-theorem andB_true {a b : Bool} : CFSG.KC.Ord.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [CFSG.KC.Ord.andB]
-
-theorem orB_true {a b : Bool} : CFSG.KC.Ord.orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [CFSG.KC.Ord.orB]
-
-theorem impB_true {a b : Bool} (h : CFSG.KC.LQT.P.impB a b = true) (ha : a = true) : b = true := by
-  subst ha
-  exact h
-
-theorem notB_eq (b : Bool) : CFSG.KC.Ord.notB b = !b := by
-  cases b <;> rfl
-
-theorem lenL_eq (l : List ℕ) : CFSG.KC.LQT.S.lenL l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x l ih => exact congrArg Nat.succ ih
-
-theorem filtL_eq (l : List ℕ) (f : ℕ → Bool) : CFSG.KC.LQT.S.filtL l f = l.filter f := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    change Bool.rec (motive := fun _ => List ℕ) (CFSG.KC.LQT.S.filtL l f)
-      (x :: CFSG.KC.LQT.S.filtL l f) (f x) = _
-    rw [List.filter_cons, ih]
-    cases f x <;> rfl
-
 theorem list_single {l : List ℕ} {a : ℕ} (hnd : l.Nodup) (hall : ∀ c ∈ l, c = a) (hmem : a ∈ l) :
     l = [a] := by
   rcases l with _ | ⟨b, _ | ⟨c, t⟩⟩
@@ -167,27 +141,6 @@ theorem list_single {l : List ℕ} {a : ℕ} (hnd : l.Nodup) (hall : ∀ c ∈ l
     have hb := hall b (by simp)
     have hc := hall c (by simp)
     exact (List.nodup_cons.1 hnd).1 (by rw [hb, ← hc]; simp)
-
-theorem memL_iff (c : ℕ) (l : List ℕ) : CFSG.KC.LQT.S.memL c l = true ↔ c ∈ l := by
-  induction l with
-  | nil => simp [CFSG.KC.LQT.S.memL]
-  | cons x l ih =>
-    change CFSG.KC.Ord.orB (Nat.beq c x) (CFSG.KC.LQT.S.memL c l) = true ↔ c ∈ x :: l
-    rw [List.mem_cons, ← ih]
-    cases h : Nat.beq c x
-    · have : c ≠ x := Nat.ne_of_beq_eq_false h
-      simp [CFSG.KC.Ord.orB, this]
-    · have : c = x := Nat.eq_of_beq_eq_true h
-      simp [CFSG.KC.Ord.orB, this]
-
-theorem allL_iff (l : List ℕ) (f : ℕ → Bool) :
-    CFSG.KC.LQT.P.allL l f = true ↔ ∀ c ∈ l, f c = true := by
-  induction l with
-  | nil => simp [CFSG.KC.LQT.P.allL]
-  | cons x l ih =>
-    change CFSG.KC.Ord.andB (f x) (CFSG.KC.LQT.P.allL l f) = true ↔ _
-    rw [List.forall_mem_cons, ← ih]
-    cases f x <;> simp [CFSG.KC.Ord.andB]
 
 theorem eqL_eq {l m : List ℕ} (h : CFSG.KC.LQT.L.eqL l m = true) : l = m := by
   induction l generalizing m with
@@ -222,15 +175,15 @@ theorem mem_enc {L : List X24} {LC : List ℕ} (hL : (L.map cX).Perm LC) (w : X2
 
 theorem contains_enc {L : List X24} {LC : List ℕ} (hL : (L.map cX).Perm LC) (w : X24) :
     (L.map enc).contains (enc w) = CFSG.KC.LQT.S.memL (cX w) LC := by
-  rw [Bool.eq_iff_iff, List.contains_iff_mem, memL_iff, mem_enc hL]
+  rw [Bool.eq_iff_iff, List.contains_iff_mem, S.memL_iff, mem_enc hL]
 
 theorem decide_enc {L : List X24} {LC : List ℕ} (hL : (L.map cX).Perm LC) (w : X24) :
     decide (enc w ∈ L.map enc) = CFSG.KC.LQT.S.memL (cX w) LC := by
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, memL_iff, mem_enc hL]
+  rw [Bool.eq_iff_iff, decide_eq_true_eq, S.memL_iff, mem_enc hL]
 
 theorem all_codes {L : List X24} {LC : List ℕ} (hL : (L.map cX).Perm LC) (g : X24 → Bool)
     (gk : ℕ → Bool) (hg : ∀ y, g y = gk (cX y)) : L.all g = CFSG.KC.LQT.P.allL LC gk := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, allL_iff]
+  rw [Bool.eq_iff_iff, List.all_eq_true, P.allL_iff]
   constructor
   · intro h c hc
     obtain ⟨y, hy, rfl⟩ := List.mem_map.1 (hL.mem_iff.2 hc)
@@ -297,7 +250,7 @@ theorem sortN_perm (l : List ℕ) : (CFSG.KC.LQT.Syl.sortN l).Perm l := by
     induction m with
     | zero =>
       change (List.map (fun x => [x]) l).flatten.Perm l
-      rw [CFSG.KC.LQT.T2.flatten_singletonsT]
+      rw [flatten_singletons]
     | succ m ih => exact (CFSG.KC.LQT.T2.passGoT_perm _ none).trans ih
   exact key 17
 
@@ -316,7 +269,7 @@ private theorem fiveGo_cons (f : ℕ → ℕ) (q : ℕ) (Q seen : List ℕ) :
       (Bool.rec (motive := fun _ => Bool) (fiveGo f Q (f q :: seen)) true
         (Nat.beq (CFSG.KC.LQT.S.lenL seen) 4))
       (fiveGo f Q seen) (CFSG.KC.LQT.S.memL (f q) seen) :=
-  CFSG.KC.LQT.P.letB_eq (f q) fun v => Bool.rec (motive := fun _ => Bool)
+  Misc.E6Std.letB_eq' (f q) fun v => Bool.rec (motive := fun _ => Bool)
     (Bool.rec (motive := fun _ => Bool) (fiveGo f Q (v :: seen)) true
       (Nat.beq (CFSG.KC.LQT.S.lenL seen) 4))
     (fiveGo f Q seen) (CFSG.KC.LQT.S.memL v seen)
@@ -328,11 +281,11 @@ private theorem fiveK_go (f : ℕ → ℕ) : ∀ (Q seen : List ℕ), fiveGo f Q
   | q :: Q, seen, h, hnd, hlen => by
     rw [fiveGo_cons] at h
     cases hm : CFSG.KC.LQT.S.memL (f q) seen
-    · have hv : f q ∉ seen := fun hv => by rw [(memL_iff _ _).2 hv] at hm; cases hm
+    · have hv : f q ∉ seen := fun hv => by rw [(S.memL_iff _ _).2 hv] at hm; cases hm
       cases hl : Nat.beq (CFSG.KC.LQT.S.lenL seen) 4
       · rw [hm, hl] at h
         have hl' : seen.length ≠ 4 := fun e => by
-          rw [lenL_eq, e] at hl
+          rw [Misc.M12Hyp.lenL_eq, e] at hl
           cases hl
         obtain ⟨S, hS, hS5, hSm⟩ := fiveK_go f Q (f q :: seen) h (List.nodup_cons.2 ⟨hv, hnd⟩)
           (by rw [List.length_cons]; omega)
@@ -343,7 +296,7 @@ private theorem fiveK_go (f : ℕ → ℕ) : ∀ (Q seen : List ℕ), fiveGo f Q
           · exact Or.inl hv'
         · exact Or.inr (List.mem_cons_of_mem _ hv')
       · have h4 : seen.length = 4 := by
-          rw [← lenL_eq]
+          rw [← Misc.M12Hyp.lenL_eq]
           exact Nat.eq_of_beq_eq_true hl
         refine ⟨f q :: seen, List.nodup_cons.2 ⟨hv, hnd⟩, by rw [List.length_cons, h4],
           fun v hvS => ?_⟩
@@ -450,7 +403,7 @@ theorem clHK_sound (key : X24 → ℕ) (gens : List X24) {GC : List ℕ} (hG : (
   have hinj : ∀ x ∈ CFSG.KC.LQT.PWSnd.Ball gens fuel, ∀ y ∈ CFSG.KC.LQT.PWSnd.Ball gens fuel,
       key x = key y → x = y := fun x hx y hy h =>
     hk x y ((hinC x.1).2 (hBallInC x hx)) ((hinC y.1).2 (hBallInC y hy)) h
-  obtain ⟨hnd, hmem⟩ := CFSG.KC.LQT.PWSnd.closureListH_spec tabX tabX_eq key gens fuel hinj
+  obtain ⟨hnd, hmem⟩ := CFSG.KC.LQT.PWSnd.closureListH_spec tabX KD.LQT.C4094.tabX_eq' key gens fuel hinj
   have hball : ∀ x : X24, x ∈ CFSG.KC.LQT.PWSnd.Ball gens fuel ↔
       CFSG.KC.LQT.CM.InC 24 C (x : Perm (Fin 24)) := by
     intro x
@@ -624,31 +577,9 @@ theorem sincA_pairwise : ∀ (l : List ℕ) (o : Option ℕ), CFSG.KC.LQT.T2.sin
   | x :: l, o, h => by
     have h' : CFSG.KC.Ord.andB (Option.rec (motive := fun _ => Bool) true (fun y => Nat.blt y x) o)
         (CFSG.KC.LQT.T2.sincA l (some x)) = true := h
-    rw [andB_true] at h'
+    rw [CFSG.KC.LQT.P.andB_iff] at h'
     refine List.Pairwise.cons (fun z hz => ?_) (sincA_pairwise l (some x) h'.2)
     exact (CFSG.KC.LQT.T2.sincA_spec l (some x) h'.2).2 x rfl z hz
-
-private theorem getK_Syl_eq {α : Type} : ∀ (l : List α) (i : ℕ) (d : α),
-    CFSG.KC.LQT.Syl.getK l i d = l.getD i d
-  | [], _, _ => by rw [List.getD_nil]; rfl
-  | _ :: _, 0, _ => by rw [List.getD_cons_zero]; rfl
-  | _ :: t, i + 1, d => by
-    rw [List.getD_cons_succ]
-    exact getK_Syl_eq t i d
-
-private theorem getK_S_eq : ∀ (l : List ℕ) (i : ℕ), CFSG.KC.LQT.S.getK l i = l.getD i 0
-  | [], _ => rfl
-  | x :: t, i => by
-    change Bool.rec (motive := fun _ => ℕ) (CFSG.KC.LQT.S.getK t (Nat.sub i 1)) x
-      (Nat.beq i 0) = _
-    cases i with
-    | zero => rfl
-    | succ i =>
-      have e : Nat.beq (i + 1) 0 = false := rfl
-      rw [e]
-      dsimp only
-      rw [getK_S_eq t, List.getD_cons_succ]
-      rfl
 
 private theorem lastK_cons : ∀ (x : ℕ) (t : List ℕ),
     lastK (x :: t) = (x :: t).getLast (List.cons_ne_nil x t)
@@ -717,7 +648,7 @@ private theorem prF_spec (lv : Lvl) (d : ℕ) : ∀ m, (∃ j < m, CFSG.KC.LQT.S
     cases hc : CFSG.KC.Ord.andB (Nat.beq (CFSG.KC.LQT.S.getK lv.2.2.1 m) d)
         (CFSG.KC.Ord.notB (Nat.beq (CFSG.KC.LQT.S.getK lv.2.1 m) 0)) with
     | true =>
-      rw [andB_true, notB_eq, Bool.not_eq_true'] at hc
+      rw [CFSG.KC.LQT.P.andB_iff, Cov.Parse.notB_eq', Bool.not_eq_true'] at hc
       exact ⟨m, Nat.lt_succ_self m, Nat.ne_of_beq_eq_false hc.2, rfl⟩
     | false =>
       have hjm : j < m := by
@@ -731,14 +662,14 @@ private theorem prF_spec (lv : Lvl) (d : ℕ) : ∀ m, (∃ j < m, CFSG.KC.LQT.S
           cases h : Nat.beq (CFSG.KC.LQT.S.getK lv.2.1 j) 0
           · rfl
           · exact absurd (Nat.eq_of_beq_eq_true h) hne
-        rw [hb1, hb2, notB_eq] at hc
-        exact Bool.false_ne_true (hc.symm.trans (andB_true.2 ⟨rfl, rfl⟩))
+        rw [hb1, hb2, Cov.Parse.notB_eq'] at hc
+        exact Bool.false_ne_true (hc.symm.trans (CFSG.KC.LQT.P.andB_iff.2 ⟨rfl, rfl⟩))
       obtain ⟨j', hj', hne', e⟩ := prF_spec lv d m ⟨j, hjm, hne, hd⟩
       exact ⟨j', Nat.lt_succ_of_lt hj', hne', e⟩
 
 private theorem getK_posReps (lv : Lvl) {d : ℕ} (hd : d < lv.2.2.2) :
     CFSG.KC.LQT.S.getK (posReps 24 lv) d = prF lv d 24 := by
-  rw [getK_S_eq]
+  rw [PHSnd.getK_nat]
   unfold posReps
   rw [List.getD_eq_getElem _ _ (by simpa using hd), List.getElem_map, List.getElem_range]
   rfl
@@ -752,8 +683,8 @@ private theorem pos_of : ∀ (C : List Lvl) (prev : List ℕ),
     change CFSG.KC.Ord.andB (CFSG.KC.Ord.andB _ _)
       (CFSG.KC.LQT.CM.okFrom 24 C (lv.1 :: prev)) = true at h
     change CFSG.KC.Ord.andB _ (CFSG.KC.LQT.L.chainInj 24 C) = true at hI
-    rw [andB_true, andB_true] at h
-    rw [andB_true] at hI
+    rw [CFSG.KC.LQT.P.andB_iff, CFSG.KC.LQT.P.andB_iff] at h
+    rw [CFSG.KC.LQT.P.andB_iff] at hI
     intro l hl
     rcases List.mem_cons.1 hl with e | hl
     · subst e
@@ -791,7 +722,7 @@ theorem hk_data (C : List Lvl) (hC : chainOK 24 C = true)
   have hpos := pos_of C [] (by rw [← CFSG.KC.LQT.CM.chainOK_eq]; exact hC) hIn
   have hlv := CFSG.KC.LQT.CM.chainP_lvOK (CFSG.KC.LQT.CM.chainP_of_ok hC hIn)
   set g : ℕ → ℕ := fun i => hkK (prodIdx 24 C (C.map (posReps 24)) i) with hg
-  have hKl : K = I.length := by rw [← hK, CFSG.KC.LQT.LK.lenA_eq]
+  have hKl : K = I.length := by rw [← hK, BW.Pf.lenA_eq]
   have hpw : (I.flatten.map g).Pairwise (· < ·) := by
     have := pairwise_blocks g I [] List.Pairwise.nil ?_ ?_
     · rwa [List.nil_append] at this
@@ -800,7 +731,7 @@ theorem hk_data (C : List Lvl) (hC : chainOK 24 C = true)
       have h' : CFSG.KC.Ord.andB (Nat.blt 0 (CFSG.KC.LQT.S.lenL B))
           (CFSG.KC.LQT.T2.sincK (List.map g (List.append [] B))) = true :=
         hb 0 (by rw [hKl]; simp)
-      rw [andB_true, lenL_eq] at h'
+      rw [CFSG.KC.LQT.P.andB_iff, Misc.M12Hyp.lenL_eq] at h'
       refine ⟨fun e => ?_, sincA_pairwise _ none h'.2⟩
       rw [e] at h'
       exact absurd h'.1 (by decide)
@@ -810,7 +741,7 @@ theorem hk_data (C : List Lvl) (hC : chainOK 24 C = true)
           (CFSG.KC.LQT.T2.sincK (List.map g (List.append [lastK (CFSG.KC.LQT.Syl.getK I k [])]
             (CFSG.KC.LQT.Syl.getK I (k + 1) [])))) = true :=
         hb (k + 1) (by rw [hKl]; exact hk)
-      rw [andB_true, lenL_eq, getK_Syl_eq, getK_Syl_eq] at h'
+      rw [CFSG.KC.LQT.P.andB_iff, Misc.M12Hyp.lenL_eq, PHSnd.getK_syl, PHSnd.getK_syl] at h'
       refine ⟨fun e => ?_, sincA_pairwise _ none h'.2⟩
       rw [e] at h'
       exact absurd h'.1 (by decide)
@@ -820,7 +751,7 @@ theorem hk_data (C : List Lvl) (hC : chainOK 24 C = true)
     exact hpw
   have hDnd : D.Nodup := List.Nodup.of_map hkK (hDk.imp ne_of_lt)
   have hDlen : D.length = chainF C := by
-    rw [hD, List.length_map, ← lenL_eq]
+    rw [hD, List.length_map, ← Misc.M12Hyp.lenL_eq]
     exact hI
   have hDs : ∀ c ∈ D, ∃ σ : Perm (Fin 24), CFSG.KC.LQT.CM.InC 24 C σ ∧
       c = CFSG.KC.LQT.P.code σ := by
@@ -1022,7 +953,7 @@ private theorem cntFrom_eq (n : ℕ) (f : ℕ → Bool) : ∀ (C : List Lvl) (p 
               cntFrom n C f (CFSG.KC.LQT.P.mul n p (CFSG.KC.LQT.S.getK lv.2.1 m)) := by
             unfold cntS
             rw [hb]
-            exact letN_eq _ _
+            exact CM.letN_eq' _ _
           rw [e1, cntFrom_eq n f C]
           simp only [List.filter_singleton, hne, _root_.Bool.cond_true, List.flatMap_singleton]
         · have heq : (CFSG.KC.LQT.S.getK lv.2.1 m != 0) = false := by
@@ -1186,7 +1117,7 @@ theorem packK_eq (l : List ℕ) : packK l = packL l := by
     | nil => intro acc; rfl
     | cons m l ih =>
       intro acc
-      refine (letN_eq _ _).trans ?_
+      refine (CM.letN_eq' _ _).trans ?_
       exact ih _
   exact key l 0
 
@@ -1276,7 +1207,7 @@ theorem encTrio_bound {τ : Finset (Finset (Fin 24))} (hne : ∅ ∉ τ) :
     ∀ d ∈ encTrio τ, 0 < d ∧ d < 2 ^ 24 := by
   intro d hd
   obtain ⟨B, hB, rfl⟩ := mem_encTrio.1 hd
-  exact maskF_bound (Finset.nonempty_iff_ne_empty.2 fun e => hne (e ▸ hB))
+  exact maskF_bound (Finset.ne_empty_iff_nonempty.1 fun e => hne (e ▸ hB))
 
 theorem encTrio_length (τ : Finset (Finset (Fin 24))) : (encTrio τ).length = τ.card := by
   rw [encTrio, Finset.length_sort, Finset.card_image_of_injective _ fun _ _ h => maskF_inj h]
@@ -1336,16 +1267,12 @@ theorem dedupA_spec : ∀ (l : List ℕ) (o : Option ℕ),
           · exact Or.inl h
           · exact Or.inr (by rw [← hx]; exact h)
 
-theorem mem_dedupS {l : List ℕ} {y : ℕ} : y ∈ CFSG.KC.LQT.Syl.dedupS l ↔ y ∈ l := by
-  obtain ⟨h1, -, h3⟩ := dedupA_spec l none
-  exact ⟨h1 y, fun hy => (h3 y hy).resolve_right (by simp)⟩
-
 theorem length_dedupS (l : List ℕ) : (CFSG.KC.LQT.Syl.dedupS l).length ≤ l.length :=
   (dedupA_spec l none).2.1
 
 theorem mem_dedupS_sortN {l : List ℕ} {y : ℕ} :
     y ∈ CFSG.KC.LQT.Syl.dedupS (CFSG.KC.LQT.Syl.sortN l) ↔ y ∈ l := by
-  rw [mem_dedupS, (sortN_perm l).mem_iff]
+  rw [J4Q.VOrbTree.mem_dedupS, (sortN_perm l).mem_iff]
 
 theorem imgMask_eq (n g m : ℕ) :
     imgMask n g m = CFSG.KC.LQT.PW.orW 1 (fun i => Bool.rec (motive := fun _ => ℕ) 0 1
@@ -1361,7 +1288,7 @@ theorem imgMask_eq (n g m : ℕ) :
           (fun i => Bool.rec (motive := fun _ => ℕ) 0 1 (m.testBit i)) (CFSG.KC.LQT.P.img g) n)
           (Nat.shiftLeft (Bool.rec (motive := fun _ => ℕ) 0 1 (m.testBit n))
           (Nat.mul 1 (CFSG.KC.LQT.P.img g n))) := rfl
-    rw [e1, e2, ← ih, CFSG.KC.LQT.PW.bit_eq]
+    rw [e1, e2, ← ih, beq_bit]
     cases m.testBit n
     · change imgMask n g m = imgMask n g m ||| (0 <<< (1 * CFSG.KC.LQT.P.img g n))
       rw [Nat.zero_shiftLeft, Nat.or_zero]
@@ -1371,12 +1298,6 @@ theorem imgMask_eq (n g m : ℕ) :
 
 theorem img_cX (x : X24) (i : Fin 24) : CFSG.KC.LQT.P.img (cX x) i = ((x : Perm (Fin 24)) i : ℕ) :=
   CFSG.KC.LQT.P.img_code (by norm_num) x.1 i
-
-theorem pAI24 (σ : Perm (Fin 24)) (k : Fin 24) : σ (σ⁻¹ k) = k := by
-  rw [← Perm.mul_apply, mul_inv_cancel, Perm.one_apply]
-
-theorem pIA24 (σ : Perm (Fin 24)) (k : Fin 24) : σ⁻¹ (σ k) = k := by
-  rw [← Perm.mul_apply, inv_mul_cancel, Perm.one_apply]
 
 theorem mem_smul_iff (x : X24) (B : Finset (Fin 24)) (k : Fin 24) :
     k ∈ x • B ↔ (x : Perm (Fin 24))⁻¹ k ∈ B := by
@@ -1401,14 +1322,14 @@ theorem imgMask_maskF (x : X24) (B : Finset (Fin 24)) :
   by_cases hk : k < 24
   · set i : Fin 24 := (x : Perm (Fin 24))⁻¹ ⟨k, hk⟩ with hi
     have hpk : CFSG.KC.LQT.P.img (cX x) i = k := by rw [img_cX, hi, pAI24]
-    rw [CFSG.KC.LQT.PW.imgW_orW_of (fun j _ => CFSG.KC.LQT.PW.boolRec_lt _) hp i.isLt hpk,
+    rw [CFSG.KC.LQT.PW.imgW_orW_of (fun j _ => boolNat_lt _) hp i.isLt hpk,
       maskF_eq', CFSG.KC.LQT.PW.testBit_sum_two_pow]
     simp only [CFSG.KC.LQT.PW.indF, hk, dite_true, mem_smul_iff, ← hi]
     by_cases hm : i ∈ B <;> simp [hm]
   · have hn : ∀ i < 24, CFSG.KC.LQT.P.img (cX x) i ≠ k := fun i hi e => by
       rw [img_cX x ⟨i, hi⟩] at e
       exact hk (e ▸ Fin.isLt _)
-    rw [CFSG.KC.LQT.PW.imgW_orW_none (fun j _ => CFSG.KC.LQT.PW.boolRec_lt _) hn]
+    rw [CFSG.KC.LQT.PW.imgW_orW_none (fun j _ => boolNat_lt _) hn]
     simp [CFSG.KC.LQT.PW.indF, hk]
 
 theorem trio_fix (x : X24) (τ : Finset (Finset (Fin 24))) (hne : ∅ ∉ τ) (hcard : τ.card ≤ 24)
@@ -1431,7 +1352,7 @@ theorem trio_fix (x : X24) (τ : Finset (Finset (Fin 24))) (hne : ∅ ∉ τ) (h
     obtain ⟨B, hB, rfl⟩ := (hL a).1 (mem_dedupS_sortN.1 ha)
     refine maskF_bound ?_
     rw [Finset.smul_finset_nonempty]
-    exact Finset.nonempty_iff_ne_empty.2 fun e => hne (e ▸ hB)
+    exact Finset.ne_empty_iff_nonempty.1 fun e => hne (e ▸ hB)
   have hAl : A.length ≤ 24 := by
     refine (length_dedupS _).trans ?_
     rw [(sortN_perm L).length_eq, hLdef, List.length_map]
@@ -1641,7 +1562,7 @@ private theorem hkB_inj {B : List Blk} {R : ℕ} (hR : 0 < R) (hk : ∀ r < R, h
     exact Nat.mul_lt_mul_of_lt_of_le hvlt le_rfl hR |>.trans_eq (Nat.mul_comm _ _)
   have hnd : (((flatB B).filter fun d => inRange R r (hkK d)).map hkK).Nodup := by
     have h1 := sincK_nodup (hk r hrR)
-    rw [(sortN_perm _).nodup_iff, filtL_eq, List.filter_map] at h1
+    rw [(sortN_perm _).nodup_iff, CFSG.KC.LQT.T2.filtL_eqT, List.filter_map] at h1
     exact h1
   have hin : ∀ d, hkK d = v → inRange R r (hkK d) = true := fun d hd => by
     rw [hd]
@@ -1744,9 +1665,9 @@ theorem class_sound (z : X24) (fuel : ℕ) {cA cB zc : ℕ} (hA : cX m24a = cA) 
   have h0 : z ∈ Tr := (hmem z).2 (by rw [hz]; exact hzc)
   have hf' : Tr.length ≤ fuel := by
     have hlen : Tr.length = (flatB B).length := by rw [← hTrmap, List.length_map]
-    rw [hlen, ← lenL_eq]
+    rw [hlen, ← Misc.M12Hyp.lenL_eq]
     exact hf
-  have hP := CFSG.KC.LQT.PHSnd.bfsOrbit_perm tabX tabX_eq hkey gensC z fuel Tr hnd
+  have hP := CFSG.KC.LQT.PHSnd.bfsOrbit_perm tabX KD.LQT.C4094.tabX_eq' hkey gensC z fuel Tr hnd
     (class_inj hR hk hmem) h0 (class_closed hA hB hmem hcl) (class_reach hA hB hz hmem hreach)
     hf'
   rw [← hTrmap]
@@ -1819,7 +1740,7 @@ theorem trio_sound (τ : Finset (Finset (Fin 24))) (fuel : ℕ) {cA cB tc : ℕ}
     rw [← e]
     exact foldr_mem gensA τ S hS0 hSc w hw
   have hf' : Tr.length ≤ fuel := by
-    rw [hTr, List.length_map, List.length_attach, ← lenL_eq]
+    rw [hTr, List.length_map, List.length_attach, ← Misc.M12Hyp.lenL_eq]
     exact hf
   have hP := CFSG.KC.LQT.PHSnd.bfsOrbit_perm id (fun _ => rfl) encTrio gensA τ fuel Tr hnd
     hinj h0 hcl' hreach' hf'

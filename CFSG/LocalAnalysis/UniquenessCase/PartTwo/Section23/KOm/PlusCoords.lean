@@ -44,7 +44,7 @@ theorem exists_plusCoords {W : Type} [CommGroup W] [Finite W] {H : Subgroup (Mul
   obtain ⟨-, K, hK, hKfin, hKcard, hR⟩ := hN
   let : Field K := hK
   let : Finite K := hKfin
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have h4 : 4 ≤ Nat.card K := by
     rw [hKcard]
     calc 4 = 2 ^ 2 := by norm_num

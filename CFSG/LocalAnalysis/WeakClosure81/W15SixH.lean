@@ -40,7 +40,7 @@ theorem exists_fixed_mul (h : Cex15 M V₀ V U S) {r : ℕ} [Fact r.Prime] (hr :
   let T : Set G := {x : G | x * v⁻¹ ∈ V₀}
   have hT : ∀ q ∈ Q, ∀ x ∈ T, q * x * q⁻¹ ∈ T := by
     intro q hq x hx
-    obtain ⟨hqM, hqN, hcomm⟩ := FourteenTwo.mem_cTilde_iff_comm.1 (hQC hq)
+    obtain ⟨hqM, hqN, hcomm⟩ := UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (hQC hq)
     have hx' : x * v⁻¹ ∈ V₀ := hx
     show q * x * q⁻¹ * v⁻¹ ∈ V₀
     have e : q * x * q⁻¹ * v⁻¹ = (q * (x * v⁻¹) * q⁻¹) * (q * v * q⁻¹ * v⁻¹) := by group
@@ -122,7 +122,7 @@ theorem false_of_fixedPointFree (h : Cex15 M V₀ V U S) {r : ℕ} [Fact r.Prime
     h.inf_centralizer_eq hr hQ.isPGroup hQ.le hxQ hxU hfix
   have hCM : ((F11.CTilde M V₀ V).subgroupOf M).Normal :=
     cTilde_subgroupOf_normal hH.h6.elemAbelian hVM hV₀M
-  have hfrat := frattini_isSylowIn (cTilde_le_M M V₀ V) hCM hQ
+  have hfrat := frattini_isSylowIn (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V) hCM hQ
   have hnorm : ∀ n ∈ M, n ∈ normalizer (Q : Set G) → ∀ u ∈ U, n * u * n⁻¹ ∈ U := by
     intro n hnM hnQ u hu
     rw [← hCQ]
@@ -149,7 +149,7 @@ theorem false_of_fixedPointFree (h : Cex15 M V₀ V U S) {r : ℕ} [Fact r.Prime
     intro m hm
     obtain ⟨y, hy, n, hnM, hnQ, hyn⟩ := hfrat m hm
     refine ⟨n, ⟨hnM, hnormU n hnM hnQ⟩, n⁻¹ * y * n, ?_, ?_⟩
-    · have := hCM.conj_mem ⟨y, cTilde_le_M M V₀ V hy⟩ (Subgroup.mem_subgroupOf.2 hy)
+    · have := hCM.conj_mem ⟨y, UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hy⟩ (Subgroup.mem_subgroupOf.2 hy)
         ⟨n⁻¹, M.inv_mem hnM⟩
       simpa using Subgroup.mem_subgroupOf.1 this
     · rw [← hyn]

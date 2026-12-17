@@ -180,7 +180,7 @@ theorem rho_inj_of_ne_bot {T Mc Z₁ Z₂ L : Subgroup G} (hF : Facts15128 T Mc 
   obtain ⟨g, hg⟩ := hrange (conjAct (uOf1527 Z₂ L) ⟨l, hF.LU hl⟩)
     (FLc.mem_autOn_iff.2 ⟨l, hF.LU hl, hl, rfl⟩)
   have h1 : conjAct (uOf1527 Z₂ L) ⟨l, hF.LU hl⟩ = 1 := by rw [← hg, hall g]
-  have h2 := FLc.conjAct_coe (hF.LU hl) (⟨u, hu⟩ : ↥(uOf1527 Z₂ L))
+  have h2 := SimsF5.tr_conjAct_apply (hF.LU hl) (⟨u, hu⟩ : ↥(uOf1527 Z₂ L))
   rw [h1] at h2
   have h3 : u = l * u * l⁻¹ := h2
   calc l * u = (l * u * l⁻¹) * l := by group
@@ -216,7 +216,7 @@ theorem autOn_ML_of_fixZ {T Mc Z₁ Z₂ L : Subgroup G} (hF : Facts15128 T Mc Z
     have h1 := hfixZ x hx ⟨z, hzU⟩ hz
     rw [← hρl] at h1
     have h2 := congrArg (fun w : ↥(uOf1527 Z₂ L) => (w : G)) h1
-    simpa [FLc.conjAct_coe hl] using h2
+    simpa [SimsF5.tr_conjAct_apply hl] using h2
   rw [← hρl]
   exact FLc.mem_autOn_iff.2 ⟨l, hl, hlM, rfl⟩
 
@@ -258,7 +258,7 @@ theorem normalize_rho {T Mc Z₁ Z₂ L : Subgroup G} (hF : Facts15128 T Mc Z₁
   intro s hs v hv
   obtain ⟨y, hy, hyS, hρy⟩ := FLc.mem_autOn_iff.1 (hT s hs)
   apply Subtype.ext
-  rw [← hρy, FLc.conjAct_coe hy]
+  rw [← hρy, SimsF5.tr_conjAct_apply hy]
   exact hF.ZUS y hyS (v : G) hv
 
 theorem ctx_excl {T Mc Z₁ Z₂ L : Subgroup G} (hF : Facts15128 T Mc Z₁ Z₂ L)
@@ -275,7 +275,7 @@ theorem ctx_excl {T Mc Z₁ Z₂ L : Subgroup G} (hF : Facts15128 T Mc Z₁ Z₂
   have hlt := ctx_core_asym hF hn3 (ρ₀.comp (MulAut.conj h).toMonoidHom) hinj hr1 hr2 hT hII' hI' hasym
     (fun x hx v hv => hfix h v (hF.ZUle hv) (fun s hs => hfixS s hs v hv) x hx)
     (fun A'' hU hR hne => hmod hρ₀inj h A'' hU hR hne) hAQ hA
-  have hge := @FLc.card_le_of_offender ↥(uOf1527 Z₂ L) (commGroupOfElemAbelian hF.hU) _ _ hAoff
+  have hge := @GE23.card_le_of_offender ↥(uOf1527 Z₂ L) (commGroupOfElemAbelian hF.hU) _ _ hAoff
   exact absurd hlt (not_lt.2 hge)
 
 end CFSG.Quasithin

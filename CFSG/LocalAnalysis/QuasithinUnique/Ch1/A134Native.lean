@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeBasic
 public import CFSG.Quasithin.Background.A3Structure36AQuasi
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -97,25 +98,6 @@ theorem exists_odd_prime_dvd_card_of_quasisimple {L : Type*} [Group L] [Finite L
     exact hab (Subsingleton.elim _ _)
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial L).ne (Group.isPerfect_def.mp hL.1)
 
-theorem commute_of_components {H : Type*} [Group H] [Finite H] {L₁ L₂ : Subgroup H}
-    (h₁ : CFSG.IsComponent L₁) (h₂ : CFSG.IsComponent L₂) (hne : L₁ ≠ L₂) :
-    ∀ u ∈ L₁, ∀ v ∈ L₂, u * v = v * u := by
-  rcases CFSG.LocalCores.distinct_components_commute h₁ h₂ with h | h
-  · exact absurd h hne
-  · intro u hu v hv
-    exact (Subgroup.mem_centralizer_iff.mp
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hu) v hv).symm
-
-theorem not_mem_center_map {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {a : X}
-    (ha : a ∉ Subgroup.center X) : e a ∉ Subgroup.center Y := by
-  intro h
-  apply ha
-  rw [Subgroup.mem_center_iff] at h ⊢
-  intro g
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact h (e g)
-
 theorem a134For_of_component_data {H : Type} [Group H] [Finite H] (hR : A134RankOneFact)
     (hrank : ∀ q : ℕ, q.Prime → q ≠ 2 → CFSG.Open.pRank q (⊤ : Subgroup H) ≤ 2)
     (hcomp : ∀ L : Subgroup H, CFSG.IsComponent L →
@@ -124,7 +106,7 @@ theorem a134For_of_component_data {H : Type} [Group H] [Finite H] (hR : A134Rank
   intro L₁ L₂ h₁ h₂ hne ⟨φ⟩
   obtain ⟨hZ₁, hlist⟩ := hcomp L₁ h₁
   have : Group.IsPerfect ↥L₁ := h₁.1.1
-  have hcomm := commute_of_components h₁ h₂ hne
+  have hcomm := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne h₁ h₂ hne
   refine ⟨?_, Or.inl (hR _ hlist ?_)⟩
   ·
     intro L hL ⟨e⟩
@@ -134,8 +116,8 @@ theorem a134For_of_component_data {H : Type} [Group H] [Finite H] (hR : A134Rank
     obtain ⟨r, hr, hr2, hrL⟩ := exists_odd_prime_dvd_card_of_quasisimple h₁.1
     obtain ⟨a, har, haZ⟩ := exists_orderOf_not_mem_center_of_card_center hZ₁ hr hr2 hrL
     have har' : a ^ r = 1 := har ▸ pow_orderOf_eq_one a
-    have hc1L : ∀ u ∈ L₁, ∀ v ∈ L, u * v = v * u := commute_of_components h₁ hL (Ne.symm hL1)
-    have hc2L : ∀ u ∈ L₂, ∀ v ∈ L, u * v = v * u := commute_of_components h₂ hL (Ne.symm hL2)
+    have hc1L : ∀ u ∈ L₁, ∀ v ∈ L, u * v = v * u := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne h₁ hL (Ne.symm hL1)
+    have hc2L : ∀ u ∈ L₂, ∀ v ∈ L, u * v = v * u := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne h₂ hL (Ne.symm hL2)
     have hAB : ∀ u ∈ L₁ ⊔ L₂, ∀ v ∈ L, u * v = v * u := by
       have : L₁ ⊔ L₂ ≤ Subgroup.centralizer (L : Set H) :=
         sup_le (fun u hu => Subgroup.mem_centralizer_iff.mpr fun v hv => (hc1L u hu v hv).symm)
@@ -203,9 +185,9 @@ theorem component_center_card
     (hL : CFSG.IsComponent L) :
     Nat.card (Subgroup.center ↥L) = 1 ∨ Nat.card (Subgroup.center ↥L) = 3 := by
   have := hG.finite
-  have hsub : IsSubnormal L ⊤ := A3.subnormal_top_iff.mpr hL.2
+  have hsub : IsSubnormal L ⊤ := IsSubnormal.top_iff.mpr hL.2
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) :=
-    A36A.odd_card_center (hG.pCore_two_of_subnormal hsub)
+    Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot (hG.pCore_two_of_subnormal hsub)
   exact (catalogStepHyp ↥L hL.1 (hG.subgroup L) hodd).1
 
 theorem component_list
@@ -227,3 +209,16 @@ theorem a134SQTKFactCat_of_rankOne
   fun _ _ _ hH => a134For_of_rankOne hR hH
 
 end CFSG.QuasithinUnique.Vol2Native
+
+end
+
+namespace CFSG.Quasithin.H13.NF314ptA312
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10.A312C.card_j4 {X : Type} [Group X]
+    (h : CFSG.Quasithin.IsSporadic .J4 X) : Nat.card X = 86775571046077562880 := by
+  obtain ⟨e⟩ := h
+  have : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .J4) = 86775571046077562880 :=
+    CFSG.Sporadic.J4.card_J4
+  rw [Nat.card_congr e.toEquiv, this]
+
+end CFSG.Quasithin.H13.NF314ptA312

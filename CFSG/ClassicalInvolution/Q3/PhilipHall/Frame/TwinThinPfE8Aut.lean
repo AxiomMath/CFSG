@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T16
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPfGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem e8_centralizes {X E : Subgroup G} (hE : E8Struct X E) {J : Subgroup G} {
   obtain ⟨a, ha⟩ := hy3
   have hN : Odd (3 ^ a) := Odd.pow (by decide)
   have hyz : y * z = z * y := hyJ z hz
-  have hcomm : ∀ {a b : G}, a ∈ E → b ∈ E → a * b = b * a := fun ha hb => comm_of_sq hE.sq ha hb
+  have hcomm : ∀ {a b : G}, a ∈ E → b ∈ E → a * b = b * a := fun ha hb => four_comm hE.sq ha hb
   have hy' : y⁻¹ ∈ Subgroup.normalizer (X : Set G) := (Subgroup.normalizer _).inv_mem hy
   have hyE : ∀ e ∈ E, y * e * y⁻¹ ∈ E := by
     intro e he

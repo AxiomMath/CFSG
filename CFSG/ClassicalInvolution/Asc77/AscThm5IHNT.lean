@@ -101,7 +101,7 @@ variable {H : Type} [Group H] [Finite H]
 theorem thm5IH_mem_four_nt {K J : Subgroup H} {z t : H} (hKJ : Commutes K J)
     (hz : IsUniqueInvolution K z) (ht : IsUniqueInvolution J t) (hzJ : z ∉ J) {u : H}
     (hu : u ∈ K ⊔ J) (hu2 : u * u = 1) : u = 1 ∨ u = z ∨ u = t ∨ u = z * t := by
-  obtain ⟨k, hk, j, hj, hkj⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hKJ hu
+  obtain ⟨k, hk, j, hj, hkj⟩ := ModelFacts.TG3.mem_sup_of_commutes hKJ hu
   have hkjc : k * j = j * k := hKJ k hk j hj
   have hkk : k * k = (j * j)⁻¹ := by
     have h : (k * k) * (j * j) = 1 := by

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma413Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -12,44 +15,13 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem exists_involution_inf_center {R H : Subgroup G} (hR : IsPGroup 2 R) (hHR : H ≤ R)
-    (hRH : R ≤ normalizer (H : Set G)) (hH : H ≠ ⊥) :
-    ∃ x ∈ H, orderOf x = 2 ∧ ∀ r ∈ R, r * x = x * r := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥R := hR.isNilpotent
-  set H' := H.subgroupOf R with hH'
-  have hn : H'.Normal := (normal_subgroupOf_iff_le_normalizer hHR).mpr hRH
-  have hH'1 : H' ≠ ⊥ := by
-    intro h1
-    apply hH
-    rw [eq_bot_iff]
-    intro x hx
-    have h2 : (⟨x, hHR hx⟩ : ↥R) ∈ H' := hx
-    rw [h1, mem_bot] at h2
-    rw [mem_bot]
-    exact congrArg Subtype.val h2
-  have hne := Group.IsNilpotent.inf_center_ne_bot_of_normal hH'1
-  set Z := H' ⊓ center ↥R with hZ
-  have hZp : IsPGroup 2 Z := hR.to_subgroup Z
-  obtain ⟨m, hm⟩ := hZp.exists_card_eq
-  have hm1 : m ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hm
-    exact hne ((Subgroup.card_eq_one).mp hm)
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := ↥Z) 2
-    (by rw [hm]; exact dvd_pow_self 2 hm1)
-  refine ⟨((c : ↥R) : G), (mem_inf.mp c.2).1, ?_, fun r hr => ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hc]
-  · have h1 := mem_center_iff.mp (mem_inf.mp c.2).2 ⟨r, hr⟩
-    exact congrArg Subtype.val h1
-
 theorem exists_involution_centralizing {P H : Subgroup G} (hP : IsPGroup 2 P)
     (hPH : P ≤ normalizer (H : Set G)) (hH : Even (Nat.card H)) :
     ∃ x ∈ H, orderOf x = 2 ∧ ∀ p ∈ P, p * x = x * p := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := H ⊔ P with hQ
   have hQH : Q ≤ normalizer (H : Set G) := sup_le le_normalizer hPH
-  obtain ⟨R, hR, hPR⟩ := exists_isSylowOf_ge_of_le (le_sup_right : P ≤ Q) hP
+  obtain ⟨R, hR, hPR⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_sup_right : P ≤ Q) hP
   have hRH := hR.inf_of_le_normalizer (le_sup_left : H ≤ Q) hQH
   have hRH1 : R ⊓ H ≠ ⊥ := by
     intro h1
@@ -60,8 +32,8 @@ theorem exists_involution_centralizing {P H : Subgroup G} (hP : IsPGroup 2 P)
         (even_iff_two_dvd.mp hH)).ne'
     have h4 : 2 ≤ 2 ^ (Nat.card H).factorization 2 := Nat.le_self_pow h3 2
     omega
-  obtain ⟨x, hx, hx2, hxc⟩ := exists_involution_inf_center hR.isPGroup inf_le_left
-    (fun r hr => mem_normalizer_inf_of_mem (le_normalizer hr) (hQH (hR.le hr))) hRH1
+  obtain ⟨x, hx, hx2, hxc⟩ := exists_involution_center hR.isPGroup inf_le_left
+    (fun r hr => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hr) (hQH (hR.le hr))) hRH1
   exact ⟨x, (mem_inf.mp hx).2, hx2, fun p hp => hxc p (hPR hp)⟩
 
 theorem le_coreActionKernel_of_mem_inf
@@ -99,7 +71,7 @@ theorem isSylowOf_inf_footeK
   have hKCD : K ⊓ C ≤ C ⊓ centralizer ({s} : Set G) := fun x hx =>
     mem_inf.mpr ⟨(mem_inf.mp hx).2, hKs (mem_inf.mp hx).1⟩
   have hDKC : C ⊓ centralizer ({s} : Set G) ≤ normalizer ((K ⊓ C : Subgroup G) : Set G) :=
-    fun d hd => mem_normalizer_inf_of_mem (mem_normalizer_footeK (hBN (mem_inf.mp hd).2))
+    fun d hd => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_footeK (hBN (mem_inf.mp hd).2))
       (le_normalizer (mem_inf.mp hd).1)
   have hTKC := hT.inf_of_le_normalizer hKCD hDKC
   have hTKC' : T ⊓ (K ⊓ C) = T ⊓ K := by
@@ -133,7 +105,7 @@ theorem eq_conjugate_of_le_normalizer
     le_inf (hBM.trans hle) hBw
   have hKpc : IsPComponent 2 (B.subgroupOf (normalizer (Mg : Set G) ⊓
       centralizer ({w} : Set G))) :=
-    isPComponent_subgroupOf_of_le hKC inf_le_right hBpc
+    GSThmB.B5a.isPComponent_subgroupOf_of_le hKC inf_le_right hBpc
   obtain ⟨D, hDN, hDpc, hBD, -, -⟩ := foote_lemma_2_1_iv_subgroup hwNg hw hKC hKpc
   by_cases hDM : D = Mg
   ·
@@ -146,14 +118,14 @@ theorem eq_conjugate_of_le_normalizer
       rintro x ⟨hxM, k, hk⟩
       have hxsup : x ∈ B ⊔ oddCoreIn M := by rw [hBsup]; exact hxM
       have h1 : x ∈ Mg ⊔ oddCoreIn M := (sup_le_sup_right hBD _) hxsup
-      exact mem_of_mem_sup_of_le_normalizer (fun o ho => hle (map_subtype_le _ ho))
+      exact LocalAnalysis.EvenBN.TwoF4.mem_of_mem_sup_of_pow_two_eq_one (fun o ho => hle (map_subtype_le _ ho))
         (odd_card_oddCoreIn M) h1 (by rw [← hk]; exact pow_orderOf_eq_one x)
-    exact Subgroup.eq_of_le_of_card_ge hMMg (by rw [hMg, card_conjugate_eq_card])
+    exact Subgroup.eq_of_le_of_card_ge hMMg (by rw [hMg, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])
   ·
     have hDC : D ≤ coreActionKernel Mg := le_coreActionKernel_of_isPComponent h hM' hDN hDpc hDM
     have hDwC : conjugate D w ≤ coreActionKernel Mg := by
       intro x hx
-      rw [mem_conjugate_iff] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj] at hx
       have h1 := hDC hx
       have hwN' : w⁻¹ ∈ normalizer (coreActionKernel Mg : Set G) :=
         normalizer_le_normalizer_coreActionKernel Mg (inv_mem hwNg)
@@ -189,10 +161,10 @@ theorem eq_conjugate_of_le_normalizer
     have hTCg : T ≤ coreActionKernel Mg := hT.le.trans hBCg
     obtain ⟨W, hW, hWM⟩ := hM.exists_isKleinFour h
     have hWp : IsPGroup 2 W := IsPGroup.of_card (n := 2) (by rw [hW.card_four]; norm_num)
-    obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hTM hWM hWp
+    obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hTM hWM hWp
     have hWk : IsKleinFour ↥(conjugate W k) :=
-      isKleinFour_of_card_eq_four (by rw [card_conjugate_eq_card, hW.card_four])
-        (sq_eq_one_of_mem_conjugate (fun x hx => sq_eq_one_of_isKleinFour hW hx) k)
+      isKleinFour_of_card_eq_four (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hW.card_four])
+        (sq_eq_one_of_mem_conjugate (fun x hx => kleinFour_sq hW hx) k)
     have hNT : normalizer (T : Set G) ≤ normalizer (Mg : Set G) :=
       foote_cor_4_8_iv h h47 hST hM' hTCg hWk (conjugate_le_of_forall hk)
     have hNN : N ≤ normalizer (Mg : Set G) := by
@@ -201,7 +173,7 @@ theorem eq_conjugate_of_le_normalizer
       rw [show x = x * m * m⁻¹ by group]
       exact mul_mem (hNT hxm) (inv_mem (hle hm))
     have hNeq : N = normalizer (Mg : Set G) :=
-      Subgroup.eq_of_le_of_card_ge hNN (by rw [← hNg, card_conjugate_eq_card])
+      Subgroup.eq_of_le_of_card_ge hNN (by rw [← hNg, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])
     have hc : ⁅M, Mg⁆ ≤ M ⊓ Mg := by
       rw [commutator_le]
       intro a ha b hb

@@ -82,15 +82,12 @@ private theorem hwp_P3 : ∀ pq ∈ perms1P3 ++ perms2P3 ++ perms3P3 ++ perms4P3
     pq.1.length = 8 ∧ (∀ a ∈ pq.1, a < 8) ∧ pq.2.length = 8 ∧ ∀ a ∈ pq.2, a < 8 := by
   decide +kernel
 
-private theorem hwm_P3 : ∀ l ∈ masksN, l.length = 8 ∧ ∀ a ∈ l, a < 2 := by
-  decide +kernel
-
 theorem filter_ok_P3 : ∀ g ∈ dataP3.goodPerms, ∀ l ∈ masksN,
     (∀ r ∈ dataP3.rels, eqPF (evalF (dataP3.gensF ⟨l, (ofWr (⟨0, gp g⟩ : Wr 8)).p, (ofWr (⟨0, gp g⟩ : Wr 8)).q⟩) r)
       oneF) →
       ∃ e ∈ dataP3.candsF, eqPF e.1 ⟨l, (ofWr (⟨0, gp g⟩ : Wr 8)).p, (ofWr (⟨0, gp g⟩ : Wr 8)).q⟩ :=
   FilterN.filter_ok_of dataP3 g4P3 (perms1P3 ++ perms2P3 ++ perms3P3 ++ perms4P3)
-    hg_P3 hp_P3 hwp_P3 hwm_P3
+    hg_P3 hp_P3 hwp_P3 hwm_P2
     (by rw [FilterN.filterN_append, FilterN.filterN_append, FilterN.filterN_append,
       chk1_P3, chk2_P3, chk3_P3, chk4_P3]; rfl)
 

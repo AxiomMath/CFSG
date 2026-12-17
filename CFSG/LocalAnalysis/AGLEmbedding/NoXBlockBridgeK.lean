@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.LIT.KFCGTList
 public import CFSG.LocalAnalysis.AGLEmbedding.NoXBlockBridgeAux
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
 public import CFSG.RankThree.PartOne.S12.SectionalRank
+import CFSG.CGT.PushingUp.ResidualTwo
 
 public section
 
@@ -35,7 +36,7 @@ theorem evenRank_le_two_of_inOmegaK (h1 : AschbacherTheoremOneK) (h2 : Aschbache
   · have h2n : 2 ≤ n := by
       by_contra hlt
       obtain rfl : n = 1 := by omega
-      exact not_isNaturalSLTwoModule_one hXcls.1 hlin
+      exact CGT.PushingUp.not_isNaturalSLTwoModule_one hXcls.1 hlin
     rcases h2 G hKP hsimple hchar X N hXcls hN hXN hXNsub hNeq n h2n hlin with h | h | ⟨-, h⟩
     · exact kfCGTList G hchar (Or.inl ⟨n, hn, Or.inr (Or.inr (Or.inl h))⟩)
     · exact kfCGTList G hchar (Or.inl ⟨n, hn, Or.inr (Or.inr (Or.inr h))⟩)
@@ -52,7 +53,7 @@ theorem d1NoXBlock_of_inputsK (h1 : AschbacherTheoremOneK) (h2 : AschbacherTheor
     (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.mp hD.kProper) hD.simple
     (assembly_isCharTwoType_of_open hD.charTwo)
     ⟨inClassX_of_inClassXBlock hY, M, isMaximalTwoLocal_of_glb hM, hYM,
-      isSubnormal_subgroupOf_of_open hsub⟩
+      ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hsub⟩
   omega
 
 end CFSG.AGLEmbedding

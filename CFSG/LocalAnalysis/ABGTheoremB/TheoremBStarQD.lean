@@ -25,8 +25,6 @@ public import CFSG.GroupTheory.ABGDGroups.LinearOddCyclic
 public import CFSG.LocalAnalysis.ABGTheoremB.LinearImageForm
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.DGroupCentralizerQD
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.FinalInputsSection
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate7
 public import Certificates.Certificate113
 public import Certificates.Certificate114

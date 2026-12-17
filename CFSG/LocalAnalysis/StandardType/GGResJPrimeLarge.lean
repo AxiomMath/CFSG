@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceSchreier
 public import CFSG.LocalAnalysis.StandardType.GGTBJTwE6LeviFive
 public import CFSG.RankThree.PartOne.SPOR.Final
 public import CFSG.RankThree.PartOne.TCB.Final
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -62,7 +63,7 @@ theorem GGResHyp.prime_dvd_card_J_of_five_le_card_bstar
     intro htop
     have hLtop : L = ⊤ := eq_top_iff.mpr (htop ▸ hJL)
     have hCtop : Subgroup.centralizer ({x} : Set G) = ⊤ := eq_top_iff.mpr (hLtop ▸ hLx)
-    exact centralizer_singleton_ne_top_of_isSimpleGroup hnabG hS.2.2.1 hCtop
+    exact centralizer_ne_top hnabG hS.2.2.1 hCtop
   have hcat : CFSG.Open.IsCatalogGroup (J ⧸ Subgroup.center J) :=
     CFSG.ComponentClassification.CatalogueKProper.simple_quotient_of_surjective G hKP J hJproper
       (J ⧸ Subgroup.center J) hnab (QuotientGroup.mk' (Subgroup.center J))
@@ -102,7 +103,7 @@ theorem GGResHyp.five_le_card_bstar_of_twE6_plus
       (lab.tag = .twE6 ∧ 5 < p ∧ p ∣ 2 ^ lab.n + 1) →
       LargeEvenLabelAll lab (LargeEvenSimpleGuard fun R _ _ _ => GGTorusLift p 5 R) := by
     intro lab hΛ hS
-    refine nbrC_labelAll_guard ?_
+    refine tm_labelAll_guard ?_
     have h := largeEvenLabelAll_torusLift_twE6Add_holds hp hΛ ⟨hS.1, hS.2.2⟩
     rwa [TwE6Delta.liftRank_of_ne (by omega)] at h
   obtain ⟨hKc, lab, hΛ, hraw⟩ := largeEvenMarking_and_labelAll_simple

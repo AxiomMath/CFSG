@@ -7,6 +7,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_1
 public import CFSG.Walter.JRFacts
 import CFSG.Adapters.GeneralizedFittingTop
 import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -62,11 +65,11 @@ theorem sylow_le_normalizer_and_inf_ne_bot_of_isComponentOf (hY : HasAbelianSylo
       exact Iff.rfl
     exact Subgroup.IsSubnormal.trans hK'E' h1 hE'n.isSubnormal
   have hK'q : GorensteinWalter.IsQuasisimple K' :=
-    isQuasisimple_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hKN).symm hK.2.2
+    Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKN).symm hK.2.2
   have hK'c : IsComponentOf K' ⊤ := ⟨le_top, hK'sn.subgroupOf, hK'q⟩
   set S' : Sylow 2 N := S.subtype hSE with hS'
   have h1 := sylow_le_normalizer_of_isComponentOf' (hY.subgroup N) S' hK'c
-  have h2 := sylow_inf_ne_bot_of_isSubnormal S' hK'sn (IsQuasisimple.two_dvd_card hK'q)
+  have h2 := sylow_inf_ne_bot_of_isSubnormal S' hK'sn (GorensteinWalter.quasisimple_even_card hK'q)
   have hmemS' : ∀ x : N, x ∈ (S' : Subgroup N) ↔ (x : Y) ∈ (S : Subgroup Y) := fun x => by
     rw [hS', Sylow.coe_subtype, Subgroup.mem_subgroupOf]
   constructor
@@ -349,21 +352,6 @@ theorem le_of_not_le_centralizer {Y : Type*} [Group Y] {K L A : Subgroup Y}
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hcZ ⟨k, hk⟩).symm
 
-theorem map_subgroupMap_subgroupOf {G H : Type*} [Group G] [Group H] (f : G →* H)
-    {K E : Subgroup G} (hKE : K ≤ E) :
-    (K.subgroupOf E).map (f.subgroupMap E) = (K.map f).subgroupOf (E.map f) := by
-  ext ⟨y, hy⟩
-  rw [Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨⟨x, hxE⟩, hxK, hxy⟩
-    refine ⟨x, hxK, ?_⟩
-    have := congrArg Subtype.val hxy
-    exact this
-  · rintro ⟨x, hxK, hxy⟩
-    refine ⟨⟨x, hKE hxK⟩, hxK, ?_⟩
-    apply Subtype.ext
-    exact hxy
-
 theorem IsTypeJR.isTypeL2Odd_of_isSubnormal {G : Type} [Group G] [Finite G] (hG : IsTypeJR G)
     {u : G} (hu : orderOf u = 2) {A B : Subgroup G}
     (hAC : A ≤ Subgroup.centralizer ({u} : Set G))
@@ -435,7 +423,7 @@ theorem IsTypeJR.isTypeL2Odd_of_isSubnormal {G : Type} [Group G] [Finite G] (hG 
       · exact CFSG.LocalCores.le_of_subgroupOf_le hMA h
       · exact absurd (by rw [Subgroup.commutator_comm]; exact h) hBM'
   subst hBMeq
-  exact ⟨⟨p, f, hp, hpodd, hf, h5, h8, ⟨eM⟩⟩, center_eq_bot_of_isSimpleGroup hMnab⟩
+  exact ⟨⟨p, f, hp, hpodd, hf, h5, h8, ⟨eM⟩⟩, HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hMnab⟩
 
 theorem bender1970_2_3 {X : Type} [Group X] [Finite X] (hX : IsAStar X) {t : X}
     (ht : orderOf t = 2) {E : Subgroup X} (hEX : E ≤ componentLayerOf (⊤ : Subgroup X))
@@ -562,7 +550,7 @@ theorem bender1970_2_3 {X : Type} [Group X] [Finite X] (hX : IsAStar X) {t : X}
     have h2 := (Subgroup.map_eq_bot_iff _).mp h
     rwa [hπ, QuotientGroup.ker_mk'] at h2
   have hKLq : GorensteinWalter.IsQuasisimple (K.subgroupOf L) :=
-    isQuasisimple_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hKL).symm hK.2.2
+    Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKL).symm hK.2.2
   have hKbperf : Group.IsPerfect Kb := by
     have : Group.IsPerfect (K.subgroupOf L) := Group.isPerfect_def.mpr hKLq.2.1
     exact Group.IsPerfect.map π
@@ -631,15 +619,6 @@ section Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem isComponentOf_map_subtype {H : Subgroup G} {L : Subgroup H} (hL : IsComponentOf L ⊤) :
-    IsComponentOf (L.map H.subtype) H := by
-  refine ⟨Subgroup.map_subtype_le L, ?_, ?_⟩
-  · have h1 : ((L.map H.subtype).subgroupOf H) = L :=
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective L
-    rw [h1]
-    exact Subgroup.IsSubnormal.trans le_top hL.2.1 Subgroup.IsSubnormal.top
-  · exact isQuasisimple_of_mulEquiv' (L.equivMapOfInjective H.subtype H.subtype_injective) hL.2.2
-
 noncomputable def subgroupOfQuotientCenterEquiv {H K : Subgroup G} (hKH : K ≤ H) :
     K.subgroupOf H ⧸ Subgroup.center (K.subgroupOf H) ≃* K ⧸ Subgroup.center K :=
   QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hKH)
@@ -664,7 +643,7 @@ theorem bender1970_2_3_subgroup {G : Type} [Group G] [Finite G] {H : Subgroup G}
   have hEX' : E' ≤ componentLayerOf (⊤ : Subgroup H) := by
     intro x hx
     have hx' : (x : G) ∈ (componentLayerOf (⊤ : Subgroup H)).map H.subtype := by
-      rw [componentLayerOf_subgroup_top_eq]
+      rw [GorensteinWalter.componentLayer_top_map_eq_componentLayerOf_early]
       exact hEX hx
     obtain ⟨y, hy, hyx⟩ := hx'
     have : y = x := Subtype.ext hyx
@@ -683,13 +662,13 @@ theorem bender1970_2_3_subgroup {G : Type} [Group G] [Finite G] {H : Subgroup G}
       convert h1 using 1
       ext x
       exact Iff.rfl
-    · exact isQuasisimple_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hKH).symm hK.2.2
+    · exact Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKH).symm hK.2.2
   obtain ⟨L', hL', hKL', hcase⟩ := bender1970_2_3 hH ht' hEX' hEt' hK'
   set L := L'.map H.subtype
   have hK'map : K'.map H.subtype = K := by
     rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hKH]
   have hKL : K ≤ L := hK'map ▸ Subgroup.map_mono hKL'
-  refine ⟨L, isComponentOf_map_subtype hL', hKL, ?_⟩
+  refine ⟨L, GorensteinWalter.isComponentOf_of_isComponentOf_top_map_early hL', hKL, ?_⟩
   rcases hcase with h | ⟨h1, h2, h3⟩
   · left
     rw [← hK'map, h]

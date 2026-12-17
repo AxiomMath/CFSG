@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34C8Model
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.GF2n.Tim79a34Hauptsatz
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -51,7 +52,7 @@ theorem c8W_comm (ψ : (Fin n ⊕ Fin n → GaloisField 2 1) ≃+ Additive ↥(w
 
 theorem c8W_sq (ψ : (Fin n ⊕ Fin n → GaloisField 2 1) ≃+ Additive ↥(wOf V H))
     (x : Fin n ⊕ Fin n → GaloisField 2 1) : c8W ψ x * c8W ψ x = 1 := by
-  rw [← c8W_add, vec_add_self, c8W_zero]
+  rw [← c8W_add, add_self_vec, c8W_zero]
 
 theorem c8W_inv (ψ : (Fin n ⊕ Fin n → GaloisField 2 1) ≃+ Additive ↥(wOf V H))
     (x : Fin n ⊕ Fin n → GaloisField 2 1) : (c8W ψ x)⁻¹ = c8W ψ x :=
@@ -138,9 +139,6 @@ theorem c8_P_le_X (h11a : Lemma11aStatement) (cfg : QPCfg M V Q P H Φ ψ a T) :
     P ≤ xOf V H := by
   rw [(c8_h11a h11a cfg).2.2.1]
   exact cfg.hyp.setup.mc.toMinCex.PleH
-
-theorem c8_Q_eq_P (cfg : QPCfg M V Q P H Φ ψ a T) : Q = P :=
-  le_antisymm cfg.qp cfg.hyp.setup.mc.toMinCex.P_le_Q
 
 theorem c8E_mem_spRad (h11a : Lemma11aStatement) (cfg : QPCfg M V Q P H Φ ψ a T) {p : G}
     (hp : p ∈ P) : c8E cfg p ∈ spRad a := by
@@ -281,14 +279,14 @@ theorem c8Kvec_one (cfg : QPCfg M V Q P H Φ ψ a T) (b : Fin n ⊕ Fin n → Ga
     c8Kvec cfg b 1 = 0 := by
   unfold c8Kvec
   rw [c8E_one, map_one, Matrix.one_mulVec]
-  exact vec_add_self b
+  exact add_self_vec b
 
 theorem c8Kvec_W (cfg : QPCfg M V Q P H Φ ψ a T) (b : Fin n ⊕ Fin n → GaloisField 2 1) {f : G}
     (hf : f ∈ wOf V H) : c8Kvec cfg b f = 0 := by
   have hfX : f ∈ xOf V H := wOf_le_xOf V H hf
   unfold c8Kvec
   rw [(c8E_eq_one_iff cfg hfX).mpr hf, map_one, Matrix.one_mulVec]
-  exact vec_add_self b
+  exact add_self_vec b
 
 theorem c8Kvec_V (cfg : QPCfg M V Q P H Φ ψ a T) {b : Fin n ⊕ Fin n → GaloisField 2 1}
     (hb : CaseM.spForm a b = 1) {v : G} (hv : v ∈ V) : ∃ c : GaloisField 2 1,
@@ -398,9 +396,6 @@ theorem c8_comm_normalizes {K P' : Subgroup G} (hK : ∀ x ∈ K, ∀ y ∈ P', 
     group
   rw [e]
   exact hK x₁ h₁ _ (hK x₂ h₂ _ (hK x₁⁻¹ (K.inv_mem h₁) _ (hK x₂⁻¹ (K.inv_mem h₂) _ hy)))
-
-theorem c8_card_two : Nat.card (GaloisField 2 1) = 2 := by
-  rw [GaloisField.card 2 1 one_ne_zero, pow_one]
 
 end C8Cfg
 

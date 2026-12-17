@@ -3,6 +3,7 @@ module
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -190,9 +191,6 @@ end Group
     if z = 0 then none
     else if z = 1 then c₁ else if z = 2 then mulF c c₁ else if z = 4 then mulF c (mulF c c₁)
     else if z = 3 then c₃ else if z = 6 then mulF c c₃ else mulF c (mulF c c₃)
-
-theorem zmod_seven_cases : ∀ z : ZMod 7,
-    z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3 ∨ z = 4 ∨ z = 5 ∨ z = 6 := by decide
 
 theorem eq_tDet {t : Perm (Option (ZMod 7))} {c : ZMod 7} (htinf : t none = some 0)
     (ht0 : t (some 0) = none) (hcomm : ∀ x, t (dbl x) = mulF c (t x)) (x : Option (ZMod 7)) :

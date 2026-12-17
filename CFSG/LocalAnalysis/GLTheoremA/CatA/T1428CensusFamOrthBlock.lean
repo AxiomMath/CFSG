@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusFamCQ
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonU3OrthMinusBlock
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAU4SplitThree
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -13,17 +14,6 @@ open Polynomial Module QuadraticMap CFSG.Open CFSG.Yardstones.Md0ec50421ce4
   CFSG.RankThree.PartOne.KCOrthogonal CFSG.RankThree.Classical2 CFSG.ClassicalGroups.Orthogonal
   CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
   CFSG.LocalAnalysis.GLTheoremA.CanonU3.OrthMinus
-
-private theorem even_of_three_dvd_two_pow_sub_one {s : ℕ} (h : 3 ∣ 2 ^ s - 1) : Even s := by
-  by_contra hs
-  rw [Nat.not_even_iff_odd] at hs
-  obtain ⟨k, rfl⟩ := hs
-  have h1 : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have h2 : 1 ≤ 2 ^ (2 * k + 1) := Nat.one_le_two_pow
-  generalize 2 ^ (2 * k + 1) = X at *
-  omega
 
 private noncomputable def statedSLEquiv (n : ℕ) (K : Type) [Field K] :
     ↥(StatedSL n K) ≃* Matrix.SpecialLinearGroup (Fin n) K :=
@@ -73,7 +63,7 @@ theorem orth_block_L2 {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [Ad
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity xe.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   have hmon : h.Monic := monic_of_mem_primaryFactors hh
   by_cases hself : h = reciprocalPolynomial h
   ·
@@ -87,7 +77,7 @@ theorem orth_block_L2 {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [Ad
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       exact CFSG.ClassicalGroups.Unitary.charP_of_card_sq (p := 2) (f := (n : ℕ)) hcardE
     have hUF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 (n : ℕ) (AdjoinRoot h) :=
-      CFSG.RankThree.PartOne.KFU.unitaryFieldData_two hcardE hs1
+      SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hcardE hs1
     have hdvd : h ∣ (X ^ 2 + X + 1 : K[X]) := dvd_quadratic_of_mem_primaryFactors hx hh hne1
     have hnd : (X ^ 2 + X + 1 : K[X]).natDegree = 2 := by compute_degree!
     have hΦ : h = X ^ 2 + X + 1 :=
@@ -169,7 +159,7 @@ theorem orth_block_L2 {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [Ad
       rw [hord, Nat.card_units] at h1
       exact h1
     rw [hcardE] at hdvd
-    have hev := even_of_three_dvd_two_pow_sub_one hdvd
+    have hev := even_of_three_dvd hdvd
     have hperf : commutator (Matrix.SpecialLinearGroup
         (Fin (primaryMultiplicity xe.toLinearMap h)) (AdjoinRoot h)) = ⊤ :=
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv e'.symm hq).1.commutator_eq_top

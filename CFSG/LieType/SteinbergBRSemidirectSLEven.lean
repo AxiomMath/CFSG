@@ -56,7 +56,7 @@ theorem semidirect_SL_even_structure [Finite F] (hm : 2 ≤ m)
   obtain ⟨hnt, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := F) hm h
   have hperf := CFSG.LinearGroups.linear_projective_perfect (K := F) hm h
   have hns : ¬ Group.IsSolvable (ProjectiveSpecialLinearGroup (Fin m) F) :=
-    not_isSolvable_of_isPerfect
+    AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect
   have hRadG := solvableRadical_eq_radPre (φ := φ) hsimple hns
   have hRad : CFSG.solvableRadical H = (radPre φ).map Φ.toMonoidHom := by
     rw [← solvableRadical_map_equiv Φ, hRadG]
@@ -75,7 +75,7 @@ theorem semidirect_SL_even_structure [Finite F] (hm : 2 ≤ m)
     · exact hN.of_surjective _
         (inl : N →* N ⋊[φ] SpecialLinearGroup (Fin m) F).rangeRestrict_surjective
   refine ⟨hRad, ?_, ?_, ⟨?_⟩⟩
-  · rw [← pCore_map_equiv 2 Φ, hO2G, hRad]
+  · rw [← pCore_map_iso 2 Φ, hO2G, hRad]
   · rw [← Nat.card_congr Φ.toEquiv, SemidirectProduct.card]
   · refine (QuotientGroup.congr (radPre φ) (CFSG.solvableRadical H) Φ ?_).symm.trans
       quotientRadPreEquiv
